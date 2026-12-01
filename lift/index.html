@@ -6833,6 +6833,8 @@ function lfWrapDraw(w, ms, cv, calm) {
   };
   c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
   var gx = W / 2 - 370 + Math.sin(ms / 2000) * 80, gy = 700 + Math.cos(ms / 2500) * 60, g = c.createRadialGradient(gx + 370, gy + 370, 0, gx + 370, gy + 370, 760); g.addColorStop(0, acc); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = .15; c.fillStyle = g; c.fillRect(0, 0, W, H);
+  /* KEPT IN THE MIDDLE OF A STORY: a story's top and bottom are covered by the app it is posted in (its own bar, the music, the tools), so everything but the backdrop is drawn smaller, between about a seventh down and a fifth up from the foot. The design is drawn at full size from y 64 to 1620 and scaled into that band. */
+  c.save(); c.translate(W / 2, 905); c.scale(.84, .84); c.translate(-W / 2, -842);
   /* progress across the top: one segment a scene */
   var seg = (W - 140 - (P.length - 1) * 12) / P.length;
   P.forEach(function (q, j) { var x = 70 + j * (seg + 12), fr = j < i ? 1 : j === i ? (calm ? 1 : lt / sl.dur) : 0; c.globalAlpha = 1; rr(x, 64, seg, 8, 4); c.fillStyle = 'rgba(255,255,255,.2)'; c.fill(); if (fr > 0) { rr(x, 64, Math.max(8, seg * fr), 8, 4); c.fillStyle = acc; c.fill(); } });
@@ -6925,6 +6927,7 @@ function lfWrapDraw(w, ms, cv, calm) {
     c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 50; fitX(w.name, 1010 + 30 * (1 - at(600)), 230, 800, acc, at(600), 900); c.restore();
     X('See you in ' + nx, W / 2, 1160, 54, 600, WHITE, at(1500), 'center');
   }
+  c.restore();
   /* A CLEAN FADE OUT: the last stretch of the whole video goes to black, so it ends on nothing and loops cleanly when it is posted */
   if (!calm) { var rem = w.total - ms, fo = clamp(1 - rem / 1600); if (fo > 0) { c.globalAlpha = fo * fo * (3 - 2 * fo); c.fillStyle = '#000'; c.fillRect(0, 0, W, H); } }
   c.globalAlpha = 1;
