@@ -6817,10 +6817,17 @@ function lfWrapDraw(w, ms, cv, calm) {
   var SPC = function (s, cx, y, px, wt, col, sp, al2) { c.font = F(px, wt); var ws = [], tot = 0; for (var q = 0; q < s.length; q++) { ws[q] = c.measureText(s[q]).width; tot += ws[q] + (q < s.length - 1 ? sp : 0); } var x = cx - tot / 2; c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.globalAlpha = al * (al2 === undefined ? 1 : al2); for (var q2 = 0; q2 < s.length; q2++) { c.fillText(s[q2], x, y); x += ws[q2] + sp; } };
   var at = function (t0, dur) { return calm ? 1 : ease((lt - (t0)) / (dur || 550)); };
   var CARD = '#141417', DIM = '#a1a1a8', WHITE = '#f5f5f7', DARK = '#0c0c0e';
+  /* THE ROW'S ICON: one of the badge icons, tinted to the accent and kept, so it is drawn once and stamped after */
+  var ICO = function (name, cx, cy, size, col, al2) {
+    var key = name + col; lfWrapDraw.ic = lfWrapDraw.ic || {};
+    var q = lfWrapDraw.ic[key]; if (!q) { q = document.createElement('canvas'); q.width = q.height = 256; var qc = q.getContext('2d'); qc.save(); qc.scale(256 / BD_DF, 256 / BD_DF); bdIcon(qc, name); qc.restore(); qc.globalCompositeOperation = 'source-in'; qc.fillStyle = col; qc.fillRect(0, 0, 256, 256); lfWrapDraw.ic[key] = q; }
+    c.globalAlpha = al * (al2 === undefined ? 1 : al2); c.drawImage(q, cx - size / 2, cy - size / 2, size, size);
+  };
   var check = function (cx, cy, r, on) { c.globalAlpha = al; c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); if (on) { c.fillStyle = acc; c.fill(); c.strokeStyle = DARK; c.lineWidth = r * .2; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(cx - .36 * r, cy + .02 * r); c.lineTo(cx - .08 * r, cy + .3 * r); c.lineTo(cx + .38 * r, cy - .28 * r); c.stroke(); } else { c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 4; c.stroke(); } };
-  var ROW = function (x, y, ww, hh, t0, on, name, val, big) {
+  var ROW = function (x, y, ww, hh, t0, on, name, val, big, ic) {
     var p = at(t0), dy = 30 * (1 - p); c.globalAlpha = al * p; rr(x, y + dy, ww, hh, 30); c.fillStyle = CARD; c.fill();
-    var sav = al; al = sav * p; check(x + 56, y + dy + hh / 2, 28, on); X(name, x + 112, y + dy + hh / 2 + 14, big ? 42 : 38, 600, WHITE); X(val, x + ww - 36, y + dy + hh / 2 + 14, big ? 42 : 36, 700, big ? WHITE : DIM, 1, 'right'); al = sav;
+    var sav = al; al = sav * p;
+    if (ic) { c.globalAlpha = al; c.beginPath(); c.arc(x + 62, y + dy + hh / 2, 34, 0, 6.2832); c.fillStyle = 'rgba(225,212,194,.16)'; c.fill(); ICO(ic, x + 62, y + dy + hh / 2, 104, acc); } else check(x + 56, y + dy + hh / 2, 28, on); X(name, x + (ic ? 124 : 112), y + dy + hh / 2 + 14, big ? 42 : 38, 600, WHITE); X(val, x + ww - 36, y + dy + hh / 2 + 14, big ? 42 : 36, 700, big ? WHITE : DIM, 1, 'right'); al = sav;
   };
   c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
   var gx = W / 2 - 370 + Math.sin(ms / 2000) * 80, gy = 700 + Math.cos(ms / 2500) * 60, g = c.createRadialGradient(gx + 370, gy + 370, 0, gx + 370, gy + 370, 760); g.addColorStop(0, acc); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = .15; c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -6839,8 +6846,8 @@ function lfWrapDraw(w, ms, cv, calm) {
     X("Let's look at what you did", W / 2, 1170, 46, 500, DIM, at(1000), 'center');
   } else if (k === 'track') {
     TT('You showed up.');
-    var rows = [['Sessions', String(st.wo)], ['Sets', String(st.sets)], ['Moved', Math.round(toDisp(st.vol)).toLocaleString() + ' ' + S.unit]];
-    rows.forEach(function (q, j) { ROW(88, 500 + j * 136, 904, 112, 300 + j * 450, true, q[0], q[1], true); });
+    var rows = [['Sessions', String(st.wo), 'cal'], ['Sets', String(st.sets), 'dumb'], ['Moved', Math.round(toDisp(st.vol)).toLocaleString() + ' ' + S.unit, 'weight']];
+    rows.forEach(function (q, j) { ROW(88, 500 + j * 136, 904, 112, 300 + j * 450, true, q[0], q[1], true, q[2]); });
     var cy2 = 500 + rows.length * 136 + 50;
     X('Trained on ' + w.trained + ' of ' + w.nDays + ' days', W / 2, cy2, 38, 500, DIM, at(2000), 'center');
     if (d.top && d.mu[d.top] > 0) X('Most trained: ' + d.top + ', ' + lfSetsN(d.mu[d.top]) + ' sets', W / 2, cy2 + 64, 38, 500, DIM, at(2300), 'center');
