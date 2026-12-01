@@ -689,5 +689,15 @@ for (const app of APPS) {
      loose.map(([n, w]) => `${n}() at ${w} is called and never declared`).join('\n      '));
 }
 
+/* the badge system: every row of BD_SPLIT names a composition and a palette that exist, and every composition in the registry is reachable */
+{
+  const html = fs.readFileSync(path.join(ROOT, 'lift/index.html'), 'utf8');
+  const keys = (name) => { const m = html.match(new RegExp('var ' + name + ' = \\{([\\s\\S]*?)\\n\\};')); return m ? [...m[1].matchAll(/^\s{2}(\w+):/gm)].map((x) => x[1]) : []; };
+  const cm = html.match(/var BD_COMP = \{([\s\S]*?)\n\};/), comps = cm ? [...cm[1].matchAll(/(\w+): (?:bdMedal\w+|function)/g)].map((x) => x[1]) : [], pals = keys('BD_PAL'), rows = html.match(/var BD_SPLIT = \{([\s\S]*?)\n\};/);
+  const bad = [];
+  if (rows) for (const r of rows[1].matchAll(/(\w+): \{ comp: '(\w+)', pal: '(\w+)'/g)) { if (!comps.includes(r[2])) bad.push(r[1] + ' uses composition ' + r[2]); if (!pals.includes(r[3])) bad.push(r[1] + ' uses palette ' + r[3]); }
+  ok('lift: every badge-table row names a composition and a palette that exist', comps.length >= 1 && pals.length >= 5 && bad.length === 0, bad.join('\n      ') || 'comps ' + comps.length + ', palettes ' + pals.length);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -6772,15 +6772,33 @@ function lfWrapData(m) {
     tm = { name: TM[tj][0], note: TM[tj][1], at: dd.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) };
   }
   var w = { tm: tm, d: d, cardio: cardio, name: MON[m.getMonth()], year: m.getFullYear(), nDays: d.l.getDate(), off: (d.f.getDay() + 6) % 7, days: dys, trained: Object.keys(dys).length, avg: n ? tot / n : 0, tot: tot, lng: lng, up: up, mu: mu, heavy: heavy };
-  var plan = [{ k: 'cal', dur: 6200 }];
-  if (tm) plan.push({ k: 'tm', dur: 4800 });
-  if (n) plan.push({ k: 'time', dur: 4800 });
-  if (up.length) plan.push({ k: 'gain', dur: 5200 });
-  if (mu.length) plan.push({ k: 'mu', dur: 5200 });
-  if (cardio) plan.push({ k: 'cd', dur: 5000 });
-  plan.push({ k: 'end', dur: 5200 });
+  /* THE PROGRESS SCENE: the lift that went up most, drawn as its best set in each session this month; and if nothing went up, the month's weeks of volume. Either needs two points to be a line, or the scene is not made. */
+  var pg = null;
+  if (up.length) {
+    var u0 = up[0], lp = [];
+    ws.forEach(function (x0) { var bs = null; x0.x.forEach(function (q) { if (q.id !== u0.id) return; q.sets.forEach(function (st) { if (!(st.r > 0)) return; var v = +st.w || 0; if (bs === null || v > bs) bs = v; }); }); if (bs !== null) lp.push(bs); });
+    if (lp.length >= 2) { var dv = Math.round(toDisp(u0.dl) * 10) / 10; pg = { lift: true, pts: lp, fmt: function (e) { return '+' + (Math.round(dv * e * 10) / 10) + ' ' + S.unit; }, cap: 'on ' + u0.n + ' this month', sub: (Math.round(toDisp(u0.f.w) * 10) / 10) + '  →  ' + (Math.round(toDisp(u0.l.w) * 10) / 10) + ' ' + S.unit }; }
+  }
+  if (!pg) {
+    var vp = d.weeks.map(function (q) { return q.vol; }).filter(function (v) { return v > 0; });
+    if (vp.length >= 2) {
+      var pc0 = d.pv.vol > 0 ? Math.round((d.st.vol - d.pv.vol) / d.pv.vol * 100) : null, tv = Math.round(toDisp(d.st.vol));
+      if (pc0 !== null && pc0 > 0) pg = { pts: vp, fmt: function (e) { return '+' + Math.round(pc0 * e) + '%'; }, cap: 'more volume than ' + MON[(d.f.getMonth() + 11) % 12], sub: tv.toLocaleString() + ' ' + S.unit + ' moved' };
+      else pg = { pts: vp, fmt: function (e) { return Math.round(tv * e).toLocaleString() + ' ' + S.unit; }, cap: 'moved in ' + MON[d.f.getMonth()], sub: vp.length + ' weeks of training' };
+    }
+  }
+  w.pg = pg;
+  /* THE PLAN, in the order the promo goes: the line, the numbers, the climb, the weeks coming in, any records, the close. About eighteen seconds with everything, about twelve with the least. */
+  /* ABOUT TWENTY-FIVE SECONDS with the usual scenes. Each scene is written for a base length and played at KS times it, so the figures count and the lines come in at a pace you can read; the scenes that only some months have (when you train, cardio, records) are left out when there is nothing to say. */
+  var KS = 1.4, plan = [{ k: 'open', dur: Math.round(2600 * KS) }, { k: 'track', dur: Math.round(2800 * KS) }];
+  if (pg) plan.push({ k: 'prog', dur: Math.round(3000 * KS) });
+  plan.push({ k: 'wk', dur: Math.round(2800 * KS) });
+  if (tm) plan.push({ k: 'tm', dur: Math.round(2200 * KS) });
+  if (cardio) plan.push({ k: 'cd', dur: Math.round(2200 * KS) });
+  if (d.prs.length) plan.push({ k: 'pr', dur: Math.round(2000 * KS) });
+  plan.push({ k: 'end', dur: Math.round(2400 * KS) });
   var s0 = 0; plan.forEach(function (q) { q.s = s0; s0 += q.dur; });
-  w.plan = plan; w.total = s0;
+  w.plan = plan; w.total = s0; w.ks = KS;
   return w;
 }
 function lfWrapDraw(w, ms, cv, calm) {
@@ -6789,98 +6807,108 @@ function lfWrapDraw(w, ms, cv, calm) {
   ms = Math.max(0, Math.min(w.total, ms));
   var i = 0; while (i < P.length - 1 && ms >= P[i].s + P[i].dur) i++;
   var sl = P[i], lt = calm ? sl.dur : ms - sl.s, last = i === P.length - 1;
-  var al = calm ? 1 : Math.min(1, lt / 350) * (last ? 1 : Math.min(1, (sl.dur - lt) / 300));
+  /* a short crossfade between scenes; the last one does not fade here, the whole video fades out at its end */
+  var al = calm ? 1 : Math.min(1, lt / 260) * (last ? 1 : Math.min(1, (sl.dur - lt) / 260));
   var F = function (px, wt) { return wt + ' ' + px + 'px Inter, system-ui, sans-serif'; };
   var clamp = function (v) { return Math.max(0, Math.min(1, v)); }, ease = function (k) { k = clamp(k); return 1 - Math.pow(1 - k, 3); };
   var X = function (s, x, y, px, wt, col, al2, ta) { c.font = F(px, wt); c.fillStyle = col; c.textAlign = ta || 'left'; c.textBaseline = 'alphabetic'; c.globalAlpha = al * (al2 === undefined ? 1 : al2); c.fillText(s, x, y); };
   var rr = function (x, y, ww, hh, r) { r = Math.min(r, ww / 2, hh / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + ww, y, x + ww, y + hh, r); c.arcTo(x + ww, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + ww, y, r); c.closePath(); };
-  var wrapT = function (s, px, wt, maxW) { c.font = F(px, wt); var ws = String(s).split(' '), out = [], cur = ''; ws.forEach(function (q) { var tr = cur ? cur + ' ' + q : q; if (c.measureText(tr).width > maxW && cur) { out.push(cur); cur = q; } else cur = tr; }); if (cur) out.push(cur); return out; };
-  var fade = function (delay) { return calm ? 1 : ease((lt - delay) / 500); };
-  var cu = function (delay, dur, to) { return calm ? to : Math.round(to * ease((lt - delay) / dur)); };
-  var DIM = 'rgba(255,255,255,.55)', WHITE = '#fff';
-  c.globalAlpha = 1; c.fillStyle = '#0c0c0e'; c.fillRect(0, 0, W, H);
-  var g = c.createRadialGradient(W / 2, 0, 0, W / 2, 0, 1100); g.addColorStop(0, acc); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = .13; c.fillStyle = g; c.fillRect(0, 0, W, H);
-  /* progress across the top: one segment a slide */
+  /* spaced capitals, set a letter at a time so it works in every browser */
+  var SPC = function (s, cx, y, px, wt, col, sp, al2) { c.font = F(px, wt); var ws = [], tot = 0; for (var q = 0; q < s.length; q++) { ws[q] = c.measureText(s[q]).width; tot += ws[q] + (q < s.length - 1 ? sp : 0); } var x = cx - tot / 2; c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.globalAlpha = al * (al2 === undefined ? 1 : al2); for (var q2 = 0; q2 < s.length; q2++) { c.fillText(s[q2], x, y); x += ws[q2] + sp; } };
+  var at = function (t0, dur) { return calm ? 1 : ease((lt - (t0)) / (dur || 550)); };
+  var CARD = '#141417', DIM = '#a1a1a8', WHITE = '#f5f5f7', DARK = '#0c0c0e';
+  var check = function (cx, cy, r, on) { c.globalAlpha = al; c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); if (on) { c.fillStyle = acc; c.fill(); c.strokeStyle = DARK; c.lineWidth = r * .2; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(cx - .36 * r, cy + .02 * r); c.lineTo(cx - .08 * r, cy + .3 * r); c.lineTo(cx + .38 * r, cy - .28 * r); c.stroke(); } else { c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 4; c.stroke(); } };
+  var ROW = function (x, y, ww, hh, t0, on, name, val, big) {
+    var p = at(t0), dy = 30 * (1 - p); c.globalAlpha = al * p; rr(x, y + dy, ww, hh, 30); c.fillStyle = CARD; c.fill();
+    var sav = al; al = sav * p; check(x + 56, y + dy + hh / 2, 28, on); X(name, x + 112, y + dy + hh / 2 + 14, big ? 42 : 38, 600, WHITE); X(val, x + ww - 36, y + dy + hh / 2 + 14, big ? 42 : 36, 700, big ? WHITE : DIM, 1, 'right'); al = sav;
+  };
+  c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+  var gx = W / 2 - 370 + Math.sin(ms / 2000) * 80, gy = 700 + Math.cos(ms / 2500) * 60, g = c.createRadialGradient(gx + 370, gy + 370, 0, gx + 370, gy + 370, 760); g.addColorStop(0, acc); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = .15; c.fillStyle = g; c.fillRect(0, 0, W, H);
+  /* progress across the top: one segment a scene */
   var seg = (W - 140 - (P.length - 1) * 12) / P.length;
   P.forEach(function (q, j) { var x = 70 + j * (seg + 12), fr = j < i ? 1 : j === i ? (calm ? 1 : lt / sl.dur) : 0; c.globalAlpha = 1; rr(x, 64, seg, 8, 4); c.fillStyle = 'rgba(255,255,255,.2)'; c.fill(); if (fr > 0) { rr(x, 64, Math.max(8, seg * fr), 8, 4); c.fillStyle = acc; c.fill(); } });
-  X(w.name.toUpperCase() + (w.year !== today().getFullYear() ? ' ' + w.year : '') + '  ·  WRAPPED', 90, 170, 34, 700, DIM);
-  var k = sl.k;
-  if (k === 'cal') {
-    X('You trained', 90, 320, 60, 700, WHITE);
-    var cell = 124, gap = 12, x0 = 70, y0 = 790, lit = 0, tot = w.nDays;
-    var dl = ['M', 'T', 'W', 'T', 'F', 'S', 'S']; dl.forEach(function (q, j) { X(q, x0 + j * (cell + gap) + cell / 2, 750, 30, 700, 'rgba(255,255,255,.4)', 1, 'center'); });
-    for (var n = 1; n <= tot; n++) {
-      var at = 450 + (n - 1) * 62, kk = calm ? 1 : clamp((lt - at) / 260), on = !!w.days[n], pos = w.off + n - 1, cx = x0 + (pos % 7) * (cell + gap), cy = y0 + Math.floor(pos / 7) * (cell + gap);
-      if (on && kk >= 1) lit++; else if (on && kk > 0 && kk < 1) lit += 0;
-      c.globalAlpha = al; rr(cx, cy, cell, cell, 30); c.fillStyle = 'rgba(255,255,255,.05)'; c.fill();
-      if (on && kk > 0) { var sc = .7 + .3 * ease(kk), sz = cell * sc; c.globalAlpha = al * kk; rr(cx + (cell - sz) / 2, cy + (cell - sz) / 2, sz, sz, 30); c.fillStyle = acc; c.fill(); }
-      X(String(n), cx + cell / 2, cy + cell / 2 + 15, 42, 700, on && kk > .5 ? '#0c0c0e' : 'rgba(255,255,255,.38)', 1, 'center');
-    }
-    c.font = F(250, 800); var ns = String(lit), nw = c.measureText(ns).width;
-    X(ns, 90, 560, 250, 800, acc); X('of ' + tot + ' days', 90 + nw + 30, 560, 64, 700, 'rgba(255,255,255,.8)');
-  } else if (k === 'tm') {
-    X('When you train', 90, 330, 60, 700, WHITE);
-    var tl = wrapT(w.tm.name, 200, 800, 900).slice(0, 2); tl.forEach(function (q, j) { X(q, 90, 560 + j * 210, 200, 800, acc, fade(200)); });
-    var ty = 560 + tl.length * 210 + 120;
-    X('Most of your sessions started around', 90, ty, 50, 700, DIM, fade(900));
-    var tmain = w.tm.at.replace(/\s*[AaPp]\.?\s?[Mm]\.?$/, ''), tmer = w.tm.at.slice(tmain.length).trim(); c.font = F(230, 800); var tw0 = c.measureText(tmain).width;
-    X(tmain, 90, ty + 250, 230, 800, WHITE, fade(1200)); if (tmer) X(tmer.toLowerCase(), 90 + tw0 + 24, ty + 250, 90, 700, 'rgba(255,255,255,.8)', fade(1200));
-    wrapT(w.tm.note, 54, 700, 900).slice(0, 2).forEach(function (q, j) { X(q, 90, ty + 400 + j * 70, 54, 700, 'rgba(255,255,255,.8)', fade(1800)); });
-  } else if (k === 'time') {
-    X('Your average session', 90, 330, 60, 700, WHITE);
-    var am = cu(300, 1500, Math.round(w.avg)), as = String(am); c.font = F(400, 800); var aw = c.measureText(as).width;
-    X(as, 90, 800, 400, 800, acc); X('min', 90 + aw + 30, 800, 96, 700, 'rgba(255,255,255,.8)');
-    var row = function (lab, val, y, dl2) { X(lab, 90, y, 34, 700, DIM, fade(dl2)); X(val, 90, y + 110, 100, 800, WHITE, fade(dl2)); };
-    row('TOTAL TIME', fmtDur(w.tot * 60000), 1130, 1700); row('LONGEST SESSION', fmtDur(w.lng * 60000), 1440, 2300);
-  } else if (k === 'gain') {
-    var u = w.up[0], disp = function (v) { return String(Math.round(toDisp(v) * 10) / 10); };
-    X('You went up most on', 90, 330, 60, 700, WHITE);
-    var nl = wrapT(u.n, 112, 800, 900).slice(0, 3); nl.forEach(function (q, j) { X(q, 90, 470 + j * 126, 112, 800, WHITE, fade(300)); });
-    var ny = 470 + nl.length * 126 + 330, gv = Math.round(toDisp(u.dl) * 10) / 10, gs = '+' + (calm ? gv : Math.round(gv * ease((lt - 900) / 1400) * 10) / 10);
-    c.font = F(330, 800); var gw = c.measureText(gs).width;
-    X(gs, 90, ny, 330, 800, acc, fade(800)); X(S.unit, 90 + gw + 30, ny, 90, 700, 'rgba(255,255,255,.8)', fade(800));
-    X(disp(u.f.w) + '  →  ' + disp(u.l.w) + ' ' + S.unit, 90, ny + 120, 66, 700, 'rgba(255,255,255,.8)', fade(2200));
-    X(u.f.r + ' reps  →  ' + u.l.r + ' reps', 90, ny + 200, 44, 500, DIM, fade(2200));
-    if (w.up.length > 1) X((w.up.length - 1) + (w.up.length === 2 ? ' more lift' : ' more lifts') + ' went up too', 90, Math.min(ny + 360, 1780), 48, 700, WHITE, fade(3000));
-  } else if (k === 'mu') {
-    X('Where the sets went', 90, 330, 60, 700, WHITE);
-    var mx = w.mu[0][1];
-    w.mu.forEach(function (q, j) {
-      var y = 520 + j * 170, dl3 = 300 + j * 180, kk = ease((lt - dl3) / 900);
-      X(q[0], 90, y, 48, 700, WHITE, fade(dl3)); X(lfSetsN(q[1]) + ' sets', 990, y, 44, 500, DIM, fade(dl3), 'right');
-      c.globalAlpha = al; rr(90, y + 28, 900, 34, 17); c.fillStyle = 'rgba(255,255,255,.08)'; c.fill();
-      var bw = Math.max(34, 900 * q[1] / mx * kk); if (kk > 0) { c.globalAlpha = al; rr(90, y + 28, bw, 34, 17); c.fillStyle = acc; c.fill(); }
+  X(w.name.toUpperCase() + (w.year !== today().getFullYear() ? ' ' + w.year : '') + '  ·  RECAP', 90, 170, 34, 700, 'rgba(255,255,255,.55)');
+  lt = calm ? lt : lt / (w.ks || 1);
+  var TT = function (s) { X(s, W / 2, 340, 70, 700, WHITE, at(0), 'center'); };
+  var k = sl.k, st = d.st, E = 1;
+  /* a month's name is the biggest thing on the page and the widest word is September: it is fitted to the width, never cut */
+  var fitX = function (s, y, px, wt, col, al2, maxW) { c.font = F(px, wt); var w0 = c.measureText(s).width; if (w0 > maxW) px = Math.floor(px * maxW / w0); X(s, W / 2, y, px, wt, col, al2, 'center'); };
+  if (k === 'open') {
+    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 50; fitX(w.name, 880 + 30 * (1 - at(100)), 250, 800, acc, at(100), 900); c.restore();
+    X('recap', W / 2, 1040 + 24 * (1 - at(500)), 150, 700, WHITE, at(500), 'center');
+    X("Let's look at what you did", W / 2, 1170, 46, 500, DIM, at(1000), 'center');
+  } else if (k === 'track') {
+    TT('You showed up.');
+    var rows = [['Sessions', String(st.wo)], ['Sets', String(st.sets)], ['Moved', Math.round(toDisp(st.vol)).toLocaleString() + ' ' + S.unit]];
+    rows.forEach(function (q, j) { ROW(88, 500 + j * 136, 904, 112, 300 + j * 450, true, q[0], q[1], true); });
+    var cy2 = 500 + rows.length * 136 + 50;
+    X('Trained on ' + w.trained + ' of ' + w.nDays + ' days', W / 2, cy2, 38, 500, DIM, at(2000), 'center');
+    if (d.top && d.mu[d.top] > 0) X('Most trained: ' + d.top + ', ' + lfSetsN(d.mu[d.top]) + ' sets', W / 2, cy2 + 64, 38, 500, DIM, at(2300), 'center');
+  } else if (k === 'prog') {
+    var pg = w.pg, pts = pg.pts;
+    TT(pg.lift ? 'You got stronger.' : 'You kept building.');
+    var cx0 = 88, cy0 = 400, cw = 904, ch = 540; c.globalAlpha = al * at(100); rr(cx0, cy0, cw, ch, 40); c.fillStyle = CARD; c.fill();
+    var px0 = cx0 + 44, pw = cw - 88, py0 = cy0 + 50, ph = ch - 110;
+    c.globalAlpha = al * at(100); c.strokeStyle = '#26262b'; c.lineWidth = 2; for (var gl = 0; gl < 4; gl++) { var gy2 = py0 + gl * ph / 3; c.beginPath(); c.moveTo(px0, gy2); c.lineTo(px0 + pw, gy2); c.stroke(); }
+    var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), pad = (hi - lo) * .18 || Math.max(1, hi * .1); lo -= pad; hi += pad;
+    var XY = pts.map(function (v, j) { return [px0 + pw * j / (pts.length - 1), py0 + ph * (1 - (v - lo) / (hi - lo))]; });
+    var path = function () { c.beginPath(); c.moveTo(XY[0][0], XY[0][1]); for (var j = 0; j < XY.length - 1; j++) { var p0 = XY[Math.max(0, j - 1)], p1 = XY[j], p2 = XY[j + 1], p3 = XY[Math.min(XY.length - 1, j + 2)]; c.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]); } };
+    var rv = calm ? 1 : ease((lt - 300) / 2000);
+    c.save(); c.beginPath(); c.rect(px0 - 20, cy0, (pw + 40) * rv, ch); c.clip();
+    path(); c.lineTo(XY[XY.length - 1][0], py0 + ph + 30); c.lineTo(XY[0][0], py0 + ph + 30); c.closePath(); var fg = c.createLinearGradient(0, py0, 0, py0 + ph + 30); fg.addColorStop(0, 'rgba(225,212,194,.34)'); fg.addColorStop(1, 'rgba(225,212,194,0)'); c.globalAlpha = al; c.fillStyle = fg; c.fill();
+    path(); c.globalAlpha = al; c.strokeStyle = acc; c.lineWidth = 9; c.lineCap = 'round'; c.lineJoin = 'round'; c.shadowColor = 'rgba(225,212,194,.7)'; c.shadowBlur = 18; c.stroke(); c.restore();
+    var dot = calm ? 1 : clamp((lt - 2200) / 300);
+    if (dot > 0) { var ep = XY[XY.length - 1]; c.save(); c.globalAlpha = al * dot; c.fillStyle = acc; c.shadowColor = acc; c.shadowBlur = 26; c.beginPath(); c.arc(ep[0], ep[1], 14, 0, 6.2832); c.fill(); c.restore(); }
+    var cu2 = calm ? 1 : ease((lt - 500) / 1900);
+    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 40; X(pg.fmt(cu2), W / 2, 1160, 200, 800, acc, at(300), 'center'); c.restore();
+    X(pg.cap, W / 2, 1260, 44, 500, DIM, at(900), 'center'); X(pg.sub, W / 2, 1330, 40, 500, WHITE, at(1500), 'center');
+  } else if (k === 'wk') {
+    var wks = d.weeks.slice(0, 6), on2 = wks.map(function (q) { return S.goal > 0 ? q.met : q.wo > 0; }), cnt = on2.filter(Boolean).length, tot2 = wks.length;
+    TT('Week by week.');
+    var rx = W / 2, ry = 600, rad = 150, rp = calm ? 1 : ease((lt - 300) / 1500);
+    c.globalAlpha = al; c.lineWidth = 24; c.strokeStyle = '#1e1e22'; c.beginPath(); c.arc(rx, ry, rad, 0, 6.2832); c.stroke();
+    if (cnt > 0) { c.save(); c.globalAlpha = al; c.strokeStyle = acc; c.lineCap = 'round'; c.shadowColor = 'rgba(225,212,194,.6)'; c.shadowBlur = 24; c.beginPath(); c.arc(rx, ry, rad, -1.5708, -1.5708 + 6.2832 * (cnt / tot2) * rp); c.stroke(); c.restore(); }
+    X((calm ? cnt : Math.round(cnt * rp)) + '/' + tot2, rx, ry + 38, 110, 800, WHITE, 1, 'center');
+    X(S.goal > 0 ? 'weeks on goal' : 'weeks trained', rx, ry + rad + 80, 36, 500, DIM, at(400), 'center');
+    /* only the weeks you trained in get a row: a week with nothing in it, at the edge of the month, is not a thing to list */
+    var shown = []; wks.forEach(function (q, j) { if (q.wo > 0) shown.push([q, on2[j]]); });
+    shown.forEach(function (q0, j) {
+      var q = q0[0], lo2 = q.m < d.f ? d.f : q.m, lab = 'Week of ' + lo2.getDate() + ' ' + MON[lo2.getMonth()].slice(0, 3);
+      ROW(88, 900 + j * 112, 904, 92, 600 + j * 380, q0[1], lab, q.wo + (q.wo === 1 ? ' session' : ' sessions'), false);
     });
-    var tt = d.st.sets, pv = d.pv.sets, pc = pv > 0 ? Math.round((tt - pv) / pv * 100) : null;
-    X(tt + ' sets in all' + (pc !== null ? '  ·  ' + (pc >= 0 ? '+' + pc : pc) + '% on ' + MON[(d.f.getMonth() + 11) % 12] : ''), 90, 1700, 48, 700, 'rgba(255,255,255,.8)', fade(2200));
+  } else if (k === 'tm') {
+    TT('When you train.');
+    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 44; fitX(w.tm.name, 640 + 26 * (1 - at(200)), 190, 800, acc, at(200), 900); c.restore();
+    X('Most of your sessions started around', W / 2, 800, 46, 600, DIM, at(700), 'center');
+    var tmain = w.tm.at.replace(/\s*[AaPp]\.?\s?[Mm]\.?$/, ''), tmer = w.tm.at.slice(tmain.length).trim().toLowerCase();
+    c.font = F(230, 800); var tw0 = c.measureText(tmain).width; c.font = F(90, 700); var tw1 = tmer ? c.measureText(tmer).width + 24 : 0, tx0 = W / 2 - (tw0 + tw1) / 2;
+    X(tmain, tx0, 1060, 230, 800, WHITE, at(1000)); if (tmer) X(tmer, tx0 + tw0 + 24, 1060, 90, 700, DIM, at(1000));
+    X(w.tm.note, W / 2, 1180, 50, 500, DIM, at(1500), 'center');
   } else if (k === 'cd') {
     var cd = w.cardio;
-    X('You also did', 90, 330, 60, 700, WHITE);
-    var cs = String(cu(300, 1500, cd.m)); c.font = F(380, 800); var cw2 = c.measureText(cs).width;
-    X(cs, 90, 790, 380, 800, acc); X('min', 90 + cw2 + 30, 790, 96, 700, 'rgba(255,255,255,.8)');
-    X('of cardio  ·  ' + cd.n + (cd.n === 1 ? ' session' : ' sessions') + '  ·  ' + Math.round(cd.m / cd.n) + ' min each', 90, 900, 46, 700, 'rgba(255,255,255,.8)', fade(1200));
-    var cmx = cd.k.length ? cd.k[0][1] : 1;
-    cd.k.forEach(function (q, j) {
-      var y = 1100 + j * 170, dl4 = 1500 + j * 200, kk = ease((lt - dl4) / 900);
-      X(q[0], 90, y, 48, 700, WHITE, fade(dl4)); X(q[1] + ' min', 990, y, 44, 500, DIM, fade(dl4), 'right');
-      c.globalAlpha = al; rr(90, y + 28, 900, 34, 17); c.fillStyle = 'rgba(255,255,255,.08)'; c.fill();
-      if (kk > 0) { c.globalAlpha = al; rr(90, y + 28, Math.max(34, 900 * q[1] / cmx * kk), 34, 17); c.fillStyle = acc; c.fill(); }
-    });
+    TT('You also did');
+    var cm = calm ? cd.m : Math.round(cd.m * ease((lt - 300) / 1100));
+    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 44; X(cm + ' min', W / 2, 720, 210, 800, acc, at(200), 'center'); c.restore();
+    X(cd.n + (cd.n === 1 ? ' session' : ' sessions') + '  ·  ' + Math.round(cd.m / cd.n) + ' min each', W / 2, 810, 44, 500, DIM, at(900), 'center');
+    cd.k.slice(0, 3).forEach(function (q, j) { ROW(88, 920 + j * 124, 904, 100, 1100 + j * 300, true, q[0], q[1] + ' min', true); });
+  } else if (k === 'pr') {
+    var prs = d.prs;
+    TT('You set');
+    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 40; X(String(calm ? prs.length : Math.round(prs.length * ease((lt - 200) / 1000))), W / 2, 800, 360, 800, acc, at(100), 'center'); c.restore();
+    X(prs.length === 1 ? 'new record' : 'new records', W / 2, 900, 60, 700, DIM, at(500), 'center');
+    prs.slice(0, 4).forEach(function (q, j) { var s2 = q.length > 26 ? q.slice(0, 25) + '…' : q, p = at(800 + j * 280); X(s2, W / 2, 1060 + j * 110 + 24 * (1 - p), 58, 700, WHITE, p, 'center'); });
   } else {
-    var pr = d.prs, big = pr.length ? pr.length : d.st.wo, lab = pr.length ? (pr.length === 1 ? 'new record' : 'new records') : (d.st.wo === 1 ? 'session' : 'sessions');
-    X(pr.length ? 'You set' : 'You finished', 90, 330, 60, 700, WHITE);
-    var bs = String(cu(300, 1300, big)); c.font = F(380, 800); var bw2 = c.measureText(bs).width;
-    X(bs, 90, 760, 380, 800, acc); X(lab, 90 + bw2 + 30, 760, 76, 700, 'rgba(255,255,255,.8)');
-    pr.slice(0, 5).forEach(function (q, j) { var s = q.length > 30 ? q.slice(0, 29) + '…' : q; X(s, 90, 900 + j * 84, 56, 700, WHITE, fade(1200 + j * 220)); });
-    var vy = 1380; X(Math.round(toDisp(d.st.vol)).toLocaleString() + ' ' + S.unit, 90, vy, 96, 800, WHITE, fade(2400)); 
-    var vp = d.pv.vol > 0 ? Math.round((d.st.vol - d.pv.vol) / d.pv.vol * 100) : null;
-    X('moved' + (vp !== null ? '  ·  ' + (vp >= 0 ? '+' + vp : vp) + '% on ' + MON[(d.f.getMonth() + 11) % 12] : ''), 90, vy + 70, 46, 500, DIM, fade(2400));
-    if (w.heavy) { X('HEAVIEST LIFT', 90, 1600, 34, 700, DIM, fade(3000)); X(w.heavy.n + '  ·  ' + (Math.round(toDisp(w.heavy.w) * 10) / 10) + ' ' + S.unit, 90, 1670, 56, 700, WHITE, fade(3000)); }
+    var nx = MON[(d.f.getMonth() + 1) % 12];
+    X('That was', W / 2, 820, 70, 600, DIM, at(200), 'center');
+    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 50; fitX(w.name, 1010 + 30 * (1 - at(600)), 230, 800, acc, at(600), 900); c.restore();
+    X('See you in ' + nx, W / 2, 1160, 54, 600, WHITE, at(1500), 'center');
   }
+  /* A CLEAN FADE OUT: the last stretch of the whole video goes to black, so it ends on nothing and loops cleanly when it is posted */
+  if (!calm) { var rem = w.total - ms, fo = clamp(1 - rem / 1600); if (fo > 0) { c.globalAlpha = fo * fo * (3 - 2 * fo); c.fillStyle = '#000'; c.fillRect(0, 0, W, H); } }
   c.globalAlpha = 1;
 }
 function lfWrapText(w) {
-  var d = w.d, st = d.st, out = [w.name + ' wrapped', st.wo + (st.wo === 1 ? ' session' : ' sessions') + ' on ' + w.trained + ' of ' + w.nDays + ' days'];
+  var d = w.d, st = d.st, out = [w.name + ' recap', st.wo + (st.wo === 1 ? ' session' : ' sessions') + ' on ' + w.trained + ' of ' + w.nDays + ' days'];
   var nMet = d.weeks.filter(function (q) { return q.met; }).length; if (S.goal > 0 && d.weeks.length) out.push(nMet + ' of ' + d.weeks.length + ' weeks on goal');
   if (d.best) out.push('Best week: ' + d.best.m.getDate() + ' ' + MON[d.best.m.getMonth()].slice(0, 3) + ', ' + fmtBig(toDisp(d.best.vol)) + ' ' + S.unit);
   if (w.tm) out.push(w.tm.name + ': most sessions started around ' + w.tm.at + '. ' + w.tm.note);
@@ -6901,7 +6929,7 @@ function lfMonthSheet(m) {
   var done = el('<button type="button" class="lf-btn is-full" id="lfMoDone">Done</button>');
   var shr = el('<button type="button" class="lf-btn is-log is-full" id="lfMoShare">Share video</button>');
   var dead = false, raf = 0, t0 = 0, cur = 0, jump = -1;
-  cv.setAttribute('data-slides', P.length); cv.setAttribute('data-slide', 0);
+  cv.setAttribute('data-slides', P.length); cv.setAttribute('data-slide', 0); cv.setAttribute('data-plan', P.map(function (q) { return q.k; }).join(','));
   var draw = function (ms) { lfWrapDraw(w, ms, cv, calm); };
   var s = lfSheet({ title: '', body: b, foot: [shr, done], full: true, cls: 'lf-wrap', onClose: function () { dead = true; cancelAnimationFrame(raf); } });
   s.el.setAttribute('aria-label', 'Month wrapped, ' + name);
@@ -6910,7 +6938,7 @@ function lfMonthSheet(m) {
   $('.lf-mw-st', b).addEventListener('click', function (e) { var r = this.getBoundingClientRect(); if (e.clientX - r.left < r.width * 0.35) at(cur - 1); else at(cur + 1); });
   done.addEventListener('click', function () { s.close(); });
   shr.addEventListener('click', function () {
-    lfShareCardSheet({ draw: function (q, c2) { lfWrapDraw(w, q * w.total, c2, false); }, dur: w.total, hold: 1800, lines: txt }, 'lift-' + name.toLowerCase() + '-wrapped');
+    lfShareCardSheet({ draw: function (q, c2) { lfWrapDraw(w, q * w.total, c2, false); }, dur: w.total, hold: 400, lines: txt }, 'lift-' + name.toLowerCase() + '-wrapped');
   });
   var go = function () {
     if (dead) return; draw(0); window.lfMonths = (window.lfMonths || 0) + 1;
@@ -13077,6 +13105,254 @@ function bdFront(b, trim) {
   var sm = bdCv(), smc = sm.getContext('2d'); bdBlur(sm, hgt, 1.2, true);
   return { col: bdTex(col, true), orm: bdTex(orm), n: bdNorm(smc.getImageData(0, 0, BD_FACE, BD_FACE).data, 22), glaze: bdTex(glz), reg: anim ? bdTex(RG) : null, pat: anim ? bdTex(PT, true) : null };
 }
+/* ═══════ THE MEDAL SYSTEM: manufactured objects, not textures ═══════
+   A MEDAL IS BUILT, LAYER BY LAYER, OUT OF REAL GEOMETRY. Every layer is a shape cut from a mask, extruded to its own thickness, bevelled, set at its own height, and given its own material: a raised metal rim, the recessed panels inside it (glossy enamel, marbled ceramic), a plate of brushed metal standing proud of them, a wall between, and on top of those an extruded numeral and an icon sunk in a metal outline. The depth you see is the depth that is there: the rim is higher than the panels, the plate higher than the marble, the numeral higher than the plate, and each casts a soft shadow onto what is below it.
+   THE SEPARATION: BD_SPLIT is the badge's own design (its icon, its colours, which material each layer is); bdMat is the material library; bdTrace turns any mask into the loops that become geometry; bdMedal is the one builder that puts a design together. A new badge on this system is a row in BD_SPLIT, never new rendering code. */
+/* THE BADGES ON THIS SYSTEM: a row here is what makes a badge draw as a sculpted medal. It is EMPTY on purpose: the two designs below are waiting for approval, and a badge only changes when its row is moved up into BD_SPLIT. */
+var BD_SPLIT = {};
+var BD_SPLIT_NEXT = {
+  wo50: { comp: 'split', pal: 'sapphire', icon: 'dumb', rim: 'chrome', wall: 'polishedSilver', plate: 'gunmetal', num: 'polishedGold', top: 'marble' },
+  first: { comp: 'arch', pal: 'emerald', glyph: '1' }
+};
+/* PALETTES: the colours of a badge, apart from its shape and its artwork. c / c2 are the enamel's light and deep ends, e its three-stop dish, fr the frosted glass, pl and dc the satin plates and discs, gm the crystal. A badge names one; a new colourway is a new row here and nothing else. */
+var BD_PAL = {
+  sapphire: { c: '#2563ff', c2: '#0a2480', e: ['#2f72ff', '#0f3cc4', '#041458'], fr: 0xdce9ff, pl: 0xe4e8f0, dc: 0xeaa690, gm: 0xd6e8ff },
+  emerald: { c: '#14a36e', c2: '#04301f', e: ['#14a36e', '#0a6b48', '#032a1c'], fr: 0xcdf3e2, pl: 0xf0dfae, dc: 0xe9b39a, gm: 0xbff5da },
+  burgundy: { c: '#c2284a', c2: '#3a0716', e: ['#c2284a', '#7d0f2b', '#2b0510'], fr: 0xf6d6dc, pl: 0xf2dfb0, dc: 0xf0b9a8, gm: 0xffc9d2 },
+  obsidian: { c: '#3a4768', c2: '#0b1226', e: ['#3a4768', '#1b2440', '#070b17'], fr: 0xd8e0f2, pl: 0xdfe5ef, dc: 0xb9c3d8, gm: 0xcfe0ff },
+  violet: { c: '#8a52ff', c2: '#1a0a6a', e: ['#8a52ff', '#4a1fc2', '#150650'], fr: 0xe6dcff, pl: 0xf2e8ff, dc: 0xf0b0c8, gm: 0xe2d2ff }
+};
+/* THE MATERIAL LIBRARY: each has its own reflectivity, roughness and colour; a medal combines several */
+function bdStreak() {
+  var c = document.createElement('canvas'); c.width = c.height = 256; var x = c.getContext('2d'); x.fillStyle = '#7a7a7a'; x.fillRect(0, 0, 256, 256);
+  for (var i = 0; i < 256; i++) { var v = 110 + (bdNoise(i * 3.7) * 90) | 0; x.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; x.fillRect(0, i, 256, 1); }
+  var t = new BD3.CanvasTexture(c); t.wrapS = t.wrapT = BD3.RepeatWrapping; return t;
+}
+var BD_MENVT = null;
+/* THE STUDIO: a dark room lit by a few real lights, each a panel that a polished surface can reflect: a large soft key box top left, a tall strip on the right, an overhead bar, a narrow strip in front, a warm floor bounce and a cool back light. Metal is mostly reflection, so what it reflects decides everything; this is what gives chrome its bright streaks and its black bands. */
+function bdMedalEnv(r) {
+  if (r.__mEnv) return r.__mEnv; var B = BD3, s = new B.Scene();
+  s.add(new B.Mesh(new B.BoxGeometry(16, 16, 16), new B.MeshBasicMaterial({ color: 0x07080b, side: B.BackSide })));
+  var soft = (function () { var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.6, '#e0e0e0'); g.addColorStop(1, '#555'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new B.CanvasTexture(c); })();
+  var box = function (w, h, x, y, z, i, col) { var m = new B.Mesh(new B.PlaneGeometry(w, h), new B.MeshBasicMaterial({ map: soft, color: new B.Color(col || 0xffffff).multiplyScalar(i), side: B.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  box(8, 5.5, -4.2, 4, 4.4, 11, 0xfff3e2); box(1.3, 11, 4.8, .3, 3, 9, 0xe2ecff); box(11, 1.6, 0, 6.2, 2, 7); box(.55, 10, -.9, 0, 5.6, 6.5);
+  box(10, 2.4, 0, -5.6, 3, 2.2, 0xffd9a8); box(1.1, 8, -7, 0, -1, 5, 0xb8c8ff); box(7, 3, 2, 3, -5.5, 4); box(3, 3, 5.5, -3.5, 3.2, 3, 0xffe9cf);
+  return (r.__mEnv = new B.PMREMGenerator(r).fromScene(s, .012).texture);
+}
+function bdAnyRenderer() { return (typeof bd3 !== 'undefined' && bd3 && bd3.r) || (typeof bdV !== 'undefined' && bdV && bdV.r) || (typeof bdLiveSt !== 'undefined' && bdLiveSt && bdLiveSt.r) || null; }
+function bdMat(name, o) {
+  var T = BD3; o = o || {};
+  var M = function (c) { if (BD_MENVT) c.envMap = BD_MENVT; return new T.MeshPhysicalMaterial(c); };
+  switch (name) {
+    case 'polishedGold': return M({ color: 0xffc43d, metalness: 1, roughness: .06, envMapIntensity: 2.0, clearcoat: .35, clearcoatRoughness: .08 });
+    case 'brushedGold': return M({ color: 0xe4b64a, metalness: 1, roughness: .46, roughnessMap: bdStreak(), envMapIntensity: 1.2 });
+    case 'roseGold': return M({ color: 0xeaa58f, metalness: 1, roughness: .16, envMapIntensity: 1.35, clearcoat: .3 });
+    case 'polishedSilver': return M({ color: 0xeceff5, metalness: 1, roughness: .09, envMapIntensity: 1.8, clearcoat: .3, clearcoatRoughness: .08 });
+    case 'brushedSilver': return M({ color: 0xc9ced8, metalness: 1, roughness: .52, roughnessMap: bdStreak(), envMapIntensity: 1.15 });
+    case 'chrome': return M({ color: 0xf4f6fa, metalness: 1, roughness: .035, envMapIntensity: 1.9 });
+    case 'gunmetal': return M({ color: 0x0b101c, metalness: .7, roughness: .38, envMapIntensity: .42, clearcoat: .6, clearcoatRoughness: .15, bumpMap: o.bump || null, bumpScale: o.bump ? 1.4 : 0 });
+    case 'bronze': return M({ color: 0xc88a55, metalness: 1, roughness: .28, envMapIntensity: 1.25 });
+    case 'copper': return M({ color: 0xd4774a, metalness: 1, roughness: .2, envMapIntensity: 1.3 });
+    case 'satin': return M({ color: o.c || 0xcfd3da, metalness: .92, roughness: .5, envMapIntensity: 1.05 });
+    case 'enamel': return M({ color: o.map ? 0xffffff : (o.c || 0x2c6bff), map: o.map || null, metalness: 0, roughness: .42, clearcoat: 1, clearcoatRoughness: .025, envMapIntensity: o.env || .75, reflectivity: .5, bumpMap: o.bump || null, bumpScale: o.bump ? .3 : 0 });
+    case 'translucent': return M({ color: o.c || 0x2c6bff, metalness: .05, roughness: .12, clearcoat: 1, clearcoatRoughness: .02, transmission: .35, thickness: .6, ior: 1.45, transparent: true, opacity: .96, envMapIntensity: 1.3 });
+    case 'frosted': return M({ color: o.c || 0xdce9ff, metalness: 0, roughness: .55, transparent: true, opacity: .82, clearcoat: .6, clearcoatRoughness: .35, envMapIntensity: .8 });
+    case 'crystal': return M({ color: o.c || 0xd6e8ff, metalness: .15, roughness: .02, transparent: true, opacity: .78, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 2.2, flatShading: true });
+    case 'pearl': return M({ color: o.map ? 0xffffff : 0xf5f0ea, map: o.map || null, metalness: .1, roughness: .4, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .55 });
+    case 'marble': return M({ color: 0xffffff, map: o.map || null, metalness: 0, roughness: .45, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: .4 });
+    default: return M({ color: 0x9a9ea8, metalness: 1, roughness: .3 });
+  }
+}
+/* A MASK BECOMES SHAPES: marching squares walks round every blob in the mask, the loops are simplified, and the ones that sit inside another are its holes. This is what lets a number, an icon or a cut-down panel be extruded like a drawn outline. */
+function bdTrace(a, N) {
+  var on = function (x, y) { return x >= 0 && y >= 0 && x < N && y < N && a[(y * N + x) * 4 + 3] >= 128; };
+  var adj = {}, pos = {}, key = function (p, q) { return p + ',' + q; };
+  var av = function (x, y) { return a[(y * N + x) * 4 + 3]; }, fr = function (u, v) { var d = v - u; return d ? Math.max(0, Math.min(1, (128 - u) / d)) : .5; };
+  var link = function (p1, q1, p2, q2) { var k1 = key(p1, q1), k2 = key(p2, q2); (adj[k1] = adj[k1] || []).push(k2); (adj[k2] = adj[k2] || []).push(k1); };
+  for (var y = 0; y < N - 1; y++) for (var x = 0; x < N - 1; x++) {
+    var c = (on(x, y) ? 1 : 0) | (on(x + 1, y) ? 2 : 0) | (on(x + 1, y + 1) ? 4 : 0) | (on(x, y + 1) ? 8 : 0);
+    if (c === 0 || c === 15) continue;
+    var T = [2 * x + 1, 2 * y], R = [2 * x + 2, 2 * y + 1], B = [2 * x + 1, 2 * y + 2], L = [2 * x, 2 * y + 1], sg;
+    pos[key(T[0], T[1])] = [x + fr(av(x, y), av(x + 1, y)) + .5, y + .5]; pos[key(R[0], R[1])] = [x + 1.5, y + fr(av(x + 1, y), av(x + 1, y + 1)) + .5];
+    pos[key(B[0], B[1])] = [x + fr(av(x, y + 1), av(x + 1, y + 1)) + .5, y + 1.5]; pos[key(L[0], L[1])] = [x + .5, y + fr(av(x, y), av(x, y + 1)) + .5];
+    switch (c) { case 1: sg = [[L, T]]; break; case 2: sg = [[T, R]]; break; case 3: sg = [[L, R]]; break; case 4: sg = [[R, B]]; break; case 5: sg = [[L, T], [R, B]]; break; case 6: sg = [[T, B]]; break; case 7: sg = [[L, B]]; break;
+      case 8: sg = [[B, L]]; break; case 9: sg = [[T, B]]; break; case 10: sg = [[T, R], [B, L]]; break; case 11: sg = [[R, B]]; break; case 12: sg = [[L, R]]; break; case 13: sg = [[T, R]]; break; default: sg = [[L, T]]; }
+    sg.forEach(function (s) { link(s[0][0], s[0][1], s[1][0], s[1][1]); });
+  }
+  var seen = {}, loops = [];
+  Object.keys(adj).forEach(function (k0) {
+    if (seen[k0]) return; var pts = [], cur = k0, prev = null;
+    for (var guard = 0; guard < 200000; guard++) {
+      seen[cur] = 1; pts.push(pos[cur]);
+      var nb = adj[cur], nx = null; for (var j = 0; j < nb.length; j++) if (nb[j] !== prev && !seen[nb[j]]) { nx = nb[j]; break; }
+      if (nx === null) break; prev = cur; cur = nx;
+    }
+    if (pts.length > 8) loops.push(pts);
+  });
+  /* the loops are simplified (Douglas-Peucker) so a curve is a few hundred points, not a few thousand */
+  var simp = function (pts, eps) {
+    var n = pts.length, keep = new Uint8Array(n), fm = 1, fd = -1; for (var q = 1; q < n - 1; q++) { var dd = Math.hypot(pts[q][0] - pts[0][0], pts[q][1] - pts[0][1]); if (dd > fd) { fd = dd; fm = q; } } var st = [[0, fm], [fm, n - 1]]; keep[0] = keep[n - 1] = keep[fm] = 1;
+    while (st.length) { var s = st.pop(), a0 = pts[s[0]], b0 = pts[s[1]], md = 0, mi = -1, dx = b0[0] - a0[0], dy = b0[1] - a0[1], dl = Math.hypot(dx, dy) || 1;
+      for (var i = s[0] + 1; i < s[1]; i++) { var d = Math.abs((pts[i][0] - a0[0]) * dy - (pts[i][1] - a0[1]) * dx) / dl; if (d > md) { md = d; mi = i; } }
+      if (md > eps && mi > 0) { keep[mi] = 1; st.push([s[0], mi], [mi, s[1]]); } }
+    var o = []; for (var k = 0; k < n; k++) if (keep[k]) o.push(pts[k]); return o;
+  };
+  var area = function (p) { var s = 0; for (var i = 0; i < p.length; i++) { var q = p[(i + 1) % p.length]; s += p[i][0] * q[1] - q[0] * p[i][1]; } return s / 2; };
+  var inside = function (pt, p) { var c = false; for (var i = 0, j = p.length - 1; i < p.length; j = i++) if (((p[i][1] > pt[1]) !== (p[j][1] > pt[1])) && (pt[0] < (p[j][0] - p[i][0]) * (pt[1] - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0])) c = !c; return c; };
+  loops = loops.map(function (l) { var s = simp(l.concat([l[0]]), .18); s.pop(); return s; }).filter(function (l) { return l.length > 3 && Math.abs(area(l)) > 6; });
+  loops.sort(function (p, q) { return Math.abs(area(q)) - Math.abs(area(p)); });
+  var shapes = [], depth = loops.map(function (l, i) { var d = 0; for (var j = 0; j < i; j++) if (inside(l[0], loops[j])) d++; return d; });
+  var uf = function (p) { return new BD3.Vector2(p[0] / N * 2 - 1, 1 - p[1] / N * 2); };
+  loops.forEach(function (l, i) { if (depth[i] % 2 === 0) { var sh = new BD3.Shape(l.map(uf)); sh.userData = { src: i }; shapes.push(sh); } });
+  loops.forEach(function (l, i) {
+    if (depth[i] % 2 !== 1) return; var par = -1; for (var j = i - 1; j >= 0; j--) if (depth[j] === depth[i] - 1 && inside(l[0], loops[j])) { par = j; break; }
+    shapes.forEach(function (sh) { if (sh.userData.src === par) sh.holes.push(new BD3.Path(l.map(uf))); });
+  });
+  return shapes;
+}
+var BD_MN = 768;
+function bdMaskCv(fn) { var N = BD_MN, cv = document.createElement('canvas'); cv.width = cv.height = N; var cx = cv.getContext('2d', { willReadFrequently: true }); cx.setTransform(N / 2, 0, 0, -N / 2, N / 2, N / 2); fn(cx); cx.setTransform(1, 0, 0, 1, 0, 0); return cv; }
+/* one layer: the mask, extruded to its own thickness and bevelled, stood at its own height in its own material. uv runs across the whole face, so a texture laid on a panel is laid on the medal. */
+function bdLayer(g, cv, depth, z0, mat, bev) {
+  var N = BD_MN, shapes = bdTrace(cv.getContext('2d').getImageData(0, 0, N, N).data, N); if (!shapes.length) return null;
+  bev = bev === undefined ? .012 : bev;
+  var geo = new BD3.ExtrudeGeometry(shapes, { depth: depth, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev * .8, bevelOffset: -bev * .8, bevelSegments: 7, curveSegments: 4 });
+  var pa = geo.attributes.position, uv = geo.attributes.uv; for (var i = 0; i < pa.count; i++) uv.setXY(i, pa.getX(i) / 2 + .5, pa.getY(i) / 2 + .5);
+  var m = new BD3.Mesh(geo, mat); m.position.z = z0; g.add(m); return m;
+}
+/* a soft contact shadow cast by a layer onto the surface below it: its silhouette, blurred, laid just above that surface */
+function bdShadow(g, cv, z, blur, alpha) {
+  var N = BD_MN, sc = document.createElement('canvas'); sc.width = sc.height = N; var x = sc.getContext('2d');
+  x.shadowColor = 'rgba(0,0,0,' + alpha + ')'; x.shadowBlur = blur; x.shadowOffsetX = N; x.shadowOffsetY = N * .012; x.drawImage(cv, -N, 0);
+  var tex = new BD3.CanvasTexture(sc), mh = new BD3.Mesh(new BD3.PlaneGeometry(2, 2), new BD3.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  mh.position.z = z; mh.renderOrder = 2; g.add(mh); return mh;
+}
+/* ═══════ THE BADGE SYSTEM: five parts that never mention one another ═══════
+   SILHOUETTE: bdOutline traces a named outline at any scale on a canvas or a THREE.Shape; a composition can also supply its own.
+   PALETTE (BD_PAL): the colours. MATERIALS (bdMat): what each part is made of. LAYERS (bdLayer / bezel / bdShadow): a mask cut to a shape, extruded to its own thickness at its own height with its own bevel, and the contact shadow it throws.
+   COMPOSITION (BD_COMP): the artwork, the way layers are arranged for one badge design: 'split' is a shield cut by curved rails into enamel, marble and a plate. Others are added as one function each.
+   A BADGE is a row in BD_SPLIT: { comp, pal, icon, rim, wall, plate, num }. A new badge in an existing composition is one row; a new composition is one function in BD_COMP using the same parts; the renderer, the lighting and the studio never change. */
+/* THE KIT: the helpers every composition draws with: masks, circles, rings, bezels, textures, text. A composition is only an arrangement of these. */
+function bdKit(pv, lock) {
+  var T = BD3, N = BD_MN, k = {};
+  k.L = function (name, o) { return lock ? bdMat('satin', { c: 0x6a6c74 }) : bdMat(name, o); };
+  k.W = function (fn) { return bdMaskCv(function (cx) { cx.fillStyle = cx.strokeStyle = '#fff'; fn(cx); }); };
+  k.disc = function (cx, R, x, y) { cx.beginPath(); cx.arc(x || 0, y || 0, R, 0, 6.28318); };
+  k.annulus = function (cx, R, r, x, y) { x = x || 0; y = y || 0; cx.beginPath(); cx.moveTo(x + R, y); cx.arc(x, y, R, 0, 6.28318); cx.closePath(); cx.moveTo(x + r, y); cx.arc(x, y, r, 0, 6.28318); cx.closePath(); cx.fill('evenodd'); };
+  k.bezel = function (fn, s1, s2, depth, bev, mat, z) { var sh = new T.Shape(); fn(sh, s1); sh.closePath(); var h = new T.Path(); fn(h, s2); h.closePath(); sh.holes.push(h); var m = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * .9, bevelOffset: -bev * .85, bevelSegments: 9, curveSegments: 28 }), mat); m.position.z = z; pv.add(m); return m; };
+  k.tex = function (fn) { var c = document.createElement('canvas'); c.width = c.height = 512; fn(c.getContext('2d')); var tx = new T.CanvasTexture(c); tx.encoding = T.sRGBEncoding; return tx; };
+  k.radial = function (a, b, c2) { return k.tex(function (x) { var gr = x.createRadialGradient(190, 170, 10, 256, 256, 330); gr.addColorStop(0, a); gr.addColorStop(.55, b); gr.addColorStop(1, c2); x.fillStyle = gr; x.fillRect(0, 0, 512, 512); }); };
+  k.txt = function (s, px, ux, uy, w) { var c = document.createElement('canvas'); c.width = c.height = N; var x = c.getContext('2d', { willReadFrequently: true }); x.font = w + ' ' + px + 'px Inter, Arial, sans-serif'; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, N * (ux / 2 + .5), N * (.5 - uy / 2) + px * .03); return c; };
+  return k;
+}
+/* a machined guilloche: fine crossed lines, used as a bump map */
+function bdGui(rep) { var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'); x.fillStyle = '#808080'; x.fillRect(0, 0, 64, 64); x.lineWidth = 2.2; for (var q = -64; q < 128; q += 8) { x.strokeStyle = '#d8d8d8'; x.beginPath(); x.moveTo(q, 0); x.lineTo(q + 64, 64); x.stroke(); x.strokeStyle = '#2a2a2a'; x.beginPath(); x.moveTo(q + 64, 0); x.lineTo(q, 64); x.stroke(); } var tx = new BD3.CanvasTexture(c); tx.wrapS = tx.wrapT = BD3.RepeatWrapping; tx.repeat.set(rep, rep); return tx; }
+/* ivory marble with champagne veins */
+function bdMarbleTex() { var c = document.createElement('canvas'); c.width = c.height = 512; var x = c.getContext('2d'), im = x.createImageData(512, 512), d = im.data;
+  for (var yy = 0; yy < 512; yy++) for (var xx = 0; xx < 512; xx++) {
+    var ux = xx / 256 - 1, uy = 1 - yy / 256, w1 = ux + .3 * Math.sin(uy * 3.3 + ux * 1.7) + .12 * Math.sin(uy * 8.1 + ux * 2.3), w2 = uy + .3 * Math.sin(ux * 2.9 - uy * 1.3) + .1 * Math.sin(ux * 7.7);
+    var r1 = Math.abs(Math.sin(w1 * 6 + w2 * 4 + Math.sin(w1 * 2.1) * 2.2)), v1 = r1 < .1 ? Math.pow(1 - r1 / .1, 1.3) : 0, r2 = Math.abs(Math.sin(w1 * 13 + w2 * 9 + Math.sin(w2 * 5) * 2)), v2 = r2 < .04 ? (1 - r2 / .04) * .75 : 0;
+    var cl = .5 + .5 * Math.sin(w1 * 2 + w2 * 1.5), k = Math.min(1, v1 * .8 + v2), o = (yy * 512 + xx) * 4, br = 251 - 10 * cl, bg = 244 - 14 * cl, bb = 230 - 22 * cl;
+    d[o] = br + (186 - br) * k; d[o + 1] = bg + (140 - bg) * k; d[o + 2] = bb + (62 - bb) * k; d[o + 3] = 255;
+  }
+  x.putImageData(im, 0, 0); var tx = new BD3.CanvasTexture(c); tx.encoding = BD3.sRGBEncoding; return tx; }
+/* THE ARCH: a doorway of a silhouette, straight sides and a round head */
+function bdArchPath(c, s) { var k = .5523; c.moveTo(-.8 * s, -1 * s); c.lineTo(.8 * s, -1 * s); c.lineTo(.8 * s, .2 * s); c.bezierCurveTo(.8 * s, (.2 + .8 * k) * s, .8 * k * s, 1 * s, 0, 1 * s); c.bezierCurveTo(-.8 * k * s, 1 * s, -.8 * s, (.2 + .8 * k) * s, -.8 * s, .2 * s); c.closePath(); }
+/* COMPOSITION 'arch': a tall doorway badge for a single big figure. Chrome bezel, a gold line, a deep enamel band engraved with fine guilloche, a raised ivory marble panel, and one sculpted numeral built from two layers (a rose-gold shadow plate under a polished gold face), with a crystal gem set in the band above it. */
+function bdMedalArch(b) {
+  var T = BD3, g = new T.Group(), pv = new T.Group(), sp = b.sp, PAL = BD_PAL[sp.pal] || BD_PAL.emerald, lock = !!b.lock, N = BD_MN, ZB = -.1; g.add(pv);
+  var rr = bdAnyRenderer(); BD_MENVT = rr ? bdMedalEnv(rr) : null;
+  var K = bdKit(pv, lock), AR = function (s) { return function (cx) { cx.beginPath(); bdArchPath(cx, s); cx.closePath(); }; };
+  K.bezel(bdArchPath, 1, .9, .15, .06, K.L('chrome'), ZB);
+  K.bezel(bdArchPath, .905, .87, .09, .025, K.L('polishedGold'), ZB);
+  bdLayer(pv, K.W(function (cx) { AR(.895)(cx); cx.fill(); }), .03, ZB - .015, lock ? bdMat('satin', { c: 0x35363b }) : bdMat('gunmetal'), 0);
+  bdLayer(pv, K.W(function (cx) { AR(.87)(cx); cx.fill(); }), .045, ZB, lock ? bdMat('satin', { c: 0x4a4b52 }) : bdMat('enamel', { map: K.radial(PAL.e[0], PAL.e[1], PAL.e[2]) }), .03);
+  /* a ring of marble, a deep enamel centre set lower inside it, a gold line where they meet, and the figure standing in the centre */
+  var ring = K.W(function (cx) { cx.beginPath(); bdArchPath(cx, .74); cx.closePath(); bdArchPath(cx, .52); cx.closePath(); cx.fill('evenodd'); });
+  bdShadow(pv, ring, ZB + .085, 14, .55);
+  bdLayer(pv, ring, .05, ZB + .02, lock ? bdMat('satin', { c: 0x62646a }) : bdMat('marble', { map: bdMarbleTex() }), .035);
+  bdLayer(pv, K.W(function (cx) { AR(.52)(cx); cx.fill(); }), .03, ZB + .045, lock ? bdMat('satin', { c: 0x35363b }) : bdMat('enamel', { map: K.radial(bdMixHex(PAL.e[2], .2), PAL.e[2], bdMixHex(PAL.e[2], -.55)), env: .18 }), .02);
+  bdLayer(pv, K.W(function (cx) { cx.lineWidth = .016; AR(.525)(cx); cx.stroke(); }), .075, ZB + .02, K.L('polishedGold'), .012);
+  bdLayer(pv, K.W(function (cx) { cx.lineWidth = .014; AR(.755)(cx); cx.stroke(); }), .07, ZB + .02, K.L('polishedGold'), .012);
+  var fig = String(sp.glyph || b.gl), plate, face;
+  if (fig === '1') {
+    /* a drawn one, not a font's: a stem, a clean angled flag and a foot, softened at the corners; the setting is the same shape grown evenly, so the gold sits in a rose-gold border */
+    var one = function (grow) { return K.W(function (cx) { cx.save(); cx.translate(0, -.02); cx.scale(.8, .8); cx.beginPath(); [[-.25, .15], [.02, .45], [.11, .45], [.11, -.36], [.28, -.36], [.28, -.44], [-.28, -.44], [-.28, -.36], [-.06, -.36], [-.06, .3]].forEach(function (q, i) { if (i) cx.lineTo(q[0], q[1]); else cx.moveTo(q[0], q[1]); }); cx.closePath(); cx.fill(); cx.lineJoin = 'round'; cx.lineWidth = .03 + grow; cx.stroke(); cx.restore(); }); };
+    plate = one(.075); face = one(0);
+  } else { var px = N * .6; plate = K.txt(fig, px, .07, -.005, 600); face = K.txt(fig, px, .04, .02, 600); }
+  bdShadow(pv, plate, ZB + .12, 12, .6); bdLayer(pv, plate, .05, ZB + .06, K.L('roseGold'), .028);
+  bdShadow(pv, face, ZB + .19, 8, .6); bdLayer(pv, face, .06, ZB + .11, K.L('polishedGold'), .03);
+  var gem = new T.Mesh(new T.IcosahedronGeometry(.062, 0), K.L('crystal', { c: PAL.gm })); gem.scale.z = .75; gem.position.set(0, .8, ZB + .08); pv.add(gem);
+  pv.rotation.set(.15, -.4, 0); g.userData.k = b.id; BD_MENVT = null;
+  return g;
+}
+function bdMedalShield(b, n) {
+  var T = BD3, g = new T.Group(), pv = new T.Group(); g.add(pv);
+  var sp = b.sp || BD_SPLIT.wo50, PAL = BD_PAL[sp.pal] || BD_PAL.sapphire, lock = !!b.lock, N = BD_MN, sh = b.sh || 'shield';
+  var rr = bdAnyRenderer(); BD_MENVT = rr ? bdMedalEnv(rr) : null;
+  var path = function (cx, sc) { cx.beginPath(); bdOutline(cx, sh, sc); };
+  var inner = function (cx, fn) { cx.save(); path(cx, .925); cx.clip(); fn(cx); cx.restore(); };
+  var L = function (name, o) { return lock ? bdMat('satin', { c: 0x6a6c74 }) : bdMat(name, o); };
+  /* the boundaries are curves, not straight edges: the plate and the marble flow into the enamel and the rails follow them */
+  var plate = function (c) { c.moveTo(.04, -.03); c.lineTo(1.2, .29); c.lineTo(1.2, -1.2); c.lineTo(.16, -1.2); c.bezierCurveTo(-.34, -.72, -.3, -.3, .04, -.03); c.closePath(); };
+  var topr = function (c) { c.moveTo(.06, 1.2); c.lineTo(1.2, 1.2); c.lineTo(1.2, .39); c.lineTo(.04, .075); c.bezierCurveTo(-.2, .4, -.2, .85, .06, 1.2); c.closePath(); };
+  var rails = function (c) { c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(.1, -1.2); c.bezierCurveTo(-.34, -.72, -.3, -.3, .04, -.03); c.lineTo(1.2, .29); c.moveTo(.04, .075); c.lineTo(1.2, .39); c.moveTo(.04, .075); c.bezierCurveTo(-.2, .4, -.2, .85, .06, 1.2); c.moveTo(.04, -.03); c.lineTo(.04, .075); c.stroke(); };
+  var ZB = -.1;
+  /* 1: the rim, a raised polished bezel with a rounded section (large bevel, many segments) */
+  var rimShape = new T.Shape(); bdOutline(rimShape, sh, 1); var hole = new T.Path(); bdOutline(hole, sh, .94); rimShape.holes.push(hole);
+  var rm = new T.Mesh(new T.ExtrudeGeometry(rimShape, { depth: .13, bevelEnabled: true, bevelThickness: .055, bevelSize: .05, bevelOffset: -.045, bevelSegments: 10, curveSegments: 48 }), L(sp.rim)); rm.position.z = ZB; pv.add(rm);
+  /* 2: an inner gold ring, one step lower, so the bezel has a shoulder */
+  var gs = new T.Shape(); bdOutline(gs, sh, .95); var gh = new T.Path(); bdOutline(gh, sh, .915); gs.holes.push(gh);
+  var gm = new T.Mesh(new T.ExtrudeGeometry(gs, { depth: .09, bevelEnabled: true, bevelThickness: .028, bevelSize: .022, bevelOffset: -.02, bevelSegments: 6, curveSegments: 48 }), L('polishedGold')); gm.position.z = ZB; pv.add(gm);
+  /* 3: the floor and the recessed enamel */
+  var flCv = bdMaskCv(function (cx) { cx.fillStyle = '#fff'; path(cx, .935); cx.fill(); });
+  bdLayer(pv, flCv, .03, ZB - .015, lock ? bdMat('satin', { c: 0x35363b }) : bdMat('gunmetal'), 0);
+  var enCv = bdMaskCv(function (cx) { cx.fillStyle = '#fff'; path(cx, .925); cx.fill(); });
+  var tcv = document.createElement('canvas'); tcv.width = tcv.height = 512; var tx = tcv.getContext('2d'), gr = tx.createLinearGradient(40, 0, 460, 560);
+  gr.addColorStop(0, lock ? '#7a7c84' : bdMixHex(PAL.c, .05)); gr.addColorStop(.5, lock ? '#55565c' : bdMixHex(PAL.c, -.45)); gr.addColorStop(1, lock ? '#3a3b40' : PAL.c2); tx.fillStyle = gr; tx.fillRect(0, 0, 512, 512);
+  var rg = tx.createRadialGradient(130, 120, 6, 130, 120, 330); rg.addColorStop(0, 'rgba(190,215,255,.45)'); rg.addColorStop(.4, 'rgba(120,160,255,.12)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); tx.fillStyle = rg; tx.fillRect(0, 0, 512, 512); var vg = tx.createRadialGradient(256, 256, 160, 256, 256, 420); vg.addColorStop(0, 'rgba(0,10,60,0)'); vg.addColorStop(1, 'rgba(0,10,60,.55)'); tx.fillStyle = vg; tx.fillRect(0, 0, 512, 512);
+  var enTex = new T.CanvasTexture(tcv); enTex.encoding = T.sRGBEncoding;
+  bdLayer(pv, enCv, .045, ZB, lock ? bdMat('satin', { c: 0x55565c }) : bdMat('enamel', { map: enTex }), .03);
+  /* 4: the marble, ivory with fine champagne veins, raised out of the enamel on a rolled edge */
+  var mcv = document.createElement('canvas'); mcv.width = mcv.height = 512; var mx = mcv.getContext('2d'), mim = mx.createImageData(512, 512), md = mim.data;
+  for (var yy = 0; yy < 512; yy++) for (var xx = 0; xx < 512; xx++) {
+    var ux = xx / 256 - 1, uy = 1 - yy / 256, w1 = ux + .3 * Math.sin(uy * 3.3 + ux * 1.7) + .12 * Math.sin(uy * 8.1 + ux * 2.3), w2 = uy + .3 * Math.sin(ux * 2.9 - uy * 1.3) + .1 * Math.sin(ux * 7.7);
+    var r1 = Math.abs(Math.sin(w1 * 6 + w2 * 4 + Math.sin(w1 * 2.1) * 2.2)), v1 = r1 < .1 ? Math.pow(1 - r1 / .1, 1.3) : 0, r2 = Math.abs(Math.sin(w1 * 13 + w2 * 9 + Math.sin(w2 * 5) * 2)), v2 = r2 < .04 ? (1 - r2 / .04) * .75 : 0, r3 = Math.abs(Math.sin(w1 * 27 - w2 * 21 + Math.sin(w1 * 9) * 3)), v3 = r3 < .012 ? (1 - r3 / .012) * .3 : 0;
+    var cl = .5 + .5 * Math.sin(w1 * 2 + w2 * 1.5), k = Math.min(1, v1 * .8 + v2 + v3), o = (yy * 512 + xx) * 4, br = 251 - 10 * cl, bg = 244 - 14 * cl, bb = 230 - 22 * cl;
+    md[o] = br + (186 - br) * k; md[o + 1] = bg + (140 - bg) * k; md[o + 2] = bb + (62 - bb) * k; md[o + 3] = 255;
+  }
+  mx.putImageData(mim, 0, 0); var mrTex = new T.CanvasTexture(mcv); mrTex.encoding = T.sRGBEncoding;
+  var mrCv = bdMaskCv(function (cx) { cx.fillStyle = '#fff'; inner(cx, function (c) { c.beginPath(); topr(c); c.fill(); }); });
+  var plCv = bdMaskCv(function (cx) { cx.fillStyle = '#fff'; inner(cx, function (c) { c.beginPath(); plate(c); c.fill(); }); });
+  var rlCv = bdMaskCv(function (cx) { cx.strokeStyle = '#fff'; cx.lineWidth = .05; inner(cx, function (c) { rails(c); }); });
+  bdShadow(pv, mrCv, ZB + .047, 14, .55);
+  bdLayer(pv, mrCv, .05, ZB, lock ? bdMat('satin', { c: 0x62646a }) : bdMat('marble', { map: mrTex }), .035);
+  /* 5: the plate, dark gunmetal, standing higher than either panel, machined with a fine crossed guilloche */
+  var gui = bdGui(26);
+  bdShadow(pv, plCv, ZB + .047, 16, .6);
+  bdLayer(pv, plCv, .085, ZB, lock ? bdMat('satin', { c: 0x45464d }) : bdMat('gunmetal', { bump: gui }), .035);
+  /* 6: polished rails run the seams, rounded like a bead of metal, and tie the three surfaces together */
+  bdLayer(pv, rlCv, .13, ZB, L(sp.wall), .035);
+  /* 7: the icon, a solid gold relief standing out of the enamel, thickened so it holds as a sculpted form */
+  var icCv = bdMaskCv(function (cx) {
+    cx.setTransform(1, 0, 0, 1, 0, 0); var draw = function (dx, dy) { cx.save(); cx.translate(N * .275 + dx, N * .49 + dy); cx.scale(N / BD_DF * .74, N / BD_DF * .74); cx.translate(-BD_DF / 2, -BD_DF / 2); bdIcon(cx, sp.icon || 'check'); cx.restore(); };
+    cx.fillStyle = cx.strokeStyle = '#fff'; for (var q = 0; q < 12; q++) draw(Math.cos(q / 12 * 6.2832) * 3, Math.sin(q / 12 * 6.2832) * 3); draw(0, 0);
+  });
+  bdShadow(pv, icCv, ZB + .077, 11, .6);
+  bdLayer(pv, icCv, .06, ZB + .03, L('polishedGold'), .03);
+  /* 8: the numeral, thick chrome figures on the plate, run off its edge and cut by it */
+  var nmCv = (function () {
+    var cv = document.createElement('canvas'); cv.width = cv.height = N; var cx = cv.getContext('2d', { willReadFrequently: true }), s = String(b.gl), px = N * .31;
+    cx.font = '500 ' + px + 'px Inter, Arial, sans-serif'; var w = cx.measureText(s).width, lim = N * .72; if (w > lim * 1.2) { px = px * lim * 1.2 / w; cx.font = '500 ' + px + 'px Inter, Arial, sans-serif'; }
+    cx.fillStyle = '#fff'; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillText(s, N * .5, N * .68); cx.globalCompositeOperation = 'destination-in'; cx.drawImage(plCv, 0, 0); return cv;
+  })();
+  if (/^[0-9a-z]/i.test(String(b.gl))) { bdShadow(pv, nmCv, ZB + .09, 8, .6); bdLayer(pv, nmCv, .04, ZB + .06, L(sp.num), .025); }
+  pv.rotation.set(.15, -.4, 0);
+  g.userData.k = b.id; BD_MENVT = null;
+  return g;
+}
+var BD_COMP = { split: bdMedalShield, arch: bdMedalArch };
+function bdMedal(b, n) { var f = BD_COMP[(b.sp || {}).comp || 'split'] || bdMedalShield; return f(b, n); }
 /* the back: plain polished metal, the date engraved into it */
 function bdBack(b, trim) {
   var lock = !!b.lock, e = bdCv(), x = bdCtx(e);
@@ -13619,6 +13895,7 @@ function bdLiftFxPaint(x, w, h, t, d) {
   if (d[2] === 'glint') { var gx = ((t * .22) % 1.6 - .3) * w * 1.6 - w * .3, lg = x.createLinearGradient(gx, 0, gx + w * .35, h * .25); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, 'rgba(255,255,255,.7)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = lg; x.fillRect(0, 0, w, h); }
 }
 /* a colour mixed toward white (k > 0) or black (k < 0), as an rgb string */
+function bdMixHexN(hex, k) { var n = parseInt(String(hex).replace('#', ''), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, f = function (v) { return Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)); }; return (f(r) << 16) | (f(g) << 8) | f(b); }
 function bdMixHex(hex, k) { var n = parseInt(String(hex).replace('#', ''), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, f = function (v) { return Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)); }; return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')'; }
 function bdIsSlab(b) { return /^(d|hr|st|run)\d+$/.test(b.id || '') || (b && (b.id === 'seven' || b.id === 'zero' || BD_LIFTID[b.id])); }
 function bdSlab(b, n) {
@@ -13816,6 +14093,7 @@ function bdMoveFace(g, flat, zf, mp, b) {
 function bdMake(b, m, n, pre) {
   if (BD_SCENE[b.id] && !b.lock) return bdScene(b, n, BD_SCENE[b.id]);
   if (b.id === 'creator' && !b.lock) return bdCreator(b, n, pre);
+  if (b.st === 'medal') return bdMedal(b, n);
   if (bdIsSlab(b)) return bdSlab(b, n);
   if (bdIsCoin(b)) return bdCoin(b, n);
   if (b.id === 'slayer' && !b.lock) return bdSword(b, n, pre);
@@ -13985,8 +14263,10 @@ function bdFlowTex() {
 /* what the drawing needs to know about one badge, earned or not */
 function bdSpec(x) {
   var b = x.b;
-  return { id: b.id, k: b.k, c: b.c, bk: b.bk, t: b.t || 1, fx: b.fx || '', sn: b.sn ? 1 : 0, pt: b.pt || BD_PT[b.id], sh: b.sh || BD_SHI[b.id] || BD_SHK[b.k], gl: b.gl || BD_GL[b.id] || 'i:check', lock: !x.d,
+  var o = { id: b.id, k: b.k, c: b.c, bk: b.bk, t: b.t || 1, fx: b.fx || '', sn: b.sn ? 1 : 0, pt: b.pt || BD_PT[b.id], sh: b.sh || BD_SHI[b.id] || BD_SHK[b.k], gl: b.gl || BD_GL[b.id] || 'i:check', lock: !x.d,
     at: x.d ? fmtDay(x.d).replace(/^\w+ /, '') + ' ' + x.d.slice(0, 4) : '' };
+  if (BD_SPLIT[b.id]) { o.st = 'medal'; o.sp = BD_SPLIT[b.id]; o.sh = BD_SPLIT[b.id].sh || 'shield'; o.fx = ''; o.sn = 0; o.t = 1; }
+  return o;
 }
 /* THE LIVE AWARD'S RENDERER, scene and camera, made once and kept. The
    last couple of awards opened are kept built too, so opening one again
@@ -14068,7 +14348,7 @@ function bdDb() {
 function bdDbGet(k) { return bdDb().then(function (db) { return db ? new Promise(function (res) { try { var q = db.transaction('s').objectStore('s').get(BD_VER + ':' + k); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { res(null); }; } catch (e) { res(null); } }) : null; }); }
 function bdDbPut(k, v) { bdDb().then(function (db) { if (db) try { db.transaction('s', 'readwrite').objectStore('s').put(v, BD_VER + ':' + k); } catch (e) {} }); }
 /* Don't Miss changed its look after phones had saved a picture of it: the suffix is its look's version, so only it is drawn again */
-function bdKey(x) { return x.b.id + (BD_LIFTID[x.b.id] ? ':' + S.unit : '') + (x.b.id === 'dontmiss' ? ':tm4' : '') + (x.d ? ':' + x.d : ':lock') + (x.b.gl ? ':' + x.b.gl : '') + (x.p && x.b.k === 'month' ? ':' + x.p.join('/') : ''); }
+function bdKey(x) { return x.b.id + (BD_LIFTID[x.b.id] ? ':' + S.unit : '') + (x.b.id === 'dontmiss' ? ':tm4' : '') + (BD_SPLIT[x.b.id] ? ':md1' : '') + (x.d ? ':' + x.d : ':lock') + (x.b.gl ? ':' + x.b.gl : '') + (x.p && x.b.k === 'month' ? ':' + x.p.join('/') : ''); }
 /* THE SHELF'S PICTURES ARE FILES, made ahead of time with the same code that draws the badge when it is opened (tools/make-badge-stills.py). Drawing 247 of them on each phone, one at a time, left most of the shelf as blank discs for a while, and the blank ones all looked alike until you opened one. A badge with a file shows it at once; one without (a month's medal, which carries its progress) is still drawn live, as it was. */
 var BD_STATIC = /*BD_STATIC*/["abs10","abs100","abs200","abs400","abs50","allmus","allmus2","allmus3","allmus4","arm100","arm200","arm400","arm50","arm800","atlas","back","bk100","bk200","bk400","bk50","bk800","cardio100","cardio200","cardio25","cardio400","cardio50","cdh10","cdh25","cdh50","cdh75","cdwk","century","chest100","chest200","chest400","chest50","chest800","colossus","d10","d100","d105","d110","d115","d120","d125","d130","d135","d140","d145","d15","d150","d155","d160","d165","d170","d175","d180","d185","d190","d195","d20","d200","d25","d30","d35","d40","d45","d5","d50","d55","d60","d65","d70","d75","d80","d85","d90","d95","dawn","dec31","dontmiss","drakefire","ds1","ds2","ds3","dsm","dsx","duo1","duo10","duo100","duo200","duo50","early","early25","early50","early75","eclipse","ex100","ex15","ex80","explore","first","forge","friday13","fullbody","goal","hr100","hr1000","hr25","hr250","hr500","incl10","inclhr","ironwk","koipond","landslide","lead1","lead10","lead25","lead3","lead52","leap","leg100","leg200","leg400","leg50","leg800","leviathan","long","lungs","mo12","mo18","mo24","mo3","mo6","mon20","moonrise","newyear","night","onfire","ouroboros","owl","owl25","owl50","owl75","pack","phoenix","photo","plate200","plate210","plate3","plate4","post100","post200","post400","post50","post800","pr","pr10","pr100","pr25","pr3","pr50","quad","rep1k","rep2k","rep300","rp100k","rp10k","rp250k","rp500k","rp50k","run21","run30","run60","sands","sets10k","sets20k","sets2k","sets30","sets40","sets500","sets5k","setwk100","seven","sh100","sh200","sh400","sh50","sh800","sig100","sig200","sig25","sig400","sig50","squad","ss1","ss2","ss3","ssm","ssx","st12","st26","st4","st52","stair10","stairhr","stormc","summit","tgt1","tgt12","tgt26","tgt4","tgtall","ton10","ton15","ton20","ton25","trio","twice","unbeat","v100k","v10m","v1m","v500k","v5m","vein","wave","wayf","week","winter","wkend","wkvol","wo10","wo100","wo250","wo365","wo50","wo500","wu1","wu2","wu3","wum","wux","year","zero","zodiac"]/*END*/, bdStaticSet = null;
 function bdStaticUrl(x) {
