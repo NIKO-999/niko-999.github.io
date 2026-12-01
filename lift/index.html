@@ -6827,22 +6827,22 @@ function lfWrapDraw(w, ms, cv, calm) {
   var ROW = function (x, y, ww, hh, t0, on, name, val, big, ic) {
     var p = at(t0), dy = 30 * (1 - p); c.globalAlpha = al * p; rr(x, y + dy, ww, hh, 30); c.fillStyle = CARD; c.fill();
     var sav = al; al = sav * p;
-    if (ic) { c.globalAlpha = al; c.beginPath(); c.arc(x + 62, y + dy + hh / 2, 34, 0, 6.2832); c.fillStyle = 'rgba(225,212,194,.16)'; c.fill(); ICO(ic, x + 62, y + dy + hh / 2, 104, acc); } else check(x + 56, y + dy + hh / 2, 28, on); X(name, x + (ic ? 124 : 112), y + dy + hh / 2 + 14, big ? 42 : 38, 600, WHITE); X(val, x + ww - 36, y + dy + hh / 2 + 14, big ? 42 : 36, 700, big ? WHITE : DIM, 1, 'right'); al = sav;
+    if (ic) { c.globalAlpha = al; c.beginPath(); c.arc(x + 62, y + dy + hh / 2, 34, 0, 6.2832); c.fillStyle = 'rgba(225,212,194,.16)'; c.fill(); ICO(ic, x + 62, y + dy + hh / 2, 104, acc); } else check(x + 56, y + dy + hh / 2, 28, on); X(name, x + (ic ? 124 : 112), y + dy + hh / 2 + 14, big ? 42 : 38, 500, WHITE); X(val, x + ww - 36, y + dy + hh / 2 + 14, big ? 42 : 36, 600, big ? WHITE : DIM, 1, 'right'); al = sav;
   };
   c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
   var gx = W / 2 - 370 + Math.sin(ms / 2000) * 80, gy = 700 + Math.cos(ms / 2500) * 60, g = c.createRadialGradient(gx + 370, gy + 370, 0, gx + 370, gy + 370, 760); g.addColorStop(0, acc); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = .15; c.fillStyle = g; c.fillRect(0, 0, W, H);
   /* progress across the top: one segment a scene */
   var seg = (W - 140 - (P.length - 1) * 12) / P.length;
   P.forEach(function (q, j) { var x = 70 + j * (seg + 12), fr = j < i ? 1 : j === i ? (calm ? 1 : lt / sl.dur) : 0; c.globalAlpha = 1; rr(x, 64, seg, 8, 4); c.fillStyle = 'rgba(255,255,255,.2)'; c.fill(); if (fr > 0) { rr(x, 64, Math.max(8, seg * fr), 8, 4); c.fillStyle = acc; c.fill(); } });
-  X(w.name.toUpperCase() + (w.year !== today().getFullYear() ? ' ' + w.year : '') + '  ·  RECAP', 90, 170, 34, 700, 'rgba(255,255,255,.55)');
+  X(w.name.toUpperCase() + (w.year !== today().getFullYear() ? ' ' + w.year : '') + '  ·  RECAP', 90, 170, 34, 600, 'rgba(255,255,255,.55)');
   lt = calm ? lt : lt / (w.ks || 1);
-  var TT = function (s) { X(s, W / 2, 340, 70, 700, WHITE, at(0), 'center'); };
+  var TT = function (s) { X(s, W / 2, 340, 70, 600, WHITE, at(0), 'center'); };
   var k = sl.k, st = d.st, E = 1;
   /* a month's name is the biggest thing on the page and the widest word is September: it is fitted to the width, never cut */
   var fitX = function (s, y, px, wt, col, al2, maxW) { c.font = F(px, wt); var w0 = c.measureText(s).width; if (w0 > maxW) px = Math.floor(px * maxW / w0); X(s, W / 2, y, px, wt, col, al2, 'center'); };
   if (k === 'open') {
-    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 50; fitX(w.name, 880 + 30 * (1 - at(100)), 250, 800, acc, at(100), 900); c.restore();
-    X('recap', W / 2, 1040 + 24 * (1 - at(500)), 150, 700, WHITE, at(500), 'center');
+    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 50; fitX(w.name, 880 + 30 * (1 - at(100)), 220, 600, acc, at(100), 900); c.restore();
+    X('recap', W / 2, 1040 + 24 * (1 - at(500)), 130, 500, WHITE, at(500), 'center');
     X("Let's look at what you did", W / 2, 1170, 46, 500, DIM, at(1000), 'center');
   } else if (k === 'track') {
     TT('You showed up.');
@@ -6867,7 +6867,7 @@ function lfWrapDraw(w, ms, cv, calm) {
     var dot = calm ? 1 : clamp((lt - 2200) / 300);
     if (dot > 0) { var ep = XY[XY.length - 1]; c.save(); c.globalAlpha = al * dot; c.fillStyle = acc; c.shadowColor = acc; c.shadowBlur = 26; c.beginPath(); c.arc(ep[0], ep[1], 14, 0, 6.2832); c.fill(); c.restore(); }
     var cu2 = calm ? 1 : ease((lt - 500) / 1900);
-    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 40; X(pg.fmt(cu2), W / 2, 1160, 200, 800, acc, at(300), 'center'); c.restore();
+    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 40; X(pg.fmt(cu2), W / 2, 1160, 176, 600, acc, at(300), 'center'); c.restore();
     X(pg.cap, W / 2, 1260, 44, 500, DIM, at(900), 'center'); X(pg.sub, W / 2, 1330, 40, 500, WHITE, at(1500), 'center');
   } else if (k === 'wk') {
     var wks = d.weeks.slice(0, 6), on2 = wks.map(function (q) { return S.goal > 0 ? q.met : q.wo > 0; }), cnt = on2.filter(Boolean).length, tot2 = wks.length;
@@ -6875,7 +6875,7 @@ function lfWrapDraw(w, ms, cv, calm) {
     var rx = W / 2, ry = 600, rad = 150, rp = calm ? 1 : ease((lt - 300) / 1500);
     c.globalAlpha = al; c.lineWidth = 24; c.strokeStyle = '#1e1e22'; c.beginPath(); c.arc(rx, ry, rad, 0, 6.2832); c.stroke();
     if (cnt > 0) { c.save(); c.globalAlpha = al; c.strokeStyle = acc; c.lineCap = 'round'; c.shadowColor = 'rgba(225,212,194,.6)'; c.shadowBlur = 24; c.beginPath(); c.arc(rx, ry, rad, -1.5708, -1.5708 + 6.2832 * (cnt / tot2) * rp); c.stroke(); c.restore(); }
-    X((calm ? cnt : Math.round(cnt * rp)) + '/' + tot2, rx, ry + 38, 110, 800, WHITE, 1, 'center');
+    X((calm ? cnt : Math.round(cnt * rp)) + '/' + tot2, rx, ry + 38, 100, 600, WHITE, 1, 'center');
     X(S.goal > 0 ? 'weeks on goal' : 'weeks trained', rx, ry + rad + 80, 36, 500, DIM, at(400), 'center');
     /* only the weeks you trained in get a row: a week with nothing in it, at the edge of the month, is not a thing to list */
     var shown = []; wks.forEach(function (q, j) { if (q.wo > 0) shown.push([q, on2[j]]); });
@@ -6885,30 +6885,30 @@ function lfWrapDraw(w, ms, cv, calm) {
     });
   } else if (k === 'tm') {
     TT('When you train.');
-    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 44; fitX(w.tm.name, 640 + 26 * (1 - at(200)), 190, 800, acc, at(200), 900); c.restore();
-    X('Most of your sessions started around', W / 2, 800, 46, 600, DIM, at(700), 'center');
+    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 44; fitX(w.tm.name, 640 + 26 * (1 - at(200)), 168, 600, acc, at(200), 900); c.restore();
+    X('Most of your sessions started around', W / 2, 800, 46, 500, DIM, at(700), 'center');
     var tmain = w.tm.at.replace(/\s*[AaPp]\.?\s?[Mm]\.?$/, ''), tmer = w.tm.at.slice(tmain.length).trim().toLowerCase();
-    c.font = F(230, 800); var tw0 = c.measureText(tmain).width; c.font = F(90, 700); var tw1 = tmer ? c.measureText(tmer).width + 24 : 0, tx0 = W / 2 - (tw0 + tw1) / 2;
-    X(tmain, tx0, 1060, 230, 800, WHITE, at(1000)); if (tmer) X(tmer, tx0 + tw0 + 24, 1060, 90, 700, DIM, at(1000));
+    c.font = F(200, 600); var tw0 = c.measureText(tmain).width; c.font = F(90, 600); var tw1 = tmer ? c.measureText(tmer).width + 24 : 0, tx0 = W / 2 - (tw0 + tw1) / 2;
+    X(tmain, tx0, 1060, 200, 600, WHITE, at(1000)); if (tmer) X(tmer, tx0 + tw0 + 24, 1060, 90, 600, DIM, at(1000));
     X(w.tm.note, W / 2, 1180, 50, 500, DIM, at(1500), 'center');
   } else if (k === 'cd') {
     var cd = w.cardio;
     TT('You also did');
     var cm = calm ? cd.m : Math.round(cd.m * ease((lt - 300) / 1100));
-    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 44; X(cm + ' min', W / 2, 720, 210, 800, acc, at(200), 'center'); c.restore();
+    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 44; X(cm + ' min', W / 2, 720, 184, 600, acc, at(200), 'center'); c.restore();
     X(cd.n + (cd.n === 1 ? ' session' : ' sessions') + '  ·  ' + Math.round(cd.m / cd.n) + ' min each', W / 2, 810, 44, 500, DIM, at(900), 'center');
     cd.k.slice(0, 3).forEach(function (q, j) { ROW(88, 920 + j * 124, 904, 100, 1100 + j * 300, true, q[0], q[1] + ' min', true); });
   } else if (k === 'pr') {
     var prs = d.prs;
     TT('You set');
-    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 40; X(String(calm ? prs.length : Math.round(prs.length * ease((lt - 200) / 1000))), W / 2, 800, 360, 800, acc, at(100), 'center'); c.restore();
-    X(prs.length === 1 ? 'new record' : 'new records', W / 2, 900, 60, 700, DIM, at(500), 'center');
-    prs.slice(0, 4).forEach(function (q, j) { var s2 = q.length > 26 ? q.slice(0, 25) + '…' : q, p = at(800 + j * 280); X(s2, W / 2, 1060 + j * 110 + 24 * (1 - p), 58, 700, WHITE, p, 'center'); });
+    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 40; X(String(calm ? prs.length : Math.round(prs.length * ease((lt - 200) / 1000))), W / 2, 800, 320, 600, acc, at(100), 'center'); c.restore();
+    X(prs.length === 1 ? 'new record' : 'new records', W / 2, 900, 60, 600, DIM, at(500), 'center');
+    prs.slice(0, 4).forEach(function (q, j) { var s2 = q.length > 26 ? q.slice(0, 25) + '…' : q, p = at(800 + j * 280); X(s2, W / 2, 1060 + j * 110 + 24 * (1 - p), 58, 600, WHITE, p, 'center'); });
   } else {
     var nx = MON[(d.f.getMonth() + 1) % 12];
-    X('That was', W / 2, 820, 70, 600, DIM, at(200), 'center');
-    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 50; fitX(w.name, 1010 + 30 * (1 - at(600)), 230, 800, acc, at(600), 900); c.restore();
-    X('See you in ' + nx, W / 2, 1160, 54, 600, WHITE, at(1500), 'center');
+    X('That was', W / 2, 820, 70, 500, DIM, at(200), 'center');
+    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 50; fitX(w.name, 1010 + 30 * (1 - at(600)), 200, 600, acc, at(600), 900); c.restore();
+    X('See you in ' + nx, W / 2, 1160, 54, 500, WHITE, at(1500), 'center');
   }
   /* A CLEAN FADE OUT: the last stretch of the whole video goes to black, so it ends on nothing and loops cleanly when it is posted */
   if (!calm) { var rem = w.total - ms, fo = clamp(1 - rem / 1600); if (fo > 0) { c.globalAlpha = fo * fo * (3 - 2 * fo); c.fillStyle = '#000'; c.fillRect(0, 0, W, H); } }
