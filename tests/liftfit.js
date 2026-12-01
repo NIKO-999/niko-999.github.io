@@ -346,6 +346,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and the count under the title is the days that lit', await p.evaluate(() => /17/.test(document.querySelector('#lfMonthSum .lf-mw-sr').textContent)));
     const idx = () => p.evaluate((s) => +document.querySelector(s).dataset.slide, cvs);
     ok('it starts on the first card', await idx() === 0);
+    /* the sheet is still sliding up when it first exists: the box is measured once it has stopped, or the press lands beside the story */
+    await p.waitForTimeout(700);
     const r = await p.locator('#lfMonthSum .lf-mw-st').boundingBox();
     /* a press is judged against where the story is when it lands, not against a clock: the story plays on by itself, so on a slow machine it may already be a card on */
     const i0 = await idx();
