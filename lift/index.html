@@ -9235,10 +9235,10 @@ function frStats() {
   var rk = lfRkSt();
   return { wo30: in30.length, sets30: in30.reduce(function (a, w) { return a + woSets(w); }, 0), pr30: pr30, wk: wk, goal: S.goal,
     streak: streak, ow: lfOwner() ? 1 : 0, d: d, last: last, w7: w7, mu: mu, r7: r7, v8: v8,
-    /* what friends see of your badges: the three you showcase, or your latest three */
+    /* what friends see of your badges: only the ones you put in your showcase, and nothing until you do */
     bg: (function () { var all = lfBadges().filter(function (x) { return x.d; }), sh = lfShow();
       if (S.shn) return [];
-      var pick = sh.length ? sh.map(function (id) { return all.filter(function (x) { return x.b.id === id; })[0]; }).filter(Boolean) : all.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).slice(0, 3);
+      var pick = sh.map(function (id) { return all.filter(function (x) { return x.b.id === id; })[0]; }).filter(Boolean);
       return pick.map(function (x) { return [x.b.id, x.d]; }); })(),
     /* the workouts themselves, newest first: what friends open to see your sets */
     wl: woSorted().reverse().filter(function (w) { return w.d >= from30 && w.x.length; }).slice(0, 20).map(function (w) {
@@ -10449,8 +10449,9 @@ function lfRkHas(kind, id) { return !!lfRkItem(kind, id); }
 function lfRkOk(kind, id, c) { var x = lfRkItem(kind, id); return !!x && !!x[3](c || lfRkCtx()); }
 /* the title worn: the one picked if it is still earned, else the best earned */
 function lfRkTitle(c) {
-  c = c || lfRkCtx(); if (S.ti === 'none') return ''; if (S.ti && lfRkOk('ti', S.ti, c)) return S.ti;
-  var best = 'rookie'; RK.ti.forEach(function (x) { if (x[3](c)) best = x[0]; }); return best;
+  /* NOTHING IS WORN UNTIL YOU PICK IT: a title used to default to the highest one you had earned (and to 'Rookie' for somebody who had not trained), so a profile arrived dressed. Now only a title you chose, and still hold, is worn or sent to friends. */
+  c = c || lfRkCtx(); if (S.ti && S.ti !== 'none' && lfRkOk('ti', S.ti, c)) return S.ti;
+  return '';
 }
 function lfRkWorn(kind, c) { return S[kind] && lfRkOk(kind, S[kind], c) ? S[kind] : undefined; }
 /* what goes out to friends about it: ids, nothing else */

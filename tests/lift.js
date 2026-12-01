@@ -1456,9 +1456,7 @@ const freeze = (at) => `(() => {
     ok('an overtake is played: the one who moved up and the one they passed are marked, and it is spent once seen', await A.page.evaluate(() => { try { return localStorage.getItem('lift.lgrk.v1') !== null; } catch (e) { return false; } }));
     ok('and a ring is drawn in the colour they chose', await A.page.$$eval('#frRings .fr-rg-a', (r) => r.map((x) => x.getAttribute('stroke'))).then((c) => c.length >= 1));
     ok('there is no leaderboard card, and each name carries its thirty days', await A.page.locator('#frLb').count() === 0 && await A.page.locator('#frRings .fr-row .fr-strip').count() === 2);
-    await A.page.evaluate(() => { window.__cv = 0; new MutationObserver(() => { if (document.querySelector('.lf-cv')) window.__cv = 1; }).observe(document, { childList: true, subtree: true }); });
-    await A.page.click('#frRings .fr-row.is-me .fr-bg button >> nth=0'); await A.page.waitForTimeout(400);
-    ok('a badge on the rings opens the badge, not the dashboard', await A.page.evaluate(() => window.__cv) === 1 && await A.page.locator('.lf-sheet').count() === 0);
+    ok('nothing is put on your row that you did not choose: no badge shows until it is in your showcase', await A.page.locator('#frRings .fr-row.is-me .fr-bg button').count() === 0);
     const cvx = await A.page.$('.lf-cv-x'); if (cvx) { await cvx.click(); await A.page.waitForTimeout(400); }
     ok('a typed code adds them, lower case and all', (await A.page.$$eval('#frBoard .fr-row .fr-t b', (b) => b.map((x) => x.textContent))).join() === 'Niko,Sam');
     /* the row's top left: its middle can be the Training now button, which opens something else */
