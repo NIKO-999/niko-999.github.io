@@ -6789,14 +6789,14 @@ function lfWrapData(m) {
   }
   w.pg = pg;
   /* THE PLAN, in the order the promo goes: the line, the numbers, the climb, the weeks coming in, any records, the close. About eighteen seconds with everything, about twelve with the least. */
-  /* ABOUT TWENTY-FIVE SECONDS with the usual scenes. Each scene is written for a base length and played at KS times it, so the figures count and the lines come in at a pace you can read; the scenes that only some months have (when you train, cardio, records) are left out when there is nothing to say. */
-  var KS = 1.4, plan = [{ k: 'open', dur: Math.round(2600 * KS) }, { k: 'track', dur: Math.round(2800 * KS) }];
-  if (pg) plan.push({ k: 'prog', dur: Math.round(3000 * KS) });
-  plan.push({ k: 'wk', dur: Math.round(2800 * KS) });
-  if (tm) plan.push({ k: 'tm', dur: Math.round(2200 * KS) });
-  if (cardio) plan.push({ k: 'cd', dur: Math.round(2200 * KS) });
+  /* ABOUT TWENTY SECONDS with the usual scenes. Each scene is written for a base length and played at KS times it, so the figures count and the lines come in at a pace you can read; the scenes that only some months have (the climb, when you train, cardio, records) are left out when there is nothing to say. */
+  var KS = 1.03, plan = [{ k: 'open', dur: Math.round(2300 * KS) }, { k: 'cal', dur: Math.round(2800 * KS) }, { k: 'track', dur: Math.round(2600 * KS) }];
+  if (pg) plan.push({ k: 'prog', dur: Math.round(2800 * KS) });
+  plan.push({ k: 'wk', dur: Math.round(2400 * KS) });
+  if (tm) plan.push({ k: 'tm', dur: Math.round(2100 * KS) });
+  if (cardio) plan.push({ k: 'cd', dur: Math.round(2100 * KS) });
   if (d.prs.length) plan.push({ k: 'pr', dur: Math.round(2000 * KS) });
-  plan.push({ k: 'end', dur: Math.round(2400 * KS) });
+  plan.push({ k: 'end', dur: Math.round(2200 * KS) });
   var s0 = 0; plan.forEach(function (q) { q.s = s0; s0 += q.dur; });
   w.plan = plan; w.total = s0; w.ks = KS;
   return w;
@@ -6844,13 +6844,26 @@ function lfWrapDraw(w, ms, cv, calm) {
     c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 50; fitX(w.name, 880 + 30 * (1 - at(100)), 220, 600, acc, at(100), 900); c.restore();
     X('recap', W / 2, 1040 + 24 * (1 - at(500)), 130, 500, WHITE, at(500), 'center');
     X("Let's look at what you did", W / 2, 1170, 46, 500, DIM, at(1000), 'center');
+  } else if (k === 'cal') {
+    TT('The days you trained.');
+    var cell = 124, gap = 12, x0 = 70, y0 = 800, tot = w.nDays, lit = 0;
+    for (var n0 = 1; n0 <= tot; n0++) if (w.days[n0] && (calm || lt >= 450 + (n0 - 1) * 56 + 260)) lit++;
+    c.font = F(150, 600); var ns = String(lit), nw = c.measureText(ns).width; c.font = F(54, 500); var os = 'of ' + tot + ' days', ow = c.measureText(os).width, sx = W / 2 - (nw + 24 + ow) / 2;
+    c.save(); c.shadowColor = 'rgba(225,212,194,.45)'; c.shadowBlur = 36; X(ns, sx, 600, 150, 600, acc, at(100)); c.restore(); X(os, sx + nw + 24, 600, 54, 500, DIM, at(100));
+    ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach(function (q, j) { X(q, x0 + j * (cell + gap) + cell / 2, 760, 28, 600, 'rgba(255,255,255,.4)', at(100), 'center'); });
+    for (var n = 1; n <= tot; n++) {
+      var st0 = 450 + (n - 1) * 56, kk = calm ? 1 : clamp((lt - st0) / 260), on = !!w.days[n], pos = w.off + n - 1, cx = x0 + (pos % 7) * (cell + gap), cy = y0 + Math.floor(pos / 7) * (cell + gap);
+      c.globalAlpha = al * at(100); rr(cx, cy, cell, cell, 30); c.fillStyle = 'rgba(255,255,255,.05)'; c.fill();
+      if (on && kk > 0) { var sc = .7 + .3 * ease(kk), sz = cell * sc; c.globalAlpha = al * kk; rr(cx + (cell - sz) / 2, cy + (cell - sz) / 2, sz, sz, 30); c.fillStyle = acc; c.fill(); }
+      X(String(n), cx + cell / 2, cy + cell / 2 + 15, 40, 600, on && kk > .5 ? '#0c0c0e' : 'rgba(255,255,255,.38)', at(100), 'center');
+    }
   } else if (k === 'track') {
     TT('You showed up.');
     var rows = [['Sessions', String(st.wo), 'cal'], ['Sets', String(st.sets), 'dumb'], ['Moved', Math.round(toDisp(st.vol)).toLocaleString() + ' ' + S.unit, 'weight']];
     rows.forEach(function (q, j) { ROW(88, 500 + j * 136, 904, 112, 300 + j * 450, true, q[0], q[1], true, q[2]); });
     var cy2 = 500 + rows.length * 136 + 50;
-    X('Trained on ' + w.trained + ' of ' + w.nDays + ' days', W / 2, cy2, 38, 500, DIM, at(2000), 'center');
-    if (d.top && d.mu[d.top] > 0) X('Most trained: ' + d.top + ', ' + lfSetsN(d.mu[d.top]) + ' sets', W / 2, cy2 + 64, 38, 500, DIM, at(2300), 'center');
+    X('Trained on ' + w.trained + ' of ' + w.nDays + ' days', W / 2, cy2, 38, 500, DIM, at(1700), 'center');
+    if (d.top && d.mu[d.top] > 0) X('Most trained: ' + d.top + ', ' + lfSetsN(d.mu[d.top]) + ' sets', W / 2, cy2 + 64, 38, 500, DIM, at(2000), 'center');
   } else if (k === 'prog') {
     var pg = w.pg, pts = pg.pts;
     TT(pg.lift ? 'You got stronger.' : 'You kept building.');
@@ -6881,7 +6894,7 @@ function lfWrapDraw(w, ms, cv, calm) {
     var shown = []; wks.forEach(function (q, j) { if (q.wo > 0) shown.push([q, on2[j]]); });
     shown.forEach(function (q0, j) {
       var q = q0[0], lo2 = q.m < d.f ? d.f : q.m, lab = 'Week of ' + lo2.getDate() + ' ' + MON[lo2.getMonth()].slice(0, 3);
-      ROW(88, 900 + j * 112, 904, 92, 600 + j * 380, q0[1], lab, q.wo + (q.wo === 1 ? ' session' : ' sessions'), false);
+      ROW(88, 900 + j * 112, 904, 92, 600 + j * 300, q0[1], lab, q.wo + (q.wo === 1 ? ' session' : ' sessions'), false);
     });
   } else if (k === 'tm') {
     TT('When you train.');
