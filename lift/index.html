@@ -6791,8 +6791,8 @@ function lfWrapData(m) {
   }
   w.pg = pg;
   /* THE PLAN, in the order the promo goes: the line, the numbers, the climb, the weeks coming in, any records, the close. About eighteen seconds with everything, about twelve with the least. */
-  /* ABOUT TWENTY SECONDS with the usual scenes. Each scene is written for a base length and played at KS times it, so the figures count and the lines come in at a pace you can read; the scenes that only some months have (the climb, when you train, cardio, records) are left out when there is nothing to say. */
-  var KS = 1.03, plan = [{ k: 'open', dur: Math.round(2300 * KS) }, { k: 'cal', dur: Math.round(2800 * KS) }, { k: 'track', dur: Math.round(2600 * KS) }];
+  /* ABOUT TWENTY-FIVE SECONDS with the usual scenes. Each scene is written for a base length and played at KS times it, so the figures count and the lines come in at a pace you can read; the scenes that only some months have (the climb, when you train, cardio, records) are left out when there is nothing to say. */
+  var KS = 1.3, plan = [{ k: 'open', dur: Math.round(2300 * KS) }, { k: 'cal', dur: Math.round(2800 * KS) }, { k: 'track', dur: Math.round(2600 * KS) }];
   if (pg) plan.push({ k: 'prog', dur: Math.round(2800 * KS) });
   plan.push({ k: 'wk', dur: Math.round(2400 * KS) });
   if (tm) plan.push({ k: 'tm', dur: Math.round(2100 * KS) });
