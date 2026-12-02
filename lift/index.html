@@ -4301,7 +4301,7 @@ function lfTags() {
     ws.forEach(function (w) { w.x.forEach(function (e) { if (best[e.id] !== undefined && e.sets.some(function (q) { var v = +q.w || 0; return q.r > 0 && v > 0 && v > best[e.id] + 1e-9 && lfPrOk(w.d, v, best[e.id], pf, e.id); })) prs++; }); });
     if (prs) out.push(['pr', prs === 1 ? 'New PR' : prs + ' new PRs']);
     var w0 = ws[ws.length - 1], prev = woSorted().filter(function (w) { return w.d < tk && w.n === w0.n; }).pop();
-    if (prev && woVol(prev) > 0) { var p = Math.round((woVol(w0) - woVol(prev)) / woVol(prev) * 100); if (p > 0) out.push(['up', '+' + p + '% today']); }
+    if (prev && woVol(prev) > 0) { var p = Math.round((woVol(w0) - woVol(prev)) / woVol(prev) * 100); if (p > 0 && p <= LF_DELTA_MAX) out.push(['up', '+' + p + '% today']); }
   }
   var mon = monday(today()), wk = wkDays(mon);
   if (S.goal && wk >= S.goal) out.push(['goal', 'Week goal hit']);
@@ -4469,7 +4469,8 @@ function lfEstMin(rt, n) {
   return Math.round((n || 0) * 13.5);
 }
 
-var LF_DELTA_MIN = 4;
+/* NO PERCENTAGE THAT MEANS NOTHING: a change needs a month before it with a few workouts in it (LF_DELTA_MIN) and is never shown past +300%, more than four times, which says you started rather than how you are doing. Past either limit the figure is simply not drawn. */
+var LF_DELTA_MIN = 4, LF_DELTA_MAX = 300;
 function lfStatRow() {
   var t = today(), cur = windowStats(addDays(t, -29), t), prev = windowStats(addDays(t, -59), addDays(t, -30));
   var r = el('<div class="lf-row" style="--n:3"></div>');
@@ -4480,7 +4481,7 @@ function lfStatRow() {
     /* LET IT COMPOUND FIRST: a change against a month with next to nothing in it (one workout, then twenty-seven) reads +2600%, which says you started rather than how you are doing. The figure waits until the month before has a few workouts in it to be measured against. */
     if (k[4] > 0 && prev.wo >= LF_DELTA_MIN) {
       var p = Math.round((k[3] - k[4]) / k[4] * 100);
-      d = '<span class="lf-delta' + (p < 0 ? ' is-down' : '') + '">' + (p >= 0 ? '+' : '') + p + '%</span>';
+      if (p <= LF_DELTA_MAX) d = '<span class="lf-delta' + (p < 0 ? ' is-down' : '') + '">' + (p >= 0 ? '+' : '') + p + '%</span>';
     }
     b.innerHTML = d + k[2] + '<b class="lf-num">' + fmtBig(k[3]) + '</b><span>' + k[1] + '</span>';
     b.setAttribute('aria-label', fmtBig(k[3]) + ' ' + k[1] + ' in the last 30 days');
@@ -4529,7 +4530,7 @@ function lfTrendSheet(k, src) {
   $('.lf-hero', b).textContent = fmtBig(K.v(cur)); $('.lf-vs-t', b).textContent = K.t;
   if (K.v(prev) > 0 && (k === 'reps' || prev.wo >= LF_DELTA_MIN)) {
     var p = Math.round((K.v(cur) - K.v(prev)) / K.v(prev) * 100), dl = $('.lf-delta', b);
-    dl.hidden = false; dl.textContent = (p >= 0 ? '+' : '') + p + '%'; dl.classList.toggle('is-down', p < 0);
+    if (p <= LF_DELTA_MAX) dl.hidden = false; dl.textContent = (p >= 0 ? '+' : '') + p + '%'; dl.classList.toggle('is-down', p < 0);
   }
   var line = 'Nothing logged in the last 30 days yet.';
   if (cur.wo && k === 'vol') {
@@ -4903,7 +4904,7 @@ function lfWeekCard(inSheet) {
   $('.lf-big', c).innerHTML = tot + '<small>reps</small>';
   /* AGAINST THE LAST TIME YOU DID THAT WORKOUT, not against last week: a week is a different number of sessions each time, and Pull against Legs says nothing. */
   var lw = woSorted().filter(function (w) { return w.d <= t; }).pop(), pw = lw && woSorted().filter(function (w) { return w.d < lw.d && w.n === lw.n; }).pop();
-  if (pw && woReps(pw) > 0 && woReps(lw) > 0) { var p = Math.round((woReps(lw) - woReps(pw)) / woReps(pw) * 100); $('.lf-pct', c).textContent = (p >= 0 ? '+' : '') + p + '%'; if (inSheet) { var sm = el('<small></small>'); sm.textContent = 'vs last ' + lw.n; $('.lf-pct', c).appendChild(sm); } $('.lf-pct', c).dataset.vs = lw.n; $('.lf-pct', c).setAttribute('aria-label', (p >= 0 ? '+' : '') + p + '% against the last ' + lw.n); if (p < 0) $('.lf-pct', c).style.color = 'var(--dim)'; }
+  if (pw && woReps(pw) > 0 && woReps(lw) > 0 && (woReps(lw) - woReps(pw)) / woReps(pw) * 100 <= LF_DELTA_MAX) { var p = Math.round((woReps(lw) - woReps(pw)) / woReps(pw) * 100); $('.lf-pct', c).textContent = (p >= 0 ? '+' : '') + p + '%'; if (inSheet) { var sm = el('<small></small>'); sm.textContent = 'vs last ' + lw.n; $('.lf-pct', c).appendChild(sm); } $('.lf-pct', c).dataset.vs = lw.n; $('.lf-pct', c).setAttribute('aria-label', (p >= 0 ? '+' : '') + p + '% against the last ' + lw.n); if (p < 0) $('.lf-pct', c).style.color = 'var(--dim)'; }
   var max = Math.max.apply(null, reps.map(function (x) { return x.r; }).concat([1]));
   var bars = $('.lf-bars', c);
   reps.forEach(function (x, i) {
@@ -6366,11 +6367,11 @@ function lfSummary(w, prs, review) {
   /* against the last time you did this session, or the last workout at all */
   var prev = S.wo.filter(function (q) { return q !== w && q.d <= w.d && (w.rt ? q.rt === w.rt : q.n === w.n); }).sort(function (a, c) { return a.s - c.s; }).pop();
   var u = $('.lf-fin-u', b);
-  if (prev && woVol(prev) > 0) {
+  if (prev && woVol(prev) > 0 && (woVol(w) - woVol(prev)) / woVol(prev) * 100 <= LF_DELTA_MAX) {
     var pc = Math.round((woVol(w) - woVol(prev)) / woVol(prev) * 100);
     u.textContent = (pc >= 0 ? '+' + pc + '%' : pc + '%') + ' on last time';
     u.classList.toggle('is-up', pc > 0);
-  } else u.textContent = 'The first ' + w.n + ' on record';
+  } else u.textContent = prev && woVol(prev) > 0 ? '' : 'The first ' + w.n + ' on record';
   b.appendChild(lfSum([[fmtDur(w.e - w.s), 'time'], [woSets(w), 'sets'], [fmtBig(woReps(w)), 'reps']]));
   if (prs.length) {
     var pl = el('<div class="lf-fin-l" id="lfFinPr"><div class="lf-cap">New records</div><div class="lf-tags"></div></div>');
