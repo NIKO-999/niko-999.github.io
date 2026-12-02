@@ -663,6 +663,41 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.close();
   }
 
+  /* ── THE REST ALERT DIES WITH THE WORKOUT, and a friend training is said and joinable ── */
+  {
+    const c = await browser.newContext(PHONE);
+    await c.addInitScript(freeze('2026-10-30T18:00:00'));
+    await c.addInitScript(`window.__lfNoIntro = 1; window.__ends = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: false, group: false, version: '1.6' }), setSnapshot: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => { window.__ends++; return Promise.resolve({}); }, keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } }; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
+    await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 200, body: '{}', contentType: 'application/json' }));
+    const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
+    await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfLockStop:lfLockStop,lfStart:lfStart,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+    await p.goto(`${BASE}/lift/`); await p.waitForTimeout(3200);
+    ok('a phone opened with no workout clears whatever rest alert it was left holding', await p.evaluate(() => window.__ends) >= 1);
+    const r = await p.evaluate(() => {
+      const T = window.__ft, o = {}, now = Date.now();
+      /* the page was reloaded mid-rest, so it no longer knows it started one: ending the workout must still cancel the phone's alert */
+      T.lfStart(null); T.act = null; window.__ends = 0; T.lfLockStop(); o.endedAfterWorkout = window.__ends;
+      T.lfStart(null); window.__ends = 0; T.lfLockStop(); o.notWhileTraining = window.__ends; T.act = null;
+      /* friends: said once for each, on any screen, again for a new workout, and joinable */
+      T.FRS.on = true; T.FRS.list = [{ c: 'AAAA1111', n: 'Sam', s: { lv: now - 60000, lx: now + 80000 } }, { c: 'BBBB2222', n: 'Alex', s: { lv: 0, lx: 0 } }];
+      const say = () => [...document.querySelectorAll('.lf-wkdone')].map((x) => x.textContent);
+      T.frSyncNow(); o.idle = say().length;
+      T.lfStart(null); T.frSyncNow(); o.first = say(); T.frSyncNow(); o.again = say().length;
+      T.FRS.list[1].s = { lv: now - 1000, lx: now + 80000 }; T.frSyncNow(); o.second = say();
+      T.act = null; T.frSyncNow();
+      const bench = T.EXERCISES.filter((e) => /bench/i.test(e.n))[0];
+      T.frJoin({ c: 'AAAA1111', n: 'Sam' }, { lv: now, cur: { n: 'Push day', x: [{ n: bench.n, d: [[60, 8, 0]], l: 2, c: 1 }, { n: 'Not a real exercise', d: [], l: 3 }] } }, null);
+      o.joined = T.act && { n: T.act.n, x: T.act.x.map((e) => e.n + ':' + e.sets.length), w: T.act.x.map((e) => e.sets.map((s) => s.w + '/' + s.r + '/' + s.ok).join()).join() };
+      return o;
+    });
+    ok('ending a workout cancels the phone\'s rest alert even if the page forgot it started one', r.endedAfterWorkout >= 1, r);
+    ok('and a workout still going is not interrupted by it', r.notWhileTraining === 0, r);
+    ok('a friend already training is announced when you start, and nothing is said while you are not training', r.idle === 0 && r.first.length === 1 && /Sam is training too/.test(r.first[0]), r);
+    ok('the same friend is not announced twice, a second one who starts is', r.again === 1 && r.second.length === 2 && /Alex is training too/.test(r.second[1]), r);
+    ok('joining starts a workout with their exercises and set counts, and none of their weights', r.joined && r.joined.n === 'Push day' && JSON.stringify(r.joined.x) === '["Barbell bench press:3"]' && /^\/\/0,\/\/0,\/\/0$/.test(r.joined.w), r.joined);
+    await c.close();
+  }
+
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

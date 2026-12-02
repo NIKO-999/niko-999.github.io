@@ -1590,6 +1590,8 @@ button.lf-vr { width: 100%; text-align: left; min-height: 32px; }
 .fr-lv-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .fr-lv-h b { font-size: 19px; font-weight: 700; }
 .fr-lv-h em { font-style: normal; font-size: 19px; font-weight: 600; color: var(--good); }
+.fr-lv-join { width: 100%; margin-top: 12px; }
+.fr-lv-join[hidden] { display: none; }
 .fr-lv-p { margin: 4px 0 8px; font-size: 13px; color: var(--dim); min-height: 18px; }
 .fr-lv-p:empty { min-height: 0; margin: 0; }
 .fr-lv-x { padding: 12px 14px; border-radius: 14px; background: var(--card2); margin-top: 8px; }
@@ -9157,8 +9159,9 @@ function lfWidgetRestStart(end, nx) {
   if (!LF_WGT || !act) return; lfWRest = 1;
   try { LF_WGT.startRest({ end: end, title: 'Rest', next: nx || '', accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2' }); } catch (e) {}
 }
-function lfWidgetRestEnd() { if (!LF_WGT || !lfWRest) return; lfWRest = 0; try { LF_WGT.endRest({}); } catch (e) {} }
-if (LF_WGT) { document.addEventListener('visibilitychange', function () { if (document.hidden) lfWidgetPush(); }); setTimeout(lfWidgetPush, 1500); }
+/* force: the rest alert is scheduled by the phone, so it outlives the page. A reload mid-rest forgets lfWRest, and a workout that then ends would leave "Next: ..." to go off after it was over. Ending a workout asks it to clear whatever the phone is holding whether or not this page started it. */
+function lfWidgetRestEnd(force) { if (!LF_WGT || !(lfWRest || force)) return; lfWRest = 0; try { LF_WGT.endRest({}); } catch (e) {} }
+if (LF_WGT) { document.addEventListener('visibilitychange', function () { if (document.hidden) lfWidgetPush(); }); setTimeout(lfWidgetPush, 1500); setTimeout(function () { if (!act) lfWidgetRestEnd(true); }, 2000); }
 var LF_MV = 'lift.moved.v1', LF_MVC = 'lift.movecard.v1';
 function lfMoved() { try { return /^\d{4}-\d\d-\d\d$/.test(localStorage.getItem(LF_MV) || ''); } catch (e) { return false; } }
 var FR_URL = 'https://sched.nikorapullin.workers.dev';
@@ -9331,15 +9334,18 @@ addEventListener('online', function () { if (FRS.on) { frSig = ''; frPush(); frL
    Friends tab is up or a workout of yours is going, a list of codes goes
    to the server and only the starts and expiries come back; a change
    repaints the tab and, when you are both training, says so on any screen */
-var frLiveT = 0, frLiveBusy = false, frLiveSeen = '';
+var frLiveT = 0, frLiveBusy = false, frLiveSeen = '', frLiveAt = 0;
 function frLiveSoon() { clearTimeout(frLiveT); frLiveT = setTimeout(frLivePoll, 150); }
 function frLivePoll() {
   clearTimeout(frLiveT);
   var want = FRS.on && FRS.list.length && !document.hidden && (view === 'fr' || act);
-  frLiveT = setTimeout(frLivePoll, want ? (view === 'fr' ? 3000 : 6000) : 2000);
+  frLiveT = setTimeout(frLivePoll, want ? (view === 'fr' ? 3000 : 4000) : 2000);
+  /* a request that never answers (a phone going through a tunnel) must not leave "busy" on for ever: that is how a friend's workout stopped appearing until the app was reopened */
+  if (frLiveBusy && Date.now() - frLiveAt > 9000) frLiveBusy = false;
   if (!want || frLiveBusy) return;
-  frLiveBusy = true;
-  fetch(FR_URL + '/v1/live?c=' + FRS.list.map(function (f) { return f.c; }).join(',')).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+  frLiveBusy = true; frLiveAt = Date.now();
+  var fa = typeof AbortController === 'function' ? new AbortController() : null; if (fa) setTimeout(function () { fa.abort(); }, 8000);
+  fetch(FR_URL + '/v1/live?c=' + FRS.list.map(function (f) { return f.c; }).join(','), fa ? { signal: fa.signal } : undefined).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     frLiveBusy = false; if (!j) return;
     var ch = false;
     FRS.list.forEach(function (f) {
@@ -9348,23 +9354,27 @@ function frLivePoll() {
     });
     if (ch) frSave();
     var sig = FRS.list.map(function (f) { return f.c + ':' + (frLive(f.s) ? 1 : 0); }).join('|');
-    if (sig !== frLiveSeen) { frLiveSeen = sig; if (view === 'fr') lfRender(); frSyncNow(); }
+    if (sig !== frLiveSeen) { frLiveSeen = sig; if (view === 'fr') lfRender(); }
+    frSyncNow();
   }).catch(function () { frLiveBusy = false; });
 }
 /* WHAT THEY ARE DOING RIGHT NOW: press "Training now" on a friend and see
    the exercise they are on and the sets done so far, kept up to date every
    couple of seconds while it is open */
 function frLiveSheet(f) {
-  var b = el('<div class="fr-lv"><div class="fr-lv-h"><b></b><em class="lf-num"></em></div><p class="fr-lv-p"></p><div class="fr-lv-list"></div></div>');
+  var b = el('<div class="fr-lv"><div class="fr-lv-h"><b></b><em class="lf-num"></em></div><p class="fr-lv-p"></p><div class="fr-lv-list"></div><button type="button" class="lf-btn is-log fr-lv-join" hidden></button></div>');
   var t = 0, clock = 0, closed = false, last = null;
   var s = lfSheet({ title: (f.n || 'Friend') + ' is training', body: b, onClose: function () { closed = true; clearTimeout(t); clearInterval(clock); } });
   lfAccOn(s.el, frHue(f.s));
+  var jn = $('.fr-lv-join', b);
+  jn.addEventListener('click', function () { frJoin(f, last, s); });
   function tick() { var lv = last && last.lv; $('em', b).textContent = last && frLive(last) ? fmtClock(Date.now() - lv) : ''; }
   function paint(j) {
     last = j; var live = !!(j && frLive({ lv: j.lv, lx: j.lx })), list = $('.fr-lv-list', b), cur = j && j.cur;
     $('b', b).textContent = live ? (cur && cur.n ? cur.n : 'Training now') : 'Finished';
     $('.fr-lv-h', b).classList.toggle('is-live', live);
     $('.fr-lv-p', b).textContent = live ? (cur ? '' : 'Not sharing the sets') : 'Their workout has ended.';
+    jn.hidden = !live; jn.textContent = act ? 'Add their exercises to yours' : 'Train with ' + (f.n || 'them') + ' now';
     list.textContent = '';
     if (live && cur) cur.x.forEach(function (e) {
       var row = el('<div class="fr-lv-x"><div class="fr-lv-n"><b></b><span></span></div><div class="fr-lv-s"></div></div>');
@@ -9385,12 +9395,34 @@ function frLiveSheet(f) {
   paint({ lv: f.s && f.s.lv, lx: f.s && f.s.lx, cur: null }); $('.fr-lv-p', b).textContent = 'Loading…';
   poll(); clock = setInterval(tick, 1000);
 }
-/* BOTH TRAINING NOW: said the moment it is true, wherever you are in the app */
-var frSyncWas = '';
+/* JOIN THEIR WORKOUT: start yours with the exercises they are doing, so two people in the gym are on the same session. Their sets and weights are never copied (they are theirs); what comes across is which exercises and how many sets, matched by name to your own library, and anything that does not match is left out and said so. Already training, it adds the ones you are not doing instead of starting a second workout. Training together then counts as in sync on its own, since both workouts are live. */
+function frJoin(f, last, sheet) {
+  var xs = last && last.cur && Array.isArray(last.cur.x) ? last.cur.x : [], lib = EXERCISES.concat(S.ex), miss = 0, add = 0;
+  var find = function (n) { n = String(n || '').toLowerCase(); for (var i = 0; i < lib.length; i++) if (String(lib[i].n).toLowerCase() === n) return lib[i]; return null; };
+  var fresh = !act; if (sheet) sheet.close(true);
+  if (fresh) { lfStart(null); if (!act) return; act.n = (last && last.cur && last.cur.n) || 'Training with ' + (f.n || 'a friend'); }
+  xs.forEach(function (e) {
+    var x = find(e.n); if (!x) { miss++; return; }
+    if (act.x.some(function (q) { return q.id === x.id; })) return;
+    lfAddEx(x.id); var q = act.x[act.x.length - 1], want = Math.max(1, Math.min(12, (e.d ? e.d.length : 0) + (e.l || 0)));
+    while (q.sets.length > want) q.sets.pop(); while (q.sets.length < want) q.sets.push({ w: '', r: '', ok: 0 }); add++;
+  });
+  lfSaveAct();
+  if (!fresh) { lfRender(); try { lfPaintSession(); } catch (e) {} }
+  lfToast(add ? (fresh ? 'Training with ' : 'Added ' + add + ' from ') + (f.n || 'them') + (miss ? ' · ' + miss + ' not in your library' : '') : fresh ? 'Training with ' + (f.n || 'them') : 'Nothing new to add');
+}
+/* A FRIEND IS TRAINING TOO: said the moment it is true, on whatever screen you are on, once for each friend. A friend already training when you start is announced; one who starts while you are is announced; one who stops and starts again is announced again. Each workout of yours begins with a clean slate. It used to remember only WHO was live as one list, so a second workout with the same friend, or the Friends tab being open, said nothing. */
+var frSyncWas = {}, frSyncAct = '';
 function frSyncNow() {
-  var who = act ? FRS.list.filter(function (f) { return !f.gone && f.s && frLive(f.s); }) : [], k = who.map(function (f) { return f.c; }).join();
-  if (k === frSyncWas) return; frSyncWas = k;
-  if (who.length && view !== 'fr') { lfBanner(IC_LINK, 'In sync', 'Training with ' + who.map(function (f) { return f.n || 'a friend'; }).slice(0, 2).join(' and ') + ' right now', frColOf(who[0].s)); buzz([10, 50, 10]); }
+  if (!act) { frSyncWas = {}; frSyncAct = ''; return; }
+  if (frSyncAct !== act.id) { frSyncAct = act.id; frSyncWas = {}; }
+  var live = FRS.list.filter(function (f) { return !f.gone && f.s && frLive(f.s); });
+  Object.keys(frSyncWas).forEach(function (c) { if (!live.some(function (f) { return f.c === c; })) delete frSyncWas[c]; });
+  var fresh = live.filter(function (f) { return !frSyncWas[f.c]; });
+  if (!fresh.length) return;
+  fresh.forEach(function (f) { frSyncWas[f.c] = 1; });
+  var nm = fresh.map(function (f) { return f.n || 'A friend'; });
+  lfBanner(IC_LINK, 'In sync', nm.length > 2 ? nm.slice(0, 2).join(', ') + ' and ' + (nm.length - 2) + ' more are training too' : nm.join(' and ') + (nm.length > 1 ? ' are' : ' is') + ' training too', frColOf(fresh[0].s)); buzz([10, 50, 10]);
 }
 setTimeout(frLivePoll, 1200);
 /* WHAT YOUR RECORD CARRIES CHANGED (time, warm-ups, drops, cardio on each
@@ -11605,11 +11637,14 @@ function lfPushSeal(obj) {
 function lfPushPut(q) {
   return fetch(FR_URL + '/v1/push/' + LPU.id, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + LPU.tok }, body: JSON.stringify({ ep: LPU.ep, q: q }) });
 }
+var lfRpSeq = 0;
 function lfRestPush() {
   if (!LPU || !S.ra || !act || !act.rest) return;
+  var seq = ++lfRpSeq;
   var rs = lfRestOf(act.restEx), at = act.rest + rs.lo * 1000, nx = act.x.filter(function (e) { return e.sets.some(function (q) { return !q.ok; }); })[0];
   var msg = { t: 'Rest is up', b: nx ? 'Next: ' + nx.n : 'Back to it', g: 'lift-rest' };
-  lfPushSeal(msg).then(function (b) { LPU.out = 1; lfPushStore(); return lfPushPut([{ t: at, b: b }]); }).catch(function () {});
+  /* sealing is asynchronous: a clear that lands while it is in flight bumps lfRpSeq, and the late result is dropped instead of putting the alert back */
+  lfPushSeal(msg).then(function (b) { if (seq !== lfRpSeq || !act) return; LPU.out = 1; lfPushStore(); return lfPushPut([{ t: at, b: b }]); }).catch(function () {});
 }
 /* THE REST ON THE LOCK SCREEN: a web page cannot draw its own live widget
    there, but it can be the thing that is "playing", so the phone shows a
@@ -11651,11 +11686,12 @@ function lfLockDone() {
   } catch (e) {}
 }
 function lfLockStop() {
-  lfWidgetRestEnd();
+  lfWidgetRestEnd(!act);
   if (!lfLockLive && !lfLockAu) return; lfLockLive = false;
   try { if (lfLockAu) lfLockAu.pause(); navigator.mediaSession.playbackState = 'none'; navigator.mediaSession.metadata = null; } catch (e) {}
 }
 function lfRestPushClear() {
+  lfRpSeq++;
   if (!LPU || !LPU.out) return;
   LPU.out = 0; lfPushStore();
   lfPushPut([]).catch(function () {});
