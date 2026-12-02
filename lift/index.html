@@ -4469,6 +4469,7 @@ function lfEstMin(rt, n) {
   return Math.round((n || 0) * 13.5);
 }
 
+var LF_DELTA_MIN = 4;
 function lfStatRow() {
   var t = today(), cur = windowStats(addDays(t, -29), t), prev = windowStats(addDays(t, -59), addDays(t, -30));
   var r = el('<div class="lf-row" style="--n:3"></div>');
@@ -4476,7 +4477,8 @@ function lfStatRow() {
     var b = el('<button type="button" class="lf-card lf-stat lf-tap"></button>');
     b.dataset.k = k[0];
     var d = '';
-    if (k[4] > 0) {
+    /* LET IT COMPOUND FIRST: a change against a month with next to nothing in it (one workout, then twenty-seven) reads +2600%, which says you started rather than how you are doing. The figure waits until the month before has a few workouts in it to be measured against. */
+    if (k[4] > 0 && prev.wo >= LF_DELTA_MIN) {
       var p = Math.round((k[3] - k[4]) / k[4] * 100);
       d = '<span class="lf-delta' + (p < 0 ? ' is-down' : '') + '">' + (p >= 0 ? '+' : '') + p + '%</span>';
     }
@@ -4525,7 +4527,7 @@ function lfTrendSheet(k, src) {
   var K = TREND[k], cur = src.cur, prev = src.prev;
   var b = el('<div class="lf-vs"><div class="lf-cap">Last 30 days</div><div class="lf-vs-h"><div class="lf-hero lf-num"></div><span class="lf-delta" hidden></span></div><p class="lf-vs-t"></p><p class="lf-lab lf-vs-s"></p></div>');
   $('.lf-hero', b).textContent = fmtBig(K.v(cur)); $('.lf-vs-t', b).textContent = K.t;
-  if (K.v(prev) > 0) {
+  if (K.v(prev) > 0 && (k === 'reps' || prev.wo >= LF_DELTA_MIN)) {
     var p = Math.round((K.v(cur) - K.v(prev)) / K.v(prev) * 100), dl = $('.lf-delta', b);
     dl.hidden = false; dl.textContent = (p >= 0 ? '+' : '') + p + '%'; dl.classList.toggle('is-down', p < 0);
   }

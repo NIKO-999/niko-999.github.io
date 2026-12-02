@@ -715,6 +715,21 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.close();
   }
 
+  /* ── LET IT COMPOUND FIRST: no change figure against a month with next to nothing in it ── */
+  {
+    const day = (n) => { const d = new Date(2026, 9, 30 - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const wo = (n, i) => ({ id: 'dw' + i + '_' + n, d: day(n), s: new Date(2026, 9, 30 - n, 9).getTime(), e: new Date(2026, 9, 30 - n, 10).getTime(), n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }, { w: 60, r: 8 }] }] });
+    const deltas = async (prevDays) => {
+      const { c, page } = await open({ wo: [1, 3, 5, 7, 9, 11, 13].map(wo).concat(prevDays.map((n, i) => wo(n, i + 50))) });
+      await page.waitForTimeout(900);
+      const r = await page.$$eval('.lf-stat .lf-delta', (a) => a.map((x) => x.textContent));
+      await c.close(); return r;
+    };
+    const one = await deltas([40]), few = await deltas([35, 38, 41, 44]);
+    ok('with one workout in the month before, the tiles show no percentage change', one.length === 0, one);
+    ok('with four or more before it, they do', few.length >= 1 && few.every((x) => /^[+-]\d+%$/.test(x)), few);
+  }
+
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
