@@ -13125,9 +13125,9 @@ function bdFront(b, trim) {
   if (tro) pk = bdTroPat(tro);
   var dv = bdCv(), dc = bdCtx(dv); dc.strokeStyle = '#fff'; bdPat(dc, pk);
   /* the glyph: a number is a single thin metal line; an bdIcon is a metal bdOutline with enamel inside */
-  var gm = bdCv(), gc = bdCtx(gm), gf = bdCv();
+  var gm = bdCv(), gc = bdCtx(gm), gf = bdCv(), gShape = gm;
   if (b.gl.indexOf('i:') === 0) {
-    var g = bdCv(), x = bdCtx(g);
+    var g = bdCv(), x = bdCtx(g); gShape = g;
     x.save(); x.translate(BD_DF / 2, BD_DF / 2 + gs[1]); x.scale(1.22 * gs[0], 1.22 * gs[0]); x.translate(-BD_DF / 2, -BD_DF / 2); bdIcon(x, b.gl.slice(2)); x.restore();
     bdBlur(gf, g, 7);
   } else {
@@ -13137,16 +13137,18 @@ function bdFront(b, trim) {
   }
   /* the pattern stops short of the glyph, so the number or bdIcon sits clear on the enamel */
   var ko = bdCv(); bdBlur(ko, gm, 14); bdBlur(ko, gf, 14); bdBlur(ko, gm, 14);
-  var S = bdAlpha(shp), I = bdAlpha(inn), D = bdAlpha(dv), G = bdAlpha(gm), F = bdAlpha(gf), KO = bdAlpha(ko);
+  var S = bdAlpha(shp), I = bdAlpha(inn), D = bdAlpha(dv), G = bdAlpha(gm), F = bdAlpha(gf), KO = bdAlpha(ko), GSH = bdAlpha(gShape);
   var fx = lock ? '' : b.fx || '', sn = !lock && !!b.sn;
+  /* the live award's icon is its own moving layer (bdLiveFx), so it is left out of the baked face: the pattern runs behind where it sits, and the layer draws the icon, outline and all. The shelf's still is a picture and keeps its icon baked in. */
+  var anim = !lock && (b.t === 3 || b.t === 4) && !!fx && (BD_FACE >= 700 || b.live), icx = 0, icy = 0, icn = 0;
   var A = bdHex(lock ? '#3b3c42' : b.c || BD_KIND[b.k].c), Bc = bdHex(lock ? '#26272c' : BD_CREAM);
   var A2 = bdMix(A, [255, 255, 255], lock ? .05 : .14), Ai = bdMix(A, [255, 255, 255], lock ? .12 : .55), Ad = bdMix(A, [0, 0, 0], lock ? .25 : .3), pf = (typeof pk === 'string' ? BD_PAT[pk] : pk).field;
   var T = bdHex(lock ? '#7d8087' : trim), u = BD_FACE / 2, N = BD_FACE * BD_FACE;
   /* pass one: how much of each pixel is metal, antialiased, so a wall's edge is a curve rather than a staircase */
   var MF = new Float32Array(N), GV = new Float32Array(N), mfc = bdCv(), mx = mfc.getContext('2d'), MI = mx.createImageData(BD_FACE, BD_FACE);
   for (var p = 0; p < N; p++) {
-    var i = p * 4, gv = F[i + 3] / 255, band = Math.max(0, Math.min(1, (1 - Math.abs(gv - .52) / .3) * 1.8));
-    var bd = 1 - I[i + 3] / 255, mf = Math.min(1, Math.max(bd, D[i + 3] / 255 * Math.max(0, Math.min(1, (70 - KO[i + 3]) / 18)), G[i + 3] / 255, band));
+    var i = p * 4, gv = anim ? 0 : F[i + 3] / 255, band = Math.max(0, Math.min(1, (1 - Math.abs(gv - .52) / .3) * 1.8));
+    var bd = 1 - I[i + 3] / 255, mf = Math.min(1, Math.max(bd, D[i + 3] / 255 * Math.max(0, Math.min(1, (70 - KO[i + 3]) / 18)), anim ? 0 : G[i + 3] / 255, band));
     MF[p] = mf; GV[p] = gv; MI.data[i + 3] = mf * 255;
   }
   mx.putImageData(MI, 0, 0);
@@ -13159,7 +13161,7 @@ function bdFront(b, trim) {
   var C = CI.data, O = OI.data, H = HI.data, Z = ZI.data;
   /* AN EXOTIC OR A MYTHIC keeps its whole baked medal, and three more masks are cut from it: where the bright bands are, where the dark ones are, and where the main colour is. Two of them are given something to do. */
   /* only the live award moves; the shelf's still is a picture, so it bakes none of this */
-  var anim = !lock && (b.t === 3 || b.t === 4) && !!fx && (BD_FACE >= 700 || b.live), RG = null;
+  var RG = null;
   var PT = null, IM = null;
   if (anim) { RG = bdCv(); RG.x = RG.getContext('2d'); RG.im = RG.x.createImageData(BD_FACE, BD_FACE); PT = bdCv(); PT.x = PT.getContext('2d'); PT.im = PT.x.createImageData(BD_FACE, BD_FACE); IM = bdCv(); IM.x = IM.getContext('2d'); IM.im = IM.x.createImageData(BD_FACE, BD_FACE); }
   for (var y = 0; y < BD_FACE; y++) for (var xx = 0; xx < BD_FACE; xx++) {
@@ -13167,7 +13169,7 @@ function bdFront(b, trim) {
     if (S[i + 3] < 128) { C[i + 3] = 0; O[i + 1] = 30; O[i + 2] = 255; O[i + 3] = 255; H[i] = H[i + 1] = H[i + 2] = 255; H[i + 3] = 255; Z[i + 3] = 255; continue; }
     var mf = MF[q], gv = GV[q], en;
     if (anim) { var pk = gv >= .82 ? (fx === 'tempest' ? 'g' : 'c') : pf(ux, uy), pcc = bdFx(fx, pk === 'b' ? 'c' : pk, ux, uy, 0), pd = PT.im.data; pd[i] = pcc[0]; pd[i + 1] = pcc[1]; pd[i + 2] = pcc[2]; pd[i + 3] = 255; }
-    if (anim) { var iw = Math.max(0, Math.min(1, (gv - .74) / .16)) * 255, id2 = IM.im.data; id2[i] = id2[i + 1] = id2[i + 2] = iw; id2[i + 3] = 255; }
+    if (anim) { var iw = GSH[i + 3], id2 = IM.im.data; id2[i] = id2[i + 1] = id2[i + 2] = iw; id2[i + 3] = 255; if (iw > 127) { icx += xx; icy += y; icn++; } }
     if (anim && (gv < .82 ? pf(ux, uy) !== 'b' : fx === 'tempest')) { var rr = RG.im.data, rw = (1 - mf) * 255; rr[i] = rr[i + 1] = rr[i + 2] = rw; rr[i + 3] = 255; }
     if (gv >= .82) en = fx === 'tempest' ? bdFx(fx, 'g', ux, uy, 0) : Ai;
     else if (fx) en = bdFx(fx, pf(ux, uy), ux, uy, q);
@@ -13192,7 +13194,7 @@ function bdFront(b, trim) {
   if (anim) { RG.x.putImageData(RG.im, 0, 0); PT.x.putImageData(PT.im, 0, 0); IM.x.putImageData(IM.im, 0, 0); }
   cc.putImageData(CI, 0, 0); oc.putImageData(OI, 0, 0); hc.putImageData(HI, 0, 0); gz.putImageData(ZI, 0, 0);
   var sm = bdCv(), smc = sm.getContext('2d'); bdBlur(sm, hgt, 1.2, true);
-  return { col: bdTex(col, true), orm: bdTex(orm), n: bdNorm(smc.getImageData(0, 0, BD_FACE, BD_FACE).data, 22), glaze: bdTex(glz), reg: anim ? bdTex(RG) : null, pat: anim ? bdTex(PT, true) : null, ico: anim ? bdTex(IM) : null };
+  return { col: bdTex(col, true), orm: bdTex(orm), n: bdNorm(smc.getImageData(0, 0, BD_FACE, BD_FACE).data, 22), glaze: bdTex(glz), reg: anim ? bdTex(RG) : null, pat: anim ? bdTex(PT, true) : null, ico: anim ? bdTex(IM) : null, icc: anim && icn ? [icx / icn / BD_FACE, 1 - icy / icn / BD_FACE] : [.5, .5] };
 }
 /* ═══════ THE MEDAL SYSTEM: manufactured objects, not textures ═══════
    A MEDAL IS BUILT, LAYER BY LAYER, OUT OF REAL GEOMETRY. Every layer is a shape cut from a mask, extruded to its own thickness, bevelled, set at its own height, and given its own material: a raised metal rim, the recessed panels inside it (glossy enamel, marbled ceramic), a plate of brushed metal standing proud of them, a wall between, and on top of those an extruded numeral and an icon sunk in a metal outline. The depth you see is the depth that is there: the rim is higher than the panels, the plate higher than the marble, the numeral higher than the plate, and each casts a soft shadow onto what is below it.
@@ -14190,8 +14192,10 @@ function bdLiveFx(g, flat, zf, mp, b) {
   var pre = 'uniform sampler2D tM; uniform float uT; uniform vec3 uC; uniform float uP; varying vec2 vUv;\n';
   /* the pattern: ribbons of light that run along it */
   var pat = mk(mp.f.reg, pre + 'void main() { float m = texture2D(tM, vUv).r; float t = uT + uP; float a = sin((vUv.x * 0.8 + vUv.y) * 15.0 - t * 1.7); float c = sin((vUv.x - vUv.y * 0.6) * 21.0 + t * 1.15) * sin(vUv.y * 9.0 - t * 0.8);\n float e = smoothstep(0.55, 1.0, a) * 0.55 + smoothstep(0.7, 1.0, c) * 0.5; float br = 0.7 + 0.3 * sin(t * 0.9 + vUv.x * 6.0);\n gl_FragColor = vec4(mix(uC, vec3(1.0), 0.3) * e * br * 1.5, m * e); }', true);
-  /* the icon: a slow breath, and a band of light that crosses it */
-  var ico = mk(mp.f.ico, pre + 'void main() { float m = texture2D(tM, vUv).r; float t = uT + uP; float pu = 0.5 + 0.5 * sin(t * 2.2);\n float pos = (vUv.x + vUv.y) * 0.5; float s = fract(t * 0.28) * 1.9 - 0.45; float band = exp(-pow((pos - s) * 11.0, 2.0));\n vec3 c = mix(mix(vec3(1.0), uC, 0.5 + 0.4 * pu), vec3(1.0), band); gl_FragColor = vec4(c, m * (0.5 + 0.3 * pu)); }', false);
+  /* the icon: its own layer, redrawn every frame. It beats like a pulse (a quick swell and settle), sways a few degrees about its middle, and is lit like metal: a bright edge where the light catches it, a dark one where it falls away, and a band of shine that crosses it every few seconds. */
+  var ic = mp.f.icc || [.5, .5], uCen = { value: new T.Vector2(ic[0], ic[1]) };
+  var ico = new T.ShaderMaterial({ uniforms: { tM: { value: mp.f.ico }, uT: uT, uC: uC, uP: uP, uCen: uCen }, vertexShader: vs, transparent: true, depthWrite: false, blending: T.NormalBlending,
+    fragmentShader: pre + 'uniform vec2 uCen;\nfloat mk(vec2 p) { return texture2D(tM, p).r; }\nvoid main() { float t = uT + uP;\n float ph = fract(t / 2.6); float beat = exp(-pow((ph - 0.12) * 9.0, 2.0)) + 0.55 * exp(-pow((ph - 0.3) * 9.0, 2.0));\n float s = 1.0 + 0.085 * beat + 0.012 * sin(t * 1.7); float r = sin(t * 1.15) * 0.09;\n vec2 d = vUv - uCen; d = vec2(cos(r) * d.x + sin(r) * d.y, -sin(r) * d.x + cos(r) * d.y) / s; vec2 q = uCen + d;\n float a = mk(q); vec2 e = vec2(0.0045, -0.0045); float hi = clamp((a - mk(q + e)) * 3.5, 0.0, 1.0), lo = clamp((a - mk(q - e)) * 3.5, 0.0, 1.0);\n float g = clamp(0.5 + d.y * 1.6 + d.x * 0.4, 0.0, 1.0); vec3 body = mix(uC * 0.55, mix(uC, vec3(1.0), 0.55), g);\n float pos = (q.x + q.y) * 0.5; float sw = fract(t * 0.3) * 1.9 - 0.45; float band = exp(-pow((pos - sw) * 10.0, 2.0));\n vec3 c = body + vec3(1.0, 0.95, 0.8) * (hi * 0.55 + band * 0.7 + beat * 0.12) - vec3(0.6) * lo * 0.45; gl_FragColor = vec4(c, a); }' });
   var a = new T.Mesh(flat(), pat); a.position.z = zf + .006; a.renderOrder = 7; g.add(a);
   var i = new T.Mesh(flat(), ico); i.position.z = zf + .009; i.renderOrder = 8; g.add(i);
   return function (t) { uT.value = t; };
