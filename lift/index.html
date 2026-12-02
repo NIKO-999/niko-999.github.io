@@ -5509,8 +5509,14 @@ function lfOpenSession() {
       act = null; lfLockStop(); lfSaveAct(); if (sessSheet) sessSheet.close(true); sessSheet = null; clearInterval(tick); lfRender();
     });
   });
-  finish.addEventListener('click', lfFinish);
-  finBar.addEventListener('click', lfFinish);
+  /* FINISH ASKS WHEN SETS ARE LEFT: with every set ticked the bar at the foot is the finish and goes straight through; with sets still open, a press (a thumb on its way to the next set) is asked about first, and says how many are not ticked, since an unticked set is not saved. */
+  var finAsk = function () {
+    if (!act || lfAllTicked()) { lfFinish(); return; }
+    var left = 0; act.x.forEach(function (e) { e.sets.forEach(function (q) { if (!(q && q.ok)) left++; }); });
+    lfAsk('Finish this workout?', left + (left === 1 ? ' set is' : ' sets are') + ' not ticked off, and ' + (left === 1 ? 'it is' : 'they are') + ' not saved.', 'Finish', lfFinish);
+  };
+  finish.addEventListener('click', finAsk);
+  finBar.addEventListener('click', finAsk);
   $('#lfRestBtn', rest).addEventListener('click', function () {
     if (!act) return;
     if (act.rest) { act.rest = 0; act.rang = 0; lfSaveAct(); if (LPU && S.ra) { try { lfPushPut([]).catch(function () {}); } catch (e) {} } lfTick(); return; }

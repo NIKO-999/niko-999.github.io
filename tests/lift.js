@@ -67,7 +67,8 @@ const freeze = (at) => `(() => {
   const store = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1') || 'null'));
   const settle = (page) => page.waitForTimeout(420);
   /* Finish is the row at the end of the workout, or the Finish workout bar once every set is ticked: press whichever is on screen */
-  const fin = async (pg) => { const b = (await pg.locator('#lfFinish').isVisible()) ? '#lfFinish' : '#lfFinishBar'; await pg.click(b); };
+  const confirmFin = async (pg) => { await pg.waitForTimeout(450); const b = pg.locator('.lf-sheet').last().getByRole('button', { name: 'Finish', exact: true }); if (await b.isVisible().catch(() => false)) await b.click(); };
+  const fin = async (pg) => { const b = (await pg.locator('#lfFinish').isVisible()) ? '#lfFinish' : '#lfFinishBar'; await pg.click(b); await confirmFin(pg); };
   /* Customise is a fold, shut until pressed: open it before a row inside it is */
   const cuOpen = async () => {};
   const top = (page) => page.locator('.lf-sheet').last();
@@ -254,7 +255,7 @@ const freeze = (at) => `(() => {
   await cd.locator('input.lf-cdc-f').fill('');
   ok('clearing the minutes clears it', (await cdAct()) === null);
   await cd.locator('input.lf-cdc-f').fill('12');
-  await page.click('#lfFinish'); await page.waitForTimeout(800);
+  await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800);
   ok('finishing sets off the celebration: one full-screen canvas that never takes a press, with rings', await page.evaluate(() => window.lfCels) === 1 && await page.evaluate(() => { const w = document.querySelector('.lf-cel-w'); return !!w && getComputedStyle(w).pointerEvents === 'none' && !!w.querySelector('canvas') && w.querySelectorAll('.lf-cel-ring').length >= 2 && w.getBoundingClientRect().width === innerWidth; }));
   s = await store(page);
   ok('the workout carries its cardio', !!s.wo[0].cd && s.wo[0].cd.m === 12 && typeof s.wo[0].cd.k === 'string', s.wo[0].cd);
@@ -364,7 +365,7 @@ const freeze = (at) => `(() => {
   await wu.locator('input').nth(0).fill('40'); await wu.locator('input').nth(1).fill('10'); await wu.locator('.lf-chk').click(); await settle(page);
   ok('ticking it logs it, with no record judged and no rest timer', await page.locator('.lf-session .lf-ex').first().locator('.lf-set.is-wu.is-done').count() === 1 && (await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x[0].wu[0])).ok === 1 && await page.evaluate(() => window.lfBursts) === 1);
   await page.waitForTimeout(1800);
-  await page.click('#lfFinish'); await page.waitForTimeout(800);
+  await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800);
   await page.keyboard.press('Escape'); await settle(page);
   await page.click('.lf-bar [data-v="home"]'); await settle(page);
   await page.click('#lfPick'); await settle(page);
@@ -640,7 +641,7 @@ const freeze = (at) => `(() => {
     ok('the second tone is heard once, and the first is not played late', await page.evaluate(() => window.lfRests2) === 1 && !(await page.evaluate(() => window.lfRests || 0)));
     const aSrc = await page.evaluate(() => 0), srcT = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8');
     ok('the two tones are different sounds, a rising chime and a low buzz', /function lfRing\(\)[^}]*660[^}]*880/.test(srcT) && /function lfRing2\(\)[^}]*'square'/.test(srcT));
-    await page.click('#lfFinish'); await page.waitForTimeout(800); await page.keyboard.press('Escape'); await settle(page);
+    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800); await page.keyboard.press('Escape'); await settle(page);
     await c.close();
   }
   {
@@ -652,7 +653,7 @@ const freeze = (at) => `(() => {
     await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('lift.active.v1')); a.rest = Date.now() - 125000; localStorage.setItem('lift.active.v1', JSON.stringify(a)); });
     await page.reload(); await page.waitForTimeout(400); if (!(await page.locator('.lf-session').count())) await page.click('#lfLive'); await page.waitForTimeout(2300);
     ok('with the alert off, the rest stays silent', !(await page.evaluate(() => window.lfRests || 0)));
-    await page.click('#lfFinish'); await page.waitForTimeout(800); await page.keyboard.press('Escape'); await settle(page);
+    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800); await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     /* THE PAGE NEVER TAKES THE AUDIO SESSION: a sound here stopped the
        music you train to. No Test sound, no media element, no 'playback'. */
@@ -898,7 +899,7 @@ const freeze = (at) => `(() => {
     const due = q.length && q[0].b.q[0].t - new Date('2026-11-02T07:00:00').getTime();
     ok('a rest queues one alert for the moment it is up', q.length === 1 && q[0].b.q.length === 1 && due === 120000 && q[0].b.ep === 'https://web.push.apple.com/x', [q.length, due]);
     ok('sealed: the server gets bytes, not the words', !/Rest is up|Next/.test(JSON.stringify(q[0].b)));
-    await page.click('#lfFinish'); await page.waitForTimeout(800);
+    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800);
     const q2 = puts.filter((x) => /\/v1\/push\//.test(x.u));
     ok('finishing the workout clears it', q2.length === 2 && q2[1].b.q.length === 0, q2.length);
     await c.close();
@@ -1237,7 +1238,7 @@ const freeze = (at) => `(() => {
     const set0 = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)').first();
     await set0.locator('input').nth(0).fill('80'); await set0.locator('input').nth(1).fill('8');
     await set0.locator('.lf-chk').click();
-    await page.click('#lfFinish'); await page.waitForTimeout(800);
+    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800);
     await top(page).locator('button', { hasText: 'Done' }).click(); await page.waitForTimeout(1000);
     ok('the tenth workout earns its badge, announced when the summary is put away', await page.locator('.lf-cv').count() === 1 && /Badge earned/.test(await page.textContent('.lf-cv')) && /10 workouts/.test(await page.textContent('.lf-cv')));
     ok('and is marked seen, so it comes up once', (await store(page)).bseen.wo10 === 1);
@@ -2410,7 +2411,7 @@ const freeze = (at) => `(() => {
     await page.click('#lfGo'); await settle(page);
     const set0 = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)').first();
     await set0.locator('input').nth(0).fill('100'); await set0.locator('input').nth(1).fill('8'); await set0.locator('.lf-chk').click();
-    await page.click('#lfFinish'); await page.waitForTimeout(2600);
+    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(2600);
     const mo = await page.evaluate(() => { const g = document.querySelector('.lf-gol'); return g ? { k: g.querySelector('.lf-gol-k').textContent, h: g.querySelector('h2').textContent, n: g.querySelector('.lf-num').textContent, al: g.getAttribute('aria-label') } : null; });
     ok('the first workout is a moment of its own', mo && mo.h === 'First workout' && mo.k === 'Milestone' && mo.n === '1', mo);
     await page.mouse.click(190, 400); await page.waitForTimeout(900);
@@ -2424,7 +2425,7 @@ const freeze = (at) => `(() => {
     await page.click('#lfGo'); await settle(page);
     const set0 = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)').first();
     await set0.locator('input').nth(0).fill('100'); await set0.locator('input').nth(1).fill('8'); await set0.locator('.lf-chk').click();
-    await page.click('#lfFinish'); await page.waitForTimeout(2600);
+    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(2600);
     const seq = []; for (let i = 0; i < 4; i++) { const h = await page.evaluate(() => { const g = document.querySelector('.lf-gol'); return g ? g.querySelector('h2').textContent : null; }); if (!h) break; seq.push(h); await page.mouse.click(190, 400); await page.waitForTimeout(1000); }
     ok('the first workout is followed by what it unlocked', seq[0] === '2 workouts' || /workout/i.test(seq[0]) || seq.length >= 1, seq);
     ok('no more than three in a row', seq.length <= 3, seq);

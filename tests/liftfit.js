@@ -670,7 +670,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.addInitScript(`window.__lfNoIntro = 1; window.__ends = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: false, group: false, version: '1.6' }), setSnapshot: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => { window.__ends++; return Promise.resolve({}); }, keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } }; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
     await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 200, body: '{}', contentType: 'application/json' }));
     const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
-    await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfLockStop:lfLockStop,lfStart:lfStart,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+    await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfAddEx:lfAddEx,lfTick:lfTick,lfLockStop:lfLockStop,lfStart:lfStart,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
     await p.goto(`${BASE}/lift/`); await p.waitForTimeout(3200);
     ok('a phone opened with no workout clears whatever rest alert it was left holding', await p.evaluate(() => window.__ends) >= 1);
     const r = await p.evaluate(() => {
@@ -695,6 +695,17 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('a friend already training is announced when you start, and nothing is said while you are not training', r.idle === 0 && r.first.length === 1 && /Sam is training too/.test(r.first[0]), r);
     ok('the same friend is not announced twice, a second one who starts is', r.again === 1 && r.second.length === 2 && /Alex is training too/.test(r.second[1]), r);
     ok('joining starts a workout with their exercises and set counts, and none of their weights', r.joined && r.joined.n === 'Push day' && JSON.stringify(r.joined.x) === '["Barbell bench press:3"]' && /^\/\/0,\/\/0,\/\/0$/.test(r.joined.w), r.joined);
+    /* FINISH ASKS WHEN SETS ARE LEFT: the join above left a workout open with unticked sets */
+    await p.waitForTimeout(600);
+    await p.click('#lfFinish'); await p.waitForTimeout(500);
+    const asked = await p.evaluate(() => ({ txt: [...document.querySelectorAll('.lf-sheet')].pop().textContent, still: !!window.__ft.act }));
+    ok('Finish with sets unticked asks first, says how many, and has not finished', /Finish this workout\?/.test(asked.txt) && /3 sets are not ticked/.test(asked.txt) && asked.still, asked);
+    await p.getByRole('button', { name: 'Keep it', exact: true }).click(); await p.waitForTimeout(500);
+    ok('Keep it leaves the workout going', await p.evaluate(() => !!window.__ft.act));
+    await p.evaluate(() => { const T = window.__ft; T.act.x.forEach((e) => e.sets.forEach((q) => { q.w = 50; q.r = 8; q.ok = 1; })); T.lfTick(); });
+    await p.waitForTimeout(500);
+    await p.click('#lfFinishBar'); await p.waitForTimeout(900);
+    ok('with every set ticked Finish workout goes straight through, no question', await p.evaluate(() => !window.__ft.act) && await p.locator('#lfFin').count() === 1);
     await c.close();
   }
 
