@@ -13157,13 +13157,14 @@ function bdFront(b, trim) {
   /* AN EXOTIC OR A MYTHIC keeps its whole baked medal, and three more masks are cut from it: where the bright bands are, where the dark ones are, and where the main colour is. Two of them are given something to do. */
   /* only the live award moves; the shelf's still is a picture, so it bakes none of this */
   var anim = !lock && (b.t === 3 || b.t === 4) && !!fx && (BD_FACE >= 700 || b.live), RG = null;
-  var PT = null;
-  if (anim) { RG = bdCv(); RG.x = RG.getContext('2d'); RG.im = RG.x.createImageData(BD_FACE, BD_FACE); PT = bdCv(); PT.x = PT.getContext('2d'); PT.im = PT.x.createImageData(BD_FACE, BD_FACE); }
+  var PT = null, IM = null;
+  if (anim) { RG = bdCv(); RG.x = RG.getContext('2d'); RG.im = RG.x.createImageData(BD_FACE, BD_FACE); PT = bdCv(); PT.x = PT.getContext('2d'); PT.im = PT.x.createImageData(BD_FACE, BD_FACE); IM = bdCv(); IM.x = IM.getContext('2d'); IM.im = IM.x.createImageData(BD_FACE, BD_FACE); }
   for (var y = 0; y < BD_FACE; y++) for (var xx = 0; xx < BD_FACE; xx++) {
     var q = y * BD_FACE + xx, i = q * 4, ux = (xx - u) / u, uy = (u - y) / u;
     if (S[i + 3] < 128) { C[i + 3] = 0; O[i + 1] = 30; O[i + 2] = 255; O[i + 3] = 255; H[i] = H[i + 1] = H[i + 2] = 255; H[i + 3] = 255; Z[i + 3] = 255; continue; }
     var mf = MF[q], gv = GV[q], en;
     if (anim) { var pk = gv >= .82 ? (fx === 'tempest' ? 'g' : 'c') : pf(ux, uy), pcc = bdFx(fx, pk === 'b' ? 'c' : pk, ux, uy, 0), pd = PT.im.data; pd[i] = pcc[0]; pd[i + 1] = pcc[1]; pd[i + 2] = pcc[2]; pd[i + 3] = 255; }
+    if (anim) { var iw = Math.max(0, Math.min(1, (gv - .74) / .16)) * 255, id2 = IM.im.data; id2[i] = id2[i + 1] = id2[i + 2] = iw; id2[i + 3] = 255; }
     if (anim && (gv < .82 ? pf(ux, uy) !== 'b' : fx === 'tempest')) { var rr = RG.im.data, rw = (1 - mf) * 255; rr[i] = rr[i + 1] = rr[i + 2] = rw; rr[i + 3] = 255; }
     if (gv >= .82) en = fx === 'tempest' ? bdFx(fx, 'g', ux, uy, 0) : Ai;
     else if (fx) en = bdFx(fx, pf(ux, uy), ux, uy, q);
@@ -13185,10 +13186,10 @@ function bdFront(b, trim) {
     H[i] = H[i + 1] = H[i + 2] = hh * 255; H[i + 3] = 255;
     Z[i] = Z[i + 1] = Z[i + 2] = (1 - mf) * 255 * (fx === 'tempest' ? .12 : 1); Z[i + 3] = 255;
   }
-  if (anim) { RG.x.putImageData(RG.im, 0, 0); PT.x.putImageData(PT.im, 0, 0); }
+  if (anim) { RG.x.putImageData(RG.im, 0, 0); PT.x.putImageData(PT.im, 0, 0); IM.x.putImageData(IM.im, 0, 0); }
   cc.putImageData(CI, 0, 0); oc.putImageData(OI, 0, 0); hc.putImageData(HI, 0, 0); gz.putImageData(ZI, 0, 0);
   var sm = bdCv(), smc = sm.getContext('2d'); bdBlur(sm, hgt, 1.2, true);
-  return { col: bdTex(col, true), orm: bdTex(orm), n: bdNorm(smc.getImageData(0, 0, BD_FACE, BD_FACE).data, 22), glaze: bdTex(glz), reg: anim ? bdTex(RG) : null, pat: anim ? bdTex(PT, true) : null };
+  return { col: bdTex(col, true), orm: bdTex(orm), n: bdNorm(smc.getImageData(0, 0, BD_FACE, BD_FACE).data, 22), glaze: bdTex(glz), reg: anim ? bdTex(RG) : null, pat: anim ? bdTex(PT, true) : null, ico: anim ? bdTex(IM) : null };
 }
 /* ═══════ THE MEDAL SYSTEM: manufactured objects, not textures ═══════
    A MEDAL IS BUILT, LAYER BY LAYER, OUT OF REAL GEOMETRY. Every layer is a shape cut from a mask, extruded to its own thickness, bevelled, set at its own height, and given its own material: a raised metal rim, the recessed panels inside it (glossy enamel, marbled ceramic), a plate of brushed metal standing proud of them, a wall between, and on top of those an extruded numeral and an icon sunk in a metal outline. The depth you see is the depth that is there: the rim is higher than the panels, the plate higher than the marble, the numeral higher than the plate, and each casts a soft shadow onto what is below it.
@@ -14170,9 +14171,26 @@ function bdMoveFace(g, flat, zf, mp, b) {
   mat.onBeforeCompile = function (sh) {
     sh.uniforms.uT = uT; sh.uniforms.uP = uP;
     sh.fragmentShader = 'uniform float uT; uniform float uP;\nvec2 bdWarp(vec2 p) { float t = uT * ' + (dir * 1.0).toFixed(2) + ' + uP; return vec2(sin(p.y * 7.0 + t * 1.4) + .5 * sin(p.y * 19.0 - t * 2.1), cos(p.x * 6.0 + t * 1.2) + .5 * cos(p.x * 17.0 + t * 1.7)) * .035 + vec2(sin(t * .3), cos(t * .24)) * .12; }\n' +
-      sh.fragmentShader.replace('texture2D( map, vUv )', 'texture2D( map, vUv + bdWarp( vUv ) )').replace('diffuseColor *= texelColor;', 'diffuseColor *= texelColor * .9;');
+      /* THE MAP IS READ THROUGH THE WARP. At this point the shader still says #include <map_fragment>, not the lines inside it, so the old search for texture2D( map, vUv ) found nothing and replaced nothing: the pattern never moved on any mythic. The whole chunk is written out here instead. */
+      sh.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\n vec4 texelColor = texture2D( map, vUv + bdWarp( vUv ) );\n texelColor = mapTexelToLinear( texelColor );\n diffuseColor *= texelColor * .9;\n#endif');
   };
   var m = new BD3.Mesh(flat(), mat); m.position.z = zf + .003; m.renderOrder = 6; g.add(m);
+  return function (t) { uT.value = t; };
+}
+/* A MYTHIC IS ALIVE IN TWO PLACES. Light runs along its pattern, in the finish's own glow colour, in two directions at two speeds so it never reads as a loop; and its icon breathes, with a bright band that crosses it every few seconds. Both are additive layers drawn over the baked face, masked to where the pattern and the icon are, so the enamel under them is untouched and a badge that is not mythic is never given them. */
+function bdLiveFx(g, flat, zf, mp, b) {
+  var T = BD3, col = new T.Color(BD_FXGL[b.fx] || '#ffffff'), hs = {}, ix = bdExoIx(b.id), uT = { value: 0 }, uC = { value: col }, uP = { value: ix * 2.3 };
+  /* a dull finish (jet is a grey) would barely show light moving over it, so the colour the light is drawn in is lifted to a clear, bright tint of the same hue */
+  col.getHSL(hs); col.setHSL(hs.h, Math.max(hs.s, .6), Math.max(hs.l, .62));
+  var vs = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+  var mk = function (mask, frag, add) { return new T.ShaderMaterial({ uniforms: { tM: { value: mask }, uT: uT, uC: uC, uP: uP }, vertexShader: vs, fragmentShader: frag, transparent: true, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending }); };
+  var pre = 'uniform sampler2D tM; uniform float uT; uniform vec3 uC; uniform float uP; varying vec2 vUv;\n';
+  /* the pattern: ribbons of light that run along it */
+  var pat = mk(mp.f.reg, pre + 'void main() { float m = texture2D(tM, vUv).r; float t = uT + uP; float a = sin((vUv.x * 0.8 + vUv.y) * 15.0 - t * 1.7); float c = sin((vUv.x - vUv.y * 0.6) * 21.0 + t * 1.15) * sin(vUv.y * 9.0 - t * 0.8);\n float e = smoothstep(0.55, 1.0, a) * 0.55 + smoothstep(0.7, 1.0, c) * 0.5; float br = 0.7 + 0.3 * sin(t * 0.9 + vUv.x * 6.0);\n gl_FragColor = vec4(mix(uC, vec3(1.0), 0.3) * e * br * 1.5, m * e); }', true);
+  /* the icon: a slow breath, and a band of light that crosses it */
+  var ico = mk(mp.f.ico, pre + 'void main() { float m = texture2D(tM, vUv).r; float t = uT + uP; float pu = 0.5 + 0.5 * sin(t * 2.2);\n float pos = (vUv.x + vUv.y) * 0.5; float s = fract(t * 0.28) * 1.9 - 0.45; float band = exp(-pow((pos - s) * 11.0, 2.0));\n vec3 c = mix(mix(vec3(1.0), uC, 0.5 + 0.4 * pu), vec3(1.0), band); gl_FragColor = vec4(c, m * (0.5 + 0.3 * pu)); }', false);
+  var a = new T.Mesh(flat(), pat); a.position.z = zf + .006; a.renderOrder = 7; g.add(a);
+  var i = new T.Mesh(flat(), ico); i.position.z = zf + .009; i.renderOrder = 8; g.add(i);
   return function (t) { uT.value = t; };
 }
 function bdMake(b, m, n, pre) {
@@ -14202,8 +14220,8 @@ function bdMake(b, m, n, pre) {
   var f = new BD3.Mesh(tro ? flat() : bdPolar(shp, 0), face(mp.f)); f.position.z = zf + (tro ? .001 : 0); g.add(f);
   var bk = new BD3.Mesh(tro ? flat() : bdPolar(shp, .07, true), face(mp.b)); bk.rotation.y = Math.PI; bk.position.z = -zf - (tro ? .001 : 0); g.add(bk);
   if ((b.t === 3 || b.t === 4) && b.fx && !lock && mp.f.reg && mp.f.pat) {
-    var paintMove = bdMoveFace(g, flat, zf, mp, b), last = -9;
-    g.userData.cr = function (t) { paintMove(t); };
+    var paintMove = bdMoveFace(g, flat, zf, mp, b), fxMove = mp.f.ico ? bdLiveFx(g, flat, zf, mp, b) : null, last = -9;
+    g.userData.cr = function (t) { paintMove(t); if (fxMove) fxMove(t); };
   }
   /* THE OWNER'S IS GLASS, the only badge that is: a clear body that
      catches the light at every edge, with the lava suspended inside it in
