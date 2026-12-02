@@ -685,6 +685,11 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       T.lfStart(null); T.frSyncNow(); o.first = say(); T.frSyncNow(); o.again = say().length;
       T.FRS.list[1].s = { lv: now - 1000, lx: now + 80000 }; T.frSyncNow(); o.second = say();
       T.act = null; T.frSyncNow();
+      /* not training: a friend who starts is announced, one already going is not, and pressing it is the way in */
+      document.querySelectorAll('.lf-wkdone').forEach((x) => x.remove());
+      T.FRS.list.push({ c: 'CCCC3333', n: 'Casey', s: { lv: 0, lx: 0 } }); T.frSyncNow(); o.quiet = say().length;
+      T.FRS.list[2].s = { lv: Date.now() - 500, lx: Date.now() + 80000 }; T.frSyncNow(); o.started = say(); T.frSyncNow(); o.startedOnce = say().length;
+      const bn = document.querySelector('.lf-wkdone'); o.pressable = !!bn && getComputedStyle(bn).pointerEvents === 'auto';
       const bench = T.EXERCISES.filter((e) => /bench/i.test(e.n))[0];
       T.frJoin({ c: 'AAAA1111', n: 'Sam' }, { lv: now, cur: { n: 'Push day', x: [{ n: bench.n, d: [[60, 8, 0]], l: 2, c: 1 }, { n: 'Not a real exercise', d: [], l: 3 }] } }, null);
       o.joined = T.act && { n: T.act.n, x: T.act.x.map((e) => e.n + ':' + e.sets.length), w: T.act.x.map((e) => e.sets.map((s) => s.w + '/' + s.r + '/' + s.ok).join()).join() };
@@ -694,6 +699,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and a workout still going is not interrupted by it', r.notWhileTraining === 0, r);
     ok('a friend already training is announced when you start, and nothing is said while you are not training', r.idle === 0 && r.first.length === 1 && /Sam is training too/.test(r.first[0]), r);
     ok('the same friend is not announced twice, a second one who starts is', r.again === 1 && r.second.length === 2 && /Alex is training too/.test(r.second[1]), r);
+    ok('a friend who starts while you are not training is announced once, and the banner can be pressed; one already going is not', r.quiet === 0 && r.started.length === 1 && /Casey just started training/.test(r.started[0]) && r.startedOnce === 1 && r.pressable, r);
     ok('joining starts a workout with their exercises and set counts, and none of their weights', r.joined && r.joined.n === 'Push day' && JSON.stringify(r.joined.x) === '["Barbell bench press:3"]' && /^\/\/0,\/\/0,\/\/0$/.test(r.joined.w), r.joined);
     /* FINISH ASKS WHEN SETS ARE LEFT: the join above left a workout open with unticked sets */
     await p.waitForTimeout(600);

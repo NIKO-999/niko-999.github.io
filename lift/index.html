@@ -9344,8 +9344,9 @@ var frLiveT = 0, frLiveBusy = false, frLiveSeen = '', frLiveAt = 0;
 function frLiveSoon() { clearTimeout(frLiveT); frLiveT = setTimeout(frLivePoll, 150); }
 function frLivePoll() {
   clearTimeout(frLiveT);
-  var want = FRS.on && FRS.list.length && !document.hidden && (view === 'fr' || act);
-  frLiveT = setTimeout(frLivePoll, want ? (view === 'fr' ? 3000 : 4000) : 2000);
+  /* WATCHING FOR A FRIEND STARTING, on any screen, whenever the app is in front: it used to look only while you were training or on the Friends tab, so a friend who started while you were on Home was only found by opening that tab */
+  var want = FRS.on && FRS.list.length && !document.hidden;
+  frLiveT = setTimeout(frLivePoll, want ? (view === 'fr' || act ? 3000 : 4000) : 2000);
   /* a request that never answers (a phone going through a tunnel) must not leave "busy" on for ever: that is how a friend's workout stopped appearing until the app was reopened */
   if (frLiveBusy && Date.now() - frLiveAt > 9000) frLiveBusy = false;
   if (!want || frLiveBusy) return;
@@ -9419,7 +9420,20 @@ function frJoin(f, last, sheet) {
 }
 /* A FRIEND IS TRAINING TOO: said the moment it is true, on whatever screen you are on, once for each friend. A friend already training when you start is announced; one who starts while you are is announced; one who stops and starts again is announced again. Each workout of yours begins with a clean slate. It used to remember only WHO was live as one list, so a second workout with the same friend, or the Friends tab being open, said nothing. */
 var frSyncWas = {}, frSyncAct = '';
+var frStartSeen = null;
+function frStartNow() {
+  var live = FRS.list.filter(function (f) { return !f.gone && f.s && frLive(f.s); });
+  /* the first look after the app opens only records who is already training: a friend who started an hour ago did not just start */
+  if (frStartSeen === null) { frStartSeen = {}; live.forEach(function (f) { frStartSeen[f.c] = f.s.lv; }); return; }
+  Object.keys(frStartSeen).forEach(function (c) { if (!live.some(function (f) { return f.c === c; })) delete frStartSeen[c]; });
+  var fresh = live.filter(function (f) { return frStartSeen[f.c] !== f.s.lv; });
+  fresh.forEach(function (f) { frStartSeen[f.c] = f.s.lv; });
+  if (act || !fresh.length) return;
+  var f0 = fresh[0], bn = lfBanner(IC_LINK, (f0.n || 'A friend') + ' just started training', fresh.length > 1 ? 'and ' + (fresh.length - 1) + ' more · press to see' : 'Press to see their workout', frColOf(f0.s)); buzz([10, 50, 10]);
+  bn.style.pointerEvents = 'auto'; bn.style.cursor = 'pointer'; bn.addEventListener('click', function () { bn.remove(); frLiveSheet(f0); });
+}
 function frSyncNow() {
+  frStartNow();
   if (!act) { frSyncWas = {}; frSyncAct = ''; return; }
   if (frSyncAct !== act.id) { frSyncAct = act.id; frSyncWas = {}; }
   var live = FRS.list.filter(function (f) { return !f.gone && f.s && frLive(f.s); });
