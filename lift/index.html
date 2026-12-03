@@ -13139,16 +13139,16 @@ function bdFront(b, trim) {
   var ko = bdCv(); bdBlur(ko, gm, 14); bdBlur(ko, gf, 14); bdBlur(ko, gm, 14);
   var S = bdAlpha(shp), I = bdAlpha(inn), D = bdAlpha(dv), G = bdAlpha(gm), F = bdAlpha(gf), KO = bdAlpha(ko), GSH = bdAlpha(gShape);
   var fx = lock ? '' : b.fx || '', sn = !lock && !!b.sn;
-  /* the live award's icon is its own moving layer (bdLiveFx), so it is left out of the baked face: the pattern runs behind where it sits, and the layer draws the icon, outline and all. The shelf's still is a picture and keeps its icon baked in. */
-  var anim = !lock && (b.t === 3 || b.t === 4) && !!fx && (BD_FACE >= 700 || b.live), icx = 0, icy = 0, icn = 0;
+  /* THE ICON IS METAL, NOT A STICKER: on a gold badge the whole icon is cast in the same gold as the trim and stands proud of the enamel with a rounded edge, so the studio light runs over it exactly as it runs over the walls. It is baked into the face like every other piece of metal, and the only thing drawn over it while the badge is live is a faint moving glint. */
+  var anim = !lock && (b.t === 3 || b.t === 4) && !!fx && (BD_FACE >= 700 || b.live), solid = !lock && !!BD_GOLD[b.id], icx = 0, icy = 0, icn = 0;
   var A = bdHex(lock ? '#3b3c42' : b.c || BD_KIND[b.k].c), Bc = bdHex(lock ? '#26272c' : BD_CREAM);
   var A2 = bdMix(A, [255, 255, 255], lock ? .05 : .14), Ai = bdMix(A, [255, 255, 255], lock ? .12 : .55), Ad = bdMix(A, [0, 0, 0], lock ? .25 : .3), pf = (typeof pk === 'string' ? BD_PAT[pk] : pk).field;
   var T = bdHex(lock ? '#7d8087' : trim), u = BD_FACE / 2, N = BD_FACE * BD_FACE;
   /* pass one: how much of each pixel is metal, antialiased, so a wall's edge is a curve rather than a staircase */
   var MF = new Float32Array(N), GV = new Float32Array(N), mfc = bdCv(), mx = mfc.getContext('2d'), MI = mx.createImageData(BD_FACE, BD_FACE);
   for (var p = 0; p < N; p++) {
-    var i = p * 4, gv = anim ? 0 : F[i + 3] / 255, band = Math.max(0, Math.min(1, (1 - Math.abs(gv - .52) / .3) * 1.8));
-    var bd = 1 - I[i + 3] / 255, mf = Math.min(1, Math.max(bd, D[i + 3] / 255 * Math.max(0, Math.min(1, (70 - KO[i + 3]) / 18)), anim ? 0 : G[i + 3] / 255, band));
+    var i = p * 4, gv = F[i + 3] / 255, band = Math.max(0, Math.min(1, (1 - Math.abs(gv - .52) / .3) * 1.8));
+    var bd = 1 - I[i + 3] / 255, mf = Math.min(1, Math.max(bd, D[i + 3] / 255 * Math.max(0, Math.min(1, (70 - KO[i + 3]) / 18)), G[i + 3] / 255, solid ? Math.max(0, Math.min(1, (gv - .16) / .1)) : 0, band));
     MF[p] = mf; GV[p] = gv; MI.data[i + 3] = mf * 255;
   }
   mx.putImageData(MI, 0, 0);
@@ -14192,10 +14192,8 @@ function bdLiveFx(g, flat, zf, mp, b) {
   var pre = 'uniform sampler2D tM; uniform float uT; uniform vec3 uC; uniform float uP; varying vec2 vUv;\n';
   /* the pattern: ribbons of light that run along it */
   var pat = mk(mp.f.reg, pre + 'void main() { float m = texture2D(tM, vUv).r; float t = uT + uP; float a = sin((vUv.x * 0.8 + vUv.y) * 15.0 - t * 1.7); float c = sin((vUv.x - vUv.y * 0.6) * 21.0 + t * 1.15) * sin(vUv.y * 9.0 - t * 0.8);\n float e = smoothstep(0.55, 1.0, a) * 0.55 + smoothstep(0.7, 1.0, c) * 0.5; float br = 0.7 + 0.3 * sin(t * 0.9 + vUv.x * 6.0);\n gl_FragColor = vec4(mix(uC, vec3(1.0), 0.3) * e * br * 1.5, m * e); }', true);
-  /* the icon: its own layer, redrawn every frame. It holds its place and its size, and is lit like metal: a bright edge where the light catches it, a dark one where it falls away, a band of shine that crosses it every few seconds with a thin one after it, and a fine shimmer in the gold. */
-  var ic = mp.f.icc || [.5, .5], uCen = { value: new T.Vector2(ic[0], ic[1]) };
-  var ico = new T.ShaderMaterial({ uniforms: { tM: { value: mp.f.ico }, uT: uT, uC: uC, uP: uP, uCen: uCen }, vertexShader: vs, transparent: true, depthWrite: false, blending: T.NormalBlending,
-    fragmentShader: pre + 'uniform vec2 uCen;\nfloat mk(vec2 p) { return texture2D(tM, p).r; }\nvoid main() { float t = uT + uP;\n vec2 d = vUv - uCen; vec2 q = vUv;\n float a = mk(q); vec2 e = vec2(0.0045, -0.0045); float hi = clamp((a - mk(q + e)) * 3.5, 0.0, 1.0), lo = clamp((a - mk(q - e)) * 3.5, 0.0, 1.0);\n float g = clamp(0.5 + d.y * 1.6 + d.x * 0.4, 0.0, 1.0); vec3 body = mix(uC * 0.55, mix(uC, vec3(1.0), 0.55), g);\n float pos = (q.x + q.y) * 0.5; float sw = fract(t * 0.3) * 1.9 - 0.45; float band = exp(-pow((pos - sw) * 10.0, 2.0)) + 0.5 * exp(-pow((pos - sw + 0.11) * 22.0, 2.0));\n float shim = 0.5 + 0.5 * sin(pos * 38.0 - t * 2.4) * sin(q.y * 23.0 + t * 1.3);\n vec3 c = body + vec3(1.0, 0.95, 0.8) * (hi * 0.55 + band * 0.85 + shim * 0.12) - vec3(0.6) * lo * 0.45; gl_FragColor = vec4(c, a); }' });
+  /* the icon: the metal is baked into the face, so this layer adds only light, and adds it (never recolours): a band of shine that crosses the icon every few seconds with a thin one after it, and a fine shimmer, masked to the icon's shape. Additive, so the gold underneath keeps every reflection it already has. */
+  var ico = mk(mp.f.ico, pre + 'void main() { float a = texture2D(tM, vUv).r; float t = uT + uP;\n float pos = (vUv.x + vUv.y) * 0.5; float sw = fract(t * 0.3) * 1.9 - 0.45; float band = exp(-pow((pos - sw) * 10.0, 2.0)) + 0.5 * exp(-pow((pos - sw + 0.11) * 22.0, 2.0));\n float shim = 0.5 + 0.5 * sin(pos * 38.0 - t * 2.4) * sin(vUv.y * 23.0 + t * 1.3);\n gl_FragColor = vec4(vec3(1.0, 0.9, 0.62) * (band * 0.55 + shim * 0.05), a); }', true);
   var a = new T.Mesh(flat(), pat); a.position.z = zf + .006; a.renderOrder = 7; g.add(a);
   var i = new T.Mesh(flat(), ico); i.position.z = zf + .009; i.renderOrder = 8; g.add(i);
   return function (t) { uT.value = t; };
@@ -14446,7 +14444,7 @@ var bdQ = [], bdBusy = false, bd3 = null;
    so a shelf of eighty took seconds to fill on every visit. They are kept
    in IndexedDB, keyed by what they show and by BD_VER — change the coin
    art and bump BD_VER, or every phone keeps the old pictures. */
-var BD_VER = 'd26', bdDbP = null;
+var BD_VER = 'd27', bdDbP = null;
 function bdDb() {
   if (bdDbP) return bdDbP;
   bdDbP = new Promise(function (res) {
@@ -14458,7 +14456,7 @@ function bdDb() {
 function bdDbGet(k) { return bdDb().then(function (db) { return db ? new Promise(function (res) { try { var q = db.transaction('s').objectStore('s').get(BD_VER + ':' + k); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { res(null); }; } catch (e) { res(null); } }) : null; }); }
 function bdDbPut(k, v) { bdDb().then(function (db) { if (db) try { db.transaction('s', 'readwrite').objectStore('s').put(v, BD_VER + ':' + k); } catch (e) {} }); }
 /* Don't Miss changed its look after phones had saved a picture of it: the suffix is its look's version, so only it is drawn again */
-function bdKey(x) { return x.b.id + (BD_LIFTID[x.b.id] ? ':' + S.unit : '') + (x.b.id === 'dontmiss' ? ':tm5' : '') + (x.b.id === 'unbeat' ? ':g1' : '') + (BD_SPLIT[x.b.id] ? ':md1' : '') + (x.d ? ':' + x.d : ':lock') + (x.b.gl ? ':' + x.b.gl : '') + (x.p && x.b.k === 'month' ? ':' + x.p.join('/') : ''); }
+function bdKey(x) { return x.b.id + (BD_LIFTID[x.b.id] ? ':' + S.unit : '') + (x.b.id === 'dontmiss' ? ':tm6' : '') + (x.b.id === 'unbeat' ? ':g2' : '') + (BD_SPLIT[x.b.id] ? ':md1' : '') + (x.d ? ':' + x.d : ':lock') + (x.b.gl ? ':' + x.b.gl : '') + (x.p && x.b.k === 'month' ? ':' + x.p.join('/') : ''); }
 /* THE SHELF'S PICTURES ARE FILES, made ahead of time with the same code that draws the badge when it is opened (tools/make-badge-stills.py). Drawing 247 of them on each phone, one at a time, left most of the shelf as blank discs for a while, and the blank ones all looked alike until you opened one. A badge with a file shows it at once; one without (a month's medal, which carries its progress) is still drawn live, as it was. */
 var BD_STATIC = /*BD_STATIC*/["abs10","abs100","abs200","abs400","abs50","allmus","allmus2","allmus3","allmus4","arm100","arm200","arm400","arm50","arm800","atlas","back","bk100","bk200","bk400","bk50","bk800","cardio100","cardio200","cardio25","cardio400","cardio50","cdh10","cdh25","cdh50","cdh75","cdwk","century","chest100","chest200","chest400","chest50","chest800","colossus","d10","d100","d105","d110","d115","d120","d125","d130","d135","d140","d145","d15","d150","d155","d160","d165","d170","d175","d180","d185","d190","d195","d20","d200","d25","d30","d35","d40","d45","d5","d50","d55","d60","d65","d70","d75","d80","d85","d90","d95","dawn","dec31","dontmiss","drakefire","ds1","ds2","ds3","dsm","dsx","duo1","duo10","duo100","duo200","duo50","early","early25","early50","early75","eclipse","ex100","ex15","ex80","explore","first","forge","friday13","fullbody","goal","hr100","hr1000","hr25","hr250","hr500","incl10","inclhr","ironwk","koipond","landslide","lead1","lead10","lead25","lead3","lead52","leap","leg100","leg200","leg400","leg50","leg800","leviathan","long","lungs","mo12","mo18","mo24","mo3","mo6","mon20","moonrise","newyear","night","onfire","ouroboros","owl","owl25","owl50","owl75","pack","phoenix","photo","plate200","plate210","plate3","plate4","post100","post200","post400","post50","post800","pr","pr10","pr100","pr25","pr3","pr50","quad","rep1k","rep2k","rep300","rp100k","rp10k","rp250k","rp500k","rp50k","run21","run30","run60","sands","sets10k","sets20k","sets2k","sets30","sets40","sets500","sets5k","setwk100","seven","sh100","sh200","sh400","sh50","sh800","sig100","sig200","sig25","sig400","sig50","squad","ss1","ss2","ss3","ssm","ssx","st12","st26","st4","st52","stair10","stairhr","stormc","summit","tgt1","tgt12","tgt26","tgt4","tgtall","ton10","ton15","ton20","ton25","trio","twice","unbeat","v100k","v10m","v1m","v500k","v5m","vein","wave","wayf","week","winter","wkend","wkvol","wo10","wo100","wo250","wo365","wo50","wo500","wu1","wu2","wu3","wum","wux","year","zero","zodiac"]/*END*/, bdStaticSet = null;
 function bdStaticUrl(x) {
