@@ -67,6 +67,7 @@ const freeze = (at) => `(() => {
   const store = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1') || 'null'));
   const settle = (page) => page.waitForTimeout(420);
   /* Finish is the row at the end of the workout, or the Finish workout bar once every set is ticked: press whichever is on screen */
+  const keepTargets = async (pg) => { await pg.waitForTimeout(600); const b = pg.getByRole('button', { name: 'Keep my targets', exact: true }); if (await b.isVisible().catch(() => false)) { await b.click(); await pg.waitForTimeout(300); } };
   const confirmFin = async (pg) => { await pg.waitForTimeout(450); const b = pg.locator('.lf-sheet').last().getByRole('button', { name: 'Finish', exact: true }); if (await b.isVisible().catch(() => false)) await b.click(); };
   const fin = async (pg) => { const b = (await pg.locator('#lfFinish').isVisible()) ? '#lfFinish' : '#lfFinishBar'; await pg.click(b); await confirmFin(pg); };
   /* Customise is a fold, shut until pressed: open it before a row inside it is */
@@ -188,7 +189,7 @@ const freeze = (at) => `(() => {
     }
     await top(page).locator('.lf-li', { has: page.locator('b', { hasText: new RegExp('^' + n + '$') }) }).click(); await settle(page);
   }
-  await top(page).locator('#lfSpSave').click(); await settle(page);
+  await top(page).locator('#lfSpSave').click(); await keepTargets(page); await settle(page);
   s = await store(page);
   ok('a split is the whole week in one, its day holding the exercises in order', s.pg.length === 1 && s.pg[0].n === 'Push' && s.pg[0].d.length === 1 && s.pg[0].d[0].w === 5 && s.pg[0].d[0].x.map((e) => e[0]).join() === s.ex.map((e) => e.id).join() && s.rt.length === 0, s.pg);
   ok('and it is on', s.prog === s.pg[0].id);
@@ -1823,7 +1824,7 @@ const freeze = (at) => `(() => {
     ok('it opens on their days and Add to my programs', await page.evaluate(() => !document.querySelector('#frPgBody').hidden && document.querySelectorAll('#frPgBody .lf-li').length === 2 && /Add to my programs/.test(document.querySelector('#frPgAdd').textContent)));
     await page.click('#frPgAdd'); await page.waitForTimeout(500);
     ok('Add opens the same name-and-days preview a pasted program gets, named for theirs', await page.locator('#lfPgN').inputValue() === 'Sam split' && await page.locator('#lfPgAdd').count() === 1);
-    await page.click('#lfPgAdd'); await page.waitForTimeout(600);
+    await page.click('#lfPgAdd'); await keepTargets(page); await page.waitForTimeout(600);
     ok('and adding it makes it one of your programs', (await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')))).pg.some((q) => q.n === 'Sam split' && q.d.length === 2));
     await page.keyboard.press('Escape'); await page.waitForTimeout(400); await page.click('.lf-bar [data-v="fr"]').catch(() => {}); await page.waitForTimeout(600);
     ok('your own profile, and a friend with no program, show no such fold', await page.evaluate(() => !document.querySelector('#frPg')));
@@ -2521,7 +2522,7 @@ const freeze = (at) => `(() => {
     const wk = await top(o.page).locator('.lf-sp-w').evaluateAll((x) => x.map((e) => e.value)), wn = await top(o.page).locator('.lf-sp-n').evaluateAll((x) => x.map((e) => e.value));
     ok('a day that names its weekday keeps it: Monday, Wednesday and Friday, not one after another', wk.join() === '1,3,5', wk);
     ok('the weekday is taken out of the name, and a bare Wednesday is named from what is in it', wn[0] === 'Push' && wn[2] === 'Legs' && /Back/.test(wn[1]), wn);
-    await top(o.page).locator('#lfSpN').fill('Week'); await top(o.page).locator('#lfSpSave').click(); await settle(o.page);
+    await top(o.page).locator('#lfSpN').fill('Week'); await top(o.page).locator('#lfSpSave').click(); await keepTargets(o.page); await settle(o.page);
     const pg2 = (await store(o.page)).pg[0];
     ok('each day carries a line of what is in it, like the built-in ones', pg2.d[0].sp === 'Barbell bench press' && pg2.d.length === 3, pg2.d.map((d) => d.sp));
     await o.page.click('#lfProgMg'); await settle(o.page); await o.page.keyboard.press('Escape'); await settle(o.page);
@@ -2529,9 +2530,9 @@ const freeze = (at) => `(() => {
     await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page); await o.page.click('#lfNewSplit'); await settle(o.page);
     await top(o.page).locator('#lfSpPaste').fill('PUSH DAY\nBench press 4x8-10\nOverhead press - 3 sets of 8-12\nTricep pushdown 3 12-15\nPULL DAY\n1. Pull-ups 4x6\nBarbell row 3x8\nMade up lift 3x5');
     await o.page.waitForTimeout(700);
-    await top(o.page).locator('#lfSpSave').click(); await settle(o.page);
+    await top(o.page).locator('#lfSpSave').click(); await keepTargets(o.page); await settle(o.page);
     ok('saving without a name asks for one', /Name your split/.test(await o.page.textContent('.lf-toast')));
-    await top(o.page).locator('#lfSpN').fill('My week'); await top(o.page).locator('#lfSpSave').click(); await settle(o.page);
+    await top(o.page).locator('#lfSpN').fill('My week'); await top(o.page).locator('#lfSpSave').click(); await keepTargets(o.page); await settle(o.page);
     const st = await store(o.page);
     ok('saving makes ONE split with both days, and leaves out what was not matched', st.rt.length === 0 && st.pg.length === 1 && st.pg[0].n === 'My week' && st.pg[0].d.length === 2 && st.pg[0].d[1].x.length === 2, st.pg);
     ok('with its targets', st.pg[0].d[0].x[0].slice(1).join() === '4,8,10', st.pg[0]);
@@ -2600,7 +2601,7 @@ const freeze = (at) => `(() => {
     ok('text that is not a program is refused and nothing is added', await top(t.page).locator('#lfPgT').count() === 1 && !(await store(t.page)).pg);
     await top(t.page).locator('#lfPgT').fill(text); await top(t.page).locator('#lfPgGo').click(); await settle(t.page);
     ok('the pasted message shows the program to check, a day to a row', await top(t.page).locator('#lfPgAdd').count() === 1 && await top(t.page).locator('.lf-li').count() === 6 && await top(t.page).locator('#lfPgN').inputValue() === 'Superset split');
-    await top(t.page).locator('#lfPgN').fill('My supersets'); await top(t.page).locator('#lfPgAdd').click(); await settle(t.page);
+    await top(t.page).locator('#lfPgN').fill('My supersets'); await top(t.page).locator('#lfPgAdd').click(); await keepTargets(t.page); await settle(t.page);
     const st = await store(t.page);
     ok('adding it keeps it as a program of its own and turns it on', st.pg && st.pg.length === 1 && st.pg[0].n === 'My supersets' && st.prog === st.pg[0].id && /^u[a-z0-9]+$/.test(st.pg[0].id), st.pg && st.pg[0].id);
     ok('its supersets came with it', st.pg[0].d[0].ss.length === 1 && st.pg[0].d[0].ss[0].length === 5);
@@ -2623,7 +2624,7 @@ const freeze = (at) => `(() => {
     const l = await ctx({ unit: 'kg', goal: 3 }, '2026-10-30T18:00:00');
     await l.page.goto(URL + '#p=' + code); await settle(l.page); await l.page.waitForTimeout(500);
     ok('a link opened on the web shows the program and leaves the bar clean', await top(l.page).locator('#lfPgAdd').count() === 1 && (await l.page.evaluate(() => location.hash)) === '');
-    await top(l.page).locator('#lfPgAdd').click(); await settle(l.page);
+    await top(l.page).locator('#lfPgAdd').click(); await keepTargets(l.page); await settle(l.page);
     ok('and adding it works the same', (await store(l.page)).pg.length === 1);
     await l.page.evaluate(() => { location.hash = '#p=zzzzzzzzzzzzzzzz'; }); await settle(l.page);
     ok('a broken link adds nothing and says so', (await store(l.page)).pg.length === 1 && await top(l.page).locator('#lfPgAdd').count() === 0);
@@ -3026,7 +3027,7 @@ const freeze = (at) => `(() => {
     ok('and Create split opens the new split form, with the paste box in it', await page.locator('#lfSpPaste').count() === 1 && await page.locator('#lfSpN').count() === 1);
     await page.waitForTimeout(100);
     await page.fill('#lfSpPaste', 'Monday - Push\nBench press 4x8\nOverhead press 3x10\nTuesday - Pull\nBarbell row 4x8\nPull-ups 3x8'); await page.waitForTimeout(700);
-    await page.fill('#lfSpN', 'My week'); await page.click('#lfSpSave'); await page.waitForTimeout(1200);
+    await page.fill('#lfSpN', 'My week'); await page.click('#lfSpSave'); await keepTargets(page); await page.waitForTimeout(1200);
     ok('making the first split asks what your targets are, worked out from it', await page.locator('#lfTgKeep').count() === 1 && /sets a week/.test(await page.textContent('.lf-sheet.is-up')));
     await page.click('#lfTgKeep'); await page.waitForTimeout(500);
     ok('and then the week\'s sets are there', await page.locator('#lfLegs').count() === 1);

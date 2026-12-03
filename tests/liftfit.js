@@ -303,6 +303,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.locator('.lf-sheet').last().locator('#lfSpPaste').fill('Mon Push\nBench press 4x8\nTue Pull\nBarbell row 4x8\nWed Legs\nBack squat 4x6\nThu Upper\nOverhead press 3x8\nFri Lower\nLeg press 3x10'); await p.waitForTimeout(900);
     const days = await p.locator('.lf-sheet').last().locator('.lf-sp-day').count();
     await p.locator('.lf-sheet').last().locator('#lfSpN').fill('Five days'); await p.locator('.lf-sheet').last().locator('#lfSpSave').click(); await p.waitForTimeout(900);
+    /* the split's sets differ from the targets, so it asks; keeping the targets leaves the split as it was and brings up the toast */
+    const askShown = /Match your weekly targets\?/.test(await p.locator('.lf-sheet').last().textContent());
+    if (askShown) { await p.getByRole('button', { name: 'Keep my targets', exact: true }).click(); await p.waitForTimeout(700); }
     const g = await p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).goal);
     ok('a five day split sets the goal to five instead of leaving it at four', days === 5 && g === 5, [days, g]);
     ok('and the toast says so, with an Undo that puts the goal back', /goal 5 days/.test(await p.locator('.lf-toast').textContent()));
@@ -731,6 +734,38 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const huge = await (async () => { const { c, page } = await open({ wo: [1, 3, 5, 7, 9, 11, 13].map((n) => Object.assign(wo(n, 1), { x: [{ id: 'bench', n: 'Barbell bench press', sets: Array.from({ length: 12 }, () => ({ w: 60, r: 8 })) }] })).concat([35, 38, 41, 44].map((n, i) => wo(n, i + 50))) }); await page.waitForTimeout(900); const r = await page.$$eval('.lf-stat .lf-delta', (a) => a.map((x) => x.textContent)); await c.close(); return r; })();
     ok('a change past +300% is never drawn, even with a month before it to compare with', huge.every((x) => parseInt(x, 10) <= 300), huge);
     ok('with four or more before it, they do', few.length >= 1 && few.every((x) => /^[+-]\d+%$/.test(x)), few);
+  }
+
+  /* ── A SPLIT AND THE WEEKLY TARGETS AGREE: a split with its own sets asks before it rewrites custom targets ── */
+  {
+    const c = await browser.newContext(PHONE);
+    await c.addInitScript(freeze('2026-10-30T18:00:00'));
+    await c.addInitScript(`window.__lfNoIntro = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
+    await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+    await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__sp={lfProgAdd:lfProgAdd,get S(){return S},PROGRAMS:PROGRAMS,EXERCISES:EXERCISES};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+    await page.goto(`${BASE}/lift/`); await page.waitForTimeout(900);
+    const run = async (answer) => {
+      const r = await page.evaluate(() => {
+        const T = window.__sp, ex = (re) => T.EXERCISES.filter((e) => re.test(e.n))[0].id;
+        T.S.focus.forEach((f) => { if (f.m === 'Chest') { f.lo = 12; f.hi = 12; } });
+        const pk = { n: 'Mine', d: [{ w: 1, n: 'Chest', sp: '', x: [[ex(/bench press/i), 5, 6, 8], [ex(/incline dumbbell press/i), 5, 8, 10]], ss: [] }], c: [], dropped: 0 };
+        T.lfProgAdd(pk, 'Mine', { goal: 1, ask: 1 });
+        return { sheet: [...document.querySelectorAll('.lf-sheet')].pop().textContent, chest: T.S.focus.filter((f) => f.m === 'Chest')[0].lo };
+      });
+      await page.waitForTimeout(500);
+      await page.getByRole('button', { name: answer, exact: true }).click(); await page.waitForTimeout(600);
+      const after = await page.evaluate(() => window.__sp.S.focus.filter((f) => f.m === 'Chest')[0].lo);
+      return { r, after };
+    };
+    const kept = await run('Keep my targets');
+    ok('a split with its own sets asks before it rewrites targets you changed, and says what would change', /Match your weekly targets\?/.test(kept.r.sheet) && /Chest 12 → 10/.test(kept.r.sheet), kept.r.sheet.slice(0, 200));
+    ok('Keep my targets leaves them as they were', kept.after === 12, kept);
+    const set = await run('Set targets');
+    ok('Set targets rewrites them from the split', set.after === 10, set);
+    await page.getByRole('button', { name: 'Undo', exact: true }).click().catch(() => {}); await page.waitForTimeout(500);
+    ok('and Undo puts the targets back', await page.evaluate(() => window.__sp.S.focus.filter((f) => f.m === 'Chest')[0].lo) === 12);
+    await c.close();
   }
 
   ok('no page errors', errors.length === 0, errors.slice(0, 3));

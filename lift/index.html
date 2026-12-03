@@ -3831,12 +3831,12 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape' && stack.length) { e.preventDefault(); stack[stack.length - 1].close(); }
 });
 
-function lfAsk(title, text, yes, onYes) {
+function lfAsk(title, text, yes, onYes, noLabel, onNo) {
   var b = el('<p style="margin:0 0 6px;color:var(--dim)"></p>'); b.textContent = text;
-  var no = el('<button type="button" class="lf-btn">Keep it</button>');
+  var no = el('<button type="button" class="lf-btn"></button>'); no.textContent = noLabel || 'Keep it';
   var go = el('<button type="button" class="lf-btn is-log"></button>'); go.textContent = yes;
   var s = lfSheet({ title: title, body: b, foot: [no, go] });
-  no.addEventListener('click', function () { s.close(); });
+  no.addEventListener('click', function () { s.close(); if (onNo) onNo(); });
   go.addEventListener('click', function () { s.close(true); onYes(); });
   return s;
 }
@@ -7603,7 +7603,7 @@ function lfSplitForm(days, name) {
     if (!out.length) { lfToast('Add a day with at least one exercise'); return; }
     var inSplit = {}; out.forEach(function (d) { d.x.forEach(function (r) { inSplit[r[0]] = 1; }); });
     S.ex = S.ex.filter(function (q) { return spMade.indexOf(q.id) < 0 || inSplit[q.id]; }); spMade = []; lfSave();
-    s.close(true); lfProgAdd({ n: nm, d: out, c: [], dropped: 0 }, nm, { goal: Math.min(7, out.length) });
+    s.close(true); lfProgAdd({ n: nm, d: out, c: [], dropped: 0 }, nm, { goal: Math.min(7, out.length), ask: 1 });
   });
 }
 
@@ -8091,6 +8091,13 @@ function lfPlanPage(p) {
   mt.addEventListener('click', function () { s.close(true); lfProgAdd(plPack(p), p.n, { goal: p.days.length, focus: true, plan: p.id }); });
 }
 /* opt: { goal } sets the weekly goal to the plan's days; { focus } sets the weekly targets from the plan. Undo puts both back. */
+/* WHAT A SPLIT WOULD CHANGE IN YOUR WEEKLY TARGETS, as lines you can read: "Chest 16 → 12". A split carries its own sets (the 4 in 4x8), so the sets it asks of each muscle in a week can be worked out from it; where your targets say something else the two are out of step, and this is the difference. */
+function lfTargetsDiff(cur, nf) {
+  var rng = function (f) { return f.lo === f.hi ? '' + f.lo : f.lo + '\u2013' + f.hi; }, out = [], seen = {};
+  nf.forEach(function (f) { seen[f.m] = 1; var c = cur.filter(function (q) { return q.m === f.m; })[0]; if (!c || c.lo !== f.lo || c.hi !== f.hi) out.push(f.m + ' ' + (c ? rng(c) : 'none') + ' \u2192 ' + rng(f)); });
+  cur.forEach(function (c) { if (!seen[c.m] && !c.a) out.push(c.m + ' ' + rng(c) + ' \u2192 none'); });
+  return out;
+}
 function lfProgAdd(pk, name, opt) {
   var wasNew = lfNew(), id; do { id = 'u' + Math.random().toString(36).slice(2, 8); } while (PROGRAMS[id]);
   var p = { id: id, n: (name || pk.n).trim().slice(0, 30) || 'Program', d: pk.d.map(function (d) { return { id: id + '-' + d.w, w: d.w, n: d.n, sp: d.sp, x: d.x, ss: d.ss }; }) };
@@ -8106,10 +8113,25 @@ function lfProgAdd(pk, name, opt) {
   lfSave(); lfRender();
   if (wasNew) setTimeout(lfTargetsAsk, 450);
   /* the first split's confirmation is the targets sheet itself: a toast over its list would cover the last rows */
-  if (!wasNew) lfToast(p.n + ' added and on' + (opt && opt.goal && opt.goal !== was.goal ? ', goal ' + opt.goal + ' days' : ''), function () {
-    S.prog = was.prog; S.focus = JSON.parse(was.focus); S.pick = was.pick; if (wasNew) delete S.hp; if (was.goal) S.goal = was.goal; else delete S.goal;
-    S.pg = (S.pg || []).filter(function (q) { return q.id !== id; }); if (!S.pg.length) delete S.pg; lfProgSync(); lfSave(); lfRender();
-  });
+  var added = function () {
+    lfToast(p.n + ' added and on' + (opt && opt.goal && opt.goal !== was.goal ? ', goal ' + opt.goal + ' days' : ''), function () {
+      S.prog = was.prog; S.focus = JSON.parse(was.focus); S.pick = was.pick; if (wasNew) delete S.hp; if (was.goal) S.goal = was.goal; else delete S.goal;
+      S.pg = (S.pg || []).filter(function (q) { return q.id !== id; }); if (!S.pg.length) delete S.pg; lfProgSync(); lfSave(); lfRender();
+    });
+  };
+  /* THE TARGETS AND THE SPLIT SHOULD AGREE. A split you made or pasted in carries its sets, but your weekly targets only follow it when they were still the old programme's own. Where they are not, you are asked, with the difference in front of you: Set targets rewrites them from the split (and Undo puts them back), Keep my targets leaves them and the split as it is. */
+  if (!wasNew && opt && opt.ask && !opt.focus && PROGRAMS[id] && PROGRAMS[id].focus && PROGRAMS[id].focus.length) {
+    var nf = lfFocusOf(PROGRAMS[id].focus), df = lfTargetsDiff(S.focus, nf);
+    if (df.length) {
+      lfAsk('Match your weekly targets?', p.n + ' asks for different sets a week than your targets say: ' + df.slice(0, 6).join(', ') + (df.length > 6 ? ' and ' + (df.length - 6) + ' more' : '') + '. Set your targets from this split so the two agree?', 'Set targets', function () {
+        S.focus = nf; lfSave(); lfRender();
+        lfToast('Weekly targets set from ' + p.n, function () { S.focus = JSON.parse(was.focus); lfSave(); lfRender(); });
+      }, 'Keep my targets', added);
+      return id;
+    }
+  }
+  if (!wasNew) added();
+  return id;
 }
 function lfProgPreview(pk) {
   var b = el('<div><label class="lf-flab" for="lfPgN">Name</label><input class="lf-field" id="lfPgN" maxlength="30" autocomplete="off" /><span class="lf-flab">Days</span><div class="lf-list"></div></div>');
@@ -8123,7 +8145,7 @@ function lfProgPreview(pk) {
   if (pk.dropped) { var np = el('<p class="lf-lab" style="margin:10px 0 0"></p>'); np.textContent = pk.dropped + ' exercise' + (pk.dropped === 1 ? '' : 's') + ' this version of Lift does not have ' + (pk.dropped === 1 ? 'was' : 'were') + ' left out.'; b.appendChild(np); }
   var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfPgAdd">Add program</button>');
   var s = lfSheet({ title: 'Add a program', body: b, foot: [go] });
-  go.addEventListener('click', function () { var nm = $('#lfPgN', b).value; s.close(true); lfProgAdd(pk, nm, { goal: Math.min(7, pk.d.length) }); });
+  go.addEventListener('click', function () { var nm = $('#lfPgN', b).value; s.close(true); lfProgAdd(pk, nm, { goal: Math.min(7, pk.d.length), ask: 1 }); });
 }
 function lfProgAddSheet() {
   var b = el('<div><label class="lf-flab" for="lfPgT">Paste the link or code</label><textarea class="lf-field" id="lfPgT" rows="4" style="resize:none" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></div>');
