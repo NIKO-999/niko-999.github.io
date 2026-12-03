@@ -898,11 +898,10 @@ const freeze = (at) => `(() => {
     await set0.locator('.lf-chk').click(); await page.waitForTimeout(600);
     const q = puts.filter((x) => /\/v1\/push\//.test(x.u));
     const due = q.length && q[0].b.q[0].t - new Date('2026-11-02T07:00:00').getTime();
-    ok('a rest queues one alert for the moment it is up', q.length === 1 && q[0].b.q.length === 1 && due === 120000 && q[0].b.ep === 'https://web.push.apple.com/x', [q.length, due]);
-    ok('sealed: the server gets bytes, not the words', !/Rest is up|Next/.test(JSON.stringify(q[0].b)));
+    ok('a rest queues no alert for the moment it is up: nothing is sent to go off when it ends', q.length === 0, [q.length, due]);
     await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800);
     const q2 = puts.filter((x) => /\/v1\/push\//.test(x.u));
-    ok('finishing the workout clears it', q2.length === 2 && q2[1].b.q.length === 0, q2.length);
+    ok('and finishing the workout sends nothing either', q2.length === 0, q2.length);
     await c.close();
   }
 
@@ -1569,7 +1568,7 @@ const freeze = (at) => `(() => {
   {
     const fsx = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8');
     ok('the rest can show on the lock screen: a silent sound plays for the rest and the phone shows a countdown and the next exercise', /function lfLockStart/.test(fsx) && /MediaMetadata\(\{ title: 'Rest', artist: nx \? 'Next: ' \+ nx\.n/.test(fsx) && /setPositionState\(\{ duration: rs\.lo/.test(fsx) && /lfLockAu\.loop = true/.test(fsx));
-    ok('it is off until asked for, says so is up when the rest is, and stops with the workout', /rl: false/.test(fsx) && /d\.rl = o\.rl === true/.test(fsx) && /title: 'Rest is up'/.test(fsx) && (fsx.match(/act = null; lfLockStop\(\)/g) || []).length === 3);
+    ok('it is off until asked for, and stops with the workout; nothing announces that the rest is up', /rl: false/.test(fsx) && /d\.rl = o\.rl === true/.test(fsx) && !/title: 'Rest is up'/.test(fsx) && !/lfRestPush\(\)/.test(fsx) && (fsx.match(/act = null; lfLockStop\(\)/g) || []).length === 3);
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo: [] }, '2026-11-02T07:00:00');
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     ok('Settings has a Rest on lock screen switch, off to begin with', await page.locator('#lfRl button[data-a="0"][aria-pressed="true"]').count() === 1);

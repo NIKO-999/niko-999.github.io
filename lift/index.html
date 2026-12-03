@@ -5524,7 +5524,7 @@ function lfOpenSession() {
     if (!act) return;
     if (act.rest) { act.rest = 0; act.rang = 0; lfSaveAct(); if (LPU && S.ra) { try { lfPushPut([]).catch(function () {}); } catch (e) {} } lfTick(); return; }
     var cur = (lfResumeEx && lfResumeEx()) || (act.x[0] && act.x[0].id); if (!cur) return;
-    act.rest = Date.now(); act.restEx = cur; act.rang = 0; lfRestPush(); lfLockStart(); lfSaveAct(); lfTick();
+    act.rest = Date.now(); act.restEx = cur; act.rang = 0; lfLockStart(); lfSaveAct(); lfTick();
   });
   lfCurGo = 2; lfPaintSession();
   clearInterval(tick);
@@ -5560,7 +5560,7 @@ function lfTick() {
     var rg = act.rang || 0;
     if (ready && rg < 1 && !(split && gone >= hiMs)) { act.rang = 1; lfSaveAct(); if (S.ra) lfRing(); }
     if (split && act.rest && gone >= hiMs && rg < 2) { act.rang = 2; lfSaveAct(); if (S.ra) lfRing2(); }
-    if (lfLockLive && (ready || !act.rest)) { if (act.rest) lfLockDone(); else lfLockStop(); }
+    if (lfLockLive && (ready || !act.rest)) lfLockStop();
     if (lfWRest && (ready || !act.rest)) lfWidgetRestEnd();
   }
   var l = $('#lfLive em'); if (l) l.textContent = fmtClock(Date.now() - act.s);
@@ -5878,7 +5878,7 @@ function lfSsCard(g, openG) {
       }
       var at = rd.getBoundingClientRect(), cheer = null;
       g.forEach(function (m) { var q = m.sets[i]; if (q && !q.ok) { q.ok = 1; lfJudge(m, i, q); if (q.pr || q.rp) cheer = q; } });
-      act.rest = Date.now(); act.restEx = longest.id; act.rang = 0; lfRestPush(); lfLockStart();
+      act.rest = Date.now(); act.restEx = longest.id; act.rang = 0; lfLockStart();
       var all = g.every(function (m) { return m.sets.every(function (q) { return q.ok; }); }), nx = all ? lfSsNextOut(g) : null;
       lfKeep = lfKeep.filter(function (id) { return !g.some(function (m) { return m.id === id; }); });
       lfOpenEx = nx ? nx.id : g[0].id; lfCurExId = lfOpenEx; if (nx) lfUnshut(nx); lfCurGo = 1; lfPopAt = 'ss:' + g[0].id + ':' + i; lfSaveAct(); if (!cheer) buzz(14);
@@ -6038,7 +6038,7 @@ function lfPaintSession() {
         lfJudge(e, si, s);
         /* in a superset the partner's set comes first; the rest starts when the round is done */
         var ssn = e.ss ? lfSsNext(e, si) : null;
-        if (ssn) { act.rest = 0; act.rang = 0; } else { act.rest = Date.now(); act.restEx = e.id; act.rang = 0; lfRestPush(); lfLockStart(); }
+        if (ssn) { act.rest = 0; act.rang = 0; } else { act.rest = Date.now(); act.restEx = e.id; act.rang = 0; lfLockStart(); }
         var at = s.pr || s.rp ? $('.lf-sn', row).getBoundingClientRect() : null;
         lfPopAt = ei + ':' + si; lfSaveAct(); if (!at) buzz(14); var nxE = !ssn && e.sets.every(function (q) { return q.ok; }) ? lfNextOpen(e) : null;
         lfKeep = lfKeep.filter(function (id) { return id !== e.id; }); lfOpenEx = nxE ? nxE.id : e.id; if (nxE) lfUnshut(nxE); lfCurExId = ssn ? ssn.id : nxE ? nxE.id : e.id; lfCurGo = 1; lfPaintSession(); lfTick();
@@ -6063,7 +6063,7 @@ function lfPaintSession() {
         dk.addEventListener('click', function () {
           if (d.ok) { d.ok = 0; lfSaveAct(); lfPaintSession(); return; }
           if (d.w === '' || d.w == null || d.r === '' || d.r == null || !(d.r > 0)) { lfToast('Put in the weight and reps first'); (d.w === '' || d.w == null ? dw : drp).focus(); return; }
-          d.ok = 1; buzz(12); act.rest = Date.now(); act.restEx = e.id; act.rang = 0; lfRestPush(); lfLockStart(); lfSaveAct(); lfPaintSession(); lfTick();
+          d.ok = 1; buzz(12); act.rest = Date.now(); act.restEx = e.id; act.rang = 0; lfLockStart(); lfSaveAct(); lfPaintSession(); lfTick();
         });
         card.appendChild(dr);
       });
@@ -8623,7 +8623,7 @@ function lfRenderYou() {
   var c = el('<div><span class="lf-flab">Units</span><div class="lf-seg" id="lfUnit"><button type="button" data-u="kg">kg</button><button type="button" data-u="lb">lb</button></div>'
     + '<span class="lf-flab">Rest alert</span><div class="lf-seg" id="lfRa"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
     + '<span class="lf-flab">Rest on lock screen</span><div class="lf-seg" id="lfRl"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
-    + '<span class="lf-flab">Rest and reaction alerts</span><button type="button" class="lf-btn is-full" id="lfPush"></button>'
+    + '<span class="lf-flab">Reaction alerts</span><button type="button" class="lf-btn is-full" id="lfPush"></button>'
     + '<span class="lf-flab">Add your routine</span><button type="button" class="lf-btn is-full" id="lfSetupBtn">How to put your programme in</button>'
     + '<span class="lf-flab">Workout guide</span><button type="button" class="lf-btn is-full" id="lfTourBtn">Supersets, warm-ups, drop sets and more</button>'
     + '</div>');
@@ -11683,14 +11683,7 @@ function lfPushPut(q) {
   return fetch(FR_URL + '/v1/push/' + LPU.id, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + LPU.tok }, body: JSON.stringify({ ep: LPU.ep, q: q }) });
 }
 var lfRpSeq = 0;
-function lfRestPush() {
-  if (!LPU || !S.ra || !act || !act.rest) return;
-  var seq = ++lfRpSeq;
-  var rs = lfRestOf(act.restEx), at = act.rest + rs.lo * 1000, nx = act.x.filter(function (e) { return e.sets.some(function (q) { return !q.ok; }); })[0];
-  var msg = { t: 'Rest is up', b: nx ? 'Next: ' + nx.n : 'Back to it', g: 'lift-rest' };
-  /* sealing is asynchronous: a clear that lands while it is in flight bumps lfRpSeq, and the late result is dropped instead of putting the alert back */
-  lfPushSeal(msg).then(function (b) { if (seq !== lfRpSeq || !act) return; LPU.out = 1; lfPushStore(); return lfPushPut([{ t: at, b: b }]); }).catch(function () {});
-}
+/* NO ALERT WHEN A REST ENDS: a notification at the end of a rest ("Rest is up · Next: ...") was taken out. The rest is shown by its countdown, on the screen and as the Live Activity, and rung by the in-app tones; nothing is sent to the phone to go off when it is over. What is queued on a server by an older version is still cleared when a workout ends (lfRestPushClear). */
 /* THE REST ON THE LOCK SCREEN: a web page cannot draw its own live widget
    there, but it can be the thing that is "playing", so the phone shows a
    countdown bar with the next exercise under it. That takes a silent sound
@@ -11719,15 +11712,6 @@ function lfLockStart() {
     ms.setPositionState({ duration: rs.lo, playbackRate: 1, position: Math.min(rs.lo, Math.max(0, (Date.now() - act.rest) / 1000)) });
     ['play', 'pause', 'stop'].forEach(function (a) { try { ms.setActionHandler(a, function () { lfLockStop(); }); } catch (e) {} });
     lfLockLive = true;
-  } catch (e) {}
-}
-/* the rest is up: the lock screen says so and the silent sound stops, so music can carry on */
-function lfLockDone() {
-  if (!lfLockLive) return; lfLockLive = false;
-  try {
-    var nx = act && act.x.filter(function (e) { return e.sets.some(function (q) { return !q.ok; }); })[0];
-    navigator.mediaSession.metadata = new MediaMetadata({ title: 'Rest is up', artist: nx ? 'Next: ' + nx.n : 'Back to it', album: 'Lift' });
-    navigator.mediaSession.playbackState = 'paused'; if (lfLockAu) lfLockAu.pause();
   } catch (e) {}
 }
 function lfLockStop() {
@@ -13149,9 +13133,9 @@ function bdFront(b, trim) {
   if (tro) pk = bdTroPat(tro);
   var dv = bdCv(), dc = bdCtx(dv); dc.strokeStyle = '#fff'; bdPat(dc, pk);
   /* the glyph: a number is a single thin metal line; an bdIcon is a metal bdOutline with enamel inside */
-  var gm = bdCv(), gc = bdCtx(gm), gf = bdCv(), gShape = gm;
+  var gm = bdCv(), gc = bdCtx(gm), gf = bdCv();
   if (b.gl.indexOf('i:') === 0) {
-    var g = bdCv(), x = bdCtx(g); gShape = g;
+    var g = bdCv(), x = bdCtx(g);
     x.save(); x.translate(BD_DF / 2, BD_DF / 2 + gs[1]); x.scale(1.22 * gs[0], 1.22 * gs[0]); x.translate(-BD_DF / 2, -BD_DF / 2); bdIcon(x, b.gl.slice(2)); x.restore();
     bdBlur(gf, g, 7);
   } else {
@@ -13161,10 +13145,10 @@ function bdFront(b, trim) {
   }
   /* the pattern stops short of the glyph, so the number or bdIcon sits clear on the enamel */
   var ko = bdCv(); bdBlur(ko, gm, 14); bdBlur(ko, gf, 14); bdBlur(ko, gm, 14);
-  var S = bdAlpha(shp), I = bdAlpha(inn), D = bdAlpha(dv), G = bdAlpha(gm), F = bdAlpha(gf), KO = bdAlpha(ko), GSH = bdAlpha(gShape);
+  var S = bdAlpha(shp), I = bdAlpha(inn), D = bdAlpha(dv), G = bdAlpha(gm), F = bdAlpha(gf), KO = bdAlpha(ko);
   var fx = lock ? '' : b.fx || '', sn = !lock && !!b.sn;
-  /* THE ICON IS METAL, NOT A STICKER: on a gold badge the whole icon is cast in the same gold as the trim and stands proud of the enamel with a rounded edge, so the studio light runs over it exactly as it runs over the walls. It is baked into the face like every other piece of metal, and the only thing drawn over it while the badge is live is a faint moving glint. */
-  var anim = !lock && (b.t === 3 || b.t === 4) && !!fx && (BD_FACE >= 700 || b.live), solid = bdGold(b), icx = 0, icy = 0, icn = 0;
+  /* THE ICON IS METAL, NOT A STICKER: on a gold badge the whole icon is cast in the same gold as the trim and stands proud of the enamel with a rounded edge, so the studio light runs over it exactly as it runs over the walls. It is baked into the face like every other piece of metal, and nothing is laid over it: the pattern's own flow is the badge's only movement. */
+  var anim = !lock && (b.t === 3 || b.t === 4) && !!fx && (BD_FACE >= 700 || b.live), solid = bdGold(b);
   var A = bdHex(lock ? '#3b3c42' : b.c || BD_KIND[b.k].c), Bc = bdHex(lock ? '#26272c' : BD_CREAM);
   var A2 = bdMix(A, [255, 255, 255], lock ? .05 : .14), Ai = bdMix(A, [255, 255, 255], lock ? .12 : .55), Ad = bdMix(A, [0, 0, 0], lock ? .25 : .3), pf = (typeof pk === 'string' ? BD_PAT[pk] : pk).field;
   var T = bdHex(lock ? '#7d8087' : trim), u = BD_FACE / 2, N = BD_FACE * BD_FACE;
@@ -13186,8 +13170,8 @@ function bdFront(b, trim) {
   /* AN EXOTIC OR A MYTHIC keeps its whole baked medal, and three more masks are cut from it: where the bright bands are, where the dark ones are, and where the main colour is. Two of them are given something to do. */
   /* only the live award moves; the shelf's still is a picture, so it bakes none of this */
   var RG = null;
-  var PT = null, IM = null;
-  if (anim) { RG = bdCv(); RG.x = RG.getContext('2d'); RG.im = RG.x.createImageData(BD_FACE, BD_FACE); PT = bdCv(); PT.x = PT.getContext('2d'); PT.im = PT.x.createImageData(BD_FACE, BD_FACE); IM = bdCv(); IM.x = IM.getContext('2d'); IM.im = IM.x.createImageData(BD_FACE, BD_FACE); }
+  var PT = null;
+  if (anim) { RG = bdCv(); RG.x = RG.getContext('2d'); RG.im = RG.x.createImageData(BD_FACE, BD_FACE); PT = bdCv(); PT.x = PT.getContext('2d'); PT.im = PT.x.createImageData(BD_FACE, BD_FACE); }
   for (var y = 0; y < BD_FACE; y++) for (var xx = 0; xx < BD_FACE; xx++) {
     var q = y * BD_FACE + xx, i = q * 4, ux = (xx - u) / u, uy = (u - y) / u;
     if (S[i + 3] < 128) { C[i + 3] = 0; O[i + 1] = 30; O[i + 2] = 255; O[i + 3] = 255; H[i] = H[i + 1] = H[i + 2] = 255; H[i + 3] = 255; Z[i + 3] = 255; continue; }
@@ -13195,7 +13179,6 @@ function bdFront(b, trim) {
     /* GOLD NEEDS SOMETHING TO STAND ON: a gold figure on cream or yellow enamel disappears, so the enamel is shaded dark round the icon or number, softly, falling away with the distance from it. Drawn into both the baked face and the pattern layer that covers it. */
     var dk = solid ? Math.min(.66, KO[i + 3] / 255 * 1.15) : 0;
     if (anim) { var pk = gv >= .82 ? (fx === 'tempest' ? 'g' : 'c') : pf(ux, uy), pcc = bdFx(fx, pk === 'b' ? 'c' : pk, ux, uy, 0), pd = PT.im.data; pd[i] = pcc[0] * (1 - dk); pd[i + 1] = pcc[1] * (1 - dk); pd[i + 2] = pcc[2] * (1 - dk); pd[i + 3] = 255; }
-    if (anim) { var iw = GSH[i + 3], id2 = IM.im.data; id2[i] = id2[i + 1] = id2[i + 2] = iw; id2[i + 3] = 255; if (iw > 127) { icx += xx; icy += y; icn++; } }
     if (anim && (gv < .82 ? pf(ux, uy) !== 'b' : fx === 'tempest')) { var rr = RG.im.data, rw = (1 - mf) * 255; rr[i] = rr[i + 1] = rr[i + 2] = rw; rr[i + 3] = 255; }
     if (gv >= .82) en = fx === 'tempest' ? bdFx(fx, 'g', ux, uy, 0) : Ai;
     else if (fx) en = bdFx(fx, pf(ux, uy), ux, uy, q);
@@ -13225,10 +13208,10 @@ function bdFront(b, trim) {
     if (lite > .02) for (var q3 = 0; q3 < N; q3++) { if (MF[q3] > .01) { var f3 = 1 - .4 * lite * MF[q3]; C[q3 * 4] *= f3; C[q3 * 4 + 1] *= f3 * (1 - .06 * lite); C[q3 * 4 + 2] *= f3 * (1 - .14 * lite); } }
     if (window.__bdLog) window.__bdLog[b.id] = Math.round(sl / Math.max(1, sc)) + ':' + lite.toFixed(2);
   }
-  if (anim) { RG.x.putImageData(RG.im, 0, 0); PT.x.putImageData(PT.im, 0, 0); IM.x.putImageData(IM.im, 0, 0); }
+  if (anim) { RG.x.putImageData(RG.im, 0, 0); PT.x.putImageData(PT.im, 0, 0); }
   cc.putImageData(CI, 0, 0); oc.putImageData(OI, 0, 0); hc.putImageData(HI, 0, 0); gz.putImageData(ZI, 0, 0);
   var sm = bdCv(), smc = sm.getContext('2d'); bdBlur(sm, hgt, 1.2, true);
-  return { col: bdTex(col, true), orm: bdTex(orm), n: bdNorm(smc.getImageData(0, 0, BD_FACE, BD_FACE).data, 22), glaze: bdTex(glz), reg: anim ? bdTex(RG) : null, pat: anim ? bdTex(PT, true) : null, lite: lite, ico: anim ? bdTex(IM) : null, icc: anim && icn ? [icx / icn / BD_FACE, 1 - icy / icn / BD_FACE] : [.5, .5] };
+  return { col: bdTex(col, true), orm: bdTex(orm), n: bdNorm(smc.getImageData(0, 0, BD_FACE, BD_FACE).data, 22), glaze: bdTex(glz), reg: anim ? bdTex(RG) : null, pat: anim ? bdTex(PT, true) : null, lite: lite };
 }
 /* ═══════ THE MEDAL SYSTEM: manufactured objects, not textures ═══════
    A MEDAL IS BUILT, LAYER BY LAYER, OUT OF REAL GEOMETRY. Every layer is a shape cut from a mask, extruded to its own thickness, bevelled, set at its own height, and given its own material: a raised metal rim, the recessed panels inside it (glossy enamel, marbled ceramic), a plate of brushed metal standing proud of them, a wall between, and on top of those an extruded numeral and an icon sunk in a metal outline. The depth you see is the depth that is there: the rim is higher than the panels, the plate higher than the marble, the numeral higher than the plate, and each casts a soft shadow onto what is below it.
@@ -14216,30 +14199,6 @@ function bdMoveFace(g, flat, zf, mp, b) {
   var m = new BD3.Mesh(flat(), mat); m.position.z = zf + .003; m.renderOrder = 6; g.add(m);
   return function (t) { uT.value = t; };
 }
-/* HOW EACH ICON MOVES, by what the icon is, so a flame and a ring and a moon are not the same shine. A number has no shape to go by, so it takes one by its place in the list of mythics: the badges that share a figure's style still differ in direction, speed and colour. 0 a diagonal band of light, 1 light that rises and flickers (fire), 2 a ring of light that spreads from the middle (weight, rings), 3 light that travels round the icon (moons, suns, rings), 4 points that twinkle (stars, crystal, trophy), 5 a scan across (metal, machines). */
-var BD_ICS = { flame: 1, weight: 2, dumb: 2, ramp: 5, ring: 3, sun: 3, trophy: 4, inf: 0, star: 4, moon: 3 };
-/* a number has no shape, so it moves the way its FINISH does: fire rises, ice and crystal twinkle, storm and neon scan, the night finishes circle, the dark stones pulse out from the middle, and everything else sweeps. Badges that share a finish still differ in direction, speed, density and where in the cycle they start. */
-var BD_FXIC = { lava: 1, inferno: 1, sunrise: 1, molten: 1, magma: 1, ice: 4, crystal: 4, opal: 4, holo: 4, prism: 4, marble: 4, storm: 5, neon: 5, plasma: 5, jet: 5, tempest: 5, circuit: 5, aurora: 3, galaxy: 3, nebula: 3, obsidian: 3, void: 3, carbon: 2, emerald: 2 };
-function bdIcStyle(b, ix) { var k = (b.gl || '').indexOf('i:') === 0 ? b.gl.slice(2) : ''; if (BD_ICS[k] !== undefined) return BD_ICS[k]; return BD_FXIC[b.fx] !== undefined ? BD_FXIC[b.fx] : 0; }
-/* A MYTHIC IS ALIVE IN TWO PLACES, each its own. Light runs along its pattern, in the finish's own colour, its lines and speed taken from the badge so no two flow alike; and light moves over its icon in the style above. Both are additive layers drawn over the baked face and masked to where the pattern and the icon are, so the enamel and the cast gold under them are untouched. */
-function bdLiveFx(g, flat, zf, mp, b) {
-  var T = BD3, col = new T.Color(BD_GOLD[b.id] ? '#ffcf5a' : BD_FXGL[b.fx] || '#ffffff'), hs = {}, ix = bdExoIx(b.id), uT = { value: 0 }, uC = { value: col }, uP = { value: ix * 2.3 };
-  /* a dull finish (jet is a grey) would barely show light moving over it, so the colour the light is drawn in is lifted to a clear, bright tint of the same hue */
-  col.getHSL(hs); col.setHSL(hs.h, Math.max(hs.s, .6), Math.max(hs.l, .62));
-  var gold = new T.Color('#ffd27a'), ic = mp.f.icc || [.5, .5], uCen = { value: new T.Vector2(ic[0], ic[1]) }, uIC = { value: col.clone().lerp(gold, BD_GOLD[b.id] ? 1 : .5) };
-  var st = bdIcStyle(b, ix), uS = { value: st }, ang = (ix * 37 % 90 - 20) * Math.PI / 180, uA = { value: new T.Vector2(Math.cos(ang), Math.sin(ang)) }, uSp = { value: (.7 + (ix % 5) * .12) * (ix % 2 ? 1 : -1) };
-  var uK = { value: new T.Vector4(11 + ix % 6 * 2, 17 + ix % 5 * 3, ix * 29 % 100 / 100 * 1.4 - .3, .8 + (ix % 7) * .08) };
-  var vs = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
-  var mk = function (mask, frag) { return new T.ShaderMaterial({ uniforms: { tM: { value: mask }, uT: uT, uC: uC, uP: uP, uCen: uCen, uIC: uIC, uS: uS, uA: uA, uSp: uSp, uK: uK }, vertexShader: vs, fragmentShader: frag, transparent: true, depthWrite: false, blending: T.AdditiveBlending }); };
-  var pre = 'uniform sampler2D tM; uniform float uT; uniform vec3 uC; uniform float uP; uniform vec2 uCen; uniform vec3 uIC; uniform float uS; uniform vec2 uA; uniform float uSp; uniform vec4 uK; varying vec2 vUv;\nfloat hh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n';
-  /* the pattern: ribbons of light that run along it, their count, slant and speed this badge's own */
-  var pat = mk(mp.f.reg, pre + 'void main() { float m = texture2D(tM, vUv).r; float t = (uT + uP) * uK.w; float sl = uK.z;\n float a = sin((vUv.x * (0.5 + sl) + vUv.y * (1.2 - sl * 0.5)) * uK.x - t * 1.7); float c = sin((vUv.x - vUv.y * (0.3 + sl)) * uK.y + t * 1.15) * sin(vUv.y * 9.0 - t * 0.8);\n float e = smoothstep(0.55, 1.0, a) * 0.55 + smoothstep(0.7, 1.0, c) * 0.5; float br = 0.7 + 0.3 * sin(t * 0.9 + vUv.x * 6.0);\n gl_FragColor = vec4(mix(uC, vec3(1.0), 0.3) * e * br * 1.5, m * e); }');
-  /* the icon: the metal is baked into the face, so this adds only light, and never recolours it */
-  var ico = mk(mp.f.ico, pre + 'void main() { float a = texture2D(tM, vUv).r; float dir = uSp < 0.0 ? -1.0 : 1.0; float t = (uT + uP) * abs(uSp); vec2 d = vUv - uCen; float L = 0.0;\n if (uS < 0.5) { float pos = dot(d, uA) + 0.5; float sw = fract(t * 0.3) * 1.9 - 0.45; L = exp(-pow((pos - sw) * 10.0, 2.0)) + 0.5 * exp(-pow((pos - sw + 0.11) * 22.0, 2.0)); }\n else if (uS < 1.5) { float pos = vUv.y; float sw = fract(t * 0.42) * 1.5 - 0.2; float fl = 0.65 + 0.35 * sin(t * (9.0 + uK.y * 0.3) + vUv.x * 11.0) * sin(t * 9.0 + vUv.x * 5.0); L = (exp(-pow((pos - sw) * 7.0, 2.0)) * 0.9 + 0.22 * (0.5 + 0.5 * sin(t * 11.0 + pos * 8.0))) * fl; }\n else if (uS < 2.5) { float r = length(d); float rr = fract(t * 0.32) * 0.34; L = exp(-pow((r - rr) * 20.0, 2.0)) * (1.0 - fract(t * 0.32) * 0.6) + 0.5 * exp(-pow((r - mod(rr + 0.17, 0.34)) * 20.0, 2.0)); }\n else if (uS < 3.5) { float ang = atan(d.y, d.x); float k = pow(max(0.0, cos(ang - dir * t * 1.5)), 10.0); L = k + 0.35 * pow(max(0.0, cos(ang - dir * t * 1.5 + 3.14159)), 10.0) + 0.1; }\n else if (uS < 4.5) { vec2 g = floor(vUv * (uK.x * 1.7 + 6.0)); float h = hh(g); float tw = pow(max(0.0, sin(t * 3.2 + h * 6.2831)), 18.0); L = step(0.62, h) * tw * 2.4 + 0.12 * (0.5 + 0.5 * sin(t * 2.0 + vUv.x * 9.0)); }\n else { float pp = dot(vUv - 0.5, uA) + 0.5; float sw = fract(t * 0.38) * 1.5 - 0.25; L = exp(-pow((pp - sw) * 9.0, 2.0)) + 0.4 * exp(-pow((pp - sw + 0.07) * 24.0, 2.0)) + 0.18 * step(0.97, sin(t * 21.0 + pp * 40.0)); }\n float shim = 0.5 + 0.5 * sin((vUv.x + vUv.y) * 38.0 - t * 2.4) * sin(vUv.y * 23.0 + t * 1.3);\n gl_FragColor = vec4(uIC * (L * 0.62 + shim * 0.05), a); }');
-  var a = new T.Mesh(flat(), pat); a.position.z = zf + .006; a.renderOrder = 7; g.add(a);
-  var i = new T.Mesh(flat(), ico); i.position.z = zf + .009; i.renderOrder = 8; g.add(i);
-  return function (t) { uT.value = t; };
-}
 function bdMake(b, m, n, pre) {
   if (BD_SCENE[b.id] && !b.lock) return bdScene(b, n, BD_SCENE[b.id]);
   if (b.id === 'creator' && !b.lock) return bdCreator(b, n, pre);
@@ -14267,8 +14226,9 @@ function bdMake(b, m, n, pre) {
   var f = new BD3.Mesh(tro ? flat() : bdPolar(shp, 0), face(mp.f)); f.position.z = zf + (tro ? .001 : 0); g.add(f);
   var bk = new BD3.Mesh(tro ? flat() : bdPolar(shp, .07, true), face(mp.b)); bk.rotation.y = Math.PI; bk.position.z = -zf - (tro ? .001 : 0); g.add(bk);
   if ((b.t === 3 || b.t === 4) && b.fx && !lock && mp.f.reg && mp.f.pat) {
-    var paintMove = bdMoveFace(g, flat, zf, mp, b), fxMove = mp.f.ico ? bdLiveFx(g, flat, zf, mp, b) : null, last = -9;
-    g.userData.cr = function (t) { paintMove(t); if (fxMove) fxMove(t); };
+    /* THE PATTERN IS THE ONLY THING THAT MOVES: its own flowing warp, nothing laid over it and nothing on the icon. A shine across every mythic made them all move alike, so it was taken out. */
+    var paintMove = bdMoveFace(g, flat, zf, mp, b), last = -9;
+    g.userData.cr = function (t) { paintMove(t); };
   }
   /* THE OWNER'S IS GLASS, the only badge that is: a clear body that
      catches the light at every edge, with the lava suspended inside it in

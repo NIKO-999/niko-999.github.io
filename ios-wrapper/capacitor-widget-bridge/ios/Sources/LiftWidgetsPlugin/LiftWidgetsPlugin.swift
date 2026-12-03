@@ -107,20 +107,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         call.resolve()
     }
 
-    // ── "Rest is over", with the app closed: a notification at the end of the target. Asked for the first time a rest starts.
-    private func scheduleRestNote(end: Date, next: String) {
-        let c = UNUserNotificationCenter.current()
-        c.removePendingNotificationRequests(withIdentifiers: ["lift.rest.over"])
-        c.requestAuthorization(options: [.alert, .sound]) { ok, _ in
-            guard ok, end.timeIntervalSinceNow > 1 else { return }
-            let n = UNMutableNotificationContent()
-            n.title = "Rest is over"
-            n.body = next.isEmpty ? "Next set" : "Next: " + next
-            n.sound = .default
-            if #available(iOS 15.0, *) { n.interruptionLevel = .timeSensitive }
-            c.add(UNNotificationRequest(identifier: "lift.rest.over", content: n, trigger: UNTimeIntervalNotificationTrigger(timeInterval: end.timeIntervalSinceNow, repeats: false)))
-        }
-    }
+    // NO NOTIFICATION WHEN A REST ENDS: the rest is its Live Activity countdown and the in-app tones. A notification that an older build scheduled is still cancelled below, so it cannot go off after a workout.
     private func cancelRestNote() { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["lift.rest.over"]) }
 
 
@@ -234,7 +221,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
             let next = call.getString("next") ?? ""
             let accent = call.getString("accent") ?? "#a3e635"
             toWatch("next", next); toWatch("restEnd", ms)
-            scheduleRestNote(end: end, next: next)
+            cancelRestNote()
             Task {
                 for a in Activity<LiftRestAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
                 guard ActivityAuthorizationInfo().areActivitiesEnabled, end > Date() else { call.resolve(); return }
