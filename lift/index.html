@@ -4470,7 +4470,9 @@ function lfEstMin(rt, n) {
 }
 
 /* NO PERCENTAGE THAT MEANS NOTHING: a change needs a month before it with a few workouts in it (LF_DELTA_MIN) and is never shown past +300%, more than four times, which says you started rather than how you are doing. Past either limit the figure is simply not drawn. */
-var LF_DELTA_MIN = 4, LF_DELTA_MAX = 300;
+var LF_DELTA_MIN = 4, LF_DELTA_MAX = 250;
+/* MONTH-ON-MONTH WAITS FOR THREE MONTHS OF HISTORY: the first workout has to be at least ninety days old before any monthly percentage is drawn, so it compares a habit rather than a beginning. */
+function lfMonths3() { var f = ''; S.wo.forEach(function (w) { if (!f || w.d < f) f = w.d; }); return !!f && f <= ymd(addDays(today(), -90)); }
 function lfStatRow() {
   var t = today(), cur = windowStats(addDays(t, -29), t), prev = windowStats(addDays(t, -59), addDays(t, -30));
   var r = el('<div class="lf-row" style="--n:3"></div>');
@@ -4479,7 +4481,7 @@ function lfStatRow() {
     b.dataset.k = k[0];
     var d = '';
     /* LET IT COMPOUND FIRST: a change against a month with next to nothing in it (one workout, then twenty-seven) reads +2600%, which says you started rather than how you are doing. The figure waits until the month before has a few workouts in it to be measured against. */
-    if (k[4] > 0 && prev.wo >= LF_DELTA_MIN) {
+    if (k[4] > 0 && prev.wo >= LF_DELTA_MIN && lfMonths3()) {
       var p = Math.round((k[3] - k[4]) / k[4] * 100);
       if (p <= LF_DELTA_MAX) d = '<span class="lf-delta' + (p < 0 ? ' is-down' : '') + '">' + (p >= 0 ? '+' : '') + p + '%</span>';
     }
@@ -4528,7 +4530,7 @@ function lfTrendSheet(k, src) {
   var K = TREND[k], cur = src.cur, prev = src.prev;
   var b = el('<div class="lf-vs"><div class="lf-cap">Last 30 days</div><div class="lf-vs-h"><div class="lf-hero lf-num"></div><span class="lf-delta" hidden></span></div><p class="lf-vs-t"></p><p class="lf-lab lf-vs-s"></p></div>');
   $('.lf-hero', b).textContent = fmtBig(K.v(cur)); $('.lf-vs-t', b).textContent = K.t;
-  if (K.v(prev) > 0 && (k === 'reps' || prev.wo >= LF_DELTA_MIN)) {
+  if (K.v(prev) > 0 && (k === 'reps' || (prev.wo >= LF_DELTA_MIN && lfMonths3()))) {
     var p = Math.round((K.v(cur) - K.v(prev)) / K.v(prev) * 100), dl = $('.lf-delta', b);
     if (p <= LF_DELTA_MAX) dl.hidden = false; dl.textContent = (p >= 0 ? '+' : '') + p + '%'; dl.classList.toggle('is-down', p < 0);
   }
@@ -6795,8 +6797,8 @@ function lfWrapData(m) {
   if (!pg) {
     var vp = d.weeks.map(function (q) { return q.vol; }).filter(function (v) { return v > 0; });
     if (vp.length >= 2) {
-      var pc0 = d.pv.vol > 0 ? Math.round((d.st.vol - d.pv.vol) / d.pv.vol * 100) : null, tv = Math.round(toDisp(d.st.vol));
-      if (pc0 !== null && pc0 > 0) pg = { pts: vp, fmt: function (e) { return '+' + Math.round(pc0 * e) + '%'; }, cap: 'more volume than ' + MON[(d.f.getMonth() + 11) % 12], sub: tv.toLocaleString() + ' ' + S.unit + ' moved' };
+      var pc0 = d.pv.vol > 0 && lfMonths3() ? Math.round((d.st.vol - d.pv.vol) / d.pv.vol * 100) : null, tv = Math.round(toDisp(d.st.vol));
+      if (pc0 !== null && pc0 > 0 && pc0 <= LF_DELTA_MAX) pg = { pts: vp, fmt: function (e) { return '+' + Math.round(pc0 * e) + '%'; }, cap: 'more volume than ' + MON[(d.f.getMonth() + 11) % 12], sub: tv.toLocaleString() + ' ' + S.unit + ' moved' };
       else pg = { pts: vp, fmt: function (e) { return Math.round(tv * e).toLocaleString() + ' ' + S.unit; }, cap: 'moved in ' + MON[d.f.getMonth()], sub: vp.length + ' weeks of training' };
     }
   }
@@ -7056,8 +7058,8 @@ function lfWeekSheet(m) {
   if (hit) $('.lf-ws-ring', b).classList.add('is-hit');
   $('.lf-fin-vol small', b).textContent = S.unit + ' this week';
   var u = $('.lf-fin-u', b);
-  if (prv.vol > 0) { var pc = Math.round((st.vol - prv.vol) / prv.vol * 100); u.textContent = (pc >= 0 ? '+' + pc : pc) + '% on last week'; u.classList.toggle('is-up', pc > 0); }
-  else u.textContent = 'Your first week on record';
+  if (prv.vol > 0 && (st.vol - prv.vol) / prv.vol * 100 <= LF_DELTA_MAX) { var pc = Math.round((st.vol - prv.vol) / prv.vol * 100); u.textContent = (pc >= 0 ? '+' + pc : pc) + '% on last week'; u.classList.toggle('is-up', pc > 0); }
+  else u.textContent = prv.vol > 0 ? '' : 'Your first week on record';
   /* the seven days, lit in turn */
   var days = $('.lf-ws-days', b);
   for (var i = 0; i < 7; i++) {

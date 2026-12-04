@@ -722,8 +722,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
   {
     const day = (n) => { const d = new Date(2026, 9, 30 - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     const wo = (n, i) => ({ id: 'dw' + i + '_' + n, d: day(n), s: new Date(2026, 9, 30 - n, 9).getTime(), e: new Date(2026, 9, 30 - n, 10).getTime(), n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }, { w: 60, r: 8 }] }] });
-    const deltas = async (prevDays) => {
-      const { c, page } = await open({ wo: [1, 3, 5, 7, 9, 11, 13].map(wo).concat(prevDays.map((n, i) => wo(n, i + 50))) });
+    const deltas = async (prevDays, old = true) => {
+      const { c, page } = await open({ wo: [1, 3, 5, 7, 9, 11, 13].map(wo).concat(prevDays.map((n, i) => wo(n, i + 50))).concat(old ? [wo(100, 99)] : []) });
       await page.waitForTimeout(900);
       const r = await page.$$eval('.lf-stat .lf-delta', (a) => a.map((x) => x.textContent));
       await c.close(); return r;
@@ -731,8 +731,10 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const one = await deltas([40]), few = await deltas([35, 38, 41, 44]);
     ok('with one workout in the month before, the tiles show no percentage change', one.length === 0, one);
     /* enough before it, but still far too big to mean anything: 656 sets against 90 is +629% and is not shown */
-    const huge = await (async () => { const { c, page } = await open({ wo: [1, 3, 5, 7, 9, 11, 13].map((n) => Object.assign(wo(n, 1), { x: [{ id: 'bench', n: 'Barbell bench press', sets: Array.from({ length: 12 }, () => ({ w: 60, r: 8 })) }] })).concat([35, 38, 41, 44].map((n, i) => wo(n, i + 50))) }); await page.waitForTimeout(900); const r = await page.$$eval('.lf-stat .lf-delta', (a) => a.map((x) => x.textContent)); await c.close(); return r; })();
-    ok('a change past +300% is never drawn, even with a month before it to compare with', huge.every((x) => parseInt(x, 10) <= 300), huge);
+    const huge = await (async () => { const { c, page } = await open({ wo: [1, 3, 5, 7, 9, 11, 13].map((n) => Object.assign(wo(n, 1), { x: [{ id: 'bench', n: 'Barbell bench press', sets: Array.from({ length: 12 }, () => ({ w: 60, r: 8 })) }] })).concat([35, 38, 41, 44].map((n, i) => wo(n, i + 50))).concat([wo(100, 99)]) }); await page.waitForTimeout(900); const r = await page.$$eval('.lf-stat .lf-delta', (a) => a.map((x) => x.textContent)); await c.close(); return r; })();
+    ok('a change past +250% is never drawn, even with a month before it to compare with', huge.every((x) => parseInt(x, 10) <= 250), huge);
+    const young = await deltas([35, 38, 41, 44], false);
+    ok('under three months of history the monthly percentages are not drawn at all', young.length === 0, young);
     ok('with four or more before it, they do', few.length >= 1 && few.every((x) => /^[+-]\d+%$/.test(x)), few);
   }
 
