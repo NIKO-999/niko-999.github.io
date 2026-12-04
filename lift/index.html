@@ -1098,6 +1098,10 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-wh-cap { margin: 10px 0 0; text-align: center; font-size: 14px; font-weight: 700; color: var(--dim); }
 .lf-swg[hidden], .lf-thg[hidden] { display: none; }
 .lf-pal { margin: 14px 0 12px; }
+.lf-pgic { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 2px 0 14px; }
+.lf-pgic button { aspect-ratio: 1; border-radius: 14px; background: rgba(255,255,255,.06); color: var(--ink, #fff); display: grid; place-items: center; padding: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.lf-pgic button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lf-pgic button[aria-pressed="true"] { color: var(--bg); background: var(--ink, #fff); box-shadow: none; }
 .lf-swg { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 10px; padding: 4px 4px 0; }
 .lf-sw { display: block; aspect-ratio: 1; border-radius: 50%; padding: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
 .lf-sw[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -1252,9 +1256,9 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cdc .lf-cdc-f { width: 64px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--bg) 55%, transparent); border: 1px solid transparent; text-align: center; font-size: 16px; font-weight: 600; outline: none; }
 .lf-cdc .lf-cdc-f::placeholder { color: var(--ph); font-weight: 500; }
 .lf-cdc .lf-cdc-f:focus { border-color: var(--focus); }
-.lf-cdk { display: none; gap: 6px; margin-top: 6px; }
+.lf-cdk { display: none; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 .lf-cdk.is-on { display: flex; }
-.lf-cdk-b { flex: 1; min-height: 44px; border-radius: 14px; background: var(--card); color: var(--dim); font-size: 14px; font-weight: 600; }
+.lf-cdk-b { flex: 1 1 calc(33.333% - 6px); min-width: 0; padding: 0 6px; min-height: 44px; border-radius: 14px; background: var(--card); color: var(--dim); font-size: 14px; font-weight: 600; }
 .lf-cdk-b[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 .lf-session .lf-add { min-height: 44px; margin-top: 4px; background: none; color: var(--dim); justify-content: flex-start; padding: 0 4px; font-size: 14px; }
 .lf-ex-ft { display: flex; gap: 18px; margin-top: 2px; }
@@ -2909,10 +2913,10 @@ var EXERCISES = [
 /* CARDIO is one entry on a workout — what, and for how long — because
    ten to fifteen minutes after the session is one thing you did, not a
    workout of its own. */
-var CARDIO = [['walk', 'Incline treadmill'], ['stairs', 'Stairmaster']];
+var CARDIO = [['walk', 'Incline treadmill'], ['stairs', 'Stairmaster'], ['run', 'Run'], ['bike', 'Bike'], ['row', 'Rower'], ['ellip', 'Elliptical'], ['swim', 'Swim'], ['outwalk', 'Outdoor walk'], ['hike', 'Hike'], ['assault', 'Assault bike'], ['skierg', 'Ski erg'], ['rope', 'Jump rope']];
 /* Kinds no longer offered still READ, so nothing already logged under
    one is thrown away. */
-var CARDIO_N = CARDIO.concat([['bike', 'Bike'], ['row', 'Rower'], ['ellip', 'Elliptical'], ['run', 'Run']]).reduce(function (o, c) { o[c[0]] = c[1]; return o; }, {});
+var CARDIO_N = CARDIO.reduce(function (o, c) { o[c[0]] = c[1]; return o; }, {});
 function lfCdTxt(c) { return c ? c.m + ' min ' + CARDIO_N[c.k].toLowerCase() : ''; }
 /* Kind and minutes as pills, a pressed minute pressed again clears it,
    and a field for anything that is not on the ladder. */
@@ -7515,6 +7519,7 @@ function lfSplitForm(days, name) {
   days = days || []; if (spMade.length) S.ex = S.ex.filter(function (q) { return spMade.indexOf(q.id) < 0; }); spMade = [];
   var b = el('<div><label class="lf-flab" for="lfSpN">Name</label><input class="lf-field" id="lfSpN" maxlength="30" placeholder="My split" autocomplete="off" /><label class="lf-flab" for="lfSpPaste">Paste your whole programme</label><textarea class="lf-field" id="lfSpPaste" rows="4" placeholder="Monday&#10;Bench press 4x8&#10;Overhead press 3x10&#10;Tuesday&#10;Barbell row 4x8" autocomplete="off" autocapitalize="off" spellcheck="false" style="resize:none;font-family:inherit;min-height:104px;margin-bottom:8px"></textarea><div id="lfSpDays"></div><button type="button" class="lf-add" id="lfSpAddDay">' + IC.plus + 'Add a day</button></div>');
   $('#lfSpN', b).value = name || '';
+  var spIc = ''; $('#lfSpN', b).insertAdjacentElement('afterend', lfPgIcPick('', function (k) { spIc = k; })); $('#lfSpN', b).insertAdjacentHTML('afterend', '<span class="lf-flab">Icon</span>');
   /* PASTE THE WHOLE THING AND THE DAYS ARE MADE. No pressing Read, no pasting a day at a time: the text is read as it arrives and the days appear under it, each on its weekday. A photo or PDF, which only the phone can read, comes in through the same form. */
   var pt = $('#lfSpPaste', b), pTimer = 0;
   function readPaste() {
@@ -7605,7 +7610,7 @@ function lfSplitForm(days, name) {
     if (!out.length) { lfToast('Add a day with at least one exercise'); return; }
     var inSplit = {}; out.forEach(function (d) { d.x.forEach(function (r) { inSplit[r[0]] = 1; }); });
     S.ex = S.ex.filter(function (q) { return spMade.indexOf(q.id) < 0 || inSplit[q.id]; }); spMade = []; lfSave();
-    s.close(true); lfProgAdd({ n: nm, d: out, c: [], dropped: 0 }, nm, { goal: Math.min(7, out.length), ask: 1 });
+    s.close(true); lfProgAdd({ n: nm, d: out, c: [], dropped: 0 }, nm, { goal: Math.min(7, out.length), ask: 1, ic: spIc });
   });
 }
 
@@ -7720,12 +7725,62 @@ function lfProgDef(k) {
   return D[k] || (PROGRAMS[k] && PROGRAMS[k].focus && PROGRAMS[k].focus.length ? PROGRAMS[k].focus : FOCUS_DEFAULT);
 }
 /* the programs you added join the built-in ones; run again whenever S.pg changes */
+/* A SPLIT CAN CARRY AN ICON: one of these, chosen where it is named. The key is what is stored; a key this build does not know draws the calendar the tile always had. */
+var LF_PGIC = [
+  ['cal', 'Calendar', '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/>'],
+  ['dumb', 'Dumbbell', '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>'],
+  ['barbell', 'Barbell', '<path d="M4 8v8M7 6v12M17 6v12M20 8v8M7 12h10"/>'],
+  ['kettle', 'Kettlebell', '<path d="M9 8a3 3 0 0 1 6 0M7 20a6 6 0 1 1 10 0z"/>'],
+  ['bolt', 'Energy', '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>'],
+  ['flame', 'Burn', '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/>'],
+  ['heart', 'Heart', '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'],
+  ['pulse', 'Heart rate', '<path d="M3 12h4l2-6 4 12 2-6h6"/>'],
+  ['run', 'Run', '<circle cx="14.5" cy="5" r="1.8"/><path d="M12 8.5l-3 3 3.5 2.5-1 5M9 11.5L6 12M12.5 14l3.5 1.5M12 8.5l3 2.5h3"/>'],
+  ['shoe', 'Shoe', '<path d="M3 17v-4l5 1 2-3 2 2 6 1.5c1.5.4 2.5 1.5 2.5 3V17zM3 17h19"/>'],
+  ['bike', 'Bike', '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9L9 6.5H7M13 12.5h-4"/>'],
+  ['wave', 'Swim', '<path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/>'],
+  ['mtn', 'Hike', '<path d="M3 19l6-10 4 6 2.5-4L21 19z"/>'],
+  ['body', 'Body', '<circle cx="12" cy="5" r="2"/><path d="M12 8v6M7 10l5-1 5 1M9.5 21l2.5-7 2.5 7"/>'],
+  ['sets', 'Sets', '<path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/>'],
+  ['lotus', 'Yoga', '<path d="M12 5c2 2.5 2.5 5 0 8-2.5-3-2-5.5 0-8zM12 13c-1-4-5-5-8-4 0 4 3 7 8 7 5 0 8-3 8-7-3-1-7 0-8 4z"/>'],
+  ['ball', 'Tennis', '<circle cx="12" cy="12" r="8.5"/><path d="M5 6c3 3 3 9 0 12M19 6c-3 3-3 9 0 12"/>'],
+  ['hoop', 'Basketball', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6 6c3 3 3 9 0 12M18 6c-3 3-3 9 0 12"/>'],
+  ['target', 'Target', '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>'],
+  ['trophy', 'Trophy', '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5c0 3 1.5 4.5 3.5 5M16 6h3.5c0 3-1.5 4.5-3.5 5M12 13v4M8.5 20h7M10 17h4"/>'],
+  ['medal', 'Medal', '<circle cx="12" cy="15" r="5"/><path d="M8.5 3l3 6M15.5 3l-3 6M12 13v4"/>'],
+  ['flag', 'Goal', '<path d="M6 21V4M6 5h12l-2.5 4 2.5 4H6"/>'],
+  ['clock', 'Timer', '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M10 3h4"/>'],
+  ['glass', 'Hourglass', '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/>'],
+  ['scale', 'Scale', '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 9a5 5 0 0 1 7 0M12 9.5l1.5-1.5"/>'],
+  ['apple', 'Nutrition', '<path d="M12 8c-2-1.5-6-1-6 4 0 4 2.5 8 4.5 8 .8 0 1-.5 1.5-.5s.7.5 1.5.5c2 0 4.5-4 4.5-8 0-5-4-5.5-6-4zM12 8c0-2 1-3.5 3-4"/>'],
+  ['leaf', 'Leaf', '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 14zM5 19l7-7"/>'],
+  ['bowl', 'Meal', '<path d="M3 12h18a9 9 0 0 1-18 0zM8 12c0-3 2-5 4-5M12 12c0-3 2-5 5-4"/>'],
+  ['drop', 'Water', '<path d="M12 3.5s6 6.6 6 10.8a6 6 0 0 1-12 0C6 10.1 12 3.5 12 3.5z"/>'],
+  ['bottle', 'Bottle', '<path d="M10 3h4v3l2 2v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-2zM8 12h8"/>'],
+  ['moon', 'Sleep', '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5 7.5 7.5 0 1 0 19 14.5z"/>'],
+  ['bed', 'Rest', '<path d="M3 18V7M3 14h18v4M21 14v-2.5A2.5 2.5 0 0 0 18.5 9H11v5"/><circle cx="7" cy="11" r="1.5"/>'],
+  ['sun', 'Morning', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'],
+  ['cross', 'Health', '<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>'],
+  ['thermo', 'Recovery', '<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v7"/>'],
+  ['smile', 'Feel good', '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c1 1.5 2 2 3.5 2s2.5-.5 3.5-2M9 10h.01M15 10h.01"/>']
+];
+function lfPgIc(k) { for (var i = 0; i < LF_PGIC.length; i++) if (LF_PGIC[i][0] === k) return LF_PGIC[i][2]; return LF_PGIC[0][2]; }
+function lfPgIcPick(cur, onPick) {
+  var g = el('<div class="lf-pgic" role="group" aria-label="Icon"></div>');
+  LF_PGIC.forEach(function (q) {
+    var b = el('<button type="button" aria-label="' + q[1] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + q[2] + '</svg></button>');
+    b.setAttribute('aria-pressed', q[0] === cur ? 'true' : 'false');
+    b.addEventListener('click', function () { cur = q[0]; $$('button', g).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); onPick(cur); });
+    g.appendChild(b);
+  });
+  return g;
+}
 function lfProgSync() {
   PROG_IDS = BUILTIN_PROGS.slice();
   Object.keys(PROGRAMS).forEach(function (k) { if (BUILTIN_PROGS.indexOf(k) < 0) delete PROGRAMS[k]; });
   (S.pg || []).forEach(function (p) {
     var raw = p.d.map(function (d) { return { id: d.id, dow: d.w, n: d.n, sp: d.sp, ss: d.ss, ex: d.x }; });
-    PROGRAMS[p.id] = { n: p.n, s: p.n, days: lfMkProg(raw), focus: lfFocusFrom(raw, {}), mine: 1 };
+    PROGRAMS[p.id] = { n: p.n, s: p.n, days: lfMkProg(raw), focus: lfFocusFrom(raw, {}), mine: 1, ic: p.ic || '' };
     PROG_IDS.push(p.id);
   });
 }
@@ -8104,6 +8159,7 @@ function lfProgAdd(pk, name, opt) {
   var wasNew = lfNew(), id; do { id = 'u' + Math.random().toString(36).slice(2, 8); } while (PROGRAMS[id]);
   var p = { id: id, n: (name || pk.n).trim().slice(0, 30) || 'Program', d: pk.d.map(function (d) { return { id: id + '-' + d.w, w: d.w, n: d.n, sp: d.sp, x: d.x, ss: d.ss }; }) };
   if (opt && opt.plan) p.pl = opt.plan;
+  if (opt && opt.ic) p.ic = opt.ic;
   pk.c.forEach(function (e) { if (!exById(e.id)) S.ex.push(e); });
   S.pg = (S.pg || []).concat([p]); lfProgSync();
   var was = lfProgSwitch(id); was.goal = S.goal; was.hadFz = 0;
@@ -8194,6 +8250,7 @@ function lfProgManage() {
     var p = PROGRAMS[k], days = p.days.filter(function (r) { return !r.choice; });
     var c = el('<div class="lf-card" style="padding:12px 16px;margin-bottom:10px" data-p="' + esc(k) + '"><div class="lf-li-t"><b style="display:block"></b><span style="display:block"></span></div><div style="display:flex;gap:10px;margin-top:10px"><button type="button" class="lf-btn" data-a="share" style="flex:1">Share</button><button type="button" class="lf-btn is-bad" data-a="rm" style="flex:1">Remove</button></div></div>');
     $('b', c).textContent = p.n + (S.prog === k ? ' · on' : '');
+    if (p.ic) { var mi = el('<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:8px">' + lfPgIc(p.ic) + '</svg>'); $('b', c).insertBefore(mi, $('b', c).firstChild); }
     $('span', c).textContent = days.length + ' day' + (days.length === 1 ? '' : 's') + (p.mine ? ' · added' : '');
     $('[data-a="share"]', c).addEventListener('click', function () { lfProgShare(k); });
     /* A PROGRAM YOU MADE CAN BE RENAMED; the ones that come with the app keep their names */
@@ -8202,11 +8259,12 @@ function lfProgManage() {
       rn.addEventListener('click', function () {
         var fb = el('<div><label class="lf-flab" for="lfPgRn" style="margin-top:0">Name</label><input class="lf-field" id="lfPgRn" maxlength="30" autocomplete="off" /></div>');
         $('#lfPgRn', fb).value = p.n;
-        var sv = el('<button type="button" class="lf-btn is-ink is-full" id="lfPgRnGo">Save name</button>'), s3 = lfSheet({ title: 'Rename program', body: fb, foot: [sv] });
+        var rnIc = p.ic || ''; fb.appendChild(el('<span class="lf-flab">Icon</span>')); fb.appendChild(lfPgIcPick(rnIc, function (k) { rnIc = k; }));
+        var sv = el('<button type="button" class="lf-btn is-ink is-full" id="lfPgRnGo">Save</button>'), s3 = lfSheet({ title: 'Rename program', body: fb, foot: [sv] });
         sv.addEventListener('click', function () {
           var nn = $('#lfPgRn', fb).value.trim().slice(0, 30); if (!nn) return;
           var q = (S.pg || []).filter(function (z) { return z.id === k; })[0]; if (!q) return;
-          q.n = nn; lfProgSync(); lfSave(); lfRender(); s3.close(true); again();
+          q.n = nn; if (rnIc) q.ic = rnIc; lfProgSync(); lfSave(); lfRender(); s3.close(true); again();
         });
       });
     }
@@ -8243,7 +8301,7 @@ function lfRenderLib() {
   var QA = [['lfLibOpen', 'Exercise library', '#e6f27a', '<path d="M6 8v8M3.5 10v4M18 8v8M20.5 10v4M6 12h12"/>', function () { lfLibSheet(); }],
     ['lfPlansOpen', 'Training plans', '#ffcf70', '<rect x="3.500" y="7" width="11" height="14" rx="2.500"/><path d="M8 4h9.500a3 3 0 0 1 3 3v10M7 12h4M7 16h4"/>', lfPlansSheet],
     ['lfNewSplit', 'Create split', '#7ff0b4', '<path d="M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18 14l.8 2.200L21 17l-2.200.8L18 20l-.8-2.200L15 17l2.200-.8z"/>', function () { lfSplitForm(null); }]];
-  if (!newU && !window.__lfInline) QA.unshift(['lfSplitOpen', 'Your split', '#9ad0ff', '<rect x="3.500" y="5" width="17" height="15" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4M8 14h3"/>', lfSplitSheet, lfProg().n]);
+  if (!newU && !window.__lfInline) QA.unshift(['lfSplitOpen', 'Your split', '#9ad0ff', lfPgIc(lfProg().ic), lfSplitSheet, lfProg().n]);
   if (!newU) QA.push(['lfProgMg', 'Manage splits', '#f08ad6', '<rect x="5" y="4" width="14" height="16" rx="2.500"/><path d="M9 9h6M9 13h6M9 17h3"/>', lfProgManage]);
   if (LF_WGT && LF_WGT.healthReadAuth && lfCaps.health) QA.push(['lfHealthQa', 'Apple Health', '#ff7a8a', HK_IC.heart, lfHealthSheet]);
   /* PREVIOUS WORKOUTS closes the screen: a small block with no count, paired with Apple Health when Health is on; it runs full width only when it is the odd one out. */
