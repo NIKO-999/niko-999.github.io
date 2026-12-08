@@ -542,7 +542,7 @@ const kv = () => {
     ok('markup and a long id are dropped', !('ti' in q.s) && !('fl' in q.s), q.s);
     q = await hit('PUT', '/v1/lift/' + C, { key: KEY, body: { n: 'Niko', s: { wo30: 12, lv: 1800000000000, lx: 1800000090000 } } });
     let lq = await (await hit('GET', '/v1/live?c=' + C + ',ZZZZZZZZ,not-a-code')).json();
-    ok('a live read returns only the start, the expiry and when it was written, for each code asked', lq[C].lv === 1800000000000 && lq[C].lx === 1800000090000 && lq[C].at > 0 && Object.keys(lq[C]).sort().join() === 'at,lv,lx' && lq.ZZZZZZZZ === null && !('not-a-code' in lq), JSON.stringify(lq));
+    ok('a live read returns only the start, the expiry, when it was written and when their record last changed, for each code asked', lq[C].lv === 1800000000000 && lq[C].lx === 1800000090000 && lq[C].at > 0 && Object.keys(lq[C]).sort().join() === 'at,lv,lx,ra' && lq.ZZZZZZZZ === null && !('not-a-code' in lq), JSON.stringify(lq));
     q = await hit('PUT', '/v1/lift/' + C, { key: KEY, body: { n: 'Niko', s: { wo30: 12 } } });
     lq = await (await hit('GET', '/v1/live?c=' + C)).json();
     ok('and ending a workout clears both at once: no start, no expiry', lq[C].lv === 0 && lq[C].lx === 0, JSON.stringify(lq));
@@ -553,7 +553,7 @@ const kv = () => {
     {
       const { LiveHub } = await import('file://' + path.resolve(__dirname, '..', 'worker', 'index.js'));
       const hubs = new Map();
-      const ns = { idFromName: (n) => n, get: (id) => { if (!hubs.has(id)) { const m = new Map(); hubs.set(id, new LiveHub({ storage: { get: async (k) => m.get(k), put: async (k, v) => { m.set(k, v); } } })); } const h = hubs.get(id); return { fetch: (u, init) => h.fetch(new Request(u, init)) }; } };
+      const ns = { idFromName: (n) => n, get: (id) => { if (!hubs.has(id)) { const m = new Map(); hubs.set(id, new LiveHub({ storage: { get: async (k) => m.get(k), put: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } } })); } const h = hubs.get(id); return { fetch: (u, init) => h.fetch(new Request(u, init)) }; } };
       const saved = env; env = { SCHED: kv(), LIVE: ns };
       const C3 = 'KLMN2345';
       await hit('PUT', '/v1/lift/' + C3, { key: KEY, body: { n: 'Sam', s: { wo30: 1 } } });
@@ -565,6 +565,18 @@ const kv = () => {
       ok('it lives in the object, and the object alone', hubs.has(C3) && !env.SCHED.m.has('liftl:' + C3), [...env.SCHED.m.keys()].join());
       lq = await (await hit('GET', '/v1/live?c=' + C3)).json();
       ok('the short list reads it from the object', lq[C3].lv === 1800000000000 && lq[C3].lx === 1800000090000, JSON.stringify(lq));
+      /* THE RECORD IS FRESH TOO: what a friend sees of their last thirty days is read from the object, never from a KV copy that is behind */
+      q = await hit('PUT', '/v1/lift/' + C3, { key: KEY, body: { n: 'Sam', s: { wo30: 2, wl: [{ d: '2026-11-03', n: 'Pull', id: 'wz', x: [{ n: 'Row', s: [[60, 8]] }] }] } } });
+      const kvOld = JSON.parse(env.SCHED.m.get('lift:' + C3)); kvOld.s.wl = []; kvOld.at = 1; env.SCHED.m.set('lift:' + C3, JSON.stringify(kvOld));
+      q = await (await hit('GET', '/v1/lift/' + C3)).json();
+      ok('a friend\'s record is read from the object, so a KV copy that is behind cannot hide the workout they just finished', q.s.wl && q.s.wl.length === 1 && q.s.wl[0].id === 'wz', JSON.stringify(q.s));
+      lq = await (await hit('GET', '/v1/live?c=' + C3)).json();
+      const ra1 = lq[C3].ra;
+      ok('the short list says when their record last changed', ra1 > 1 && ra1 === q.at, JSON.stringify(lq));
+      await new Promise((r) => setTimeout(r, 5));
+      await hit('PUT', '/v1/lift/' + C3, { key: KEY, body: { n: 'Sam', s: { wo30: 3 } } });
+      lq = await (await hit('GET', '/v1/live?c=' + C3)).json();
+      ok('and it moves the moment the record does', lq[C3].ra > ra1, JSON.stringify(lq));
       q = await hit('PUT', '/v1/live/' + C3, { key: K2, body });
       ok('nobody else\'s key can write somebody\'s live state', q.status === 403, q.status);
       q = await hit('PUT', '/v1/live/' + C3, { body });

@@ -718,6 +718,23 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.close();
   }
 
+  /* ── A SECOND WORKOUT IN A DAY IS NOT ANOTHER DAY: the weekly goal counts the days you trained ── */
+  {
+    const mk = (n, i, h) => { const s = new Date(2026, 9, n, h).getTime(); return { id: 'g' + i, d: '2026-10-' + String(n).padStart(2, '0'), s, e: s + 45 * 60000, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }; };
+    /* Monday twice and Tuesday once is two days */
+    const o = await open({ goal: 4, wo: [mk(26, 0, 7), mk(26, 1, 18), mk(27, 2, 9)] }, '2026-10-30T18:00:00');
+    const p = o.page;
+    const card = await p.evaluate(() => document.querySelector('#lfPgr').getAttribute('aria-label'));
+    ok('two workouts on Monday and one on Tuesday read as two of four, not three', /2 of 4 workouts this week/.test(card), card);
+    const gl = await p.evaluate(() => ({ k: window.__ft ? 1 : 0 }));
+    await o.c.close();
+    /* and a week of three days with doubles never reaches four */
+    const o2 = await open({ goal: 4, wo: [mk(26, 0, 7), mk(26, 1, 18), mk(27, 2, 9), mk(27, 3, 19), mk(28, 4, 9), mk(28, 5, 19)] }, '2026-10-30T18:00:00');
+    const card2 = await o2.page.evaluate(() => document.querySelector('#lfPgr').getAttribute('aria-label'));
+    ok('six workouts over three days is three of four: the goal is not hit by doubling up', /3 of 4 workouts this week/.test(card2), card2);
+    await o2.c.close();
+  }
+
   /* ── LET IT COMPOUND FIRST: no change figure against a month with next to nothing in it ── */
   {
     const day = (n) => { const d = new Date(2026, 9, 30 - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };

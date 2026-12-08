@@ -368,9 +368,41 @@ const LIFT_TTL = 60 * 86400;
 export class LiveHub {
   constructor(state) { this.state = state; }
   async fetch(req) {
+    const path = new URL(req.url).pathname, H = { headers: { 'Content-Type': 'application/json' } };
+    /* THE RECORD IS HELD HERE TOO, for the same reason: a friend's last thirty days read from KV can be a minute behind the workout they just finished. KV keeps its copy for the expiry; this one is what is read first. */
+    if (path === '/rec') {
+      if (req.method === 'PUT') { await this.state.storage.put('r', await req.json()); return new Response('ok'); }
+      if (req.method === 'DELETE') { await this.state.storage.delete('r'); return new Response('ok'); }
+      return new Response(JSON.stringify((await this.state.storage.get('r')) || null), H);
+    }
+    /* BOTH SMALL FACTS IN ONE ASK: who is training, and when the record last changed, so a poll that is already going notices a finished workout the moment it is written */
+    if (path === '/meta') {
+      const l = (await this.state.storage.get('l')) || null, r = (await this.state.storage.get('r')) || null;
+      return new Response(JSON.stringify({ l, ra: r && r.at || 0 }), H);
+    }
     if (req.method === 'PUT') { await this.state.storage.put('l', await req.json()); return new Response('ok'); }
-    return new Response(JSON.stringify((await this.state.storage.get('l')) || null), { headers: { 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify((await this.state.storage.get('l')) || null), H);
   }
+}
+async function recGet(env, code) {
+  if (env.LIVE) {
+    const r = await (await env.LIVE.get(env.LIVE.idFromName(code)).fetch('https://live/rec')).json();
+    if (r && r.at && r.at > Date.now() - LIFT_TTL * 1000) return r;
+  }
+  const raw = await env.SCHED.get('lift:' + code);
+  return raw ? JSON.parse(raw) : null;
+}
+async function recPut(env, code, rec) {
+  await env.SCHED.put('lift:' + code, JSON.stringify(rec), { expirationTtl: LIFT_TTL });
+  if (env.LIVE) await env.LIVE.get(env.LIVE.idFromName(code)).fetch('https://live/rec', { method: 'PUT', body: JSON.stringify(rec) });
+}
+async function recDel(env, code) {
+  await env.SCHED.delete('lift:' + code);
+  if (env.LIVE) await env.LIVE.get(env.LIVE.idFromName(code)).fetch('https://live/rec', { method: 'DELETE' });
+}
+async function liveMeta(env, code) {
+  if (env.LIVE) return await (await env.LIVE.get(env.LIVE.idFromName(code)).fetch('https://live/meta')).json();
+  return { l: await liveGet(env, code), ra: 0 };
 }
 /* with no object bound (a copy deployed without one, or the tests), the
    same state lives in KV for a quarter of an hour, which is slower to
@@ -723,9 +755,9 @@ export default {
       try { body = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 1024)); }
       catch (e) { return json(req, { error: 'not json' }, 400); }
       if (!body || !/^[A-HJ-NP-Z2-9]{8}$/.test(body.f || '') || !/^[A-Za-z0-9_-]{1,24}$/.test(body.w || '') || LIFT_RX.indexOf(body.e) < 0) return json(req, { error: 'bad shape' }, 400);
-      const me = JSON.parse((await env.SCHED.get('lift:' + body.f)) || 'null');
+      const me = await recGet(env, body.f);
       if (!me || me.kh !== await sha256hex(auth)) return json(req, { error: 'wrong key' }, 403);
-      const them = JSON.parse((await env.SCHED.get('lift:' + lr[1])) || 'null');
+      const them = await recGet(env, lr[1]);
       if (!them) return json(req, { error: 'nobody has that code' }, 404);
       const rk = 'liftr:' + lr[1];
       let rx = JSON.parse((await env.SCHED.get(rk)) || '[]');
@@ -742,7 +774,7 @@ export default {
         try {
           const bytes = await pushSeal(them.pu.pk, them.pu.au, { t: me.n + ' ' + body.e + ' your workout', b: wo ? wo.n : 'Open Lift to see it', g: 'lift-rx-' + body.w });
           const res = await fetch(them.pu.ep, { method: 'POST', headers: { TTL: '86400', Urgency: 'normal', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapidAuth(env, them.pu.ep, Date.now()) }, body: bytes });
-          if (res.status === 404 || res.status === 410) { delete them.pu; await env.SCHED.put('lift:' + lr[1], JSON.stringify(them), { expirationTtl: LIFT_TTL }); }
+          if (res.status === 404 || res.status === 410) { delete them.pu; await recPut(env, lr[1], them); }
         } catch (e) {}
       }
       return json(req, { ok: true, on: !had });
@@ -760,9 +792,9 @@ export default {
       try { body = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 512)); }
       catch (e) { return json(req, { error: 'not json' }, 400); }
       if (!body || !/^[A-HJ-NP-Z2-9]{8}$/.test(body.f || '') || body.f === lfo[1]) return json(req, { error: 'bad shape' }, 400);
-      const me = JSON.parse((await env.SCHED.get('lift:' + body.f)) || 'null');
+      const me = await recGet(env, body.f);
       if (!me || me.kh !== await sha256hex(auth)) return json(req, { error: 'wrong key' }, 403);
-      const them = JSON.parse((await env.SCHED.get('lift:' + lfo[1])) || 'null');
+      const them = await recGet(env, lfo[1]);
       if (!them) return json(req, { error: 'nobody has that code' }, 404);
       const fk = 'liftf:' + lfo[1];
       let fo = JSON.parse((await env.SCHED.get(fk)) || '[]');
@@ -774,7 +806,7 @@ export default {
         try {
           const bytes = await pushSeal(them.pu.pk, them.pu.au, { t: me.n + ' added you on Lift', b: 'You are on each other\'s friends now', g: 'lift-fo-' + body.f });
           const res = await fetch(them.pu.ep, { method: 'POST', headers: { TTL: '86400', Urgency: 'normal', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapidAuth(env, them.pu.ep, Date.now()) }, body: bytes });
-          if (res.status === 404 || res.status === 410) { delete them.pu; await env.SCHED.put('lift:' + lfo[1], JSON.stringify(them), { expirationTtl: LIFT_TTL }); }
+          if (res.status === 404 || res.status === 410) { delete them.pu; await recPut(env, lfo[1], them); }
         } catch (e) {}
       }
       return json(req, { ok: true });
@@ -787,20 +819,19 @@ export default {
       const codes = (new URL(req.url).searchParams.get('c') || '').split(',').filter((c) => /^[A-HJ-NP-Z2-9]{8}$/.test(c)).slice(0, 24);
       const out = {};
       await Promise.all(codes.map(async (c) => {
-        const lv = await liveGet(env, c);
-        if (lv) { out[c] = { lv: lv.lv || 0, lx: lv.lx || 0, at: lv.at || 0 }; return; }
+        const m = await liveMeta(env, c), lv = m.l;
+        /* ra: when their record last changed, so the app pulls it the moment it differs from the one it holds */
+        if (lv) { out[c] = { lv: lv.lv || 0, lx: lv.lx || 0, at: lv.at || 0, ra: m.ra || 0 }; return; }
         /* a phone from before there was a live channel only ever wrote its record */
-        const raw = await env.SCHED.get('lift:' + c, { cacheTtl: 30 });
-        const rec = raw ? JSON.parse(raw) : null;
-        out[c] = rec && rec.s ? { lv: rec.s.lv || 0, lx: rec.s.lx || 0, at: rec.at || 0 } : null;
+        const rec = await recGet(env, c);
+        out[c] = rec && rec.s ? { lv: rec.s.lv || 0, lx: rec.s.lx || 0, at: rec.at || 0, ra: rec.at || 0 } : null;
       }));
       return json(req, out);
     }
     /* ONE FRIEND, IN FULL: the start, the expiry and the sets so far */
     const lvr = p.match(/^\/v1\/live\/([A-HJ-NP-Z2-9]{8})$/);
     if (lvr) {
-      const raw = await env.SCHED.get('lift:' + lvr[1], { cacheTtl: 60 });
-      const rec = raw ? JSON.parse(raw) : null;
+      const rec = await recGet(env, lvr[1]);
       if (req.method === 'GET') {
         if (!rec) return json(req, { error: 'nobody has that code' }, 404);
         const lv = await liveGet(env, lvr[1]);
@@ -823,9 +854,7 @@ export default {
     }
     const lf = p.match(/^\/v1\/lift\/([A-HJ-NP-Z2-9]{8})$/);
     if (lf) {
-      const lk = 'lift:' + lf[1];
-      const cur = await env.SCHED.get(lk);
-      const rec = cur ? JSON.parse(cur) : null;
+      const rec = await recGet(env, lf[1]);
       if (req.method === 'GET') {
         if (!rec) return json(req, { error: 'nobody has that code' }, 404);
         const rx = JSON.parse((await env.SCHED.get('liftr:' + lf[1])) || '[]');
@@ -837,7 +866,7 @@ export default {
       const kh = await sha256hex(auth);
       if (rec && rec.kh !== kh) return json(req, { error: 'wrong key' }, 403);
       if (req.method === 'DELETE') {
-        if (rec) { await env.SCHED.delete(lk); await env.SCHED.delete('liftr:' + lf[1]); await env.SCHED.delete('liftf:' + lf[1]); }
+        if (rec) { await recDel(env, lf[1]); await env.SCHED.delete('liftr:' + lf[1]); await env.SCHED.delete('liftf:' + lf[1]); }
         return json(req, { ok: true });
       }
       if (req.method === 'PUT') {
@@ -851,7 +880,7 @@ export default {
            kept on your record and never in what a read returns. */
         const pu = body.pu && typeof body.pu === 'object' && pushOk(body.pu.ep) && /^[A-Za-z0-9_-]{80,100}$/.test(body.pu.pk || '') && /^[A-Za-z0-9_-]{16,32}$/.test(body.pu.au || '')
           ? { ep: body.pu.ep, pk: body.pu.pk, au: body.pu.au } : null;
-        await env.SCHED.put(lk, JSON.stringify(pu ? { kh, n: clean.n, s: clean.s, at, pu } : { kh, n: clean.n, s: clean.s, at }), { expirationTtl: LIFT_TTL });
+        await recPut(env, lf[1], pu ? { kh, n: clean.n, s: clean.s, at, pu } : { kh, n: clean.n, s: clean.s, at });
         return json(req, { ok: true, at });
       }
     }

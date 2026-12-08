@@ -9367,7 +9367,7 @@ function frStats() {
    a save is every set ticked, and the server wants the day's shape, not
    every keystroke of it. */
 var frT = 0, frSig = '';
-function frQueue() { if (!FRS.on) return; clearTimeout(frT); frT = setTimeout(frPush, 2500); }
+function frQueue() { if (!FRS.on) return; clearTimeout(frT); frT = setTimeout(frPush, 250); }
 /* STARTING AND ENDING A WORKOUT ARE TOLD AT ONCE, never after the beat
    the rest wait for, and a push that did not land is tried again until it
    does: a friend who ended hers and still reads as training was a push
@@ -9414,7 +9414,7 @@ function frLivePush(force) {
     .catch(function () { clearTimeout(frLvRetryT); frLvRetryT = setTimeout(function () { frLivePush(true); }, Math.min(15000, 1000 * Math.pow(2, frLvRetryN++))); });
 }
 /* ticking a set goes out a beat later so two ticks in a row are one message */
-function frLiveQueue(now) { if (!FRS.on) return; clearTimeout(frLvT); frLvT = setTimeout(frLivePush, now ? 0 : 350); }
+function frLiveQueue(now) { if (!FRS.on) return; clearTimeout(frLvT); frLvT = setTimeout(frLivePush, now ? 0 : 120); }
 /* WHILE TRAINING THE PHONE BEATS EVERY 30 SECONDS, and tells the server the
    moment it goes to the background or comes back */
 setInterval(function () { if (act && FRS.on && !document.hidden) { frBeatDue = true; frPush(); frLivePush(true); } }, 30000);
@@ -9431,9 +9431,9 @@ function frLivePoll() {
   clearTimeout(frLiveT);
   /* WATCHING FOR A FRIEND STARTING, on any screen, whenever the app is in front: it used to look only while you were training or on the Friends tab, so a friend who started while you were on Home was only found by opening that tab */
   var want = FRS.on && FRS.list.length && !document.hidden;
-  frLiveT = setTimeout(frLivePoll, want ? (view === 'fr' || act ? 3000 : 4000) : 2000);
+  frLiveT = setTimeout(frLivePoll, want ? (view === 'fr' || act || frSheetOpen ? 600 : 2500) : 2000);
   /* a request that never answers (a phone going through a tunnel) must not leave "busy" on for ever: that is how a friend's workout stopped appearing until the app was reopened */
-  if (frLiveBusy && Date.now() - frLiveAt > 9000) frLiveBusy = false;
+  if (frLiveBusy && Date.now() - frLiveAt > 6000) frLiveBusy = false;
   if (!want || frLiveBusy) return;
   frLiveBusy = true; frLiveAt = Date.now();
   var fa = typeof AbortController === 'function' ? new AbortController() : null; if (fa) setTimeout(function () { fa.abort(); }, 8000);
@@ -9442,6 +9442,8 @@ function frLivePoll() {
     var ch = false;
     FRS.list.forEach(function (f) {
       var q = j[f.c]; if (!q || !f.s) return;
+      /* THEIR RECORD CHANGED (a workout finished, a PR): pull it now rather than the next time the tab is opened */
+      if (q.ra && q.ra > (f.ra || 0)) frPullOne(f);
       if ((f.s.lv || 0) !== (q.lv || 0) || (f.s.lx || 0) !== (q.lx || 0)) { f.s.lv = q.lv || 0; f.s.lx = q.lx || 0; if (q.at) f.at = q.at; ch = true; }
     });
     if (ch) frSave();
@@ -9554,6 +9556,18 @@ function lfSlayCheck(f) {
   S.slay = ymd(addDays(mon, -1)); lfBCk = ''; lfSave();
   lfToast('You out-lasted the creator. Giant Slayer is yours'); setTimeout(lfMomentsRun, 600);
 }
+/* ONE FRIEND, ON THE MOMENT: the poll saw their record move, or their profile was just opened. What is open repaints in place, never a second sheet. */
+var frBusy = {}, frSheetOpen = null;
+function frPullOne(f) {
+  if (frBusy[f.c]) return; frBusy[f.c] = 1;
+  frApi('GET', '/v1/lift/' + f.c).then(function (r) {
+    if (r.st === 200) {
+      f.n = r.j.n; f.s = r.j.s; f.at = r.j.at; f.ra = r.j.at; f.rx = Array.isArray(r.j.rx) ? r.j.rx : []; f.gone = false; frSave(); lfSlayCheck(f);
+      if (view === 'fr') lfRender();
+      if (frSheetOpen && frSheetOpen.c === f.c && frSheetOpen.paint) frSheetOpen.paint();
+    } else if (r.st === 404) f.gone = true;
+  }).catch(function () {}).then(function () { frBusy[f.c] = 0; });
+}
 function frPullAll(done) {
   /* everybody on the list, and your own record for the reactions on it */
   var left = FRS.list.length + 1;
@@ -9564,7 +9578,7 @@ function frPullAll(done) {
   function pull(f) { queue.push(f); drain(); }
   function fetchOne(f) {
     frApi('GET', '/v1/lift/' + f.c).then(function (r) {
-      if (r.st === 200) { f.n = r.j.n; f.s = r.j.s; f.at = r.j.at; f.rx = Array.isArray(r.j.rx) ? r.j.rx : []; f.gone = false; lfSlayCheck(f); }
+      if (r.st === 200) { f.n = r.j.n; f.s = r.j.s; f.at = r.j.at; f.ra = r.j.at; f.rx = Array.isArray(r.j.rx) ? r.j.rx : []; f.gone = false; lfSlayCheck(f); }
       else if (r.st === 404) f.gone = true;
     }).catch(function () {}).then(function () { active--; one(); drain(); });
   }
@@ -11203,23 +11217,30 @@ function frSheet(f) {
   var wl = Array.isArray(st.wl) ? st.wl : [];
   /* THEIR WORKOUTS ARE ONE PILL, shut: the same clock as Previous workouts, the count on it, and the list opens under it when you press it */
   var lc = el('<div class="fr-wo" id="frWo"><h3 class="fr-wo-h"><button type="button" class="fr-wo-b" aria-expanded="false" aria-controls="frWoList"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.500V12l3 2"/></svg></i><span>Workouts · last 30 days</span><em class="lf-num"></em>' + IC.chev + '</button></h3><div class="lf-card" id="frWoList" hidden style="padding:4px 16px"><div class="lf-list"></div></div></div>');
-  $('.fr-wo-b em', lc).textContent = wl.length;
   $('.fr-wo-b', lc).addEventListener('click', function () { var bt = this, lst = $('#frWoList', lc), on = lst.hidden; lst.hidden = !on; bt.setAttribute('aria-expanded', on ? 'true' : 'false'); });
-  if (!wl.length) $('.lf-list', lc).appendChild(el('<div class="lf-lab" style="padding:8px 0 12px">Nothing logged yet.</div>'));
-  wl.forEach(function (w) {
-    var sets = 0, vol = 0; w.x.forEach(function (e) { e.s.forEach(function (q) { sets++; vol += q[0] * q[1]; }); });
-    var li = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b><span></span></div>' + IC.chev + '</button>');
-    $('b', li).textContent = w.n; $('span', li).textContent = fmtDay(w.d) + (w.t >= 0 ? ' · ' + fmtMinOfDay(w.t) : '') + ' · ' + sets + ' sets · ' + fmtBig(toDisp(vol)) + ' ' + S.unit;
-    var rc = frRxSum(f.me ? FRS.rx : f.rx, w.id);
-    if (rc) li.insertBefore(el('<span class="fr-rxs"></span>'), li.lastChild).textContent = rc;
-    li.addEventListener('click', function () { frWoSheet(w, f); });
-    $('.lf-list', lc).appendChild(li);
-  });
+  function frWoPaint() {
+    var wl = Array.isArray((f.s || {}).wl) ? f.s.wl : [];
+    $('.lf-list', lc).textContent = ''; $('.fr-wo-b em', lc).textContent = wl.length;
+    if (!wl.length) $('.lf-list', lc).appendChild(el('<div class="lf-lab" style="padding:8px 0 12px">Nothing logged yet.</div>'));
+    wl.forEach(function (w) {
+      var sets = 0, vol = 0; w.x.forEach(function (e) { e.s.forEach(function (q) { sets++; vol += q[0] * q[1]; }); });
+      var li = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b><span></span></div>' + IC.chev + '</button>');
+      $('b', li).textContent = w.n; $('span', li).textContent = fmtDay(w.d) + (w.t >= 0 ? ' · ' + fmtMinOfDay(w.t) : '') + ' · ' + sets + ' sets · ' + fmtBig(toDisp(vol)) + ' ' + S.unit;
+      var rc = frRxSum(f.me ? FRS.rx : f.rx, w.id);
+      if (rc) li.insertBefore(el('<span class="fr-rxs"></span>'), li.lastChild).textContent = rc;
+      li.addEventListener('click', function () { frWoSheet(w, f); });
+      $('.lf-list', lc).appendChild(li);
+    });
+  }
+  frWoPaint();
   b.appendChild(lc);
   var foot = null, rm = null;
   if (!f.me) { rm = el('<button type="button" class="lf-btn is-bad">Remove</button>'); foot = [rm]; }
 
-  var dg = null, dt = 0, s = lfSheet({ title: '', body: b, foot: foot, full: true, cls: 'fr-prof', onClose: function () { clearTimeout(dt); if (dg) dg.stop(); } });
+  var dg = null, dt = 0, frSh = { c: f.c }, s = lfSheet({ title: '', body: b, foot: foot, full: true, cls: 'fr-prof', onClose: function () { clearTimeout(dt); if (dg) dg.stop(); if (frSheetOpen === frSh) frSheetOpen = null; } });
+  /* WHAT IS OPEN FOLLOWS THEM: their workouts and whether they are training are drawn again when their record moves, and opening it asks for the latest at once */
+  frSh.paint = function () { frWoPaint(); $('.fr-ban', b).classList.toggle('is-live', frLive(f.s || {})); }; frSheetOpen = frSh;
+  if (!f.me) frPullOne(f);
   s.el.setAttribute('aria-label', nm); s.el.style.setProperty('--rc', col);
   lfAccOn(s.el, frHue(st));
   /* the owner's profile: a tilted crown drops onto the picture (lfGlitch, lfBurst, lfSlash and lfDragon are entrances kept for later) */
