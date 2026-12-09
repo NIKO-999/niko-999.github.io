@@ -640,6 +640,26 @@ const kv = () => {
     g = await (await hit('GET', '/v1/lift/' + C)).json();
     ok('and the same press takes it back', g.rx.length === 0, g.rx);
     ok('taking it back tells nobody', pushed.length === 1, pushed.length);
+    /* A FRIEND STARTING TO TRAIN tells the phones that follow them: only those that asked, once, and not for a heartbeat */
+    {
+      pushed.length = 0;
+      const C3 = 'YYYY3333', K3 = 'c'.repeat(32), pu3 = (ft) => ({ ep: 'https://web.push.apple.com/FT', pk: b64(uaPub), au: b64(auth), ft });
+      await hit('PUT', '/v1/lift/' + C3, { key: K3, body: { n: 'Mia', s: { wo30: 1 }, pu: pu3(0) } });
+      await hit('PUT', '/v1/lift/' + C2 + '/follow', { key: K3, body: { f: C3 } });
+      pushed.length = 0;
+      await hit('PUT', '/v1/live/' + C2, { key: KR, body: { lv: 1800000000000, lx: 1800000090000, cur: null } });
+      ok('a follower who did not ask to hear about it is not told', pushed.length === 0, pushed.length);
+      await hit('PUT', '/v1/lift/' + C3, { key: K3, body: { n: 'Mia', s: { wo30: 1 }, pu: pu3(1) } });
+      await hit('PUT', '/v1/live/' + C2, { key: KR, body: { lv: 1800000001000, lx: 1800000090000, cur: null } });
+      const ft = pushed.length === 1 ? await open2(pushed[0].o.body) : null;
+      ok('one who asked is told when a friend starts, sealed to their phone, with who', pushed.length === 1 && pushed[0].u === 'https://web.push.apple.com/FT' && ft && /Sam is training/.test(ft.t), JSON.stringify(ft));
+      await hit('PUT', '/v1/live/' + C2, { key: KR, body: { lv: 1800000001000, lx: 1800000150000, cur: null } });
+      ok('a beat of the same workout tells nobody again', pushed.length === 1, pushed.length);
+      await hit('PUT', '/v1/live/' + C2, { key: KR, body: { lv: 1800000002000, lx: 1800000150000, cur: null } });
+      ok('and a second start within the hour is not a second message', pushed.length === 1, pushed.length);
+      await hit('PUT', '/v1/live/' + C2, { key: KR, body: { lv: 0, lx: 0, cur: null } });
+      ok('ending a workout tells nobody', pushed.length === 1, pushed.length);
+    }
     globalThis.fetch = realF;
     await hit('PUT', '/v1/lift/' + C + '/react', { key: KR, body: { f: C2, w: 'w1', e: '💪' } });
     /* adding somebody adds you to them: signed with your own key, kept

@@ -400,6 +400,24 @@ async function recDel(env, code) {
   await env.SCHED.delete('lift:' + code);
   if (env.LIVE) await env.LIVE.get(env.LIVE.idFromName(code)).fetch('https://live/rec', { method: 'DELETE' });
 }
+/* WHO IS TOLD: the people who added them (their record, kept beside it), if their phone asked to hear about friends training. Once an hour a friend at most, so a workout restarted twice is one message, and never more than a few dozen sends for one start. */
+async function liveTell(env, code, name) {
+  let fo = [];
+  try { fo = JSON.parse((await env.SCHED.get('liftf:' + code)) || '[]'); } catch (e) { fo = []; }
+  await Promise.all(fo.slice(0, 25).map(async (x) => {
+    try {
+      if (!x || !/^[A-HJ-NP-Z2-9]{8}$/.test(x.f || '')) return;
+      const me = await recGet(env, x.f);
+      if (!me || !me.pu || !me.pu.ft) return;
+      const nk = 'liftn:' + code + ':' + x.f;
+      if (await env.SCHED.get(nk)) return;
+      await env.SCHED.put(nk, '1', { expirationTtl: 3600 });
+      const bytes = await pushSeal(me.pu.pk, me.pu.au, { t: (name || 'A friend') + ' is training', b: 'Press to see their workout', g: 'lift-live-' + code });
+      const res = await fetch(me.pu.ep, { method: 'POST', headers: { TTL: '600', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapidAuth(env, me.pu.ep, Date.now()) }, body: bytes });
+      if (res.status === 404 || res.status === 410) { delete me.pu; await recPut(env, x.f, me); }
+    } catch (e) {}
+  }));
+}
 async function liveMeta(env, code) {
   if (env.LIVE) return await (await env.LIVE.get(env.LIVE.idFromName(code)).fetch('https://live/meta')).json();
   return { l: await liveGet(env, code), ra: 0 };
@@ -417,7 +435,7 @@ async function liveGet(env, code) {
 }
 async function livePut(env, code, v) {
   if (env.LIVE) { await env.LIVE.get(env.LIVE.idFromName(code)).fetch('https://live/put', { method: 'PUT', body: JSON.stringify(v) }); return; }
-  await env.SCHED.put('liftl:' + code, JSON.stringify(v), { expirationTtl: 900 });
+  await env.SCHED.put('liftl:' + code, JSON.stringify(v), { expirationTtl: 21600 });
 }
 /* what a friend can see of a workout in progress: its name, and for each
    exercise the sets done so far, with how many are left. Clamped like
@@ -847,8 +865,10 @@ export default {
         let body;
         try { body = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 16384)); }
         catch (e) { return json(req, { error: 'not json' }, 400); }
-        const at = Date.now();
-        await livePut(env, lvr[1], { ...liveClean(body), at });
+        const at = Date.now(), prev = await liveGet(env, lvr[1]), clean = liveClean(body);
+        await livePut(env, lvr[1], { ...clean, at });
+        /* A WORKOUT STARTING tells the phones that follow it, once: not a heartbeat, not a repeat of the same start */
+        if (clean.lv && (!prev || prev.lv !== clean.lv)) await liveTell(env, lvr[1], rec.n);
         return json(req, { ok: true, at });
       }
     }
@@ -879,7 +899,7 @@ export default {
         /* WHERE TO TELL YOU a friend reacted: your phone's push address,
            kept on your record and never in what a read returns. */
         const pu = body.pu && typeof body.pu === 'object' && pushOk(body.pu.ep) && /^[A-Za-z0-9_-]{80,100}$/.test(body.pu.pk || '') && /^[A-Za-z0-9_-]{16,32}$/.test(body.pu.au || '')
-          ? { ep: body.pu.ep, pk: body.pu.pk, au: body.pu.au } : null;
+          ? { ep: body.pu.ep, pk: body.pu.pk, au: body.pu.au, ft: body.pu.ft === 1 ? 1 : 0 } : null;
         await recPut(env, lf[1], pu ? { kh, n: clean.n, s: clean.s, at, pu } : { kh, n: clean.n, s: clean.s, at });
         return json(req, { ok: true, at });
       }
