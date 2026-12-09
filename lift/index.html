@@ -2779,6 +2779,24 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-pvb i { display: block; border-radius: 4px; min-width: 0; }
 .lf-pvb .is-up { background: var(--good); } .lf-pvb .is-hold { background: color-mix(in srgb, var(--ink) 22%, transparent); } .lf-pvb .is-stall { background: #f5a524; }
 :root[data-mode="light"] .lf-pvb .is-stall { background: #b45309; }
+.lf-l3 { margin-top: 14px; }
+.lf-l3 .lf-cap { margin: 0 2px 8px; }
+.lf-l3-p { position: relative; height: 200px; border-radius: 16px; background: var(--card); overflow: hidden; }
+.lf-l3-p svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lf-l3-p polyline { fill: none; stroke: color-mix(in srgb, var(--ink) 70%, transparent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.lf-l3-d { position: absolute; border-radius: 50%; transform: translate(-50%, 50%); background: color-mix(in srgb, var(--ink) 45%, var(--card)); }
+.lf-l3-d { width: 14px; height: 14px; }
+.lf-l3-d.is-now { background: var(--ink); }
+.lf-l3-d.is-now { box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 22%, transparent); }
+.lf-l3-l, .lf-l3-t, .lf-l3-x { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.lf-l3-l { font-size: 14px; font-weight: 700; line-height: 1.2; }
+.lf-l3-x { font-size: 11px; color: var(--dim); }
+.lf-l3-t { font-style: normal; font-size: 12px; font-weight: 700; line-height: 20px; padding: 0 9px; border-radius: 999px; --pc: var(--dim); color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); }
+.lf-l3-t.is-up { --pc: var(--good); } .lf-l3-t.is-down { --pc: #f5a524; }
+:root[data-mode="light"] .lf-l3-t.is-down { --pc: #b45309; }
+.lf-mc .lf-li { display: flex; align-items: center; gap: 14px; }
+.lf-mc-g { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 15px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
+.lf-mc .lf-li[aria-pressed="true"] .lf-mc-g { background: var(--ink); color: var(--on-ink); }
 .lf-pv-r { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 16px; background: var(--card); color: var(--ink); text-align: left; font: inherit; --pc: var(--dim); }
 .lf-pv-r + .lf-pv-r { margin-top: 8px; }
 .lf-pv-g { margin: 6px 0 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; --pc: color-mix(in srgb, var(--ink) 55%, transparent); }
@@ -3048,6 +3066,8 @@ function lfPpl(e) {
 /* Arms and Legs stay on the list so an exercise you made before the
    split arrived still reads; the program itself uses the finer groups. */
 var MUSCLES = ['Quads', 'Hamstrings', 'Glutes', 'Calves', 'Lower back', 'Abs', 'Chest', 'Back', 'Shoulders', 'Rear delts', 'Biceps', 'Triceps', 'Core', 'Arms', 'Legs', 'Cardio', 'Other'];
+/* the shapes that mark the same exercise on another machine; read when a saved record is cleaned, so they are declared up here */
+var LF_MACH = ['\u25B2', '\u25A0', '\u25C6', '\u2605'];
 
 /* THE SPLIT. Seven days, each exercise as [id, sets, low reps, high
    reps]. dow is the JavaScript weekday (Sunday 0), so today opens on its
@@ -3617,6 +3637,7 @@ function lfClean(o) {
   if (Array.isArray(o.ex)) d.ex = o.ex.filter(function (e) { return e && typeof e.id === 'string' && typeof e.n === 'string' && e.n.trim(); })
     .map(function (e) { var o3 = { id: e.id, n: e.n.slice(0, 60), m: MUSCLES.indexOf(e.m) >= 0 ? e.m : 'Other', t: e.t === 'bw' ? 'bw' : 'w', c: e.c ? 1 : 0 };
       /* the other muscles it works: written only when there are some, so every exercise saved before reads back as it was */
+      if (typeof e.vb === 'string' && e.vb && LF_MACH.indexOf(e.vm) >= 0) { o3.vb = e.vb.slice(0, 40); o3.vm = e.vm; }
       if (Array.isArray(e.m2)) { var m2 = e.m2.filter(function (q, k, a) { return MUSCLES.indexOf(q) >= 0 && q !== o3.m && q !== 'Other' && a.indexOf(q) === k; }).slice(0, 3); if (m2.length) o3.m2 = m2; }
       return o3; });
   if (Array.isArray(o.rt)) d.rt = o.rt.filter(function (r) { return r && typeof r.id === 'string' && typeof r.n === 'string'; })
@@ -3774,7 +3795,7 @@ var act = lfLoadAct();
 /* ═══════════ READING THE RECORD ═══════════ */
 /* COPIES, RETIRED. Seated shoulder press and a bare Triceps extensions were each the same movement as a named one (machine or dumbbell; overhead or pushdown), so they come off the lists. They still READ, because a routine or a logged day may name them, and nothing is thrown away. */
 var RETIRED = { seatshp: 1, triext: 1 };
-function allEx() { return EXERCISES.filter(function (e) { return !RETIRED[e.id]; }).concat(S.ex); }
+function allEx() { return EXERCISES.filter(function (e) { return !RETIRED[e.id]; }).concat(S.ex.filter(function (e) { return !e.vb; })); }
 function exById(id) { var a = EXERCISES.concat(S.ex); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
 function exName(id, fallback) { var e = exById(id); return e ? e.n : (fallback || 'Exercise'); }
 function allRt() { return lfProg().days.concat(S.rt); }
@@ -5793,6 +5814,33 @@ function lfSwapTo(e, id, quiet) {
   };
   if (e.sets.some(function (q) { return q.ok; }) || (e.wu || []).some(function (q) { return q.ok; })) lfAsk('Swap ' + wasN + '?', 'The sets you logged for it in this workout go with it.', 'Swap', go); else go();
 }
+/* ANOTHER MACHINE: the same exercise on different equipment is its own record, marked by a small shape after its name. A cable stack at another gym is not the same weight, so its sets, records, Progress line and suggestions are kept apart; nothing else on the card changes. It is made the first time you pick it and then belongs to the exercise. */
+function lfRootId(id) { var x = exById(id); return x && x.vb ? x.vb : id; }
+function lfVariantOf(rootId, mark) { return S.ex.filter(function (x) { return x.vb === rootId && x.vm === mark; })[0] || null; }
+function lfVariantId(rootId, mark) {
+  var v = lfVariantOf(rootId, mark); if (v) return v.id;
+  var root = exById(rootId); if (!root) return null;
+  var nx = { id: lfId(), n: root.n.slice(0, 55) + ' ' + mark, m: root.m, t: root.t, c: root.c ? 1 : 0, vb: rootId, vm: mark };
+  if (root.m2 && root.m2.length) nx.m2 = root.m2.slice();
+  S.ex.push(nx); lfSave(); return nx.id;
+}
+function lfMachineSheet(e) {
+  var root = lfRootId(e.id), cur = e.id, b = el('<div class="lf-list lf-mc"></div>'), s;
+  [[root, '\u25CB', 'Usual machine']].concat(LF_MACH.map(function (m) { return [null, m, 'Other machine ' + m]; })).forEach(function (r) {
+    var v = r[0] ? null : lfVariantOf(root, r[1]), id = r[0] || (v && v.id), n = id ? historyFor(id).length : 0;
+    var li = el('<button type="button" class="lf-li"><span class="lf-mc-g" aria-hidden="true"></span><div class="lf-li-t"><b></b><span></span></div></button>');
+    $('.lf-mc-g', li).textContent = r[1]; $('b', li).textContent = r[2]; $('.lf-li-t span', li).textContent = n ? n + (n === 1 ? ' session' : ' sessions') : 'Not used yet';
+    li.setAttribute('aria-pressed', id === cur ? 'true' : 'false');
+    li.addEventListener('click', function () {
+      s.close(true); if (id === cur) return;
+      var tid = id || lfVariantId(root, r[1]); if (!tid) return;
+      if (act.x.some(function (q) { return q !== e && q.id === tid; })) { lfToast('That one is already in this workout'); return; }
+      lfSwapTo(e, tid);
+    });
+    b.appendChild(li);
+  });
+  s = lfSheet({ title: 'Machine', body: b });
+}
 function lfSwap(e) {
   lfPicker(function (id) {
     if (id === e.id) return;
@@ -5886,6 +5934,7 @@ function lfExMenu(e, btn) {
   lfMenuPop(e.id, btn, [
     ['Exercise info', I('M12 11v5M12 8h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'), function () { lfExSheet(e.id); }],
     ['Swap exercise', I('M7 7h11l-3-3M17 17H6l3 3'), function () { lfSwap(e); }],
+    ['Different machine', I('M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12'), function () { lfMachineSheet(e); }],
     [ss ? 'Take out of the superset' : 'Superset with…', I(ss ? 'M9 15l-3 3a3 3 0 0 1-4-4l3-3M15 9l3-3a3 3 0 0 1 4 4l-3 3M4 4l16 16' : 'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1'), function () { if (ss) lfSsToggle(e); else lfSsPick(e); }],
     null,
     ['Move up', I('M12 19V5M6 11l6-6 6 6'), function () { if (lfMoveEx(e, ix - 1)) { buzz(8); lfPaintSession(); } }, ix <= 0],
@@ -7399,6 +7448,37 @@ function lfHowCard(id, name) {
   return c;
 }
 
+/* THE LAST THREE SESSIONS OF ONE LIFT AS A LINE, oldest to newest: one dot a session, at the strength of its best set (weight and reps together), labelled with the set itself. The tag above says what it did against the session before: more weight, more reps, the same, or less. The scale starts below the lowest dot so a small step still shows. */
+function lfLast3(h) {
+  var n = Math.min(3, h.length), H = 200, W = 300, cols = [];
+  var val = function (q) { return q && q.r > 0 ? (+q.w > 0 ? e1rm(+q.w, q.r) : q.r) : -1; };
+  var top = function (x) { var b = null, bv = -1; x.sets.forEach(function (q) { var v = val(q); if (v > bv) { bv = v; b = q; } }); return b; };
+  for (var i = h.length - n; i < h.length; i++) {
+    var b = top(h[i]), pb = i > 0 ? top(h[i - 1]) : null, t = 'First', k = 'is-same';
+    if (pb && b) {
+      var dw = (+b.w || 0) - (+pb.w || 0), dr = b.r - pb.r;
+      if (Math.abs(dw) > 1e-9) { t = (dw > 0 ? '+' : '−') + fmtW(Math.abs(dw)) + ' ' + S.unit; k = dw > 0 ? 'is-up' : 'is-down'; }
+      else if (dr) { t = (dr > 0 ? '+' : '−') + Math.abs(dr) + (Math.abs(dr) === 1 ? ' rep' : ' reps'); k = dr > 0 ? 'is-up' : 'is-down'; }
+      else t = 'Same';
+    }
+    cols.push({ v: val(b), t: t, k: k, set: b ? fmtWS(+b.w || 0) + ' × ' + b.r : '', d: fmtDay(h[i].w.d) });
+  }
+  var vs = cols.map(function (c) { return c.v; }), lo = Math.min.apply(null, vs.filter(function (v) { return v > 0; })), hi = Math.max.apply(null, vs);
+  var y = function (v) { return 52 + (hi > lo ? Math.max(0, (v - lo * 0.9) / (hi - lo * 0.9)) : 0.5) * 70; };
+  var X = function (ix) { return (ix + 0.5) / n * 100; };
+  var box = el('<div class="lf-l3"></div>'), cap = el('<div class="lf-cap lf-gh"></div>'); cap.textContent = 'Last ' + n + (n === 1 ? ' session' : ' sessions'); box.appendChild(cap);
+  var pl = el('<div class="lf-l3-p"></div>');
+  pl.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + cols.map(function (c, ix) { return (X(ix) * W / 100).toFixed(1) + ',' + (H - y(c.v)).toFixed(1); }).join(' ') + '"/></svg>';
+  var put = function (tag, cls, ix, bottom, txt) { var e = el('<' + tag + ' class="lf-l3-' + cls + '"></' + tag + '>'); if (txt !== undefined) e.textContent = txt; e.style.left = X(ix) + '%'; e.style.bottom = bottom + 'px'; pl.appendChild(e); return e; };
+  cols.forEach(function (c, ix) {
+    var yb = y(c.v), d = put('i', 'd', ix, yb); if (ix === cols.length - 1) d.classList.add('is-now');
+    put('b', 'l', ix, yb + 14, c.set);
+    put('em', 't', ix, yb + 36, c.t).classList.add(c.k);
+    put('span', 'x', ix, 8, c.d);
+  });
+  box.appendChild(pl);
+  return box;
+}
 function lfExSheet(id, lite) {
   var ex = exById(id), h = historyFor(id);
   var name = ex ? ex.n : 'Exercise';
@@ -7414,7 +7494,8 @@ function lfExSheet(id, lite) {
   var rl = el('<p class="lf-recd" id="lfRecd"></p>');
   rl.textContent = rc.kind + ' · ' + rc.sets + ' × ' + rc.lo + '–' + rc.hi + ' · ' + rc.rir + ' · rest ' + lfRestTxt({ lo: rc.rlo, hi: rc.rhi });
   if (!lite) { b.appendChild(rl); b.appendChild(lfHowCard(id, name)); }
-  if (h.length > 1) {
+  if (lite) b.appendChild(lfLast3(h));
+  if (h.length > 1 && !lite) {
     var tops = h.slice(-12).map(function (x) { return toDisp(Math.max.apply(null, x.sets.map(function (s) { return e1rm(s.w, s.r); }))); });
     var c = el('<div class="lf-card lf-sec"><div class="lf-lab">Est. 1RM, last ' + tops.length + ' sessions</div><div class="lf-area" style="height:90px"></div></div>');
     var hs = h.slice(-12);
@@ -8660,12 +8741,13 @@ function lfPvOf(id) {
   if (!h.length) return null;
   var wt = h.some(function (x) { return x.sets.some(function (q) { return +q.w > 0 && q.r > 0; }); });
   var pts = h.map(function (x) { return x.sets.reduce(function (a, q) { return Math.max(a, q.r > 0 ? (wt ? e1rm(+q.w || 0, q.r) : q.r) : 0); }, 0); });
+  var bests = h.map(function (x) { var bs = null, bv = -1; x.sets.forEach(function (q) { var v = q.r > 0 ? (wt ? e1rm(+q.w || 0, q.r) : q.r) : -1; if (v > bv) { bv = v; bs = q; } }); return bs; });
   var avg = function (a) { return a.reduce(function (t, v) { return t + v; }, 0) / (a.length || 1); };
   var n = pts.length, best = Math.max.apply(null, pts), since = n - 1 - pts.indexOf(best); /* from the FIRST time the best was reached: a line that stays flat is not a new best each time */
   var now = avg(pts.slice(-3)), then = n >= 6 ? avg(pts.slice(-6, -3)) : avg(pts.slice(0, Math.max(1, n - 3)));
   var chg = then > 0 ? (now - then) / then : 0, win = pts.slice(-8);
   var st = n < 3 ? 'new' : chg >= 0.02 ? 'up' : since >= 4 && chg < 0.01 ? 'stall' : 'hold';
-  return { id: id, n: n, pts: win, st: st, chg: chg, since: since, d: win[win.length - 1] - win[0], wt: wt, last: pts[n - 1], lastD: h[h.length - 1].w.d };
+  return { id: id, n: n, pts: win, st: st, chg: chg, since: since, d: win[win.length - 1] - win[0], wt: wt, last: pts[n - 1], prev: n > 1 ? pts[n - 2] : null, ls: bests[n - 1], ps: n > 1 ? bests[n - 2] : null, lastD: h[h.length - 1].w.d };
 }
 function lfPvSpark(pts) {
   var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), sp = hi - lo || 1, n = pts.length;
@@ -8709,10 +8791,9 @@ function lfProgressSheet() {
     rows.forEach(function (r) {
       var li = el('<button type="button" class="lf-pv-r is-' + r.st + '"><div class="lf-pv-n"><b></b><span></span></div><span class="lf-pv-s"></span><em class="lf-pv-t"></em></button>');
       $('b', li).textContent = exName(r.id);
-      var u = r.wt ? S.unit : 'reps', fig = r.wt ? fmtW(r.last) : Math.round(r.last), sub;
-      if (r.st === 'stall') { var sg = lfStalled(r.id, lfRec(r.id).hi); sub = 'No new best in ' + r.since + ' sessions' + (sg ? ' · deload to ' + fmtW(sg.w) + ' ' + S.unit : ''); }
-      else if (r.st === 'new') sub = r.n + (r.n === 1 ? ' session' : ' sessions') + ' so far';
-      else sub = (r.wt ? 'Est. 1RM ' : 'Best ') + fig + ' ' + u + ' · last ' + Math.min(8, r.n) + ' sessions';
+      var setTxt = function (q) { return q ? fmtWS(+q.w || 0) + ' × ' + q.r : ''; };
+      var vs = r.ps ? (Math.abs(r.last - r.prev) < 1e-9 ? ' · same as before' : (r.last > r.prev ? ' \u00b7 up from ' : ' \u00b7 down from ') + setTxt(r.ps)) : '', sub = 'Last ' + setTxt(r.ls) + vs;
+      if (r.st === 'stall') { var sg = lfStalled(r.id, lfRec(r.id).hi); sub += ' · no new best in ' + r.since + ' sessions' + (sg ? ', deload to ' + fmtW(sg.w) + ' ' + S.unit : ''); }
       $('span', li).textContent = sub;
       $('.lf-pv-s', li).innerHTML = lfPvSpark(r.pts);
       $('.lf-pv-t', li).textContent = r.st === 'new' ? 'New' : (r.chg >= 0 ? '+' : '\u2212') + Math.abs(Math.round(r.chg * 1000) / 10) + '%';
