@@ -706,7 +706,11 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('joining starts a workout with their exercises and set counts, and none of their weights', r.joined && r.joined.n === 'Push day' && JSON.stringify(r.joined.x) === '["Barbell bench press:3"]' && /^\/\/0,\/\/0,\/\/0$/.test(r.joined.w), r.joined);
     /* FINISH ASKS WHEN SETS ARE LEFT: the join above left a workout open with unticked sets */
     await p.waitForTimeout(600);
-    await p.click('#lfFinish'); await p.waitForTimeout(500);
+    /* Finish is in the header menu now, not at the foot of the list */
+    ok('the list ends with no Finish or Discard button, and the header menu carries both', await p.evaluate(() => !document.querySelector('.lf-ss-end') && !document.querySelector('#lfFinish')) && await p.locator('#lfEndMenu').count() === 1);
+    await p.click('#lfEndMenu'); await p.waitForTimeout(300);
+    ok('the menu offers Finish workout and Discard workout', await p.evaluate(() => [...document.querySelectorAll('#lfExMenu .lf-xm-i')].map((x) => x.textContent).join('|') === 'Finish workout|Discard workout'));
+    await p.click('#lfExMenu .lf-xm-i >> nth=0'); await p.waitForTimeout(500);
     const asked = await p.evaluate(() => ({ txt: [...document.querySelectorAll('.lf-sheet')].pop().textContent, still: !!window.__ft.act }));
     ok('Finish with sets unticked asks first, says how many, and has not finished', /Finish this workout\?/.test(asked.txt) && /3 sets are not ticked/.test(asked.txt) && asked.still, asked);
     await p.getByRole('button', { name: 'Keep it', exact: true }).click(); await p.waitForTimeout(500);
