@@ -783,8 +783,7 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-ss-hd { gap: 6px; }
 .lf-ss-hd .lf-ss-name { font-size: 17px; }
 .lf-ss-hd .lf-howto { padding: 0 2px; gap: 4px; }
-.lf-ss-hd .lf-x { width: 36px; margin-right: -6px; }
-.lf-ss-more { display: grid; place-items: center; flex: none; width: 36px; height: 44px; color: var(--dim); }
+.lf-ss-more { display: grid; place-items: center; flex: none; width: 36px; height: 44px; margin-right: -6px; color: var(--dim); }
 .lf-ss-more svg { width: 20px; height: 20px; fill: currentColor; }
 .lf-ss-time { font-variant-numeric: tabular-nums; color: var(--dim); font-size: 13px; font-weight: 600; }
 .lf-session .lf-sh-ft { flex-wrap: wrap; }
@@ -2803,12 +2802,13 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-pv-g button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 2px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; }
 .lf-pv-g button .lf-ic { width: 16px; height: 16px; flex: none; color: var(--dim); transition: transform .2s var(--ease); }
 .lf-pv-g button[aria-expanded="true"] .lf-ic { transform: rotate(180deg); }
-.lf-pv-w { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s var(--ease); }
+/* THE SHUTTER IS ONE SLOW EASE BOTH WAYS: --ease is quick off the mark, which on the way open spends nearly all of the height in the first few frames, so opening read as instant while closing read as slow. This curve is slow at both ends and the same length either way. */
+.lf-pv-w { --pv-t: .6s; display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--pv-t) cubic-bezier(.45, .05, .25, 1); }
 .lf-pv-w.is-open { grid-template-rows: 1fr; }
-.lf-pv-i { min-height: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .25s var(--ease), visibility 0s linear .3s; }
-.lf-pv-w.is-open > .lf-pv-i { visibility: visible; opacity: 1; transition-delay: 0s; }
+.lf-pv-i { min-height: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .35s ease, visibility 0s linear var(--pv-t); }
+.lf-pv-w.is-open > .lf-pv-i { visibility: visible; opacity: 1; transition: opacity .45s ease .12s, visibility 0s; }
 .lf-pv-i > :first-child { margin-top: 2px; } .lf-pv-i > :last-child { margin-bottom: 10px; }
-@media (prefers-reduced-motion: reduce) { .lf-pv-w, .lf-pv-i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lf-pv-w, .lf-pv-i, .lf-pv-w.is-open > .lf-pv-i { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .lf-pv-g button .lf-ic { transition: none; } }
 .lf-pv-g i { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); flex: none; box-shadow: 0 0 6px 1px var(--pc), 0 0 16px 3px color-mix(in srgb, var(--pc) 45%, transparent); }
 .lf-pv-g em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--dim); margin-left: auto; }
@@ -5620,7 +5620,7 @@ function lfOpenSession() {
   if (!act) return;
   if (sessSheet) return;
   lfPbWas = {};
-  var head = el('<div class="lf-ss-hd" style="width:100%"><span class="lf-rec" aria-hidden="true"></span><input class="lf-ss-name" aria-label="Workout name" maxlength="40" /><button type="button" class="lf-howto" id="lfGuide" aria-label="How to use this"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.600v6.800l5.500-3.400z" fill="currentColor"/></svg><span>Guide</span></button><span class="lf-ss-time" id="lfClock"></span><button type="button" class="lf-ss-more" id="lfEndMenu" aria-label="Finish or discard this workout" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button><button type="button" class="lf-x" aria-label="Minimise">' + '<svg class="lf-ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>' + '</button></div>');
+  var head = el('<div class="lf-ss-hd" style="width:100%"><span class="lf-rec" aria-hidden="true"></span><input class="lf-ss-name" aria-label="Workout name" maxlength="40" /><button type="button" class="lf-howto" id="lfGuide" aria-label="How to use this"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.600v6.800l5.500-3.400z" fill="currentColor"/></svg><span>Guide</span></button><span class="lf-ss-time" id="lfClock"></span><button type="button" class="lf-ss-more" id="lfEndMenu" aria-label="Finish or discard this workout" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>');
   $('input', head).value = act.n;
   $('input', head).addEventListener('input', function (e) { act.n = e.target.value.slice(0, 40) || 'Workout'; lfSaveAct(); });
   var body = el('<div><div id="lfExList"></div></div>');
@@ -5641,7 +5641,7 @@ function lfOpenSession() {
   sessSheet = lfSheet({ full: true, head: head, body: body, foot: [frc, rest, finBar], cls: 'lf-session', title: 'Workout',
     onClose: function () { sessSheet = null; clearInterval(tick); lfRender(); } });
   lfFrLiveChip();
-  $('.lf-x', head).addEventListener('click', function () { sessSheet && sessSheet.close(); });
+  /* NO MINIMISE ARROW IN THE HEADER: the handle above it is dragged down to put the workout away, and Escape does the same. */
   var discardAsk = function () {
     lfAsk('Discard this workout?', 'Every set logged in it goes, and there is no way back.', 'Discard', function () {
       act = null; lfLockStop(); lfSaveAct(); if (sessSheet) sessSheet.close(true); sessSheet = null; clearInterval(tick); lfRender();
