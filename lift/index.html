@@ -1049,6 +1049,8 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
   .fr-live-b .fr-since { display: none; }
   .lf-pgr { gap: 8px; padding: 12px; }
   .lf-pgr-w { gap: 3px; }
+  .lf-pv-r { grid-template-columns: minmax(0, 1fr) 44px auto; gap: 8px; }
+  .lf-pv-s svg { width: 44px; }
   .lf-pgr-t { white-space: normal; overflow: visible; line-height: 1.25; }
 }
 .fr-row .fr-live::before { background: var(--rc); animation-name: fr-live-c; }
@@ -2770,6 +2772,33 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-sp button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 .lf-qa { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0 4px; }
 .lf-qa-t { display: grid; justify-items: start; align-content: space-between; gap: 18px; padding: 14px 16px; min-height: 92px; border-radius: 22px; background: var(--card); color: var(--ink); font: inherit; text-align: left; }
+.lf-pvc .lf-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.lf-pvc .lf-hd .lf-ic { width: 16px; height: 16px; color: var(--dim); flex: none; }
+.lf-pvc-s { margin: 10px 0 0; font-size: 13px; font-weight: 400; line-height: 1.3; color: var(--dim); text-align: left; }
+.lf-pvb { display: flex; gap: 3px; height: 8px; }
+.lf-pvb i { display: block; border-radius: 4px; min-width: 0; }
+.lf-pvb .is-up { background: var(--good); } .lf-pvb .is-hold { background: color-mix(in srgb, var(--ink) 22%, transparent); } .lf-pvb .is-stall { background: #f5a524; }
+:root[data-mode="light"] .lf-pvb .is-stall { background: #b45309; }
+.lf-pv-r { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 16px; background: var(--card); color: var(--ink); text-align: left; font: inherit; --pc: var(--dim); }
+.lf-pv-r + .lf-pv-r { margin-top: 8px; }
+.lf-pv-g { margin: 6px 0 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; --pc: color-mix(in srgb, var(--ink) 55%, transparent); }
+.lf-pv-g button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 2px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; }
+.lf-pv-g button .lf-ic { width: 16px; height: 16px; flex: none; color: var(--dim); transition: transform .2s var(--ease); }
+.lf-pv-g button[aria-expanded="true"] .lf-ic { transform: rotate(180deg); }
+.lf-pv-w { padding: 2px 0 10px; }
+@media (prefers-reduced-motion: reduce) { .lf-pv-g button .lf-ic { transition: none; } }
+.lf-pv-g i { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); flex: none; box-shadow: 0 0 6px 1px var(--pc), 0 0 16px 3px color-mix(in srgb, var(--pc) 45%, transparent); }
+.lf-pv-g em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--dim); margin-left: auto; }
+.lf-pv-g em + .lf-ic { margin-left: 2px; }
+.lf-pv-g.is-up { --pc: var(--good); } .lf-pv-g.is-stall { --pc: #f5a524; }
+:root[data-mode="light"] .lf-pv-g.is-stall { --pc: #b45309; }
+.lf-pv-r.is-up { --pc: var(--good); } .lf-pv-r.is-stall { --pc: #f5a524; }
+:root[data-mode="light"] .lf-pv-r.is-stall { --pc: #b45309; }
+.lf-pv-n { min-width: 0; }
+.lf-pv-n b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-pv-n span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 12px; line-height: 1.25; color: var(--dim); margin-top: 2px; overflow: hidden; }
+.lf-pv-s svg { width: 64px; height: 24px; display: block; fill: none; stroke: var(--pc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.lf-pv-t { font-style: normal; font-size: 11px; font-weight: 700; line-height: 18px; padding: 0 8px; border-radius: 999px; color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); white-space: nowrap; }
 .lf-qa-t i { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .lf-qa-t svg { width: 20px; height: 20px; fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* on the light face the pastel marks wash out against white, so each takes a deeper twin of its own colour on a faint tint of it */
@@ -4328,6 +4357,7 @@ function lfRenderHome() {
   /* THE HOME SCREEN IS NEVER COLLAPSIBLE: everything is on it, and it is made roomier rather than shorter. Each card is larger, so a screen holds fewer of them and none of it reads as a wall. */
   root.appendChild(lfStatRow());
   root.appendChild(lfGridCard());
+  var pvc = lfPvCard(); if (pvc) root.appendChild(pvc);
   /* NO SETS UNTIL THERE IS A SPLIT: a first install has nothing to count against, so the weekly targets only appear once the first split is made */
   if (!lfNew()) root.appendChild(lfLegCard());
   var r = el('<div class="lf-row"></div>'); r.appendChild(lfVolCard()); r.appendChild(lfWeekCard()); setTimeout(lfWeekDone, 0);
@@ -7369,19 +7399,21 @@ function lfHowCard(id, name) {
   return c;
 }
 
-function lfExSheet(id) {
+function lfExSheet(id, lite) {
   var ex = exById(id), h = historyFor(id);
   var name = ex ? ex.n : 'Exercise';
   if (!ex && h.length) h[h.length - 1].w.x.forEach(function (e) { if (e.id === id && e.n) name = e.n; });
   var b = el('<div></div>');
   var best = null, bestE = 0;
   h.forEach(function (x) { x.sets.forEach(function (s) { var e = e1rm(s.w, s.r); if (e > bestE) { bestE = e; best = s; } }); });
-  b.appendChild(lfSum([[best ? fmtWS(best.w) + '×' + best.r : '—', 'best set'], [bestE ? fmtW(bestE) : '—', 'est. 1RM ' + S.unit], [h.length, 'sessions']]));
+  /* OPENED FROM PROGRESS (lite): the best set, the estimated one-rep max and the last twelve sessions drawn, and nothing else. */
+  var sumRows = [[best ? fmtWS(best.w) + '×' + best.r : '—', 'best set'], [bestE ? fmtW(bestE) : '—', 'est. 1RM ' + S.unit]];
+  if (!lite) sumRows.push([h.length, 'sessions']);
+  b.appendChild(lfSum(sumRows));
   var rc = lfRec(id);
   var rl = el('<p class="lf-recd" id="lfRecd"></p>');
   rl.textContent = rc.kind + ' · ' + rc.sets + ' × ' + rc.lo + '–' + rc.hi + ' · ' + rc.rir + ' · rest ' + lfRestTxt({ lo: rc.rlo, hi: rc.rhi });
-  b.appendChild(rl);
-  b.appendChild(lfHowCard(id, name));
+  if (!lite) { b.appendChild(rl); b.appendChild(lfHowCard(id, name)); }
   if (h.length > 1) {
     var tops = h.slice(-12).map(function (x) { return toDisp(Math.max.apply(null, x.sets.map(function (s) { return e1rm(s.w, s.r); }))); });
     var c = el('<div class="lf-card lf-sec"><div class="lf-lab">Est. 1RM, last ' + tops.length + ' sessions</div><div class="lf-area" style="height:90px"></div></div>');
@@ -7398,9 +7430,9 @@ function lfExSheet(id) {
     $('span', li).textContent = x.sets.map(function (s) { return fmtWS(s.w) + '×' + s.r; }).join('  ·  ');
     list.appendChild(li);
   });
-  b.appendChild(list);
+  if (!lite) b.appendChild(list);
   var foot = null;
-  if (ex && S.ex.indexOf(ex) >= 0) {
+  if (!lite && ex && S.ex.indexOf(ex) >= 0) {
     var ed = el('<button type="button" class="lf-btn is-full">Edit</button>');
     ed.addEventListener('click', function () { lfExForm(ex, function () { s.close(true); lfExSheet(id); }); });
     foot = [ed];
@@ -7408,7 +7440,7 @@ function lfExSheet(id) {
   /* LOGGED UNDER THE WRONG ONE: every set of this exercise, from every
      workout and the one in progress, moves to the one you pick. */
   var inAct = act && act.x.some(function (e) { return e.id === id; });
-  if (h.length || inAct) {
+  if (!lite && (h.length || inAct)) {
     var mv = el('<button type="button" class="lf-btn is-full" id="lfMoveHist">Move history</button>');
     mv.addEventListener('click', function () {
       lfPicker(function (to) {
@@ -8392,6 +8424,7 @@ function lfRenderLib() {
   /* QUICK ACTIONS: the four things you do from here, each a block with its own mark. The library is one of them, so the screen no longer ends in a wall of exercises. Apple Health is only drawn where Health is signed in. */
   var QA = [['lfLibOpen', 'Exercise library', '#e6f27a', '<path d="M6 8v8M3.5 10v4M18 8v8M20.5 10v4M6 12h12"/>', function () { lfLibSheet(); }],
     ['lfPlansOpen', 'Training plans', '#ffcf70', '<rect x="3.500" y="7" width="11" height="14" rx="2.500"/><path d="M8 4h9.500a3 3 0 0 1 3 3v10M7 12h4M7 16h4"/>', lfPlansSheet],
+    ['lfTrendOpen', 'Progress', '#8fe3ff', '<path d="M4 17l5-5 4 4 7-8M15 8h5v5"/>', function () { lfProgressSheet(); }],
     ['lfNewSplit', 'Create split', '#7ff0b4', '<path d="M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18 14l.8 2.200L21 17l-2.200.8L18 20l-.8-2.200L15 17l2.200-.8z"/>', function () { lfSplitForm(null); }]];
   if (!newU && !window.__lfInline) QA.unshift(['lfSplitOpen', 'Your split', '#9ad0ff', lfPgIc(lfProg().ic), lfSplitSheet, lfProg().n]);
   if (!newU) QA.push(['lfProgMg', 'Manage splits', '#f08ad6', '<rect x="5" y="4" width="14" height="16" rx="2.500"/><path d="M9 9h6M9 13h6M9 17h3"/>', lfProgManage]);
@@ -8400,7 +8433,7 @@ function lfRenderLib() {
   var prevQ = ['lfPrevOpen', 'Previous workouts', '#c9b6ff', '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', lfPrevSheet];
   QA.push(prevQ);
   /* splits first (Create, Manage), then the plans and the library, then Apple Health and Previous workouts, each pair with the first on the left; a stable sort so the rest keep their order */
-  var QO = { lfSplitOpen: 0, lfNewSplit: 1, lfProgMg: 2, lfPlansOpen: 3, lfLibOpen: 4, lfHealthQa: 5, lfPrevOpen: 6 };
+  var QO = { lfSplitOpen: 0, lfNewSplit: 1, lfProgMg: 2, lfPlansOpen: 3, lfLibOpen: 4, lfTrendOpen: 4.5, lfHealthQa: 5, lfPrevOpen: 6 };
   QA = QA.map(function (q, ix) { return [q, ix]; }).sort(function (a, b) { var x = QO[a[0][0]], y = QO[b[0][0]]; x = x === undefined ? 7 : x; y = y === undefined ? 7 : y; return x - y || a[1] - b[1]; }).map(function (z) { return z[0]; });
   var lastPair = -1; QA.forEach(function (q, ix) { if (!q[5]) lastPair = ix; });
   var qg = el('<div class="lf-qa"></div>');
@@ -8620,6 +8653,76 @@ function lfRenderCal() {
   /* the list of every workout lives on Exercises now, as the Previous workouts block */
 }
 /* PREVIOUS WORKOUTS: every one you have logged, newest first, in a sheet opened from Exercises. */
+/* ═══════════ PROGRESS: is each lift going up, holding, or stuck ═══════════
+   One strength figure per session (the best estimated one-rep max, or the most reps on a bodyweight lift), read three sessions against the three before. Up is a real rise, stalled is no new best in four sessions with no rise, everything else holds, and under three sessions is too new to call. Only lifts trained in the last 75 days are listed: a lift you dropped is not stuck. */
+function lfPvOf(id) {
+  var h = historyFor(id).filter(function (x) { return x.sets.some(function (q) { return q.r > 0; }); });
+  if (!h.length) return null;
+  var wt = h.some(function (x) { return x.sets.some(function (q) { return +q.w > 0 && q.r > 0; }); });
+  var pts = h.map(function (x) { return x.sets.reduce(function (a, q) { return Math.max(a, q.r > 0 ? (wt ? e1rm(+q.w || 0, q.r) : q.r) : 0); }, 0); });
+  var avg = function (a) { return a.reduce(function (t, v) { return t + v; }, 0) / (a.length || 1); };
+  var n = pts.length, best = Math.max.apply(null, pts), since = n - 1 - pts.indexOf(best); /* from the FIRST time the best was reached: a line that stays flat is not a new best each time */
+  var now = avg(pts.slice(-3)), then = n >= 6 ? avg(pts.slice(-6, -3)) : avg(pts.slice(0, Math.max(1, n - 3)));
+  var chg = then > 0 ? (now - then) / then : 0, win = pts.slice(-8);
+  var st = n < 3 ? 'new' : chg >= 0.02 ? 'up' : since >= 4 && chg < 0.01 ? 'stall' : 'hold';
+  return { id: id, n: n, pts: win, st: st, chg: chg, since: since, d: win[win.length - 1] - win[0], wt: wt, last: pts[n - 1], lastD: h[h.length - 1].w.d };
+}
+function lfPvSpark(pts) {
+  var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), sp = hi - lo || 1, n = pts.length;
+  var d = pts.map(function (v, i) { return (n === 1 ? 32 : i / (n - 1) * 64).toFixed(1) + ',' + (22 - (hi === lo ? 11 : (v - lo) / sp * 20)).toFixed(1); }).join(' ');
+  return '<svg viewBox="0 -1 64 26" aria-hidden="true"><polyline points="' + d + '"/></svg>';
+}
+function lfPvList() {
+  var cut = ymd(new Date(Date.now() - 75 * 864e5)), seen = {}, list = [];
+  S.wo.forEach(function (w) { w.x.forEach(function (e) { seen[e.id] = 1; }); });
+  Object.keys(seen).forEach(function (id) { var r = lfPvOf(id); if (r && r.lastD >= cut) list.push(r); });
+  return list;
+}
+/* THE HOME CARD: the three counts and which lifts are stuck, one press from the whole list. Not drawn until at least one lift has enough sessions to be called. */
+/* THE HOME CARD: one bar split into going up, holding and stuck, and one sentence naming what is stuck. Not drawn until at least one lift has enough sessions to be called. */
+function lfPvCard() {
+  var list = lfPvList(), cnt = { up: 0, hold: 0, stall: 0, 'new': 0 };
+  list.forEach(function (r) { cnt[r.st]++; });
+  if (cnt.up + cnt.hold + cnt.stall === 0) return null;
+  var b = el('<button type="button" class="lf-card lf-tap lf-pvc"><div class="lf-hd"><span class="lf-lab">Progress</span>' + IC.chev + '</div><div class="lf-pvb"><i class="is-up"></i><i class="is-hold"></i><i class="is-stall"></i></div><p class="lf-pvc-s">See how every lift is progressing</p></button>');
+  var bi = $$('.lf-pvb i', b); bi[0].style.flex = cnt.up; bi[1].style.flex = cnt.hold; bi[2].style.flex = cnt.stall;
+  b.id = 'lfPvCard';
+  b.setAttribute('aria-label', 'Progress: ' + cnt.up + ' going up, ' + cnt.hold + ' holding, ' + cnt.stall + ' stuck. See every lift');
+  b.addEventListener('click', lfProgressSheet);
+  return b;
+}
+function lfProgressSheet() {
+  var list = lfPvList();
+  var G = [['up', 'Going up'], ['stall', 'Stuck'], ['hold', 'Holding'], ['new', 'Too new to tell']], cnt = {};
+  list.forEach(function (r) { cnt[r.st] = (cnt[r.st] || 0) + 1; });
+  var b = el('<div></div>');
+  if (!list.length) { b = el('<div class="lf-empty"><b>Nothing to read yet</b>Log a few workouts and each lift shows whether it is going up.</div>'); lfSheet({ title: 'Progress', body: b, key: 'pv' }); return; }
+  b.appendChild(lfSum([[cnt.up || 0, 'going up'], [cnt.stall || 0, 'stuck'], [cnt.hold || 0, 'holding']]));
+  G.forEach(function (g) {
+    var rows = list.filter(function (r) { return r.st === g[0]; }).sort(function (a, c) { return g[0] === 'up' ? c.chg - a.chg : g[0] === 'stall' ? c.since - a.since : c.n - a.n; });
+    if (!rows.length) return;
+    /* A FOLDING HEADING: a button inside the h3, shut every time the sheet opens (what is open is not remembered, so leaving the page folds it). */
+    var hd = el('<h3 class="lf-pv-g is-' + g[0] + '"><button type="button" aria-expanded="false" aria-controls="lfPvG' + g[0] + '"><i aria-hidden="true"></i><span></span><em></em><svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>');
+    $('span', hd).textContent = g[1]; $('em', hd).textContent = rows.length; b.appendChild(hd);
+    var wrap = el('<div class="lf-pv-w" id="lfPvG' + g[0] + '" hidden></div>'); b.appendChild(wrap);
+    $('button', hd).addEventListener('click', function (ev) { var on = wrap.hidden; wrap.hidden = !on; ev.currentTarget.setAttribute('aria-expanded', on ? 'true' : 'false'); });
+    rows.forEach(function (r) {
+      var li = el('<button type="button" class="lf-pv-r is-' + r.st + '"><div class="lf-pv-n"><b></b><span></span></div><span class="lf-pv-s"></span><em class="lf-pv-t"></em></button>');
+      $('b', li).textContent = exName(r.id);
+      var u = r.wt ? S.unit : 'reps', fig = r.wt ? fmtW(r.last) : Math.round(r.last), sub;
+      if (r.st === 'stall') { var sg = lfStalled(r.id, lfRec(r.id).hi); sub = 'No new best in ' + r.since + ' sessions' + (sg ? ' · deload to ' + fmtW(sg.w) + ' ' + S.unit : ''); }
+      else if (r.st === 'new') sub = r.n + (r.n === 1 ? ' session' : ' sessions') + ' so far';
+      else sub = (r.wt ? 'Est. 1RM ' : 'Best ') + fig + ' ' + u + ' · last ' + Math.min(8, r.n) + ' sessions';
+      $('span', li).textContent = sub;
+      $('.lf-pv-s', li).innerHTML = lfPvSpark(r.pts);
+      $('.lf-pv-t', li).textContent = r.st === 'new' ? 'New' : (r.chg >= 0 ? '+' : '\u2212') + Math.abs(Math.round(r.chg * 1000) / 10) + '%';
+      li.setAttribute('aria-label', exName(r.id) + ': ' + g[1].toLowerCase() + ', ' + sub);
+      li.addEventListener('click', function () { lfExSheet(r.id, true); });
+      wrap.appendChild(li);
+    });
+  });
+  lfSheet({ title: 'Progress', body: b, key: 'pv' });
+}
 function lfPrevSheet() {
   var b = el('<div class="lf-card" style="padding:4px 16px"><div class="lf-list"></div></div>');
   S.wo.slice().sort(function (a, c) { return a.d === c.d ? c.s - a.s : (a.d < c.d ? 1 : -1); }).forEach(function (w) { $('.lf-list', b).appendChild(lfWoRow(w)); });
