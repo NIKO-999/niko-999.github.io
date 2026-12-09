@@ -2777,17 +2777,17 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-pvc-s { margin: 10px 0 0; font-size: 13px; font-weight: 400; line-height: 1.3; color: var(--dim); text-align: left; }
 .lf-pvb { display: flex; gap: 3px; height: 8px; }
 .lf-pvb i { display: block; border-radius: 4px; min-width: 0; }
-.lf-pvb .is-up { background: var(--good); } .lf-pvb .is-hold { background: color-mix(in srgb, var(--ink) 22%, transparent); } .lf-pvb .is-stall { background: #f5a524; }
+.lf-pvb .is-up { background: var(--log); } .lf-pvb .is-hold { background: color-mix(in srgb, var(--ink) 22%, transparent); } .lf-pvb .is-stall { background: #f5a524; }
 :root[data-mode="light"] .lf-pvb .is-stall { background: #b45309; }
 .lf-l3 { margin-top: 14px; }
 .lf-l3 .lf-cap { margin: 0 2px 8px; }
 .lf-l3-p { position: relative; height: 200px; border-radius: 16px; background: var(--card); overflow: hidden; }
 .lf-l3-p svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lf-l3-p polyline { fill: none; stroke: color-mix(in srgb, var(--ink) 70%, transparent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.lf-l3-p polyline { fill: none; stroke: color-mix(in srgb, var(--log) 75%, transparent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .lf-l3-d { position: absolute; border-radius: 50%; transform: translate(-50%, 50%); background: color-mix(in srgb, var(--ink) 45%, var(--card)); }
 .lf-l3-d { width: 14px; height: 14px; }
-.lf-l3-d.is-now { background: var(--ink); }
-.lf-l3-d.is-now { box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 22%, transparent); }
+.lf-l3-d.is-now { background: var(--log); }
+.lf-l3-d.is-now { box-shadow: 0 0 0 5px color-mix(in srgb, var(--log) 28%, transparent), 0 0 14px 2px color-mix(in srgb, var(--log) 45%, transparent); }
 .lf-l3-l, .lf-l3-t, .lf-l3-x { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .lf-l3-l { font-size: 14px; font-weight: 700; line-height: 1.2; }
 .lf-l3-x { font-size: 11px; color: var(--dim); }
@@ -2799,16 +2799,21 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-mc .lf-li[aria-pressed="true"] .lf-mc-g { background: var(--ink); color: var(--on-ink); }
 .lf-pv-r { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 16px; background: var(--card); color: var(--ink); text-align: left; font: inherit; --pc: var(--dim); }
 .lf-pv-r + .lf-pv-r { margin-top: 8px; }
-.lf-pv-g { margin: 6px 0 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; --pc: color-mix(in srgb, var(--ink) 55%, transparent); }
+.lf-pv-g { margin: 6px 0 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; --pc: color-mix(in srgb, var(--log) 50%, transparent); }
 .lf-pv-g button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 2px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; }
 .lf-pv-g button .lf-ic { width: 16px; height: 16px; flex: none; color: var(--dim); transition: transform .2s var(--ease); }
 .lf-pv-g button[aria-expanded="true"] .lf-ic { transform: rotate(180deg); }
-.lf-pv-w { padding: 2px 0 10px; }
+.lf-pv-w { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s var(--ease); }
+.lf-pv-w.is-open { grid-template-rows: 1fr; }
+.lf-pv-i { min-height: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .25s var(--ease), visibility 0s linear .3s; }
+.lf-pv-w.is-open > .lf-pv-i { visibility: visible; opacity: 1; transition-delay: 0s; }
+.lf-pv-i > :first-child { margin-top: 2px; } .lf-pv-i > :last-child { margin-bottom: 10px; }
+@media (prefers-reduced-motion: reduce) { .lf-pv-w, .lf-pv-i { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .lf-pv-g button .lf-ic { transition: none; } }
 .lf-pv-g i { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); flex: none; box-shadow: 0 0 6px 1px var(--pc), 0 0 16px 3px color-mix(in srgb, var(--pc) 45%, transparent); }
 .lf-pv-g em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--dim); margin-left: auto; }
 .lf-pv-g em + .lf-ic { margin-left: 2px; }
-.lf-pv-g.is-up { --pc: var(--good); } .lf-pv-g.is-stall { --pc: #f5a524; }
+.lf-pv-g.is-up { --pc: var(--log); } .lf-pv-g.is-stall { --pc: #f5a524; }
 :root[data-mode="light"] .lf-pv-g.is-stall { --pc: #b45309; }
 .lf-pv-r.is-up { --pc: var(--good); } .lf-pv-r.is-stall { --pc: #f5a524; }
 :root[data-mode="light"] .lf-pv-r.is-stall { --pc: #b45309; }
@@ -4383,9 +4388,6 @@ function lfRenderHome() {
   if (!lfNew()) root.appendChild(lfLegCard());
   var r = el('<div class="lf-row"></div>'); r.appendChild(lfVolCard()); r.appendChild(lfWeekCard()); setTimeout(lfWeekDone, 0);
   root.appendChild(r);
-  var lw = lfLastWeekBtn(); if (lw) root.appendChild(lw);
-  var lm = lfLastMonthBtn(); if (lm) root.appendChild(lm);
-  var tm = lfThisMonthBtn(); if (tm) root.appendChild(tm);
 }
 
 /* LAST WEEK, AGAIN. The week in review comes up once and was then gone for
@@ -4393,13 +4395,6 @@ function lfRenderHome() {
    week just finished. When the next one finishes it takes its place, and
    the older one is not offered anywhere. A week with no workout has none. */
 function lfLastWeekOf() { var k = lfWeekKey(), m = k ? parseYmd(k) : addDays(monday(today()), -7); return windowStats(m, addDays(m, 6)).wo ? m : null; }
-function lfLastWeekBtn() {
-  var m = lfLastWeekOf(); if (!m) return null;
-  var e = addDays(m, 6), b = el('<button type="button" class="lf-card lf-tap lf-lw" id="lfLastWeek"><span class="lf-lab">Last week in review</span><b></b>' + IC.chev + '</button>');
-  $('b', b).textContent = m.getDate() + (m.getMonth() !== e.getMonth() ? ' ' + MON[m.getMonth()].slice(0, 3) : '') + '\u2013' + e.getDate() + ' ' + MON[e.getMonth()].slice(0, 3);
-  b.addEventListener('click', function () { var mm = lfLastWeekOf(); if (mm) lfWeekSheet(mm); });
-  return b;
-}
 
 /* The four ways a choice day can go, as one press each. */
 function lfChoiceGrid(after) {
@@ -7148,21 +7143,6 @@ function lfMonthSheet(m) {
   buzz(12);
 }
 /* THIS MONTH SO FAR: the same wrap on the month you are in, so you can watch it before the month is over */
-function lfThisMonthBtn() {
-  var t = today(), m = new Date(t.getFullYear(), t.getMonth(), 1); if (!lfMonthHas(m)) return null;
-  var b = el('<button type="button" class="lf-card lf-tap lf-lw" id="lfThisMonth"><span class="lf-lab">This month so far</span><b></b>' + IC.chev + '</button>');
-  $('b', b).textContent = MON[m.getMonth()];
-  b.addEventListener('click', function () { lfMonthSheet(m); });
-  return b;
-}
-function lfLastMonthBtn() {
-  var m = lfLastMonth(); if (!lfMonthHas(m)) return null;
-  var b = el('<button type="button" class="lf-card lf-tap lf-lw" id="lfLastMonth"><span class="lf-lab">Last month in review</span><b></b>' + IC.chev + '</button>');
-  $('b', b).textContent = MON[m.getMonth()];
-  b.addEventListener('click', function () { var mm = lfLastMonth(); if (lfMonthHas(mm)) lfMonthSheet(mm); });
-  return b;
-}
-
 /* ═══════════ THE WEEK IN REVIEW ═══════════
    The finish screen, for a whole week, a size up: it comes once a week,
    from Sunday at eight in the evening, or straight after a workout done
@@ -8510,11 +8490,15 @@ function lfRenderLib() {
   if (!newU && !window.__lfInline) QA.unshift(['lfSplitOpen', 'Your split', '#9ad0ff', lfPgIc(lfProg().ic), lfSplitSheet, lfProg().n]);
   if (!newU) QA.push(['lfProgMg', 'Manage splits', '#f08ad6', '<rect x="5" y="4" width="14" height="16" rx="2.500"/><path d="M9 9h6M9 13h6M9 17h3"/>', lfProgManage]);
   if (LF_WGT && LF_WGT.healthReadAuth && lfCaps.health) QA.push(['lfHealthQa', 'Apple Health', '#ff7a8a', HK_IC.heart, lfHealthSheet]);
-  /* PREVIOUS WORKOUTS closes the screen: a small block with no count, paired with Apple Health when Health is on; it runs full width only when it is the odd one out. */
+  /* UNDER THE LIBRARY: the two reviews side by side, then Previous workouts and Progress, and Apple Health last when it is on. Whichever tile is the odd one out runs full width. */
   var prevQ = ['lfPrevOpen', 'Previous workouts', '#c9b6ff', '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', lfPrevSheet];
+  /* THE TWO REVIEWS live here, with the plans and the library, each with its own tile: only a week or a month that has something in it is offered */
+  var lwk = lfLastWeekOf(), lmo = lfLastMonth();
+  if (lwk) QA.push(['lfLastWeek', 'Last week', '#ffb38a', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8 14h2M12 14h2M8 17h2"/>', function () { var mm = lfLastWeekOf(); if (mm) lfWeekSheet(mm); }]);
+  if (lfMonthHas(lmo)) QA.push(['lfLastMonth', 'Last month', '#b8e986', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01"/>', function () { var mm = lfLastMonth(); if (lfMonthHas(mm)) lfMonthSheet(mm); }]);
   QA.push(prevQ);
-  /* splits first (Create, Manage), then the plans and the library, then Apple Health and Previous workouts, each pair with the first on the left; a stable sort so the rest keep their order */
-  var QO = { lfSplitOpen: 0, lfNewSplit: 1, lfProgMg: 2, lfPlansOpen: 3, lfLibOpen: 4, lfTrendOpen: 4.5, lfHealthQa: 5, lfPrevOpen: 6 };
+  /* splits first (Create, Manage), then the plans and the library, then the two reviews, Previous workouts and Progress, and Apple Health; a stable sort so the rest keep their order */
+  var QO = { lfSplitOpen: 0, lfNewSplit: 1, lfProgMg: 2, lfPlansOpen: 3, lfLibOpen: 4, lfLastWeek: 4.5, lfLastMonth: 4.6, lfPrevOpen: 4.7, lfTrendOpen: 4.8, lfHealthQa: 5 };
   QA = QA.map(function (q, ix) { return [q, ix]; }).sort(function (a, b) { var x = QO[a[0][0]], y = QO[b[0][0]]; x = x === undefined ? 7 : x; y = y === undefined ? 7 : y; return x - y || a[1] - b[1]; }).map(function (z) { return z[0]; });
   var lastPair = -1; QA.forEach(function (q, ix) { if (!q[5]) lastPair = ix; });
   var qg = el('<div class="lf-qa"></div>');
@@ -8786,8 +8770,10 @@ function lfProgressSheet() {
     /* A FOLDING HEADING: a button inside the h3, shut every time the sheet opens (what is open is not remembered, so leaving the page folds it). */
     var hd = el('<h3 class="lf-pv-g is-' + g[0] + '"><button type="button" aria-expanded="false" aria-controls="lfPvG' + g[0] + '"><i aria-hidden="true"></i><span></span><em></em><svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>');
     $('span', hd).textContent = g[1]; $('em', hd).textContent = rows.length; b.appendChild(hd);
-    var wrap = el('<div class="lf-pv-w" id="lfPvG' + g[0] + '" hidden></div>'); b.appendChild(wrap);
-    $('button', hd).addEventListener('click', function (ev) { var on = wrap.hidden; wrap.hidden = !on; ev.currentTarget.setAttribute('aria-expanded', on ? 'true' : 'false'); });
+    /* THE SHUTTER: the rows slide open and shut over a quarter of a second, the height eased by a grid track going from nothing to its content. Shut, the rows are inert so a keyboard never lands on one. */
+    var wrap = el('<div class="lf-pv-w" id="lfPvG' + g[0] + '"><div class="lf-pv-i" inert></div></div>'); b.appendChild(wrap);
+    var inner = $('.lf-pv-i', wrap);
+    $('button', hd).addEventListener('click', function (ev) { var on = !wrap.classList.contains('is-open'); wrap.classList.toggle('is-open', on); inner.inert = !on; ev.currentTarget.setAttribute('aria-expanded', on ? 'true' : 'false'); });
     rows.forEach(function (r) {
       var li = el('<button type="button" class="lf-pv-r is-' + r.st + '"><div class="lf-pv-n"><b></b><span></span></div><span class="lf-pv-s"></span><em class="lf-pv-t"></em></button>');
       $('b', li).textContent = exName(r.id);
@@ -8799,7 +8785,7 @@ function lfProgressSheet() {
       $('.lf-pv-t', li).textContent = r.st === 'new' ? 'New' : (r.chg >= 0 ? '+' : '\u2212') + Math.abs(Math.round(r.chg * 1000) / 10) + '%';
       li.setAttribute('aria-label', exName(r.id) + ': ' + g[1].toLowerCase() + ', ' + sub);
       li.addEventListener('click', function () { lfExSheet(r.id, true); });
-      wrap.appendChild(li);
+      inner.appendChild(li);
     });
   });
   lfSheet({ title: 'Progress', body: b, key: 'pv' });
