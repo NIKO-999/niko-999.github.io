@@ -434,6 +434,7 @@ svg { display: block; }
   display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 10px; border-radius: 20px; background: var(--card); color: var(--ink); overflow: hidden;
   box-shadow: 0 14px 40px var(--shade), 0 0 0 1px color-mix(in srgb, var(--log) 40%, transparent), 0 0 30px color-mix(in srgb, var(--log) 30%, transparent); transition: opacity .3s, transform .45s cubic-bezier(.3, 1.4, .5, 1); }
 .lf-wkdone.is-up { opacity: 1; transform: translate(-50%, 0) scale(1); }
+body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-wkdone::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%); transform: translateX(-100%); }
 .lf-wkdone.is-up::after { animation: lf-sweep 1.2s .3s var(--ease) forwards; }
 .lf-wkd-ic { width: 36px; height: 36px; border-radius: 50%; background: var(--log-g, var(--log)); color: var(--on-log); display: grid; place-items: center; flex: none; }
@@ -648,6 +649,7 @@ svg { display: block; }
 .lf-pill { min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--card2); color: var(--dim); font-size: 13px; font-weight: 500; position: relative; }
 .lf-pill::before { content: ''; position: absolute; inset: -4px 0; }
 .lf-pill[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.lf-pill.is-main[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card, #000), 0 0 0 3.5px color-mix(in srgb, var(--ink) 55%, transparent); }
 
 .lf-seg { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); background: var(--card); border-radius: 999px; padding: 3px; }
 .lf-seg button { height: 38px; border-radius: 999px; color: var(--dim); font-weight: 600; font-size: 13px; position: relative; }
@@ -838,7 +840,7 @@ svg { display: block; }
 /* drawn small, pressed at the usual 44 */
 .lf-more::before { content: ''; position: absolute; inset: -8px; }
 .lf-more svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.lf-ex-sum { display: none; font-size: 12px; color: var(--dim); margin: -6px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lf-ex-sum { display: none; font-size: 12px; color: var(--dim); margin: -2px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lf-ex.is-fold { cursor: pointer; padding: 4px 14px; border-radius: 16px; }
 .lf-ex.is-fold .lf-ex-sum:not(:empty) { display: block; }
 .lf-ex.is-fold > :not(.lf-ex-hd):not(.lf-ex-sum) { display: none; }
@@ -1038,6 +1040,17 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 #frRings .fr-live::before { background: var(--rc); animation-name: fr-live-c; }
 /* on a friend's row it is THEIR colour: --good is the page's, which is yours */
 .fr-row .fr-live, .fr-row .fr-live-b { color: var(--rc); }
+/* PHONES UNDER 360 WIDE: a collapsed card's two-line name, the friends legend and the weekly goal all had to give something. The since-time goes before a name does. */
+@media (max-width: 359px) {
+  .lf-ex.is-fold .lf-ex-sum { margin-top: 2px; }
+  .fr-top { gap: 10px; }
+  .fr-top .fr-rg-w > svg { width: 112px; height: 112px; }
+  .fr-lg-r { font-size: 13px; gap: 6px; }
+  .fr-live-b .fr-since { display: none; }
+  .lf-pgr { gap: 8px; padding: 12px; }
+  .lf-pgr-w { gap: 3px; }
+  .lf-pgr-t { white-space: normal; overflow: visible; line-height: 1.25; }
+}
 .fr-row .fr-live::before { background: var(--rc); animation-name: fr-live-c; }
 @keyframes fr-live-c { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rc) 60%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
 .fr-bg { display: flex; gap: 2px; }
@@ -1100,6 +1113,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 @media (prefers-reduced-motion: reduce) { [data-acc-g][data-acc-g] *, [data-acc-g][data-acc-g] .lf-wh-m::after, .lf-th i { animation-name: none !important; } }
 .lf-quiet { display: block; margin: 8px auto 0; }
 .lf-quiet:disabled { opacity: .35; }
+.lf-quiet[hidden] { display: none; }
 .lf-wh-cap { margin: 10px 0 0; text-align: center; font-size: 14px; font-weight: 700; color: var(--dim); }
 .lf-swg[hidden], .lf-thg[hidden] { display: none; }
 .lf-pal { margin: 14px 0 12px; }
@@ -1131,7 +1145,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-frlive[hidden] { display: none; }
 .lf-frlive .lf-ic { width: 16px; height: 16px; }
 .lf-frlive i { width: 8px; height: 8px; border-radius: 50%; background: var(--log); box-shadow: 0 0 0 0 color-mix(in srgb, var(--log) 60%, transparent); animation: fr-live 1.6s ease-out infinite; flex: none; }
-.lf-frl { display: grid; gap: 8px; }
+.lf-frl { display: grid; gap: 8px; padding-bottom: 14px; }
 .lf-frl-r { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 16px; border-radius: 16px; background: var(--card); color: var(--ink); text-align: left; }
 .lf-frl-r i { width: 10px; height: 10px; border-radius: 50%; background: var(--rc, var(--log)); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--rc, var(--log)) 60%, transparent); flex: none; }
 .lf-frl-r div { flex: 1; min-width: 0; display: grid; gap: 2px; }
@@ -2715,6 +2729,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-cd { grid-template-columns: minmax(0, 1fr); }
 .lf-cd .lf-pills { flex-wrap: nowrap; gap: 6px; }
 .lf-cd .lf-pill { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 6px; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+.lf-cd .lf-cd-f::placeholder { color: var(--ink); opacity: .72; }
 .lf-cd .lf-cd-f { flex: 1 1 0; width: auto; min-width: 0; height: 40px; min-height: 40px; padding: 0 6px; text-align: center; box-sizing: border-box; }
 .lf-cd .lf-cd-k { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .lf-cd .lf-cd-k .lf-pill { flex: none; width: 100%; min-height: 40px; padding: 6px; white-space: normal; display: flex; align-items: center; justify-content: center; line-height: 1.15; text-align: center; }
@@ -2815,7 +2830,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 /* ═══════════════════════════════════════════════════════════════
    LIFT — a log of what you lifted, so you can see it going up.
 
-   No instructions, no form cues, no programme. The whole job is: what
+   No instructions, no form cues, no program. The whole job is: what
    did I put on the bar last time, and is today more.
 
    Everything lives in this browser under three keys and is never sent
@@ -3233,7 +3248,7 @@ var DAY_TIPS = {
     'Two curls, seated then lying, then hip thrusts.',
     'This is a high-volume week. If recovery suffers, cut 20–30% of the sets.']],
   'p-mon': ['Quad strength: heavy, controlled knee-dominant work', [
-    'Aim for 75–90 minutes. Legs get the most attention in this programme.',
+    'Aim for 75–90 minutes. Legs get the most attention in this program.',
     'Eight quad sets: four heavy hack squats, then four leg extensions into a deep stretch.',
     'Double progression: start at the bottom of each range, add reps, and only once every set reaches the top do you add weight.',
     'Record every working set. If your quads are still sore from Friday, take sets off rather than forcing them.']],
@@ -3255,7 +3270,7 @@ var DAY_TIPS = {
   'p-fri': ['Quad hypertrophy: the second quad day, a different stimulus', [
     'The second eight quad sets: four pendulum squats, four leg extensions.',
     'If Monday’s quads have not recovered and performance drops here, cut sets rather than push through.',
-    'This is a starting programme, not a requirement to finish every listed set regardless of fatigue.']],
+    'This is a starting program, not a requirement to finish every listed set regardless of fatigue.']],
   'p-sat': ['Upper-body development', [
     'Flat dumbbell press and seated cable rows balance the week.',
     'Four pressing and four pec deck sets close the chest week; seated rows close the back.',
@@ -3412,10 +3427,26 @@ var LF_MG = [
 /* THE EXERCISES MADE WHILE A SPLIT IS BEING READ belong to that split: they are in the library from the moment they are made, so the picker and the rows can use them, and they stay there only if the split is saved with them in it. */
 var spMade = [];
 function lfMakeEx(name) {
-  var gm = lfMuscleGuess(name) || 'Other', nx = { id: lfId(), n: String(name).slice(0, 60), m: gm, t: LF_BW.test(name) ? 'bw' : 'w', c: COMPOUND_RE.test(name) ? 1 : 0 };
+  var ga = lfMuscleGuessAll(name), gm = ga[0] || 'Other', nx = { id: lfId(), n: String(name).slice(0, 60), m: gm, t: LF_BW.test(name) ? 'bw' : 'w', c: COMPOUND_RE.test(name) ? 1 : 0 };
+  if (ga.length > 1) nx.m2 = ga.slice(1);
   S.ex.push(nx); spMade.push(nx.id); lfSave(); return nx;
 }
 function lfMuscleGuess(n) { n = String(n || ''); for (var i = 0; i < LF_MG.length; i++) if (LF_MG[i][1].test(n)) return LF_MG[i][0]; return ''; }
+/* WHAT ELSE A NAME USUALLY WORKS, so a pull-up comes up as Back and Biceps before anything is tapped. One guess is the main muscle; these are the helpers. */
+var LF_MG2 = [
+  ['Biceps', /pull-?up|chin-?up|pulldown|pull-?down|\brows?\b/i, 'Back'],
+  ['Triceps', /bench|\bpress\b|push-?up|incline|decline|\bdips?\b|overhead|military/i, 'Chest,Shoulders'],
+  ['Chest', /\bdips?\b/i, 'Triceps'],
+  ['Glutes', /squat|leg press|lunge|step-?up|hack|romanian|\brdl\b|stiff[- ]leg|good ?morning/i, 'Quads,Hamstrings'],
+  ['Hamstrings', /hip thrust|glute bridge/i, 'Glutes'],
+  ['Lower back', /deadlift/i, 'Back,Hamstrings']
+];
+function lfMuscleGuessAll(n) {
+  var g = lfMuscleGuess(n); if (!g) return [];
+  var o = [g];
+  LF_MG2.forEach(function (r) { if (o.length < 3 && r[2].split(',').indexOf(g) >= 0 && r[0] !== g && o.indexOf(r[0]) < 0 && r[1].test(String(n))) o.push(r[0]); });
+  return o;
+}
 var LF_BW = /push-?up|pull-?up|chin-?up|^dips?\b|plank|sit-?up|crunch|burpee|bodyweight|bird ?dog|superman|toe touch|mountain climber|leg raise/i;
 var COMPOUND_RE = /press|squat|row\b|rows|deadlift|pull-?ups?|chin-?ups?|dips?\b|lunge|thrust|clean|snatch|pulldown|step-?ups?|good ?morning/i;
 
@@ -3555,7 +3586,10 @@ function lfClean(o) {
   });
   if (o.dg && typeof o.dg === 'object') ['st', 'kc', 'pr', 'wa'].forEach(function (f) { var v = num(o.dg[f]); if (v !== null) d.dg[f] = Math.round(v); });
   if (Array.isArray(o.ex)) d.ex = o.ex.filter(function (e) { return e && typeof e.id === 'string' && typeof e.n === 'string' && e.n.trim(); })
-    .map(function (e) { return { id: e.id, n: e.n.slice(0, 60), m: MUSCLES.indexOf(e.m) >= 0 ? e.m : 'Other', t: e.t === 'bw' ? 'bw' : 'w', c: e.c ? 1 : 0 }; });
+    .map(function (e) { var o3 = { id: e.id, n: e.n.slice(0, 60), m: MUSCLES.indexOf(e.m) >= 0 ? e.m : 'Other', t: e.t === 'bw' ? 'bw' : 'w', c: e.c ? 1 : 0 };
+      /* the other muscles it works: written only when there are some, so every exercise saved before reads back as it was */
+      if (Array.isArray(e.m2)) { var m2 = e.m2.filter(function (q, k, a) { return MUSCLES.indexOf(q) >= 0 && q !== o3.m && q !== 'Other' && a.indexOf(q) === k; }).slice(0, 3); if (m2.length) o3.m2 = m2; }
+      return o3; });
   if (Array.isArray(o.rt)) d.rt = o.rt.filter(function (r) { return r && typeof r.id === 'string' && typeof r.n === 'string'; })
     .map(function (r) { var o2 = { id: r.id, n: r.n.slice(0, 40) || 'Routine', sp: typeof r.sp === 'string' ? r.sp.slice(0, 60) : '', ex: Array.isArray(r.ex) ? r.ex.filter(function (x) { return typeof x === 'string'; }) : [] };
       if (r.tg && typeof r.tg === 'object') { o2.tg = {}; o2.ex.forEach(function (id) { var t = r.tg[id]; if (Array.isArray(t) && t[0] > 0 && t[1] > 0 && t[2] >= t[1]) o2.tg[id] = [Math.min(12, +t[0]), Math.min(100, +t[1]), Math.min(100, +t[2])]; }); }
@@ -3625,7 +3659,7 @@ function lfLoad() {
   var raw = null;
   try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   var s = lfClean(raw);
-  /* A FIRST INSTALL STARTS EMPTY: no one else's programme on Today, only the way to make your own. Only a phone with no record at all is fresh; every record that exists already is left as it was. */
+  /* A FIRST INSTALL STARTS EMPTY: no one else's program on Today, only the way to make your own. Only a phone with no record at all is fresh; every record that exists already is left as it was. */
   if (!raw) s.fresh = true;
   /* Written back, so a repair is a fact about the record rather than
      something redone on every open and lost on the next write. */
@@ -4033,7 +4067,7 @@ function lfSetupTour() {
     $('b', cap).textContent = SETUP[i][0]; $('p', cap).textContent = SETUP[i][1];
     back.disabled = i === 0; next.textContent = i === SETUP.length - 1 ? 'Done' : 'Next';
     var html = '';
-    if (i === 0) html = rtCard() + '<div class="tr-sh" id="trSh"><span class="lf-flab">Name</span><div class="tr-ta" style="min-height:0;margin-bottom:8px">My week</div><span class="lf-flab">Paste your whole programme</span><div class="tr-ta" id="trTa"></div></div>';
+    if (i === 0) html = rtCard() + '<div class="tr-sh" id="trSh"><span class="lf-flab">Name</span><div class="tr-ta" style="min-height:0;margin-bottom:8px">My week</div><span class="lf-flab">Paste your whole program</span><div class="tr-ta" id="trTa"></div></div>';
     else if (i === 1) {
       var rowH = function (r) { return '<div class="lf-li"><div class="lf-li-t"><b>' + r[0] + '</b></div><span class="lf-li-r lf-num">' + r[1] + '</span></div>'; };
       html = '<input class="lf-field" value="My week" readonly tabindex="-1" style="margin-bottom:0" />'
@@ -4121,12 +4155,12 @@ function buzz(ms) {
 }
 
 /* ═══════════ HOME ═══════════ */
-/* NEW: nothing yet, and no programme chosen. Today says Create routine until there is something to start. */
+/* NEW: nothing yet, and no program chosen. Today says Create routine until there is something to start. */
 function lfNew() { return !!S.fresh && !S.rt.length && !S.wo.length; }
 function lfToday() {
   var t = today();
   if (S.pick && S.pick.d === ymd(t) && rtById(S.pick.id)) return rtById(S.pick.id);
-  /* ON YOUR OWN ROUTINES, no built-in programme: the next one is the one after the routine you last trained, round your own list. */
+  /* ON YOUR OWN ROUTINES, no built-in program: the next one is the one after the routine you last trained, round your own list. */
   if (S.fresh) {
     if (!S.rt.length) return null;
     var ws0 = woSorted(), tk0 = ymd(t);
@@ -4398,7 +4432,7 @@ function lfBestWeekNew() {
 function lfTagsOf(kinds) { return lfTags().filter(function (x) { return kinds.indexOf(x[0]) >= 0; }); }
 function lfCreateCard() {
   var c = el('<div class="lf-card lf-today is-new" id="lfNewUser"><div class="lf-lab">Today</div><div class="lf-title-box" style="cursor:default">Create split</div>'
-    + '<div class="lf-sub">Paste in the programme you already follow, or build one by hand. The whole week comes in as one split, ready to start.</div>'
+    + '<div class="lf-sub">Paste in the program you already follow, or build one by hand. The whole week comes in as one split, ready to start.</div>'
     + '<button type="button" class="lf-go" id="lfCreateSplit"><span>Create split</span></button></div>');
   /* ONE WAY ON, ON PURPOSE: no empty workout and no ready-made split beside it. Making your own split is the first thing a new person does, so there is nothing else to be confused by. */
   $('#lfCreateSplit', c).addEventListener('click', function () { lfSplitForm(null); });
@@ -4682,12 +4716,15 @@ var EX_HALF = (function () {
 })();
 /* TWO MUSCLES ARE READ OFF THE NAME as well as the muscle chosen: rear delts and lower back. An exercise counts for its own muscle and, in full, for any of these its name says, so a hip hinge or a face pull you create yourself is on the bar the day it exists. */
 var LF_ALSO = [['Rear delts', /rear[- ]?delt|face ?pull|reverse (pec|fl)|rear fl/i], ['Lower back', /back ?extension|hyper ?extension|hip hinge|good ?morning|deadlift|superman|bird ?dog|reverse hyper|jefferson/i]];
+/* THE MUSCLES AN EXERCISE ALSO WORKS, AT HALF: the built-in table (EX_HALF) for the library, and the ones ticked on a custom exercise's form (m2). The first one ticked is the main muscle (m) and counts in full. */
+function lfHalfOf(id) { var x = exById(id), o = [], h = EX_HALF[id]; if (h && x && h !== x.m) o.push(h); ((x && x.m2) || []).forEach(function (q) { if (q !== x.m && o.indexOf(q) < 0) o.push(q); }); return o; }
+function lfMLabel(e) { return [e.m].concat(e.m2 || []).join(', '); }
 /* THE MUSCLE A SET COUNTS FOR AS ITS OWN: a face pull or a rear-delt fly is filed under Shoulders in the library, but it is rear-delt work, so it counts for Rear delts only. Counting it for Shoulders as well is the parent-and-part double count: the same set bought the parent and the child a full set each. */
 function lfEffM(x) { return x && x.m === 'Shoulders' && lfAlso(x).indexOf('Rear delts') >= 0 ? 'Rear delts' : x ? x.m : ''; }
 function lfAlso(x) { var o = []; LF_ALSO.forEach(function (r) { if (r[0] !== x.m && r[1].test(x.n)) o.push(r[0]); }); return o; }
 function lfMuscleSets(from, to) {
   var a = ymd(from), b = ymd(to), out = {};
-  function add(id, n) { var x = exById(id); if (!x || !n) return; var em = lfEffM(x); out[em] = (out[em] || 0) + n; lfAlso(x).forEach(function (m) { if (m !== em) out[m] = (out[m] || 0) + n; }); var h = EX_HALF[id]; if (h && h !== x.m) out[h] = (out[h] || 0) + n / 2; }
+  function add(id, n) { var x = exById(id); if (!x || !n) return; var em = lfEffM(x); out[em] = (out[em] || 0) + n; lfAlso(x).forEach(function (m) { if (m !== em) out[m] = (out[m] || 0) + n; }); lfHalfOf(id).forEach(function (h) { out[h] = (out[h] || 0) + n / 2; }); }
   S.wo.forEach(function (w) { if (w.d >= a && w.d <= b) w.x.forEach(function (e) { add(e.id, e.sets.length); }); });
   if (act && ymd(new Date(act.s)) >= a) act.x.forEach(function (e) { add(e.id, e.sets.filter(function (s) { return s.ok; }).length); });
   return out;
@@ -4725,13 +4762,13 @@ function lfSubIdx(parent, name) {
   for (var i = 0; i < S0.r.length; i++) if (S0.r[i][0].test(name)) return S0.r[i][1];
   return S0.d;
 }
-/* what one exercise's sets count for inside the muscles' parts: `put(parent, partIndex, sets, indirect)` is the caller's own tally, so the week you have logged and the week the programme gives share one rule */
+/* what one exercise's sets count for inside the muscles' parts: `put(parent, partIndex, sets, indirect)` is the caller's own tally, so the week you have logged and the week the program gives share one rule */
 function lfSubCredit(id, x, n, put) {
   if (!x || !n) return;
   if (lfEffM(x) !== x.m) return; /* it is rear-delt work: not front or side delts */
   var idx = lfSubIdx(x.m, x.n);
   if (idx === -1 && LF_SUB[x.m]) { put(x.m, 0, n / 2, false); put(x.m, 1, n / 2, false); } else put(x.m, idx, n, false);
-  var h = EX_HALF[id]; if (h && h !== x.m) { var hi = lfSubIdx(h, x.n); if (hi === -1 && LF_SUB[h]) { put(h, 0, n / 4, true); put(h, 1, n / 4, true); } else put(h, hi, n / 2, true); }
+  lfHalfOf(id).forEach(function (h) { var hi = lfSubIdx(h, x.n); if (hi === -1 && LF_SUB[h]) { put(h, 0, n / 4, true); put(h, 1, n / 4, true); } else put(h, hi, n / 2, true); });
   if (LF_ADD_IN.test(x.n) && !/adductor|sumo|copenhagen|cossack/i.test(x.n)) put('Glutes', 2, n / 2, true);
 }
 function lfSubSets(from, to) {
@@ -5077,7 +5114,7 @@ function lfFitMap() {
   P.days.forEach(function (d0) { if (d0.choice) return; var d = lfWithKeep(d0); d.ex.forEach(function (id) { var x = exById(id), g = d.tg && d.tg[id]; if (!x || !g || g[3] === 'rounds' || !(g[0] > 0)) return; (rows[lfEffM(x)] = rows[lfEffM(x)] || []).push({ d: d.id, id: id, n: g[0], pin: !!(d.pin && d.pin[id]) }); }); });
   /* THE WHOLE WEEK, NOT THE DAY: a target is effective sets, the way the bars count them, so the half a row gives the biceps or a press gives the triceps is already part of what the muscle gets, wherever in the week it happens. Only what is still missing is asked of the muscle's own exercises; a muscle that already has enough is left alone. */
   var indW = {}, weekEx = [];
-  P.days.forEach(function (d0) { if (d0.choice) return; var d = lfWithKeep(d0); d.ex.forEach(function (id) { weekEx.push(id); var g = d.tg && d.tg[id], h = EX_HALF[id], x = exById(id); if (!g || g[3] === 'rounds' || !(g[0] > 0) || !h || !x || h === x.m) return; indW[h] = (indW[h] || 0) + g[0]; }); });
+  P.days.forEach(function (d0) { if (d0.choice) return; var d = lfWithKeep(d0); d.ex.forEach(function (id) { weekEx.push(id); var g = d.tg && d.tg[id], x = exById(id); if (!g || g[3] === 'rounds' || !(g[0] > 0) || !x) return; lfHalfOf(id).forEach(function (h) { indW[h] = (indW[h] || 0) + g[0]; }); }); });
   Object.keys(rows).forEach(function (m) {
     var f = tgt[m]; if (!f || !(f.lo >= 0)) return;
     var half = (indW[m] || 0) / 2, tot = rows[m].reduce(function (a, r) { return a + r.n; }, 0), eff = tot + half, wantE = eff < f.lo ? f.lo : eff > f.hi ? f.hi : eff, want = Math.max(0, Math.round(wantE - half));
@@ -5307,7 +5344,7 @@ function lfVolPlan() {
       var x = exById(id), g = d.tg[id]; if (!x || !g || g[3] === 'rounds') return; var s = g[0] || 0; if (!s) return;
       var dir = function (m) { o.prim[m] = (o.prim[m] || 0) + s; (o.days[m] = o.days[m] || {})[d.id] = ((o.days[m] || {})[d.id] || 0) + s; };
       dir(lfEffM(x)); lfAlso(x).forEach(function (m) { if (m !== lfEffM(x)) dir(m); });
-      var h = EX_HALF[id]; if (h && h !== x.m) o.ind[h] = (o.ind[h] || 0) + s;
+      lfHalfOf(id).forEach(function (h) { o.ind[h] = (o.ind[h] || 0) + s; });
     });
   });
   return o;
@@ -5324,7 +5361,7 @@ function lfVolWeek(vals) {
         var g = d.tg && d.tg[id], x = exById(id); if (!g || !x || g[3] === 'rounds' || !(g[0] > 0)) return;
         var em = lfEffM(x), o = out[em] = out[em] || { d: 0, i: 0 }; o.d += g[0];
         lfAlso(x).forEach(function (m) { if (m === em) return; var q = out[m] = out[m] || { d: 0, i: 0 }; q.d += g[0]; });
-        var h = EX_HALF[id]; if (h && h !== x.m) { var q = out[h] = out[h] || { d: 0, i: 0 }; q.i += g[0]; }
+        lfHalfOf(id).forEach(function (h) { var q = out[h] = out[h] || { d: 0, i: 0 }; q.i += g[0]; });
         lfSubCredit(id, x, g[0], putS);
         /* which session each muscle's direct sets sit in, and which sessions carry the heavy lower-body lifts */
         dn[d0.id] = d0.n; [em].concat(lfAlso(x).filter(function (m) { return m !== em; })).forEach(function (m) { var o2 = dys[m] = dys[m] || {}; o2[d0.id] = (o2[d0.id] || 0) + g[0]; });
@@ -5364,8 +5401,8 @@ function lfVolAssess(m, v, c) {
 }
 /* ═══════════ REGIONAL BALANCE ═══════════
    A SECOND QUESTION ABOUT THE SAME NUMBERS: not "is each muscle in its range" (lfVolAssess answers that, under every slider) but "does the week hang together": a lot on one muscle while a related one is short, a lot of one muscle's work in a single session, or a muscle getting most of its stimulus from a lift that is really about another. Lower body (quads, hamstrings, glutes with their med/min and inner thigh, calves), upper body (chest, back with its lats, upper back and traps, the three delts, biceps, triceps) and the core with the lower back, which shares hinges with the hamstrings.
-   IT NEVER COMPARES SET COUNTS. 20 quad sets and 12 hamstring sets are not an imbalance: each is read against ITS OWN range for the mode and how long you have trained (zRange), and only an over-range muscle beside an under-range one in the same region is a finding. Nothing is assumed equal. Parents and parts are never both counted: where the programme gives a muscle's parts, the parts stand in for the parent in this read.
-   IT READS WHAT THE EXERCISES DELIVER, not only the slider: the stimulus is the programme's effective sets (direct plus half the indirect, the way the bars count), with the target kept for what it is, a shortfall against it. It changes nothing: a custom target is a figure you chose and is only read.
+   IT NEVER COMPARES SET COUNTS. 20 quad sets and 12 hamstring sets are not an imbalance: each is read against ITS OWN range for the mode and how long you have trained (zRange), and only an over-range muscle beside an under-range one in the same region is a finding. Nothing is assumed equal. Parents and parts are never both counted: where the program gives a muscle's parts, the parts stand in for the parent in this read.
+   IT READS WHAT THE EXERCISES DELIVER, not only the slider: the stimulus is the program's effective sets (direct plus half the indirect, the way the bars count), with the target kept for what it is, a shortfall against it. It changes nothing: a custom target is a figure you chose and is only read.
    ONE LINE, THE MOST IMPORTANT ONE: an over-and-under pair first, then an overlap (front delts from pressing, triceps from pressing, lower back from hinging), then a muscle left short. Wording is a programming assessment, never a prediction of how anybody will look. Forearms and brachialis are not tracked as their own muscles here: brachialis is a part of the biceps and forearms get no count at all, so nothing is said about either. */
 var LF_RP = { Lower: ['Quads', 'Hamstrings', 'Glutes', 'Calves'], Upper: ['Chest', 'Back', 'Shoulders', 'Rear delts', 'Biceps', 'Triceps'], Core: ['Abs', 'Core', 'Lower back'] };
 var LF_RPART = { Glutes: ['Glute max', 'Glute med/min', 'Adductors'], Back: ['Lats', 'Upper back', 'Traps'], Shoulders: ['Front delts', 'Side delts'] };
@@ -5431,7 +5468,7 @@ function lfRegion(o) {
   return { msg: top0 ? top0.msg : '', c: top0 ? top0.c : 'green', detail: top0 ? top0.detail : '', kind: top0 ? top0.kind : '', issue: top0 || null, all: found, balanced: balanced,
     balancedText: balanced.length ? (balanced.length > 1 ? 'Volume distribution looks balanced.' : LF_RLAB[balanced[0]] + ' volume distribution looks balanced.') : '' };
 }
-/* the programme's regional read at a set of targets: the stimulus is what the exercises give, the targets are only what you aimed at */
+/* the program's regional read at a set of targets: the stimulus is what the exercises give, the targets are only what you aimed at */
 function lfRegionNow(vals, prog, zn, pri) {
   var s = {}, ind = {}, parts = prog.__sub || {};
   Object.keys(vals).forEach(function (m) { s[m] = prog[m] ? prog[m].eff : 0; ind[m] = prog[m] ? prog[m].i * LF_VOL.ind : 0; });
@@ -5453,8 +5490,8 @@ function lfZonesSheet(fresh) {
   $('.lf-zn-bs span', b).innerHTML = '<b>' + esc(zg()[0]) + '</b> · ' + esc(zx()[0]);
   function val(m) { return ed[m] !== undefined ? ed[m] : zVal(m, zn); }
   function nEd() { return Object.keys(ed).length; }
-  var save = el('<button type="button" class="lf-btn is-ink is-full" id="lfZnSave">Save targets</button>'), back = el('<button type="button" class="lf-btn is-full" id="lfZnBack" hidden></button>'), more = el('<button type="button" class="lf-btn is-full" id="lfZnMore">Priorities and muscles</button>');
-  /* every change to a figure, the mode or the priorities recalculates every muscle, and the programme under them, because one muscle's sets are another's indirect work */
+  var save = el('<button type="button" class="lf-btn is-ink is-full" id="lfZnSave">Save targets</button>'), back = el('<button type="button" class="lf-btn is-full" id="lfZnBack" hidden></button>'), more = el('<button type="button" class="lf-btn is-full" id="lfZnMore">Muscles</button>');
+  /* every change to a figure, the mode or the priorities recalculates every muscle, and the program under them, because one muscle's sets are another's indirect work */
   var openD = {};
   function paintVol() {
     var vals = {}; ts.forEach(function (t) { vals[t[0]] = val(t[0]); });
@@ -7235,7 +7272,7 @@ function lfPicker(onPick, title, orig) {
     if (ox && (!t || ox.n.toLowerCase().indexOf(t) >= 0)) {
       var oh = el('<div class="lf-cap lf-pick-h lf-orig-h">Original</div>'); list.appendChild(oh);
       var ol = el('<button type="button" class="lf-li lf-orig"><div class="lf-li-t"><b></b><span></span></div>' + IC.plus + '</button>');
-      $('b', ol).textContent = ox.n; $('span', ol).textContent = ox.m + ' \u00b7 ' + lfRecTxt(ox.id);
+      $('b', ol).textContent = ox.n; $('span', ol).textContent = lfMLabel(ox) + ' \u00b7 ' + lfRecTxt(ox.id);
       ol.addEventListener('click', function () { s.close(true); onPick(ox.id); });
       list.appendChild(ol);
     }
@@ -7244,7 +7281,7 @@ function lfPicker(onPick, title, orig) {
       var h = el('<div class="lf-cap lf-pick-h"></div>'); h.textContent = G.n; list.appendChild(h);
       G.es.forEach(function (e) {
         var li = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b><span></span></div>' + IC.plus + '</button>');
-        $('b', li).textContent = e.n; $('span', li).textContent = e.m + ' · ' + lfRecTxt(e.id);
+        $('b', li).textContent = e.n; $('span', li).textContent = lfMLabel(e) + ' · ' + lfRecTxt(e.id);
         li.addEventListener('click', function () { s.close(true); onPick(e.id); });
         list.appendChild(li);
       });
@@ -7255,8 +7292,8 @@ function lfPicker(onPick, title, orig) {
 }
 
 function lfExForm(ex, onDone, seed) {
-  var m = ex ? ex.m : (lfMuscleGuess(seed) || 'Other'), t = ex ? ex.t : (LF_BW.test(seed || '') ? 'bw' : 'w');
-  var b = el('<div><label class="lf-flab" for="lfExN">Name</label><input class="lf-field" id="lfExN" maxlength="60" autocomplete="off" /><span class="lf-flab">Muscle group</span><div class="lf-pills" id="lfExM"></div><span class="lf-flab">Logged as</span><div class="lf-pills" id="lfExT"></div><span class="lf-flab">Type</span><div class="lf-pills" id="lfExC"></div></div>');
+  var sel = ex ? [ex.m].concat(ex.m2 || []) : (lfMuscleGuessAll(seed).length ? lfMuscleGuessAll(seed) : ['Other']), t = ex ? ex.t : (LF_BW.test(seed || '') ? 'bw' : 'w');
+  var b = el('<div><label class="lf-flab" for="lfExN">Name</label><input class="lf-field" id="lfExN" maxlength="60" autocomplete="off" /><span class="lf-flab">Muscles it works</span><div class="lf-pills" id="lfExM" role="group" aria-label="Muscles it works"></div><span class="lf-flab">Logged as</span><div class="lf-pills" id="lfExT"></div><span class="lf-flab">Type</span><div class="lf-pills" id="lfExC"></div></div>');
   $('#lfExN', b).value = ex ? ex.n : (seed || '');
   var cp = ex ? (ex.c ? 1 : 0) : (COMPOUND_RE.test(seed || '') ? 1 : 0), cTouched = !!ex;
   function pills(box, opts, cur, set) {
@@ -7268,12 +7305,27 @@ function lfExForm(ex, onDone, seed) {
     });
   }
   var mTouched = false;
-  pills($('#lfExM', b), MUSCLES.map(function (x) { return [x, x]; }), m, function (v) { m = v; mTouched = true; });
+  /* MORE THAN ONE MUSCLE: tap each it works. The first tapped is the main one and counts in full; the rest count at half, the way the library's own exercises do. 'Other' is only for when none fits, so it steps aside the moment a real muscle is picked. */
+  function mpills() {
+    var box = $('#lfExM', b); box.textContent = '';
+    MUSCLES.forEach(function (x) {
+      var p = el('<button type="button" class="lf-pill"></button>'); p.textContent = x; p.dataset.m = x;
+      var on = sel.indexOf(x) >= 0; p.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on && sel[0] === x && sel.length > 1) p.classList.add('is-main');
+      p.addEventListener('click', function () {
+        mTouched = true;
+        if (sel.indexOf(x) >= 0) { if (sel.length > 1) sel.splice(sel.indexOf(x), 1); }
+        else { sel = sel.filter(function (q) { return q !== 'Other'; }); if (x === 'Other') sel = ['Other']; else if (sel.length < 4) sel.push(x); }
+        mpills();
+      });
+      box.appendChild(p);
+    });
+  }
+  mpills();
   pills($('#lfExT', b), [['w', 'Weight × reps'], ['bw', 'Bodyweight']], t, function (v) { t = v; });
   var cOpts = [[1, 'Compound · 3 × 6–10'], [0, 'Isolation · higher reps']];
   pills($('#lfExC', b), cOpts, cp, function (v) { cp = v; cTouched = true; });
   /* The type follows the name until you choose it yourself. */
-  $('#lfExN', b).addEventListener('input', function () { if (!mTouched && !ex) { var nm = this.value, g = lfMuscleGuess(nm); if (g && g !== m) { m = g; pills($('#lfExM', b), MUSCLES.map(function (x) { return [x, x]; }), m, function (v) { m = v; mTouched = true; }); } } if (cTouched) return; cp = COMPOUND_RE.test(this.value) ? 1 : 0; pills($('#lfExC', b), cOpts, cp, function (v) { cp = v; cTouched = true; }); });
+  $('#lfExN', b).addEventListener('input', function () { if (!mTouched && !ex) { var nm = this.value, ga = lfMuscleGuessAll(nm); if (ga.length && ga.join() !== sel.join()) { sel = ga; mpills(); } } if (cTouched) return; cp = COMPOUND_RE.test(this.value) ? 1 : 0; pills($('#lfExC', b), cOpts, cp, function (v) { cp = v; cTouched = true; }); });
   var save = el('<button type="button" class="lf-btn is-ink is-full">Save</button>');
   var foot = [save];
   var del = null;
@@ -7282,8 +7334,9 @@ function lfExForm(ex, onDone, seed) {
   save.addEventListener('click', function () {
     var n = $('#lfExN', b).value.trim();
     if (!n) { $('#lfExN', b).focus(); return; }
-    if (ex) { ex.n = n; ex.m = m; ex.t = t; if (S.ex.indexOf(ex) >= 0) ex.c = cp; S.wo.forEach(function (w) { w.x.forEach(function (x) { if (x.id === ex.id) x.n = n; }); }); }
-    else { ex = { id: lfId(), n: n.slice(0, 60), m: m, t: t, c: cp }; S.ex.push(ex); }
+    var m = sel[0] || 'Other', m2 = sel.slice(1);
+    if (ex) { ex.n = n; ex.m = m; if (m2.length) ex.m2 = m2; else delete ex.m2; ex.t = t; if (S.ex.indexOf(ex) >= 0) ex.c = cp; S.wo.forEach(function (w) { w.x.forEach(function (x) { if (x.id === ex.id) x.n = n; }); }); }
+    else { ex = { id: lfId(), n: n.slice(0, 60), m: m, t: t, c: cp }; if (m2.length) ex.m2 = m2; S.ex.push(ex); }
     lfSave(); s.close(true); lfRender(); if (onDone) onDone(ex.id);
   });
   if (del) del.addEventListener('click', function () {
@@ -7408,7 +7461,7 @@ function lfRoutinePicker() {
   item('New routine', 'A named list of exercises you repeat', false, function () { s.close(true); lfRoutineForm(null); });
 }
 
-/* THE SECOND SESSION OF A DAY comes with a routine, picked from the ones you have: the day's programme first, then your own, then an empty one. It still does not count as another day toward the weekly goal. */
+/* THE SECOND SESSION OF A DAY comes with a routine, picked from the ones you have: the day's program first, then your own, then an empty one. It still does not count as another day toward the weekly goal. */
 function lfSecondPicker(last) {
   var b = el('<div class="lf-list"></div>'), s = lfSheet({ title: 'Second session', body: b });
   function item(t, sub, cur, fn) {
@@ -7547,7 +7600,7 @@ function lfPlanGo(from, text) {
   if (!days.length) { lfToast('No exercises found. Lines like "Bench press 4x8" work best'); return; }
   from.close(true); lfPlanPreview(days);
 }
-/* A SPLIT IS A WHOLE WEEK IN ONE. Reading a programme from a photo, a PDF or pasted text, or building one by hand, ends in the same place: one split, named, with a weekday on every day, added to the strip beside the ones that come with the app. It is never a pile of separate routines. */
+/* A SPLIT IS A WHOLE WEEK IN ONE. Reading a program from a photo, a PDF or pasted text, or building one by hand, ends in the same place: one split, named, with a weekday on every day, added to the strip beside the ones that come with the app. It is never a pile of separate routines. */
 function lfPlanPreview(days) {
   var used = {}, free = function () { return [1, 2, 3, 4, 5, 6, 0].filter(function (q) { return !used[q]; })[0]; };
   days.forEach(function (d) { if (d.dow !== undefined && !used[d.dow]) { d.w = d.dow; used[d.w] = 1; } });
@@ -7556,7 +7609,7 @@ function lfPlanPreview(days) {
 }
 function lfSplitForm(days, name) {
   days = days || []; if (spMade.length) S.ex = S.ex.filter(function (q) { return spMade.indexOf(q.id) < 0; }); spMade = [];
-  var b = el('<div><label class="lf-flab" for="lfSpN">Name</label><input class="lf-field" id="lfSpN" maxlength="30" placeholder="My split" autocomplete="off" /><label class="lf-flab" for="lfSpPaste">Paste your whole programme</label><textarea class="lf-field" id="lfSpPaste" rows="4" placeholder="Monday&#10;Bench press 4x8&#10;Overhead press 3x10&#10;Tuesday&#10;Barbell row 4x8" autocomplete="off" autocapitalize="off" spellcheck="false" style="resize:none;font-family:inherit;min-height:104px;margin-bottom:8px"></textarea><div id="lfSpDays"></div><button type="button" class="lf-add" id="lfSpAddDay">' + IC.plus + 'Add a day</button></div>');
+  var b = el('<div><label class="lf-flab" for="lfSpN">Name</label><input class="lf-field" id="lfSpN" maxlength="30" placeholder="My split" autocomplete="off" /><label class="lf-flab" for="lfSpPaste">Paste your whole program</label><textarea class="lf-field" id="lfSpPaste" rows="4" placeholder="Monday&#10;Bench press 4x8&#10;Overhead press 3x10&#10;Tuesday&#10;Barbell row 4x8" autocomplete="off" autocapitalize="off" spellcheck="false" style="resize:none;font-family:inherit;min-height:104px;margin-bottom:8px"></textarea><div id="lfSpDays"></div><button type="button" class="lf-add" id="lfSpAddDay">' + IC.plus + 'Add a day</button></div>');
   $('#lfSpN', b).value = name || '';
   var spIc = ''; $('#lfSpN', b).insertAdjacentElement('afterend', lfPgIcPick('', function (k) { spIc = k; })); $('#lfSpN', b).insertAdjacentHTML('afterend', '<span class="lf-flab">Icon</span>');
   /* PASTE THE WHOLE THING AND THE DAYS ARE MADE. No pressing Read, no pasting a day at a time: the text is read as it arrives and the days appear under it, each on its weekday. A photo or PDF, which only the phone can read, comes in through the same form. */
@@ -7604,7 +7657,7 @@ function lfSplitForm(days, name) {
             ab.addEventListener('click', function () {
               if (a.id) { x.id = a.id; x.alts = null; paint(); return; }
               var saved = x.alts, nx = lfMakeEx(a.raw); x.id = nx.id; x.alts = null; paint();
-              lfToast('Created \u00b7 ' + nx.m, function () { S.ex = S.ex.filter(function (q) { return q.id !== nx.id; }); x.id = ''; x.alts = saved; lfSave(); paint(); });
+              lfToast('Created \u00b7 ' + lfMLabel(nx), function () { S.ex = S.ex.filter(function (q) { return q.id !== nx.id; }); x.id = ''; x.alts = saved; lfSave(); paint(); });
             });
             pk.appendChild(ab);
           });
@@ -8216,7 +8269,7 @@ function lfProgAdd(pk, name, opt) {
       S.pg = (S.pg || []).filter(function (q) { return q.id !== id; }); if (!S.pg.length) delete S.pg; lfProgSync(); lfSave(); lfRender();
     });
   };
-  /* THE TARGETS AND THE SPLIT SHOULD AGREE. A split you made or pasted in carries its sets, but your weekly targets only follow it when they were still the old programme's own. Where they are not, you are asked, with the difference in front of you: Set targets rewrites them from the split (and Undo puts them back), Keep my targets leaves them and the split as it is. */
+  /* THE TARGETS AND THE SPLIT SHOULD AGREE. A split you made or pasted in carries its sets, but your weekly targets only follow it when they were still the old program's own. Where they are not, you are asked, with the difference in front of you: Set targets rewrites them from the split (and Undo puts them back), Keep my targets leaves them and the split as it is. */
   if (!wasNew && opt && opt.ask && !opt.focus && PROGRAMS[id] && PROGRAMS[id].focus && PROGRAMS[id].focus.length) {
     var nf = lfFocusOf(PROGRAMS[id].focus), df = lfTargetsDiff(S.focus, nf);
     if (df.length) {
@@ -8288,7 +8341,7 @@ function lfProgManage() {
   vis.forEach(function (k) {
     var p = PROGRAMS[k], days = p.days.filter(function (r) { return !r.choice; });
     var c = el('<div class="lf-card" style="padding:14px 16px;margin-bottom:10px" data-p="' + esc(k) + '"><div class="lf-li-t"><b style="display:block"></b><span style="display:block"></span></div><div style="display:flex;gap:10px;margin-top:14px"><button type="button" class="lf-btn" data-a="share" style="flex:1">Share</button><button type="button" class="lf-btn is-bad" data-a="rm" style="flex:1">Remove</button></div></div>');
-    $('b', c).textContent = p.n + (S.prog === k ? ' · on' : '');
+    $('b', c).textContent = p.n + (S.prog === k ? ' · current' : '');
     if (p.ic) { var mi = el('<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:8px">' + lfPgIc(p.ic) + '</svg>'); $('b', c).insertBefore(mi, $('b', c).firstChild); }
     $('span', c).textContent = days.length + ' day' + (days.length === 1 ? '' : 's') + (p.mine ? ' · added' : '');
     $('[data-a="share"]', c).addEventListener('click', function () { lfProgShare(k); });
@@ -8354,13 +8407,13 @@ function lfRenderLib() {
   QA.forEach(function (q, ix) {
     var b = el('<button type="button" class="lf-qa-t" id="' + q[0] + '"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + q[3] + '</svg></i><span></span></button>');
     $('span', b).textContent = q[1];
-    /* the split block is full width and says which programme is running; whatever is left over after the pairs spans two so no block sits beside a gap */
+    /* the split block is full width and says which program is running; whatever is left over after the pairs spans two so no block sits beside a gap */
     var wide = q[5] || (ix === lastPair && QA.filter(function (z) { return !z[5]; }).length % 2 === 1);
     if (q[5]) { b.classList.add('is-wide'); b.appendChild(el('<em></em>')); $('em', b).textContent = q[5]; } else if (wide) b.classList.add('is-wide');
     b.style.setProperty('--c', q[2]); b.addEventListener('click', q[4]); qg.appendChild(b);
   });
   root.appendChild(qg);
-  /* YOUR SPLIT IS A BLOCK, wide, with the running programme's name on it: the picker and the seven days are one press away in a sheet instead of taking the first screen. The suite's in-place mode keeps them on the page. */
+  /* YOUR SPLIT IS A BLOCK, wide, with the running program's name on it: the picker and the seven days are one press away in a sheet instead of taking the first screen. The suite's in-place mode keeps them on the page. */
   if (!newU) {
     if (window.__lfInline) { root.appendChild(el('<div class="lf-cap lf-gh">Your split</div>')); lfSplitBuild(root, function () {}); }
   }
@@ -8463,7 +8516,7 @@ function lfLibBuild(root, fold) {
         var h = historyFor(e.id), last = h[h.length - 1];
         var li = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b><span></span></div><span class="lf-li-r lf-num"></span></button>');
         $('b', li).textContent = e.n;
-        $('span', li).textContent = e.m + ' · ' + lfRecTxt(e.id) + (last ? ' · last ' + fmtDay(last.w.d) : '');
+        $('span', li).textContent = lfMLabel(e) + ' · ' + lfRecTxt(e.id) + (last ? ' · last ' + fmtDay(last.w.d) : '');
         if (last) { var top = last.sets.reduce(function (a, s) { return e1rm(s.w, s.r) > e1rm(a.w, a.r) ? s : a; }); $('.lf-li-r', li).textContent = fmtWS(top.w) + '×' + top.r; }
         li.addEventListener('click', function () { lfExSheet(e.id); });
         $('.lf-list', c).appendChild(li);
@@ -8724,7 +8777,7 @@ function lfRenderYou() {
     + '<span class="lf-flab">Rest on lock screen</span><div class="lf-seg" id="lfRl"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
     + '<span class="lf-flab">Reaction alerts</span><button type="button" class="lf-btn is-full" id="lfPush"></button>'
     + '<span class="lf-flab">Friend starts training</span><div class="lf-seg" id="lfFa"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
-    + '<span class="lf-flab">Add your routine</span><button type="button" class="lf-btn is-full" id="lfSetupBtn">How to put your programme in</button>'
+    + '<span class="lf-flab">Add your routine</span><button type="button" class="lf-btn is-full" id="lfSetupBtn">How to put your program in</button>'
     + '<span class="lf-flab">Workout guide</span><button type="button" class="lf-btn is-full" id="lfTourBtn">Supersets, warm-ups, drop sets and more</button>'
     + '</div>');
   $('#lfSetupBtn', c).addEventListener('click', function () { lfSetupTour(); });
@@ -8888,7 +8941,7 @@ function lfThemeBody() {
       $$('.lf-th', c).forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.h === hu ? 'true' : 'false'); });
       $$('.lf-sw', c).forEach(function (b) { var v = +b.dataset.h; b.setAttribute('aria-pressed', (v >= 1000 ? v === hu : typeof hu === 'number' && hu < 360 && Math.abs(hu - v) < 7.5) ? 'true' : 'false'); });
       wh.setAttribute('aria-valuenow', Math.round(a)); wh.setAttribute('aria-valuetext', lfAccName(hu));
-      rs.disabled = hu === null;
+      rs.disabled = hu === null; rs.hidden = hu === null;
     }
     function pick(hu, keep) { lfAccentSet(hu, keep); show(hu); }
     /* the outer band is the hues, the inner one the neutrals; the middle is the colour you are on */
@@ -9388,7 +9441,7 @@ function frStats() {
     }), vol30: Math.round(windowStats(addDays(t, -29), t).vol),
     /* the accent you chose, as a hue, so your page is your colour to friends */
     ac: lfAccent(),
-    /* the programme you are on, so a friend can add it to theirs: the same pack Share makes, and nothing for someone who has not made one */
+    /* the program you are on, so a friend can add it to theirs: the same pack Share makes, and nothing for someone who has not made one */
     pg: (!lfNew() && PROGRAMS[S.prog]) ? lfProgPack(S.prog) : undefined,
     /* what you wear: a title, a flair, a frame and a backdrop, as ids */
     ti: rk.ti, fl: rk.fl, fm: rk.fm,
@@ -9557,7 +9610,7 @@ function frLiveSheet(f) {
   function tick() { var lv = last && last.lv; $('em', b).textContent = last && frLive(last) ? fmtClock(Date.now() - lv) : ''; }
   function paint(j) {
     last = j; var live = !!(j && frLive({ lv: j.lv, lx: j.lx })), list = $('.fr-lv-list', b), cur = j && j.cur;
-    $('b', b).textContent = live ? (cur && cur.n ? cur.n : 'Training now') : 'Finished';
+    $('b', b).textContent = live ? (cur && cur.n && !(cur.x && cur.x.length === 1 && cur.x[0].n === cur.n) ? cur.n : 'Training now') : 'Finished';
     $('.fr-lv-h', b).classList.toggle('is-live', live);
     $('.fr-lv-p', b).textContent = live ? (cur ? '' : 'Not sharing the sets') : 'Their workout has ended.';
     jn.hidden = !live; jn.textContent = act ? 'Add their exercises to yours' : 'Train with ' + (f.n || 'them') + ' now';
@@ -10837,6 +10890,11 @@ function lfMsNow() {
 function lfMsList() {
   var now = lfMsNow(), was = S.mseen || { wo: 0, vol: 0, pr: 0, u: [] }, out = [];
   var fresh = now.u.filter(function (x) { return was.u.indexOf(x) < 0 && (LF_FM_ON || x.indexOf('fm:') !== 0); }).map(function (x) { var q = x.split(':'); return { k: q[0], id: q[1], n: lfRkName(q[0], q[1]) }; });
+  /* NO SEEN-LIST BUT A LONG LIST OF TITLES: a restored or reinstalled account (or one whose list was lost
+     to the old id-length bug) has no record of what it was already told, so every title it owns read as
+     new ('Fresh Blood and 172 more'). More than six at once with nothing seen is that, not an evening's
+     work: take them as seen and announce nothing. A first workout earns a few and still says so. */
+  if (fresh.length > 6 && !(S.mseen && (S.mseen.u || []).length)) fresh = [];
   var kindN = { ti: 'title', fl: 'flair', fm: 'frame' };
   if (now.wo > (was.wo || 0)) out.push({ g: 1, num: now.wo, k: 'Milestone', h: now.wo === 1 ? 'First workout' : now.wo + ' workouts', s: now.wo === 1 ? 'It starts here' : 'Logged, every one' });
   if (now.pr > (was.pr || 0)) out.push({ g: 1, num: now.pr, k: 'Milestone', h: now.pr === 1 ? 'First record' : now.pr + ' personal records', s: 'Heavier than ever' });
@@ -12138,7 +12196,7 @@ var BD_NEW = [
 ['ice2', 'ice3', 'ice4', 'ice5'].forEach(function (k) { BD_FX[k] = 'ice'; });
 ['lava2', 'lava3', 'lava4', 'lava5'].forEach(function (k) { BD_FX[k] = 'lava'; });
 ['marb2', 'marb3', 'marb4', 'marb5'].forEach(function (k) { BD_FX[k] = 'marble'; });
-/* THE DAY STREAKS: every five days up to two hundred, each with a short line of its own. A day counts if you trained, pressed rest, or the programme had nothing on it; a programme day you missed breaks the run. */
+/* THE DAY STREAKS: every five days up to two hundred, each with a short line of its own. A day counts if you trained, pressed rest, or the program had nothing on it; a program day you missed breaks the run. */
 var BD_DST = [[5, "Rookie", "Motivation or dedication? Time will tell."], [10, "Warmed Up", "Ten days in. The habit is forming."], [15, "Stacking Days", "Showing up is most of the work."], [20, "No Excuses", "You stopped asking if you feel like it."], [25, "Twenty-Five Proof", "Twenty-five days of proof."], [30, "Locked In", "This is now your identity."], [35, "Dialled", "Ordinary days, done extraordinarily well."], [40, "Forty Deep", "Most people quit by now."], [45, "Relentless", "Momentum is doing the heavy lifting."], [50, "Fifty Days", "Fifty days. This is who you are."], [55, "Unmoved", "Tired, busy, you went anyway."], [60, "Two Months", "A routine now, not a project."], [65, "Iron Routine", "The bar does not care how you feel."], [70, "Ten Weeks", "Seventy days of keeping your word."], [75, "Seventy-Five", "Three quarters of a hundred, all earned."], [80, "Compounding", "Discipline, quietly adding up."], [85, "Unbroken", "Not one gap in eighty-five days."], [90, "A Season", "A whole season of showing up."], [95, "Almost There", "Five days from triple digits."], [100, "Centurion", "A hundred days. Few ever get here."], [105, "Past the Hundred", "Still going. Nobody asked you to stop."], [110, "Steady State", "This is just what you do now."], [115, "Second Nature", "It is part of you now."], [120, "Four Months", "A third of a year, every day."], [125, "Quiet Force", "No noise. Just results."], [130, "Layers", "Every day sits on the last."], [135, "Unshakeable", "Nothing knocks this over."], [140, "Twenty Weeks", "Half a year is not far."], [145, "Long Game", "You are playing it right."], [150, "One Fifty", "Half of two hundred. All of you."], [155, "Forged", "Made, not born."], [160, "Iron Will", "Will beats talent when talent rests."], [165, "Beyond Habit", "This is character now."], [170, "Rare Air", "Hardly anyone is up here."], [175, "Legend Territory", "People will hear about this."], [180, "Half a Year", "Six months. The habit never blinked."], [185, "Unstoppable", "What is left to stop you?"], [190, "Nearly There", "Ten days to two hundred."], [195, "Final Stretch", "Five more. You know you will."], [200, "Two Hundred", "Immortal. Keep it going."]], BD_TAG = {};
 (function () {
   var ids = [];
