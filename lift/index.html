@@ -1108,11 +1108,21 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-pgic button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .lf-pgic button[aria-pressed="true"] { color: var(--bg); background: var(--ink, #fff); box-shadow: none; }
 .lf-swg { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 10px; padding: 4px 4px 0; }
-.lf-nkp { display: inline-block; font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1; padding: 3px 6px; border-radius: 999px; background: var(--log); color: #17130d; pointer-events: none; }
+.lf-nkp { display: inline-flex; align-items: center; font-style: normal; font-size: 11px; font-weight: 700; line-height: 16px; padding: 0 7px; border-radius: 999px; color: var(--log); background: color-mix(in srgb, var(--log) 18%, var(--card, #161619)); pointer-events: none; vertical-align: 1px; }
 .lf-bdi { position: relative; }
-.lf-bdi > .lf-nkp { position: absolute; top: -4px; left: calc(50% + 14px); box-shadow: 0 0 0 2px var(--card, #111); }
+.lf-bdi > .lf-nkp { position: absolute; top: -2px; left: calc(50% + 14px); box-shadow: 0 0 0 2px var(--bg, #000); }
 .rk-o { position: relative; }
-.rk-o > .lf-nkp { position: absolute; top: 6px; right: 8px; }
+.rk-o > .lf-nkp { position: absolute; bottom: 8px; right: 8px; }
+.lf-bl { display: flex; align-items: center; gap: 12px; }
+/* THE BADGES CONTROLS ARE ONE ROW: Clear new, Unlocked only and Show badges side by side (a very narrow phone lets the last one drop under) */
+@media (min-width: 360px) {
+  .lf-bopts.is-one { flex-wrap: nowrap; gap: 8px; }
+  .lf-bopts.is-one .lf-bl { gap: 8px; flex: none; }
+  .lf-bopts.is-one .lf-bshow { gap: 6px; font-size: 12px; white-space: nowrap; flex: none; }
+  .lf-bopts.is-one .lf-nkc { padding: 0 10px; white-space: nowrap; }
+}
+.lf-nkc { min-height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--log); background: color-mix(in srgb, var(--log) 18%, var(--card, #161619)); }
+.lf-nkc[hidden], .lf-nkp[hidden] { display: none; }
 .lf-nkp.is-row { margin-left: 8px; vertical-align: 2px; }
 .lf-frlive { flex: 0 0 100%; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 12px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600; text-align: left; }
 .lf-frlive span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -10752,12 +10762,14 @@ function lfRkPick(kind, onPick) {
       return o;
     }
     var opts = RK[kind].filter(function (x) { return !(kind === 'fl' && x[0] === 'eye' && !lfOwner()) && !(kind === 'fm' && (x[0] === 'prestige' || x[0] === 'sovereign' || (RK_ORN[x[0]] && RK_ORN[x[0]].own)) && !lfOwner()); }).map(function (x) { return { id: x[0], n: x[1], q: x[2], ok: !!x[3](c) }; });
-    if (kind === 'fm') { opts.unshift({ id: '', n: 'None', q: '', ok: true }); var g0 = el('<div class="rk-opts"></div>'); opts.forEach(function (x) { g0.appendChild(opt(x)); }); body.appendChild(g0); return; }
+    if (kind === 'fm') { var nkf = lfNkClearBtn(function () { return lfRkAll(c).filter(function (k) { return k.indexOf('fm:') === 0 && !lfNk(k); }); }, paint); if (nkf) { var fb0 = el('<div class="lf-bopts"></div>'); fb0.appendChild(nkf); body.appendChild(fb0); } opts.unshift({ id: '', n: 'None', q: '', ok: true }); var g0 = el('<div class="rk-opts"></div>'); opts.forEach(function (x) { g0.appendChild(opt(x)); }); body.appendChild(g0); return; }
     /* TITLES AND FLAIRS ARE LAID OUT LIKE THE BADGE SHELF, BUT NEVER FOLDED: what you are wearing at the top with a way off, an Unlocked-only switch, and every section open, because here you are choosing by looking. */
     var only = lfRkOnly();
     var bar = el('<div class="lf-bopts"><div class="lf-bshow"><span>Unlocked only</span><button type="button" class="lf-tgl" role="switch" aria-label="Show only what you have unlocked"><i></i></button></div></div>'), ob = $('button', bar);
     ob.dataset.k = 'rkonly'; ob.setAttribute('aria-checked', only ? 'true' : 'false');
     ob.addEventListener('click', function () { try { localStorage.setItem('lift.rkonly.v1', lfRkOnly() ? '0' : '1'); } catch (e) {} paint(); });
+    var nkc = lfNkClearBtn(function () { return lfRkAll(c).filter(function (k) { return k.indexOf(kind + ':') === 0 && !lfNk(k); }); }, paint);
+    if (nkc) { var lf0 = el('<div class="lf-bl"></div>'); lf0.appendChild(nkc); lf0.appendChild($('.lf-bshow', bar)); bar.insertBefore(lf0, bar.firstChild); }
     body.appendChild(bar);
     var wornId = kind === 'ti' ? (S.ti === 'none' ? '' : lfRkTitle(c)) : lfRkWorn(kind, c) || '';
     if (wornId) {
@@ -14892,6 +14904,14 @@ function lfNkSet(k) { if (!S.nk) S.nk = {}; if (S.nk[k]) return; S.nk[k] = 1; lf
 function lfNkPill() { var i = el('<i class="lf-nkp" aria-hidden="true">New</i>'); return i; }
 function lfNkCosKeys() { return lfRkAll(lfRkCtx()).filter(function (x) { return LF_FM_ON || x.indexOf('fm:') !== 0; }); }
 function lfNkBadgeCount() { return lfBadges().filter(function (x) { return x.d && !lfNk('b:' + x.b.id); }).length; }
+/* CLEAR NEW: one press takes the mark off every new one on THIS page (badges, or titles, or flairs, or frames), and only this page. Drawn only while there is something new. */
+function lfNkClearBtn(keys, after) {
+  var ks = keys(); if (!ks.length) return null;
+  var b = el('<button type="button" class="lf-nkc"></button>'); b.textContent = 'Clear new';
+  b.setAttribute('aria-label', 'Clear the ' + ks.length + ' new marks on this page');
+  b.addEventListener('click', function () { keys().forEach(function (k) { if (!S.nk) S.nk = {}; S.nk[k] = 1; }); lfSave(); b.hidden = true; if (after) after(); });
+  return b;
+}
 function lfNkCosCount() { return lfNkCosKeys().filter(function (k) { return !lfNk(k); }).length; }
 /* the mark on a row that opens somewhere holding new things */
 function lfNkMark(row, n) {
@@ -15032,7 +15052,9 @@ function lfOnlyBtn() {
 function lfBadgeCard() {
   var all = lfBadges(), got = all.filter(function (x) { return x.d; }).length;
   return lfRow('lfBadges', 'Badges', got + ' of ' + all.length, function (bd) {
-    var opts = el('<div class="lf-bopts"></div>'); opts.appendChild(lfOnlyBtn()); opts.appendChild(lfShowBtn()); bd.appendChild(opts);
+    var opts = el('<div class="lf-bopts is-one"></div>');
+    var nkc = lfNkClearBtn(function () { return all.filter(function (x) { return x.d && !lfNk('b:' + x.b.id); }).map(function (x) { return 'b:' + x.b.id; }); }, function () { $$('.lf-bdi > .lf-nkp', bd).forEach(function (n) { n.hidden = true; }); });
+    var lft = el('<div class="lf-bl"></div>'); if (nkc) lft.appendChild(nkc); lft.appendChild(lfOnlyBtn()); opts.appendChild(lft); opts.appendChild(lfShowBtn()); bd.appendChild(opts);
     var byId = {}, used = {}; all.forEach(function (x) { byId[x.b.id] = x; });
     /* EQUIPPED: the badges your friends see, at the very top, each with a button that takes it off */
     var eq = lfShow().map(function (id) { return byId[id]; }).filter(Boolean);
