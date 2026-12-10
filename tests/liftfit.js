@@ -477,7 +477,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const g = await parts();
     ok('Stats, top right, opens Glutes into glute max, glute med/min and adductors', g.length === 3 && /^Glute max=/.test(g[0]) && /^Glute med\/min=/.test(g[1]) && /^Adductors=/.test(g[2]), g);
     ok('the adductors show what squatting and pressing give them as indirect sets, and the hip thrusts are glute max', /^Adductors=3 \u00b7 indirect$/.test(g[2]) && /^Glute max=7 \u00b7 3 indirect$/.test(g[0]), g);
-    await p.click('#lfMsStats'); await p.waitForTimeout(150);
+    await p.click('#lfMsStats'); await p.waitForTimeout(800); /* they shut on the shutter before they are taken out */
     ok('a second press puts them away: built and removed, not hidden', await p.locator('.lf-ms-parts').count() === 0 && await p.getAttribute('#lfMsStats', 'aria-expanded') === 'false');
     ok('the muscle\'s page has no figures to type and no Save: the targets are set on the targets sheet', await p.locator('#lfFoLo').count() === 0 && await p.locator('.lf-sheet').last().locator('button', { hasText: 'Save' }).count() === 0 && await p.locator('#lfFoSet').count() === 1);
     await p.keyboard.press('Escape'); await settle(p);
@@ -591,12 +591,12 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await slide(q, '#lfZnRows .lf-vnt'); await q.waitForTimeout(150);
     await slide(q, '#lfZnRows .lf-vnt'); await q.waitForTimeout(150);
     ok('a detailed explanation is behind a slide, and only then: range, direct, indirect and effective', await q.locator('#lfZnRows .lf-vnd').count() === 1 && /Range \d+.\d+\. The exercises give it .* effective\./.test(await q.textContent('#lfZnRows .lf-vnd')));
-    await slide(q, '#lfZnRows .lf-vnt'); await q.waitForTimeout(150);
+    await slide(q, '#lfZnRows .lf-vnt'); await q.waitForTimeout(800); /* it shuts on the shutter before it is taken out */
     ok('and a second slide puts it away', await q.locator('#lfZnRows .lf-vnd').count() === 0);
     ok('a preset alone is not Custom', await q.isHidden('#lfZnCus'));
     await move('Chest', 12); await q.waitForTimeout(150);
     ok('moving a slider makes the targets Custom on its own: a small tag, no extra step', await q.isVisible('#lfZnCus'));
-    await q.click('#lfZnBack'); await q.waitForTimeout(200);
+    await q.click('#lfZnBack'); await q.waitForTimeout(450); /* it fades out before it is put away */
     ok('Back to the suggestion restores the preset and the Custom tag goes', await q.isHidden('#lfZnCus'));
     await q.click('#lfZnSeg button >> nth=1'); await q.waitForTimeout(150);
     ok('there is no Optimise button: the modes are the only options', await q.evaluate(() => !/Optimise for me/.test(document.body.innerHTML)));
@@ -673,7 +673,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.addInitScript(`window.__lfNoIntro = 1; window.__ends = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: false, group: false, version: '1.6' }), setSnapshot: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => { window.__ends++; return Promise.resolve({}); }, keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } }; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
     await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 200, body: '{}', contentType: 'application/json' }));
     const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
-    await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfAddEx:lfAddEx,lfTick:lfTick,lfLockStop:lfLockStop,lfStart:lfStart,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+    await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfAddEx:lfAddEx,lfPaintSession:lfPaintSession,lfTick:lfTick,S:S,lfTgWatch:lfTgWatch,lfMuscleSets:lfMuscleSets,lfEffM:lfEffM,exById:exById,monday:monday,today:today,addDays:addDays,lfLockStop:lfLockStop,lfStart:lfStart,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
     await p.goto(`${BASE}/lift/`); await p.waitForTimeout(3200);
     ok('a phone opened with no workout clears whatever rest alert it was left holding', await p.evaluate(() => window.__ends) >= 1);
     const r = await p.evaluate(() => {
@@ -704,6 +704,40 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('the same friend is not announced twice, a second one who starts is', r.again === 1 && r.second.length === 2 && /Alex is training too/.test(r.second[1]), r);
     ok('a friend who starts while you are not training is announced once, and the banner can be pressed; one already going is not', r.quiet === 0 && r.started.length === 1 && /Casey just started training/.test(r.started[0]) && r.startedOnce === 1 && r.pressable, r);
     ok('joining starts a workout with their exercises and set counts, and none of their weights', r.joined && r.joined.n === 'Push day' && JSON.stringify(r.joined.x) === '["Barbell bench press:3"]' && /^\/\/0,\/\/0,\/\/0$/.test(r.joined.w), r.joined);
+    /* A WEEKLY SET TARGET MET DURING A WORKOUT SAYS SO ONCE */
+    const tg = await p.evaluate(async () => {
+      const T = window.__ft, o = {}; const e = T.act.x[0], M = T.lfEffM(T.exById(e.id));
+      const got = () => { const m = T.monday(T.today()); return T.lfMuscleSets(m, T.addDays(m, 6))[M] || 0; };
+      const toast = () => { const t = document.querySelector('.lf-tgn'); return t ? t.textContent : ''; };
+      document.querySelectorAll('.lf-tgn').forEach((t) => t.remove());
+      e.sets.forEach((q) => { q.w = 50; q.r = 8; q.ok = 0; }); T.S.tgd = null;
+      T.S.focus = [{ m: M, lo: got() + 2, hi: got() + 6, p: 1 }]; T.lfTgWatch();
+      e.sets[0].ok = 1; T.lfTgWatch(); o.below = toast();
+      e.sets[1].ok = 1; T.lfTgWatch(); o.met = toast(); o.tick = !!document.querySelector('.lf-tgn .lf-tgn-r') && !document.querySelector('.lf-toast .lf-tgck');
+      document.querySelectorAll('.lf-tgn').forEach((t) => t.remove());
+      e.sets[1].ok = 0; T.lfTgWatch(); e.sets[1].ok = 1; T.lfTgWatch(); o.again = toast();
+      e.sets[2].ok = 1; T.lfTgWatch(); o.past = toast(); o.M = M; o.saved = JSON.stringify(T.S.tgd.m);
+      e.sets.forEach((q) => { q.ok = 0; }); T.lfTgWatch(); return o;
+    });
+    ok('a target not yet met says nothing, and the set that meets it says so in a card at the top with its muscle and the sets', tg.below === '' && /WEEKLY TARGET HIT/.test(tg.met) && tg.met.indexOf(tg.M) > 0 && tg.tick, tg);
+    ok('unticking and ticking again, or going past it, does not say it twice', tg.again === '' && tg.past === '' && tg.saved === JSON.stringify({ [tg.M]: 1 }), tg);
+    /* A SET ONLY ONE EXERCISE OF A SUPERSET HAS can be taken out, with an Undo, and nothing else can */
+    const sx = await p.evaluate(async () => {
+      const T = window.__ft, o = {}, a = T.act, e0 = a.x[0]; T.lfAddEx('dbcurl'); const e1 = a.x[a.x.length - 1];
+      e0.ss = e1.ss = 'sx'; e1.sets = e1.sets.slice(0, 3); while (e0.sets.length < 4) e0.sets.push({ w: '', r: '', ok: 0 });
+      const wait = (n) => new Promise((r) => setTimeout(r, n)), n0 = e0.sets.length;
+      T.lfPaintSession(); await wait(300); const card = document.querySelector('.lf-ex.is-ssc'); if (card && card.classList.contains('is-fold')) { card.click(); await wait(500); }
+      o.xr = document.querySelectorAll('.lf-ssr-x').length; o.rounds = document.querySelectorAll('.lf-ssr').length;
+      const rd = document.querySelector('.lf-ssr-x') && document.querySelector('.lf-ssr-x').closest('.lf-ssr');
+      if (rd) { const r = rd.getBoundingClientRect(), y = r.top + r.height / 2, ev = (t, x) => rd.dispatchEvent(new PointerEvent(t, { pointerId: 7, clientX: x, clientY: y, button: 0, bubbles: true }));
+        ev('pointerdown', r.right - 40); [-30, -80, -160, -240].forEach((d) => ev('pointermove', r.right - 40 + d)); ev('pointerup', r.right - 280); await wait(900); }
+      o.after = T.act.x[0].sets.length; o.xrAfter = document.querySelectorAll('.lf-ssr-x').length;
+      const un = [...document.querySelectorAll('.lf-toast button')].find((b) => /Undo/.test(b.textContent)); if (un) { un.click(); await wait(300); }
+      /* Undo puts back a copy of the whole workout, so the exercises are read again */
+      o.undone = T.act.x[0].sets.length; o.n0 = n0;
+      const cur = T.act; cur.x[0].sets.length = 3; delete cur.x[0].ss; cur.x.pop(); T.lfPaintSession(); await wait(200); return o;
+    });
+    ok('a superset round only one exercise has is swiped away like any set, and Undo puts it back', sx.xr === 1 && sx.rounds === 4 && sx.after === sx.n0 - 1 && sx.xrAfter === 0 && sx.undone === sx.n0, sx);
     /* FINISH ASKS WHEN SETS ARE LEFT: the join above left a workout open with unticked sets */
     await p.waitForTimeout(600);
     /* Finish is in the header menu now, not at the foot of the list */

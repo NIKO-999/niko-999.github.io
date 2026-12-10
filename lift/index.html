@@ -358,8 +358,9 @@ svg { display: block; }
 #lfHome .lf-today { background: color-mix(in srgb, var(--card) 45%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
 /* on the light face the quiet hero would read as a washed-out grey beside the white cards, so it is the same white card */
 :root[data-mode="light"] #lfHome .lf-today { background: var(--card); box-shadow: var(--card-shadow); }
-.lf-done { position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--done-bg); color: var(--good); font-size: 13px; font-weight: 600; }
-.lf-done .lf-ic { width: 15px; height: 15px; stroke-width: 2.6; }
+/* THE TAG SITS ON THE "Today" LINE AND NEVER REACHES THE TITLE: at 30px high it came down over a long workout name, which runs the full width of the card. It is a small pill on the first line, the way the label beside it is a small line of type. */
+.lf-done { position: absolute; top: 12px; right: 14px; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px 0 8px; border-radius: 999px; background: var(--done-bg); color: var(--good); font-size: 12px; font-weight: 600; line-height: 1; }
+.lf-done .lf-ic { width: 13px; height: 13px; stroke-width: 2.8; }
 .lf-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 -2px; }
 .lf-tag.is-mini { display: flex; width: max-content; max-width: 100%; margin: 8px auto 0; height: 22px; padding: 0 8px; font-size: 11px; gap: 4px; }
 .lf-tag.is-mini .lf-ic { width: 12px; height: 12px; margin: 0; }
@@ -844,7 +845,11 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-ex.is-fold .lf-ex-sum:not(:empty) { display: block; }
 .lf-ex.is-fold > :not(.lf-ex-hd):not(.lf-ex-sum) { display: none; }
 /* the three dots open this */
-.lf-xmenu { position: fixed; z-index: 95; min-width: 236px; max-width: calc(100vw - 16px); padding: 6px; border-radius: 20px; background: var(--card3, #232327); box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+.lf-xmenu.is-out { animation: lf-xout .17s ease forwards; pointer-events: none; }
+@keyframes lf-xin { from { opacity: 0; transform: translateY(-6px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes lf-xout { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px) scale(.94); } }
+@media (prefers-reduced-motion: reduce) { .lf-xmenu, .lf-xmenu.is-out { animation-duration: .01s; } }
+.lf-xmenu { animation: lf-xin .22s cubic-bezier(.2, .9, .25, 1) both; transform-origin: top right; position: fixed; z-index: 95; min-width: 236px; max-width: calc(100vw - 16px); padding: 6px; border-radius: 20px; background: var(--card3, #232327); box-shadow: 0 18px 50px rgba(0,0,0,.55); }
 .lf-xm-i { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; border-radius: 12px; text-align: left; font-size: 15px; font-weight: 600; color: var(--ink); }
 .lf-xm-i svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; opacity: .8; }
 .lf-xm-i span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1259,19 +1264,19 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-tr-cap p { margin: 0; color: var(--dim); font-size: 15px; line-height: 1.4; }
 @media (prefers-reduced-motion: reduce) { .lf-tr-stage *, .lf-tr-segs button::after { transition: none !important; animation: none !important; } }
 
-.lf-set.is-sw { position: relative; touch-action: pan-y; }
-.lf-set.is-sw::after { content: 'Remove'; position: absolute; top: 2px; bottom: 2px; left: calc(100% + 10px); width: 120px; border-radius: 12px; display: flex; align-items: center; padding-left: 16px;
+.lf-set.is-sw, .lf-ssr.is-sw { position: relative; touch-action: pan-y; }
+.lf-set.is-sw::after, .lf-ssr.is-sw::after { content: 'Remove'; position: absolute; top: 2px; bottom: 2px; left: calc(100% + 10px); width: 120px; border-radius: 12px; display: flex; align-items: center; padding-left: 16px;
   font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(90deg, #ff453a, #ff2d55); opacity: var(--sw, 0); box-shadow: 0 0 calc(var(--sw, 0) * 22px) rgba(255,69,58,.6); pointer-events: none; }
-.lf-set.is-drag { transition: none; }
-.lf-set.is-back { transition: transform .26s cubic-bezier(.3, 1.5, .5, 1); }
-.lf-set.is-gone { pointer-events: none; overflow: hidden; animation: lf-swgone .42s cubic-bezier(.5, 0, .75, 0) forwards; }
-.lf-set.is-gone::after { opacity: 0; }
+.lf-set.is-drag, .lf-ssr.is-drag { transition: none; }
+.lf-set.is-back, .lf-ssr.is-back { transition: transform .26s cubic-bezier(.3, 1.5, .5, 1); }
+.lf-set.is-gone, .lf-ssr.is-gone { pointer-events: none; overflow: hidden; animation: lf-swgone .42s cubic-bezier(.5, 0, .75, 0) forwards; }
+.lf-set.is-gone::after, .lf-ssr.is-gone::after { opacity: 0; }
 @keyframes lf-swgone {
   0% { transform: translateX(-30%); opacity: 1; filter: none; max-height: var(--h); }
   45% { transform: translateX(-75%) scale(.94); opacity: .45; filter: blur(3px) saturate(1.6); max-height: var(--h); }
   70% { transform: translateX(-110%) scale(.85); opacity: 0; filter: blur(8px); max-height: var(--h); min-height: 0; }
   100% { transform: translateX(-110%) scale(.8); opacity: 0; max-height: 0; min-height: 0; margin: 0; padding: 0; } }
-@media (prefers-reduced-motion: reduce) { .lf-set.is-gone { animation-duration: .01s; } .lf-set.is-back { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lf-set.is-gone, .lf-ssr.is-gone { animation-duration: .01s; } .lf-set.is-back, .lf-ssr.is-back { transition: none; } }
 .lf-set.is-drop { min-height: 40px; }
 .lf-set.is-drop .lf-dr-n { appearance: none; border: 0; padding: 0; width: 26px; height: 26px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 800; color: #fff; background: #000; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); cursor: pointer; }
 .lf-set.is-drop .lf-prev { font-size: 11px; color: var(--dim); }
@@ -1320,6 +1325,8 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-ssr-n { position: absolute; left: 0; top: 50%; margin-top: -11px; width: 22px; height: 22px; border-radius: 50%; background: var(--card2); color: var(--dim); display: grid; place-items: center; font-size: 12px; font-weight: 700; z-index: 1; }
 .lf-ssr.is-done .lf-ssr-n { background: var(--ink); color: var(--on-ink); }
 .lf-ssr-rows { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.lf-ssr-x { margin-top: -2px; font-size: 11px; color: var(--dim); }
+.lf-ssr-x span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lf-ssr-r { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
 .lf-ssr-t { font-size: 11.5px; line-height: 1.15; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .lf-ssr-r input { width: 100%; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--bg) 55%, transparent); border: 1px solid transparent; text-align: center; font-size: 16px; font-weight: 600; outline: none; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
@@ -2845,6 +2852,18 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-hi-b i { display: block; height: 100%; border-radius: 99px; background: var(--log); }
 .lf-hi-c { font-size: 12px; color: var(--dim); min-height: 15px; }
 .lf-toast .lf-fzi { display: inline-block; width: 15px; height: 15px; flex: none; margin: 0; }
+.lf-tgn { position: fixed; left: 14px; right: 14px; top: calc(var(--safe-t) + 76px); z-index: 62; display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 22px; text-align: left; color: #fff; background: color-mix(in srgb, var(--log) 14%, #17171a); box-shadow: 0 0 0 1px color-mix(in srgb, var(--log) 40%, transparent), 0 18px 40px rgba(0,0,0,.55), 0 0 36px color-mix(in srgb, var(--log) 28%, transparent); opacity: 0; transform: translateY(-18px) scale(.96); transition: opacity .3s ease, transform .45s cubic-bezier(.2, .9, .25, 1.1); }
+.lf-tgn.is-up { opacity: 1; transform: none; }
+.lf-tgn-r { width: 44px; height: 44px; flex: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.lf-tgn-r circle:first-child { stroke: rgba(255,255,255,.14); stroke-width: 4; }
+.lf-tgn-f { stroke: var(--log); stroke-width: 4; stroke-dasharray: 113; stroke-dashoffset: 113; filter: drop-shadow(0 0 6px var(--log)); }
+.lf-tgn.is-up .lf-tgn-f { stroke-dashoffset: 0; transition: stroke-dashoffset .8s cubic-bezier(.4, 0, .2, 1) .15s; }
+.lf-tgn-r path { stroke: var(--log); stroke-width: 3; stroke-dasharray: 26; stroke-dashoffset: 26; }
+.lf-tgn.is-up .lf-tgn-r path { stroke-dashoffset: 0; transition: stroke-dashoffset .4s ease .7s; }
+.lf-tgn span { min-width: 0; display: block; }
+.lf-tgn small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--log); }
+.lf-tgn b { display: block; margin-top: 1px; font-size: 17px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .lf-tgn, .lf-tgn.is-up .lf-tgn-f, .lf-tgn.is-up .lf-tgn-r path { transition: opacity .2s; } .lf-tgn-f, .lf-tgn-r path { stroke-dashoffset: 0; } }
 .lf-toast .lf-fzg { color: var(--log); font-weight: 800; text-shadow: 0 0 8px color-mix(in srgb, var(--log) 70%, transparent), 0 0 18px color-mix(in srgb, var(--log) 40%, transparent); }
 .lf-toast button { min-height: 44px; padding: 0 12px; font-weight: 700; }
 
@@ -3591,6 +3610,10 @@ function lfClean(o) {
   /* NEW MARKS: what has been looked at (or was already yours when marks began), by kind and id */
   if (o.nk && typeof o.nk === 'object') { d.nk = {}; Object.keys(o.nk).slice(0, 2000).forEach(function (k) { if (/^(b|ti|fl|fm|m):[A-Za-z0-9_-]{1,40}$/.test(k)) d.nk[k] = 1; }); }
   if (typeof o.slay === 'string' && /^\d{4}-\d\d-\d\d$/.test(o.slay)) d.slay = o.slay;
+  if (o.tgd && typeof o.tgd === 'object' && /^\d{4}-\d\d-\d\d$/.test(String(o.tgd.w))) {
+    var tgm = {}; Object.keys(o.tgd.m && typeof o.tgd.m === 'object' ? o.tgd.m : {}).slice(0, 40).forEach(function (k) { if (/^[A-Za-z ]{2,24}$/.test(k)) tgm[k] = 1; });
+    d.tgd = { w: String(o.tgd.w), m: tgm };
+  }
   if (o.mseen && typeof o.mseen === 'object') {
     var ms = { u: [] }; ['wo', 'vol', 'pr'].forEach(function (k) { ms[k] = Math.max(0, Math.round(+o.mseen[k]) || 0); });
     if (Array.isArray(o.mseen.u)) ms.u = o.mseen.u.filter(function (x) { return typeof x === 'string' && /^[a-z]{2}:[a-z0-9]{2,24}$/.test(x); }).slice(0, 800);
@@ -3903,8 +3926,9 @@ var stack = [];
    before any handler that opens a sheet has run. */
 var lfDown = null, lfDownAt = 0;
 document.addEventListener('pointerdown', function (e) { lfDown = e.target; lfDownAt = Date.now(); }, true);
+/* A PRESS ON A MENU IS NOT A PRESS ON THE PAGE: a menu is let go of with a fade, so the item you pressed is still on the page when the sheet it opens asks where the press came from. It used to be gone by then, which read as not-from-the-page. */
 function lfFromPage() {
-  return !!(lfDown && Date.now() - lfDownAt < 2000 && lfDown.isConnected && !(lfDown.closest && lfDown.closest('.lf-sheet, .lf-scrim, .lf-cv, .lf-toast')));
+  return !!(lfDown && Date.now() - lfDownAt < 2000 && lfDown.isConnected && !(lfDown.closest && lfDown.closest('.lf-sheet, .lf-scrim, .lf-cv, .lf-toast, .lf-xmenu')));
 }
 function lfSheet(o) {
   if (stack.length && lfFromPage()) stack.slice().forEach(function (x) { x.close(); });
@@ -4162,6 +4186,58 @@ function lfSetupFirst() {
 }
 
 var toastT = null;
+/* NOTHING OPENS OR CLOSES INSTANTLY. Two helpers carry every fold, panel and small control that used to flip with the hidden attribute. lfDrawer is the shutter for a block: its height, padding and margins run to nothing (or back) over half a second on one slow ease, and it is hidden only once it has finished closing, so it is never cut off. lfFadeTo is the same for a small thing, a quick fade with a little scale. Both do nothing at all when the element is not on the page yet, which is how a screen is first drawn already open or shut, and both stand still for Reduce Motion. Asking for the state an element is already heading for is a no-op, so a repaint in the middle of a move does not restart it. */
+function lfReduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function lfDrawer(el, open, instant) {
+  open = !!open;
+  if (el._dr && el._dr.to === open) return;
+  var from = el.hidden ? 0 : el.offsetHeight;
+  if (el._dr) { try { el._dr.a.cancel(); } catch (e) {} el._dr = null; el.style.overflow = ''; }
+  if (open === !el.hidden) return;
+  if (instant || !el.isConnected || !el.animate || lfReduced()) { el.hidden = !open; return; }
+  var ease = 'cubic-bezier(.45, .05, .25, 1)', ms = 500, z = { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', marginBottom: '0px' };
+  var cs, full;
+  if (open) el.hidden = false;
+  cs = getComputedStyle(el); full = { height: cs.height, opacity: 1, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginTop: cs.marginTop, marginBottom: cs.marginBottom };
+  el.style.overflow = 'hidden';
+  var start = open ? z : (from ? { height: from + 'px', opacity: 1, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginTop: cs.marginTop, marginBottom: cs.marginBottom } : full), a;
+  if (open) a = el.animate([start, full], { duration: ms, easing: ease });
+  else a = el.animate([start, z], { duration: ms, easing: ease, fill: 'forwards' });
+  el._dr = { a: a, to: open };
+  a.onfinish = function () { el._dr = null; el.style.overflow = ''; if (!open) { el.hidden = true; try { a.cancel(); } catch (e) {} } };
+}
+function lfFadeTo(el, show, instant) {
+  show = !!show;
+  if (el._fd && el._fd.to === show) return;
+  if (el._fd) { try { el._fd.a.cancel(); } catch (e) {} el._fd = null; }
+  if (show === !el.hidden) return;
+  if (instant || !el.isConnected || !el.animate || lfReduced()) { el.hidden = !show; return; }
+  var on = { opacity: 1, transform: 'none' }, off = { opacity: 0, transform: 'scale(.9)' }, a;
+  if (show) { el.hidden = false; a = el.animate([off, on], { duration: 260, easing: 'cubic-bezier(.2, .9, .25, 1)' }); }
+  else a = el.animate([on, off], { duration: 220, easing: 'ease', fill: 'forwards' });
+  el._fd = { a: a, to: show };
+  a.onfinish = function () { el._fd = null; if (!show) { el.hidden = true; try { a.cancel(); } catch (e) {} } };
+}
+/* the same fade for a thing shown and put away with style.display, which is how the rest clock and the Finish bar trade places in the foot of a workout */
+function lfShowTo(el, show, instant) {
+  show = !!show;
+  if (el._sd && el._sd.to === show) return;
+  if (el._sd) { try { el._sd.a.cancel(); } catch (e) {} el._sd = null; }
+  if ((el.style.display !== 'none') === show) return;
+  if (instant || !el.isConnected || !el.animate || lfReduced()) { el.style.display = show ? '' : 'none'; return; }
+  var on = { opacity: 1, transform: 'none' }, off = { opacity: 0, transform: 'scale(.96)' }, a;
+  if (show) { el.style.display = ''; a = el.animate([off, on], { duration: 280, easing: 'cubic-bezier(.2, .9, .25, 1)' }); }
+  else a = el.animate([on, off], { duration: 200, easing: 'ease', fill: 'forwards' });
+  el._sd = { a: a, to: show };
+  a.onfinish = function () { el._sd = null; if (!show) { el.style.display = 'none'; try { a.cancel(); } catch (e) {} } };
+}
+/* a tab's pane takes over from the one before it: the old one goes at once under it and the new one comes up over it */
+function lfPaneIn(el) {
+  var was = el.hidden; el.hidden = false;
+  if (was && el.animate && !lfReduced() && el.isConnected) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .9, .25, 1)' });
+}
+/* a menu goes the way it came: it is let go of with a short fade and lift, and it stops answering the moment it starts to go so the next one can open */
+function lfPopOut(m) { if (m._out) return; m._out = 1; m.removeAttribute('id'); m.classList.add('is-out'); setTimeout(function () { m.remove(); }, 170); }
 function lfToast(msg, undo, label) {
   var old = $('.lf-toast'); if (old) old.remove();
   clearTimeout(toastT);
@@ -5237,7 +5313,7 @@ function lfRecWhy(e) {
 function lfRecEl(e, swap) {
   var r = el('<div class="lf-rcm"><svg class="lf-aim-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18 14l.8 2.200L21 17l-2.200.8L18 20l-.8-2.200L15 17l2.200-.8z"/></svg><button type="button" class="lf-rcm-w" aria-expanded="false"><b></b></button><span class="lf-rcm-t"></span><button type="button" class="lf-rcm-b" data-k="keep">Keep in program</button><div class="lf-rcm-why" hidden></div></div>');
   $('b', r).textContent = 'RECOMMENDED';
-  if (!swap) { var rw = $('.lf-rcm-w', r), ry = $('.lf-rcm-why', r); ry.textContent = lfRecWhy(e); rw.addEventListener('click', function () { var o = ry.hidden; ry.hidden = !o; rw.setAttribute('aria-expanded', o ? 'true' : 'false'); }); }
+  if (!swap) { var rw = $('.lf-rcm-w', r), ry = $('.lf-rcm-why', r); ry.textContent = lfRecWhy(e); rw.addEventListener('click', function () { var o = ry.hidden; lfDrawer(ry, o); rw.setAttribute('aria-expanded', o ? 'true' : 'false'); }); }
   if (swap) { r.classList.add('is-sw'); $('.lf-rcm-w', r).remove(); $('.lf-rcm-t', r).remove(); $('.lf-rcm-why', r).remove(); }
   if (!swap) $('.lf-rcm-t', r).textContent = '–';
   $('[data-k="keep"]', r).addEventListener('click', function () { if (swap) lfSwapKeep(e); else lfFitKeep(e); });
@@ -5547,7 +5623,12 @@ function lfZonesSheet(fresh) {
       box.textContent = '';
       var p = el('<button type="button" class="lf-vnt is-' + a.say.c + '" aria-expanded="' + (openD[m] ? 'true' : 'false') + '"></button>'); p.textContent = a.say.t; box.appendChild(p);
       if (openD[m]) { var dd = el('<p class="lf-vnd"></p>'); dd.textContent = a.detail; box.appendChild(dd); }
-      lfSlide(p, function () { openD[m] = !openD[m]; paintVol(); });
+      lfSlide(p, function () {
+        var cd = $('.lf-vnd', box);
+        if (cd && openD[m]) { openD[m] = false; p.setAttribute('aria-expanded', 'false'); lfDrawer(cd, false); setTimeout(function () { if (cd.hidden) cd.remove(); }, 560); return; }
+        openD[m] = true; p.setAttribute('aria-expanded', 'true'); if (cd) cd.remove();
+        var nd = el('<p class="lf-vnd"></p>'); nd.textContent = a.detail; nd.hidden = true; box.appendChild(nd); lfDrawer(nd, true);
+      });
       if (a.status === 'high' || a.status === 'vhigh' || a.status === 'excess') n.high++; else if (a.status === 'below') n.low++;
       var r = rows[m], pc = function (x) { return Math.min(100, x / 24 * 100); }; r.zone.style.left = pc(a.lo) + '%'; r.zone.style.width = (pc(a.hi) - pc(a.lo)) + '%';
       r.el.dataset.status = a.status; r.el.dataset.range = a.lo + '-' + a.hi; r.el.dataset.eff = a.prog.eff;
@@ -5568,9 +5649,9 @@ function lfZonesSheet(fresh) {
     if (LF_VOL_ON) paintVol();
     $$('#lfZnSeg button', b).forEach(function (x) { x.setAttribute('aria-pressed', +x.dataset.z === zn ? 'true' : 'false'); });
     /* CUSTOM IS NOT A BUTTON: it is what the targets are the moment one of them is not the preset's. The preset stays lit underneath, because Back to the suggestion returns to it; pressing a preset again regenerates it. */
-    var cus = nEd() > 0; $('#lfZnCus', b).hidden = !cus; $('#lfZnSeg', b).classList.toggle('is-cus', cus);
+    var cus = nEd() > 0; lfFadeTo($('#lfZnCus', b), cus); $('#lfZnSeg', b).classList.toggle('is-cus', cus);
     $('#lfZnSay', b).textContent = (cus ? 'Your own targets, still checked.' : ZBLURB[zn]) + ' ' + tot + ' sets a week' + (tot !== now ? ', ' + now + ' now.' : '.');
-    back.hidden = !nEd() || !(Object.keys(tch).length || zoned); back.textContent = 'Back to the suggestion (' + nEd() + ' changed)';
+    lfFadeTo(back, !(!nEd() || !(Object.keys(tch).length || zoned))); back.textContent = 'Back to the suggestion (' + nEd() + ' changed)';
   }
   [0, 1, 2].forEach(function (z) { var x = el('<button type="button"></button>'); x.dataset.z = z; x.textContent = ZNAME[z]; x.addEventListener('click', function () { zn = z; ed = {}; tch = {}; zoned = true; refresh(); }); $('#lfZnSeg', b).appendChild(x); });
   ts.forEach(function (t) {
@@ -5619,7 +5700,7 @@ function lfRestTxt(r) { return r.hi <= 120 ? lfRange(r.lo, r.hi) + 's' : lfRange
 function lfOpenSession() {
   if (!act) return;
   if (sessSheet) return;
-  lfPbWas = {};
+  lfPbWas = {}; lfTgPrev = null;
   var head = el('<div class="lf-ss-hd" style="width:100%"><span class="lf-rec" aria-hidden="true"></span><input class="lf-ss-name" aria-label="Workout name" maxlength="40" /><button type="button" class="lf-howto" id="lfGuide" aria-label="How to use this"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.600v6.800l5.500-3.400z" fill="currentColor"/></svg><span>Guide</span></button><span class="lf-ss-time" id="lfClock"></span><button type="button" class="lf-ss-more" id="lfEndMenu" aria-label="Finish or discard this workout" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>');
   $('input', head).value = act.n;
   $('input', head).addEventListener('input', function (e) { act.n = e.target.value.slice(0, 40) || 'Workout'; lfSaveAct(); });
@@ -5679,7 +5760,7 @@ function lfTick() {
   var allDone = lfAllTicked();
   if (allDone && act.rest) { act.rest = 0; act.rang = 0; lfSaveAct(); }
   var rEl = $('#lfRest'), fBar = $('#lfFinishBar');
-  if (rEl) rEl.style.display = allDone ? 'none' : ''; if (fBar) fBar.style.display = allDone ? '' : 'none';
+  if (rEl) lfShowTo(rEl, !allDone); if (fBar) lfShowTo(fBar, allDone);
   var c = $('#lfClock'); if (c) c.textContent = fmtClock(Date.now() - act.s);
   var r = $('#lfRest');
   if (r) {
@@ -5707,7 +5788,7 @@ function lfTick() {
   var l = $('#lfLive em'); if (l) l.textContent = fmtClock(Date.now() - act.s);
   /* the bar for getting back into the workout has no business under the
      workout itself: the session sheet is glass, so it showed through it */
-  var lv = $('#lfLive'); if (lv && sessSheet && !lv.hidden) { lv.hidden = true; document.body.classList.remove('lf-has-live'); }
+  var lv = $('#lfLive'); if (lv && sessSheet && !lv.hidden) { lfFadeTo(lv, false); document.body.classList.remove('lf-has-live'); }
 }
 
 /* Rebuilt on a change of SHAPE — an exercise or a set added or taken
@@ -5902,7 +5983,7 @@ function lfOpenAt(e) {
 function lfFoldAt(e) {
   var pe1 = lfPinned(); if (pe1 && lfSsGroup(e).indexOf(pe1) >= 0) { act.cur = ''; lfSaveAct(); }
   lfSsGroup(e).forEach(function (q) { lfKeep = lfKeep.filter(function (id) { return id !== q.id; }); if (lfShut.indexOf(q.id) < 0) lfShut.push(q.id); });
-  lfCurGo = 0; lfPaintSession();
+  lfCurGo = 0; lfMorphNext = 1; lfPaintSession();
 }
 function lfExRemove(e) {
   var go = function () { act.x.splice(act.x.indexOf(e), 1); lfSaveAct(); lfPaintSession(); };
@@ -5910,20 +5991,20 @@ function lfExRemove(e) {
 }
 /* THE THREE DOTS: what you can do to the exercise itself. The three ways to add a set stay on the card, because those are the ones you reach for mid-workout. */
 function lfMenuPop(key, btn, rows) {
-  var old = $('#lfExMenu'); if (old) { var was = old.dataset.for; old.remove(); if (was === key) return; }
+  var old = $('#lfExMenu'); if (old) { var was = old.dataset.for; lfPopOut(old); if (was === key) return; }
   var m = el('<div class="lf-xmenu" id="lfExMenu" role="menu"></div>'); m.dataset.for = key;
   rows.forEach(function (r) {
     if (!r) { m.appendChild(el('<div class="lf-xm-sep"></div>')); return; }
     var b = el('<button type="button" class="lf-xm-i" role="menuitem">' + r[1] + '<span></span></button>'); $('span', b).textContent = r[0];
     if (r[4]) b.classList.add(r[4]); b.disabled = !!r[3];
-    b.addEventListener('click', function () { m.remove(); r[2](); });
+    b.addEventListener('click', function () { lfPopOut(m); r[2](); });
     m.appendChild(b);
   });
   document.body.appendChild(m);
   var rc = btn.getBoundingClientRect(), mh = m.offsetHeight, top = rc.bottom + 4;
   if (top + mh > window.innerHeight - 12) top = Math.max(12, rc.top - mh - 4);
   m.style.top = top + 'px'; m.style.right = Math.max(8, window.innerWidth - rc.right) + 'px';
-  var off = function (ev) { if (ev && ev.type === 'keydown' && ev.key !== 'Escape') return; if (ev && ev.type === 'pointerdown' && m.contains(ev.target)) return; if (ev && ev.type === 'keydown') { ev.stopPropagation(); ev.preventDefault(); } m.remove(); document.removeEventListener('pointerdown', off, true); document.removeEventListener('keydown', off, true); };
+  var off = function (ev) { if (ev && ev.type === 'keydown' && ev.key !== 'Escape') return; if (ev && ev.type === 'pointerdown' && m.contains(ev.target)) return; if (ev && ev.type === 'keydown') { ev.stopPropagation(); ev.preventDefault(); } lfPopOut(m); document.removeEventListener('pointerdown', off, true); document.removeEventListener('keydown', off, true); };
   setTimeout(function () { document.addEventListener('pointerdown', off, true); document.addEventListener('keydown', off, true); }, 0);
 }
 var LF_MI = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
@@ -6029,6 +6110,13 @@ function lfSsCard(g, openG) {
       ri.addEventListener('input', function () { lfCapIn(ri, REP_MAX); var v = parseInt(ri.value, 10); st.r = isFinite(v) && v >= 0 ? capR(v) : ''; lfSaveAct(); });
       rows.appendChild(row);
     });
+    /* A ROUND ONLY ONE EXERCISE HAS is a set that is not part of the superset: one exercise came in with more sets than its partner. It is left in unless you take it out, and it comes out the way every set does, by swiping it away, with an Undo. An exercise is never left with no sets at all. */
+    var lone = g.filter(function (m) { return m.sets[i]; });
+    if (g.length > 1 && lone.length === 1 && lone[0].sets.length > 1) (function (m) {
+      var xr = el('<div class="lf-ssr-x"><span></span></div>'); $('span', xr).textContent = 'Only ' + m.n + ' has this one';
+      rows.appendChild(xr);
+      lfSwipe(rd, function () { m.sets.splice(i, 1); }, 'Extra set removed');
+    })(lone[0]);
     chk.setAttribute('aria-pressed', done ? 'true' : 'false'); chk.setAttribute('aria-label', 'Log round ' + (i + 1));
     chk.addEventListener('click', function () {
       if (rdone(i)) { g.forEach(function (m) { var q = m.sets[i]; if (q) { q.ok = 0; q.pr = 0; q.rp = 0; } }); lfSaveAct(); lfPaintSession(); return; }
@@ -6069,8 +6157,55 @@ function lfSsCard(g, openG) {
   }
   return card;
 }
+/* A WEEKLY SET TARGET MET DURING A WORKOUT SAYS SO, on the spot. Every paint of the session asks which muscles are at the low end of their target this week (the same test as the bar on Sets this week turning accent) and compares that with the last time it asked: a muscle that has just crossed gets one notification, and only the first time in a week, so unticking and ticking a set again does not say it twice. The first ask after a workout opens only remembers, so a target already met by earlier sessions is never announced by a set that has nothing to do with it. */
+var lfTgPrev = null, lfTgSig = '';
+function lfTgReached() {
+  var m = monday(today()), got = lfMuscleSets(m, addDays(m, 6)), out = {};
+  lfTargets().forEach(function (t) { if (t[0] !== 'Lower back' && t[1] > 0 && (got[t[0]] || 0) >= t[1]) out[t[0]] = Math.round((got[t[0]] || 0) * 2) / 2; });
+  return out;
+}
+function lfTgWatch() {
+  if (!act) return;
+  /* a target you edit mid-workout re-draws the line rather than crossing it: only a change in sets can announce */
+  var sig = JSON.stringify(lfTargets()), cur = lfTgReached(), prev = sig === lfTgSig ? lfTgPrev : null; lfTgPrev = cur; lfTgSig = sig;
+  if (!prev) return;
+  var wk = ymd(monday(today())); if (!S.tgd || S.tgd.w !== wk) S.tgd = { w: wk, m: {} };
+  var fresh = Object.keys(cur).filter(function (k) { return !prev[k] && !S.tgd.m[k]; });
+  if (!fresh.length) return;
+  fresh.forEach(function (k) { S.tgd.m[k] = 1; }); lfSave();
+  /* A CARD AT THE TOP, UNDER THE HEADER, never the toast at the foot: it is where the eye already is while you train, it covers no set, and it is the app's own notification rather than a message about a press. */
+  var old = $('.lf-tgn'); if (old) old.remove();
+  var names = fresh.length === 1 ? fresh[0] : fresh.length === 2 ? fresh[0] + ' and ' + fresh[1] : fresh.length + ' muscles';
+  var tgt = lfTargets().filter(function (t) { return t[0] === fresh[0]; })[0];
+  var sub = fresh.length === 1 ? names + ' \u00b7 ' + lfSetsN(cur[fresh[0]]) + ' of ' + lfSetsN(tgt ? tgt[1] : cur[fresh[0]]) + ' sets' : names;
+  var card = el('<button type="button" class="lf-tgn" role="status"><svg class="lf-tgn-r" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><circle class="lf-tgn-f" cx="22" cy="22" r="18" transform="rotate(-90 22 22)"/><path d="M14.5 22.5l5 5 10-11"/></svg><span><small></small><b></b></span></button>');
+  $('small', card).textContent = fresh.length === 1 ? 'WEEKLY TARGET HIT' : 'WEEKLY TARGETS HIT'; $('b', card).textContent = sub;
+  document.body.appendChild(card); requestAnimationFrame(function () { card.classList.add('is-up'); });
+  var away = function () { clearTimeout(card._t); card.classList.remove('is-up'); setTimeout(function () { card.remove(); }, 320); };
+  card._t = setTimeout(away, 4600); card.addEventListener('click', away);
+  buzz([18, 40, 18]);
+}
+/* AN EXERCISE OPENS AND FOLDS ON THE SAME SHUTTER. The list is rebuilt on every change, so a card that grows or shrinks would jump; what moved is measured before and after the rebuild and each card whose height changed runs from the old height to the new one, clipped while it goes. Only a change of which exercise you are on, or an exercise folded by hand, does this: a tick, which changes nothing about the heights, paints plainly. */
+var lfMorphNext = 0;
+function lfMorph(fn) {
+  var list = $('#lfExList'), was = {};
+  if (!list || lfReduced() || !list.animate) { fn(); return; }
+  $$('.lf-ex[data-ex]', list).forEach(function (c) { was[c.dataset.ex] = c.offsetHeight; });
+  fn();
+  $$('.lf-ex[data-ex]', list).forEach(function (c) {
+    var h0 = was[c.dataset.ex], h1 = c.offsetHeight; if (!h0 || Math.abs(h0 - h1) < 8) return;
+    c.style.overflow = 'hidden';
+    var a = c.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 500, easing: 'cubic-bezier(.45, .05, .25, 1)' });
+    a.onfinish = a.oncancel = function () { c.style.overflow = ''; };
+  });
+}
 function lfPaintSession() {
+  var mo = lfCurGo === 1 || lfMorphNext; lfMorphNext = 0;
+  if (mo) lfMorph(lfPaintSessionNow); else lfPaintSessionNow();
+}
+function lfPaintSessionNow() {
   var list = $('#lfExList'); if (!list) return;
+  lfTgWatch();
   /* THE LIST IS REBUILT, AND A REBUILT LIST HAS NO HEIGHT FOR A MOMENT, so the
      scroll fell to the top and everything after it started from there: every
      tick, every warm-up and every drop set threw you away from your set.
@@ -6270,7 +6405,7 @@ function lfPaintSession() {
     cdBtn.textContent = ''; cdBtn.classList.toggle('is-set', !!act.cd);
     if (act.cd) { cdBtn.appendChild(el('<b></b>')); $('b', cdBtn).textContent = 'Cardio'; cdBtn.appendChild(el('<span></span>')); $('span', cdBtn).textContent = lfCdTxt(act.cd); }
     else cdBtn.insertAdjacentHTML('beforeend', IC.plus + 'Add cardio');
-    cdBtn.setAttribute('aria-expanded', lfCdOpen ? 'true' : 'false'); cdPan.hidden = !lfCdOpen;
+    cdBtn.setAttribute('aria-expanded', lfCdOpen ? 'true' : 'false'); lfDrawer(cdPan, lfCdOpen);
   }
   cdPan.appendChild(lfCardioPick(act.cd, function (v) { act.cd = v; lfSaveAct(); cdLabel(); }));
   cdBtn.addEventListener('click', function () { lfCdOpen = !lfCdOpen; cdLabel(); });
@@ -7707,7 +7842,8 @@ function lfSplitForm(days, name) {
   days = days || []; if (spMade.length) S.ex = S.ex.filter(function (q) { return spMade.indexOf(q.id) < 0; }); spMade = [];
   var b = el('<div><label class="lf-flab" for="lfSpN">Name</label><input class="lf-field" id="lfSpN" maxlength="30" placeholder="My split" autocomplete="off" /><label class="lf-flab" for="lfSpPaste">Paste your whole program</label><textarea class="lf-field" id="lfSpPaste" rows="4" placeholder="Monday&#10;Bench press 4x8&#10;Overhead press 3x10&#10;Tuesday&#10;Barbell row 4x8" autocomplete="off" autocapitalize="off" spellcheck="false" style="resize:none;font-family:inherit;min-height:104px;margin-bottom:8px"></textarea><div id="lfSpDays"></div><button type="button" class="lf-add" id="lfSpAddDay">' + IC.plus + 'Add a day</button></div>');
   $('#lfSpN', b).value = name || '';
-  var spIc = ''; $('#lfSpN', b).insertAdjacentElement('afterend', lfPgIcPick('', function (k) { spIc = k; })); $('#lfSpN', b).insertAdjacentHTML('afterend', '<span class="lf-flab">Icon</span>');
+  /* NO ICON PICKER: thirty-six marks above the paste box pushed the one thing the form is for below the fold. A new split takes the default mark, as it does when none is chosen. */
+  var spIc = '';
   /* PASTE THE WHOLE THING AND THE DAYS ARE MADE. No pressing Read, no pasting a day at a time: the text is read as it arrives and the days appear under it, each on its weekday. A photo or PDF, which only the phone can read, comes in through the same form. */
   var pt = $('#lfSpPaste', b), pTimer = 0;
   function readPaste() {
@@ -7777,7 +7913,7 @@ function lfSplitForm(days, name) {
       $('.lf-sp-ax', box).addEventListener('click', function () { lfPicker(function (id) { d.ex.push({ id: id, raw: '', sets: 3, lo: 8, hi: 12 }); paint(); }); });
       host.appendChild(box);
     });
-    var ad = $('#lfSpAddDay', b); ad.hidden = days.length >= 7;
+    var ad = $('#lfSpAddDay', b); lfFadeTo(ad, days.length < 7);
   }
   paint();
   $('#lfSpAddDay', b).addEventListener('click', function () { var w = freeDow(); if (w === null) return; days.push({ w: w, n: '', ex: [] }); paint(); });
@@ -8325,7 +8461,7 @@ function lfPlanPage(p) {
     var d = used[w][0], r = el('<div class="pl-day"><button type="button" class="pl-dh" aria-expanded="false"><span class="pl-dw"></span><span class="pl-dn"><b></b><i></i></span>' + IC.chev + '</button><div class="pl-ex" hidden></div></div>');
     $('.pl-dw', r).textContent = DOW_LONG[w].slice(0, 3).toUpperCase(); $('b', r).textContent = d[0]; $('i', r).textContent = d[2].length + ' exercises';
     d[2].forEach(function (e) { var x = exById(e[0]), q = el('<div><span></span><em class="lf-num"></em></div>'); $('span', q).textContent = x ? x.n : e[0]; $('em', q).textContent = e[1] + ' × ' + (e[2] === e[3] ? e[2] : e[2] + '–' + e[3]) + (e[4] ? ' ' + e[4] : ''); $('.pl-ex', r).appendChild(q); });
-    $('.pl-dh', r).addEventListener('click', function (ev) { var bt = ev.currentTarget, open = bt.getAttribute('aria-expanded') !== 'true'; bt.setAttribute('aria-expanded', open ? 'true' : 'false'); $('.pl-ex', r).hidden = !open; });
+    $('.pl-dh', r).addEventListener('click', function (ev) { var bt = ev.currentTarget, open = bt.getAttribute('aria-expanded') !== 'true'; bt.setAttribute('aria-expanded', open ? 'true' : 'false'); lfDrawer($('.pl-ex', r), open); });
     wk.appendChild(r);
   });
   b.appendChild(wk);
@@ -8584,9 +8720,9 @@ function lfLibBuild(root, fold) {
   var hd = el('<h3 class="lf-fold-h lf-gh"><button type="button" class="lf-fold-b" id="lfLibFold" aria-controls="lfLibBody"><span class="lf-cap">All exercises</span><span class="lf-lab lf-num"></span>' + IC.chev + '</button></h3>');
   $('.lf-num', hd).textContent = all.length;
   var lb = el('<div id="lfLibBody"></div>');
-  function foldLib() { $('#lfLibFold', hd).setAttribute('aria-expanded', libOpen ? 'true' : 'false'); lb.hidden = !libOpen; }
+  function foldLib(inst) { $('#lfLibFold', hd).setAttribute('aria-expanded', libOpen ? 'true' : 'false'); lfDrawer(lb, libOpen, inst); }
   $('#lfLibFold', hd).addEventListener('click', function () { libOpen = !libOpen; foldLib(); });
-  if (fold) { root.appendChild(hd); root.appendChild(lb); foldLib(); } else { lb.hidden = false; root.appendChild(lb); }
+  if (fold) { root.appendChild(hd); root.appendChild(lb); foldLib(1); } else { lb.hidden = false; root.appendChild(lb); }
   var fw = el('<div></div>'); fw.appendChild(lfPplSeg(libG, function (g) { libG = g; paintLib(); })); lb.appendChild(fw);
   if (all.length > 6) {
     var q = el('<input class="lf-field" type="search" placeholder="Search" aria-label="Search exercises" autocomplete="off" />');
@@ -8610,9 +8746,9 @@ function lfLibBuild(root, fold) {
       c.dataset.g = G.g;
       $('.lf-cap', c).textContent = G.n + ' · ' + G.es.length;
       var gopen = !fold || !!t || libGAll || !!libGO[G.g], gf = $('.lf-gf', c), gl = $('.lf-list', c);
-      function foldG() { gf.setAttribute('aria-expanded', gopen ? 'true' : 'false'); gl.hidden = !gopen; }
+      function foldG(inst) { gf.setAttribute('aria-expanded', gopen ? 'true' : 'false'); lfDrawer(gl, gopen, inst); }
       gf.addEventListener('click', function () { gopen = !gopen; libGO[G.g] = gopen; foldG(); });
-      foldG();
+      foldG(1);
       G.es.forEach(function (e) {
         var h = historyFor(e.id), last = h[h.length - 1];
         var li = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b><span></span></div><span class="lf-li-r lf-num"></span></button>');
@@ -9102,7 +9238,7 @@ function lfThemeBody() {
     var pal = $('#lfPal', c), cur0 = lfAccent();
     function tab(id) {
       $$('button', pal).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.t === id ? 'true' : 'false'); });
-      ['lfHues', 'lfShades', 'lfSpecial', 'lfThemes'].forEach(function (k) { $('#' + k, c).hidden = k !== id; });
+      ['lfHues', 'lfShades', 'lfSpecial', 'lfThemes'].forEach(function (k) { var pn = $('#' + k, c); if (k === id) lfPaneIn(pn); else pn.hidden = true; });
     }
     $$('button', pal).forEach(function (x) { x.addEventListener('click', function () { tab(x.dataset.t); }); });
     tab(lfTheme(cur0) ? 'lfThemes' : typeof cur0 === 'number' && cur0 >= 1000 + NSHADE && cur0 < 1200 ? 'lfSpecial' : typeof cur0 === 'number' && cur0 >= 1000 + NN && cur0 < 1200 ? 'lfShades' : 'lfHues');
@@ -9114,7 +9250,7 @@ function lfThemeBody() {
       $$('.lf-th', c).forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.h === hu ? 'true' : 'false'); });
       $$('.lf-sw', c).forEach(function (b) { var v = +b.dataset.h; b.setAttribute('aria-pressed', (v >= 1000 ? v === hu : typeof hu === 'number' && hu < 360 && Math.abs(hu - v) < 7.5) ? 'true' : 'false'); });
       wh.setAttribute('aria-valuenow', Math.round(a)); wh.setAttribute('aria-valuetext', lfAccName(hu));
-      rs.disabled = hu === null; rs.hidden = hu === null;
+      rs.disabled = hu === null; lfFadeTo(rs, hu !== null);
     }
     function pick(hu, keep) { lfAccentSet(hu, keep); show(hu); }
     /* the outer band is the hues, the inner one the neutrals; the middle is the colour you are on */
@@ -9168,12 +9304,12 @@ function lfFold(id, key, title, side, fill, dflt) {
   c.id = id; var bt = $('.lf-fh button', c), bd = $('.lf-fb', c), built = false;
   bd.id = id + 'Body'; bt.setAttribute('aria-controls', bd.id);
   $('.lf-lab', bt).textContent = title; $('.lf-num', bt).textContent = side || '';
-  function set(open) {
-    bt.setAttribute('aria-expanded', open ? 'true' : 'false'); bd.hidden = !open; c.classList.toggle('is-open', open);
+  function set(open, inst) {
+    bt.setAttribute('aria-expanded', open ? 'true' : 'false'); lfDrawer(bd, open, inst); c.classList.toggle('is-open', open);
     if (open && !built) { built = true; fill(bd); }
   }
   bt.addEventListener('click', function () { var o = bt.getAttribute('aria-expanded') !== 'true'; lfFoldSet(key, o); set(o); });
-  set(key in lfFolds ? !!lfFolds[key] : !!dflt);
+  set(key in lfFolds ? !!lfFolds[key] : !!dflt, 1);
   return c;
 }
 function lfFocusBody() {
@@ -9231,8 +9367,9 @@ function lfFocusSheet(m) {
     };
     paintSay();
     if (hasParts) $('#lfMsStats', b).addEventListener('click', function () {
-      var old = $('.lf-ms-parts', b); this.setAttribute('aria-expanded', old ? 'false' : 'true');
-      if (old) { old.remove(); return; }
+      var old = $('.lf-ms-parts', b), was = this.getAttribute('aria-expanded') === 'true'; this.setAttribute('aria-expanded', was ? 'false' : 'true');
+      if (was) { if (old) { lfDrawer(old, false); setTimeout(function () { if (old.hidden) old.remove(); }, 560); } return; }
+      if (old) old.remove();
       var sx = lfSubSets(mon, addDays(mon, 6))[f.m] || {}, ks = LF_SUB[f.m] ? LF_SUB[f.m].k.slice() : [];
       var rows0 = ks.map(function (k) { var c = sx[k] || { d: 0, i: 0 }; return [k, c.d + c.i, c.i && c.d ? lfSetsN(c.i) + ' indirect' : c.i ? 'indirect' : '']; });
       /* the part with a target of its own is shown with it, counted once and never added into the parent */
@@ -9249,7 +9386,7 @@ function lfFocusSheet(m) {
         if (!r[1]) q.classList.add('is-none');
         box.appendChild(q);
       });
-      top.insertAdjacentElement('afterend', box);
+      box.hidden = true; top.insertAdjacentElement('afterend', box); lfDrawer(box, true);
     });
   }
   var s = lfSheet({ title: f ? f.m : 'Add a muscle', body: b, foot: foot, key: 'focus' });
@@ -9705,7 +9842,7 @@ function frLiveSoon() { clearTimeout(frLiveT); frLiveT = setTimeout(frLivePoll, 
 function frLiveList() { return FRS.on ? FRS.list.filter(function (f) { return !f.gone && f.s && frLive(f.s); }) : []; }
 function lfFrLiveChip() {
   var c = document.getElementById('lfFrLive'); if (!c) return;
-  var l = frLiveList(); c.hidden = !l.length || !act; if (c.hidden) return;
+  var l = frLiveList(), showFr = !!l.length && !!act; lfDrawer(c, showFr); if (!showFr) return;
   var one = l.length === 1, txt = one ? (l[0].n || 'Friend') + ' is training now' : 'Active now';
   c.textContent = ''; c.insertAdjacentHTML('beforeend', '<svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.4 6.5-5.4s5.7 2 6.5 5.4"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14.9c1.8.8 3 2.5 3.5 5.1"/></svg>'); c.appendChild(el('<i aria-hidden="true"></i>'));
   c.appendChild(el('<span></span>')); $('span', c).textContent = txt;
@@ -9741,7 +9878,7 @@ function lfFrLivePress() {
 function frBadge() {
   var b = document.getElementById('lfFb'); if (!b) return;
   var n = FRS.on ? FRS.list.filter(function (f) { return f.s && frLive(f.s); }).length : 0;
-  b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n);
+  lfFadeTo(b, !!n); b.textContent = n > 9 ? '9+' : String(n);
   var t = b.parentNode; if (t) t.setAttribute('aria-label', n ? 'Friends, ' + n + ' training now' : 'Friends');
 }
 function frLivePoll() {
@@ -9786,7 +9923,7 @@ function frLiveSheet(f) {
     $('b', b).textContent = live ? (cur && cur.n && !(cur.x && cur.x.length === 1 && cur.x[0].n === cur.n) ? cur.n : 'Training now') : 'Finished';
     $('.fr-lv-h', b).classList.toggle('is-live', live);
     $('.fr-lv-p', b).textContent = live ? (cur ? '' : 'Not sharing the sets') : 'Their workout has ended.';
-    jn.hidden = !live; jn.textContent = act ? 'Add their exercises to yours' : 'Train with ' + (f.n || 'them') + ' now';
+    lfFadeTo(jn, live); jn.textContent = act ? 'Add their exercises to yours' : 'Train with ' + (f.n || 'them') + ' now';
     list.textContent = '';
     if (live && cur) cur.x.forEach(function (e) {
       var row = el('<div class="fr-lv-x"><div class="fr-lv-n"><b></b><span></span></div><div class="fr-lv-s"></div></div>');
@@ -11439,7 +11576,7 @@ function frPgPanel(st) {
   add.addEventListener('click', function () { lfProgPreview(pk); });
   var fold = $('#frPgFold', c);
   body.appendChild(add);
-  fold.addEventListener('click', function () { var o = fold.getAttribute('aria-expanded') !== 'true'; fold.setAttribute('aria-expanded', o ? 'true' : 'false'); body.hidden = !o; });
+  fold.addEventListener('click', function () { var o = fold.getAttribute('aria-expanded') !== 'true'; fold.setAttribute('aria-expanded', o ? 'true' : 'false'); lfDrawer(body, o); });
   return c;
 }
 function frSheet(f) {
@@ -11544,7 +11681,7 @@ function frSheet(f) {
   var wl = Array.isArray(st.wl) ? st.wl : [];
   /* THEIR WORKOUTS ARE ONE PILL, shut: the same clock as Previous workouts, the count on it, and the list opens under it when you press it */
   var lc = el('<div class="fr-wo" id="frWo"><h3 class="fr-wo-h"><button type="button" class="fr-wo-b" aria-expanded="false" aria-controls="frWoList"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.500V12l3 2"/></svg></i><span>Workouts · last 30 days</span><em class="lf-num"></em>' + IC.chev + '</button></h3><div class="lf-card" id="frWoList" hidden style="padding:4px 16px"><div class="lf-list"></div></div></div>');
-  $('.fr-wo-b', lc).addEventListener('click', function () { var bt = this, lst = $('#frWoList', lc), on = lst.hidden; lst.hidden = !on; bt.setAttribute('aria-expanded', on ? 'true' : 'false'); });
+  $('.fr-wo-b', lc).addEventListener('click', function () { var bt = this, lst = $('#frWoList', lc), on = lst.hidden; lfDrawer(lst, on); bt.setAttribute('aria-expanded', on ? 'true' : 'false'); });
   function frWoPaint() {
     var wl = Array.isArray((f.s || {}).wl) ? f.s.wl : [];
     $('.lf-list', lc).textContent = ''; $('.fr-wo-b em', lc).textContent = wl.length;
@@ -11875,7 +12012,7 @@ function frRings(rows) {
         if (match && !vis) hid++;
         r.classList.toggle('is-off', !vis);
       });
-      more.hidden = !hid; more.textContent = 'Show more · ' + hid;
+      lfFadeTo(more, !!hid); more.textContent = 'Show more · ' + hid;
     };
     srch.addEventListener('input', function () { frQ = srch.value; paint(); });
     srch.addEventListener('focus', function () { frQFocus = true; }); srch.addEventListener('blur', function () { frQFocus = false; });
@@ -11926,7 +12063,7 @@ function frAddSheet() {
     go.disabled = true;
     frAdd(inp.value, function (msg, name) {
       go.disabled = false;
-      if (msg) { err.hidden = false; err.textContent = msg; return; }
+      if (msg) { err.textContent = msg; lfDrawer(err, true); return; }
       s.close(true); lfRender(); lfToast('Added ' + name);
     });
   });
@@ -15140,7 +15277,7 @@ function lfNkClearBtn(keys, after) {
   var ks = keys(); if (!ks.length) return null;
   var b = el('<button type="button" class="lf-nkc"></button>'); b.textContent = 'Clear new';
   b.setAttribute('aria-label', 'Clear the ' + ks.length + ' new marks on this page');
-  b.addEventListener('click', function () { keys().forEach(function (k) { if (!S.nk) S.nk = {}; S.nk[k] = 1; }); lfSave(); b.hidden = true; if (after) after(); });
+  b.addEventListener('click', function () { keys().forEach(function (k) { if (!S.nk) S.nk = {}; S.nk[k] = 1; }); lfSave(); lfFadeTo(b, false); if (after) after(); });
   return b;
 }
 function lfNkCosCount() { return lfNkCosKeys().filter(function (k) { return !lfNk(k); }).length; }
@@ -15312,7 +15449,7 @@ function lfBadgeCard() {
       var tb = $('.lf-bcol-b', hd), g = el('<div class="lf-bdg"></div>'); g.id = 'lfBg' + c[0];
       tb.textContent = c[1]; $('.lf-num', hd).textContent = n + ' / ' + c[3].length; $('i i', hd).style.width = (n / c[3].length * 100) + '%';
       tb.setAttribute('aria-expanded', isOpen ? 'true' : 'false'); tb.setAttribute('aria-controls', g.id); g.hidden = !isOpen; hd.classList.toggle('is-open', isOpen);
-      tb.addEventListener('click', function () { var on = g.hidden; g.hidden = !on; tb.setAttribute('aria-expanded', on ? 'true' : 'false'); hd.classList.toggle('is-open', on); lfBcolSet(c[0], on); });
+      tb.addEventListener('click', function () { var on = g.hidden; lfDrawer(g, on); tb.setAttribute('aria-expanded', on ? 'true' : 'false'); hd.classList.toggle('is-open', on); lfBcolSet(c[0], on); });
       bd.appendChild(hd); bd.appendChild(g);
       xs.forEach(function (x) { g.appendChild(lfBadgeItem(x)); });
     });
@@ -15629,8 +15766,8 @@ function lfRender() {
   else lfRenderYou();
   if (typeof lfRowRefresh === 'function') lfRowRefresh();
   var live = $('#lfLive');
-  live.hidden = !act || !!sessSheet;
-  document.body.classList.toggle('lf-has-live', !live.hidden);
+  var showLive = !!act && !sessSheet; lfFadeTo(live, showLive);
+  document.body.classList.toggle('lf-has-live', showLive);
   if (act) { live.innerHTML = '<span class="lf-rec" aria-hidden="true"></span><span></span><em></em>'; $('span:nth-child(2)', live).textContent = act.n || 'Workout'; live.setAttribute('aria-label', 'Resume ' + (act.n || 'workout')); lfTick(); }
 }
 $$('.lf-bar button').forEach(function (b) { b.addEventListener('click', function () { lfGo(b.dataset.v); }); });
