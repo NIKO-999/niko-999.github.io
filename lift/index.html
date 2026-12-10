@@ -1074,21 +1074,28 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .fr-rg-k { width: 12px; height: 12px; border-radius: 50%; background: var(--rc); }
 #frRings .fr-row.is-me .fr-t b { color: var(--ink); }
 #frRings .fr-wk { font-weight: 700; font-size: 15px; }
-.lf-wheel { position: relative; width: 200px; height: 200px; margin: 6px auto 0; border-radius: 50%; touch-action: none; cursor: pointer;
-  background: conic-gradient(hsl(0,80%,56%), hsl(30,80%,56%), hsl(60,80%,56%), hsl(90,80%,56%), hsl(120,80%,56%), hsl(150,80%,56%), hsl(180,80%,56%), hsl(210,80%,64%), hsl(240,80%,64%), hsl(270,80%,64%), hsl(300,80%,56%), hsl(330,80%,56%), hsl(360,80%,56%)); }
+/* THE COLOUR IS A BAR: the hues left to right, and the neutrals in a second bar under it. The knob rides the bar with a margin of its own width so it never leaves it at either end. */
+.lf-wheel { position: relative; height: 40px; margin: 10px 2px 0; border-radius: 20px; touch-action: none; cursor: pointer;
+  background: linear-gradient(90deg, hsl(0,80%,56%), hsl(30,80%,56%), hsl(60,80%,56%), hsl(90,80%,56%), hsl(120,80%,56%), hsl(150,80%,56%), hsl(180,80%,56%), hsl(210,80%,64%), hsl(240,80%,64%), hsl(270,80%,64%), hsl(300,80%,56%), hsl(330,80%,56%), hsl(360,80%,56%)); }
 .lf-wheel.is-neu .lf-wh-k { opacity: 0; }
 .lf-neu { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .lf-neu-b { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border-radius: 14px; background: var(--card2); font-size: 11px; font-weight: 600; color: var(--dim); }
 .lf-neu-b i { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
 .lf-neu-b[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
-.lf-wheel:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
-.lf-wh-m { position: absolute; inset: 36px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; }
-.lf-wh-m { background: var(--nr, var(--card)); }
-.lf-wh-m::before { content: ''; position: absolute; inset: 22px; border-radius: 50%; background: var(--card); }
-.lf-wh-m::after { content: ''; position: relative; width: 48px; height: 48px; border-radius: 50%; background: var(--log-g, var(--log)); }
-.lf-wh-nk { position: absolute; left: 50%; top: 36px; width: 0; height: 64px; transform-origin: 50% 100%; pointer-events: none; opacity: 0; }
-.lf-wh-nk::before { content: ''; position: absolute; left: -9px; top: 2px; width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.6); background: var(--log); }
-.lf-wheel.is-nk .lf-wh-nk { opacity: 1; }
+.lf-wheel:focus-visible, .lf-neub:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.lf-neub.is-pal { display: flex; background: none; box-shadow: none; }
+.lf-neub.is-pal > i:not(.lf-wh-nk) { flex: 1 1 0; min-width: 0; }
+.lf-neub.is-pal > i:first-child { border-radius: 14px 0 0 14px; }
+.lf-neub.is-pal > i:nth-last-child(2) { border-radius: 0 14px 14px 0; }
+.lf-neub.is-pal > i.is-lock { position: relative; filter: grayscale(.85) brightness(.55); }
+.lf-neub.is-pal > i.is-lock::after { content: ''; position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; background: rgba(255,255,255,.85);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.lf-neub { position: relative; height: 28px; margin: 10px 2px 0; border-radius: 14px; touch-action: none; cursor: pointer; background: var(--nr, var(--card)); box-shadow: inset 0 0 0 1px var(--line); }
+.lf-wh-nk { position: absolute; left: calc(var(--np, 0) * 100%); top: 50%; width: 0; height: 0; pointer-events: none; opacity: 0; }
+.lf-wh-nk::before { content: ''; position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.6); background: var(--log); }
+.lf-neub.is-nk .lf-wh-nk { opacity: 1; }
+.lf-colh { margin: 10px 4px 0; }
 /* AN EARNED COLOUR IS A GRADIENT EVERYWHERE THE ACCENT IS, and that is
    what earning it buys: a wheel colour is one flat colour, an earned one
    runs through the glow over Home, the days you trained, the bars, the
@@ -1112,22 +1119,20 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 /* AND IT SHINES, SLOWLY: the light band in the gradient drifts across and
    back, slowly and only a little, twelve seconds each way. Not a thing laid over it, the colour itself */
 [data-acc-g][data-acc-g] :where(.lf-btn.is-log, .lf-glow, .lf-cell.is-on, .lf-vr.is-met i b, .lf-dl-t.is-met .lf-dl-bar i, .lf-wk.is-now .lf-wd b, .lf-ws-ring.is-hit .lf-ws-in span, .lf-set .lf-sn.is-pr, .lf-tip > b, .lf-pct, .lf-aim.is-up, .lf-ss-rest.is-ready .lf-rs-c, .lf-ss-rest.is-ready .lf-rs-l, .lf-fin-u.is-up, .fr-live, .lf-cv-k, .lf-wh-cap, .lf-stat .lf-tag.is-mini, #lfTheme .lf-fh .lf-num, .lf-set.is-done .lf-chk span),
-[data-acc-g][data-acc-g] .lf-wh-m::after, .lf-th:not(.is-lock) i { background-size: 320% 100% !important; animation: lf-thsh 11s ease-in-out infinite alternate; }
-.lf-th:not(.is-lock) i { animation-duration: 8s; }
+[data-acc-g][data-acc-g] .lf-wh-k::before, #lfThemes > i:not(.is-lock):not(.lf-wh-nk) { background-size: 320% 100% !important; animation: lf-thsh 11s ease-in-out infinite alternate; }
+#lfThemes > i:not(.is-lock):not(.lf-wh-nk) { animation-duration: 8s; }
 [data-acc-g][data-acc-g] .lf-month.is-play .lf-cell.is-on:not(.is-now) { animation: lf-light .55s cubic-bezier(.3, 1.4, .5, 1) backwards, lf-thsh 11s ease-in-out infinite alternate; animation-delay: calc(var(--i) * 55ms + 80ms), calc(var(--i, 0) * -280ms); }
 @keyframes lf-thsh { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
-@media (prefers-reduced-motion: reduce) { [data-acc-g][data-acc-g] *, [data-acc-g][data-acc-g] .lf-wh-m::after, .lf-th i { animation-name: none !important; } }
+@media (prefers-reduced-motion: reduce) { [data-acc-g][data-acc-g] *, [data-acc-g][data-acc-g] .lf-wh-k::before, #lfThemes > i { animation-name: none !important; } }
 .lf-quiet { display: block; margin: 8px auto 0; }
 .lf-quiet:disabled { opacity: .35; }
 .lf-quiet[hidden] { display: none; }
 .lf-wh-cap { margin: 10px 0 0; text-align: center; font-size: 14px; font-weight: 700; color: var(--dim); }
-.lf-swg[hidden], .lf-thg[hidden] { display: none; }
 .lf-pal { margin: 14px 0 12px; }
 .lf-pgic { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 2px 0 14px; }
 .lf-pgic button { aspect-ratio: 1; border-radius: 14px; background: rgba(255,255,255,.06); color: var(--ink, #fff); display: grid; place-items: center; padding: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
 .lf-pgic button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .lf-pgic button[aria-pressed="true"] { color: var(--bg); background: var(--ink, #fff); box-shadow: none; }
-.lf-swg { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 10px; padding: 4px 4px 0; }
 .lf-nkp { display: inline-flex; align-items: center; font-style: normal; font-size: 11px; font-weight: 700; line-height: 16px; padding: 0 7px; border-radius: 999px; color: var(--log); background: color-mix(in srgb, var(--log) 18%, var(--card, #161619)); pointer-events: none; vertical-align: 1px; }
 .lf-bdi { position: relative; }
 .lf-bdi > .lf-nkp { position: absolute; top: -2px; left: calc(50% + 14px); box-shadow: 0 0 0 2px var(--bg, #000); }
@@ -1158,19 +1163,8 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-frl-r b { font-size: 15px; font-weight: 600; }
 .lf-frl-r span { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lf-frl-r .lf-ic { width: 14px; height: 14px; color: var(--quiet); flex: none; }
-.lf-sw { display: block; aspect-ratio: 1; border-radius: 50%; padding: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
-.lf-sw[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 3px; }
-.lf-thg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 10px; padding: 4px 4px 0; }
-.lf-th { display: block; aspect-ratio: 1; padding: 0; border-radius: 50%; background: none; color: var(--ink); font: inherit; position: relative; }
-.lf-th i { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 4px 12px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.12); }
-.lf-th b, .lf-th span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.lf-th.is-lock i { filter: grayscale(.85) brightness(.55); }
-.lf-th.is-lock::after { content: ''; position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; background: rgba(255,255,255,.85);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center / contain no-repeat; }
-.lf-th[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 3px; }
-.lf-wh-k { position: absolute; left: 50%; top: 0; width: 0; height: 50%; transform-origin: 50% 100%; pointer-events: none; }
-.lf-wh-k::before { content: ''; position: absolute; left: -13px; top: 5px; width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); background: var(--log-g, var(--log)); }
+.lf-wh-k { position: absolute; left: calc(14px + (100% - 28px) * var(--p, 0)); top: 50%; width: 0; height: 0; pointer-events: none; }
+.lf-wh-k::before { content: ''; position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); background: var(--log-g, var(--log)); }
 .lf-set.is-ed { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) 44px; }
 .lf-ed-ex { margin: 14px 0 0; padding: 4px 12px 10px; }
 .lf-ed-ex .lf-hd { margin: 0; min-height: 44px; }
@@ -7111,6 +7105,11 @@ function lfWrapData(m) {
 function lfWrapDraw(w, ms, cv, calm) {
   var W = 1080, H = 1920; if (cv.width !== W) { cv.width = W; cv.height = H; }
   var c = cv.getContext('2d'), P = w.plan, d = w.d, acc = (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2';
+  /* EVERY GLOW IS THE ACCENT, NEVER THE DEFAULT CREAM: the shadows behind the words and the fills under the icons were written as the cream's own numbers, so any other accent got a tan halo round its words. This is the accent as red, green and blue, and accA(a) is that colour at an alpha. */
+  var accRGB = (function () { var q = document.createElement('canvas').getContext('2d'); q.fillStyle = '#000'; q.fillStyle = acc; var h = String(q.fillStyle), m = /^#([0-9a-f]{6})$/i.exec(h), r;
+    if (m) { var n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+    r = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(h); return r ? [+r[1], +r[2], +r[3]] : [225, 212, 194]; })();
+  var accA = function (al) { return 'rgba(' + accRGB[0] + ',' + accRGB[1] + ',' + accRGB[2] + ',' + al + ')'; };
   ms = Math.max(0, Math.min(w.total, ms));
   var i = 0; while (i < P.length - 1 && ms >= P[i].s + P[i].dur) i++;
   var sl = P[i], lt = calm ? sl.dur : ms - sl.s, last = i === P.length - 1;
@@ -7134,7 +7133,7 @@ function lfWrapDraw(w, ms, cv, calm) {
   var ROW = function (x, y, ww, hh, t0, on, name, val, big, ic) {
     var p = at(t0), dy = 30 * (1 - p); c.globalAlpha = al * p; rr(x, y + dy, ww, hh, 30); c.fillStyle = CARD; c.fill();
     var sav = al; al = sav * p;
-    if (ic) { c.globalAlpha = al; c.beginPath(); c.arc(x + 62, y + dy + hh / 2, 34, 0, 6.2832); c.fillStyle = 'rgba(225,212,194,.16)'; c.fill(); ICO(ic, x + 62, y + dy + hh / 2, 104, acc); } else check(x + 56, y + dy + hh / 2, 28, on); X(name, x + (ic ? 124 : 112), y + dy + hh / 2 + 14, big ? 42 : 38, 600, WHITE); X(val, x + ww - 36, y + dy + hh / 2 + 14, big ? 42 : 36, 700, big ? WHITE : DIM, 1, 'right'); al = sav;
+    if (ic) { c.globalAlpha = al; c.beginPath(); c.arc(x + 62, y + dy + hh / 2, 34, 0, 6.2832); c.fillStyle = accA(.16); c.fill(); ICO(ic, x + 62, y + dy + hh / 2, 104, acc); } else check(x + 56, y + dy + hh / 2, 28, on); X(name, x + (ic ? 124 : 112), y + dy + hh / 2 + 14, big ? 42 : 38, 600, WHITE); X(val, x + ww - 36, y + dy + hh / 2 + 14, big ? 42 : 36, 700, big ? WHITE : DIM, 1, 'right'); al = sav;
   };
   c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
   var gx = W / 2 - 370 + Math.sin(ms / 2000) * 80, gy = 700 + Math.cos(ms / 2500) * 60, g = c.createRadialGradient(gx + 370, gy + 370, 0, gx + 370, gy + 370, 760); g.addColorStop(0, acc); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = .15; c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -7150,7 +7149,7 @@ function lfWrapDraw(w, ms, cv, calm) {
   /* a month's name is the biggest thing on the page and the widest word is September: it is fitted to the width, never cut */
   var fitX = function (s, y, px, wt, col, al2, maxW) { c.font = F(px, wt); var w0 = c.measureText(s).width; if (w0 > maxW) px = Math.floor(px * maxW / w0); X(s, W / 2, y, px, wt, col, al2, 'center'); };
   if (k === 'open') {
-    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 50; fitX(w.name, 880 + 30 * (1 - at(100)), 250, 800, acc, at(100), 900); c.restore();
+    c.save(); c.shadowColor = accA(.5); c.shadowBlur = 50; fitX(w.name, 880 + 30 * (1 - at(100)), 250, 800, acc, at(100), 900); c.restore();
     X('recap', W / 2, 1040 + 24 * (1 - at(500)), 150, 700, WHITE, at(500), 'center');
     X("Let's look at what you did", W / 2, 1170, 46, 500, DIM, at(1000), 'center');
   } else if (k === 'cal') {
@@ -7158,7 +7157,7 @@ function lfWrapDraw(w, ms, cv, calm) {
     var cell = 124, gap = 12, x0 = 70, y0 = 800, tot = w.nDays, lit = 0;
     for (var n0 = 1; n0 <= tot; n0++) if (w.days[n0] && (calm || lt >= 450 + (n0 - 1) * 56 + 260)) lit++;
     c.font = F(230, 800); var ns = String(lit), nw = c.measureText(ns).width; c.font = F(60, 700); var os = 'of ' + tot + ' days', ow = c.measureText(os).width, sx = W / 2 - (nw + 24 + ow) / 2;
-    c.save(); c.shadowColor = 'rgba(225,212,194,.45)'; c.shadowBlur = 36; X(ns, sx, 620, 230, 800, acc, at(100)); c.restore(); X(os, sx + nw + 24, 620, 60, 700, DIM, at(100));
+    c.save(); c.shadowColor = accA(.45); c.shadowBlur = 36; X(ns, sx, 620, 230, 800, acc, at(100)); c.restore(); X(os, sx + nw + 24, 620, 60, 700, DIM, at(100));
     ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach(function (q, j) { X(q, x0 + j * (cell + gap) + cell / 2, 764, 30, 700, 'rgba(255,255,255,.4)', at(100), 'center'); });
     for (var n = 1; n <= tot; n++) {
       var st0 = 450 + (n - 1) * 56, kk = calm ? 1 : clamp((lt - st0) / 260), on = !!w.days[n], pos = w.off + n - 1, cx = x0 + (pos % 7) * (cell + gap), cy = y0 + Math.floor(pos / 7) * (cell + gap);
@@ -7184,19 +7183,19 @@ function lfWrapDraw(w, ms, cv, calm) {
     var path = function () { c.beginPath(); c.moveTo(XY[0][0], XY[0][1]); for (var j = 0; j < XY.length - 1; j++) { var p0 = XY[Math.max(0, j - 1)], p1 = XY[j], p2 = XY[j + 1], p3 = XY[Math.min(XY.length - 1, j + 2)]; c.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]); } };
     var rv = calm ? 1 : ease((lt - 300) / 2000);
     c.save(); c.beginPath(); c.rect(px0 - 20, cy0, (pw + 40) * rv, ch); c.clip();
-    path(); c.lineTo(XY[XY.length - 1][0], py0 + ph + 30); c.lineTo(XY[0][0], py0 + ph + 30); c.closePath(); var fg = c.createLinearGradient(0, py0, 0, py0 + ph + 30); fg.addColorStop(0, 'rgba(225,212,194,.34)'); fg.addColorStop(1, 'rgba(225,212,194,0)'); c.globalAlpha = al; c.fillStyle = fg; c.fill();
-    path(); c.globalAlpha = al; c.strokeStyle = acc; c.lineWidth = 9; c.lineCap = 'round'; c.lineJoin = 'round'; c.shadowColor = 'rgba(225,212,194,.7)'; c.shadowBlur = 18; c.stroke(); c.restore();
+    path(); c.lineTo(XY[XY.length - 1][0], py0 + ph + 30); c.lineTo(XY[0][0], py0 + ph + 30); c.closePath(); var fg = c.createLinearGradient(0, py0, 0, py0 + ph + 30); fg.addColorStop(0, accA(.34)); fg.addColorStop(1, accA(0)); c.globalAlpha = al; c.fillStyle = fg; c.fill();
+    path(); c.globalAlpha = al; c.strokeStyle = acc; c.lineWidth = 9; c.lineCap = 'round'; c.lineJoin = 'round'; c.shadowColor = accA(.7); c.shadowBlur = 18; c.stroke(); c.restore();
     var dot = calm ? 1 : clamp((lt - 2200) / 300);
     if (dot > 0) { var ep = XY[XY.length - 1]; c.save(); c.globalAlpha = al * dot; c.fillStyle = acc; c.shadowColor = acc; c.shadowBlur = 26; c.beginPath(); c.arc(ep[0], ep[1], 14, 0, 6.2832); c.fill(); c.restore(); }
     var cu2 = calm ? 1 : ease((lt - 500) / 1900);
-    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 40; X(pg.fmt(cu2), W / 2, 1160, 200, 800, acc, at(300), 'center'); c.restore();
+    c.save(); c.shadowColor = accA(.5); c.shadowBlur = 40; X(pg.fmt(cu2), W / 2, 1160, 200, 800, acc, at(300), 'center'); c.restore();
     X(pg.cap, W / 2, 1260, 44, 500, DIM, at(900), 'center'); X(pg.sub, W / 2, 1330, 40, 500, WHITE, at(1500), 'center');
   } else if (k === 'wk') {
     var wks = d.weeks.slice(0, 6), on2 = wks.map(function (q) { return S.goal > 0 ? q.met : q.wo > 0; }), cnt = on2.filter(Boolean).length, tot2 = wks.length;
     TT('Week by week.');
     var rx = W / 2, ry = 600, rad = 150, rp = calm ? 1 : ease((lt - 300) / 1500);
     c.globalAlpha = al; c.lineWidth = 24; c.strokeStyle = '#1e1e22'; c.beginPath(); c.arc(rx, ry, rad, 0, 6.2832); c.stroke();
-    if (cnt > 0) { c.save(); c.globalAlpha = al; c.strokeStyle = acc; c.lineCap = 'round'; c.shadowColor = 'rgba(225,212,194,.6)'; c.shadowBlur = 24; c.beginPath(); c.arc(rx, ry, rad, -1.5708, -1.5708 + 6.2832 * (cnt / tot2) * rp); c.stroke(); c.restore(); }
+    if (cnt > 0) { c.save(); c.globalAlpha = al; c.strokeStyle = acc; c.lineCap = 'round'; c.shadowColor = accA(.6); c.shadowBlur = 24; c.beginPath(); c.arc(rx, ry, rad, -1.5708, -1.5708 + 6.2832 * (cnt / tot2) * rp); c.stroke(); c.restore(); }
     X((calm ? cnt : Math.round(cnt * rp)) + '/' + tot2, rx, ry + 38, 110, 800, WHITE, 1, 'center');
     X(S.goal > 0 ? 'weeks on goal' : 'weeks trained', rx, ry + rad + 80, 36, 500, DIM, at(400), 'center');
     /* only the weeks you trained in get a row: a week with nothing in it, at the edge of the month, is not a thing to list */
@@ -7207,7 +7206,7 @@ function lfWrapDraw(w, ms, cv, calm) {
     });
   } else if (k === 'tm') {
     TT('When you train.');
-    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 44; fitX(w.tm.name, 640 + 26 * (1 - at(200)), 190, 800, acc, at(200), 900); c.restore();
+    c.save(); c.shadowColor = accA(.5); c.shadowBlur = 44; fitX(w.tm.name, 640 + 26 * (1 - at(200)), 190, 800, acc, at(200), 900); c.restore();
     X('Most of your sessions started around', W / 2, 800, 46, 600, DIM, at(700), 'center');
     var tmain = w.tm.at.replace(/\s*[AaPp]\.?\s?[Mm]\.?$/, ''), tmer = w.tm.at.slice(tmain.length).trim().toLowerCase();
     c.font = F(230, 800); var tw0 = c.measureText(tmain).width; c.font = F(90, 700); var tw1 = tmer ? c.measureText(tmer).width + 24 : 0, tx0 = W / 2 - (tw0 + tw1) / 2;
@@ -7217,19 +7216,19 @@ function lfWrapDraw(w, ms, cv, calm) {
     var cd = w.cardio;
     TT('You also did');
     var cm = calm ? cd.m : Math.round(cd.m * ease((lt - 300) / 1100));
-    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 44; X(cm + ' min', W / 2, 720, 210, 800, acc, at(200), 'center'); c.restore();
+    c.save(); c.shadowColor = accA(.5); c.shadowBlur = 44; X(cm + ' min', W / 2, 720, 210, 800, acc, at(200), 'center'); c.restore();
     X(cd.n + (cd.n === 1 ? ' session' : ' sessions') + '  ·  ' + Math.round(cd.m / cd.n) + ' min each', W / 2, 810, 44, 500, DIM, at(900), 'center');
     cd.k.slice(0, 3).forEach(function (q, j) { ROW(88, 920 + j * 124, 904, 100, 1100 + j * 300, true, q[0], q[1] + ' min', true); });
   } else if (k === 'pr') {
     var prs = d.prs;
     TT('You set');
-    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 40; X(String(calm ? prs.length : Math.round(prs.length * ease((lt - 200) / 1000))), W / 2, 800, 360, 800, acc, at(100), 'center'); c.restore();
+    c.save(); c.shadowColor = accA(.5); c.shadowBlur = 40; X(String(calm ? prs.length : Math.round(prs.length * ease((lt - 200) / 1000))), W / 2, 800, 360, 800, acc, at(100), 'center'); c.restore();
     X(prs.length === 1 ? 'new record' : 'new records', W / 2, 900, 60, 700, DIM, at(500), 'center');
     prs.slice(0, 4).forEach(function (q, j) { var s2 = q.length > 26 ? q.slice(0, 25) + '…' : q, p = at(800 + j * 280); X(s2, W / 2, 1060 + j * 110 + 24 * (1 - p), 58, 700, WHITE, p, 'center'); });
   } else {
     var nx = MON[(d.f.getMonth() + 1) % 12];
     X('That was', W / 2, 820, 70, 600, DIM, at(200), 'center');
-    c.save(); c.shadowColor = 'rgba(225,212,194,.5)'; c.shadowBlur = 50; fitX(w.name, 1010 + 30 * (1 - at(600)), 230, 800, acc, at(600), 900); c.restore();
+    c.save(); c.shadowColor = accA(.5); c.shadowBlur = 50; fitX(w.name, 1010 + 30 * (1 - at(600)), 230, 800, acc, at(600), 900); c.restore();
     X('See you in ' + nx, W / 2, 1160, 54, 600, WHITE, at(1500), 'center');
   }
   c.restore();
@@ -9194,77 +9193,95 @@ function lfAppearance() {
 function lfThemeBody() {
   {
     var c = el('<div><span class="lf-flab" style="margin-top:0">Mode</span><div class="lf-seg" id="lfMode" style="--n:3"><button type="button" data-m="auto">Auto</button><button type="button" data-m="light">Light</button><button type="button" data-m="dark">Dark</button></div>'
-      + '<span class="lf-flab">Colour</span><div class="lf-wheel" id="lfWheel" role="slider" tabindex="0" aria-label="Accent colour" aria-valuemin="0" aria-valuemax="359"><i class="lf-wh-k"></i><span class="lf-wh-m"></span><i class="lf-wh-nk"></i></div>'
+      + '<h3 class="lf-fold-h lf-gh lf-colh"><button type="button" class="lf-fold-b" id="lfColFold" aria-controls="lfColBody" aria-expanded="true"><span class="lf-cap">Colour</span><span class="lf-lab lf-num" id="lfColNow"></span>' + IC.chev + '</button></h3><div id="lfColBody">'
+      + '<div class="lf-wheel" id="lfWheel" role="slider" tabindex="0" aria-label="Accent colour" aria-valuemin="0" aria-valuemax="359"><i class="lf-wh-k"></i></div>'
+      + '<div class="lf-neub" id="lfNeuBar" role="slider" tabindex="0" aria-label="Neutral colour" aria-valuemin="0"><i class="lf-wh-nk"></i></div>'
       + '<p class="lf-wh-cap" id="lfWhCap"></p>'
-      + '<div class="lf-seg lf-pal" id="lfPal" style="--n:4"><button type="button" data-t="lfHues">Colours</button><button type="button" data-t="lfShades">Shades</button><button type="button" data-t="lfSpecial">Special</button><button type="button" data-t="lfThemes">Earned</button></div>'
-      + '<div class="lf-swg" id="lfHues"></div><div class="lf-swg" id="lfShades" hidden></div><div class="lf-swg" id="lfSpecial" hidden></div>'
-      + '<div class="lf-thg" id="lfThemes" hidden></div>'
-      + '<button type="button" class="lf-quiet" id="lfAccReset">Back to cream</button></div>');
+      + '<div class="lf-seg lf-pal" id="lfPal" style="--n:3"><button type="button" data-t="lfShades">Shades</button><button type="button" data-t="lfSpecial">Special</button><button type="button" data-t="lfThemes">Earned</button></div>'
+      + '<div class="lf-neub is-pal" id="lfShades" role="slider" tabindex="0" aria-label="Shades" hidden></div><div class="lf-neub is-pal" id="lfSpecial" role="slider" tabindex="0" aria-label="Special colours" hidden></div>'
+      + '<div class="lf-neub is-pal" id="lfThemes" role="slider" tabindex="0" aria-label="Earned colours" hidden></div>'
+      + '<button type="button" class="lf-quiet" id="lfAccReset">Back to cream</button></div></div>');
     $$('#lfMode button', c).forEach(function (b) {
       b.setAttribute('aria-pressed', b.dataset.m === lfMode() ? 'true' : 'false');
       b.addEventListener('click', function () { try { localStorage.setItem('lift.mode.v1', b.dataset.m); } catch (e) {} lfApplyMode(); lfRender(); });
     });
-    var wh = $('#lfWheel', c), knob = $('.lf-wh-k', wh), rs = $('#lfAccReset', c);
-    var dk = document.documentElement.getAttribute('data-mode') !== 'light', nk = $('.lf-wh-nk', wh), NN = NRING;
-    /* THE NEUTRALS ARE ON THE WHEEL: a ring of them inside the hues, a
-       segment each, picked the way a hue is, by where you put your finger */
-    $('.lf-wh-m', wh).style.setProperty('--nr', 'conic-gradient(' + NEUTRALS.slice(0, NN).map(function (n, i) { var col = dk ? n.d : n.l; return col + ' ' + (i / NN * 100).toFixed(2) + '% ' + ((i + 1) / NN * 100).toFixed(2) + '%'; }).join(', ') + ')');
-    /* THE EARNED COLOURS: a gradient each, opened by a badge */
-    var thg = $('#lfThemes', c), ths = (lfOwner() ? [[1299, OWNER_TH]] : []).concat(THEMES.map(function (t, i) { return [1200 + i, t]; }));
-    ths.forEach(function (q) {
+    var wh = $('#lfWheel', c), nb = $('#lfNeuBar', c), rs = $('#lfAccReset', c), cf = $('#lfColFold', c), cb = $('#lfColBody', c);
+    var dk = document.documentElement.getAttribute('data-mode') !== 'light', NN = NRING;
+    nb.setAttribute('aria-valuemax', NN - 1);
+    /* THE COLOUR FOLDS: the heading is the control and says what you are wearing, so it can be shut and still tell you. It opens by default and is remembered for as long as the app is open, like every other fold. */
+    var colOpen = 'lfColour' in lfFolds ? !!lfFolds.lfColour : true; cf.setAttribute('aria-expanded', colOpen ? 'true' : 'false'); cb.hidden = !colOpen;
+    cf.addEventListener('click', function () { var o = cf.getAttribute('aria-expanded') !== 'true'; cf.setAttribute('aria-expanded', o ? 'true' : 'false'); lfFoldSet('lfColour', o); lfDrawer(cb, o); });
+    /* THE NEUTRALS ARE A SECOND BAR under the hues, a segment each, picked the same way: by where you put your finger */
+    nb.style.setProperty('--nr', 'linear-gradient(90deg, ' + NEUTRALS.slice(0, NN).map(function (n, i) { var col = dk ? n.d : n.l; return col + ' ' + (i / NN * 100).toFixed(2) + '% ' + ((i + 1) / NN * 100).toFixed(2) + '%'; }).join(', ') + ')');
+    /* SHADES, SPECIAL AND EARNED ARE BARS TOO: a segment each, side by side, picked by where you put your finger and shown with the same ring as the neutral bar above. The hues need no bar of their own, the top one is them. An earned colour is a gradient and, while it is still locked, a dimmed one: pressing it says what opens it and wears nothing. */
+    var ths = (lfOwner() ? [[1299, OWNER_TH]] : []).concat(THEMES.map(function (t, i) { return [1200 + i, t]; }));
+    var shadeItems = [], specialItems = [];
+    NEUTRALS.forEach(function (n, i) { if (i < NN) return; (i < NSHADE ? shadeItems : specialItems).push({ v: 1000 + i, bg: dk ? n.d : n.l, say: n.n }); });
+    var themeItems = ths.map(function (q) {
       var hv = q[0], t = q[1], ok = lfThemeOk(hv), bd0 = t.b && BADGE[t.b];
-      var tb = el('<button type="button" class="lf-th"><i></i><b></b><span></span></button>');
-      tb.dataset.h = hv; tb.classList.toggle('is-lock', !ok); tb.classList.toggle('is-own', hv === 1299);
-      $('i', tb).style.background = lfThGrad(t, 135); $('b', tb).textContent = t.n;
-      $('span', tb).textContent = ok ? t.r : 'Earn ' + (bd0 ? bd0.n : '');
-      tb.setAttribute('aria-label', t.n + (ok ? ', ' + t.r + ' accent' : ', locked: earn ' + (bd0 ? bd0.n : 'its badge')));
-      tb.addEventListener('click', function () {
-        if (!lfThemeOk(hv)) { lfToast('Earn ' + (bd0 ? bd0.n : 'its badge') + ' to wear ' + t.n); return; }
-        buzz([8, 30, 8]); lfAccentSet(hv, true); lfRender();
+      return { v: hv, bg: lfThGrad(t, 90), lock: !ok, say: ok ? t.n : 'Earn ' + (bd0 ? bd0.n : 'its badge') + ' to wear ' + t.n };
+    });
+    var palBars = [];
+    function colBar(bar, items) {
+      items.forEach(function (it) { var sg0 = el('<i></i>'); sg0.style.background = it.bg; if (it.lock) sg0.classList.add('is-lock'); bar.appendChild(sg0); });
+      bar.appendChild(el('<i class="lf-wh-nk"></i>'));
+      bar.setAttribute('aria-valuemin', 0); bar.setAttribute('aria-valuemax', Math.max(0, items.length - 1)); bar._items = items; palBars.push(bar);
+      var at = function (e) { var b = bar.getBoundingClientRect(); return Math.max(0, Math.min(items.length - 1, Math.floor((e.clientX - b.left) / b.width * items.length))); };
+      var last = -1, down = false;
+      var look = function (k) { var it = items[k]; if (!it) return; if (it.lock) { $('#lfWhCap', c).textContent = it.say; return; } pick(it.v); };
+      bar.addEventListener('pointerdown', function (e) { down = true; last = at(e); try { bar.setPointerCapture(e.pointerId); } catch (x) {} look(last); e.preventDefault(); });
+      bar.addEventListener('pointermove', function (e) { if (!down) return; var k = at(e); if (k !== last) { last = k; look(k); } });
+      bar.addEventListener('pointerup', function () {
+        if (!down) return; down = false; var it = items[last]; if (!it) return;
+        if (it.lock) { lfToast(it.say); show(lfAccent()); return; }
+        buzz(8); lfAccentSet(it.v, true); show(it.v); lfRender();
       });
-      thg.appendChild(tb);
-    });
-    var hg = $('#lfHues', c), sg = $('#lfShades', c), spg = $('#lfSpecial', c);
-    for (var hq = 0; hq < 360; hq += 15) (function (hv) {
-      var b = el('<button type="button" class="lf-sw"></button>'); b.dataset.h = hv; b.style.background = 'hsl(' + hv + ' 82% ' + (dk ? 60 : 46) + '%)';
-      b.setAttribute('aria-label', lfHueName(hv)); b.addEventListener('click', function () { buzz(8); lfAccentSet(hv, true); show(hv); lfRender(); }); hg.appendChild(b);
-    })(hq);
-    NEUTRALS.forEach(function (n, i) {
-      if (i < NN) return;
-      var b = el('<button type="button" class="lf-sw"></button>'); b.dataset.h = 1000 + i; b.style.background = dk ? n.d : n.l;
-      b.setAttribute('aria-label', n.n); b.addEventListener('click', function () { buzz(8); lfAccentSet(1000 + i, true); show(1000 + i); lfRender(); }); (i < NSHADE ? sg : spg).appendChild(b);
-    });
+      bar.addEventListener('pointercancel', function () { down = false; show(lfAccent()); });
+      bar.addEventListener('keydown', function (e) {
+        var d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0; if (!d) return; e.preventDefault();
+        var a = lfAccent(), k = items.findIndex(function (it) { return it.v === a; });
+        for (var q = k < 0 ? (d > 0 ? 0 : items.length - 1) : k + d; q >= 0 && q < items.length; q += d) if (!items[q].lock) { pick(items[q].v, true); return; }
+      });
+    }
+    colBar($('#lfShades', c), shadeItems); colBar($('#lfSpecial', c), specialItems); colBar($('#lfThemes', c), themeItems);
     /* ONE PALETTE AT A TIME: Colours, Shades and Earned are three tabs over one grid, so the sheet is one screen rather than three lists. It opens on the tab holding the colour you are wearing, so its ring is never hidden. */
     var pal = $('#lfPal', c), cur0 = lfAccent();
     function tab(id) {
       $$('button', pal).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.t === id ? 'true' : 'false'); });
-      ['lfHues', 'lfShades', 'lfSpecial', 'lfThemes'].forEach(function (k) { var pn = $('#' + k, c); if (k === id) lfPaneIn(pn); else pn.hidden = true; });
+      ['lfShades', 'lfSpecial', 'lfThemes'].forEach(function (k) { var pn = $('#' + k, c); if (k === id) lfPaneIn(pn); else pn.hidden = true; });
     }
     $$('button', pal).forEach(function (x) { x.addEventListener('click', function () { tab(x.dataset.t); }); });
-    tab(lfTheme(cur0) ? 'lfThemes' : typeof cur0 === 'number' && cur0 >= 1000 + NSHADE && cur0 < 1200 ? 'lfSpecial' : typeof cur0 === 'number' && cur0 >= 1000 + NN && cur0 < 1200 ? 'lfShades' : 'lfHues');
+    tab(lfTheme(cur0) ? 'lfThemes' : typeof cur0 === 'number' && cur0 >= 1000 + NSHADE && cur0 < 1200 ? 'lfSpecial' : 'lfShades');
     function show(hu) {
       var nu = lfNeu(hu), tt = lfTheme(hu), a = hu === null || nu || tt ? LIME_H : hu;
-      knob.style.transform = 'rotate(' + a + 'deg)'; wh.classList.toggle('is-neu', !!(nu || tt)); wh.classList.toggle('is-nk', !!nu && hu - 1000 < NN);
-      if (nu && hu - 1000 < NN) nk.style.transform = 'rotate(' + ((hu - 1000 + .5) / NN * 360) + 'deg)';
-      $('#lfWhCap', c).textContent = lfAccName(hu);
-      $$('.lf-th', c).forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.h === hu ? 'true' : 'false'); });
-      $$('.lf-sw', c).forEach(function (b) { var v = +b.dataset.h; b.setAttribute('aria-pressed', (v >= 1000 ? v === hu : typeof hu === 'number' && hu < 360 && Math.abs(hu - v) < 7.5) ? 'true' : 'false'); });
+      wh.style.setProperty('--p', (a / 360).toFixed(4)); wh.classList.toggle('is-neu', !!(nu || tt)); nb.classList.toggle('is-nk', !!nu && hu - 1000 < NN);
+      if (nu && hu - 1000 < NN) { nb.style.setProperty('--np', ((hu - 1000 + .5) / NN).toFixed(4)); nb.setAttribute('aria-valuenow', hu - 1000); nb.setAttribute('aria-valuetext', lfAccName(hu)); }
+      $('#lfWhCap', c).textContent = lfAccName(hu); $('#lfColNow', c).textContent = lfAccName(hu);
+      palBars.forEach(function (bar) {
+        var k = bar._items.findIndex(function (it) { return it.v === hu; }); bar.classList.toggle('is-nk', k >= 0);
+        if (k >= 0) { bar.style.setProperty('--np', ((k + .5) / bar._items.length).toFixed(4)); bar.setAttribute('aria-valuenow', k); bar.setAttribute('aria-valuetext', bar._items[k].say); }
+      });
       wh.setAttribute('aria-valuenow', Math.round(a)); wh.setAttribute('aria-valuetext', lfAccName(hu));
       rs.disabled = hu === null; lfFadeTo(rs, hu !== null);
     }
     function pick(hu, keep) { lfAccentSet(hu, keep); show(hu); }
-    /* the outer band is the hues, the inner one the neutrals; the middle is the colour you are on */
-    function at(e) { var b = wh.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2, an = (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, rr = Math.hypot(x, y) / (b.width / 2);
-      return rr >= .64 ? an : rr >= .4 ? 1000 + Math.min(NN - 1, Math.floor(an / 360 * NN)) : -1; }
+    /* the top bar is the hues, left to right; the one under it is the neutrals */
+    var hueAt = function (e) { var b = wh.getBoundingClientRect(), f = (e.clientX - b.left - 14) / Math.max(1, b.width - 28); return Math.max(0, Math.min(359.99, f * 360)); };
+    var neuAt = function (e) { var b = nb.getBoundingClientRect(); return 1000 + Math.max(0, Math.min(NN - 1, Math.floor((e.clientX - b.left) / b.width * NN))); };
     var drag = false;
-    wh.addEventListener('pointerdown', function (e) { var v = at(e); if (v < 0) return; drag = v < 1000 ? 'h' : 'n'; try { wh.setPointerCapture(e.pointerId); } catch (x) {} pick(v); e.preventDefault(); });
-    wh.addEventListener('pointermove', function (e) { if (!drag) return; var b = wh.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2, an = (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
-      pick(drag === 'h' ? an : 1000 + Math.min(NN - 1, Math.floor(an / 360 * NN))); });
+    var press = function (bar, kind, at) { bar.addEventListener('pointerdown', function (e) { drag = kind; try { bar.setPointerCapture(e.pointerId); } catch (x) {} pick(at(e)); e.preventDefault(); });
+      bar.addEventListener('pointermove', function (e) { if (drag === kind) pick(at(e)); }); };
+    press(wh, 'h', hueAt); press(nb, 'n', neuAt);
     var end = function () { if (!drag) return; drag = false; lfAccentSet(lfAccTmp === undefined ? lfAccent() : lfAccTmp, true); lfRender(); };
-    wh.addEventListener('pointerup', end); wh.addEventListener('pointercancel', end);
+    [wh, nb].forEach(function (b) { b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); });
     wh.addEventListener('keydown', function (e) {
       var d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 5 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -5 : 0;
       if (!d) return; e.preventDefault(); var a = lfAccent(); pick(((a === null || lfNeu(a) || lfTheme(a) ? LIME_H : a) + d + 360) % 360, true);
+    });
+    nb.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+      if (!d) return; e.preventDefault(); var a = lfAccent(), k = typeof a === 'number' && a >= 1000 && a < 1000 + NN ? a - 1000 : d > 0 ? -1 : NN;
+      pick(1000 + Math.max(0, Math.min(NN - 1, k + d)), true);
     });
     rs.addEventListener('click', function () { lfAccentSet(null, true); lfRender(); });
     show(lfAccent());
@@ -9288,7 +9305,7 @@ function lfRow(id, title, side, fill, open) {
     if (open) { open(); return; }
     var w = el('<div class="lf-rowbody"></div>'); w.id = id + 'Body'; fill(w);
     lfRowShown = { id: id, w: w };
-    lfSheet({ title: title, body: w, onClose: function () { if (lfRowShown && lfRowShown.w === w) lfRowShown = null; } });
+    lfSheet({ title: title, body: w, onClose: function () { if (lfRowShown && lfRowShown.w === w) lfRowShown = null; lfNkRefresh(); } });
   });
   return b;
 }
@@ -11098,7 +11115,7 @@ function frDress(b, st) {
   ti.hidden = !ti.firstChild;
 }
 /* ONE PICKER, small: what a kind of thing could be, what it takes, and which is on */
-function lfRkPick(kind, onPick) {
+function lfRkPick(kind, onPick, onLeave) {
   var b = el('<div class="rk"><div class="fr-dash"><div class="fr-ban"><div class="fr-ban-h"><span class="fr-ban-av"></span><div class="fr-ban-t"><b></b><p class="fr-ti"></p></div></div></div></div><div class="rk-body"></div></div>');
   var nm = FRS.name || 'You', c;
   function paint() {
@@ -11157,7 +11174,7 @@ function lfRkPick(kind, onPick) {
     });
   }
   paint();
-  return lfSheet({ title: RK_HEAD[kind], body: b });
+  return lfSheet({ title: RK_HEAD[kind], body: b, onClose: function () { if (onLeave) onLeave(); } });
 }
 /* the four rows in Settings, each saying what is worn */
 function lfRkRows(cb) {
@@ -11167,9 +11184,12 @@ function lfRkRows(cb) {
     var c = lfRkCtx(), id = k === 'ti' ? lfRkTitle(c) : lfRkWorn(k, c);
     var b = el('<button type="button" class="lf-btn is-full rk-set"><span></span><b></b></button>'); b.dataset.k = k;
     $('span', b).textContent = RK_HEAD[k]; $('b', b).textContent = id ? lfRkName(k, id) : 'None';
+    /* THE MARK IS ON THE ROW THAT OPENS THE NEW THINGS: Appearance says something inside is new, and without this the row you open it from never said which one */
+    if (lfRkAll(c).some(function (q) { return q.indexOf(k + ':') === 0 && !lfNk(q); })) { var nkr = lfNkPill(); nkr.classList.add('is-row'); $('span', b).appendChild(nkr); }
     if (k === 'ti' && id) { var rw = lfTitleEl(id); if (rw) { var rb = $('b', b); rb.textContent = ''; var rf = el('<span class="fr-ti"></span>'); rf.appendChild(rw); rb.appendChild(rf); } }
     if (k === 'fl' && id) { var fe = lfFlairEl(id); if (fe) $('b', b).appendChild(fe); }
-    b.addEventListener('click', function () { lfRkPick(k, function () { var y = $('#lfYou'); if (!y) return; var nw = lfRkRows(cb); w.replaceWith(nw); if (cb) cb(); }); });
+    var redo = function () { var y = $('#lfYou'); if (!y) return; var cur = document.querySelector('.rk-rows'); if (!cur) return; cur.replaceWith(lfRkRows(cb)); if (cb) cb(); };
+    b.addEventListener('click', function () { lfRkPick(k, redo, redo); });
     w.appendChild(b);
   });
   return w;
@@ -15281,6 +15301,14 @@ function lfNkClearBtn(keys, after) {
   return b;
 }
 function lfNkCosCount() { return lfNkCosKeys().filter(function (k) { return !lfNk(k); }).length; }
+/* the two rows of the You tab that carry a mark are counted again when a screen opened from one of them is left, so a mark pressed away inside does not stay on the row */
+function lfNkRefresh() {
+  [['lfTheme', lfNkCosCount], ['lfBadges', lfNkBadgeCount]].forEach(function (r) {
+    var row = document.getElementById(r[0]); if (!row || !row.classList.contains('lf-rowl')) return;
+    $$('.lf-nkp.is-row', row).forEach(function (q) { q.remove(); });
+    lfNkMark(row, r[1]());
+  });
+}
 /* the mark on a row that opens somewhere holding new things */
 function lfNkMark(row, n) {
   if (!n || !row) return row;

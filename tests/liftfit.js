@@ -673,7 +673,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.addInitScript(`window.__lfNoIntro = 1; window.__ends = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: false, group: false, version: '1.6' }), setSnapshot: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => { window.__ends++; return Promise.resolve({}); }, keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } }; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
     await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 200, body: '{}', contentType: 'application/json' }));
     const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
-    await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfAddEx:lfAddEx,lfPaintSession:lfPaintSession,lfTick:lfTick,S:S,lfTgWatch:lfTgWatch,lfMuscleSets:lfMuscleSets,lfEffM:lfEffM,exById:exById,monday:monday,today:today,addDays:addDays,lfLockStop:lfLockStop,lfStart:lfStart,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+    await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfAddEx:lfAddEx,lfPaintSession:lfPaintSession,lfRkAll:lfRkAll,lfRkCtx:lfRkCtx,lfAppearance:lfAppearance,lfTick:lfTick,S:S,lfTgWatch:lfTgWatch,lfMuscleSets:lfMuscleSets,lfEffM:lfEffM,exById:exById,monday:monday,today:today,addDays:addDays,lfLockStop:lfLockStop,lfStart:lfStart,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
     await p.goto(`${BASE}/lift/`); await p.waitForTimeout(3200);
     ok('a phone opened with no workout clears whatever rest alert it was left holding', await p.evaluate(() => window.__ends) >= 1);
     const r = await p.evaluate(() => {
@@ -738,6 +738,59 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const cur = T.act; cur.x[0].sets.length = 3; delete cur.x[0].ss; cur.x.pop(); T.lfPaintSession(); await wait(200); return o;
     });
     ok('a superset round only one exercise has is swiped away like any set, and Undo puts it back', sx.xr === 1 && sx.rounds === 4 && sx.after === sx.n0 - 1 && sx.xrAfter === 0 && sx.undone === sx.n0, sx);
+    /* THE NEW MARK IS ON THE ROW THAT OPENS THE NEW THINGS: Title and Flair inside Appearance say so, and only for their own page */
+    const nkm = await p.evaluate(async () => {
+      const T = window.__ft, o = {}, wait = (n) => new Promise((r) => setTimeout(r, n)), all = T.lfRkAll(T.lfRkCtx()), had = Object.assign({}, T.S.nk || {});
+      T.S.nk = Object.assign({}, had); all.forEach((k) => { T.S.nk[k] = 1; });
+      const ti = all.filter((k) => k.indexOf('ti:') === 0)[0]; delete T.S.nk[ti];
+      const row = T.lfAppearance(); document.body.appendChild(row); row.click(); await wait(700);
+      const marks = () => [...document.querySelectorAll('.rk-set')].map((r) => r.dataset.k + '=' + !!r.querySelector('.lf-nkp')).join(',');
+      o.one = marks();
+      document.querySelector('.rk-set[data-k="ti"]').click(); await wait(700);
+      const clr = [...document.querySelectorAll('.lf-sheet .lf-nkc')].pop(); o.clear = !!clr; if (clr) clr.click(); await wait(400);
+      [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.lf-x').click(); await wait(700);
+      o.after = marks();
+      [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.lf-x').click(); await wait(500); row.remove(); T.S.nk = had; return o;
+    });
+    ok('a new title marks the Title row inside Appearance and not Flair, and Clear new on that page takes the mark off the row when you leave it', /ti=true/.test(nkm.one) && /fl=false/.test(nkm.one) && nkm.clear && /ti=false/.test(nkm.after), nkm);
+    /* THE COLOUR IS A BAR AND IT FOLDS: hues left to right, neutrals in a bar under it, and the heading shuts the lot and says what you are wearing */
+    const bar = await p.evaluate(async () => {
+      const T = window.__ft, o = {}, wait = (n) => new Promise((r) => setTimeout(r, n)), was = localStorage.getItem('lift.accent.v1');
+      const row = T.lfAppearance(); document.body.appendChild(row); row.click(); await wait(700);
+      const wh = document.getElementById('lfWheel'), nb = document.getElementById('lfNeuBar'), cf = document.getElementById('lfColFold'), cb = document.getElementById('lfColBody');
+      const rw = wh.getBoundingClientRect(), nw = nb.getBoundingClientRect(), ev = (el, t, x, y) => el.dispatchEvent(new PointerEvent(t, { pointerId: 9, clientX: x, clientY: y, button: 0, bubbles: true }));
+      o.isBar = rw.width > rw.height * 4 && nw.width > nw.height * 4;
+      ev(wh, 'pointerdown', rw.left + 14 + (rw.width - 28) * 0.5, rw.top + 20); ev(wh, 'pointerup', rw.left + 14 + (rw.width - 28) * 0.5, rw.top + 20); await wait(300);
+      o.hue = Math.round(+localStorage.getItem('lift.accent.v1')); o.cap = document.getElementById('lfColNow').textContent;
+      ev(nb, 'pointerdown', nw.left + nw.width * 0.3, nw.top + 10); ev(nb, 'pointerup', nw.left + nw.width * 0.3, nw.top + 10); await wait(300);
+      o.neu = +localStorage.getItem('lift.accent.v1'); o.nk = nb.classList.contains('is-nk');
+      /* picking a colour draws the app again, so the heading and the bars are found again each time */
+      const g = (id) => document.getElementById(id);
+      g('lfColFold').click(); await wait(900); o.shut = g('lfColBody').hidden && g('lfColFold').getAttribute('aria-expanded') === 'false'; o.say = g('lfColNow').textContent;
+      g('lfColFold').click(); await wait(900); o.open = !g('lfColBody').hidden && g('lfColBody').getBoundingClientRect().height > 100;
+      [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.lf-x').click(); await wait(500); row.remove();
+      if (was === null) localStorage.removeItem('lift.accent.v1'); else localStorage.setItem('lift.accent.v1', was); return o;
+    });
+    ok('the colour is two bars, not a ring: a press on the middle of the hue bar picks the middle hue, one on the neutral bar picks a neutral', bar.isBar && bar.hue >= 170 && bar.hue <= 190 && bar.neu >= 1000 && bar.nk, bar);
+    ok('the Colour heading shuts the bars on the shutter, still says what you are wearing, and opens them again', bar.shut && bar.say.length > 0 && bar.open, bar);
+    /* SHADES, SPECIAL AND EARNED ARE BARS TOO, and a locked earned colour is pressed without being worn */
+    const pal = await p.evaluate(async () => {
+      const T = window.__ft, o = {}, wait = (n) => new Promise((r) => setTimeout(r, n)), was = localStorage.getItem('lift.accent.v1');
+      const row = T.lfAppearance(); document.body.appendChild(row); row.click(); await wait(700);
+      const ev = (el, t, x, y) => el.dispatchEvent(new PointerEvent(t, { pointerId: 11, clientX: x, clientY: y, button: 0, bubbles: true }));
+      const tap = (el, f) => { const r = el.getBoundingClientRect(); ev(el, 'pointerdown', r.left + r.width * f, r.top + 10); ev(el, 'pointerup', r.left + r.width * f, r.top + 10); };
+      o.tabs = [...document.querySelectorAll('#lfPal button')].map((b) => b.dataset.t).join(',');
+      o.grids = document.querySelectorAll('.lf-sw, .lf-th, .lf-swg, .lf-thg').length;
+      const sh = document.getElementById('lfShades'); tap(sh, 0.5); await wait(300); o.shade = +localStorage.getItem('lift.accent.v1');
+      document.querySelector('#lfPal [data-t="lfThemes"]').click(); await wait(500);
+      const th = document.getElementById('lfThemes'), segs = [...th.children].filter((i) => !i.classList.contains('lf-wh-nk')), k = segs.findIndex((i) => i.classList.contains('is-lock'));
+      o.n = segs.length; o.locked = k;
+      if (k >= 0) { const before = localStorage.getItem('lift.accent.v1'); tap(th, (k + .5) / segs.length); await wait(300); o.kept = localStorage.getItem('lift.accent.v1') === before; o.said = /Earn/.test((document.querySelector('.lf-toast') || {}).textContent || ''); }
+      [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.lf-x').click(); await wait(500); row.remove();
+      if (was === null) localStorage.removeItem('lift.accent.v1'); else localStorage.setItem('lift.accent.v1', was); return o;
+    });
+    ok('the palette is three bars, Shades, Special and Earned, with no grid of circles left', pal.tabs === 'lfShades,lfSpecial,lfThemes' && pal.grids === 0 && pal.shade >= 1000, pal);
+    ok('pressing a locked earned colour says what opens it and does not wear it', pal.locked >= 0 && pal.kept && pal.said, pal);
     /* FINISH ASKS WHEN SETS ARE LEFT: the join above left a workout open with unticked sets */
     await p.waitForTimeout(600);
     /* Finish is in the header menu now, not at the foot of the list */
