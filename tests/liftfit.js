@@ -882,9 +882,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
   {
     const probe = (page) => page.evaluate(() => {
       const L = document.querySelector('.lf-xm-l'), bb = L ? [...L.querySelectorAll('.bb')] : [], bg = L ? [...L.querySelectorAll('.bg')] : [], card = document.querySelector('#lfHome .lf-card');
-      return { lights: !!L, bulbs: bb.length, halos: bg.length, name: bb[0] ? getComputedStyle(bb[0]).animationName : '', halo: bg[0] ? getComputedStyle(bg[0]).animationName : '', durs: bb.map((x) => parseFloat(getComputedStyle(x).animationDuration)), delays: bb.map((x) => parseFloat(getComputedStyle(x).animationDelay)),
+      return { lights: !!L, snow: !!document.querySelector('.lf-xm-fl'), bulbs: bb.length, halos: bg.length, name: bb[0] ? getComputedStyle(bb[0]).animationName : '', halo: bg[0] ? getComputedStyle(bg[0]).animationName : '', durs: bb.map((x) => parseFloat(getComputedStyle(x).animationDuration)), delays: bb.map((x) => parseFloat(getComputedStyle(x).animationDelay)),
         haze: L ? getComputedStyle(L, '::before').animationName : '', z: L ? getComputedStyle(L).zIndex : '', mainZ: getComputedStyle(document.querySelector('#lfMain')).zIndex, pe: L ? getComputedStyle(L).pointerEvents : '', bottom: L ? Math.round(L.getBoundingClientRect().bottom) : 0, firstCardTop: card ? Math.round(card.getBoundingClientRect().top) : 0,
-        tops: [...document.querySelectorAll('#lfHome > .lf-card, #lfHome > .lf-row')].slice(0, 8).map((c) => Math.round(c.getBoundingClientRect().top)), cls: document.documentElement.classList.contains('lf-xm'), extras: ['.lf-xm-man', '.lf-xm-fl', '.lf-xm-rs', '.lf-xm-bk', '#lfAdv'].filter((q) => document.querySelector(q)) };
+        tops: [...document.querySelectorAll('#lfHome > .lf-card, #lfHome > .lf-row')].slice(0, 8).map((c) => Math.round(c.getBoundingClientRect().top)), cls: document.documentElement.classList.contains('lf-xm'), extras: ['.lf-xm-man', '.lf-xm-rs', '.lf-xm-bk', '#lfAdv'].filter((q) => document.querySelector(q)) };
     });
     const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
     const on = await open({}, '2026-12-10T09:00:00');
@@ -894,26 +894,28 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and a warm haze under them breathes more slowly still', pr.haze === 'lf-xm-haze', pr);
     ok('they hang behind the cards, in the band above the first one, and take no press', pr.z === '0' && pr.mainZ === '1' && pr.pe === 'none' && pr.bottom <= pr.firstCardTop + 2, pr);
     ok('they never make the page wider than the screen: nothing scrolls sideways', await on.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth), await on.page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]));
-    ok('and nothing else of the season is drawn: no snow, no snowman, no tint on the page', pr.extras.length === 0 && !pr.cls && (await on.page.evaluate(() => getComputedStyle(document.body).backgroundImage === 'none' && getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#000000')), pr);
+    ok('and nothing else of the season is drawn: no snowman, no sprig, no tint on the page', pr.extras.length === 0 && !pr.cls && (await on.page.evaluate(() => getComputedStyle(document.body).backgroundImage === 'none' && getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#000000')), pr);
+    const snow = await on.page.evaluate(() => { const f = document.querySelector('.lf-xm-fl'); if (!f) return null; const cs = getComputedStyle(f), i = f.querySelector('i'), ci = getComputedStyle(i); return { n: f.children.length, pos: cs.position, pe: cs.pointerEvents, z: +cs.zIndex, bz: +getComputedStyle(document.querySelector('.lf-bar')).zIndex, name: ci.animationName, top: ci.top, parentIsBody: f.parentNode === document.body }; });
+    ok('snow comes down from above the top of the screen: eighteen flakes, fixed, taking no press, under the tab bar', snow && snow.n === 18 && snow.pos === 'fixed' && snow.pe === 'none' && snow.z < snow.bz && snow.name === 'lf-xm-fall' && parseFloat(snow.top) < 0 && snow.parentIsBody, snow);
     const decked = pr.tops;
     await on.page.click('.lf-bar [data-v="you"]'); await on.page.waitForTimeout(500);
     await on.page.getByText('Appearance', { exact: true }).first().click(); await on.page.waitForTimeout(700);
-    const sw = on.page.locator('button[aria-label="Christmas lights"]');
-    ok('Appearance has a Christmas lights switch while it is December, on', await sw.count() === 1 && await sw.getAttribute('aria-checked') === 'true');
+    const sw = on.page.locator('button[aria-label="Christmas decorations"]');
+    ok('Appearance has a Christmas decorations switch while it is December, on', await sw.count() === 1 && await sw.getAttribute('aria-checked') === 'true');
     await sw.click(); await on.page.waitForTimeout(600);
     await on.page.keyboard.press('Escape'); await on.page.waitForTimeout(400);
     await on.page.click('.lf-bar [data-v="home"]'); await on.page.waitForTimeout(600);
     pr = await probe(on.page);
-    ok('switched off, they go, and the choice is kept', !pr.lights && (await stored(on.page)).xmOff === true, pr);
+    ok('switched off, the lights and the snow go, and the choice is kept', !pr.lights && !pr.snow && (await stored(on.page)).xmOff === true, pr);
     await on.page.reload(); await on.page.waitForTimeout(600);
     pr = await probe(on.page);
-    ok('and they stay off after a reload', !pr.lights, pr);
+    ok('and they stay off after a reload', !pr.lights && !pr.snow, pr);
     await on.c.close();
     for (const [at, label] of [['2026-12-26T09:00:00', 'the 26th of December'], ['2026-10-30T18:00:00', 'October'], ['2027-01-02T09:00:00', 'January']]) {
       const off = await open({}, at); const q = await probe(off.page);
       if (at.startsWith('2026-12')) ok('NO CARD MOVES for them: every card on Home is exactly where it is without the lights', JSON.stringify(q.tops) === JSON.stringify(decked) && decked.length >= 4, { decked, plain: q.tops });
-      ok('on ' + label + ' they are not there', !q.lights, q);
-      if (at.startsWith('2026-12')) { await off.page.click('.lf-bar [data-v="you"]'); await off.page.waitForTimeout(400); await off.page.getByText('Appearance', { exact: true }).first().click(); await off.page.waitForTimeout(600); ok('and the Appearance switch is not offered outside the month', await off.page.locator('button[aria-label="Christmas lights"]').count() === 0); }
+      ok('on ' + label + ' they are not there', !q.lights && !q.snow, q);
+      if (at.startsWith('2026-12')) { await off.page.click('.lf-bar [data-v="you"]'); await off.page.waitForTimeout(400); await off.page.getByText('Appearance', { exact: true }).first().click(); await off.page.waitForTimeout(600); ok('and the Appearance switch is not offered outside the month', await off.page.locator('button[aria-label="Christmas decorations"]').count() === 0); }
       await off.c.close();
     }
     for (const [at, label] of [['2026-12-01T09:00:00', 'the first'], ['2026-12-25T09:00:00', 'Christmas Day']]) {
@@ -921,7 +923,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       ok('they are lit on ' + label, pr.lights && pr.bulbs === 10, pr); await edge.c.close();
     }
     const calm = await open({}, '2026-12-10T09:00:00', { reducedMotion: 'reduce' }); pr = await probe(calm.page);
-    ok('under Reduce Motion they stand lit and still', pr.lights && pr.name === 'none' && pr.halo === 'none' && pr.haze === 'none', pr);
+    ok('under Reduce Motion they stand lit and still, and the snow is not drawn', pr.lights && pr.name === 'none' && pr.halo === 'none' && pr.haze === 'none' && (await calm.page.evaluate(() => getComputedStyle(document.querySelector('.lf-xm-fl')).display)) === 'none', pr);
     await calm.c.close();
   }
 
