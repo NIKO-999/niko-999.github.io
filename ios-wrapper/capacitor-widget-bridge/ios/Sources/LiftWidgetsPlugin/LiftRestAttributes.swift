@@ -9,7 +9,9 @@ public struct LiftRestAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {
         public var end: Date
         public var next: String
-        public init(end: Date, next: String) { self.end = end; self.next = next }
+        /// When the rest began, so the bar can fill from empty to full.
+        public var start: Date
+        public init(end: Date, next: String, start: Date) { self.end = end; self.next = next; self.start = start }
     }
     public var title: String
     public var accent: String

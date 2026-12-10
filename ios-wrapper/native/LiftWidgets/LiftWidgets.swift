@@ -237,41 +237,54 @@ struct RestLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: LiftRestAttributes.self) { context in
             let accent = Color(hex: context.attributes.accent)
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("REST").font(.system(size: 11, weight: .bold)).foregroundColor(accent)
-                    if !context.state.next.isEmpty { Text("Next: \(context.state.next)").font(.system(size: 13)).foregroundColor(.white.opacity(0.7)).lineLimit(1) }
+            let st = context.state
+            let span = st.start...max(st.start.addingTimeInterval(1), st.end)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(context.isStale ? "READY" : "REST").font(.system(size: 11, weight: .bold)).foregroundColor(accent)
+                        if !st.next.isEmpty { Text("Next: \(st.next)").font(.system(size: 14, weight: .semibold)).foregroundColor(.white.opacity(0.85)).lineLimit(2) }
+                    }
+                    Spacer()
+                    if context.isStale {
+                        Text(st.end, style: .timer).font(.system(size: 30, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(.white)
+                            .multilineTextAlignment(.trailing).frame(maxWidth: 110, alignment: .trailing)
+                    } else {
+                        Text(timerInterval: Date()...max(Date(), st.end), countsDown: true)
+                            .font(.system(size: 34, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(.white)
+                            .multilineTextAlignment(.trailing).frame(maxWidth: 110, alignment: .trailing)
+                    }
                 }
-                Spacer()
-                if context.isStale {
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text("READY").font(.system(size: 12, weight: .heavy)).foregroundColor(accent)
-                        Text(context.state.end, style: .timer).font(.system(size: 22, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(.white).multilineTextAlignment(.trailing)
-                    }.frame(maxWidth: 110, alignment: .trailing)
-                } else {
-                    Text(timerInterval: Date()...max(Date(), context.state.end), countsDown: true)
-                        .font(.system(size: 34, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(.white)
-                        .multilineTextAlignment(.trailing).frame(maxWidth: 110, alignment: .trailing)
+                if !context.isStale {
+                    ProgressView(timerInterval: span, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }
+                        .progressViewStyle(.linear).tint(accent)
                 }
             }
             .padding(16)
             .activityBackgroundTint(Color(red: 0.05, green: 0.05, blue: 0.06))
         } dynamicIsland: { context in
             let accent = Color(hex: context.attributes.accent)
+            let st = context.state
+            let span = st.start...max(st.start.addingTimeInterval(1), st.end)
             return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { Text(context.isStale ? "READY" : "REST").font(.system(size: 12, weight: .bold)).foregroundColor(accent) }
+                DynamicIslandExpandedRegion(.leading) {
+                    Text(context.isStale ? "READY" : "REST").font(.system(size: 12, weight: .bold)).foregroundColor(accent)
+                }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if context.isStale { Text(context.state.end, style: .timer).monospacedDigit().foregroundColor(accent).frame(maxWidth: 80) }
-                    else { Text(timerInterval: Date()...max(Date(), context.state.end), countsDown: true).monospacedDigit().frame(maxWidth: 80) }
+                    if context.isStale { Text(st.end, style: .timer).monospacedDigit().foregroundColor(accent).frame(maxWidth: 80) }
+                    else { Text(timerInterval: Date()...max(Date(), st.end), countsDown: true).monospacedDigit().frame(maxWidth: 80) }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    if !context.state.next.isEmpty { Text("Next: \(context.state.next)").font(.system(size: 13)).lineLimit(1) }
+                    VStack(alignment: .leading, spacing: 6) {
+                        if !st.next.isEmpty { Text("Next: \(st.next)").font(.system(size: 13)).lineLimit(1) }
+                        if !context.isStale { ProgressView(timerInterval: span, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }.progressViewStyle(.linear).tint(accent) }
+                    }
                 }
             } compactLeading: {
                 Text("REST").font(.system(size: 10, weight: .bold)).foregroundColor(accent)
             } compactTrailing: {
-                if context.isStale { Text(context.state.end, style: .timer).monospacedDigit().foregroundColor(accent).frame(maxWidth: 44) }
-                else { Text(timerInterval: Date()...max(Date(), context.state.end), countsDown: true).monospacedDigit().frame(maxWidth: 44) }
+                if context.isStale { Text(st.end, style: .timer).monospacedDigit().foregroundColor(accent).frame(maxWidth: 44) }
+                else { Text(timerInterval: Date()...max(Date(), st.end), countsDown: true).monospacedDigit().frame(maxWidth: 44) }
             } minimal: {
                 Image(systemName: "timer").foregroundColor(accent)
             }

@@ -220,12 +220,14 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
             let end = Date(timeIntervalSince1970: ms / 1000)
             let next = call.getString("next") ?? ""
             let accent = call.getString("accent") ?? "#a3e635"
+            let startMs = call.getDouble("start") ?? 0
+            let start = startMs > 0 && startMs < ms ? Date(timeIntervalSince1970: startMs / 1000) : Date()
             toWatch("next", next); toWatch("restEnd", ms)
             cancelRestNote()
             Task {
                 for a in Activity<LiftRestAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
                 guard ActivityAuthorizationInfo().areActivitiesEnabled, end > Date() else { call.resolve(); return }
-                let state = LiftRestAttributes.ContentState(end: end, next: next)
+                let state = LiftRestAttributes.ContentState(end: end, next: next, start: start)
                 do {
                     _ = try Activity.request(attributes: LiftRestAttributes(title: "Rest", accent: accent),
                                              content: .init(state: state, staleDate: end), pushType: nil)

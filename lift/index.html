@@ -2872,23 +2872,20 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
   body { max-width: 560px; margin: 0 auto; }
 }
 
-/* CHRISTMAS, 1 to 25 December only: a string of lights across the top, and a snowman who waves. The colours are Christmas's own and your accent stays what it is. Only transform and opacity move, and under Reduce Motion it all stands still. */
-html.lf-xm { --x1: #e5484d; --x2: #3da35d; --x3: #f2c14e; --x4: #4aa3e8; }
-/* BEHIND THE CARDS, and out of the flow: the lights hang in the band above the first card, which is the one place nothing is drawn, so no card moves for them. */
-.lf-xm-l { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) - 30px); height: 46px; pointer-events: none; z-index: 0; }
-.lf-xm-l > svg { display: block; width: 100%; height: auto; overflow: visible; }
-.lf-xm-l .w { fill: none; stroke: color-mix(in srgb, var(--ink) 26%, transparent); stroke-width: 1.5; }
-.lf-xm-l .bc { fill: color-mix(in srgb, var(--ink) 38%, #222); }
-.lf-xm-l .bb { fill: var(--c); opacity: .4; animation: lf-xm-ch 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * .3s); }
-.lf-xm-l .bg { fill: var(--c); opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: lf-xm-gl 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * .3s); }
-@keyframes lf-xm-ch { 0%, 100% { opacity: .36; } 14% { opacity: 1; } 36% { opacity: .5; } }
-@keyframes lf-xm-gl { 0%, 100% { opacity: 0; transform: scale(.7); } 14% { opacity: .6; transform: scale(1.2); } 42% { opacity: 0; transform: scale(.9); } }
-/* THE SNOWMAN STANDS BEHIND A CARD and only his hat, his face and one waving arm come up over its top edge. He is a zero-height item that cancels the gap he would add, so every card stays exactly where it was, and he is painted after the card above and before the one below, so the card below hides the rest of him. */
-.lf-xm-man { position: relative; height: 0; margin-top: -12px; pointer-events: none; overflow: visible; }
-.lf-xm-man svg { position: absolute; right: 24px; top: -40px; width: 132px; height: auto; overflow: visible; }
-.lf-xm-man .arm { transform-box: view-box; transform-origin: 90px 62px; animation: lf-xm-wv 7s ease-in-out infinite; }
-@keyframes lf-xm-wv { 0%, 30%, 100% { transform: rotate(0deg); } 4% { transform: rotate(-14deg); } 8% { transform: rotate(8deg); } 12% { transform: rotate(-14deg); } 16% { transform: rotate(8deg); } 20% { transform: rotate(-10deg); } 25% { transform: rotate(0deg); } }
-@media (prefers-reduced-motion: reduce) { .lf-xm-l .bb, .lf-xm-l .bg, .lf-xm-man .arm { animation: none; } .lf-xm-l .bb { opacity: .9; } }
+/* CHRISTMAS LIGHTS, 1 to 25 December only: behind the cards and out of the flow, in the band above the first card, so no card moves for them. Only opacity and scale move, and under Reduce Motion they stand lit and still. */
+.lf-xm-l { --xw: #ffdca0; --x1: #e5484d; --x2: #3da35d; --x3: #f2c14e; position: absolute; left: 0; right: 0; top: calc(var(--safe-t) - 30px); height: 46px; pointer-events: none; z-index: 0; }
+.lf-xm-l::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 150px; background: radial-gradient(75% 100% at 50% 0%, rgba(255,196,110,.20), rgba(255,170,80,.07) 55%, transparent 80%); animation: lf-xm-haze 19s ease-in-out infinite; }
+.lf-xm-l > svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+.lf-xm-l .w { fill: none; stroke: color-mix(in srgb, var(--ink) 24%, transparent); stroke-width: 1.4; }
+.lf-xm-l .bc { fill: color-mix(in srgb, var(--ink) 36%, #222); }
+.lf-xm-l .bb { fill: var(--c); opacity: .6; animation: lf-xm-br calc(11s + var(--i) * 1.7s) ease-in-out infinite; animation-delay: calc(var(--i) * -3.1s); }
+.lf-xm-l .bg { fill: var(--c); opacity: .1; transform-box: fill-box; transform-origin: 50% 50%; animation: lf-xm-hb calc(11s + var(--i) * 1.7s) ease-in-out infinite; animation-delay: calc(var(--i) * -3.1s); }
+.lf-xm-l .bg2 { opacity: .2; }
+@keyframes lf-xm-br { 0%, 100% { opacity: .45; } 50% { opacity: .98; } }
+@keyframes lf-xm-hb { 0%, 100% { opacity: .04; transform: scale(.82); } 50% { opacity: .26; transform: scale(1.1); } }
+@keyframes lf-xm-haze { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.lf-stkb { display: block; padding: 0; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; flex: none; }
+.fr-ban-c > .lf-stkb { margin: 0 auto; }
 .lf-stk { position: relative; width: 100%; aspect-ratio: 144 / 148; }
 .lf-stk-s { width: 100%; height: 100%; display: block; overflow: visible; }
 .lf-stk-p { position: absolute; pointer-events: none; will-change: transform, opacity; z-index: 3; opacity: 0; }
@@ -2925,16 +2922,7 @@ html.lf-xm { --x1: #e5484d; --x2: #3da35d; --x3: #f2c14e; --x4: #4aa3e8; }
 .lf-xm-snow { position: fixed; inset: 0; pointer-events: none; z-index: 70; overflow: hidden; transition: opacity 1.2s; }
 .lf-xm-snow i { position: absolute; top: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: var(--o); animation: lf-xm-fall var(--d) linear infinite; animation-delay: var(--e); will-change: transform; box-shadow: 0 0 5px rgba(207,239,255,.7); }
 @keyframes lf-xm-fall { 0% { transform: translate3d(0, 0, 0); } 33% { transform: translate3d(16px, 34vh, 0); } 66% { transform: translate3d(-14px, 68vh, 0); } 100% { transform: translate3d(8px, 108vh, 0); } }
-/* the snowman cheers when you have finished: a big wave, a hop, and his hat comes off */
-.lf-xm-man .hat { transform-box: fill-box; transform-origin: 50% 100%; }
-.lf-xm-man.is-cheer .arm { animation: lf-xm-wv2 .42s ease-in-out 9; }
-.lf-xm-man.is-cheer svg { animation: lf-xm-hop .55s ease-out 4; }
-.lf-xm-man.is-cheer .hat { animation: lf-xm-tip 1.9s ease-in-out 1 .3s; }
-.lf-xm-man.is-pr svg { animation-iteration-count: 7; }
-@keyframes lf-xm-wv2 { 0%, 100% { transform: rotate(-26deg); } 50% { transform: rotate(14deg); } }
-@keyframes lf-xm-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
-@keyframes lf-xm-tip { 0%, 100% { transform: translate(0, 0) rotate(0); } 25%, 70% { transform: translate(-9px, -9px) rotate(-22deg); } }
-@media (prefers-reduced-motion: reduce) { .tt-jolly em, .lf-neub.is-pal > i.is-an, .lf-xm-man.is-cheer .arm, .lf-xm-man.is-cheer svg, .lf-xm-man.is-cheer .hat { animation: none; } .lf-xm-snow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tt-jolly em, .lf-neub.is-pal > i.is-an, .lf-xm-l .bb, .lf-xm-l .bg, .lf-xm-l::before { animation: none; } .lf-xm-l .bb { opacity: .9; } .lf-xm-l .bg { opacity: .2; } .lf-xm-snow { display: none; } }
 </style>
 </head>
 <body>
@@ -3638,8 +3626,11 @@ function lfClean(o) {
   d.bwGoal = num(o.bwGoal);
   /* Health insights have been allowed on this phone */
   if (o.hkr === true) d.hkr = true;
-  /* CHRISTMAS: the switch that puts the decorations away */
+  /* CHRISTMAS: the switch that puts the lights away */
   if (o.xmOff === true) d.xmOff = true;
+  /* STICKERS ON YOUR PROFILE: up to three, in place of your equipped medals (putting one up takes the medals down, and a medal takes the stickers down) */
+  if (Array.isArray(o.showSk)) { var sk = []; o.showSk.forEach(function (id) { if (typeof id === 'string' && /^[a-z]{3,12}$/.test(id) && sk.indexOf(id) < 0 && sk.length < 3) sk.push(id); }); if (sk.length) d.showSk = sk; }
+  /* CHRISTMAS: the switch that puts the decorations away */
   /* the freeze count last seen, so a new one can be announced once */
   if (o.fzAv >= 0 && o.fzAv < 50) d.fzAv = Math.floor(o.fzAv);
   /* days a streak freeze was used on, once each */
@@ -4516,39 +4507,28 @@ function lfGoalSheet() {
 }
 
 /* CHRISTMAS. The window is the first to the twenty-fifth of December on the phone's own clock, so it ends by itself. A switch in Appearance puts it away. */
-function lfXmasWindow() { if (window.__lfNoXmas) return false; var t = today(); return t.getMonth() === 11 && t.getDate() <= 25; }
 function lfXmasOn() { return lfXmasWindow() && !S.xmOff; }
+/* THE LIGHTS: a slack wire across the very top and ten soft bulbs hung from it, warm white and gold with a few softened reds and greens. They do not blink or chase: each one breathes on its own very slow, uneven rhythm, so the string seems to be glowing rather than playing. A big faint halo round each, and a warm haze under the string. */
 function lfXmLights() {
-  var n = 5, aw = 86, W = n * aw, pin = 6, sag = 12, h = '', ps = 'M-8 ' + pin, i = 0, pal = ['--x1', '--x2', '--x3', '--x4'];
+  var n = 5, aw = 86, W = n * aw, pin = 6, sag = 12, h = '', ps = 'M-8 ' + pin, i = 0, pal = ['--xw', '--x3', '--xw', '--x1', '--x3', '--xw', '--x2', '--x3', '--xw', '--x1'];
   for (var k = 0; k < n; k++) {
     var x0 = k * aw, cx = x0 + aw / 2, x1 = x0 + aw;
     ps += ' Q ' + cx + ' ' + (pin + sag * 2) + ' ' + x1 + ' ' + pin;
     [.28, .72].forEach(function (t) {
       var bx = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1, by = (1 - t) * (1 - t) * pin + 2 * (1 - t) * t * (pin + sag * 2) + t * t * pin;
-      h += '<g style="--c:var(' + pal[i % 4] + ');--i:' + i + '"><circle class="bg" cx="' + bx.toFixed(1) + '" cy="' + (by + 10).toFixed(1) + '" r="13"/><rect class="bc" x="' + (bx - 2.4).toFixed(1) + '" y="' + (by - .5).toFixed(1) + '" width="4.8" height="5" rx="1.200"/><ellipse class="bb" cx="' + bx.toFixed(1) + '" cy="' + (by + 10).toFixed(1) + '" rx="5" ry="7.200"/></g>';
+      h += '<g style="--c:var(' + pal[i] + ');--i:' + i + '"><circle class="bg" cx="' + bx.toFixed(1) + '" cy="' + (by + 10).toFixed(1) + '" r="34"/><circle class="bg bg2" cx="' + bx.toFixed(1) + '" cy="' + (by + 10).toFixed(1) + '" r="16"/><rect class="bc" x="' + (bx - 2.4).toFixed(1) + '" y="' + (by - .5).toFixed(1) + '" width="4.8" height="5" rx="1.2"/><ellipse class="bb" cx="' + bx.toFixed(1) + '" cy="' + (by + 10).toFixed(1) + '" rx="5" ry="7.2"/></g>';
       i++;
     });
   }
   return '<svg viewBox="0 0 ' + W + ' 46" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><path class="w" d="' + ps + '"/>' + h + '</svg>';
 }
-/* mounted on every render: the class and the lights. Out of the window, or switched off, none of it is left behind. */
+/* mounted on every render: the lights. Out of the window, or switched off, none of it is left behind. */
 function lfXmasMount() {
   var on = lfXmasOn(), ex = $('.lf-xm-l');
-  document.documentElement.classList.toggle('lf-xm', on);
   if (!on) { if (ex) ex.remove(); return; }
   if (!ex) { ex = el('<div class="lf-xm-l" aria-hidden="true"></div>'); ex.innerHTML = lfXmLights(); document.body.insertBefore(ex, document.body.firstChild); }
 }
-/* the snowman, peeking over a card in the middle of Home, and he waves at you now and then */
-function lfXmSnowman() {
-  if (!lfXmasOn()) return null;
-  return el('<div class="lf-xm-man" aria-hidden="true"><svg viewBox="0 0 150 168">'
-    + '<circle cx="75" cy="124" r="33" fill="#f4f7fb"/><circle cx="75" cy="80" r="25" fill="#f8fafd"/><circle cx="75" cy="38" r="18" fill="#f8fafd"/>'
-    + '<g class="arm"><path d="M90 62C104 58 116 44 126 22" stroke="#7a5236" stroke-width="3.600" stroke-linecap="round" fill="none"/><path d="M121 30l10-1M124 25l3-9M113 44l9 3" stroke="#7a5236" stroke-width="2.400" stroke-linecap="round" fill="none"/></g>'
-    + '<g class="hat"><rect x="50" y="21" width="50" height="6" rx="3" fill="#26262b"/><rect x="58" y="4" width="34" height="19" rx="3" fill="#26262b"/><rect x="58" y="15" width="34" height="5" fill="var(--x1)"/></g>'
-    + '<circle cx="68" cy="37" r="2.400" fill="#26262b"/><circle cx="82" cy="37" r="2.400" fill="#26262b"/><path d="M75 42l16 3.400-16 3z" fill="#f08a3c"/>'
-    + '<circle cx="66" cy="49" r="1.500" fill="#26262b"/><circle cx="70" cy="51.500" r="1.500" fill="#26262b"/><circle cx="75" cy="52.500" r="1.500" fill="#26262b"/><circle cx="80" cy="51.500" r="1.500" fill="#26262b"/><circle cx="84" cy="49" r="1.500" fill="#26262b"/>'
-    + '<path d="M56 58c12 8 26 8 38 0l1 8c-13 8-27 8-40 0z" fill="var(--x1)"/><path d="M88 64l6 24 9-3-4-22z" fill="var(--x2)"/></svg></div>');
-}
+function lfXmasWindow() { if (window.__lfNoXmas) return false; var t = today(); return t.getMonth() === 11 && t.getDate() <= 25; }
 
 /* CHRISTMAS STICKERS: a die-cut disc with a gold rim, a glow of its own colour and a glossy object that breaks the rim. art(id, prefix) is the drawing; fx(host, id) is what happens when you tap it, a different thing for each. The groups an effect moves are named in the drawing (k-...), so the drawing and the effect are written together. */
 var lfStk = (function () {
@@ -4830,10 +4810,10 @@ function lfStkTile(id, size) {
   var h = el('<div class="lf-stk"></div>'); h.innerHTML = lfStk.art(id, 'k'); if (size) h.style.width = size; return h;
 }
 /* THE POP-UP is the medals' own: a full-screen viewer on a background washed in the sticker's glow, the name, what it was for, and a tap that plays it. earnedNow says "Sticker earned" in place of the date. It reuses the medal viewer's single-viewer rule, so one on screen is put away first. */
-function lfStkView(id, earnedNow) {
+function lfStkView(id, earnedNow, fo) {
   var it = LF_STK.filter(function (x) { return x[0] === id; })[0]; if (!it) return;
   if (lfCvOpen) lfCvOpen.close(true);
-  var d = lfXmEarn()[id], h = lfStkTile(id);
+  var d = fo ? fo.d : lfXmEarn()[id], h = lfStkTile(id);
   var v = el('<div class="lf-cv lf-stkpop" role="dialog" aria-modal="true"><button type="button" class="lf-cv-x" aria-label="Close">' + IC.x + '</button><div class="lf-stkv"></div>'
     + '<div class="lf-cv-cap"><div class="lf-cv-k"></div><div class="lf-cv-n"></div><p></p><div class="lf-cv-h">Tap it</div></div></div>');
   var vb = el('<div class="lf-cvb lf-stkpop" aria-hidden="true"></div>');
@@ -4842,6 +4822,12 @@ function lfStkView(id, earnedNow) {
   $('.lf-stkv', v).appendChild(h);
   $('.lf-cv-k', v).textContent = earnedNow ? 'Sticker earned' : d ? 'Earned ' + fmtDay(d) : 'Not yet earned';
   $('.lf-cv-n', v).textContent = it[1]; $('p', v).textContent = it[2];
+  if (d && !fo) {
+    var eb = el('<button type="button" class="lf-btn lf-cv-sc" id="lfSkEq"></button>');
+    var paintEq = function () { var on = lfShowSk().indexOf(id) >= 0; eb.textContent = on ? 'On your profile · take off' : 'Put on your profile'; eb.classList.toggle('is-ink', !on); eb.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+    eb.addEventListener('click', function () { lfSkToggle(id); paintEq(); });
+    paintEq(); $('.lf-cv-cap', v).insertBefore(eb, $('.lf-cv-h', v));
+  }
   document.body.appendChild(vb); document.body.appendChild(v); document.body.classList.add('lf-lock');
   requestAnimationFrame(function () { v.classList.add('is-up'); vb.classList.add('is-up'); });
   var go = function () { lfStk.fx(h, id); }, done = false;
@@ -4859,6 +4845,16 @@ function lfStkView(id, earnedNow) {
 }
 function lfNkStkKeys() { return lfXmEarnKeys().filter(function (id) { return !lfNk('sk:' + id); }).map(function (id) { return 'sk:' + id; }); }
 function lfNkStkCount() { return lfNkStkKeys().length; }
+/* THE STICKERS ON YOUR PROFILE: only ones you have earned, three at most. They stand where your equipped medals would, so having any means having no medals up. */
+function lfShowSk() { var got = lfXmEarn(); return (S.showSk || []).filter(function (id) { return got[id]; }).slice(0, 3); }
+function lfSkSet(list, msg) { if (list.length) S.showSk = list; else delete S.showSk; delete S.shn; lfSave(); frPushNow(); if (msg) lfToast(msg); lfRender(); }
+function lfSkToggle(id) {
+  var cur = lfShowSk().slice(), i = cur.indexOf(id);
+  if (i >= 0) { cur.splice(i, 1); lfSkSet(cur); return; }
+  if (cur.length >= 3) { lfToast('Three at a time — take one off first'); return; }
+  cur.push(id); var had = lfShow().length; if (had) S.show = [];
+  lfSkSet(cur, had ? 'Your medals came down for your stickers' : '');
+}
 function lfStickerCard() {
   var got = lfXmN(); if (!got && !lfXmasWindow()) return null;
   return lfRow('lfStk', 'Stickers', got + ' of ' + LF_STK.length, function (bd) {
@@ -4880,18 +4876,11 @@ function lfStickerCard() {
 }
 /* the snow, over the summary, for a few seconds */
 function lfXmSnow() {
-  if (!lfXmasOn() || lfReduced() || $('.lf-xm-snow')) return;
+  if (!lfXmasWindow() || lfReduced() || $('.lf-xm-snow')) return;
   var sn = el('<div class="lf-xm-snow" aria-hidden="true"></div>'), i, f;
   for (i = 0; i < 40; i++) { f = el('<i></i>'); f.style.cssText = '--x:' + ((i * 37 + 5) % 100) + '%;--s:' + (2 + (i % 4)) + 'px;--o:' + (.45 + (i % 4) * .13).toFixed(2) + ';--d:' + (7 + (i * 5) % 6) + 's;--e:-' + ((i * 3) % 9) + 's'; sn.appendChild(f); }
   document.body.appendChild(sn);
   setTimeout(function () { sn.style.opacity = '0'; }, 7000); setTimeout(function () { sn.remove(); }, 8400);
-}
-/* the snowman, when a workout is done: a bigger wave and a hop, longer for a record */
-function lfXmCheerSoon(big) { setTimeout(function () { lfXmCheerNow(big); }, 450); }
-function lfXmCheerNow(big) {
-  var m = $('.lf-xm-man'); if (!m || !lfXmasOn()) return;
-  m.classList.remove('is-cheer', 'is-pr'); void m.offsetWidth; m.classList.add('is-cheer'); m.classList.toggle('is-pr', !!big);
-  clearTimeout(m._ct); m._ct = setTimeout(function () { m.classList.remove('is-cheer', 'is-pr'); }, big ? 5400 : 3900);
 }
 var lfXmFresh = [];
 
@@ -4909,8 +4898,6 @@ function lfRenderHome() {
   if (!lfNew()) root.appendChild(lfLegCard());
   var r = el('<div class="lf-row"></div>'); r.appendChild(lfVolCard()); r.appendChild(lfWeekCard()); setTimeout(lfWeekDone, 0);
   root.appendChild(r);
-  /* HE STANDS BEHIND THE CARD UNDER PROGRESS, in the empty corner of the one above, and is only there once Progress is */
-  var xmp = $('#lfPvCard', root), xmn = xmp && xmp.nextElementSibling, xms = xmn && lfXmSnowman(); if (xms) root.insertBefore(xms, xmn);
 }
 
 /* LAST WEEK, AGAIN. The week in review comes up once and was then gone for
@@ -7169,7 +7156,7 @@ function lfSummary(w, prs, review) {
   var shr = el('<button type="button" class="lf-btn is-full" id="lfFinShare">Share to story</button>');
   shr.addEventListener('click', function () { lfShareCardSheet(lfCardWorkout(w, prs), 'lift-' + w.d); });
   if (review) b.appendChild(shr);
-  var s = lfSheet({ title: review ? w.n : '', body: b, foot: review ? null : [shr, done], full: !review, onClose: review ? null : function () { lfXmCheerSoon(prs.length > 0); if (skNew.length) setTimeout(function () { if (!document.querySelector('.lf-cv')) lfStkView(skNew[skNew.length - 1], true); }, 380); setTimeout(lfBadgeNew, 380); lfWkHold = 0; setTimeout(lfWeekDoneSoon, 900); if (today().getDay() === 0 || wkDays(monday(today())) >= 7) setTimeout(function () { lfWeekSumSoon(ymd(monday(today()))); }, 1400); } });
+  var s = lfSheet({ title: review ? w.n : '', body: b, foot: review ? null : [shr, done], full: !review, onClose: review ? null : function () { if (skNew.length) setTimeout(function () { if (!document.querySelector('.lf-cv')) lfStkView(skNew[skNew.length - 1], true); }, 380); setTimeout(lfBadgeNew, 380); lfWkHold = 0; setTimeout(lfWeekDoneSoon, 900); if (today().getDay() === 0 || wkDays(monday(today())) >= 7) setTimeout(function () { lfWeekSumSoon(ymd(monday(today()))); }, 1400); } });
   done.addEventListener('click', function () { s.close(); });
   /* the count, eased so it lands rather than stops */
   var n = $('.lf-fin-vol span', b), t0 = 0, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9662,7 +9649,7 @@ function lfThemeBody() {
   {
     var xmr = null;
     if (lfXmasWindow()) {
-      xmr = el('<div class="lf-bshow lf-fit-sw" style="margin-bottom:14px"><span>Christmas decorations</span><button type="button" class="lf-tgl" role="switch" aria-label="Christmas decorations"><i></i></button></div>');
+      xmr = el('<div class="lf-bshow lf-fit-sw" style="margin-bottom:14px"><span>Christmas lights</span><button type="button" class="lf-tgl" role="switch" aria-label="Christmas lights"><i></i></button></div>');
       var xb = $('button', xmr); xb.setAttribute('aria-checked', S.xmOff ? 'false' : 'true');
       xb.addEventListener('click', function () { if (S.xmOff) delete S.xmOff; else S.xmOff = true; lfSave(); xb.setAttribute('aria-checked', S.xmOff ? 'false' : 'true'); lfRender(); });
     }
@@ -10148,7 +10135,7 @@ function lfWidgetPush() {
 function lfWidgetSoon() { if (!LF_WGT) return; clearTimeout(lfWgT); lfWgT = setTimeout(lfWidgetPush, 900); }
 function lfWidgetRestStart(end, nx) {
   if (!LF_WGT || !act) return; lfWRest = 1;
-  try { LF_WGT.startRest({ end: end, title: 'Rest', next: nx || '', accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2' }); } catch (e) {}
+  try { LF_WGT.startRest({ end: end, start: Date.now(), title: 'Rest', next: nx || '', accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2' }); } catch (e) {}
 }
 /* force: the rest alert is scheduled by the phone, so it outlives the page. A reload mid-rest forgets lfWRest, and a workout that then ends would leave "Next: ..." to go off after it was over. Ending a workout asks it to clear whatever the phone is holding whether or not this page started it. */
 function lfWidgetRestEnd(force) { if (!LF_WGT || !(lfWRest || force)) return; lfWRest = 0; try { LF_WGT.endRest({}); } catch (e) {} }
@@ -10230,6 +10217,7 @@ function frStats() {
   return { wo30: in30.length, sets30: in30.reduce(function (a, w) { return a + woSets(w); }, 0), pr30: pr30, wk: wk, goal: S.goal,
     streak: streak, ow: lfOwner() ? 1 : 0, d: d, last: last, w7: w7, mu: mu, r7: r7, v8: v8,
     /* what friends see of your badges: only the ones you put in your showcase, and nothing until you do */
+    sk: (function () { if (S.shn) return []; var e = lfXmEarn(); return lfShowSk().map(function (id) { return [id, e[id]]; }); })(),
     bg: (function () { var all = lfBadges().filter(function (x) { return x.d; }), sh = lfShow();
       if (S.shn) return [];
       var pick = sh.map(function (id) { return all.filter(function (x) { return x.b.id === id; })[0]; }).filter(Boolean);
@@ -11719,6 +11707,16 @@ function lfMomentsRun() {
   (function next() { var m = q.shift(); if (!m) { lfMsBusy = false; return; } m.aria = m.k + ': ' + m.h; m.done = next; lfMoment(m); })();
 }
 
+function frStickers(st) {
+  var ids = {}; LF_STK.forEach(function (x) { ids[x[0]] = x; });
+  return (Array.isArray(st && st.sk) ? st.sk : []).filter(function (x) { return Array.isArray(x) && ids[x[0]] && /^\d{4}-\d\d-\d\d$/.test(x[1] || ''); }).slice(0, 3).map(function (x) { return { id: x[0], d: x[1], n: ids[x[0]][1] }; });
+}
+function frStkBtn(x, w, me) {
+  var b = el('<button type="button" class="lf-stkb" aria-label=""></button>'), t = lfStkTile(x.id, w + 'px');
+  b.style.width = w + 'px'; b.appendChild(t); b.setAttribute('aria-label', x.n + ', sticker'); 
+  b.addEventListener('click', function (ev) { ev.stopPropagation(); lfStkView(x.id, false, me ? null : { d: x.d }); });
+  return b;
+}
 function frBadges(st) {
   return (Array.isArray(st && st.bg) ? st.bg : []).filter(function (x) { return Array.isArray(x) && BADGE[x[0]]; }).slice(0, 3).map(function (x) { return { b: BADGE[x[0]], d: x[1], p: null, fr: 1 }; });
 }
@@ -12102,6 +12100,12 @@ function frSheet(f) {
   });
   var pgp = f.me ? null : frPgPanel(st); if (pgp) b.appendChild(pgp);
   b.appendChild(row);
+  var fsk = frStickers(st);
+  if (fsk.length) {
+    var kc = el('<div class="fr-ban-sc" id="frStickers"></div>');
+    fsk.forEach(function (x) { var it = el('<div class="fr-ban-c"><b></b></div>'); it.insertBefore(frStkBtn(x, 62, f.me), it.firstChild); $('b', it).textContent = x.n; kc.appendChild(it); });
+    $('.fr-ban', b).appendChild(kc);
+  }
   var fbg = frBadges(st);
   if (fbg.length) {
     var bc = el('<div class="fr-ban-sc" id="frBadges"></div>');
@@ -12490,7 +12494,7 @@ function frRings(rows) {
     if (!f.gone) {
       /* the badge column is always there, so every count lines up */
       var bg = frBadges(st), ch = el('<div class="fr-bg"></div>');
-      bg.forEach(function (b) { ch.appendChild(lfCoinBtn(b, CMP ? 22 : 30)); }); row.insertBefore(ch, $('.fr-wk', row));
+      bg.forEach(function (b) { ch.appendChild(lfCoinBtn(b, CMP ? 22 : 30)); }); frStickers(st).forEach(function (x) { ch.appendChild(frStkBtn(x, CMP ? 22 : 30, f.me)); }); row.insertBefore(ch, $('.fr-wk', row));
       row.appendChild(frStrip(st.d));
     }
     $('.fr-open', row).setAttribute('aria-label', (f.me ? (FRS.name || 'You') : (f.n || 'Friend')) + ', ' + x.w.n + ' of ' + x.w.g + ' this week. Open their dashboard');
@@ -15678,6 +15682,7 @@ function lfCoinView(x, earnedNow) {
     scb.addEventListener('click', function () {
       var sh = lfShow().slice(), i = sh.indexOf(x.b.id);
       if (i >= 0) sh.splice(i, 1); else { if (sh.length >= 3) { lfToast('Three at a time — take one off first'); return; } sh.push(x.b.id); }
+      var skHad = lfShowSk().length; if (skHad && sh.indexOf(x.b.id) >= 0) { delete S.showSk; lfToast('Your stickers came down for your medals'); }
       S.show = sh; delete S.shn; lfSave(); paintShow(); lfRender();
     });
     paintShow(); $('.lf-cv-cap', v).insertBefore(scb, $('.lf-cv-h', v));

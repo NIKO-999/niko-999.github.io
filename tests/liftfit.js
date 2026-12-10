@@ -878,66 +878,62 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.close();
   }
 
-  /* CHRISTMAS: the first to the twenty-fifth of December only, and kept small: a string of lights across the top and a snowman who waves. It is the phone's own date that decides, so it ends by itself. */
+  /* CHRISTMAS LIGHTS: the first to the twenty-fifth of December only, ambient and slow. It is the phone's own date that decides, so it ends by itself. */
   {
     const probe = (page) => page.evaluate(() => {
-      const de = getComputedStyle(document.documentElement), bb = [...document.querySelectorAll('.lf-xm-l .bb')], man = document.querySelector('.lf-xm-man'), lights = document.querySelector('.lf-xm-l'), card = document.querySelector('#lfHome .lf-card');
-      const arm = man && man.querySelector('.arm');
-      return { cls: document.documentElement.classList.contains('lf-xm'), lights: !!lights, lightsBottom: lights ? Math.round(lights.getBoundingClientRect().bottom) : 0, firstCardTop: card ? Math.round(card.getBoundingClientRect().top) : 0, bulbs: bb.length, delays: bb.map((b) => parseFloat(getComputedStyle(b).animationDelay)), name: bb[0] ? getComputedStyle(bb[0]).animationName : '', man: !!man, manAfterPv: !!(man && man.previousElementSibling && man.previousElementSibling.id === 'lfPvCard'), manBox: man ? (() => { const sv = man.querySelector('svg').getBoundingClientRect(), nx = man.nextElementSibling.getBoundingClientRect(), pv = man.previousElementSibling.getBoundingClientRect(); return { svgTop: Math.round(sv.top), nextTop: Math.round(nx.top), svgBottom: Math.round(sv.bottom), pvBottom: Math.round(pv.bottom), nextAfterMan: man.nextElementSibling.classList.contains('lf-card') || man.nextElementSibling.classList.contains('lf-row') }; })() : null, lightsZ: lights ? getComputedStyle(lights).zIndex : '', mainZ: getComputedStyle(document.querySelector('#lfMain')).zIndex, tops: [...document.querySelectorAll('#lfHome > .lf-card, #lfHome > .lf-row')].slice(0, 8).map((c) => Math.round(c.getBoundingClientRect().top)), manH: man ? Math.round(man.getBoundingClientRect().height) : -1, manPress: man ? getComputedStyle(man).pointerEvents : '', wave: arm ? getComputedStyle(arm).animationName : '', x1: de.getPropertyValue('--x1').trim(), x2: de.getPropertyValue('--x2').trim(),
-        extras: ['.lf-xm-sn', '.lf-xm-sa', '#lfAdv', '.lf-xm-d', '.lf-xm-hat', '.lf-xm-h'].filter((q) => document.querySelector(q)) };
+      const L = document.querySelector('.lf-xm-l'), bb = L ? [...L.querySelectorAll('.bb')] : [], bg = L ? [...L.querySelectorAll('.bg')] : [], card = document.querySelector('#lfHome .lf-card');
+      return { lights: !!L, bulbs: bb.length, halos: bg.length, name: bb[0] ? getComputedStyle(bb[0]).animationName : '', halo: bg[0] ? getComputedStyle(bg[0]).animationName : '', durs: bb.map((x) => parseFloat(getComputedStyle(x).animationDuration)), delays: bb.map((x) => parseFloat(getComputedStyle(x).animationDelay)),
+        haze: L ? getComputedStyle(L, '::before').animationName : '', z: L ? getComputedStyle(L).zIndex : '', mainZ: getComputedStyle(document.querySelector('#lfMain')).zIndex, pe: L ? getComputedStyle(L).pointerEvents : '', bottom: L ? Math.round(L.getBoundingClientRect().bottom) : 0, firstCardTop: card ? Math.round(card.getBoundingClientRect().top) : 0,
+        tops: [...document.querySelectorAll('#lfHome > .lf-card, #lfHome > .lf-row')].slice(0, 8).map((c) => Math.round(c.getBoundingClientRect().top)), cls: document.documentElement.classList.contains('lf-xm'), extras: ['.lf-xm-man', '.lf-xm-fl', '.lf-xm-rs', '.lf-xm-bk', '#lfAdv'].filter((q) => document.querySelector(q)) };
     });
     const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
-    /* Progress is there once a lift has three sessions, and the snowman stands behind the card under it */
-    const pvSeed = { wo: ['2026-11-20', '2026-11-25', '2026-11-30', '2026-12-04'].map((d, i) => ({ d, n: 'Push', x: [{ id: 'xm-test', n: 'Test lift', sets: [{ w: 40 + i * 2.5, r: 10 }] }] })) };
-    const on = await open(pvSeed, '2026-12-10T09:00:00');
+    const on = await open({}, '2026-12-10T09:00:00');
     let pr = await probe(on.page);
-    ok('on the 10th of December there are lights across the top and a snowman peeking over a card in the middle of Home', pr.cls && pr.lights && pr.man && pr.manAfterPv, pr);
-    ok('his head comes up over the card\'s edge and the rest of him is behind it, and he takes no room of his own', pr.manH === 0 && pr.manBox && pr.manBox.svgTop < pr.manBox.nextTop - 25 && pr.manBox.svgBottom > pr.manBox.nextTop + 40 && pr.manBox.nextAfterMan, pr.manBox);
+    ok('on the 10th of December there are lights across the top', pr.lights && pr.bulbs === 10 && pr.halos === 20, pr);
+    ok('they do not blink or chase: every bulb breathes very slowly, each at its own pace (twelve seconds or more)', pr.name === 'lf-xm-br' && pr.halo === 'lf-xm-hb' && pr.durs.every((d) => d >= 11) && new Set(pr.durs).size === 10 && Math.max.apply(null, pr.durs) >= 20, pr.durs);
+    ok('and a warm haze under them breathes more slowly still', pr.haze === 'lf-xm-haze', pr);
+    ok('they hang behind the cards, in the band above the first one, and take no press', pr.z === '0' && pr.mainZ === '1' && pr.pe === 'none' && pr.bottom <= pr.firstCardTop + 2, pr);
+    ok('they never make the page wider than the screen: nothing scrolls sideways', await on.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth), await on.page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]));
+    ok('and nothing else of the season is drawn: no snow, no snowman, no tint on the page', pr.extras.length === 0 && !pr.cls && (await on.page.evaluate(() => getComputedStyle(document.body).backgroundImage === 'none' && getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#000000')), pr);
     const decked = pr.tops;
-    ok('and nothing else: no snowfall, no sleigh, no drifts, no Advent card, no hat on the flame', pr.extras.length === 0, pr.extras);
-    ok('the lights are ten bulbs that glow one after the other, left to right', pr.bulbs === 10 && pr.name === 'lf-xm-ch' && pr.delays.every((d, i) => i === 0 || d > pr.delays[i - 1]), pr.delays);
-    ok('the lights hang behind the cards, in the band above the first one', pr.lightsZ === '0' && pr.mainZ === '1' && pr.lightsBottom <= pr.firstCardTop + 2, pr);
-    ok('the snowman waves, and cannot take a press meant for something behind him', pr.wave === 'lf-xm-wv' && pr.manPress === 'none', pr);
-    ok('the colours are Christmas\'s own: red and green', pr.x1 === '#e5484d' && pr.x2 === '#3da35d', pr);
-    await on.page.evaluate(() => { localStorage.setItem('lift.accent.v1', '200'); }); await on.page.reload(); await on.page.waitForTimeout(600);
-    pr = await probe(on.page);
-    ok('and they stay red and green whatever your accent is', pr.x1 === '#e5484d' && pr.x2 === '#3da35d' && pr.cls, pr);
     await on.page.click('.lf-bar [data-v="you"]'); await on.page.waitForTimeout(500);
     await on.page.getByText('Appearance', { exact: true }).first().click(); await on.page.waitForTimeout(700);
-    const sw = on.page.locator('button[aria-label="Christmas decorations"]');
-    ok('Appearance has a Christmas switch while it is December, on', await sw.count() === 1 && await sw.getAttribute('aria-checked') === 'true');
+    const sw = on.page.locator('button[aria-label="Christmas lights"]');
+    ok('Appearance has a Christmas lights switch while it is December, on', await sw.count() === 1 && await sw.getAttribute('aria-checked') === 'true');
     await sw.click(); await on.page.waitForTimeout(600);
     await on.page.keyboard.press('Escape'); await on.page.waitForTimeout(400);
     await on.page.click('.lf-bar [data-v="home"]'); await on.page.waitForTimeout(600);
     pr = await probe(on.page);
-    ok('switched off, all of it goes, and the choice is kept', !pr.cls && !pr.lights && !pr.man && (await stored(on.page)).xmOff === true, pr);
+    ok('switched off, they go, and the choice is kept', !pr.lights && (await stored(on.page)).xmOff === true, pr);
     await on.page.reload(); await on.page.waitForTimeout(600);
     pr = await probe(on.page);
-    ok('and it stays off after a reload', !pr.cls && !pr.lights && !pr.man, pr);
+    ok('and they stay off after a reload', !pr.lights, pr);
     await on.c.close();
     for (const [at, label] of [['2026-12-26T09:00:00', 'the 26th of December'], ['2026-10-30T18:00:00', 'October'], ['2027-01-02T09:00:00', 'January']]) {
-      const off = await open(pvSeed, at); const q = await probe(off.page);
-      if (at.startsWith('2026-12')) ok('NO CARD MOVES for it: every card on Home is exactly where it is without Christmas', JSON.stringify(q.tops) === JSON.stringify(decked) && decked.length >= 5, { decked, plain: q.tops });
-      ok('on ' + label + ' none of it is there', !q.cls && !q.lights && !q.man && q.x1 === '', q);
-      if (at.startsWith('2026-12')) { await off.page.click('.lf-bar [data-v="you"]'); await off.page.waitForTimeout(400); await off.page.getByText('Appearance', { exact: true }).first().click(); await off.page.waitForTimeout(600); ok('and the Appearance switch is not offered outside the month', await off.page.locator('button[aria-label="Christmas decorations"]').count() === 0); }
+      const off = await open({}, at); const q = await probe(off.page);
+      if (at.startsWith('2026-12')) ok('NO CARD MOVES for them: every card on Home is exactly where it is without the lights', JSON.stringify(q.tops) === JSON.stringify(decked) && decked.length >= 4, { decked, plain: q.tops });
+      ok('on ' + label + ' they are not there', !q.lights, q);
+      if (at.startsWith('2026-12')) { await off.page.click('.lf-bar [data-v="you"]'); await off.page.waitForTimeout(400); await off.page.getByText('Appearance', { exact: true }).first().click(); await off.page.waitForTimeout(600); ok('and the Appearance switch is not offered outside the month', await off.page.locator('button[aria-label="Christmas lights"]').count() === 0); }
       await off.c.close();
     }
     for (const [at, label] of [['2026-12-01T09:00:00', 'the first'], ['2026-12-25T09:00:00', 'Christmas Day']]) {
-      const edge = await open(pvSeed, at); pr = await probe(edge.page);
-      ok('it is dressed on ' + label, pr.cls && pr.lights && pr.man, pr); await edge.c.close();
+      const edge = await open({}, at); pr = await probe(edge.page);
+      ok('they are lit on ' + label, pr.lights && pr.bulbs === 10, pr); await edge.c.close();
     }
-    const calm = await open(pvSeed, '2026-12-10T09:00:00', { reducedMotion: 'reduce' }); pr = await probe(calm.page);
-    ok('under Reduce Motion it is still dressed but nothing glows in turn and he stands still', pr.cls && pr.lights && pr.man && pr.name === 'none' && pr.wave === 'none', pr);
+    const calm = await open({}, '2026-12-10T09:00:00', { reducedMotion: 'reduce' }); pr = await probe(calm.page);
+    ok('under Reduce Motion they stand lit and still', pr.lights && pr.name === 'none' && pr.halo === 'none' && pr.haze === 'none', pr);
     await calm.c.close();
   }
 
   /* CHRISTMAS STICKERS, THE HOLIDAY TITLE AND THE COLOURS: earned from the log in December (the first to the twenty-fifth, any year), kept after, and each one reacts to a tap in a way of its own. */
   {
-    const hooks = 'window.__xt={get S(){return S},lfXmEarn:lfXmEarn,lfXmEarnKeys:lfXmEarnKeys,lfThemeOk:lfThemeOk,THEMES:THEMES,lfRkCtx:lfRkCtx,lfRkOk:lfRkOk,lfStart:lfStart,lfAddEx:lfAddEx,lfFinish:lfFinish,lfStk:lfStk,lfStkTile:lfStkTile,lfTitleEl:lfTitleEl,RK_TC:RK_TC,LF_STK:LF_STK,lfNkStkCount:lfNkStkCount,EXERCISES:EXERCISES,get act(){return act}};';
+    const hooks = 'window.__xt={get S(){return S},lfXmEarn:lfXmEarn,lfXmEarnKeys:lfXmEarnKeys,lfThemeOk:lfThemeOk,THEMES:THEMES,lfRkCtx:lfRkCtx,lfRkOk:lfRkOk,lfStart:lfStart,lfAddEx:lfAddEx,lfFinish:lfFinish,lfStk:lfStk,lfStkTile:lfStkTile,frStats:frStats,lfShowSk:lfShowSk,lfSkToggle:lfSkToggle,frStickers:frStickers,lfShow:lfShow,lfBadges:lfBadges,lfWidgetRestStart:lfWidgetRestStart,lfTitleEl:lfTitleEl,RK_TC:RK_TC,LF_STK:LF_STK,lfNkStkCount:lfNkStkCount,EXERCISES:EXERCISES,get act(){return act}};';
     async function openX(seed, at, ctxo) {
-      const c = await browser.newContext(Object.assign({}, PHONE, ctxo || {}));
+      const xinit = ctxo && ctxo.init, cx = Object.assign({}, ctxo || {}); delete cx.init;
+      const c = await browser.newContext(Object.assign({}, PHONE, cx));
       seed = Object.assign({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }, seed || {});
       await c.addInitScript(freeze(at || '2026-12-10T09:00:00'));
+      if (xinit) await c.addInitScript(xinit);
       await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); } catch (e) {} window.__lfNoIntro = 1;`);
       await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
       const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
@@ -1028,23 +1024,44 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await fin.page.evaluate(() => { const T = window.__xt; T.lfStart(null); T.lfAddEx(T.EXERCISES[0].id); T.act.x.forEach((e) => e.sets.forEach((q) => { q.w = 50; q.r = 8; q.ok = 1; })); T.lfFinish(); });
     await fin.page.waitForTimeout(1600);
     const sm = await fin.page.evaluate(() => ({ how: [...document.querySelectorAll('#lfFinStk .lf-stkn small')].map((x) => x.textContent), stk: [...document.querySelectorAll('#lfFinStk .lf-stkn span')].map((x) => x.textContent), snow: !!document.querySelector('.lf-xm-snow'), flakes: document.querySelectorAll('.lf-xm-snow i').length, played: document.querySelectorAll('#lfFinStk .lf-stk-p').length }));
-    ok('finishing the first workout of December shows the sticker it earned, with snow falling over the summary', sm.stk.join() === 'Christmas Tree' && sm.snow && sm.flakes >= 30, sm);
+    ok('finishing the first workout of December shows the sticker it earned, with snow falling over the summary and nothing else of the season', sm.stk.join() === 'Christmas Tree' && sm.snow && sm.flakes >= 30, sm);
     ok('and the new sticker plays its effect as it appears', sm.played > 0, sm);
     ok('the summary says what the sticker was for beneath it', sm.how.length === 1 && /December/.test(sm.how[0]), sm);
     await fin.page.locator('#lfFinDone').click(); await fin.page.waitForTimeout(1300);
     const pop = await fin.page.evaluate(() => ({ up: !!document.querySelector('.lf-cv.lf-stkpop'), k: (document.querySelector('.lf-stkpop .lf-cv-k') || {}).textContent, n: (document.querySelector('.lf-stkpop .lf-cv-n') || {}).textContent }));
     ok('closing the summary pops the new sticker up like a medal, full screen', pop.up && pop.k === 'Sticker earned' && pop.n === 'Christmas Tree', pop);
     await fin.page.keyboard.press('Escape'); await fin.page.waitForTimeout(400);
-    const cheer = await fin.page.evaluate(() => { const m = document.querySelector('.lf-xm-man'); return m ? { on: m.classList.contains('is-cheer'), name: getComputedStyle(m.querySelector('.arm')).animationName } : null; });
-    ok('when the summary closes the snowman cheers: a bigger wave and a hop', cheer && cheer.on && cheer.name === 'lf-xm-wv2', cheer);
     await fin.page.waitForTimeout(8600);
-    ok('the snow has cleared and he is back to his ordinary wave', await fin.page.evaluate(() => !document.querySelector('.lf-xm-snow') && !document.querySelector('.lf-xm-man').classList.contains('is-cheer')));
+    ok('the snow has cleared again', await fin.page.evaluate(() => !document.querySelector('.lf-xm-snow')));
     await fin.c.close();
     const nos = await openX({ wo: [wo('2026-11-20', 'xm-test', [{ w: 40, r: 10 }])] }, '2026-10-30T18:00:00');
     await nos.page.evaluate(() => { const T = window.__xt; T.lfStart(null); T.lfAddEx(T.EXERCISES[0].id); T.act.x.forEach((e) => e.sets.forEach((q) => { q.w = 50; q.r = 8; q.ok = 1; })); T.lfFinish(); });
     await nos.page.waitForTimeout(1200);
     ok('outside December finishing a workout has no snow and no sticker block', await nos.page.evaluate(() => !document.querySelector('.lf-xm-snow') && !document.querySelector('#lfFinStk')));
     await nos.c.close();
+    /* THE LOCK-SCREEN REST TIMER: the app tells the phone when the rest began, so the bar can fill from it, and nothing about the season rides along */
+    const lockStub = `window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: false, group: false, version: '1.6' }), setSnapshot: () => Promise.resolve({}), startRest: (o) => { window.__sr = o; return Promise.resolve({}); }, endRest: () => Promise.resolve({}), keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } };`;
+    const lkO = await (async () => { const o = await openX({}, '2026-12-10T09:00:00', { init: lockStub }); await o.page.evaluate(() => { const T = window.__xt; T.lfStart(null); T.lfAddEx(T.EXERCISES[0].id); T.lfWidgetRestStart(Date.now() + 90000, 'Bench press'); }); await o.page.waitForTimeout(200); const r = await o.page.evaluate(() => window.__sr || null); await o.c.close(); return r; })();
+    ok('the rest timer on the lock screen is told when the rest began, and what comes next, and nothing seasonal', lkO && lkO.start > 0 && lkO.start < lkO.end && lkO.next === 'Bench press' && !('xmas' in lkO), lkO);
+    /* STICKERS ON YOUR PROFILE, IN PLACE OF YOUR MEDALS: put one up from its pop-up, and the medals you had up come down; put a medal up and the stickers come down; friends are sent the stickers and not the medals */
+    const eqs = await openX({ wo: [wo('2026-12-01', 'xm-x'), wo('2026-12-02', 'xm-x'), wo('2026-12-03', 'xm-x')] });
+    await eqs.page.evaluate(() => { const T = window.__xt, med = T.lfBadges().filter((x) => x.d).slice(0, 2).map((x) => x.b.id); T.S.show = med; });
+    const pre = await eqs.page.evaluate(() => { const T = window.__xt; return { medals: T.lfShow().length, sk: T.lfShowSk().length, bg: T.frStats().bg.length, sk2: T.frStats().sk.length }; });
+    ok('before: medals are up, no stickers', pre.medals === 2 && pre.sk === 0 && pre.bg === 2 && pre.sk2 === 0, pre);
+    await eqs.page.click('.lf-bar [data-v="you"]'); await eqs.page.waitForTimeout(500);
+    await eqs.page.locator('#lfStk').click(); await eqs.page.waitForTimeout(800);
+    await eqs.page.locator('button.lf-stkt[data-id="tree"]').click(); await eqs.page.waitForTimeout(900);
+    ok('an earned sticker\'s pop-up offers to put it on your profile', await eqs.page.locator('#lfSkEq').count() === 1 && /Put on your profile/.test(await eqs.page.locator('#lfSkEq').textContent()));
+    await eqs.page.locator('#lfSkEq').click(); await eqs.page.waitForTimeout(500);
+    const post = await eqs.page.evaluate(() => { const T = window.__xt, st = T.frStats(); return { medals: T.lfShow().length, sk: T.lfShowSk(), bg: st.bg.length, sk2: st.sk, label: document.querySelector('#lfSkEq').textContent, toast: (document.querySelector('.lf-toast') || {}).textContent }; });
+    ok('putting it up takes the equipped medals down, and the profile sends the sticker and no medals', post.medals === 0 && post.sk.join() === 'tree' && post.bg === 0 && post.sk2.length === 1 && post.sk2[0][0] === 'tree' && /take off/.test(post.label) && /medals came down/.test(post.toast || ''), post);
+    await eqs.page.locator('#lfSkEq').click(); await eqs.page.waitForTimeout(400);
+    ok('and pressing it again takes the sticker off', await eqs.page.evaluate(() => window.__xt.lfShowSk().length === 0 && window.__xt.frStats().sk.length === 0));
+    await eqs.page.evaluate(() => { const T = window.__xt; T.lfSkToggle('tree'); T.lfSkToggle('gift'); T.lfSkToggle('star'); T.lfSkToggle('bell'); });
+    ok('three stickers at most', await eqs.page.evaluate(() => window.__xt.lfShowSk().length) <= 3);
+    const fr = await eqs.page.evaluate(() => { const T = window.__xt; return { ok: T.frStickers({ sk: [['tree', '2026-12-01'], ['nope', '2026-12-01'], ['gift', 'bad']] }).map((x) => x.id), many: T.frStickers({ sk: [['tree', '2026-12-01'], ['bell', '2026-12-02'], ['star', '2026-12-03'], ['hat', '2026-12-04']] }).length }; });
+    ok('a friend\'s record shows the stickers it knows, with a real date, three at most', fr.ok.join() === 'tree' && fr.many === 3, fr);
+    await eqs.c.close();
     /* the holiday title is in the picker under its own heading */
     const tt = await openX(rich, '2026-10-30T18:00:00'); await tt.page.click('.lf-bar [data-v="you"]'); await tt.page.waitForTimeout(500);
     const jl = await tt.page.evaluate(() => { const T = window.__xt, e = T.lfTitleEl('jolly'); document.body.appendChild(e); const cs = getComputedStyle(e.querySelector('em')), g = T.RK_TC.filter((x) => x[0] === 'xm')[0]; const r = { text: e.textContent, cls: e.className, an: cs.animationName, head: g && g[1], ids: g && g[3].join() }; e.remove(); return r; });
