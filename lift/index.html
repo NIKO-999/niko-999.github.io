@@ -650,10 +650,17 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-row > label { min-width: 0; }
 .lf-fh { margin: 0; font: inherit; }
 .lf-force { position: fixed; inset: 0; z-index: 9999; background: var(--bg); display: grid; place-items: center; padding: 28px; }
-.lf-force-c { max-width: 340px; width: 100%; text-align: center; display: grid; gap: 12px; }
-.lf-force-c b { font-size: 22px; font-weight: 700; }
-.lf-force-c p { margin: 0 0 8px; color: var(--dim); font-size: 15px; line-height: 1.35; }
-.lf-force-c a { display: flex; align-items: center; justify-content: center; }
+.lf-force-c { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.lf-force-h { width: 84px; height: 84px; margin-bottom: 22px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--ink) 14%, transparent), color-mix(in srgb, var(--ink) 4%, transparent) 70%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent), 0 0 18px color-mix(in srgb, var(--ink) 10%, transparent); animation: lf-fcHalo 3.2s ease-in-out infinite; }
+@keyframes lf-fcHalo { 0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent), 0 0 18px color-mix(in srgb, var(--ink) 10%, transparent); } 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent), 0 0 46px color-mix(in srgb, var(--ink) 34%, transparent); } }
+.lf-force-h svg { width: 34px; height: 34px; fill: currentColor; color: var(--ink); }
+.lf-force-c b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+.lf-force-c p { margin: 10px 0 18px; max-width: 260px; color: var(--dim); font-size: 16px; line-height: 1.4; text-wrap: balance; }
+.lf-force-go { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 18px; color: var(--ink); text-decoration: none; cursor: pointer; }
+.lf-force-u { display: inline-flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 600; }
+.lf-force-u .lf-ic { width: 16px; height: 16px; flex: none; }
+.lf-force-go small { font-size: 12px; color: var(--quiet); }
+@media (prefers-reduced-motion: reduce) { .lf-force-h { animation: none; } }
 .lf-rowl em { font-style: normal; color: var(--dim); }
 .lf-rowl b { font-weight: 600; }
 .lf-menu { padding-top: 4px; padding-bottom: 4px; }
@@ -10045,11 +10052,11 @@ var LF_MIN_URL = 'https://niko-999.github.io/lift/min.json';
 function lfVerCmp(a, b) { var x = String(a).split('.'), y = String(b).split('.'); for (var i = 0; i < 4; i++) { var p = parseInt(x[i] || 0, 10) || 0, q = parseInt(y[i] || 0, 10) || 0; if (p !== q) return p < q ? -1 : 1; } return 0; }
 function lfForceUpdate(url) {
   if (document.getElementById('lfForce')) return;
-  var o = el('<div class="lf-force" id="lfForce" role="alertdialog" aria-modal="true" aria-labelledby="lfForceT"><div class="lf-force-c"><b id="lfForceT">Update Lift</b><p>This version is out of date. Update to keep going.</p><a class="lf-btn is-log is-full" id="lfForceGo" rel="noopener">Update from the App Store</a></div></div>');
+  var o = el('<div class="lf-force" id="lfForce" role="alertdialog" aria-modal="true" aria-labelledby="lfForceT"><div class="lf-force-c"><span class="lf-force-h" aria-hidden="true">' + LF_FLAME + '</span><b id="lfForceT">Update Lift</b><p>A newer version is out. Update to keep going.</p><a class="lf-force-go" id="lfForceGo" rel="noopener"><span class="lf-force-u">Update' + IC.chev + '</span><small>Opens the App Store</small></a></div></div>');
   var a = $('#lfForceGo', o); /* the link comes from the file if it is the App Store, and from the app's own address otherwise: never a link anyone else can set */
   a.href = /^https:\/\/apps\.apple\.com\//.test(url || '') ? url : LF_APP_LIVE ? LF_APP_URL : 'itms-beta://';
   /* UNTIL THE APP STORE PAGE IS LIVE the update is in TestFlight, so the button opens that app and says so; the day the page is live, LF_APP_LIVE flips and it is the App Store again */
-  if (!LF_APP_LIVE && !/^https:\/\/apps\.apple\.com\//.test(url || '')) a.textContent = 'Open TestFlight to update';
+  if (!LF_APP_LIVE && !/^https:\/\/apps\.apple\.com\//.test(url || '')) $('small', a).textContent = 'Opens TestFlight';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
 }
 function lfVersionCheck() {

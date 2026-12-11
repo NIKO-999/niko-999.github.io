@@ -1182,6 +1182,37 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     }
   }
 
+  /* ── THE UPDATE SCREEN: the flame in a breathing halo, and one plain link, never a filled button ── */
+  {
+    const mkF = async (ver, url, ctxo) => {
+      const c = await browser.newContext(Object.assign({}, PHONE, ctxo || {}));
+      await c.addInitScript(`window.__lfNoIntro = 1; const P = { caps: () => Promise.resolve({ health: false, group: false, version: '${ver}' }), setSnapshot: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => Promise.resolve({}), keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), addListener: () => Promise.resolve({ remove() {} }) }; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: P }, registerPlugin: () => P };`);
+      await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      await c.route('https://niko-999.github.io/lift/min.json**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ min: '1.59', url }) }));
+      const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto(`${BASE}/lift/`); await page.waitForTimeout(2200);
+      return { c, page };
+    };
+    const fo = await mkF('1.58', 'https://apps.apple.com/app/id123');
+    const fs1 = await fo.page.evaluate(() => {
+      const o = document.querySelector('#lfForce'); if (!o) return null;
+      const a = o.querySelector('#lfForceGo'), h = o.querySelector('.lf-force-h'), cs = getComputedStyle(a), hs = getComputedStyle(h), R = (e) => e.getBoundingClientRect();
+      return { title: o.querySelector('#lfForceT').textContent, body: o.querySelector('p').textContent, label: o.querySelector('.lf-force-u').textContent.trim(), note: a.querySelector('small').textContent, href: a.getAttribute('href'), links: o.querySelectorAll('a').length, bg: cs.backgroundColor, under: cs.textDecorationLine, radius: cs.borderTopLeftRadius, h: R(a).height, flame: !!h.querySelector('svg'), round: hs.borderTopLeftRadius === '50%' && Math.round(R(h).width) === Math.round(R(h).height), anim: hs.animationName !== 'none', ring: hs.boxShadow !== 'none', covers: !!document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('#lfForce'), chev: !!a.querySelector('svg') };
+    });
+    ok('an app below the minimum shows the update screen: the flame in a round halo that breathes, the title and one sentence, covering the app', !!fs1 && fs1.title === 'Update Lift' && /newer version is out/.test(fs1.body) && fs1.flame && fs1.round && fs1.anim && fs1.ring && fs1.covers, fs1);
+    ok('with one way on and no pill: a plain Update link with an arrow, no fill, no rounding, no underline, tall enough to press, and where it goes written small under it', !!fs1 && fs1.links === 1 && fs1.label === 'Update' && fs1.note === 'Opens the App Store' && fs1.href === 'https://apps.apple.com/app/id123' && fs1.bg === 'rgba(0, 0, 0, 0)' && fs1.under === 'none' && fs1.radius === '0px' && fs1.h >= 44 && fs1.chev, fs1);
+    await fo.c.close();
+    const ft = await mkF('1.58', '');
+    ok('before the App Store link is in the file the same link opens TestFlight and says so', await ft.page.evaluate(() => { const a = document.querySelector('#lfForceGo'); return !!a && a.getAttribute('href') === 'itms-beta://' && /TestFlight/.test(a.querySelector('small').textContent); }));
+    await ft.c.close();
+    const rm = await mkF('1.58', 'https://apps.apple.com/app/id123', { reducedMotion: 'reduce' });
+    ok('with reduced motion the halo holds still', await rm.page.evaluate(() => getComputedStyle(document.querySelector('.lf-force-h')).animationName === 'none'));
+    await rm.c.close();
+    const ok1 = await mkF('1.59', 'https://apps.apple.com/app/id123');
+    ok('an app at the minimum is left alone', await ok1.page.locator('#lfForce').count() === 0);
+    await ok1.c.close();
+  }
+
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
