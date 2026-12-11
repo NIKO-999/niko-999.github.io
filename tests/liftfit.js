@@ -345,7 +345,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
         out.words.push(te.textContent.replace(/\u00a0/g, ' ').trim().toLowerCase());
       });
       out.col = T.RK_TC.filter((c) => c[0] === 'nkc').map((c) => ids.filter((i) => c[3].indexOf(i) >= 0).length);
-      out.fc = T.lfRkFc()[0][3].filter((i) => ids.some((d) => 'nf' + d === i)).length;
+      out.fc = T.lfRkFc().filter((g) => g[0] === 'fnm')[0][3].filter((i) => ids.some((d) => 'nf' + d === i)).length;
       return out;
     }, ids);
     ok('all fifteen fight names move, and no two do it the same way', ids.every((i) => r.ti[i]) && new Set(ids.map((i) => r.ti[i])).size === 15, r.ti);
@@ -861,7 +861,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
 
   /* CHRISTMAS STICKERS, THE HOLIDAY TITLE AND THE COLOURS: earned from the log in December (the first to the twenty-fifth, any year), kept after, and each one reacts to a tap in a way of its own. */
   {
-    const hooks = 'window.__xt={get S(){return S},lfXmEarn:lfXmEarn,lfXmEarnKeys:lfXmEarnKeys,lfThemeOk:lfThemeOk,THEMES:THEMES,lfRkCtx:lfRkCtx,lfRkOk:lfRkOk,lfStart:lfStart,lfAddEx:lfAddEx,lfFinish:lfFinish,lfStk:lfStk,lfStkTile:lfStkTile,frStats:frStats,lfShowSk:lfShowSk,lfSkToggle:lfSkToggle,frStickers:frStickers,lfShow:lfShow,lfBadges:lfBadges,lfWidgetRestStart:lfWidgetRestStart,lfTitleEl:lfTitleEl,RK_TC:RK_TC,LF_STK:LF_STK,lfNkStkCount:lfNkStkCount,EXERCISES:EXERCISES,get act(){return act}};';
+    const hooks = 'window.__xt={get S(){return S},lfXmEarn:lfXmEarn,lfXmEarnKeys:lfXmEarnKeys,lfThemeOk:lfThemeOk,THEMES:THEMES,lfRkCtx:lfRkCtx,lfRkOk:lfRkOk,lfStart:lfStart,lfAddEx:lfAddEx,lfFinish:lfFinish,lfStk:lfStk,lfStkTile:lfStkTile,frStats:frStats,lfShowSk:lfShowSk,lfSkToggle:lfSkToggle,frStickers:frStickers,lfShow:lfShow,lfBadges:lfBadges,lfWidgetRestStart:lfWidgetRestStart,lfTitleEl:lfTitleEl,RK_TC:RK_TC,RK:RK,LF_NX:LF_NX,LF_TX:LF_TX,lfRkFc:lfRkFc,LF_STK:LF_STK,lfNkStkCount:lfNkStkCount,EXERCISES:EXERCISES,get act(){return act}};';
     async function openX(seed, at, ctxo) {
       const xinit = ctxo && ctxo.init, cx = Object.assign({}, ctxo || {}); delete cx.init;
       const c = await browser.newContext(Object.assign({}, PHONE, cx));
@@ -886,7 +886,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('a full December earns all eleven stickers', ek === all11, ek);
     ok('and they are still there in October: earned once, kept', (await a.page.evaluate(() => window.__xt.lfXmEarnKeys().length)) === 11);
     const th = await a.page.evaluate(() => { const T = window.__xt; return { ok: T.THEMES.map((t, i) => [t.n, T.lfThemeOk(1200 + i)]).filter((x, i) => i >= 10), title: T.lfRkOk('ti', 'jolly'), n: T.THEMES.length }; });
-    ok('with every sticker, the six Christmas colours open, Yuletide included, and so does the holiday title', th.ok.length === 6 && th.ok.every((x) => x[1]) && th.title, th);
+    ok('with every sticker, the twelve Christmas colours open, Yuletide included, and so does the holiday title', th.ok.length === 12 && th.ok.every((x) => x[1]) && th.title, th);
     await a.c.close();
     const b = await openX({ wo: [wo('2026-12-01', 'xm-x'), wo('2026-12-02', 'xm-x')] });
     const eb = await earned(b.page);
@@ -947,7 +947,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await col.page.locator('#lfTheme').click(); await col.page.waitForTimeout(700);
     await col.page.locator('#lfPal [data-t="lfThemes"]').click(); await col.page.waitForTimeout(600);
     const cs = await col.page.evaluate(() => { const th = document.getElementById('lfThemes'), segs = [...th.children].filter((i) => !i.classList.contains('lf-wh-nk')); return { n: segs.length, moving: segs.filter((i) => i.classList.contains('is-an')).length, names: segs.filter((i) => i.classList.contains('is-an')).map((i) => getComputedStyle(i).animationName), anim: segs.filter((i) => i.classList.contains('is-an')).every((i) => getComputedStyle(i).animationName !== 'none'), locked: segs.filter((i) => i.classList.contains('is-lock')).length }; });
-    ok('the Earned bar carries six Christmas colours that sway, and five of them are still locked after one sticker', cs.moving === 6 && cs.anim && cs.locked >= 10, cs);
+    ok('the Earned bar carries twelve Christmas colours that sway, and eleven of them are still locked after one sticker', cs.moving === 12 && cs.anim && cs.locked >= 10, cs);
     await col.c.close();
     const cal = await openX({}, '2026-12-10T09:00:00', { reducedMotion: 'reduce' }); await cal.page.click('.lf-bar [data-v="you"]'); await cal.page.waitForTimeout(500);
     await cal.page.locator('#lfTheme').click(); await cal.page.waitForTimeout(700); await cal.page.locator('#lfPal [data-t="lfThemes"]').click(); await cal.page.waitForTimeout(500);
@@ -1047,8 +1047,40 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* the holiday title is in the picker under its own heading */
     const tt = await openX(rich, '2026-10-30T18:00:00'); await tt.page.click('.lf-bar [data-v="you"]'); await tt.page.waitForTimeout(500);
     const jl = await tt.page.evaluate(() => { const T = window.__xt, e = T.lfTitleEl('jolly'); document.body.appendChild(e); const cs = getComputedStyle(e.querySelector('em')), g = T.RK_TC.filter((x) => x[0] === 'xm')[0]; const r = { text: e.textContent, cls: e.className, an: cs.animationName, head: g && g[1], ids: g && g[3].join() }; e.remove(); return r; });
-    ok('Jolly Lifter is a title of its own with a moving gradient, under a Holiday heading', jl.text === 'Jolly Lifter' && /tt-jolly/.test(jl.cls) && jl.an && jl.an !== 'none' && jl.head === 'Holiday' && jl.ids === 'jolly', jl);
+    ok('Jolly Lifter is a title of its own with a moving gradient, under a Holiday heading', jl.text === 'Jolly Lifter' && /tt-jolly/.test(jl.cls) && jl.an && jl.an !== 'none' && jl.head === 'Holiday' && jl.ids.split(',')[0] === 'jolly' && jl.ids.split(',').length === 12, jl);
     await tt.c.close();
+    /* EVERY STICKER HAS ITS OWN COLOUR, ITS OWN FLAIR THAT PLAYS WITH YOUR NAME, AND ITS OWN ANIMATED TITLE, all of them Christmas and none of them loud */
+    const hx = await openX(rich, '2026-12-10T09:00:00');
+    const hol = await hx.page.evaluate(() => {
+      const T = window.__xt, ids = T.LF_STK.map((x) => x[0]), id10 = /^[a-z0-9]{2,10}$/;
+      const lab = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)); const X = (v[0] * .4124 + v[1] * .3576 + v[2] * .1805) / .95047, Y = v[0] * .2126 + v[1] * .7152 + v[2] * .0722, Z = (v[0] * .0193 + v[1] * .1192 + v[2] * .9505) / 1.08883, f = (q) => q > .008856 ? Math.cbrt(q) : 7.787 * q + 16 / 116; return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))]; };
+      const o = { n: ids.length }, cols = [];
+      /* a colour each, one for every sticker */
+      o.colours = ids.map((id) => T.THEMES.filter((x) => x.x === id).length);
+      ids.forEach((id) => { const th = T.THEMES.filter((x) => x.x === id)[0]; if (th) cols.push([th.n, th.c]); });
+      let min = 999, pair = ''; for (let a = 0; a < cols.length; a++) for (let b = a + 1; b < cols.length; b++) { const A = lab(cols[a][1]), B = lab(cols[b][1]), d = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); if (d < min) { min = d; pair = cols[a][0] + ' / ' + cols[b][0]; } }
+      o.minDE = Math.round(min * 10) / 10; o.pair = pair;
+      /* a flair each: it needs that sticker and no other, it plays with the name, and the id is one the server will pass on */
+      o.flairs = ids.map((id) => { const x = T.RK.fl.filter((q) => /^nxx/.test(q[0]) && q[3]({ xk: (function () { const k = {}; k[id] = 1; return k; })() }) && !q[3]({ xk: {} }))[0]; if (!x) return null; const nx = T.LF_NX[x[0]]; return { id: x[0], ok: id10.test(x[0]), plays: !!nx && (nx[0] > 0 || nx[1] > 0 || nx[2] > 0), key: nx && nx.join() }; });
+      o.flairKeys = new Set(o.flairs.filter(Boolean).map((f) => f.key)).size;
+      o.group = T.lfRkFc().filter((g) => g[0] === 'fxm' && g[1] === 'Holiday' && g[3].length === ids.length).length === 1;
+      /* a title each, in the manner of the nicknames: a small drawing and a motion of its own, drawn where the app draws titles */
+      const seen = {}, marks = {};
+      o.titles = ids.map((id) => {
+        const x = T.RK.ti.filter((q) => /^xt/.test(q[0]) && q[3]({ xk: (function () { const k = {}; k[id] = 1; return k; })() }) && !q[3]({ xk: {} }))[0]; if (!x) return null;
+        const wrap = document.createElement('span'); wrap.className = 'fr-ti'; const e = T.lfTitleEl(x[0]); wrap.appendChild(e); document.body.appendChild(wrap);
+        const gl = e.querySelector('.zi'), moves = [e, gl, ...e.querySelectorAll('*')].filter(Boolean).some((n) => getComputedStyle(n).animationName !== 'none');
+        const r = { id: x[0], ok: id10.test(x[0]), text: e.textContent === x[1], zt: /\bzt\b/.test(e.className) && e.classList.contains('z-' + x[0]), glyph: !!gl && gl.querySelectorAll('path, circle').length > 0, moves, mark: gl ? gl.innerHTML : '', size: Math.round(e.getBoundingClientRect().height) };
+        wrap.remove(); seen[x[0]] = 1; marks[r.mark] = 1; return r;
+      });
+      o.titleN = Object.keys(seen).length; o.markN = Object.keys(marks).length;
+      return o;
+    });
+    ok('every sticker has one colour of its own', hol.n === 11 && hol.colours.every((n) => n === 1), hol);
+    ok('and no two of them are alike: the closest pair is well apart', hol.minDE >= 20, hol);
+    ok('every sticker has a flair that needs it, plays with your name and has an id the server passes on, and they sit under a Holiday heading', hol.flairs.every((f) => f && f.ok && f.plays) && hol.flairKeys >= 9 && hol.group, hol);
+    ok('every sticker has a nickname title of its own: a small drawing and a motion that is its own, with an id the server passes on', hol.titles.every((x) => x && x.ok && x.text && x.zt && x.glyph && x.moves) && hol.titleN === 11 && hol.markN === 11, hol);
+    await hx.c.close();
   }
 
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
