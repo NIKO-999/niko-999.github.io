@@ -388,7 +388,7 @@ const freeze = (at) => `(() => {
   await page.click('.lf-bar [data-v="cal"]');
   ok('the month opens on October 2026', (await page.textContent('.lf-calnav b')) === 'October 2026');
   const cell = await page.$eval('.lf-cell[data-d="2026-10-30"]', (e) => ({ on: e.classList.contains('is-on'), now: e.classList.contains('is-now'), dots: e.querySelectorAll('.lf-dots i').length }));
-  ok('today is a trained day with two workouts on it', cell.on && cell.now && cell.dots === 2, cell);
+  ok('today is a trained day, filled and ringed, with no dot under the number', cell.on && cell.now && cell.dots === 0, cell);
   await page.waitForTimeout(1600); /* the month lights up in turn when it opens */
   ok('a day you trained is lit lime, and today stays an outline', await page.evaluate(() => {
     const now = document.querySelector('.lf-cell.is-now'), day = document.querySelector('.lf-cell:not(.is-now):not(.is-pad)');
@@ -719,7 +719,7 @@ const freeze = (at) => `(() => {
     await page.click('.lf-cell[data-d="2026-11-02"]'); await settle(page);
     ok('and its day says it was taken on purpose', /Taken on purpose/.test(await top(page).textContent()));
     await page.keyboard.press('Escape'); await settle(page);
-    ok('the month counts it beside the key', (await page.textContent('#lfRdCount b')) === '1 rest day' && /Rest day/.test(await page.textContent('#lfRdCount')));
+    ok('the month counts it beside the key', (await page.textContent('#lfRdCount b')) === '1 rest day' && /Workout/.test(await page.textContent('#lfRdCount')));
     await page.click('#lfCal .lf-seg [data-m="week"]'); await settle(page);
     const wr = await page.$eval('.lf-wk[data-d="2026-11-02"]', (e) => [e.classList.contains('is-rd'), e.querySelector('.lf-wn b').textContent, !!e.querySelector('.lf-rd-dot')]);
     ok('the week names it a rest day', wr[0] && wr[1] === 'Rest day' && wr[2], wr);
@@ -1626,9 +1626,9 @@ const freeze = (at) => `(() => {
     ok('choosing five days changes the goal for good, and the card behind follows', (await store(page)).goal === 5 && (await page.textContent('#lfPgr .lf-num')) === '2 / 5');
     await page.keyboard.press('Escape'); await settle(page);
     await page.locator('nav button').nth(1).click(); await page.waitForTimeout(500); await page.locator('#lfCal .lf-seg button[data-m="month"]').click(); await page.waitForTimeout(400);
-    ok('the weeks in a row lead the Month view and the freezes sit under the one calendar: twelve weeks above, no Streak tab, no Change goal button there', await page.locator('#lfCal .lf-seg button').count() === 2 && await page.locator('#lfMonth').count() === 1 && await page.locator('#lfSk .lf-sk-w i').count() === 12 && await page.locator('.lf-sf-g').count() === 0 && await page.locator('.lf-sf-row').count() === 1 && await page.locator('#lfSkGoal').count() === 0 && await page.evaluate(() => { const m = document.querySelector('#lfMonth').getBoundingClientRect(); return document.querySelector('#lfSk').getBoundingClientRect().top < m.top && document.querySelector('.lf-sf-row').getBoundingClientRect().top > m.bottom; }));
-    ok('the freezes are one slim row under the calendar, a button that opens a sheet', await page.locator('button.lf-sf-row').count() === 1 && await page.locator('#lfSfBody').count() === 0);
-    await page.click('.lf-sf-row'); await page.waitForTimeout(500);
+    ok('the weeks in a row lead the Month view and the freezes sit under the one calendar: twelve weeks above, no Streak tab, no Change goal button there', await page.locator('#lfCal .lf-seg button').count() === 2 && await page.locator('#lfMonth').count() === 1 && await page.locator('#lfSk .lf-sk-w i').count() === 12 && await page.locator('.lf-sf-g').count() === 0 && await page.locator('.lf-calz').count() === 1 && await page.locator('#lfSkGoal').count() === 0 && await page.evaluate(() => { const m = document.querySelector('#lfMonth').getBoundingClientRect(); return document.querySelector('#lfSk').getBoundingClientRect().top < m.top && document.querySelector('.lf-sf-row').getBoundingClientRect().top > m.bottom; }));
+    ok('the freezes are one small button in the calendar card\'s foot that opens a sheet', await page.locator('.lf-calf button.lf-calz').count() === 1 && await page.locator('#lfSfBody').count() === 0);
+    await page.click('.lf-calz'); await page.waitForTimeout(500);
     ok('pressing it opens the Streak freezes sheet with how they work', await page.locator('#lfSfBody').isVisible());
     ok('a freeze is for a day: untrained days from the last fortnight are offered, none that were trained', await page.locator('.lf-sf-d').count() >= 5 && await page.evaluate(() => [...document.querySelectorAll('.lf-sf-d')].every((b) => !/^Frozen/.test(b.getAttribute('aria-label')))));
     ok('freezing a day adds it to the week: the week is one day closer and the record holds that day alone; undo takes it back', await (async () => { const n0 = await page.locator('.lf-sf-d:not(:disabled)').count(); await page.locator('.lf-sf-d:not(:disabled)').last().click(); await page.waitForTimeout(300); const st = await store(page); const ok1 = st.fz && st.fz.length === 1 && /^\d{4}-\d\d-\d\d$/.test(st.fz[0]); return ok1 && await page.locator('.lf-sf-d.is-fz').count() === 1 && n0 > 0; })());

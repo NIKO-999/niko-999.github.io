@@ -248,13 +248,6 @@ svg { display: block; }
 .lf-sf-d.is-fz { opacity: 1; background: color-mix(in srgb, var(--log) 18%, transparent); box-shadow: inset 0 0 0 1.5px var(--log); }
 .lf-sf-hw svg, .lf-sf-c svg { width: 22px; height: 22px; fill: none; stroke: var(--log); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .lf-sf-body > p { margin: 0 0 10px; font-size: 13px; color: var(--dim); }
-.lf-sf-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; color: inherit; font: inherit; text-align: left; }
-.lf-sf-row > i { width: 18px; height: 18px; flex: none; color: var(--log); }
-.lf-sf-row > i svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.lf-sf-row > b { flex: 1; font-size: 15px; }
-.lf-sf-row .lf-lab { font-size: 9.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
-.lf-sf-row .lf-chev { flex: none; }
-#lfSkR { margin: 10px 0 0; }
 .lf-sf-hw { display: grid; gap: 12px; margin-top: 6px; }
 .lf-sf-hw > div { display: flex; gap: 12px; }
 .lf-sf-hw > div > i { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 8%, transparent); }
@@ -2716,10 +2709,22 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 /* A rest day reads at a glance: the cell is half lit, the same as in the
    30 days, and today's ring still shows over it. */
 .lf-cell.is-rest { background: color-mix(in srgb, var(--mark-on) 38%, transparent); color: var(--ink); }
-.lf-rd-l { display: flex; align-items: center; gap: 14px; padding: 2px 6px; font-size: 12px; color: var(--dim); }
-.lf-rd-l b { margin-left: auto; color: var(--ink); font-weight: 600; }
-.lf-rd-key { display: inline-flex; align-items: center; gap: 6px; }
-.lf-rd-key i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.lf-rd-l { display: flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 600; color: var(--dim); }
+.lf-rd-l b { font-weight: 600; color: inherit; }
+.lf-rd-key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lf-rd-key i { width: 9px; height: 9px; border-radius: 3px; background: var(--log); }
+.lf-calt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 12px 4px 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--dim); }
+.lf-calt span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.lf-calt .lf-ic { width: 13px; height: 13px; flex: none; }
+.lf-calt b { font-weight: 600; }
+.lf-calf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin: 14px 4px 2px; padding-top: 12px; border-top: 1px solid var(--line); }
+.lf-calf-z { display: inline-flex; margin-left: auto; }
+.lf-calz { display: inline-flex; align-items: center; gap: 5px; padding: 0; background: none; border: 0; color: var(--dim); font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; position: relative; }
+.lf-calz::before { content: ''; position: absolute; inset: -14px -8px; }
+.lf-calz i { display: inline-flex; width: 13px; height: 13px; color: var(--log); }
+.lf-calz i svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lf-calz b { font-weight: 600; }
+.lf-calz .lf-ic { width: 12px; height: 12px; flex: none; }
 .lf-rd-key .lf-ic { width: 13px; height: 13px; stroke-width: 2.2; }
 .lf-rd-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); }
 .lf-wk.is-rd .lf-wn b { color: var(--ink); }
@@ -4550,30 +4555,23 @@ function lfFzUse(k) {
   S.fz = was.concat([k]).sort(); S.fzAv = lfFzAvail(); lfSave(); lfRender();
   lfToast('Freeze used', function () { if (was.length) S.fz = was; else delete S.fz; S.fzAv = lfFzAvail(); lfSave(); lfRender(); });
 }
-/* THE STREAK IS TWO PARTS of the Month view: the weeks in a row above the calendar (part 'top') and the freezes and how it works below it (part 'rest'). THE STREAK LIVES UNDER THE MONTH on the Calendar tab: the weeks in a row, the freezes, how it works. The month above it is the calendar, so there is not a second one here. The Home card only changes the goal. */
+/* THE STREAK IS TWO PARTS of the Month view: the weeks in a row at the top of the calendar card (part 'top') and the freeze count in its foot (part 'foot'). The Home card only changes the goal. */
 function lfStreakView(b, part) {
-  var m0 = monday(today()), goal = S.goal > 0 ? S.goal : 0;
-  b.id = part === 'rest' ? 'lfSkR' : 'lfSk';
-  var fzOpen = false; try { fzOpen = localStorage.getItem('lift.sf') === '1'; } catch (er) {}
-  function paint() {
-    var streak = lfStreakNow(), best = lfStreakBest(), av = lfFzAvail(), tk = ymd(today());
-    b.textContent = '';
-    var top = el('<div class="lf-sk-h">' + LF_FLAME + '<b class="lf-num"></b><span class="lf-lab"></span><span class="lf-sk-w"></span></div>');
-    $('b', top).textContent = streak;
-    $('.lf-sk-h .lf-lab', top).textContent = goal ? (streak === 1 ? 'week in a row' : 'weeks in a row') : 'set a goal to start one';
-    for (var i = 11; i >= 0; i--) { var mm = addDays(m0, -7 * i), sq = el('<i></i>'); if (goal && lfWkCount(mm) >= goal) { sq.classList.add(wkDays(mm) >= goal ? 'is-on' : 'is-fz'); if (wkDays(mm) < goal) sq.innerHTML = lfFzI(); } else if (false) sq.classList.add('is-fz'); else if (i === 0) sq.classList.add('is-now'); sq.setAttribute('title', mm.getDate() + ' ' + MON[mm.getMonth()].slice(0, 3)); $('.lf-sk-w', top).appendChild(sq); }
-    if (part !== 'rest') b.appendChild(top);
-    if (part === 'top') return;
-    /* the freezes: what is ready, how they are earned, and the weeks one can still cover */
-    /* the freezes fold: shut until you want them, and it stays the way you left it */
-    /* ONE SLIM ROW: what is ready, and the way into the freezes and how a streak works. Everything else is in the sheet it opens. */
-    var rw = el('<button type="button" class="lf-card lf-tap lf-sf-row"><i></i><b></b><span class="lf-lab">How it works</span>' + IC.chev + '</button>');
-    $('i', rw).innerHTML = FZ_ICE; $('b', rw).textContent = av + (av === 1 ? ' freeze ready' : ' freezes ready');
-    rw.setAttribute('aria-label', av + (av === 1 ? ' streak freeze ready' : ' streak freezes ready') + '. Open freezes and how streaks work');
-    rw.addEventListener('click', function () { lfFreezeSheet(); });
-    b.appendChild(rw);
+  /* THE FREEZE COUNT, as the right-hand end of the calendar card's foot: what is ready, and the way into the freezes and how a streak works. It is a button of its own, never a card inside the card. */
+  if (part === 'foot') {
+    var av0 = lfFzAvail(), fb = el('<button type="button" class="lf-calz"><i></i><b></b>' + IC.chev + '</button>');
+    $('i', fb).innerHTML = FZ_ICE; $('b', fb).textContent = av0 + (av0 === 1 ? ' freeze ready' : ' freezes ready');
+    fb.setAttribute('aria-label', av0 + (av0 === 1 ? ' streak freeze ready' : ' streak freezes ready') + '. Open freezes and how streaks work');
+    fb.addEventListener('click', function () { lfFreezeSheet(); });
+    b.appendChild(fb); return;
   }
-  paint();
+  var m0 = monday(today()), goal = S.goal > 0 ? S.goal : 0;
+  b.id = 'lfSk';
+  var streak = lfStreakNow(), top = el('<div class="lf-sk-h">' + LF_FLAME + '<b class="lf-num"></b><span class="lf-lab"></span><span class="lf-sk-w"></span></div>');
+  $('b', top).textContent = streak;
+  $('.lf-sk-h .lf-lab', top).textContent = goal ? (streak === 1 ? 'week in a row' : 'weeks in a row') : 'set a goal to start one';
+  for (var i = 11; i >= 0; i--) { var mm = addDays(m0, -7 * i), sq = el('<i></i>'); if (goal && lfWkCount(mm) >= goal) { sq.classList.add(wkDays(mm) >= goal ? 'is-on' : 'is-fz'); if (wkDays(mm) < goal) sq.innerHTML = lfFzI(); } else if (i === 0) sq.classList.add('is-now'); sq.setAttribute('title', mm.getDate() + ' ' + MON[mm.getMonth()].slice(0, 3)); $('.lf-sk-w', top).appendChild(sq); }
+  b.appendChild(top);
 }
 /* THE FREEZES SHEET: freeze a day, how freezes are earned, and the way into how streaks work. Built when it opens, so it is never a copy of the day before. */
 function lfFreezeSheet() {
@@ -9258,7 +9256,7 @@ function lfRenderCal() {
   /* HOW MANY REST DAYS YOU TOOK, beside what you trained, so a light
      week reads as recovery chosen rather than days gone missing. */
   var rdN = Object.keys(S.rd).filter(function (k) { return k >= ymd(from) && k <= ymd(to) && !woOn(k).length; }).length;
-  var rdl = el('<div class="lf-rd-l" id="lfRdCount"><span class="lf-rd-key"><i></i>Workout</span><span class="lf-rd-key">' + IC.moon + 'Rest day</span><b class="lf-num"></b></div>');
+  var rdl = el('<div class="lf-rd-l" id="lfRdCount"><span class="lf-rd-key"><i></i>Workout</span><span class="lf-rd-key">' + IC.moon + '<b class="lf-num"></b></span></div>');
   $('b', rdl).textContent = rdN === 1 ? '1 rest day' : rdN + ' rest days';
   var tk = ymd(t), playK = calMode + ymd(from), play = calPlayed !== playK, lit = 0;
   calPlayed = playK;
@@ -9266,6 +9264,10 @@ function lfRenderCal() {
     var c = el('<div class="lf-card" style="padding:12px"><div></div><div class="lf-dows" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="lf-month" id="lfMonth"></div></div>');
     /* the streak is the first line of the calendar card: the weeks in a row, and the twelve weeks as dots */
     lfStreakView(c.firstChild, 'top');
+    /* THE TOTALS, as one grey caption line with a picture each, the same line the earned tags are on Home */
+    var tot = el('<div class="lf-calt"><span>' + IC.dumb + '<b></b> workouts</span><span>' + IC.stack + '<b></b> sets</span><span>' + IC.weight + '<b></b></span></div>');
+    var tb = $$('b', tot); tb[0].textContent = st.wo; tb[1].textContent = st.sets; tb[2].textContent = fmtBig(toDisp(st.vol)) + ' ' + S.unit;
+    c.insertBefore(tot, $('.lf-dows', c));
     var g = $('#lfMonth', c), pad = (from.getDay() + 6) % 7;
     for (var p = 0; p < pad; p++) g.appendChild(el('<span class="lf-cell is-pad" aria-hidden="true"></span>'));
     for (var d = 1; d <= to.getDate(); d++) {
@@ -9274,7 +9276,7 @@ function lfRenderCal() {
       cell.dataset.d = k;
       $('.lf-num', cell).textContent = d;
       if (ws.length || S.rd[k] || lfFz(k)) cell.style.setProperty('--i', lit++);
-      if (ws.length) { cell.classList.add('is-on'); ws.slice(0, 3).forEach(function () { $('.lf-dots', cell).appendChild(el('<i></i>')); }); }
+      if (ws.length) cell.classList.add('is-on');
       else if (lfFz(k)) { cell.classList.add('is-fz'); $('.lf-dots', cell).innerHTML = lfFzI(); }
       else if (S.rd[k]) { cell.classList.add('is-rest'); $('.lf-dots', cell).innerHTML = IC.moon; }
       if (k === tk) cell.classList.add('is-now');
@@ -9284,9 +9286,10 @@ function lfRenderCal() {
       g.appendChild(cell);
     }
     if (play) { g.classList.add('is-play'); setTimeout(function () { g.classList.remove('is-play'); }, lit * 55 + 760); }
+    /* THE FOOT: what a filled day is, the rest days you took, and the freezes, in one line at the bottom of the card */
+    var ft = el('<div class="lf-calf"></div>'); ft.appendChild(rdl); var fzh = el('<span class="lf-calf-z"></span>'); lfStreakView(fzh, 'foot'); ft.appendChild(fzh);
+    c.appendChild(ft);
     root.appendChild(c);
-    root.appendChild(rdl);
-    root.appendChild(sum);
   } else {
     var wc = el('<div class="lf-card lf-wkl" style="padding:4px 16px" id="lfWeekList"></div>');
     if (play) { wc.classList.add('is-play'); setTimeout(function () { wc.classList.remove('is-play'); }, 7 * 45 + 500); }
@@ -9320,7 +9323,6 @@ function lfRenderCal() {
     goal.textContent = dayFirst(S.wo.filter(function (w) { return w.d >= ymd(from) && w.d <= ymd(to); })).length + ' of ' + S.goal + ' this week';
     root.appendChild(rdl); root.appendChild(sum); root.appendChild(goal);
   }
-  if (calMode === 'month') { var sk2 = el('<div></div>'); root.appendChild(sk2); lfStreakView(sk2, 'rest'); }
   /* the list of every workout lives on Exercises now, as the Previous workouts block */
 }
 /* PREVIOUS WORKOUTS: every one you have logged, newest first, in a sheet opened from Exercises. */
