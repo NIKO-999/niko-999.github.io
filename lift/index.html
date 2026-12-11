@@ -373,10 +373,11 @@ svg { display: block; }
 .lf-pgc-tags { display: flex; flex-wrap: nowrap; gap: 14px; margin: 0 0 12px; overflow: visible; width: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .lf-ts-r { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
 .lf-ts-r + .lf-ts-r { border-top: 1px solid var(--line); }
-.lf-ts-r .lf-ic { box-sizing: content-box; width: 22px; height: 22px; padding: 10px; flex: none; color: var(--ink); border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 0 8px color-mix(in srgb, var(--ink) 8%, transparent); animation: lf-tsHalo 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.5s); }
+.lf-ts-ic { display: grid; place-items: center; width: 42px; height: 42px; flex: none; color: var(--ink); border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 0 8px color-mix(in srgb, var(--ink) 8%, transparent); animation: lf-tsHalo 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.5s); }
+.lf-ts-ic .lf-ic { width: 22px; height: 22px; }
 @keyframes lf-tsHalo { 0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 0 8px color-mix(in srgb, var(--ink) 8%, transparent); } 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent), 0 0 26px color-mix(in srgb, var(--ink) 36%, transparent); } }
 .lf-ts-r b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); text-shadow: 0 0 12px color-mix(in srgb, var(--ink) 18%, transparent); }
-.lf-ts-r span { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); }
+.lf-ts-w { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); }
 .lf-pgc-tags .lf-tag { flex: none; white-space: nowrap; }
 .lf-pgc-tags.is-tight { gap: 10px; }
 .lf-pgc .lf-pgc-tags.is-tight .lf-tag { font-size: 11px; gap: 4px; }
@@ -386,16 +387,17 @@ svg { display: block; }
 .lf-pgc-tags.is-bare { gap: 8px; }
 .lf-pgc-tags.is-bare .lf-tag .lf-ic { display: none; }
 .lf-pgc .lf-pgc-tags .lf-tag { height: auto; padding: 0; background: none; color: var(--dim); font-size: 12px; font-weight: 600; gap: 5px; }
-.lf-pgc .lf-pgc-tags .lf-tag .lf-ic { width: 13px; height: 13px; box-sizing: content-box; padding: 2px; margin: -2px; border-radius: 50%; animation: lf-tsPulse 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.5s); }
+.lf-pgc .lf-pgc-tags .lf-tag .lf-ic { width: 13px; height: 13px; }
+.lf-pgc-tags { --ic: 13px; }
+.lf-pgc-tags.is-tight { --ic: 12px; }
+.lf-pgc-tags .lf-tag { position: relative; isolation: isolate; }
+.lf-pgc-tags .lf-tag::before { content: ''; position: absolute; z-index: -1; left: -2px; top: 50%; width: calc(var(--ic) + 4px); height: calc(var(--ic) + 4px); margin-top: calc((var(--ic) + 4px) / -2); border-radius: 50%; animation: lf-tsPulse 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.5s); }
 @keyframes lf-tsPulse { 0%, 100% { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 0 9px color-mix(in srgb, var(--ink) 30%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .lf-ts-r .lf-ic, .lf-pgc-tags .lf-tag .lf-ic { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lf-ts-ic, .lf-pgc-tags .lf-tag::before { animation: none; } }
 .lf-pgc .lf-pgr { padding: 0; }
 .lf-pgd { display: block; width: 100%; margin-top: 14px; padding: 0; background: none; color: inherit; font: inherit; text-align: left; }
 .lf-pgd-t { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13px; color: var(--dim); }
-.lf-pgd-k { display: flex; align-items: center; gap: 12px; }
-.lf-pgd-i { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--dim); white-space: nowrap; }
-.lf-pgd-i .lf-ic { width: 13px; height: 13px; flex: none; }
-.lf-pgd-i b { font-weight: 600; }
+.lf-pgd-t b { color: var(--ink); font-weight: 600; }
 .lf-days.is-strip { grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; margin-top: 0; }
 .lf-days.is-strip .lf-day { height: 12px; border-radius: 3px; }
 .lf-days.is-strip .lf-day.is-now { border-width: 1.5px; }
@@ -4502,7 +4504,7 @@ function lfProgCard() {
 var TAG_WHY = { goal: 'You have trained as many days this week as your goal.', streak: 'Weeks in a row that reached your goal.', dstreak: 'Days in a row that you trained.', bestwk: 'More days this week than any week before it.' };
 function lfTagsSheet(list) {
   var b = el('<div class="lf-tagsheet"></div>');
-  list.forEach(function (x, ix) { var r = el('<div class="lf-ts-r">' + TAG_IC[x[0]] + '<div><b></b><span></span></div></div>'); $('b', r).textContent = x[1]; $('span', r).textContent = TAG_WHY[x[0]] || ''; r.style.setProperty('--i', ix); b.appendChild(r); });
+  list.forEach(function (x, ix) { var r = el('<div class="lf-ts-r"><span class="lf-ts-ic">' + TAG_IC[x[0]] + '</span><div><b></b><span class="lf-ts-w"></span></div></div>'); $('b', r).textContent = x[1]; $('.lf-ts-w', r).textContent = TAG_WHY[x[0]] || ''; r.style.setProperty('--i', ix); b.appendChild(r); });
   lfSheet({ title: 'Earned', body: b });
 }
 /* THE CAPTION LINE NEVER WRAPS: a second line under the card's top edge reads as the card being broken. It is measured after the card is on screen: the full words if they fit side by side, else the short words at a smaller size, else the short words without their little pictures, and what still does not fit is cut with an ellipsis rather than dropped down. */
@@ -5518,7 +5520,7 @@ function lfLegCard() {
 function lfGridCard() {
   var t = today(), n = 0, on = {};
   S.wo.forEach(function (w) { on[w.d] = 1; });
-  var c = el('<button type="button" class="lf-pgd lf-tap" id="lfGrid"><div class="lf-pgd-t"><span>Last 30 days</span><span class="lf-pgd-k"></span></div><div class="lf-days is-strip" aria-hidden="true"></div></button>');
+  var c = el('<button type="button" class="lf-pgd lf-tap" id="lfGrid"><div class="lf-pgd-t"><span>Last 30 days</span><b class="lf-num"></b></div><div class="lf-days is-strip" aria-hidden="true"></div></button>');
   var g = $('.lf-days', c);
   for (var i = 29; i >= 0; i--) {
     var d = ymd(addDays(t, -i)), x = el('<i class="lf-day"></i>');
@@ -5529,12 +5531,9 @@ function lfGridCard() {
     x.dataset.d = d;
     g.appendChild(x);
   }
-  /* THE SAME GREY CAPTION AS THE TAGS ABOVE IT, each with its own small picture: the days you trained, and the rest days when there are any. The two are counted apart, a rest day is never a day trained. */
-  var rn = 0; for (var j = 0; j < 30; j++) { var dj = ymd(addDays(t, -j)); if (S.rd[dj] && !on[dj]) rn++; }
-  var k = $('.lf-pgd-k', c), ti = el('<span class="lf-pgd-i">' + IC.dumb + '<span><b class="lf-num"></b> <span class="lf-pgd-u"></span></span></span>');
-  $('.lf-num', ti).textContent = n; $('.lf-pgd-u', ti).textContent = n === 1 ? 'day' : 'days'; k.appendChild(ti);
-  if (rn) { var ri = el('<span class="lf-pgd-i is-rest">' + IC.moon + '<span><b class="lf-pgd-rn"></b> rest</span></span>'); $('.lf-pgd-rn', ri).textContent = rn; k.appendChild(ri); }
-  c.setAttribute('aria-label', 'Trained ' + n + ' of the last 30 days' + (rn ? ', ' + rn + ' rest' : '') + '. Open the calendar');
+  /* JUST THE DAYS YOU TRAINED: a rest day is not counted here, the strip still shades it */
+  $('.lf-num', c).textContent = n;
+  c.setAttribute('aria-label', 'Trained ' + n + ' of the last 30 days. Open the calendar');
   c.addEventListener('click', function () { lfGo('cal'); });
   return c;
 }

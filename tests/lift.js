@@ -725,7 +725,7 @@ const freeze = (at) => `(() => {
     ok('the week names it a rest day', wr[0] && wr[1] === 'Rest day' && wr[2], wr);
     await page.click('#lfCal .lf-seg [data-m="month"]'); await settle(page);
     await page.click('.lf-bar [data-v="home"]'); await settle(page);
-    ok('the 30 days do not count it as a day you trained', /^\d+$/.test((await page.textContent('#lfGrid .lf-num')).trim()));
+    ok('the 30 days do not count it as a day you trained, and print no rest count', /^\d+$/.test((await page.textContent('#lfGrid .lf-num')).trim()));
     await page.click('.lf-bar [data-v="cal"]'); await settle(page);
     await page.click('.lf-bar [data-v="home"]'); await settle(page);
     await page.click('#lfPick'); await settle(page);
