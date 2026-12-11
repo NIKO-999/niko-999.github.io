@@ -686,7 +686,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.addInitScript(`window.__lfNoIntro = 1; window.__ends = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: false, group: false, version: '1.6' }), setSnapshot: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => { window.__ends++; return Promise.resolve({}); }, keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), watchAct: () => Promise.resolve({}), idleSet: (a) => { (window.__idle = window.__idle || []).push(a); return Promise.resolve({}); }, idleClear: () => { window.__idleClr = (window.__idleClr || 0) + 1; return Promise.resolve({}); } } } }; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
     await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 200, body: '{}', contentType: 'application/json' }));
     const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
-    await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfAddEx:lfAddEx,lfPaintSession:lfPaintSession,lfRkAll:lfRkAll,lfRkCtx:lfRkCtx,lfAppearance:lfAppearance,lfTick:lfTick,S:S,lfTgWatch:lfTgWatch,lfMuscleSets:lfMuscleSets,lfEffM:lfEffM,exById:exById,monday:monday,today:today,addDays:addDays,lfLockStop:lfLockStop,lfStart:lfStart,lfSaveAct:lfSaveAct,lfIdleCheck:lfIdleCheck,lfOkCount:lfOkCount,lfFinish:lfFinish,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+    await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfAddEx:lfAddEx,lfPaintSession:lfPaintSession,lfRkAll:lfRkAll,lfRkCtx:lfRkCtx,lfAppearance:lfAppearance,lfTick:lfTick,S:S,lfTgWatch:lfTgWatch,lfMuscleSets:lfMuscleSets,lfEffM:lfEffM,exById:exById,monday:monday,today:today,addDays:addDays,lfLockStop:lfLockStop,lfStart:lfStart,lfSaveAct:lfSaveAct,lfAccentSet:lfAccentSet,lfRender:lfRender,get view(){return view},set view(v){view=v},lfIdleCheck:lfIdleCheck,lfOkCount:lfOkCount,lfFinish:lfFinish,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
     await p.goto(`${BASE}/lift/`); await p.waitForTimeout(3200);
     /* A FORGOTTEN WORKOUT FINISHES ITSELF: twenty minutes without a set ticked, ended at the time of the last set. Ten minutes in it asks, and the phone is told to ask even with the app shut. Nothing ticked is never finished. Off in Settings. */
     const af = await p.evaluate(async () => {
@@ -721,6 +721,23 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and it says so', af.said, af);
     ok('at fifteen minutes it asks once, in the app, and leaves the workout going', af.asked && af.once, af);
     ok('a workout with nothing ticked is never finished for you, and the switch in Settings turns it all off', af.empty && af.off, af);
+    /* A FRIEND'S "TRAINING NOW" IS THEIR COLOUR, never yours: wearing a special or earned colour paints some words in its gradient, and this label on a friend's row was one of them */
+    const fl = await p.evaluate(async () => {
+      const T = window.__ft, wait = (n) => new Promise((r) => setTimeout(r, n)), o = {};
+      T.act = null; T.lfSaveAct();
+      T.FRS.on = true; T.FRS.code = 'ABCD2345'; T.FRS.key = 'a'.repeat(32); T.FRS.name = 'Me';
+      T.FRS.list = [{ c: 'AAAA1111', n: 'Sam', s: { ac: 200, goal: 4, wk: 3, lv: Date.now() - 2000, lx: Date.now() + 80000 } }, { c: 'BBBB2222', n: 'Alex', s: { ac: 30, goal: 4, wk: 2, lv: 0, lx: 0 } }];
+      T.view = 'fr'; T.lfRender(); await wait(500);
+      const read = () => [...document.querySelectorAll('.fr-row .fr-live-b')].map((x) => { const cs = getComputedStyle(x); return { fill: cs.webkitTextFillColor, color: cs.color, bg: cs.backgroundImage, anim: cs.animationName }; });
+      o.n = read().length;
+      o.plain = read();
+      T.lfAccentSet(1200, true); T.lfRender(); await wait(600);
+      o.earned = read(); o.attr = document.documentElement.hasAttribute('data-acc-g');
+      T.lfAccentSet(null, true); T.lfRender();
+      return o;
+    });
+    const same = (a) => a.length === 1 && a[0].fill === a[0].color && a[0].bg === 'none' && a[0].anim === 'none';
+    ok('a friend\'s Training now is drawn in their own colour, and wearing an earned colour of your own leaves it alone', fl.n === 1 && fl.attr && same(fl.plain) && same(fl.earned) && fl.earned[0].color === fl.plain[0].color, fl);
     await c.close();
   }
 

@@ -1108,6 +1108,8 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 [data-acc-g][data-acc-g] :is(.lf-wk.is-now .lf-wd b, .lf-ws-ring.is-hit .lf-ws-in span, .lf-set .lf-sn.is-pr, .lf-tip > b, .lf-pct, .lf-aim.is-up, .lf-ss-rest.is-ready .lf-rs-c, .lf-ss-rest.is-ready .lf-rs-l, .lf-fin-u.is-up, .fr-live, .lf-cv-k, .lf-wh-cap, .lf-stat .lf-tag.is-mini, #lfTheme .lf-fh .lf-num) {
   background: var(--log-t, var(--log-g)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 [data-acc-g][data-acc-g] .lf-wh-cap { font-size: 16px; font-weight: 800; }
+/* A FRIEND'S "TRAINING NOW" IS THEIR COLOUR, never yours. The rule above paints .fr-live in the colour you wear when it is a special or earned one, and on the Friends board that label sits on a friend's row and says something about them, in the colour they chose (--rc). Said again, stacked to outrank the list above, for the board and its rows. */
+[data-acc-g][data-acc-g][data-acc-g] :is(#frRings, .fr-row) .fr-live.fr-live { background: none; -webkit-background-clip: border-box; background-clip: border-box; -webkit-text-fill-color: currentColor; animation: none; }
 /* A NAME IN AN EARNED COLOUR: the colour itself with a light band that passes slowly along it.
    Only an earned colour does this, never a wheel colour, and it is the same wherever that name is drawn */
 .lf-ng { background: var(--ng); background-size: 260% 100%; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--ngc, #fff) 50%, transparent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: lf-thsh 11s ease-in-out infinite alternate; }
