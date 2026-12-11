@@ -392,7 +392,10 @@ svg { display: block; }
 .lf-pgc .lf-pgr { padding: 0; }
 .lf-pgd { display: block; width: 100%; margin-top: 14px; padding: 0; background: none; color: inherit; font: inherit; text-align: left; }
 .lf-pgd-t { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13px; color: var(--dim); }
-.lf-pgd-t b { color: var(--ink); font-weight: 600; }
+.lf-pgd-k { display: flex; align-items: center; gap: 12px; }
+.lf-pgd-i { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--dim); white-space: nowrap; }
+.lf-pgd-i .lf-ic { width: 13px; height: 13px; flex: none; }
+.lf-pgd-i b { font-weight: 600; }
 .lf-days.is-strip { grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; margin-top: 0; }
 .lf-days.is-strip .lf-day { height: 12px; border-radius: 3px; }
 .lf-days.is-strip .lf-day.is-now { border-width: 1.5px; }
@@ -5515,7 +5518,7 @@ function lfLegCard() {
 function lfGridCard() {
   var t = today(), n = 0, on = {};
   S.wo.forEach(function (w) { on[w.d] = 1; });
-  var c = el('<button type="button" class="lf-pgd lf-tap" id="lfGrid"><div class="lf-pgd-t"><span>Last 30 days</span><b class="lf-num"></b></div><div class="lf-days is-strip" aria-hidden="true"></div></button>');
+  var c = el('<button type="button" class="lf-pgd lf-tap" id="lfGrid"><div class="lf-pgd-t"><span>Last 30 days</span><span class="lf-pgd-k"></span></div><div class="lf-days is-strip" aria-hidden="true"></div></button>');
   var g = $('.lf-days', c);
   for (var i = 29; i >= 0; i--) {
     var d = ymd(addDays(t, -i)), x = el('<i class="lf-day"></i>');
@@ -5526,9 +5529,12 @@ function lfGridCard() {
     x.dataset.d = d;
     g.appendChild(x);
   }
-  /* JUST THE DAYS YOU TRAINED: a rest day is not counted here, the strip still shades it */
-  $('.lf-num', c).textContent = n;
-  c.setAttribute('aria-label', 'Trained ' + n + ' of the last 30 days. Open the calendar');
+  /* THE SAME GREY CAPTION AS THE TAGS ABOVE IT, each with its own small picture: the days you trained, and the rest days when there are any. The two are counted apart, a rest day is never a day trained. */
+  var rn = 0; for (var j = 0; j < 30; j++) { var dj = ymd(addDays(t, -j)); if (S.rd[dj] && !on[dj]) rn++; }
+  var k = $('.lf-pgd-k', c), ti = el('<span class="lf-pgd-i">' + IC.dumb + '<span><b class="lf-num"></b> <span class="lf-pgd-u"></span></span></span>');
+  $('.lf-num', ti).textContent = n; $('.lf-pgd-u', ti).textContent = n === 1 ? 'day' : 'days'; k.appendChild(ti);
+  if (rn) { var ri = el('<span class="lf-pgd-i is-rest">' + IC.moon + '<span><b class="lf-pgd-rn"></b> rest</span></span>'); $('.lf-pgd-rn', ri).textContent = rn; k.appendChild(ri); }
+  c.setAttribute('aria-label', 'Trained ' + n + ' of the last 30 days' + (rn ? ', ' + rn + ' rest' : '') + '. Open the calendar');
   c.addEventListener('click', function () { lfGo('cal'); });
   return c;
 }
