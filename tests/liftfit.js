@@ -665,13 +665,13 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and the name keeps room beside it, with nothing scrolling sideways', fit.nameW >= 80 && fit.sw <= fit.iw, fit);
     await p.click('#lfFinHd'); await p.waitForTimeout(400);
     const endSheet = await p.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(); return { txt: sh.textContent, btns: [...sh.querySelectorAll('button')].map((b) => b.textContent.trim()).filter(Boolean) }; });
-    ok('the pill opens one sheet with Finish, Keep going and Discard workout, and says how many sets are not ticked', /Finish this workout\?/.test(endSheet.txt) && /3 sets are not ticked/.test(endSheet.txt) && ['Keep going', 'Finish', 'Discard workout'].every((x) => endSheet.btns.indexOf(x) >= 0) && await p.evaluate(() => !!window.__ft.act), endSheet);
+    ok('the pill opens one sheet with Finish and Discard workout side by side and no Keep going, and says how many sets are not ticked', /Finish this workout\?/.test(endSheet.txt) && /3 sets are not ticked/.test(endSheet.txt) && ['Finish', 'Discard workout'].every((x) => endSheet.btns.indexOf(x) >= 0) && endSheet.btns.indexOf('Keep going') < 0 && await p.evaluate(() => !!window.__ft.act), endSheet);
     await p.getByRole('button', { name: 'Discard workout', exact: true }).click(); await p.waitForTimeout(500);
     ok('Discard asks again before anything goes, and Keep it leaves the workout', await p.evaluate(() => /Discard this workout\?/.test([...document.querySelectorAll('.lf-sheet')].pop().textContent) && !!window.__ft.act));
     await p.getByRole('button', { name: 'Keep it', exact: true }).click(); await p.waitForTimeout(500);
     await p.click('#lfFinHd'); await p.waitForTimeout(400);
-    await p.getByRole('button', { name: 'Keep going', exact: true }).click(); await p.waitForTimeout(500);
-    ok('Keep going puts the sheet away and leaves the workout going', await p.evaluate(() => !!window.__ft.act && !document.querySelector('.lf-sheet.is-up:not(.lf-session)')));
+    await p.locator('.lf-sheet.is-up:not(.lf-session) button[aria-label="Close"]').last().click(); await p.waitForTimeout(500);
+    ok('the X puts the sheet away and leaves the workout going', await p.evaluate(() => !!window.__ft.act && !document.querySelector('.lf-sheet.is-up:not(.lf-session)')));
     await p.evaluate(() => { const T = window.__ft; T.act.x.forEach((e) => e.sets.forEach((q) => { q.w = 50; q.r = 8; q.ok = 1; })); T.lfTick(); });
     await p.waitForTimeout(500);
     await p.click('#lfFinishBar'); await p.waitForTimeout(900);

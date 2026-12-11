@@ -779,7 +779,6 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-ss-hd .lf-howto { padding: 0 2px; gap: 4px; }
 /* THE FINISH PILL: a word, so it is found, a small pill and centred on the header's 44px row, ending exactly where the cards below end (no pull into the margin, which the dots needed to line their glyph up). It carries the same fill as every other button that puts something on the record. */
 .lf-ss-hd .lf-ss-fin { flex: none; width: auto; min-height: 0; height: 26px; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0; line-height: 1; white-space: nowrap; margin-left: 2px; }
-.lf-end-dd { display: block; width: 100%; margin-top: 8px; height: 44px; padding: 0; text-align: left; font-size: 14px; font-weight: 600; color: var(--bad); }
 .lf-ss-time { font-variant-numeric: tabular-nums; color: var(--dim); font-size: 13px; font-weight: 600; }
 .lf-session .lf-sh-ft { flex-wrap: wrap; }
 .lf-session .lf-sh-ft > .lf-ss-rest { flex: 0 0 100%; }
@@ -6048,18 +6047,17 @@ function lfOpenSession() {
     lfAsk('Finish this workout?', left + (left === 1 ? ' set is' : ' sets are') + ' not ticked off, and ' + (left === 1 ? 'it is' : 'they are') + ' not saved.', 'Finish', lfFinish);
   };
   finBar.addEventListener('click', finAsk);
-  /* FINISH IS A PILL IN THE HEADER and Discard is one press further, inside the sheet it opens, not at the foot of the list: you are still training, and two buttons that end the workout sitting under the last exercise were in the way of every set above them. The bar at the foot still offers Finish by itself once every set is ticked. */
+  /* FINISH IS A PILL IN THE HEADER and Discard sits beside Finish in the sheet it opens (the X puts the sheet away and carries on, so there is no Keep going), not at the foot of the list: you are still training, and two buttons that end the workout sitting under the last exercise were in the way of every set above them. The bar at the foot still offers Finish by itself once every set is ticked. */
   $('#lfFinHd', head).addEventListener('click', function () {
     if (!act) return;
     var left = 0; act.x.forEach(function (e) { e.sets.forEach(function (q) { if (!(q && q.ok)) left++; }); });
-    var bd = el('<div></div>'), pp = el('<p style="margin:0;color:var(--dim)"></p>'), dd = el('<button type="button" class="lf-end-dd">Discard workout</button>');
+    var bd = el('<div></div>'), pp = el('<p style="margin:0;color:var(--dim)"></p>');
     pp.textContent = left ? left + (left === 1 ? ' set is' : ' sets are') + ' not ticked off, and ' + (left === 1 ? 'it is' : 'they are') + ' not saved.' : 'Every set is ticked. It goes on your record.';
-    bd.appendChild(pp); bd.appendChild(dd);
-    var no = el('<button type="button" class="lf-btn">Keep going</button>'), go = el('<button type="button" class="lf-btn is-log">Finish</button>');
+    bd.appendChild(pp);
+    var no = el('<button type="button" class="lf-btn is-bad">Discard workout</button>'), go = el('<button type="button" class="lf-btn is-log">Finish</button>');
     var sh = lfSheet({ title: 'Finish this workout?', body: bd, foot: [no, go] });
-    no.addEventListener('click', function () { sh.close(); });
+    no.addEventListener('click', function () { sh.close(true); discardAsk(); });
     go.addEventListener('click', function () { sh.close(true); lfFinish(); });
-    dd.addEventListener('click', function () { sh.close(true); discardAsk(); });
   });
   $('#lfRestBtn', rest).addEventListener('click', function () {
     if (!act) return;
