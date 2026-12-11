@@ -370,9 +370,25 @@ svg { display: block; }
 .lf-tag { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px; background: var(--done-bg); color: var(--good); font-size: 12.5px; font-weight: 600; }
 .lf-tag .lf-ic { width: 14px; height: 14px; stroke-width: 2.2; }
 .lf-pgc { padding: 14px 16px; }
-.lf-pgc-tags { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 12px; }
+.lf-pgc-tags { display: flex; flex-wrap: nowrap; gap: 14px; margin: 0 0 12px; overflow: visible; width: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.lf-ts-r { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.lf-ts-r + .lf-ts-r { border-top: 1px solid var(--line); }
+.lf-ts-r .lf-ic { box-sizing: content-box; width: 22px; height: 22px; padding: 10px; flex: none; color: var(--ink); border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 0 8px color-mix(in srgb, var(--ink) 8%, transparent); animation: lf-tsHalo 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.5s); }
+@keyframes lf-tsHalo { 0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 0 8px color-mix(in srgb, var(--ink) 8%, transparent); } 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent), 0 0 26px color-mix(in srgb, var(--ink) 36%, transparent); } }
+.lf-ts-r b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); text-shadow: 0 0 12px color-mix(in srgb, var(--ink) 18%, transparent); }
+.lf-ts-r span { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); }
+.lf-pgc-tags .lf-tag { flex: none; white-space: nowrap; }
+.lf-pgc-tags.is-tight { gap: 10px; }
+.lf-pgc .lf-pgc-tags.is-tight .lf-tag { font-size: 11px; gap: 4px; }
+.lf-pgc-tags.is-bare .lf-tag { flex: 0 1 auto; min-width: 0; }
+.lf-pgc-tags.is-bare .lf-tag span { overflow: hidden; text-overflow: ellipsis; }
+.lf-pgc .lf-pgc-tags.is-tight .lf-tag .lf-ic { width: 12px; height: 12px; flex: none; }
+.lf-pgc-tags.is-bare { gap: 8px; }
+.lf-pgc-tags.is-bare .lf-tag .lf-ic { display: none; }
 .lf-pgc .lf-pgc-tags .lf-tag { height: auto; padding: 0; background: none; color: var(--dim); font-size: 12px; font-weight: 600; gap: 5px; }
-.lf-pgc .lf-pgc-tags .lf-tag .lf-ic { width: 13px; height: 13px; }
+.lf-pgc .lf-pgc-tags .lf-tag .lf-ic { width: 13px; height: 13px; box-sizing: content-box; padding: 2px; margin: -2px; border-radius: 50%; animation: lf-tsPulse 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.5s); }
+@keyframes lf-tsPulse { 0%, 100% { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 0 9px color-mix(in srgb, var(--ink) 30%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .lf-ts-r .lf-ic, .lf-pgc-tags .lf-tag .lf-ic { animation: none; } }
 .lf-pgc .lf-pgr { padding: 0; }
 .lf-pgd { display: block; width: 100%; margin-top: 14px; padding: 0; background: none; color: inherit; font: inherit; text-align: left; }
 .lf-pgd-t { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13px; color: var(--dim); }
@@ -4472,11 +4488,31 @@ function lfProgCard() {
   c.addEventListener('click', function () { lfGoalSheet(); });
   /* ONE CARD FOR HOW YOU ARE DOING: the tags you have earned as a caption line, this week, and the last thirty days as a thin strip. The thirty days were a card of their own and the Calendar tab already has them in full, so they are folded in rather than drawn twice. A card is a div and the two parts are its own buttons, because a button inside a button is invalid and collapses to one press: the week opens the goal, the strip opens the calendar. */
   var pc = el('<div class="lf-card lf-pgc" id="lfPgCard"></div>');
-  var gt = lfTagsOf(['goal', 'streak', 'dstreak', 'bestwk']);
-  if (gt.length) { var row = el('<div class="lf-pgc-tags" id="lfTags"></div>'); gt.forEach(function (x) { row.appendChild(lfTag(x)); }); pc.appendChild(row); }
+  var gt = lfTagsOf(['goal', 'streak', 'dstreak', 'bestwk']), all = gt.slice();
+  /* THREE AT A TIME: a fourth does not fit side by side on a phone without cutting every word. When all four are earned the week goal is the one left out, because the ring directly under it already says it. */
+  if (gt.length > 3) gt = gt.filter(function (x) { return x[0] !== 'goal'; }).slice(0, 3);
+  if (gt.length) { var row = el('<button type="button" class="lf-pgc-tags" id="lfTags" aria-label="Everything you have earned"></button>'); gt.forEach(function (x, ix) { var g = lfTag(x); g.style.setProperty('--i', ix); g.dataset.full = x[1]; g.dataset.short = x[0] === 'goal' ? 'Goal hit' : x[0] === 'bestwk' ? 'Best week' : x[0] === 'streak' ? x[1].replace('-week', '-wk') : x[1]; row.appendChild(g); }); row.addEventListener('click', function () { lfTagsSheet(all); }); pc.appendChild(row); }
   pc.appendChild(c); pc.appendChild(lfGridCard());
   return pc;
 }
+/* EVERY TAG YOU HAVE EARNED, in full words and one to a row. The caption line shows three, so this is where the fourth is, and where the words are never shortened. */
+var TAG_WHY = { goal: 'You have trained as many days this week as your goal.', streak: 'Weeks in a row that reached your goal.', dstreak: 'Days in a row that you trained.', bestwk: 'More days this week than any week before it.' };
+function lfTagsSheet(list) {
+  var b = el('<div class="lf-tagsheet"></div>');
+  list.forEach(function (x, ix) { var r = el('<div class="lf-ts-r">' + TAG_IC[x[0]] + '<div><b></b><span></span></div></div>'); $('b', r).textContent = x[1]; $('span', r).textContent = TAG_WHY[x[0]] || ''; r.style.setProperty('--i', ix); b.appendChild(r); });
+  lfSheet({ title: 'Earned', body: b });
+}
+/* THE CAPTION LINE NEVER WRAPS: a second line under the card's top edge reads as the card being broken. It is measured after the card is on screen: the full words if they fit side by side, else the short words at a smaller size, else the short words without their little pictures, and what still does not fit is cut with an ellipsis rather than dropped down. */
+function lfTagFit() {
+  var row = $('#lfTags'); if (!row || !row.clientWidth) return;
+  var tags = $$('.lf-tag', row), set = function (k) { tags.forEach(function (g) { $('span', g).textContent = g.dataset[k]; }); };
+  /* the tags are measured at their own width, so a stage never reads as fitting because it shrank */
+  var over = function () { var w = 0; tags.forEach(function (g) { w += g.getBoundingClientRect().width; }); return w + (parseFloat(getComputedStyle(row).columnGap) || 0) * (tags.length - 1) > row.getBoundingClientRect().width + 0.25; };
+  row.classList.remove('is-tight', 'is-bare'); set('full');
+  if (over()) { row.classList.add('is-tight'); set('short'); }
+  if (over()) row.classList.add('is-bare');
+}
+window.addEventListener('resize', lfTagFit);
 /* the snowflake that marks a frozen day wherever a day is drawn */
 function lfFzI() { return FZ_ICE.replace('<svg ', '<svg class="lf-fzi" '); }
 var FZ_MILES = [[4, 1], [12, 1], [26, 1], [52, 2], [104, 2]];
@@ -4996,6 +5032,7 @@ function lfRenderHome() {
   if (!lfNew()) root.appendChild(lfLegCard());
   var r = el('<div class="lf-row"></div>'); r.appendChild(lfVolCard()); r.appendChild(lfWeekCard()); setTimeout(lfWeekDone, 0);
   root.appendChild(r);
+  lfTagFit();
 }
 
 /* LAST WEEK, AGAIN. The week in review comes up once and was then gone for
@@ -5489,8 +5526,8 @@ function lfGridCard() {
     x.dataset.d = d;
     g.appendChild(x);
   }
-  var rn = 0; for (var j = 0; j < 30; j++) { var dj = ymd(addDays(t, -j)); if (S.rd[dj] && !on[dj]) rn++; }
-  $('.lf-num', c).textContent = n + (rn ? ' · ' + rn + ' rest' : '');
+  /* JUST THE DAYS YOU TRAINED: a rest day is not counted here, the strip still shades it */
+  $('.lf-num', c).textContent = n;
   c.setAttribute('aria-label', 'Trained ' + n + ' of the last 30 days. Open the calendar');
   c.addEventListener('click', function () { lfGo('cal'); });
   return c;

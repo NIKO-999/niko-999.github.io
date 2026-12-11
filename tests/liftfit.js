@@ -1111,6 +1111,41 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.click('#lfPgr'); await settle(p);
     ok('and pressing the week still opens the goal sheet', await p.locator('#lfGsDays').count() === 1);
     await o.c.close();
+    /* THE CAPTION LINE NEVER GOES DOWNWARDS: on a narrow phone, and with more tags than usual, it keeps to one line */
+    const nar = await open({ goal: 1, wo: [mk(28, 0), mk(29, 1), mk(30, 2)] }, '2026-10-30T18:00:00', { viewport: { width: 320, height: 760 } });
+    const nf = await nar.page.evaluate(() => {
+      const row = document.querySelector('#lfTags'), fit = () => window.dispatchEvent(new Event('resize'));
+      const grow = (n) => { while (row.children.length < n) { const g = row.lastElementChild.cloneNode(true); g.dataset.full = 'New best week'; g.dataset.short = 'Best week'; row.appendChild(g); } };
+      const read = () => { const tg = [...row.querySelectorAll('.lf-tag')], tops = new Set(tg.map((x) => Math.round(x.getBoundingClientRect().top))); return { n: tg.length, lines: tops.size, words: tg.map((x) => x.textContent), tight: row.classList.contains('is-tight'), bare: row.classList.contains('is-bare'), cut: tg.some((x) => { const q = x.querySelector('span'); return q.getBoundingClientRect().width < q.scrollWidth - 0.5; }), pane: document.documentElement.scrollWidth <= window.innerWidth }; };
+      const two = read(); grow(3); fit(); const three = read(); grow(4); fit(); const four = read();
+      return { two, three, four };
+    });
+    ok('on a 320px phone the earned tags stay on one line: two keep their full words, three and four drop to the short words, and nothing is cut at three', nf.two.lines === 1 && !nf.two.tight && nf.three.lines === 1 && nf.three.tight && !nf.three.cut && nf.four.lines === 1 && nf.three.pane && nf.four.pane, nf);
+    await nar.c.close();
+    /* only ever three at a time: with a goal hit, a week streak, a day streak and a best week all earned, the goal is left to the ring and the other three stay */
+    const wk = (n, i) => { const s0 = new Date(2026, 9, n, 9).getTime(); return { id: 'q' + i, d: '2026-10-' + String(n).padStart(2, '0'), s: s0, e: s0 + 45 * 60000, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }; };
+    const o4 = await open({ goal: 1, wo: [wk(24, 0), wk(28, 1), wk(29, 2), wk(30, 3)] }, '2026-10-30T18:00:00');
+    const f4 = await o4.page.evaluate(() => { const row = document.querySelector('#lfTags'), tg = [...row.querySelectorAll('.lf-tag')]; return { n: tg.length, kinds: tg.map((x) => x.dataset.k), lines: new Set(tg.map((x) => Math.round(x.getBoundingClientRect().top))).size }; });
+    ok('even with four earned there are only ever three tags, on one line, and the week goal is the one left out', f4.n === 3 && f4.kinds.join('|') === 'streak|dstreak|bestwk' && f4.lines === 1, f4);
+    /* pressing the caption line opens every tag you have earned, the one left off the line included, in full words */
+    await o4.page.click('#lfTags'); await settle(o4.page);
+    const sh4 = await o4.page.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(); return sh ? { title: sh.querySelector('h2').textContent, rows: [...sh.querySelectorAll('.lf-ts-r b')].map((x) => x.textContent), why: [...sh.querySelectorAll('.lf-ts-r span')].every((x) => x.textContent.length > 10), icons: sh.querySelectorAll('.lf-ts-r svg').length } : null; });
+    ok('pressing the tags opens a sheet with all four, week goal included, in full words and each with what it means', !!sh4 && sh4.rows.length === 4 && /Week goal hit/.test(sh4.rows.join('|')) && /2-week streak/.test(sh4.rows.join('|')) && /New best week/.test(sh4.rows.join('|')) && sh4.why && sh4.icons === 4, sh4);
+    const hl = await o4.page.evaluate(() => { const ic = [...document.querySelectorAll('.lf-sheet .lf-ts-r .lf-ic')]; return { n: ic.length, round: ic.every((x) => getComputedStyle(x).borderTopLeftRadius !== '0px'), name: new Set(ic.map((x) => getComputedStyle(x).animationName)).size === 1 && getComputedStyle(ic[0]).animationName !== 'none', stagger: new Set(ic.map((x) => getComputedStyle(x).animationDelay)).size === ic.length }; });
+    ok('in the sheet each icon sits in a round tile that breathes a halo, one row after the next', hl.n === 4 && hl.round && hl.name && hl.stagger, hl);
+    await o4.page.keyboard.press('Escape'); await settle(o4.page);
+    /* and the 30 days count only the days you trained: no rest days in the number */
+    ok('the thirty days print only how many days you trained, with no rest count beside it', await o4.page.evaluate(() => /^\d+$/.test(document.querySelector('#lfGrid .lf-num').textContent.trim())));
+    await o4.c.close();
+    /* THE CARD BREATHES TOO, in the same small way, and takes no more room for it */
+    const pc = await open({ goal: 1, wo: [mk(28, 0), mk(29, 1), mk(30, 2)] }, '2026-10-30T18:00:00');
+    const cd = await pc.page.evaluate(() => { const ic = [...document.querySelectorAll('#lfTags .lf-ic')]; const tg = [...document.querySelectorAll('#lfTags .lf-tag')]; return { n: ic.length, anim: ic.every((x) => getComputedStyle(x).animationName !== 'none'), round: ic.every((x) => getComputedStyle(x).borderTopLeftRadius !== '0px'), slot: tg.map((x) => Math.round(x.getBoundingClientRect().height)), clipped: getComputedStyle(document.querySelector('#lfTags')).overflow === 'visible' }; });
+    ok('the earned tags on the card pulse a small halo each, with room to show it, and the row is no taller for it', cd.n >= 2 && cd.anim && cd.round && cd.clipped && cd.slot.every((h) => h <= 18), cd);
+    await pc.c.close();
+    /* and none of it moves for anyone who has asked for less motion */
+    const rm = await open({ goal: 1, wo: [mk(28, 0), mk(29, 1), mk(30, 2)] }, '2026-10-30T18:00:00', { reducedMotion: 'reduce' });
+    ok('with reduced motion the halos hold still', await rm.page.evaluate(() => [...document.querySelectorAll('#lfTags .lf-ic')].every((x) => getComputedStyle(x).animationName === 'none')));
+    await rm.c.close();
     /* a day with nothing earned has no caption line at all */
     const o2 = await open({ goal: 3, wo: [mk(20, 0)] }, '2026-10-30T18:00:00');
     ok('with nothing earned there is no caption line, only the week and the strip', await o2.page.evaluate(() => !document.querySelector('#lfTags') && !!document.querySelector('#lfPgCard #lfGrid')));
