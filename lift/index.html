@@ -369,6 +369,18 @@ svg { display: block; }
 .lf-stat { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
 .lf-tag { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px; background: var(--done-bg); color: var(--good); font-size: 12.5px; font-weight: 600; }
 .lf-tag .lf-ic { width: 14px; height: 14px; stroke-width: 2.2; }
+.lf-pgc { padding: 14px 16px; }
+.lf-pgc-tags { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 12px; }
+.lf-pgc .lf-pgc-tags .lf-tag { height: auto; padding: 0; background: none; color: var(--dim); font-size: 12px; font-weight: 600; gap: 5px; }
+.lf-pgc .lf-pgc-tags .lf-tag .lf-ic { width: 13px; height: 13px; }
+.lf-pgc .lf-pgr { padding: 0; }
+.lf-pgd { display: block; width: 100%; margin-top: 14px; padding: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.lf-pgd-t { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13px; color: var(--dim); }
+.lf-pgd-t b { color: var(--ink); font-weight: 600; }
+.lf-days.is-strip { grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; margin-top: 0; }
+.lf-days.is-strip .lf-day { height: 12px; border-radius: 3px; }
+.lf-days.is-strip .lf-day.is-now { border-width: 1.5px; }
+.lf-days.is-strip .lf-day .lf-ic, .lf-days.is-strip .lf-day .lf-fzi { display: none; }
 .lf-title-box {
   display: inline-block; margin: 4px 0 4px; padding: 2px 0; border: 0; text-align: left;
   border-radius: 6px; font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1;
@@ -4449,7 +4461,7 @@ function lfProgCard() {
   /* ONE CARD, ONE PAGE: this week's days, and the flame inside an open loop that fills as the days add up to the goal. Pressing it opens the streak, where the goal is changed. */
   var r = 21, len = 2 * Math.PI * r, /* THE RING IS THE REAL WORKOUTS: 5 of 6 is five sixths of a circle, nearly closed, and 3 is half; a frozen day keeps the streak but does not close the ring */
   f = goal ? Math.min(1, done / goal) : 0;
-  var c = el('<button type="button" class="lf-card lf-pgr lf-tap" id="lfPgr"><span class="lf-pgr-ring"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="' + r + '"/><circle class="fg" cx="24" cy="24" r="' + r + '" stroke-dasharray="' + len + '" stroke-dashoffset="' + len * (1 - f) + '"/></svg>' + LF_FLAME.replace('<svg ', '<svg class="fl" ') + '</span><span class="lf-pgr-t"><span class="lf-pgr-sr">Weekly goal</span><b class="lf-num"></b><i></i></span><span class="lf-pgr-w"></span></button>');
+  var c = el('<button type="button" class="lf-pgr lf-tap" id="lfPgr"><span class="lf-pgr-ring"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="' + r + '"/><circle class="fg" cx="24" cy="24" r="' + r + '" stroke-dasharray="' + len + '" stroke-dashoffset="' + len * (1 - f) + '"/></svg>' + LF_FLAME.replace('<svg ', '<svg class="fl" ') + '</span><span class="lf-pgr-t"><span class="lf-pgr-sr">Weekly goal</span><b class="lf-num"></b><i></i></span><span class="lf-pgr-w"></span></button>');
   /* GOAL HIT: the ring and the flame take the accent only once the week has reached its goal */
   /* real workouts only: a frozen day fills the ring but is not the target hit */
   if (goal && done >= goal) c.classList.add('is-hit');
@@ -4458,7 +4470,12 @@ function lfProgCard() {
   for (var j = 0; j < 7; j++) { var dk = ymd(addDays(mon, j)), dv = el('<div><i></i>' + 'MTWTFSS'[j] + '</div>'); if (woOn(dk).length) dv.classList.add('is-on'); else if (lfFz(dk)) { dv.classList.add('is-fz'); dv.innerHTML = '<i>' + lfFzI() + '</i>' + 'MTWTFSS'[j]; } else if (dk === tk) dv.classList.add('is-now'); $('.lf-pgr-w', c).appendChild(dv); }
   c.setAttribute('aria-label', 'Weekly goal' + (goal ? ', ' + Math.min(done, goal) + ' of ' + goal + ' workouts this week' + (frz ? ', ' + frz + ' frozen' : '') : '') + '. Change goal');
   c.addEventListener('click', function () { lfGoalSheet(); });
-  return c;
+  /* ONE CARD FOR HOW YOU ARE DOING: the tags you have earned as a caption line, this week, and the last thirty days as a thin strip. The thirty days were a card of their own and the Calendar tab already has them in full, so they are folded in rather than drawn twice. A card is a div and the two parts are its own buttons, because a button inside a button is invalid and collapses to one press: the week opens the goal, the strip opens the calendar. */
+  var pc = el('<div class="lf-card lf-pgc" id="lfPgCard"></div>');
+  var gt = lfTagsOf(['goal', 'streak', 'dstreak', 'bestwk']);
+  if (gt.length) { var row = el('<div class="lf-pgc-tags" id="lfTags"></div>'); gt.forEach(function (x) { row.appendChild(lfTag(x)); }); pc.appendChild(row); }
+  pc.appendChild(c); pc.appendChild(lfGridCard());
+  return pc;
 }
 /* the snowflake that marks a frozen day wherever a day is drawn */
 function lfFzI() { return FZ_ICE.replace('<svg ', '<svg class="lf-fzi" '); }
@@ -4974,7 +4991,6 @@ function lfRenderHome() {
   root.appendChild(lfProgCard());
   /* THE HOME SCREEN IS NEVER COLLAPSIBLE: everything is on it, and it is made roomier rather than shorter. Each card is larger, so a screen holds fewer of them and none of it reads as a wall. */
   root.appendChild(lfStatRow());
-  root.appendChild(lfGridCard());
   var pvc = lfPvCard(); if (pvc) root.appendChild(pvc);
   /* NO SETS UNTIL THERE IS A SPLIT: a first install has nothing to count against, so the weekly targets only appear once the first split is made */
   if (!lfNew()) root.appendChild(lfLegCard());
@@ -5462,7 +5478,7 @@ function lfLegCard() {
 function lfGridCard() {
   var t = today(), n = 0, on = {};
   S.wo.forEach(function (w) { on[w.d] = 1; });
-  var c = el('<button type="button" class="lf-card lf-tap" id="lfGrid"><div class="lf-hd"><span class="lf-lab">Last 30 days</span><span class="lf-lab" style="display:flex;align-items:center;gap:4px"><span class="lf-num"></span>' + IC.chev + '</span></div><div class="lf-days" aria-hidden="true"></div></button>');
+  var c = el('<button type="button" class="lf-pgd lf-tap" id="lfGrid"><div class="lf-pgd-t"><span>Last 30 days</span><b class="lf-num"></b></div><div class="lf-days is-strip" aria-hidden="true"></div></button>');
   var g = $('.lf-days', c);
   for (var i = 29; i >= 0; i--) {
     var d = ymd(addDays(t, -i)), x = el('<i class="lf-day"></i>');
@@ -5476,8 +5492,6 @@ function lfGridCard() {
   var rn = 0; for (var j = 0; j < 30; j++) { var dj = ymd(addDays(t, -j)); if (S.rd[dj] && !on[dj]) rn++; }
   $('.lf-num', c).textContent = n + (rn ? ' · ' + rn + ' rest' : '');
   c.setAttribute('aria-label', 'Trained ' + n + ' of the last 30 days. Open the calendar');
-  var gt = lfTagsOf(['goal', 'streak', 'dstreak', 'bestwk']);
-  if (gt.length) { var row = el('<div class="lf-tags" id="lfTags"></div>'); gt.forEach(function (x) { row.appendChild(lfTag(x)); }); c.insertBefore(row, $('.lf-days', c)); }
   c.addEventListener('click', function () { lfGo('cal'); });
   return c;
 }
