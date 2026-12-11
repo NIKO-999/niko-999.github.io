@@ -535,10 +535,10 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
   {
     const c = await browser.newContext(PHONE);
     await c.addInitScript(freeze('2026-10-30T18:00:00'));
-    await c.addInitScript(`window.__lfNoIntro = 1; window.__ends = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: false, group: false, version: '1.6' }), setSnapshot: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => { window.__ends++; return Promise.resolve({}); }, keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } }; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
+    await c.addInitScript(`window.__lfNoIntro = 1; window.__ends = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: false, group: false, version: '1.6' }), setSnapshot: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => { window.__ends++; return Promise.resolve({}); }, keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), watchAct: () => Promise.resolve({}), idleSet: (a) => { (window.__idle = window.__idle || []).push(a); return Promise.resolve({}); }, idleClear: () => { window.__idleClr = (window.__idleClr || 0) + 1; return Promise.resolve({}); } } } }; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
     await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 200, body: '{}', contentType: 'application/json' }));
     const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
-    await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfAddEx:lfAddEx,lfPaintSession:lfPaintSession,lfRkAll:lfRkAll,lfRkCtx:lfRkCtx,lfAppearance:lfAppearance,lfTick:lfTick,S:S,lfTgWatch:lfTgWatch,lfMuscleSets:lfMuscleSets,lfEffM:lfEffM,exById:exById,monday:monday,today:today,addDays:addDays,lfLockStop:lfLockStop,lfStart:lfStart,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+    await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfAddEx:lfAddEx,lfPaintSession:lfPaintSession,lfRkAll:lfRkAll,lfRkCtx:lfRkCtx,lfAppearance:lfAppearance,lfTick:lfTick,S:S,lfTgWatch:lfTgWatch,lfMuscleSets:lfMuscleSets,lfEffM:lfEffM,exById:exById,monday:monday,today:today,addDays:addDays,lfLockStop:lfLockStop,lfStart:lfStart,lfSaveAct:lfSaveAct,lfIdleCheck:lfIdleCheck,lfOkCount:lfOkCount,lfFinish:lfFinish,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
     await p.goto(`${BASE}/lift/`); await p.waitForTimeout(3200);
     ok('a phone opened with no workout clears whatever rest alert it was left holding', await p.evaluate(() => window.__ends) >= 1);
     const r = await p.evaluate(() => {
@@ -676,6 +676,51 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.waitForTimeout(500);
     await p.click('#lfFinishBar'); await p.waitForTimeout(900);
     ok('with every set ticked Finish workout goes straight through, no question', await p.evaluate(() => !window.__ft.act) && await p.locator('#lfFin').count() === 1);
+    await c.close();
+  }
+
+  /* ── A FORGOTTEN WORKOUT FINISHES ITSELF, on a page of its own ── */
+  {
+    const c = await browser.newContext(PHONE);
+    await c.addInitScript(freeze('2026-10-30T18:00:00'));
+    await c.addInitScript(`window.__lfNoIntro = 1; window.__ends = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: false, group: false, version: '1.6' }), setSnapshot: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => { window.__ends++; return Promise.resolve({}); }, keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), watchAct: () => Promise.resolve({}), idleSet: (a) => { (window.__idle = window.__idle || []).push(a); return Promise.resolve({}); }, idleClear: () => { window.__idleClr = (window.__idleClr || 0) + 1; return Promise.resolve({}); } } } }; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
+    await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 200, body: '{}', contentType: 'application/json' }));
+    const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
+    await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfAddEx:lfAddEx,lfPaintSession:lfPaintSession,lfRkAll:lfRkAll,lfRkCtx:lfRkCtx,lfAppearance:lfAppearance,lfTick:lfTick,S:S,lfTgWatch:lfTgWatch,lfMuscleSets:lfMuscleSets,lfEffM:lfEffM,exById:exById,monday:monday,today:today,addDays:addDays,lfLockStop:lfLockStop,lfStart:lfStart,lfSaveAct:lfSaveAct,lfIdleCheck:lfIdleCheck,lfOkCount:lfOkCount,lfFinish:lfFinish,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+    await p.goto(`${BASE}/lift/`); await p.waitForTimeout(3200);
+    /* A FORGOTTEN WORKOUT FINISHES ITSELF: twenty minutes without a set ticked, ended at the time of the last set. Ten minutes in it asks, and the phone is told to ask even with the app shut. Nothing ticked is never finished. Off in Settings. */
+    const af = await p.evaluate(async () => {
+      const T = window.__ft, o = {}, now = Date.now(), min = 60000, wait = (n) => new Promise((r) => setTimeout(r, n));
+      const begin = (idle, ticked) => { T.S.wo.length = 0; T.act = null; T.lfStart(null); T.lfAddEx(T.EXERCISES[0].id); if (ticked) T.act.x.forEach((e) => e.sets.forEach((q) => { q.w = 50; q.r = 8; q.ok = 1; })); T.lfSaveAct(); T.act.s = now - 90 * min; T.act.la = now - idle * min; T.act.iw = 0; };
+      const was = T.S.wo.length;
+      /* the phone is told when the ten minutes are up, from the last tick */
+      window.__idle = []; window.__idleClr = 0;
+      begin(0, true); T.act.la = Date.now(); T.act.on = -1; T.lfSaveAct(); await wait(50);
+      const sent = (window.__idle || []).slice(-1)[0] || {};
+      o.setAt = Math.abs(sent.at - (T.act.la + 10 * min)) < 1500 && /Forgotten your workout/.test(sent.title || '') && /ending at/.test(sent.body || '');
+      /* twenty-five minutes without a tick: finished, and ended at the last tick, not now */
+      begin(25, true); const la = T.act.la; T.lfIdleCheck(); await wait(50);
+      const w = T.S.wo[T.S.wo.length - 1];
+      o.done = !T.act && T.S.wo.length === was + 1 && w.e === la && w.s === now - 90 * min;
+      o.cleared = window.__idleClr >= 1;
+      await wait(900); o.said = /Finished for you/.test((document.querySelector('.lf-toast') || {}).textContent || '');
+      /* fifteen minutes: not finished, asked once */
+      document.querySelectorAll('.lf-toast').forEach((x) => x.remove());
+      begin(15, true); T.lfIdleCheck(); await wait(60);
+      o.asked = !!T.act && /Forgotten your workout/.test((document.querySelector('.lf-toast') || {}).textContent || '');
+      document.querySelectorAll('.lf-toast').forEach((x) => x.remove()); T.lfIdleCheck(); await wait(60);
+      o.once = !document.querySelector('.lf-toast');
+      /* nothing ticked: left alone, however long */
+      begin(40, false); T.lfIdleCheck(); await wait(60); o.empty = !!T.act && T.S.wo.length === was;
+      /* switched off */
+      T.S.af = false; begin(40, true); T.lfIdleCheck(); await wait(60); o.off = !!T.act && T.S.wo.length === was; T.S.af = true;
+      return o;
+    });
+    ok('ten minutes after the last set the phone is told to ask if it was forgotten, with the time it will end at', af.setAt, af);
+    ok('twenty-five minutes without a tick finishes the workout, ended at the last tick and not at the moment it was found, and takes the notice back', af.done && af.cleared, af);
+    ok('and it says so', af.said, af);
+    ok('at fifteen minutes it asks once, in the app, and leaves the workout going', af.asked && af.once, af);
+    ok('a workout with nothing ticked is never finished for you, and the switch in Settings turns it all off', af.empty && af.off, af);
     await c.close();
   }
 

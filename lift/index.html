@@ -3635,7 +3635,7 @@ function lfClean(o) {
   /* days a streak freeze was used on, once each */
   if (Array.isArray(o.fz)) { var fzl = o.fz.filter(function (k, i, a) { return /^\d{4}-\d\d-\d\d$/.test(k) && a.indexOf(k) === i; }).slice(-60); if (fzl.length) d.fz = fzl; }
   if (CARDIO.some(function (c) { return c[0] === o.ck; })) d.ck = o.ck;
-  d.ra = o.ra !== false; d.fa = o.fa !== false; d.rl = o.rl === true; d.tour = o.tour === true; d.setup = o.setup === true; d.fresh = o.fresh === true;
+  d.ra = o.ra !== false; d.af = o.af !== false; d.fa = o.fa !== false; d.rl = o.rl === true; d.tour = o.tour === true; d.setup = o.setup === true; d.fresh = o.fresh === true;
   /* PROGRAMS ADDED by link or code (pg) and built-in ones put away (hp). A damaged program costs itself, never the record. */
   if (Array.isArray(o.pg)) { var pgl = lfCleanPgs(o.pg); if (pgl.length) d.pg = pgl; }
   if (Array.isArray(o.hp)) { var hpl = o.hp.filter(function (k, i, a) { return BUILTIN_PROGS.indexOf(k) >= 0 && a.indexOf(k) === i; }); if (hpl.length) d.hp = hpl; }
@@ -3814,6 +3814,38 @@ function lfLoadAct() {
     return a;
   } catch (e) { return null; }
 }
+/* A FORGOTTEN WORKOUT FINISHES ITSELF. Nothing ticked for twenty minutes and the workout is finished, ended at the time of the last set, not at the moment it was found: someone who walked out of the gym at four and opens the app at nine has a workout that ended at four. Ten minutes in, a notice asks if it was forgotten and says when it will finish. It needs at least one set ticked: a workout with nothing in it is not forgotten, it is not started (the warm-up and the stretching come first), so it is left alone and never thrown away. A page that is closed runs nothing, so the finish happens the next time the app is open; the notice is a local one, scheduled with the phone. Off in Settings. */
+var LF_IDLE_WARN = 10 * 60000, LF_IDLE_END = 20 * 60000, lfIdleSig = '';
+function lfOkCount() {
+  var n = 0; if (!act) return 0;
+  act.x.forEach(function (e) {
+    e.sets.forEach(function (q) { if (!q) return; if (q.ok) n++; (q.ds || []).forEach(function (d) { if (d && d.ok) n++; }); });
+    (e.wu || []).forEach(function (q) { if (q && q.ok) n++; });
+  });
+  return n;
+}
+function lfLastTick() { return act ? Math.max(act.s, act.la || 0) : 0; }
+function lfClockAt(ms) { try { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+function lfIdleSync() {
+  var sig = (act && S.af !== false && lfOkCount() > 0) ? String(lfLastTick()) : '';
+  if (sig === lfIdleSig) return; lfIdleSig = sig;
+  if (!LF_WGT) return;
+  try {
+    var pr;
+    if (!sig || +sig + LF_IDLE_WARN <= Date.now()) { if (LF_WGT.idleClear) pr = LF_WGT.idleClear({}); }
+    else if (LF_WGT.idleSet) pr = LF_WGT.idleSet({ at: +sig + LF_IDLE_WARN, title: 'Forgotten your workout?', body: 'No set ticked for 10 minutes. Tap to keep going, or it finishes itself in 10 more, ending at ' + lfClockAt(+sig) + ', your last set.' });
+    if (pr && pr.catch) pr.catch(function () {});
+  } catch (e) {}
+}
+function lfIdleCheck() {
+  if (!act || S.af === false || !lfOkCount()) return;
+  var la = lfLastTick(), idle = Date.now() - la;
+  if (idle >= LF_IDLE_END) { lfFinish(la, true); return; }
+  if (idle >= LF_IDLE_WARN && act.iw !== la) {
+    act.iw = la; lfSaveAct();
+    lfToast('Forgotten your workout? It finishes itself in ' + Math.max(1, Math.ceil((LF_IDLE_END - idle) / 60000)) + ' min unless you tick a set');
+  }
+}
 var lfLvSent = -1;
 var lfAwakeOn = false, lfWakeSent = null, lfWatchT = 0, lfWatchLast = '';
 function lfAwakeSync() {
@@ -3860,6 +3892,8 @@ function lfWatchMsg(m) {
 }
 function lfWatchSoon() { clearTimeout(lfWatchT); lfWatchT = setTimeout(lfWatchAct, 400); }
 function lfSaveAct() {
+  /* THE LAST TICK IS KEPT ON THE WORKOUT: every set ticked or un-ticked goes through here, so the count of ticked sets changing IS a tick. It is what a forgotten workout is finished at. */
+  if (act) { var okn = lfOkCount(); if (okn !== act.on) { act.la = Date.now(); act.on = okn; } }
   lfAwakeSync(); lfWatchSoon();
   try { if (act) localStorage.setItem(ACTK, JSON.stringify(act)); else localStorage.removeItem(ACTK); } catch (e) {}
   /* starting and ending a workout tell friends; a set ticked does not */
@@ -3868,6 +3902,7 @@ function lfSaveAct() {
   if (lv !== lfLvSent) { lfLvSent = lv; if (typeof frPushNow === 'function') frPushNow(); if (typeof frLiveSoon === 'function') frLiveSoon(); if (typeof frSyncNow === 'function') setTimeout(frSyncNow, 400); }
   /* a workout that ends takes its pending lock-screen alert with it */
   if (!act && typeof lfRestPushClear === 'function') lfRestPushClear();
+  lfIdleSync();
 }
 
 var S = lfLoad();
@@ -6093,6 +6128,7 @@ function lfOpenSession() {
 function lfAllTicked() { return !!(act && act.x.length && act.x.every(function (e) { return e.sets.length && e.sets.every(function (q) { return q && q.ok; }); })); }
 function lfTick() {
   if (!act) return;
+  lfIdleCheck(); if (!act) return;
   /* the last set ticked: there is nothing left to rest for, so a rest that began with it is put away, and the bar offers the finish */
   var allDone = lfAllTicked();
   if (allDone && act.rest) { act.rest = 0; act.rang = 0; lfSaveAct(); }
@@ -6926,7 +6962,8 @@ function lfCelebrate(big) {
   requestAnimationFrame(frame);
   setTimeout(function () { if (wr.isConnected) wr.remove(); }, 8000);
 }
-function lfFinish() {
+function lfFinish(endAt, auto) {
+  if (typeof endAt !== 'number') { endAt = Date.now(); auto = false; }
   var x = act.x.map(function (e) {
     var o = { id: e.id, n: e.n, sets: e.sets.filter(function (s) { return s.ok && s.r > 0; }).map(function (s) {
       var q = { w: +s.w || 0, r: +s.r }, ds = (s.ds || []).filter(function (d) { return d.ok && d.r > 0; }).map(function (d) { return { w: +d.w || 0, r: +d.r }; });
@@ -6938,14 +6975,14 @@ function lfFinish() {
   }).filter(function (e) { return e.sets.length; });
   var cd = lfCleanCd(act.cd);
   if (!x.length && !cd) {
-    lfAsk('Nothing logged', 'No set in this workout is ticked off, so there is nothing to save. Discard it?', 'Discard', function () {
-      act = null; lfLockStop(); lfSaveAct(); if (sessSheet) sessSheet.close(true); sessSheet = null; clearInterval(tick); lfRender();
-    });
+    var dropAct = function () { act = null; lfLockStop(); lfSaveAct(); if (sessSheet) sessSheet.close(true); sessSheet = null; clearInterval(tick); lfRender(); };
+    if (auto) { dropAct(); return; }
+    lfAsk('Nothing logged', 'No set in this workout is ticked off, so there is nothing to save. Discard it?', 'Discard', dropAct);
     return;
   }
   var prs = [];
   act.x.forEach(function (e) { if (e.sets.some(function (s) { return s.ok && s.pr; })) prs.push(e.n); });
-  var w = { id: act.id, d: ymd(new Date(act.s)), s: act.s, e: Date.now(), n: act.n || 'Workout', rt: act.rt, x: x, cd: cd };
+  var w = { id: act.id, d: ymd(new Date(act.s)), s: act.s, e: Math.max(act.s, endAt), n: act.n || 'Workout', rt: act.rt, x: x, cd: cd };
   var skBefore = lfXmEarnKeys();
   S.wo.push(w); lfSave(); lfHealthSave(w);
   lfXmFresh = lfXmEarnKeys().filter(function (k) { return skBefore.indexOf(k) < 0; });
@@ -6954,6 +6991,7 @@ function lfFinish() {
   if (sessSheet) sessSheet.close(true); sessSheet = null;
   lfWkHold = 1; lfRender(); buzz([15, 50, 15]);
   setTimeout(function () { lfSummary(w, prs); }, 260);
+  if (auto) setTimeout(function () { lfToast('Finished for you. It ended at ' + lfClockAt(w.e) + ', your last set'); }, 700);
   lfCelebrate(prs.length > 0);
   setTimeout(lfMomentsRun, 1500);
 }
@@ -9432,6 +9470,7 @@ function lfRenderYou() {
   var gb = el('<div><span class="lf-flab">Workouts a week</span><div class="lf-seg" id="lfGoal" style="--n:7"></div></div>');
   var c = el('<div><span class="lf-flab">Units</span><div class="lf-seg" id="lfUnit"><button type="button" data-u="kg">kg</button><button type="button" data-u="lb">lb</button></div>'
     + '<span class="lf-flab">Rest alert</span><div class="lf-seg" id="lfRa"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
+    + '<span class="lf-flab">Finish a forgotten workout</span><div class="lf-seg" id="lfAf"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
     + '<span class="lf-flab">Rest on lock screen</span><div class="lf-seg" id="lfRl"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
     + '<span class="lf-flab">Reaction alerts</span><button type="button" class="lf-btn is-full" id="lfPush"></button>'
     + '<span class="lf-flab">Friend starts training</span><div class="lf-seg" id="lfFa"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
@@ -9451,6 +9490,10 @@ function lfRenderYou() {
   $$('#lfFa button', c).forEach(function (b) {
     b.setAttribute('aria-pressed', (b.dataset.a === '1') === (S.fa !== false) ? 'true' : 'false');
     b.addEventListener('click', function () { S.fa = b.dataset.a === '1'; lfSave(); frPushNow(); lfRender(); });
+  });
+  $$('#lfAf button', c).forEach(function (b) {
+    b.setAttribute('aria-pressed', (b.dataset.a === '1') === (S.af !== false) ? 'true' : 'false');
+    b.addEventListener('click', function () { S.af = b.dataset.a === '1'; lfSave(); lfIdleSync(); lfRender(); });
   });
   $$('#lfRa button', c).forEach(function (b) {
     b.setAttribute('aria-pressed', (b.dataset.a === '1') === S.ra ? 'true' : 'false');
@@ -9935,7 +9978,8 @@ function lfVersionCheck() {
     }).catch(function () {});
   } catch (e) {}
 }
-document.addEventListener('visibilitychange', function () { if (!document.hidden) lfVersionCheck(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { lfVersionCheck(); lfIdleCheck(); } });
+setTimeout(lfIdleCheck, 1200);
 if (LF_WGT && LF_WGT.caps) { try { LF_WGT.caps().then(function (r) { if (r) { lfCaps = { health: !!r.health, group: !!r.group, version: typeof r.version === 'string' ? r.version : '' }; lfVersionCheck(); if (typeof view !== 'undefined' && (view === 'you' || view === 'home') && typeof lfRender === 'function') lfRender(); } }, function () {}); } catch (e) {} }
 /* what the Watch sends back is heard from here, once the plugin is known */
 if (LF_WGT && LF_WGT.addListener) { try { LF_WGT.addListener('watchMsg', function (m) { lfWatchMsg(m); }); } catch (e) {} }

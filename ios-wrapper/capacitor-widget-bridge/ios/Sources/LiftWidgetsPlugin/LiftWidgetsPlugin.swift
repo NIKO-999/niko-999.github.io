@@ -32,6 +32,8 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "setSnapshot", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startRest", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "endRest", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "idleSet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "idleClear", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthAuth", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthSave", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthWeight", returnType: CAPPluginReturnPromise),
@@ -237,6 +239,41 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
             return
         }
         #endif
+        call.resolve()
+    }
+
+    // A FORGOTTEN WORKOUT: ten minutes after the last set a notice asks if it was forgotten. It is scheduled with the phone, because a page that is closed runs nothing, and it is replaced by the next set and taken back when the workout ends. The page says what it reads; nothing is kept here. The first time, the phone asks for permission to show it.
+    @objc func idleSet(_ call: CAPPluginCall) {
+        guard let at = call.getDouble("at"), let title = call.getString("title"), let body = call.getString("body") else { call.reject("bad notice"); return }
+        let center = UNUserNotificationCenter.current()
+        let schedule = {
+            center.removePendingNotificationRequests(withIdentifiers: ["lift.idle"])
+            let wait = at / 1000 - Date().timeIntervalSince1970
+            guard wait > 1 else { return }
+            let content = UNMutableNotificationContent()
+            content.title = title
+            content.body = body
+            content.sound = .default
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: wait, repeats: false)
+            center.add(UNNotificationRequest(identifier: "lift.idle", content: content, trigger: trigger))
+        }
+        center.getNotificationSettings { s in
+            switch s.authorizationStatus {
+            case .notDetermined:
+                center.requestAuthorization(options: [.alert, .sound]) { ok, _ in if ok { schedule() } }
+            case .authorized, .provisional, .ephemeral:
+                schedule()
+            default:
+                break
+            }
+        }
+        call.resolve()
+    }
+
+    @objc func idleClear(_ call: CAPPluginCall) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: ["lift.idle"])
+        center.removeDeliveredNotifications(withIdentifiers: ["lift.idle"])
         call.resolve()
     }
 
