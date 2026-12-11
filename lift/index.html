@@ -4545,23 +4545,37 @@ var lfStk = (function () {
   var bow = function (I, k) { return '<path d="M0 0c-9-13-22-9-19 0 2 6 12 5 19 0z" fill="url(#' + I('rb') + ')" stroke="#7a0a1e" stroke-width="1"/><path d="M0 0c9-13 22-9 19 0-2 6-12 5-19 0z" fill="url(#' + I('rb') + ')" stroke="#7a0a1e" stroke-width="1"/><circle r="4" fill="url(#' + I('rb') + ')" stroke="#7a0a1e" stroke-width="1"/>'; };
   var sparkle = function (x, y, s, o) { return '<path d="M' + x + ' ' + y + 'l' + f(1.2 * s) + ' ' + f(3 * s) + ' ' + f(3 * s) + ' ' + f(1.2 * s) + ' ' + f(-3 * s) + ' ' + f(1.2 * s) + ' ' + f(-1.2 * s) + ' ' + f(3 * s) + ' ' + f(-1.2 * s) + ' ' + f(-3 * s) + ' ' + f(-3 * s) + ' ' + f(-1.2 * s) + ' ' + f(3 * s) + ' ' + f(-1.2 * s) + 'z" fill="#fff3b0" opacity="' + (o || 1) + '"/>'; };
 
+  /* the frame every sticker shares: a bevelled gold rim with a groove and a lit inner edge, a ring of tiny beads, a vignetted face, a curved glass gloss, light bounced up from below and a shadow under the object. The drawn object sits between the face and the gloss. */
+  var beads = function (n, r, c) { var o = '', i, a; for (i = 0; i < n; i++) { a = i / n * 6.2832; o += '<circle cx="' + f(60 + Math.cos(a) * r) + '" cy="' + f(60 + Math.sin(a) * r) + '" r="' + (i % 3 ? .7 : 1.15) + '"/>'; } return '<g fill="' + c + '">' + o + '</g>'; };
   function wrap(P, key, glow, bg0, bg1, body, defs) {
     var I = function (s) { return P + key + s; };
     return '<svg viewBox="-12 -16 144 148" xmlns="http://www.w3.org/2000/svg" overflow="visible" class="lf-stk-s" aria-hidden="true"><defs>'
-      + '<radialGradient id="' + I('bg') + '" cx="50%" cy="34%" r="78%"><stop offset="0" stop-color="' + bg0 + '"/><stop offset="1" stop-color="' + bg1 + '"/></radialGradient>'
-      + '<linearGradient id="' + I('rg') + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".3" stop-color="#e8b84e"/><stop offset=".62" stop-color="#a8721f"/><stop offset=".82" stop-color="#f3cf74"/><stop offset="1" stop-color="#c88f33"/></linearGradient>'
+      + '<radialGradient id="' + I('bg') + '" cx="50%" cy="30%" r="82%"><stop offset="0" stop-color="' + bg0 + '"/><stop offset=".55" stop-color="' + bg0 + '"/><stop offset="1" stop-color="' + bg1 + '"/></radialGradient>'
+      + '<linearGradient id="' + I('rg') + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8cf"/><stop offset=".16" stop-color="#f6d57a"/><stop offset=".34" stop-color="#d8a23c"/><stop offset=".5" stop-color="#8f5a14"/><stop offset=".66" stop-color="#e9bd5a"/><stop offset=".84" stop-color="#fff0ac"/><stop offset="1" stop-color="#b9822c"/></linearGradient>'
+      + '<linearGradient id="' + I('rb') + 'x" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#b57a22"/><stop offset="1" stop-color="#fbe08a"/></linearGradient>'
       + '<radialGradient id="' + I('hl') + '" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="' + glow + '" stop-opacity=".95"/><stop offset="1" stop-color="' + glow + '" stop-opacity="0"/></radialGradient>'
+      + '<radialGradient id="' + I('vg') + '" cx="50%" cy="46%" r="56%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>'
+      + '<linearGradient id="' + I('gs') + '" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".6" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+      + '<clipPath id="' + I('cl') + '"><circle cx="60" cy="60" r="47.5"/></clipPath>'
+      + '<pattern id="' + I('dt') + '" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".5" fill="#fff" opacity=".07"/><circle cx="3" cy="3" r=".4" fill="#000" opacity=".1"/></pattern>'
       + '<filter id="' + I('bl') + '" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>'
       + '<filter id="' + I('sh') + '" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3.5" stdDeviation="2.6" flood-color="#000" flood-opacity=".55"/></filter>'
       + (defs ? defs(I) : '') + '</defs>'
       + '<circle class="k-aura" cx="60" cy="62" r="66" fill="url(#' + I('hl') + ')" opacity=".62"/>'
-      + '<circle cx="60" cy="60" r="53" fill="' + glow + '" opacity=".28" filter="url(#' + I('bl') + ')"/>'
+      + '<circle cx="60" cy="60" r="53" fill="' + glow + '" opacity=".3" filter="url(#' + I('bl') + ')"/>'
       + '<circle cx="60" cy="60" r="52" fill="url(#' + I('bg') + ')"/>'
-      + '<circle cx="60" cy="60" r="52" fill="none" stroke="url(#' + I('rg') + ')" stroke-width="4"/>'
-      + '<circle cx="60" cy="60" r="47.5" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1"/>'
-      + '<ellipse cx="60" cy="70" rx="36" ry="30" fill="url(#' + I('hl') + ')" opacity=".7"/>'
+      + '<circle cx="60" cy="60" r="52" fill="url(#' + I('dt') + ')"/>'
+      + '<circle cx="60" cy="60" r="52" fill="url(#' + I('vg') + ')"/>'
+      + '<circle cx="60" cy="60" r="49.6" fill="none" stroke="#2a1604" stroke-opacity=".7" stroke-width="1.3"/>'
+      + '<circle cx="60" cy="60" r="52" fill="none" stroke="url(#' + I('rg') + ')" stroke-width="4.6"/>'
+      + '<circle cx="60" cy="60" r="54.1" fill="none" stroke="#fff6c4" stroke-opacity=".5" stroke-width=".9"/>'
+      + '<circle cx="60" cy="60" r="47.6" fill="none" stroke="url(#' + I('rb') + 'x)" stroke-opacity=".75" stroke-width="1.1"/>'
+      + beads(40, 44.6, '#f6d57a').replace('<g fill', '<g opacity=".5" fill')
+      + '<ellipse cx="60" cy="103" rx="30" ry="9" fill="url(#' + I('hl') + ')" opacity=".42" clip-path="url(#' + I('cl') + ')"/>'
+      + '<ellipse cx="60" cy="104" rx="25" ry="3.6" fill="#000" opacity=".38" clip-path="url(#' + I('cl') + ')"/>'
       + '<g filter="url(#' + I('sh') + ')">' + body(I) + '</g>'
-      + '<ellipse cx="42" cy="24" rx="20" ry="7" fill="#fff" opacity=".1" transform="rotate(-24 42 24)"/></svg>';
+      + '<g clip-path="url(#' + I('cl') + ')"><ellipse cx="44" cy="30" rx="36" ry="17" fill="url(#' + I('gs') + ')" transform="rotate(-32 44 30)"/><ellipse cx="86" cy="96" rx="22" ry="6" fill="#fff" opacity=".07" transform="rotate(-32 86 96)"/></g>'
+      + '<path d="M13 47A48 48 0 0 1 47 13" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.5" stroke-linecap="round"/><path d="M106 76A48 48 0 0 1 80 105" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.1" stroke-linecap="round"/></svg>';
   }
 
   var ART = {};
@@ -4578,19 +4592,22 @@ var lfStk = (function () {
     + sparkle(30, 38, 1) + sparkle(92, 46, .8); },
     function (I) { return grad(I('t1'), '#58d27c', '#1c7a42') + grad(I('t2'), '#49c26e', '#17693a') + grad(I('t3'), '#3cb062', '#125c32') + grad(I('tk'), '#b57a45', '#6e4524') + grad(I('st'), '#fff0a8', '#f0a92c') + rgrad(I('b1'), '#ff8f8f', '#c31f3a') + rgrad(I('b2'), '#9ec8ff', '#2f63c9') + rgrad(I('b3'), '#ffe27a', '#d78a12'); }); };
 
-  ART.stocking = function (P) { return wrap(P, 'sk', '#ffb454', '#4a1220', '#1a060b', function (I) { return '<g class="k-h">'
+  ART.stocking = function (P) { return wrap(P, 'sk', '#ffb454', '#4a1220', '#1a060b', function (I) { var rib = '', fur = '', i, nd = ''; for (i = 0; i < 9; i++) rib += '<path d="M' + f(48 + i * 4.4) + ' 50V84" />'; for (i = 0; i < 7; i++) fur += '<circle cx="' + f(45 + i * 6.3) + '" cy="' + (i % 2 ? 46 : 48) + '" r="4.6"/>'; for (i = 0; i < 5; i++) nd += '<path d="M' + f(48 + i * 8) + ' 62l4-4 4 4-4 4z"/>'; return '<g class="k-h">'
     + '<path d="M52 20c0-9 14-9 14 0" fill="none" stroke="url(#' + I('go') + ')" stroke-width="3.6" stroke-linecap="round"/>'
-    + '<path d="M46 38h32v26c0 10 10 13 14 21 4 8 1 18-9 18H62c-12 0-18-8-16-20z" fill="url(#' + I('sk') + ')" stroke="#4a0a18" stroke-opacity=".5" stroke-width="1.2" stroke-linejoin="round"/>'
-    + '<g stroke="#ff9aa6" stroke-opacity=".38" stroke-width="1.5" stroke-linecap="round" fill="none"><path d="M50 52l8 6M50 62l8 6M50 72l8 6M62 48l8 6M62 58l8 6M62 68l8 6M72 64l5 4"/><path d="M52 90l8 6M64 94l8 6"/></g>'
-    + '<path d="M46 82c-1 12 5 19 16 19v-6c-6-1-10-5-11-13z" fill="#ffe08a" opacity=".95"/><path d="M80 90c5 6 5 11 0 11h-8v-5c4 0 7-3 8-6z" fill="#ffe08a" opacity=".95"/>'
-    + '<path d="M48 70c-1 8 2 14 8 18" stroke="#fff" stroke-opacity=".22" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    + '<path id="' + I('shape') + '" d="M46 38h32v26c0 10 10 13 14 21 4 8 1 18-9 18H62c-12 0-18-8-16-20z" fill="url(#' + I('sk') + ')" stroke="#4a0a18" stroke-opacity=".6" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<g stroke="#5a0b1c" stroke-opacity=".28" stroke-width="1" stroke-linecap="round" fill="none" clip-path="url(#' + I('lg') + ')">' + rib + '</g>'
+    + '<g fill="#fff6e0" opacity=".9" clip-path="url(#' + I('lg') + ')"><rect x="44" y="55" width="40" height="2.2"/><rect x="44" y="69" width="40" height="2.2"/></g><g fill="#ffd9a0" opacity=".95" clip-path="url(#' + I('lg') + ')">' + nd + '</g>'
+    + '<path d="M46 82c-1 12 5 19 16 19v-6c-6-1-10-5-11-13z" fill="url(#' + I('pt') + ')"/><path d="M80 90c5 6 5 11 0 11h-8v-5c4 0 7-3 8-6z" fill="url(#' + I('pt') + ')"/>'
+    + '<g fill="none" stroke="#8a5a14" stroke-opacity=".7" stroke-width=".9" stroke-dasharray="2 1.8" stroke-linecap="round"><path d="M47.6 83c0 9 4 15 13 16.2"/><path d="M78.6 91.4c3.4 4 3.4 7.6 0 7.6h-6"/></g>'
+    + '<path d="M46 38h32v26c0 10 10 13 14 21 4 8 1 18-9 18H62c-12 0-18-8-16-20z" fill="url(#' + I('sd') + ')"/>'
+    + '<path d="M48 66c-1 8 2 14 8 18" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"/>'
     + '<rect x="40" y="30" width="44" height="17" rx="8.5" fill="url(#' + I('fr') + ')" stroke="#d9c6a4" stroke-width="1"/>'
-    + '<g fill="#fff" opacity=".7"><circle cx="48" cy="36" r="1.7"/><circle cx="60" cy="34" r="1.5"/><circle cx="73" cy="36" r="1.7"/><circle cx="54" cy="42" r="1.3"/><circle cx="68" cy="42" r="1.3"/></g>'
-    + '<path d="M44 32c8-3 22-3 36 0" stroke="#fff" stroke-opacity=".75" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '<g fill="url(#' + I('fr') + ')" stroke="#e4d6bb" stroke-width=".7">' + fur + '</g>'
+    + '<path d="M44 32c8-3 22-3 36 0" stroke="#fff" stroke-opacity=".8" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '<g fill="#cdb98f" opacity=".55"><circle cx="49" cy="40" r="1.1"/><circle cx="58" cy="43" r="1"/><circle cx="68" cy="41" r="1.1"/><circle cx="76" cy="43" r="1"/></g>'
     + holly(70, 38, I, 1.05)
-    + '<g transform="translate(58.5 21.5)">' + bow(I) + '</g>'
-    + '<text x="53" y="79" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#ffe9b0" opacity=".9">J</text></g>'; },
-    function (I) { return grad(I('sk'), '#e0384f', '#8a0f28') + grad(I('go'), '#ffe27a', '#c98a18') + grad(I('fr'), '#ffffff', '#e4d6bb') + grad(I('rb'), '#ff5470', '#a30f2c') + holDefs(I); }); };
+    + '<g transform="translate(58.5 21.5)">' + bow(I) + '</g></g>'; },
+    function (I) { return grad(I('sk'), '#e84a5f', '#7e0c24') + grad(I('go'), '#ffe27a', '#c98a18') + grad(I('fr'), '#ffffff', '#e4d6bb') + grad(I('rb'), '#ff5470', '#a30f2c') + grad(I('pt'), '#fff0a8', '#e0a232') + '<linearGradient id="' + I('sd') + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient><clipPath id="' + I('lg') + '"><path d="M46 38h32v26c0 10 10 13 14 21 4 8 1 18-9 18H62c-12 0-18-8-16-20z"/></clipPath>' + holDefs(I); }); };
 
   ART.gingerbread = function (P) { var gs = star5(60, 62, 40, 19, 5, -Math.PI / 2), gi = star5(60, 62, 31, 15, 5, -Math.PI / 2); return wrap(P, 'gb', '#ffa845', '#3d1d0b', '#150a04', function (I) { return '<g class="k-c">'
     + '<path d="' + gs + '" fill="url(#' + I('gc') + ')" stroke="url(#' + I('gc') + ')" stroke-width="9" stroke-linejoin="round"/>'
@@ -4651,13 +4668,17 @@ var lfStk = (function () {
     + holly(86, 74, I, .95) + '</g>' + sparkle(26, 36, 1); },
     function (I) { return grad(I('go'), '#fff0a0', '#d6921c', 1, 1) + grad(I('rb'), '#ff5470', '#a30f2c') + holDefs(I); }); };
 
-  ART.star = function (P) { var st1 = star5(60, 62, 40, 18, 5, -Math.PI / 2), fc = '', i, a, a2, a3, p = function (ang, r) { return f(60 + Math.cos(ang) * r) + ' ' + f(62 + Math.sin(ang) * r); };
-    for (i = 0; i < 5; i++) { a = -Math.PI / 2 + Math.PI * 2 * i / 5; a2 = a + Math.PI / 5; a3 = a - Math.PI / 5; fc += '<path d="M60 62L' + p(a, 40) + 'L' + p(a2, 18) + 'Z" fill="#fff" opacity=".28"/><path d="M60 62L' + p(a, 40) + 'L' + p(a3, 18) + 'Z" fill="#8a4b00" opacity=".22"/>'; }
-    return wrap(P, 'sr', '#fff08a', '#33260a', '#120d02', function (I) { return '<g class="k-rays" stroke="#fff6c8" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"><path d="M60 8V0M60 116v-6M8 62H0M120 62h-8"/></g><g class="k-star">'
+  ART.star = function (P) { var st1 = star5(60, 62, 40, 18, 5, -Math.PI / 2), st2 = star5(60, 62, 31, 14, 5, -Math.PI / 2), fc = '', tip = '', rays = '', i, a, a2, a3, p = function (ang, r) { return f(60 + Math.cos(ang) * r) + ' ' + f(62 + Math.sin(ang) * r); };
+    for (i = 0; i < 5; i++) { a = -Math.PI / 2 + Math.PI * 2 * i / 5; a2 = a + Math.PI / 5; a3 = a - Math.PI / 5; fc += '<path d="M60 62L' + p(a, 40) + 'L' + p(a2, 18) + 'Z" fill="#fff" opacity=".34"/><path d="M60 62L' + p(a, 40) + 'L' + p(a3, 18) + 'Z" fill="#7a3f00" opacity=".3"/>'; tip += '<circle cx="' + f(60 + Math.cos(a) * 35) + '" cy="' + f(62 + Math.sin(a) * 35) + '" r="1.5" fill="#fffbe0" opacity=".9"/>'; }
+    for (i = 0; i < 16; i++) { a = i / 16 * 6.2832; rays += '<path d="M' + p(a, i % 2 ? 56 : 56) + 'L' + p(a, i % 2 ? 59 : 62) + '" stroke-width="' + (i % 2 ? 1 : 1.5) + '"/>'; }
+    return wrap(P, 'sr', '#fff08a', '#33260a', '#120d02', function (I) { return '<g class="k-rays" stroke="#fff6c8" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round">' + rays + '</g><g class="k-star">'
+      + '<path d="' + st1 + '" fill="none" stroke="#7a4a0c" stroke-opacity=".6" stroke-width="10.5" stroke-linejoin="round" transform="translate(0 1.6)"/>'
       + '<path d="' + st1 + '" fill="url(#' + I('go') + ')" stroke="url(#' + I('go') + ')" stroke-width="8" stroke-linejoin="round"/>' + fc
-      + '<path d="' + st1 + '" fill="none" stroke="#fff6c8" stroke-opacity=".8" stroke-width="1.2" stroke-linejoin="round"/><circle cx="60" cy="62" r="5" fill="#fff6c8" opacity=".9"/></g>'
-      + sparkle(24, 38, 1.2) + sparkle(98, 80, 1) + sparkle(30, 96, .8); },
-      function (I) { return grad(I('go'), '#fff6b8', '#e49a1d', 1, 1); }); };
+      + '<path d="' + st2 + '" fill="none" stroke="#fff6c8" stroke-opacity=".5" stroke-width="1" stroke-linejoin="round"/>'
+      + '<path d="' + st1 + '" fill="none" stroke="#fff6c8" stroke-opacity=".85" stroke-width="1.2" stroke-linejoin="round"/>' + tip
+      + '<circle cx="60" cy="62" r="8" fill="#8a5410" opacity=".35"/><circle cx="60" cy="62" r="6.6" fill="url(#' + I('jw') + ')" stroke="#8a5410" stroke-opacity=".7" stroke-width="1"/><circle cx="57.8" cy="59.6" r="2" fill="#fff" opacity=".9"/></g>'
+      + sparkle(24, 38, 1.2) + sparkle(98, 80, 1) + sparkle(30, 96, .8) + sparkle(96, 30, .7); },
+      function (I) { return grad(I('go'), '#fff9c9', '#dd9418', 1, 1) + rgrad(I('jw'), '#fffbe0', '#b6720f', '36%', '30%', '80%'); }); };
 
   ART.snowflake = function (P) { var arms = '', i; for (i = 0; i < 6; i++) arms += '<g transform="rotate(' + i * 60 + ' 60 62)" fill="none" stroke-linecap="round"><path d="M60 62V20" stroke="#8fd9f5" stroke-width="5.6"/><path d="M60 48l-10-10M60 48l10-10M60 34l-7-7M60 34l7-7" stroke="#8fd9f5" stroke-width="4.2"/><path d="M60 62V20" stroke="#fff" stroke-width="2.2"/><path d="M60 48l-10-10M60 48l10-10M60 34l-7-7M60 34l7-7" stroke="#fff" stroke-width="1.6"/></g>';
     return wrap(P, 'sf', '#7de3ff', '#0b2146', '#030a1a', function (I) { return '<g class="k-arms">' + arms + '</g><circle cx="60" cy="62" r="9" fill="url(#' + I('ic') + ')" stroke="#bfefff" stroke-width="1.4"/><circle cx="60" cy="62" r="4" fill="#fff"/>'
@@ -4681,7 +4702,7 @@ var lfStk = (function () {
   function calm() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function q(host, c) { return host.querySelector('.' + c); }
   function qa(host, c) { return [].slice.call(host.querySelectorAll('.' + c)); }
-  function mv(e, frames, o) { if (!e || !e.animate) return null; e.style.transformBox = 'fill-box'; e.style.transformOrigin = (o && o.o) || '50% 50%'; return e.animate(frames, { duration: (o && o.d) || 900, delay: (o && o.t) || 0, easing: (o && o.e) || 'ease-in-out', fill: 'none' }); }
+  function mv(e, frames, o) { if (!e || !e.animate) return null; e.style.transformBox = (o && o.vb) ? 'view-box' : 'fill-box'; e.style.transformOrigin = (o && o.o) || '50% 50%'; return e.animate(frames, { duration: (o && o.d) || 900, delay: (o && o.t) || 0, easing: (o && o.e) || 'ease-in-out', fill: 'none' }); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   /* a bit that flies: x, y are drawing units; dx, dy how far it goes, in the same units */
   function bit(host, k, x, y, dx, dy, o) {
@@ -4741,8 +4762,8 @@ var lfStk = (function () {
       var i; for (i = 0; i < 5; i++) bit(h, 'note', 60 + rnd(-30, 30), 40 + rnd(0, 30), rnd(-30, 30), rnd(-56, -30), { s: 5, c: '#ffe27a', d: rnd(1100, 1600), t: 160 + i * 220, r: rnd(-40, 40), z1: 1 });
     },
     star: function (h) {
-      mv(q(h, 'k-star'), [{ transform: 'scale(1) rotate(0)' }, { transform: 'scale(1.26) rotate(36deg)', offset: .3 }, { transform: 'scale(.94) rotate(72deg)', offset: .62 }, { transform: 'scale(1) rotate(72deg)' }], { d: 1000 });
-      mv(q(h, 'k-rays'), [{ transform: 'scale(1)', opacity: .7 }, { transform: 'scale(1.6)', opacity: 1, offset: .35 }, { transform: 'scale(1)', opacity: .7 }], { d: 1000 });
+      mv(q(h, 'k-star'), [{ transform: 'scale(1) rotate(0)' }, { transform: 'scale(1.26) rotate(36deg)', offset: .3 }, { transform: 'scale(.94) rotate(72deg)', offset: .62 }, { transform: 'scale(1) rotate(72deg)' }], { d: 1000, vb: 1, o: '60px 62px' });
+      mv(q(h, 'k-rays'), [{ transform: 'scale(1)', opacity: .7 }, { transform: 'scale(1.25)', opacity: 1, offset: .35 }, { transform: 'scale(1)', opacity: .7 }], { d: 1000, vb: 1, o: '60px 62px' });
       ring(h, 18, 'spark', 60, 62, 52, { s: 5, cs: ['#fff6c8', '#ffd54a', '#ffffff'], d: 1100, t: 100 }); pulse(h, { z: 1.3, d: 1000 });
     },
     snowflake: function (h) {

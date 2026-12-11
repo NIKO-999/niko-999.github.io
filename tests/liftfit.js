@@ -966,6 +966,22 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await nk2.page.locator('.lf-nkc', { hasText: 'Clear new' }).first().click(); await nk2.page.waitForTimeout(500);
     ok('Clear new takes every new colour mark off at once', await nk2.page.evaluate(() => document.querySelectorAll('#lfThemes > i.is-new').length === 0 && !document.querySelector('#lfPal [data-t="lfThemes"] .lf-nkp') && !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210']));
     await nk2.c.close();
+    /* THE STICKER ART: the stocking carries no letter, every sticker has the bevelled frame, and the star turns about its own centre when it is tapped, not about the middle of its box */
+    const sa = await openX(rich, '2026-12-10T09:00:00');
+    const art = await sa.page.evaluate(async () => {
+      const L = window.__xt.lfStk, w = document.createElement('div'); w.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:200px;z-index:9999'; document.body.appendChild(w);
+      const hosts = {}; L.ids.forEach((id) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0'; d.innerHTML = L.art(id, 'ta'); w.appendChild(d); hosts[id] = d; });
+      const stk = hosts.stocking, framed = L.ids.every((id) => hosts[id].querySelectorAll('circle[stroke-opacity]').length >= 2 && hosts[id].querySelector('clipPath'));
+      const host = hosts.star; L.fx(host, 'star');
+      const g = host.querySelector('.k-star'), svg = host.querySelector('svg'), j = g.querySelector('circle[r="6.6"]'), drift = [];
+      for (let i = 0; i < 10; i++) { await new Promise((r) => setTimeout(r, 100)); const r = j.getBoundingClientRect(), s = svg.getBoundingClientRect(); drift.push([(r.left + r.width / 2 - s.left) / s.width * 144 - 12, (r.top + r.height / 2 - s.top) / s.height * 148 - 16]); }
+      w.remove();
+      return { n: L.ids.length, text: stk.querySelectorAll('text').length, letter: /J/.test(stk.textContent), framed, drift: Math.max.apply(null, drift.map((d) => Math.hypot(d[0] - 60, d[1] - 62))) };
+    });
+    ok('the stocking has no letter on it', art.text === 0 && !art.letter, art);
+    ok('every one of the eleven stickers is drawn in the bevelled frame', art.n === 11 && art.framed, art);
+    ok('the star turns about its own centre when tapped: its jewel never leaves the middle', art.drift < 0.6, art);
+    await sa.c.close();
     /* the holiday title is in the picker under its own heading */
     const tt = await openX(rich, '2026-10-30T18:00:00'); await tt.page.click('.lf-bar [data-v="you"]'); await tt.page.waitForTimeout(500);
     const jl = await tt.page.evaluate(() => { const T = window.__xt, e = T.lfTitleEl('jolly'); document.body.appendChild(e); const cs = getComputedStyle(e.querySelector('em')), g = T.RK_TC.filter((x) => x[0] === 'xm')[0]; const r = { text: e.textContent, cls: e.className, an: cs.animationName, head: g && g[1], ids: g && g[3].join() }; e.remove(); return r; });
