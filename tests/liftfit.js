@@ -64,101 +64,26 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
   const sumOf = (ds, names) => rowsOf(ds).filter((r) => names.indexOf(r.n) >= 0).reduce((a, r) => a + r.sets, 0);
   const notes = (ds) => rowsOf(ds).filter((r) => r.fit);
 
-  /* ── THE SWITCH OFF: the program as it is written ── */
-  let base, baseHam, baseChest;
+  /* ── THE PROGRAM IS NEVER RESHAPED: whatever your muscle targets say, a day starts exactly as written, nothing is added, dropped or moved, and nothing is called recommended ── */
   {
-    const o = await open({ focus: focus(BASE_TG.map((r) => (r[0] === 'Hamstrings' ? ['Hamstrings', 7] : r))), fit: false });
-    base = await days(o.page); baseHam = sumOf(base, HAM); baseChest = sumOf(base, CHEST);
-    ok('with the switch off no day carries a note, whatever the targets say', notes(base).length === 0, notes(base));
-    ok('and the program is the one that is written: hamstrings come to 14 sets over the week', baseHam === 14, baseHam);
-    await o.c.close();
-  }
-
-  /* ── LEFT ALONE: a target the program already meets changes nothing ── */
-  {
-    const o = await open({ focus: focus(BASE_TG.map((r) => (r[0] === 'Hamstrings' ? ['Hamstrings', 16] : r))) });
-    const ds = await days(o.page);
-    ok('a target the program already meets changes nothing: no notes and every row as written', notes(ds).length === 0 && JSON.stringify(rowsOf(ds).map((r) => r.sets)) === JSON.stringify(rowsOf(base).map((r) => r.sets)), notes(ds));
-    await o.c.close();
-  }
-  {
-    const o = await open({ focus: focus(BASE_TG.map((r) => (r[0] === 'Hamstrings' ? ['Hamstrings', 14, 18] : r))) });
-    const ds = await days(o.page);
-    ok('a range the program sits inside leaves it alone', notes(ds).length === 0 && sumOf(ds, HAM) === baseHam, [notes(ds).length, sumOf(ds, HAM)]);
-    await o.c.close();
-  }
-
-  /* ── LOWER ── */
-  {
-    const o = await open({ focus: focus(BASE_TG.map((r) => (r[0] === 'Hamstrings' ? ['Hamstrings', 7] : r))) });
-    const ds = await days(o.page), s = sumOf(ds, HAM), n = notes(ds).filter((r) => HAM.indexOf(r.n) >= 0);
-    ok('lowering hamstrings to 7 takes the week down towards it, counting the half that hip thrusts already give them', s < baseHam && s >= 5, [baseHam, s]);
-    ok('and says on each row that moved what it moved from and why', n.length >= 2 && n.every((r) => /instead of \d+, your hamstrings target/.test(r.fit)), n);
-    ok('nothing else moved: the chest rows are as written', sumOf(ds, CHEST) === baseChest, sumOf(ds, CHEST));
-    ok('and no exercise is left with one set', rowsOf(ds).every((r) => r.sets !== 1), rowsOf(ds).filter((r) => r.sets === 1));
-    await o.c.close();
-  }
-
-  /* ── HIGHER, TO THE POINT A DAY CANNOT HOLD ── */
-  {
-    const o = await open({ focus: focus(BASE_TG.map((r) => (r[0] === 'Hamstrings' ? ['Hamstrings', 20] : r))) });
-    const ds = await days(o.page), s = sumOf(ds, HAM);
-    ok('raising hamstrings to 20 adds sets to what is there', s > baseHam && s <= 20 + 1, [baseHam, s]);
-    ok('and no exercise goes past six sets', rowsOf(ds).every((r) => r.sets <= 6), rowsOf(ds).filter((r) => r.sets > 6));
-    await o.c.close();
-  }
-  {
-    const o = await open({ focus: focus(BASE_TG.map((r) => (r[0] === 'Glutes' ? ['Glutes', 20] : r))) });
-    const ds = await days(o.page), add = notes(ds).filter((r) => /added for your glutes target/.test(r.fit));
-    ok('pushing glutes past what a day holds adds another exercise for them, and says so', add.length === 1, notes(ds));
-    ok('which is a real exercise with sets of its own', add.length === 1 && add[0].sets >= 2 && add[0].sets <= 4, add);
-    await o.c.close();
-  }
-
-  /* ── CUT TO NOTHING: exercises come off, and the rest keep at least two ── */
-  {
-    const o = await open({ focus: focus(BASE_TG.map((r) => (r[0] === 'Chest' ? ['Chest', 2] : r))) });
-    const ds = await days(o.page), off = [].concat(...ds.map((d) => d.rows.filter((r) => r.off)));
-    ok('cutting chest to 2 takes exercises off the days, shown as off for now with the reason', off.length >= 2 && off.every((r) => CHEST.indexOf(r.n) >= 0), off);
-    ok('and any chest exercise left has at least two sets', rowsOf(ds).filter((r) => CHEST.indexOf(r.n) >= 0).every((r) => r.sets >= 2), rowsOf(ds).filter((r) => CHEST.indexOf(r.n) >= 0));
-    await o.c.close();
-  }
-
-  /* ── IN THE WORKOUT: a recommended exercise says so, and can be kept ── */
-  {
-    const o = await open({ focus: focus(BASE_TG.map((r) => (r[0] === 'Hamstrings' ? ['Hamstrings', 7] : r))) });
+    const o = await open({ focus: focus(BASE_TG.map((r) => (r[0] === 'Biceps' ? ['Biceps', 40] : r[0] === 'Chest' ? ['Chest', 4] : r))) });
     const p = o.page;
     await p.click('.lf-bar [data-v="lib"]'); await settle(p);
     await p.click('text=Your split'); await settle(p);
-    await p.locator('.lf-sheet').last().locator('.lf-li').nth(2).click(); await settle(p);
+    const sheet = () => p.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet')].pop(); return [...s.querySelectorAll('.lf-list .lf-li')].map((r) => ({ n: r.querySelector('b').textContent, sets: r.querySelector('.lf-li-r') ? r.querySelector('.lf-li-r').textContent : '', note: !!r.querySelector('.lf-fit'), off: r.classList.contains('is-off') })); });
+    await p.locator('.lf-sheet').last().locator('.lf-li').nth(0).click(); await settle(p);
+    const day = await sheet();
+    ok('a day\'s sheet prints the program as written: no note on any row, and no row switched off for a target', day.length >= 3 && day.every((r) => !r.note && !r.off), day);
     await p.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await p.waitForTimeout(900);
-    const cards = () => p.evaluate(() => [...document.querySelectorAll('.lf-ex')].map((c) => ({ n: c.querySelector('.lf-ex-n').textContent, sets: c.querySelectorAll('.lf-set:not(.is-hd)').length || (c.querySelector('.lf-ex-dots') ? c.querySelector('.lf-ex-dots').children.length : 0), rec: !!c.querySelector('.lf-rcm'), coach: !!c.querySelector('.lf-aim:not(.lf-rcm)') })));
-    const cs = await cards();
-    const rdl = cs.filter((c) => c.n === 'Romanian deadlift')[0];
-    ok('the workout starts with the fitted sets: the deadlift has two, not three', rdl && rdl.sets === 2, rdl);
-    ok('the exercises the targets moved carry the Recommended line', cs.filter((c) => /deadlift|leg curls/i.test(c.n)).every((c) => c.rec), cs);
-    ok('and the ones they did not move do not', cs.filter((c) => /Hip thrusts|calf|crunches/i.test(c.n)).every((c) => !c.rec), cs);
-    /* the reason opens on a tap */
-    await p.evaluate(() => { const c = [...document.querySelectorAll('.lf-ex')].filter((x) => x.querySelector('.lf-rcm'))[0]; if (c.classList.contains('is-fold')) c.querySelector('.lf-ex-n').click(); });
-    await p.waitForTimeout(500);
-    await p.evaluate(() => document.querySelector('.lf-rcm-w').click()); await p.waitForTimeout(300);
-    const why = await p.evaluate(() => (document.querySelector('.lf-rcm-why:not([hidden])') || { textContent: '' }).textContent);
-    ok('tapping Recommended says where it comes from, in the target\'s own figures', /Your hamstrings target is 7 sets a week, so this goes from \d+ sets? to \d+/.test(why), why);
-    /* keep it */
-    const before = await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('lift.v1')).keep || null));
-    await p.evaluate(() => document.querySelector('.lf-rcm [data-k="keep"]').click()); await p.waitForTimeout(700);
-    const after = await p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).keep || null);
-    ok('keeping it writes the set count against the day', before === 'null' && after && Object.keys(after).length === 1 && after[Object.keys(after)[0]][0][1] === 2, after);
-    const cs2 = await cards();
-    ok('and the card goes back to the coach line', cs2.filter((c) => c.n === 'Romanian deadlift').every((c) => !c.rec), cs2);
+    const live = await p.evaluate(() => ({ cards: [...document.querySelectorAll('.lf-ex')].map((c) => c.querySelector('.lf-ex-n').textContent), rec: document.querySelectorAll('.lf-rcm').length, txt: /RECOMMENDED/.test(document.querySelector('.lf-session').textContent) }));
+    ok('and the workout has exactly those exercises, with no recommended row on any of them', live.cards.length === day.length && live.rec === 0 && !live.txt, { day: day.map((r) => r.n), live });
+    await p.keyboard.press('Escape'); await settle(p);
     await o.c.close();
-  }
-  /* kept sets are not changed again: the same day, started fresh, with the same target */
-  {
-    const o = await open({ focus: focus(BASE_TG.map((r) => (r[0] === 'Hamstrings' ? ['Hamstrings', 7] : r))), keep: { 'p-wed': [['rdl', 2]] } });
-    const ds = await days(o.page), rdl = rowsOf(ds).filter((r) => r.n === 'Romanian deadlift')[0];
-    ok('a kept exercise is shown as kept: two sets with no note', rdl && rdl.sets === 2 && !rdl.fit, rdl);
-    await o.c.close();
+    const tg = await open({});
+    await tg.page.click('.lf-bar [data-v="you"]'); await settle(tg.page);
+    await tg.page.getByText('Muscle targets', { exact: true }).first().click(); await tg.page.waitForTimeout(700);
+    ok('the muscle targets have no switch to fit your workouts to them', await tg.page.evaluate(() => !/Fit my workouts/.test([...document.querySelectorAll('.lf-sheet')].pop().textContent) && !document.querySelector('button[aria-label^="Fit my workouts"]')));
+    await tg.c.close();
   }
 
   /* ── A SWAP IS YOUR OWN CHOICE ── */
@@ -178,24 +103,6 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await o.c.close();
   }
 
-  /* ── ADDED EXERCISES ARE RECOMMENDED TOO, AND A KEEP ADDS THEM ── */
-  {
-    const o = await open({ focus: focus(BASE_TG.map((r) => (r[0] === 'Glutes' ? ['Glutes', 20] : r))) });
-    const p = o.page;
-    await p.click('.lf-bar [data-v="lib"]'); await settle(p);
-    await p.click('text=Your split'); await settle(p);
-    await p.locator('.lf-sheet').last().locator('.lf-li').nth(2).click(); await settle(p);
-    await p.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await p.waitForTimeout(900);
-    const names = await p.evaluate(() => [...document.querySelectorAll('.lf-ex')].map((c) => c.querySelector('.lf-ex-n').textContent));
-    const extra = await p.evaluate(() => { const c = [...document.querySelectorAll('.lf-ex')].filter((x) => x.querySelector('.lf-rcm')).pop(); return c ? c.querySelector('.lf-ex-n').textContent : ''; });
-    ok('the workout has the extra glutes exercise at its foot, recommended', extra && names.indexOf(extra) === names.length - 1 && names.length === 7, [names, extra]);
-    await p.evaluate(() => { const c = [...document.querySelectorAll('.lf-ex')].filter((x) => x.querySelector('.lf-rcm')).pop(); if (c.classList.contains('is-fold')) c.querySelector('.lf-ex-n').click(); });
-    await p.waitForTimeout(500);
-    await p.evaluate(() => [...document.querySelectorAll('.lf-ex')].filter((x) => x.querySelector('.lf-rcm')).pop().querySelector('[data-k="keep"]').click()); await p.waitForTimeout(700);
-    const keep = await p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).keep);
-    ok('keeping an added exercise puts it on that day for good', keep && Object.keys(keep).length === 1 && keep['p-wed'].length === 1 && keep['p-wed'][0][1] >= 2, keep);
-    await o.c.close();
-  }
 
   /* ── THE TWO NEW BARS ── */
   {
@@ -541,7 +448,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('the levels are named Beginner, Intermediate and Experienced', await p.evaluate(() => { const t = document.documentElement.innerHTML; return /Beginner/.test(t) && /Intermediate/.test(t) && /Experienced/.test(t); }));
     /* the target is not the programme */
     const w = await p.evaluate(() => { const V = window.__vv, a = V.lfVolWeek({ Chest: 12 }), b = V.lfVolWeek({ Chest: 20 }); return { lo: a.Chest, hi: b.Chest, tri: [a.Triceps, b.Triceps] }; });
-    ok('the programme is worked out separately from the target and moves with it: more chest asked of the week gives the chest more sets', w.hi.d > w.lo.d && w.lo.d >= 0, w);
+    ok('the programme is worked out separately from the target and never moves with it: asking more or less of the week leaves the chest\'s sets exactly as the programme has them', w.hi.d === w.lo.d && w.lo.d > 0 && w.hi.eff === w.lo.eff, w);
     ok('effective volume is direct plus half the indirect, once', Math.abs(w.hi.eff - (w.hi.d + w.hi.i * 0.5)) < 1e-9 && w.hi.i >= 0, w.hi);
     ok('and it leaves the saved targets alone while it works', await p.evaluate(() => { const V = window.__vv; const before = JSON.stringify(V.S.focus); V.lfVolWeek({ Chest: 3, Back: 3 }); return JSON.stringify(V.S.focus) === before; }));
     /* ── REGIONAL BALANCE: related muscles read against their own ranges, one line, nothing changed ── */
@@ -578,7 +485,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const sumBefore = await q.textContent('#lfVolSay'), cb = await rowOf('Chest'), hb = await rowOf('Hamstrings');
     await move('Chest', 10); await q.waitForTimeout(150);
     const ca = await rowOf('Chest'), ha = await rowOf('Hamstrings');
-    ok('moving a slider updates that muscle at once: its status, its text and the programme under it', ca.s !== cb.s && ca.t !== cb.t && ca.s === 'below' && ca.eff !== cb.eff, [cb, ca]);
+    ok('moving a slider updates that muscle at once: its status and its text, while the programme under it stays as written', ca.s !== cb.s && ca.t !== cb.t && ca.s === 'below' && ca.eff === cb.eff, [cb, ca]);
     ok('and the overall summary changes with it, without saving anything', (await q.textContent('#lfVolSay')) !== sumBefore && await q.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).focus.filter((f) => f.m === 'Chest')[0].lo) === 19);
     ok('muscles that were not touched keep their own assessment', ha.s === hb.s && ha.t === hb.t);
     await q.click('#lfZnSeg button >> nth=2'); await q.waitForTimeout(200);
@@ -623,48 +530,6 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await o.c.close();
   }
 
-  /* ── THE MACHINE BEHIND THE TARGETS: which exercise a muscle is offered, chosen from the whole week ── */
-  {
-    const c = await browser.newContext(PHONE);
-    await c.addInitScript(freeze('2026-10-30T18:00:00'));
-    await c.addInitScript(`try { localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul', xp: 'some' }))}); } catch (e) {} window.__lfNoIntro = 1;`);
-    const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
-    await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__mm={S:S,lfFitPick:lfFitPick,lfFitMap:lfFitMap,lfPat:lfPat,lfProg:lfProg,lfWithKeep:lfWithKeep,EX_HALF:EX_HALF,exById:exById};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
-    await p.goto(`${BASE}/lift/`); await p.waitForTimeout(700);
-    const pick = (m, day, week, o) => p.evaluate(([m, day, week, o]) => { const M = window.__mm; M.S.zn = o.zn === undefined ? 1 : o.zn; M.S.xp = o.xp || 'some'; const w = {}; const id = M.lfFitPick(m, day, week, w); return { id, p: id ? M.lfPat(id) : '', why: w }; }, [m, day, week, o || {}]);
-    /* 1: bench and incline are there, chest is short */
-    const t1 = await pick('Chest', [], ['bench', 'incdb']);
-    ok('with a flat press and an incline press already in the week, chest is offered a fly rather than another press', t1.p === 'chiso' && t1.why.iso && t1.why.comp, t1);
-    /* 7: several presses that overlap */
-    const t7 = await pick('Chest', [], ['bench', 'dbbench', 'mchest', 'incdb']);
-    ok('three flat presses already in the week: what is offered is not a fourth', t7.p !== 'hpush' && t7.id, t7);
-    const full = await pick('Calves', [], ['calfstand', 'calf', 'calfseat', 'smithcalf']);
-    ok('when every pattern is already covered, nothing is offered rather than a duplicate', full.id === '', full);
-    const gap = await pick('Hamstrings', [], ['seatcurl', 'lyingcurl']);
-    ok('a missing pattern is filled first: two leg curls and no hinge gets a hinge', gap.p === 'hinge' && gap.why.miss, gap);
-    /* 5: Maintain */
-    ok('Maintain offers no extra exercise at all', (await pick('Chest', [], ['bench'], { zn: 0 })).id === '');
-    /* 3: experience changes what is offered */
-    const nb = await pick('Chest', ['incdb', 'incmach'], ['bench', 'pecdeck'], { xp: 'new' }), ex = await pick('Chest', ['incdb', 'incmach'], ['bench', 'pecdeck'], { xp: 'adv' });
-    ok('a beginner is offered the simpler version of the same pattern, a machine before a barbell', nb.p === 'ipush' && !/barbell/i.test(nb.id + ' ' + nb.p) && nb.id !== ex.id && ex.id === 'inclbb', [nb, ex]);
-    /* 2: the week's indirect work counts */
-    const t2 = await p.evaluate(() => {
-      const M = window.__mm, P = M.lfProg(); let dir = 0, ind = 0;
-      P.days.forEach((d0) => { if (d0.choice) return; const d = M.lfWithKeep(d0); d.ex.forEach((id) => { const g = d.tg && d.tg[id], x = M.exById(id); if (!g || !x) return; if (x.m === 'Biceps') dir += g[0]; else if (M.EX_HALF[id] === 'Biceps') ind += g[0]; }); });
-      M.S.zn = 1;
-      const run = (lo) => { M.S.focus = [{ m: 'Biceps', lo, hi: lo, p: 0 }]; const f = M.lfFitMap(); let n = 0, ch = false; Object.keys(f.days).forEach((k) => Object.keys(f.days[k]).forEach((id) => { const r = f.days[k][id]; if (r.m === 'Biceps') { n += r.n; ch = ch || r.n !== r.was; } })); return { n, ch }; };
-      return { dir, ind, met: run(dir + Math.round(ind / 2)), low: run(dir) };
-    });
-    ok('rows and pulldowns count toward biceps: a target the week meets with them changes nothing', t2.ind > 0 && !t2.met.ch, t2);
-    ok('and a target equal to the direct sets alone is already beaten by the indirect half, so biceps work is trimmed rather than added', t2.low.ch && t2.low.n < t2.dir, t2);
-    /* 6: priority in Push takes a second exercise, Build one */
-    const t6 = await p.evaluate(() => { const M = window.__mm; const run = (zn, pri) => { M.S.zn = zn; M.S.focus = [{ m: 'Glutes', lo: 24, hi: 24, p: pri }]; const f = M.lfFitMap(); return [].concat(...Object.values(f.extra)).filter((x) => x.m === 'Glutes').map((x) => M.lfPat(x.id)); }; return { build: run(1, 1), push: run(2, 1), pushNo: run(2, 0) }; });
-    ok('in Push a priority muscle can be offered a second exercise, in a different pattern; Build and a non-priority get one', t6.push.length === 2 && new Set(t6.push).size === 2 && t6.build.length === 1 && t6.pushNo.length === 1, t6);
-    /* 8: something you add changes what is offered */
-    const t8 = await p.evaluate(() => { const M = window.__mm; M.S.zn = 1; M.S.focus = [{ m: 'Glutes', lo: 24, hi: 24, p: 0 }]; const a = [].concat(...Object.values(M.lfFitMap().extra)).map((x) => x.id); const d = M.lfProg().days.filter((x) => !x.choice)[0]; M.S.keep = { [d.id]: [[a[0], 3]] }; const b = [].concat(...Object.values(M.lfFitMap().extra)).map((x) => x.id); delete M.S.keep; return { a, b }; });
-    ok('an exercise you keep in the program is part of the week straight away: it is not offered again', t8.a.length && t8.b.indexOf(t8.a[0]) < 0, t8);
-    await c.close();
-  }
 
   /* ── THE REST ALERT DIES WITH THE WORKOUT, and a friend training is said and joinable ── */
   {
@@ -904,7 +769,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('snow comes down from above the top of the screen: eighteen flakes, fixed, taking no press, under the tab bar', snow && snow.n === 18 && snow.pos === 'fixed' && snow.pe === 'none' && snow.z < snow.bz && snow.name === 'lf-xm-fall' && parseFloat(snow.top) < 0 && snow.parentIsBody, snow);
     const decked = pr.tops;
     await on.page.click('.lf-bar [data-v="you"]'); await on.page.waitForTimeout(500);
-    await on.page.getByText('Appearance', { exact: true }).first().click(); await on.page.waitForTimeout(700);
+    await on.page.locator('#lfTheme').click(); await on.page.waitForTimeout(700);
     const sw = on.page.locator('button[aria-label="Christmas decorations"]');
     ok('Appearance has a Christmas decorations switch while it is December, on', await sw.count() === 1 && await sw.getAttribute('aria-checked') === 'true');
     await sw.click(); await on.page.waitForTimeout(600);
@@ -920,7 +785,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const off = await open({}, at); const q = await probe(off.page);
       if (at.startsWith('2026-12')) ok('NO CARD MOVES for them: every card on Home is exactly where it is without the lights', JSON.stringify(q.tops) === JSON.stringify(decked) && decked.length >= 4, { decked, plain: q.tops });
       ok('on ' + label + ' they are not there', !q.lights && !q.snow, q);
-      if (at.startsWith('2026-12')) { await off.page.click('.lf-bar [data-v="you"]'); await off.page.waitForTimeout(400); await off.page.getByText('Appearance', { exact: true }).first().click(); await off.page.waitForTimeout(600); ok('and the Appearance switch is not offered outside the month', await off.page.locator('button[aria-label="Christmas decorations"]').count() === 0); }
+      if (at.startsWith('2026-12')) { await off.page.click('.lf-bar [data-v="you"]'); await off.page.waitForTimeout(400); await off.page.locator('#lfTheme').click(); await off.page.waitForTimeout(600); ok('and the Appearance switch is not offered outside the month', await off.page.locator('button[aria-label="Christmas decorations"]').count() === 0); }
       await off.c.close();
     }
     for (const [at, label] of [['2026-12-01T09:00:00', 'the first'], ['2026-12-25T09:00:00', 'Christmas Day']]) {
@@ -1017,13 +882,13 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* THE COLOURS: six of them, they move, and a locked one says which sticker opens it */
     const col = await openX({ wo: [wo('2026-12-01', 'xm-x')] });
     await col.page.click('.lf-bar [data-v="you"]'); await col.page.waitForTimeout(500);
-    await col.page.getByText('Appearance', { exact: true }).first().click(); await col.page.waitForTimeout(700);
+    await col.page.locator('#lfTheme').click(); await col.page.waitForTimeout(700);
     await col.page.locator('#lfPal [data-t="lfThemes"]').click(); await col.page.waitForTimeout(600);
     const cs = await col.page.evaluate(() => { const th = document.getElementById('lfThemes'), segs = [...th.children].filter((i) => !i.classList.contains('lf-wh-nk')); return { n: segs.length, moving: segs.filter((i) => i.classList.contains('is-an')).length, names: segs.filter((i) => i.classList.contains('is-an')).map((i) => getComputedStyle(i).animationName), anim: segs.filter((i) => i.classList.contains('is-an')).every((i) => getComputedStyle(i).animationName !== 'none'), locked: segs.filter((i) => i.classList.contains('is-lock')).length }; });
     ok('the Earned bar carries six Christmas colours that sway, and five of them are still locked after one sticker', cs.moving === 6 && cs.anim && cs.locked >= 10, cs);
     await col.c.close();
     const cal = await openX({}, '2026-12-10T09:00:00', { reducedMotion: 'reduce' }); await cal.page.click('.lf-bar [data-v="you"]'); await cal.page.waitForTimeout(500);
-    await cal.page.getByText('Appearance', { exact: true }).first().click(); await cal.page.waitForTimeout(700); await cal.page.locator('#lfPal [data-t="lfThemes"]').click(); await cal.page.waitForTimeout(500);
+    await cal.page.locator('#lfTheme').click(); await cal.page.waitForTimeout(700); await cal.page.locator('#lfPal [data-t="lfThemes"]').click(); await cal.page.waitForTimeout(500);
     ok('and under Reduce Motion they stand still', await cal.page.evaluate(() => [...document.querySelectorAll('#lfThemes > i.is-an')].every((i) => getComputedStyle(i).animationName === 'none')));
     await cal.c.close();
     /* AFTER A WORKOUT: the new sticker on the summary, snow over it, and the snowman cheers when it closes */
@@ -1069,6 +934,38 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const fr = await eqs.page.evaluate(() => { const T = window.__xt; return { ok: T.frStickers({ sk: [['tree', '2026-12-01'], ['nope', '2026-12-01'], ['gift', 'bad']] }).map((x) => x.id), many: T.frStickers({ sk: [['tree', '2026-12-01'], ['bell', '2026-12-02'], ['star', '2026-12-03'], ['hat', '2026-12-04']] }).length }; });
     ok('a friend\'s record shows the stickers it knows, with a real date, three at most', fr.ok.join() === 'tree' && fr.many === 3, fr);
     await eqs.c.close();
+    /* EVERYONE STARTS ON DARK: with nothing stored the face is dark even on a phone set to light; a choice made in Appearance is kept */
+    const face = async (stored, scheme) => { const o = await openX({}, '2026-10-30T09:00:00', Object.assign({ colorScheme: scheme }, stored ? { init: `try { localStorage.setItem('lift.mode.v1', '${stored}'); } catch (e) {}` } : {})); const r = await o.page.evaluate(() => ({ mode: document.documentElement.getAttribute('data-mode'), bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() })); await o.c.close(); return r; };
+    const fNone = await face(null, 'light'), fNoneD = await face(null, 'dark'), fLight = await face('light', 'dark'), fAuto = await face('auto', 'light'), fAutoD = await face('auto', 'dark'), fBad = await face('sepia', 'light');
+    ok('with nothing stored the app is dark, even on a phone set to light', fNone.mode === 'dark' && fNone.bg === '#000000' && fNoneD.mode === 'dark', { fNone, fNoneD });
+    ok('a stored Light is kept, and a stored Auto still follows the phone', fLight.mode === 'light' && fAuto.mode === 'light' && fAutoD.mode === 'dark', { fLight, fAuto, fAutoD });
+    ok('and a stored value the app does not know falls back to dark', fBad.mode === 'dark', fBad);
+    /* A NEW COLOUR IS MARKED NEW: on its segment, on the Earned tab, on the Colour heading and on the Appearance row, with one Clear new, and the mark goes when you press the colour. People who already held colours are not shown them all as new. */
+    const seenOther = {}; for (let h = 1200; h < 1240; h++) if (h !== 1210) seenOther['th:' + h] = 1; seenOther['th:1299'] = 1; /* three sessions also earn a badge colour; mark every colour but Holly seen so Holly is the one new one */
+    const colSeed = { wo: [wo('2026-12-01', 'xm-x'), wo('2026-12-02', 'xm-x'), wo('2026-12-03', 'xm-x')], nk: seenOther, nkth: true };
+    const nc = await openX(colSeed, '2026-12-10T09:00:00');
+    await nc.page.click('.lf-bar [data-v="you"]'); await nc.page.waitForTimeout(500);
+    const rowNew = await nc.page.evaluate(() => { const r = document.querySelector('#lfTheme'); return !!(r && r.querySelector('.lf-nkp')); });
+    ok('the Appearance row is marked New while a colour is new', rowNew);
+    await nc.page.locator('#lfTheme').click(); await nc.page.waitForTimeout(700);
+    await nc.page.locator('#lfPal [data-t="lfThemes"]').click(); await nc.page.waitForTimeout(600);
+    const before = await nc.page.evaluate(() => ({ segs: [...document.querySelectorAll('#lfThemes > i.is-new')].length, tab: !!document.querySelector('#lfPal [data-t="lfThemes"] .lf-nkp'), head: !!document.querySelector('#lfColFold .lf-cap .lf-nkp'), clear: [...document.querySelectorAll('.lf-nkc')].some((b) => /Clear new/.test(b.textContent)), dot: (() => { const s = document.querySelector('#lfThemes > i.is-new'); return s ? getComputedStyle(s, '::after').content : ''; })() }));
+    ok('Holly, earned by the Christmas Tree sticker, is the one new colour: a dot on its segment, a New on the Earned tab and on the Colour heading, and a Clear new', before.segs === 1 && before.tab && before.head && before.clear && before.dot !== 'none' && before.dot !== 'normal', before);
+    await nc.page.locator('#lfThemes > i.is-new').click(); await nc.page.waitForTimeout(500);
+    const after = await nc.page.evaluate(() => ({ segs: document.querySelectorAll('#lfThemes > i.is-new').length, tab: !!document.querySelector('#lfPal [data-t="lfThemes"] .lf-nkp'), head: !!document.querySelector('#lfColFold .lf-cap .lf-nkp'), clear: [...document.querySelectorAll('.lf-nkc')].some((b) => /Clear new/.test(b.textContent)), seen: !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210'] }));
+    ok('pressing the colour wears it and takes its New away everywhere on the page, and remembers it', after.segs === 0 && !after.tab && !after.head && !after.clear && after.seen, after);
+    await nc.c.close();
+    const nb = await openX({ wo: colSeed.wo, nk: {} }, '2026-12-10T09:00:00');
+    const base = await nb.page.evaluate(() => ({ nk: !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210'], flag: JSON.parse(localStorage.getItem('lift.v1')).nkth === true }));
+    ok('someone who already held a colour is not shown it as new: it is marked seen once, with a flag', base.nk && base.flag, base);
+    await nb.c.close();
+    const nk2 = await openX({ wo: colSeed.wo, nk: {}, nkth: true }, '2026-12-10T09:00:00');
+    await nk2.page.click('.lf-bar [data-v="you"]'); await nk2.page.waitForTimeout(500);
+    await nk2.page.locator('#lfTheme').click(); await nk2.page.waitForTimeout(700);
+    await nk2.page.locator('#lfPal [data-t="lfThemes"]').click(); await nk2.page.waitForTimeout(500);
+    await nk2.page.locator('.lf-nkc', { hasText: 'Clear new' }).first().click(); await nk2.page.waitForTimeout(500);
+    ok('Clear new takes every new colour mark off at once', await nk2.page.evaluate(() => document.querySelectorAll('#lfThemes > i.is-new').length === 0 && !document.querySelector('#lfPal [data-t="lfThemes"] .lf-nkp') && !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210']));
+    await nk2.c.close();
     /* the holiday title is in the picker under its own heading */
     const tt = await openX(rich, '2026-10-30T18:00:00'); await tt.page.click('.lf-bar [data-v="you"]'); await tt.page.waitForTimeout(500);
     const jl = await tt.page.evaluate(() => { const T = window.__xt, e = T.lfTitleEl('jolly'); document.body.appendChild(e); const cs = getComputedStyle(e.querySelector('em')), g = T.RK_TC.filter((x) => x[0] === 'xm')[0]; const r = { text: e.textContent, cls: e.className, an: cs.animationName, head: g && g[1], ids: g && g[3].join() }; e.remove(); return r; });

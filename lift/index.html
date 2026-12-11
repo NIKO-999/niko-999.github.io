@@ -17,9 +17,9 @@
 <link rel="preload" href="../arc/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin />
 <script>
 /* The face is chosen before anything paints: stored as auto, light or
-   dark, and auto follows the phone. */
+   dark, and auto follows the phone. EVERYONE STARTS ON DARK: with nothing stored it is dark, whatever the phone is set to; Auto and Light are choices you make in Appearance and are kept. */
 (function () {
-  var m = 'auto'; try { m = localStorage.getItem('lift.mode.v1') || 'auto'; } catch (e) {}
+  var m = 'dark'; try { m = localStorage.getItem('lift.mode.v1') || 'dark'; } catch (e) {}
   var dark = m === 'dark' || (m !== 'light' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
   document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
 })();
@@ -499,7 +499,6 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-rcm > * { display: inline-block; vertical-align: middle; }
 .lf-rcm b { font-size: 9.5px; font-weight: 700; letter-spacing: .06em; margin-right: 7px; }
 .lf-rcm .lf-aim-s { margin-right: 4px; }
-.lf-rcm-t { margin-right: 7px; }
 .lf-ex.is-2l .lf-tg { margin-top: 3px; }
 .lf-rcm-b { position: relative; background: none; border: 0; padding: 0; margin-right: 9px; font: inherit; font-size: 9.5px; font-weight: 700; color: var(--dim); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .lf-rcm > .lf-rcm-b { display: inline-block; margin: 0; }
@@ -511,12 +510,6 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-sp-c .lf-li-t b { white-space: normal; overflow: visible; text-overflow: clip; display: block; }
 .lf-sp-c .lf-li-t { display: block; width: 100%; }
 .lf-sp-mk { display: block; background: none; border: 0; padding: 0; margin-top: -2px; min-height: 30px; text-align: left; font: inherit; font-size: 11px; font-weight: 700; color: var(--log); white-space: nowrap; cursor: pointer; }
-.lf-rcm-w { position: relative; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; }
-.lf-rcm-w b::after { content: '\203a'; display: inline-block; margin-left: 4px; color: var(--dim); transition: transform .2s; }
-.lf-rcm-w[aria-expanded="true"] b::after { transform: rotate(90deg); }
-.lf-rcm-w::before { content: ''; position: absolute; inset: -12px -6px; }
-.lf-rcm > .lf-rcm-why { display: block; margin: 3px 0 0; font-size: 11px; font-weight: 500; color: var(--dim); line-height: 1.4; }
-.lf-rcm > .lf-rcm-why[hidden] { display: none; }
 .lf-rcm-b::before { content: ''; position: absolute; inset: -12px -5px; }
 .lf-li.is-off { opacity: .5; }
 .lf-orig-h { color: var(--log); }
@@ -1086,7 +1079,9 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-neu-b[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
 .lf-wheel:focus-visible, .lf-neub:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .lf-neub.is-pal { display: flex; background: none; box-shadow: none; }
-.lf-neub.is-pal > i:not(.lf-wh-nk) { flex: 1 1 0; min-width: 0; }
+.lf-neub.is-pal > i:not(.lf-wh-nk) { flex: 1 1 0; min-width: 0; position: relative; }
+/* NEW: a small lit dot at the top of a colour you have earned and not looked at yet */
+.lf-neub.is-pal > i.is-new::after { content: ''; position: absolute; top: 3px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.45), 0 0 7px 1px rgba(255,255,255,.75); }
 .lf-neub.is-pal > i:first-child { border-radius: 14px 0 0 14px; }
 .lf-neub.is-pal > i:nth-last-child(2) { border-radius: 0 14px 14px 0; }
 .lf-neub.is-pal > i.is-lock { position: relative; filter: grayscale(.85) brightness(.55); }
@@ -1538,7 +1533,6 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-bq-x::before { content: ''; position: absolute; inset: -9px; }
 .lf-bq-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .lf-bnone { margin: 18px 2px; font-size: 13px; color: var(--dim); }
-.lf-fit { display: block; margin-top: 2px; font-style: normal; font-size: 11px; font-weight: 600; color: var(--log); }
 .lf-bshow.lf-fit-sw { justify-content: space-between; margin: 0 0 12px; padding: 0 2px; font-size: 13px; }
 .lf-bdg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 8px; margin-top: 14px; }
 .lf-bdi { display: grid; justify-items: center; gap: 6px; text-align: center; min-width: 0; }
@@ -3630,6 +3624,8 @@ function lfClean(o) {
   d.bwGoal = num(o.bwGoal);
   /* Health insights have been allowed on this phone */
   if (o.hkr === true) d.hkr = true;
+  /* the colours you already held when the New mark for colours arrived were marked seen, once */
+  if (o.nkth === true) d.nkth = true;
   /* CHRISTMAS: the switch that puts the lights and the snow away */
   if (o.xmOff === true) d.xmOff = true;
   /* STICKERS ON YOUR PROFILE: up to three, in place of your equipped medals (putting one up takes the medals down, and a medal takes the stickers down) */
@@ -3667,7 +3663,7 @@ function lfClean(o) {
   /* what you wear (a title, a flair, a frame) and what has been celebrated */
   ['ti', 'fl', 'fm'].forEach(function (k) { if (typeof o[k] === 'string' && /^[a-z0-9]{2,10}$/.test(o[k])) d[k] = o[k]; });
   /* NEW MARKS: what has been looked at (or was already yours when marks began), by kind and id */
-  if (o.nk && typeof o.nk === 'object') { d.nk = {}; Object.keys(o.nk).slice(0, 2000).forEach(function (k) { if (/^(b|ti|fl|fm|m|sk):[A-Za-z0-9_-]{1,40}$/.test(k)) d.nk[k] = 1; }); }
+  if (o.nk && typeof o.nk === 'object') { d.nk = {}; Object.keys(o.nk).slice(0, 2000).forEach(function (k) { if (/^(b|ti|fl|fm|m|sk|th):[A-Za-z0-9_-]{1,40}$/.test(k)) d.nk[k] = 1; }); }
   if (typeof o.slay === 'string' && /^\d{4}-\d\d-\d\d$/.test(o.slay)) d.slay = o.slay;
   if (o.tgd && typeof o.tgd === 'object' && /^\d{4}-\d\d-\d\d$/.test(String(o.tgd.w))) {
     var tgm = {}; Object.keys(o.tgd.m && typeof o.tgd.m === 'object' ? o.tgd.m : {}).slice(0, 40).forEach(function (k) { if (/^[A-Za-z ]{2,24}$/.test(k)) tgm[k] = 1; });
@@ -5613,55 +5609,8 @@ var sessSheet = null, tick = null, lfPopAt = '', lfPbWas = {};
    card, and never by a stray press on a routine: the flag is set by the one
    button that asks, and spent by the start it allows. */
 var lfAgainOk = 0;
-/* THE SETS FOLLOW THE TARGETS. A muscle's weekly target decides how many sets its exercises get in the program: the program is counted per muscle, and where a muscle is over its target the sets come off its exercises, where it is under they go on. A target that is a range leaves a program that already sits inside it alone. Nothing is ever written to the program: it is worked out when a workout starts and when a day is looked at, so putting a target back puts the program back. */
-/* ═══════════ WHAT EACH EXERCISE IS ═══════════
-   The machine behind the targets. Every built-in exercise has a movement pattern, so the fitting can see what a week already covers before it reaches for anything new: whether chest has a flat press, an incline press and a fly, whether hamstrings have a hinge and a curl. The compound flag on each exercise says compound or isolation. An exercise you made yourself is read off its name, and one the name says nothing about is left unclassified rather than guessed at. Nothing here is shown on the targets screen: it decides which exercise a workout is offered, and why. */
-var LF_PAT = {};
-[['hpush', 'bench dbbench mchest decline dips pushup'], ['ipush', 'incdb incmach inclbb smithinc'], ['chiso', 'pecdeck cfly cablecross dbfly lowfly'],
- ['vpull', 'pullup latpd pullupbw chinup cgpd ngpd wgpd sapd'], ['hpull', 'csrow seatrow sarow bbrow dbrow tbar sealrow mrow'], ['latiso', 'straight pullover cpullover'], ['traps', 'shrug rackpull'],
- ['vpush', 'mshp ohp dbshp arnold seatshp'], ['latr', 'cablat latraise mlat uprow'], ['front', 'frontr'], ['rear', 'rdfly facepull revpec'],
- ['curl', 'incurl curl preacher bbcurl'], ['hammer', 'hammer ropeham cabham'],
- ['pushdown', 'tripush ropepush sapush kickback ropeext'], ['ohext', 'triover ohcable ohdb triext'], ['skull', 'skull ezskull'], ['tpress', 'cgbench dipmach'],
- ['squat', 'hack squat pendulum frontsq smithsq beltsq gobletsq vsquat heelsmith legpress lunge stepup'], ['kext', 'legext sissy spanish'],
- ['hinge', 'rdl deadlift sldl dbrdl goodam slrdl'], ['kflex', 'seatcurl lyingcurl stdcurl nordic'],
- ['hipext', 'hipthrust glutebr cablekb'], ['gsquat', 'bss revlunge elevlunge cablestep'], ['abd', 'abduct cableabd'], ['add', 'adduct copen'],
- ['gastroc', 'calfstand calf smithcalf donkey'], ['soleus', 'calfseat'], ['dorsi', 'tibraise'],
- ['flex', 'cablecrunch hlr hkr'], ['antiext', 'abwheel deadbug'], ['antirot', 'farmer'], ['erect', 'backext revhyper']].forEach(function (r) { r[1].split(' ').forEach(function (id) { LF_PAT[id] = r[0]; }); });
-var LF_PAT_RX = [['chiso', /fly|crossover|pec deck/i], ['ipush', /incline/i], ['hpush', /bench|chest press|push-?up|dip/i], ['vpull', /pull ?down|pull-?up|chin/i], ['hpull', /\brow/i], ['latr', /lateral/i], ['rear', /rear|face ?pull|reverse pec/i], ['vpush', /shoulder press|overhead press|arnold|military/i],
-  ['hammer', /hammer/i], ['curl', /curl/i], ['ohext', /overhead.*ext/i], ['pushdown', /pushdown|kickback/i], ['skull', /skull/i], ['kext', /leg ext/i], ['kflex', /leg curl|nordic/i], ['hinge', /deadlift|rdl|good ?morning|hinge/i],
-  ['hipext', /thrust|bridge|kickback/i], ['abd', /abduct/i], ['add', /adduct|copenhagen/i], ['squat', /squat|leg press|lunge|step-?up/i], ['soleus', /seated calf/i], ['gastroc', /calf/i], ['erect', /back ext|hyper/i], ['flex', /crunch|leg raise|knee raise/i]];
-function lfPat(id) { if (LF_PAT[id]) return LF_PAT[id]; var x = exById(id); if (!x) return ''; for (var i = 0; i < LF_PAT_RX.length; i++) if (LF_PAT_RX[i][1].test(x.n)) return LF_PAT_RX[i][0]; return ''; }
-/* the patterns that make up full coverage of a muscle, most basic first */
-var LF_COVER = { Chest: ['hpush', 'ipush', 'chiso'], Back: ['vpull', 'hpull', 'latiso'], Shoulders: ['vpush', 'latr'], 'Rear delts': ['rear'], Biceps: ['curl', 'hammer'], Triceps: ['pushdown', 'ohext', 'skull'], Quads: ['squat', 'kext'], Hamstrings: ['hinge', 'kflex'], Glutes: ['hipext', 'gsquat', 'abd'], Calves: ['gastroc', 'soleus'], Abs: ['flex', 'antiext'], 'Lower back': ['erect'], Legs: ['add'] };
-var LF_PAT_N = { hpush: 'a flat press', ipush: 'an incline press', chiso: 'a chest fly', vpull: 'a pulldown or pull-up', hpull: 'a row', latiso: 'a lat isolation', traps: 'trap work', vpush: 'an overhead press', latr: 'a lateral raise', front: 'a front raise', rear: 'rear-delt work', curl: 'a curl', hammer: 'a hammer curl', pushdown: 'a pushdown', ohext: 'an overhead extension', skull: 'a skull crusher', tpress: 'a close-grip press', squat: 'a squat or press', kext: 'a leg extension', hinge: 'a hip hinge', kflex: 'a leg curl', hipext: 'a hip thrust or bridge', gsquat: 'a single-leg squat', abd: 'abduction', add: 'adduction', gastroc: 'a standing calf raise', soleus: 'a seated calf raise', dorsi: 'a tibialis raise', flex: 'a crunch or leg raise', antiext: 'an ab wheel or dead bug', antirot: 'a carry', erect: 'a back extension' };
-var LF_ISO_P = { chiso: 1, latiso: 1, latr: 1, front: 1, rear: 1, curl: 1, hammer: 1, pushdown: 1, ohext: 1, skull: 1, kext: 1, kflex: 1, abd: 1, add: 1, gastroc: 1, soleus: 1, dorsi: 1, flex: 1, antiext: 1, erect: 1, traps: 1 };
 /* a beginner is offered the simpler version of a pattern first: a machine or a cable before a barbell */
 var LF_HARD = /barbell|deadlift|good morning|front squat|nordic|seal row|t-bar|weighted pull|sissy|pendulum|rack pull/i;
-/* WHICH EXERCISE A MUSCLE IS OFFERED, chosen from the whole week rather than the day. It looks at every exercise in the program for that muscle and its pattern, then:
-   a pattern the muscle has no exercise for at all comes first, and if the muscle already has its compound work the missing ISOLATION comes before another compound (bench and incline already there, chest short: a fly, not a third press);
-   with every pattern covered, it takes the one least covered, and never one already done twice in the week, because a third flat press adds overlap rather than anything new;
-   inside the pattern, what you have done before comes first, and a beginner gets the simpler version.
-   It returns nothing rather than a duplicate, and nothing in Maintain, where extra exercises are exactly what that mode avoids. */
-function lfFitPick(m, dayEx, weekEx, why) {
-  if (S.zn === 0) return '';
-  var cov = LF_COVER[m]; if (!cov) return '';
-  var cnt = {}, hasComp = false;
-  weekEx.forEach(function (id) { var x = exById(id); if (!x || lfEffM(x) !== m) return; var p = lfPat(id); if (p) cnt[p] = (cnt[p] || 0) + 1; if (x.c) hasComp = true; });
-  var miss = cov.filter(function (p) { return !cnt[p]; });
-  if (miss.length) miss.sort(function (a, b) { var ia = LF_ISO_P[a] ? 1 : 0, ib = LF_ISO_P[b] ? 1 : 0; return hasComp ? ib - ia || cov.indexOf(a) - cov.indexOf(b) : ia - ib || cov.indexOf(a) - cov.indexOf(b); });
-  var order = miss.length ? miss : cov.filter(function (p) { return (cnt[p] || 0) < 2; }).sort(function (a, b) { return (cnt[a] || 0) - (cnt[b] || 0); });
-  var seen = {}; S.wo.forEach(function (w) { w.x.forEach(function (e) { if (e.sets && e.sets.length) seen[e.id] = (seen[e.id] || 0) + 1; }); });
-  for (var i = 0; i < order.length; i++) {
-    var p = order[i], c = EXERCISES.concat(S.ex || []).filter(function (x) { return lfEffM(x) === m && lfPat(x.id) === p && dayEx.indexOf(x.id) < 0 && weekEx.indexOf(x.id) < 0; });
-    if (!c.length) continue;
-    c.sort(function (a, b) { return (seen[b.id] || 0) - (seen[a.id] || 0) || (S.xp === 'new' ? (LF_HARD.test(a.n) ? 1 : 0) - (LF_HARD.test(b.n) ? 1 : 0) : 0); });
-    if (why) { why.p = p; why.miss = !!miss.length; why.iso = !!LF_ISO_P[p]; why.comp = hasComp; }
-    return c[0].id;
-  }
-  return '';
-}
-var LF_FITCAP = 6, LF_FITEXTRA = 4;
-function lfFitOn() { return S.fit !== false; }
 /* WHAT YOU KEPT: a recommended exercise you chose to keep joins that day for good, like any other exercise in it. */
 function lfWithKeep(d) {
   var ks = S.keep && S.keep[d.id]; if (!ks || !ks.length || d.choice) return d;
@@ -5671,68 +5620,10 @@ function lfWithKeep(d) {
   ks.forEach(function (k) { if (!exById(k[0])) return; if (o.ex.indexOf(k[0]) < 0) { o.ex.push(k[0]); o.tg[k[0]] = [k[1], 10, 15]; } else if (o.tg[k[0]]) o.tg[k[0]] = [k[1]].concat(o.tg[k[0]].slice(1)); o.pin[k[0]] = 1; });
   o.kept = 1; return o;
 }
-function lfFitMap() {
-  var P = lfProg(), rows = {}, tgt = {}, out = {}, ex = {};
-  S.focus.forEach(function (f) { tgt[f.m] = f; });
-  P.days.forEach(function (d0) { if (d0.choice) return; var d = lfWithKeep(d0); d.ex.forEach(function (id) { var x = exById(id), g = d.tg && d.tg[id]; if (!x || !g || g[3] === 'rounds' || !(g[0] > 0)) return; (rows[lfEffM(x)] = rows[lfEffM(x)] || []).push({ d: d.id, id: id, n: g[0], pin: !!(d.pin && d.pin[id]) }); }); });
-  /* THE WHOLE WEEK, NOT THE DAY: a target is effective sets, the way the bars count them, so the half a row gives the biceps or a press gives the triceps is already part of what the muscle gets, wherever in the week it happens. Only what is still missing is asked of the muscle's own exercises; a muscle that already has enough is left alone. */
-  var indW = {}, weekEx = [];
-  P.days.forEach(function (d0) { if (d0.choice) return; var d = lfWithKeep(d0); d.ex.forEach(function (id) { weekEx.push(id); var g = d.tg && d.tg[id], x = exById(id); if (!g || g[3] === 'rounds' || !(g[0] > 0) || !x) return; lfHalfOf(id).forEach(function (h) { indW[h] = (indW[h] || 0) + g[0]; }); }); });
-  Object.keys(rows).forEach(function (m) {
-    var f = tgt[m]; if (!f || !(f.lo >= 0)) return;
-    var half = (indW[m] || 0) / 2, tot = rows[m].reduce(function (a, r) { return a + r.n; }, 0), eff = tot + half, wantE = eff < f.lo ? f.lo : eff > f.hi ? f.hi : eff, want = Math.max(0, Math.round(wantE - half));
-    if (want === tot || !tot) return;
-    /* an exercise you kept in the program stays as you kept it; the others move round it */
-    var pinS = 0, freeS = 0; rows[m].forEach(function (r) { if (r.pin) pinS += r.n; else freeS += r.n; });
-    if (freeS <= 0) return;
-    var k = Math.max(0, want - pinS) / freeS, acc = 0, prev = 0, spill = {};
-    /* a muscle that is cut far enough loses exercises: the ones the sets run out before reach */
-    rows[m].forEach(function (r) {
-      if (r.pin) return;
-      acc += r.n * k; var now = Math.round(acc), give = now - prev; prev = now;
-      /* never one set of anything: an exercise that would be left with one keeps two */
-      if (give === 1) give = 2;
-      if (give > LF_FITCAP) { spill[r.d] = (spill[r.d] || 0) + give - LF_FITCAP; give = LF_FITCAP; }
-      (out[r.d] = out[r.d] || {})[r.id] = { was: r.n, n: give, m: m };
-    });
-    /* one set over the cap stays on its exercise: a one-set extra exercise is not worth starting */
-    Object.keys(spill).forEach(function (d) { if (spill[d] < 2) { Object.keys(out[d] || {}).some(function (id) { var r = out[d][id]; if (r.m === m && r.n === LF_FITCAP) { r.n += spill[d]; return true; } }); delete spill[d]; } });
-    /* what a day's exercises cannot hold becomes one more exercise for that muscle, at the end of the day that already trains it most */
-    var day = '', most = 0; Object.keys(spill).forEach(function (d) { if (spill[d] > most) { most = spill[d]; day = d; } });
-    /* the sets that are left go to an exercise chosen from the week's coverage; in Push a priority muscle can take a second one for the rest, in a different pattern again */
-    if (day) {
-      var dd = P.days.filter(function (x) { return x.id === day; })[0], dayEx = dd ? lfWithKeep(dd).ex.slice() : [], left = most, room = S.zn === 2 && f.p ? 2 : 1, wk = weekEx.slice();
-      while (left >= 2 && room-- > 0) {
-        var why = {}, id = lfFitPick(m, dayEx, wk, why); if (!id) break;
-        var n = Math.min(LF_FITEXTRA, left); (ex[day] = ex[day] || []).push({ id: id, n: n, m: m, why: why }); dayEx.push(id); wk.push(id); left -= n;
-      }
-    }
-  });
-  return { days: out, extra: ex };
-}
-/* a routine as the targets want it done: the same routine with the sets moved, and what changed written on it */
-function lfFit(rt) {
-  if (!rt || rt.choice || rt.fit || rt.kept) return rt;
-  var base = lfWithKeep(rt);
-  if (!lfFitOn() || !base.tg) return base;
-  var map = lfFitMap(), m = map.days[rt.id], xs = map.extra[rt.id];
-  if (!m && !xs) return base;
-  var o = {}; Object.keys(base).forEach(function (k) { o[k] = base[k]; });
-  o.tg = {}; Object.keys(base.tg).forEach(function (k) { o.tg[k] = base.tg[k]; }); o.ex = base.ex.slice(); o.fit = {}; o.drops = [];
-  Object.keys(m || {}).forEach(function (id) {
-    var g = base.tg[id], r = m[id]; if (!g) return;
-    if (r.n <= 0) { o.ex = o.ex.filter(function (q) { return q !== id; }); delete o.tg[id]; o.drops.push({ id: id, was: r.was, m: r.m }); return; }
-    o.tg[id] = [r.n].concat(g.slice(1)); if (r.n !== r.was) o.fit[id] = { was: r.was, n: r.n, m: r.m };
-  });
-  (xs || []).forEach(function (x) { if (o.ex.indexOf(x.id) >= 0) return; o.ex.push(x.id); o.tg[x.id] = [x.n, 10, 15]; o.fit[x.id] = { was: 0, n: x.n, m: x.m, extra: 1, why: x.why || null }; });
-  return o;
-}
-/* AN EXERCISE THE TARGETS ADDED is recommended, never imposed: it can be swapped for another, or kept so it is part of this day from now on. */
-function lfFitKeep(e) {
-  var day = act && act.rt; if (!day || !e.fit) return;
-  var was = JSON.stringify(S.keep || {}); S.keep = S.keep || {}; var kid = e.from || e.id; /* a swapped exercise keeps its place in the program under the exercise it stands in for, which the swap already maps */ S.keep[day] = (S.keep[day] || []).filter(function (q) { return q[0] !== kid; }); S.keep[day].push([kid, Math.max(1, e.fit.n)]);
-  delete e.fit; lfSaveAct(); lfSave(); lfPaintSession();
-  lfToast(exName(e.id) + ' is in your program now', function () { S.keep = JSON.parse(was); if (!Object.keys(S.keep).length) delete S.keep; lfSave(); lfRender(); });
+/* A DAY AS YOU WROTE IT, plus what you kept in it. The program is never reshaped to your muscle targets: no sets moved, no exercise dropped, none added. That was tried (it was called Fit my workouts to these and marked what it changed as Recommended) and taken out, because it was confusing and people can judge their own week. */
+function lfKept(rt) {
+  if (!rt || rt.choice || rt.kept) return rt;
+  return lfWithKeep(rt);
 }
 function lfSwapKept(e) { return !!(act && act.rt && e.from && S.sw && S.sw[act.rt] && S.sw[act.rt][e.from] === e.id); }
 function lfSwapKeep(e) {
@@ -5741,28 +5632,14 @@ function lfSwapKeep(e) {
   lfSave(); lfPaintSession();
   lfToast(exName(e.id) + ' is in your program now', function () { S.sw = JSON.parse(was); if (!Object.keys(S.sw).length) delete S.sw; lfSave(); lfRender(); });
 }
-/* WHERE A RECOMMENDATION COMES FROM, said in a sentence: the target, and what it did to this exercise */
-function lfRecWhy(e) {
-  var m = String(e.fit.m).toLowerCase(), f = null;
-  S.focus.forEach(function (q) { if (q.m === e.fit.m) f = q; });
-  var tg = f ? (f.lo === f.hi ? f.lo : f.lo + '\u2013' + f.hi) + ' sets a week' : 'its weekly target';
-  var s = function (n) { return n + (n === 1 ? ' set' : ' sets'); };
-  /* SHORT: one line, behind a tap. What the week was missing, and how many sets. */
-  if (e.fit.extra) { var w = e.fit.why, pn = w && LF_PAT_N[w.p]; return (pn && w.miss ? 'Your week has no ' + pn.replace(/^an? /, '') + ' for ' + m + '. ' : 'For your ' + m + ' target of ' + tg + '. ') + s(e.fit.n) + '.'; }
-  return 'Your ' + m + ' target is ' + tg + ', so this goes from ' + s(e.fit.was) + ' to ' + e.fit.n + '.';
-}
-function lfRecEl(e, swap) {
-  var r = el('<div class="lf-rcm"><svg class="lf-aim-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18 14l.8 2.200L21 17l-2.200.8L18 20l-.8-2.200L15 17l2.200-.8z"/></svg><button type="button" class="lf-rcm-w" aria-expanded="false"><b></b></button><span class="lf-rcm-t"></span><button type="button" class="lf-rcm-b" data-k="keep">Keep in program</button><div class="lf-rcm-why" hidden></div></div>');
-  $('b', r).textContent = 'RECOMMENDED';
-  if (!swap) { var rw = $('.lf-rcm-w', r), ry = $('.lf-rcm-why', r); ry.textContent = lfRecWhy(e); rw.addEventListener('click', function () { var o = ry.hidden; lfDrawer(ry, o); rw.setAttribute('aria-expanded', o ? 'true' : 'false'); }); }
-  if (swap) { r.classList.add('is-sw'); $('.lf-rcm-w', r).remove(); $('.lf-rcm-t', r).remove(); $('.lf-rcm-why', r).remove(); }
-  if (!swap) $('.lf-rcm-t', r).textContent = '–';
-  $('[data-k="keep"]', r).addEventListener('click', function () { if (swap) lfSwapKeep(e); else lfFitKeep(e); });
+/* THE ROW UNDER A SWAPPED EXERCISE: one line that offers to keep the swap in the program. It says nothing about targets and recommends nothing. */
+function lfSwapEl(e) {
+  var r = el('<div class="lf-rcm is-sw"><svg class="lf-aim-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18 14l.8 2.200L21 17l-2.200.8L18 20l-.8-2.200L15 17l2.200-.8z"/></svg><button type="button" class="lf-rcm-b" data-k="keep">Keep in program</button></div>');
+  $('[data-k="keep"]', r).addEventListener('click', function () { lfSwapKeep(e); });
   return r;
 }
-function lfFitTxt(f) { var m = String(f.m).toLowerCase(); return f.extra ? 'added for your ' + m + ' target' : f.n + ' instead of ' + f.was + ', your ' + m + ' target'; }
 function lfStart(rt) {
-  rt = lfFit(rt);
+  rt = lfKept(rt);
   /* ONE WORKOUT A DAY: a press on another session after you have trained
      must not stack a second one over it. Delete today's first. */
   var nToday = act ? 0 : woOn(ymd(today())).length;
@@ -5785,7 +5662,6 @@ function lfStart(rt) {
       if (lp && lp.length && lp.length <= tg[0] && lp.every(function (q) { return q && q.r >= tg[2]; }) && !lfStalled(id, tg[2])) { tg = [tg[0] + 1, tg[1], tg[2]].concat(tg[3] ? [tg[3]] : []); xs = 1; }
     }
     lfAddEx(id, tg);
-    if (rt.fit && rt.fit[id0]) act.x[act.x.length - 1].fit = rt.fit[id0];
     if (xs) act.x[act.x.length - 1].xs = 1;
     if (id !== id0) act.x[act.x.length - 1].from = id0;
   });
@@ -5919,7 +5795,7 @@ function lfVolWeek(vals) {
   try {
     if (vals) S.focus.forEach(function (f) { if (vals[f.m] !== undefined) { f.lo = vals[f.m]; f.hi = vals[f.m]; } });
     P.days.forEach(function (d0) {
-      if (d0.choice) return; var d = lfFit(d0);
+      if (d0.choice) return; var d = lfKept(d0);
       d.ex.forEach(function (id) {
         var g = d.tg && d.tg[id], x = exById(id); if (!g || !x || g[3] === 'rounds' || !(g[0] > 0)) return;
         var em = lfEffM(x), o = out[em] = out[em] || { d: 0, i: 0 }; o.d += g[0];
@@ -6102,10 +5978,6 @@ function lfZonesSheet(fresh) {
     inp.addEventListener('input', function () { var v = +inp.value; tch[m] = 1; if (v === zVal(m, zn)) delete ed[m]; else ed[m] = v; refresh(); });
     rows[m] = { el: r, zone: $('.zo', r), fill: $('.fi', r), dot: $('.dt', r), inp: inp }; $('#lfZnRows', b).appendChild(r);
   });
-  var fr = el('<div class="lf-bshow lf-fit-sw"><span>Fit my workouts to these</span><button type="button" class="lf-tgl" role="switch" aria-label="Fit my workouts to my muscle targets"><i></i></button></div>'), fb = $('button', fr);
-  fb.dataset.k = 'fit'; fb.setAttribute('aria-checked', lfFitOn() ? 'true' : 'false');
-  fb.addEventListener('click', function () { if (lfFitOn()) S.fit = false; else delete S.fit; lfSave(); fb.setAttribute('aria-checked', lfFitOn() ? 'true' : 'false'); lfRender(); });
-  $('.lf-zn-bs', b).insertAdjacentElement('afterend', fr);
   var s = lfSheet({ title: 'Muscle targets', body: b, foot: [save, back, more] }); s.foot.classList.add('is-wrap');
   back.addEventListener('click', function () { ed = {}; tch = {}; zoned = true; refresh(); });
   $('#lfZnBasis', b).addEventListener('click', function () { s.close(true); lfZBasis(function () { lfZonesSheet(true); }); });
@@ -6707,9 +6579,8 @@ function lfPaintSessionNow() {
       aimEl.innerHTML = '<i class="lf-aim-k">Deload</i><span></span>'; $('span', aimEl).textContent = 'Try ' + fmtW(aimF.w) + ' × ' + aimF.r;
     }
     if (!aim.note) $('.lf-aim', card).remove();
-    /* a swap is your own choice, so only an exercise as the targets made it is recommended */ var recOn = !!(e.fit && !e.from && lfFitOn() && act && act.rt);
     var swOn = !!(e.from && act && act.rt && !lfSwapKept(e));
-    if (recOn || swOn) { var ca = $('.lf-aim', card), rc = lfRecEl(e, swOn); if (ca) ca.remove(); $('.lf-tg', card).insertAdjacentElement('afterend', rc); }
+    if (swOn) { var ca = $('.lf-aim', card), rc = lfSwapEl(e); if (ca) ca.remove(); $('.lf-tg', card).insertAdjacentElement('afterend', rc); }
     else if (!$('.lf-aim', card)) { /* no coach line */ }
     else if (!aim.sets.length) { $('.lf-aim', card).classList.add('is-info'); $('.lf-aim', card).disabled = true; }
     else $('.lf-aim', card).addEventListener('click', function () {
@@ -8458,7 +8329,7 @@ function lfUnswap(rt, id, swd, day) {
   });
 }
 function lfDaySpec(rt) {
-  rt = lfFit(rt);
+  rt = lfKept(rt);
   var b = el('<div><p class="lf-lab" style="margin:0 0 6px"></p><div class="lf-list"></div></div>');
   $('p', b).textContent = DOW_LONG[rt.dow] + ' · ' + rt.sp;
   var tip = DAY_TIPS[rt.id];
@@ -8481,14 +8352,8 @@ function lfDaySpec(rt) {
     if (swd) $('b', li).style.color = 'var(--log)';
     $('span', li).textContent = rs.rir + ' · rest ' + lfRestTxt(rs) + (last ? ' · last ' + fmtWS(last[0].w) + '×' + last[0].r : '');
     $('.lf-li-r', li).textContent = lfTgTxt(t);
-    if (rt.fit && rt.fit[id]) { var fn = el('<em class="lf-fit"></em>'); fn.textContent = lfFitTxt(rt.fit[id]); $('.lf-li-t', li).appendChild(fn); }
     /* a swapped slot is the only place the swap can be undone: its name is in the accent, and pressing it offers the way back */
     li.addEventListener('click', function () { if (swd) lfUnswap(rt, id, swd, s); else lfExSheet(id); });
-    $('.lf-list', b).appendChild(li);
-  });
-  (rt.drops || []).forEach(function (d) {
-    var li = el('<div class="lf-li is-off"><div class="lf-li-t"><b></b><span></span></div><span class="lf-li-r lf-num">off</span></div>');
-    $('b', li).textContent = exName(d.id); $('span', li).textContent = 'Off for now, your ' + String(d.m).toLowerCase() + ' target';
     $('.lf-list', b).appendChild(li);
   });
   var go = el('<button type="button" class="lf-btn is-log is-full"></button>');
@@ -9694,11 +9559,22 @@ function lfThemeBody() {
     var themeItems = ths.map(function (q) {
       var hv = q[0], t = q[1], ok = lfThemeOk(hv), bd0 = t.b && BADGE[t.b];
       var stk0 = t.x && t.x !== '*' ? LF_STK.filter(function (z) { return z[0] === t.x; })[0] : null;
-      return { v: hv, bg: lfThGrad(t, 90), an: !!t.an, lock: !ok, say: ok ? t.n : t.x === '*' ? 'Collect every Christmas sticker to wear ' + t.n : stk0 ? 'Earn the ' + stk0[1] + ' sticker to wear ' + t.n : 'Earn ' + (bd0 ? bd0.n : 'its badge') + ' to wear ' + t.n };
+      return { v: hv, nk: 'th:' + hv, bg: lfThGrad(t, 90), an: !!t.an, lock: !ok, say: ok ? t.n : t.x === '*' ? 'Collect every Christmas sticker to wear ' + t.n : stk0 ? 'Earn the ' + stk0[1] + ' sticker to wear ' + t.n : 'Earn ' + (bd0 ? bd0.n : 'its badge') + ' to wear ' + t.n };
     });
     var palBars = [];
+    var newKeys = function () { return lfNkColKeys().filter(function (k) { return !lfNk(k); }); };
+    var tabEl = $('#lfPal [data-t="lfThemes"]', c), headEl = $('#lfColFold .lf-cap', c), clearBox = null;
+    var paintNew = function () {
+      var n = newKeys().length;
+      $$('#lfThemes > i', c).forEach(function (sg, i) { var it = themeItems[i]; sg.classList.toggle('is-new', !!(it && !it.lock && !lfNk(it.nk))); });
+      [tabEl, headEl].forEach(function (host) { if (!host) return; var old = $('.lf-nkp', host); if (old) old.remove(); if (n) { var pl = lfNkPill(); pl.classList.add('is-row'); host.appendChild(pl); } });
+      if (clearBox) { clearBox.remove(); clearBox = null; }
+      var cb2 = n ? lfNkClearBtn(newKeys, function () { paintNew(); lfNkRefresh(); }) : null;
+      if (cb2) { clearBox = el('<div class="lf-bopts is-one"><div class="lf-bl"></div></div>'); $('.lf-bl', clearBox).appendChild(cb2); $('#lfPal', c).insertAdjacentElement('afterend', clearBox); }
+    };
+    var seen = function (it) { if (it && it.nk && !it.lock && !lfNk(it.nk)) { lfNkSet(it.nk); paintNew(); lfNkRefresh(); } };
     function colBar(bar, items) {
-      items.forEach(function (it) { var sg0 = el('<i></i>'); if (it.an) { sg0.style.backgroundImage = it.bg; sg0.classList.add('is-an'); } else sg0.style.background = it.bg; if (it.lock) sg0.classList.add('is-lock'); bar.appendChild(sg0); });
+      items.forEach(function (it) { var sg0 = el('<i></i>'); if (it.an) { sg0.style.backgroundImage = it.bg; sg0.classList.add('is-an'); } else sg0.style.background = it.bg; if (it.lock) sg0.classList.add('is-lock'); if (it.nk && !it.lock && !lfNk(it.nk)) sg0.classList.add('is-new'); bar.appendChild(sg0); });
       bar.appendChild(el('<i class="lf-wh-nk"></i>'));
       bar.setAttribute('aria-valuemin', 0); bar.setAttribute('aria-valuemax', Math.max(0, items.length - 1)); bar._items = items; palBars.push(bar);
       var at = function (e) { var b = bar.getBoundingClientRect(); return Math.max(0, Math.min(items.length - 1, Math.floor((e.clientX - b.left) / b.width * items.length))); };
@@ -9709,7 +9585,7 @@ function lfThemeBody() {
       bar.addEventListener('pointerup', function () {
         if (!down) return; down = false; var it = items[last]; if (!it) return;
         if (it.lock) { lfToast(it.say); show(lfAccent()); return; }
-        buzz(8); lfAccentSet(it.v, true); show(it.v); lfRender();
+        buzz(8); lfAccentSet(it.v, true); seen(it); show(it.v); lfRender();
       });
       bar.addEventListener('pointercancel', function () { down = false; show(lfAccent()); });
       bar.addEventListener('keydown', function (e) {
@@ -9719,6 +9595,7 @@ function lfThemeBody() {
       });
     }
     colBar($('#lfShades', c), shadeItems); colBar($('#lfSpecial', c), specialItems); colBar($('#lfThemes', c), themeItems);
+    paintNew();
     /* ONE PALETTE AT A TIME: Colours, Shades and Earned are three tabs over one grid, so the sheet is one screen rather than three lists. It opens on the tab holding the colour you are wearing, so its ring is never hidden. */
     var pal = $('#lfPal', c), cur0 = lfAccent();
     function tab(id) {
@@ -9739,7 +9616,7 @@ function lfThemeBody() {
       wh.setAttribute('aria-valuenow', Math.round(a)); wh.setAttribute('aria-valuetext', lfAccName(hu));
       rs.disabled = hu === null; lfFadeTo(rs, hu !== null);
     }
-    function pick(hu, keep) { lfAccentSet(hu, keep); show(hu); }
+    function pick(hu, keep) { lfAccentSet(hu, keep); var ni = themeItems.filter(function (q) { return q.v === hu; })[0]; if (ni) seen(ni); show(hu); }
     /* the top bar is the hues, left to right; the one under it is the neutrals */
     var hueAt = function (e) { var b = wh.getBoundingClientRect(), f = (e.clientX - b.left - 14) / Math.max(1, b.width - 28); return Math.max(0, Math.min(359.99, f * 360)); };
     var neuAt = function (e) { var b = nb.getBoundingClientRect(); return 1000 + Math.max(0, Math.min(NN - 1, Math.floor((e.clientX - b.left) / b.width * NN))); };
@@ -15786,7 +15663,9 @@ function lfCoinView(x, earnedNow) {
 function lfNk(k) { return !!(S.nk && S.nk[k]); }
 function lfNkSet(k) { if (!S.nk) S.nk = {}; if (S.nk[k]) return; S.nk[k] = 1; lfSave(); }
 function lfNkPill() { var i = el('<i class="lf-nkp" aria-hidden="true">New</i>'); return i; }
-function lfNkCosKeys() { return lfRkAll(lfRkCtx()).filter(function (x) { return LF_FM_ON || x.indexOf('fm:') !== 0; }); }
+/* A NEW COLOUR is an earned one you have not looked at yet: it is marked New on its segment, on the Earned tab, on the Colour heading and on the Appearance row, and the mark goes the moment you press it. */
+function lfNkColKeys() { var out = []; THEMES.forEach(function (t, i) { if (lfThemeOk(1200 + i)) out.push('th:' + (1200 + i)); }); if (lfOwner() && lfThemeOk(1299)) out.push('th:1299'); return out; }
+function lfNkCosKeys() { return lfRkAll(lfRkCtx()).filter(function (x) { return LF_FM_ON || x.indexOf('fm:') !== 0; }).concat(lfNkColKeys()); }
 function lfNkBadgeCount() { return lfBadges().filter(function (x) { return x.d && !lfNk('b:' + x.b.id); }).length; }
 /* CLEAR NEW: one press takes the mark off every new one on THIS page (badges, or titles, or flairs, or frames), and only this page. Drawn only while there is something new. */
 function lfNkClearBtn(keys, after) {
@@ -15998,7 +15877,7 @@ function lfBadgeItem(x) {
 }
 
 /* ═══════════ APPEARANCE ═══════════ */
-function lfMode() { var m = 'auto'; try { m = localStorage.getItem('lift.mode.v1') || 'auto'; } catch (e) {} return ['auto', 'light', 'dark'].indexOf(m) >= 0 ? m : 'auto'; }
+function lfMode() { var m = 'dark'; try { m = localStorage.getItem('lift.mode.v1') || 'dark'; } catch (e) {} return ['auto', 'light', 'dark'].indexOf(m) >= 0 ? m : 'dark'; }
 /* THE ACCENT, as a hue. Absent is lime, the app's own, and then nothing
    is written over the stylesheet at all. A hue is turned into the five
    tokens the accent is spent through, per face: the fill, the ink on it
@@ -16313,7 +16192,8 @@ setInterval(function () { if (act && !sessSheet) lfTick(); }, 1000);
    announcements: whatever was won before is counted as seen, quietly. */
 if (!S.mseen) { S.mseen = lfMsNow(); lfSave(); }
 /* MARKS BEGIN HERE: everything already earned is counted as seen, so only what comes after wears New */
-if (!S.nk) { S.nk = {}; lfBadges().forEach(function (x) { if (x.d) S.nk['b:' + x.b.id] = 1; }); lfNkCosKeys().forEach(function (k) { S.nk[k] = 1; }); lfSave(); }
+if (!S.nk) { S.nk = {}; lfBadges().forEach(function (x) { if (x.d) S.nk['b:' + x.b.id] = 1; }); lfNkCosKeys().forEach(function (k) { S.nk[k] = 1; }); S.nkth = true; lfSave(); }
+else if (!S.nkth) { lfNkColKeys().forEach(function (k) { S.nk[k] = 1; }); S.nkth = true; lfSave(); }
 if (!S.bseen) { S.bseen = { v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, v10: 1 }; var bsN = 0; lfBadges().concat(lfMedals()).forEach(function (x) { if (x.d) { S.bseen[x.b.id] = 1; bsN++; } }); if (bsN) lfSave(); }
 /* AND THE SAME FOR BADGES A LATER BUILD ADDED: the week goal and the four
    target badges arrived after people had already earned them, and a goal
