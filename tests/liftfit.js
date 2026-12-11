@@ -794,14 +794,19 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* FINISH ASKS WHEN SETS ARE LEFT: the join above left a workout open with unticked sets */
     await p.waitForTimeout(600);
     /* Finish is in the header menu now, not at the foot of the list */
-    ok('the list ends with no Finish or Discard button, and the header menu carries both', await p.evaluate(() => !document.querySelector('.lf-ss-end') && !document.querySelector('#lfFinish')) && await p.locator('#lfEndMenu').count() === 1);
-    await p.click('#lfEndMenu'); await p.waitForTimeout(300);
-    ok('the menu offers Finish workout and Discard workout', await p.evaluate(() => [...document.querySelectorAll('#lfExMenu .lf-xm-i')].map((x) => x.textContent).join('|') === 'Finish workout|Discard workout'));
-    await p.click('#lfExMenu .lf-xm-i >> nth=0'); await p.waitForTimeout(500);
-    const asked = await p.evaluate(() => ({ txt: [...document.querySelectorAll('.lf-sheet')].pop().textContent, still: !!window.__ft.act }));
-    ok('Finish with sets unticked asks first, says how many, and has not finished', /Finish this workout\?/.test(asked.txt) && /3 sets are not ticked/.test(asked.txt) && asked.still, asked);
+    ok('the list ends with no Finish or Discard button, and the header has a Finish pill with a word on it and no dots', await p.evaluate(() => !document.querySelector('.lf-ss-end') && !document.querySelector('#lfFinish') && !document.querySelector('#lfEndMenu') && !document.querySelector('.lf-ss-more') && document.querySelector('#lfFinHd').textContent.trim() === 'Finish'));
+    const fit = await p.evaluate(() => { const f = document.querySelector('#lfFinHd').getBoundingClientRect(), nm = document.querySelector('.lf-ss-name').getBoundingClientRect(), hd = document.querySelector('.lf-ss-hd').getBoundingClientRect(), cards = [...document.querySelectorAll('.lf-session .lf-sh-bd > *')].map((x) => x.getBoundingClientRect()).filter((r) => r.width > 200), tm = document.querySelector('#lfClock').getBoundingClientRect(); const right = Math.max.apply(null, cards.map((r) => r.right)); return { fTop: f.top, fH: f.height, fMid: f.top + f.height / 2, nMid: nm.top + nm.height / 2, tMid: tm.top + tm.height / 2, fRight: f.right, cardsRight: right, nameW: nm.width, hdRight: hd.right, sw: document.documentElement.scrollWidth, iw: innerWidth }; });
+    ok('the pill is centred on the header row with the name and the clock, and ends exactly where the cards below end', Math.abs(fit.fMid - fit.nMid) <= 1 && Math.abs(fit.fMid - fit.tMid) <= 1.5 && Math.abs(fit.fRight - fit.cardsRight) <= 1.5 && fit.fH >= 24 && fit.fH <= 28, fit);
+    ok('and the name keeps room beside it, with nothing scrolling sideways', fit.nameW >= 80 && fit.sw <= fit.iw, fit);
+    await p.click('#lfFinHd'); await p.waitForTimeout(400);
+    const endSheet = await p.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(); return { txt: sh.textContent, btns: [...sh.querySelectorAll('button')].map((b) => b.textContent.trim()).filter(Boolean) }; });
+    ok('the pill opens one sheet with Finish, Keep going and Discard workout, and says how many sets are not ticked', /Finish this workout\?/.test(endSheet.txt) && /3 sets are not ticked/.test(endSheet.txt) && ['Keep going', 'Finish', 'Discard workout'].every((x) => endSheet.btns.indexOf(x) >= 0) && await p.evaluate(() => !!window.__ft.act), endSheet);
+    await p.getByRole('button', { name: 'Discard workout', exact: true }).click(); await p.waitForTimeout(500);
+    ok('Discard asks again before anything goes, and Keep it leaves the workout', await p.evaluate(() => /Discard this workout\?/.test([...document.querySelectorAll('.lf-sheet')].pop().textContent) && !!window.__ft.act));
     await p.getByRole('button', { name: 'Keep it', exact: true }).click(); await p.waitForTimeout(500);
-    ok('Keep it leaves the workout going', await p.evaluate(() => !!window.__ft.act));
+    await p.click('#lfFinHd'); await p.waitForTimeout(400);
+    await p.getByRole('button', { name: 'Keep going', exact: true }).click(); await p.waitForTimeout(500);
+    ok('Keep going puts the sheet away and leaves the workout going', await p.evaluate(() => !!window.__ft.act && !document.querySelector('.lf-sheet.is-up:not(.lf-session)')));
     await p.evaluate(() => { const T = window.__ft; T.act.x.forEach((e) => e.sets.forEach((q) => { q.w = 50; q.r = 8; q.ok = 1; })); T.lfTick(); });
     await p.waitForTimeout(500);
     await p.click('#lfFinishBar'); await p.waitForTimeout(900);
