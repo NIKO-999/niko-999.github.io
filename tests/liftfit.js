@@ -1213,6 +1213,15 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await ok1.c.close();
   }
 
+  /* ── PROGRESS SITS UNDER THE WEEK'S TARGETS on Home ── */
+  {
+    const lift = (id, d, kg) => { const s0 = new Date(2026, 9, d, 9).getTime(); return { id, d: '2026-10-' + String(d).padStart(2, '0'), s: s0, e: s0 + 45 * 60000, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: kg, r: 8 }, { w: kg, r: 8 }] }] }; };
+    const op = await open({ goal: 3, wo: [lift('p1', 5, 50), lift('p2', 12, 52), lift('p3', 19, 54), lift('p4', 26, 56), lift('p5', 28, 57)] }, '2026-10-30T18:00:00');
+    const ord = await op.page.evaluate(() => { const k = [...document.querySelector('#lfHome').children], at = (id) => k.findIndex((e) => e.id === id), R = (e) => e.getBoundingClientRect(); const legs = document.querySelector('#lfLegs'), pv = document.querySelector('#lfPvCard'); return { legs: at('lfLegs'), pv: at('lfPvCard'), stat: k.findIndex((e) => e.classList.contains('lf-row')), under: !!legs && !!pv && R(legs).bottom <= R(pv).top + 0.5, last: k.findIndex((e) => e.querySelector && e.querySelector('#lfVol')), order: k.map((e) => e.id || (e.classList.contains('lf-row') ? 'row' : e.className.split(' ')[1] || e.tagName)).join('>') }; });
+    ok('Progress comes under the week\'s targets and before the volume and reps row', ord.legs >= 0 && ord.pv === ord.legs + 1 && ord.under && ord.last > ord.pv, ord);
+    await op.c.close();
+  }
+
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

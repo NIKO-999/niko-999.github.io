@@ -5037,9 +5037,10 @@ function lfRenderHome() {
   root.appendChild(lfProgCard());
   /* THE HOME SCREEN IS NEVER COLLAPSIBLE: everything is on it, and it is made roomier rather than shorter. Each card is larger, so a screen holds fewer of them and none of it reads as a wall. */
   root.appendChild(lfStatRow());
-  var pvc = lfPvCard(); if (pvc) root.appendChild(pvc);
   /* NO SETS UNTIL THERE IS A SPLIT: a first install has nothing to count against, so the weekly targets only appear once the first split is made */
   if (!lfNew()) root.appendChild(lfLegCard());
+  /* PROGRESS SITS UNDER THE WEEK'S TARGETS: what you are lifting comes after what you are aiming at this week */
+  var pvc = lfPvCard(); if (pvc) root.appendChild(pvc);
   var r = el('<div class="lf-row"></div>'); r.appendChild(lfVolCard()); r.appendChild(lfWeekCard()); setTimeout(lfWeekDone, 0);
   root.appendChild(r);
   lfTagFit();
