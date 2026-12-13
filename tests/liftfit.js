@@ -1083,31 +1083,23 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await hx.c.close();
   }
 
-  /* ── THE THIRTY DAYS AND THE TAGS LIVE IN THE WEEKLY CARD: one card for how you are doing ── */
+  /* ── THE WEEKLY CARD IS THE EARNED TAGS AND THE WEEK: the thirty days are not on Home, the Calendar tab has them ── */
   {
     const mk = (n, i) => { const s = new Date(2026, 9, n, 9).getTime(); return { id: 'f' + i, d: '2026-10-' + String(n).padStart(2, '0'), s, e: s + 45 * 60000, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }; };
     const o = await open({ goal: 1, wo: [mk(28, 0), mk(29, 1), mk(30, 2)] }, '2026-10-30T18:00:00');
     const p = o.page;
     const f = await p.evaluate(() => {
       const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
-      const card = document.querySelector('#lfPgCard'), tags = document.querySelector('#lfTags'), pgr = document.querySelector('#lfPgr'), grid = document.querySelector('#lfGrid');
-      const cells = [...grid.querySelectorAll('.lf-day')], k = R(card);
+      const card = document.querySelector('#lfPgCard'), tags = document.querySelector('#lfTags'), pgr = document.querySelector('#lfPgr');
       return {
-        alone: document.querySelectorAll('#lfHome > #lfGrid').length, cards: document.querySelectorAll('#lfHome > .lf-pgc').length,
-        inside: !!card && card.contains(tags) && card.contains(pgr) && card.contains(grid),
+        strip: document.querySelectorAll('#lfGrid, #lfHome .lf-days, #lfHome .lf-day').length, cards: document.querySelectorAll('#lfHome > .lf-pgc').length,
+        inside: !!card && card.contains(tags) && card.contains(pgr), parts: card ? card.children.length : 0,
         tagText: tags ? [...tags.children].map((x) => x.textContent) : [], tagBg: tags ? getComputedStyle(tags.firstChild).backgroundColor : '',
-        above: tags ? R(tags).b <= R(pgr).t + 0.5 : false, order: pgr && grid ? R(pgr).b <= R(grid).t + 0.5 : false,
-        cells: cells.length, rows: new Set(cells.map((c) => Math.round(R(c).t))).size, inCard: cells.every((c) => R(c).l >= k.l - 0.5 && R(c).r <= k.r + 0.5),
-        num: grid.querySelector('.lf-num').textContent, today: cells[cells.length - 1].classList.contains('is-now') && cells[cells.length - 1].classList.contains('is-on'),
-        tagsBare: tags ? [...tags.children].every((x) => getComputedStyle(x).paddingLeft === '0px') : false,
+        above: tags ? R(tags).b <= R(pgr).t + 0.5 : false, tagsBare: tags ? [...tags.children].every((x) => getComputedStyle(x).paddingLeft === '0px') : false,
       };
     });
-    ok('the 30 days are no longer a card of their own: they are inside the weekly card', f.alone === 0 && f.cards === 1 && f.inside, f);
+    ok('the 30 days are gone from Home: the weekly card is only the earned tags and the week', f.strip === 0 && f.cards === 1 && f.inside && f.parts === 2, f);
     ok('the earned tags sit at the top of that card as a plain caption line, above the week, with no chip behind them', f.above && f.tagText.join('|') === 'Week goal hit|3-day streak' && f.tagBg === 'rgba(0, 0, 0, 0)' && f.tagsBare, f);
-    ok('the week comes first and the thirty days under it, as one row of thirty inside the card, today lit and the count beside them', f.order && f.cells === 30 && f.rows === 1 && f.inCard && f.num === '3' && f.today, f);
-    await p.click('#lfGrid'); await settle(p);
-    ok('pressing the strip opens the calendar', await p.evaluate(() => (document.querySelector('.lf-bar [data-v="cal"]') || {}).getAttribute('aria-current') === 'page'));
-    await p.click('.lf-bar [data-v="home"]'); await settle(p);
     await p.click('#lfPgr'); await settle(p);
     ok('and pressing the week still opens the goal sheet', await p.locator('#lfGsDays').count() === 1);
     await o.c.close();
@@ -1134,8 +1126,6 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const hl = await o4.page.evaluate(() => { const ic = [...document.querySelectorAll('.lf-sheet .lf-ts-r .lf-ts-ic')]; return { n: ic.length, round: ic.every((x) => getComputedStyle(x).borderTopLeftRadius === '50%' && x.tagName === 'SPAN' && x.querySelector('svg') && getComputedStyle(x.querySelector('svg')).animationName === 'none'), name: new Set(ic.map((x) => getComputedStyle(x).animationName)).size === 1 && getComputedStyle(ic[0]).animationName !== 'none', stagger: new Set(ic.map((x) => getComputedStyle(x).animationDelay)).size === ic.length }; });
     ok('in the sheet each icon sits in a round tile that breathes a halo, one row after the next', hl.n === 4 && hl.round && hl.name && hl.stagger, hl);
     await o4.page.keyboard.press('Escape'); await settle(o4.page);
-    /* and the 30 days count only the days you trained: no rest days in the number */
-    ok('the thirty days print only how many days you trained, with no rest count beside it', await o4.page.evaluate(() => /^\d+$/.test(document.querySelector('#lfGrid .lf-num').textContent.trim())));
     await o4.c.close();
     /* THE CARD BREATHES TOO, in the same small way, and takes no more room for it */
     const pc = await open({ goal: 1, wo: [mk(28, 0), mk(29, 1), mk(30, 2)] }, '2026-10-30T18:00:00');
@@ -1148,7 +1138,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await rm.c.close();
     /* a day with nothing earned has no caption line at all */
     const o2 = await open({ goal: 3, wo: [mk(20, 0)] }, '2026-10-30T18:00:00');
-    ok('with nothing earned there is no caption line, only the week and the strip', await o2.page.evaluate(() => !document.querySelector('#lfTags') && !!document.querySelector('#lfPgCard #lfGrid')));
+    ok('with nothing earned there is no caption line, only the week', await o2.page.evaluate(() => !document.querySelector('#lfTags') && !!document.querySelector('#lfPgCard #lfPgr') && document.querySelector('#lfPgCard').children.length === 1));
     await o2.c.close();
   }
 

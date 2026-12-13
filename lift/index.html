@@ -388,13 +388,6 @@ svg { display: block; }
 @keyframes lf-tsPulse { 0%, 100% { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 0 9px color-mix(in srgb, var(--ink) 30%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .lf-ts-ic, .lf-pgc-tags .lf-tag::before { animation: none; } }
 .lf-pgc .lf-pgr { padding: 0; }
-.lf-pgd { display: block; width: 100%; margin-top: 14px; padding: 0; background: none; color: inherit; font: inherit; text-align: left; }
-.lf-pgd-t { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13px; color: var(--dim); }
-.lf-pgd-t b { color: var(--ink); font-weight: 600; }
-.lf-days.is-strip { grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; margin-top: 0; }
-.lf-days.is-strip .lf-day { height: 12px; border-radius: 3px; }
-.lf-days.is-strip .lf-day.is-now { border-width: 1.5px; }
-.lf-days.is-strip .lf-day .lf-ic, .lf-days.is-strip .lf-day .lf-fzi { display: none; }
 .lf-title-box {
   display: inline-block; margin: 4px 0 4px; padding: 2px 0; border: 0; text-align: left;
   border-radius: 6px; font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1;
@@ -4503,13 +4496,13 @@ function lfProgCard() {
   for (var j = 0; j < 7; j++) { var dk = ymd(addDays(mon, j)), dv = el('<div><i></i>' + 'MTWTFSS'[j] + '</div>'); if (woOn(dk).length) dv.classList.add('is-on'); else if (lfFz(dk)) { dv.classList.add('is-fz'); dv.innerHTML = '<i>' + lfFzI() + '</i>' + 'MTWTFSS'[j]; } else if (dk === tk) dv.classList.add('is-now'); $('.lf-pgr-w', c).appendChild(dv); }
   c.setAttribute('aria-label', 'Weekly goal' + (goal ? ', ' + Math.min(done, goal) + ' of ' + goal + ' workouts this week' + (frz ? ', ' + frz + ' frozen' : '') : '') + '. Change goal');
   c.addEventListener('click', function () { lfGoalSheet(); });
-  /* ONE CARD FOR HOW YOU ARE DOING: the tags you have earned as a caption line, this week, and the last thirty days as a thin strip. The thirty days were a card of their own and the Calendar tab already has them in full, so they are folded in rather than drawn twice. A card is a div and the two parts are its own buttons, because a button inside a button is invalid and collapses to one press: the week opens the goal, the strip opens the calendar. */
+  /* ONE CARD FOR HOW YOU ARE DOING: the tags you have earned as a caption line, and this week. The last thirty days are not drawn here: the Calendar tab has them in full, so Home carries one less thing. A card is a div and the week is its own button, because a button inside a button is invalid and collapses to one press. */
   var pc = el('<div class="lf-card lf-pgc" id="lfPgCard"></div>');
   var gt = lfTagsOf(['goal', 'streak', 'dstreak', 'bestwk']), all = gt.slice();
   /* THREE AT A TIME: a fourth does not fit side by side on a phone without cutting every word. When all four are earned the week goal is the one left out, because the ring directly under it already says it. */
   if (gt.length > 3) gt = gt.filter(function (x) { return x[0] !== 'goal'; }).slice(0, 3);
   if (gt.length) { var row = el('<button type="button" class="lf-pgc-tags" id="lfTags" aria-label="Everything you have earned"></button>'); gt.forEach(function (x, ix) { var g = lfTag(x); g.style.setProperty('--i', ix); g.dataset.full = x[1]; g.dataset.short = x[0] === 'goal' ? 'Goal hit' : x[0] === 'bestwk' ? 'Best week' : x[0] === 'streak' ? x[1].replace('-week', '-wk') : x[1]; row.appendChild(g); }); row.addEventListener('click', function () { lfTagsSheet(all); }); pc.appendChild(row); }
-  pc.appendChild(c); pc.appendChild(lfGridCard());
+  pc.appendChild(c);
   return pc;
 }
 /* EVERY TAG YOU HAVE EARNED, in full words and one to a row. The caption line shows three, so this is where the fourth is, and where the words are never shortened. */
@@ -5520,27 +5513,6 @@ function lfLegCard() {
   var cl = el('<div class="lf-hd lf-cd-wk"><span class="lf-lab">Cardio</span><span class="lf-lab lf-num"></span></div>');
   $('.lf-num', cl).textContent = cdm ? cdm + ' min this week' : 'none this week';
   c.appendChild(cl);
-  return c;
-}
-
-function lfGridCard() {
-  var t = today(), n = 0, on = {};
-  S.wo.forEach(function (w) { on[w.d] = 1; });
-  var c = el('<button type="button" class="lf-pgd lf-tap" id="lfGrid"><div class="lf-pgd-t"><span>Last 30 days</span><b class="lf-num"></b></div><div class="lf-days is-strip" aria-hidden="true"></div></button>');
-  var g = $('.lf-days', c);
-  for (var i = 29; i >= 0; i--) {
-    var d = ymd(addDays(t, -i)), x = el('<i class="lf-day"></i>');
-    if (on[d]) { x.classList.add('is-on'); n++; }
-    else if (lfFz(d)) { x.classList.add('is-fz'); x.innerHTML = lfFzI(); }
-    else if (S.rd[d]) { x.classList.add('is-rest'); x.innerHTML = IC.moon; }
-    if (i === 0) x.classList.add('is-now');
-    x.dataset.d = d;
-    g.appendChild(x);
-  }
-  /* JUST THE DAYS YOU TRAINED: a rest day is not counted here, the strip still shades it */
-  $('.lf-num', c).textContent = n;
-  c.setAttribute('aria-label', 'Trained ' + n + ' of the last 30 days. Open the calendar');
-  c.addEventListener('click', function () { lfGo('cal'); });
   return c;
 }
 

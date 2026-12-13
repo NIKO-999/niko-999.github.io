@@ -84,8 +84,8 @@ const freeze = (at) => `(() => {
   const legs = await page.$$eval('#lfLegs .lf-vr', (r) => r.map((x) => x.dataset.m + ':' + x.querySelector('em').textContent));
   ok('leg sets this week start at nought against the targets', legs.join() === 'Quads:0 / 16,Hamstrings:0 / 14,Calves:0 / 15,Glutes:0 / 6,Chest:0 / 16,Back:0 / 16,Shoulders:0 / 16,Triceps:0 / 10,Biceps:0 / 10,Abs:0 / 11,Rear delts:0 / 6', legs);
   ok('three stat tiles, each nought', (await page.$$eval('.lf-stat b', (b) => b.map((x) => x.textContent))).join() === '0,0,0');
-  const days = await page.$$eval('.lf-day', (d) => ({ n: d.length, now: d.filter((x) => x.classList.contains('is-now')).length, last: d[d.length - 1].dataset.d }));
-  ok('the last 30 days are thirty marks ending today', days.n === 30 && days.now === 1 && days.last === '2026-10-30', days);
+  const days = await page.$$eval('#lfHome .lf-day', (d) => d.length);
+  ok('Home carries no 30-day strip: the Calendar tab has the days', days === 0, days);
   const bar = await page.$$eval('.lf-bar button', (b) => b.map((x) => { const r = x.getBoundingClientRect(); return [r.width, r.height]; }));
   ok('five tabs, every one a 44px target', bar.length === 5 && bar.every(([w, h]) => w >= 44 && h >= 44), bar);
   ok('nothing scrolls sideways', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -272,13 +272,12 @@ const freeze = (at) => `(() => {
   ok('the bar is gone with the workout', await page.isHidden('#lfLive') && await page.evaluate(() => !localStorage.getItem('lift.active.v1')));
   const stats = await page.$$eval('.lf-stat b', (b) => b.map((x) => x.textContent));
   ok('the tiles count it: 1 workout, 3 sets, 1,260 kg', stats.join() === '1,3,1.3k', stats);
-  ok('today is lit in the 30 days', await page.$eval('.lf-day.is-now', (e) => e.classList.contains('is-on')));
   ok('this week\'s bars say 25 reps', (await page.textContent('#lfWeek .lf-big')).startsWith('25'));
   await page.click('#lfWeek'); await settle(page);
   ok('this week opens its own sheet: the reps, the week day by day, and eight weeks drawn', (await top(page).locator('.lf-hero').textContent()) === '25' && /reps this week/.test(await top(page).textContent()) && await top(page).locator('.lf-bars').count() === 1 && await top(page).locator('#lfRepsTrend .lf-vs-dot').count() === 8);
   await page.keyboard.press('Escape'); await settle(page);
   ok('the week\'s card totals the cardio', (await page.textContent('#lfLegs .lf-cd-wk .lf-num')) === '12 min this week');
-  await page.click('#lfGrid'); await settle(page);
+  await page.click('.lf-bar [data-v="cal"]'); await settle(page);
   await page.locator('.lf-cell.is-now').click(); await settle(page);
   ok('the workout sheet shows it, to read', (await top(page).locator('#lfWoCd > div').first().textContent()) === '12 min stairmaster' && await top(page).locator('#lfWoCd .lf-pill').count() === 0);
   /* it is changed in the editor, behind the pencil */
@@ -708,7 +707,6 @@ const freeze = (at) => `(() => {
     await top(page).locator('.lf-li', { hasText: 'Rest day' }).click(); await settle(page);
     ok('taking one makes today a rest day', (await page.textContent('#lfPick')).trim() === 'Rest day' && /Train anyway/.test(await page.textContent('#lfGo')) && (await store(page)).rd['2026-11-02'] === 1);
     ok('and a rest day asks nothing', await page.locator('#lfRec').count() === 0);
-    ok('the 30 days mark it as rest, not as a miss', await page.$eval('.lf-day.is-now', (e) => e.classList.contains('is-rest') && !e.classList.contains('is-on')));
     await page.click('#lfGo'); await settle(page);
     ok('train anyway takes it back', (await page.textContent('#lfPick')).trim() === 'Quad strength' && !(await store(page)).rd['2026-11-02']);
     await page.click('#lfPick'); await settle(page);
@@ -725,7 +723,6 @@ const freeze = (at) => `(() => {
     ok('the week names it a rest day', wr[0] && wr[1] === 'Rest day' && wr[2], wr);
     await page.click('#lfCal .lf-seg [data-m="month"]'); await settle(page);
     await page.click('.lf-bar [data-v="home"]'); await settle(page);
-    ok('the 30 days do not count it as a day you trained, and print no rest count', /^\d+$/.test((await page.textContent('#lfGrid .lf-num')).trim()));
     await page.click('.lf-bar [data-v="cal"]'); await settle(page);
     await page.click('.lf-bar [data-v="home"]'); await settle(page);
     await page.click('#lfPick'); await settle(page);
