@@ -31,6 +31,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
 
 (async () => {
   const browser = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox'] });
+  /* THE APP STARTS ON LIGHT NOW and every figure in this file was measured on the dark face, so a context starts on dark unless it says freshMode: the one place that asks what a phone with nothing stored gets. Seeded only when ABSENT, so a context that stores a choice of its own keeps it. */
+  { const nc = browser.newContext.bind(browser); browser.newContext = async (o) => { o = Object.assign({}, o); const fresh = o.freshMode; delete o.freshMode; const c = await nc(o); if (!fresh) await c.addInitScript(`try { if (!localStorage.getItem('lift.mode.v1')) localStorage.setItem('lift.mode.v1', 'dark'); } catch (e) {}`); return c; }; }
   const errors = [];
 
   async function open(seed, at, ctxo) {
@@ -996,12 +998,12 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const fr = await eqs.page.evaluate(() => { const T = window.__xt; return { ok: T.frStickers({ sk: [['tree', '2026-12-01'], ['nope', '2026-12-01'], ['gift', 'bad']] }).map((x) => x.id), many: T.frStickers({ sk: [['tree', '2026-12-01'], ['bell', '2026-12-02'], ['star', '2026-12-03'], ['hat', '2026-12-04']] }).length }; });
     ok('a friend\'s record shows the stickers it knows, with a real date, three at most', fr.ok.join() === 'tree' && fr.many === 3, fr);
     await eqs.c.close();
-    /* EVERYONE STARTS ON DARK: with nothing stored the face is dark even on a phone set to light; a choice made in Appearance is kept */
-    const face = async (stored, scheme) => { const o = await openX({}, '2026-10-30T09:00:00', Object.assign({ colorScheme: scheme }, stored ? { init: `try { localStorage.setItem('lift.mode.v1', '${stored}'); } catch (e) {}` } : {})); const r = await o.page.evaluate(() => ({ mode: document.documentElement.getAttribute('data-mode'), bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() })); await o.c.close(); return r; };
-    const fNone = await face(null, 'light'), fNoneD = await face(null, 'dark'), fLight = await face('light', 'dark'), fAuto = await face('auto', 'light'), fAutoD = await face('auto', 'dark'), fBad = await face('sepia', 'light');
-    ok('with nothing stored the app is dark, even on a phone set to light', fNone.mode === 'dark' && fNone.bg === '#000000' && fNoneD.mode === 'dark', { fNone, fNoneD });
+    /* EVERYONE STARTS ON LIGHT: with nothing stored the face is light even on a phone set to dark; a choice made in Appearance is kept */
+    const face = async (stored, scheme) => { const o = await openX({}, '2026-10-30T09:00:00', Object.assign({ colorScheme: scheme, freshMode: true }, stored ? { init: `try { localStorage.setItem('lift.mode.v1', '${stored}'); } catch (e) {}` } : {})); const r = await o.page.evaluate(() => ({ mode: document.documentElement.getAttribute('data-mode'), bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() })); await o.c.close(); return r; };
+    const fNone = await face(null, 'light'), fNoneD = await face(null, 'dark'), fLight = await face('light', 'dark'), fAuto = await face('auto', 'light'), fAutoD = await face('auto', 'dark'), fBad = await face('sepia', 'dark');
+    ok('with nothing stored the app is light, even on a phone set to dark', fNone.mode === 'light' && fNone.bg === '#f2f2f7' && fNoneD.mode === 'light' && fNoneD.bg === '#f2f2f7', { fNone, fNoneD });
     ok('a stored Light is kept, and a stored Auto still follows the phone', fLight.mode === 'light' && fAuto.mode === 'light' && fAutoD.mode === 'dark', { fLight, fAuto, fAutoD });
-    ok('and a stored value the app does not know falls back to dark', fBad.mode === 'dark', fBad);
+    ok('and a stored value the app does not know falls back to light, not to the phone', fBad.mode === 'light', fBad);
     /* A NEW COLOUR IS MARKED NEW: on its segment, on the Earned tab, on the Colour heading and on the Appearance row, with one Clear new, and the mark goes when you press the colour. People who already held colours are not shown them all as new. */
     const seenOther = {}; for (let h = 1200; h < 1240; h++) if (h !== 1210) seenOther['th:' + h] = 1; seenOther['th:1299'] = 1; /* three sessions also earn a badge colour; mark every colour but Holly seen so Holly is the one new one */
     const colSeed = { wo: [wo('2026-12-01', 'xm-x'), wo('2026-12-02', 'xm-x'), wo('2026-12-03', 'xm-x')], nk: seenOther, nkth: true };
@@ -1210,6 +1212,17 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const ord = await op.page.evaluate(() => { const k = [...document.querySelector('#lfHome').children], at = (id) => k.findIndex((e) => e.id === id), R = (e) => e.getBoundingClientRect(); const legs = document.querySelector('#lfLegs'), pv = document.querySelector('#lfPvCard'); return { legs: at('lfLegs'), pv: at('lfPvCard'), stat: k.findIndex((e) => e.classList.contains('lf-row')), under: !!legs && !!pv && R(legs).bottom <= R(pv).top + 0.5, last: k.findIndex((e) => e.querySelector && e.querySelector('#lfVol')), order: k.map((e) => e.id || (e.classList.contains('lf-row') ? 'row' : e.className.split(' ')[1] || e.tagName)).join('>') }; });
     ok('Progress comes under the week\'s targets and before the volume and reps row', ord.legs >= 0 && ord.pv === ord.legs + 1 && ord.under && ord.last > ord.pv, ord);
     await op.c.close();
+  }
+
+  /* ── THERE IS NO RECOVERY QUESTION: a training day starts with a start, and an answer stored from before changes nothing ── */
+  {
+    const orc = await open({ goal: 3, rc: { '2026-11-02': 2, '2026-11-01': 1 } }, '2026-11-02T07:00:00');
+    const rr = await orc.page.evaluate(() => ({ asks: !!document.querySelector('#lfRec, #lfRecRest, #lfRecAlt, .lf-rq-sg'), text: /recovering|soreness|very sore/i.test(document.querySelector('#lfHome').textContent), go: (document.querySelector('#lfGo') || {}).textContent || '', pick: (document.querySelector('#lfPick') || {}).textContent || '' }));
+    ok('a training day no longer asks how you are recovering, and an answer stored for today changes nothing: it is still Start Workout', rr.go.length > 0 && !rr.asks && !rr.text && /Start Workout/.test(rr.go) && !/lighter/.test(rr.go) && rr.pick.trim() !== 'Rest day', rr);
+    await orc.page.click('#lfGo'); await settle(orc.page);
+    const full = await orc.page.evaluate(() => [...document.querySelectorAll('.lf-session .lf-ex')].map((e) => e.querySelectorAll('.lf-set:not(.is-hd)').length));
+    ok('and the workout starts with the plan\'s own sets, none taken off for a day you said was sore', full.length > 0 && full.every((n) => n >= 2), full);
+    await orc.c.close();
   }
 
   ok('no page errors', errors.length === 0, errors.slice(0, 3));

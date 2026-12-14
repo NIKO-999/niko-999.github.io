@@ -5,7 +5,7 @@
 <!-- maximum-scale=1: iOS zooms the page when a field under 16px takes
      focus, and every field here is 16 — this covers the next one added. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#000000" />
+<meta name="theme-color" content="#f2f2f7" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -17,10 +17,11 @@
 <link rel="preload" href="../arc/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin />
 <script>
 /* The face is chosen before anything paints: stored as auto, light or
-   dark, and auto follows the phone. EVERYONE STARTS ON DARK: with nothing stored it is dark, whatever the phone is set to; Auto and Light are choices you make in Appearance and are kept. */
+   dark, and auto follows the phone. EVERYONE STARTS ON LIGHT: with nothing stored it is light, whatever the phone is set to, and so is a stored value the app does not know; Auto and Dark are choices you make in Appearance and are kept. */
 (function () {
-  var m = 'dark'; try { m = localStorage.getItem('lift.mode.v1') || 'dark'; } catch (e) {}
-  var dark = m === 'dark' || (m !== 'light' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
+  var m = 'light'; try { m = localStorage.getItem('lift.mode.v1') || 'light'; } catch (e) {}
+  if (m !== 'auto' && m !== 'light' && m !== 'dark') m = 'light';
+  var dark = m === 'dark' || (m === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
   document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
 })();
 </script>
@@ -2728,9 +2729,6 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-rd-key .lf-ic { width: 13px; height: 13px; stroke-width: 2.2; }
 .lf-rd-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); }
 .lf-wk.is-rd .lf-wn b { color: var(--ink); }
-#lfRecRest { margin-top: 10px; }
-#lfRecRest + #lfRecAlt { margin-top: 8px; }
-.lf-rq { margin: 12px 0 12px; }
 .lf-rq-o { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .lf-rq-o .lf-rq-b:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .lf-rq-b { background: var(--card2); border-radius: var(--r-s); padding: 10px 12px; text-align: left; display: grid; gap: 2px; align-content: start; min-height: 56px; }
@@ -2738,18 +2736,6 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-rq-b span { font-size: 11px; color: var(--dim); line-height: 1.3; }
 .lf-rq-b[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 .lf-rq-b[aria-pressed="true"] span { color: var(--on-ink); opacity: .65; }
-/* THE RECOVERY QUESTION IS ONE ROW OF THREE WORDS: what each answer means is said under it once you have chosen */
-#lfRec .lf-rq-o { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-#lfRec .lf-rq-b { min-height: 44px; padding: 8px 6px; text-align: center; align-content: center; }
-#lfRec .lf-rq-b span { display: none; }
-#lfRec .lf-rq-o .lf-rq-b:last-child:nth-child(odd) { grid-column: auto; }
-.lf-rq-b.is-bad[aria-pressed="true"] { background: var(--bad); color: #fff; }
-.lf-rq-b.is-bad[aria-pressed="true"] span { color: rgba(255,255,255,.8); }
-.lf-rq-a { font-size: 13px; line-height: 1.4; color: var(--ink); margin: 10px 0 0; }
-#lfRecAlt { margin-top: 10px; }
-#lfRecRest .lf-ic, #lfRecAlt .lf-ic { width: 18px; height: 18px; }
-.lf-rq-sg { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.lf-rq-sg p { font-size: 13px; line-height: 1.4; color: var(--dim); margin: 0 0 10px; }
 .lf-tip { background: var(--card2); border-radius: var(--r-s); padding: 12px 14px; margin: 6px 0 10px; }
 .lf-tip > b { display: block; font-size: 14px; line-height: 1.35; font-weight: 600; margin: 4px 0 6px; color: var(--today-ink); }
 .lf-tip ul { margin: 0; padding-left: 16px; display: grid; gap: 6px; }
@@ -3517,17 +3503,9 @@ function lfTargets() {
   var pri = S.focus.filter(function (f) { return f.p; }), rest = S.focus.filter(function (f) { return !f.p; });
   return pri.concat(rest).map(function (f) { return [f.m, f.lo, f.hi, f.p]; });
 }
-/* RECOVERY, from the plan: a leg day asks how your legs are before it
-   starts, and the answer changes the day rather than being a note on it.
-   The split adapts to recovery, never the other way round. */
 var LEG_M = { Quads: 1, Hamstrings: 1, Glutes: 1, Calves: 1, Legs: 1 };
 /* the other parts of you, each with a run of badges like the legs */
 var BODY_P = { Chest: 'chest', Back: 'bk', Shoulders: 'sh', Biceps: 'arm', Triceps: 'arm', Arms: 'arm' };
-var RECOVERY = [
-  ['Mild soreness', 'Normal strength and movement', 'Train as planned.'],
-  ['Moderate soreness', 'Movement is normal', 'Every exercise loses a third of its sets today. Same weights, fewer sets.'],
-  ['Very sore or weaker', 'Reduced range or noticeably weaker', 'Half the sets today, same weights. Or change what you train, or take a full rest day.']
-];
 function lfIsLegEx(id) { var e = exById(id); return !!(e && LEG_M[e.m]); }
 function lfIsLegDay(rt) { return !!rt && rt.ex.filter(function (id) { var e = exById(id); return e && (e.m === 'Quads' || e.m === 'Hamstrings' || e.m === 'Glutes'); }).length >= 2; }
 /* A DAY WITH NOTHING LOGGED IS A REST DAY. Once a day is over and no
@@ -3556,18 +3534,6 @@ function lfSetRest(on) {
   if (on) { nx[k] = 1; if (S.pick && S.pick.d === k) S.pick = null; }
   S.rd = nx; lfSave(); lfRender();
 }
-function lfRc(k) { var v = S.rc[k || ymd(today())]; return v === undefined ? -1 : v; }
-/* Moderate soreness cuts a third, rounded, never below one set. */
-function lfCut(n, half) { return half ? Math.max(1, Math.ceil(n / 2)) : Math.max(1, n - Math.max(1, Math.round(n / 3))); }
-/* The plan's lighter volume, offered once legs keep coming in sore. */
-var FOCUS_RECOVER = { Quads: [10, 12], Hamstrings: [8, 8], Calves: [9, 12] };
-/* THE RECOVERY CHECK IS BACK, FOR EVERY WORKOUT and not only a leg day: how
-   your body is today, in four answers. Moderate soreness cuts a third of
-   the sets across the whole session; very sore offers a different session or
-   a full rest day. The plan's lighter leg TARGETS stay put away: they were
-   written for legs and the check no longer is. */
-var LEG_CHECK = true, LEG_TARGETS = false;
-function lfSoreDays() { var from = ymd(addDays(today(), -13)), n = 0; Object.keys(S.rc).forEach(function (k) { if (k >= from && S.rc[k] >= 1) n++; }); return n; }
 
 /* Rest and effort by kind of movement. */
 /* THE RECOMMENDED DOSE for any exercise, worked out from what it is
@@ -3670,7 +3636,7 @@ var DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /* ═══════════ STORE ═══════════ */
-function lfDefault() { return { v: 1, unit: 'kg', goal: 4, ex: [], rt: [], wo: [], bw: [], bwGoal: null, pick: null, prog: 'ul', focus: lfFocusDefault(), ck: 'walk', rc: {}, rd: {}, ra: true, fa: true, rl: false, tour: false, setup: false, dl: {}, dg: { st: 15000, kc: 0, pr: 0, wa: 3000 } }; }
+function lfDefault() { return { v: 1, unit: 'kg', goal: 4, ex: [], rt: [], wo: [], bw: [], bwGoal: null, pick: null, prog: 'ul', focus: lfFocusDefault(), ck: 'walk', rd: {}, ra: true, fa: true, rl: false, tour: false, setup: false, dl: {}, dg: { st: 15000, kc: 0, pr: 0, wa: 3000 } }; }
 function num(v) { var n = +v; return isFinite(n) && n >= 0 ? n : null; }
 
 /* A damaged record is REPAIRED, never thrown away: a bad set costs the
@@ -3753,8 +3719,6 @@ function lfClean(o) {
   /* 1 is a rest day you took; 2 is one filled in because nothing was logged. */
   if (o.rd && typeof o.rd === 'object') Object.keys(o.rd).forEach(function (k) { if (/^\d{4}-\d\d-\d\d$/.test(k) && o.rd[k]) d.rd[k] = o.rd[k] === 2 ? 2 : 1; });
   if (typeof o.since === 'string' && /^\d{4}-\d\d-\d\d$/.test(o.since)) d.since = o.since;
-  /* How your legs felt, one answer a day, sixty days kept. */
-  if (o.rc && typeof o.rc === 'object') { var rcFrom = ymd(addDays(today(), -60)); Object.keys(o.rc).forEach(function (k) { var v = o.rc[k]; if (/^\d{4}-\d\d-\d\d$/.test(k) && k >= rcFrom && (v === 0 || v === 1 || v === 2 || v === 3)) d.rc[k] = v; }); }
   if (Array.isArray(o.focus)) {
     var seen = {};
     d.focus = o.focus.filter(function (f) { return f && MUSCLES.indexOf(f.m) >= 0 && !seen[f.m] && (seen[f.m] = 1); }).slice(0, 16).map(function (f) {
@@ -5207,29 +5171,6 @@ function lfTodayCard() {
   go.addEventListener('click', function () { if (act) lfOpenSession(); else lfStart(rt); });
   /* DONE, the name opens what you did; the plan is chosen from "Start another". */
   $('#lfPick', c).addEventListener('click', function () { if (act) lfOpenSession(); else if (last) lfSummary(last, lfWoPrs(last), true); else lfRoutinePicker(); });
-  /* EVERY TRAINING DAY ASKS FIRST. Pressed again, an answer clears. */
-  if (LEG_CHECK && rt && !act && !last && !S.rd[ymd(today())]) {
-    var rv = Math.min(lfRc(), RECOVERY.length - 1), rq = el('<div class="lf-rq" id="lfRec"><div class="lf-lab">How are you recovering?</div><div class="lf-rq-o"></div><p class="lf-rq-a"></p></div>');
-    RECOVERY.forEach(function (o, i) {
-      var b = el('<button type="button" class="lf-rq-b"><b></b><span></span></button>');
-      $('b', b).textContent = o[0]; $('span', b).textContent = o[1]; b.dataset.r = i;
-      b.setAttribute('aria-pressed', rv === i ? 'true' : 'false');
-      b.classList.toggle('is-bad', i >= 2);
-      b.addEventListener('click', function () { var k = ymd(today()), nx = {}; Object.keys(S.rc).forEach(function (x) { if (x !== k) nx[x] = S.rc[x]; }); if (S.rc[k] !== i) nx[k] = i; S.rc = nx; lfSave(); lfRender(); });
-      $('.lf-rq-o', rq).appendChild(b);
-    });
-    if (rv >= 0) $('.lf-rq-a', rq).textContent = RECOVERY[rv][2]; else $('.lf-rq-a', rq).remove();
-    if (rv >= 2) {
-      var rst = el('<button type="button" class="lf-btn is-full" id="lfRecRest">' + IC.moon + '<span>Take a rest day</span></button>');
-      rst.addEventListener('click', function () { lfSetRest(true); });
-      rq.appendChild(rst);
-      var alt = el('<button type="button" class="lf-btn is-full" id="lfRecAlt">' + IC.swap + '<span>Pick another session</span></button>');
-      alt.addEventListener('click', lfRoutinePicker);
-      rq.appendChild(alt);
-      $('span:last-child', go).textContent = 'Start lighter session';
-    } else if (rv === 1) $('span:last-child', go).textContent = 'Start lighter session';
-    c.insertBefore(rq, go);
-  }
   /* Cardio goes in at the end of the session; a finished one can still
      take it from its day on the calendar. */
   return c;
@@ -5499,17 +5440,6 @@ function lfLegCard() {
     $('em', row).textContent = lfSetsN(n) + ' / ' + lfRange(t[1], t[2]);
     $('.lf-vol', c).appendChild(row);
   });
-  var lowerNow = S.focus.some(function (f) { var g = FOCUS_RECOVER[f.m]; return g && f.lo > g[1]; });
-  if (LEG_TARGETS && lfSoreDays() >= 3 && lowerNow) {
-    var sg = el('<div class="lf-rq-sg" id="lfRecSg"><p>Your legs have come in sore three or more times in two weeks. The plan says ease the volume: quads 10–12, hamstrings 8, calves 9–12.</p><button type="button" class="lf-btn is-full">Use the recovery targets</button></div>');
-    $('button', sg).addEventListener('click', function () {
-      var was = JSON.stringify(S.focus);
-      S.focus.forEach(function (f) { var g = FOCUS_RECOVER[f.m]; if (g) { f.lo = g[0]; f.hi = g[1]; } });
-      lfSave(); lfRender();
-      lfToast('Recovery targets on', function () { S.focus = JSON.parse(was); lfSave(); lfRender(); });
-    });
-    c.appendChild(sg);
-  }
   var cl = el('<div class="lf-hd lf-cd-wk"><span class="lf-lab">Cardio</span><span class="lf-lab lf-num"></span></div>');
   $('.lf-num', cl).textContent = cdm ? cdm + ' min this week' : 'none this week';
   c.appendChild(cl);
@@ -5760,17 +5690,15 @@ function lfStart(rt) {
   if (nToday && !lfAgainOk) { lfToast('You trained today'); return; }
   lfAgainOk = 0; lfCurExId = ''; lfOpenEx = ''; lfKeep = []; lfShut = []; lfSsPend = null;
   act = { id: lfId(), s: Date.now(), n: rt ? rt.n : 'Workout', rt: rt ? rt.id : null, rest: 0, x: [] };
-  var cut = LEG_CHECK && lfRc() >= 1 && !!rt, half = lfRc() >= 2;
   var swm = rt && S.sw && S.sw[rt.id] || {};
   (rt ? rt.ex : []).forEach(function (id0) {
     /* the program's slot keeps its target; whatever stands in for it is what you do */
     var id = swm[id0] && exById(swm[id0]) ? swm[id0] : id0;
     if (!exById(id)) return;
     var tg = rt.tg && rt.tg[id0];
-    if (cut && tg) tg = [lfCut(tg[0], half), tg[1], tg[2]].concat(tg[3] ? [tg[3]] : []);
     /* SETS BEFORE WEIGHT: when every set of an exercise reached the top of its range last time, the next session adds ONE set at the same weight first (never more than one over the plan); the session after that, with the extra set at the top as well, is the one that adds weight */
     var xs = 0;
-    if (tg && id === id0 && !cut && tg[3] !== 'rounds' && tg[2] > 0) {
+    if (tg && id === id0 && tg[3] !== 'rounds' && tg[2] > 0) {
       var lp = lastFor(id);
       if (lp && lp.length && lp.length <= tg[0] && lp.every(function (q) { return q && q.r >= tg[2]; }) && !lfStalled(id, tg[2])) { tg = [tg[0] + 1, tg[1], tg[2]].concat(tg[3] ? [tg[3]] : []); xs = 1; }
     }
@@ -5780,7 +5708,6 @@ function lfStart(rt) {
   });
   /* the day's superset groups, from the plan: those exercises are linked from the start */
   (rt && rt.ss || []).forEach(function (g, gi) { var mem = act.x.filter(function (q) { return g.indexOf(q.from || q.id) >= 0; }); if (mem.length > 1) mem.forEach(function (q) { q.ss = 'p' + gi; }); });
-  if (cut) act.cut = 1;
   lfSaveAct(); buzz(15);
   lfRender(); lfOpenSession();
   if (!S.tour) { S.tour = true; lfSave(); setTimeout(function () { if (sessSheet && !stack.some(function (x) { return x !== sessSheet; })) lfTour(); }, 2400); }
@@ -16024,7 +15951,7 @@ function lfBadgeItem(x) {
 }
 
 /* ═══════════ APPEARANCE ═══════════ */
-function lfMode() { var m = 'dark'; try { m = localStorage.getItem('lift.mode.v1') || 'dark'; } catch (e) {} return ['auto', 'light', 'dark'].indexOf(m) >= 0 ? m : 'dark'; }
+function lfMode() { var m = 'light'; try { m = localStorage.getItem('lift.mode.v1') || 'light'; } catch (e) {} return ['auto', 'light', 'dark'].indexOf(m) >= 0 ? m : 'light'; }
 /* THE ACCENT, as a hue. Absent is lime, the app's own, and then nothing
    is written over the stylesheet at all. A hue is turned into the five
    tokens the accent is spent through, per face: the fill, the ink on it

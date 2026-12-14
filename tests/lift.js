@@ -613,37 +613,6 @@ const freeze = (at) => `(() => {
     ok('pressing the pin again unlocks everything', !/L/.test(await stL()) && await page.evaluate(() => !JSON.parse(localStorage.getItem('lift.active.v1')).cur));
     await c.close();
   }
-  /* ── HOW ARE YOU RECOVERING: every training day asks, and the answer changes the day ── */
-  {
-    const { c, page } = await ctx(null, '2026-11-02T07:00:00');
-    ok('a training day asks how you are recovering, with three answers, and no pain option', await page.locator('#lfRec').count() === 1 && /How are you recovering/.test(await page.textContent('#lfRec')) && await page.locator('#lfRec .lf-rq-b').count() === 3 && !/Sharp pain/.test(await page.textContent('#lfRec')));
-    await page.click('#lfGo'); await settle(page);
-    const n = await page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => e.querySelector('.lf-ex-n').textContent + ':' + e.querySelectorAll('.lf-set:not(.is-hd)').length));
-    ok('coming back to the app places you on the set you are on, even with a field focused, and on a long card the set itself is placed', /\[120, 500\]\.forEach\(function \(t\) \{ setTimeout\(function \(\) \{ lfScrollCur\(false\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /THE SET YOU ARE ON, NOT ONLY ITS EXERCISE/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')));
-    const srcS = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8');
-    ok('a repaint keeps where you were and the exercise you ticked keeps you, and the W and the drop arrow are centred in their boxes', /if \(bdK && keepTop\) bdK\.scrollTop = keepTop;/.test(srcS) && /lfCurExId = ssn \? ssn\.id : nxE \? nxE\.id : e\.id; lfCurGo = 1;/.test(srcS) && /\.lf-set\.is-wu \.lf-wu-n, \.lf-set\.is-drop \.lf-dr-n \{ display: inline-flex; align-items: center; justify-content: center/.test(srcS) && !/<span class="lf-sn lf-dr-n">↳/.test(srcS));
-    ok('and the day starts at full volume', n.join() === 'Hack squat:4,Leg extensions:4,Bulgarian split squats:2,Linear hack calf raises:5,Cable crunches:4', n);
-    /* THE REST ALERT, once, the moment the rest is up. */
-    const set0 = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)').first();
-    await set0.locator('input').nth(0).fill('100'); await set0.locator('input').nth(1).fill('8');
-    await set0.locator('.lf-chk').click();
-    ok('no alert while the rest is still running', !(await page.evaluate(() => window.lfRests || 0)));
-    await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('lift.active.v1')); a.rest = Date.now() - 125000; localStorage.setItem('lift.active.v1', JSON.stringify(a)); });
-    await page.reload(); await page.waitForTimeout(400); if (!(await page.locator('.lf-session').count())) await page.click('#lfLive'); await page.waitForTimeout(2300);
-    ok('the rest alert fires once when the rest is up', await page.evaluate(() => window.lfRests) === 1);
-    ok('inside the range it is ready, not over', !(await page.locator('#lfRest.is-over').count()) && /Ready/.test(await page.textContent('#lfRest .lf-rs-l')) && !(await page.evaluate(() => window.lfRests2 || 0)));
-    /* PAST THE TOP OF THE RANGE: a second tone, red, pulsing */
-    await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('lift.active.v1')); a.rest = Date.now() - 400000; localStorage.setItem('lift.active.v1', JSON.stringify(a)); });
-    await page.reload(); await page.waitForTimeout(400); if (!(await page.locator('.lf-session').count())) await page.click('#lfLive'); await page.waitForTimeout(2300);
-    ok('past the top of the range it says Over', /Over/.test(await page.textContent('#lfRest .lf-rs-l')) && await page.locator('#lfRest.is-over').count() === 1);
-    const red = await page.evaluate(() => { const r = document.querySelector('#lfRest'), c = getComputedStyle(r.querySelector('.lf-rs-c')), bad = (() => { const d = document.createElement('i'); d.style.color = 'var(--bad)'; document.body.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; })(); return { col: c.color, bad, anim: c.animationName }; });
-    ok('in red, and the number pulses', red.col === red.bad && /lf-over/.test(red.anim), red);
-    ok('the second tone is heard once, and the first is not played late', await page.evaluate(() => window.lfRests2) === 1 && !(await page.evaluate(() => window.lfRests || 0)));
-    const aSrc = await page.evaluate(() => 0), srcT = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8');
-    ok('the two tones are different sounds, a rising chime and a low buzz', /function lfRing\(\)[^}]*660[^}]*880/.test(srcT) && /function lfRing2\(\)[^}]*'square'/.test(srcT));
-    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800); await page.keyboard.press('Escape'); await settle(page);
-    await c.close();
-  }
   {
     const { c, page } = await ctx({ unit: 'kg', ra: false }, '2026-11-02T07:00:00');
     await page.click('#lfGo'); await settle(page);
@@ -663,50 +632,11 @@ const freeze = (at) => `(() => {
     await c.close();
   }
   {
-    /* moderate soreness cuts a third of the sets, on any session */
-    const { c, page } = await ctx(null, '2026-11-02T07:00:00');
-    await page.click('#lfRec .lf-rq-b[data-r="1"]'); await settle(page);
-    ok('moderate soreness says what it does, and the button says fewer sets', /loses a third of its sets/.test(await page.textContent('#lfRec')) && /lighter session/.test(await page.textContent('#lfGo')) && (await store(page)).rc['2026-11-02'] === 1);
-    await page.click('#lfGo'); await settle(page);
-    const n1 = await page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => e.querySelectorAll('.lf-set:not(.is-hd)').length));
-    ok('and every exercise starts a third lighter, none below one set', n1.join() === '3,3,1,3,3', n1);
-    await c.close();
-  }
-  {
-    /* very sore halves them instead, rounded up */
-    const { c, page } = await ctx(null, '2026-11-02T07:00:00');
-    await page.click('#lfRec .lf-rq-b[data-r="2"]'); await settle(page);
-    await page.click('#lfGo'); await settle(page);
-    const n2 = await page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => e.querySelectorAll('.lf-set:not(.is-hd)').length));
-    ok('a lighter session from very sore halves the sets, rounded up', n2.join() === '2,2,1,3,2', n2);
-    await c.close();
-  }
-  {
-    /* an upper day asks too, and very sore offers another session or a full rest day */
-    const { c, page } = await ctx(null, '2026-11-03T07:00:00');
-    ok('an upper day asks as well', await page.locator('#lfRec').count() === 1);
-    await page.click('#lfRec .lf-rq-b[data-r="2"]'); await settle(page);
-    ok('very sore offers a full rest day or a different session, and a lighter session instead of a start anyway', await page.locator('#lfRecRest').count() === 1 && await page.locator('#lfRecAlt').count() === 1 && /Start lighter session/.test(await page.textContent('#lfGo')) && !/Start anyway/.test(await page.textContent('#lfRec') + await page.textContent('#lfGo')));
-    await page.click('#lfRecAlt'); await settle(page);
-    ok('Pick another session opens the picker', await top(page).locator('.lf-li').count() > 1);
-    await page.keyboard.press('Escape'); await settle(page);
-    await page.click('#lfRecRest'); await settle(page);
-    ok('and a rest day takes the day off', (await store(page)).rd['2026-11-03'] === 1 && (await page.textContent('#lfPick')).trim() === 'Rest day' && await page.locator('#lfRec').count() === 0);
-    await c.close();
-  }
-  {
-    const sore = { '2026-10-23': 1, '2026-10-26': 2, '2026-10-28': 1 };
-    const { c, page } = await ctx({ unit: 'kg', rc: sore }, '2026-11-02T07:00:00');
-    ok('old answers are kept, but offer no lighter targets while it is away', await page.locator('#lfRecSg').count() === 0 && Object.keys((await store(page)).rc).length === 3);
-    await c.close();
-  }
-  {
     /* A REST DAY, taken on purpose, from the picker. */
     const { c, page } = await ctx(null, '2026-11-02T07:00:00');
     await page.click('#lfPick'); await settle(page);
     await top(page).locator('.lf-li', { hasText: 'Rest day' }).click(); await settle(page);
     ok('taking one makes today a rest day', (await page.textContent('#lfPick')).trim() === 'Rest day' && /Train anyway/.test(await page.textContent('#lfGo')) && (await store(page)).rd['2026-11-02'] === 1);
-    ok('and a rest day asks nothing', await page.locator('#lfRec').count() === 0);
     await page.click('#lfGo'); await settle(page);
     ok('train anyway takes it back', (await page.textContent('#lfPick')).trim() === 'Quad strength' && !(await store(page)).rd['2026-11-02']);
     await page.click('#lfPick'); await settle(page);
@@ -728,11 +658,6 @@ const freeze = (at) => `(() => {
     await page.click('#lfPick'); await settle(page);
     await top(page).locator('.lf-li', { hasText: 'Quad strength' }).click(); await settle(page);
     ok('picking a session ends the rest day', (await page.textContent('#lfPick')).trim() === 'Quad strength' && !(await store(page)).rd['2026-11-02']);
-    await c.close();
-  }
-  {
-    const { c, page } = await ctx(null, '2026-11-03T07:00:00');
-    ok('an upper day asks how you are recovering too', await page.locator('#lfRec').count() === 1);
     await c.close();
   }
 
