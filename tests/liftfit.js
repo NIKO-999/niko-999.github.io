@@ -570,7 +570,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('a friend already training is announced when you start, and nothing is said while you are not training', r.idle === 0 && r.first.length === 1 && /Sam is training too/.test(r.first[0]), r);
     ok('the same friend is not announced twice, a second one who starts is', r.again === 1 && r.second.length === 2 && /Alex is training too/.test(r.second[1]), r);
     ok('a friend who starts while you are not training is announced once, and the banner can be pressed; one already going is not', r.quiet === 0 && r.started.length === 1 && /Casey just started training/.test(r.started[0]) && r.startedOnce === 1 && r.pressable, r);
-    ok('joining starts a workout with their exercises and set counts, and none of their weights', r.joined && r.joined.n === 'Push day' && JSON.stringify(r.joined.x) === '["Barbell bench press:3"]' && /^\/\/0,\/\/0,\/\/0$/.test(r.joined.w), r.joined);
+    ok('joining starts a workout with ALL their exercises and set counts (one you do not have is made), and none of their weights', r.joined && r.joined.n === 'Push day' && JSON.stringify(r.joined.x) === '["Barbell bench press:3","Not a real exercise:3"]' && /^(\/\/0,){5}\/\/0$/.test(r.joined.w), r.joined);
     /* A WEEKLY SET TARGET MET DURING A WORKOUT SAYS SO ONCE */
     const tg = await p.evaluate(async () => {
       const T = window.__ft, o = {}; const e = T.act.x[0], M = T.lfEffM(T.exById(e.id));
@@ -667,7 +667,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and the name keeps room beside it, with nothing scrolling sideways', fit.nameW >= 80 && fit.sw <= fit.iw, fit);
     await p.click('#lfFinHd'); await p.waitForTimeout(400);
     const endSheet = await p.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(); return { txt: sh.textContent, btns: [...sh.querySelectorAll('button')].map((b) => b.textContent.trim()).filter(Boolean) }; });
-    ok('the pill opens one sheet with Finish and Discard workout side by side and no Keep going, and says how many sets are not ticked', /Finish this workout\?/.test(endSheet.txt) && /3 sets are not ticked/.test(endSheet.txt) && ['Finish', 'Discard workout'].every((x) => endSheet.btns.indexOf(x) >= 0) && endSheet.btns.indexOf('Keep going') < 0 && await p.evaluate(() => !!window.__ft.act), endSheet);
+    ok('the pill opens one sheet with Finish and Discard workout side by side and no Keep going, and says how many sets are not ticked', /Finish this workout\?/.test(endSheet.txt) && /6 sets are not ticked/.test(endSheet.txt) && ['Finish', 'Discard workout'].every((x) => endSheet.btns.indexOf(x) >= 0) && endSheet.btns.indexOf('Keep going') < 0 && await p.evaluate(() => !!window.__ft.act), endSheet);
     await p.getByRole('button', { name: 'Discard workout', exact: true }).click(); await p.waitForTimeout(500);
     ok('Discard asks again before anything goes, and Keep it leaves the workout', await p.evaluate(() => /Discard this workout\?/.test([...document.querySelectorAll('.lf-sheet')].pop().textContent) && !!window.__ft.act));
     await p.getByRole('button', { name: 'Keep it', exact: true }).click(); await p.waitForTimeout(500);
@@ -1223,6 +1223,117 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const full = await orc.page.evaluate(() => [...document.querySelectorAll('.lf-session .lf-ex')].map((e) => e.querySelectorAll('.lf-set:not(.is-hd)').length));
     ok('and the workout starts with the plan\'s own sets, none taken off for a day you said was sore', full.length > 0 && full.every((n) => n >= 2), full);
     await orc.c.close();
+  }
+
+  /* ── TRAIN WITH A FRIEND BRINGS THEIR WHOLE WORKOUT IN. It used to start an empty one: the join button was up while the sheet still said Loading, and the live record only ever carried the exercise they were on and the ones with a tick, so a friend a minute in gave you one exercise or none. Now the record carries every exercise in order, the button waits for it, and an exercise you do not have is made rather than dropped. */
+  {
+    const NOW = new Date('2026-10-30T18:00:00').getTime();
+    const openHooked = async () => {
+      const c = await browser.newContext(PHONE);
+      const seed = { unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' };
+      await c.addInitScript(freeze('2026-10-30T18:00:00'));
+      await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); } catch (e) {} window.__lfNoIntro = 1;`);
+      await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      const page = await c.newPage();
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__fj={frLiveSheet:frLiveSheet,frCurSets:frCurSets,lfStart:lfStart,exName:exName,S:S,EXERCISES:EXERCISES,get act(){return act}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      return { c, page, go: async () => { await page.goto(`${BASE}/lift/`); await page.waitForTimeout(500); } };
+    };
+    const fr = await openHooked();
+    const rec = { lv: NOW - 60000, lx: NOW + 3600e3, cur: { n: 'Push day', x: [
+      { n: 'Bench Press', d: [[60, 8, 0]], l: 2, c: 1 },
+      { n: 'Zzq Cable Fly Thing', d: [], l: 3, c: 0 },
+      { n: 'Overhead Press', d: [], l: 4, c: 0 } ] } };
+    await fr.c.route('https://sched.nikorapullin.workers.dev/v1/live/*', async (r) => { await new Promise((z) => setTimeout(z, 900)); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(rec) }); });
+    await fr.go();
+    /* two names the library really has, so the one made is exactly the one it lacks */
+    const real = await fr.page.evaluate(() => window.__fj.EXERCISES.slice(0, 2).map((e) => e.n));
+    rec.cur.x[0].n = real[0]; rec.cur.x[2].n = real[1];
+    const open0 = await fr.page.evaluate((n) => { window.__fj.frLiveSheet({ c: 'ABCD2345', n: 'Sam', s: { lv: n - 60000, lx: n + 3600e3 } }); return null; }, NOW);
+    await fr.page.waitForTimeout(250);
+    const early = await fr.page.evaluate(() => { const j = document.querySelector('.fr-lv-join'); return { hidden: j.hidden || getComputedStyle(j).display === 'none' || +getComputedStyle(j).opacity < 0.2, sub: document.querySelector('.fr-lv-p').textContent }; });
+    ok('the join button is NOT up while their workout is still loading', early.hidden && /Loading/.test(early.sub), early);
+    await fr.page.waitForFunction(() => document.querySelectorAll('.fr-lv-x').length === 3, null, { timeout: 8000 }).catch(() => {});
+    await fr.page.waitForTimeout(500);
+    const late = await fr.page.evaluate(() => { const j = document.querySelector('.fr-lv-join'); return { up: !j.hidden && +getComputedStyle(j).opacity > 0.9, label: j.textContent, rows: [...document.querySelectorAll('.fr-lv-x')].map((r) => r.querySelector('.fr-lv-n b').textContent + '|' + r.querySelector('.fr-lv-n span').textContent) }; });
+    ok('it shows once the record has arrived, and every exercise is listed', late.up && /Train with Sam now/.test(late.label) && late.rows.length === 3, late);
+    ok('one they have not touched says Up next', /Up next/.test(late.rows[1] || '') && /Now/.test(late.rows[0] || ''), late.rows);
+    const before = await fr.page.evaluate(() => window.__fj.S.ex.length);
+    await fr.page.click('.fr-lv-join'); await fr.page.waitForTimeout(900);
+    const got = await fr.page.evaluate(() => { const T = window.__fj, a = T.act; return { on: !!a, x: a ? a.x.map((e) => T.exName(e.id, e.n) + ':' + e.sets.length) : [], made: T.S.ex.length, madeOne: T.S.ex.some((e) => e.n === 'Zzq Cable Fly Thing') }; });
+    ok('Train with them starts a workout with their whole workout already in it', got.on && got.x.length === 3, got);
+    const shown = await fr.page.evaluate(() => ({ empty: !!document.querySelector('#lfExList .lf-empty'), cards: document.querySelectorAll('#lfExList .lf-ex').length, names: [...document.querySelectorAll('#lfExList .lf-ex')].map((c) => (c.querySelector('.lf-ex-n') || {}).textContent) }));
+    ok('and the screen SHOWS it: no empty state, every exercise drawn', !shown.empty && shown.cards === 3, shown);
+    ok('in THEIR order, top to bottom, not reversed', shown.names.join() === got.x.map((r) => r.replace(/:\d+$/, '')).join(), { shown: shown.names, theirs: got.x });
+    ok('each exercise has the sets they planned (done + to go)', got.x.join() === real[0] + ':3,Zzq Cable Fly Thing:3,' + real[1] + ':4', got.x);
+    ok('an exercise you do not have is made in your library, never dropped', got.madeOne && got.made === before + 1, { before, made: got.made });
+    /* the live body they send out carries the WHOLE workout, in order */
+    const body = await fr.page.evaluate(() => { const b = window.__fj.frCurSets(); return b && b.x.map((e) => e.n + ':' + e.d.length + '/' + e.l + ':' + e.c); });
+    ok('and what you send out is your whole workout too, untouched exercises included', body && body.length === 3 && body.every((r) => /:0\//.test(r)) && /:1$/.test(body[0]) && !/:1$/.test(body[1]), body);
+    await fr.c.close();
+    /* a friend who shares nothing gives you nothing to bring: no button, no empty workout */
+    const nb = await openHooked();
+    await nb.c.route('https://sched.nikorapullin.workers.dev/v1/live/*', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ lv: NOW - 60000, lx: NOW + 3600e3, cur: null }) }));
+    await nb.go();
+    await nb.page.evaluate((n) => { window.__fj.frLiveSheet({ c: 'ABCD2345', n: 'Sam', s: { lv: n - 60000, lx: n + 3600e3 } }); }, NOW);
+    await nb.page.waitForTimeout(2600);
+    const none = await nb.page.evaluate(() => { const j = document.querySelector('.fr-lv-join'); return { hidden: j.hidden || +getComputedStyle(j).opacity < 0.2, act: !!window.__fj.act }; });
+    ok('a friend who is not sharing their sets shows no join button and starts nothing', none.hidden && !none.act, none);
+    await nb.c.close();
+  }
+
+  /* ── TRAINING TOGETHER TAKES TURNS: after "Train with <friend> now" you tick a set and it is their set; they tick one and your phone says it is yours. Their live record already carries the sets they have done, so nothing new is sent. A drop set is part of a set, not a turn. The poll is the page's own, every two seconds, so this waits for it rather than calling it. */
+  {
+    const NOW = new Date('2026-10-30T18:00:00').getTime();
+    const c = await browser.newContext(PHONE);
+    const seed = { unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' };
+    await c.addInitScript(freeze('2026-10-30T18:00:00'));
+    await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); } catch (e) {} window.__lfNoIntro = 1;`);
+    await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    const rec = { lv: NOW - 60000, lx: NOW + 3600e3, cur: { n: 'Leg day', x: [{ n: 'A', d: [[100, 8, 0]], l: 2, c: 1 }, { n: 'B', d: [], l: 3, c: 0 }] } };
+    await c.route('https://sched.nikorapullin.workers.dev/v1/live/*', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(rec) }));
+    const page = await c.newPage();
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__fj={frJoin:frJoin,lfTick:lfTick,FRS:FRS,EXERCISES:EXERCISES,get act(){return act}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+    await page.goto(`${BASE}/lift/`); await page.waitForTimeout(500);
+    const real = await page.evaluate(() => window.__fj.EXERCISES.slice(0, 2).map((e) => e.n));
+    rec.cur.x[0].n = real[0]; rec.cur.x[1].n = real[1];
+    await page.evaluate(([n, cur]) => { const T = window.__fj; T.FRS.list.push({ c: 'ABCD2345', n: 'Sam', s: { lv: n - 60000, lx: n + 3600e3 } }); T.frJoin({ c: 'ABCD2345', n: 'Sam' }, { lv: n - 60000, cur }, null); }, [NOW, rec.cur]);
+    const chip = () => page.evaluate(() => { const c = document.getElementById('lfFrLive'); return c ? { txt: c.querySelector('span') ? c.querySelector('span').textContent : '', tw: c.classList.contains('is-tw'), me: c.classList.contains('is-me'), shown: !c.hidden } : null; });
+    const turn = () => page.evaluate(() => { const t = window.__fj.act && window.__fj.act.tw; return t ? { t: t.t, k: t.k } : null; });
+    await page.waitForFunction(() => { const t = window.__fj.act && window.__fj.act.tw; return t && t.k === 1; }, null, { timeout: 8000 }).catch(() => {});
+    const c0 = await chip();
+    ok('joining pairs you with them, and the chip above the rest timer says so', c0 && c0.shown && c0.tw && /Training with Sam/.test(c0.txt) && !c0.me, { c0, t: await turn() });
+    ok('the first look only records where they are: no turn is called, no banner', (await turn()).t === '' && await page.evaluate(() => ![...document.querySelectorAll('.lf-wkdone b')].some((b) => /Your set/.test(b.textContent))), await turn());
+    /* THEY TICK A SET: it is yours, and the phone says so */
+    rec.cur.x[0].d.push([100, 8, 0]);
+    await page.waitForFunction(() => { const t = window.__fj.act.tw; return t && t.t === 'me'; }, null, { timeout: 8000 }).catch(() => {});
+    const ban = await page.evaluate(() => { const b = [...document.querySelectorAll('.lf-wkdone')].filter((x) => /Your set/.test(x.textContent))[0]; return b ? b.querySelector('b').textContent + '|' + b.querySelector('.lf-wkd-s').textContent : ''; });
+    await page.waitForTimeout(200);
+    const c1 = await chip();
+    ok('when they tick a set the chip says Your set, ringed, and a banner says who finished', c1 && /Your set/.test(c1.txt) && c1.me && /^Your set\|Sam just finished a set/.test(ban), { c1, ban });
+    /* YOU TICK ONE: it is theirs */
+    await page.evaluate(() => { const T = window.__fj; T.act.x[0].sets[0].ok = 1; T.lfTick(); });
+    await page.waitForTimeout(300);
+    const c2 = await chip();
+    ok('when you tick a set it becomes their set, and the ring goes', c2 && /Sam.s set/.test(c2.txt) && !c2.me && (await turn()).t === 'them', { c2, t: await turn() });
+    /* A DROP SET IS NOT A TURN */
+    rec.cur.x[0].d.push([60, 5, 1]);
+    await page.waitForTimeout(4600);
+    ok('a drop set of theirs does not take the turn', (await turn()).t === 'them', await turn());
+    /* THEY TICK AGAIN: yours again; two at once says how many */
+    rec.cur.x[0].d.push([100, 7, 0]); rec.cur.x[1].d.push([50, 10, 0]);
+    await page.waitForFunction(() => { const t = window.__fj.act.tw; return t && t.t === 'me'; }, null, { timeout: 8000 }).catch(() => {});
+    const ban2 = await page.evaluate(() => { const b = [...document.querySelectorAll('.lf-wkdone')].filter((x) => /Your set/.test(x.textContent)).pop(); return b ? b.querySelector('.lf-wkd-s').textContent : ''; });
+    ok('two sets while you were not looking says how many', /Sam did 2 sets/.test(ban2), ban2);
+    ok('the pairing is saved with the workout, so a reload keeps it', await page.evaluate(() => Object.keys(localStorage).some((k) => (localStorage.getItem(k) || '').indexOf('"tw":{') >= 0)));
+    /* THEY FINISH: the pairing ends, said once */
+    rec.lv = 0; rec.lx = 0; rec.cur = null;
+    await page.waitForFunction(() => !window.__fj.act.tw, null, { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    const c3 = await chip(), ban3 = await page.evaluate(() => [...document.querySelectorAll('.lf-wkdone b')].map((b) => b.textContent).join('|'));
+    ok('when they finish the pairing ends: the chip goes back to normal and it says so', (await turn()) === null && /Sam finished/.test(ban3) && (!c3 || !c3.tw), { c3, ban3 });
+    await c.close();
   }
 
   ok('no page errors', errors.length === 0, errors.slice(0, 3));

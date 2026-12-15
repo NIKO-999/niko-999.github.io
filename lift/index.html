@@ -1179,6 +1179,10 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-frlive em { font-style: normal; color: var(--dim); font-weight: 700; }
 .lf-frlive.is-n em { color: var(--ink); background: var(--card2); border-radius: 999px; padding: 2px 9px; }
 .lf-frlive[hidden] { display: none; }
+/* training together: whose set it is. Yours is ringed in their colour; theirs is the plain line. */
+.lf-frlive.is-tw em { font-variant-numeric: tabular-nums; }
+.lf-frlive.is-tw.is-me { background: color-mix(in srgb, var(--log) 16%, var(--card)); box-shadow: inset 0 0 0 1.5px var(--log); }
+.lf-frlive.is-tw.is-me span { font-weight: 800; }
 .lf-frlive .lf-ic { width: 16px; height: 16px; }
 .lf-frlive i { width: 8px; height: 8px; border-radius: 50%; background: var(--log); box-shadow: 0 0 0 0 color-mix(in srgb, var(--log) 60%, transparent); animation: fr-live 1.6s ease-out infinite; flex: none; }
 .lf-frl { display: grid; gap: 8px; padding-bottom: 14px; }
@@ -6114,6 +6118,7 @@ function lfAllTicked() { return !!(act && act.x.length && act.x.every(function (
 function lfTick() {
   if (!act) return;
   lfIdleCheck(); if (!act) return;
+  if (act.tw) { lfTwWatch(); lfTwChip(); }
   /* the last set ticked: there is nothing left to rest for, so a rest that began with it is put away, and the bar offers the finish */
   var allDone = lfAllTicked();
   if (allDone && act.rest) { act.rest = 0; act.rang = 0; lfSaveAct(); }
@@ -10226,7 +10231,8 @@ function frCurSets() {
   if (!act || FRS.live === false) return null;
   var curEx = null;
   act.x.forEach(function (e) { if (!curEx && e.sets.some(function (q) { return !q.ok; })) curEx = e; });
-  var x = act.x.filter(function (e) { return e === curEx || e.sets.some(function (q) { return q.ok; }); }).slice(0, 24).map(function (e) {
+  /* THE WHOLE WORKOUT, IN ORDER. It used to send only the exercise you were on and the ones with a ticked set, so a friend who pressed Train with you a minute in got one exercise, or none at all at the start. Exercises you have not touched go out with no sets done and every set to go. */
+  var x = act.x.slice(0, 24).map(function (e) {
     var d = [];
     e.sets.forEach(function (q) { if (q.ok) { d.push([+q.w || 0, +q.r || 0, 0]); (q.ds || []).forEach(function (z) { if (z.ok) d.push([+z.w || 0, +z.r || 0, 1]); }); } });
     return { n: exName(e.id, e.n), d: d, l: e.sets.filter(function (q) { return !q.ok; }).length, c: e === curEx ? 1 : 0 };
@@ -10264,6 +10270,8 @@ function frLiveSoon() { clearTimeout(frLiveT); frLiveT = setTimeout(frLivePoll, 
 function frLiveList() { return FRS.on ? FRS.list.filter(function (f) { return !f.gone && f.s && frLive(f.s); }) : []; }
 function lfFrLiveChip() {
   var c = document.getElementById('lfFrLive'); if (!c) return;
+  if (lfTwOf()) { lfTwChip(); return; }
+  if (c.classList.contains('is-tw')) { c.classList.remove('is-tw', 'is-me'); c.style.removeProperty('--log'); c._tw = ''; c.textContent = ''; }
   var l = frLiveList(), showFr = !!l.length && !!act; lfDrawer(c, showFr); if (!showFr) return;
   var one = l.length === 1, txt = one ? (l[0].n || 'Friend') + ' is training now' : 'Active now';
   c.textContent = ''; c.insertAdjacentHTML('beforeend', '<svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.4 6.5-5.4s5.7 2 6.5 5.4"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14.9c1.8.8 3 2.5 3.5 5.1"/></svg>'); c.appendChild(el('<i aria-hidden="true"></i>'));
@@ -10273,6 +10281,7 @@ function lfFrLiveChip() {
   c.setAttribute('aria-label', (one ? txt : l.length + ' friends are training now') + '. See them');
 }
 function lfFrLivePress() {
+  var tw = lfTwOf(); if (tw) { frLiveSheet(lfTwFriend() || { c: tw.c, n: tw.n }); return; }
   var l = frLiveList(); if (!l.length) return;
   if (l.length === 1) { frLiveSheet(l[0]); return; }
   /* WHO IS TRAINING: a row each with what they are on this second; press one to see their sets. Kept up to date while it is open. */
@@ -10345,12 +10354,13 @@ function frLiveSheet(f) {
     $('b', b).textContent = live ? (cur && cur.n && !(cur.x && cur.x.length === 1 && cur.x[0].n === cur.n) ? cur.n : 'Training now') : 'Finished';
     $('.fr-lv-h', b).classList.toggle('is-live', live);
     $('.fr-lv-p', b).textContent = live ? (cur ? '' : 'Not sharing the sets') : 'Their workout has ended.';
-    lfFadeTo(jn, live); jn.textContent = act ? 'Add their exercises to yours' : 'Train with ' + (f.n || 'them') + ' now';
+    /* NOT UNTIL THEIR WORKOUT HAS ARRIVED. The button was up on the first frame, while the sheet still said Loading, so pressing it started a workout with nothing in it. It shows once the record is here and has exercises to bring across. */
+    lfFadeTo(jn, live && !j.ld && cur && cur.x && cur.x.length); jn.textContent = act ? 'Add their exercises to yours' : 'Train with ' + (f.n || 'them') + ' now';
     list.textContent = '';
     if (live && cur) cur.x.forEach(function (e) {
       var row = el('<div class="fr-lv-x"><div class="fr-lv-n"><b></b><span></span></div><div class="fr-lv-s"></div></div>');
       $('b', row).textContent = e.n; row.classList.toggle('is-cur', !!e.c);
-      $('.fr-lv-n span', row).textContent = e.c ? 'Now' : '';
+      $('.fr-lv-n span', row).textContent = e.c ? 'Now' : (e.d.length ? '' : 'Up next');
       var ss = $('.fr-lv-s', row);
       e.d.forEach(function (q) { var p = el('<i class="fr-lv-q"></i>'); p.textContent = (q[2] ? '↳ ' : '') + (q[0] ? fmtW(q[0]) + ' × ' : 'BW × ') + q[1]; if (q[2]) p.classList.add('is-drop'); ss.appendChild(p); });
       for (var k = 0; k < e.l && k < 12; k++) ss.appendChild(el('<i class="fr-lv-q is-left" aria-hidden="true"></i>'));
@@ -10363,24 +10373,87 @@ function frLiveSheet(f) {
     fetch(FR_URL + '/v1/live/' + f.c).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!closed && j) paint(j); }).catch(function () {})
       .then(function () { if (!closed) t = setTimeout(poll, 1800); });
   }
-  paint({ lv: f.s && f.s.lv, lx: f.s && f.s.lx, cur: null }); $('.fr-lv-p', b).textContent = 'Loading…';
+  paint({ lv: f.s && f.s.lv, lx: f.s && f.s.lx, cur: null, ld: 1 }); $('.fr-lv-p', b).textContent = 'Loading…';
   poll(); clock = setInterval(tick, 1000);
 }
 /* JOIN THEIR WORKOUT: start yours with the exercises they are doing, so two people in the gym are on the same session. Their sets and weights are never copied (they are theirs); what comes across is which exercises and how many sets, matched by name to your own library, and anything that does not match is left out and said so. Already training, it adds the ones you are not doing instead of starting a second workout. Training together then counts as in sync on its own, since both workouts are live. */
 function frJoin(f, last, sheet) {
-  var xs = last && last.cur && Array.isArray(last.cur.x) ? last.cur.x : [], lib = EXERCISES.concat(S.ex), miss = 0, add = 0;
+  var xs = last && last.cur && Array.isArray(last.cur.x) ? last.cur.x : [], lib = EXERCISES.concat(S.ex), miss = 0, add = 0, made = 0;
+  /* NOTHING TO BRING IS NOT A WORKOUT. Starting one with no exercises in it is what this used to do. */
+  if (!xs.length) { lfToast('Their workout is not shared yet'); return; }
   var find = function (n) { n = String(n || '').toLowerCase(); for (var i = 0; i < lib.length; i++) if (String(lib[i].n).toLowerCase() === n) return lib[i]; return null; };
+  /* AN EXERCISE YOU DO NOT HAVE IS MADE, NOT LEFT OUT: the muscle and the type are guessed from the name the way a new exercise is, and it stays in your library like one you made. */
+  var make = function (n) {
+    n = String(n || '').trim().slice(0, 60); if (!n) return null;
+    var ga = lfMuscleGuessAll(n), nx = { id: lfId(), n: n, m: ga[0] || 'Other', t: LF_BW.test(n) ? 'bw' : 'w', c: COMPOUND_RE.test(n) ? 1 : 0 };
+    if (ga.length > 1) nx.m2 = ga.slice(1); S.ex.push(nx); lib.push(nx); made++; return nx;
+  };
   var fresh = !act; if (sheet) sheet.close(true);
   if (fresh) { lfStart(null); if (!act) return; act.n = (last && last.cur && last.cur.n) || 'Training with ' + (f.n || 'a friend'); }
   xs.forEach(function (e) {
-    var x = find(e.n); if (!x) { miss++; return; }
+    var x = find(e.n) || make(e.n); if (!x) { miss++; return; }
     if (act.x.some(function (q) { return q.id === x.id; })) return;
     lfAddEx(x.id); var q = act.x[act.x.length - 1], want = Math.max(1, Math.min(12, (e.d ? e.d.length : 0) + (e.l || 0)));
     while (q.sets.length > want) q.sets.pop(); while (q.sets.length < want) q.sets.push({ w: '', r: '', ok: 0 }); add++;
   });
+  if (made) lfSave();
+  /* TRAINING TOGETHER starts here: from now your sets and theirs take turns (see lfTwPoll). It is a field of this workout, so finishing or discarding it ends the pairing. */
+  if (act) act.tw = { c: f.c, n: f.n || 'them', k: -1, m: lfTwMine(), t: '', at: 0 };
   lfSaveAct();
-  if (!fresh) { lfRender(); try { lfPaintSession(); } catch (e) {} }
-  lfToast(add ? (fresh ? 'Training with ' : 'Added ' + add + ' from ') + (f.n || 'them') + (miss ? ' · ' + miss + ' not in your library' : '') : fresh ? 'Training with ' + (f.n || 'them') : 'Nothing new to add');
+  /* REPAINT EITHER WAY. Only a workout that was already open was redrawn, so a fresh one filled act with their exercises and left the screen on "Nothing in this workout yet": the data was right and nothing showed it. */
+  /* THEIR ORDER, NOT THE REVERSE: a new exercise goes to the top of the list, so five added in a row came out upside down. Letting go of the remembered order makes the list follow the order they were added in. */
+  lfOrd = null; lfRender(); try { lfPaintSession(); } catch (e) {}
+  lfToast(add ? (fresh ? 'Training with ' : 'Added ' + add + ' from ') + (f.n || 'them') + (made ? ' · ' + made + ' new in your library' : '') : fresh ? 'Training with ' + (f.n || 'them') : 'Nothing new to add');
+}
+/* TRAINING TOGETHER, TAKING TURNS. After "Train with <friend> now" the two workouts share a rhythm: you tick a set and it is their set; they tick one and your phone says it is yours. Nothing new is sent: their live record already carries the sets they have done, and yours is counted here, so it works with a friend on an older build too. Only real sets count (a drop or a warm-up is part of a set, not a turn). The state is act.tw = { c: their code, n: name, k: their sets at the last look, m: yours, t: 'me' | 'them' | '', at: when the turn began }.
+   THE LIMIT, said once: this is looked at every two seconds while the app is in front. A locked phone is suspended, so it cannot notice a friend's set until you open it; telling a locked phone needs the server to send a notification, which is a separate piece of work. */
+var lfTwBusy = 0;
+function lfTwOf() { return act && act.tw && act.tw.c ? act.tw : null; }
+function lfTwFriend() { var tw = lfTwOf(); if (!tw) return null; for (var i = 0; i < FRS.list.length; i++) if (FRS.list[i].c === tw.c) return FRS.list[i]; return null; }
+function lfTwMine() { var n = 0; if (!act) return 0; act.x.forEach(function (e) { e.sets.forEach(function (q) { if (q && q.ok) n++; }); }); return n; }
+function lfTwWatch() {
+  var tw = lfTwOf(); if (!tw) return;
+  var n = lfTwMine();
+  if (typeof tw.m !== 'number') { tw.m = n; return; }
+  if (n > tw.m) { tw.m = n; tw.t = 'them'; tw.at = Date.now(); lfSaveAct(); lfTwChip(); }
+  else if (n < tw.m) tw.m = n;
+}
+function lfTwCall(tw, n) {
+  var f = lfTwFriend(), col = f && f.s ? frColOf(f.s) : undefined;
+  lfBanner(IC_LINK, 'Your set', (tw.n || 'They') + (n > 1 ? ' did ' + n + ' sets' : ' just finished a set'), col); buzz([10, 50, 10, 50, 10]);
+  lfTwChip();
+}
+function lfTwPoll() {
+  var tw = lfTwOf(); if (!tw) return;
+  lfTwWatch();
+  if (document.hidden || (lfTwBusy && Date.now() - lfTwBusy < 6000)) return;
+  lfTwBusy = Date.now();
+  var fa = typeof AbortController === 'function' ? new AbortController() : null; if (fa) setTimeout(function () { fa.abort(); }, 6000);
+  fetch(FR_URL + '/v1/live/' + tw.c, fa ? { signal: fa.signal } : undefined).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    lfTwBusy = 0; if (!j || lfTwOf() !== tw) return;
+    /* THEIR WORKOUT ENDED: the pairing ends with it, said once. A failed look (no signal) is not an ending, which is why a missing answer returns above. */
+    if (!frLive({ lv: j.lv, lx: j.lx })) { act.tw = null; lfSaveAct(); lfBanner(IC_LINK, (tw.n || 'They') + ' finished', 'Back to your own workout'); lfFrLiveChip(); return; }
+    if (!j.cur) return;
+    var d = 0; (j.cur.x || []).forEach(function (e) { (e.d || []).forEach(function (q) { if (!q[2]) d++; }); });
+    if (tw.k < 0) tw.k = d;
+    else if (d > tw.k) { var n = d - tw.k; tw.k = d; tw.t = 'me'; tw.at = Date.now(); lfSaveAct(); lfTwCall(tw, n); }
+    else if (d < tw.k) tw.k = d;
+  }).catch(function () { lfTwBusy = 0; });
+}
+setInterval(lfTwPoll, 2000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) lfTwPoll(); });
+/* THE CHIP ABOVE THE REST TIMER says whose set it is, in their colour, with how long that turn has run. Rebuilt only when the words change, so the pulse and the clock are not restarted every second. */
+function lfTwChip() {
+  var c = document.getElementById('lfFrLive'), tw = lfTwOf(); if (!c || !tw) return;
+  var nm = tw.n || 'them', me = tw.t === 'me', th = tw.t === 'them', f = lfTwFriend(), col = f && f.s ? frColOf(f.s) : '';
+  lfDrawer(c, true); c.classList.add('is-tw'); c.classList.toggle('is-me', me); c.classList.remove('is-n');
+  if (col) c.style.setProperty('--log', col); else c.style.removeProperty('--log');
+  var sig = (me ? 'm' : th ? 't' : 'n') + '|' + nm;
+  if (c._tw !== sig) { c._tw = sig; c.textContent = ''; c.appendChild(el('<i aria-hidden="true"></i>')); c.appendChild(el('<span></span>')); c.appendChild(el('<em></em>')); }
+  var txt = me ? 'Your set' : th ? nm + '\u2019s set' : 'Training with ' + nm;
+  $('span', c).textContent = txt;
+  $('em', c).textContent = tw.t && tw.at ? fmtClock(Date.now() - tw.at) : 'See';
+  c.setAttribute('aria-label', txt + '. See ' + nm + '\u2019s sets');
 }
 /* A FRIEND IS TRAINING TOO: said the moment it is true, on whatever screen you are on, once for each friend. A friend already training when you start is announced; one who starts while you are is announced; one who stops and starts again is announced again. Each workout of yours begins with a clean slate. It used to remember only WHO was live as one list, so a second workout with the same friend, or the Friends tab being open, said nothing. */
 var frSyncWas = {}, frSyncAct = '';
