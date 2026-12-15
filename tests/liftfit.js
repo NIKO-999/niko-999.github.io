@@ -1372,7 +1372,10 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const THREE = Object.assign({}, cyDays('2026-10-01', 5), cyDays('2026-10-29', 4), cyDays('2026-11-24', 5));
     const NOWCY = '2026-12-15T09:00:00', WO25 = { id: 'a', d: '2026-11-25', s: 1, e: 2, n: 'Push', x: [{ id: 'bench', n: 'Bench', sets: [{ w: 60, r: 8 }] }] }, WO20 = { id: 'b', d: '2026-11-20', s: 3, e: 4, n: 'Pull', x: [{ id: 'bench', n: 'Bench', sets: [{ w: 60, r: 8 }] }] }, WO30 = { id: 'c', d: '2026-11-10', s: 5, e: 6, n: 'Legs', x: [{ id: 'bench', n: 'Bench', sets: [{ w: 60, r: 8 }] }] };
     /* THE DETAIL SHEET: everything but the line under the month name lives behind it */
+    /* THE CYCLE IS THE THIRD VIEW OF THE CALENDAR: the line under the month opens it, and Month brings the grid back */
     const cyOpen = async (pg) => { await pg.click('#lfCySub'); await pg.waitForTimeout(900); };
+    const cyBack = async (pg) => { await pg.click('.lf-seg button[data-m="month"]'); await pg.waitForTimeout(900); };
+    const goDay = async (pg, k) => { await pg.evaluate((d) => window.__cy.lfCyGo(d), k); await pg.waitForTimeout(700); };
     const openCy = async (cy, o) => {
       o = o || {};
       const c = await browser.newContext(Object.assign({}, PHONE, o.viewport ? { viewport: o.viewport } : {}));
@@ -1381,7 +1384,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); ${o.fr ? "localStorage.setItem('lift.fr.v1', " + JSON.stringify(JSON.stringify({ on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'Me', list: [] })) + ");" : ''} } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1;`);
       await c.route('https://sched.nikorapullin.workers.dev/**', o.worker || ((r) => r.fulfill({ status: 503, body: '{}' })));
       const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e)));
-      await pg.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__cy={lfCyOn:lfCyOn,lfCyInfo:lfCyInfo,lfCyStats:lfCyStats,lfCyHead:lfCyHead,lfCyDk:lfCyDk,S:S};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      await pg.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__cy={lfCyOn:lfCyOn,lfCyInfo:lfCyInfo,lfCyStats:lfCyStats,lfCyHead:lfCyHead,lfCyDk:lfCyDk,lfCyGo:lfCyGo,S:S};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
       await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(700);
       return { c, pg };
     };
@@ -1389,18 +1392,19 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
 
     /* OFF BY DEFAULT: nothing on the calendar, and a row in Settings that says Off */
     const off = await openCy(null);
-    await tab(off.pg, 'cal'); const o1 = await off.pg.evaluate(() => ({ card: document.querySelectorAll('#lfCyCard, #lfCySub').length, marks: document.querySelectorAll('.lf-cym').length, key: document.querySelectorAll('.lf-cy-key').length, folds: document.querySelectorAll('.lf-cyf').length }));
+    await tab(off.pg, 'cal'); const o1 = await off.pg.evaluate(() => ({ card: document.querySelectorAll('#lfCyCard, #lfCySub, .lf-seg button[data-m="cycle"]').length, marks: document.querySelectorAll('.lf-cym').length, key: document.querySelectorAll('.lf-cy-key').length, folds: document.querySelectorAll('.lf-cyf').length }));
     await tab(off.pg, 'you'); const o2 = await off.pg.evaluate(() => { const r = document.querySelector('#lfRowCycle'); return { row: !!r, side: r ? r.querySelector('em').textContent : '' }; });
     ok('cycle tracking is off until it is turned on: nothing on the calendar, and Settings says Off', o1.card === 0 && o1.marks === 0 && o1.key === 0 && o1.folds === 0 && o2.row && o2.side === 'Off', { o1, o2 });
     /* ONLY FOR WOMEN: a profile that is not Female (unsaid or Male) sees none of it, however much was logged, and nothing is lost; saying Female brings it all back, and saying Male puts it away again */
     const gt = [];
     for (const sx of ['', 'm']) {
-      const g = await openCy({ on: 1, pl: 5, cl: 28, d: THREE, sx: {} }, { sex: sx });
-      await tab(g.pg, 'cal'); const ga = await g.pg.evaluate(() => ({ on: window.__cy.lfCyOn(), card: document.querySelectorAll('#lfCyCard, #lfCySub').length, marks: document.querySelectorAll('.lf-cym').length, key: document.querySelectorAll('.lf-cy-key').length, folds: document.querySelectorAll('.lf-cyf').length, kept: Object.keys(window.__cy.S.cy.d).length }));
+      const g = await openCy({ on: 1, pl: 5, cl: 28, d: THREE, sx: { '2026-12-15': ['tired'] } }, { sex: sx });
+      await tab(g.pg, 'home'); const gh = await g.pg.evaluate(() => document.querySelectorAll('#lfCyNote').length);
+      await tab(g.pg, 'cal'); const ga = await g.pg.evaluate(() => ({ on: window.__cy.lfCyOn(), card: document.querySelectorAll('#lfCyCard, #lfCySub, .lf-seg button[data-m="cycle"]').length, marks: document.querySelectorAll('.lf-cym').length, key: document.querySelectorAll('.lf-cy-key').length, folds: document.querySelectorAll('.lf-cyf').length, kept: Object.keys(window.__cy.S.cy.d).length }));
       await tab(g.pg, 'you'); const gb = await g.pg.evaluate(() => ({ row: document.querySelectorAll('#lfRowCycle').length, sexSeg: document.querySelectorAll('#lfSex').length || document.querySelectorAll('#lfSet').length }));
-      gt.push({ sx, ga, gb }); await g.c.close();
+      gt.push({ sx, ga, gb, gh }); await g.c.close();
     }
-    ok('a profile that is not Female sees none of the cycle (no card, marks, key, folds or Settings row) and what was logged is kept', gt.every((q) => !q.ga.on && q.ga.card === 0 && q.ga.marks === 0 && q.ga.key === 0 && q.ga.folds === 0 && q.ga.kept === 14 && q.gb.row === 0), gt);
+    ok('a profile that is not Female sees none of the cycle (no card, marks, key, folds, Home line or Settings row) and what was logged is kept', gt.every((q) => !q.ga.on && q.ga.card === 0 && q.ga.marks === 0 && q.ga.key === 0 && q.ga.folds === 0 && q.ga.kept === 14 && q.gh === 0 && q.gb.row === 0), gt);
     const gf = await openCy({ on: 1, pl: 5, cl: 28, d: THREE, sx: {} }, { sex: '' });
     await tab(gf.pg, 'you'); await gf.pg.click('#lfSet'); await gf.pg.waitForTimeout(600);
     const g0 = await gf.pg.evaluate(() => ({ seg: [...document.querySelectorAll('#lfSex button')].map((b) => b.textContent + '=' + b.getAttribute('aria-pressed')).join() }));
@@ -1436,44 +1440,78 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await tab(m.pg, 'cal');
     const sub = await m.pg.evaluate(() => { const n = document.querySelector('.lf-calnav'), q = document.querySelector('#lfCySub'), g = document.querySelector('#lfMonth'), r = q.getBoundingClientRect(), nr = n.getBoundingClientRect(); return { t: q.textContent, inNav: n.contains(q), within: r.left >= nr.left && r.right <= nr.right, above: r.bottom <= g.getBoundingClientRect().top, card: document.querySelectorAll('#lfCyCard').length, navH: Math.round(nr.height) }; });
     await cyOpen(m.pg);
-    const card = await m.pg.evaluate(() => { const c = document.querySelector('#lfCyCard'); return { h: c.querySelector('.lf-cy-h').textContent, k: c.querySelector('.lf-cy-k').textContent, tip: c.querySelector('.lf-cy-tip').textContent, log: c.querySelector('#lfCyLog').textContent, sx: c.querySelector('#lfCySx').textContent, strip: c.querySelectorAll('.lf-cy-d').length, folds: [...document.querySelectorAll('.lf-cyf .lf-fold-b')].map((b) => b.getAttribute('aria-expanded')).join(), inSheet: !!c.closest('.lf-sheet') }; });
-    await m.pg.evaluate(() => [...document.querySelectorAll('.lf-sheet .lf-x')].pop().click()); await m.pg.waitForTimeout(600);
+    const card = await m.pg.evaluate(() => { const c = document.querySelector('#lfCyCard'), bar = c.querySelector('.lf-cyb'), seg = [...document.querySelectorAll('#lfCal .lf-seg button')]; return { h: c.querySelector('.lf-cy-h').textContent, k: c.querySelector('.lf-cy-k').textContent, log: c.querySelector('#lfCyLog').textContent, sx: c.querySelector('#lfCySx').textContent, segs: seg.map((b) => b.textContent + '=' + b.getAttribute('aria-pressed')).join(), bar: !!bar && bar.querySelectorAll('.lf-cyb-t i:not([hidden])').length === 4, mark: bar ? Math.round(parseFloat(bar.querySelector('.lf-cyb-n').style.left)) : -1, lab: bar ? bar.getAttribute('aria-label') : '', day: document.querySelector('#lfCyDay b').textContent, tips: document.querySelectorAll('#lfCal .lf-cy-tip').length, phases: document.querySelectorAll('#lfCyPh .lf-cyp').length, now: (document.querySelector('#lfCyPh .lf-cyp.is-now p') || {}).textContent, folds: [...document.querySelectorAll('.lf-cyf .lf-fold-b')].map((b) => b.getAttribute('aria-expanded')).join(), pat: document.querySelectorAll('#lfCyPat').length, grid: document.querySelectorAll('#lfMonth').length, sheet: document.querySelectorAll('.lf-sheet.is-open').length }; });
+    await cyBack(m.pg);
     ok('the cycle is one line under the month name, in the arrows row: Day 22 and when the period is due, with no card on the calendar and none on Home', hm === 0 && sub.t === 'Day 22 · period in 6 days' && sub.inNav && sub.within && sub.above && sub.card === 0 && sub.navH <= 70, { hm, sub });
-    ok('pressing the line opens the details: where you are, what the phase can mean, Log period, Symptoms, and two folds that start shut', card.inSheet && card.h === 'Period in 6 days' && card.k === 'You may feel weaker' && /rep or two in reserve/.test(card.tip) && card.log === 'Log period' && card.sx === 'Symptoms' && card.strip === 0 && card.folds === 'false,false', card);
+    ok('pressing the line opens the Cycle view, the third one beside Week and Month: where you are with a bar of the whole cycle and a marker on today, Log period, Symptoms, today to log, the four phases with the one you are in marked and said once, and your cycles shut', card.h === 'Period in 6 days' && card.k === 'You may feel weaker' && card.segs === 'Week=false,Month=false,Cycle=true' && card.bar && card.mark === 80 && /day 22 of 27/.test(card.lab) && card.log === 'Log period' && card.sx === 'Symptoms' && card.day === 'Today' && card.tips === 0 && card.phases === 4 && /rep or two in reserve/.test(card.now) && card.folds === 'false' && card.pat === 0 && card.grid === 0 && card.sheet === 0, card);
     /* THE GRID: December has the predicted period and the estimated ovulation; November has the logged one, tinted, and a workout day keeps its own fill and takes the dot */
     const dec = await m.pg.evaluate(() => ({ pr: document.querySelectorAll('.lf-cell .lf-cym.is-pr').length, up: document.querySelectorAll('.lf-cell.is-cyf').length, down: document.querySelectorAll('.lf-cell.is-cyl').length, dot: document.querySelectorAll('.lf-cell .lf-cym.is-o').length, p: document.querySelectorAll('.lf-cell .lf-cym.is-p').length, key: !!document.querySelector('.lf-cy-key'), lab: (document.querySelector('.lf-cell[data-d="2026-12-22"]') || { getAttribute: () => '' }).getAttribute('aria-label') }));
     await m.pg.evaluate(() => document.querySelector('.lf-calnav button').click()); await m.pg.waitForTimeout(1800);
     const nov = await m.pg.evaluate(() => { const w = document.querySelector('.lf-cell[data-d="2026-11-25"]'); return { p: document.querySelectorAll('.lf-cell .lf-cym.is-p').length, tint: document.querySelectorAll('.lf-cell.is-cyp').length, lab: w.getAttribute('aria-label'), both: w.classList.contains('is-on') && !!w.querySelector('.lf-cym.is-p'), plain: !document.querySelector('.lf-cell[data-d="2026-11-26"]').classList.contains('is-on'), wo2: ['2026-11-20', '2026-11-10'].map((d) => { const c = document.querySelector('.lf-cell[data-d="' + d + '"]'), ps = getComputedStyle(c, '::after'); return { on: c.classList.contains('is-on'), same: getComputedStyle(c).backgroundColor === getComputedStyle(w).backgroundColor, icon: ps.content !== 'none' && ps.clipPath !== 'none' }; }), iconL: document.querySelectorAll('.lf-cell.is-cyl').length, iconF: document.querySelectorAll('.lf-cell.is-cyf').length, shapes: (() => { const l = document.querySelector('.lf-cell.is-cyl:not(.is-on)'), f = document.querySelector('.lf-cell.is-cyf:not(.is-on)'); return [getComputedStyle(l, '::after').clipPath, getComputedStyle(f, '::after').clipPath]; })(), key: [...document.querySelectorAll('.lf-cy-key span')].map((x) => x.textContent).join('|') }; });
     ok('December shows the five predicted days, a down arrow on the five days before them and an up arrow on the three around ovulation, with no other day marked, and a key; November shows the logged days tinted, named for a screen reader, and a day with a workout keeps its fill and takes the dot', dec.pr === 5 && dec.up === 3 && dec.down === 5 && dec.dot === 0 && dec.p === 0 && dec.key && /predicted period/.test(dec.lab) && nov.p === 6 && nov.tint === 6 && /period day 2/.test(nov.lab) && nov.both && nov.plain, { dec, nov });
     ok('the phase is a small arrow in the corner of the day, pointing down in rose where you may feel weaker and up in teal where you may feel stronger, named in the key; a day with a workout keeps its own fill and still shows the arrow', nov.iconL > 0 && nov.iconF > 0 && nov.shapes[0] !== nov.shapes[1] && nov.wo2.length === 2 && nov.wo2.every((q) => q.on && q.same && q.icon) && /Stronger\|Weaker/.test(nov.key), nov);
-    /* ONE DAY SHEET FOR BOTH: the workout and the cycle */
+    /* A DAY WITH A WORKOUT OPENS THE WORKOUT ALONE; A CYCLE DAY WITH NONE OPENS THE CYCLE VIEW ON THAT DAY */
     await m.pg.evaluate(() => document.querySelector('.lf-cell[data-d="2026-11-25"]').click()); await m.pg.waitForTimeout(700);
-    const d1 = await m.pg.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(); return { wo: /Push/.test(sh.textContent), sec: !!sh.querySelector('.lf-cy-sec'), ph: sh.querySelector('.lf-cy-ph').textContent, fl: sh.querySelectorAll('.lf-cy-fl .lf-pill').length, sx: sh.querySelectorAll('.lf-cy-sx .lf-pill').length }; });
-    ok('a day opens with its workout and its cycle together: the phase and cycle day, the Period day switch, how heavy, and eight ways you might have felt', d1.wo && d1.sec && /Menstrual phase · cycle day 2/.test(d1.ph) && d1.fl === 3 && d1.sx === 8, d1);
+    const w25 = await m.pg.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(); return { wo: /Push|Bench/.test(sh.textContent), cy: !!sh.querySelector('.lf-cy-sec'), view: document.querySelectorAll('#lfCyDay').length }; });
+    await m.pg.evaluate(() => [...document.querySelectorAll('.lf-sheet .lf-x')].pop().click()); await m.pg.waitForTimeout(600);
+    await m.pg.evaluate(() => document.querySelector('.lf-cell[data-d="2026-11-26"]').click()); await m.pg.waitForTimeout(900);
+    const j26 = await m.pg.evaluate(() => ({ view: document.querySelectorAll('#lfCyDay').length, day: (document.querySelector('#lfCyDay b') || {}).textContent, on: (document.querySelector('#lfCal .lf-seg button[data-m="cycle"]') || {}).getAttribute && document.querySelector('#lfCal .lf-seg button[data-m="cycle"]').getAttribute('aria-pressed'), sheet: document.querySelectorAll('.lf-sheet.is-open').length }));
+    await m.pg.evaluate(() => { const x = [...document.querySelectorAll('.lf-sheet .lf-x')].pop(); if (x) x.click(); }); await m.pg.waitForTimeout(600);
+    await cyBack(m.pg);
+    await m.pg.click('.lf-cy-key'); await m.pg.waitForTimeout(900);
+    const jk = await m.pg.evaluate(() => ({ view: document.querySelectorAll('#lfCyDay').length, day: (document.querySelector('#lfCyDay b') || {}).textContent }));
+    await cyBack(m.pg);
+    ok('a day with a workout opens the workout on its own, with nothing of the cycle in it; a cycle day with no workout opens the Cycle view on that day; the key under the grid opens it on today', w25.wo && !w25.cy && w25.view === 0 && j26.view === 1 && j26.day === 'Thu 26 Nov' && j26.on === 'true' && j26.sheet === 0 && jk.view === 1 && jk.day === 'Today', { w25, j26, jk });
+    /* EVERYTHING ABOUT THE CYCLE IS LOGGED THERE */
+    await goDay(m.pg, '2026-11-25');
+    const d1 = await m.pg.evaluate(() => { const c = document.querySelector('#lfCyDay'); return { day: c.querySelector('b').textContent, ph: c.querySelector('.lf-cy-ph').textContent, fl: c.querySelectorAll('.lf-cy-fl .lf-pill').length, sx: c.querySelectorAll('.lf-cy-sx .lf-pill').length, tip: !!c.querySelector('.lf-cy-tip') }; });
+    ok('the Cycle view logs any day: the phase and cycle day, the Period day switch, how heavy, eight ways you might have felt, and what the phase can mean', d1.day === 'Wed 25 Nov' && /Menstrual phase · cycle day 2/.test(d1.ph) && d1.fl === 3 && d1.sx === 8 && d1.tip, d1);
     await m.pg.click('.lf-cy-fl .lf-pill:nth-child(3)'); await m.pg.click('.lf-cy-sx .lf-pill:nth-child(2)'); await m.pg.waitForTimeout(200);
     const d2 = await m.pg.evaluate(() => { const c = window.__cy.S.cy; return { flow: c.d['2026-11-25'], sx: (c.sx['2026-11-25'] || []).join() }; });
     await m.pg.click('.lf-cy-sx .lf-pill:nth-child(2)'); await m.pg.waitForTimeout(200);
     const d3 = await m.pg.evaluate(() => (window.__cy.S.cy.sx['2026-11-25'] || []).length);
     ok('a flow level and a symptom are saved on that day, and pressing the symptom again takes it off', d2.flow === 3 && d2.sx === 'headache' && d3 === 0, { d2, d3 });
+    await m.pg.evaluate(() => window.scrollTo(0, 300)); const sy0 = await m.pg.evaluate(() => Math.round(window.pageYOffset));
     await m.pg.click('.lf-cy-row .lf-tgl'); await m.pg.waitForTimeout(700);
-    const d4 = await m.pg.evaluate(() => ({ has: window.__cy.S.cy.d['2026-11-25'] != null, fl: document.querySelectorAll('.lf-cy-fl').length, marks: document.querySelectorAll('.lf-cell .lf-cym.is-p').length }));
+    const d4 = await m.pg.evaluate(() => ({ has: window.__cy.S.cy.d['2026-11-25'] != null, fl: document.querySelectorAll('.lf-cy-fl').length, y: Math.round(window.pageYOffset), still: document.querySelector('#lfCyDay b').textContent }));
+    await cyBack(m.pg); await m.pg.evaluate(() => document.querySelector('.lf-calnav button').click()); await m.pg.waitForTimeout(900); const d4m = await m.pg.evaluate(() => document.querySelectorAll('.lf-cell .lf-cym.is-p').length);
+    await goDay(m.pg, '2026-11-25');
     await m.pg.click('.lf-cy-row .lf-tgl'); await m.pg.waitForTimeout(700);
-    const d5 = await m.pg.evaluate(() => ({ has: window.__cy.S.cy.d['2026-11-25'] != null, fl: document.querySelectorAll('.lf-cy-fl').length, marks: document.querySelectorAll('.lf-cell .lf-cym.is-p').length }));
-    ok('the Period day switch takes the day out of the log and puts it back, the flow row goes and returns with it, and the grid behind follows', !d4.has && d4.fl === 0 && d4.marks === 5 && d5.has && d5.fl === 1 && d5.marks === 6, { d4, d5 });
-    /* THE FOLDS OPEN INTO REAL LISTS, full width (their body once came out as an 18px pill pinned to a corner) */
-    await m.pg.evaluate(() => [...document.querySelectorAll('.lf-sheet .lf-x')].pop().click()); await m.pg.waitForTimeout(600);
+    const d5 = await m.pg.evaluate(() => ({ has: window.__cy.S.cy.d['2026-11-25'] != null, fl: document.querySelectorAll('.lf-cy-fl').length }));
+    await cyBack(m.pg); await m.pg.evaluate(() => document.querySelector('.lf-calnav button').click()); await m.pg.waitForTimeout(900); const d5m = await m.pg.evaluate(() => document.querySelectorAll('.lf-cell .lf-cym.is-p').length);
+    ok('the Period day switch takes the day out of the log and puts it back, the flow row goes and returns with it, the view stays on that day and where it was scrolled, and the grid follows', !d4.has && d4.fl === 0 && d4.still === 'Wed 25 Nov' && Math.abs(d4.y - sy0) <= 2 && d4m === 5 && d5.has && d5.fl === 1 && d5m === 6, { d4, d4m, d5, d5m, sy0 });
+    /* THE LISTS ARE REAL AND FULL WIDTH (a fold body once came out as an 18px pill pinned to a corner) */
     await cyOpen(m.pg);
-    await m.pg.evaluate(() => { document.querySelector('#lfCyHist .lf-fold-b').click(); document.querySelector('#lfCyPh .lf-fold-b').click(); }); await m.pg.waitForTimeout(1500);
-    const fo = await m.pg.evaluate(() => { const q = (s) => { const e = document.querySelector(s), b = e.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), l: Math.round(b.left) }; }; return { hist: q('#lfCyHistB'), ph: q('#lfCyPhB'), rows: document.querySelectorAll('#lfCyHistB .lf-cyh').length, phr: document.querySelectorAll('#lfCyPhB .lf-cyp').length, now: document.querySelectorAll('#lfCyPhB .lf-cyp.is-now').length, card: q('#lfCyHist').w }; });
-    ok('the two folds open to full-width lists: your cycles as dots, and the four phases with the one you are in marked', fo.hist.w > 300 && fo.hist.h > 100 && fo.ph.w > 300 && fo.ph.h > 300 && fo.hist.l === fo.ph.l && fo.rows === 3 && fo.phr === 4 && fo.now === 1, fo);
+    await m.pg.evaluate(() => { document.querySelector('#lfCyHist .lf-fold-b').click(); }); await m.pg.waitForTimeout(1500);
+    const fo = await m.pg.evaluate(() => { const q = (s) => { const e = document.querySelector(s), b = e.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), l: Math.round(b.left) }; }; return { hist: q('#lfCyHistB'), ph: q('#lfCyPhB'), rows: document.querySelectorAll('#lfCyHistB .lf-cyh').length, phr: document.querySelectorAll('#lfCyPhB .lf-cyp').length, now: document.querySelectorAll('#lfCyPhB .lf-cyp.is-now').length }; });
+    ok('your cycles open to a full-width list of dots, and the four phases are always open with the one you are in marked', fo.hist.w > 300 && fo.hist.h > 100 && fo.ph.w > 300 && fo.ph.h > 300 && fo.hist.l === fo.ph.l && fo.rows === 3 && fo.phr === 4 && fo.now === 1, fo);
     await m.c.close();
 
     /* LOG PERIOD logs today and the card changes with it */
     const lg = await openCy({ on: 1, pl: 5, cl: 28, d: THREE, sx: {} });
     await tab(lg.pg, 'cal'); await cyOpen(lg.pg); await lg.pg.click('#lfCyLog'); await lg.pg.waitForTimeout(900);
-    const lg1 = await lg.pg.evaluate(() => ({ d: window.__cy.S.cy.d['2026-12-15'], h: document.querySelector('#lfCyCard .lf-cy-h').textContent, btn: document.querySelector('#lfCyLog').textContent, mark: !!document.querySelector('.lf-cell[data-d="2026-12-15"] .lf-cym.is-p') }));
-    ok('Log period logs today as a period day: the card says Period day 1 with an Edit period button, and the grid marks today', lg1.d === 2 && lg1.h === 'Period day 1' && lg1.btn === 'Edit period' && lg1.mark, lg1);
+    const lg1 = await lg.pg.evaluate(() => ({ d: window.__cy.S.cy.d['2026-12-15'], h: document.querySelector('#lfCyCard .lf-cy-h').textContent, btn: document.querySelector('#lfCyLog').textContent, still: document.querySelector('#lfCal .lf-seg button[data-m="cycle"]').getAttribute('aria-pressed') }));
+    await cyBack(lg.pg); lg1.mark = await lg.pg.evaluate(() => !!document.querySelector('.lf-cell[data-d="2026-12-15"] .lf-cym.is-p'));
+    ok('Log period logs today as a period day: the card says Period day 1 with an Edit period button and the view stays open, and the grid marks today', lg1.d === 2 && lg1.h === 'Period day 1' && lg1.btn === 'Edit period' && lg1.still === 'true' && lg1.mark, lg1);
     await lg.c.close();
+    /* WHAT A SYMPTOM DOES: patterns once it has come up in three cycles, and today's one on Home */
+    const PSTART = ['2026-08-04', '2026-09-01', '2026-09-29', '2026-10-27', '2026-11-24'], PD = (s, k) => Object.keys(cyDays(s, k)).pop(), PSX = {};
+    const padd = (k, id) => { (PSX[k] = PSX[k] || []).push(id); };
+    [0, 1, 2, 3].forEach((i) => padd(PD(PSTART[i], 1), 'cramps')); [0, 1, 2].forEach((i) => padd(PD(PSTART[i], 26), 'tired')); [1, 2, 3].forEach((i) => padd(PD(PSTART[i], 15), 'energy')); [0, 1].forEach((i) => padd(PD(PSTART[i], 10), 'headache'));
+    padd(PD(PSTART[0], 3), 'bloating'); padd(PD(PSTART[1], 10), 'bloating'); padd(PD(PSTART[2], 18), 'bloating');
+    const pt = await openCy({ on: 1, pl: 5, cl: 28, d: Object.assign({}, ...PSTART.map((s) => cyDays(s, 5))), sx: PSX });
+    await tab(pt.pg, 'cal'); await cyOpen(pt.pg);
+    const pr = await pt.pg.evaluate(() => { const c = document.querySelector('#lfCyPat'), top = (s) => document.querySelector(s).getBoundingClientRect().top; return { rows: c ? [...c.querySelectorAll('.lf-cyq')].map((q) => q.querySelector('b').textContent + '|' + q.querySelector('span').textContent + '|' + q.querySelector('em').textContent) : [], order: !!c && top('#lfCyDay') < top('#lfCyPat') && top('#lfCyPat') < top('#lfCyPh'), sw: document.documentElement.scrollWidth }; });
+    ok('a symptom that has come up in three cycles is read back as a pattern, and nothing weaker: cramps in all four cycles, high energy around ovulation and tired before the period in three, while headache (two cycles) and bloating (scattered) are left out', pr.rows.join('/') === 'Cramps|Usually during your period|4 of 4 cycles/High energy|Usually around ovulation|3 of 4 cycles/Tired|Usually in the five days before your period|3 of 4 cycles' && pr.order && pr.sw <= 390, pr);
+    await pt.c.close();
+    const NT = [[['tired'], 'Tired today', /rep or two in reserve/], [['tired', 'cramps'], 'Cramps today', /walk counts/], [['energy'], 'High energy today', /push heavier/], [['energy', 'tired'], 'Tired today', /rep or two in reserve/], [['cravings', 'bloating'], '', null]], nt = [];
+    for (const [ids, ttl, re] of NT) {
+      const h = await openCy({ on: 1, pl: 5, cl: 28, d: THREE, sx: { '2026-12-15': ids } });
+      await tab(h.pg, 'home'); await h.pg.waitForTimeout(500);
+      const r = await h.pg.evaluate(() => { const n = document.querySelector('#lfCyNote'), td = document.querySelector('.lf-today'); return { has: !!n, t: n ? n.querySelector('b').textContent : '', p: n ? n.querySelector('p').textContent : '', above: n && td ? n.getBoundingClientRect().bottom <= td.getBoundingClientRect().top + 1 : false, sw: document.documentElement.scrollWidth }; });
+      nt.push({ ids: ids.join(), ttl, ok: ttl ? r.has && r.t === ttl && re.test(r.p) && r.above && r.sw <= 390 : !r.has, r }); await h.c.close();
+    }
+    ok('today\'s symptom puts one line above the workout on Home: tired says a shorter session is fine, cramps win over tired, high energy says push, a low-energy one beats high energy, and cravings or bloating say nothing about training', nt.every((q) => q.ok), nt);
     /* SETTINGS holds what is not for every day: the two defaults, off, and delete */
     const st2 = await openCy({ on: 1, pl: 5, cl: 28, d: THREE, sx: {} });
     await tab(st2.pg, 'you'); await st2.pg.click('#lfRowCycle'); await st2.pg.waitForTimeout(600);
@@ -1485,7 +1523,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await st2.pg.click('#lfCyOff'); await st2.pg.waitForTimeout(700);
     const of1 = await st2.pg.evaluate(() => ({ on: window.__cy.S.cy.on, kept: Object.keys(window.__cy.S.cy.d).length, intro: !!document.querySelector('#lfCyOn') }));
     await st2.pg.evaluate(() => [...document.querySelectorAll('.lf-sheet .lf-x')].pop().click()); await st2.pg.waitForTimeout(500);
-    await tab(st2.pg, 'cal'); const of2 = await st2.pg.evaluate(() => ({ card: document.querySelectorAll('#lfCyCard, #lfCySub').length, marks: document.querySelectorAll('.lf-cym').length }));
+    await tab(st2.pg, 'cal'); const of2 = await st2.pg.evaluate(() => ({ card: document.querySelectorAll('#lfCyCard, #lfCySub, .lf-seg button[data-m="cycle"]').length, marks: document.querySelectorAll('.lf-cym').length }));
     ok('turning it off puts the card and the marks away, brings the turn-on panel back, and keeps everything logged', of1.on === 0 && of1.kept === 14 && of1.intro && of2.card === 0 && of2.marks === 0, { of1, of2 });
     await st2.c.close();
 
@@ -1522,27 +1560,37 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await tab(nr.pg, 'cal'); await nr.pg.waitForTimeout(900);
     const w0 = await nr.pg.evaluate(() => { const k = document.querySelector('.lf-cy-key').getBoundingClientRect(), c = document.querySelector('.lf-cy-key').closest('.lf-card').getBoundingClientRect(), q = document.querySelector('#lfCySub').getBoundingClientRect(), n = document.querySelector('.lf-calnav').getBoundingClientRect(); return { sw: document.documentElement.scrollWidth, inside: k.right <= c.right + 1 && k.left >= c.left - 1, sub: q.left >= n.left && q.right <= n.right, one: q.height < 40 }; });
     await cyOpen(nr.pg);
-    const w1 = await nr.pg.evaluate(() => { return { sw: document.documentElement.scrollWidth, inside: true, btn: ['#lfCyLog', '#lfCySx', '#lfCyHist .lf-fold-b', '#lfCyPh .lf-fold-b'].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().height)) }; });
-    ok('at 320 wide the calendar and its key stay inside, and the buttons and the fold bars are at least 44 high', w0.sw <= 320 && w0.inside && w0.sub && w0.one && w1.sw <= 320 && w1.btn.every((h) => h >= 44), { w0, w1 });
-    /* CONTRAST, on both faces and on real colours: the chip's words on its own tint, the number on a period day, the dots against the card */
-    const ct = await nr.pg.evaluate(() => {
+    const w1 = await nr.pg.evaluate(() => { const seg = [...document.querySelectorAll('#lfCal .lf-seg button')]; return { sw: document.documentElement.scrollWidth, segs: seg.length, segIn: seg.every((b) => b.getBoundingClientRect().right <= window.innerWidth && b.getBoundingClientRect().left >= 0), btn: ['#lfCyLog', '#lfCySx', '#lfCyHist .lf-fold-b', '#lfCyDay .lf-round'].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().height)) }; });
+    ok('at 320 wide the calendar, its key and the Cycle view stay inside, the three views fit one row, and the buttons, the day arrows and the fold bar are at least 44 high', w0.sw <= 320 && w0.inside && w0.sub && w0.one && w1.sw <= 320 && w1.segs === 3 && w1.segIn && w1.btn.every((h) => h >= 44), { w0, w1 });
+    /* CONTRAST, on both faces and on real colours, measured against whatever is really behind each thing (the card is a wash over the page, so its own colour is not its ground) */
+    const ctFn = (part) => {
       const px = (css) => { const x = document.createElement('canvas').getContext('2d'); x.clearRect(0, 0, 1, 1); x.fillStyle = '#000'; x.fillStyle = css; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
       const over = (f, b) => [0, 1, 2].map((i) => f[i] * f[3] + b[i] * (1 - f[3]));
       const L = (c) => { const q = c.map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * q[0] + .7152 * q[1] + .0722 * q[2]; };
-      const R = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+      const R = (a, b) => { const x = L(a), y = L(b); return +((Math.max(x, y) + .05) / (Math.min(x, y) + .05)).toFixed(2); };
+      const eff = (e) => { const ch = []; for (let n = e; n; n = n.parentElement) ch.push(n); let bg = [255, 255, 255]; for (let i = ch.length - 1; i >= 0; i--) { const c = px(getComputedStyle(ch[i]).backgroundColor); if (c[3] > 0) bg = over(c, bg); } return bg; };
       const out = {}, root = document.documentElement;
       ['dark', 'light'].forEach((face) => {
         root.setAttribute('data-mode', face);
-        const eff = (e) => { const ch = []; for (let n = e; n; n = n.parentElement) ch.push(n); let bg = [255, 255, 255]; for (let i = ch.length - 1; i >= 0; i--) { const c = px(getComputedStyle(ch[i]).backgroundColor); if (c[3] > 0) bg = over(c, bg); } return bg; };
-        const card = document.querySelector('#lfCyCard'), cb = eff(card), chip = document.querySelector('#lfCyCard .lf-cy-k'), cell = document.querySelector('.lf-cell.is-cyp:not(.is-on)'), grid = cell.closest('.lf-card');
-        const cg = over(px(getComputedStyle(chip).backgroundColor), cb), ct = px(getComputedStyle(chip).color).slice(0, 3);
-        const gb = px(getComputedStyle(grid).backgroundColor).slice(0, 3), pb = over(px(getComputedStyle(cell).backgroundColor), gb), pt = px(getComputedStyle(cell).color).slice(0, 3);
-        const cy = px(getComputedStyle(root).getPropertyValue('--cy').trim()).slice(0, 3), cyo = px(getComputedStyle(root).getPropertyValue('--cyo').trim()).slice(0, 3), sub = px(getComputedStyle(document.querySelector('#lfCyCard .lf-cy-s')).color).slice(0, 3), subE = document.querySelector('.lf-cy-sub'), subC = px(getComputedStyle(subE).color).slice(0, 3), subB = eff(subE);
-        out[face] = { chip: +R(ct, cg).toFixed(2), num: +R(pt, pb).toFixed(2), dot: +R(cy, gb).toFixed(2), ovu: +R(cyo, gb).toFixed(2), sub: +R(sub, cb).toFixed(2), line: +R(subC, subB).toFixed(2) };
+        const cy = px(getComputedStyle(root).getPropertyValue('--cy').trim()).slice(0, 3), cyo = px(getComputedStyle(root).getPropertyValue('--cyo').trim()).slice(0, 3);
+        if (part === 'cycle') {
+          const card = document.querySelector('#lfCyCard'), cb = eff(card), chip = document.querySelector('#lfCyCard .lf-cy-k');
+          const cg = over(px(getComputedStyle(chip).backgroundColor), cb), ct = px(getComputedStyle(chip).color).slice(0, 3), sub = px(getComputedStyle(document.querySelector('#lfCyCard .lf-cy-s')).color).slice(0, 3);
+          const seg = (q) => R(over(px(getComputedStyle(document.querySelector('.lf-cyb-t ' + q)).backgroundColor), cb), cb);
+          out[face] = { chip: R(ct, cg), sub: R(sub, cb), bm: seg('.is-m'), bo: seg('.is-o'), bf: seg('.is-f'), bl: seg('.is-l'), mk: R(px(getComputedStyle(document.querySelector('.lf-cyb-n')).backgroundColor).slice(0, 3), cb) };
+        } else {
+          const cell = document.querySelector('.lf-cell.is-cyp:not(.is-on)'), grid = cell.closest('.lf-card'), gb = eff(grid), pb = over(px(getComputedStyle(cell).backgroundColor), gb), pt = px(getComputedStyle(cell).color).slice(0, 3);
+          const subE = document.querySelector('.lf-cy-sub'), subC = px(getComputedStyle(subE).color).slice(0, 3);
+          out[face] = { num: R(pt, pb), dot: R(cy, gb), ovu: R(cyo, gb), line: R(subC, eff(subE)) };
+        }
       });
       root.setAttribute('data-mode', 'dark'); return out;
-    });
-    ok('on both faces the chip words are at least 4.5:1 on their tint, the date on a period day too, the rose and teal marks 3:1 against the card, and the sub line 4.5:1, all measured on the real colours behind them, sheet included', ['dark', 'light'].every((f) => ct[f].chip >= 4.5 && ct[f].num >= 4.5 && ct[f].dot >= 3 && ct[f].ovu >= 3 && ct[f].sub >= 4.5 && ct[f].line >= 4.5), ct);
+    };
+    const ctC = await nr.pg.evaluate(ctFn, 'cycle');
+    await cyBack(nr.pg);
+    const ctM = await nr.pg.evaluate(ctFn, 'month');
+    const ct = { dark: Object.assign({}, ctC.dark, ctM.dark), light: Object.assign({}, ctC.light, ctM.light) };
+    ok('on both faces the chip words and the card text are at least 4.5:1, the line under the month and the date on a period day too, the rose and teal marks 3:1 against the card, and in the bar the two strong phases and the marker 3:1 with the two washes still visible, all measured on the real colours behind them', ['dark', 'light'].every((f) => ct[f].chip >= 4.5 && ct[f].sub >= 4.5 && ct[f].line >= 4.5 && ct[f].num >= 4.5 && ct[f].dot >= 3 && ct[f].ovu >= 3 && ct[f].bm >= 3 && ct[f].bo >= 3 && ct[f].mk >= 3 && ct[f].bf >= 1.5 && ct[f].bl >= 1.5), ct);
     await nr.c.close();
   }
 

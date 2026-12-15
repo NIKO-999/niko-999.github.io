@@ -1211,8 +1211,28 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cy-sub { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin-top: 1px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 500; color: color-mix(in srgb, var(--dim) 55%, var(--ink)); position: relative; }
 .lf-cy-sub::before { content: ''; position: absolute; inset: -8px -6px; }
 .lf-cy-sub .lf-cym { position: static; flex: none; background: var(--cy); }
-.lf-cys .lf-cy { margin-top: 0; }
-.lf-cys .lf-cy-s, .lf-cys .lf-cy-tip { color: color-mix(in srgb, var(--dim) 55%, var(--ink)); }
+.lf-cyb { position: relative; margin: 18px 16px 0; }
+.lf-cyb-t { display: flex; gap: 2px; height: 10px; border-radius: 6px; overflow: hidden; }
+.lf-cyb-t i { display: block; height: 100%; }
+.lf-cyb-t i[hidden] { display: none; }
+.lf-cyb-t .is-m { background: var(--cy); } .lf-cyb-t .is-o { background: var(--cyo); }
+.lf-cyb-t .is-f { background: color-mix(in srgb, var(--cyo) 55%, transparent); } .lf-cyb-t .is-l { background: color-mix(in srgb, var(--cy) 55%, transparent); }
+.lf-cyb-n { position: absolute; top: -5px; width: 3px; height: 20px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); }
+.lf-cyb-e { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--dim); }
+.lf-cyv-d { padding: 8px 16px 16px; }
+.lf-cyv-h { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.lf-cyv-h b { font-size: 15px; font-weight: 700; }
+.lf-cyv-d .lf-cy-sec { margin-top: 0; padding-top: 0; border-top: 0; }
+.lf-cyv-d .lf-cy-sec > .lf-lab { display: none; }
+.lf-cyv-p { padding: 14px 16px 6px; }
+.lf-cyv-p .lf-lab { margin: 0 0 10px; }
+.lf-cy-key { cursor: pointer; }
+.lf-cyq { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.lf-cyq b { display: block; font-size: 15px; font-weight: 650; } .lf-cyq span { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); }
+.lf-cyq em { font-style: normal; font-size: 12px; color: var(--dim); white-space: nowrap; }
+.lf-cy-note { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; }
+.lf-cy-note .lf-cym { position: static; flex: none; margin-top: 5px; background: var(--cy); }
+.lf-cy-note b { display: block; font-size: 15px; font-weight: 650; } .lf-cy-note p { margin: 3px 0 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
 .lf-cym { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box; display: block; }
 .lf-cym.is-p { background: var(--cy); } .lf-cym.is-pr { border: 1.5px dotted var(--cy); }
 .lf-cy-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 4px 0; font-size: 12px; color: var(--dim); }
@@ -5067,6 +5087,7 @@ function lfRenderHome() {
   var root = $('#lfHome'); root.textContent = '';
   lfFzCheck();
   var mvc = lfMoveCard(); if (mvc) root.appendChild(mvc);
+  var cyn = lfCyNote(); if (cyn) root.appendChild(cyn);
   root.appendChild(lfTodayCard());
   root.appendChild(lfProgCard());
   /* THE HOME SCREEN IS NEVER COLLAPSIBLE: everything is on it, and it is made roomier rather than shorter. Each card is larger, so a screen holds fewer of them and none of it reads as a wall. */
@@ -9283,15 +9304,15 @@ function lfCyHead() {
 }
 function lfCyAfter() { lfCyMemo = null; lfSave(); lfRender(); }
 /* THE CYCLE CARD, under the grid: where you are, what the phase can mean for training, and the two things you do most. The grid above already shows the week, so there is no strip here. */
-function lfCyHeader(inSheet) {
+function lfCyHeader() {
   var hd = lfCyHead(), t = ymd(today());
   var c = el('<div class="lf-card lf-cy" id="lfCyCard"><div class="lf-cy-head"><span class="lf-cy-k"></span><b class="lf-cy-h"></b><span class="lf-cy-s"></span></div><p class="lf-cy-tip"></p><div class="lf-cy-act"><button type="button" class="lf-btn is-log" id="lfCyLog"></button><button type="button" class="lf-btn" id="lfCySx">Symptoms</button></div></div>');
   $('.lf-cy-k', c).textContent = hd.ph ? CY_PH[hd.ph].w : ''; $('.lf-cy-h', c).textContent = hd.h; $('.lf-cy-s', c).textContent = hd.s;
   var tp = $('.lf-cy-tip', c); tp.textContent = hd.ph ? CY_PH[hd.ph].t : ''; tp.hidden = !hd.ph;
   var logged = S.cy.d[t] != null, lg = $('#lfCyLog', c);
   lg.textContent = logged ? 'Edit period' : 'Log period';
-  lg.addEventListener('click', function () { if (logged) { lfDaySheet(t); return; } S.cy.d[t] = 2; lfCyAfter(); if (inSheet) lfCySheet(); buzz(8); lfToast('Period day logged'); });
-  $('#lfCySx', c).addEventListener('click', function () { lfDaySheet(t); });
+  lg.addEventListener('click', function () { if (logged) { lfCyGo(t, 1); return; } S.cy.d[t] = 2; lfCyAfter(); buzz(8); lfToast('Period day logged'); });
+  $('#lfCySx', c).addEventListener('click', function () { lfCyGo(t, 1); });
   return c;
 }
 /* ON THE GRID, beside the workouts: a period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is a teal dot. A workout day keeps its own fill and only takes the dot. */
@@ -9305,7 +9326,10 @@ function lfCyMark(node, k) {
   if (lab !== null && more) node.setAttribute('aria-label', lab + more);
 }
 function lfCyLegend() {
-  return el('<div class="lf-cy-key"><span><i class="lf-cym is-p"></i>Period</span><span><i class="lf-cym is-pr"></i>Predicted</span><span><i class="lf-cyw is-f"></i>Stronger</span><span><i class="lf-cyw is-l"></i>Weaker</span></div>');
+  var k = el('<div class="lf-cy-key" role="button" tabindex="0" aria-label="Open the cycle"><span><i class="lf-cym is-p"></i>Period</span><span><i class="lf-cym is-pr"></i>Predicted</span><span><i class="lf-cyw is-f"></i>Stronger</span><span><i class="lf-cyw is-l"></i>Weaker</span></div>');
+  k.addEventListener('click', function () { lfCyGo(); });
+  k.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lfCyGo(); } });
+  return k;
 }
 /* A FOLD OF ITS OWN: lfFold's body class is the friends badge's, so its body came out as an 18px pill pinned to the corner. Shut by default, and the state is kept while you are in the app so logging a day does not close it. */
 function lfCyFold(id, title, side, fill) {
@@ -9316,21 +9340,96 @@ function lfCyFold(id, title, side, fill) {
   set(!!lfFolds[id], 1);
   return c;
 }
-/* THE DETAIL LIVES BEHIND THE LINE UNDER THE MONTH NAME: where you are, what the phase can mean, Log period and Symptoms, your past cycles and what each phase can mean for training. Nothing of it is on the calendar until you ask. */
-function lfCySheet() {
-  var st = lfCyStats(), b = el('<div class="lf-cys"></div>');
-  b.appendChild(lfCyHeader(true));
-  if (st.runs.length) b.appendChild(lfCyFold('lfCyHist', 'Your cycles', String(st.runs.length), function (bd) { var l = el('<div class="lf-cyh-l"></div>'); lfCyHist(lfCyStats()).forEach(function (r) { l.appendChild(r); }); bd.appendChild(l); }));
-  b.appendChild(lfCyFold('lfCyPh', 'In training', '', function (bd) { bd.appendChild(lfCyPhases()); }));
-  lfSheet({ title: 'Cycle', body: b, key: 'cy' });
+/* THE CYCLE IS THE CALENDAR'S THIRD VIEW, Week | Month | Cycle, and everything about it is in there: where you are, the bar of the whole cycle, logging a day, what each phase can mean for training, and your past cycles. Anything on the calendar that is about the cycle (the line under the month, the key, a marked day with no workout) opens it. */
+var calCy = '', calCyScroll = 0;
+function lfCyGo(k, scroll) {
+  calMode = 'cycle'; calCy = k || ymd(today()); calCyScroll = scroll ? 1 : 0; lfRenderCal(); window.scrollTo(0, 0);
+  if (scroll) { var d = $('#lfCyDay'); if (d && d.scrollIntoView) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+}
+function lfCyBar() {
+  var st = lfCyStats(), inf = lfCyInfo(ymd(today())), ov = st.cl - 13, m = st.pl, f = Math.max(0, ov - 2 - m), o = 3, l = Math.max(0, st.cl - m - f - o);
+  var w = el('<div class="lf-cyb" role="img"><div class="lf-cyb-t"><i class="is-m"></i><i class="is-f"></i><i class="is-o"></i><i class="is-l"></i></div><div class="lf-cyb-e"><span>Day 1</span><span></span></div></div>'), bs = $$('.lf-cyb-t i', w);
+  [m, f, o, l].forEach(function (n, i) { bs[i].style.flex = String(n); if (!n) bs[i].hidden = true; });
+  $('.lf-cyb-e span:last-child', w).textContent = 'Day ' + st.cl;
+  if (inf && !st.stale) {
+    var at = el('<i class="lf-cyb-n" aria-hidden="true"></i>'); at.style.left = (Math.min(inf.day, st.cl) - .5) / st.cl * 100 + '%'; $('.lf-cyb-t', w).after(at);
+    w.setAttribute('aria-label', 'Cycle day ' + inf.day + ' of ' + st.cl + ', ' + CY_PH[inf.phase].n);
+  } else w.setAttribute('aria-label', 'Your cycle is ' + st.cl + ' days');
+  return w;
+}
+/* WHAT A SYMPTOM DOES: it is read back as a PATTERN once it has come up in three cycles, and today's one changes the training line on Home. Never a prediction from one day, and never more than "usually". Only complete cycles are counted (a period logged after it ends it), the last six at most, and a symptom has to sit in one stretch of the cycle on at least 60% of the days it was logged. */
+var CY_WHERE = { mens: 'during your period', pre: 'in the five days before your period', ovu: 'around ovulation', fol: 'in the days after your period', lut: 'in the second half of your cycle' };
+function lfCyPatterns() {
+  var st = lfCyStats(), runs = st.runs, cyc = [], by = {}, out = [];
+  if (runs.length < 4) return out;
+  for (var i = 0; i < runs.length - 1; i++) cyc.push({ a: runs[i].sn, len: runs[i + 1].sn - runs[i].sn, pl: runs[i].n });
+  cyc = cyc.slice(-6);
+  Object.keys(S.cy.sx).forEach(function (k) {
+    var dn = lfCyDn(k), c = null;
+    cyc.forEach(function (x) { if (dn >= x.a && dn < x.a + x.len) c = x; });
+    if (!c) return;
+    var day = dn - c.a + 1, ov = c.len - 13, b = day <= c.pl ? 'mens' : day > c.len - 5 ? 'pre' : Math.abs(day - ov) <= 1 ? 'ovu' : day < ov ? 'fol' : 'lut';
+    (S.cy.sx[k] || []).forEach(function (id) {
+      var r = by[id] || (by[id] = { tot: 0, occ: {}, cy: {} });
+      r.tot++; r.occ[b] = (r.occ[b] || 0) + 1; (r.cy[b] || (r.cy[b] = {}))[c.a] = 1;
+    });
+  });
+  CY_SX.forEach(function (q) {
+    var r = by[q[0]]; if (!r) return;
+    var top = Object.keys(r.occ).sort(function (x, y) { return r.occ[y] - r.occ[x]; })[0], n = Object.keys(r.cy[top]).length;
+    if (r.occ[top] / r.tot >= .6 && n >= 3) out.push({ id: q[0], label: q[1], where: top, n: n, m: cyc.length });
+  });
+  out.sort(function (x, y) { return y.n - x.n || (x.label < y.label ? -1 : 1); });
+  return out.slice(0, 4);
+}
+function lfCyPatternCard() {
+  var ps = lfCyPatterns(); if (!ps.length) return null;
+  var c = el('<div class="lf-card lf-cyv-p" id="lfCyPat"><div class="lf-lab">Your patterns</div></div>');
+  ps.forEach(function (r) {
+    var q = el('<div class="lf-cyq"><div><b></b><span></span></div><em></em></div>');
+    $('b', q).textContent = r.label; $('span', q).textContent = 'Usually ' + CY_WHERE[r.where]; $('em', q).textContent = r.n + ' of ' + r.m + ' cycles';
+    c.appendChild(q);
+  });
+  return c;
+}
+/* TODAY'S SYMPTOM, ON HOME: one line above the workout, only on a day you logged something that changes how you would train. The first of these wins, a low-energy one always beats high energy, and cravings or bloating say nothing about training so they say nothing here. */
+var CY_TRAIN = { cramps: 'Lighter weights or fewer sets are fine, and a walk counts.', back: 'Go lighter, and skip anything that loads your back if it hurts.', headache: 'Keep it light and stop if it gets worse.', tired: 'A shorter session is fine: keep a rep or two in reserve.', mood: 'Moving still helps. Keep it easy and stop when you like.', energy: 'A good day to push heavier sets.' };
+function lfCyNote() {
+  if (!lfCyOn()) return null;
+  var ids = S.cy.sx[ymd(today())] || [], id = '';
+  ['cramps', 'back', 'headache', 'tired', 'mood'].forEach(function (q) { if (!id && ids.indexOf(q) >= 0) id = q; });
+  if (!id && ids.indexOf('energy') >= 0) id = 'energy';
+  if (!id) return null;
+  var lab = ''; CY_SX.forEach(function (q) { if (q[0] === id) lab = q[1]; });
+  var c = el('<div class="lf-card lf-cy-note" id="lfCyNote"><i class="lf-cym" aria-hidden="true"></i><div><b></b><p></p></div></div>');
+  $('b', c).textContent = lab + ' today'; $('p', c).textContent = CY_TRAIN[id];
+  return c;
+}
+function lfCyView(root) {
+  var st = lfCyStats(), h = lfCyHeader(), t = ymd(today());
+  /* THE TIP IS SAID ONCE: today's phase is the marked row of the guide below, so the card does not repeat it. */
+  var tip = $('.lf-cy-tip', h); h.insertBefore(lfCyBar(), tip); tip.remove(); root.appendChild(h);
+  /* ANY DAY, LOGGED HERE: stepped one at a time, from the first period to two months ahead (a day still to come only says what is predicted). */
+  var k = calCy || t, lo = st.runs.length ? st.runs[0].sn : lfCyDn(t) - 60, hi = lfCyDn(t) + 60, dn = lfCyDn(k);
+  if (dn < lo) k = lfCyDk(lo); else if (dn > hi) k = lfCyDk(hi);
+  calCy = k; dn = lfCyDn(k);
+  var d = el('<div class="lf-card lf-cyv-d" id="lfCyDay"><div class="lf-cyv-h"><button type="button" class="lf-round" aria-label="Day before"></button><b></b><button type="button" class="lf-round" aria-label="Day after"></button></div></div>'), nb = $$('button', d);
+  nb[0].innerHTML = IC.left; nb[1].innerHTML = IC.right; $('b', d).textContent = k === t ? 'Today' : fmtDay(k);
+  nb[0].disabled = dn <= lo; nb[1].disabled = dn >= hi;
+  nb[0].addEventListener('click', function () { calCy = lfCyDk(dn - 1); lfRenderCal(); });
+  nb[1].addEventListener('click', function () { calCy = lfCyDk(dn + 1); lfRenderCal(); });
+  var sec = lfCyDaySec(k); if (k === t) { var dt = $('.lf-cy-tip', sec); if (dt) dt.remove(); } d.appendChild(sec); root.appendChild(d);
+  var pat = lfCyPatternCard(); if (pat) root.appendChild(pat);
+  var ph = el('<div class="lf-card lf-cyv-p" id="lfCyPh"><div class="lf-lab">In training</div><div id="lfCyPhB"></div></div>'); $('#lfCyPhB', ph).appendChild(lfCyPhases()); root.appendChild(ph);
+  if (st.runs.length) root.appendChild(lfCyFold('lfCyHist', 'Your cycles', String(st.runs.length), function (bd) { var l = el('<div class="lf-cyh-l"></div>'); lfCyHist(lfCyStats()).forEach(function (r) { l.appendChild(r); }); bd.appendChild(l); }));
 }
 /* ONE QUIET LINE UNDER THE MONTH NAME, in the arrows row, so the calendar gains no row of its own. */
 function lfCySub() {
   var hd = lfCyHead(), inf = lfCyInfo(ymd(today()));
   var bt = el('<button type="button" class="lf-cy-sub" id="lfCySub"><i class="lf-cym"></i><span></span></button>');
-  $('span', bt).textContent = (inf && !hd.stale ? 'Day ' + inf.day + ' \u00b7 ' + hd.h.charAt(0).toLowerCase() + hd.h.slice(1) : hd.h);
-  bt.setAttribute('aria-label', 'Cycle: ' + $('span', bt).textContent + '. Open the details');
-  bt.addEventListener('click', function () { lfCySheet(); });
+  $('span', bt).textContent = (inf && !hd.stale && !/^Period day/.test(hd.h) ? 'Day ' + inf.day + ' \u00b7 ' + hd.h.charAt(0).toLowerCase() + hd.h.slice(1) : hd.h);
+  bt.setAttribute('aria-label', 'Cycle: ' + $('span', bt).textContent + '. Open the cycle');
+  bt.addEventListener('click', function () { lfCyGo(); });
   return bt;
 }
 function lfCyPhases() {
@@ -9436,14 +9535,20 @@ function lfCyFill(bd) {
 /* ═══════════ CALENDAR ═══════════ */
 var calMode = 'month', calAt = today(), calPlayed = '';
 function lfRenderCal() {
-  var root = $('#lfCal'); root.textContent = '';
+  var root = $('#lfCal');
+  if (calMode === 'cycle' && !lfCyOn()) calMode = 'month';
+  /* the same view drawn again (a day logged, a day stepped) keeps its place */
+  var keep = calMode === 'cycle' && root.dataset.m === 'cycle' ? window.pageYOffset : 0; root.dataset.m = calMode;
+  root.textContent = '';
   root.appendChild(el('<h2 class="lf-h1">Calendar</h2>'));
   var seg = el('<div class="lf-seg"><button type="button" data-m="week">Week</button><button type="button" data-m="month">Month</button></div>');
+  if (lfCyOn()) { seg.appendChild(el('<button type="button" data-m="cycle">Cycle</button>')); seg.style.setProperty('--n', 3); }
   $$('button', seg).forEach(function (b) {
     b.setAttribute('aria-pressed', b.dataset.m === calMode ? 'true' : 'false');
     b.addEventListener('click', function () { calMode = b.dataset.m; calAt = today(); lfRenderCal(); });
   });
   root.appendChild(seg);
+  if (calMode === 'cycle') { lfCyView(root); if (keep) window.scrollTo(0, keep); return; }
   var t = today();
   var from, to, label;
   if (calMode === 'month') { from = new Date(calAt.getFullYear(), calAt.getMonth(), 1); to = new Date(calAt.getFullYear(), calAt.getMonth() + 1, 0); label = MON[from.getMonth()] + ' ' + from.getFullYear(); }
@@ -9621,13 +9726,13 @@ function lfWoRow(w) {
 }
 function lfDaySheet(k) {
   var ws = woOn(k);
-  if (ws.length === 1 && !lfCyOn()) return lfWoSheet(ws[0], true);
+  if (lfCyOn() && !ws.length && lfCyInfo(k)) return lfCyGo(k, 1);
+  if (ws.length === 1) return lfWoSheet(ws[0], true);
   var b = el('<div class="lf-list"></div>');
   var dl = lfDlLine(k);
   if (dl) { var dp = el('<p class="lf-lab lf-dl-line" style="margin:0 0 8px"></p>'); dp.textContent = dl; b.appendChild(dp); }
   if (!ws.length) b.appendChild(lfFz(k) ? el('<div class="lf-empty lf-fz-e">' + lfFzI() + '<b>Streak freeze</b>No workout was logged. A freeze covers this day, so it counts toward the week\u2019s goal.</div>') : S.rd[k] ? el('<div class="lf-empty"><b>Rest day</b>' + (S.rd[k] === 2 ? 'No workout was logged, so it counts as rest.' : 'Taken on purpose. Recovery counts.') + '</div>') : el('<div class="lf-empty"><b>No workout</b>Nothing logged on this day.</div>'));
   ws.forEach(function (w) { b.appendChild(lfWoRow(w)); });
-  if (lfCyOn()) b.appendChild(lfCyDaySec(k));
   lfSheet({ title: fmtDay(k), body: b, key: 'day' });
 }
 /* EDIT IS A LOGBOOK THING. The pencil is drawn only where a workout is
