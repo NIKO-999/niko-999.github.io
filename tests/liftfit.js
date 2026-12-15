@@ -1336,6 +1336,35 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.close();
   }
 
+  /* ── THE GIANT SLAYER'S SKY HAS NO CORNERS. Its galaxy was an opaque black square that turns slowly to face the camera, so on the light theme a tilted black box stood behind the sword (on the dark theme it only hid because the page is dark too). Measured on the LIGHT page, on real pixels: a ring of points just outside the galaxy must be the page, not black, at any moment of the turn, and the galaxy itself must still be there. It needs WebGL, so it runs on a browser of its own. */
+  {
+    const { PNG } = require('pngjs');
+    const gl = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    const c = await gl.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, colorScheme: 'light' });
+    await c.addInitScript(`try { localStorage.setItem('lift.mode.v1', 'light'); localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul', slay: '2026-12-13' })); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1;`);
+    await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e)));
+    await pg.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__fj={lfBadges:lfBadges,lfCoinView:lfCoinView};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+    await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(800);
+    const opened = await pg.evaluate(() => { const l = window.__fj.lfBadges(), x = (l.list || l).filter((q) => q.b.id === 'slayer')[0]; if (!x) return false; window.__fj.lfCoinView(x, false); return true; });
+    ok('the Giant Slayer opens in the viewer', opened);
+    const lum = (img, x, y) => { x = Math.max(0, Math.min(img.width - 1, Math.round(x))); y = Math.max(0, Math.min(img.height - 1, Math.round(y))); const k = (y * img.width + x) * 4; return .2126 * img.data[k] + .7152 * img.data[k + 1] + .0722 * img.data[k + 2]; };
+    const rounds = [];
+    for (let t = 0; t < 3; t++) {
+      await pg.waitForTimeout(t ? 2500 : 3500);
+      const box = await pg.evaluate(() => { const e = document.querySelector('.lf-cv-stage canvas.lf-cv-gl'); const r = e && e.getBoundingClientRect(); return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null; });
+      const img = PNG.sync.read(await pg.screenshot());
+      if (!box) { rounds.push({ none: 1 }); continue; }
+      const cx = box.x + box.w / 2, cy = box.y + box.h / 2, rr = Math.min(box.w, box.h) * .52, ring = [];
+      for (let a = 0; a < 16; a++) ring.push(lum(img, cx + rr * Math.cos(a * Math.PI / 8), cy + rr * Math.sin(a * Math.PI / 8)));
+      const inner = []; [.12, .2, .28].forEach((f) => { for (let a = 0; a < 8; a++) inner.push(lum(img, cx + box.w * f * Math.cos(a * Math.PI / 4 + f), cy + box.w * f * Math.sin(a * Math.PI / 4 + f))); });
+      rounds.push({ ringMin: Math.round(Math.min.apply(null, ring)), innerMin: Math.round(Math.min.apply(null, inner)) });
+    }
+    ok('on the light page, just outside the galaxy is the page and not a black corner, at every moment of the turn', rounds.length === 3 && rounds.every((r) => r.ringMin > 120), rounds);
+    ok('and the galaxy itself is still drawn: dark space and its dust inside (the page is about 240)', rounds.every((r) => r.innerMin < 160), rounds);
+    await c.close(); await gl.close();
+  }
+
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

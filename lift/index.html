@@ -15385,6 +15385,10 @@ function bdSword(b, n, pre) {
   }
   var core = x.createRadialGradient(R, R, 0, R, R, N * .16); core.addColorStop(0, 'rgba(255,244,225,.95)'); core.addColorStop(.4, 'rgba(210,170,255,.4)'); core.addColorStop(1, 'rgba(120,90,255,0)'); x.fillStyle = core; x.fillRect(0, 0, N, N);
   for (i = 0; i < (hi ? 500 : 160); i++) { x.fillStyle = 'rgba(255,255,255,' + (.3 + rnd() * .7) + ')'; var ss = rnd() < .08 ? 2.2 : 1; x.fillRect(rnd() * N, rnd() * N, ss, ss); }
+  /* THE SKY IS ROUND AND FADES AT ITS EDGE. It was the whole square, opaque and black to the corners, and the plane turns slowly to face the camera, so on a light page a tilted black box stood behind the sword; on a dark one it only hid because the page is dark too. The edge now fades to nothing, so there is no corner to see and the galaxy dissolves into whatever it sits on. */
+  x.globalCompositeOperation = 'destination-in';
+  var rim = x.createRadialGradient(R, R, 0, R, R, R); rim.addColorStop(0, 'rgba(0,0,0,1)'); rim.addColorStop(.74, 'rgba(0,0,0,1)'); rim.addColorStop(.86, 'rgba(0,0,0,.6)'); rim.addColorStop(.94, 'rgba(0,0,0,.2)'); rim.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rim; x.fillRect(0, 0, N, N);
+  x.globalCompositeOperation = 'source-over';
   var ct = new T.CanvasTexture(cc); ct.encoding = T.sRGBEncoding; ct.center.set(.5, .5);
   /* NO MEDAL: the sword stands alone, and the galaxy is the sky behind it,
      turned to face you however the sword is spun. */
