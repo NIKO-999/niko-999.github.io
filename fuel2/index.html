@@ -334,10 +334,11 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-inrow label { display: flex; align-items: center; gap: 10px; flex: none; }
 .fu-inrow .fu-in { max-width: 120px; text-align: right; }
 .fu-inrow .fu-in.is-name { max-width: none; text-align: right; font-weight: 500; }
-.fu-calc { text-align: center; padding: 16px 0 4px; }
+.fu-calc { text-align: center; padding: 4px 0 0; }
 .fu-calc b { font-size: 32px; font-weight: 700; letter-spacing: -.03em; }
 .fu-calc small { display: block; color: var(--dim); font-size: 13px; margin-top: 2px; }
-.fu-split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; margin: 8px 4px 0; background: var(--mark-off); }
+@media (max-height: 600px) { .fu-calc b { font-size: 26px; } .fu-calc small { margin-top: 0; } #fuOwn .fu-sh-bd { padding-bottom: 6px; } }
+.fu-split { display: flex; height: 6px; border-radius: 3px; overflow: hidden; gap: 2px; margin: 8px 4px 12px; background: var(--mark-off); }
 .fu-math { display: flex; justify-content: center; gap: 8px; font-size: 12px; color: var(--quiet); margin-top: 10px; }
 .fu-sw { width: 50px; height: 30px; border-radius: 15px; background: var(--mark-off); position: relative; flex: none; transition: background .2s; }
 .fu-sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
@@ -1386,7 +1387,7 @@ function fuAddSheet(meal, k) {
   b.appendChild(sb);
   var two = el('<div class="fu-two"><button type="button" id="fuAddScan">' + IC.scan + 'Scan barcode</button><button type="button" id="fuAddOwn">' + IC.pen + 'Enter macros</button></div>');
   $('#fuAddScan', two).addEventListener('click', function () { sh.close(); fuScan(meal, k); });
-  $('#fuAddOwn', two).addEventListener('click', function () { fuOwnSheet(meal, k); });
+  $('#fuAddOwn', two).addEventListener('click', function () { sh.close(); fuOwnSheet(meal, k); });
   b.appendChild(two);
   var res = el('<div id="fuRes"></div>'); b.appendChild(res);
   var inp = $('input', sb);
@@ -1576,11 +1577,11 @@ function fuOwnSheet(meal, k, bc) {
     mac.appendChild(el('<div class="fu-frow"><label for="fuOwn' + m[0] + '"><i class="fu-dot" style="width:9px;height:9px;background:var(--' + m[2] + ')"></i>' + m[1] + '</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwn' + m[0] + '" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub">g</span></span></div>'));
   });
   b.appendChild(mac);
-  var card = el('<div class="fu-list fu-frows" style="margin-top:10px"><div class="fu-frow"><label for="fuOwnW">Serving weight</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwnW" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub"></span></span></div></div>');
+  /* the weight and the save are one card, so the whole sheet fits a small
+     phone without anything running under its foot */
+  var card = el('<div class="fu-list fu-frows" style="margin-top:10px"><div class="fu-frow"><label for="fuOwnW">Serving weight</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwnW" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub"></span></span></div><div class="fu-frow"><span>Save to your foods</span><button type="button" class="fu-sw" role="switch" id="fuOwnSave" aria-label="Save to your foods"></button></div></div>');
   $('#fuOwnW + .fu-sub', card).textContent = fuGU();
   b.appendChild(card);
-  var sw = el('<div class="fu-swrow" style="margin-top:8px"><span>Save to your foods</span><button type="button" class="fu-sw" role="switch" id="fuOwnSave" aria-label="Save to your foods"></button></div>');
-  b.appendChild(sw);
   if (bc) b.appendChild(el('<p class="fu-sub" style="margin-top:6px">Saved with barcode ' + esc(bc) + ', so the next scan finds it.</p>'));
   function v(id) { var n = +$('#fuOwn' + id, b).value; return n >= 0 && n <= 1000 ? n : 0; }
   function paint() {
