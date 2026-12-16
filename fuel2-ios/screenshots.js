@@ -53,6 +53,9 @@ function seed() {
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: SITE ? 2 : 3, isMobile: true, hasTouch: true, locale: 'en-AU', colorScheme: SITE ? 'dark' : 'light' });
     await c.addInitScript(() => localStorage.setItem('fuel2.asked.v1', '1'));
     if (SITE) await c.addInitScript(() => localStorage.setItem('fuel2.mode.v1', 'dark'));
+    /* the site draws its own status bar and island over the shot, so the app
+       is shot with the room an iPhone leaves at the top and the foot */
+    if (SITE) await c.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = ':root { --safe-t: 47px !important; --safe-b: 34px !important; }'; document.head.appendChild(st); }));
     await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.abort());
     await c.route('https://world.openfoodfacts.org/**', (r) => r.abort());
     await c.addInitScript(() => { const d = new Date(); d.setHours(18, 40, 0, 0); const T = d.getTime(), R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [T])); } static now() { return T; } }; });
