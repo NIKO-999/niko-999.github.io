@@ -86,8 +86,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   /* ── a first open ── */
   {
     const { c, page } = await ctx();
-    ok('a first open draws Today, the three meals and the water', await page.locator('#fuToday').isVisible() && await page.locator('[data-meal]').count() === 3 && await page.locator('#fuWater').count() === 1);
-    ok('the meals are breakfast, lunch and dinner, in that order', JSON.stringify(await page.$$eval('[data-meal] h2', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Breakfast', 'Lunch', 'Dinner']));
+    ok('a first open draws Today, the four meals, the water and exercise', await page.locator('#fuToday').isVisible() && await page.locator('[data-meal]').count() === 4 && await page.locator('#fuWater').count() === 1 && await page.locator('#fuExercise').count() === 1);
+    ok('the meals are breakfast, lunch, dinner and snacks, in that order, under Meals', JSON.stringify(await page.$$eval('[data-meal] h2', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Breakfast', 'Lunch', 'Dinner', 'Snacks']) && JSON.stringify(await page.$$eval('#fuToday .fu-sec', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Meals', 'Healthy habits']));
     ok('with no target yet the card draws no goal of nought', await page.locator('#fuSum .fu-eq').count() === 0);
     ok('the bar is four places and one big Add', JSON.stringify(await page.$$eval('.fu-bar button', (b) => b.map((x) => x.getAttribute('aria-label')))) === JSON.stringify(['Today', 'Calendar', 'Progress', 'You']) && await page.locator('#fuBarAdd').count() === 1);
     ok('the default unit is kcal', /kcal/.test(await txt(page, '.fu-ring small')));
@@ -477,7 +477,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   {
     console.log('\n  review');
     const d = new Date(), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    const { c, page } = await ctx({ v: 1, tg: { own: { p: 100, c: 200, f: 50 } }, log: { [k]: { e: [{ m: 'l', fd: { n: 'Toast', per: { g: 0, p: 30, c: 40, f: 10 } }, sm: 1, q: 1 }], w: [1500] } } });
+    const { c, page } = await ctx({ v: 1, tg: { own: { p: 100, c: 200, f: 50 } }, log: { [k]: { e: [{ m: 's', fd: { n: 'Toast', per: { g: 0, p: 30, c: 40, f: 10 } }, sm: 1, q: 1 }], w: [1500] } } });
+    ok('a snack is kept and drawn under Snacks', /Toast/.test(await txt(page, '[data-meal="s"]')));
     await page.click('.fu-bar [data-v="cal"]'); await settle(page);
     await page.click('#fuCalMode button[data-v="rev"]'); await settle(page);
     const row = async (r) => page.$$eval('#fuRevTable [data-r="' + r + '"] b', (b) => b.map((x) => x.textContent));
