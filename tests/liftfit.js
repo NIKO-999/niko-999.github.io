@@ -1494,7 +1494,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const hb = await m.pg.evaluate(() => ({ list: document.querySelectorAll('#lfCyList').length }));
     await m.pg.click('#lfCal .lf-cyv-t button[aria-label="Back"]'); await m.pg.waitForTimeout(700);
     const hb2 = await m.pg.evaluate(() => ({ row: document.querySelectorAll('#lfCyHistRow').length, day: document.querySelectorAll('#lfCyDay').length }));
-    ok('pressing the current cycle opens it on its own page with its dates, a strip of its days and its period and ovulation, and Back goes to the list and then to the Cycle view', /^Day 22$/.test(hd.title) && hd.sub === 'Nov 24 – now' && hd.days === 27 && hd.kv === 'Period5 days/Ovulation (est.)Day 14' && hb.list === 1 && hb2.row === 1 && hb2.day === 1, { hd, hb, hb2 });
+    ok('pressing the current cycle opens it on its own page with its dates, a strip of its days and its period and ovulation, and Back goes to the list and then to the Cycle view', /^Day 22$/.test(hd.title) && hd.sub === 'Nov 24 – now' && hd.days === 27 && hd.kv === 'Period5 days/OvulationDay 14' && hb.list === 1 && hb2.row === 1 && hb2.day === 1, { hd, hb, hb2 });
     /* A FULL HISTORY: the graphs open, the filters narrow the list, a cycle shows how you lifted in it */
     const HST = ['2025-10-01', '2025-10-29', '2026-04-14', '2026-05-12', '2026-06-09', '2026-07-07', '2026-08-04', '2026-09-01', '2026-09-29', '2026-10-27', '2026-11-24'];
     const HD = (s, k) => Object.keys(cyDays(s, k)).pop(), HSX = {}, HWO = [];
@@ -1626,6 +1626,101 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await nr.c.close();
   }
 
+  /* ── A BADGE'S DETAIL SHOWS WHERE THE SERIES GOES NEXT. Under the name, in place of the "Drag to spin" hint: the next step of its ladder and a thin bar for how far along you are. An earned badge says "Next: 100 workouts · 60 / 100"; one you have not earned has only its own progress; a badge with no series keeps the hint, because there is nothing to count. The bar is the kind's colour at the fraction. Measured on a ladder of workouts (60 logged, so the 50 is earned and the 100 is not). */
+  {
+    const gl = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    const c = await gl.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+    const F = new Date('2026-12-15T09:00:00').getTime();
+    const wo = []; for (let i = 0; i < 60; i++) { const d = new Date(F - i * 2 * 864e5); wo.push({ id: 'w' + i, d: d.toISOString().slice(0, 10), s: i + 1, e: i + 2, n: ['Push', 'Pull', 'Legs'][i % 3], x: [{ id: 'bench', n: 'Bench', sets: [{ w: 60 + i % 7 * 2.5, r: 8 }, { w: 60, r: 8 }] }] }); }
+    await c.addInitScript(`(() => { const F = ${F}; const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [F])); } static now() { return F; } }; })();`);
+    await c.addInitScript(`try { localStorage.setItem('lift.mode.v1', 'dark'); localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo, prog: 'ul', bseen: {} }))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1;`);
+    await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e)));
+    await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(1200);
+    await pg.evaluate(() => document.querySelector('.lf-bar [data-v="you"]').click()); await pg.waitForTimeout(600);
+    await pg.evaluate(() => { const r = document.querySelector('#lfBadges'); (r.querySelector('button') || r).click(); }); await pg.waitForTimeout(3000);
+    const read = async (id) => {
+      const has = await pg.evaluate((id) => !!document.querySelector('.lf-coin[data-b="' + id + '"]'), id);
+      if (!has) return null;
+      await pg.evaluate((id) => document.querySelector('.lf-coin[data-b="' + id + '"]').click(), id); await pg.waitForTimeout(3200);
+      const o = await pg.evaluate(() => { const n = document.querySelector('.lf-cv-nx'), u = n && n.querySelector('.lf-cv-bar u'), h = document.querySelector('.lf-cv-h'); return { nx: n ? n.textContent.replace(/\s+/g, ' ').trim() : null, w: u ? u.style.width : null, bg: u ? getComputedStyle(u).backgroundColor : null, hint: h ? h.textContent : null, label: n ? n.getAttribute('aria-label') : null }; });
+      await pg.evaluate(() => { const x = document.querySelector('.lf-cv-x'); if (x) x.click(); }); await pg.waitForTimeout(800);
+      return o;
+    };
+    const e50 = await read('wo50'), e100 = await read('wo100'), e1 = await read('first');
+    ok('an earned badge says what is next in its series and how far along you are', !!e50 && e50.nx === 'Next: 100 workouts · 60 / 100', e50);
+    ok('and its bar is that fraction wide, in a colour, with the spin hint gone', !!e50 && e50.w === '60%' && !!e50.bg && e50.bg !== 'rgba(0, 0, 0, 0)' && e50.hint === null, e50);
+    ok('a badge you have not earned shows only its own progress, no "Next:"', !!e100 && e100.nx === '60 / 100' && e100.w === '60%' && !/Next/.test(e100.nx), e100);
+    ok('a badge with no series keeps the hint and draws no bar', !!e1 && e1.nx === null && /Drag to spin/.test(e1.hint || ''), e1);
+    ok('the line is spoken as one sentence, not a figure and a bar', !!e50 && e50.label === 'Next: 100 workouts, 60 / 100', e50);
+    await gl.close();
+  }
+  /* ── EVERY BADGE IS ONE OF SIX TIERS, BY HOW HARD IT IS, AND FOUR BADGES ARE FOR BEHAVIOUR. Tiers: common, uncommon, rare, epic, legendary, mythic, each one colour; only the mythic moves. The tier comes from the effort in weeks of steady training, with a streak counted far heavier because one miss starts it again: a 4-week streak is epic, a 12-week one legendary, a million kg moved legendary. The retired ones are not offered. The four behaviour badges cannot be farmed by doing more of the same: Best Week, Plateau Breaker, The Climb, Back to Form. Each is read off the log and each is proved both ways, earned and not. */
+  {
+    const NOWB = new Date('2026-12-15T09:00:00').getTime();
+    const day = (n) => new Date(NOWB - n * 864e5).toISOString().slice(0, 10);
+    const sess = (n, id, w, vol) => ({ id: 'w' + n + id, d: day(n), s: n + 1, e: n + 2, n: 'Day', x: [{ id: id, n: id, sets: [{ w: w, r: vol || 8 }] }] });
+    const earnedIn = async (wo) => {
+      const c = await browser.newContext(PHONE);
+      await c.addInitScript(`(() => { const F = ${NOWB}; const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [F])); } static now() { return F; } }; })();`);
+      await c.addInitScript(`try { localStorage.setItem('lift.mode.v1','dark'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: wo, prog: 'ul' }))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1;`);
+      await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e)));
+      await pg.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__nb={lfBadges:lfBadges,lfCoinBtn:lfCoinBtn,BD_RET:BD_RET,BD_RAR:BD_RAR};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(700);
+      const out = await pg.evaluate(() => { const l = window.__nb.lfBadges(), L = l.list || l; return L.filter((x) => x.d).map((x) => x.b.id); });
+      await pg.close(); await c.close();
+      return out;
+    };
+    /* BEST WEEK: ten weeks, each bigger than the last, earns it; ten weeks level does not, and a week still under way is never judged */
+    const up = []; for (let k = 0; k < 10; k++) up.push(sess(70 - k * 7 - 0, 'bench', 60, 8 + k));
+    const flat = []; for (let k = 0; k < 10; k++) flat.push(sess(70 - k * 7, 'bench', 60, 8));
+    const bUp = await earnedIn(up), bFlat = await earnedIn(flat);
+    ok('Best Week is earned by a week bigger than every week before it', bUp.indexOf('bestwk') >= 0, bUp);
+    ok('and not by weeks that are only level', bFlat.indexOf('bestwk') < 0, bFlat);
+    /* PLATEAU BREAKER: a new best after six weeks of not going up, while still training it; a new best after three weeks is not one */
+    const pl = [sess(80, 'bench', 60), sess(66, 'bench', 60), sess(52, 'bench', 60), sess(38, 'bench', 60), sess(24, 'bench', 65)];
+    const plNo = [sess(80, 'bench', 60), sess(72, 'bench', 60), sess(64, 'bench', 60), sess(56, 'bench', 65)];
+    const bPl = await earnedIn(pl), bPlNo = await earnedIn(plNo);
+    ok('Plateau Breaker is a new best after six weeks without one', bPl.indexOf('plateau') >= 0, bPl);
+    ok('and a new best a few weeks after the last one is not', bPlNo.indexOf('plateau') < 0, bPlNo);
+    /* THE CLIMB: heavier than last time, four sessions running; three is not enough */
+    const cl = [60, 62.5, 65, 67.5, 70].map((w, i) => sess(30 - i * 4, 'squat', w));
+    const clNo = [60, 62.5, 65, 67.5].map((w, i) => sess(30 - i * 4, 'squat', w));
+    const bCl = await earnedIn(cl), bClNo = await earnedIn(clNo);
+    ok('The Climb is four sessions running, each heavier than the last', bCl.indexOf('climb') >= 0, bCl);
+    ok('and three heavier sessions are not enough', bClNo.indexOf('climb') < 0, bClNo);
+    /* BACK TO FORM: two weeks off, then your old best again inside a month; coming back lighter is not it, and a short break is not a break */
+    const bf = [sess(70, 'bench', 80), sess(60, 'bench', 80), sess(30, 'bench', 80)];
+    const bfLight = [sess(70, 'bench', 80), sess(60, 'bench', 80), sess(30, 'bench', 70)];
+    const bfShort = [sess(70, 'bench', 80), sess(60, 'bench', 80), sess(48, 'bench', 80)];
+    const bBf = await earnedIn(bf), bBfL = await earnedIn(bfLight), bBfS = await earnedIn(bfShort);
+    ok('Back to Form is the old best again within a month of two weeks off', bBf.indexOf('formback') >= 0, bBf);
+    ok('and coming back lighter is not it', bBfL.indexOf('formback') < 0, bBfL);
+    ok('and a break under two weeks is not a break', bBfS.indexOf('formback') < 0, bBfS);
+    /* THE TIERS, read off the app: every badge has one, the examples sit where the difficulty puts them, the retired are gone, and only a mythic moves */
+    const c2 = await browser.newContext(PHONE);
+    await c2.addInitScript(`try { localStorage.setItem('lift.mode.v1','dark'); localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1;`);
+    await c2.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    const pt = await c2.newPage(); pt.on('pageerror', (e) => errors.push(String(e)));
+    await pt.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__nb={lfBadges:lfBadges,lfCoinBtn:lfCoinBtn,BD_RET:BD_RET};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+    await pt.goto(`${BASE}/lift/`); await pt.waitForTimeout(700);
+    const tiers = await pt.evaluate(() => {
+      const l = window.__nb.lfBadges(), L = l.list || l, t = {}, bad = [], ret = [];
+      L.forEach((x) => { t[x.b.id] = x.b.r; if (['c', 'u', 'r', 'e', 'l', 'm'].indexOf(x.b.r) < 0) bad.push(x.b.id); if (window.__nb.BD_RET[x.b.id]) ret.push(x.b.id); });
+      const anim = L.filter((x) => x.b.r !== 'm' && x.b.r).map((x) => { const b = window.__nb.lfCoinBtn(Object.assign({}, x, { d: '2026-12-01' }), 76); return b.className.indexOf('is-fx') >= 0 || b.className.indexOf('is-t') >= 0; });
+      const my = L.filter((x) => x.b.r === 'm').map((x) => { const b = window.__nb.lfCoinBtn(Object.assign({}, x, { d: '2026-12-01' }), 76); return b.className.indexOf('rar-m') >= 0; });
+      return { t: t, bad: bad, ret: ret, n: L.length, anim: anim.some(Boolean), animN: anim.length, mythN: my.length, mythOk: my.every(Boolean), counts: ['c', 'u', 'r', 'e', 'l', 'm'].map((k) => L.filter((x) => x.b.r === k).length) };
+    });
+    ok('every badge on the shelf is one of the six tiers', tiers.bad.length === 0 && tiers.n > 150, tiers.bad.slice(0, 5));
+    ok('a 4-week streak is epic, a 12-week one legendary, and a million kg moved is legendary', tiers.t.st4 === 'e' && tiers.t.st12 === 'l' && tiers.t.v1m === 'l', [tiers.t.st4, tiers.t.st12, tiers.t.v1m]);
+    ok('the first workout is common, and ten workouts are nowhere near legendary', tiers.t.first === 'c' && tiers.t.wo10 !== 'l' && tiers.t.wo10 !== 'm', [tiers.t.first, tiers.t.wo10]);
+    ok('the new four are rare, epic, legendary and epic', tiers.t.bestwk === 'r' && tiers.t.plateau === 'e' && tiers.t.climb === 'l' && tiers.t.formback === 'e', [tiers.t.bestwk, tiers.t.plateau, tiers.t.climb, tiers.t.formback]);
+    ok('none of the retired badges is on the shelf', tiers.ret.length === 0, tiers.ret.slice(0, 5));
+    ok('the tiers are a pyramid of sorts: more of the lower four than of legendary and mythic together', tiers.counts[0] + tiers.counts[1] + tiers.counts[2] + tiers.counts[3] > 2 * (tiers.counts[4] + tiers.counts[5]), tiers.counts);
+    ok('only a mythic is animated: no coin of another tier carries a moving finish, and every mythic is a pink one', !tiers.anim && tiers.animN > 20 && tiers.mythN > 0 && tiers.mythOk, { anim: tiers.anim, n: tiers.animN, m: tiers.mythN });
+    await pt.close(); await c2.close();
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
