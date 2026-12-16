@@ -356,7 +356,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
 
     await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
     await page.fill('#fuScanIn', '0012345678905'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
-    ok('a product not sold in Australia or NZ is refused, and says why', await page.locator('#fuNone').count() === 1 && /not in the food database/.test(await txt(page, '#fuNone')));
+    ok('a product not sold in Australia or NZ is refused, and says why', await page.locator('#fuNone').count() === 1 && /No match/.test(await txt(page, '#fuNone h3')) && /not in our food database/.test(await txt(page, '#fuNone')));
     await page.click('#fuNoneOwn'); await settle(page);
     await page.fill('#fuOwnN', 'Crackers from the label'); await page.fill('#fuOwnp', '8'); await page.fill('#fuOwnc', '70'); await page.fill('#fuOwnf', '10');
     ok('entering it yourself is saved with the barcode', await page.getAttribute('#fuOwnSave', 'aria-checked') === 'true');
@@ -371,7 +371,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
     ok('Scan takes over from the Add sheet as one surface: the scanner, and no sheet left under it', await page.locator('#fuScan').count() === 1 && await page.locator('.fu-sheet, .fu-scrim').count() === 0);
     await page.fill('#fuScanIn', '9300000000002'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
-    ok('a barcode nobody has says not found, with the way forward', await page.locator('#fuNone').count() === 1 && /Not found/.test(await txt(page, '#fuNone h2')));
+    ok('a barcode nobody has says No match under a warning, with the way forward, and no toast narrates the lookup', await page.locator('#fuNone').count() === 1 && /No match/.test(await txt(page, '#fuNone h3')) && await page.locator('#fuNone .fu-nmi svg').count() === 1 && !/Looking up/.test(await txt(page, '#fuToast')));
     await c.close();
   }
 
@@ -656,19 +656,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('a swipe to the right does nothing, opens nothing; only left removes', s3 === s0 && rfood === 0 && s4 === s0 - 1, { s0, s3, rfood, s4 });
       ok('a swipe removes a logged food, opens nothing, keeps the list up, and Undo brings it back', s1 === s0 - 1 && up === 1 && food === 0 && s2 === s0, { s0, s1, up, food, s2 });
     }
+    /* the Calendar is the days alone: no Review stop beside them */
     await page.click('.fu-bar [data-v="cal"]'); await settle(page);
-    await page.click('#fuCalMode button[data-v="rev"]'); await settle(page);
-    const row = async (r) => page.$$eval('#fuRevTable [data-r="' + r + '"] b', (b) => b.map((x) => x.textContent));
-    ok('this week: one day logged, named', await txt(page, '#fuRevName') === 'This week' && /^1 of \d+ days? logged$/.test(await txt(page, '#fuRevN')), await txt(page, '#fuRevN'));
-    ok('calories average 370 against 1,650, with 1,280 left', JSON.stringify(await row('k')) === JSON.stringify(['370', '1,650', '1,280']), await row('k'));
-    ok('protein 30 against 100, 70 left', JSON.stringify(await row('p')) === JSON.stringify(['30', '100', '70']), await row('p'));
-    ok('and water 1.5 L of 3 L', JSON.stringify(await row('w')) === JSON.stringify(['1.5 L', '3 L', '1.5 L']), await row('w'));
-    ok('the macros say where the energy came from: 32% protein, 44% carbs, 24% fat (the three always come to 100)', /32%/.test(await txt(page, '#fuRevMac')) && /44%/.test(await txt(page, '#fuRevMac')) && /24%/.test(await txt(page, '#fuRevMac')), await txt(page, '#fuRevMac'));
-    ok('there is no week after this one', await page.locator('.fu-revhd .fu-rb[aria-label="After"]').isDisabled());
-    await page.click('#fuRevSpan button[data-v="m"]'); await settle(page);
-    ok('the month view averages the same day', JSON.stringify(await row('k')) === JSON.stringify(['370', '1,650', '1,280']) && /\d{4}$/.test(await txt(page, '#fuRevName')));
-    await page.click('.fu-revhd .fu-rb[aria-label="Before"]'); await settle(page);
-    ok('a month with nothing in it says so', await page.locator('#fuRevNone').count() === 1);
+    ok('the Calendar is just the month: no Days / Review switch and no review table', await page.locator('#fuCalMode').count() === 0 && await page.locator('#fuRevTable').count() === 0 && await page.locator('#fuGrid').count() === 1);
     ok('nothing threw', errors.length === 0, errors);
     await c.close();
   }

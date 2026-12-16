@@ -454,28 +454,16 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-balk::before { content: ''; position: absolute; inset: -15px; }
 .fu-gnum { margin-top: 12px; padding: 8px 16px; }
 .fu-gnum .fu-frows { padding: 0; box-shadow: none; background: none; }
-#fuCalMode { margin-top: 14px; }
-#fuRevSpan { margin-top: 10px; width: 100%; }
-.fu-revhd { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; margin-top: 10px; }
-.fu-revhd div { text-align: center; } .fu-revhd b { display: block; font-size: 14px; font-weight: 700; } .fu-revhd small { color: var(--dim); font-size: 12px; }
-.fu-rev { padding: 4px 16px 10px; }
-/* a row: the name, then three figures in fixed columns so they line up down the table */
-.fu-revr { display: grid; grid-template-columns: 1fr 64px 64px 78px; align-items: center; column-gap: 6px; padding: 12px 0 10px; border-top: 1px solid var(--line); font-size: 15px; }
-.fu-revr.is-h { border-top: 0; padding: 8px 0 4px; font-size: 12px; color: var(--dim); }
-.fu-revr b { text-align: right; font-weight: 600; white-space: nowrap; }
-.fu-revr.is-h b { font-weight: 600; }
-.fu-revr b:nth-child(3) { color: var(--dim); font-weight: 500; }
-.fu-revl { grid-column: 1 / -1; display: block; height: 3px; border-radius: 2px; background: var(--mark-off); margin-top: 8px; overflow: hidden; }
-.fu-revl i { display: block; height: 100%; border-radius: 2px; }
-#fuRevMac { margin-top: 12px; }
 .fu-gsum small { white-space: nowrap; }
-/* THE SMALLEST PHONES. Measured at 320 wide: the review table's three
-   columns left Calories 32px and pushed its last figure past the card,
-   the two Add buttons broke their words over two lines, and a row's
+.fu-nomatch { text-align: center; padding: 4px 8px 14px; }
+.fu-nmi { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 26px; background: rgba(224, 160, 58, .16); color: #e0a03a; }
+.fu-nmi .fu-ic { width: 26px; height: 26px; }
+.fu-nomatch h3 { font-size: 17px; font-weight: 700; margin-top: 10px; }
+.fu-nomatch p { font-size: 13px; color: var(--dim); margin-top: 4px; }
+/* THE SMALLEST PHONES. Measured at 320 wide: the two Add buttons broke their words over two lines, and a row's
    label wrapped beside a box sized for a bigger screen. Narrower boxes
    and columns, the same layout. */
 @media (max-width: 359px) {
-  .fu-revr { grid-template-columns: 1fr 50px 52px 58px; column-gap: 4px; font-size: 14px; }
   .fu-two { gap: 8px; }
   .fu-two button { padding: 0 10px; gap: 7px; font-size: 13px; }
   .fu-two .fu-ic { width: 18px; height: 18px; }
@@ -598,6 +586,7 @@ var IC = {
   search: '<svg class="fu-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
   scan: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>',
   check: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  warn: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 4.2 2.9 19.3a1 1 0 0 0 .86 1.5h16.5a1 1 0 0 0 .86-1.5L12 4.2z"/><path d="M12 10v4.4M12 17.3v.01"/></svg>',
   copy: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
   pen: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>',
   flame: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 3c1 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1.2-3.4 2.3-4.6.2 1.6 1 2.4 2 2.4C11.6 8 10.8 5.8 12 3z"/></svg>',
@@ -1433,7 +1422,7 @@ function fuCopyMeal(m, k, from) {
   var ms = fuSeg(MEALS, toMeal, function (v) { toMeal = v; say(); }); ms.id = 'fuCopyMeal'; ms.style.marginTop = '8px';
   b.appendChild(ms);
   var menu = el('<div class="fu-card fu-ymenu" style="margin-top:18px"></div>');
-  var sv = el('<button type="button" class="fu-yrow" id="fuCopySave"><span class="fu-yi" aria-hidden="true">' + IC.check + '</span><span class="fu-yl">Save as a meal</span>' + IC.right + '</button>');
+  var sv = el('<button type="button" class="fu-yrow" id="fuCopySave"><span class="fu-yi" aria-hidden="true">' + IC.bowl + '</span><span class="fu-yl">Save as a meal</span>' + IC.right + '</button>');
   menu.appendChild(sv);
   if (past.length) {
     var fr = el('<button type="button" class="fu-yrow" id="fuCopyIn"><span class="fu-yi" aria-hidden="true">' + IC.copy + '</span><span class="fu-yl"></span>' + IC.right + '</button>');
@@ -1995,16 +1984,17 @@ function fuLookup(code) {
     return fd ? { fd: fd } : { none: true };
   });
 }
+/* A SCAN SAYS NOTHING WHILE IT LOOKS. The food simply arrives; a toast
+   reading out a thirteen-digit number was the app narrating itself. When
+   nothing matches, one small warning says so and offers the label. */
 function fuGotCode(code, meal, k) {
-  fuToast('Looking up ' + code);
   fuLookup(code).then(function (r) {
     if (r.fd) { fuFoodSheet(r.fd, { meal: meal, day: k }); return; }
-    var b = el('<div></div>');
-    b.appendChild(el('<p class="fu-p"></p>'));
-    $('p', b).textContent = r.away ? 'That product is not in the food database FUEL2 uses. Type the macros from the label instead, and the next scan finds them.'
-      : 'Nothing in the database has barcode ' + code + '. Type the macros from the label, and the next scan finds them.';
+    var b = el('<div class="fu-nomatch"><span class="fu-nmi" aria-hidden="true">' + IC.warn + '</span><h3>No match</h3><p></p></div>');
+    $('p', b).textContent = r.away ? 'That product is not in our food database. Enter the macros from the label.' : 'Enter the macros from the label, and the next scan finds it.';
     var own = el('<button type="button" class="fu-btn is-log" id="fuNoneOwn">Enter macros</button>');
-    var s = fuSheet({ title: r.away ? 'Not sold here' : 'Not found', body: b, foot: [own], id: 'fuNone' });
+    var s = fuSheet({ title: '', body: b, foot: [own], id: 'fuNone' });
+    s.el.setAttribute('aria-label', 'No match');
     own.addEventListener('click', function () { s.close(); fuOwnSheet(meal, k, code); });
   }).catch(function () { fuToast('Could not reach the food database'); });
 }
@@ -2154,15 +2144,14 @@ function fuScan(meal, k) {
 }
 
 /* ═══════════ CALENDAR ═══════════ */
-var calM = null, calMode = 'cal', revSpan = 'w', revOff = 0;
+var calM = null;
 function fuRenderCal() {
   var root = $('#fuCal'); root.textContent = '';
   root.appendChild(el('<h1 class="fu-h1">Calendar</h1>'));
-  /* THE MONTH AND ITS REVIEW ARE TWO STOPS ON ONE TAB: the grid says which
-     days, the review says how a week or a month went on average */
-  var sg = fuSeg([['cal', 'Days'], ['rev', 'Review']], calMode, function (v) { calMode = v; fuRender(); });
-  sg.id = 'fuCalMode'; root.appendChild(sg);
-  if (calMode === 'rev') { fuRenderReview(root); return; }
+  /* THE CALENDAR IS THE DAYS AND NOTHING ELSE. A Review stop beside it
+     averaged a week or a month against the goal, and every figure on it
+     was already on Progress, which has the week, the month and three
+     months; it was taken out on report as a second copy of that screen. */
   var t = today(); if (!calM) calM = new Date(t.getFullYear(), t.getMonth(), 1);
   var c = el('<div class="fu-card"><div class="fu-mhd" style="margin:0"><button type="button" class="fu-rb" aria-label="Month before">' + IC.left + '</button><b></b><button type="button" class="fu-rb" aria-label="Month after">' + IC.right + '</button></div><div class="fu-dows"></div><div class="fu-grid" id="fuGrid"></div><div class="fu-msum"></div></div>');
   $('b', c).textContent = MON[calM.getMonth()] + ' ' + calM.getFullYear();
@@ -2200,67 +2189,6 @@ function fuRenderCal() {
    you ate nothing; the goal is the average of those days' own targets,
    so a training day's extra is in it. Left is goal less average, and
    over says so in words rather than red. */
-function fuRevDays() {
-  var t = today(), from, to, name;
-  if (revSpan === 'w') {
-    from = addDays(t, -((t.getDay() + 6) % 7) - 7 * revOff); to = addDays(from, 6);
-    name = revOff === 0 ? 'This week' : revOff === 1 ? 'Last week' : from.getDate() + ' ' + MON[from.getMonth()].slice(0, 3) + ' – ' + to.getDate() + ' ' + MON[to.getMonth()].slice(0, 3);
-  } else {
-    from = new Date(t.getFullYear(), t.getMonth() - revOff, 1); to = new Date(from.getFullYear(), from.getMonth() + 1, 0);
-    name = MON[from.getMonth()] + ' ' + from.getFullYear();
-  }
-  var out = []; for (var d = from; d <= to && d <= t; d = addDays(d, 1)) out.push(ymd(d));
-  return { days: out, name: name };
-}
-function fuRenderReview(root) {
-  var sp = fuSeg([['w', 'Week'], ['m', 'Month']], revSpan, function (v) { revSpan = v; revOff = 0; fuRender(); });
-  sp.id = 'fuRevSpan'; sp.classList.add('fu-mini'); root.appendChild(sp);
-  var R = fuRevDays(), logged = R.days.filter(fuHasLog), n = logged.length;
-  var hd = el('<div class="fu-card fu-revhd"><button type="button" class="fu-rb" aria-label="Before">' + IC.left + '</button><div><b id="fuRevName"></b><small class="fu-num" id="fuRevN"></small></div><button type="button" class="fu-rb" aria-label="After">' + IC.right + '</button></div>');
-  $('#fuRevName', hd).textContent = R.name;
-  $('#fuRevN', hd).textContent = n + ' of ' + R.days.length + (R.days.length === 1 ? ' day' : ' days') + ' logged';
-  var rb = $$('.fu-rb', hd);
-  rb[1].disabled = revOff === 0;
-  rb[0].addEventListener('click', function () { revOff++; fuRender(); });
-  rb[1].addEventListener('click', function () { if (revOff) { revOff--; fuRender(); } });
-  root.appendChild(hd);
-  if (!n) { root.appendChild(el('<div class="fu-card"><p class="fu-note" id="fuRevNone">Nothing logged in this ' + (revSpan === 'w' ? 'week' : 'month') + '.</p></div>')); return; }
-  var sum = { k: 0, p: 0, c: 0, f: 0, w: 0 }, goal = { k: 0, p: 0, c: 0, f: 0 }, gn = 0;
-  logged.forEach(function (k) {
-    var t = fuDayTot(k); sum.k += t.k; sum.p += t.p; sum.c += t.c; sum.f += t.f; sum.w += fuWaterOf(k);
-    var g = fuTarget(k); if (g) { gn++; goal.k += g.k; goal.p += g.p; goal.c += g.c; goal.f += g.f; }
-  });
-  var av = { k: sum.k / n, p: sum.p / n, c: sum.c / n, f: sum.f / n, w: sum.w / n };
-  var gv = gn ? { k: goal.k / gn, p: goal.p / gn, c: goal.c / gn, f: goal.f / gn, w: S.wa.goal } : { w: S.wa.goal };
-  /* the table: average, goal and what is left, with a line under each row
-     filling to the goal in the macro's own colour */
-  var tb = el('<div class="fu-card fu-rev" id="fuRevTable"><div class="fu-revr is-h"><span></span><b>Avg</b><b>Goal</b><b>Left</b></div></div>');
-  [['k', 'Calories', 'var(--log)', fuE, ''], ['p', 'Protein', 'var(--mp)', Math.round, ' g'], ['c', 'Carbs', 'var(--mc)', Math.round, ' g'], ['f', 'Fat', 'var(--mf)', Math.round, ' g'], ['w', 'Water', 'var(--mw)', null, '']].forEach(function (m) {
-    var a = av[m[0]], g = gv[m[0]];
-    var r = el('<div class="fu-revr fu-num" data-r="' + m[0] + '"><span></span><b></b><b></b><b></b><i class="fu-revl"><i></i></i></div>');
-    $('span', r).textContent = m[1];
-    var bs = $$('b', r);
-    bs[0].textContent = m[0] === 'w' ? fuW(a) : (m[0] === 'k' ? fuE(a) : Math.round(a));
-    bs[1].textContent = g ? (m[0] === 'w' ? fuW(g) : (m[0] === 'k' ? fuE(g) : Math.round(g))) : '–';
-    if (g) {
-      var left = g - a;
-      bs[2].textContent = left >= 0 ? (m[0] === 'w' ? fuW(left) : (m[0] === 'k' ? fuE(left) : Math.round(left))) : (m[0] === 'w' ? fuW(-left) : (m[0] === 'k' ? fuE(-left) : Math.round(-left))) + ' over';
-    } else bs[2].textContent = '–';
-    var fl = $('.fu-revl i', r); fl.style.background = m[2]; fl.style.width = (g ? Math.min(100, a / g * 100) : 0) + '%';
-    tb.appendChild(r);
-  });
-  root.appendChild(tb);
-  /* the macros: what the energy actually came from, against the split you set */
-  var ek = 4 * av.p + 4 * av.c + 9 * av.f || 1, gk = gn ? 4 * gv.p + 4 * gv.c + 9 * gv.f : 0;
-  var sh = [['p', 'Protein', 4 * av.p / ek, gk ? 4 * gv.p / gk : 0], ['c', 'Carbs', 4 * av.c / ek, gk ? 4 * gv.c / gk : 0], ['f', 'Fat', 9 * av.f / ek, gk ? 9 * gv.f / gk : 0]];
-  var mc = el('<div class="fu-card fu-gsum" id="fuRevMac"><div class="fu-lab">Macros</div><div class="fu-gbar" aria-hidden="true"><i class="p"></i><i class="c"></i><i class="f"></i></div><div class="fu-g3 fu-num"></div></div>');
-  var pc = sh.map(function (x) { return Math.round(x[2] * 100); }); pc[1] = 100 - pc[0] - pc[2];
-  $$('.fu-gbar i', mc).forEach(function (i2, x) { i2.style.width = pc[x] + '%'; });
-  $('.fu-g3', mc).innerHTML = sh.map(function (x, i2) {
-    return '<div><span><i class="fu-dot" style="background:var(--m' + x[0] + ')"></i>' + x[1] + '</span><b>' + pc[i2] + '%</b>' + (gk ? ' <small>goal ' + Math.round(x[3] * 100) + '%</small>' : '') + '</div>';
-  }).join('');
-  root.appendChild(mc);
-}
 
 /* ═══════════ PROGRESS ═══════════ */
 var progN = 30;

@@ -75,8 +75,7 @@ function seed() {
     if (SITE) {
       await p.click('#fuTargetCard'); await shot('6-goals');
       await p.keyboard.press('Escape'); await p.waitForTimeout(350);
-      await p.click('.fu-bar [data-v="cal"]'); await p.click('#fuCalMode button[data-v="rev"]'); await shot('7-review');
-      await p.click('#fuCalMode button[data-v="cal"]'); await shot('8-calendar');
+      await p.click('.fu-bar [data-v="cal"]'); await shot('8-calendar');
     }
     await c.close();
   }
