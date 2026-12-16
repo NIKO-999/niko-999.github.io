@@ -40,6 +40,10 @@ Single-file apps that share a design system:
   The barcode decoder is its own (EAN-13 / UPC-A / EAN-8), because
   Safari has no BarcodeDetector; it reads blurred bars down to about
   2.7 px a module, so frames are decoded at up to 1280 px wide.
+  Its privacy page is `fuel2/privacy.html` and You links it absolute,
+  in a new tab: a Home Screen app has no back button, so a page opened
+  inside it cannot be left. The App Store copy is
+  `ios-wrapper/APP-STORE-LISTING-FUEL2.md`.
 - `shell.css` + `shell.js` at the root — the shared shell they all
   consume. A rule that only two of them need belongs in the two, not
   in the file every one of them loads.

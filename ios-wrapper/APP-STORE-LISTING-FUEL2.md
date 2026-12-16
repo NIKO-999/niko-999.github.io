@@ -1,0 +1,48 @@
+# FUEL2 App Store listing (copy these into App Store Connect)
+
+FUEL2 is its own App Store app with its own bundle ID, not part of Lift's.
+The wrapper in this folder builds Lift; FUEL2 needs its own copy of it with
+`appId`, `appName` and `build-www.sh` pointed at `../fuel2`, plus a camera
+permission line in Xcode (below).
+
+**Name:** FUEL2: Macro Tracker  (30 characters max; if taken, "FUEL2 Macros")
+**Subtitle:** Protein, carbs, fat. Scan it.
+**Category:** Health & Fitness (secondary: Food & Drink)
+**Age rating:** 4+ (answer No to everything)
+**Price:** Free
+**Privacy policy URL:** https://niko-999.github.io/fuel2/privacy.html
+**Support URL:** https://github.com/NIKO-999/niko-999.github.io/issues
+**Keywords (100 characters):** macros,calorie,counter,protein,diet,nutrition,food,barcode,scanner,meal,water,kj,australia,nz
+
+**Promotional text:**
+Log protein, carbs and fat in seconds. Scan Australian and New Zealand food, save meals you eat often.
+
+**Description:**
+FUEL2 is a macro tracker that gets out of your way.
+
+Type protein, carbs and fat and the calories work themselves out. Scan a barcode, search Australian and New Zealand food, or log by the gram.
+
+- Breakfast, lunch and dinner, with a ring for what is left today
+- Log by the gram, by 100 g or by the packet's own serving
+- Save a meal once and add it again in one tap
+- Water tracking
+- A daily target from your weight, height, age and activity
+- Connect Lift and your training days add to your target
+- Charts for calories, macros, weight, protein and water
+- kcal or kJ, metric or imperial
+
+Your diary stays on your phone. No account, no ads, no tracking.
+
+**App Privacy (nutrition label):**
+- Search History: Data Not Linked to You. Used for tracking: No. Purpose: App Functionality. (Search words and barcodes go to Open Food Facts when you press search or scan a product not already saved. Apple only counts data as collected if it is kept beyond the request; Open Food Facts is a third party, so declaring it is the safe answer.)
+- Everything else: Data Not Collected. FUEL2 itself sends our server only the pairing code it reads Lift's summary with. The summary is declared on Lift's label, because Lift is the app that sends it.
+
+**Camera:** in Xcode, add `NSCameraUsageDescription` to Info.plist:
+"FUEL2 uses the camera to read food barcodes. The picture never leaves your phone."
+
+**Export compliance:** Uses no encryption beyond Apple's (already answered by the build).
+
+**Review notes (paste in "Notes for the reviewer"):**
+No sign-in is needed. The scanner reads Australian and New Zealand barcodes; a product from elsewhere is refused and offers to enter it from the label instead. The digits can also be typed under the camera. Online food lookups ask for permission first. Connect Lift is optional and needs the Lift app. Calorie targets are general estimates and are not medical advice.
+
+**Screenshots:** 6.9-inch iPhone (1320 x 2868) and 6.5-inch (1284 x 2778), 3 to 6 images. Use a phone screenshot of: Today with a day logged, the add sheet, a food with grams, the scanner, Progress.

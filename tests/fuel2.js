@@ -391,6 +391,17 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       wide.push([v, await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)]);
     }
     ok('no screen scrolls sideways at 390', wide.every((w) => w[1] <= 0), wide);
+    /* the App Store asks for the policy inside the app as well as on the
+       listing. It is absolute and opens a new tab, because a Home Screen app
+       has no back button to leave a page opened inside it. */
+    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    const priv = await page.evaluate(() => { const a = document.querySelector('#fuPriv'); if (!a) return null; const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), t: a.target, h: r.height }; });
+    ok('You links the privacy policy, absolute and in a new tab, at a 44px target', !!priv && priv.href === 'https://niko-999.github.io/fuel2/privacy.html' && priv.t === '_blank' && priv.h >= 44, priv);
+    const pp = await c.newPage();
+    await pp.goto(`${BASE}/fuel2/privacy.html`);
+    const ptxt = await pp.evaluate(() => document.body.innerText);
+    ok('the policy names every door out: Open Food Facts, the pairing code, and the 60 days', /Open Food Facts/.test(ptxt) && /pairing code/.test(ptxt) && /60 days/.test(ptxt) && /Food lookups online/.test(ptxt), ptxt.length);
+    await pp.close();
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     /* the macro colours are read as type on a white card, so they are held to 4.5:1 there */
     const ratios = await page.evaluate(() => {

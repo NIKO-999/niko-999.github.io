@@ -274,6 +274,8 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-lr > span { color: var(--dim); }
 .fu-lr .fu-in { max-width: 132px; text-align: right; }
 .fu-lr .fu-link { font-size: 15px; }
+a.fu-link { display: inline-flex; align-items: center; text-decoration: none; }
+a.fu-priv { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 18px; color: var(--dim); font-weight: 500; text-decoration: none; }
 .fu-ftin { display: flex; gap: 6px; }
 .fu-ftin .fu-in { max-width: 70px; }
 .fu-lift { background: linear-gradient(150deg, color-mix(in srgb, var(--log) 16%, var(--card)), var(--card) 70%); }
@@ -328,6 +330,7 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 var KEY = 'fuel2.v1', MODEK = 'fuel2.mode.v1';
 var FR_URL = 'https://sched.nikorapullin.workers.dev';
 var OFF_URL = 'https://world.openfoodfacts.org';
+var PRIV_URL = 'https://niko-999.github.io/fuel2/privacy.html';
 var OFF_FIELDS = 'code,product_name,product_name_en,brands,nutriments,serving_size,serving_quantity,countries_tags';
 var FU_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var MEALS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner']];
@@ -1155,6 +1158,7 @@ function fuOffAllowed(then) {
      that leaves the phone for food */
   var b = el('<div></div>');
   b.appendChild(el('<p class="fu-p">Search and barcodes are looked up on Open Food Facts, a free public food database, limited to food sold in Australia and New Zealand.</p>'));
+  b.appendChild(el('<a class="fu-link" href="' + PRIV_URL + '" target="_blank" rel="noopener">Privacy policy</a>'));
   b.appendChild(el('<p class="fu-p">What you type in the search box, or the barcode number, is sent to it. Nothing else: not your diary, your targets or your weight.</p>'));
   var no = el('<button type="button" class="fu-btn">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="fuOffYes">Allow</button>');
   var s = fuSheet({ title: 'Look up food online', body: b, foot: [no, go], id: 'fuOffAsk' });
@@ -1644,6 +1648,10 @@ function fuRenderYou() {
   var off = el('<div class="fu-lr" style="margin-top:8px"><span>Food lookups online</span></div>');
   off.appendChild(fuSeg([['1', 'Allowed'], ['0', 'Off']], S.off ? '1' : '0', function (v) { S.off = v === '1'; fuSave(); }, 'fu-mini'));
   root.appendChild(off);
+  /* Absolute and in a new tab, never a relative link in place: a Home Screen
+     app has no back button, so a page opened inside it is a page you cannot
+     leave, and the App Store wrapper sends any other host to Safari. */
+  root.appendChild(el('<a class="fu-link fu-priv" id="fuPriv" href="' + PRIV_URL + '" target="_blank" rel="noopener">Privacy policy</a>'));
 }
 function fuRestoreSheet() {
   var b = el('<div><p class="fu-p">Restoring replaces everything in FUEL2 on this phone with the backup: every day, your foods and your target.</p><textarea class="fu-in" id="fuRestTa" rows="6" style="font-weight:500;font-size:16px;resize:vertical" placeholder="Paste the backup here"></textarea></div>');
