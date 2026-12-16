@@ -192,17 +192,14 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-b4m .fu-dot { align-self: center; }
 .fu-b4m b { font-size: 16px; font-weight: 700; }
 .fu-b4m small { font-size: 12px; color: var(--dim); }
-.fu-svs { display: flex; flex-wrap: wrap; gap: 6px; }
-.fu-svs button { background: var(--card2); border-radius: 12px; padding: 0 12px; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--dim); }
-.fu-svs button[aria-pressed="true"] { background: var(--card3); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--log); }
-.fu-qty { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
-/* ONE SMALL PILL, not three objects: the minus, the figure and the plus are
-   one control, drawn 36 tall. Each button still reaches 44 by its own
-   ::before; the figure stays 16px, which is iOS's floor before it zooms. */
-.fu-step { display: inline-flex; align-items: center; height: 36px; border-radius: 18px; background: var(--card2); }
-.fu-step .fu-in { width: 56px; min-height: 0; height: 36px; padding: 0; text-align: center; background: none; border-radius: 0; font-size: 16px; }
-.fu-step .fu-rb { width: 36px; height: 36px; font-size: 17px; box-shadow: none; background: none; }
-.fu-step .fu-rb::before { inset: -4px 0; }
+.fu-frows { padding: 2px 14px; }
+.fu-frow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; border-top: 1px solid var(--line); font-size: 15px; }
+.fu-frow:first-child { border-top: 0; }
+.fu-fvw { display: flex; align-items: center; gap: 6px; }
+/* the value box: the field floor is 16px, under which iOS zooms on focus */
+.fu-fv { background: var(--card2); border: 0; border-radius: 10px; height: 38px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); text-align: right; text-align-last: right; -webkit-appearance: none; appearance: none; outline: none; max-width: 62%; }
+input.fu-fv { width: 96px; }
+.fu-fv:focus { box-shadow: inset 0 0 0 1.5px var(--log); }
 .fu-flab { display: block; font-size: 12px; color: var(--dim); margin: 14px 2px 6px; }
 
 /* enter macros */
@@ -225,20 +222,26 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 /* the scanner: built and removed, over everything */
 .fu-scan { position: fixed; inset: 0; background: #000; z-index: 60; color: #fff; }
 .fu-scan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.fu-ret { position: absolute; left: 12%; right: 12%; top: 32%; height: 22%; pointer-events: none; }
-.fu-ret i { position: absolute; width: 34px; height: 34px; border: 3px solid #e1d4c2; }
-.fu-ret i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 14px 0 0 0; }
-.fu-ret i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 14px 0 0; }
-.fu-ret i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 14px; }
-.fu-ret i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 14px 0; }
-.fu-ret em { position: absolute; left: 18px; right: 18px; top: 50%; height: 2px; background: #e1d4c2; box-shadow: 0 0 14px #e1d4c2; }
-.fu-scan-top { position: absolute; top: calc(var(--safe-t) + 14px); left: 14px; right: 14px; display: flex; align-items: center; justify-content: space-between; }
-.fu-scan-top .fu-x { background: rgba(0,0,0,.5); color: #fff; }
-.fu-scan-msg { font-size: 14px; font-weight: 600; text-align: center; flex: 1; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
-.fu-scan-ft { position: absolute; left: 14px; right: 14px; bottom: calc(var(--safe-b) + 18px); display: flex; gap: 8px; background: rgba(20,20,23,.86); border-radius: 20px; padding: 8px; }
-.fu-scan-ft input { flex: 1; min-width: 0; background: rgba(255,255,255,.1); color: #fff; border: 0; border-radius: 14px; padding: 0 14px; font-size: 16px; min-height: 46px; outline: none; }
-.fu-scan-ft input::placeholder { color: rgba(255,255,255,.55); }
-.fu-scan-ft button { background: #e1d4c2; color: #111; border-radius: 14px; padding: 0 16px; font-weight: 600; min-height: 46px; }
+.fu-ret { position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; transform: translate(-50%, -60%); pointer-events: none; }
+.fu-ret i { position: absolute; width: 30px; height: 30px; border: 2.5px solid #fff; filter: drop-shadow(0 0 6px rgba(225, 212, 194, .9)); }
+.fu-ret i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.fu-ret i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.fu-ret i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.fu-ret i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+/* A BAR ABOVE AND A BAR BELOW, the camera between them: the title says
+   what this is, so nothing on the picture has to, and the one other way in
+   is the field at the foot, sent from the keyboard. */
+.fu-scan-top { position: absolute; top: 0; left: 0; right: 0; padding: calc(var(--safe-t) + 8px) 12px 10px; display: flex; align-items: center; background: #141417; }
+.fu-scan-top .fu-x { background: rgba(255,255,255,.08); color: #fff; }
+.fu-scan-top h2 { flex: 1; text-align: center; font-size: 17px; font-weight: 600; margin-right: 44px; }
+.fu-scan-msg { position: absolute; left: 16px; right: 16px; bottom: calc(var(--safe-b) + 86px); text-align: center; font-size: 14px; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+.fu-scan-msg:empty { display: none; }
+.fu-scan-ft { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(var(--safe-b) + 12px); background: #141417; }
+.fu-scan-ft input { width: 100%; background: rgba(255,255,255,.06); color: #fff; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; padding: 0 14px; font-size: 16px; min-height: 46px; outline: none; }
+.fu-scan-ft input::placeholder { color: rgba(255,255,255,.5); }
+.fu-scan-ft input:focus { border-color: #e1d4c2; }
+/* sent by the keyboard's Go; kept for a keyboard with none */
+.fu-scan-ft button { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* ── calendar ── */
 .fu-mhd { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
@@ -1002,41 +1005,38 @@ function fuFoodSheet(fd, o) {
      its caption, in their own colours */
   var big = el('<div class="fu-big4 fu-num" id="fuBig4"><div class="fu-b4k"><b data-k="k"></b><small data-u></small></div><div class="fu-b4m"><span><i class="fu-dot" style="background:var(--mp)"></i><b data-k="p"></b><small>P</small></span><span><i class="fu-dot" style="background:var(--mc)"></i><b data-k="c"></b><small>C</small></span><span><i class="fu-dot" style="background:var(--mf)"></i><b data-k="f"></b><small>F</small></span></div></div>');
   b.appendChild(big);
-  var svs = el('<div class="fu-svs" id="fuSvs"></div>'); b.appendChild(svs);
-  var qty = el('<div class="fu-qty"><span class="fu-step"><button type="button" class="fu-rb" aria-label="Less">−</button><input class="fu-in fu-num" type="number" inputmode="decimal" min="0" step="any" id="fuQty" aria-label="How many"><button type="button" class="fu-rb" aria-label="More">+</button></span><span class="fu-sub" id="fuQtyU">servings</span></div>');
-  b.appendChild(qty);
-  b.appendChild(fuSeg(MEALS, meal, function (v) { meal = v; paintGo(); }, 'fu-seg'));
+  /* THREE ROWS, A LABEL AND ITS VALUE: serving size, how many, which meal.
+     Each value is the native control, so the serving and the meal are the
+     phone's own picker wheel and the amount is the number pad. Chips, a
+     stepper and a segmented control were three different shapes for three
+     answers to one question, which is what made the sheet busy. */
+  var rows = el('<div class="fu-list fu-frows"><label class="fu-frow"><span>Serving size</span><select class="fu-fv" id="fuSvs"></select></label><div class="fu-frow"><label for="fuQty" id="fuQtyL">Number of servings</label><span class="fu-fvw"><input class="fu-fv fu-num" type="number" inputmode="decimal" min="0" step="any" id="fuQty"><span class="fu-sub" id="fuQtyU"></span></span></div><label class="fu-frow"><span>Meal</span><select class="fu-fv" id="fuMealSel"></select></label></div>');
+  b.appendChild(rows);
+  var svs = $('#fuSvs', rows), qIn = $('#fuQty', rows), mSel = $('#fuMealSel', rows);
+  MEALS.forEach(function (m) { var o = document.createElement('option'); o.value = m[0]; o.textContent = m[1]; mSel.appendChild(o); });
+  mSel.value = meal;
+  mSel.addEventListener('change', function () { meal = mSel.value; paintGo(); });
   function mult() { return sv[si].m; }
-  /* by weight the number is grams and steps by ten; by serving it steps by half */
+  /* by weight the number is grams */
   function byW() { return !!sv[si].u; }
-  function step() { return byW() ? (S.un.g === 'oz' ? 1 : 10) : 0.5; }
   function cap() { return byW() ? 5000 : 100; }
   function paint() {
     var m = mult(), p = fd.per.p * m * q, c = fd.per.c * m * q, f = fd.per.f * m * q;
     $('[data-k="k"]', big).textContent = fuE(kc(p, c, f)); $('[data-u]', big).textContent = fuEU();
     $('[data-k="p"]', big).textContent = Math.round(p); $('[data-k="c"]', big).textContent = Math.round(c); $('[data-k="f"]', big).textContent = Math.round(f);
-    $$('button', svs).forEach(function (x) { x.setAttribute('aria-pressed', +x.dataset.i === si ? 'true' : 'false'); });
-    /* "1 serving" under a chip reading 100 g says two things about one
-       amount; a fixed weight is a multiple of itself */
-    var nm = sv[si].n;
-    $('#fuQtyU', qty).textContent = byW() ? fuGU() : /^[\d.]+ (g|oz|ml)$/.test(nm) ? '× ' + nm : (q === 1 ? 'serving' : 'servings');
-    $('#fuQty', qty).setAttribute('aria-label', byW() ? 'How many ' + (S.un.g === 'oz' ? 'ounces' : 'grams') : 'How many servings');
+    svs.value = String(si);
+    $('#fuQtyL', rows).textContent = byW() ? (S.un.g === 'oz' ? 'Ounces' : 'Grams') : 'Number of servings';
+    $('#fuQtyU', rows).textContent = byW() ? fuGU() : '';
   }
-  sv.forEach(function (s, i) {
-    var x = el('<button type="button"></button>'); x.textContent = fuSvLabel(s.n); x.dataset.i = i;
-    x.addEventListener('click', function () {
-      /* moving to weight keeps the amount: one 170 g tub becomes 170 */
-      var was = mult() * q;
-      si = i; q = byW() ? Math.max(1, Math.round(was / sv[si].m)) : 1;
-      $('#fuQty', qty).value = q; paint();
-      if (byW()) { $('#fuQty', qty).focus(); $('#fuQty', qty).select(); }
-    });
-    svs.appendChild(x);
+  sv.forEach(function (s, i) { var o = document.createElement('option'); o.value = String(i); o.textContent = fuSvLabel(s.n); svs.appendChild(o); });
+  svs.addEventListener('change', function () {
+    /* moving to weight keeps the amount: one 170 g tub becomes 170 */
+    var was = mult() * q;
+    si = +svs.value; q = byW() ? Math.max(1, Math.round(was / sv[si].m)) : 1;
+    qIn.value = q; paint();
   });
-  $('#fuQty', qty).value = q;
-  $('#fuQty', qty).addEventListener('input', function () { var n = +this.value; q = n > 0 && n <= cap() ? n : q; paint(); });
-  $$('.fu-rb', qty)[0].addEventListener('click', function () { q = Math.max(step(), r1(q - step())); $('#fuQty', qty).value = q; paint(); });
-  $$('.fu-rb', qty)[1].addEventListener('click', function () { q = Math.min(cap(), r1(q + step())); $('#fuQty', qty).value = q; paint(); });
+  qIn.value = q;
+  qIn.addEventListener('input', function () { var n = +this.value; q = n > 0 && n <= cap() ? n : q; paint(); });
   var go = el('<button type="button" class="fu-btn is-log" id="fuFoodGo"></button>');
   function paintGo() { go.textContent = (ent ? 'Save to ' : 'Add to ') + fuMealName(meal).toLowerCase(); }
   paintGo();
@@ -1343,7 +1343,7 @@ var scanApi = null;
 function fuScan(meal, k) {
   k = k || fuDay; meal = meal || fuMealNow();
   if (scanApi) scanApi.close();
-  var ov = el('<div class="fu-scan" id="fuScan" role="dialog" aria-modal="true" aria-label="Scan a barcode"><video playsinline muted autoplay></video><div class="fu-ret" aria-hidden="true"><i></i><i></i><i></i><i></i><em></em></div><div class="fu-scan-top"><button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button><div class="fu-scan-msg">Point at a barcode</div><span style="width:40px"></span></div><form class="fu-scan-ft"><input type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Or type the barcode" aria-label="Barcode number" id="fuScanIn"><button type="submit">Look up</button></form></div>');
+  var ov = el('<div class="fu-scan" id="fuScan" role="dialog" aria-modal="true" aria-label="Scan a barcode"><video playsinline muted autoplay></video><div class="fu-ret" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="fu-scan-top"><button type="button" class="fu-x" aria-label="Back">' + IC.left + '</button><h2>Scan a barcode</h2></div><div class="fu-scan-msg" role="status"></div><form class="fu-scan-ft"><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" placeholder="Enter barcode number" aria-label="Barcode number" id="fuScanIn"><button type="submit">Look up</button></form></div>');
   document.body.appendChild(ov);
   var video = $('video', ov), msg = $('.fu-scan-msg', ov), stream = null, live = true, timer = null, last = null, cv = document.createElement('canvas');
   var det = null;
