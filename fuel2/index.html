@@ -129,7 +129,7 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-mac .fu-mv small { color: var(--dim); font-weight: 500; font-size: 12px; }
 .fu-trk { height: 4px; border-radius: 2px; background: var(--mark-off); overflow: hidden; }
 .fu-trk i { display: block; height: 100%; border-radius: 2px; max-width: 100%; }
-.fu-eq.is-bare { align-content: center; }
+.fu-sum.is-solo { justify-content: center; }
 .fu-water { display: flex; align-items: center; gap: 10px; }
 .fu-water > button.fu-wbody { flex: 1; display: flex; align-items: center; gap: 10px; text-align: left; min-height: 44px; min-width: 0; }
 .fu-water .fu-big { font-size: 20px; font-weight: 700; }
@@ -799,10 +799,11 @@ function fuRenderToday() {
     eq.appendChild(el('<div><span>Eaten</span><b>' + fuE(t.k) + '</b></div>'));
     eq.appendChild(el('<div class="is-left"><span>' + (left >= 0 ? 'Left' : 'Over') + '</span><b>' + fuE(Math.abs(left)) + '</b></div>'));
   } else {
-    /* with no target the ring already says what was eaten; adding food is
-       the big plus at the foot, and the target is set on You */
-    eq.appendChild(el('<div><span>Eaten</span><b>' + fuE(t.k) + '</b></div>'));
-    eq.classList.add('is-bare');
+    /* with no target the ring is the whole of it: it already says what was
+       eaten, adding food is the big plus at the foot, and the target is set
+       on You. The ring takes the middle of the card. */
+    eq.remove();
+    $('.fu-sum', sum).classList.add('is-solo');
   }
   sum.appendChild(fuMacBars(t, tg));
   root.appendChild(sum);

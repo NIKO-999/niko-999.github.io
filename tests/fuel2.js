@@ -87,7 +87,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const { c, page } = await ctx();
     ok('a first open draws Today, the three meals and the water', await page.locator('#fuToday').isVisible() && await page.locator('[data-meal]').count() === 3 && await page.locator('#fuWater').count() === 1);
     ok('the meals are breakfast, lunch and dinner, in that order', JSON.stringify(await page.$$eval('[data-meal] h2', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Breakfast', 'Lunch', 'Dinner']));
-    ok('with no target yet the card draws no goal of nought', await page.locator('#fuSum .fu-eq div').count() === 1 && !/Goal/.test(await txt(page, '#fuSum .fu-eq')));
+    ok('with no target yet the card draws no goal of nought', await page.locator('#fuSum .fu-eq').count() === 0);
     ok('the bar is four places and one big Add', JSON.stringify(await page.$$eval('.fu-bar button', (b) => b.map((x) => x.getAttribute('aria-label')))) === JSON.stringify(['Today', 'Calendar', 'Progress', 'You']) && await page.locator('#fuBarAdd').count() === 1);
     ok('the default unit is kcal', /kcal/.test(await txt(page, '.fu-ring small')));
     ok('nothing leaves the phone on a first open', offReq.length === 0 && workerReq.length === 0, [offReq, workerReq]);
