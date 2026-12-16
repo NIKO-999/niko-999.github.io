@@ -11,7 +11,9 @@ const path = require('path');
 const { chromium } = require('playwright-core');
 const { chrome } = require('../tests/lib.js');
 const BASE = process.env.SHOT_BASE || 'http://127.0.0.1:8920';
-const SIZES = [['6.9', 440, 956], ['6.3', 402, 874], ['6.5', 428, 926]];
+/* SITE=1 shoots the dark face at phone size for fuel2/about instead */
+const SITE = !!process.env.SITE;
+const SIZES = SITE ? [['site', 390, 844]] : [['6.9', 440, 956], ['6.3', 402, 874], ['6.5', 428, 926]];
 
 /* built inside the page from the app's own food table, so a food is the
    exact shape the app makes and the figures are its own arithmetic */
@@ -46,10 +48,11 @@ function seed() {
 (async () => {
   const b = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox'] });
   for (const [dir, w, h] of SIZES) {
-    const out = path.join(__dirname, 'screenshots', dir);
+    const out = SITE ? path.join(__dirname, '..', 'fuel2', 'about', 'shots') : path.join(__dirname, 'screenshots', dir);
     require('fs').mkdirSync(out, { recursive: true });
-    const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'en-AU', colorScheme: 'light' });
+    const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: SITE ? 2 : 3, isMobile: true, hasTouch: true, locale: 'en-AU', colorScheme: SITE ? 'dark' : 'light' });
     await c.addInitScript(() => localStorage.setItem('fuel2.asked.v1', '1'));
+    if (SITE) await c.addInitScript(() => localStorage.setItem('fuel2.mode.v1', 'dark'));
     await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.abort());
     await c.route('https://world.openfoodfacts.org/**', (r) => r.abort());
     await c.addInitScript(() => { const d = new Date(); d.setHours(18, 40, 0, 0); const T = d.getTime(), R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [T])); } static now() { return T; } }; });
@@ -57,15 +60,21 @@ function seed() {
     await p.goto(BASE + '/fuel2/');
     await p.evaluate(`(${seed})()`);
     await p.reload(); await p.waitForTimeout(400);
-    const shot = async (name) => { await p.waitForTimeout(450); await p.screenshot({ path: path.join(out, name + '.png') }); };
+    const shot = async (name) => { await p.waitForTimeout(450); await p.screenshot(SITE ? { path: path.join(out, name + '.jpg'), type: 'jpeg', quality: 84 } : { path: path.join(out, name + '.png') }); };
     await shot('1-today');
     await p.click('[data-meal="d"] .fu-add'); await shot('2-add');
     await p.click('#fuRecent button:has-text("Chicken")'); await p.waitForTimeout(300);
     /* the grams feature is the point of this shot: 1 g, then the weight typed */
-    await p.click('#fuSvs button:text-is("1 g")'); await p.fill('#fuQty', '220'); await p.dispatchEvent('#fuQty', 'input'); await shot('3-food');
+    await p.selectOption('#fuSvs', { label: '1 g' }); await p.fill('#fuQty', '220'); await p.dispatchEvent('#fuQty', 'input'); await shot('3-food');
     for (let i = 0; i < 3 && await p.$('.fu-sheet'); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350); }
     await p.click('.fu-bar [data-v="prog"]'); await shot('4-progress');
     await p.click('.fu-bar [data-v="you"]'); await shot('5-target');
+    if (SITE) {
+      await p.click('#fuTargetCard'); await shot('6-goals');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(350);
+      await p.click('.fu-bar [data-v="cal"]'); await p.click('#fuCalMode button[data-v="rev"]'); await shot('7-review');
+      await p.click('#fuCalMode button[data-v="cal"]'); await shot('8-calendar');
+    }
     await c.close();
   }
   await b.close();
