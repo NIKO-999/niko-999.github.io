@@ -570,7 +570,24 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const n1 = await nOf(page, 's'), left = await page.$$eval('#fuMealList .fu-ent', (r) => r.length);
       await page.click('#fuToast button'); await page.waitForTimeout(400);
       const n2 = await nOf(page, 's');
+      /* COPY starts from the meal in front of you: to tomorrow by default,
+         in one press, with undo; and saving it as a meal is one row away */
       await page.click('#fuMlCopy'); await page.waitForTimeout(450);
+      const cSheets = await page.locator('.fu-sheet').count(), cGo = await txt(page, '#fuCopyGo'), cMeal = await page.$eval('#fuCopyMeal [aria-pressed="true"]', (x) => x.dataset.v);
+      await page.click('#fuCopyGo'); await page.waitForTimeout(450);
+      const tmr = await page.evaluate(() => fuDayOf(ymd(addDays(today(), 1))).e.filter((x) => x.m === 's').length), cLeft = await page.locator('.fu-sheet').count();
+      await page.click('#fuToast button'); await page.waitForTimeout(400);
+      const tmr2 = await page.evaluate(() => fuDayOf(ymd(addDays(today(), 1))).e.length);
+      ok('copy opens on the meal in front of you, set to tomorrow\'s same meal, copies it in one press and undoes', cSheets === 1 && /^Copy to tomorrow.s snacks$/.test(cGo) && cMeal === 's' && tmr === n0 && cLeft === 0 && tmr2 === 0, { cSheets, cGo, cMeal, tmr, n0, cLeft, tmr2 });
+      await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
+      await page.click('#fuMlCopy'); await page.waitForTimeout(450);
+      await page.click('#fuCopySave'); await page.waitForTimeout(450);
+      const svOk = await page.locator('#fuSaveMeal').count(), svSheets = await page.locator('.fu-sheet').count();
+      ok('and Save as a meal is one row away, handed off rather than stacked', svOk === 1 && svSheets === 1, { svOk, svSheets });
+      await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
+      await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
+      await page.click('#fuMlCopy'); await page.waitForTimeout(450);
+      await page.click('#fuCopyIn'); await page.waitForTimeout(450);
       const day = await txt(page, '#fuCopyDays .fu-row b');
       await page.click('#fuCopyDays .fu-row'); await page.waitForTimeout(450);
       const n3 = await nOf(page, 's'), shown = await page.$$eval('#fuMealList .fu-ent b', (b) => b.map((x) => x.textContent));

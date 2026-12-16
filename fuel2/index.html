@@ -1396,8 +1396,8 @@ function fuMealList(m, k) {
     }
     /* the two quiet actions sit beside the one that adds: copy this meal in
        from another day, and pick foods to take out */
-    var cp = el('<button type="button" class="fu-mli" id="fuMlCopy" aria-label="Copy ' + esc(m[1].toLowerCase()) + ' from another day">' + IC.copy + '</button>');
-    cp.addEventListener('click', function () { fuCopyMeal(m, k); });
+    var cp = el('<button type="button" class="fu-mli" id="fuMlCopy" aria-label="Copy or save ' + esc(m[1].toLowerCase()) + '">' + IC.copy + '</button>');
+    cp.addEventListener('click', function () { fuCopyMeal(m, k, sh); });
     var ed = el('<button type="button" class="fu-mli" id="fuMlEdit" aria-label="Remove foods">' + IC.pen + '</button>');
     ed.disabled = !list.length;
     ed.addEventListener('click', function () { editing = true; picked = {}; paint(); });
@@ -1409,15 +1409,62 @@ function fuMealList(m, k) {
   paint();
   sh = fuSheet({ title: m[1], body: b, foot: [fw], id: 'fuMealList', onClose: function () { if (mealListOpen === paint) mealListOpen = null; } });
   mealListOpen = paint;
+  return sh;
 }
-/* COPY FROM: the same meal on a day that had it, as new entries, with a way
-   back. Only that meal, because the sheet it is pressed from is about one */
-function fuCopyMeal(m, k) {
-  var b = el('<div></div>'), sh, days = [];
-  for (var i = 1; i <= 60 && days.length < 14; i++) {
+/* COPY: what you do with a meal you are looking at. It only ever brought
+   a meal IN from a past day, which on a new phone is a press that says
+   there is nothing to copy. Now it starts from the meal in front of you:
+   copy it to another day or meal in one press, save it as a meal, and,
+   where there is a history, still bring one in from a past day. */
+function fuCopyMeal(m, k, from) {
+  var list = fuDayOf(k).e.filter(function (x) { return x.m === m[0]; });
+  var past = [];
+  for (var i = 1; i <= 60 && past.length < 14; i++) {
     var dk = ymd(addDays(parseYmd(k), -i));
-    if (fuDayOf(dk).e.some(function (x) { return x.m === m[0]; })) days.push(dk);
+    if (fuDayOf(dk).e.some(function (x) { return x.m === m[0]; })) past.push(dk);
   }
+  var open = function (fn) { return from ? fuSwap(from, fn) : fn(); };
+  if (!list.length) return open(function () { return fuCopyFrom(m, k, past); });
+  var next = ymd(addDays(parseYmd(k), 1)), isT = k === tk();
+  var dname = function (dk) { var d = parseYmd(dk); return DAYN[d.getDay()].slice(0, 3) + ' ' + d.getDate(); };
+  var toDay = next, toMeal = m[0];
+  var b = el('<div id="fuCopyBody"><p class="fu-cap" style="margin-top:2px">Copy to</p></div>');
+  b.appendChild(fuSeg([[k, isT ? 'Today' : dname(k)], [next, isT ? 'Tomorrow' : dname(next)]], toDay, function (v) { toDay = v; say(); }));
+  var ms = fuSeg(MEALS, toMeal, function (v) { toMeal = v; say(); }); ms.id = 'fuCopyMeal'; ms.style.marginTop = '8px';
+  b.appendChild(ms);
+  var menu = el('<div class="fu-card fu-ymenu" style="margin-top:18px"></div>');
+  var sv = el('<button type="button" class="fu-yrow" id="fuCopySave"><span class="fu-yi" aria-hidden="true">' + IC.check + '</span><span class="fu-yl">Save as a meal</span>' + IC.right + '</button>');
+  menu.appendChild(sv);
+  if (past.length) {
+    var fr = el('<button type="button" class="fu-yrow" id="fuCopyIn"><span class="fu-yi" aria-hidden="true">' + IC.copy + '</span><span class="fu-yl"></span>' + IC.right + '</button>');
+    $('.fu-yl', fr).textContent = 'Copy ' + m[1].toLowerCase() + ' in from another day';
+    menu.appendChild(fr);
+  }
+  b.appendChild(menu);
+  var go = el('<button type="button" class="fu-btn is-log" id="fuCopyGo"></button>');
+  function say() {
+    var mn = MEALS.filter(function (x) { return x[0] === toMeal; })[0][1].toLowerCase();
+    go.textContent = 'Copy to ' + (toDay === k ? (isT ? 'today' : dname(k)) : (isT ? 'tomorrow' : dname(next))) + '\u2019s ' + mn;
+  }
+  say();
+  var sh = open(function () { return fuSheet({ title: 'Copy ' + m[1].toLowerCase(), body: b, foot: [go], id: 'fuCopy' }); });
+  sv.addEventListener('click', function () { fuSwap(sh, function () { return fuSaveMealSheet(m[0], k); }); });
+  if (past.length) $('#fuCopyIn', b).addEventListener('click', function () { fuSwap(sh, function () { return fuCopyFrom(m, k, past); }); });
+  go.addEventListener('click', function () {
+    var dd = fuDayW(toDay), now = Date.now(), dk = toDay, mn = toMeal;
+    var added = list.map(function (x, j) { return { id: fuId() + j, m: mn, fd: x.fd, sn: x.sn, sm: x.sm, q: x.q, t: now }; });
+    added.forEach(function (x) { dd.e.push(x); });
+    fuSave(); fuCloseAll(); fuRender();
+    fuToast('Copied ' + added.length + (added.length > 1 ? ' foods' : ' food'), function () {
+      var d2 = fuDayW(dk); d2.e = d2.e.filter(function (x) { return added.indexOf(x) < 0; }); fuTidy(dk); fuSave(); fuRender();
+    });
+  });
+  return sh;
+}
+/* COPY IN: the same meal on a day that had it, as new entries, with a way
+   back. Only that meal, because the sheet it is pressed from is about one */
+function fuCopyFrom(m, k, days) {
+  var b = el('<div></div>'), sh;
   if (!days.length) b.appendChild(el('<p class="fu-note">No ' + esc(m[1].toLowerCase()) + ' in the last two months to copy</p>'));
   else {
     var l = el('<div class="fu-list" id="fuCopyDays"></div>');
@@ -1429,11 +1476,12 @@ function fuCopyMeal(m, k) {
       $('small', r).textContent = e[0].fd.n + (e.length > 1 ? ' and ' + (e.length - 1) + ' more' : '');
       $('.fu-k', r).textContent = fuEFull(fuSum(e).k);
       r.addEventListener('click', function () {
-        sh.close();
         var dd = fuDayW(k), now = Date.now();
         var added = e.map(function (x, i) { return { id: fuId() + i, m: m[0], fd: x.fd, sn: x.sn, sm: x.sm, q: x.q, t: now }; });
         added.forEach(function (x) { dd.e.push(x); });
         fuSave(); fuRender();
+        /* back to the meal's own list, with what came in drawn in it */
+        fuSwap(sh, function () { return fuMealList(m, k); });
         fuToast('Copied ' + added.length + (added.length > 1 ? ' foods' : ' food') + ' to ' + m[1].toLowerCase(), function () {
           var d2 = fuDayW(k); d2.e = d2.e.filter(function (x) { return added.indexOf(x) < 0; }); fuTidy(k); fuSave(); fuRender();
         });
@@ -1443,6 +1491,7 @@ function fuCopyMeal(m, k) {
     b.appendChild(l);
   }
   sh = fuSheet({ title: 'Copy ' + m[1].toLowerCase() + ' from', body: b, id: 'fuCopy' });
+  return sh;
 }
 /* SWIPE TO REMOVE, as Lift takes a set out: drag a row sideways, either
    way, past a third of its width and it goes, with Undo. A drag that is
@@ -1879,6 +1928,7 @@ function fuSaveMealSheet(meal, k) {
     S.meals = [ml].concat(S.meals).slice(0, 60); fuSave(); s.close(); fuRender();
     fuToast('Saved ' + n);
   });
+  return s;
 }
 
 /* ═══════════ OPEN FOOD FACTS — AUSTRALIA AND NEW ZEALAND ONLY ═══════════
