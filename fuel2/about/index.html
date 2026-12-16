@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FUEL2: protein, carbs, fat. Scan it.</title>
-<meta name="description" content="A calorie and macro tracker. Protein, carbs and fat, barcode scanning for Australian and New Zealand food, and a target worked out from your body. Your diary stays on your phone.">
+<meta name="description" content="Track calories and macros. Scan, log, done.">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="FUEL2: protein, carbs, fat. Scan it.">
 <meta property="og:description" content="A calorie and macro tracker. Your diary stays on your phone.">
@@ -110,11 +110,11 @@ h2 { font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spacing: -.035
 .get .ic svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .get h3 { font-size: 28px; letter-spacing: -.02em; }
 .get > p { color: var(--dim); margin: 6px 0 22px; }
-.ticks { list-style: none; display: grid; gap: 14px; margin-bottom: 30px; }
+.ticks { margin-top: 18px; list-style: none; display: grid; gap: 14px; margin-bottom: 30px; }
 .ticks li { display: flex; gap: 14px; color: #d4d4d9; }
 .ticks svg { width: 20px; height: 20px; flex: none; margin-top: 3px; fill: none; stroke: var(--log); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .gets { display: flex; flex-wrap: wrap; gap: 12px; }
-.get .soon { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; white-space: nowrap; font-size: 16px; border-radius: 26px; background: var(--card2); color: var(--ink); font-weight: 600; margin: 0; }
+.get .soon { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0 16px; white-space: nowrap; font-size: clamp(13px, 4vw, 16px); border-radius: 26px; background: var(--card2); color: var(--ink); font-weight: 600; margin: 0; }
 .fine { color: var(--quiet); font-size: 15px; margin-top: 18px; }
 .fine a { text-decoration: underline; text-underline-offset: 3px; color: var(--dim); }
 
@@ -151,7 +151,7 @@ footer .brand img { width: 26px; height: 26px; border-radius: 7px; }
   <div class="wrap hero">
     <p class="eyebrow rv">FUEL2</p>
     <h1 class="rv"><span>Your food.</span><span>Your macros.</span><span>Your phone.</span></h1>
-    <p class="lede rv">A calorie and macro tracker that gets out of your way. Protein, carbs and fat, barcodes for Australian and New Zealand food, and a target worked out from your body. No account, no ads, no subscription.</p>
+    <p class="lede rv">Track calories and macros. Scan a barcode, log it, done.</p>
     <div class="cta rv">
       <a class="btn is-log" href="#get">Get FUEL2</a>
       <a class="more" href="#screens">See the screens <svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -166,24 +166,24 @@ footer .brand img { width: 26px; height: 26px; border-radius: 7px; }
     <div class="wrap">
       <p class="kicker rv">Features</p>
       <h2 class="rv">Everything you eat,<br>counted.</h2>
-      <p class="sub rv">Logging that takes seconds, a target worked out from your body, and every figure in the units you use. Nothing here is behind a paywall.</p>
+      <p class="sub rv">Everything you need. Nothing you don't.</p>
       <div class="cards">
         <article class="card rv">
           <div class="tile"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg></div>
-          <h3>Logging takes seconds</h3>
-          <p>One plus: <b>scan the barcode</b>, search Australian and New Zealand food, or type the macros off the label. Log by the gram, by the packet or by 100 g, and a meal you eat often is one press.</p>
+          <h3>Log in seconds</h3>
+          <p>Scan, search or type it in.</p>
         </article>
         <article class="card rv">
           <div class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></div>
-          <h3>A target from your body</h3>
-          <p>Your weight, height, age and how much you move set the calories. <b>Drag the balance</b> to split them between protein, carbs and fat, or type your own grams.</p>
+          <h3>Your own target</h3>
+          <p>Set from your body. Split it how you like.</p>
         </article>
         <article class="card rv">
           <div class="tile"><svg viewBox="0 0 24 24"><path d="M3 9.5v5M6 7v10M18 7v10M21 9.5v5M6 12h12"/></svg></div>
           <h3>Better together with Lift</h3>
-          <p>Lift logs your training, FUEL2 logs your food. Link the two once with a pairing code, and the day you train, FUEL2 knows.</p>
-          <div class="pair"><b>From Lift</b><span>How many workouts, how long and how many sets each day, and your latest bodyweight. Never an exercise or a weight lifted.</span></div>
-          <div class="pair"><b>In FUEL2</b><span>Training days add an estimate of what the session burned, and the extra goes to carbs.</span></div>
+          <p>Lift logs your training. FUEL2 logs your food.</p>
+          <div class="pair"><b>From Lift</b><span>Your workouts and bodyweight.</span></div>
+          <div class="pair"><b>In FUEL2</b><span>More to eat on the days you train.</span></div>
           <div class="duo">
             <a class="btn is-log" id="lnkPairFuel" href="#">Get FUEL2</a>
             <a class="btn is-line" id="lnkPairLift" href="#">Get Lift</a>
@@ -191,25 +191,23 @@ footer .brand img { width: 26px; height: 26px; border-radius: 7px; }
         </article>
         <article class="card rv">
           <div class="tile"><svg viewBox="0 0 24 24"><path d="M5 11h14l-1.2 7.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M8 11c0-3 1.8-5 4-5s4 2 4 5"/></svg></div>
-          <h3>Meals you eat often, in one press</h3>
-          <p>Save any meal you have logged, keep only the foods you want in it, and it is named for you.</p>
-          <div class="pair"><b>Save it once</b><span>Tick the foods from breakfast, lunch, dinner or snacks. The name fills itself in from what you ticked.</span></div>
-          <div class="pair"><b>Log it again</b><span>An empty meal shows the ones you saved from it. One tap logs the lot, with undo.</span></div>
+          <h3>Saved meals</h3>
+          <p>Eat it often? Log it in one tap.</p>
         </article>
         <article class="card rv">
           <div class="tile"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div>
-          <h3>A weekly and monthly review</h3>
-          <p>Your averages against your goal, and <b>what is left</b>, for any week or month. The macro split you actually ate beside the one you set.</p>
+          <h3>Weekly and monthly review</h3>
+          <p>See how your week really went.</p>
         </article>
         <article class="card rv">
           <div class="tile"><svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-8M15 7h5v5"/></svg></div>
-          <h3>Progress you can read</h3>
-          <p>Calories against the goal line, the macros day by day, your weight trend, how many days you hit your protein, and your water.</p>
+          <h3>Progress</h3>
+          <p>Calories, macros, weight and water over time.</p>
         </article>
         <article class="card rv">
           <div class="tile"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-          <h3>Your diary stays yours</h3>
-          <p>Everything you log is kept <b>on your phone</b>. Food lookups ask once before anything is searched, and a backup is one press away.</p>
+          <h3>Private</h3>
+          <p>Your diary stays on your phone.</p>
         </article>
       </div>
     </div>
@@ -219,7 +217,7 @@ footer .brand img { width: 26px; height: 26px; border-radius: 7px; }
     <div class="wrap">
       <p class="kicker rv">Screenshots</p>
       <h2 class="rv">Every screen,<br>one swipe away.</h2>
-      <p class="sub rv">Today, adding food, your goals, the weekly review and your progress. Dark, quiet, and in the accent colour you choose.</p>
+      <p class="sub rv">Simple, dark and in your colour.</p>
       <div class="reel rv" tabindex="0" aria-label="Screenshots">
         <figure class="shot"><div class="phone"><div class="scr"><img src="shots/1-today.jpg" alt="" loading="lazy" width="780" height="1688"><div class="isl"></div><div class="sb"><span>9:41</span><span class="sbi"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.6c2.4 0 4.6.9 6.2 2.5l1.3-1.4A10.6 10.6 0 0 0 8 .6 10.6 10.6 0 0 0 .5 3.7l1.3 1.4A8.7 8.7 0 0 1 8 2.6zm0 3.6c1.4 0 2.7.5 3.7 1.4l1.3-1.4A7.2 7.2 0 0 0 8 4.2c-1.9 0-3.7.7-5 2l1.3 1.4c1-.9 2.3-1.4 3.7-1.4zm0 3.5c-.6 0-1.2.2-1.6.6L8 12l1.6-1.7c-.4-.4-1-.6-1.6-.6z"/></svg><svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="22.5" height="12" rx="3.6" fill="none" stroke="#fff" stroke-opacity=".45"/><rect x="2.2" y="2.2" width="17" height="8.6" rx="2.1"/><path d="M24.6 4.4v4.2c.9-.3 1.4-1.1 1.4-2.1s-.5-1.8-1.4-2.1z" fill-opacity=".45"/></svg></span></div></div></div><figcaption>Today</figcaption></figure>
         <figure class="shot"><div class="phone"><div class="scr"><img src="shots/2-add.jpg" alt="" loading="lazy" width="780" height="1688"><div class="isl"></div><div class="sb"><span>9:41</span><span class="sbi"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.6c2.4 0 4.6.9 6.2 2.5l1.3-1.4A10.6 10.6 0 0 0 8 .6 10.6 10.6 0 0 0 .5 3.7l1.3 1.4A8.7 8.7 0 0 1 8 2.6zm0 3.6c1.4 0 2.7.5 3.7 1.4l1.3-1.4A7.2 7.2 0 0 0 8 4.2c-1.9 0-3.7.7-5 2l1.3 1.4c1-.9 2.3-1.4 3.7-1.4zm0 3.5c-.6 0-1.2.2-1.6.6L8 12l1.6-1.7c-.4-.4-1-.6-1.6-.6z"/></svg><svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="22.5" height="12" rx="3.6" fill="none" stroke="#fff" stroke-opacity=".45"/><rect x="2.2" y="2.2" width="17" height="8.6" rx="2.1"/><path d="M24.6 4.4v4.2c.9-.3 1.4-1.1 1.4-2.1s-.5-1.8-1.4-2.1z" fill-opacity=".45"/></svg></span></div></div></div><figcaption>Add food</figcaption></figure>
@@ -238,22 +236,21 @@ footer .brand img { width: 26px; height: 26px; border-radius: 7px; }
     <div class="wrap">
       <p class="kicker rv">Get FUEL2</p>
       <h2 class="rv">On your iPhone,<br>in two minutes.</h2>
-      <p class="sub rv">Install it, set your target once, and start logging.</p>
+      <p class="sub rv">Set your target. Start logging.</p>
       <div class="get rv">
         <div class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg></div>
         <h3>iPhone app</h3>
-        <p>For anyone. No account to make.</p>
         <ul class="ticks">
-          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Barcode scanner built in, for Australian and New Zealand food</li>
-          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Calories, protein, carbs, fat and water, in kcal or kJ</li>
-          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Links with Lift, if you train with it</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Barcode scanner built in</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Calories, macros and water</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Works with Lift</li>
           <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Your diary stays on your phone</li>
         </ul>
         <div class="gets">
           <a class="btn is-log" id="lnkStore" href="#">App Store</a>
           <a class="btn is-line" id="lnkBeta" href="#">iPhone beta</a>
         </div>
-        <p class="fine">On a phone without the App Store version yet? Open the beta link in Safari with Apple's TestFlight app installed. <a href="../privacy.html">Privacy policy</a></p>
+        <p class="fine"><a href="../privacy.html">Privacy policy</a></p>
       </div>
     </div>
   </section>
