@@ -54,6 +54,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   async function ctx(seed, opts = {}) {
     const c = await browser.newContext(Object.assign({}, PHONE, opts.ctx || {}));
     if (seed) await c.addInitScript(`(() => { if (!localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify(seed))}); })()`);
+    if (!opts.ask) await c.addInitScript(() => { try { if (!localStorage.getItem('fuel2.asked.v1')) localStorage.setItem('fuel2.asked.v1', '1'); } catch (e) {} });
     await c.addInitScript(() => {
       window.__copied = null;
       try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: (x) => { window.__copied = x; return Promise.resolve(); } }, configurable: true }); } catch (e) {}
@@ -448,6 +449,29 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('moving between screens sends nothing new', (await page.evaluate(() => window.__snaps.length)) === 2);
     ok('nothing threw', errors.length === 0, errors);
     await c.close();
+  }
+
+  /* ── THE FIRST OPEN asks for a target once, so the ring can say what is
+     left from day one; closed or answered, it never asks again. */
+  {
+    console.log('\n  first open');
+    const { c, page } = await ctx(null, { ask: true });
+    await page.waitForTimeout(600);
+    ok('a first open asks for the target', await page.locator('#fuAsk').count() === 1);
+    await page.fill('#fuAskW', '80'); await page.fill('#fuAskH', '180'); await page.fill('#fuAskA', '30');
+    await page.selectOption('#fuAskD', { index: 1 });
+    await page.click('#fuAskGo'); await settle(page);
+    /* 10 × 80 + 6.25 × 180 − 5 × 30 + 5 = 1,780 × 1.375 = 2,448 */
+    ok('answered, the ring says what is left of 2,448', await page.locator('#fuAsk').count() === 0 && /left/.test(await txt(page, '.fu-ring small')) && await txt(page, '#fuSum .fu-eq div:first-child b') === '2,448', await txt(page, '#fuSum .fu-eq'));
+    await page.reload(); await page.waitForTimeout(600);
+    ok('and it is not asked again', await page.locator('#fuAsk').count() === 0);
+    await c.close();
+    const b2 = await ctx(null, { ask: true }); await b2.page.waitForTimeout(600);
+    await b2.page.keyboard.press('Escape'); await settle(b2.page);
+    await b2.page.reload(); await b2.page.waitForTimeout(600);
+    ok('closed without answering, it is not asked again either', await b2.page.locator('#fuAsk').count() === 0);
+    ok('nothing threw', errors.length === 0, errors);
+    await b2.c.close();
   }
 
   await browser.close();

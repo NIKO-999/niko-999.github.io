@@ -49,6 +49,7 @@ function seed() {
     const out = path.join(__dirname, 'screenshots', dir);
     require('fs').mkdirSync(out, { recursive: true });
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'en-AU', colorScheme: 'light' });
+    await c.addInitScript(() => localStorage.setItem('fuel2.asked.v1', '1'));
     await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.abort());
     await c.route('https://world.openfoodfacts.org/**', (r) => r.abort());
     await c.addInitScript(() => { const d = new Date(); d.setHours(18, 40, 0, 0); const T = d.getTime(), R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [T])); } static now() { return T; } }; });

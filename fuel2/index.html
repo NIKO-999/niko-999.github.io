@@ -1842,8 +1842,54 @@ function fuWidgetPush() {
 }
 function fuWidgetSoon() { if (!FU_WGT) return; clearTimeout(fuWgT); fuWgT = setTimeout(fuWidgetPush, 600); }
 
+/* ═══════════ FIRST OPEN ═══════════
+   ASKED ONCE, ON THE FIRST OPEN, SO THE RING CAN SAY WHAT IS LEFT FROM
+   THE FIRST DAY. A tracker with no target can only count up, and "kcal
+   eaten" is a number with nothing to measure it against. The same fields
+   You has, in one sheet; closing it is allowed and it is not asked again,
+   because a question that comes back every open is a wall in front of
+   the app. Remembered in its own key, outside the diary. */
+var ASKK = 'fuel2.asked.v1';
+function fuFirstAsk() {
+  try { if (localStorage.getItem(ASKK)) return; localStorage.setItem(ASKK, '1'); } catch (e) { return; }
+  if (fuTarget(tk())) return;
+  fuTargetSheet();
+}
+function fuTargetSheet() {
+  var t = S.tg, w = fuWeight(), b = el('<div id="fuAskBody"></div>'), sh;
+  var goal = t.goal;
+  b.appendChild(fuSeg([['lose', 'Lose'], ['keep', 'Maintain'], ['gain', 'Gain']], goal, function (v) { goal = v; }));
+  var rows = el('<div class="fu-list fu-frows" style="margin-top:12px"><div class="fu-frow"><label for="fuAskW">Weight</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuAskW" type="number" inputmode="decimal" min="0" step="any"><span class="fu-sub"></span></span></div><div class="fu-frow"><label for="fuAskH">Height</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuAskH" type="number" inputmode="decimal" min="0" step="any"><span class="fu-sub"></span></span></div><div class="fu-frow"><label for="fuAskA">Age</label><span class="fu-fvw"><input class="fu-fv fu-num" id="fuAskA" type="number" inputmode="numeric" min="0"></span></div><label class="fu-frow"><span>Body</span><select class="fu-fv" id="fuAskS"><option value="m">Male</option><option value="f">Female</option><option value="">Skip</option></select></label><label class="fu-frow"><span>Day to day</span><select class="fu-fv" id="fuAskD"></select></label></div>');
+  /* weight in the unit You uses, stone read as pounds; height in cm or inches */
+  var lbs = S.un.b !== 'kg', inch = S.un.h !== 'cm';
+  $('#fuAskW + .fu-sub', rows).textContent = lbs ? 'lb' : 'kg';
+  $('#fuAskH + .fu-sub', rows).textContent = inch ? 'in' : 'cm';
+  if (w) $('#fuAskW', rows).value = lbs ? Math.round(w.kg / LB) : r1(w.kg);
+  if (t.cm !== null) $('#fuAskH', rows).value = inch ? Math.round(t.cm / 2.54) : Math.round(t.cm);
+  if (t.age !== null) $('#fuAskA', rows).value = t.age;
+  $('#fuAskS', rows).value = t.sex || 'm';
+  ACTS.forEach(function (a, i) { var o = document.createElement('option'); o.value = String(i); o.textContent = a[0]; $('#fuAskD', rows).appendChild(o); });
+  $('#fuAskD', rows).value = String(t.act);
+  b.appendChild(rows);
+  var go = el('<button type="button" class="fu-btn is-log" id="fuAskGo">Work out my target</button>');
+  go.addEventListener('click', function () {
+    var wv = +$('#fuAskW', rows).value, hv = +$('#fuAskH', rows).value, av = Math.round(+$('#fuAskA', rows).value);
+    var kg = lbs ? wv * LB : wv, cm = inch ? hv * 2.54 : hv;
+    if (!(kg >= 20 && kg <= 400)) { fuToast('Type your weight'); return; }
+    if (!(cm >= 100 && cm <= 250)) { fuToast('Type your height'); return; }
+    if (!(av >= 13 && av <= 100)) { fuToast('Type your age'); return; }
+    S.wlog[tk()] = r1(kg);
+    S.tg.goal = goal; S.tg.cm = cm; S.tg.age = av; S.tg.sex = $('#fuAskS', rows).value; S.tg.act = +$('#fuAskD', rows).value;
+    fuSave(); sh.close(); fuRender();
+    fuToast('Target set: ' + fuEFull(fuTarget(tk()).k) + ' a day');
+  });
+  sh = fuSheet({ title: 'Your daily target', body: b, foot: [go], id: 'fuAsk' });
+  return sh;
+}
+
 /* ═══════════ BOOT ═══════════ */
 fuGo('today');
+fuFirstAsk();
 fuLiftSync();
 /* coming back to the app picks up a workout finished in Lift meanwhile, and a new day */
 document.addEventListener('visibilitychange', function () {
