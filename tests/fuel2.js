@@ -223,13 +223,29 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('losing takes 500 off', await txt(page, '#fuSum .fu-eq div:first-child b') === '1,948');
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
-    await page.click('#fuOwnTg'); await settle(page);
     await page.fill('#fuTgp', '200'); await page.press('#fuTgp', 'Tab'); await settle(page);
     await page.fill('#fuTgc', '200'); await page.press('#fuTgc', 'Tab'); await settle(page);
     await page.fill('#fuTgf', '50'); await page.press('#fuTgf', 'Tab'); await settle(page);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('your own grams set the target, and calories follow them: 200 × 4 + 200 × 4 + 50 × 9 = 2,050', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,050', await txt(page, '#fuSum .fu-eq div:first-child b'));
+    /* a new energy keeps the split and moves the grams with it */
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
+    await page.fill('#fuTgk', '2460'); await page.press('#fuTgk', 'Tab'); await settle(page);
+    const own2 = (await store(page)).tg.own;
+    ok('typing 2,460 kcal keeps the 39/39/22 split: 240 g protein, 240 carbs, 60 fat', own2 && own2.p === 240 && own2.c === 240 && own2.f === 60, own2);
+    /* recommended back on, the balance bar moves the split of your body's energy */
+    await page.click('#fuRecTg'); await settle(page);
+    const bal = await page.$eval('#fuBal', (x) => { const r = x.getBoundingClientRect(); return [r.left, r.top + r.height / 2, r.width]; });
+    const a0 = +(await page.getAttribute('.fu-balk[data-k="0"]', 'aria-valuenow'));
+    await page.mouse.move(bal[0] + bal[2] * a0 / 100, bal[1]); await page.mouse.down();
+    await page.mouse.move(bal[0] + bal[2] * 0.5, bal[1], { steps: 6 }); await page.mouse.up(); await settle(page);
+    const tg2 = (await store(page)).tg;
+    ok('recommended on, dragging the first handle to half makes protein 50% of the body\'s energy', !tg2.own && tg2.pct && tg2.pct.p === 50 && tg2.pct.p + tg2.pct.c + tg2.pct.f === 100, tg2);
+    await page.keyboard.press('Escape'); await settle(page);
+    await page.click('.fu-bar [data-v="today"]'); await settle(page);
+    /* 1,948 kcal × 50% ÷ 4 = 244 g */
+    ok('and Today carries it: 244 g of protein on 1,948 kcal', /\/ 244 g/.test(await txt(page, '#fuMac [data-m="p"] .fu-mv')), await txt(page, '#fuMac [data-m="p"] .fu-mv'));
     await c.close();
   }
 
