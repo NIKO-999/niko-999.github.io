@@ -518,6 +518,29 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.keyboard.press('Escape'); await page.waitForTimeout(400);
       await page.evaluate(() => { var d = S.log[tk()]; d.e = d.e.filter((x) => x.id !== 'z2' && x.id !== 'z3'); fuSave(); fuRender(); });
       ok('a meal card says its first food and how many more, then only its energy; the foods are in the list it opens', card.foods === 'Toast and 2 more' && /kcal$/.test(card.k) && !card.mac && card.rows === 0 && empty === 'Nothing logged yet' && listed.join() === 'Toast,Apple,Pear', { card, empty, listed });
+      /* the meal's list: Log more beside two quiet icons, copy in from another
+         day and pick foods to remove, each with a way back */
+      await page.evaluate(() => { S.log[ymd(addDays(today(), -1))] = { e: [{ id: 'y9', m: 's', fd: { n: 'Rice cakes', per: { g: 0, p: 2, c: 20, f: 1 } }, sm: 1, q: 1 }], w: [] }; fuSave(); fuRender(); });
+      const n0 = await nOf(page, 's');
+      await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
+      const foot = await page.$$eval('#fuMealList .fu-sh-ft button', (b) => b.map((x) => x.id));
+      await page.click('#fuMlEdit'); await page.waitForTimeout(200);
+      const off = await page.$eval('#fuMlDel', (x) => x.disabled);
+      await page.click('#fuMealList .fu-pick'); await page.waitForTimeout(200);
+      const delTxt = await txt(page, '#fuMlDel');
+      await page.click('#fuMlDel'); await page.waitForTimeout(400);
+      const n1 = await nOf(page, 's'), left = await page.$$eval('#fuMealList .fu-ent', (r) => r.length);
+      await page.click('#fuToast button'); await page.waitForTimeout(400);
+      const n2 = await nOf(page, 's');
+      await page.click('#fuMlCopy'); await page.waitForTimeout(450);
+      const day = await txt(page, '#fuCopyDays .fu-row b');
+      await page.click('#fuCopyDays .fu-row'); await page.waitForTimeout(450);
+      const n3 = await nOf(page, 's'), shown = await page.$$eval('#fuMealList .fu-ent b', (b) => b.map((x) => x.textContent));
+      await page.click('#fuToast button'); await page.waitForTimeout(400);
+      const n4 = await nOf(page, 's');
+      await page.evaluate(() => { delete S.log[ymd(addDays(today(), -1))]; fuCloseAll(); fuSave(); fuRender(); }); await page.waitForTimeout(450);
+      ok('a meal\'s list ends in copy, remove and Log more; remove takes what you pick, with undo', foot.join() === 'fuMlCopy,fuMlEdit,fuMlMore' && off && delTxt === 'Remove 1' && n1 === n0 - 1 && left === n0 - 1 && n2 === n0, { foot, off, delTxt, n0, n1, left, n2 });
+      ok('copy brings the same meal in from a day that had it, drawn straight into the list, with undo', day === 'Yesterday' && n3 === n0 + 1 && shown.indexOf('Rice cakes') >= 0 && n4 === n0, { day, n3, shown, n4 });
     }
     await page.click('.fu-bar [data-v="cal"]'); await settle(page);
     await page.click('#fuCalMode button[data-v="rev"]'); await settle(page);
