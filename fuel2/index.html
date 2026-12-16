@@ -1391,7 +1391,8 @@ function fuAddSheet(meal, k) {
   b.appendChild(two);
   var res = el('<div id="fuRes"></div>'); b.appendChild(res);
   var inp = $('input', sb);
-  function pick(fd) { fuFoodSheet(fd, { meal: meal, day: k, after: function () { sh.close(); } }); }
+  /* the food opens on its own, never stacked over this sheet */
+  function pick(fd) { sh.close(); fuFoodSheet(fd, { meal: meal, day: k }); }
   /* the + logs it there and then, and the sheet stays up for the next one */
   function quick(fd, a) {
     var x = { id: fuId(), m: meal, fd: fd, sn: a.sn, sm: a.sm, q: a.q, t: Date.now() };
@@ -1431,15 +1432,15 @@ function fuAddSheet(meal, k) {
        what it will do, so a word typed is never a request made. */
     if (offQ !== q) {
       var go = el('<button type="button" class="fu-more" id="fuOffGo"></button>');
-      go.textContent = 'Search Australia & NZ for “' + q + '”';
+      go.textContent = 'Search for “' + q + '”';
       go.addEventListener('click', function () { fuOffAllowed(function () { runOff(q); }); });
       res.appendChild(go);
       return;
     }
-    res.appendChild(el('<div class="fu-cap">Australia &amp; NZ</div>'));
+    res.appendChild(el('<div class="fu-cap">Search results</div>'));
     if (offState === 'busy') { res.appendChild(el('<p class="fu-note">Searching…</p>')); return; }
     if (offState === 'fail') { res.appendChild(el('<p class="fu-note">Could not reach the food database. Enter the macros yourself, or try again with a signal.</p>')); return; }
-    if (!offRes || !offRes.length) { res.appendChild(el('<p class="fu-note">Nothing found in Australia or NZ for that. Enter the macros from the label instead.</p>')); return; }
+    if (!offRes || !offRes.length) { res.appendChild(el('<p class="fu-note">Nothing found for that. Enter the macros from the label instead.</p>')); return; }
     var l = el('<div class="fu-list" id="fuOffList"></div>');
     offRes.forEach(function (fd) { l.appendChild(fuFoodRow(fd, pick, quick)); });
     res.appendChild(l);
@@ -1689,7 +1690,7 @@ function fuOffAllowed(then) {
   /* THE MOMENT OF CONSENT, said in full once: this is the first thing
      that leaves the phone for food */
   var b = el('<div></div>');
-  b.appendChild(el('<p class="fu-p">Search and barcodes are looked up on Open Food Facts, a free public food database, limited to food sold in Australia and New Zealand.</p>'));
+  b.appendChild(el('<p class="fu-p">Search and barcodes are looked up on Open Food Facts, a free public food database.</p>'));
   b.appendChild(el('<a class="fu-link" href="' + PRIV_URL + '" target="_blank" rel="noopener">Privacy policy</a>'));
   b.appendChild(el('<p class="fu-p">What you type in the search box, or the barcode number, is sent to it. Nothing else: not your diary, your targets or your weight.</p>'));
   var no = el('<button type="button" class="fu-btn">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="fuOffYes">Allow</button>');
@@ -1749,7 +1750,7 @@ function fuGotCode(code, meal, k) {
     if (r.fd) { fuFoodSheet(r.fd, { meal: meal, day: k }); return; }
     var b = el('<div></div>');
     b.appendChild(el('<p class="fu-p"></p>'));
-    $('p', b).textContent = r.away ? 'That product is not listed as sold in Australia or New Zealand, so FUEL2 does not use it. Type the macros from the label instead, and the next scan finds them.'
+    $('p', b).textContent = r.away ? 'That product is not in the food database FUEL2 uses. Type the macros from the label instead, and the next scan finds them.'
       : 'Nothing in the database has barcode ' + code + '. Type the macros from the label, and the next scan finds them.';
     var own = el('<button type="button" class="fu-btn is-log" id="fuNoneOwn">Enter macros</button>');
     var s = fuSheet({ title: r.away ? 'Not sold here' : 'Not found', body: b, foot: [own], id: 'fuNone' });

@@ -356,7 +356,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
 
     await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
     await page.fill('#fuScanIn', '0012345678905'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
-    ok('a product not sold in Australia or NZ is refused, and says why', await page.locator('#fuNone').count() === 1 && /not listed as sold in Australia or New Zealand/.test(await txt(page, '#fuNone')));
+    ok('a product not sold in Australia or NZ is refused, and says why', await page.locator('#fuNone').count() === 1 && /not in the food database/.test(await txt(page, '#fuNone')));
     await page.click('#fuNoneOwn'); await settle(page);
     await page.fill('#fuOwnN', 'Crackers from the label'); await page.fill('#fuOwnp', '8'); await page.fill('#fuOwnc', '70'); await page.fill('#fuOwnf', '10');
     ok('entering it yourself is saved with the barcode', await page.getAttribute('#fuOwnSave', 'aria-checked') === 'true');
