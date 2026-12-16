@@ -1,14 +1,12 @@
 # FUEL2 App Store listing (copy these into App Store Connect)
 
 FUEL2 is its own App Store app with its own bundle ID, not part of Lift's.
-The wrapper in this folder builds Lift; FUEL2 needs its own copy of it with
-`appId`, `appName` and `build-www.sh` pointed at `../fuel2`, plus a camera
-permission line in Xcode (below).
+The shell is this folder; `SETUP-CLOUD.md` says how to build it.
 
 **Name:** FUEL2: Macro Tracker  (30 characters max; if taken, "FUEL2 Macros")
 **Subtitle:** Protein, carbs, fat. Scan it.
 **Category:** Health & Fitness (secondary: Food & Drink)
-**Age rating:** 4+ (answer No to everything)
+**Age rating:** 4+ (answer No to everything; "Medical or Treatment Information" is No, because nothing in it is medical advice)
 **Price:** Free
 **Privacy policy URL:** https://niko-999.github.io/fuel2/privacy.html
 **Support URL:** https://github.com/NIKO-999/niko-999.github.io/issues
@@ -37,7 +35,7 @@ Your diary stays on your phone. No account, no ads, no tracking.
 - Search History: Data Not Linked to You. Used for tracking: No. Purpose: App Functionality. (Search words and barcodes go to Open Food Facts when you press search or scan a product not already saved. Apple only counts data as collected if it is kept beyond the request; Open Food Facts is a third party, so declaring it is the safe answer.)
 - Everything else: Data Not Collected. FUEL2 itself sends our server only the pairing code it reads Lift's summary with. The summary is declared on Lift's label, because Lift is the app that sends it.
 
-**Camera:** in Xcode, add `NSCameraUsageDescription` to Info.plist:
+**Camera:** the build adds `NSCameraUsageDescription` to Info.plist itself:
 "FUEL2 uses the camera to read food barcodes. The picture never leaves your phone."
 
 **Export compliance:** Uses no encryption beyond Apple's (already answered by the build).
@@ -45,4 +43,4 @@ Your diary stays on your phone. No account, no ads, no tracking.
 **Review notes (paste in "Notes for the reviewer"):**
 No sign-in is needed. The scanner reads Australian and New Zealand barcodes; a product from elsewhere is refused and offers to enter it from the label instead. The digits can also be typed under the camera. Online food lookups ask for permission first. Connect Lift is optional and needs the Lift app. Calorie targets are general estimates and are not medical advice.
 
-**Screenshots:** 6.9-inch iPhone (1320 x 2868) and 6.5-inch (1284 x 2778), 3 to 6 images. Use a phone screenshot of: Today with a day logged, the add sheet, a food with grams, the scanner, Progress.
+**Screenshots:** ready in `screenshots/6.9` (1320 x 2868) and `screenshots/6.5` (1284 x 2778), five each: Today, adding food, a food logged by the gram, Progress, and the target with Lift connected.

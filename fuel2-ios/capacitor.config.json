@@ -1,0 +1,10 @@
+{
+  "appId": "com.yourname.fuel2",
+  "appName": "FUEL2",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f2f2f7",
+    "allowsLinkPreview": false
+  }
+}
