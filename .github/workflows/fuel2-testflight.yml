@@ -80,6 +80,13 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" Info.plist
           /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations~ipad" Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" Info.plist || true
+          # fuel2:// is how Lift's Food button opens this app
+          /usr/libexec/PlistBuddy -c "Delete :CFBundleURLTypes" Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLName string fuel2" Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string fuel2" Info.plist
           # the barcode scanner. Without this line iOS refuses the camera outright,
           # and App Review rejects a build that asks for it without saying why.
           plutil -replace NSCameraUsageDescription -string "FUEL2 uses the camera to read food barcodes. The picture never leaves your phone." Info.plist
