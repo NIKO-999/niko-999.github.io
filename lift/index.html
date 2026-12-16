@@ -15361,9 +15361,10 @@ function bdNorm(h, k) {
   }
   c.putImageData(out, 0, 0); return bdTex(n);
 }
+/* THE ROOM IS A MID GREY, NOT BLACK: polished metal shows what is around it, so a near-black room made every rim, number and wall reflect nothing and read as black on a phone. A grey room with a big soft key and a cool fill gives metal something to catch, and the narrow strips below still make it glint. */
 function bdEnv(renderer) {
   var s = new BD3.Scene();
-  s.add(new BD3.Mesh(new BD3.BoxGeometry(14, 14, 14), new BD3.MeshBasicMaterial({ color: 0x121216, side: BD3.BackSide })));
+  s.add(new BD3.Mesh(new BD3.BoxGeometry(14, 14, 14), new BD3.MeshBasicMaterial({ color: 0x3a3f49, side: BD3.BackSide })));
   var gc = document.createElement('canvas'); gc.width = 8; gc.height = 256; var gx = gc.getContext('2d'), gr = gx.createLinearGradient(0, 0, 0, 256);
   gr.addColorStop(0, '#fff'); gr.addColorStop(.3, '#9a9a9a'); gr.addColorStop(.55, '#222'); gr.addColorStop(.8, '#8a8a8a'); gr.addColorStop(1, '#fff'); gx.fillStyle = gr; gx.fillRect(0, 0, 8, 256);
   var fr = new BD3.Mesh(new BD3.PlaneGeometry(9, 7), new BD3.MeshBasicMaterial({ map: new BD3.CanvasTexture(gc), color: new BD3.Color(1.5, 1.5, 1.5), side: BD3.DoubleSide })); fr.position.set(.6, .4, 5.5); fr.lookAt(0, 0, 0); s.add(fr);
@@ -15371,11 +15372,11 @@ function bdEnv(renderer) {
   function panel(w, h, x, y, z, i, col) { var m = new BD3.Mesh(new BD3.PlaneGeometry(w, h), new BD3.MeshBasicMaterial({ map: soft, color: new BD3.Color(col || 0xffffff).multiplyScalar(i), side: BD3.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); }
   /* narrow strip bdLights, which is what makes polished metal read as metal: a streak that slides as it turns */
   panel(.5, 9, -3.2, 0, 4.5, 10); panel(.35, 9, 3.6, 0, 3.5, 7); panel(8, 1.6, 0, 5.5, 1.5, 6); panel(1, 8, -6, 0, -2, 5); panel(1, 8, 6, 0, -3, 4);
-  panel(6, 1.2, 0, -5, 2.5, 1.4, 0xffe2c2);
+  panel(6, 1.2, 0, -5, 2.5, 1.4, 0xffe2c2); panel(12, 9, -3, 2.5, 5, 1.7); panel(10, 7, 4, -2, 4.5, 1.0, 0xe8eeff);
   return new BD3.PMREMGenerator(renderer).fromScene(s, .02).texture;
 }
 /* a key light from the top left and a soft fill: they light the enamel and put a glint on every wall */
-function bdLights(sc) { var k = new BD3.DirectionalLight(0xffffff, .9); k.position.set(-2.5, 3, 4); sc.add(k); var r2 = new BD3.DirectionalLight(0xfff0e0, .35); r2.position.set(3, -1, 3); sc.add(r2); sc.add(new BD3.HemisphereLight(0xffffff, 0x222226, .25)); }
+function bdLights(sc) { var k = new BD3.DirectionalLight(0xffffff, .9); k.position.set(-2.5, 3, 4); sc.add(k); var r2 = new BD3.DirectionalLight(0xfff0e0, .35); r2.position.set(3, -1, 3); sc.add(r2); sc.add(new BD3.HemisphereLight(0xffffff, 0x3a3a42, .36)); }
 function bdMaps(b, trim, n) { bdSetFace(n); return { f: bdFront(b, trim), b: bdBack(b, trim) }; }
 /* nothing is kept: geometry, materials and textures go back to the GPU the moment they are done with */
 function bdDrop(g) {
