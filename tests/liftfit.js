@@ -1769,7 +1769,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       return { wo: wo, fx: { sy: {}, wk: wk } };
     };
     /* the rule, written out again independently of the app's constants */
-    const modelL = (spec) => { let sw = 0, fw = 0, xp = 0; spec.forEach((w) => { const ok = w.n >= 3, base = w.n * 100 + (ok ? 150 : 0) + (w.front ? 200 : 0); xp += base * (1 + Math.min(1, .1 * sw) + Math.min(.25, .05 * fw)); if (ok) sw++; else sw = 0; if (w.front) fw++; else fw = 0; }); return Math.round(xp); };
+    const modelL = (spec) => { let sw = 0, fw = 0, xp = 0; spec.forEach((w) => { const ok = w.n >= 3, base = w.n * 100 + (ok ? 250 : 0) + (w.front ? 500 : 0); xp += base * (1 + Math.min(1, .1 * sw) + Math.min(1, .15 * fw)); if (ok) sw++; else sw = 0; if (w.front) fw++; else fw = 0; }); return Math.round(xp); };
     const openLv = async (o) => {
       o = o || {};
       const c = await browser.newContext(PHONE);
@@ -1789,19 +1789,21 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const x0 = await xpOf([]), x1 = await xpOf([{ n: 1 }]), x3 = await xpOf([{ n: 3 }]);
     ok('with nothing logged you are level 1 with no XP', x0.xp === 0 && x0.lv === 1, x0);
     ok('a workout is worth 100 XP, which is level 2', x1.xp === 100 && x1.lv === 2, x1);
-    ok('three workouts and a week on goal are worth 450, which is level 4', x3.xp === 450 && x3.lv === 4, x3);
+    ok('three workouts and a week on goal are worth 550, which is level 4', x3.xp === 550 && x3.lv === 4, x3);
     const xM = await xpOf(Array.from({ length: 4 }, () => ({ n: 4 })));
     ok('a steady month, four workouts a week on goal, reaches level 10 and the blue tier, and is not past it', xM.lv >= 10 && xM.lv < 20, xM);
     const s12 = S3(12), x12 = await xpOf(s12), x13 = await xpOf(S3(13));
     ok('weeks on goal in a row amplify the XP, exactly as the rule says', x12.xp === modelL(s12), [x12.xp, modelL(s12)]);
-    ok('and the boost is capped: the 13th week is worth exactly double, as the 11th and 12th were', x13.xp - x12.xp === 900 && near(x13.mult, 2), [x13.xp - x12.xp, x13.mult]);
+    ok('and the boost is capped: the 13th week is worth exactly double, as the 11th and 12th were', x13.xp - x12.xp === 1100 && near(x13.mult, 2), [x13.xp - x12.xp, x13.mult]);
     const sF = S3(1, { front: true }), xF = await xpOf(sF);
-    ok('a week finished ahead of your friends is worth 200 more', xF.xp === 650 && xF.xp === modelL(sF), xF.xp);
+    ok('a week finished ahead of your friends is worth 500 more', xF.xp === 1050 && xF.xp === modelL(sF), xF.xp);
     const sF8 = S3(8, { front: true }), xF8 = await xpOf(sF8), xF20 = await xpOf(S3(20, { front: true }));
     ok('weeks ahead of friends in a row amplify as well, summed exactly', xF8.xp === modelL(sF8), [xF8.xp, modelL(sF8)]);
-    ok('and that boost is capped too: a quarter on top of the streak boost, never more', near(xF8.mult, 2.05) && near(xF20.mult, 2.25), [xF8.mult, xF20.mult]);
+    ok('and that boost is the steepest and is capped too: 15% a week up to double again, never more', near(xF8.mult, 2.8) && near(xF20.mult, 3), [xF8.mult, xF20.mult]);
+    const xF1 = await xpOf(S3(1, { front: true })), xF3 = await xpOf(S3(3, { front: true }));
+    ok('each week ahead in a row adds more than a week on goal does, so winning is what climbs fastest', near(xF3.mult - 1, 0.1 * 3 + 0.15 * 3) && xF3.fw === 3 && xF1.fw === 1, [xF1.fw, xF3.fw, xF3.mult]);
     const sR = [{ n: 3 }, { n: 3 }, { n: 0 }, { n: 3 }], xR = await xpOf(sR);
-    ok('a week that is not kept starts the run again: nothing carries over a gap', xR.xp === modelL(sR) && xR.xp === 1395 && xR.sw === 1, [xR.xp, xR.sw]);
+    ok('a week that is not kept starts the run again: nothing carries over a gap', xR.xp === modelL(sR) && xR.sw === 1, [xR.xp, xR.sw]);
     /* new bests: up to three a workout */
     const prWo = (n) => { const ex = ['bench', 'squat', 'deadlift', 'ohp', 'row'].slice(0, n); const mk = (id, off, w) => ({ id: id, d: isoL(monNow - 7 * DAYL + off * DAYL), s: monNow - 7 * DAYL + off * DAYL + 36e5, e: monNow - 7 * DAYL + off * DAYL + 72e5, n: 'T', x: ex.map((e) => ({ id: e, n: e, sets: [{ w: w, r: 8 }] })) }); return [mk('pa', 0, 60), mk('pb', 2, 65)]; };
     const prX = async (n) => { const m = await openLv({ wo: prWo(n) }); const x = await m.pg.evaluate(() => window.__xp.lfXp()); await m.c.close(); return x.xp; };
@@ -1817,15 +1819,25 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* backfill, the first open, and the banner */
     const big = buildL(S3(14));
     const mB = await openLv({ wo: big.wo, fx: big.fx });
-    const cardB = await mB.pg.evaluate(() => { const c = document.querySelector('#lfLvCard'), x = window.__xp.lfXp(); return c ? { t: c.querySelector('.lf-lvc-t b').textContent, mult: c.querySelector('.lf-lvc-x u').textContent, lv: x.lv, svg: !!c.querySelector('svg.lf-lve') } : null; });
+    const cardB = await mB.pg.evaluate(() => { const c = document.querySelector('#lfLvCard'), x = window.__xp.lfXp(); return c ? { t: c.querySelector('b').textContent, mult: c.querySelector('em').textContent, lv: x.lv, svg: !!c.querySelector('svg.lf-lve'), first: document.querySelector('#lfHome').firstElementChild === c, h: Math.round(c.getBoundingClientRect().height), card: c.classList.contains('lf-card') } : null; });
     await mB.pg.waitForTimeout(1600);
     const firstB = await mB.pg.evaluate(() => ({ banner: !!document.querySelector('.lf-wkdone'), lvs: JSON.parse(localStorage.getItem('lift.v1')).lvs }));
     ok('anyone already on the app has the level their history earns, with nothing stored', !!cardB && cardB.t === 'Level ' + cardB.lv && cardB.lv > 3 && cardB.svg, cardB);
-    ok('and the card shows the boost they are on', !!cardB && cardB.mult === 'XP ×2', cardB);
+    ok('and the strip shows the boost they are on', !!cardB && /×2/.test(cardB.mult) && /XP/.test(cardB.mult), cardB);
+    ok('the level is one slim strip at the very top of Home, not a card, and still a 44px press', !!cardB && cardB.first && !cardB.card && cardB.h >= 44 && cardB.h <= 56, cardB);
     ok('the first open takes the level as it stands: no banner, and it is remembered', !firstB.banner && firstB.lvs === cardB.lv, firstB);
     await mB.pg.click('#lfLvCard'); await mB.pg.waitForTimeout(600);
     const sheet = await mB.pg.evaluate(() => { const sh = document.querySelector('.lf-sheet'); return sh ? { h: sh.querySelector('h2').textContent, t: sh.textContent } : null; });
-    ok('pressing the card says how XP works: what earns it, and each boost against its cap', !!sheet && sheet.h === 'Levels' && /A workout\+100/.test(sheet.t) && /ahead of your friends\+200/.test(sheet.t) && /at the cap/.test(sheet.t), sheet && sheet.t.slice(0, 300));
+    ok('pressing the card says how XP works: what earns it, and each boost against its cap', !!sheet && sheet.h === 'Levels' && /A workout\+100/.test(sheet.t) && /ahead of your friends\+500/.test(sheet.t) && /at the cap/.test(sheet.t), sheet && sheet.t.slice(0, 300));
+    const road = await mB.pg.evaluate(() => { const sh = document.querySelector('.lf-sheet'), rows = [...sh.querySelectorAll('.lf-lvs-t')], f = sh.querySelector('#lfLvFold'), how = sh.querySelector('#lfLvHow'); return { rows: rows.map((r) => r.querySelector('b').textContent + '|' + r.querySelector('i').textContent), cur: rows.filter((r) => r.classList.contains('is-cur')).map((r) => r.querySelector('b').textContent), lv: window.__xp.lfXp().lv, ex: f && f.getAttribute('aria-expanded'), hid: !!(how && how.hidden), vis: how ? how.getBoundingClientRect().height : -1 }; });
+    const wantTier = road.lv < 5 ? 'Silver' : road.lv < 10 ? 'Green' : road.lv < 20 ? 'Blue' : road.lv < 40 ? 'Purple' : road.lv < 70 ? 'Gold' : 'Pink';
+    ok('the page shows the six tiers with their levels, and marks only the one you are in', road.rows.length === 6 && road.rows[0] === 'Silver|Level 1–4' && road.rows[5] === 'Pink|Level 70+' && road.cur.length === 1 && road.cur[0] === wantTier, road);
+    ok('how XP works is folded away until you open it', road.ex === 'false' && road.hid && road.vis === 0, road);
+    await mB.pg.click('#lfLvFold'); await mB.pg.waitForTimeout(300);
+    const open1 = await mB.pg.evaluate(() => { const f = document.querySelector('#lfLvFold'), how = document.querySelector('#lfLvHow'); return { ex: f.getAttribute('aria-expanded'), hid: how.hidden, vis: how.getBoundingClientRect().height }; });
+    await mB.pg.click('#lfLvFold'); await mB.pg.waitForTimeout(300);
+    const shut2 = await mB.pg.evaluate(() => { const f = document.querySelector('#lfLvFold'), how = document.querySelector('#lfLvHow'); return { ex: f.getAttribute('aria-expanded'), hid: how.hidden }; });
+    ok('pressing it opens the rules, and pressing again puts them away', open1.ex === 'true' && !open1.hid && open1.vis > 100 && shut2.ex === 'false' && shut2.hid, [open1, shut2]);
     await mB.c.close();
     const mU = await openLv({ wo: big.wo, fx: big.fx, lvs: 1, wait: 2600 });
     const upB = await mU.pg.evaluate(() => { const b = document.querySelector('.lf-wkdone'); return { t: b ? b.textContent : '', lvs: JSON.parse(localStorage.getItem('lift.v1')).lvs, lv: window.__xp.lfXp().lv }; });
@@ -1833,14 +1845,26 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await mU.c.close();
     /* friends: the level beside the name, on the board and on their page; an old record with none draws none */
     const dstr = (pat) => pat.repeat(30).slice(0, 30);
-    const fr = (code, n, xl, xf) => ({ c: code, n: n, at: NOWL, s: Object.assign({ wo30: 12, sets30: 140, pr30: 3, wk: 3, goal: 4, streak: 5, ow: 0, d: dstr('11011'), last: '2026-12-14', w7: [3, 0, 4, 0, 5, 0, 0], mu: [], r7: [30, 0, 40, 0, 50, 0, 0], v8: [20000, 24000, 18000, 26000, 30000, 25000, 28000, 31000], sk: [], bg: [], wl: [], ac: '#a259ff', ink: '#ffffff' }, xl ? { xl: xl, xf: xf } : {}) });
-    const frs = { on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'You', list: [fr('MAYA2345', 'Maya', 34, 84), fr('SAMX2345', 'Sam', 0, 0)] };
+    const fr = (code, n, xl, xf, xr, xm) => ({ c: code, n: n, at: NOWL, s: Object.assign({ wo30: 12, sets30: 140, pr30: 3, wk: 3, goal: 4, streak: 5, ow: 0, d: dstr('11011'), last: '2026-12-14', w7: [3, 0, 4, 0, 5, 0, 0], mu: [], r7: [30, 0, 40, 0, 50, 0, 0], v8: [20000, 24000, 18000, 26000, 30000, 25000, 28000, 31000], sk: [], bg: [], wl: [], ac: '#a259ff', ink: '#ffffff' }, xl ? Object.assign({ xl: xl, xf: xf }, xr ? { xr: xr, xm: xm } : {}) : {}) });
+    const frs = { on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'You', list: [fr('MAYA2345', 'Maya', 34, 84, 3, 245), fr('SAMX2345', 'Sam', 0, 0), fr('ALEX2345', 'Alex', 12, 40, 5, 300)] };
     const mF = await openLv({ wo: big.wo, fx: big.fx, fr: frs, wait: 900 });
     await mF.pg.evaluate(() => document.querySelector('.lf-bar [data-v="fr"]').click()); await mF.pg.waitForTimeout(1500);
-    const board = await mF.pg.evaluate(() => { const g = (n) => { const r = [...document.querySelectorAll('.fr-row')].filter((x) => x.dataset.n === n)[0]; return r ? { has: !!r.querySelector('.fr-lv svg'), t: r.querySelector('.fr-lv text') ? r.querySelector('.fr-lv text').textContent : '' } : null; }; return { maya: g('Maya'), sam: g('Sam'), me: g('You'), mine: window.__xp.lfXp().lv, st: window.__xp.frStats().xl }; });
+    const board = await mF.pg.evaluate(() => { const g = (n) => { const r = [...document.querySelectorAll('.fr-row')].filter((x) => x.dataset.n === n)[0]; return r ? { has: !!r.querySelector('.fr-lv svg'), t: r.querySelector('.fr-lv text') ? r.querySelector('.fr-lv text').textContent : '', roll: r.querySelector('.fr-roll') ? r.querySelector('.fr-roll').textContent : '', rc: r.querySelector('.fr-roll') ? r.querySelector('.fr-roll').className : '', anim: r.querySelector('.fr-roll') ? getComputedStyle(r.querySelector('.fr-roll'), '::before').animationName : '', box: r.querySelector('.fr-roll') ? (() => { const b = r.querySelector('.fr-roll').getBoundingClientRect(); return [b.x - 14, b.y - 12, b.width + 28, b.height + 24]; })() : null } : null; }; return { maya: g('Maya'), sam: g('Sam'), alex: g('Alex'), me: g('You'), xr: window.__xp.frStats().xr, fw: window.__xp.lfXp().fw, xm: window.__xp.frStats().xm, mult: window.__xp.lfXp().mult, mine: window.__xp.lfXp().lv, st: window.__xp.frStats().xl }; });
     ok('a friend\'s level shows beside their name on the board, and a record with no level shows none', !!board.maya && board.maya.has && board.maya.t === '34' && !!board.sam && !board.sam.has, board);
     const glowOf = await mF.pg.evaluate(() => { const o = {}; [1, 5, 10, 20, 40, 70].forEach((n) => { const d = document.createElement('div'); d.innerHTML = window.__xp.lfEm(n, 40); o[n] = getComputedStyle(d.firstChild).filter || ''; d.firstChild.getAttribute('style'); o[n] = d.firstChild.getAttribute('style') || ''; }); return o; });
     ok('the three top tiers glow in their own colour and the lower three do not', !/drop-shadow/.test(glowOf[1] + glowOf[5] + glowOf[10]) && /drop-shadow/.test(glowOf[20]) && /drop-shadow/.test(glowOf[40]) && /drop-shadow/.test(glowOf[70]) && glowOf[20] !== glowOf[40] && glowOf[40] !== glowOf[70], glowOf);
+    ok('two or three weeks ahead in a row: the board writes their boost with a gold glow behind it', !!board.maya && board.maya.roll === '2.5×' && /is-gold/.test(board.maya.rc) && board.maya.anim === 'lfRoll', board.maya);
+    ok('four weeks or more: the same figure with a pink glow', !!board.alex && board.alex.roll === '3×' && /is-pink/.test(board.alex.rc) && board.alex.anim === 'lfRoll', board.alex);
+    ok('a record with no streak shows no boost, with a level or without one', !!board.me && board.me.roll === '' && !!board.sam && board.sam.roll === '' && board.xr < 2, [board.me, board.sam, board.xr]);
+    const hueOf = async (box) => { const png = await mF.pg.screenshot({ clip: { x: Math.max(0, box[0]), y: Math.max(0, box[1]), width: box[2], height: box[3] } }); return mF.pg.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let gold = 0, pink = 0; for (let i = 0; i < d.length; i += 4) { const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, s = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1)); if (s < .18 || l < .1) continue; let h = mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; h = (h * 60 + 360) % 360; if (h >= 28 && h <= 62) gold++; if (h >= 318 && h <= 352) pink++; } return { gold: gold, pink: pink }; }, png.toString('base64')); };
+    const hm = await hueOf(board.maya.box), ha = await hueOf(board.alex.box);
+    ok('the glow really is gold behind the two-week boost and pink behind the four-week one', hm.gold > 25 && hm.gold > hm.pink && ha.pink > 25 && ha.pink > ha.gold, [hm, ha]);
+    const bR = buildL(S3(3, { front: true })), mR = await openLv({ wo: bR.wo, fx: bR.fx, fr: frs, wait: 900 });
+    await mR.pg.evaluate(() => document.querySelector('.lf-bar [data-v="fr"]').click()); await mR.pg.waitForTimeout(1500);
+    const own = await mR.pg.evaluate(() => { const r = [...document.querySelectorAll('.fr-row')].filter((x) => x.dataset.n === 'You')[0], q = r && r.querySelector('.fr-roll'); return { xr: window.__xp.frStats().xr, fw: window.__xp.lfXp().fw, xm: window.__xp.frStats().xm, mult: window.__xp.lfXp().mult, roll: q ? q.textContent : '', cls: q ? q.className : '' }; });
+    await mR.c.close();
+    ok('three weeks ahead: what you send is that streak and your boost, and your own row shows it in gold', own.fw === 3 && own.xr === 3 && own.xm === Math.round(own.mult * 100) && own.roll !== '' && /is-gold/.test(own.cls), own);
+    ok('what you send friends is your own streak and boost, worked out from the same rule', board.xr === board.fw && board.xm === Math.round(board.mult * 100), [board.xr, board.fw, board.xm, board.mult]);
     ok('your own row shows your level, and what you send friends is that same level', !!board.me && board.me.t === String(board.mine) && board.st === board.mine, board);
     await mF.pg.evaluate(() => [...document.querySelectorAll('.fr-row')].filter((x) => x.dataset.n === 'Maya')[0].querySelector('.fr-open').click()); await mF.pg.waitForTimeout(1500);
     const prof = await mF.pg.evaluate(() => { const r = document.querySelector('.fr-prof .fr-lvr'); return r ? { t: r.querySelector('b').textContent, w: r.querySelector('.fr-lvb i').style.width } : null; });

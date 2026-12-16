@@ -1558,14 +1558,21 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-bdi[data-r="c"] b, .lf-cv[data-r="c"] .lf-cv-n { color: var(--rt-c); } .lf-bdi[data-r="u"] b, .lf-cv[data-r="u"] .lf-cv-n { color: var(--rt-u); } .lf-bdi[data-r="r"] b, .lf-cv[data-r="r"] .lf-cv-n { color: var(--rt-r); }
 .lf-bdi[data-r="e"] b, .lf-cv[data-r="e"] .lf-cv-n { color: var(--rt-e); } .lf-bdi[data-r="l"] b, .lf-cv[data-r="l"] .lf-cv-n { color: var(--rt-l); } .lf-bdi[data-r="m"] b, .lf-cv[data-r="m"] .lf-cv-n { color: var(--rt-m); }
 /* LEVELS: the card on Home, the emblem beside a name, and the sheet that says how XP works */
-.lf-lvc { cursor: pointer; padding: 14px 16px; text-align: left; -webkit-tap-highlight-color: transparent; }
-.lf-lvc-r { display: flex; align-items: center; gap: 14px; } .lf-lvc-e { flex: none; display: block; width: 52px; height: 52px; } .lf-lve { display: block; overflow: visible; }
-.lf-lvc-t { display: grid; gap: 2px; flex: 1; min-width: 0; } .lf-lvc-t b { font-size: 17px; font-weight: 700; line-height: 1.1; } .lf-lvc-t i { font-style: normal; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
-.lf-lvc-x { display: grid; justify-items: end; gap: 2px; text-align: right; } .lf-lvc-x em { font-style: normal; font-size: 13px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; } .lf-lvc-x u { text-decoration: none; font-size: 13px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-.lf-lvc-b, .lf-lvs-bar { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; } .lf-lvc-b { margin-top: 12px; } .lf-lvc-b i, .lf-lvs-bar i { display: block; height: 100%; border-radius: 2px; }
+.lf-lvc { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 2px 6px; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+.lf-lvc-e { flex: none; display: block; position: relative; width: 30px; height: 30px; } .lf-lve { display: block; overflow: visible; }
+.lf-lvc b { flex: none; font-size: 15px; font-weight: 650; line-height: 1; white-space: nowrap; } .lf-lvc em { flex: none; font-style: normal; font-size: 13px; line-height: 1; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lf-lvc-b, .lf-lvs-bar { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; } .lf-lvc-b { flex: 1; min-width: 24px; } .lf-lvc-b i, .lf-lvs-bar i { display: block; height: 100%; border-radius: 2px; }
 .fr-t > b:has(.fr-lv) { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; } .fr-lv { display: inline-flex; flex: none; margin: -4px 0; }
 .fr-lvr { display: flex; align-items: center; gap: 10px; margin: 8px 0 6px; } .fr-lvr > span { flex: none; display: block; width: 34px; height: 34px; } .fr-lvr > div { min-width: 0; display: grid; gap: 6px; } .fr-lvr b { font-size: 15px; font-weight: 700; line-height: 1.1; } .fr-lvb { width: 140px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; } .fr-lvb i { display: block; height: 100%; border-radius: 2px; }
 .lf-lvs-h { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; } .lf-lvs-h > span { flex: none; width: 64px; height: 64px; display: block; } .lf-lvs-h b { display: block; font-size: 22px; font-weight: 700; } .lf-lvs-h i { font-style: normal; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.lf-lvs-bar { margin: 0 0 18px; }
+/* ON A ROLL, on the friends board only: two or more weeks in a row ahead of your friends and your XP boost is written beside your emblem, as 3x, with a light pulsing behind it. Gold at two and three weeks, pink from four, the top tier's colour. The light is a ring that breathes in opacity and size and nothing else. The figure is the ink, so it reads on its own glow in both faces. */
+.fr-roll { position: relative; display: inline-flex; align-items: center; flex: none; padding: 0 3px; font-size: 13px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; } .fr-roll.is-gold { --roll: var(--rt-l); } .fr-roll.is-pink { --roll: var(--rt-m); }
+.fr-roll::before { content: ''; position: absolute; inset: -9px -11px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--roll) 72%, transparent), transparent 80%); animation: lfRoll 1.8s ease-in-out infinite; } .fr-roll > i { position: relative; font-style: normal; color: var(--ink); }
+@keyframes lfRoll { 0%, 100% { opacity: .4; transform: scale(.88); } 50% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .fr-roll::before { animation: none; opacity: .75; } }
+.lf-lvs-tl { padding: 4px 16px; } .lf-lvs-t { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; } .lf-lvs-t > span { flex: none; display: block; width: 30px; height: 30px; } .lf-lvs-t b { flex: 1; font-size: 15px; font-weight: 500; color: var(--dim); } .lf-lvs-t i { font-style: normal; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; } .lf-lvs-t.is-cur b { font-weight: 650; color: var(--ink); } .lf-lvs-t.is-cur i { color: var(--ink); }
+.lf-lvs-f { margin-top: 12px; padding: 0 16px; } .lf-lvs-f .lf-fold-b { padding: 0; } .lf-lvs-f .lf-cap { font-size: 15px; font-weight: 600; color: var(--ink); } .lf-lvs-how[hidden] { display: none; } .lf-lvs-how { padding-bottom: 8px; }
 .lf-lvs-s { margin: 18px 0 6px; } .lf-lvs-l > div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; font-size: 15px; } .lf-lvs-l > div + div { border-top: 1px solid var(--hair); } .lf-lvs-l span { min-width: 0; } .lf-lvs-l b { flex: none; font-weight: 700; white-space: nowrap; }
 .lf-coin.rar-c { --gc: #9aa0aa; --gr: 6px; --ga: 22%; } .lf-coin.rar-u { --gc: #2ee68a; --gr: 9px; --ga: 40%; } .lf-coin.rar-r { --gc: #3d9bff; --gr: 11px; --ga: 50%; }
 .lf-coin.rar-e { --gc: #a259ff; --gr: 13px; --ga: 58%; } .lf-coin.rar-l { --gc: #ffc02e; --gr: 15px; --ga: 62%; } .lf-coin.rar-m { --gc: #ff4f8b; }
@@ -4585,8 +4592,8 @@ function lfFzIn(m) { var a = ymd(m), b = ymd(addDays(m, 6)); return (S.fz || [])
 function lfWkCount(m) { return wkDays(m) + lfFzIn(m); }
 function lfWkOk(m) { return S.goal > 0 && lfWkCount(m) >= S.goal; }
 
-/* LEVELS. XP IS WORKED OUT FROM THE LOG EVERY TIME and never stored, so anyone already on the app has the level their history earns, and a level can never drift from the record. It rewards the two things that matter. SHOWING UP: a session, each personal best (a few a session, so a heavy day cannot be farmed), and a week that reaches your goal. WINNING: a week finished ahead of your friends. Two boosts amplify the week's XP, and both have a cap: weeks in a row on goal add 10% each up to double, and weeks in a row ahead of your friends add 5% each up to a quarter more. A week that is not kept starts its run again. Level 100 is the top. */
-var LV_MAX = 100, LV_K = 70, LV_P = 1.6, LV_SESS = 100, LV_PR = 30, LV_PRMAX = 3, LV_GOAL = 150, LV_WIN = 200, LV_ST = .1, LV_STMAX = 1, LV_FR = .05, LV_FRMAX = .25;
+/* LEVELS. XP IS WORKED OUT FROM THE LOG EVERY TIME and never stored, so anyone already on the app has the level their history earns, and a level can never drift from the record. It rewards the two things that matter. SHOWING UP: a session, each personal best (a few a session, so a heavy day cannot be farmed), and a week that reaches your goal. WINNING: a week finished ahead of your friends. Two boosts amplify the week's XP, and both have a cap: weeks in a row on goal add 10% each up to double, and weeks in a row ahead of your friends add 15% each up to double again, the steepest climb there is, so holding the top of the leaderboard pays most. Two weeks running ahead and the emblem pulses pink. A week that is not kept starts its run again. Level 100 is the top. */
+var LV_MAX = 100, LV_K = 70, LV_P = 1.6, LV_SESS = 100, LV_PR = 30, LV_PRMAX = 3, LV_GOAL = 250, LV_WIN = 500, LV_ST = .1, LV_STMAX = 1, LV_FR = .15, LV_FRMAX = 1, LV_HOT = 2;
 function lfLvCum(L) { return L <= 1 ? 0 : Math.round(LV_K * Math.pow(L - 1, LV_P)); }
 function lfLvOf(xp) { var L = Math.min(LV_MAX, Math.floor(Math.pow(Math.max(0, xp) / LV_K, 1 / LV_P)) + 1); while (L < LV_MAX && xp >= lfLvCum(L + 1)) L++; while (L > 1 && xp < lfLvCum(L)) L--; return L; }
 function lfLvMult(sw, fw) { return 1 + Math.min(LV_STMAX, LV_ST * sw) + Math.min(LV_FRMAX, LV_FR * fw); }
@@ -4646,28 +4653,38 @@ function lfLvCol(n) { return LV_PAL[lfLvTier(n)][1]; }
 /* the level card, in the Home column under the week's goal */
 function lfLvCard() {
   if (!S.wo.length) return null;
-  var x = lfXp(), c = el('<div class="lf-card lf-lvc" id="lfLvCard" role="button" tabindex="0"><div class="lf-lvc-r"><span class="lf-lvc-e"></span><span class="lf-lvc-t"><b class="lf-num"></b><i></i></span><span class="lf-lvc-x"><em></em><u></u></span></div><div class="lf-lvc-b"><i></i></div></div>');
-  $('.lf-lvc-e', c).innerHTML = lfEm(x.lv, 52); $('.lf-lvc-t b', c).textContent = 'Level ' + x.lv;
-  $('.lf-lvc-t i', c).textContent = x.max ? 'Top level' : lfN(x.into) + ' / ' + lfN(x.need) + ' XP';
-  $('.lf-lvc-x em', c).textContent = x.max ? '' : lfN(x.need - x.into) + ' XP to ' + (x.lv + 1);
-  $('.lf-lvc-x u', c).textContent = x.mult > 1.001 ? 'XP ×' + (Math.round(x.mult * 100) / 100) : '';
+  var x = lfXp(), m = Math.round(x.mult * 100) / 100, c = el('<div class="lf-lvc" id="lfLvCard" role="button" tabindex="0"><span class="lf-lvc-e"></span><b class="lf-num"></b><span class="lf-lvc-b"><i></i></span><em></em></div>');
+  $('.lf-lvc-e', c).innerHTML = lfEm(x.lv, 30); $('b', c).textContent = 'Level ' + x.lv;
+  $('em', c).textContent = x.max ? 'Top level' : lfN(x.need - x.into) + ' XP' + (m > 1.001 ? ' · ×' + m : '');
   var f = $('.lf-lvc-b i', c); f.style.width = lfLvPct(x); f.style.background = lfLvCol(x.lv);
-  c.setAttribute('aria-label', 'Level ' + x.lv + (x.max ? ', the top level' : ', ' + lfN(x.into) + ' of ' + lfN(x.need) + ' XP') + (x.mult > 1.001 ? ', XP boost ' + (Math.round(x.mult * 100) / 100) + ' times' : '') + '. How XP works');
+  c.setAttribute('aria-label', 'Level ' + x.lv + (x.max ? ', the top level' : ', ' + lfN(x.need - x.into) + ' XP to level ' + (x.lv + 1)) + (m > 1.001 ? ', XP boost ' + m + ' times' : '') + '. Levels');
   c.addEventListener('click', function () { lfLvSheet(); });
   c.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); lfLvSheet(); } });
   return c;
 }
 function lfN(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-/* HOW XP WORKS, as rows: what earns it, and the two boosts with where each stands against its cap */
+/* THE LEVELS PAGE: where you are, the road ahead as the six tiers with yours marked, and how XP works folded away. The rules are what you read once, so they are shut by default; the road is what you come back to. */
+var LV_NAMES = ['Silver', 'Green', 'Blue', 'Purple', 'Gold', 'Pink'];
 function lfLvSheet() {
-  var x = lfXp(), b = el('<div class="lf-lvs"><div class="lf-lvs-h"><span></span><div><b class="lf-num"></b><i></i></div></div><div class="lf-lvs-bar"><i></i></div></div>');
+  var x = lfXp(), m = Math.round(x.mult * 100) / 100, b = el('<div class="lf-lvs"><div class="lf-lvs-h"><span></span><div><b class="lf-num"></b><i></i></div></div><div class="lf-lvs-bar"><i></i></div></div>');
   $('.lf-lvs-h span', b).innerHTML = lfEm(x.lv, 64); $('.lf-lvs-h b', b).textContent = 'Level ' + x.lv;
-  $('.lf-lvs-h i', b).textContent = x.max ? 'Top level' : lfN(x.into) + ' / ' + lfN(x.need) + ' XP';
+  $('.lf-lvs-h i', b).textContent = x.max ? 'Top level' : lfN(x.need - x.into) + ' XP to level ' + (x.lv + 1) + (m > 1.001 ? ' · ×' + m : '');
   var f = $('.lf-lvs-bar i', b); f.style.width = lfLvPct(x); f.style.background = lfLvCol(x.lv);
-  function sec(t, rows) { var h = el('<div class="lf-lab lf-lvs-s"></div>'); h.textContent = t; b.appendChild(h); var l = el('<div class="lf-lvs-l"></div>'); rows.forEach(function (r) { var d = el('<div><span></span><b class="lf-num"></b></div>'); $('span', d).textContent = r[0]; $('b', d).textContent = r[1]; l.appendChild(d); }); b.appendChild(l); }
+  var T = LV_TIER.slice().reverse(), tl = el('<div class="lf-card lf-lvs-tl"></div>');
+  T.forEach(function (t, i) {
+    var lo = t[0], hi = i < T.length - 1 ? T[i + 1][0] - 1 : 0, cur = x.lv >= lo && (!hi || x.lv <= hi);
+    var r = el('<div class="lf-lvs-t' + (cur ? ' is-cur' : '') + '"><span></span><b></b><i></i></div>');
+    $('span', r).innerHTML = lfEm(lo, 30); $('b', r).textContent = LV_NAMES[i]; $('i', r).textContent = 'Level ' + (hi ? lo + '–' + hi : lo + '+');
+    if (cur) r.setAttribute('aria-current', 'true'); tl.appendChild(r);
+  });
+  b.appendChild(tl);
+  var fold = el('<div class="lf-card lf-lvs-f"><h3 class="lf-fold-h"><button type="button" class="lf-fold-b" id="lfLvFold" aria-controls="lfLvHow" aria-expanded="false"><span class="lf-cap">How XP works</span>' + IC.chev + '</button></h3><div class="lf-lvs-how" id="lfLvHow" hidden></div></div>'), how = $('#lfLvHow', fold);
+  function sec(t, rows) { var h = el('<div class="lf-lab lf-lvs-s"></div>'); h.textContent = t; how.appendChild(h); var l = el('<div class="lf-lvs-l"></div>'); rows.forEach(function (r) { var d = el('<div><span></span><b class="lf-num"></b></div>'); $('span', d).textContent = r[0]; $('b', d).textContent = r[1]; l.appendChild(d); }); how.appendChild(l); }
   sec('Showing up', [['A workout', '+' + LV_SESS], ['A new best (up to ' + LV_PRMAX + ' a workout)', '+' + LV_PR], ['A week on your goal', '+' + LV_GOAL]]);
   sec('Winning', [['A week finished ahead of your friends', '+' + LV_WIN]]);
-  sec('Boosts, with a cap', [['Weeks on goal in a row: +10% each, up to double', x.sw >= 10 ? x.sw + ' · at the cap' : x.sw + ' in a row'], ['Weeks ahead of friends in a row: +5% each, up to a quarter more', x.fw >= 5 ? x.fw + ' · at the cap' : x.fw + ' in a row'], ['Your boost right now', '×' + (Math.round(x.mult * 100) / 100)]]);
+  sec('Boosts, with a cap', [['Weeks on goal in a row: +10% each, up to double', x.sw >= 10 ? x.sw + ' · at the cap' : x.sw + ' in a row'], ['Weeks ahead of friends in a row: +' + Math.round(LV_FR * 100) + '% each, up to double again', x.fw >= Math.ceil(LV_FRMAX / LV_FR) ? x.fw + ' · at the cap' : x.fw + ' in a row'], ['Your boost right now', '×' + m]]);
+  $('#lfLvFold', fold).addEventListener('click', function () { var o = this.getAttribute('aria-expanded') === 'true'; this.setAttribute('aria-expanded', o ? 'false' : 'true'); how.hidden = o; });
+  b.appendChild(fold);
   var done = el('<button type="button" class="lf-btn is-full">Done</button>');
   var sh = lfSheet({ title: 'Levels', body: b, foot: [done], key: 'lv' }); done.addEventListener('click', function () { sh.close(); });
 }
@@ -5239,7 +5256,7 @@ function lfRenderHome() {
   var cyn = lfCyNote(); if (cyn) root.appendChild(cyn);
   root.appendChild(lfTodayCard());
   root.appendChild(lfProgCard());
-  var lvc = lfLvCard(); if (lvc) root.appendChild(lvc);
+  var lvc = lfLvCard(); if (lvc) root.insertBefore(lvc, root.firstChild);
   setTimeout(lfLvCheck, 600);
   /* THE HOME SCREEN IS NEVER COLLAPSIBLE: everything is on it, and it is made roomier rather than shorter. Each card is larger, so a screen holds fewer of them and none of it reads as a wall. */
   root.appendChild(lfStatRow());
@@ -10853,7 +10870,7 @@ function frStats() {
   var got = lfMuscleSets(mon, addDays(mon, 6));
   var mu = lfTargets().slice(0, 16).map(function (x) { return [x[0], got[x[0]] || 0, x[1]]; });
   var rk = lfRkSt(), xpn = lfXp();
-  return { xl: xpn.lv, xf: Math.round(xpn.frac * 100), wo30: in30.length, sets30: in30.reduce(function (a, w) { return a + woSets(w); }, 0), pr30: pr30, wk: wk, goal: S.goal,
+  return { xl: xpn.lv, xf: Math.round(xpn.frac * 100), xr: xpn.fw, xm: Math.round(xpn.mult * 100), wo30: in30.length, sets30: in30.reduce(function (a, w) { return a + woSets(w); }, 0), pr30: pr30, wk: wk, goal: S.goal,
     streak: streak, ow: lfOwner() ? 1 : 0, d: d, last: last, w7: w7, mu: mu, r7: r7, v8: v8,
     /* what friends see of your badges: only the ones you put in your showcase, and nothing until you do */
     sk: (function () { if (S.shn) return []; var e = lfXmEarn(); return lfShowSk().map(function (id) { return [id, e[id]]; }); })(),
@@ -13205,7 +13222,10 @@ function frRings(rows) {
     if (f.me) row.classList.add('is-me');
     if (f.gone) row.classList.add('is-gone');
     $('.fr-t b', row).textContent = f.me ? (FRS.name || 'You') : (f.n || 'Friend'); lfNameOn($('.fr-t b', row), st);
-    if (st.xl > 0 && !f.gone) $('.fr-t b', row).appendChild(el('<span class="fr-lv">' + lfEm(st.xl, 26) + '</span>'));
+    if (st.xl > 0 && !f.gone) {
+      $('.fr-t b', row).appendChild(el('<span class="fr-lv">' + lfEm(st.xl, 26) + '</span>'));
+      if (st.xr >= LV_HOT && st.xm > 100) { var rl = el('<span class="fr-roll ' + (st.xr >= 4 ? 'is-pink' : 'is-gold') + '" role="img"><i></i></span>'), mv = Math.round(st.xm / 10) / 10; $('i', rl).textContent = (mv % 1 ? mv.toFixed(1) : String(mv)) + '×'; rl.setAttribute('aria-label', 'XP boost ' + mv + ' times, ' + st.xr + ' weeks ahead in a row'); $('.fr-t b', row).appendChild(rl); }
+    }
     var sub = $('.fr-t > span', row);
     if (f.gone) sub.textContent = 'Turned friends off';
     else if (frLive(st)) {
@@ -14723,6 +14743,27 @@ var BD_PAT = {
     field: function (x, y) { if (bdIn(x, y, -.75, -.75, .5)) return 'd'; var t = Math.atan2(y + .75, x + .75) / (Math.PI / 2) * 5; return Math.floor(t) % 2 ? 'b' : 'a'; }
   }
 };
+/* A PATTERN FOR EVERY BADGE, not for every kind: the fourteen drawn patterns above are one a kind, so every badge of a kind wore the same face. Here each badge gets a pattern of its own from a family that fits what it is (a streak is chevrons or steps, a volume is waves or bands, a target is rings or rays), picked and tuned by a seed from its own id, so two badges side by side never repeat and the same badge is always the same. Each is a pair like the drawn ones: lines to stroke, and a field that says which tone a point is in. */
+function bdSeedRnd(id) { var h = 2166136261, i; for (i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); } return function () { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; }
+var BD_PFAM = {
+  stripes: function (r) { var th = (r() - .5) * 2.1, co = Math.cos(th), si = Math.sin(th), w = .46 + r() * .34, o = r() * w, tone = function (k) { return ((k % 3) + 3) % 3 === 0 ? 'a' : ((k % 3) + 3) % 3 === 1 ? 'd' : 'b'; };
+    return { lines: function (c) { for (var k = -4; k <= 4; k++) { var t = k * w - o; c.moveTo(t * co - 1.8 * -si, t * si + 1.8 * co); c.lineTo(t * co + 1.8 * -si, t * si - 1.8 * co); } }, field: function (x, y) { return tone(Math.floor(((x * co + y * si) + o) / w)); } }; },
+  chevrons: function (r) { var d = r() < .5 ? 1 : -1, sl = .35 + r() * .5, sp = .34 + r() * .16, o = r() * sp;
+    return { lines: function (c) { for (var k = -4; k <= 4; k++) { var cc = k * sp - o; c.moveTo(-1.4, d * cc + sl * 1.4); c.lineTo(0, d * cc); c.lineTo(1.4, d * cc + sl * 1.4); } }, field: function (x, y) { var v = d * (y - sl * Math.abs(x)) + o, k = Math.floor(v / sp), m = ((k % 3) + 3) % 3; return m === 0 ? 'a' : m === 1 ? 'd' : 'b'; } }; },
+  rings: function (r) { var cx = (r() - .5) * 1, cy = (r() - .5) * 1, sp = .28 + r() * .16;
+    return { lines: function (c) { for (var k = 1; k <= 7; k++) { c.moveTo(cx + k * sp, cy); c.arc(cx, cy, k * sp, 0, Math.PI * 2); } }, field: function (x, y) { var k = Math.floor(Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) / sp), m = k % 3; return m === 0 ? 'b' : m === 1 ? 'a' : 'd'; } }; },
+  rays: function (r) { var ox = (r() - .5) * 1.2, oy = -.2 - r() * .8, n = 6 + Math.floor(r() * 6), st = Math.PI / n;
+    return { lines: function (c) { for (var k = 0; k < n * 2; k++) { var an = k * st; c.moveTo(ox, oy); c.lineTo(ox + 3 * Math.cos(an), oy + 3 * Math.sin(an)); } }, field: function (x, y) { var an = Math.atan2(y - oy, x - ox) + Math.PI, k = Math.floor(an / st), m = k % 3; return m === 0 ? 'b' : m === 1 ? 'a' : 'd'; } }; },
+  waves: function (r) { var am = .06 + r() * .1, fq = 3 + r() * 3, ph = r() * 6, sp = .32 + r() * .14, w = function (k, x) { return k * sp + am * Math.sin(x * fq + ph + k); };
+    return { lines: function (c) { for (var k = -3; k <= 3; k++) for (var i = 0; i <= 60; i++) { var x = -1.2 + i / 25; if (i === 0) c.moveTo(x, w(k, x)); else c.lineTo(x, w(k, x)); } }, field: function (x, y) { var k = Math.floor(y / sp), yy = y - am * Math.sin(x * fq + ph + k); k = Math.floor(yy / sp); var m = ((k % 3) + 3) % 3; return m === 0 ? 'b' : m === 1 ? 'a' : 'd'; } }; },
+  steps: function (r) { var n = 3 + Math.floor(r() * 3), d = r() < .5 ? 1 : -1, w = 2 / n, h = .34 + r() * .2, o = (r() - .5) * .5, st = function (x) { var i = Math.max(0, Math.min(n - 1, Math.floor((d * x + 1) / w))); return -.7 + i * h + o; };
+    return { lines: function (c) { for (var q = 0; q < 3; q++) { var off = q * .34; for (var i = 0; i < n; i++) { var x0 = d > 0 ? -1 + i * w : 1 - i * w, x1 = d > 0 ? x0 + w : x0 - w, y = -.7 + i * h + o + off; if (i === 0) c.moveTo(x0, y); else c.lineTo(x0, y); c.lineTo(x1, y); if (i < n - 1) c.lineTo(x1, y + h); } } }, field: function (x, y) { var v = y - st(x), m = Math.floor(v / .34); return v < 0 ? 'b' : (m % 2 ? 'd' : 'a'); } }; },
+  diamonds: function (r) { var cx = (r() - .5) * .8, cy = (r() - .5) * .8, sp = .3 + r() * .14;
+    return { lines: function (c) { for (var k = 1; k <= 6; k++) { var q = k * sp; c.moveTo(cx, cy + q); c.lineTo(cx + q, cy); c.lineTo(cx, cy - q); c.lineTo(cx - q, cy); c.closePath(); } }, field: function (x, y) { var k = Math.floor((Math.abs(x - cx) + Math.abs(y - cy)) / sp), m = k % 3; return m === 0 ? 'b' : m === 1 ? 'a' : 'd'; } }; },
+  plates: function (r) { var sc = .8 + r() * .5, ys = (r() - .5) * .3; return { lines: BD_PAT.start.lines, field: BD_PAT.start.field }; }
+};
+var BD_PKIND = { start: ['plates', 'rings', 'rays', 'stripes'], streak: ['chevrons', 'steps', 'stripes', 'rays'], target: ['rings', 'rays', 'diamonds', 'stripes'], pr: ['steps', 'chevrons', 'diamonds', 'rays'], volume: ['waves', 'stripes', 'rings', 'diamonds'], stairs: ['steps', 'chevrons', 'stripes'], incline: ['stripes', 'steps', 'waves'], body: ['diamonds', 'rays', 'waves', 'rings'], month: ['stripes', 'rings', 'steps', 'waves'], friends: ['rings', 'diamonds', 'rays', 'plates'], rare: ['diamonds', 'rays', 'rings'], mile: ['rays', 'stripes', 'diamonds', 'rings'], core: ['diamonds', 'rings', 'chevrons', 'waves'], feat: ['rays', 'stripes', 'diamonds', 'chevrons'] };
+function bdPatGen(id, kind) { var r = bdSeedRnd(id), fam = BD_PKIND[kind] || ['stripes', 'rings', 'rays', 'diamonds', 'waves', 'chevrons', 'steps'], f = fam[Math.floor(r() * fam.length)]; r(); return BD_PFAM[f](r); }
 function bdPat(c, k) { var u = BD_DF / 2, P = typeof k === 'string' ? BD_PAT[k] : k; c.save(); c.translate(u, u); c.scale(u, -u); c.lineWidth = 15 / u; c.lineJoin = c.lineCap = 'round'; c.beginPath(); P.lines(c); c.stroke(); c.restore(); }
 /* ── TROPHIES: a silhouette each, in the badges' silver and enamel ──
    Each is drawn as its right half, top to bottom, and mirrored. The weight
@@ -14950,6 +14991,7 @@ function bdFront(b, trim) {
   if (!BD_PAT[pk]) pk = 'mile';
   var gs = tro ? [tro.gr * 1.18, -tro.gy * BD_DF / 2] : BD_GS[b.sh] || [1, 0];
   if (tro) pk = bdTroPat(tro);
+  else if (b.__r && !b.pt && b.id) pk = bdPatGen(b.id, b.k);
   var dv = bdCv(), dc = bdCtx(dv); dc.strokeStyle = '#fff'; bdPat(dc, pk);
   /* the glyph: a number is a single thin metal line; an bdIcon is a metal bdOutline with enamel inside */
   var gm = bdCv(), gc = bdCtx(gm), gf = bdCv(), gShape = gm;
@@ -16226,13 +16268,15 @@ function bdFlowTex() {
 }
 
 /* what the drawing needs to know about one badge, earned or not */
+/* A SHAPE FOR EACH RARITY, so the tier reads from the silhouette before the colour does. Mythic badges keep the shape they were drawn with. */
+var BD_TSH = { c: 'circle', u: 'hex', r: 'shield', e: 'oct', l: 'steps' };
 function bdSpec(x) {
   var b = x.b;
   var o = { id: b.id, k: b.k, c: b.c, bk: b.bk, t: b.t || 1, fx: b.fx || '', sn: b.sn ? 1 : 0, pt: b.pt || BD_PT[b.id], sh: b.sh || BD_SHI[b.id] || BD_SHK[b.k], gl: b.gl || BD_GL[b.id] || 'i:check', lock: !x.d,
     at: x.d ? fmtDay(x.d).replace(/^\w+ /, '') + ' ' + x.d.slice(0, 4) : '' };
   if (BD_SPLIT[b.id]) { o.st = 'medal'; o.sp = BD_SPLIT[b.id]; o.sh = BD_SPLIT[b.id].sh || 'shield'; o.fx = ''; o.sn = 0; o.t = 1; }
   o.r = b.r;
-  if (b.r && b.r !== 'm') { var RT = BD_RT[b.r]; o.__r = b.r; o.fx = RT.fx; o.t = RT.t; o.sn = 0; o.c = RT.c; o.sh = 'shield'; o.st = ''; o.sp = null;
+  if (b.r && b.r !== 'm') { var RT = BD_RT[b.r]; o.__r = b.r; o.fx = RT.fx; o.t = RT.t; o.sn = 0; o.c = RT.c; o.sh = BD_TSH[b.r] || 'shield'; o.st = ''; o.sp = null;
     /* a lift says its figure in your unit, as it always has: the round one a lb phone is shown, not the kg converted */
     if (BD_LIFTID[b.id]) BD_LIFT.forEach(function (L) { var li = L.ids.indexOf(b.id); if (li >= 0) o.gl = String(S.unit === 'lb' ? L.lb[li] : L.kg[li]); }); }
   return o;
@@ -16305,7 +16349,7 @@ var bdQ = [], bdBusy = false, bd3 = null;
    so a shelf of eighty took seconds to fill on every visit. They are kept
    in IndexedDB, keyed by what they show and by BD_VER — change the coin
    art and bump BD_VER, or every phone keeps the old pictures. */
-var BD_VER = 'd32', bdDbP = null;
+var BD_VER = 'd33', bdDbP = null;
 function bdDb() {
   if (bdDbP) return bdDbP;
   bdDbP = new Promise(function (res) {
