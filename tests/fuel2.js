@@ -87,7 +87,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   {
     const { c, page } = await ctx();
     ok('a first open draws Today, the four meals, the water and exercise', await page.locator('#fuToday').isVisible() && await page.locator('[data-meal]').count() === 4 && await page.locator('#fuWater').count() === 1 && await page.locator('#fuExercise').count() === 1);
-    ok('the meals are breakfast, lunch, dinner and snacks, in that order, under Meals', JSON.stringify(await page.$$eval('[data-meal] h2', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Breakfast', 'Lunch', 'Dinner', 'Snacks']) && JSON.stringify(await page.$$eval('#fuToday .fu-sec', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Meals', 'Healthy habits']));
+    ok('the meals are breakfast, lunch, dinner and snacks, in that order, under Meals', JSON.stringify(await page.$$eval('[data-meal] h2', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Breakfast', 'Lunch', 'Dinner', 'Snacks']) && JSON.stringify(await page.$$eval('#fuToday .fu-sec', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Meals', 'Water and training']));
     ok('with no target yet the card draws no goal of nought', await page.locator('#fuSum .fu-eq').count() === 0);
     ok('the bar is four places and one big Add', JSON.stringify(await page.$$eval('.fu-bar button', (b) => b.map((x) => x.getAttribute('aria-label')))) === JSON.stringify(['Today', 'Calendar', 'Progress', 'You']) && await page.locator('#fuBarAdd').count() === 1);
     ok('the default unit is kcal', /kcal/.test(await txt(page, '.fu-ring small')));

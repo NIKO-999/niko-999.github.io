@@ -72,6 +72,9 @@
 [hidden] { display: none !important; }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html { background: var(--bg); }
+/* iOS scrolls the page to reveal a field in a sheet and leaves it there, so
+   nothing may ever draw under the clock: a strip of the page's own ground */
+.fu-sbar { position: fixed; top: 0; left: 0; right: 0; height: var(--safe-t); background: var(--bg); z-index: 45; pointer-events: none; }
 body { background: var(--bg); color: var(--ink); font: 15px/1.35 'Inter', -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; min-height: 100vh; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
@@ -150,8 +153,8 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-pips { display: flex; gap: 3px; margin-top: 6px; }
 .fu-pips i { width: 10px; height: 5px; border-radius: 3px; background: var(--mark-off); }
 .fu-pips i.is-on { background: var(--mw); }
-.fu-chip::before { content: ''; position: absolute; inset: -5px 0; }
-.fu-chip { position: relative; background: var(--card2); border-radius: 17px; padding: 0 12px; min-height: 34px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.fu-chip::before { content: ''; position: absolute; inset: -9px 0; }
+.fu-chip { position: relative; background: var(--card2); border-radius: 13px; padding: 0 10px; min-height: 26px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .fu-meal { padding: 14px 16px 2px; }
 .fu-mh { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
 .fu-mh h2 { font-size: 16px; font-weight: 700; }
@@ -244,8 +247,8 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 /* the unit sits inside the box, so all three boxes share one width and
    one right edge whether or not the amount carries a unit */
 .fu-fvw .fu-sub { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 16px; }
-.fu-fvw.has-u input { padding-right: 26px; }
-.fu-fvw.is-wide input { padding-right: 46px; }
+.fu-fvw.has-u input { padding-right: 38px; }
+.fu-fvw.is-wide input { padding-right: 56px; }
 /* the value box: the field floor is 16px, under which iOS zooms on focus */
 .fu-fv { width: 132px; background: var(--card2); border: 0; border-radius: 9px; height: 34px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); text-align: right; text-align-last: right; -webkit-appearance: none; appearance: none; outline: none; text-overflow: ellipsis; }
 .fu-fv:focus { box-shadow: inset 0 0 0 1.5px var(--log); }
@@ -421,6 +424,7 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 </style>
 </head>
 <body>
+<div class="fu-sbar" aria-hidden="true"></div>
 <main>
   <section id="fuToday" aria-label="Today"></section>
   <section id="fuCal" aria-label="Calendar" hidden></section>
@@ -458,7 +462,7 @@ var FU_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var MEALS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snacks']];
 /* Day to day, not counting the gym: the gym is added per day from Lift. */
 /* one word each, so the four fit one row: two rows of choices read as two questions */
-var ACTS = [['Sitting', 1.2], ['Walking', 1.375], ['On feet', 1.55], ['Physical', 1.725]];
+var ACTS = [['Low', 1.2], ['Medium', 1.375], ['High', 1.55], ['Very high', 1.725]];
 var KJ = 4.184, LB = 0.45359237, OZ = 28.349523, FLOZ = 29.5735;
 /* Resistance training at a moderate-to-hard effort, the Compendium of
    Physical Activities' figure. Lift records minutes, not calories, so the
@@ -793,6 +797,7 @@ function fuToast(msg, undo) {
    Built and removed, never hidden: a full-screen surface put away with
    the hidden attribute goes on taking presses in this family of apps. */
 var stack = [];
+var sheetY = 0;
 function fuSheet(o) {
   var scrim = el('<div class="fu-scrim"></div>');
   var sh = el('<div class="fu-sheet" role="dialog" aria-modal="true"><div class="fu-grab" aria-hidden="true"></div><div class="fu-sh-hd"><h2></h2></div><div class="fu-sh-bd"></div></div>');
@@ -807,6 +812,7 @@ function fuSheet(o) {
   if (o.body) bd.appendChild(o.body);
   var ft = null;
   if (o.foot) { ft = el('<div class="fu-sh-ft"></div>'); o.foot.forEach(function (n) { ft.appendChild(n); }); sh.appendChild(ft); }
+  if (!stack.length) sheetY = window.scrollY;
   document.body.appendChild(scrim); document.body.appendChild(sh);
   var gone = false;
   var api = { el: sh, body: bd, foot: ft,
@@ -815,6 +821,7 @@ function fuSheet(o) {
       sh.classList.remove('is-up'); scrim.classList.remove('is-up');
       var i = stack.indexOf(api); if (i >= 0) stack.splice(i, 1);
       if (o.onClose) o.onClose();
+      if (!stack.length) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); window.scrollTo(0, sheetY); }
       setTimeout(function () { sh.remove(); scrim.remove(); }, 340);
     } };
   stack.push(api);
@@ -977,7 +984,7 @@ function fuRenderToday() {
     root.appendChild(c);
   });
 
-  root.appendChild(el('<h2 class="fu-sec">Healthy habits</h2>'));
+  root.appendChild(el('<h2 class="fu-sec">Water and training</h2>'));
   /* water: a press of a bottle adds it, the card opens the list */
   var wml = fuWaterOf(k), wg = S.wa.goal;
   var wc = el('<div class="fu-card fu-water" id="fuWater"><button type="button" class="fu-wbody" aria-label="Water"><span style="color:var(--mw)">' + IC.drop.replace('fu-ic', 'fu-ic" style="width:22px;height:22px') + '</span><span style="flex:1;min-width:0"><span class="fu-big fu-num"></span><span class="fu-pips" aria-hidden="true"></span></span></button></div>');
@@ -1986,7 +1993,7 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
     var sr = el('<div class="fu-lr"><span>Body</span></div>');
     sr.appendChild(fuSeg([['m', 'Male'], ['f', 'Female'], ['', 'Skip']], S.tg.sex, function (v) { S.tg.sex = v; fuSave(); fuRender(); }, 'fu-mini'));
     body.appendChild(sr);
-    var acr = el('<div class="fu-lr" style="flex-wrap:wrap;padding:8px 0"><span>Day to day</span></div>');
+    var acr = el('<div class="fu-lr" style="flex-wrap:wrap;padding:8px 0"><span>Activity level</span></div>');
     acr.appendChild(fuSeg(ACTS.map(function (a, i) { return [String(i), a[0]]; }), String(S.tg.act), function (v) { S.tg.act = +v; fuSave(); fuRender(); }, 'fu-mini'));
     body.appendChild(acr);
     bodyBox.appendChild(body);
@@ -2235,7 +2242,7 @@ function fuTargetSheet() {
   var t = S.tg, w = fuWeight(), b = el('<div id="fuAskBody"></div>'), sh;
   var goal = t.goal;
   b.appendChild(fuSeg([['lose', 'Lose'], ['keep', 'Maintain'], ['gain', 'Gain']], goal, function (v) { goal = v; }));
-  var rows = el('<div class="fu-list fu-frows" style="margin-top:12px"><div class="fu-frow"><label for="fuAskW">Weight</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuAskW" type="number" inputmode="decimal" min="0" step="any"><span class="fu-sub"></span></span></div><div class="fu-frow"><label for="fuAskH">Height</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuAskH" type="number" inputmode="decimal" min="0" step="any"><span class="fu-sub"></span></span></div><div class="fu-frow"><label for="fuAskA">Age</label><span class="fu-fvw"><input class="fu-fv fu-num" id="fuAskA" type="number" inputmode="numeric" min="0"></span></div><label class="fu-frow"><span>Body</span><select class="fu-fv" id="fuAskS"><option value="m">Male</option><option value="f">Female</option><option value="">Skip</option></select></label><label class="fu-frow"><span>Day to day</span><select class="fu-fv" id="fuAskD"></select></label></div>');
+  var rows = el('<div class="fu-list fu-frows" style="margin-top:12px"><div class="fu-frow"><label for="fuAskW">Weight</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuAskW" type="number" inputmode="decimal" min="0" step="any"><span class="fu-sub"></span></span></div><div class="fu-frow"><label for="fuAskH">Height</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuAskH" type="number" inputmode="decimal" min="0" step="any"><span class="fu-sub"></span></span></div><div class="fu-frow"><label for="fuAskA">Age</label><span class="fu-fvw"><input class="fu-fv fu-num" id="fuAskA" type="number" inputmode="numeric" min="0"></span></div><label class="fu-frow"><span>Body</span><select class="fu-fv" id="fuAskS"><option value="m">Male</option><option value="f">Female</option><option value="">Skip</option></select></label><label class="fu-frow"><span>Activity level</span><select class="fu-fv" id="fuAskD"></select></label></div>');
   /* weight in the unit You uses, stone read as pounds; height in cm or inches */
   var lbs = S.un.b !== 'kg', inch = S.un.h !== 'cm';
   $('#fuAskW + .fu-sub', rows).textContent = lbs ? 'lb' : 'kg';
