@@ -1552,23 +1552,24 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-coin[data-m="lock"], .lf-cv-stage[data-m="lock"] { --ca: #5a5c63; --cb: #2c2d31; }
 .lf-coin img { position: absolute; inset: -6%; width: 112%; height: 112%; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); transition: transform .2s var(--ease); }
 .lf-coin img:not([src]) { display: none; }
-:root { --rt-c: #c9ced8; --rt-u: #5ff0a0; --rt-r: #6db4ff; --rt-e: #b99cff; --rt-l: #ffc94a; --rt-m: #ff7ab8; }
-:root[data-mode="light"] { --rt-c: #555d6b; --rt-u: #0b7a43; --rt-r: #1a62c4; --rt-e: #5b3fd6; --rt-l: #8f5b00; --rt-m: #c21c5f; }
+:root { --rt-h: #e879f9; --rt-c: #c9ced8; --rt-u: #5ff0a0; --rt-r: #6db4ff; --rt-e: #b99cff; --rt-l: #ffc94a; --rt-m: #ff7ab8; }
+:root[data-mode="light"] { --rt-h: #a21caf; --rt-c: #555d6b; --rt-u: #0b7a43; --rt-r: #1a62c4; --rt-e: #5b3fd6; --rt-l: #8f5b00; --rt-m: #c21c5f; }
 /* A BADGE'S NAME WEARS ITS TIER, so the title and the glow say the same thing. Earned ones only: an unearned name stays plain. */
 .lf-bdi[data-r="c"] b, .lf-cv[data-r="c"] .lf-cv-n { color: var(--rt-c); } .lf-bdi[data-r="u"] b, .lf-cv[data-r="u"] .lf-cv-n { color: var(--rt-u); } .lf-bdi[data-r="r"] b, .lf-cv[data-r="r"] .lf-cv-n { color: var(--rt-r); }
-.lf-bdi[data-r="e"] b, .lf-cv[data-r="e"] .lf-cv-n { color: var(--rt-e); } .lf-bdi[data-r="l"] b, .lf-cv[data-r="l"] .lf-cv-n { color: var(--rt-l); } .lf-bdi[data-r="m"] b, .lf-cv[data-r="m"] .lf-cv-n { color: var(--rt-m); }
+.lf-bdi[data-r="e"] b, .lf-cv[data-r="e"] .lf-cv-n { color: var(--rt-e); } .lf-bdi[data-r="h"] b, .lf-cv[data-r="h"] .lf-cv-n { color: var(--rt-h); } .lf-bdi[data-r="l"] b, .lf-cv[data-r="l"] .lf-cv-n { color: var(--rt-l); } .lf-bdi[data-r="m"] b, .lf-cv[data-r="m"] .lf-cv-n { color: var(--rt-m); }
 /* LEVELS: the card on Home, the emblem beside a name, and the sheet that says how XP works */
 .lf-lvc { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 2px 6px; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
 .lf-lvc-e { flex: none; display: block; position: relative; width: 30px; height: 30px; } .lf-lve { display: block; overflow: visible; }
 .lf-lvc b { flex: none; font-size: 15px; font-weight: 650; line-height: 1; white-space: nowrap; } .lf-lvc em { flex: none; font-style: normal; font-size: 13px; line-height: 1; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lf-lvc-b, .lf-lvs-bar { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; } .lf-lvc-b { flex: 1; min-width: 24px; } .lf-lvc-b i, .lf-lvs-bar i { display: block; height: 100%; border-radius: 2px; }
-.fr-t > b:has(.fr-lv) { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; } .fr-lv { display: inline-flex; flex: none; margin: -4px 0; }
+.fr-t > b:has(.fr-em) { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; } .fr-em { display: inline-flex; flex: none; margin: -4px 0; }
 .fr-lvr { display: flex; align-items: center; gap: 10px; margin: 8px 0 6px; } .fr-lvr > span { flex: none; display: block; width: 34px; height: 34px; } .fr-lvr > div { min-width: 0; display: grid; gap: 6px; } .fr-lvr b { font-size: 15px; font-weight: 700; line-height: 1.1; } .fr-lvb { width: 140px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; } .fr-lvb i { display: block; height: 100%; border-radius: 2px; }
 .lf-lvs-h { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; } .lf-lvs-h > span { flex: none; width: 64px; height: 64px; display: block; } .lf-lvs-h b { display: block; font-size: 22px; font-weight: 700; } .lf-lvs-h i { font-style: normal; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
 .lf-lvs-bar { margin: 0 0 18px; }
 /* ON A ROLL, on the friends board only: two or more weeks in a row ahead of your friends and your XP boost is written beside your emblem, as 3x, with a light pulsing behind it. Gold at two and three weeks, pink from four, the top tier's colour. The light is a ring that breathes in opacity and size and nothing else. The figure is the ink, so it reads on its own glow in both faces. */
 .fr-roll { position: relative; display: inline-flex; align-items: center; flex: none; padding: 0 3px; font-size: 13px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; } .fr-roll.is-gold { --roll: var(--rt-l); } .fr-roll.is-pink { --roll: var(--rt-m); }
 .fr-roll::before { content: ''; position: absolute; inset: -9px -11px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--roll) 72%, transparent), transparent 80%); animation: lfRoll 1.8s ease-in-out infinite; } .fr-roll > i { position: relative; font-style: normal; color: var(--ink); }
+.lf-hidq { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--dim); font-size: 30px; font-weight: 700; -webkit-tap-highlight-color: transparent; }
 @keyframes lfRoll { 0%, 100% { opacity: .4; transform: scale(.88); } 50% { opacity: 1; transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .fr-roll::before { animation: none; opacity: .75; } }
 .lf-lvs-tl { padding: 4px 16px; } .lf-lvs-t { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; } .lf-lvs-t > span { flex: none; display: block; width: 30px; height: 30px; } .lf-lvs-t b { flex: 1; font-size: 15px; font-weight: 500; color: var(--dim); } .lf-lvs-t i { font-style: normal; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; } .lf-lvs-t.is-cur b { font-weight: 650; color: var(--ink); } .lf-lvs-t.is-cur i { color: var(--ink); }
@@ -4598,6 +4599,8 @@ var LV_MAX = 100, LV_K = 70, LV_P = 1.6, LV_SESS = 100, LV_PR = 30, LV_PRMAX = 3
 function lfLvCum(L) { return L <= 1 ? 0 : Math.round(LV_K * Math.pow(L - 1, LV_P)); }
 function lfLvOf(xp) { var L = Math.min(LV_MAX, Math.floor(Math.pow(Math.max(0, xp) / LV_K, 1 / LV_P)) + 1); while (L < LV_MAX && xp >= lfLvCum(L + 1)) L++; while (L > 1 && xp < lfLvCum(L)) L--; return L; }
 function lfLvMult(sw, fw) { return 1 + Math.min(LV_STMAX, LV_ST * sw) + Math.min(LV_FRMAX, LV_FR * fw); }
+/* LEVELS ARE SWITCHED OFF for now: nothing about them is drawn, announced or sent. The rules, the sheet and the emblems are all still here, so turning this on brings them back as they were. */
+var LV_ON = false;
 function lfXp() {
   var ws = woSorted(), out = { xp: 0, lv: 1, into: 0, need: lfLvCum(2), frac: 0, mult: 1, sw: 0, fw: 0, max: false };
   if (!ws.length) return out;
@@ -4653,7 +4656,7 @@ function lfLvPct(x) { return Math.round(x.frac * 100) + '%'; }
 function lfLvCol(n) { return LV_PAL[lfLvTier(n)][1]; }
 /* the level card, in the Home column under the week's goal */
 function lfLvCard() {
-  if (!S.wo.length) return null;
+  if (!LV_ON || !S.wo.length) return null;
   var x = lfXp(), m = Math.round(x.mult * 100) / 100, c = el('<div class="lf-lvc" id="lfLvCard" role="button" tabindex="0"><span class="lf-lvc-e"></span><b class="lf-num"></b><span class="lf-lvc-b"><i></i></span><em></em></div>');
   $('.lf-lvc-e', c).innerHTML = lfEm(x.lv, 30); $('b', c).textContent = 'Level ' + x.lv;
   $('em', c).textContent = x.max ? 'Top level' : lfN(x.need - x.into) + ' XP' + (m > 1.001 ? ' · ×' + m : '');
@@ -4691,7 +4694,7 @@ function lfLvSheet() {
 }
 /* A LEVEL-UP IS ONE BANNER, once. The first time on a phone the level is simply taken as it stands, so nobody is told they levelled up from nothing. */
 function lfLvCheck() {
-  if (!S.wo.length) return;
+  if (!LV_ON || !S.wo.length) return;
   var x = lfXp();
   if (S.lvs === undefined) { S.lvs = x.lv; lfSave(); return; }
   if (x.lv > S.lvs) { S.lvs = x.lv; lfSave(); lfBanner(lfEm(x.lv, 30), 'Level ' + x.lv, x.mult > 1.001 ? 'XP boost ×' + (Math.round(x.mult * 100) / 100) : 'Keep showing up', lfLvCol(x.lv)); }
@@ -10952,7 +10955,7 @@ function frStats() {
   var got = lfMuscleSets(mon, addDays(mon, 6));
   var mu = lfTargets().slice(0, 16).map(function (x) { return [x[0], got[x[0]] || 0, x[1]]; });
   var rk = lfRkSt(), xpn = lfXp();
-  return { xl: xpn.lv, xf: Math.round(xpn.frac * 100), xr: xpn.fw, xm: Math.round(xpn.mult * 100), wo30: in30.length, sets30: in30.reduce(function (a, w) { return a + woSets(w); }, 0), pr30: pr30, wk: wk, goal: S.goal,
+  return { xl: LV_ON ? xpn.lv : 0, xf: LV_ON ? Math.round(xpn.frac * 100) : 0, xr: LV_ON ? xpn.fw : 0, xm: LV_ON ? Math.round(xpn.mult * 100) : 0, wo30: in30.length, sets30: in30.reduce(function (a, w) { return a + woSets(w); }, 0), pr30: pr30, wk: wk, goal: S.goal,
     streak: streak, ow: lfOwner() ? 1 : 0, d: d, last: last, w7: w7, mu: mu, r7: r7, v8: v8,
     /* what friends see of your badges: only the ones you put in your showcase, and nothing until you do */
     sk: (function () { if (S.shn) return []; var e = lfXmEarn(); return lfShowSk().map(function (id) { return [id, e[id]]; }); })(),
@@ -12917,7 +12920,7 @@ function frSheet(f) {
   $('.fr-ban-av', b).textContent = (nm.trim()[0] || '?').toUpperCase(); $('.fr-ban-t b', b).textContent = nm; lfNameOn($('.fr-ban-t b', b), st); frDress(b, st);
   if (frLive(st)) $('.fr-ban', b).classList.add('is-live');
   $('.fr-ago', b).textContent = f.gone ? 'This code has gone — they turned friends off.' : frAgo(st.last) + ' · ' + (st.pr30 || 0) + (st.pr30 === 1 ? ' PR' : ' PRs') + ' in 30 days';
-  if (st.xl > 0 && !f.gone) { var lvr = el('<div class="fr-lvr"><span></span><div><b class="lf-num"></b><div class="fr-lvb"><i></i></div></div></div>'); $('span', lvr).innerHTML = lfEm(st.xl, 34); $('b', lvr).textContent = 'Level ' + st.xl; var lf2 = $('.fr-lvb i', lvr); lf2.style.width = Math.max(0, Math.min(100, st.xf || 0)) + '%'; lf2.style.background = lfLvCol(st.xl); $('.fr-ban-t b', b).after(lvr); }
+  if (LV_ON && st.xl > 0 && !f.gone) { var lvr = el('<div class="fr-lvr"><span></span><div><b class="lf-num"></b><div class="fr-lvb"><i></i></div></div></div>'); $('span', lvr).innerHTML = lfEm(st.xl, 34); $('b', lvr).textContent = 'Level ' + st.xl; var lf2 = $('.fr-lvb i', lvr); lf2.style.width = Math.max(0, Math.min(100, st.xf || 0)) + '%'; lf2.style.background = lfLvCol(st.xl); $('.fr-ban-t b', b).after(lvr); }
   var row = el('<div class="lf-row" style="--n:3"></div>');
   /* EACH FIGURE OPENS ITS TREND, as yours do on home — once their phone
      has sent the weeks to draw it from */
@@ -13304,8 +13307,8 @@ function frRings(rows) {
     if (f.me) row.classList.add('is-me');
     if (f.gone) row.classList.add('is-gone');
     $('.fr-t b', row).textContent = f.me ? (FRS.name || 'You') : (f.n || 'Friend'); lfNameOn($('.fr-t b', row), st);
-    if (st.xl > 0 && !f.gone) {
-      $('.fr-t b', row).appendChild(el('<span class="fr-lv">' + lfEm(st.xl, 26) + '</span>'));
+    if (LV_ON && st.xl > 0 && !f.gone) {
+      $('.fr-t b', row).appendChild(el('<span class="fr-em">' + lfEm(st.xl, 26) + '</span>'));
       if (st.xr >= LV_HOT && st.xm > 100) { var rl = el('<span class="fr-roll ' + (st.xr >= 4 ? 'is-pink' : 'is-gold') + '" role="img"><i></i></span>'), mv = Math.round(st.xm / 10) / 10; $('i', rl).textContent = (mv % 1 ? mv.toFixed(1) : String(mv)) + '×'; rl.setAttribute('aria-label', 'XP boost ' + mv + ' times, ' + st.xr + ' weeks ahead in a row'); $('.fr-t b', row).appendChild(rl); }
     }
     var sub = $('.fr-t > span', row);
@@ -13695,12 +13698,12 @@ var BD_SHEEN = { ss1: 1, ds1: 1, wu1: 1, wo10: 1, st4: 1, tgtall: 1, tgt4: 1, qu
 var BD_FXGL = { tempest: '#7fb2ff', jet: '#8d93a6', magma: '#ff5a1f', prism: '#e48bff', nebula: '#a855f7', void: '#ff8a2a', inferno: '#ff4d1a', crystal: '#c7f0ff', storm: '#5ad1ff', marble: '#f5d27a', circuit: '#2bffb0', galaxy: '#8b7cff', sunrise: '#ffb347', lava: '#ff5a1f', ice: '#8fd8ff', aurora: '#3dffb0', neon: '#ff3df2', molten: '#ffc94a', opal: '#d9c8ff', carbon: '#7aa2ff', emerald: '#2ee68a', holo: '#b9e6ff', plasma: '#c25cff', obsidian: '#ffcf6b' };
 /* THE LADDERS. Every kind of medal that counts something is five rungs: a first, a second, a third, an exotic and a mythic. The rung decides the look, so it is written down once here and the tier tables are made from it: the first is a sheen, the second and third are finishes with their level, the fourth is exotic (a pattern moving through metal) and the fifth is mythic (something happening inside it). Where a kind already had medals they are the rungs; where a rung was missing it is made below. Series that are one-offs (a Friday the thirteenth) stay single. */
 /* EVERY BADGE IS ONE OF SIX TIERS, and the tier is how hard it is to earn: the weeks of steady training it takes, with a streak counted far heavier than its length because one miss starts it again. Worked out once, here, and pinned by hand where the time is a guess (the volume ones). c u r e l m = common, uncommon, rare, epic, legendary, mythic. */
-var BD_RAR = { bestwk: 'r', plateau: 'e', climb: 'l', formback: 'e', owner: 'm', creator: 'm', slayer: 'm', abs100:'e',allmus:'u',allmus2:'r',allmus3:'r',allmus4:'r',arm200:'e',atlas:'l',back:'u',bk200:'e',cardio100:'e',cardio200:'l',cardio25:'r',cardio400:'l',cardio50:'r',cdh10:'u',cdh25:'r',cdh50:'e',cdh75:'e',cdwk:'u',century:'r',chest200:'e',colossus:'c',d100:'u',d200:'r',d30:'c',dawn:'l',dec31:'r',dl1:'u',dl2:'e',dl3:'l',dl4:'l',dontmiss:'l',drakefire:'l',ds1:'c',ds2:'c',ds3:'r',dsm:'e',dsx:'e',duo1:'c',duo200:'e',duo50:'r',early:'c',early75:'e',ex100:'e',ex15:'u',ex80:'r',explore:'r',fb1:'u',fb2:'e',fb3:'l',fb4:'l',first:'c',forge:'r',friday13:'r',fullbody:'r',goal:'u',hr1000:'l',hr25:'u',hr250:'e',ib1:'u',ib2:'e',ib3:'l',ib4:'l',ice1:'c',ice2:'u',ice3:'r',ice4:'e',ice5:'e',incl10:'u',inclhr:'r',ironwk:'e',koipond:'e',lead1:'c',lead10:'r',lead52:'l',leap:'l',leg200:'e',leviathan:'m',long:'u',lungs:'r',marb1:'e',marb2:'e',marb3:'e',marb4:'e',marb5:'e',mo12:'e',mo18:'e',mo24:'l',mo3:'r',mo6:'e',mon20:'e',newyear:'r',night:'l',oh1:'u',oh2:'e',oh3:'l',oh4:'l',onfire:'e',ouroboros:'m',owl:'c',owl75:'e',pack:'e',phoenix:'e',plan1:'c',plan12:'u',plan26:'r',plan4:'c',plan52:'e',plate200:'l',plate210:'l',plate3:'e',plate4:'l',post200:'e',pr:'c',pr10:'e',pr100:'e',pr25:'r',pr3:'e',pr50:'e',quad:'e',rep1k:'r',rep2k:'e',rep300:'r',rp100k:'l',rp10k:'u',rp500k:'m',run21:'r',run30:'e',run60:'e',rw1:'u',rw2:'e',rw3:'l',rw4:'l',sands:'e',sets20k:'l',sets30:'u',sets40:'r',sets500:'u',sets5k:'e',setwk100:'e',seven:'u',sh200:'e',sig100:'e',sig200:'l',sig25:'r',sig400:'l',sig50:'r',sq1:'u',sq2:'e',sq3:'e',sq4:'l',sq5:'l',squad:'e',ss1:'c',ss2:'c',ss3:'r',ssm:'e',ssx:'e',st12:'l',st26:'l',st4:'e',st52:'m',stair10:'u',stairhr:'r',stormc:'l',summit:'r',tgt1:'u',tgt12:'l',tgt26:'l',tgt4:'e',tgtall:'r',ton10:'c',ton15:'c',ton20:'c',ton25:'c',twice:'r',unbeat:'l',v100k:'r',v10m:'m',v1m:'l',v500k:'e',v5m:'m',vein:'l',wayf:'e',week:'u',winter:'r',wkend:'r',wkvol:'e',wo10:'c',wo100:'r',wo150:'e',wo200:'e',wo25:'u',wo250:'e',wo300:'e',wo365:'l',wo50:'r',wo500:'l',wo75:'r',wu1:'c',wu2:'r',wu3:'e',wum:'l',wux:'l',year:'e',zero:'r',zodiac:'e'};
+var BD_RAR = { witching: 'h', marathon: 'h', lucky7: 'h', mirror: 'h', piday: 'h', clockwork: 'h', eleven: 'h', five5: 'h', nyday: 'h', valentine: 'h', lunar: 'h', easter: 'h', halloween: 'h', xmas: 'h', stpat: 'h', nyeve: 'h', bestwk: 'r', plateau: 'e', climb: 'l', formback: 'e', owner: 'm', creator: 'm', slayer: 'm', abs100:'e',allmus:'u',allmus2:'r',allmus3:'r',allmus4:'r',arm200:'e',atlas:'l',back:'u',bk200:'e',cardio100:'e',cardio200:'l',cardio25:'r',cardio400:'l',cardio50:'r',cdh10:'u',cdh25:'r',cdh50:'e',cdh75:'e',cdwk:'u',century:'r',chest200:'e',colossus:'c',d100:'u',d200:'r',d30:'c',dawn:'l',dec31:'r',dl1:'u',dl2:'e',dl3:'l',dl4:'l',dontmiss:'l',drakefire:'l',ds1:'c',ds2:'c',ds3:'r',dsm:'e',dsx:'e',duo1:'c',duo200:'e',duo50:'r',early:'c',early75:'e',ex100:'e',ex15:'u',ex80:'r',explore:'r',fb1:'u',fb2:'e',fb3:'l',fb4:'l',first:'c',forge:'r',friday13:'r',fullbody:'r',goal:'u',hr1000:'l',hr25:'u',hr250:'e',ib1:'u',ib2:'e',ib3:'l',ib4:'l',ice1:'c',ice2:'u',ice3:'r',ice4:'e',ice5:'e',incl10:'u',inclhr:'r',ironwk:'e',koipond:'e',lead1:'c',lead10:'r',lead52:'l',leap:'l',leg200:'e',leviathan:'m',long:'u',lungs:'r',marb1:'e',marb2:'e',marb3:'e',marb4:'e',marb5:'e',mo12:'e',mo18:'e',mo24:'l',mo3:'r',mo6:'e',mon20:'e',newyear:'r',night:'l',oh1:'u',oh2:'e',oh3:'l',oh4:'l',onfire:'e',ouroboros:'m',owl:'c',owl75:'e',pack:'e',phoenix:'e',plan1:'c',plan12:'u',plan26:'r',plan4:'c',plan52:'e',plate200:'l',plate210:'l',plate3:'e',plate4:'l',post200:'e',pr:'c',pr10:'e',pr100:'e',pr25:'r',pr3:'e',pr50:'e',quad:'e',rep1k:'r',rep2k:'e',rep300:'r',rp100k:'l',rp10k:'u',rp500k:'m',run21:'r',run30:'e',run60:'e',rw1:'u',rw2:'e',rw3:'l',rw4:'l',sands:'e',sets20k:'l',sets30:'u',sets40:'r',sets500:'u',sets5k:'e',setwk100:'e',seven:'u',sh200:'e',sig100:'e',sig200:'l',sig25:'r',sig400:'l',sig50:'r',sq1:'u',sq2:'e',sq3:'e',sq4:'l',sq5:'l',squad:'e',ss1:'c',ss2:'c',ss3:'r',ssm:'e',ssx:'e',st12:'l',st26:'l',st4:'e',st52:'m',stair10:'u',stairhr:'r',stormc:'l',summit:'r',tgt1:'u',tgt12:'l',tgt26:'l',tgt4:'e',tgtall:'r',ton10:'c',ton15:'c',ton20:'c',ton25:'c',twice:'r',unbeat:'l',v100k:'r',v10m:'m',v1m:'l',v500k:'e',v5m:'m',vein:'l',wayf:'e',week:'u',winter:'r',wkend:'r',wkvol:'e',wo10:'c',wo100:'r',wo150:'e',wo200:'e',wo25:'u',wo250:'e',wo300:'e',wo365:'l',wo50:'r',wo500:'l',wo75:'r',wu1:'c',wu2:'r',wu3:'e',wum:'l',wux:'l',year:'e',zero:'r',zodiac:'e'};
 /* RETIRED: not offered, not counted, not shown. A badge already earned under one of these stays in the record and is simply no longer drawn. */
-var BD_RET = {abs10:1,abs200:1,abs400:1,abs50:1,arm100:1,arm400:1,arm50:1,arm800:1,bk100:1,bk400:1,bk50:1,bk800:1,chest100:1,chest400:1,chest50:1,chest800:1,d10:1,d105:1,d110:1,d115:1,d120:1,d125:1,d130:1,d135:1,d140:1,d145:1,d15:1,d150:1,d155:1,d160:1,d165:1,d170:1,d175:1,d180:1,d185:1,d190:1,d195:1,d20:1,d25:1,d35:1,d40:1,d45:1,d5:1,d50:1,d55:1,d60:1,d65:1,d70:1,d75:1,d80:1,d85:1,d90:1,d95:1,duo10:1,duo100:1,duo150:1,duo25:1,duo300:1,duo5:1,duo75:1,early25:1,early50:1,eclipse:1,hr10:1,hr100:1,hr150:1,hr200:1,hr50:1,hr500:1,hr75:1,landslide:1,lava1:1,lava2:1,lava3:1,lava4:1,lava5:1,lead15:1,lead2:1,lead25:1,lead3:1,lead35:1,lead5:1,lead75:1,leg100:1,leg400:1,leg50:1,leg800:1,moonrise:1,owl25:1,owl50:1,photo:1,post100:1,post400:1,post50:1,post800:1,rp150k:1,rp1k:1,rp250k:1,rp25k:1,rp50k:1,rp5k:1,rp75k:1,sets100:1,sets10k:1,sets1500:1,sets250:1,sets2k:1,sets3k:1,sets750:1,sh100:1,sh400:1,sh50:1,sh800:1,trio:1,wave:1};
+var BD_RET = {newyear:1,dec31:1,abs10:1,abs200:1,abs400:1,abs50:1,arm100:1,arm400:1,arm50:1,arm800:1,bk100:1,bk400:1,bk50:1,bk800:1,chest100:1,chest400:1,chest50:1,chest800:1,d10:1,d105:1,d110:1,d115:1,d120:1,d125:1,d130:1,d135:1,d140:1,d145:1,d15:1,d150:1,d155:1,d160:1,d165:1,d170:1,d175:1,d180:1,d185:1,d190:1,d195:1,d20:1,d25:1,d35:1,d40:1,d45:1,d5:1,d50:1,d55:1,d60:1,d65:1,d70:1,d75:1,d80:1,d85:1,d90:1,d95:1,duo10:1,duo100:1,duo150:1,duo25:1,duo300:1,duo5:1,duo75:1,early25:1,early50:1,eclipse:1,hr10:1,hr100:1,hr150:1,hr200:1,hr50:1,hr500:1,hr75:1,landslide:1,lava1:1,lava2:1,lava3:1,lava4:1,lava5:1,lead15:1,lead2:1,lead25:1,lead3:1,lead35:1,lead5:1,lead75:1,leg100:1,leg400:1,leg50:1,leg800:1,moonrise:1,owl25:1,owl50:1,photo:1,post100:1,post400:1,post50:1,post800:1,rp150k:1,rp1k:1,rp250k:1,rp25k:1,rp50k:1,rp5k:1,rp75k:1,sets100:1,sets10k:1,sets1500:1,sets250:1,sets2k:1,sets3k:1,sets750:1,sh100:1,sh400:1,sh50:1,sh800:1,trio:1,wave:1};
 /* THE SIX TIERS. One colour each, and it is the whole badge: the metal edge, the glow, the face and the number or icon in the middle. Only the mythic moves. c is the colour, m the metal (lighter, so the figure in the middle reads on the dark face), fx the finish the 3D engine already has. */
 var BD_RT = { c: { n: 'Common', c: '#9aa0aa', m: '#bfc5cf', fx: '', t: 1 }, u: { n: 'Uncommon', c: '#2ee68a', m: '#4fe08f', fx: 'emerald', t: 2 }, r: { n: 'Rare', c: '#4aa8ff', m: '#8cc2ff', fx: 'storm', t: 2 },
-  e: { n: 'Epic', c: '#8b7cff', m: '#b88cff', fx: 'galaxy', t: 2 }, l: { n: 'Legendary', c: '#ffc94a', m: '#f0b93a', fx: 'molten', t: 2 }, m: { n: 'Mythic', c: '#ff4f8b', m: '#ff5fa2' } };
+  e: { n: 'Epic', c: '#8b7cff', m: '#b88cff', fx: 'galaxy', t: 2 }, l: { n: 'Legendary', c: '#ffc94a', m: '#f0b93a', fx: 'molten', t: 2 }, m: { n: 'Mythic', c: '#ff4f8b', m: '#ff5fa2' }, h: { n: 'Hidden', c: '#d946ef', m: '#e879f9', fx: '', t: 4 } };
 var BD_LAD = [
   ['wo', ['wo10', 'wo50', 'wo100', 'wo250', 'wo500']],
   ['st', ['st4', 'st12', 'st26', 'st52', 'ouroboros']],
@@ -14045,6 +14048,22 @@ var BADGES = [
   ['dec31', 'Last Rep of the Year', 'rare', 'A workout on the thirty-first of December.', '#8b7cff'],
   ['friday13', 'Friday the 13th', 'rare', 'A workout on a Friday the thirteenth.', '#ff8a2a'],
   ['leap', 'Leap Day', 'rare', 'A workout on the twenty-ninth of February.', '#d9c8ff'],
+  ['nyday', "New Year's Day", 'rare', 'A workout on the first of January.', '#f4d27a'],
+  ['valentine', "Valentine's Day", 'rare', 'A workout on the fourteenth of February.', '#ff8fb1'],
+  ['lunar', 'Lunar New Year', 'rare', 'A workout on Lunar New Year.', '#f6c445'],
+  ['easter', 'Easter Sunday', 'rare', 'A workout on Easter Sunday.', '#b8a2ff'],
+  ['halloween', 'Halloween', 'rare', 'A workout on the thirty-first of October.', '#ff7a18'],
+  ['xmas', 'Christmas Day', 'rare', 'A workout on the twenty-fifth of December.', '#0e5a34'],
+  ['stpat', "St Patrick's Day", 'rare', 'A workout on the seventeenth of March.', '#f4c542'],
+  ['nyeve', "New Year's Eve", 'rare', 'A workout on the thirty-first of December.', '#e0b860'],
+  ['witching', 'Witching Hour', 'rare', 'A workout started between 3 and 4 in the morning.', '#7c5cff'],
+  ['marathon', 'Marathon Session', 'rare', 'A single workout that ran past two and a half hours.', '#d9804a'],
+  ['lucky7', 'Lucky Seven', 'rare', 'Seven new bests in one workout.', '#2fbf71'],
+  ['mirror', 'Mirror', 'rare', 'Your one hundred and eleventh workout.', '#8fb4d8'],
+  ['piday', 'Pi Day', 'rare', 'A workout on the fourteenth of March.', '#e3b341'],
+  ['clockwork', 'Clockwork', 'rare', 'The same day and the same hour, four weeks in a row.', '#9aa4b2'],
+  ['eleven', 'Eleven Eleven', 'rare', 'A workout on the eleventh of November.', '#e7a38c'],
+  ['five5', 'Five by Five', 'rare', 'Five sets of five at one weight on one lift.', '#6f89b5'],
   ['ironwk', 'Iron Week', 'rare', 'Ten hours trained in one week.', '#ff4d1a'],
   ['plate4', '4-Plate Club', 'rare', 'A barbell lift with four plates a side.', '#5ad1ff'],
   /* MYTHIC */
@@ -14157,6 +14176,13 @@ function lfLadderMetrics(ws) {
   return { snaps: snaps, last: snaps.length ? snaps[snaps.length - 1][1] : c };
 }
 var BD_PREVIEW = true;
+/* EASTER, by the usual computus: the Sunday after the first full moon on or after the equinox, as a date */
+function lfEaster(y) {
+  var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return y + '-' + (mo < 10 ? '0' : '') + mo + '-' + (da < 10 ? '0' : '') + da;
+}
+/* LUNAR NEW YEAR, as a Gregorian date: no rule short of the moon, so a table, to 2040 */
+function lfLunar() { var o = {}; ['2023-01-22', '2024-02-10', '2025-01-29', '2026-02-17', '2027-02-06', '2028-01-26', '2029-02-13', '2030-02-03', '2031-01-23', '2032-02-11', '2033-01-31', '2034-02-19', '2035-02-08', '2036-01-28', '2037-02-15', '2038-02-04', '2039-01-24', '2040-02-12'].forEach(function (d) { o[d] = 1; }); return o; }
 function lfBadges() {
   lfLiftRefresh();
   var ws = woSorted(), out = {}, uk = S.unit === 'lb' ? LB : 1;
@@ -14175,6 +14201,7 @@ function lfBadges() {
     });
     if (hit) { won('pr', w.d); for (var h = 0; h < hit; h++) prDays.push(w.d); }
     if (hit >= 3) won('pr3', w.d);
+    if (hit >= 7) won('lucky7', w.d);
     var v0 = vol; vol += woVol(w);
     if (v0 < 1e5 * uk && vol >= 1e5 * uk) won('v100k', w.d);
     if (v0 < 1e6 * uk && vol >= 1e6 * uk) won('v1m', w.d);
@@ -14330,6 +14357,25 @@ function lfBadges() {
     if (prevZ !== w.d) { var gz = prevZ ? Math.round((parseYmd(w.d) - parseYmd(prevZ)) / 864e5) : 0; zRun = prevZ ? lfRunStep(prevZ, w.d, zRun) : 1; prevZ = w.d; if (zRun > zBest) zBest = zRun; if (zRun === 14) won('zero', w.d); }
     w.x.forEach(function (e) { var rr = 0; e.sets.forEach(function (q) { rr += +q.r || 0; }); if (rr >= 100) won('century', w.d); });
   });
+  /* THE HIDDEN ONES: a day on the calendar, an hour of the clock, a number reached, a lift done a particular way. Nothing on the shelf says what they are until one is earned. */
+  var clk = {}, LUNAR = lfLunar();
+  ws.forEach(function (w, wi) {
+    var md = w.d.slice(5);
+    if (md === '01-01') won('nyday', w.d); if (md === '02-14') won('valentine', w.d); if (md === '03-14') won('piday', w.d); if (md === '03-17') won('stpat', w.d);
+    if (md === '10-31') won('halloween', w.d); if (md === '11-11') won('eleven', w.d); if (md === '12-25') won('xmas', w.d); if (md === '12-31') won('nyeve', w.d);
+    if (w.d === lfEaster(+w.d.slice(0, 4))) won('easter', w.d);
+    if (LUNAR[w.d]) won('lunar', w.d);
+    if (wi === 110) won('mirror', w.d);
+    if (w.s > 1e11) {
+      var sd = new Date(w.s), hh = sd.getHours();
+      if (hh === 3) won('witching', w.d);
+      if (w.e > w.s && w.e - w.s > 150 * 60000) won('marathon', w.d);
+      var ck = sd.getDay() + ':' + hh, wm = ymd(monday(parseYmd(w.d))), cs = clk[ck];
+      if (!cs) clk[ck] = { m: wm, n: 1 };
+      else if (cs.m !== wm) { cs.n = Math.round((parseYmd(wm) - parseYmd(cs.m)) / 864e5) === 7 ? cs.n + 1 : 1; cs.m = wm; if (cs.n === 4) won('clockwork', w.d); }
+    }
+    if (w.x.some(function (e) { var byW = {}, hit5 = false; e.sets.forEach(function (q) { if (+q.r === 5 && +q.w > 0) { byW[q.w] = (byW[q.w] || 0) + 1; if (byW[q.w] >= 5) hit5 = true; } }); return hit5; })) won('five5', w.d);
+  });
   /* the rare versus-friends ones */
   var syByWk = {}, syByWo = {};
   Object.keys(fx.sy || {}).forEach(function (k) { var d = fx.sy[k], wid = k.split('|')[0], mk = ymd(monday(parseYmd(d)));
@@ -14460,7 +14506,7 @@ function lfBadges() {
   BD_LIFT.forEach(function (L) { var th = lfLiftTh(L); L.ids.forEach(function (id, i) { prog[id] = [Math.min(L.top || 0, th[i]), th[i]]; }); });
   prog.drakefire = [Math.min(ws.length, 750), 750]; prog.phoenix = [Math.min(phBest, 10), 10]; prog.leviathan = [Math.min(Math.round(vol / uk), 25e6), 25e6]; prog.ouroboros = [Math.min(stBest, 104), 104];
   prog.eclipse = [Math.min(earlyN, 100), 100]; prog.moonrise = [Math.min(owlN, 100), 100]; prog.colossus = [0, 1]; prog.atlas = [0, 1];
-  ['allmus', 'dec31', 'friday13', 'leap', 'ironwk', 'plate4', 'ton25', 'sets40'].forEach(function (k) { prog[k] = [0, 1]; });
+  ['allmus', 'dec31', 'friday13', 'leap', 'ironwk', 'plate4', 'ton25', 'sets40'].concat(['witching', 'marathon', 'lucky7', 'mirror', 'piday', 'clockwork', 'eleven', 'five5', 'nyday', 'valentine', 'lunar', 'easter', 'halloween', 'xmas', 'stpat', 'nyeve']).forEach(function (k) { prog[k] = [0, 1]; });
   [['wo250', ws.length, 250], ['wo500', ws.length, 500], ['v500k', Math.round(vol / uk), 5e5], ['wkvol', Math.round(bestOf(wkV) / uk), 5e4], ['setwk100', bestOf(wkSt), 100],
     ['pr25', prDays.length, 25], ['pr50', prDays.length, 50], ['ex15', exNN, 15], ['ex80', exNN, 80], ['sig50', sigBest, 50], ['sig100', sigBest, 100], ['tgt12', tStreak, 12],
     ['allmus4', amBest, 4], ['zodiac', amBest, 8], ['koipond', Math.floor(cdTot / 60), 100], ['post50', postN, 50], ['cdwk', bestOf(cdWk), 5], ['cardio100', cdW, 100], ['cdh50', Math.floor(cdTot / 60), 50]]
@@ -14567,6 +14613,7 @@ var BD_GOLD = { dontmiss: 1, unbeat: 1 }, BD_LITE_AT = .46;
 function bdGold(b) { return !b.lock && !!b && (!!b.__r || !!BD_GOLD[b.id] || (b.t === 4 && b.st !== 'medal' && !BD_SCENE[b.id] && b.id !== 'creator' && b.id !== 'slayer' && !bdIsSlab(b) && !bdIsCoin(b))); }
 function bdTrimOf(b) {
   if (b.lock) return BD_TRIM.silver;
+  if (b.__h) return BD_HID[b.id].m;
   if (b.__r) return BD_RT[b.__r].m;
   if (b.r === 'm') return BD_RT.m.m;
   if (bdGold(b)) return '#e6b34c';
@@ -14842,10 +14889,35 @@ var BD_PFAM = {
     return { lines: function (c) { for (var q = 0; q < 3; q++) { var off = q * .34; for (var i = 0; i < n; i++) { var x0 = d > 0 ? -1 + i * w : 1 - i * w, x1 = d > 0 ? x0 + w : x0 - w, y = -.7 + i * h + o + off; if (i === 0) c.moveTo(x0, y); else c.lineTo(x0, y); c.lineTo(x1, y); if (i < n - 1) c.lineTo(x1, y + h); } } }, field: function (x, y) { var v = y - st(x), m = Math.floor(v / .34); return v < 0 ? 'b' : (m % 2 ? 'd' : 'a'); } }; },
   diamonds: function (r) { var cx = (r() - .5) * .8, cy = (r() - .5) * .8, sp = .3 + r() * .14;
     return { lines: function (c) { for (var k = 1; k <= 6; k++) { var q = k * sp; c.moveTo(cx, cy + q); c.lineTo(cx + q, cy); c.lineTo(cx, cy - q); c.lineTo(cx - q, cy); c.closePath(); } }, field: function (x, y) { var k = Math.floor((Math.abs(x - cx) + Math.abs(y - cy)) / sp), m = k % 3; return m === 0 ? 'b' : m === 1 ? 'a' : 'd'; } }; },
+  stars: function (r) { var n = 16, P = []; for (var i = 0; i < n; i++) P.push([(r() - .5) * 1.9, (r() - .5) * 1.9, .05 + r() * .06]);
+    return { lines: function (c) { P.forEach(function (q) { var x = q[0], y = q[1], z = q[2] * 1.7; c.moveTo(x - z, y); c.lineTo(x + z, y); c.moveTo(x, y - z); c.lineTo(x, y + z); }); }, field: function (x, y) { for (var i = 0; i < P.length; i++) { var dx = x - P[i][0], dy = y - P[i][1]; if (dx * dx + dy * dy < P[i][2] * P[i][2] * 2.2) return 'a'; } return 'b'; } }; },
+  grid: function (r) { var n = 5, w = 2 / n; return { lines: function (c) { for (var k = 1; k < n; k++) { c.moveTo(-1 + k * w, -1.2); c.lineTo(-1 + k * w, 1.2); c.moveTo(-1.2, -1 + k * w); c.lineTo(1.2, -1 + k * w); } }, field: function (x, y) { var i = Math.floor((x + 1) / w), j = Math.floor((y + 1) / w); return ((i + j) % 2) ? 'd' : 'a'; } }; },
+  dial: function (r) { var n = 36; return { lines: function (c) { for (var k = 0; k < n; k++) { var an = k / n * Math.PI * 2, r0 = k % 3 === 0 ? .62 : .72; c.moveTo(r0 * Math.cos(an), r0 * Math.sin(an)); c.lineTo(.9 * Math.cos(an), .9 * Math.sin(an)); } c.moveTo(.9, 0); c.arc(0, 0, .9, 0, Math.PI * 2); }, field: function (x, y) { var d = Math.sqrt(x * x + y * y); return d > .9 ? 'b' : d > .6 ? 'a' : 'd'; } }; },
+  columns: function (r) { var n = 8, w = 2 / n, H = []; for (var i = 0; i < n; i++) H.push(-.7 + r() * 1.5); return { lines: function (c) { for (var k = 1; k < n; k++) { c.moveTo(-1 + k * w, -1.2); c.lineTo(-1 + k * w, H[k] > H[k - 1] ? H[k] : H[k - 1]); } for (var j = 0; j < n; j++) { c.moveTo(-1 + j * w, H[j]); c.lineTo(-1 + (j + 1) * w, H[j]); } }, field: function (x, y) { var i = Math.max(0, Math.min(n - 1, Math.floor((x + 1) / w))); return y < H[i] ? (i % 2 ? 'a' : 'd') : 'b'; } }; },
   plates: function (r) { var sc = .8 + r() * .5, ys = (r() - .5) * .3; return { lines: BD_PAT.start.lines, field: BD_PAT.start.field }; }
 };
 var BD_PKIND = { start: ['plates', 'rings', 'rays', 'stripes'], streak: ['chevrons', 'steps', 'stripes', 'rays'], target: ['rings', 'rays', 'diamonds', 'stripes'], pr: ['steps', 'chevrons', 'diamonds', 'rays'], volume: ['waves', 'stripes', 'rings', 'diamonds'], stairs: ['steps', 'chevrons', 'stripes'], incline: ['stripes', 'steps', 'waves'], body: ['diamonds', 'rays', 'waves', 'rings'], month: ['stripes', 'rings', 'steps', 'waves'], friends: ['rings', 'diamonds', 'rays', 'plates'], rare: ['diamonds', 'rays', 'rings'], mile: ['rays', 'stripes', 'diamonds', 'rings'], core: ['diamonds', 'rings', 'chevrons', 'waves'], feat: ['rays', 'stripes', 'diamonds', 'chevrons'] };
 function bdPatGen(id, kind) { var r = bdSeedRnd(id), fam = BD_PKIND[kind] || ['stripes', 'rings', 'rays', 'diamonds', 'waves', 'chevrons', 'steps'], f = fam[Math.floor(r() * fam.length)]; r(); return BD_PFAM[f](r); }
+/* THE HIDDEN BADGES: each one is drawn nothing like the others. A shape of its own, a pattern of its own (a family and a seed fixed for it), a metal of its own (the trim and the figure cast in it), an enamel and a finish, and a figure. m is the metal, c the enamel, pf the pattern family. The tiers do not touch these: a secret is not a rung on a ladder, it is a thing. */
+var BD_HID = {
+  witching: { sh: 'witchhat', pf: 'stars', m: '#c1123a', c: '#120a24', fx: 'void', gl: 'i:moon', t: 4 },
+  marathon: { sh: 'hourglass', pf: 'waves', m: '#ff9a3c', c: '#5a1a08', fx: 'inferno', gl: '2½', t: 4 },
+  lucky7: { sh: 'clover', pf: 'rings', m: '#2fe6cf', c: '#053c40', fx: 'aurora', gl: '7', t: 4 },
+  mirror: { sh: 'handmirror', pf: 'stripes', m: '#f2dbe8', c: '#2a1030', fx: 'holo', gl: '111', t: 4 },
+  piday: { sh: 'pieslice', pf: 'rays', m: '#e0814f', c: '#4a1c08', fx: 'opal', gl: 'π', t: 4 },
+  clockwork: { sh: 'gear', pf: 'dial', m: '#ff6a1f', c: '#14161c', fx: '', gl: 'i:ring', t: 4 },
+  eleven: { sh: 'display', pf: 'stripes', m: '#22d3ee', c: '#0b3a52', fx: '', gl: '11:11', t: 4 },
+  nyday: { sh: 'burst', pf: 'stars', m: '#f4d27a', c: '#0a1030', fx: 'galaxy', gl: 'i:firework', t: 4 },
+  valentine: { sh: 'heart', pf: 'diamonds', m: '#ff8fb1', c: '#c2185b', fx: '', gl: 'i:heart', t: 4 },
+  lunar: { sh: 'lantern', pf: 'diamonds', m: '#f6c445', c: '#c8102e', fx: '', gl: 'i:dragon', t: 4 },
+  easter: { sh: 'egg', pf: 'waves', m: '#ffd1e6', c: '#9a82f0', fx: '', gl: 'i:bunny', t: 4 },
+  halloween: { sh: 'ghost', pf: 'rays', m: '#ff7a18', c: '#3a1566', fx: '', gl: 'i:pumpkin', t: 4 },
+  xmas: { sh: 'bauble', pf: 'stars', m: '#f0c040', c: '#c8202b', fx: '', gl: 'i:tree', t: 4 },
+  stpat: { sh: 'clover2', pf: 'rings', m: '#f4c542', c: '#12823a', fx: '', gl: 'i:rainbow', t: 4 },
+  nyeve: { sh: 'arch', pf: 'dial', m: '#e0b860', c: '#05070f', fx: 'jet', gl: 'i:clock', t: 4 },
+  five5: { sh: 'tablet', pf: 'grid', m: '#ff4a1c', c: '#4a1208', fx: '', gl: '5×5', t: 4 }
+};
+Object.keys(BD_HID).forEach(function (k) { BD_PAT['h_' + k] = BD_PFAM[BD_HID[k].pf](bdSeedRnd('hid:' + k)); });
 function bdPat(c, k) { var u = BD_DF / 2, P = typeof k === 'string' ? BD_PAT[k] : k; c.save(); c.translate(u, u); c.scale(u, -u); c.lineWidth = 15 / u; c.lineJoin = c.lineCap = 'round'; c.beginPath(); P.lines(c); c.stroke(); c.restore(); }
 /* ── TROPHIES: a silhouette each, in the badges' silver and enamel ──
    Each is drawn as its right half, top to bottom, and mirrored. The weight
@@ -14869,6 +14941,20 @@ var BD_TRO = {
   torch: { gy: .02, gr: .26, pts: [[0, .98], [.16, .78], [.28, .58], [.3, .4], [.54, .34], [.5, .2], [.38, -.12], [.13, -.84], [.18, -.98], [0, -.98]] }
 };
 var TRO_KEYS = Object.keys(BD_TRO);
+/* the silhouettes of the hidden badges, added after TRO_KEYS is taken so no record ever lands on one: a witch's hat, a clover, a hand mirror, a slice of pie, a clock's display, a tablet */
+BD_TRO.witchhat = { gy: -.08, gr: .44, pts: [[0, .98], [.1, .72], [.2, .36], [.3, -.12], [.36, -.46], [.82, -.56], [.98, -.66], [.94, -.78], [.5, -.84], [0, -.84]] };
+BD_TRO.clover = { gy: 0, gr: .3, pts: (function () { var o = []; for (var a = 90; a >= -90; a -= 6) { var t = a * Math.PI / 180, r = .66 + .3 * Math.cos(4 * t); o.push([r * Math.cos(t), r * Math.sin(t)]); } return o; })() };
+BD_TRO.handmirror = { gy: .32, gr: .34, pts: (function () { var o = []; for (var a = 90; a >= -78; a -= 8) { var t = a * Math.PI / 180; o.push([.64 * Math.cos(t), .34 + .64 * Math.sin(t)]); } return o.concat([[.11, -.3], [.1, -.86], [.05, -.98], [0, -.98]]); })() };
+BD_TRO.pieslice = { gy: .22, gr: .3, pts: (function () { var o = []; for (var a = 0; a <= 28; a += 4) { var t = a * Math.PI / 180; o.push([1.9 * Math.sin(t), -.98 + 1.9 * Math.cos(t)]); } return o.concat([[.06, -.9], [0, -.98]]); })() };
+BD_TRO.display = { gy: 0, gr: .3, pts: [[0, .62], [.78, .62], [.96, .46], [.96, -.46], [.78, -.62], [0, -.62]] };
+BD_TRO.clover2 = { gy: 0, gr: .5, pts: BD_TRO.clover.pts };
+BD_TRO.burst = { gy: 0, gr: .52, pts: (function () { var o = []; for (var i = 0; i <= 8; i++) { var t = (90 - i * 22.5) * Math.PI / 180, r = i % 2 ? .64 : .98; o.push([r * Math.cos(t), r * Math.sin(t)]); } return o; })() };
+BD_TRO.heart = { gy: .02, gr: .5, pts: [[0, .62], [.12, .82], [.34, .94], [.6, .92], [.84, .76], [.94, .5], [.9, .2], [.7, -.15], [.4, -.52], [0, -.98]] };
+BD_TRO.lantern = { gy: 0, gr: .54, pts: [[0, .98], [.18, .98], [.22, .86], [.5, .78], [.8, .5], [.9, 0], [.8, -.5], [.5, -.78], [.22, -.86], [.18, -.98], [0, -.98]] };
+BD_TRO.egg = { gy: -.04, gr: .5, pts: (function () { var o = []; for (var a = 90; a >= -90; a -= 10) { var t = a * Math.PI / 180; o.push([.72 * Math.cos(t) * (1 - .2 * Math.sin(t)), .98 * Math.sin(t)]); } return o; })() };
+BD_TRO.ghost = { gy: .16, gr: .5, pts: (function () { var o = []; for (var a = 90; a >= 0; a -= 10) { var t = a * Math.PI / 180; o.push([.75 * Math.cos(t), .22 + .75 * Math.sin(t)]); } return o.concat([[.75, -.7], [.62, -.92], [.46, -.7], [.3, -.92], [.15, -.7], [0, -.92]]); })() };
+BD_TRO.bauble = { gy: -.12, gr: .5, pts: (function () { var o = [[0, .98], [.16, .98], [.16, .86], [.24, .74]]; for (var a = 64; a >= -90; a -= 8) { var t = a * Math.PI / 180; o.push([.78 * Math.cos(t), -.12 + .78 * Math.sin(t)]); } return o; })() };
+BD_TRO.tablet = { gy: 0, gr: .34, pts: [[0, .96], [.7, .96], [.96, .7], [.96, -.7], [.7, -.96], [0, -.96]] };
 /* THE OWNER'S DUMBBELL: plates, collars and a bar no ray from the middle
    reaches past, so it is drawn flat like the trophies — added after
    TRO_KEYS is taken, so no record ever lands on it */
@@ -15072,7 +15158,7 @@ function bdFront(b, trim) {
   /* a kind with no pattern of its own borrows the milestones', never nothing */
   if (!BD_PAT[pk]) pk = 'mile';
   var gs = tro ? [tro.gr * 1.18, -tro.gy * BD_DF / 2] : BD_GS[b.sh] || [1, 0];
-  if (tro) pk = bdTroPat(tro);
+  if (tro && !b.__h) pk = bdTroPat(tro);
   else if (b.__r && !b.pt && b.id) pk = bdPatGen(b.id, b.k);
   var dv = bdCv(), dc = bdCtx(dv); dc.strokeStyle = '#fff'; bdPat(dc, pk);
   /* the glyph: a number is a single thin metal line; an bdIcon is a metal bdOutline with enamel inside */
@@ -15092,7 +15178,7 @@ function bdFront(b, trim) {
   var fx = lock ? '' : b.fx || '', sn = !lock && !!b.sn;
   /* THE ICON IS METAL, NOT A STICKER: on a gold badge the whole icon is cast in the same gold as the trim and stands proud of the enamel with a rounded edge, so the studio light runs over it exactly as it runs over the walls. It is baked into the face like every other piece of metal, and the light that moves inside it is a separate layer (bdIconFx). */
   var anim = !lock && (b.t === 3 || b.t === 4) && !!fx && (BD_FACE >= 700 || b.live), solid = bdGold(b), bx0 = 1e9, bx1 = -1, by0 = 1e9, by1 = -1;
-  var A = bdHex(lock ? '#3b3c42' : b.c || BD_KIND[b.k].c), Bc = bdHex(lock ? '#26272c' : BD_CREAM);
+  var A = bdHex(lock ? '#3b3c42' : b.c || BD_KIND[b.k].c), Bc = bdHex(lock ? '#26272c' : b.__h ? bdMixHex(b.c, -.4) : BD_CREAM);
   var A2 = bdMix(A, [255, 255, 255], lock ? .05 : .14), Ai = bdMix(A, [255, 255, 255], lock ? .12 : .55), Ad = bdMix(A, [0, 0, 0], lock ? .25 : .3), pf = (typeof pk === 'string' ? BD_PAT[pk] : pk).field;
   var T = bdHex(lock ? '#7d8087' : trim), u = BD_FACE / 2, N = BD_FACE * BD_FACE;
   /* THE FIGURE IN THE MIDDLE IS A LIGHTER TINT OF THE TIER'S COLOUR than the edge: the rim stays the pure blue or violet and the number or icon is the same colour, lifted so it reads on the dark face */
@@ -15435,7 +15521,19 @@ function bdBack(b, trim) {
 function bdIcon(c, k) {
   c.save(); c.translate(BD_DF / 2, BD_DF / 2); c.fillStyle = '#fff'; c.strokeStyle = '#fff'; c.lineCap = 'round'; c.lineJoin = 'round';
   var r = function (x, y, w, h, rr) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, rr); else c.rect(x, y, w, h); c.fill(); };
-  if (k === 'dumb') { r(-210, -22, 420, 44, 10); r(-170, -110, 44, 220, 14); r(-120, -150, 50, 300, 16); r(126, -110, 44, 220, 14); r(70, -150, 50, 300, 16); }
+  if (k === 'firework') { c.lineWidth = 30; for (var fi = 0; fi < 12; fi++) { var fa = fi * Math.PI / 6, f0 = fi % 2 ? 80 : 70, f1 = fi % 2 ? 160 : 215; c.beginPath(); c.moveTo(Math.cos(fa) * f0, Math.sin(fa) * f0); c.lineTo(Math.cos(fa) * f1, Math.sin(fa) * f1); c.stroke(); c.beginPath(); c.arc(Math.cos(fa) * (f1 + 28), Math.sin(fa) * (f1 + 28), fi % 2 ? 9 : 15, 0, Math.PI * 2); c.fill(); } c.beginPath(); c.arc(0, 0, 34, 0, Math.PI * 2); c.fill(); }
+  else if (k === 'dragon') { c.lineWidth = 34; c.beginPath(); c.moveTo(-215, 170); c.bezierCurveTo(-225, 50, -70, 170, -40, 50); c.bezierCurveTo(-5, -60, 120, 20, 140, -70); c.stroke();
+    c.beginPath(); c.moveTo(140, -70); c.lineTo(205, -120); c.lineTo(150, -200); c.lineTo(70, -150); c.closePath(); c.stroke();
+    c.beginPath(); c.moveTo(100, -185); c.lineTo(75, -235); c.moveTo(150, -200); c.lineTo(190, -235); c.stroke();
+    c.beginPath(); c.moveTo(70, -150); c.quadraticCurveTo(10, -130, -25, -170); c.stroke(); c.beginPath(); c.arc(135, -140, 11, 0, Math.PI * 2); c.fill();
+    c.lineWidth = 26; [[-170, 118, -190, 70], [-120, 105, -145, 62], [-25, 55, -60, 15], [30, 8, 5, -35]].forEach(function (q) { c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[2], q[3]); c.stroke(); }); }
+  else if (k === 'heart') { c.lineWidth = 44; c.beginPath(); c.moveTo(0, 190); c.bezierCurveTo(-250, 20, -200, -190, -95, -170); c.bezierCurveTo(-40, -160, -10, -120, 0, -85); c.bezierCurveTo(10, -120, 40, -160, 95, -170); c.bezierCurveTo(200, -190, 250, 20, 0, 190); c.closePath(); c.stroke(); }
+  else if (k === 'bunny') { c.lineWidth = 34; c.beginPath(); c.ellipse(-70, -120, 42, 110, -.14, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.ellipse(70, -120, 42, 110, .14, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(0, 85, 105, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(-38, 70, 11, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(38, 70, 11, 0, Math.PI * 2); c.fill(); c.beginPath(); c.moveTo(-14, 112); c.lineTo(14, 112); c.lineTo(0, 128); c.closePath(); c.fill(); }
+  else if (k === 'pumpkin') { c.lineWidth = 34; c.beginPath(); c.ellipse(0, 40, 190, 150, 0, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.ellipse(0, 40, 80, 150, 0, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(-10, -112); c.quadraticCurveTo(0, -190, 55, -200); c.stroke(); c.beginPath(); c.moveTo(-95, 5); c.lineTo(-55, -25); c.lineTo(-30, 25); c.closePath(); c.fill(); c.beginPath(); c.moveTo(95, 5); c.lineTo(55, -25); c.lineTo(30, 25); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-85, 95); c.quadraticCurveTo(0, 150, 85, 95); c.stroke(); }
+  else if (k === 'tree') { c.lineWidth = 32; c.beginPath(); c.moveTo(0, -200); c.lineTo(95, -75); c.lineTo(50, -75); c.lineTo(140, 55); c.lineTo(80, 55); c.lineTo(185, 175); c.lineTo(-185, 175); c.lineTo(-80, 55); c.lineTo(-140, 55); c.lineTo(-50, -75); c.lineTo(-95, -75); c.closePath(); c.stroke(); c.fillRect(-26, 175, 52, 48); c.beginPath(); c.arc(0, 0, 14, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(-60, 110, 12, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(60, 110, 12, 0, Math.PI * 2); c.fill(); }
+  else if (k === 'rainbow') { c.lineWidth = 40; [200, 140, 80].forEach(function (rr) { c.beginPath(); c.arc(0, 120, rr, Math.PI, 0); c.stroke(); }); c.lineWidth = 30; c.beginPath(); c.moveTo(-230, 120); c.lineTo(230, 120); c.stroke(); }
+  else if (k === 'clock') { c.lineWidth = 36; c.beginPath(); c.arc(0, 0, 190, 0, Math.PI * 2); c.stroke(); c.lineWidth = 30; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -125); c.stroke(); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -85); c.stroke(); for (var ci = 0; ci < 12; ci++) { var ca = ci * Math.PI / 6; c.beginPath(); c.moveTo(Math.cos(ca) * 150, Math.sin(ca) * 150); c.lineTo(Math.cos(ca) * 168, Math.sin(ca) * 168); c.stroke(); } c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill(); }
+  else if (k === 'dumb') { r(-210, -22, 420, 44, 10); r(-170, -110, 44, 220, 14); r(-120, -150, 50, 300, 16); r(126, -110, 44, 220, 14); r(70, -150, 50, 300, 16); }
   else if (k === 'flame') {
     c.beginPath(); c.moveTo(0, -230); c.bezierCurveTo(40, -130, 170, -90, 170, 50); c.bezierCurveTo(170, 160, 95, 230, 0, 230); c.bezierCurveTo(-95, 230, -170, 160, -170, 50);
     c.bezierCurveTo(-170, -30, -110, -80, -80, -110); c.bezierCurveTo(-75, -40, -45, 0, -10, 10); c.bezierCurveTo(-20, -80, -40, -150, 0, -230); c.fill();
@@ -16361,6 +16459,8 @@ function bdSpec(x) {
   if (b.r && b.r !== 'm') { var RT = BD_RT[b.r]; o.__r = b.r; o.fx = RT.fx; o.t = RT.t; o.sn = 0; o.c = RT.c; o.sh = BD_TSH[b.r] || 'shield'; o.st = ''; o.sp = null;
     /* a lift says its figure in your unit, as it always has: the round one a lb phone is shown, not the kg converted */
     if (BD_LIFTID[b.id]) BD_LIFT.forEach(function (L) { var li = L.ids.indexOf(b.id); if (li >= 0) o.gl = String(S.unit === 'lb' ? L.lb[li] : L.kg[li]); }); }
+  /* a hidden badge is not a rung on a tier ladder: whatever a tier gave it is taken back and its own look is put on */
+  if (BD_HID[b.id]) { var H = BD_HID[b.id]; delete o.__r; o.sh = H.sh; o.pt = 'h_' + b.id; o.c = H.c; o.fx = H.fx; o.gl = H.gl; o.t = H.t; o.sn = 0; o.st = ''; o.sp = null; o.__h = 1; }
   return o;
 }
 /* THE LIVE AWARD'S RENDERER, scene and camera, made once and kept. The
@@ -16431,7 +16531,7 @@ var bdQ = [], bdBusy = false, bd3 = null;
    so a shelf of eighty took seconds to fill on every visit. They are kept
    in IndexedDB, keyed by what they show and by BD_VER — change the coin
    art and bump BD_VER, or every phone keeps the old pictures. */
-var BD_VER = 'd33', bdDbP = null;
+var BD_VER = 'd34', bdDbP = null;
 function bdDb() {
   if (bdDbP) return bdDbP;
   bdDbP = new Promise(function (res) {
@@ -16445,7 +16545,7 @@ function bdDbPut(k, v) { bdDb().then(function (db) { if (db) try { db.transactio
 /* Don't Miss changed its look after phones had saved a picture of it: the suffix is its look's version, so only it is drawn again */
 function bdKey(x) { return x.b.id + (BD_LIFTID[x.b.id] ? ':' + S.unit : '') + (x.b.id === 'dontmiss' ? ':tm6' : '') + (x.b.id === 'unbeat' ? ':g2' : '') + (bdGold(x.b) ? ':g4' : '') + (x.b.r ? ':' + x.b.r : '') + (BD_SPLIT[x.b.id] ? ':md1' : '') + (x.d ? ':' + x.d : ':lock') + (x.b.gl ? ':' + x.b.gl : '') + (x.p && x.b.k === 'month' ? ':' + x.p.join('/') : ''); }
 /* THE SHELF'S PICTURES ARE FILES, made ahead of time with the same code that draws the badge when it is opened (tools/make-badge-stills.py). Drawing 247 of them on each phone, one at a time, left most of the shelf as blank discs for a while, and the blank ones all looked alike until you opened one. A badge with a file shows it at once; one without (a month's medal, which carries its progress) is still drawn live, as it was. */
-var BD_STATIC = /*BD_STATIC*/["abs100","allmus","allmus2","allmus3","allmus4","arm200","atlas","back","bestwk","bk200","cardio100","cardio200","cardio25","cardio400","cardio50","cdh10","cdh25","cdh50","cdh75","cdwk","century","chest200","climb","colossus","d100","d200","d30","dawn","dec31","dl1","dl2","dl3","dl4","dontmiss","drakefire","ds1","ds2","ds3","dsm","dsx","duo1","duo200","duo50","early","early75","ex100","ex15","ex80","explore","fb1","fb2","fb3","fb4","first","forge","formback","friday13","fullbody","goal","hr1000","hr25","hr250","ib1","ib2","ib3","ib4","ice1","ice2","ice3","ice4","ice5","incl10","inclhr","ironwk","koipond","lead1","lead10","lead52","leap","leg200","leviathan","long","lungs","marb1","marb2","marb3","marb4","marb5","mo12","mo18","mo24","mo3","mo6","mon20","newyear","night","oh1","oh2","oh3","oh4","onfire","ouroboros","owl","owl75","pack","phoenix","plan1","plan12","plan26","plan4","plan52","plate200","plate210","plate3","plate4","plateau","post200","pr","pr10","pr100","pr25","pr3","pr50","quad","rep1k","rep2k","rep300","rp100k","rp10k","rp500k","run21","run30","run60","rw1","rw2","rw3","rw4","sands","sets20k","sets30","sets40","sets500","sets5k","setwk100","seven","sh200","sig100","sig200","sig25","sig400","sig50","sq1","sq2","sq3","sq4","sq5","squad","ss1","ss2","ss3","ssm","ssx","st12","st26","st4","st52","stair10","stairhr","stormc","summit","tgt1","tgt12","tgt26","tgt4","tgtall","ton10","ton15","ton20","ton25","twice","unbeat","v100k","v10m","v1m","v500k","v5m","vein","wayf","week","winter","wkend","wkvol","wo10","wo100","wo150","wo200","wo25","wo250","wo300","wo365","wo50","wo500","wo75","wu1","wu2","wu3","wum","wux","year","zero","zodiac"]/*END*/, bdStaticSet = null;
+var BD_STATIC = /*BD_STATIC*/["abs100","allmus","allmus2","allmus3","allmus4","arm200","atlas","back","bestwk","bk200","cardio100","cardio200","cardio25","cardio400","cardio50","cdh10","cdh25","cdh50","cdh75","cdwk","century","chest200","climb","clockwork","colossus","d100","d200","d30","dawn","dec31","dl1","dl2","dl3","dl4","dontmiss","drakefire","ds1","ds2","ds3","dsm","dsx","duo1","duo200","duo50","early","early75","easter","eleven","ex100","ex15","ex80","explore","fb1","fb2","fb3","fb4","first","five5","forge","formback","friday13","fullbody","goal","halloween","hr1000","hr25","hr250","ib1","ib2","ib3","ib4","ice1","ice2","ice3","ice4","ice5","incl10","inclhr","ironwk","koipond","lead1","lead10","lead52","leap","leg200","leviathan","long","lucky7","lunar","lungs","marathon","marb1","marb2","marb3","marb4","marb5","mirror","mo12","mo18","mo24","mo3","mo6","mon20","newyear","night","nyday","nyeve","oh1","oh2","oh3","oh4","onfire","ouroboros","owl","owl75","pack","phoenix","piday","plan1","plan12","plan26","plan4","plan52","plate200","plate210","plate3","plate4","plateau","post200","pr","pr10","pr100","pr25","pr3","pr50","quad","rep1k","rep2k","rep300","rp100k","rp10k","rp500k","run21","run30","run60","rw1","rw2","rw3","rw4","sands","sets20k","sets30","sets40","sets500","sets5k","setwk100","seven","sh200","sig100","sig200","sig25","sig400","sig50","sq1","sq2","sq3","sq4","sq5","squad","ss1","ss2","ss3","ssm","ssx","st12","st26","st4","st52","stair10","stairhr","stormc","stpat","summit","tgt1","tgt12","tgt26","tgt4","tgtall","ton10","ton15","ton20","ton25","twice","unbeat","v100k","v10m","v1m","v500k","v5m","valentine","vein","wayf","week","winter","witching","wkend","wkvol","wo10","wo100","wo150","wo200","wo25","wo250","wo300","wo365","wo50","wo500","wo75","wu1","wu2","wu3","wum","wux","xmas","year","zero","zodiac"]/*END*/, bdStaticSet = null;
 function bdStaticUrl(x) {
   if (!bdStaticSet) { bdStaticSet = {}; BD_STATIC.forEach(function (k) { bdStaticSet[k] = 1; }); }
   /* the lift badges say their number in your unit, and the pictures were made in kg: a lb phone draws its own */
@@ -16876,8 +16976,14 @@ function lfBadgeCard() {
         it.appendChild(rm); eg.appendChild(it);
       });
     }
-    var cols = BD_COLL.map(function (c) { var xs = c[3].filter(function (id) { return byId[id]; }).map(function (id) { used[id] = 1; return byId[id]; }); return [c[0], c[1], c[2], xs]; });
-    var left = all.filter(function (x) { return !used[x.b.id]; }); if (left.length) cols.push(['more', 'More', '#94a3b8', left]);
+    /* THE SHELF IS SORTED BY RARITY, not by what the badge is about: every Common with the Commons, every Epic with the Epics, so a rung's colour tells you where to look. Inside a rarity the badges keep the order of their old collections, so the ones that belong together still sit together. */
+    var RAR = ['c', 'u', 'r', 'e', 'l', 'm'], rpos = {};
+    BD_COLL.forEach(function (c, ci) { c[3].forEach(function (id, ii) { if (rpos[id] === undefined) rpos[id] = ci * 1000 + ii; }); });
+    var rp = function (x) { return rpos[x.b.id] === undefined ? 99999 : rpos[x.b.id]; };
+    var cols = RAR.map(function (r) { return [r, BD_RT[r].n, BD_RT[r].c, all.filter(function (x) { return x.b.r === r; }).sort(function (a, b2) { return rp(a) - rp(b2); })]; });
+    /* THE HIDDEN ONES SIT LAST, and until one is earned its slot says nothing: no name, no hint, no figure. */
+    var hid = all.filter(function (x) { return x.b.r === 'h'; }); if (hid.length) cols.push(['hid', BD_RT.h.n, BD_RT.h.c, hid]);
+    var left = all.filter(function (x) { return RAR.indexOf(x.b.r) < 0 && x.b.r !== 'h'; }); if (left.length) cols.push(['more', 'More', '#94a3b8', left]);
     var shutMap = lfBcolShut(), only = lfOnlyGet();
     cols.forEach(function (c) {
       var xs = only ? c[3].filter(function (x) { return x.d; }) : c[3];
@@ -16896,6 +17002,11 @@ function lfBadgeCard() {
   });
 }
 function lfBadgeItem(x) {
+  if (!x.d && x.b.r === 'h') {
+    var hq = el('<div class="lf-bdi is-hid"><button type="button" class="lf-hidq" aria-label="A hidden badge, not earned yet">?</button><b>???</b><span>Hidden</span></div>');
+    $('button', hq).addEventListener('click', function () { lfToast('Hidden. Keep showing up.'); });
+    return hq;
+  }
   {
       var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = x.b.r;
       if (!x.d && x.p && x.p[1] > 1) {

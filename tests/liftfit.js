@@ -524,11 +524,12 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.click('#lfBadges'); await settle(p);
     const st = () => p.evaluate(() => [...[...document.querySelectorAll('.lf-sheet')].pop().querySelectorAll('.lf-bcol')].map((h) => ({ k: h.dataset.col, open: h.querySelector('.lf-bcol-b').getAttribute('aria-expanded') === 'true', shown: !document.getElementById('lfBg' + h.dataset.col).hidden })));
     const a0 = await st();
-    ok('every collection on the badge shelf is open when you first see it, and its badges are showing', a0.length >= 10 && a0.every((x) => x.open && x.shown), a0.filter((x) => !x.open || !x.shown));
-    await p.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.lf-bcol[data-col="vol"] .lf-bcol-b').click()); await p.waitForTimeout(200);
+    ok('every collection on the badge shelf is open when you first see it, and its badges are showing', a0.length >= 6 && a0.every((x) => x.open && x.shown), a0.filter((x) => !x.open || !x.shown));
+    ok('the shelf is sorted by rarity, Common first and Mythic last, one section for each', a0.slice(0, 6).map((x) => x.k).join() === 'c,u,r,e,l,m', a0.map((x) => x.k));
+    await p.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.lf-bcol[data-col="e"] .lf-bcol-b').click()); await p.waitForTimeout(200);
     const a1 = await st();
-    ok('putting one away shuts just that one', a1.filter((x) => !x.open).map((x) => x.k).join() === 'vol' && a1.filter((x) => x.open).length === a0.length - 1, a1.filter((x) => !x.open));
-    ok('and it stays put away across a reload, while the rest are still open', await (async () => { await p.reload(); await p.waitForTimeout(700); await p.click('.lf-bar [data-v="you"]'); await settle(p); await p.click('#lfBadges'); await settle(p); const a2 = await st(); return a2.filter((x) => !x.open).map((x) => x.k).join() === 'vol'; })());
+    ok('putting one away shuts just that one', a1.filter((x) => !x.open).map((x) => x.k).join() === 'e' && a1.filter((x) => x.open).length === a0.length - 1, a1.filter((x) => !x.open));
+    ok('and it stays put away across a reload, while the rest are still open', await (async () => { await p.reload(); await p.waitForTimeout(700); await p.click('.lf-bar [data-v="you"]'); await settle(p); await p.click('#lfBadges'); await settle(p); const a2 = await st(); return a2.filter((x) => !x.open).map((x) => x.k).join() === 'e'; })());
     await o.c.close();
   }
 
@@ -1254,6 +1255,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await fr.page.waitForTimeout(250);
     const early = await fr.page.evaluate(() => { const j = document.querySelector('.fr-lv-join'); return { hidden: j.hidden || getComputedStyle(j).display === 'none' || +getComputedStyle(j).opacity < 0.2, sub: document.querySelector('.fr-lv-p').textContent }; });
     ok('the join button is NOT up while their workout is still loading', early.hidden && /Loading/.test(early.sub), early);
+    /* THE SHEET IS A COLUMN: the level emblem once took the class this sheet's root wears, so the root became an inline flex row, the exercises sat beside the title and the join button stood up as a tall pink pill */
+    const col = await fr.page.evaluate(() => { const r = document.querySelector('.fr-lv'), h = r.querySelector('.fr-lv-h'), l = r.querySelector('.fr-lv-list'); const rr = r.getBoundingClientRect(), hh = h.getBoundingClientRect(), ll = l.getBoundingClientRect(); return { disp: getComputedStyle(r).display, below: ll.top >= hh.bottom - 1, full: Math.abs(ll.width - rr.width) < 2, tall: rr.height }; });
+    ok('their workout sheet is one column: the list sits under the title at the full width', col.disp !== 'inline-flex' && col.below && col.full, col);
     await fr.page.waitForFunction(() => document.querySelectorAll('.fr-lv-x').length === 3, null, { timeout: 8000 }).catch(() => {});
     await fr.page.waitForTimeout(500);
     const late = await fr.page.evaluate(() => { const j = document.querySelector('.fr-lv-join'); return { up: !j.hidden && +getComputedStyle(j).opacity > 0.9, label: j.textContent, rows: [...document.querySelectorAll('.fr-lv-x')].map((r) => r.querySelector('.fr-lv-n b').textContent + '|' + r.querySelector('.fr-lv-n span').textContent) }; });
@@ -1660,8 +1664,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const NOWB = new Date('2026-12-15T09:00:00').getTime();
     const day = (n) => new Date(NOWB - n * 864e5).toISOString().slice(0, 10);
     const sess = (n, id, w, vol) => ({ id: 'w' + n + id, d: day(n), s: n + 1, e: n + 2, n: 'Day', x: [{ id: id, n: id, sets: [{ w: w, r: vol || 8 }] }] });
-    const earnedIn = async (wo) => {
+    const earnedIn = async (wo, pre) => {
       const c = await browser.newContext(PHONE);
+      if (pre) await c.addInitScript(pre);
       await c.addInitScript(`(() => { const F = ${NOWB}; const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [F])); } static now() { return F; } }; })();`);
       await c.addInitScript(`try { localStorage.setItem('lift.mode.v1','dark'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: wo, prog: 'ul' }))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1;`);
       await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
@@ -1698,6 +1703,37 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('Back to Form is the old best again within a month of two weeks off', bBf.indexOf('formback') >= 0, bBf);
     ok('and coming back lighter is not it', bBfL.indexOf('formback') < 0, bBfL);
     ok('and a break under two weeks is not a break', bBfS.indexOf('formback') < 0, bBfS);
+    /* THE HIDDEN ONES: each is earned by a date, an hour, a number or a way of lifting, and each has its edge */
+    const at = (d, hh, mm, mins, id, sets) => { const s0 = new Date(d + 'T' + String(hh).padStart(2, '0') + ':' + String(mm || 0).padStart(2, '0') + ':00').getTime(); return { id: 'h' + d + hh + (id || 'x'), d: d, s: s0, e: s0 + (mins || 45) * 60000, n: 'Day', x: [{ id: id || 'bench', n: id || 'bench', sets: sets || [{ w: 60, r: 8 }] }] }; };
+    const hol = await earnedIn([at('2025-10-31', 18), at('2025-11-11', 18), at('2025-12-25', 9), at('2025-12-31', 9), at('2026-01-01', 9), at('2026-02-14', 9), at('2026-02-17', 9), at('2026-03-14', 9), at('2026-03-17', 9), at('2026-04-05', 9), at('2026-05-05', 18)]);
+    ok('every holiday badge is earned by a workout on its day', ['halloween', 'eleven', 'xmas', 'nyeve', 'nyday', 'valentine', 'lunar', 'piday', 'stpat', 'easter'].every((k) => hol.indexOf(k) >= 0), hol);
+    const holNo = await earnedIn([at('2026-05-05', 9), at('2026-06-10', 9), at('2026-04-06', 9), at('2026-02-16', 9)]);
+    ok('and an ordinary day, the day after Easter and the day before Lunar New Year earn none of them', ['halloween', 'eleven', 'xmas', 'nyeve', 'nyday', 'valentine', 'lunar', 'piday', 'stpat', 'easter'].every((k) => holNo.indexOf(k) < 0), holNo);
+    const lunarYears = await earnedIn([at('2027-02-06', 9), at('2030-02-03', 9)]), eas = await earnedIn([at('2027-03-28', 9)]), easNo = await earnedIn([at('2027-04-04', 9)]);
+    ok('Lunar New Year and Easter follow the calendar, year after year', lunarYears.indexOf('lunar') >= 0 && eas.indexOf('easter') >= 0 && easNo.indexOf('easter') < 0, [lunarYears, eas, easNo]);
+    const wit = await earnedIn([at('2026-06-01', 3, 30)]), witNo = await earnedIn([at('2026-06-01', 2, 59), at('2026-06-02', 4, 0)]);
+    ok('Witching Hour is a workout started between 3 and 4 in the morning', wit.indexOf('witching') >= 0 && witNo.indexOf('witching') < 0, [wit, witNo]);
+    const mar = await earnedIn([at('2026-06-01', 7, 0, 151)]), marNo = await earnedIn([at('2026-06-01', 7, 0, 150)]);
+    ok('Marathon Session is a workout that runs past two and a half hours, and not one of exactly that', mar.indexOf('marathon') >= 0 && marNo.indexOf('marathon') < 0, [mar, marNo]);
+    const wk4 = await earnedIn(['2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26'].map((d) => at(d, 7))), wk3 = await earnedIn(['2026-10-05', '2026-10-12', '2026-10-19'].map((d) => at(d, 7))), wkGap = await earnedIn(['2026-10-05', '2026-10-12', '2026-10-26', '2026-11-02'].map((d) => at(d, 7))), wkHr = await earnedIn([at('2026-10-05', 7), at('2026-10-12', 8), at('2026-10-19', 7), at('2026-10-26', 7)]);
+    ok('Clockwork is the same day and the same hour four weeks running', wk4.indexOf('clockwork') >= 0, wk4);
+    ok('and three weeks, a missed week, or a different hour is not it', wk3.indexOf('clockwork') < 0 && wkGap.indexOf('clockwork') < 0 && wkHr.indexOf('clockwork') < 0, [wk3, wkGap, wkHr]);
+    const f5 = await earnedIn([at('2026-06-01', 7, 0, 45, 'bench', [60, 60, 60, 60, 60].map((w) => ({ w: w, r: 5 })))]), f4 = await earnedIn([at('2026-06-01', 7, 0, 45, 'bench', [60, 60, 60, 60].map((w) => ({ w: w, r: 5 })))]), f5m = await earnedIn([at('2026-06-01', 7, 0, 45, 'bench', [60, 62.5, 65, 67.5, 70].map((w) => ({ w: w, r: 5 })))]);
+    ok('Five by Five is five sets of five at one weight on one lift', f5.indexOf('five5') >= 0 && f4.indexOf('five5') < 0 && f5m.indexOf('five5') < 0, [f5, f4, f5m]);
+    const hund = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, d: new Date(Date.UTC(2024, 0, 1) + i * 864e5 * 2).toISOString().slice(0, 10), s: i + 1, e: i + 2, n: 'Day', x: [{ id: 'bench', n: 'bench', sets: [{ w: 60, r: 8 }] }] }));
+    const prPair = (n) => { const ids = Array.from({ length: n }, (_, i) => 'lk' + i), mk = (d, w) => ({ id: 'l' + d, d: d, s: 5, e: 6, n: 'Day', x: ids.map((id) => ({ id: id, n: id, sets: [{ w: w, r: 8 }] })) }); return [mk('2026-05-01', 50), mk('2026-05-08', 60)]; };
+    const l7 = await earnedIn(prPair(7), 'window.__lfPrMin = 0;'), l6 = await earnedIn(prPair(6), 'window.__lfPrMin = 0;');
+    ok('Lucky Seven is seven new bests in one workout, and six is not enough', l7.indexOf('lucky7') >= 0 && l6.indexOf('lucky7') < 0, [l7, l6]);
+    const m111 = await earnedIn(hund(111)), m110 = await earnedIn(hund(110));
+    ok('Mirror is the hundred and eleventh workout, and not the hundred and tenth', m111.indexOf('mirror') >= 0 && m110.indexOf('mirror') < 0, [m111.indexOf('mirror'), m110.indexOf('mirror')]);
+    /* THE SHELF SAYS NOTHING ABOUT THE ONES NOT EARNED */
+    const oh = await open({ wo: [at('2026-06-01', 3, 30)] }), ph = oh.page;
+    await ph.click('.lf-bar [data-v="you"]'); await settle(ph); await ph.click('#lfBadges'); await settle(ph);
+    const hs = await ph.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(), cols = [...sh.querySelectorAll('.lf-bcol')], last = cols[cols.length - 1], g = document.getElementById('lfBg' + last.dataset.col), tiles = [...g.querySelectorAll('.lf-bdi')]; return { k: last.dataset.col, count: last.querySelector('.lf-num').textContent, names: tiles.map((q) => q.querySelector('b').textContent), hid: tiles.filter((q) => q.classList.contains('is-hid')).length, text: sh.textContent }; });
+    ok('the Hidden section is the last on the shelf and counts what is earned out of all of them', hs.k === 'hid' && hs.count === '1 / 16', hs);
+    ok('one is earned and named, and the other fifteen are slots that say ???', hs.names.indexOf('Witching Hour') >= 0 && hs.hid === 15 && hs.names.filter((n) => n === '???').length === 15, hs.names);
+    ok('and nothing on the shelf names or hints at a hidden badge that is not earned', ['Marathon Session', 'Lucky Seven', 'Clockwork', 'Five by Five', 'Pi Day', 'Mirror', 'Eleven Eleven', 'Easter Sunday', 'Halloween', 'Christmas Day', 'Lunar New Year', "Valentine's Day", "St Patrick's Day", "New Year's Day", "New Year's Eve"].every((n) => hs.text.indexOf(n) < 0), hs.text.slice(-300));
+    await oh.c.close();
     /* THE TIERS, read off the app: every badge has one, the examples sit where the difficulty puts them, the retired are gone, and only a mythic moves */
     const c2 = await browser.newContext(PHONE);
     await c2.addInitScript(`try { localStorage.setItem('lift.mode.v1','dark'); localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1;`);
@@ -1707,7 +1743,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await pt.goto(`${BASE}/lift/`); await pt.waitForTimeout(700);
     const tiers = await pt.evaluate(() => {
       const l = window.__nb.lfBadges(), L = l.list || l, t = {}, bad = [], ret = [];
-      L.forEach((x) => { t[x.b.id] = x.b.r; if (['c', 'u', 'r', 'e', 'l', 'm'].indexOf(x.b.r) < 0) bad.push(x.b.id); if (window.__nb.BD_RET[x.b.id]) ret.push(x.b.id); });
+      L.forEach((x) => { t[x.b.id] = x.b.r; if (['c', 'u', 'r', 'e', 'l', 'm', 'h'].indexOf(x.b.r) < 0) bad.push(x.b.id); if (window.__nb.BD_RET[x.b.id]) ret.push(x.b.id); });
       const anim = L.filter((x) => x.b.r !== 'm' && x.b.r).map((x) => { const b = window.__nb.lfCoinBtn(Object.assign({}, x, { d: '2026-12-01' }), 76); return b.className.indexOf('is-fx') >= 0 || b.className.indexOf('is-t') >= 0; });
       const my = L.filter((x) => x.b.r === 'm').map((x) => { const b = window.__nb.lfCoinBtn(Object.assign({}, x, { d: '2026-12-01' }), 76); return b.className.indexOf('rar-m') >= 0; });
       return { t: t, bad: bad, ret: ret, n: L.length, anim: anim.some(Boolean), animN: anim.length, mythN: my.length, mythOk: my.every(Boolean), counts: ['c', 'u', 'r', 'e', 'l', 'm'].map((k) => L.filter((x) => x.b.r === k).length) };
@@ -1728,7 +1764,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const hexRgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return 'rgb(' + (n >> 16 & 255) + ', ' + (n >> 8 & 255) + ', ' + (n & 255) + ')'; };
     const lumN = (rgb) => { const m = rgb.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; };
     const crN = (a, b) => { const x = lumN(a), y = lumN(b), hi = Math.max(x, y), lo = Math.min(x, y); return (hi + .05) / (lo + .05); };
-    const WANT = { dark: { c: '#c9ced8', u: '#5ff0a0', r: '#6db4ff', e: '#b99cff', l: '#ffc94a', m: '#ff7ab8' }, light: { c: '#555d6b', u: '#0b7a43', r: '#1a62c4', e: '#5b3fd6', l: '#8f5b00', m: '#c21c5f' } };
+    const WANT = { dark: { c: '#c9ced8', u: '#5ff0a0', r: '#6db4ff', e: '#b99cff', l: '#ffc94a', m: '#ff7ab8', h: '#e879f9' }, light: { c: '#555d6b', u: '#0b7a43', r: '#1a62c4', e: '#5b3fd6', l: '#8f5b00', m: '#c21c5f', h: '#a21caf' } };
     const readNames = async (mode) => {
       const c = await browser.newContext(Object.assign({}, PHONE, { colorScheme: mode }));
       await c.addInitScript(`(() => { const F = ${NOWN}; const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [F])); } static now() { return F; } }; })();`);
@@ -1778,7 +1814,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await c.addInitScript(`try { localStorage.setItem('lift.mode.v1','dark'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); ${o.fr ? "localStorage.setItem('lift.fr.v1', " + JSON.stringify(JSON.stringify(o.fr)) + ');' : ''} } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1; ${o.noPrMin ? '' : 'window.__lfPrMin = 0;'}`);
       await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
       const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e)));
-      await pg.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__xp={lfXp:lfXp,lfLvCum:lfLvCum,lfLvOf:lfLvOf,frStats:frStats,lfEm:lfEm};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      await pg.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); tx = tx.replace('var LV_ON = false;', 'var LV_ON = true;'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__xp={lfXp:lfXp,lfLvCum:lfLvCum,lfLvOf:lfLvOf,frStats:frStats,lfEm:lfEm};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
       await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(o.wait || 900);
       return { c, pg };
     };
@@ -1843,13 +1879,25 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const upB = await mU.pg.evaluate(() => { const b = document.querySelector('.lf-wkdone'); return { t: b ? b.textContent : '', lvs: JSON.parse(localStorage.getItem('lift.v1')).lvs, lv: window.__xp.lfXp().lv }; });
     ok('a level gained is one banner, naming the level', /^.*Level \d+/.test(upB.t) && upB.lvs === upB.lv && upB.lv > 1, upB);
     await mU.c.close();
+    /* SWITCHED OFF: the app as shipped draws no level, sends none and announces none; the switch is one flag and every level rule above still runs behind it */
+    {
+      const cO = await browser.newContext(PHONE), pO = await cO.newPage(); pO.on('pageerror', (e) => errors.push(String(e)));
+      const sent = [];
+      await cO.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: big.wo, fx: big.fx, lvs: 1 }))}); } catch (e) {}`);
+      await cO.route('https://sched.nikorapullin.workers.dev/**', (r) => { sent.push(r.request().postData() || ''); r.fulfill({ status: 503, body: '{}' }); });
+      await pO.goto(`${BASE}/lift/`); await pO.waitForTimeout(2200);
+      const off = await pO.evaluate(() => ({ card: !!document.querySelector('#lfLvCard'), banner: !!document.querySelector('.lf-wkdone'), lvs: JSON.parse(localStorage.getItem('lift.v1')).lvs }));
+      ok('with levels switched off Home has no level strip and no level-up banner', !off.card && !off.banner, off);
+      ok('and no level or boost is sent to friends', sent.every((t) => !/"xl":[1-9]|"xm":[1-9]|"xr":[1-9]/.test(t)), sent.slice(0, 2));
+      await cO.close();
+    }
     /* friends: the level beside the name, on the board and on their page; an old record with none draws none */
     const dstr = (pat) => pat.repeat(30).slice(0, 30);
     const fr = (code, n, xl, xf, xr, xm) => ({ c: code, n: n, at: NOWL, s: Object.assign({ wo30: 12, sets30: 140, pr30: 3, wk: 3, goal: 4, streak: 5, ow: 0, d: dstr('11011'), last: '2026-12-14', w7: [3, 0, 4, 0, 5, 0, 0], mu: [], r7: [30, 0, 40, 0, 50, 0, 0], v8: [20000, 24000, 18000, 26000, 30000, 25000, 28000, 31000], sk: [], bg: [], wl: [], ac: '#a259ff', ink: '#ffffff' }, xl ? Object.assign({ xl: xl, xf: xf }, xr ? { xr: xr, xm: xm } : {}) : {}) });
     const frs = { on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'You', list: [fr('MAYA2345', 'Maya', 34, 84, 3, 245), fr('SAMX2345', 'Sam', 0, 0), fr('ALEX2345', 'Alex', 12, 40, 5, 300)] };
     const mF = await openLv({ wo: big.wo, fx: big.fx, fr: frs, wait: 900 });
     await mF.pg.evaluate(() => document.querySelector('.lf-bar [data-v="fr"]').click()); await mF.pg.waitForTimeout(1500);
-    const board = await mF.pg.evaluate(() => { const g = (n) => { const r = [...document.querySelectorAll('.fr-row')].filter((x) => x.dataset.n === n)[0]; return r ? { has: !!r.querySelector('.fr-lv svg'), t: r.querySelector('.fr-lv text') ? r.querySelector('.fr-lv text').textContent : '', roll: r.querySelector('.fr-roll') ? r.querySelector('.fr-roll').textContent : '', rc: r.querySelector('.fr-roll') ? r.querySelector('.fr-roll').className : '', anim: r.querySelector('.fr-roll') ? getComputedStyle(r.querySelector('.fr-roll'), '::before').animationName : '', box: r.querySelector('.fr-roll') ? (() => { const b = r.querySelector('.fr-roll').getBoundingClientRect(); return [b.x - 14, b.y - 12, b.width + 28, b.height + 24]; })() : null } : null; }; return { maya: g('Maya'), sam: g('Sam'), alex: g('Alex'), me: g('You'), xr: window.__xp.frStats().xr, fw: window.__xp.lfXp().fw, xm: window.__xp.frStats().xm, mult: window.__xp.lfXp().mult, mine: window.__xp.lfXp().lv, st: window.__xp.frStats().xl }; });
+    const board = await mF.pg.evaluate(() => { const g = (n) => { const r = [...document.querySelectorAll('.fr-row')].filter((x) => x.dataset.n === n)[0]; return r ? { has: !!r.querySelector('.fr-em svg'), t: r.querySelector('.fr-em text') ? r.querySelector('.fr-em text').textContent : '', roll: r.querySelector('.fr-roll') ? r.querySelector('.fr-roll').textContent : '', rc: r.querySelector('.fr-roll') ? r.querySelector('.fr-roll').className : '', anim: r.querySelector('.fr-roll') ? getComputedStyle(r.querySelector('.fr-roll'), '::before').animationName : '', box: r.querySelector('.fr-roll') ? (() => { const b = r.querySelector('.fr-roll').getBoundingClientRect(); return [b.x - 14, b.y - 12, b.width + 28, b.height + 24]; })() : null } : null; }; return { maya: g('Maya'), sam: g('Sam'), alex: g('Alex'), me: g('You'), xr: window.__xp.frStats().xr, fw: window.__xp.lfXp().fw, xm: window.__xp.frStats().xm, mult: window.__xp.lfXp().mult, mine: window.__xp.lfXp().lv, st: window.__xp.frStats().xl }; });
     ok('a friend\'s level shows beside their name on the board, and a record with no level shows none', !!board.maya && board.maya.has && board.maya.t === '34' && !!board.sam && !board.sam.has, board);
     const glowOf = await mF.pg.evaluate(() => { const o = {}; [1, 5, 10, 20, 40, 70].forEach((n) => { const d = document.createElement('div'); d.innerHTML = window.__xp.lfEm(n, 40); o[n] = getComputedStyle(d.firstChild).filter || ''; d.firstChild.getAttribute('style'); o[n] = d.firstChild.getAttribute('style') || ''; }); return o; });
     ok('the three top tiers glow in their own colour and the lower three do not', !/drop-shadow/.test(glowOf[1] + glowOf[5] + glowOf[10]) && /drop-shadow/.test(glowOf[20]) && /drop-shadow/.test(glowOf[40]) && /drop-shadow/.test(glowOf[70]) && glowOf[20] !== glowOf[40] && glowOf[40] !== glowOf[70], glowOf);
