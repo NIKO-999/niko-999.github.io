@@ -88,6 +88,18 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const { c, page } = await ctx();
     ok('a first open draws Today, the four meals, the water and exercise', await page.locator('#fuToday').isVisible() && await page.locator('[data-meal]').count() === 4 && await page.locator('#fuWater').count() === 1 && await page.locator('#fuExercise').count() === 1);
     ok('the meals are breakfast, lunch, dinner and snacks, in that order, under Meals', JSON.stringify(await page.$$eval('[data-meal] h2', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Breakfast', 'Lunch', 'Dinner', 'Snacks']) && JSON.stringify(await page.$$eval('#fuToday .fu-sec', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Meals', 'Water and training']));
+    {
+      /* Water and training folds, and the fold is kept across opens */
+      const fb = '#fuToday .fu-fold button';
+      const open0 = await page.$eval(fb, (b) => b.getAttribute('aria-expanded'));
+      await page.click(fb); await page.waitForTimeout(200);
+      const shut = await page.$eval('#fuWT', (x) => x.hidden && !x.getBoundingClientRect().height);
+      await page.reload(); await settle(page);
+      const kept = await page.$eval(fb, (b) => b.getAttribute('aria-expanded')) === 'false' && await page.$eval('#fuWT', (x) => x.hidden);
+      await page.click(fb); await page.waitForTimeout(200);
+      const back = await page.$eval('#fuWater', (x) => x.getBoundingClientRect().height > 0);
+      ok('Water and training is open at first, folds, stays folded across a reload, and opens again', open0 === 'true' && shut && kept && back, { open0, shut, kept, back });
+    }
     ok('with no target yet the card draws no goal of nought', await page.locator('#fuSum .fu-eq').count() === 0);
     ok('the bar is four places and one big Add', JSON.stringify(await page.$$eval('.fu-bar button', (b) => b.map((x) => x.getAttribute('aria-label')))) === JSON.stringify(['Today', 'Calendar', 'Progress', 'You']) && await page.locator('#fuBarAdd').count() === 1);
     ok('the default unit is kcal', /kcal/.test(await txt(page, '.fu-ring small')));
