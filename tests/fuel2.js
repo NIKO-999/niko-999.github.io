@@ -553,6 +553,36 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const q2 = await nOf(page, 'd');
       await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
       ok('the + beside a food logs it there and then, with undo, and the sheet stays up', rowBtns.length > 0 && rowBtns.every((r) => r[0] === 2 && !r[1]) && q1 === q0 + 1 && still && done && q2 === q0, { rowBtns, q0, q1, still, done, q2 });
+      /* found with a search, the + logs it and the search empties back to Recent */
+      await page.click('[data-meal="d"] .fu-add'); await page.waitForTimeout(450);
+      await page.fill('#fuQ', 'banana'); await page.waitForTimeout(200);
+      await page.click('#fuLocal .fu-qadd'); await page.waitForTimeout(350);
+      const qv = await page.inputValue('#fuQ'), caps = await page.$$eval('#fuAddBody .fu-cap', (x) => x.map((y) => y.textContent));
+      await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
+      ok('a + on a search result empties the search and goes back to Recent', qv === '' && caps.includes('Recent') && !caps.includes('On this phone'), { qv, caps });
+      /* a logged food swipes away, either way, with undo, and the list stays up */
+      /* the last toast sits right over the bottom row, so it goes first */
+      await page.evaluate(() => document.getElementById('fuToast').classList.remove('is-up')); await page.waitForTimeout(300);
+      const s0 = await nOf(page, 'd');
+      await page.click('[data-meal="d"] .fu-mfd'); await page.waitForTimeout(450);
+      const box = await page.$eval('#fuMealList .fu-ent', (x) => { const b = x.getBoundingClientRect(); return [b.left + b.width - 40, b.top + b.height / 2]; });
+      await page.mouse.move(box[0], box[1]); await page.mouse.down();
+      for (let i = 1; i <= 10; i++) { await page.mouse.move(box[0] - i * 22, box[1]); await page.waitForTimeout(16); }
+      await page.mouse.up(); await page.waitForTimeout(1000);
+      const s1 = await nOf(page, 'd'), up = await page.locator('#fuMealList').count(), food = await page.locator('#fuFood').count();
+      await page.click('#fuToast button'); await page.waitForTimeout(400);
+      const s2 = await nOf(page, 'd');
+      /* and swiped the other way it goes for good, which also puts the day
+         back the way the later checks expect it */
+      await page.evaluate(() => document.getElementById('fuToast').classList.remove('is-up')); await page.waitForTimeout(300);
+      const box2 = await page.$eval('#fuMealList .fu-ent', (x) => { const b = x.getBoundingClientRect(); return [b.left + 40, b.top + b.height / 2]; });
+      await page.mouse.move(box2[0], box2[1]); await page.mouse.down();
+      for (let i = 1; i <= 10; i++) { await page.mouse.move(box2[0] + i * 22, box2[1]); await page.waitForTimeout(16); }
+      await page.mouse.up(); await page.waitForTimeout(800);
+      const s3 = await nOf(page, 'd');
+      await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
+      ok('a swipe the other way removes it too', s3 === s0 - 1, { s0, s3 });
+      ok('a swipe removes a logged food, opens nothing, keeps the list up, and Undo brings it back', s1 === s0 - 1 && up === 1 && food === 0 && s2 === s0, { s0, s1, up, food, s2 });
     }
     await page.click('.fu-bar [data-v="cal"]'); await settle(page);
     await page.click('#fuCalMode button[data-v="rev"]'); await settle(page);

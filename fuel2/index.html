@@ -179,6 +179,17 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-mlist { padding: 2px 14px; }
 .fu-mlist .fu-row.fu-ent { border-top: 1px solid var(--line); }
 .fu-mlist .fu-row.fu-ent:first-child { border-top: 0; }
+/* a swiped row: the red slides in behind it from whichever side it leaves */
+.fu-mlist, #fuAddBody .fu-list { overflow: hidden; }
+.fu-sws.is-sw { position: relative; touch-action: pan-y; }
+.fu-sws.is-sw::after { content: 'Remove'; position: absolute; top: 4px; bottom: 4px; right: calc(100% + 10px); width: 120px; border-radius: 12px; display: flex; align-items: center; justify-content: flex-end; padding-right: 16px; font-size: 13px; font-weight: 700; color: #fff; background: #ff453a; opacity: var(--sw, 0); pointer-events: none; }
+.fu-sws.is-sw.to-l::after { right: auto; left: calc(100% + 10px); justify-content: flex-start; padding: 0 0 0 16px; }
+.fu-sws.is-drag { transition: none; }
+.fu-sws.is-back { transition: transform .26s cubic-bezier(.3, 1.4, .5, 1); }
+.fu-sws.is-gone { pointer-events: none; animation: fu-swgone .3s ease-in forwards; }
+.fu-sws.is-gone::after { opacity: 0; }
+@keyframes fu-swgone { 0% { max-height: var(--h); } 60% { transform: translateX(var(--to)); opacity: 0; max-height: var(--h); } 100% { transform: translateX(var(--to)); opacity: 0; max-height: 0; min-height: 0; padding: 0; } }
+@media (prefers-reduced-motion: reduce) { .fu-sws.is-gone { animation-duration: .01s; } .fu-sws.is-back { transition: none; } }
 .fu-mlft { display: flex; gap: 10px; width: 100%; align-items: center; }
 .fu-mlft .fu-btn { flex: 1; margin: 0; }
 .fu-mli { position: relative; width: 38px; height: 38px; flex: none; border-radius: 50%; background: var(--card2); color: var(--ink); display: grid; place-items: center; }
@@ -279,6 +290,10 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 /* ── sheets: built and removed, never hidden ── */
 .fu-scrim { position: fixed; inset: 0; background: var(--shade); opacity: 0; transition: opacity .3s; z-index: 50; }
 .fu-scrim.is-up { opacity: 1; }
+.fu-scrim.is-now, .fu-sheet.is-now { transition: none; }
+.fu-sheet.is-swap > .fu-sh-bd, .fu-sheet.is-swap > .fu-sh-hd, .fu-sheet.is-swap > .fu-sh-ft { animation: fu-swapin .22s ease both; }
+@keyframes fu-swapin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fu-sheet.is-swap > * { animation: none; } }
 .fu-sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: calc(100% - var(--safe-t) - 24px); background: var(--sheet); border-radius: 28px 28px 0 0; z-index: 51; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .34s var(--ease); max-width: 640px; margin: 0 auto; }
 .fu-sheet.is-full { height: calc(100% - var(--safe-t) - 24px); }
 .fu-sheet.is-up { transform: none; }
@@ -890,22 +905,47 @@ function fuSheet(o) {
   if (o.body) bd.appendChild(o.body);
   var ft = null;
   if (o.foot) { ft = el('<div class="fu-sh-ft"></div>'); o.foot.forEach(function (n) { ft.appendChild(n); }); sh.appendChild(ft); }
-  if (!stack.length) sheetY = window.scrollY;
+  /* A HAND-OFF IS NOT A CLOSE AND AN OPEN: the sheet before it went
+     without a sound, so this one is already up, its shade already down,
+     and only what is in it fades in. Without that a food chosen from the
+     list was one sheet sliding down while the next slid up through it */
+  var swap = fuSwapNext; fuSwapNext = false;
+  if (!stack.length && !swap) sheetY = window.scrollY;
+  if (swap) { scrim.classList.add('is-up', 'is-now'); sh.classList.add('is-up', 'is-now', 'is-swap'); }
   document.body.appendChild(scrim); document.body.appendChild(sh);
   var gone = false;
   var api = { el: sh, body: bd, foot: ft,
-    close: function () {
+    close: function (quiet) {
       if (gone) return; gone = true;
-      sh.classList.remove('is-up'); scrim.classList.remove('is-up');
       var i = stack.indexOf(api); if (i >= 0) stack.splice(i, 1);
       if (o.onClose) o.onClose();
+      if (quiet === true) { sh.remove(); scrim.remove(); return; }
+      sh.classList.remove('is-up', 'is-now'); scrim.classList.remove('is-up', 'is-now');
       if (!stack.length) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); window.scrollTo(0, sheetY); }
       setTimeout(function () { sh.remove(); scrim.remove(); }, 340);
     } };
   stack.push(api);
   scrim.addEventListener('click', function () { api.close(); });
-  requestAnimationFrame(function () { requestAnimationFrame(function () { scrim.classList.add('is-up'); sh.classList.add('is-up'); }); });
+  if (!swap) requestAnimationFrame(function () { requestAnimationFrame(function () { scrim.classList.add('is-up'); sh.classList.add('is-up'); }); });
+  else setTimeout(function () { sh.classList.remove('is-now'); scrim.classList.remove('is-now'); }, 260);
   return api;
+}
+/* close one sheet and open the next in its place */
+var fuSwapNext = false;
+function fuSwap(from, open) {
+  /* the new sheet starts at the old one's height and glides to its own, so
+     a full list giving way to a short form is one motion, not a snap */
+  var h0 = from.el.getBoundingClientRect().height;
+  fuSwapNext = true; from.close(true); var r = open(); fuSwapNext = false;
+  if (r && r.el) {
+    var el2 = r.el, h1 = el2.getBoundingClientRect().height;
+    if (Math.abs(h1 - h0) > 2 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      el2.style.height = h0 + 'px'; el2.getBoundingClientRect();
+      el2.style.transition = 'height .3s cubic-bezier(.2, .8, .2, 1)'; el2.style.height = h1 + 'px';
+      setTimeout(function () { el2.style.height = ''; el2.style.transition = ''; }, 320);
+    }
+  }
+  return r;
 }
 function fuCloseAll() { stack.slice().forEach(function (s) { s.close(); }); }
 function fuAsk(title, text, yes, onYes) {
@@ -1234,7 +1274,15 @@ function fuMealList(m, k) {
         if (!editing) {
           /* the list goes first, so the food sheet is never stacked on a
              list it would leave out of date */
-          r = fuEntRow(x, k); r.addEventListener('click', function () { sh.close(); }, true);
+          /* the swipe is wired first, so the tap that ends a drag is eaten
+             before anything else on the row hears it */
+          r = fuEntRow(x, k);
+          fuSwipe(r, function () {
+            var d = fuDayW(k), i = d.e.indexOf(x); if (i < 0) return;
+            d.e.splice(i, 1); fuTidy(k); fuSave(); fuRender();
+            fuToast('Removed ' + x.fd.n, function () { fuDayW(k).e.splice(i, 0, x); fuSave(); fuRender(); });
+          });
+          r.addEventListener('click', function () { sh.close(); }, true);
         } else {
           /* in Edit a row is picked rather than opened */
           var mm = fuEntMac(x);
@@ -1315,6 +1363,37 @@ function fuCopyMeal(m, k) {
   }
   sh = fuSheet({ title: 'Copy ' + m[1].toLowerCase() + ' from', body: b, id: 'fuCopy' });
 }
+/* SWIPE TO REMOVE, as Lift takes a set out: drag a row sideways, either
+   way, past a third of its width and it goes, with Undo. A drag that is
+   more up than across is a scroll and is left alone, and the tap that
+   ends a drag never opens the row */
+function fuSwipe(row, take) {
+  var x0 = 0, y0 = 0, dx = 0, on = false, dead = false, pid = null;
+  row.classList.add('fu-sws', 'is-sw');
+  row.addEventListener('pointerdown', function (ev) { if (ev.button > 0) return; x0 = ev.clientX; y0 = ev.clientY; dx = 0; on = false; dead = false; pid = ev.pointerId; });
+  row.addEventListener('pointermove', function (ev) {
+    if (pid !== ev.pointerId || dead) return;
+    var mx = ev.clientX - x0, my = ev.clientY - y0;
+    if (!on) {
+      if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { dead = true; return; }
+      if (Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my) * 1.4) { on = true; row.classList.add('is-drag'); try { row.setPointerCapture(ev.pointerId); } catch (e) {} } else return;
+    }
+    dx = mx; row.style.transform = 'translateX(' + dx + 'px)';
+    row.style.setProperty('--sw', Math.min(1, Math.abs(dx) / 110).toFixed(3));
+    row.classList.toggle('to-l', dx < 0);
+  });
+  function end(ev) {
+    if (pid !== ev.pointerId) return; pid = null;
+    if (!on) return; on = false; row.classList.remove('is-drag');
+    if (Math.abs(dx) > Math.min(110, row.offsetWidth * .32)) {
+      row.style.setProperty('--h', row.offsetHeight + 'px'); row.style.setProperty('--to', (dx < 0 ? -1 : 1) * 110 + '%');
+      row.classList.add('is-gone');
+      setTimeout(take, 300);
+    } else { row.classList.add('is-back'); row.style.transform = ''; row.style.removeProperty('--sw'); setTimeout(function () { row.classList.remove('is-back'); }, 260); }
+  }
+  row.addEventListener('pointerup', end); row.addEventListener('pointercancel', end);
+  row.addEventListener('click', function (ev) { if (Math.abs(dx) > 8) { ev.stopImmediatePropagation(); ev.preventDefault(); dx = 0; } }, true);
+}
 function fuEntRow(x, k) {
   var m = fuEntMac(x);
   var r = el('<button type="button" class="fu-row fu-ent" data-id="' + esc(x.id) + '"><div class="fu-t"><b></b><small class="fu-num"></small></div><div class="fu-k fu-num"></div></button>');
@@ -1383,7 +1462,7 @@ function fuFoodRow(fd, onPick, onQuick) {
   $('.fu-row', w).addEventListener('click', function () { onPick(fd); });
   var qb = $('.fu-qadd', w);
   qb.setAttribute('aria-label', 'Log ' + fd.n + ', ' + fuAmt(x));
-  if (onQuick) qb.addEventListener('click', function () { onQuick(fd, a); qb.innerHTML = IC.check; qb.classList.add('is-done'); setTimeout(function () { qb.innerHTML = IC.plus; qb.classList.remove('is-done'); }, 1200); });
+  if (onQuick) qb.addEventListener('click', function () { onQuick(fd, a); });
   else qb.addEventListener('click', function () { onPick(fd); });
   return w;
 }
@@ -1404,23 +1483,39 @@ function fuAddSheet(meal, k) {
   b.appendChild(sb);
   var two = el('<div class="fu-two"><button type="button" id="fuAddScan">' + IC.scan + 'Scan barcode</button><button type="button" id="fuAddOwn">' + IC.pen + 'Enter macros</button></div>');
   $('#fuAddScan', two).addEventListener('click', function () { sh.close(); fuScan(meal, k); });
-  $('#fuAddOwn', two).addEventListener('click', function () { sh.close(); fuOwnSheet(meal, k); });
+  $('#fuAddOwn', two).addEventListener('click', function () { fuSwap(sh, function () { return fuOwnSheet(meal, k); }); });
   b.appendChild(two);
   var res = el('<div id="fuRes"></div>'); b.appendChild(res);
   var inp = $('input', sb);
   /* the food opens on its own, never stacked over this sheet */
-  function pick(fd) { sh.close(); fuFoodSheet(fd, { meal: meal, day: k }); }
+  function pick(fd) { fuSwap(sh, function () { return fuFoodSheet(fd, { meal: meal, day: k }); }); }
   /* the + logs it there and then, and the sheet stays up for the next one */
   function quick(fd, a) {
     var x = { id: fuId(), m: meal, fd: fd, sn: a.sn, sm: a.sm, q: a.q, t: Date.now() };
     fuDayW(k).e.push(x); fuRemember(fd); fuSave(); fuRender();
+    /* FOUND IT, SO THE SEARCH IS DONE: the box empties, the keyboard goes,
+       and the list is back to what you log most, with this one at the top
+       wearing a tick */
+    if (inp.value) { inp.value = ''; offQ = ''; offRes = null; offState = ''; inp.blur(); }
+    paint(); if (b.parentNode) b.parentNode.scrollTop = 0;
+    var hit = $('#fuRecent .fu-qadd');
+    if (hit) { hit.innerHTML = IC.check; hit.classList.add('is-done'); setTimeout(function () { if (hit.isConnected) { hit.innerHTML = IC.plus; hit.classList.remove('is-done'); } }, 1200); }
     fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase(), function () { var dd = fuDayW(k), i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(k); fuSave(); fuRender(); });
   }
-  function section(title, list, id) {
+  function section(title, list, id, drop) {
     if (!list.length) return;
     res.appendChild(el('<div class="fu-cap">' + esc(title) + '</div>'));
     var l = el('<div class="fu-list"></div>'); if (id) l.id = id;
-    list.forEach(function (fd) { l.appendChild(fuFoodRow(fd, pick, quick)); });
+    list.forEach(function (fd) {
+      var w = fuFoodRow(fd, pick, quick);
+      /* SWIPE A FOOD AWAY: off Recent, or out of the foods you made. It
+         takes nothing off a day you have already logged it on */
+      if (drop) fuSwipe(w, function () {
+        var keep = S[drop].slice(); S[drop] = S[drop].filter(function (x) { return x !== fd; }); fuSave(); paint();
+        fuToast((drop === 'recent' ? 'Took ' + fd.n + ' off Recent' : 'Deleted ' + fd.n), function () { S[drop] = keep; fuSave(); paint(); });
+      });
+      l.appendChild(w);
+    });
     res.appendChild(l);
   }
   /* a saved meal is one press: everything in it lands on this meal, with Undo */
@@ -1428,7 +1523,14 @@ function fuAddSheet(meal, k) {
     if (!list.length) return;
     res.appendChild(el('<div class="fu-cap">Your meals</div>'));
     var l = el('<div class="fu-list" id="fuMeals"></div>');
-    list.forEach(function (ml) { l.appendChild(fuMealRow(ml, function () { sh.close(); fuAddMeal(ml, meal, k); })); });
+    list.forEach(function (ml) {
+      var r = fuMealRow(ml, function () { sh.close(); fuAddMeal(ml, meal, k); });
+      fuSwipe(r, function () {
+        var keep = S.meals.slice(); S.meals = S.meals.filter(function (x) { return x !== ml; }); fuSave(); paint(); fuRender();
+        fuToast('Deleted ' + ml.n, function () { S.meals = keep; fuSave(); paint(); fuRender(); });
+      });
+      l.appendChild(r);
+    });
     res.appendChild(l);
   }
   function paint() {
@@ -1436,8 +1538,8 @@ function fuAddSheet(meal, k) {
     var q = inp.value.trim();
     if (!q) {
       mealSection(S.meals.slice(0, 20));
-      section('Recent', S.recent.slice(0, 12), 'fuRecent');
-      section('Your foods', S.mine.slice(0, 30), 'fuMine');
+      section('Recent', S.recent.slice(0, 12), 'fuRecent', 'recent');
+      section('Your foods', S.mine.slice(0, 30), 'fuMine', 'mine');
       if (!S.recent.length && !S.mine.length) section('Common foods', BASE.slice(0, 12).map(fuBaseFood), 'fuCommon');
       return;
     }
