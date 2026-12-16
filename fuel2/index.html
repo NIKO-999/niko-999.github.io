@@ -301,6 +301,14 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-link { color: var(--log-ink); font-weight: 600; font-size: 13px; min-height: 44px; text-align: left; }
 
 /* ── you ── */
+.fu-tcard { display: block; width: 100%; text-align: left; }
+.fu-tcard .fu-target { margin-top: 4px; }
+.fu-ymenu { padding: 2px 16px; }
+.fu-yrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink); text-align: left; text-decoration: none; }
+.fu-yrow:first-child { border-top: 0; }
+.fu-yrow .fu-yl { flex: 1; }
+.fu-yrow .fu-yv { color: var(--dim); }
+.fu-yrow .fu-ic { width: 16px; height: 16px; color: var(--quiet); }
 .fu-lr { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--line); font-size: 15px; }
 .fu-lr:first-child { border-top: 0; }
 .fu-lr > span { color: var(--dim); }
@@ -1567,11 +1575,64 @@ function fuWeightSheet() {
   });
 }
 
-/* ═══════════ YOU ═══════════ */
+/* ═══════════ YOU ═══════════
+   LIFT'S SHAPE: what you are aiming at, then ONE plain list. The target is
+   a card with its figure on it, and every other thing on this tab is a row
+   that says where it stands and opens a sheet of its own. Nothing on the
+   page itself is a control you could press by accident on the way past,
+   and nothing folds open and shut. */
+var youOpen = null;
+function fuYouSheet(title, id, build) {
+  var b = el('<div></div>'), sh;
+  function paint() { b.textContent = ''; build(b); }
+  paint();
+  sh = fuSheet({ title: title, body: b, id: id, onClose: function () { if (youOpen === paint) youOpen = null; } });
+  youOpen = paint;
+  return sh;
+}
+function fuYouRow(id, label, value, onTap) {
+  var r = el('<button type="button" class="fu-yrow" id="' + id + '"><span class="fu-yl"></span><span class="fu-yv fu-num"></span>' + IC.right + '</button>');
+  $('.fu-yl', r).textContent = label; $('.fu-yv', r).textContent = value || '';
+  r.addEventListener('click', onTap);
+  return r;
+}
 function fuRenderYou() {
   var root = $('#fuYou'); root.textContent = '';
   root.appendChild(el('<h1 class="fu-h1">You</h1>'));
-  root.appendChild(el('<div class="fu-cap">Your target</div>'));
+  /* the target: its figure and its split, the whole card opening the sheet that sets it */
+  var base = fuTarget('0000-00-00'), t0 = fuTarget(tk());
+  var tc = el('<button type="button" class="fu-card fu-tcard" id="fuTargetCard"><div class="fu-lab">Daily target</div><div class="fu-target fu-num"><b></b><span></span></div></button>');
+  if (base) {
+    $('.fu-target b', tc).textContent = fuE(base.k);
+    $('.fu-target span', tc).textContent = fuEU() + (t0 && t0.burn ? ' · ' + fuE(t0.k) + ' today with Lift' : '');
+    tc.appendChild(fuMacBars({ p: base.p, c: base.c, f: base.f }, null));
+  } else {
+    $('.fu-target b', tc).textContent = 'Not set';
+    $('.fu-target span', tc).textContent = '';
+  }
+  tc.addEventListener('click', fuYouTarget);
+  root.appendChild(tc);
+
+  var w = fuWeight(), md = 'light'; try { md = localStorage.getItem(MODEK) || 'light'; } catch (e) {}
+  var menu = el('<div class="fu-card fu-ymenu" id="fuYouMenu"></div>');
+  menu.appendChild(fuYouRow('fuRowW', 'Weight', w ? fuB(w.kg) : 'Log it', fuWeightSheet));
+  menu.appendChild(fuYouRow('fuRowLift', 'Lift', S.lift ? 'Connected' : 'Connect', function () { fuYouSheet('Lift', 'fuYouLift', function (b) { b.appendChild(fuLiftCard()); }); }));
+  if (S.meals.length) menu.appendChild(fuYouRow('fuRowMeals', 'Your meals', String(S.meals.length), function () { fuYouSheet('Your meals', 'fuYouMealsSh', fuYouMeals); }));
+  menu.appendChild(fuYouRow('fuRowUnits', 'Units', [fuEU(), S.un.g, fuWU(), fuBU()].join(' · '), function () { fuYouSheet('Units', 'fuYouUnits', fuYouUnits); }));
+  menu.appendChild(fuYouRow('fuRowWater', 'Water', fuW(S.wa.goal) + ' a day', function () { fuYouSheet('Water', 'fuYouWater', fuYouWater); }));
+  menu.appendChild(fuYouRow('fuRowLook', 'Appearance', md === 'dark' ? 'Dark' : md === 'auto' ? 'Auto' : 'Light', function () { fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }));
+  menu.appendChild(fuYouRow('fuRowData', 'Your data', 'Backup', function () { fuYouSheet('Your data', 'fuYouData', fuYouData); }));
+  /* Absolute and in a new tab, never a relative link in place: a Home Screen
+     app has no back button, so a page opened inside it is a page you cannot
+     leave, and the App Store wrapper sends any other host to Safari. */
+  var pv = el('<a class="fu-yrow" id="fuPriv" href="' + PRIV_URL + '" target="_blank" rel="noopener"><span class="fu-yl">Privacy policy</span><span class="fu-yv"></span>' + IC.right + '</a>');
+  menu.appendChild(pv);
+  root.appendChild(menu);
+  /* a sheet still up over this page is drawn again with it, so a change
+     made inside it shows inside it */
+  if (youOpen) youOpen();
+}
+function fuYouTarget() { fuYouSheet('Your target', 'fuYouTarget', function (root) {
   root.appendChild(fuSeg([['lose', 'Lose'], ['keep', 'Maintain'], ['gain', 'Gain']], S.tg.goal, function (v) { S.tg.goal = v; fuSave(); fuRender(); }));
 
   var body = el('<div class="fu-card" style="padding:4px 16px" id="fuBody"></div>');
@@ -1606,11 +1667,9 @@ function fuRenderYou() {
   body.appendChild(acr);
   root.appendChild(body);
 
-  root.appendChild(fuLiftCard());
-
   /* the day's target, and the grams if you would rather set them yourself */
   var t0 = fuTarget(tk()), base = fuTarget('0000-00-00');
-  var tc = el('<div class="fu-card" id="fuTg"><div class="fu-lab">Daily target</div><div class="fu-target fu-num" style="margin-top:4px"><b></b><span></span></div></div>');
+  var tc = el('<div class="fu-card" id="fuTg" style="margin-top:12px"><div class="fu-lab">Daily target</div><div class="fu-target fu-num" style="margin-top:4px"><b></b><span></span></div></div>');
   if (base) {
     $('.fu-target b', tc).textContent = fuE(base.k);
     $('.fu-target span', tc).textContent = fuEU() + (S.lift ? ' · plus what Lift says you trained' : '');
@@ -1637,13 +1696,19 @@ function fuRenderYou() {
     });
     tc.appendChild(og);
   }
+  /* the figure is on the card this sheet came from; here is only the switch
+     to set the grams yourself, and the grams when it is on */
+  $$('.fu-lab, .fu-target, .fu-mac', tc).forEach(function (n) { n.remove(); });
+  var sw = $('.fu-swrow', tc); if (sw) sw.style.marginTop = '0';
+  tc.style.padding = '6px 16px';
   root.appendChild(tc);
   if (t0 && t0.burn) tc.appendChild(el('<p class="fu-sub fu-num" style="margin-top:10px">Today with Lift: ' + esc(fuEFull(t0.k)) + '</p>'));
 
+}); }
+function fuYouMeals(root) {
   /* saved meals */
-  if (S.meals.length) {
-    root.appendChild(el('<div class="fu-cap">Your meals</div>'));
-    var ym = el('<div class="fu-card" style="padding:2px 16px" id="fuYouMeals"></div>');
+  {
+      var ym = el('<div class="fu-card" style="padding:2px 16px" id="fuYouMeals"></div>');
     S.meals.forEach(function (ml) {
       var t = fuItemsTot(ml.items);
       var r = el('<div class="fu-row"><div class="fu-t"><b></b><small class="fu-num"></small></div><button type="button" class="fu-plus" aria-label="Remove">' + IC.x + '</button></div>');
@@ -1660,8 +1725,9 @@ function fuRenderYou() {
     root.appendChild(ym);
   }
 
+}
+function fuYouUnits(root) {
   /* units */
-  root.appendChild(el('<div class="fu-cap">Units</div>'));
   var un = el('<div class="fu-card" style="padding:6px 16px" id="fuUnits"></div>');
   [['e', 'Energy', [['kcal', 'kcal'], ['kJ', 'kJ']]], ['g', 'Food weight', [['g', 'g'], ['oz', 'oz']]], ['w', 'Water', [['L', 'L'], ['ml', 'ml'], ['floz', 'fl oz']]], ['b', 'Body weight', [['kg', 'kg'], ['lb', 'lb'], ['st', 'st']]], ['h', 'Height', [['cm', 'cm'], ['ftin', 'ft in']]]].forEach(function (u) {
     var r = el('<div class="fu-unit" data-u="' + u[0] + '"><span class="fu-ul"></span></div>');
@@ -1671,8 +1737,9 @@ function fuRenderYou() {
   });
   root.appendChild(un);
 
+}
+function fuYouWater(root) {
   /* water */
-  root.appendChild(el('<div class="fu-cap">Water</div>'));
   var wa = el('<div class="fu-card" style="padding:4px 16px" id="fuWaterSet"></div>');
   [['Daily goal', 'goal', -1], ['First quick add', 'adds', 0], ['Second quick add', 'adds', 1]].forEach(function (r0) {
     var r = el('<div class="fu-lr"><span></span><span style="display:flex;align-items:center;gap:6px"><input class="fu-in fu-num" type="number" inputmode="decimal" min="0" step="any"><span class="fu-sub"></span></span></div>');
@@ -1689,17 +1756,20 @@ function fuRenderYou() {
   });
   root.appendChild(wa);
 
+}
+function fuYouLook(root) {
   /* appearance, as Lift has it */
-  root.appendChild(el('<div class="fu-cap">Appearance</div>'));
   var md = 'light'; try { md = localStorage.getItem(MODEK) || 'light'; } catch (e) {}
   root.appendChild(fuSeg([['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']], md, function (v) {
     try { localStorage.setItem(MODEK, v); } catch (e) {}
     var dark = v === 'dark' || (v === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
     document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
+    fuRender();
   }));
 
+}
+function fuYouData(root) {
   /* the backup: everything, so a cleared browser is not the end of a diary */
-  root.appendChild(el('<div class="fu-cap">Your data</div>'));
   var bk = el('<div style="display:flex;gap:10px;margin-top:10px"><button type="button" class="fu-btn" id="fuCopy">Copy a backup</button><button type="button" class="fu-btn" id="fuRestore">Restore</button></div>');
   $('#fuCopy', bk).addEventListener('click', function () {
     var txt = JSON.stringify(S);
@@ -1711,10 +1781,6 @@ function fuRenderYou() {
   var off = el('<div class="fu-lr" style="margin-top:8px"><span>Food lookups online</span></div>');
   off.appendChild(fuSeg([['1', 'Allowed'], ['0', 'Off']], S.off ? '1' : '0', function (v) { S.off = v === '1'; fuSave(); }, 'fu-mini'));
   root.appendChild(off);
-  /* Absolute and in a new tab, never a relative link in place: a Home Screen
-     app has no back button, so a page opened inside it is a page you cannot
-     leave, and the App Store wrapper sends any other host to Safari. */
-  root.appendChild(el('<a class="fu-link fu-priv" id="fuPriv" href="' + PRIV_URL + '" target="_blank" rel="noopener">Privacy policy</a>'));
 }
 function fuRestoreSheet() {
   var b = el('<div><p class="fu-p">Restoring replaces everything in FUEL2 on this phone with the backup: every day, your foods and your target.</p><textarea class="fu-in" id="fuRestTa" rows="6" style="font-weight:500;font-size:16px;resize:vertical" placeholder="Paste the backup here"></textarea></div>');

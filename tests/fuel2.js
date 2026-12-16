@@ -111,13 +111,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the macro bars read the grams', /42/.test(await txt(page, '#fuMac [data-m="p"] .fu-mv')) && /68/.test(await txt(page, '#fuMac [data-m="c"] .fu-mv')) && /21/.test(await txt(page, '#fuMac [data-m="f"] .fu-mv')));
 
     /* ── kJ: what is seen changes, what is stored does not ── */
-    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page);
     const before = JSON.stringify((await store(page)).log);
     await page.click('#fuUnits [data-u="e"] button[data-v="kJ"]'); await settle(page);
+    await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('switched to kJ the day reads 2,632 kJ', await txt(page, '.fu-ring b') === '2,632' && /kJ/.test(await txt(page, '.fu-ring small')));
     ok('and the record is byte for byte what it was', JSON.stringify((await store(page)).log) === before);
-    await page.click('.fu-bar [data-v="you"]'); await page.click('#fuUnits [data-u="e"] button[data-v="kcal"]'); await page.click('.fu-bar [data-v="today"]'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page); await page.click('#fuUnits [data-u="e"] button[data-v="kcal"]'); await page.keyboard.press('Escape'); await settle(page); await page.click('.fu-bar [data-v="today"]'); await settle(page);
 
     /* ── delete with a way back ── */
     await page.click('[data-meal="l"] .fu-row'); await settle(page);
@@ -156,13 +157,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('[data-meal="d"] .fu-row'); await settle(page);
     ok('opened again it is on 1 g with 250', await page.$eval('#fuSvs', (x) => x.options[x.selectedIndex].text) === '1 g' && await page.inputValue('#fuQty') === '250');
     await page.keyboard.press('Escape'); await settle(page);
-    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page);
     await page.click('#fuUnits [data-u="g"] button[data-v="oz"]'); await settle(page);
+    await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     await page.click('[data-meal="d"] .fu-row'); await settle(page);
     ok('in ounces the same food offers 1 oz, and 250 g opens as 8.8', await page.$eval('#fuSvs', (x) => x.options[x.selectedIndex].text) === '1 oz' && await page.inputValue('#fuQty') === '8.8');
     await page.keyboard.press('Escape'); await settle(page);
-    await page.click('.fu-bar [data-v="you"]'); await page.click('#fuUnits [data-u="g"] button[data-v="g"]'); await page.click('.fu-bar [data-v="today"]'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page); await page.click('#fuUnits [data-u="g"] button[data-v="g"]'); await page.keyboard.press('Escape'); await settle(page); await page.click('.fu-bar [data-v="today"]'); await settle(page);
 
     /* your own food, with a serving weight, is weighable next time */
     await page.click('[data-meal="b"] .fu-add'); await settle(page);
@@ -201,7 +203,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('one press puts the whole meal on lunch', lunch.length === 1 && lunch[0].fd.n === 'Overnight oats' && lunch[0].sm === 2.5 && await page.locator('#fuAdd').count() === 0);
     await page.click('#fuToast button'); await settle(page);
     ok('and Undo takes the whole meal back off', (await store(page)).log[td].e.filter((x) => x.m === 'l').length === 0);
-    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowMeals'); await settle(page);
     await page.click('#fuYouMeals .fu-plus'); await settle(page);
     ok('a saved meal can be removed under You', (await store(page)).meals.length === 0);
     await page.click('#fuToast button'); await settle(page);
@@ -215,15 +217,17 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* Mifflin-St Jeor: 10 × 80 + 6.25 × 180 − 5 × 30 + 5 = 1,780; × 1.375 = 2,447.5 */
     ok('maintenance is Mifflin-St Jeor times how much you move', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,448', await txt(page, '#fuSum .fu-eq div:first-child b'));
     ok('protein is 2 g a kilo', /\/ 160 g/.test(await txt(page, '#fuMac [data-m="p"] .fu-mv')));
-    await page.click('.fu-bar [data-v="you"]'); await settle(page);
-    await page.click('.fu-seg button[data-v="lose"]'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
+    await page.click('#fuYouTarget .fu-seg button[data-v="lose"]'); await settle(page);
+    await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('losing takes 500 off', await txt(page, '#fuSum .fu-eq div:first-child b') === '1,948');
-    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
     await page.click('#fuOwnTg'); await settle(page);
     await page.fill('#fuTgp', '200'); await page.press('#fuTgp', 'Tab'); await settle(page);
     await page.fill('#fuTgc', '200'); await page.press('#fuTgc', 'Tab'); await settle(page);
     await page.fill('#fuTgf', '50'); await page.press('#fuTgf', 'Tab'); await settle(page);
+    await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('your own grams set the target, and calories follow them: 200 × 4 + 200 × 4 + 50 × 9 = 2,050', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,050', await txt(page, '#fuSum .fu-eq div:first-child b'));
     await c.close();
@@ -352,12 +356,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     workerReq.length = 0;
     const { c, page } = await ctx({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } });
     ok('FUEL2 asks the worker nothing until it is connected', workerReq.length === 0);
-    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowLift'); await settle(page);
     await page.click('#fuLiftGo'); await settle(page);
     await page.fill('#fuLiftIn', 'ZZZZ-2222'); await page.click('#fuLiftLink'); await page.waitForTimeout(500);
     ok('a code nobody has is refused in words', /Nothing found for that code/.test(await txt(page, '#fuLiftMsg')));
     await page.fill('#fuLiftIn', shown.toLowerCase()); await page.click('#fuLiftLink'); await page.waitForTimeout(700);
     ok('the code from Lift connects, typed in any case', await txt(page, '#fuLiftT') === 'Connected to Lift');
+    while (await page.locator('.fu-sheet').count()) { await page.keyboard.press('Escape'); await settle(page); }
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     /* an hour at MET 5 for 80 kg is 400 kcal, and 80 kg is Lift's bodyweight, since FUEL2 has none of its own */
     ok('today\'s target carries the hour Lift trained: 5 × 80 kg × 1 h = 400', await txt(page, '#fuLiftLine b') === '+400', await page.locator('#fuLiftLine').count() ? await txt(page, '#fuLiftLine b') : 'no line');
