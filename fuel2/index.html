@@ -1376,9 +1376,9 @@ function fuSwipe(row, take) {
     var mx = ev.clientX - x0, my = ev.clientY - y0;
     if (!on) {
       if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { dead = true; return; }
-      if (Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my) * 1.4) { on = true; row.classList.add('is-drag'); try { row.setPointerCapture(ev.pointerId); } catch (e) {} } else return;
+      if (mx < -12 && -mx > Math.abs(my) * 1.4) { on = true; row.classList.add('is-drag'); try { row.setPointerCapture(ev.pointerId); } catch (e) {} } else return;
     }
-    dx = mx; row.style.transform = 'translateX(' + dx + 'px)';
+    dx = Math.min(0, mx); row.style.transform = 'translateX(' + dx + 'px)';
     row.style.setProperty('--sw', Math.min(1, Math.abs(dx) / 110).toFixed(3));
     row.classList.toggle('to-l', dx < 0);
   });
@@ -1386,7 +1386,7 @@ function fuSwipe(row, take) {
     if (pid !== ev.pointerId) return; pid = null;
     if (!on) return; on = false; row.classList.remove('is-drag');
     if (Math.abs(dx) > Math.min(110, row.offsetWidth * .32)) {
-      row.style.setProperty('--h', row.offsetHeight + 'px'); row.style.setProperty('--to', (dx < 0 ? -1 : 1) * 110 + '%');
+      row.style.setProperty('--h', row.offsetHeight + 'px'); row.style.setProperty('--to', '-110%');
       row.classList.add('is-gone');
       setTimeout(take, 300);
     } else { row.classList.add('is-back'); row.style.transform = ''; row.style.removeProperty('--sw'); setTimeout(function () { row.classList.remove('is-back'); }, 260); }

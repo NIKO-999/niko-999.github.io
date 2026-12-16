@@ -580,8 +580,15 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       for (let i = 1; i <= 10; i++) { await page.mouse.move(box2[0] + i * 22, box2[1]); await page.waitForTimeout(16); }
       await page.mouse.up(); await page.waitForTimeout(800);
       const s3 = await nOf(page, 'd');
+      /* left only: a swipe to the right does nothing, then left takes it for good */
+      const box3 = await page.$eval('#fuMealList .fu-ent', (x) => { const b = x.getBoundingClientRect(); return [b.left + b.width - 40, b.top + b.height / 2, x.className, x.style.transform, document.elementFromPoint(b.left + b.width - 40, b.top + b.height / 2).className]; });
+      console.log(box3);
+      await page.mouse.move(box3[0], box3[1]); await page.mouse.down();
+      for (let i = 1; i <= 10; i++) { await page.mouse.move(box3[0] - i * 22, box3[1]); await page.waitForTimeout(16); }
+      await page.mouse.up(); await page.waitForTimeout(800);
+      const s4 = await nOf(page, 'd');
       await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
-      ok('a swipe the other way removes it too', s3 === s0 - 1, { s0, s3 });
+      ok('a swipe to the right does nothing; only left removes', s3 === s0 && s4 === s0 - 1, { s0, s3, s4 });
       ok('a swipe removes a logged food, opens nothing, keeps the list up, and Undo brings it back', s1 === s0 - 1 && up === 1 && food === 0 && s2 === s0, { s0, s1, up, food, s2 });
     }
     await page.click('.fu-bar [data-v="cal"]'); await settle(page);
