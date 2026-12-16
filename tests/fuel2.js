@@ -581,6 +581,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('copy brings the same meal in from a day that had it, drawn straight into the list, with undo', day === 'Yesterday' && n3 === n0 + 1 && shown.indexOf('Rice cakes') >= 0 && n4 === n0, { day, n3, shown, n4 });
       /* the + on a food in the add sheet logs it at once, at the amount
          last logged, and leaves the sheet up for the next one */
+      /* THE WEEK ON TARGET IS A BAR A DAY, never more circles under the ring:
+         seven bars, today's letter in ink, and no svg ring or dot left */
+      {
+        const st = await page.evaluate(() => { const c = document.getElementById('fuStreak'); const bars = [...c.querySelectorAll('.fu-std i')].map((i) => { const r = i.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), getComputedStyle(i).borderRadius]; }); return { bars, circles: c.querySelectorAll('svg circle').length, label: c.querySelector('.fu-stt').textContent }; });
+        ok('the week on target is seven day bars and no circles', st.bars.length === 7 && st.bars.every((b) => b[0] > b[1] * 3) && st.circles === 0 && /\/ 7/.test(st.label), st);
+      }
       /* a Recent long enough to reach the foot of the sheet, or the message
          check below is true of any layout at all */
       await page.evaluate(() => { S.recent = BASE.slice(0, 10).map(fuBaseFood); fuSave(); });

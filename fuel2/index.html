@@ -214,27 +214,19 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-pfc em { font-style: normal; }
 .fu-pfc .p { color: var(--mp); } .fu-pfc .c { color: var(--mc); } .fu-pfc .f { color: var(--mf); }
 /* the streak card, Lift's own */
-.fu-stc { padding: 12px 16px; }
-.fu-sttags { display: flex; gap: 14px; font-size: 12.5px; color: var(--dim); margin-bottom: 10px; }
-.fu-sttags span { display: inline-flex; align-items: center; gap: 4px; }
-.fu-sttags .fu-ic { width: 14px; height: 14px; color: var(--log-ink); }
-.fu-sttags b { font-weight: 600; }
-.fu-stw { display: flex; align-items: center; gap: 12px; }
-.fu-str { position: relative; width: 34px; height: 34px; flex: none; display: grid; place-items: center; }
-.fu-str svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.fu-str circle { fill: none; stroke-width: 5; stroke-linecap: round; }
-.fu-str .tr { stroke: var(--mark-off); }
-.fu-str .fg { stroke: var(--log); transition: stroke-dashoffset .5s var(--ease); }
-.fu-str > .fu-ic { width: 14px; height: 14px; color: var(--dim); }
-.fu-stc.is-hit .fu-str > .fu-ic { color: var(--log-ink); }
-.fu-stt { flex: 1; min-width: 0; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fu-stc { padding: 12px 16px 10px; }
+.fu-sth { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.fu-stt { min-width: 0; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fu-stt b { font-size: 16px; color: var(--ink); margin-right: 6px; letter-spacing: -.02em; }
 .fu-stt i { font-style: normal; font-weight: 700; font-size: 9.5px; letter-spacing: .03em; text-transform: uppercase; }
-.fu-std { display: flex; gap: 5px; flex: none; }
-.fu-std span { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 8.5px; font-weight: 700; color: var(--quiet); }
-.fu-std i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--mark-off); }
-.fu-std .is-on i { background: var(--log); box-shadow: none; }
-.fu-std .is-half i { box-shadow: inset 0 0 0 1.5px var(--log); }
+.fu-sttag { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 12.5px; color: var(--dim); }
+.fu-sttag .fu-ic { width: 14px; height: 14px; color: var(--log-ink); }
+.fu-sttag b { font-weight: 600; }
+.fu-std { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.fu-std span { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 700; color: var(--quiet); }
+.fu-std i { display: block; width: 100%; height: 6px; border-radius: 3px; background: var(--mark-off); }
+.fu-std .is-on i { background: var(--log); }
+.fu-std .is-half i { background: color-mix(in srgb, var(--log) 38%, var(--mark-off)); }
 .fu-std .is-now { color: var(--ink); }
 /* the week as bars */
 .fu-wkc { display: block; width: 100%; text-align: left; padding: 12px 16px 10px; }
@@ -1293,18 +1285,22 @@ function fuStreakBest() {
   return best;
 }
 function fuStreakCard(k) {
+  /* a bar a day, filled when the day landed on target: the week reads at a
+     glance without a third set of circles under the ring above it. A day
+     logged but off target is a quieter fill, never a red one. */
   var mon = fuMonday(parseYmd(k)), hasT = !!fuTarget(k), hit = 0, st = fuStreak(), best = fuStreakBest(), days = [];
   for (var j = 0; j < 7; j++) { var dk = ymd(addDays(mon, j)), on = fuOnTarget(dk); if (on) hit++; days.push([dk, on, fuLogged(dk)]); }
-  var r = 21, len = 2 * Math.PI * r, f = Math.min(1, hit / 7);
-  var c = el('<div class="fu-card fu-stc" id="fuStreak"><div class="fu-sttags"></div><div class="fu-stw"><span class="fu-str"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="' + r + '"/><circle class="fg" cx="24" cy="24" r="' + r + '" stroke-dasharray="' + len.toFixed(2) + '" stroke-dashoffset="' + (len * (1 - f)).toFixed(2) + '"/></svg>' + IC.flame + '</span><span class="fu-stt"><b class="fu-num"></b><i></i></span><span class="fu-std" aria-hidden="true"></span></div></div>');
-  var tags = $('.fu-sttags', c);
-  if (st >= 1) tags.appendChild(el('<span>' + IC.flame + '<b class="fu-num">' + st + '-day streak</b></span>'));
-  if (best > st && best >= 2) tags.appendChild(el('<span><b class="fu-num">Best ' + best + ' days</b></span>'));
-  if (!tags.children.length) tags.remove();
+  var c = el('<div class="fu-card fu-stc" id="fuStreak"><div class="fu-sth"><span class="fu-stt"><b class="fu-num"></b><i></i></span></div><div class="fu-std" aria-hidden="true"></div></div>');
   $('.fu-stt b', c).textContent = hit + ' / 7';
   $('.fu-stt i', c).textContent = hasT ? 'on target' : 'days logged';
-  days.forEach(function (d, j) { var x = el('<span><i></i>' + 'MTWTFSS'[j] + '</span>'); if (d[1]) x.classList.add('is-on'); else if (d[2]) x.classList.add('is-half'); if (d[0] === tk()) x.classList.add('is-now'); $('.fu-std', c).appendChild(x); });
-  if (hit >= 5) c.classList.add('is-hit');
+  var tag = st >= 1 ? st + '-day streak' : best >= 2 ? 'Best ' + best + ' days' : '';
+  if (tag) { var t = el('<span class="fu-sttag">' + (st >= 1 ? IC.flame : '') + '<b class="fu-num"></b></span>'); $('b', t).textContent = tag; $('.fu-sth', c).appendChild(t); }
+  days.forEach(function (d, j) {
+    var x = el('<span><i></i>' + 'MTWTFSS'[j] + '</span>');
+    if (d[1]) x.classList.add('is-on'); else if (d[2]) x.classList.add('is-half');
+    if (d[0] === tk()) x.classList.add('is-now');
+    $('.fu-std', c).appendChild(x);
+  });
   c.setAttribute('role', 'group');
   c.setAttribute('aria-label', (st ? st + '-day streak. ' : '') + hit + ' of 7 ' + (hasT ? 'days on target' : 'days logged') + ' this week');
   return c;
