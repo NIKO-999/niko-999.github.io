@@ -965,6 +965,23 @@ function fuCaretEnd(ev) {
   setTimeout(function () { try { var n = t.value.length; if (n && t.selectionStart === 0 && t.selectionEnd === n) return; t.setSelectionRange(n, n); } catch (e) {} }, 0);
 }
 document.addEventListener('focusin', fuCaretEnd);
+/* NOTHING YOU TYPE INTO IS EVER UNDER THE KEYBOARD: the App Store app
+   shrinks the page when the keyboard comes up, so a sheet sits above it;
+   the box being typed in is then scrolled into the part of its sheet that
+   is still showing, clear of the sheet's foot. Run on focus and on every
+   resize, because the keyboard arrives after the focus does */
+function fuKeepInView() {
+  var t = document.activeElement;
+  if (!t || !/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
+  var bd = t.closest('.fu-sh-bd');
+  if (!bd) { t.scrollIntoView({ block: 'nearest' }); return; }
+  var r = t.getBoundingClientRect(), b = bd.getBoundingClientRect(), pad = 12;
+  if (r.bottom > b.bottom - pad) bd.scrollTop += r.bottom - b.bottom + pad;
+  else if (r.top < b.top + pad) bd.scrollTop -= b.top + pad - r.top;
+}
+document.addEventListener('focusin', function () { setTimeout(fuKeepInView, 60); setTimeout(fuKeepInView, 400); });
+window.addEventListener('resize', function () { setTimeout(fuKeepInView, 30); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { setTimeout(fuKeepInView, 30); });
 document.addEventListener('click', fuCaretEnd);
 /* which meal a press of Scan or Add is most likely about, by the clock */
 function fuMealNow() { var h = new Date().getHours(); return h < 11 ? 'b' : h < 16 ? 'l' : 'd'; }

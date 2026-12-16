@@ -631,6 +631,40 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await b2.c.close();
   }
 
+  /* ── THE KEYBOARD NEVER COVERS WHAT YOU TYPE: the App Store app shrinks
+     the page for the keyboard, so every box in every sheet is opened, the
+     page is cut to what a keyboard leaves, and the box has to be on show
+     and clear of its sheet's foot ── */
+  {
+    console.log('\n  keyboard');
+    const { c, page } = await ctx({ v: 1, tg: { own: { p: 150, c: 250, f: 70 } } });
+    const sheets = [
+      ['food', () => fuFoodSheet(fuBaseFood(BASE[0]), { meal: 'l', day: tk() })],
+      ['enter macros', () => fuOwnSheet('l', tk())],
+      ['weight', () => fuWeightSheet()],
+      ['daily target', () => fuTargetSheet()],
+      ['add food', () => fuAddSheet('l', tk())]
+    ];
+    const bad = []; let seen = 0;
+    for (const [name, open] of sheets) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(`(${open})()`); await page.waitForTimeout(500);
+      const ids = await page.$$eval('.fu-sheet.is-up input, .fu-sheet.is-up select', (x) => x.filter((i) => i.offsetParent && i.type !== 'hidden').map((i, n) => { i.dataset.kb = n; return n; }));
+      for (const n of ids) {
+        await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(150);
+        await page.focus('[data-kb="' + n + '"]');
+        await page.setViewportSize({ width: 390, height: 844 - 336 }); await page.waitForTimeout(250);
+        const r = await page.evaluate((n) => { const i = document.querySelector('[data-kb="' + n + '"]'), s = i.closest('.fu-sheet'), f = s.querySelector('.fu-sh-ft'), a = i.getBoundingClientRect(); return { top: a.top, bottom: a.bottom, foot: f ? f.getBoundingClientRect().top : innerHeight, h: innerHeight, sheetTop: s.getBoundingClientRect().top }; }, n);
+        seen++;
+        if (r.top < Math.max(0, r.sheetTop) || r.bottom > Math.min(r.foot, r.h)) bad.push([name, n, r]);
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
+    }
+    ok('with the keyboard up, every box in every sheet is on show, clear of the foot', seen >= 12 && bad.length === 0, { seen, bad });
+    await c.close();
+  }
+
   await browser.close();
   console.log(`\n  ${pass} passed, ${fail} failed\n`);
   process.exit(fail ? 1 : 0);
