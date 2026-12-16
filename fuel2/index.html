@@ -175,6 +175,12 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-add { position: relative; background: color-mix(in srgb, var(--log) 22%, var(--card)); color: var(--log-ink); font-size: 14px; font-weight: 700; height: 34px; padding: 0 16px; border-radius: 17px; }
 .fu-add::before { content: ''; position: absolute; inset: -5px 0; }
 .fu-mf { display: flex; align-items: center; justify-content: flex-end; border-top: 1px solid var(--line); }
+.fu-qm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 10px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); }
+.fu-ckt { flex: 1; min-width: 0; text-align: left; } .fu-ckt b { display: block; font-weight: 600; } .fu-ckt small { display: block; color: var(--dim); font-size: 13px; margin-top: 2px; }
+.fu-qmc { box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--card2); text-align: left; }
+.fu-qmn { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fu-qmk { font-size: 13px; color: var(--dim); }
+.fu-qmc .fu-ic { width: 18px; height: 18px; color: var(--log-ink); }
 .fu-exc { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; min-height: 64px; }
 .fu-exc .fu-ext { flex: 1; min-width: 0; } .fu-exc .fu-ext b { display: block; font-size: 16px; font-weight: 600; } .fu-exc small { color: var(--dim); font-size: 13px; }
 .fu-exc .fu-exk { font-weight: 600; color: var(--log-ink); }
@@ -604,7 +610,10 @@ function fuCleanItem(x) {
 function fuCleanMeal(o) {
   if (!o || typeof o.n !== 'string' || !o.n.trim() || !Array.isArray(o.items)) return null;
   var items = o.items.map(fuCleanItem).filter(Boolean).slice(0, 30);
-  return items.length ? { id: typeof o.id === 'string' ? o.id.slice(0, 40) : fuId(), n: o.n.trim().slice(0, 60), items: items } : null;
+  var out = items.length ? { id: typeof o.id === 'string' ? o.id.slice(0, 40) : fuId(), n: o.n.trim().slice(0, 60), items: items } : null;
+  /* which meal it was saved from, so Today can offer it there */
+  if (out && ['b', 'l', 'd', 's'].indexOf(o.m) >= 0) out.m = o.m;
+  return out;
 }
 /* A DAMAGED STORED SHAPE IS REPAIRED, NOT DISCARDED: a bad entry costs
    the entry, a bad day costs the day, and nothing costs the year. */
@@ -933,6 +942,23 @@ function fuRenderToday() {
     var add = $('.fu-add', c);
     add.setAttribute('aria-label', 'Log ' + m[1].toLowerCase());
     add.addEventListener('click', function () { fuAddSheet(m[0], k); });
+    /* YOUR MEALS, ONE PRESS: on an empty card, the meals saved from this
+       one (or any, if none were), as chips that log the whole thing */
+    if (!list.length && S.meals.length) {
+      var mine = S.meals.filter(function (ml) { return ml.m === m[0]; });
+      if (!mine.length) mine = S.meals.filter(function (ml) { return !ml.m; });
+      if (mine.length) {
+        var qm = el('<div class="fu-qm"></div>');
+        mine.slice(0, 3).forEach(function (ml) {
+          var q = el('<button type="button" class="fu-qmc"><span class="fu-qmn"></span><span class="fu-qmk fu-num"></span>' + IC.plus + '</button>');
+          $('.fu-qmn', q).textContent = ml.n; $('.fu-qmk', q).textContent = fuEFull(fuItemsTot(ml.items).k);
+          q.setAttribute('aria-label', 'Log ' + ml.n + ' to ' + m[1].toLowerCase());
+          q.addEventListener('click', function () { fuAddMeal(ml, m[0], k); });
+          qm.appendChild(q);
+        });
+        c.appendChild(qm);
+      }
+    }
     if (list.length) {
       var mf = el('<div class="fu-mf"></div>');
       var sm = el('<button type="button" class="fu-savem">Save as meal</button>');
@@ -1296,32 +1322,45 @@ function fuAddMeal(ml, meal, k) {
     var dd = fuDayW(k); dd.e = dd.e.filter(function (x) { return added.indexOf(x) < 0; }); fuTidy(k); fuSave(); fuRender();
   });
 }
+/* SAVE AS MEAL: tick what goes in it, and the name writes itself from what
+   you ticked until you type your own. Ticks come first because that is the
+   decision; the name is a label for it. Saved, it waits in this meal's card
+   on Today as one press. */
+function fuMealAutoName(items) {
+  var ns = items.map(function (x) { return x.fd.n.split(',')[0].trim(); });
+  if (!ns.length) return '';
+  if (ns.length === 1) return ns[0];
+  var head = ns.slice(0, 3);
+  var t = head.length === 2 ? head.join(' and ') : head.slice(0, -1).join(', ') + ' and ' + head[head.length - 1];
+  return (ns.length > 3 ? t + ' and more' : t).slice(0, 60);
+}
 function fuSaveMealSheet(meal, k) {
-  var list = fuDayOf(k).e.filter(function (x) { return x.m === meal; }), on = list.map(function () { return true; });
-  var b = el('<div id="fuSaveMealBody"><div class="fu-list" style="padding:4px 14px"><div class="fu-inrow"><label for="fuMealN">Name</label><input class="fu-in is-name" id="fuMealN" type="text" autocomplete="off" maxlength="60"></div></div><div class="fu-cap">Foods in it</div><div class="fu-list" id="fuMealPick"></div><p class="fu-sub fu-num" id="fuMealTot" style="margin-top:10px;text-align:center"></p></div>');
-  $('#fuMealN', b).value = 'My ' + fuMealName(meal).toLowerCase();
-  var pk = $('#fuMealPick', b), go = el('<button type="button" class="fu-btn is-log" id="fuMealGo">Save meal</button>');
+  var list = fuDayOf(k).e.filter(function (x) { return x.m === meal; }), on = list.map(function () { return true; }), typed = false;
+  var b = el('<div id="fuSaveMealBody"><div class="fu-list" id="fuMealPick"></div><p class="fu-sub fu-num" id="fuMealTot" style="margin:10px 0 14px;text-align:center"></p><label class="fu-flab" for="fuMealN">Name</label><input class="fu-in is-name" id="fuMealN" type="text" autocomplete="off" maxlength="60"></div>');
+  var pk = $('#fuMealPick', b), nm = $('#fuMealN', b), go = el('<button type="button" class="fu-btn is-log" id="fuMealGo">Save meal</button>');
+  nm.addEventListener('input', function () { typed = !!nm.value.trim(); });
   function paint() {
     var items = list.filter(function (x, i) { return on[i]; }), t = fuSum(items);
-    $('#fuMealTot', b).textContent = items.length ? items.length + (items.length === 1 ? ' food · ' : ' foods · ') + fuEFull(t.k) + ' · P ' + Math.round(t.p) + ' · C ' + Math.round(t.c) + ' · F ' + Math.round(t.f) : 'Pick at least one food';
+    $('#fuMealTot', b).textContent = items.length ? items.length + (items.length === 1 ? ' food · ' : ' foods · ') + fuEFull(t.k) + ' · P ' + Math.round(t.p) + ' · C ' + Math.round(t.c) + ' · F ' + Math.round(t.f) : 'Tick at least one food';
+    if (!typed) nm.value = fuMealAutoName(items);
     go.disabled = !items.length;
   }
   list.forEach(function (x, i) {
-    var m = fuEntMac(x);
-    var r = el('<button type="button" class="fu-ckrow" role="checkbox" aria-checked="true"><span class="fu-ck" aria-hidden="true"><svg class="fu-ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="fu-t" style="flex:1;min-width:0"><b style="display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></b>' + fuPfc(m.p, m.c, m.f, fuAmt(x)) + '</div></button>');
+    var r = el('<button type="button" class="fu-ckrow" role="checkbox" aria-checked="true"><span class="fu-ck" aria-hidden="true"><svg class="fu-ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="fu-t fu-ckt"><b></b><small class="fu-num"></small></div></button>');
     $('b', r).textContent = x.fd.n;
+    $('small', r).textContent = [x.fd.br, fuAmt(x), fuEFull(kc(fuEntMac(x).p, fuEntMac(x).c, fuEntMac(x).f))].filter(Boolean).join(' · ');
     r.addEventListener('click', function () { on[i] = !on[i]; r.setAttribute('aria-checked', on[i] ? 'true' : 'false'); paint(); });
     pk.appendChild(r);
   });
   paint();
   var s = fuSheet({ title: 'Save as meal', body: b, foot: [go], id: 'fuSaveMeal' });
   go.addEventListener('click', function () {
-    var n = ($('#fuMealN', b).value || '').trim();
+    var n = (nm.value || '').trim();
     if (!n) { fuToast('Give the meal a name'); return; }
-    var ml = fuCleanMeal({ id: fuId(), n: n, items: list.filter(function (x, i) { return on[i]; }) });
+    var ml = fuCleanMeal({ id: fuId(), n: n, m: meal, items: list.filter(function (x, i) { return on[i]; }) });
     if (!ml) return;
     S.meals = [ml].concat(S.meals).slice(0, 60); fuSave(); s.close(); fuRender();
-    fuToast('Saved ' + n + '. It is under Your meals when you add food');
+    fuToast('Saved ' + n);
   });
 }
 
