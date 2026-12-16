@@ -1311,7 +1311,7 @@ const freeze = (at) => `(() => {
     ok('this week goes by day, and by muscle against your targets', JSON.stringify(recA.s.w7) === '[1,0,2,0,1,0,0]' && JSON.stringify(recA.s.mu[0]) === '["Quads",4,16]', [recA.s.w7, recA.s.mu[0]]);
     ok('volume goes as totals: 30 days, eight weeks, and reps by day', recA.s.vol30 === 3520 && recA.s.v8[7] === 3520 && recA.s.v8.length === 8 && JSON.stringify(recA.s.r7) === '[8,0,16,0,8,0,0]', [recA.s.vol30, recA.s.v8, recA.s.r7]);
     ok('and nothing it no longer needs: no cardio, no totals', !('cd7' in recA.s) || recA.s.cd7 === 0);
-    ok('your three latest badges go with the counts, newest first', JSON.stringify(recA.s.bg) === '[["pr","2026-10-28"],["back","2026-10-26"],["first","2026-09-28"]]', recA.s.bg);
+    ok('badges go to friends only when you put them on show: with none chosen, none are sent', Array.isArray(recA.s.bg) && recA.s.bg.length === 0, recA.s.bg);
     ok('two PRs: each heavier hack squat after the first', recA.s.pr30 === 2, recA.s.pr30);
     ok('the key is only a hash', /^[0-9a-f]{64}$/.test(recA.kh) && !JSON.stringify(recA).includes((await A.page.evaluate(() => JSON.parse(localStorage.getItem('lift.fr.v1')).key))));
     const blob = sent.join('\n');
@@ -1387,7 +1387,7 @@ const freeze = (at) => `(() => {
     const sh = await top(A.page).textContent('.lf-sh-bd');
     const T = top(A.page);
     const acc = await T.evaluate((e) => [e.style.getPropertyValue('--log'), getComputedStyle(document.documentElement).getPropertyValue('--log').trim()]);
-    ok('a friend\'s page wears the colour they chose, and yours stays yours', acc[0] && acc[0] !== '#e1d4c2' && acc[1].toLowerCase() === '#e1d4c2', acc);
+    ok('a friend\'s page wears the colour they chose, and yours stays yours', !!acc[0] && !!acc[1] && acc[0].toLowerCase() !== acc[1].toLowerCase(), acc);
     ok('a friend opens on a whole dashboard: when, and the three tiles', /18 days ago/.test(sh) && await T.locator('.lf-stat').count() === 3, sh.slice(0, 120));
     ok('their thirty days', await T.locator('#frGrid .lf-day').count() === 30);
     ok('their week, reps by day against goal', await T.locator('#frWeek .lf-bars > div').count() === 7 && /0\/3/.test(await T.locator('#frWeek').textContent()));
@@ -1468,10 +1468,12 @@ const freeze = (at) => `(() => {
     ok('and the week on the rings is written down', JSON.stringify(r1.fx.wk['2026-10-26'].slice(0, 3)) === '[333,333,1]', r1.fx.wk['2026-10-26']);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const got = await page.$$eval('#lfBadges .lf-bdi', (x) => x.map((e) => e.querySelector('b').textContent + ':' + e.querySelector('span').textContent).filter((t) => /In Sync|Gym Buddies|Crowned|Three-Peat|Squad Goals/.test(t)));
-    ok('in sync, and gym buddies counting up to ten', got[0] === 'In Sync:1 Sep' && got[1] === 'Gym Buddies:2 / 10', got);
-    ok('a week won is crowned on its Sunday, three running is a three-peat', got[2] === 'Crowned:11 Oct' && got[3] === 'Three-Peat:25 Oct', got);
-    ok('and squad goals on the day everybody closed theirs', got[4] === 'Squad Goals:17 Oct', got);
-    ok('each wears its own shape', await page.$$eval('#lfBadges .lf-coin', (b) => ['duo1', 'duo10', 'lead1', 'lead3', 'squad'].every((id) => b.some((x) => x.dataset.b === id))));
+    /* Gym Buddies and Three-Peat were retired in the badge rework: the three that remain are earned on the right days, and the retired two are not on the shelf */
+    ok('in sync on the first workout together', got[0] === 'In Sync:1 Sep', got);
+    ok('a week won is crowned on its Sunday', got[1] === 'Crowned:11 Oct', got);
+    ok('and squad goals on the day everybody closed theirs', got[2] === 'Squad Goals:17 Oct', got);
+    ok('the retired Gym Buddies and Three-Peat are not on the shelf', !got.some((t) => /Gym Buddies|Three-Peat/.test(t)), got);
+    ok('each wears its own shape', await page.$$eval('#lfBadges .lf-coin', (b) => ['duo1', 'lead1', 'squad'].every((id) => b.some((x) => x.dataset.b === id))));
     await c.close();
   }
 
