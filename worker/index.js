@@ -458,12 +458,14 @@ function liveClean(b) {
 }
 const LIFT_RX = ['🔥', '💪', '👏'];
 const LIFT_MUS = ['Quads', 'Hamstrings', 'Glutes', 'Calves', 'Lower back', 'Abs', 'Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Core', 'Arms', 'Legs', 'Cardio', 'Other'];
-const LIFT_NUM = ['wo30', 'sets30', 'pr30', 'wk', 'goal', 'streak', 'cd7', 'rest30', 'tot'];
+const LIFT_NUM = ['wo30', 'sets30', 'pr30', 'wk', 'goal', 'streak', 'cd7', 'rest30', 'tot', 'xl', 'xf'];
 function liftClean(b) {
   if (!b || typeof b !== 'object' || !b.s || typeof b.s !== 'object') return null;
   const n = typeof b.n === 'string' ? b.n.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 24) : '';
   const s = {};
   for (const k of LIFT_NUM) { const v = Math.round(+b.s[k]); s[k] = isFinite(v) ? Math.max(0, Math.min(100000, v)) : 0; }
+  /* a level is 1 to 100 and how far to the next is a percentage, so neither can be more: a friend's board draws what it is given */
+  s.xl = Math.min(100, s.xl); s.xf = Math.min(100, s.xf);
   s.d = typeof b.s.d === 'string' && /^[01rf]{30}$/.test(b.s.d) ? b.s.d : '0'.repeat(30);
   /* This week, by day, and by muscle against the sender's own targets:
      seven counts, and at most sixteen [muscle, sets, target] rows whose

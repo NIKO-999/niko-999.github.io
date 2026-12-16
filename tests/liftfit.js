@@ -1721,6 +1721,130 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('only a mythic is animated: no coin of another tier carries a moving finish, and every mythic is a pink one', !tiers.anim && tiers.animN > 20 && tiers.mythN > 0 && tiers.mythOk, { anim: tiers.anim, n: tiers.animN, m: tiers.mythN });
     await pt.close(); await c2.close();
   }
+  /* ── A BADGE'S NAME WEARS ITS TIER. The title under an earned badge is drawn in the colour of its tier (grey, green, blue, violet, gold, pink), one set for the dark page and a deeper set for the light one, each past 4.5:1 on its own page; an unearned badge's name stays plain. The detail screen keeps the tier too: the name, the pill, and a wash of the tier's colour behind the badge. Read off the real shelf, in both themes. */
+  {
+    const NOWN = new Date('2026-12-15T09:00:00').getTime();
+    const woN = []; for (let i = 0; i < 60; i++) { const d = new Date(NOWN - i * 2 * 864e5); woN.push({ id: 'n' + i, d: d.toISOString().slice(0, 10), s: i + 1, e: i + 2, n: ['Push', 'Pull', 'Legs'][i % 3], x: [{ id: 'bench', n: 'Bench', sets: [{ w: 60 + i % 7 * 2.5, r: 8 }, { w: 60, r: 8 }] }] }); }
+    const hexRgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return 'rgb(' + (n >> 16 & 255) + ', ' + (n >> 8 & 255) + ', ' + (n & 255) + ')'; };
+    const lumN = (rgb) => { const m = rgb.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; };
+    const crN = (a, b) => { const x = lumN(a), y = lumN(b), hi = Math.max(x, y), lo = Math.min(x, y); return (hi + .05) / (lo + .05); };
+    const WANT = { dark: { c: '#c9ced8', u: '#5ff0a0', r: '#6db4ff', e: '#b99cff', l: '#ffc94a', m: '#ff7ab8' }, light: { c: '#555d6b', u: '#0b7a43', r: '#1a62c4', e: '#5b3fd6', l: '#8f5b00', m: '#c21c5f' } };
+    const readNames = async (mode) => {
+      const c = await browser.newContext(Object.assign({}, PHONE, { colorScheme: mode }));
+      await c.addInitScript(`(() => { const F = ${NOWN}; const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [F])); } static now() { return F; } }; })();`);
+      await c.addInitScript(`try { localStorage.setItem('lift.mode.v1','${mode}'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: woN, prog: 'ul', bseen: {} }))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1;`);
+      await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e)));
+      await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(900);
+      await pg.evaluate(() => document.querySelector('.lf-bar [data-v="you"]').click()); await pg.waitForTimeout(600);
+      await pg.evaluate(() => { const r = document.querySelector('#lfBadges'); (r.querySelector('button') || r).click(); }); await pg.waitForTimeout(2500);
+      const items = await pg.evaluate(() => [...document.querySelectorAll('.lf-bdi')].map((it) => { const b = it.querySelector('b'); return { r: it.dataset.r || '', c: getComputedStyle(b).color, lock: !!it.querySelector('.lf-coin[data-m="lock"]') }; }));
+      const bg = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+      await pg.evaluate((id) => document.querySelector('.lf-coin[data-b="' + id + '"]').click(), 'wo50'); await pg.waitForTimeout(3200);
+      const cv = await pg.evaluate(() => { const v = document.querySelector('.lf-cv'), n = v && v.querySelector('.lf-cv-n'), t = v && v.querySelector('.lf-cv-tier'); return v ? { r: v.dataset.r || '', n: n ? getComputedStyle(n).color : '', wash: getComputedStyle(v).backgroundImage.indexOf('radial-gradient') >= 0, tier: t ? t.textContent : '' } : null; });
+      await pg.close(); await c.close();
+      return { items, bg, cv };
+    };
+    for (const mode of ['dark', 'light']) {
+      const o = await readNames(mode), earned = o.items.filter((x) => x.r), plain = o.items.filter((x) => !x.r);
+      const bgRgb = o.bg.charAt(0) === '#' ? hexRgb(o.bg) : o.bg;
+      ok('on the ' + mode + ' page every earned badge name is its tier colour', earned.length >= 3 && earned.every((x) => x.c === hexRgb(WANT[mode][x.r])), earned.slice(0, 4));
+      ok('and more than one tier is on show, so the check is not one colour read four times', new Set(earned.map((x) => x.r)).size >= 2, [...new Set(earned.map((x) => x.r))]);
+      ok('and an unearned badge name is not a tier colour', plain.length > 10 && plain.every((x) => Object.keys(WANT[mode]).every((k) => x.c !== hexRgb(WANT[mode][k]))), plain.slice(0, 2));
+      ok('and each tier colour clears 4.5:1 on the ' + mode + ' page', Object.keys(WANT[mode]).every((k) => crN(hexRgb(WANT[mode][k]), bgRgb) >= 4.5), Object.keys(WANT[mode]).map((k) => k + ':' + crN(hexRgb(WANT[mode][k]), bgRgb).toFixed(2)));
+      ok('the detail screen keeps the tier: its name in the tier colour, the tier pill, and a wash of that colour behind the badge', !!o.cv && o.cv.r === 'r' && o.cv.n === hexRgb(WANT[mode].r) && o.cv.wash && /^Rare/.test(o.cv.tier), o.cv);
+    }
+  }
+  /* ── LEVELS AND XP. XP is worked out from the log, never stored, so a level can never drift from the record and anyone already on the app has the level their history earns. It rewards showing up (a workout, a new best up to three a workout, a week on goal) and winning (a week finished ahead of friends). Two boosts amplify a week's XP and both are capped: weeks on goal in a row add 10% each up to double, weeks ahead of friends in a row add 5% each up to a quarter. A week that is not kept starts the run again. The level shows on Home, beside each name on the friends board, and on a friend's page; the first time on a phone it is taken as it stands with no banner, and after that one banner a level. */
+  {
+    const NOWL = new Date('2026-12-15T09:00:00').getTime(), DAYL = 864e5, monNow = NOWL - DAYL;
+    const isoL = (t) => new Date(t).toISOString().slice(0, 10);
+    const buildL = (spec) => {
+      const wo = [], wk = {};
+      spec.forEach((w, j) => {
+        const mon = monNow - 7 * (spec.length - j) * DAYL;
+        for (let i = 0; i < w.n; i++) { const t = mon + i * 2 * DAYL; wo.push({ id: 'l' + j + '_' + i, d: isoL(t), s: t + 36e5, e: t + 72e5, n: 'T', x: [{ id: 'bench', n: 'Bench', sets: [{ w: 60, r: 8 }] }] }); }
+        if (w.front) wk[isoL(mon)] = [100, 50, 3, 0, isoL(mon + 6 * DAYL)];
+      });
+      return { wo: wo, fx: { sy: {}, wk: wk } };
+    };
+    /* the rule, written out again independently of the app's constants */
+    const modelL = (spec) => { let sw = 0, fw = 0, xp = 0; spec.forEach((w) => { const ok = w.n >= 3, base = w.n * 100 + (ok ? 150 : 0) + (w.front ? 200 : 0); xp += base * (1 + Math.min(1, .1 * sw) + Math.min(.25, .05 * fw)); if (ok) sw++; else sw = 0; if (w.front) fw++; else fw = 0; }); return Math.round(xp); };
+    const openLv = async (o) => {
+      o = o || {};
+      const c = await browser.newContext(PHONE);
+      await c.addInitScript(`(() => { const F = ${NOWL}; const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [F])); } static now() { return F; } }; })();`);
+      const seed = Object.assign({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul' }, { wo: o.wo || [], fx: o.fx || { sy: {}, wk: {} } }); if (o.lvs !== undefined) seed.lvs = o.lvs;
+      await c.addInitScript(`try { localStorage.setItem('lift.mode.v1','dark'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); ${o.fr ? "localStorage.setItem('lift.fr.v1', " + JSON.stringify(JSON.stringify(o.fr)) + ');' : ''} } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1; ${o.noPrMin ? '' : 'window.__lfPrMin = 0;'}`);
+      await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e)));
+      await pg.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__xp={lfXp:lfXp,lfLvCum:lfLvCum,lfLvOf:lfLvOf,frStats:frStats,lfEm:lfEm};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(o.wait || 900);
+      return { c, pg };
+    };
+    const xpOf = async (spec, extra) => { const b = buildL(spec), m = await openLv(Object.assign({ wo: b.wo, fx: b.fx }, extra || {})); const x = await m.pg.evaluate(() => window.__xp.lfXp()); await m.c.close(); return x; };
+    const near = (a, b) => Math.abs(a - b) < 1e-9;
+    const S3 = (n, extra) => Array.from({ length: n }, () => Object.assign({ n: 3 }, extra || {}));
+
+    const x0 = await xpOf([]), x1 = await xpOf([{ n: 1 }]), x3 = await xpOf([{ n: 3 }]);
+    ok('with nothing logged you are level 1 with no XP', x0.xp === 0 && x0.lv === 1, x0);
+    ok('a workout is worth 100 XP', x1.xp === 100 && x1.lv === 1, x1);
+    ok('three workouts and a week on goal are worth 450, which is level 2', x3.xp === 450 && x3.lv === 2, x3);
+    const s12 = S3(12), x12 = await xpOf(s12), x13 = await xpOf(S3(13));
+    ok('weeks on goal in a row amplify the XP, exactly as the rule says', x12.xp === modelL(s12), [x12.xp, modelL(s12)]);
+    ok('and the boost is capped: the 13th week is worth exactly double, as the 11th and 12th were', x13.xp - x12.xp === 900 && near(x13.mult, 2), [x13.xp - x12.xp, x13.mult]);
+    const sF = S3(1, { front: true }), xF = await xpOf(sF);
+    ok('a week finished ahead of your friends is worth 200 more', xF.xp === 650 && xF.xp === modelL(sF), xF.xp);
+    const sF8 = S3(8, { front: true }), xF8 = await xpOf(sF8), xF20 = await xpOf(S3(20, { front: true }));
+    ok('weeks ahead of friends in a row amplify as well, summed exactly', xF8.xp === modelL(sF8), [xF8.xp, modelL(sF8)]);
+    ok('and that boost is capped too: a quarter on top of the streak boost, never more', near(xF8.mult, 2.05) && near(xF20.mult, 2.25), [xF8.mult, xF20.mult]);
+    const sR = [{ n: 3 }, { n: 3 }, { n: 0 }, { n: 3 }], xR = await xpOf(sR);
+    ok('a week that is not kept starts the run again: nothing carries over a gap', xR.xp === modelL(sR) && xR.xp === 1395 && xR.sw === 1, [xR.xp, xR.sw]);
+    /* new bests: up to three a workout */
+    const prWo = (n) => { const ex = ['bench', 'squat', 'deadlift', 'ohp', 'row'].slice(0, n); const mk = (id, off, w) => ({ id: id, d: isoL(monNow - 7 * DAYL + off * DAYL), s: monNow - 7 * DAYL + off * DAYL + 36e5, e: monNow - 7 * DAYL + off * DAYL + 72e5, n: 'T', x: ex.map((e) => ({ id: e, n: e, sets: [{ w: w, r: 8 }] })) }); return [mk('pa', 0, 60), mk('pb', 2, 65)]; };
+    const prX = async (n) => { const m = await openLv({ wo: prWo(n) }); const x = await m.pg.evaluate(() => window.__xp.lfXp()); await m.c.close(); return x.xp; };
+    const pr2 = await prX(2), pr3 = await prX(3), pr5 = await prX(5);
+    ok('each new best is worth 30 XP', pr2 === 260 && pr3 === 290, [pr2, pr3]);
+    ok('and only three count in a workout, so a heavy day cannot be farmed', pr5 === 290, pr5);
+    /* the curve */
+    const m0 = await openLv({ wo: buildL([{ n: 3 }]).wo });
+    const curve = await m0.pg.evaluate(() => { const T = window.__xp; let mono = true, round = true; for (let L = 1; L <= 100; L++) { if (L > 1 && T.lfLvCum(L) <= T.lfLvCum(L - 1)) mono = false; if (T.lfLvOf(T.lfLvCum(L)) !== L) round = false; if (L > 1 && T.lfLvOf(T.lfLvCum(L) - 1) !== L - 1) round = false; } return { mono: mono, round: round, top: T.lfLvOf(1e9), c100: T.lfLvCum(100) }; });
+    await m0.c.close();
+    ok('the level curve climbs steadily and every level is reached exactly at its XP', curve.mono && curve.round, curve);
+    ok('level 100 is the top, and nothing goes past it', curve.top === 100, curve.top);
+    /* backfill, the first open, and the banner */
+    const big = buildL(S3(14));
+    const mB = await openLv({ wo: big.wo, fx: big.fx });
+    const cardB = await mB.pg.evaluate(() => { const c = document.querySelector('#lfLvCard'), x = window.__xp.lfXp(); return c ? { t: c.querySelector('.lf-lvc-t b').textContent, mult: c.querySelector('.lf-lvc-x u').textContent, lv: x.lv, svg: !!c.querySelector('svg.lf-lve') } : null; });
+    await mB.pg.waitForTimeout(1600);
+    const firstB = await mB.pg.evaluate(() => ({ banner: !!document.querySelector('.lf-wkdone'), lvs: JSON.parse(localStorage.getItem('lift.v1')).lvs }));
+    ok('anyone already on the app has the level their history earns, with nothing stored', !!cardB && cardB.t === 'Level ' + cardB.lv && cardB.lv > 3 && cardB.svg, cardB);
+    ok('and the card shows the boost they are on', !!cardB && cardB.mult === 'XP ×2', cardB);
+    ok('the first open takes the level as it stands: no banner, and it is remembered', !firstB.banner && firstB.lvs === cardB.lv, firstB);
+    await mB.pg.click('#lfLvCard'); await mB.pg.waitForTimeout(600);
+    const sheet = await mB.pg.evaluate(() => { const sh = document.querySelector('.lf-sheet'); return sh ? { h: sh.querySelector('h2').textContent, t: sh.textContent } : null; });
+    ok('pressing the card says how XP works: what earns it, and each boost against its cap', !!sheet && sheet.h === 'Levels' && /A workout\+100/.test(sheet.t) && /ahead of your friends\+200/.test(sheet.t) && /at the cap/.test(sheet.t), sheet && sheet.t.slice(0, 300));
+    await mB.c.close();
+    const mU = await openLv({ wo: big.wo, fx: big.fx, lvs: 1, wait: 2600 });
+    const upB = await mU.pg.evaluate(() => { const b = document.querySelector('.lf-wkdone'); return { t: b ? b.textContent : '', lvs: JSON.parse(localStorage.getItem('lift.v1')).lvs, lv: window.__xp.lfXp().lv }; });
+    ok('a level gained is one banner, naming the level', /^.*Level \d+/.test(upB.t) && upB.lvs === upB.lv && upB.lv > 1, upB);
+    await mU.c.close();
+    /* friends: the level beside the name, on the board and on their page; an old record with none draws none */
+    const dstr = (pat) => pat.repeat(30).slice(0, 30);
+    const fr = (code, n, xl, xf) => ({ c: code, n: n, at: NOWL, s: Object.assign({ wo30: 12, sets30: 140, pr30: 3, wk: 3, goal: 4, streak: 5, ow: 0, d: dstr('11011'), last: '2026-12-14', w7: [3, 0, 4, 0, 5, 0, 0], mu: [], r7: [30, 0, 40, 0, 50, 0, 0], v8: [20000, 24000, 18000, 26000, 30000, 25000, 28000, 31000], sk: [], bg: [], wl: [], ac: '#a259ff', ink: '#ffffff' }, xl ? { xl: xl, xf: xf } : {}) });
+    const frs = { on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'You', list: [fr('MAYA2345', 'Maya', 34, 84), fr('SAMX2345', 'Sam', 0, 0)] };
+    const mF = await openLv({ wo: big.wo, fx: big.fx, fr: frs, wait: 900 });
+    await mF.pg.evaluate(() => document.querySelector('.lf-bar [data-v="fr"]').click()); await mF.pg.waitForTimeout(1500);
+    const board = await mF.pg.evaluate(() => { const g = (n) => { const r = [...document.querySelectorAll('.fr-row')].filter((x) => x.dataset.n === n)[0]; return r ? { has: !!r.querySelector('.fr-lv svg'), t: r.querySelector('.fr-lv text') ? r.querySelector('.fr-lv text').textContent : '' } : null; }; return { maya: g('Maya'), sam: g('Sam'), me: g('You'), mine: window.__xp.lfXp().lv, st: window.__xp.frStats().xl }; });
+    ok('a friend\'s level shows beside their name on the board, and a record with no level shows none', !!board.maya && board.maya.has && board.maya.t === '34' && !!board.sam && !board.sam.has, board);
+    const glowOf = await mF.pg.evaluate(() => { const o = {}; [1, 10, 20, 30, 50, 75].forEach((n) => { const d = document.createElement('div'); d.innerHTML = window.__xp.lfEm(n, 40); o[n] = getComputedStyle(d.firstChild).filter || ''; d.firstChild.getAttribute('style'); o[n] = d.firstChild.getAttribute('style') || ''; }); return o; });
+    ok('the three top tiers glow in their own colour and the lower three do not', !/drop-shadow/.test(glowOf[1] + glowOf[10] + glowOf[20]) && /drop-shadow/.test(glowOf[30]) && /drop-shadow/.test(glowOf[50]) && /drop-shadow/.test(glowOf[75]) && glowOf[30] !== glowOf[50] && glowOf[50] !== glowOf[75], glowOf);
+    ok('your own row shows your level, and what you send friends is that same level', !!board.me && board.me.t === String(board.mine) && board.st === board.mine, board);
+    await mF.pg.evaluate(() => [...document.querySelectorAll('.fr-row')].filter((x) => x.dataset.n === 'Maya')[0].querySelector('.fr-open').click()); await mF.pg.waitForTimeout(1500);
+    const prof = await mF.pg.evaluate(() => { const r = document.querySelector('.fr-prof .fr-lvr'); return r ? { t: r.querySelector('b').textContent, w: r.querySelector('.fr-lvb i').style.width } : null; });
+    ok('a friend\'s page shows their level and how far they are to the next', !!prof && prof.t === 'Level 34' && prof.w === '84%', prof);
+    await mF.c.close();
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
