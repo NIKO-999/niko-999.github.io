@@ -315,6 +315,7 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-frows { padding: 2px 14px; }
 .fu-frow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; border-top: 1px solid var(--line); font-size: 15px; }
 .fu-frow:first-child { border-top: 0; }
+.fu-frow > label { display: flex; align-items: center; gap: 8px; }
 .fu-fvw { position: relative; display: block; }
 /* the unit sits inside the box, so all three boxes share one width and
    one right edge whether or not the amount carries a unit */
@@ -322,6 +323,7 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-fvw.has-u input { padding-right: 38px; }
 .fu-fvw.is-wide input { padding-right: 56px; }
 /* the value box: the field floor is 16px, under which iOS zooms on focus */
+.fu-fv.fu-fvn { width: 190px; text-align: left; text-align-last: left; font-weight: 500; }
 .fu-fv { width: 132px; background: var(--card2); border: 0; border-radius: 9px; height: 34px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); text-align: right; text-align-last: right; -webkit-appearance: none; appearance: none; outline: none; text-overflow: ellipsis; }
 .fu-fv:focus { box-shadow: inset 0 0 0 1.5px var(--log); }
 .fu-flab { display: block; font-size: 12px; color: var(--dim); margin: 14px 2px 6px; }
@@ -1562,21 +1564,21 @@ function fuFoodSheet(fd, o) {
 function fuOwnSheet(meal, k, bc) {
   k = k || fuDay;
   var b = el('<div id="fuOwnBody"></div>'), sh, keep = !!bc;
-  var card = el('<div class="fu-list" style="padding:4px 14px"><div class="fu-inrow"><label for="fuOwnN">Name</label><input class="fu-in is-name" id="fuOwnN" type="text" autocomplete="off" placeholder="Quick add" maxlength="80"></div><div class="fu-inrow"><label for="fuOwnW">Serving weight</label><span style="display:flex;align-items:center;gap:6px"><input class="fu-in fu-num" id="fuOwnW" type="text" inputmode="decimal" autocomplete="off" placeholder="optional"><span class="fu-sub"></span></span></div></div>');
-  $('#fuOwnW + .fu-sub', card).textContent = fuGU();
-  b.appendChild(card);
-  var mac = el('<div class="fu-list" style="padding:4px 14px;margin-top:10px"></div>');
-  [['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
-    mac.appendChild(el('<div class="fu-inrow"><label for="fuOwn' + m[0] + '"><i class="fu-dot" style="width:9px;height:9px;background:var(--' + m[2] + ')"></i>' + m[1] + '</label><span style="display:flex;align-items:center;gap:6px"><input class="fu-in fu-num" id="fuOwn' + m[0] + '" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span class="fu-sub">g</span></span></div>'));
-  });
-  b.appendChild(mac);
+  /* CALORIES FIRST, as the answer to everything under it: the big figure
+     and the split of where it came from, then what you type. The meal is
+     the one you opened this from, and the button says which */
   var calc = el('<div class="fu-calc fu-num"><b id="fuOwnK">0</b><small id="fuOwnK2"></small></div>');
   b.appendChild(calc);
   var split = el('<div class="fu-split" aria-hidden="true"><i style="background:var(--mp)"></i><i style="background:var(--mc)"></i><i style="background:var(--mf)"></i></div>');
   b.appendChild(split);
-  var math = el('<div class="fu-math fu-num" id="fuOwnMath"></div>'); b.appendChild(math);
-  b.appendChild(el('<span class="fu-flab">Meal</span>'));
-  b.appendChild(fuSeg(MEALS, meal, function (v) { meal = v; paintGo(); }));
+  var mac = el('<div class="fu-list fu-frows"><div class="fu-frow"><label for="fuOwnN">Name</label><input class="fu-fv fu-fvn" id="fuOwnN" type="text" autocomplete="off" maxlength="80"></div></div>');
+  [['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
+    mac.appendChild(el('<div class="fu-frow"><label for="fuOwn' + m[0] + '"><i class="fu-dot" style="width:9px;height:9px;background:var(--' + m[2] + ')"></i>' + m[1] + '</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwn' + m[0] + '" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub">g</span></span></div>'));
+  });
+  b.appendChild(mac);
+  var card = el('<div class="fu-list fu-frows" style="margin-top:10px"><div class="fu-frow"><label for="fuOwnW">Serving weight</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwnW" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub"></span></span></div></div>');
+  $('#fuOwnW + .fu-sub', card).textContent = fuGU();
+  b.appendChild(card);
   var sw = el('<div class="fu-swrow" style="margin-top:8px"><span>Save to your foods</span><button type="button" class="fu-sw" role="switch" id="fuOwnSave" aria-label="Save to your foods"></button></div>');
   b.appendChild(sw);
   if (bc) b.appendChild(el('<p class="fu-sub" style="margin-top:6px">Saved with barcode ' + esc(bc) + ', so the next scan finds it.</p>'));
@@ -1586,10 +1588,9 @@ function fuOwnSheet(meal, k, bc) {
     $('#fuOwnK', b).textContent = fuE(k0);
     $('#fuOwnK2', b).textContent = S.un.e === 'kJ' ? 'kJ · ' + fmtN(k0) + ' kcal' : 'kcal · ' + fmtN(k0 * KJ) + ' kJ';
     var is = $$('i', split); is[0].style.flex = String(4 * p); is[1].style.flex = String(4 * c); is[2].style.flex = String(9 * f);
-    math.innerHTML = '<span><b style="color:var(--mp)">' + r1(p) + '</b> × 4</span>+<span><b style="color:var(--mc)">' + r1(c) + '</b> × 4</span>+<span><b style="color:var(--mf)">' + r1(f) + '</b> × 9</span>';
     $('#fuOwnSave', b).setAttribute('aria-checked', keep ? 'true' : 'false');
   }
-  $$('input', mac).forEach(function (x) { x.addEventListener('input', paint); });
+  $$('input[inputmode]', mac).forEach(function (x) { x.addEventListener('input', paint); });
   $('#fuOwnSave', b).addEventListener('click', function () { keep = !keep; paint(); });
   var go = el('<button type="button" class="fu-btn is-log" id="fuOwnGo"></button>');
   function paintGo() { go.textContent = 'Add to ' + fuMealName(meal).toLowerCase(); }
