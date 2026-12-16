@@ -547,6 +547,7 @@ var S = fuLoad();
 function fuSave() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { fuToast('Could not save. This phone is out of room'); }
+  fuWidgetSoon();
 }
 function fuDayOf(k) { return S.log[k] || { e: [], w: [] }; }
 function fuDayW(k) { if (!S.log[k]) S.log[k] = { e: [], w: [] }; return S.log[k]; }
@@ -1732,14 +1733,63 @@ function fuLiftPull(code) {
 }
 function fuLiftSync() { if (!S.lift) return; fuLiftPull().then(function (r) { if (r === 'ok') fuRender(); }); }
 
+/* ═══════════ WIDGETS ═══════════
+   Only the App Store app has a Home Screen widget, and the only way to
+   hand it anything is a native plugin that writes into an App Group the
+   widget reads. On the website and in the Home Screen web app there is no
+   plugin, so all of this is a no-op. What goes is one small summary of
+   TODAY, already worded and in your units: a widget is drawn by another
+   process, and it must not have to know what kJ or a fluid ounce is.
+   No food names, ever: a widget can be on the Lock Screen. */
+var FU_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+/* Capacitor puts a plugin under Capacitor.Plugins only once something asks
+   for it, and this page has no bundler to ask: Lift shipped a build where
+   every native call quietly did nothing for exactly that reason. */
+function fuPlugin() {
+  var C = window.Capacitor; if (!FU_NATIVE || !C) return null;
+  if (C.Plugins && C.Plugins.FuelWidgets) return C.Plugins.FuelWidgets;
+  try { if (typeof C.registerPlugin === 'function') return C.registerPlugin('FuelWidgets'); } catch (e) {}
+  return null;
+}
+var FU_WGT = fuPlugin(), fuWgLast = '', fuWgT = 0;
+/* one day, worded: what is left (or over, or eaten with no target), the
+   three macros against their aims, and water against its goal */
+function fuWidgetDay(k, t) {
+  var tg = fuTarget(k), wml = fuWaterOf(k), wg = S.wa.goal;
+  var left = tg ? tg.k - t.k : null;
+  return {
+    big: tg ? fuE(Math.abs(left)) : fuE(t.k),
+    lab: tg ? fuEU() + (left >= 0 ? ' left' : ' over') : fuEU() + ' eaten',
+    frac: tg ? Math.min(1, t.k / Math.max(1, tg.k)) : 0,
+    eaten: fuE(t.k), goal: tg ? fuE(tg.k) : '',
+    mac: [['Protein', 'p', '#e0527a'], ['Carbs', 'c', '#35b9a6'], ['Fat', 'f', '#e8b04b']].map(function (m) {
+      var v = Math.round(t[m[1]]), aim = tg ? Math.round(tg[m[1]]) : 0;
+      return { n: m[0], v: v, t: aim, c: m[2] };
+    }),
+    wa: { v: fuW(wml), g: fuW(wg), frac: wg > 0 ? Math.min(1, wml / wg) : 0 }
+  };
+}
+function fuWidgetSnap() {
+  var k = tk(), nk = ymd(addDays(today(), 1));
+  /* tomorrow, empty, so the widget can turn over at midnight without the app
+     being opened: a widget left saying 400 kcal left the next morning is wrong */
+  return { v: 1, d: k, u: fuEU(), today: fuWidgetDay(k, fuDayTot(k)), next: { d: nk, day: fuWidgetDay(nk, { p: 0, c: 0, f: 0, k: 0 }) } };
+}
+function fuWidgetPush() {
+  if (!FU_WGT || !FU_WGT.setSnapshot) return;
+  try { var j = JSON.stringify(fuWidgetSnap()); if (j === fuWgLast) return; fuWgLast = j; FU_WGT.setSnapshot({ json: j }); } catch (e) {}
+}
+function fuWidgetSoon() { if (!FU_WGT) return; clearTimeout(fuWgT); fuWgT = setTimeout(fuWidgetPush, 600); }
+
 /* ═══════════ BOOT ═══════════ */
 fuGo('today');
 fuLiftSync();
 /* coming back to the app picks up a workout finished in Lift meanwhile, and a new day */
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState !== 'visible') return;
-  fuLiftSync(); fuRender();
+  fuLiftSync(); fuRender(); fuWidgetPush();
 });
+fuWidgetPush();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
 </body>

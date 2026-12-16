@@ -7,6 +7,11 @@ name: FUEL2 for iPhone (TestFlight)
 
 on:
   workflow_dispatch:
+    inputs:
+      capabilities:
+        description: 'Sign in the App Group the widgets read the app through. Needs the App Group made once in the Apple Developer account (see fuel2-ios/SETUP-CLOUD.md); without it the export fails. Unticked, the widgets are there and show "Open FUEL2".'
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -46,12 +51,25 @@ jobs:
         run: |
           sed -i '' "s/com.yourname.fuel2/${BUNDLE_ID}/" capacitor.config.json
           npm install
+          # SAVED, not --no-save: Capacitor only registers a plugin that package.json lists
+          npm install ./capacitor-fuel-widgets
           sh build-www.sh
           npx cap add ios
           # no '|| true': an upload with no app icon is refused by App Store Connect,
           # so a failure here should stop the run where it can be read
           npx @capacitor/assets generate --ios --iconBackgroundColor '#000000' --splashBackgroundColor '#000000'
           npx cap sync ios
+          echo "--- the plugins Capacitor registered"; cat ios/App/App/capacitor.config.json
+          grep -q FuelWidgetsPlugin ios/App/App/capacitor.config.json || { echo "The widget plugin was not registered with the app. The widgets would never be handed anything."; exit 1; }
+
+      - name: Add the widget extension and the App Group
+        working-directory: fuel2-ios
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          MARKETING_VERSION: '1.0'
+        run: |
+          gem list xcodeproj -i >/dev/null 2>&1 || sudo gem install xcodeproj --no-document
+          ruby native/add-widgets.rb
 
       - name: Portrait only, no encryption questions, and why it wants the camera
         working-directory: fuel2-ios/ios/App/App
@@ -81,8 +99,21 @@ jobs:
             -archivePath "$RUNNER_TEMP/FUEL2.xcarchive" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             DEVELOPMENT_TEAM="$TEAM_ID" \
-            TARGETED_DEVICE_FAMILY=1 IPHONEOS_DEPLOYMENT_TARGET=15.0 \
+            TARGETED_DEVICE_FAMILY=1 \
             MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+
+      # The archive is unsigned, so nothing in it says the app and its widgets share an
+      # App Group. Stamping the entitlements in here is what the export keeps.
+      - name: Keep the entitlements in the archive
+        if: ${{ inputs.capabilities }}
+        working-directory: fuel2-ios/ios/App
+        run: |
+          APP="$RUNNER_TEMP/FUEL2.xcarchive/Products/Applications/App.app"
+          for X in "$APP"/PlugIns/*.appex; do
+            echo "--- $X"; codesign --force --sign - --entitlements FuelWidgets/FuelWidgets.entitlements "$X"
+          done
+          codesign --force --sign - --entitlements App/App.entitlements "$APP"
+          echo "--- the app"; codesign -d --entitlements :- "$APP" 2>&1 | head -20
 
       - name: Send it to TestFlight
         working-directory: fuel2-ios/ios/App

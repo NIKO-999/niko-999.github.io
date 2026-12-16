@@ -414,6 +414,42 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── THE WIDGETS. Only the App Store app has a plugin to hand them
+     anything, so this context pretends to be it: a stand-in Capacitor whose
+     FuelWidgets records every snapshot. What is checked is what a widget on
+     the Lock Screen would be shown, and that it never carries a food's name. */
+  {
+    console.log('\n  widgets');
+    const { c, page } = await ctx(null);
+    await c.addInitScript(() => {
+      window.__snaps = [];
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { setSnapshot: (o) => { window.__snaps.push(o.json); return Promise.resolve(); } } } };
+      const d = new Date(), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      localStorage.setItem('fuel2.v1', JSON.stringify({ tg: { own: { p: 150, c: 200, f: 60 } },
+        log: { [k]: { e: [{ m: 'l', fd: { n: 'Secret sandwich', per: { g: 0, p: 30, c: 40, f: 10 } }, sm: 1, q: 1 }], w: [600] } } }));
+    });
+    await page.reload(); await page.waitForTimeout(600);
+    const snaps = await page.evaluate(() => window.__snaps.slice());
+    const sn = snaps.length ? JSON.parse(snaps[snaps.length - 1]) : null;
+    const td = await page.evaluate(() => tk()), tm = await page.evaluate(() => ymd(addDays(today(), 1)));
+    ok('opening the app hands the widgets one snapshot', snaps.length === 1, snaps.length);
+    ok('it is today\'s, and says what the ring says: 1,940 less 370 is 1,570 kcal left', !!sn && sn.d === td && sn.today.big === '1,570' && sn.today.lab === 'kcal left' && sn.today.big === await txt(page, '.fu-ring b'), sn && sn.today);
+    ok('the ring\'s share is eaten over target', !!sn && Math.abs(sn.today.frac - 370 / 1940) < 1e-6, sn && sn.today.frac);
+    ok('protein, carbs and fat in that order, grams against their aims', !!sn && JSON.stringify(sn.today.mac.map((m) => [m.n, m.v, m.t])) === JSON.stringify([['Protein', 30, 150], ['Carbs', 40, 200], ['Fat', 10, 60]]), sn && sn.today.mac);
+    ok('water is worded in your units', !!sn && sn.today.wa.v === '0.6 L' && sn.today.wa.g === '3 L' && Math.abs(sn.today.wa.frac - 0.2) < 1e-6, sn && sn.today.wa);
+    ok('tomorrow comes with it, empty, so the widget turns over at midnight by itself', !!sn && sn.next.d === tm && sn.next.day.big === '1,940' && sn.next.day.frac === 0, sn && sn.next);
+    ok('no food name ever goes to a widget', snaps.every((j) => !/Secret|sandwich/.test(j)));
+    await page.click('#fuWater .fu-chip >> nth=0'); await page.waitForTimeout(1000);
+    const after = await page.evaluate(() => window.__snaps.slice());
+    const sn2 = JSON.parse(after[after.length - 1]);
+    ok('a bottle of water reaches the widget', after.length === 2 && sn2.today.wa.v === '1.2 L', [after.length, sn2.today.wa]);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    await page.click('.fu-bar [data-v="today"]'); await settle(page);
+    ok('moving between screens sends nothing new', (await page.evaluate(() => window.__snaps.length)) === 2);
+    ok('nothing threw', errors.length === 0, errors);
+    await c.close();
+  }
+
   await browser.close();
   console.log(`\n  ${pass} passed, ${fail} failed\n`);
   process.exit(fail ? 1 : 0);

@@ -24,6 +24,7 @@ Type protein, carbs and fat and the calories work themselves out. Scan a barcode
 - Log by the gram, by 100 g or by the packet's own serving
 - Save a meal once and add it again in one tap
 - Water tracking
+- Widgets for calories left, macros and water, on the Home Screen and Lock Screen
 - A daily target from your weight, height, age and activity
 - Connect Lift and your training days add to your target
 - Charts for calories, macros, weight, protein and water

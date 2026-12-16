@@ -45,3 +45,23 @@ If Lift has never been built, also add the four shared ones exactly as
    `APP-STORE-LISTING.md`, upload the screenshots from
    `fuel2-ios/screenshots`, fill **App Privacy** as the listing says, pick
    the TestFlight build and press **Add for Review**.
+
+## Widgets: the App Group (once, by hand)
+
+The app has three widgets: Calories (what is left today), Macros and
+Water, on the Home Screen and the Lock Screen. They read today's figures
+through an App Group. Apple's build key cannot create one, so make it once:
+
+1. developer.apple.com/account > **Certificates, Identifiers & Profiles** >
+   **Identifiers** > **+** > **App Groups** > Continue.
+   Description `FUEL2`, Identifier `group.com.nikorapullin.fuel2` (exactly
+   `group.` and the app's Bundle ID). Continue, Register.
+2. Identifiers > open `com.nikorapullin.fuel2` > tick **App Groups** >
+   **Configure** > pick `group.com.nikorapullin.fuel2` > Continue > **Save**.
+3. Run the workflow once (step 4) so the build makes the widgets' own ID,
+   `com.nikorapullin.fuel2.widgets`. Then open that ID too, tick
+   **App Groups**, pick the same group and Save.
+4. Run the workflow with **capabilities** ticked.
+
+Unticked (the default) the widgets are still in the app, and say
+"Open FUEL2" because nothing can hand them the figures. Nothing else changes.

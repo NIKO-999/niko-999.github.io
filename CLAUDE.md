@@ -47,6 +47,10 @@ Single-file apps that share a design system:
   own `FUEL2_BUNDLE_ID`; the listing, icon and screenshots live there. The
   icon is Lift's mark taken further rather than a new one: a flame cut
   three ways round a hub, in Lift's grey, so the two read as siblings.
+  Its widgets (Calories, Macros, Water) are `fuel2-ios/native/FuelWidgets`,
+  fed by `capacitor-fuel-widgets` through `group.<bundle id>`: the page
+  sends today's totals already worded in your units, and tomorrow's empty
+  day so a widget turns over at midnight unopened. Never a food's name.
 - `shell.css` + `shell.js` at the root — the shared shell they all
   consume. A rule that only two of them need belongs in the two, not
   in the file every one of them loads.
