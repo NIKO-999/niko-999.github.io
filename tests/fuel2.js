@@ -14,6 +14,9 @@ const path = require('path');
 const { chromium, chrome, BASE } = require('./lib.js');
 
 let pass = 0, fail = 0;
+/* a meal card is its foods in one line; the rows are in the list it opens */
+const openEnt = async (page, m) => { await page.click('[data-meal="' + m + '"] .fu-mfd'); await page.waitForTimeout(450); await page.click('#fuMealList .fu-ent'); await page.waitForTimeout(450); };
+const nOf = async (page, m) => +(await page.getAttribute('[data-meal="' + m + '"]', 'data-n'));
 const ok = (name, cond, extra) => {
   if (cond) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${name}`); }
   else { fail++; console.log(`  \x1b[31m✗ FAIL\x1b[0m ${name}`
@@ -133,11 +136,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page); await page.click('#fuUnits [data-u="e"] button[data-v="kcal"]'); await page.keyboard.press('Escape'); await settle(page); await page.click('.fu-bar [data-v="today"]'); await settle(page);
 
     /* ── delete with a way back ── */
-    await page.click('[data-meal="l"] .fu-row'); await settle(page);
+    await openEnt(page, 'l'); await settle(page);
     await page.click('#fuFoodDel'); await settle(page);
-    ok('a deleted entry is gone from the day', (await page.locator('[data-meal="l"] .fu-row').count()) === 0);
+    ok('a deleted entry is gone from the day', (await nOf(page, 'l')) === 0);
     await page.click('#fuToast button'); await settle(page);
-    ok('and Undo puts it back', (await page.locator('[data-meal="l"] .fu-row').count()) === 1);
+    ok('and Undo puts it back', (await nOf(page, 'l')) === 1);
 
     /* ── water: a bottle, then undo ── */
     const w0 = ((await store(page)).log[td].w || []).length;
@@ -165,15 +168,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const td = await today(page);
     let e = (await store(page)).log[td].e[0];
     ok('it is filed as 250 of 1 g', e.sn === '1 g' && e.q === 250 && e.sm === 0.01, e);
-    ok('and the row says 250 g', /250 g/.test(await txt(page, '[data-meal="d"] .fu-row')));
-    await page.click('[data-meal="d"] .fu-row'); await settle(page);
+    await page.click('[data-meal="d"] .fu-mfd'); await settle(page);
+    ok('and the row says 250 g', /250 g/.test(await txt(page, '#fuMealList .fu-ent')));
+    await page.click('#fuMealList .fu-ent'); await settle(page);
     ok('opened again it is on 1 g with 250', await page.$eval('#fuSvs', (x) => x.options[x.selectedIndex].text) === '1 g' && await page.inputValue('#fuQty') === '250');
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page);
     await page.click('#fuUnits [data-u="g"] button[data-v="oz"]'); await settle(page);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
-    await page.click('[data-meal="d"] .fu-row'); await settle(page);
+    await openEnt(page, 'd'); await settle(page);
     ok('in ounces the same food offers 1 oz, and 250 g opens as 8.8', await page.$eval('#fuSvs', (x) => x.options[x.selectedIndex].text) === '1 oz' && await page.inputValue('#fuQty') === '8.8');
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page); await page.click('#fuUnits [data-u="g"] button[data-v="g"]'); await page.keyboard.press('Escape'); await settle(page); await page.click('.fu-bar [data-v="today"]'); await settle(page);
@@ -187,7 +191,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuOwnGo'); await settle(page);
     const mine = (await store(page)).mine[0];
     ok('a serving weight makes your own food a weighed one, per 100 g', mine && mine.per.g === 100 && mine.per.p === 8 && mine.per.c === 20 && mine.per.f === 4, mine);
-    ok('and it was logged as one serving of 250 g', /^Overnight oats/.test(await txt(page, '[data-meal="b"] .fu-row b')) && /250 g/.test(await txt(page, '[data-meal="b"] .fu-row small')));
+    await page.click('[data-meal="b"] .fu-mfd'); await settle(page);
+    ok('and it was logged as one serving of 250 g', /^Overnight oats/.test(await txt(page, '#fuMealList .fu-ent b')) && /250 g/.test(await txt(page, '#fuMealList .fu-ent small')));
+    await page.keyboard.press('Escape'); await settle(page);
     await page.click('[data-meal="b"] .fu-add'); await settle(page);
     await page.click('#fuMine .fu-row >> nth=0'); await settle(page);
     ok('so next time it offers 1 g too', (await page.$$eval('#fuSvs option', (o) => o.map((x) => x.text))).indexOf('1 g') >= 0);
@@ -221,7 +227,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuToday .fu-rb[aria-label="Day before"]'); await settle(page);
     ok('an empty breakfast offers the saved meal, lunch does not', /Usual breakfast/.test(await txt(page, '[data-meal="b"] .fu-qm')) && await page.locator('[data-meal="l"] .fu-qmc').count() === 0);
     await page.click('[data-meal="b"] .fu-qmc'); await settle(page);
-    ok('one press logs it there', await page.locator('[data-meal="b"] .fu-row').count() === 1);
+    ok('one press logs it there', await nOf(page, 'b') === 1);
     await page.click('#fuToast button'); await settle(page);
     await page.click('#fuToday .fu-back'); await settle(page);
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowMeals'); await settle(page);
@@ -500,6 +506,19 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const d = new Date(), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const { c, page } = await ctx({ v: 1, tg: { own: { p: 100, c: 200, f: 50 } }, log: { [k]: { e: [{ m: 's', fd: { n: 'Toast', per: { g: 0, p: 30, c: 40, f: 10 } }, sm: 1, q: 1 }], w: [1500] } } });
     ok('a snack is kept and drawn under Snacks', /Toast/.test(await txt(page, '[data-meal="s"]')));
+    {
+      /* a logged meal reads as its first food, how many more, and its energy:
+         no macros on the card, and an empty meal says so */
+      await page.evaluate(() => { var d = S.log[tk()]; d.e.push({ id: 'z2', m: 's', fd: { n: 'Apple', per: { g: 0, p: 0, c: 20, f: 0 } }, sm: 1, q: 1 }, { id: 'z3', m: 's', fd: { n: 'Pear', per: { g: 0, p: 0, c: 20, f: 0 } }, sm: 1, q: 1 }); fuSave(); fuRender(); });
+      await page.waitForTimeout(300);
+      const card = await page.$eval('[data-meal="s"]', (c) => ({ foods: c.querySelector('.fu-mfoods').textContent, k: c.querySelector('.fu-mk').textContent, mac: /\bP\s?\d/.test(c.textContent), rows: c.querySelectorAll('.fu-ent').length }));
+      const empty = await txt(page, '[data-meal="b"] .fu-mmac');
+      await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
+      const listed = await page.$$eval('#fuMealList .fu-ent b', (b) => b.map((x) => x.textContent));
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      await page.evaluate(() => { var d = S.log[tk()]; d.e = d.e.filter((x) => x.id !== 'z2' && x.id !== 'z3'); fuSave(); fuRender(); });
+      ok('a meal card says its first food and how many more, then only its energy; the foods are in the list it opens', card.foods === 'Toast and 2 more' && /kcal$/.test(card.k) && !card.mac && card.rows === 0 && empty === 'Nothing logged yet' && listed.join() === 'Toast,Apple,Pear', { card, empty, listed });
+    }
     await page.click('.fu-bar [data-v="cal"]'); await settle(page);
     await page.click('#fuCalMode button[data-v="rev"]'); await settle(page);
     const row = async (r) => page.$$eval('#fuRevTable [data-r="' + r + '"] b', (b) => b.map((x) => x.textContent));

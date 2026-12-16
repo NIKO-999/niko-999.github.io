@@ -166,12 +166,24 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-mmac.is-hint { color: var(--dim); }
 .fu-mmac b { font-weight: 700; margin-right: 3px; }
 /* a hairline under the head, then the foods with nothing between them */
-.fu-meal.has-e .fu-mh { padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.fu-mfd { display: block; width: calc(100% - 36px); margin: -4px 0 12px 36px; text-align: left; font: inherit; color: inherit; }
+.fu-mh > div:first-child { flex: 1; min-width: 0; }
+.fu-mlist .fu-row.fu-ent .fu-t b { font-size: 15px; color: var(--ink); }
+.fu-mlist .fu-row.fu-ent .fu-t small { font-size: 12.5px; }
+.fu-mlist .fu-row.fu-ent .fu-k { font-size: 15px; color: var(--ink); }
+.fu-mlist .fu-row.fu-ent { min-height: 52px; padding: 8px 0; }
+.fu-mfd .fu-mfoods { font-size: 13.5px; color: var(--dim); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.fu-mfd .fu-mmac { margin: 2px 0 0; }
+.fu-mfd .fu-mk { font-weight: 500; color: var(--dim); }
+.fu-mlt { color: var(--dim); font-size: 13px; margin: 0 4px 10px; }
+.fu-mlist { padding: 2px 14px; }
+.fu-mlist .fu-row.fu-ent { border-top: 1px solid var(--line); }
+.fu-mlist .fu-row.fu-ent:first-child { border-top: 0; }
 /* a logged food is quieter than the meal it sits in */
-.fu-row.fu-ent { border-top: 0; padding: 5px 0; min-height: 44px; }
-.fu-row.fu-ent .fu-t b { font-size: 13.5px; }
-.fu-row.fu-ent .fu-t small { font-size: 12px; margin-top: 1px; }
-.fu-row.fu-ent .fu-k { font-size: 13.5px; font-weight: 500; color: var(--dim); }
+.fu-row.fu-ent { border-top: 0; padding: 4px 0; min-height: 40px; }
+.fu-row.fu-ent .fu-t b { font-size: 12.5px; font-weight: 400; color: var(--dim); }
+.fu-row.fu-ent .fu-t small { font-size: 11px; margin-top: 1px; }
+.fu-row.fu-ent .fu-k { font-size: 12.5px; font-weight: 400; color: var(--dim); }
 .fu-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); width: 100%; text-align: left; min-height: 52px; }
 .fu-row:first-child, .fu-mh + .fu-row { border-top: 0; }
 .fu-row .fu-t { flex: 1; min-width: 0; }
@@ -471,8 +483,6 @@ var FU_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var MEALS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snacks']];
 /* Day to day, not counting the gym: the gym is added per day from Lift. */
 /* one word each, so the four fit one row: two rows of choices read as two questions */
-/* a day's energy as it usually falls across the meals, for the hint on an empty one */
-var MEAL_SHARE = { b: .25, l: .3, d: .35, s: .1 };
 var ACTS = [['Low', 1.2], ['Medium', 1.375], ['High', 1.55], ['Very high', 1.725]];
 var KJ = 4.184, LB = 0.45359237, OZ = 28.349523, FLOZ = 29.5735;
 /* Resistance training at a moderate-to-hard effort, the Compendium of
@@ -953,21 +963,28 @@ function fuRenderToday() {
        made a full day read as a table. */
     var c = el('<div class="fu-card fu-meal" data-meal="' + m[0] + '"><div class="fu-mh"><div><h2><span class="fu-mi" aria-hidden="true">' + (m[0] === 'b' ? IC.cup : m[0] === 'l' ? IC.burger : m[0] === 'd' ? IC.dish : IC.cookie) + '</span><span class="fu-mn"></span></h2><div class="fu-mmac fu-num"></div></div><div class="fu-mr"><button type="button" class="fu-add">Log</button></div></div></div>');
     $('.fu-mn', c).textContent = m[1];
+    c.setAttribute('data-n', String(list.length));
     if (list.length) {
+      /* A LOGGED MEAL IS ITS FOODS IN ONE LINE AND ITS ENERGY UNDER IT: the
+         first food by name, how many more, then the calories. The foods
+         themselves are a press away, so a full day reads as four cards
+         rather than a table of rows */
       var ms = fuSum(list);
-      /* the meal's energy leads the line under its name, so the head's right
-         side holds only its two controls */
-      $('.fu-mmac', c).innerHTML = '<span class="fu-mk">' + esc(fuEFull(ms.k)) + '</span><span><b>P</b>' + Math.round(ms.p) + 'g</span><span><b>C</b>' + Math.round(ms.c) + 'g</span><span><b>F</b>' + Math.round(ms.f) + 'g</span>';
+      var sum = el('<button type="button" class="fu-mfd"><span class="fu-mfoods"></span><span class="fu-mmac fu-num"><span class="fu-mk"></span></span></button>');
+      $('.fu-mfoods', sum).textContent = list[0].fd.n + (list.length > 1 ? ' and ' + (list.length - 1) + ' more' : '');
+      $('.fu-mk', sum).textContent = fuEFull(ms.k);
+      sum.setAttribute('aria-label', m[1] + ': ' + list.length + (list.length > 1 ? ' foods, ' : ' food, ') + fuEFull(ms.k) + '. Show the foods');
+      sum.addEventListener('click', function () { fuMealList(m, k); });
+      /* under the head rather than in it, so the foods have the card's
+         whole width and not what the two controls leave */
+      $('.fu-mmac', c).remove(); c.appendChild(sum);
       c.classList.add('has-e');
     } else {
       /* AN EMPTY MEAL STILL HAS A SECOND LINE, so four cards read as four
-         of a kind whether or not anything is in them: with a target, about
-         what this meal would be of it; without one, that it is empty */
-      var tg = fuTarget(k), sh = MEAL_SHARE[m[0]];
-      $('.fu-mmac', c).textContent = tg && sh ? 'About ' + fuEFull(Math.round(tg.k * sh / 10) * 10) : 'Nothing logged yet';
+         of a kind whether or not anything is in them */
+      $('.fu-mmac', c).textContent = 'Nothing logged yet';
       $('.fu-mmac', c).classList.add('is-hint');
     }
-    list.forEach(function (x) { c.appendChild(fuEntRow(x, k)); });
     /* LOG sits in the meal's own head, so the card's first line is how you
        add to it; saving the meal is the quiet line at its foot, once there
        is something to save */
@@ -1046,6 +1063,21 @@ function fuAmt(x) {
   /* a food with a weight says how much it weighed, whatever serving it was
      picked by: "330 g", never the packet's "1 portion (330 ml)" */
   return g ? fuG(g) : (x.q !== 1 ? r1(x.q) + ' × ' : '') + fuSvLabel(x.sn || '1 serving');
+}
+/* one meal's foods: each row opens the food, and the list goes first so the
+   food sheet is never stacked on a list it would leave out of date */
+function fuMealList(m, k) {
+  var list = fuDayOf(k).e.filter(function (x) { return x.m === m[0]; });
+  var b = el('<div></div>'), ms = fuSum(list);
+  b.appendChild(el('<p class="fu-mlt fu-num"></p>'));
+  $('.fu-mlt', b).textContent = fuEFull(ms.k) + ' · P ' + Math.round(ms.p) + 'g · C ' + Math.round(ms.c) + 'g · F ' + Math.round(ms.f) + 'g';
+  var l = el('<div class="fu-list fu-mlist"></div>');
+  var sh;
+  list.forEach(function (x) { var r = fuEntRow(x, k); r.addEventListener('click', function () { sh.close(); }, true); l.appendChild(r); });
+  b.appendChild(l);
+  var go = el('<button type="button" class="fu-btn is-log">Log to ' + esc(m[1].toLowerCase()) + '</button>');
+  go.addEventListener('click', function () { sh.close(); fuAddSheet(m[0], k); });
+  sh = fuSheet({ title: m[1], body: b, foot: [go], id: 'fuMealList' });
 }
 function fuEntRow(x, k) {
   var m = fuEntMac(x);
