@@ -456,6 +456,43 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── THE ACCENT, as Lift has it: a hue, kept across a reload, the cream to
+     go back to, and near-black type readable on it at every hue in both faces. */
+  {
+    console.log('\n  accent');
+    const { c, page } = await ctx({ v: 1 });
+    const logOf = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim());
+    const cream = await logOf();
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowLook'); await settle(page);
+    await page.$eval('#fuHue', (x) => { x.value = '215'; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); });
+    await settle(page);
+    ok('a hue on the bar becomes the accent, named', (await logOf()) !== cream && /Blue/.test(await txt(page, '#fuAccName')), await logOf());
+    await page.reload(); await page.waitForTimeout(500);
+    ok('and it is there before anything paints after a reload', /hsl\(215/.test(await logOf()), await logOf());
+    const worst = await page.evaluate(() => {
+      const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+      const rgb = (v) => { const d = document.createElement('i'); d.style.color = v; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+      let w = 99;
+      for (const mode of ['light', 'dark']) {
+        document.documentElement.setAttribute('data-mode', mode);
+        for (let h = 0; h < 360; h += 15) {
+          localStorage.setItem('fuel2.accent.v1', String(h)); window.fuAccPaint();
+          const st = getComputedStyle(document.documentElement);
+          const a = lum(rgb(st.getPropertyValue('--log'))), b = lum(rgb(st.getPropertyValue('--on-log')));
+          w = Math.min(w, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05));
+        }
+      }
+      localStorage.setItem('fuel2.accent.v1', '215'); document.documentElement.setAttribute('data-mode', 'light'); window.fuAccPaint();
+      return Math.round(w * 100) / 100;
+    });
+    ok('type on the accent clears 4.5:1 at every hue, light and dark', worst >= 4.5, worst);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowLook'); await settle(page);
+    await page.click('#fuAccCream'); await settle(page);
+    ok('Back to cream takes it off', (await logOf()) === cream && await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === null);
+    ok('nothing threw', errors.length === 0, errors);
+    await c.close();
+  }
+
   /* ── THE FIRST OPEN asks for a target once, so the ring can say what is
      left from day one; closed or answered, it never asks again. */
   {
