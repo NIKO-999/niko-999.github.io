@@ -369,6 +369,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('so the next scan finds it on the phone, asking nobody', /Crackers from the label/.test(await txt(page, '#fuFoodName')) && offReq.length === n0);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
+    ok('Scan takes over from the Add sheet as one surface: the scanner, and no sheet left under it', await page.locator('#fuScan').count() === 1 && await page.locator('.fu-sheet, .fu-scrim').count() === 0);
     await page.fill('#fuScanIn', '9300000000002'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
     ok('a barcode nobody has says not found, with the way forward', await page.locator('#fuNone').count() === 1 && /Not found/.test(await txt(page, '#fuNone h2')));
     await c.close();
@@ -580,12 +581,17 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('copy brings the same meal in from a day that had it, drawn straight into the list, with undo', day === 'Yesterday' && n3 === n0 + 1 && shown.indexOf('Rice cakes') >= 0 && n4 === n0, { day, n3, shown, n4 });
       /* the + on a food in the add sheet logs it at once, at the amount
          last logged, and leaves the sheet up for the next one */
-      await page.evaluate(() => { S.recent = [fuBaseFood(BASE[0])]; fuSave(); });
+      /* a Recent long enough to reach the foot of the sheet, or the message
+         check below is true of any layout at all */
+      await page.evaluate(() => { S.recent = BASE.slice(0, 10).map(fuBaseFood); fuSave(); });
       const q0 = await nOf(page, 'd');
       await page.click('[data-meal="d"] .fu-add'); await page.waitForTimeout(450);
       const rowBtns = await page.$$eval('#fuRecent .fu-frw', (w) => w.map((x) => [x.querySelectorAll('button').length, !!x.querySelector('button button')]));
       await page.click('#fuRecent .fu-qadd'); await page.waitForTimeout(400);
       const q1 = await nOf(page, 'd'), still = await page.locator('#fuRecent').isVisible(), done = await page.$eval('#fuRecent .fu-qadd', (b) => b.classList.contains('is-done'));
+      await page.waitForTimeout(300);
+      const tOver = await page.evaluate(() => { const tr = document.getElementById('fuToast').getBoundingClientRect(); return [...document.querySelectorAll('#fuAddBody .fu-frw, #fuAddBody .fu-row')].filter((r) => { const b = r.getBoundingClientRect(); return b.height && b.top < tr.bottom && b.bottom > tr.top; }).length; });
+      ok('over a sheet the message sits above the list and covers no row', tOver === 0, tOver);
       await page.click('#fuToast button'); await page.waitForTimeout(400);
       const q2 = await nOf(page, 'd');
       await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);

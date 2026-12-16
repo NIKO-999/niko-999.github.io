@@ -320,7 +320,7 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-search input { flex: 1; background: none; border: 0; outline: none; font-size: 16px; min-height: 42px; color: var(--ink); -webkit-appearance: none; appearance: none; }
 .fu-search input::placeholder { color: var(--quiet); }
 .fu-two { display: flex; gap: 10px; margin-top: 10px; }
-.fu-two button { flex: 1; background: var(--card2); border-radius: 16px; padding: 0 14px; min-height: 44px; display: flex; gap: 10px; align-items: center; font-weight: 600; font-size: 14px; }
+.fu-two button { flex: 1; background: var(--card2); border-radius: 16px; padding: 0 14px; min-height: 44px; display: flex; gap: 10px; align-items: center; font-weight: 600; font-size: 14px; white-space: nowrap; }
 .fu-two .fu-ic { width: 22px; height: 22px; color: var(--log-ink); }
 .fu-list { background: var(--card); border-radius: 18px; padding: 0 14px; margin-top: 8px; box-shadow: var(--card-shadow); }
 :root[data-mode="dark"] .fu-sheet .fu-list { background: var(--card); }
@@ -476,6 +476,22 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-revl { grid-column: 1 / -1; display: block; height: 3px; border-radius: 2px; background: var(--mark-off); margin-top: 8px; overflow: hidden; }
 .fu-revl i { display: block; height: 100%; border-radius: 2px; }
 #fuRevMac { margin-top: 12px; }
+.fu-gsum small { white-space: nowrap; }
+/* THE SMALLEST PHONES. Measured at 320 wide: the review table's three
+   columns left Calories 32px and pushed its last figure past the card,
+   the two Add buttons broke their words over two lines, and a row's
+   label wrapped beside a box sized for a bigger screen. Narrower boxes
+   and columns, the same layout. */
+@media (max-width: 359px) {
+  .fu-revr { grid-template-columns: 1fr 50px 52px 58px; column-gap: 4px; font-size: 14px; }
+  .fu-two { gap: 8px; }
+  .fu-two button { padding: 0 10px; gap: 7px; font-size: 13px; }
+  .fu-two .fu-ic { width: 18px; height: 18px; }
+  .fu-fv { width: 104px; }
+  .fu-frow { font-size: 14px; }
+  .fu-frow > label:first-child, .fu-frow > span:first-child { white-space: nowrap; }
+  .fu-fv.fu-fvn { width: 150px; }
+}
 .fu-tcard { display: block; width: 100%; text-align: left; }
 .fu-tcard .fu-target { margin-top: 4px; }
 .fu-ymenu { padding: 2px 16px; }
@@ -519,6 +535,17 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fu-toast { position: fixed; left: 50%; bottom: calc(var(--safe-b) + 84px); transform: translate(-50%, 20px); opacity: 0; background: var(--toast); color: #fff; border-radius: 18px; padding: 0 6px 0 16px; min-height: 48px; display: flex; align-items: center; gap: 12px; font-size: 14px; z-index: 70; transition: opacity .25s, transform .25s var(--ease); width: max-content; max-width: calc(100% - 32px); pointer-events: none; }
 .fu-toast.is-up { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .fu-toast.is-bare { padding: 0 16px; }
+/* OVER A SHEET THE MESSAGE GOES ABOVE THE LIST. At the foot it sat on the
+   last row, so the row you had just swiped beside was the one you could
+   not reach for three seconds. Up here it covers at most the sheet's own
+   title, never a row, and comes down from the top rather than up. */
+.fu-toast.is-top { bottom: auto; top: var(--tt, 60px); transform: translate(-50%, -16px); }
+.fu-toast.is-top.is-up { transform: translate(-50%, 0); }
+/* the scanner arrives over the Add sheet as one surface rising, and the
+   sheet beneath it is taken away only once it is covered */
+.fu-scan { animation: fu-scanin .28s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes fu-scanin { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fu-scan { animation: none; } }
 .fu-toast button { color: #e1d4c2; font-weight: 700; min-height: 44px; padding: 0 12px; }
 @media (prefers-reduced-motion: reduce) { .fu-sheet, .fu-scrim, .fu-toast, .fu-sw::after { transition: none; } }
 </style>
@@ -886,9 +913,16 @@ function fuGU() { return S.un.g; }
 
 /* ═══════════ TOAST ═══════════ */
 var toastT = null;
+var fuSafeT = 0;
 function fuToast(msg, undo) {
   var t = $('#fuToast'), b = $('button', t);
   $('span', t).textContent = msg;
+  var top = stack.length && stack[stack.length - 1].el;
+  if (top) {
+    if (!fuSafeT) { var pr = el('<div style="position:fixed;top:0;height:var(--safe-t);visibility:hidden"></div>'); document.body.appendChild(pr); fuSafeT = pr.offsetHeight || 1; pr.remove(); }
+    t.style.setProperty('--tt', Math.max(fuSafeT + 6, top.getBoundingClientRect().top - 58) + 'px');
+  }
+  if (!t.classList.contains('is-up')) t.classList.toggle('is-top', !!top);
   b.hidden = !undo; t.classList.toggle('is-bare', !undo);
   b.onclick = function () { t.classList.remove('is-up'); if (undo) undo(); };
   t.classList.add('is-up'); clearTimeout(toastT);
@@ -1534,7 +1568,7 @@ function fuAddSheet(meal, k) {
   var sb = el('<label class="fu-search">' + IC.search + '<input type="search" enterkeyhint="search" autocomplete="off" placeholder="Search foods" aria-label="Search foods" id="fuQ"></label>');
   b.appendChild(sb);
   var two = el('<div class="fu-two"><button type="button" id="fuAddScan">' + IC.scan + 'Scan barcode</button><button type="button" id="fuAddOwn">' + IC.pen + 'Enter macros</button></div>');
-  $('#fuAddScan', two).addEventListener('click', function () { sh.close(); fuScan(meal, k); });
+  $('#fuAddScan', two).addEventListener('click', function () { fuScan(meal, k); setTimeout(function () { sh.close(true); }, 300); });
   $('#fuAddOwn', two).addEventListener('click', function () { fuSwap(sh, function () { return fuOwnSheet(meal, k); }); });
   b.appendChild(two);
   var res = el('<div id="fuRes"></div>'); b.appendChild(res);
@@ -2267,8 +2301,8 @@ function fuAxis(x, days, lbl) {
 }
 function fuWeightSheet() {
   var w = fuWeight();
-  var b = el('<div><div style="display:flex;align-items:center;gap:10px"><input class="fu-in fu-num" id="fuWIn" type="text" inputmode="decimal" autocomplete="off" aria-label="Weight"><span class="fu-sub"></span></div></div>');
-  $('span', b).textContent = fuBU();
+  var b = el('<div><span class="fu-fvw has-u"><input class="fu-in fu-num" id="fuWIn" type="text" inputmode="decimal" autocomplete="off" aria-label="Weight"><span class="fu-sub"></span></span></div>');
+  $('.fu-sub', b).textContent = fuBU();
   if (w) $('input', b).value = fuBIn(w.kg);
   var go = el('<button type="button" class="fu-btn is-log" id="fuWGo">Save for today</button>');
   var s = fuSheet({ title: 'Weight today', body: b, foot: [go], id: 'fuWSheet' });
@@ -2510,8 +2544,9 @@ function fuYouWater(root) {
   /* water */
   var wa = el('<div class="fu-card" style="padding:4px 16px" id="fuWaterSet"></div>');
   [['Daily goal', 'goal', -1], ['First quick add', 'adds', 0], ['Second quick add', 'adds', 1]].forEach(function (r0) {
-    var r = el('<div class="fu-lr"><span></span><span style="display:flex;align-items:center;gap:6px"><input class="fu-in fu-num" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub"></span></span></div>');
+    var r = el('<div class="fu-lr"><span></span><span class="fu-fvw has-u"><input class="fu-fv fu-num" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub"></span></span></div>');
     $('span', r).textContent = r0[0]; $('.fu-sub', r).textContent = fuWU();
+    if (fuWU().length > 2) $('.fu-fvw', r).classList.add('is-wide');
     var cur = r0[2] < 0 ? S.wa.goal : S.wa.adds[r0[2]];
     $('input', r).value = fuWIn(cur); $('input', r).setAttribute('aria-label', r0[0]);
     $('input', r).addEventListener('change', function () {
