@@ -374,6 +374,43 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── THE SHEET RIDES THE KEYBOARD: in the App Store app the keyboard
+     says its height before it moves, and the sheet rises in the same beat
+     rather than being covered and then jumping. A stand-in plugin plays
+     the keyboard, since this browser has none. ── */
+  {
+    const kc = await browser.newContext(PHONE);
+    await kc.addInitScript(() => {
+      const L = {}; window.__kbL = L; window.__kbScroll = [];
+      const K = { addListener: (n, f) => { L[n] = f; return { remove() {} }; }, setScroll: (o) => window.__kbScroll.push(o.isDisabled), setStyle() {} };
+      window.Capacitor = { isNativePlatform: () => true, Plugins: {}, registerPlugin: (n) => (n === 'Keyboard' ? K : { addListener() { return { remove() {} }; } }) };
+    });
+    await kc.addInitScript((k) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } })); localStorage.setItem('fuel2.asked.v1', '1'); }, KEY);
+    const kp = await kc.newPage();
+    kp.on('pageerror', (e) => errors.push('kb: ' + String(e)));
+    await kp.goto(URL); await kp.waitForTimeout(800);
+    await kp.evaluate(() => { try { fuCloseAll(); } catch (e) {} });
+    await kp.waitForTimeout(300);
+    await kp.evaluate(() => fuFoodSheet(fuBaseFood(BASE[0]), { meal: 'b', day: tk() }));
+    await kp.waitForTimeout(500);
+    const wired = await kp.evaluate(() => typeof window.__kbL.keyboardWillShow === 'function' && typeof window.__kbL.keyboardWillHide === 'function');
+    const before = await kp.$eval('.fu-sheet', (x) => x.getBoundingClientRect().bottom);
+    await kp.focus('#fuFood input[inputmode]');
+    await kp.evaluate(() => window.__kbL.keyboardWillShow({ keyboardHeight: 336 }));
+    await kp.waitForTimeout(60);
+    const mid = await kp.$eval('.fu-sheet', (x) => x.getBoundingClientRect().bottom);
+    await kp.waitForTimeout(400);
+    const up = await kp.evaluate(() => { const s = document.querySelector('.fu-sheet').getBoundingClientRect(), i = document.activeElement.getBoundingClientRect(), f = document.querySelector('.fu-sheet .fu-sh-ft'); return { bottom: s.bottom, top: s.top, inBot: i.bottom, ft: f ? f.getBoundingClientRect().bottom : null }; });
+    await kp.evaluate(() => window.__kbL.keyboardWillHide());
+    await kp.waitForTimeout(400);
+    const locked = await kp.evaluate(() => window.__kbScroll.slice());
+    const after = await kp.$eval('.fu-sheet', (x) => x.getBoundingClientRect().bottom);
+    ok('the sheet rises with the keyboard, in one movement, and its box and foot sit above the keys', wired && before === 844 && mid < 844 && mid > 508 && Math.abs(up.bottom - 508) < 1 && up.top >= 0 && up.inBot <= 508 && (up.ft === null || up.ft <= 508.5), { wired, before, mid, up });
+    ok('and settles back down when the keyboard goes', after === 844, after);
+    ok('the page behind a sheet is held still while its box has the keys', locked[0] === true && locked[locked.length - 1] === false, locked);
+    await kc.close();
+  }
+
   /* ── Lift, through the worker ── */
   {
     workerReq.length = 0;
@@ -572,8 +609,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const s1 = await nOf(page, 'd'), up = await page.locator('#fuMealList').count(), food = await page.locator('#fuFood').count();
       await page.click('#fuToast button'); await page.waitForTimeout(400);
       const s2 = await nOf(page, 'd');
-      /* and swiped the other way it goes for good, which also puts the day
-         back the way the later checks expect it */
+      /* a swipe the other way does nothing at all */
       await page.evaluate(() => document.getElementById('fuToast').classList.remove('is-up')); await page.waitForTimeout(300);
       const box2 = await page.$eval('#fuMealList .fu-ent', (x) => { const b = x.getBoundingClientRect(); return [b.left + 40, b.top + b.height / 2]; });
       await page.mouse.move(box2[0], box2[1]); await page.mouse.down();
@@ -581,14 +617,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.mouse.up(); await page.waitForTimeout(800);
       const s3 = await nOf(page, 'd');
       /* left only: a swipe to the right does nothing, then left takes it for good */
-      const box3 = await page.$eval('#fuMealList .fu-ent', (x) => { const b = x.getBoundingClientRect(); return [b.left + b.width - 40, b.top + b.height / 2, x.className, x.style.transform, document.elementFromPoint(b.left + b.width - 40, b.top + b.height / 2).className]; });
-      console.log(box3);
+      const rfood = await page.locator('#fuFood').count();
+      const box3 = await page.$eval('#fuMealList .fu-ent', (x) => { const b = x.getBoundingClientRect(); return [b.left + b.width - 40, b.top + b.height / 2]; });
       await page.mouse.move(box3[0], box3[1]); await page.mouse.down();
       for (let i = 1; i <= 10; i++) { await page.mouse.move(box3[0] - i * 22, box3[1]); await page.waitForTimeout(16); }
       await page.mouse.up(); await page.waitForTimeout(800);
       const s4 = await nOf(page, 'd');
       await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
-      ok('a swipe to the right does nothing; only left removes', s3 === s0 && s4 === s0 - 1, { s0, s3, s4 });
+      ok('a swipe to the right does nothing, opens nothing; only left removes', s3 === s0 && rfood === 0 && s4 === s0 - 1, { s0, s3, rfood, s4 });
       ok('a swipe removes a logged food, opens nothing, keeps the list up, and Undo brings it back', s1 === s0 - 1 && up === 1 && food === 0 && s2 === s0, { s0, s1, up, food, s2 });
     }
     await page.click('.fu-bar [data-v="cal"]'); await settle(page);

@@ -294,8 +294,17 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-sheet.is-swap > .fu-sh-bd, .fu-sheet.is-swap > .fu-sh-hd, .fu-sheet.is-swap > .fu-sh-ft { animation: fu-swapin .22s ease both; }
 @keyframes fu-swapin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fu-sheet.is-swap > * { animation: none; } }
-.fu-sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: calc(100% - var(--safe-t) - 24px); background: var(--sheet); border-radius: 28px 28px 0 0; z-index: 51; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .34s var(--ease); max-width: 640px; margin: 0 auto; }
-.fu-sheet.is-full { height: calc(100% - var(--safe-t) - 24px); }
+.fu-sheet { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); max-height: calc(100% - var(--safe-t) - 24px - var(--kb, 0px)); background: var(--sheet); border-radius: 28px 28px 0 0; z-index: 51; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .34s var(--ease), bottom var(--kbt, .25s) var(--kbe), max-height var(--kbt, .25s) var(--kbe); max-width: 640px; margin: 0 auto; }
+.fu-sheet.is-full { height: calc(100% - var(--safe-t) - 24px - var(--kb, 0px)); }
+/* THE SHEET RIDES THE KEYBOARD. iOS used to resize the app once the
+   keyboard had FINISHED sliding up, so for a beat the keys covered the
+   sheet and then the whole sheet jumped: two movements, one after the
+   other. The keyboard now tells the app its height just before it moves
+   and the sheet rises with it, on the same clock, as one movement. The
+   keys cover the home bar, so the foot drops its own room for it. */
+:root { --kbe: cubic-bezier(.2, .8, .2, 1); }
+:root.kb-up .fu-sh-ft { padding-bottom: 10px; }
+:root.kb-up .fu-sh-bd { padding-bottom: 12px; }
 .fu-sheet.is-up { transform: none; }
 .fu-grab { width: 36px; height: 5px; border-radius: 3px; background: var(--card3); margin: 8px auto 0; flex: none; }
 .fu-sh-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 18px 6px; flex: none; }
@@ -883,7 +892,7 @@ function fuToast(msg, undo) {
   b.hidden = !undo; t.classList.toggle('is-bare', !undo);
   b.onclick = function () { t.classList.remove('is-up'); if (undo) undo(); };
   t.classList.add('is-up'); clearTimeout(toastT);
-  toastT = setTimeout(function () { t.classList.remove('is-up'); }, undo ? 5000 : 2600);
+  toastT = setTimeout(function () { t.classList.remove('is-up'); }, undo ? 3000 : 2600);
 }
 
 /* ═══════════ SHEETS ═══════════
@@ -1021,7 +1030,49 @@ function fuKeepInView() {
 }
 document.addEventListener('focusin', function () { setTimeout(fuKeepInView, 60); setTimeout(fuKeepInView, 400); });
 window.addEventListener('resize', function () { setTimeout(fuKeepInView, 30); });
-if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { setTimeout(fuKeepInView, 30); });
+/* where the keyboard's top edge is, as --kb, and moved WITH the keyboard.
+   In the App Store app the native plugin says so before the keys move, at
+   the keyboard's own speed; in a browser all there is to go on is the
+   visual viewport, which only knows once they have. */
+/* a native plugin by name. Capacitor.Plugins is empty until something
+   registers the name, and this page has no bundler to do it: fuPlugin
+   below says how that cost Lift a build. */
+function fuNat(name) {
+  var C = window.Capacitor;
+  if (!C || typeof C.isNativePlatform !== 'function' || !C.isNativePlatform()) return null;
+  if (C.Plugins && C.Plugins[name]) return C.Plugins[name];
+  try { if (typeof C.registerPlugin === 'function') return C.registerPlugin(name); } catch (e) {}
+  return null;
+}
+function fuKb(h, dur) {
+  var r = document.documentElement;
+  r.style.setProperty('--kbt', (dur || 250) + 'ms');
+  r.style.setProperty('--kb', Math.max(0, Math.round(h)) + 'px');
+  r.classList.toggle('kb-up', h > 0);
+  setTimeout(fuKeepInView, (dur || 250) + 20);
+}
+(function () {
+  var K = fuNat('Keyboard');
+  if (K && K.addListener) {
+    /* while a sheet's box has the keys, the page underneath must not be
+       scrolled to reveal it as well, or the sheet rises and the app
+       behind it lurches in the same beat */
+    function lock(on) { try { K.setScroll({ isDisabled: on }); } catch (e) {} }
+    K.addListener('keyboardWillShow', function (i) {
+      var a = document.activeElement; lock(!!(a && a.closest && a.closest('.fu-sheet')));
+      fuKb(i && i.keyboardHeight || 0, 250);
+    });
+    K.addListener('keyboardWillHide', function () { fuKb(0, 250); lock(false); });
+    K.addListener('keyboardDidShow', function () { fuKeepInView(); });
+    return;
+  }
+  var vv = window.visualViewport;
+  if (!vv) return;
+  vv.addEventListener('resize', function () {
+    var h = window.innerHeight - vv.height - vv.offsetTop;
+    fuKb(h > 80 ? h : 0, 0);
+  });
+})();
 document.addEventListener('click', fuCaretEnd);
 /* which meal a press of Scan or Add is most likely about, by the clock */
 function fuMealNow() { var h = new Date().getHours(); return h < 11 ? 'b' : h < 16 ? 'l' : 'd'; }
@@ -1368,12 +1419,13 @@ function fuCopyMeal(m, k) {
    more up than across is a scroll and is left alone, and the tap that
    ends a drag never opens the row */
 function fuSwipe(row, take) {
-  var x0 = 0, y0 = 0, dx = 0, on = false, dead = false, pid = null;
+  var x0 = 0, y0 = 0, dx = 0, mv = 0, on = false, dead = false, pid = null;
   row.classList.add('fu-sws', 'is-sw');
-  row.addEventListener('pointerdown', function (ev) { if (ev.button > 0) return; x0 = ev.clientX; y0 = ev.clientY; dx = 0; on = false; dead = false; pid = ev.pointerId; });
+  row.addEventListener('pointerdown', function (ev) { if (ev.button > 0) return; x0 = ev.clientX; y0 = ev.clientY; dx = 0; mv = 0; on = false; dead = false; pid = ev.pointerId; });
   row.addEventListener('pointermove', function (ev) {
     if (pid !== ev.pointerId || dead) return;
     var mx = ev.clientX - x0, my = ev.clientY - y0;
+    mv = Math.max(mv, Math.abs(mx), Math.abs(my));
     if (!on) {
       if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { dead = true; return; }
       if (mx < -12 && -mx > Math.abs(my) * 1.4) { on = true; row.classList.add('is-drag'); try { row.setPointerCapture(ev.pointerId); } catch (e) {} } else return;
@@ -1392,7 +1444,7 @@ function fuSwipe(row, take) {
     } else { row.classList.add('is-back'); row.style.transform = ''; row.style.removeProperty('--sw'); setTimeout(function () { row.classList.remove('is-back'); }, 260); }
   }
   row.addEventListener('pointerup', end); row.addEventListener('pointercancel', end);
-  row.addEventListener('click', function (ev) { if (Math.abs(dx) > 8) { ev.stopImmediatePropagation(); ev.preventDefault(); dx = 0; } }, true);
+  row.addEventListener('click', function (ev) { if (mv > 8) { ev.stopImmediatePropagation(); ev.preventDefault(); dx = 0; mv = 0; } }, true);
 }
 function fuEntRow(x, k) {
   var m = fuEntMac(x);
@@ -2696,7 +2748,7 @@ function fuTargetSheet() {
    got a white slab under every field. Only in the App Store app, which
    has the keyboard plugin; a browser draws its own */
 function fuKbStyle() {
-  var K = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Keyboard;
+  var K = fuNat('Keyboard');
   if (!K || !K.setStyle) return;
   try { K.setStyle({ style: document.documentElement.getAttribute('data-mode') === 'light' ? 'LIGHT' : 'DARK' }); } catch (e) {}
 }
