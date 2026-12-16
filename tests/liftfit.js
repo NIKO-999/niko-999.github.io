@@ -1788,8 +1788,10 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
 
     const x0 = await xpOf([]), x1 = await xpOf([{ n: 1 }]), x3 = await xpOf([{ n: 3 }]);
     ok('with nothing logged you are level 1 with no XP', x0.xp === 0 && x0.lv === 1, x0);
-    ok('a workout is worth 100 XP', x1.xp === 100 && x1.lv === 1, x1);
-    ok('three workouts and a week on goal are worth 450, which is level 2', x3.xp === 450 && x3.lv === 2, x3);
+    ok('a workout is worth 100 XP, which is level 2', x1.xp === 100 && x1.lv === 2, x1);
+    ok('three workouts and a week on goal are worth 450, which is level 4', x3.xp === 450 && x3.lv === 4, x3);
+    const xM = await xpOf(Array.from({ length: 4 }, () => ({ n: 4 })));
+    ok('a steady month, four workouts a week on goal, reaches level 10 and the blue tier, and is not past it', xM.lv >= 10 && xM.lv < 20, xM);
     const s12 = S3(12), x12 = await xpOf(s12), x13 = await xpOf(S3(13));
     ok('weeks on goal in a row amplify the XP, exactly as the rule says', x12.xp === modelL(s12), [x12.xp, modelL(s12)]);
     ok('and the boost is capped: the 13th week is worth exactly double, as the 11th and 12th were', x13.xp - x12.xp === 900 && near(x13.mult, 2), [x13.xp - x12.xp, x13.mult]);
@@ -1837,8 +1839,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await mF.pg.evaluate(() => document.querySelector('.lf-bar [data-v="fr"]').click()); await mF.pg.waitForTimeout(1500);
     const board = await mF.pg.evaluate(() => { const g = (n) => { const r = [...document.querySelectorAll('.fr-row')].filter((x) => x.dataset.n === n)[0]; return r ? { has: !!r.querySelector('.fr-lv svg'), t: r.querySelector('.fr-lv text') ? r.querySelector('.fr-lv text').textContent : '' } : null; }; return { maya: g('Maya'), sam: g('Sam'), me: g('You'), mine: window.__xp.lfXp().lv, st: window.__xp.frStats().xl }; });
     ok('a friend\'s level shows beside their name on the board, and a record with no level shows none', !!board.maya && board.maya.has && board.maya.t === '34' && !!board.sam && !board.sam.has, board);
-    const glowOf = await mF.pg.evaluate(() => { const o = {}; [1, 10, 20, 30, 50, 75].forEach((n) => { const d = document.createElement('div'); d.innerHTML = window.__xp.lfEm(n, 40); o[n] = getComputedStyle(d.firstChild).filter || ''; d.firstChild.getAttribute('style'); o[n] = d.firstChild.getAttribute('style') || ''; }); return o; });
-    ok('the three top tiers glow in their own colour and the lower three do not', !/drop-shadow/.test(glowOf[1] + glowOf[10] + glowOf[20]) && /drop-shadow/.test(glowOf[30]) && /drop-shadow/.test(glowOf[50]) && /drop-shadow/.test(glowOf[75]) && glowOf[30] !== glowOf[50] && glowOf[50] !== glowOf[75], glowOf);
+    const glowOf = await mF.pg.evaluate(() => { const o = {}; [1, 5, 10, 20, 40, 70].forEach((n) => { const d = document.createElement('div'); d.innerHTML = window.__xp.lfEm(n, 40); o[n] = getComputedStyle(d.firstChild).filter || ''; d.firstChild.getAttribute('style'); o[n] = d.firstChild.getAttribute('style') || ''; }); return o; });
+    ok('the three top tiers glow in their own colour and the lower three do not', !/drop-shadow/.test(glowOf[1] + glowOf[5] + glowOf[10]) && /drop-shadow/.test(glowOf[20]) && /drop-shadow/.test(glowOf[40]) && /drop-shadow/.test(glowOf[70]) && glowOf[20] !== glowOf[40] && glowOf[40] !== glowOf[70], glowOf);
     ok('your own row shows your level, and what you send friends is that same level', !!board.me && board.me.t === String(board.mine) && board.st === board.mine, board);
     await mF.pg.evaluate(() => [...document.querySelectorAll('.fr-row')].filter((x) => x.dataset.n === 'Maya')[0].querySelector('.fr-open').click()); await mF.pg.waitForTimeout(1500);
     const prof = await mF.pg.evaluate(() => { const r = document.querySelector('.fr-prof .fr-lvr'); return r ? { t: r.querySelector('b').textContent, w: r.querySelector('.fr-lvb i').style.width } : null; });
