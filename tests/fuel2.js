@@ -111,7 +111,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* ── your own macros: protein, carbs, fat; calories follow ── */
     await page.click('[data-meal="l"] .fu-add'); await settle(page);
     await page.click('#fuAddOwn'); await settle(page);
-    ok('the macro fields come in the order protein, carbs, fat', JSON.stringify(await page.$$eval('#fuOwnBody input[type=number]', (x) => x.map((i) => i.id).filter((id) => /^fuOwn[pcf]$/.test(id)))) === JSON.stringify(['fuOwnp', 'fuOwnc', 'fuOwnf']));
+    ok('the macro fields come in the order protein, carbs, fat', JSON.stringify(await page.$$eval('#fuOwnBody input[inputmode]', (x) => x.map((i) => i.id).filter((id) => /^fuOwn[pcf]$/.test(id)))) === JSON.stringify(['fuOwnp', 'fuOwnc', 'fuOwnf']));
     await page.fill('#fuOwnN', 'Post-gym burrito');
     await page.fill('#fuOwnp', '42'); await page.fill('#fuOwnc', '68'); await page.fill('#fuOwnf', '21');
     ok('calories are worked out: 42 × 4 + 68 × 4 + 21 × 9 = 629', await txt(page, '#fuOwnK') === '629', await txt(page, '#fuOwnK'));
@@ -541,6 +541,18 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.evaluate(() => { delete S.log[ymd(addDays(today(), -1))]; fuCloseAll(); fuSave(); fuRender(); }); await page.waitForTimeout(450);
       ok('a meal\'s list ends in copy, remove and Log more; remove takes what you pick, with undo', foot.join() === 'fuMlCopy,fuMlEdit,fuMlMore' && off && delTxt === 'Remove 1' && n1 === n0 - 1 && left === n0 - 1 && n2 === n0, { foot, off, delTxt, n0, n1, left, n2 });
       ok('copy brings the same meal in from a day that had it, drawn straight into the list, with undo', day === 'Yesterday' && n3 === n0 + 1 && shown.indexOf('Rice cakes') >= 0 && n4 === n0, { day, n3, shown, n4 });
+      /* the + on a food in the add sheet logs it at once, at the amount
+         last logged, and leaves the sheet up for the next one */
+      await page.evaluate(() => { S.recent = [fuBaseFood(BASE[0])]; fuSave(); });
+      const q0 = await nOf(page, 'd');
+      await page.click('[data-meal="d"] .fu-add'); await page.waitForTimeout(450);
+      const rowBtns = await page.$$eval('#fuRecent .fu-frw', (w) => w.map((x) => [x.querySelectorAll('button').length, !!x.querySelector('button button')]));
+      await page.click('#fuRecent .fu-qadd'); await page.waitForTimeout(400);
+      const q1 = await nOf(page, 'd'), still = await page.locator('#fuRecent').isVisible(), done = await page.$eval('#fuRecent .fu-qadd', (b) => b.classList.contains('is-done'));
+      await page.click('#fuToast button'); await page.waitForTimeout(400);
+      const q2 = await nOf(page, 'd');
+      await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
+      ok('the + beside a food logs it there and then, with undo, and the sheet stays up', rowBtns.length > 0 && rowBtns.every((r) => r[0] === 2 && !r[1]) && q1 === q0 + 1 && still && done && q2 === q0, { rowBtns, q0, q1, still, done, q2 });
     }
     await page.click('.fu-bar [data-v="cal"]'); await settle(page);
     await page.click('#fuCalMode button[data-v="rev"]'); await settle(page);

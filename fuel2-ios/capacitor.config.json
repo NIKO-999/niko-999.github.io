@@ -6,5 +6,11 @@
     "contentInset": "never",
     "backgroundColor": "#f2f2f7",
     "allowsLinkPreview": false
+  },
+  "plugins": {
+    "Keyboard": {
+      "resize": "none",
+      "style": "DARK"
+    }
   }
 }
