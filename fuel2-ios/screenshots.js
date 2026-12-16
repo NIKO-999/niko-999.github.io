@@ -5,13 +5,13 @@
      npx http-server -p 8920 . &   (or any static server on 8920)
      node fuel2-ios/screenshots.js
 
-   Writes fuel2-ios/screenshots/6.9/*.png at 1320x2868 and 6.5/*.png at
+   Writes fuel2-ios/screenshots/6.9/*.png at 1320x2868, 6.3/*.png at 1206x2622 and 6.5/*.png at
    1284x2778, the two sizes App Store Connect asks for. */
 const path = require('path');
 const { chromium } = require('playwright-core');
 const { chrome } = require('../tests/lib.js');
 const BASE = process.env.SHOT_BASE || 'http://127.0.0.1:8920';
-const SIZES = [['6.9', 440, 956], ['6.5', 428, 926]];
+const SIZES = [['6.9', 440, 956], ['6.3', 402, 874], ['6.5', 428, 926]];
 
 /* built inside the page from the app's own food table, so a food is the
    exact shape the app makes and the figures are its own arithmetic */
