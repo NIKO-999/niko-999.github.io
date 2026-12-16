@@ -340,6 +340,20 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-balk::before { content: ''; position: absolute; inset: -7px; }
 .fu-gnum { margin-top: 12px; padding: 8px 16px; }
 .fu-gnum .fu-frows { padding: 0; box-shadow: none; background: none; }
+#fuCalMode { margin-top: 14px; }
+#fuRevSpan { margin-top: 10px; width: 100%; }
+.fu-revhd { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; margin-top: 10px; }
+.fu-revhd div { text-align: center; } .fu-revhd b { display: block; font-size: 16px; font-weight: 700; } .fu-revhd small { color: var(--dim); font-size: 12px; }
+.fu-rev { padding: 4px 16px 10px; }
+/* a row: the name, then three figures in fixed columns so they line up down the table */
+.fu-revr { display: grid; grid-template-columns: 1fr 64px 64px 78px; align-items: center; column-gap: 6px; padding: 12px 0 10px; border-top: 1px solid var(--line); font-size: 15px; }
+.fu-revr.is-h { border-top: 0; padding: 8px 0 4px; font-size: 12px; color: var(--dim); }
+.fu-revr b { text-align: right; font-weight: 600; white-space: nowrap; }
+.fu-revr.is-h b { font-weight: 600; }
+.fu-revr b:nth-child(3) { color: var(--dim); font-weight: 500; }
+.fu-revl { grid-column: 1 / -1; display: block; height: 3px; border-radius: 2px; background: var(--mark-off); margin-top: 8px; overflow: hidden; }
+.fu-revl i { display: block; height: 100%; border-radius: 2px; }
+#fuRevMac { margin-top: 12px; }
 .fu-tcard { display: block; width: 100%; text-align: left; }
 .fu-tcard .fu-target { margin-top: 4px; }
 .fu-ymenu { padding: 2px 16px; }
@@ -1488,10 +1502,15 @@ function fuScan(meal, k) {
 }
 
 /* ═══════════ CALENDAR ═══════════ */
-var calM = null;
+var calM = null, calMode = 'cal', revSpan = 'w', revOff = 0;
 function fuRenderCal() {
   var root = $('#fuCal'); root.textContent = '';
   root.appendChild(el('<h1 class="fu-h1">Calendar</h1>'));
+  /* THE MONTH AND ITS REVIEW ARE TWO STOPS ON ONE TAB: the grid says which
+     days, the review says how a week or a month went on average */
+  var sg = fuSeg([['cal', 'Days'], ['rev', 'Review']], calMode, function (v) { calMode = v; fuRender(); });
+  sg.id = 'fuCalMode'; root.appendChild(sg);
+  if (calMode === 'rev') { fuRenderReview(root); return; }
   var t = today(); if (!calM) calM = new Date(t.getFullYear(), t.getMonth(), 1);
   var c = el('<div class="fu-card"><div class="fu-mhd" style="margin:0"><button type="button" class="fu-rb" aria-label="Month before">' + IC.left + '</button><b></b><button type="button" class="fu-rb" aria-label="Month after">' + IC.right + '</button></div><div class="fu-dows"></div><div class="fu-grid" id="fuGrid"></div><div class="fu-msum"></div></div>');
   $('b', c).textContent = MON[calM.getMonth()] + ' ' + calM.getFullYear();
@@ -1521,6 +1540,74 @@ function fuRenderCal() {
   }
   $('.fu-msum', c).innerHTML = '<span>Days logged <b class="fu-num">' + logged + '</b></span><span>Average <b class="fu-num">' + (logged ? esc(fuEFull(ksum / logged)) : '—') + '</b></span>';
   root.appendChild(c);
+}
+
+/* ── the review: a week (Monday first) or a calendar month, stepped back
+   with the arrows and never forward past now. Every figure is an average
+   over the days with food on them, so a day you did not log is not a day
+   you ate nothing; the goal is the average of those days' own targets,
+   so a training day's extra is in it. Left is goal less average, and
+   over says so in words rather than red. */
+function fuRevDays() {
+  var t = today(), from, to, name;
+  if (revSpan === 'w') {
+    from = addDays(t, -((t.getDay() + 6) % 7) - 7 * revOff); to = addDays(from, 6);
+    name = revOff === 0 ? 'This week' : revOff === 1 ? 'Last week' : from.getDate() + ' ' + MON[from.getMonth()].slice(0, 3) + ' – ' + to.getDate() + ' ' + MON[to.getMonth()].slice(0, 3);
+  } else {
+    from = new Date(t.getFullYear(), t.getMonth() - revOff, 1); to = new Date(from.getFullYear(), from.getMonth() + 1, 0);
+    name = MON[from.getMonth()] + ' ' + from.getFullYear();
+  }
+  var out = []; for (var d = from; d <= to && d <= t; d = addDays(d, 1)) out.push(ymd(d));
+  return { days: out, name: name };
+}
+function fuRenderReview(root) {
+  var sp = fuSeg([['w', 'Week'], ['m', 'Month']], revSpan, function (v) { revSpan = v; revOff = 0; fuRender(); });
+  sp.id = 'fuRevSpan'; sp.classList.add('fu-mini'); root.appendChild(sp);
+  var R = fuRevDays(), logged = R.days.filter(fuHasLog), n = logged.length;
+  var hd = el('<div class="fu-card fu-revhd"><button type="button" class="fu-rb" aria-label="Before">' + IC.left + '</button><div><b id="fuRevName"></b><small class="fu-num" id="fuRevN"></small></div><button type="button" class="fu-rb" aria-label="After">' + IC.right + '</button></div>');
+  $('#fuRevName', hd).textContent = R.name;
+  $('#fuRevN', hd).textContent = n + ' of ' + R.days.length + (R.days.length === 1 ? ' day' : ' days') + ' logged';
+  var rb = $$('.fu-rb', hd);
+  rb[1].disabled = revOff === 0;
+  rb[0].addEventListener('click', function () { revOff++; fuRender(); });
+  rb[1].addEventListener('click', function () { if (revOff) { revOff--; fuRender(); } });
+  root.appendChild(hd);
+  if (!n) { root.appendChild(el('<div class="fu-card"><p class="fu-note" id="fuRevNone">Nothing logged in this ' + (revSpan === 'w' ? 'week' : 'month') + '.</p></div>')); return; }
+  var sum = { k: 0, p: 0, c: 0, f: 0, w: 0 }, goal = { k: 0, p: 0, c: 0, f: 0 }, gn = 0;
+  logged.forEach(function (k) {
+    var t = fuDayTot(k); sum.k += t.k; sum.p += t.p; sum.c += t.c; sum.f += t.f; sum.w += fuWaterOf(k);
+    var g = fuTarget(k); if (g) { gn++; goal.k += g.k; goal.p += g.p; goal.c += g.c; goal.f += g.f; }
+  });
+  var av = { k: sum.k / n, p: sum.p / n, c: sum.c / n, f: sum.f / n, w: sum.w / n };
+  var gv = gn ? { k: goal.k / gn, p: goal.p / gn, c: goal.c / gn, f: goal.f / gn, w: S.wa.goal } : { w: S.wa.goal };
+  /* the table: average, goal and what is left, with a line under each row
+     filling to the goal in the macro's own colour */
+  var tb = el('<div class="fu-card fu-rev" id="fuRevTable"><div class="fu-revr is-h"><span></span><b>Avg</b><b>Goal</b><b>Left</b></div></div>');
+  [['k', 'Calories', 'var(--log)', fuE, ''], ['p', 'Protein', 'var(--mp)', Math.round, ' g'], ['c', 'Carbs', 'var(--mc)', Math.round, ' g'], ['f', 'Fat', 'var(--mf)', Math.round, ' g'], ['w', 'Water', 'var(--mw)', null, '']].forEach(function (m) {
+    var a = av[m[0]], g = gv[m[0]];
+    var r = el('<div class="fu-revr fu-num" data-r="' + m[0] + '"><span></span><b></b><b></b><b></b><i class="fu-revl"><i></i></i></div>');
+    $('span', r).textContent = m[1];
+    var bs = $$('b', r);
+    bs[0].textContent = m[0] === 'w' ? fuW(a) : (m[0] === 'k' ? fuE(a) : Math.round(a));
+    bs[1].textContent = g ? (m[0] === 'w' ? fuW(g) : (m[0] === 'k' ? fuE(g) : Math.round(g))) : '–';
+    if (g) {
+      var left = g - a;
+      bs[2].textContent = left >= 0 ? (m[0] === 'w' ? fuW(left) : (m[0] === 'k' ? fuE(left) : Math.round(left))) : (m[0] === 'w' ? fuW(-left) : (m[0] === 'k' ? fuE(-left) : Math.round(-left))) + ' over';
+    } else bs[2].textContent = '–';
+    var fl = $('.fu-revl i', r); fl.style.background = m[2]; fl.style.width = (g ? Math.min(100, a / g * 100) : 0) + '%';
+    tb.appendChild(r);
+  });
+  root.appendChild(tb);
+  /* the macros: what the energy actually came from, against the split you set */
+  var ek = 4 * av.p + 4 * av.c + 9 * av.f || 1, gk = gn ? 4 * gv.p + 4 * gv.c + 9 * gv.f : 0;
+  var sh = [['p', 'Protein', 4 * av.p / ek, gk ? 4 * gv.p / gk : 0], ['c', 'Carbs', 4 * av.c / ek, gk ? 4 * gv.c / gk : 0], ['f', 'Fat', 9 * av.f / ek, gk ? 9 * gv.f / gk : 0]];
+  var mc = el('<div class="fu-card fu-gsum" id="fuRevMac"><div class="fu-lab">Macros</div><div class="fu-gbar" aria-hidden="true"><i class="p"></i><i class="c"></i><i class="f"></i></div><div class="fu-g3 fu-num"></div></div>');
+  var pc = sh.map(function (x) { return Math.round(x[2] * 100); }); pc[1] = 100 - pc[0] - pc[2];
+  $$('.fu-gbar i', mc).forEach(function (i2, x) { i2.style.width = pc[x] + '%'; });
+  $('.fu-g3', mc).innerHTML = sh.map(function (x, i2) {
+    return '<div><span><i class="fu-dot" style="background:var(--m' + x[0] + ')"></i>' + x[1] + '</span><b>' + pc[i2] + '%</b>' + (gk ? ' <small>goal ' + Math.round(x[3] * 100) + '%</small>' : '') + '</div>';
+  }).join('');
+  root.appendChild(mc);
 }
 
 /* ═══════════ PROGRESS ═══════════ */

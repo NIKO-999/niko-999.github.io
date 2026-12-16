@@ -472,6 +472,29 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── THE REVIEW: a week or a month, averaged over the days with food on
+     them, against the goal, with what is left; stepping back past now never. */
+  {
+    console.log('\n  review');
+    const d = new Date(), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const { c, page } = await ctx({ v: 1, tg: { own: { p: 100, c: 200, f: 50 } }, log: { [k]: { e: [{ m: 'l', fd: { n: 'Toast', per: { g: 0, p: 30, c: 40, f: 10 } }, sm: 1, q: 1 }], w: [1500] } } });
+    await page.click('.fu-bar [data-v="cal"]'); await settle(page);
+    await page.click('#fuCalMode button[data-v="rev"]'); await settle(page);
+    const row = async (r) => page.$$eval('#fuRevTable [data-r="' + r + '"] b', (b) => b.map((x) => x.textContent));
+    ok('this week: one day logged, named', await txt(page, '#fuRevName') === 'This week' && /^1 of \d+ days? logged$/.test(await txt(page, '#fuRevN')), await txt(page, '#fuRevN'));
+    ok('calories average 370 against 1,650, with 1,280 left', JSON.stringify(await row('k')) === JSON.stringify(['370', '1,650', '1,280']), await row('k'));
+    ok('protein 30 against 100, 70 left', JSON.stringify(await row('p')) === JSON.stringify(['30', '100', '70']), await row('p'));
+    ok('and water 1.5 L of 3 L', JSON.stringify(await row('w')) === JSON.stringify(['1.5 L', '3 L', '1.5 L']), await row('w'));
+    ok('the macros say where the energy came from: 32% protein, 44% carbs, 24% fat (the three always come to 100)', /32%/.test(await txt(page, '#fuRevMac')) && /44%/.test(await txt(page, '#fuRevMac')) && /24%/.test(await txt(page, '#fuRevMac')), await txt(page, '#fuRevMac'));
+    ok('there is no week after this one', await page.locator('.fu-revhd .fu-rb[aria-label="After"]').isDisabled());
+    await page.click('#fuRevSpan button[data-v="m"]'); await settle(page);
+    ok('the month view averages the same day', JSON.stringify(await row('k')) === JSON.stringify(['370', '1,650', '1,280']) && /\d{4}$/.test(await txt(page, '#fuRevName')));
+    await page.click('.fu-revhd .fu-rb[aria-label="Before"]'); await settle(page);
+    ok('a month with nothing in it says so', await page.locator('#fuRevNone').count() === 1);
+    ok('nothing threw', errors.length === 0, errors);
+    await c.close();
+  }
+
   /* ── THE ACCENT, as Lift has it: a hue, kept across a reload, the cream to
      go back to, and near-black type readable on it at every hue in both faces. */
   {
