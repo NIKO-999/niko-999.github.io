@@ -681,6 +681,48 @@ const kv = () => {
     ok('the owner can leave, and the record goes, reactions, adds and all', q.status === 200 && !env.SCHED.m.has('lift:' + C) && !env.SCHED.m.has('liftr:' + C) && !env.SCHED.m.has('liftf:' + C));
   }
 
+  /* ── FUEL2 ← LIFT ─────────────────────────────────────────────
+     Lift posts a day-by-day summary under a pairing code; FUEL2 reads it.
+     Every check here fails SILENTLY in production: a write without the
+     key, a stranger overwriting a claimed code, an exercise name riding
+     along in a field that was meant to be a count. */
+  {
+    env = { SCHED: kv() };
+    const FC = 'K7PQ2M4X', FK = 'b'.repeat(32);
+    const td = new Date().toISOString().slice(0, 10);
+    const old = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+    let q = await hit('GET', '/v1/fuel/' + FC);
+    ok('fuel: a code nobody has posted reads as nobody', q.status === 404, q.status);
+    q = await hit('PUT', '/v1/fuel/' + FC, { body: { days: {} } });
+    ok('fuel: a write needs a key', q.status === 401, q.status);
+    q = await hit('PUT', '/v1/fuel/' + FC, { key: FK, body: { days: {
+      [td]: { n: 1, m: 62, s: 18, x: 'Bench press', w: 100 },
+      [old]: { n: 1, m: 40, s: 10 },
+       'nope': { n: 1, m: 1, s: 1 },
+      '2026-01-01x': { n: 1 } }, bw: { d: td, kg: 82.43 }, notes: 'secret' } });
+    ok('fuel: the first write claims the code', q.status === 200, q.status);
+    q = await hit('GET', '/v1/fuel/' + FC);
+    const g = await q.json();
+    ok('fuel: the code reads back the day as counts and nothing else', g.days && g.days[td] && JSON.stringify(g.days[td]) === JSON.stringify({ n: 1, m: 62, s: 18 }), JSON.stringify(g.days));
+    ok('fuel: a day outside sixty days, or a key that is not a date, is dropped', Object.keys(g.days).length === 1, Object.keys(g.days));
+    ok('fuel: bodyweight is kept to a tenth', g.bw && g.bw.kg === 82.4 && g.bw.d === td, JSON.stringify(g.bw));
+    ok('fuel: nothing the cleaner does not name is stored', !/secret|Bench/.test(env.SCHED.m.get('fuel:' + FC)), env.SCHED.m.get('fuel:' + FC));
+    ok('fuel: the key is kept only as its hash', !env.SCHED.m.get('fuel:' + FC).includes(FK));
+    q = await hit('PUT', '/v1/fuel/' + FC, { key: 'c'.repeat(32), body: { days: {} } });
+    ok('fuel: another key cannot overwrite a claimed code', q.status === 403, q.status);
+    q = await hit('PUT', '/v1/fuel/' + FC, { key: FK, body: { days: { [td]: { n: 99, m: 99999, s: -4 } } } });
+    q = await (await hit('GET', '/v1/fuel/' + FC)).json();
+    ok('fuel: counts are clamped rather than refused', JSON.stringify(q.days[td]) === JSON.stringify({ n: 20, m: 1440, s: 0 }), JSON.stringify(q.days));
+    q = await hit('PUT', '/v1/fuel/' + FC, { key: FK, body: { days: [] } });
+    ok('fuel: a shape that is not a map of days is refused', q.status === 400, q.status);
+    q = await hit('PUT', '/v1/fuel/abc', { key: FK, body: { days: {} } });
+    ok('fuel: a code outside the alphabet reaches nothing', q.status === 404, q.status);
+    q = await hit('DELETE', '/v1/fuel/' + FC, { key: 'c'.repeat(32) });
+    ok('fuel: only the key that claimed it can delete it', q.status === 403, q.status);
+    q = await hit('DELETE', '/v1/fuel/' + FC, { key: FK });
+    ok('fuel: Lift can take the record away', q.status === 200 && !env.SCHED.m.has('fuel:' + FC));
+  }
+
   console.log('\n  ' + pass + ' passed, ' + fail + ' failed\n');
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

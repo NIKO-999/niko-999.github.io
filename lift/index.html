@@ -3985,6 +3985,7 @@ function lfSave() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { lfToast('Could not save — this phone is out of room'); }
   if (typeof frQueue === 'function') frQueue();
+  if (typeof fuQueue === 'function') fuQueue();
   if (typeof lfWidgetSoon === 'function') lfWidgetSoon();
 }
 function lfLoadAct() {
@@ -10161,6 +10162,85 @@ function lfWoEdit(w) {
 }
 
 /* ═══════════ YOU ═══════════ */
+/* ═══════════ FUEL2: WHAT THE FOOD TRACKER IS TOLD ═══════════
+   FUEL2 adds training days to its calorie target. Two Home Screen apps
+   on an iPhone do not share storage, so Lift posts a summary to the
+   worker under a pairing code and FUEL2 reads it with that code.
+   OFF UNTIL YOU CONNECT, and what goes is the least a target needs:
+   per date, how many workouts, minutes and sets — never an exercise, a
+   weight or a note — and your latest bodyweight. The code reads; a key
+   only this phone holds writes. Disconnecting deletes the record. */
+var FUK = 'lift.fuel.v1';
+function fuLoad() {
+  try {
+    var o = JSON.parse(localStorage.getItem(FUK));
+    if (o && o.on === true && /^[A-HJ-NP-Z2-9]{8}$/.test(o.code) && /^[0-9a-f]{32}$/.test(o.key)) return { on: true, code: o.code, key: o.key, at: +o.at || 0 };
+  } catch (e) {}
+  return { on: false, code: '', key: '', at: 0 };
+}
+var FU = fuLoad();
+function fuSave() { try { if (FU.on) localStorage.setItem(FUK, JSON.stringify(FU)); else localStorage.removeItem(FUK); } catch (e) {} }
+/* counts per date for the last 45 days, worked out from the record, never stored as a second copy */
+function fuBody() {
+  var from = ymd(addDays(today(), -45)), days = {};
+  S.wo.forEach(function (w) {
+    if (!w || w.d < from) return;
+    var d = days[w.d] || (days[w.d] = { n: 0, m: 0, s: 0 });
+    d.n++;
+    d.m += Math.max(0, Math.round(((+w.e || 0) - (+w.s || 0)) / 60000));
+    (w.x || []).forEach(function (e) { d.s += (e.sets || []).length; });
+  });
+  var bw = null;
+  (S.bw || []).forEach(function (b) { if (!bw || b.d >= bw.d) bw = { d: b.d, kg: +b.kg }; });
+  return { days: days, bw: bw };
+}
+var fuT = null;
+function fuQueue() { if (!FU.on) return; clearTimeout(fuT); fuT = setTimeout(fuPush, 400); }
+function fuPush() {
+  if (!FU.on) return Promise.resolve(false);
+  return fetch(FR_URL + '/v1/fuel/' + FU.code, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + FU.key }, body: JSON.stringify(fuBody()) })
+    .then(function (r) { if (r.ok) { FU.at = Date.now(); fuSave(); } return r.ok; }).catch(function () { return false; });
+}
+/* sent once on open as well, so a workout finished with no signal reaches FUEL2 the next time there is one */
+if (FU.on) setTimeout(fuPush, 1500);
+function fuCodeShow(c) { return c.slice(0, 4) + '-' + c.slice(4); }
+function lfFuelSheet() {
+  var b = el('<div class="lf-fuel"></div>'), sh;
+  if (!FU.on) {
+    /* THE MOMENT OF CONSENT, said in full once, here: nothing from this phone has left it for this before */
+    b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">FUEL2 is the food tracker. Connecting lets it add your training to your daily calorie target.</p>'));
+    b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Lift then sends our server a summary whenever your workouts change: for each day, how many workouts, how many minutes and how many sets, and your latest bodyweight. No exercise names, weights or notes. Disconnect here and the summary is deleted.</p>'));
+    var no = el('<button type="button" class="lf-btn">Not now</button>'), go = el('<button type="button" class="lf-btn is-log" id="lfFuelGo">Connect</button>');
+    no.addEventListener('click', function () { sh.close(); });
+    go.addEventListener('click', function () {
+      go.disabled = true; go.textContent = 'Connecting…';
+      FU = { on: true, code: frRand(8, FR_ABC), key: frRand(16), at: 0 };
+      fuPush().then(function (ok) {
+        if (!ok) { FU = { on: false, code: '', key: '', at: 0 }; go.disabled = false; go.textContent = 'Connect'; lfToast('Could not reach the server. Try again with a signal'); return; }
+        fuSave(); sh.close(true); lfRender(); lfFuelSheet();
+      });
+    });
+    sh = lfSheet({ title: 'Connect FUEL2', body: b, foot: [no, go], key: 'fuel' });
+    return;
+  }
+  b.appendChild(el('<p style="margin:0 0 6px;color:var(--dim)">In FUEL2, open You, press Connect Lift and type this code.</p>'));
+  var code = el('<div class="lf-num" id="lfFuelCode" style="font-size:34px;font-weight:700;letter-spacing:.06em;text-align:center;margin:14px 0 6px"></div>');
+  code.textContent = fuCodeShow(FU.code); b.appendChild(code);
+  var when = el('<p class="lf-num" style="margin:0 0 6px;text-align:center;color:var(--dim);font-size:13px"></p>');
+  when.textContent = FU.at ? 'Last sent ' + new Date(FU.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Not sent yet';
+  b.appendChild(when);
+  var off = el('<button type="button" class="lf-btn" id="lfFuelOff">Disconnect</button>'), cp = el('<button type="button" class="lf-btn is-log">Copy code</button>');
+  cp.addEventListener('click', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(FU.code).then(function () { lfToast('Code copied'); }, function () { lfToast('Could not copy'); }); });
+  off.addEventListener('click', function () {
+    lfAsk('Disconnect FUEL2?', 'The summary on our server is deleted and FUEL2 stops adding your training to its target. Your workouts here are not touched.', 'Disconnect', function () {
+      var was = FU;
+      FU = { on: false, code: '', key: '', at: 0 }; fuSave(); sh.close(true); lfRender();
+      fetch(FR_URL + '/v1/fuel/' + was.code, { method: 'DELETE', headers: { Authorization: 'Bearer ' + was.key } }).catch(function () {});
+    });
+  });
+  sh = lfSheet({ title: 'FUEL2', body: b, foot: [off, cp], key: 'fuel' });
+}
+
 function lfRenderYou() {
   var root = $('#lfYou'); root.textContent = '';
   root.appendChild(el('<h2 class="lf-h1">You</h2>'));
@@ -10218,6 +10298,8 @@ function lfRenderYou() {
   var menu = el('<div class="lf-card lf-menu" id="lfMenu"></div>');
   /* APPLE HEALTH IS ON THE LIST: one row, Connect until it is, then Insights, and the sheet it opens does the asking */
   if (LF_WGT && LF_WGT.healthReadAuth && lfCaps.health) menu.appendChild(lfRow('lfHealthRow', 'Apple Health', S.hkr ? 'Insights' : 'Connect', function (bd) { bd.appendChild(el('<span></span>')); }, lfHealthSheet));
+  /* FUEL2, THE FOOD TRACKER: one row, Connect until it is, and the sheet it opens does the asking */
+  menu.appendChild(lfRow('lfFuelRow', 'FUEL2', FU.on ? 'Connected' : 'Connect', function () {}, lfFuelSheet));
   menu.appendChild(lfRow('lfRowFocus', 'Muscle targets', S.focus.length + ' muscles', function (bd) { bd.appendChild(lfFocusBody()); }, lfZonesSheet));
   if (S.sex === 'f') menu.appendChild(lfRow('lfRowCycle', 'Cycle tracking', lfCyOn() ? 'On' : 'Off', function (bd) { lfCyFill(bd); }));
   menu.appendChild(lfNkMark(lfAppearance(), lfNkCosCount()));

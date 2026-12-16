@@ -541,6 +541,31 @@ function liftClean(b) {
   return { n: n || 'Lifter', s };
 }
 
+/* What FUEL2 can be told about one day of training: counts, clamped,
+   never rejected for being a little out — a record slightly too big is
+   somebody on another build, and dropping the whole day over it is the
+   harshest reading. Sixty days back and two ahead (the phone files a day
+   under its own local date, which runs ahead of UTC east of Greenwich). */
+const FUEL_TTL = 60 * 86400;
+function fuelClean(b, now) {
+  if (!b || typeof b !== 'object' || !b.days || typeof b.days !== 'object' || Array.isArray(b.days)) return null;
+  const lo = new Date(now - 60 * 864e5).toISOString().slice(0, 10);
+  const hi = new Date(now + 2 * 864e5).toISOString().slice(0, 10);
+  const days = {};
+  for (const k of Object.keys(b.days).sort().slice(-90)) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(k) || k < lo || k > hi) continue;
+    const d = b.days[k];
+    if (!d || typeof d !== 'object') continue;
+    const n = Math.max(0, Math.min(20, Math.round(+d.n) || 0));
+    const m = Math.max(0, Math.min(1440, Math.round(+d.m) || 0));
+    const s = Math.max(0, Math.min(500, Math.round(+d.s) || 0));
+    if (n || m) days[k] = { n, m, s };
+  }
+  let bw = null;
+  if (b.bw && /^\d{4}-\d\d-\d\d$/.test(b.bw.d) && +b.bw.kg >= 20 && +b.bw.kg <= 400) bw = { d: b.bw.d, kg: Math.round(+b.bw.kg * 10) / 10 };
+  return { days, bw };
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
@@ -907,6 +932,45 @@ export default {
         const pu = body.pu && typeof body.pu === 'object' && pushOk(body.pu.ep) && /^[A-Za-z0-9_-]{80,100}$/.test(body.pu.pk || '') && /^[A-Za-z0-9_-]{16,32}$/.test(body.pu.au || '')
           ? { ep: body.pu.ep, pk: body.pu.pk, au: body.pu.au, ft: body.pu.ft === 1 ? 1 : 0 } : null;
         await recPut(env, lf[1], pu ? { kh, n: clean.n, s: clean.s, at, pu } : { kh, n: clean.n, s: clean.s, at });
+        return json(req, { ok: true, at });
+      }
+    }
+
+    /* ══════════════════════════════════════════════════════
+       FUEL2 ← LIFT
+       Two Home Screen apps on an iPhone do not share storage, so Lift
+       cannot hand FUEL2 its training directly. Lift posts a small daily
+       summary here under a pairing code, and FUEL2 reads it with that
+       code. What it holds is the least a calorie target needs: per date,
+       how many sessions, how many minutes, how many sets — never an
+       exercise, a weight or a note — and the latest bodyweight. The code
+       reads; Lift's own key writes, kept only as its hash, claimed by the
+       first write. Sixty days, and the whole record ages out with it. */
+    const fu = p.match(/^\/v1\/fuel\/([A-HJ-NP-Z2-9]{8})$/);
+    if (fu) {
+      const fk = 'fuel:' + fu[1];
+      const cur = await env.SCHED.get(fk);
+      const rec = cur ? JSON.parse(cur) : null;
+      if (req.method === 'GET') {
+        if (!rec) return json(req, { error: 'nobody has that code' }, 404);
+        return json(req, { days: rec.days, bw: rec.bw || null, at: rec.at });
+      }
+      const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
+      if (!/^[0-9a-f]{32}$/.test(auth)) return json(req, { error: 'no key' }, 401);
+      const kh = await sha256hex(auth);
+      if (rec && rec.kh !== kh) return json(req, { error: 'wrong key' }, 403);
+      if (req.method === 'DELETE') {
+        if (rec) await env.SCHED.delete(fk);
+        return json(req, { ok: true });
+      }
+      if (req.method === 'PUT') {
+        let body;
+        try { body = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 8192)); }
+        catch (e) { return json(req, { error: 'not json' }, 400); }
+        const clean = fuelClean(body, Date.now());
+        if (!clean) return json(req, { error: 'bad shape' }, 400);
+        const at = Date.now();
+        await env.SCHED.put(fk, JSON.stringify({ kh, ...clean, at }), { expirationTtl: FUEL_TTL });
         return json(req, { ok: true, at });
       }
     }

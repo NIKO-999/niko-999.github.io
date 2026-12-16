@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<!-- maximum-scale=1: iOS zooms the page when a field under 16px takes
+     focus, and every field here is 16 — this covers the next one added. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f2f2f7" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="FUEL2" />
+<title>FUEL2</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<link rel="preload" href="../arc/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin />
+<script>
+/* The face is chosen before anything paints, the way Lift does it: light
+   unless you chose otherwise, and Auto follows the phone. */
+(function () {
+  var m = 'light'; try { m = localStorage.getItem('fuel2.mode.v1') || 'light'; } catch (e) {}
+  if (m !== 'auto' && m !== 'light' && m !== 'dark') m = 'light';
+  var dark = m === 'dark' || (m === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
+  document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
+})();
+</script>
+<style>
+@font-face { font-family: 'Inter'; src: url('../arc/fonts/Inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+/* LIFT'S TOKENS, so the two read as one family: the same page, the same
+   card, the same cream for the press that puts something on the record.
+   What is FUEL2's own is the three macro colours, which say WHICH
+   macro and never whether you did well. */
+:root {
+  --bg: #000000; --card: #141417; --card2: #1e1e22; --card3: #2a2a2f;
+  --line: rgba(255, 255, 255, .08);
+  --ink: #f5f5f7; --dim: #a1a1a8; --quiet: #8a8a92; --mark-off: #3a3a40;
+  --log: #e1d4c2; --on-log: #111114; --log-ink: #e1d4c2;
+  --bad: #ff453a;
+  --sheet: #18181b; --pill: rgba(28, 28, 32, .86); --shade: rgba(0, 0, 0, .6);
+  --toast: #2c2c30; --card-shadow: none;
+  --mp: #e0527a; --mc: #35b9a6; --mf: #e8b04b; --mw: #5aa9e6;
+  --r: 22px; --r-s: 14px;
+  --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: dark;
+}
+:root[data-mode="light"] {
+  --bg: #f2f2f7; --card: #ffffff; --card2: #ececf0; --card3: #e3e3e8;
+  --line: rgba(0, 0, 0, .08);
+  --ink: #505055; --dim: #6c6c70; --quiet: #8a8a8e; --mark-off: #e5e5ea;
+  --log: #b5a084; --on-log: #111114; --log-ink: #6e5b45;
+  --bad: #d70015;
+  --sheet: #ffffff; --pill: rgba(255, 255, 255, .92); --shade: rgba(0, 0, 0, .12);
+  --toast: #1c1c1e; --card-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
+  /* the macro colours go a shade deeper on a white page, where they are read as type */
+  --mp: #c2255c; --mc: #0f7a6a; --mf: #8a5800; --mw: #1f6fb2;
+  color-scheme: light;
+}
+/* A view put away with the hidden attribute must stay away whatever
+   display a rule gives it. Said once, here. */
+[hidden] { display: none !important; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); }
+body { background: var(--bg); color: var(--ink); font: 15px/1.35 'Inter', -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+.fu-num { font-variant-numeric: tabular-nums; }
+.fu-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16px calc(var(--safe-b) + 108px); }
+.fu-h1 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.fu-sub { color: var(--dim); font-size: 13px; }
+.fu-card { background: var(--card); border-radius: var(--r); padding: 16px; margin-top: 10px; box-shadow: var(--card-shadow); }
+.fu-lab { font-size: 13px; color: var(--dim); display: flex; gap: 6px; align-items: center; }
+.fu-cap { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-weight: 600; margin: 20px 4px 0; }
+.fu-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+.fu-btn { display: block; width: 100%; text-align: center; background: var(--card2); border-radius: 24px; padding: 13px; font-weight: 600; font-size: 15px; min-height: 48px; }
+.fu-btn.is-log { background: var(--log); color: var(--on-log); }
+.fu-btn.is-bad { color: var(--bad); }
+.fu-btn:disabled { opacity: .45; cursor: default; }
+.fu-seg { display: flex; background: var(--card); border-radius: 22px; padding: 4px; margin-top: 12px; box-shadow: var(--card-shadow); }
+.fu-seg button { flex: 1; font-size: 13px; font-weight: 600; min-height: 36px; border-radius: 18px; color: var(--dim); position: relative; }
+/* 36 drawn, 44 reachable: the strip's own padding is the rest of the target */
+.fu-seg button::before { content: ''; position: absolute; inset: -4px 0; }
+.fu-seg button[aria-pressed="true"] { background: var(--card3); color: var(--ink); }
+.fu-mini { display: flex; background: var(--card2); border-radius: 12px; padding: 3px; flex-wrap: wrap; }
+.fu-mini button { font-size: 13px; font-weight: 600; min-height: 32px; padding: 0 11px; border-radius: 9px; color: var(--dim); position: relative; }
+.fu-mini button::before { content: ''; position: absolute; inset: -6px 0; }
+.fu-mini button[aria-pressed="true"] { background: var(--card3); color: var(--ink); }
+.fu-in { background: var(--card2); border: 0; border-radius: 12px; padding: 10px 12px; font-size: 16px; font-weight: 600; width: 100%; outline: none; -webkit-appearance: none; appearance: none; }
+.fu-in:focus { box-shadow: inset 0 0 0 1.5px var(--log); }
+.fu-in::placeholder { color: var(--quiet); font-weight: 500; }
+
+/* ── the bar: Lift's pill of icons, and the same five places ── */
+.fu-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-b) + 14px); display: flex; gap: 4px; background: var(--pill); border: 1px solid var(--line); border-radius: 30px; padding: 6px; z-index: 30; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.fu-bar button { width: 56px; height: 46px; border-radius: 24px; display: grid; place-items: center; color: var(--dim); }
+.fu-bar button[aria-current="page"] { background: var(--card3); color: var(--ink); }
+.fu-bar .fu-ic { width: 21px; height: 21px; }
+
+/* ── today ── */
+.fu-dayhd { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.fu-dayhd .fu-arr { display: flex; gap: 4px; }
+.fu-rb { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--dim); background: var(--card); box-shadow: var(--card-shadow); position: relative; }
+.fu-rb::before { content: ''; position: absolute; inset: -2px; }
+.fu-rb:disabled { opacity: .35; }
+.fu-back { font-size: 13px; font-weight: 600; color: var(--log-ink); background: var(--card); border-radius: 16px; padding: 0 12px; min-height: 40px; box-shadow: var(--card-shadow); }
+.fu-sum { display: flex; gap: 16px; align-items: center; }
+.fu-ring { width: 104px; height: 104px; position: relative; flex: none; }
+.fu-ring svg { width: 104px; height: 104px; display: block; }
+.fu-ring .fu-mid { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.fu-ring b { font-size: 22px; font-weight: 700; display: block; letter-spacing: -.02em; }
+.fu-ring small { font-size: 11px; color: var(--dim); }
+.fu-eq { flex: 1; display: grid; gap: 7px; font-size: 13px; min-width: 0; }
+.fu-eq div { display: flex; justify-content: space-between; color: var(--dim); gap: 8px; }
+.fu-eq div b { color: var(--ink); font-weight: 600; }
+.fu-eq .is-lift b { color: var(--log-ink); }
+.fu-eq .is-left { border-top: 1px solid var(--line); padding-top: 7px; }
+.fu-mac { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.fu-mac .fu-mn { font-size: 12px; color: var(--dim); display: flex; align-items: center; gap: 6px; }
+.fu-mac .fu-mv { font-size: 15px; font-weight: 600; margin: 5px 0 7px; }
+.fu-mac .fu-mv small { color: var(--dim); font-weight: 500; font-size: 12px; }
+.fu-trk { height: 4px; border-radius: 2px; background: var(--mark-off); overflow: hidden; }
+.fu-trk i { display: block; height: 100%; border-radius: 2px; max-width: 100%; }
+.fu-settg { margin-top: 14px; }
+.fu-water { display: flex; align-items: center; gap: 10px; }
+.fu-water > button.fu-wbody { flex: 1; display: flex; align-items: center; gap: 10px; text-align: left; min-height: 44px; min-width: 0; }
+.fu-water .fu-big { font-size: 20px; font-weight: 700; }
+.fu-water .fu-big small { font-size: 12px; color: var(--dim); font-weight: 500; }
+.fu-pips { display: flex; gap: 3px; margin-top: 6px; }
+.fu-pips i { width: 10px; height: 5px; border-radius: 3px; background: var(--mark-off); }
+.fu-pips i.is-on { background: var(--mw); }
+.fu-chip { background: var(--card2); border-radius: 16px; padding: 0 10px; min-height: 44px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.fu-meal { padding: 14px 16px 2px; }
+.fu-mh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.fu-mh h2 { font-size: 16px; font-weight: 700; }
+.fu-mh span { font-size: 13px; color: var(--dim); }
+.fu-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); width: 100%; text-align: left; min-height: 52px; }
+.fu-row:first-child, .fu-mh + .fu-row { border-top: 0; }
+.fu-row .fu-t { flex: 1; min-width: 0; }
+.fu-row .fu-t b { display: block; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fu-row .fu-t small { font-size: 12px; color: var(--dim); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fu-row .fu-k { font-size: 14px; font-weight: 600; text-align: right; white-space: nowrap; }
+.fu-pfc { display: inline-flex; gap: 7px; font-size: 11.5px; color: var(--dim); }
+.fu-pfc em { font-style: normal; }
+.fu-pfc .p { color: var(--mp); } .fu-pfc .c { color: var(--mc); } .fu-pfc .f { color: var(--mf); }
+.fu-add { display: flex; align-items: center; gap: 8px; color: var(--log-ink); font-size: 14px; font-weight: 600; min-height: 44px; border-top: 1px solid var(--line); width: 100%; }
+.fu-mf { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
+.fu-mf .fu-add { border-top: 0; flex: 1; }
+.fu-mh + .fu-mf { border-top: 0; }
+.fu-savem { color: var(--dim); font-size: 13px; font-weight: 600; min-height: 44px; padding: 0 0 0 10px; white-space: nowrap; }
+.fu-ckrow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; min-height: 52px; border-top: 1px solid var(--line); padding: 6px 0; }
+.fu-ckrow:first-child { border-top: 0; }
+.fu-ck { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--quiet); display: grid; place-items: center; flex: none; color: var(--on-log); }
+.fu-ck .fu-ic { width: 15px; height: 15px; stroke-width: 2.4; opacity: 0; }
+.fu-ckrow[aria-checked="true"] .fu-ck { background: var(--log); box-shadow: none; }
+.fu-ckrow[aria-checked="true"] .fu-ck .fu-ic { opacity: 1; }
+.fu-plus { width: 34px; height: 34px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; flex: none; }
+
+/* ── sheets: built and removed, never hidden ── */
+.fu-scrim { position: fixed; inset: 0; background: var(--shade); opacity: 0; transition: opacity .3s; z-index: 50; }
+.fu-scrim.is-up { opacity: 1; }
+.fu-sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: calc(100% - var(--safe-t) - 24px); background: var(--sheet); border-radius: 28px 28px 0 0; z-index: 51; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .34s var(--ease); max-width: 640px; margin: 0 auto; }
+.fu-sheet.is-full { height: calc(100% - var(--safe-t) - 24px); }
+.fu-sheet.is-up { transform: none; }
+.fu-grab { width: 36px; height: 5px; border-radius: 3px; background: var(--card3); margin: 8px auto 0; flex: none; }
+.fu-sh-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px 6px; flex: none; }
+.fu-sh-hd h2 { font-size: 19px; font-weight: 700; }
+.fu-sh-bd { overflow-y: auto; overflow-x: hidden; padding: 4px 18px 18px; flex: 1; -webkit-overflow-scrolling: touch; }
+.fu-sh-ft { display: flex; gap: 10px; padding: 10px 18px calc(var(--safe-b) + 14px); flex: none; border-top: 1px solid var(--line); }
+.fu-x { width: 40px; height: 40px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; flex: none; position: relative; }
+.fu-x::before { content: ''; position: absolute; inset: -2px; }
+.fu-p { color: var(--dim); font-size: 14px; margin: 0 0 10px; }
+
+/* the add sheet */
+.fu-search { display: flex; align-items: center; gap: 10px; background: var(--card2); border-radius: 16px; padding: 0 14px; color: var(--quiet); margin-top: 12px; }
+.fu-search input { flex: 1; background: none; border: 0; outline: none; font-size: 16px; min-height: 48px; color: var(--ink); -webkit-appearance: none; appearance: none; }
+.fu-search input::placeholder { color: var(--quiet); }
+.fu-two { display: flex; gap: 10px; margin-top: 10px; }
+.fu-two button { flex: 1; background: var(--card2); border-radius: 18px; padding: 0 14px; min-height: 52px; display: flex; gap: 10px; align-items: center; font-weight: 600; font-size: 14px; }
+.fu-two .fu-ic { width: 22px; height: 22px; color: var(--log-ink); }
+.fu-list { background: var(--card); border-radius: 18px; padding: 0 14px; margin-top: 8px; box-shadow: var(--card-shadow); }
+:root[data-mode="dark"] .fu-sheet .fu-list { background: var(--card); }
+.fu-more { width: 100%; min-height: 52px; border-radius: 16px; background: var(--card2); margin-top: 10px; font-weight: 600; font-size: 14px; color: var(--log-ink); }
+.fu-note { font-size: 13px; color: var(--dim); padding: 14px 4px; text-align: center; }
+
+/* the food sheet */
+.fu-big4 { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 6px; margin: 12px 0 14px; }
+.fu-big4 div { background: var(--card2); border-radius: 14px; padding: 10px; min-width: 0; }
+.fu-big4 b { display: block; font-size: 18px; font-weight: 700; }
+.fu-big4 small { font-size: 11px; color: var(--dim); display: flex; gap: 5px; align-items: center; }
+.fu-svs { display: flex; flex-wrap: wrap; gap: 6px; }
+.fu-svs button { background: var(--card2); border-radius: 12px; padding: 0 12px; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--dim); }
+.fu-svs button[aria-pressed="true"] { background: var(--card3); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--log); }
+.fu-qty { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.fu-qty .fu-in { text-align: center; max-width: 110px; }
+.fu-flab { display: block; font-size: 12px; color: var(--dim); margin: 14px 2px 6px; }
+
+/* enter macros */
+.fu-inrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 16px; }
+.fu-inrow:first-child { border-top: 0; }
+.fu-inrow label { display: flex; align-items: center; gap: 10px; flex: none; }
+.fu-inrow .fu-in { max-width: 120px; text-align: right; }
+.fu-inrow .fu-in.is-name { max-width: none; text-align: right; font-weight: 500; }
+.fu-calc { text-align: center; padding: 16px 0 4px; }
+.fu-calc b { font-size: 40px; font-weight: 700; letter-spacing: -.03em; }
+.fu-calc small { display: block; color: var(--dim); font-size: 13px; margin-top: 2px; }
+.fu-split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; margin: 8px 4px 0; background: var(--mark-off); }
+.fu-math { display: flex; justify-content: center; gap: 8px; font-size: 12px; color: var(--quiet); margin-top: 10px; }
+.fu-sw { width: 50px; height: 30px; border-radius: 15px; background: var(--mark-off); position: relative; flex: none; transition: background .2s; }
+.fu-sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.fu-sw[aria-checked="true"] { background: var(--log); }
+.fu-sw[aria-checked="true"]::after { transform: translateX(20px); }
+.fu-swrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+
+/* the scanner: built and removed, over everything */
+.fu-scan { position: fixed; inset: 0; background: #000; z-index: 60; color: #fff; }
+.fu-scan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fu-ret { position: absolute; left: 12%; right: 12%; top: 32%; height: 22%; pointer-events: none; }
+.fu-ret i { position: absolute; width: 34px; height: 34px; border: 3px solid #e1d4c2; }
+.fu-ret i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 14px 0 0 0; }
+.fu-ret i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 14px 0 0; }
+.fu-ret i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 14px; }
+.fu-ret i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 14px 0; }
+.fu-ret em { position: absolute; left: 18px; right: 18px; top: 50%; height: 2px; background: #e1d4c2; box-shadow: 0 0 14px #e1d4c2; }
+.fu-scan-top { position: absolute; top: calc(var(--safe-t) + 14px); left: 14px; right: 14px; display: flex; align-items: center; justify-content: space-between; }
+.fu-scan-top .fu-x { background: rgba(0,0,0,.5); color: #fff; }
+.fu-scan-msg { font-size: 14px; font-weight: 600; text-align: center; flex: 1; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.fu-scan-ft { position: absolute; left: 14px; right: 14px; bottom: calc(var(--safe-b) + 18px); display: flex; gap: 8px; background: rgba(20,20,23,.86); border-radius: 20px; padding: 8px; }
+.fu-scan-ft input { flex: 1; min-width: 0; background: rgba(255,255,255,.1); color: #fff; border: 0; border-radius: 14px; padding: 0 14px; font-size: 16px; min-height: 46px; outline: none; }
+.fu-scan-ft input::placeholder { color: rgba(255,255,255,.55); }
+.fu-scan-ft button { background: #e1d4c2; color: #111; border-radius: 14px; padding: 0 16px; font-weight: 600; min-height: 46px; }
+
+/* ── calendar ── */
+.fu-mhd { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.fu-mhd b { font-size: 16px; font-weight: 700; }
+.fu-dows, .fu-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.fu-dows { margin-top: 10px; }
+.fu-dows span { text-align: center; font-size: 11px; color: var(--quiet); padding: 4px 0; }
+.fu-grid button, .fu-grid span { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border-radius: 14px; font-size: 15px; }
+.fu-grid button.is-now { box-shadow: inset 0 0 0 1.5px var(--log); }
+.fu-grid button.is-ahead { color: var(--quiet); }
+.fu-grid i { width: 22px; height: 4px; border-radius: 2px; background: var(--mark-off); overflow: hidden; display: block; }
+.fu-grid i b { display: block; height: 100%; width: 0; background: var(--log); }
+.fu-grid i.is-none { background: transparent; }
+.fu-msum { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 12px; font-size: 13px; color: var(--dim); }
+.fu-msum b { color: var(--ink); }
+
+/* ── progress ── */
+.fu-fig { font-size: 22px; font-weight: 700; margin-top: 4px; }
+.fu-fig small { font-size: 12px; color: var(--dim); font-weight: 500; }
+.fu-chart { position: relative; height: 120px; margin-top: 12px; }
+.fu-cols { position: absolute; left: 0; right: 0; top: 0; bottom: 16px; display: flex; gap: 3px; align-items: flex-end; }
+.fu-cols > i { flex: 1; border-radius: 3px 3px 1px 1px; background: var(--card3); min-width: 0; }
+.fu-cols > i.is-today { background: var(--ink); }
+.fu-cols > i.is-none { background: transparent; box-shadow: inset 0 -2px 0 var(--mark-off); }
+.fu-stk { flex: 1; display: flex; flex-direction: column-reverse; gap: 1px; border-radius: 3px; overflow: hidden; min-width: 0; }
+.fu-stk i { display: block; flex: none; }
+.fu-goalln { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--dim); pointer-events: none; }
+.fu-xl { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; font-size: 10px; color: var(--quiet); }
+.fu-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--dim); margin-top: 10px; }
+.fu-legend span { display: flex; align-items: center; gap: 5px; }
+.fu-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+.fu-pair .fu-card { display: flex; flex-direction: column; }
+.fu-hits { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin-top: auto; padding-top: 10px; }
+.fu-hits i { aspect-ratio: 1; border-radius: 50%; display: block; background: var(--mark-off); }
+.fu-hits i.is-on { background: var(--mp); }
+.fu-hits i.is-none { background: transparent; box-shadow: inset 0 0 0 1px var(--mark-off); }
+.fu-wline { width: 100%; height: 50px; margin-top: auto; display: block; }
+.fu-link { color: var(--log-ink); font-weight: 600; font-size: 13px; min-height: 44px; text-align: left; }
+
+/* ── you ── */
+.fu-lr { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--line); font-size: 15px; }
+.fu-lr:first-child { border-top: 0; }
+.fu-lr > span { color: var(--dim); }
+.fu-lr .fu-in { max-width: 132px; text-align: right; }
+.fu-lr .fu-link { font-size: 15px; }
+.fu-ftin { display: flex; gap: 6px; }
+.fu-ftin .fu-in { max-width: 70px; }
+.fu-lift { background: linear-gradient(150deg, color-mix(in srgb, var(--log) 16%, var(--card)), var(--card) 70%); }
+.fu-wk { display: flex; gap: 6px; align-items: flex-end; height: 46px; margin-top: 12px; }
+.fu-wk i { flex: 1; background: var(--log); border-radius: 3px; }
+.fu-wk i.is-none { background: var(--mark-off); height: 4px !important; }
+.fu-wkd { display: flex; gap: 6px; margin-top: 5px; }
+.fu-wkd span { flex: 1; text-align: center; font-size: 10px; color: var(--quiet); }
+.fu-target { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.fu-target b { font-size: 34px; font-weight: 700; letter-spacing: -.03em; }
+.fu-target span { color: var(--dim); font-size: 13px; }
+.fu-unit { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.fu-unit:first-child { border-top: 0; }
+.fu-unit .fu-ul { font-size: 15px; }
+.fu-code { font-size: 30px; font-weight: 700; letter-spacing: .06em; text-align: center; }
+
+/* the toast */
+.fu-toast { position: fixed; left: 50%; bottom: calc(var(--safe-b) + 84px); transform: translate(-50%, 20px); opacity: 0; background: var(--toast); color: #fff; border-radius: 18px; padding: 0 6px 0 16px; min-height: 48px; display: flex; align-items: center; gap: 12px; font-size: 14px; z-index: 70; transition: opacity .25s, transform .25s var(--ease); width: max-content; max-width: calc(100% - 32px); pointer-events: none; }
+.fu-toast.is-up { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.fu-toast.is-bare { padding: 0 16px; }
+.fu-toast button { color: #e1d4c2; font-weight: 700; min-height: 44px; padding: 0 12px; }
+@media (prefers-reduced-motion: reduce) { .fu-sheet, .fu-scrim, .fu-toast, .fu-sw::after { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <section id="fuToday" aria-label="Today"></section>
+  <section id="fuCal" aria-label="Calendar" hidden></section>
+  <section id="fuProg" aria-label="Progress" hidden></section>
+  <section id="fuYou" aria-label="You" hidden></section>
+</main>
+<nav class="fu-bar" aria-label="Sections">
+  <button type="button" data-v="today" aria-label="Today"><svg class="fu-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/></svg></button>
+  <button type="button" data-v="cal" aria-label="Calendar"><svg class="fu-ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button>
+  <button type="button" id="fuBarScan" aria-label="Scan a barcode"><svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg></button>
+  <button type="button" data-v="prog" aria-label="Progress"><svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-8M15 7h5v5"/></svg></button>
+  <button type="button" data-v="you" aria-label="You"><svg class="fu-ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg></button>
+</nav>
+<div class="fu-toast" id="fuToast" role="status" aria-live="polite"><span></span><button type="button" hidden>Undo</button></div>
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   FUEL2 — Lift's twin for food. Protein, carbs and fat, and the
+   calories worked out from them; water; three meals; a target from your
+   body plus what you trained in Lift.
+
+   EVERYTHING IS ON THIS PHONE. Two things ever leave it, and each only
+   after you say so: what you type into the food search or the barcode
+   you scan goes to Open Food Facts, the public food database, and the
+   pairing code you type goes to our worker to collect Lift's summary.
+   Your diary, your targets and your weight never leave.
+   ═══════════════════════════════════════════════════════════════ */
+var KEY = 'fuel2.v1', MODEK = 'fuel2.mode.v1';
+var FR_URL = 'https://sched.nikorapullin.workers.dev';
+var OFF_URL = 'https://world.openfoodfacts.org';
+var OFF_FIELDS = 'code,product_name,product_name_en,brands,nutriments,serving_size,serving_quantity,countries_tags';
+var FU_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+var MEALS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner']];
+/* Day to day, not counting the gym: the gym is added per day from Lift. */
+var ACTS = [['Mostly sitting', 1.2], ['Some walking', 1.375], ['On my feet', 1.55], ['Physical work', 1.725]];
+var KJ = 4.184, LB = 0.45359237, OZ = 28.349523, FLOZ = 29.5735;
+/* Resistance training at a moderate-to-hard effort, the Compendium of
+   Physical Activities' figure. Lift records minutes, not calories, so the
+   burn is an ESTIMATE and is labelled as one wherever it is drawn. */
+var LIFT_MET = 5;
+
+var IC = {
+  plus: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  x: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  left: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+  right: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+  drop: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 3.5c3 3.8 6 7.2 6 10.5a6 6 0 0 1-12 0c0-3.3 3-6.7 6-10.5z"/></svg>',
+  dumb: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M3 9.5v5M6 7v10M18 7v10M21 9.5v5M6 12h12"/></svg>',
+  search: '<svg class="fu-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
+  scan: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>',
+  pen: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>',
+  flame: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 3c1 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1.2-3.4 2.3-4.6.2 1.6 1 2.4 2 2.4C11.6 8 10.8 5.8 12 3z"/></svg>',
+  scale: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9.5a4 4 0 0 1 6 0l-2 2.5"/></svg>'
+};
+
+/* ── tiny helpers ── */
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function el(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+function fuId() { return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function parseYmd(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+function tk() { return ymd(today()); }
+function r1(n) { return Math.round(n * 10) / 10; }
+function r2(n) { return Math.round(n * 100) / 100; }
+function fin(v, lo, hi) { var n = +v; return isFinite(n) && n >= lo && n <= hi ? n : null; }
+function kc(p, c, f) { return 4 * p + 4 * c + 9 * f; }
+var DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+var DAYN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function fmtN(n) { return Math.round(n).toLocaleString('en-AU'); }
+
+/* ═══════════ FOODS THAT NEED NO SEARCH ═══════════
+   The common whole foods, per 100 g, as close to the Australian food
+   composition tables as a short list can be. Packaged food is what Open
+   Food Facts is for; chicken breast is not on a barcode. Each is
+   [id, name, protein, carbs, fat, servings as "label:grams|…"]. */
+var BASE = [
+  ['chk', 'Chicken breast, raw', 22.5, 0, 2.6, '1 breast:200'],
+  ['chkc', 'Chicken breast, grilled', 31, 0, 3.6, '1 breast:170'],
+  ['chkt', 'Chicken thigh, cooked', 26, 0, 10, '1 thigh:90'],
+  ['mince', 'Beef mince, lean, raw', 21.5, 0, 5.3, ''],
+  ['steak', 'Beef rump steak, cooked', 29, 0, 7, '1 steak:200'],
+  ['roo', 'Kangaroo steak, cooked', 26, 0, 1.4, '1 steak:150'],
+  ['lamb', 'Lamb cutlet, cooked', 26, 0, 16, '1 cutlet:60'],
+  ['pork', 'Pork loin, cooked', 28, 0, 9, ''],
+  ['salmon', 'Salmon fillet, raw', 20, 0, 13, '1 fillet:150'],
+  ['tuna', 'Tuna in springwater, drained', 25, 0, 1, '1 small tin:70|1 large tin:300'],
+  ['prawn', 'Prawns, cooked', 24, 0.2, 0.3, ''],
+  ['turkey', 'Turkey breast, deli', 20, 2, 1.5, '1 slice:20'],
+  ['ham', 'Ham, deli', 17, 2, 3.5, '1 slice:20'],
+  ['egg', 'Egg', 12.6, 0.7, 9.5, '1 egg:50'],
+  ['eggw', 'Egg whites', 11, 0.7, 0.2, ''],
+  ['yog', 'Greek yoghurt, natural', 10, 4.5, 5, '1 cup:250|1 tub:170'],
+  ['milk', 'Milk, full cream', 3.4, 4.7, 3.4, '1 cup:250|1 glass:300'],
+  ['milks', 'Milk, skim', 3.5, 5, 0.1, '1 cup:250'],
+  ['ched', 'Cheddar cheese', 25, 1.3, 33, '1 slice:21'],
+  ['cott', 'Cottage cheese', 11, 3.4, 4.3, ''],
+  ['whey', 'Whey protein powder', 78, 7, 6, '1 scoop:30'],
+  ['tofu', 'Tofu, firm', 17, 3, 9, ''],
+  ['rice', 'White rice, cooked', 2.7, 28, 0.3, '1 cup:185'],
+  ['riceb', 'Brown rice, cooked', 2.6, 23, 0.9, '1 cup:195'],
+  ['pasta', 'Pasta, cooked', 5.8, 31, 0.9, '1 cup:150'],
+  ['oats', 'Rolled oats, dry', 12, 58, 8, '1/2 cup:40'],
+  ['wbix', 'Wholegrain wheat biscuits', 12, 67, 1.4, '2 biscuits:33'],
+  ['breadw', 'Wholemeal bread', 10, 40, 3, '1 slice:38'],
+  ['bread', 'White bread', 8.5, 47, 2.5, '1 slice:36'],
+  ['wrap', 'Wholemeal wrap', 9, 50, 7, '1 wrap:64'],
+  ['ricec', 'Rice cakes', 8, 82, 3, '1 cake:9'],
+  ['spud', 'Potato, boiled', 2, 17, 0.1, '1 medium:150'],
+  ['kumara', 'Sweet potato, cooked', 1.6, 20, 0.1, '1 medium:150'],
+  ['chick', 'Chickpeas, canned, drained', 7, 20, 2.6, '1 cup:160'],
+  ['lent', 'Lentils, cooked', 9, 20, 0.4, '1 cup:200'],
+  ['banana', 'Banana', 1.1, 23, 0.3, '1 medium:120'],
+  ['apple', 'Apple', 0.3, 14, 0.2, '1 medium:150'],
+  ['blue', 'Blueberries', 0.7, 14, 0.3, '1 cup:150'],
+  ['avo', 'Avocado', 2, 9, 15, '1/2 avocado:75'],
+  ['broc', 'Broccoli, cooked', 2.4, 7, 0.4, '1 cup:150'],
+  ['spin', 'Spinach', 2.9, 3.6, 0.4, '1 cup:30'],
+  ['salad', 'Salad greens', 1.5, 3, 0.2, '1 bowl:60'],
+  ['oil', 'Olive oil', 0, 0, 100, '1 tbsp:14|1 tsp:5'],
+  ['butter', 'Butter', 0.9, 0.1, 81, '1 tsp:5'],
+  ['pb', 'Peanut butter', 25, 20, 50, '1 tbsp:20'],
+  ['alm', 'Almonds', 21, 22, 50, '1 handful:30'],
+  ['honey', 'Honey', 0.3, 82, 0, '1 tsp:7'],
+  ['yeast', 'Yeast extract spread', 25, 12, 0.5, '1 tsp:5'],
+  ['hum', 'Hummus', 8, 14, 10, '1 tbsp:20'],
+  ['choc', 'Dark chocolate, 70%', 8, 46, 43, '1 row:10'],
+  ['oj', 'Orange juice', 0.7, 10, 0.2, '1 glass:250'],
+  ['flatw', 'Flat white, full cream milk', 2.4, 3.6, 2.4, '1 regular:250|1 large:350']
+];
+function fuBaseFood(b) {
+  var sv = [{ n: '100 g', m: 1 }];
+  if (b[5]) b[5].split('|').forEach(function (s) { var p = s.split(':'); sv.push({ n: p[0] + ' · ' + p[1] + ' g', m: +p[1] / 100 }); });
+  return { id: 'b_' + b[0], n: b[1], per: { g: 100, p: b[2], c: b[3], f: b[4] }, sv: sv, src: 'base' };
+}
+
+/* ═══════════ STORE ═══════════ */
+function fuDefault() {
+  return { v: 1, log: {}, mine: [], recent: [], meals: [], wlog: {},
+    tg: { goal: 'keep', cm: null, age: null, sex: '', act: 1, own: null },
+    un: { e: 'kcal', g: 'g', w: 'L', b: 'kg', h: 'cm' },
+    wa: { goal: 3000, adds: [600, 1500] },
+    lift: null, off: false };
+}
+/* A FOOD is a name and the macros of one amount: per 100 g when it is
+   weighed (per.g = 100), or per serving when it is not (per.g = 0). A
+   serving is a multiple of that amount. */
+function fuCleanFood(o) {
+  if (!o || typeof o !== 'object' || typeof o.n !== 'string' || !o.n.trim() || !o.per) return null;
+  var p = fin(o.per.p, 0, 1000), c = fin(o.per.c, 0, 1000), f = fin(o.per.f, 0, 1000);
+  if (p === null || c === null || f === null) return null;
+  var g = +o.per.g === 100 ? 100 : 0;
+  var sv = (Array.isArray(o.sv) ? o.sv : []).filter(function (s) { return s && typeof s.n === 'string' && fin(s.m, 0.001, 1000) !== null; })
+    .slice(0, 8).map(function (s) { return { n: s.n.slice(0, 40), m: +s.m }; });
+  if (!sv.length) sv = g ? [{ n: '100 g', m: 1 }] : [{ n: '1 serving', m: 1 }];
+  var d = { id: typeof o.id === 'string' ? o.id.slice(0, 40) : fuId(), n: o.n.trim().slice(0, 80), per: { g: g, p: r2(p), c: r2(c), f: r2(f) }, sv: sv, src: ['base', 'off', 'mine'].indexOf(o.src) >= 0 ? o.src : 'mine' };
+  if (typeof o.br === 'string' && o.br) d.br = o.br.slice(0, 40);
+  if (typeof o.bc === 'string' && /^\d{8,14}$/.test(o.bc)) d.bc = o.bc;
+  return d;
+}
+/* A SAVED MEAL is a name and the foods in it, each with the serving and
+   amount it was saved with, so one press puts the whole thing back. */
+function fuCleanItem(x) {
+  if (!x) return null;
+  var fd = fuCleanFood(x.fd); if (!fd) return null;
+  var q = fin(x.q, 0.01, 5000), sm = fin(x.sm, 0.0001, 1000);
+  if (q === null || sm === null) return null;
+  return { fd: fd, sn: typeof x.sn === 'string' ? x.sn.slice(0, 40) : '', sm: sm, q: q };
+}
+function fuCleanMeal(o) {
+  if (!o || typeof o.n !== 'string' || !o.n.trim() || !Array.isArray(o.items)) return null;
+  var items = o.items.map(fuCleanItem).filter(Boolean).slice(0, 30);
+  return items.length ? { id: typeof o.id === 'string' ? o.id.slice(0, 40) : fuId(), n: o.n.trim().slice(0, 60), items: items } : null;
+}
+/* A DAMAGED STORED SHAPE IS REPAIRED, NOT DISCARDED: a bad entry costs
+   the entry, a bad day costs the day, and nothing costs the year. */
+function fuClean(o) {
+  var d = fuDefault();
+  if (!o || typeof o !== 'object') return d;
+  if (o.log && typeof o.log === 'object') Object.keys(o.log).forEach(function (k) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(k)) return;
+    var src = o.log[k] || {}, day = { e: [], w: [] };
+    if (Array.isArray(src.e)) day.e = src.e.map(function (x) {
+      if (!x || ['b', 'l', 'd'].indexOf(x.m) < 0) return null;
+      var fd = fuCleanFood(x.fd); if (!fd) return null;
+      var q = fin(x.q, 0.01, 5000), sm = fin(x.sm, 0.0001, 1000);
+      if (q === null || sm === null) return null;
+      return { id: typeof x.id === 'string' ? x.id : fuId(), m: x.m, fd: fd, sn: typeof x.sn === 'string' ? x.sn.slice(0, 40) : '', sm: sm, q: q, t: +x.t || 0 };
+    }).filter(Boolean);
+    if (Array.isArray(src.w)) day.w = src.w.map(function (v) { return fin(v, 1, 5000); }).filter(function (v) { return v !== null; }).map(Math.round);
+    if (day.e.length || day.w.length) d.log[k] = day;
+  });
+  if (Array.isArray(o.mine)) d.mine = o.mine.map(fuCleanFood).filter(Boolean).slice(0, 300);
+  if (Array.isArray(o.recent)) d.recent = o.recent.map(fuCleanFood).filter(Boolean).slice(0, 40);
+  if (Array.isArray(o.meals)) d.meals = o.meals.map(fuCleanMeal).filter(Boolean).slice(0, 60);
+  if (o.wlog && typeof o.wlog === 'object') Object.keys(o.wlog).forEach(function (k) { var v = fin(o.wlog[k], 20, 400); if (/^\d{4}-\d\d-\d\d$/.test(k) && v !== null) d.wlog[k] = r1(v); });
+  var tg = o.tg || {};
+  d.tg.goal = ['lose', 'keep', 'gain'].indexOf(tg.goal) >= 0 ? tg.goal : 'keep';
+  d.tg.cm = fin(tg.cm, 100, 250);
+  d.tg.age = fin(tg.age, 13, 100); if (d.tg.age !== null) d.tg.age = Math.round(d.tg.age);
+  d.tg.sex = tg.sex === 'm' || tg.sex === 'f' ? tg.sex : '';
+  d.tg.act = Math.max(0, Math.min(3, Math.round(+tg.act))) || 0;
+  if (tg.act === undefined) d.tg.act = 1;
+  if (tg.own && typeof tg.own === 'object') {
+    var op = fin(tg.own.p, 0, 600), oc = fin(tg.own.c, 0, 1500), of = fin(tg.own.f, 0, 400);
+    if (op !== null && oc !== null && of !== null) d.tg.own = { p: Math.round(op), c: Math.round(oc), f: Math.round(of) };
+  }
+  var un = o.un || {};
+  d.un.e = un.e === 'kJ' ? 'kJ' : 'kcal';
+  d.un.g = un.g === 'oz' ? 'oz' : 'g';
+  d.un.w = ['L', 'ml', 'floz'].indexOf(un.w) >= 0 ? un.w : 'L';
+  d.un.b = ['kg', 'lb', 'st'].indexOf(un.b) >= 0 ? un.b : 'kg';
+  d.un.h = un.h === 'ftin' ? 'ftin' : 'cm';
+  if (o.wa) {
+    var wg = fin(o.wa.goal, 250, 10000); if (wg !== null) d.wa.goal = Math.round(wg);
+    if (Array.isArray(o.wa.adds)) { var ad = o.wa.adds.map(function (v) { return fin(v, 10, 3000); }); if (ad.length === 2 && ad[0] !== null && ad[1] !== null) d.wa.adds = ad.map(Math.round); }
+  }
+  if (o.lift && /^[A-HJ-NP-Z2-9]{8}$/.test(o.lift.code)) {
+    var days = {};
+    if (o.lift.days && typeof o.lift.days === 'object') Object.keys(o.lift.days).forEach(function (k) {
+      var x = o.lift.days[k];
+      if (/^\d{4}-\d\d-\d\d$/.test(k) && x) days[k] = { n: Math.round(+x.n) || 0, m: Math.round(+x.m) || 0, s: Math.round(+x.s) || 0 };
+    });
+    var bw = o.lift.bw && /^\d{4}-\d\d-\d\d$/.test(o.lift.bw.d) && fin(o.lift.bw.kg, 20, 400) !== null ? { d: o.lift.bw.d, kg: +o.lift.bw.kg } : null;
+    d.lift = { code: o.lift.code, days: days, bw: bw, at: +o.lift.at || 0 };
+  }
+  d.off = o.off === true;
+  return d;
+}
+function fuLoad() {
+  var raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) {}
+  var o = null; try { o = raw ? JSON.parse(raw) : null; } catch (e) { o = null; }
+  var d = fuClean(o);
+  /* the repair is written back, or it is redone every open and lost the moment anything else writes the key */
+  if (raw && JSON.stringify(d) !== raw) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  return d;
+}
+var S = fuLoad();
+function fuSave() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { fuToast('Could not save. This phone is out of room'); }
+}
+function fuDayOf(k) { return S.log[k] || { e: [], w: [] }; }
+function fuDayW(k) { if (!S.log[k]) S.log[k] = { e: [], w: [] }; return S.log[k]; }
+function fuTidy(k) { var d = S.log[k]; if (d && !d.e.length && !d.w.length) delete S.log[k]; }
+
+/* ═══════════ ARITHMETIC ═══════════
+   Calories are WORKED OUT, never typed: 4 a gram of protein and carbs, 9
+   a gram of fat. One rule everywhere, so the ring and the three bars
+   under it can never disagree. */
+function fuEntMac(x) { var k = x.sm * x.q; return { p: x.fd.per.p * k, c: x.fd.per.c * k, f: x.fd.per.f * k }; }
+function fuSum(list) {
+  var t = { p: 0, c: 0, f: 0 };
+  list.forEach(function (x) { var m = fuEntMac(x); t.p += m.p; t.c += m.c; t.f += m.f; });
+  t.k = kc(t.p, t.c, t.f);
+  return t;
+}
+function fuDayTot(k) { return fuSum(fuDayOf(k).e); }
+function fuWaterOf(k) { return fuDayOf(k).w.reduce(function (a, v) { return a + v; }, 0); }
+function fuHasLog(k) { return !!(S.log[k] && S.log[k].e.length); }
+
+/* your weight: the newest of what you logged here and what Lift last sent */
+function fuWeight() {
+  var best = null;
+  Object.keys(S.wlog).forEach(function (k) { if (!best || k >= best.d) best = { d: k, kg: S.wlog[k], src: 'here' }; });
+  if (S.lift && S.lift.bw && (!best || S.lift.bw.d > best.d)) best = { d: S.lift.bw.d, kg: S.lift.bw.kg, src: 'lift' };
+  return best;
+}
+/* What a day costs you before the gym: Mifflin-St Jeor, times how much
+   you move day to day, less 500 to lose or plus 300 to gain. */
+function fuBase() {
+  var w = fuWeight(), t = S.tg;
+  if (!w || t.cm === null || t.age === null) return null;
+  var bmr = 10 * w.kg + 6.25 * t.cm - 5 * t.age + (t.sex === 'm' ? 5 : t.sex === 'f' ? -161 : -78);
+  var k = bmr * ACTS[t.act][1];
+  if (t.goal === 'lose') k = Math.max(1200, k - 500);
+  if (t.goal === 'gain') k += 300;
+  return Math.round(k);
+}
+/* the burn Lift adds to one day: an estimate from the minutes trained */
+function fuBurn(k) {
+  if (!S.lift || !S.lift.days[k]) return 0;
+  var w = fuWeight(); if (!w) return 0;
+  return Math.round(LIFT_MET * w.kg * S.lift.days[k].m / 60);
+}
+/* The day's target. Protein is 2 g a kilo, fat a quarter of the base and
+   carbs the rest; a training day's extra goes to carbs, which is what a
+   session runs on. Or the grams you set yourself, with calories following. */
+function fuTarget(k) {
+  var burn = fuBurn(k), own = S.tg.own, w = fuWeight();
+  if (own) return { k: kc(own.p, own.c, own.f) + burn, p: own.p, c: own.c + burn / 4, f: own.f, burn: burn };
+  var base = fuBase(); if (base === null) return null;
+  var p = Math.round(2 * w.kg), f = Math.round(base * 0.25 / 9), c = Math.max(0, Math.round((base - 4 * p - 9 * f) / 4));
+  return { k: base + burn, p: p, c: c + burn / 4, f: f, burn: burn };
+}
+
+/* ═══════════ UNITS ═══════════
+   What you see changes; what is stored is always kcal, grams, millilitres,
+   kilos and centimetres, so switching a unit can never round a record. */
+function fuE(kcal) { return S.un.e === 'kJ' ? fmtN(kcal * KJ) : fmtN(kcal); }
+function fuEU() { return S.un.e; }
+function fuEFull(kcal) { return fuE(kcal) + ' ' + fuEU(); }
+function fuW(ml) {
+  if (S.un.w === 'ml') return fmtN(ml) + ' ml';
+  if (S.un.w === 'floz') return r1(ml / FLOZ) + ' fl oz';
+  return r1(ml / 1000) + ' L';
+}
+function fuWIn(ml) { return S.un.w === 'ml' ? Math.round(ml) : S.un.w === 'floz' ? r1(ml / FLOZ) : r1(ml / 1000); }
+function fuWOut(v) { var n = +v; if (!isFinite(n)) return null; return S.un.w === 'ml' ? n : S.un.w === 'floz' ? n * FLOZ : n * 1000; }
+function fuWU() { return S.un.w === 'floz' ? 'fl oz' : S.un.w; }
+function fuB(kg) {
+  if (S.un.b === 'lb') return r1(kg / LB) + ' lb';
+  if (S.un.b === 'st') { var lb = Math.round(kg / LB); return Math.floor(lb / 14) + ' st ' + (lb % 14) + ' lb'; }
+  return r1(kg) + ' kg';
+}
+function fuBIn(kg) { return S.un.b === 'kg' ? r1(kg) : r1(kg / LB); }
+function fuBOut(v) { var n = +v; if (!isFinite(n) || n <= 0) return null; return S.un.b === 'kg' ? n : n * LB; }
+function fuBU() { return S.un.b === 'kg' ? 'kg' : 'lb'; }
+function fuG(g) { return S.un.g === 'oz' ? r1(g / OZ) + ' oz' : fmtN(g) + ' g'; }
+function fuGU() { return S.un.g; }
+
+/* ═══════════ TOAST ═══════════ */
+var toastT = null;
+function fuToast(msg, undo) {
+  var t = $('#fuToast'), b = $('button', t);
+  $('span', t).textContent = msg;
+  b.hidden = !undo; t.classList.toggle('is-bare', !undo);
+  b.onclick = function () { t.classList.remove('is-up'); if (undo) undo(); };
+  t.classList.add('is-up'); clearTimeout(toastT);
+  toastT = setTimeout(function () { t.classList.remove('is-up'); }, undo ? 5000 : 2600);
+}
+
+/* ═══════════ SHEETS ═══════════
+   Built and removed, never hidden: a full-screen surface put away with
+   the hidden attribute goes on taking presses in this family of apps. */
+var stack = [];
+function fuSheet(o) {
+  var scrim = el('<div class="fu-scrim"></div>');
+  var sh = el('<div class="fu-sheet" role="dialog" aria-modal="true"><div class="fu-grab" aria-hidden="true"></div><div class="fu-sh-hd"><h2></h2></div><div class="fu-sh-bd"></div></div>');
+  if (o.full) sh.classList.add('is-full');
+  if (o.id) sh.id = o.id;
+  $('h2', sh).textContent = o.title || '';
+  sh.setAttribute('aria-label', o.title || 'Sheet');
+  var x = el('<button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button>');
+  x.addEventListener('click', function () { api.close(); });
+  $('.fu-sh-hd', sh).appendChild(x);
+  var bd = $('.fu-sh-bd', sh);
+  if (o.body) bd.appendChild(o.body);
+  var ft = null;
+  if (o.foot) { ft = el('<div class="fu-sh-ft"></div>'); o.foot.forEach(function (n) { ft.appendChild(n); }); sh.appendChild(ft); }
+  document.body.appendChild(scrim); document.body.appendChild(sh);
+  var gone = false;
+  var api = { el: sh, body: bd, foot: ft,
+    close: function () {
+      if (gone) return; gone = true;
+      sh.classList.remove('is-up'); scrim.classList.remove('is-up');
+      var i = stack.indexOf(api); if (i >= 0) stack.splice(i, 1);
+      if (o.onClose) o.onClose();
+      setTimeout(function () { sh.remove(); scrim.remove(); }, 340);
+    } };
+  stack.push(api);
+  scrim.addEventListener('click', function () { api.close(); });
+  requestAnimationFrame(function () { requestAnimationFrame(function () { scrim.classList.add('is-up'); sh.classList.add('is-up'); }); });
+  return api;
+}
+function fuCloseAll() { stack.slice().forEach(function (s) { s.close(); }); }
+function fuAsk(title, text, yes, onYes) {
+  var b = el('<p class="fu-p"></p>'); b.textContent = text;
+  var no = el('<button type="button" class="fu-btn">Keep it</button>'), go = el('<button type="button" class="fu-btn is-log"></button>');
+  go.textContent = yes;
+  var s = fuSheet({ title: title, body: b, foot: [no, go] });
+  no.addEventListener('click', function () { s.close(); });
+  go.addEventListener('click', function () { s.close(); onYes(); });
+  return s;
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  if (scanApi) { e.preventDefault(); scanApi.close(); return; }
+  if (stack.length) { e.preventDefault(); stack[stack.length - 1].close(); }
+});
+function fuSeg(opts, cur, onPick, cls) {
+  var s = el('<div class="' + (cls || 'fu-seg') + '"></div>');
+  opts.forEach(function (o) {
+    var b = el('<button type="button"></button>'); b.textContent = o[1]; b.dataset.v = o[0];
+    b.setAttribute('aria-pressed', o[0] === cur ? 'true' : 'false');
+    b.addEventListener('click', function () { $$('button', s).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); onPick(o[0]); });
+    s.appendChild(b);
+  });
+  return s;
+}
+
+/* ═══════════ VIEWS ═══════════
+   Arriving always lands on Today: which tab you were on is a position on
+   a screen, and one restored from yesterday is the app keeping the wrong
+   half of a decision. */
+var view = 'today', fuDay = tk();
+function fuGo(v) {
+  view = v;
+  $('#fuToday').hidden = v !== 'today'; $('#fuCal').hidden = v !== 'cal'; $('#fuProg').hidden = v !== 'prog'; $('#fuYou').hidden = v !== 'you';
+  $$('.fu-bar button[data-v]').forEach(function (b) { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  fuRender(); window.scrollTo(0, 0);
+}
+function fuRender() {
+  if (view === 'today') fuRenderToday();
+  else if (view === 'cal') fuRenderCal();
+  else if (view === 'prog') fuRenderProg();
+  else fuRenderYou();
+}
+$$('.fu-bar button[data-v]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.v === 'today' && view === 'today') fuDay = tk(); fuGo(b.dataset.v); }); });
+$('#fuBarScan').addEventListener('click', function () { fuScan(fuMealNow()); });
+/* which meal a press of Scan or Add is most likely about, by the clock */
+function fuMealNow() { var h = new Date().getHours(); return h < 11 ? 'b' : h < 16 ? 'l' : 'd'; }
+
+/* ═══════════ TODAY ═══════════ */
+function fuMacBars(t, tg) {
+  var g = el('<div class="fu-mac fu-num" id="fuMac"></div>');
+  [['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
+    var v = Math.round(t[m[0]]), aim = tg ? Math.round(tg[m[0]]) : null;
+    var d = el('<div data-m="' + m[0] + '"><div class="fu-mn"><i class="fu-dot" style="background:var(--' + m[2] + ')"></i>' + m[1] + '</div><div class="fu-mv"></div><div class="fu-trk"><i style="background:var(--' + m[2] + ')"></i></div></div>');
+    $('.fu-mv', d).innerHTML = v + ' <small>' + (aim !== null ? '/ ' + aim + ' g' : 'g') + '</small>';
+    $('.fu-trk i', d).style.width = (aim ? Math.min(100, v / aim * 100) : 0) + '%';
+    g.appendChild(d);
+  });
+  return g;
+}
+function fuRenderToday() {
+  var root = $('#fuToday'); root.textContent = '';
+  var k = fuDay, d = parseYmd(k), isT = k === tk();
+  var hd = el('<div class="fu-dayhd"><div><div class="fu-sub" id="fuDate"></div><h1 class="fu-h1"></h1></div><div class="fu-arr"></div></div>');
+  $('#fuDate', hd).textContent = DAYN[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()];
+  $('h1', hd).textContent = isT ? 'Today' : k === ymd(addDays(today(), -1)) ? 'Yesterday' : DAYN[d.getDay()];
+  var arr = $('.fu-arr', hd);
+  if (!isT) { var bk = el('<button type="button" class="fu-back">Today</button>'); bk.addEventListener('click', function () { fuDay = tk(); fuRender(); }); arr.appendChild(bk); }
+  var pv = el('<button type="button" class="fu-rb" aria-label="Day before">' + IC.left + '</button>');
+  var nx = el('<button type="button" class="fu-rb" aria-label="Day after">' + IC.right + '</button>');
+  nx.disabled = isT;
+  pv.addEventListener('click', function () { fuDay = ymd(addDays(d, -1)); fuRender(); });
+  nx.addEventListener('click', function () { if (!isT) { fuDay = ymd(addDays(d, 1)); fuRender(); } });
+  arr.appendChild(pv); arr.appendChild(nx);
+  root.appendChild(hd);
+
+  /* the summary: what is left, and what made the goal */
+  var t = fuDayTot(k), tg = fuTarget(k);
+  var sum = el('<div class="fu-card" id="fuSum"><div class="fu-sum"><div class="fu-ring"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" fill="none" stroke="var(--mark-off)" stroke-width="9"/><circle class="fu-arc" cx="56" cy="56" r="48" fill="none" stroke="var(--log)" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" transform="rotate(-90 56 56)"/></svg><div class="fu-mid"><div><b class="fu-num"></b><small></small></div></div></div><div class="fu-eq fu-num"></div></div></div>');
+  var left = tg ? tg.k - t.k : null, frac = tg ? Math.min(1, t.k / Math.max(1, tg.k)) : 0;
+  $('.fu-arc', sum).setAttribute('stroke-dashoffset', String(301.6 * (1 - frac)));
+  if (!tg || frac === 0) $('.fu-arc', sum).setAttribute('stroke-opacity', frac ? '1' : '0');
+  /* over is a fact about the day, not a verdict: no red, the word says it */
+  $('.fu-mid b', sum).textContent = tg ? fuE(Math.abs(left)) : fuE(t.k);
+  $('.fu-mid small', sum).textContent = tg ? fuEU() + (left >= 0 ? ' left' : ' over') : fuEU() + ' eaten';
+  var eq = $('.fu-eq', sum);
+  if (tg) {
+    eq.appendChild(el('<div><span>Goal</span><b>' + fuE(tg.k - tg.burn) + '</b></div>'));
+    if (tg.burn) eq.appendChild(el('<div class="is-lift" id="fuLiftLine"><span style="display:flex;gap:5px;align-items:center">' + IC.dumb.replace('fu-ic', 'fu-ic" style="width:13px;height:13px') + 'Lift, est.</span><b>+' + fuE(tg.burn) + '</b></div>'));
+    eq.appendChild(el('<div><span>Eaten</span><b>' + fuE(t.k) + '</b></div>'));
+    eq.appendChild(el('<div class="is-left"><span>' + (left >= 0 ? 'Left' : 'Over') + '</span><b>' + fuE(Math.abs(left)) + '</b></div>'));
+  } else {
+    eq.appendChild(el('<div><span>Eaten</span><b>' + fuE(t.k) + '</b></div>'));
+    var st = el('<button type="button" class="fu-btn is-log fu-settg" id="fuSetTarget">Set your target</button>');
+    st.addEventListener('click', function () { fuGo('you'); });
+    eq.appendChild(st);
+  }
+  sum.appendChild(fuMacBars(t, tg));
+  root.appendChild(sum);
+
+  /* water: a press of a bottle adds it, the card opens the list */
+  var wml = fuWaterOf(k), wg = S.wa.goal;
+  var wc = el('<div class="fu-card fu-water" id="fuWater"><button type="button" class="fu-wbody" aria-label="Water"><span style="color:var(--mw)">' + IC.drop.replace('fu-ic', 'fu-ic" style="width:22px;height:22px') + '</span><span style="flex:1;min-width:0"><span class="fu-big fu-num"></span><span class="fu-pips" aria-hidden="true"></span></span></button></div>');
+  $('.fu-big', wc).innerHTML = esc(fuW(wml)) + ' <small>/ ' + esc(fuW(wg)) + '</small>';
+  var on = Math.min(10, Math.round(wml / wg * 10));
+  for (var i = 0; i < 10; i++) $('.fu-pips', wc).appendChild(el('<i' + (i < on ? ' class="is-on"' : '') + '></i>'));
+  $('.fu-wbody', wc).setAttribute('aria-label', 'Water, ' + fuW(wml) + ' of ' + fuW(wg) + '. Open the list');
+  $('.fu-wbody', wc).addEventListener('click', function () { fuWaterSheet(k); });
+  S.wa.adds.forEach(function (ml) {
+    /* a bottle reads the way the bottle says: 600 ml, not 0.6 L */
+    var b = el('<button type="button" class="fu-chip fu-num"></button>'); b.textContent = '+' + (S.un.w === 'L' && ml < 1000 ? fmtN(ml) + ' ml' : fuW(ml));
+    b.addEventListener('click', function () { fuWaterAdd(k, ml); });
+    wc.appendChild(b);
+  });
+  root.appendChild(wc);
+
+  /* the three meals */
+  MEALS.forEach(function (m) {
+    var list = fuDayOf(k).e.filter(function (x) { return x.m === m[0]; });
+    var c = el('<div class="fu-card fu-meal" data-meal="' + m[0] + '"><div class="fu-mh"><h2></h2><span class="fu-num"></span></div></div>');
+    $('h2', c).textContent = m[1];
+    $('.fu-mh span', c).textContent = list.length ? fuEFull(fuSum(list).k) : '';
+    list.forEach(function (x) { c.appendChild(fuEntRow(x, k)); });
+    var add = el('<button type="button" class="fu-add">' + IC.plus + '<span></span></button>');
+    $('span', add).textContent = 'Add to ' + m[1].toLowerCase();
+    add.addEventListener('click', function () { fuAddSheet(m[0], k); });
+    var mf = el('<div class="fu-mf"></div>'); mf.appendChild(add);
+    if (list.length) {
+      var sm = el('<button type="button" class="fu-savem">Save as meal</button>');
+      sm.addEventListener('click', function () { fuSaveMealSheet(m[0], k); });
+      mf.appendChild(sm);
+    }
+    c.appendChild(mf);
+    root.appendChild(c);
+  });
+}
+function fuPfc(p, c, f, lead) {
+  return '<span class="fu-pfc fu-num">' + (lead ? '<em>' + esc(lead) + '</em>' : '') + '<em class="p">P ' + Math.round(p) + '</em><em class="c">C ' + Math.round(c) + '</em><em class="f">F ' + Math.round(f) + '</em></span>';
+}
+function fuAmt(x) {
+  var g = x.fd.per.g ? x.fd.per.g * x.sm * x.q : 0;
+  if (x.sn && !/^\d+ g$|^1 oz$/.test(x.sn) && x.sn !== 'Custom') return (x.q !== 1 ? r1(x.q) + ' × ' : '') + x.sn.split(' · ')[0];
+  return g ? fuG(g) : (x.q !== 1 ? r1(x.q) + ' × ' : '') + (x.sn || '1 serving');
+}
+function fuEntRow(x, k) {
+  var m = fuEntMac(x);
+  var r = el('<button type="button" class="fu-row" data-id="' + esc(x.id) + '"><div class="fu-t"><b></b>' + fuPfc(m.p, m.c, m.f, fuAmt(x)) + '</div><div class="fu-k fu-num"></div></button>');
+  $('b', r).textContent = x.fd.n;
+  $('.fu-k', r).textContent = fuE(kc(m.p, m.c, m.f));
+  r.addEventListener('click', function () { fuFoodSheet(x.fd, { meal: x.m, day: k, entry: x }); });
+  return r;
+}
+
+/* ── water ── */
+function fuWaterAdd(k, ml) {
+  fuDayW(k).w.push(ml); fuSave(); fuRender();
+  fuToast('Added ' + fuW(ml) + ' of water', function () { var d = fuDayW(k), i = d.w.lastIndexOf(ml); if (i >= 0) d.w.splice(i, 1); fuTidy(k); fuSave(); fuRender(); });
+}
+function fuWaterSheet(k) {
+  var b = el('<div></div>'), sh;
+  function paint() {
+    b.textContent = '';
+    var w = fuDayOf(k).w;
+    b.appendChild(el('<div class="fu-fig fu-num" style="text-align:center;margin:4px 0 10px">' + esc(fuW(fuWaterOf(k))) + ' <small>of ' + esc(fuW(S.wa.goal)) + '</small></div>'));
+    var l = el('<div class="fu-list"></div>');
+    if (!w.length) l.appendChild(el('<p class="fu-note">No water on this day yet</p>'));
+    w.forEach(function (ml, i) {
+      var r = el('<div class="fu-row"><div class="fu-t"><b class="fu-num"></b></div><button type="button" class="fu-plus" aria-label="Take it off">' + IC.x + '</button></div>');
+      $('b', r).textContent = fuW(ml);
+      $('button', r).addEventListener('click', function () {
+        var d = fuDayW(k), was = d.w.slice(); d.w.splice(i, 1); fuTidy(k); fuSave(); fuRender(); paint();
+        fuToast('Took off ' + fuW(ml), function () { fuDayW(k).w = was; fuSave(); fuRender(); paint(); });
+      });
+      l.appendChild(r);
+    });
+    b.appendChild(l);
+    var row = el('<div style="display:flex;gap:10px;margin-top:14px"><input class="fu-in fu-num" type="number" inputmode="decimal" min="0" step="any" aria-label="Amount"><button type="button" class="fu-btn is-log" style="width:auto;padding:0 22px">Add</button></div>');
+    $('input', row).placeholder = 'Amount in ' + fuWU();
+    $('button', row).addEventListener('click', function () {
+      var ml = fuWOut($('input', row).value);
+      if (!(ml >= 1 && ml <= 5000)) { fuToast('Type an amount up to ' + fuW(5000)); return; }
+      fuDayW(k).w.push(Math.round(ml)); fuSave(); fuRender(); paint();
+    });
+    b.appendChild(row);
+  }
+  paint();
+  sh = fuSheet({ title: 'Water', body: b, id: 'fuWaterSheet' });
+}
+
+/* ═══════════ ADDING FOOD ═══════════ */
+function fuFoodRow(fd, onPick) {
+  var lead = fd.sv[0] ? fd.sv[0].n.split(' · ')[0] : '';
+  var p = fd.per, m = fd.sv[0] ? fd.sv[0].m : 1;
+  var r = el('<button type="button" class="fu-row"><div class="fu-t"><b></b>' + fuPfc(p.p * m, p.c * m, p.f * m, (fd.br ? fd.br + ' · ' : '') + lead) + '</div><div class="fu-k fu-num"></div><span class="fu-plus" aria-hidden="true">' + IC.plus + '</span></button>');
+  $('b', r).textContent = fd.n;
+  $('.fu-k', r).textContent = fuE(kc(p.p * m, p.c * m, p.f * m));
+  r.addEventListener('click', function () { onPick(fd); });
+  return r;
+}
+function fuRemember(fd) {
+  S.recent = [fd].concat(S.recent.filter(function (x) { return x.id !== fd.id && !(fd.bc && x.bc === fd.bc); })).slice(0, 40);
+}
+function fuLocalMatch(q) {
+  var w = q.toLowerCase().split(/\s+/).filter(Boolean), seen = {}, out = [];
+  function hit(fd) { var n = (fd.n + ' ' + (fd.br || '')).toLowerCase(); return w.every(function (x) { return n.indexOf(x) >= 0; }); }
+  S.mine.concat(S.recent, BASE.map(fuBaseFood)).forEach(function (fd) { if (!seen[fd.id] && hit(fd)) { seen[fd.id] = 1; out.push(fd); } });
+  return out.slice(0, 20);
+}
+function fuAddSheet(meal, k) {
+  k = k || fuDay;
+  var b = el('<div id="fuAddBody"></div>'), sh, offRes = null, offQ = '', offState = '';
+  b.appendChild(fuSeg(MEALS, meal, function (v) { meal = v; sh.el.querySelector('h2').textContent = 'Add to ' + fuMealName(meal).toLowerCase(); }));
+  var sb = el('<label class="fu-search">' + IC.search + '<input type="search" enterkeyhint="search" autocomplete="off" placeholder="Search foods" aria-label="Search foods" id="fuQ"></label>');
+  b.appendChild(sb);
+  var two = el('<div class="fu-two"><button type="button" id="fuAddScan">' + IC.scan + 'Scan barcode</button><button type="button" id="fuAddOwn">' + IC.pen + 'Enter macros</button></div>');
+  $('#fuAddScan', two).addEventListener('click', function () { sh.close(); fuScan(meal, k); });
+  $('#fuAddOwn', two).addEventListener('click', function () { fuOwnSheet(meal, k); });
+  b.appendChild(two);
+  var res = el('<div id="fuRes"></div>'); b.appendChild(res);
+  var inp = $('input', sb);
+  function pick(fd) { fuFoodSheet(fd, { meal: meal, day: k, after: function () { sh.close(); } }); }
+  function section(title, list, id) {
+    if (!list.length) return;
+    res.appendChild(el('<div class="fu-cap">' + esc(title) + '</div>'));
+    var l = el('<div class="fu-list"></div>'); if (id) l.id = id;
+    list.forEach(function (fd) { l.appendChild(fuFoodRow(fd, pick)); });
+    res.appendChild(l);
+  }
+  /* a saved meal is one press: everything in it lands on this meal, with Undo */
+  function mealSection(list) {
+    if (!list.length) return;
+    res.appendChild(el('<div class="fu-cap">Your meals</div>'));
+    var l = el('<div class="fu-list" id="fuMeals"></div>');
+    list.forEach(function (ml) { l.appendChild(fuMealRow(ml, function () { sh.close(); fuAddMeal(ml, meal, k); })); });
+    res.appendChild(l);
+  }
+  function paint() {
+    res.textContent = '';
+    var q = inp.value.trim();
+    if (!q) {
+      mealSection(S.meals.slice(0, 20));
+      section('Recent', S.recent.slice(0, 12), 'fuRecent');
+      section('Your foods', S.mine.slice(0, 30), 'fuMine');
+      if (!S.recent.length && !S.mine.length) section('Common foods', BASE.slice(0, 12).map(fuBaseFood), 'fuCommon');
+      return;
+    }
+    var ql = q.toLowerCase();
+    mealSection(S.meals.filter(function (ml) { return ml.n.toLowerCase().indexOf(ql) >= 0; }));
+    section('On this phone', fuLocalMatch(q), 'fuLocal');
+    /* THE SEARCH LEAVES THE PHONE ONLY ON A PRESS. Typing matches what is
+       already here; asking Open Food Facts is a button saying exactly
+       what it will do, so a word typed is never a request made. */
+    if (offQ !== q) {
+      var go = el('<button type="button" class="fu-more" id="fuOffGo"></button>');
+      go.textContent = 'Search Australia & NZ for “' + q + '”';
+      go.addEventListener('click', function () { fuOffAllowed(function () { runOff(q); }); });
+      res.appendChild(go);
+      return;
+    }
+    res.appendChild(el('<div class="fu-cap">Australia &amp; NZ</div>'));
+    if (offState === 'busy') { res.appendChild(el('<p class="fu-note">Searching…</p>')); return; }
+    if (offState === 'fail') { res.appendChild(el('<p class="fu-note">Could not reach the food database. Enter the macros yourself, or try again with a signal.</p>')); return; }
+    if (!offRes || !offRes.length) { res.appendChild(el('<p class="fu-note">Nothing found in Australia or NZ for that. Enter the macros from the label instead.</p>')); return; }
+    var l = el('<div class="fu-list" id="fuOffList"></div>');
+    offRes.forEach(function (fd) { l.appendChild(fuFoodRow(fd, pick)); });
+    res.appendChild(l);
+  }
+  function runOff(q) {
+    offQ = q; offState = 'busy'; offRes = null; paint();
+    fuOffSearch(q).then(function (list) { if (offQ !== q) return; offRes = list; offState = 'done'; paint(); })
+      .catch(function () { if (offQ !== q) return; offState = 'fail'; paint(); });
+  }
+  inp.addEventListener('input', paint);
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = inp.value.trim(); if (q.length >= 2) fuOffAllowed(function () { runOff(q); }); } });
+  paint();
+  sh = fuSheet({ title: 'Add to ' + fuMealName(meal).toLowerCase(), body: b, full: true, id: 'fuAdd' });
+  return sh;
+}
+function fuMealName(m) { return MEALS.filter(function (x) { return x[0] === m; })[0][1]; }
+
+/* ── the amount you ate ──
+   A WEIGHED FOOD CAN ALWAYS BE LOGGED BY THE GRAM. Its servings are the
+   100 g the label is written in, the packet's own serving, and 1 g, which
+   turns the number below into grams: you weigh it, you type the weight.
+   The gram option is added here rather than stored, so switching to ounces
+   makes it 1 oz on every food at once. */
+function fuUnitSv() { return S.un.g === 'oz' ? { n: '1 oz', m: OZ / 100, u: 1 } : { n: '1 g', m: 0.01, u: 1 }; }
+function fuSvList(fd) {
+  var sv = fd.sv.filter(function (s) { return !/^1 (g|oz)$/.test(s.n); });
+  if (fd.per.g) sv.splice(Math.min(1, sv.length), 0, fuUnitSv());
+  return sv;
+}
+function fuFoodSheet(fd, o) {
+  var meal = o.meal, k = o.day || fuDay, ent = o.entry || null;
+  var sv = fuSvList(fd), si = 0, q = 1, ui = sv.map(function (s) { return !!s.u; }).indexOf(true);
+  if (ent) {
+    var j = sv.map(function (s) { return s.n; }).indexOf(ent.sn);
+    if (j >= 0) { si = j; q = ent.q; }
+    /* an entry logged by weight before, or in the other weight unit, opens on the gram option with its weight */
+    else if (ui >= 0) { si = ui; q = r1(ent.sm * ent.q / sv[ui].m); }
+    else q = ent.q;
+  }
+  var b = el('<div id="fuFoodBody"></div>'), sh;
+  var hd = el('<div><div style="font-size:17px;font-weight:700" id="fuFoodName"></div><div class="fu-sub" id="fuFoodBy"></div></div>');
+  $('#fuFoodName', hd).textContent = fd.n;
+  $('#fuFoodBy', hd).textContent = [fd.br, fd.bc ? 'barcode ' + fd.bc : '', fd.per.g ? 'per 100 g: P ' + fd.per.p + ' · C ' + fd.per.c + ' · F ' + fd.per.f : ''].filter(Boolean).join(' · ');
+  b.appendChild(hd);
+  var big = el('<div class="fu-big4 fu-num" id="fuBig4"><div><b data-k="k"></b><small data-u></small></div><div><b data-k="p"></b><small><i class="fu-dot" style="background:var(--mp)"></i>protein</small></div><div><b data-k="c"></b><small><i class="fu-dot" style="background:var(--mc)"></i>carbs</small></div><div><b data-k="f"></b><small><i class="fu-dot" style="background:var(--mf)"></i>fat</small></div></div>');
+  b.appendChild(big);
+  b.appendChild(el('<span class="fu-flab">Serving</span>'));
+  var svs = el('<div class="fu-svs" id="fuSvs"></div>'); b.appendChild(svs);
+  var qty = el('<div class="fu-qty"><button type="button" class="fu-rb" aria-label="Less">−</button><input class="fu-in fu-num" type="number" inputmode="decimal" min="0" step="any" id="fuQty" aria-label="How many"><button type="button" class="fu-rb" aria-label="More">+</button><span class="fu-sub" id="fuQtyU">servings</span></div>');
+  b.appendChild(qty);
+  b.appendChild(el('<span class="fu-flab">Meal</span>'));
+  b.appendChild(fuSeg(MEALS, meal, function (v) { meal = v; paintGo(); }, 'fu-seg'));
+  function mult() { return sv[si].m; }
+  /* by weight the number is grams and steps by ten; by serving it steps by half */
+  function byW() { return !!sv[si].u; }
+  function step() { return byW() ? (S.un.g === 'oz' ? 1 : 10) : 0.5; }
+  function cap() { return byW() ? 5000 : 100; }
+  function paint() {
+    var m = mult(), p = fd.per.p * m * q, c = fd.per.c * m * q, f = fd.per.f * m * q;
+    $('[data-k="k"]', big).textContent = fuE(kc(p, c, f)); $('[data-u]', big).textContent = fuEU();
+    $('[data-k="p"]', big).textContent = Math.round(p); $('[data-k="c"]', big).textContent = Math.round(c); $('[data-k="f"]', big).textContent = Math.round(f);
+    $$('button', svs).forEach(function (x) { x.setAttribute('aria-pressed', +x.dataset.i === si ? 'true' : 'false'); });
+    $('#fuQtyU', qty).textContent = byW() ? fuGU() : (q === 1 ? 'serving' : 'servings');
+    $('#fuQty', qty).setAttribute('aria-label', byW() ? 'How many ' + (S.un.g === 'oz' ? 'ounces' : 'grams') : 'How many servings');
+  }
+  sv.forEach(function (s, i) {
+    var x = el('<button type="button"></button>'); x.textContent = s.n; x.dataset.i = i;
+    x.addEventListener('click', function () {
+      /* moving to weight keeps the amount: one 170 g tub becomes 170 */
+      var was = mult() * q;
+      si = i; q = byW() ? Math.max(1, Math.round(was / sv[si].m)) : 1;
+      $('#fuQty', qty).value = q; paint();
+      if (byW()) { $('#fuQty', qty).focus(); $('#fuQty', qty).select(); }
+    });
+    svs.appendChild(x);
+  });
+  $('#fuQty', qty).value = q;
+  $('#fuQty', qty).addEventListener('input', function () { var n = +this.value; q = n > 0 && n <= cap() ? n : q; paint(); });
+  $$('.fu-rb', qty)[0].addEventListener('click', function () { q = Math.max(step(), r1(q - step())); $('#fuQty', qty).value = q; paint(); });
+  $$('.fu-rb', qty)[1].addEventListener('click', function () { q = Math.min(cap(), r1(q + step())); $('#fuQty', qty).value = q; paint(); });
+  var go = el('<button type="button" class="fu-btn is-log" id="fuFoodGo"></button>');
+  function paintGo() { go.textContent = (ent ? 'Save to ' : 'Add to ') + fuMealName(meal).toLowerCase(); }
+  paintGo();
+  var foot = [go];
+  if (ent) {
+    var del = el('<button type="button" class="fu-btn is-bad" id="fuFoodDel" style="width:auto;padding:0 20px">Delete</button>');
+    del.addEventListener('click', function () {
+      var d = fuDayW(k), i = d.e.indexOf(ent); if (i < 0) return;
+      d.e.splice(i, 1); fuTidy(k); fuSave(); sh.close(); fuRender();
+      fuToast('Deleted ' + fd.n, function () { fuDayW(k).e.splice(i, 0, ent); fuSave(); fuRender(); });
+    });
+    foot.unshift(del);
+  }
+  go.addEventListener('click', function () {
+    if (!(q > 0)) { fuToast('Type how much you had'); return; }
+    var x = { id: ent ? ent.id : fuId(), m: meal, fd: fd, sn: sv[si].n, sm: Math.round(mult() * 1e6) / 1e6, q: q, t: ent ? ent.t : Date.now() };
+    var d = fuDayW(k);
+    if (ent) { var i = d.e.indexOf(ent); if (i >= 0) d.e[i] = x; else d.e.push(x); }
+    else d.e.push(x);
+    fuRemember(fd); fuSave(); sh.close(); if (o.after) o.after(); fuRender();
+    if (!ent) fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase(), function () { var dd = fuDayW(k), i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(k); fuSave(); fuRender(); });
+  });
+  paint();
+  sh = fuSheet({ title: ent ? 'Change' : 'How much', body: b, foot: foot, id: 'fuFood' });
+  return sh;
+}
+
+/* ── your own macros: protein, then carbs, then fat; calories follow ── */
+function fuOwnSheet(meal, k, bc) {
+  k = k || fuDay;
+  var b = el('<div id="fuOwnBody"></div>'), sh, keep = !!bc;
+  var card = el('<div class="fu-list" style="padding:4px 14px"><div class="fu-inrow"><label for="fuOwnN">Name</label><input class="fu-in is-name" id="fuOwnN" type="text" autocomplete="off" placeholder="Quick add" maxlength="80"></div><div class="fu-inrow"><label for="fuOwnW">Serving weight</label><span style="display:flex;align-items:center;gap:6px"><input class="fu-in fu-num" id="fuOwnW" type="number" inputmode="decimal" min="0" step="any" placeholder="optional"><span class="fu-sub"></span></span></div></div>');
+  $('#fuOwnW + .fu-sub', card).textContent = fuGU();
+  b.appendChild(card);
+  var mac = el('<div class="fu-list" style="padding:4px 14px;margin-top:10px"></div>');
+  [['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
+    mac.appendChild(el('<div class="fu-inrow"><label for="fuOwn' + m[0] + '"><i class="fu-dot" style="width:9px;height:9px;background:var(--' + m[2] + ')"></i>' + m[1] + '</label><span style="display:flex;align-items:center;gap:6px"><input class="fu-in fu-num" id="fuOwn' + m[0] + '" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><span class="fu-sub">g</span></span></div>'));
+  });
+  b.appendChild(mac);
+  var calc = el('<div class="fu-calc fu-num"><b id="fuOwnK">0</b><small id="fuOwnK2"></small></div>');
+  b.appendChild(calc);
+  var split = el('<div class="fu-split" aria-hidden="true"><i style="background:var(--mp)"></i><i style="background:var(--mc)"></i><i style="background:var(--mf)"></i></div>');
+  b.appendChild(split);
+  var math = el('<div class="fu-math fu-num" id="fuOwnMath"></div>'); b.appendChild(math);
+  b.appendChild(el('<span class="fu-flab">Meal</span>'));
+  b.appendChild(fuSeg(MEALS, meal, function (v) { meal = v; paintGo(); }));
+  var sw = el('<div class="fu-swrow" style="margin-top:8px"><span>Save to your foods</span><button type="button" class="fu-sw" role="switch" id="fuOwnSave" aria-label="Save to your foods"></button></div>');
+  b.appendChild(sw);
+  if (bc) b.appendChild(el('<p class="fu-sub" style="margin-top:6px">Saved with barcode ' + esc(bc) + ', so the next scan finds it.</p>'));
+  function v(id) { var n = +$('#fuOwn' + id, b).value; return n >= 0 && n <= 1000 ? n : 0; }
+  function paint() {
+    var p = v('p'), c = v('c'), f = v('f'), k0 = kc(p, c, f);
+    $('#fuOwnK', b).textContent = fuE(k0);
+    $('#fuOwnK2', b).textContent = S.un.e === 'kJ' ? 'kJ · ' + fmtN(k0) + ' kcal' : 'kcal · ' + fmtN(k0 * KJ) + ' kJ';
+    var is = $$('i', split); is[0].style.flex = String(4 * p); is[1].style.flex = String(4 * c); is[2].style.flex = String(9 * f);
+    math.innerHTML = '<span><b style="color:var(--mp)">' + r1(p) + '</b> × 4</span>+<span><b style="color:var(--mc)">' + r1(c) + '</b> × 4</span>+<span><b style="color:var(--mf)">' + r1(f) + '</b> × 9</span>';
+    $('#fuOwnSave', b).setAttribute('aria-checked', keep ? 'true' : 'false');
+  }
+  $$('input', mac).forEach(function (x) { x.addEventListener('input', paint); });
+  $('#fuOwnSave', b).addEventListener('click', function () { keep = !keep; paint(); });
+  var go = el('<button type="button" class="fu-btn is-log" id="fuOwnGo"></button>');
+  function paintGo() { go.textContent = 'Add to ' + fuMealName(meal).toLowerCase(); }
+  paintGo();
+  go.addEventListener('click', function () {
+    var p = v('p'), c = v('c'), f = v('f');
+    if (!(p + c + f > 0)) { fuToast('Type at least one of protein, carbs or fat'); return; }
+    var n = ($('#fuOwnN', b).value || '').trim() || 'Quick add';
+    /* a weight makes it a weighed food: stored per 100 g, so it can be logged by the gram next time */
+    var wv = +$('#fuOwnW', b).value, wg = wv > 0 && wv < 5000 ? (S.un.g === 'oz' ? wv * OZ : wv) : 0;
+    var fd = wg
+      ? fuCleanFood({ id: fuId(), n: n, per: { g: 100, p: p * 100 / wg, c: c * 100 / wg, f: f * 100 / wg }, sv: [{ n: '1 serving · ' + Math.round(wg) + ' g', m: wg / 100 }], src: 'mine', bc: bc })
+      : fuCleanFood({ id: fuId(), n: n, per: { g: 0, p: p, c: c, f: f }, sv: [{ n: '1 serving', m: 1 }], src: 'mine', bc: bc });
+    if (keep) S.mine = [fd].concat(S.mine.filter(function (x) { return !(bc && x.bc === bc); })).slice(0, 300);
+    var x = { id: fuId(), m: meal, fd: fd, sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1, t: Date.now() };
+    fuDayW(k).e.push(x); fuSave(); fuCloseAll(); fuRender();
+    fuToast('Added ' + n, function () { var d = fuDayW(k), i = d.e.indexOf(x); if (i >= 0) d.e.splice(i, 1); fuTidy(k); fuSave(); fuRender(); });
+  });
+  paint();
+  sh = fuSheet({ title: 'Enter macros', body: b, foot: [go], id: 'fuOwn' });
+  return sh;
+}
+
+/* ═══════════ SAVED MEALS ═══════════
+   Made from a meal you have already logged: you pick which of its foods
+   belong, name it, and from then on it is one press in the add sheet. */
+function fuItemsTot(items) { return fuSum(items.map(function (x) { return { fd: x.fd, sm: x.sm, q: x.q }; })); }
+function fuMealRow(ml, onPick) {
+  var t = fuItemsTot(ml.items);
+  var r = el('<button type="button" class="fu-row"><div class="fu-t"><b></b>' + fuPfc(t.p, t.c, t.f, ml.items.length + (ml.items.length === 1 ? ' food' : ' foods')) + '</div><div class="fu-k fu-num"></div><span class="fu-plus" aria-hidden="true">' + IC.plus + '</span></button>');
+  $('b', r).textContent = ml.n;
+  $('.fu-k', r).textContent = fuE(t.k);
+  r.setAttribute('aria-label', 'Add ' + ml.n + ', ' + ml.items.length + ' foods, ' + fuEFull(t.k));
+  r.addEventListener('click', onPick);
+  return r;
+}
+function fuAddMeal(ml, meal, k) {
+  var d = fuDayW(k), now = Date.now();
+  var added = ml.items.map(function (x, i) { return { id: fuId() + i, m: meal, fd: x.fd, sn: x.sn, sm: x.sm, q: x.q, t: now }; });
+  added.forEach(function (x) { d.e.push(x); });
+  fuSave(); fuRender();
+  fuToast('Added ' + ml.n + ' to ' + fuMealName(meal).toLowerCase(), function () {
+    var dd = fuDayW(k); dd.e = dd.e.filter(function (x) { return added.indexOf(x) < 0; }); fuTidy(k); fuSave(); fuRender();
+  });
+}
+function fuSaveMealSheet(meal, k) {
+  var list = fuDayOf(k).e.filter(function (x) { return x.m === meal; }), on = list.map(function () { return true; });
+  var b = el('<div id="fuSaveMealBody"><div class="fu-list" style="padding:4px 14px"><div class="fu-inrow"><label for="fuMealN">Name</label><input class="fu-in is-name" id="fuMealN" type="text" autocomplete="off" maxlength="60"></div></div><div class="fu-cap">Foods in it</div><div class="fu-list" id="fuMealPick"></div><p class="fu-sub fu-num" id="fuMealTot" style="margin-top:10px;text-align:center"></p></div>');
+  $('#fuMealN', b).value = 'My ' + fuMealName(meal).toLowerCase();
+  var pk = $('#fuMealPick', b), go = el('<button type="button" class="fu-btn is-log" id="fuMealGo">Save meal</button>');
+  function paint() {
+    var items = list.filter(function (x, i) { return on[i]; }), t = fuSum(items);
+    $('#fuMealTot', b).textContent = items.length ? items.length + (items.length === 1 ? ' food · ' : ' foods · ') + fuEFull(t.k) + ' · P ' + Math.round(t.p) + ' · C ' + Math.round(t.c) + ' · F ' + Math.round(t.f) : 'Pick at least one food';
+    go.disabled = !items.length;
+  }
+  list.forEach(function (x, i) {
+    var m = fuEntMac(x);
+    var r = el('<button type="button" class="fu-ckrow" role="checkbox" aria-checked="true"><span class="fu-ck" aria-hidden="true"><svg class="fu-ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="fu-t" style="flex:1;min-width:0"><b style="display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></b>' + fuPfc(m.p, m.c, m.f, fuAmt(x)) + '</div></button>');
+    $('b', r).textContent = x.fd.n;
+    r.addEventListener('click', function () { on[i] = !on[i]; r.setAttribute('aria-checked', on[i] ? 'true' : 'false'); paint(); });
+    pk.appendChild(r);
+  });
+  paint();
+  var s = fuSheet({ title: 'Save as meal', body: b, foot: [go], id: 'fuSaveMeal' });
+  go.addEventListener('click', function () {
+    var n = ($('#fuMealN', b).value || '').trim();
+    if (!n) { fuToast('Give the meal a name'); return; }
+    var ml = fuCleanMeal({ id: fuId(), n: n, items: list.filter(function (x, i) { return on[i]; }) });
+    if (!ml) return;
+    S.meals = [ml].concat(S.meals).slice(0, 60); fuSave(); s.close(); fuRender();
+    fuToast('Saved ' + n + '. It is under Your meals when you add food');
+  });
+}
+
+/* ═══════════ OPEN FOOD FACTS — AUSTRALIA AND NEW ZEALAND ONLY ═══════════
+   The free public database, asked only on a press and only after you have
+   said yes once. A product counts when the database lists it as sold in
+   Australia or New Zealand, or when its barcode was issued there (93 and
+   94). A prefix alone would miss every import on a supermarket shelf. */
+function fuOffAllowed(then) {
+  if (S.off) { then(); return; }
+  /* THE MOMENT OF CONSENT, said in full once: this is the first thing
+     that leaves the phone for food */
+  var b = el('<div></div>');
+  b.appendChild(el('<p class="fu-p">Search and barcodes are looked up on Open Food Facts, a free public food database, limited to food sold in Australia and New Zealand.</p>'));
+  b.appendChild(el('<p class="fu-p">What you type in the search box, or the barcode number, is sent to it. Nothing else: not your diary, your targets or your weight.</p>'));
+  var no = el('<button type="button" class="fu-btn">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="fuOffYes">Allow</button>');
+  var s = fuSheet({ title: 'Look up food online', body: b, foot: [no, go], id: 'fuOffAsk' });
+  no.addEventListener('click', function () { s.close(); });
+  go.addEventListener('click', function () { S.off = true; fuSave(); s.close(); then(); });
+}
+function fuOffRegion(p) {
+  var t = Array.isArray(p.countries_tags) ? p.countries_tags : [];
+  return t.indexOf('en:australia') >= 0 || t.indexOf('en:new-zealand') >= 0 || /^9[34]/.test(String(p.code || ''));
+}
+/* a product is read defensively, field by field: a shape that changes upstream costs that product, never the screen */
+function fuOffFood(p) {
+  if (!p || typeof p !== 'object') return null;
+  var nu = p.nutriments || {}, pr = +nu.proteins_100g, ca = +nu.carbohydrates_100g, fa = +nu.fat_100g;
+  if (!(isFinite(pr) && isFinite(ca) && isFinite(fa)) || nu.proteins_100g === undefined || nu.carbohydrates_100g === undefined || nu.fat_100g === undefined) return null;
+  var n = String(p.product_name_en || p.product_name || '').trim();
+  if (!n) return null;
+  var sv = [{ n: '100 g', m: 1 }], sq = +p.serving_quantity;
+  if (sq > 0 && sq < 3000) sv.push({ n: (String(p.serving_size || '').trim().slice(0, 24) || '1 serving') + (/\d\s*g\b/i.test(String(p.serving_size || '')) ? '' : ' · ' + Math.round(sq) + ' g'), m: sq / 100 });
+  return fuCleanFood({ id: 'o' + p.code, n: n, br: String(p.brands || '').split(',')[0].trim(), bc: String(p.code || ''), per: { g: 100, p: pr, c: ca, f: fa }, sv: sv, src: 'off' });
+}
+function fuOffSearchURL(q, country) {
+  return OFF_URL + '/cgi/search.pl?action=process&json=1&search_simple=1&page_size=24&fields=' + OFF_FIELDS
+    + '&tagtype_0=countries&tag_contains_0=contains&tag_0=' + country + '&search_terms=' + encodeURIComponent(q);
+}
+function fuOffSearch(q) {
+  return Promise.all(['australia', 'new-zealand'].map(function (c) {
+    return fetch(fuOffSearchURL(q, c)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { return (j && j.products) || []; }).catch(function () { return null; });
+  })).then(function (two) {
+    if (two[0] === null && two[1] === null) throw new Error('offline');
+    var seen = {}, out = [];
+    (two[0] || []).concat(two[1] || []).forEach(function (p) {
+      if (!p || seen[p.code] || !fuOffRegion(p)) return;
+      var fd = fuOffFood(p); if (fd) { seen[p.code] = 1; out.push(fd); }
+    });
+    return out.slice(0, 30);
+  });
+}
+/* one barcode: what this phone already knows first, then the database */
+function fuLookup(code) {
+  var mine = S.mine.concat(S.recent).filter(function (fd) { return fd.bc === code || (code.length === 13 && code[0] === '0' && fd.bc === code.slice(1)); })[0];
+  if (mine) return Promise.resolve({ fd: mine });
+  return new Promise(function (res) { fuOffAllowed(function () { res(true); }); }).then(function () {
+    return fetch(OFF_URL + '/api/v2/product/' + code + '.json?fields=' + OFF_FIELDS).then(function (r) { return r.ok ? r.json() : r.status === 404 ? { status: 0 } : Promise.reject(); });
+  }).then(function (j) {
+    if (!j || j.fd) return j;
+    if (!j.product || j.status === 0) return { none: true };
+    if (!fuOffRegion(j.product)) return { away: true, name: String(j.product.product_name || '') };
+    var fd = fuOffFood(j.product);
+    return fd ? { fd: fd } : { none: true };
+  });
+}
+function fuGotCode(code, meal, k) {
+  fuToast('Looking up ' + code);
+  fuLookup(code).then(function (r) {
+    if (r.fd) { fuFoodSheet(r.fd, { meal: meal, day: k }); return; }
+    var b = el('<div></div>');
+    b.appendChild(el('<p class="fu-p"></p>'));
+    $('p', b).textContent = r.away ? 'That product is not listed as sold in Australia or New Zealand, so FUEL2 does not use it. Type the macros from the label instead, and the next scan finds them.'
+      : 'Nothing in the database has barcode ' + code + '. Type the macros from the label, and the next scan finds them.';
+    var own = el('<button type="button" class="fu-btn is-log" id="fuNoneOwn">Enter macros</button>');
+    var s = fuSheet({ title: r.away ? 'Not sold here' : 'Not found', body: b, foot: [own], id: 'fuNone' });
+    own.addEventListener('click', function () { s.close(); fuOwnSheet(meal, k, code); });
+  }).catch(function () { fuToast('Could not reach the food database'); });
+}
+
+/* ═══════════ THE BARCODE SCANNER ═══════════
+   A phone's own BarcodeDetector where there is one (Android). Safari has
+   none, so FUEL2 reads the bars itself: a handful of lines across the
+   middle of each frame, each turned black and white against its own
+   neighbourhood, measured into bars and spaces, and matched against the
+   EAN-13, UPC-A and EAN-8 patterns. A code counts only once its check
+   digit is right AND two reads agree. No library and no CDN. */
+var EAN_L = [[3, 2, 1, 1], [2, 2, 2, 1], [2, 1, 2, 2], [1, 4, 1, 1], [1, 1, 3, 2], [1, 2, 3, 1], [1, 1, 1, 4], [1, 3, 1, 2], [1, 2, 1, 3], [3, 1, 1, 2]];
+var EAN_PAR = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+function fuEanCheck(s) {
+  var n = s.length, sum = 0;
+  for (var j = n - 2, w = 3; j >= 0; j--, w = w === 3 ? 1 : 3) sum += (+s[j]) * w;
+  return (10 - sum % 10) % 10 === +s[n - 1];
+}
+function fuEanDigit(w, allowG) {
+  var t = w[0] + w[1] + w[2] + w[3]; if (!t) return null;
+  var n = [w[0] * 7 / t, w[1] * 7 / t, w[2] * 7 / t, w[3] * 7 / t], best = null, be = 99;
+  for (var d = 0; d < 10; d++) {
+    var L = EAN_L[d], kinds = allowG ? ['L', 'G'] : ['L'];
+    for (var q = 0; q < kinds.length; q++) {
+      var P = kinds[q] === 'L' ? L : [L[3], L[2], L[1], L[0]];
+      var e = Math.abs(n[0] - P[0]) + Math.abs(n[1] - P[1]) + Math.abs(n[2] - P[2]) + Math.abs(n[3] - P[3]);
+      if (e < be) { be = e; best = { d: d, k: kinds[q] }; }
+    }
+  }
+  return be <= 1.5 ? best : null;
+}
+/* runs: widths of alternating bars and spaces, bars at the even offsets from i */
+function fuEanAt(r, i, eight) {
+  var need = eight ? 43 : 59, mods = eight ? 67 : 95, half = eight ? 4 : 6;
+  if (i + need > r.length) return null;
+  var tot = 0; for (var j = 0; j < need; j++) tot += r[i + j];
+  var u = tot / mods;
+  function guard(a, n) { for (var g = 0; g < n; g++) { var x = r[a + g] / u; if (x < 0.4 || x > 1.9) return false; } return true; }
+  var mid = i + 3 + half * 4;
+  if (!guard(i, 3) || !guard(mid, 5) || !guard(i + need - 3, 3)) return null;
+  /* the quiet zone before the start: at least a few modules of space */
+  if (i > 0 && r[i - 1] < u * 3) return null;
+  var digits = '', par = '';
+  for (var a = 0; a < half; a++) {
+    var p = i + 3 + a * 4, dg = fuEanDigit([r[p], r[p + 1], r[p + 2], r[p + 3]], !eight);
+    if (!dg) return null; digits += dg.d; par += dg.k;
+  }
+  for (var b = 0; b < half; b++) {
+    var p2 = mid + 5 + b * 4, dg2 = fuEanDigit([r[p2], r[p2 + 1], r[p2 + 2], r[p2 + 3]], false);
+    if (!dg2) return null; digits += dg2.d;
+  }
+  var code;
+  if (eight) code = digits;
+  else { var first = EAN_PAR.indexOf(par); if (first < 0) return null; code = first + digits; }
+  return fuEanCheck(code) ? code : null;
+}
+/* one line of brightness to a code, or null */
+function fuDecodeLine(lum) {
+  var n = lum.length, W = Math.max(12, Math.round(n / 40)), bits = new Uint8Array(n);
+  for (var x = 0; x < n; x++) {
+    var lo = 255, hi = 0, a = Math.max(0, x - W), z = Math.min(n - 1, x + W);
+    for (var y = a; y <= z; y++) { var v = lum[y]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    bits[x] = hi - lo < 28 ? 0 : (lum[x] < (lo + hi) / 2 ? 1 : 0);
+  }
+  /* runs from the first bar, and the same read backwards for a code held upside down */
+  function runsOf(b) { var r = [], c = b[0], len = 0; for (var q = 0; q < b.length; q++) { if (b[q] === c) len++; else { r.push({ c: c, w: len }); c = b[q]; len = 1; } } r.push({ c: c, w: len }); return r; }
+  var rev = new Uint8Array(n); for (var k = 0; k < n; k++) rev[k] = bits[n - 1 - k];
+  var tries = [runsOf(bits), runsOf(rev)];
+  for (var t = 0; t < 2; t++) {
+    var rr = tries[t], w = rr.map(function (o) { return o.w; });
+    for (var i = 1; i < rr.length; i++) {
+      if (rr[i].c !== 1) continue;
+      var c13 = fuEanAt(w, i, false); if (c13) return c13;
+      var c8 = fuEanAt(w, i, true); if (c8) return c8;
+    }
+  }
+  return null;
+}
+/* a frame: several lines across the middle band; a code read on two lines agrees with itself */
+function fuDecodeCanvas(cv) {
+  var ctx = cv.getContext('2d', { willReadFrequently: true }), w = cv.width, h = cv.height;
+  var seen = {}, best = null;
+  for (var f = 0.3; f <= 0.701; f += 0.04) {
+    var y = Math.round(h * f); if (y < 1 || y >= h - 1) continue;
+    var px = ctx.getImageData(0, y - 1, w, 3).data, lum = new Uint8Array(w);
+    for (var x = 0; x < w; x++) {
+      var s = 0; for (var r = 0; r < 3; r++) { var o = (r * w + x) * 4; s += px[o] * 0.299 + px[o + 1] * 0.587 + px[o + 2] * 0.114; }
+      lum[x] = s / 3;
+    }
+    var c = fuDecodeLine(lum);
+    if (c) { seen[c] = (seen[c] || 0) + 1; if (!best || seen[c] > seen[best]) best = c; }
+  }
+  return best ? { code: best, n: seen[best] } : null;
+}
+var scanApi = null;
+function fuScan(meal, k) {
+  k = k || fuDay; meal = meal || fuMealNow();
+  if (scanApi) scanApi.close();
+  var ov = el('<div class="fu-scan" id="fuScan" role="dialog" aria-modal="true" aria-label="Scan a barcode"><video playsinline muted autoplay></video><div class="fu-ret" aria-hidden="true"><i></i><i></i><i></i><i></i><em></em></div><div class="fu-scan-top"><button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button><div class="fu-scan-msg">Point at a barcode</div><span style="width:40px"></span></div><form class="fu-scan-ft"><input type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Or type the barcode" aria-label="Barcode number" id="fuScanIn"><button type="submit">Look up</button></form></div>');
+  document.body.appendChild(ov);
+  var video = $('video', ov), msg = $('.fu-scan-msg', ov), stream = null, live = true, timer = null, last = null, cv = document.createElement('canvas');
+  var det = null;
+  try { if ('BarcodeDetector' in window) det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }); } catch (e) { det = null; }
+  function done(code) {
+    if (!live) return;
+    if (code.length === 12) code = '0' + code;
+    api.close();
+    if (navigator.vibrate) navigator.vibrate(30);
+    fuGotCode(code, meal, k);
+  }
+  function tick() {
+    if (!live) return;
+    if (video.readyState >= 2 && video.videoWidth) {
+      if (det) {
+        det.detect(video).then(function (r) { var c = r && r[0] && r[0].rawValue; if (c && /^\d{8,13}$/.test(c)) done(c); }).catch(function () {});
+      } else {
+        /* the whole width of the frame: scaling an iPhone's 1280 down to 720 would halve every bar */
+        var sc = Math.min(1, 1280 / video.videoWidth);
+        cv.width = Math.round(video.videoWidth * sc); cv.height = Math.round(video.videoHeight * sc);
+        cv.getContext('2d', { willReadFrequently: true }).drawImage(video, 0, 0, cv.width, cv.height);
+        var r = fuDecodeCanvas(cv);
+        if (r) { if (r.n >= 2 || (last && last === r.code)) { done(r.code); return; } last = r.code; } else last = null;
+      }
+    }
+    timer = setTimeout(tick, 120);
+  }
+  var api = { close: function () {
+    live = false; clearTimeout(timer);
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    ov.remove(); scanApi = null;
+  } };
+  scanApi = api;
+  $('.fu-x', ov).addEventListener('click', function () { api.close(); });
+  $('form', ov).addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = ($('#fuScanIn', ov).value || '').replace(/\D/g, '');
+    if (!/^\d{8}$|^\d{12,13}$/.test(v) || !fuEanCheck(v.length === 12 ? '0' + v : v)) { msg.textContent = 'That is not a full barcode number'; return; }
+    done(v);
+  });
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'This browser cannot use the camera. Type the number under the bars'; return api; }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (s) {
+    if (!live) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+    stream = s; video.srcObject = s; var pl = video.play(); if (pl && pl.catch) pl.catch(function () {});
+    tick();
+  }).catch(function () { msg.textContent = 'No camera allowed. Type the number under the bars'; });
+  return api;
+}
+
+/* ═══════════ CALENDAR ═══════════ */
+var calM = null;
+function fuRenderCal() {
+  var root = $('#fuCal'); root.textContent = '';
+  root.appendChild(el('<h1 class="fu-h1">Calendar</h1>'));
+  var t = today(); if (!calM) calM = new Date(t.getFullYear(), t.getMonth(), 1);
+  var c = el('<div class="fu-card"><div class="fu-mhd" style="margin:0"><button type="button" class="fu-rb" aria-label="Month before">' + IC.left + '</button><b></b><button type="button" class="fu-rb" aria-label="Month after">' + IC.right + '</button></div><div class="fu-dows"></div><div class="fu-grid" id="fuGrid"></div><div class="fu-msum"></div></div>');
+  $('b', c).textContent = MON[calM.getMonth()] + ' ' + calM.getFullYear();
+  var nxt = $$('.fu-rb', c)[1];
+  nxt.disabled = calM.getFullYear() === t.getFullYear() && calM.getMonth() === t.getMonth();
+  $$('.fu-rb', c)[0].addEventListener('click', function () { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); fuRender(); });
+  nxt.addEventListener('click', function () { if (!nxt.disabled) { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1); fuRender(); } });
+  DOW.forEach(function (d) { $('.fu-dows', c).appendChild(el('<span>' + d[0] + '</span>')); });
+  var g = $('#fuGrid', c), lead = (calM.getDay() + 6) % 7, n = new Date(calM.getFullYear(), calM.getMonth() + 1, 0).getDate(), logged = 0, ksum = 0;
+  for (var i = 0; i < lead; i++) g.appendChild(el('<span aria-hidden="true"></span>'));
+  for (var dd = 1; dd <= n; dd++) {
+    var date = new Date(calM.getFullYear(), calM.getMonth(), dd), k = ymd(date), ahead = date > t;
+    var b = el('<button type="button" class="fu-num"><span></span><i class="is-none"><b></b></i></button>');
+    $('span', b).textContent = dd; b.dataset.day = k;
+    var tot = fuDayTot(k), tg = fuTarget(k), has = fuHasLog(k);
+    if (has) {
+      logged++; ksum += tot.k;
+      /* how much of the target the day reached, as a length; a colour here would be the screen grading you */
+      $('i', b).classList.remove('is-none');
+      $('i b', b).style.width = (tg ? Math.min(100, tot.k / tg.k * 100) : 100) + '%';
+    }
+    if (k === tk()) b.classList.add('is-now');
+    if (ahead) { b.classList.add('is-ahead'); b.disabled = true; }
+    b.setAttribute('aria-label', date.getDate() + ' ' + MON[date.getMonth()] + (has ? ', ' + fuEFull(tot.k) + ' eaten' : ', nothing logged'));
+    b.addEventListener('click', function (e) { fuDay = e.currentTarget.dataset.day; fuGo('today'); });
+    g.appendChild(b);
+  }
+  $('.fu-msum', c).innerHTML = '<span>Days logged <b class="fu-num">' + logged + '</b></span><span>Average <b class="fu-num">' + (logged ? esc(fuEFull(ksum / logged)) : '—') + '</b></span>';
+  root.appendChild(c);
+}
+
+/* ═══════════ PROGRESS ═══════════ */
+var progN = 30;
+function fuRange(n) { var out = [], t = today(); for (var i = n - 1; i >= 0; i--) out.push(ymd(addDays(t, -i))); return out; }
+function fuRenderProg() {
+  var root = $('#fuProg'); root.textContent = '';
+  root.appendChild(el('<h1 class="fu-h1">Progress</h1>'));
+  root.appendChild(fuSeg([['7', 'Week'], ['30', 'Month'], ['90', '3 months']], String(progN), function (v) { progN = +v; fuRender(); }));
+  var days = fuRange(progN), tots = days.map(fuDayTot), logged = days.filter(fuHasLog);
+  var lk = logged.reduce(function (a, k) { return a + fuDayTot(k).k; }, 0);
+  var tgs = days.map(fuTarget), tgOn = tgs.filter(Boolean), tgAvg = tgOn.length ? tgOn.reduce(function (a, t) { return a + t.k; }, 0) / tgOn.length : 0;
+  var top = Math.max(tgAvg * 1.25, Math.max.apply(null, tots.map(function (t) { return t.k; }).concat([1])));
+  var lbl = progN === 7 ? days.map(function (k) { return DOW[(parseYmd(k).getDay() + 6) % 7][0]; }) : null;
+
+  /* energy */
+  var e = el('<div class="fu-card" id="fuPE"><div class="fu-lab">' + IC.flame + 'Energy</div><div class="fu-fig fu-num"></div><div class="fu-chart"><div class="fu-cols"></div><div class="fu-xl"></div></div></div>');
+  $('.fu-fig', e).innerHTML = logged.length ? esc(fuE(lk / logged.length)) + ' <small>' + fuEU() + ' a day, on ' + logged.length + ' logged ' + (logged.length === 1 ? 'day' : 'days') + (tgAvg ? ' · goal ' + esc(fuE(tgAvg)) : '') + '</small>' : '<small>Nothing logged in this range yet</small>';
+  var cols = $('.fu-cols', e), H = 104;
+  tots.forEach(function (t, i) {
+    var b = el('<i></i>');
+    if (!fuHasLog(days[i])) { b.className = 'is-none'; b.style.height = '2px'; }
+    else { b.style.height = Math.max(2, t.k / top * H) + 'px'; if (days[i] === tk()) b.className = 'is-today'; }
+    cols.appendChild(b);
+  });
+  if (tgAvg) { var gl = el('<div class="fu-goalln" aria-hidden="true"></div>'); gl.style.bottom = (16 + tgAvg / top * H) + 'px'; $('.fu-chart', e).appendChild(gl); }
+  fuAxis($('.fu-xl', e), days, lbl);
+  root.appendChild(e);
+
+  /* macros: each day's energy split by where it came from */
+  var m = el('<div class="fu-card" id="fuPM"><div class="fu-lab">Macros</div><div class="fu-chart" style="height:100px"><div class="fu-cols"></div><div class="fu-xl"></div></div><div class="fu-legend fu-num"></div></div>');
+  var mc = $('.fu-cols', m), mtop = Math.max.apply(null, tots.map(function (t) { return t.k; }).concat([1])), MH = 84;
+  tots.forEach(function (t, i) {
+    var s = el('<div class="fu-stk"></div>');
+    if (fuHasLog(days[i])) [['p', 4, 'mp'], ['c', 4, 'mc'], ['f', 9, 'mf']].forEach(function (q) { var x = el('<i></i>'); x.style.height = (t[q[0]] * q[1] / mtop * MH) + 'px'; x.style.background = 'var(--' + q[2] + ')'; s.appendChild(x); });
+    mc.appendChild(s);
+  });
+  fuAxis($('.fu-xl', m), days, lbl);
+  var av = { p: 0, c: 0, f: 0 }; logged.forEach(function (k) { var t = fuDayTot(k); av.p += t.p; av.c += t.c; av.f += t.f; });
+  var nl = Math.max(1, logged.length);
+  $('.fu-legend', m).innerHTML = '<span><i class="fu-dot" style="background:var(--mp)"></i>Protein ' + Math.round(av.p / nl) + ' g</span><span><i class="fu-dot" style="background:var(--mc)"></i>Carbs ' + Math.round(av.c / nl) + ' g</span><span><i class="fu-dot" style="background:var(--mf)"></i>Fat ' + Math.round(av.f / nl) + ' g</span>';
+  root.appendChild(m);
+
+  /* weight and protein, side by side and the same box */
+  var pair = el('<div class="fu-pair"></div>');
+  var wpts = days.map(function (k) { return S.wlog[k] !== undefined ? S.wlog[k] : (S.lift && S.lift.bw && S.lift.bw.d === k ? S.lift.bw.kg : null); });
+  var wn = wpts.filter(function (v) { return v !== null; }), cur = fuWeight();
+  var wc = el('<div class="fu-card" id="fuPW"><div class="fu-lab">' + IC.scale + 'Weight</div><div class="fu-fig fu-num"></div><div class="fu-sub fu-num" style="font-size:12px"></div></div>');
+  $('.fu-fig', wc).innerHTML = cur ? esc(fuB(cur.kg)) : '<small>Not logged</small>';
+  if (wn.length >= 2) {
+    var lo = Math.min.apply(null, wn), hi = Math.max.apply(null, wn), sp = Math.max(0.5, hi - lo), pts = [];
+    wpts.forEach(function (v, i) { if (v !== null) pts.push((i / Math.max(1, days.length - 1) * 100).toFixed(1) + ',' + (4 + (hi - v) / sp * 32).toFixed(1)); });
+    wc.insertBefore(el('<svg class="fu-wline" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--ink)" stroke-width="1.6" vector-effect="non-scaling-stroke" points="' + pts.join(' ') + '"/></svg>'), $('.fu-sub', wc));
+    var dk = wn[wn.length - 1] - wn[0];
+    $('.fu-sub', wc).textContent = (dk > 0 ? '+' : dk < 0 ? '−' : '') + fuB(Math.abs(dk)).replace(/^0 st /, '') + ' in this range';
+  }
+  var lw = el('<button type="button" class="fu-link" id="fuLogW">Log weight</button>');
+  lw.addEventListener('click', fuWeightSheet); wc.appendChild(lw);
+  pair.appendChild(wc);
+  var pc = el('<div class="fu-card" id="fuPP"><div class="fu-lab"><span style="color:var(--mp);display:flex">' + IC.flame + '</span>Protein hit</div><div class="fu-fig fu-num"></div><div class="fu-hits" aria-hidden="true"></div></div>');
+  var hitN = 0, hitOf = 0;
+  days.slice(-30).forEach(function (k) {
+    var t = fuTarget(k), has = fuHasLog(k), on = has && t && fuDayTot(k).p >= t.p * 0.95;
+    if (has && t) { hitOf++; if (on) hitN++; }
+    $('.fu-hits', pc).appendChild(el('<i class="' + (!has ? 'is-none' : on ? 'is-on' : '') + '"></i>'));
+  });
+  $('.fu-fig', pc).innerHTML = hitOf ? hitN + ' <small>of ' + hitOf + ' days</small>' : '<small>Set a target to see it</small>';
+  pair.appendChild(pc);
+  pc.setAttribute('aria-label', 'Protein target reached on ' + hitN + ' of ' + hitOf + ' logged days');
+  root.appendChild(pair);
+
+  /* water */
+  var wa = el('<div class="fu-card" id="fuPWa"><div class="fu-lab"><span style="color:var(--mw);display:flex">' + IC.drop + '</span>Water</div><div class="fu-fig fu-num"></div><div class="fu-chart" style="height:80px"><div class="fu-cols"></div><div class="fu-xl"></div></div></div>');
+  var wvals = days.map(fuWaterOf), wdays = wvals.filter(function (v) { return v > 0; }), wtop = Math.max(S.wa.goal * 1.2, Math.max.apply(null, wvals.concat([1])));
+  $('.fu-fig', wa).innerHTML = wdays.length ? esc(fuW(wdays.reduce(function (a, v) { return a + v; }, 0) / wdays.length)) + ' <small>a day · goal ' + esc(fuW(S.wa.goal)) + '</small>' : '<small>No water logged in this range</small>';
+  wvals.forEach(function (v) { var b = el('<i></i>'); if (!v) { b.className = 'is-none'; b.style.height = '2px'; } else { b.style.height = Math.max(2, v / wtop * 64) + 'px'; b.style.background = 'var(--mw)'; } $('.fu-cols', wa).appendChild(b); });
+  var wgl = el('<div class="fu-goalln" aria-hidden="true"></div>'); wgl.style.bottom = (16 + S.wa.goal / wtop * 64) + 'px'; $('.fu-chart', wa).appendChild(wgl);
+  fuAxis($('.fu-xl', wa), days, lbl);
+  root.appendChild(wa);
+}
+function fuAxis(x, days, lbl) {
+  if (lbl) { x.style.justifyContent = 'space-around'; lbl.forEach(function (l) { x.appendChild(el('<span>' + l + '</span>')); }); return; }
+  var f = parseYmd(days[0]), m = parseYmd(days[Math.floor(days.length / 2)]);
+  [f.getDate() + ' ' + MON[f.getMonth()].slice(0, 3), m.getDate() + ' ' + MON[m.getMonth()].slice(0, 3), 'Today'].forEach(function (s) { x.appendChild(el('<span>' + s + '</span>')); });
+}
+function fuWeightSheet() {
+  var w = fuWeight();
+  var b = el('<div><div style="display:flex;align-items:center;gap:10px"><input class="fu-in fu-num" id="fuWIn" type="number" inputmode="decimal" min="0" step="any" aria-label="Weight"><span class="fu-sub"></span></div></div>');
+  $('span', b).textContent = fuBU();
+  if (w) $('input', b).value = fuBIn(w.kg);
+  var go = el('<button type="button" class="fu-btn is-log" id="fuWGo">Save for today</button>');
+  var s = fuSheet({ title: 'Weight today', body: b, foot: [go], id: 'fuWSheet' });
+  go.addEventListener('click', function () {
+    var kg = fuBOut($('input', b).value);
+    if (!(kg >= 20 && kg <= 400)) { fuToast('Type your weight'); return; }
+    var was = S.wlog[tk()];
+    S.wlog[tk()] = r1(kg); fuSave(); s.close(); fuRender();
+    fuToast('Weight saved', function () { if (was === undefined) delete S.wlog[tk()]; else S.wlog[tk()] = was; fuSave(); fuRender(); });
+  });
+}
+
+/* ═══════════ YOU ═══════════ */
+function fuRenderYou() {
+  var root = $('#fuYou'); root.textContent = '';
+  root.appendChild(el('<h1 class="fu-h1">You</h1>'));
+  root.appendChild(el('<div class="fu-cap">Your target</div>'));
+  root.appendChild(fuSeg([['lose', 'Lose'], ['keep', 'Maintain'], ['gain', 'Gain']], S.tg.goal, function (v) { S.tg.goal = v; fuSave(); fuRender(); }));
+
+  var body = el('<div class="fu-card" style="padding:4px 16px" id="fuBody"></div>');
+  var w = fuWeight();
+  var wr = el('<div class="fu-lr"><span>Weight</span><button type="button" class="fu-link fu-num" id="fuYouW" style="color:var(--ink)"></button></div>');
+  $('button', wr).textContent = w ? fuB(w.kg) + (w.src === 'lift' ? ' · from Lift' : '') : 'Log it';
+  $('button', wr).addEventListener('click', fuWeightSheet);
+  body.appendChild(wr);
+  var hr = el('<div class="fu-lr"><span>Height</span></div>');
+  if (S.un.h === 'cm') {
+    var hi = el('<input class="fu-in fu-num" id="fuCm" type="number" inputmode="decimal" min="0" step="any" placeholder="cm" aria-label="Height in centimetres">');
+    if (S.tg.cm !== null) hi.value = Math.round(S.tg.cm);
+    hi.addEventListener('change', function () { var v = fin(hi.value, 100, 250); S.tg.cm = v; fuSave(); fuRender(); });
+    hr.appendChild(hi);
+  } else {
+    var fi = el('<span class="fu-ftin"><input class="fu-in fu-num" type="number" inputmode="numeric" min="0" placeholder="ft" aria-label="Feet"><input class="fu-in fu-num" type="number" inputmode="decimal" min="0" step="any" placeholder="in" aria-label="Inches"></span>');
+    var ins = $$('input', fi);
+    if (S.tg.cm !== null) { var tin = S.tg.cm / 2.54; ins[0].value = Math.floor(tin / 12); ins[1].value = Math.round(tin % 12); }
+    ins.forEach(function (x) { x.addEventListener('change', function () { var cm = ((+ins[0].value || 0) * 12 + (+ins[1].value || 0)) * 2.54; S.tg.cm = fin(cm, 100, 250); fuSave(); fuRender(); }); });
+    hr.appendChild(fi);
+  }
+  body.appendChild(hr);
+  var ar = el('<div class="fu-lr"><span>Age</span><input class="fu-in fu-num" id="fuAge" type="number" inputmode="numeric" min="0" placeholder="years" aria-label="Age"></div>');
+  if (S.tg.age !== null) $('input', ar).value = S.tg.age;
+  $('input', ar).addEventListener('change', function () { var v = fin(this.value, 13, 100); S.tg.age = v === null ? null : Math.round(v); fuSave(); fuRender(); });
+  body.appendChild(ar);
+  var sr = el('<div class="fu-lr"><span>Body</span></div>');
+  sr.appendChild(fuSeg([['m', 'Male'], ['f', 'Female'], ['', 'Skip']], S.tg.sex, function (v) { S.tg.sex = v; fuSave(); fuRender(); }, 'fu-mini'));
+  body.appendChild(sr);
+  var acr = el('<div class="fu-lr" style="flex-wrap:wrap;padding:8px 0"><span>Day to day</span></div>');
+  acr.appendChild(fuSeg(ACTS.map(function (a, i) { return [String(i), a[0]]; }), String(S.tg.act), function (v) { S.tg.act = +v; fuSave(); fuRender(); }, 'fu-mini'));
+  body.appendChild(acr);
+  root.appendChild(body);
+
+  root.appendChild(fuLiftCard());
+
+  /* the day's target, and the grams if you would rather set them yourself */
+  var t0 = fuTarget(tk()), base = fuTarget('0000-00-00');
+  var tc = el('<div class="fu-card" id="fuTg"><div class="fu-lab">Daily target</div><div class="fu-target fu-num" style="margin-top:4px"><b></b><span></span></div></div>');
+  if (base) {
+    $('.fu-target b', tc).textContent = fuE(base.k);
+    $('.fu-target span', tc).textContent = fuEU() + (S.lift ? ' · plus what Lift says you trained' : '');
+    tc.appendChild(fuMacBars({ p: base.p, c: base.c, f: base.f }, null));
+  } else {
+    $('.fu-target span', tc).textContent = 'Add your weight, height and age, or set your own grams.';
+    $('.fu-target', tc).style.marginTop = '6px';
+  }
+  var ownRow = el('<div class="fu-swrow" style="margin-top:8px"><span>Set my own grams</span><button type="button" class="fu-sw" role="switch" id="fuOwnTg" aria-label="Set my own grams"></button></div>');
+  $('button', ownRow).setAttribute('aria-checked', S.tg.own ? 'true' : 'false');
+  $('button', ownRow).addEventListener('click', function () {
+    if (S.tg.own) S.tg.own = null;
+    else { var b0 = fuTarget('0000-00-00'); S.tg.own = b0 ? { p: Math.round(b0.p), c: Math.round(b0.c), f: Math.round(b0.f) } : { p: 150, c: 250, f: 70 }; }
+    fuSave(); fuRender();
+  });
+  tc.appendChild(ownRow);
+  if (S.tg.own) {
+    var og = el('<div style="margin-top:4px"></div>');
+    [['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
+      var r = el('<div class="fu-inrow"><label for="fuTg' + m[0] + '"><i class="fu-dot" style="width:9px;height:9px;background:var(--' + m[2] + ')"></i>' + m[1] + '</label><span style="display:flex;align-items:center;gap:6px"><input class="fu-in fu-num" id="fuTg' + m[0] + '" type="number" inputmode="numeric" min="0"><span class="fu-sub">g</span></span></div>');
+      $('input', r).value = S.tg.own[m[0]];
+      $('input', r).addEventListener('change', function () { var v = fin(this.value, 0, m[0] === 'c' ? 1500 : 600); if (v !== null) S.tg.own[m[0]] = Math.round(v); fuSave(); fuRender(); });
+      og.appendChild(r);
+    });
+    tc.appendChild(og);
+  }
+  root.appendChild(tc);
+  if (t0 && t0.burn) tc.appendChild(el('<p class="fu-sub fu-num" style="margin-top:10px">Today with Lift: ' + esc(fuEFull(t0.k)) + '</p>'));
+
+  /* saved meals */
+  if (S.meals.length) {
+    root.appendChild(el('<div class="fu-cap">Your meals</div>'));
+    var ym = el('<div class="fu-card" style="padding:2px 16px" id="fuYouMeals"></div>');
+    S.meals.forEach(function (ml) {
+      var t = fuItemsTot(ml.items);
+      var r = el('<div class="fu-row"><div class="fu-t"><b></b><small class="fu-num"></small></div><button type="button" class="fu-plus" aria-label="Remove">' + IC.x + '</button></div>');
+      $('b', r).textContent = ml.n;
+      $('small', r).textContent = ml.items.map(function (x) { return x.fd.n; }).join(', ');
+      $('button', r).setAttribute('aria-label', 'Remove ' + ml.n);
+      $('button', r).addEventListener('click', function () {
+        var i = S.meals.indexOf(ml); if (i < 0) return;
+        S.meals.splice(i, 1); fuSave(); fuRender();
+        fuToast('Removed ' + ml.n, function () { S.meals.splice(i, 0, ml); fuSave(); fuRender(); });
+      });
+      ym.appendChild(r);
+    });
+    root.appendChild(ym);
+  }
+
+  /* units */
+  root.appendChild(el('<div class="fu-cap">Units</div>'));
+  var un = el('<div class="fu-card" style="padding:6px 16px" id="fuUnits"></div>');
+  [['e', 'Energy', [['kcal', 'kcal'], ['kJ', 'kJ']]], ['g', 'Food weight', [['g', 'g'], ['oz', 'oz']]], ['w', 'Water', [['L', 'L'], ['ml', 'ml'], ['floz', 'fl oz']]], ['b', 'Body weight', [['kg', 'kg'], ['lb', 'lb'], ['st', 'st']]], ['h', 'Height', [['cm', 'cm'], ['ftin', 'ft in']]]].forEach(function (u) {
+    var r = el('<div class="fu-unit" data-u="' + u[0] + '"><span class="fu-ul"></span></div>');
+    $('span', r).textContent = u[1];
+    r.appendChild(fuSeg(u[2], S.un[u[0]], function (v) { S.un[u[0]] = v; fuSave(); fuRender(); }, 'fu-mini'));
+    un.appendChild(r);
+  });
+  root.appendChild(un);
+
+  /* water */
+  root.appendChild(el('<div class="fu-cap">Water</div>'));
+  var wa = el('<div class="fu-card" style="padding:4px 16px" id="fuWaterSet"></div>');
+  [['Daily goal', 'goal', -1], ['First quick add', 'adds', 0], ['Second quick add', 'adds', 1]].forEach(function (r0) {
+    var r = el('<div class="fu-lr"><span></span><span style="display:flex;align-items:center;gap:6px"><input class="fu-in fu-num" type="number" inputmode="decimal" min="0" step="any"><span class="fu-sub"></span></span></div>');
+    $('span', r).textContent = r0[0]; $('.fu-sub', r).textContent = fuWU();
+    var cur = r0[2] < 0 ? S.wa.goal : S.wa.adds[r0[2]];
+    $('input', r).value = fuWIn(cur); $('input', r).setAttribute('aria-label', r0[0]);
+    $('input', r).addEventListener('change', function () {
+      var ml = fuWOut(this.value);
+      if (r0[2] < 0) { if (ml >= 250 && ml <= 10000) S.wa.goal = Math.round(ml); }
+      else if (ml >= 10 && ml <= 3000) S.wa.adds[r0[2]] = Math.round(ml);
+      fuSave(); fuRender();
+    });
+    wa.appendChild(r);
+  });
+  root.appendChild(wa);
+
+  /* appearance, as Lift has it */
+  root.appendChild(el('<div class="fu-cap">Appearance</div>'));
+  var md = 'light'; try { md = localStorage.getItem(MODEK) || 'light'; } catch (e) {}
+  root.appendChild(fuSeg([['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']], md, function (v) {
+    try { localStorage.setItem(MODEK, v); } catch (e) {}
+    var dark = v === 'dark' || (v === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
+    document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
+  }));
+
+  /* the backup: everything, so a cleared browser is not the end of a diary */
+  root.appendChild(el('<div class="fu-cap">Your data</div>'));
+  var bk = el('<div style="display:flex;gap:10px;margin-top:10px"><button type="button" class="fu-btn" id="fuCopy">Copy a backup</button><button type="button" class="fu-btn" id="fuRestore">Restore</button></div>');
+  $('#fuCopy', bk).addEventListener('click', function () {
+    var txt = JSON.stringify(S);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { fuToast('Backup copied. Keep it somewhere safe'); }, function () { fuToast('Could not copy'); });
+    else fuToast('This browser cannot copy');
+  });
+  $('#fuRestore', bk).addEventListener('click', fuRestoreSheet);
+  root.appendChild(bk);
+  var off = el('<div class="fu-lr" style="margin-top:8px"><span>Food lookups online</span></div>');
+  off.appendChild(fuSeg([['1', 'Allowed'], ['0', 'Off']], S.off ? '1' : '0', function (v) { S.off = v === '1'; fuSave(); }, 'fu-mini'));
+  root.appendChild(off);
+}
+function fuRestoreSheet() {
+  var b = el('<div><p class="fu-p">Restoring replaces everything in FUEL2 on this phone with the backup: every day, your foods and your target.</p><textarea class="fu-in" id="fuRestTa" rows="6" style="font-weight:500;font-size:16px;resize:vertical" placeholder="Paste the backup here"></textarea></div>');
+  var go = el('<button type="button" class="fu-btn is-log" id="fuRestGo">Restore</button>');
+  var s = fuSheet({ title: 'Restore a backup', body: b, foot: [go], id: 'fuRest' });
+  go.addEventListener('click', function () {
+    var o = null; try { o = JSON.parse($('textarea', b).value); } catch (e) { o = null; }
+    if (!o || typeof o !== 'object' || !o.log) { fuToast('That is not a FUEL2 backup'); return; }
+    S = fuClean(o); fuSave(); s.close(); fuRender(); fuToast('Restored');
+  });
+}
+
+/* ═══════════ LIFT ═══════════
+   Lift posts a daily summary to the worker under a pairing code, and this
+   reads it. The code is typed rather than handed over in a link: two Home
+   Screen apps on an iPhone do not share storage, and a link from one opens
+   Safari rather than the other app. */
+function fuLiftCard() {
+  var c = el('<div class="fu-card fu-lift" id="fuLift"><div class="fu-swrow" style="min-height:0"><div class="fu-lab" style="color:var(--ink);font-weight:600;font-size:15px"><span style="color:var(--log-ink);display:flex">' + IC.dumb + '</span><span id="fuLiftT"></span></div></div></div>');
+  if (!S.lift) {
+    $('#fuLiftT', c).textContent = 'Connect Lift';
+    c.appendChild(el('<p class="fu-sub" style="margin-top:6px">Training days add an estimate of what the session burned.</p>'));
+    var go = el('<button type="button" class="fu-btn is-log" id="fuLiftGo" style="margin-top:12px">Connect Lift</button>');
+    go.addEventListener('click', fuLiftSheet);
+    c.appendChild(go);
+    return c;
+  }
+  $('#fuLiftT', c).textContent = 'Connected to Lift';
+  var t = today(), mon = addDays(t, -((t.getDay() + 6) % 7)), wk = el('<div class="fu-wk" aria-hidden="true"></div>'), wd = el('<div class="fu-wkd" aria-hidden="true"></div>'), mins = 0, n = 0, top = 1;
+  for (var i = 0; i < 7; i++) { var dd = S.lift.days[ymd(addDays(mon, i))]; if (dd) top = Math.max(top, dd.m); }
+  for (var j = 0; j < 7; j++) {
+    var k = ymd(addDays(mon, j)), d = S.lift.days[k], b = el('<i></i>');
+    if (d && d.m) { b.style.height = Math.max(10, d.m / top * 100) + '%'; mins += d.m; n += d.n; } else b.className = 'is-none';
+    wk.appendChild(b); wd.appendChild(el('<span>' + DOW[j][0] + '</span>'));
+  }
+  c.appendChild(wk); c.appendChild(wd);
+  var burn = fuBurn(tk());
+  var line = el('<div class="fu-num" style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:13px;color:var(--dim)"><span></span><b style="color:var(--log-ink);font-weight:600"></b></div>');
+  $('span', line).textContent = n + (n === 1 ? ' session · ' : ' sessions · ') + mins + ' min this week';
+  $('b', line).textContent = burn ? '+' + fuEFull(burn) + ' today, est.' : 'Nothing today yet';
+  c.appendChild(line);
+  var meta = el('<p class="fu-sub fu-num" style="margin-top:8px;font-size:12px"></p>');
+  meta.textContent = 'Code ' + S.lift.code.slice(0, 4) + '-' + S.lift.code.slice(4) + (S.lift.at ? ' · updated ' + new Date(S.lift.at).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
+  c.appendChild(meta);
+  var off = el('<button type="button" class="fu-link" id="fuLiftOff">Disconnect</button>');
+  off.addEventListener('click', function () { fuAsk('Disconnect Lift?', 'FUEL2 stops adding your training to its target. Lift keeps sending until you disconnect it there too.', 'Disconnect', function () { S.lift = null; fuSave(); fuRender(); }); });
+  c.appendChild(off);
+  return c;
+}
+function fuLiftSheet() {
+  var b = el('<div><p class="fu-p">In Lift, open You, then FUEL2, then Connect. Type the code it shows.</p><input class="fu-in fu-num" id="fuLiftIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7PQ-2M4X" style="text-align:center;font-size:22px;letter-spacing:.08em;min-height:56px" aria-label="Lift code"><p class="fu-sub" id="fuLiftMsg" style="margin-top:10px;min-height:18px"></p></div>');
+  var go = el('<button type="button" class="fu-btn is-log" id="fuLiftLink">Connect</button>');
+  var s = fuSheet({ title: 'Connect Lift', body: b, foot: [go], id: 'fuLiftSh' });
+  go.addEventListener('click', function () {
+    var code = ($('input', b).value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) { $('#fuLiftMsg', b).textContent = 'A Lift code is eight letters and numbers'; return; }
+    go.disabled = true; $('#fuLiftMsg', b).textContent = 'Checking…';
+    fuLiftPull(code).then(function (r) {
+      go.disabled = false;
+      if (r === 'none') { $('#fuLiftMsg', b).textContent = 'Nothing found for that code. Check it in Lift'; return; }
+      if (r !== 'ok') { $('#fuLiftMsg', b).textContent = 'Could not reach the server. Try again with a signal'; return; }
+      s.close(); fuRender(); fuToast('Connected to Lift');
+    });
+  });
+}
+function fuLiftPull(code) {
+  code = code || (S.lift && S.lift.code);
+  if (!code) return Promise.resolve('off');
+  return fetch(FR_URL + '/v1/fuel/' + code).then(function (r) {
+    if (r.status === 404) return 'none';
+    if (!r.ok) return 'fail';
+    return r.json().then(function (j) {
+      var c = fuClean({ lift: { code: code, days: j.days || {}, bw: j.bw || null, at: Date.now() } }).lift;
+      if (!c) return 'fail';
+      S.lift = c; fuSave(); return 'ok';
+    });
+  }).catch(function () { return 'fail'; });
+}
+function fuLiftSync() { if (!S.lift) return; fuLiftPull().then(function (r) { if (r === 'ok') fuRender(); }); }
+
+/* ═══════════ BOOT ═══════════ */
+fuGo('today');
+fuLiftSync();
+/* coming back to the app picks up a workout finished in Lift meanwhile, and a new day */
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState !== 'visible') return;
+  fuLiftSync(); fuRender();
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>

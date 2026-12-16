@@ -63,6 +63,8 @@ const APPS = [
   ['lift/index.html'],
   /* doors/ joined the day it shipped: the encounters log, one file. */
   ['doors/index.html'],
+  /* fuel2/ joined the day it shipped: Lift's twin for food, one file. */
+  ['fuel2/index.html'],
   /* gxt/ joined the day it shipped: the backtest journal, one file. */
   ['gxt/index.html'],
   /* svc/ joined the day it shipped: the session timer, one file, its own :root. */

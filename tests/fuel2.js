@@ -1,0 +1,409 @@
+/* ════════════════════════════════════════════════════════════════
+   FUEL2 (fuel2/) — Lift's twin for food. Every check drives the real
+   app: types macros and reads the calories back, switches a unit and
+   reads the record unchanged, searches and scans against a stand-in
+   Open Food Facts, decodes barcodes drawn in the page, and pairs with
+   the real Lift through the real worker run in this process.
+
+   The things that fail SILENTLY are the point: a search that leaves the
+   phone on a keystroke, a product from another country let in, a
+   calorie figure that disagrees with its own macros, a Lift summary
+   carrying an exercise name.
+   ════════════════════════════════════════════════════════════════ */
+const path = require('path');
+const { chromium, chrome, BASE } = require('./lib.js');
+
+let pass = 0, fail = 0;
+const ok = (name, cond, extra) => {
+  if (cond) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${name}`); }
+  else { fail++; console.log(`  \x1b[31m✗ FAIL\x1b[0m ${name}`
+    + (extra === undefined ? '' : ` → ${JSON.stringify(extra)}`)); }
+};
+
+const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1,
+  isMobile: true, hasTouch: true, locale: 'en-AU', colorScheme: 'light' };
+const URL = `${BASE}/fuel2/`;
+const KEY = 'fuel2.v1';
+const WORKER = 'https://sched.nikorapullin.workers.dev';
+const OFF = 'https://world.openfoodfacts.org';
+
+/* the stand-in database: one Australian product, one New Zealand one, one
+   from neither that a country filter upstream might still let through,
+   and one with no country tag at all but an Australian barcode */
+const prod = (code, name, tags, p, c, f, sq) => ({ code, product_name: name, brands: 'Brand', countries_tags: tags,
+  nutriments: { proteins_100g: p, carbohydrates_100g: c, fat_100g: f }, serving_size: sq ? sq + ' g' : '', serving_quantity: sq || 0 });
+const P_AU = prod('9300633812348', 'Natural yoghurt', ['en:australia'], 10, 5, 4, 170);
+const P_NZ = prod('9415007012344', 'Kiwi muesli bar', ['en:new-zealand'], 6, 60, 12, 35);
+const P_US = prod('0012345678905', 'Faraway crackers', ['en:united-states'], 8, 70, 10);
+const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
+
+(async () => {
+  const worker = (await import('file://' + path.resolve(__dirname, '..', 'worker', 'index.js'))).default;
+  const kv = new Map();
+  const env = { SCHED: { async get(k) { return kv.has(k) ? kv.get(k) : null; }, async put(k, v) { kv.set(k, v); }, async delete(k) { kv.delete(k); } } };
+  /* the real worker answers the browser's requests, so the round trip is the shipped client against the shipped server */
+  const viaWorker = async (route) => {
+    const rq = route.request();
+    const res = await worker.fetch(new Request(rq.url(), { method: rq.method(), headers: rq.headers(), body: ['GET', 'HEAD', 'OPTIONS'].includes(rq.method()) ? undefined : rq.postData() }), env);
+    const h = {}; res.headers.forEach((v, k) => { h[k] = v; });
+    await route.fulfill({ status: res.status, headers: h, body: Buffer.from(await res.arrayBuffer()) });
+  };
+
+  const browser = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox'] });
+  const errors = [], offReq = [], workerReq = [];
+  async function ctx(seed, opts = {}) {
+    const c = await browser.newContext(Object.assign({}, PHONE, opts.ctx || {}));
+    if (seed) await c.addInitScript(`(() => { if (!localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify(seed))}); })()`);
+    await c.addInitScript(() => {
+      window.__copied = null;
+      try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: (x) => { window.__copied = x; return Promise.resolve(); } }, configurable: true }); } catch (e) {}
+    });
+    await c.route(OFF + '/**', (r) => {
+      const u = new globalThis.URL(r.request().url());
+      if (u.pathname === '/cgi/search.pl') {
+        const t = u.searchParams.get('tag_0');
+        const list = t === 'australia' ? [P_AU, P_US, P_93] : t === 'new-zealand' ? [P_NZ, P_AU] : [];
+        return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ products: list }) });
+      }
+      const m = u.pathname.match(/\/api\/v2\/product\/(\d+)\.json$/);
+      const p = m && [P_AU, P_NZ, P_US, P_93].find((x) => x.code === m[1]);
+      return r.fulfill({ status: p ? 200 : 404, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(p ? { status: 1, product: p } : { status: 0 }) });
+    });
+    await c.route(WORKER + '/**', viaWorker);
+    const page = await c.newPage();
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text()); });
+    page.on('request', (r) => { const u = r.url(); if (u.startsWith(OFF)) offReq.push(u); else if (u.startsWith(WORKER)) workerReq.push(u); });
+    await page.goto(opts.url || URL); await page.waitForTimeout(400);
+    return { c, page };
+  }
+  const store = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), KEY);
+  const settle = (page) => page.waitForTimeout(420);
+  const txt = async (page, sel) => ((await page.textContent(sel)) || '').trim();
+  const today = (page) => page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
+
+  /* ── a first open ── */
+  {
+    const { c, page } = await ctx();
+    ok('a first open draws Today, the three meals and the water', await page.locator('#fuToday').isVisible() && await page.locator('[data-meal]').count() === 3 && await page.locator('#fuWater').count() === 1);
+    ok('the meals are breakfast, lunch and dinner, in that order', JSON.stringify(await page.$$eval('[data-meal] h2', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Breakfast', 'Lunch', 'Dinner']));
+    ok('with no target yet it offers to set one rather than drawing a goal of nought', await page.locator('#fuSetTarget').count() === 1);
+    ok('the bar is Lift\'s five places', JSON.stringify(await page.$$eval('.fu-bar button', (b) => b.map((x) => x.getAttribute('aria-label')))) === JSON.stringify(['Today', 'Calendar', 'Scan a barcode', 'Progress', 'You']));
+    ok('the default unit is kcal', /kcal/.test(await txt(page, '.fu-ring small')));
+    ok('nothing leaves the phone on a first open', offReq.length === 0 && workerReq.length === 0, [offReq, workerReq]);
+
+    /* ── your own macros: protein, carbs, fat; calories follow ── */
+    await page.click('[data-meal="l"] .fu-add'); await settle(page);
+    await page.click('#fuAddOwn'); await settle(page);
+    ok('the macro fields come in the order protein, carbs, fat', JSON.stringify(await page.$$eval('#fuOwnBody input[type=number]', (x) => x.map((i) => i.id).filter((id) => /^fuOwn[pcf]$/.test(id)))) === JSON.stringify(['fuOwnp', 'fuOwnc', 'fuOwnf']));
+    await page.fill('#fuOwnN', 'Post-gym burrito');
+    await page.fill('#fuOwnp', '42'); await page.fill('#fuOwnc', '68'); await page.fill('#fuOwnf', '21');
+    ok('calories are worked out: 42 × 4 + 68 × 4 + 21 × 9 = 629', await txt(page, '#fuOwnK') === '629', await txt(page, '#fuOwnK'));
+    ok('and the other unit is shown beside it', /2,632 kJ/.test(await txt(page, '#fuOwnK2')));
+    ok('every field is at the 16px floor, so iOS does not zoom', (await page.$$eval('#fuOwnBody input', (x) => x.map((i) => parseFloat(getComputedStyle(i).fontSize)))).every((n) => n >= 16));
+    await page.click('#fuOwnGo'); await settle(page);
+    let s = await store(page), td = await today(page);
+    const e0 = s.log[td] && s.log[td].e[0];
+    ok('it lands on today\'s lunch with the grams typed', e0 && e0.m === 'l' && e0.fd.per.p === 42 && e0.fd.per.c === 68 && e0.fd.per.f === 21 && e0.fd.n === 'Post-gym burrito', e0);
+    ok('the calories are not stored, so they can never disagree with the macros', e0 && !('k' in e0) && !('k' in e0.fd.per));
+    ok('the lunch card and the summary both say 629', /629 kcal/.test(await txt(page, '[data-meal="l"] .fu-mh span')) && await txt(page, '.fu-ring b') === '629');
+    ok('the macro bars read the grams', /42/.test(await txt(page, '#fuMac [data-m="p"] .fu-mv')) && /68/.test(await txt(page, '#fuMac [data-m="c"] .fu-mv')) && /21/.test(await txt(page, '#fuMac [data-m="f"] .fu-mv')));
+
+    /* ── kJ: what is seen changes, what is stored does not ── */
+    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    const before = JSON.stringify((await store(page)).log);
+    await page.click('#fuUnits [data-u="e"] button[data-v="kJ"]'); await settle(page);
+    await page.click('.fu-bar [data-v="today"]'); await settle(page);
+    ok('switched to kJ the day reads 2,632 kJ', await txt(page, '.fu-ring b') === '2,632' && /kJ/.test(await txt(page, '.fu-ring small')));
+    ok('and the record is byte for byte what it was', JSON.stringify((await store(page)).log) === before);
+    await page.click('.fu-bar [data-v="you"]'); await page.click('#fuUnits [data-u="e"] button[data-v="kcal"]'); await page.click('.fu-bar [data-v="today"]'); await settle(page);
+
+    /* ── delete with a way back ── */
+    await page.click('[data-meal="l"] .fu-row'); await settle(page);
+    await page.click('#fuFoodDel'); await settle(page);
+    ok('a deleted entry is gone from the day', (await page.locator('[data-meal="l"] .fu-row').count()) === 0);
+    await page.click('#fuToast button'); await settle(page);
+    ok('and Undo puts it back', (await page.locator('[data-meal="l"] .fu-row').count()) === 1);
+
+    /* ── water: a bottle, then undo ── */
+    const w0 = ((await store(page)).log[td].w || []).length;
+    await page.click('#fuWater .fu-chip >> nth=0');
+    s = await store(page);
+    ok('a bottle press adds 600 ml', s.log[td].w.length === w0 + 1 && s.log[td].w[w0] === 600, s.log[td].w);
+    ok('the water figure moves with it', /0\.6 L/.test(await txt(page, '#fuWater .fu-big')));
+    ok('the bottle reads the way the bottle says', await txt(page, '#fuWater .fu-chip >> nth=0') === '+600 ml');
+    await page.click('#fuToast button'); await settle(page);
+    ok('and Undo takes it back off', ((await store(page)).log[td].w || []).length === w0);
+    await c.close();
+  }
+
+  /* ── by the gram, on everything ── */
+  {
+    const { c, page } = await ctx();
+    await page.click('[data-meal="d"] .fu-add'); await settle(page);
+    await page.fill('#fuQ', 'chicken breast, raw'); await page.waitForTimeout(200);
+    await page.click('#fuLocal .fu-row >> nth=0'); await settle(page);
+    await page.click('#fuSvs button:has-text("1 g")');
+    ok('choosing 1 g keeps the amount: 100 g becomes 100', await page.inputValue('#fuQty') === '100' && await txt(page, '#fuQtyU') === 'g');
+    await page.fill('#fuQty', '250');
+    ok('250 g of chicken at 22.5 g protein a hundred is 56 g', await txt(page, '#fuBig4 [data-k="p"]') === '56', await txt(page, '#fuBig4 [data-k="p"]'));
+    await page.click('#fuFoodGo'); await settle(page);
+    const td = await today(page);
+    let e = (await store(page)).log[td].e[0];
+    ok('it is filed as 250 of 1 g', e.sn === '1 g' && e.q === 250 && e.sm === 0.01, e);
+    ok('and the row says 250 g', /250 g/.test(await txt(page, '[data-meal="d"] .fu-row')));
+    await page.click('[data-meal="d"] .fu-row'); await settle(page);
+    ok('opened again it is on 1 g with 250', await page.getAttribute('#fuSvs button:has-text("1 g")', 'aria-pressed') === 'true' && await page.inputValue('#fuQty') === '250');
+    await page.keyboard.press('Escape'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    await page.click('#fuUnits [data-u="g"] button[data-v="oz"]'); await settle(page);
+    await page.click('.fu-bar [data-v="today"]'); await settle(page);
+    await page.click('[data-meal="d"] .fu-row'); await settle(page);
+    ok('in ounces the same food offers 1 oz, and 250 g opens as 8.8', await page.getAttribute('#fuSvs button:has-text("1 oz")', 'aria-pressed') === 'true' && await page.inputValue('#fuQty') === '8.8');
+    await page.keyboard.press('Escape'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await page.click('#fuUnits [data-u="g"] button[data-v="g"]'); await page.click('.fu-bar [data-v="today"]'); await settle(page);
+
+    /* your own food, with a serving weight, is weighable next time */
+    await page.click('[data-meal="b"] .fu-add'); await settle(page);
+    await page.click('#fuAddOwn'); await settle(page);
+    await page.fill('#fuOwnN', 'Overnight oats'); await page.fill('#fuOwnW', '250');
+    await page.fill('#fuOwnp', '20'); await page.fill('#fuOwnc', '50'); await page.fill('#fuOwnf', '10');
+    await page.click('#fuOwnSave');
+    await page.click('#fuOwnGo'); await settle(page);
+    const mine = (await store(page)).mine[0];
+    ok('a serving weight makes your own food a weighed one, per 100 g', mine && mine.per.g === 100 && mine.per.p === 8 && mine.per.c === 20 && mine.per.f === 4, mine);
+    ok('and it was logged as one serving of 250 g', /^Overnight oats/.test(await txt(page, '[data-meal="b"] .fu-row b')) && /P 20/.test(await txt(page, '[data-meal="b"] .fu-row')));
+    await page.click('[data-meal="b"] .fu-add'); await settle(page);
+    await page.click('#fuMine .fu-row >> nth=0'); await settle(page);
+    ok('so next time it offers 1 g too', await page.locator('#fuSvs button:has-text("1 g")').count() === 1);
+    await page.keyboard.press('Escape'); await settle(page); await page.keyboard.press('Escape'); await settle(page);
+
+    /* ── saved meals: made from a meal you logged, one press after ── */
+    await page.click('[data-meal="b"] .fu-add'); await settle(page);
+    await page.fill('#fuQ', 'banana'); await page.waitForTimeout(200);
+    await page.click('#fuLocal .fu-row >> nth=0'); await settle(page);
+    await page.click('#fuFoodGo'); await settle(page);
+    ok('a meal with something on it offers to be saved', await page.locator('[data-meal="b"] .fu-savem').count() === 1 && await page.locator('[data-meal="l"] .fu-savem').count() === 0);
+    await page.click('[data-meal="b"] .fu-savem'); await settle(page);
+    ok('saving lists every food in it, all picked', await page.locator('#fuMealPick .fu-ckrow[aria-checked="true"]').count() === 2);
+    await page.click('#fuMealPick .fu-ckrow:has-text("Banana")');
+    ok('a food can be left out', await page.locator('#fuMealPick .fu-ckrow[aria-checked="true"]').count() === 1 && /1 food/.test(await txt(page, '#fuMealTot')));
+    await page.fill('#fuMealN', 'Usual breakfast');
+    await page.click('#fuMealGo'); await settle(page);
+    let s = await store(page);
+    ok('the meal is saved with the foods picked and their amounts', s.meals.length === 1 && s.meals[0].n === 'Usual breakfast' && s.meals[0].items.length === 1 && s.meals[0].items[0].fd.n === 'Overnight oats' && s.meals[0].items[0].sm === 2.5, s.meals);
+    await page.click('[data-meal="l"] .fu-add'); await settle(page);
+    ok('it is first in the add sheet, under Your meals', await txt(page, '#fuMeals .fu-row b') === 'Usual breakfast');
+    await page.click('#fuMeals .fu-row'); await settle(page);
+    s = await store(page);
+    const lunch = s.log[td].e.filter((x) => x.m === 'l');
+    ok('one press puts the whole meal on lunch', lunch.length === 1 && lunch[0].fd.n === 'Overnight oats' && lunch[0].sm === 2.5 && await page.locator('#fuAdd').count() === 0);
+    await page.click('#fuToast button'); await settle(page);
+    ok('and Undo takes the whole meal back off', (await store(page)).log[td].e.filter((x) => x.m === 'l').length === 0);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    await page.click('#fuYouMeals .fu-plus'); await settle(page);
+    ok('a saved meal can be removed under You', (await store(page)).meals.length === 0);
+    await page.click('#fuToast button'); await settle(page);
+    ok('with a way back', (await store(page)).meals.length === 1);
+    await c.close();
+  }
+
+  /* ── the target from your body ── */
+  {
+    const { c, page } = await ctx({ v: 1, wlog: { '2026-01-01': 80 }, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } });
+    /* Mifflin-St Jeor: 10 × 80 + 6.25 × 180 − 5 × 30 + 5 = 1,780; × 1.375 = 2,447.5 */
+    ok('maintenance is Mifflin-St Jeor times how much you move', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,448', await txt(page, '#fuSum .fu-eq div:first-child b'));
+    ok('protein is 2 g a kilo', /\/ 160 g/.test(await txt(page, '#fuMac [data-m="p"] .fu-mv')));
+    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    await page.click('.fu-seg button[data-v="lose"]'); await settle(page);
+    await page.click('.fu-bar [data-v="today"]'); await settle(page);
+    ok('losing takes 500 off', await txt(page, '#fuSum .fu-eq div:first-child b') === '1,948');
+    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    await page.click('#fuOwnTg'); await settle(page);
+    await page.fill('#fuTgp', '200'); await page.press('#fuTgp', 'Tab'); await settle(page);
+    await page.fill('#fuTgc', '200'); await page.press('#fuTgc', 'Tab'); await settle(page);
+    await page.fill('#fuTgf', '50'); await page.press('#fuTgf', 'Tab'); await settle(page);
+    await page.click('.fu-bar [data-v="today"]'); await settle(page);
+    ok('your own grams set the target, and calories follow them: 200 × 4 + 200 × 4 + 50 × 9 = 2,050', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,050', await txt(page, '#fuSum .fu-eq div:first-child b'));
+    await c.close();
+  }
+
+  /* ── search: AU and NZ, and only on a press ── */
+  {
+    offReq.length = 0;
+    const { c, page } = await ctx();
+    await page.click('[data-meal="b"] .fu-add'); await settle(page);
+    await page.fill('#fuQ', 'yogh'); await page.waitForTimeout(500);
+    ok('typing matches what is on the phone and asks nobody', offReq.length === 0 && await page.locator('#fuLocal .fu-row').count() >= 1);
+    await page.click('#fuOffGo'); await settle(page);
+    ok('the first search asks first, and says what is sent', await page.locator('#fuOffAsk').count() === 1 && /type in the search box, or the barcode number/.test(await txt(page, '#fuOffAsk')) && offReq.length === 0);
+    await page.click('#fuOffYes'); await page.waitForTimeout(700);
+    ok('allowed, it asks for Australia and New Zealand and nowhere else', offReq.length === 2 && offReq.some((u) => /tag_0=australia/.test(u)) && offReq.some((u) => /tag_0=new-zealand/.test(u)), offReq);
+    const names = await page.$$eval('#fuOffList .fu-row b', (b) => b.map((x) => x.textContent));
+    ok('Australian, New Zealand and 93-barcode products are listed', names.includes('Natural yoghurt') && names.includes('Kiwi muesli bar') && names.includes('Tagless biscuits'), names);
+    ok('a product from anywhere else is not, even when the database sends it', !names.includes('Faraway crackers'), names);
+    ok('a product sent twice is listed once', names.filter((n) => n === 'Natural yoghurt').length === 1);
+    await page.click('#fuOffList .fu-row >> nth=0'); await settle(page);
+    ok('a product offers 100 g, 1 g and the packet\'s own serving', JSON.stringify(await page.$$eval('#fuSvs button', (b) => b.map((x) => x.textContent))) === JSON.stringify(['100 g', '1 g', '170 g']));
+    await page.click('#fuSvs button:has-text("170 g")'); await page.fill('#fuQty', '2');
+    ok('two 170 g tubs: 34 g protein, 17 carbs, 13.6 fat', await txt(page, '#fuBig4 [data-k="p"]') === '34' && await txt(page, '#fuBig4 [data-k="c"]') === '17' && await txt(page, '#fuBig4 [data-k="f"]') === '14');
+    await page.click('#fuFoodGo'); await settle(page);
+    const td = await today(page), s = await store(page);
+    ok('it is filed against breakfast', s.log[td].e.length === 1 && s.log[td].e[0].m === 'b' && s.log[td].e[0].q === 2);
+    ok('and remembered, with its barcode, for next time', s.recent[0] && s.recent[0].bc === '9300633812348');
+    await c.close();
+  }
+
+  /* ── the barcode: typed, and decoded from bars drawn in the page ── */
+  {
+    offReq.length = 0;
+    const { c, page } = await ctx({ v: 1, off: true });
+    /* a code drawn as bars, at a module width that is not a whole pixel, blurred */
+    const decode = (code, opts) => page.evaluate(([code, o]) => {
+      const L = [[3, 2, 1, 1], [2, 2, 2, 1], [2, 1, 2, 2], [1, 4, 1, 1], [1, 1, 3, 2], [1, 2, 3, 1], [1, 1, 1, 4], [1, 3, 1, 2], [1, 2, 1, 3], [3, 1, 1, 2]];
+      const PAR = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+      const bits = (w, start) => { let s = '', c = start; w.forEach((n) => { s += String(c).repeat(n); c = 1 - c; }); return s; };
+      let m = '101';
+      if (code.length === 13) {
+        const par = PAR[+code[0]];
+        for (let i = 1; i <= 6; i++) { const w = L[+code[i]]; m += bits(par[i - 1] === 'L' ? w : w.slice().reverse(), 0); }
+        m += '01010';
+        for (let i = 7; i <= 12; i++) m += bits(L[+code[i]], 1);
+      } else {
+        for (let i = 0; i < 4; i++) m += bits(L[+code[i]], 0);
+        m += '01010';
+        for (let i = 4; i < 8; i++) m += bits(L[+code[i]], 1);
+      }
+      m += '101';
+      const mod = o.mod || 2.7, W = 640, H = 360, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#f4efe6'; ctx.fillRect(0, 0, W, H);
+      const raw = document.createElement('canvas'); raw.width = W; raw.height = H; const r = raw.getContext('2d');
+      r.fillStyle = '#f4efe6'; r.fillRect(0, 0, W, H); r.fillStyle = '#151515';
+      const x0 = (W - m.length * mod) / 2;
+      for (let i = 0; i < m.length; i++) if (m[i] === '1') r.fillRect(x0 + i * mod, 90, mod, 180);
+      ctx.filter = 'blur(' + (o.blur || 0.7) + 'px)';
+      if (o.flip) { ctx.translate(W, H); ctx.rotate(Math.PI); }
+      ctx.drawImage(raw, 0, 0);
+      const got = window.fuDecodeCanvas(cv);
+      return got && got.code;
+    }, [code, opts || {}]);
+    ok('an EAN-13 drawn as bars is read', await decode('9300633812348') === '9300633812348');
+    ok('and read upside down', await decode('9300633812348', { flip: true }) === '9300633812348');
+    /* the floor, measured: under a little blur a code reads down to about 2.7 px a bar; sharp, down to 1.5.
+       A packet filling the frame of a 1280 px camera is 6 to 10 */
+    ok('and read sharp at a narrow module', await decode('9415007012344', { mod: 1.6, blur: 0.3 }) === '9415007012344');
+    ok('and read blurred at the widths a phone sees', await decode('9415007012344', { mod: 3.2, blur: 1.3 }) === '9415007012344');
+    ok('a UPC-A is read as its EAN-13', await decode('0012345678905') === '0012345678905');
+    ok('an EAN-8 is read', await decode('96385074') === '96385074');
+    ok('bars with the wrong check digit are not read as anything', await decode('9300633812341') === null);
+
+    await page.click('#fuBarScan'); await settle(page);
+    ok('Scan opens the scanner, with a field for the number under the bars', await page.locator('#fuScan').count() === 1 && await page.locator('#fuScanIn').count() === 1);
+    await page.fill('#fuScanIn', '9300633812341'); await page.click('#fuScan button[type=submit]');
+    ok('a number with the wrong check digit is refused before anything is asked', /not a full barcode/.test(await txt(page, '.fu-scan-msg')) && offReq.length === 0);
+    await page.fill('#fuScanIn', '9300633812348'); await page.click('#fuScan button[type=submit]'); await page.waitForTimeout(700);
+    ok('the scanner is removed, not hidden', await page.locator('#fuScan').count() === 0);
+    ok('an Australian barcode opens its product', /Natural yoghurt/.test(await txt(page, '#fuFoodName')) && offReq.some((u) => /product\/9300633812348/.test(u)));
+    await page.keyboard.press('Escape'); await settle(page);
+
+    await page.click('#fuBarScan'); await settle(page);
+    await page.fill('#fuScanIn', '0012345678905'); await page.click('#fuScan button[type=submit]'); await page.waitForTimeout(700);
+    ok('a product not sold in Australia or NZ is refused, and says why', await page.locator('#fuNone').count() === 1 && /not listed as sold in Australia or New Zealand/.test(await txt(page, '#fuNone')));
+    await page.click('#fuNoneOwn'); await settle(page);
+    await page.fill('#fuOwnN', 'Crackers from the label'); await page.fill('#fuOwnp', '8'); await page.fill('#fuOwnc', '70'); await page.fill('#fuOwnf', '10');
+    ok('entering it yourself is saved with the barcode', await page.getAttribute('#fuOwnSave', 'aria-checked') === 'true');
+    await page.click('#fuOwnGo'); await settle(page);
+    const s = await store(page);
+    ok('and lands in your foods under that barcode', s.mine[0] && s.mine[0].bc === '0012345678905' && s.mine[0].n === 'Crackers from the label');
+    const n0 = offReq.length;
+    await page.click('#fuBarScan'); await settle(page);
+    await page.fill('#fuScanIn', '0012345678905'); await page.click('#fuScan button[type=submit]'); await page.waitForTimeout(500);
+    ok('so the next scan finds it on the phone, asking nobody', /Crackers from the label/.test(await txt(page, '#fuFoodName')) && offReq.length === n0);
+    await page.keyboard.press('Escape'); await settle(page);
+    await page.click('#fuBarScan'); await settle(page);
+    await page.fill('#fuScanIn', '9300000000002'); await page.click('#fuScan button[type=submit]'); await page.waitForTimeout(700);
+    ok('a barcode nobody has says not found, with the way forward', await page.locator('#fuNone').count() === 1 && /Not found/.test(await txt(page, '#fuNone h2')));
+    await c.close();
+  }
+
+  /* ── Lift, through the worker ── */
+  {
+    workerReq.length = 0;
+    const lc = await browser.newContext(PHONE);
+    const now = Date.now(), d = new Date(), td = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const seed = { unit: 'kg', tour: true, setup: true, wo: [{ id: 'w1', d: td, s: now - 3600e3, e: now, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 100, r: 5 }, { w: 100, r: 5 }, { w: 100, r: 5 }] }] }], bw: [{ d: td, kg: 80 }] };
+    await lc.addInitScript(`window.__lfNoIntro = 1; (() => { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); })();`);
+    const lputs = [];
+    await lc.route(WORKER + '/**', (r) => { if (r.request().method() === 'PUT') lputs.push(r.request().postData()); return viaWorker(r); });
+    const lp = await lc.newPage();
+    lp.on('pageerror', (e) => errors.push('lift: ' + String(e)));
+    await lp.goto(`${BASE}/lift/`); await lp.waitForTimeout(1200);
+    ok('Lift sends nothing to FUEL2 until you connect', workerReq.filter((u) => /\/v1\/fuel\//.test(u)).length === 0);
+    await lp.click('.lf-bar button:nth-child(5)'); await lp.waitForTimeout(500);
+    await lp.click('#lfFuelRow'); await lp.waitForTimeout(500);
+    ok('Lift asks first, and says exactly what goes', /how many workouts, how many minutes and how many sets/.test(await txt(lp, '.lf-sheet')) && /No exercise names, weights or notes/.test(await txt(lp, '.lf-sheet')));
+    await lp.click('#lfFuelGo'); await lp.waitForTimeout(1200);
+    const shown = await txt(lp, '#lfFuelCode');
+    ok('Lift shows the pairing code', /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(shown), shown);
+    ok('what Lift posts is counts and a bodyweight, never an exercise or a weight lifted', lputs.length >= 1 && !/bench|Barbell|Push|"w"/i.test(lputs.join('')) && /"m":60/.test(lputs[0]) && /"kg":80/.test(lputs[0]), lputs);
+    ok('the worker holds the summary under the code', kv.has('fuel:' + shown.replace('-', '')));
+
+    workerReq.length = 0;
+    const { c, page } = await ctx({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } });
+    ok('FUEL2 asks the worker nothing until it is connected', workerReq.length === 0);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    await page.click('#fuLiftGo'); await settle(page);
+    await page.fill('#fuLiftIn', 'ZZZZ-2222'); await page.click('#fuLiftLink'); await page.waitForTimeout(500);
+    ok('a code nobody has is refused in words', /Nothing found for that code/.test(await txt(page, '#fuLiftMsg')));
+    await page.fill('#fuLiftIn', shown.toLowerCase()); await page.click('#fuLiftLink'); await page.waitForTimeout(700);
+    ok('the code from Lift connects, typed in any case', await txt(page, '#fuLiftT') === 'Connected to Lift');
+    await page.click('.fu-bar [data-v="today"]'); await settle(page);
+    /* an hour at MET 5 for 80 kg is 400 kcal, and 80 kg is Lift's bodyweight, since FUEL2 has none of its own */
+    ok('today\'s target carries the hour Lift trained: 5 × 80 kg × 1 h = 400', await txt(page, '#fuLiftLine b') === '+400', await page.locator('#fuLiftLine').count() ? await txt(page, '#fuLiftLine b') : 'no line');
+    ok('and says it is an estimate', /est\./.test(await txt(page, '#fuLiftLine')));
+    ok('the base is worked out from Lift\'s bodyweight: 10 × 80 + 6.25 × 180 − 150 + 5 = 1,780 × 1.375', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,448');
+    ok('the extra goes to carbs: 400 kcal is 100 g on top of 299', /\/ 399 g/.test(await txt(page, '#fuMac [data-m="c"] .fu-mv')), await txt(page, '#fuMac [data-m="c"] .fu-mv'));
+    await lc.close(); await c.close();
+  }
+
+  /* ── a damaged record is repaired, never thrown away ── */
+  {
+    const bad = { v: 1, log: {
+      '2026-12-01': { e: [{ id: 'g', m: 'l', fd: { n: 'Good', per: { g: 100, p: 10, c: 10, f: 10 }, sv: [{ n: '100 g', m: 1 }] }, sn: '100 g', sm: 1, q: 1 },
+        { id: 'x', m: 'brunch', fd: { n: 'Bad meal' } }, null, { id: 'y', m: 'd', fd: { n: 'No macros', per: {} }, sm: 1, q: 1 }], w: [600, 'lots', -4] },
+      'not a date': { e: [] } }, tg: { goal: 'shred', cm: 9999 }, un: { e: 'calories' } };
+    const { c, page } = await ctx(bad);
+    const s = await store(page);
+    ok('a bad entry costs the entry and the good one survives', s.log['2026-12-01'].e.length === 1 && s.log['2026-12-01'].e[0].id === 'g');
+    ok('bad water costs the bad water', JSON.stringify(s.log['2026-12-01'].w) === '[600]');
+    ok('a key that is not a date is dropped', !('not a date' in s.log));
+    ok('an unknown goal, height or unit falls to the default', s.tg.goal === 'keep' && s.tg.cm === null && s.un.e === 'kcal');
+    ok('and the repair is written back', JSON.parse(await page.evaluate((k) => localStorage.getItem(k), KEY)).log['2026-12-01'].e.length === 1);
+    await c.close();
+  }
+
+  /* ── the screens: nothing runs off the side, and the type is readable ── */
+  {
+    const { c, page } = await ctx({ v: 1, wlog: { '2026-01-01': 80 }, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } });
+    const wide = [];
+    for (const v of ['today', 'cal', 'prog', 'you']) {
+      await page.click(`.fu-bar [data-v="${v}"]`); await settle(page);
+      wide.push([v, await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)]);
+    }
+    ok('no screen scrolls sideways at 390', wide.every((w) => w[1] <= 0), wide);
+    await page.click('.fu-bar [data-v="today"]'); await settle(page);
+    /* the macro colours are read as type on a white card, so they are held to 4.5:1 there */
+    const ratios = await page.evaluate(() => {
+      const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+      const card = getComputedStyle(document.querySelector('.fu-card')).backgroundColor;
+      return ['--mp', '--mc', '--mf', '--mw'].map((t) => { const d = document.createElement('i'); d.style.color = 'var(' + t + ')'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); const a = lum(c), b = lum(card); return Math.round((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) * 100) / 100; });
+    });
+    ok('the macro and water colours clear 4.5:1 on a white card', ratios.every((r) => r >= 4.5), ratios);
+    ok('nothing threw', errors.length === 0, errors);
+    await c.close();
+  }
+
+  await browser.close();
+  console.log(`\n  ${pass} passed, ${fail} failed\n`);
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

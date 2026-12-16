@@ -26,6 +26,20 @@ Single-file apps that share a design system:
   Standalone PWA modelled on `lift/`, key `encounters.v1`. The report
   is one screen made to be screenshotted for a mentor; nothing is ever
   sent.
+- `fuel2/index.html` — FUEL2, Lift's twin for food: protein, carbs and
+  fat with calories worked out from them (4/4/9, never stored), water,
+  breakfast / lunch / dinner, saved meals, barcode scanning and food
+  search limited to Australia and New Zealand (Open Food Facts, asked
+  only on a press and only after a one-time consent), and a target
+  from Mifflin-St Jeor plus what Lift says you trained. Standalone PWA
+  modelled on `lift/`, key `fuel2.v1`. Lift posts a day-by-day count
+  (workouts, minutes, sets, latest bodyweight — never an exercise or
+  a weight lifted) to the worker's `/v1/fuel/<code>` under a pairing
+  code you type into FUEL2, because two Home Screen apps on an iPhone
+  share no storage and a link from one opens Safari, not the other.
+  The barcode decoder is its own (EAN-13 / UPC-A / EAN-8), because
+  Safari has no BarcodeDetector; it reads blurred bars down to about
+  2.7 px a module, so frames are decoded at up to 1280 px wide.
 - `shell.css` + `shell.js` at the root — the shared shell they all
   consume. A rule that only two of them need belongs in the two, not
   in the file every one of them loads.
