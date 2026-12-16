@@ -163,8 +163,8 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-sheet.is-full { height: calc(100% - var(--safe-t) - 24px); }
 .fu-sheet.is-up { transform: none; }
 .fu-grab { width: 36px; height: 5px; border-radius: 3px; background: var(--card3); margin: 8px auto 0; flex: none; }
-.fu-sh-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px 6px; flex: none; }
-.fu-sh-hd h2 { font-size: 19px; font-weight: 700; }
+.fu-sh-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 18px 6px; flex: none; }
+.fu-sh-hd h2 { font-size: 19px; font-weight: 700; line-height: 1.2; min-width: 0; }
 .fu-sh-bd { overflow-y: auto; overflow-x: hidden; padding: 4px 18px 18px; flex: 1; -webkit-overflow-scrolling: touch; }
 .fu-sh-ft { display: flex; gap: 10px; padding: 10px 18px calc(var(--safe-b) + 14px); flex: none; border-top: 1px solid var(--line); }
 .fu-x { width: 40px; height: 40px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; flex: none; position: relative; }
@@ -184,10 +184,14 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-note { font-size: 13px; color: var(--dim); padding: 14px 4px; text-align: center; }
 
 /* the food sheet */
-.fu-big4 { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 6px; margin: 12px 0 14px; }
-.fu-big4 div { background: var(--card2); border-radius: 14px; padding: 10px; min-width: 0; }
-.fu-big4 b { display: block; font-size: 18px; font-weight: 700; }
-.fu-big4 small { font-size: 11px; color: var(--dim); display: flex; gap: 5px; align-items: center; }
+.fu-big4 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 8px 2px 14px; }
+.fu-b4k b { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.fu-b4k small { font-size: 14px; color: var(--dim); margin-left: 5px; }
+.fu-b4m { display: flex; gap: 14px; }
+.fu-b4m span { display: flex; align-items: baseline; gap: 4px; }
+.fu-b4m .fu-dot { align-self: center; }
+.fu-b4m b { font-size: 16px; font-weight: 700; }
+.fu-b4m small { font-size: 12px; color: var(--dim); }
 .fu-svs { display: flex; flex-wrap: wrap; gap: 6px; }
 .fu-svs button { background: var(--card2); border-radius: 12px; padding: 0 12px; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--dim); }
 .fu-svs button[aria-pressed="true"] { background: var(--card3); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--log); }
@@ -335,7 +339,8 @@ var OFF_FIELDS = 'code,product_name,product_name_en,brands,nutriments,serving_si
 var FU_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var MEALS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner']];
 /* Day to day, not counting the gym: the gym is added per day from Lift. */
-var ACTS = [['Mostly sitting', 1.2], ['Some walking', 1.375], ['On my feet', 1.55], ['Physical work', 1.725]];
+/* one word each, so the four fit one row: two rows of choices read as two questions */
+var ACTS = [['Sitting', 1.2], ['Walking', 1.375], ['On feet', 1.55], ['Physical', 1.725]];
 var KJ = 4.184, LB = 0.45359237, OZ = 28.349523, FLOZ = 29.5735;
 /* Resistance training at a moderate-to-hard effort, the Compendium of
    Physical Activities' figure. Lift records minutes, not calories, so the
@@ -964,6 +969,13 @@ function fuSvList(fd) {
   if (fd.per.g) sv.splice(Math.min(1, sv.length), 0, fuUnitSv());
   return sv;
 }
+/* A label's serving reads the way the packet wrote it, which is often
+   "1 portion (330 ml)". The bracket is the volume beside a weight the chip
+   already shows, so it goes; the stored name is untouched, because an
+   entry finds its serving again by that name. */
+function fuSvLabel(n) {
+  return String(n).replace(/\s*\([^)]*\)/g, '').replace(/^1 portion\b/i, '1 serving').replace(/\s+/g, ' ').trim();
+}
 function fuFoodSheet(fd, o) {
   var meal = o.meal, k = o.day || fuDay, ent = o.entry || null;
   var sv = fuSvList(fd), si = 0, q = 1, ui = sv.map(function (s) { return !!s.u; }).indexOf(true);
@@ -975,17 +987,18 @@ function fuFoodSheet(fd, o) {
     else q = ent.q;
   }
   var b = el('<div id="fuFoodBody"></div>'), sh;
-  var hd = el('<div><div style="font-size:17px;font-weight:700" id="fuFoodName"></div><div class="fu-sub" id="fuFoodBy"></div></div>');
-  $('#fuFoodName', hd).textContent = fd.n;
-  $('#fuFoodBy', hd).textContent = [fd.br, fd.bc ? 'barcode ' + fd.bc : '', fd.per.g ? 'per 100 g: P ' + fd.per.p + ' · C ' + fd.per.c + ' · F ' + fd.per.f : ''].filter(Boolean).join(' · ');
-  b.appendChild(hd);
-  var big = el('<div class="fu-big4 fu-num" id="fuBig4"><div><b data-k="k"></b><small data-u></small></div><div><b data-k="p"></b><small><i class="fu-dot" style="background:var(--mp)"></i>protein</small></div><div><b data-k="c"></b><small><i class="fu-dot" style="background:var(--mc)"></i>carbs</small></div><div><b data-k="f"></b><small><i class="fu-dot" style="background:var(--mf)"></i>fat</small></div></div>');
+  /* THE FOOD IS THE TITLE AND THE BRAND IS ALL THAT SITS UNDER IT. The
+     barcode and the per-100 g figures were a third line of small type
+     repeating what the four figures below already say for the amount you
+     are about to log; the barcode means nothing to read. */
+  if (fd.br) { var by = el('<div class="fu-sub" id="fuFoodBy"></div>'); by.textContent = fd.br; b.appendChild(by); }
+  /* one line, not four boxes: the energy is the figure and the macros are
+     its caption, in their own colours */
+  var big = el('<div class="fu-big4 fu-num" id="fuBig4"><div class="fu-b4k"><b data-k="k"></b><small data-u></small></div><div class="fu-b4m"><span><i class="fu-dot" style="background:var(--mp)"></i><b data-k="p"></b><small>P</small></span><span><i class="fu-dot" style="background:var(--mc)"></i><b data-k="c"></b><small>C</small></span><span><i class="fu-dot" style="background:var(--mf)"></i><b data-k="f"></b><small>F</small></span></div></div>');
   b.appendChild(big);
-  b.appendChild(el('<span class="fu-flab">Serving</span>'));
   var svs = el('<div class="fu-svs" id="fuSvs"></div>'); b.appendChild(svs);
   var qty = el('<div class="fu-qty"><button type="button" class="fu-rb" aria-label="Less">−</button><input class="fu-in fu-num" type="number" inputmode="decimal" min="0" step="any" id="fuQty" aria-label="How many"><button type="button" class="fu-rb" aria-label="More">+</button><span class="fu-sub" id="fuQtyU">servings</span></div>');
   b.appendChild(qty);
-  b.appendChild(el('<span class="fu-flab">Meal</span>'));
   b.appendChild(fuSeg(MEALS, meal, function (v) { meal = v; paintGo(); }, 'fu-seg'));
   function mult() { return sv[si].m; }
   /* by weight the number is grams and steps by ten; by serving it steps by half */
@@ -997,11 +1010,14 @@ function fuFoodSheet(fd, o) {
     $('[data-k="k"]', big).textContent = fuE(kc(p, c, f)); $('[data-u]', big).textContent = fuEU();
     $('[data-k="p"]', big).textContent = Math.round(p); $('[data-k="c"]', big).textContent = Math.round(c); $('[data-k="f"]', big).textContent = Math.round(f);
     $$('button', svs).forEach(function (x) { x.setAttribute('aria-pressed', +x.dataset.i === si ? 'true' : 'false'); });
-    $('#fuQtyU', qty).textContent = byW() ? fuGU() : (q === 1 ? 'serving' : 'servings');
+    /* "1 serving" under a chip reading 100 g says two things about one
+       amount; a fixed weight is a multiple of itself */
+    var nm = sv[si].n;
+    $('#fuQtyU', qty).textContent = byW() ? fuGU() : /^[\d.]+ (g|oz|ml)$/.test(nm) ? '× ' + nm : (q === 1 ? 'serving' : 'servings');
     $('#fuQty', qty).setAttribute('aria-label', byW() ? 'How many ' + (S.un.g === 'oz' ? 'ounces' : 'grams') : 'How many servings');
   }
   sv.forEach(function (s, i) {
-    var x = el('<button type="button"></button>'); x.textContent = s.n; x.dataset.i = i;
+    var x = el('<button type="button"></button>'); x.textContent = fuSvLabel(s.n); x.dataset.i = i;
     x.addEventListener('click', function () {
       /* moving to weight keeps the amount: one 170 g tub becomes 170 */
       var was = mult() * q;
@@ -1038,7 +1054,8 @@ function fuFoodSheet(fd, o) {
     if (!ent) fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase(), function () { var dd = fuDayW(k), i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(k); fuSave(); fuRender(); });
   });
   paint();
-  sh = fuSheet({ title: ent ? 'Change' : 'How much', body: b, foot: foot, id: 'fuFood' });
+  sh = fuSheet({ title: fd.n, body: b, foot: foot, id: 'fuFood' });
+  $('h2', sh.el).id = 'fuFoodName';
   return sh;
 }
 
@@ -1694,9 +1711,8 @@ function fuLiftCard() {
   $('span', line).textContent = n + (n === 1 ? ' session · ' : ' sessions · ') + mins + ' min this week';
   $('b', line).textContent = burn ? '+' + fuEFull(burn) + ' today, est.' : 'Nothing today yet';
   c.appendChild(line);
-  var meta = el('<p class="fu-sub fu-num" style="margin-top:8px;font-size:12px"></p>');
-  meta.textContent = 'Code ' + S.lift.code.slice(0, 4) + '-' + S.lift.code.slice(4) + (S.lift.at ? ' · updated ' + new Date(S.lift.at).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
-  c.appendChild(meta);
+  /* the pairing code is typed once and never read again, so it is not
+     printed on every visit; Disconnect is the only thing it is for */
   var off = el('<button type="button" class="fu-link" id="fuLiftOff">Disconnect</button>');
   off.addEventListener('click', function () { fuAsk('Disconnect Lift?', 'FUEL2 stops adding your training to its target. Lift keeps sending until you disconnect it there too.', 'Disconnect', function () { S.lift = null; fuSave(); fuRender(); }); });
   c.appendChild(off);
