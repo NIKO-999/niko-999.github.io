@@ -412,6 +412,26 @@ svg { display: block; }
   background: var(--ink); color: var(--on-ink); font-weight: 600; font-size: 14px; transition: transform .15s var(--ease);
 }
 .lf-go:active { transform: scale(.98); }
+/* FOOD SITS BESIDE START, as the quieter of the pair: training is what
+   this card is for and the food app is the other half of the day. */
+.lf-gorow { display: flex; gap: 8px; align-items: stretch; }
+.lf-gorow .lf-go { flex: 1 1 auto; width: auto; min-width: 0; }
+/* A FLAME UNTIL PRESSED: the first press says what it is, the second
+   goes. The word grows out of the mark rather than the pill being drawn
+   wide all the time, so Start keeps the row. */
+.lf-food { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; height: 46px; min-width: 46px; padding: 0 15px; border-radius: 999px;
+  background: var(--card2); color: var(--ink); font-weight: 600; font-size: 14px; transition: transform .15s var(--ease); }
+.lf-gorow.is-solo .lf-food { flex: 1 1 auto; }
+.lf-food:active { transform: scale(.96); }
+.lf-food svg { width: 16px; height: 16px; fill: currentColor; flex: 0 0 auto; }
+.lf-food > span { display: inline-block; max-width: 0; margin-left: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+  transition: max-width .32s var(--ease), margin-left .32s var(--ease), opacity .22s ease; }
+.lf-food.is-open > span, .lf-gorow.is-solo .lf-food > span { max-width: 84px; margin-left: 7px; opacity: 1; }
+/* OPENING: the second press waits to see whether FUEL2 came up, and the
+   flame breathes for that second so the press reads as taken */
+.lf-food.is-going svg { animation: lfFoodPulse .9s ease-in-out infinite; }
+@keyframes lfFoodPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.82); opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .lf-food > span { transition: none; } .lf-food.is-going svg { animation: none; } }
 .lf-go .lf-play { width: 18px; height: 18px; border-radius: 5px; background: var(--on-ink); display: grid; place-items: center; }
 .lf-go .lf-play svg { width: 10px; height: 10px; fill: var(--ink); stroke: none; }
 .lf-go.is-live { background: var(--log-g, var(--log)); color: var(--on-log); }
@@ -666,7 +686,6 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-fh .lf-chev { transform: rotate(90deg); transition: transform .22s var(--ease); color: var(--dim); }
 .lf-fh button[aria-expanded="true"] .lf-chev { transform: rotate(270deg); }
 .lf-fold:not(.is-open) { padding-bottom: 14px; }
-#lfCyPh .lf-fh button { min-height: 44px; }
 .lf-flab { display: block; font-size: 12px; color: var(--dim); margin: 14px 2px 6px; }
 .lf-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .lf-setrow { margin: 14px 0 4px; } .lf-setpill { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0 22px; color: var(--ink); font-weight: 600; font-size: 15px; }
@@ -5276,7 +5295,7 @@ function lfRenderHome() {
   lfFzCheck();
   var mvc = lfMoveCard(); if (mvc) root.appendChild(mvc);
   var cyn = lfCyNote(); if (cyn) root.appendChild(cyn);
-  root.appendChild(lfTodayCard());
+  root.appendChild(lfFoodPill(lfTodayCard()));
   root.appendChild(lfProgCard());
   var lvc = lfLvCard(); if (lvc) root.insertBefore(lvc, root.firstChild);
   setTimeout(lfLvCheck, 600);
@@ -9875,7 +9894,7 @@ function lfCyView(root) {
   var tr = lfCyTrainCard(); if (tr) root.appendChild(tr);
   if (!S.cy.bc) { var pat = lfCyPatternCard(); if (pat) root.appendChild(pat); }
   if (st.runs.length) root.appendChild(lfCyHistRow());
-  if (!S.cy.bc) root.appendChild(lfFold('lfCyPh', 'cyph', 'Your phases and what they mean', '', function (bd) { var b2 = el('<div id="lfCyPhB"></div>'); b2.appendChild(lfCyPhases()); bd.appendChild(b2); }, 0));
+  if (!S.cy.bc) { var ph = el('<div class="lf-card lf-cyv-p" id="lfCyPh"><div class="lf-lab">In training</div><div id="lfCyPhB"></div></div>'); $('#lfCyPhB', ph).appendChild(lfCyPhases()); root.appendChild(ph); }
 }
 /* ONE QUIET LINE UNDER THE MONTH NAME, in the arrows row, so the calendar gains no row of its own. */
 function lfCySub() {
@@ -10877,6 +10896,50 @@ function lfMoveCard() {
    are this phone's identity, and a restore onto a second phone should
    not make two phones post as one. */
 /* MOVING FROM THE WEB TO THE APP. The app keeps its own storage, apart from Safari's and the Home Screen's, so what you have built up does not follow you by itself. One tap here copies it, and one tap there pastes it: the workouts (the streak is worked out from them and your goal, so it carries on), the settings, your friends, your colour. The friend identity goes too, so nobody has to add you again; the copy you moved FROM then stops posting under it, or two copies would take turns overwriting each other. The web banner is off until the day the App Store page is live. */
+/* FUEL2, OPENED FROM HERE. An app opens another only by its address, so
+   FUEL2 answers fuel2:// and the press asks for it; if Lift is still in
+   front a moment later, FUEL2 is not on the phone and the press goes to
+   where it can be got. In a browser there is no other app to open. */
+var FU_WEB = 'https://niko-999.github.io/fuel2/', FU_STORE = '';
+function lfFoodOpen(f) {
+  if (!LF_NATIVE) { window.open(FU_WEB, '_blank'); return false; }
+  var gone = false, w = f && f.querySelector('span');
+  if (f) { f.classList.add('is-open', 'is-going'); if (w) w.textContent = 'Opening\u2026'; }
+  function off() { if (document.hidden) gone = true; }
+  function done() { if (f) { f.classList.remove('is-open', 'is-going'); if (w) w.textContent = 'Food'; } }
+  document.addEventListener('visibilitychange', off);
+  location.href = 'fuel2://';
+  setTimeout(function () {
+    document.removeEventListener('visibilitychange', off);
+    if (!gone && !document.hidden) window.open(FU_STORE || FU_WEB, '_blank');
+    /* folded back after a beat, so coming back to Lift never finds it still opening */
+    setTimeout(done, 600);
+  }, 1400);
+  return true;
+}
+function lfFoodPill(c) {
+  if (!c) return c;
+  var go = $('#lfGo', c);
+  var row = el('<div class="lf-gorow"></div>');
+  var f = el('<button type="button" class="lf-food" id="lfFood" aria-label="Log food in FUEL2">' + LF_FLAME + '<span>Food</span></button>');
+  var shut = 0;
+  /* the first press names it and the second opens it; a keyboard press
+     (detail 0) has nothing to see grow, so it opens straight away */
+  f.addEventListener('click', function (e) {
+    if (go && !f.classList.contains('is-open') && e.detail !== 0) {
+      f.classList.add('is-open'); clearTimeout(shut);
+      shut = setTimeout(function () { f.classList.remove('is-open'); }, 3500);
+      return;
+    }
+    if (f.classList.contains('is-going')) return;
+    clearTimeout(shut);
+    if (!lfFoodOpen(f)) f.classList.remove('is-open');
+  });
+  if (go) { go.parentNode.insertBefore(row, go); row.appendChild(go); }
+  else { row.classList.add('is-solo'); c.appendChild(row); }
+  row.appendChild(f);
+  return c;
+}
 var LF_APP_LIVE = false, LF_APP_URL = 'https://apps.apple.com/app/id6833453418';
 var LF_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 /* ── THE WIDGETS: today, the week ring, the streak and the latest badge on the Home Screen and Lock Screen, and the rest as a Live Activity. Only the iPhone app has a way to hand them anything, so on the website all of this is a no-op. What goes is one small snapshot of counts and names: how many sessions this week, which day's routine is up, the streak and the name of the last badge. Never a set, a weight or a note. ── */
