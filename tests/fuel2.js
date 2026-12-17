@@ -844,7 +844,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('a streak milestone is the last of 7, 14, 30, 60, 100 reached', r.ms === '0,7,14,30,100', r.ms);
       ok('both of you counts days you each tracked in a row, and past the record it is the shorter streak', r.duo === 5 && r.duo35 === 50, r);
     }
-    ok('and there is a way to report and to remove them', await B.page.locator('#frPage #frReport').count() === 1 && await B.page.locator('#frPage #frRemove').count() === 1);
+    ok('and Remove friend is the one thing at the foot of their page', await B.page.locator('#frPage #frReport').count() === 0 && await B.page.locator('#frPage #frRemove').count() === 1);
     await B.page.click('#frRemove'); await settle(B.page);
     await B.page.locator('.fu-sheet').last().locator('button', { hasText: /^Remove$/ }).click(); await settle(B.page);
     await B.page.evaluate(() => frPull()); await B.page.waitForTimeout(900);

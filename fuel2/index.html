@@ -3580,7 +3580,7 @@ function frPage(p) {
     });
     b.appendChild(l);
   }
-  var acts = el('<div class="fr-acts"><button type="button" class="fr-act" id="frReport">Report</button><button type="button" class="fr-act is-bad" id="frRemove">Remove friend</button></div>');
+  var acts = el('<div class="fr-acts"><button type="button" class="fr-act is-bad" id="frRemove">Remove friend</button></div>');
   b.appendChild(acts);
   var sh = fuSheet({ title: '', body: b, id: 'frPage', page: true }); sh.el.setAttribute('aria-label', p.n);
   $('#frRemove', acts).addEventListener('click', function () {
@@ -3591,10 +3591,6 @@ function frPage(p) {
         frSave(); fuRender(); fuToast('Removed ' + p.n);
       });
     });
-  });
-  $('#frReport', acts).addEventListener('click', function () {
-    var u = 'https://github.com/NIKO-999/niko-999.github.io/issues/new?title=' + encodeURIComponent('Report: FUEL2 friend ' + p.code) + '&body=' + encodeURIComponent('What is wrong with this friend\'s name or shared meals?\n\n');
-    window.open(u, '_blank', 'noopener');
   });
 }
 
