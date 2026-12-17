@@ -584,9 +584,29 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-ib svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fr-nin { flex: 1; min-width: 0; background: none; border: 0; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); text-align: right; outline: none; padding: 8px 0; }
 .fr-offb { display: block; margin: 22px auto 0; min-height: 44px; padding: 0 12px; font-size: 14px; color: var(--dim); }
-.fr-ph { text-align: center; }
-.fr-big { display: block; width: 56px; height: 56px; border-radius: 50%; margin: 0 auto; box-shadow: 0 0 22px color-mix(in srgb, var(--c) 45%, transparent); }
-.fr-ph h3 { font-size: 20px; font-weight: 700; margin-top: 12px; }
+.fr-ban { position: relative; display: flex; align-items: center; gap: 14px; padding: 6px 0 16px; }
+.fr-ban::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 45%, transparent), transparent); }
+.fr-av { width: 54px; height: 54px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 800; color: #0b0b0d; background: var(--c); box-shadow: 0 0 22px color-mix(in srgb, var(--c) 40%, transparent); }
+.fr-bt { min-width: 0; }
+.fr-bt b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-bt small { display: block; font-size: 12px; color: var(--dim); margin-top: 2px; }
+.fr-vs { margin-top: 12px; padding: 12px 14px; }
+.fr-vsh { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--dim); }
+.fr-vsh i { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c); }
+.fr-vsh i.is-me { background: var(--me-c); }
+.fr-vsh em { font-style: normal; text-transform: none; font-weight: 500; }
+.fr-vsh span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-vsb { display: grid; gap: 10px; margin-top: 10px; }
+.fr-vsr { display: grid; grid-template-columns: 34px minmax(0, 1fr) 34px; align-items: center; gap: 8px; }
+.fr-vsr > b { font-size: 13px; font-weight: 600; color: var(--dim); }
+.fr-vsr > b:last-child { text-align: right; }
+.fr-vsr > b.is-win { color: var(--ink); font-weight: 800; }
+.fr-vsm span { display: block; text-align: center; font-size: 11px; color: var(--dim); margin-bottom: 4px; }
+.fr-vst { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.fr-vst i { display: flex; height: 4px; border-radius: 4px; background: var(--card2); overflow: hidden; }
+.fr-vst i.is-me { justify-content: flex-end; }
+.fr-vst u { display: block; height: 100%; border-radius: inherit; background: var(--c); }
+.fr-vst i.is-me u { background: var(--me-c); }
 .fr-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
 .fr-stats div { background: var(--card2); border-radius: 14px; padding: 10px 6px; text-align: center; }
 .fr-stats b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
@@ -3089,10 +3109,34 @@ function frAddCode(code) {
 /* A FRIEND'S PAGE: their streak, this week and their best, the last four
    weeks a day a tile, and the meals they share, each one Save away */
 function frPage(p) {
-  var col = frCol(p.ac), b = el('<div class="fr-pg"><div class="fr-ph"><span class="fr-big"></span><h3></h3></div><div class="fr-stats fu-num"><div><b></b><small>day streak</small></div><div><b></b><small>this week</small></div><div><b></b><small>best streak</small></div></div><div class="fu-card fr-mo"><div class="fr-mol"><span>Last four weeks</span><span class="fu-num" id="frMoN"></span></div><div class="fr-grid" aria-hidden="true"></div></div></div>');
-  $('.fr-big', b).style.background = col; b.style.setProperty('--c', col);
-  $('h3', b).textContent = p.n;
+  /* LIFT'S BANNER: their colour as a disc with their initial in it, the
+     name beside it, one line under that, a hairline in their colour */
+  var col = frCol(p.ac), b = el('<div class="fr-pg"><div class="fr-ban"><span class="fr-av"></span><div class="fr-bt"><b></b><small class="fu-num"></small></div></div><div class="fr-stats fu-num"><div><b></b><small>day streak</small></div><div><b></b><small>this week</small></div><div><b></b><small>best streak</small></div></div><div class="fu-card fr-mo"><div class="fr-mol"><span>Last 4 weeks</span><span id="frMoN" class="fu-num"></span></div><div class="fr-grid" aria-hidden="true"></div></div></div>');
+  b.style.setProperty('--c', col);
+  $('.fr-av', b).textContent = ((p.n || '').trim()[0] || '?').toUpperCase();
+  $('.fr-bt b', b).textContent = p.n;
+  /* how TODAY went, which nothing else on the page says: the streak is
+     already the first figure under it */
+  var tdS = p.w[(today().getDay() + 6) % 7];
+  $('.fr-bt small', b).textContent = tdS === 2 ? 'On target today' : tdS === 3 ? 'Over today' : tdS === 1 ? 'Logged today' : 'Not logged today';
   var st = $$('.fr-stats b', b); st[0].textContent = p.st; st[1].textContent = p.score + '/7'; st[2].textContent = Math.max(p.bs, p.st);
+  /* YOU AGAINST THEM, on the three figures the board ranks by: a bar each
+     way from the middle, the one in front lit */
+  var me = frPeople().filter(function (x) { return x.me; })[0];
+  if (me) {
+    var vs = el('<div class="fu-card fr-vs"><div class="fr-vsh"><i class="is-me"></i>You<em>vs</em><i></i><span></span></div><div class="fr-vsb"></div></div>');
+    vs.style.setProperty('--me-c', frCol(me.ac)); $('.fr-vsh span', vs).textContent = p.n;
+    [['This week', me.score, p.score], ['Day streak', me.st, p.st], ['Best streak', Math.max(me.bs, me.st), Math.max(p.bs, p.st)]].forEach(function (q) {
+      var a = +q[1] || 0, t = +q[2] || 0, mx = Math.max(a, t) || 1;
+      var rw = el('<div class="fr-vsr"><b class="fu-num"></b><div class="fr-vsm"><span></span><div class="fr-vst"><i class="is-me"><u></u></i><i><u></u></i></div></div><b class="fu-num"></b></div>');
+      var bs = $$('b', rw); bs[0].textContent = a; bs[1].textContent = t;
+      if (a > t) bs[0].classList.add('is-win'); else if (t > a) bs[1].classList.add('is-win');
+      $('.fr-vsm span', rw).textContent = q[0];
+      var us = $$('u', rw); us[0].style.width = (a / mx * 100).toFixed(1) + '%'; us[1].style.width = (t / mx * 100).toFixed(1) + '%';
+      $('.fr-vsb', vs).appendChild(rw);
+    });
+    b.appendChild(vs);
+  }
   var mon = addDays(fuMonday(today()), -21), g = $('.fr-grid', b), on = 0, n = 0, t = today();
   for (var i = 0; i < 28; i++) {
     var dd = addDays(mon, i), k = ymd(dd), s = dd > t ? -1 : (p.d[k] || 0);
