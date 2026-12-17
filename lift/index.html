@@ -421,7 +421,9 @@ svg { display: block; }
    wide all the time, so Start keeps the row. */
 .lf-food { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; height: 46px; min-width: 46px; padding: 0 15px; border-radius: 999px;
   background: var(--card2); color: var(--ink); font-weight: 600; font-size: 14px; transition: transform .15s var(--ease); }
-.lf-gorow.is-solo .lf-food { flex: 1 1 auto; }
+/* ALONE ON ITS ROW (a choice day or a rest day has no Start) it stays the same small pill at the right, never a bar across the card */
+.lf-gorow.is-solo { justify-content: flex-end; margin-top: 12px; }
+.lf-gorow.is-solo .lf-food { flex: 0 0 auto; }
 .lf-food:active { transform: scale(.96); }
 .lf-food svg { width: 16px; height: 16px; fill: currentColor; flex: 0 0 auto; }
 .lf-food > span { display: inline-block; max-width: 0; margin-left: 0; opacity: 0; overflow: hidden; white-space: nowrap;
