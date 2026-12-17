@@ -126,8 +126,17 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const q1 = await fp.evaluate(() => { const s = document.querySelector('.lf-sheet.lf-cya'); return s ? { t: s.querySelector('h2').textContent, b: [...s.querySelectorAll('.lf-cya-q button')].map((b) => [b.textContent, Math.round(b.getBoundingClientRect().height)]) } : null; });
     ok('an existing phone is asked male or female a moment after opening, with Female, Male and Skip, each at least 44 high', !!q1 && q1.t === 'Are you male or female?' && q1.b.map((x) => x[0]).join() === 'Female,Male,Skip' && q1.b.every((x) => x[1] >= 44), q1);
     await fp.click('.lf-cya-q [data-s="f"]'); await fp.waitForTimeout(800);
-    const q2 = await fp.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.lf-cya')].pop(); return s ? { t: s.querySelector('h2').textContent, li: s.querySelectorAll('.lf-cya-l li').length, on: !!s.querySelector('#lfCyOn'), no: !!s.querySelector('#lfCyNo'), date: !!s.querySelector('#lfCyStart') } : null; });
-    ok('Female goes straight on to what cycle tracking does, five things, with the last period, Turn on and Not now right there', !!q2 && q2.t === 'Track your cycle' && q2.li === 5 && q2.on && q2.no && q2.date, q2);
+    const pgOf = () => fp.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.lf-cya')].pop(), tr = s && s.querySelector('.lf-cya-tr'), ps = s ? [...s.querySelectorAll('.lf-cya-p')] : []; return s ? { t: s.querySelector('h2').textContent, li: s.querySelectorAll('.lf-cya-l li').length, tf: tr.style.transform || '', inert: ps.map((x) => !!x.inert), next: !!s.querySelector('#lfCyNext'), on: !!s.querySelector('#lfCyOn'), date: !!s.querySelector('#lfCyStart'), sw: document.documentElement.scrollWidth } : null; });
+    const q2 = await pgOf();
+    ok('Female goes on to a first page of what cycle tracking does, five things and a Next arrow, with the dates page put away', !!q2 && q2.t === 'Track your cycle' && q2.li === 5 && q2.next && q2.inert.join() === 'false,true' && q2.sw <= 390, q2);
+    await fp.click('#lfCyNext'); await fp.waitForTimeout(500);
+    const q3 = await pgOf();
+    ok('Next slides to the dates page, with the last period, Turn on, and the first page put away', q3 && /-50%/.test(q3.tf) && q3.inert.join() === 'true,false' && q3.date && q3.on, q3);
+    await fp.mouse.move(120, 600); await fp.mouse.down(); await fp.mouse.move(320, 605, { steps: 8 }); await fp.mouse.up(); await fp.waitForTimeout(500);
+    const q4 = await pgOf();
+    await fp.mouse.move(320, 600); await fp.mouse.down(); await fp.mouse.move(110, 605, { steps: 8 }); await fp.mouse.up(); await fp.waitForTimeout(500);
+    const q5 = await pgOf();
+    ok('a swipe right goes back, and a swipe left goes on again', q4 && /\(0%\)/.test(q4.tf) && q5 && /-50%/.test(q5.tf), [q4 && q4.tf, q5 && q5.tf]);
     await fp.fill('#lfCyStart', '2026-10-20'); await fp.click('#lfCyOn'); await fp.waitForTimeout(700);
     const s1 = await st(fp), gone = await sheetT(fp);
     ok('Turn on switches it on there and then, keeps the period given, and the sheet goes', s1.sex === 'f' && s1.cyAsk === 1 && s1.cy && s1.cy.on === 1 && Object.keys(s1.cy.d).length === 5 && gone === '', { sex: s1.sex, ask: s1.cyAsk, cy: s1.cy, gone });
@@ -146,7 +155,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await k.c.close();
     const fo = await openC({ sex: 'f' }), fop = fo.page;
     ok('a phone already set to Female, with tracking off, skips the question and goes straight to Track your cycle', (await sheetT(fop)) === 'Track your cycle');
-    await fop.click('#lfCyNo'); await fop.waitForTimeout(600);
+    await fop.click('#lfCyNext'); await fop.waitForTimeout(500); await fop.click('#lfCyNo'); await fop.waitForTimeout(600);
     const sn = await st(fop);
     ok('Not now leaves it off and is not asked again', sn.cyAsk === 1 && !(sn.cy && sn.cy.on) && (await sheetT(fop)) === '');
     await fo.c.close();
