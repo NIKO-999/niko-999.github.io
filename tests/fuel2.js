@@ -785,12 +785,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     {
       /* YOUR OWN ROW: no line under your name, and a press changes it */
       const was = await A.page.evaluate(() => FRS.name), line = await A.page.locator('#frBoard .fr-row.is-me small').count();
+      /* your row opens YOUR page as a friend sees it: no you-vs, no Remove, and Edit profile */
       await A.page.click('#frBoard .fr-row.is-me'); await settle(A.page);
-      await A.page.fill('#frNameIn', 'Renamed'); await A.page.click('#frNameGo'); await settle(A.page);
+      const asFr = { vs: await A.page.locator('#frPage .fr-vs').count(), rm: await A.page.locator('#frPage #frRemove').count(), ed: await A.page.locator('#frPage #frEditMe').count() };
+      await A.page.click('#frEditMe'); await settle(A.page);
+      await A.page.fill('#frNameIn', 'Renamed'); await A.page.click('#frNameGo'); await A.page.waitForTimeout(700);
+      const back = await txt(A.page, '#frPage .fr-bt b');
+      await A.page.click('#frPage .fu-x'); await settle(A.page);
       const nm = await txt(A.page, '#frBoard .fr-row.is-me b'), st = await A.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')).name);
-      await A.page.click('#frBoard .fr-row.is-me'); await settle(A.page);
-      await A.page.fill('#frNameIn', was); await A.page.press('#frNameIn', 'Enter'); await settle(A.page);
-      ok('your own row has no line under it, and pressing it changes your name', line === 0 && nm === 'Renamed' && st === 'Renamed' && (await A.page.evaluate(() => FRS.name)) === was, { line, nm, st });
+      await A.page.evaluate((w) => { FRS.name = w; frSave(); fuRender(); }, was); await settle(A.page);
+      ok('your own row opens your page as friends see it, and Edit profile changes your name and brings you back to it', line === 0 && asFr.vs === 0 && asFr.rm === 0 && asFr.ed === 1 && back === 'Renamed' && nm === 'Renamed' && st === 'Renamed', { line, asFr, back, nm, st });
     }
     /* SHARING A MEAL: a switch on Your meals, and only its name and three figures go */
     await A.page.click('.fu-bar [data-v="you"]'); await settle(A.page);
@@ -918,18 +922,20 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
        one pressed is what friends see; a mark not earned falls to the highest */
     await page.evaluate(() => { FRS.on = true; FRS.code = 'ABCDEFGH'; FRS.key = 'a'.repeat(32); FRS.name = 'Me'; frSave(); frNameSheet(); });
     await page.waitForTimeout(500);
-    const cards = await page.$$eval('#frPlace .fr-cd', (x) => x.map((y) => y.dataset.m + (y.classList.contains('is-pick') ? '*' : '')).join());
+    const picker = await page.locator('#frPlace').count();
     /* WHAT YOUR PAGE SHOWS is yours to pick: the year by default, or 30 days */
     const calY = await page.evaluate(() => ({ seg: document.querySelectorAll('#frNameSh .fr-yv button').length, mo: document.querySelectorAll('#frNameSh .fr-yrm i').length }));
     await page.click('#frNameSh .fr-yv [data-v="m"]'); await page.waitForTimeout(150);
     const calM = await page.evaluate(() => ({ sq: document.querySelectorAll('#frNameSh .fr-30 i:not(.x)').length, yr: document.querySelectorAll('#frNameSh .fr-yrm').length }));
-    await page.click('#frPlace .fr-cd[data-m="45"]'); await page.click('#frNameGo'); await page.waitForTimeout(300);
+    await page.click('#frNameGo'); await page.waitForTimeout(300);
     const yvSent = await page.evaluate(() => { const b = frBody(); const p = frMe(); p.me = 0; p.code = 'SAMSAMSA'; p.n = 'Sam'; p.yv = 'm'; p.w = frWeek(p.d); p.score = 0; p.logged = 0; frPage(p); const own = document.querySelectorAll('#frPage .fr-yv').length, sq = document.querySelectorAll('#frPage .fr-30 i:not(.x)').length; return { yv: b.yv, own, sq }; });
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     ok('your page shows the year or the last 30 days, your pick, sent as yv, and a friend sees it with no switch', calY.seg === 2 && calY.mo === 12 * 31 && calM.sq === 30 && calM.yr === 0 && yvSent.yv === 'm' && yvSent.own === 0 && yvSent.sq === 30, { calY, calM, yvSent });
-    const placed = await page.evaluate(() => [FRS.sc, frBody().sc, frShowMark(500, 120), frShowMark(0, 10)].join());
+    /* THE CARD IS THE STREAK YOU ARE ON: 349 reads 349, a Solar mythic, until 400 */
+    const live = await page.evaluate(() => { const p = frMe(); p.me = 0; p.code = 'SAMSAMSA'; p.n = 'Sam'; p.st = 349; p.bs = 349; p.w = frWeek(p.d); p.score = 0; frPage(p); const cs = document.querySelectorAll('#frCard'), c = cs[cs.length - 1]; const r = { n: c && c.querySelector('b').textContent, r: c && c.querySelector('small').textContent }; return r; });
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await page.evaluate(() => { FRS.on = false; frSave(); });
-    ok('the profile sheet shows every card earned, the highest placed, and the one pressed is what friends are sent', cards === '100*,75,60,45,30,15' && placed === '45,45,100,0', { cards, placed });
+    ok('no card to pick: the card is the streak you are on, in the colours of its hundred', picker === 0 && live.n === '349' && live.r === 'Mythic · Solar', { picker, live });
     /* THE YEAR AS PROOF: a bit a day, read back to the same days, and drawn */
     const yr = await page.evaluate(() => { const bits = frYearBits(), back = frYearDays(bits, Date.now()), want = Object.keys(S.log).filter((k) => fuLogged(k) && k >= ymd(addDays(today(), -370))).sort(); return { len: bits.length, same: JSON.stringify(Object.keys(back).sort()) === JSON.stringify(want), n: want.length, el: (function () { const me = frMe(); me.yv = 'y'; return frYearEl(me); })().querySelectorAll('.fr-yrm i.on').length }; });
     ok('a year of tracked days goes as 64 characters, comes back as the same days, and the grid lights each one', yr.len <= 72 && yr.same && yr.n === 120 && yr.el === 120, yr);
