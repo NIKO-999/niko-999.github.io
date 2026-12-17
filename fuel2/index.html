@@ -1420,7 +1420,14 @@ function fuSheet(o) {
     } };
   stack.push(api);
   scrim.addEventListener('click', function () { api.close(); });
-  if (!swap) requestAnimationFrame(function () { requestAnimationFrame(function () { scrim.classList.add('is-up'); sh.classList.add('is-up'); }); });
+  /* ONE STYLE READ, NOT TWO FRAMES: the sheet has to be styled at the
+     foot before it is told to rise, or there is no transition to run. Two
+     rAFs bought that by waiting, so every sheet sat in the document, off
+     screen, for two frames after the press; reading its computed transform
+     makes the browser style it now, and the rise starts in the next frame.
+     A style read, not a layout one, so a page still being filled after
+     this returns is not laid out twice */
+  if (!swap) { getComputedStyle(sh).transform; getComputedStyle(scrim).opacity; scrim.classList.add('is-up'); sh.classList.add('is-up'); }
   else setTimeout(function () { sh.classList.remove('is-now'); scrim.classList.remove('is-now'); }, 260);
   return api;
 }
@@ -1454,7 +1461,7 @@ function fuAsk(title, text, yes, onYes) {
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Escape') return;
   if (scanApi) { e.preventDefault(); scanApi.close(); return; }
-  if (stack.length) { e.preventDefault(); stack[stack.length - 1].close(); }
+  if (stack.length) { e.preventDefault(); var t = stack[stack.length - 1]; if (t.back) t.back(); else t.close(); }
 });
 function fuSeg(opts, cur, onPick, cls) {
   var s = el('<div class="' + (cls || 'fu-seg') + '"></div>');
@@ -1839,7 +1846,8 @@ function fuCelebrate(m, view) {
   if ($('#fuCelGo', o)) $('#fuCelGo', o).addEventListener('click', shut);
   o.addEventListener('click', function (e) { if (e.target === o) shut(); });
   document.body.appendChild(o);
-  requestAnimationFrame(function () { requestAnimationFrame(function () { o.classList.add('is-up'); }); });
+  /* styled at rest first, so the fade has somewhere to start: fuSheet's reason */
+  getComputedStyle(o).opacity; o.classList.add('is-up');
 }
 function fuStreakCard(k) {
   /* a bar a day, filled when the day landed on target: the week reads at a
@@ -1896,7 +1904,7 @@ function fuMacRing(p, c, f, cls) {
   return '<div class="' + (cls || 'fu-fr') + '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51" fill="none" stroke="var(--card2)" stroke-width="9"/>' + arcs + '</svg><div><b class="fu-num">' + fuE(kc(p, c, f)) + '</b><small>' + fuEU() + '</small></div></div>';
 }
 var mealListOpen = null;
-function fuMealList(m, k) {
+function fuMealList(m, k, top) {
   var b = el('<div id="fuDayBody"></div>'), fw = el('<div class="fu-mlft"></div>'), sh, first = true;
   var editing = false, picked = {};
   function paint() {
@@ -1946,13 +1954,20 @@ function fuMealList(m, k) {
           if (!editing) {
             /* the swipe is wired first, so the tap that ends a drag is
                eaten before anything else on the row hears it */
-            r = fuEntRow(x, k);
+            /* A HAND-OFF, NOT A CLOSE AND AN OPEN: the food page is already
+               up when the day page goes, and its way out comes back here,
+               to the same day and the same place in it, rather than to
+               Today. The day page used to slide down while the food rose
+               through it, and Today showed between the two */
+            r = fuEntRow(x, k, function () {
+              var kk = k, top = sh.body.scrollTop;
+              fuSwap(sh, function () { return fuFoodSheet(x.fd, { meal: x.m, day: kk, entry: x, back: function () { return fuMealList(m, kk, top); } }); });
+            });
             fuSwipe(r, function () {
               var d = fuDayW(k), i = d.e.indexOf(x); if (i < 0) return;
               d.e.splice(i, 1); fuTidy(k); fuSave(); fuRender();
               fuToast('Removed ' + x.fd.n, function () { fuDayW(k).e.splice(i, 0, x); fuSave(); fuRender(); });
             });
-            r.addEventListener('click', function () { sh.close(); }, true);
           } else {
             var em = fuEntMac(x);
             r = el('<button type="button" class="fu-row fu-ent fu-pick" role="checkbox"><span class="fu-ck" aria-hidden="true">' + IC.check + '</span><div class="fu-t"><b></b><small class="fu-num"></small></div><div class="fu-k fu-num"></div></button>');
@@ -1971,7 +1986,7 @@ function fuMealList(m, k) {
         go.textContent = list.length ? 'Log more' : 'Log food';
         if (mm[0] === m[0]) go.id = 'fuMlMore';
         go.setAttribute('aria-label', (list.length ? 'Log more ' : 'Log ') + mm[1].toLowerCase());
-        go.addEventListener('click', function () { sh.close(); fuAddSheet(mm[0], k); });
+        go.addEventListener('click', function () { fuSwap(sh, function () { return fuAddSheet(mm[0], k); }); });
         card.appendChild(go);
       }
       b.appendChild(card);
@@ -1997,7 +2012,9 @@ function fuMealList(m, k) {
   sh.foot.hidden = true;
   mealListOpen = paint;
   /* opened at the meal you pressed, unless that is the first anyway */
-  if (first && m[0] !== 'b') { first = false; var fc = $('.fu-dm.is-focus', b); if (fc) sh.body.scrollTop = Math.max(0, fc.offsetTop - 12); }
+  /* or, coming back from a food it opened, where it was left */
+  if (top != null) { first = false; sh.body.scrollTop = top; }
+  else if (first && m[0] !== 'b') { first = false; var fc = $('.fu-dm.is-focus', b); if (fc) sh.body.scrollTop = Math.max(0, fc.offsetTop - 12); }
   return sh;
 }
 /* COPY IN: the same meal on a day that had it, as new entries, with a way
@@ -2064,13 +2081,13 @@ function fuSwipe(row, take) {
   row.addEventListener('pointerup', end); row.addEventListener('pointercancel', end);
   row.addEventListener('click', function (ev) { if (mv > 8) { ev.stopImmediatePropagation(); ev.preventDefault(); dx = 0; mv = 0; } }, true);
 }
-function fuEntRow(x, k) {
+function fuEntRow(x, k, onPick) {
   var m = fuEntMac(x);
   var r = el('<button type="button" class="fu-row fu-ent" data-id="' + esc(x.id) + '"><div class="fu-t"><b></b><small class="fu-num"></small></div><div class="fu-k fu-num"></div></button>');
   $('b', r).textContent = x.fd.n;
   $('small', r).textContent = [x.fd.br, fuAmt(x)].filter(Boolean).join(' · ');
   $('.fu-k', r).textContent = fuE(kc(m.p, m.c, m.f));
-  r.addEventListener('click', function () { fuFoodSheet(x.fd, { meal: x.m, day: k, entry: x }); });
+  r.addEventListener('click', function () { if (onPick) onPick(x); else fuFoodSheet(x.fd, { meal: x.m, day: k, entry: x }); });
   return r;
 }
 
@@ -2107,7 +2124,9 @@ function fuWaterSheet(k) {
     b.appendChild(row);
   }
   paint();
+  /* returned, so a hand-off from the add page glides to this height rather than dropping to it in a frame */
   sh = fuSheet({ title: 'Water', body: b, id: 'fuWaterSheet' });
+  return sh;
 }
 
 /* ═══════════ ADDING FOOD ═══════════ */
@@ -2315,6 +2334,7 @@ function fuFoodSheet(fd, o) {
     else q = ent.q;
   }
   var b = el('<div id="fuFoodBody"></div>'), sh;
+  function leave() { if (o.back) fuSwap(sh, o.back); else sh.close(); }
   /* THE FOOD IS THE TITLE AND THE BRAND IS ALL THAT SITS UNDER IT. The
      barcode and the per-100 g figures were a third line of small type
      repeating what the four figures below already say for the amount you
@@ -2392,7 +2412,7 @@ function fuFoodSheet(fd, o) {
     var del = el('<button type="button" class="fu-btn is-bad" id="fuFoodDel" style="width:auto;padding:0 20px">Delete</button>');
     del.addEventListener('click', function () {
       var d = fuDayW(k), i = d.e.indexOf(ent); if (i < 0) return;
-      d.e.splice(i, 1); fuTidy(k); fuSave(); sh.close(); fuRender();
+      d.e.splice(i, 1); fuTidy(k); fuSave(); leave(); fuRender();
       fuToast('Deleted ' + fd.n, function () { fuDayW(k).e.splice(i, 0, ent); fuSave(); fuRender(); });
     });
     foot.unshift(del);
@@ -2403,13 +2423,18 @@ function fuFoodSheet(fd, o) {
     var d = fuDayW(k), put = [];
     if (ent) { var i = d.e.indexOf(ent); if (i >= 0) d.e[i] = x; else d.e.push(x); }
     else days.forEach(function (dk, n) { var y = n ? Object.assign({}, x, { id: fuId() }) : x; fuDayW(dk).e.push(y); put.push([dk, y]); });
-    fuRemember(fd); fuSave(); sh.close(); if (o.after) o.after(); fuRender();
+    fuRemember(fd); fuSave(); leave(); if (o.after) o.after(); fuRender();
     if (!ent) fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase() + (put.length > 1 ? ' on ' + put.length + ' days' : ''), function () { put.forEach(function (pr) { var dd = fuDayW(pr[0]), i2 = dd.e.indexOf(pr[1]); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(pr[0]); }); fuSave(); fuRender(); });
   });
   paint();
   sh = fuSheet({ title: ent ? 'Edit food' : 'Add food', body: b, foot: foot.length ? foot : null, id: 'fuFood', page: true });
-  var hd = $('.fu-sh-hd', sh.el), bk = el('<button type="button" class="fu-hbk" aria-label="Close">' + IC.x + '</button>');
-  bk.addEventListener('click', function () { sh.close(); });
+  /* opened from a day page, every way out goes back to it: Save, Delete,
+     the arrow and Escape. The arrow says so, where an X would say the
+     whole thing is about to shut */
+  var hd = $('.fu-sh-hd', sh.el), bk = el('<button type="button" class="fu-hbk"></button>');
+  bk.innerHTML = o.back ? IC.left : IC.x; bk.setAttribute('aria-label', o.back ? 'Back' : 'Close');
+  bk.addEventListener('click', leave);
+  if (o.back) sh.back = leave;
   hd.removeChild($('.fu-x', hd)); hd.insertBefore(bk, hd.firstChild); hd.appendChild(go); hd.classList.add('is-bar');
   return sh;
 }
@@ -3073,7 +3098,7 @@ function fuGotCode(code, meal, k, after) {
     var s = fuSheet({ title: '', body: b, foot: foot, id: 'fuNone' });
     fuSwapNext = false;
     s.el.setAttribute('aria-label', 'No match');
-    own.addEventListener('click', function () { s.close(); fuOwnSheet(meal, k, code); });
+    own.addEventListener('click', function () { fuSwap(s, function () { return fuOwnSheet(meal, k, code); }); });
     after();
   }).catch(function () { after(); fuToast('Could not reach the food database'); });
 }
@@ -4452,8 +4477,9 @@ function frNameSheet(done) {
   function save() {
     var v = (inp.value || '').trim().slice(0, 24); if (!v) { inp.focus(); return; }
     if (v !== FRS.name || yv !== FRS.yv) { FRS.name = v; FRS.yv = yv; frSave(); frPushSoon(); fuRender(); }
-    sh.close();
-    if (done) setTimeout(done, 260);
+    /* back to your page as a hand-off: it used to slide all the way down to
+       the board, wait, and slide your page back up, two slides for one press */
+    if (done) fuSwap(sh, done); else sh.close();
   }
   go.addEventListener('click', save);
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } });
@@ -4573,7 +4599,7 @@ function frPage(p) {
   if (p.me) {
     /* what your friends see, and the one way to change it */
     $('#frEditMe', acts).addEventListener('click', function () {
-      fuSwap(sh, function () { return frNameSheet(function () { var q = frPeople().filter(function (x) { return x.me; })[0]; if (q) frPage(q); }); });
+      fuSwap(sh, function () { return frNameSheet(function () { var q = frPeople().filter(function (x) { return x.me; })[0]; return q ? frPage(q) : null; }); });
     });
     return sh;
   }

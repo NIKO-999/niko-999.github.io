@@ -89,6 +89,18 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
      record is read after any pending write has landed */
   const store = (page) => page.evaluate((k) => { if (window.fuSaveNow && window.fuSaveT) fuSaveNow(); return JSON.parse(localStorage.getItem(k) || 'null'); }, KEY);
   const settle = (page) => page.waitForTimeout(420);
+  /* EVERY FRAME OF A HAND-OFF, from the press: each sheet's offset from its
+     rest and its height, and how many of three points down the screen land
+     on no sheet, which is Today showing through (the message over a sheet
+     is not a gap) */
+  const frames = (page) => page.evaluate(() => { window.__fr = []; (function f() { if (!window.__fr) return;
+    const sh = [...document.querySelectorAll('.fu-sheet')].map((s) => ({ id: s.id, y: Math.round(new DOMMatrixReadOnly(getComputedStyle(s).transform).m42), h: Math.round(s.getBoundingClientRect().height) }));
+    const bare = [40, 200, 420].filter((y) => { const e = document.elementFromPoint(195, y); return !e || !e.closest('.fu-sheet, #fuToast'); }).length;
+    window.__fr.push({ sh, bare }); requestAnimationFrame(f); })(); });
+  const framesEnd = (page) => page.evaluate(() => { const r = window.__fr; window.__fr = null; return r; });
+  /* a page handed to a page: no frame has a sheet off its rest, or a gap */
+  const handFaults = (L) => L.filter((x) => x.bare || x.sh.some((s) => Math.abs(s.y) > 1));
+  const sheetIds = (L) => [...new Set([].concat(...L.map((x) => x.sh.map((s) => s.id))))];
   const txt = async (page, sel) => ((await page.textContent(sel)) || '').trim();
   const today = (page) => page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
 
@@ -145,8 +157,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await openEnt(page, 'l'); await settle(page);
     await page.click('#fuFoodDel'); await settle(page);
     ok('a deleted entry is gone from the day', (await nOf(page, 'l')) === 0);
+    /* opened from the day page, Delete goes back to it rather than to Today */
+    ok('and the day page it was opened from is back up, without it', await page.locator('#fuMealList').count() === 1 && await page.locator('#fuFood').count() === 0 && await page.locator('#fuMealList [data-ml="l"] .fu-ent').count() === 0);
     await page.click('#fuToast button'); await settle(page);
-    ok('and Undo puts it back', (await nOf(page, 'l')) === 1);
+    ok('and Undo puts it back', (await nOf(page, 'l')) === 1 && await page.locator('#fuMealList [data-ml="l"] .fu-ent').count() === 1);
+    await page.keyboard.press('Escape'); await settle(page);
 
     /* ── water: a bottle, then undo ── */
     const w0 = ((await store(page)).log[td].w || []).length;
@@ -204,14 +219,31 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   }
   {
     const { c, page } = await ctx();
-    await page.click('[data-meal="d"] .fu-add'); await settle(page);
+    {
+      /* A SHEET MOVES IN THE FIRST FRAME AFTER THE PRESS: it is styled at
+         the foot and told to rise in one go, rather than sitting in the
+         page off screen for two frames first. Counted in frames, so a slow
+         machine cannot pass or fail it */
+      await page.evaluate(() => { window.__op = []; document.addEventListener('click', () => { (function f() { const s = document.querySelector('.fu-sheet'); if (s) window.__op.push(Math.round(new DOMMatrixReadOnly(getComputedStyle(s).transform).m42) - Math.round(s.getBoundingClientRect().height)); if (window.__op.length < 6) requestAnimationFrame(f); })(); }, { capture: true, once: true }); });
+      await page.click('[data-meal="d"] .fu-add'); await page.waitForTimeout(200);
+      const op = await page.evaluate(() => window.__op), held = op.findIndex((d) => d < -1);
+      ok('a sheet starts to rise in the first frame after the press, not the third', held >= 0 && held <= 1, op);
+    }
+    await settle(page);
     {
       /* PAGES FOR WHAT IS A SCREEN: logging food, a meal's list, macros,
          saving a meal, the You screens. A yes-or-no stays a sheet */
       const full = (id) => page.evaluate((id) => { const s = document.getElementById(id); if (!s) return false; const r = s.getBoundingClientRect(); return s.classList.contains('is-page') && r.top < 1 && Math.abs(r.height - innerHeight) < 2; }, id);
       const add = await full('fuAdd');
       const tiles = await page.$$eval('#fuAdd .fu-tiles button span', (s) => s.map((x) => x.textContent).join('|'));
-      await page.click('#fuAddWater'); await settle(page); const water = await page.locator('#fuWaterSheet').count();
+      await frames(page); await page.click('#fuAddWater'); await settle(page); const water = await page.locator('#fuWaterSheet').count();
+      {
+        /* the add page gives way to the short water sheet as one glide from
+           its own height, not a drop of half the screen in a frame */
+        const L = (await framesEnd(page)).map((x) => x.sh.find((s) => s.id === 'fuWaterSheet')).filter(Boolean), hs = L.map((s) => s.h);
+        const drop = Math.max(0, ...hs.slice(1).map((h, i) => hs[i] - h));
+        ok('Water from the add page glides from the page\'s height down to its own', hs.length > 3 && hs[0] > 700 && hs[hs.length - 1] < 400 && drop < 200 && L.every((s) => Math.abs(s.y) <= 1), { first: hs[0], last: hs[hs.length - 1], drop });
+      }
       await page.evaluate(() => fuCloseAll()); await settle(page); await page.click('[data-meal="d"] .fu-add'); await settle(page);
       await page.click('#fuAddCopy'); await settle(page); const copy = await page.locator('#fuCopy').count();
       ok('logging food opens on four tiles: barcode, quick add, copy past and water, each going where it says', tiles === 'Barcode scan|Quick add|Copy past|Water' && water === 1 && copy === 1, { tiles, water, copy });
@@ -245,13 +277,15 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuMealList .is-focus .fu-ent'); await settle(page);
     ok('opened again it is on 1 g with 250', await page.$eval('#fuSvs', (x) => x.options[x.selectedIndex].text) === '1 g' && await page.inputValue('#fuQty') === '250');
     await page.keyboard.press('Escape'); await settle(page);
+    ok('Escape on a food opened from the day page goes back to the day page', await page.locator('#fuMealList').count() === 1 && await page.locator('#fuFood').count() === 0);
+    await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page);
     await page.click('#fuUnits [data-u="g"] button[data-v="oz"]'); await settle(page);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     await openEnt(page, 'd'); await settle(page);
     ok('in ounces the same food offers 1 oz, and 250 g opens as 8.8', await page.$eval('#fuSvs', (x) => x.options[x.selectedIndex].text) === '1 oz' && await page.inputValue('#fuQty') === '8.8');
-    await page.keyboard.press('Escape'); await settle(page);
+    await page.evaluate(() => fuCloseAll()); await settle(page);
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page); await page.click('#fuUnits [data-u="g"] button[data-v="g"]'); await page.keyboard.press('Escape'); await settle(page); await page.click('.fu-bar [data-v="today"]'); await settle(page);
 
     /* your own food, with a serving weight, is weighable next time */
@@ -477,7 +511,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
     await page.fill('#fuScanIn', '0012345678905'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
     ok('a product not sold in Australia or NZ is refused, and says why', await page.locator('#fuNone').count() === 1 && /No match/.test(await txt(page, '#fuNone h3')) && /not in our food database/.test(await txt(page, '#fuNone')));
-    await page.click('#fuNoneOwn'); await settle(page);
+    await frames(page); await page.click('#fuNoneOwn'); await settle(page);
+    {
+      /* Enter macros takes over from No match in place and grows to a page:
+         it used to slide down while the form rose, two shades crossing */
+      const L = await framesEnd(page), ids = sheetIds(L), own = L.map((x) => x.sh.find((s) => s.id === 'fuOwn')).filter(Boolean);
+      const two = L.filter((x) => x.sh.length > 1).length, moved = L.filter((x) => x.sh.some((s) => Math.abs(s.y) > 1)).length;
+      ok('Enter macros takes the No match sheet\'s place and grows from its height, nothing sliding', ids.join() === 'fuNone,fuOwn' && two === 0 && moved === 0 && own.length > 3 && own[0].h < 400 && own[own.length - 1].h > 800, { ids, two, moved, first: own[0], last: own[own.length - 1] });
+    }
     await page.fill('#fuOwnN', 'Crackers from the label'); await page.fill('#fuOwnp', '8'); await page.fill('#fuOwnc', '70'); await page.fill('#fuOwnf', '10');
     ok('entering it yourself is saved with the barcode', await page.getAttribute('#fuOwnSave', 'aria-checked') === 'true');
     await page.click('#fuOwnGo'); await settle(page);
@@ -681,7 +722,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     {
       /* a logged meal reads as its first food, how many more, and its energy:
          no macros on the card, and an empty meal says so */
-      await page.evaluate(() => { var d = S.log[tk()]; d.e.push({ id: 'z2', m: 's', fd: { n: 'Apple', per: { g: 0, p: 0, c: 20, f: 0 } }, sm: 1, q: 1 }, { id: 'z3', m: 's', fd: { n: 'Pear', per: { g: 0, p: 0, c: 20, f: 0 } }, sm: 1, q: 1 }); fuSave(); fuRender(); });
+      await page.evaluate(() => { var d = S.log[tk()]; d.e.push({ id: 'z2', m: 's', fd: { n: 'Apple', per: { g: 0, p: 0, c: 20, f: 0 }, sv: [{ n: '1 serving', m: 1 }] }, sm: 1, q: 1, sn: '1 serving' }, { id: 'z3', m: 's', fd: { n: 'Pear', per: { g: 0, p: 0, c: 20, f: 0 }, sv: [{ n: '1 serving', m: 1 }] }, sm: 1, q: 1, sn: '1 serving' }); fuSave(); fuRender(); });
       await page.waitForTimeout(300);
       const card = await page.$eval('[data-meal="s"]', (c) => ({ foods: c.querySelector('.fu-mfoods').textContent, k: c.querySelector('.fu-mk').textContent, mac: /\bP\s?\d/.test(c.textContent), rows: c.querySelectorAll('.fu-ent').length }));
       const empty = await txt(page, '[data-meal="b"] .fu-mmac');
@@ -693,6 +734,39 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         const dp = await page.evaluate(() => { const s = document.querySelector('#fuMealList'), bd = s.querySelector('.fu-sh-bd'), f = s.querySelector('.fu-dm.is-focus'), r = f.getBoundingClientRect(), br = bd.getBoundingClientRect();
           return { title: s.querySelector('#fuDayName').textContent, ring: !!s.querySelector('.fu-dsum .fu-fr svg'), meals: [...s.querySelectorAll('.fu-dm')].map((x) => x.dataset.ml).join(''), focus: f.dataset.ml, inView: r.top >= br.top - 1 && r.top < br.bottom - 40, foot: s.querySelector('.fu-sh-ft').hidden }; });
         ok('pressing a meal opens the whole day on its own page, scrolled to that meal', dp.title === 'Today' && dp.ring && dp.meals === 'blds' && dp.focus === 's' && dp.inView && dp.foot, dp);
+      }
+      {
+        /* A FOOD ON THE DAY PAGE IS A HAND-OFF, AND IT COMES BACK. The day
+           page used to slide down while the food rose through it, Today
+           showing between, and Save, Delete or the way out landed on Today.
+           Every frame of each press is read: no sheet off its rest, no gap */
+        /* a day long enough to scroll, so where it was left means something */
+        await page.evaluate(() => { fuCloseAll(); for (let i = 0; i < 8; i++) S.log[tk()].e.push({ id: 'zb' + i, m: 'b', fd: { n: 'Egg ' + i, per: { g: 0, p: 6, c: 0, f: 5 }, sv: [{ n: '1 serving', m: 1 }] }, sm: 1, q: 1, sn: '1 serving' }); fuSave(); fuRender(); }); await settle(page);
+        await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
+        const bd = '#fuMealList .fu-sh-bd', top0 = await page.$eval(bd, (x) => x.scrollTop);
+        /* a build that lands on Today has to fail by name, not time out on the next press */
+        const reList = async () => { if (!await page.$('#fuMealList')) { await page.evaluate(() => fuCloseAll()); await settle(page); await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450); } };
+        await frames(page); await page.click('#fuMealList .is-focus .fu-ent >> nth=1'); await settle(page);
+        const open = await framesEnd(page), bk = await page.getAttribute('#fuFood .fu-hbk', 'aria-label');
+        ok('a food pressed on the day page opens in its place: nothing slides and Today never shows', sheetIds(open).join() === 'fuMealList,fuFood' && !handFaults(open).length && bk === 'Back', { ids: sheetIds(open), bad: handFaults(open).slice(0, 3), bk });
+        await page.fill('#fuQty', '2');
+        await frames(page); await page.click('#fuFoodGo'); await settle(page);
+        const save = await framesEnd(page), top1 = await page.$eval(bd, (x) => x.scrollTop).catch(() => null), q = await page.evaluate(() => fuDayOf(tk()).e.find((x) => x.id === 'z2').q);
+        ok('Save goes back to the day page as a hand-off, where it was left, with the change in it', sheetIds(save).join() === 'fuFood,fuMealList' && !handFaults(save).length && top0 > 0 && top1 === top0 && q === 2, { ids: sheetIds(save), bad: handFaults(save).slice(0, 3), top0, top1, q });
+        await reList(); await page.click('#fuMealList .is-focus .fu-ent >> nth=2'); await settle(page);
+        await frames(page); await page.click('#fuFoodDel'); await settle(page);
+        const del = await framesEnd(page), left = await page.$$eval('#fuMealList .is-focus .fu-ent b', (b) => b.map((x) => x.textContent).join());
+        await page.click('#fuToast button'); await settle(page); await reList();
+        const undone = await page.$$eval('#fuMealList .is-focus .fu-ent b', (b) => b.map((x) => x.textContent).join());
+        ok('Delete goes back to the day page the same way, without the food, and Undo draws it back in', sheetIds(del).join() === 'fuFood,fuMealList' && !handFaults(del).length && left === 'Toast,Apple' && undone === 'Toast,Apple,Pear', { ids: sheetIds(del), bad: handFaults(del).slice(0, 3), left, undone });
+        await reList(); await page.click('#fuMealList .is-focus .fu-ent >> nth=0'); await settle(page);
+        await frames(page); await page.click('#fuFood .fu-hbk'); await settle(page);
+        const back = await framesEnd(page); await reList();
+        await frames(page); await page.click('#fuMlMore'); await settle(page);
+        const more = await framesEnd(page);
+        ok('the way back from a food, and Log more, are hand-offs too', sheetIds(back).join() === 'fuFood,fuMealList' && !handFaults(back).length && sheetIds(more).join() === 'fuMealList,fuAdd' && !handFaults(more).length, { back: [sheetIds(back), handFaults(back).slice(0, 3)], more: [sheetIds(more), handFaults(more).slice(0, 3)] });
+        await page.evaluate(() => { fuCloseAll(); const d = S.log[tk()]; d.e = d.e.filter((x) => !/^zb/.test(x.id)); d.e.find((x) => x.id === 'z2').q = 1; fuSave(); fuRender(); document.getElementById('fuToast').classList.remove('is-up'); }); await settle(page);
+        await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
       }
       await page.keyboard.press('Escape'); await page.waitForTimeout(400);
       await page.evaluate(() => { var d = S.log[tk()]; d.e = d.e.filter((x) => x.id !== 'z2' && x.id !== 'z3'); fuSave(); fuRender(); });
@@ -827,8 +901,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const myMeals = { bar: await A.page.locator('#frPage #frMeals').count(), sub: await txt(A.page, '#frPage #frMeals small') };
       ok('your own page carries your meals bar, as friends see it', myMeals.bar === 1 && /meal|None shared/.test(myMeals.sub), myMeals);
       await A.page.click('#frEditMe'); await settle(A.page);
-      await A.page.fill('#frNameIn', 'Renamed'); await A.page.click('#frNameGo'); await A.page.waitForTimeout(700);
+      await A.page.fill('#frNameIn', 'Renamed'); await frames(A.page); await A.page.click('#frNameGo'); await A.page.waitForTimeout(700);
       const back = await txt(A.page, '#frPage .fr-bt b');
+      {
+        /* Save hands back to your page in place: it used to slide all the
+           way down to the board, wait, and slide your page back up */
+        const L = await framesEnd(A.page);
+        ok('Save on your profile is one hand-off back to your page: nothing slides, the board never shows', sheetIds(L).join() === 'frNameSh,frPage' && !handFaults(L).length, { ids: sheetIds(L), bad: handFaults(L).slice(0, 3) });
+      }
       await A.page.click('#frPage .fu-x'); await settle(A.page);
       const nm = await txt(A.page, '#frBoard .fr-row.is-me b'), st = await A.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')).name);
       await A.page.evaluate((w) => { FRS.name = w; frSave(); fuRender(); }, was); await settle(A.page);
