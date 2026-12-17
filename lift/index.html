@@ -8606,7 +8606,7 @@ function lfRoutinePicker() {
     item(r.n, (r.fixed ? DOW_LONG[r.dow] + ' · ' : '') + (r.sp || (r.ex.length + ' exercises')), cur && cur.id === r.id, function () { S.pick = { d: ymd(today()), id: r.id }; lfSetRest(false); s.close(true); lfRender(); });
   });
   if (S.tdy && S.tdy.d === ymd(today())) item(S.tdy.rt.n, S.tdy.rt.sp, cur && cur.id === 'tdy', function () { S.pick = { d: ymd(today()), id: 'tdy' }; lfSetRest(false); s.close(true); lfRender(); });
-  item('Paste a workout', 'Just for today. Your program stays where it is', false, function () { s.close(true); lfPasteSheet(); });
+  item('Workout for the day', 'Paste one in. Your program stays where it is', false, function () { s.close(true); lfPasteSheet(); });
   item('Log a class', 'Pilates, HIIT, yoga and more. Logged, not tracked', false, function () { s.close(true); lfActSheet(); });
   item('Empty workout', 'Add exercises as you go', false, function () { s.close(true); lfStart(null); });
   item('New routine', 'A named list of exercises you repeat', false, function () { s.close(true); lfRoutineForm(null); });
@@ -8615,7 +8615,7 @@ function lfRoutinePicker() {
 function lfPasteSheet() {
   var b = el('<div><label class="lf-flab" for="lfPaT">Your workout</label><textarea class="lf-field" id="lfPaT" rows="7" placeholder="Arms and shoulders&#10;Lateral raise 4x12&#10;Cable curl 3x10&#10;Rope pushdown 3x12" style="resize:none;height:170px"></textarea></div>');
   var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfPaGo">Use for today</button>');
-  var sh = lfSheet({ title: 'Paste a workout', body: b, foot: [go] });
+  var sh = lfSheet({ title: 'Workout for the day', body: b, foot: [go] });
   if (navigator.clipboard && navigator.clipboard.readText) {
     var pb = el('<button type="button" class="lf-btn is-full" id="lfPaClip" style="margin-top:10px">Paste from clipboard</button>');
     pb.addEventListener('click', function () { navigator.clipboard.readText().then(function (t) { $('#lfPaT', b).value = t || ''; }, function () {}); });
@@ -9589,7 +9589,7 @@ function lfRenderLib() {
     ['lfNewSplit', 'Create split', '#7ff0b4', '<path d="M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18 14l.8 2.200L21 17l-2.200.8L18 20l-.8-2.200L15 17l2.200-.8z"/>', function () { lfSplitForm(null); }]];
   if (!newU && !window.__lfInline && lfProgVisible().length) QA.unshift(['lfSplitOpen', 'Your split', '#9ad0ff', lfPgIc(lfProg().ic), lfSplitSheet, lfProg().n]);
   /* LOG A CLASS sits with the other things you do: Pilates, HIIT, yoga are logged here, not tracked */
-  QA.push(['lfPasteOpen', 'Paste a workout', '#ffd28a', '<rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5V3.5h5v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/>', function () { lfPasteSheet(); }]);
+  QA.push(['lfPasteOpen', 'Workout for the day', '#ffd28a', '<rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5V3.5h5v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/>', function () { lfPasteSheet(); }]);
   QA.push(['lfActOpen', 'Log a class', '#ff9ec4', '<path d="M12 5.5a2 2 0 1 0 0-.01M6 21l3-6 3 2 3-2 3 6M8 11l4-2.5 4 2.5"/>', function () { lfActSheet(); }]);
   if (!newU) QA.push(['lfProgMg', 'Manage splits', '#f08ad6', '<rect x="5" y="4" width="14" height="16" rx="2.500"/><path d="M9 9h6M9 13h6M9 17h3"/>', lfProgManage]);
   if (LF_WGT && LF_WGT.healthReadAuth && lfCaps.health) QA.push(['lfHealthQa', 'Apple Health', '#ff7a8a', HK_IC.heart, lfHealthSheet]);

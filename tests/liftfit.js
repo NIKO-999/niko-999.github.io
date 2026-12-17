@@ -211,7 +211,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1500);
     const was = (await page.textContent('#lfPick')).trim();
     await page.click('#lfPick'); await page.waitForTimeout(600);
-    await page.locator('.lf-li', { hasText: 'Paste a workout' }).click(); await page.waitForTimeout(600);
+    await page.locator('.lf-li', { hasText: 'Workout for the day' }).click(); await page.waitForTimeout(600);
     await page.fill('#lfPaT', 'Arms & shoulders\nLateral raise 4x12\nCable curl 3x10-12\nRope pushdown 3x12');
     await page.click('#lfPaGo'); await page.waitForTimeout(800);
     const now = (await page.textContent('#lfPick')).trim();
