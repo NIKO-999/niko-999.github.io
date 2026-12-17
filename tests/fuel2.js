@@ -583,11 +583,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the policy names every door out: Open Food Facts, the pairing code, and the 60 days', /Open Food Facts/.test(ptxt) && /pairing code/.test(ptxt) && /60 days/.test(ptxt) && /Food lookups online/.test(ptxt), ptxt.length);
     await pp.close();
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
-    /* the macro colours are read as type on a white card, so they are held to 4.5:1 there */
+    /* the macros are read as TYPE on a white card, as the figures on a food
+       row, and water as its own colour: each held to 4.5:1 there. A
+       color-mix comes back as color(srgb 0..1), so both forms are read */
     const ratios = await page.evaluate(() => {
-      const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+      const rgb = (c) => { const f = c.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/); return f ? [f[1], f[2], f[3]].map((v) => +v * 255) : c.match(/[\d.]+/g).map(Number).slice(0, 3); };
+      const lum = (c) => { const m = rgb(c).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
       const card = getComputedStyle(document.querySelector('.fu-card')).backgroundColor;
-      return ['--mp', '--mc', '--mf', '--mw'].map((t) => { const d = document.createElement('i'); d.style.color = 'var(' + t + ')'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); const a = lum(c), b = lum(card); return Math.round((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) * 100) / 100; });
+      const host = document.createElement('div'); host.className = 'fu-pfc'; host.innerHTML = '<span class="p">P</span><span class="c">C</span><span class="f">F</span><i style="color:var(--mw)">W</i>'; document.querySelector('.fu-card').appendChild(host);
+      const out = Array.from(host.children).map((d) => { const a = lum(getComputedStyle(d).color), b = lum(card); return Math.round((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) * 100) / 100; });
+      host.remove(); return out;
     });
     ok('the macro and water colours clear 4.5:1 on a white card', ratios.every((r) => r >= 4.5), ratios);
     ok('nothing threw', errors.length === 0, errors);
