@@ -1600,7 +1600,7 @@ function fuRenderToday() {
   var eq = $('.fu-eq', sum);
   if (tg) {
     eq.appendChild(el('<div><span>Goal</span><b>' + fuE(tg.k - tg.burn) + '</b></div>'));
-    if (tg.burn) eq.appendChild(el('<div class="is-lift" id="fuLiftLine"><span style="display:flex;gap:5px;align-items:center">' + IC.dumb.replace('fu-ic', 'fu-ic" style="width:13px;height:13px') + 'Training</span><b>+' + fuE(tg.burn) + '</b></div>'));
+    if (tg.burn) eq.appendChild(el('<div class="is-lift" id="fuLiftLine"><span>Training</span><b>+' + fuE(tg.burn) + '</b></div>'));
     eq.appendChild(el('<div><span>Eaten</span><b>' + fuE(t.k) + '</b></div>'));
     eq.appendChild(el('<div class="is-left"><span>' + (left >= 0 ? 'Left' : 'Over') + '</span><b>' + fuE(Math.abs(left)) + '</b></div>'));
   } else {
