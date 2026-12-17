@@ -524,6 +524,18 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-inrow .fu-in { max-width: 120px; text-align: right; }
 .fu-inrow .fu-in.is-name { max-width: none; text-align: right; font-weight: 500; }
 .fu-calc { text-align: center; padding: 4px 0 0; }
+/* THE LABEL, read: one row above the figures, the button that takes the
+   photo and, once read, what the label itself said the energy was, so the
+   figures under it can be checked against the panel in your hand. */
+.fu-lbl { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; margin: 0 0 12px; background: var(--card); border-radius: 14px; font-size: 15px; font-weight: 600; text-align: left; }
+.fu-lbl .fu-ic { width: 22px; height: 22px; color: var(--log-ink); flex: none; }
+.fu-lbl span { flex: 1; }
+.fu-lbl small { color: var(--dim); font-weight: 500; font-size: 13px; }
+.fu-lbl.is-busy { pointer-events: none; }
+.fu-lbl.is-busy .fu-ic { display: none; }
+.fu-lbl .fu-spin { display: none; }
+.fu-lbl.is-busy .fu-spin { display: inline-block; }
+.fu-lbl-said { margin: -6px 0 10px; text-align: center; color: var(--dim); font-size: 13px; }
 .fu-calc b { font-size: 32px; font-weight: 700; letter-spacing: -.03em; }
 .fu-calc small { display: block; color: var(--dim); font-size: 13px; margin-top: 2px; }
 @media (max-height: 600px) { .fu-calc b { font-size: 26px; } .fu-calc small { margin-top: 0; } #fuOwn .fu-sh-bd { padding-bottom: 6px; } }
@@ -1010,6 +1022,7 @@ var IC = {
   pen: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>',
   flame: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 3c1 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1.2-3.4 2.3-4.6.2 1.6 1 2.4 2 2.4C11.6 8 10.8 5.8 12 3z"/></svg>',
   bell: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
+  label: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7.5h8M8 11h8M8 14h5M8 17h6"/></svg>',
   bolt: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z" stroke-linejoin="round"/></svg>',
   scale: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9.5a4 4 0 0 1 6 0l-2 2.5"/></svg>',
   /* the meals, by what is on the plate: a cup, a burger, a bowl, a biscuit */
@@ -2401,10 +2414,338 @@ function fuFoodSheet(fd, o) {
   return sh;
 }
 
+/* ═══════════ THE NUTRITION LABEL ═══════════
+   A photo of the panel on the back, read ON THE PHONE by the iPhone's own
+   text recognition (the App Store app's native half: nothing is sent
+   anywhere), handed back as lines of text with where each one sat, and
+   turned into protein, carbs and fat per 100 g here.
+
+   An Australian panel has two columns, per serve and per 100 g, and a row
+   can come back as one line ("Protein 8.2 g 4.1 g") or as three separate
+   pieces at one height. So a row is everything at the height of its label,
+   right of it, and the column is the figure nearest the "per 100 g"
+   heading; with no heading, the right-hand of two figures, which is where
+   that column sits on every Australian panel. A per-serve figure alone is
+   scaled by the serving size. Energy is read only to be shown beside the
+   figures, so they can be checked against the panel in your hand. */
+function fuLabelNorm(t) {
+  t = String(t).replace(/\((?:energy|calories) from fat[^)]*\)/gi, ' ');
+  t = t.replace(/(\d)[ \u00a0\u202f](\d{3})(?=\s*(?:kj|kcal|k[\])|lI1])(?![a-z]))/gi, '$1$2');
+  t = t.replace(/(\d),(\d{3})(?=\s*(?:kj|kcal|cal)\b)/gi, '$1$2');
+  /* OCR's usual slips inside a figure: O for 0, l or I for 1, S for 5, and
+     the J of kJ read as a bracket or a bar */
+  t = t.replace(/(^|[\s(\/:=])([^\s()\/:=]+)/g, function (all, pre, tok) {
+    var m = tok.match(/^([OolIS\d][OolIS\d.,]*)(gms?|grams?|g|kj|k[\])|lI1]|mg|ml|kcal|cal|%)?([.,;:]?)$/i);
+    if (!m || !/\d/.test(m[1])) return all;
+    var u = m[2] || '';
+    if (/^k[\])|lI1]$/i.test(u)) u = 'kJ';
+    return pre + m[1].replace(/[Oo]/g, '0').replace(/[lI]/g, '1').replace(/S/g, '5') + u + m[3];
+  });
+  return t;
+}
+function fuLabelNums(t) {
+  var out = [], re = /(<\s*|less\s+than\s*)?(\d+(?:[.,]\d+)?)\s*(kj|kcal|cal|mg|μg|ug|mcg|grams?|gms?|g|ml|%)?(?![a-z])/gi, m;
+  while ((m = re.exec(t))) {
+    var v = parseFloat(m[2].replace(',', '.')); if (!isFinite(v)) continue;
+    var u = (m[3] || '').toLowerCase();
+    if (/^(grams?|gms?)$/.test(u)) u = 'g';
+    if (u === 'μg' || u === 'mcg') u = 'ug';
+    out.push({ v: m[1] ? v / 2 : v, u: u, raw: m[2], at: (m.index + m[0].length / 2) / Math.max(1, t.length) });
+  }
+  return out;
+}
+function fuLabelParse(lines) {
+  var L = [], raw = [];
+  var hs = (Array.isArray(lines) ? lines : []).map(function (l) { return l && +l.h; }).filter(function (h) { return h > 0; }).sort(function (a, b) { return a - b; });
+  var medH = hs.length ? hs[hs.length >> 1] : 0.02;
+  (Array.isArray(lines) ? lines : []).forEach(function (l) {
+    if (!l || typeof l.t !== 'string' || !isFinite(l.x) || !isFinite(l.y)) return;
+    raw.push({ t: fuLabelNorm(l.t).replace(/\b(fat|carbohydrates?)\s*,\s+(total)\b/gi, '$1 $2'), x: +l.x, y: +l.y, w: isFinite(l.w) && l.w > 0 ? +l.w : 0.2, h: isFinite(l.h) && l.h > 0 ? +l.h : 0.02 });
+  });
+  raw.sort(function (a, b) { return a.y - b.y; });
+  /* a "linear" panel (several nutrients to a line, comma between) is cut
+     into one piece per nutrient. Vision wraps it across lines, so the lines
+     of one strip are joined first: a nutrient left at the end of one line
+     takes its figure from the start of the next */
+  var SEP = /(?:[,;]\s+|:\s+(?=(?:energy|protein|fat|carb|total)\b))(?![^()]*\))/i;
+  function lin(o) { return o.t.split(SEP).length >= 3 && /\d\s*(g|mg)\b/i.test(o.t); }
+  var NN = /(protein|\bfat|carb|energy|sugar|sodium|salt|calorie)[^,;:]{0,30}?\d+(?:[.,]\d+)?\s*(g|mg|kj|kcal)\b/i;
+  var used = [], blocks = [];
+  function ok(j, k) { var a = raw[j], b = raw[k]; return a && !used[j] && Math.abs(a.y - b.y) < Math.max(a.h, b.h) * 2.2 && Math.abs(a.x - b.x) < 0.08 && (lin(a) || NN.test(a.t)); }
+  raw.forEach(function (o, i) {
+    if (used[i] || !lin(o)) return;
+    var B = [i], j;
+    for (j = i - 1; ok(j, B[0]); j--) B.unshift(j);
+    for (j = i + 1; ok(j, B[B.length - 1]); j++) B.push(j);
+    B.forEach(function (j) { used[j] = 1; });
+    blocks[B[0]] = B;
+  });
+  raw.forEach(function (o, i) {
+    var B = blocks[i];
+    if (B) {
+      var txt = '', st = [];
+      B.forEach(function (j) { st.push(txt.length); txt += raw[j].t + ' '; });
+      var f = txt.search(/energy|protein|\bfat|carb|calorie|kilojoule/i), head = f < 0 ? '' : txt.slice(0, f);
+      var i100 = head.search(/per\s*100\s*(g|ml)/i), iSv = head.search(/per\s*(serv|portion|bar|pack|piece|slice|scoop|bottle|can)/i);
+      var ord = i100 >= 0 && iSv >= 0 ? (i100 < iSv ? '100first' : 'svfirst') : i100 >= 0 ? '100only' : iSv >= 0 ? 'svonly' : null;
+      var at = 0;
+      txt.split(SEP).forEach(function (p) {
+        var a = txt.indexOf(p, at); at = a + p.length; p = p.trim(); if (!p) return;
+        var k = 0; while (k + 1 < B.length && st[k + 1] <= a) k++;
+        var o2 = raw[B[k]], n = Math.max(1, o2.t.length);
+        L.push({ t: p, x: o2.x + o2.w * Math.min(1, (a - st[k]) / n), y: o2.y, w: o2.w * Math.min(1, p.length / n), h: o2.h, seg: 1, ord: ord });
+      });
+      return;
+    }
+    if (used[i]) return;
+    if (o.h > 1.6 * medH) {
+      /* tiny print: Vision ran two table rows into one observation, so it is
+         two rows tall. Cut before a sub-row ("- saturated") or before a
+         nutrient that follows a figure, and stack the pieces */
+      var cuts = [0], re = /\s(?=[-\u2013\u2022]\s*[a-z])|\s(?=(?:total\s+)?(?:energy|protein|fat|carbohydrate|carbs?|sugars?|saturated|dietary|fib(?:re|er)|sodium|salt)\b)/gi, mm;
+      while ((mm = re.exec(o.t))) if (/\d\s*(?:g|mg|kj|kcal|cal|ml)?\)?$/i.test(o.t.slice(cuts[cuts.length - 1], mm.index)) || /^\s[-\u2013\u2022]/.test(o.t.slice(mm.index, mm.index + 2))) cuts.push(mm.index + 1);
+      if (cuts.length < 2) { L.push(o); return; }
+      var ps = cuts.map(function (c, i) { return o.t.slice(c, cuts[i + 1]).trim(); }), mx = Math.max.apply(null, ps.map(function (p) { return p.length; }));
+      ps.forEach(function (p, i) { L.push({ t: p, x: o.x, y: o.y + i * o.h / ps.length, w: o.w * p.length / mx, h: o.h / ps.length }); });
+    } else L.push(o);
+  });
+  /* a label broken over two lines in a narrow column ("Carbo-" / "hydrate")
+     is one label, sitting between its two lines */
+  L.forEach(function (l) {
+    if (l.gone || !/[a-z]-$/i.test(l.t.trim())) return;
+    var n = L.filter(function (o) { return o !== l && !o.gone && Math.abs(o.x - l.x) < 0.03 && o.y > l.y && o.y - l.y < 2.5 * l.h && /^[a-z]/i.test(o.t); }).sort(function (a, b) { return a.y - b.y; })[0];
+    if (n) { l.t = l.t.trim().slice(0, -1) + n.t.trim(); l.y = (l.y + n.y) / 2; l.w = Math.max(l.w, n.w); n.gone = 1; }
+  });
+  L = L.filter(function (l) { return !l.gone; });
+  L.forEach(function (l) { l.lo = l.t.toLowerCase(); l.yc = l.y + l.h / 2; });
+  var NUT = /protein|\bfat|carb|energy|sugar|fib(re|er)|sodium|salt|calorie/;
+  var H100 = [], HSv = [], sq = 0, usStyle = false;
+  L.forEach(function (l) {
+    if (/nutrition facts|% ?daily value|\bdv\b/.test(l.lo)) usStyle = true;
+    var m100 = l.lo.match(/100\s*(g|gm|gms|grams?|ml|mls)\b/);
+    if (m100 && !/serving size|servings|\bnet\b|nett|contents|made (with|using|from)|\bof\b/.test(l.lo) && !NUT.test(l.lo)) {
+      var left = l.lo.replace(/avg|average|quantity|qty|per|pour|pro|je|typical|values?|amount|pack(et)?s?|bars?|slices?|scoops?|bottles?|biscuits?|pieces?|cups?|cans?|nutrition|information|facts|declaration|portion|serv\w*|100\s*\w+|\d+\s*\w*|[^a-z ]/g, ' ');
+      if (!/[a-z]{4,}/.test(left)) l.head = 1, H100.push({ x: l.x + l.w * ((m100.index + m100[0].length / 2) / l.t.length), y: l.yc, l: l });
+    }
+    var ms = l.lo.match(/per\s*(serv\w*|portion|bar|scoop|slice|piece|biscuit|pack(et)?|cup|bottle|can)\b/);
+    if (ms && !/servings? per|serving size|servings per/.test(l.lo) && !NUT.test(l.lo)) l.head = 1, HSv.push({ x: l.x + l.w * ((ms.index + ms[0].length / 2) / l.t.length), y: l.yc, l: l });
+    if (!sq && /serving size|serve size|serving:|portion size|^\s*serv\.? size/.test(l.lo)) {
+      var g = function (s) { return fuLabelNums(s).filter(function (n) { return (n.u === 'g' || n.u === 'ml') && n.v > 0 && n.v <= 1000; }); };
+      var ns = g(l.t);
+      if (!ns.length) L.forEach(function (o) { if (o !== l && Math.abs(o.yc - l.yc) < Math.max(l.h * 0.7, 0.012) && o.x > l.x) ns = ns.concat(g(o.t)); });
+      if (ns.length) sq = ns[ns.length - 1].v;
+    }
+  });
+  if (!sq) HSv.forEach(function (h) { var m = h.l.lo.match(/\((\d+(?:[.,]\d+)?)\s*(g|gm|ml)\b/); if (m && !sq) sq = parseFloat(m[1].replace(',', '.')); });
+  function nearestAbove(H, yc) {
+    var a = H.filter(function (h) { return h.y < yc + 0.005; }).sort(function (p, q) { return q.y - p.y; })[0];
+    return a || null;
+  }
+  var LAB = /^[^a-z0-9]*((total\s+)?(energy|protein|fat|carb\w*|sugars?|sodium|salt|dietary|fib(re|er))|saturated|trans)\b/;
+  /* rows bow round a tub, so no straight line through the headings says where
+     a row's figures sit. The energy row says it: its kJ cells can only be
+     its own. Each column's drop from the label is read off that row */
+  var CAL = [], calX = null;
+  var eLabs = L.filter(function (l) { return !l.seg && !/\d/.test(l.t) && /^[^a-z0-9]*(total\s+)?energy\b/.test(l.lo); });
+  if (eLabs.length === 1) {
+    var el = eLabs[0];
+    L.forEach(function (o) {
+      var ox = o.x + o.w / 2, d = o.yc - el.yc;
+      if (o.seg || o.head || o.x <= el.x + el.w || !/^\s*\d[\d.,]*\s*kj\b/.test(o.lo) || /[a-z]{4,}/.test(o.lo) || Math.abs(d) > 0.05) return;
+      var same = CAL.filter(function (c) { return Math.abs(c.x - ox) < 0.05; })[0];
+      if (!same) CAL.push({ x: ox, d: d }); else if (Math.abs(d) < Math.abs(same.d)) same.d = d;
+    });
+    calX = el.x;
+  }
+  function row1(lab, kind) {
+    /* a second panel in frame (the other face of a multipack): this row ends
+       where the next panel's own label starts */
+    var xStop = 2, lc = lab.x + lab.w / 2;
+    if (!lab.seg) L.forEach(function (o) { if (o !== lab && !o.seg && o.x > lab.x + lab.w && o.x < xStop && LAB.test(o.lo) && Math.abs(o.yc - lab.yc) < 0.03) xStop = o.x; });
+    var inP = function (h) { return h.x > lab.x && h.x < xStop; };
+    var h100 = nearestAbove(H100.filter(inP), lab.yc), hsv = nearestAbove(HSv.filter(inP), lab.yc);
+    if (!h100 && H100.length === 1 && !hsv) h100 = H100[0];
+    var c100 = h100 ? h100.x : null, cSv = hsv ? hsv.x : null, slope = 0;
+    /* the per-serve heading that goes with this per-100 g one is the one on
+       its printed line, not a wrapped third line of a %DI heading below it */
+    if (h100 && hsv) { var pair = HSv.filter(function (h) { return h.y < lab.yc + 0.005; }).sort(function (p, q) { return Math.abs(p.y - h100.y) - Math.abs(q.y - h100.y); })[0]; if (pair) hsv = pair; }
+    if (h100 && hsv && h100.l !== hsv.l && Math.abs(h100.x - hsv.x) > 0.1) { slope = (h100.y - hsv.y) / (h100.x - hsv.x); if (Math.abs(slope) > 0.1) slope = 0; }
+    var lxc = lab.x + lab.w / 2, tol = Math.max(lab.h * 0.65, 0.012), toks = [], eu = 'kJ';
+    var lt = lab.t.replace(/per\s*100\s*(g|gm|ml)\w*|\/\s*100\s*(g|ml)\w*/gi, ' ');
+    var mw = lt.toLowerCase().match(/^[^a-z0-9]*[a-z][a-z ,.()\-]*[a-z.)]/), cut = mw ? mw[0].length : 0;
+    fuLabelNums(lt.slice(cut)).forEach(function (n) { toks.push({ v: n.v, u: n.u, raw: n.raw, x: lab.x + lab.w * ((cut + n.at * (lt.length - cut)) / lt.length) }); });
+    var unitWord = lt.slice(0, cut).toLowerCase();
+    if (!lab.seg) L.forEach(function (o) {
+      if (o === lab || o.seg || o.head || o.x >= xStop) return;
+      var ox = o.x + o.w / 2;
+      if (ox < lab.x + lab.w * (cut / Math.max(1, lt.length)) - 0.01) return;
+      var cc = calX !== null && Math.abs(lab.x - calX) < 0.05 && CAL.filter(function (c) { return Math.abs(c.x - ox) < 0.06; })[0];
+      if (Math.abs(o.yc - (lab.yc + (cc ? cc.d : slope * (ox - lxc)))) > tol) return;
+      if (/[a-z]{4,}/.test(o.lo.replace(/kcal|kj|cal|less\s+than|grams?/g, '')) && !/^\s*[<\d]/.test(o.lo)) return;
+      fuLabelNums(o.t).forEach(function (n) { toks.push({ v: n.v, u: n.u, raw: n.raw, x: o.x + o.w * n.at }); });
+    });
+    toks = toks.filter(function (n) {
+      if (n.u === '%') return false;
+      if (kind === 'e') return n.u !== 'g' && n.u !== 'mg' && n.u !== 'ml' && n.u !== 'ug';
+      return n.u !== 'mg' && n.u !== 'ug' && n.u !== 'kj' && n.u !== 'kcal' && n.u !== 'cal' && n.u !== 'ml';
+    });
+    if (kind !== 'e') {
+      /* "8.2g" read as "8.29": the g taken for a 9, beside figures that kept theirs */
+      if (toks.some(function (n) { return n.u === 'g'; })) toks.forEach(function (n) { if (!n.u && n.raw.length > 1 && /9$/.test(n.raw)) { n.v = parseFloat(n.raw.slice(0, -1).replace(',', '.')); n.u = 'g'; } });
+      toks = toks.filter(function (n) { return n.v <= 100; });
+    } else {
+      var kj = toks.filter(function (n) { return n.u === 'kj'; });
+      if (kj.length) toks = kj;
+      else {
+        var cal = (/cal/.test(unitWord) && !/kj|kilojoule/.test(unitWord)) || toks.some(function (n) { return n.u === 'kcal' || n.u === 'cal'; }) || (!/kj|kilojoule/.test(unitWord) && usStyle);
+        toks = toks.map(function (n) { return { v: cal ? n.v * 4.184 : n.v, u: 'kj', x: n.x }; });
+        if (cal) eu = 'kcal';
+      }
+    }
+    if (!toks.length) return null;
+    toks.sort(function (a, b) { return a.x - b.x; });
+    var pick, basis, other = null;
+    /* a linear strip's own heading says which of "a / b" is per 100 g */
+    if (lab.seg && lab.ord) {
+      var fst = lab.ord !== 'svfirst';
+      pick = fst ? toks[0] : toks[toks.length - 1]; basis = lab.ord === 'svonly' ? 'sv' : '100';
+      other = toks.length > 1 && basis === '100' ? (fst ? toks[toks.length - 1] : toks[0]) : null;
+      return { v: pick.v, eu: eu, basis: basis, other: other ? other.v : null, dist: 1, n: toks.length, y: lab.y };
+    }
+    function near(c) { return toks.slice().sort(function (a, b) { return Math.abs(a.x - c) - Math.abs(b.x - c); })[0]; }
+    if (c100 !== null && toks.length > 1) { pick = near(c100); basis = '100'; other = cSv !== null ? near(cSv) : toks.filter(function (n) { return n !== pick; })[0]; if (other === pick) other = null; }
+    else if (c100 !== null) {
+      pick = toks[0];
+      if (cSv !== null) basis = Math.abs(pick.x - cSv) < Math.abs(pick.x - c100) ? 'sv' : '100';
+      /* the per-serve column is the one LEFT of per 100 g on every panel that
+         has both; a lone figure off to the right is still per 100 g */
+      else basis = sq && pick.x < c100 - 0.12 ? 'sv' : '100';
+    }
+    else if (cSv !== null) {
+      if (toks.length > 1 && sq) { pick = near(cSv); basis = 'sv'; }
+      else if (toks.length > 1) { pick = toks[toks.length - 1]; basis = '100'; other = toks[0]; }
+      /* no per-100 g heading anywhere on the photo: a per-serving panel */
+      else { pick = toks[0]; basis = !H100.length || Math.abs(pick.x - cSv) < 0.12 ? 'sv' : '100'; }
+    }
+    else if (toks.length > 1) { pick = toks[toks.length - 1]; basis = '100'; other = toks[0]; }
+    else { pick = toks[0]; basis = usStyle ? 'sv' : '100'; }
+    return { v: pick.v, eu: eu, basis: basis, other: other ? other.v : null, px: pick.x, ox: other ? other.x : null, bare: c100 === null && cSv === null, dist: c100 !== null && basis === '100' ? Math.abs(pick.x - c100) : 1, n: toks.length, y: lab.y, lx: lab.x };
+  }
+  /* the reference table under a US panel ("Total Fat Less than 65g 80g")
+     is a daily allowance, never this food */
+  var foot = L.filter(function (l) { return /calorie diet|daily values? (are|is) based|calories a day/.test(l.lo); }).map(function (l) { return l.y; }).sort()[0];
+  var anchor = null;
+  function row(re, not, kind) {
+    var cands = L.filter(function (l) { return re.test(l.lo) && !(not && not.test(l.lo)) && !(foot !== undefined && l.y > foot); });
+    var got = cands.map(function (l) { return row1(l, kind); }).filter(Boolean);
+    if (!got.length) return null;
+    /* a table row (two figures, under the per-100 g heading) over a claim or
+       an icon with one */
+    /* two panels in frame: every row from the panel the energy row came from */
+    var same = function (r) { return anchor === null || Math.abs(r.lx - anchor) < 0.1 ? 1 : 0; };
+    got.sort(function (a, b) { return (b.n > 1) - (a.n > 1) || same(b) - same(a) || Math.round(a.dist * 50) - Math.round(b.dist * 50) || a.y - b.y; });
+    if (anchor === null) anchor = got[0].lx;
+    return got[0];
+  }
+  var R = {
+    e: row(/^[^a-z0-9]*(total\s+)?(energy|kilojoules?|calories)\b/, /from fat|calories a day|calorie diet/, 'e'),
+    p: row(/^[^a-z0-9]*(total\s+)?protein\b/),
+    f: row(/^[^a-z0-9]*(total\s+)?fat\b/, /saturat|trans\b|poly|mono|from fat|fat free|^\s*-/),
+    c: row(/^[^a-z0-9]*(total\s+)?(carbohydrates?|carbs?)\b/, /sugar|fib(re|er)/)
+  };
+  /* an older layout: "Fat" on its own line, then "- total" and "- saturated" */
+  if (!R.f) {
+    var fl = L.filter(function (l) { return /^[^a-z0-9]*fat[^a-z0-9]*$/.test(l.lo); })[0];
+    var tl = fl && L.filter(function (l) { return /^[^a-z0-9]*total\b/.test(l.lo) && l.y > fl.y && l.y - fl.y < 0.08; })[0];
+    if (tl) R.f = row1(tl);
+  }
+  if (!sq && R.e && R.e.basis === '100' && R.e.other && R.e.v > 0) { var s2 = Math.round(100 * R.e.other / R.e.v); if (s2 > 0 && s2 <= 1000) sq = s2; }
+  /* no headings in frame, and a row down to one figure (glare took the other):
+     it is in whichever column the two-figure rows put their other figure */
+  var two = ['e', 'p', 'c', 'f'].map(function (k) { return R[k]; }).filter(function (r) { return r && r.n > 1 && r.ox !== null; });
+  if (two.length) {
+    var med = function (a) { a = a.slice().sort(function (p, q) { return p - q; }); return a[a.length >> 1]; };
+    var xP = med(two.map(function (r) { return r.px; })), xO = med(two.map(function (r) { return r.ox; }));
+    ['e', 'p', 'c', 'f'].forEach(function (k) { var r = R[k]; if (r && r.bare && r.n === 1 && Math.abs(r.px - xO) < Math.abs(r.px - xP)) r.basis = 'sv'; });
+  }
+  var out = { sq: sq ? Math.round(sq * 10) / 10 : 0, n: 0, eu: R.e ? R.e.eu : 'kJ' };
+  ['e', 'p', 'c', 'f'].forEach(function (k) {
+    var r = R[k]; if (!r) { out[k] = null; return; }
+    var v = r.v;
+    if (r.basis === 'sv') { if (!sq) { out[k] = null; return; } v = v * 100 / sq; }
+    /* "8.2g" read as "82g": the per-serve figure beside it says by how much */
+    else if (sq && r.other > 0 && v === Math.round(v) && k !== 'e') { var ex = r.other * 100 / sq; if (v > 6 * ex && Math.abs(v / 10 - ex) < 0.3 * ex + 0.2) v = v / 10; }
+    out[k] = Math.round(v * 10) / 10;
+    if (k !== 'e') out.n++;
+  });
+  return out;
+}
+/* the photo, made upright and small enough to read quickly: a canvas draws
+   the camera's picture the right way up, so the native half need not know
+   which way the phone was held */
+function fuLabelImage(file) {
+  return new Promise(function (res, rej) {
+    var url = URL.createObjectURL(file), im = new Image();
+    /* a canvas iOS will not give memory to throws here, and a throw inside
+       onload would leave the button spinning for ever */
+    im.onload = function () {
+      try {
+        var sc = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(im.naturalWidth * sc)); cv.height = Math.max(1, Math.round(im.naturalHeight * sc));
+        var cx = cv.getContext('2d'); if (!cx) throw new Error('canvas');
+        cx.drawImage(im, 0, 0, cv.width, cv.height);
+        var d = cv.toDataURL('image/jpeg', 0.9).split(',')[1];
+        cv.width = cv.height = 0; URL.revokeObjectURL(url); res(d);
+      } catch (e) { URL.revokeObjectURL(url); rej(e); }
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('image')); };
+    im.src = url;
+  });
+}
+/* only the App Store app can read a label; the website has no way to */
+function fuLabelCan() { var P = fuNat('FuelWidgets'); return !!(P && typeof P.readText === 'function'); }
+function fuLabelRead(file) {
+  var P = fuNat('FuelWidgets');
+  if (!P || typeof P.readText !== 'function') return Promise.reject(new Error('no reader'));
+  return fuLabelImage(file).then(function (b64) { return P.readText({ image: b64 }); }).then(function (r) { return fuLabelParse(r && r.lines); });
+}
+
 /* ── your own macros: protein, then carbs, then fat; calories follow ── */
-function fuOwnSheet(meal, k, bc) {
-  k = k || fuDay;
+function fuOwnSheet(meal, k, bc, o) {
+  k = k || fuDay; o = o || {};
   var b = el('<div id="fuOwnBody"></div>'), sh, keep = !!bc;
+  /* SCAN THE LABEL: the photo fills the figures and the serving, and the
+     caret goes to the Name, the one thing a nutrition panel never says.
+     Kept in your foods by default, since a label worth photographing is a
+     food you will have again. */
+  var lbl = null, said = null;
+  if (fuLabelCan()) {
+    lbl = el('<button type="button" class="fu-lbl" id="fuLabelGo">' + IC.label + '<span class="fu-spin" aria-hidden="true"></span><span>Scan the nutrition label</span><small></small></button>');
+    said = el('<p class="fu-lbl-said" id="fuLabelSaid" hidden></p>');
+    var lin = el('<input type="file" accept="image/*" capture="environment" id="fuLabelIn" hidden>');
+    lbl.addEventListener('click', function () { lin.value = ''; lin.click(); });
+    lin.addEventListener('change', function () {
+      var f = lin.files && lin.files[0]; if (!f) return;
+      lbl.classList.add('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Reading the label…'; $('small', lbl).textContent = ''; said.hidden = true; said.textContent = '';
+      fuLabelRead(f).then(function (r) {
+        lbl.classList.remove('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Scan the nutrition label';
+        if (!r || r.n < 2) { $('small', lbl).textContent = 'Could not read it'; fuToast('Could not read that label. Try again closer, flat and in good light'); return; }
+        fuLabelFill(r);
+      }).catch(function () { lbl.classList.remove('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Scan the nutrition label'; fuToast('Could not read that label'); });
+    });
+    b.appendChild(lbl); b.appendChild(lin); b.appendChild(said);
+  }
+  function fuLabelFill(r) {
+    /* by the serving where the panel gives one, by 100 g where it does not */
+    var w = r.sq || 100, m = w / 100;
+    ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, b).value = r[x] === null ? '' : String(Math.round(r[x] * m * 10) / 10); });
+    $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(w / OZ * 100) / 100 : w);
+    keep = true; paint();
+    $('small', lbl).textContent = 'Read';
+    /* in the unit the panel prints, so it can be checked against it */
+    if (r.e) { said.hidden = false; said.textContent = 'The label says ' + fmtN(Math.round((r.eu === 'kcal' ? r.e / KJ : r.e) * m)) + ' ' + (r.eu === 'kcal' ? 'kcal' : 'kJ') + ' ' + (r.sq ? 'a serve' : 'per 100 g'); }
+    var nm = $('#fuOwnN', b); nm.focus(); try { nm.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  }
   /* CALORIES FIRST, as the answer to everything under it: the big figure
      and the split of where it came from, then what you type. The meal is
      the one you opened this from, and the button says which */
@@ -2452,6 +2793,7 @@ function fuOwnSheet(meal, k, bc) {
   });
   paint();
   sh = fuSheet({ title: 'Enter macros', body: b, foot: [go], id: 'fuOwn', page: true });
+  if (o.label && lbl) $('#fuLabelIn', b).click();
   return sh;
 }
 
@@ -2716,8 +3058,14 @@ function fuGotCode(code, meal, k, after) {
     if (r.fd) { fuFoodSheet(r.fd, { meal: meal, day: k }); after(); return; }
     var b = el('<div class="fu-nomatch"><span class="fu-nmi" aria-hidden="true">' + IC.warn + '</span><h3>No match</h3><p></p></div>');
     $('p', b).textContent = r.away ? 'That product is not in our food database. Enter the macros from the label.' : 'Enter the macros from the label, and the next scan finds it.';
-    var own = el('<button type="button" class="fu-btn is-log" id="fuNoneOwn">Enter macros</button>');
-    var s = fuSheet({ title: '', body: b, foot: [own], id: 'fuNone' });
+    var own = el('<button type="button" class="fu-btn is-log" id="fuNoneOwn">Enter macros</button>'), foot = [own];
+    /* the label is on the back of the thing in your hand */
+    if (fuLabelCan()) {
+      var lb = el('<button type="button" class="fu-btn" id="fuNoneLabel">Scan the nutrition label</button>');
+      lb.addEventListener('click', function () { fuSwap(s, function () { return fuOwnSheet(meal, k, code, { label: true }); }); });
+      foot = [lb, own];
+    }
+    var s = fuSheet({ title: '', body: b, foot: foot, id: 'fuNone' });
     s.el.setAttribute('aria-label', 'No match');
     own.addEventListener('click', function () { s.close(); fuOwnSheet(meal, k, code); });
     after();

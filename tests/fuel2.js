@@ -62,7 +62,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       window.__copied = null;
       try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: (x) => { window.__copied = x; return Promise.resolve(); } }, configurable: true }); } catch (e) {}
     });
-    await c.route(OFF + '/**', (r) => {
+    await c.route(OFF + '/**', async (r) => {
       const u = new globalThis.URL(r.request().url());
       if (u.pathname === '/cgi/search.pl') {
         const t = u.searchParams.get('tag_0');
@@ -71,6 +71,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       }
       const m = u.pathname.match(/\/api\/v2\/product\/(\d+)\.json$/);
       const p = m && [P_AU, P_NZ, P_US, P_93].find((x) => x.code === m[1]);
+      /* a real lookup takes a moment, and the Scanning hold is only visible
+         inside that moment: answered in no time it was a race the test lost
+         now and then */
+      await new Promise((res) => setTimeout(res, 250));
       return r.fulfill({ status: p ? 200 : 404, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(p ? { status: 1, product: p } : { status: 0 }) });
     });
     await c.route(WORKER + '/**', viaWorker);
@@ -1136,6 +1140,85 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('a camera with no torch draws no button, and says it is too dark', !r.shown && r.calls.length === 0 && /dark/.test(r.msg), r);
     }
     await page.evaluate(() => scanApi && scanApi.close());
+    await c.close();
+  }
+
+  /* ── THE NUTRITION LABEL: the photo goes to the phone's own reader, the
+     figures come back per 100 g and are filled in by the serving, and the
+     caret waits in the Name, the one thing a panel never says. The website
+     has no reader, so no button. ── */
+  console.log('\n  the nutrition label');
+  {
+    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAAEklEQVR4nGP4z8CAB+GTG8HSALfKY52fTcuYAAAAAElFTkSuQmCC', 'base64');
+    const LINES = [
+      { t: 'NUTRITION INFORMATION', x: 0.1, y: 0.05, w: 0.6, h: 0.04 },
+      { t: 'Serving size: 40g', x: 0.1, y: 0.14, w: 0.4, h: 0.03 },
+      { t: 'Per Serve', x: 0.5, y: 0.2, w: 0.15, h: 0.03 }, { t: 'Per 100g', x: 0.75, y: 0.2, w: 0.15, h: 0.03 },
+      { t: 'Energy 608kJ 1520kJ', x: 0.1, y: 0.27, w: 0.85, h: 0.03 },
+      { t: 'Protein 3.3g 8.2g', x: 0.1, y: 0.31, w: 0.85, h: 0.03 },
+      { t: 'Fat, total 1.4g 3.4g', x: 0.1, y: 0.35, w: 0.85, h: 0.03 },
+      { t: '- saturated 0.3g 0.8g', x: 0.1, y: 0.39, w: 0.85, h: 0.03 },
+      { t: 'Carbohydrate 24.0g 60.1g', x: 0.1, y: 0.43, w: 0.85, h: 0.03 },
+      { t: 'Ingredients: oats, whey protein, vegetable fat', x: 0.1, y: 0.6, w: 0.8, h: 0.03 }];
+    /* a hundred and sixteen panels as Vision hands them back: Australian
+       two-column panels, %DI columns, per-serve-only imports, linear strips,
+       ingredients and claims above the panel, tilted, bowed and glared
+       photos, misread digits. Written to break it; every one has to read. */
+    const FX = JSON.parse(require('fs').readFileSync(path.join(__dirname, 'fixtures', 'fuel2-labels.json'), 'utf8'));
+    const web = await ctx({ v: 1 });
+    const lbad = await web.page.evaluate((FX) => FX.map((f) => {
+      const r = fuLabelParse(f.lines), errs = [];
+      ['p', 'c', 'f'].forEach((k) => { const w = f.want[k]; if (w === undefined) return; if (w === null ? r[k] !== null : (r[k] === null || Math.abs(r[k] - w) > Math.max(0.15, w * 0.03))) errs.push(k + ' ' + r[k] + ' not ' + w); });
+      if (f.want.e != null && (r.e === null || Math.abs(r.e - f.want.e) > f.want.e * 0.03)) errs.push('e ' + r.e + ' not ' + f.want.e);
+      if (f.want.sq != null && Math.abs(r.sq - f.want.sq) > 0.5) errs.push('sq ' + r.sq + ' not ' + f.want.sq);
+      return errs.length ? f.name + ': ' + errs.join(', ') : null;
+    }).filter(Boolean), FX);
+    ok('every one of ' + FX.length + ' photographed panels reads to its figures per 100 g', FX.length >= 100 && lbad.length === 0, lbad.slice(0, 5));
+    ok('a damaged reply from the reader reads as nothing, never as a figure', await web.page.evaluate(() => { const a = fuLabelParse(null), b = fuLabelParse([{ t: 5 }, null, { t: 'Protein 9g', x: 'a', y: 0 }]); return a.n === 0 && b.n === 0 && a.p === null; }));
+    await web.page.evaluate(() => fuOwnSheet('b')); await web.page.waitForTimeout(450);
+    ok('the website has no label reader, so no button', (await web.page.$('#fuLabelGo')) === null);
+    await web.c.close();
+
+    const { c, page } = await ctx({ v: 1 });
+    await c.addInitScript((LINES) => {
+      window.__sent = null;
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: {
+        readText: async (o) => { window.__sent = o; await new Promise((r) => setTimeout(r, 300)); return { lines: LINES }; },
+        setSnapshot: async () => {}, caps: async () => ({ group: false }) } } };
+    }, LINES);
+    await page.reload(); await page.waitForTimeout(400);
+    await page.evaluate(() => fuOwnSheet('b')); await page.waitForTimeout(450);
+    ok('in the App Store app, Enter macros offers to scan the label', (await page.$('#fuLabelGo')) !== null);
+    await page.setInputFiles('#fuLabelIn', { name: 'label.png', mimeType: 'image/png', buffer: PNG });
+    await page.waitForTimeout(120);
+    const busy = await page.evaluate(() => ({ cls: document.getElementById('fuLabelGo').className, txt: document.getElementById('fuLabelGo').textContent }));
+    ok('it says it is reading while the phone reads', /is-busy/.test(busy.cls) && /Reading the label/.test(busy.txt), busy);
+    await page.waitForTimeout(700);
+    const r = await page.evaluate(() => ({ sent: !!(window.__sent && /^[A-Za-z0-9+/=]+$/.test(window.__sent.image) && window.__sent.image.length > 50),
+      p: document.getElementById('fuOwnp').value, c: document.getElementById('fuOwnc').value, f: document.getElementById('fuOwnf').value, w: document.getElementById('fuOwnW').value,
+      keep: document.getElementById('fuOwnSave').getAttribute('aria-checked'), focus: document.activeElement && document.activeElement.id,
+      said: document.getElementById('fuLabelSaid').textContent, busy: document.getElementById('fuLabelGo').classList.contains('is-busy') }));
+    ok('the photo goes to the phone as a JPEG in base64', r.sent, r);
+    ok('the figures are filled by the 40 g serving from the per-100 g column, not the per-serve one or the ingredients', r.p === '3.3' && r.c === '24' && r.f === '1.4' && r.w === '40', r);
+    ok('the caret waits in the Name, and the food is kept for next time', r.focus === 'fuOwnN' && r.keep === 'true' && !r.busy, r);
+    ok('what the label said the energy was is shown to check against', /608 kJ a serve/.test(r.said), r.said);
+    await page.fill('#fuOwnN', 'Oat bar');
+    await page.click('#fuOwnGo'); await page.waitForTimeout(500);
+    const st = await store(page);
+    const mine = (st.mine || [])[0];
+    ok('it saves as a weighed food, per 100 g, under the name you typed', mine && mine.n === 'Oat bar' && mine.per.g === 100 && Math.abs(mine.per.p - 8.25) < 0.1 && Math.abs(mine.per.c - 60) < 0.2, mine);
+    /* a label it cannot read says so and fills nothing */
+    await page.evaluate(() => { window.Capacitor.Plugins.FuelWidgets.readText = async () => ({ lines: [{ t: 'Best before 12 Jan', x: 0.1, y: 0.1, w: 0.5, h: 0.03 }] }); fuOwnSheet('l'); });
+    await page.waitForTimeout(450);
+    await page.setInputFiles('#fuOwnBody #fuLabelIn', { name: 'label.png', mimeType: 'image/png', buffer: PNG });
+    await page.waitForTimeout(500);
+    const nr = await page.evaluate(() => ({ p: document.getElementById('fuOwnp').value, small: document.querySelector('#fuLabelGo small').textContent, busy: document.getElementById('fuLabelGo').classList.contains('is-busy') }));
+    ok('a photo with no panel in it says it could not read it and fills nothing', nr.p === '' && /Could not/.test(nr.small) && !nr.busy, nr);
+    await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(400);
+    /* a barcode nobody has offers the label straight away */
+    await page.evaluate(() => fuGotCode('9399999999992', 'b', null)); await page.waitForTimeout(450);
+    if (await page.$('#fuOffYes')) { await page.click('#fuOffYes'); await page.waitForTimeout(700); }
+    ok('a barcode with no match offers to scan the nutrition label', (await page.$('#fuNoneLabel')) !== null, await page.evaluate(() => [...document.querySelectorAll('.fu-sheet')].map((s) => s.id + ':' + s.className + ':' + s.textContent.slice(0, 80))));
     await c.close();
   }
 

@@ -40,6 +40,11 @@ Single-file apps that share a design system:
   The barcode decoder is its own (EAN-13 / UPC-A / EAN-8), because
   Safari has no BarcodeDetector; it reads blurred bars down to about
   2.7 px a module, so frames are decoded at up to 1280 px wide.
+  A nutrition label is read in the App Store app only: the photo goes to
+  the iPhone's own Vision text reader (`readText` on the FuelWidgets
+  plugin), never off the phone, and `fuLabelParse` turns the lines into
+  per-100 g figures. `tests/fixtures/fuel2-labels.json` is 116 panels
+  written to break it; every one has to read.
   Its privacy page is `fuel2/privacy.html` and You links it absolute,
   in a new tab: a Home Screen app has no back button, so a page opened
   inside it cannot be left. Its App Store shell is `fuel2-ios/`, Lift's
