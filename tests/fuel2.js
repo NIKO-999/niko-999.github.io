@@ -215,6 +215,19 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   {
     const { c, page } = await ctx();
     await page.click('[data-meal="d"] .fu-add'); await settle(page);
+    {
+      /* PAGES FOR WHAT IS A SCREEN: logging food, a meal's list, macros,
+         saving a meal, the You screens. A yes-or-no stays a sheet */
+      const full = (id) => page.evaluate((id) => { const s = document.getElementById(id); if (!s) return false; const r = s.getBoundingClientRect(); return s.classList.contains('is-page') && r.top < 1 && Math.abs(r.height - innerHeight) < 2; }, id);
+      const add = await full('fuAdd');
+      await page.evaluate(() => { fuCloseAll(); fuOwnSheet('s'); }); await settle(page); const own = await full('fuOwn');
+      await page.evaluate(() => { fuCloseAll(); fuYouSheet('Your data', 'fuYouData', fuYouData); }); await settle(page); const you = await full('fuYouData');
+      await page.evaluate(() => { fuCloseAll(); fuAsk('Sure?', 'x', 'Yes', () => {}); }); await settle(page);
+      const ask = await page.evaluate(() => !document.querySelector('.fu-sheet.is-up.is-page'));
+      ok('logging food, macros and the You screens open as whole pages, and a question stays a sheet', add && own && you && ask, { add, own, you, ask });
+      await page.evaluate(() => fuCloseAll()); await settle(page);
+      await page.click('[data-meal="d"] .fu-add'); await settle(page);
+    }
     await page.fill('#fuQ', 'chicken breast, raw'); await page.waitForTimeout(200);
     await page.click('#fuLocal .fu-row >> nth=0'); await settle(page);
     await page.selectOption('#fuSvs', { label: '1 g' });

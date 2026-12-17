@@ -1603,7 +1603,7 @@ function fuMealList(m, k) {
     fw.appendChild(cp); fw.appendChild(ed); fw.appendChild(go);
   }
   paint();
-  sh = fuSheet({ title: m[1], body: b, foot: [fw], id: 'fuMealList', onClose: function () { if (mealListOpen === paint) mealListOpen = null; } });
+  sh = fuSheet({ title: m[1], body: b, foot: [fw], id: 'fuMealList', page: true, onClose: function () { if (mealListOpen === paint) mealListOpen = null; } });
   mealListOpen = paint;
   return sh;
 }
@@ -1923,7 +1923,7 @@ function fuAddSheet(meal, k) {
   inp.addEventListener('input', paint);
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = inp.value.trim(); if (q.length >= 2) fuOffAllowed(function () { runOff(q); }); } });
   paint();
-  sh = fuSheet({ title: 'Add to ' + fuMealName(meal).toLowerCase(), body: b, full: true, id: 'fuAdd' });
+  sh = fuSheet({ title: 'Add to ' + fuMealName(meal).toLowerCase(), body: b, page: true, id: 'fuAdd' });
   return sh;
 }
 function fuMealName(m) { return MEALS.filter(function (x) { return x[0] === m; })[0][1]; }
@@ -2117,7 +2117,7 @@ function fuOwnSheet(meal, k, bc) {
     fuToast('Added ' + n, function () { var d = fuDayW(k), i = d.e.indexOf(x); if (i >= 0) d.e.splice(i, 1); fuTidy(k); fuSave(); fuRender(); });
   });
   paint();
-  sh = fuSheet({ title: 'Enter macros', body: b, foot: [go], id: 'fuOwn' });
+  sh = fuSheet({ title: 'Enter macros', body: b, foot: [go], id: 'fuOwn', page: true });
   return sh;
 }
 
@@ -2174,7 +2174,7 @@ function fuSaveMealSheet(meal, k) {
     pk.appendChild(r);
   });
   paint();
-  var s = fuSheet({ title: 'Save as meal', body: b, foot: [go], id: 'fuSaveMeal' });
+  var s = fuSheet({ title: 'Save as meal', body: b, foot: [go], id: 'fuSaveMeal', page: true });
   go.addEventListener('click', function () {
     var n = (nm.value || '').trim();
     if (!n) { fuToast('Give the meal a name'); return; }
@@ -2574,7 +2574,7 @@ function fuYouSheet(title, id, build) {
   var b = el('<div></div>'), sh;
   function paint() { b.textContent = ''; build(b); }
   paint();
-  sh = fuSheet({ title: title, body: b, id: id, onClose: function () { if (youOpen === paint) youOpen = null; } });
+  sh = fuSheet({ title: title, body: b, id: id, page: true, onClose: function () { if (youOpen === paint) youOpen = null; } });
   youOpen = paint;
   return sh;
 }
@@ -3326,7 +3326,7 @@ function frPage(p) {
   }
   var acts = el('<div class="fr-acts"><button type="button" class="fr-act" id="frReport">Report</button><button type="button" class="fr-act is-bad" id="frRemove">Remove friend</button></div>');
   b.appendChild(acts);
-  var sh = fuSheet({ title: '', body: b, id: 'frPage' }); sh.el.setAttribute('aria-label', p.n);
+  var sh = fuSheet({ title: '', body: b, id: 'frPage', page: true }); sh.el.setAttribute('aria-label', p.n);
   $('#frRemove', acts).addEventListener('click', function () {
     fuSwap(sh, function () {
       return fuAsk('Remove ' + p.n + '?', 'They come off your board, and you will not see their days or meals. They are not told.', 'Remove', function () {
