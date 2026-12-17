@@ -34,7 +34,12 @@ Your diary stays on your phone. No account, no ads, no tracking.
 
 **App Privacy (nutrition label):**
 - Search History: Data Not Linked to You. Used for tracking: No. Purpose: App Functionality. (Search words and barcodes go to Open Food Facts when you press search or scan a product not already saved. Apple only counts data as collected if it is kept beyond the request; Open Food Facts is a third party, so declaring it is the safe answer.)
+- Health & Fitness: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (For each logged day, whether it was under, on or over the target, plus streaks; shared with the friends the user adds.)
+- Name: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (The display name friends see; not a real name necessarily.)
+- Other User Content: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (Saved meals the user chooses to share: a name and protein, carbs and fat.)
+- User ID: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (The random friend code.)
 - Everything else: Data Not Collected. FUEL2 itself sends our server only the pairing code it reads Lift's summary with. The summary is declared on Lift's label, because Lift is the app that sends it.
+  CHANGE THESE IN APP STORE CONNECT BEFORE SUBMITTING A BUILD WITH FRIENDS: the label currently says only Search History. Friends is off until turned on, but Apple's label covers what the app can collect, not what it collects by default.
 
 **Camera:** the build adds `NSCameraUsageDescription` to Info.plist itself:
 "FUEL2 uses the camera to read food barcodes. The picture never leaves your phone."
@@ -42,6 +47,6 @@ Your diary stays on your phone. No account, no ads, no tracking.
 **Export compliance:** Uses no encryption beyond Apple's (already answered by the build).
 
 **Review notes (paste in "Notes for the reviewer"):**
-No sign-in is needed. The scanner reads Australian and New Zealand barcodes; a product from elsewhere is refused and offers to enter it from the label instead. The digits can also be typed under the camera. Online food lookups ask for permission first. Connect Lift is optional and needs the Lift app. Calorie targets are general estimates and are not medical advice.
+No sign-in is needed. The scanner reads Australian and New Zealand barcodes; a product from elsewhere is refused and offers to enter it from the label instead. The digits can also be typed under the camera. Online food lookups ask for permission first. Connect Lift is optional and needs the Lift app. Friends is optional and off until turned on: it shares, with friends the user adds by code, whether each day was on target, a streak and any meals the user chooses to share. A friend can be removed from their page, which also has Report. Calorie targets are general estimates and are not medical advice.
 
 **Screenshots:** ready in `screenshots/6.9` (1320 x 2868) and `screenshots/6.5` (1284 x 2778), five each: Today, adding food, a food logged by the gram, Progress, and the target with Lift connected.

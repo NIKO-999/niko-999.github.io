@@ -51,6 +51,12 @@ Single-file apps that share a design system:
   fed by `capacitor-fuel-widgets` through `group.<bundle id>`: the page
   sends today's totals already worded in your units, and tomorrow's empty
   day so a widget turns over at midnight unopened. Never a food's name.
+  Friends is a fifth tab, off until turned on: Lift's board for days on
+  target, a ring of seven days each. It sends `/v1/fuelfr/<code>` a name,
+  a hue, each of the last 35 days as under / on / over, the streaks and
+  the meals you choose to share (a name and three figures), never a food,
+  a calorie figure, a target or a weight. Its own key, `fuel2.fr.v1`, not
+  in the backup.
 - `shell.css` + `shell.js` at the root — the shared shell they all
   consume. A rule that only two of them need belongs in the two, not
   in the file every one of them loads.

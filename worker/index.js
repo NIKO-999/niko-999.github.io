@@ -566,6 +566,45 @@ function fuelClean(b, now) {
   return { days, bw };
 }
 
+/* ══════════════════════════════════════════════════════
+   FUEL2 FRIENDS
+   The least a board of who stayed on target needs, and nothing it does
+   not: a name, a colour, each of the last five weeks as one of three
+   states (1 under, 2 on target, 3 over), the streak and the best, and the
+   meals somebody chose to share. Never a food from a diary, a calorie
+   figure, a target or a weight: a board of who was on target does not
+   need to know what anyone ate. A code reads; a key writes, kept only as
+   its hash, claimed by the first write. The friend LIST is on each phone. */
+const FUELFR_TTL = 45 * 86400;
+const FR_DAYS = 35;
+function fuelFrClean(b, now) {
+  if (!b || typeof b !== 'object') return null;
+  const n = String(b.n == null ? '' : b.n).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24);
+  if (!n) return null;
+  const ac = Number.isInteger(b.ac) && b.ac >= 0 && b.ac < 360 ? b.ac : -1;
+  const lo = new Date(now - (FR_DAYS + 1) * 864e5).toISOString().slice(0, 10);
+  const hi = new Date(now + 2 * 864e5).toISOString().slice(0, 10);
+  const d = {};
+  if (b.d && typeof b.d === 'object' && !Array.isArray(b.d)) {
+    for (const k of Object.keys(b.d).sort().slice(-60)) {
+      if (!/^\d{4}-\d\d-\d\d$/.test(k) || k < lo || k > hi) continue;
+      const v = b.d[k];
+      if (v === 1 || v === 2 || v === 3) d[k] = v;
+    }
+  }
+  const int = (v, hi2) => Math.max(0, Math.min(hi2, Math.round(+v) || 0));
+  const ml = [];
+  if (Array.isArray(b.ml)) {
+    for (const m of b.ml.slice(0, 12)) {
+      if (!m || typeof m !== 'object') continue;
+      const mn = String(m.n == null ? '' : m.n).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 40);
+      if (!mn) continue;
+      ml.push({ n: mn, p: int(m.p, 500), c: int(m.c, 800), f: int(m.f, 300) });
+    }
+  }
+  return { n, ac, d, st: int(b.st, 3650), bs: int(b.bs, 3650), ml };
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
@@ -971,6 +1010,55 @@ export default {
         if (!clean) return json(req, { error: 'bad shape' }, 400);
         const at = Date.now();
         await env.SCHED.put(fk, JSON.stringify({ kh, ...clean, at }), { expirationTtl: FUEL_TTL });
+        return json(req, { ok: true, at });
+      }
+    }
+
+    /* FUEL2 FRIENDS: adding someone puts you on their list too, so it
+       is mutual without the server holding a graph anyone can read whole */
+    const ffo = p.match(/^\/v1\/fuelfr\/([A-HJ-NP-Z2-9]{8})\/follow$/);
+    if (ffo && req.method === 'PUT') {
+      const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
+      if (!/^[0-9a-f]{32}$/.test(auth)) return json(req, { error: 'no key' }, 401);
+      let body;
+      try { body = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 512)); }
+      catch (e) { return json(req, { error: 'not json' }, 400); }
+      if (!body || !/^[A-HJ-NP-Z2-9]{8}$/.test(body.f || '') || body.f === ffo[1]) return json(req, { error: 'bad shape' }, 400);
+      const meRaw = await env.SCHED.get('fuelfr:' + body.f), me = meRaw ? JSON.parse(meRaw) : null;
+      if (!me || me.kh !== await sha256hex(auth)) return json(req, { error: 'wrong key' }, 403);
+      if (!(await env.SCHED.get('fuelfr:' + ffo[1]))) return json(req, { error: 'nobody has that code' }, 404);
+      const fk = 'fuelff:' + ffo[1];
+      let fo = JSON.parse((await env.SCHED.get(fk)) || '[]');
+      fo = [{ f: body.f, n: me.n, at: Date.now() }].concat(fo.filter((x) => x.f !== body.f)).slice(0, 500);
+      await env.SCHED.put(fk, JSON.stringify(fo), { expirationTtl: FUELFR_TTL });
+      return json(req, { ok: true });
+    }
+    const ff = p.match(/^\/v1\/fuelfr\/([A-HJ-NP-Z2-9]{8})$/);
+    if (ff) {
+      const fk = 'fuelfr:' + ff[1];
+      const cur = await env.SCHED.get(fk);
+      const rec = cur ? JSON.parse(cur) : null;
+      if (req.method === 'GET') {
+        if (!rec) return json(req, { error: 'nobody has that code' }, 404);
+        const fo = JSON.parse((await env.SCHED.get('fuelff:' + ff[1])) || '[]');
+        return json(req, { n: rec.n, ac: rec.ac, d: rec.d, st: rec.st, bs: rec.bs, ml: rec.ml, at: rec.at, fo });
+      }
+      const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
+      if (!/^[0-9a-f]{32}$/.test(auth)) return json(req, { error: 'no key' }, 401);
+      const kh = await sha256hex(auth);
+      if (rec && rec.kh !== kh) return json(req, { error: 'wrong key' }, 403);
+      if (req.method === 'DELETE') {
+        if (rec) { await env.SCHED.delete(fk); await env.SCHED.delete('fuelff:' + ff[1]); }
+        return json(req, { ok: true });
+      }
+      if (req.method === 'PUT') {
+        let body;
+        try { body = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 16384)); }
+        catch (e) { return json(req, { error: 'not json' }, 400); }
+        const clean = fuelFrClean(body, Date.now());
+        if (!clean) return json(req, { error: 'bad shape' }, 400);
+        const at = Date.now();
+        await env.SCHED.put(fk, JSON.stringify({ kh, ...clean, at }), { expirationTtl: FUELFR_TTL });
         return json(req, { ok: true, at });
       }
     }

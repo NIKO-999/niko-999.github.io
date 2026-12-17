@@ -106,7 +106,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('Water and training is open at first, folds, stays folded across a reload, and opens again', open0 === 'true' && shut && kept && back, { open0, shut, kept, back });
     }
     ok('with no target yet the card draws no goal of nought', await page.locator('#fuSum .fu-eq').count() === 0);
-    ok('the bar is four places and one big Add', JSON.stringify(await page.$$eval('.fu-bar button', (b) => b.map((x) => x.getAttribute('aria-label')))) === JSON.stringify(['Today', 'Calendar', 'Progress', 'You']) && await page.locator('#fuBarAdd').count() === 1);
+    ok('the bar is five places and one big Add', JSON.stringify(await page.$$eval('.fu-bar button', (b) => b.map((x) => x.getAttribute('aria-label')))) === JSON.stringify(['Today', 'Calendar', 'Progress', 'Friends', 'You']) && await page.locator('#fuBarAdd').count() === 1);
     ok('the default unit is kcal', /kcal/.test(await txt(page, '.fu-ring small')));
     ok('nothing leaves the phone on a first open', offReq.length === 0 && workerReq.length === 0, [offReq, workerReq]);
 
@@ -663,6 +663,73 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the Calendar is just the month: no Days / Review switch and no review table', await page.locator('#fuCalMode').count() === 0 && await page.locator('#fuRevTable').count() === 0 && await page.locator('#fuGrid').count() === 1);
     ok('nothing threw', errors.length === 0, errors);
     await c.close();
+  }
+
+  /* ── FRIENDS: two phones on the real worker. Nothing leaves until you
+     turn it on; what leaves is a name, a colour, three states a day, a
+     streak and the meals you share, and never a calorie figure, a target,
+     a weight or a food from the diary. Adding is mutual; removing stays
+     removed; turning off takes you off the server. ── */
+  {
+    console.log('\n  friends');
+    const seed = { v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } };
+    const A = await ctx(seed), B = await ctx(seed);
+    /* A has a day of food and a saved meal, so there is something to share and something not to */
+    await A.page.evaluate(() => { const fd = fuBaseFood(BASE.find((b) => b[0] === 'oats') || BASE[0]); fuDayW(tk()).e.push({ id: 'z1', m: 'b', fd, sn: '100 g', sm: 1, q: 1.5, t: 1 }); S.meals = [fuCleanMeal({ id: 'mealA', n: 'Big oats', items: [{ fd, sn: '100 g', sm: 1, q: 2 }] })]; fuSave(); fuRender(); });
+    workerReq.length = 0;
+    await A.page.click('.fu-bar [data-v="fr"]'); await settle(A.page);
+    ok('Friends is a fifth tab, off until you turn it on, and asks nothing of the server', await A.page.locator('.fu-bar button[data-v]').count() === 5 && await A.page.locator('#frOff').count() === 1 && workerReq.length === 0, workerReq);
+    ok('the screen that turns it on says what leaves, and what never does', /on target, over or under/.test(await txt(A.page, '#frOff')) && /Never what you ate, your calories or your weight/.test(await txt(A.page, '#frOff')));
+    await A.page.click('#frOn'); await settle(A.page);
+    ok('a name comes first', /name/.test(await txt(A.page, '#frMsg')) && ![...kv.keys()].some((k) => k.startsWith('fuelfr:')));
+    await A.page.fill('#frName', 'Ana'); await A.page.click('#frOn'); await A.page.waitForTimeout(900);
+    const fa = await A.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')));
+    const recA = JSON.parse(kv.get('fuelfr:' + fa.code) || 'null');
+    ok('turning on claims an eight-character code and writes a record', /^[A-HJ-NP-Z2-9]{8}$/.test(fa.code) && recA && recA.n === 'Ana', fa.code);
+    ok('the record is a name, a colour, the days as states, the streaks and shared meals, and nothing else', recA && JSON.stringify(Object.keys(recA).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'kh', 'ml', 'n', 'st']) && Object.values(recA.d).every((v) => v === 1 || v === 2 || v === 3), recA);
+    ok('no food, calorie figure or meal leaves until you share one', recA && !/Rolled|oats|Big|kcal/i.test(kv.get('fuelfr:' + fa.code)) && recA.ml.length === 0, kv.get('fuelfr:' + fa.code));
+    ok('and the key never leaves the phone, only its hash', !kv.get('fuelfr:' + fa.code).includes(fa.key));
+    ok('the board shows you, with your own ring of seven days', await A.page.locator('#frBoard .fr-row.is-me').count() === 1 && await A.page.locator('#frBoard .fr-ring circle').count() === 7);
+    /* SHARING A MEAL: a switch on Your meals, and only its name and three figures go */
+    await A.page.click('.fu-bar [data-v="you"]'); await settle(A.page);
+    await A.page.click('#fuRowMeals'); await settle(A.page);
+    await A.page.click('#fuYouMeals .fr-shsw'); await A.page.waitForTimeout(2600);
+    const recA2 = JSON.parse(kv.get('fuelfr:' + fa.code));
+    ok('a meal you share goes as its name and three figures, never the foods in it', recA2.ml.length === 1 && recA2.ml[0].n === 'Big oats' && recA2.ml[0].p > 0 && !/Rolled|oats"/.test(JSON.stringify(recA2.ml).replace('Big oats', '')), recA2.ml);
+    await A.page.evaluate(() => fuCloseAll()); await settle(A.page);
+    /* B adds A */
+    await B.page.click('.fu-bar [data-v="fr"]'); await settle(B.page);
+    await B.page.fill('#frName', 'Ben'); await B.page.click('#frOn'); await B.page.waitForTimeout(900);
+    const fb = await B.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')));
+    await B.page.click('#frAdd'); await settle(B.page);
+    ok('the add sheet starts with your own code to share', (await txt(B.page, '#frCode')).trim() === fb.code && await B.page.locator('#frShare').count() === 1);
+    await B.page.fill('#frIn', 'ZZZZZZZZ'); await B.page.click('#frAddGo'); await B.page.waitForTimeout(500);
+    ok('a code nobody has says so', /Nobody has that code/.test(await txt(B.page, '#frAddMsg')));
+    await B.page.fill('#frIn', fb.code.toLowerCase()); await B.page.click('#frAddGo'); await B.page.waitForTimeout(300);
+    ok('your own code is refused', /your own code/.test(await txt(B.page, '#frAddMsg')));
+    await B.page.fill('#frIn', fa.code.slice(0, 4) + '-' + fa.code.slice(4).toLowerCase()); await B.page.click('#frAddGo'); await B.page.waitForTimeout(900);
+    const bNames = await B.page.$$eval('#frBoard .fr-row .fr-t b', (x) => x.map((y) => y.textContent));
+    ok('a friend joins the board, typed any old way', bNames.indexOf('Ana') >= 0 && bNames.length === 2, bNames);
+    ok('two people are two rings of seven days', await B.page.locator('#frBoard .fr-ring circle').count() === 14);
+    ok('adding is mutual: the server holds Ben for Ana', JSON.parse(kv.get('fuelff:' + fa.code) || '[]').some((x) => x.f === fb.code));
+    await A.page.click('.fu-bar [data-v="today"]'); await settle(A.page); await A.page.click('.fu-bar [data-v="fr"]'); await A.page.waitForTimeout(900);
+    ok('and Ben is on Ana\'s board the next time she looks', (await A.page.$$eval('#frBoard .fr-row .fr-t b', (x) => x.map((y) => y.textContent))).indexOf('Ben') >= 0);
+    /* A FRIEND'S PAGE, and saving their meal */
+    await B.page.click('#frBoard .fr-row:not(.is-me)'); await settle(B.page);
+    ok('a friend\'s page has their streaks, four weeks of days and their shared meals', await B.page.locator('#frPage .fr-stats div').count() === 3 && await B.page.locator('#frPage .fr-grid span').count() === 28 && /Big oats/.test(await txt(B.page, '#frPage .fr-mls')));
+    await B.page.click('#frPage .fr-sv'); await settle(B.page);
+    const bMeals = await B.page.evaluate(() => S.meals.map((m) => m.n + '|' + m.items.length + '|' + Math.round(fuSum(m.items).p)));
+    ok('Save puts their meal in your meals, as one food with their figures', bMeals.length === 1 && /^Big oats\|1\|\d+$/.test(bMeals[0]) && await B.page.locator('#frPage .fr-sv:disabled').count() === 1, bMeals);
+    ok('and there is a way to report and to remove them', await B.page.locator('#frPage #frReport').count() === 1 && await B.page.locator('#frPage #frRemove').count() === 1);
+    await B.page.click('#frRemove'); await settle(B.page);
+    await B.page.locator('.fu-sheet').last().locator('button', { hasText: /^Remove$/ }).click(); await settle(B.page);
+    await B.page.evaluate(() => frPull()); await B.page.waitForTimeout(900);
+    ok('removing a friend takes them off the board, and they do not come back on the next pull', (await B.page.$$eval('#frBoard .fr-row', (x) => x.length)) === 1);
+    /* TURNING OFF */
+    await A.page.click('#frAdd'); await settle(A.page); await A.page.click('#frOffB'); await settle(A.page);
+    await A.page.locator('.fu-sheet').last().locator('button', { hasText: /^Turn off$/ }).click(); await A.page.waitForTimeout(900);
+    ok('turning Friends off takes your record off the server and the list off the phone', !kv.has('fuelfr:' + fa.code) && await A.page.locator('#frOff').count() === 1 && (await A.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')).list.length)) === 0);
+    await A.c.close(); await B.c.close();
   }
 
   /* ── THE MONTH LIGHTS UP: a day on target is a lit tile, stronger along a

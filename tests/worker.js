@@ -723,6 +723,50 @@ const kv = () => {
     ok('fuel: Lift can take the record away', q.status === 200 && !env.SCHED.m.has('fuel:' + FC));
   }
 
+  /* ── FUEL2 FRIENDS ─────────────────────────────────────────────
+     What a friend can read is a name, a colour, three states a day, a
+     streak and shared meals. A calorie figure, a target, a weight or a
+     food from a diary riding along in a field nobody named is the leak
+     this cleaner exists to stop, and it would fail in silence. */
+  {
+    env = { SCHED: kv() };
+    const A = 'K7PQ2M4X', B = 'M4XK7PQ2', AK = 'a'.repeat(32), BK = 'b'.repeat(32);
+    const td = new Date().toISOString().slice(0, 10);
+    const old = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+    let q = await hit('GET', '/v1/fuelfr/' + A);
+    ok('fuelfr: a code nobody claimed reads as nobody', q.status === 404, q.status);
+    q = await hit('PUT', '/v1/fuelfr/' + A, { body: { n: 'Niko' } });
+    ok('fuelfr: a write needs a key', q.status === 401, q.status);
+    q = await hit('PUT', '/v1/fuelfr/' + A, { key: AK, body: { n: '  Niko\u0007 ', ac: 215, d: { [td]: 2, [old]: 2, nope: 2, '2026-01-02': 7 }, st: 9, bs: 21,
+      kcal: 2400, target: 2500, weight: 82, diary: ['Weet-Bix'], ml: [{ n: 'Protein oats', p: 42, c: 61, f: 12, k: 9999, items: ['Oats'] }, { n: '' }, 'x'] } });
+    ok('fuelfr: the first write claims the code', q.status === 200, q.status);
+    const g = await (await hit('GET', '/v1/fuelfr/' + A)).json();
+    ok('fuelfr: a friend reads a name, a colour, the day as a state, a streak and shared meals', g.n === 'Niko' && g.ac === 215 && g.d[td] === 2 && g.st === 9 && g.bs === 21 && g.ml.length === 1 && JSON.stringify(g.ml[0]) === JSON.stringify({ n: 'Protein oats', p: 42, c: 61, f: 12 }), JSON.stringify(g));
+    ok('fuelfr: a day past five weeks, a key that is not a date, or a state that is not one of three is dropped', Object.keys(g.d).length === 1, JSON.stringify(g.d));
+    const raw = env.SCHED.m.get('fuelfr:' + A);
+    const rec = JSON.parse(raw);
+    ok('fuelfr: no calorie figure, target, weight or diary food is stored, whatever is sent: exactly the named fields, and a shared meal is a name and three figures', JSON.stringify(Object.keys(rec).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'kh', 'ml', 'n', 'st']) && JSON.stringify(Object.keys(rec.ml[0])) === JSON.stringify(['n', 'p', 'c', 'f']) && !/Weet|9999|items/.test(raw), raw);
+    ok('fuelfr: the key is kept only as its hash', !raw.includes(AK));
+    q = await hit('PUT', '/v1/fuelfr/' + A, { key: BK, body: { n: 'Thief' } });
+    ok('fuelfr: another key cannot overwrite a claimed code', q.status === 403, q.status);
+    q = await hit('PUT', '/v1/fuelfr/' + A, { key: AK, body: { n: '   ' } });
+    ok('fuelfr: a record with no name is refused', q.status === 400, q.status);
+    await hit('PUT', '/v1/fuelfr/' + B, { key: BK, body: { n: 'Sam', ac: 999 } });
+    ok('fuelfr: a colour that is not a hue reads as the cream', (await (await hit('GET', '/v1/fuelfr/' + B)).json()).ac === -1);
+    q = await hit('PUT', '/v1/fuelfr/' + A + '/follow', { key: BK, body: { f: B } });
+    ok('fuelfr: adding someone puts you on their list, proved by your own key', q.status === 200 && JSON.parse(env.SCHED.m.get('fuelff:' + A))[0].f === B);
+    ok('fuelfr: and they read who added them', (await (await hit('GET', '/v1/fuelfr/' + A)).json()).fo[0].n === 'Sam');
+    q = await hit('PUT', '/v1/fuelfr/' + A + '/follow', { key: AK, body: { f: B } });
+    ok('fuelfr: nobody can add as somebody else', q.status === 403, q.status);
+    q = await hit('PUT', '/v1/fuelfr/' + A, { key: AK, body: { n: 'Niko', ml: Array.from({ length: 30 }, (_, i) => ({ n: 'M' + i, p: 9999, c: -5, f: 'x' })) } });
+    const g2 = await (await hit('GET', '/v1/fuelfr/' + A)).json();
+    ok('fuelfr: twelve shared meals at most, their figures clamped', g2.ml.length === 12 && g2.ml[0].p === 500 && g2.ml[0].c === 0 && g2.ml[0].f === 0, JSON.stringify(g2.ml.slice(0, 2)));
+    q = await hit('DELETE', '/v1/fuelfr/' + A, { key: BK });
+    ok('fuelfr: only the key that claimed it can delete it', q.status === 403, q.status);
+    q = await hit('DELETE', '/v1/fuelfr/' + A, { key: AK });
+    ok('fuelfr: turning friends off takes the record and who added you away', q.status === 200 && !env.SCHED.m.has('fuelfr:' + A) && !env.SCHED.m.has('fuelff:' + A));
+  }
+
   console.log('\n  ' + pass + ' passed, ' + fail + ' failed\n');
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
