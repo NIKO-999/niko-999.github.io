@@ -2360,7 +2360,7 @@ function fuFoodSheet(fd, o) {
   });
   paint();
   sh = fuSheet({ title: ent ? 'Edit food' : 'Add food', body: b, foot: foot.length ? foot : null, id: 'fuFood', page: true });
-  var hd = $('.fu-sh-hd', sh.el), bk = el('<button type="button" class="fu-hbk" aria-label="Back">' + IC.left + '</button>');
+  var hd = $('.fu-sh-hd', sh.el), bk = el('<button type="button" class="fu-hbk" aria-label="Close">' + IC.x + '</button>');
   bk.addEventListener('click', function () { sh.close(); });
   hd.removeChild($('.fu-x', hd)); hd.insertBefore(bk, hd.firstChild); hd.appendChild(go); hd.classList.add('is-bar');
   return sh;
