@@ -579,6 +579,14 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-scan.is-busy video { filter: brightness(.6); transition: filter .2s; }
 .fu-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .25); border-top-color: #fff; animation: fu-spin .8s linear infinite; }
 @keyframes fu-spin { to { transform: rotate(360deg); } }
+/* A BUSY BUTTON DRAWS ITS RING IN ITS OWN INK. The ring above is white for
+   the scanner's dark glass, and on the cream of a log button it would not
+   be there at all. Busy is not disabled-looking either: the press was
+   taken and is being answered, so the button stays at full strength */
+.fu-btn .fu-spin, .fr-lift-n .fu-spin { display: inline-block; width: 15px; height: 15px; vertical-align: -3px; margin-right: 8px; border-color: color-mix(in srgb, currentColor 28%, transparent); border-top-color: currentColor; }
+.fu-btn.is-busy:disabled { opacity: 1; }
+.fu-askm { font-size: 13px; color: var(--bad); margin: -2px 0 10px; }
+.fu-askm:empty { display: none; }
 .fu-scan-ft { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(var(--safe-b) + 12px); background: #141417; }
 .fu-scan-ft input { width: 100%; background: rgba(255,255,255,.06); color: #fff; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; padding: 0 14px; font-size: 16px; min-height: 46px; outline: none; }
 .fu-scan-ft input::placeholder { color: rgba(255,255,255,.5); }
@@ -748,7 +756,7 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 @media (max-width: 359px) { .fu-bar { padding: 3px; } .fu-bar button { font-size: 9.5px; letter-spacing: -.01em; } }
 /* ═══ FRIENDS: Lift's board, for days on target ═══ */
 .fr-hd { display: flex; align-items: center; justify-content: space-between; }
-.fr-lift { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; margin: 8px 0 12px; text-align: left; color: var(--ink); font: inherit; }
+.fr-lift { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; margin: 10px 0 0; text-align: left; color: var(--ink); font: inherit; }
 .fr-lift-i { width: 36px; height: 36px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; flex: none; }
 .fr-lift-i svg { width: 20px; height: 20px; }
 .fr-lift-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
@@ -756,6 +764,7 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-lift-t small { font-size: 13px; color: var(--dim); }
 .fr-lift-n { padding: 8px 14px; border-radius: 999px; background: var(--log); color: var(--on-log); font-weight: 700; font-size: 14px; }
 .fr-lift:disabled { opacity: .6; }
+.fr-lift.is-busy:disabled { opacity: 1; }
 .fr-addb { position: relative; width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); margin-right: -8px; }
 .fr-addb svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fr-card { padding: 14px 16px 4px; margin-top: 6px; }
@@ -884,6 +893,12 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-strip i.s2 { background: var(--c); box-shadow: 0 0 6px color-mix(in srgb, var(--c) 60%, transparent); }
 .fr-strip i.s3 { background: color-mix(in srgb, var(--c) 32%, transparent); }
 .fr-strip i.s1 { height: 3px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+/* A FRIEND NOT FETCHED YET is the shape of their row: the same lines, so
+   the row that lands is exactly the size of the one it replaces */
+.fr-row.is-skel .fr-dot { background: var(--mark-off); }
+.fr-sk { display: inline-block; height: .75em; border-radius: 6px; background: var(--mark-off); vertical-align: middle; animation: fr-sk 1s ease-in-out infinite alternate; }
+@keyframes fr-sk { from { opacity: .5; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fr-sk { animation: none; } }
 .fr-off { padding: 16px; margin-top: 6px; }
 .fr-what { font-size: 15px; color: var(--ink); font-weight: 600; line-height: 1.4; margin-bottom: 8px; }
 .fr-off .fu-btn { margin-top: 14px; }
@@ -1413,7 +1428,9 @@ function fuSheet(o) {
   $('h2', sh).textContent = o.title || '';
   sh.setAttribute('aria-label', o.title || 'Sheet');
   var x = el('<button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button>');
-  x.addEventListener('click', function () { api.close(); });
+  /* a sheet that is busy answering a press stays until the answer is in:
+     its scrim, its x and Escape are put away, and only the code closes it */
+  x.addEventListener('click', function () { if (!api.busy) api.close(); });
   $('.fu-sh-hd', sh).appendChild(x);
   var bd = $('.fu-sh-bd', sh);
   if (o.body) bd.appendChild(o.body);
@@ -1439,7 +1456,7 @@ function fuSheet(o) {
       setTimeout(function () { sh.remove(); scrim.remove(); }, 340);
     } };
   stack.push(api);
-  scrim.addEventListener('click', function () { api.close(); });
+  scrim.addEventListener('click', function () { if (!api.busy) api.close(); });
   /* ONE STYLE READ, NOT TWO FRAMES: the sheet has to be styled at the
      foot before it is told to rise, or there is no transition to run. Two
      rAFs bought that by waiting, so every sheet sat in the document, off
@@ -1469,19 +1486,40 @@ function fuSwap(from, open) {
   return r;
 }
 function fuCloseAll() { stack.slice().forEach(function (s) { s.close(); }); }
-function fuAsk(title, text, yes, onYes) {
+/* WITH busy, THE ASK WAITS FOR ITS ANSWER. An action that goes to the
+   server used to close the sheet on the press and leave the screen behind
+   it looking exactly as it was for as long as the request took: a board
+   you had just turned off, live and pressable, for two seconds. Now the
+   sheet stays, its button says what is happening, and it closes when
+   onYes's promise comes back true; anything else is the reason it did
+   not, written in the sheet beside the button that will try again */
+function fuAsk(title, text, yes, onYes, busy) {
   var b = el('<p class="fu-p"></p>'); b.textContent = text;
+  var m = busy ? el('<p class="fu-askm" role="status"></p>') : null, bd = b;
+  if (m) { bd = el('<div></div>'); bd.appendChild(b); bd.appendChild(m); }
   var no = el('<button type="button" class="fu-btn">Keep it</button>'), go = el('<button type="button" class="fu-btn is-log"></button>');
   go.textContent = yes;
-  var s = fuSheet({ title: title, body: b, foot: [no, go] });
-  no.addEventListener('click', function () { s.close(); });
-  go.addEventListener('click', function () { s.close(); onYes(); });
+  var s = fuSheet({ title: title, body: bd, foot: [no, go] });
+  no.addEventListener('click', function () { if (!s.busy) s.close(); });
+  go.addEventListener('click', function () {
+    if (!busy) { s.close(); onYes(); return; }
+    if (s.busy) return;
+    s.busy = true; no.disabled = go.disabled = true; m.textContent = '';
+    go.classList.add('is-busy'); go.innerHTML = '<span class="fu-spin" aria-hidden="true"></span>'; go.appendChild(document.createTextNode(busy));
+    s.el.setAttribute('aria-busy', 'true');
+    Promise.resolve(onYes()).then(function (r) { return r; }, function () { return false; }).then(function (r) {
+      s.busy = false; s.el.removeAttribute('aria-busy');
+      if (r === true) { s.close(); return; }
+      no.disabled = go.disabled = false; go.classList.remove('is-busy'); go.textContent = yes;
+      m.textContent = typeof r === 'string' ? r : 'That did not go through. Try again';
+    });
+  });
   return s;
 }
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Escape') return;
   if (scanApi) { e.preventDefault(); scanApi.close(); return; }
-  if (stack.length) { e.preventDefault(); var t = stack[stack.length - 1]; if (t.back) t.back(); else t.close(); }
+  if (stack.length) { e.preventDefault(); var t = stack[stack.length - 1]; if (t.busy) return; if (t.back) t.back(); else t.close(); }
 });
 function fuSeg(opts, cur, onPick, cls) {
   var s = el('<div class="' + (cls || 'fu-seg') + '"></div>');
@@ -1501,7 +1539,7 @@ function fuSeg(opts, cur, onPick, cls) {
 var view = 'today', fuDay = tk();
 function fuGo(v) {
   if (v === 'cal' && view !== 'cal') calPlay = true;
-  if (v === 'fr' && view !== 'fr') frPull();
+  if (v === 'fr' && view !== 'fr') { frFlipLive = false; frPull(); }
   view = v;
   $('#fuToday').hidden = v !== 'today'; $('#fuCal').hidden = v !== 'cal'; $('#fuProg').hidden = v !== 'prog'; $('#fuFr').hidden = v !== 'fr'; $('#fuYou').hidden = v !== 'you';
   $$('.fu-bar button[data-v]').forEach(function (b) { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -4344,6 +4382,10 @@ function frLoad() {
     cache: o.cache && typeof o.cache === 'object' && !Array.isArray(o.cache) ? o.cache : {}, yv: o.yv === 'm' ? 'm' : 'y' };
 }
 var FRS = frLoad(), frPushT = 0, frLast = '', frBusy = false;
+/* frPullFail: the last pull could not reach a friend this phone has no copy
+   of, so the board says so rather than drawing their row as loading for
+   ever. frNoRec: codes the server answered nobody for, never a placeholder */
+var frPullFail = false, frNoRec = {};
 function frSave() { try { localStorage.setItem(FRK, JSON.stringify(FRS)); } catch (e) {} }
 function frRand(n, al) { var a = new Uint8Array(n), s = ''; (window.crypto || window.msCrypto).getRandomValues(a); for (var i = 0; i < n; i++) s += al ? al[a[i] % al.length] : ('0' + a[i].toString(16)).slice(-2); return s; }
 /* a day as a friend sees it: 2 on target, 3 over, 1 under, nothing if not logged */
@@ -4387,7 +4429,7 @@ function frPull(again) {
   })).then(function (rs) {
     rs.forEach(function (r, i) {
       var c = codes[i]; if (!r) return;
-      if (r.gone) { if (c !== FRS.code) delete FRS.cache[c]; return; }
+      if (r.gone) { if (c !== FRS.code) { delete FRS.cache[c]; frNoRec[c] = 1; } return; }
       if (c === FRS.code) {
         (r.fo || []).forEach(function (x) { if (x && FR_RE.test(x.f) && x.f !== FRS.code && FRS.list.indexOf(x.f) < 0 && FRS.gone.indexOf(x.f) < 0 && FRS.list.length < 50) FRS.list.push(x.f); });
         return;
@@ -4395,11 +4437,14 @@ function frPull(again) {
       FRS.cache[c] = { n: String(r.n || '').slice(0, 24), ac: r.ac, d: r.d || {}, st: r.st | 0, bs: r.bs | 0, ml: Array.isArray(r.ml) ? r.ml.slice(0, 12) : [], sc: r.sc | 0, yr: typeof r.yr === 'string' ? r.yr.slice(0, 72) : '', yv: r.yv === 'm' ? 'm' : 'y', at: r.at || 0 };
     });
     frSave(); frBusy = false;
+    frPullFail = codes.some(function (c, i) { return c !== FRS.code && !rs[i] && !FRS.cache[c]; });
+    /* somebody who added you is fetched now, not on the next look: started
+       BEFORE the board is drawn, so their row is drawn loading, not absent */
+    var missing = FRS.list.filter(function (c) { return !FRS.cache[c] && !frNoRec[c]; }), next = null;
+    if (missing.length && !again && !frPullFail) next = frPull(true);
     if (view === 'fr') fuRender();
-    /* somebody who added you is fetched now, not on the next look */
-    var missing = FRS.list.filter(function (c) { return !FRS.cache[c]; });
-    if (missing.length && !again) return frPull(true);
-  }, function () { frBusy = false; });
+    return next;
+  }, function () { frBusy = false; frPullFail = true; if (view === 'fr') fuRender(); });
 }
 function frTurnOn(name) {
   FRS.name = name;
@@ -4487,15 +4532,23 @@ function frDuo(me, p) {
 }
 var IC_CROWN = '<svg class="fu-ic fr-crown" viewBox="0 0 24 24"><path d="M3.5 8l4.2 3.6L12 5l4.3 6.6L20.5 8l-1.8 10H5.3z"/></svg>';
 function fuRenderFr() {
-  var root = $('#fuFr'); root.textContent = '';
+  var root = $('#fuFr'), was = frFlipLive ? frFlipRead(root) : {}; root.textContent = '';
+  frFlipLive = true;
   if (!FRS.on) { frOffScreen(root); return; }
   var hd = el('<div class="fr-hd"><h1 class="fu-h1">Friends</h1><button type="button" class="fr-addb" id="frAdd" aria-label="Add a friend"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.9-3.8 3.6-5.6 6.5-5.6s5.6 1.8 6.5 5.6M19 7v6M16 10h6"/></svg></button></div>');
   root.appendChild(hd);
   $('#frAdd', hd).addEventListener('click', frAddSheet);
-  frLiftRow(root);
   var ps = frPeople();
+  /* FRIENDS NOT FETCHED YET: a placeholder row each while the pull is out,
+     ABOVE yours, so what lands replaces it rather than pushing in over you.
+     The ring and the legend carry them too, so neither changes size */
+  var sk = frBusy ? FRS.list.filter(function (c) { return !FRS.cache[c] && !frNoRec[c]; }) : [];
+  var skp = sk.map(function (c) { return { code: c, skel: 1, ac: -1, n: '', w: [0, 0, 0, 0, 0, 0, 0] }; });
   var wins = frWins(ps), winSet = wins.last.map(function (p) { return p.me ? 'me' : p.code; });
   var card = el('<div class="fu-card fr-card" id="frBoard"><div class="fr-top"><span>This week</span><span>days on target</span></div><div class="fr-rw"></div></div>');
+  if (sk.length) card.setAttribute('aria-busy', 'true');
+  /* a pull that could not reach somebody this phone has never seen */
+  else if (frPullFail && FRS.list.some(function (c) { return !FRS.cache[c] && !frNoRec[c]; })) $('.fr-top span:last-child', card).textContent = 'Could not reach the server';
   if (wins.last.length && ps.length > 1) {
     var wl = el('<div class="fr-win" id="frWin">' + IC_CROWN + '<span></span></div>');
     var names = wins.last.map(function (p) { return p.me ? 'You' : p.n; });
@@ -4503,10 +4556,18 @@ function fuRenderFr() {
     card.insertBefore(wl, card.firstChild);
   }
   var rw = $('.fr-rw', card);
-  rw.appendChild(el(frRing(ps)));
+  rw.appendChild(el(frRing(skp.concat(ps))));
   var leg = el('<div class="fr-leg"></div>');
-  ps.slice(0, 5).forEach(function (p) { var x = el('<div><i></i><span></span><b class="fu-num"></b></div>'); $('i', x).style.background = frCol(p.ac); $('span', x).textContent = p.me ? FRS.name || 'You' : p.n; $('b', x).textContent = p.score + '/7'; leg.appendChild(x); });
+  skp.concat(ps).slice(0, 5).forEach(function (p) {
+    var x = el('<div><i></i><span></span><b class="fu-num"></b></div>');
+    if (p.skel) { $('i', x).style.background = 'var(--mark-off)'; $('span', x).innerHTML = '<i class="fr-sk" style="width:56px"></i>'; $('b', x).innerHTML = '<i class="fr-sk" style="width:22px"></i>'; leg.appendChild(x); return; }
+    $('i', x).style.background = frCol(p.ac); $('span', x).textContent = p.me ? FRS.name || 'You' : p.n; $('b', x).textContent = p.score + '/7'; leg.appendChild(x);
+  });
   rw.appendChild(leg);
+  sk.forEach(function (c) {
+    var r = el('<div class="fr-row is-skel" aria-hidden="true"><span class="fr-dot"></span><span class="fr-t"><b><i class="fr-sk" style="width:46%"></i></b><small><i class="fr-sk" style="width:32%"></i></small></span><span class="fr-sc fu-num"><i class="fr-sk" style="width:24px"></i></span></div>');
+    r.dataset.k = c; r.appendChild(el(frStrip(skp[0]))); card.appendChild(r);
+  });
   ps.forEach(function (p) {
     var r = el('<button type="button" class="fr-row"><span class="fr-dot"></span><span class="fr-t"><b></b><small></small></span><span class="fr-sc fu-num"></span></button>');
     if (p.me) r.classList.add('is-me');
@@ -4523,38 +4584,83 @@ function fuRenderFr() {
     r.appendChild(el(frStrip(p)));
     r.setAttribute('aria-label', (p.me ? 'You' : p.n) + ', ' + p.score + ' of 7 days on target this week, ' + frLine(p));
     r.addEventListener('click', function () { frPage(p); });
+    r.dataset.k = p.me ? 'me' : p.code;
     card.appendChild(r);
   });
   root.appendChild(card);
+  /* below the board, never above it: it is known only after a round trip,
+     and arriving over the board shoved every row 74px under your thumb */
+  frLiftRow(root);
+  frFlip(root, was);
+}
+/* A ROW THAT CHANGES PLACE SLIDES THERE. The board is rebuilt whole, so a
+   friend whose week overtakes yours, or one landing below you, would
+   otherwise jump a row in one frame. Each row is keyed by its code; where
+   it was is read before the rebuild and it is started from there. Only
+   between two draws of a board that stayed up: arriving at the tab, the
+   rows left from the last visit were laid out at another tab's scroll */
+var frFlipLive = false;
+function frFlipRead(root) {
+  var o = {};
+  if (root.hidden || root.offsetParent === null) return o;
+  $$('#frBoard .fr-row[data-k]', root).forEach(function (r) { o[r.dataset.k] = r.getBoundingClientRect().top; });
+  return o;
+}
+function frFlip(root, was) {
+  if (!Object.keys(was).length || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var mv = [];
+  $$('#frBoard .fr-row[data-k]', root).forEach(function (r) {
+    var y0 = was[r.dataset.k]; if (y0 === undefined) return;
+    var dy = y0 - r.getBoundingClientRect().top; if (Math.abs(dy) < 1) return;
+    r.style.transform = 'translateY(' + dy + 'px)'; mv.push(r);
+  });
+  if (!mv.length) return;
+  root.getBoundingClientRect();
+  mv.forEach(function (r) { r.style.transition = 'transform .32s cubic-bezier(.2, .8, .2, 1)'; r.style.transform = ''; });
+  setTimeout(function () { mv.forEach(function (r) { r.style.transition = ''; }); }, 360);
 }
 /* YOUR LIFT FRIENDS: the ones on your Lift list who also use Fuel with
    Lift paired. One press adds them all; someone you took off stays off */
-var frLiftM = null, frLiftAt = 0, frLiftBusy = false;
+var frLiftM = null, frLiftAt = 0, frLiftBusy = false, frLiftAdding = null;
 function frLiftCands() {
   if (!frLiftM || !S.lift) return [];
   var out = [];
   (S.lift.fr || []).forEach(function (lc) { var c = frLiftM[lc]; if (c && c !== FRS.code && FRS.list.indexOf(c) < 0 && FRS.gone.indexOf(c) < 0 && out.indexOf(c) < 0) out.push(c); });
   return out;
 }
+/* STALE WHILE IT CHECKS: past ten minutes the map is asked for again, and
+   the card goes on being drawn from the old one meanwhile. Returning nothing
+   during the refetch took the card off the board and put it back two
+   seconds later, a jump each way every ten minutes the board stayed up.
+   The board is drawn again only if the answer changes what the card says */
+function frLiftFetch() {
+  if (frLiftBusy) return; frLiftBusy = true;
+  var was = frLiftCands().join();
+  fuFetch(FR_URL + '/v1/fuellc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ l: S.lift.fr }) })
+    .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    .then(function (j) { frLiftBusy = false; frLiftAt = Date.now(); if (j && j.m) { frLiftM = j.m; if (frLiftCands().join() !== was && view === 'fr') fuRender(); } });
+}
 function frLiftRow(root) {
   if (!S.lift || !(S.lift.fr || []).length) return;
-  if (!frLiftM || Date.now() - frLiftAt > 6e5) {
-    if (frLiftBusy) return; frLiftBusy = true;
-    fuFetch(FR_URL + '/v1/fuellc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ l: S.lift.fr }) })
-      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-      .then(function (j) { frLiftBusy = false; frLiftAt = Date.now(); if (j && j.m) { frLiftM = j.m; if (frLiftCands().length) fuRender(); } });
-    return;
-  }
-  var cs = frLiftCands(); if (!cs.length) return;
+  if (!frLiftM || Date.now() - frLiftAt > 6e5) frLiftFetch();
+  /* WHILE ADDING, the card is the run's: each friend added draws the board
+     again, and drawn from the candidates left it came back as a fresh,
+     pressable card mid-run, and a second press added them twice */
+  var cs = frLiftAdding || frLiftCands(); if (!cs.length) return;
   var b = el('<button type="button" class="fu-card fr-lift" id="frLift"><span class="fr-lift-i"></span><span class="fr-lift-t"><b>Add your Lift friends</b><small></small></span><span class="fr-lift-n fu-num"></span></button>');
   $('.fr-lift-i', b).innerHTML = IC.dumb;
   $('small', b).textContent = cs.length === 1 ? '1 friend from Lift uses Fuel' : cs.length + ' friends from Lift use Fuel';
   $('.fr-lift-n', b).textContent = 'Add';
+  if (frLiftAdding) {
+    b.disabled = true; b.classList.add('is-busy'); b.setAttribute('aria-busy', 'true');
+    $('.fr-lift-n', b).innerHTML = '<span class="fu-spin" aria-hidden="true"></span>'; $('.fr-lift-n', b).appendChild(document.createTextNode('Adding…'));
+  }
   b.addEventListener('click', function () {
-    b.disabled = true;
+    if (frLiftAdding) return;
+    frLiftAdding = cs.slice(); fuRender();
     var n = 0;
     cs.reduce(function (pr, c) { return pr.then(function () { return frAddCode(c).then(function (r) { if (r === 'ok') n++; }); }); }, Promise.resolve())
-      .then(function () { fuRender(); fuToast(n ? 'Added ' + n + (n === 1 ? ' friend' : ' friends') + ' from Lift' : 'Could not reach the server. Try again with a signal'); });
+      .then(function () { frLiftAdding = null; fuRender(); fuToast(n ? 'Added ' + n + (n === 1 ? ' friend' : ' friends') + ' from Lift' : 'Could not reach the server. Try again with a signal'); });
   });
   root.appendChild(b);
 }
@@ -4565,11 +4671,15 @@ function frOffScreen(root) {
   $('#frOn', c).addEventListener('click', function () {
     var n = ($('#frName', c).value || '').trim().slice(0, 24), btn = this;
     if (!n) { $('#frMsg', c).textContent = 'Add a name your friends will know'; $('#frName', c).focus(); return; }
-    btn.disabled = true; $('#frMsg', c).textContent = '';
+    /* the button says what it is doing while the code is claimed: a
+       dimmed 'Turn on Friends' for two seconds read as a press not taken */
+    var nin = $('#frName', c);
+    btn.disabled = true; nin.disabled = true; $('#frMsg', c).textContent = ''; c.setAttribute('aria-busy', 'true');
+    btn.classList.add('is-busy'); btn.innerHTML = '<span class="fu-spin" aria-hidden="true"></span>'; btn.appendChild(document.createTextNode('Turning on…'));
     frTurnOn(n).then(function (ok) {
-      btn.disabled = false;
+      btn.disabled = false; nin.disabled = false; c.removeAttribute('aria-busy'); btn.classList.remove('is-busy'); btn.textContent = 'Turn on Friends';
       if (!ok) { $('#frMsg', c).textContent = 'Could not reach the server. Try again with a signal'; return; }
-      fuRender(); frPull(); if (frPendAdd) { var a = frPendAdd; frPendAdd = ''; frAddCode(a); }
+      frPull(); fuRender(); if (frPendAdd) { var a = frPendAdd; frPendAdd = ''; frAddCode(a); }
     });
   });
   root.appendChild(c);
@@ -4748,8 +4858,13 @@ function frAddSheet() {
   $('#frOffB', b).addEventListener('click', function () {
     fuSwap(sh, function () {
       return fuAsk('Turn off Friends?', 'Your code and everything your friends could see is taken off the server, and your friends list goes from this phone.', 'Turn off', function () {
-        frTurnOff().then(function (ok) { if (!ok) { fuToast('Could not reach the server. Try again with a signal'); return; } fuRender(); fuToast('Friends turned off'); });
-      });
+        /* closes everything once it is done: a friend's page opened over a
+           board that no longer exists would outlive the board */
+        return frTurnOff().then(function (ok) {
+          if (!ok) return 'Could not reach the server. Try again with a signal';
+          fuCloseAll(); fuRender(); fuToast('Friends turned off'); return true;
+        });
+      }, 'Turning off…');
     });
   });
 }

@@ -1105,6 +1105,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   {
     console.log('\n  friends');
     const seed = { v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } };
+    /* EVERY FRAME FOR ms, from now: what fn reads off the page. Started
+       before the press, read after it, so nothing between frames is lost */
+    const frLog = (page, ms, fn) => page.evaluate(([ms, src]) => new Promise((res) => { const f = (0, eval)(src)(), out = [], t0 = performance.now(); (function L() { out.push(Object.assign({ t: Math.round(performance.now() - t0), pr: !!window.__frPr }, f())); if (performance.now() - t0 < ms) requestAnimationFrame(L); else res(out); })(); }), [ms, fn.toString()]);
+    /* the real worker, a while later, for requests matching re (or refused, ms -1) */
+    /* which frames come after the press: a mark set in the press itself,
+       never a count of frames, which a loaded machine stretches */
+    const pressMark = (page, sel) => page.evaluate((sel) => { window.__frPr = 0; if (!window.__frPrOn) { window.__frPrOn = 1; document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest(window.__frPrSel)) window.__frPr = 1; }, true); } window.__frPrSel = sel; }, sel);
+    /* a refused request is logged as a console error; the ones planted here are taken back out */
+    const unplant = (n) => { for (let i = errors.length - 1; i >= n; i--) if (/ERR_FAILED/.test(errors[i])) errors.splice(i, 1); };
+    const slow = (page, re, ms) => page.route(WORKER + '/**', async (r) => { if (!re.test(r.request().method() + ' ' + r.request().url())) return viaWorker(r); if (ms < 0) return r.abort(); await new Promise((z) => setTimeout(z, ms)); try { await viaWorker(r); } catch (e) {} });
     const A = await ctx(seed), B = await ctx(seed);
     /* A has a day of food and a saved meal, so there is something to share and something not to */
     await A.page.evaluate(() => { const fd = fuBaseFood(BASE.find((b) => b[0] === 'oats') || BASE[0]); fuDayW(tk()).e.push({ id: 'z1', m: 'b', fd, sn: '100 g', sm: 1, q: 1.5, t: 1 }); S.meals = [fuCleanMeal({ id: 'mealA', n: 'Big oats', items: [{ fd, sn: '100 g', sm: 1, q: 2 }] })]; fuSave(); fuRender(); });
@@ -1153,7 +1163,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await A.page.evaluate(() => fuCloseAll()); await settle(A.page);
     /* B adds A */
     await B.page.click('.fu-bar [data-v="fr"]'); await settle(B.page);
-    await B.page.fill('#frName', 'Ben'); await B.page.click('#frOn'); await B.page.waitForTimeout(900);
+    await B.page.fill('#frName', 'Ben');
+    {
+      /* TURNING ON SAYS SO: the claim takes a round trip, and a dimmed
+         'Turn on Friends' with nothing beside it read as a press not taken */
+      await slow(B.page, /^PUT .*\/v1\/fuelfr\//, 1200); await pressMark(B.page, '#frOn');
+      const L = frLog(B.page, 1600, () => () => { const b = document.getElementById('frOn'); return { b: b ? b.textContent : null, dis: !!(b && b.disabled), spin: !!(b && b.querySelector('.fu-spin')), busy: !!document.querySelector('#frOff[aria-busy="true"]'), board: !!document.getElementById('frBoard') }; });
+      await B.page.click('#frOn'); const fl = await L; await B.page.unroute(WORKER + '/**');
+      const wait = fl.filter((x) => x.pr && !x.board);
+      ok('turning Friends on is a busy button, Turning on… with a ring, every frame until the board arrives', wait.length > 30 && wait.every((x) => x.b === 'Turning on…' && x.dis && x.spin && x.busy) && fl[fl.length - 1].board, { n: wait.length, bad: wait.filter((x) => !(x.b === 'Turning on…' && x.dis && x.spin && x.busy)).slice(0, 3), last: fl[fl.length - 1] });
+    }
     const fb = await B.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')));
     await B.page.click('#frAdd'); await settle(B.page);
     ok('the add sheet starts with your own code to share', (await txt(B.page, '#frCode')).trim() === fb.code && await B.page.locator('#frShare').count() === 1);
@@ -1208,9 +1227,85 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('removing a friend takes them off the board, and they do not come back on the next pull', (await B.page.$$eval('#frBoard .fr-row', (x) => x.length)) === 1);
     /* TURNING OFF */
     await A.page.click('#frAdd'); await settle(A.page); await A.page.click('#frOffB'); await settle(A.page);
-    await A.page.locator('.fu-sheet').last().locator('button', { hasText: /^Turn off$/ }).click(); await A.page.waitForTimeout(900);
+    {
+      /* NO SIGNAL: the ask stays up with the reason in it and a button
+         that tries again, over a board that is still yours */
+      const e0 = errors.length;
+      await slow(A.page, /^DELETE /, -1);
+      await A.page.locator('.fu-sheet').last().locator('button', { hasText: /^Turn off$/ }).click(); await settle(A.page); unplant(e0);
+      const f = await A.page.evaluate(() => { const s = [...document.querySelectorAll('.fu-sheet.is-up')].pop(); return { up: !!s && /Turn off Friends/.test(s.textContent), msg: s && s.querySelector('.fu-askm') ? s.querySelector('.fu-askm').textContent : '', btns: s ? [...s.querySelectorAll('.fu-sh-ft .fu-btn')].map((b) => b.textContent + (b.disabled ? '!' : '')) : [], on: FRS.on }; });
+      await A.page.unroute(WORKER + '/**');
+      ok('turning off with no signal keeps the ask up, says why in it, and can be pressed again', f.up && /Could not reach/.test(f.msg) && f.btns.join() === 'Keep it,Turn off' && f.on, f);
+      /* WAITING: the sheet stays, its button busy, every frame until it is
+         done, and the scrim and Escape do not put it away meanwhile */
+      /* a build that closes on the press has no ask left to press again: put it back up */
+      if (!(await A.page.evaluate(() => [...document.querySelectorAll('.fu-sheet.is-up')].some((x) => /Turn off Friends/.test(x.textContent))))) { await A.page.evaluate(() => fuCloseAll()); await settle(A.page); await A.page.click('#frAdd'); await settle(A.page); await A.page.click('#frOffB'); await settle(A.page); }
+      await slow(A.page, /^DELETE /, 1200); await pressMark(A.page, '.fu-sheet .fu-btn.is-log');
+      const L = frLog(A.page, 1700, () => () => { const s = [...document.querySelectorAll('.fu-sheet.is-up')].filter((x) => /Turn off Friends/.test(x.textContent)).pop(), g = s && s.querySelector('.fu-btn.is-log'); return { up: !!s, g: g ? g.textContent : null, dis: !!(g && g.disabled), spin: !!(g && g.querySelector('.fu-spin')), off: !!document.getElementById('frOff') }; });
+      await A.page.locator('.fu-sheet').last().locator('button', { hasText: /^Turn off$/ }).click();
+      await A.page.mouse.click(195, 120); await A.page.keyboard.press('Escape');
+      const fl = await L; await A.page.unroute(WORKER + '/**');
+      const wait = fl.filter((x) => x.pr && !x.off);
+      ok('Turn off keeps its ask up, Turning off… with a ring, every frame of the wait, and the scrim and Escape do not close it', wait.length > 30 && wait.every((x) => x.up && x.g === 'Turning off…' && x.dis && x.spin), { n: wait.length, bad: wait.filter((x) => !(x.up && x.g === 'Turning off…' && x.dis && x.spin)).slice(0, 3) });
+      ok('and it closes only when the off screen is drawn under it', fl[fl.length - 1].off && !fl[fl.length - 1].up && !fl.some((x) => !x.up && !x.off), fl.filter((x) => !x.up && !x.off).slice(0, 2));
+      await settle(A.page);
+    }
     ok('turning Friends off takes your record off the server and the list off the phone', !kv.has('fuelfr:' + fa.code) && await A.page.locator('#frOff').count() === 1 && (await A.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')).list.length)) === 0);
     await A.c.close(); await B.c.close();
+    {
+      /* THE BOARD WHILE IT LOADS: two friends this phone has no copy of yet,
+         planted on the server with more days on target than you, so they
+         land above you */
+      const FK = '0123456789abcdef0123456789abcdef';
+      const frc = async (fr, s) => { const x = await ctx(s || seed); await x.c.addInitScript(`(() => { if (!localStorage.getItem('fuel2.fr.v1')) localStorage.setItem('fuel2.fr.v1', ${JSON.stringify(JSON.stringify(fr))}); })()`); await x.page.reload(); await x.page.waitForTimeout(400); return x; };
+      const C = await frc({ on: true, code: 'DQDQDQDQ', key: FK, name: 'Me', list: ['BQBQBQBQ', 'CQCQCQCQ'], cache: {} });
+      const wk = await C.page.evaluate(() => { const m = fuMonday(today()), o = (n) => { const d = {}; for (let j = 0; j < n; j++) d[ymd(addDays(m, j))] = 2; return d; }; return { b: o(4), c: o(3) }; });
+      kv.set('fuelfr:BQBQBQBQ', JSON.stringify({ kh: 'x', n: 'Bo', ac: 200, d: wk.b, st: 2, bs: 2, ml: [], at: Date.now() }));
+      kv.set('fuelfr:CQCQCQCQ', JSON.stringify({ kh: 'x', n: 'Cy', ac: 40, d: wk.c, st: 1, bs: 1, ml: [], at: Date.now() }));
+      await slow(C.page, /^GET .*\/v1\/fuelfr\/[BC]Q/, 1200);
+      const L = frLog(C.page, 1700, () => () => { const rs = [...document.querySelectorAll('#frBoard .fr-row')], me = document.querySelector('#frBoard .fr-row.is-me'); return { rows: rs.map((r) => r.classList.contains('is-skel') ? '~' : r.dataset.k).join(), me: me ? Math.round(me.getBoundingClientRect().top) : null, h: rs.map((r) => Math.round(r.getBoundingClientRect().height)).join(), busy: !!document.querySelector('#frBoard[aria-busy="true"]') }; });
+      await C.page.click('.fu-bar [data-v="fr"]'); const fl = (await L).filter((x) => x.rows); await C.page.unroute(WORKER + '/**');
+      const pre = fl.filter((x) => x.rows === '~,~,me'), post = fl.filter((x) => x.rows === 'BQBQBQBQ,CQCQCQCQ,me');
+      ok('a friend not fetched yet is a loading row of their own height, above yours, with the board marked busy', pre.length > 30 && pre.every((x) => x.busy) && pre[0].h.split(',')[0] === post[0].h.split(',')[0], { pre: pre.length, h0: pre[0] && pre[0].h, h1: post[0] && post[0].h });
+      ok('and they land in place: three rows every frame, yours never moves, nothing busy after', fl.every((x) => x.rows === '~,~,me' || x.rows === 'BQBQBQBQ,CQCQCQCQ,me') && new Set(fl.map((x) => x.me)).size === 1 && post.length > 5 && post.every((x) => !x.busy), { me: [...new Set(fl.map((x) => x.me))], rows: [...new Set(fl.map((x) => x.rows))] });
+      /* a row that changes place slides there rather than jumping a row */
+      const L2 = frLog(C.page, 600, () => () => { const r = document.querySelector('#frBoard .fr-row[data-k="CQCQCQCQ"]'); return { y: r ? r.getBoundingClientRect().top : null }; });
+      await C.page.evaluate(() => { FRS.cache.CQCQCQCQ.d = Object.assign({}, FRS.cache.BQBQBQBQ.d); FRS.cache.CQCQCQCQ.st = 9; fuRender(); });
+      const yl = (await L2).map((x) => x.y); const step = Math.max(...yl.slice(1).map((y, i) => Math.abs(y - yl[i])));
+      ok('a friend who overtakes another slides up into place, no more than a fifth of a row a frame', yl[yl.length - 1] < yl[0] - 40 && step < 20, { from: yl[0], to: yl[yl.length - 1], step });
+      /* NO SIGNAL for somebody never fetched: the board says so, and draws no row for ever loading */
+      const e1 = errors.length;
+      await slow(C.page, /^GET .*\/v1\/fuelfr\/EQ/, -1);
+      await C.page.evaluate(() => { FRS.list.push('EQEQEQEQ'); frPull(); }); await settle(C.page); await C.page.unroute(WORKER + '/**'); unplant(e1);
+      const nf = await C.page.evaluate(() => ({ top: document.querySelector('#frBoard .fr-top').textContent, skel: document.querySelectorAll('#frBoard .is-skel').length, busy: document.getElementById('frBoard').getAttribute('aria-busy') }));
+      ok('a friend who could not be reached leaves no loading row behind, and the board says it could not reach the server', nf.skel === 0 && !nf.busy && /Could not reach/.test(nf.top), nf);
+      await C.c.close();
+
+      /* YOUR LIFT FRIENDS: the card is known a round trip after the board
+         is up, so it lands below it; and pressed, it adds once */
+      kv.set('fuellc:XQXQXQXQ', 'BQBQBQBQ'); kv.set('fuellc:YQYQYQYQ', 'CQCQCQCQ');
+      const D = await frc({ on: true, code: 'GQGQGQGQ', key: FK, name: 'Me', list: [], cache: {} }, Object.assign({}, seed, { lift: { code: 'LQLQLQLQ', days: {}, fr: ['XQXQXQXQ', 'YQYQYQYQ'], at: Date.now() } }));
+      await D.page.evaluate(() => frPush(true));
+      await slow(D.page, /fuellc|GET .*fuelfr\/[BC]Q/, 1000);
+      const L3 = frLog(D.page, 1500, () => () => { const b = document.getElementById('frBoard'), l = document.getElementById('frLift'); return { b: b ? Math.round(b.getBoundingClientRect().top) : null, bb: b ? Math.round(b.getBoundingClientRect().bottom) : null, l: l ? Math.round(l.getBoundingClientRect().top) : null }; });
+      await D.page.click('.fu-bar [data-v="fr"]'); const lf = (await L3).filter((x) => x.b !== null);
+      const came = lf.filter((x) => x.l !== null);
+      ok('the Lift friends card arrives below the board and the board never moves for it', came.length > 5 && lf.some((x) => x.l === null) && new Set(lf.map((x) => x.b)).size === 1 && came.every((x) => x.l >= x.bb), { board: [...new Set(lf.map((x) => x.b))], first: came[0] });
+      /* past ten minutes it asks again and goes on drawing the card meanwhile */
+      const L4 = frLog(D.page, 1300, () => () => ({ l: !!document.getElementById('frLift') }));
+      await D.page.evaluate(() => { frLiftAt = 0; fuRender(); });
+      const gone = (await L4).filter((x) => !x.l).length;
+      ok('checking the Lift friends again keeps the card up the whole time', gone === 0, gone);
+      workerReq.length = 0; await pressMark(D.page, '#frLift');
+      const L5 = frLog(D.page, 2600, () => () => { const l = document.getElementById('frLift'); return { l: l ? (l.disabled ? 'dis' : 'en') + (l.querySelector('.fu-spin') ? '+spin' : '') + ' ' + l.querySelector('.fr-lift-n').textContent : '-' }; });
+      if (await D.page.$('#frLift')) await D.page.click('#frLift'); await D.page.waitForTimeout(1200); await D.page.evaluate(() => { const l = document.getElementById('frLift'); if (l) l.click(); });
+      const run = (await L5).filter((x) => x.pr), during = run.filter((x) => x.l !== '-');
+      await D.page.waitForTimeout(600); await D.page.unroute(WORKER + '/**');
+      const gets = workerReq.filter((u) => /fuelfr\/[BC]Q[BC]Q[BC]Q[BC]Q$/.test(u)).length, toast = await txt(D.page, '#fuToast');
+      ok('Add your Lift friends is busy, Adding… with a ring, every frame of the run, even as each one lands', during.length > 30 && during.every((x) => x.l === 'dis+spin Adding…') && run[run.length - 1].l === '-', { bad: during.filter((x) => x.l !== 'dis+spin Adding…').slice(0, 3), last: run[run.length - 1] });
+      ok('a second press mid-run adds nobody twice, and the toast counts the whole run', gets === 2 && /Added 2 friends from Lift/.test(toast) && (await D.page.evaluate(() => FRS.list.length)) === 2, { gets, toast });
+      await D.c.close();
+    }
   }
 
   /* ── THE MONTH LIGHTS UP: a day on target is a lit tile, stronger along a
