@@ -421,7 +421,13 @@ svg { display: block; }
    wide all the time, so Start keeps the row. */
 .lf-food { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; height: 46px; min-width: 46px; padding: 0 15px; border-radius: 999px;
   background: var(--card2); color: var(--ink); font-weight: 600; font-size: 14px; transition: transform .15s var(--ease); }
-.lf-gorow.is-solo .lf-food { flex: 1 1 auto; }
+/* ALONE ON ITS ROW (a choice day or a rest day has no Start) it stays the same small pill at the right, never a bar across the card */
+.lf-gorow.is-solo { justify-content: flex-end; margin-top: 12px; }
+#lfChoice .lf-gorow { margin-top: 12px; }
+.lf-gorow > .lf-again { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; }
+.lf-today .lf-gorow:has(> .lf-again) { margin-top: 18px; }
+.lf-go.is-other { background: var(--card2); color: var(--ink); }
+.lf-gorow.is-solo .lf-food { flex: 0 0 auto; }
 .lf-food:active { transform: scale(.96); }
 .lf-food svg { width: 16px; height: 16px; fill: currentColor; flex: 0 0 auto; }
 .lf-food > span { display: inline-block; max-width: 0; margin-left: 0; opacity: 0; overflow: hidden; white-space: nowrap;
@@ -4051,6 +4057,12 @@ function lfClean(o) {
   /* Today's choice of routine is for TODAY: a pick from yesterday must
      not keep yesterday's day open tomorrow. */
   d.pick = o.pick && typeof o.pick.id === 'string' && /^\d{4}-\d\d-\d\d$/.test(o.pick.d) ? { d: o.pick.d, id: o.pick.id } : null;
+  /* A PASTED WORKOUT is for the day it was pasted on and kept all of that day; the next day it is gone and the program carries on */
+  if (o.tdy && /^\d{4}-\d\d-\d\d$/.test(o.tdy.d) && o.tdy.d === ymd(today()) && o.tdy.rt && Array.isArray(o.tdy.rt.ex)) {
+    var tr = o.tdy.rt, ex = tr.ex.filter(function (x) { return typeof x === 'string'; }).slice(0, 30), tg = {};
+    ex.forEach(function (x) { var t = tr.tg && tr.tg[x]; if (Array.isArray(t) && t.length >= 3) tg[x] = [+t[0] || 3, +t[1] || 8, +t[2] || +t[1] || 12]; });
+    if (ex.length) d.tdy = { d: o.tdy.d, rt: { id: 'tdy', n: String(tr.n || 'Today\u2019s workout').slice(0, 40), sp: ex.length + (ex.length === 1 ? ' exercise' : ' exercises') + ' \u00b7 just for today', ex: ex, tg: tg } };
+  }
   return d;
 }
 function lfCleanPgs(list) {
@@ -4232,7 +4244,7 @@ function exById(id) { var a = EXERCISES.concat(S.ex); for (var i = 0; i < a.leng
 function exName(id, fallback) { var e = exById(id); return e ? e.n : (fallback || 'Exercise'); }
 function allRt() { return lfProg().days.concat(S.rt); }
 /* every program's days, so a day of the split you are not running still opens */
-function rtById(id) { var a = PROG_IDS.reduce(function (o, k) { return o.concat(PROGRAMS[k].days); }, []).concat(CHOICES, S.rt); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
+function rtById(id) { var a = PROG_IDS.reduce(function (o, k) { return o.concat(PROGRAMS[k].days); }, []).concat(CHOICES, S.rt, S.tdy && S.tdy.d === ymd(today()) ? [S.tdy.rt] : []); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
 function woSorted() { return S.wo.slice().sort(function (a, b) { return a.d === b.d ? a.s - b.s : (a.d < b.d ? -1 : 1); }); }
 function woOn(d) { return S.wo.filter(function (w) { return w.d === d; }); }
 
@@ -5537,6 +5549,10 @@ function lfTodayCard() {
     $('.lf-sub', c).textContent = 'Pick what your body needs today. Never another heavy quad session.';
     $('.lf-chips', c).remove(); $('#lfGo', c).remove();
     c.appendChild(lfChoiceGrid());
+    /* ANOTHER WORKOUT, said on a button: the title opens the same list, but nothing about a title says it can be pressed */
+    var ot = el('<button type="button" class="lf-go is-other" id="lfOther"><span>Other workout</span></button>');
+    ot.addEventListener('click', lfRoutinePicker);
+    c.appendChild(ot);
     return c;
   }
   /* DONE FOR TODAY: the card is the workout you DID — whichever day of
@@ -8543,8 +8559,36 @@ function lfRoutinePicker() {
   allRt().forEach(function (r) {
     item(r.n, (r.fixed ? DOW_LONG[r.dow] + ' · ' : '') + (r.sp || (r.ex.length + ' exercises')), cur && cur.id === r.id, function () { S.pick = { d: ymd(today()), id: r.id }; lfSetRest(false); s.close(true); lfRender(); });
   });
+  if (S.tdy && S.tdy.d === ymd(today())) item(S.tdy.rt.n, S.tdy.rt.sp, cur && cur.id === 'tdy', function () { S.pick = { d: ymd(today()), id: 'tdy' }; lfSetRest(false); s.close(true); lfRender(); });
+  item('Paste a workout', 'Just for today. Your program stays where it is', false, function () { s.close(true); lfPasteSheet(); });
   item('Empty workout', 'Add exercises as you go', false, function () { s.close(true); lfStart(null); });
   item('New routine', 'A named list of exercises you repeat', false, function () { s.close(true); lfRoutineForm(null); });
+}
+/* PASTE A WORKOUT: a session that is not in your program, for today only. It is read the way a pasted split is, becomes today's workout and stays today's all day, and nothing about the program moves: tomorrow is the day after the last program day you trained, as always. */
+function lfPasteSheet() {
+  var b = el('<div><label class="lf-flab" for="lfPaT">Your workout</label><textarea class="lf-field" id="lfPaT" rows="7" placeholder="Arms and shoulders&#10;Lateral raise 4x12&#10;Cable curl 3x10&#10;Rope pushdown 3x12" style="resize:none;height:170px"></textarea></div>');
+  var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfPaGo">Use for today</button>');
+  var sh = lfSheet({ title: 'Paste a workout', body: b, foot: [go] });
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    var pb = el('<button type="button" class="lf-btn is-full" id="lfPaClip" style="margin-top:10px">Paste from clipboard</button>');
+    pb.addEventListener('click', function () { navigator.clipboard.readText().then(function (t) { $('#lfPaT', b).value = t || ''; }, function () {}); });
+    b.appendChild(pb);
+  }
+  go.addEventListener('click', function () {
+    var days = planParse($('#lfPaT', b).value), ex = [], tg = {};
+    days.forEach(function (d) { d.ex.forEach(function (x) {
+      var id = x.id || (x.alts && x.alts[0] && x.alts[0].id) || (x.raw ? lfMakeEx(x.raw).id : '');
+      if (!id || ex.indexOf(id) >= 0) return;
+      ex.push(id); tg[id] = [x.sets || 3, x.lo || 8, x.hi || x.lo || 12];
+    }); });
+    if (!ex.length) { lfToast('No exercises found. Lines like "Cable curl 3x10" work best'); return; }
+    var nm = days.length === 1 && days[0].n !== 'Imported routine' ? days[0].n : 'Today\u2019s workout', tk = ymd(today());
+    S.tdy = { d: tk, rt: { id: 'tdy', n: nm.slice(0, 40), sp: ex.length + (ex.length === 1 ? ' exercise' : ' exercises') + ' \u00b7 just for today', ex: ex.slice(0, 30), tg: tg } };
+    S.pick = { d: tk, id: 'tdy' };
+    sh.close(true); lfSetRest(false); lfSave(); lfRender();
+    lfToast(nm + ' is today\u2019s workout');
+  });
+  return sh;
 }
 
 /* THE SECOND SESSION OF A DAY comes with a routine, picked from the ones you have: the day's program first, then your own, then an empty one. It still does not count as another day toward the weekly goal. */
@@ -11143,7 +11187,8 @@ function lfFoodOpen(f) {
 }
 function lfFoodPill(c) {
   if (!c) return c;
-  var go = $('#lfGo', c);
+  /* FOOD SITS BESIDE WHATEVER THE CARD'S BUTTON IS: Start, Train anyway, Other workout on a choice day, Second session once you have trained. Only a card with none of them leaves it alone on its row. */
+  var go = $('#lfGo', c) || $('#lfOther', c) || $('#lfAgain', c);
   var row = el('<div class="lf-gorow"></div>');
   var f = el('<button type="button" class="lf-food" id="lfFood" aria-label="Log food in Fuel">' + LF_FLAME + '<span>Food</span></button>');
   var shut = 0;
