@@ -491,6 +491,56 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── THE SEARCH HOLDS STILL: a list is its full height from its first
+     frame, a letter typed never throws a search away, and a search that
+     never answers gives up and says so ── */
+  {
+    const qf = (i, n) => ({ id: 'q' + i, n, per: { g: 0, p: 13, c: 20, f: 5 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });
+    const seed = { v: 1, off: true, mine: [...Array(30)].map((_, i) => qf(i, 'Bread mine ' + i)), recent: [...Array(30)].map((_, i) => qf(100 + i, 'Brand food ' + i)), meals: [], log: {} };
+    const { c, page } = await ctx(seed);
+    const slowSearch = async (ms) => { await page.unroute(OFF + '/cgi/search.pl**'); await page.route(OFF + '/cgi/search.pl**', async (r) => { if (ms === null) return; await new Promise((res) => setTimeout(res, ms)); try { await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ products: [P_AU] }) }); } catch (e) {} }); };
+    await slowSearch(1500);
+    await page.click('#fuBarAdd'); await settle(page);
+    await page.fill('#fuQ', 'br'); await page.evaluate(() => document.activeElement.blur()); await page.waitForTimeout(300);
+    {
+      /* EVERY FRAME, from the press of Search scrolled to the foot of more
+         matches than the first screenful: where the sheet is scrolled, and
+         where Searching and then the results sit. Read in a frame callback
+         registered before the press, so it sees the list before the rows
+         after the first fourteen are in, which is what anything reading
+         the layout in between would see */
+      const st0 = await page.evaluate(() => { const b = document.querySelector('#fuAdd .fu-sh-bd'); b.scrollTop = b.scrollHeight; return b.scrollTop; });
+      await page.waitForTimeout(150);
+      await page.evaluate(() => { window.__sr = []; (function f() { if (!window.__sr) return; const b = document.querySelector('#fuAdd .fu-sh-bd'), n = document.querySelector('#fuRes .fu-note'), l = document.querySelector('#fuOffList');
+        window.__sr.push({ st: b.scrollTop, note: n ? Math.round(n.getBoundingClientRect().top) : null, list: l ? Math.round(l.getBoundingClientRect().top) : null, rows: document.querySelectorAll('#fuLocal .fu-frw').length }); requestAnimationFrame(f); })(); });
+      await page.click('#fuOffGo'); await page.waitForTimeout(2100);
+      const L = await page.evaluate(() => { const r = window.__sr; window.__sr = null; return r; });
+      const notes = [...new Set(L.map((x) => x.note).filter((x) => x !== null))], lists = [...new Set(L.map((x) => x.list).filter((x) => x !== null))];
+      ok('pressing Search at the foot of a long list moves nothing: the sheet keeps its place every frame, and Searching then the results land once, where they stay', st0 > 300 && L.length > 20 && L.every((x) => x.st === st0) && notes.length === 1 && lists.length === 1 && L.some((x) => x.rows < 20), { st0, frames: L.length, scrolls: [...new Set(L.map((x) => x.st))], notes, lists, short: L.filter((x) => x.rows < 20).length });
+    }
+    {
+      /* a letter typed while it searches: the search goes on, and its
+         answer lands under its own words below the new Search button */
+      await page.fill('#fuQ', 'yo'); await page.click('#fuOffGo'); await page.waitForTimeout(300);
+      await page.press('#fuQ', 'End'); await page.keyboard.type('g'); await page.waitForTimeout(80);
+      const mid = await page.evaluate(() => ({ go: (document.querySelector('#fuOffGo') || {}).textContent, was: (document.querySelector('#fuOffWas') || {}).textContent, note: (document.querySelector('#fuRes .fu-note') || {}).textContent }));
+      await page.waitForTimeout(1700);
+      const end = await page.evaluate(() => ({ was: (document.querySelector('#fuOffWas') || {}).textContent, rows: [...document.querySelectorAll('#fuOffList .fu-row b')].map((b) => b.textContent) }));
+      ok('typing while it searches keeps the search: it stays under “Results for” its own words and its answer lands there', mid.go === 'Search for “yog”' && mid.was === 'Results for “yo”' && mid.note === 'Searching…' && end.was === 'Results for “yo”' && end.rows.includes('Natural yoghurt'), { mid, end });
+    }
+    {
+      /* a search nobody answers says it is still going, then gives up in
+         words where Searching was, rather than spinning for minutes */
+      await slowSearch(null);
+      await page.fill('#fuQ', 'oats'); await page.click('#fuOffGo');
+      await page.waitForTimeout(1000); const n1 = await txt(page, '#fuRes .fu-note');
+      await page.waitForTimeout(3600); const n2 = await txt(page, '#fuRes .fu-note');
+      await page.waitForTimeout(8000); const n3 = await txt(page, '#fuRes .fu-note');
+      ok('a search with no answer says Still searching after four seconds and gives up in words after twelve', n1 === 'Searching…' && n2 === 'Still searching…' && /^Could not reach the food database/.test(n3), { n1, n2, n3 });
+    }
+    await c.close();
+  }
+
   /* ── the barcode: typed, and decoded from bars drawn in the page ── */
   {
     offReq.length = 0;
@@ -610,6 +660,37 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('Scan takes over from the Add sheet as one surface: the scanner, and no sheet left under it', await page.locator('#fuScan').count() === 1 && await page.locator('.fu-sheet, .fu-scrim').count() === 0);
     await page.fill('#fuScanIn', '9300000000002'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
     ok('a barcode nobody has says No match under a warning, with the way forward, and no toast narrates the lookup', await page.locator('#fuNone').count() === 1 && /No match/.test(await txt(page, '#fuNone h3')) && await page.locator('#fuNone .fu-nmi svg').count() === 1 && !/Looking up/.test(await txt(page, '#fuToast')));
+    await page.evaluate(() => fuCloseAll()); await settle(page);
+    {
+      /* BACK WHILE IT LOOKS CANCELS THE LOOK: nothing opens a moment later
+         over wherever you went, and no toast reports a search you left.
+         Logged every 50 ms for two and a half seconds after Back */
+      const P = OFF + '/api/v2/product/**';
+      await page.route(P, async (r) => { await new Promise((res) => setTimeout(res, 1500)); try { await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ status: 1, product: P_AU }) }); } catch (e) {} });
+      await page.evaluate(() => fuScan('l')); await settle(page);
+      await page.fill('#fuScanIn', '9300633812348'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(300);
+      const busy = await page.evaluate(() => !!document.querySelector('#fuScan.is-busy'));
+      await page.click('#fuScan .fu-x');
+      const seen = [];
+      for (let i = 0; i < 50; i++) { seen.push(await page.evaluate(() => [...document.querySelectorAll('.fu-sheet, #fuScan')].map((x) => x.id).join(',') + (document.querySelector('#fuToast.is-up') ? '+toast:' + document.querySelector('#fuToast span').textContent : ''))); await page.waitForTimeout(50); }
+      ok('Back while a barcode is looked up cancels it: no food page turns up later over Today, and no toast', busy && seen.every((x) => x === ''), { busy, seen: [...new Set(seen)] });
+      /* A LOOKUP NOBODY ANSWERS GIVES UP, and the scanner stays up saying
+         so, with the number still in the box for another go */
+      /* held, never answered; let go before the route is taken off, or a
+         build that never gave up would send it on to the real network */
+      const stuck = [];
+      await page.unroute(P); await page.route(P, (r) => { stuck.push(r); });
+      await page.evaluate(() => fuScan('l')); await settle(page);
+      await page.fill('#fuScanIn', '9300633812348'); await page.press('#fuScanIn', 'Enter');
+      await page.waitForTimeout(10600);
+      const st = await page.evaluate(() => { const o = document.querySelector('#fuScan'); return o && { busy: o.classList.contains('is-busy'), msg: o.querySelector('.fu-scan-msg').textContent, val: o.querySelector('#fuScanIn').value, sheets: document.querySelectorAll('.fu-sheet').length }; });
+      for (const r of stuck) await r.abort().catch(() => {});
+      await page.unroute(P);
+      /* only while it is still up: a scanner that went is the failure this names */
+      if (st) { await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(800); }
+      const again = !!st && /Natural yoghurt/.test(await txt(page, '#fuFoodName'));
+      ok('a lookup with no answer gives up after ten seconds in the scanner itself, the number kept, and Look up tries again', !!st && !st.busy && /^Could not reach the food database/.test(st.msg) && st.val === '9300633812348' && st.sheets === 0 && again, { st, again });
+    }
     await c.close();
   }
 
@@ -679,6 +760,19 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuLiftGo'); await settle(page);
     await page.fill('#fuLiftIn', 'ZZZZ-2222'); await page.click('#fuLiftLink'); await page.waitForTimeout(500);
     ok('a code nobody has is refused in words', /Nothing found for that code/.test(await txt(page, '#fuLiftMsg')));
+    {
+      /* a worker that never answers: Checking gives way to words after ten
+         seconds, and Connect can be pressed again */
+      const stuck = [];
+      await page.route(WORKER + '/v1/fuel/**', (r) => { stuck.push(r); });
+      await page.fill('#fuLiftIn', 'ZZZZ-3333'); await page.click('#fuLiftLink'); await page.waitForTimeout(200);
+      const m1 = { msg: await txt(page, '#fuLiftMsg'), dis: await page.$eval('#fuLiftLink', (b) => b.disabled) };
+      await page.waitForTimeout(10400);
+      const m2 = { msg: await txt(page, '#fuLiftMsg'), dis: await page.$eval('#fuLiftLink', (b) => b.disabled) };
+      for (const r of stuck) await r.abort().catch(() => {});
+      await page.unroute(WORKER + '/v1/fuel/**');
+      ok('a Lift code the worker never answers stops Checking after ten seconds and says why, with Connect back', m1.msg === 'Checking…' && m1.dis && /^Could not reach the server/.test(m2.msg) && !m2.dis, { m1, m2 });
+    }
     await page.fill('#fuLiftIn', shown.toLowerCase()); await page.click('#fuLiftLink'); await page.waitForTimeout(700);
     ok('the code from Lift connects, typed in any case', await txt(page, '#fuLiftT') === 'Connected to Lift');
     while (await page.locator('.fu-sheet').count()) { await page.keyboard.press('Escape'); await settle(page); }
@@ -900,6 +994,23 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const q2 = await nOf(page, 'd');
       await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
       ok('the + beside a food logs it there and then, with undo, and the sheet stays up', rowBtns.length > 0 && rowBtns.every((r) => r[0] === 2 && !r[1]) && q1 === q0 + 1 && still && done && q2 === q0, { rowBtns, q0, q1, still, done, q2 });
+      {
+        /* THE + FROM THE LIST MOVES NOTHING, every frame from the press: the
+           sheet keeps its place, the rows keep their order and their nodes,
+           and the tick is on the + that was pressed. It used to jump to the
+           top with the food moved first, so the spot under your finger held
+           a different food */
+        await page.evaluate(() => { S.recent = BASE.slice(0, 16).map(fuBaseFood); fuSave(); });
+        await page.click('[data-meal="d"] .fu-add'); await page.waitForTimeout(450);
+        const pre = await page.evaluate(() => { const b = document.querySelector('#fuAdd .fu-sh-bd'); b.scrollTop = 260; const rows = [...document.querySelectorAll('#fuRecent .fu-frw')]; rows.forEach((r, i) => { r.__n = i; }); return { st: b.scrollTop, names: rows.map((r) => r.querySelector('b').textContent) }; });
+        const qb = await page.$$('#fuRecent .fu-qadd'), box = await qb[7].boundingBox();
+        await page.evaluate(() => { window.__qf = []; (function f() { if (!window.__qf) return; const b = document.querySelector('#fuAdd .fu-sh-bd'); const rows = [...document.querySelectorAll('#fuRecent .fu-frw')]; window.__qf.push({ st: b.scrollTop, names: rows.map((r) => r.querySelector('b').textContent).join('|'), same: rows.every((r, i) => r.__n === i) }); requestAnimationFrame(f); })(); });
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(500);
+        const L = await page.evaluate(() => { const r = window.__qf; window.__qf = null; return r; });
+        const post = await page.evaluate((y) => { const r = document.elementsFromPoint(120, y).map((e) => e.closest('.fu-frw')).find(Boolean); const d = [...document.querySelectorAll('#fuRecent .fu-qadd')].map((b, i) => b.classList.contains('is-done') ? i : -1).filter((i) => i >= 0); return { under: r ? r.querySelector('b').textContent : null, done: d, logged: fuDayOf(tk()).e.slice(-1)[0].fd.n }; }, box.y + box.height / 2);
+        ok('the + in the list logs the food with nothing moving: same place and same rows every frame, the tick on the + pressed, the same food under the finger', L.length > 10 && L.every((x) => x.st === pre.st && x.names === pre.names.join('|') && x.same) && post.under === pre.names[7] && post.logged === pre.names[7] && post.done.join() === '7', { st: pre.st, scrolls: [...new Set(L.map((x) => x.st))], reorder: L.some((x) => x.names !== pre.names.join('|')), rebuilt: L.some((x) => !x.same), post });
+        await page.evaluate(() => { const d = fuDayW(tk()); d.e.pop(); fuSave(); fuCloseAll(); fuRender(); }); await page.waitForTimeout(450);
+      }
       /* found with a search, the + logs it and the search empties back to Recent */
       await page.click('[data-meal="d"] .fu-add'); await page.waitForTimeout(450);
       await page.fill('#fuQ', 'banana'); await page.waitForTimeout(200);
@@ -936,6 +1047,48 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
       ok('a swipe to the right does nothing, opens nothing; only left removes', s3 === s0 && rfood === 0 && s4 === s0 - 1, { s0, s3, rfood, s4 });
       ok('a swipe removes a logged food, opens nothing, keeps the list up, and Undo brings it back', s1 === s0 - 1 && up === 1 && food === 0 && s2 === s0, { s0, s1, up, food, s2 });
+      {
+        /* TWO SWIPES IN A ROW BOTH LAND: the second row is dragged 80 ms
+           after the first is let go, so the first is taken while the second
+           is still under the finger. A swipe used to rebuild the whole list
+           twice, and the rebuild took the dragged row away mid-drag */
+        await page.evaluate(() => { const d = fuDayW(tk()), now = Date.now(); BASE.slice(0, 3).map(fuBaseFood).forEach((fd, i) => d.e.push({ id: 'sw' + i, m: 's', fd, sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1, t: now + i })); fuSave(); fuRender(); });
+        await page.evaluate(() => document.getElementById('fuToast').classList.remove('is-up'));
+        await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
+        await page.evaluate(() => { window.__reb = 0; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList && n.classList.contains('fu-dnav')) window.__reb++; }))).observe(document.getElementById('fuDayBody'), { childList: true }); });
+        const n0 = await page.evaluate(() => fuDayOf(tk()).e.filter((x) => x.m === 's').length);
+        const rows = await page.$$('#fuMealList [data-ml="s"] .fu-ent'), A = await rows[0].boundingBox(), B = await rows[1].boundingBox();
+        let x = A.x + A.width - 30, y = A.y + A.height / 2;
+        await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(x - i * 28, y); await page.waitForTimeout(16); } await page.mouse.up();
+        await page.waitForTimeout(80);
+        x = B.x + B.width - 30; y = B.y + B.height / 2;
+        await page.evaluate(([x, y]) => { window.__B = document.elementFromPoint(x, y).closest('.fu-ent'); }, [x, y]);
+        await page.mouse.move(x, y); await page.mouse.down();
+        const tr = [];
+        for (let i = 1; i <= 16; i++) { await page.mouse.move(x - Math.min(i, 8) * 22, y); await page.waitForTimeout(30); tr.push(await page.evaluate(() => !!(window.__B && window.__B.isConnected))); }
+        await page.mouse.up(); await page.waitForTimeout(900);
+        const sw = await page.evaluate(() => ({ n: fuDayOf(tk()).e.filter((x) => x.m === 's').length, drawn: document.querySelectorAll('#fuMealList [data-ml="s"] .fu-ent').length, reb: window.__reb }));
+        ok('two swipes one straight after the other both land: the second row is never replaced under the finger, and nothing is rebuilt', tr.every(Boolean) && sw.n === n0 - 2 && sw.drawn === n0 - 2 && sw.reb === 0, { tr, n0, sw });
+        /* and what the list shows was written in place: the meal's figure,
+           the day's ring */
+        const fig = await page.evaluate(() => { const l = fuDayOf(tk()).e, ms = fuSum(l.filter((x) => x.m === 's')), dt = fuSum(l); return { head: document.querySelector('#fuMealList [data-ml="s"] .fu-dmh > span').textContent, want: fuEFull(ms.k), ring: document.querySelector('#fuMealList .fu-dsum .fu-fr b').textContent, wantR: fuE(kc(dt.p, dt.c, dt.f)) }; });
+        ok('the meal\'s figure and the day\'s ring are the new totals, written without a rebuild', fig.head === fig.want && fig.ring === fig.wantR, fig);
+        /* a change the list does not draw itself, Undo, draws it once, not twice */
+        await page.evaluate(() => { window.__reb = 0; }); await page.click('#fuToast button'); await page.waitForTimeout(500);
+        const reb = await page.evaluate(() => window.__reb);
+        ok('Undo draws the day page once, not again a frame later', reb === 1, reb);
+        await page.evaluate(() => { const d = fuDayW(tk()); d.e = d.e.filter((x) => !/^sw/.test(x.id)); fuSave(); fuCloseAll(); fuRender(); }); await page.waitForTimeout(450);
+        /* the add sheet's own swipe takes only its row: the rows left are the same nodes */
+        await page.click('[data-meal="d"] .fu-add'); await page.waitForTimeout(450);
+        const ad0 = await page.evaluate(() => { const r = [...document.querySelectorAll('#fuRecent .fu-frw')]; r.forEach((x) => { x.__k = 1; }); return { n: r.length, recent: S.recent.length }; });
+        const R = await (await page.$$('#fuRecent .fu-frw'))[2].boundingBox();
+        x = R.x + R.width - 70; y = R.y + R.height / 2;
+        await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(x - i * 28, y); await page.waitForTimeout(16); } await page.mouse.up();
+        await page.waitForTimeout(600);
+        const ad = await page.evaluate(() => { const r = [...document.querySelectorAll('#fuRecent .fu-frw')]; return { n: r.length, kept: r.every((x) => x.__k === 1), recent: S.recent.length }; });
+        ok('a food swiped off Recent takes its own row and nothing else is rebuilt', ad.kept && ad.n === ad0.n - 1 && ad.recent === ad0.recent - 1 && ad.n > 3, { ad0, ad });
+        await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
+      }
     }
     /* the Calendar is the days alone: no Review stop beside them */
     await page.click('.fu-bar [data-v="cal"]'); await settle(page);

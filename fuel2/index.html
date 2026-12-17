@@ -993,6 +993,23 @@ var KEY = 'fuel2.v1', MODEK = 'fuel2.mode.v1';
 var FR_URL = 'https://sched.nikorapullin.workers.dev';
 var OFF_URL = 'https://world.openfoodfacts.org';
 var PRIV_URL = 'https://niko-999.github.io/fuel2/privacy.html';
+/* EVERY REQUEST GIVES UP, and says so where it was waiting. A fetch on its
+   own has no limit: on a stalled mobile connection Searching and Checking
+   stayed up for minutes, with the button that would retry held off. The
+   abort also stops a body that stalls after its headers, which a timer
+   on the promise alone would not. o.signal is the caller's own stop, for
+   a lookup somebody walked away from. */
+function fuFetch(u, o, ms) {
+  o = Object.assign({}, o);
+  var mine = o.signal; ms = ms || 10000;
+  if (typeof AbortController !== 'function') {
+    return Promise.race([fetch(u, o), new Promise(function (res, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]);
+  }
+  var ac = new AbortController(); o.signal = ac.signal;
+  if (mine) { if (mine.aborted) ac.abort(); else mine.addEventListener('abort', function () { ac.abort(); }); }
+  setTimeout(function () { ac.abort(); }, ms);
+  return fetch(u, o);
+}
 var OFF_FIELDS = 'code,product_name,product_name_en,brands,nutriments,serving_size,serving_quantity,countries_tags';
 var FU_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var MEALS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snacks']];
@@ -1495,16 +1512,21 @@ var fuPainting = false, fuBackF = 0, fuBackT = 0;
    covered, so drawing it in the same frame as the press only made the
    sheet wait for a whole page of layout before it could answer: a + in
    the add sheet measured 135ms of it on a phone-speed CPU. The sheet's
-   own list is still drawn at once. */
-function fuRender() {
+   own list is still drawn at once.
+   ONCE, NOT TWICE: the meal's list is drawn here and the page under it a
+   frame later without it. Drawn again in that later pass, one swipe-delete
+   rebuilt the list twice, and the second rebuild replaced a row a second
+   swipe was already dragging, so a fast run of deletes lost every other
+   one. keepList is a change the list has already drawn in place. */
+function fuRender(keepList) {
   if (stack.length) {
-    if (mealListOpen) mealListOpen();
-    if (!fuBackF && !fuBackT) fuBackF = requestAnimationFrame(function () { fuBackF = 0; fuBackT = setTimeout(function () { fuBackT = 0; fuRenderNow(); }, 0); });
+    if (mealListOpen && !keepList) mealListOpen();
+    if (!fuBackF && !fuBackT) fuBackF = requestAnimationFrame(function () { fuBackF = 0; fuBackT = setTimeout(function () { fuBackT = 0; fuRenderNow(true); }, 0); });
     return;
   }
   fuRenderNow();
 }
-function fuRenderNow() {
+function fuRenderNow(back) {
   if (fuBackF) { cancelAnimationFrame(fuBackF); fuBackF = 0; }
   if (fuBackT) { clearTimeout(fuBackT); fuBackT = 0; }
   fuPainting = true; fuWMemo = undefined;
@@ -1514,8 +1536,9 @@ function fuRenderNow() {
     else if (view === 'prog') fuRenderProg();
     else if (view === 'fr') fuRenderFr();
     else fuRenderYou();
-    /* a meal's list, if it is up, is drawn again with the day */
-    if (mealListOpen) mealListOpen();
+    /* a meal's list, if it is up, is drawn again with the day, unless
+       fuRender drew it already for this change */
+    if (mealListOpen && !back) mealListOpen();
   } finally { fuPainting = false; fuWMemo = undefined; }
 }
 $$('.fu-bar button[data-v]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.v === 'today' && view === 'today') fuDay = tk(); fuGo(b.dataset.v); }); });
@@ -1922,16 +1945,7 @@ function fuMealList(m, k, top) {
     $('#fuDayPrev', nav).addEventListener('click', function () { k = ymd(addDays(parseYmd(k), -1)); editing = false; picked = {}; paint(); if (sh) sh.body.scrollTop = 0; });
     $('#fuDayNext', nav).addEventListener('click', function () { k = ymd(addDays(parseYmd(k), 1)); editing = false; picked = {}; paint(); if (sh) sh.body.scrollTop = 0; });
     b.appendChild(nav);
-    /* the day's energy in a ring, and its three macros as shares */
-    var top = el('<div class="fu-card fu-dsum">' + fuMacRing(dt.p, dt.c, dt.f, 'fu-fr fu-dr') + '<div class="fu-dsm fu-num"></div></div>');
-    var e4 = 4 * dt.p + 4 * dt.c + 9 * dt.f;
-    [['p', 'Protein', 'mp', 4], ['c', 'Carbs', 'mc', 4], ['f', 'Fat', 'mf', 9]].forEach(function (q) {
-      var it = el('<div><em style="color:var(--' + q[2] + ')"></em><b></b><span></span></div>');
-      $('em', it).textContent = e4 > 0 ? Math.round(dt[q[0]] * q[3] / e4 * 100) + '%' : '–';
-      $('b', it).textContent = Math.round(dt[q[0]]) + ' g'; $('span', it).textContent = q[1];
-      $('.fu-dsm', top).appendChild(it);
-    });
-    b.appendChild(top);
+    b.appendChild(sumOf(dt));
     /* COPY AND EDIT as tiles: Copy works on the meal you pressed, Edit
        picks foods to take out from any of them */
     var tiles = el('<div class="fu-tiles fu-tiles3"><button type="button" id="fuMlFrom">' + IC.copy + '<span>Copy from</span></button><button type="button" id="fuMlTo">' + IC.copy + '<span>Copy to</span></button><button type="button" id="fuMlEdit">' + (editing ? IC.check : IC.pen) + '<span>' + (editing ? 'Done' : 'Edit') + '</span></button></div>');
@@ -1944,12 +1958,11 @@ function fuMealList(m, k, top) {
     ed.addEventListener('click', function () { editing = !editing; picked = {}; paint(); });
     b.appendChild(tiles);
     MEALS.forEach(function (mm) {
-      var list = all.filter(function (x) { return x.m === mm[0]; }), ms = fuSum(list);
+      var list = all.filter(function (x) { return x.m === mm[0]; });
       var card = el('<div class="fu-card fu-dm" data-ml="' + mm[0] + '"><div class="fu-dmh"><div><b></b><small class="fu-num"></small></div><span class="fu-num"></span></div></div>');
       if (mm[0] === m[0]) card.classList.add('is-focus');
       $('.fu-dmh b', card).textContent = mm[1];
-      $('.fu-dmh small', card).textContent = list.length ? 'P ' + Math.round(ms.p) + 'g · C ' + Math.round(ms.c) + 'g · F ' + Math.round(ms.f) + 'g' : '';
-      $('.fu-dmh > span', card).textContent = list.length ? fuEFull(ms.k) : '';
+      headOf(card, list);
       if (list.length) {
         var l = el('<div class="fu-list fu-mlist"></div>');
         list.forEach(function (x) {
@@ -1966,9 +1979,14 @@ function fuMealList(m, k, top) {
               var kk = k, top = sh.body.scrollTop;
               fuSwap(sh, function () { return fuFoodSheet(x.fd, { meal: x.m, day: kk, entry: x, back: function () { return fuMealList(m, kk, top); } }); });
             });
+            /* THE ROW GOES AND NOTHING ELSE IS REBUILT: the figures it
+               changes are written in place, so a second row already under
+               your finger is the same row when its own swipe lands */
+            var rr = r;
             fuSwipe(r, function () {
               var d = fuDayW(k), i = d.e.indexOf(x); if (i < 0) return;
-              d.e.splice(i, 1); fuTidy(k); fuSave(); fuRender();
+              d.e.splice(i, 1); fuTidy(k); fuSave();
+              if (rr.isConnected) { rr.remove(); fresh(); fuRender(true); } else fuRender();
               fuToast('Removed ' + x.fd.n, function () { fuDayW(k).e.splice(i, 0, x); fuSave(); fuRender(); });
             });
           } else {
@@ -2009,6 +2027,38 @@ function fuMealList(m, k, top) {
       });
       fw.appendChild(del);
     }
+  }
+  /* the day's energy in a ring, and its three macros as shares */
+  function sumOf(dt) {
+    var top = el('<div class="fu-card fu-dsum">' + fuMacRing(dt.p, dt.c, dt.f, 'fu-fr fu-dr') + '<div class="fu-dsm fu-num"></div></div>');
+    var e4 = 4 * dt.p + 4 * dt.c + 9 * dt.f;
+    [['p', 'Protein', 'mp', 4], ['c', 'Carbs', 'mc', 4], ['f', 'Fat', 'mf', 9]].forEach(function (q) {
+      var it = el('<div><em style="color:var(--' + q[2] + ')"></em><b></b><span></span></div>');
+      $('em', it).textContent = e4 > 0 ? Math.round(dt[q[0]] * q[3] / e4 * 100) + '%' : '–';
+      $('b', it).textContent = Math.round(dt[q[0]]) + ' g'; $('span', it).textContent = q[1];
+      $('.fu-dsm', top).appendChild(it);
+    });
+    return top;
+  }
+  function headOf(card, list) {
+    var ms = fuSum(list);
+    $('.fu-dmh small', card).textContent = list.length ? 'P ' + Math.round(ms.p) + 'g · C ' + Math.round(ms.c) + 'g · F ' + Math.round(ms.f) + 'g' : '';
+    $('.fu-dmh > span', card).textContent = list.length ? fuEFull(ms.k) : '';
+  }
+  /* what a removed row changes, written over what is drawn */
+  function fresh() {
+    var all = fuDayOf(k).e, old = $('.fu-dsum', b);
+    if (old) old.parentNode.replaceChild(sumOf(fuSum(all)), old);
+    MEALS.forEach(function (mm) {
+      var card = $('.fu-dm[data-ml="' + mm[0] + '"]', b); if (!card) return;
+      var list = all.filter(function (x) { return x.m === mm[0]; });
+      headOf(card, list);
+      if (!list.length) {
+        var ml = $('.fu-mlist', card); if (ml) ml.remove();
+        var go = $('.fu-dmgo', card); if (go) { go.textContent = 'Log food'; go.setAttribute('aria-label', 'Log ' + mm[1].toLowerCase()); }
+      }
+    });
+    if (!all.length) { var tb = $('#fuMlTo', b), ed = $('#fuMlEdit', b); if (tb) tb.disabled = true; if (ed) ed.disabled = true; }
   }
   paint();
   sh = fuSheet({ title: '', body: b, foot: [fw], id: 'fuMealList', page: true, onClose: function () { if (mealListOpen === paint) mealListOpen = null; } });
@@ -2188,7 +2238,7 @@ function fuFoodRow(fd, onPick, onQuick) {
   $('.fu-row', w).addEventListener('click', function () { onPick(fd); });
   var qb = $('.fu-qadd', w);
   qb.setAttribute('aria-label', 'Log ' + fd.n + ', ' + fuAmt(x));
-  if (onQuick) qb.addEventListener('click', function () { onQuick(fd, a); });
+  if (onQuick) qb.addEventListener('click', function () { onQuick(fd, a, qb); });
   else qb.addEventListener('click', function () { onPick(fd); });
   return w;
 }
@@ -2203,7 +2253,7 @@ function fuLocalMatch(q) {
 }
 function fuAddSheet(meal, k) {
   k = k || fuDay;
-  var b = el('<div id="fuAddBody"></div>'), sh, offRes = null, offQ = '', offState = '';
+  var b = el('<div id="fuAddBody"></div>'), sh, offRes = null, offQ = '', offState = '', offN = 0, offSlow = false;
   b.appendChild(fuSeg(MEALS, meal, function (v) { meal = v; sh.el.querySelector('h2').textContent = 'Add to ' + fuMealName(meal).toLowerCase(); }));
   var sb = el('<label class="fu-search">' + IC.search + '<input type="search" enterkeyhint="search" autocomplete="off" placeholder="Search foods" aria-label="Search foods" id="fuQ"></label>');
   b.appendChild(sb);
@@ -2226,44 +2276,81 @@ function fuAddSheet(meal, k) {
   /* the food opens on its own, never stacked over this sheet */
   function pick(fd) { fuSwap(sh, function () { return fuFoodSheet(fd, { meal: meal, day: k }); }); }
   /* the + logs it there and then, and the sheet stays up for the next one */
-  function quick(fd, a) {
+  function quick(fd, a, qb) {
     var x = { id: fuId(), m: meal, fd: fd, sn: a.sn, sm: a.sm, q: a.q, t: Date.now() };
     fuDayW(k).e.push(x); fuRemember(fd); fuSave(); fuRender();
+    function tick(hit) {
+      hit.innerHTML = IC.check; hit.classList.add('is-done'); setTimeout(function () { if (hit.isConnected) { hit.innerHTML = IC.plus; hit.classList.remove('is-done'); } }, 1200);
+    }
     /* FOUND IT, SO THE SEARCH IS DONE: the box empties, the keyboard goes,
        and the list is back to what you log most, with this one at the top
        wearing a tick */
-    if (inp.value) { inp.value = ''; offQ = ''; offRes = null; offState = ''; inp.blur(); }
-    paint(); if (b.parentNode) b.parentNode.scrollTop = 0;
-    var tick = function () {
-      var hit = $('#fuRecent .fu-qadd'); if (!hit) return false;
-      hit.innerHTML = IC.check; hit.classList.add('is-done'); setTimeout(function () { if (hit.isConnected) { hit.innerHTML = IC.plus; hit.classList.remove('is-done'); } }, 1200);
-      return true;
-    };
-    /* its row may be one of those built a frame later */
-    if (!tick()) requestAnimationFrame(function () { requestAnimationFrame(tick); });
+    if (inp.value) {
+      inp.value = ''; offQ = ''; offRes = null; offState = ''; offN++; inp.blur();
+      paint(); if (b.parentNode) b.parentNode.scrollTop = 0;
+      var t1 = function () { var hit = $('#fuRecent .fu-qadd'); if (hit) tick(hit); return !!hit; };
+      /* its row may be one of those built a frame later */
+      if (!t1()) requestAnimationFrame(function () { requestAnimationFrame(t1); });
+    }
+    /* FROM THE LIST, NOTHING MOVES: the + you pressed turns to a tick where
+       it is, and the food goes to the top of Recent the next time the
+       sheet opens. Redrawn at once, the list jumped to the top and the food
+       under your finger was a different one, so a second press logged it */
+    else if (qb) tick(qb);
     fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase(), function () { var dd = fuDayW(k), i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(k); fuSave(); fuRender(); });
   }
   /* THE FIRST SCREENFUL IS BUILT AT ONCE AND THE REST A FRAME LATER, below
      the fold: sixty rows of foods and meals before the sheet could start
      to rise was most of what opening it cost on a phone-speed CPU. A row
      owes its place to its own list, so nothing moves when the rest land. */
-  var built = 0, gen = 0;
+  var built = 0, gen = 0, pitch = {}, held = [];
   function later(fn) {
-    if (built < 14) { built++; fn(); return; }
+    if (built < 14) { built++; fn(); return true; }
     var g = gen; requestAnimationFrame(function () { if (g === gen) fn(); });
+    return false;
+  }
+  /* A LIST IS ITS FULL HEIGHT FROM THE FIRST FRAME, even while its rows
+     after the first screenful are still to come. Anything that reads the
+     layout in between (the message over a sheet does) used to find the
+     list a few hundred pixels short, and the sheet scrolled up to fit it:
+     a swipe or a search pressed half way down threw you to somewhere
+     else. The height is the row pitch this list had last time, and the
+     hold comes off once the rows are in. */
+  function hold(l, id, n) {
+    var p = pitch[id] || (id !== 'fuMeals' && pitch.food) || { p: 64, x: 0 };
+    l.style.minHeight = Math.round(p.x + n * p.p) + 'px'; held.push(l);
+  }
+  function measure() {
+    $$('.fu-list[id]', res).forEach(function (l) {
+      var n = l.children.length; if (n < 2 || l.style.minHeight) return;
+      var pp = (l.lastElementChild.offsetTop - l.firstElementChild.offsetTop) / (n - 1);
+      if (!(pp > 0)) return;
+      pitch[l.id] = { p: pp, x: l.offsetHeight - n * pp };
+      if (l.id !== 'fuMeals') pitch.food = pitch[l.id];
+    });
+  }
+  /* A FOOD OR A MEAL SWIPED AWAY TAKES ITS OWN ROW AND NOTHING ELSE: the
+     whole list used to be rebuilt for it, which replaced a row a second
+     swipe was already dragging, so a run of deletes lost every other one */
+  function gone(w, l, cap) {
+    w.remove();
+    if (!l.children.length) { l.remove(); if (cap) cap.remove(); if (!inp.value.trim() && !S.recent.length && !S.mine.length) paint(); }
   }
   function section(title, list, id, drop) {
     if (!list.length) return;
-    res.appendChild(el('<div class="fu-cap">' + esc(title) + '</div>'));
+    var cap = el('<div class="fu-cap">' + esc(title) + '</div>');
+    res.appendChild(cap);
     var l = el('<div class="fu-list"></div>'); if (id) l.id = id;
-    list.forEach(function (fd) { later(function () { row(fd); }); });
+    var due = 0;
+    list.forEach(function (fd) { if (!later(function () { row(fd); })) due++; });
+    if (due) hold(l, id, list.length);
     res.appendChild(l);
     function row(fd) {
       var w = fuFoodRow(fd, pick, quick);
       /* SWIPE A FOOD AWAY: off Recent, or out of the foods you made. It
          takes nothing off a day you have already logged it on */
       if (drop) fuSwipe(w, function () {
-        var keep = S[drop].slice(); S[drop] = S[drop].filter(function (x) { return x !== fd; }); fuSave(); paint();
+        var keep = S[drop].slice(); S[drop] = S[drop].filter(function (x) { return x !== fd; }); fuSave(); gone(w, l, cap);
         fuToast((drop === 'recent' ? 'Took ' + fd.n + ' off Recent' : 'Deleted ' + fd.n), function () { S[drop] = keep; fuSave(); paint(); });
       });
       l.appendChild(w);
@@ -2272,21 +2359,33 @@ function fuAddSheet(meal, k) {
   /* a saved meal is one press: everything in it lands on this meal, with Undo */
   function mealSection(list) {
     if (!list.length) return;
-    res.appendChild(el('<div class="fu-cap">Your meals</div>'));
+    var cap = el('<div class="fu-cap">Your meals</div>');
+    res.appendChild(cap);
     var l = el('<div class="fu-list" id="fuMeals"></div>');
-    list.forEach(function (ml) { later(function () { mrow(ml); }); });
+    var due = 0;
+    list.forEach(function (ml) { if (!later(function () { mrow(ml); })) due++; });
+    if (due) hold(l, 'fuMeals', list.length);
     res.appendChild(l);
     function mrow(ml) {
       var r = fuMealRow(ml, function () { sh.close(); fuAddMeal(ml, meal, k); });
       fuSwipe(r, function () {
-        var keep = S.meals.slice(); S.meals = S.meals.filter(function (x) { return x !== ml; }); fuSave(); paint(); fuRender();
+        var keep = S.meals.slice(); S.meals = S.meals.filter(function (x) { return x !== ml; }); fuSave(); gone(r, l, cap); fuRender();
         fuToast('Deleted ' + ml.n, function () { S.meals = keep; fuSave(); paint(); fuRender(); });
       });
       l.appendChild(r);
     }
   }
   function paint() {
+    /* the old lists are read whole, before they go, which costs nothing */
+    if (res.isConnected) { measure(); if (res.offsetHeight) res.style.minHeight = res.offsetHeight + 'px'; }
+    held.forEach(function (l) { l.style.minHeight = ''; }); held = [];
     res.textContent = ''; built = 0; gen++;
+    build();
+    /* registered after every row's own frame, so it runs once they are in */
+    var g = gen, hl = held;
+    requestAnimationFrame(function () { if (g !== gen) return; res.style.minHeight = ''; hl.forEach(function (l) { l.style.minHeight = ''; }); });
+  }
+  function build() {
     var q = inp.value.trim();
     if (!q) {
       mealSection(S.meals.slice(0, 20));
@@ -2306,20 +2405,32 @@ function fuAddSheet(meal, k) {
       go.textContent = 'Search for “' + q + '”';
       go.addEventListener('click', function () { fuOffAllowed(function () { runOff(q); }); });
       res.appendChild(go);
-      return;
-    }
-    res.appendChild(el('<div class="fu-cap">Search results</div>'));
-    if (offState === 'busy') { res.appendChild(el('<p class="fu-note">Searching…</p>')); return; }
+      /* A LETTER TYPED DOES NOT THROW AWAY A SEARCH: what was asked for
+         stays, under its own words, and lands there if it is still out.
+         It used to vanish on the next keystroke and its answer was dropped
+         when it came, so you pressed again and waited again. */
+      if (!offQ) return;
+      var rc = el('<div class="fu-cap" id="fuOffWas"></div>'); rc.textContent = 'Results for “' + offQ + '”';
+      res.appendChild(rc);
+    } else res.appendChild(el('<div class="fu-cap">Search results</div>'));
+    if (offState === 'busy') { res.appendChild(el('<p class="fu-note" id="fuOffNote">' + (offSlow ? 'Still searching…' : 'Searching…') + '</p>')); return; }
     if (offState === 'fail') { res.appendChild(el('<p class="fu-note">Could not reach the food database. Enter the macros yourself, or try again with a signal.</p>')); return; }
     if (!offRes || !offRes.length) { res.appendChild(el('<p class="fu-note">Nothing found for that. Enter the macros from the label instead.</p>')); return; }
     var l = el('<div class="fu-list" id="fuOffList"></div>');
     offRes.forEach(function (fd) { l.appendChild(fuFoodRow(fd, pick, quick)); });
     res.appendChild(l);
   }
+  /* only a newer search makes an answer stale, never a letter typed; and
+     a wait past four seconds says it is still going */
   function runOff(q) {
-    offQ = q; offState = 'busy'; offRes = null; paint();
-    fuOffSearch(q).then(function (list) { if (offQ !== q) return; offRes = list; offState = 'done'; paint(); })
-      .catch(function () { if (offQ !== q) return; offState = 'fail'; paint(); });
+    var n = ++offN;
+    offQ = q; offState = 'busy'; offRes = null; offSlow = false; paint();
+    setTimeout(function () {
+      if (n !== offN || offState !== 'busy') return;
+      offSlow = true; var no = $('#fuOffNote', res); if (no) no.textContent = 'Still searching…';
+    }, 4000);
+    fuOffSearch(q).then(function (list) { if (n !== offN) return; offRes = list; offState = 'done'; if (b.isConnected) paint(); })
+      .catch(function () { if (n !== offN) return; offState = 'fail'; if (b.isConnected) paint(); });
   }
   inp.addEventListener('input', paint);
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = inp.value.trim(); if (q.length >= 2) fuOffAllowed(function () { runOff(q); }); } });
@@ -3091,7 +3202,7 @@ function fuOffSearchURL(q, country) {
 }
 function fuOffSearch(q) {
   return Promise.all(['australia', 'new-zealand'].map(function (c) {
-    return fetch(fuOffSearchURL(q, c)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { return (j && j.products) || []; }).catch(function () { return null; });
+    return fuFetch(fuOffSearchURL(q, c), null, 12000).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { return (j && j.products) || []; }).catch(function () { return null; });
   })).then(function (two) {
     if (two[0] === null && two[1] === null) throw new Error('offline');
     var seen = {}, out = [];
@@ -3103,11 +3214,12 @@ function fuOffSearch(q) {
   });
 }
 /* one barcode: what this phone already knows first, then the database */
-function fuLookup(code) {
+function fuLookup(code, stop) {
   var mine = S.mine.concat(S.recent).filter(function (fd) { return fd.bc === code || (code.length === 13 && code[0] === '0' && fd.bc === code.slice(1)); })[0];
   if (mine) return Promise.resolve({ fd: mine });
   return new Promise(function (res) { fuOffAllowed(function () { res(true); }); }).then(function () {
-    return fetch(OFF_URL + '/api/v2/product/' + code + '.json?fields=' + OFF_FIELDS).then(function (r) { return r.ok ? r.json() : r.status === 404 ? { status: 0 } : Promise.reject(); });
+    if (stop && stop.aborted) return Promise.reject(new Error('gone'));
+    return fuFetch(OFF_URL + '/api/v2/product/' + code + '.json?fields=' + OFF_FIELDS, { signal: stop }, 10000).then(function (r) { return r.ok ? r.json() : r.status === 404 ? { status: 0 } : Promise.reject(); });
   }).then(function (j) {
     if (!j || j.fd) return j;
     if (!j.product || j.status === 0) return { none: true };
@@ -3124,10 +3236,17 @@ function fuLookup(code) {
    and UP is meant: the answer opens as a hand-off, already in place under
    the scanner, so nothing slides. It used to open as a fresh sheet and
    rise from the foot over a third of a second while the scanner had
-   already gone, and Today flashed through between the two on every scan */
-function fuGotCode(code, meal, k, after) {
-  after = after || function () {};
-  fuLookup(code).then(function (r) {
+   already gone, and Today flashed through between the two on every scan.
+   A LOOKUP NOBODY IS WAITING FOR LANDS NOWHERE: o.wanted says whether the
+   scanner that asked is still up. Left out, a Back pressed while it looked
+   was answered a second later by the food page, over whatever screen you
+   had gone to, or by a toast about a search you had already left. o.fail
+   puts a failure where the Scanning was rather than in a toast. */
+function fuGotCode(code, meal, k, after, o) {
+  after = after || function () {}; o = o || {};
+  var wanted = o.wanted || function () { return true; };
+  fuLookup(code, o.signal).then(function (r) {
+    if (!wanted()) return;
     if (r.fd) { fuSwapNext = true; fuFoodSheet(r.fd, { meal: meal, day: k }); fuSwapNext = false; after(); return; }
     var b = el('<div class="fu-nomatch"><span class="fu-nmi" aria-hidden="true">' + IC.warn + '</span><h3>No match</h3><p></p></div>');
     $('p', b).textContent = r.away ? 'That product is not in our food database. Enter the macros from the label.' : 'Enter the macros from the label, and the next scan finds it.';
@@ -3144,7 +3263,11 @@ function fuGotCode(code, meal, k, after) {
     s.el.setAttribute('aria-label', 'No match');
     own.addEventListener('click', function () { fuSwap(s, function () { return fuOwnSheet(meal, k, code); }); });
     after();
-  }).catch(function () { after(); fuToast('Could not reach the food database'); });
+  }).catch(function () {
+    if (!wanted()) return;
+    if (o.fail) { o.fail(); return; }
+    after(); fuToast('Could not reach the food database');
+  });
 }
 
 /* ═══════════ THE BARCODE SCANNER ═══════════
@@ -3338,7 +3461,7 @@ function fuScan(meal, k) {
   var ov = el('<div class="fu-scan" id="fuScan" role="dialog" aria-modal="true" aria-label="Scan a barcode"><video playsinline muted autoplay></video><div class="fu-ret" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="fu-scan-busy" role="status" aria-live="polite"><span class="fu-spin" aria-hidden="true"></span>Scanning…</div><div class="fu-scan-top"><button type="button" class="fu-x" aria-label="Back">' + IC.left + '</button><h2>Scan a barcode</h2><button type="button" class="fu-x fu-torch" id="fuTorch" aria-label="Light" aria-pressed="false" hidden>' + IC.bolt + '</button></div><div class="fu-scan-msg" role="status"></div><form class="fu-scan-ft"><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" placeholder="Enter barcode number" aria-label="Barcode number" id="fuScanIn"><button type="submit">Look up</button></form></div>');
   document.body.appendChild(ov);
   var video = $('video', ov), msg = $('.fu-scan-msg', ov), stream = null, live = true, timer = null, last = null, cv = document.createElement('canvas');
-  var det = null;
+  var det = null, gone = false, stop = null;
   try { if ('BarcodeDetector' in window) det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }); } catch (e) { det = null; }
   function done(code) {
     if (!live) return;
@@ -3349,7 +3472,17 @@ function fuScan(meal, k) {
     msg.textContent = ''; bad = false;
     ov.classList.add('is-busy'); var inp = $('#fuScanIn', ov); if (inp) inp.blur();
     if (navigator.vibrate) navigator.vibrate(30);
-    fuGotCode(code, meal, k, function () { api.close(); });
+    stop = typeof AbortController === 'function' ? new AbortController() : null;
+    fuGotCode(code, meal, k, function () { api.close(); }, {
+      wanted: function () { return !gone; }, signal: stop && stop.signal,
+      /* THE SCANNER STAYS UP AND SAYS SO: the number is still in the box
+         and Look up is one press away, where closing on a toast sent you
+         back to find the scanner again */
+      fail: function () {
+        ov.classList.remove('is-busy'); msg.textContent = 'Could not reach the food database. Try again with a signal'; bad = true;
+        live = true; if (stream) { var pl = video.play(); if (pl && pl.catch) pl.catch(function () {}); tick(); }
+      }
+    });
   }
   function tick() {
     if (!live) return;
@@ -3369,6 +3502,8 @@ function fuScan(meal, k) {
     timer = setTimeout(tick, 120);
   }
   var api = { close: function () {
+    /* gone, before anything else: a lookup still out is no longer wanted */
+    gone = true; if (stop) stop.abort();
     live = false; clearTimeout(timer);
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
     ov.remove(); scanApi = null;
@@ -4175,7 +4310,7 @@ function fuLiftSheet() {
 function fuLiftPull(code) {
   code = code || (S.lift && S.lift.code);
   if (!code) return Promise.resolve('off');
-  return fetch(FR_URL + '/v1/fuel/' + code).then(function (r) {
+  return fuFetch(FR_URL + '/v1/fuel/' + code).then(function (r) {
     if (r.status === 404) return 'none';
     if (!r.ok) return 'fail';
     return r.json().then(function (j) {
@@ -4230,7 +4365,7 @@ function frBody() {
 function frApi(method, path, body) {
   var o = { method: method, headers: {} };
   if (method !== 'GET') { o.headers.Authorization = 'Bearer ' + FRS.key; if (body) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); } }
-  return fetch(FR_URL + path, o);
+  return fuFetch(FR_URL + path, o);
 }
 /* written a couple of seconds after the last change, and only when what a
    friend would read has changed */
@@ -4405,7 +4540,7 @@ function frLiftRow(root) {
   if (!S.lift || !(S.lift.fr || []).length) return;
   if (!frLiftM || Date.now() - frLiftAt > 6e5) {
     if (frLiftBusy) return; frLiftBusy = true;
-    fetch(FR_URL + '/v1/fuellc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ l: S.lift.fr }) })
+    fuFetch(FR_URL + '/v1/fuellc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ l: S.lift.fr }) })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
       .then(function (j) { frLiftBusy = false; frLiftAt = Date.now(); if (j && j.m) { frLiftM = j.m; if (frLiftCands().length) fuRender(); } });
     return;
