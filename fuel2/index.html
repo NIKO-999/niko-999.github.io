@@ -645,8 +645,7 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-strip i.s3 { background: color-mix(in srgb, var(--c) 32%, transparent); }
 .fr-strip i.s1 { height: 3px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
 .fr-off { padding: 16px; margin-top: 6px; }
-.fr-what { font-size: 15px; color: var(--ink); font-weight: 600; line-height: 1.4; }
-.fr-what2 { font-size: 13px; color: var(--dim); font-weight: 400; margin: 4px 0 6px; }
+.fr-what { font-size: 15px; color: var(--ink); font-weight: 600; line-height: 1.4; margin-bottom: 8px; }
 .fr-off .fu-btn { margin-top: 14px; }
 .fr-msg { font-size: 13px; color: var(--dim); margin-top: 8px; min-height: 18px; }
 .fr-me { padding: 0 14px; }
@@ -1418,8 +1417,10 @@ function fuRenderToday() {
     }
     /* AN EMPTY MEAL IS JUST ITS NAME: a line saying so was a second way of
        saying what the empty card already does */
-    var dot = $('.fu-mdot', c); dot.setAttribute('aria-label', 'More for ' + m[1].toLowerCase());
-    dot.addEventListener('click', function (ev) { ev.stopPropagation(); fuMealMenu(dot, m, k); });
+    /* the ••• only once there is food in the meal to copy or save */
+    var dot = $('.fu-mdot', c);
+    if (!list.length) dot.remove();
+    else { dot.setAttribute('aria-label', 'More for ' + m[1].toLowerCase()); dot.addEventListener('click', function (ev) { ev.stopPropagation(); fuMealMenu(dot, m, k); }); }
     /* LOG sits in the meal's own head, so the card's first line is how you
        add to it; saving the meal is the quiet line at its foot, once there
        is something to save */
@@ -3359,7 +3360,7 @@ function fuRenderFr() {
 }
 function frOffScreen(root) {
   root.appendChild(el('<h1 class="fu-h1">Friends</h1>'));
-  var c = el('<div class="fu-card fr-off" id="frOff"><p class="fr-what">See who stays on target this week.</p><p class="fr-what fr-what2">Friends see your days and streak, never what you ate.</p><label class="fu-flab" for="frName">Your name</label><input class="fu-in" id="frName" type="text" maxlength="24" autocomplete="nickname" spellcheck="false"><button type="button" class="fu-btn is-log" id="frOn">Turn on Friends</button><p class="fr-msg" id="frMsg" role="status"></p></div>');
+  var c = el('<div class="fu-card fr-off" id="frOff"><p class="fr-what">See who stays on target this week.</p><label class="fu-flab" for="frName">Your name</label><input class="fu-in" id="frName" type="text" maxlength="24" autocomplete="nickname" spellcheck="false"><button type="button" class="fu-btn is-log" id="frOn">Turn on Friends</button><p class="fr-msg" id="frMsg" role="status"></p></div>');
   $('#frName', c).value = FRS.name;
   $('#frOn', c).addEventListener('click', function () {
     var n = ($('#frName', c).value || '').trim().slice(0, 24), btn = this;

@@ -288,13 +288,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuFoodGo'); await settle(page);
     /* THE MEAL'S ••• : copy from, copy to, save meal; the last two only
        once there is something in it */
-    await page.click('[data-meal="l"] .fu-mdot'); await settle(page);
-    const lm = await page.$$eval('#fuMealMenu button', (b) => b.map((x) => x.textContent + (x.disabled ? '-' : '+')).join('|'));
+    const lm = await page.locator('[data-meal="l"] .fu-mdot').count();
+    await page.click('[data-meal="b"] .fu-mdot'); await settle(page);
     await page.mouse.click(10, 10); await settle(page);
     const shut = await page.locator('#fuMealMenu').count();
     await page.click('[data-meal="b"] .fu-mdot'); await settle(page);
     const bm = await page.$$eval('#fuMealMenu button', (b) => b.map((x) => x.textContent + (x.disabled ? '-' : '+')).join('|'));
-    ok('a meal\'s ••• offers copy from, copy to and save meal, the last two once it has food, and a press outside shuts it', lm === 'Copy from+|Copy to-|Save meal-' && bm === 'Copy from+|Copy to+|Save meal+' && shut === 0, { lm, bm, shut });
+    ok('a meal\'s ••• is there only once it has food, offers copy from, copy to and save meal, and a press outside shuts it', lm === 0 && bm === 'Copy from+|Copy to+|Save meal+' && shut === 0, { lm, bm, shut });
     /* Copy to: two wheels, set to the same meal tomorrow, and one press copies it */
     await page.click('#fuMmto'); await page.waitForTimeout(500);
     const cw = await page.evaluate(() => [...document.querySelectorAll('#fuCopyPick .fu-whr.is-on')].map((x) => x.textContent).join('|'));
@@ -771,7 +771,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     workerReq.length = 0;
     await A.page.click('.fu-bar [data-v="fr"]'); await settle(A.page);
     ok('Friends is a fifth tab, off until you turn it on, and asks nothing of the server', await A.page.locator('.fu-bar button[data-v]').count() === 5 && await A.page.locator('#frOff').count() === 1 && workerReq.length === 0, workerReq);
-    ok('the screen that turns it on says, in two short lines, what leaves and what never does', /Friends see your days and streak, never what you ate\./.test(await txt(A.page, '#frOff')) && (await txt(A.page, '#frOff .fr-what')).length < 60);
+    ok('the screen that turns it on is one short line, a name and the button', (await A.page.locator('#frOff .fr-what').count()) === 1 && (await txt(A.page, '#frOff .fr-what')).length < 60);
     await A.page.click('#frOn'); await settle(A.page);
     ok('a name comes first', /name/.test(await txt(A.page, '#frMsg')) && ![...kv.keys()].some((k) => k.startsWith('fuelfr:')));
     await A.page.fill('#frName', 'Ana'); await A.page.click('#frOn'); await A.page.waitForTimeout(900);
