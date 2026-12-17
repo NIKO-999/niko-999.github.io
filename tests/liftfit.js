@@ -109,7 +109,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('under Reduce Motion the badge fades in and does not turn', !!rr && rr.op === 1 && !/idle/.test(rr.an) && rr.q === 'none', rr);
     await rm.c.close();
   }
-  /* ── THE CYCLE QUESTION IS A CARD IN THE MIDDLE, ASKED ONCE MORE OF EVERYONE: female in pink, male in blue, skip in grey; female puts Track your cycle on Home, which opens what it does and then the dates, and stays until it is on or the X takes it away ── */
+  /* ── THE CYCLE QUESTION IS A CARD IN THE MIDDLE, ASKED ONCE MORE OF EVERYONE: female and male as rows with a sign and an arrow, skip a quiet line; female puts Track your cycle on Home, which opens what it does and then the dates, and stays until it is on or the X takes it away ── */
   {
     const openC = async (seed) => {
       const c = await browser.newContext(PHONE);
@@ -121,32 +121,32 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       return { c, page };
     };
     const st = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
-    const sheetT = (p) => p.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.lf-cya')].pop(); return s ? s.querySelector('h2').textContent : ''; });
+    const sheetT = (p) => p.evaluate(() => { const s = document.querySelector('.lf-gq.lf-cyon'); return s ? s.querySelector('h2').textContent : ''; });
     const modal = (p) => p.evaluate(() => { const o = document.querySelector('.lf-gq'); if (!o) return null; const c = o.querySelector('.lf-gq-c').getBoundingClientRect();
-      return { t: o.querySelector('h2').textContent, mid: Math.abs(c.top + c.height / 2 - innerHeight / 2), b: [...o.querySelectorAll('.lf-gq-b')].map((b) => [b.textContent.trim(), Math.round(b.getBoundingClientRect().height), !!b.querySelector('svg'), getComputedStyle(b).backgroundColor]), sheet: document.querySelectorAll('.lf-sheet').length }; });
+      return { t: o.querySelector('h2').textContent, mid: Math.abs(c.top + c.height / 2 - innerHeight / 2), b: [...o.querySelectorAll('.lf-gq-b')].map((b) => [b.textContent.trim(), Math.round(b.getBoundingClientRect().height), b.querySelectorAll('svg').length, getComputedStyle(b).backgroundColor, Math.round(b.getBoundingClientRect().width)]), cw: Math.round(c.width), sheet: document.querySelectorAll('.lf-sheet').length }; });
     const card = (p) => p.evaluate(() => { const c = document.querySelector('#lfCySet'), x = c && c.querySelector('#lfCySetX').getBoundingClientRect(), r = c && c.getBoundingClientRect();
       return c ? { t: c.textContent, x: [Math.round(x.width), Math.round(x.height)], left: x.left + x.width / 2 < r.left + 20 && x.top + x.height / 2 < r.top + 20, drop: getComputedStyle(c.querySelector('.lf-cys-go i')).color } : null; });
     const f = await openC(), fp = f.page;
     const q1 = await modal(fp);
     ok('an existing phone is asked male or female in the middle of the screen, not in a sheet from the foot', !!q1 && q1.t === 'Are you male or female?' && q1.mid < 40 && q1.sheet === 0, q1);
-    ok('Female and Male carry their sign and their own colour, Skip is grey, each at least 44 high', !!q1 && q1.b.map((x) => x[0]).join() === 'Female,Male,Skip' && q1.b[0][2] && q1.b[1][2] && !q1.b[2][2] && new Set(q1.b.map((x) => x[3])).size === 3 && q1.b.every((x) => x[1] >= 44), q1 && q1.b);
+    ok('Female and Male are rows the width of the card, each with its sign and an arrow and no colour, Skip a quiet line, each at least 44 high', !!q1 && q1.b.map((x) => x[0]).join() === 'Female,Male,Skip' && q1.b[0][2] === 2 && q1.b[1][2] === 2 && !q1.b[2][2] && q1.b.every((x) => x[3] === 'rgba(0, 0, 0, 0)' && x[1] >= 44) && q1.b[0][4] === q1.cw && q1.b[1][4] === q1.cw, q1 && [q1.cw, q1.b]);
     await fp.click('.lf-gq-b[data-s="f"]'); await fp.waitForTimeout(800);
     const c1 = await card(fp);
     ok('Female puts a Track your cycle card on Home and opens nothing over it', !(await modal(fp)) && (await sheetT(fp)) === '' && !!c1 && /Track your cycle/.test(c1.t) && /Set up/.test(c1.t), c1);
     ok('the card has an X in its top left corner, 44 square, and its drop is white', !!c1 && c1.left && c1.x[0] >= 44 && c1.x[1] >= 44 && c1.drop === 'rgb(255, 255, 255)', c1);
     await fp.click('#lfCySetGo'); await fp.waitForTimeout(800);
-    const pgOf = () => fp.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.lf-cya')].pop(), tr = s && s.querySelector('.lf-cya-tr'), ps = s ? [...s.querySelectorAll('.lf-cya-p')] : []; return s ? { t: s.querySelector('h2').textContent, li: s.querySelectorAll('.lf-cya-l li').length, tf: tr.style.transform || '', inert: ps.map((x) => !!x.inert), next: !!s.querySelector('#lfCyNext'), date: !!s.querySelector('#lfCyStart'), on: !!s.querySelector('#lfCyOn'), sw: document.documentElement.scrollWidth } : null; });
+    const pgOf = () => fp.evaluate(() => { const s = document.querySelector('.lf-gq.lf-cyon'), tr = s && s.querySelector('.lf-cya-tr'), ps = s ? [...s.querySelectorAll('.lf-cya-p')] : [], c = s && s.querySelector('.lf-gq-c').getBoundingClientRect(); return s ? { t: s.querySelector('h2').textContent, li: ps[0].querySelectorAll('.lf-cyon-r > div').length, tf: tr.style.transform || '', inert: ps.map((x) => !!x.inert), next: !!s.querySelector('#lfCyNext'), date: !!s.querySelector('#lfCymStart'), on: !!s.querySelector('#lfCymOn'), pink: getComputedStyle(s.querySelector('#lfCymOn')).backgroundColor, mid: Math.abs(c.top + c.height / 2 - innerHeight / 2), sheet: document.querySelectorAll('.lf-sheet').length, sw: document.documentElement.scrollWidth } : null; });
     const q2 = await pgOf();
-    ok('the card opens what cycle tracking does, five things and a Next arrow, with the dates page put away', !!q2 && q2.t === 'Track your cycle' && q2.li === 5 && q2.next && q2.inert.join() === 'false,true' && q2.sw <= 390, q2);
+    ok('the card opens a card in the middle, not a sheet: four things it does and Next, with the dates page put away', !!q2 && q2.t === 'Track your cycle' && q2.li === 4 && q2.next && q2.inert.join() === 'false,true' && q2.mid < 60 && q2.sheet === 0 && q2.sw <= 390, q2);
     await fp.click('#lfCyNext'); await fp.waitForTimeout(500);
     const q3 = await pgOf();
-    ok('Next slides to the dates page, with the last period and Start tracking, and the first page put away', q3 && /-50%/.test(q3.tf) && q3.inert.join() === 'true,false' && q3.date && q3.on, q3);
-    await fp.mouse.move(120, 600); await fp.mouse.down(); await fp.mouse.move(320, 605, { steps: 8 }); await fp.mouse.up(); await fp.waitForTimeout(500);
+    ok('Next slides to the dates page, with the last period and a pink Start tracking, and the first page put away', q3 && /-50%/.test(q3.tf) && q3.inert.join() === 'true,false' && q3.date && q3.on && q3.pink === 'rgb(224, 82, 122)', q3);
+    await fp.mouse.move(120, 330); await fp.mouse.down(); await fp.mouse.move(320, 335, { steps: 8 }); await fp.mouse.up(); await fp.waitForTimeout(500);
     const q4 = await pgOf();
-    await fp.mouse.move(320, 600); await fp.mouse.down(); await fp.mouse.move(110, 605, { steps: 8 }); await fp.mouse.up(); await fp.waitForTimeout(500);
+    await fp.mouse.move(320, 330); await fp.mouse.down(); await fp.mouse.move(110, 335, { steps: 8 }); await fp.mouse.up(); await fp.waitForTimeout(500);
     const q5 = await pgOf();
     ok('a swipe right goes back, and a swipe left goes on again', q4 && /\(0%\)/.test(q4.tf) && q5 && /-50%/.test(q5.tf), [q4 && q4.tf, q5 && q5.tf]);
-    await fp.fill('#lfCyStart', '2026-10-20'); await fp.click('#lfCyOn'); await fp.waitForTimeout(700);
+    await fp.fill('#lfCymStart', '2026-10-20'); await fp.click('#lfCymOn'); await fp.waitForTimeout(700);
     const s1 = await st(fp);
     ok('Start tracking switches it on there and then, keeps the period given, and the card goes', s1.sex === 'f' && s1.cyQ === 1 && s1.cy && s1.cy.on === 1 && Object.keys(s1.cy.d).length === 5 && (await sheetT(fp)) === '' && !(await card(fp)), { sex: s1.sex, q: s1.cyQ, cy: s1.cy });
     await fp.reload(); await fp.waitForTimeout(4300);

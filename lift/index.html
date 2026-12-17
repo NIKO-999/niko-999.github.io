@@ -941,16 +941,32 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-fz-cy { margin-top: 8px; }
 .lf-gq { position: fixed; inset: 0; z-index: 97; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.32); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: lf-gq-in .25s ease both; }
 .lf-gq.is-out { opacity: 0; transition: opacity .2s ease; }
-.lf-gq-c { width: 100%; max-width: 360px; background: var(--card); border-radius: 26px; padding: 26px 18px 16px; text-align: center; animation: lf-gq-up .3s cubic-bezier(.2,.8,.2,1) both; }
+.lf-gq-c { width: 100%; max-width: 360px; background: var(--card); border-radius: 26px; padding: 24px 0 4px; text-align: center; overflow: hidden; animation: lf-gq-up .3s cubic-bezier(.2,.8,.2,1) both; }
 .lf-gq-c:focus { outline: none; }
-.lf-gq-c h2 { margin: 0 0 8px; font-size: 21px; }
-.lf-gq-c p { margin: 0 0 20px; color: var(--dim); font-size: 15px; line-height: 1.35; }
-.lf-gq-r { display: flex; gap: 10px; margin-bottom: 10px; }
-.lf-gq-b { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; border-radius: 16px; font: inherit; font-size: 16px; font-weight: 700; border: 0; }
-.lf-gq-b svg { width: 22px; height: 22px; }
-.lf-gq-b.is-f { background: #e0527a; color: #1b0710; }
-.lf-gq-b.is-m { background: #4f8ff7; color: #06142e; }
-.lf-gq-b.is-s { width: 100%; min-height: 48px; background: var(--card2); color: var(--dim); font-weight: 600; }
+.lf-gq-c h2 { margin: 0 0 8px; padding: 0 20px; font-size: 20px; }
+.lf-gq-c p { margin: 0 0 18px; padding: 0 20px; color: var(--dim); font-size: 14px; line-height: 1.35; }
+/* AS A LIST: two rows like Settings, a sign and an arrow on each, and Skip as a quiet line under them. No colour on either answer: the question reads as a setting, not a choice between two teams. */
+.lf-gq-r { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.lf-gq-b { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 16px 0 20px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 500; text-align: left; cursor: pointer; }
+.lf-gq-b > svg:first-child { width: 18px; height: 18px; color: var(--dim); flex: none; }
+.lf-gq-b > span { flex: 1; }
+.lf-gq-b .lf-ic { width: 18px; height: 18px; color: var(--quiet); }
+.lf-gq-b.is-s { justify-content: center; border-bottom: 0; min-height: 48px; color: var(--quiet); font-size: 14px; padding: 0; }
+/* THE CYCLE CARD, in the middle like the question: rows with a pink sign, a pink pill, two pages. */
+.lf-cyon .lf-gq-c { padding: 22px 0 6px; }
+.lf-cyon .lf-cya-w { margin: 0; padding: 0; }
+.lf-cyon .lf-cya-p { padding: 0; position: relative; }
+.lf-cyon-r { border-top: 1px solid var(--line); text-align: left; }
+.lf-cyon-r > div { display: flex; align-items: center; gap: 13px; min-height: 52px; padding: 0 20px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 600; }
+.lf-cyon-r svg { width: 18px; height: 18px; flex: none; fill: none; stroke: color-mix(in srgb, var(--cy) 75%, var(--ink)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lf-cyon-r .lf-cyon-v { margin-left: auto; }
+.lf-cyon-r input[type=date] { margin-left: auto; min-width: 0; max-width: 150px; height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--card2); color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; text-align: right; }
+.lf-cyon-r .lf-cy-st { margin: 0 0 0 auto; padding: 0; background: none; min-height: 0; }
+.lf-cyon-go { display: block; width: calc(100% - 32px); margin: 16px 16px 0; min-height: 46px; border: 0; border-radius: 999px; background: var(--cy); color: var(--on-cy); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.lf-cyon .lf-cya-bk { position: absolute; left: 8px; top: -14px; color: var(--dim); }
+.lf-cyon .lf-cya-dots { padding: 12px 0 4px; }
+.lf-cyon .lf-cya-dots i { background: var(--cy); }
+.lf-cyon-no { display: block; width: 100%; min-height: 44px; border: 0; background: none; color: var(--quiet); font: inherit; font-size: 14px; cursor: pointer; }
 @keyframes lf-gq-in { from { opacity: 0; } }
 @keyframes lf-gq-up { from { opacity: 0; transform: scale(.94); } }
 @media (prefers-reduced-motion: reduce) { .lf-gq, .lf-gq-c { animation: none; } }
@@ -1414,22 +1430,10 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 #lfCyOff, #lfCyDel { margin-top: 8px; }
 .lf-cy-intro { display: flex; flex-direction: column; gap: 12px; }
 /* THE CYCLE QUESTION: once, to everyone, so a feature that lives in Settings is found */
-.lf-cya-q { display: flex; flex-direction: column; gap: 10px; }
-.lf-cya-q .lf-btn { min-height: 52px; font-size: 16px; }
-.lf-cya-q .lf-cya-skip { background: none; color: var(--dim); min-height: 44px; font-size: 15px; }
-.lf-cya-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.lf-cya-l li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; font-size: 14px; line-height: 1.4; color: var(--dim); }
-.lf-cya-l li b { display: block; color: var(--ink); font-weight: 650; font-size: 15px; }
-.lf-cya-l li > i { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-style: normal; background: color-mix(in srgb, #ff6b8f 18%, transparent); color: #ff8aa8; font-size: 15px; font-weight: 700; }
-.lf-cya-no { background: none; color: var(--dim); min-height: 44px; font-size: 15px; }
 .lf-cya-w { overflow: hidden; margin: 0 -4px; padding: 0 4px; }
 .lf-cya-tr { display: flex; width: 200%; align-items: flex-start; transition: transform .32s cubic-bezier(.2, .8, .25, 1), height .32s ease; touch-action: pan-y; }
 .lf-cya-p { width: 50%; flex: 0 0 50%; box-sizing: border-box; padding: 0 4px; }
 .lf-btn.lf-cy-go { background: var(--cy); color: var(--on-cy); border: 0; }
-.lf-cya-nx { display: flex; align-items: center; gap: 4px; margin: 6px -10px 0 auto; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-.lf-cya-nx .lf-ic { width: 18px; height: 18px; }
-.lf-cya-top { display: flex; align-items: center; gap: 6px; margin-left: -10px; }
-.lf-cya-top b { font-size: 17px; font-weight: 700; color: var(--ink); }
 .lf-cya-bk { width: 44px; height: 44px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; border-radius: 12px; }
 .lf-cya-bk .lf-ic { width: 22px; height: 22px; }
 .lf-cya-dots { display: flex; justify-content: center; gap: 6px; padding: 14px 0 4px; }
@@ -10284,7 +10288,7 @@ var LF_DROP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><
 function lfCyAsk() {
   S.cyQ = 1; S.cyAsk = 1; lfSave();
   var o = el('<div class="lf-gq" role="dialog" aria-modal="true" aria-labelledby="lfGqT"><div class="lf-gq-c" tabindex="-1"><h2 id="lfGqT">Are you male or female?</h2><p>Lift has features made for women. You can change this any time in Settings.</p>'
-    + '<div class="lf-gq-r"><button type="button" class="lf-gq-b is-f" data-s="f">' + LF_FEM + 'Female</button><button type="button" class="lf-gq-b is-m" data-s="m">' + LF_MAL + 'Male</button></div>'
+    + '<div class="lf-gq-r"><button type="button" class="lf-gq-b is-f" data-s="f">' + LF_FEM + '<span>Female</span>' + IC.right + '</button><button type="button" class="lf-gq-b is-m" data-s="m">' + LF_MAL + '<span>Male</span>' + IC.right + '</button></div>'
     + '<button type="button" class="lf-gq-b is-s" data-s="">Skip</button></div></div>');
   function close() { document.removeEventListener('keydown', esc); o.classList.add('is-out'); setTimeout(function () { if (o.parentNode) o.parentNode.removeChild(o); }, 220); }
   function esc(e) { if (e.key === 'Escape') close(); }
@@ -10306,44 +10310,52 @@ function lfCySetCard() {
   $('#lfCySetX', c).addEventListener('click', function () { S.cyNo = 1; lfSave(); lfRender(); });
   return c;
 }
+var LF_CYI = ['<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>', '<path d="M4 17l5-5 4 4 7-8"/>',
+  '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', '<path d="M5 19V9M12 19V5M19 19v-7"/>'];
 function lfCyAskOn() {
-  /* TWO PAGES: what it does, then the dates and the switch. An arrow or a swipe left goes on, a swipe right or the back arrow comes back. */
-  var w = lfCyIntro(), sub = $('.lf-cy-s', w), hd = $('.lf-cy-h', w);
-  hd.parentNode.removeChild(hd); sub.parentNode.removeChild(sub);
-  var p1 = el('<div class="lf-cy-intro lf-cya-p"><p class="lf-cy-s">Log your period in a tap. Lift learns your cycle and fits your training around it.</p><ul class="lf-cya-l">'
-    + '<li><i>1</i><div><b>Know where you are</b>Your next period, ovulation and phase on the calendar, more accurate with every cycle you log.</div></li>'
-    + '<li><i>2</i><div><b>Train with your phase</b>Home tells you what today means: push heavy in your strong window, go by feel on your period.</div></li>'
-    + '<li><i>3</i><div><b>A coach that adapts</b>On a rough day, like cramps or a heavy flow, it holds your weights instead of adding, and that session never counts as a plateau.</div></li>'
-    + '<li><i>4</i><div><b>Graphs that explain the dips</b>Period days are marked on every lift and your weekly totals, so a weaker week has a reason.</div></li>'
-    + '<li><i>5</i><div><b>Learn your patterns</b>See your lifts by phase, and the symptoms that come back each cycle.</div></li></ul>'
-    + '<button type="button" class="lf-cya-nx" id="lfCyNext">Next ' + IC.right + '</button></div>');
-  w.classList.add('lf-cya-p');
-  var top = el('<div class="lf-cya-top"><button type="button" class="lf-cya-bk" id="lfCyBack" aria-label="Back">' + IC.left + '</button><b>Your last period</b></div>');
-  w.insertBefore(top, w.firstChild);
-  var go = $('#lfCyOn', w), no = el('<button type="button" class="lf-btn is-full lf-cya-no" id="lfCyNo">Not now</button>');
-  w.appendChild(no);
-  w.appendChild(el('<p class="lf-cy-disc">It stays on this phone. You can turn it on later in Settings.</p>'));
-  var box = el('<div class="lf-cya-w"><div class="lf-cya-tr"></div><div class="lf-cya-dots" aria-hidden="true"><i class="is-on"></i><i></i></div></div>'), tr = $('.lf-cya-tr', box), dots = $$('.lf-cya-dots i', box);
-  tr.appendChild(p1); tr.appendChild(w);
-  var pg = 0;
+  /* TWO PAGES on a card in the middle, like the question that led here: what it does in four lines, then the last period and Start tracking. Next, the back arrow or a swipe moves between them. */
+  var pl = (S.cy && S.cy.pl) || 5, tk = ymd(today());
+  var rows = [['Know where you are'], ['Train with your phase'], ['A coach that adapts'], ['Graphs that explain the dips']].map(function (r, i) { return '<div><svg viewBox="0 0 24 24" aria-hidden="true">' + LF_CYI[i] + '</svg>' + r[0] + '</div>'; }).join('');
+  var o = el('<div class="lf-gq lf-cyon" role="dialog" aria-modal="true" aria-labelledby="lfCymT"><div class="lf-gq-c" tabindex="-1"><div class="lf-cya-w"><div class="lf-cya-tr">'
+    + '<div class="lf-cya-p"><h2 id="lfCymT">Track your cycle</h2><p>Log your period in a tap. Lift fits your training around it.</p><div class="lf-cyon-r">' + rows + '</div><button type="button" class="lf-cyon-go" id="lfCyNext">Next</button></div>'
+    + '<div class="lf-cya-p"><button type="button" class="lf-cya-bk" id="lfCyBack" aria-label="Back">' + IC.left + '</button><h2>Your last period</h2><p>Stays on this phone.</p><div class="lf-cyon-r">'
+    + '<div><label for="lfCymStart">Started</label><input id="lfCymStart" type="date" max="' + tk + '" /></div>'
+    + '<div><span>Lasted</span><div class="lf-cy-st lf-cyon-v"><div><button type="button" class="lf-cy-sb" aria-label="Fewer">−</button><b class="lf-num"></b><button type="button" class="lf-cy-sb" aria-label="More">+</button></div></div></div>'
+    + '</div><button type="button" class="lf-cyon-go" id="lfCymOn">Start tracking</button></div>'
+    + '</div><div class="lf-cya-dots" aria-hidden="true"><i class="is-on"></i><i></i></div></div><button type="button" class="lf-cyon-no" id="lfCyNo">Not now</button></div></div>');
+  var tr = $('.lf-cya-tr', o), ps = $$('.lf-cya-p', o), dots = $$('.lf-cya-dots i', o), date = $('#lfCymStart', o), pv = $('.lf-cy-st b', o), bs = $$('.lf-cy-st button', o);
+  function lasted() { pv.textContent = pl + ' days'; bs[0].disabled = pl <= 2; bs[1].disabled = pl >= 10; }
+  lasted();
+  bs[0].addEventListener('click', function () { if (pl > 2) { pl--; lasted(); } });
+  bs[1].addEventListener('click', function () { if (pl < 10) { pl++; lasted(); } });
   function show(n) {
-    pg = n; tr.style.transform = 'translateX(' + (-50 * n) + '%)';
-    p1.inert = n !== 0; w.inert = n !== 1; p1.setAttribute('aria-hidden', n !== 0); w.setAttribute('aria-hidden', n !== 1);
+    tr.style.transform = 'translateX(' + (-50 * n) + '%)';
+    ps.forEach(function (x, i) { x.inert = i !== n; x.setAttribute('aria-hidden', i !== n); });
     dots.forEach(function (d, i) { d.classList.toggle('is-on', i === n); });
-    tr.style.height = (n ? w : p1).offsetHeight + 'px';
+    tr.style.height = ps[n].offsetHeight + 'px';
     buzz(6);
   }
-  $('#lfCyNext', p1).addEventListener('click', function () { show(1); });
-  $('#lfCyBack', w).addEventListener('click', function () { show(0); });
+  function close() { document.removeEventListener('keydown', esc); o.classList.add('is-out'); setTimeout(function () { if (o.parentNode) o.parentNode.removeChild(o); }, 220); }
+  function esc(e) { if (e.key === 'Escape') close(); }
+  $('#lfCyNext', o).addEventListener('click', function () { show(1); });
+  $('#lfCyBack', o).addEventListener('click', function () { show(0); });
+  $('#lfCyNo', o).addEventListener('click', close);
+  o.addEventListener('click', function (e) { if (e.target === o) close(); });
   var x0 = null, y0 = 0;
   tr.addEventListener('pointerdown', function (e) { if (e.target.closest('input, button')) { x0 = null; return; } x0 = e.clientX; y0 = e.clientY; });
   tr.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) show(dx < 0 ? 1 : 0); });
-  var sh = lfSheet({ title: 'Track your cycle', body: box, cls: 'lf-cya' });
-  w.inert = true; w.setAttribute('aria-hidden', 'true');
-  setTimeout(function () { tr.style.height = p1.offsetHeight + 'px'; }, 0);
-  go.addEventListener('click', function () { sh.close(); lfToast('Cycle tracking is on. Find it in the Calendar.'); });
-  no.addEventListener('click', function () { sh.close(); });
-  return sh;
+  $('#lfCymOn', o).addEventListener('click', function () {
+    if (!S.cy) S.cy = { on: 1, pl: 5, cl: 28, d: {}, sx: {} }; S.cy.on = 1; S.cy.pl = pl;
+    var sv = date.value;
+    if (sv && sv <= tk) { var a = lfCyDn(sv); for (var i = 0; i < S.cy.pl; i++) { var kk = lfCyDk(a + i); if (kk <= tk && S.cy.d[kk] == null) S.cy.d[kk] = 2; } }
+    close(); lfCyAfter(); lfToast('Cycle tracking is on. Find it in the Calendar.');
+  });
+  document.addEventListener('keydown', esc);
+  document.body.appendChild(o);
+  ps[1].inert = true; ps[1].setAttribute('aria-hidden', 'true');
+  tr.style.height = ps[0].offsetHeight + 'px';
+  $('.lf-gq-c', o).focus();
+  return o;
 }
 /* asked a moment after the first paint, never over a workout, a sheet, the update screen or a first-open setup */
 function lfCyAskSoon(n) {
