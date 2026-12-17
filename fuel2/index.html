@@ -515,6 +515,9 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-fv.fu-fvn { width: 190px; text-align: left; text-align-last: left; font-weight: 500; }
 .fu-fv { width: 132px; background: var(--card2); border: 0; border-radius: 9px; height: 34px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); text-align: right; text-align-last: right; -webkit-appearance: none; appearance: none; outline: none; text-overflow: ellipsis; }
 .fu-fv:focus { box-shadow: inset 0 0 0 1.5px var(--log); }
+/* a figure that cannot be logged says so in its own box, focused or not */
+.fu-fv[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--bad); }
+.fu-hlog:disabled { opacity: .4; cursor: default; }
 .fu-flab { display: block; font-size: 12px; color: var(--dim); margin: 14px 2px 6px; }
 
 /* enter macros */
@@ -2097,11 +2100,18 @@ function fuWaterAdd(k, ml) {
   fuToast('Added ' + fuW(ml) + ' of water', function () { var d = fuDayW(k), i = d.w.lastIndexOf(ml); if (i >= 0) d.w.splice(i, 1); fuTidy(k); fuSave(); fuRender(); });
 }
 function fuWaterSheet(k) {
-  var b = el('<div></div>'), sh;
+  /* THE AMOUNT BOX IS BUILT ONCE. Only the figure and the list are drawn
+     again: rebuilt with them, the box you had just typed into was a new
+     one after every Add, so the keyboard dropped and the next amount had
+     to be tapped for again. And the sheet grows or shrinks to a new list as
+     one glide from its old height, not a jump of a row in a frame. */
+  var b = el('<div></div>'), top = el('<div></div>'), sh;
+  b.appendChild(top);
   function paint() {
-    b.textContent = '';
+    var h0 = sh ? sh.el.getBoundingClientRect().height : 0;
+    top.textContent = '';
     var w = fuDayOf(k).w;
-    b.appendChild(el('<div class="fu-fig fu-num" style="text-align:center;margin:4px 0 10px">' + esc(fuW(fuWaterOf(k))) + ' <small>of ' + esc(fuW(S.wa.goal)) + '</small></div>'));
+    top.appendChild(el('<div class="fu-fig fu-num" style="text-align:center;margin:4px 0 10px">' + esc(fuW(fuWaterOf(k))) + ' <small>of ' + esc(fuW(S.wa.goal)) + '</small></div>'));
     var l = el('<div class="fu-list"></div>');
     if (!w.length) l.appendChild(el('<p class="fu-note">No water on this day yet</p>'));
     w.forEach(function (ml, i) {
@@ -2113,20 +2123,39 @@ function fuWaterSheet(k) {
       });
       l.appendChild(r);
     });
-    b.appendChild(l);
-    var row = el('<div style="display:flex;gap:10px;margin-top:14px"><input class="fu-in fu-num" type="text" inputmode="decimal" autocomplete="off" aria-label="Amount"><button type="button" class="fu-btn is-log" style="width:auto;padding:0 22px">Add</button></div>');
-    $('input', row).placeholder = 'Amount in ' + fuWU();
-    $('button', row).addEventListener('click', function () {
-      var ml = fuWOut($('input', row).value);
-      if (!(ml >= 1 && ml <= 5000)) { fuToast('Type an amount up to ' + fuW(5000)); return; }
-      fuDayW(k).w.push(Math.round(ml)); fuSave(); fuRender(); paint();
-    });
-    b.appendChild(row);
+    top.appendChild(l);
+    if (sh) fuGlide(sh.el, h0);
   }
+  var row = el('<div style="display:flex;gap:10px;margin-top:14px"><input class="fu-in fu-num" type="text" inputmode="decimal" autocomplete="off" aria-label="Amount"><button type="button" class="fu-btn is-log" style="width:auto;padding:0 22px">Add</button></div>');
+  var inp = $('input', row), add = $('button', row);
+  inp.placeholder = 'Amount in ' + fuWU();
+  /* a press on Add leaves the caret in the box, as it does on iOS, so the
+     next amount is typed without tapping for the box again */
+  add.addEventListener('pointerdown', function (e) { if (document.activeElement === inp) e.preventDefault(); });
+  add.addEventListener('click', function () {
+    var ml = fuWOut(inp.value);
+    if (!(ml >= 1 && ml <= 5000)) { fuToast('Type an amount up to ' + fuW(5000)); return; }
+    fuDayW(k).w.push(Math.round(ml)); fuSave(); fuRender(); paint();
+    inp.value = '';
+  });
+  b.appendChild(row);
   paint();
   /* returned, so a hand-off from the add page glides to this height rather than dropping to it in a frame */
   sh = fuSheet({ title: 'Water', body: b, id: 'fuWaterSheet' });
   return sh;
+}
+/* A SHEET WHOSE CONTENT CHANGED GLIDES FROM ITS OLD HEIGHT TO ITS NEW
+   ONE, as fuSwap does for a hand-off: it is anchored at the foot, so the
+   top edge moves and nothing under the finger does. */
+function fuGlide(n, h0) {
+  var h1 = n.getBoundingClientRect().height;
+  if (!h0 || Math.abs(h1 - h0) < 2 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  clearTimeout(n.__glide);
+  /* the sheet's own transform transition is kept, so a close mid-glide still slides */
+  var tf = 'transform .34s var(--ease)';
+  n.style.transition = tf; n.style.height = h0 + 'px'; n.getBoundingClientRect();
+  n.style.transition = 'height .26s cubic-bezier(.2, .8, .2, 1), ' + tf; n.style.height = h1 + 'px';
+  n.__glide = setTimeout(function () { n.style.height = ''; n.style.transition = ''; }, 280);
 }
 
 /* ═══════════ ADDING FOOD ═══════════ */
@@ -2365,10 +2394,16 @@ function fuFoodSheet(fd, o) {
   /* by weight the number is grams */
   function byW() { return !!sv[si].u; }
   function cap() { return byW() ? 5000 : 100; }
+  /* THE FIGURES ARE WHAT THE BOX SAYS, OR NOTHING. An empty box, a nought
+     or an amount past the cap used to keep the last good amount, so the
+     ring showed one figure, the box another, and Log filed the ring's */
+  function okQ() { return q > 0 && q <= cap(); }
   function paint() {
-    var m = mult(), p = fd.per.p * m * q, c = fd.per.c * m * q, f = fd.per.f * m * q;
-    $('[data-k="k"]', big).textContent = fuE(kc(p, c, f)); $('[data-u]', big).textContent = fuEU();
-    $('[data-k="p"]', big).textContent = Math.round(p); $('[data-k="c"]', big).textContent = Math.round(c); $('[data-k="f"]', big).textContent = Math.round(f);
+    var ok = okQ(), m = mult(), qq = ok ? q : 0, p = fd.per.p * m * qq, c = fd.per.c * m * qq, f = fd.per.f * m * qq;
+    $('[data-k="k"]', big).textContent = ok ? fuE(kc(p, c, f)) : '\u2014'; $('[data-u]', big).textContent = fuEU();
+    $('[data-k="p"]', big).textContent = ok ? Math.round(p) : '\u2014'; $('[data-k="c"]', big).textContent = ok ? Math.round(c) : '\u2014'; $('[data-k="f"]', big).textContent = ok ? Math.round(f) : '\u2014';
+    if (ok) qIn.removeAttribute('aria-invalid'); else qIn.setAttribute('aria-invalid', 'true');
+    go.disabled = !ok;
     var e4 = [4 * p, 4 * c, 9 * f], tot = e4[0] + e4[1] + e4[2], L = 2 * Math.PI * 51, at = 0, arcs = $$('.a', big);
     e4.forEach(function (v, i) {
       var sh2 = tot > 0 ? v / tot : 0, len = sh2 > 0 ? Math.max(.01, sh2 * L - 7) : 0;
@@ -2390,7 +2425,8 @@ function fuFoodSheet(fd, o) {
     qIn.value = q; paint();
   });
   qIn.value = q;
-  qIn.addEventListener('input', function () { var n = +this.value; q = n > 0 && n <= cap() ? n : q; paint(); });
+  /* a comma is a decimal point: the number pad on a phone set to a comma region types one */
+  qIn.addEventListener('input', function () { var t = String(this.value).replace(',', '.').trim(), n = +t; q = t === '' || !isFinite(n) ? 0 : n; paint(); });
   var go = el('<button type="button" class="fu-hlog" id="fuFoodGo"></button>');
   function paintGo() { go.textContent = ent ? 'Save' : 'Log'; go.setAttribute('aria-label', (ent ? 'Save to ' : 'Log to ') + fuMealName(meal).toLowerCase()); }
   paintGo();
@@ -2418,7 +2454,7 @@ function fuFoodSheet(fd, o) {
     foot.unshift(del);
   }
   go.addEventListener('click', function () {
-    if (!(q > 0)) { fuToast('Type how much you had'); return; }
+    if (!okQ()) { fuToast(q > cap() ? 'That is more than ' + fmtN(cap()) + (byW() ? ' ' + fuGU() : ' servings') : 'Type how much you had'); return; }
     var x = { id: ent ? ent.id : fuId(), m: meal, fd: fd, sn: sv[si].n, sm: Math.round(mult() * 1e6) / 1e6, q: q, t: ent ? ent.t : Date.now() };
     var d = fuDayW(k), put = [];
     if (ent) { var i = d.e.indexOf(ent); if (i >= 0) d.e[i] = x; else d.e.push(x); }
@@ -2789,12 +2825,19 @@ function fuOwnSheet(meal, k, bc, o) {
   $('#fuOwnW + .fu-sub', card).textContent = fuGU();
   b.appendChild(card);
   if (bc) b.appendChild(el('<p class="fu-sub" style="margin-top:6px">Saved with barcode ' + esc(bc) + ', so the next scan finds it.</p>'));
-  function v(id) { var n = +$('#fuOwn' + id, b).value; return n >= 0 && n <= 1000 ? n : 0; }
+  /* EMPTY IS NOT GIVEN, AND OUT OF RANGE IS NOT NOUGHT. A box past 1,000
+     used to count as nothing: the calories left it out and Add filed the
+     food without it, while the box still showed what you typed. It is
+     null now, marked in its box, and nothing is added until it is fixed */
+  function v(id) { var t = String($('#fuOwn' + id, b).value).replace(',', '.').trim(), n = +t; return t === '' ? 0 : isFinite(n) && n >= 0 && n <= 1000 ? n : null; }
+  function bad() { return v('p') === null || v('c') === null || v('f') === null; }
   function paint() {
-    var p = v('p'), c = v('c'), f = v('f'), k0 = kc(p, c, f);
-    $('#fuOwnK', b).textContent = fuE(k0);
-    $('#fuOwnK2', b).textContent = S.un.e === 'kJ' ? 'kJ · ' + fmtN(k0) + ' kcal' : 'kcal · ' + fmtN(k0 * KJ) + ' kJ';
-    var is = $$('i', split); is[0].style.flex = String(4 * p); is[1].style.flex = String(4 * c); is[2].style.flex = String(9 * f);
+    ['p', 'c', 'f'].forEach(function (x) { var n = $('#fuOwn' + x, b); if (v(x) === null) n.setAttribute('aria-invalid', 'true'); else n.removeAttribute('aria-invalid'); });
+    var no = bad(), p = v('p') || 0, c = v('c') || 0, f = v('f') || 0, k0 = kc(p, c, f);
+    $('#fuOwnK', b).textContent = no ? '\u2014' : fuE(k0);
+    $('#fuOwnK2', b).textContent = no ? '' : S.un.e === 'kJ' ? 'kJ · ' + fmtN(k0) + ' kcal' : 'kcal · ' + fmtN(k0 * KJ) + ' kJ';
+    var is = $$('i', split); is[0].style.flex = String(no ? 0 : 4 * p); is[1].style.flex = String(no ? 0 : 4 * c); is[2].style.flex = String(no ? 0 : 9 * f);
+    if (go) go.disabled = no;
     $('#fuOwnSave', b).setAttribute('aria-checked', keep ? 'true' : 'false');
   }
   $$('input[inputmode]', mac).forEach(function (x) { x.addEventListener('input', paint); });
@@ -2803,6 +2846,7 @@ function fuOwnSheet(meal, k, bc, o) {
   function paintGo() { go.textContent = 'Add to ' + fuMealName(meal).toLowerCase(); }
   paintGo();
   go.addEventListener('click', function () {
+    if (bad()) { fuToast('Type each figure as 0 to 1,000 g'); return; }
     var p = v('p'), c = v('c'), f = v('f');
     if (!(p + c + f > 0)) { fuToast('Type at least one of protein, carbs or fat'); return; }
     var n = ($('#fuOwnN', b).value || '').trim() || 'Quick add';
@@ -3301,6 +3345,8 @@ function fuScan(meal, k) {
     if (code.length === 12) code = '0' + code;
     live = false; clearTimeout(timer);
     try { video.pause(); } catch (e) {}
+    /* nothing said above the field contradicts Scanning while it looks */
+    msg.textContent = ''; bad = false;
     ov.classList.add('is-busy'); var inp = $('#fuScanIn', ov); if (inp) inp.blur();
     if (navigator.vibrate) navigator.vibrate(30);
     fuGotCode(code, meal, k, function () { api.close(); });
@@ -3329,10 +3375,15 @@ function fuScan(meal, k) {
   } };
   scanApi = api;
   $('.fu-x', ov).addEventListener('click', function () { api.close(); });
+  /* A REFUSED NUMBER IS REFUSED ONLY UNTIL YOU TYPE AGAIN: left up, it sat
+     over the right number as you typed it, and over Scanning once it was
+     sent. Only that message goes; the one saying the camera is off stays */
+  var bad = false;
+  $('#fuScanIn', ov).addEventListener('input', function () { if (bad) { msg.textContent = ''; bad = false; } });
   $('form', ov).addEventListener('submit', function (e) {
     e.preventDefault();
     var v = ($('#fuScanIn', ov).value || '').replace(/\D/g, '');
-    if (!/^\d{8}$|^\d{12,13}$/.test(v) || !fuEanCheck(v.length === 12 ? '0' + v : v)) { msg.textContent = 'That is not a full barcode number'; return; }
+    if (!/^\d{8}$|^\d{12,13}$/.test(v) || !fuEanCheck(v.length === 12 ? '0' + v : v)) { msg.textContent = 'That is not a full barcode number'; bad = true; return; }
     done(v);
   });
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'This browser cannot use the camera. Type the number under the bars'; return api; }
@@ -3571,11 +3622,41 @@ function fuWeightSheet() {
    page itself is a control you could press by accident on the way past,
    and nothing folds open and shut. */
 var youOpen = null;
+/* a box the keyboard types into; a range, a switch or a button is not one */
+function fuTyping(n) { return !!n && (n.tagName === 'TEXTAREA' || n.tagName === 'SELECT' || (n.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|reset|color|file|hidden)$/.test(n.type))); }
+/* NEVER REBUILT UNDER A FINGER. A change commits when you tap the next
+   box, and the page under the sheet is drawn again a frame later, which
+   redrew this sheet with it: the box you had just tapped was taken out of
+   the document, the keyboard dropped, and what you typed next went
+   nowhere. So while a box in here has the caret the rebuild waits, and
+   runs once the caret leaves the sheet's boxes; a sheet whose figures
+   depend on what you type puts them right in place meanwhile (the target
+   does). A press on a button in here lets the caret go first, as iOS
+   does not on its own, so a switch that changes the sheet's shape is
+   never held back behind a box you have finished with. */
 function fuYouSheet(title, id, build) {
-  var b = el('<div></div>'), sh;
-  function paint() { b.textContent = ''; build(b); }
+  var b = el('<div></div>'), sh, wait = false, down = false;
+  function held() { var a = document.activeElement; return fuTyping(a) && b.contains(a); }
+  function paint() {
+    if (held()) { wait = true; return; }
+    wait = false;
+    var st = sh ? sh.body.scrollTop : 0;
+    b.textContent = ''; build(b);
+    if (sh) sh.body.scrollTop = st;
+  }
+  /* after the press that took the caret away, so the button it lands on is
+     still the one under the finger when the click arrives */
+  function flush() { setTimeout(function () { if (wait && !down && youOpen === paint) paint(); }, 0); }
+  b.addEventListener('focusout', function (e) { if (wait && !(fuTyping(e.relatedTarget) && b.contains(e.relatedTarget))) flush(); });
+  b.addEventListener('pointerdown', function () { down = true; }, true);
+  function up(e) { if (!down) return; down = false; if (e.type === 'pointerup') flush(); }
+  document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+  b.addEventListener('click', function (e) { var a = document.activeElement; if (e.target.closest && e.target.closest('button') && held() && a.blur) a.blur(); }, true);
   paint();
-  sh = fuSheet({ title: title, body: b, id: id, page: true, onClose: function () { if (youOpen === paint) youOpen = null; } });
+  sh = fuSheet({ title: title, body: b, id: id, page: true, onClose: function () {
+    document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true);
+    if (youOpen === paint) youOpen = null;
+  } });
   youOpen = paint;
   return sh;
 }
@@ -3666,6 +3747,23 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
     fuSave();
   }
   var A = pp, B = pp + pc, rows = null;
+  /* A TYPED FIGURE IS DRAWN WHERE IT IS TYPED. The sheet is not rebuilt
+     while the caret is in one of its boxes, so the energy, the bar and the
+     other rows are worked out again from what was just stored and put in
+     place; the rebuild once you leave the boxes only has to change the
+     sheet's shape (the body figures going when your own grams take over).
+     A target that appears or goes is a shape change and waits for it. */
+  function sync() {
+    var nb = fuTarget('0000-00-00');
+    if (!nb || !b0) return;
+    b0 = nb;
+    var g = S.tg.own ? { p: Math.round(S.tg.own.p), c: Math.round(S.tg.own.c), f: Math.round(S.tg.own.f) } : { p: Math.round(nb.p), c: Math.round(nb.c), f: Math.round(nb.f) };
+    kBody = S.tg.own ? null : Math.round(nb.k - nb.burn);
+    k0 = kBody || kc(g.p, g.c, g.f) || 1;
+    A = Math.round(g.p * 400 / k0); B = 100 - Math.round(g.f * 900 / k0);
+    $('#fuRecTg', nc).setAttribute('aria-checked', S.tg.own ? 'false' : 'true');
+    draw(A, B, g);
+  }
   /* the two handles: a press on the bar takes the nearer one; each macro keeps at least 5% */
   (function () {
     var tr = $('#fuBal', bal), drag = -1;
@@ -3706,9 +3804,10 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
        a new energy keeps the split and moves the grams */
     $('input', r).addEventListener('change', function () {
       var v = +this.value, g = { p: +$('#fuTgp', rows).value || 0, c: +$('#fuTgc', rows).value || 0, f: +$('#fuTgf', rows).value || 0 };
-      if (m[0] === 'k') { var kk = S.un.e === 'kJ' ? v / KJ : v; if (!(kk >= 800 && kk <= 8000)) { fuRender(); return; } g = grams(kk, A, B); }
-      else { if (!(v >= 0 && v <= (m[0] === 'c' ? 1500 : 600))) { fuRender(); return; } g[m[0]] = Math.round(v); }
-      S.tg.own = g; fuSave(); fuRender();
+      /* a figure out of range is put back to the stored one, there and then */
+      if (m[0] === 'k') { var kk = S.un.e === 'kJ' ? v / KJ : v; if (!(kk >= 800 && kk <= 8000)) { sync(); return; } g = grams(kk, A, B); }
+      else { if (!(v >= 0 && v <= (m[0] === 'c' ? 1500 : 600))) { sync(); return; } g[m[0]] = Math.round(v); }
+      S.tg.own = g; fuSave(); sync(); fuRender();
     });
     rows.appendChild(r);
   });
@@ -3732,19 +3831,19 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
     if (S.un.h === 'cm') {
       var hi = el('<input class="fu-in fu-num" id="fuCm" type="text" inputmode="decimal" autocomplete="off" placeholder="cm" aria-label="Height in centimetres">');
       if (S.tg.cm !== null) hi.value = Math.round(S.tg.cm);
-      hi.addEventListener('change', function () { var v = fin(hi.value, 100, 250); S.tg.cm = v; fuSave(); fuRender(); });
+      hi.addEventListener('change', function () { var v = fin(hi.value, 100, 250); S.tg.cm = v; fuSave(); sync(); fuRender(); });
       hr.appendChild(hi);
     } else {
       var fi = el('<span class="fu-ftin"><input class="fu-in fu-num" type="text" inputmode="numeric" autocomplete="off" placeholder="ft" aria-label="Feet"><input class="fu-in fu-num" type="text" inputmode="decimal" autocomplete="off" placeholder="in" aria-label="Inches"></span>');
       var ins = $$('input', fi);
       if (S.tg.cm !== null) { var tin = S.tg.cm / 2.54; ins[0].value = Math.floor(tin / 12); ins[1].value = Math.round(tin % 12); }
-      ins.forEach(function (x) { x.addEventListener('change', function () { var cm = ((+ins[0].value || 0) * 12 + (+ins[1].value || 0)) * 2.54; S.tg.cm = fin(cm, 100, 250); fuSave(); fuRender(); }); });
+      ins.forEach(function (x) { x.addEventListener('change', function () { var cm = ((+ins[0].value || 0) * 12 + (+ins[1].value || 0)) * 2.54; S.tg.cm = fin(cm, 100, 250); fuSave(); sync(); fuRender(); }); });
       hr.appendChild(fi);
     }
     body.appendChild(hr);
     var ar = el('<div class="fu-lr"><span>Age</span><input class="fu-in fu-num" id="fuAge" type="text" inputmode="numeric" autocomplete="off" placeholder="years" aria-label="Age"></div>');
     if (S.tg.age !== null) $('input', ar).value = S.tg.age;
-    $('input', ar).addEventListener('change', function () { var v = fin(this.value, 13, 100); S.tg.age = v === null ? null : Math.round(v); fuSave(); fuRender(); });
+    $('input', ar).addEventListener('change', function () { var v = fin(this.value, 13, 100); S.tg.age = v === null ? null : Math.round(v); fuSave(); sync(); fuRender(); });
     body.appendChild(ar);
     var sr = el('<div class="fu-lr"><span>Body</span></div>');
     sr.appendChild(fuSeg([['m', 'Male'], ['f', 'Female'], ['', 'Skip']], S.tg.sex, function (v) { S.tg.sex = v; fuSave(); fuRender(); }, 'fu-mini'));

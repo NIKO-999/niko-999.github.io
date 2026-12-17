@@ -244,6 +244,19 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         const drop = Math.max(0, ...hs.slice(1).map((h, i) => hs[i] - h));
         ok('Water from the add page glides from the page\'s height down to its own', hs.length > 3 && hs[0] > 700 && hs[hs.length - 1] < 400 && drop < 200 && L.every((s) => Math.abs(s.y) <= 1), { first: hs[0], last: hs[hs.length - 1], drop });
       }
+      {
+        /* ADD KEEPS THE BOX: the amount box is the same element after Add,
+           still holding the caret and empty for the next one, and the sheet
+           grows to the new row a few pixels a frame rather than all at once */
+        const w0 = await page.evaluate(() => fuDayOf(fuDay).w.length);
+        await page.click('#fuWaterSheet input'); await page.keyboard.type('0.25');
+        await page.evaluate(() => { window.__wa = { box: document.querySelector('#fuWaterSheet input'), h: [], ae: [] }; (function f() { const s = document.querySelector('#fuWaterSheet'); if (!s || window.__wa.h.length > 40) return; window.__wa.h.push(s.getBoundingClientRect().height); window.__wa.ae.push(document.activeElement === window.__wa.box); requestAnimationFrame(f); })(); });
+        await page.click('#fuWaterSheet .fu-btn'); await page.waitForTimeout(700);
+        const wa = await page.evaluate((w0) => { const b = window.__wa, h = b.h, steps = h.slice(1).map((x, i) => Math.abs(x - h[i])); return { same: document.querySelector('#fuWaterSheet input') === b.box, focus: document.activeElement === b.box, lost: b.ae.filter((x) => !x).length, val: b.box.value, added: fuDayOf(fuDay).w.length - w0, grew: h[h.length - 1] - h[0], step: Math.max(...steps), moving: steps.filter((x) => x > 0.5).length }; }, w0);
+        ok('Add keeps the amount box: the same box, the caret still in it, emptied for the next', wa.added === 1 && wa.same && wa.focus && !wa.lost && wa.val === '', wa);
+        ok('and the sheet grows to the new row over several frames, never a jump in one', wa.grew > 2 && wa.moving >= 3 && wa.step < wa.grew * 0.6, wa);
+        await page.click('#fuWaterSheet .fu-plus'); await page.waitForTimeout(400);
+      }
       await page.evaluate(() => fuCloseAll()); await settle(page); await page.click('[data-meal="d"] .fu-add'); await settle(page);
       await page.click('#fuAddCopy'); await settle(page); const copy = await page.locator('#fuCopy').count();
       ok('logging food opens on four tiles: barcode, quick add, copy past and water, each going where it says', tiles === 'Barcode scan|Quick add|Copy past|Water' && water === 1 && copy === 1, { tiles, water, copy });
@@ -259,6 +272,22 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuLocal .fu-row >> nth=0'); await settle(page);
     await page.selectOption('#fuSvs', { label: '1 g' });
     ok('choosing 1 g keeps the amount: 100 g becomes 100', await page.inputValue('#fuQty') === '100' && await txt(page, '#fuQtyU') === 'g');
+    {
+      /* THE FIGURES ARE WHAT THE BOX SAYS, OR NOTHING: an empty box or one
+         past the cap draws a dash, marks itself and holds Log; a comma is a
+         decimal point. They used to keep the last good amount and log it */
+      const st = () => page.evaluate(() => !document.querySelector('#fuFood') ? { gone: true, n: Object.values(S.log).reduce((a, d) => a + d.e.length, 0) } : ({ k: document.querySelector('#fuBig4 [data-k="k"]').textContent, p: document.querySelector('#fuBig4 [data-k="p"]').textContent, inv: document.querySelector('#fuQty').getAttribute('aria-invalid'), off: document.querySelector('#fuFoodGo').disabled, n: Object.values(S.log).reduce((a, d) => a + d.e.length, 0) }));
+      await page.fill('#fuQty', '6000'); const over = await st();
+      await page.fill('#fuQty', '200,0'); const comma = await st();
+      await page.fill('#fuQty', ''); const empty = await st();
+      await page.$eval('#fuFoodGo', (b) => b.click()); await page.waitForTimeout(450); const after = await st();
+      /* a build that logs the empty box closes the page: it is opened again
+         so that is a failure here, not a crash further down */
+      if (!await page.locator('#fuFood').count()) { await page.click('[data-meal="d"] .fu-add'); await settle(page); await page.fill('#fuQ', 'chicken breast, raw'); await page.waitForTimeout(200); await page.click('#fuLocal .fu-row >> nth=0'); await settle(page); await page.selectOption('#fuSvs', { label: '1 g' }); }
+      ok('an empty box shows no figures, is marked, and Log logs nothing', empty.k === '\u2014' && empty.p === '\u2014' && empty.inv === 'true' && empty.off && after.n === empty.n && await page.locator('#fuFood').count() === 1, { empty, after });
+      ok('a box past the cap is refused the same way, not read as the last good amount', over.k === '\u2014' && over.inv === 'true' && over.off, over);
+      ok('200,0 g is 200 g: 45 g of protein, and Log is back', comma.p === '45' && comma.inv === null && !comma.off, comma);
+    }
     await page.fill('#fuQty', '250');
     ok('250 g of chicken at 22.5 g protein a hundred is 56 g', await txt(page, '#fuBig4 [data-k="p"]') === '56', await txt(page, '#fuBig4 [data-k="p"]'));
     {
@@ -292,7 +321,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('[data-meal="b"] .fu-add'); await settle(page);
     await page.click('#fuAddOwn'); await settle(page);
     await page.fill('#fuOwnN', 'Overnight oats'); await page.fill('#fuOwnW', '250');
-    await page.fill('#fuOwnp', '20'); await page.fill('#fuOwnc', '50'); await page.fill('#fuOwnf', '10');
+    await page.fill('#fuOwnp', '20'); await page.fill('#fuOwnc', '1500');
+    {
+      const o = await page.evaluate(() => ({ k: document.querySelector('#fuOwnK').textContent, inv: document.querySelector('#fuOwnc').getAttribute('aria-invalid'), p: document.querySelector('#fuOwnp').getAttribute('aria-invalid'), off: document.querySelector('#fuOwnGo').disabled }));
+      ok('quick add: 1,500 g of carbs is marked and holds Add, never counted as nought beside the protein', o.k === '\u2014' && o.inv === 'true' && o.p === null && o.off, o);
+    }
+    await page.fill('#fuOwnc', '50'); await page.fill('#fuOwnf', '10');
     await page.click('#fuOwnSave');
     await page.click('#fuOwnGo'); await settle(page);
     const mine = (await store(page)).mine[0];
@@ -367,14 +401,47 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('maintenance is Mifflin-St Jeor times how much you move', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,448', await txt(page, '#fuSum .fu-eq div:first-child b'));
     ok('protein is 2 g a kilo', /\/ 160 g/.test(await txt(page, '#fuMac [data-m="p"] .fu-mv')));
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
+    {
+      /* NEVER REBUILT UNDER A FINGER: Height committed by tapping Age leaves
+         Age the focused box, the same element, on every frame after the
+         tap; what is typed next lands in it, the sheet stays where it was
+         scrolled, and the energy above has already moved with the height.
+         Every frame, because the old rebuild took the box away a frame
+         after it was given */
+      const bd = '#fuYouTarget .fu-sh-bd';
+      await page.$eval(bd, (x) => { x.scrollTop = 123; });
+      await page.click('#fuCm'); await page.keyboard.press('Control+A'); await page.keyboard.type('181');
+      await page.evaluate(() => { window.__ty = { box: document.querySelector('#fuAge'), fr: [] }; (function f() { if (window.__ty.fr.length > 30) return; window.__ty.fr.push(document.activeElement === window.__ty.box && window.__ty.box.isConnected); requestAnimationFrame(f); })(); });
+      await page.click('#fuAge'); await page.keyboard.press('Control+A'); await page.keyboard.type('35'); await page.waitForTimeout(400);
+      const ty = await page.evaluate((bd) => ({ same: document.querySelector('#fuAge') === window.__ty.box, lost: (window.__ty.fr.indexOf(true) < 0 ? 99 : window.__ty.fr.slice(window.__ty.fr.indexOf(true)).filter((x) => !x).length), frames: window.__ty.fr.length, val: window.__ty.box.value, st: document.querySelector(bd).scrollTop, k: document.querySelector('#fuYouTarget .fu-gk b').textContent }), bd);
+      ok('moving from Height to Age keeps Age the box with the caret on every frame, and the 35 lands in it', ty.same && ty.frames > 20 && ty.lost === 0 && ty.val === '35', ty);
+      /* 10 × 80 + 6.25 × 181 − 5 × 30 + 5 = 1,786.25; × 1.375 = 2,456 */
+      ok('the sheet stays where it was scrolled, and the energy has moved with the new height', ty.st === 123 && ty.k === '2,456', ty);
+      await page.keyboard.press('Control+A'); await page.keyboard.type('30');
+      await page.click('#fuCm'); await page.keyboard.press('Control+A'); await page.keyboard.type('180');
+      await page.click('#fuYouTarget .fu-gsum'); await page.waitForTimeout(300);
+      ok('and put back, it reads 2,448 again', await txt(page, '#fuYouTarget .fu-gk b') === '2,448' && (await store(page)).tg.cm === 180 && (await store(page)).tg.age === 30);
+    }
     await page.click('#fuYouTarget .fu-seg button[data-v="lose"]'); await settle(page);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('losing takes 500 off', await txt(page, '#fuSum .fu-eq div:first-child b') === '1,948');
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
-    await page.fill('#fuTgp', '200'); await page.press('#fuTgp', 'Tab'); await settle(page);
+    await page.fill('#fuTgp', '200');
+    {
+      /* typing your own protein turns Recommended off and keeps Carbs the
+         box with the caret: the switch and the energy change in place, and
+         the body figures only go once the caret leaves the boxes */
+      await page.evaluate(() => { window.__ty = { box: document.querySelector('#fuTgc'), fr: [] }; (function f() { if (window.__ty.fr.length > 30) return; window.__ty.fr.push(document.activeElement === window.__ty.box && window.__ty.box.isConnected); requestAnimationFrame(f); })(); });
+      await page.press('#fuTgp', 'Tab'); await page.waitForTimeout(400);
+      const ty = await page.evaluate(() => ({ same: document.querySelector('#fuTgc') === window.__ty.box, lost: (window.__ty.fr.indexOf(true) < 0 ? 99 : window.__ty.fr.slice(window.__ty.fr.indexOf(true)).filter((x) => !x).length), rec: document.querySelector('#fuRecTg').getAttribute('aria-checked'), k: document.querySelector('#fuYouTarget .fu-gk b').textContent, c: +document.querySelector('#fuTgc').value, f: +document.querySelector('#fuTgf').value, body: !!document.querySelector('#fuBody') }));
+      const want = (200 * 4 + ty.c * 4 + ty.f * 9).toLocaleString('en-AU');
+      ok('Protein to Carbs keeps Carbs the box with the caret, while Recommended turns off and the energy follows the grams in place', ty.same && ty.lost === 0 && ty.rec === 'false' && ty.k === want && ty.body, Object.assign({ want }, ty));
+    }
+    await settle(page);
     await page.fill('#fuTgc', '200'); await page.press('#fuTgc', 'Tab'); await settle(page);
     await page.fill('#fuTgf', '50'); await page.press('#fuTgf', 'Tab'); await settle(page);
+    ok('leaving the boxes redraws the sheet to its new shape: your own grams, no body figures', await page.locator('#fuYouTarget #fuBody').count() === 0 && await page.getAttribute('#fuRecTg', 'aria-checked') === 'false');
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('your own grams set the target, and calories follow them: 200 × 4 + 200 × 4 + 50 × 9 = 2,050', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,050', await txt(page, '#fuSum .fu-eq div:first-child b'));
@@ -482,6 +549,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('Scan opens the scanner, with a field for the number under the bars', await page.locator('#fuScan').count() === 1 && await page.locator('#fuScanIn').count() === 1);
     await page.fill('#fuScanIn', '9300633812341'); await page.press('#fuScanIn', 'Enter');
     ok('a number with the wrong check digit is refused before anything is asked', /not a full barcode/.test(await txt(page, '.fu-scan-msg')) && offReq.length === 0);
+    await page.press('#fuScanIn', 'Backspace');
+    ok('and the refusal goes the moment you type again', await txt(page, '.fu-scan-msg') === '');
     /* every frame of the hand-off is logged: the moment the scanner goes,
        the food has to be already up under it, or Today flashes through */
     await page.evaluate(() => {
@@ -509,7 +578,15 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.keyboard.press('Escape'); await settle(page);
 
     await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
-    await page.fill('#fuScanIn', '0012345678905'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
+    {
+      /* nothing said above the field contradicts Scanning while it looks:
+         the camera's own message, there before a number was typed, goes */
+      const m0 = await txt(page, '.fu-scan-msg');
+      await page.fill('#fuScanIn', '0012345678905'); await page.press('#fuScanIn', 'Enter');
+      const m1 = await page.evaluate(() => { const o = document.querySelector('#fuScan'); return { busy: !!o && o.classList.contains('is-busy'), msg: o ? o.querySelector('.fu-scan-msg').textContent : null }; });
+      ok('while it looks the scanner says Scanning and nothing else', m0 !== '' && m1.busy && m1.msg === '', { m0, m1 });
+    }
+    await page.waitForTimeout(700);
     ok('a product not sold in Australia or NZ is refused, and says why', await page.locator('#fuNone').count() === 1 && /No match/.test(await txt(page, '#fuNone h3')) && /not in our food database/.test(await txt(page, '#fuNone')));
     await frames(page); await page.click('#fuNoneOwn'); await settle(page);
     {
@@ -1145,13 +1222,37 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const row0 = await txt(page, '#fuRowRemind');
     await page.click('#fuRowRemind'); await settle(page);
     await page.click('#fuRmTg'); await page.waitForTimeout(400);
-    await page.fill('#fuRmTime', '23:59'); await page.dispatchEvent('#fuRmTime', 'change'); await page.waitForTimeout(400);
+    await page.fill('#fuRmTime', '23:59');
+    {
+      const tm = await page.$('#fuRmTime');
+      await page.dispatchEvent('#fuRmTime', 'change'); await page.waitForTimeout(400);
+      ok('the reminder time is the same box, still focused, after its change', await page.evaluate((n) => document.querySelector('#fuRmTime') === n && document.activeElement === n, tm));
+    }
     const a = await page.evaluate(() => ({ asked: window.__ln.asked, n: window.__ln.sched.length, body: (window.__ln.sched[0] || {}).body, first: window.__ln.sched[0] && new Date(window.__ln.sched[0].schedule.at).getHours(), on: S.rm.on, t: S.rm.t }));
     ok('Reminders asks once, then schedules one a day at your time with the sparkle', /Off/.test(row0) && a.asked === 1 && a.on && a.t === '23:59' && a.n >= 13 && a.first === 23 && a.body === 'Have you logged your food today? \u2728', a);
     const b = await page.evaluate(() => { const k = tk(); S.log[k] = { e: [{ id: 'x1', m: 'b', q: 1, sn: '1 serving', sm: 1, fd: fuCleanFood({ id: 'f1', n: 'Oats', per: { g: 0, p: 10, c: 20, f: 5 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }) }] }; return fuRemind().then(() => ({ n: window.__ln.sched.length, today: window.__ln.sched.some((x) => x.id === 7700) })); });
     ok('a day already logged gets no reminder', b.today === false && b.n === a.n - 1, { b, a: a.n });
     await page.click('#fuRmTg'); await page.waitForTimeout(400);
     ok('turning it off takes them all away', await page.evaluate(() => window.__ln.sched.length === 0 && !S.rm.on));
+    ok('and the time row goes with it', await page.$eval('#fuRmAt', (x) => x.hidden));
+    await page.keyboard.press('Escape'); await settle(page);
+    {
+      /* YOU > WATER: Daily goal committed by tapping First quick add leaves
+         that box focused, the same element, every frame, and the 0.45 typed
+         next lands in it */
+      await page.click('#fuRowWater'); await settle(page);
+      const ins = await page.$$('#fuWaterSet input');
+      const was = await page.evaluate(() => [S.wa.goal, S.wa.adds[0]]);
+      await ins[0].click(); await page.keyboard.press('Control+A'); await page.keyboard.type('2.7');
+      await page.evaluate(() => { const box = document.querySelectorAll('#fuWaterSet input')[1]; window.__ty = { box, fr: [] }; (function f() { if (window.__ty.fr.length > 30) return; window.__ty.fr.push(document.activeElement === box && box.isConnected); requestAnimationFrame(f); })(); });
+      await ins[1].click(); await page.keyboard.press('Control+A'); await page.keyboard.type('0.45'); await page.waitForTimeout(400);
+      const ty = await page.evaluate(() => ({ same: document.querySelectorAll('#fuWaterSet input')[1] === window.__ty.box, lost: (window.__ty.fr.indexOf(true) < 0 ? 99 : window.__ty.fr.slice(window.__ty.fr.indexOf(true)).filter((x) => !x).length), val: window.__ty.box.value, goal: S.wa.goal }));
+      ok('You > Water: Daily goal to First quick add keeps that box focused on every frame, and the 0.45 lands', ty.same && ty.lost === 0 && ty.val === '0.45' && ty.goal === 2700, ty);
+      await page.keyboard.press('Tab'); await page.waitForTimeout(300);
+      ok('and leaving it stores it', await page.evaluate(() => S.wa.adds[0]) === 450);
+      await page.evaluate((w) => { S.wa.goal = w[0]; S.wa.adds[0] = w[1]; fuSave(); }, was);
+      await page.keyboard.press('Escape'); await settle(page);
+    }
     ok('nothing threw', errors.length === e0, errors.slice(e0));
     await c.close();
   }
