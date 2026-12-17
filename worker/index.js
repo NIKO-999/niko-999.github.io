@@ -563,7 +563,12 @@ function fuelClean(b, now) {
   }
   let bw = null;
   if (b.bw && /^\d{4}-\d\d-\d\d$/.test(b.bw.d) && +b.bw.kg >= 20 && +b.bw.kg <= 400) bw = { d: b.bw.d, kg: Math.round(+b.bw.kg * 10) / 10 };
-  return { days, bw };
+  /* YOUR LIFT FRIENDS, as codes and nothing else, so FUEL2 can offer to add
+     the ones who use it too. `me` is your own Lift friend code */
+  const FC = /^[A-HJ-NP-Z2-9]{8}$/;
+  const me = FC.test(b.me || '') ? b.me : '';
+  const fr = Array.isArray(b.fr) ? [...new Set(b.fr.filter((c) => typeof c === 'string' && FC.test(c) && c !== me))].slice(0, 500) : [];
+  return { days, bw, me, fr };
 }
 
 /* ══════════════════════════════════════════════════════
@@ -996,7 +1001,7 @@ export default {
       const rec = cur ? JSON.parse(cur) : null;
       if (req.method === 'GET') {
         if (!rec) return json(req, { error: 'nobody has that code' }, 404);
-        return json(req, { days: rec.days, bw: rec.bw || null, at: rec.at });
+        return json(req, { days: rec.days, bw: rec.bw || null, me: rec.me || '', fr: rec.fr || [], at: rec.at });
       }
       const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
       if (!/^[0-9a-f]{32}$/.test(auth)) return json(req, { error: 'no key' }, 401);
@@ -1016,6 +1021,19 @@ export default {
         await env.SCHED.put(fk, JSON.stringify({ kh, ...clean, at }), { expirationTtl: FUEL_TTL });
         return json(req, { ok: true, at });
       }
+    }
+
+    /* LIFT FRIENDS ON FUEL2: Lift codes in, the FUEL2 code of each one who
+       has FUEL2 paired with Lift out. Nothing else about them */
+    if (p === '/v1/fuellc' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 8192)); }
+      catch (e) { return json(req, { error: 'not json' }, 400); }
+      const l = body && Array.isArray(body.l) ? [...new Set(body.l.filter((c) => typeof c === 'string' && /^[A-HJ-NP-Z2-9]{8}$/.test(c)))].slice(0, 200) : null;
+      if (!l) return json(req, { error: 'bad shape' }, 400);
+      const m = {};
+      for (const c of l) { const v = await env.SCHED.get('fuellc:' + c); if (v) m[c] = v; }
+      return json(req, { m });
     }
 
     /* FUEL2 FRIENDS: adding someone puts you on their list too, so it
@@ -1052,7 +1070,10 @@ export default {
       const kh = await sha256hex(auth);
       if (rec && rec.kh !== kh) return json(req, { error: 'wrong key' }, 403);
       if (req.method === 'DELETE') {
-        if (rec) { await env.SCHED.delete(fk); await env.SCHED.delete('fuelff:' + ff[1]); }
+        if (rec) {
+          await env.SCHED.delete(fk); await env.SCHED.delete('fuelff:' + ff[1]);
+          if (rec.lc && (await env.SCHED.get('fuellc:' + rec.lc)) === ff[1]) await env.SCHED.delete('fuellc:' + rec.lc);
+        }
         return json(req, { ok: true });
       }
       if (req.method === 'PUT') {
@@ -1062,7 +1083,17 @@ export default {
         const clean = fuelFrClean(body, Date.now());
         if (!clean) return json(req, { error: 'bad shape' }, 400);
         const at = Date.now();
+        /* WHICH LIFT ACCOUNT THIS IS: proved by the pairing code, which only
+           the phone paired with that Lift holds. It is what lets a Lift
+           friend find you here; a claim with no pairing behind it is dropped */
+        let lc = rec && rec.lc ? rec.lc : '';
+        if (/^[A-HJ-NP-Z2-9]{8}$/.test(body.pc || '')) {
+          const pr = await env.SCHED.get('fuel:' + body.pc), pj = pr ? JSON.parse(pr) : null;
+          if (pj && pj.me) lc = pj.me;
+        }
+        if (lc) clean.lc = lc;
         await env.SCHED.put(fk, JSON.stringify({ kh, ...clean, at }), { expirationTtl: FUELFR_TTL });
+        if (lc) await env.SCHED.put('fuellc:' + lc, ff[1], { expirationTtl: FUELFR_TTL });
         return json(req, { ok: true, at });
       }
     }

@@ -713,6 +713,14 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 @media (max-width: 359px) { .fu-bar { padding: 3px; } .fu-bar button { font-size: 9.5px; letter-spacing: -.01em; } }
 /* ═══ FRIENDS: Lift's board, for days on target ═══ */
 .fr-hd { display: flex; align-items: center; justify-content: space-between; }
+.fr-lift { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; margin: 8px 0 12px; text-align: left; color: var(--ink); font: inherit; }
+.fr-lift-i { width: 36px; height: 36px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; flex: none; }
+.fr-lift-i svg { width: 20px; height: 20px; }
+.fr-lift-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.fr-lift-t b { font-size: 15px; font-weight: 600; }
+.fr-lift-t small { font-size: 13px; color: var(--dim); }
+.fr-lift-n { padding: 8px 14px; border-radius: 999px; background: var(--log); color: var(--on-log); font-weight: 700; font-size: 14px; }
+.fr-lift:disabled { opacity: .6; }
 .fr-addb { position: relative; width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); margin-right: -8px; }
 .fr-addb svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fr-card { padding: 14px 16px 4px; margin-top: 6px; }
@@ -1196,7 +1204,8 @@ function fuClean(o) {
       if (/^\d{4}-\d\d-\d\d$/.test(k) && x) days[k] = { n: Math.round(+x.n) || 0, m: Math.round(+x.m) || 0, s: Math.round(+x.s) || 0 };
     });
     var bw = o.lift.bw && /^\d{4}-\d\d-\d\d$/.test(o.lift.bw.d) && fin(o.lift.bw.kg, 20, 400) !== null ? { d: o.lift.bw.d, kg: +o.lift.bw.kg } : null;
-    d.lift = { code: o.lift.code, days: days, bw: bw, at: +o.lift.at || 0 };
+    var LC = /^[A-HJ-NP-Z2-9]{8}$/;
+    d.lift = { code: o.lift.code, days: days, bw: bw, at: +o.lift.at || 0, me: LC.test(o.lift.me || '') ? o.lift.me : '', fr: Array.isArray(o.lift.fr) ? o.lift.fr.filter(function (c) { return typeof c === 'string' && LC.test(c); }).slice(0, 500) : [] };
   }
   d.off = o.off === true;
   return d;
@@ -3530,9 +3539,9 @@ function fuLiftPull(code) {
     if (r.status === 404) return 'none';
     if (!r.ok) return 'fail';
     return r.json().then(function (j) {
-      var c = fuClean({ lift: { code: code, days: j.days || {}, bw: j.bw || null, at: Date.now() } }).lift;
+      var c = fuClean({ lift: { code: code, days: j.days || {}, bw: j.bw || null, me: j.me, fr: j.fr, at: Date.now() } }).lift;
       if (!c) return 'fail';
-      S.lift = c; fuSave(); return 'ok';
+      S.lift = c; fuSave(); frPushSoon(); return 'ok';
     });
   }).catch(function () { return 'fail'; });
 }
@@ -3575,7 +3584,8 @@ function frBody() {
   var h = fuAccHue();
   var ml = S.meals.filter(function (m) { return FRS.sh.indexOf(m.id) >= 0; }).slice(0, 12).map(function (m) { var x = fuSum(m.items); return { n: m.n, p: Math.round(x.p), c: Math.round(x.c), f: Math.round(x.f) }; });
   var st0 = fuStreak(), bs0 = fuStreakBest();
-  return { n: FRS.name, ac: h === null ? -1 : Math.round(h) % 360, d: d, st: st0, bs: bs0, ml: ml, sc: fuStreakMark(st0), yr: frYearBits(), yv: FRS.yv };
+  /* the pairing code proves which Lift account this is, so your Lift friends can find you here */
+  return { n: FRS.name, ac: h === null ? -1 : Math.round(h) % 360, d: d, st: st0, bs: bs0, ml: ml, sc: fuStreakMark(st0), yr: frYearBits(), yv: FRS.yv, pc: S.lift && S.lift.me ? S.lift.code : '' };
 }
 function frApi(method, path, body) {
   var o = { method: method, headers: {} };
@@ -3707,6 +3717,7 @@ function fuRenderFr() {
   var hd = el('<div class="fr-hd"><h1 class="fu-h1">Friends</h1><button type="button" class="fr-addb" id="frAdd" aria-label="Add a friend"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.9-3.8 3.6-5.6 6.5-5.6s5.6 1.8 6.5 5.6M19 7v6M16 10h6"/></svg></button></div>');
   root.appendChild(hd);
   $('#frAdd', hd).addEventListener('click', frAddSheet);
+  frLiftRow(root);
   var ps = frPeople();
   var wins = frWins(ps), winSet = wins.last.map(function (p) { return p.me ? 'me' : p.code; });
   var card = el('<div class="fu-card fr-card" id="frBoard"><div class="fr-top"><span>This week</span><span>days on target</span></div><div class="fr-rw"></div></div>');
@@ -3740,6 +3751,37 @@ function fuRenderFr() {
     card.appendChild(r);
   });
   root.appendChild(card);
+}
+/* YOUR LIFT FRIENDS: the ones on your Lift list who also use FUEL2 with
+   Lift paired. One press adds them all; someone you took off stays off */
+var frLiftM = null, frLiftAt = 0, frLiftBusy = false;
+function frLiftCands() {
+  if (!frLiftM || !S.lift) return [];
+  var out = [];
+  (S.lift.fr || []).forEach(function (lc) { var c = frLiftM[lc]; if (c && c !== FRS.code && FRS.list.indexOf(c) < 0 && FRS.gone.indexOf(c) < 0 && out.indexOf(c) < 0) out.push(c); });
+  return out;
+}
+function frLiftRow(root) {
+  if (!S.lift || !(S.lift.fr || []).length) return;
+  if (!frLiftM || Date.now() - frLiftAt > 6e5) {
+    if (frLiftBusy) return; frLiftBusy = true;
+    fetch(FR_URL + '/v1/fuellc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ l: S.lift.fr }) })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      .then(function (j) { frLiftBusy = false; frLiftAt = Date.now(); if (j && j.m) { frLiftM = j.m; if (frLiftCands().length) fuRender(); } });
+    return;
+  }
+  var cs = frLiftCands(); if (!cs.length) return;
+  var b = el('<button type="button" class="fu-card fr-lift" id="frLift"><span class="fr-lift-i"></span><span class="fr-lift-t"><b>Add your Lift friends</b><small></small></span><span class="fr-lift-n fu-num"></span></button>');
+  $('.fr-lift-i', b).innerHTML = IC.dumb;
+  $('small', b).textContent = cs.length === 1 ? '1 friend from Lift uses Fuel' : cs.length + ' friends from Lift use Fuel';
+  $('.fr-lift-n', b).textContent = 'Add';
+  b.addEventListener('click', function () {
+    b.disabled = true;
+    var n = 0;
+    cs.reduce(function (pr, c) { return pr.then(function () { return frAddCode(c).then(function (r) { if (r === 'ok') n++; }); }); }, Promise.resolve())
+      .then(function () { fuRender(); fuToast(n ? 'Added ' + n + (n === 1 ? ' friend' : ' friends') + ' from Lift' : 'Could not reach the server. Try again with a signal'); });
+  });
+  root.appendChild(b);
 }
 function frOffScreen(root) {
   root.appendChild(el('<h1 class="fu-h1">Friends</h1>'));
