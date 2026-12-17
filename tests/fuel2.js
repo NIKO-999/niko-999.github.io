@@ -663,6 +663,29 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── THE MONTH LIGHTS UP: a day on target is a lit tile, stronger along a
+     run, and arriving at the month lights them one after another. Which
+     days are on target is stubbed: the arithmetic of that is tested above;
+     this is about what the grid does with the answer. ── */
+  {
+    console.log('\n  lit days');
+    const { c, page } = await ctx({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } });
+    await page.evaluate(() => { const t = today(); window.__on = [0, 1, 2, 3, 5].map((n) => ymd(addDays(t, -n))); window.fuOnTarget = (k) => window.__on.indexOf(k) >= 0; });
+    await page.click('.fu-bar [data-v="cal"]'); await page.waitForTimeout(150);
+    const lit = await page.evaluate(() => ({ play: document.getElementById('fuGrid').classList.contains('is-play'), days: [...document.querySelectorAll('#fuGrid button.is-lit')].map((b) => [b.dataset.day, +b.style.getPropertyValue('--l'), getComputedStyle(b, '::before').borderRadius, getComputedStyle(b, '::before').animationName]) }));
+    const want = await page.evaluate(() => window.__on.filter((k) => k.slice(0, 7) === tk().slice(0, 7)).length);
+    const byDay = Object.fromEntries(lit.days.map((d) => [d[0], d[1]]));
+    const t0 = await page.evaluate(() => [0, 1, 2, 3, 5].map((n) => ymd(addDays(today(), -n))));
+    const grows = [t0[3], t0[2], t0[1], t0[0]].filter((k) => k in byDay).map((k) => byDay[k]);
+    const okGrow = grows.every((v, i) => i === 0 || v > grows[i - 1]);
+    ok('a day on target is a lit tile, not a circle, and the light grows along a run', lit.days.length === want && lit.days.every((d) => d[2] === '12px') && okGrow && (!(t0[4] in byDay) || byDay[t0[4]] === 0), { lit, grows });
+    ok('arriving at the month lights the days one after another', lit.play && lit.days.every((d) => d[3] === 'fu-litin'));
+    await page.evaluate(() => fuRender()); await page.waitForTimeout(100);
+    const replay = await page.evaluate(() => document.getElementById('fuGrid').classList.contains('is-play'));
+    ok('a repaint for anything else draws it already lit, with no second light-up', !replay);
+    await c.close();
+  }
+
   /* ── THE ACCENT, as Lift has it: a hue, kept across a reload, the cream to
      go back to, and near-black type readable on it at every hue in both faces. */
   {
