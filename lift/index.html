@@ -924,6 +924,12 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-set { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px; align-items: center; gap: 8px; min-height: 42px; }
 .lf-cel-w { position: fixed; inset: 0; z-index: 95; pointer-events: none; overflow: hidden; }
 /* THE UNLOCK: an Epic or rarer badge drops onto the finish in place of the confetti, bursts once in its tier colour, then keeps slowly turning while the card is up */
+.lf-pg-delall { margin-top: 18px; color: var(--bad); }
+.lf-ac-m { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.lf-ac-m .lf-pill { width: 100%; min-height: 44px; justify-content: center; }
+.lf-ac-own { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.lf-ac-own .lf-field { width: 110px; }
+.lf-ac-own span { color: var(--dim); }
 .lf-fz-use { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; color: #9fd8ff; }
 .lf-fz-use .lf-fzi { width: 18px; height: 18px; }
 .lf-fz-use small { color: var(--dim); font-weight: 500; font-size: 13px; }
@@ -3942,6 +3948,7 @@ function lfClean(o) {
   /* the cycle question has been asked on this phone */
   if (o.cyAsk) d.cyAsk = 1;
   if (o.cyQ) d.cyQ = 1;
+  if (typeof o.ak === 'string' && /^[a-z]{2,10}$/.test(o.ak)) d.ak = o.ak;
   if (o.cyNo) d.cyNo = 1;
   /* the colours you already held when the New mark for colours arrived were marked seen, once */
   if (o.nkth === true) d.nkth = true;
@@ -4106,7 +4113,41 @@ function lfCleanWo(w) {
     if (typeof e.ss === 'string' && /^[a-z0-9]{1,8}$/.test(e.ss)) o.ss = e.ss;
     return o;
   }).filter(function (e) { return e.sets.length; }) : [];
-  return { id: typeof w.id === 'string' ? w.id : lfId(), d: w.d, s: +w.s || 0, e: +w.e || 0, n: typeof w.n === 'string' ? w.n.slice(0, 40) : 'Workout', rt: typeof w.rt === 'string' ? w.rt : null, x: x, cd: lfCleanCd(w.cd) };
+  var o2 = { id: typeof w.id === 'string' ? w.id : lfId(), d: w.d, s: +w.s || 0, e: +w.e || 0, n: typeof w.n === 'string' ? w.n.slice(0, 40) : 'Workout', rt: typeof w.rt === 'string' ? w.rt : null, x: x, cd: lfCleanCd(w.cd) };
+  var ac = lfCleanAc(w.ac); if (ac) o2.ac = ac;
+  return o2;
+}
+/* A CLASS IS LOGGED, NOT TRACKED: Pilates, HIIT, yoga and the rest are a kind and how long, with no sets and no weights. It is a workout like any other for the week's goal and the streak. */
+var ACTS = [['hotpil', 'Hot mat Pilates'], ['pilates', 'Mat Pilates'], ['reformer', 'Reformer Pilates'], ['hiit', 'HIIT'], ['yoga', 'Yoga'], ['hotyoga', 'Hot yoga'], ['spin', 'Spin'], ['barre', 'Barre'], ['boxing', 'Boxing'], ['dance', 'Dance'], ['sport', 'Sport'], ['class', 'Other']];
+var ACTS_N = ACTS.reduce(function (o, c) { o[c[0]] = c[1]; return o; }, {});
+function lfCleanAc(a) {
+  if (!a || !ACTS_N[a.k]) return null;
+  var m = Math.round(+a.m);
+  return m > 0 ? { k: a.k, m: Math.min(600, m) } : null;
+}
+function lfActSheet() {
+  var cur = { k: S.ak && ACTS_N[S.ak] ? S.ak : 'hotpil', m: 0 };
+  var b = el('<div><span class="lf-flab" style="margin-top:0">What was it</span><div class="lf-cd"><div class="lf-pills lf-cd-k" id="lfAcK"></div></div><div id="lfAcOw" hidden><label class="lf-flab" for="lfAcN">Name</label><input class="lf-field" id="lfAcN" maxlength="40" autocomplete="off" placeholder="Class name" /></div>'
+    + '<span class="lf-flab">How long</span><div class="lf-pills lf-ac-m" id="lfAcM"></div><div class="lf-ac-own"><input class="lf-field lf-num" id="lfAcMin" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Other" /><span>min</span></div></div>');
+  var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfAcGo">Log it</button>');
+  function paint() {
+    var kb = $('#lfAcK', b), mb = $('#lfAcM', b); kb.textContent = ''; mb.textContent = '';
+    ACTS.forEach(function (a) { var p = el('<button type="button" class="lf-pill"></button>'); p.textContent = a[1]; p.dataset.k = a[0]; p.setAttribute('aria-pressed', cur.k === a[0] ? 'true' : 'false'); if (cur.k === a[0]) p.classList.add('is-on'); p.addEventListener('click', function () { cur.k = a[0]; paint(); }); kb.appendChild(p); });
+    [20, 30, 45, 50, 60, 75, 90].forEach(function (m) { var p = el('<button type="button" class="lf-pill lf-num"></button>'); p.textContent = m; p.dataset.m = m; p.setAttribute('aria-pressed', cur.m === m ? 'true' : 'false'); if (cur.m === m) p.classList.add('is-on'); p.addEventListener('click', function () { cur.m = cur.m === m ? 0 : m; $('#lfAcMin', b).value = ''; paint(); }); mb.appendChild(p); });
+    $('#lfAcOw', b).hidden = cur.k !== 'class';
+    go.disabled = !(cur.m > 0);
+  }
+  $('#lfAcMin', b).addEventListener('input', function () { var v = Math.round(+this.value); cur.m = v > 0 && v <= 600 ? v : 0; $$('#lfAcM .lf-pill', b).forEach(function (q) { var on = +q.dataset.m === cur.m; q.classList.toggle('is-on', on); q.setAttribute('aria-pressed', on ? 'true' : 'false'); }); go.disabled = !(cur.m > 0); });
+  var sh = lfSheet({ title: 'Log a class', body: b, foot: [go] });
+  go.addEventListener('click', function () {
+    if (!(cur.m > 0)) return;
+    var nm = cur.k === 'class' ? ($('#lfAcN', b).value.trim() || 'Class') : ACTS_N[cur.k], now = Date.now();
+    var w = { id: lfId(), d: ymd(today()), s: now - cur.m * 60000, e: now, n: nm.slice(0, 40), rt: null, x: [], cd: null, ac: { k: cur.k, m: cur.m } };
+    S.wo.push(w); S.ak = cur.k; lfSave(); sh.close(true); lfRender(); buzz(12);
+    lfToast(nm + ' logged', function () { S.wo = S.wo.filter(function (q) { return q.id !== w.id; }); lfSave(); lfRender(); });
+  });
+  paint();
+  return sh;
 }
 function lfCleanCd(c) {
   if (!c || !CARDIO_N[c.k]) return null;
@@ -4654,7 +4695,7 @@ function lfPaneIn(el) {
 }
 /* a menu goes the way it came: it is let go of with a short fade and lift, and it stops answering the moment it starts to go so the next one can open */
 function lfPopOut(m) { if (m._out) return; m._out = 1; m.removeAttribute('id'); m.classList.add('is-out'); setTimeout(function () { m.remove(); }, 170); }
-function lfToast(msg, undo, label) {
+function lfToast(msg, undo, label, ms) {
   var old = $('.lf-toast'); if (old) old.remove();
   clearTimeout(toastT);
   var t = el('<div class="lf-toast" role="status"><span></span></div>');
@@ -4666,7 +4707,7 @@ function lfToast(msg, undo, label) {
   } else t.classList.add('is-bare');
   document.body.appendChild(t);
   requestAnimationFrame(function () { t.classList.add('is-up'); });
-  toastT = setTimeout(function () { t.classList.remove('is-up'); setTimeout(function () { t.remove(); }, 220); }, undo ? 5000 : 2400);
+  toastT = setTimeout(function () { t.classList.remove('is-up'); setTimeout(function () { t.remove(); }, 220); }, ms || (undo ? 5000 : 2400));
 }
 /* THE REST ALERT IS SILENT IN THE PAGE. It was a generated beep, and
    getting a page to make a sound on a phone meant claiming the audio
@@ -5572,15 +5613,20 @@ function lfTodayCard() {
     }
   }
   $('#lfPick', c).setAttribute('aria-label', 'Today: ' + title + (last ? '. Open the workout' : '. Choose a routine'));
-  if (last && !rt) $('.lf-sub', c).textContent = last.x.slice(0, 3).map(function (e) { return e.n; }).join(', ');
+  if (last && !rt) $('.lf-sub', c).textContent = last.ac && !last.x.length ? 'Class \u00b7 logged' : last.x.slice(0, 3).map(function (e) { return e.n; }).join(', ');
   else $('.lf-sub', c).textContent = rt && !act ? (rt.sp || rt.ex.map(function (id) { return exName(id); }).slice(0, 3).join(', ') || 'No exercises yet')
     : act ? 'In progress' : 'An empty workout — add exercises as you go';
   var n = act ? act.x.length : (rt ? rt.ex.length : 0);
   var chips = $('.lf-chips', c);
   if (doneWs.length) {
     var dSets = doneWs.reduce(function (a, w) { return a + woSets(w); }, 0), dVol = doneWs.reduce(function (a, w) { return a + woVol(w); }, 0);
-    chips.appendChild(el('<span class="lf-chip">' + IC.stack + '<span>' + dSets + ' sets</span></span>'));
-    chips.appendChild(el('<span class="lf-chip">' + IC.weight + '<span>' + fmtBig(toDisp(dVol)) + ' ' + S.unit + '</span></span>'));
+    /* a class has minutes, not sets: a day of only classes says how long */
+    var dMin = doneWs.reduce(function (a, w) { return a + (w.ac ? w.ac.m : 0); }, 0);
+    if (dMin) chips.appendChild(el('<span class="lf-chip">' + IC.clock + '<span>' + dMin + ' min</span></span>'));
+    if (dSets) {
+      chips.appendChild(el('<span class="lf-chip">' + IC.stack + '<span>' + dSets + ' sets</span></span>'));
+      chips.appendChild(el('<span class="lf-chip">' + IC.weight + '<span>' + fmtBig(toDisp(dVol)) + ' ' + S.unit + '</span></span>'));
+    }
   } else {
     var mins = lfEstMin(rt, n);
     chips.appendChild(el('<span class="lf-chip">' + IC.clock + '<span>' + (act ? fmtDur(Date.now() - act.s) : '~' + mins + ' min') + '</span></span>'));
@@ -8561,6 +8607,7 @@ function lfRoutinePicker() {
   });
   if (S.tdy && S.tdy.d === ymd(today())) item(S.tdy.rt.n, S.tdy.rt.sp, cur && cur.id === 'tdy', function () { S.pick = { d: ymd(today()), id: 'tdy' }; lfSetRest(false); s.close(true); lfRender(); });
   item('Paste a workout', 'Just for today. Your program stays where it is', false, function () { s.close(true); lfPasteSheet(); });
+  item('Log a class', 'Pilates, HIIT, yoga and more. Logged, not tracked', false, function () { s.close(true); lfActSheet(); });
   item('Empty workout', 'Add exercises as you go', false, function () { s.close(true); lfStart(null); });
   item('New routine', 'A named list of exercises you repeat', false, function () { s.close(true); lfRoutineForm(null); });
 }
@@ -8604,6 +8651,7 @@ function lfSecondPicker(last) {
     item(r.n, (r.fixed ? DOW_LONG[r.dow] + ' · ' : '') + (r.sp || (r.ex.length + ' exercises')), !!last && last.rt === r.id, function () { s.close(true); lfAgainOk = 1; lfStart(r); });
   });
   item('Empty workout', 'Add exercises as you go', false, function () { s.close(true); lfAgainOk = 1; lfStart(null); });
+  item('Log a class', 'Pilates, HIIT, yoga and more. Logged, not tracked', false, function () { s.close(true); lfActSheet(); });
 }
 
 /* ═══════════ READ A ROUTINE ═══════════
@@ -9500,9 +9548,29 @@ function lfProgManage() {
       b.appendChild(c);
     });
   }
+  /* DELETE ALL: every program at once, the one in use included. It asks first, saying exactly that, and the Undo stays up longer than usual because it is the only way back. Workouts and history are not touched. */
+  if (vis.length) {
+    var da = el('<button type="button" class="lf-btn is-full lf-pg-delall" id="lfPgDelAll">Delete all programs</button>');
+    da.addEventListener('click', function () {
+      var ask = lfAsk('Delete all programs?', 'This deletes every program completely, including the one you are using now. Your workouts and history stay.', 'Delete all', function () { if (s) s.close(true); lfProgDeleteAll(); }, 'Keep them');
+      var yes = ask && ask.el && $('.lf-btn.is-log', ask.el); if (yes) { yes.classList.remove('is-log'); yes.classList.add('is-bad'); yes.id = 'lfPgDelGo'; }
+    });
+    b.appendChild(da);
+  }
   var add = el('<button type="button" class="lf-btn is-ink is-full" id="lfPgAddBtn">Add a program</button>');
   add.addEventListener('click', function () { s.close(true); lfProgAddSheet(); });
   s = lfSheet({ title: 'Programs', body: b, foot: [add] });
+}
+function lfProgDeleteAll() {
+  var snap = JSON.stringify({ prog: S.prog, focus: S.focus, pick: S.pick, hp: S.hp || null, hx: S.hx || null, pg: S.pg || null, fresh: S.fresh });
+  S.hp = BUILTIN_PROGS.slice(); S.hx = BUILTIN_PROGS.slice(); delete S.pg; S.fresh = true;
+  if (S.pick && !(S.tdy && S.pick.id === 'tdy')) S.pick = null;
+  lfProgSync(); lfSave(); lfRender();
+  lfToast('All programs deleted', function () {
+    var o = JSON.parse(snap); S.prog = o.prog; S.focus = o.focus; S.pick = o.pick; S.fresh = o.fresh;
+    if (o.hp) S.hp = o.hp; else delete S.hp; if (o.hx) S.hx = o.hx; else delete S.hx; if (o.pg) S.pg = o.pg; else delete S.pg;
+    lfProgSync(); lfSave(); lfRender();
+  }, null, 12000);
 }
 
 /* THE LIBRARY OPENS ON ONE GROUP, not on two hundred and fifty exercises; the suite's in-place mode keeps it on All so its checks can reach any exercise */
@@ -9519,7 +9587,7 @@ function lfRenderLib() {
     ['lfPlansOpen', 'Training plans', '#ffcf70', '<rect x="3.500" y="7" width="11" height="14" rx="2.500"/><path d="M8 4h9.500a3 3 0 0 1 3 3v10M7 12h4M7 16h4"/>', lfPlansSheet],
     ['lfTrendOpen', 'Progress', '#8fe3ff', '<path d="M4 17l5-5 4 4 7-8M15 8h5v5"/>', function () { lfProgressSheet(); }],
     ['lfNewSplit', 'Create split', '#7ff0b4', '<path d="M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18 14l.8 2.200L21 17l-2.200.8L18 20l-.8-2.200L15 17l2.200-.8z"/>', function () { lfSplitForm(null); }]];
-  if (!newU && !window.__lfInline) QA.unshift(['lfSplitOpen', 'Your split', '#9ad0ff', lfPgIc(lfProg().ic), lfSplitSheet, lfProg().n]);
+  if (!newU && !window.__lfInline && lfProgVisible().length) QA.unshift(['lfSplitOpen', 'Your split', '#9ad0ff', lfPgIc(lfProg().ic), lfSplitSheet, lfProg().n]);
   if (!newU) QA.push(['lfProgMg', 'Manage splits', '#f08ad6', '<rect x="5" y="4" width="14" height="16" rx="2.500"/><path d="M9 9h6M9 13h6M9 17h3"/>', lfProgManage]);
   if (LF_WGT && LF_WGT.healthReadAuth && lfCaps.health) QA.push(['lfHealthQa', 'Apple Health', '#ff7a8a', HK_IC.heart, lfHealthSheet]);
   /* LOOK BACK, in the order you reach for it: Progress, Apple Health where it is signed in, the two reviews (only a week or a month with something in it), and Previous workouts at the very bottom. */
@@ -10440,8 +10508,8 @@ function lfPrevSheet() {
 }
 function lfWoRow(w) {
   var li = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b><span></span></div><span class="lf-li-r lf-num"></span></button>');
-  $('b', li).textContent = w.n; $('span', li).textContent = fmtDay(w.d) + ' · ' + woSets(w) + ' sets' + (w.cd ? ' · ' + w.cd.m + ' min cardio' : '');
-  $('.lf-li-r', li).textContent = fmtBig(toDisp(woVol(w))) + ' ' + S.unit;
+  $('b', li).textContent = w.n; $('span', li).textContent = fmtDay(w.d) + ' · ' + (w.ac && !w.x.length ? w.ac.m + ' min' : woSets(w) + ' sets') + (w.cd ? ' · ' + w.cd.m + ' min cardio' : '');
+  $('.lf-li-r', li).textContent = w.ac && !w.x.length ? ACTS_N[w.ac.k] === w.n ? 'Class' : ACTS_N[w.ac.k] : fmtBig(toDisp(woVol(w))) + ' ' + S.unit;
   li.addEventListener('click', function () { lfWoSheet(w, true); });
   return li;
 }
@@ -10477,7 +10545,8 @@ function lfWoSheet(w, editable) {
   /* WHERE IN THE CYCLE IT WAS, so a lighter session has its reason beside it. Only for someone tracking, and never sent anywhere. */
   var cyw = lfCyWoLine(w.d);
   if (cyw) { var cp = el('<p class="lf-cy-wo"><i class="lf-cym" aria-hidden="true"></i><span></span></p>'); $('span', cp).textContent = cyw; b.appendChild(cp); }
-  b.appendChild(lfSum([[w.x.length, 'exercises'], [woSets(w), 'sets'], [fmtBig(toDisp(woVol(w))), S.unit]]));
+  if (w.ac && !w.x.length) b.appendChild(lfSum([[w.ac.m, 'minutes'], [1, 'class']]));
+  else b.appendChild(lfSum([[w.x.length, 'exercises'], [woSets(w), 'sets'], [fmtBig(toDisp(woVol(w))), S.unit]]));
   /* cardio is read here; it is added or changed in the editor, behind the pencil */
   var cw = el('<div class="lf-wo-ex" id="lfWoCd"><b>Cardio</b><div></div></div>');
   $('div', cw).textContent = w.cd ? lfCdTxt(w.cd) : '';
