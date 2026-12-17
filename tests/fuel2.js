@@ -448,12 +448,29 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('Scan opens the scanner, with a field for the number under the bars', await page.locator('#fuScan').count() === 1 && await page.locator('#fuScanIn').count() === 1);
     await page.fill('#fuScanIn', '9300633812341'); await page.press('#fuScanIn', 'Enter');
     ok('a number with the wrong check digit is refused before anything is asked', /not a full barcode/.test(await txt(page, '.fu-scan-msg')) && offReq.length === 0);
+    /* every frame of the hand-off is logged: the moment the scanner goes,
+       the food has to be already up under it, or Today flashes through */
+    await page.evaluate(() => {
+      window.__hand = [];
+      const f = () => {
+        const sc = !!document.querySelector('#fuScan'), fd = document.querySelector('#fuFood'), sr = document.querySelector('.fu-scrim');
+        const y = fd ? new DOMMatrixReadOnly(getComputedStyle(fd).transform).m42 : null;
+        window.__hand.push({ sc, y, scrim: sr ? +getComputedStyle(sr).opacity : null });
+        if (window.__hand.length < 120) requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
     await page.fill('#fuScanIn', '9300633812348'); await page.press('#fuScanIn', 'Enter');
     /* it holds still and says Scanning while it looks, rather than vanishing first */
     const busy = await page.evaluate(() => { const o = document.querySelector('#fuScan'), b = o && o.querySelector('.fu-scan-busy'); return { up: !!o, busy: !!o && o.classList.contains('is-busy'), shown: !!b && getComputedStyle(b).display !== 'none', words: b ? b.textContent : '' }; });
     ok('a code read holds the scanner on Scanning until the food is found', busy.up && busy.busy && busy.shown && /Scanning/.test(busy.words), busy);
     await page.waitForTimeout(700);
     ok('the scanner is removed, not hidden', await page.locator('#fuScan').count() === 0);
+    {
+      const h = await page.evaluate(() => window.__hand), gone = h.findIndex((x) => !x.sc);
+      const bare = h.slice(gone).filter((x) => x.y === null || Math.abs(x.y) > 1 || x.scrim < 0.99);
+      ok('the food is already up under the scanner the frame it goes: nothing slides, Today never shows', gone > 0 && !bare.length, { gone, bare: bare.slice(0, 4) });
+    }
     ok('an Australian barcode opens its product', /Natural yoghurt/.test(await txt(page, '#fuFoodName')) && offReq.some((u) => /product\/9300633812348/.test(u)));
     await page.keyboard.press('Escape'); await settle(page);
 

@@ -3051,11 +3051,15 @@ function fuLookup(code) {
    read and says Scanning, and only then gives way to the food, so nothing
    goes away and something else turns up a moment later. No number read
    out. When nothing matches, one small warning says so and offers the
-   label. `after` puts the scanner away once the answer is up under it */
+   label. `after` puts the scanner away once the answer is up under it,
+   and UP is meant: the answer opens as a hand-off, already in place under
+   the scanner, so nothing slides. It used to open as a fresh sheet and
+   rise from the foot over a third of a second while the scanner had
+   already gone, and Today flashed through between the two on every scan */
 function fuGotCode(code, meal, k, after) {
   after = after || function () {};
   fuLookup(code).then(function (r) {
-    if (r.fd) { fuFoodSheet(r.fd, { meal: meal, day: k }); after(); return; }
+    if (r.fd) { fuSwapNext = true; fuFoodSheet(r.fd, { meal: meal, day: k }); fuSwapNext = false; after(); return; }
     var b = el('<div class="fu-nomatch"><span class="fu-nmi" aria-hidden="true">' + IC.warn + '</span><h3>No match</h3><p></p></div>');
     $('p', b).textContent = r.away ? 'That product is not in our food database. Enter the macros from the label.' : 'Enter the macros from the label, and the next scan finds it.';
     var own = el('<button type="button" class="fu-btn is-log" id="fuNoneOwn">Enter macros</button>'), foot = [own];
@@ -3065,7 +3069,9 @@ function fuGotCode(code, meal, k, after) {
       lb.addEventListener('click', function () { fuSwap(s, function () { return fuOwnSheet(meal, k, code, { label: true }); }); });
       foot = [lb, own];
     }
+    fuSwapNext = true;
     var s = fuSheet({ title: '', body: b, foot: foot, id: 'fuNone' });
+    fuSwapNext = false;
     s.el.setAttribute('aria-label', 'No match');
     own.addEventListener('click', function () { s.close(); fuOwnSheet(meal, k, code); });
     after();
