@@ -719,6 +719,16 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-cd[data-rar="4"] .fr-cdo, .fr-cd[data-rar="5"] .fr-cdo { animation: fu-celpulse 2.6s ease-in-out infinite; }
 .fr-cd[data-rar="6"] .fr-cdo { animation: fu-myth 5s linear infinite, fu-celpulse 2.4s ease-in-out infinite; }
 .fr-cd[data-rar="4"], .fr-cd[data-rar="5"] { animation: fu-cdglow 3s ease-in-out infinite; }
+/* GLASS: the rim catches light. A gradient edge, bright where the light
+   falls and the rarity's colour where it turns, a lit top edge and a dark
+   bottom one, and a soft reflection over the top of the face */
+.fu-glass { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: linear-gradient(170deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03) 28%, transparent 46%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 -1px 0 rgba(0, 0, 0, .45), inset 1px 0 0 rgba(255, 255, 255, .08), inset 0 0 22px color-mix(in srgb, var(--rc, #fff) 12%, transparent); }
+.fu-glass::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+  background: linear-gradient(140deg, rgba(255, 255, 255, .85), color-mix(in srgb, var(--rc, #fff) 75%, transparent) 22%, rgba(255, 255, 255, .06) 50%, color-mix(in srgb, var(--rc, #fff) 70%, transparent) 78%, rgba(255, 255, 255, .55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+[data-rar="6"] .fu-glass::before { background: linear-gradient(140deg, rgba(255, 255, 255, .8), transparent 26%, transparent 74%, rgba(255, 255, 255, .5)); }
 @keyframes fu-sheen { 0% { background-position: 150% 0; } 60%, 100% { background-position: -150% 0; } }
 @keyframes fu-cdglow { 50% { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 90%, transparent), 0 0 44px color-mix(in srgb, var(--rc) 40%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .fu-sheen, .fr-cd { animation: none !important; } }
@@ -1670,7 +1680,7 @@ function fuCelebrateCheck() {
 }
 function fuCelebrate(m) {
   var tier = fuStreakTier(m);
-  var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><div class="fu-celo" aria-hidden="true"></div><span class="fu-sheen" aria-hidden="true"></span><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p><button type="button" class="fu-celgo" id="fuCelGo">Keep going</button></div></div>');
+  var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><div class="fu-celo" aria-hidden="true"></div><span class="fu-sheen" aria-hidden="true"></span><span class="fu-glass" aria-hidden="true"></span><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p><button type="button" class="fu-celgo" id="fuCelGo">Keep going</button></div></div>');
   o.setAttribute('data-tier', String(tier)); fuRarTag(o, m);
   $('.fu-celr', o).textContent = (fuRarity(m) || {}).n || '';
   $('.fu-celf', o).innerHTML = IC.flame;
@@ -3619,7 +3629,7 @@ function frShowMark(sc, run) {
 }
 /* A STREAK CARD: the celebration, kept, at the size it came up at */
 function frCardEl(x) {
-  var cd = el('<div class="fr-cd"><span class="fr-cdo" aria-hidden="true"></span><span class="fu-sheen" aria-hidden="true"></span><span class="fr-cdf"></span><b class="fu-num"></b><span class="fr-cdu">days in a row</span><small></small></div>');
+  var cd = el('<div class="fr-cd"><span class="fr-cdo" aria-hidden="true"></span><span class="fu-sheen" aria-hidden="true"></span><span class="fu-glass" aria-hidden="true"></span><span class="fr-cdf"></span><b class="fu-num"></b><span class="fr-cdu">days in a row</span><small></small></div>');
   fuRarTag(cd, x); $('.fr-cdf', cd).innerHTML = IC.flame; $('b', cd).textContent = x; $('small', cd).textContent = fuRarity(x).n;
   cd.setAttribute('aria-label', x + ' days in a row, ' + fuRarity(x).n);
   return cd;
