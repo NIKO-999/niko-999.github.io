@@ -918,6 +918,36 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-set { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px; align-items: center; gap: 8px; min-height: 42px; }
 .lf-cel-w { position: fixed; inset: 0; z-index: 95; pointer-events: none; overflow: hidden; }
 /* THE UNLOCK: an Epic or rarer badge drops onto the finish in place of the confetti, bursts once in its tier colour, then keeps slowly turning while the card is up */
+.lf-fz-use { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; color: #9fd8ff; }
+.lf-fz-use .lf-fzi { width: 18px; height: 18px; }
+.lf-fz-use small { color: var(--dim); font-weight: 500; font-size: 13px; }
+.lf-fz-cy { margin-top: 8px; }
+.lf-gq { position: fixed; inset: 0; z-index: 97; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.32); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: lf-gq-in .25s ease both; }
+.lf-gq.is-out { opacity: 0; transition: opacity .2s ease; }
+.lf-gq-c { width: 100%; max-width: 360px; background: var(--card); border-radius: 26px; padding: 26px 18px 16px; text-align: center; animation: lf-gq-up .3s cubic-bezier(.2,.8,.2,1) both; }
+.lf-gq-c:focus { outline: none; }
+.lf-gq-c h2 { margin: 0 0 8px; font-size: 21px; }
+.lf-gq-c p { margin: 0 0 20px; color: var(--dim); font-size: 15px; line-height: 1.35; }
+.lf-gq-r { display: flex; gap: 10px; margin-bottom: 10px; }
+.lf-gq-b { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; border-radius: 16px; font: inherit; font-size: 16px; font-weight: 700; border: 0; }
+.lf-gq-b svg { width: 22px; height: 22px; }
+.lf-gq-b.is-f { background: #e0527a; color: #1b0710; }
+.lf-gq-b.is-m { background: #4f8ff7; color: #06142e; }
+.lf-gq-b.is-s { width: 100%; min-height: 48px; background: var(--card2); color: var(--dim); font-weight: 600; }
+@keyframes lf-gq-in { from { opacity: 0; } }
+@keyframes lf-gq-up { from { opacity: 0; transform: scale(.94); } }
+@media (prefers-reduced-motion: reduce) { .lf-gq, .lf-gq-c { animation: none; } }
+.lf-cys { position: relative; margin-bottom: 12px; border-radius: 20px; background: color-mix(in srgb, var(--cy) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--cy) 30%, transparent); }
+.lf-cys-go { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 14px 14px 14px 30px; text-align: left; color: var(--ink); font: inherit; background: none; border: 0; }
+.lf-cys-go i { width: 40px; height: 40px; border-radius: 50%; background: var(--cy); color: #fff; display: grid; place-items: center; flex: none; }
+.lf-cys-go i svg { width: 20px; height: 20px; }
+.lf-cys-go span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lf-cys-go b { font-size: 15px; }
+.lf-cys-go small { font-size: 13px; color: var(--dim); }
+.lf-cys-go em { font-style: normal; padding: 9px 14px; border-radius: 999px; background: var(--cy); color: var(--on-cy); font-weight: 700; font-size: 14px; flex: none; }
+.lf-cys-x { position: absolute; top: -8px; left: -8px; z-index: 1; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--ink); }
+.lf-cys-x::before { content: ''; position: absolute; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 14%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.lf-cys-x svg { position: relative; width: 12px; height: 12px; }
 .lf-ul { position: fixed; inset: 0; z-index: 96; display: grid; place-items: center; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: lf-ul-in .35s ease both; }
 .lf-ul:focus { outline: none; }
 .lf-ul.is-out { animation: lf-ul-out .25s ease forwards; }
@@ -3905,6 +3935,8 @@ function lfClean(o) {
   if (o.sex === 'f' || o.sex === 'm') d.sex = o.sex;
   /* the cycle question has been asked on this phone */
   if (o.cyAsk) d.cyAsk = 1;
+  if (o.cyQ) d.cyQ = 1;
+  if (o.cyNo) d.cyNo = 1;
   /* the colours you already held when the New mark for colours arrived were marked seen, once */
   if (o.nkth === true) d.nkth = true;
   /* CHRISTMAS: the switch that puts the lights and the snow away */
@@ -4877,6 +4909,11 @@ function lfFzCheck() {
     var sp = $('.lf-toast span'); if (sp) sp.innerHTML = lfFzI() + '<span>Streak freeze earned</span><b class="lf-fzg">+' + more + '</b>';
   }, 700);
 }
+/* A DAY A FREEZE CAN COVER: untrained, in the last fourteen up to today, in a week short of the goal, with one ready. The same days the freeze sheet offers, so a day on the calendar and a day in that list never disagree. */
+function lfFzCan(k) {
+  if (!(S.goal > 0) || lfFz(k) || woOn(k).length || k > ymd(today()) || k < ymd(addDays(today(), -13)) || lfFzAvail() < 1) return false;
+  return lfWkCount(monday(parseYmd(k))) < S.goal;
+}
 function lfFzUse(k) {
   var m = monday(parseYmd(k));
   if (!(S.goal > 0) || lfFz(k) || woOn(k).length || k > ymd(today()) || lfWkCount(m) >= S.goal || lfFzAvail() < 1) return;
@@ -5356,6 +5393,7 @@ function lfRenderHome() {
   lfFzCheck();
   var mvc = lfMoveCard(); if (mvc) root.appendChild(mvc);
   var cyn = lfCyNote(); if (cyn) root.appendChild(cyn);
+  var cys = lfCySetCard(); if (cys) root.appendChild(cys);
   root.appendChild(lfFoodPill(lfTodayCard()));
   root.appendChild(lfProgCard());
   var lvc = lfLvCard(); if (lvc) root.insertBefore(lvc, root.firstChild);
@@ -10079,21 +10117,34 @@ function lfCyIntro() {
   });
   return w;
 }
-/* THE CYCLE QUESTION. Cycle tracking was only reached from Settings, after setting Female there, so nobody found it. This asks once, on every phone, new or not: female, male or skip. Female goes straight on to what it does, with the switch right there. */
+/* THE CYCLE QUESTION, in the middle of the screen: a sheet rising from the foot read as something you had opened, and this is the app asking. Everyone is asked once more, whatever they chose before, because the first version was a sheet people swiped away without reading. Female in pink, Male in blue, each with its sign; Skip in grey saves nothing. Female puts a card on Home rather than a second pop-up. */
+var LF_FEM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="5.2"/><path d="M12 14.2V21M8.8 18h6.4"/></svg>';
+var LF_MAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="5.2"/><path d="M13.8 10.2 20 4M14.5 4H20v5.5"/></svg>';
+var LF_DROP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6c-.3 0-.6.2-.8.5C9.5 5.8 5.6 11 5.6 14.6a6.4 6.4 0 0 0 12.8 0C18.4 11 14.5 5.8 12.8 3.1c-.2-.3-.5-.5-.8-.5z"/></svg>';
 function lfCyAsk() {
-  S.cyAsk = 1; lfSave();
-  var b = el('<div class="lf-cya-q"><p class="lf-cy-s" style="margin:0 0 4px">Lift has features made for women. Tell us which applies to you. You can change it any time in Settings.</p>'
-    + '<button type="button" class="lf-btn is-full" data-s="f">Female</button><button type="button" class="lf-btn is-full" data-s="m">Male</button><button type="button" class="lf-btn is-full lf-cya-skip" data-s="">Skip</button></div>');
-  var sh = lfSheet({ title: 'Are you male or female?', body: b, cls: 'lf-cya' });
-  $$('button', b).forEach(function (x) {
+  S.cyQ = 1; S.cyAsk = 1; lfSave();
+  var o = el('<div class="lf-gq" role="dialog" aria-modal="true" aria-labelledby="lfGqT"><div class="lf-gq-c" tabindex="-1"><h2 id="lfGqT">Are you male or female?</h2><p>Lift has features made for women. You can change this any time in Settings.</p>'
+    + '<div class="lf-gq-r"><button type="button" class="lf-gq-b is-f" data-s="f">' + LF_FEM + 'Female</button><button type="button" class="lf-gq-b is-m" data-s="m">' + LF_MAL + 'Male</button></div>'
+    + '<button type="button" class="lf-gq-b is-s" data-s="">Skip</button></div></div>');
+  function close() { document.removeEventListener('keydown', esc); o.classList.add('is-out'); setTimeout(function () { if (o.parentNode) o.parentNode.removeChild(o); }, 220); }
+  function esc(e) { if (e.key === 'Escape') close(); }
+  $$('.lf-gq-b', o).forEach(function (x) {
     x.addEventListener('click', function () {
       var v = x.dataset.s;
-      if (v) S.sex = v; lfCyMemo = null; lfSave();
-      if (v !== 'f') { sh.close(); lfRender(); return; }
-      sh.close(true); lfRender(); setTimeout(lfCyAskOn, 60);
+      if (v) { S.sex = v; if (v === 'f') delete S.cyNo; } lfCyMemo = null; lfSave(); buzz(8); close(); lfRender();
     });
   });
-  return sh;
+  document.addEventListener('keydown', esc);
+  document.body.appendChild(o);
+  $('.lf-gq-c', o).focus();
+}
+/* THE CARD ON HOME for a woman with tracking off: what it is in a line and Set up. It stays until tracking is on or the X takes it away; tracking is still in Settings after that. */
+function lfCySetCard() {
+  if (S.sex !== 'f' || lfCyOn() || S.cyNo) return null;
+  var c = el('<div class="lf-cys" id="lfCySet"><button type="button" class="lf-cys-x" id="lfCySetX" aria-label="Hide">' + IC.x + '</button><button type="button" class="lf-cys-go" id="lfCySetGo"><i>' + LF_DROP + '</i><span><b>Track your cycle</b><small>Training that fits your phase</small></span><em>Set up</em></button></div>');
+  $('#lfCySetGo', c).addEventListener('click', lfCyAskOn);
+  $('#lfCySetX', c).addEventListener('click', function () { S.cyNo = 1; lfSave(); lfRender(); });
+  return c;
 }
 function lfCyAskOn() {
   /* TWO PAGES: what it does, then the dates and the switch. An arrow or a swipe left goes on, a swipe right or the back arrow comes back. */
@@ -10136,9 +10187,8 @@ function lfCyAskOn() {
 }
 /* asked a moment after the first paint, never over a workout, a sheet, the update screen or a first-open setup */
 function lfCyAskSoon(n) {
-  if (S.cyAsk || window.__lfNoCyAsk || S.sex === 'm' || lfCyOn() || !(S.tour || S.setup || S.wo.length)) return;
-  if (act || stack.length || document.querySelector('.lf-cv, #lfForce, .lf-ul, .lf-gol')) { if ((n || 0) < 6) setTimeout(function () { lfCyAskSoon((n || 0) + 1); }, 4000); return; }
-  if (S.sex === 'f') { S.cyAsk = 1; lfSave(); lfCyAskOn(); return; }
+  if (S.cyQ || window.__lfNoCyAsk || !(S.tour || S.setup || S.wo.length)) return;
+  if (act || stack.length || document.querySelector('.lf-cv, #lfForce, .lf-ul, .lf-gol, .lf-gq')) { if ((n || 0) < 6) setTimeout(function () { lfCyAskSoon((n || 0) + 1); }, 4000); return; }
   lfCyAsk();
 }
 /* SETTINGS, the row in You: the panel to turn it on, and once it is on the two defaults, off, and delete. Everything else is in the Calendar. */
@@ -10352,15 +10402,24 @@ function lfWoRow(w) {
   return li;
 }
 function lfDaySheet(k) {
-  var ws = woOn(k);
-  if (lfCyOn() && !ws.length && lfCyInfo(k)) return lfCyGo(k, 1);
+  var ws = woOn(k), can = lfFzCan(k);
+  if (lfCyOn() && !ws.length && lfCyInfo(k) && !can) return lfCyGo(k, 1);
   if (ws.length === 1) return lfWoSheet(ws[0], true);
   var b = el('<div class="lf-list"></div>');
   var dl = lfDlLine(k);
   if (dl) { var dp = el('<p class="lf-lab lf-dl-line" style="margin:0 0 8px"></p>'); dp.textContent = dl; b.appendChild(dp); }
   if (!ws.length) b.appendChild(lfFz(k) ? el('<div class="lf-empty lf-fz-e">' + lfFzI() + '<b>Streak freeze</b>No workout was logged. A freeze covers this day, so it counts toward the week\u2019s goal.</div>') : S.rd[k] ? el('<div class="lf-empty"><b>Rest day</b>' + (S.rd[k] === 2 ? 'No workout was logged, so it counts as rest.' : 'Taken on purpose. Recovery counts.') + '</div>') : el('<div class="lf-empty"><b>No workout</b>Nothing logged on this day.</div>'));
   ws.forEach(function (w) { b.appendChild(lfWoRow(w)); });
-  lfSheet({ title: fmtDay(k), body: b, key: 'day' });
+  /* USE A FREEZE ON THIS DAY, from the calendar itself: shown only on a day one can cover, saying how many are ready */
+  var sh = null;
+  if (can) {
+    var av = lfFzAvail(), fb = el('<button type="button" class="lf-btn is-full lf-fz-use" id="lfFzDay">' + lfFzI() + '<span>Use a freeze</span><small></small></button>');
+    $('small', fb).textContent = av + ' ready';
+    fb.addEventListener('click', function () { if (sh) sh.close(); lfFzUse(k); });
+    b.appendChild(fb);
+    if (lfCyOn() && lfCyInfo(k)) { var cy = el('<button type="button" class="lf-btn is-full lf-fz-cy">Cycle for this day</button>'); cy.addEventListener('click', function () { if (sh) sh.close(true); lfCyGo(k, 1); }); b.appendChild(cy); }
+  }
+  sh = lfSheet({ title: fmtDay(k), body: b, key: 'day' });
 }
 /* EDIT IS A LOGBOOK THING. The pencil is drawn only where a workout is
    opened from the record itself - the Workouts list and a calendar day -
