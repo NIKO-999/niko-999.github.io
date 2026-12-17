@@ -1108,6 +1108,37 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── THE LIGHT: in the dark the torch comes on by itself, the button
+     takes it back, and a camera with no torch draws no button ── */
+  console.log('\n  the light');
+  for (const hasTorch of [true, false]) {
+    const { c, page } = await ctx({ v: 1 });
+    await c.addInitScript((hasTorch) => {
+      window.__torch = [];
+      navigator.mediaDevices.getUserMedia = async () => {
+        const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180;
+        const g = cv.getContext('2d'); setInterval(() => { g.fillStyle = '#0a0a0a'; g.fillRect(0, 0, 320, 180); }, 50);
+        const s = cv.captureStream(15), tr = s.getVideoTracks()[0];
+        tr.getCapabilities = () => (hasTorch ? { torch: true } : {});
+        tr.applyConstraints = async (o) => { window.__torch.push(o.advanced[0].torch); };
+        return s;
+      };
+    }, hasTorch);
+    await page.reload(); await page.waitForTimeout(400);
+    await page.evaluate(() => fuScan('b')); await page.waitForTimeout(2200);
+    const r = await page.evaluate(() => ({ shown: !document.getElementById('fuTorch').hidden, pressed: document.getElementById('fuTorch').getAttribute('aria-pressed'), calls: window.__torch.slice(), msg: document.querySelector('.fu-scan-msg').textContent }));
+    if (hasTorch) {
+      ok('in the dark the torch comes on by itself', r.shown && r.pressed === 'true' && r.calls[0] === true, r);
+      await page.click('#fuTorch'); await page.waitForTimeout(1500);
+      const r2 = await page.evaluate(() => ({ pressed: document.getElementById('fuTorch').getAttribute('aria-pressed'), calls: window.__torch.slice() }));
+      ok('the button turns it off, and the dark check does not turn it back on', r2.pressed === 'false' && r2.calls[r2.calls.length - 1] === false && r2.calls.length === 2, r2);
+    } else {
+      ok('a camera with no torch draws no button, and says it is too dark', !r.shown && r.calls.length === 0 && /dark/.test(r.msg), r);
+    }
+    await page.evaluate(() => scanApi && scanApi.close());
+    await c.close();
+  }
+
   await browser.close();
   console.log(`\n  ${pass} passed, ${fail} failed\n`);
   process.exit(fail ? 1 : 0);
