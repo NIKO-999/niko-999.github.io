@@ -55,8 +55,8 @@ function seed() {
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: SITE ? 2 : 3, isMobile: true, hasTouch: true, locale: 'en-AU', colorScheme: SITE ? 'dark' : 'light' });
     await c.addInitScript(() => { localStorage.setItem('fuel2.asked.v1', '1'); localStorage.setItem('fuel2.cel.v1', '100000'); });
     if (SITE) await c.addInitScript(() => localStorage.setItem('fuel2.mode.v1', 'dark'));
-    /* the site is blue, so its phones are too: 210 is the app's own Blue, the site's --log */
-    if (SITE) await c.addInitScript(() => localStorage.setItem('fuel2.accent.v1', '210'));
+    /* the site is violet, so its phones are too: 270 is the app's own Violet, the site's --log */
+    if (SITE) await c.addInitScript(() => localStorage.setItem('fuel2.accent.v1', '270'));
     /* the site draws its own status bar and island over the shot, so the app
        is shot with the room an iPhone leaves at the top and the foot */
     if (SITE) await c.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = ':root { --safe-t: 47px !important; --safe-b: 34px !important; }'; document.head.appendChild(st); }));
