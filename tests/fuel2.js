@@ -286,8 +286,24 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.fill('#fuQ', 'banana'); await page.waitForTimeout(200);
     await page.click('#fuLocal .fu-row >> nth=0'); await settle(page);
     await page.click('#fuFoodGo'); await settle(page);
-    ok('a meal with something on it offers to be saved', await page.locator('[data-meal="b"] .fu-savem').count() === 1 && await page.locator('[data-meal="l"] .fu-savem').count() === 0);
-    await page.click('[data-meal="b"] .fu-savem'); await settle(page);
+    /* THE MEAL'S ••• : copy from, copy to, save meal; the last two only
+       once there is something in it */
+    await page.click('[data-meal="l"] .fu-mdot'); await settle(page);
+    const lm = await page.$$eval('#fuMealMenu button', (b) => b.map((x) => x.textContent + (x.disabled ? '-' : '+')).join('|'));
+    await page.mouse.click(10, 10); await settle(page);
+    const shut = await page.locator('#fuMealMenu').count();
+    await page.click('[data-meal="b"] .fu-mdot'); await settle(page);
+    const bm = await page.$$eval('#fuMealMenu button', (b) => b.map((x) => x.textContent + (x.disabled ? '-' : '+')).join('|'));
+    ok('a meal\'s ••• offers copy from, copy to and save meal, the last two once it has food, and a press outside shuts it', lm === 'Copy from+|Copy to-|Save meal-' && bm === 'Copy from+|Copy to+|Save meal+' && shut === 0, { lm, bm, shut });
+    /* Copy to: two wheels, set to the same meal tomorrow, and one press copies it */
+    await page.click('#fuMmto'); await page.waitForTimeout(500);
+    const cw = await page.evaluate(() => [...document.querySelectorAll('#fuCopyPick .fu-whr.is-on')].map((x) => x.textContent).join('|'));
+    await page.click('#fuCpGo'); await settle(page);
+    const tmrB = await page.evaluate(() => fuDayOf(ymd(addDays(today(), 1))).e.filter((x) => x.m === 'b').length);
+    await page.click('#fuToast button'); await settle(page);
+    ok('Copy to opens on the same meal tomorrow and copies it in one press, with undo', cw === 'Breakfast|Tomorrow' && tmrB === 2 && await page.evaluate(() => !S.log[ymd(addDays(today(), 1))]), { cw, tmrB });
+    await page.click('[data-meal="b"] .fu-mdot'); await settle(page);
+    await page.click('#fuMmsave'); await settle(page);
     ok('saving lists every food in it, all picked', await page.locator('#fuMealPick .fu-ckrow[aria-checked="true"]').count() === 2);
     ok('the name writes itself from what is ticked', await page.inputValue('#fuMealN') === 'Overnight oats and Banana', await page.inputValue('#fuMealN'));
     await page.click('#fuMealPick .fu-ckrow:has-text("Banana")');
@@ -639,18 +655,18 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         /* PRESSING A MEAL OPENS THE DAY: a ring for the day, every meal as a
            card, and the one you pressed in view */
         const dp = await page.evaluate(() => { const s = document.querySelector('#fuMealList'), bd = s.querySelector('.fu-sh-bd'), f = s.querySelector('.fu-dm.is-focus'), r = f.getBoundingClientRect(), br = bd.getBoundingClientRect();
-          return { title: s.querySelector('h2').textContent, ring: !!s.querySelector('.fu-dsum .fu-fr svg'), meals: [...s.querySelectorAll('.fu-dm')].map((x) => x.dataset.ml).join(''), focus: f.dataset.ml, inView: r.top >= br.top - 1 && r.top < br.bottom - 40, foot: s.querySelector('.fu-sh-ft').hidden }; });
+          return { title: s.querySelector('#fuDayName').textContent, ring: !!s.querySelector('.fu-dsum .fu-fr svg'), meals: [...s.querySelectorAll('.fu-dm')].map((x) => x.dataset.ml).join(''), focus: f.dataset.ml, inView: r.top >= br.top - 1 && r.top < br.bottom - 40, foot: s.querySelector('.fu-sh-ft').hidden }; });
         ok('pressing a meal opens the whole day on its own page, scrolled to that meal', dp.title === 'Today' && dp.ring && dp.meals === 'blds' && dp.focus === 's' && dp.inView && dp.foot, dp);
       }
       await page.keyboard.press('Escape'); await page.waitForTimeout(400);
       await page.evaluate(() => { var d = S.log[tk()]; d.e = d.e.filter((x) => x.id !== 'z2' && x.id !== 'z3'); fuSave(); fuRender(); });
-      ok('a meal card says its first food and how many more, then only its energy; the foods are in the list it opens', card.foods === 'Toast and 2 more' && /kcal$/.test(card.k) && !card.mac && card.rows === 0 && empty === 'Nothing logged yet' && listed.join() === 'Toast,Apple,Pear', { card, empty, listed });
+      ok('a meal card says its first food and how many more, then only its energy; the foods are in the list it opens', card.foods === 'Toast and 2 more' && /kcal$/.test(card.k) && !card.mac && card.rows === 0 && empty === '' && listed.join() === 'Toast,Apple,Pear', { card, empty, listed });
       /* the meal's list: Log more beside two quiet icons, copy in from another
          day and pick foods to remove, each with a way back */
       await page.evaluate(() => { S.log[ymd(addDays(today(), -1))] = { e: [{ id: 'y9', m: 's', fd: { n: 'Rice cakes', per: { g: 0, p: 2, c: 20, f: 1 } }, sm: 1, q: 1 }], w: [] }; fuSave(); fuRender(); });
       const n0 = await nOf(page, 's');
       await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
-      const foot = await page.evaluate(() => ['fuMlCopy', 'fuMlEdit'].filter((i) => document.querySelector('#fuMealList .fu-tiles #' + i)).concat(document.querySelector('#fuMealList .is-focus #fuMlMore') ? ['fuMlMore'] : []));
+      const foot = await page.evaluate(() => ['fuMlFrom', 'fuMlTo', 'fuMlEdit'].filter((i) => document.querySelector('#fuMealList .fu-tiles #' + i)).concat(document.querySelector('#fuMealList .is-focus #fuMlMore') ? ['fuMlMore'] : []));
       await page.click('#fuMlEdit'); await page.waitForTimeout(200);
       const off = await page.$eval('#fuMlDel', (x) => x.disabled);
       await page.click('#fuMealList .is-focus .fu-pick'); await page.waitForTimeout(200);
@@ -659,32 +675,21 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const n1 = await nOf(page, 's'), left = await page.$$eval('#fuMealList .is-focus .fu-ent', (r) => r.length);
       await page.click('#fuToast button'); await page.waitForTimeout(400);
       const n2 = await nOf(page, 's');
-      /* COPY starts from the meal in front of you: to tomorrow by default,
-         in one press, with undo; and saving it as a meal is one row away */
-      await page.click('#fuMlCopy'); await page.waitForTimeout(450);
-      const cSheets = await page.locator('.fu-sheet').count(), cGo = await txt(page, '#fuCopyGo'), cMeal = await page.$eval('#fuCopyMeal [aria-pressed="true"]', (x) => x.dataset.v);
-      await page.click('#fuCopyGo'); await page.waitForTimeout(450);
-      const tmr = await page.evaluate(() => fuDayOf(ymd(addDays(today(), 1))).e.filter((x) => x.m === 's').length), cLeft = await page.locator('.fu-sheet').count();
+      ok('the day page has copy from, copy to and edit as tiles and Log more on the meal you pressed; remove takes what you pick, with undo', foot.join() === 'fuMlFrom,fuMlTo,fuMlEdit,fuMlMore' && off && delTxt === 'Remove 1' && n1 === n0 - 1 && left === n0 - 1 && n2 === n0, { foot, off, delTxt, n0, n1, left, n2 });
+      /* THE DAY WALKS: › is tomorrow, and an empty day can still copy in */
+      await page.click('#fuDayNext'); await page.waitForTimeout(250);
+      const nm = await txt(page, '#fuDayName'), toOff = await page.$eval('#fuMlTo', (x) => x.disabled), fromOn = await page.$eval('#fuMlFrom', (x) => !x.disabled);
+      /* Copy from on tomorrow opens on today, and copies the whole day, meal for meal */
+      await page.click('#fuMlFrom'); await page.waitForTimeout(500);
+      const pickDay = await page.evaluate(() => (document.querySelector('#fuCdDay .fu-whr.is-on') || {}).textContent);
+      const nToday = await page.evaluate(() => fuDayOf(tk()).e.length);
+      await page.click('#fuCdGo'); await page.waitForTimeout(450);
+      const tm = await page.evaluate(() => { const e = fuDayOf(ymd(addDays(today(), 1))).e, t = fuDayOf(tk()).e; return { n: e.length, same: t.every((x) => e.some((y) => y.fd.n === x.fd.n && y.m === x.m)) }; });
+      const drawn = await page.$$eval('#fuMealList .fu-ent', (r) => r.length);
       await page.click('#fuToast button'); await page.waitForTimeout(400);
-      const tmr2 = await page.evaluate(() => fuDayOf(ymd(addDays(today(), 1))).e.length);
-      ok('copy opens on the meal in front of you, set to tomorrow\'s same meal, copies it in one press and undoes', cSheets === 1 && /^Copy to tomorrow.s snacks$/.test(cGo) && cMeal === 's' && tmr === n0 && cLeft === 0 && tmr2 === 0, { cSheets, cGo, cMeal, tmr, n0, cLeft, tmr2 });
-      await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
-      await page.click('#fuMlCopy'); await page.waitForTimeout(450);
-      await page.click('#fuCopySave'); await page.waitForTimeout(450);
-      const svOk = await page.locator('#fuSaveMeal').count(), svSheets = await page.locator('.fu-sheet').count();
-      ok('and Save as a meal is one row away, handed off rather than stacked', svOk === 1 && svSheets === 1, { svOk, svSheets });
-      await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
-      await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
-      await page.click('#fuMlCopy'); await page.waitForTimeout(450);
-      await page.click('#fuCopyIn'); await page.waitForTimeout(450);
-      const day = await txt(page, '#fuCopyDays .fu-row b');
-      await page.click('#fuCopyDays .fu-row'); await page.waitForTimeout(450);
-      const n3 = await nOf(page, 's'), shown = await page.$$eval('#fuMealList .is-focus .fu-ent b', (b) => b.map((x) => x.textContent));
-      await page.click('#fuToast button'); await page.waitForTimeout(400);
-      const n4 = await nOf(page, 's');
+      const tm2 = await page.evaluate(() => fuDayOf(ymd(addDays(today(), 1))).e.length);
+      ok('› walks the day page to tomorrow, where Copy from opens on today and copies it meal for meal, with undo', nm === 'Tomorrow' && toOff && fromOn && pickDay === 'Today' && tm.n === nToday && tm.same && drawn === nToday && tm2 === 0, { nm, toOff, fromOn, pickDay, nToday, tm, drawn, tm2 });
       await page.evaluate(() => { delete S.log[ymd(addDays(today(), -1))]; fuCloseAll(); fuSave(); fuRender(); }); await page.waitForTimeout(450);
-      ok('the day page has copy and edit as tiles and Log more on the meal you pressed; remove takes what you pick, with undo', foot.join() === 'fuMlCopy,fuMlEdit,fuMlMore' && off && delTxt === 'Remove 1' && n1 === n0 - 1 && left === n0 - 1 && n2 === n0, { foot, off, delTxt, n0, n1, left, n2 });
-      ok('copy brings the same meal in from a day that had it, drawn straight into the list, with undo', day === 'Yesterday' && n3 === n0 + 1 && shown.indexOf('Rice cakes') >= 0 && n4 === n0, { day, n3, shown, n4 });
       /* the + on a food in the add sheet logs it at once, at the amount
          last logged, and leaves the sheet up for the next one */
       /* THE WEEK ON TARGET IS A BAR A DAY, never more circles under the ring:
@@ -766,7 +771,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     workerReq.length = 0;
     await A.page.click('.fu-bar [data-v="fr"]'); await settle(A.page);
     ok('Friends is a fifth tab, off until you turn it on, and asks nothing of the server', await A.page.locator('.fu-bar button[data-v]').count() === 5 && await A.page.locator('#frOff').count() === 1 && workerReq.length === 0, workerReq);
-    ok('the screen that turns it on says what leaves, and what never does', /on target, over or under/.test(await txt(A.page, '#frOff')) && /Never what you ate, your calories or your weight/.test(await txt(A.page, '#frOff')));
+    ok('the screen that turns it on says, in two short lines, what leaves and what never does', /Friends see your days and streak, never what you ate\./.test(await txt(A.page, '#frOff')) && (await txt(A.page, '#frOff .fr-what')).length < 60);
     await A.page.click('#frOn'); await settle(A.page);
     ok('a name comes first', /name/.test(await txt(A.page, '#frMsg')) && ![...kv.keys()].some((k) => k.startsWith('fuelfr:')));
     await A.page.fill('#frName', 'Ana'); await A.page.click('#frOn'); await A.page.waitForTimeout(900);
@@ -777,6 +782,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('no food, calorie figure or meal leaves until you share one', recA && !/Rolled|oats|Big|kcal/i.test(kv.get('fuelfr:' + fa.code)) && recA.ml.length === 0, kv.get('fuelfr:' + fa.code));
     ok('and the key never leaves the phone, only its hash', !kv.get('fuelfr:' + fa.code).includes(fa.key));
     ok('the board shows you, with your own ring of seven days', await A.page.locator('#frBoard .fr-row.is-me').count() === 1 && await A.page.locator('#frBoard .fr-ring circle').count() === 7);
+    {
+      /* YOUR OWN ROW: no line under your name, and a press changes it */
+      const was = await A.page.evaluate(() => FRS.name), line = await A.page.locator('#frBoard .fr-row.is-me small').count();
+      await A.page.click('#frBoard .fr-row.is-me'); await settle(A.page);
+      await A.page.fill('#frNameIn', 'Renamed'); await A.page.click('#frNameGo'); await settle(A.page);
+      const nm = await txt(A.page, '#frBoard .fr-row.is-me b'), st = await A.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')).name);
+      await A.page.click('#frBoard .fr-row.is-me'); await settle(A.page);
+      await A.page.fill('#frNameIn', was); await A.page.press('#frNameIn', 'Enter'); await settle(A.page);
+      ok('your own row has no line under it, and pressing it changes your name', line === 0 && nm === 'Renamed' && st === 'Renamed' && (await A.page.evaluate(() => FRS.name)) === was, { line, nm, st });
+    }
     /* SHARING A MEAL: a switch on Your meals, and only its name and three figures go */
     await A.page.click('.fu-bar [data-v="you"]'); await settle(A.page);
     await A.page.click('#fuRowMeals'); await settle(A.page);
@@ -826,7 +841,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   {
     console.log('\n  lit days');
     const { c, page } = await ctx({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } });
-    await page.evaluate(() => { const t = today(); window.__on = [0, 1, 2, 3, 5].map((n) => ymd(addDays(t, -n))); window.__real = { g: fuGlow, o: fuOnTarget }; window.fuOnTarget = (k) => window.__on.indexOf(k) >= 0; window.fuGlow = (k) => (window.__on.indexOf(k) >= 0 ? 1 : 0); });
+    await page.evaluate(() => { const t = today(); window.__on = [0, 1, 2, 3, 5].map((n) => ymd(addDays(t, -n))); window.__real = { g: fuGlow, o: fuOnTarget }; window.__on.forEach((k, j) => { S.log[k] = { e: [{ id: 'lt' + j, m: 'b', fd: fuBaseFood(BASE[0]), sn: '100 g', sm: 1, q: 1 + j * 9, t: 1 }], w: [] }; }); fuSave(); });
     await page.click('.fu-bar [data-v="cal"]'); await page.waitForTimeout(150);
     const lit = await page.evaluate(() => ({ play: document.getElementById('fuGrid').classList.contains('is-play'), days: [...document.querySelectorAll('#fuGrid button.is-lit')].map((b) => [b.dataset.day, +b.style.getPropertyValue('--l'), getComputedStyle(b, '::before').borderRadius, getComputedStyle(b, '::before').animationName]) }));
     const want = await page.evaluate(() => window.__on.filter((k) => k.slice(0, 7) === tk().slice(0, 7)).length);
@@ -834,7 +849,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const t0 = await page.evaluate(() => [0, 1, 2, 3, 5].map((n) => ymd(addDays(today(), -n))));
     const grows = [t0[3], t0[2], t0[1], t0[0]].filter((k) => k in byDay).map((k) => byDay[k]);
     const okGrow = grows.every((v, i) => i === 0 || v > grows[i - 1]);
-    ok('a day on target is a lit tile, not a circle, and the light grows along a run', lit.days.length === want && lit.days.every((d) => d[2] === '12px') && okGrow && (!(t0[4] in byDay) || byDay[t0[4]] === 0), { lit, grows });
+    ok('a day you tracked is a lit tile, whatever it came to against the target, and the light grows along a run', lit.days.length === want && lit.days.every((d) => d[2] === '12px') && okGrow && (!(t0[4] in byDay) || byDay[t0[4]] === 0), { lit, grows });
     ok('arriving at the month lights the days one after another', lit.play && lit.days.every((d) => d[3] === 'fu-litin'));
     await page.evaluate(() => fuRender()); await page.waitForTimeout(100);
     const replay = await page.evaluate(() => document.getElementById('fuGrid').classList.contains('is-play'));

@@ -163,7 +163,6 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-mmac .fu-mk { font-weight: 700; color: var(--ink); }
 .fu-mmac { display: flex; flex-wrap: wrap; white-space: nowrap; gap: 2px 7px; margin-top: 3px; font-size: 12.5px; color: var(--dim); }
 .fu-mmac:empty { display: none; }
-.fu-mmac.is-hint { color: var(--dim); }
 .fu-mmac b { font-weight: 700; margin-right: 3px; }
 /* a hairline under the head, then the foods with nothing between them */
 .fu-mfd { display: block; width: calc(100% - 36px); margin: -4px 0 12px 36px; text-align: left; font: inherit; color: inherit; }
@@ -248,6 +247,22 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-fold [aria-expanded="true"] .fu-chev { transform: rotate(-90deg); }
 /* the meal's head: its mark and name, then its energy and a Log pill */
 .fu-mr { display: flex; align-items: center; gap: 4px; flex: none; }
+.fu-mdot { position: relative; width: 32px; height: 30px; display: grid; place-items: center; color: var(--dim); border-radius: 15px; }
+.fu-mdot::before { content: ''; position: absolute; inset: -7px -4px; }
+.fu-mdot .fu-ic { width: 20px; height: 20px; }
+.fu-pop { position: fixed; z-index: 70; min-width: 190px; padding: 6px; background: var(--card2); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); opacity: 0; transform: scale(.94); transform-origin: top right; transition: opacity .16s ease, transform .16s var(--ease); }
+.fu-pop.is-up { opacity: 1; transform: none; }
+.fu-popi { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 15px; color: var(--ink); text-align: left; }
+.fu-popi .fu-ic { width: 20px; height: 20px; flex: none; }
+.fu-popi:active { background: var(--card3); }
+.fu-popi:disabled { opacity: .35; }
+.fu-cp2 { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 200px; margin: 4px 0 8px; }
+.fu-cpband { position: absolute; left: 0; right: 0; top: 80px; height: 40px; border-radius: 12px; background: var(--card2); pointer-events: none; }
+.fu-whl { position: relative; height: 200px; overflow-y: auto; scroll-snap-type: y mandatory; scroll-padding: 80px 0; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.fu-whl::-webkit-scrollbar { display: none; }
+.fu-whp { height: 80px; }
+.fu-whr { display: block; width: 100%; height: 40px; scroll-snap-align: start; font-size: 17px; color: var(--ink); text-align: center; white-space: nowrap; }
+.fu-whr.is-on { font-weight: 600; }
 .fu-add { position: relative; background: color-mix(in srgb, var(--log) 22%, var(--card)); color: var(--log-ink); font-size: 14px; font-weight: 700; height: 30px; padding: 0 14px; border-radius: 15px; }
 .fu-add::before { content: ''; position: absolute; inset: -7px 0; }
 .fu-mf { display: flex; align-items: center; justify-content: flex-end; border-top: 1px solid var(--line); }
@@ -261,10 +276,6 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-exc .fu-ext { flex: 1; min-width: 0; } .fu-exc .fu-ext b { display: block; font-size: 15px; font-weight: 600; } .fu-exc small { color: var(--dim); font-size: 12px; }
 .fu-exc .fu-exk { font-weight: 600; color: var(--log-ink); }
 .fu-exc > .fu-ic { width: 16px; height: 16px; color: var(--quiet); }
-.fu-exc .fu-mi .fu-ic { width: 18px; height: 18px; }
-.fu-savem { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 17px; color: var(--dim); }
-.fu-savem::before { content: ''; position: absolute; inset: -5px; }
-.fu-savem .fu-ic { width: 22px; height: 22px; fill: currentColor; stroke: none; }
 .fu-ckrow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; min-height: 52px; border-top: 1px solid var(--line); padding: 6px 0; }
 .fu-ckrow:first-child { border-top: 0; }
 .fu-ck { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--quiet); display: grid; place-items: center; flex: none; color: var(--on-log); }
@@ -320,6 +331,13 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-tiles button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 66px; padding: 8px 4px; background: var(--card); border-radius: 14px; font-size: 11px; font-weight: 600; color: var(--ink); text-align: center; line-height: 1.15; }
 .fu-tiles .fu-ic { width: 22px; height: 22px; color: var(--log-ink); flex: none; }
 .fu-tiles2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fu-tiles3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fu-dnav { display: flex; align-items: center; justify-content: center; gap: 14px; margin: -6px 0 10px; }
+.fu-dnav b { min-width: 130px; text-align: center; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.fu-dnb { position: relative; width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; color: var(--dim); }
+.fu-dnb::before { content: ''; position: absolute; inset: -4px; }
+.fu-dnb .fu-ic { width: 20px; height: 20px; }
+.fu-cp1 { position: relative; height: 200px; margin: 4px 0 8px; }
 .fu-tiles button.is-on { background: var(--log); color: var(--on-log); }
 .fu-tiles button.is-on .fu-ic { color: var(--on-log); }
 .fu-tiles button:disabled { opacity: .4; }
@@ -626,9 +644,9 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-strip i.s2 { background: var(--c); box-shadow: 0 0 6px color-mix(in srgb, var(--c) 60%, transparent); }
 .fr-strip i.s3 { background: color-mix(in srgb, var(--c) 32%, transparent); }
 .fr-strip i.s1 { height: 3px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
-.fr-none { font-size: 13px; color: var(--dim); padding: 12px 0 14px; border-top: 1px solid var(--line); }
 .fr-off { padding: 16px; margin-top: 6px; }
-.fr-what { font-size: 14px; color: var(--dim); line-height: 1.45; }
+.fr-what { font-size: 15px; color: var(--ink); font-weight: 600; line-height: 1.4; }
+.fr-what2 { font-size: 13px; color: var(--dim); font-weight: 400; margin: 4px 0 6px; }
 .fr-off .fu-btn { margin-top: 14px; }
 .fr-msg { font-size: 13px; color: var(--dim); margin-top: 8px; min-height: 18px; }
 .fr-me { padding: 0 14px; }
@@ -671,7 +689,7 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-mol { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); margin-bottom: 10px; }
 .fr-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .fr-grid span { height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 6%, transparent); position: relative; overflow: hidden; }
-.fr-grid .g2 { background: color-mix(in srgb, var(--c) 24%, transparent); box-shadow: 0 0 9px color-mix(in srgb, var(--c) 30%, transparent); }
+.fr-grid .g1, .fr-grid .g2, .fr-grid .g3 { background: color-mix(in srgb, var(--c) 24%, transparent); box-shadow: 0 0 9px color-mix(in srgb, var(--c) 30%, transparent); }
 .fr-grid .g3::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: color-mix(in srgb, var(--ink) 65%, transparent); }
 .fr-grid .g1::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: color-mix(in srgb, var(--ink) 16%, transparent); }
 .fr-grid .gx { background: none; box-shadow: inset 0 0 0 1px var(--line); }
@@ -750,6 +768,8 @@ var IC = {
   scan: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>',
   check: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   warn: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 4.2 2.9 19.3a1 1 0 0 0 .86 1.5h16.5a1 1 0 0 0 .86-1.5L12 4.2z"/><path d="M12 10v4.4M12 17.3v.01"/></svg>',
+  dots: '<svg class="fu-ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',
+  mark: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg>',
   copy: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
   pen: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>',
   flame: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 3c1 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1.2-3.4 2.3-4.6.2 1.6 1 2.4 2 2.4C11.6 8 10.8 5.8 12 3z"/></svg>',
@@ -1377,7 +1397,7 @@ function fuRenderToday() {
        then only a name, who makes it and how much, and its energy: its
        macros are a press away, and four coloured figures a row was what
        made a full day read as a table. */
-    var c = el('<div class="fu-card fu-meal" data-meal="' + m[0] + '"><div class="fu-mh"><div><h2><span class="fu-mi" aria-hidden="true">' + (m[0] === 'b' ? IC.cup : m[0] === 'l' ? IC.burger : m[0] === 'd' ? IC.dish : IC.cookie) + '</span><span class="fu-mn"></span></h2><div class="fu-mmac fu-num"></div></div><div class="fu-mr"><button type="button" class="fu-add">Log</button></div></div></div>');
+    var c = el('<div class="fu-card fu-meal" data-meal="' + m[0] + '"><div class="fu-mh"><div><h2><span class="fu-mi" aria-hidden="true">' + (m[0] === 'b' ? IC.cup : m[0] === 'l' ? IC.burger : m[0] === 'd' ? IC.dish : IC.cookie) + '</span><span class="fu-mn"></span></h2><div class="fu-mmac fu-num"></div></div><div class="fu-mr"><button type="button" class="fu-mdot" aria-haspopup="menu">' + IC.dots + '</button><button type="button" class="fu-add">Log</button></div></div></div>');
     $('.fu-mn', c).textContent = m[1];
     c.setAttribute('data-n', String(list.length));
     if (list.length) {
@@ -1395,12 +1415,11 @@ function fuRenderToday() {
          whole width and not what the two controls leave */
       $('.fu-mmac', c).remove(); c.appendChild(sum);
       c.classList.add('has-e');
-    } else {
-      /* AN EMPTY MEAL STILL HAS A SECOND LINE, so four cards read as four
-         of a kind whether or not anything is in them */
-      $('.fu-mmac', c).textContent = 'Nothing logged yet';
-      $('.fu-mmac', c).classList.add('is-hint');
     }
+    /* AN EMPTY MEAL IS JUST ITS NAME: a line saying so was a second way of
+       saying what the empty card already does */
+    var dot = $('.fu-mdot', c); dot.setAttribute('aria-label', 'More for ' + m[1].toLowerCase());
+    dot.addEventListener('click', function (ev) { ev.stopPropagation(); fuMealMenu(dot, m, k); });
     /* LOG sits in the meal's own head, so the card's first line is how you
        add to it; saving the meal is the quiet line at its foot, once there
        is something to save */
@@ -1424,14 +1443,6 @@ function fuRenderToday() {
         c.appendChild(qm);
       }
     }
-    /* saving the meal is the ••• beside Log, there only once there is
-       something to save: a line of grey type alone at the card's foot read
-       as a stray label rather than as a control */
-    if (list.length) {
-      var sm = el('<button type="button" class="fu-savem" aria-label="Save ' + esc(m[1].toLowerCase()) + ' as a meal"><svg class="fu-ic" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button>');
-      sm.addEventListener('click', function () { fuSaveMealSheet(m[0], k); });
-      $('.fu-mr', c).insertBefore(sm, add);
-    }
     root.appendChild(c);
   });
 
@@ -1448,7 +1459,7 @@ function fuRenderToday() {
   root.appendChild(wh); root.appendChild(wt);
   /* water: a press of a bottle adds it, the card opens the list */
   var wml = fuWaterOf(k), wg = S.wa.goal;
-  var wc = el('<div class="fu-card fu-water" id="fuWater"><button type="button" class="fu-wbody" aria-label="Water"><span style="color:var(--mw)">' + IC.drop.replace('fu-ic', 'fu-ic" style="width:18px;height:18px') + '</span><span style="flex:1;min-width:0"><span class="fu-big fu-num"></span><span class="fu-pips" aria-hidden="true"></span></span></button></div>');
+  var wc = el('<div class="fu-card fu-water" id="fuWater"><button type="button" class="fu-wbody" aria-label="Water"><span style="flex:1;min-width:0"><span class="fu-big fu-num"></span><span class="fu-pips" aria-hidden="true"></span></span></button></div>');
   $('.fu-big', wc).innerHTML = esc(fuW(wml)) + ' <small>/ ' + esc(fuW(wg)) + '</small>';
   var on = Math.min(10, Math.round(wml / wg * 10));
   for (var i = 0; i < 10; i++) $('.fu-pips', wc).appendChild(el('<i' + (i < on ? ' class="is-on"' : '') + '></i>'));
@@ -1464,7 +1475,7 @@ function fuRenderToday() {
 
   /* exercise: what Lift says you trained today and what it adds, or the way
      to connect it */
-  var ld = S.lift && S.lift.days[k], ex = el('<button type="button" class="fu-card fu-exc" id="fuExercise"><span class="fu-mi" aria-hidden="true">' + IC.dumb + '</span><span class="fu-ext"><b>Exercise</b><small class="fu-num"></small></span><span class="fu-exk fu-num"></span>' + IC.right + '</button>');
+  var ld = S.lift && S.lift.days[k], ex = el('<button type="button" class="fu-card fu-exc" id="fuExercise"><span class="fu-ext"><b>Exercise</b><small class="fu-num"></small></span><span class="fu-exk fu-num"></span>' + IC.right + '</button>');
   if (!S.lift) $('small', ex).textContent = 'Connect Lift to add your training';
   else if (ld) { $('small', ex).textContent = (ld.n || 1) + (ld.n > 1 ? ' workouts · ' : ' workout · ') + Math.round(ld.m) + ' min'; $('.fu-exk', ex).textContent = '+' + fuEFull(fuBurn(k)); }
   else $('small', ex).textContent = 'Nothing from Lift ' + (isT ? 'today' : 'this day');
@@ -1579,6 +1590,13 @@ function fuMealList(m, k) {
     b.textContent = ''; fw.textContent = '';
     Object.keys(picked).forEach(function (id) { if (!all.some(function (x) { return x.id === id; })) delete picked[id]; });
     if (!all.length) editing = false;
+    /* WHICH DAY, and a step either way, so the page is a day you can walk
+       through rather than one you have to close to change */
+    var nav = el('<div class="fu-dnav"><button type="button" class="fu-dnb" id="fuDayPrev" aria-label="Day before">' + IC.left + '</button><b id="fuDayName"></b><button type="button" class="fu-dnb" id="fuDayNext" aria-label="Day after">' + IC.right + '</button></div>');
+    $('#fuDayName', nav).textContent = fuDayWord(k);
+    $('#fuDayPrev', nav).addEventListener('click', function () { k = ymd(addDays(parseYmd(k), -1)); editing = false; picked = {}; paint(); if (sh) sh.body.scrollTop = 0; });
+    $('#fuDayNext', nav).addEventListener('click', function () { k = ymd(addDays(parseYmd(k), 1)); editing = false; picked = {}; paint(); if (sh) sh.body.scrollTop = 0; });
+    b.appendChild(nav);
     /* the day's energy in a ring, and its three macros as shares */
     var top = el('<div class="fu-card fu-dsum">' + fuMacRing(dt.p, dt.c, dt.f, 'fu-fr fu-dr') + '<div class="fu-dsm fu-num"></div></div>');
     var e4 = 4 * dt.p + 4 * dt.c + 9 * dt.f;
@@ -1591,9 +1609,11 @@ function fuMealList(m, k) {
     b.appendChild(top);
     /* COPY AND EDIT as tiles: Copy works on the meal you pressed, Edit
        picks foods to take out from any of them */
-    var tiles = el('<div class="fu-tiles fu-tiles2"><button type="button" id="fuMlCopy">' + IC.copy + '<span>Copy ' + esc(m[1].toLowerCase()) + '</span></button><button type="button" id="fuMlEdit">' + (editing ? IC.check : IC.pen) + '<span>' + (editing ? 'Done' : 'Edit') + '</span></button></div>');
-    $('#fuMlCopy', tiles).setAttribute('aria-label', 'Copy or save ' + m[1].toLowerCase());
-    $('#fuMlCopy', tiles).addEventListener('click', function () { fuCopyMeal(m, k, sh); });
+    var tiles = el('<div class="fu-tiles fu-tiles3"><button type="button" id="fuMlFrom">' + IC.copy + '<span>Copy from</span></button><button type="button" id="fuMlTo">' + IC.copy + '<span>Copy to</span></button><button type="button" id="fuMlEdit">' + (editing ? IC.check : IC.pen) + '<span>' + (editing ? 'Done' : 'Edit') + '</span></button></div>');
+    $('#fuMlFrom', tiles).setAttribute('aria-label', 'Copy a day into this one');
+    $('#fuMlFrom', tiles).addEventListener('click', function () { fuCopyDayPick('from', k); });
+    var tb = $('#fuMlTo', tiles); tb.disabled = !all.length; tb.setAttribute('aria-label', 'Copy this day to another');
+    tb.addEventListener('click', function () { fuCopyDayPick('to', k); });
     var ed = $('#fuMlEdit', tiles); ed.disabled = !all.length; ed.setAttribute('aria-label', editing ? 'Done editing' : 'Remove foods');
     if (editing) ed.classList.add('is-on');
     ed.addEventListener('click', function () { editing = !editing; picked = {}; paint(); });
@@ -1659,62 +1679,11 @@ function fuMealList(m, k) {
     }
   }
   paint();
-  var d0 = parseYmd(k), title = k === tk() ? 'Today' : k === ymd(addDays(today(), -1)) ? 'Yesterday' : DAYN[d0.getDay()] + ' ' + d0.getDate() + ' ' + MON[d0.getMonth()].slice(0, 3);
-  sh = fuSheet({ title: title, body: b, foot: [fw], id: 'fuMealList', page: true, onClose: function () { if (mealListOpen === paint) mealListOpen = null; } });
+  sh = fuSheet({ title: '', body: b, foot: [fw], id: 'fuMealList', page: true, onClose: function () { if (mealListOpen === paint) mealListOpen = null; } });
   sh.foot.hidden = true;
   mealListOpen = paint;
   /* opened at the meal you pressed, unless that is the first anyway */
   if (first && m[0] !== 'b') { first = false; var fc = $('.fu-dm.is-focus', b); if (fc) sh.body.scrollTop = Math.max(0, fc.offsetTop - 12); }
-  return sh;
-}
-/* COPY: what you do with a meal you are looking at. It only ever brought
-   a meal IN from a past day, which on a new phone is a press that says
-   there is nothing to copy. Now it starts from the meal in front of you:
-   copy it to another day or meal in one press, save it as a meal, and,
-   where there is a history, still bring one in from a past day. */
-function fuCopyMeal(m, k, from) {
-  var list = fuDayOf(k).e.filter(function (x) { return x.m === m[0]; });
-  var past = [];
-  for (var i = 1; i <= 60 && past.length < 14; i++) {
-    var dk = ymd(addDays(parseYmd(k), -i));
-    if (fuDayOf(dk).e.some(function (x) { return x.m === m[0]; })) past.push(dk);
-  }
-  var open = function (fn) { return from ? fuSwap(from, fn) : fn(); };
-  if (!list.length) return open(function () { return fuCopyFrom(m, k, past); });
-  var next = ymd(addDays(parseYmd(k), 1)), isT = k === tk();
-  var dname = function (dk) { var d = parseYmd(dk); return DAYN[d.getDay()].slice(0, 3) + ' ' + d.getDate(); };
-  var toDay = next, toMeal = m[0];
-  var b = el('<div id="fuCopyBody"><p class="fu-cap" style="margin-top:2px">Copy to</p></div>');
-  b.appendChild(fuSeg([[k, isT ? 'Today' : dname(k)], [next, isT ? 'Tomorrow' : dname(next)]], toDay, function (v) { toDay = v; say(); }));
-  var ms = fuSeg(MEALS, toMeal, function (v) { toMeal = v; say(); }); ms.id = 'fuCopyMeal'; ms.style.marginTop = '8px';
-  b.appendChild(ms);
-  var menu = el('<div class="fu-card fu-ymenu" style="margin-top:18px"></div>');
-  var sv = el('<button type="button" class="fu-yrow" id="fuCopySave"><span class="fu-yi" aria-hidden="true">' + IC.bowl + '</span><span class="fu-yl">Save as a meal</span>' + IC.right + '</button>');
-  menu.appendChild(sv);
-  if (past.length) {
-    var fr = el('<button type="button" class="fu-yrow" id="fuCopyIn"><span class="fu-yi" aria-hidden="true">' + IC.copy + '</span><span class="fu-yl"></span>' + IC.right + '</button>');
-    $('.fu-yl', fr).textContent = 'Copy ' + m[1].toLowerCase() + ' in from another day';
-    menu.appendChild(fr);
-  }
-  b.appendChild(menu);
-  var go = el('<button type="button" class="fu-btn is-log" id="fuCopyGo"></button>');
-  function say() {
-    var mn = MEALS.filter(function (x) { return x[0] === toMeal; })[0][1].toLowerCase();
-    go.textContent = 'Copy to ' + (toDay === k ? (isT ? 'today' : dname(k)) : (isT ? 'tomorrow' : dname(next))) + '\u2019s ' + mn;
-  }
-  say();
-  var sh = open(function () { return fuSheet({ title: 'Copy ' + m[1].toLowerCase(), body: b, foot: [go], id: 'fuCopy' }); });
-  sv.addEventListener('click', function () { fuSwap(sh, function () { return fuSaveMealSheet(m[0], k); }); });
-  if (past.length) $('#fuCopyIn', b).addEventListener('click', function () { fuSwap(sh, function () { return fuCopyFrom(m, k, past); }); });
-  go.addEventListener('click', function () {
-    var dd = fuDayW(toDay), now = Date.now(), dk = toDay, mn = toMeal;
-    var added = list.map(function (x, j) { return { id: fuId() + j, m: mn, fd: x.fd, sn: x.sn, sm: x.sm, q: x.q, t: now }; });
-    added.forEach(function (x) { dd.e.push(x); });
-    fuSave(); fuCloseAll(); fuRender();
-    fuToast('Copied ' + added.length + (added.length > 1 ? ' foods' : ' food'), function () {
-      var d2 = fuDayW(dk); d2.e = d2.e.filter(function (x) { return added.indexOf(x) < 0; }); fuTidy(dk); fuSave(); fuRender();
-    });
-  });
   return sh;
 }
 /* COPY IN: the same meal on a day that had it, as new entries, with a way
@@ -2225,6 +2194,127 @@ function fuMealAutoName(items) {
   var t = head.length === 2 ? head.join(' and ') : head.slice(0, -1).join(', ') + ' and ' + head[head.length - 1];
   return (ns.length > 3 ? t + ' and more' : t).slice(0, 60);
 }
+/* ── THE MEAL'S ••• : copy from, copy to, save as a meal ──
+   A small menu over the card, closed by any press outside it */
+var fuMenuEl = null;
+function fuMenuClose() { if (fuMenuEl) { fuMenuEl.remove(); fuMenuEl = null; document.removeEventListener('pointerdown', fuMenuOut, true); } }
+function fuMenuOut(ev) { if (fuMenuEl && !fuMenuEl.contains(ev.target)) { ev.preventDefault(); ev.stopPropagation(); fuMenuClose(); } }
+function fuMealMenu(anchor, m, k) {
+  fuMenuClose();
+  var has = fuDayOf(k).e.some(function (x) { return x.m === m[0]; });
+  var mn = el('<div class="fu-pop" role="menu" id="fuMealMenu"></div>');
+  [['from', IC.copy, 'Copy from', true], ['to', IC.copy, 'Copy to', has], ['save', IC.mark, 'Save meal', has]].forEach(function (o) {
+    var r = el('<button type="button" role="menuitem" class="fu-popi">' + o[1] + '<span></span></button>');
+    r.id = 'fuMm' + o[0]; $('span', r).textContent = o[2]; r.disabled = !o[3];
+    r.addEventListener('click', function () {
+      fuMenuClose();
+      if (o[0] === 'save') fuSaveMealSheet(m[0], k); else fuCopyPick(o[0], m, k);
+    });
+    mn.appendChild(r);
+  });
+  document.body.appendChild(mn); fuMenuEl = mn;
+  var a = anchor.getBoundingClientRect(), w = mn.offsetWidth, h = mn.offsetHeight;
+  var left = Math.max(12, Math.min(innerWidth - w - 12, a.right - w)), top = a.bottom + 6;
+  if (top + h > innerHeight - 90) top = Math.max(12, a.top - h - 6);
+  mn.style.left = left + 'px'; mn.style.top = top + 'px';
+  requestAnimationFrame(function () { mn.classList.add('is-up'); });
+  setTimeout(function () { document.addEventListener('pointerdown', fuMenuOut, true); }, 0);
+  var f = $('button:not(:disabled)', mn); if (f) f.focus({ preventScroll: true });
+}
+/* A WHEEL: the phone's own kind of picker, a column that snaps a row at a
+   time, the one in the band chosen. Rows are buttons so a press picks one
+   and a keyboard can reach them */
+function fuWheel(items, sel, onPick) {
+  var H = 40, w = el('<div class="fu-whl" role="listbox"></div>'), rows = [], cur = sel, t = 0;
+  w.appendChild(el('<div class="fu-whp"></div>'));
+  items.forEach(function (it, i) {
+    var r = el('<button type="button" role="option" class="fu-whr"></button>'); r.textContent = it[1];
+    r.addEventListener('click', function () { w.scrollTo({ top: i * H, behavior: 'smooth' }); });
+    rows.push(r); w.appendChild(r);
+  });
+  w.appendChild(el('<div class="fu-whp"></div>'));
+  function mark() { rows.forEach(function (r, i) { var d = Math.abs(i - cur); r.classList.toggle('is-on', d === 0); r.style.opacity = d === 0 ? '1' : d === 1 ? '.55' : '.25'; r.setAttribute('aria-selected', d === 0 ? 'true' : 'false'); }); }
+  w.addEventListener('scroll', function () {
+    var i = Math.max(0, Math.min(items.length - 1, Math.round(w.scrollTop / H)));
+    if (i !== cur) { cur = i; mark(); clearTimeout(t); t = setTimeout(function () { onPick(items[cur][0]); }, 60); }
+  }, { passive: true });
+  mark();
+  w.fuShow = function () { w.scrollTop = cur * H; };
+  return w;
+}
+function fuDayWord(dk) {
+  var d = parseYmd(dk), t = tk();
+  if (dk === t) return 'Today';
+  if (dk === ymd(addDays(today(), -1))) return 'Yesterday';
+  if (dk === ymd(addDays(today(), 1))) return 'Tomorrow';
+  return DAYN[d.getDay()].slice(0, 3) + ', ' + d.getDate() + ' ' + MON[d.getMonth()].slice(0, 3);
+}
+/* COPY TO: this meal's foods to any meal on any day near it. COPY FROM:
+   any meal on a day before into this one. Two wheels, meal and day */
+function fuCopyPick(mode, m, k) {
+  var to = mode === 'to', base = parseYmd(k), days = [];
+  var lo = to ? -7 : -60, hi = to ? 14 : 1;
+  for (var i = lo; i <= hi; i++) days.push(ymd(addDays(base, i)));
+  var dSel = ymd(addDays(base, to ? 1 : -1)), mSel = m[0];
+  var b = el('<div class="fu-cp2"><div class="fu-cpband" aria-hidden="true"></div></div>');
+  var mw = fuWheel(MEALS, MEALS.map(function (x) { return x[0]; }).indexOf(mSel), function (v) { mSel = v; say(); });
+  var dw = fuWheel(days.map(function (dk) { return [dk, fuDayWord(dk)]; }), days.indexOf(dSel), function (v) { dSel = v; say(); });
+  mw.id = 'fuCpMeal'; dw.id = 'fuCpDay';
+  mw.setAttribute('aria-label', 'Meal'); dw.setAttribute('aria-label', 'Day');
+  b.appendChild(mw); b.appendChild(dw);
+  var go = el('<button type="button" class="fu-btn is-log" id="fuCpGo"></button>');
+  function src() { return to ? { d: k, m: m[0] } : { d: dSel, m: mSel }; }
+  function dst() { return to ? { d: dSel, m: mSel } : { d: k, m: m[0] }; }
+  function say() {
+    var s0 = src(), n = fuDayOf(s0.d).e.filter(function (x) { return x.m === s0.m; }).length, same = s0.d === dst().d && s0.m === dst().m;
+    go.textContent = n && !same ? 'Copy ' + n + (n > 1 ? ' foods' : ' food') : same ? 'Pick another meal or day' : 'Nothing in that meal';
+    go.disabled = !n || same;
+  }
+  say();
+  var sh = fuSheet({ title: to ? 'Copy ' + m[1].toLowerCase() + ' to' : 'Copy into ' + m[1].toLowerCase() + ' from', body: b, foot: [go], id: 'fuCopyPick' });
+  requestAnimationFrame(function () { mw.fuShow(); dw.fuShow(); });
+  go.addEventListener('click', function () {
+    var s0 = src(), d0 = dst(), list = fuDayOf(s0.d).e.filter(function (x) { return x.m === s0.m; });
+    if (!list.length) return;
+    var dd = fuDayW(d0.d), now = Date.now();
+    var added = list.map(function (x, j) { return { id: fuId() + j, m: d0.m, fd: x.fd, sn: x.sn, sm: x.sm, q: x.q, t: now }; });
+    added.forEach(function (x) { dd.e.push(x); });
+    fuSave(); fuCloseAll(); fuRender();
+    fuToast('Copied ' + added.length + (added.length > 1 ? ' foods' : ' food') + ' to ' + fuDayWord(d0.d).toLowerCase().replace(/^(mon|tue|wed|thu|fri|sat|sun)/, function (x) { return x[0].toUpperCase() + x.slice(1); }), function () {
+      var d2 = fuDayW(d0.d); d2.e = d2.e.filter(function (x) { return added.indexOf(x) < 0; }); fuTidy(d0.d); fuSave(); fuRender();
+    });
+  });
+  return sh;
+}
+/* A WHOLE DAY, copied to or from another: every meal lands on the same
+   meal there. One wheel, set to the day after (to) or before (from) */
+function fuCopyDayPick(mode, k) {
+  var to = mode === 'to', base = parseYmd(k), days = [];
+  var lo = to ? -7 : -60, hi = to ? 14 : 7;
+  for (var i = lo; i <= hi; i++) { var dk = ymd(addDays(base, i)); if (dk !== k) days.push(dk); }
+  var dSel = ymd(addDays(base, to ? 1 : -1));
+  var b = el('<div class="fu-cp1"><div class="fu-cpband" aria-hidden="true"></div></div>');
+  var dw = fuWheel(days.map(function (dk) { return [dk, fuDayWord(dk)]; }), days.indexOf(dSel), function (v) { dSel = v; say(); });
+  dw.id = 'fuCdDay'; dw.setAttribute('aria-label', 'Day'); b.appendChild(dw);
+  var go = el('<button type="button" class="fu-btn is-log" id="fuCdGo"></button>');
+  function src() { return to ? k : dSel; }
+  function say() { var n = fuDayOf(src()).e.length; go.textContent = n ? 'Copy ' + n + (n > 1 ? ' foods' : ' food') : 'Nothing logged that day'; go.disabled = !n; }
+  say();
+  var sh = fuSheet({ title: to ? 'Copy ' + fuDayWord(k).toLowerCase().replace(/^(mon|tue|wed|thu|fri|sat|sun)/, function (x) { return x[0].toUpperCase() + x.slice(1); }) + ' to' : 'Copy into ' + fuDayWord(k).toLowerCase().replace(/^(mon|tue|wed|thu|fri|sat|sun)/, function (x) { return x[0].toUpperCase() + x.slice(1); }) + ' from', body: b, foot: [go], id: 'fuCopyPick' });
+  requestAnimationFrame(function () { dw.fuShow(); });
+  go.addEventListener('click', function () {
+    var from = src(), dest = to ? dSel : k, list = fuDayOf(from).e.slice();
+    if (!list.length) return;
+    var dd = fuDayW(dest), now = Date.now();
+    var added = list.map(function (x, j) { return { id: fuId() + j, m: x.m, fd: x.fd, sn: x.sn, sm: x.sm, q: x.q, t: now }; });
+    added.forEach(function (x) { dd.e.push(x); });
+    sh.close(); fuSave(); fuRender();
+    fuToast('Copied ' + added.length + (added.length > 1 ? ' foods' : ' food'), function () {
+      var d2 = fuDayW(dest); d2.e = d2.e.filter(function (x) { return added.indexOf(x) < 0; }); fuTidy(dest); fuSave(); fuRender();
+    });
+  });
+  return sh;
+}
 function fuSaveMealSheet(meal, k) {
   var list = fuDayOf(k).e.filter(function (x) { return x.m === meal; }), on = list.map(function () { return true; }), typed = false;
   var b = el('<div id="fuSaveMealBody"><div class="fu-list" id="fuMealPick"></div><p class="fu-sub fu-num" id="fuMealTot" style="margin:10px 0 14px;text-align:center"></p><label class="fu-flab" for="fuMealN">Name</label><input class="fu-in is-name" id="fuMealN" type="text" autocomplete="off" maxlength="60"></div>');
@@ -2514,16 +2604,14 @@ function fuRenderCal() {
     }
     if (k === tk()) b.classList.add('is-now');
     if (ahead) { b.classList.add('is-ahead'); b.disabled = true; }
-    /* A DAY ON TARGET IS LIT, and the light grows with the run: the first
-       day of a run is faint, each one back to back a little stronger, full
-       by a week. Counted back across the month's edge, so the 1st of a
-       month inside a run is lit as the day it is. Off target is unlit,
-       never red. */
-    var glow = ahead ? 0 : fuGlow(k);
-    if (glow > 0) {
-      var run = 1; while (run < 7 && fuOnTarget(ymd(addDays(date, -run)))) run++;
+    /* A DAY YOU TRACKED IS LIT, and the light grows with the run: the
+       first day of a run is faint, each one back to back a little
+       stronger, full by a week. Counted back across the month's edge, so
+       the 1st of a month inside a run is lit as the day it is. How close
+       to the target it came is the bar under the date, never the light */
+    if (!ahead && has) {
+      var run = 1; while (run < 7 && fuLogged(ymd(addDays(date, -run)))) run++;
       b.classList.add('is-lit'); b.style.setProperty('--l', ((run - 1) / 6).toFixed(2)); b.style.setProperty('--i', lit++);
-      if (glow < 1) b.style.setProperty('--g', glow.toFixed(2));
     }
     b.setAttribute('aria-label', date.getDate() + ' ' + MON[date.getMonth()] + (has ? ', ' + fuEFull(tot.k) + ' eaten' : ', nothing logged'));
     b.addEventListener('click', function (e) { fuDay = e.currentTarget.dataset.day; fuGo('today'); });
@@ -3260,19 +3348,18 @@ function fuRenderFr() {
     if (p.me) r.classList.add('is-me');
     $('.fr-dot', r).style.background = frCol(p.ac);
     $('b', r).textContent = p.me ? FRS.name || 'You' : p.n;
-    $('small', r).textContent = frLine(p);
+    if (!p.me) $('small', r).textContent = frLine(p); else $('small', r).remove();
     $('.fr-sc', r).textContent = p.score + '/7';
     r.appendChild(el(frStrip(p)));
     r.setAttribute('aria-label', (p.me ? 'You' : p.n) + ', ' + p.score + ' of 7 days on target this week, ' + frLine(p));
-    r.addEventListener('click', function () { if (p.me) fuGo('cal'); else frPage(p); });
+    r.addEventListener('click', function () { if (p.me) frNameSheet(); else frPage(p); });
     card.appendChild(r);
   });
-  if (!FRS.list.length) card.appendChild(el('<p class="fr-none">Add a friend with the button up top, and see who stays on target this week.</p>'));
   root.appendChild(card);
 }
 function frOffScreen(root) {
   root.appendChild(el('<h1 class="fu-h1">Friends</h1>'));
-  var c = el('<div class="fu-card fr-off" id="frOff"><p class="fr-what">See who stayed on target this week. Friends see whether each of your days was on target, over or under, your streak, and any meals you choose to share. Never what you ate, your calories or your weight.</p><label class="fu-flab" for="frName">Your name</label><input class="fu-in" id="frName" type="text" maxlength="24" autocomplete="nickname" spellcheck="false"><button type="button" class="fu-btn is-log" id="frOn">Turn on Friends</button><p class="fr-msg" id="frMsg" role="status"></p></div>');
+  var c = el('<div class="fu-card fr-off" id="frOff"><p class="fr-what">See who stays on target this week.</p><p class="fr-what fr-what2">Friends see your days and streak, never what you ate.</p><label class="fu-flab" for="frName">Your name</label><input class="fu-in" id="frName" type="text" maxlength="24" autocomplete="nickname" spellcheck="false"><button type="button" class="fu-btn is-log" id="frOn">Turn on Friends</button><p class="fr-msg" id="frMsg" role="status"></p></div>');
   $('#frName', c).value = FRS.name;
   $('#frOn', c).addEventListener('click', function () {
     var n = ($('#frName', c).value || '').trim().slice(0, 24), btn = this;
@@ -3285,6 +3372,21 @@ function frOffScreen(root) {
     });
   });
   root.appendChild(c);
+}
+/* YOUR NAME, from your own row: what your friends see you as */
+function frNameSheet() {
+  var b = el('<div><input class="fu-in" id="frNameIn" type="text" maxlength="24" autocomplete="nickname" spellcheck="false" aria-label="Your name"></div>');
+  var inp = $('#frNameIn', b); inp.value = FRS.name;
+  var go = el('<button type="button" class="fu-btn is-log" id="frNameGo">Save</button>');
+  var sh = fuSheet({ title: 'Your name', body: b, foot: [go], id: 'frNameSh' });
+  function save() {
+    var v = (inp.value || '').trim().slice(0, 24); if (!v) { inp.focus(); return; }
+    if (v !== FRS.name) { FRS.name = v; frSave(); frPushSoon(); fuRender(); }
+    sh.close();
+  }
+  go.addEventListener('click', save);
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+  return sh;
 }
 /* ADD A FRIEND: your code at the top, to share, then theirs to type */
 function frAddSheet() {
@@ -3370,10 +3472,10 @@ function frPage(p) {
   var mon = addDays(fuMonday(today()), -21), g = $('.fr-grid', b), on = 0, n = 0, t = today();
   for (var i = 0; i < 28; i++) {
     var dd = addDays(mon, i), k = ymd(dd), s = dd > t ? -1 : (p.d[k] || 0);
-    if (s >= 0) n++; if (s === 2) on++;
+    if (s >= 0) n++; if (s > 0) on++;
     g.appendChild(el('<span class="g' + (s < 0 ? 'x' : s) + '"></span>'));
   }
-  $('#frMoN', b).textContent = on + ' of ' + n + ' days on target';
+  $('#frMoN', b).textContent = on + ' of ' + n + ' days tracked';
   if (p.ml && p.ml.length) {
     b.appendChild(el('<div class="fu-cap">Shared meals</div>'));
     var l = el('<div class="fu-card fr-mls"></div>');
