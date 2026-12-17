@@ -31,7 +31,9 @@ function seed() {
   for (let i = 27; i >= 0; i--) {
     const k = day(i), keep = i === 0 ? plan.filter((x) => x[0] !== 'd') : plan;
     const wob = 1 + ((i * 37) % 11 - 5) / 40;
-    S.log[k] = { e: keep.map((x) => ent(x[0], x[1], Math.round(x[2] * (i ? wob : 1)))), w: i ? [600, 1500, 600 * (i % 2)] .filter(Boolean) : [600, 600, 1500] };
+    /* a training day eats a little more: a second shake and a banana as a snack */
+    const extra = [0, 1, 3, 5].includes(i % 7) && i ? [['s', 'whey', 30], ['s', 'banana', 120]].filter((x) => BASE.find((b) => b[0] === x[1])) : [];
+    S.log[k] = { e: keep.concat(extra).map((x) => ent(x[0], x[1], Math.round(x[2] * (i ? wob : 1)))), w: i ? [600, 1500, 600 * (i % 2)] .filter(Boolean) : [600, 600, 1500] };
   }
   S.wlog = {};
   for (let i = 42; i >= 0; i -= 3) S.wlog[day(i)] = Math.round((84.6 - (42 - i) * 0.06 + ((i * 7) % 5) / 10) * 10) / 10;
@@ -51,7 +53,7 @@ function seed() {
     const out = SITE ? path.join(__dirname, '..', 'fuel2', 'about', 'shots') : path.join(__dirname, 'screenshots', dir);
     require('fs').mkdirSync(out, { recursive: true });
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: SITE ? 2 : 3, isMobile: true, hasTouch: true, locale: 'en-AU', colorScheme: SITE ? 'dark' : 'light' });
-    await c.addInitScript(() => localStorage.setItem('fuel2.asked.v1', '1'));
+    await c.addInitScript(() => { localStorage.setItem('fuel2.asked.v1', '1'); localStorage.setItem('fuel2.cel.v1', '100000'); });
     if (SITE) await c.addInitScript(() => localStorage.setItem('fuel2.mode.v1', 'dark'));
     /* the site draws its own status bar and island over the shot, so the app
        is shot with the room an iPhone leaves at the top and the foot */
@@ -76,6 +78,10 @@ function seed() {
       await p.click('#fuTargetCard'); await shot('6-goals');
       await p.keyboard.press('Escape'); await p.waitForTimeout(350);
       await p.click('.fu-bar [data-v="cal"]'); await shot('8-calendar');
+      /* how it connects to Lift: the Training card on Progress, trained days in purple */
+      await p.click('.fu-bar [data-v="prog"]'); await p.waitForTimeout(400);
+      await p.evaluate(() => { const e = document.querySelector('#fuPT'); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 330); });
+      await shot('9-training');
     }
     await c.close();
   }
