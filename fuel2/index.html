@@ -324,6 +324,36 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-note { font-size: 13px; color: var(--dim); padding: 14px 4px; text-align: center; }
 
 /* the food sheet */
+/* THE FOOD PAGE: the sheet's own machinery, the whole screen tall and
+   square at the top, so the keyboard, the swap and the close all behave
+   as every other sheet does */
+.fu-sheet.is-page { height: calc(100% - var(--kb, 0px)); max-height: none; border-radius: 0; padding-top: var(--safe-t); background: var(--bg); }
+.fu-sheet.is-page .fu-grab { visibility: hidden; }
+.fu-sheet.is-page .fu-sh-hd h2 { font-size: 20px; letter-spacing: -.02em; padding-top: 6px; }
+.fu-sheet.is-page .fu-sh-bd { padding-bottom: 18px; }
+.fu-fh { display: flex; align-items: center; gap: 20px; margin: 16px 2px 14px; }
+.fu-fr { position: relative; width: 116px; height: 116px; flex: none; }
+.fu-fr svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.fu-fr .a { transition: stroke-dasharray .25s var(--ease), stroke-dashoffset .25s var(--ease); }
+.fu-fr > div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.fu-fr > div b { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+.fu-fr > div small { font-size: 11px; color: var(--dim); }
+.fu-fl { flex: 1; min-width: 0; display: grid; gap: 10px; }
+.fu-fl > div { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: baseline; column-gap: 8px; }
+.fu-fl i { width: 8px; height: 8px; border-radius: 50%; align-self: center; }
+.fu-fl span { font-size: 13px; color: var(--dim); }
+.fu-fl > div > b { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.fu-fl em { grid-column: 2 / -1; font-style: normal; font-size: 11px; color: var(--dim); }
+.fu-fday { padding: 2px 14px; }
+.fu-fday > div { padding: 10px 0; border-top: 1px solid var(--line); }
+.fu-fday > div:first-child { border-top: 0; }
+.fu-fdl { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 7px; }
+.fu-fdl span { color: var(--dim); }
+.fu-fdl b { font-weight: 600; }
+.fu-fday .is-over .fu-fdl b { color: var(--dim); }
+.fu-fdt { position: relative; height: 4px; border-radius: 4px; background: var(--card2); overflow: hidden; }
+.fu-fdt u, .fu-fdt s { position: absolute; top: 0; bottom: 0; border-radius: 4px; text-decoration: none; }
+.fu-fdt u { left: 0; background: color-mix(in srgb, var(--ink) 36%, transparent); }
 .fu-big4 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 8px 2px 14px; }
 .fu-b4k b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
 .fu-b4k small { font-size: 14px; color: var(--dim); margin-left: 5px; }
@@ -1058,6 +1088,7 @@ function fuSheet(o) {
   var scrim = el('<div class="fu-scrim"></div>');
   var sh = el('<div class="fu-sheet" role="dialog" aria-modal="true"><div class="fu-grab" aria-hidden="true"></div><div class="fu-sh-hd"><h2></h2></div><div class="fu-sh-bd"></div></div>');
   if (o.full) sh.classList.add('is-full');
+  if (o.page) sh.classList.add('is-page');
   if (o.id) sh.id = o.id;
   $('h2', sh).textContent = o.title || '';
   sh.setAttribute('aria-label', o.title || 'Sheet');
@@ -1936,9 +1967,13 @@ function fuFoodSheet(fd, o) {
      repeating what the four figures below already say for the amount you
      are about to log; the barcode means nothing to read. */
   if (fd.br) { var by = el('<div class="fu-sub" id="fuFoodBy"></div>'); by.textContent = fd.br; b.appendChild(by); }
-  /* one line, not four boxes: the energy is the figure and the macros are
-     its caption, in their own colours */
-  var big = el('<div class="fu-big4 fu-num" id="fuBig4"><div class="fu-b4k"><b data-k="k"></b><small data-u></small></div><div class="fu-b4m"><span><i class="fu-dot" style="background:var(--mp)"></i><b data-k="p"></b><small>P</small></span><span><i class="fu-dot" style="background:var(--mc)"></i><b data-k="c"></b><small>C</small></span><span><i class="fu-dot" style="background:var(--mf)"></i><b data-k="f"></b><small>F</small></span></div></div>');
+  /* A PAGE, NOT A SHEET: the food is the whole screen, as a scanned
+     product is in the apps people know. The energy sits in a ring cut by
+     where it comes from, and the three macros are its legend */
+  var big = el('<div class="fu-fh fu-num" id="fuBig4"><div class="fu-fr"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51" fill="none" stroke="var(--card2)" stroke-width="9"/><circle class="a" cx="60" cy="60" r="51" fill="none" stroke="var(--mp)" stroke-width="9" stroke-linecap="round"/><circle class="a" cx="60" cy="60" r="51" fill="none" stroke="var(--mc)" stroke-width="9" stroke-linecap="round"/><circle class="a" cx="60" cy="60" r="51" fill="none" stroke="var(--mf)" stroke-width="9" stroke-linecap="round"/></svg><div><b data-k="k"></b><small data-u></small></div></div><div class="fu-fl"></div></div>');
+  [['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
+    $('.fu-fl', big).appendChild(el('<div><i style="background:var(--' + m[2] + ')"></i><span>' + m[1] + '</span><b><b data-k="' + m[0] + '"></b> g</b><em data-s="' + m[0] + '"></em></div>'));
+  });
   b.appendChild(big);
   /* THREE ROWS, A LABEL AND ITS VALUE: serving size, how many, which meal.
      Each value is the native control, so the serving and the meal are the
@@ -1947,6 +1982,18 @@ function fuFoodSheet(fd, o) {
      answers to one question, which is what made the sheet busy. */
   var rows = el('<div class="fu-list fu-frows"><label class="fu-frow"><span>Serving size</span><select class="fu-fv" id="fuSvs"></select></label><div class="fu-frow"><label for="fuQty" id="fuQtyL">Number of servings</label><span class="fu-fvw"><input class="fu-fv fu-num" type="text" inputmode="decimal" autocomplete="off" id="fuQty"><span class="fu-sub" id="fuQtyU"></span></span></div><label class="fu-frow"><span>Meal</span><select class="fu-fv" id="fuMealSel"></select></label></div>');
   b.appendChild(rows);
+  /* YOUR DAY WITH THIS, under what you are logging: grey is what the day
+     already holds, the colour is this food, and the words say what is
+     left once it is in. A food being changed is not counted twice */
+  var tg = fuTarget(k), was = fuSum(fuDayOf(k).e.filter(function (x) { return x !== ent; })), dayC = null;
+  if (tg) {
+    b.appendChild(el('<div class="fu-cap">Your day with this</div>'));
+    dayC = el('<div class="fu-list fu-fday fu-num" id="fuFoodDay"></div>');
+    [['k', 'Calories', 'log'], ['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
+      dayC.appendChild(el('<div data-d="' + m[0] + '"><div class="fu-fdl"><span>' + m[1] + '</span><b></b></div><div class="fu-fdt"><u></u><s style="background:var(--' + m[2] + ')"></s></div></div>'));
+    });
+    b.appendChild(dayC);
+  }
   var svs = $('#fuSvs', rows), qIn = $('#fuQty', rows), mSel = $('#fuMealSel', rows);
   MEALS.forEach(function (m) { var o = document.createElement('option'); o.value = m[0]; o.textContent = m[1]; mSel.appendChild(o); });
   mSel.value = meal;
@@ -1959,6 +2006,25 @@ function fuFoodSheet(fd, o) {
     var m = mult(), p = fd.per.p * m * q, c = fd.per.c * m * q, f = fd.per.f * m * q;
     $('[data-k="k"]', big).textContent = fuE(kc(p, c, f)); $('[data-u]', big).textContent = fuEU();
     $('[data-k="p"]', big).textContent = Math.round(p); $('[data-k="c"]', big).textContent = Math.round(c); $('[data-k="f"]', big).textContent = Math.round(f);
+    var e4 = [4 * p, 4 * c, 9 * f], tot = e4[0] + e4[1] + e4[2], L = 2 * Math.PI * 51, at = 0, arcs = $$('.a', big);
+    e4.forEach(function (v, i) {
+      var sh2 = tot > 0 ? v / tot : 0, len = sh2 > 0 ? Math.max(.01, sh2 * L - 7) : 0;
+      arcs[i].setAttribute('stroke-dasharray', len.toFixed(1) + ' ' + (L - len).toFixed(1));
+      arcs[i].setAttribute('stroke-dashoffset', (-at).toFixed(1)); arcs[i].style.opacity = len > 0 ? '1' : '0';
+      at += sh2 * L;
+      $('[data-s="' + 'pcf'[i] + '"]', big).textContent = tot > 0 ? Math.round(sh2 * 100) + '% of the energy' : '';
+    });
+    if (dayC) {
+      var add = { k: kc(p, c, f), p: p, c: c, f: f };
+      ['k', 'p', 'c', 'f'].forEach(function (x) {
+        var r = $('[data-d="' + x + '"]', dayC), t = tg[x] || 0, e = was[x], left = t - e - add[x];
+        var a = t > 0 ? Math.min(1, e / t) * 100 : 0, w = t > 0 ? Math.min(100 - a, add[x] / t * 100) : 0;
+        $('u', r).style.width = a + '%'; $('s', r).style.left = a + '%'; $('s', r).style.width = w + '%';
+        var v = x === 'k' ? fuEFull(Math.abs(left)) : Math.round(Math.abs(left)) + ' g';
+        $('.fu-fdl b', r).textContent = left < 0 ? v + ' over' : v + ' left';
+        r.classList.toggle('is-over', left < 0);
+      });
+    }
     svs.value = String(si);
     $('#fuQtyL', rows).textContent = byW() ? (S.un.g === 'oz' ? 'Ounces' : 'Grams') : 'Number of servings';
     $('#fuQtyU', rows).textContent = byW() ? fuGU() : '';
@@ -1996,7 +2062,7 @@ function fuFoodSheet(fd, o) {
     if (!ent) fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase(), function () { var dd = fuDayW(k), i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(k); fuSave(); fuRender(); });
   });
   paint();
-  sh = fuSheet({ title: fd.n, body: b, foot: foot, id: 'fuFood' });
+  sh = fuSheet({ title: fd.n, body: b, foot: foot, id: 'fuFood', page: true });
   $('h2', sh.el).id = 'fuFoodName';
   return sh;
 }

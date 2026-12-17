@@ -158,6 +158,20 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
 
   /* ── by the gram, on everything ── */
   {
+    /* YOUR DAY WITH THIS: under the log rows, what the day holds plus this
+       food against the target, worded as what is left once it is in */
+    const { c, page } = await ctx({ v: 1, tg: { goal: 'keep', own: { p: 150, c: 200, f: 60 } } });
+    await page.evaluate(() => fuFoodSheet(fuBaseFood(BASE[0]), { meal: 'l', day: tk() })); await settle(page);
+    const d = async () => page.evaluate(() => { const s = document.querySelector('#fuFood'), rows = s.querySelector('.fu-frows'), day = s.querySelector('#fuFoodDay');
+      return { order: !!day && (rows.compareDocumentPosition(day) & 4) > 0, n: day ? day.children.length : 0, p: day ? day.querySelector('[data-d="p"] .fu-fdl b').textContent : '', w: day ? parseFloat(day.querySelector('[data-d="p"] s').style.width) : 0 }; });
+    const d1 = await d();
+    await page.fill('#fuQty', '2'); await page.waitForTimeout(80);
+    const d2 = await d();
+    ok('Your day with this sits under the log rows, a line each for energy and the three', d1.order && d1.n === 4 && / g left$/.test(d1.p), d1);
+    ok('and two servings take twice as much off what is left', d2.w > d1.w * 1.9 && parseInt(d2.p) < parseInt(d1.p), [d1, d2]);
+    await c.close();
+  }
+  {
     const { c, page } = await ctx();
     await page.click('[data-meal="d"] .fu-add'); await settle(page);
     await page.fill('#fuQ', 'chicken breast, raw'); await page.waitForTimeout(200);
@@ -166,6 +180,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('choosing 1 g keeps the amount: 100 g becomes 100', await page.inputValue('#fuQty') === '100' && await txt(page, '#fuQtyU') === 'g');
     await page.fill('#fuQty', '250');
     ok('250 g of chicken at 22.5 g protein a hundred is 56 g', await txt(page, '#fuBig4 [data-k="p"]') === '56', await txt(page, '#fuBig4 [data-k="p"]'));
+    {
+      /* A FOOD IS A PAGE: the whole screen tall, a ring cut by where the
+         energy comes from, and the log rows before the day it lands in */
+      const fp = await page.evaluate(() => { const s = document.querySelector('#fuFood'), r = s.getBoundingClientRect(), arcs = [...s.querySelectorAll('.fu-fr .a')].map((a) => +a.style.opacity), rows = s.querySelector('.fu-frows'), day = s.querySelector('#fuFoodDay');
+        return { full: Math.abs(r.height - innerHeight) < 2 && r.top < 1, arcs, order: !day || (rows.compareDocumentPosition(day) & 4) > 0, day: day ? day.children.length : 0, pct: s.querySelector('[data-s="p"]').textContent }; });
+      ok('a food opens as a full page, its ring lit for protein and fat and not carbs', fp.full && fp.arcs.join() === '1,0,1' && /^\d+% of the energy$/.test(fp.pct), fp);
+    }
     await page.click('#fuFoodGo'); await settle(page);
     const td = await today(page);
     let e = (await store(page)).log[td].e[0];
