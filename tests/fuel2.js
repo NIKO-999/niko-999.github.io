@@ -529,11 +529,20 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the code from Lift connects, typed in any case', await txt(page, '#fuLiftT') === 'Connected to Lift');
     while (await page.locator('.fu-sheet').count()) { await page.keyboard.press('Escape'); await settle(page); }
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
-    /* an hour at MET 5 for 80 kg is 400 kcal, and 80 kg is Lift's bodyweight, since FUEL2 has none of its own */
-    ok('today\'s target carries the hour Lift trained: 5 × 80 kg × 1 h = 400', await txt(page, '#fuLiftLine b') === '+400', await page.locator('#fuLiftLine').count() ? await txt(page, '#fuLiftLine b') : 'no line');
-    ok('and says it is an estimate', /est\./.test(await txt(page, '#fuLiftLine')));
+    /* THE LOW END: light lifting less what you would burn anyway, 2.5 MET × 80 kg × 1 h = 200, and 80 kg is Lift's bodyweight */
+    ok('today\'s target carries the hour Lift trained at the low end: 2.5 × 80 kg × 1 h = 200', await txt(page, '#fuLiftLine b') === '+200', await page.locator('#fuLiftLine').count() ? await txt(page, '#fuLiftLine b') : 'no line');
+    const ring = await page.evaluate(() => { const r = document.querySelector('#fuSum .fu-trs'), l = document.querySelector('#fuLiftLine'); return { op: r && r.getAttribute('opacity'), da: r && r.getAttribute('stroke-dasharray'), col: l && getComputedStyle(l).color, lift: getComputedStyle(document.documentElement).getPropertyValue('--lift-ink').trim() }; });
+    ok('the session is its own purple stretch of the ring, and its line is purple', ring.op === '.55' && parseFloat(ring.da) > 5 && ring.col === 'rgb(' + [1, 3, 5].map((i) => parseInt(ring.lift.slice(i, i + 2), 16)).join(', ') + ')', ring);
+    /* and it is on the calendar and on Progress */
+    await page.click('.fu-bar [data-v="cal"]'); await settle(page);
+    const calT = { dot: await page.locator('#fuGrid button.is-tr').count(), sum: await txt(page, '.fu-msum .fu-mtr') };
+    ok('the calendar marks the day trained and counts it', calT.dot === 1 && /Trained 1/.test(calT.sum), calT);
+    await page.click('.fu-bar [data-v="prog"]'); await settle(page);
+    const prT = { card: await page.locator('#fuPT').count(), s: await txt(page, '#fuPT .fu-trf'), dot: await page.locator('#fuPE .fu-cols i.is-tr').count(), key: await page.locator('#fuPE .fu-trkey').count() };
+    ok('Progress has a Training card and the trained day marked on Energy', prT.card === 1 && /1\s*sessions?/.test(prT.s) && /60\s*minutes/.test(prT.s) && prT.dot === 1 && prT.key === 1, prT);
+    await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('the base is worked out from Lift\'s bodyweight: 10 × 80 + 6.25 × 180 − 150 + 5 = 1,780 × 1.375', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,448');
-    ok('the extra goes to carbs: 400 kcal is 100 g on top of 299', /\/ 399 g/.test(await txt(page, '#fuMac [data-m="c"] .fu-mv')), await txt(page, '#fuMac [data-m="c"] .fu-mv'));
+    ok('the extra goes to carbs: 200 kcal is 50 g on top of 299', /\/ 349 g/.test(await txt(page, '#fuMac [data-m="c"] .fu-mv')), await txt(page, '#fuMac [data-m="c"] .fu-mv'));
     await lc.close(); await c.close();
   }
 
