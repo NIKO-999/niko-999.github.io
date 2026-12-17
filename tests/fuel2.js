@@ -974,9 +974,61 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     });
     ok('type on the accent clears 4.5:1 at every hue, light and dark', worst >= 4.5, worst);
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowLook'); await settle(page);
-    await page.click('#fuAccCream'); await settle(page);
-    ok('Back to cream takes it off', (await logOf()) === cream && await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === null);
+    /* THE NEUTRALS: white, grey and black, each with type that reads on it, on both pages */
+    const neu = await page.evaluate(() => {
+      const rgb = (s) => { const m = s.trim().match(/^#([0-9a-f]{6})$/i); if (m) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)); const n = s.match(/[\d.]+/g).map(Number); return n.slice(0, 3); };
+      const lum = (c) => { const f = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+      const ratio = (x, y) => { const a = lum(rgb(x)), b = lum(rgb(y)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+      let w = 99, inkW = 99; const was = document.documentElement.getAttribute('data-mode');
+      ['light', 'dark'].forEach((m) => { document.documentElement.setAttribute('data-mode', m); ['white', 'grey', 'black'].forEach((v) => {
+        localStorage.setItem('fuel2.accent.v1', v); window.fuAccPaint(); const st = getComputedStyle(document.documentElement);
+        w = Math.min(w, ratio(st.getPropertyValue('--log'), st.getPropertyValue('--on-log')));
+        inkW = Math.min(inkW, ratio(st.getPropertyValue('--log-ink'), st.getPropertyValue('--card')));
+      }); });
+      document.documentElement.setAttribute('data-mode', was); localStorage.setItem('fuel2.accent.v1', '215'); window.fuAccPaint();
+      return { w: Math.round(w * 100) / 100, inkW: Math.round(inkW * 100) / 100 };
+    });
+    ok('white, grey and black each keep type readable on the press and on the page', neu.w >= 4.5 && neu.inkW >= 4.5, neu);
+    await page.click('#fuNeu [data-v="black"]'); await settle(page);
+    ok('a plain colour is one press, and its name shows', await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === 'black' && (await txt(page, '#fuAccName')) === 'Black' && await page.locator('#fuNeu [aria-checked="true"]').getAttribute('data-v') === 'black');
+    await page.click('#fuNeu [data-v="cream"]'); await settle(page);
+    ok('Cream takes it off', (await logOf()) === cream && await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === null);
     ok('nothing threw', errors.length === 0, errors);
+    await c.close();
+  }
+
+  /* ── REMINDERS: the App Store app schedules them on the phone, one a day
+     at your time, and none for a day already logged. A stand-in plugin
+     records what would be scheduled. */
+  {
+    const { c, page } = await ctx({ v: 1, log: {} }); const e0 = errors.length;
+    await c.addInitScript(() => {
+      window.__ln = { asked: 0, sched: [], cancelled: 0 };
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { LocalNotifications: {
+        requestPermissions: () => { window.__ln.asked++; return Promise.resolve({ display: 'granted' }); },
+        cancel: () => { window.__ln.cancelled++; window.__ln.sched = []; return Promise.resolve(); },
+        schedule: (o) => { window.__ln.sched = o.notifications; return Promise.resolve(); } } } };
+    });
+    await page.reload(); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    const row0 = await txt(page, '#fuRowRemind');
+    await page.click('#fuRowRemind'); await settle(page);
+    await page.click('#fuRmTg'); await page.waitForTimeout(400);
+    await page.fill('#fuRmTime', '23:59'); await page.dispatchEvent('#fuRmTime', 'change'); await page.waitForTimeout(400);
+    const a = await page.evaluate(() => ({ asked: window.__ln.asked, n: window.__ln.sched.length, body: (window.__ln.sched[0] || {}).body, first: window.__ln.sched[0] && new Date(window.__ln.sched[0].schedule.at).getHours(), on: S.rm.on, t: S.rm.t }));
+    ok('Reminders asks once, then schedules one a day at your time with the sparkle', /Off/.test(row0) && a.asked === 1 && a.on && a.t === '23:59' && a.n >= 13 && a.first === 23 && a.body === 'Have you logged your food today? \u2728', a);
+    const b = await page.evaluate(() => { const k = tk(); S.log[k] = { e: [{ id: 'x1', m: 'b', q: 1, sn: '1 serving', sm: 1, fd: fuCleanFood({ id: 'f1', n: 'Oats', per: { g: 0, p: 10, c: 20, f: 5 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }) }] }; return fuRemind().then(() => ({ n: window.__ln.sched.length, today: window.__ln.sched.some((x) => x.id === 7700) })); });
+    ok('a day already logged gets no reminder', b.today === false && b.n === a.n - 1, { b, a: a.n });
+    await page.click('#fuRmTg'); await page.waitForTimeout(400);
+    ok('turning it off takes them all away', await page.evaluate(() => window.__ln.sched.length === 0 && !S.rm.on));
+    ok('nothing threw', errors.length === e0, errors.slice(e0));
+    await c.close();
+  }
+  {
+    /* and in a browser there is no plugin, so no row */
+    const { c, page } = await ctx({ v: 1, log: {} });
+    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    ok('the website has no Reminders row, since only the app can schedule one', await page.locator('#fuRowRemind').count() === 0);
     await c.close();
   }
 

@@ -25,8 +25,15 @@
   document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
   /* and the accent, Lift's way: a hue, or nothing for the cream */
   window.fuAccPaint = function () {
-    var h = null; try { var v = localStorage.getItem('fuel2.accent.v1'); h = v === null || v === '' || isNaN(+v) ? null : ((+v % 360) + 360) % 360; } catch (e) {}
+    var h = null, v = null; try { v = localStorage.getItem('fuel2.accent.v1'); h = v === null || v === '' || isNaN(+v) ? null : ((+v % 360) + 360) % 360; } catch (e) {}
     var st = document.documentElement.style, light = document.documentElement.getAttribute('data-mode') === 'light';
+    st.removeProperty('--on-log');
+    /* THE NEUTRALS: white, grey and black, each worked out for the page it
+       is on, so the press that logs is never the page's own colour */
+    var NU = { white: light ? ['#e9e9ee', '#3a3a40', '#111114'] : ['#f5f5f7', '#f5f5f7', '#111114'],
+               grey: light ? ['#6e6e73', '#55555b', '#ffffff'] : ['#8e8e93', '#c7c7cc', '#111114'],
+               black: light ? ['#1c1c1e', '#1c1c1e', '#ffffff'] : ['#3a3a40', '#f5f5f7', '#ffffff'] };
+    if (v && NU[v]) { st.setProperty('--log', NU[v][0]); st.setProperty('--log-ink', NU[v][1]); st.setProperty('--on-log', NU[v][2]); return; }
     if (h === null) { st.removeProperty('--log'); st.removeProperty('--log-ink'); return; }
     /* bright enough for near-black type on it, and a deeper twin for words on the page */
     st.setProperty('--log', light ? 'hsl(' + h + ' 55% 68%)' : 'hsl(' + h + ' 62% 72%)');
@@ -506,6 +513,9 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
 .fu-sw[aria-checked="true"] { background: var(--log); }
 .fu-sw[aria-checked="true"]::after { transform: translateX(20px); }
+.fu-rmt { width: auto; min-width: 120px; text-align: right; -webkit-appearance: none; appearance: none; }
+.fu-rmpv { margin-top: 14px; padding: 12px 14px; border-radius: 18px; background: var(--card2); display: grid; gap: 2px; font-size: 14px; }
+.fu-rmpv b { font-size: 12px; color: var(--dim); font-weight: 600; letter-spacing: .02em; }
 .fu-swrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
 
 /* the scanner: built and removed, over everything */
@@ -591,7 +601,11 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-hue::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -6px; border-radius: 50%; background: var(--log); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
 .fu-hue::-moz-range-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, hsl(0 62% 66%), hsl(60 62% 66%), hsl(120 62% 66%), hsl(180 62% 66%), hsl(240 62% 66%), hsl(300 62% 66%), hsl(360 62% 66%)); }
 .fu-hue::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--log); border: 3px solid #fff; }
-#fuAccCream { margin-top: 10px; }
+.fu-neu { display: flex; gap: 6px; margin-top: 6px; }
+.fu-neu button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+.fu-neu i { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); }
+.fu-neu [data-v="cream"] i { background: #e1d4c2; } .fu-neu [data-v="white"] i { background: #f5f5f7; } .fu-neu [data-v="grey"] i { background: #8e8e93; } .fu-neu [data-v="black"] i { background: #1c1c1e; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.fu-neu [aria-checked="true"] i { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
 .fu-gsum { padding: 16px; }
 .fu-gk { text-align: center; } .fu-gk b { font-size: 22px; font-weight: 700; } .fu-gk span { color: var(--dim); }
 .fu-gbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 12px 0; background: var(--mark-off); }
@@ -938,6 +952,7 @@ var IC = {
   copy: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
   pen: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>',
   flame: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 3c1 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1.2-3.4 2.3-4.6.2 1.6 1 2.4 2 2.4C11.6 8 10.8 5.8 12 3z"/></svg>',
+  bell: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
   scale: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9.5a4 4 0 0 1 6 0l-2 2.5"/></svg>',
   /* the meals, by what is on the plate: a cup, a burger, a bowl, a biscuit */
   cup: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 7h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 9h1.5a2.5 2.5 0 0 1 0 5H16M4 21h12"/></svg>',
@@ -1058,6 +1073,7 @@ function fuDefault() {
     tg: { goal: 'keep', cm: null, age: null, sex: '', act: 1, own: null },
     un: { e: 'kcal', g: 'g', w: 'L', b: 'kg', h: 'cm' },
     wa: { goal: 3000, adds: [600, 1500] },
+    rm: { on: false, t: '19:00' },
     lift: null, off: false };
 }
 /* A FOOD is a name and the macros of one amount: per 100 g when it is
@@ -1139,6 +1155,7 @@ function fuClean(o) {
   d.un.w = ['L', 'ml', 'floz'].indexOf(un.w) >= 0 ? un.w : 'L';
   d.un.b = ['kg', 'lb', 'st'].indexOf(un.b) >= 0 ? un.b : 'kg';
   d.un.h = un.h === 'ftin' ? 'ftin' : 'cm';
+  if (o.rm && typeof o.rm === 'object') { d.rm.on = o.rm.on === true; if (typeof o.rm.t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(o.rm.t)) d.rm.t = o.rm.t; }
   if (o.wa) {
     var wg = fin(o.wa.goal, 250, 10000); if (wg !== null) d.wa.goal = Math.round(wg);
     if (Array.isArray(o.wa.adds)) { var ad = o.wa.adds.map(function (v) { return fin(v, 10, 3000); }); if (ad.length === 2 && ad[0] !== null && ad[1] !== null) d.wa.adds = ad.map(Math.round); }
@@ -1182,7 +1199,7 @@ function fuSave() {
   fuVer++;
   if (typeof FRS !== 'undefined' && FRS && FRS.on) frPushSoon();
   if (!fuSaveT) fuSaveT = setTimeout(function () { requestAnimationFrame(function () { setTimeout(fuSaveNow, 0); }); }, 0);
-  fuWidgetSoon();
+  fuWidgetSoon(); fuRemindSoon();
 }
 window.addEventListener('pagehide', function () { if (fuSaveT) fuSaveNow(); });
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && fuSaveT) fuSaveNow(); });
@@ -2997,6 +3014,7 @@ function fuRenderYou() {
   if (S.meals.length) g1.appendChild(fuYouRow('fuRowMeals', 'Your meals', String(S.meals.length), function () { fuYouSheet('Your meals', 'fuYouMealsSh', fuYouMeals); }, IC.bowl));
   g1.appendChild(fuYouRow('fuRowLift', 'Lift', S.lift ? 'Connected' : 'Connect', function () { fuYouSheet('Lift', 'fuYouLift', function (b) { b.appendChild(fuLiftCard()); }); }, IC.dumb));
   g2.appendChild(fuYouRow('fuRowUnits', 'Units', [fuEU(), S.un.g, fuWU(), fuBU()].join(' · '), function () { fuYouSheet('Units', 'fuYouUnits', fuYouUnits); }, IC.ruler));
+  if (fuRmPlug()) g2.appendChild(fuYouRow('fuRowRemind', 'Reminders', S.rm.on ? fuClock(S.rm.t) : 'Off', function () { fuYouSheet('Reminders', 'fuYouRemind', fuYouRemind); }, IC.bell));
   g2.appendChild(fuYouRow('fuRowWater', 'Water', fuW(S.wa.goal) + ' a day', function () { fuYouSheet('Water', 'fuYouWater', fuYouWater); }, IC.drop));
   g2.appendChild(fuYouRow('fuRowLook', 'Appearance', (md === 'dark' ? 'Dark' : md === 'auto' ? 'Auto' : 'Light') + ' · ' + fuAccName(fuAccHue()), function () { fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }, IC.palette));
   g3.appendChild(fuYouRow('fuRowData', 'Your data', 'Backup', function () { fuYouSheet('Your data', 'fuYouData', fuYouData); }, IC.box));
@@ -3206,6 +3224,46 @@ function fuYouWater(root) {
   root.appendChild(wa);
 
 }
+/* REMINDERS: one a day at the time you pick, from the phone itself: the
+   App Store app schedules them, so nothing leaves the phone for it and it
+   works with no signal. A day already logged gets none */
+var FU_RM_TXT = 'Have you logged your food today? \u2728', fuRmT = 0;
+function fuClock(t) { var h = +t.slice(0, 2), m = t.slice(3); return (h % 12 || 12) + ':' + m + (h < 12 ? ' am' : ' pm'); }
+/* the plugin, only if it can actually schedule: a stand-in without it is no plugin */
+function fuRmPlug() { var LN = fuNat('LocalNotifications'); return LN && typeof LN.schedule === 'function' && typeof LN.cancel === 'function' ? LN : null; }
+function fuRemindSoon() { clearTimeout(fuRmT); fuRmT = setTimeout(fuRemind, 1500); }
+function fuRemind() {
+  var LN = fuRmPlug(); if (!LN) return Promise.resolve(0);
+  var ids = []; for (var i = 0; i < 14; i++) ids.push({ id: 7700 + i });
+  return Promise.resolve(LN.cancel({ notifications: ids })).catch(function () {}).then(function () {
+    if (!S.rm.on) return 0;
+    var now = new Date(), hh = +S.rm.t.slice(0, 2), mm = +S.rm.t.slice(3), list = [];
+    for (var j = 0; j < 14; j++) {
+      var d = addDays(today(), j), at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm);
+      if (at <= now || (j === 0 && fuLogged(ymd(d)))) continue;
+      list.push({ id: 7700 + j, title: '', body: FU_RM_TXT, schedule: { at: at, allowWhileIdle: true } });
+    }
+    return list.length ? Promise.resolve(LN.schedule({ notifications: list })).then(function () { return list.length; }, function () { return 0; }) : 0;
+  });
+}
+function fuYouRemind(root) {
+  var c = el('<div class="fu-card fu-gnum"><div class="fu-swrow"><span>Remind me to log</span><button type="button" class="fu-sw" role="switch" id="fuRmTg" aria-label="Remind me to log"></button></div><div class="fu-swrow" id="fuRmAt"><label for="fuRmTime">At</label><input class="fu-in fu-rmt" id="fuRmTime" type="time"></div></div>');
+  var tg = $('#fuRmTg', c), tm = $('#fuRmTime', c), at = $('#fuRmAt', c);
+  var draw = function () { tg.setAttribute('aria-checked', S.rm.on ? 'true' : 'false'); at.hidden = !S.rm.on; tm.value = S.rm.t; };
+  tg.addEventListener('click', function () {
+    var LN = fuRmPlug(); if (!LN) return;
+    if (S.rm.on) { S.rm.on = false; fuSave(); fuRemind(); draw(); fuRender(); return; }
+    Promise.resolve(LN.requestPermissions()).then(function (r) {
+      if (!r || r.display !== 'granted') { fuToast('Notifications are off for FUEL2 in Settings'); return; }
+      S.rm.on = true; fuSave(); fuRemind(); draw(); fuRender();
+    }, function () { fuToast('Could not turn reminders on'); });
+  });
+  tm.addEventListener('change', function () { if (/^\d\d:\d\d$/.test(tm.value)) { S.rm.t = tm.value; fuSave(); fuRemind(); fuRender(); } });
+  draw();
+  root.appendChild(c);
+  var pv = el('<div class="fu-rmpv"><b>FUEL2</b><span></span></div>'); $('span', pv).textContent = FU_RM_TXT;
+  root.appendChild(pv);
+}
 function fuYouLook(root) {
   /* appearance, as Lift has it */
   var md = 'light'; try { md = localStorage.getItem(MODEK) || 'light'; } catch (e) {}
@@ -3219,25 +3277,34 @@ function fuYouLook(root) {
      your finger, and the cream to go back to. It is the colour of the press
      that logs something: the ring, the plus, the buttons that add. */
   var h = fuAccHue();
-  var cc = el('<div class="fu-card fu-accc"><div class="fu-acch"><span>Colour</span><b id="fuAccName"></b></div><input type="range" class="fu-hue" id="fuHue" min="0" max="359" step="1" aria-label="Accent colour"><button type="button" class="fu-btn" id="fuAccCream">Back to cream</button></div>');
+  var cc = el('<div class="fu-card fu-accc"><div class="fu-acch"><span>Colour</span><b id="fuAccName"></b></div><input type="range" class="fu-hue" id="fuHue" min="0" max="359" step="1" aria-label="Accent colour"><div class="fu-neu" id="fuNeu" role="radiogroup" aria-label="Plain colours"></div></div>');
   var hue = $('#fuHue', cc);
   hue.value = h === null ? 30 : h;
   $('#fuAccName', cc).textContent = fuAccName(h);
-  $('#fuAccCream', cc).hidden = h === null;
+  /* a row of plain colours under the bar: the cream it started on, and
+     white, grey and black. The one in use is ringed */
+  var neu = $('#fuNeu', cc);
+  var mark = function () { var cur = fuAccHue() === null ? (fuAccNeu() || 'cream') : ''; $$('button', neu).forEach(function (x) { x.setAttribute('aria-checked', x.dataset.v === cur ? 'true' : 'false'); }); $('#fuAccName', cc).textContent = fuAccName(fuAccHue()); };
+  [['cream', 'Cream'], ['white', 'White'], ['grey', 'Grey'], ['black', 'Black']].forEach(function (o) {
+    var x = el('<button type="button" role="radio"><i></i></button>'); x.dataset.v = o[0]; x.setAttribute('aria-label', o[1]);
+    x.addEventListener('click', function () {
+      try { if (o[0] === 'cream') localStorage.removeItem(ACCK); else localStorage.setItem(ACCK, o[0]); } catch (e) {}
+      window.fuAccPaint(); mark(); fuRender(); fuWidgetSoon();
+    });
+    neu.appendChild(x);
+  });
+  mark();
   hue.addEventListener('input', function () {
     try { localStorage.setItem(ACCK, String(Math.round(+hue.value))); } catch (e) {}
-    window.fuAccPaint(); $('#fuAccName', cc).textContent = fuAccName(+hue.value); $('#fuAccCream', cc).hidden = false;
+    window.fuAccPaint(); mark();
   });
   hue.addEventListener('change', function () { fuRender(); fuWidgetSoon(); });
-  $('#fuAccCream', cc).addEventListener('click', function () {
-    try { localStorage.removeItem(ACCK); } catch (e) {}
-    window.fuAccPaint(); fuRender();
-  });
   root.appendChild(cc);
 }
 var ACCK = 'fuel2.accent.v1';
 function fuAccHue() { var v = null; try { v = localStorage.getItem(ACCK); } catch (e) {} return v === null || v === '' || isNaN(+v) ? null : ((+v % 360) + 360) % 360; }
-function fuAccName(h) { return h === null ? 'Cream' : ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Teal', 'Cyan', 'Blue', 'Indigo', 'Violet', 'Pink', 'Rose'][Math.round(h / 30) % 12]; }
+function fuAccNeu() { var v = null; try { v = localStorage.getItem(ACCK); } catch (e) {} return v === 'white' || v === 'grey' || v === 'black' ? v : null; }
+function fuAccName(h) { var n = h === null && fuAccNeu(); if (n) return n[0].toUpperCase() + n.slice(1); return h === null ? 'Cream' : ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Teal', 'Cyan', 'Blue', 'Indigo', 'Violet', 'Pink', 'Rose'][Math.round(h / 30) % 12]; }
 function fuYouData(root) {
   /* the backup: everything, so a cleared browser is not the end of a diary */
   var bk = el('<div style="display:flex;gap:10px;margin-top:10px"><button type="button" class="fu-btn" id="fuCopy">Copy a backup</button><button type="button" class="fu-btn" id="fuRestore">Restore</button></div>');
@@ -4021,10 +4088,10 @@ fuLiftSync();
 /* coming back to the app picks up a workout finished in Lift meanwhile, and a new day */
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState !== 'visible') return;
-  fuLiftSync(); fuRender(); fuWidgetPush();
+  fuLiftSync(); fuRender(); fuWidgetPush(); fuRemindSoon();
   if (FRS.on) { frPushSoon(); if (view === 'fr') frPull(); }
 });
-fuWidgetPush();
+fuWidgetPush(); fuRemindSoon();
 /* friends: what you look like to them is brought up to date on open, and the board while it is up */
 if (FRS.on) frPushSoon();
 setInterval(function () { if (view === 'fr' && FRS.on && document.visibilityState === 'visible') frPull(); }, 60000);

@@ -62,6 +62,7 @@ jobs:
           echo "--- the plugins Capacitor registered"; cat ios/App/App/capacitor.config.json
           grep -q FuelWidgetsPlugin ios/App/App/capacitor.config.json || { echo "The widget plugin was not registered with the app. The widgets would never be handed anything."; exit 1; }
           grep -q KeyboardPlugin ios/App/App/capacitor.config.json || { echo "The keyboard plugin was not registered. The keyboard would stay white over a dark app."; exit 1; }
+          grep -q LocalNotificationsPlugin ios/App/App/capacitor.config.json || { echo "The notifications plugin was not registered. Reminders would never be scheduled."; exit 1; }
 
       - name: Add the widget extension and the App Group
         working-directory: fuel2-ios
