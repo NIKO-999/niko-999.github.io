@@ -213,7 +213,62 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-pfc em { font-style: normal; }
 .fu-pfc .p { color: var(--mp); } .fu-pfc .c { color: var(--mc); } .fu-pfc .f { color: var(--mf); }
 /* the streak card, Lift's own */
-.fu-stc { padding: 12px 16px 10px; }
+.fu-stc { padding: 12px 16px 10px; position: relative; }
+/* the streak's light, tier by tier */
+.fu-stc[data-tier] .fu-sttag b { color: var(--ink); }
+.fu-stc[data-rar]:not([data-rar="6"]) .fu-sttag { padding: 3px 10px; border-radius: 12px; background: color-mix(in srgb, var(--rc) 16%, transparent); box-shadow: 0 0 calc(8px + var(--rg, 0) * 1px) color-mix(in srgb, var(--rc) 40%, transparent); }
+.fu-stc[data-rar]:not([data-rar="6"]) .fu-sttag .fu-ic { color: var(--rc); }
+.fu-stc[data-rar="2"] { --rg: 4; } .fu-stc[data-rar="3"] { --rg: 8; } .fu-stc[data-rar="4"] { --rg: 12; }
+.fu-card.fu-stc[data-rar="4"] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc) 35%, transparent), 0 0 18px color-mix(in srgb, var(--rc) 18%, transparent); }
+.fu-card.fu-stc[data-rar="5"] { --rg: 14; box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc) 60%, transparent), 0 0 26px color-mix(in srgb, var(--rc) 30%, transparent); }
+@property --myth { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.fu-stc[data-tier="4"], .fu-stc[data-tier="5"], .fu-stc[data-tier="6"] { --mythg: conic-gradient(from var(--myth), #b388ff, #ff6ec7, #ffd36e, #6ee7ff, #b388ff); }
+.fu-stc[data-tier="4"]::before, .fu-stc[data-tier="5"]::before, .fu-stc[data-tier="6"]::before { content: ''; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; background: var(--mythg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: fu-myth 6s linear infinite; pointer-events: none; }
+.fu-stc[data-tier="4"]::after, .fu-stc[data-tier="5"]::after, .fu-stc[data-tier="6"]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 140% at 100% 0, rgba(179, 136, 255, .16), transparent 55%), radial-gradient(100% 120% at 0 100%, rgba(110, 231, 255, .1), transparent 55%); pointer-events: none; }
+.fu-card.fu-stc[data-tier="4"] { box-shadow: 0 0 18px rgba(179, 136, 255, .28), 0 0 34px rgba(255, 110, 199, .14); animation: fu-mythglow 5s ease-in-out infinite; }
+.fu-card.fu-stc[data-tier="5"] { box-shadow: 0 0 22px rgba(179, 136, 255, .4), 0 0 44px rgba(255, 110, 199, .22); animation: fu-mythglow 4s ease-in-out infinite; }
+.fu-card.fu-stc[data-tier="6"] { box-shadow: 0 0 26px rgba(179, 136, 255, .55), 0 0 56px rgba(255, 110, 199, .3); animation: fu-mythglow 3s ease-in-out infinite; }
+.fu-stc[data-tier="6"] .fu-sttag { position: relative; }
+.fu-stc[data-tier="6"] .fu-sttag::after { content: ''; position: absolute; inset: -10px -14px; pointer-events: none; background: radial-gradient(circle at 8% 30%, #fff 0 1.2px, transparent 2px), radial-gradient(circle at 92% 20%, #ffe29a 0 1.4px, transparent 2.2px), radial-gradient(circle at 70% 95%, #9cefff 0 1.1px, transparent 2px), radial-gradient(circle at 25% 90%, #ff9bd8 0 1px, transparent 1.8px); animation: fu-twinkle 1.8s ease-in-out infinite; }
+@keyframes fu-mythglow { 0%, 100% { box-shadow: 0 0 22px rgba(179, 136, 255, .45), 0 0 48px rgba(255, 110, 199, .22); } 33% { box-shadow: 0 0 24px rgba(255, 211, 110, .4), 0 0 50px rgba(110, 231, 255, .22); } 66% { box-shadow: 0 0 24px rgba(110, 231, 255, .42), 0 0 50px rgba(179, 136, 255, .24); } }
+@keyframes fu-twinkle { 0%, 100% { opacity: .35; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.1); } }
+.fu-stc[data-tier="4"] .fu-sttag, .fu-stc[data-tier="5"] .fu-sttag, .fu-stc[data-tier="6"] .fu-sttag { padding: 3px 10px; border-radius: 12px; background: color-mix(in srgb, #b388ff 16%, transparent); box-shadow: 0 0 16px rgba(179, 136, 255, .45); }
+.fu-stc[data-tier="4"] .fu-sttag b, .fu-stc[data-tier="5"] .fu-sttag b, .fu-stc[data-tier="6"] .fu-sttag b { background: linear-gradient(90deg, #d7c2ff, #ff9bd8, #ffe29a, #9cefff, #d7c2ff) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fu-mythx 4s linear infinite; font-weight: 700; }
+.fu-stc[data-tier="4"] .fu-sttag .fu-ic, .fu-stc[data-tier="5"] .fu-sttag .fu-ic, .fu-stc[data-tier="6"] .fu-sttag .fu-ic { color: #ffb35c; filter: drop-shadow(0 0 4px #ff9b4a); }
+@keyframes fu-myth { to { --myth: 360deg; } }
+@keyframes fu-mythx { to { background-position: -200% 0; } }
+@keyframes fu-mythp { 50% { opacity: .8; } }
+/* THE CELEBRATION: one card in the middle of a dimmed screen, the number
+   rising out of its own light */
+.fu-cel { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; transition: opacity .3s ease; }
+.fu-cel.is-up { opacity: 1; }
+.fu-celc { position: relative; width: min(340px, 100%); padding: 34px 24px 22px; border-radius: 28px; background: var(--card); text-align: center; overflow: hidden; transform: scale(.9); transition: transform .45s var(--ease); }
+.fu-cel.is-up .fu-celc { transform: none; }
+.fu-celo { position: absolute; left: 50%; top: 58px; width: 220px; height: 220px; margin-left: -110px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--log) 55%, transparent), transparent 65%); filter: blur(6px); animation: fu-celpulse 2.4s ease-in-out infinite; pointer-events: none; }
+.fu-celf { position: relative; display: flex; justify-content: center; color: var(--log-ink); }
+.fu-celf .fu-ic { width: 30px; height: 30px; }
+.fu-celc b { position: relative; display: block; font-size: 72px; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-top: 6px; color: var(--ink); animation: fu-celin .7s var(--ease) both; }
+.fu-celu { position: relative; display: block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin-top: 6px; }
+.fu-cel[data-tier="4"] .fu-celu, .fu-cel[data-tier="5"] .fu-celu, .fu-cel[data-tier="6"] .fu-celu { color: var(--ink); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.fu-cel[data-tier="5"] .fu-celc::after, .fu-cel[data-tier="6"] .fu-celc::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 12% 18%, #fff 0 1.6px, transparent 2.6px), radial-gradient(circle at 86% 14%, #ffe29a 0 2px, transparent 3px), radial-gradient(circle at 78% 46%, #9cefff 0 1.4px, transparent 2.4px), radial-gradient(circle at 18% 58%, #ff9bd8 0 1.8px, transparent 2.8px), radial-gradient(circle at 52% 8%, #d7c2ff 0 1.3px, transparent 2.3px), radial-gradient(circle at 92% 70%, #fff 0 1.2px, transparent 2.2px), radial-gradient(circle at 6% 82%, #ffe29a 0 1.4px, transparent 2.4px); animation: fu-twinkle 1.6s ease-in-out infinite; }
+.fu-celt { position: relative; font-size: 15px; line-height: 1.4; color: var(--ink); margin: 16px 4px 10px; }
+.fu-celgo { position: relative; display: block; margin: 0 auto; min-height: 44px; padding: 0 20px; font-size: 16px; font-weight: 600; color: var(--ink); }
+.fu-celgo:active { opacity: .6; }
+.fu-celgo:focus { outline: none; }
+.fu-celgo:focus-visible { outline: 2px solid var(--dim); outline-offset: 2px; border-radius: 10px; }
+.fu-celr { position: relative; display: block; margin-top: 4px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--rc, var(--dim)); }
+.fu-cel[data-rar="6"] .fu-celr { background: linear-gradient(90deg, #e2d1ff, #ffa6dc, #ffe6a6, #a8f2ff, #e2d1ff) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fu-mythx 4s linear infinite; }
+.fu-cel[data-rar]:not([data-rar="6"]) .fu-celo { background: radial-gradient(circle, color-mix(in srgb, var(--rc) 50%, transparent), transparent 65%); }
+.fu-cel[data-rar]:not([data-rar="6"]) .fu-celf { color: var(--rc); filter: drop-shadow(0 0 6px var(--rc)); }
+.fu-cel[data-rar]:not([data-rar="6"]) .fu-celc b { color: color-mix(in srgb, var(--rc) 55%, #fff); text-shadow: 0 0 22px color-mix(in srgb, var(--rc) 55%, transparent); }
+.fu-cel[data-rar]:not([data-rar="6"]) .fu-celc { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 70%, transparent), 0 0 40px color-mix(in srgb, var(--rc) 25%, transparent); }
+.fu-cel[data-tier="4"] .fu-celo, .fu-cel[data-tier="5"] .fu-celo, .fu-cel[data-tier="6"] .fu-celo { width: 300px; height: 300px; margin-left: -150px; top: 10px; background: conic-gradient(from var(--myth), #b388ff, #ff6ec7, #ffd36e, #6ee7ff, #b388ff); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); filter: blur(14px); opacity: .75; animation: fu-myth 5s linear infinite, fu-celpulse 2.4s ease-in-out infinite; }
+.fu-cel[data-tier="4"] .fu-celc b, .fu-cel[data-tier="5"] .fu-celc b, .fu-cel[data-tier="6"] .fu-celc b { background: linear-gradient(90deg, #e2d1ff, #ffa6dc, #ffe6a6, #a8f2ff, #e2d1ff) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fu-celin .7s var(--ease) both, fu-mythx 4s linear infinite; filter: drop-shadow(0 0 18px rgba(255, 160, 220, .45)); }
+.fu-cel[data-tier="4"] .fu-celf, .fu-cel[data-tier="5"] .fu-celf, .fu-cel[data-tier="6"] .fu-celf { color: #ffb35c; filter: drop-shadow(0 0 8px #ff9b4a); }
+.fu-cel[data-tier="4"] .fu-celc::before, .fu-cel[data-tier="5"] .fu-celc::before, .fu-cel[data-tier="6"] .fu-celc::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--myth), #b388ff, #ff6ec7, #ffd36e, #6ee7ff, #b388ff); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: fu-myth 5s linear infinite; pointer-events: none; }
+@keyframes fu-celin { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.08); } 100% { transform: none; } }
+@keyframes fu-celpulse { 50% { transform: scale(1.08); opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .fu-stc, .fu-stc::before, .fu-stc::after, .fu-stc .fu-sttag b, .fu-stc .fu-sttag::after, .fu-celo, .fu-celc b, .fu-celc::before, .fu-celc::after { animation: none !important; } }
 .fu-sth { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .fu-stt { min-width: 0; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fu-stt b { font-size: 16px; color: var(--ink); margin-right: 6px; letter-spacing: -.02em; }
@@ -638,6 +693,18 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-duo .fu-ic { width: 15px; height: 15px; color: var(--log-ink); flex: none; }
 .fr-lg { background: color-mix(in srgb, var(--log) 22%, var(--card)); color: var(--log-ink); }
 .fr-lgl { padding: 0 14px; }
+.fr-cards { display: flex; gap: 8px; overflow-x: auto; margin: 14px -18px 0; padding: 4px 18px 10px; scrollbar-width: none; }
+.fr-cards::-webkit-scrollbar { display: none; }
+.fr-cd { position: relative; flex: none; width: 74px; padding: 10px 6px 8px; border-radius: 16px; background: var(--card); text-align: center; box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc) 55%, transparent), 0 0 14px color-mix(in srgb, var(--rc) 22%, transparent); overflow: hidden; }
+.fr-cdf { display: flex; justify-content: center; color: var(--rc); }
+.fr-cdf .fu-ic { width: 16px; height: 16px; }
+.fr-cd b { display: block; font-size: 22px; font-weight: 800; letter-spacing: -.03em; margin-top: 2px; color: color-mix(in srgb, var(--rc) 55%, #fff); }
+.fr-cd small { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--rc); margin-top: 1px; }
+.fr-cd[data-rar="6"] { box-shadow: 0 0 14px rgba(179, 136, 255, .35); }
+.fr-cd[data-rar="6"]::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--myth), #b388ff, #ff6ec7, #ffd36e, #6ee7ff, #b388ff); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: fu-myth 6s linear infinite; pointer-events: none; }
+.fr-cd[data-rar="6"] b, .fr-cd[data-rar="6"] small { background: linear-gradient(90deg, #e2d1ff, #ffa6dc, #ffe6a6, #a8f2ff, #e2d1ff) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fu-mythx 4s linear infinite; }
+.fr-cd[data-rar="6"] .fr-cdf { color: #ffb35c; }
+@media (prefers-reduced-motion: reduce) { .fr-cd::before, .fr-cd b, .fr-cd small, .fu-celr { animation: none !important; } }
 .fr-rw { display: flex; align-items: center; gap: 18px; margin: 10px 0 12px; }
 .fr-ring { width: 136px; height: 136px; flex: none; }
 .fr-ring .is-on { filter: drop-shadow(0 0 3px var(--c)); }
@@ -1396,6 +1463,7 @@ function fuRenderToday() {
   sum.appendChild(fuMacBars(t, tg));
   root.appendChild(sum);
   root.appendChild(fuStreakCard(k));
+  if (k === tk()) setTimeout(fuCelebrateCheck, 500);
   root.appendChild(fuWeekChart(k));
 
 
@@ -1529,6 +1597,55 @@ function fuStreakBest() {
   ks.forEach(function (k) { run = prev && ymd(addDays(parseYmd(prev), 1)) === k ? run + 1 : 1; if (run > best) best = run; prev = k; });
   return best;
 }
+/* THE RARITIES, Lift's badge colours: a mark is as rare as the run it
+   takes. Common at 15, then Uncommon, Rare, Epic, Legendary at 75, and
+   from 100 days the Mythic, which is not a colour but all of them */
+var FU_RAR = [[15, 'Common', '#9aa0aa'], [30, 'Uncommon', '#2ee68a'], [45, 'Rare', '#4aa8ff'], [60, 'Epic', '#8b7cff'], [75, 'Legendary', '#ffc94a'], [100, 'Mythic', '#ff4f8b']];
+function fuRarity(m) { var r = null; FU_RAR.forEach(function (x) { if (m >= x[0]) r = x; }); return r ? { n: r[1], c: r[2], i: FU_RAR.indexOf(r) + 1, myth: r[0] >= 100 } : null; }
+function fuRarTag(el0, m) { var r = fuRarity(m); if (!r) return; el0.setAttribute('data-rar', String(r.i)); el0.style.setProperty('--rc', r.c); }
+function fuStreakTier(st) { return st >= 300 ? 6 : st >= 200 ? 5 : st >= 100 ? 4 : st >= 75 ? 3 : st >= 30 ? 2 : st >= 15 ? 1 : 0; }
+/* THE MARKS A STREAK IS CELEBRATED AT: every fifteen days to 75, then
+   100, every fifty to 350, a year, and every hundred after that */
+function fuStreakMarks(st) { var a = [15, 30, 45, 60, 75, 100, 150, 200, 250, 300, 350, 365]; for (var n = 400; n <= Math.max(400, st); n += 100) a.push(n); return a; }
+function fuStreakMark(st) { var m = 0; fuStreakMarks(st).forEach(function (x) { if (st >= x) m = x; }); return m; }
+function fuStreakLine(m) {
+  if (m === 15) return 'Two weeks straight. Tracking is turning into a habit.';
+  if (m === 30) return 'A full month. People who reach a month tend to keep going.';
+  if (m === 45) return 'Six weeks of knowing exactly what you eat.';
+  if (m === 60) return 'Two months in a row. This is just what you do now.';
+  if (m === 75) return 'Very few people ever track this long.';
+  if (m === 100) return 'Triple digits. Almost nobody makes it this far.';
+  if (m === 365) return 'A whole year. Every single day.';
+  if (m > 365) return 'More than a year without missing a day.';
+  return 'Almost nobody makes it this far. You kept going.';
+}
+/* ONCE A MARK: the card comes up the first time Today is drawn at or past
+   it, and not again. A broken streak sets the count back, so the marks
+   are there to reach a second time */
+var CELK = 'fuel2.cel.v1';
+function fuCelebrateCheck() {
+  if (stack.length || $('.fu-cel')) return;
+  var st = fuStreak(), m = fuStreakMark(st), seen = 0;
+  try { seen = +localStorage.getItem(CELK) || 0; } catch (e) {}
+  if (st < seen) { seen = m; try { localStorage.setItem(CELK, String(m)); } catch (e) {} return; }
+  if (!m || m <= seen) return;
+  try { localStorage.setItem(CELK, String(m)); } catch (e) {}
+  fuCelebrate(m);
+}
+function fuCelebrate(m) {
+  var tier = fuStreakTier(m);
+  var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><div class="fu-celo" aria-hidden="true"></div><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p><button type="button" class="fu-celgo" id="fuCelGo">Keep going</button></div></div>');
+  o.setAttribute('data-tier', String(tier)); fuRarTag(o, m);
+  $('.fu-celr', o).textContent = (fuRarity(m) || {}).n || '';
+  $('.fu-celf', o).innerHTML = IC.flame;
+  $('#fuCelN', o).textContent = m;
+  $('.fu-celt', o).textContent = fuStreakLine(m);
+  function shut() { o.classList.remove('is-up'); setTimeout(function () { o.remove(); }, 300); }
+  $('#fuCelGo', o).addEventListener('click', shut);
+  o.addEventListener('click', function (e) { if (e.target === o) shut(); });
+  document.body.appendChild(o);
+  requestAnimationFrame(function () { requestAnimationFrame(function () { o.classList.add('is-up'); }); });
+}
 function fuStreakCard(k) {
   /* a bar a day, filled when the day landed on target: the week reads at a
      glance without a third set of circles under the ring above it. A day
@@ -1547,6 +1664,11 @@ function fuStreakCard(k) {
     if (d[0] === tk()) x.classList.add('is-now');
     $('.fu-std', c).appendChild(x);
   });
+  /* THE LONGER THE RUN, THE MORE IT GLOWS: a quiet light at two weeks,
+     the accent by a month, a ring by 75, and from 100 days a colour no
+     other thing in the app wears, moving round the card */
+  var tier = fuStreakTier(st); if (tier) c.setAttribute('data-tier', String(tier));
+  fuRarTag(c, st);
   c.setAttribute('role', 'group');
   c.setAttribute('aria-label', (st ? st + '-day streak. ' : '') + hit + ' of 7 ' + (hasT ? 'days on target' : 'days logged') + ' this week');
   return c;
@@ -3550,6 +3672,18 @@ function frPage(p) {
     var duo = frDuo(me, p);
     if (duo >= 2) { var dl = el('<div class="fr-duo" id="frDuo">' + IC.flame + '<span></span></div>'); $('span', dl).textContent = 'You have both tracked ' + duo + ' days in a row'; vs.appendChild(dl); }
     b.appendChild(vs);
+  }
+  /* THEIR CARDS: every streak mark their best run reached, in its rarity */
+  var marks = fuStreakMarks(Math.max(p.bs || 0, p.st || 0)).filter(function (x) { return Math.max(p.bs || 0, p.st || 0) >= x; });
+  if (marks.length) {
+    var sc = el('<div class="fr-cards" id="frCards" aria-label="Streak cards"></div>');
+    marks.slice().reverse().forEach(function (x) {
+      var cd = el('<div class="fr-cd"><span class="fr-cdf"></span><b class="fu-num"></b><small></small></div>');
+      fuRarTag(cd, x); $('.fr-cdf', cd).innerHTML = IC.flame; $('b', cd).textContent = x; $('small', cd).textContent = fuRarity(x).n;
+      cd.setAttribute('aria-label', x + ' days in a row, ' + fuRarity(x).n);
+      sc.appendChild(cd);
+    });
+    b.insertBefore(sc, $('.fr-stats', b));
   }
   var mon = addDays(fuMonday(today()), -21), g = $('.fr-grid', b), on = 0, n = 0, t = today();
   for (var i = 0; i < 28; i++) {

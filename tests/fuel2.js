@@ -890,6 +890,29 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── THE STREAK, CELEBRATED: a card once at each mark, in the rarity the
+     run has reached, and the marks a friend's best run reached on their page */
+  {
+    console.log('\n  streak marks');
+    const { c, page } = await ctx({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } });
+    const plant = (n) => page.evaluate((n) => { S.log = {}; for (let i = 0; i < n; i++) S.log[ymd(addDays(today(), -i))] = { e: [{ id: 'k' + i, m: 'b', fd: fuBaseFood(BASE[0]), sn: '100 g', sm: 1, q: 1, t: 1 }], w: [] }; fuSave(); fuRender(); }, n);
+    await plant(31); await page.waitForTimeout(900);
+    const c1 = await page.evaluate(() => { const o = document.querySelector('.fu-cel'); return o && { n: o.querySelector('#fuCelN').textContent, r: o.querySelector('.fu-celr').textContent, rar: o.dataset.rar, btn: o.querySelector('#fuCelGo').className }; });
+    await page.click('#fuCelGo'); await page.waitForTimeout(400);
+    await page.evaluate(() => fuRender()); await page.waitForTimeout(900);
+    const again = await page.locator('.fu-cel').count();
+    const tag = await page.evaluate(() => document.getElementById('fuStreak').dataset.rar);
+    ok('a 31-day streak brings up the 30-day card once, Uncommon, closed by a plain Keep going', c1 && c1.n === '30' && c1.r === 'Uncommon' && c1.rar === '2' && c1.btn === 'fu-celgo' && again === 0 && tag === '2', { c1, again, tag });
+    await plant(120); await page.waitForTimeout(900);
+    const c2 = await page.evaluate(() => { const o = document.querySelector('.fu-cel'); return o && { n: o.querySelector('#fuCelN').textContent, r: o.querySelector('.fu-celr').textContent }; });
+    await page.click('#fuCelGo'); await page.waitForTimeout(400);
+    const tier = await page.evaluate(() => document.getElementById('fuStreak').dataset.tier);
+    ok('at 120 it is the 100-day card, Mythic, and the streak card wears the mythic light', c2 && c2.n === '100' && c2.r === 'Mythic' && tier === '4', { c2, tier });
+    const marks = await page.evaluate(() => [14, 15, 44, 60, 99, 100, 349, 365, 401].map((n) => fuStreakMark(n) + ':' + ((fuRarity(fuStreakMark(n)) || {}).n || '')).join());
+    ok('the marks run every 15 days to 75, then 100, every 50, a year, and the rarities climb with them', marks === '0:,15:Common,30:Uncommon,60:Epic,75:Legendary,100:Mythic,300:Mythic,365:Mythic,400:Mythic', marks);
+    await c.close();
+  }
+
   /* ── THE ACCENT, as Lift has it: a hue, kept across a reload, the cream to
      go back to, and near-black type readable on it at every hue in both faces. */
   {
