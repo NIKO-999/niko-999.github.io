@@ -1375,6 +1375,20 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cya-l li b { display: block; color: var(--ink); font-weight: 650; font-size: 15px; }
 .lf-cya-l li > i { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-style: normal; background: color-mix(in srgb, #ff6b8f 18%, transparent); color: #ff8aa8; font-size: 15px; font-weight: 700; }
 .lf-cya-no { background: none; color: var(--dim); min-height: 44px; font-size: 15px; }
+.lf-cya-w { overflow: hidden; margin: 0 -4px; padding: 0 4px; }
+.lf-cya-tr { display: flex; width: 200%; align-items: flex-start; transition: transform .32s cubic-bezier(.2, .8, .25, 1), height .32s ease; touch-action: pan-y; }
+.lf-cya-p { width: 50%; flex: 0 0 50%; box-sizing: border-box; padding: 0 4px; }
+.lf-btn.lf-cy-go { background: var(--cy); color: var(--on-cy); border: 0; }
+.lf-cya-nx { display: flex; align-items: center; gap: 4px; margin: 6px -10px 0 auto; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.lf-cya-nx .lf-ic { width: 18px; height: 18px; }
+.lf-cya-top { display: flex; align-items: center; gap: 6px; margin-left: -10px; }
+.lf-cya-top b { font-size: 17px; font-weight: 700; color: var(--ink); }
+.lf-cya-bk { width: 44px; height: 44px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; border-radius: 12px; }
+.lf-cya-bk .lf-ic { width: 22px; height: 22px; }
+.lf-cya-dots { display: flex; justify-content: center; gap: 6px; padding: 14px 0 4px; }
+.lf-cya-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); opacity: .35; transition: opacity .2s, width .2s; }
+.lf-cya-dots i.is-on { opacity: 1; width: 16px; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { .lf-cya-tr { transition: none; } }
 .lf-cy-intro .lf-cy-h { margin-top: 0; font-size: 20px; } .lf-cy-intro .lf-cy-s { margin-top: 0; font-size: 14px; line-height: 1.4; }
 .lf-cy-intro input[type="date"] { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 100%; min-height: 44px; margin-top: 6px; }
 .lf-frlive .lf-ic { width: 16px; height: 16px; }
@@ -10051,11 +10065,11 @@ function lfCyIntro() {
   if (!has) {
     var f1 = el('<div><label class="lf-flab" for="lfCyStart">When did your last period start?</label><input class="lf-field" id="lfCyStart" type="date" max="' + ymd(today()) + '" /></div>');
     date = $('input', f1); w.appendChild(f1);
-    var f2 = el('<div class="lf-cy-st"><span>How many days did it last</span><div><button type="button" class="lf-cy-sb" aria-label="Fewer">−</button><b class="lf-num"></b><button type="button" class="lf-cy-sb" aria-label="More">+</button></div></div>'), bs = $$('button', f2), pv = $('b', f2); plv = pl; pv.textContent = plv;
+    var f2 = el('<div class="lf-cy-st"><span>Period length</span><div><button type="button" class="lf-cy-sb" aria-label="Fewer">−</button><b class="lf-num"></b><button type="button" class="lf-cy-sb" aria-label="More">+</button></div></div>'), bs = $$('button', f2), pv = $('b', f2); plv = pl; pv.textContent = plv;
     bs[0].addEventListener('click', function () { if (plv > 2) { plv--; pv.textContent = plv; } }); bs[1].addEventListener('click', function () { if (plv < 10) { plv++; pv.textContent = plv; } });
     w.appendChild(f2);
   }
-  var go = el('<button type="button" class="lf-btn is-log is-full" id="lfCyOn">Turn on</button>'); w.appendChild(go);
+  var go = el('<button type="button" class="lf-btn is-full lf-cy-go" id="lfCyOn">Start tracking</button>'); w.appendChild(go);
   go.addEventListener('click', function () {
     if (!S.cy) S.cy = { on: 1, pl: 5, cl: 28, d: {}, sx: {} }; S.cy.on = 1;
     if (plv) S.cy.pl = plv;
@@ -10082,20 +10096,40 @@ function lfCyAsk() {
   return sh;
 }
 function lfCyAskOn() {
+  /* TWO PAGES: what it does, then the dates and the switch. An arrow or a swipe left goes on, a swipe right or the back arrow comes back. */
   var w = lfCyIntro(), sub = $('.lf-cy-s', w), hd = $('.lf-cy-h', w);
-  hd.parentNode.removeChild(hd);
-  sub.textContent = 'Log your period in a tap. Lift learns your cycle and fits your training around it.';
-  var l = el('<ul class="lf-cya-l">'
+  hd.parentNode.removeChild(hd); sub.parentNode.removeChild(sub);
+  var p1 = el('<div class="lf-cy-intro lf-cya-p"><p class="lf-cy-s">Log your period in a tap. Lift learns your cycle and fits your training around it.</p><ul class="lf-cya-l">'
     + '<li><i>1</i><div><b>Know where you are</b>Your next period, ovulation and phase on the calendar, more accurate with every cycle you log.</div></li>'
     + '<li><i>2</i><div><b>Train with your phase</b>Home tells you what today means: push heavy in your strong window, go by feel on your period.</div></li>'
     + '<li><i>3</i><div><b>A coach that adapts</b>On a rough day, like cramps or a heavy flow, it holds your weights instead of adding, and that session never counts as a plateau.</div></li>'
     + '<li><i>4</i><div><b>Graphs that explain the dips</b>Period days are marked on every lift and your weekly totals, so a weaker week has a reason.</div></li>'
-    + '<li><i>5</i><div><b>Learn your patterns</b>See your lifts by phase, and the symptoms that come back each cycle.</div></li></ul>');
-  sub.after(l);
+    + '<li><i>5</i><div><b>Learn your patterns</b>See your lifts by phase, and the symptoms that come back each cycle.</div></li></ul>'
+    + '<button type="button" class="lf-cya-nx" id="lfCyNext">Next ' + IC.right + '</button></div>');
+  w.classList.add('lf-cya-p');
+  var top = el('<div class="lf-cya-top"><button type="button" class="lf-cya-bk" id="lfCyBack" aria-label="Back">' + IC.left + '</button><b>Your last period</b></div>');
+  w.insertBefore(top, w.firstChild);
   var go = $('#lfCyOn', w), no = el('<button type="button" class="lf-btn is-full lf-cya-no" id="lfCyNo">Not now</button>');
   w.appendChild(no);
   w.appendChild(el('<p class="lf-cy-disc">It stays on this phone. You can turn it on later in Settings.</p>'));
-  var sh = lfSheet({ title: 'Track your cycle', body: w, cls: 'lf-cya' });
+  var box = el('<div class="lf-cya-w"><div class="lf-cya-tr"></div><div class="lf-cya-dots" aria-hidden="true"><i class="is-on"></i><i></i></div></div>'), tr = $('.lf-cya-tr', box), dots = $$('.lf-cya-dots i', box);
+  tr.appendChild(p1); tr.appendChild(w);
+  var pg = 0;
+  function show(n) {
+    pg = n; tr.style.transform = 'translateX(' + (-50 * n) + '%)';
+    p1.inert = n !== 0; w.inert = n !== 1; p1.setAttribute('aria-hidden', n !== 0); w.setAttribute('aria-hidden', n !== 1);
+    dots.forEach(function (d, i) { d.classList.toggle('is-on', i === n); });
+    tr.style.height = (n ? w : p1).offsetHeight + 'px';
+    buzz(6);
+  }
+  $('#lfCyNext', p1).addEventListener('click', function () { show(1); });
+  $('#lfCyBack', w).addEventListener('click', function () { show(0); });
+  var x0 = null, y0 = 0;
+  tr.addEventListener('pointerdown', function (e) { if (e.target.closest('input, button')) { x0 = null; return; } x0 = e.clientX; y0 = e.clientY; });
+  tr.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) show(dx < 0 ? 1 : 0); });
+  var sh = lfSheet({ title: 'Track your cycle', body: box, cls: 'lf-cya' });
+  w.inert = true; w.setAttribute('aria-hidden', 'true');
+  setTimeout(function () { tr.style.height = p1.offsetHeight + 'px'; }, 0);
   go.addEventListener('click', function () { sh.close(); lfToast('Cycle tracking is on. Find it in the Calendar.'); });
   no.addEventListener('click', function () { sh.close(); });
   return sh;
