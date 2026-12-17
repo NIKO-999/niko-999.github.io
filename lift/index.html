@@ -924,6 +924,7 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-set { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px; align-items: center; gap: 8px; min-height: 42px; }
 .lf-cel-w { position: fixed; inset: 0; z-index: 95; pointer-events: none; overflow: hidden; }
 /* THE UNLOCK: an Epic or rarer badge drops onto the finish in place of the confetti, bursts once in its tier colour, then keeps slowly turning while the card is up */
+.lf-pg-delall { margin-top: 18px; color: var(--bad); }
 .lf-fz-use { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; color: #9fd8ff; }
 .lf-fz-use .lf-fzi { width: 18px; height: 18px; }
 .lf-fz-use small { color: var(--dim); font-weight: 500; font-size: 13px; }
@@ -4654,7 +4655,7 @@ function lfPaneIn(el) {
 }
 /* a menu goes the way it came: it is let go of with a short fade and lift, and it stops answering the moment it starts to go so the next one can open */
 function lfPopOut(m) { if (m._out) return; m._out = 1; m.removeAttribute('id'); m.classList.add('is-out'); setTimeout(function () { m.remove(); }, 170); }
-function lfToast(msg, undo, label) {
+function lfToast(msg, undo, label, ms) {
   var old = $('.lf-toast'); if (old) old.remove();
   clearTimeout(toastT);
   var t = el('<div class="lf-toast" role="status"><span></span></div>');
@@ -4666,7 +4667,7 @@ function lfToast(msg, undo, label) {
   } else t.classList.add('is-bare');
   document.body.appendChild(t);
   requestAnimationFrame(function () { t.classList.add('is-up'); });
-  toastT = setTimeout(function () { t.classList.remove('is-up'); setTimeout(function () { t.remove(); }, 220); }, undo ? 5000 : 2400);
+  toastT = setTimeout(function () { t.classList.remove('is-up'); setTimeout(function () { t.remove(); }, 220); }, ms || (undo ? 5000 : 2400));
 }
 /* THE REST ALERT IS SILENT IN THE PAGE. It was a generated beep, and
    getting a page to make a sound on a phone meant claiming the audio
@@ -9500,9 +9501,29 @@ function lfProgManage() {
       b.appendChild(c);
     });
   }
+  /* DELETE ALL: every program at once, the one in use included. It asks first, saying exactly that, and the Undo stays up longer than usual because it is the only way back. Workouts and history are not touched. */
+  if (vis.length) {
+    var da = el('<button type="button" class="lf-btn is-full lf-pg-delall" id="lfPgDelAll">Delete all programs</button>');
+    da.addEventListener('click', function () {
+      var ask = lfAsk('Delete all programs?', 'This deletes every program completely, including the one you are using now. Your workouts and history stay.', 'Delete all', function () { if (s) s.close(true); lfProgDeleteAll(); }, 'Keep them');
+      var yes = ask && ask.el && $('.lf-btn.is-log', ask.el); if (yes) { yes.classList.remove('is-log'); yes.classList.add('is-bad'); yes.id = 'lfPgDelGo'; }
+    });
+    b.appendChild(da);
+  }
   var add = el('<button type="button" class="lf-btn is-ink is-full" id="lfPgAddBtn">Add a program</button>');
   add.addEventListener('click', function () { s.close(true); lfProgAddSheet(); });
   s = lfSheet({ title: 'Programs', body: b, foot: [add] });
+}
+function lfProgDeleteAll() {
+  var snap = JSON.stringify({ prog: S.prog, focus: S.focus, pick: S.pick, hp: S.hp || null, hx: S.hx || null, pg: S.pg || null, fresh: S.fresh });
+  S.hp = BUILTIN_PROGS.slice(); S.hx = BUILTIN_PROGS.slice(); delete S.pg; S.fresh = true;
+  if (S.pick && !(S.tdy && S.pick.id === 'tdy')) S.pick = null;
+  lfProgSync(); lfSave(); lfRender();
+  lfToast('All programs deleted', function () {
+    var o = JSON.parse(snap); S.prog = o.prog; S.focus = o.focus; S.pick = o.pick; S.fresh = o.fresh;
+    if (o.hp) S.hp = o.hp; else delete S.hp; if (o.hx) S.hx = o.hx; else delete S.hx; if (o.pg) S.pg = o.pg; else delete S.pg;
+    lfProgSync(); lfSave(); lfRender();
+  }, null, 12000);
 }
 
 /* THE LIBRARY OPENS ON ONE GROUP, not on two hundred and fifty exercises; the suite's in-place mode keeps it on All so its checks can reach any exercise */
@@ -9519,7 +9540,7 @@ function lfRenderLib() {
     ['lfPlansOpen', 'Training plans', '#ffcf70', '<rect x="3.500" y="7" width="11" height="14" rx="2.500"/><path d="M8 4h9.500a3 3 0 0 1 3 3v10M7 12h4M7 16h4"/>', lfPlansSheet],
     ['lfTrendOpen', 'Progress', '#8fe3ff', '<path d="M4 17l5-5 4 4 7-8M15 8h5v5"/>', function () { lfProgressSheet(); }],
     ['lfNewSplit', 'Create split', '#7ff0b4', '<path d="M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18 14l.8 2.200L21 17l-2.200.8L18 20l-.8-2.200L15 17l2.200-.8z"/>', function () { lfSplitForm(null); }]];
-  if (!newU && !window.__lfInline) QA.unshift(['lfSplitOpen', 'Your split', '#9ad0ff', lfPgIc(lfProg().ic), lfSplitSheet, lfProg().n]);
+  if (!newU && !window.__lfInline && lfProgVisible().length) QA.unshift(['lfSplitOpen', 'Your split', '#9ad0ff', lfPgIc(lfProg().ic), lfSplitSheet, lfProg().n]);
   if (!newU) QA.push(['lfProgMg', 'Manage splits', '#f08ad6', '<rect x="5" y="4" width="14" height="16" rx="2.500"/><path d="M9 9h6M9 13h6M9 17h3"/>', lfProgManage]);
   if (LF_WGT && LF_WGT.healthReadAuth && lfCaps.health) QA.push(['lfHealthQa', 'Apple Health', '#ff7a8a', HK_IC.heart, lfHealthSheet]);
   /* LOOK BACK, in the order you reach for it: Progress, Apple Health where it is signed in, the two reviews (only a week or a month with something in it), and Previous workouts at the very bottom. */

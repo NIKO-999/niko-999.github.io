@@ -251,6 +251,31 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await c.close();
     }
   }
+  /* ── DELETE ALL PROGRAMS: Manage splits can delete every program at once, the one in use included; it warns first, the Undo stays up longer, and Undo puts everything back ── */
+  {
+    const c = await browser.newContext(PHONE);
+    await c.addInitScript(freeze('2026-12-17T10:00:00'));
+    const wo = [{ id: 'a', d: '2026-12-15', n: 'Back & V-taper', rt: 'p-thu', x: [{ id: 'curl', n: 'Curl', sets: [{ w: 20, r: 10 }] }], s: 0, e: 0 }];
+    await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', cyQ: 1, wo }))}); } catch (e) {}`);
+    const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1500);
+    const was = (await page.textContent('#lfPick')).trim();
+    await page.click('button[data-v="lib"]'); await page.waitForTimeout(500); await page.click('#lfProgMg'); await page.waitForTimeout(600);
+    await page.click('#lfPgDelAll'); await page.waitForTimeout(500);
+    const warn = await page.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet')].pop(); const go = s.querySelector('#lfPgDelGo'); return { t: s.querySelector('h2').textContent, p: s.textContent, red: !!go && go.classList.contains('is-bad') }; });
+    ok('Delete all programs asks first, says the one in use goes too, with a red Delete all', warn.t === 'Delete all programs?' && /including the one you are using now/.test(warn.p) && warn.red, warn);
+    await page.click('#lfPgDelGo'); await page.waitForTimeout(800);
+    await page.click('button[data-v="home"]'); await page.waitForTimeout(500);
+    const st = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
+    const now = (await page.textContent('#lfPick')).trim();
+    ok('every program is gone, the workouts stay, and today is an empty workout', st.fresh === true && (st.hp || []).length === 7 && !st.pg && st.wo.length === 1 && now === 'Workout', { hp: st.hp, now });
+    await page.waitForTimeout(7000);
+    ok('the Undo is still there after seven seconds', !!(await page.$('.lf-toast.is-up button')));
+    await page.click('.lf-toast button'); await page.waitForTimeout(700);
+    const st2 = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
+    ok('and Undo puts every program back as it was', !st2.fresh && !st2.hp && st2.prog === 'ul' && (await page.textContent('#lfPick')).trim() !== 'Workout', st2.hp);
+    await c.close();
+  }
   /* ── FOOD IS A FLAME BESIDE START: shut it is a round mark that leaves Start the row, the first press grows the word, the second opens FUEL2 ── */
   {
     const o = await open();
