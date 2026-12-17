@@ -109,7 +109,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('under Reduce Motion the badge fades in and does not turn', !!rr && rr.op === 1 && !/idle/.test(rr.an) && rr.q === 'none', rr);
     await rm.c.close();
   }
-  /* ── THE CYCLE QUESTION COMES UP ONCE ON EVERY PHONE: female, male or skip; female goes on to what cycle tracking does, with Turn on right there; asked once and never again ── */
+  /* ── THE CYCLE QUESTION IS A CARD IN THE MIDDLE, ASKED ONCE MORE OF EVERYONE: female in pink, male in blue, skip in grey; female puts Track your cycle on Home, which opens what it does and then the dates, and stays until it is on or the X takes it away ── */
   {
     const openC = async (seed) => {
       const c = await browser.newContext(PHONE);
@@ -122,46 +122,85 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     };
     const st = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
     const sheetT = (p) => p.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.lf-cya')].pop(); return s ? s.querySelector('h2').textContent : ''; });
+    const modal = (p) => p.evaluate(() => { const o = document.querySelector('.lf-gq'); if (!o) return null; const c = o.querySelector('.lf-gq-c').getBoundingClientRect();
+      return { t: o.querySelector('h2').textContent, mid: Math.abs(c.top + c.height / 2 - innerHeight / 2), b: [...o.querySelectorAll('.lf-gq-b')].map((b) => [b.textContent.trim(), Math.round(b.getBoundingClientRect().height), !!b.querySelector('svg'), getComputedStyle(b).backgroundColor]), sheet: document.querySelectorAll('.lf-sheet').length }; });
+    const card = (p) => p.evaluate(() => { const c = document.querySelector('#lfCySet'), x = c && c.querySelector('#lfCySetX').getBoundingClientRect(), r = c && c.getBoundingClientRect();
+      return c ? { t: c.textContent, x: [Math.round(x.width), Math.round(x.height)], left: x.left + x.width / 2 < r.left + 20 && x.top + x.height / 2 < r.top + 20, drop: getComputedStyle(c.querySelector('.lf-cys-go i')).color } : null; });
     const f = await openC(), fp = f.page;
-    const q1 = await fp.evaluate(() => { const s = document.querySelector('.lf-sheet.lf-cya'); return s ? { t: s.querySelector('h2').textContent, b: [...s.querySelectorAll('.lf-cya-q button')].map((b) => [b.textContent, Math.round(b.getBoundingClientRect().height)]) } : null; });
-    ok('an existing phone is asked male or female a moment after opening, with Female, Male and Skip, each at least 44 high', !!q1 && q1.t === 'Are you male or female?' && q1.b.map((x) => x[0]).join() === 'Female,Male,Skip' && q1.b.every((x) => x[1] >= 44), q1);
-    await fp.click('.lf-cya-q [data-s="f"]'); await fp.waitForTimeout(800);
-    const pgOf = () => fp.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.lf-cya')].pop(), tr = s && s.querySelector('.lf-cya-tr'), ps = s ? [...s.querySelectorAll('.lf-cya-p')] : []; return s ? { t: s.querySelector('h2').textContent, li: s.querySelectorAll('.lf-cya-l li').length, tf: tr.style.transform || '', inert: ps.map((x) => !!x.inert), next: !!s.querySelector('#lfCyNext'), on: !!s.querySelector('#lfCyOn'), date: !!s.querySelector('#lfCyStart'), sw: document.documentElement.scrollWidth } : null; });
+    const q1 = await modal(fp);
+    ok('an existing phone is asked male or female in the middle of the screen, not in a sheet from the foot', !!q1 && q1.t === 'Are you male or female?' && q1.mid < 40 && q1.sheet === 0, q1);
+    ok('Female and Male carry their sign and their own colour, Skip is grey, each at least 44 high', !!q1 && q1.b.map((x) => x[0]).join() === 'Female,Male,Skip' && q1.b[0][2] && q1.b[1][2] && !q1.b[2][2] && new Set(q1.b.map((x) => x[3])).size === 3 && q1.b.every((x) => x[1] >= 44), q1 && q1.b);
+    await fp.click('.lf-gq-b[data-s="f"]'); await fp.waitForTimeout(800);
+    const c1 = await card(fp);
+    ok('Female puts a Track your cycle card on Home and opens nothing over it', !(await modal(fp)) && (await sheetT(fp)) === '' && !!c1 && /Track your cycle/.test(c1.t) && /Set up/.test(c1.t), c1);
+    ok('the card has an X in its top left corner, 44 square, and its drop is white', !!c1 && c1.left && c1.x[0] >= 44 && c1.x[1] >= 44 && c1.drop === 'rgb(255, 255, 255)', c1);
+    await fp.click('#lfCySetGo'); await fp.waitForTimeout(800);
+    const pgOf = () => fp.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.lf-cya')].pop(), tr = s && s.querySelector('.lf-cya-tr'), ps = s ? [...s.querySelectorAll('.lf-cya-p')] : []; return s ? { t: s.querySelector('h2').textContent, li: s.querySelectorAll('.lf-cya-l li').length, tf: tr.style.transform || '', inert: ps.map((x) => !!x.inert), next: !!s.querySelector('#lfCyNext'), date: !!s.querySelector('#lfCyStart'), on: !!s.querySelector('#lfCyOn'), sw: document.documentElement.scrollWidth } : null; });
     const q2 = await pgOf();
-    ok('Female goes on to a first page of what cycle tracking does, five things and a Next arrow, with the dates page put away', !!q2 && q2.t === 'Track your cycle' && q2.li === 5 && q2.next && q2.inert.join() === 'false,true' && q2.sw <= 390, q2);
+    ok('the card opens what cycle tracking does, five things and a Next arrow, with the dates page put away', !!q2 && q2.t === 'Track your cycle' && q2.li === 5 && q2.next && q2.inert.join() === 'false,true' && q2.sw <= 390, q2);
     await fp.click('#lfCyNext'); await fp.waitForTimeout(500);
     const q3 = await pgOf();
-    ok('Next slides to the dates page, with the last period, Turn on, and the first page put away', q3 && /-50%/.test(q3.tf) && q3.inert.join() === 'true,false' && q3.date && q3.on, q3);
+    ok('Next slides to the dates page, with the last period and Start tracking, and the first page put away', q3 && /-50%/.test(q3.tf) && q3.inert.join() === 'true,false' && q3.date && q3.on, q3);
     await fp.mouse.move(120, 600); await fp.mouse.down(); await fp.mouse.move(320, 605, { steps: 8 }); await fp.mouse.up(); await fp.waitForTimeout(500);
     const q4 = await pgOf();
     await fp.mouse.move(320, 600); await fp.mouse.down(); await fp.mouse.move(110, 605, { steps: 8 }); await fp.mouse.up(); await fp.waitForTimeout(500);
     const q5 = await pgOf();
     ok('a swipe right goes back, and a swipe left goes on again', q4 && /\(0%\)/.test(q4.tf) && q5 && /-50%/.test(q5.tf), [q4 && q4.tf, q5 && q5.tf]);
     await fp.fill('#lfCyStart', '2026-10-20'); await fp.click('#lfCyOn'); await fp.waitForTimeout(700);
-    const s1 = await st(fp), gone = await sheetT(fp);
-    ok('Turn on switches it on there and then, keeps the period given, and the sheet goes', s1.sex === 'f' && s1.cyAsk === 1 && s1.cy && s1.cy.on === 1 && Object.keys(s1.cy.d).length === 5 && gone === '', { sex: s1.sex, ask: s1.cyAsk, cy: s1.cy, gone });
+    const s1 = await st(fp);
+    ok('Start tracking switches it on there and then, keeps the period given, and the card goes', s1.sex === 'f' && s1.cyQ === 1 && s1.cy && s1.cy.on === 1 && Object.keys(s1.cy.d).length === 5 && (await sheetT(fp)) === '' && !(await card(fp)), { sex: s1.sex, q: s1.cyQ, cy: s1.cy });
     await fp.reload(); await fp.waitForTimeout(4300);
-    ok('and it is never asked again', (await sheetT(fp)) === '');
+    ok('and it is never asked again', !(await modal(fp)));
     await f.c.close();
     const m = await openC(), mp = m.page;
-    await mp.click('.lf-cya-q [data-s="m"]'); await mp.waitForTimeout(700);
+    await mp.click('.lf-gq-b[data-s="m"]'); await mp.waitForTimeout(700);
     const sm = await st(mp);
-    ok('Male is saved and nothing more is shown', sm.sex === 'm' && sm.cyAsk === 1 && (await sheetT(mp)) === '' && !sm.cy, { sex: sm.sex, t: await sheetT(mp) });
+    ok('Male is saved and nothing more is shown', sm.sex === 'm' && sm.cyQ === 1 && !(await modal(mp)) && !(await card(mp)) && !sm.cy, sm.sex);
     await m.c.close();
     const k = await openC(), kp = k.page;
-    await kp.click('.lf-cya-q [data-s=""]'); await kp.waitForTimeout(700);
+    await kp.click('.lf-gq-b[data-s=""]'); await kp.waitForTimeout(700);
     const sk = await st(kp);
-    ok('Skip saves nothing about you, only that it was asked', !('sex' in sk) && sk.cyAsk === 1 && (await sheetT(kp)) === '', sk.sex);
+    ok('Skip saves nothing about you, only that it was asked', !('sex' in sk) && sk.cyQ === 1 && !(await modal(kp)) && !(await card(kp)), sk.sex);
     await k.c.close();
-    const fo = await openC({ sex: 'f' }), fop = fo.page;
-    ok('a phone already set to Female, with tracking off, skips the question and goes straight to Track your cycle', (await sheetT(fop)) === 'Track your cycle');
-    await fop.click('#lfCyNext'); await fop.waitForTimeout(500); await fop.click('#lfCyNo'); await fop.waitForTimeout(600);
+    const fo = await openC({ sex: 'f', cyAsk: 1 }), fop = fo.page;
+    ok('a phone that answered the old question is asked again', !!(await modal(fop)));
+    await fop.click('.lf-gq-b[data-s="f"]'); await fop.waitForTimeout(700);
+    await fop.click('#lfCySetX'); await fop.waitForTimeout(600);
     const sn = await st(fop);
-    ok('Not now leaves it off and is not asked again', sn.cyAsk === 1 && !(sn.cy && sn.cy.on) && (await sheetT(fop)) === '');
+    ok('the X takes the card away, leaves tracking off, and it stays away', sn.cyNo === 1 && !(sn.cy && sn.cy.on) && !(await card(fop)));
+    await fop.reload(); await fop.waitForTimeout(4300);
+    ok('after a reload too, with no question', !(await card(fop)) && !(await modal(fop)));
     await fo.c.close();
-    const ma = await openC({ sex: 'm' });
-    ok('a phone already set to Male is not asked', (await sheetT(ma.page)) === '');
+    const ma = await openC({ sex: 'm', cyAsk: 1 });
+    ok('a phone already set to Male is asked again as well', !!(await modal(ma.page)));
     await ma.c.close();
+  }
+  /* ── A DAY ON THE CALENDAR TAKES A FREEZE: pressing an untrained day the freeze sheet would offer shows Use a freeze with how many are ready; a trained day, a day too far back and a day with none ready do not ── */
+  {
+    const wo = ['2026-11-03', '2026-11-05', '2026-11-07', '2026-12-08', '2026-12-16'].map((d, i) => ({ id: 'w' + i, d, n: 'Push', x: [{ id: 'bench', sets: [{ w: 60, r: 8 }] }], s: 0, e: 0 }));
+    const openF = async (extra) => {
+      const c = await browser.newContext(PHONE);
+      await c.addInitScript(freeze('2026-12-17T10:00:00'));
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo }, extra || {})))}); } catch (e) {}`);
+      const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1500);
+      await page.click('button[data-v="cal"]'); await page.waitForTimeout(700);
+      return { c, page };
+    };
+    const day = async (pg, lab) => { await pg.locator('button[aria-label*="' + lab + '"]').first().click(); await pg.waitForTimeout(600); const b = await pg.$('#lfFzDay'); const t = b ? (await b.textContent()).trim() : ''; await pg.keyboard.press('Escape'); await pg.waitForTimeout(400); return t; };
+    const a1 = await openF(), ap = a1.page;
+    const t15 = await day(ap, ' 15 Dec'), t16 = await day(ap, ' 16 Dec'), t01 = await day(ap, ' 1 Dec');
+    ok('an untrained day this week offers Use a freeze with the count ready; a trained day and a day past the last fourteen do not', /Use a freeze/.test(t15) && /1 ready/.test(t15) && t16 === '' && t01 === '', [t15, t16, t01]);
+    await ap.locator('button[aria-label*=" 15 Dec"]').first().click(); await ap.waitForTimeout(600);
+    await ap.click('#lfFzDay'); await ap.waitForTimeout(800);
+    const st1 = await ap.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).fz);
+    const lab = await ap.locator('button[aria-label*=" 15 Dec"]').first().getAttribute('aria-label');
+    ok('pressing it freezes that day, and the calendar marks it', JSON.stringify(st1) === '["2026-12-15"]' && /streak freeze/.test(lab), [st1, lab]);
+    ok('with none left another day no longer offers one', (await day(ap, ' 14 Dec')) === '');
+    await a1.c.close();
+    const a2 = await openF({ wo: wo.concat(['2026-12-09', '2026-12-10'].map((d, i) => ({ id: 'v' + i, d, n: 'Pull', x: [{ id: 'row', sets: [{ w: 50, r: 8 }] }], s: 0, e: 0 }))) });
+    ok('a week that already met its goal offers no freeze', (await day(a2.page, ' 12 Dec')) === '' && /Use a freeze/.test(await day(a2.page, ' 15 Dec')));
+    await a2.c.close();
   }
   /* ── FOOD IS A FLAME BESIDE START: shut it is a round mark that leaves Start the row, the first press grows the word, the second opens FUEL2 ── */
   {
