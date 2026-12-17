@@ -767,6 +767,30 @@ const kv = () => {
     ok('fuelfr: turning friends off takes the record and who added you away', q.status === 200 && !env.SCHED.m.has('fuelfr:' + A) && !env.SCHED.m.has('fuelff:' + A));
   }
 
+  /* LIFT FRIENDS REACH FUEL2: Lift sends its own friend code and its
+     friends' codes with the pairing record; FUEL2 proves which Lift account
+     it is with the pairing code, and a list of Lift codes comes back as the
+     FUEL2 codes of those who have it. A claim with no pairing is dropped. */
+  {
+    env = { SCHED: kv() };
+    const PC = 'P2Q3R4S5', PK = 'c'.repeat(32), LME = 'L2M3N4P5', LFR = 'F2G3H4J5', LX = 'X2Y3Z4W5';
+    const FA = 'A2B3C4D5', FAK = 'd'.repeat(32), FB = 'B2C3D4E5', FBK = 'e'.repeat(32);
+    let q = await hit('PUT', '/v1/fuel/' + PC, { key: PK, body: { days: {}, me: LME, fr: [LFR, LX, LME, 'nope', LFR] } });
+    let g = await (await hit('GET', '/v1/fuel/' + PC)).json();
+    ok('fuel: the pairing carries your Lift code and your friends codes, cleaned', q.status === 200 && g.me === LME && JSON.stringify(g.fr) === JSON.stringify([LFR, LX]), g);
+    await hit('PUT', '/v1/fuelfr/' + FA, { key: FAK, body: { n: 'Friend', pc: PC } });
+    ok('fuelfr: a pairing code ties the FUEL2 record to its Lift account', env.SCHED.m.get('fuellc:' + LME) === FA && JSON.parse(env.SCHED.m.get('fuelfr:' + FA)).lc === LME);
+    await hit('PUT', '/v1/fuelfr/' + FB, { key: FBK, body: { n: 'Spoof', pc: 'Q2Q2Q2Q2' } });
+    ok('fuelfr: a pairing code that names nobody ties nothing', !JSON.parse(env.SCHED.m.get('fuelfr:' + FB)).lc && env.SCHED.m.get('fuellc:' + LME) === FA);
+    q = await hit('POST', '/v1/fuellc', { body: { l: [LME, LX, 'bad'] } });
+    g = await q.json();
+    ok('fuellc: Lift codes come back as the FUEL2 codes of those who have it, nothing more', q.status === 200 && JSON.stringify(g.m) === JSON.stringify({ [LME]: FA }), g);
+    q = await hit('POST', '/v1/fuellc', { body: { l: 'x' } });
+    ok('fuellc: a list that is not one is refused', q.status === 400, q.status);
+    await hit('DELETE', '/v1/fuelfr/' + FA, { key: FAK });
+    ok('fuelfr: turning friends off takes the Lift link with it', !env.SCHED.m.has('fuellc:' + LME));
+  }
+
   console.log('\n  ' + pass + ' passed, ' + fail + ' failed\n');
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

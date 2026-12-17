@@ -10519,7 +10519,10 @@ function fuBody() {
   });
   var bw = null;
   (S.bw || []).forEach(function (b) { if (!bw || b.d >= bw.d) bw = { d: b.d, kg: +b.kg }; });
-  return { days: days, bw: bw };
+  /* your Lift friends as codes, so FUEL2 can offer to add the ones who use it too */
+  var me = typeof FRS !== 'undefined' && FRS.on ? FRS.code : '';
+  var fr = me ? FRS.list.filter(function (f) { return !f.gone; }).map(function (f) { return f.c; }) : [];
+  return { days: days, bw: bw, me: me, fr: fr };
 }
 var fuT = null;
 function fuQueue() { if (!FU.on) return; clearTimeout(fuT); fuT = setTimeout(fuPush, 400); }
@@ -10535,7 +10538,7 @@ function lfFuelSheet() {
   var b = el('<div class="lf-fuel"></div>'), sh;
   if (!FU.on) {
     /* THE MOMENT OF CONSENT, said in full once, here: nothing from this phone has left it for this before */
-    b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">FUEL2 is the food tracker. Connecting lets it add your training to your daily calorie target.</p>'));
+    b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Fuel is the food tracker. Connecting lets it add your training to your daily calorie target.</p>'));
     b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Lift then sends our server a summary whenever your workouts change: for each day, how many workouts, how many minutes and how many sets, and your latest bodyweight. No exercise names, weights or notes. Disconnect here and the summary is deleted.</p>'));
     var no = el('<button type="button" class="lf-btn">Not now</button>'), go = el('<button type="button" class="lf-btn is-log" id="lfFuelGo">Connect</button>');
     no.addEventListener('click', function () { sh.close(); });
@@ -10547,10 +10550,10 @@ function lfFuelSheet() {
         fuSave(); sh.close(true); lfRender(); lfFuelSheet();
       });
     });
-    sh = lfSheet({ title: 'Connect FUEL2', body: b, foot: [no, go], key: 'fuel' });
+    sh = lfSheet({ title: 'Connect Fuel', body: b, foot: [no, go], key: 'fuel' });
     return;
   }
-  b.appendChild(el('<p style="margin:0 0 6px;color:var(--dim)">In FUEL2, open You, press Connect Lift and type this code.</p>'));
+  b.appendChild(el('<p style="margin:0 0 6px;color:var(--dim)">In Fuel, open You, press Connect Lift and type this code.</p>'));
   var code = el('<div class="lf-num" id="lfFuelCode" style="font-size:34px;font-weight:700;letter-spacing:.06em;text-align:center;margin:14px 0 6px"></div>');
   code.textContent = fuCodeShow(FU.code); b.appendChild(code);
   var when = el('<p class="lf-num" style="margin:0 0 6px;text-align:center;color:var(--dim);font-size:13px"></p>');
@@ -10559,13 +10562,13 @@ function lfFuelSheet() {
   var off = el('<button type="button" class="lf-btn" id="lfFuelOff">Disconnect</button>'), cp = el('<button type="button" class="lf-btn is-log">Copy code</button>');
   cp.addEventListener('click', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(FU.code).then(function () { lfToast('Code copied'); }, function () { lfToast('Could not copy'); }); });
   off.addEventListener('click', function () {
-    lfAsk('Disconnect FUEL2?', 'The summary on our server is deleted and FUEL2 stops adding your training to its target. Your workouts here are not touched.', 'Disconnect', function () {
+    lfAsk('Disconnect Fuel?', 'The summary on our server is deleted and Fuel stops adding your training to its target. Your workouts here are not touched.', 'Disconnect', function () {
       var was = FU;
       FU = { on: false, code: '', key: '', at: 0 }; fuSave(); sh.close(true); lfRender();
       fetch(FR_URL + '/v1/fuel/' + was.code, { method: 'DELETE', headers: { Authorization: 'Bearer ' + was.key } }).catch(function () {});
     });
   });
-  sh = lfSheet({ title: 'FUEL2', body: b, foot: [off, cp], key: 'fuel' });
+  sh = lfSheet({ title: 'Fuel', body: b, foot: [off, cp], key: 'fuel' });
 }
 
 function lfRenderYou() {
@@ -10626,7 +10629,7 @@ function lfRenderYou() {
   /* APPLE HEALTH IS ON THE LIST: one row, Connect until it is, then Insights, and the sheet it opens does the asking */
   if (LF_WGT && LF_WGT.healthReadAuth && lfCaps.health) menu.appendChild(lfRow('lfHealthRow', 'Apple Health', S.hkr ? 'Insights' : 'Connect', function (bd) { bd.appendChild(el('<span></span>')); }, lfHealthSheet));
   /* FUEL2, THE FOOD TRACKER: one row, Connect until it is, and the sheet it opens does the asking */
-  menu.appendChild(lfRow('lfFuelRow', 'FUEL2', FU.on ? 'Connected' : 'Connect', function () {}, lfFuelSheet));
+  menu.appendChild(lfRow('lfFuelRow', 'Fuel', FU.on ? 'Connected' : 'Connect', function () {}, lfFuelSheet));
   menu.appendChild(lfRow('lfRowFocus', 'Muscle targets', S.focus.length + ' muscles', function (bd) { bd.appendChild(lfFocusBody()); }, lfZonesSheet));
   if (S.sex === 'f') menu.appendChild(lfRow('lfRowCycle', 'Cycle tracking', lfCyOn() ? 'On' : 'Off', function (bd) { lfCyFill(bd); }));
   menu.appendChild(lfNkMark(lfAppearance(), lfNkCosCount()));
@@ -11083,7 +11086,7 @@ function lfFoodPill(c) {
   if (!c) return c;
   var go = $('#lfGo', c);
   var row = el('<div class="lf-gorow"></div>');
-  var f = el('<button type="button" class="lf-food" id="lfFood" aria-label="Log food in FUEL2">' + LF_FLAME + '<span>Food</span></button>');
+  var f = el('<button type="button" class="lf-food" id="lfFood" aria-label="Log food in Fuel">' + LF_FLAME + '<span>Food</span></button>');
   var shut = 0;
   /* the first press names it and the second opens it; a keyboard press
      (detail 0) has nothing to see grow, so it opens straight away */
