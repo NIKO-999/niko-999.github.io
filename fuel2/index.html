@@ -843,8 +843,7 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-stats b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
 .fr-stats small { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--dim); margin-top: 2px; white-space: nowrap; }
 .fr-yr { margin-top: 12px; padding: 12px 14px; }
-.fr-yrm { display: grid; grid-template-columns: 12px repeat(31, minmax(0, 1fr)); gap: 2.5px; align-items: center; }
-.fr-yrm b { font-size: 9.5px; font-weight: 700; color: var(--quiet); text-align: left; }
+.fr-yrm { display: grid; grid-template-columns: repeat(31, minmax(0, 1fr)); gap: 2.5px; align-items: center; }
 .fr-yrm i { display: block; aspect-ratio: 1; border-radius: 2.5px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .fr-yrm i.on { background: var(--c); box-shadow: 0 0 5px color-mix(in srgb, var(--c) 45%, transparent); }
 .fr-yrm i.x { background: none; }
@@ -3704,10 +3703,9 @@ function frYearEl(p) {
   var days = frYearDays(p.yr, p.at), t = today(), n = 0;
   var c = el('<div class="fu-card fr-yr" id="frYear"><div class="fr-mol"><span>Last year</span><span class="fu-num" id="frYrN"></span></div><div class="fr-yrm" aria-hidden="true"></div></div>');
   c.style.setProperty('--c', frCol(p.ac));
-  var html = '', MN = 'JFMAMJJASOND';
+  var html = '';
   for (var mi = 11; mi >= 0; mi--) {
     var first = new Date(t.getFullYear(), t.getMonth() - mi, 1), dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-    html += '<b>' + MN[first.getMonth()] + '</b>';
     for (var dd = 1; dd <= 31; dd++) {
       if (dd > dim) { html += '<i class="x"></i>'; continue; }
       var d = new Date(first.getFullYear(), first.getMonth(), dd);
