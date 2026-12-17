@@ -286,7 +286,7 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-sheet.is-swap > .fu-sh-bd, .fu-sheet.is-swap > .fu-sh-hd, .fu-sheet.is-swap > .fu-sh-ft { animation: fu-swapin .22s ease both; }
 @keyframes fu-swapin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fu-sheet.is-swap > * { animation: none; } }
-.fu-sheet { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); max-height: calc(100% - var(--safe-t) - 24px - var(--kb, 0px)); background: var(--sheet); border-radius: 28px 28px 0 0; z-index: 51; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .34s var(--ease), bottom var(--kbt, .25s) var(--kbe), max-height var(--kbt, .25s) var(--kbe); max-width: 640px; margin: 0 auto; }
+.fu-sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: calc(100% - var(--safe-t) - 24px - var(--kb, 0px)); background: var(--sheet); border-radius: 28px 28px 0 0; z-index: 51; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .34s var(--ease); max-width: 640px; margin: 0 auto; }
 .fu-sheet.is-full { height: calc(100% - var(--safe-t) - 24px - var(--kb, 0px)); }
 /* THE SHEET RIDES THE KEYBOARD. iOS used to resize the app once the
    keyboard had FINISHED sliding up, so for a beat the keys covered the
@@ -297,7 +297,11 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 :root { --kbe: cubic-bezier(.2, .8, .2, 1); }
 :root.kb-up .fu-sh-ft { padding-bottom: 10px; }
 :root.kb-up .fu-sh-bd { padding-bottom: 12px; }
-.fu-sheet.is-up { transform: none; }
+.fu-sheet.is-up { transform: translateY(calc(-1 * var(--kb, 0px))); }
+/* riding the keyboard is a slide, never a change to the sheet's box: a
+   transform runs on the phone's compositor, where animating bottom and
+   max-height redid the page's layout every frame of the rise */
+:root.kb-move .fu-sheet.is-up { transition: transform var(--kbt, .25s) var(--kbe); }
 .fu-grab { width: 36px; height: 5px; border-radius: 3px; background: var(--card3); margin: 8px auto 0; flex: none; }
 .fu-sh-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 18px 6px; flex: none; }
 .fu-sh-hd h2 { font-size: 17px; font-weight: 700; line-height: 1.2; min-width: 0; }
@@ -1119,9 +1123,11 @@ function fuNat(name) {
   try { if (typeof C.registerPlugin === 'function') return C.registerPlugin(name); } catch (e) {}
   return null;
 }
+var fuKbT = 0;
 function fuKb(h, dur) {
   var r = document.documentElement;
   r.style.setProperty('--kbt', (dur || 250) + 'ms');
+  r.classList.add('kb-move'); clearTimeout(fuKbT); fuKbT = setTimeout(function () { r.classList.remove('kb-move'); }, (dur || 250) + 40);
   r.style.setProperty('--kb', Math.max(0, Math.round(h)) + 'px');
   r.classList.toggle('kb-up', h > 0);
   setTimeout(fuKeepInView, (dur || 250) + 20);
