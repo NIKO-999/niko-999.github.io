@@ -697,11 +697,12 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-win { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
 .fr-win .fr-crown { width: 18px; height: 18px; }
 .fr-crown { width: 15px; height: 15px; color: #e8b04b; fill: color-mix(in srgb, #e8b04b 30%, transparent); vertical-align: -2px; margin-left: 6px; }
-.fr-msb { display: inline-flex; align-items: center; gap: 2px; margin-left: 8px; font-size: 12px; font-weight: 700; color: var(--log-ink); vertical-align: 1px; }
-.fr-msb .fu-ic { width: 13px; height: 13px; }
-.fr-news { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
-.fr-nwi { display: flex; color: var(--log-ink); }
-.fr-nwi .fu-ic { width: 18px; height: 18px; }
+.fr-msb { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 2px 6px 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--log-ink); vertical-align: 2px; letter-spacing: 0; }
+.fr-msb .fu-ic { width: 13px; height: 13px; display: block; }
+.fr-msb[data-rar] { color: color-mix(in srgb, var(--rc) 55%, #fff); background: color-mix(in srgb, var(--rc) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rc) 45%, transparent), 0 0 10px color-mix(in srgb, var(--rc) 25%, transparent); }
+.fr-msb[data-rar] > span { color: var(--rc); }
+.fr-msb[data-myth] { color: #fff; background: linear-gradient(90deg, color-mix(in srgb, var(--m1) 30%, transparent), color-mix(in srgb, var(--m2) 30%, transparent), color-mix(in srgb, var(--m3) 30%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m1) 55%, transparent), 0 0 12px color-mix(in srgb, var(--m2) 40%, transparent); }
+.fr-msb[data-myth] > span { color: var(--m3); }
 .fr-duo { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); }
 .fr-duo .fu-ic { width: 15px; height: 15px; color: var(--log-ink); flex: none; }
 .fr-lg { background: color-mix(in srgb, var(--log) 22%, var(--card)); color: var(--log-ink); }
@@ -1737,7 +1738,7 @@ function fuStreakCard(k) {
   $('.fu-stt b', c).textContent = hit + ' / 7';
   $('.fu-stt i', c).textContent = hasT ? 'on target' : 'days logged';
   var tag = st >= 1 ? st + '-day streak' : best >= 2 ? 'Best ' + best + ' days' : '';
-  if (tag) { var t = el('<span class="fu-sttag">' + (st >= 1 ? IC.flame : '') + '<b class="fu-num"></b></span>'); $('b', t).textContent = tag; $('.fu-sth', c).appendChild(t); }
+  if (tag) { var t = el('<span class="fu-sttag"><b class="fu-num"></b>' + (st >= 1 ? IC.flame : '') + '</span>'); $('b', t).textContent = tag; $('.fu-sth', c).appendChild(t); }
   days.forEach(function (d, j) {
     var x = el('<span><i></i>' + 'MTWTFSS'[j] + '</span>');
     if (d[1]) { x.classList.add('is-on'); var run = 1; while (run < 7 && fuOnTarget(ymd(addDays(parseYmd(d[0]), -run)))) run++; x.style.setProperty('--l', ((run - 1) / 6).toFixed(2)); }
@@ -3430,8 +3431,7 @@ function frLoad() {
   var on = o.on === true && FR_RE.test(o.code || '') && /^[0-9a-f]{32}$/.test(o.key || '');
   return { on: on, code: on ? o.code : '', key: on ? o.key : '', name: typeof o.name === 'string' ? o.name.slice(0, 24) : '',
     list: codes(o.list, 50), gone: codes(o.gone, 200), sh: Array.isArray(o.sh) ? o.sh.filter(function (s) { return typeof s === 'string'; }).slice(0, 12) : [],
-    cache: o.cache && typeof o.cache === 'object' && !Array.isArray(o.cache) ? o.cache : {},
-    ms: o.ms && typeof o.ms === 'object' && !Array.isArray(o.ms) ? o.ms : {}, sc: Number.isInteger(o.sc) && o.sc > 0 ? o.sc : 0 };
+    cache: o.cache && typeof o.cache === 'object' && !Array.isArray(o.cache) ? o.cache : {}, sc: Number.isInteger(o.sc) && o.sc > 0 ? o.sc : 0 };
 }
 var FRS = frLoad(), frPushT = 0, frLast = '', frBusy = false;
 function frSave() { try { localStorage.setItem(FRK, JSON.stringify(FRS)); } catch (e) {} }
@@ -3507,7 +3507,7 @@ function frTurnOff() {
   var code = FRS.code;
   return frApi('DELETE', '/v1/fuelfr/' + code).then(function (r) { return r.ok; }).catch(function () { return false; }).then(function (ok) {
     if (!ok) return false;
-    FRS = { on: false, code: '', key: '', name: FRS.name, list: [], gone: [], sh: [], cache: {}, ms: {}, sc: FRS.sc }; frSave(); return true;
+    FRS = { on: false, code: '', key: '', name: FRS.name, list: [], gone: [], sh: [], cache: {}, sc: FRS.sc }; frSave(); return true;
   });
 }
 /* a friend's colour: their hue at this page's lightness, or the cream */
@@ -3582,14 +3582,6 @@ function fuRenderFr() {
   root.appendChild(hd);
   $('#frAdd', hd).addEventListener('click', frAddSheet);
   var ps = frPeople();
-  /* NEWS, once: a friend who has just reached a streak milestone */
-  var news = ps.filter(function (p) { return !p.me && frMs(p.st) > (+FRS.ms[p.code] || 0); });
-  if (news.length) {
-    var nw = el('<div class="fu-card fr-news" id="frNews"><span class="fr-nwi">' + IC.flame + '</span><span class="fr-nwt"></span></div>');
-    $('.fr-nwt', nw).textContent = news.map(function (p) { return p.n + ' hit a ' + frMs(p.st) + '-day streak'; }).join(' · ');
-    root.appendChild(nw);
-    news.forEach(function (p) { FRS.ms[p.code] = frMs(p.st); }); frSave();
-  }
   var wins = frWins(ps), winSet = wins.last.map(function (p) { return p.me ? 'me' : p.code; });
   var card = el('<div class="fu-card fr-card" id="frBoard"><div class="fr-top"><span>This week</span><span>days on target</span></div><div class="fr-rw"></div></div>');
   if (wins.last.length && ps.length > 1) {
@@ -3612,7 +3604,9 @@ function fuRenderFr() {
        rather than the streak a second time */
     if (!p.me) $('small', r).textContent = frMs(p.st) ? frLine({ st: 0, w: p.w, logged: p.logged }) : frLine(p); else $('small', r).remove();
     if (winSet.indexOf(p.me ? 'me' : p.code) >= 0) $('b', r).insertAdjacentHTML('beforeend', IC_CROWN);
-    var mst = frMs(p.st); if (mst) { var bd = el('<span class="fr-msb fu-num"></span>'); bd.innerHTML = IC.flame + mst; bd.setAttribute('aria-label', mst + '-day streak'); $('b', r).appendChild(bd); }
+    /* THE STREAK ON THE BOARD: the mark it has reached, in that mark's rarity */
+    var mst = fuStreakMark(p.st) || frMs(p.st);
+    if (mst) { var bd = el('<span class="fr-msb fu-num"></span>'); bd.appendChild(document.createTextNode(String(p.st))); var fl = el('<span></span>'); fl.innerHTML = IC.flame; bd.appendChild(fl); fuRarTag(bd, mst); bd.setAttribute('aria-label', p.st + '-day streak'); $('b', r).appendChild(bd); }
     $('.fr-sc', r).textContent = p.score + '/7';
     r.appendChild(el(frStrip(p)));
     r.setAttribute('aria-label', (p.me ? 'You' : p.n) + ', ' + p.score + ' of 7 days on target this week, ' + frLine(p));
