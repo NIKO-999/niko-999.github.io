@@ -32,7 +32,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
 (async () => {
   const browser = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox'] });
   /* THE APP STARTS ON LIGHT NOW and every figure in this file was measured on the dark face, so a context starts on dark unless it says freshMode: the one place that asks what a phone with nothing stored gets. Seeded only when ABSENT, so a context that stores a choice of its own keeps it. */
-  { const nc = browser.newContext.bind(browser); browser.newContext = async (o) => { o = Object.assign({}, o); const fresh = o.freshMode; delete o.freshMode; const c = await nc(o); if (!fresh) await c.addInitScript(`try { if (!localStorage.getItem('lift.mode.v1')) localStorage.setItem('lift.mode.v1', 'dark'); } catch (e) {}`); return c; }; }
+  { const nc = browser.newContext.bind(browser); browser.newContext = async (o) => { o = Object.assign({}, o); const fresh = o.freshMode; delete o.freshMode; const c = await nc(o); await c.addInitScript('window.__lfNoCyAsk = 1;'); if (!fresh) await c.addInitScript(`try { if (!localStorage.getItem('lift.mode.v1')) localStorage.setItem('lift.mode.v1', 'dark'); } catch (e) {}`); return c; }; }
   const errors = [];
 
   async function open(seed, at, ctxo) {
@@ -66,6 +66,94 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
   const sumOf = (ds, names) => rowsOf(ds).filter((r) => names.indexOf(r.n) >= 0).reduce((a, r) => a + r.sets, 0);
   const notes = (ds) => rowsOf(ds).filter((r) => r.fit);
 
+  /* ── AN EPIC OR RARER BADGE DROPS ONTO THE FINISH IN PLACE OF THE CONFETTI: it lands, bursts once in its tier colour, keeps turning, names the rest it came with, and is not announced again when the summary closes ── */
+  {
+    const hk = 'window.__ut={get S(){return S},get act(){return act},lfStart:lfStart,lfAddEx:lfAddEx,lfFinish:lfFinish,EXERCISES:EXERCISES};';
+    const openU = async (at, ctxo) => {
+      const c = await browser.newContext(Object.assign({}, PHONE, ctxo || {}));
+      await c.addInitScript(freeze(at));
+      await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1;`);
+      await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+      await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + hk + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      await page.goto(`${BASE}/lift/`); await page.waitForTimeout(700);
+      await page.evaluate(() => { const T = window.__ut; T.lfStart(null); T.lfAddEx(T.EXERCISES[0].id); T.act.x.forEach((e) => e.sets.forEach((q) => { q.w = 50; q.r = 8; q.ok = 1; })); T.lfFinish(); });
+      return { c, page };
+    };
+    const u = await openU('2026-06-01T03:30:00'), up = u.page;
+    await up.waitForTimeout(900);
+    const q = await up.evaluate(() => { const v = document.querySelector('.lf-ul'); return v ? { r: [...v.classList].indexOf('is-h') >= 0, q: !!v.querySelector('.lf-ul-q'), k: v.querySelector('.lf-ul-k span').textContent, n: v.querySelector('.lf-ul-n').textContent } : null; });
+    ok('a workout started at half past three ends on the Hidden badge dropping in, a locked ? first, named Witching Hour', !!q && q.r && q.q && q.k === 'Hidden' && q.n === 'Witching Hour', q);
+    await up.waitForTimeout(2200);
+    const t1 = await up.evaluate(() => { const v = document.querySelector('.lf-ul'), m = v && v.querySelector('.lf-ul-md'); return v ? { conf: window.lfCels || 0, sum: !!document.querySelector('.lf-sheet'), src: !!m.querySelector('img').getAttribute('src'), op: +getComputedStyle(m).opacity, tf: getComputedStyle(m).transform, also: v.querySelector('.lf-ul-also').hidden ? '' : v.querySelector('.lf-ul-also').textContent, c: getComputedStyle(v).getPropertyValue('--c').trim(), ok: document.activeElement === v } : null; });
+    await up.waitForTimeout(1200);
+    const t2 = await up.evaluate(() => getComputedStyle(document.querySelector('.lf-ul-md')).transform);
+    ok('no confetti fires; the summary waits behind it, the badge is drawn and has landed in the Hidden colour', !!t1 && t1.conf === 0 && t1.sum && t1.src && t1.op === 1 && t1.c === '#d946ef', t1);
+    ok('after landing it keeps slowly turning', t1 && t1.tf !== 'none' && t2 !== t1.tf, [t1 && t1.tf, t2]);
+    ok('the common badge it came with is named under it, and the card itself takes the focus, so no button wears a ring', t1 && /First workout/.test(t1.also) && t1.ok === true, t1);
+    await up.click('.lf-ul-ok'); await up.waitForTimeout(500);
+    const after = await up.evaluate(() => ({ gone: !document.querySelector('.lf-ul'), seen: !!(window.__ut.S.bseen || {}).witching && !!(window.__ut.S.bseen || {}).first, tags: [...document.querySelectorAll('#lfFinBg .lf-tag')].map((x) => x.textContent) }));
+    ok('Nice puts it away, marks both seen, and the summary still lists them', after.gone && after.seen && after.tags.indexOf('Witching Hour') >= 0, after);
+    await up.locator('#lfFinDone').click(); await up.waitForTimeout(1400);
+    ok('and closing the summary does not announce them a second time', await up.evaluate(() => !document.querySelector('.lf-cv')));
+    await u.c.close();
+    /* a workout that earns only a common badge keeps the confetti and no drop-in */
+    const cm = await openU('2026-06-01T09:00:00'), cp = cm.page;
+    await cp.waitForTimeout(1200);
+    ok('a common badge keeps the confetti, with no drop-in', await cp.evaluate(() => (window.lfCels || 0) > 0 && !document.querySelector('.lf-ul')));
+    await cm.c.close();
+    /* reduced motion: it fades in and stands still */
+    const rm = await openU('2026-06-01T03:30:00', { reducedMotion: 'reduce' }), rp = rm.page;
+    await rp.waitForTimeout(1500);
+    const rr = await rp.evaluate(() => { const m = document.querySelector('.lf-ul-md'), qq = document.querySelector('.lf-ul-q'); return m ? { op: +getComputedStyle(m).opacity, an: getComputedStyle(m).animationName, q: qq ? getComputedStyle(qq).animationName : '' } : null; });
+    ok('under Reduce Motion the badge fades in and does not turn', !!rr && rr.op === 1 && !/idle/.test(rr.an) && rr.q === 'none', rr);
+    await rm.c.close();
+  }
+  /* ── THE CYCLE QUESTION COMES UP ONCE ON EVERY PHONE: female, male or skip; female goes on to what cycle tracking does, with Turn on right there; asked once and never again ── */
+  {
+    const openC = async (seed) => {
+      const c = await browser.newContext(PHONE);
+      await c.addInitScript(freeze('2026-10-30T18:00:00'));
+      await c.addInitScript(`window.__lfNoCyAsk = 0; window.__lfNoIntro = 1; window.__lfNoXmas = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }, seed || {})))}); } catch (e) {}`);
+      await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto(`${BASE}/lift/`); await page.waitForTimeout(4300);
+      return { c, page };
+    };
+    const st = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
+    const sheetT = (p) => p.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.lf-cya')].pop(); return s ? s.querySelector('h2').textContent : ''; });
+    const f = await openC(), fp = f.page;
+    const q1 = await fp.evaluate(() => { const s = document.querySelector('.lf-sheet.lf-cya'); return s ? { t: s.querySelector('h2').textContent, b: [...s.querySelectorAll('.lf-cya-q button')].map((b) => [b.textContent, Math.round(b.getBoundingClientRect().height)]) } : null; });
+    ok('an existing phone is asked male or female a moment after opening, with Female, Male and Skip, each at least 44 high', !!q1 && q1.t === 'Are you male or female?' && q1.b.map((x) => x[0]).join() === 'Female,Male,Skip' && q1.b.every((x) => x[1] >= 44), q1);
+    await fp.click('.lf-cya-q [data-s="f"]'); await fp.waitForTimeout(800);
+    const q2 = await fp.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.lf-cya')].pop(); return s ? { t: s.querySelector('h2').textContent, li: s.querySelectorAll('.lf-cya-l li').length, on: !!s.querySelector('#lfCyOn'), no: !!s.querySelector('#lfCyNo'), date: !!s.querySelector('#lfCyStart') } : null; });
+    ok('Female goes straight on to what cycle tracking does, five things, with the last period, Turn on and Not now right there', !!q2 && q2.t === 'Track your cycle' && q2.li === 5 && q2.on && q2.no && q2.date, q2);
+    await fp.fill('#lfCyStart', '2026-10-20'); await fp.click('#lfCyOn'); await fp.waitForTimeout(700);
+    const s1 = await st(fp), gone = await sheetT(fp);
+    ok('Turn on switches it on there and then, keeps the period given, and the sheet goes', s1.sex === 'f' && s1.cyAsk === 1 && s1.cy && s1.cy.on === 1 && Object.keys(s1.cy.d).length === 5 && gone === '', { sex: s1.sex, ask: s1.cyAsk, cy: s1.cy, gone });
+    await fp.reload(); await fp.waitForTimeout(4300);
+    ok('and it is never asked again', (await sheetT(fp)) === '');
+    await f.c.close();
+    const m = await openC(), mp = m.page;
+    await mp.click('.lf-cya-q [data-s="m"]'); await mp.waitForTimeout(700);
+    const sm = await st(mp);
+    ok('Male is saved and nothing more is shown', sm.sex === 'm' && sm.cyAsk === 1 && (await sheetT(mp)) === '' && !sm.cy, { sex: sm.sex, t: await sheetT(mp) });
+    await m.c.close();
+    const k = await openC(), kp = k.page;
+    await kp.click('.lf-cya-q [data-s=""]'); await kp.waitForTimeout(700);
+    const sk = await st(kp);
+    ok('Skip saves nothing about you, only that it was asked', !('sex' in sk) && sk.cyAsk === 1 && (await sheetT(kp)) === '', sk.sex);
+    await k.c.close();
+    const fo = await openC({ sex: 'f' }), fop = fo.page;
+    ok('a phone already set to Female, with tracking off, skips the question and goes straight to Track your cycle', (await sheetT(fop)) === 'Track your cycle');
+    await fop.click('#lfCyNo'); await fop.waitForTimeout(600);
+    const sn = await st(fop);
+    ok('Not now leaves it off and is not asked again', sn.cyAsk === 1 && !(sn.cy && sn.cy.on) && (await sheetT(fop)) === '');
+    await fo.c.close();
+    const ma = await openC({ sex: 'm' });
+    ok('a phone already set to Male is not asked', (await sheetT(ma.page)) === '');
+    await ma.c.close();
+  }
   /* ── FOOD IS A FLAME BESIDE START: shut it is a round mark that leaves Start the row, the first press grows the word, the second opens FUEL2 ── */
   {
     const o = await open();
