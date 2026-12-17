@@ -158,6 +158,47 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
 
   /* ── by the gram, on everything ── */
   {
+    /* MYFITNESSPAL: its export zip, read on the phone. A meal a day comes in
+       as one entry of its totals, the weigh-ins as weigh-ins, the streak
+       carries over, and a second import replaces the first rather than
+       doubling it. The fixture is invented: this repository is public */
+    const zlib = require('zlib'), fs = require('fs'), os = require('os');
+    const zip = (files) => {
+      const parts = [], cen = []; let off = 0;
+      files.forEach(([name, text]) => {
+        const nb = Buffer.from(name), raw = Buffer.from(text), dz = zlib.deflateRawSync(raw);
+        const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(8, 8); lh.writeUInt32LE(dz.length, 18); lh.writeUInt32LE(raw.length, 22); lh.writeUInt16LE(nb.length, 26);
+        const ch = Buffer.alloc(46); ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6); ch.writeUInt16LE(8, 10); ch.writeUInt32LE(dz.length, 20); ch.writeUInt32LE(raw.length, 24); ch.writeUInt16LE(nb.length, 28); ch.writeUInt32LE(off, 42);
+        parts.push(lh, nb, dz); cen.push(ch, nb); off += 30 + nb.length + dz.length;
+      });
+      const cd = Buffer.concat(cen), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 8); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(off, 16);
+      return Buffer.concat(parts.concat([cd, e]));
+    };
+    const { c, page } = await ctx({ v: 1, tg: { goal: 'keep', own: { p: 150, c: 200, f: 60 } } });
+    const td = await today(page), day = (n) => page.evaluate((n) => ymd(addDays(today(), n)), n);
+    const rows = ['Date,Meal,Calories,Fat (g),Carbohydrates (g),Protein (g),Note'];
+    for (let i = 1; i <= 12; i++) { const d = await day(-i); rows.push(d + ',Breakfast,400,10,40,30,'); rows.push(d + ',"Dinner",700,20,60,50,"a, note"'); }
+    const f = path.join(os.tmpdir(), 'fuel2-mfp-test.zip');
+    fs.writeFileSync(f, zip([['Nutrition-Summary.csv', '\uFEFF' + rows.join('\r\n') + '\r\n'], ['Measurement-Summary.csv', 'Date,Weight\n' + (await day(-3)) + ',82.5\n'], ['Exercise-Summary.csv', 'Date,Exercise\n']]));
+    await page.evaluate((k) => { fuDayW(k).e.push({ id: 'mine1', m: 'l', fd: fuBaseFood(BASE[0]), sn: '100 g', sm: 1, q: 1, t: 1 }); fuSave(); }, await day(-2));
+    await page.evaluate(() => fuYouSheet('Your data', 'fuYouData', fuYouData)); await settle(page);
+    await page.setInputFiles('#fuMfpF', f); await page.waitForSelector('#fuMfpGo'); await settle(page);
+    ok('a MyFitnessPal export says what it holds before anything moves', /^12 days of food, .+, and 1 weigh-in\.$/.test(await txt(page, '#fuMfpN')), await txt(page, '#fuMfpN'));
+    await page.click('#fuMfpGo'); await settle(page);
+    const im = async () => page.evaluate((k2) => { const ks = Object.keys(S.log).sort(), mfp = ks.reduce((a, k) => a + S.log[k].e.filter((x) => /^mfp:/.test(x.id)).length, 0), e = S.log[ks[0]].e.find((x) => x.m === 'd');
+      return { days: ks.length, mfp, streak: fuStreak(), w: S.wlog[Object.keys(S.wlog)[0]], mine: S.log[k2].e.some((x) => x.id === 'mine1'), dinner: e ? [e.fd.per.p * e.q, e.fd.per.c * e.q, e.fd.per.f * e.q].join() : '' }; }, await day(-2));
+    const i1 = await im();
+    ok('each meal comes in as one entry of its totals, and the weigh-in as a weigh-in', i1.days === 12 && i1.mfp === 24 && i1.dinner === '50,60,20' && i1.w === 82.5, i1);
+    ok('the twelve days carry the streak over, and what you logged here stays', i1.streak === 12 && i1.mine, i1);
+    await page.evaluate(() => fuCloseAll()); await settle(page);
+    await page.evaluate(() => fuYouSheet('Your data', 'fuYouData', fuYouData)); await settle(page);
+    await page.setInputFiles('#fuMfpF', f); await page.waitForSelector('#fuMfpGo'); await settle(page);
+    await page.click('#fuMfpGo'); await settle(page);
+    const i2 = await im();
+    ok('importing the same export again replaces it rather than doubling it', i2.mfp === 24 && i2.mine, i2);
+    await c.close();
+  }
+  {
     /* YOUR DAY WITH THIS: under the log rows, what the day holds plus this
        food against the target, worded as what is left once it is in */
     const { c, page } = await ctx({ v: 1, tg: { goal: 'keep', own: { p: 150, c: 200, f: 60 } } });

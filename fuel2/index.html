@@ -2861,9 +2861,103 @@ function fuYouData(root) {
   });
   $('#fuRestore', bk).addEventListener('click', fuRestoreSheet);
   root.appendChild(bk);
+  /* MYFITNESSPAL: its export, read here, on the phone. Nothing about it is
+     sent anywhere, and the file never leaves the phone */
+  var mi = el('<div style="margin-top:10px"><button type="button" class="fu-btn" id="fuMfp">Import from MyFitnessPal</button><input type="file" id="fuMfpF" accept=".zip,.csv,application/zip,text/csv" hidden></div>');
+  $('#fuMfp', mi).addEventListener('click', function () { $('#fuMfpF', mi).click(); });
+  $('#fuMfpF', mi).addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (f) fuMfpRead(f); });
+  root.appendChild(mi);
   var off = el('<div class="fu-lr" style="margin-top:8px"><span>Food lookups online</span></div>');
   off.appendChild(fuSeg([['1', 'Allowed'], ['0', 'Off']], S.off ? '1' : '0', function (v) { S.off = v === '1'; fuSave(); }, 'fu-mini'));
   root.appendChild(off);
+}
+/* ── MYFITNESSPAL ──
+   Its export is a zip of CSVs, a row a meal a day with that meal's totals,
+   and a row a weigh-in. A meal comes in as one entry carrying those totals,
+   so every day is in the diary, the streak carries over, and the calendar
+   lights. Calories are worked out from the macros here as everywhere, so a
+   day can read a few off what MyFitnessPal printed. Reading again replaces
+   what the last read put in, and touches nothing you logged here. */
+function fuCsv(t) {
+  var rows = [], row = [], f = '', q = false;
+  for (var i = 0; i < t.length; i++) {
+    var ch = t[i];
+    if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(f); f = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(f); f = ''; if (row.length > 1 || row[0]) rows.push(row); row = []; }
+    else f += ch;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  if (!rows.length) return [];
+  var h = rows[0].map(function (x) { return x.replace(/^\uFEFF/, '').trim(); });
+  return rows.slice(1).map(function (r) { var o = {}; h.forEach(function (k, j) { o[k] = (r[j] || '').trim(); }); return o; });
+}
+/* a zip's files by name: stored, or deflated through the browser's own
+   decompressor, so nothing is added to the page to read one */
+function fuUnzip(buf) {
+  var v = new DataView(buf), u8 = new Uint8Array(buf), e = -1;
+  for (var i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) return Promise.reject(new Error('zip'));
+  var n = v.getUint16(e + 10, true), o = v.getUint32(e + 16, true), out = [];
+  for (var j = 0; j < n; j++) {
+    if (v.getUint32(o, true) !== 0x02014b50) break;
+    var meth = v.getUint16(o + 10, true), cs = v.getUint32(o + 20, true), nl = v.getUint16(o + 28, true), xl = v.getUint16(o + 30, true), cl = v.getUint16(o + 32, true), lo = v.getUint32(o + 42, true);
+    var name = new TextDecoder().decode(u8.subarray(o + 46, o + 46 + nl));
+    var ds = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true);
+    out.push({ name: name, meth: meth, data: u8.subarray(ds, ds + cs) });
+    o += 46 + nl + xl + cl;
+  }
+  return Promise.all(out.map(function (x) {
+    if (x.meth === 0) return Promise.resolve({ name: x.name, text: new TextDecoder().decode(x.data) });
+    if (x.meth !== 8 || typeof DecompressionStream === 'undefined') return Promise.resolve({ name: x.name, text: '' });
+    return new Response(new Blob([x.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(function (t) { return { name: x.name, text: t }; });
+  }));
+}
+function fuMfpParse(files) {
+  var meals = { breakfast: 'b', lunch: 'l', dinner: 'd', snacks: 's', snack: 's' }, food = [], wts = {};
+  files.forEach(function (f) {
+    var rows = fuCsv(f.text || ''); if (!rows.length) return;
+    if ('Meal' in rows[0] && 'Protein (g)' in rows[0]) rows.forEach(function (r) {
+      var d = r.Date, m = meals[(r.Meal || '').toLowerCase()], pp = +r['Protein (g)'] || 0, cc = +r['Carbohydrates (g)'] || 0, ff = +r['Fat (g)'] || 0;
+      if (/^\d{4}-\d\d-\d\d$/.test(d) && m && pp + cc + ff > 0) food.push({ d: d, m: m, p: pp, c: cc, f: ff });
+    });
+    else if ('Weight' in rows[0]) rows.forEach(function (r) { var w = +r.Weight; if (/^\d{4}-\d\d-\d\d$/.test(r.Date) && w >= 20 && w <= 400) wts[r.Date] = w; });
+  });
+  return { food: food, wts: wts };
+}
+function fuMfpRead(file) {
+  var nm = (file.name || '').toLowerCase();
+  var got = /\.csv$/.test(nm) ? file.text().then(function (t) { return [{ name: nm, text: t }]; }) : file.arrayBuffer().then(fuUnzip);
+  got.then(function (files) {
+    var r = fuMfpParse(files), days = {};
+    r.food.forEach(function (x) { days[x.d] = 1; });
+    var ks = Object.keys(days).sort(), nw = Object.keys(r.wts).length;
+    if (!ks.length && !nw) { fuToast('No MyFitnessPal days in that file'); return; }
+    fuMfpAsk(r, ks, nw);
+  }, function () { fuToast('That file could not be read'); });
+}
+function fuMfpAsk(r, ks, nw) {
+  var fmt = function (k) { return parseYmd(k).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+  var line = ks.length ? fmtN(ks.length) + (ks.length === 1 ? ' day' : ' days') + ' of food, ' + fmt(ks[0]) + ' to ' + fmt(ks[ks.length - 1]) : '';
+  if (nw) line += (line ? ', and ' : '') + nw + (nw === 1 ? ' weigh-in' : ' weigh-ins');
+  var b = el('<div><p class="fu-p" id="fuMfpN"></p><p class="fu-p" style="color:var(--dim);margin-top:8px">Each meal comes in as one entry with its totals. Anything you logged here stays as it is.</p></div>');
+  $('#fuMfpN', b).textContent = line + '.';
+  var go = el('<button type="button" class="fu-btn is-log" id="fuMfpGo">Import</button>');
+  var sh = fuSheet({ title: 'From MyFitnessPal', body: b, foot: [go], id: 'fuMfpSheet' });
+  go.addEventListener('click', function () {
+    var was = JSON.stringify(S), names = { b: 'Breakfast', l: 'Lunch', d: 'Dinner', s: 'Snacks' };
+    /* what an earlier import put in goes first, so a second read is not a second copy */
+    Object.keys(S.log).forEach(function (k) { var d = S.log[k]; d.e = d.e.filter(function (x) { return !/^mfp:/.test(x.id); }); fuTidy(k); });
+    r.food.forEach(function (x) {
+      var mx = Math.max(x.p, x.c, x.f), sm = mx > 900 ? Math.ceil(mx / 900) : 1;
+      var fd = fuCleanFood({ id: 'mfp-' + x.d + '-' + x.m, n: 'MyFitnessPal · ' + names[x.m], per: { g: 0, p: x.p / sm, c: x.c / sm, f: x.f / sm }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });
+      if (fd) fuDayW(x.d).e.push({ id: 'mfp:' + x.d + ':' + x.m, m: x.m, fd: fd, sn: '1 serving', sm: 1, q: sm, t: parseYmd(x.d).getTime() + 1 });
+    });
+    Object.keys(r.wts).forEach(function (k) { if (S.wlog[k] === undefined) S.wlog[k] = r1(r.wts[k]); });
+    fuWMemo = undefined; fuSaveNow(); sh.close(); fuRender();
+    fuToast('Imported ' + fmtN(ks.length) + (ks.length === 1 ? ' day' : ' days'), function () { S = fuClean(JSON.parse(was)); fuSaveNow(); fuRender(); });
+  });
 }
 function fuRestoreSheet() {
   var b = el('<div><p class="fu-p">Restoring replaces everything in FUEL2 on this phone with the backup: every day, your foods and your target.</p><textarea class="fu-in" id="fuRestTa" rows="6" style="font-weight:500;font-size:16px;resize:vertical" placeholder="Paste the backup here"></textarea></div>');
