@@ -202,6 +202,55 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('a week that already met its goal offers no freeze', (await day(a2.page, ' 12 Dec')) === '' && /Use a freeze/.test(await day(a2.page, ' 15 Dec')));
     await a2.c.close();
   }
+  /* ── PASTE A WORKOUT FOR TODAY: a session not in the program, read from pasted text, is today's workout all day, starts with its sets, and leaves the program where it was ── */
+  {
+    const c = await browser.newContext(PHONE);
+    await c.addInitScript(freeze('2026-12-17T10:00:00'));
+    await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul', cyQ: 1 }))}); } catch (e) {}`);
+    const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1500);
+    const was = (await page.textContent('#lfPick')).trim();
+    await page.click('#lfPick'); await page.waitForTimeout(600);
+    await page.locator('.lf-li', { hasText: 'Paste a workout' }).click(); await page.waitForTimeout(600);
+    await page.fill('#lfPaT', 'Arms & shoulders\nLateral raise 4x12\nCable curl 3x10-12\nRope pushdown 3x12');
+    await page.click('#lfPaGo'); await page.waitForTimeout(800);
+    const now = (await page.textContent('#lfPick')).trim();
+    ok('a pasted workout becomes today\u2019s, named from its first line, in place of the program day', was !== now && now === 'Arms & shoulders', [was, now]);
+    await page.reload(); await page.waitForTimeout(1500);
+    ok('and it is still today\u2019s after a reload', (await page.textContent('#lfPick')).trim() === 'Arms & shoulders');
+    await page.click('#lfGo'); await page.waitForTimeout(1000);
+    const a = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1') || 'null'));
+    ok('Start opens it with every exercise and the sets it was pasted with', !!a && a.rt === 'tdy' && a.x.map((e) => e.sets.length).join() === '4,3,3', a && a.x.map((e) => e.id + ':' + e.sets.length));
+    const st = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
+    ok('the program itself is untouched', st.prog === 'ul' && !(st.rt || []).some((r) => /Arms/.test(r.n)));
+    await c.close();
+    const c2 = await browser.newContext(PHONE);
+    await c2.addInitScript(freeze('2026-12-18T10:00:00'));
+    await c2.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul', cyQ: 1, tdy: { d: '2026-12-17', rt: { id: 'tdy', n: 'Arms & shoulders', ex: ['latraise'], tg: {} } }, pick: { d: '2026-12-17', id: 'tdy' } }))}); } catch (e) {}`);
+    const p2 = await c2.newPage(); await p2.goto(`${BASE}/lift/`); await p2.waitForTimeout(1500);
+    ok('the next day it is gone and the program is back', (await p2.textContent('#lfPick')).trim() !== 'Arms & shoulders');
+    await c2.close();
+  }
+  /* ── FOOD NEVER TAKES A ROW: on every state of the Today card it is the small flame beside the card's own button, and with no button it is a small pill at the right, never a bar across ── */
+  {
+    const base = { unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', cyQ: 1, wo: [] };
+    const w = (id) => ({ id, d: '2026-12-17', n: 'Biceps & shoulders', rt: 'p-thu', x: [{ id: 'curl', n: 'Curl', sets: [{ w: 20, r: 10 }] }], s: new Date('2026-12-17T08:00:00').getTime(), e: new Date('2026-12-17T09:00:00').getTime() });
+    const cases = [['a day with Start', base, '2026-12-17T10:00:00', 'lfGo'], ['a day trained once, beside Second session', Object.assign({}, base, { wo: [w('a')] }), '2026-12-17T10:00:00', 'lfAgain'],
+      ['a day trained twice, alone', Object.assign({}, base, { wo: [w('a'), w('b')] }), '2026-12-17T10:00:00', ''], ['a rest day, beside Train anyway', Object.assign({}, base, { rd: { '2026-12-17': 1 } }), '2026-12-17T10:00:00', 'lfGo'],
+      ['a choice day, beside Other workout', base, '2026-12-20T10:00:00', 'lfOther']];
+    const got = [];
+    for (const [lab, seed, at, partner] of cases) {
+      const c = await browser.newContext(PHONE);
+      await c.addInitScript(freeze(at));
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); } catch (e) {}`);
+      const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1500);
+      const r = await page.evaluate(() => { const f = document.querySelector('#lfFood'); if (!f) return null; const b = f.getBoundingClientRect(), row = f.parentNode; return { w: Math.round(b.width), p: [...row.children].filter((x) => x !== f).map((x) => x.id).join(), top: [...row.children].every((x) => Math.abs(x.getBoundingClientRect().top - b.top) < 2) }; });
+      got.push([lab, r]);
+      ok('Food on ' + lab + ' is a small mark, not a bar', !!r && r.w <= 90 && r.p === partner && r.top, r);
+      await c.close();
+    }
+  }
   /* ── FOOD IS A FLAME BESIDE START: shut it is a round mark that leaves Start the row, the first press grows the word, the second opens FUEL2 ── */
   {
     const o = await open();
