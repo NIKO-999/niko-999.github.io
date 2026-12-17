@@ -452,16 +452,6 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-fl span { font-size: 13px; color: var(--dim); }
 .fu-fl > div > b { font-size: 14px; font-weight: 700; white-space: nowrap; }
 .fu-fl em { grid-column: 2 / -1; font-style: normal; font-size: 11px; color: var(--dim); }
-.fu-fday { padding: 2px 14px; }
-.fu-fday > div { padding: 10px 0; border-top: 1px solid var(--line); }
-.fu-fday > div:first-child { border-top: 0; }
-.fu-fdl { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 7px; }
-.fu-fdl span { color: var(--dim); }
-.fu-fdl b { font-weight: 600; }
-.fu-fday .is-over .fu-fdl b { color: var(--dim); }
-.fu-fdt { position: relative; height: 4px; border-radius: 4px; background: var(--card2); overflow: hidden; }
-.fu-fdt u, .fu-fdt s { position: absolute; top: 0; bottom: 0; border-radius: 4px; text-decoration: none; }
-.fu-fdt u { left: 0; background: color-mix(in srgb, var(--ink) 36%, transparent); }
 .fu-big4 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 8px 2px 14px; }
 .fu-b4k b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
 .fu-b4k small { font-size: 14px; color: var(--dim); margin-left: 5px; }
@@ -471,6 +461,17 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-b4m b { font-size: 14px; font-weight: 700; }
 .fu-b4m small { font-size: 12px; color: var(--dim); }
 .fu-frows { padding: 2px 14px; }
+.fu-sh-hd.is-bar { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; padding: 4px 8px 6px; }
+.fu-sheet.is-page .fu-sh-hd.is-bar h2 { font-size: 17px; font-weight: 600; text-align: center; padding-top: 0; letter-spacing: 0; }
+.fu-hbk { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); }
+.fu-hbk svg { width: 24px; height: 24px; }
+.fu-hlog { min-height: 44px; justify-self: end; padding: 0 10px; color: var(--log-ink); font: inherit; font-size: 17px; font-weight: 700; }
+.fu-ftit { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin: 6px 0 2px; }
+.fu-mdw { margin-bottom: 12px; } .fu-mdw .fu-cap { margin-top: 14px; }
+.fu-mdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
+.fu-mday { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 64px; color: var(--dim); font: inherit; font-size: 12px; }
+.fu-mday b { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); color: var(--ink); font-size: 15px; font-weight: 600; }
+.fu-mday.is-on b { background: var(--ink); color: var(--bg); }
 .fu-frow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; border-top: 1px solid var(--line); font-size: 15px; }
 .fu-frow:first-child { border-top: 0; }
 .fu-frow > label { display: flex; align-items: center; gap: 8px; }
@@ -2229,6 +2230,8 @@ function fuFoodSheet(fd, o) {
      barcode and the per-100 g figures were a third line of small type
      repeating what the four figures below already say for the amount you
      are about to log; the barcode means nothing to read. */
+  /* THE FOOD'S NAME HEADS THE PAGE ITSELF; the bar above says what you are doing, Add food, with the way back on the left and Log on the right */
+  var ftit = el('<div class="fu-ftit" id="fuFoodName"></div>'); ftit.textContent = fd.n; b.appendChild(ftit);
   if (fd.br) { var by = el('<div class="fu-sub" id="fuFoodBy"></div>'); by.textContent = fd.br; b.appendChild(by); }
   /* A PAGE, NOT A SHEET: the food is the whole screen, as a scanned
      product is in the apps people know. The energy sits in a ring cut by
@@ -2245,18 +2248,6 @@ function fuFoodSheet(fd, o) {
      answers to one question, which is what made the sheet busy. */
   var rows = el('<div class="fu-list fu-frows"><label class="fu-frow"><span>Serving size</span><select class="fu-fv" id="fuSvs"></select></label><div class="fu-frow"><label for="fuQty" id="fuQtyL">Number of servings</label><span class="fu-fvw"><input class="fu-fv fu-num" type="text" inputmode="decimal" autocomplete="off" id="fuQty"><span class="fu-sub" id="fuQtyU"></span></span></div><label class="fu-frow"><span>Meal</span><select class="fu-fv" id="fuMealSel"></select></label></div>');
   b.appendChild(rows);
-  /* YOUR DAY WITH THIS, under what you are logging: grey is what the day
-     already holds, the colour is this food, and the words say what is
-     left once it is in. A food being changed is not counted twice */
-  var tg = fuTarget(k), was = fuSum(fuDayOf(k).e.filter(function (x) { return x !== ent; })), dayC = null;
-  if (tg) {
-    b.appendChild(el('<div class="fu-cap">Your day with this</div>'));
-    dayC = el('<div class="fu-list fu-fday fu-num" id="fuFoodDay"></div>');
-    [['k', 'Calories', 'log'], ['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
-      dayC.appendChild(el('<div data-d="' + m[0] + '"><div class="fu-fdl"><span>' + m[1] + '</span><b></b></div><div class="fu-fdt"><u></u><s style="background:var(--' + m[2] + ')"></s></div></div>'));
-    });
-    b.appendChild(dayC);
-  }
   var svs = $('#fuSvs', rows), qIn = $('#fuQty', rows), mSel = $('#fuMealSel', rows);
   MEALS.forEach(function (m) { var o = document.createElement('option'); o.value = m[0]; o.textContent = m[1]; mSel.appendChild(o); });
   mSel.value = meal;
@@ -2277,17 +2268,6 @@ function fuFoodSheet(fd, o) {
       at += sh2 * L;
       $('[data-s="' + 'pcf'[i] + '"]', big).textContent = tot > 0 ? Math.round(sh2 * 100) + '% of the energy' : '';
     });
-    if (dayC) {
-      var add = { k: kc(p, c, f), p: p, c: c, f: f };
-      ['k', 'p', 'c', 'f'].forEach(function (x) {
-        var r = $('[data-d="' + x + '"]', dayC), t = tg[x] || 0, e = was[x], left = t - e - add[x];
-        var a = t > 0 ? Math.min(1, e / t) * 100 : 0, w = t > 0 ? Math.min(100 - a, add[x] / t * 100) : 0;
-        $('u', r).style.width = a + '%'; $('s', r).style.left = a + '%'; $('s', r).style.width = w + '%';
-        var v = x === 'k' ? fuEFull(Math.abs(left)) : Math.round(Math.abs(left)) + ' g';
-        $('.fu-fdl b', r).textContent = left < 0 ? v + ' over' : v + ' left';
-        r.classList.toggle('is-over', left < 0);
-      });
-    }
     svs.value = String(si);
     $('#fuQtyL', rows).textContent = byW() ? (S.un.g === 'oz' ? 'Ounces' : 'Grams') : 'Number of servings';
     $('#fuQtyU', rows).textContent = byW() ? fuGU() : '';
@@ -2302,10 +2282,23 @@ function fuFoodSheet(fd, o) {
   });
   qIn.value = q;
   qIn.addEventListener('input', function () { var n = +this.value; q = n > 0 && n <= cap() ? n : q; paint(); });
-  var go = el('<button type="button" class="fu-btn is-log" id="fuFoodGo"></button>');
-  function paintGo() { go.textContent = (ent ? 'Save to ' : 'Add to ') + fuMealName(meal).toLowerCase(); }
+  var go = el('<button type="button" class="fu-hlog" id="fuFoodGo"></button>');
+  function paintGo() { go.textContent = ent ? 'Save' : 'Log'; go.setAttribute('aria-label', (ent ? 'Save to ' : 'Log to ') + fuMealName(meal).toLowerCase()); }
   paintGo();
-  var foot = [go];
+  /* ADD TO MULTIPLE DAYS: the day you opened this from and the six after it. The same food goes on each day you pick, as its own entry. Only when adding, since an entry being changed belongs to one day */
+  var days = [k];
+  if (!ent) {
+    var md = el('<div><div class="fu-cap">Add to multiple days</div><div class="fu-mdays" id="fuMDays"></div></div>'), mdr = $('.fu-mdays', md), d0 = parseYmd(k);
+    for (var di = 0; di < 7; di++) (function (dd) {
+      var dk = ymd(dd), bt = el('<button type="button" class="fu-mday"><span>' + dd.toLocaleDateString('en-AU', { weekday: 'short' }) + '</span><b>' + dd.getDate() + '</b></button>');
+      bt.dataset.k = dk;
+      function on() { var i = days.indexOf(dk) >= 0; bt.classList.toggle('is-on', i); bt.setAttribute('aria-pressed', i ? 'true' : 'false'); }
+      bt.addEventListener('click', function () { var i = days.indexOf(dk); if (i >= 0) { if (days.length > 1) days.splice(i, 1); } else days.push(dk); on(); if (navigator.vibrate) navigator.vibrate(6); });
+      on(); mdr.appendChild(bt);
+    })(addDays(d0, di));
+    b.appendChild(md); md.className = "fu-mdw";
+  }
+  var foot = [];
   if (ent) {
     var del = el('<button type="button" class="fu-btn is-bad" id="fuFoodDel" style="width:auto;padding:0 20px">Delete</button>');
     del.addEventListener('click', function () {
@@ -2318,15 +2311,17 @@ function fuFoodSheet(fd, o) {
   go.addEventListener('click', function () {
     if (!(q > 0)) { fuToast('Type how much you had'); return; }
     var x = { id: ent ? ent.id : fuId(), m: meal, fd: fd, sn: sv[si].n, sm: Math.round(mult() * 1e6) / 1e6, q: q, t: ent ? ent.t : Date.now() };
-    var d = fuDayW(k);
+    var d = fuDayW(k), put = [];
     if (ent) { var i = d.e.indexOf(ent); if (i >= 0) d.e[i] = x; else d.e.push(x); }
-    else d.e.push(x);
+    else days.forEach(function (dk, n) { var y = n ? Object.assign({}, x, { id: fuId() }) : x; fuDayW(dk).e.push(y); put.push([dk, y]); });
     fuRemember(fd); fuSave(); sh.close(); if (o.after) o.after(); fuRender();
-    if (!ent) fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase(), function () { var dd = fuDayW(k), i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(k); fuSave(); fuRender(); });
+    if (!ent) fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase() + (put.length > 1 ? ' on ' + put.length + ' days' : ''), function () { put.forEach(function (pr) { var dd = fuDayW(pr[0]), i2 = dd.e.indexOf(pr[1]); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(pr[0]); }); fuSave(); fuRender(); });
   });
   paint();
-  sh = fuSheet({ title: fd.n, body: b, foot: foot, id: 'fuFood', page: true });
-  $('h2', sh.el).id = 'fuFoodName';
+  sh = fuSheet({ title: ent ? 'Edit food' : 'Add food', body: b, foot: foot.length ? foot : null, id: 'fuFood', page: true });
+  var hd = $('.fu-sh-hd', sh.el), bk = el('<button type="button" class="fu-hbk" aria-label="Back">' + IC.left + '</button>');
+  bk.addEventListener('click', function () { sh.close(); });
+  hd.removeChild($('.fu-x', hd)); hd.insertBefore(bk, hd.firstChild); hd.appendChild(go); hd.classList.add('is-bar');
   return sh;
 }
 

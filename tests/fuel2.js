@@ -199,20 +199,6 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
   {
-    /* YOUR DAY WITH THIS: under the log rows, what the day holds plus this
-       food against the target, worded as what is left once it is in */
-    const { c, page } = await ctx({ v: 1, tg: { goal: 'keep', own: { p: 150, c: 200, f: 60 } } });
-    await page.evaluate(() => fuFoodSheet(fuBaseFood(BASE[0]), { meal: 'l', day: tk() })); await settle(page);
-    const d = async () => page.evaluate(() => { const s = document.querySelector('#fuFood'), rows = s.querySelector('.fu-frows'), day = s.querySelector('#fuFoodDay');
-      return { order: !!day && (rows.compareDocumentPosition(day) & 4) > 0, n: day ? day.children.length : 0, p: day ? day.querySelector('[data-d="p"] .fu-fdl b').textContent : '', w: day ? parseFloat(day.querySelector('[data-d="p"] s').style.width) : 0 }; });
-    const d1 = await d();
-    await page.fill('#fuQty', '2'); await page.waitForTimeout(80);
-    const d2 = await d();
-    ok('Your day with this sits under the log rows, a line each for energy and the three', d1.order && d1.n === 4 && / g left$/.test(d1.p), d1);
-    ok('and two servings take twice as much off what is left', d2.w > d1.w * 1.9 && parseInt(d2.p) < parseInt(d1.p), [d1, d2]);
-    await c.close();
-  }
-  {
     const { c, page } = await ctx();
     await page.click('[data-meal="d"] .fu-add'); await settle(page);
     {
