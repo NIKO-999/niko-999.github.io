@@ -713,7 +713,8 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-lgl { padding: 0 14px; }
 .fr-cards { display: flex; gap: 12px; overflow-x: auto; margin: 16px -18px 0; padding: 6px 18px 14px; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding: 0 18px; }
 .fr-cards::-webkit-scrollbar { display: none; }
-.fr-cd.is-one { width: auto; margin: 16px 0 0; }
+/* half size on a page: the card says the streak, the page says the rest; pressed, it comes up full size */
+.fr-cd.is-one { width: 354px; max-width: 200%; zoom: .5; margin: 32px auto 0; }
 .fr-cd.is-pick { outline: 2px solid var(--ink); outline-offset: 4px; }
 /* FROM EPIC UP THE CARD IS ALIVE: the light behind the number breathes,
    and a band of the rarity's light passes slowly through the card */
