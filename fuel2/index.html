@@ -554,6 +554,11 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-scan-top h2 { flex: 1; text-align: center; font-size: 16px; font-weight: 600; margin-right: 44px; }
 .fu-scan-msg { position: absolute; left: 16px; right: 16px; bottom: calc(var(--safe-b) + 86px); text-align: center; font-size: 14px; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
 .fu-scan-msg:empty { display: none; }
+.fu-scan-busy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 22px; background: rgba(20, 20, 23, .82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: 15px; font-weight: 600; z-index: 2; }
+.fu-scan.is-busy .fu-scan-busy { display: flex; }
+.fu-scan.is-busy video { filter: brightness(.6); transition: filter .2s; }
+.fu-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .25); border-top-color: #fff; animation: fu-spin .8s linear infinite; }
+@keyframes fu-spin { to { transform: rotate(360deg); } }
 .fu-scan-ft { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(var(--safe-b) + 12px); background: #141417; }
 .fu-scan-ft input { width: 100%; background: rgba(255,255,255,.06); color: #fff; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; padding: 0 14px; font-size: 16px; min-height: 46px; outline: none; }
 .fu-scan-ft input::placeholder { color: rgba(255,255,255,.5); }
@@ -2689,19 +2694,23 @@ function fuLookup(code) {
     return fd ? { fd: fd } : { none: true };
   });
 }
-/* A SCAN SAYS NOTHING WHILE IT LOOKS. The food simply arrives; a toast
-   reading out a thirteen-digit number was the app narrating itself. When
-   nothing matches, one small warning says so and offers the label. */
-function fuGotCode(code, meal, k) {
+/* A SCAN HOLDS STILL WHILE IT LOOKS: the scanner freezes on the frame it
+   read and says Scanning, and only then gives way to the food, so nothing
+   goes away and something else turns up a moment later. No number read
+   out. When nothing matches, one small warning says so and offers the
+   label. `after` puts the scanner away once the answer is up under it */
+function fuGotCode(code, meal, k, after) {
+  after = after || function () {};
   fuLookup(code).then(function (r) {
-    if (r.fd) { fuFoodSheet(r.fd, { meal: meal, day: k }); return; }
+    if (r.fd) { fuFoodSheet(r.fd, { meal: meal, day: k }); after(); return; }
     var b = el('<div class="fu-nomatch"><span class="fu-nmi" aria-hidden="true">' + IC.warn + '</span><h3>No match</h3><p></p></div>');
     $('p', b).textContent = r.away ? 'That product is not in our food database. Enter the macros from the label.' : 'Enter the macros from the label, and the next scan finds it.';
     var own = el('<button type="button" class="fu-btn is-log" id="fuNoneOwn">Enter macros</button>');
     var s = fuSheet({ title: '', body: b, foot: [own], id: 'fuNone' });
     s.el.setAttribute('aria-label', 'No match');
     own.addEventListener('click', function () { s.close(); fuOwnSheet(meal, k, code); });
-  }).catch(function () { fuToast('Could not reach the food database'); });
+    after();
+  }).catch(function () { after(); fuToast('Could not reach the food database'); });
 }
 
 /* ═══════════ THE BARCODE SCANNER ═══════════
@@ -2798,7 +2807,7 @@ var scanApi = null;
 function fuScan(meal, k) {
   k = k || fuDay; meal = meal || fuMealNow();
   if (scanApi) scanApi.close();
-  var ov = el('<div class="fu-scan" id="fuScan" role="dialog" aria-modal="true" aria-label="Scan a barcode"><video playsinline muted autoplay></video><div class="fu-ret" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="fu-scan-top"><button type="button" class="fu-x" aria-label="Back">' + IC.left + '</button><h2>Scan a barcode</h2></div><div class="fu-scan-msg" role="status"></div><form class="fu-scan-ft"><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" placeholder="Enter barcode number" aria-label="Barcode number" id="fuScanIn"><button type="submit">Look up</button></form></div>');
+  var ov = el('<div class="fu-scan" id="fuScan" role="dialog" aria-modal="true" aria-label="Scan a barcode"><video playsinline muted autoplay></video><div class="fu-ret" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="fu-scan-busy" role="status" aria-live="polite"><span class="fu-spin" aria-hidden="true"></span>Scanning…</div><div class="fu-scan-top"><button type="button" class="fu-x" aria-label="Back">' + IC.left + '</button><h2>Scan a barcode</h2></div><div class="fu-scan-msg" role="status"></div><form class="fu-scan-ft"><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" placeholder="Enter barcode number" aria-label="Barcode number" id="fuScanIn"><button type="submit">Look up</button></form></div>');
   document.body.appendChild(ov);
   var video = $('video', ov), msg = $('.fu-scan-msg', ov), stream = null, live = true, timer = null, last = null, cv = document.createElement('canvas');
   var det = null;
@@ -2806,9 +2815,11 @@ function fuScan(meal, k) {
   function done(code) {
     if (!live) return;
     if (code.length === 12) code = '0' + code;
-    api.close();
+    live = false; clearTimeout(timer);
+    try { video.pause(); } catch (e) {}
+    ov.classList.add('is-busy'); var inp = $('#fuScanIn', ov); if (inp) inp.blur();
     if (navigator.vibrate) navigator.vibrate(30);
-    fuGotCode(code, meal, k);
+    fuGotCode(code, meal, k, function () { api.close(); });
   }
   function tick() {
     if (!live) return;

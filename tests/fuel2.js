@@ -433,7 +433,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('Scan opens the scanner, with a field for the number under the bars', await page.locator('#fuScan').count() === 1 && await page.locator('#fuScanIn').count() === 1);
     await page.fill('#fuScanIn', '9300633812341'); await page.press('#fuScanIn', 'Enter');
     ok('a number with the wrong check digit is refused before anything is asked', /not a full barcode/.test(await txt(page, '.fu-scan-msg')) && offReq.length === 0);
-    await page.fill('#fuScanIn', '9300633812348'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
+    await page.fill('#fuScanIn', '9300633812348'); await page.press('#fuScanIn', 'Enter');
+    /* it holds still and says Scanning while it looks, rather than vanishing first */
+    const busy = await page.evaluate(() => { const o = document.querySelector('#fuScan'), b = o && o.querySelector('.fu-scan-busy'); return { up: !!o, busy: !!o && o.classList.contains('is-busy'), shown: !!b && getComputedStyle(b).display !== 'none', words: b ? b.textContent : '' }; });
+    ok('a code read holds the scanner on Scanning until the food is found', busy.up && busy.busy && busy.shown && /Scanning/.test(busy.words), busy);
+    await page.waitForTimeout(700);
     ok('the scanner is removed, not hidden', await page.locator('#fuScan').count() === 0);
     ok('an Australian barcode opens its product', /Natural yoghurt/.test(await txt(page, '#fuFoodName')) && offReq.some((u) => /product\/9300633812348/.test(u)));
     await page.keyboard.press('Escape'); await settle(page);
