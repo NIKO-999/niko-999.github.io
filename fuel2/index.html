@@ -3074,11 +3074,22 @@ function fuGotCode(code, meal, k, after) {
 
 /* ═══════════ THE BARCODE SCANNER ═══════════
    A phone's own BarcodeDetector where there is one (Android). Safari has
-   none, so Fuel reads the bars itself: a handful of lines across the
-   middle of each frame, each turned black and white against its own
+   none, so Fuel reads the bars itself: lines through the middle of each
+   frame AT EVERY ANGLE, each turned black and white against its own
    neighbourhood, measured into bars and spaces, and matched against the
    EAN-13, UPC-A and EAN-8 patterns. A code counts only once its check
-   digit is right AND two reads agree. No library and no CDN. */
+   digit is right AND two reads agree. No library and no CDN.
+
+   IT READS A CODE HELD ANY WAY ROUND. It read only side to side once, so a
+   packet had to be turned until its bars stood upright in the frame. The
+   bars are found first: every bar edge is a strong brightness step in one
+   direction, so the frame's edges are counted by direction and the
+   commonest direction is where the bars lie. Lines are read along it,
+   close together, and a sweep at fixed angles backs that up for a code
+   too small or too faint to win the count. A line crossing the bars a few
+   degrees off square stretches every bar and space by the same amount,
+   which the decoder never notices: it reads widths against their own
+   total. */
 var EAN_L = [[3, 2, 1, 1], [2, 2, 2, 1], [2, 1, 2, 2], [1, 4, 1, 1], [1, 1, 3, 2], [1, 2, 3, 1], [1, 1, 1, 4], [1, 3, 1, 2], [1, 2, 1, 3], [3, 1, 1, 2]];
 var EAN_PAR = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
 function fuEanCheck(s) {
@@ -3125,13 +3136,31 @@ function fuEanAt(r, i, eight) {
   return fuEanCheck(code) ? code : null;
 }
 /* one line of brightness to a code, or null */
+/* the darkest and brightest within W either side of every point, in one
+   pass each way rather than W looks per point: a frame reads a hundred
+   lines now, not eleven (van Herk / Gil-Werman, blocks of 2W+1) */
+function fuMinMax(lum, W) {
+  var n = lum.length, k = 2 * W + 1, m = n + k, i;
+  var pmn = new Float32Array(m), pmx = new Float32Array(m), smn = new Float32Array(m), smx = new Float32Array(m);
+  function at(j) { j -= W; return lum[j < 0 ? 0 : j >= n ? n - 1 : j]; }
+  for (i = 0; i < m; i++) { var v = at(i); if (i % k === 0) { pmn[i] = v; pmx[i] = v; } else { pmn[i] = Math.min(pmn[i - 1], v); pmx[i] = Math.max(pmx[i - 1], v); } }
+  for (i = m - 1; i >= 0; i--) { var u = at(i); if (i === m - 1 || (i + 1) % k === 0) { smn[i] = u; smx[i] = u; } else { smn[i] = Math.min(smn[i + 1], u); smx[i] = Math.max(smx[i + 1], u); } }
+  var lo = new Float32Array(n), hi = new Float32Array(n);
+  for (i = 0; i < n; i++) { lo[i] = Math.min(smn[i], pmn[i + k - 1]); hi[i] = Math.max(smx[i], pmx[i + k - 1]); }
+  return { lo: lo, hi: hi };
+}
+/* the neighbourhood is at least 32 either side: measured, a 2.7 px bar
+   read along a 720 px line went from four angles in thirty-six failing to
+   none when the window grew from 18 to 32, because a narrow window under
+   noise calls a speck of grain in the quiet zone a bar */
 function fuDecodeLine(lum) {
-  var n = lum.length, W = Math.max(12, Math.round(n / 40)), bits = new Uint8Array(n);
+  var n = lum.length; if (n < 60) return null;
+  var W = Math.max(32, Math.round(n / 40)), bits = new Uint8Array(n), mm = fuMinMax(lum, W), any = false;
   for (var x = 0; x < n; x++) {
-    var lo = 255, hi = 0, a = Math.max(0, x - W), z = Math.min(n - 1, x + W);
-    for (var y = a; y <= z; y++) { var v = lum[y]; if (v < lo) lo = v; if (v > hi) hi = v; }
-    bits[x] = hi - lo < 28 ? 0 : (lum[x] < (lo + hi) / 2 ? 1 : 0);
+    var lo = mm.lo[x], hi = mm.hi[x];
+    if (hi - lo < 28) bits[x] = 0; else { any = true; bits[x] = lum[x] < (lo + hi) / 2 ? 1 : 0; }
   }
+  if (!any) return null;
   /* runs from the first bar, and the same read backwards for a code held upside down */
   function runsOf(b) { var r = [], c = b[0], len = 0; for (var q = 0; q < b.length; q++) { if (b[q] === c) len++; else { r.push({ c: c, w: len }); c = b[q]; len = 1; } } r.push({ c: c, w: len }); return r; }
   var rev = new Uint8Array(n); for (var k = 0; k < n; k++) rev[k] = bits[n - 1 - k];
@@ -3146,19 +3175,84 @@ function fuDecodeLine(lum) {
   }
   return null;
 }
-/* a frame: several lines across the middle band; a code read on two lines agrees with itself */
-function fuDecodeCanvas(cv) {
-  var ctx = cv.getContext('2d', { willReadFrequently: true }), w = cv.width, h = cv.height;
-  var seen = {}, best = null;
-  for (var f = 0.3; f <= 0.701; f += 0.04) {
-    var y = Math.round(h * f); if (y < 1 || y >= h - 1) continue;
-    var px = ctx.getImageData(0, y - 1, w, 3).data, lum = new Uint8Array(w);
-    for (var x = 0; x < w; x++) {
-      var s = 0; for (var r = 0; r < 3; r++) { var o = (r * w + x) * 4; s += px[o] * 0.299 + px[o + 1] * 0.587 + px[o + 2] * 0.114; }
-      lum[x] = s / 3;
+/* the frame's brightness, once, so a hundred lines read it without a
+   hundred trips to the canvas */
+function fuFrameLum(cv) {
+  var w = cv.width, h = cv.height, d = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data, L = new Uint8Array(w * h);
+  for (var i = 0, j = 0; i < L.length; i++, j += 4) L[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+  return { L: L, w: w, h: h };
+}
+/* which way the bars lie. Every bar edge is a hard step in brightness
+   across the bars, so the gradients in the middle of the frame are
+   counted by direction (doubled, so a step up and a step down count the
+   same) and the strongest directions win. Returns the angles, in degrees,
+   that a line has to run along to cross the bars square */
+function fuBarAngles(F) {
+  var L = F.L, w = F.w, h = F.h, md = Math.min(w, h), r = Math.round(md * 0.36), cx = w >> 1, cy = h >> 1, st = Math.max(2, Math.round(md / 240));
+  var B = 36, bin = new Float32Array(B);
+  for (var y = Math.max(1, cy - r); y < Math.min(h - 1, cy + r); y += st) {
+    for (var x = Math.max(1, cx - r); x < Math.min(w - 1, cx + r); x += st) {
+      var o = y * w + x;
+      var gx = L[o + 1] - L[o - 1], gy = L[o + w] - L[o - w], m = gx * gx + gy * gy;
+      if (m < 900) continue;
+      var a = Math.atan2(gy, gx); if (a < 0) a += Math.PI;
+      bin[Math.floor(a / Math.PI * B) % B] += Math.sqrt(m);
     }
+  }
+  /* smoothed round the circle, and the two highest peaks that are not neighbours */
+  var sm = new Float32Array(B), out = [];
+  for (var i = 0; i < B; i++) sm[i] = bin[(i + B - 1) % B] * 0.5 + bin[i] + bin[(i + 1) % B] * 0.5;
+  for (var pk = 0; pk < 2; pk++) {
+    var bi = -1, bv = 0;
+    for (var j = 0; j < B; j++) {
+      if (sm[j] <= bv) continue;
+      if (out.some(function (q) { var dd = Math.abs(q.b - j); return Math.min(dd, B - dd) < 3; })) continue;
+      if (sm[j] < sm[(j + B - 1) % B] || sm[j] < sm[(j + 1) % B]) continue;
+      bv = sm[j]; bi = j;
+    }
+    if (bi < 0) break;
+    /* the true peak between this bin and its neighbours */
+    var l = sm[(bi + B - 1) % B], c = sm[bi], rr = sm[(bi + 1) % B], den = l - 2 * c + rr, off = den ? 0.5 * (l - rr) / den : 0;
+    out.push({ b: bi, a: ((bi + 0.5 + Math.max(-0.5, Math.min(0.5, off))) * 180 / B) % 180 });
+  }
+  return out.map(function (q) { return q.a; });
+}
+/* one line of brightness through (px, py) at angle a, clipped to the
+   frame, each point the average of three across the line: along the bars,
+   which is where a bar is the same all the way and noise is not */
+function fuLineAt(F, px, py, a) {
+  var L = F.L, w = F.w, h = F.h, dx = Math.cos(a), dy = Math.sin(a), lo = -1e9, hi = 1e9;
+  function clip(p, d, mx) { if (Math.abs(d) < 1e-9) { if (p < 2 || p > mx - 3) { lo = 1; hi = 0; } return; } var t1 = (2 - p) / d, t2 = (mx - 3 - p) / d; if (t1 > t2) { var q = t1; t1 = t2; t2 = q; } if (t1 > lo) lo = t1; if (t2 < hi) hi = t2; }
+  clip(px, dx, w); clip(py, dy, h);
+  if (hi - lo < 60) return null;
+  var n = Math.floor(hi - lo), out = new Float32Array(n), nx = -dy, ny = dx;
+  function bil(x, y) {
+    var x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, o = y0 * w + x0;
+    return (L[o] * (1 - fx) + L[o + 1] * fx) * (1 - fy) + (L[o + w] * (1 - fx) + L[o + w + 1] * fx) * fy;
+  }
+  for (var i = 0; i < n; i++) {
+    var t = lo + i, x = px + dx * t, y = py + dy * t;
+    out[i] = (bil(x - nx, y - ny) + bil(x, y) + bil(x + nx, y + ny)) / 3;
+  }
+  return out;
+}
+/* a frame: lines along the way the bars lie, close together, then a sweep
+   at every 15 degrees; a code read on two lines agrees with itself, and
+   the frame stops looking the moment it does */
+function fuDecodeCanvas(cv) {
+  var F = fuFrameLum(cv), w = F.w, h = F.h, md = Math.min(w, h), cx = w / 2, cy = h / 2;
+  var seen = {}, best = null, plan = [], deg = Math.PI / 180;
+  function add(ad, offs) { offs.forEach(function (o) { plan.push([ad, o]); }); }
+  var fine = [], wide = [];
+  for (var q = 0; q <= 10; q++) fine.push((q % 2 ? 1 : -1) * Math.ceil(q / 2) * md * 0.035);
+  for (var q2 = 0; q2 <= 4; q2++) wide.push((q2 % 2 ? 1 : -1) * Math.ceil(q2 / 2) * md * 0.09);
+  fuBarAngles(F).forEach(function (a) { add(a, fine); add(a - 4, wide); add(a + 4, wide); });
+  for (var sw = 0; sw < 180; sw += 15) add(sw, wide);
+  for (var i = 0; i < plan.length; i++) {
+    var a = plan[i][0] * deg, o = plan[i][1];
+    var lum = fuLineAt(F, cx - Math.sin(a) * o, cy + Math.cos(a) * o, a); if (!lum) continue;
     var c = fuDecodeLine(lum);
-    if (c) { seen[c] = (seen[c] || 0) + 1; if (!best || seen[c] > seen[best]) best = c; }
+    if (c) { seen[c] = (seen[c] || 0) + 1; if (!best || seen[c] > seen[best]) best = c; if (seen[c] >= 2) break; }
   }
   return best ? { code: best, n: seen[best] } : null;
 }

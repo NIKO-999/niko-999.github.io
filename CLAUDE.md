@@ -39,7 +39,9 @@ Single-file apps that share a design system:
   share no storage and a link from one opens Safari, not the other.
   The barcode decoder is its own (EAN-13 / UPC-A / EAN-8), because
   Safari has no BarcodeDetector; it reads blurred bars down to about
-  2.7 px a module, so frames are decoded at up to 1280 px wide.
+  2.7 px a module, so frames are decoded at up to 1280 px wide. It reads
+  a code held at any angle: the bars' direction is found from the frame's
+  edges and lines are read along it, with a sweep every 15 degrees behind.
   A nutrition label is read in the App Store app only: the photo goes to
   the iPhone's own Vision text reader (`readText` on the FuelWidgets
   plugin), never off the phone, and `fuLabelParse` turns the lines into

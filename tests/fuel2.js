@@ -416,9 +416,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const raw = document.createElement('canvas'); raw.width = W; raw.height = H; const r = raw.getContext('2d');
       r.fillStyle = '#f4efe6'; r.fillRect(0, 0, W, H); r.fillStyle = '#151515';
       const x0 = (W - m.length * mod) / 2;
-      for (let i = 0; i < m.length; i++) if (m[i] === '1') r.fillRect(x0 + i * mod, 90, mod, 180);
+      for (let i = 0; i < m.length; i++) if (m[i] === '1') r.fillRect(x0 + i * mod, 180 - (o.bh || 180) / 2, mod, o.bh || 180);
       ctx.filter = 'blur(' + (o.blur || 0.7) + 'px)';
       if (o.flip) { ctx.translate(W, H); ctx.rotate(Math.PI); }
+      if (o.ang) { ctx.translate(W / 2, H / 2); ctx.rotate(o.ang * Math.PI / 180); ctx.translate(-W / 2, -H / 2); }
       ctx.drawImage(raw, 0, 0);
       const got = window.fuDecodeCanvas(cv);
       return got && got.code;
@@ -432,6 +433,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a UPC-A is read as its EAN-13', await decode('0012345678905') === '0012345678905');
     ok('an EAN-8 is read', await decode('96385074') === '96385074');
     ok('bars with the wrong check digit are not read as anything', await decode('9300633812341') === null);
+    /* HELD ANY WAY ROUND: it read only side to side once, so a packet had
+       to be turned until its bars stood upright. Every angle, both ways
+       round the circle, and a code that is not square to anything */
+    const angs = [15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 200, 250, 290, 333];
+    const read = [];
+    for (const a of angs) read.push(await decode('9300633812348', { ang: a }) === '9300633812348');
+    ok('a code held at any angle is read', read.every(Boolean), angs.filter((a, i) => !read[i]));
+    ok('and a short, truncated code at an angle', await decode('9415007012344', { ang: 62, mod: 3.2, blur: 1.1, bh: 70 }) === '9415007012344');
+    ok('and an EAN-8 standing upright', await decode('96385074', { ang: 90 }) === '96385074');
+    ok('and wrong bars at an angle are still read as nothing', await decode('9300633812341', { ang: 47 }) === null);
 
     await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
     ok('Scan opens the scanner, with a field for the number under the bars', await page.locator('#fuScan').count() === 1 && await page.locator('#fuScanIn').count() === 1);
