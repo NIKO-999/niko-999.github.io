@@ -624,7 +624,14 @@ var IC = {
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function el(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+/* a bare element with at most a class skips the HTML parser: a chart of
+   ninety days is several hundred of these a paint */
+var EL_SIMPLE = /^<([a-z][a-z0-9]*)(?: class="([^"<>&]*)")?><\/\1>$/;
+function el(html) {
+  var m = EL_SIMPLE.exec(html);
+  if (m) { var n = document.createElement(m[1]); if (m[2]) n.className = m[2]; return n; }
+  var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild;
+}
 function fuId() { return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function parseYmd(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
@@ -638,7 +645,10 @@ function kc(p, c, f) { return 4 * p + 4 * c + 9 * f; }
 var DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 var DAYN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-function fmtN(n) { return Math.round(n).toLocaleString('en-AU'); }
+/* built once: toLocaleString makes a new formatter on every call, and a
+   list of foods calls it a few hundred times a paint */
+var FMT = typeof Intl !== 'undefined' ? new Intl.NumberFormat('en-AU', { maximumFractionDigits: 0 }) : null;
+function fmtN(n) { n = Math.round(n); return FMT ? FMT.format(n) : n.toLocaleString('en-AU'); }
 
 /* ═══════════ FOODS THAT NEED NO SEARCH ═══════════
    The common whole foods, per 100 g, as close to the Australian food
@@ -816,11 +826,26 @@ function fuLoad() {
   return d;
 }
 var S = fuLoad();
-function fuSave() {
+/* A SAVE NEVER STANDS BETWEEN A PRESS AND ITS ANSWER. Writing the whole
+   diary is a year of entries turned to text, measured at 86ms on a
+   phone-speed CPU, and it ran inside every tap before the screen could
+   change. The record is now written just after the frame that answers
+   the press, and at once whenever the app goes to the background or the
+   page goes away, which is the moment iOS may end it. fuSaveNow is the
+   write; fuSave asks for one. */
+var fuSaveT = 0, fuVer = 0;
+function fuSaveNow() {
+  clearTimeout(fuSaveT); fuSaveT = 0;
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { fuToast('Could not save. This phone is out of room'); }
+}
+function fuSave() {
+  fuVer++;
+  if (!fuSaveT) fuSaveT = setTimeout(function () { requestAnimationFrame(function () { setTimeout(fuSaveNow, 0); }); }, 0);
   fuWidgetSoon();
 }
+window.addEventListener('pagehide', function () { if (fuSaveT) fuSaveNow(); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && fuSaveT) fuSaveNow(); });
 function fuDayOf(k) { return S.log[k] || { e: [], w: [] }; }
 function fuDayW(k) { if (!S.log[k]) S.log[k] = { e: [], w: [] }; return S.log[k]; }
 function fuTidy(k) { var d = S.log[k]; if (d && !d.e.length && !d.w.length) delete S.log[k]; }
@@ -841,10 +866,14 @@ function fuWaterOf(k) { return fuDayOf(k).w.reduce(function (a, v) { return a + 
 function fuHasLog(k) { return !!(S.log[k] && S.log[k].e.length); }
 
 /* your weight: the newest of what you logged here and what Lift last sent */
+var fuWMemo;
 function fuWeight() {
+  /* one paint asks this once a day on the chart; it is worked out once a paint */
+  if (fuWMemo !== undefined) return fuWMemo;
   var best = null;
   Object.keys(S.wlog).forEach(function (k) { if (!best || k >= best.d) best = { d: k, kg: S.wlog[k], src: 'here' }; });
   if (S.lift && S.lift.bw && (!best || S.lift.bw.d > best.d)) best = { d: S.lift.bw.d, kg: S.lift.bw.kg, src: 'lift' };
+  if (fuPainting) fuWMemo = best;
   return best;
 }
 /* What a day costs you before the gym: Mifflin-St Jeor, times how much
@@ -1020,13 +1049,32 @@ function fuGo(v) {
   $$('.fu-bar button[data-v]').forEach(function (b) { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   fuRender(); window.scrollTo(0, 0);
 }
+var fuPainting = false, fuBackF = 0, fuBackT = 0;
+/* WHILE A SHEET IS UP, THE PAGE UNDER IT IS DRAWN A FRAME LATER. It is
+   covered, so drawing it in the same frame as the press only made the
+   sheet wait for a whole page of layout before it could answer: a + in
+   the add sheet measured 135ms of it on a phone-speed CPU. The sheet's
+   own list is still drawn at once. */
 function fuRender() {
-  if (view === 'today') fuRenderToday();
-  else if (view === 'cal') fuRenderCal();
-  else if (view === 'prog') fuRenderProg();
-  else fuRenderYou();
-  /* a meal's list, if it is up, is drawn again with the day */
-  if (mealListOpen) mealListOpen();
+  if (stack.length) {
+    if (mealListOpen) mealListOpen();
+    if (!fuBackF && !fuBackT) fuBackF = requestAnimationFrame(function () { fuBackF = 0; fuBackT = setTimeout(function () { fuBackT = 0; fuRenderNow(); }, 0); });
+    return;
+  }
+  fuRenderNow();
+}
+function fuRenderNow() {
+  if (fuBackF) { cancelAnimationFrame(fuBackF); fuBackF = 0; }
+  if (fuBackT) { clearTimeout(fuBackT); fuBackT = 0; }
+  fuPainting = true; fuWMemo = undefined;
+  try {
+    if (view === 'today') fuRenderToday();
+    else if (view === 'cal') fuRenderCal();
+    else if (view === 'prog') fuRenderProg();
+    else fuRenderYou();
+    /* a meal's list, if it is up, is drawn again with the day */
+    if (mealListOpen) mealListOpen();
+  } finally { fuPainting = false; fuWMemo = undefined; }
 }
 $$('.fu-bar button[data-v]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.v === 'today' && view === 'today') fuDay = tk(); fuGo(b.dataset.v); }); });
 $('#fuBarAdd').addEventListener('click', function () { fuAddSheet(fuMealNow(), view === 'today' ? fuDay : tk()); });
@@ -1576,12 +1624,20 @@ function fuWaterSheet(k) {
 /* ═══════════ ADDING FOOD ═══════════ */
 /* the amount a + logs without asking: whatever you had last time, or the
    food's first serving the first time */
+/* indexed once per change to the diary rather than walked once per row:
+   a list of forty foods over a year of entries was forty walks a paint */
+var lastIdx = null, lastVer = -1;
 function fuLastAmt(fd) {
-  var ks = Object.keys(S.log).sort().reverse();
-  for (var i = 0; i < ks.length; i++) {
-    var e = S.log[ks[i]].e;
-    for (var j = e.length - 1; j >= 0; j--) if (e[j].fd.id === fd.id || (fd.bc && e[j].fd.bc === fd.bc)) return { sn: e[j].sn, sm: e[j].sm, q: e[j].q };
+  if (!lastIdx || lastVer !== fuVer) {
+    lastIdx = {}; lastVer = fuVer;
+    var ks = Object.keys(S.log).sort();
+    for (var i = 0; i < ks.length; i++) {
+      var e = S.log[ks[i]].e;
+      for (var j = 0; j < e.length; j++) { var a = { sn: e[j].sn, sm: e[j].sm, q: e[j].q }; if (e[j].fd.id) lastIdx['i' + e[j].fd.id] = a; if (e[j].fd.bc) lastIdx['b' + e[j].fd.bc] = a; }
+    }
   }
+  var hit = (fd.id && lastIdx['i' + fd.id]) || (fd.bc && lastIdx['b' + fd.bc]);
+  if (hit) return hit;
   return fd.sv[0] ? { sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1 } : { sn: '1 serving', sm: 1, q: 1 };
 }
 /* A ROW IS TWO PRESSES: the food opens it to choose an amount, the + logs
@@ -1631,15 +1687,31 @@ function fuAddSheet(meal, k) {
        wearing a tick */
     if (inp.value) { inp.value = ''; offQ = ''; offRes = null; offState = ''; inp.blur(); }
     paint(); if (b.parentNode) b.parentNode.scrollTop = 0;
-    var hit = $('#fuRecent .fu-qadd');
-    if (hit) { hit.innerHTML = IC.check; hit.classList.add('is-done'); setTimeout(function () { if (hit.isConnected) { hit.innerHTML = IC.plus; hit.classList.remove('is-done'); } }, 1200); }
+    var tick = function () {
+      var hit = $('#fuRecent .fu-qadd'); if (!hit) return false;
+      hit.innerHTML = IC.check; hit.classList.add('is-done'); setTimeout(function () { if (hit.isConnected) { hit.innerHTML = IC.plus; hit.classList.remove('is-done'); } }, 1200);
+      return true;
+    };
+    /* its row may be one of those built a frame later */
+    if (!tick()) requestAnimationFrame(function () { requestAnimationFrame(tick); });
     fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase(), function () { var dd = fuDayW(k), i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(k); fuSave(); fuRender(); });
+  }
+  /* THE FIRST SCREENFUL IS BUILT AT ONCE AND THE REST A FRAME LATER, below
+     the fold: sixty rows of foods and meals before the sheet could start
+     to rise was most of what opening it cost on a phone-speed CPU. A row
+     owes its place to its own list, so nothing moves when the rest land. */
+  var built = 0, gen = 0;
+  function later(fn) {
+    if (built < 14) { built++; fn(); return; }
+    var g = gen; requestAnimationFrame(function () { if (g === gen) fn(); });
   }
   function section(title, list, id, drop) {
     if (!list.length) return;
     res.appendChild(el('<div class="fu-cap">' + esc(title) + '</div>'));
     var l = el('<div class="fu-list"></div>'); if (id) l.id = id;
-    list.forEach(function (fd) {
+    list.forEach(function (fd) { later(function () { row(fd); }); });
+    res.appendChild(l);
+    function row(fd) {
       var w = fuFoodRow(fd, pick, quick);
       /* SWIPE A FOOD AWAY: off Recent, or out of the foods you made. It
          takes nothing off a day you have already logged it on */
@@ -1648,26 +1720,26 @@ function fuAddSheet(meal, k) {
         fuToast((drop === 'recent' ? 'Took ' + fd.n + ' off Recent' : 'Deleted ' + fd.n), function () { S[drop] = keep; fuSave(); paint(); });
       });
       l.appendChild(w);
-    });
-    res.appendChild(l);
+    }
   }
   /* a saved meal is one press: everything in it lands on this meal, with Undo */
   function mealSection(list) {
     if (!list.length) return;
     res.appendChild(el('<div class="fu-cap">Your meals</div>'));
     var l = el('<div class="fu-list" id="fuMeals"></div>');
-    list.forEach(function (ml) {
+    list.forEach(function (ml) { later(function () { mrow(ml); }); });
+    res.appendChild(l);
+    function mrow(ml) {
       var r = fuMealRow(ml, function () { sh.close(); fuAddMeal(ml, meal, k); });
       fuSwipe(r, function () {
         var keep = S.meals.slice(); S.meals = S.meals.filter(function (x) { return x !== ml; }); fuSave(); paint(); fuRender();
         fuToast('Deleted ' + ml.n, function () { S.meals = keep; fuSave(); paint(); fuRender(); });
       });
       l.appendChild(r);
-    });
-    res.appendChild(l);
+    }
   }
   function paint() {
-    res.textContent = '';
+    res.textContent = ''; built = 0; gen++;
     var q = inp.value.trim();
     if (!q) {
       mealSection(S.meals.slice(0, 20));

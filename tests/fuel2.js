@@ -81,7 +81,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.goto(opts.url || URL); await page.waitForTimeout(400);
     return { c, page };
   }
-  const store = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), KEY);
+  /* a save is written just after the frame that answers a press, so the
+     record is read after any pending write has landed */
+  const store = (page) => page.evaluate((k) => { if (window.fuSaveNow && window.fuSaveT) fuSaveNow(); return JSON.parse(localStorage.getItem(k) || 'null'); }, KEY);
   const settle = (page) => page.waitForTimeout(420);
   const txt = async (page, sel) => ((await page.textContent(sel)) || '').trim();
   const today = (page) => page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
