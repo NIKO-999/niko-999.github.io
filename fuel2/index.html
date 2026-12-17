@@ -303,17 +303,6 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-std .is-half i { background: color-mix(in srgb, var(--log) 38%, var(--mark-off)); }
 .fu-std .is-now { color: var(--ink); }
 /* the week as bars */
-.fu-wkc { display: block; width: 100%; text-align: left; padding: 12px 16px 10px; }
-.fu-wkh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-.fu-wkh b { font-size: 14px; font-weight: 600; }
-.fu-wkh small { font-size: 12.5px; color: var(--dim); }
-.fu-wkb { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; height: 60px; }
-.fu-wkcol { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 0; }
-.fu-wkbar { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
-.fu-wkbar i { display: block; width: 6px; min-height: 2px; border-radius: 3px; background: color-mix(in srgb, var(--log) 45%, var(--card2)); }
-.fu-wkcol.is-now .fu-wkbar i { background: var(--log); }
-.fu-wkcol em { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--quiet); line-height: 14px; }
-.fu-wkcol.is-now em { color: var(--ink); }
 .fu-wkg { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--quiet); pointer-events: none; }
 .fu-sec { font-size: 17px; font-weight: 700; margin: 22px 4px 10px; }
 .fu-fold button { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin: -10px 0; font: inherit; color: inherit; text-align: left; }
@@ -1572,7 +1561,6 @@ function fuRenderToday() {
   root.appendChild(sum);
   root.appendChild(fuStreakCard(k));
   if (k === tk()) setTimeout(fuCelebrateCheck, 500);
-  root.appendChild(fuWeekChart(k));
 
 
   /* TWO SECTIONS, each named: what you ate, then the habits around it */
@@ -1782,27 +1770,6 @@ function fuStreakCard(k) {
   fuRarTag(c, st);
   c.setAttribute('role', 'group');
   c.setAttribute('aria-label', (st ? st + '-day streak. ' : '') + hit + ' of 7 ' + (hasT ? 'days on target' : 'days logged') + ' this week');
-  return c;
-}
-/* the week's calories as bars against the target, Monday to Sunday; the
-   card opens Progress, where the longer view is */
-function fuWeekChart(k) {
-  var mon = fuMonday(parseYmd(k)), vals = [], tg = fuTarget(k), top = tg ? tg.k : 0, sum = 0, n = 0;
-  for (var j = 0; j < 7; j++) { var dk = ymd(addDays(mon, j)), e = fuSum(fuDayOf(dk).e).k; vals.push([dk, e]); if (e > top) top = e; if (fuLogged(dk)) { sum += e; n++; } }
-  top = top || 1;
-  var c = el('<button type="button" class="fu-card fu-wkc" id="fuWeekChart"><span class="fu-wkh"><b>This week</b><small class="fu-num"></small></span><span class="fu-wkb" aria-hidden="true"></span></button>');
-  $('.fu-wkh small', c).textContent = n ? 'Avg ' + fuEFull(sum / n) : 'Nothing logged yet';
-  var bars = $('.fu-wkb', c);
-  if (tg) { var gl = el('<span class="fu-wkg"></span>'); gl.style.bottom = 'calc((100% - 18px) * ' + (tg.k / top).toFixed(3) + ' + 18px)'; bars.appendChild(gl); }
-  vals.forEach(function (v, j) {
-    var col = el('<span class="fu-wkcol"><span class="fu-wkbar"><i></i></span><em></em></span>');
-    $('i', col).style.height = (v[1] / top * 100) + '%';
-    $('em', col).textContent = 'MTWTFSS'[j];
-    if (v[0] === tk()) col.classList.add('is-now');
-    bars.appendChild(col);
-  });
-  c.setAttribute('aria-label', 'This week' + (n ? ', average ' + fuEFull(sum / n) + ' a day' : '') + '. Open progress');
-  c.addEventListener('click', function () { fuGo('prog'); });
   return c;
 }
 function fuPfc(p, c, f, lead) {
@@ -3926,14 +3893,17 @@ function frPage(p) {
   var shown = fuStreakMark(p.st || 0);
   if (shown) { var one = frCardEl(shown, p.st); one.id = 'frCard'; one.classList.add('is-one'); b.insertBefore(one, $('.fr-stats', b)); }
   var yrc = frYearEl(p); if (yrc) b.insertBefore(yrc, $('.fr-stats', b).nextSibling);
-  if (p.ml && p.ml.length) {
+  if ((p.ml && p.ml.length) || p.me) {
     /* THEIR MEALS ARE A BAR, NOT A LIST ON THE PAGE: one row with its own
        mark, their name and how many, and the meals on a page of their own.
        The profile stays the person; what they eat is one press in */
     var bar = el('<button type="button" class="fu-card fr-mlbar" id="frMeals"><span class="fr-mlic">' + IC.dish + '</span><span class="fr-mlbt"><b></b><small class="fu-num"></small></span>' + IC.right + '</button>');
     $('b', bar).textContent = p.n + '\u2019s meals';
-    $('small', bar).textContent = p.ml.length + (p.ml.length === 1 ? ' meal' : ' meals');
-    bar.addEventListener('click', function () { frMealsPage(p); });
+    var nml = (p.ml || []).length;
+    $('small', bar).textContent = nml ? nml + (nml === 1 ? ' meal' : ' meals') : 'None shared yet';
+    /* on your own page it is what friends see, and with none shared it
+       takes you to where you choose which meals go */
+    bar.addEventListener('click', function () { if (nml) frMealsPage(p); else fuYouSheet('Your meals', 'fuYouMealsSh', fuYouMeals); });
     b.appendChild(bar);
   }
   var acts = el(p.me ? '<div class="fr-acts"><button type="button" class="fu-btn" id="frEditMe">Edit profile</button></div>' : '<div class="fr-acts"><button type="button" class="fr-act is-bad" id="frRemove">Remove friend</button></div>');
@@ -3960,6 +3930,7 @@ function frMealsPage(p) {
     var l = el('<div class="fu-card fr-mls"></div>');
     p.ml.forEach(function (m) {
       var r = el('<div class="fr-ml"><span class="fr-mlt"><b></b><small class="fu-num"></small></span><button type="button" class="fr-sv fr-lg">Log</button><button type="button" class="fr-sv">Save</button></div>');
+      if (p.me) { $$('.fr-sv', r).forEach(function (x) { x.remove(); }); $('b', r).textContent = m.n; $('small', r).textContent = fuEFull(kc(m.p, m.c, m.f)) + ' · P ' + m.p + ' · C ' + m.c + ' · F ' + m.f; l.appendChild(r); return; }
       var lg = $('.fr-lg', r); lg.setAttribute('aria-label', 'Log ' + m.n);
       lg.addEventListener('click', function () { frLogShared(m); });
       $('b', r).textContent = m.n;

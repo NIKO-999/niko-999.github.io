@@ -788,6 +788,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       /* your row opens YOUR page as a friend sees it: no you-vs, no Remove, and Edit profile */
       await A.page.click('#frBoard .fr-row.is-me'); await settle(A.page);
       const asFr = { vs: await A.page.locator('#frPage .fr-vs').count(), rm: await A.page.locator('#frPage #frRemove').count(), ed: await A.page.locator('#frPage #frEditMe').count() };
+      const myMeals = { bar: await A.page.locator('#frPage #frMeals').count(), sub: await txt(A.page, '#frPage #frMeals small') };
+      ok('your own page carries your meals bar, as friends see it', myMeals.bar === 1 && /meal|None shared/.test(myMeals.sub), myMeals);
       await A.page.click('#frEditMe'); await settle(A.page);
       await A.page.fill('#frNameIn', 'Renamed'); await A.page.click('#frNameGo'); await A.page.waitForTimeout(700);
       const back = await txt(A.page, '#frPage .fr-bt b');
