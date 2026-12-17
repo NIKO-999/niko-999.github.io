@@ -750,7 +750,7 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 @media (prefers-reduced-motion: reduce) { .fu-space::before, .fu-space::after, .fu-space i { animation: none !important; } .fu-space i { display: none !important; } }
 .is-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ease); touch-action: pan-y; }
 .is-tilt.is-live { transition: transform .08s linear; }
-.fu-cel.is-view .fu-celt { font-size: 13px; }
+.fu-celx { position: absolute; top: calc(var(--safe-t) + 14px); right: 18px; z-index: 2; }
 #frCard { cursor: pointer; }
 .fu-cel.is-up .fu-celc.is-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 .fu-shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; display: none; z-index: 2; mix-blend-mode: screen;
@@ -1739,12 +1739,19 @@ function fuCelebrate(m, view) {
   $('.fu-celr', o).textContent = (fuRarity(m) || {}).n || '';
   $('.fu-celf', o).innerHTML = IC.flame;
   $('#fuCelN', o).textContent = view ? view.n : m;
-  $('.fu-celt', o).textContent = view ? (view.who ? view.who + ' has tracked ' + view.n + ' days in a row' : 'Your streak, as your friends see it') : fuStreakLine(m);
-  if (view) { o.classList.add('is-view'); $('#fuCelGo', o).textContent = 'Close'; o.setAttribute('aria-label', view.n + ' days in a row'); }
+  $('.fu-celt', o).textContent = fuStreakLine(m);
+  if (view) {
+    /* a card held up to look at: the line it came with, and an X at the top of the screen rather than a button on the card */
+    o.classList.add('is-view'); o.setAttribute('aria-label', view.n + ' days in a row');
+    $('#fuCelGo', o).remove();
+    var x = el('<button type="button" class="fu-x fu-celx" aria-label="Close">' + IC.x + '</button>');
+    x.addEventListener('click', function () { shut(); });
+    o.appendChild(x);
+  }
   var stopMotion = null;
   if (fuMythBand(m)) { fuTilt($('.fu-celc', o)); if (view) stopMotion = fuTiltMotion($('.fu-celc', o)); }
   function shut() { if (stopMotion) stopMotion(); o.classList.remove('is-up'); setTimeout(function () { o.remove(); }, 300); }
-  $('#fuCelGo', o).addEventListener('click', shut);
+  if ($('#fuCelGo', o)) $('#fuCelGo', o).addEventListener('click', shut);
   o.addEventListener('click', function (e) { if (e.target === o) shut(); });
   document.body.appendChild(o);
   requestAnimationFrame(function () { requestAnimationFrame(function () { o.classList.add('is-up'); }); });
