@@ -602,7 +602,9 @@ function fuelFrClean(b, now) {
       ml.push({ n: mn, p: int(m.p, 500), c: int(m.c, 800), f: int(m.f, 300) });
     }
   }
-  return { n, ac, d, st: int(b.st, 3650), bs: int(b.bs, 3650), ml };
+  /* the streak card placed on their page: a mark, at most their best run */
+  const sc = int(b.sc, 3650);
+  return { n, ac, d, st: int(b.st, 3650), bs: int(b.bs, 3650), ml, sc: sc && sc <= Math.max(int(b.st, 3650), int(b.bs, 3650)) ? sc : 0 };
 }
 
 export default {

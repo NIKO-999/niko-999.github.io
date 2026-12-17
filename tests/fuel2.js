@@ -778,7 +778,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const fa = await A.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')));
     const recA = JSON.parse(kv.get('fuelfr:' + fa.code) || 'null');
     ok('turning on claims an eight-character code and writes a record', /^[A-HJ-NP-Z2-9]{8}$/.test(fa.code) && recA && recA.n === 'Ana', fa.code);
-    ok('the record is a name, a colour, the days as states, the streaks and shared meals, and nothing else', recA && JSON.stringify(Object.keys(recA).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'kh', 'ml', 'n', 'st']) && Object.values(recA.d).every((v) => v === 1 || v === 2 || v === 3), recA);
+    ok('the record is a name, a colour, the days as states, the streaks, the card placed and shared meals, and nothing else', recA && JSON.stringify(Object.keys(recA).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'kh', 'ml', 'n', 'sc', 'st']) && Object.values(recA.d).every((v) => v === 1 || v === 2 || v === 3), recA);
     ok('no food, calorie figure or meal leaves until you share one', recA && !/Rolled|oats|Big|kcal/i.test(kv.get('fuelfr:' + fa.code)) && recA.ml.length === 0, kv.get('fuelfr:' + fa.code));
     ok('and the key never leaves the phone, only its hash', !kv.get('fuelfr:' + fa.code).includes(fa.key));
     ok('the board shows you, with your own ring of seven days', await A.page.locator('#frBoard .fr-row.is-me').count() === 1 && await A.page.locator('#frBoard .fr-ring circle').count() === 7);
@@ -909,7 +909,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const tier = await page.evaluate(() => document.getElementById('fuStreak').dataset.tier);
     ok('at 120 it is the 100-day card, Mythic, and the streak card wears the mythic light', c2 && c2.n === '100' && c2.r === 'Mythic' && tier === '4', { c2, tier });
     const marks = await page.evaluate(() => [14, 15, 44, 60, 99, 100, 349, 365, 401].map((n) => fuStreakMark(n) + ':' + ((fuRarity(fuStreakMark(n)) || {}).n || '')).join());
-    ok('the marks run every 15 days to 75, then 100, every 50, a year, and the rarities climb with them', marks === '0:,15:Common,30:Uncommon,60:Epic,75:Legendary,100:Mythic,300:Mythic,365:Mythic,400:Mythic', marks);
+    /* ONE CARD ON YOUR PAGE: the profile sheet lists what you earned and the
+       one pressed is what friends see; a mark not earned falls to the highest */
+    await page.evaluate(() => { FRS.on = true; FRS.code = 'ABCDEFGH'; FRS.key = 'a'.repeat(32); FRS.name = 'Me'; frSave(); frNameSheet(); });
+    await page.waitForTimeout(500);
+    const cards = await page.$$eval('#frPlace .fr-cd', (x) => x.map((y) => y.dataset.m + (y.classList.contains('is-pick') ? '*' : '')).join());
+    await page.click('#frPlace .fr-cd[data-m="45"]'); await page.click('#frNameGo'); await page.waitForTimeout(300);
+    const placed = await page.evaluate(() => [FRS.sc, frBody().sc, frShowMark(500, 120), frShowMark(0, 10)].join());
+    await page.evaluate(() => { FRS.on = false; frSave(); });
+    ok('the profile sheet shows every card earned, the highest placed, and the one pressed is what friends are sent', cards === '100*,75,60,45,30,15' && placed === '45,45,100,0', { cards, placed });
+    ok('the marks run every 15 days to 75, then 100, every 50, a year, and the rarities climb with them, a mythic colourway each hundred days', marks === '0:,15:Common,30:Uncommon,60:Epic,75:Legendary,100:Mythic,300:Mythic · Solar,365:Mythic · Solar,400:Mythic · Cosmic', marks);
     await c.close();
   }
 
