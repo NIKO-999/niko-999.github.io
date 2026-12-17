@@ -935,6 +935,19 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('your page shows the year or the last 30 days, your pick, sent as yv, and a friend sees it with no switch', calY.seg === 2 && calY.mo === 12 * 31 && calM.sq === 30 && calM.yr === 0 && yvSent.yv === 'm' && yvSent.own === 0 && yvSent.sq === 30, { calY, calM, yvSent });
     /* THE CARD IS THE STREAK YOU ARE ON: 349 reads 349, a Solar mythic, until 400 */
     const live = await page.evaluate(() => { const p = frMe(); p.me = 0; p.code = 'SAMSAMSA'; p.n = 'Sam'; p.st = 349; p.bs = 349; p.w = frWeek(p.d); p.score = 0; frPage(p); const cs = document.querySelectorAll('#frCard'), c = cs[cs.length - 1]; const r = { n: c && c.querySelector('b').textContent, r: c && c.querySelector('small').textContent }; return r; });
+    /* PRESSED, IT COMES UP CLOSE, and only there does the phone's own tilt move it */
+    const still = await page.evaluate(() => { const cs = document.querySelectorAll('#frCard'), c = cs[cs.length - 1]; window.dispatchEvent(Object.assign(new Event('deviceorientation'), { beta: 40, gamma: 0 })); window.dispatchEvent(Object.assign(new Event('deviceorientation'), { beta: 40, gamma: 20 })); return c.style.getPropertyValue('--ry'); });
+    await page.evaluate(() => { const cs = document.querySelectorAll('#frCard'); cs[cs.length - 1].click(); });
+    await page.waitForTimeout(500);
+    const zoom = await page.evaluate(() => new Promise((res) => {
+      const o = document.querySelector('.fu-cel.is-view'); if (!o) return res(null);
+      window.dispatchEvent(Object.assign(new Event('deviceorientation'), { beta: 40, gamma: 0 }));
+      window.dispatchEvent(Object.assign(new Event('deviceorientation'), { beta: 40, gamma: 20 }));
+      requestAnimationFrame(() => requestAnimationFrame(() => res({ n: o.querySelector('#fuCelN').textContent, go: o.querySelector('#fuCelGo').textContent, ry: o.querySelector('.fu-celc').style.getPropertyValue('--ry') })));
+    }));
+    if (zoom) await page.click('#fuCelGo');
+    await page.waitForTimeout(400);
+    ok('pressing the card brings it up close with the streak on it, the phone tilts it there, and on the page it stands still', zoom && zoom.n === '349' && zoom.go === 'Close' && parseFloat(zoom.ry) > 5 && (still === '' || parseFloat(still) === 0), { zoom, still });
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await page.evaluate(() => { FRS.on = false; frSave(); });
     ok('no card to pick: the card is the streak you are on, in the colours of its hundred', picker === 0 && live.n === '349' && live.r === 'Mythic · Solar', { picker, live });

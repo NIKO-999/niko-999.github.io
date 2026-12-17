@@ -750,6 +750,8 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 @media (prefers-reduced-motion: reduce) { .fu-space::before, .fu-space::after, .fu-space i { animation: none !important; } .fu-space i { display: none !important; } }
 .is-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ease); touch-action: pan-y; }
 .is-tilt.is-live { transition: transform .08s linear; }
+.fu-cel.is-view .fu-celt { font-size: 13px; }
+#frCard { cursor: pointer; }
 .fu-cel.is-up .fu-celc.is-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 .fu-shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; display: none; z-index: 2; mix-blend-mode: screen;
   background: radial-gradient(60% 80% at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, .22), transparent 60%), linear-gradient(115deg, transparent calc(var(--sx, 50%) - 30%), color-mix(in srgb, var(--m1) 35%, transparent) calc(var(--sx, 50%) - 12%), rgba(255, 255, 255, .28) var(--sx, 50%), color-mix(in srgb, var(--m3) 35%, transparent) calc(var(--sx, 50%) + 12%), transparent calc(var(--sx, 50%) + 30%)); opacity: .55; transition: opacity .3s ease; }
@@ -1730,16 +1732,18 @@ function fuCelebrateCheck() {
   try { localStorage.setItem(CELK, String(m)); } catch (e) {}
   fuCelebrate(m);
 }
-function fuCelebrate(m) {
+function fuCelebrate(m, view) {
   var tier = fuStreakTier(m);
   var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><div class="fu-celo" aria-hidden="true"></div><span class="fu-sheen" aria-hidden="true"></span><span class="fu-glass" aria-hidden="true"></span><span class="fu-shine" aria-hidden="true"></span><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p><button type="button" class="fu-celgo" id="fuCelGo">Keep going</button></div></div>');
   o.setAttribute('data-tier', String(tier)); fuRarTag(o, m);
   $('.fu-celr', o).textContent = (fuRarity(m) || {}).n || '';
   $('.fu-celf', o).innerHTML = IC.flame;
-  $('#fuCelN', o).textContent = m;
-  $('.fu-celt', o).textContent = fuStreakLine(m);
-  if (fuMythBand(m)) fuTilt($('.fu-celc', o));
-  function shut() { o.classList.remove('is-up'); setTimeout(function () { o.remove(); }, 300); }
+  $('#fuCelN', o).textContent = view ? view.n : m;
+  $('.fu-celt', o).textContent = view ? (view.who ? view.who + ' has tracked ' + view.n + ' days in a row' : 'Your streak, as your friends see it') : fuStreakLine(m);
+  if (view) { o.classList.add('is-view'); $('#fuCelGo', o).textContent = 'Close'; o.setAttribute('aria-label', view.n + ' days in a row'); }
+  var stopMotion = null;
+  if (fuMythBand(m)) { fuTilt($('.fu-celc', o)); if (view) stopMotion = fuTiltMotion($('.fu-celc', o)); }
+  function shut() { if (stopMotion) stopMotion(); o.classList.remove('is-up'); setTimeout(function () { o.remove(); }, 300); }
   $('#fuCelGo', o).addEventListener('click', shut);
   o.addEventListener('click', function (e) { if (e.target === o) shut(); });
   document.body.appendChild(o);
@@ -3764,13 +3768,30 @@ function fuTiltSet(c, x, y) {
   c.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg'); c.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg');
   c.style.setProperty('--sx', (50 + x * 60).toFixed(1) + '%'); c.style.setProperty('--sy', (50 + y * 60).toFixed(1) + '%');
 }
+function fuTiltMotion(c) {
+  var b0 = null, g0 = null, raf = 0, tx = 0, ty = 0;
+  function on(e) {
+    if (e.beta == null || e.gamma == null) return;
+    if (b0 === null) { b0 = e.beta; g0 = e.gamma; }
+    tx = Math.max(-1, Math.min(1, (e.gamma - g0) / 25)); ty = Math.max(-1, Math.min(1, (e.beta - b0) / 25));
+    if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (!c.classList.contains('is-live-f')) fuTiltSet(c, tx, ty); });
+  }
+  window.addEventListener('deviceorientation', on);
+  return function () { window.removeEventListener('deviceorientation', on); if (raf) cancelAnimationFrame(raf); };
+}
+/* iOS asks before a page can feel the phone move, and only from a press:
+   asked once, from the press that opens the card */
+function fuAskMotion() {
+  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') return DeviceOrientationEvent.requestPermission().catch(function () {}); } catch (e) {}
+  return Promise.resolve();
+}
 function fuTilt(c) {
   c.classList.add('is-tilt');
   c.addEventListener('pointermove', function (e) {
     var r = c.getBoundingClientRect(), x = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)), y = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
-    c.classList.add('is-live'); fuTiltSet(c, x, y);
+    c.classList.add('is-live', 'is-live-f'); fuTiltSet(c, x, y);
   });
-  var off = function () { c.classList.remove('is-live'); fuTiltSet(c, 0, 0); };
+  var off = function () { c.classList.remove('is-live', 'is-live-f'); fuTiltSet(c, 0, 0); };
   c.addEventListener('pointerleave', off); c.addEventListener('pointercancel', off); c.addEventListener('pointerup', off);
   fuTiltSet(c, 0, 0);
 }
@@ -3891,7 +3912,13 @@ function frPage(p) {
   /* THE CARD THEY PLACED: one, the mark they chose to show, or their
      highest if they never chose */
   var shown = fuStreakMark(p.st || 0);
-  if (shown) { var one = frCardEl(shown, p.st); one.id = 'frCard'; one.classList.add('is-one'); b.insertBefore(one, $('.fr-stats', b)); }
+  if (shown) { var one = frCardEl(shown, p.st); one.id = 'frCard'; one.setAttribute('role', 'button'); one.tabIndex = 0;
+    var zoom = function () { if (fuMythBand(shown)) fuAskMotion(); fuCelebrate(shown, { n: p.st, who: p.me ? '' : p.n }); };
+    var moved = false, px = 0, py = 0;
+    one.addEventListener('pointerdown', function (e) { moved = false; px = e.clientX; py = e.clientY; });
+    one.addEventListener('pointermove', function (e) { if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) > 10) moved = true; });
+    one.addEventListener('click', function () { if (!moved) zoom(); });
+    one.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoom(); } }); one.classList.add('is-one'); b.insertBefore(one, $('.fr-stats', b)); }
   var yrc = frYearEl(p); if (yrc) b.insertBefore(yrc, $('.fr-stats', b).nextSibling);
   if ((p.ml && p.ml.length) || p.me) {
     /* THEIR MEALS ARE A BAR, NOT A LIST ON THE PAGE: one row with its own
