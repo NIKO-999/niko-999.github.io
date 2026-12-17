@@ -90,7 +90,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string fuel2" Info.plist
           # the barcode scanner. Without this line iOS refuses the camera outright,
           # and App Review rejects a build that asks for it without saying why.
-          plutil -replace NSCameraUsageDescription -string "FUEL2 uses the camera to read food barcodes. The picture never leaves your phone." Info.plist
+          plutil -replace NSCameraUsageDescription -string "Fuel uses the camera to read food barcodes. The picture never leaves your phone." Info.plist
 
       - name: Write the App Store Connect key
         run: |

@@ -1,4 +1,4 @@
-/* FUEL2 opens with no signal, and never runs a version behind.
+/* Fuel opens with no signal, and never runs a version behind.
 
    NETWORK FIRST, which is Lift's rule for Lift's reason: a document
    served cache first lands every deploy one open late. The network is

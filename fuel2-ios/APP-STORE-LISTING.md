@@ -1,9 +1,9 @@
-# FUEL2 App Store listing (copy these into App Store Connect)
+# Fuel App Store listing (copy these into App Store Connect)
 
-FUEL2 is its own App Store app with its own bundle ID, not part of Lift's.
+Fuel is its own App Store app with its own bundle ID, not part of Lift's.
 The shell is this folder; `SETUP-CLOUD.md` says how to build it.
 
-**Name:** FUEL2: Macro Tracker  (30 characters max; if taken, "FUEL2 Macros")
+**Name:** FUEL2: Macro Tracker  (the store name stays FUEL2 because Fuel is taken; the app calls itself Fuel everywhere else)
 **Subtitle:** Protein, carbs, fat. Scan it.
 **Category:** Health & Fitness (secondary: Food & Drink)
 **Age rating:** 4+ (answer No to everything; "Medical or Treatment Information" is No, because nothing in it is medical advice)
@@ -16,7 +16,7 @@ The shell is this folder; `SETUP-CLOUD.md` says how to build it.
 Log protein, carbs and fat in seconds. Scan Australian and New Zealand food, save meals you eat often.
 
 **Description:**
-FUEL2 is a macro tracker that gets out of your way.
+Fuel is a macro tracker that gets out of your way.
 
 Type protein, carbs and fat and the calories work themselves out. Scan a barcode, search Australian and New Zealand food, or log by the gram.
 
@@ -38,11 +38,11 @@ Your diary stays on your phone. No account, no ads, no tracking.
 - Name: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (The display name friends see; not a real name necessarily.)
 - Other User Content: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (Saved meals the user chooses to share: a name and protein, carbs and fat.)
 - User ID: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (The random friend code.)
-- Everything else: Data Not Collected. FUEL2 itself sends our server only the pairing code it reads Lift's summary with. The summary is declared on Lift's label, because Lift is the app that sends it.
+- Everything else: Data Not Collected. Fuel itself sends our server only the pairing code it reads Lift's summary with. The summary is declared on Lift's label, because Lift is the app that sends it.
   CHANGE THESE IN APP STORE CONNECT BEFORE SUBMITTING A BUILD WITH FRIENDS: the label currently says only Search History. Friends is off until turned on, but Apple's label covers what the app can collect, not what it collects by default.
 
 **Camera:** the build adds `NSCameraUsageDescription` to Info.plist itself:
-"FUEL2 uses the camera to read food barcodes. The picture never leaves your phone."
+"Fuel uses the camera to read food barcodes. The picture never leaves your phone."
 
 **Export compliance:** Uses no encryption beyond Apple's (already answered by the build).
 

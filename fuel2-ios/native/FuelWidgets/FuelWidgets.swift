@@ -4,7 +4,7 @@ import WidgetKit
 /// Three widgets, each one question: how much is left today, where the
 /// three macros stand, and how much water. Pressing any of them opens the app.
 
-private let emptyLine = "Open FUEL2"
+private let emptyLine = "Open Fuel"
 
 // MARK: Today: calories left
 
@@ -29,7 +29,7 @@ struct TodayView: View {
                     }
                     Text(d.mac.map { "\($0.n.prefix(1)) \($0.v)" }.joined(separator: "  ")).font(.system(size: 11, weight: .semibold, design: .rounded)).monospacedDigit().lineLimit(1)
                 } else {
-                    Text("FUEL2").font(.system(size: 10, weight: .bold))
+                    Text("Fuel").font(.system(size: 10, weight: .bold))
                     Text(emptyLine).font(.system(size: 14, weight: .bold))
                 }
             }.frame(maxWidth: .infinity, alignment: .leading).accessoryBackground()

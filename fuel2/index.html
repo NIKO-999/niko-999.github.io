@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="FUEL2" />
-<title>FUEL2</title>
+<meta name="apple-mobile-web-app-title" content="Fuel" />
+<title>Fuel</title>
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon-180.png" />
@@ -47,7 +47,7 @@
 @font-face { font-family: 'Inter'; src: url('../arc/fonts/Inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 /* LIFT'S TOKENS, so the two read as one family: the same page, the same
    card, the same cream for the press that puts something on the record.
-   What is FUEL2's own is the three macro colours, which say WHICH
+   What is Fuel's own is the three macro colours, which say WHICH
    macro and never whether you did well. */
 :root {
   --bg: #000000; --card: #141417; --card2: #1e1e22; --card3: #2a2a2f;
@@ -944,7 +944,7 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 <div class="fu-toast" id="fuToast" role="status" aria-live="polite"><span></span><button type="button" hidden>Undo</button></div>
 <script>
 /* ═══════════════════════════════════════════════════════════════
-   FUEL2 — Lift's twin for food. Protein, carbs and fat, and the
+   Fuel — Lift's twin for food. Protein, carbs and fat, and the
    calories worked out from them; water; three meals; a target from your
    body plus what you trained in Lift.
 
@@ -2696,7 +2696,7 @@ function fuGotCode(code, meal, k) {
 
 /* ═══════════ THE BARCODE SCANNER ═══════════
    A phone's own BarcodeDetector where there is one (Android). Safari has
-   none, so FUEL2 reads the bars itself: a handful of lines across the
+   none, so Fuel reads the bars itself: a handful of lines across the
    middle of each frame, each turned black and white against its own
    neighbourhood, measured into bars and spaces, and matched against the
    EAN-13, UPC-A and EAN-8 patterns. A code counts only once its check
@@ -3310,14 +3310,14 @@ function fuYouRemind(root) {
     var LN = fuRmPlug(); if (!LN) return;
     if (S.rm.on) { S.rm.on = false; fuSave(); fuRemind(); draw(); fuRender(); return; }
     Promise.resolve(LN.requestPermissions()).then(function (r) {
-      if (!r || r.display !== 'granted') { fuToast('Notifications are off for FUEL2 in Settings'); return; }
+      if (!r || r.display !== 'granted') { fuToast('Notifications are off for Fuel in Settings'); return; }
       S.rm.on = true; fuSave(); fuRemind(); draw(); fuRender();
     }, function () { fuToast('Could not turn reminders on'); });
   });
   tm.addEventListener('change', function () { if (/^\d\d:\d\d$/.test(tm.value)) { S.rm.t = tm.value; fuSave(); fuRemind(); fuRender(); } });
   draw();
   root.appendChild(c);
-  var pv = el('<div class="fu-rmpv"><b>FUEL2</b><span></span></div>'); $('span', pv).textContent = FU_RM_TXT;
+  var pv = el('<div class="fu-rmpv"><b>Fuel</b><span></span></div>'); $('span', pv).textContent = FU_RM_TXT;
   root.appendChild(pv);
 }
 function fuYouLook(root) {
@@ -3470,12 +3470,12 @@ function fuMfpAsk(r, ks, nw) {
   });
 }
 function fuRestoreSheet() {
-  var b = el('<div><p class="fu-p">Restoring replaces everything in FUEL2 on this phone with the backup: every day, your foods and your target.</p><textarea class="fu-in" id="fuRestTa" rows="6" style="font-weight:500;font-size:16px;resize:vertical" placeholder="Paste the backup here"></textarea></div>');
+  var b = el('<div><p class="fu-p">Restoring replaces everything in Fuel on this phone with the backup: every day, your foods and your target.</p><textarea class="fu-in" id="fuRestTa" rows="6" style="font-weight:500;font-size:16px;resize:vertical" placeholder="Paste the backup here"></textarea></div>');
   var go = el('<button type="button" class="fu-btn is-log" id="fuRestGo">Restore</button>');
   var s = fuSheet({ title: 'Restore a backup', body: b, foot: [go], id: 'fuRest' });
   go.addEventListener('click', function () {
     var o = null; try { o = JSON.parse($('textarea', b).value); } catch (e) { o = null; }
-    if (!o || typeof o !== 'object' || !o.log) { fuToast('That is not a FUEL2 backup'); return; }
+    if (!o || typeof o !== 'object' || !o.log) { fuToast('That is not a Fuel backup'); return; }
     S = fuClean(o); fuSave(); s.close(); fuRender(); fuToast('Restored');
   });
 }
@@ -3512,12 +3512,12 @@ function fuLiftCard() {
   /* the pairing code is typed once and never read again, so it is not
      printed on every visit; Disconnect is the only thing it is for */
   var off = el('<button type="button" class="fu-link" id="fuLiftOff">Disconnect</button>');
-  off.addEventListener('click', function () { fuAsk('Disconnect Lift?', 'FUEL2 stops adding your training to its target. Lift keeps sending until you disconnect it there too.', 'Disconnect', function () { S.lift = null; fuSave(); fuRender(); }); });
+  off.addEventListener('click', function () { fuAsk('Disconnect Lift?', 'Fuel stops adding your training to its target. Lift keeps sending until you disconnect it there too.', 'Disconnect', function () { S.lift = null; fuSave(); fuRender(); }); });
   c.appendChild(off);
   return c;
 }
 function fuLiftSheet() {
-  var b = el('<div><p class="fu-p">In Lift, open You, then FUEL2, then Connect. Type the code it shows.</p><input class="fu-in fu-num" id="fuLiftIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7PQ-2M4X" style="text-align:center;font-size:22px;letter-spacing:.08em;min-height:56px" aria-label="Lift code"><p class="fu-sub" id="fuLiftMsg" style="margin-top:10px;min-height:18px"></p></div>');
+  var b = el('<div><p class="fu-p">In Lift, open You, then Fuel, then Connect. Type the code it shows.</p><input class="fu-in fu-num" id="fuLiftIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7PQ-2M4X" style="text-align:center;font-size:22px;letter-spacing:.08em;min-height:56px" aria-label="Lift code"><p class="fu-sub" id="fuLiftMsg" style="margin-top:10px;min-height:18px"></p></div>');
   var go = el('<button type="button" class="fu-btn is-log" id="fuLiftLink">Connect</button>');
   var s = fuSheet({ title: 'Connect Lift', body: b, foot: [go], id: 'fuLiftSh' });
   go.addEventListener('click', function () {
@@ -3752,7 +3752,7 @@ function fuRenderFr() {
   });
   root.appendChild(card);
 }
-/* YOUR LIFT FRIENDS: the ones on your Lift list who also use FUEL2 with
+/* YOUR LIFT FRIENDS: the ones on your Lift list who also use Fuel with
    Lift paired. One press adds them all; someone you took off stays off */
 var frLiftM = null, frLiftAt = 0, frLiftBusy = false;
 function frLiftCands() {
@@ -3950,7 +3950,7 @@ function frAddSheet() {
   var nm = $('#frMyName', b); nm.value = FRS.name;
   nm.addEventListener('change', function () { var v = (nm.value || '').trim().slice(0, 24); if (!v) { nm.value = FRS.name; return; } FRS.name = v; frSave(); frPushSoon(); fuRender(); });
   $('#frShare', b).addEventListener('click', function () {
-    var txt = 'Add me on FUEL2: my friend code is ' + FRS.code;
+    var txt = 'Add me on Fuel: my friend code is ' + FRS.code;
     if (navigator.share) navigator.share({ text: txt }).catch(function () {});
     else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(FRS.code).then(function () { fuToast('Code copied'); });
   });

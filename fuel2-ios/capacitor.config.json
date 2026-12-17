@@ -1,6 +1,6 @@
 {
   "appId": "com.yourname.fuel2",
-  "appName": "FUEL2",
+  "appName": "Fuel",
   "webDir": "www",
   "ios": {
     "contentInset": "never",

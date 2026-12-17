@@ -1,6 +1,6 @@
 {
-  "name": "FUEL2",
-  "short_name": "FUEL2",
+  "name": "Fuel",
+  "short_name": "Fuel",
   "description": "Protein, carbs and fat, and what your training adds.",
   "start_url": "./index.html",
   "scope": "./",
