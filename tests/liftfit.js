@@ -276,6 +276,26 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and Undo puts every program back as it was', !st2.fresh && !st2.hp && st2.prog === 'ul' && (await page.textContent('#lfPick')).trim() !== 'Workout', st2.hp);
     await c.close();
   }
+  /* ── LOG A CLASS: Pilates, HIIT and the rest are logged as a kind and minutes, with no sets; it counts toward the week like any workout and reads back as minutes ── */
+  {
+    const c = await browser.newContext(PHONE);
+    await c.addInitScript(freeze('2026-12-17T10:00:00'));
+    await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', cyQ: 1, wo: [] }))}); } catch (e) {}`);
+    const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1500);
+    await page.click('#lfPick'); await page.waitForTimeout(500);
+    await page.locator('.lf-li', { hasText: 'Log a class' }).click(); await page.waitForTimeout(500);
+    const k = await page.evaluate(() => ({ kinds: [...document.querySelectorAll('#lfAcK .lf-pill')].map((p) => p.textContent), off: document.querySelector('#lfAcGo').disabled }));
+    ok('Log a class offers Hot mat Pilates, HIIT and the rest, and waits for a length', k.kinds.indexOf('Hot mat Pilates') >= 0 && k.kinds.indexOf('HIIT') >= 0 && k.off, k);
+    await page.click('#lfAcK .lf-pill[data-k="hiit"]'); await page.click('#lfAcM .lf-pill[data-m="45"]'); await page.click('#lfAcGo'); await page.waitForTimeout(800);
+    const st = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo);
+    ok('it is saved as a workout with a kind and minutes and no sets', st.length === 1 && st[0].n === 'HIIT' && st[0].ac && st[0].ac.k === 'hiit' && st[0].ac.m === 45 && st[0].x.length === 0, st);
+    const home = await page.textContent('#lfHome');
+    ok('Today shows it done, with its minutes, and the week counts it', (await page.textContent('#lfPick')).trim() === 'HIIT' && /45 min/.test(home) && /1\s*\/\s*3/.test(home));
+    await page.reload(); await page.waitForTimeout(1500);
+    ok('and it is still there after a reload', (await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo.length)) === 1);
+    await c.close();
+  }
   /* ── FOOD IS A FLAME BESIDE START: shut it is a round mark that leaves Start the row, the first press grows the word, the second opens FUEL2 ── */
   {
     const o = await open();
