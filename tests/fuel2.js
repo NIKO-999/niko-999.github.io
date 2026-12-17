@@ -778,7 +778,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const fa = await A.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')));
     const recA = JSON.parse(kv.get('fuelfr:' + fa.code) || 'null');
     ok('turning on claims an eight-character code and writes a record', /^[A-HJ-NP-Z2-9]{8}$/.test(fa.code) && recA && recA.n === 'Ana', fa.code);
-    ok('the record is a name, a colour, the days as states, the streaks, the card placed, a bit a day for the year and shared meals, and nothing else', recA && JSON.stringify(Object.keys(recA).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'kh', 'ml', 'n', 'sc', 'st', 'yr']) && Object.values(recA.d).every((v) => v === 1 || v === 2 || v === 3), recA);
+    ok('the record is a name, a colour, the days as states, the streaks, the card placed, a bit a day for the year and shared meals, and nothing else', recA && JSON.stringify(Object.keys(recA).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'kh', 'ml', 'n', 'sc', 'st', 'yr', 'yv']) && Object.values(recA.d).every((v) => v === 1 || v === 2 || v === 3), recA);
     ok('no food, calorie figure or meal leaves until you share one', recA && !/Rolled|oats|Big|kcal/i.test(kv.get('fuelfr:' + fa.code)) && recA.ml.length === 0, kv.get('fuelfr:' + fa.code));
     ok('and the key never leaves the phone, only its hash', !kv.get('fuelfr:' + fa.code).includes(fa.key));
     ok('the board shows you, with your own ring of seven days', await A.page.locator('#frBoard .fr-row.is-me').count() === 1 && await A.page.locator('#frBoard .fr-ring circle').count() === 7);
@@ -818,18 +818,23 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('and Ben is on Ana\'s board the next time she looks', (await A.page.$$eval('#frBoard .fr-row .fr-t b', (x) => x.map((y) => y.textContent))).indexOf('Ben') >= 0);
     /* A FRIEND'S PAGE, and saving their meal */
     await B.page.click('#frBoard .fr-row:not(.is-me)'); await settle(B.page);
-    ok('a friend\'s page has their streaks, four weeks of days and their shared meals', await B.page.locator('#frPage .fr-stats div').count() === 3 && await B.page.locator('#frPage .fr-grid span').count() === 28 && /Big oats/.test(await txt(B.page, '#frPage .fr-mls')));
+    ok('a friend\'s page has their streaks and no four weeks: the year is the record', await B.page.locator('#frPage .fr-stats div').count() === 3 && await B.page.locator('#frPage .fr-grid').count() === 0 && await B.page.locator('#frPage .fr-mls').count() === 0);
+    /* THEIR MEALS ARE ONE BAR with their name and a count, and a page of their own */
+    ok('their meals are one bar with their name and how many', /meals/.test(await txt(B.page, '#frMeals b')) && /1 meal/.test(await txt(B.page, '#frMeals small')) && await B.page.locator('#frMeals .fr-mlic svg').count() === 1);
+    await B.page.click('#frMeals'); await settle(B.page);
+    ok('the bar opens their meals on a page of their own', /Big oats/.test(await txt(B.page, '#frMealsPage .fr-mls')));
+    await B.page.click('#frMealsPage .fr-lg'); await settle(B.page);
     /* LOG IT STRAIGHT IN: pick the meal, and it is today's, with undo */
-    await B.page.click('#frPage .fr-lg'); await settle(B.page);
     await B.page.click('#frLogSh [data-m="d"]'); await settle(B.page);
     const lgd = await B.page.evaluate(() => fuDayOf(tk()).e.filter((x) => x.m === 'd').map((x) => x.fd.n).join());
-    const stillPage = await B.page.locator('#frPage').count();
+    const stillPage = await B.page.locator('#frMealsPage').count();
     await B.page.click('#fuToast button'); await settle(B.page);
     const undone = await B.page.evaluate(() => fuDayOf(tk()).e.filter((x) => x.m === 'd').length);
     ok('Log on a friend\'s shared meal puts it in the meal you pick today, leaves their page up, and undoes', lgd === 'Big oats' && stillPage === 1 && undone === 0, { lgd, stillPage, undone });
-    await B.page.click('#frPage .fr-sv:not(.fr-lg)'); await settle(B.page);
+    await B.page.click('#frMealsPage .fr-sv:not(.fr-lg)'); await settle(B.page);
     const bMeals = await B.page.evaluate(() => S.meals.map((m) => m.n + '|' + m.items.length + '|' + Math.round(fuSum(m.items).p)));
-    ok('Save puts their meal in your meals, as one food with their figures', bMeals.length === 1 && /^Big oats\|1\|\d+$/.test(bMeals[0]) && await B.page.locator('#frPage .fr-sv:not(.fr-lg):disabled').count() === 1, bMeals);
+    ok('Save puts their meal in your meals, as one food with their figures', bMeals.length === 1 && /^Big oats\|1\|\d+$/.test(bMeals[0]) && await B.page.locator('#frMealsPage .fr-sv:not(.fr-lg):disabled').count() === 1, bMeals);
+    await B.page.click('#frMealsPage .fu-x'); await settle(B.page);
     {
       /* LAST WEEK'S WINNER, MILESTONES, BOTH OF YOU: worked out from the days
          each record carries. Planted records, so the weeks are known */
@@ -914,12 +919,19 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.evaluate(() => { FRS.on = true; FRS.code = 'ABCDEFGH'; FRS.key = 'a'.repeat(32); FRS.name = 'Me'; frSave(); frNameSheet(); });
     await page.waitForTimeout(500);
     const cards = await page.$$eval('#frPlace .fr-cd', (x) => x.map((y) => y.dataset.m + (y.classList.contains('is-pick') ? '*' : '')).join());
+    /* WHAT YOUR PAGE SHOWS is yours to pick: the year by default, or 30 days */
+    const calY = await page.evaluate(() => ({ seg: document.querySelectorAll('#frNameSh .fr-yv button').length, mo: document.querySelectorAll('#frNameSh .fr-yrm i').length }));
+    await page.click('#frNameSh .fr-yv [data-v="m"]'); await page.waitForTimeout(150);
+    const calM = await page.evaluate(() => ({ sq: document.querySelectorAll('#frNameSh .fr-30 i:not(.x)').length, yr: document.querySelectorAll('#frNameSh .fr-yrm').length }));
     await page.click('#frPlace .fr-cd[data-m="45"]'); await page.click('#frNameGo'); await page.waitForTimeout(300);
+    const yvSent = await page.evaluate(() => { const b = frBody(); const p = frMe(); p.me = 0; p.code = 'SAMSAMSA'; p.n = 'Sam'; p.yv = 'm'; p.w = frWeek(p.d); p.score = 0; p.logged = 0; frPage(p); const own = document.querySelectorAll('#frPage .fr-yv').length, sq = document.querySelectorAll('#frPage .fr-30 i:not(.x)').length; return { yv: b.yv, own, sq }; });
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    ok('your page shows the year or the last 30 days, your pick, sent as yv, and a friend sees it with no switch', calY.seg === 2 && calY.mo === 12 * 31 && calM.sq === 30 && calM.yr === 0 && yvSent.yv === 'm' && yvSent.own === 0 && yvSent.sq === 30, { calY, calM, yvSent });
     const placed = await page.evaluate(() => [FRS.sc, frBody().sc, frShowMark(500, 120), frShowMark(0, 10)].join());
     await page.evaluate(() => { FRS.on = false; frSave(); });
     ok('the profile sheet shows every card earned, the highest placed, and the one pressed is what friends are sent', cards === '100*,75,60,45,30,15' && placed === '45,45,100,0', { cards, placed });
     /* THE YEAR AS PROOF: a bit a day, read back to the same days, and drawn */
-    const yr = await page.evaluate(() => { const bits = frYearBits(), back = frYearDays(bits, Date.now()), want = Object.keys(S.log).filter((k) => fuLogged(k) && k >= ymd(addDays(today(), -370))).sort(); return { len: bits.length, same: JSON.stringify(Object.keys(back).sort()) === JSON.stringify(want), n: want.length, el: (frYearEl(frMe()) || {}).querySelectorAll ? frYearEl(frMe()).querySelectorAll('.fr-yrg i.on').length : -1 }; });
+    const yr = await page.evaluate(() => { const bits = frYearBits(), back = frYearDays(bits, Date.now()), want = Object.keys(S.log).filter((k) => fuLogged(k) && k >= ymd(addDays(today(), -370))).sort(); return { len: bits.length, same: JSON.stringify(Object.keys(back).sort()) === JSON.stringify(want), n: want.length, el: (function () { const me = frMe(); me.yv = 'y'; return frYearEl(me); })().querySelectorAll('.fr-yrm i.on').length }; });
     ok('a year of tracked days goes as 64 characters, comes back as the same days, and the grid lights each one', yr.len <= 72 && yr.same && yr.n === 120 && yr.el === 120, yr);
     ok('the marks run every 15 days to 75, then 100, every 50, a year, and the rarities climb with them, a mythic colourway each hundred days', marks === '0:,15:Common,30:Uncommon,60:Epic,75:Legendary,100:Mythic,300:Mythic · Solar,365:Mythic · Solar,400:Mythic · Cosmic', marks);
     await c.close();

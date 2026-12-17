@@ -745,7 +745,7 @@ const kv = () => {
     ok('fuelfr: a day past five weeks, a key that is not a date, or a state that is not one of three is dropped', Object.keys(g.d).length === 1, JSON.stringify(g.d));
     const raw = env.SCHED.m.get('fuelfr:' + A);
     const rec = JSON.parse(raw);
-    ok('fuelfr: no calorie figure, target, weight or diary food is stored, whatever is sent: exactly the named fields (the streak card placed is a mark, at most the best run; the year is a bit a day), and a shared meal is a name and three figures', JSON.stringify(Object.keys(rec).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'kh', 'ml', 'n', 'sc', 'st', 'yr']) && JSON.stringify(Object.keys(rec.ml[0])) === JSON.stringify(['n', 'p', 'c', 'f']) && !/Weet|9999|items/.test(raw), raw);
+    ok('fuelfr: no calorie figure, target, weight or diary food is stored, whatever is sent: exactly the named fields (the streak card placed is a mark, at most the best run; the year is a bit a day), and a shared meal is a name and three figures', JSON.stringify(Object.keys(rec).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'kh', 'ml', 'n', 'sc', 'st', 'yr', 'yv']) && JSON.stringify(Object.keys(rec.ml[0])) === JSON.stringify(['n', 'p', 'c', 'f']) && !/Weet|9999|items/.test(raw), raw);
     ok('fuelfr: the key is kept only as its hash', !raw.includes(AK));
     q = await hit('PUT', '/v1/fuelfr/' + A, { key: BK, body: { n: 'Thief' } });
     ok('fuelfr: another key cannot overwrite a claimed code', q.status === 403, q.status);

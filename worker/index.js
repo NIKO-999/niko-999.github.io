@@ -606,7 +606,7 @@ function fuelFrClean(b, now) {
   const sc = int(b.sc, 3650);
   /* a year of tracked days, a bit a day: base64 of 47 bytes and nothing else */
   const yr = typeof b.yr === 'string' && /^[A-Za-z0-9+/]{0,70}={0,2}$/.test(b.yr) ? b.yr : '';
-  return { n, ac, d, st: int(b.st, 3650), bs: int(b.bs, 3650), ml, sc: sc && sc <= Math.max(int(b.st, 3650), int(b.bs, 3650)) ? sc : 0, yr };
+  return { n, ac, d, st: int(b.st, 3650), bs: int(b.bs, 3650), ml, sc: sc && sc <= Math.max(int(b.st, 3650), int(b.bs, 3650)) ? sc : 0, yr, yv: b.yv === 'm' ? 'm' : 'y' };
 }
 
 export default {

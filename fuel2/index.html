@@ -842,20 +842,25 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-stats div { background: var(--card2); border-radius: 14px; padding: 10px 6px; text-align: center; }
 .fr-stats b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
 .fr-stats small { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--dim); margin-top: 2px; white-space: nowrap; }
-.fr-mo { margin-top: 12px; padding: 12px 14px; }
 .fr-yr { margin-top: 12px; padding: 12px 14px; }
-.fr-yrg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-rows: repeat(7, auto); gap: 2px; }
-.fr-yrg i { display: block; aspect-ratio: 1; border-radius: 2px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
-.fr-yrg i.on { background: var(--c); box-shadow: 0 0 4px color-mix(in srgb, var(--c) 45%, transparent); }
-.fr-yrg i.x { background: none; }
+.fr-yrm { display: grid; grid-template-columns: 12px repeat(31, minmax(0, 1fr)); gap: 2.5px; align-items: center; }
+.fr-yrm b { font-size: 9.5px; font-weight: 700; color: var(--quiet); text-align: left; }
+.fr-yrm i { display: block; aspect-ratio: 1; border-radius: 2.5px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.fr-yrm i.on { background: var(--c); box-shadow: 0 0 5px color-mix(in srgb, var(--c) 45%, transparent); }
+.fr-yrm i.x { background: none; }
+.fr-30 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.fr-30 i { display: block; height: 26px; border-radius: 7px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.fr-30 i.on { background: color-mix(in srgb, var(--c) 30%, transparent); box-shadow: 0 0 9px color-mix(in srgb, var(--c) 32%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent); }
+.fr-30 i.x { background: none; }
+.fr-yv { margin-top: 16px; }
+.fr-yrm i.f { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent); }
 .fr-mol { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); margin-bottom: 10px; }
-.fr-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.fr-grid span { height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 6%, transparent); position: relative; overflow: hidden; }
-.fr-grid .g1, .fr-grid .g2, .fr-grid .g3 { background: color-mix(in srgb, var(--c) 24%, transparent); box-shadow: 0 0 9px color-mix(in srgb, var(--c) 30%, transparent); }
-.fr-grid .g3::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: color-mix(in srgb, var(--ink) 65%, transparent); }
-.fr-grid .g1::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: color-mix(in srgb, var(--ink) 16%, transparent); }
-.fr-grid .gx { background: none; box-shadow: inset 0 0 0 1px var(--line); }
 .fr-mls { padding: 0 14px; }
+.fr-mlbar { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; min-height: 56px; padding: 10px 14px; margin-top: 12px; }
+.fr-mlic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); flex: none; }
+.fr-mlic .fu-ic { width: 17px; height: 17px; }
+.fr-mlbt { flex: 1; min-width: 0; } .fr-mlbt b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fr-mlbt small { display: block; color: var(--dim); font-size: 12px; margin-top: 1px; }
+.fr-mlbar > .fu-ic { width: 16px; height: 16px; color: var(--quiet); flex: none; }
 .fr-ml { display: flex; align-items: center; gap: 12px; min-height: 60px; border-top: 1px solid var(--line); }
 .fr-ml:first-child { border-top: 0; }
 .fr-mlt { flex: 1; min-width: 0; }
@@ -3436,7 +3441,7 @@ function frLoad() {
   var on = o.on === true && FR_RE.test(o.code || '') && /^[0-9a-f]{32}$/.test(o.key || '');
   return { on: on, code: on ? o.code : '', key: on ? o.key : '', name: typeof o.name === 'string' ? o.name.slice(0, 24) : '',
     list: codes(o.list, 50), gone: codes(o.gone, 200), sh: Array.isArray(o.sh) ? o.sh.filter(function (s) { return typeof s === 'string'; }).slice(0, 12) : [],
-    cache: o.cache && typeof o.cache === 'object' && !Array.isArray(o.cache) ? o.cache : {}, sc: Number.isInteger(o.sc) && o.sc > 0 ? o.sc : 0 };
+    cache: o.cache && typeof o.cache === 'object' && !Array.isArray(o.cache) ? o.cache : {}, sc: Number.isInteger(o.sc) && o.sc > 0 ? o.sc : 0, yv: o.yv === 'm' ? 'm' : 'y' };
 }
 var FRS = frLoad(), frPushT = 0, frLast = '', frBusy = false;
 function frSave() { try { localStorage.setItem(FRK, JSON.stringify(FRS)); } catch (e) {} }
@@ -3454,7 +3459,7 @@ function frBody() {
   var h = fuAccHue();
   var ml = S.meals.filter(function (m) { return FRS.sh.indexOf(m.id) >= 0; }).slice(0, 12).map(function (m) { var x = fuSum(m.items); return { n: m.n, p: Math.round(x.p), c: Math.round(x.c), f: Math.round(x.f) }; });
   var st0 = fuStreak(), bs0 = fuStreakBest();
-  return { n: FRS.name, ac: h === null ? -1 : Math.round(h) % 360, d: d, st: st0, bs: bs0, ml: ml, sc: frShowMark(FRS.sc, Math.max(st0, bs0)), yr: frYearBits() };
+  return { n: FRS.name, ac: h === null ? -1 : Math.round(h) % 360, d: d, st: st0, bs: bs0, ml: ml, sc: frShowMark(FRS.sc, Math.max(st0, bs0)), yr: frYearBits(), yv: FRS.yv };
 }
 function frApi(method, path, body) {
   var o = { method: method, headers: {} };
@@ -3486,7 +3491,7 @@ function frPull(again) {
         (r.fo || []).forEach(function (x) { if (x && FR_RE.test(x.f) && x.f !== FRS.code && FRS.list.indexOf(x.f) < 0 && FRS.gone.indexOf(x.f) < 0 && FRS.list.length < 50) FRS.list.push(x.f); });
         return;
       }
-      FRS.cache[c] = { n: String(r.n || '').slice(0, 24), ac: r.ac, d: r.d || {}, st: r.st | 0, bs: r.bs | 0, ml: Array.isArray(r.ml) ? r.ml.slice(0, 12) : [], sc: r.sc | 0, yr: typeof r.yr === 'string' ? r.yr.slice(0, 72) : '', at: r.at || 0 };
+      FRS.cache[c] = { n: String(r.n || '').slice(0, 24), ac: r.ac, d: r.d || {}, st: r.st | 0, bs: r.bs | 0, ml: Array.isArray(r.ml) ? r.ml.slice(0, 12) : [], sc: r.sc | 0, yr: typeof r.yr === 'string' ? r.yr.slice(0, 72) : '', yv: r.yv === 'm' ? 'm' : 'y', at: r.at || 0 };
     });
     frSave(); frBusy = false;
     if (view === 'fr') fuRender();
@@ -3512,7 +3517,7 @@ function frTurnOff() {
   var code = FRS.code;
   return frApi('DELETE', '/v1/fuelfr/' + code).then(function (r) { return r.ok; }).catch(function () { return false; }).then(function (ok) {
     if (!ok) return false;
-    FRS = { on: false, code: '', key: '', name: FRS.name, list: [], gone: [], sh: [], cache: {}, sc: FRS.sc }; frSave(); return true;
+    FRS = { on: false, code: '', key: '', name: FRS.name, list: [], gone: [], sh: [], cache: {}, sc: FRS.sc, yv: FRS.yv }; frSave(); return true;
   });
 }
 /* a friend's colour: their hue at this page's lightness, or the cream */
@@ -3525,7 +3530,7 @@ function frMe() { var b = frBody(); b.me = 1; b.at = Date.now(); return b; }
 /* the week, Monday first, as states, and how many of them were on target */
 function frWeek(d) { var mon = fuMonday(today()), out = []; for (var j = 0; j < 7; j++) out.push(d[ymd(addDays(mon, j))] || 0); return out; }
 function frPeople() {
-  var ps = [frMe()].concat(FRS.list.filter(function (c) { return FRS.cache[c]; }).map(function (c) { var x = FRS.cache[c]; return { code: c, n: x.n, ac: x.ac, d: x.d, st: x.st, bs: x.bs, ml: x.ml, sc: x.sc, yr: x.yr, at: x.at }; }));
+  var ps = [frMe()].concat(FRS.list.filter(function (c) { return FRS.cache[c]; }).map(function (c) { var x = FRS.cache[c]; return { code: c, n: x.n, ac: x.ac, d: x.d, st: x.st, bs: x.bs, ml: x.ml, sc: x.sc, yr: x.yr, yv: x.yv, at: x.at }; }));
   ps.forEach(function (p) { p.w = frWeek(p.d); p.score = p.w.filter(function (s) { return s === 2; }).length; p.logged = p.w.filter(Boolean).length; });
   return ps.sort(function (a, b) { return b.score - a.score || b.st - a.st || (a.me ? -1 : b.me ? 1 : a.n.localeCompare(b.n)); });
 }
@@ -3673,19 +3678,45 @@ function frYearDays(yr, at) {
   for (var i = 0; i < FR_YR; i++) { var by = bin.charCodeAt(i >> 3); if (by & (128 >> (i & 7))) out[ymd(addDays(end, -(FR_YR - 1 - i)))] = 1; }
   return out;
 }
-/* THE YEAR, drawn: a column a week, Monday at the top, a lit square a day
-   tracked, in their colour. How many days, and nothing else */
-function frYearEl(p) {
-  var days = frYearDays(p.yr, p.at), t = today(), end = t, start = addDays(fuMonday(t), -7 * 52), n = 0;
-  var c = el('<div class="fu-card fr-yr" id="frYear"><div class="fr-mol"><span>This year</span><span class="fu-num" id="frYrN"></span></div><div class="fr-yrg" aria-hidden="true"></div></div>');
+/* WHAT YOUR PAGE SHOWS, your choice and only yours: the last 30 days, a
+   week a row with each day a big square, or the last year, a row a month.
+   A friend sees what you chose and is never offered the switch */
+function frMonthEl(p) {
+  var days = frYearDays(p.yr, p.at), t = today(), n = 0, first = addDays(t, -29), mon = fuMonday(first);
+  var c = el('<div class="fu-card fr-yr is-mo"><div class="fr-mol"><span>Last 30 days</span><span class="fu-num fr-yrn"></span></div><div class="fr-30" aria-hidden="true"></div></div>');
   c.style.setProperty('--c', frCol(p.ac));
-  var g = $('.fr-yrg', c), html = '';
-  for (var d = new Date(start); d <= end || d.getDay() !== 1; d = addDays(d, 1)) {
-    if (d > end) { html += '<i class="x"></i>'; continue; }
+  var html = '';
+  for (var d = mon; ymd(d) <= ymd(t) || d.getDay() !== 1; d = addDays(d, 1)) {
+    if (d < first || d > t) { html += '<i class="x"></i>'; continue; }
     var on = !!days[ymd(d)]; if (on) n++;
     html += '<i' + (on ? ' class="on"' : '') + '></i>';
   }
-  g.innerHTML = html;
+  $('.fr-30', c).innerHTML = html; c.id = 'frYear';
+  $('.fr-yrn', c).textContent = n + ' of 30 days tracked';
+  c.setAttribute('role', 'img'); c.setAttribute('aria-label', n + ' of the last 30 days tracked');
+  return c;
+}
+/* THE YEAR, drawn: a row a month, the last twelve, a square a day lit in
+   their colour where it was tracked. A row a month rather than a column a
+   week, so each day is a mark you can see. How many days, and nothing else */
+function frYearEl(p) {
+  if (p.yr && p.yv === 'm') return frMonthEl(p);
+  var days = frYearDays(p.yr, p.at), t = today(), n = 0;
+  var c = el('<div class="fu-card fr-yr" id="frYear"><div class="fr-mol"><span>Last year</span><span class="fu-num" id="frYrN"></span></div><div class="fr-yrm" aria-hidden="true"></div></div>');
+  c.style.setProperty('--c', frCol(p.ac));
+  var html = '', MN = 'JFMAMJJASOND';
+  for (var mi = 11; mi >= 0; mi--) {
+    var first = new Date(t.getFullYear(), t.getMonth() - mi, 1), dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    html += '<b>' + MN[first.getMonth()] + '</b>';
+    for (var dd = 1; dd <= 31; dd++) {
+      if (dd > dim) { html += '<i class="x"></i>'; continue; }
+      var d = new Date(first.getFullYear(), first.getMonth(), dd);
+      if (d > t) { html += '<i class="f"></i>'; continue; }
+      var on = !!days[ymd(d)]; if (on) n++;
+      html += '<i' + (on ? ' class="on"' : '') + '></i>';
+    }
+  }
+  $('.fr-yrm', c).innerHTML = html;
   $('#frYrN', c).textContent = n + (n === 1 ? ' day tracked' : ' days tracked');
   c.setAttribute('role', 'img'); c.setAttribute('aria-label', n + ' days tracked in the last year');
   return p.yr ? c : null;
@@ -3740,13 +3771,16 @@ function frNameSheet() {
     });
     b.appendChild(row);
   }
-  var mine = frYearEl(frMe()); if (mine) b.appendChild(mine);
+  var yv = FRS.yv, mine = null;
+  var drawCal = function () { var me = frMe(); me.yv = yv; var nx = frYearEl(me); if (mine && nx) mine.replaceWith(nx); else if (nx) b.appendChild(nx); mine = nx; };
+  if (frYearBits()) b.appendChild(fuSeg([['m', 'Last 30 days'], ['y', 'Last year']], yv, function (v) { yv = v; drawCal(); }, 'fu-seg fr-yv'));
+  drawCal();
   var go = el('<button type="button" class="fu-btn is-log" id="frNameGo">Save</button>');
   var sh = fuSheet({ title: 'Your profile', body: b, foot: [go], id: 'frNameSh', page: got.length > 0 });
   function save() {
     var v = (inp.value || '').trim().slice(0, 24); if (!v) { inp.focus(); return; }
     var placed = got.length ? pick : FRS.sc;
-    if (v !== FRS.name || placed !== FRS.sc) { FRS.name = v; FRS.sc = placed; frSave(); frPushSoon(); fuRender(); }
+    if (v !== FRS.name || placed !== FRS.sc || yv !== FRS.yv) { FRS.name = v; FRS.sc = placed; FRS.yv = yv; frSave(); frPushSoon(); fuRender(); }
     sh.close();
   }
   go.addEventListener('click', save);
@@ -3795,7 +3829,7 @@ function frAddCode(code) {
     return r.json().then(function (j) {
       FRS.list = [code].concat(FRS.list.filter(function (c) { return c !== code; })).slice(0, 50);
       FRS.gone = FRS.gone.filter(function (c) { return c !== code; });
-      FRS.cache[code] = { n: String(j.n || '').slice(0, 24), ac: j.ac, d: j.d || {}, st: j.st | 0, bs: j.bs | 0, ml: Array.isArray(j.ml) ? j.ml.slice(0, 12) : [], sc: j.sc | 0, yr: typeof j.yr === 'string' ? j.yr.slice(0, 72) : '', at: j.at || 0 };
+      FRS.cache[code] = { n: String(j.n || '').slice(0, 24), ac: j.ac, d: j.d || {}, st: j.st | 0, bs: j.bs | 0, ml: Array.isArray(j.ml) ? j.ml.slice(0, 12) : [], sc: j.sc | 0, yr: typeof j.yr === 'string' ? j.yr.slice(0, 72) : '', yv: j.yv === 'm' ? 'm' : 'y', at: j.at || 0 };
       frSave(); fuRender();
       /* and put yourself on their list, so it is mutual */
       frApi('PUT', '/v1/fuelfr/' + code + '/follow', { f: FRS.code }).catch(function () {});
@@ -3808,7 +3842,7 @@ function frAddCode(code) {
 function frPage(p) {
   /* LIFT'S BANNER: their colour as a disc with their initial in it, the
      name beside it, one line under that, a hairline in their colour */
-  var col = frCol(p.ac), b = el('<div class="fr-pg"><div class="fr-ban"><span class="fr-av"></span><div class="fr-bt"><b></b><small class="fu-num"></small></div></div><div class="fr-stats fu-num"><div><b></b><small>day streak</small></div><div><b></b><small>this week</small></div><div><b></b><small>best streak</small></div></div><div class="fu-card fr-mo"><div class="fr-mol"><span>Last 4 weeks</span><span id="frMoN" class="fu-num"></span></div><div class="fr-grid" aria-hidden="true"></div></div></div>');
+  var col = frCol(p.ac), b = el('<div class="fr-pg"><div class="fr-ban"><span class="fr-av"></span><div class="fr-bt"><b></b><small class="fu-num"></small></div></div><div class="fr-stats fu-num"><div><b></b><small>day streak</small></div><div><b></b><small>this week</small></div><div><b></b><small>best streak</small></div></div></div>');
   b.style.setProperty('--c', col);
   $('.fr-av', b).textContent = ((p.n || '').trim()[0] || '?').toUpperCase();
   $('.fr-bt b', b).textContent = p.n;
@@ -3841,16 +3875,31 @@ function frPage(p) {
      highest if they never chose */
   var shown = frShowMark(p.sc, Math.max(p.bs || 0, p.st || 0));
   if (shown) { var one = frCardEl(shown); one.id = 'frCard'; one.classList.add('is-one'); b.insertBefore(one, $('.fr-stats', b)); }
-  var mon = addDays(fuMonday(today()), -21), g = $('.fr-grid', b), on = 0, n = 0, t = today();
-  for (var i = 0; i < 28; i++) {
-    var dd = addDays(mon, i), k = ymd(dd), s = dd > t ? -1 : (p.d[k] || 0);
-    if (s >= 0) n++; if (s > 0) on++;
-    g.appendChild(el('<span class="g' + (s < 0 ? 'x' : s) + '"></span>'));
-  }
-  $('#frMoN', b).textContent = on + ' of ' + n + ' days tracked';
-  var yrc = frYearEl(p); if (yrc) b.insertBefore(yrc, $('.fr-mo', b).nextSibling);
+  var yrc = frYearEl(p); if (yrc) b.insertBefore(yrc, $('.fr-stats', b).nextSibling);
   if (p.ml && p.ml.length) {
-    b.appendChild(el('<div class="fu-cap">Shared meals</div>'));
+    /* THEIR MEALS ARE A BAR, NOT A LIST ON THE PAGE: one row with its own
+       mark, their name and how many, and the meals on a page of their own.
+       The profile stays the person; what they eat is one press in */
+    var bar = el('<button type="button" class="fu-card fr-mlbar" id="frMeals"><span class="fr-mlic">' + IC.dish + '</span><span class="fr-mlbt"><b></b><small class="fu-num"></small></span>' + IC.right + '</button>');
+    $('b', bar).textContent = p.n + '\u2019s meals';
+    $('small', bar).textContent = p.ml.length + (p.ml.length === 1 ? ' meal' : ' meals');
+    bar.addEventListener('click', function () { frMealsPage(p); });
+    b.appendChild(bar);
+  }
+  var acts = el('<div class="fr-acts"><button type="button" class="fr-act is-bad" id="frRemove">Remove friend</button></div>');
+  b.appendChild(acts);
+  var sh = fuSheet({ title: '', body: b, id: 'frPage', page: true }); sh.el.setAttribute('aria-label', p.n);
+  $('#frRemove', acts).addEventListener('click', function () {
+    fuSwap(sh, function () {
+      return fuAsk('Remove ' + p.n + '?', 'They come off your board, and you will not see their days or meals. They are not told.', 'Remove', function () {
+        FRS.list = FRS.list.filter(function (c) { return c !== p.code; }); delete FRS.cache[p.code];
+        if (FRS.gone.indexOf(p.code) < 0) FRS.gone.push(p.code);
+        frSave(); fuRender(); fuToast('Removed ' + p.n);
+      });
+    });
+  });
+}
+function frMealsPage(p) {
     var l = el('<div class="fu-card fr-mls"></div>');
     p.ml.forEach(function (m) {
       var r = el('<div class="fr-ml"><span class="fr-mlt"><b></b><small class="fu-num"></small></span><button type="button" class="fr-sv fr-lg">Log</button><button type="button" class="fr-sv">Save</button></div>');
@@ -3869,20 +3918,7 @@ function frPage(p) {
       });
       l.appendChild(r);
     });
-    b.appendChild(l);
-  }
-  var acts = el('<div class="fr-acts"><button type="button" class="fr-act is-bad" id="frRemove">Remove friend</button></div>');
-  b.appendChild(acts);
-  var sh = fuSheet({ title: '', body: b, id: 'frPage', page: true }); sh.el.setAttribute('aria-label', p.n);
-  $('#frRemove', acts).addEventListener('click', function () {
-    fuSwap(sh, function () {
-      return fuAsk('Remove ' + p.n + '?', 'They come off your board, and you will not see their days or meals. They are not told.', 'Remove', function () {
-        FRS.list = FRS.list.filter(function (c) { return c !== p.code; }); delete FRS.cache[p.code];
-        if (FRS.gone.indexOf(p.code) < 0) FRS.gone.push(p.code);
-        frSave(); fuRender(); fuToast('Removed ' + p.n);
-      });
-    });
-  });
+    fuSheet({ title: p.n + '\u2019s meals', body: l, id: 'frMealsPage', page: true });
 }
 
 /* ═══════════ WIDGETS ═══════════
