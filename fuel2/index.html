@@ -626,6 +626,18 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-addb svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fr-card { padding: 14px 16px 4px; margin-top: 6px; }
 .fr-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); }
+.fr-win { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.fr-win .fr-crown { width: 18px; height: 18px; }
+.fr-crown { width: 15px; height: 15px; color: #e8b04b; fill: color-mix(in srgb, #e8b04b 30%, transparent); vertical-align: -2px; margin-left: 6px; }
+.fr-msb { display: inline-flex; align-items: center; gap: 2px; margin-left: 8px; font-size: 12px; font-weight: 700; color: var(--log-ink); vertical-align: 1px; }
+.fr-msb .fu-ic { width: 13px; height: 13px; }
+.fr-news { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+.fr-nwi { display: flex; color: var(--log-ink); }
+.fr-nwi .fu-ic { width: 18px; height: 18px; }
+.fr-duo { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); }
+.fr-duo .fu-ic { width: 15px; height: 15px; color: var(--log-ink); flex: none; }
+.fr-lg { background: color-mix(in srgb, var(--log) 22%, var(--card)); color: var(--log-ink); }
+.fr-lgl { padding: 0 14px; }
 .fr-rw { display: flex; align-items: center; gap: 18px; margin: 10px 0 12px; }
 .fr-ring { width: 136px; height: 136px; flex: none; }
 .fr-ring .is-on { filter: drop-shadow(0 0 3px var(--c)); }
@@ -3215,7 +3227,8 @@ function frLoad() {
   var on = o.on === true && FR_RE.test(o.code || '') && /^[0-9a-f]{32}$/.test(o.key || '');
   return { on: on, code: on ? o.code : '', key: on ? o.key : '', name: typeof o.name === 'string' ? o.name.slice(0, 24) : '',
     list: codes(o.list, 50), gone: codes(o.gone, 200), sh: Array.isArray(o.sh) ? o.sh.filter(function (s) { return typeof s === 'string'; }).slice(0, 12) : [],
-    cache: o.cache && typeof o.cache === 'object' && !Array.isArray(o.cache) ? o.cache : {} };
+    cache: o.cache && typeof o.cache === 'object' && !Array.isArray(o.cache) ? o.cache : {},
+    ms: o.ms && typeof o.ms === 'object' && !Array.isArray(o.ms) ? o.ms : {} };
 }
 var FRS = frLoad(), frPushT = 0, frLast = '', frBusy = false;
 function frSave() { try { localStorage.setItem(FRK, JSON.stringify(FRS)); } catch (e) {} }
@@ -3290,7 +3303,7 @@ function frTurnOff() {
   var code = FRS.code;
   return frApi('DELETE', '/v1/fuelfr/' + code).then(function (r) { return r.ok; }).catch(function () { return false; }).then(function (ok) {
     if (!ok) return false;
-    FRS = { on: false, code: '', key: '', name: FRS.name, list: [], gone: [], sh: [], cache: {} }; frSave(); return true;
+    FRS = { on: false, code: '', key: '', name: FRS.name, list: [], gone: [], sh: [], cache: {}, ms: {} }; frSave(); return true;
   });
 }
 /* a friend's colour: their hue at this page's lightness, or the cream */
@@ -3331,6 +3344,33 @@ function frStrip(p) {
   var col = frCol(p.ac);
   return '<span class="fr-strip" aria-hidden="true">' + p.w.map(function (st) { return '<i class="s' + st + '"' + (st ? ' style="--c:' + col + '"' : '') + '></i>'; }).join('') + '</span>';
 }
+/* LAST WEEK'S WINNER: most days on target, Monday to Sunday, ties share
+   it. Worked out from the days each record already carries, so it needs
+   nothing new from anybody: four weeks back is as far as a record goes */
+function frWeekOn(d, mon) { var n = 0; for (var j = 0; j < 7; j++) if (d[ymd(addDays(mon, j))] === 2) n++; return n; }
+function frWins(ps) {
+  var out = { last: [], top: 0, wins: {} }, mon0 = fuMonday(today());
+  for (var w = 1; w <= 4; w++) {
+    var mon = addDays(mon0, -7 * w), sc = ps.map(function (p) { return frWeekOn(p.d || {}, mon); }), mx = Math.max.apply(null, sc);
+    if (!(mx > 0)) continue;
+    ps.forEach(function (p, i) { if (sc[i] === mx) { var key = p.me ? 'me' : p.code; out.wins[key] = (out.wins[key] || 0) + 1; if (w === 1) out.last.push(p); } });
+    if (w === 1) out.top = mx;
+  }
+  return out;
+}
+/* A STREAK MILESTONE: days tracked in a row, at the marks worth a word */
+var FR_MS = [7, 14, 30, 60, 100, 200, 365];
+function frMs(st) { var m = 0; FR_MS.forEach(function (x) { if (st >= x) m = x; }); return m; }
+/* BOTH OF YOU: days in a row you each tracked, ending today, or yesterday
+   while today is not yet both. Past what a record holds it is the shorter
+   of the two streaks, which is the same thing said from the other end */
+function frDuo(me, p) {
+  var d = today(), n = 0, a = me.d || {}, b = p.d || {};
+  if (!(a[ymd(d)] && b[ymd(d)])) d = addDays(d, -1);
+  while (n < 35 && a[ymd(d)] && b[ymd(d)]) { n++; d = addDays(d, -1); }
+  return n >= 35 ? Math.max(n, Math.min(me.st || 0, p.st || 0)) : n;
+}
+var IC_CROWN = '<svg class="fu-ic fr-crown" viewBox="0 0 24 24"><path d="M3.5 8l4.2 3.6L12 5l4.3 6.6L20.5 8l-1.8 10H5.3z"/></svg>';
 function fuRenderFr() {
   var root = $('#fuFr'); root.textContent = '';
   if (!FRS.on) { frOffScreen(root); return; }
@@ -3338,7 +3378,22 @@ function fuRenderFr() {
   root.appendChild(hd);
   $('#frAdd', hd).addEventListener('click', frAddSheet);
   var ps = frPeople();
+  /* NEWS, once: a friend who has just reached a streak milestone */
+  var news = ps.filter(function (p) { return !p.me && frMs(p.st) > (+FRS.ms[p.code] || 0); });
+  if (news.length) {
+    var nw = el('<div class="fu-card fr-news" id="frNews"><span class="fr-nwi">' + IC.flame + '</span><span class="fr-nwt"></span></div>');
+    $('.fr-nwt', nw).textContent = news.map(function (p) { return p.n + ' hit a ' + frMs(p.st) + '-day streak'; }).join(' · ');
+    root.appendChild(nw);
+    news.forEach(function (p) { FRS.ms[p.code] = frMs(p.st); }); frSave();
+  }
+  var wins = frWins(ps), winSet = wins.last.map(function (p) { return p.me ? 'me' : p.code; });
   var card = el('<div class="fu-card fr-card" id="frBoard"><div class="fr-top"><span>This week</span><span>days on target</span></div><div class="fr-rw"></div></div>');
+  if (wins.last.length && ps.length > 1) {
+    var wl = el('<div class="fr-win" id="frWin">' + IC_CROWN + '<span></span></div>');
+    var names = wins.last.map(function (p) { return p.me ? 'You' : p.n; });
+    $('span', wl).textContent = (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' tied' : names[0] + ' won') + ' last week · ' + wins.top + '/7';
+    card.insertBefore(wl, card.firstChild);
+  }
   var rw = $('.fr-rw', card);
   rw.appendChild(el(frRing(ps)));
   var leg = el('<div class="fr-leg"></div>');
@@ -3349,7 +3404,11 @@ function fuRenderFr() {
     if (p.me) r.classList.add('is-me');
     $('.fr-dot', r).style.background = frCol(p.ac);
     $('b', r).textContent = p.me ? FRS.name || 'You' : p.n;
-    if (!p.me) $('small', r).textContent = frLine(p); else $('small', r).remove();
+    /* with a milestone badge on the name, the line says how today went
+       rather than the streak a second time */
+    if (!p.me) $('small', r).textContent = frMs(p.st) ? frLine({ st: 0, w: p.w, logged: p.logged }) : frLine(p); else $('small', r).remove();
+    if (winSet.indexOf(p.me ? 'me' : p.code) >= 0) $('b', r).insertAdjacentHTML('beforeend', IC_CROWN);
+    var mst = frMs(p.st); if (mst) { var bd = el('<span class="fr-msb fu-num"></span>'); bd.innerHTML = IC.flame + mst; bd.setAttribute('aria-label', mst + '-day streak'); $('b', r).appendChild(bd); }
     $('.fr-sc', r).textContent = p.score + '/7';
     r.appendChild(el(frStrip(p)));
     r.setAttribute('aria-label', (p.me ? 'You' : p.n) + ', ' + p.score + ' of 7 days on target this week, ' + frLine(p));
@@ -3373,6 +3432,25 @@ function frOffScreen(root) {
     });
   });
   root.appendChild(c);
+}
+/* A FRIEND'S MEAL, STRAIGHT IN: pick the meal and it is logged today, as
+   one food with their figures, with a way back */
+function frLogShared(m) {
+  var b = el('<div class="fu-list fr-lgl"></div>');
+  var sh = fuSheet({ title: 'Log ' + m.n + ' to', body: b, id: 'frLogSh' });
+  MEALS.forEach(function (ml) {
+    var r = el('<button type="button" class="fu-yrow"><span class="fu-yl"></span>' + IC.right + '</button>');
+    r.dataset.m = ml[0]; $('.fu-yl', r).textContent = ml[1];
+    r.addEventListener('click', function () {
+      var fd = fuCleanFood({ id: fuId(), n: m.n, per: { g: 0, p: m.p, c: m.c, f: m.f }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });
+      if (!fd) return;
+      var k = tk(), x = { id: fuId(), m: ml[0], fd: fd, sn: '1 serving', sm: 1, q: 1, t: Date.now() };
+      fuDayW(k).e.push(x); fuSave(); sh.close(); fuRender();
+      fuToast('Logged ' + m.n + ' to ' + ml[1].toLowerCase(), function () { var d = fuDayW(k), i = d.e.indexOf(x); if (i >= 0) d.e.splice(i, 1); fuTidy(k); fuSave(); fuRender(); });
+    });
+    b.appendChild(r);
+  });
+  return sh;
 }
 /* YOUR NAME, from your own row: what your friends see you as */
 function frNameSheet() {
@@ -3459,7 +3537,8 @@ function frPage(p) {
   if (me) {
     var vs = el('<div class="fu-card fr-vs"><div class="fr-vsh"><i class="is-me"></i>You<em>vs</em><i></i><span></span></div><div class="fr-vsb"></div></div>');
     vs.style.setProperty('--me-c', frCol(me.ac)); $('.fr-vsh span', vs).textContent = p.n;
-    [['This week', me.score, p.score], ['Day streak', me.st, p.st], ['Best streak', Math.max(me.bs, me.st), Math.max(p.bs, p.st)]].forEach(function (q) {
+    var wn = frWins([me, p]).wins;
+    [['This week', me.score, p.score], ['Weeks won', wn.me || 0, wn[p.code] || 0], ['Day streak', me.st, p.st], ['Best streak', Math.max(me.bs, me.st), Math.max(p.bs, p.st)]].forEach(function (q) {
       var a = +q[1] || 0, t = +q[2] || 0, mx = Math.max(a, t) || 1;
       var rw = el('<div class="fr-vsr"><b class="fu-num"></b><div class="fr-vsm"><span></span><div class="fr-vst"><i class="is-me"><u></u></i><i><u></u></i></div></div><b class="fu-num"></b></div>');
       var bs = $$('b', rw); bs[0].textContent = a; bs[1].textContent = t;
@@ -3468,6 +3547,8 @@ function frPage(p) {
       var us = $$('u', rw); us[0].style.width = (a / mx * 100).toFixed(1) + '%'; us[1].style.width = (t / mx * 100).toFixed(1) + '%';
       $('.fr-vsb', vs).appendChild(rw);
     });
+    var duo = frDuo(me, p);
+    if (duo >= 2) { var dl = el('<div class="fr-duo" id="frDuo">' + IC.flame + '<span></span></div>'); $('span', dl).textContent = 'You have both tracked ' + duo + ' days in a row'; vs.appendChild(dl); }
     b.appendChild(vs);
   }
   var mon = addDays(fuMonday(today()), -21), g = $('.fr-grid', b), on = 0, n = 0, t = today();
@@ -3481,10 +3562,12 @@ function frPage(p) {
     b.appendChild(el('<div class="fu-cap">Shared meals</div>'));
     var l = el('<div class="fu-card fr-mls"></div>');
     p.ml.forEach(function (m) {
-      var r = el('<div class="fr-ml"><span class="fr-mlt"><b></b><small class="fu-num"></small></span><button type="button" class="fr-sv">Save</button></div>');
+      var r = el('<div class="fr-ml"><span class="fr-mlt"><b></b><small class="fu-num"></small></span><button type="button" class="fr-sv fr-lg">Log</button><button type="button" class="fr-sv">Save</button></div>');
+      var lg = $('.fr-lg', r); lg.setAttribute('aria-label', 'Log ' + m.n);
+      lg.addEventListener('click', function () { frLogShared(m); });
       $('b', r).textContent = m.n;
       $('small', r).textContent = fuEFull(kc(m.p, m.c, m.f)) + ' · P ' + m.p + ' · C ' + m.c + ' · F ' + m.f;
-      var sv = $('button', r); sv.setAttribute('aria-label', 'Save ' + m.n + ' to your meals');
+      var sv = $('.fr-sv:not(.fr-lg)', r); sv.setAttribute('aria-label', 'Save ' + m.n + ' to your meals');
       if (S.meals.some(function (x) { return x.n === m.n && x.from === p.code; })) { sv.textContent = 'Saved'; sv.disabled = true; }
       sv.addEventListener('click', function () {
         var fd = fuCleanFood({ id: fuId(), n: m.n, per: { g: 0, p: m.p, c: m.c, f: m.f }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });

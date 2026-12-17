@@ -819,9 +819,31 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* A FRIEND'S PAGE, and saving their meal */
     await B.page.click('#frBoard .fr-row:not(.is-me)'); await settle(B.page);
     ok('a friend\'s page has their streaks, four weeks of days and their shared meals', await B.page.locator('#frPage .fr-stats div').count() === 3 && await B.page.locator('#frPage .fr-grid span').count() === 28 && /Big oats/.test(await txt(B.page, '#frPage .fr-mls')));
-    await B.page.click('#frPage .fr-sv'); await settle(B.page);
+    /* LOG IT STRAIGHT IN: pick the meal, and it is today's, with undo */
+    await B.page.click('#frPage .fr-lg'); await settle(B.page);
+    await B.page.click('#frLogSh [data-m="d"]'); await settle(B.page);
+    const lgd = await B.page.evaluate(() => fuDayOf(tk()).e.filter((x) => x.m === 'd').map((x) => x.fd.n).join());
+    const stillPage = await B.page.locator('#frPage').count();
+    await B.page.click('#fuToast button'); await settle(B.page);
+    const undone = await B.page.evaluate(() => fuDayOf(tk()).e.filter((x) => x.m === 'd').length);
+    ok('Log on a friend\'s shared meal puts it in the meal you pick today, leaves their page up, and undoes', lgd === 'Big oats' && stillPage === 1 && undone === 0, { lgd, stillPage, undone });
+    await B.page.click('#frPage .fr-sv:not(.fr-lg)'); await settle(B.page);
     const bMeals = await B.page.evaluate(() => S.meals.map((m) => m.n + '|' + m.items.length + '|' + Math.round(fuSum(m.items).p)));
-    ok('Save puts their meal in your meals, as one food with their figures', bMeals.length === 1 && /^Big oats\|1\|\d+$/.test(bMeals[0]) && await B.page.locator('#frPage .fr-sv:disabled').count() === 1, bMeals);
+    ok('Save puts their meal in your meals, as one food with their figures', bMeals.length === 1 && /^Big oats\|1\|\d+$/.test(bMeals[0]) && await B.page.locator('#frPage .fr-sv:not(.fr-lg):disabled').count() === 1, bMeals);
+    {
+      /* LAST WEEK'S WINNER, MILESTONES, BOTH OF YOU: worked out from the days
+         each record carries. Planted records, so the weeks are known */
+      const r = await B.page.evaluate(() => {
+        const mon = fuMonday(today()), dd = (w, j) => ymd(addDays(mon, -7 * w + j)), mk = (w, n) => { const o = {}; for (let j = 0; j < n; j++) o[dd(w, j)] = 2; return o; };
+        const a = { me: 1, d: Object.assign(mk(1, 5), mk(2, 3)), st: 0 }, b = { code: 'BBBBBBBB', n: 'B', d: Object.assign(mk(1, 5), mk(2, 6), mk(3, 2)), st: 0 };
+        const w = frWins([a, b]);
+        const t0 = today(), run = (n, skip) => { const o = {}; for (let i = 0; i < n; i++) if (i !== skip) o[ymd(addDays(t0, -i))] = 1; return o; };
+        return { last: w.last.map((p) => p.me ? 'me' : p.code).join(), top: w.top, wins: w.wins, ms: [6, 7, 29, 30, 101].map(frMs).join(), duo: frDuo({ d: run(9) }, { d: run(12, 5) }), duo35: frDuo({ d: run(35), st: 80 }, { d: run(35), st: 50 }) };
+      });
+      ok('last week\'s winner is whoever had most days on target, ties share it, and weeks won count across four weeks', r.last === 'me,BBBBBBBB' && r.top === 5 && r.wins.me === 1 && r.wins.BBBBBBBB === 3, r);
+      ok('a streak milestone is the last of 7, 14, 30, 60, 100 reached', r.ms === '0,7,14,30,100', r.ms);
+      ok('both of you counts days you each tracked in a row, and past the record it is the shorter streak', r.duo === 5 && r.duo35 === 50, r);
+    }
     ok('and there is a way to report and to remove them', await B.page.locator('#frPage #frReport').count() === 1 && await B.page.locator('#frPage #frRemove').count() === 1);
     await B.page.click('#frRemove'); await settle(B.page);
     await B.page.locator('.fu-sheet').last().locator('button', { hasText: /^Remove$/ }).click(); await settle(B.page);
