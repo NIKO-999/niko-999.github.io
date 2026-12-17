@@ -672,7 +672,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   {
     console.log('\n  lit days');
     const { c, page } = await ctx({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } });
-    await page.evaluate(() => { const t = today(); window.__on = [0, 1, 2, 3, 5].map((n) => ymd(addDays(t, -n))); window.fuOnTarget = (k) => window.__on.indexOf(k) >= 0; window.fuGlow = (k) => (window.__on.indexOf(k) >= 0 ? 1 : 0); });
+    await page.evaluate(() => { const t = today(); window.__on = [0, 1, 2, 3, 5].map((n) => ymd(addDays(t, -n))); window.__real = { g: fuGlow, o: fuOnTarget }; window.fuOnTarget = (k) => window.__on.indexOf(k) >= 0; window.fuGlow = (k) => (window.__on.indexOf(k) >= 0 ? 1 : 0); });
     await page.click('.fu-bar [data-v="cal"]'); await page.waitForTimeout(150);
     const lit = await page.evaluate(() => ({ play: document.getElementById('fuGrid').classList.contains('is-play'), days: [...document.querySelectorAll('#fuGrid button.is-lit')].map((b) => [b.dataset.day, +b.style.getPropertyValue('--l'), getComputedStyle(b, '::before').borderRadius, getComputedStyle(b, '::before').animationName]) }));
     const want = await page.evaluate(() => window.__on.filter((k) => k.slice(0, 7) === tk().slice(0, 7)).length);
@@ -689,7 +689,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
        fully lit, and past that it fades, gone by 500 over. Planted on a
        target of 2,000 with what was eaten set directly. */
     const g = await page.evaluate(() => {
-      delete window.fuGlow; delete window.fuOnTarget;
+      window.fuGlow = window.__real.g; window.fuOnTarget = window.__real.o;
       const R = {}; const k = '2099-01-01';
       window.fuTarget = () => ({ k: 2000 }); const sum0 = window.fuSum;
       for (const e of [1800, 1960, 2000, 2150, 2325, 2500, 2700]) { S.log[k] = { e: [{ kk: e }], w: [] }; window.fuSum = (l) => (l[0] && l[0].kk ? { k: l[0].kk, p: 0, c: 0, f: 0 } : sum0(l)); R[e] = [+fuGlow(k).toFixed(2), fuOnTarget(k)]; }
