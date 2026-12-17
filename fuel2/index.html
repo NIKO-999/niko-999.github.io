@@ -719,6 +719,40 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-cd[data-rar="4"] .fr-cdo, .fr-cd[data-rar="5"] .fr-cdo { animation: fu-celpulse 2.6s ease-in-out infinite; }
 .fr-cd[data-rar="6"] .fr-cdo { animation: fu-myth 5s linear infinite, fu-celpulse 2.4s ease-in-out infinite; }
 .fr-cd[data-rar="4"], .fr-cd[data-rar="5"] { animation: fu-cdglow 3s ease-in-out infinite; }
+/* SPACE, INSIDE A MYTHIC CARD: stars crossing it, and each band its own
+   weather. The hundreds a galaxy, the two hundreds an aurora, the three
+   hundreds meteors burning through, past four hundred shooting stars in
+   deep space. All of it clipped to the card and none of it behind the
+   words, where it would cost them their contrast */
+.fu-space { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; display: none; }
+[data-myth] .fu-space { display: block; }
+.fu-space::before { content: ''; position: absolute; inset: 0 -100% 0 0;
+  background: radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,.8), transparent), radial-gradient(1.5px 1.5px at 55% 35%, #fff, transparent), radial-gradient(1px 1px at 75% 85%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 88% 12%, #fff, transparent), radial-gradient(1.2px 1.2px at 42% 92%, var(--m4), transparent), radial-gradient(1px 1px at 65% 55%, var(--m1), transparent), radial-gradient(1px 1px at 20% 48%, rgba(255,255,255,.6), transparent);
+  background-size: 140px 120px; opacity: .8; animation: fu-stars 38s linear infinite; }
+.fu-space::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 50% at 28% 70%, color-mix(in srgb, var(--m1) 22%, transparent), transparent 70%), radial-gradient(50% 40% at 78% 25%, color-mix(in srgb, var(--m2) 18%, transparent), transparent 70%); animation: fu-nebula 12s ease-in-out infinite alternate; }
+.fu-space i { position: absolute; display: none; }
+/* AURORA: a curtain of light swaying across the top */
+[data-myth="2"] .fu-space i:first-child { display: block; left: -20%; right: -20%; top: -10%; height: 70%; background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--m1) 35%, transparent) 30%, color-mix(in srgb, var(--m2) 30%, transparent) 50%, color-mix(in srgb, var(--m3) 28%, transparent) 70%, transparent 90%); filter: blur(14px); border-radius: 50%; animation: fu-aurora 7s ease-in-out infinite alternate; }
+/* SOLAR: two meteors burning through on their own clocks */
+[data-myth="3"] .fu-space i, [data-myth="4"] .fu-space i { display: block; top: -4%; left: 82%; width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--m2) 70%, transparent), #fff); filter: drop-shadow(0 0 6px var(--m1)); transform-origin: center; opacity: 0; animation: fu-meteor 3.4s ease-in infinite; }
+[data-myth="3"] .fu-space i::after { content: ''; position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 4px var(--m1), 0 0 18px 8px color-mix(in srgb, var(--m2) 60%, transparent); }
+[data-myth="3"] .fu-space i:last-child, [data-myth="4"] .fu-space i:last-child { left: 108%; top: 30%; animation-delay: 1.9s; animation-duration: 4.1s; }
+/* COSMIC: thinner, faster, white shooting stars, and twice the stars */
+[data-myth="4"] .fu-space i { width: 90px; height: 1.5px; background: linear-gradient(90deg, transparent, #fff); filter: drop-shadow(0 0 4px var(--m4)); animation-duration: 2.6s; }
+[data-myth="4"] .fu-space::before { background-size: 90px 80px; opacity: 1; animation-duration: 26s; }
+@keyframes fu-stars { to { transform: translateX(-50%); } }
+@keyframes fu-nebula { to { transform: scale(1.15) translate(4%, -3%); opacity: .7; } }
+@keyframes fu-aurora { 0% { transform: translateX(-10%) skewX(-8deg); opacity: .7; } 100% { transform: translateX(10%) skewX(8deg); opacity: 1; } }
+@keyframes fu-meteor { 0% { transform: translate(0, 0) rotate(152deg); opacity: 0; } 8% { opacity: 1; } 45% { opacity: 1; } 55%, 100% { transform: translate(-340px, 180px) rotate(152deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fu-space::before, .fu-space::after, .fu-space i { animation: none !important; } .fu-space i { display: none !important; } }
+.is-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ease); touch-action: pan-y; }
+.is-tilt.is-live { transition: transform .08s linear; }
+.fu-cel.is-up .fu-celc.is-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.fu-shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; display: none; z-index: 2; mix-blend-mode: screen;
+  background: radial-gradient(60% 80% at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, .22), transparent 60%), linear-gradient(115deg, transparent calc(var(--sx, 50%) - 30%), color-mix(in srgb, var(--m1) 35%, transparent) calc(var(--sx, 50%) - 12%), rgba(255, 255, 255, .28) var(--sx, 50%), color-mix(in srgb, var(--m3) 35%, transparent) calc(var(--sx, 50%) + 12%), transparent calc(var(--sx, 50%) + 30%)); opacity: .55; transition: opacity .3s ease; }
+[data-myth] .fu-shine, [data-myth] .fu-celc .fu-shine { display: block; }
+.is-tilt.is-live .fu-shine { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .is-tilt { transform: none !important; } }
 /* GLASS: the rim catches light. A gradient edge, bright where the light
    falls and the rarity's colour where it turns, a lit top edge and a dark
    bottom one, and a soft reflection over the top of the face */
@@ -1680,12 +1714,13 @@ function fuCelebrateCheck() {
 }
 function fuCelebrate(m) {
   var tier = fuStreakTier(m);
-  var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><div class="fu-celo" aria-hidden="true"></div><span class="fu-sheen" aria-hidden="true"></span><span class="fu-glass" aria-hidden="true"></span><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p><button type="button" class="fu-celgo" id="fuCelGo">Keep going</button></div></div>');
+  var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><div class="fu-celo" aria-hidden="true"></div><span class="fu-sheen" aria-hidden="true"></span><span class="fu-glass" aria-hidden="true"></span><span class="fu-shine" aria-hidden="true"></span><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p><button type="button" class="fu-celgo" id="fuCelGo">Keep going</button></div></div>');
   o.setAttribute('data-tier', String(tier)); fuRarTag(o, m);
   $('.fu-celr', o).textContent = (fuRarity(m) || {}).n || '';
   $('.fu-celf', o).innerHTML = IC.flame;
   $('#fuCelN', o).textContent = m;
   $('.fu-celt', o).textContent = fuStreakLine(m);
+  if (fuMythBand(m)) fuTilt($('.fu-celc', o));
   function shut() { o.classList.remove('is-up'); setTimeout(function () { o.remove(); }, 300); }
   $('#fuCelGo', o).addEventListener('click', shut);
   o.addEventListener('click', function (e) { if (e.target === o) shut(); });
@@ -3622,6 +3657,23 @@ function frLogShared(m) {
   return sh;
 }
 /* THE MARK SHOWN: the one placed if it was earned, otherwise the highest */
+/* TILT A MYTHIC CARD: drag a finger across it and it leans towards you
+   with a holographic shine sliding over it the way light moves on foil.
+   Only the finger: tilting the phone moves nothing */
+function fuTiltSet(c, x, y) {
+  c.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg'); c.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg');
+  c.style.setProperty('--sx', (50 + x * 60).toFixed(1) + '%'); c.style.setProperty('--sy', (50 + y * 60).toFixed(1) + '%');
+}
+function fuTilt(c) {
+  c.classList.add('is-tilt');
+  c.addEventListener('pointermove', function (e) {
+    var r = c.getBoundingClientRect(), x = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)), y = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
+    c.classList.add('is-live'); fuTiltSet(c, x, y);
+  });
+  var off = function () { c.classList.remove('is-live'); fuTiltSet(c, 0, 0); };
+  c.addEventListener('pointerleave', off); c.addEventListener('pointercancel', off); c.addEventListener('pointerup', off);
+  fuTiltSet(c, 0, 0);
+}
 function frShowMark(sc, run) {
   var got = fuStreakMarks(run).filter(function (x) { return run >= x; });
   if (!got.length) return 0;
@@ -3629,9 +3681,10 @@ function frShowMark(sc, run) {
 }
 /* A STREAK CARD: the celebration, kept, at the size it came up at */
 function frCardEl(x) {
-  var cd = el('<div class="fr-cd"><span class="fr-cdo" aria-hidden="true"></span><span class="fu-sheen" aria-hidden="true"></span><span class="fu-glass" aria-hidden="true"></span><span class="fr-cdf"></span><b class="fu-num"></b><span class="fr-cdu">days in a row</span><small></small></div>');
+  var cd = el('<div class="fr-cd"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><span class="fr-cdo" aria-hidden="true"></span><span class="fu-sheen" aria-hidden="true"></span><span class="fu-glass" aria-hidden="true"></span><span class="fu-shine" aria-hidden="true"></span><span class="fr-cdf"></span><b class="fu-num"></b><span class="fr-cdu">days in a row</span><small></small></div>');
   fuRarTag(cd, x); $('.fr-cdf', cd).innerHTML = IC.flame; $('b', cd).textContent = x; $('small', cd).textContent = fuRarity(x).n;
   cd.setAttribute('aria-label', x + ' days in a row, ' + fuRarity(x).n);
+  if (fuMythBand(x)) fuTilt(cd);
   return cd;
 }
 /* YOUR NAME, from your own row: what your friends see you as */
