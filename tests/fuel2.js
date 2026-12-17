@@ -15,7 +15,7 @@ const { chromium, chrome, BASE } = require('./lib.js');
 
 let pass = 0, fail = 0;
 /* a meal card is its foods in one line; the rows are in the list it opens */
-const openEnt = async (page, m) => { await page.click('[data-meal="' + m + '"] .fu-mfd'); await page.waitForTimeout(450); await page.click('#fuMealList .fu-ent'); await page.waitForTimeout(450); };
+const openEnt = async (page, m) => { await page.click('[data-meal="' + m + '"] .fu-mfd'); await page.waitForTimeout(450); await page.click('#fuMealList .is-focus .fu-ent'); await page.waitForTimeout(450); };
 const nOf = async (page, m) => +(await page.getAttribute('[data-meal="' + m + '"]', 'data-n'));
 const ok = (name, cond, extra) => {
   if (cond) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${name}`); }
@@ -220,6 +220,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
          saving a meal, the You screens. A yes-or-no stays a sheet */
       const full = (id) => page.evaluate((id) => { const s = document.getElementById(id); if (!s) return false; const r = s.getBoundingClientRect(); return s.classList.contains('is-page') && r.top < 1 && Math.abs(r.height - innerHeight) < 2; }, id);
       const add = await full('fuAdd');
+      const tiles = await page.$$eval('#fuAdd .fu-tiles button span', (s) => s.map((x) => x.textContent).join('|'));
+      await page.click('#fuAddWater'); await settle(page); const water = await page.locator('#fuWaterSheet').count();
+      await page.evaluate(() => fuCloseAll()); await settle(page); await page.click('[data-meal="d"] .fu-add'); await settle(page);
+      await page.click('#fuAddCopy'); await settle(page); const copy = await page.locator('#fuCopy').count();
+      ok('logging food opens on four tiles: barcode, quick add, copy past and water, each going where it says', tiles === 'Barcode scan|Quick add|Copy past|Water' && water === 1 && copy === 1, { tiles, water, copy });
       await page.evaluate(() => { fuCloseAll(); fuOwnSheet('s'); }); await settle(page); const own = await full('fuOwn');
       await page.evaluate(() => { fuCloseAll(); fuYouSheet('Your data', 'fuYouData', fuYouData); }); await settle(page); const you = await full('fuYouData');
       await page.evaluate(() => { fuCloseAll(); fuAsk('Sure?', 'x', 'Yes', () => {}); }); await settle(page);
@@ -246,8 +251,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     let e = (await store(page)).log[td].e[0];
     ok('it is filed as 250 of 1 g', e.sn === '1 g' && e.q === 250 && e.sm === 0.01, e);
     await page.click('[data-meal="d"] .fu-mfd'); await settle(page);
-    ok('and the row says 250 g', /250 g/.test(await txt(page, '#fuMealList .fu-ent')));
-    await page.click('#fuMealList .fu-ent'); await settle(page);
+    ok('and the row says 250 g', /250 g/.test(await txt(page, '#fuMealList .is-focus .fu-ent')));
+    await page.click('#fuMealList .is-focus .fu-ent'); await settle(page);
     ok('opened again it is on 1 g with 250', await page.$eval('#fuSvs', (x) => x.options[x.selectedIndex].text) === '1 g' && await page.inputValue('#fuQty') === '250');
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page);
@@ -269,7 +274,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const mine = (await store(page)).mine[0];
     ok('a serving weight makes your own food a weighed one, per 100 g', mine && mine.per.g === 100 && mine.per.p === 8 && mine.per.c === 20 && mine.per.f === 4, mine);
     await page.click('[data-meal="b"] .fu-mfd'); await settle(page);
-    ok('and it was logged as one serving of 250 g', /^Overnight oats/.test(await txt(page, '#fuMealList .fu-ent b')) && /250 g/.test(await txt(page, '#fuMealList .fu-ent small')));
+    ok('and it was logged as one serving of 250 g', /^Overnight oats/.test(await txt(page, '#fuMealList .is-focus .fu-ent b')) && /250 g/.test(await txt(page, '#fuMealList .is-focus .fu-ent small')));
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('[data-meal="b"] .fu-add'); await settle(page);
     await page.click('#fuMine .fu-row >> nth=0'); await settle(page);
@@ -629,7 +634,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const card = await page.$eval('[data-meal="s"]', (c) => ({ foods: c.querySelector('.fu-mfoods').textContent, k: c.querySelector('.fu-mk').textContent, mac: /\bP\s?\d/.test(c.textContent), rows: c.querySelectorAll('.fu-ent').length }));
       const empty = await txt(page, '[data-meal="b"] .fu-mmac');
       await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
-      const listed = await page.$$eval('#fuMealList .fu-ent b', (b) => b.map((x) => x.textContent));
+      const listed = await page.$$eval('#fuMealList .is-focus .fu-ent b', (b) => b.map((x) => x.textContent));
+      {
+        /* PRESSING A MEAL OPENS THE DAY: a ring for the day, every meal as a
+           card, and the one you pressed in view */
+        const dp = await page.evaluate(() => { const s = document.querySelector('#fuMealList'), bd = s.querySelector('.fu-sh-bd'), f = s.querySelector('.fu-dm.is-focus'), r = f.getBoundingClientRect(), br = bd.getBoundingClientRect();
+          return { title: s.querySelector('h2').textContent, ring: !!s.querySelector('.fu-dsum .fu-fr svg'), meals: [...s.querySelectorAll('.fu-dm')].map((x) => x.dataset.ml).join(''), focus: f.dataset.ml, inView: r.top >= br.top - 1 && r.top < br.bottom - 40, foot: s.querySelector('.fu-sh-ft').hidden }; });
+        ok('pressing a meal opens the whole day on its own page, scrolled to that meal', dp.title === 'Today' && dp.ring && dp.meals === 'blds' && dp.focus === 's' && dp.inView && dp.foot, dp);
+      }
       await page.keyboard.press('Escape'); await page.waitForTimeout(400);
       await page.evaluate(() => { var d = S.log[tk()]; d.e = d.e.filter((x) => x.id !== 'z2' && x.id !== 'z3'); fuSave(); fuRender(); });
       ok('a meal card says its first food and how many more, then only its energy; the foods are in the list it opens', card.foods === 'Toast and 2 more' && /kcal$/.test(card.k) && !card.mac && card.rows === 0 && empty === 'Nothing logged yet' && listed.join() === 'Toast,Apple,Pear', { card, empty, listed });
@@ -638,13 +650,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.evaluate(() => { S.log[ymd(addDays(today(), -1))] = { e: [{ id: 'y9', m: 's', fd: { n: 'Rice cakes', per: { g: 0, p: 2, c: 20, f: 1 } }, sm: 1, q: 1 }], w: [] }; fuSave(); fuRender(); });
       const n0 = await nOf(page, 's');
       await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
-      const foot = await page.$$eval('#fuMealList .fu-sh-ft button', (b) => b.map((x) => x.id));
+      const foot = await page.evaluate(() => ['fuMlCopy', 'fuMlEdit'].filter((i) => document.querySelector('#fuMealList .fu-tiles #' + i)).concat(document.querySelector('#fuMealList .is-focus #fuMlMore') ? ['fuMlMore'] : []));
       await page.click('#fuMlEdit'); await page.waitForTimeout(200);
       const off = await page.$eval('#fuMlDel', (x) => x.disabled);
-      await page.click('#fuMealList .fu-pick'); await page.waitForTimeout(200);
+      await page.click('#fuMealList .is-focus .fu-pick'); await page.waitForTimeout(200);
       const delTxt = await txt(page, '#fuMlDel');
       await page.click('#fuMlDel'); await page.waitForTimeout(400);
-      const n1 = await nOf(page, 's'), left = await page.$$eval('#fuMealList .fu-ent', (r) => r.length);
+      const n1 = await nOf(page, 's'), left = await page.$$eval('#fuMealList .is-focus .fu-ent', (r) => r.length);
       await page.click('#fuToast button'); await page.waitForTimeout(400);
       const n2 = await nOf(page, 's');
       /* COPY starts from the meal in front of you: to tomorrow by default,
@@ -667,11 +679,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.click('#fuCopyIn'); await page.waitForTimeout(450);
       const day = await txt(page, '#fuCopyDays .fu-row b');
       await page.click('#fuCopyDays .fu-row'); await page.waitForTimeout(450);
-      const n3 = await nOf(page, 's'), shown = await page.$$eval('#fuMealList .fu-ent b', (b) => b.map((x) => x.textContent));
+      const n3 = await nOf(page, 's'), shown = await page.$$eval('#fuMealList .is-focus .fu-ent b', (b) => b.map((x) => x.textContent));
       await page.click('#fuToast button'); await page.waitForTimeout(400);
       const n4 = await nOf(page, 's');
       await page.evaluate(() => { delete S.log[ymd(addDays(today(), -1))]; fuCloseAll(); fuSave(); fuRender(); }); await page.waitForTimeout(450);
-      ok('a meal\'s list ends in copy, remove and Log more; remove takes what you pick, with undo', foot.join() === 'fuMlCopy,fuMlEdit,fuMlMore' && off && delTxt === 'Remove 1' && n1 === n0 - 1 && left === n0 - 1 && n2 === n0, { foot, off, delTxt, n0, n1, left, n2 });
+      ok('the day page has copy and edit as tiles and Log more on the meal you pressed; remove takes what you pick, with undo', foot.join() === 'fuMlCopy,fuMlEdit,fuMlMore' && off && delTxt === 'Remove 1' && n1 === n0 - 1 && left === n0 - 1 && n2 === n0, { foot, off, delTxt, n0, n1, left, n2 });
       ok('copy brings the same meal in from a day that had it, drawn straight into the list, with undo', day === 'Yesterday' && n3 === n0 + 1 && shown.indexOf('Rice cakes') >= 0 && n4 === n0, { day, n3, shown, n4 });
       /* the + on a food in the add sheet logs it at once, at the amount
          last logged, and leaves the sheet up for the next one */
@@ -702,13 +714,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.click('#fuLocal .fu-qadd'); await page.waitForTimeout(350);
       const qv = await page.inputValue('#fuQ'), caps = await page.$$eval('#fuAddBody .fu-cap', (x) => x.map((y) => y.textContent));
       await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
-      ok('a + on a search result empties the search and goes back to Recent', qv === '' && caps.includes('Recent') && !caps.includes('On this phone'), { qv, caps });
+      ok('a + on a search result empties the search and goes back to Recent', qv === '' && caps.includes('Recently logged') && !caps.includes('On this phone'), { qv, caps });
       /* a logged food swipes away, either way, with undo, and the list stays up */
       /* the last toast sits right over the bottom row, so it goes first */
       await page.evaluate(() => document.getElementById('fuToast').classList.remove('is-up')); await page.waitForTimeout(300);
       const s0 = await nOf(page, 'd');
       await page.click('[data-meal="d"] .fu-mfd'); await page.waitForTimeout(450);
-      const box = await page.$eval('#fuMealList .fu-ent', (x) => { const b = x.getBoundingClientRect(); return [b.left + b.width - 40, b.top + b.height / 2]; });
+      const box = await page.$eval('#fuMealList .is-focus .fu-ent', (x) => { const b = x.getBoundingClientRect(); return [b.left + b.width - 40, b.top + b.height / 2]; });
       await page.mouse.move(box[0], box[1]); await page.mouse.down();
       for (let i = 1; i <= 10; i++) { await page.mouse.move(box[0] - i * 22, box[1]); await page.waitForTimeout(16); }
       await page.mouse.up(); await page.waitForTimeout(1000);
@@ -717,14 +729,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const s2 = await nOf(page, 'd');
       /* a swipe the other way does nothing at all */
       await page.evaluate(() => document.getElementById('fuToast').classList.remove('is-up')); await page.waitForTimeout(300);
-      const box2 = await page.$eval('#fuMealList .fu-ent', (x) => { const b = x.getBoundingClientRect(); return [b.left + 40, b.top + b.height / 2]; });
+      const box2 = await page.$eval('#fuMealList .is-focus .fu-ent', (x) => { const b = x.getBoundingClientRect(); return [b.left + 40, b.top + b.height / 2]; });
       await page.mouse.move(box2[0], box2[1]); await page.mouse.down();
       for (let i = 1; i <= 10; i++) { await page.mouse.move(box2[0] + i * 22, box2[1]); await page.waitForTimeout(16); }
       await page.mouse.up(); await page.waitForTimeout(800);
       const s3 = await nOf(page, 'd');
       /* left only: a swipe to the right does nothing, then left takes it for good */
       const rfood = await page.locator('#fuFood').count();
-      const box3 = await page.$eval('#fuMealList .fu-ent', (x) => { const b = x.getBoundingClientRect(); return [b.left + b.width - 40, b.top + b.height / 2]; });
+      const box3 = await page.$eval('#fuMealList .is-focus .fu-ent', (x) => { const b = x.getBoundingClientRect(); return [b.left + b.width - 40, b.top + b.height / 2]; });
       await page.mouse.move(box3[0], box3[1]); await page.mouse.down();
       for (let i = 1; i <= 10; i++) { await page.mouse.move(box3[0] - i * 22, box3[1]); await page.waitForTimeout(16); }
       await page.mouse.up(); await page.waitForTimeout(800);
