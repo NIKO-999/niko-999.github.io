@@ -351,6 +351,7 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-qmc .fu-ic { width: 18px; height: 18px; color: var(--log-ink); }
 .fu-cols i.is-tr { position: relative; }
 .fu-cols i.is-tr::after { content: ''; position: absolute; left: 50%; top: -9px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--lift); }
+.fu-card.fu-stc.is-acc[data-tier] .fu-sttag .fu-ic, .fu-card.fu-stc.is-acc[data-rar] .fu-sttag .fu-ic { color: var(--log); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--log) 60%, transparent)); }
 .fu-msum .fu-mtr b { color: var(--lift-ink); }
 .fu-trkey { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); margin-top: 8px; }
 .fu-trkey i { width: 6px; height: 6px; border-radius: 50%; background: var(--lift); }
@@ -1845,6 +1846,11 @@ function fuStreakCard(k) {
      other thing in the app wears, moving round the card */
   var tier = fuStreakTier(st); if (tier) c.setAttribute('data-tier', String(tier));
   fuRarTag(c, st);
+  /* ON TODAY THE CARD WEARS YOUR COLOUR: its glow, its rim and its streak
+     are shades of the accent you chose, whatever the rarity. The rarity's
+     own colours are for the card it earns: the celebration and your page */
+  c.classList.add('is-acc');
+  [['--rc', 'var(--log)'], ['--m1', 'var(--log)'], ['--m2', 'color-mix(in srgb, var(--log) 55%, #fff)'], ['--m3', 'color-mix(in srgb, var(--log) 70%, #000)'], ['--m4', 'color-mix(in srgb, var(--log) 30%, #fff)']].forEach(function (q) { c.style.setProperty(q[0], q[1]); });
   c.setAttribute('role', 'group');
   c.setAttribute('aria-label', (st ? st + '-day streak. ' : '') + hit + ' of 7 ' + (hasT ? 'days on target' : 'days logged') + ' this week');
   return c;
