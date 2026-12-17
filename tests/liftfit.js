@@ -296,6 +296,49 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and it is still there after a reload', (await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo.length)) === 1);
     await c.close();
   }
+  /* ── SINGLE SIDE: an exercise done one side at a time logs left and right reps side by side in the same row size; the set keeps both and its reps are the lower of the two ── */
+  {
+    const c = await browser.newContext(PHONE);
+    await c.addInitScript(freeze('2026-12-17T10:00:00'));
+    await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', cyQ: 1, wo: [] }))}); } catch (e) {}`);
+    const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1500);
+    await page.click('#lfGo'); await page.waitForTimeout(1200);
+    const ex1 = page.locator('.lf-ex').first();
+    const h0 = await ex1.evaluate((c) => Math.round(c.querySelector('.lf-set').getBoundingClientRect().height));
+    await ex1.locator('.lf-more').click(); await page.waitForTimeout(400);
+    await page.locator('text=Single side').first().click(); await page.waitForTimeout(600);
+    const r = await page.evaluate(() => { const c = document.querySelector('.lf-ex'), row = c.querySelector('.lf-set'); return { lr: c.querySelectorAll('.lf-lr').length, hd: c.querySelector('.lf-lrh') ? c.querySelector('.lf-lrh').textContent : '', h: Math.round(row.getBoundingClientRect().height), sw: document.documentElement.scrollWidth }; });
+    ok('Single side splits the reps into Left and Right on every set, in the same row height, with nothing off the side', r.lr === 3 && /Left\s*Right/.test(r.hd) && r.h === h0 && r.sw <= 390, [r, h0]);
+    const ins = ex1.locator('.lf-set').first().locator('input');
+    await ins.nth(0).fill('10'); await ins.nth(1).fill('12'); await ins.nth(2).fill('11');
+    await ex1.locator('.lf-set').first().locator('.lf-chk').click(); await page.waitForTimeout(600);
+    const s1 = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x[0].sets[0]);
+    ok('the set keeps each side, and its reps are the lower side', s1.ok === 1 && s1.rl === 12 && s1.rr === 11 && s1.r === 11 && s1.w === 10, s1);
+    const in2 = ex1.locator('.lf-set').nth(1).locator('input');
+    await in2.nth(0).fill('10'); await in2.nth(1).fill('9');
+    await ex1.locator('.lf-set').nth(1).locator('.lf-chk').click(); await page.waitForTimeout(600);
+    const s2 = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x[0].sets[1]);
+    ok('one side typed and the other left empty logs both, the empty one as the plan or the side given', s2.ok === 1 && s2.rl === 9 && s2.rr === 9 && s2.r === 9, s2);
+    await ex1.locator('.lf-more').click(); await page.waitForTimeout(400);
+    ok('the menu now offers to log both sides together', await page.locator('text=Both sides together').count() > 0);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    /* FINISHED, it keeps both sides: the record, the history line and the reps total */
+    await page.click('#lfFinHd'); await page.waitForTimeout(500);
+    await page.locator('.lf-sheet .lf-btn.is-log', { hasText: 'Finish' }).last().click(); await page.waitForTimeout(2200);
+    const fin = await page.evaluate(() => (document.querySelector('#lfFin') || {}).textContent || '');
+    const sv = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo[0].x[0].sets);
+    ok('the finished workout keeps each side of every set', sv.length === 2 && sv[0].rl === 12 && sv[0].rr === 11 && sv[0].r === 11 && sv[1].rl === 9 && sv[1].rr === 9, sv);
+    ok('and the summary counts the reps of both sides', /41\s*reps/.test(fin), fin.slice(0, 200));
+    await page.evaluate(() => { document.querySelectorAll('.lf-cv, .lf-ul').forEach((x) => x.parentNode && x.parentNode.removeChild(x)); });
+    for (let i = 0; i < 5; i++) { if (!(await page.$('.lf-sheet'))) break; await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+    await page.evaluate(() => { document.querySelectorAll('.lf-cv, .lf-ul').forEach((x) => x.parentNode && x.parentNode.removeChild(x)); });
+    await page.click('button[data-v="cal"]'); await page.waitForTimeout(600);
+    await page.locator('button[aria-label*=" 17 Dec"]').first().click(); await page.waitForTimeout(800);
+    const hist = await page.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(); return sh ? sh.textContent : ''; });
+    ok('the day in history reads each side, 10 × 12/11', /10 × 12\/11/.test(hist) && /10 × 9\/9/.test(hist), hist.slice(0, 200));
+    await c.close();
+  }
   /* ── FOOD IS A FLAME BESIDE START: shut it is a round mark that leaves Start the row, the first press grows the word, the second opens FUEL2 ── */
   {
     const o = await open();
@@ -1549,6 +1592,25 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const none = await nb.page.evaluate(() => { const j = document.querySelector('.fr-lv-join'); return { hidden: j.hidden || +getComputedStyle(j).opacity < 0.2, act: !!window.__fj.act }; });
     ok('a friend who is not sharing their sets shows no join button and starts nothing', none.hidden && !none.act, none);
     await nb.c.close();
+    /* PICK WHICH OF THEIRS: with a workout already going, a press ticks an exercise, the button says how many, and only the ticked ones come across */
+    const pk = await openHooked();
+    await pk.c.route('https://sched.nikorapullin.workers.dev/v1/live/*', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(rec) }));
+    await pk.go();
+    await pk.page.evaluate(() => { window.__fj.lfStart(null); });
+    await pk.page.waitForTimeout(600);
+    await pk.page.evaluate((n) => { window.__fj.frLiveSheet({ c: 'ABCD2345', n: 'Sam', s: { lv: n - 60000, lx: n + 3600e3 } }); }, NOW);
+    await pk.page.waitForFunction(() => document.querySelectorAll('.fr-lv-x.is-pick').length === 3, null, { timeout: 8000 }).catch(() => {});
+    const lab0 = (await pk.page.textContent('.fr-lv-join')).trim();
+    await pk.page.locator('.fr-lv-x').nth(0).click(); await pk.page.waitForTimeout(300);
+    await pk.page.locator('.fr-lv-x').nth(2).click(); await pk.page.waitForTimeout(300);
+    const st = await pk.page.evaluate(() => ({ lab: document.querySelector('.fr-lv-join').textContent.trim(), sel: [...document.querySelectorAll('.fr-lv-x')].map((r) => r.getAttribute('aria-pressed')) }));
+    ok('with nothing ticked it offers all of them; ticking two says Add 2 exercises', lab0 === 'Add all their exercises' && st.lab === 'Add 2 exercises' && st.sel.join() === 'true,false,true', { lab0, st });
+    await pk.page.waitForTimeout(2200);
+    ok('the ticks stay through the live refresh', (await pk.page.evaluate(() => [...document.querySelectorAll('.fr-lv-x')].map((r) => r.getAttribute('aria-pressed')).join())) === 'true,false,true');
+    await pk.page.click('.fr-lv-join'); await pk.page.waitForTimeout(900);
+    const pg = await pk.page.evaluate(() => { const T = window.__fj; return T.act ? T.act.x.map((e) => T.exName(e.id, e.n)) : []; });
+    ok('and only the two ticked come across', pg.length === 2 && pg.join() === real.join(), pg);
+    await pk.c.close();
   }
 
   /* ── TRAINING TOGETHER TAKES TURNS: after "Train with <friend> now" you tick a set and it is their set; they tick one and your phone says it is yours. Their live record already carries the sets they have done, so nothing new is sent. A drop set is part of a set, not a turn. The poll is the page's own, every two seconds, so this waits for it rather than calling it. */
