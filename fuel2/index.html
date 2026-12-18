@@ -439,8 +439,6 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-gnote { color: var(--dim); font-size: 12.5px; line-height: 1.35; margin: 10px 2px 0; }
 .fu-gnote:empty { display: none; }
 .fu-gnote.is-warn { color: var(--bad); }
-/* the credit Open Food Facts' licence asks for, as quiet as a caption and as big a target as a row */
-.fu-offc { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; color: var(--dim); text-decoration: none; }
 .fu-ackr { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; min-height: 44px; }
 .fu-ackr:first-child { border-top: 0; }
 .fu-ackr b { font-size: 14px; font-weight: 600; }
@@ -3144,7 +3142,7 @@ function fuAddSheet(meal, k, o) {
       var lm = fuLocalMatch(q), offIn = offQ === q && offState === 'done' && offRes && offRes.length, hits = lm.concat(offIn ? offRes : []);
       section('Best match', hits.slice(0, 1), 'fuBest');
       section('More results', hits.slice(1), 'fuMore');
-      if (offIn) { res.appendChild(fuOffCredit('fuOffCredit')); return; }
+      if (offIn) return;
     } else section('On this phone', fuLocalMatch(q), 'fuLocal');
     /* THE SEARCH LEAVES THE PHONE ONLY ON A PRESS. Typing matches what is
        already here; asking Open Food Facts is a button saying exactly
@@ -3180,7 +3178,6 @@ function fuAddSheet(meal, k, o) {
     var l = el('<div class="fu-list" id="fuOffList"></div>');
     offRes.forEach(function (fd) { l.appendChild(fuFoodRow(fd, pick, quick)); });
     res.appendChild(l);
-    res.appendChild(fuOffCredit('fuOffCredit'));
   }
   /* only a newer search makes an answer stale, never a letter typed; and
      a wait past four seconds says it is still going */
@@ -3273,7 +3270,6 @@ function fuFoodSheet(fd, o) {
   /* THE FOOD'S NAME HEADS THE PAGE ITSELF; the bar above says what you are doing, Add food, with the way back on the left and Log on the right */
   var ftit = el('<div class="fu-ftit" id="fuFoodName"></div>'); ftit.textContent = fd.n; b.appendChild(ftit);
   if (fd.br) { var by = el('<div class="fu-sub" id="fuFoodBy"></div>'); by.textContent = fd.br; b.appendChild(by); }
-  if (fd.src === 'off') b.appendChild(fuOffCredit('fuFoodSrc', fd.bc));
   /* a recipe's serving opens its recipe, to change what went into it */
   var rcp = !pk && fuRecipeOf(fd);
   if (rcp) {
@@ -4691,14 +4687,9 @@ function fuOffAllowed(then, no) {
   nb.addEventListener('click', function () { s.close(); });
   go.addEventListener('click', function () { S.off = true; fuSave(); yes = true; s.close(); then(); });
 }
-/* WHERE THE FOOD CAME FROM is said wherever Open Food Facts' data is
-   shown: its licence asks for the credit, and a brand under a name is
-   then plainly that database's word, not a catalogue of Fuel's own */
-function fuOffCredit(id, code) {
-  var a = el('<a class="fu-offc" target="_blank" rel="noopener">Data from Open Food Facts (ODbL)</a>');
-  a.id = id; a.href = OFF_URL + (code ? '/product/' + code : '');
-  return a;
-}
+/* THE CREDIT LIVES IN ONE PLACE: You > Acknowledgements names Open Food
+   Facts and its licence, as the privacy policy and the site do. A line
+   under every result list and every product said it again each time */
 function fuOffRegion(p) {
   var t = Array.isArray(p.countries_tags) ? p.countries_tags : [];
   return t.indexOf('en:australia') >= 0 || t.indexOf('en:new-zealand') >= 0 || /^9[34]/.test(String(p.code || ''));

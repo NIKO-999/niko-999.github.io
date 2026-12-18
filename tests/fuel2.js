@@ -654,13 +654,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('Australian, New Zealand and 93-barcode products are listed', names.includes('Natural yoghurt') && names.includes('Kiwi muesli bar') && names.includes('Tagless biscuits'), names);
     ok('a product from anywhere else is not, even when the database sends it', !names.includes('Faraway crackers'), names);
     ok('a product sent twice is listed once', names.filter((n) => n === 'Natural yoghurt').length === 1);
-    /* THE RESULTS SAY WHOSE THEY ARE: Open Food Facts' licence asks for the
-       credit, and a brand under a name is then plainly its data, not Fuel's */
-    const cr = await page.evaluate(() => { const a = document.querySelector('#fuOffCredit'), l = document.querySelector('#fuOffList'); return a && { t: a.textContent, href: a.getAttribute('href'), blank: a.target, after: !!l && !!(l.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING), h: a.getBoundingClientRect().height }; });
-    ok('Open Food Facts results are credited under the list, its name and licence, a link out at a 44px target', !!cr && cr.t === 'Data from Open Food Facts (ODbL)' && cr.href === 'https://world.openfoodfacts.org' && cr.blank === '_blank' && cr.after && cr.h >= 44, cr);
+    /* THE CREDIT IS IN ACKNOWLEDGEMENTS, not under every list and product */
+    ok('search results carry no credit line under them', (await page.$('#fuOffCredit')) === null && (await page.$('#fuOffList ~ .fu-offc')) === null);
     await page.click('#fuOffList .fu-row >> nth=0'); await settle(page);
-    const fsrc = await page.evaluate(() => { const a = document.querySelector('#fuFoodSrc'); return a && { t: a.textContent, href: a.getAttribute('href') }; });
-    ok('and so is the product\'s own page, linking to the product there', !!fsrc && fsrc.t === 'Data from Open Food Facts (ODbL)' && fsrc.href === 'https://world.openfoodfacts.org/product/9300633812348', fsrc);
+    ok('and neither does the product\'s own page', (await page.$('#fuFoodSrc')) === null && (await page.$('.fu-offc')) === null);
     ok('a product offers 100 g, 1 g and the packet\'s own serving', JSON.stringify(await page.$$eval('#fuSvs option', (b) => b.map((x) => x.textContent))) === JSON.stringify(['100 g', '1 g', '170 g']));
     ok('a product opens on its packet\'s serving, not on 100 g', await page.$eval('#fuSvs', (x) => x.options[x.selectedIndex].textContent) === '170 g' && await page.inputValue('#fuQty') === '1');
     await page.selectOption('#fuSvs', { label: '170 g' }); await page.fill('#fuQty', '2');
