@@ -498,6 +498,15 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-rcsv[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--bad); }
 .fu-rcadd { margin-top: 12px; }
 .fu-rcdel { color: var(--bad); }
+/* ── a meal's own page and its maker ── */
+/* a list's heading at the size of a title, as the add page's are */
+.fu-cap.fu-capt { font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: var(--ink); margin: 22px 4px 2px; }
+.fu-mitadd { gap: 10px; color: var(--log-ink); font: inherit; font-size: 15px; font-weight: 600; }
+.fu-mitadd .fu-ic { width: 20px; height: 20px; flex: none; }
+.fu-more.fu-mdel { color: var(--bad); }
+/* the name is the whole first row, as MyFitnessPal's is: what you type is the label */
+.fu-fv.fu-fvn.fu-mein { width: 100%; }
+#fuMgFig, #fuMeFig { margin: 16px 2px 4px; }
 .fu-dnav { display: flex; align-items: center; justify-content: center; gap: 14px; margin: -6px 0 10px; }
 .fu-dnav b { min-width: 130px; text-align: center; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
 .fu-dnb { position: relative; width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; color: var(--dim); }
@@ -2686,7 +2695,7 @@ function fuAddSheet(meal, k, o) {
   /* o.pick: finding an INGREDIENT for a recipe. The same search, scan and
      quick add, with no meal to choose and nothing logged: what is chosen
      goes to o.pick, and o.back is the recipe */
-  var pk = o.pick || null;
+  var pk = o.pick || null, pw = fuPickW(pk);
   var b = el('<div id="fuAddBody"></div>'), sh, offRes = null, offQ = '', offState = '', offN = 0, offSlow = false;
   /* back here from a food, with what was typed still in the box */
   function again() { return fuAddSheet(meal, k, Object.assign({}, o, { q: inp.value, tab: tab })); }
@@ -2750,7 +2759,7 @@ function fuAddSheet(meal, k, o) {
       tile('fuAddWater', IC.drop, 'Water', function () { fuSwap(sh, function () { return fuWaterSheet(k); }); });
     }
     if (t === 'm') {
-      tile('fuAddMealNew', IC.plus, 'Create meal', function () { fuMealNew(sh, meal, k); });
+      tile('fuAddMealNew', IC.plus, 'Create meal', function () { fuMealNew(sh, meal, k, o); });
       tile('fuAddCopy', IC.copy, 'Copy previous meal', tCopy);
     }
     /* alone, it is the same box Create meal and Create a food are, in the
@@ -2777,7 +2786,7 @@ function fuAddSheet(meal, k, o) {
     if (pk) {
       var un = pk({ fd: fd, sn: a.sn, sm: a.sm, q: a.q });
       qb.innerHTML = IC.check; qb.classList.add('is-done'); setTimeout(function () { if (qb.isConnected) { qb.innerHTML = IC.plus; qb.classList.remove('is-done'); } }, 1200);
-      fuToast('Added ' + fd.n + ' to the recipe', un, 'Added to the recipe');
+      fuToast('Added ' + fd.n + ' to the ' + pw.to, un, 'Added to the ' + pw.to);
       return;
     }
     var x = { id: fuId(), m: meal, fd: fd, sn: a.sn, sm: a.sm, q: a.q, t: Date.now() };
@@ -2860,7 +2869,7 @@ function fuAddSheet(meal, k, o) {
       l.appendChild(w);
     }
   }
-  /* a saved meal is one press: everything in it lands on this meal, with Undo */
+  /* a saved meal opens its page; its + is one press, everything in it on this meal, with Undo */
   function mealSection(list) {
     if (!list.length) return;
     var cap = el('<div class="fu-cap">My Meals</div>');
@@ -2871,7 +2880,9 @@ function fuAddSheet(meal, k, o) {
     if (due) hold(l, 'fuMeals', list.length);
     res.appendChild(l);
     function mrow(ml) {
-      var r = fuMealRow(ml, function () { if (sh.back) sh.back(); else sh.close(); fuAddMeal(ml, meal, k); });
+      var r = fuMealRow(ml, function () {
+        fuSwap(sh, function () { return fuMealPage(ml, meal, k, { back: again, done: o.back }); });
+      }, function () { if (sh.back) sh.back(); else sh.close(); fuAddMeal(ml, meal, k); });
       fuSwipe(r, function () {
         var keep = S.meals.slice(); S.meals = S.meals.filter(function (x) { return x !== ml; }); fuSave(); gone(r, l, cap); fuRender();
         fuToast('Deleted ' + ml.n, function () { S.meals = keep; fuSave(); paint(); fuRender(); });
@@ -2980,7 +2991,7 @@ function fuAddSheet(meal, k, o) {
   inp.addEventListener('input', paint);
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = inp.value.trim(); if (tab === 'h' && q.length >= 2) fuOffAllowed(function () { runOff(q); }); } });
   paint();
-  sh = fuSheet({ title: pk ? 'Add ingredient' : 'Add to ' + fuMealName(meal).toLowerCase(), body: b, page: true, id: 'fuAdd', back: o.back });
+  sh = fuSheet({ title: pk ? 'Add ' + pw.one : 'Add to ' + fuMealName(meal).toLowerCase(), body: b, page: true, id: 'fuAdd', back: o.back });
   /* THE WAY BACK IS TOP LEFT, an arrow, opened from anywhere */
   var hd = $('.fu-sh-hd', sh.el), xb = $('.fu-x', hd);
   if (xb) { xb.className = 'fu-hbk'; xb.innerHTML = IC.left; xb.setAttribute('aria-label', 'Back'); hd.insertBefore(xb, hd.firstChild); hd.appendChild(el('<span aria-hidden="true"></span>')); hd.classList.add('is-bar'); }
@@ -3004,13 +3015,15 @@ function fuAddSheet(meal, k, o) {
   }
   return sh;
 }
-/* CREATE MEAL, from My Meals: a meal is made from foods you have logged,
-   so it saves this meal's foods on this day, picked as Save meal picks
-   them. With nothing logged there is nothing to pick yet */
-function fuMealNew(from, meal, k) {
-  if (!fuDayOf(k).e.some(function (x) { return x.m === meal; })) { fuToast('Log the foods first, then make them a meal'); return; }
-  fuSwap(from, function () { return fuSaveMealSheet(meal, k); });
+/* CREATE MEAL, from My Meals: an empty meal to fill, as MyFitnessPal's
+   is, and saved it is back on My Meals with the meal at the top */
+function fuMealNew(from, meal, k, o) {
+  fuSwap(from, function () { return fuMealEditSheet(fuMealDraft(null, meal), { back: function () { return fuAddSheet(meal, k, Object.assign({}, o, { q: '', tab: 'm' })); } }); });
 }
+/* WHAT A CHOSEN FOOD GOES INTO says what the pages word it as: a recipe's
+   ingredient, or an item in a meal. The word rides on the hand-off itself,
+   so the add page, a food's page, quick add and a scan all know it */
+function fuPickW(pk) { return pk && pk.into === 'meal' ? { one: 'item', to: 'meal' } : { one: 'ingredient', to: 'recipe' }; }
 function fuMealName(m) { return MEALS.filter(function (x) { return x[0] === m; })[0][1]; }
 
 /* ── the amount you ate ──
@@ -3140,7 +3153,7 @@ function fuFoodSheet(fd, o) {
   qIn.addEventListener('blur', function () { paint(); });
   var go = el('<button type="button" class="fu-hlog" id="fuFoodGo"></button>');
   function paintGo() {
-    if (pk) { go.textContent = o.item ? 'Save' : 'Add'; go.setAttribute('aria-label', o.item ? 'Save the ingredient' : 'Add to the recipe'); return; }
+    if (pk) { go.textContent = o.item ? 'Save' : 'Add'; go.setAttribute('aria-label', o.item ? 'Save the ' + fuPickW(pk).one : 'Add to the ' + fuPickW(pk).to); return; }
     go.textContent = ent ? 'Save' : 'Log'; go.setAttribute('aria-label', (ent ? 'Save to ' : 'Log to ') + fuMealName(meal).toLowerCase());
   }
   paintGo();
@@ -3183,7 +3196,7 @@ function fuFoodSheet(fd, o) {
     if (!ent) fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase() + (put.length > 1 ? ' on ' + put.length + ' days' : ''), function () { put.forEach(function (pr) { var dd = fuDayW(pr[0]), i2 = dd.e.indexOf(pr[1]); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(pr[0]); }); fuSave(); fuRender(); }, 'Added to ' + fuMealName(meal).toLowerCase() + (put.length > 1 ? ' on ' + put.length + ' days' : ''));
   });
   paint();
-  sh = fuSheet({ title: pk ? (o.item ? 'Edit ingredient' : 'Add ingredient') : ent ? 'Edit food' : 'Add food', body: b, foot: foot.length ? foot : null, id: 'fuFood', page: true });
+  sh = fuSheet({ title: pk ? (o.item ? 'Edit ' : 'Add ') + fuPickW(pk).one : ent ? 'Edit food' : 'Add food', body: b, foot: foot.length ? foot : null, id: 'fuFood', page: true });
   /* opened from a day page, every way out goes back to it: Save, Delete,
      the arrow and Escape. The arrow says so, where an X would say the
      whole thing is about to shut */
@@ -3573,7 +3586,7 @@ function fuOwnSheet(meal, k, bc, o) {
   $$('input[inputmode]', mac).forEach(function (x) { x.addEventListener('input', paint); });
   if (!mk) $('#fuOwnSave', b).addEventListener('click', function () { keep = !keep; paint(); });
   var go = el('<button type="button" class="fu-btn is-log" id="fuOwnGo"></button>');
-  function paintGo() { go.textContent = mk ? 'Save food' : o.pick ? 'Add to recipe' : 'Add to ' + fuMealName(meal).toLowerCase(); }
+  function paintGo() { go.textContent = mk ? 'Save food' : o.pick ? 'Add to ' + fuPickW(o.pick).to : 'Add to ' + fuMealName(meal).toLowerCase(); }
   paintGo();
   go.addEventListener('click', function () {
     if (bad()) { fuToast('Type each figure as 0 to 1,000 g'); return; }
@@ -3605,23 +3618,205 @@ function fuOwnSheet(meal, k, bc, o) {
    Made from a meal you have already logged: you pick which of its foods
    belong, name it, and from then on it is one press in the add sheet. */
 function fuItemsTot(items) { return fuSum(items.map(function (x) { return { fd: x.fd, sm: x.sm, q: x.q }; })); }
-function fuMealRow(ml, onPick) {
-  var t = fuItemsTot(ml.items);
-  var r = el('<button type="button" class="fu-row"><div class="fu-t"><b></b>' + fuPfc(t.p, t.c, t.f, ml.items.length + (ml.items.length === 1 ? ' food' : ' foods')) + '</div><div class="fu-k fu-num"></div><span class="fu-plus" aria-hidden="true">' + IC.plus + '</span></button>');
-  $('b', r).textContent = ml.n;
-  $('.fu-k', r).textContent = fuE(t.k);
-  r.setAttribute('aria-label', 'Add ' + ml.n + ', ' + ml.items.length + ' foods, ' + fuEFull(t.k));
-  r.addEventListener('click', onPick);
-  return r;
+/* A MEAL'S ROW IS TWO PRESSES, as a food's is and as MyFitnessPal's is:
+   the meal opens its own page, the + logs all of it there and then. Its
+   line is what MyFitnessPal's says, the energy and how many foods, and
+   nothing on the right but the +: the figure there was the line again */
+function fuMealRow(ml, onPick, onQuick) {
+  var t = fuItemsTot(ml.items), nf = ml.items.length + (ml.items.length === 1 ? ' food' : ' foods');
+  var w = el('<div class="fu-frw"><button type="button" class="fu-row"><div class="fu-t"><b></b><small class="fu-num"></small></div></button><button type="button" class="fu-plus fu-qadd">' + IC.plus + '</button></div>');
+  $('b', w).textContent = ml.n;
+  $('small', w).textContent = fuEFull(t.k) + ', ' + nf;
+  $('.fu-row', w).setAttribute('aria-label', ml.n + ', ' + nf + ', ' + fuEFull(t.k));
+  $('.fu-row', w).addEventListener('click', onPick);
+  var qb = $('.fu-qadd', w);
+  qb.setAttribute('aria-label', 'Log ' + ml.n);
+  qb.addEventListener('click', onQuick || onPick);
+  return w;
 }
-function fuAddMeal(ml, meal, k) {
+function fuMealById(id) { return S.meals.filter(function (x) { return x.id === id; })[0] || null; }
+/* n SERVINGS IS EVERY FOOD IN IT n TIMES OVER: the amount is multiplied,
+   the serving it was saved by kept, so each entry still reads as it did */
+function fuMealScale(x, n) {
+  var q = r2(x.q * n);
+  /* a count of servings past what an entry holds goes into the serving's size instead */
+  return q <= 5000 ? { fd: x.fd, sn: x.sn, sm: x.sm, q: q } : { fd: x.fd, sn: x.sn, sm: Math.round(x.sm * n * 1e6) / 1e6, q: x.q };
+}
+function fuAddMeal(ml, meal, k, n) {
   var d = fuDayW(k), now = Date.now();
-  var added = ml.items.map(function (x, i) { return { id: fuId() + i, m: meal, fd: x.fd, sn: x.sn, sm: x.sm, q: x.q, t: now }; });
+  var added = ml.items.map(function (x, i) { var y = fuMealScale(x, n || 1); return { id: fuId() + i, m: meal, fd: y.fd, sn: y.sn, sm: y.sm, q: y.q, t: now }; });
   added.forEach(function (x) { d.e.push(x); });
   fuSave(); fuRender();
   fuToast('Added ' + ml.n + ' to ' + fuMealName(meal).toLowerCase(), function () {
     var dd = fuDayW(k); dd.e = dd.e.filter(function (x) { return added.indexOf(x) < 0; }); fuTidy(k); fuSave(); fuRender();
   }, 'Added to ' + fuMealName(meal).toLowerCase());
+}
+/* THE ENERGY AS A RING CUT BY WHERE IT COMES FROM, with the three macros
+   as its legend: the food page's figure, for the two meal pages. paint
+   takes the grams, and ok false draws dashes and an empty ring */
+function fuMacFig(id) {
+  var f = el('<div class="fu-fh fu-num"><div class="fu-fr"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51" fill="none" stroke="var(--card2)" stroke-width="9"/><circle class="a" cx="60" cy="60" r="51" fill="none" stroke="var(--mp)" stroke-width="9" stroke-linecap="round"/><circle class="a" cx="60" cy="60" r="51" fill="none" stroke="var(--mc)" stroke-width="9" stroke-linecap="round"/><circle class="a" cx="60" cy="60" r="51" fill="none" stroke="var(--mf)" stroke-width="9" stroke-linecap="round"/></svg><div><b data-k="k"></b><small data-u></small></div></div><div class="fu-fl"></div></div>');
+  f.id = id;
+  [['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
+    $('.fu-fl', f).appendChild(el('<div><i style="background:var(--' + m[2] + ')"></i><span>' + m[1] + '</span><b><b data-k="' + m[0] + '"></b> g</b><em data-s="' + m[0] + '"></em></div>'));
+  });
+  f.paint = function (p, c, fa, ok) {
+    var e4 = ok ? [4 * p, 4 * c, 9 * fa] : [0, 0, 0], tot = e4[0] + e4[1] + e4[2], L = 2 * Math.PI * 51, at = 0, arcs = $$('.a', f);
+    $('[data-k="k"]', f).textContent = ok ? fuE(kc(p, c, fa)) : '\u2014'; $('[data-u]', f).textContent = fuEU();
+    [['p', p], ['c', c], ['f', fa]].forEach(function (x) { $('[data-k="' + x[0] + '"]', f).textContent = ok ? Math.round(x[1]) : '\u2014'; });
+    e4.forEach(function (v, i) {
+      var sh2 = tot > 0 ? v / tot : 0, len = sh2 > 0 ? Math.max(.01, sh2 * L - 7) : 0;
+      arcs[i].setAttribute('stroke-dasharray', len.toFixed(1) + ' ' + (L - len).toFixed(1));
+      arcs[i].setAttribute('stroke-dashoffset', (-at).toFixed(1)); arcs[i].style.opacity = len > 0 ? '1' : '0';
+      at += sh2 * L;
+      $('[data-s="' + 'pcf'[i] + '"]', f).textContent = tot > 0 ? Math.round(sh2 * 100) + '% of the energy' : '';
+    });
+  };
+  return f;
+}
+/* THE MEAL'S PAGE, MyFitnessPal's Add Meal in Fuel's look: the way back
+   top left and Log top right, as a food's page has them; its name, then
+   how many servings and which meal, then the ring, then what is in it at
+   that many servings. Edit meal sits under the name where a recipe's
+   serving puts Edit recipe. o.back is the arrow, o.done where Log goes */
+function fuMealPage(ml, meal, k, o) {
+  o = o || {}; k = k || fuDay;
+  var b = el('<div id="fuMgBody"></div>'), sh, n = 1;
+  /* Log goes where o.done says, or shuts; the arrow goes back */
+  function leave(done) { var to = done ? o.done : o.back; if (to) { if (!fuSwap(sh, to)) fuRender(); } else sh.close(); }
+  var tit = el('<div class="fu-ftit" id="fuMgName"></div>'); tit.textContent = ml.n; b.appendChild(tit);
+  var ed = el('<button type="button" class="fu-rced" id="fuMgEdit">' + IC.pen + '<span>Edit meal</span></button>');
+  b.appendChild(ed);
+  var rows = el('<div class="fu-list fu-frows"><div class="fu-frow"><label for="fuMgSv">Number of servings</label><input class="fu-fv fu-num" type="text" inputmode="decimal" autocomplete="off" id="fuMgSv"></div><label class="fu-frow"><span>Meal</span><select class="fu-fv" id="fuMgMeal"></select></label></div>');
+  b.appendChild(rows);
+  var sIn = $('#fuMgSv', rows), mSel = $('#fuMgMeal', rows);
+  MEALS.forEach(function (m) { var op = document.createElement('option'); op.value = m[0]; op.textContent = m[1]; mSel.appendChild(op); });
+  mSel.value = meal; sIn.value = '1';
+  var fig = fuMacFig('fuMgFig'); b.appendChild(fig);
+  b.appendChild(el('<div class="fu-cap fu-capt">Meal items</div>'));
+  var l = el('<div class="fu-list fu-mlist" id="fuMgItems"></div>'); b.appendChild(l);
+  /* a count you are retyping is not wrong yet: dashes, and Log waits */
+  function okN() { return n > 0 && n <= 100; }
+  function paint() {
+    var ok = okN(), t = fuItemsTot(ml.items.map(function (x) { return fuMealScale(x, ok ? n : 1); }));
+    fig.paint(t.p, t.c, t.f, ok);
+    if (ok || document.activeElement === sIn) sIn.removeAttribute('aria-invalid'); else sIn.setAttribute('aria-invalid', 'true');
+    go.disabled = !ok;
+    l.textContent = '';
+    ml.items.forEach(function (x) {
+      var y = fuMealScale(x, ok ? n : 1), m = fuEntMac(y);
+      var r = el('<div class="fu-row fu-ent"><div class="fu-t"><b></b><small class="fu-num"></small></div><div class="fu-k fu-num"></div></div>');
+      $('b', r).textContent = x.fd.n;
+      $('small', r).textContent = [x.fd.br, fuAmt(y)].filter(Boolean).join(' · ');
+      $('.fu-k', r).textContent = fuE(kc(m.p, m.c, m.f));
+      l.appendChild(r);
+    });
+  }
+  var go = el('<button type="button" class="fu-hlog" id="fuMgLog">Log</button>');
+  function paintGo() { go.setAttribute('aria-label', 'Log to ' + fuMealName(meal).toLowerCase()); }
+  mSel.addEventListener('change', function () { meal = mSel.value; paintGo(); });
+  sIn.addEventListener('input', function () { var t = String(sIn.value).replace(',', '.').trim(), v = +t; n = t === '' || !isFinite(v) ? 0 : v; paint(); });
+  sIn.addEventListener('blur', paint);
+  go.addEventListener('click', function () {
+    if (!okN()) { fuToast('Servings is a number from 0.1 to 100'); sIn.focus(); return; }
+    leave(true); fuAddMeal(ml, meal, k, n);
+  });
+  /* EDIT MEAL opens the maker on this meal; saved, it comes back here as it now is */
+  function here() { var m2 = fuMealById(ml.id); return m2 ? fuMealPage(m2, meal, k, o) : o.back ? o.back() : null; }
+  ed.addEventListener('click', function () {
+    fuSwap(sh, function () { return fuMealEditSheet(fuMealDraft(ml, meal), { back: here, gone: o.back }); });
+  });
+  paint(); paintGo();
+  sh = fuSheet({ title: 'Add meal', body: b, id: 'fuMealPg', page: true });
+  var hd = $('.fu-sh-hd', sh.el), bk = el('<button type="button" class="fu-hbk"></button>');
+  bk.innerHTML = o.back ? IC.left : IC.x; bk.setAttribute('aria-label', o.back ? 'Back' : 'Close');
+  bk.addEventListener('click', function () { leave(); });
+  if (o.back) sh.back = function () { leave(); };
+  hd.removeChild($('.fu-x', hd)); hd.insertBefore(bk, hd.firstChild); hd.appendChild(go); hd.classList.add('is-bar');
+  return sh;
+}
+/* the maker works on a copy, and only Save puts it back */
+function fuMealDraft(ml, meal) {
+  return ml ? { id: ml.id, n: ml.n, m: ml.m, from: ml.from, items: ml.items.slice(), dirty: false } : { id: null, n: '', m: meal, items: [], dirty: false };
+}
+/* CREATE A MEAL, MyFitnessPal's place for it in Fuel's look: back top
+   left and Save top right, the name, the ring of everything in it, then
+   its foods, and Add items to this meal under them, which is the add page
+   choosing rather than logging, so search, scan and quick add all work.
+   A food opens to change its amount or take it out. Leaving with changes
+   not saved asks first, as a recipe does. o.back is the arrow and where
+   Save goes; o.gone where Delete meal goes */
+function fuMealEditSheet(dr, o) {
+  o = o || {};
+  var b = el('<div id="fuMeBody"></div>'), sh;
+  function reopen() { return fuMealEditSheet(dr, o); }
+  function leaveNow(to) { to = to || o.back; if (to) { if (!fuSwap(sh, to)) fuRender(); } else sh.close(); }
+  var rows = el('<div class="fu-list fu-frows"><div class="fu-frow"><input class="fu-fv fu-fvn fu-mein" id="fuMeN" type="text" autocomplete="off" maxlength="60" placeholder="Name your meal" aria-label="Name"></div></div>');
+  b.appendChild(rows);
+  var nIn = $('#fuMeN', rows); nIn.value = dr.n;
+  nIn.addEventListener('input', function () { dr.n = nIn.value; dr.dirty = true; });
+  var fig = fuMacFig('fuMeFig'); b.appendChild(fig);
+  var t = fuItemsTot(dr.items); fig.paint(t.p, t.c, t.f, dr.items.length > 0);
+  b.appendChild(el('<div class="fu-cap fu-capt">Meal items</div>'));
+  var l = el('<div class="fu-list fu-mlist" id="fuMeItems"></div>');
+  dr.items.forEach(function (x) {
+    function put(nx) { var j = dr.items.indexOf(x); if (j >= 0) dr.items[j] = nx; dr.dirty = true; }
+    put.into = 'meal';
+    var r = fuEntRow(x, fuDay, function () {
+      fuSwap(sh, function () {
+        return fuFoodSheet(x.fd, { pick: put, item: x, drop: function () { var j = dr.items.indexOf(x); if (j >= 0) dr.items.splice(j, 1); dr.dirty = true; }, back: reopen, done: reopen });
+      });
+    });
+    l.appendChild(r);
+  });
+  /* the last row of the list, where MyFitnessPal has it, in the log colour */
+  var more = el('<button type="button" class="fu-row fu-mitadd" id="fuMeAdd">' + IC.plus + '<span>Add items to this meal</span></button>');
+  more.addEventListener('click', function () { fuSwap(sh, function () { return fuAddSheet(dr.m || fuMealNow(), fuDay, { pick: add, back: reopen }); }); });
+  l.appendChild(more);
+  b.appendChild(l);
+  /* an item chosen goes in; one changed takes its old place */
+  function add(x) {
+    if (dr.items.length >= 30) { fuToast('Thirty foods is the most a meal holds'); return function () {}; }
+    dr.items.push(x); dr.dirty = true;
+    return function () { var j = dr.items.indexOf(x); if (j >= 0) dr.items.splice(j, 1); };
+  }
+  /* the add page and a food's page word what they do by where it goes */
+  add.into = 'meal';
+  var was = dr.id ? fuMealById(dr.id) : null;
+  if (was) {
+    var del = el('<button type="button" class="fu-more fu-mdel" id="fuMeDel">Delete meal</button>');
+    del.addEventListener('click', function () {
+      var i = S.meals.indexOf(was); if (i < 0) return;
+      S.meals.splice(i, 1); fuSave(); dr.dirty = false; leaveNow(o.gone); fuRender();
+      fuToast('Deleted ' + was.n, function () { S.meals.splice(Math.min(i, S.meals.length), 0, was); fuSave(); fuRender(); });
+    });
+    b.appendChild(del);
+  }
+  var go = el('<button type="button" class="fu-hlog" id="fuMeSave">Save</button>');
+  go.addEventListener('click', function () {
+    var nm = (nIn.value || '').trim();
+    if (!nm) { fuToast('Give the meal a name'); nIn.focus(); return; }
+    if (!dr.items.length) { fuToast('Add at least one food'); return; }
+    var ml = fuCleanMeal({ id: dr.id || fuId(), n: nm, m: dr.m, from: dr.from, items: dr.items });
+    if (!ml) return;
+    var i = was ? S.meals.indexOf(was) : -1;
+    if (i >= 0) S.meals[i] = ml; else S.meals = [ml].concat(S.meals).slice(0, 60);
+    dr.id = ml.id; dr.dirty = false;
+    fuSave(); leaveNow(); fuRender();
+    fuToast('Saved ' + ml.n);
+  });
+  sh = fuSheet({ title: was ? 'Edit meal' : 'Create meal', body: b, id: 'fuMealEd', page: true });
+  var hd = $('.fu-sh-hd', sh.el), bk = el('<button type="button" class="fu-hbk"></button>');
+  bk.innerHTML = o.back ? IC.left : IC.x; bk.setAttribute('aria-label', o.back ? 'Back' : 'Close');
+  bk.addEventListener('click', function () { sh.back(); });
+  hd.removeChild($('.fu-x', hd)); hd.insertBefore(bk, hd.firstChild); hd.appendChild(go); hd.classList.add('is-bar');
+  /* WHAT IS NOT SAVED IS ASKED ABOUT before it goes: the arrow, Escape
+     and the scrim all come here, and a meal untouched just goes */
+  sh.back = function () {
+    if (!dr.dirty) { leaveNow(); return; }
+    fuAsk('Leave without saving?', 'What you changed in this meal has not been saved.', 'Leave', function () { leaveNow(); });
+  };
+  return sh;
 }
 /* SAVE AS MEAL: tick what goes in it, and the name writes itself from what
    you ticked until you type your own. Ticks come first because that is the

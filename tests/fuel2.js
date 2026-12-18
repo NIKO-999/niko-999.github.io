@@ -500,10 +500,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('[data-meal="l"] .fu-add'); await settle(page);
     await page.click('#fuTabM'); await settle(page);
     ok('it is under My Meals in the add sheet', await txt(page, '#fuMeals .fu-row b') === 'Usual breakfast');
-    await page.click('#fuMeals .fu-row'); await settle(page);
+    await page.click('#fuMeals .fu-qadd'); await settle(page);
     s = await store(page);
     const lunch = s.log[td].e.filter((x) => x.m === 'l');
-    ok('one press puts the whole meal on lunch', lunch.length === 1 && lunch[0].fd.n === 'Overnight oats' && lunch[0].sm === 2.5 && await page.locator('#fuAdd').count() === 0);
+    ok('one press on its + puts the whole meal on lunch', lunch.length === 1 && lunch[0].fd.n === 'Overnight oats' && lunch[0].sm === 2.5 && await page.locator('#fuAdd').count() === 0);
     await page.click('#fuToast button'); await settle(page);
     ok('and Undo takes the whole meal back off', (await store(page)).log[td].e.filter((x) => x.m === 'l').length === 0);
     /* an empty breakfast offers the meal saved from breakfast as one press; lunch does not */
@@ -2360,6 +2360,115 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuTabF'); await page.waitForTimeout(250);
     const pf = await page.evaluate(() => [...document.querySelectorAll('#fuAddBody .fu-tiles button')].map((b) => b.textContent).join('|'));
     ok('adding an ingredient keeps it simple: History and My Foods, Barcode scan and Quick add on both, no bar', pm.tabs === 'History,My Foods' && pm.tiles === 'Barcode scan|Quick add' && pf === 'Barcode scan|Quick add' && !pm.bar, { pm, pf });
+    await c.close();
+  }
+  /* ── MEALS, where MyFitnessPal has them: a row is the meal's page and a +,
+     the page logs it at a number of servings, Create meal makes one ── */
+  {
+    console.log('\n  a meal\'s page, and making one');
+    const { c, page } = await ctx({ v: 1, off: true });
+    await page.evaluate(() => {
+      const mk = (n, br, p, c, f) => fuCleanFood({ id: fuId(), n, br, per: { g: 100, p, c, f }, sv: [{ n: '1 serving · 100 g', m: 1 }], src: 'mine' });
+      S.recent = [mk('Greek yoghurt', 'Chobani', 9, 6, 1), mk('Granola', 'Carman\'s', 20, 45, 18), mk('Honey', 'Capilano', 0.3, 82, 0)];
+      S.meals = [fuCleanMeal({ id: 'gb', n: 'Granola breakfast', m: 'b', items: [{ fd: S.recent[0], sn: '1 serving · 100 g', sm: 1.9, q: 1 }, { fd: S.recent[1], sn: '1 serving · 100 g', sm: 0.96, q: 1 }, { fd: S.recent[2], sn: '1 serving · 100 g', sm: 0.15, q: 1 }] })];
+      fuSave(); fuAddSheet('d', tk(), { tab: 'm' });
+    });
+    await settle(page);
+    const top = () => page.evaluate(() => stack.length ? stack[stack.length - 1].el.id : '');
+    const nLog = () => page.evaluate(() => Object.values(S.log).reduce((a, d) => a + d.e.length, 0));
+    /* the row: the name over its energy and how many foods, the + on the right and nothing else there */
+    const rw = await page.evaluate(() => {
+      const w = document.querySelector('#fuMeals > .fu-frw'), r = (n) => n.getBoundingClientRect(), b = w.querySelector('b'), sm = w.querySelector('small'), q = w.querySelector('.fu-qadd');
+      const t = fuItemsTot(S.meals[0].items);
+      return { line: sm.textContent, want: fuEFull(t.k) + ', 3 foods', under: r(sm).top >= r(b).bottom - 1 && Math.abs(r(sm).left - r(b).left) < 1, plusRight: r(q).left > r(w).left + r(w).width * 0.75, fig: !!w.querySelector('.fu-k'), pfc: !!w.querySelector('.fu-pfc') };
+    });
+    ok('a meal\'s row is its name over "626 kcal, 3 foods", with the + on the right and no figure beside it', rw.line === rw.want && rw.under && rw.plusRight && !rw.fig && !rw.pfc, rw);
+    const n0 = await nLog();
+    await page.click('#fuMeals .fu-row'); await settle(page);
+    const pg = await page.evaluate(() => {
+      const sh = document.getElementById('fuMealPg');
+      if (!sh) return { none: true, logged: Object.values(S.log).reduce((a, d) => a + d.e.length, 0) };
+      const r = (n) => n.getBoundingClientRect(), bk = sh.querySelector('.fu-sh-hd .fu-hbk'), go = document.getElementById('fuMgLog'), h2 = sh.querySelector('.fu-sh-hd h2');
+      const t = fuItemsTot(S.meals[0].items), nm = r(document.getElementById('fuMgName')), sv = r(document.getElementById('fuMgSv')), ml = r(document.getElementById('fuMgMeal')), fig = r(document.getElementById('fuMgFig')), cap = [...sh.querySelectorAll('.fu-cap')].find((x) => x.textContent === 'Meal items'), it = document.getElementById('fuMgItems');
+      return { title: h2.textContent, back: r(bk).left < 60, log: go.textContent === 'Log' && r(go).right > innerWidth - 40 && Math.abs((r(go).top + r(go).height / 2) - (r(bk).top + r(bk).height / 2)) < 6,
+        name: document.getElementById('fuMgName').textContent, sv: document.getElementById('fuMgSv').value, meal: document.getElementById('fuMgMeal').value,
+        order: nm.bottom <= sv.top && sv.bottom <= ml.top + 1 && ml.bottom <= fig.top && !!cap && fig.bottom <= r(cap).top && r(cap).bottom <= r(it).top + 1, capSz: cap && parseFloat(getComputedStyle(cap).fontSize),
+        k: document.querySelector('#fuMgFig [data-k="k"]').textContent, wantK: fuE(t.k), items: [...it.querySelectorAll('.fu-row')].map((x) => x.querySelector('b').textContent + '=' + x.querySelector('.fu-k').textContent).join('|'),
+        wantItems: S.meals[0].items.map((x) => { const m = fuEntMac(x); return x.fd.n + '=' + fuE(kc(m.p, m.c, m.f)); }).join('|'), pct: document.querySelector('#fuMgFig [data-s="p"]').textContent, logged: Object.values(S.log).reduce((a, d) => a + d.e.length, 0) };
+    });
+    ok('pressing the row opens the meal\'s page, logging nothing', await top() === 'fuMealPg' && !pg.none && pg.logged === n0, pg);
+    /* without the page there is nothing on it to press: the checks that read it are skipped, not crashed into */
+    if (!pg.none) {
+      ok('the meal\'s page: the way back top left, Log top right, titled Add meal', pg.title === 'Add meal' && pg.back && pg.log, pg);
+      ok('then its name, Number of servings at 1, Meal on the add page\'s meal, the ring, and Meal items as a title over its foods', pg.name === 'Granola breakfast' && pg.sv === '1' && pg.meal === 'd' && pg.order && pg.capSz >= 18, pg);
+      ok('the ring is the whole meal and each food says its own energy', pg.k === pg.wantK && pg.items === pg.wantItems && /% of the energy/.test(pg.pct), pg);
+      /* two servings is every food twice over, on the meal chosen */
+      await page.fill('#fuMgSv', '2'); await page.waitForTimeout(200);
+      const two = await page.evaluate(() => ({ k: document.querySelector('#fuMgFig [data-k="k"]').textContent, want: fuE(2 * fuItemsTot(S.meals[0].items).k), first: document.querySelector('#fuMgItems .fu-row .fu-k').textContent, wantFirst: (() => { const x = S.meals[0].items[0], m = fuEntMac(x); return fuE(2 * kc(m.p, m.c, m.f)); })() }));
+      ok('Number of servings multiplies the ring and every food in it', two.k === two.want && two.first === two.wantFirst, two);
+      await page.fill('#fuMgSv', '0'); await page.waitForTimeout(150);
+      const zero = await page.evaluate(() => ({ dis: document.getElementById('fuMgLog').disabled, k: document.querySelector('#fuMgFig [data-k="k"]').textContent }));
+      await page.fill('#fuMgSv', '2');
+      await page.selectOption('#fuMgMeal', 'l');
+      await page.click('#fuMgLog'); await settle(page);
+      let st = await store(page);
+      const lu = st.log[await page.evaluate(() => tk())].e.filter((x) => x.m === 'l');
+      ok('no servings logs nothing: the figures are dashes and Log waits', zero.dis && zero.k === '\u2014', zero);
+      ok('Log puts every food on the meal chosen, at twice its amount, and the page goes', lu.length === 3 && lu.every((x, i) => x.q === 2 * st.meals[0].items[i].q && x.sm === st.meals[0].items[i].sm) && await page.evaluate(() => stack.length) === 0 && /Added Granola breakfast to lunch/.test(await txt(page, '#fuToast')), { lu, toast: await txt(page, '#fuToast') });
+      await page.click('#fuToast button'); await settle(page);
+      ok('and Undo takes all of it back off', await nLog() === n0);
+      /* EDIT MEAL: the maker on this meal; a change saved comes back to the meal's page as it is now */
+      await page.evaluate(() => fuAddSheet('d', tk(), { tab: 'm' })); await settle(page);
+      await page.click('#fuMeals .fu-row'); await settle(page);
+      await page.click('#fuMgEdit'); await settle(page);
+      const ed = await page.evaluate(() => { const r = (n) => n.getBoundingClientRect(), sh = document.getElementById('fuMealEd'), bk = sh.querySelector('.fu-sh-hd .fu-hbk'), sv = document.getElementById('fuMeSave');
+        return { title: sh.querySelector('h2').textContent, n: document.getElementById('fuMeN').value, rows: document.querySelectorAll('#fuMeItems .fu-ent').length, back: r(bk).left < 60, save: sv.textContent === 'Save' && r(sv).right > innerWidth - 40 && Math.abs(r(sv).top - r(bk).top) < 10, del: !!document.getElementById('fuMeDel') }; });
+      ok('Edit meal opens the maker titled Edit meal, back top left, Save top right, with its name, its foods and Delete meal', ed.title === 'Edit meal' && ed.n === 'Granola breakfast' && ed.rows === 3 && ed.back && ed.save && ed.del, ed);
+      await page.fill('#fuMeN', 'Granola bowl'); await page.click('#fuMeSave'); await settle(page);
+      st = await store(page);
+      ok('saved, the meal is changed in place and its page is back with the new name', st.meals.length === 1 && st.meals[0].id === 'gb' && st.meals[0].n === 'Granola bowl' && await top() === 'fuMealPg' && await txt(page, '#fuMgName') === 'Granola bowl', st.meals.map((m) => m.n));
+      await page.click('#fuMgEdit'); await settle(page);
+      await page.click('#fuMeDel'); await settle(page);
+      ok('Delete meal takes it away and goes back to My Meals, with Undo', (await store(page)).meals.length === 0 && await top() === 'fuAdd' && await page.evaluate(() => document.querySelector('.fu-atab.is-on').textContent) === 'My Meals' && /Deleted Granola bowl/.test(await txt(page, '#fuToast')));
+      await page.click('#fuToast button'); await settle(page);
+      ok('and Undo puts it back', (await store(page)).meals.length === 1);
+    }
+    /* CREATE MEAL: empty, filled from the add page choosing rather than logging, saved to My Meals */
+    await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk(), { tab: 'm' }); }); await settle(page);
+    await page.click('#fuAddMealNew'); await settle(page);
+    const cm = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), title: document.querySelector('#fuMealEd h2').textContent, ph: document.getElementById('fuMeN').placeholder, rows: document.querySelectorAll('#fuMeItems .fu-ent').length, add: (document.getElementById('fuMeAdd') || {}).textContent, del: !!document.getElementById('fuMeDel'), k: document.querySelector('#fuMeFig [data-k="k"]').textContent }));
+    ok('Create meal is an empty maker: titled Create meal, Name your meal, no foods, Add items to this meal, no Delete', cm.top === 'fuMealEd' && cm.title === 'Create meal' && cm.ph === 'Name your meal' && cm.rows === 0 && cm.add === 'Add items to this meal' && !cm.del && cm.k === '\u2014', cm);
+    await page.fill('#fuMeN', 'Lunch box'); await page.click('#fuMeSave'); await settle(page);
+    ok('a meal with no foods is not saved', await top() === 'fuMealEd' && (await store(page)).meals.length === 1 && /Add at least one food/.test(await txt(page, '#fuToast')));
+    await page.click('#fuMeAdd'); await settle(page);
+    const pk = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), title: document.querySelector('#fuAdd h2').textContent, tabs: [...document.querySelectorAll('.fu-atab')].map((x) => x.textContent).join() }));
+    ok('Add items to this meal is the add page choosing, titled Add item', pk.top === 'fuAdd' && pk.title === 'Add item' && pk.tabs === 'History,My Foods', pk);
+    await page.click('#fuRecent .fu-frw:nth-child(2) .fu-qadd'); await page.waitForTimeout(250);
+    const said = await txt(page, '#fuToast');
+    await page.click('#fuRecent .fu-frw:nth-child(1) .fu-row'); await settle(page);
+    const fdp = await page.evaluate(() => ({ title: document.querySelector('#fuFood h2').textContent, go: document.getElementById('fuFoodGo').textContent, al: document.getElementById('fuFoodGo').getAttribute('aria-label'), meal: !!document.getElementById('fuMealSel') }));
+    await page.click('#fuFoodGo'); await settle(page);
+    ok('a + puts it in the meal and says so, a food opened says Add to the meal, and nothing is logged', /to the meal/.test(said) && fdp.title === 'Add item' && fdp.go === 'Add' && fdp.al === 'Add to the meal' && !fdp.meal && await nLog() === n0, { said, fdp });
+    ok('a food added goes straight back to the maker, which has both foods and the name typed', await top() === 'fuMealEd' && await page.inputValue('#fuMeN') === 'Lunch box' && await page.locator('#fuMeItems .fu-ent').count() === 2);
+    /* a food in it opens to change its amount */
+    await page.click('#fuMeItems .fu-ent >> nth=0'); await settle(page);
+    const it = await page.evaluate(() => ({ title: document.querySelector('#fuFood h2').textContent, rm: !!document.getElementById('fuFoodRm') }));
+    await page.fill('#fuQty', '3'); await page.click('#fuFoodGo'); await settle(page);
+    ok('a food in the meal opens as Edit item, with Remove, and its new amount comes back to the maker', it.title === 'Edit item' && it.rm && await top() === 'fuMealEd' && await page.locator('#fuMeItems .fu-ent').count() === 2 && await page.evaluate(() => /3 ×|300 g/.test(document.querySelector('#fuMeItems .fu-ent small').textContent)), it);
+    await page.click('#fuMeSave'); await settle(page);
+    st = await store(page);
+    const cs = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), on: (document.querySelector('.fu-atab.is-on') || {}).textContent, first: (document.querySelector('#fuMeals .fu-row b') || {}).textContent }));
+    ok('saved, the meal is first in My Meals with its foods and amounts, nothing logged, and the add page is back on My Meals with it at the top',
+      st.meals.length === 2 && st.meals[0].n === 'Lunch box' && st.meals[0].m === 'd' && st.meals[0].items.length === 2 && st.meals[0].items.some((x) => x.q === 3) && await nLog() === n0 && cs.top === 'fuAdd' && cs.on === 'My Meals' && cs.first === 'Lunch box', { m: st.meals[0], cs });
+    /* what is not saved is asked about */
+    await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk(), { tab: 'm' }); }); await settle(page);
+    await page.click('#fuAddMealNew'); await settle(page);
+    await page.keyboard.press('Escape'); await settle(page);
+    const plain = await top();
+    await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk(), { tab: 'm' }); }); await settle(page);
+    await page.click('#fuAddMealNew'); await settle(page);
+    await page.fill('#fuMeN', 'Half done'); await page.keyboard.press('Escape'); await settle(page);
+    ok('an untouched meal just goes back; a changed one asks before it goes', plain === 'fuAdd' && await page.evaluate(() => stack.length === 2 && /Leave without saving/.test(stack[1].el.getAttribute('aria-label'))));
     await c.close();
   }
   /* a damaged recipe costs the bad ingredient, and one with none left is dropped */
