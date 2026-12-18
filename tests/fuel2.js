@@ -361,7 +361,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       }
       await page.evaluate(() => fuCloseAll()); await settle(page); await page.click('[data-meal="d"] .fu-add'); await settle(page);
       await page.click('#fuAddCopy'); await settle(page); const copy = await page.locator('#fuCopy').count();
-      ok('logging food opens on four tiles: barcode, quick add, copy past and water, each going where it says', tiles === 'Barcode scan|Quick add|Copy past|Water' && water === 1 && copy === 1, { tiles, water, copy });
+      ok('logging food opens on four tiles where MyFitnessPal has them: barcode first, copy past, water, quick add last, each going where it says', tiles === 'Barcode scan|Copy past|Water|Quick add' && water === 1 && copy === 1, { tiles, water, copy });
       await page.evaluate(() => { fuCloseAll(); fuOwnSheet('s'); }); await settle(page); const own = await full('fuOwn');
       await page.evaluate(() => { fuCloseAll(); fuYouSheet('Your data', 'fuYouData', fuYouData); }); await settle(page); const you = await full('fuYouData');
       await page.evaluate(() => { fuCloseAll(); fuAsk('Sure?', 'x', 'Yes', () => {}); }); await settle(page);
@@ -454,6 +454,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('and it was logged as one serving of 250 g', /^Overnight oats/.test(await txt(page, '#fuMealList .is-focus .fu-ent b')) && /250 g/.test(await txt(page, '#fuMealList .is-focus .fu-ent small')));
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('[data-meal="b"] .fu-add'); await settle(page);
+    await page.click('#fuTabF'); await settle(page);
     await page.click('#fuMine .fu-row >> nth=0'); await settle(page);
     ok('so next time it offers 1 g too', (await page.$$eval('#fuSvs option', (o) => o.map((x) => x.text))).indexOf('1 g') >= 0);
     await page.keyboard.press('Escape'); await settle(page); await page.keyboard.press('Escape'); await settle(page);
@@ -497,7 +498,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     let s = await store(page);
     ok('the meal is saved with the foods picked and their amounts', s.meals.length === 1 && s.meals[0].n === 'Usual breakfast' && s.meals[0].items.length === 1 && s.meals[0].items[0].fd.n === 'Overnight oats' && s.meals[0].items[0].sm === 2.5, s.meals);
     await page.click('[data-meal="l"] .fu-add'); await settle(page);
-    ok('it is first in the add sheet, under Your meals', await txt(page, '#fuMeals .fu-row b') === 'Usual breakfast');
+    await page.click('#fuTabM'); await settle(page);
+    ok('it is under My Meals in the add sheet', await txt(page, '#fuMeals .fu-row b') === 'Usual breakfast');
     await page.click('#fuMeals .fu-row'); await settle(page);
     s = await store(page);
     const lunch = s.log[td].e.filter((x) => x.m === 'l');
@@ -1366,16 +1368,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const hd = await page.evaluate(() => { const T = document.getElementById('fuToast'), t = T.getBoundingClientRect();
         return { up: T.classList.contains('is-up'), t: [t.left, t.top, t.right, t.bottom].map(Math.round), ctl: [...document.querySelectorAll('#fuAdd .fu-sh-hd button')].map((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && b.contains(e)); }),
           rows: [...document.querySelectorAll('#fuAddBody .fu-frw, #fuAddBody .fu-row, #fuAddBody input')].filter((r) => { const b = r.getBoundingClientRect(); return b.height && b.top < t.bottom && b.bottom > t.top; }).length,
-          sp: (() => { const p = T.querySelector('span'), h = document.querySelector('#fuAdd h2').getBoundingClientRect(); return { msg: p.textContent, cut: p.scrollWidth > p.clientWidth + 1, peek: Math.round(Math.max(t.left - h.left, h.right - t.right)) }; })() }; });
+          sp: (() => { const p = T.querySelector('span'), h = (document.querySelector('#fuAddMeal') || document.querySelector('#fuAdd h2')).getBoundingClientRect(); return { msg: p.textContent, cut: p.scrollWidth > p.clientWidth + 1, peek: Math.round(Math.max(t.left - h.left, h.right - t.right)) }; })() }; });
       /* AND IT SAYS WHAT IT IS ABOUT. "Added Woolworths chicken br..." hid
          the title and was cut before the meal it went to: in a header the
          message is whole, names the meal, and covers all of the title rather
          than leaving its first word showing beside it */
       ok('a message in a page\'s header is never cut short, names the meal, and covers the whole title', !hd.sp.cut && /breakfast/.test(hd.sp.msg) && hd.sp.peek <= 0, hd.sp);
-      const xb = await page.$eval('#fuAdd .fu-x', (x) => { const r = x.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      const xb = await page.$eval('#fuAdd .fu-hbk', (x) => { const r = x.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
       await page.mouse.click(xb[0], xb[1]); await page.waitForTimeout(450);
       const n1 = await nOf(page, 'b'), still = await page.locator('#fuAdd').count();
-      ok('a message over a page covers none of its header controls and none of its rows, and the X closes the page with the food kept', hd.up && hd.ctl.length >= 1 && hd.ctl.every(Boolean) && hd.rows === 0 && n1 === n0 + 1 && still === 0, { hd, n0, n1, still });
+      ok('a message over a page covers none of its header controls and none of its rows, and the back arrow closes the page with the food kept', hd.up && hd.ctl.length >= 1 && hd.ctl.every(Boolean) && hd.rows === 0 && n1 === n0 + 1 && still === 0, { hd, n0, n1, still });
       /* a build where the press missed the X has to fail by name, not time out on the next press */
       if (still) { await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450); }
       /* AND IT GOES WHERE THE SCREEN NOW IS. A message from inside the page
@@ -2150,7 +2152,24 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const top = () => page.evaluate(() => stack.length ? stack[stack.length - 1].el.id : '');
     const dayN = () => page.evaluate(() => (S.log[tk()] ? S.log[tk()].e.length : 0));
     await page.evaluate(() => fuAddSheet('d', tk())); await page.waitForTimeout(450);
-    ok('the add page offers to create a recipe', (await page.$('#fuRecipeNew')) !== null);
+    /* WHERE THE BUTTONS ARE IS WHERE MYFITNESSPAL HAS THEM: back top left,
+       the meal in the middle as its own picker, search, the four tabs, the
+       tiles with Barcode scan first and Quick add last */
+    const lay = await page.evaluate(() => {
+      const hd = document.querySelector('#fuAdd .fu-sh-hd'), r = (n) => n && n.getBoundingClientRect();
+      const bk = hd.querySelector('.fu-hbk'), mb = document.getElementById('fuAddMeal'), q = document.getElementById('fuQ'), tb = document.querySelector('.fu-atabs'), tl = document.querySelector('#fuAddBody .fu-tiles');
+      return { back: bk && r(bk).left < 80, x: !!hd.querySelector('.fu-x'), meal: mb && Math.abs((r(mb).left + r(mb).right) / 2 - innerWidth / 2) < 30, seg: !!document.querySelector('#fuAddBody .fu-seg'),
+        tabs: [...document.querySelectorAll('.fu-atab')].map((x) => x.textContent), on: (document.querySelector('.fu-atab.is-on') || {}).textContent,
+        order: r(q).top < r(tb).top && r(tb).top < r(tl).top, tiles: [...tl.querySelectorAll('button span')].map((x) => x.textContent) };
+    });
+    ok('the add page: back top left, the meal in the middle, no meal bar, search then tabs then tiles', lay.back && !lay.x && lay.meal && !lay.seg && lay.order, lay);
+    ok('the tabs are History, My Meals, My Recipes and My Foods, opening on History', lay.tabs.join() === 'History,My Meals,My Recipes,My Foods' && lay.on === 'History', lay);
+    ok('Barcode scan is first and Quick add last', lay.tiles[0] === 'Barcode scan' && lay.tiles[3] === 'Quick add', lay.tiles);
+    await page.selectOption('#fuAddMeal select', 'l'); await page.waitForTimeout(200);
+    ok('the meal in the middle changes the meal', await txt(page, '#fuAddMeal span') === 'Lunch' && /lunch/.test(await page.getAttribute('#fuAdd', 'aria-label')));
+    await page.selectOption('#fuAddMeal select', 'd'); await page.waitForTimeout(200);
+    await page.click('#fuTabR'); await page.waitForTimeout(300);
+    ok('the add page offers to create a recipe under My Recipes', (await page.$('#fuRecipeNew')) !== null && (await page.$('#fuRecent')) === null);
     await page.click('#fuRecipeNew'); await page.waitForTimeout(450);
     ok('which opens a new recipe in its place, with no ingredients yet', await top() === 'fuRecipe' && (await page.$('#fuRcNone')) !== null && await page.evaluate(() => stack.length) === 1);
     await page.fill('#fuRcN', 'Test stew'); await page.fill('#fuRcSv', '4');
@@ -2203,7 +2222,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuRcGo'); await page.waitForTimeout(500);
     const st = await store(page), r = st.recipes && st.recipes[0];
     ok('Save keeps it: its name, four servings, three ingredients', r && r.n === 'Test stew' && r.sv === 4 && r.items.length === 3, r);
-    ok('and goes back to the add page, where it is listed', await top() === 'fuAdd' && await page.locator('#fuRecipes .fu-rcrow').count() === 1);
+    ok('and goes back to the add page, on My Recipes, where it is listed', await top() === 'fuAdd' && await txt(page, '.fu-atab.is-on') === 'My Recipes' && await page.locator('#fuRecipes .fu-rcrow').count() === 1);
     /* logged: two servings is half the pot, on the meal, as one food */
     const pot = await page.evaluate(() => { var t = fuItemsTot(S.recipes[0].items); return t; });
     await page.click('#fuRecipes .fu-rcrow .fu-row'); await page.waitForTimeout(450);
@@ -2213,7 +2232,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('two servings land on dinner as one food, half the pot', lg.n === 1 && lg.m === 'd' && lg.q === 2 && lg.nm === 'Test stew' && Math.abs(lg.tot.p - pot.p / 2) < 0.2 && Math.abs(lg.tot.k - pot.k / 2) < 2, { lg, pot });
     /* edited: the recipe changes, what was eaten does not */
     const before = await page.evaluate(() => fuDayTot(tk()).k);
-    await page.evaluate(() => fuAddSheet('d', tk())); await page.waitForTimeout(450);
+    await page.evaluate(() => fuAddSheet('d', tk(), { tab: 'r' })); await page.waitForTimeout(450);
     await page.click('#fuRecipes .fu-rcrow .fu-row'); await page.waitForTimeout(450);
     await page.click('#fuFoodRecipe'); await page.waitForTimeout(450);
     ok('Edit recipe opens it with what is in it', await top() === 'fuRecipe' && await page.inputValue('#fuRcSv') === '4' && await page.locator('#fuRcItems .fu-ent').count() === 3);

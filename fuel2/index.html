@@ -460,7 +460,16 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-tiles .fu-ic { width: 22px; height: 22px; color: var(--log-ink); flex: none; }
 .fu-tiles2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fu-tiles3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.fu-tiles2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* ── the add page's tabs and its meal ── */
+.fu-atabs { display: flex; gap: 18px; margin: 10px 2px 0; overflow-x: auto; scrollbar-width: none; }
+.fu-atabs::-webkit-scrollbar { display: none; }
+.fu-atab { position: relative; flex: none; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--dim); white-space: nowrap; }
+.fu-atab.is-on { color: var(--ink); }
+.fu-atab.is-on::after { content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 2.5px; border-radius: 2px; background: var(--log-ink); }
+.fu-amb { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 0 8px; color: var(--log-ink); font-weight: 600; cursor: pointer; }
+.fu-amb .fu-ic { width: 18px; height: 18px; }
+.fu-amb select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; -webkit-appearance: none; appearance: none; border: 0; }
+.fu-anone { padding: 26px 18px; }
 /* ── recipes ── */
 .fu-mki { width: 34px; height: 34px; border-radius: 10px; background: var(--card2); display: grid; place-items: center; flex: none; color: var(--log-ink); }
 .fu-mki .fu-ic { width: 20px; height: 20px; }
@@ -2643,6 +2652,13 @@ function fuLocalMatch(q) {
   S.mine.concat(S.recent, BASE.map(fuBaseFood)).forEach(function (fd) { if (!seen[fd.id] && hit(fd)) { seen[fd.id] = 1; out.push(fd); } });
   return out.slice(0, 20);
 }
+/* WHERE THE BUTTONS ARE IS WHERE PEOPLE'S THUMBS ALREADY GO. Most people
+   arrive from MyFitnessPal, so this page keeps that app's places and this
+   app's look: the way back top left, the meal named in the middle as the
+   control that changes it, search under it, then History, My Meals, My
+   Recipes and My Foods as tabs, then the four ways in with Barcode scan
+   first and Quick add last. It opens on History, as theirs does, and
+   coming back to it from a food it opened is coming back to the same tab */
 function fuAddSheet(meal, k, o) {
   k = k || fuDay; o = o || {};
   /* o.pick: finding an INGREDIENT for a recipe. The same search, scan and
@@ -2650,14 +2666,30 @@ function fuAddSheet(meal, k, o) {
      goes to o.pick, and o.back is the recipe */
   var pk = o.pick || null;
   var b = el('<div id="fuAddBody"></div>'), sh, offRes = null, offQ = '', offState = '', offN = 0, offSlow = false;
-  if (!pk) b.appendChild(fuSeg(MEALS, meal, function (v) { meal = v; sh.el.querySelector('h2').textContent = 'Add to ' + fuMealName(meal).toLowerCase(); }));
   /* back here from a food, with what was typed still in the box */
-  function again() { return fuAddSheet(meal, k, Object.assign({}, o, { q: inp.value })); }
+  function again() { return fuAddSheet(meal, k, Object.assign({}, o, { q: inp.value, tab: tab })); }
   var sb = el('<label class="fu-search">' + IC.search + '<input type="search" enterkeyhint="search" autocomplete="off" placeholder="Search foods" aria-label="Search foods" id="fuQ"></label>');
   b.appendChild(sb);
-  /* FOUR WAYS IN, as tiles: an icon over its word, so the page opens on
-     the things you can do rather than on a list alone */
-  var two = el('<div class="fu-tiles"><button type="button" id="fuAddScan">' + IC.scan + '<span>Barcode scan</span></button><button type="button" id="fuAddOwn">' + IC.pen + '<span>Quick add</span></button><button type="button" id="fuAddCopy">' + IC.copy + '<span>Copy past</span></button><button type="button" id="fuAddWater">' + IC.drop + '<span>Water</span></button></div>');
+  /* the tabs: what you have had, your meals, your recipes, your foods. An
+     ingredient is found in what you have had or what you made */
+  var TABS = pk ? [['h', 'History'], ['f', 'My Foods']] : [['h', 'History'], ['m', 'My Meals'], ['r', 'My Recipes'], ['f', 'My Foods']];
+  var tab = TABS.some(function (t) { return t[0] === o.tab; }) ? o.tab : 'h';
+  var tabs = el('<div class="fu-atabs" role="tablist" aria-label="Lists"></div>');
+  TABS.forEach(function (t) {
+    var bt = el('<button type="button" role="tab" class="fu-atab"></button>');
+    bt.id = 'fuTab' + t[0].toUpperCase(); bt.dataset.t = t[0]; bt.textContent = t[1];
+    bt.addEventListener('click', function () {
+      tab = t[0];
+      /* a tab is a list, so it is that list: a search still in the box goes */
+      if (inp.value) { inp.value = ''; offQ = ''; offRes = null; offState = ''; offN++; }
+      paint(); if (b.parentNode) b.parentNode.scrollTop = 0;
+    });
+    tabs.appendChild(bt);
+  });
+  function paintTabs() { $$('.fu-atab', tabs).forEach(function (x) { var on = x.dataset.t === tab && !inp.value.trim(); x.setAttribute('aria-selected', on ? 'true' : 'false'); x.classList.toggle('is-on', on); }); }
+  b.appendChild(tabs);
+  /* FOUR WAYS IN, as tiles: an icon over its word, Barcode scan first and Quick add last */
+  var two = el('<div class="fu-tiles"><button type="button" id="fuAddScan">' + IC.scan + '<span>Barcode scan</span></button><button type="button" id="fuAddCopy">' + IC.copy + '<span>Copy past</span></button><button type="button" id="fuAddWater">' + IC.drop + '<span>Water</span></button><button type="button" id="fuAddOwn">' + IC.pen + '<span>Quick add</span></button></div>');
   $('#fuAddScan', two).addEventListener('click', function () { fuScan(meal, k, pk ? { pick: pk, back: o.back } : null); setTimeout(function () { sh.close(true); }, 300); });
   $('#fuAddOwn', two).addEventListener('click', function () { fuSwap(sh, function () { return fuOwnSheet(meal, k, null, pk ? { pick: pk, back: again, done: o.back } : null); }); });
   /* the same meal on a day that had it, newest first */
@@ -2820,13 +2852,18 @@ function fuAddSheet(meal, k, o) {
     var g = gen, hl = held;
     requestAnimationFrame(function () { if (g !== gen) return; res.style.minHeight = ''; hl.forEach(function (l) { l.style.minHeight = ''; }); });
   }
+  /* the tab already names its list, so the list carries no heading of its own */
+  function untitle() { var cp = $('.fu-cap', res); if (cp) cp.parentNode.removeChild(cp); }
+  function empty(t) { var n = el('<p class="fu-note fu-anone"></p>'); n.textContent = t; res.appendChild(n); }
   function build() {
     var q = inp.value.trim();
+    paintTabs();
     if (!q) {
-      if (!pk) { mealSection(S.meals.slice(0, 20)); recipeSection(S.recipes.slice(0, 30), true); }
-      section('Recently logged', S.recent.slice(0, 12), 'fuRecent', 'recent');
-      section('Your foods', S.mine.slice(0, 30), 'fuMine', 'mine');
-      if (!S.recent.length && !S.mine.length) section('Common foods', BASE.slice(0, 12).map(fuBaseFood), 'fuCommon');
+      if (tab === 'm') { if (S.meals.length) mealSection(S.meals.slice(0, 40)); else empty('Save a meal from its ••• on Today and it is one press here.'); return untitle(); }
+      if (tab === 'r') { recipeSection(S.recipes.slice(0, 60), true); return untitle(); }
+      if (tab === 'f') { if (S.mine.length) section('Your foods', S.mine.slice(0, 60), 'fuMine', 'mine'); else empty('Foods you enter yourself, or scan from a label, are kept here.'); return untitle(); }
+      section('Recently logged', S.recent.slice(0, 20), 'fuRecent', 'recent');
+      if (!S.recent.length) section('Common foods', BASE.slice(0, 12).map(fuBaseFood), 'fuCommon');
       return;
     }
     var ql = q.toLowerCase();
@@ -2886,6 +2923,20 @@ function fuAddSheet(meal, k, o) {
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = inp.value.trim(); if (q.length >= 2) fuOffAllowed(function () { runOff(q); }); } });
   paint();
   sh = fuSheet({ title: pk ? 'Add ingredient' : 'Add to ' + fuMealName(meal).toLowerCase(), body: b, page: true, id: 'fuAdd', back: o.back });
+  /* THE WAY BACK IS TOP LEFT, an arrow, opened from anywhere */
+  var hd = $('.fu-sh-hd', sh.el), xb = $('.fu-x', hd);
+  if (xb) { xb.className = 'fu-hbk'; xb.innerHTML = IC.left; xb.setAttribute('aria-label', 'Back'); hd.insertBefore(xb, hd.firstChild); hd.appendChild(el('<span aria-hidden="true"></span>')); hd.classList.add('is-bar'); }
+  /* THE MEAL IS THE TITLE AND THE TITLE CHANGES IT: the phone's own picker
+     laid over the name, so a press on it is the wheel of the four meals */
+  if (!pk) {
+    var h2 = $('h2', hd); h2.textContent = '';
+    var mb = el('<label class="fu-amb" id="fuAddMeal"><span></span><svg class="fu-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><select aria-label="Meal"></select></label>');
+    var ms = $('select', mb);
+    MEALS.forEach(function (m) { var op = document.createElement('option'); op.value = m[0]; op.textContent = m[1]; ms.appendChild(op); });
+    function paintMeal() { $('span', mb).textContent = fuMealName(meal); ms.value = meal; sh.el.setAttribute('aria-label', 'Add to ' + fuMealName(meal).toLowerCase()); }
+    ms.addEventListener('change', function () { meal = ms.value; paintMeal(); });
+    paintMeal(); h2.appendChild(mb);
+  }
   return sh;
 }
 function fuMealName(m) { return MEALS.filter(function (x) { return x[0] === m; })[0][1]; }
