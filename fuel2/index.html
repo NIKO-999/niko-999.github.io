@@ -671,17 +671,29 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-grid i { width: 22px; height: 4px; border-radius: 2px; background: var(--mark-off); overflow: hidden; display: block; }
 .fu-grid i b { display: block; height: 100%; width: 0; background: var(--log); }
 .fu-grid i.is-none { background: transparent; }
-/* the lit tile: the day's own rounded square, softly lit, stronger along
-   a run (--l, 0 to 1). Behind the date and its bar, never over them. */
+/* THE LIGHT COMES OFF THE BAR. A day you tracked is lit by a soft glow
+   that rises from the thin bar under its date and fades upward into the
+   day, stronger along a run (--l, 0 to 1), with the bar itself softly
+   lit. No square of colour: the day's tile stays the page, and the light
+   is the only thing that says it was tracked. Behind the date and its
+   bar, never over them. */
 .fu-grid button { position: relative; }
 .fu-grid button > * { position: relative; z-index: 1; }
-.fu-grid button.is-lit::before { content: ''; position: absolute; inset: 3px; border-radius: 12px; pointer-events: none; opacity: var(--g, 1);
-  background: color-mix(in srgb, var(--log) calc(6% + var(--l, 0) * 14%), transparent);
-  box-shadow: 0 0 calc(4px + var(--l, 0) * 12px) color-mix(in srgb, var(--log) calc(8% + var(--l, 0) * 22%), transparent); }
-/* arriving at the month: the lit days come on one after another */
-.fu-grid.is-play button.is-lit::before { animation: fu-litin .5s ease-out both; animation-delay: calc(var(--i, 0) * var(--st, 70ms)); }
-@keyframes fu-litin { 0% { opacity: 0; transform: scale(.7); } 60% { opacity: var(--g, 1); transform: scale(1.06); } 100% { opacity: var(--g, 1); transform: none; } }
-@media (prefers-reduced-motion: reduce) { .fu-grid.is-play button.is-lit::before { animation: none; } }
+.fu-grid button.is-lit i { overflow: visible; position: relative; }
+.fu-grid button.is-lit i::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 46px; height: 36px; margin-left: -23px; pointer-events: none; opacity: var(--g, 1); transform-origin: 50% 100%;
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, color-mix(in srgb, var(--log) calc(26% + var(--l, 0) * 22%), transparent), transparent 78%); }
+.fu-grid button.is-lit i b { border-radius: 2px; box-shadow: 0 0 calc(5px + var(--l, 0) * 5px) color-mix(in srgb, var(--log) calc(40% + var(--l, 0) * 30%), transparent); }
+/* ARRIVING AT THE MONTH THE DAYS LIGHT ONE AFTER ANOTHER, UP TO TODAY.
+   Each is a beat rather than a fade: the bar flashes and the light
+   jumps off it past where it settles, then drops back - so a run of
+   days reads as boom, boom, boom rather than one wash coming up. The
+   beats are spaced so the whole month lands in about a second and a
+   half however many days are lit. */
+.fu-grid.is-play button.is-lit i::after { animation: fu-litin .5s cubic-bezier(.2, .7, .3, 1) both; animation-delay: calc(var(--i, 0) * var(--st, 90ms)); }
+.fu-grid.is-play button.is-lit i b { animation: fu-barin .5s ease-out both; animation-delay: calc(var(--i, 0) * var(--st, 90ms)); }
+@keyframes fu-litin { 0% { opacity: 0; transform: scaleY(.1); } 35% { opacity: 1; transform: scaleY(1.25); } 100% { opacity: var(--g, 1); transform: none; } }
+@keyframes fu-barin { 0% { opacity: .25; filter: brightness(1); } 30% { opacity: 1; filter: brightness(1.9); } 100% { opacity: 1; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .fu-grid.is-play button.is-lit i::after, .fu-grid.is-play button.is-lit i b { animation: none; } }
 .fu-msum { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 12px; font-size: 13px; color: var(--dim); }
 .fu-msum b { color: var(--ink); }
 
@@ -4338,7 +4350,7 @@ function fuRenderCal() {
     b.addEventListener('click', function (e) { fuDay = e.currentTarget.dataset.day; fuGo('today'); });
     g.appendChild(b);
   }
-  g.style.setProperty('--st', Math.min(70, Math.round(1400 / Math.max(1, lit))) + 'ms');
+  g.style.setProperty('--st', Math.min(90, Math.round(1500 / Math.max(1, lit))) + 'ms');
   $('.fu-msum', c).innerHTML = '<span>Days logged <b class="fu-num">' + logged + '</b></span><span>Average <b class="fu-num">' + (logged ? esc(fuEFull(ksum / logged)) : '—') + '</b></span>' + (S.lift ? '<span class="fu-mtr">Trained <b class="fu-num">' + trn + '</b></span>' : '');
   root.appendChild(c);
 }
