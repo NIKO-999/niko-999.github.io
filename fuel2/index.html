@@ -340,6 +340,7 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-sech .fu-sec { margin: 0; }
 .fu-diary { position: relative; color: var(--log-ink); font-size: 15px; font-weight: 600; }
 .fu-diary::before { content: ''; position: absolute; inset: -12px -8px; }
+.fu-fulld { display: block; margin: 6px auto 0; min-height: 44px; padding: 0 12px; }
 .fu-fold button { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin: -10px 0; font: inherit; color: inherit; text-align: left; }
 .fu-fold .fu-chev { display: grid; color: var(--quiet); transform: rotate(90deg); transition: transform .25s var(--ease); }
 .fu-fold .fu-chev .fu-ic { width: 16px; height: 16px; }
@@ -503,6 +504,7 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-rcdel { color: var(--bad); }
 /* ── a meal's own page and its maker ── */
 /* a list's heading at the size of a title, as the add page's are */
+.fu-capt .fu-capn { font-size: 13px; font-weight: 500; color: var(--dim); letter-spacing: 0; }
 .fu-cap.fu-capt { font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: var(--ink); margin: 22px 4px 2px; }
 .fu-mitadd { gap: 10px; color: var(--log-ink); font: inherit; font-size: 15px; font-weight: 600; }
 .fu-mitadd .fu-ic { width: 20px; height: 20px; flex: none; }
@@ -1167,7 +1169,9 @@ var IC = {
   bell: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
   label: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7.5h8M8 11h8M8 14h5M8 17h6"/></svg>',
   bolt: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z" stroke-linejoin="round"/></svg>',
-  scale: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9.5a4 4 0 0 1 6 0l-2 2.5"/></svg>',
+  /* a bathroom scale is its dial: a half-disc window and a needle in it.
+     The arc that ran on into a hook read as a question mark in a box */
+  scale: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 11.5a4 4 0 0 1 8 0z"/><path d="M12 11.5l1.6-2.3"/></svg>',
   /* the meals, by what is on the plate: a cup, a burger, a bowl, a biscuit */
   cup: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 7h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 9h1.5a2.5 2.5 0 0 1 0 5H16M4 21h12"/></svg>',
   burger: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 10a8 6 0 0 1 16 0zM3.5 13.5h17M4.5 17h15a0 0 0 0 1 0 0 2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 17z"/></svg>',
@@ -2093,8 +2097,10 @@ function fuRenderToday() {
   /* WHILE LIFT IS BEING ASKED, THE SUMMARY SAYS SO: a training line already
      here may still move, and the figure beside it with it */
   if (fuLiftBusy && isT) { sum.setAttribute('aria-busy', 'true'); var ll = $('#fuLiftLine b', sum); if (ll) ll.insertBefore(el('<span class="fu-spin" aria-hidden="true"></span>'), ll.firstChild); }
-  root.appendChild(sum);
+  /* THE WEEK COMES FIRST, under the day's name, where MyFitnessPal has
+     its row of seven: which days landed is read before what is left today */
   root.appendChild(fuStreakCard(k));
+  root.appendChild(sum);
 
 
   /* TWO SECTIONS, each named: what you ate, then the habits around it */
@@ -2103,10 +2109,11 @@ function fuRenderToday() {
      page. It opens on the first meal with something in it, which is where
      a look at the day starts */
   var mh = el('<div class="fu-sech"><h2 class="fu-sec">Meals</h2><button type="button" class="fu-diary" id="fuViewDiary">View diary</button></div>');
-  $('#fuViewDiary', mh).addEventListener('click', function () {
+  function diary() {
     var de = fuDayOf(k).e;
     fuMealList(MEALS.filter(function (m) { return de.some(function (x) { return x.m === m[0]; }); })[0] || MEALS[0], k);
-  });
+  }
+  $('#fuViewDiary', mh).addEventListener('click', diary);
   root.appendChild(mh);
   MEALS.forEach(function (m) {
     var list = fuDayOf(k).e.filter(function (x) { return x.m === m[0]; });
@@ -2165,6 +2172,12 @@ function fuRenderToday() {
     }
     root.appendChild(c);
   });
+  /* COMPLETE DIARY CLOSES THE MEALS, as it does in MyFitnessPal: the same
+     day whole that View diary opens, at the place you arrive at having
+     read all four cards, so the end of the list is not a dead end */
+  var full = el('<button type="button" class="fu-diary fu-fulld" id="fuFullDiary">Complete diary</button>');
+  full.addEventListener('click', diary);
+  root.appendChild(full);
 
   /* folds like every panel here: a button inside the heading, the chevron
      turning 180 when open, and the state kept across opens. Open by default:
@@ -2600,7 +2613,7 @@ function fuWaterAdd(k, ml) {
   fuDayW(k).w.push(ml); fuSave(); fuRender();
   fuToast('Added ' + fuW(ml) + ' of water', function () { var d = fuDayW(k), i = d.w.lastIndexOf(ml); if (i >= 0) d.w.splice(i, 1); fuTidy(k); fuSave(); fuRender(); });
 }
-function fuWaterSheet(k) {
+function fuWaterSheet(k, back) {
   /* THE AMOUNT BOX IS BUILT ONCE. Only the figure and the list are drawn
      again: rebuilt with them, the box you had just typed into was a new
      one after every Add, so the keyboard dropped and the next amount had
@@ -2642,7 +2655,7 @@ function fuWaterSheet(k) {
   b.appendChild(row);
   paint();
   /* returned, so a hand-off from the add page glides to this height rather than dropping to it in a frame */
-  sh = fuSheet({ title: 'Water', body: b, id: 'fuWaterSheet' });
+  sh = fuSheet({ title: 'Water', body: b, id: 'fuWaterSheet', back: typeof back === 'function' ? back : null });
   return sh;
 }
 /* A SHEET WHOSE CONTENT CHANGED GLIDES FROM ITS OLD HEIGHT TO ITS NEW
@@ -2793,7 +2806,7 @@ function fuAddSheet(meal, k, o) {
     if (t === 'p' || t === 'h') tile('fuAddScan', IC.scan, 'Barcode scan', tScan);
     if (t === 'h') {
       tile('fuAddCopy', IC.copy, 'Copy meal', tCopy);
-      tile('fuAddWater', IC.drop, 'Water', function () { fuSwap(sh, function () { return fuWaterSheet(k); }); });
+      tile('fuAddWater', IC.drop, 'Water', function () { fuSwap(sh, function () { return fuWaterSheet(k, again); }); });
     }
     if (t === 'm') {
       tile('fuAddMealNew', IC.plus, 'Create meal', function () { fuMealNew(sh, meal, k, o); });
@@ -4071,10 +4084,13 @@ function fuRecipeSheet(dr, o) {
     /* THE FOOT SAYS IT IN ONE LINE, as MyFitnessPal's does under its
        ingredients: a serving and how many, the two numbers you are about
        to save, read from wherever the page is scrolled to */
-    per.textContent = (n === null ? '\u2014' : fuE(has ? k0 : 0)) + ' ' + fuEU() + ' a serving \u00b7 ' + (n === null ? '\u2014 servings' : n + (n === 1 ? ' serving' : ' servings'));
+    /* nothing in it is a dash, as the ring's own figure is: a 0 under a
+       ring saying nothing yet was the two disagreeing on one screen */
+    per.textContent = (n === null || !has ? '\u2014' : fuE(k0)) + ' ' + fuEU() + ' a serving \u00b7 ' + (n === null ? '\u2014 servings' : n + (n === 1 ? ' serving' : ' servings'));
     $('#fuRcLess', rows).disabled = n !== null && n <= 1; $('#fuRcMore', rows).disabled = n !== null && n >= 100;
     /* the whole pot rides the ingredients' heading, the one place it is a fact about them */
-    $('#fuRcCap', b).textContent = dr.items.length ? 'Ingredients · ' + dr.items.length + ' · ' + fuEFull(t.k) + ' in all' : 'Ingredients';
+    var cap = $('#fuRcCap', b); cap.textContent = 'Ingredients';
+    if (dr.items.length) { var cn = el('<small class="fu-capn"></small>'); cn.textContent = ' · ' + dr.items.length + ' · ' + fuEFull(t.k) + ' in all'; cap.appendChild(cn); }
   }
   /* the stepper is one serving at a time; the number between is a box, for a pot that makes twenty */
   function step(d) { var n = svOk() || dr.sv || 1; n = Math.max(1, Math.min(100, n + d)); sIn.value = String(n); dr.sv = n; dr.dirty = true; paint(); }
@@ -4083,7 +4099,10 @@ function fuRecipeSheet(dr, o) {
   $('#fuRcLess', rows).addEventListener('click', function () { step(-1); });
   $('#fuRcMore', rows).addEventListener('click', function () { step(1); });
   /* THE INGREDIENTS, each opening to change its amount and swiped away to go */
-  b.appendChild(el('<div class="fu-cap" id="fuRcCap"></div>'));
+  /* A TITLE, as the meal's own Meal items is: the two pages gather foods
+     the same way, and one heading in small caps beside the other at title
+     size made them read as two apps */
+  b.appendChild(el('<div class="fu-cap fu-capt" id="fuRcCap"></div>'));
   var l = el('<div class="fu-list" id="fuRcItems"></div>');
   dr.items.forEach(function (x, i) {
     var r = fuEntRow(x, fuDay, function () {
@@ -4771,18 +4790,20 @@ function fuAxis(x, days, lbl) {
   var f = parseYmd(days[0]), m = parseYmd(days[Math.floor(days.length / 2)]);
   [f.getDate() + ' ' + MON[f.getMonth()].slice(0, 3), m.getDate() + ' ' + MON[m.getMonth()].slice(0, 3), 'Today'].forEach(function (s) { x.appendChild(el('<span>' + s + '</span>')); });
 }
-function fuWeightSheet() {
+/* back is only ever a function: two callers hand this straight to a click
+   listener, so its first argument is then an event */
+function fuWeightSheet(back) {
   var w = fuWeight();
   var b = el('<div><span class="fu-fvw has-u"><input class="fu-in fu-num" id="fuWIn" type="text" inputmode="decimal" autocomplete="off" aria-label="Weight"><span class="fu-sub"></span></span></div>');
   $('.fu-sub', b).textContent = fuBU();
   if (w) $('input', b).value = fuBIn(w.kg);
   var go = el('<button type="button" class="fu-btn is-log" id="fuWGo">Save for today</button>');
-  var s = fuSheet({ title: 'Weight today', body: b, foot: [go], id: 'fuWSheet' });
+  var s = fuSheet({ title: 'Weight today', body: b, foot: [go], id: 'fuWSheet', back: typeof back === 'function' ? back : null });
   go.addEventListener('click', function () {
     var kg = fuBOut($('input', b).value);
     if (!(kg >= 20 && kg <= 400)) { fuToast('Type your weight'); return; }
     var was = S.wlog[tk()];
-    S.wlog[tk()] = r1(kg); fuSave(); s.close(); fuRender();
+    S.wlog[tk()] = r1(kg); fuSave(); if (s.back) s.back(); else s.close(); fuRender();
     fuToast('Weight saved', function () { if (was === undefined) delete S.wlog[tk()]; else S.wlog[tk()] = was; fuSave(); fuRender(); });
   });
   return s;
@@ -4807,7 +4828,7 @@ function fuTyping(n) { return !!n && (n.tagName === 'TEXTAREA' || n.tagName === 
    does). A press on a button in here lets the caret go first, as iOS
    does not on its own, so a switch that changes the sheet's shape is
    never held back behind a box you have finished with. */
-function fuYouSheet(title, id, build) {
+function fuYouSheet(title, id, build, back) {
   var b = el('<div></div>'), sh, wait = false, down = false;
   function held() { var a = document.activeElement; return fuTyping(a) && b.contains(a); }
   function paint() {
@@ -4829,7 +4850,7 @@ function fuYouSheet(title, id, build) {
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   b.addEventListener('click', function (e) { var a = document.activeElement; if (e.target.closest && e.target.closest('button') && held() && a.blur) a.blur(); }, true);
   paint();
-  sh = fuSheet({ title: title, body: b, id: id, page: true, onClose: function () {
+  sh = fuSheet({ title: title, body: b, id: id, page: true, back: typeof back === 'function' ? back : null, onClose: function () {
     document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true);
     if (youOpen === paint) youOpen = null;
   } });

@@ -2533,6 +2533,47 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('an untouched meal just goes back; a changed one asks before it goes', plain === 'fuAdd' && await page.evaluate(() => stack.length === 2 && /Leave without saving/.test(stack[1].el.getAttribute('aria-label'))));
     await c.close();
   }
+  /* ── THE REVIEW AGAINST MYFITNESSPAL, screen by screen: what still sat
+     somewhere else, and the ways out that went somewhere you were not ── */
+  {
+    console.log('\n  side by side with MyFitnessPal');
+    const { c, page } = await ctx({ v: 1, off: true });
+    await page.evaluate(() => {
+      const mk = (n, br) => fuCleanFood({ id: fuId(), n, br, per: { g: 100, p: 10, c: 20, f: 5 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' });
+      S.recent = ['Rump', 'Rice'].map((n) => mk(n, 'Brand')); S.tg.own = { p: 150, c: 200, f: 60 };
+      const e = fuDayW(tk()).e; e.push({ id: 'r1', m: 'l', fd: S.recent[0], sn: '100 g', sm: 1, q: 1, t: Date.now() });
+      fuSave(); fuRender();
+    });
+    await settle(page);
+    /* the week first, under the day's name, as MyFitnessPal's row of seven is */
+    const wk = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const h = document.querySelector('#fuToday .fu-dayhd').getBoundingClientRect(); return { hd: h.bottom, st: r('fuStreak').top, stB: r('fuStreak').bottom, sum: r('fuSum').top }; });
+    ok('the week sits under the day\'s name and above what is left today', wk.hd <= wk.st && wk.stB <= wk.sum, wk);
+    /* Complete diary closes the meals and opens the day whole */
+    const cd = await page.evaluate(() => { const b = document.getElementById('fuFullDiary'), cards = [...document.querySelectorAll('#fuToday .fu-meal')], last = cards[cards.length - 1].getBoundingClientRect(), r = b.getBoundingClientRect(), t = document.getElementById('fuToday').getBoundingClientRect();
+      return { text: b.textContent, below: r.top >= last.bottom, mid: Math.abs((r.left + r.right) / 2 - (t.left + t.right) / 2) < 2, h: r.height, next: (b.nextElementSibling || {}).className || '', ink: getComputedStyle(b).color === getComputedStyle(document.getElementById('fuViewDiary')).color }; });
+    ok('Complete diary is under the last meal card, centred, in View diary\'s ink, before the water and training', cd.text === 'Complete diary' && cd.below && cd.mid && cd.h >= 44 && /fu-fold/.test(cd.next) && cd.ink, cd);
+    await page.click('#fuFullDiary'); await settle(page);
+    const dl = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), focus: ((document.querySelector('#fuMealList .is-focus') || {}).textContent || '') }));
+    ok('and it opens the day\'s diary on the first meal with food, as View diary does', dl.top === 'fuMealList' && /Lunch/.test(dl.focus) && /Rump/.test(dl.focus), dl);
+    /* Water from the add page's tile carries the arrow back and comes back to it, on History */
+    await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk()); }); await settle(page);
+    await page.click('#fuAddWater'); await settle(page);
+    const wo = await page.evaluate(() => stack.map((s) => s.el.id).join() + (document.querySelector('#fuWaterSheet .fu-hbk') ? '+arrow' : ''));
+    await page.keyboard.press('Escape'); await settle(page);
+    const wb = await page.evaluate(() => stack.map((s) => s.el.id).join() + '|' + (document.querySelector('.fu-atab.is-on') || {}).id);
+    ok('Water from the add page carries the arrow back, and comes back to it on History', wo === 'fuWaterSheet+arrow' && wb === 'fuAdd|fuTabH', { wo, wb });
+    /* the scale is a dial with a needle, not a hook that reads as a question mark */
+    ok('the Weight glyph is a dial window with a needle', await page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = IC.scale; const ps = [...d.querySelectorAll('path')].map((x) => x.getAttribute('d')); return ps.length === 2 && /z$/i.test(ps[0].trim()) && ps.every((x) => !/a4 4 0 0 1 6 0l/.test(x)); }));
+    /* a recipe's Ingredients is a title, as a meal's Meal items is, and an
+       empty one's foot says nothing yet the way its ring does */
+    await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk(), { tab: 'r' }); }); await settle(page);
+    await page.click('#fuRecipeNew'); await settle(page);
+    const rc = await page.evaluate(() => { const cap = document.getElementById('fuRcCap'), probe = document.createElement('div'); probe.className = 'fu-cap fu-capt'; document.body.appendChild(probe); const want = getComputedStyle(probe).fontSize; probe.remove();
+      return { size: getComputedStyle(cap).fontSize, want, tt: getComputedStyle(cap).textTransform, text: cap.textContent, foot: document.getElementById('fuRcPer').textContent, k: document.getElementById('fuRcK').textContent }; });
+    ok('a recipe\'s Ingredients heading is at title size, as Meal items is', rc.size === rc.want && rc.tt === 'none' && rc.text === 'Ingredients', rc);
+    ok('with nothing in it, the foot leads with the ring\'s own dash, not a 0', rc.foot.indexOf(rc.k + ' ') === 0 && rc.k === '\u2014', rc);
+    await c.close();
+  }
   /* a damaged recipe costs the bad ingredient, and one with none left is dropped */
   {
     const fd = { n: 'Oats', per: { g: 100, p: 12, c: 58, f: 8 }, sv: [{ n: '100 g', m: 1 }] };
