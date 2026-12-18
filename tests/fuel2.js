@@ -140,6 +140,28 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a first open draws Today, the four meals, the water and exercise', await page.locator('#fuToday').isVisible() && await page.locator('[data-meal]').count() === 4 && await page.locator('#fuWater').count() === 1 && await page.locator('#fuExercise').count() === 1);
     ok('the meals are breakfast, lunch, dinner and snacks, in that order, under Meals', JSON.stringify(await page.$$eval('[data-meal] h2', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Breakfast', 'Lunch', 'Dinner', 'Snacks']) && JSON.stringify(await page.$$eval('#fuToday .fu-sec', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Meals', 'Water and training']));
     {
+      /* VIEW DIARY SITS OPPOSITE THE MEALS HEADING, where MyFitnessPal has
+         it: one row with the heading, its right edge the meal cards', in
+         the log ink; pressed, it is the day's whole diary, on the first
+         meal with something in it */
+      await page.evaluate(() => { var fd = fuBaseFood(BASE[0]); fuDayW(tk()).e.push({ id: 'vd1', m: 'l', fd: fd, sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1, t: Date.now() }); fuSave(); fuRender(); });
+      const vd = await page.evaluate(() => {
+        const h = [...document.querySelectorAll('#fuToday .fu-sec')].find((x) => x.textContent === 'Meals'), v = document.getElementById('fuViewDiary'), card = document.querySelector('[data-meal="b"]');
+        if (!h || !v || !card) return { h: !!h, v: !!v };
+        const r = (n) => n.getBoundingClientRect(), hr = r(h), vr = r(v), cr = r(card), mid = (x) => (x.top + x.bottom) / 2;
+        return { t: v.textContent, row: Math.abs(mid(hr) - mid(vr)) <= 4, right: Math.abs(vr.right - cr.right) <= 6, apart: vr.left > hr.right + 40, above: vr.bottom < cr.top,
+          ink: getComputedStyle(v).color === getComputedStyle(document.querySelector('.fu-add')).color, reach: (() => { const b = getComputedStyle(v, '::before'); return vr.height + parseFloat(b.top) * -2 >= 44; })() };
+      });
+      ok('View diary sits on the Meals heading\'s row, at the right edge of the cards, above them, in the log ink', vd.t === 'View diary' && vd.row && vd.right && vd.apart && vd.above && vd.ink && vd.reach, vd);
+      await page.click('#fuViewDiary'); await page.waitForTimeout(500);
+      const vo = await page.evaluate(() => ({ top: stack.length ? stack[stack.length - 1].el.id : '', focus: (document.querySelector('#fuMealList .fu-dm.is-focus') || {}).dataset, name: (document.getElementById('fuDayName') || {}).textContent, rows: document.querySelectorAll('#fuMealList .fu-dm').length }));
+      ok('and opens the day\'s whole diary on its first meal with food', vo.top === 'fuMealList' && vo.focus && vo.focus.ml === 'l' && vo.name === 'Today' && vo.rows === 4, vo);
+      await page.evaluate(() => { fuCloseAll(); var d = fuDayW(tk()); d.e = d.e.filter((x) => x.id !== 'vd1'); fuTidy(tk()); fuSave(); fuRender(); }); await page.waitForTimeout(450);
+      await page.click('#fuViewDiary'); await page.waitForTimeout(500);
+      ok('on a day with nothing it opens on breakfast', await page.evaluate(() => (document.querySelector('#fuMealList .fu-dm.is-focus') || {}).dataset.ml) === 'b');
+      await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
+    }
+    {
       /* Water and training folds, and the fold is kept across opens */
       const fb = '#fuToday .fu-fold button';
       const open0 = await page.$eval(fb, (b) => b.getAttribute('aria-expanded'));
@@ -2180,6 +2202,18 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.selectOption('#fuAddMeal select', 'd'); await page.waitForTimeout(200);
     await page.click('#fuTabR'); await page.waitForTimeout(300);
     ok('the add page offers to create a recipe under My Recipes', (await page.$('#fuRecipeNew')) !== null && (await page.$('#fuRecent')) === null);
+    /* NO RECIPES IS FUEL'S POT, A HEADLINE AND ONE LINE, under the tile and
+       centred, where MyFitnessPal draws its loaf; a search that finds none
+       is a plain line, not the picture */
+    const rce = await page.evaluate(() => {
+      const e = document.getElementById('fuRcEmpty'), t = document.getElementById('fuRecipeNew'); if (!e || !t) return { e: !!e };
+      const r = (n) => n.getBoundingClientRect(), er = r(e), ic = e.querySelector('svg'), ir = ic && r(ic);
+      return { pot: !!ic && (() => { const t = document.createElement('div'); t.innerHTML = IC.pot; return t.querySelector('path').getAttribute('d') === ic.querySelector('path').getAttribute('d'); })(), b: (e.querySelector('b') || {}).textContent, p: (e.querySelector('p') || {}).textContent, under: ir && ir.top > r(t).bottom + 40, mid: ir && Math.abs((ir.left + ir.right) / 2 - innerWidth / 2) <= 4, big: ir && ir.width >= 40, center: getComputedStyle(e).textAlign === 'center' };
+    });
+    ok('no recipes yet is Fuel\'s pot, a headline and one line, centred under Create recipe', rce.pot && !!rce.b && !!rce.p && rce.under && rce.mid && rce.big && rce.center, rce);
+    await page.fill('#fuQ', 'zzz'); await page.waitForTimeout(150);
+    ok('a recipe search that finds nothing is the plain line, not the picture', (await page.$('#fuRcEmpty')) === null && /None of your recipes/.test(await txt(page, '#fuRes .fu-anone')));
+    await page.fill('#fuQ', ''); await page.waitForTimeout(150);
     await page.click('#fuRecipeNew'); await page.waitForTimeout(450);
     ok('which opens a new recipe in its place, with no ingredients yet', await top() === 'fuRecipe' && (await page.$('#fuRcNone')) !== null && await page.evaluate(() => stack.length) === 1);
     await page.fill('#fuRcN', 'Test stew'); await page.fill('#fuRcSv', '4');
@@ -2187,8 +2221,22 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuRcAdd'); await page.waitForTimeout(450);
     const pk = await page.evaluate(() => ({ top: stack[stack.length - 1].el.id, title: document.querySelector('#fuAdd h2').textContent, seg: !!document.querySelector('#fuAddBody .fu-seg'), copy: !!document.getElementById('fuAddCopy'), water: !!document.getElementById('fuAddWater'), scan: !!document.getElementById('fuAddScan'), own: !!document.getElementById('fuAddOwn'), rc: !!document.getElementById('fuRecipes') }));
     ok('Add ingredient is the search with no meal to pick, no Copy past or Water, and no recipes in it', pk.top === 'fuAdd' && pk.title === 'Add ingredient' && !pk.seg && !pk.copy && !pk.water && pk.scan && pk.own && !pk.rc, pk);
+    /* FINDING AN INGREDIENT IS ONE LIST: the first hit is the Best match
+       and the rest More results, as MyFitnessPal's ingredient search is,
+       and Open Food Facts lands in that same list once it is asked */
+    await page.fill('#fuQ', 'chicken'); await page.waitForTimeout(250);
+    const bm = await page.evaluate(() => {
+      const caps = [...document.querySelectorAll('#fuRes .fu-cap')], r = (n) => n.getBoundingClientRect(), b = document.getElementById('fuBest'), m = document.getElementById('fuMore');
+      return { caps: caps.map((x) => x.textContent).join('|'), best: b ? b.children.length : 0, more: m ? m.children.length : 0, local: !!document.getElementById('fuLocal'),
+        order: b && m && r(caps[0]).bottom <= r(b).top + 1 && r(b).bottom <= r(caps[1]).top && r(caps[1]).bottom <= r(m).top + 1,
+        first: b && b.querySelector('b').textContent, want: fuLocalMatch('chicken')[0].n };
+    });
+    ok('an ingredient search is Best match over the first hit, More results over the rest', bm.caps === 'Best match|More results' && bm.best === 1 && bm.more >= 1 && !bm.local && bm.order && bm.first === bm.want, bm);
+    await page.click('#fuOffGo'); await page.waitForTimeout(600);
+    const bo = await page.evaluate(() => ({ caps: [...document.querySelectorAll('#fuRes .fu-cap')].map((x) => x.textContent).join('|'), off: !!document.getElementById('fuOffList'), more: [...document.querySelectorAll('#fuMore b')].map((x) => x.textContent), n: fuLocalMatch('chicken').length }));
+    ok('and the database\'s answers join More results, under the same two headings', bo.caps === 'Best match|More results' && !bo.off && bo.more.length > bo.n - 1, bo);
     await page.fill('#fuQ', 'rump'); await page.waitForTimeout(250);
-    await page.click('#fuLocal .fu-row'); await page.waitForTimeout(450);
+    await page.click('#fuBest .fu-row'); await page.waitForTimeout(450);
     const fp = await page.evaluate(() => ({ title: document.querySelector('#fuFood h2').textContent, go: document.getElementById('fuFoodGo').textContent, meal: !!document.getElementById('fuMealSel'), days: !!document.getElementById('fuMDays') }));
     ok('the food opens as an ingredient: Add, no meal and no days', fp.title === 'Add ingredient' && fp.go === 'Add' && !fp.meal && !fp.days, fp);
     await page.selectOption('#fuSvs', { label: '1 steak' }).catch(() => {});
@@ -2197,7 +2245,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* the + puts one in at the amount shown and stays for the next */
     await page.click('#fuRcAdd'); await page.waitForTimeout(450);
     await page.fill('#fuQ', 'white rice'); await page.waitForTimeout(250);
-    await page.click('#fuLocal .fu-qadd'); await page.waitForTimeout(300);
+    await page.click('#fuBest .fu-qadd'); await page.waitForTimeout(300);
     ok('the + adds it and stays on the search', await top() === 'fuAdd');
     /* typed in: quick add hands one serving to the recipe */
     await page.click('#fuAddOwn'); await page.waitForTimeout(450);
@@ -2234,8 +2282,20 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the minus goes down to one and stops there', await page.inputValue('#fuRcSv') === '1' && await page.isDisabled('#fuRcLess'));
     const ring = await page.evaluate(() => ({ arcs: $$('#fuRcBig .a').filter((a) => a.style.opacity === '1').length, p: +$('#fuRcBig [data-k="p"]').textContent, cap: $('#fuRcCap').textContent }));
     ok('the ring is cut by where the energy comes from, with the grams beside it, and the whole pot under Ingredients', ring.arcs >= 2 && ring.p > 0 && /Ingredients · 3 · .* in all/.test(ring.cap), ring);
+    /* THE FOOT IS ONE QUIET LINE OVER TWO BUTTONS, as MyFitnessPal's is:
+       a serving's energy and how many, then Save filled and Save & log it
+       beside it, one row, the same size */
+    const ft = await page.evaluate(() => {
+      const f = document.querySelector('#fuRecipe .fu-sh-ft'), l = document.getElementById('fuRcPer'), g = document.getElementById('fuRcGo'), s = document.getElementById('fuRcLog');
+      if (!f || !l || !g || !s) return { f: !!f, l: !!l, g: !!g, s: !!s };
+      const r = (n) => n.getBoundingClientRect(), lr = r(l), gr = r(g), sr = r(s);
+      return { line: l.textContent, want: $('#fuRcK').textContent + ' ' + fuEU() + ' a serving \u00b7 ' + $('#fuRcSv').value + ($('#fuRcSv').value === '1' ? ' serving' : ' servings'), inFoot: f.contains(l) && f.contains(g) && f.contains(s),
+        over: lr.bottom <= gr.top && lr.bottom <= sr.top, row: Math.abs(gr.top - sr.top) <= 1 && Math.abs(gr.height - sr.height) <= 1, side: gr.right <= sr.left && Math.abs(gr.width - sr.width) <= 2,
+        go: g.textContent, log: s.textContent, filled: g.classList.contains('is-log') && !s.classList.contains('is-log') };
+    });
+    ok('the foot is the serving and the servings in one line, over Save and Save & log it side by side', ft.line === ft.want && ft.inFoot && ft.over && ft.row && ft.side && ft.go === 'Save' && ft.log === 'Save & log it' && ft.filled, ft);
     await page.fill('#fuRcSv', '0');
-    ok('servings of 0 is marked and the figure goes', await page.getAttribute('#fuRcSv', 'aria-invalid') === 'true' && await txt(page, '#fuRcK') === '\u2014');
+    ok('servings of 0 is marked and the figure goes', await page.getAttribute('#fuRcSv', 'aria-invalid') === 'true' && await txt(page, '#fuRcK') === '\u2014' && /^\u2014 .* a serving \u00b7 \u2014 servings$/.test(await txt(page, '#fuRcPer')));
     await page.fill('#fuRcSv', '4');
     await page.click('#fuRcGo'); await page.waitForTimeout(500);
     const st = await store(page), r = st.recipes && st.recipes[0];
@@ -2281,6 +2341,24 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('Delete recipe takes it away, with Undo', (await store(page)).recipes.length === 0 && /Deleted Test stew/.test(await txt(page, '#fuToast')));
     await page.click('#fuToast button'); await page.waitForTimeout(400);
     ok('and Undo puts it back', (await store(page)).recipes.length === 1);
+    /* SAVE & LOG IT saves the same way and hands the page to the recipe's
+       serving page, on the meal the add page was on; logged, it is back
+       on My Recipes with the recipe in it */
+    await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(400);
+    await page.evaluate(() => { fuGo('today'); fuAddSheet('l', tk(), { tab: 'r' }); }); await page.waitForTimeout(450);
+    await page.click('#fuRecipeNew'); await page.waitForTimeout(450);
+    await page.fill('#fuRcN', 'Porridge'); await page.fill('#fuRcSv', '2');
+    await page.click('#fuRcAdd'); await page.waitForTimeout(450);
+    await page.fill('#fuQ', 'white rice'); await page.waitForTimeout(250);
+    await page.click('#fuBest .fu-qadd'); await page.waitForTimeout(300);
+    await page.click('#fuAdd .fu-hbk'); await page.waitForTimeout(450);
+    const n0 = await page.evaluate(() => S.log[tk()].e.filter((x) => x.fd.n === 'Porridge').length);
+    await page.click('#fuRcLog'); await page.waitForTimeout(500);
+    const sl = await page.evaluate(() => ({ top: stack.map((x) => x.el.id).join(), saved: S.recipes.filter((r) => r.n === 'Porridge').length, name: (document.getElementById('fuFoodName') || {}).textContent, by: (document.getElementById('fuFoodBy') || {}).textContent, meal: (document.getElementById('fuMealSel') || {}).value, go: (document.getElementById('fuFoodGo') || {}).textContent, logged: S.log[tk()].e.filter((x) => x.fd.n === 'Porridge').length }));
+    ok('Save & log it saves the recipe and opens its serving page in its place, on lunch, nothing logged yet', sl.top === 'fuFood' && sl.saved === 1 && sl.name === 'Porridge' && sl.by === 'Recipe' && sl.meal === 'l' && sl.logged === n0 && /Saved Porridge/.test(await txt(page, '#fuToast')), sl);
+    await page.click('#fuFoodGo'); await page.waitForTimeout(500);
+    const sl2 = await page.evaluate(() => ({ top: stack.map((x) => x.el.id).join(), on: (document.querySelector('.fu-atab.is-on') || {}).textContent, rows: [...document.querySelectorAll('#fuRecipes .fu-rcrow b')].map((b) => b.textContent), e: S.log[tk()].e.filter((x) => x.fd.n === 'Porridge').map((x) => x.m + x.q) }));
+    ok('logged, a serving is on lunch and the page is back on My Recipes with it listed', sl2.top === 'fuAdd' && sl2.on === 'My Recipes' && sl2.rows.indexOf('Porridge') >= 0 && sl2.e.join() === 'l1', sl2);
     await c.close();
   }
   /* ── the add page's tabs and its foot, where MyFitnessPal has them ── */

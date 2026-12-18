@@ -336,6 +336,10 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 /* the week as bars */
 .fu-wkg { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--quiet); pointer-events: none; }
 .fu-sec { font-size: 17px; font-weight: 700; margin: 22px 4px 10px; }
+.fu-sech { display: flex; align-items: center; justify-content: space-between; margin: 22px 4px 10px; }
+.fu-sech .fu-sec { margin: 0; }
+.fu-diary { position: relative; color: var(--log-ink); font-size: 15px; font-weight: 600; }
+.fu-diary::before { content: ''; position: absolute; inset: -12px -8px; }
 .fu-fold button { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin: -10px 0; font: inherit; color: inherit; text-align: left; }
 .fu-fold .fu-chev { display: grid; color: var(--quiet); transform: rotate(90deg); transition: transform .25s var(--ease); }
 .fu-fold .fu-chev .fu-ic { width: 16px; height: 16px; }
@@ -470,6 +474,14 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-amb .fu-ic { width: 18px; height: 18px; }
 .fu-amb select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; -webkit-appearance: none; appearance: none; border: 0; }
 .fu-anone { padding: 26px 18px; }
+.fu-rcft { flex-wrap: wrap; row-gap: 6px; }
+.fu-rcft .fu-btn { flex: 1 1 0; width: auto; }
+.fu-rcft .fu-btn:not(.is-log) { background: none; box-shadow: inset 0 0 0 1.5px var(--log-ink); color: var(--log-ink); }
+.fu-rcper { flex: 0 0 100%; text-align: center; font-size: 13px; color: var(--dim); margin: 0; }
+.fu-rcnone { text-align: center; padding: 88px 28px 20px; }
+.fu-rcnone .fu-ic { width: 44px; height: 44px; color: var(--log-ink); stroke-width: 1.5; }
+.fu-rcnone b { display: block; font-size: 19px; font-weight: 700; margin-top: 14px; }
+.fu-rcnone p { font-size: 14px; color: var(--dim); margin-top: 6px; }
 /* THE LISTS ARE CARDS, A FOOD EACH, under a heading at the size of a title,
    where MyFitnessPal has them: a list you scan with your thumb on the +,
    each row an object of its own. Here and nowhere else in the app */
@@ -2083,7 +2095,16 @@ function fuRenderToday() {
 
 
   /* TWO SECTIONS, each named: what you ate, then the habits around it */
-  root.appendChild(el('<h2 class="fu-sec">Meals</h2>'));
+  /* VIEW DIARY SITS OPPOSITE THE HEADING, as MyFitnessPal's does: the
+     cards are a meal each, and this is the day whole, every food in one
+     page. It opens on the first meal with something in it, which is where
+     a look at the day starts */
+  var mh = el('<div class="fu-sech"><h2 class="fu-sec">Meals</h2><button type="button" class="fu-diary" id="fuViewDiary">View diary</button></div>');
+  $('#fuViewDiary', mh).addEventListener('click', function () {
+    var de = fuDayOf(k).e;
+    fuMealList(MEALS.filter(function (m) { return de.some(function (x) { return x.m === m[0]; }); })[0] || MEALS[0], k);
+  });
+  root.appendChild(mh);
   MEALS.forEach(function (m) {
     var list = fuDayOf(k).e.filter(function (x) { return x.m === m[0]; });
     /* THE MEAL'S OWN TOTALS SIT IN ITS HEAD: the energy where the eye
@@ -2764,7 +2785,7 @@ function fuAddSheet(meal, k, o) {
     }
     /* alone, it is the same box Create meal and Create a food are, in the
        same place, so moving between the tabs moves nothing but the word */
-    if (t === 'r') tile('fuRecipeNew', IC.plus, 'Create recipe', function () { fuSwap(sh, function () { return fuRecipeSheet(fuRecipeDraft(null), { back: again }); }); });
+    if (t === 'r') tile('fuRecipeNew', IC.plus, 'Create recipe', function () { fuSwap(sh, function () { return fuRecipeSheet(fuRecipeDraft(null), { back: again, meal: meal, day: k }); }); });
     if (t === 'f') tile('fuAddFood', IC.plus, 'Create a food', function () {
       fuSwap(sh, function () { return fuOwnSheet(meal, k, null, { create: true, back: function () { return fuAddSheet(meal, k, Object.assign({}, o, { q: '', tab: 'f' })); } }); });
     });
@@ -2929,7 +2950,16 @@ function fuAddSheet(meal, k, o) {
     var q = inp.value.trim(), ql = q.toLowerCase();
     paintTabs(); paintTiles();
     if (tab === 'm') { var ms = S.meals.filter(has(ql)); if (ms.length) mealSection(ms.slice(0, 40)); else empty(q ? 'None of your meals is called that.' : 'Save a meal from its ••• on Today and it is one press here.'); return; }
-    if (tab === 'r') { var rs = S.recipes.filter(has(ql)); if (rs.length) recipeSection(rs.slice(0, 60)); else empty(q ? 'None of your recipes is called that.' : 'Recipes you make are kept here.'); return; }
+    if (tab === 'r') {
+      var rs = S.recipes.filter(has(ql));
+      if (rs.length) recipeSection(rs.slice(0, 60));
+      else if (q) empty('None of your recipes is called that.');
+      /* NO RECIPES YET IS THE ONE EMPTY TAB WITH A PICTURE, where
+         MyFitnessPal draws a loaf: Fuel's own pot, what a recipe is, and
+         one line on why you would make one. The tile above is how */
+      else { var nr = el('<div class="fu-rcnone" id="fuRcEmpty">' + IC.pot + '<b>Nothing you cook is here yet</b><p>Make a recipe once and every serving after is one press.</p></div>'); res.appendChild(nr); }
+      return;
+    }
     if (tab === 'f') { var fs = S.mine.filter(has(ql)); if (fs.length) section('My Foods', fs.slice(0, 60), 'fuMine', 'mine'); else empty(q ? 'None of your foods is called that.' : 'Foods you enter yourself, or scan from a label, are kept here.'); return; }
     if (!q) {
       section('Recently logged', S.recent.slice(0, 20), 'fuRecent', 'recent');
@@ -2940,7 +2970,15 @@ function fuAddSheet(meal, k, o) {
       mealSection(S.meals.filter(has(ql)));
       recipeSection(S.recipes.filter(has(ql)));
     }
-    section('On this phone', fuLocalMatch(q), 'fuLocal');
+    /* FINDING AN INGREDIENT IS ONE LIST, as MyFitnessPal's is: the first
+       hit is the Best match and everything under it More results, what
+       is on the phone first and Open Food Facts after once it is in */
+    if (pk) {
+      var lm = fuLocalMatch(q), offIn = offQ === q && offState === 'done' && offRes && offRes.length, hits = lm.concat(offIn ? offRes : []);
+      section('Best match', hits.slice(0, 1), 'fuBest');
+      section('More results', hits.slice(1), 'fuMore');
+      if (offIn) return;
+    } else section('On this phone', fuLocalMatch(q), 'fuLocal');
     /* THE SEARCH LEAVES THE PHONE ONLY ON A PRESS. Typing matches what is
        already here; asking Open Food Facts is a button saying exactly
        what it will do, so a word typed is never a request made. */
@@ -3079,7 +3117,7 @@ function fuFoodSheet(fd, o) {
   if (rcp) {
     var ed = el('<button type="button" class="fu-rced" id="fuFoodRecipe">' + IC.pen + '<span>Edit recipe</span></button>');
     ed.addEventListener('click', function () {
-      fuSwap(sh, function () { return fuRecipeSheet(fuRecipeDraft(rcp), { back: function () { var r2 = fuRecipeById(rcp.id); return r2 ? fuFoodSheet(fuRecipeFood(r2), o) : null; } }); });
+      fuSwap(sh, function () { return fuRecipeSheet(fuRecipeDraft(rcp), { meal: meal, day: k, back: function () { var r2 = fuRecipeById(rcp.id); return r2 ? fuFoodSheet(fuRecipeFood(r2), o) : null; } }); });
     });
     b.appendChild(ed);
   }
@@ -4000,7 +4038,7 @@ function fuRecipeFood(r) {
 function fuRecipeDraft(r) { return r ? { id: r.id, n: r.n, sv: r.sv, items: r.items.slice(), dirty: false } : { id: null, n: '', sv: 1, items: [], dirty: false }; }
 function fuRecipeSheet(dr, o) {
   o = o || {};
-  var b = el('<div id="fuRecipeBody"></div>'), sh;
+  var b = el('<div id="fuRecipeBody"></div>'), sh, per = el('<p class="fu-rcper fu-num" id="fuRcPer" aria-live="polite"></p>');
   /* every sheet it opens comes back to this one, built again from the copy */
   function reopen() { return fuRecipeSheet(dr, o); }
   function leaveNow() { if (o.back) { var r0 = fuSwap(sh, o.back); if (!r0) fuRender(); } else sh.close(); }
@@ -4033,6 +4071,10 @@ function fuRecipeSheet(dr, o) {
       at += sh2 * L;
       $('[data-s="' + 'pcf'[i] + '"]', sum).textContent = tot > 0 ? Math.round(sh2 * 100) + '% of the energy' : '';
     });
+    /* THE FOOT SAYS IT IN ONE LINE, as MyFitnessPal's does under its
+       ingredients: a serving and how many, the two numbers you are about
+       to save, read from wherever the page is scrolled to */
+    per.textContent = (n === null ? '\u2014' : fuE(has ? k0 : 0)) + ' ' + fuEU() + ' a serving \u00b7 ' + (n === null ? '\u2014 servings' : n + (n === 1 ? ' serving' : ' servings'));
     $('#fuRcLess', rows).disabled = n !== null && n <= 1; $('#fuRcMore', rows).disabled = n !== null && n >= 100;
     /* the whole pot rides the ingredients' heading, the one place it is a fact about them */
     $('#fuRcCap', b).textContent = dr.items.length ? 'Ingredients · ' + dr.items.length + ' · ' + fuEFull(t.k) + ' in all' : 'Ingredients';
@@ -4082,25 +4124,39 @@ function fuRecipeSheet(dr, o) {
     });
     b.appendChild(del);
   }
-  var go = el('<button type="button" class="fu-btn is-log" id="fuRcGo">Save recipe</button>');
-  go.addEventListener('click', function () {
+  /* SAVE AND SAVE & LOG IT, side by side as MyFitnessPal's are: the one
+     you press most is filled, and the other saves the same way and then
+     hands the page to the recipe's own serving page, on the meal the add
+     page was on, to log it there */
+  function save() {
     var n = (nIn.value || '').trim(), sv = svOk();
-    if (!n) { fuToast('Give the recipe a name'); nIn.focus(); return; }
-    if (sv === null) { fuToast('Servings is a whole number from 1 to 100'); sIn.focus(); return; }
-    if (!dr.items.length) { fuToast('Add at least one ingredient'); return; }
+    if (!n) { fuToast('Give the recipe a name'); nIn.focus(); return null; }
+    if (sv === null) { fuToast('Servings is a whole number from 1 to 100'); sIn.focus(); return null; }
+    if (!dr.items.length) { fuToast('Add at least one ingredient'); return null; }
     var r = fuCleanRecipe({ id: dr.id || ('c' + fuId()), n: n, sv: sv, items: dr.items });
-    if (!r) return;
+    if (!r) return null;
     var i = was ? S.recipes.indexOf(was) : -1;
     if (i >= 0) S.recipes[i] = r; else S.recipes = [r].concat(S.recipes).slice(0, 100);
     /* a serving in Recent is the recipe as it was; it is the recipe as it is now */
     var fd = fuRecipeFood(r);
     S.recent = S.recent.map(function (x) { return x.id === fd.id ? fuCleanFood(fd) : x; }).filter(Boolean);
     dr.id = r.id; dr.dirty = false;
-    fuSave(); leaveNow(); fuRender();
-    fuToast('Saved ' + r.n);
+    fuSave();
+    return r;
+  }
+  var go = el('<button type="button" class="fu-btn is-log" id="fuRcGo">Save</button>');
+  go.addEventListener('click', function () { var r = save(); if (!r) return; leaveNow(); fuRender(); fuToast('Saved ' + r.n); });
+  var lg = el('<button type="button" class="fu-btn" id="fuRcLog">Save & log it</button>');
+  lg.addEventListener('click', function () {
+    var r = save(); if (!r) return;
+    /* its way back is where the recipe's was, so logged or not, you land
+       on the list the recipe was made from, now with it in */
+    fuSwap(sh, function () { return fuFoodSheet(fuRecipeFood(r), { meal: o.meal || fuMealNow(), day: o.day || fuDay, back: o.back }); });
+    fuRender(); fuToast('Saved ' + r.n);
   });
   paint();
-  sh = fuSheet({ title: dr.id ? 'Edit recipe' : 'New recipe', body: b, foot: [go], id: 'fuRecipe', page: true, back: o.back });
+  sh = fuSheet({ title: dr.id ? 'Edit recipe' : 'New recipe', body: b, foot: [per, go, lg], id: 'fuRecipe', page: true, back: o.back });
+  sh.foot.classList.add('fu-rcft');
   /* WHAT IS NOT SAVED IS ASKED ABOUT before it goes: the arrow, the X,
      Escape and the scrim all come here, and a recipe untouched just goes */
   sh.back = function () {
