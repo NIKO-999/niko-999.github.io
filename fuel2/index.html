@@ -1749,11 +1749,18 @@ function fuFadeTo(el, show, instant) {
    once, under it, and the new one comes up over it. It is drawn while on
    the page and before it moves, since a screen measured while hidden
    measures nothing. Only a pane that was put away moves, so pressing the
-   tab you are on does nothing */
+   tab you are on does nothing.
+   IT SETTLES, IT DOES NOT FADE IN. It rose from nothing, and since the old
+   pane is already gone that put the bare page ground in the frame after
+   every tab press (two frames, while the move waited to start) and the
+   words under half strength for the next 60-80ms on a phone-speed CPU: a
+   dip through the background rather than an answer. It starts at .86
+   with a 3px rise, so the first frame is the new screen, readable, and
+   the move is only the last of it arriving */
 function fuPaneIn(el, draw) {
   var was = el.hidden; el.hidden = false;
   if (draw) draw();
-  if (was && el.animate && el.isConnected && !fuReduced()) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .9, .25, 1)' });
+  if (was && el.animate && el.isConnected && !fuReduced()) el.animate([{ opacity: 0.86, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2, .9, .25, 1)' });
 }
 /* a menu goes the way it came, a short fade back to where it rose from,
    and it stops answering the moment it starts to go, so the next one can

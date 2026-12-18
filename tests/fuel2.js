@@ -175,6 +175,27 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const ta = await moveFr(page, '#fuCal', 'opacity', 400, () => page.click('.fu-bar [data-v="cal"]'));
       const ty = await moveFr(page, '#fuToday', 'opacity', 300, () => page.click('.fu-bar [data-v="today"]'));
       ok('a tab rises over the one before it through every frame, and with Reduce Motion it is there at once', midN(ta, 0.02, 0.98) >= 3 && ta[ta.length - 1] === 1 && midN(ty, 0.02, 0.98) >= 3 && midN(tb, 0.02, 0.98) === 0 && tb[tb.length - 1] === 1, { ta, ty, tb });
+      /* NO TAB PRESS SHOWS A BLANK FRAME. Every pane, every frame, round all
+         five tabs and back, with and without Reduce Motion: some pane is on
+         the page with a real height at .8 or more, and the first frame the
+         new one is up it is already that. A pane that rose from nothing put
+         the bare ground in the frame after the press and the words under
+         half strength for the next 60-80ms, which is a dip, not an answer */
+      const tabRun = async (rm) => {
+        await page.emulateMedia({ reducedMotion: rm });
+        const out = [];
+        for (const v of ['cal', 'prog', 'fr', 'you', 'today']) {
+          await page.evaluate(() => { const id = window.__pnId = {}; window.__pn = []; (function f() { if (window.__pnId !== id) return; window.__pn.push(['#fuToday', '#fuCal', '#fuProg', '#fuFr', '#fuYou'].map((s) => { const e = document.querySelector(s); return !e || e.hidden || !e.getBoundingClientRect().height ? null : Math.round(parseFloat(getComputedStyle(e).opacity) * 100) / 100; })); requestAnimationFrame(f); })(); });
+          await page.click(`.fu-bar [data-v="${v}"]`); await page.waitForTimeout(320);
+          const L = await page.evaluate(() => { window.__pnId = null; return window.__pn; });
+          const want = { today: 0, cal: 1, prog: 2, fr: 3, you: 4 }[v], firstNew = L.find((f) => f[want] !== null);
+          out.push({ v, frames: L.length, blank: L.filter((f) => !f.some((o) => o !== null && o >= 0.8)).length, first: firstNew ? firstNew[want] : null });
+        }
+        return out;
+      };
+      const pnM = await tabRun('no-preference'), pnR = await tabRun('reduce');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      ok('no tab press shows a blank frame: the new pane is readable in its first frame on every tab, with and without Reduce Motion', pnM.concat(pnR).every((x) => x.frames > 5 && x.blank === 0 && x.first >= 0.8) && pnR.every((x) => x.first === 1), { pnM, pnR });
     }
     ok('with no target yet the card draws no goal of nought', await page.locator('#fuSum .fu-eq').count() === 0);
     ok('the bar is five places and one big Add', JSON.stringify(await page.$$eval('.fu-bar button', (b) => b.map((x) => x.getAttribute('aria-label')))) === JSON.stringify(['Today', 'Calendar', 'Progress', 'Friends', 'You']) && await page.locator('#fuBarAdd').count() === 1);
@@ -1628,7 +1649,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const D = await frc({ on: true, code: 'GQGQGQGQ', key: FK, name: 'Me', list: [], cache: {} }, Object.assign({}, seed, { lift: { code: 'LQLQLQLQ', days: {}, fr: ['XQXQXQXQ', 'YQYQYQYQ'], at: Date.now() } }));
       await D.page.evaluate(() => frPush(true));
       await slow(D.page, /fuellc|GET .*fuelfr\/[BC]Q/, 1000);
-      /* measured against the pane, which rises 6px as the tab comes up: the
+      /* measured against the pane, which rises 3px as the tab comes up: the
          claim is that nothing on it moves for the card, not that the screen
          stands still while it arrives */
       const L3 = frLog(D.page, 1500, () => () => { const b = document.getElementById('frBoard'), l = document.getElementById('frLift'), pt = document.getElementById('fuFr').getBoundingClientRect().top; return { b: b ? Math.round(b.getBoundingClientRect().top - pt) : null, bb: b ? Math.round(b.getBoundingClientRect().bottom - pt) : null, l: l ? Math.round(l.getBoundingClientRect().top - pt) : null }; });
