@@ -2325,18 +2325,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const fh = await page.evaluate(() => ({ go: !!document.getElementById('fuOffGo'), local: !!document.getElementById('fuLocal'), on: document.querySelectorAll('.fu-atab.is-on').length }));
     ok('on History typing searches everything as before, with the button that asks the food database', fh.go && fh.local && fh.on === 0, fh);
     await page.fill('#fuQ', ''); await page.waitForTimeout(250);
-    /* THE FOOT: Water, Weight and Exercise float over the page, and the list scrolls clear of them */
-    const ft = await page.evaluate(async () => {
-      const bar = document.querySelector('#fuAdd .fu-abar'), bd = document.querySelector('#fuAdd .fu-sh-bd');
-      bd.scrollTop = bd.scrollHeight; await new Promise((r) => setTimeout(r, 200)); bd.scrollTop = bd.scrollHeight; await new Promise((r) => setTimeout(r, 100));
-      const rows = [...document.querySelectorAll('#fuRecent > *')], br = bar.getBoundingClientRect(), last = rows[rows.length - 1].getBoundingClientRect();
-      return { words: [...bar.querySelectorAll('button')].map((b) => b.textContent).join('|'), across: [...bar.querySelectorAll('button')].map((b) => Math.round(b.getBoundingClientRect().top)), barTop: br.top, barBot: br.bottom, h: innerHeight, last: last.bottom, scrolled: bd.scrollTop > 0, bg: getComputedStyle(bar).backgroundColor, card: getComputedStyle(document.documentElement).getPropertyValue('--card').trim() };
-    });
-    ok('Water, Weight and Exercise float in a bar at the foot of the add page, on one row', ft.words === 'Water|Weight|Exercise' && new Set(ft.across).size === 1 && ft.barBot <= ft.h && ft.barBot > ft.h - 40 && ft.bg !== 'rgba(0, 0, 0, 0)', ft);
-    ok('and the list scrolls its last row clear of the bar', ft.scrolled && ft.last <= ft.barTop, ft);
-    const via = async (id) => { await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk()); }); await settle(page); await page.click('#' + id); await settle(page); return page.evaluate(() => stack.map((s) => s.el.id).join()); };
-    const vw = await via('fuAbWater'), vg = await via('fuAbWeight'), ve = await via('fuAbEx');
-    ok('each opens in the add page\'s place: Water the water sheet, Weight the weight sheet, Exercise the Lift page', vw === 'fuWaterSheet' && vg === 'fuWSheet' && ve === 'fuYouLift', [vw, vg, ve]);
+    /* NO BAR AT THE FOOT: the page is the search, its tabs and its list. Water is
+       a tile on History, weight is on You, and Lift's exercise is on Today */
+    ok('the add page has no Water / Weight / Exercise bar at its foot', await page.evaluate(() => !document.querySelector('#fuAdd .fu-abar') && !document.getElementById('fuAbWater')));
     /* CREATE A FOOD saves it to your foods, logs nothing, and comes back to My Foods with it at the top */
     await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk(), { tab: 'f' }); }); await settle(page);
     const n0 = await page.evaluate(() => Object.values(S.log).reduce((a, d) => a + d.e.length, 0));

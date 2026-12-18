@@ -476,15 +476,6 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 #fuAddBody .fu-cap { font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: var(--ink); margin: 22px 4px 2px; }
 #fuAddBody .fu-list { background: none; box-shadow: none; padding: 0; border-radius: 0; margin-top: 4px; }
 #fuAddBody .fu-list > .fu-frw, #fuAddBody .fu-list > .fu-row { background: var(--card); border-radius: 16px; padding: 4px 12px 4px 14px; margin-top: 8px; border-top: 0; box-shadow: var(--card-shadow); }
-/* WATER, WEIGHT AND EXERCISE FLOAT AT THE FOOT, as MyFitnessPal's do: the
-   three things logged on a day that are not a food, one press from the
-   page you log food on. A bar on the card colour, icons over words; the
-   page's own list scrolls its last row clear of it */
-.fu-abar { position: absolute; left: 12px; right: 12px; bottom: calc(var(--safe-b) + 10px); z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; background: var(--card); border-radius: 26px; box-shadow: var(--card-shadow), 0 10px 30px rgba(0,0,0,.35); }
-.fu-abar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 56px; font-size: 11px; font-weight: 600; color: var(--ink); border-radius: 22px; }
-.fu-abar .fu-ic { width: 22px; height: 22px; color: var(--ink); }
-/* is-page as well, or the page's own 18 px foot, later in the file, wins */
-.fu-sheet.is-page.has-abar > .fu-sh-bd { padding-bottom: calc(var(--safe-b) + 92px); }
 /* ── recipes ── */
 .fu-rced { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; margin: -4px 0 2px; color: var(--log-ink); font-weight: 600; font-size: 14px; }
 .fu-rced .fu-ic { width: 16px; height: 16px; }
@@ -2994,13 +2985,6 @@ function fuAddSheet(meal, k, o) {
     function paintMeal() { $('span', mb).textContent = fuMealName(meal); ms.value = meal; sh.el.setAttribute('aria-label', 'Add to ' + fuMealName(meal).toLowerCase()); }
     ms.addEventListener('change', function () { meal = ms.value; paintMeal(); });
     paintMeal(); h2.appendChild(mb);
-    var bar = el('<nav class="fu-abar" aria-label="Log something else"><button type="button" id="fuAbWater">' + IC.drop + '<span>Water</span></button><button type="button" id="fuAbWeight">' + IC.scale + '<span>Weight</span></button><button type="button" id="fuAbEx">' + IC.dumb + '<span>Exercise</span></button></nav>');
-    /* each opens in this page's place, as Water from its tile always has;
-       Exercise is what Lift says, the same page Today's Exercise opens */
-    $('#fuAbWater', bar).addEventListener('click', function () { fuSwap(sh, function () { return fuWaterSheet(k); }); });
-    $('#fuAbWeight', bar).addEventListener('click', function () { fuSwap(sh, fuWeightSheet); });
-    $('#fuAbEx', bar).addEventListener('click', function () { fuSwap(sh, function () { return fuYouSheet('Lift', 'fuYouLift', function (bd) { bd.appendChild(fuLiftCard()); }); }); });
-    sh.el.appendChild(bar); sh.el.classList.add('has-abar');
   }
   return sh;
 }
