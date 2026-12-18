@@ -109,7 +109,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('under Reduce Motion the badge fades in and does not turn', !!rr && rr.op === 1 && !/idle/.test(rr.an) && rr.q === 'none', rr);
     await rm.c.close();
   }
-  /* ── THE CYCLE QUESTION IS A CARD IN THE MIDDLE, ASKED ONCE MORE OF EVERYONE: female in pink, male in blue, skip in grey; female puts Track your cycle on Home, which opens what it does and then the dates, and stays until it is on or the X takes it away ── */
+  /* ── THE CYCLE QUESTION IS A CARD IN THE MIDDLE, ASKED ONCE MORE OF EVERYONE: female and male as rows with a sign and an arrow, skip a quiet line; female puts Track your cycle on Home, which opens what it does and then the dates, and stays until it is on or the X takes it away ── */
   {
     const openC = async (seed) => {
       const c = await browser.newContext(PHONE);
@@ -121,46 +121,46 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       return { c, page };
     };
     const st = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
-    const sheetT = (p) => p.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.lf-cya')].pop(); return s ? s.querySelector('h2').textContent : ''; });
+    const sheetT = (p) => p.evaluate(() => { const s = document.querySelector('.lf-gq.lf-cyon'); return s ? s.querySelector('h2').textContent : ''; });
     const modal = (p) => p.evaluate(() => { const o = document.querySelector('.lf-gq'); if (!o) return null; const c = o.querySelector('.lf-gq-c').getBoundingClientRect();
-      return { t: o.querySelector('h2').textContent, mid: Math.abs(c.top + c.height / 2 - innerHeight / 2), b: [...o.querySelectorAll('.lf-gq-b')].map((b) => [b.textContent.trim(), Math.round(b.getBoundingClientRect().height), !!b.querySelector('svg'), getComputedStyle(b).backgroundColor]), sheet: document.querySelectorAll('.lf-sheet').length }; });
+      return { t: o.querySelector('h2').textContent, mid: Math.abs(c.top + c.height / 2 - innerHeight / 2), b: [...o.querySelectorAll('.lf-gq-b')].map((b) => [b.textContent.trim(), Math.round(b.getBoundingClientRect().height), b.querySelectorAll('svg').length, getComputedStyle(b).backgroundColor, Math.round(b.getBoundingClientRect().width)]), cw: Math.round(c.width), sheet: document.querySelectorAll('.lf-sheet').length }; });
     const card = (p) => p.evaluate(() => { const c = document.querySelector('#lfCySet'), x = c && c.querySelector('#lfCySetX').getBoundingClientRect(), r = c && c.getBoundingClientRect();
       return c ? { t: c.textContent, x: [Math.round(x.width), Math.round(x.height)], left: x.left + x.width / 2 < r.left + 20 && x.top + x.height / 2 < r.top + 20, drop: getComputedStyle(c.querySelector('.lf-cys-go i')).color } : null; });
     const f = await openC(), fp = f.page;
     const q1 = await modal(fp);
     ok('an existing phone is asked male or female in the middle of the screen, not in a sheet from the foot', !!q1 && q1.t === 'Are you male or female?' && q1.mid < 40 && q1.sheet === 0, q1);
-    ok('Female and Male carry their sign and their own colour, Skip is grey, each at least 44 high', !!q1 && q1.b.map((x) => x[0]).join() === 'Female,Male,Skip' && q1.b[0][2] && q1.b[1][2] && !q1.b[2][2] && new Set(q1.b.map((x) => x[3])).size === 3 && q1.b.every((x) => x[1] >= 44), q1 && q1.b);
+    ok('Female and Male are rows the width of the card, each with its sign and an arrow and no colour, Skip a quiet line, each at least 44 high', !!q1 && q1.b.map((x) => x[0]).join() === 'Female,Male,Skip' && q1.b[0][2] === 2 && q1.b[1][2] === 2 && !q1.b[2][2] && q1.b.every((x) => x[3] === 'rgba(0, 0, 0, 0)' && x[1] >= 44) && q1.b[0][4] === q1.cw && q1.b[1][4] === q1.cw, q1 && [q1.cw, q1.b]);
     await fp.click('.lf-gq-b[data-s="f"]'); await fp.waitForTimeout(800);
     const c1 = await card(fp);
     ok('Female puts a Track your cycle card on Home and opens nothing over it', !(await modal(fp)) && (await sheetT(fp)) === '' && !!c1 && /Track your cycle/.test(c1.t) && /Set up/.test(c1.t), c1);
     ok('the card has an X in its top left corner, 44 square, and its drop is white', !!c1 && c1.left && c1.x[0] >= 44 && c1.x[1] >= 44 && c1.drop === 'rgb(255, 255, 255)', c1);
     await fp.click('#lfCySetGo'); await fp.waitForTimeout(800);
-    const pgOf = () => fp.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.lf-cya')].pop(), tr = s && s.querySelector('.lf-cya-tr'), ps = s ? [...s.querySelectorAll('.lf-cya-p')] : []; return s ? { t: s.querySelector('h2').textContent, li: s.querySelectorAll('.lf-cya-l li').length, tf: tr.style.transform || '', inert: ps.map((x) => !!x.inert), next: !!s.querySelector('#lfCyNext'), date: !!s.querySelector('#lfCyStart'), on: !!s.querySelector('#lfCyOn'), sw: document.documentElement.scrollWidth } : null; });
+    const pgOf = () => fp.evaluate(() => { const s = document.querySelector('.lf-gq.lf-cyon'), tr = s && s.querySelector('.lf-cya-tr'), ps = s ? [...s.querySelectorAll('.lf-cya-p')] : [], c = s && s.querySelector('.lf-gq-c').getBoundingClientRect(); return s ? { t: s.querySelector('h2').textContent, li: ps[0].querySelectorAll('.lf-cyon-r > div').length, tf: tr.style.transform || '', inert: ps.map((x) => !!x.inert), next: !!s.querySelector('#lfCyNext'), date: !!s.querySelector('#lfCymStart'), on: !!s.querySelector('#lfCymOn'), pink: getComputedStyle(s.querySelector('#lfCymOn')).backgroundColor, mid: Math.abs(c.top + c.height / 2 - innerHeight / 2), sheet: document.querySelectorAll('.lf-sheet').length, sw: document.documentElement.scrollWidth } : null; });
     const q2 = await pgOf();
-    ok('the card opens what cycle tracking does, five things and a Next arrow, with the dates page put away', !!q2 && q2.t === 'Track your cycle' && q2.li === 5 && q2.next && q2.inert.join() === 'false,true' && q2.sw <= 390, q2);
+    ok('the card opens a card in the middle, not a sheet: four things it does and Next, with the dates page put away', !!q2 && q2.t === 'Track your cycle' && q2.li === 4 && q2.next && q2.inert.join() === 'false,true' && q2.mid < 60 && q2.sheet === 0 && q2.sw <= 390, q2);
     await fp.click('#lfCyNext'); await fp.waitForTimeout(500);
     const q3 = await pgOf();
-    ok('Next slides to the dates page, with the last period and Start tracking, and the first page put away', q3 && /-50%/.test(q3.tf) && q3.inert.join() === 'true,false' && q3.date && q3.on, q3);
-    await fp.mouse.move(120, 600); await fp.mouse.down(); await fp.mouse.move(320, 605, { steps: 8 }); await fp.mouse.up(); await fp.waitForTimeout(500);
+    ok('Next slides to the dates page, with the last period and a pink Start tracking, and the first page put away', q3 && /-50%/.test(q3.tf) && q3.inert.join() === 'true,false' && q3.date && q3.on && q3.pink === 'rgb(224, 82, 122)', q3);
+    await fp.mouse.move(120, 330); await fp.mouse.down(); await fp.mouse.move(320, 335, { steps: 8 }); await fp.mouse.up(); await fp.waitForTimeout(500);
     const q4 = await pgOf();
-    await fp.mouse.move(320, 600); await fp.mouse.down(); await fp.mouse.move(110, 605, { steps: 8 }); await fp.mouse.up(); await fp.waitForTimeout(500);
+    await fp.mouse.move(320, 330); await fp.mouse.down(); await fp.mouse.move(110, 335, { steps: 8 }); await fp.mouse.up(); await fp.waitForTimeout(500);
     const q5 = await pgOf();
     ok('a swipe right goes back, and a swipe left goes on again', q4 && /\(0%\)/.test(q4.tf) && q5 && /-50%/.test(q5.tf), [q4 && q4.tf, q5 && q5.tf]);
-    await fp.fill('#lfCyStart', '2026-10-20'); await fp.click('#lfCyOn'); await fp.waitForTimeout(700);
+    await fp.fill('#lfCymStart', '2026-10-20'); await fp.click('#lfCymOn'); await fp.waitForTimeout(700);
     const s1 = await st(fp);
-    ok('Start tracking switches it on there and then, keeps the period given, and the card goes', s1.sex === 'f' && s1.cyQ === 1 && s1.cy && s1.cy.on === 1 && Object.keys(s1.cy.d).length === 5 && (await sheetT(fp)) === '' && !(await card(fp)), { sex: s1.sex, q: s1.cyQ, cy: s1.cy });
+    ok('Start tracking switches it on there and then, keeps the period given, and the card goes', s1.sex === 'f' && s1.cyQ === 2 && s1.cy && s1.cy.on === 1 && Object.keys(s1.cy.d).length === 5 && (await sheetT(fp)) === '' && !(await card(fp)), { sex: s1.sex, q: s1.cyQ, cy: s1.cy });
     await fp.reload(); await fp.waitForTimeout(4300);
     ok('and it is never asked again', !(await modal(fp)));
     await f.c.close();
     const m = await openC(), mp = m.page;
     await mp.click('.lf-gq-b[data-s="m"]'); await mp.waitForTimeout(700);
     const sm = await st(mp);
-    ok('Male is saved and nothing more is shown', sm.sex === 'm' && sm.cyQ === 1 && !(await modal(mp)) && !(await card(mp)) && !sm.cy, sm.sex);
+    ok('Male is saved and nothing more is shown', sm.sex === 'm' && sm.cyQ === 2 && !(await modal(mp)) && !(await card(mp)) && !sm.cy, sm.sex);
     await m.c.close();
     const k = await openC(), kp = k.page;
     await kp.click('.lf-gq-b[data-s=""]'); await kp.waitForTimeout(700);
     const sk = await st(kp);
-    ok('Skip saves nothing about you, only that it was asked', !('sex' in sk) && sk.cyQ === 1 && !(await modal(kp)) && !(await card(kp)), sk.sex);
+    ok('Skip saves nothing about you, only that it was asked', !('sex' in sk) && sk.cyQ === 2 && !(await modal(kp)) && !(await card(kp)), sk.sex);
     await k.c.close();
     const fo = await openC({ sex: 'f', cyAsk: 1 }), fop = fo.page;
     ok('a phone that answered the old question is asked again', !!(await modal(fop)));
@@ -171,6 +171,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await fop.reload(); await fop.waitForTimeout(4300);
     ok('after a reload too, with no question', !(await card(fop)) && !(await modal(fop)));
     await fo.c.close();
+    const q1p = await openC({ sex: 'f', cyQ: 1, cyAsk: 1 });
+    ok('a phone that answered the first card version is asked once more, in the new look', !!(await modal(q1p.page)));
+    await q1p.c.close();
     const ma = await openC({ sex: 'm', cyAsk: 1 });
     ok('a phone already set to Male is asked again as well', !!(await modal(ma.page)));
     await ma.c.close();
@@ -294,6 +297,49 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('Today shows it done, with its minutes, and the week counts it', (await page.textContent('#lfPick')).trim() === 'HIIT' && /45 min/.test(home) && /1\s*\/\s*3/.test(home));
     await page.reload(); await page.waitForTimeout(1500);
     ok('and it is still there after a reload', (await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo.length)) === 1);
+    await c.close();
+  }
+  /* ── SINGLE SIDE: an exercise done one side at a time logs left and right reps side by side in the same row size; the set keeps both and its reps are the lower of the two ── */
+  {
+    const c = await browser.newContext(PHONE);
+    await c.addInitScript(freeze('2026-12-17T10:00:00'));
+    await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', cyQ: 1, wo: [] }))}); } catch (e) {}`);
+    const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1500);
+    await page.click('#lfGo'); await page.waitForTimeout(1200);
+    const ex1 = page.locator('.lf-ex').first();
+    const h0 = await ex1.evaluate((c) => Math.round(c.querySelector('.lf-set').getBoundingClientRect().height));
+    await ex1.locator('.lf-more').click(); await page.waitForTimeout(400);
+    await page.locator('text=Single side').first().click(); await page.waitForTimeout(600);
+    const r = await page.evaluate(() => { const c = document.querySelector('.lf-ex'), row = c.querySelector('.lf-set'); return { lr: c.querySelectorAll('.lf-lr').length, hd: c.querySelector('.lf-lrh') ? c.querySelector('.lf-lrh').textContent : '', h: Math.round(row.getBoundingClientRect().height), sw: document.documentElement.scrollWidth }; });
+    ok('Single side splits the reps into Left and Right on every set, in the same row height, with nothing off the side', r.lr === 3 && /Left\s*Right/.test(r.hd) && r.h === h0 && r.sw <= 390, [r, h0]);
+    const ins = ex1.locator('.lf-set').first().locator('input');
+    await ins.nth(0).fill('10'); await ins.nth(1).fill('12'); await ins.nth(2).fill('11');
+    await ex1.locator('.lf-set').first().locator('.lf-chk').click(); await page.waitForTimeout(600);
+    const s1 = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x[0].sets[0]);
+    ok('the set keeps each side, and its reps are the lower side', s1.ok === 1 && s1.rl === 12 && s1.rr === 11 && s1.r === 11 && s1.w === 10, s1);
+    const in2 = ex1.locator('.lf-set').nth(1).locator('input');
+    await in2.nth(0).fill('10'); await in2.nth(1).fill('9');
+    await ex1.locator('.lf-set').nth(1).locator('.lf-chk').click(); await page.waitForTimeout(600);
+    const s2 = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x[0].sets[1]);
+    ok('one side typed and the other left empty logs both, the empty one as the plan or the side given', s2.ok === 1 && s2.rl === 9 && s2.rr === 9 && s2.r === 9, s2);
+    await ex1.locator('.lf-more').click(); await page.waitForTimeout(400);
+    ok('the menu now offers to log both sides together', await page.locator('text=Both sides together').count() > 0);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    /* FINISHED, it keeps both sides: the record, the history line and the reps total */
+    await page.click('#lfFinHd'); await page.waitForTimeout(500);
+    await page.locator('.lf-sheet .lf-btn.is-log', { hasText: 'Finish' }).last().click(); await page.waitForTimeout(2200);
+    const fin = await page.evaluate(() => (document.querySelector('#lfFin') || {}).textContent || '');
+    const sv = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo[0].x[0].sets);
+    ok('the finished workout keeps each side of every set', sv.length === 2 && sv[0].rl === 12 && sv[0].rr === 11 && sv[0].r === 11 && sv[1].rl === 9 && sv[1].rr === 9, sv);
+    ok('and the summary counts the reps of both sides', /41\s*reps/.test(fin), fin.slice(0, 200));
+    await page.evaluate(() => { document.querySelectorAll('.lf-cv, .lf-ul').forEach((x) => x.parentNode && x.parentNode.removeChild(x)); });
+    for (let i = 0; i < 5; i++) { if (!(await page.$('.lf-sheet'))) break; await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+    await page.evaluate(() => { document.querySelectorAll('.lf-cv, .lf-ul').forEach((x) => x.parentNode && x.parentNode.removeChild(x)); });
+    await page.click('button[data-v="cal"]'); await page.waitForTimeout(600);
+    await page.locator('button[aria-label*=" 17 Dec"]').first().click(); await page.waitForTimeout(800);
+    const hist = await page.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(); return sh ? sh.textContent : ''; });
+    ok('the day in history reads each side, 10 × 12/11', /10 × 12\/11/.test(hist) && /10 × 9\/9/.test(hist), hist.slice(0, 200));
     await c.close();
   }
   /* ── FOOD IS A FLAME BESIDE START: shut it is a round mark that leaves Start the row, the first press grows the word, the second opens FUEL2 ── */
@@ -1549,6 +1595,25 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const none = await nb.page.evaluate(() => { const j = document.querySelector('.fr-lv-join'); return { hidden: j.hidden || +getComputedStyle(j).opacity < 0.2, act: !!window.__fj.act }; });
     ok('a friend who is not sharing their sets shows no join button and starts nothing', none.hidden && !none.act, none);
     await nb.c.close();
+    /* PICK WHICH OF THEIRS: with a workout already going, a press ticks an exercise, the button says how many, and only the ticked ones come across */
+    const pk = await openHooked();
+    await pk.c.route('https://sched.nikorapullin.workers.dev/v1/live/*', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(rec) }));
+    await pk.go();
+    await pk.page.evaluate(() => { window.__fj.lfStart(null); });
+    await pk.page.waitForTimeout(600);
+    await pk.page.evaluate((n) => { window.__fj.frLiveSheet({ c: 'ABCD2345', n: 'Sam', s: { lv: n - 60000, lx: n + 3600e3 } }); }, NOW);
+    await pk.page.waitForFunction(() => document.querySelectorAll('.fr-lv-x.is-pick').length === 3, null, { timeout: 8000 }).catch(() => {});
+    const lab0 = (await pk.page.textContent('.fr-lv-join')).trim();
+    await pk.page.locator('.fr-lv-x').nth(0).click(); await pk.page.waitForTimeout(300);
+    await pk.page.locator('.fr-lv-x').nth(2).click(); await pk.page.waitForTimeout(300);
+    const st = await pk.page.evaluate(() => ({ lab: document.querySelector('.fr-lv-join').textContent.trim(), sel: [...document.querySelectorAll('.fr-lv-x')].map((r) => r.getAttribute('aria-pressed')) }));
+    ok('with nothing ticked it offers all of them; ticking two says Add 2 exercises', lab0 === 'Add all their exercises' && st.lab === 'Add 2 exercises' && st.sel.join() === 'true,false,true', { lab0, st });
+    await pk.page.waitForTimeout(2200);
+    ok('the ticks stay through the live refresh', (await pk.page.evaluate(() => [...document.querySelectorAll('.fr-lv-x')].map((r) => r.getAttribute('aria-pressed')).join())) === 'true,false,true');
+    await pk.page.click('.fr-lv-join'); await pk.page.waitForTimeout(900);
+    const pg = await pk.page.evaluate(() => { const T = window.__fj; return T.act ? T.act.x.map((e) => T.exName(e.id, e.n)) : []; });
+    ok('and only the two ticked come across', pg.length === 2 && pg.join() === real.join(), pg);
+    await pk.c.close();
   }
 
   /* ── TRAINING TOGETHER TAKES TURNS: after "Train with <friend> now" you tick a set and it is their set; they tick one and your phone says it is yours. Their live record already carries the sets they have done, so nothing new is sent. A drop set is part of a set, not a turn. The poll is the page's own, every two seconds, so this waits for it rather than calling it. */
