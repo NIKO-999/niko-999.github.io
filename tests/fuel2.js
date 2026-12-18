@@ -507,19 +507,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuToast button'); await settle(page);
     ok('and Undo takes the whole meal back off', (await store(page)).log[td].e.filter((x) => x.m === 'l').length === 0);
     /* an empty breakfast offers the meal saved from breakfast as one press; lunch does not */
-    /* THE BUTTONS ARE WHERE MYFITNESSPAL HAS THEM: the day in the middle
-       with an arrow each side, a meal's total at the end of its name, Add
-       food at the foot of each meal with its ••• opposite, and the + a menu
-       of ways in with food first */
+    /* WHERE MYFITNESSPAL HAS THEM: the ••• and Log at the top right of each
+       meal, with its foods and their energy under the name */
     const tl = await page.evaluate(() => {
-      const r = (n) => n && n.getBoundingClientRect(), h1 = r(document.querySelector('#fuToday h1')), rb = [...document.querySelectorAll('#fuToday .fu-dayhd .fu-rb')].map(r);
-      const card = document.querySelector('[data-meal="b"]'), cr = r(card), add = r(card.querySelector('.fu-add')), dot = card.querySelector('.fu-mdot'), mk = r(card.querySelector('.fu-mh .fu-mk')), nm = r(card.querySelector('.fu-mn'));
-      return { mid: Math.abs((h1.left + h1.right) / 2 - innerWidth / 2) < 20, arrows: rb.length === 2 && rb[0].right < h1.left && rb[1].left > h1.right,
-        addFoot: add && add.top > nm.bottom && add.left - cr.left < 40 && card.querySelector('.fu-add').textContent === 'Add food',
-        dotRight: !dot || r(dot).left > add.right, kRight: !!mk && mk.left > nm.right && Math.abs(mk.top - nm.top) < 20 };
+      const r = (n) => n && n.getBoundingClientRect(), card = document.querySelector('[data-meal="b"]'), nm = r(card.querySelector('.fu-mn')), add = r(card.querySelector('.fu-add')), dot = card.querySelector('.fu-mdot'), f = card.querySelector('.fu-mfoods');
+      return { logTop: Math.abs(add.top + add.height / 2 - (nm.top + nm.height / 2)) < 12 && add.left > innerWidth / 2 && card.querySelector('.fu-add').textContent === 'Log', dot: !dot || r(dot).right <= add.left + 2, foods: !f || r(f).top > nm.bottom - 2 };
     });
-    ok('the day is in the middle with an arrow each side', tl.mid && tl.arrows, tl);
-    ok('a meal: its total at the end of its name, Add food at its foot with the ••• opposite', tl.addFoot && tl.dotRight && tl.kRight, tl);
+    ok('a meal: ••• and Log at its top right, its foods under the name', tl.logTop && tl.dot && tl.foods, tl);
     await page.click('#fuBarAdd'); await settle(page);
     const pm = await page.evaluate(() => [...document.querySelectorAll('#fuPlus .fu-tiles button span')].map((x) => x.textContent));
     ok('the + is a menu: Log food and Barcode scan first, then Quick add, Water and Weight', pm.join() === 'Log food,Barcode scan,Quick add,Water,Weight', pm);
