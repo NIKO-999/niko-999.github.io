@@ -81,6 +81,7 @@
    first paint by the script in the head, so nothing flashes. */
 :root[data-mode="light"] {
   --cy: #d6336a; --on-cy: #ffffff; --cyo: #138a78;
+  --cal: #0f8a5c; --cal-t: #0b6a47; --on-cal: #ffffff; --cl-red: #d93036;
   --bg: #f2f2f7;
   --card: #ffffff;
   --card2: #ececf0;
@@ -891,6 +892,77 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-ex-sum { display: none; font-size: 12px; color: var(--dim); margin: -2px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lf-ex.is-fold { cursor: pointer; padding: 4px 14px; border-radius: 16px; }
 .lf-ex.is-fold .lf-ex-sum:not(:empty) { display: block; }
+/* CALISTHENICS: the workout as one list of moves, each a row with its level and today's one step, the open one showing its sets; the rest sits under the set it follows rather than in the foot */
+:root { --cal: #2bc48c; --cal-t: #9ff0cf; --on-cal: #06281b; }
+#lfExList.is-cal { background: var(--card); border-radius: 18px; overflow: hidden; margin-top: 8px; }
+#lfExList.is-cal .lf-ex.is-cal { margin: 0; border-radius: 0; background: none; border-bottom: 1px solid var(--line); padding: 10px 14px 8px; }
+#lfExList.is-cal .lf-ex.is-cal:last-child { border-bottom: 0; }
+.lf-ex.is-cal .lf-ex-hd { gap: 12px; }
+.cl-lv { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cal) 40%, transparent); color: var(--cal); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; position: relative; }
+.cl-lv::before { content: ''; position: absolute; inset: -2px; }
+.lf-ex.is-cal[data-done]:not([data-done^="0/"]) .cl-lv { box-shadow: inset 0 0 0 2px var(--cal); }
+.lf-ex.is-cal.is-alldone .cl-lv { background: var(--cal); color: var(--on-cal); box-shadow: none; }
+.lf-ex.is-cal .lf-ex-dots i.on { background: var(--cal); box-shadow: none; }
+.lf-ex.is-cal .lf-ex-tk { stroke: var(--cal); }
+.lf-ex.is-cal .cl-ch { display: flex; align-items: center; gap: 6px; margin: -10px 0 4px 52px; font-size: 13px; color: var(--dim); }
+.lf-ex.is-cal.is-fold .cl-ch { margin-bottom: 2px; }
+.cl-ch svg, .cl-pill svg { width: 13px; height: 13px; flex: none; fill: none; stroke: var(--cal); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cl-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; margin: 6px 0 6px 52px; padding: 6px 12px; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--cal) 14%, transparent); color: var(--cal-t); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+.cl-pill svg { stroke: currentColor; }
+.cl-pill b { margin-left: 4px; padding: 5px 10px; border-radius: 99px; background: var(--cal); color: var(--on-cal); font-size: 12.5px; white-space: nowrap; }
+.lf-ex.is-cal.is-fold .cl-pill { display: none; }
+.lf-ex.is-cal .lf-ex-sum { margin-left: 52px; }
+#lfExList.is-cal .lf-set { padding-left: 46px; }
+.lf-ex.is-cal .lf-pin, .lf-ex.is-cal .lf-drop-add, .lf-ex.is-cal .lf-wu-add { display: none; }
+.lf-ex.is-cal .lf-ex-ft { padding-left: 46px; }
+#lfExList.is-cal.is-park .lf-set { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) 44px; }
+#lfExList.is-cal.is-park .lf-set > input:first-of-type { display: none; }
+#lfExList.is-cal .lf-set.is-done .lf-chk span { background: var(--cal); color: var(--on-cal); }
+.lf-sheet.is-cal #lfRest { display: none !important; }
+.cl-ring { position: relative; flex: none; width: 40px; height: 40px; }
+.cl-ring svg { position: absolute; inset: 0; width: 40px; height: 40px; transform: rotate(-90deg); fill: none; stroke-width: 2.5; }
+.cl-ring circle { stroke: color-mix(in srgb, var(--cal) 25%, transparent); }
+.cl-ring .cl-ring-f { stroke: var(--cal); stroke-linecap: round; stroke-dasharray: 113.1; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear; }
+.cl-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: var(--cal); }
+.cl-racts { display: flex; gap: 8px; margin: 6px 0 6px 52px; }
+.cl-rt-b { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+/* REST IS UP, quietly: the ring and the line under the name go red, a small Go tag sits by the name, and a thin red line glows across the top of the screen, breathing, so it can be seen from a distance without anything else turning red */
+:root { --cl-red: #ff5a5f; }
+.lf-ex.is-cal.is-over .cl-ring circle { stroke: color-mix(in srgb, var(--cl-red) 30%, transparent); }
+.lf-ex.is-cal.is-over .cl-ring .cl-ring-f, .lf-ex.is-cal.is-over .cl-ring b { stroke: var(--cl-red); color: var(--cl-red); }
+.lf-ex.is-cal.is-over .cl-ch, .lf-ex.is-cal.is-over .cl-ch svg { color: var(--cl-red); stroke: var(--cl-red); }
+.cl-go { display: none; align-items: center; margin-left: 8px; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--cl-red) 16%, transparent); color: var(--cl-red); font-size: 12px; font-weight: 700; line-height: 1.2; flex: none; }
+.lf-ex.is-cal.is-over .cl-go { display: inline-flex; }
+.cl-glow { position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none; z-index: 30; opacity: 0; background: var(--cl-red); box-shadow: 0 0 12px color-mix(in srgb, var(--cl-red) 80%, transparent); transition: opacity .3s ease; }
+.lf-sheet.is-over .cl-glow { opacity: 1; animation: cl-glow-pulse 1.6s ease-in-out infinite; }
+@keyframes cl-glow-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lf-sheet.is-over .cl-glow { animation: none; } }
+/* where a move is at: four steps and the next rung */
+.cl-path-s { margin: -4px 0 12px; color: var(--dim); font-size: 14px; }
+.cl-steps { border-top: 1px solid var(--line); }
+.cl-st { display: flex; align-items: center; gap: 13px; min-height: 56px; border-bottom: 1px solid var(--line); }
+.cl-st > i { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--quiet); }
+.cl-st > i svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cl-st.is-done > i { background: var(--cal); color: var(--on-cal); }
+.cl-st.is-now > i { background: none; box-shadow: inset 0 0 0 2px var(--cal); color: var(--cal); }
+.cl-st b { display: block; font-size: 15px; } .cl-st span { font-size: 13px; color: var(--dim); }
+.cl-st small { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--cal); }
+.cl-nx { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--cal) 10%, transparent); }
+.cl-nx b { display: block; font-size: 15px; } .cl-nx span { font-size: 13px; color: var(--dim); }
+.cl-stay { background: none; color: var(--dim); }
+/* the plan's two questions */
+.cl-q { margin-top: 18px; } .cl-q .lf-flab { display: block; margin-bottom: 8px; }
+.cl-rows { border-radius: 16px; background: var(--card2); overflow: hidden; }
+.cl-rows button { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 56px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 15.5px; font-weight: 600; text-align: left; cursor: pointer; }
+.cl-rows button:last-child { border-bottom: 0; }
+.cl-rows small { display: block; font-size: 12.5px; color: var(--dim); font-weight: 500; margin-top: 2px; }
+.cl-rows svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--dim); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cl-rows button > i { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--quiet); flex: none; position: relative; }
+.cl-rows button[aria-checked="true"] > i { box-shadow: none; background: var(--cal); }
+.cl-rows button[aria-checked="true"] > i::after { content: ''; position: absolute; left: 8px; top: 4px; width: 5px; height: 10px; border: solid var(--on-cal); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
+.cl-seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--card2); }
+.cl-seg button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--dim); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.cl-seg button[aria-checked="true"] { background: var(--ink); color: var(--bg); }
 .lf-ex.is-fold > :not(.lf-ex-hd):not(.lf-ex-sum) { display: none; }
 /* the three dots open this */
 .lf-xmenu.is-out { animation: lf-xout .17s ease forwards; pointer-events: none; }
@@ -1581,6 +1653,8 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 /* THE WORKOUT PAGE IS FLAT: the sheet and its cards were glass, so the accent haze from the page behind showed through them and everything read muddier than it is. Solid page, solid cards, round ticks, the add-exercise row as quiet text. */
 .lf-sheet.lf-session { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .lf-sheet.lf-session .lf-ex, .lf-sheet.lf-session .lf-cdc { background: var(--card) !important; box-shadow: none !important; }
+/* the calisthenics list is one surface: its rows are not cards */
+.lf-sheet.lf-session #lfExList.is-cal .lf-ex.is-cal { background: none !important; }
 .lf-sheet.lf-session .lf-ex .lf-set:not(.is-done) input { background: color-mix(in srgb, var(--bg) 55%, transparent); }
 .lf-session .lf-ex-hd button.lf-ex-n { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
 .lf-session .lf-set input { font-weight: 600; }
@@ -3431,8 +3505,21 @@ var EXERCISES = [
   ['dbseatcurl', 'Seated dumbbell curls', 'Biceps'], ['dbskull', 'Dumbbell skull crushers', 'Triceps'], ['dbwrist', 'Dumbbell wrist curls', 'Biceps'],
   ['dbsuper', 'Dumbbell thrusters', 'Quads', 1], ['dbclean', 'Dumbbell clean and press', 'Shoulders', 1], ['dbsnatch', 'Dumbbell snatch', 'Shoulders', 1],
   ['dbcarry', 'Dumbbell farmer carry', 'Core', 1], ['dbsldb', 'Single-leg dumbbell hip thrusts', 'Glutes', 1], ['dbcalfsl', 'Single-leg dumbbell calf raises', 'Calves'],
-  ['dbtrapraise', 'Dumbbell prone trap raises', 'Back'], ['dbcrunch', 'Weighted crunches', 'Abs'], ['dbdeadlift', 'Dumbbell deadlifts', 'Hamstrings', 1]
+  ['dbtrapraise', 'Dumbbell prone trap raises', 'Back'], ['dbcrunch', 'Weighted crunches', 'Abs'], ['dbdeadlift', 'Dumbbell deadlifts', 'Hamstrings', 1],
+  /* CALISTHENICS: the rungs of the bodyweight ladders that were not already here */
+  ['kneepush', 'Knee push-ups', 'Chest', 0, 'bw'], ['archpush', 'Archer push-ups', 'Chest', 0, 'bw'], ['oapush', 'One-arm push-ups', 'Chest', 0, 'bw'],
+  ['negpull', 'Negative pull-ups', 'Back', 1, 'bw'], ['archpull', 'Archer pull-ups', 'Back', 1, 'bw'], ['invrowft', 'Feet-raised inverted rows', 'Back', 0, 'bw'], ['archrow', 'Archer inverted rows', 'Back', 0, 'bw'],
+  ['sbdip', 'Straight-bar dips', 'Chest', 1, 'bw'], ['elpike', 'Elevated pike push-ups', 'Shoulders', 0, 'bw'], ['wallhspu', 'Wall handstand push-ups', 'Shoulders', 1, 'bw'],
+  ['bwsquat', 'Bodyweight squats', 'Quads', 0, 'bw'], ['splitsq', 'Split squats', 'Quads', 0, 'bw'], ['bulgbw', 'Bodyweight Bulgarian split squats', 'Glutes', 0, 'bw'], ['shrimp', 'Shrimp squats', 'Quads', 0, 'bw'], ['pistol', 'Pistol squats', 'Quads', 0, 'bw'],
+  ['bwbridge', 'Glute bridges', 'Glutes', 0, 'bw'], ['slbridge', 'Single-leg glute bridges', 'Glutes', 0, 'bw'], ['calfbw', 'Bodyweight calf raises', 'Calves', 0, 'bw'], ['t2b', 'Toes to bar', 'Abs', 0, 'bw']
 ].map(function (a) { return { id: a[0], n: a[1], m: a[2], c: a[3] ? 1 : 0, t: a[4] || 'w' }; });
+/* THE CALISTHENICS LADDERS, here beside the moves they are made of because the saved state is cleaned against them as the app starts; the rest of calisthenics lives with the training plans */
+var CAL_LAD = {
+  push: ['kneepush', 'pushup', 'diampush', 'decpush', 'archpush', 'oapush'], pull: ['negpull', 'pullupbw', 'wgpull', 'archpull'], row: ['invrow', 'invrowft', 'archrow'],
+  dip: ['bnchdip', 'dips', 'sbdip'], pike: ['pikepush', 'elpike', 'wallhspu'], squat: ['bwsquat', 'splitsq', 'bulgbw', 'shrimp', 'pistol'],
+  hinge: ['bwbridge', 'slbridge', 'nordic'], calf: ['calfbw', 'slcalf'], core: ['hkr', 'hlr', 't2b']
+};
+var CAL_FAM = {}; Object.keys(CAL_LAD).forEach(function (f) { CAL_LAD[f].forEach(function (id) { CAL_FAM[id] = f; }); });
 
 /* PUSH, PULL, LEGS — and Core for what is neither. Worked out from the
    muscle, with the three rear-delt movements named: they are a
@@ -3856,7 +3943,7 @@ function lfRec(id) {
   var rr = (e && ISO_REPS[e.m]) || [10, 15];
   return { sets: 3, lo: rr[0], hi: rr[1], rir: hard ? '0 RIR' : '0–1 RIR', rlo: hard ? 120 : 60, rhi: hard ? 180 : 120, kind: 'Isolation' };
 }
-function lfRestOf(id) { var c = lfRec(id); return { lo: c.rlo, hi: c.rhi, rir: c.rir }; }
+function lfRestOf(id) { if (typeof act !== 'undefined' && act && act.cal) { var cr = calRest(id); if (cr) return cr; } var c = lfRec(id); return { lo: c.rlo, hi: c.rhi, rir: c.rir }; }
 function lfRecTxt(id) { var c = lfRec(id); return c.sets + ' × ' + c.lo + '–' + c.hi + ' · ' + c.rir; }
 /* A name that says what the movement is: used only to guess the type of
    an exercise you add, which you can change. */
@@ -3963,6 +4050,7 @@ function lfClean(o) {
   /* the cycle question has been asked on this phone */
   if (o.cyAsk) d.cyAsk = 1;
   if (o.cyQ) d.cyQ = o.cyQ === 2 ? 2 : 1;
+  var cst = calCleanState(o.cal); if (cst) d.cal = cst;
   /* SINGLE SIDE, per exercise, only where it was set by hand: anything else follows the name */
   if (o.uni && typeof o.uni === 'object') { var un = {}; Object.keys(o.uni).slice(0, 500).forEach(function (k) { if (typeof k === 'string' && k.length < 40) un[k] = o.uni[k] ? 1 : 0; }); if (Object.keys(un).length) d.uni = un; }
   if (typeof o.ak === 'string' && /^[a-z]{2,10}$/.test(o.ak)) d.ak = o.ak;
@@ -4134,6 +4222,7 @@ function lfCleanWo(w) {
   }).filter(function (e) { return e.sets.length; }) : [];
   var o2 = { id: typeof w.id === 'string' ? w.id : lfId(), d: w.d, s: +w.s || 0, e: +w.e || 0, n: typeof w.n === 'string' ? w.n.slice(0, 40) : 'Workout', rt: typeof w.rt === 'string' ? w.rt : null, x: x, cd: lfCleanCd(w.cd) };
   var ac = lfCleanAc(w.ac); if (ac) o2.ac = ac;
+  if (w.cal === 'park' || w.cal === 'gym') o2.cal = w.cal;
   return o2;
 }
 /* A CLASS IS LOGGED, NOT TRACKED: Pilates, HIIT, yoga and the rest are a kind and how long, with no sets and no weights. It is a workout like any other for the week's goal and the streak. */
@@ -5671,7 +5760,7 @@ function lfTodayCard() {
 function lfEstMin(rt, n) {
   if (rt && rt.tg) {
     var own = S.wo.filter(function (x) { return x.rt === rt.id && x.e - x.s >= 5 * 60000; });
-    if (!own.length) return Math.round(rt.ex.reduce(function (a, id) { var r = lfRestOf(id); return a + ((rt.tg[id] || [3])[0]) * ((r.lo + r.hi) / 2 + 40); }, 0) / 60);
+    if (!own.length) return Math.round(rt.ex.reduce(function (a, id) { var r = calOf(rt) && calRest(id) || lfRestOf(id); return a + ((rt.tg[id] || [3])[0]) * ((r.lo + r.hi) / 2 + 40); }, 0) / 60);
   }
   if (rt) {
     var w = S.wo.filter(function (x) { return x.rt === rt.id && x.e - x.s >= 5 * 60000; });
@@ -6192,21 +6281,24 @@ function lfStart(rt) {
   if (nToday && !lfAgainOk) { lfToast('You trained today'); return; }
   lfAgainOk = 0; lfCurExId = ''; lfOpenEx = ''; lfKeep = []; lfShut = []; lfSsPend = null;
   act = { id: lfId(), s: Date.now(), n: rt ? rt.n : 'Workout', rt: rt ? rt.id : null, rest: 0, x: [] };
+  var calW = calOf(rt); if (calW) act.cal = calW;
   var swm = rt && S.sw && S.sw[rt.id] || {};
   (rt ? rt.ex : []).forEach(function (id0) {
     /* the program's slot keeps its target; whatever stands in for it is what you do */
     var id = swm[id0] && exById(swm[id0]) ? swm[id0] : id0;
+    /* on a calisthenics day the slot is a ladder, and what you do is the rung you are on */
+    if (calW && CAL_FAM[id0]) id = CAL_LAD[CAL_FAM[id0]][calLv(CAL_FAM[id0])];
     if (!exById(id)) return;
     var tg = rt.tg && rt.tg[id0];
     /* SETS BEFORE WEIGHT: when every set of an exercise reached the top of its range last time, the next session adds ONE set at the same weight first (never more than one over the plan); the session after that, with the extra set at the top as well, is the one that adds weight */
     var xs = 0;
-    if (tg && id === id0 && tg[3] !== 'rounds' && tg[2] > 0) {
+    if (tg && id === id0 && !calW && tg[3] !== 'rounds' && tg[2] > 0) {
       var lp = lastFor(id);
       if (lp && lp.length && lp.length <= tg[0] && lp.every(function (q) { return q && q.r >= tg[2]; }) && !lfStalled(id, tg[2])) { tg = [tg[0] + 1, tg[1], tg[2]].concat(tg[3] ? [tg[3]] : []); xs = 1; }
     }
     lfAddEx(id, tg);
     if (xs) act.x[act.x.length - 1].xs = 1;
-    if (id !== id0) act.x[act.x.length - 1].from = id0;
+    if (id !== id0 && !calW) act.x[act.x.length - 1].from = id0;
   });
   /* the day's superset groups, from the plan: those exercises are linked from the start */
   (rt && rt.ss || []).forEach(function (g, gi) { var mem = act.x.filter(function (q) { return g.indexOf(q.from || q.id) >= 0; }); if (mem.length > 1) mem.forEach(function (q) { q.ss = 'p' + gi; }); });
@@ -6656,6 +6748,7 @@ function lfTick() {
     if (lfLockLive && (ready || !act.rest)) lfLockStop();
     if (lfWRest && (ready || !act.rest)) lfWidgetRestEnd();
   }
+  if (act.cal) calRestTick();
   var l = $('#lfLive em'); if (l) l.textContent = fmtClock(Date.now() - act.s);
   /* the bar for getting back into the workout has no business under the
      workout itself: the session sheet is glass, so it showed through it */
@@ -7077,6 +7170,7 @@ function lfPaintSession() {
 }
 function lfPaintSessionNow() {
   var list = $('#lfExList'); if (!list) return;
+  var shC = list.closest('.lf-sheet'); if (shC) shC.classList.toggle('is-cal', !!act.cal); list.classList.toggle('is-cal', !!act.cal); list.classList.toggle('is-park', act.cal === 'park');
   lfTgWatch();
   /* THE LIST IS REBUILT, AND A REBUILT LIST HAS NO HEIGHT FOR A MOMENT, so the
      scroll fell to the top and everything after it started from there: every
@@ -7099,7 +7193,7 @@ function lfPaintSessionNow() {
     if (e.ss && lfSsGroup(e).length > 1) { if (!ssSeen[e.ss]) { ssSeen[e.ss] = 1; list.appendChild(lfSsCard(lfSsGroup(e), openG)); } return; }
     var ei = act.x.indexOf(e);
     var prev = lastFor(e.id) || (lfCarry(e.id) || {}).sets || [];
-    var aim = lfAim(e);
+    var aim = act.cal ? calAim(e) : lfAim(e);
     var card = el('<div class="lf-ex"><div class="lf-ex-hd"><button type="button" class="lf-ex-n"></button><span class="lf-ex-dots" aria-hidden="true"></span><button type="button" class="lf-more" aria-haspopup="menu">' + LF_MORE + '</button></div><div class="lf-ex-sum"></div><div class="lf-tg"></div><button type="button" class="lf-aim"></button></div>');
     card.dataset.ex = e.id;
     /* ONE MENU instead of four icons: swap, superset, move and remove all live behind the three dots */
@@ -7142,6 +7236,7 @@ function lfPaintSessionNow() {
       e.sets.forEach(function (q, qi) { if (q.ok || (q.w !== '' && q.w != null) || (q.r !== '' && q.r != null)) return; var fl = aim.fill || aim.sets, g2 = fl[Math.min(qi, fl.length - 1)]; q.w = g2.w; q.r = g2.r; });
       buzz(8); lfSaveAct(); lfPaintSession();
     });
+    if (act.cal) calCard(card, e, aim);
     $('.lf-ex-n', card).addEventListener('click', function () { if (card.classList.contains('is-fold')) lfOpenAt(e); else lfFoldAt(e); });
     card.addEventListener('click', function (ev) { if (card.classList.contains('is-fold') && !ev.target.closest('.lf-more')) lfOpenAt(e); });
     /* WARM-UP ROWS, marked W: the same row, ticked the same way, but no
@@ -7173,7 +7268,7 @@ function lfPaintSessionNow() {
       row.classList.toggle('is-done', !!s.ok);
       if (s.ok && lfPopAt === ei + ':' + si) { row.classList.add('is-pop'); lfPopAt = ''; }
       $('.lf-sn', row).textContent = si + 1;
-      $('.lf-prev', row).textContent = p ? fmtWS(p.w) + '×' + lfRepTxt(p) : '—';
+      $('.lf-prev', row).textContent = p ? (act.cal === 'park' ? lfRepTxt(p) : fmtWS(p.w) + '×' + lfRepTxt(p)) : '—';
       var wi = $$('input', row)[0], ri = $$('input', row)[1];
       /* SINGLE SIDE: the reps box is the left and the right side by side, in the space one box takes */
       var uni = lfUni(e.id), li = null, rr = null;
@@ -7544,6 +7639,7 @@ function lfFinish(endAt, auto) {
   var prs = [];
   act.x.forEach(function (e) { if (e.sets.some(function (s) { return s.ok && s.pr; })) prs.push(e.n); });
   var w = { id: act.id, d: ymd(new Date(act.s)), s: act.s, e: Math.max(act.s, endAt), n: act.n || 'Workout', rt: act.rt, x: x, cd: cd };
+  if (act.cal) { w.cal = act.cal; calAdvance(act.x); }
   var skBefore = lfXmEarnKeys();
   S.wo.push(w); lfSave(); lfHealthSave(w);
   lfXmFresh = lfXmEarnKeys().filter(function (k) { return skBefore.indexOf(k) < 0; });
@@ -9351,6 +9447,139 @@ var PL_ART = {
   sd: function () { var cs = ['#e5484d', '#f2a030', '#f2d230', '#4fc27a', '#2f9fe0', '#7a5cf0', '#e85aa0'], o = ''; cs.forEach(function (c, i) { var h = 30 + ((i * 37) % 5) * 10; o += '<rect x="' + (31 + i * 22) + '" y="' + (150 - h) + '" width="14" height="' + h + '" rx="7" fill="' + c + '"/>'; }); return plScene('#1c2030', '#0a0c14', '#262c42', '#f2d230', o, 166); },
   dl: function () { var d = ''; for (var i = 0; i < 7; i++) { var a = i / 7 * Math.PI * 2 - Math.PI / 2; d += '<circle cx="' + (100 + Math.cos(a) * 54) + '" cy="' + (122 + Math.sin(a) * 54) + '" r="' + (i === 0 ? 10 : 7.5) + '" fill="' + (i === 0 ? '#e8582a' : '#f2efe4') + '"/>'; } return plScene('#faf6ea', '#e6dec8', '#f0e8d2', '#e8582a', '<circle cx="100" cy="122" r="54" fill="none" stroke="#e8582a" stroke-width="9" opacity=".25"/>' + d + '<circle cx="100" cy="122" r="22" fill="#e8582a"/>', 196); }
 };
+/* ═══ CALISTHENICS ═══
+   One plan with a choice in it: at the PARK there is nothing to add, so a move gets harder by being done differently; at the GYM a belt adds weight as well. Each kind of move is a LADDER of harder versions, and inside a level there are FOUR STEPS, in order: more reps, slower on the way down, a pause at the hardest point, less rest. A step is done when every set reaches the top of the range while doing it; after the fourth the next rung is offered, never taken for you. */
+/* FOUR SETS OF FIVE MOVES A DAY: twenty sets at a minute and a half's rest and about forty seconds a set is the forty-five minutes this plan is for */
+var CAL_TG = { push: [4, 10, 20], pull: [4, 5, 10], row: [4, 8, 15], dip: [4, 6, 12], pike: [4, 6, 12], squat: [4, 10, 20], hinge: [4, 8, 15], calf: [4, 12, 20], core: [4, 8, 15] };
+var CAL_DAYS = {
+  3: [['Full body A', 'Pull-ups, push-ups, legs, shoulders', ['pull', 'push', 'squat', 'pike', 'core']], ['Full body B', 'Dips, rows, hinge, calves', ['dip', 'row', 'hinge', 'calf', 'core']], ['Full body C', 'Pull-ups, dips, legs, push-ups', ['pull', 'dip', 'squat', 'push', 'core']]],
+  4: [['Push', 'Dips, push-ups, shoulders', ['dip', 'push', 'pike', 'squat', 'core']], ['Pull', 'Pull-ups, rows, hinge', ['pull', 'row', 'hinge', 'calf', 'core']], ['Legs', 'Squats, hinge, calves', ['squat', 'hinge', 'calf', 'push', 'core']], ['Full body', 'Pull-ups, dips, legs, rows', ['pull', 'dip', 'squat', 'row', 'core']]],
+  5: [['Push', 'Dips, push-ups, shoulders', ['dip', 'push', 'pike', 'calf', 'core']], ['Pull', 'Pull-ups, rows, hinge', ['pull', 'row', 'hinge', 'calf', 'core']], ['Legs', 'Squats, hinge, calves', ['squat', 'hinge', 'calf', 'push', 'core']], ['Upper', 'Pull-ups, dips, push-ups, rows', ['pull', 'dip', 'push', 'row', 'pike']], ['Lower', 'Squats, hinge, calves, core', ['squat', 'hinge', 'calf', 'core', 'row']]]
+};
+var CAL_STEPS = [['More reps', 'up'], ['Slower', 'slow'], ['Pause', 'pause'], ['Less rest', 'rest']];
+var CAL_IC = { up: '<path d="M12 19V5M6 11l6-6 6 6"/>', slow: '<path d="M12 5v14M6 13l6 6 6-6"/>', pause: '<path d="M9 5v14M15 5v14"/>', rest: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>', tick: '<path d="M5 12l5 5 9-10"/>' };
+function calIc(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + CAL_IC[k] + '</svg>'; }
+function calDays(n) { return CAL_DAYS[n].map(function (d) { return [d[0], d[1], d[2].map(function (f) { return [CAL_LAD[f][0]].concat(CAL_TG[f]); })]; }); }
+PLANS.push({ id: 'cal', n: 'Calisthenics', lv: 'All levels', g: 'Bodyweight', sp: 'Park or gym', art: 'cal', cal: 1,
+  desc: 'Your bodyweight, at the park or the gym. Pull-ups, dips, push-ups and legs, made harder every week.',
+  tip: 'Hit the top of the range on every set and it moves you on: more reps, then slower, then a pause, then less rest, then the harder version.',
+  days: calDays(4) });
+PL_ART.cal = function () { return plScene('#1fae7a', '#0b5a3e', '#2bc48c', '#f4ffd6', '<g transform="translate(3 5)" stroke="#0a4a33" stroke-width="13" stroke-linecap="round" fill="none"><path d="M46 200V78M154 200V78M40 78h120"/></g><g stroke="#f4ffd6" stroke-width="13" stroke-linecap="round" fill="none"><path d="M46 200V78M154 200V78M40 78h120"/></g><circle cx="100" cy="104" r="11" fill="#ffd24a"/><g stroke="#ffd24a" stroke-width="9" stroke-linecap="round" fill="none"><path d="M84 80l8 18M116 80l-8 18M100 116v34M100 150l-9 26M100 150l9 26"/></g>', 202); };
+/* where a calisthenics day is done: the program it belongs to says so */
+function calOf(rt) {
+  if (!rt || typeof rt.id !== 'string') return '';
+  var pid = rt.id.split('-')[0], pg = (S.pg || []).filter(function (q) { return q.id === pid; })[0];
+  return pg && pg.pl === 'calpark' ? 'park' : pg && pg.pl === 'calgym' ? 'gym' : '';
+}
+function calState() { if (!S.cal) S.cal = { lv: {}, st: {} }; return S.cal; }
+function calLv(f) { var c = S.cal && S.cal.lv && S.cal.lv[f]; return Math.min(CAL_LAD[f].length - 1, Math.max(0, c || 0)); }
+function calSt(f) { var c = S.cal && S.cal.st && S.cal.st[f]; return Math.min(4, Math.max(0, c || 0)); }
+function calCleanState(o) {
+  if (!o || typeof o !== 'object') return null;
+  var d = { lv: {}, st: {} }, any = 0;
+  Object.keys(CAL_LAD).forEach(function (f) {
+    var l = Math.round(+(o.lv || {})[f]), t = Math.round(+(o.st || {})[f]);
+    if (l > 0) { d.lv[f] = Math.min(CAL_LAD[f].length - 1, l); any = 1; }
+    if (t > 0) { d.st[f] = Math.min(4, t); any = 1; }
+  });
+  return any ? d : null;
+}
+/* the rest for a move: a minute and a half, a minute once the step is less rest */
+function calRest(id) { var f = CAL_FAM[id]; if (!f) return null; var t = calSt(f) >= 3 ? 60 : 90; return { lo: t, hi: t, rir: '' }; }
+/* today's one way to make it harder, and what to aim for */
+function calAim(e) {
+  var f = CAL_FAM[e.id], k = f ? calSt(f) : 0, tg = e.tg || (f ? CAL_TG[f] : [3, 8, 12]), last = lastFor(e.id) || [];
+  var best = last.reduce(function (a, q) { return Math.max(a, q.r || 0); }, 0);
+  var r = k === 0 ? Math.min(tg[2], best ? best + 1 : tg[1]) : tg[2];
+  var sets = []; for (var i = 0; i < tg[0]; i++) sets.push({ w: 0, r: r });
+  var nx = f && calLv(f) < CAL_LAD[f].length - 1 ? CAL_LAD[f][calLv(f) + 1] : '';
+  var notes = [['up', 'More reps', 'aim for ' + r + ' today', 'More reps: aim for ' + r + ' today'], ['slow', 'Slower', '3 s down', 'Slower: take 3 seconds on the way down'], ['pause', 'Pause', '2 s hold', 'Pause: hold 2 s at the hardest point'], ['rest', 'Less rest', '60 s', 'Less rest: 60 s between sets']];
+  if (k >= 4) return { k: 4, ic: 'up', short: nx ? 'Ready for ' + exName(nx).toLowerCase() : 'Top of the ladder', note: nx ? 'All four steps done. Ready for ' + exName(nx).toLowerCase() + '?' : 'Top of the ladder. Keep it going.', sets: sets, ready: !!nx, tg: tg };
+  var n = notes[k];
+  return { k: k, ic: n[0], short: n[1] + ' · ' + n[2], note: n[3], sets: sets, tg: tg };
+}
+/* after a calisthenics session: a move whose every set reached the top of its range has done today's step */
+function calAdvance(xs) {
+  xs.forEach(function (e) {
+    var f = CAL_FAM[e.id]; if (!f || CAL_LAD[f][calLv(f)] !== e.id) return;
+    var hi = (e.tg || CAL_TG[f])[2], done = e.sets.filter(function (q) { return q.ok; });
+    if (!done.length || done.length < e.sets.length || !done.every(function (q) { return (+q.r || 0) >= hi; })) return;
+    var c = calState(); c.st[f] = Math.min(4, calSt(f) + 1);
+  });
+}
+/* MOVE UP: the next rung, its steps from the start; an exercise in today's workout with nothing ticked becomes it there and then */
+function calMoveUp(f) {
+  var l = calLv(f); if (l >= CAL_LAD[f].length - 1) return;
+  var c = calState(); c.lv[f] = l + 1; c.st[f] = 0;
+  var to = CAL_LAD[f][l + 1];
+  if (act) act.x.forEach(function (e) { if (CAL_FAM[e.id] === f && !e.sets.some(function (q) { return q.ok; })) { e.id = to; e.n = exName(to); } });
+  lfSave(); if (act) { lfSaveAct(); lfPaintSession(); }
+  lfToast('Moved up to ' + exName(to).toLowerCase());
+}
+/* WHERE A MOVE IS AT: the four steps of this level in order, and the next rung */
+function calPathSheet(f) {
+  var l = calLv(f), k = calSt(f), id = CAL_LAD[f][l], nx = CAL_LAD[f][l + 1];
+  var b = el('<div class="cl-path"><p class="cl-path-s">Same move, four steps harder, then the next one.</p><div class="cl-steps"></div></div>');
+  CAL_STEPS.forEach(function (x, i) {
+    var r = el('<div class="cl-st' + (i < k ? ' is-done' : i === k ? ' is-now' : '') + '"><i>' + calIc(i < k ? 'tick' : x[1]) + '</i><div><b></b><span></span></div><small></small></div>');
+    $('b', r).textContent = x[0]; $('span', r).textContent = ['Top of the range on every set', '3 seconds on the way down', '2 s hold at the hardest point', '90 s down to 60 s'][i];
+    $('small', r).textContent = i === k ? 'Now' : ''; $('.cl-steps', b).appendChild(r);
+  });
+  var foot = [];
+  if (!nx) b.appendChild(el('<div class="cl-nx is-top"><b>Top of the ladder</b><span>Keep the four steps going</span></div>'));
+  else if (k >= 4) {
+    var go = el('<button type="button" class="lf-btn is-ink is-full" id="clUp"></button>'), stay = el('<button type="button" class="lf-btn is-full cl-stay" id="clStay"></button>');
+    go.textContent = 'Move up to ' + exName(nx).toLowerCase(); stay.textContent = 'Stay on ' + exName(id).toLowerCase(); foot = [go, stay];
+  } else { var n = el('<div class="cl-nx"><div><b></b><span></span></div></div>'); $('b', n).textContent = 'Next level: ' + exName(nx); $('span', n).textContent = 'Unlocks after ' + CAL_STEPS[3][0].toLowerCase(); b.appendChild(n); }
+  var sh = lfSheet({ title: exName(id) + ' · level ' + (l + 1) + ' of ' + CAL_LAD[f].length, body: b, foot: foot, cls: 'cl-sheet' });
+  if (foot.length) { foot[0].addEventListener('click', function () { sh.close(); calMoveUp(f); }); foot[1].addEventListener('click', function () { sh.close(); }); }
+  return sh;
+}
+/* THE CARD, CALISTHENICS STYLE: a level circle, today's one step under the name, and the step as a pill inside when it is open */
+function calCard(card, e, aim) {
+  var f = CAL_FAM[e.id]; card.classList.add('is-cal');
+  var dd = (card.getAttribute('data-done') || '').split('/'); if (dd.length === 2 && dd[0] === dd[1] && +dd[1] > 0) card.classList.add('is-alldone');
+  var a0 = $('.lf-aim', card); if (a0) a0.remove();
+  var tgEl = $('.lf-tg', card), hd = $('.lf-ex-hd', card), nm = $('.lf-ex-n', card);
+  if (f) {
+    var lv = el('<button type="button" class="cl-lv"></button>'); lv.textContent = 'L' + (calLv(f) + 1);
+    lv.setAttribute('aria-label', e.n + ', level ' + (calLv(f) + 1) + ' of ' + CAL_LAD[f].length + '. Where it is at');
+    lv.addEventListener('click', function (ev) { ev.stopPropagation(); calPathSheet(f); });
+    hd.insertBefore(lv, nm);
+  }
+  /* WHILE THIS MOVE RESTS its circle is the countdown, the line under the name says so, and +15 s and Skip take the pill's place */
+  var resting = !!(f && act && act.rest && act.restEx === e.id && !card.classList.contains('is-alldone'));
+  tgEl.textContent = ''; tgEl.className = 'lf-tg cl-ch';
+  if (resting) {
+    var rt0 = lfRestOf(e.id), ring = el('<span class="cl-ring" id="clRest" role="timer"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle class="cl-ring-f" cx="20" cy="20" r="18"/></svg><b class="lf-num">0:00</b></span>');
+    var lvB = $('.cl-lv', card); if (lvB) lvB.parentNode.replaceChild(ring, lvB);
+    card.classList.add('is-rest');
+    var go = el('<span class="cl-go" aria-hidden="true">Go</span>'); nm.insertAdjacentElement('afterend', go);
+    tgEl.insertAdjacentHTML('beforeend', calIc('rest')); tgEl.appendChild(el('<span class="cl-ch-t"></span>')); tgEl.dataset.t = 'Resting · ' + lfRestTxt(rt0) + ' target'; $('.cl-ch-t', tgEl).textContent = tgEl.dataset.t;
+    var acts = el('<div class="cl-racts"><button type="button" class="cl-rt-b" id="clRestAdd">+15 s</button><button type="button" class="cl-rt-b" id="clRestSkip">Skip</button></div>');
+    $('#clRestAdd', acts).addEventListener('click', function (ev) { ev.stopPropagation(); if (!act || !act.rest) return; act.rest = Math.min(Date.now(), act.rest + 15000); act.rang = 0; lfSaveAct(); lfTick(); });
+    $('#clRestSkip', acts).addEventListener('click', function (ev) { ev.stopPropagation(); if (!act) return; act.rest = 0; act.rang = 0; lfSaveAct(); lfPaintSession(); lfTick(); });
+    tgEl.insertAdjacentElement('afterend', acts);
+    return;
+  }
+  tgEl.insertAdjacentHTML('beforeend', calIc(aim.ic)); tgEl.appendChild(document.createTextNode(aim.short + ' · ' + aim.tg[1] + (aim.tg[1] === aim.tg[2] ? '' : '–' + aim.tg[2]) + ' × ' + aim.tg[0]));
+  var pill = el('<button type="button" class="cl-pill"></button>'); pill.insertAdjacentHTML('beforeend', calIc(aim.ic)); pill.appendChild(document.createTextNode(aim.note));
+  if (aim.ready) { pill.classList.add('is-go'); pill.appendChild(el('<b>Try it</b>')); }
+  if (f) pill.addEventListener('click', function (ev) { ev.stopPropagation(); calPathSheet(f); }); else pill.disabled = true;
+  tgEl.insertAdjacentElement('afterend', pill);
+}
+/* THE REST IS THE CIRCLE: the ring empties as the rest runs, and when it is up the ring goes red, Go appears by the name and a thin red line glows across the top of the screen. The line lives in the workout sheet, so it goes when the workout does. */
+function calRestTick() {
+  var L = $('#lfExList'), sh = L && L.closest('.lf-sheet'), r = $('#clRest');
+  if (sh && !$('.cl-glow', sh)) sh.appendChild(el('<div class="cl-glow" aria-hidden="true"></div>'));
+  if (!r || !act || !act.rest) { if (sh) sh.classList.remove('is-over'); return; }
+  var rt = act.restEx ? lfRestOf(act.restEx) : null, gone = Date.now() - act.rest, left = rt ? rt.lo * 1000 - gone : 0, over = left <= 0;
+  $('b', r).textContent = over ? '0:00' : fmtClock(left + 999);
+  $('.cl-ring-f', r).style.strokeDashoffset = (rt ? Math.min(1, gone / (rt.lo * 1000)) * 113.1 : 0).toFixed(1);
+  r.setAttribute('aria-label', over ? 'Rest is up' : 'Resting, ' + fmtClock(left + 999) + ' left');
+  var card = r.closest('.lf-ex'); if (card) { card.classList.toggle('is-over', over); var ct = $('.cl-ch-t', card), ch = $('.cl-ch', card); if (ct && ch) ct.textContent = over ? 'Rest is up' : ch.dataset.t; }
+  if (sh) sh.classList.toggle('is-over', over);
+}
 function plArtEl(p, wide) { var s = el('<svg viewBox="' + (wide ? '0 -8 200 260' : '0 0 200 260') + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>'); s.innerHTML = PL_ART[p.art](); return s; }
 /* the weekly sets a plan gives each muscle: counted from its exercises */
 function plSets(p) { var t = {}; p.days.forEach(function (d) { d[2].forEach(function (e) { var x = exById(e[0]); if (x) t[x.m] = (t[x.m] || 0) + e[1]; }); }); return t; }
@@ -9386,7 +9615,8 @@ function plList(f) {
   var want = plWant(), fit = {}, emp = {};
   PLANS.forEach(function (p) { fit[p.id] = plFit(p); emp[p.id] = plEmp(p); });
   var base = PLANS.map(function (p, i) { return [p, i]; });
-  if (f === 'Push' || f === 'Pull' || f === 'Legs') base = base.filter(function (x) { return emp[x[0].id] === f; });
+  if (f === 'Push' || f === 'Pull' || f === 'Legs') base = base.filter(function (x) { return emp[x[0].id] === f && !x[0].cal; });
+  if (f === 'bw') base = base.filter(function (x) { return x[0].cal; });
   var grp = f === 'you' ? want : f;
   return base.sort(function (a, b) {
     if (f === 'you' && want) { var da = emp[a[0].id] === want ? 1 : 0, db = emp[b[0].id] === want ? 1 : 0; if (da !== db) return db - da; }
@@ -9404,10 +9634,10 @@ function lfPlansSheet() {
   function draw() {
     list = plList(PL_F); deck.textContent = '';
     list.forEach(function (p, i) {
-      var f = plFit(p), c = el('<div class="pl-card" role="group"><div class="pl-art"></div>' + (f !== null ? '<span class="pl-fit">Fits your targets <b></b></span>' : '') + '<div class="pl-tx"><h3></h3><p></p><div class="pl-chips"></div><button type="button" class="pl-go">Details</button></div></div>');
+      var f = p.cal ? null : plFit(p), c = el('<div class="pl-card" role="group"><div class="pl-art"></div>' + (f !== null ? '<span class="pl-fit">Fits your targets <b></b></span>' : '') + '<div class="pl-tx"><h3></h3><p></p><div class="pl-chips"></div><button type="button" class="pl-go">Details</button></div></div>');
       $('.pl-art', c).appendChild(plArtEl(p)); $('h3', c).textContent = p.n; $('p', c).textContent = p.desc;
       if (f !== null) $('.pl-fit b', c).textContent = f + '%';
-      [p.days.length + 'x / week', p.lv, p.g, p.sp].forEach(function (t) { var sp = el('<i></i>'); sp.textContent = t; $('.pl-chips', c).appendChild(sp); });
+      [p.cal ? '3–5x / week' : p.days.length + 'x / week', p.lv, p.g, p.sp].forEach(function (t) { var sp = el('<i></i>'); sp.textContent = t; $('.pl-chips', c).appendChild(sp); });
       c.setAttribute('aria-label', p.n + ', ' + p.days.length + ' days a week, ' + p.lv);
       $('.pl-go', c).addEventListener('click', function () { PL_AT = i; lfPlanPage(p); });
       deck.appendChild(c);
@@ -9415,7 +9645,7 @@ function lfPlansSheet() {
     $$('button', fl).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.f === PL_F ? 'true' : 'false'); });
     say();
   }
-  [['you', 'For you'], ['Push', 'Push'], ['Pull', 'Pull'], ['Legs', 'Legs'], ['all', 'All']].forEach(function (x) {
+  [['you', 'For you'], ['Push', 'Push'], ['Pull', 'Pull'], ['Legs', 'Legs'], ['bw', 'Bodyweight'], ['all', 'All']].forEach(function (x) {
     var bt = el('<button type="button"></button>'); bt.textContent = x[1]; bt.dataset.f = x[0];
     bt.addEventListener('click', function () { PL_F = x[0]; PL_AT = 0; draw(); deck.scrollLeft = 0; say(); }); fl.appendChild(bt);
   });
@@ -9425,13 +9655,24 @@ function lfPlansSheet() {
   setTimeout(function () { var c = deck.children[PL_AT]; if (c) deck.scrollLeft = c.offsetLeft - (deck.clientWidth - c.offsetWidth) / 2; say(); }, 30);
 }
 /* ONE PLAN: the poster, what it is, what to lift, how it fits your targets, then the week */
-function lfPlanPage(p) {
-  var f = plFit(p), got = plSets(p), dw = PL_DOW[p.days.length], b = el('<div class="pl-pg"></div>');
+function lfPlanPage(p, calW, calN) {
+  if (p.cal) { calW = calW || 'park'; calN = calN || 4; p = Object.assign({}, p, { days: calDays(calN) }); }
+  var f = p.cal ? null : plFit(p), got = plSets(p), dw = p.cal ? { 3: [1, 3, 5], 4: [1, 2, 4, 6], 5: [1, 2, 3, 5, 6] }[p.days.length] : PL_DOW[p.days.length], b = el('<div class="pl-pg"></div>');
   var hero = el('<div class="pl-hero"></div>'); hero.appendChild(plArtEl(p, 1)); b.appendChild(hero);
   var h = el('<h2 class="pl-h"></h2>'); h.textContent = p.n; b.appendChild(h);
-  var meta = el('<div class="pl-meta"></div>'); [p.days.length + 'x week', plMins(p) + ' min', p.lv, p.g].forEach(function (t, i) { if (i) meta.appendChild(el('<em>·</em>')); var s = el('<span></span>'); s.textContent = t; meta.appendChild(s); }); b.appendChild(meta);
+  var meta = el('<div class="pl-meta"></div>'); [p.days.length + 'x week', (p.cal ? Math.round(p.days[0][2].reduce(function (a, e) { return a + e[1] * 130; }, 0) / 300) * 5 : plMins(p)) + ' min', p.lv, p.g].forEach(function (t, i) { if (i) meta.appendChild(el('<em>·</em>')); var s = el('<span></span>'); s.textContent = t; meta.appendChild(s); }); b.appendChild(meta);
   var ds = el('<p class="pl-ds"></p>'); ds.textContent = p.desc; b.appendChild(ds);
-  var tip = el('<div class="pl-tip"><h4><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg>Weight recommendation</h4><p></p></div>'); $('p', tip).textContent = p.tip; b.appendChild(tip);
+  var tip = el('<div class="pl-tip"><h4><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg>' + (p.cal ? 'How it gets harder' : 'Weight recommendation') + '</h4><p></p></div>'); $('p', tip).textContent = p.tip; b.appendChild(tip);
+  /* CALISTHENICS ASKS TWO THINGS: where, as two rows, and how many days, as three. Either one draws the page again. */
+  if (p.cal) {
+    var wq = el('<div class="cl-q"><span class="lf-flab">Where do you train?</span><div class="cl-rows" role="radiogroup" aria-label="Where do you train">'
+      + '<button type="button" role="radio" data-w="park"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 7h-3l4 6H6l4-6H7zM12 16v5"/></svg><span>Park<small>Bars, a bench and the ground</small></span><i></i></button>'
+      + '<button type="button" role="radio" data-w="gym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg><span>Gym<small>Adds a belt for extra weight</small></span><i></i></button></div></div>');
+    $$('[data-w]', wq).forEach(function (x) { x.setAttribute('aria-checked', x.dataset.w === calW ? 'true' : 'false'); x.addEventListener('click', function () { if (x.dataset.w !== calW) { s.close(true); lfPlanPage(PLANS.filter(function (q) { return q.cal; })[0], x.dataset.w, calN); } }); });
+    var dq = el('<div class="cl-q"><span class="lf-flab">Days a week</span><div class="cl-seg" role="radiogroup" aria-label="Days a week"></div></div>');
+    [3, 4, 5].forEach(function (n) { var x = el('<button type="button" role="radio"></button>'); x.textContent = n; x.setAttribute('aria-checked', n === calN ? 'true' : 'false'); x.addEventListener('click', function () { if (n !== calN) { s.close(true); lfPlanPage(PLANS.filter(function (q) { return q.cal; })[0], calW, n); } }); $('.cl-seg', dq).appendChild(x); });
+    b.appendChild(wq); b.appendChild(dq);
+  }
   var ts = lfTargets().filter(function (t) { return t[2] > 0 || t[1] > 0; }).slice(0, 9);
   if (ts.length && f !== null) {
     var fx = el('<div class="pl-fx"><span class="lf-flab"></span><div class="pl-rows"></div><p class="pl-nt"></p></div>'); $('.lf-flab', fx).textContent = 'Matches your targets · ' + f + '%';
@@ -9457,9 +9698,11 @@ function lfPlanPage(p) {
   b.appendChild(wk);
   var go = el('<button type="button" class="lf-btn is-ink is-full" id="plUse">Use this plan</button>'), mt = el('<button type="button" class="lf-btn is-full" id="plUseT">Use and set targets</button>');
   var head = el('<div class="pl-hd"></div>'); head.appendChild(plBackBtn(function () { lfPlansSheet(); }));
-  var s = lfSheet({ title: '', head: head, body: b, foot: [go, mt], full: true, key: 'plans', cls: 'pl-sheet' });
-  go.addEventListener('click', function () { s.close(true); lfProgAdd(plPack(p), p.n, { goal: p.days.length, plan: p.id }); });
-  mt.addEventListener('click', function () { s.close(true); lfProgAdd(plPack(p), p.n, { goal: p.days.length, focus: true, plan: p.id }); });
+  var s = lfSheet({ title: '', head: head, body: b, foot: p.cal ? [go] : [go, mt], full: true, key: 'plans', cls: 'pl-sheet' });
+  var pk = function () { return p.cal ? { n: p.n, c: [], d: p.days.map(function (d, i) { return { w: dw[i], n: d[0], sp: d[1], x: d[2].map(function (e) { return e.slice(); }) }; }) } : plPack(p); }, plId = p.cal ? 'cal' + calW : p.id;
+  if (p.cal) { go.textContent = 'Use this plan'; mt.remove(); }
+  go.addEventListener('click', function () { s.close(true); lfProgAdd(pk(), p.n, { goal: p.days.length, plan: plId }); });
+  mt.addEventListener('click', function () { s.close(true); lfProgAdd(pk(), p.n, { goal: p.days.length, focus: true, plan: plId }); });
 }
 /* opt: { goal } sets the weekly goal to the plan's days; { focus } sets the weekly targets from the plan. Undo puts both back. */
 /* WHAT A SPLIT WOULD CHANGE IN YOUR WEEKLY TARGETS, as lines you can read: "Chest 16 → 12". A split carries its own sets (the 4 in 4x8), so the sets it asks of each muscle in a week can be worked out from it; where your targets say something else the two are out of step, and this is the difference. */
