@@ -1,6 +1,15 @@
 # Fuel App Store listing (copy these into App Store Connect)
 
 Fuel is its own App Store app with its own bundle ID, not part of Lift's.
+
+> **Friends is hidden in the app for now** (`FR_HIDE` in `fuel2/index.html`).
+> While it is, submit with: User-Generated Content **No** in the age rating
+> (the rest of the questionnaire as below); no Friends lines in the
+> description (already taken out below); on App Privacy, only Search History
+> and "everything else not collected" (the five "only with Friends turned on"
+> lines are not declared); and review notes without the Friends paragraph
+> (the first sentence, "No sign-in is needed.", stays). Put all of it back
+> the day Friends is shown again.
 The shell is this folder; `SETUP-CLOUD.md` says how to build it.
 
 **Name:** FUEL2: Macro Tracker  (the store name stays FUEL2 because Fuel is taken; the app calls itself Fuel everywhere else)
@@ -32,10 +41,9 @@ Type protein, carbs and fat and the calories work themselves out. Scan a barcode
 - A daily target from your weight, height, age and activity
 - Connect Lift and your training days add to your target
 - Charts for calories, macros, weight, protein and water
-- Friends (optional): see who stayed on target this week, with streaks and meals they choose to share
 - kcal or kJ, metric or imperial
 
-Your diary stays on your phone. Friends is optional and shares only what you choose. No account, no ads, no tracking.
+Your diary stays on your phone. No account, no ads, no tracking.
 
 Terms of use: https://niko-999.github.io/fuel2/terms.html
 

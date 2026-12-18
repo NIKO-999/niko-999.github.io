@@ -6004,6 +6004,14 @@ function frBad(t) {
 }
 var FR_BADMSG = 'That has a word friends cannot be shown';
 var FRS = frLoad(), frPushT = 0, frLast = '', frBusy = false;
+/* FRIENDS IS PUT AWAY FOR NOW. The tab is not drawn and nothing is sent
+   or fetched: FRS.on reads false for the session, so the push, the pull,
+   the share switches and the invite all stand down without being touched.
+   What is stored is left as it was, so turning it back on is this one line.
+   fuel2.frshow.v1 brings it back on one phone, which is how the suite
+   still reaches it */
+var FR_HIDE = localStorage.getItem('fuel2.frshow.v1') !== '1';
+if (FR_HIDE) { FRS.on = false; var frTab = document.querySelector('.fu-bar [data-v="fr"]'); if (frTab) frTab.remove(); }
 /* frPullFail: the last pull could not reach a friend this phone has no copy
    of, so the board says so rather than drawing their row as loading for
    ever. frNoRec: codes the server answered nobody for, never a placeholder */

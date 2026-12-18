@@ -59,6 +59,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const c = await browser.newContext(Object.assign({}, PHONE, opts.ctx || {}));
     if (seed) await c.addInitScript(`(() => { if (!localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify(seed))}); })()`);
     if (!opts.ask) await c.addInitScript(() => { try { if (!localStorage.getItem('fuel2.asked.v1')) localStorage.setItem('fuel2.asked.v1', '1'); } catch (e) {} });
+    /* Friends is put away in the app; the suite still reaches it through the one-phone switch */
+    if (!opts.frHide) await c.addInitScript(() => { try { localStorage.setItem('fuel2.frshow.v1', '1'); } catch (e) {} });
     await c.addInitScript(() => {
       window.__copied = null;
       try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: (x) => { window.__copied = x; return Promise.resolve(); } }, configurable: true }); } catch (e) {}
@@ -937,6 +939,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
      the keyboard, since this browser has none. ── */
   {
     const kc = await browser.newContext(PHONE);
+    await kc.addInitScript(() => localStorage.setItem('fuel2.frshow.v1', '1'));
     await kc.addInitScript(() => {
       const L = {}; window.__kbL = L; window.__kbScroll = [];
       const K = { addListener: (n, f) => { L[n] = f; return { remove() {} }; }, setScroll: (o) => window.__kbScroll.push(o.isDisabled), setStyle() {} };
@@ -972,6 +975,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   {
     workerReq.length = 0;
     const lc = await browser.newContext(PHONE);
+    await lc.addInitScript(() => localStorage.setItem('fuel2.frshow.v1', '1'));
     const now = Date.now(), d = new Date(), td = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const seed = { unit: 'kg', tour: true, setup: true, wo: [{ id: 'w1', d: td, s: now - 3600e3, e: now, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 100, r: 5 }, { w: 100, r: 5 }, { w: 100, r: 5 }] }] }], bw: [{ d: td, kg: 80 }] };
     await lc.addInitScript(`window.__lfNoIntro = 1; (() => { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); })();`);
@@ -1865,6 +1869,20 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── FRIENDS IS PUT AWAY: no tab, and nothing asked of the server, even
+     for a phone that had it on */
+  {
+    console.log('\n  friends hidden');
+    const { c, page } = await ctx({ v: 1, seen: true }, { frHide: true });
+    const asked = [];
+    page.on('request', (r) => { if (/\/v1\/fuelfr|\/v1\/fuelrep/.test(r.url())) asked.push(r.url()); });
+    await page.evaluate(() => localStorage.setItem('fuel2.fr.v1', JSON.stringify({ on: true, code: 'ABCDEFGH', key: 'a'.repeat(32), name: 'Me', list: ['ZZZZZZZZ'] })));
+    await page.reload(); await page.waitForTimeout(3000);
+    const tabs = await page.$$eval('.fu-bar button[data-v]', (b) => b.map((x) => x.dataset.v).join());
+    const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')).on);
+    ok('Friends is not in the tab bar, and a phone that had it on asks the server nothing', tabs === 'today,cal,prog,you' && asked.length === 0 && kept === true, { tabs, asked, kept });
+    await c.close();
+  }
   /* ── IN THE APP THE PHONE SCANS: Scan hands the camera to iOS's own
      barcode scanner, and what it answers is the page's to act on */
   {
@@ -1978,6 +1996,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   {
     console.log('\n  streak card, from the first frame');
     const c = await browser.newContext(PHONE), log = {}, d0 = new Date();
+    await c.addInitScript(() => localStorage.setItem('fuel2.frshow.v1', '1'));
     for (let i = 0; i < 31; i++) { const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - i), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); log[k] = { e: [{ id: 'k' + i, m: 'b', fd: { n: 'Oats', per: { g: 100, p: 13, c: 60, f: 7 }, sv: [{ n: '100 g', m: 1 }] }, sn: '100 g', sm: 1, q: 1, t: 1 }], w: [] }; }
     await c.addInitScript(`(() => { localStorage.setItem('fuel2.asked.v1', '1'); if (!localStorage.getItem('fuel2.cel.v1')) localStorage.setItem('fuel2.cel.v1', '0'); if (!localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 }, log }))}); })()`);
     await c.addInitScript(() => { window.__cf = []; (function f() { const t = document.querySelector('#fuToday'); window.__cf.push({ kids: t ? t.children.length : 0, cel: !!document.querySelector('.fu-cel') }); if (window.__cf.length < 400) requestAnimationFrame(f); })(); });
