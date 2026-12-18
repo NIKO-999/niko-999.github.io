@@ -2653,7 +2653,18 @@ function fuLastAmt(fd) {
   }
   var hit = (fd.id && lastIdx['i' + fd.id]) || (fd.bc && lastIdx['b' + fd.bc]);
   if (hit) return hit;
-  return fd.sv[0] ? { sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1 } : { sn: '1 serving', sm: 1, q: 1 };
+  var pk = fuPackSv(fd.sv, fd), f0 = fd.sv[pk >= 0 ? pk : 0];
+  return f0 ? { sn: f0.n, sm: f0.m, q: 1 } : { sn: '1 serving', sm: 1, q: 1 };
+}
+/* A PRODUCT OPENS ON ITS PACKET'S SERVING, NOT ON 100 G. A thing with a
+   barcode is a thing in your hand, and what you ate of it is a bar, a tub
+   or a scoop - the figure printed on the pack - so that is where its page
+   starts the first time. Every way to grams is still in the list, and a
+   food you have logged before opens on whatever you had last time. */
+function fuPackSv(list, fd) {
+  if (!fd || !fd.bc || !fd.per || fd.per.g !== 100) return -1;
+  for (var i = 0; i < list.length; i++) if (!list[i].u && list[i].n !== '100 g') return i;
+  return -1;
 }
 /* A ROW IS TWO PRESSES: the food opens it to choose an amount, the + logs
    it at the amount shown, there and then. Siblings, because a button
@@ -2997,7 +3008,7 @@ function fuFoodSheet(fd, o) {
      anything on a day: no meal, no days, nothing logged. o.item is an
      ingredient already in the recipe, opened to change its amount */
   var meal = o.meal, k = o.day || fuDay, ent = o.entry || null, pk = o.pick || null, init = ent || o.item || null;
-  var sv = fuSvList(fd), si = 0, q = 1, ui = sv.map(function (s) { return !!s.u; }).indexOf(true);
+  var sv = fuSvList(fd), si = Math.max(0, fuPackSv(sv, fd)), q = 1, ui = sv.map(function (s) { return !!s.u; }).indexOf(true);
   if (init) {
     var j = sv.map(function (s) { return s.n; }).indexOf(init.sn);
     if (j >= 0) { si = j; q = init.q; }

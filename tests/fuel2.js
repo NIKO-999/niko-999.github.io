@@ -635,6 +635,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a product sent twice is listed once', names.filter((n) => n === 'Natural yoghurt').length === 1);
     await page.click('#fuOffList .fu-row >> nth=0'); await settle(page);
     ok('a product offers 100 g, 1 g and the packet\'s own serving', JSON.stringify(await page.$$eval('#fuSvs option', (b) => b.map((x) => x.textContent))) === JSON.stringify(['100 g', '1 g', '170 g']));
+    ok('a product opens on its packet\'s serving, not on 100 g', await page.$eval('#fuSvs', (x) => x.options[x.selectedIndex].textContent) === '170 g' && await page.inputValue('#fuQty') === '1');
     await page.selectOption('#fuSvs', { label: '170 g' }); await page.fill('#fuQty', '2');
     ok('two 170 g tubs: 34 g protein, 17 carbs, 13.6 fat', await txt(page, '#fuBig4 [data-k="p"]') === '34' && await txt(page, '#fuBig4 [data-k="c"]') === '17' && await txt(page, '#fuBig4 [data-k="f"]') === '14');
     await page.click('#fuFoodGo'); await settle(page);
