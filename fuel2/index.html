@@ -465,6 +465,16 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-tiles .fu-ic { width: 22px; height: 22px; color: var(--log-ink); flex: none; }
 .fu-tiles2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fu-tiles3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* a tile answering a press: its ring where its glyph was, in the glyph's own ink */
+.fu-tiles button .fu-spin { display: none; width: 22px; height: 22px; border-color: color-mix(in srgb, var(--log-ink) 28%, transparent); border-top-color: var(--log-ink); }
+.fu-tiles button.is-busy { pointer-events: none; }
+.fu-tiles button.is-busy .fu-ic { display: none; }
+.fu-tiles button.is-busy .fu-spin { display: inline-block; }
+/* the water body: the day's fill under the figure, and the bottles */
+.fu-wfill { height: 8px; border-radius: 4px; background: var(--mark-off); overflow: hidden; margin: 0 4px 4px; }
+.fu-wfill i { display: block; height: 100%; border-radius: 4px; background: var(--mw); }
+.fu-wbumps { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.fu-wbumps .fu-chip { min-height: 40px; padding: 0 18px; font-size: 15px; border-radius: 20px; }
 /* ── the add page's tabs and its meal ── */
 .fu-atabs { display: flex; gap: 18px; margin: 10px 2px 0; overflow-x: auto; scrollbar-width: none; }
 .fu-atabs::-webkit-scrollbar { display: none; }
@@ -625,6 +635,8 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-lbl .fu-spin { display: none; }
 .fu-lbl.is-busy .fu-spin { display: inline-block; }
 .fu-lbl-said { margin: -6px 0 10px; text-align: center; color: var(--dim); font-size: 13px; }
+/* with no label button over it (a photo read on the website) it leads the page */
+#fuOwnBody > .fu-lbl-said:first-child { margin-top: 0; }
 .fu-calc b { font-size: 32px; font-weight: 700; letter-spacing: -.03em; }
 .fu-calc small { display: block; color: var(--dim); font-size: 13px; margin-top: 2px; }
 @media (max-height: 600px) { .fu-calc b { font-size: 26px; } .fu-calc small { margin-top: 0; } #fuOwn .fu-sh-bd { padding-bottom: 6px; } }
@@ -1168,6 +1180,7 @@ var IC = {
   flame: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 3c1 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1.2-3.4 2.3-4.6.2 1.6 1 2.4 2 2.4C11.6 8 10.8 5.8 12 3z"/></svg>',
   bell: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
   label: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7.5h8M8 11h8M8 14h5M8 17h6"/></svg>',
+  camera: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M3.5 8.5a2 2 0 0 1 2-2h2.3l1.6-2.2h5.2l1.6 2.2h2.3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>',
   bolt: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z" stroke-linejoin="round"/></svg>',
   /* a bathroom scale is its dial: a half-disc window and a needle in it.
      The arc that ran on into a hook read as a question mark in a box */
@@ -2199,8 +2212,7 @@ function fuRenderToday() {
   $('.fu-wbody', wc).setAttribute('aria-label', 'Water, ' + fuW(wml) + ' of ' + fuW(wg) + '. Open the list');
   $('.fu-wbody', wc).addEventListener('click', function () { fuWaterSheet(k); });
   S.wa.adds.forEach(function (ml) {
-    /* a bottle reads the way the bottle says: 600 ml, not 0.6 L */
-    var b = el('<button type="button" class="fu-chip fu-num"></button>'); b.textContent = '+' + (S.un.w === 'L' && ml < 1000 ? fmtN(ml) + ' ml' : fuW(ml));
+    var b = el('<button type="button" class="fu-chip fu-num"></button>'); b.textContent = fuWaterBump(ml);
     b.addEventListener('click', function () { fuWaterAdd(k, ml); });
     wc.appendChild(b);
   });
@@ -2609,38 +2621,64 @@ function fuEntRow(x, k, onPick) {
 }
 
 /* ── water ── */
-function fuWaterAdd(k, ml) {
-  fuDayW(k).w.push(ml); fuSave(); fuRender();
-  fuToast('Added ' + fuW(ml) + ' of water', function () { var d = fuDayW(k), i = d.w.lastIndexOf(ml); if (i >= 0) d.w.splice(i, 1); fuTidy(k); fuSave(); fuRender(); });
+/* after: what else has to be drawn again, here and on Undo — the add
+   page's Water tab, whose figure and list sit beside the bottle you pressed */
+function fuWaterAdd(k, ml, after) {
+  fuDayW(k).w.push(ml); fuSave(); fuRender(); if (after) after();
+  fuToast('Added ' + fuW(ml) + ' of water', function () { var d = fuDayW(k), i = d.w.lastIndexOf(ml); if (i >= 0) d.w.splice(i, 1); fuTidy(k); fuSave(); fuRender(); if (after) after(); });
 }
-function fuWaterSheet(k, back) {
+/* a bottle reads the way the bottle says: 600 ml, not 0.6 L */
+function fuWaterBump(ml) { return '+' + (S.un.w === 'L' && ml < 1000 ? fmtN(ml) + ' ml' : fuW(ml)); }
+/* THE WATER IS ONE BODY, DRAWN IN TWO PLACES: the sheet Today's card
+   opens, and the add page's Water tab. Built once and handed to both, so
+   the figure, the fill, the amount box and the list with its take-off
+   cannot come to differ between them. o.bumps puts the bottles on it: the
+   tab has nothing else to press them on, where the sheet sits over the
+   card that carries them. o.glide is the sheet that grows with the list
+   (none for the tab, which is a whole page). */
+function fuWaterBody(k, o) {
+  o = o || {};
   /* THE AMOUNT BOX IS BUILT ONCE. Only the figure and the list are drawn
      again: rebuilt with them, the box you had just typed into was a new
      one after every Add, so the keyboard dropped and the next amount had
      to be tapped for again. And the sheet grows or shrinks to a new list as
      one glide from its old height, not a jump of a row in a frame. */
-  var b = el('<div></div>'), top = el('<div></div>'), sh;
-  b.appendChild(top);
+  var b = el('<div class="fu-wtb"></div>'), head = el('<div></div>'), list = el('<div></div>');
+  b.appendChild(head);
   function paint() {
-    var h0 = sh ? sh.el.getBoundingClientRect().height : 0;
-    top.textContent = '';
-    var w = fuDayOf(k).w;
-    top.appendChild(el('<div class="fu-fig fu-num" style="text-align:center;margin:4px 0 10px">' + esc(fuW(fuWaterOf(k))) + ' <small>of ' + esc(fuW(S.wa.goal)) + '</small></div>'));
+    var g = o.glide && o.glide(), h0 = g ? g.getBoundingClientRect().height : 0;
+    var w = fuDayOf(k).w, ml = fuWaterOf(k), gl = S.wa.goal;
+    head.textContent = '';
+    head.appendChild(el('<div class="fu-fig fu-num" style="text-align:center;margin:4px 0 10px">' + esc(fuW(ml)) + ' <small>of ' + esc(fuW(gl)) + '</small></div>'));
+    /* the fill: how much of the day's goal, the card's own blue */
+    var fl = el('<div class="fu-wfill" aria-hidden="true"><i></i></div>');
+    $('i', fl).style.width = (gl > 0 ? Math.min(100, ml / gl * 100) : 0).toFixed(1) + '%';
+    head.appendChild(fl);
+    list.textContent = '';
     var l = el('<div class="fu-list"></div>');
     if (!w.length) l.appendChild(el('<p class="fu-note">No water on this day yet</p>'));
-    w.forEach(function (ml, i) {
+    w.forEach(function (v, i) {
       var r = el('<div class="fu-row"><div class="fu-t"><b class="fu-num"></b></div><button type="button" class="fu-plus" aria-label="Take it off">' + IC.x + '</button></div>');
-      $('b', r).textContent = fuW(ml);
+      $('b', r).textContent = fuW(v);
       $('button', r).addEventListener('click', function () {
         var d = fuDayW(k), was = d.w.slice(); d.w.splice(i, 1); fuTidy(k); fuSave(); fuRender(); paint();
-        fuToast('Took off ' + fuW(ml), function () { fuDayW(k).w = was; fuSave(); fuRender(); paint(); });
+        fuToast('Took off ' + fuW(v), function () { fuDayW(k).w = was; fuSave(); fuRender(); paint(); });
       });
       l.appendChild(r);
     });
-    top.appendChild(l);
-    if (sh) fuGlide(sh.el, h0);
+    list.appendChild(l);
+    if (g) fuGlide(g, h0);
   }
-  var row = el('<div style="display:flex;gap:10px;margin-top:14px"><input class="fu-in fu-num" type="text" inputmode="decimal" autocomplete="off" aria-label="Amount"><button type="button" class="fu-btn is-log" style="width:auto;padding:0 22px">Add</button></div>');
+  if (o.bumps) {
+    var bp = el('<div class="fu-wbumps"></div>');
+    S.wa.adds.forEach(function (ml) {
+      var c = el('<button type="button" class="fu-chip fu-num"></button>'); c.textContent = fuWaterBump(ml);
+      c.addEventListener('click', function () { fuWaterAdd(k, ml, function () { if (b.isConnected) paint(); }); });
+      bp.appendChild(c);
+    });
+    b.appendChild(bp);
+  }
+  var row = el('<div style="display:flex;gap:10px;margin:14px 0">' + '<input class="fu-in fu-num" type="text" inputmode="decimal" autocomplete="off" aria-label="Amount"><button type="button" class="fu-btn is-log" style="width:auto;padding:0 22px">Add</button></div>');
   var inp = $('input', row), add = $('button', row);
   inp.placeholder = 'Amount in ' + fuWU();
   /* a press on Add leaves the caret in the box, as it does on iOS, so the
@@ -2652,10 +2690,15 @@ function fuWaterSheet(k, back) {
     fuDayW(k).w.push(Math.round(ml)); fuSave(); fuRender(); paint();
     inp.value = '';
   });
-  b.appendChild(row);
+  /* the box over the list, so it stays where it is as the list grows */
+  b.appendChild(row); b.appendChild(list);
   paint();
+  return { el: b, paint: paint };
+}
+function fuWaterSheet(k, back) {
+  var sh, wb = fuWaterBody(k, { glide: function () { return sh && sh.el; } });
   /* returned, so a hand-off from the add page glides to this height rather than dropping to it in a frame */
-  sh = fuSheet({ title: 'Water', body: b, id: 'fuWaterSheet', back: typeof back === 'function' ? back : null });
+  sh = fuSheet({ title: 'Water', body: wb.el, id: 'fuWaterSheet', back: typeof back === 'function' ? back : null });
   return sh;
 }
 /* A SHEET WHOSE CONTENT CHANGED GLIDES FROM ITS OLD HEIGHT TO ITS NEW
@@ -2753,7 +2796,11 @@ function fuAddSheet(meal, k, o) {
      FOODS: a food you keep is found by searching on History, and Quick add
      with its switch is how one is kept. An ingredient is found in what you
      have had, so it gets the search alone and no row of one tab */
-  var TABS = pk ? [['h', 'History']] : [['h', 'History'], ['m', 'My Meals'], ['r', 'My Recipes']];
+  /* WATER IS THE FOURTH TAB, and the tab is the logging itself: the day's
+     figure against the goal, the bottles you carry, an amount typed and
+     the day's list, the same body the water sheet is. An ingredient has
+     no water, so finding one keeps History alone */
+  var TABS = pk ? [['h', 'History']] : [['h', 'History'], ['m', 'My Meals'], ['r', 'My Recipes'], ['w', 'Water']];
   var tab = TABS.some(function (t) { return t[0] === o.tab; }) ? o.tab : 'h';
   var tabs = el('<div class="fu-atabs" role="tablist" aria-label="Lists"></div>');
   TABS.forEach(function (t) {
@@ -2770,7 +2817,10 @@ function fuAddSheet(meal, k, o) {
   /* ON HISTORY A SEARCH IS OF EVERYTHING, so no one tab is lit while it
      runs. On the other three it is a filter of that tab's own list, and
      the tab stays lit to say which */
-  var PH = { h: 'Search foods', m: 'Search my meals', r: 'Search my recipes' };
+  /* A SEARCH OVER WATER MEANS NOTHING, so on that tab the box is the
+     page's search of everything, and typing in it is History's search: it
+     stays where it is rather than going and taking the tabs up with it */
+  var PH = { h: 'Search foods', m: 'Search my meals', r: 'Search my recipes', w: 'Search foods' };
   function paintTabs() {
     $$('.fu-atab', tabs).forEach(function (x) { var on = x.dataset.t === tab && (tab !== 'h' || !inp.value.trim()); x.setAttribute('aria-selected', on ? 'true' : 'false'); x.classList.toggle('is-on', on); });
     inp.placeholder = PH[tab]; inp.setAttribute('aria-label', PH[tab]);
@@ -2778,13 +2828,13 @@ function fuAddSheet(meal, k, o) {
   if (TABS.length > 1) b.appendChild(tabs);
   /* EACH TAB HAS ITS OWN WAYS IN, as tiles where MyFitnessPal has them: an
      icon over its word. History is Barcode scan first and Quick add last,
-     and where MyFitnessPal puts voice and photo logging, which Fuel does
-     not have, Fuel keeps its own two. Water stays one of them though the
-     bar at the foot has it too: the alternative was a fourth tile that
-     belongs to another tab, and a row of three under four tabs reads as
-     one missing. My Meals makes or copies a meal, My Recipes makes a
-     recipe. An ingredient is
-     found, scanned or typed in, so that is all the row offers */
+     and where MyFitnessPal puts voice and photo logging, Fuel puts a
+     PHOTO: a nutrition panel, a meal-prep label or a screenshot of a menu
+     read on the phone into the macros, beside Quick add because that is
+     the sheet it fills. Water is its own tab now, so it is not a tile.
+     My Meals makes or copies a meal, My Recipes makes a recipe. An
+     ingredient is found, scanned, photographed or typed in, so that is all
+     the row offers */
   var two = el('<div class="fu-tiles"></div>'), twoTab = null;
   function tile(id, ic, word, fn) {
     var bt = el('<button type="button">' + ic + '<span></span></button>');
@@ -2792,6 +2842,34 @@ function fuAddSheet(meal, k, o) {
   }
   function tScan() { fuScan(meal, k, pk ? { pick: pk, back: o.back } : null); setTimeout(function () { sh.close(true); }, 300); }
   function tOwn() { fuSwap(sh, function () { return fuOwnSheet(meal, k, null, pk ? { pick: pk, back: again, done: o.back } : null); }); }
+  /* THE PHOTO IS READ ON THE PHONE, by the iPhone's own text reader, and
+     what it found fills Enter macros, the way back being this page on this
+     tab. No capture attribute, so iOS offers the camera and the library
+     both: a screenshot of a menu is as good as a photo of a packet. Where
+     there is no reader (the website) the same tile takes the text pasted
+     instead, which iOS will copy out of any photo */
+  var pin = el('<input type="file" accept="image/*" id="fuPhotoIn" hidden>');
+  b.appendChild(pin);
+  function toOwn(r, bk) { return fuOwnSheet(meal, k, null, { read: r, pick: pk || undefined, back: bk || again, done: pk ? o.back : undefined }); }
+  function tPhoto() {
+    if (!fuLabelCan()) { fuSwap(sh, function () { return fuPhotoPaste(toOwn, again); }); return; }
+    pin.value = ''; pin.click();
+  }
+  function busy(on) {
+    var t = $('#fuAddPhoto', b); if (!t) return;
+    t.classList.toggle('is-busy', on); $('span', t).textContent = on ? 'Reading\u2026' : 'Photo';
+    if (on) t.setAttribute('aria-label', 'Reading the photo\u2026'); else t.removeAttribute('aria-label');
+  }
+  pin.addEventListener('change', function () {
+    var f = pin.files && pin.files[0]; if (!f) return;
+    busy(true);
+    fuPhotoRead(f).then(function (r) {
+      busy(false);
+      if (!b.isConnected) return;
+      if (!fuPhotoHas(r)) { fuToast('Could not find calories or macros in that photo'); return; }
+      fuSwap(sh, function () { return toOwn(r); });
+    }).catch(function () { busy(false); if (b.isConnected) fuToast('Could not read that photo'); });
+  });
   /* the same meal on a day that had it, newest first */
   function tCopy() {
     var past = [];
@@ -2804,9 +2882,11 @@ function fuAddSheet(meal, k, o) {
     if (t === twoTab) return;
     twoTab = t; two.textContent = '';
     if (t === 'p' || t === 'h') tile('fuAddScan', IC.scan, 'Barcode scan', tScan);
-    if (t === 'h') {
-      tile('fuAddCopy', IC.copy, 'Copy meal', tCopy);
-      tile('fuAddWater', IC.drop, 'Water', function () { fuSwap(sh, function () { return fuWaterSheet(k, again); }); });
+    if (t === 'h') tile('fuAddCopy', IC.copy, 'Copy meal', tCopy);
+    if (t === 'p' || t === 'h') {
+      tile('fuAddPhoto', IC.camera, 'Photo', tPhoto);
+      /* an <i>, so the tile's one span is still its word */
+      $('#fuAddPhoto', two).insertBefore(el('<i class="fu-spin" aria-hidden="true"></i>'), $('#fuAddPhoto span', two));
     }
     if (t === 'm') {
       tile('fuAddMealNew', IC.plus, 'Create meal', function () { fuMealNew(sh, meal, k, o); });
@@ -2816,7 +2896,11 @@ function fuAddSheet(meal, k, o) {
        moving between the tabs moves nothing but the word */
     if (t === 'r') tile('fuRecipeNew', IC.plus, 'Create recipe', function () { fuSwap(sh, function () { return fuRecipeSheet(fuRecipeDraft(null), { back: again, meal: meal, day: k }); }); });
     if (t === 'p' || t === 'h') tile('fuAddOwn', IC.pen, 'Quick add', tOwn);
-    two.classList.toggle('fu-tiles2', two.children.length < 4);
+    /* three in a row of three, never two and a lone one under them */
+    var n = two.children.length;
+    two.classList.toggle('fu-tiles2', n < 3); two.classList.toggle('fu-tiles3', n === 3);
+    /* not the hidden attribute: the grid's own display outranks it */
+    two.style.display = n ? '' : 'none';
   }
   b.appendChild(two);
   var res = el('<div id="fuRes"></div>'); b.appendChild(res);
@@ -2862,7 +2946,7 @@ function fuAddSheet(meal, k, o) {
      the fold: sixty rows of foods and meals before the sheet could start
      to rise was most of what opening it cost on a phone-speed CPU. A row
      owes its place to its own list, so nothing moves when the rest land. */
-  var built = 0, gen = 0, pitch = {}, held = [];
+  var built = 0, gen = 0, pitch = {}, held = [], wtab = null;
   function later(fn) {
     if (built < 14) { built++; fn(); return true; }
     var g = gen; requestAnimationFrame(function () { if (g === gen) fn(); });
@@ -2975,6 +3059,9 @@ function fuAddSheet(meal, k, o) {
   function build() {
     var q = inp.value.trim(), ql = q.toLowerCase();
     paintTabs(); paintTiles();
+    /* the water body is built once and put back, so the amount half-typed
+       in it survives a trip to another tab */
+    if (tab === 'w') { if (!wtab) wtab = fuWaterBody(k, { bumps: true }); else wtab.paint(); wtab.el.id = 'fuWaterTab'; res.appendChild(wtab.el); return; }
     if (tab === 'm') { var ms = S.meals.filter(has(ql)); if (ms.length) mealSection(ms.slice(0, 40)); else empty(q ? 'None of your meals is called that.' : 'Save a meal from its ••• on Today and it is one press here.'); return; }
     if (tab === 'r') {
       var rs = S.recipes.filter(has(ql));
@@ -3051,7 +3138,7 @@ function fuAddSheet(meal, k, o) {
     fuOffSearch(q).then(function (list) { if (n !== offN) return; offRes = list; offState = 'done'; if (b.isConnected) paint(); })
       .catch(function () { if (n !== offN) return; offState = 'fail'; if (b.isConnected) paint(); });
   }
-  inp.addEventListener('input', paint);
+  inp.addEventListener('input', function () { if (tab === 'w') tab = 'h'; paint(); });
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = inp.value.trim(); if (tab === 'h' && q.length >= 2) fuOffAllowed(function () { runOff(q); }); } });
   paint();
   sh = fuSheet({ title: pk ? 'Add ' + pw.one : 'Add to ' + fuMealName(meal).toLowerCase(), body: b, page: true, id: 'fuAdd', back: o.back });
@@ -3554,10 +3641,306 @@ function fuLabelImage(file) {
 }
 /* only the App Store app can read a label; the website has no way to */
 function fuLabelCan() { var P = fuNat('FuelWidgets'); return !!(P && typeof P.readText === 'function'); }
-function fuLabelRead(file) {
+function fuLabelRead(file) { return fuReadLines(file).then(fuLabelParse); }
+/* ═══════════ A PHOTO OF WHAT YOU ATE ═══════════
+   A nutrition panel, a meal-prep container's sticker, a screenshot of a
+   menu or a delivery app: read on the phone like the label is, then
+   turned here into the figures of ONE serving and, where the photo gives
+   one, its weight and its name. Fuel keeps protein, carbs and fat and
+   works the calories out of them, so a calorie figure is read only to be
+   shown beside them; it is never logged on its own.
+
+   A PANEL with a per-100 g column goes to the label reader, which knows
+   its columns, and comes back by the serving where the panel prints one.
+   Everything else is read as the free text it is, and it has to say what
+   a figure is: a word or a P/C/F beside it, a unit on it. A figure that
+   is only near a word is not taken, so a receipt, a clock or an address
+   reads as nothing rather than as a meal. */
+function fuPhotoParse(lines) {
+  var out = { p: null, c: null, f: null, w: 0, n: '', e: null, eu: 'kcal', per: '', src: 'text' };
+  var raw = [];
+  (Array.isArray(lines) ? lines : []).forEach(function (l, i) {
+    if (!l || typeof l.t !== 'string' || !l.t.trim()) return;
+    var y = isFinite(l.y) && l.y !== null ? +l.y : i * 0.04, h = isFinite(l.h) && l.h > 0 ? +l.h : 0.03;
+    /* the spaces are kept: in a row of columns read as one line they say where each figure sits */
+    raw.push({ t: fuLabelNorm(l.t).trim(), x: isFinite(l.x) && l.x !== null ? +l.x : 0.05, y: y, w: isFinite(l.w) && l.w > 0 ? +l.w : 0.9, h: h });
+  });
+  if (!raw.length) return out;
+  /* rows: what sits at one height is one line, left to right */
+  raw.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+  var rows = [];
+  raw.forEach(function (o) {
+    var r = rows[rows.length - 1];
+    if (r && Math.abs((o.y + o.h / 2) - r.yc) < Math.max(o.h, r.h) * 0.55) { r.parts.push(o); return; }
+    rows.push({ parts: [o], yc: o.y + o.h / 2, h: o.h });
+  });
+  rows.forEach(function (r) { r.parts.sort(function (a, b) { return a.x - b.x; }); r.t = r.parts.map(function (o) { return o.t; }).join('  '); });
+  var T = rows.map(function (r) { return r.t; }).join('\n'), at = [], pos = 0;
+  rows.forEach(function (r, i) { at.push(pos); pos += r.t.length + 1; });
+  function rowOf(ix) { var i = 0; while (i + 1 < at.length && at[i + 1] <= ix) i++; return i; }
+  var NUM = '(\\d{1,3}(?:[.,]\\d{1,2})?)';
+  function num(sv) { return parseFloat(String(sv).replace(',', '.')); }
+  var first = -1;
+  function seen(ix) { var r = rowOf(ix); if (first < 0 || r < first) first = r; }
+
+  /* the energy: kcal or Cal or kJ, never a goal, what is left of one, a
+     day's allowance or the calories from fat */
+  var E = [], m, re, eIx = -1;
+  function eOk(ix, len) {
+    var before = T.slice(Math.max(0, ix - 16), ix), after = T.slice(ix + len, ix + len + 14);
+    return !/(goal|remaining|left|burn\w*|budget|exercise|from\s+fat|daily|net)\W*$/i.test(before) && !/^\W*(diet|a\s+day|per\s+day|left|remaining|burn|goal|from\s+fat)/i.test(after);
+  }
+  function eAdd(v, u, ix, len) {
+    v = num(String(v).replace(/[,\s\u00a0](\d{3})$/, '$1'));
+    var kj = /^k(j|ilo)/i.test(u);
+    if (!(v > 0) || (kj ? v > 21000 || v < 4 : v > 5000) || !eOk(ix, len)) return;
+    E.push({ v: kj ? v / KJ : v, eu: kj ? 'kJ' : 'kcal', ix: ix });
+  }
+  re = /(\d{1,2}[,\u00a0 ]\d{3}|\d{1,5}(?:\.\d{1,2})?)\s*(kcals?|calories|calorie|cals?|kj|kilojoules?)\b/gi;
+  while ((m = re.exec(T))) { if (/\d/.test(T.charAt(m.index - 1))) continue; eAdd(m[1], m[2], m.index, m[0].length); }
+  re = /\b(calories|kcal|energy)\b\s*[:=\-\u2013]?\s*(\d{1,2}[,\u00a0 ]\d{3}|\d{1,5}(?:\.\d)?)\s*(kcal|cal|kj)?(?![\d%])/gi;
+  while ((m = re.exec(T))) {
+    var u = m[3] || (/energy/i.test(m[1]) ? '' : 'kcal');
+    if (u) eAdd(m[2], u, m.index, m[0].length);
+  }
+  if (E.length) {
+    var ek = E.filter(function (x) { return x.eu === 'kcal'; }), e0 = (ek.length ? ek : E).sort(function (a, b) { return a.ix - b.ix; })[0];
+    out.e = Math.round(e0.v * 10) / 10; out.eu = e0.eu; eIx = e0.ix; seen(e0.ix);
+  }
+
+  /* A PANEL WITH ITS COLUMNS NAMED is the label reader's: a per-100 g
+     column, a per-serve one, or a US panel, which is per serving. It knows
+     which figure is which however the photo bowed them, and what comes
+     back per 100 g goes back to the serving the panel prints, or stays per
+     100 g where it prints none. A sticker that only says "Serving size" is
+     not one: its single column is the serving, where the label reader
+     would take a lone column for per 100 g */
+  var p100 = /(per|\/)\s*100\s*(g|gm|ml)\b|^\s*100\s*(g|ml)\s*$/im.test(T);
+  if (p100 || /per\s*serv|amount\s+per|nutrition\s+facts/i.test(T)) {
+    var L = fuLabelParse(lines);
+    if (L && L.n >= 2 && (p100 || L.sq > 0)) {
+      var mm = L.sq ? L.sq / 100 : 1;
+      ['p', 'c', 'f'].forEach(function (k) { out[k] = L[k] === null ? null : Math.round(L[k] * mm * 10) / 10; });
+      out.w = L.sq || 100; out.per = L.sq ? 'sv' : '100'; out.src = 'panel';
+      if (L.e) { out.e = Math.round(L.e / KJ * mm * 10) / 10; out.eu = L.eu === 'kcal' ? 'kcal' : 'kJ'; }
+      var fr = T.search(/nutrition|servings?\s+per|serving\s+size|energy|protein/i);
+      out.n = name(fr < 0 ? 0 : rowOf(fr));
+      return out;
+    }
+  }
+
+  /* the three, by their words: "Protein 42g", "42 g protein". Whichever
+     way round names more of them is the way this photo writes them, so
+     "42g protein 48g carbs" is not read as protein 48 */
+  var W = {
+    p: '(?:protein|prot\\.)',
+    c: '(?:carb(?:ohydrates?|s)?|carbohydrates?)',
+    f: '(?:total\\s+)?fats?'
+  };
+  function notSub(k, ix) {
+    var before = T.slice(Math.max(0, ix - 14), ix);
+    if (k === 'f') return !/(saturated|sat\.?|trans|mono\w*|poly\w*|low|non|reduced|body|from|%)[\s\-]*$/i.test(before);
+    if (k === 'c') return !/(net)[\s\-]*$/i.test(before);
+    return true;
+  }
+  function wordWay(fwd) {
+    var got = {}, used = [];
+    ['p', 'c', 'f'].forEach(function (k) {
+      var r2 = fwd
+        ? new RegExp('\\b' + W[k] + '\\b\\.?(?:\\s*,?\\s*total)?\\s*(?:[:=\\-\\u2013\\u2014]|\\.{2,})?\\s*(?:\\d{1,3}\\s*%\\s*)?' + NUM + '(?!\\d|[.,]\\d)\\s*(g|grams?|gms?)?(?!\\s*%|\\s*(?:mg|kj|kcal|cal|ml)\\b|[A-Za-z0-9])', 'gi')
+        : new RegExp(NUM + '\\s*(?:g|grams?|gms?)\\b\\s*(?:of\\s+)?(?:total\\s+)?' + W[k] + '\\b', 'gi');
+      var mx;
+      while ((mx = r2.exec(T))) {
+        var nIx = fwd ? mx.index + mx[0].lastIndexOf(mx[1]) : mx.index;
+        if (!fwd && /[\d.,]/.test(T.charAt(mx.index - 1))) continue;
+        var wIx = fwd ? mx.index : mx.index + mx[0].length - 1;
+        if (fwd && !notSub(k, mx.index)) continue;
+        /* ACROSS A LINE only where the word and the figure each have their
+           line to themselves: "Protein" over "38g" is a pair, a row of
+           names over a row of figures is columns, read further down */
+        if (mx[0].indexOf('\n') >= 0) {
+          var ra = rows[rowOf(mx.index)].t.trim(), rz = rows[rowOf(mx.index + mx[0].length - 1)].t.trim();
+          /* the word's line may carry the same word in another script over it, the figure's its % */
+          if (!new RegExp('^(?:total\\s+)?' + W[k] + '\\.?:?$', 'i').test((fwd ? ra : rz).replace(/[^\x00-\x7f]+/g, '').trim()) || !/^\d{1,3}(?:[.,]\d{1,2})?\s*(?:g|grams?|gms?)?(?:\s+\d{1,3}\s*%)?$/i.test(fwd ? rz : ra)) continue;
+        }
+        var v = num(mx[1]);
+        if (!(v >= 0 && v <= 300) || used.indexOf(nIx) >= 0) continue;
+        got[k] = { v: v, ix: Math.min(nIx, wIx) }; used.push(nIx); break;
+      }
+    });
+    return got;
+  }
+  function cnt(g) { return Object.keys(g).length; }
+  var wf = wordWay(true), wr = wordWay(false), wg = cnt(wr) > cnt(wf) ? wr : wf;
+
+  /* the three, by their letters: "P 45g C 60g F 18g", "42P 48C 16F".
+     A letter is taken with a unit on its figure, touching it, or after a
+     colon, and two of the three at least: "Gate C 12" and "180C" are a
+     gate and an oven. Spaced and bare, all three in order or none */
+  function letterWay(fwd) {
+    var got = {}, weak = [];
+    var r3 = fwd ? /(^|[^A-Za-z0-9\u00b0])([PCF])(\s*:\s*|\s*)(\d{1,3}(?:[.,]\d)?)(\s*g\b)?(?![A-Za-z0-9%]|[.,]\d)/g
+      : /(^|[^A-Za-z0-9.,\u00b0])(\d{1,3}(?:[.,]\d)?)(\s*g)?(\s*)([PCF])(?![A-Za-z0-9])/g, mx;
+    while ((mx = r3.exec(T))) {
+      var k = (fwd ? mx[2] : mx[5]).toLowerCase(), v = num(fwd ? mx[4] : mx[2]), g = fwd ? mx[5] : mx[3], sp = fwd ? mx[3] : mx[4], ix = mx.index + mx[1].length;
+      if (!(v >= 0 && v <= 300)) continue;
+      /* "P45" touching is a seat or a gate as often as it is protein: forward, only a unit or a colon */
+      var strong = !!g || (fwd ? /:/.test(sp) : sp === '');
+      if (!strong) { if (fwd) weak.push({ k: k, v: v, ix: ix }); continue; }
+      if (!got[k]) got[k] = { v: v, ix: ix };
+    }
+    if (cnt(got) < 2 && fwd) {
+      for (var i = 0; i + 2 < weak.length; i++) {
+        var a = weak[i], b2 = weak[i + 1], c2 = weak[i + 2];
+        if (a.k === 'p' && b2.k === 'c' && c2.k === 'f' && c2.ix - a.ix < 60) { got = { p: a, c: b2, f: c2 }; break; }
+      }
+    }
+    return cnt(got) >= 2 ? got : {};
+  }
+  var lf = letterWay(true), lr = letterWay(false), lg = cnt(lr) > cnt(lf) ? lr : lf;
+  ['p', 'c', 'f'].forEach(function (k) { var g = wg[k] || lg[k]; if (g) { out[k] = Math.round(g.v * 10) / 10; seen(g.ix); } });
+
+  /* a word with its figure on the line above or below it, as an app lays
+     its macros out in columns: the figure nearest it across, carrying a g */
+  ['p', 'c', 'f'].forEach(function (k) {
+    if (out[k] !== null) return;
+    var rw = new RegExp('\\b' + W[k] + '\\b', 'i');
+    rows.some(function (r, i) {
+      var hit = null;
+      r.parts.forEach(function (o) {
+        var mw = rw.exec(o.t); if (!mw || hit) return;
+        /* a word with a figure of its own on its line was read above, or meant not to be */
+        if (/\d/.test(o.t.slice(mw.index + mw[0].length, mw.index + mw[0].length + 8))) return;
+        if (/saturated|trans\b|net\s*$/i.test(o.t.slice(0, mw.index))) return;
+        hit = o.x + o.w * (mw.index + mw[0].length / 2) / Math.max(1, o.t.length);
+      });
+      /* only a row of the macros' own names is such a layout: a title with
+         one of the words in it ("Protein pancakes") over its weight is not */
+      if (hit === null || ['p', 'c', 'f'].filter(function (q) { return new RegExp('\\b' + W[q] + '\\b', 'i').test(r.t); }).length < 2) return false;
+      var best = null;
+      [i + 1, i - 1].forEach(function (j) {
+        var q = rows[j]; if (!q || Math.abs(q.yc - r.yc) > Math.max(q.h, r.h) * 2.6) return;
+        q.parts.forEach(function (o) {
+          var rn = new RegExp('(^|[^\\d.,])' + NUM + '\\s*(g|grams?)\\b(?!\\s*%)', 'gi'), mn;
+          while ((mn = rn.exec(o.t))) {
+            var x = o.x + o.w * (mn.index + mn[0].length / 2) / Math.max(1, o.t.length), d = Math.abs(x - hit), v = num(mn[2]);
+            if (d < 0.12 && v <= 300 && (!best || d < best.d - 0.01 || (Math.abs(d - best.d) <= 0.01 && j === i + 1))) best = { v: v, d: d, j: j };
+          }
+        });
+      });
+      if (!best) return false;
+      out[k] = Math.round(best.v * 10) / 10; if (first < 0 || Math.min(i, best.j) < first) first = Math.min(i, best.j);
+      return true;
+    });
+  });
+
+  /* the weight of the serving, where the photo says it: after "serving
+     size", "net wt" or "portion"; in brackets; or ending a title line */
+  rows.some(function (r) {
+    var mk = /\b(serving\s+size|serve\s+size|portion(?:\s+size)?|net\s*wt\.?|net\s+weight|weight|wt\.?|per\s+serv(?:e|ing))\b/i.exec(r.t);
+    if (mk) { var mv = /(\d{1,4}(?:\.\d)?)\s*(?:g|grams?|gms?)\b/i.exec(r.t.slice(mk.index + mk[0].length)); if (mv) { out.w = num(mv[1]); return true; } }
+    return false;
+  });
+  if (!out.w) rows.some(function (r) {
+    if (/protein|carb|\bfat|sugar|fib(re|er)|sodium|energy|calorie|kcal|kj/i.test(r.t)) return false;
+    var mb = /\((\d{2,4})\s*g\)/i.exec(r.t) || /[a-z].*?\s(\d{2,4})\s*g\s*$/i.exec(r.t);
+    if (mb && num(mb[1]) >= 50 && (r.t.match(/\d+/g) || []).length === 1) { out.w = num(mb[1]); return true; }
+    return false;
+  });
+  if (!(out.w > 0 && out.w <= 2000)) out.w = 0;
+  /* a name for nothing is no name */
+  out.n = first < 0 ? '' : name(first);
+  return out;
+
+  /* THE NAME, only where the photo plainly gives one: the words in front
+     of the energy on a menu's line ("Chicken burrito bowl 620 Cal"), or
+     the nearest line above the first figure that is words and nothing
+     else. A heading, a meal, a button or a clock is not a name */
+  function name(upto) {
+    /* a line with one of these is never a name; one with two of the
+       nutrients, or nothing but one, is a heading ("Protein pancakes" is
+       a name, "Total fat" is not) */
+    var STOP = /\b(nutrition|information|facts|serving|servings|ingredients?|per|daily|values?|refrigerat\w*|best\s+before|use\s+by|store|contains|allerg\w*|order|receipt|subtotal|delivery|checkout|cart|reheat|microwave|minutes|mins|keep|frozen|average|quantity|qty|serve|size|diet|goal|remaining|exercise|add|log|search|nutrients|summary|details|price)\b/i;
+    var NUTW = /\b(calories|kcal|kj|protein|carbs?|carbohydrates?|fats?|energy|total|sugars?|sodium|fib(?:re|er)|macros?)\b/gi;
+    var SOLO = /^(breakfast|lunch|dinner|snacks?|today|yesterday|back|done|cancel|edit|share|save|close|menu|home|more|food|meal|meals|diary|recipe|recipes|favourites?|favorites?|order|history)$/i;
+    function tidy(t) {
+      t = t.replace(/^[^A-Za-z]+/, '').replace(/\s*\(?\d{2,4}\s*g\)?\s*$/i, '').replace(/[\s\-\u2013\u2014\u00b7|:,.]+$/, '').trim();
+      if (!t || /\d/.test(t) || t.length < 3 || t.length > 60) return '';
+      var words = t.split(/\s+/), letters = (t.match(/[A-Za-z]/g) || []).length;
+      if (words.length > 7 || letters / t.length < 0.6 || STOP.test(t) || SOLO.test(t)) return '';
+      var nn = (t.match(NUTW) || []).length;
+      if (nn >= 2 || (nn && nn === words.length)) return '';
+      if (words.length === 1 && letters < 5) return '';
+      if (!words.some(function (x) { return x.replace(/[^A-Za-z]/g, '').length >= 3; })) return '';
+      /* SHOUTED, as a sticker prints it: said as a sentence */
+      if (!/[a-z]/.test(t)) t = t.charAt(0) + t.slice(1).toLowerCase();
+      return t;
+    }
+    /* the menu's own line */
+    if (eIx >= 0) {
+      var ri = rowOf(eIx), rt = rows[ri] ? rows[ri].t : '', cut = rt.search(/\d/);
+      if (cut > 0) { var pre = tidy(rt.slice(0, cut)); if (pre && pre.split(/\s+/).length >= 2) return pre; }
+    }
+    for (var i = Math.min(upto, rows.length) - 1, j = 0; i >= 0 && j < 3; i--, j++) { var t = tidy(rows[i].t); if (t) return t; }
+    return '';
+  }
+}
+function fuPhotoHas(r) { return !!r && (r.e !== null || r.p !== null || r.c !== null || r.f !== null); }
+/* what the reader saw, as lines with where each sat */
+function fuReadLines(file) {
   var P = fuNat('FuelWidgets');
   if (!P || typeof P.readText !== 'function') return Promise.reject(new Error('no reader'));
-  return fuLabelImage(file).then(function (b64) { return P.readText({ image: b64 }); }).then(function (r) { return fuLabelParse(r && r.lines); });
+  return fuLabelImage(file).then(function (b64) { return P.readText({ image: b64 }); }).then(function (r) { return r && r.lines; });
+}
+function fuPhotoRead(file) { return fuReadLines(file).then(fuPhotoParse); }
+/* text pasted in is read as lines a photo would give, one to a line */
+function fuPhotoText(t) {
+  return String(t || '').split(/\r?\n/).map(function (l, i) { return { t: l, x: 0.05, y: 0.03 + i * 0.05, w: 0.9, h: 0.04 }; }).filter(function (l) { return l.t.trim(); });
+}
+/* WHAT THE PHOTO SAID, beside the figures it filled, to check them by:
+   the energy in the unit it printed, and the energy the macros make where
+   the two are more than 15% apart. A photo that gave calories but not one
+   of the three says so, since Fuel cannot log calories on their own */
+function fuPhotoSaid(r) {
+  if (!r || r.e === null) return '';
+  var u = r.eu === 'kJ' ? 'kJ' : 'kcal', show = function (kcal) { return fmtN(u === 'kJ' ? kcal * KJ : kcal) + ' ' + u; };
+  var t = 'The photo says ' + show(r.e) + (r.per === 'sv' ? ' a serve' : r.per === '100' ? ' per 100 g' : '');
+  if (r.p === null && r.c === null && r.f === null) return t + ', but not its protein, carbs or fat';
+  var mk = kc(r.p || 0, r.c || 0, r.f || 0);
+  if (r.e > 0 && Math.abs(mk - r.e) / r.e > 0.15) t += ' \u00b7 its macros make ' + show(mk);
+  return t;
+}
+/* WHERE THERE IS NO READER, THE TEXT: iOS copies the words out of any
+   photo or screenshot, and pasted here they are read by the same parser
+   as they go in. use(r, back) is the add page's own hand-off to Enter
+   macros; back comes here with the text still in */
+function fuPhotoPaste(use, back, text) {
+  var b = el('<div id="fuPasteBody"><textarea class="fu-in" id="fuPasteT" rows="6" style="font-weight:500;resize:none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the text from the photo" aria-label="Text from the photo"></textarea><p class="fu-lbl-said fu-num" id="fuPasteRead" style="margin:10px 0 0"></p></div>');
+  var ta = $('#fuPasteT', b), rd = $('#fuPasteRead', b), sh, r = null, tm = 0;
+  if (text) ta.value = text;
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    var pb = el('<button type="button" class="fu-btn" id="fuPasteClip" style="margin-top:10px">Paste from clipboard</button>');
+    pb.addEventListener('click', function () { navigator.clipboard.readText().then(function (t) { ta.value = t || ''; read(); }, function () {}); });
+    b.insertBefore(pb, rd);
+  }
+  var go = el('<button type="button" class="fu-btn is-log" id="fuPasteGo">Use these figures</button>');
+  function read() {
+    r = ta.value.trim() ? fuPhotoParse(fuPhotoText(ta.value)) : null;
+    var bits = [];
+    if (r && r.e !== null) bits.push(fmtN(r.eu === 'kJ' ? r.e * KJ : r.e) + ' ' + r.eu);
+    if (r) [['p', 'protein'], ['c', 'carbs'], ['f', 'fat']].forEach(function (x) { if (r[x[0]] !== null) bits.push(x[1] + ' ' + r1(r[x[0]]) + ' g'); });
+    rd.textContent = bits.length ? bits.join(' \u00b7 ') : ta.value.trim() ? 'No calories or macros in it yet' : '';
+    go.disabled = !fuPhotoHas(r);
+  }
+  ta.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(read, 120); });
+  go.addEventListener('click', function () {
+    read(); if (!fuPhotoHas(r)) return;
+    var keep = ta.value, rr = r;
+    fuSwap(sh, function () { return use(rr, function () { return fuPhotoPaste(use, back, keep); }); });
+  });
+  read();
+  sh = fuSheet({ title: 'Paste from a photo', body: b, foot: [go], id: 'fuPaste', page: true, back: back });
+  return sh;
 }
 
 /* ── your own macros: protein, then carbs, then fat; calories follow ── */
@@ -3569,9 +3952,10 @@ function fuOwnSheet(meal, k, bc, o) {
      Kept in your foods by default, since a label worth photographing is a
      food you will have again. */
   var lbl = null, said = null;
+  /* the one line a label or a photo says its energy on */
+  if (fuLabelCan() || o.read) said = el('<p class="fu-lbl-said" id="fuLabelSaid" hidden></p>');
   if (fuLabelCan()) {
     lbl = el('<button type="button" class="fu-lbl" id="fuLabelGo">' + IC.label + '<span class="fu-spin" aria-hidden="true"></span><span>Scan the nutrition label</span><small></small></button>');
-    said = el('<p class="fu-lbl-said" id="fuLabelSaid" hidden></p>');
     var lin = el('<input type="file" accept="image/*" capture="environment" id="fuLabelIn" hidden>');
     lbl.addEventListener('click', function () { lin.value = ''; lin.click(); });
     lin.addEventListener('change', function () {
@@ -3589,6 +3973,10 @@ function fuOwnSheet(meal, k, bc, o) {
     });
     b.appendChild(lbl); b.appendChild(lin); b.appendChild(said);
   }
+  /* A PHOTO ALREADY READ (o.read, from the add page's Photo tile) comes in
+     with its figures in the boxes and what it said above them, and the
+     line is there whichever build this is: the website reads pasted text */
+  if (!lbl && said) b.appendChild(said);
   function fuLabelFill(r) {
     /* by the serving where the panel gives one, by 100 g where it does not */
     var w = r.sq || 100, m = w / 100;
@@ -3659,6 +4047,21 @@ function fuOwnSheet(meal, k, bc, o) {
   paint();
   sh = fuSheet({ title: 'Enter macros', body: b, foot: [go], id: 'fuOwn', page: true, back: o.back });
   if (o.label && lbl) $('#fuLabelIn', b).click();
+  /* the photo's own serving, by the serving: no scaling, since what it
+     printed is what was eaten. A name only where it plainly gave one, and
+     the caret in Name either way, the one box a photo most often leaves.
+     Kept by default only for a panel, as the label is: a packet is a food
+     you will have again, a menu screenshot a meal you had once */
+  if (o.read) {
+    var rd = o.read;
+    ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, b).value = rd[x] === null || rd[x] === undefined ? '' : String(r1(rd[x])); });
+    if (rd.w > 0) $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(rd.w / OZ * 100) / 100 : rd.w);
+    if (rd.n) $('#fuOwnN', b).value = rd.n;
+    if (rd.src === 'panel') keep = true;
+    paint();
+    var st = fuPhotoSaid(rd); if (st) { said.textContent = st; fuDrawer(said, true, true); }
+    var nm0 = $('#fuOwnN', b); nm0.focus(); try { nm0.setSelectionRange(nm0.value.length, nm0.value.length); } catch (e) {}
+  }
   return sh;
 }
 

@@ -47,6 +47,14 @@ Single-file apps that share a design system:
   plugin), never off the phone, and `fuLabelParse` turns the lines into
   per-100 g figures. `tests/fixtures/fuel2-labels.json` is 116 panels
   written to break it; every one has to read.
+  The add page's Photo tile (History: Barcode scan, Copy meal, Photo,
+  Quick add) reads any photo the same way — a panel, a meal-prep sticker,
+  a menu screenshot — and `fuPhotoParse` turns it into ONE serving's
+  macros, weight and name for a prefilled Enter macros; a panel with its
+  columns named goes through `fuLabelParse`. A calorie figure is shown,
+  never logged alone. The website takes the text pasted instead.
+  `tests/fixtures/fuel2-photos.json` holds the shapes, junk included.
+  Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   Its privacy page is `fuel2/privacy.html` and You links it absolute,
   in a new tab: a Home Screen app has no back button, so a page opened
   inside it cannot be left. Its App Store shell is `fuel2-ios/`, Lift's

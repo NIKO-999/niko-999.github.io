@@ -337,14 +337,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const full = (id) => page.evaluate((id) => { const s = document.getElementById(id); if (!s) return false; const r = s.getBoundingClientRect(); return s.classList.contains('is-page') && r.top < 1 && Math.abs(r.height - innerHeight) < 2; }, id);
       const add = await full('fuAdd');
       const tiles = await page.$$eval('#fuAdd .fu-tiles button span', (s) => s.map((x) => x.textContent).join('|'));
-      await frames(page); await page.click('#fuAddWater'); await settle(page); const water = await page.locator('#fuWaterSheet').count();
-      {
-        /* the add page gives way to the short water sheet as one glide from
-           its own height, not a drop of half the screen in a frame */
-        const L = (await framesEnd(page)).map((x) => x.sh.find((s) => s.id === 'fuWaterSheet')).filter(Boolean), hs = L.map((s) => s.h);
-        const drop = Math.max(0, ...hs.slice(1).map((h, i) => hs[i] - h));
-        ok('Water from the add page glides from the page\'s height down to its own', hs.length > 3 && hs[0] > 700 && hs[hs.length - 1] < 400 && drop < 200 && L.every((s) => Math.abs(s.y) <= 1), { first: hs[0], last: hs[hs.length - 1], drop });
-      }
+      /* the water sheet is Today's card's now: the add page has it as a tab */
+      const photo = await page.locator('#fuAddPhoto').count();
+      await page.evaluate(() => fuCloseAll()); await settle(page);
+      await page.click('#fuWater .fu-wbody'); await settle(page); const water = await page.locator('#fuWaterSheet').count();
       {
         /* ADD KEEPS THE BOX: the amount box is the same element after Add,
            still holding the caret and empty for the next one, and the sheet
@@ -383,7 +379,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       }
       await page.evaluate(() => fuCloseAll()); await settle(page); await page.click('[data-meal="d"] .fu-add'); await settle(page);
       await page.click('#fuAddCopy'); await settle(page); const copy = await page.locator('#fuCopy').count();
-      ok('logging food opens on four tiles where MyFitnessPal has them: barcode first, copy meal, water, quick add last, each going where it says', tiles === 'Barcode scan|Copy meal|Water|Quick add' && water === 1 && copy === 1, { tiles, water, copy });
+      ok('logging food opens on four tiles where MyFitnessPal has them: barcode first, copy meal, photo, quick add last, each going where it says', tiles === 'Barcode scan|Copy meal|Photo|Quick add' && photo === 1 && water === 1 && copy === 1, { tiles, photo, water, copy });
       await page.evaluate(() => { fuCloseAll(); fuOwnSheet('s'); }); await settle(page); const own = await full('fuOwn');
       await page.evaluate(() => { fuCloseAll(); fuYouSheet('Your data', 'fuYouData', fuYouData); }); await settle(page); const you = await full('fuYouData');
       await page.evaluate(() => { fuCloseAll(); fuAsk('Sure?', 'x', 'Yes', () => {}); }); await settle(page);
@@ -2179,6 +2175,177 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── A PHOTO OF WHAT YOU ATE, AND WATER AS A TAB. The add page's
+     History tiles are Barcode scan, Copy meal, Photo and Quick add; Photo
+     reads a panel, a meal-prep sticker or a menu screenshot ON THE PHONE
+     into Enter macros, and the website takes the same text pasted. Water
+     is the fourth tab, the same body as the water sheet. ── */
+  {
+    console.log('\n  a photo of what you ate, and the water tab');
+    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAAEklEQVR4nGP4z8CAB+GTG8HSALfKY52fTcuYAAAAAElFTkSuQmCC', 'base64');
+    /* fifty shapes people photograph, each with what it must read, and
+       junk that must read as nothing: a receipt, a gate, an oven, a goal */
+    const PX = JSON.parse(require('fs').readFileSync(path.join(__dirname, 'fixtures', 'fuel2-photos.json'), 'utf8'));
+    const LX = JSON.parse(require('fs').readFileSync(path.join(__dirname, 'fixtures', 'fuel2-labels.json'), 'utf8'));
+    const web = await ctx({ v: 1 });
+    const pr = await web.page.evaluate(([PX, LX]) => {
+      const bad = PX.map((f) => {
+        const r = fuPhotoParse(f.lines || fuPhotoText(f.text.join('\n'))), w = f.want, e = [];
+        ['p', 'c', 'f'].forEach((k) => { if (!(k in w)) return; const v = w[k]; if (v === null ? r[k] !== null : (r[k] === null || Math.abs(r[k] - v) > 0.15)) e.push(k + ' ' + r[k] + ' not ' + v); });
+        if ('e' in w && (w.e === null ? r.e !== null : (r.e === null || Math.abs(r.e - w.e) > w.e * 0.02))) e.push('e ' + r.e + ' not ' + w.e);
+        if ('eu' in w && r.eu !== w.eu) e.push('eu ' + r.eu);
+        if ('w' in w && Math.abs(r.w - w.w) > 0.5) e.push('w ' + r.w + ' not ' + w.w);
+        if ('n' in w && r.n !== w.n) e.push('n "' + r.n + '" not "' + w.n + '"');
+        return e.length ? f.name + ': ' + e.join(', ') : null;
+      }).filter(Boolean);
+      /* every panel the label reader reads, read again as a photo: by the
+         serving it prints, or per 100 g where it prints none */
+      let panel = 0;
+      const lbad = LX.map((f) => {
+        const r = fuPhotoParse(f.lines), w = f.want; if (r.src !== 'panel') return null; panel++;
+        const m = r.w / 100, e = [];
+        ['p', 'c', 'f'].forEach((k) => { const v = w[k]; if (v === undefined) return; const x = v === null ? null : v * m; if (x === null ? r[k] !== null : (r[k] === null || Math.abs(r[k] - x) > Math.max(0.2, x * 0.04))) e.push(k + ' ' + r[k] + ' not ' + x); });
+        if (w.sq != null && Math.abs(r.w - w.sq) > 0.5) e.push('w ' + r.w + ' not ' + w.sq);
+        return e.length ? f.name + ': ' + e.join(', ') : null;
+      }).filter(Boolean);
+      const dmg = [fuPhotoParse(null), fuPhotoParse([{ t: 5 }, null, { t: '' }]), fuPhotoParse('Protein 40g')].every((r) => !fuPhotoHas(r) && r.n === '' && r.w === 0);
+      return { bad, lbad, panel, dmg };
+    }, [PX, LX]);
+    ok('every one of ' + PX.length + ' photo shapes reads to its serving: menus, stickers, screenshots, lines split across rows, columns, and junk that reads as nothing', PX.length >= 45 && pr.bad.length === 0, pr.bad.slice(0, 6));
+    ok('a panel goes to the label reader and comes back by its serving, for every one of ' + LX.length + ' panels it routes there', pr.panel >= 100 && pr.lbad.length === 0, { panel: pr.panel, bad: pr.lbad.slice(0, 4) });
+    ok('a damaged reply from the reader reads as nothing, never a figure, a weight or a name', pr.dmg);
+
+    /* THE WATER TAB is the water sheet's body on the add page: the day's
+       figure, its fill, the bottles, an amount typed and the list */
+    await web.page.evaluate(() => { const d = fuDayW(tk()); d.w = [600, 250]; S.wa.goal = 3000; S.wa.adds = [600, 1500]; fuSave(); fuRender(); fuAddSheet('l', tk()); });
+    await web.page.waitForTimeout(450);
+    const tr = await web.page.evaluate(() => [...document.querySelectorAll('.fu-atab')].map((x) => x.textContent).join('|'));
+    ok('the add page\'s tabs are History, My Meals, My Recipes and Water', tr === 'History|My Meals|My Recipes|Water', tr);
+    await web.page.click('#fuTabW'); await web.page.waitForTimeout(300);
+    const wv = () => web.page.evaluate(() => {
+      const t = document.getElementById('fuWaterTab'), fl = t && t.querySelector('.fu-wfill'), fi = fl && fl.querySelector('i');
+      return { on: (document.querySelector('.fu-atab.is-on') || {}).id, fig: t && t.querySelector('.fu-fig').textContent, fill: fi ? Math.round(fi.getBoundingClientRect().width / fl.getBoundingClientRect().width * 100) : -1,
+        bumps: t ? [...t.querySelectorAll('.fu-wbumps .fu-chip')].map((x) => x.textContent).join('|') : '', rows: t ? t.querySelectorAll('.fu-row').length : -1, w: fuDayOf(tk()).w.join(),
+        tiles: getComputedStyle(document.querySelector('#fuAddBody .fu-tiles')).display, today: document.querySelector('#fuWater .fu-big').textContent };
+    });
+    const w1 = await wv();
+    ok('Water is the day\'s figure against the goal, a fill in proportion, the bottles you carry and the day\'s list, with no tiles over it',
+      w1.on === 'fuTabW' && w1.fig === '0.9 L of 3 L' && Math.abs(w1.fill - 28) <= 1 && w1.bumps === '+600 ml|+1.5 L' && w1.rows === 2 && w1.tiles === 'none', w1);
+    /* pressed only if it is there: a missing bottle fails the check below rather than hanging the file */
+    { const ch = await web.page.$$('#fuWaterTab .fu-wbumps .fu-chip'); if (ch[1]) await ch[1].click(); await web.page.waitForTimeout(300); }
+    const w2 = await wv();
+    ok('a bottle logs it there and then, and the tab, Today\'s card and the record all say so', w2.w === '600,250,1500' && w2.fig === '2.4 L of 3 L' && Math.abs(w2.fill - 78) <= 1 && w2.rows === 3 && /^2\.4 L/.test(w2.today), w2);
+    if (await web.page.isVisible('#fuToast button')) await web.page.click('#fuToast button'); await web.page.waitForTimeout(300);
+    const w3 = await wv();
+    ok('and Undo takes it back off, from the tab as well', w3.w === '600,250' && w3.fig === '0.9 L of 3 L' && w3.rows === 2, w3);
+    await web.page.fill('#fuWaterTab input', '0.4'); await web.page.click('#fuWaterTab .fu-btn'); await web.page.waitForTimeout(300);
+    await web.page.click('#fuWaterTab .fu-row .fu-plus >> nth=0'); await web.page.waitForTimeout(300);
+    const w4 = await wv();
+    ok('an amount typed is added, and a take-off takes that one off with Undo offered', w4.w === '250,400' && w4.rows === 2 && /Took off 0\.6 L/.test(await txt(web.page, '#fuToast')), w4);
+    /* THE ONE BODY: the water sheet Today's card opens says what the tab says */
+    await web.page.evaluate(() => { fuCloseAll(); }); await web.page.waitForTimeout(400);
+    await web.page.click('#fuWater .fu-wbody'); await web.page.waitForTimeout(450);
+    const ws = await web.page.evaluate(() => ({ fig: document.querySelector('#fuWaterSheet .fu-fig').textContent, fill: !!document.querySelector('#fuWaterSheet .fu-wfill'), rows: document.querySelectorAll('#fuWaterSheet .fu-row').length, bumps: document.querySelectorAll('#fuWaterSheet .fu-wbumps').length }));
+    ok('the water sheet is the same body: the same figure, fill and list, and no second set of bottles over Today\'s', ws.fig === '0.7 L of 3 L' && ws.fill && ws.rows === 2 && ws.bumps === 0, ws);
+    /* A SEARCH TYPED ON WATER IS HISTORY'S, and the box never moves */
+    await web.page.evaluate(() => { fuCloseAll(); fuAddSheet('l', tk(), { tab: 'w' }); }); await web.page.waitForTimeout(450);
+    const tabTop = await web.page.evaluate(() => Math.round(document.querySelector('.fu-atabs').getBoundingClientRect().top));
+    await web.page.fill('#fuQ', 'chick'); await web.page.waitForTimeout(250);
+    const sw = await web.page.evaluate(() => ({ local: !!document.getElementById('fuLocal'), water: !!document.getElementById('fuWaterTab'), lit: document.querySelectorAll('.fu-atab.is-on').length, ph: document.getElementById('fuQ').placeholder, top: Math.round(document.querySelector('.fu-atabs').getBoundingClientRect().top) }));
+    ok('typing on Water is a search of everything, as on History, and the tabs stay where they were', sw.local && !sw.water && sw.lit === 0 && sw.ph === 'Search foods' && sw.top === tabTop, sw);
+
+    /* THE PHOTO TILE, third, beside Quick add */
+    await web.page.evaluate(() => { fuCloseAll(); fuAddSheet('l', tk()); }); await web.page.waitForTimeout(450);
+    const pt = await web.page.evaluate(() => { const b = [...document.querySelectorAll('#fuAddBody .fu-tiles button')], r = (n) => n.getBoundingClientRect(); const ph = document.getElementById('fuAddPhoto'), q = document.getElementById('fuAddOwn');
+      const d = document.createElement('div'); d.innerHTML = IC.camera;
+      return { ids: b.map((x) => x.id).join('|'), next: ph && Math.abs(r(q).left - r(ph).right - 8) < 2 && Math.abs(r(q).top - r(ph).top) < 1, cam: ph && ph.querySelector('svg').outerHTML === d.firstChild.outerHTML, inp: (() => { const i = document.getElementById('fuPhotoIn'); return i ? i.type + '|' + i.accept + '|' + i.hasAttribute('capture') : ''; })() };
+    });
+    ok('Photo is the third tile, beside Quick add, under a camera', pt.ids === 'fuAddScan|fuAddCopy|fuAddPhoto|fuAddOwn' && pt.next && pt.cam, pt);
+    /* THE WEBSITE HAS NO READER: the same tile takes the text, pasted */
+    const reqs = []; web.page.on('request', (rq) => { if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(rq.url()) && !/^(data|blob):/.test(rq.url())) reqs.push(rq.url()); });
+    await web.page.click('#fuAddPhoto'); await web.page.waitForTimeout(450);
+    const pa = await web.page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), title: (document.querySelector('#fuPaste h2') || {}).textContent, go: (document.getElementById('fuPasteGo') || {}).disabled, back: !!document.querySelector('#fuPaste .fu-hbk') }));
+    ok('on the website Photo opens Paste from a photo, its button waiting for figures', pa.top === 'fuPaste' && /Paste/.test(pa.title) && pa.go && pa.back, pa);
+    if (pa.top === 'fuPaste') {
+    await web.page.fill('#fuPasteT', 'Chicken burrito bowl\n620 Cal \u00b7 P 45g C 60g F 18g'); await web.page.waitForTimeout(300);
+    const pr2 = await web.page.evaluate(() => ({ rd: document.getElementById('fuPasteRead').textContent, go: document.getElementById('fuPasteGo').disabled }));
+    ok('the text is read as it goes in, and says what it found', pr2.rd === '620 kcal \u00b7 protein 45 g \u00b7 carbs 60 g \u00b7 fat 18 g' && !pr2.go, pr2);
+    await web.page.click('#fuPasteGo'); await web.page.waitForTimeout(450);
+    const po = await web.page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, n: fuOwnN.value, said: fuLabelSaid.textContent, shown: !fuLabelSaid.hidden, focus: document.activeElement.id, go: fuOwnGo.textContent, keep: fuOwnSave.getAttribute('aria-checked') }));
+    ok('which fills Enter macros by the serving, names it, says what the photo said, and leaves the caret in Name', po.top === 'fuOwn' && po.p === '45' && po.c === '60' && po.f === '18' && po.n === 'Chicken burrito bowl' && po.said === 'The photo says 620 kcal' && po.shown && po.focus === 'fuOwnN' && po.go === 'Add to lunch' && po.keep === 'false', po);
+    await web.page.click('#fuOwn .fu-hbk'); await web.page.waitForTimeout(450);
+    const pb = await web.page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), t: (document.getElementById('fuPasteT') || {}).value }));
+    await web.page.click('#fuPaste .fu-hbk'); await web.page.waitForTimeout(450);
+    const pb2 = await web.page.evaluate(() => stack.map((s) => s.el.id).join() + '|' + (document.querySelector('.fu-atab.is-on') || {}).id);
+    ok('the way back is the pasted text, kept, and then the add page on History', pb.top === 'fuPaste' && /burrito/.test(pb.t) && pb2 === 'fuAdd|fuTabH', { pb, pb2 });
+    }
+    ok('none of it left the phone', reqs.length === 0, reqs);
+    await web.c.close();
+
+    /* THE APP: the iPhone reads the photo, and Enter macros comes up filled */
+    let LINES = [];
+    const { c, page } = await ctx({ v: 1 });
+    await c.exposeBinding('__lines', () => LINES);
+    await c.addInitScript(() => {
+      window.__sent = 0;
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: {
+        readText: async (o) => { window.__sent++; const l = await window.__lines(); await new Promise((r) => setTimeout(r, 300)); return { lines: l }; },
+        setSnapshot: async () => {}, caps: async () => ({ group: false }) } } };
+    });
+    await page.reload(); await page.waitForTimeout(400);
+    const L = (rows) => rows.map((t, i) => ({ t, x: 0.08, y: 0.1 + i * 0.05, w: 0.8, h: 0.035 }));
+    const nreq = []; page.on('request', (rq) => { if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(rq.url()) && !/^(data|blob):/.test(rq.url())) nreq.push(rq.url()); });
+    const shoot = async (rows) => { LINES = L(rows); await page.setInputFiles('#fuPhotoIn', { name: 'photo.png', mimeType: 'image/png', buffer: PNG }); };
+    await page.evaluate(() => fuAddSheet('d', tk())); await page.waitForTimeout(450);
+    const inp = await page.evaluate(() => { const i = document.getElementById('fuPhotoIn'); return i.accept + '|' + i.hasAttribute('capture'); });
+    ok('the photo comes from the camera or the library: an image, with no capture to force the camera', inp === 'image/*|false', inp);
+    await shoot(['Grilled chicken wrap', '650 Cal', 'Protein 42g \u00b7 Carbs 55g \u00b7 Fat 26g']);
+    await page.waitForTimeout(120);
+    const bz = await page.evaluate(() => { const t = document.getElementById('fuAddPhoto'); return { busy: t.classList.contains('is-busy'), word: t.querySelector('span:not(.fu-spin)').textContent, label: t.getAttribute('aria-label'), spin: getComputedStyle(t.querySelector('.fu-spin')).display, ic: getComputedStyle(t.querySelector('.fu-ic')).display }; });
+    ok('the tile says it is reading while the phone reads: a ring where the camera was', bz.busy && /Reading/.test(bz.word) && bz.label === 'Reading the photo\u2026' && bz.spin !== 'none' && bz.ic === 'none', bz);
+    await page.waitForTimeout(700);
+    const nf = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, n: fuOwnN.value, said: fuLabelSaid.textContent, focus: document.activeElement.id, sent: window.__sent }));
+    ok('read on the phone, the photo fills Enter macros, its name, and what it said', nf.top === 'fuOwn' && nf.sent === 1 && nf.p === '42' && nf.c === '55' && nf.f === '26' && nf.n === 'Grilled chicken wrap' && nf.said === 'The photo says 650 kcal' && nf.focus === 'fuOwnN', nf);
+    await page.click('#fuOwnGo'); await page.waitForTimeout(450);
+    const lg = await page.evaluate(() => { const e = fuDayOf(tk()).e.slice(-1)[0]; return e ? { m: e.m, n: e.fd.n, p: e.fd.per.p, c: e.fd.per.c, f: e.fd.per.f, mine: S.mine.some((x) => x.n === e.fd.n), open: stack.length } : null; });
+    ok('Add logs it to the meal the add page was on, as Quick add does, and does not keep it unless asked', lg && lg.m === 'd' && lg.n === 'Grilled chicken wrap' && lg.p === 42 && lg.c === 55 && lg.f === 26 && !lg.mine && lg.open === 0, lg);
+    /* calories with no macros: Fuel logs macros, so the boxes wait for them */
+    await page.evaluate(() => fuAddSheet('d', tk())); await page.waitForTimeout(450);
+    const n0 = await page.evaluate(() => fuDayOf(tk()).e.length);
+    await shoot(['Large flat white', '180 Cal']); await page.waitForTimeout(900);
+    const co = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, n: fuOwnN.value, said: fuLabelSaid.textContent, k: fuOwnK.textContent }));
+    ok('a photo with calories and no macros says so, and leaves the three boxes empty to type', co.top === 'fuOwn' && co.p === '' && co.c === '' && co.f === '' && co.n === 'Large flat white' && co.said === 'The photo says 180 kcal, but not its protein, carbs or fat' && co.k === '0', co);
+    await page.click('#fuOwnGo'); await page.waitForTimeout(300);
+    ok('and a bare calorie figure is never logged on its own', await page.evaluate(() => fuDayOf(tk()).e.length) === n0 && /protein, carbs or fat/.test(await txt(page, '#fuToast')));
+    /* the read energy and the macros' energy more than 15% apart: both are shown */
+    await page.click('#fuOwn .fu-hbk'); await page.waitForTimeout(450);
+    await shoot(['Pad thai 620 Cal', 'P 20g C 30g F 10g']); await page.waitForTimeout(900);
+    const dz = await page.evaluate(() => ({ said: fuLabelSaid.textContent, n: fuOwnN.value }));
+    ok('where the photo\'s energy and its macros disagree by more than 15%, the line shows both to check', dz.said === 'The photo says 620 kcal \u00b7 its macros make 290 kcal' && dz.n === 'Pad thai', dz);
+    await page.click('#fuOwn .fu-hbk'); await page.waitForTimeout(450);
+    await shoot(['Bun cha 560 Cal', 'P 30g C 65g F 20g']); await page.waitForTimeout(900);
+    ok('and within 15% it shows the photo\'s figure alone', await txt(page, '#fuLabelSaid') === 'The photo says 560 kcal');
+    /* the way back is the add page, on the tab it was on */
+    await page.click('#fuOwn .fu-hbk'); await page.waitForTimeout(450);
+    const bk = await page.evaluate(() => stack.map((s) => s.el.id).join() + '|' + (document.querySelector('.fu-atab.is-on') || {}).id + '|' + document.getElementById('fuAddPhoto').classList.contains('is-busy'));
+    ok('the way back from Enter macros is the add page on History, the tile at rest', bk === 'fuAdd|fuTabH|false', bk);
+    /* a photo with nothing in it says so and opens nothing */
+    await shoot(['Woolworths', 'Total $14.90', 'Order #12345', '9:41 AM']); await page.waitForTimeout(900);
+    const jk = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), busy: document.getElementById('fuAddPhoto').classList.contains('is-busy'), t: document.getElementById('fuToast').textContent }));
+    ok('a photo with no calories or macros in it says so and stays on the add page', jk.top === 'fuAdd' && !jk.busy && /Could not find calories or macros/.test(jk.t), jk);
+    /* AN INGREDIENT, photographed: the figures go to the recipe */
+    await page.evaluate(() => { fuCloseAll(); window.__got = null; fuAddSheet('d', tk(), { pick: function (x) { window.__got = x; return function () {}; } }); }); await page.waitForTimeout(450);
+    const pti = await page.$$eval('#fuAddBody .fu-tiles button', (b) => b.map((x) => x.id).join('|') + '|' + getComputedStyle(b[0].parentNode).gridTemplateColumns.split(' ').length);
+    await shoot(['Tomato passata', 'Serving size 100g', 'Protein 1.6g', 'Carbs 7g', 'Fat 0.2g']); await page.waitForTimeout(900);
+    const pg = await page.evaluate(() => ({ go: fuOwnGo.textContent, p: fuOwnp.value, w: fuOwnW.value }));
+    await page.click('#fuOwnGo'); await page.waitForTimeout(450);
+    const gi = await page.evaluate(() => window.__got && { n: window.__got.fd.n, p: window.__got.fd.per.p, logged: fuDayOf(tk()).e.some((x) => x.fd.n === 'Tomato passata') });
+    ok('finding an ingredient offers Photo between Barcode scan and Quick add, three to a row', pti === 'fuAddScan|fuAddPhoto|fuAddOwn|3', pti);
+    ok('and a photographed ingredient goes to the recipe, logged nowhere', pg.go === 'Add to recipe' && pg.p === '1.6' && pg.w === '100' && gi && gi.n === 'Tomato passata' && Math.abs(gi.p - 1.6) < 0.01 && !gi.logged, { pg, gi });
+    ok('the photo is read on the phone: nothing in any of it left the phone', nreq.length === 0, nreq);
+    await c.close();
+  }
+
   /* ── RECIPES: made once, eaten a serving at a time ── */
   {
     console.log('\n  recipes');
@@ -2197,7 +2364,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         order: r(q).top < r(tb).top && r(tb).top < r(tl).top, tiles: [...tl.querySelectorAll('button span')].map((x) => x.textContent) };
     });
     ok('the add page: back top left, the meal in the middle, no meal bar, search then tabs then tiles', lay.back && !lay.x && lay.meal && !lay.seg && lay.order, lay);
-    ok('the tabs are History, My Meals and My Recipes, opening on History: there is no My Foods', lay.tabs.join() === 'History,My Meals,My Recipes' && lay.on === 'History', lay);
+    ok('the tabs are History, My Meals, My Recipes and Water, opening on History: there is no My Foods', lay.tabs.join() === 'History,My Meals,My Recipes,Water' && lay.on === 'History', lay);
     ok('Barcode scan is first and Quick add last', lay.tiles[0] === 'Barcode scan' && lay.tiles[3] === 'Quick add', lay.tiles);
     await page.selectOption('#fuAddMeal select', 'l'); await page.waitForTimeout(200);
     ok('the meal in the middle changes the meal', await txt(page, '#fuAddMeal span') === 'Lunch' && /lunch/.test(await page.getAttribute('#fuAdd', 'aria-label')));
@@ -2221,8 +2388,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.fill('#fuRcN', 'Test stew'); await page.fill('#fuRcSv', '4');
     /* an ingredient found by search, with an amount chosen on its page */
     await page.click('#fuRcAdd'); await page.waitForTimeout(450);
-    const pk = await page.evaluate(() => ({ top: stack[stack.length - 1].el.id, title: document.querySelector('#fuAdd h2').textContent, seg: !!document.querySelector('#fuAddBody .fu-seg'), copy: !!document.getElementById('fuAddCopy'), water: !!document.getElementById('fuAddWater'), scan: !!document.getElementById('fuAddScan'), own: !!document.getElementById('fuAddOwn'), rc: !!document.getElementById('fuRecipes') }));
-    ok('Add ingredient is the search with no meal to pick, no Copy meal or Water, and no recipes in it', pk.top === 'fuAdd' && pk.title === 'Add ingredient' && !pk.seg && !pk.copy && !pk.water && pk.scan && pk.own && !pk.rc, pk);
+    const pk = await page.evaluate(() => ({ top: stack[stack.length - 1].el.id, title: document.querySelector('#fuAdd h2').textContent, seg: !!document.querySelector('#fuAddBody .fu-seg'), copy: !!document.getElementById('fuAddCopy'), water: !!document.getElementById('fuTabW'), scan: !!document.getElementById('fuAddScan'), photo: !!document.getElementById('fuAddPhoto'), own: !!document.getElementById('fuAddOwn'), rc: !!document.getElementById('fuRecipes') }));
+    ok('Add ingredient is the search with no meal to pick, no Copy meal or Water, and no recipes in it', pk.top === 'fuAdd' && pk.title === 'Add ingredient' && !pk.seg && !pk.copy && !pk.water && pk.scan && pk.photo && pk.own && !pk.rc, pk);
     /* FINDING AN INGREDIENT IS ONE LIST: the first hit is the Best match
        and the rest More results, as MyFitnessPal's ingredient search is,
        and Open Food Facts lands in that same list once it is asked */
@@ -2384,11 +2551,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         mkrow: !!document.querySelector('#fuRes #fuRecipeNew, #fuRes .fu-mkrow') };
     }, t);
     const T = {};
-    for (const t of ['M', 'R', 'H']) { await page.click('#fuTab' + t); await page.waitForTimeout(250); T[t] = await tabOf(t); }
-    ok('each tab has its own tiles: History scan, copy meal, water, quick add; My Meals create and copy previous; My Recipes create',
-      T.H.words === 'Barcode scan|Copy meal|Water|Quick add' && T.M.words === 'Create meal|Copy previous meal' && T.R.words === 'Create recipe', [T.H.words, T.M.words, T.R.words]);
+    for (const t of ['M', 'R', 'W', 'H']) { await page.click('#fuTab' + t); await page.waitForTimeout(250); T[t] = await tabOf(t); }
+    ok('each tab has its own tiles: History scan, copy meal, photo, quick add; My Meals create and copy previous; My Recipes create; Water none, it is the logging',
+      T.H.words === 'Barcode scan|Copy meal|Photo|Quick add' && T.M.words === 'Create meal|Copy previous meal' && T.R.words === 'Create recipe' && T.W.words === '', [T.H.words, T.M.words, T.R.words, T.W.words]);
     ok('a tile keeps its id where its action appears, the new ones have their own, and no id is on the page twice',
-      T.H.ids === 'fuAddScan|fuAddCopy|fuAddWater|fuAddOwn' && T.M.ids === 'fuAddMealNew|fuAddCopy' && T.R.ids === 'fuRecipeNew' && ['H', 'M', 'R'].every((t) => !T[t].dup.length), [T.H.ids, T.M.ids, T.R.ids, T.H.dup]);
+      T.H.ids === 'fuAddScan|fuAddCopy|fuAddPhoto|fuAddOwn' && T.M.ids === 'fuAddMealNew|fuAddCopy' && T.R.ids === 'fuRecipeNew' && ['H', 'M', 'R', 'W'].every((t) => !T[t].dup.length), [T.H.ids, T.M.ids, T.R.ids, T.H.dup, T.W.dup]);
     ok('the first tile on My Meals and My Recipes is one box in one place, and History\'s four share a row', T.M.box.split('|')[0] === T.R.box && new Set(T.H.box.split('|').map((x) => x.split(',')[1])).size === 1, [T.M.box, T.R.box, T.H.box]);
     ok('each tab\'s list is headed by its name, at the size of a title, over its first row',
       T.H.cap === 'Recently logged' && T.M.cap === 'My Meals' && T.R.cap === 'My Recipes' && ['H', 'M', 'R'].every((t) => T[t].capSz >= 18 && T[t].capAbove), ['H', 'M', 'R'].map((t) => [T[t].cap, T[t].capSz, T[t].capAbove]));
@@ -2421,7 +2588,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* AN INGREDIENT: the search alone, two tiles, no row of one tab */
     await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk(), { pick: function () { return function () {}; } }); }); await settle(page);
     const pm = await page.evaluate(() => ({ tabs: document.querySelectorAll('.fu-atab').length, row: !!document.querySelector('#fuAdd .fu-atabs'), tiles: [...document.querySelectorAll('#fuAddBody .fu-tiles button')].map((b) => b.textContent).join('|') }));
-    ok('adding an ingredient keeps it simple: no tabs, Barcode scan and Quick add', pm.tabs === 0 && !pm.row && pm.tiles === 'Barcode scan|Quick add', pm);
+    ok('adding an ingredient keeps it simple: no tabs, Barcode scan, Photo and Quick add', pm.tabs === 0 && !pm.row && pm.tiles === 'Barcode scan|Photo|Quick add', pm);
     await c.close();
   }
   /* ── MEALS, where MyFitnessPal has them: a row is the meal's page and a +,
@@ -2555,13 +2722,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuFullDiary'); await settle(page);
     const dl = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), focus: ((document.querySelector('#fuMealList .is-focus') || {}).textContent || '') }));
     ok('and it opens the day\'s diary on the first meal with food, as View diary does', dl.top === 'fuMealList' && /Lunch/.test(dl.focus) && /Rump/.test(dl.focus), dl);
-    /* Water from the add page's tile carries the arrow back and comes back to it, on History */
-    await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk()); }); await settle(page);
-    await page.click('#fuAddWater'); await settle(page);
-    const wo = await page.evaluate(() => stack.map((s) => s.el.id).join() + (document.querySelector('#fuWaterSheet .fu-hbk') ? '+arrow' : ''));
-    await page.keyboard.press('Escape'); await settle(page);
-    const wb = await page.evaluate(() => stack.map((s) => s.el.id).join() + '|' + (document.querySelector('.fu-atab.is-on') || {}).id);
-    ok('Water from the add page carries the arrow back, and comes back to it on History', wo === 'fuWaterSheet+arrow' && wb === 'fuAdd|fuTabH', { wo, wb });
+    /* the add page asked for on its Water tab opens on it: the way back from anything it opens */
+    await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk(), { tab: 'w' }); }); await settle(page);
+    const wb = await page.evaluate(() => stack.map((s) => s.el.id).join() + '|' + (document.querySelector('.fu-atab.is-on') || {}).id + '|' + !!document.getElementById('fuWaterTab'));
+    ok('the add page asked for on Water opens on Water', wb === 'fuAdd|fuTabW|true', wb);
     /* the scale is a dial with a needle, not a hook that reads as a question mark */
     ok('the Weight glyph is a dial window with a needle', await page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = IC.scale; const ps = [...d.querySelectorAll('path')].map((x) => x.getAttribute('d')); return ps.length === 2 && /z$/i.test(ps[0].trim()) && ps.every((x) => !/a4 4 0 0 1 6 0l/.test(x)); }));
     /* a recipe's Ingredients is a title, as a meal's Meal items is, and an

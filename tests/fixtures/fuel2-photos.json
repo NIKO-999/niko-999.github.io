@@ -1,0 +1,822 @@
+[
+ {
+  "name": "menu line, Cal and P C F",
+  "text": [
+   "Chicken burrito bowl 620 Cal \u00b7 P 45g C 60g F 18g"
+  ],
+  "want": {
+   "p": 45,
+   "c": 60,
+   "f": 18,
+   "e": 620,
+   "eu": "kcal",
+   "n": "Chicken burrito bowl",
+   "w": 0
+  }
+ },
+ {
+  "name": "words in a row",
+  "text": [
+   "Protein 42g Carbs 48g Fat 16g"
+  ],
+  "want": {
+   "p": 42,
+   "c": 48,
+   "f": 16,
+   "e": null,
+   "n": ""
+  }
+ },
+ {
+  "name": "compact letters after the figure",
+  "text": [
+   "520 kcal 42P 48C 16F"
+  ],
+  "want": {
+   "p": 42,
+   "c": 48,
+   "f": 16,
+   "e": 520,
+   "eu": "kcal",
+   "n": ""
+  }
+ },
+ {
+  "name": "lines split across rows",
+  "text": [
+   "Teriyaki salmon",
+   "540 kcal",
+   "Protein",
+   "38g",
+   "Carbs",
+   "52g",
+   "Fat",
+   "19g"
+  ],
+  "want": {
+   "p": 38,
+   "c": 52,
+   "f": 19,
+   "e": 540,
+   "n": "Teriyaki salmon"
+  }
+ },
+ {
+  "name": "figure then word, stacked",
+  "text": [
+   "Beef pho",
+   "480",
+   "Cal",
+   "35 g",
+   "Protein",
+   "58 g",
+   "Carbs",
+   "9 g",
+   "Fat"
+  ],
+  "want": {
+   "p": 35,
+   "c": 58,
+   "f": 9,
+   "e": 480,
+   "n": "Beef pho"
+  }
+ },
+ {
+  "name": "grams first, words after",
+  "text": [
+   "42g protein, 48g carbs, 16g fat"
+  ],
+  "want": {
+   "p": 42,
+   "c": 48,
+   "f": 16
+  }
+ },
+ {
+  "name": "grams first, no commas",
+  "text": [
+   "42g protein 48g carbs 16g fat \u00b7 520 calories"
+  ],
+  "want": {
+   "p": 42,
+   "c": 48,
+   "f": 16,
+   "e": 520
+  }
+ },
+ {
+  "name": "colons",
+  "text": [
+   "Protein: 30 g",
+   "Carbohydrate: 45 g",
+   "Fat: 12 g",
+   "Calories: 410"
+  ],
+  "want": {
+   "p": 30,
+   "c": 45,
+   "f": 12,
+   "e": 410
+  }
+ },
+ {
+  "name": "letters with colons",
+  "text": [
+   "P: 40g  C: 55g  F: 14g"
+  ],
+  "want": {
+   "p": 40,
+   "c": 55,
+   "f": 14
+  }
+ },
+ {
+  "name": "spaced bare letters, all three in order",
+  "text": [
+   "Poke bowl",
+   "P 31 \u00b7 C 70 \u00b7 F 22 \u00b7 590 Cal"
+  ],
+  "want": {
+   "p": 31,
+   "c": 70,
+   "f": 22,
+   "e": 590,
+   "n": "Poke bowl"
+  }
+ },
+ {
+  "name": "kilojoules only",
+  "text": [
+   "Lamb souvlaki 2,590 kJ",
+   "Protein 41g Carbs 62g Fat 24g"
+  ],
+  "want": {
+   "p": 41,
+   "c": 62,
+   "f": 24,
+   "e": 619,
+   "eu": "kJ",
+   "n": "Lamb souvlaki"
+  }
+ },
+ {
+  "name": "kJ and Cal both, Cal wins",
+  "text": [
+   "Energy 2590kJ (619 Cal)",
+   "Protein 41g"
+  ],
+  "want": {
+   "p": 41,
+   "e": 619,
+   "eu": "kcal"
+  }
+ },
+ {
+  "name": "decimals",
+  "text": [
+   "Protein 3.5g Carbs 12.4g Fat 0.8g"
+  ],
+  "want": {
+   "p": 3.5,
+   "c": 12.4,
+   "f": 0.8
+  }
+ },
+ {
+  "name": "zero fat",
+  "text": [
+   "Protein 25g",
+   "Carbs 3g",
+   "Fat 0g",
+   "120 kcal"
+  ],
+  "want": {
+   "p": 25,
+   "c": 3,
+   "f": 0,
+   "e": 120
+  }
+ },
+ {
+  "name": "a meal-prep sticker, shouted",
+  "text": [
+   "CHICKEN & RICE 350g",
+   "Calories 560",
+   "Protein 45g",
+   "Carbs 60g",
+   "Fat 14g",
+   "Keep refrigerated"
+  ],
+  "want": {
+   "p": 45,
+   "c": 60,
+   "f": 14,
+   "e": 560,
+   "w": 350,
+   "n": "Chicken & rice"
+  }
+ },
+ {
+  "name": "meal-prep with serving size",
+  "text": [
+   "Beef Bolognese",
+   "Serving size 400g",
+   "Energy 2,450 kJ",
+   "Protein 38.2g",
+   "Fat, total 18.4g",
+   "Carbohydrate 52.1g",
+   "Use by 12/03"
+  ],
+  "want": {
+   "p": 38.2,
+   "c": 52.1,
+   "f": 18.4,
+   "e": 585.6,
+   "eu": "kJ",
+   "w": 400,
+   "n": "Beef Bolognese"
+  }
+ },
+ {
+  "name": "saturated fat is not fat",
+  "text": [
+   "Total Fat 8g",
+   "Saturated Fat 3g",
+   "Protein 9g",
+   "Total Carbohydrate 37g"
+  ],
+  "want": {
+   "p": 9,
+   "c": 37,
+   "f": 8
+  }
+ },
+ {
+  "name": "saturated first, then fat",
+  "text": [
+   "Saturated fat 2g",
+   "Fat 11g",
+   "Protein 20g",
+   "Carbs 30g"
+  ],
+  "want": {
+   "p": 20,
+   "c": 30,
+   "f": 11
+  }
+ },
+ {
+  "name": "sugars and fibre are not carbs",
+  "text": [
+   "Sugars 5g",
+   "Dietary fibre 4g",
+   "Carbohydrate 22g",
+   "Protein 6g",
+   "Fat 3g"
+  ],
+  "want": {
+   "p": 6,
+   "c": 22,
+   "f": 3
+  }
+ },
+ {
+  "name": "net carbs taken only if alone",
+  "text": [
+   "Net carbs 8g",
+   "Total carbs 20g",
+   "Protein 15g",
+   "Fat 9g"
+  ],
+  "want": {
+   "p": 15,
+   "c": 20,
+   "f": 9
+  }
+ },
+ {
+  "name": "US facts panel, by the serving",
+  "text": [
+   "Nutrition Facts",
+   "Serving size 1 cup (55g)",
+   "Calories 230",
+   "Calories from Fat 72",
+   "Total Fat 8g",
+   "Saturated Fat 1g",
+   "Protein 3g",
+   "Total Carbohydrate 37g",
+   "2,000 calorie diet"
+  ],
+  "want": {
+   "p": 3,
+   "c": 37,
+   "f": 8,
+   "e": 230,
+   "w": 55
+  }
+ },
+ {
+  "name": "a delivery app card",
+  "text": [
+   "9:41",
+   "Uber Eats",
+   "Grilled chicken wrap",
+   "$14.90",
+   "650 Cal",
+   "Protein 42g \u00b7 Carbs 55g \u00b7 Fat 26g",
+   "Add to order"
+  ],
+  "want": {
+   "p": 42,
+   "c": 55,
+   "f": 26,
+   "e": 650,
+   "n": "Grilled chicken wrap"
+  }
+ },
+ {
+  "name": "energy word with kJ",
+  "text": [
+   "Energy 1520kJ",
+   "Protein 30g",
+   "Fat 10g",
+   "Carbohydrate 40g"
+  ],
+  "want": {
+   "p": 30,
+   "c": 40,
+   "f": 10,
+   "e": 363.3,
+   "eu": "kJ"
+  }
+ },
+ {
+  "name": "calories only, no macros",
+  "text": [
+   "Large flat white",
+   "180 Cal"
+  ],
+  "want": {
+   "p": null,
+   "c": null,
+   "f": null,
+   "e": 180,
+   "n": "Large flat white"
+  }
+ },
+ {
+  "name": "macros only, no energy",
+  "text": [
+   "Protein 20g Carbs 30g Fat 5g"
+  ],
+  "want": {
+   "p": 20,
+   "c": 30,
+   "f": 5,
+   "e": null
+  }
+ },
+ {
+  "name": "two of three by letters",
+  "text": [
+   "P 30g \u00b7 C 40g"
+  ],
+  "want": {
+   "p": 30,
+   "c": 40,
+   "f": null
+  }
+ },
+ {
+  "name": "a goal is not this food",
+  "text": [
+   "Goal 2,000 Cal",
+   "Remaining 1,380",
+   "Protein 40g Carbs 50g Fat 10g"
+  ],
+  "want": {
+   "p": 40,
+   "c": 50,
+   "f": 10,
+   "e": null
+  }
+ },
+ {
+  "name": "percentages are not grams",
+  "text": [
+   "Protein 32%",
+   "Carbs 45%",
+   "Fat 23%",
+   "600 kcal"
+  ],
+  "want": {
+   "p": null,
+   "c": null,
+   "f": null,
+   "e": 600
+  }
+ },
+ {
+  "name": "grams next to percentages",
+  "text": [
+   "Protein 32% 45g",
+   "Fat 23% 15g",
+   "Carbs 45% 60g"
+  ],
+  "want": {
+   "p": 45,
+   "c": 60,
+   "f": 15
+  }
+ },
+ {
+  "name": "mg is not g",
+  "text": [
+   "Protein 120mg",
+   "Sodium 400mg"
+  ],
+  "want": {
+   "p": null,
+   "c": null,
+   "f": null
+  }
+ },
+ {
+  "name": "macro row in columns",
+  "want": {
+   "p": 40,
+   "c": 50,
+   "f": 12,
+   "n": ""
+  },
+  "lines": [
+   {
+    "t": "Protein",
+    "x": 0.1,
+    "y": 0.3,
+    "w": 0.15,
+    "h": 0.03
+   },
+   {
+    "t": "Carbs",
+    "x": 0.42,
+    "y": 0.3,
+    "w": 0.12,
+    "h": 0.03
+   },
+   {
+    "t": "Fat",
+    "x": 0.75,
+    "y": 0.3,
+    "w": 0.08,
+    "h": 0.03
+   },
+   {
+    "t": "40g",
+    "x": 0.1,
+    "y": 0.35,
+    "w": 0.1,
+    "h": 0.03
+   },
+   {
+    "t": "50g",
+    "x": 0.42,
+    "y": 0.35,
+    "w": 0.1,
+    "h": 0.03
+   },
+   {
+    "t": "12g",
+    "x": 0.75,
+    "y": 0.35,
+    "w": 0.1,
+    "h": 0.03
+   }
+  ]
+ },
+ {
+  "name": "macro row in columns, figures above",
+  "want": {
+   "p": 31,
+   "c": 22,
+   "f": 9
+  },
+  "lines": [
+   {
+    "t": "31 g",
+    "x": 0.08,
+    "y": 0.4,
+    "w": 0.12,
+    "h": 0.03
+   },
+   {
+    "t": "22 g",
+    "x": 0.43,
+    "y": 0.4,
+    "w": 0.12,
+    "h": 0.03
+   },
+   {
+    "t": "9 g",
+    "x": 0.78,
+    "y": 0.4,
+    "w": 0.1,
+    "h": 0.03
+   },
+   {
+    "t": "Protein",
+    "x": 0.07,
+    "y": 0.45,
+    "w": 0.15,
+    "h": 0.03
+   },
+   {
+    "t": "Carbs",
+    "x": 0.42,
+    "y": 0.45,
+    "w": 0.13,
+    "h": 0.03
+   },
+   {
+    "t": "Fat",
+    "x": 0.78,
+    "y": 0.45,
+    "w": 0.08,
+    "h": 0.03
+   }
+  ]
+ },
+ {
+  "name": "columns as one observation",
+  "want": {
+   "p": 24,
+   "c": 33,
+   "f": 7
+  },
+  "lines": [
+   {
+    "t": "Protein      Carbs      Fat",
+    "x": 0.1,
+    "y": 0.3,
+    "w": 0.8,
+    "h": 0.03
+   },
+   {
+    "t": "24g          33g          7g",
+    "x": 0.1,
+    "y": 0.35,
+    "w": 0.8,
+    "h": 0.03
+   }
+  ]
+ },
+ {
+  "name": "panel with per 100g column, by the serve",
+  "text": [
+   "NUTRITION INFORMATION",
+   "Servings per package: 8",
+   "Serving size: 40g",
+   "Per Serve   Per 100g",
+   "Energy 608kJ 1520kJ",
+   "Protein 3.3g 8.2g",
+   "Fat, total 1.4g 3.4g",
+   "- saturated 0.3g 0.8g",
+   "Carbohydrate 24.0g 60.1g"
+  ],
+  "want": {
+   "p": 3.3,
+   "c": 24,
+   "f": 1.4,
+   "e": 145.3,
+   "eu": "kJ",
+   "w": 40,
+   "n": ""
+  }
+ },
+ {
+  "name": "panel per 100g only",
+  "text": [
+   "Nutrition information",
+   "Per 100g",
+   "Energy 1600kJ",
+   "Protein 10g",
+   "Fat, total 20g",
+   "Carbohydrate 30g"
+  ],
+  "want": {
+   "p": 10,
+   "c": 30,
+   "f": 20,
+   "w": 100
+  }
+ },
+ {
+  "name": "kcal with thousands",
+  "text": [
+   "Family pizza 1,850 kcal",
+   "Protein 80g Carbs 210g Fat 70g"
+  ],
+  "want": {
+   "p": 80,
+   "c": 210,
+   "f": 70,
+   "e": 1850,
+   "n": "Family pizza"
+  }
+ },
+ {
+  "name": "protein in the name is not a figure",
+  "text": [
+   "Protein pancakes",
+   "(150g)",
+   "Calories 320",
+   "Protein 28g Carbs 35g Fat 7g"
+  ],
+  "want": {
+   "p": 28,
+   "c": 35,
+   "f": 7,
+   "e": 320,
+   "n": "Protein pancakes",
+   "w": 150
+  }
+ },
+ {
+  "name": "a receipt",
+  "text": [
+   "Woolworths",
+   "Total $14.90",
+   "Order #12345",
+   "Card ****1234",
+   "9:41 AM"
+  ],
+  "want": {
+   "p": null,
+   "c": null,
+   "f": null,
+   "e": null,
+   "n": ""
+  }
+ },
+ {
+  "name": "a gym and an address",
+  "text": [
+   "Fat Burner Gym",
+   "Protein Bar Co. est 1998",
+   "12 Carb Street",
+   "Ph 0412 345 678"
+  ],
+  "want": {
+   "p": null,
+   "c": null,
+   "f": null,
+   "e": null
+  }
+ },
+ {
+  "name": "seats and gates",
+  "text": [
+   "Gate C 12",
+   "Seat F 4",
+   "Flight QF 401"
+  ],
+  "want": {
+   "p": null,
+   "c": null,
+   "f": null,
+   "e": null
+  }
+ },
+ {
+  "name": "an oven",
+  "text": [
+   "Bake at 180C for 20 mins",
+   "or 350F"
+  ],
+  "want": {
+   "p": null,
+   "c": null,
+   "f": null,
+   "e": null
+  }
+ },
+ {
+  "name": "a calorie diet only",
+  "text": [
+   "Percent daily values are based on a 2,000 calorie diet"
+  ],
+  "want": {
+   "e": null,
+   "p": null
+  }
+ },
+ {
+  "name": "dates and times",
+  "text": [
+   "Best before 12 Jan 2027",
+   "Packed 03/11/26 14:02",
+   "Serves 4"
+  ],
+  "want": {
+   "p": null,
+   "c": null,
+   "f": null,
+   "e": null,
+   "w": 0
+  }
+ },
+ {
+  "name": "fat as a percentage",
+  "text": [
+   "Body fat 18%",
+   "Low fat 2% milk"
+  ],
+  "want": {
+   "f": null,
+   "p": null,
+   "c": null
+  }
+ },
+ {
+  "name": "a fitness app day",
+  "text": [
+   "Burned 450 cal",
+   "Exercise 300 kcal",
+   "Steps 12,000"
+  ],
+  "want": {
+   "e": null,
+   "p": null,
+   "c": null,
+   "f": null
+  }
+ },
+ {
+  "name": "nothing at all",
+  "text": [],
+  "want": {
+   "p": null,
+   "c": null,
+   "f": null,
+   "e": null,
+   "n": ""
+  }
+ },
+ {
+  "name": "a single word heading over a menu line",
+  "text": [
+   "Lunch",
+   "Salmon nigiri 8 pcs 420 Cal P 28g C 52g F 10g"
+  ],
+  "want": {
+   "p": 28,
+   "c": 52,
+   "f": 10,
+   "e": 420
+  }
+ },
+ {
+  "name": "figures far past a serving are refused",
+  "text": [
+   "Protein 950g Carbs 48g Fat 16g"
+  ],
+  "want": {
+   "p": null,
+   "c": 48,
+   "f": 16
+  }
+ },
+ {
+  "name": "a sticker headed Nutrition information, one column: the serving",
+  "text": [
+   "NUTRITION INFORMATION",
+   "Serving size 350g",
+   "Energy 2340kJ",
+   "Protein 45g",
+   "Fat 14g",
+   "Carbohydrate 60g"
+  ],
+  "want": {
+   "p": 45,
+   "c": 60,
+   "f": 14,
+   "w": 350,
+   "e": 559.3,
+   "eu": "kJ"
+  }
+ },
+ {
+  "name": "Total Carb. with its dot",
+  "text": [
+   "Total Fat 5g",
+   "Total Carb. 35g",
+   "Protein 9g"
+  ],
+  "want": {
+   "p": 9,
+   "c": 35,
+   "f": 5
+  }
+ }
+]
