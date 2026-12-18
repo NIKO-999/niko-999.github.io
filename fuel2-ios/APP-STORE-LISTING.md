@@ -6,10 +6,12 @@ The shell is this folder; `SETUP-CLOUD.md` says how to build it.
 **Name:** FUEL2: Macro Tracker  (the store name stays FUEL2 because Fuel is taken; the app calls itself Fuel everywhere else)
 **Subtitle:** Protein, carbs, fat. Scan it.
 **Category:** Health & Fitness (secondary: Food & Drink)
-**Age rating:** 4+ (answer No to everything; "Medical or Treatment Information" is No, because nothing in it is medical advice)
+**Age rating:** 13+. Questionnaire: User-Generated Content: **Yes** (Friends: display names and shared meal names, filtered, reportable, blockable). Messaging and chat: No. Health or wellness topics: **Yes** (calorie and macro targets, diet). Medical or treatment information: No (targets are general estimates and say so). Everything else: None / No. If App Store Connect works out a different rating from these answers, use what it gives; the app itself refuses Friends under 13.
 **Price:** Free
 **Privacy policy URL:** https://niko-999.github.io/fuel2/privacy.html
-**Support URL:** https://github.com/NIKO-999/niko-999.github.io/issues
+**Terms of use:** https://niko-999.github.io/fuel2/terms.html (add it to the description's last line too, or as the custom EULA)
+**Support URL:** https://niko-999.github.io/fuel2/about/ (the page names the support email)
+**Marketing URL:** https://niko-999.github.io/fuel2/about/
 **Keywords (100 characters):** macros,calorie,counter,protein,diet,nutrition,food,barcode,scanner,meal,water,kj,australia,nz
 
 **Promotional text:**
@@ -18,19 +20,24 @@ Log protein, carbs and fat in seconds. Scan Australian and New Zealand food, sav
 **Description:**
 Fuel is a macro tracker that gets out of your way.
 
-Type protein, carbs and fat and the calories work themselves out. Scan a barcode, search Australian and New Zealand food, or log by the gram.
+Type protein, carbs and fat and the calories work themselves out. Scan a barcode, search Australian and New Zealand food, snap a nutrition panel, or log by the gram.
 
 - Breakfast, lunch and dinner, with a ring for what is left today
 - Log by the gram, by 100 g or by the packet's own serving
 - Save a meal once and add it again in one tap
-- Water tracking
+- Photo: point it at a nutrition panel, a meal-prep label or a screenshot of a menu and the macros are read on your phone
+- Recipes and saved meals
+- Water, a bottle at a time
 - Widgets for calories left, macros and water, on the Home Screen and Lock Screen
 - A daily target from your weight, height, age and activity
 - Connect Lift and your training days add to your target
 - Charts for calories, macros, weight, protein and water
+- Friends (optional): see who stayed on target this week, with streaks and meals they choose to share
 - kcal or kJ, metric or imperial
 
-Your diary stays on your phone. No account, no ads, no tracking.
+Your diary stays on your phone. Friends is optional and shares only what you choose. No account, no ads, no tracking.
+
+Terms of use: https://niko-999.github.io/fuel2/terms.html
 
 **App Privacy (nutrition label):**
 - Search History: Data Not Linked to You. Used for tracking: No. Purpose: App Functionality. (Search words and barcodes go to Open Food Facts when you press search or scan a product not already saved. Apple only counts data as collected if it is kept beyond the request; Open Food Facts is a third party, so declaring it is the safe answer.)
@@ -39,8 +46,8 @@ Your diary stays on your phone. No account, no ads, no tracking.
 - Other User Content: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (Saved meals the user chooses to share: a name and protein, carbs and fat. Also a report the user files: the reason and what was reported, kept 90 days for review.)
 - Contacts: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (The friend codes and display names of people who added the user, readable only by the user; and, with Lift connected, Lift friend codes sent to find which of them use Fuel, not stored.)
 - User ID: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (The random friend code.)
-- Everything else: Data Not Collected. Fuel itself sends our server only the pairing code it reads Lift's summary with. The summary is declared on Lift's label, because Lift is the app that sends it.
-  CHANGE THESE IN APP STORE CONNECT BEFORE SUBMITTING A BUILD WITH FRIENDS: the label currently says only Search History. Friends is off until turned on, but Apple's label covers what the app can collect, not what it collects by default.
+- Everything else: Data Not Collected. Fuel itself sends our server only the pairing code it reads Lift's summary with. The summary is declared on Lift's label, because Lift is the app that sends it. Photos read with Photo, and the camera picture of a barcode, are read on the phone and never sent, so they are not collected.
+- Apple's label covers what the app CAN collect, not what it collects by default, so all of the above are declared even though Friends is off until turned on.
 
 **Privacy manifests:** the build puts `native/App/PrivacyInfo.xcprivacy` in the app and `native/FuelWidgets/PrivacyInfo.xcprivacy` in the widgets. The app's lists the same data types as the label above (Fitness stands for Health & Fitness); change the two together. `tests/names.js` holds them to it.
 
@@ -51,6 +58,6 @@ Your diary stays on your phone. No account, no ads, no tracking.
 **Export compliance:** Uses no encryption beyond Apple's (already answered by the build).
 
 **Review notes (paste in "Notes for the reviewer"):**
-No sign-in is needed. The scanner reads Australian and New Zealand barcodes; a product from elsewhere is refused and offers to enter it from the label instead. The digits can also be typed under the camera. Online food lookups ask for permission first. Connect Lift is optional and needs the Lift app. Friends is optional and off until turned on: it shares, with friends the user adds by code, whether each day was on target, a streak and any meals the user chooses to share. Turning it on shows what is sent, who can see it, the 13+ age limit and links to the Terms of use (zero tolerance for objectionable content) and the Privacy policy. Names and shared meal names are filtered for offensive words in the app and on the server. Someone who adds you waits with Add back, Not now and Block before appearing. A friend's page has Remove, Report (four reasons, sent to the developer, who reviews within 24 hours; the reported person or meal is hidden from the reporter at once) and Block (they can no longer see you or add you). Each shared meal has its own Report flag. Contact us (You tab) and the Report sheet email support@fuel2.invalid. Turn off Friends and delete my data is on the Friends screen and deletes everything on the server. Calorie targets are general estimates and are not medical advice.
+No sign-in is needed. To try Friends with one phone: open the Friends tab, turn it on (choose any name), tap Add a friend and type the demo code TRYFUEL2. "Sam (demo)" is a read-only demo account with five weeks of days and two shared meals. Tap Sam's row, then the ••• at the top right of the page for Remove friend, Report and Block; open Sam's meals and tap the ••• on a meal for Report. The Photo tile on the add page reads a nutrition panel on the phone with Apple's text recognition (Vision); nothing is uploaded. The scanner reads Australian and New Zealand barcodes; a product from elsewhere is refused and offers to enter it from the label instead. The digits can also be typed under the camera. Online food lookups ask for permission first. Connect Lift is optional and needs the Lift app. Friends is optional and off until turned on: it shares, with friends the user adds by code, whether each day was on target, a streak and any meals the user chooses to share. Turning it on shows what is sent, who can see it, the 13+ age limit and links to the Terms of use (zero tolerance for objectionable content) and the Privacy policy. Names and shared meal names are filtered for offensive words in the app and on the server. Someone who adds you waits with Add back, Not now and Block before appearing. A friend's page has a ••• menu with Remove friend, Report (four reasons, sent to the developer, who reviews within 24 hours; the reported person or meal is hidden from the reporter at once) and Block (they can no longer see you or add you). Each shared meal has its own ••• with Report. Contact us (You tab) and the Report sheet email support@fuel2.invalid. Turn off Friends and delete my data is on the Friends screen and deletes everything on the server. Calorie targets are general estimates and are not medical advice.
 
-**Screenshots:** ready in `screenshots/6.9` (1320 x 2868) and `screenshots/6.5` (1284 x 2778), five each: Today, adding food, a food logged by the gram, Progress, and the target with Lift connected.
+**Screenshots:** `screenshots/6.9` (1320 x 2868) and `screenshots/6.5` (1284 x 2778), made by `screenshots.js` from the current app. Run it again whenever the screens change.

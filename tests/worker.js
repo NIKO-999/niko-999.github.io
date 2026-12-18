@@ -820,6 +820,25 @@ const kv = () => {
       env = w2;
     }
 
+    /* THE REVIEWER'S FRIEND: TRYFUEL2 reads for anybody with a record, as
+       five weeks of days and two meals, and nothing can write it */
+    {
+      const D = 'TRYFUEL2';
+      const g = await rd(D, B, BK), gd = g.status === 200 ? await g.json() : null;
+      const days = gd ? Object.keys(gd.d).sort() : [];
+      ok('fuelfr demo: the demo code reads as a made-up person with the last five weeks and two meals', !!gd && /demo/.test(gd.n) && days.length >= 30 && days[days.length - 1] === new Date().toISOString().slice(0, 10) && gd.ml.length === 2 && gd.st > 0, gd && { n: gd.n, days: days.length, last: days[days.length - 1] });
+      ok('fuelfr demo: it still needs the reader\'s own code and key', (await rd(D)).status === 401);
+      const w1 = await hit('PUT', '/v1/fuelfr/' + D, { key: AK, body: { n: 'Mine now' } }), w2 = await hit('DELETE', '/v1/fuelfr/' + D, { key: AK });
+      ok('fuelfr demo: nothing can write or delete it', w1.status === 403 && w2.status === 403 && !env.SCHED.m.has('fuelfr:' + D), [w1.status, w2.status]);
+      const f = await hit('PUT', '/v1/fuelfr/' + D + '/follow', { key: BK, body: { f: B } });
+      ok('fuelfr demo: adding it answers yes and puts nobody on any list', f.status === 200 && !env.SCHED.m.has('fuelff:' + D) && !JSON.parse(env.SCHED.m.get('fuelfo:' + B) || '[]').includes(D), f.status);
+      const r = await hit('POST', '/v1/fuelrep', { key: BK, body: { by: B, c: D, w: 'm', m: 'Overnight oats', r: 'spam' } });
+      const g2 = await (await rd(D, B, BK)).json();
+      ok('fuelrep demo: reporting its meal is kept like any report and hides the meal from the reporter', r.status === 200 && g2.ml.map((m) => m.n).join() === 'Chicken rice bowl' && [...env.SCHED.m.keys()].some((k) => k.startsWith('fuelrep:') && k.includes(D)), r.status);
+      env.SCHED.m.delete('fuelfrhd:' + B);
+      for (const k of [...env.SCHED.m.keys()]) if (k.startsWith('fuelrep') && (k.includes(D) || k === 'fuelrepby:' + B)) env.SCHED.m.delete(k);
+    }
+
     /* BLOCK: written with your own key. They cannot read you, cannot add
        you again, and come off your list; you come off theirs */
     await hit('PUT', '/v1/fuelfr/' + B + '/follow', { key: AK, body: { f: A } });

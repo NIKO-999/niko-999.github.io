@@ -641,6 +641,20 @@ function fuelFrClean(b, now) {
    friend record is read only by somebody who has one, so a block means
    something, and a follower list goes only to its owner. */
 const FCODE = /^[A-HJ-NP-Z2-9]{8}$/;
+/* THE REVIEWER'S FRIEND: one made-up person anybody can add by typing
+   this code, so Report, Block and a shared meal can be tried with one
+   phone. Worked out on each read rather than stored, so its days are
+   always the last five weeks, and read-only: nothing can write it, and
+   adding it puts nobody on any list. Nobody sees it who does not type it */
+const FR_DEMO = 'TRYFUEL2';
+function frDemoRec(now) {
+  const d = {};
+  /* on target most days, a few under, the odd day over, two days not logged */
+  const pat = [2, 2, 1, 2, 2, 3, 2, 2, 2, 1, 0, 2, 2, 2, 3, 2, 2, 1, 2, 2, 2, 2, 0, 2, 3, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2];
+  for (let i = 0; i < pat.length; i++) if (pat[i]) d[new Date(now - (pat.length - 1 - i) * 864e5).toISOString().slice(0, 10)] = pat[i];
+  return { n: 'Sam (demo)', ac: 200, d, st: 6, bs: 14, at: now,
+    ml: [{ n: 'Overnight oats', p: 32, c: 58, f: 12 }, { n: 'Chicken rice bowl', p: 48, c: 70, f: 14 }] };
+}
 async function frWho(req, env, by, have) {
   const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
   if (!FCODE.test(by || '') || !/^[0-9a-f]{32}$/.test(auth)) return null;
@@ -1096,6 +1110,7 @@ export default {
       if (!body || !FCODE.test(body.f || '') || body.f === ffo[1]) return json(req, { error: 'bad shape' }, 400);
       const me = await frWho(req, env, body.f);
       if (!me) return json(req, { error: 'wrong key' }, 403);
+      if (ffo[1] === FR_DEMO) return json(req, { ok: true });
       /* somebody who blocked you, or a profile taken down, reads as nobody */
       if (!(await env.SCHED.get('fuelfr:' + ffo[1])) || await env.SCHED.get('fuelban:' + ffo[1])
         || (await frList(env, 'fuelfrbl:' + ffo[1])).indexOf(body.f) >= 0) return json(req, { error: 'nobody has that code' }, 404);
@@ -1135,7 +1150,7 @@ export default {
       if (!who) return json(req, { error: 'wrong key' }, 403);
       const byk = 'fuelrepby:' + who.code, mine = await frList(env, byk);
       if (mine.length >= REP_MAX) return json(req, { error: 'too many' }, 429);
-      const tgt = JSON.parse((await env.SCHED.get('fuelfr:' + body.c)) || 'null');
+      const tgt = body.c === FR_DEMO ? frDemoRec(Date.now()) : JSON.parse((await env.SCHED.get('fuelfr:' + body.c)) || 'null');
       const mn = body.w === 'm' ? String(body.m == null ? '' : body.m).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 40) : '';
       if (body.w === 'm' && !mn) return json(req, { error: 'bad shape' }, 400);
       const at = Date.now(), key = 'fuelrep:' + new Date(at).toISOString() + ':' + body.c + ':' + Math.random().toString(36).slice(2, 8);
@@ -1149,8 +1164,9 @@ export default {
     const ff = p.match(/^\/v1\/fuelfr\/([A-HJ-NP-Z2-9]{8})$/);
     if (ff) {
       const fk = 'fuelfr:' + ff[1];
-      const cur = await env.SCHED.get(fk);
-      const rec = cur ? JSON.parse(cur) : null;
+      if (ff[1] === FR_DEMO && req.method !== 'GET' && req.method !== 'OPTIONS') return json(req, { error: 'read only' }, 403);
+      const cur = ff[1] === FR_DEMO ? null : await env.SCHED.get(fk);
+      const rec = ff[1] === FR_DEMO ? frDemoRec(Date.now()) : cur ? JSON.parse(cur) : null;
       const banned = !!(await env.SCHED.get('fuelban:' + ff[1]));
       if (req.method === 'GET') {
         /* READ ONLY BY SOMEBODY WITH A RECORD OF THEIR OWN: an unasked-for

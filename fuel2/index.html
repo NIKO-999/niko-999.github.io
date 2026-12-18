@@ -358,6 +358,13 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-popi .fu-ic { width: 20px; height: 20px; flex: none; }
 .fu-popi:active { background: var(--card3); }
 .fu-popi:disabled { opacity: .35; }
+.fu-popi.is-bad { color: var(--bad); }
+.fu-popi.is-bad:not(.is-bad + .is-bad) { margin-top: 6px; position: relative; }
+.fu-popi.is-bad:not(.is-bad + .is-bad)::before { content: ''; position: absolute; left: 12px; right: 12px; top: -4px; height: 1px; background: var(--line); }
+/* a friend's page keeps Remove, Report and Block behind one press, top right */
+.fr-more { position: relative; margin-left: auto; width: 36px; height: 36px; flex: none; display: grid; place-items: center; color: var(--dim); border-radius: 18px; }
+.fr-more::before { content: ''; position: absolute; inset: -4px; }
+.fr-more .fu-ic { width: 22px; height: 22px; }
 .fu-cp2 { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 200px; margin: 4px 0 8px; }
 .fu-cpband { position: absolute; left: 0; right: 0; top: 80px; height: 40px; border-radius: 12px; background: var(--card2); pointer-events: none; }
 .fu-whl { position: relative; height: 200px; overflow-y: auto; scroll-snap-type: y mandatory; scroll-padding: 80px 0; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
@@ -4379,16 +4386,21 @@ var fuMenuEl = null;
 function fuMenuClose() { if (fuMenuEl) { fuPopOut(fuMenuEl); fuMenuEl = null; document.removeEventListener('pointerdown', fuMenuOut, true); } }
 function fuMenuOut(ev) { if (fuMenuEl && !fuMenuEl.contains(ev.target)) { ev.preventDefault(); ev.stopPropagation(); fuMenuClose(); } }
 function fuMealMenu(anchor, m, k) {
-  fuMenuClose();
   var has = fuDayOf(k).e.some(function (x) { return x.m === m[0]; });
-  var mn = el('<div class="fu-pop" role="menu" id="fuMealMenu"></div>');
-  [['from', IC.copy, 'Copy from', true], ['to', IC.copy, 'Copy to', has], ['save', IC.mark, 'Save meal', has]].forEach(function (o) {
+  fuPopMenu(anchor, 'fuMealMenu', [['fuMmfrom', IC.copy, 'Copy from', true, function () { fuCopyPick('from', m, k); }],
+    ['fuMmto', IC.copy, 'Copy to', has, function () { fuCopyPick('to', m, k); }],
+    ['fuMmsave', IC.mark, 'Save meal', has, function () { fuSaveMealSheet(m[0], k); }]]);
+}
+/* ONE MENU, the meal's ••• made general: [id, icon, words, enabled, press, bad].
+   A bad one is the ink of a warning and sits after a rule, last */
+function fuPopMenu(anchor, id, items) {
+  fuMenuClose();
+  var mn = el('<div class="fu-pop" role="menu"></div>'); mn.id = id;
+  items.forEach(function (o) {
     var r = el('<button type="button" role="menuitem" class="fu-popi">' + o[1] + '<span></span></button>');
-    r.id = 'fuMm' + o[0]; $('span', r).textContent = o[2]; r.disabled = !o[3];
-    r.addEventListener('click', function () {
-      fuMenuClose();
-      if (o[0] === 'save') fuSaveMealSheet(m[0], k); else fuCopyPick(o[0], m, k);
-    });
+    r.id = o[0]; $('span', r).textContent = o[2]; r.disabled = !o[3];
+    if (o[5]) r.classList.add('is-bad');
+    r.addEventListener('click', function () { fuMenuClose(); o[4](); });
     mn.appendChild(r);
   });
   document.body.appendChild(mn); fuMenuEl = mn;
@@ -5401,6 +5413,7 @@ function fuRenderYou() {
      app has no back button, so a page opened inside it is a page you cannot
      leave, and the App Store wrapper sends any other host to Safari. */
   g3.appendChild(el('<a class="fu-yrow" id="fuPriv" href="' + PRIV_URL + '" target="_blank" rel="noopener"><span class="fu-yi" aria-hidden="true">' + IC.shield + '</span><span class="fu-yl">Privacy policy</span><span class="fu-yv"></span>' + IC.right + '</a>'));
+  g3.appendChild(el('<a class="fu-yrow" id="fuTerms" href="' + TERMS_URL + '" target="_blank" rel="noopener"><span class="fu-yi" aria-hidden="true">' + IC.label + '</span><span class="fu-yl">Terms of use</span><span class="fu-yv"></span>' + IC.right + '</a>'));
   /* A WAY TO REACH US, in the app and not only on a web page: Apple asks it
      of an app where one person can read what another typed */
   var ml0 = el('<a class="fu-yrow" id="fuMail" href="mailto:' + FU_MAIL + '?subject=Fuel"><span class="fu-yi" aria-hidden="true">' + IC.mail + '</span><span class="fu-yl">Contact us</span><span class="fu-yv"></span>' + IC.right + '</a>');
@@ -6709,8 +6722,8 @@ function frPage(p) {
     bar.addEventListener('click', function () { if (nml) frMealsPage(p); else fuYouSheet('Your meals', 'fuYouMealsSh', fuYouMeals); });
     b.appendChild(bar);
   }
-  var acts = el(p.me ? '<div class="fr-acts"><button type="button" class="fu-btn" id="frEditMe">Edit profile</button></div>' : '<div class="fr-acts"><button type="button" class="fr-act" id="frRemove">Remove</button><button type="button" class="fr-act" id="frReport">Report</button><button type="button" class="fr-act is-bad" id="frBlock">Block</button></div>');
-  b.appendChild(acts);
+  var acts = p.me ? el('<div class="fr-acts"><button type="button" class="fu-btn" id="frEditMe">Edit profile</button></div>') : null;
+  if (acts) b.appendChild(acts);
   var sh = fuSheet({ title: '', body: b, id: 'frPage', page: true }); sh.el.setAttribute('aria-label', p.me ? 'Your page, as your friends see it' : p.n);
   if (p.me) {
     /* what your friends see, and the one way to change it */
@@ -6719,24 +6732,34 @@ function frPage(p) {
     });
     return sh;
   }
-  $('#frRemove', acts).addEventListener('click', function () {
+  /* REPORT AND BLOCK ARE THERE AND OUT OF THE WAY: a friend is somebody
+     you added, so the page leads with them, not with three ways to get
+     rid of them, and the three are one press behind the ••• */
+  var more = el('<button type="button" class="fr-more" id="frMore" aria-label="More" aria-haspopup="menu">' + IC.dots + '</button>');
+  $('.fr-ban', b).appendChild(more);
+  function remove() {
     fuSwap(sh, function () {
       return fuAsk('Remove ' + p.n + '?', 'They come off your board, and you will not see their days or meals. They can still see yours; Block stops that. They are not told.', 'Remove', function () {
         frDrop(p.code); fuRender(); fuToast('Removed ' + p.n);
       });
     });
+  }
+  more.addEventListener('click', function () {
+    fuPopMenu(more, 'frMenu', [['frRemove', IC.x, 'Remove friend', true, remove],
+      ['frReport', IC.flag, 'Report', true, function () { fuSwap(sh, function () { return frReport(p, null, function () { return frPage(p); }); }); }, true],
+      ['frBlock', IC.x, 'Block', true, function () { frBlockAsk(p, sh); }, true]]);
   });
-  $('#frReport', acts).addEventListener('click', function () { fuSwap(sh, function () { return frReport(p, null, function () { return frPage(p); }); }); });
-  $('#frBlock', acts).addEventListener('click', function () { frBlockAsk(p, sh); });
   return sh;
 }
 function frMealsPage(p) {
     var l = el('<div class="fu-card fr-mls"></div>');
     p.ml.forEach(function (m) {
-      var r = el('<div class="fr-ml"><span class="fr-mlt"><b></b><small class="fu-num"></small></span><button type="button" class="fr-sv fr-lg">Log</button><button type="button" class="fr-sv">Save</button><button type="button" class="fr-flag">' + IC.flag + '</button></div>');
+      var r = el('<div class="fr-ml"><span class="fr-mlt"><b></b><small class="fu-num"></small></span><button type="button" class="fr-sv fr-lg">Log</button><button type="button" class="fr-sv">Save</button><button type="button" class="fr-flag" aria-haspopup="menu">' + IC.dots + '</button></div>');
       if (p.me) { $$('.fr-sv, .fr-flag', r).forEach(function (x) { x.remove(); }); $('b', r).textContent = m.n; $('small', r).textContent = fuEFull(kc(m.p, m.c, m.f)) + ' · P ' + m.p + ' · C ' + m.c + ' · F ' + m.f; l.appendChild(r); return; }
-      var fg = $('.fr-flag', r); fg.setAttribute('aria-label', 'Report ' + m.n);
-      fg.addEventListener('click', function () { fuSwap(sh2, function () { return frReport(p, m, function () { return frMealsPage(p); }); }); });
+      var fg = $('.fr-flag', r); fg.setAttribute('aria-label', 'More for ' + m.n);
+      fg.addEventListener('click', function () {
+        fuPopMenu(fg, 'frMealMenu', [['frMealReport', IC.flag, 'Report', true, function () { fuSwap(sh2, function () { return frReport(p, m, function () { return frMealsPage(p); }); }); }, true]]);
+      });
       var lg = $('.fr-lg', r); lg.setAttribute('aria-label', 'Log ' + m.n);
       lg.addEventListener('click', function () { frLogShared(m); });
       $('b', r).textContent = m.n;

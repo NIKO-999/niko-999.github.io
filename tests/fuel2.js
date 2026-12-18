@@ -1533,7 +1533,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const was = await A.page.evaluate(() => FRS.name), line = await A.page.locator('#frBoard .fr-row.is-me small').count();
       /* your row opens YOUR page as a friend sees it: no you-vs, no Remove, and Edit profile */
       await A.page.click('#frBoard .fr-row.is-me'); await settle(A.page);
-      const asFr = { vs: await A.page.locator('#frPage .fr-vs').count(), rm: await A.page.locator('#frPage #frRemove').count(), ed: await A.page.locator('#frPage #frEditMe').count() };
+      const asFr = { vs: await A.page.locator('#frPage .fr-vs').count(), rm: await A.page.locator('#frPage #frMore').count(), ed: await A.page.locator('#frPage #frEditMe').count() };
       const myMeals = { bar: await A.page.locator('#frPage #frMeals').count(), sub: await txt(A.page, '#frPage #frMeals small') };
       ok('your own page carries your meals bar, as friends see it', myMeals.bar === 1 && /meal|None shared/.test(myMeals.sub), myMeals);
       await A.page.click('#frEditMe'); await settle(A.page);
@@ -1638,7 +1638,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       /* REPORTING A MEAL: a flag on the meal, four reasons and a way to
          email, and once sent the meal is gone from Ben's screen, and the
          server keeps what it said for the developer */
-      await B.page.click('#frMealsPage .fr-flag'); await settle(B.page);
+      await B.page.click('#frMealsPage .fr-flag'); await B.page.waitForTimeout(250);
+      ok('a shared meal\'s ••• opens a menu holding Report', (await B.page.$$eval('#frMealMenu button', (x) => x.map((y) => y.textContent))).join() === 'Report');
+      await B.page.click('#frMealReport'); await settle(B.page);
       const sh = await B.page.evaluate(() => { const s = document.getElementById('frRepSh'); return s ? { t: s.querySelector('h2').textContent, why: [...s.querySelectorAll('#frRsn button')].map((b) => b.textContent), mail: s.querySelector('#frRepMail').getAttribute('href') } : null; });
       ok('a shared meal has a Report flag, four reasons and Email us with the code in it', !!sh && sh.t === 'Report Big oats' && sh.why.length === 4 && /^mailto:support@fuel2\.invalid\?/.test(sh.mail) && sh.mail.includes(fa.code), sh);
       await B.page.click('#frRsn [data-r="offensive"]'); await B.page.waitForTimeout(700);
@@ -1663,7 +1665,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('a streak milestone is the last of 7, 14, 30, 60, 100 reached', r.ms === '0,7,14,30,100', r.ms);
       ok('both of you counts days you each tracked in a row, and past the record it is the shorter streak', r.duo === 5 && r.duo35 === 50, r);
     }
-    ok('a friend\'s page ends on Remove, Report and Block', (await B.page.$$eval('#frPage .fr-acts button', (x) => x.map((y) => y.id))).join() === 'frRemove,frReport,frBlock');
+    ok('a friend\'s page draws no Remove, Report or Block of its own: one ••• in the banner', await B.page.locator('#frPage .fr-acts').count() === 0 && await B.page.locator('#frPage .fr-ban #frMore').count() === 1);
+    await B.page.click('#frMore'); await B.page.waitForTimeout(250);
+    ok('and the ••• holds Remove friend, Report and Block, the last two in the warning ink', (await B.page.$$eval('#frMenu button', (x) => x.map((y) => y.id + (y.classList.contains('is-bad') ? '!' : '')))).join() === 'frRemove,frReport!,frBlock!');
     await B.page.click('#frRemove'); await settle(B.page);
     await B.page.locator('.fu-sheet').last().locator('button', { hasText: /^Remove$/ }).click(); await settle(B.page);
     await B.page.evaluate(() => frPull()); await B.page.waitForTimeout(900);
@@ -1673,7 +1677,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
          server refuses him her record and refuses his add */
       await A.page.evaluate(() => frPull()); await A.page.waitForTimeout(700);
       await A.page.click('#frBoard .fr-row:not(.is-me)'); await settle(A.page);
-      await A.page.click('#frBlock'); await settle(A.page);
+      await A.page.click('#frMore'); await A.page.waitForTimeout(250); await A.page.click('#frBlock'); await settle(A.page);
       const ask = await A.page.evaluate(() => { const s = [...document.querySelectorAll('.fu-sheet.is-up')].pop(); return s ? s.querySelector('h2').textContent + '|' + s.querySelector('.fu-p').textContent : ''; });
       await A.page.locator('.fu-sheet').last().locator('button', { hasText: /^Block$/ }).click(); await A.page.waitForTimeout(900);
       const names = await A.page.$$eval('#frBoard .fr-row .fr-t b', (x) => x.map((y) => y.textContent));
@@ -1790,7 +1794,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
            reporter's board at once, and read as nobody to them from then on */
         await C.page.evaluate(() => { FRS.list = FRS.list.filter((c) => c !== 'EQEQEQEQ'); frSave(); fuRender(); }); await settle(C.page);
         await C.page.click('#frBoard .fr-row[data-k="BQBQBQBQ"]'); await settle(C.page);
-        await C.page.click('#frReport'); await settle(C.page);
+        await C.page.click('#frMore'); await C.page.waitForTimeout(250); await C.page.click('#frReport'); await settle(C.page);
         const back = await C.page.getAttribute('#frRepSh .fu-hbk', 'aria-label').catch(() => null);
         const n0 = [...kv.keys()].filter((k) => k.startsWith('fuelrep:')).length;
         await C.page.click('#frRsn [data-r="spam"]'); await C.page.waitForTimeout(700);

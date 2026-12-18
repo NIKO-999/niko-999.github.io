@@ -95,3 +95,22 @@ until a real one is chosen: search and replace that string everywhere).
 The worker has to be redeployed for Report, Block and the authenticated
 reads to work. An app built before them still reads friends' records the
 old way and is refused until it is updated.
+
+## Before you press Add for Review
+
+1. **Support email.** `support@fuel2.invalid` is a placeholder. Make a real
+   address, then replace that exact string everywhere it appears:
+   `grep -rl support@fuel2.invalid fuel2 fuel2-ios worker`.
+2. **Redeploy the worker** (`worker/`). Report, Block, deleting your data and
+   the reviewer's demo friend `TRYFUEL2` all live there.
+3. **App Store Connect > App Privacy:** enter the answers in
+   `APP-STORE-LISTING.md` exactly.
+4. **Age rating:** answer the questionnaire as the listing says (13+).
+5. **Terms of use:** paste the terms URL from the listing as the custom
+   EULA, or leave it in the description's last line.
+6. **Screenshots:** upload the sets in `fuel2-ios/screenshots`. If the
+   screens have changed since, run `node fuel2-ios/screenshots.js` first.
+7. **Review notes:** paste them from the listing. They tell the reviewer
+   to add `TRYFUEL2` to try Friends, Report and Block.
+8. **Build:** the App Group is made (above) and the TestFlight build was run
+   with **capabilities** ticked, so the widgets show your day.
