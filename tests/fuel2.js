@@ -139,7 +139,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   {
     const { c, page } = await ctx();
     ok('a first open draws Today, the four meals, the water and exercise', await page.locator('#fuToday').isVisible() && await page.locator('[data-meal]').count() === 4 && await page.locator('#fuWater').count() === 1 && await page.locator('#fuExercise').count() === 1);
-    ok('the meals are breakfast, lunch, dinner and snacks, in that order, under Meals', JSON.stringify(await page.$$eval('[data-meal] h2', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Breakfast', 'Lunch', 'Dinner', 'Snacks']) && JSON.stringify(await page.$$eval('#fuToday .fu-sec', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Meals', 'Water and training']));
+    ok('the meals are breakfast, lunch, dinner and snacks, in that order, under Meals', JSON.stringify(await page.$$eval('[data-meal] h2', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Breakfast', 'Lunch', 'Dinner', 'Snacks']) && JSON.stringify(await page.$$eval('#fuToday .fu-sec', (h) => h.map((x) => x.textContent))) === JSON.stringify(['Meals']));
     {
       /* VIEW DIARY SITS OPPOSITE THE MEALS HEADING, where MyFitnessPal has
          it: one row with the heading, its right edge the meal cards', in
@@ -163,34 +163,19 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
     }
     {
-      /* Water and training folds, and the fold is kept across opens */
-      const fb = '#fuToday .fu-fold button';
-      const open0 = await page.$eval(fb, (b) => b.getAttribute('aria-expanded'));
-      await page.click(fb); await page.waitForTimeout(650);
-      const shut = await page.$eval('#fuWT', (x) => x.hidden && !x.getBoundingClientRect().height);
-      await page.reload(); await settle(page);
-      const kept = await page.$eval(fb, (b) => b.getAttribute('aria-expanded')) === 'false' && await page.$eval('#fuWT', (x) => x.hidden);
-      await page.click(fb); await page.waitForTimeout(650);
-      const back = await page.$eval('#fuWater', (x) => x.getBoundingClientRect().height > 0);
-      ok('Water and training is open at first, folds, stays folded across a reload, and opens again', open0 === 'true' && shut && kept && back, { open0, shut, kept, back });
-      /* THE FOLD IS A DRAWER: it slides shut and open over half a second,
-         and is hidden only once it has reached nothing, so it is never cut
-         off; a repaint of Today halfway through carries the move on rather
-         than ending it; and Reduce Motion makes it instant */
-      const full = await page.$eval('#fuWT', (x) => Math.round(parseFloat(getComputedStyle(x).height) * 100) / 100);
-      const sh = await moveFr(page, '#fuWT', 'height', 700, () => page.click(fb));
-      const op = await moveFr(page, '#fuWT', 'height', 700, () => page.click(fb));
-      ok('Water and training slides shut and open through every frame, and is hidden only once it reaches nothing', midN(sh, 1, full - 1) >= 5 && sh[sh.length - 1] === 'H' && lastNum(sh) < 3 && midN(op, 1, full - 1) >= 5 && op[op.length - 1] === full, { full, sh, op });
-      await page.click(fb); await page.waitForTimeout(150);
-      const mid0 = await page.$eval('#fuWT', (x) => x.offsetHeight);
-      const cr = await moveFr(page, '#fuWT', 'height', 650, () => page.evaluate(() => fuRender()));
-      const crN = cr.filter((v) => typeof v === 'number');
-      ok('a repaint halfway through the fold carries the move on from where it was', mid0 > 5 && mid0 < full - 5 && midN(cr, 1, mid0 + 1) >= 4 && crN.every((v, i) => !i || v <= crN[i - 1] + 0.5) && cr[cr.length - 1] === 'H', { mid0, cr });
-      await page.click(fb); await page.waitForTimeout(650);
+      /* WATER IS THE FIFTH ROW: under Snacks, the same height as a meal,
+         its bottle where Log is, and no fold left over */
+      const wr = await page.evaluate(() => {
+        const rows = [...document.querySelectorAll('#fuToday [data-meal], #fuToday #fuWater')];
+        const hs = rows.map((x) => Math.round(x.getBoundingClientRect().height));
+        const full = document.querySelector('#fuFullDiary'), ex = document.querySelector('#fuExercise');
+        return { order: rows.map((x) => x.dataset.meal || x.id).join(','), hs, btn: document.querySelector('#fuWater .fu-mr .fu-add').textContent,
+          fold: document.querySelectorAll('#fuToday .fu-fold, #fuWT').length,
+          below: full.getBoundingClientRect().top > rows[4].getBoundingClientRect().bottom && ex.getBoundingClientRect().top >= full.getBoundingClientRect().bottom - 1,
+          exCard: ex.classList.contains('fu-card') };
+      });
+      ok('water is a fifth row under the meals, a meal row tall, with its bottle where Log is, and exercise a line under Complete day', wr.order === 'b,l,d,s,fuWater' && new Set(wr.hs).size === 1 && wr.btn === '+600 ml' && wr.fold === 0 && wr.below && !wr.exCard, wr);
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      const rs = await moveFr(page, '#fuWT', 'height', 250, () => page.click(fb));
-      const ro = await moveFr(page, '#fuWT', 'height', 250, () => page.click(fb));
-      ok('with Reduce Motion the fold shuts and opens at once', midN(rs, 1, full - 1) === 0 && rs[rs.length - 1] === 'H' && midN(ro, 1, full - 1) === 0 && ro[ro.length - 1] === full, { rs, ro });
       /* A TAB COMES UP OVER THE ONE BEFORE IT, and with Reduce Motion it is simply there */
       const tb = await moveFr(page, '#fuCal', 'opacity', 250, () => page.click('.fu-bar [data-v="cal"]'));
       await page.click('.fu-bar [data-v="today"]'); await page.waitForTimeout(100);
@@ -1895,29 +1880,18 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.evaluate(() => fuRender()); await page.waitForTimeout(900);
     const again = await page.locator('.fu-cel').count();
     const tag = await page.evaluate(() => document.getElementById('fuStreak').dataset.rar);
-    ok('a 31-day streak brings up the 30-day card once, Uncommon, closed by a plain Keep going', c1 && c1.n === '30' && c1.r === 'Uncommon' && c1.rar === '2' && c1.btn === 'fu-celgo' && again === 0 && tag === '2', { c1, again, tag });
+    ok('a 31-day streak brings up the 30-day card once, Uncommon, closed by a plain Keep going', c1 && c1.n === '30' && c1.r === 'Uncommon' && c1.rar === '2' && c1.btn === 'fu-celgo' && again === 0 && tag === undefined, { c1, again, tag });
     await plant(120); await page.waitForTimeout(900);
     const c2 = await page.evaluate(() => { const o = document.querySelector('.fu-cel'); return o && { n: o.querySelector('#fuCelN').textContent, r: o.querySelector('.fu-celr').textContent }; });
     await page.click('#fuCelGo'); await page.waitForTimeout(400);
     const tier = await page.evaluate(() => document.getElementById('fuStreak').dataset.tier);
-    ok('at 120 it is the 100-day card, Mythic, and the streak card wears the mythic light', c2 && c2.n === '100' && c2.r === 'Mythic' && tier === '4', { c2, tier });
+    ok('at 120 it is the 100-day card, Mythic, and Today\'s streak card stays the plain accent', c2 && c2.n === '100' && c2.r === 'Mythic' && tier === undefined, { c2, tier });
     {
-      /* THE RIM CARRIES ON THROUGH A RENDER. Today is drawn again on every
-         press and the card with it, and a new card's light began again from
-         its first frame: the 100-day rim snapped back to its start angle on
-         every log. Each animation's place in its cycle is read just before a
-         render and two frames after it, on the NEW card, and has to have
-         moved on by the time between, not started again */
-      await page.waitForTimeout(1200);
-      const ph = await page.evaluate(() => new Promise((res) => {
-        const read = () => { const c = document.getElementById('fuStreak'), o = {}; c.getAnimations({ subtree: true }).forEach((a) => { const t = a.effect.getComputedTiming(); o[a.animationName] = [((t.currentIteration || 0) + (t.progress || 0)) * t.duration, t.duration]; }); return o; };
-        const old = document.getElementById('fuStreak'), b = read(), t0 = performance.now();
-        fuRender();
-        requestAnimationFrame(() => requestAnimationFrame(() => { const a = read(), dt = performance.now() - t0, off = {};
-          Object.keys(b).forEach((k) => { if (!a[k]) { off[k] = 'gone'; return; } const d = b[k][1], want = (b[k][0] + dt) % d, got = a[k][0] % d; off[k] = Math.round(Math.min(Math.abs(got - want), d - Math.abs(got - want))); });
-          res({ fresh: document.getElementById('fuStreak') !== old, names: Object.keys(b), off }); }));
-      }));
-      ok('a rebuilt mythic card carries its rim, glow and shimmer on from where the last one was, not from the start', ph.fresh && ph.names.length >= 3 && ph.names.every((k) => typeof ph.off[k] === 'number' && ph.off[k] < 120), ph);
+      /* TODAY'S STREAK CARD HAS NO LIGHT OF ITS OWN, at any run: the rim,
+         glow and shimmer live on the celebration and a friend's card. The
+         card is the accent and nothing else, so nothing on it animates */
+      const st = await page.evaluate(() => { const c = document.getElementById('fuStreak'); return { anim: c.getAnimations({ subtree: true }).map((a) => a.animationName), shadow: getComputedStyle(c).boxShadow, card: getComputedStyle(document.getElementById('fuSum')).boxShadow }; });
+      ok('at a mythic run Today\'s streak card still has no animation and no glow', st.anim.length === 0 && st.shadow === st.card, st);
     }
     const marks = await page.evaluate(() => [14, 15, 44, 60, 99, 100, 349, 365, 401].map((n) => fuStreakMark(n) + ':' + ((fuRarity(fuStreakMark(n)) || {}).n || '')).join());
     /* ONE CARD ON YOUR PAGE: the profile sheet lists what you earned and the
@@ -2955,7 +2929,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* Complete day closes the meals and opens the day whole */
     const cd = await page.evaluate(() => { const b = document.getElementById('fuFullDiary'), cards = [...document.querySelectorAll('#fuToday .fu-meal')], last = cards[cards.length - 1].getBoundingClientRect(), r = b.getBoundingClientRect(), t = document.getElementById('fuToday').getBoundingClientRect();
       return { text: b.textContent, below: r.top >= last.bottom, mid: Math.abs((r.left + r.right) / 2 - (t.left + t.right) / 2) < 2, h: r.height, next: (b.nextElementSibling || {}).className || '', ink: getComputedStyle(b).color === getComputedStyle(document.getElementById('fuViewDiary')).color }; });
-    ok('Complete day is under the last meal card, centred, in View diary\'s ink, before the water and training', cd.text === 'Complete day' && cd.below && cd.mid && cd.h >= 44 && /fu-fold/.test(cd.next) && cd.ink, cd);
+    ok('Complete day is under the last meal card, centred, in View diary\'s ink, before the exercise line', cd.text === 'Complete day' && cd.below && cd.mid && cd.h >= 44 && /fu-exc/.test(cd.next) && cd.ink, cd);
     await page.click('#fuFullDiary'); await settle(page);
     const dl = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), focus: ((document.querySelector('#fuMealList .is-focus') || {}).textContent || '') }));
     ok('and it opens the day\'s diary on the first meal with food, as View diary does', dl.top === 'fuMealList' && /Lunch/.test(dl.focus) && /Rump/.test(dl.focus), dl);
