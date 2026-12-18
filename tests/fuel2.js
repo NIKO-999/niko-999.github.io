@@ -2283,6 +2283,85 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('and Undo puts it back', (await store(page)).recipes.length === 1);
     await c.close();
   }
+  /* ── the add page's tabs and its foot, where MyFitnessPal has them ── */
+  {
+    console.log('\n  the add page\'s tabs');
+    const { c, page } = await ctx({ v: 1, off: true });
+    await page.evaluate(() => {
+      const mk = (n, br) => fuCleanFood({ id: fuId(), n, br, per: { g: 100, p: 10, c: 20, f: 5 }, sv: [{ n: '1 serving · 100 g', m: 1 }], src: 'mine' });
+      S.recent = ['Chia seeds', 'Greek yoghurt', 'Honey', 'Rump', 'Rice cup', 'Granola', 'Dark chocolate', 'Cheese', 'Mayo', 'Banana', 'Apple', 'Pear'].map((n) => mk(n, 'Brand'));
+      S.mine = [mk('Diced kangaroo', 'K-Roo'), mk('Pork mince', 'Butcher')];
+      S.meals = [fuCleanMeal({ id: fuId(), n: 'Granola breakfast', m: 'b', items: [{ fd: S.recent[5], sn: '1 serving · 100 g', sm: 1, q: 1 }] }), fuCleanMeal({ id: fuId(), n: 'Steak dinner', m: 'd', items: [{ fd: S.recent[3], sn: '1 serving · 100 g', sm: 2, q: 1 }] })];
+      S.recipes = [fuCleanRecipe({ id: 'tb', n: 'Beef stew', sv: 4, items: [{ fd: S.recent[3], sn: '1 serving · 100 g', sm: 4, q: 1 }] })];
+      fuSave(); fuAddSheet('d', tk());
+    });
+    await settle(page);
+    const tabOf = (t) => page.evaluate((t) => {
+      const r = (n) => n.getBoundingClientRect(), tl = [...document.querySelectorAll('#fuAddBody .fu-tiles button')], cap = document.querySelector('#fuRes .fu-cap'), row = document.querySelector('#fuRes .fu-list > *'), q = document.getElementById('fuQ');
+      const ids = [...document.querySelectorAll('[id]')].map((x) => x.id);
+      return { t, words: tl.map((b) => b.textContent).join('|'), ids: tl.map((b) => b.id).join('|'), dup: ids.filter((x, i) => ids.indexOf(x) !== i), box: tl.map((b) => [r(b).left, r(b).top, r(b).width].map(Math.round).join()).join('|'),
+        cap: cap && cap.textContent, capSz: cap && parseFloat(getComputedStyle(cap).fontSize), capAbove: !!(cap && row && r(cap).bottom <= r(row).top + 1), ph: q.placeholder, on: (document.querySelector('.fu-atab.is-on') || {}).textContent,
+        mkrow: !!document.querySelector('#fuRes #fuRecipeNew, #fuRes .fu-mkrow') };
+    }, t);
+    const T = {};
+    for (const t of ['M', 'R', 'F', 'H']) { await page.click('#fuTab' + t); await page.waitForTimeout(250); T[t] = await tabOf(t); }
+    ok('each tab has its own tiles: History scan, copy, water, quick add; My Meals create and copy previous; My Recipes create; My Foods create a food and quick add',
+      T.H.words === 'Barcode scan|Copy past|Water|Quick add' && T.M.words === 'Create meal|Copy previous meal' && T.R.words === 'Create recipe' && T.F.words === 'Create a food|Quick add', [T.H.words, T.M.words, T.R.words, T.F.words]);
+    ok('a tile keeps its id where its action appears, the new ones have their own, and no id is on the page twice',
+      T.H.ids === 'fuAddScan|fuAddCopy|fuAddWater|fuAddOwn' && T.M.ids === 'fuAddMealNew|fuAddCopy' && T.R.ids === 'fuRecipeNew' && T.F.ids === 'fuAddFood|fuAddOwn' && ['H', 'M', 'R', 'F'].every((t) => !T[t].dup.length), [T.H.ids, T.M.ids, T.R.ids, T.F.ids, T.H.dup]);
+    ok('the first tile on My Meals, My Recipes and My Foods is one box in one place, and History\'s four share a row', T.M.box.split('|')[0] === T.R.box && T.R.box === T.F.box.split('|')[0] && new Set(T.H.box.split('|').map((x) => x.split(',')[1])).size === 1, [T.M.box, T.R.box, T.F.box, T.H.box]);
+    ok('each tab\'s list is headed by its name, at the size of a title, over its first row',
+      T.H.cap === 'Recently logged' && T.M.cap === 'My Meals' && T.R.cap === 'My Recipes' && T.F.cap === 'My Foods' && ['H', 'M', 'R', 'F'].every((t) => T[t].capSz >= 18 && T[t].capAbove), ['H', 'M', 'R', 'F'].map((t) => [T[t].cap, T[t].capSz, T[t].capAbove]));
+    ok('the Create a recipe row has gone from the list, the tile replaces it', !T.R.mkrow);
+    ok('the search says what it searches: foods on History, then my meals, my recipes, my foods', T.H.ph === 'Search foods' && T.M.ph === 'Search my meals' && T.R.ph === 'Search my recipes' && T.F.ph === 'Search my foods', [T.H.ph, T.M.ph, T.R.ph, T.F.ph]);
+    /* on a tab, typing is that list cut down and nothing else */
+    offReq.length = 0;
+    const filt = async (t, q) => { await page.click('#fuTab' + t); await page.waitForTimeout(200); await page.fill('#fuQ', q); await page.waitForTimeout(250); await page.press('#fuQ', 'Enter'); await page.waitForTimeout(300);
+      return page.evaluate(() => ({ rows: [...document.querySelectorAll('#fuRes .fu-list > * b')].map((b) => b.textContent).join('|'), caps: [...document.querySelectorAll('#fuRes .fu-cap')].map((x) => x.textContent).join('|'), go: !!document.getElementById('fuOffGo'), local: !!document.getElementById('fuLocal'), on: (document.querySelector('.fu-atab.is-on') || {}).textContent })); };
+    const fm = await filt('M', 'steak'), fr = await filt('R', 'stew'), ff = await filt('F', 'kang'), fz = await filt('F', 'zzz');
+    ok('on My Meals, My Recipes and My Foods typing cuts that list down, keeps the tab lit, and never offers or makes the online search',
+      fm.rows === 'Steak dinner' && fm.caps === 'My Meals' && fr.rows === 'Beef stew' && ff.rows === 'Diced kangaroo' && ff.caps === 'My Foods' && [fm, fr, ff, fz].every((x) => !x.go && !x.local) && fm.on === 'My Meals' && fz.on === 'My Foods' && offReq.length === 0, { fm, fr, ff, fz, off: offReq.length });
+    await page.click('#fuTabH'); await page.fill('#fuQ', 'ban'); await page.waitForTimeout(250);
+    const fh = await page.evaluate(() => ({ go: !!document.getElementById('fuOffGo'), local: !!document.getElementById('fuLocal'), on: document.querySelectorAll('.fu-atab.is-on').length }));
+    ok('on History typing searches everything as before, with the button that asks the food database', fh.go && fh.local && fh.on === 0, fh);
+    await page.fill('#fuQ', ''); await page.waitForTimeout(250);
+    /* THE FOOT: Water, Weight and Exercise float over the page, and the list scrolls clear of them */
+    const ft = await page.evaluate(async () => {
+      const bar = document.querySelector('#fuAdd .fu-abar'), bd = document.querySelector('#fuAdd .fu-sh-bd');
+      bd.scrollTop = bd.scrollHeight; await new Promise((r) => setTimeout(r, 200)); bd.scrollTop = bd.scrollHeight; await new Promise((r) => setTimeout(r, 100));
+      const rows = [...document.querySelectorAll('#fuRecent > *')], br = bar.getBoundingClientRect(), last = rows[rows.length - 1].getBoundingClientRect();
+      return { words: [...bar.querySelectorAll('button')].map((b) => b.textContent).join('|'), across: [...bar.querySelectorAll('button')].map((b) => Math.round(b.getBoundingClientRect().top)), barTop: br.top, barBot: br.bottom, h: innerHeight, last: last.bottom, scrolled: bd.scrollTop > 0, bg: getComputedStyle(bar).backgroundColor, card: getComputedStyle(document.documentElement).getPropertyValue('--card').trim() };
+    });
+    ok('Water, Weight and Exercise float in a bar at the foot of the add page, on one row', ft.words === 'Water|Weight|Exercise' && new Set(ft.across).size === 1 && ft.barBot <= ft.h && ft.barBot > ft.h - 40 && ft.bg !== 'rgba(0, 0, 0, 0)', ft);
+    ok('and the list scrolls its last row clear of the bar', ft.scrolled && ft.last <= ft.barTop, ft);
+    const via = async (id) => { await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk()); }); await settle(page); await page.click('#' + id); await settle(page); return page.evaluate(() => stack.map((s) => s.el.id).join()); };
+    const vw = await via('fuAbWater'), vg = await via('fuAbWeight'), ve = await via('fuAbEx');
+    ok('each opens in the add page\'s place: Water the water sheet, Weight the weight sheet, Exercise the Lift page', vw === 'fuWaterSheet' && vg === 'fuWSheet' && ve === 'fuYouLift', [vw, vg, ve]);
+    /* CREATE A FOOD saves it to your foods, logs nothing, and comes back to My Foods with it at the top */
+    await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk(), { tab: 'f' }); }); await settle(page);
+    const n0 = await page.evaluate(() => Object.values(S.log).reduce((a, d) => a + d.e.length, 0));
+    await page.click('#fuAddFood'); await settle(page);
+    const cf = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), title: document.querySelector('#fuOwn h2').textContent, sw: !!document.getElementById('fuOwnSave'), go: document.getElementById('fuOwnGo').textContent }));
+    ok('Create a food is the macros page titled Create a food, with no switch to keep it, and its button says Save food', cf.top === 'fuOwn' && cf.title === 'Create a food' && !cf.sw && cf.go === 'Save food', cf);
+    await page.fill('#fuOwnp', '20'); await page.fill('#fuOwnc', '5'); await page.click('#fuOwnGo'); await settle(page);
+    const unnamed = await page.evaluate(() => ({ top: stack[stack.length - 1].el.id, n: S.mine.length }));
+    await page.fill('#fuOwnN', 'Protein pudding'); await page.fill('#fuOwnW', '150'); await page.click('#fuOwnGo'); await settle(page);
+    const sv = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), on: (document.querySelector('.fu-atab.is-on') || {}).textContent, first: (document.querySelector('#fuMine > * b') || {}).textContent, n: Object.values(S.log).reduce((a, d) => a + d.e.length, 0) }));
+    const sm = (await store(page)).mine[0];
+    ok('a food with no name is not saved', unnamed.top === 'fuOwn' && unnamed.n === 2, unnamed);
+    ok('saved, it is first in your foods as a weighed food, nothing is logged, and the add page is back on My Foods with it at the top',
+      sm.n === 'Protein pudding' && sm.per.g === 100 && Math.round(sm.per.p * 10) / 10 === 13.3 && sv.n === n0 && sv.top === 'fuAdd' && sv.on === 'My Foods' && sv.first === 'Protein pudding', { sm, sv, n0 });
+    /* Quick add stays what it was: it logs, with its switch */
+    await page.click('#fuAddOwn'); await settle(page);
+    ok('Quick add on My Foods is still Enter macros, logging, with its switch', await page.evaluate(() => document.querySelector('#fuOwn h2').textContent === 'Enter macros' && !!document.getElementById('fuOwnSave') && /^Add to /.test(document.getElementById('fuOwnGo').textContent)));
+    /* AN INGREDIENT: History and My Foods, two tiles, no bar */
+    await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk(), { pick: function () { return function () {}; } }); }); await settle(page);
+    const pm = await page.evaluate(() => ({ tabs: [...document.querySelectorAll('.fu-atab')].map((x) => x.textContent).join(), tiles: [...document.querySelectorAll('#fuAddBody .fu-tiles button')].map((b) => b.textContent).join('|'), bar: !!document.querySelector('.fu-abar') }));
+    await page.click('#fuTabF'); await page.waitForTimeout(250);
+    const pf = await page.evaluate(() => [...document.querySelectorAll('#fuAddBody .fu-tiles button')].map((b) => b.textContent).join('|'));
+    ok('adding an ingredient keeps it simple: History and My Foods, Barcode scan and Quick add on both, no bar', pm.tabs === 'History,My Foods' && pm.tiles === 'Barcode scan|Quick add' && pf === 'Barcode scan|Quick add' && !pm.bar, { pm, pf });
+    await c.close();
+  }
   /* a damaged recipe costs the bad ingredient, and one with none left is dropped */
   {
     const fd = { n: 'Oats', per: { g: 100, p: 12, c: 58, f: 8 }, sv: [{ n: '100 g', m: 1 }] };
