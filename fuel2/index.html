@@ -2668,8 +2668,8 @@ function fuLocalMatch(q) {
 /* WHERE THE BUTTONS ARE IS WHERE PEOPLE'S THUMBS ALREADY GO. Most people
    arrive from MyFitnessPal, so this page keeps that app's places and this
    app's look: the way back top left, the meal named in the middle as the
-   control that changes it, search under it, then History, My Meals, My
-   Recipes and My Foods as tabs, then the four ways in with Barcode scan
+   control that changes it, search under it, then History, My Meals and
+   My Recipes as tabs, then the four ways in with Barcode scan
    first and Quick add last. It opens on History, as theirs does, and
    coming back to it from a food it opened is coming back to the same tab */
 function fuAddSheet(meal, k, o) {
@@ -2683,9 +2683,11 @@ function fuAddSheet(meal, k, o) {
   function again() { return fuAddSheet(meal, k, Object.assign({}, o, { q: inp.value, tab: tab })); }
   var sb = el('<label class="fu-search">' + IC.search + '<input type="search" enterkeyhint="search" autocomplete="off" placeholder="Search foods" aria-label="Search foods" id="fuQ"></label>');
   b.appendChild(sb);
-  /* the tabs: what you have had, your meals, your recipes, your foods. An
-     ingredient is found in what you have had or what you made */
-  var TABS = pk ? [['h', 'History'], ['f', 'My Foods']] : [['h', 'History'], ['m', 'My Meals'], ['r', 'My Recipes'], ['f', 'My Foods']];
+  /* the tabs: what you have had, your meals, your recipes. THERE IS NO MY
+     FOODS: a food you keep is found by searching on History, and Quick add
+     with its switch is how one is kept. An ingredient is found in what you
+     have had, so it gets the search alone and no row of one tab */
+  var TABS = pk ? [['h', 'History']] : [['h', 'History'], ['m', 'My Meals'], ['r', 'My Recipes']];
   var tab = TABS.some(function (t) { return t[0] === o.tab; }) ? o.tab : 'h';
   var tabs = el('<div class="fu-atabs" role="tablist" aria-label="Lists"></div>');
   TABS.forEach(function (t) {
@@ -2702,12 +2704,12 @@ function fuAddSheet(meal, k, o) {
   /* ON HISTORY A SEARCH IS OF EVERYTHING, so no one tab is lit while it
      runs. On the other three it is a filter of that tab's own list, and
      the tab stays lit to say which */
-  var PH = { h: 'Search foods', m: 'Search my meals', r: 'Search my recipes', f: 'Search my foods' };
+  var PH = { h: 'Search foods', m: 'Search my meals', r: 'Search my recipes' };
   function paintTabs() {
     $$('.fu-atab', tabs).forEach(function (x) { var on = x.dataset.t === tab && (tab !== 'h' || !inp.value.trim()); x.setAttribute('aria-selected', on ? 'true' : 'false'); x.classList.toggle('is-on', on); });
     inp.placeholder = PH[tab]; inp.setAttribute('aria-label', PH[tab]);
   }
-  b.appendChild(tabs);
+  if (TABS.length > 1) b.appendChild(tabs);
   /* EACH TAB HAS ITS OWN WAYS IN, as tiles where MyFitnessPal has them: an
      icon over its word. History is Barcode scan first and Quick add last,
      and where MyFitnessPal puts voice and photo logging, which Fuel does
@@ -2715,7 +2717,7 @@ function fuAddSheet(meal, k, o) {
      bar at the foot has it too: the alternative was a fourth tile that
      belongs to another tab, and a row of three under four tabs reads as
      one missing. My Meals makes or copies a meal, My Recipes makes a
-     recipe, My Foods makes a food or quick adds one. An ingredient is
+     recipe. An ingredient is
      found, scanned or typed in, so that is all the row offers */
   var two = el('<div class="fu-tiles"></div>'), twoTab = null;
   function tile(id, ic, word, fn) {
@@ -2747,10 +2749,7 @@ function fuAddSheet(meal, k, o) {
     /* alone, it is the same box Create meal and Create a food are, in the
        same place, so moving between the tabs moves nothing but the word */
     if (t === 'r') tile('fuRecipeNew', IC.plus, 'Create recipe', function () { fuSwap(sh, function () { return fuRecipeSheet(fuRecipeDraft(null), { back: again }); }); });
-    if (t === 'f') tile('fuAddFood', IC.plus, 'Create a food', function () {
-      fuSwap(sh, function () { return fuOwnSheet(meal, k, null, { create: true, back: function () { return fuAddSheet(meal, k, Object.assign({}, o, { q: '', tab: 'f' })); } }); });
-    });
-    if (t === 'p' || t === 'h' || t === 'f') tile('fuAddOwn', IC.pen, 'Quick add', tOwn);
+    if (t === 'p' || t === 'h') tile('fuAddOwn', IC.pen, 'Quick add', tOwn);
     two.classList.toggle('fu-tiles2', two.children.length < 4);
   }
   b.appendChild(two);
@@ -2902,7 +2901,7 @@ function fuAddSheet(meal, k, o) {
   function empty(t) { var n = el('<p class="fu-note fu-anone"></p>'); n.textContent = t; res.appendChild(n); }
   /* EVERY TAB'S LIST IS HEADED BY ITS NAME, at the size of a title, as
      MyFitnessPal's are: the tab is a control and the heading is what the
-     rows under it are. A search on My Meals, My Recipes or My Foods is
+     rows under it are. A search on My Meals or My Recipes is
      that list cut down, never the food database: only History asks it */
   function has(ql) { return function (x) { return x.n.toLowerCase().indexOf(ql) >= 0; }; }
   function build() {
@@ -2910,7 +2909,6 @@ function fuAddSheet(meal, k, o) {
     paintTabs(); paintTiles();
     if (tab === 'm') { var ms = S.meals.filter(has(ql)); if (ms.length) mealSection(ms.slice(0, 40)); else empty(q ? 'None of your meals is called that.' : 'Save a meal from its ••• on Today and it is one press here.'); return; }
     if (tab === 'r') { var rs = S.recipes.filter(has(ql)); if (rs.length) recipeSection(rs.slice(0, 60)); else empty(q ? 'None of your recipes is called that.' : 'Recipes you make are kept here.'); return; }
-    if (tab === 'f') { var fs = S.mine.filter(has(ql)); if (fs.length) section('My Foods', fs.slice(0, 60), 'fuMine', 'mine'); else empty(q ? 'None of your foods is called that.' : 'Foods you enter yourself, or scan from a label, are kept here.'); return; }
     if (!q) {
       section('Recently logged', S.recent.slice(0, 20), 'fuRecent', 'recent');
       if (!S.recent.length) section('Common foods', BASE.slice(0, 12).map(fuBaseFood), 'fuCommon');
@@ -3477,12 +3475,8 @@ function fuLabelRead(file) {
 
 /* ── your own macros: protein, then carbs, then fat; calories follow ── */
 function fuOwnSheet(meal, k, bc, o) {
-  /* o.create: CREATE A FOOD, from My Foods. The same form, and the food
-     goes into your foods and nowhere else: nothing is logged, so there is
-     no switch to keep it, and it hands back to My Foods with it at the top */
   k = k || fuDay; o = o || {};
-  var mk = !!o.create;
-  var b = el('<div id="fuOwnBody"></div>'), sh, keep = !!bc || mk;
+  var b = el('<div id="fuOwnBody"></div>'), sh, keep = !!bc;
   /* SCAN THE LABEL: the photo fills the figures and the serving, and the
      caret goes to the Name, the one thing a nutrition panel never says.
      Kept in your foods by default, since a label worth photographing is a
@@ -3536,7 +3530,6 @@ function fuOwnSheet(meal, k, bc, o) {
      phone without anything running under its foot */
   var card = el('<div class="fu-list fu-frows" style="margin-top:10px"><div class="fu-frow"><label for="fuOwnW">Serving weight</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwnW" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub"></span></span></div><div class="fu-frow"><span>Save to your foods</span><button type="button" class="fu-sw" role="switch" id="fuOwnSave" aria-label="Save to your foods"></button></div></div>');
   $('#fuOwnW + .fu-sub', card).textContent = fuGU();
-  if (mk) card.removeChild($('#fuOwnSave', card).parentNode);
   b.appendChild(card);
   if (bc) b.appendChild(el('<p class="fu-sub" style="margin-top:6px">Saved with barcode ' + esc(bc) + ', so the next scan finds it.</p>'));
   /* EMPTY IS NOT GIVEN, AND OUT OF RANGE IS NOT NOUGHT. A box past 1,000
@@ -3552,27 +3545,24 @@ function fuOwnSheet(meal, k, bc, o) {
     $('#fuOwnK2', b).textContent = no ? '' : S.un.e === 'kJ' ? 'kJ · ' + fmtN(k0) + ' kcal' : 'kcal · ' + fmtN(k0 * KJ) + ' kJ';
     var is = $$('i', split); is[0].style.flex = String(no ? 0 : 4 * p); is[1].style.flex = String(no ? 0 : 4 * c); is[2].style.flex = String(no ? 0 : 9 * f);
     if (go) go.disabled = no;
-    if (!mk) $('#fuOwnSave', b).setAttribute('aria-checked', keep ? 'true' : 'false');
+    $('#fuOwnSave', b).setAttribute('aria-checked', keep ? 'true' : 'false');
   }
   $$('input[inputmode]', mac).forEach(function (x) { x.addEventListener('input', paint); });
-  if (!mk) $('#fuOwnSave', b).addEventListener('click', function () { keep = !keep; paint(); });
+  $('#fuOwnSave', b).addEventListener('click', function () { keep = !keep; paint(); });
   var go = el('<button type="button" class="fu-btn is-log" id="fuOwnGo"></button>');
-  function paintGo() { go.textContent = mk ? 'Save food' : o.pick ? 'Add to recipe' : 'Add to ' + fuMealName(meal).toLowerCase(); }
+  function paintGo() { go.textContent = o.pick ? 'Add to recipe' : 'Add to ' + fuMealName(meal).toLowerCase(); }
   paintGo();
   go.addEventListener('click', function () {
     if (bad()) { fuToast('Type each figure as 0 to 1,000 g'); return; }
     var p = v('p'), c = v('c'), f = v('f');
     if (!(p + c + f > 0)) { fuToast('Type at least one of protein, carbs or fat'); return; }
-    var n = ($('#fuOwnN', b).value || '').trim() || (mk ? '' : 'Quick add');
-    /* a food kept is found again by its name, so it has to have one */
-    if (!n) { fuToast('Give the food a name'); $('#fuOwnN', b).focus(); return; }
+    var n = ($('#fuOwnN', b).value || '').trim() || 'Quick add';
     /* a weight makes it a weighed food: stored per 100 g, so it can be logged by the gram next time */
     var wv = +$('#fuOwnW', b).value, wg = wv > 0 && wv < 5000 ? (S.un.g === 'oz' ? wv * OZ : wv) : 0;
     var fd = wg
       ? fuCleanFood({ id: fuId(), n: n, per: { g: 100, p: p * 100 / wg, c: c * 100 / wg, f: f * 100 / wg }, sv: [{ n: '1 serving · ' + Math.round(wg) + ' g', m: wg / 100 }], src: 'mine', bc: bc })
       : fuCleanFood({ id: fuId(), n: n, per: { g: 0, p: p, c: c, f: f }, sv: [{ n: '1 serving', m: 1 }], src: 'mine', bc: bc });
     if (keep) S.mine = [fd].concat(S.mine.filter(function (x) { return !(bc && x.bc === bc); })).slice(0, 300);
-    if (mk) { fuSave(); fuToast('Saved ' + n + ' to your foods'); if (o.back) fuSwap(sh, o.back); else sh.close(); return; }
     /* an ingredient: one of what was typed, into the recipe, nothing logged */
     if (o.pick) { if (keep) fuSave(); o.pick({ fd: fd, sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1 }); var to = o.done || o.back; if (to) fuSwap(sh, to); else sh.close(); return; }
     var x = { id: fuId(), m: meal, fd: fd, sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1, t: Date.now() };
@@ -3580,7 +3570,7 @@ function fuOwnSheet(meal, k, bc, o) {
     fuToast('Added ' + n, function () { var d = fuDayW(k), i = d.e.indexOf(x); if (i >= 0) d.e.splice(i, 1); fuTidy(k); fuSave(); fuRender(); });
   });
   paint();
-  sh = fuSheet({ title: mk ? 'Create a food' : 'Enter macros', body: b, foot: [go], id: 'fuOwn', page: true, back: o.back });
+  sh = fuSheet({ title: 'Enter macros', body: b, foot: [go], id: 'fuOwn', page: true, back: o.back });
   if (o.label && lbl) $('#fuLabelIn', b).click();
   return sh;
 }
