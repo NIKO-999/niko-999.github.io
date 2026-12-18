@@ -11574,7 +11574,8 @@ function lfMoveCard() {
    FUEL2 answers fuel2:// and the press asks for it; if Lift is still in
    front a moment later, FUEL2 is not on the phone and the press goes to
    where it can be got. In a browser there is no other app to open. */
-var FU_WEB = 'https://niko-999.github.io/fuel2/', FU_STORE = '';
+/* Fuel has no browser version: off the app, Get Fuel is its website */
+var FU_WEB = 'https://niko-999.github.io/fuel2/about/', FU_STORE = '';
 function lfFoodOpen(f) {
   if (!LF_NATIVE) { window.open(FU_WEB, '_blank'); return false; }
   var gone = false, w = f && f.querySelector('span');

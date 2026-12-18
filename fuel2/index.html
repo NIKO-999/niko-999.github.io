@@ -10,6 +10,12 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Fuel" />
 <title>Fuel</title>
+<!-- THERE IS NO BROWSER VERSION. Fuel is the iPhone app; this file is
+     what the app is built from, and the copy GitHub Pages happens to serve
+     at this address sends a browser to the website instead, before anything
+     draws. Only on the public host: the app runs from capacitor://localhost
+     and the suite from 127.0.0.1, and neither is touched. -->
+<script>if (/(^|\.)github\.io$/.test(location.hostname)) location.replace('./about/');</script>
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon-180.png" />
