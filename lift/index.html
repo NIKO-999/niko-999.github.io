@@ -9593,7 +9593,7 @@ function plFit(p) {
 function plPack(p) { var dw = PL_DOW[p.days.length]; return { n: p.n, c: [], d: p.days.map(function (d, i) { return { w: dw[i], n: d[0], sp: d[1], x: d[2].map(function (e) { return e.slice(); }) }; }) }; }
 function plMins(p) { var tot = 0; p.days.forEach(function (d) { d[2].forEach(function (e) { tot += e[1]; }); }); return Math.max(30, Math.round(tot / p.days.length * 2.8 / 5) * 5 + 5); }
 function plOrder() { var fit = {}; PLANS.forEach(function (p) { fit[p.id] = plFit(p); }); return PLANS.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return ((fit[b[0].id] || 0) - (fit[a[0].id] || 0)) || a[1] - b[1]; }).map(function (x) { return x[0]; }); }
-var PL_AT = 0, PL_F = 'you';
+var PL_AT = 0, PL_F = 'all';
 /* WHERE A SET OF NUMBERS LEANS: muscles fall in push, pull, legs or core, and a group leans when its muscles average well above the rest. Targets lean where you marked priorities, if you did, otherwise where the numbers are biggest. */
 var PL_GRP = { Chest: 'Push', Shoulders: 'Push', Triceps: 'Push', Back: 'Pull', Biceps: 'Pull', Quads: 'Legs', Hamstrings: 'Legs', Glutes: 'Legs', Calves: 'Legs', Abs: 'Core', Core: 'Core' };
 function plLean(map, pri) {
@@ -9624,13 +9624,13 @@ function plList(f) {
     return ((fit[b[0].id] || 0) - (fit[a[0].id] || 0)) || a[1] - b[1];
   }).map(function (x) { return x[0]; });
 }
-/* THE DECK: one plan a card, swiped sideways. For you leads with the plans that lean where your targets lean. */
+/* THE DECK: one plan a card, swiped sideways, best fit to your targets first. */
 function lfPlansSheet() {
   var want = plWant(), fitAny = lfTargets().length > 0;
   var b = el('<div class="pl-w"><p class="pl-lean"></p><div class="pl-fl" role="group" aria-label="Show"></div><div class="pl-deck" id="plDeck" tabindex="0" aria-label="Training plans"></div><div class="pl-ct" aria-live="polite"></div></div>'), deck = $('#plDeck', b), ct = $('.pl-ct', b), fl = $('.pl-fl', b), list = [];
   $('.pl-lean', b).textContent = want ? 'Your targets lean ' + want.toLowerCase() + '.' : (fitAny ? 'Your targets are spread evenly.' : '');
   if (!fitAny) $('.pl-lean', b).hidden = true;
-  function say() { var n = Math.round(deck.scrollLeft / ((deck.firstChild ? deck.firstChild.offsetWidth : 1) + 12)); n = Math.max(0, Math.min(list.length - 1, n)); PL_AT = n; ct.textContent = list.length ? (n + 1) + ' / ' + list.length + (PL_F === 'you' && fitAny ? ' · best fit first' : '') : 'No plans here'; }
+  function say() { var n = Math.round(deck.scrollLeft / ((deck.firstChild ? deck.firstChild.offsetWidth : 1) + 12)); n = Math.max(0, Math.min(list.length - 1, n)); PL_AT = n; ct.textContent = list.length ? (n + 1) + ' / ' + list.length + (PL_F === 'all' && fitAny ? ' · best fit first' : '') : 'No plans here'; }
   function draw() {
     list = plList(PL_F); deck.textContent = '';
     list.forEach(function (p, i) {
@@ -9645,7 +9645,8 @@ function lfPlansSheet() {
     $$('button', fl).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.f === PL_F ? 'true' : 'false'); });
     say();
   }
-  [['you', 'For you'], ['Push', 'Push'], ['Pull', 'Pull'], ['Legs', 'Legs'], ['bw', 'Bodyweight'], ['all', 'All']].forEach(function (x) {
+  /* NO FOR YOU: All leads and is where the deck opens, still best fit first; the rest narrow it */
+  [['all', 'All'], ['Push', 'Push'], ['Pull', 'Pull'], ['Legs', 'Legs'], ['bw', 'Bodyweight']].forEach(function (x) {
     var bt = el('<button type="button"></button>'); bt.textContent = x[1]; bt.dataset.f = x[0];
     bt.addEventListener('click', function () { PL_F = x[0]; PL_AT = 0; draw(); deck.scrollLeft = 0; say(); }); fl.appendChild(bt);
   });
