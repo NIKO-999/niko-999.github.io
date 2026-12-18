@@ -1210,6 +1210,71 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.close();
   }
 
+  /* ── HOW YOU LIFT THEM: Heavy, Standard or Volume in the targets sheet, a day of the split shown as it would start, each lift tagged Heavy or Light, and the choice carried into the workout ── */
+  {
+    const c = await browser.newContext(PHONE);
+    await c.addInitScript(freeze('2026-10-30T18:00:00'));
+    await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
+    await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+    await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ls={get S(){return S},get act(){return act},lfZonesSheet:lfZonesSheet,lfStart:lfStart,lfProgFirstDay:lfProgFirstDay,lfRestOf:lfRestOf,exById:exById,lfEnd:function(){act=null;lfSaveAct();}};' + tx.slice(i); r.fulfill({ status: 200, contentType: 'text/html', body: tx }); });
+    await page.goto(`${BASE}/lift/`); await page.waitForTimeout(900);
+    const sheet = () => page.evaluate(() => {
+      const on = document.querySelector('#lfLsSeg button.is-on'), rows = [...document.querySelectorAll('#lfLsPv .lf-lsp-r')];
+      const tot = +((document.getElementById('lfZnSay').textContent.match(/(\d+) sets a week/) || [])[1] || 0);
+      return { on: on && on.textContent, pills: document.querySelectorAll('#lfLsSeg button').length, rest: document.querySelectorAll('#lfLsPv .lf-lsp-h span')[1].textContent, tot,
+        rows: rows.map((r) => ({ n: r.querySelector('b').textContent, tag: r.querySelector('i').textContent, h: window.__ls.exById(window.__ls.lfProgFirstDay().ex.map((x) => x).filter((id) => window.__ls.exById(id) && window.__ls.exById(id).n === r.querySelector('b').textContent)[0] || '') ? 1 : 0, sr: r.querySelector('em').textContent, cls: r.querySelector('i').className })) };
+    });
+    const pick = async (k) => { await page.evaluate((k) => document.querySelector('#lfLsSeg button[data-ls="' + k + '"]').click(), k); await page.waitForTimeout(300); };
+    await page.evaluate(() => window.__ls.lfZonesSheet()); await page.waitForTimeout(700);
+    const st = await sheet();
+    const tagsOk = st.rows.length >= 3 && st.rows.every((r) => (r.tag === 'Heavy') === (r.cls === 'is-h')) && st.rows.some((r) => r.tag === 'Heavy') && st.rows.some((r) => r.tag === 'Light');
+    ok('the targets sheet asks how you lift them, Standard by default, and shows a day of the split with each lift tagged Heavy or Light', st.pills === 3 && st.on === 'Standard' && tagsOk, st);
+    await pick('h'); const hv = await sheet();
+    ok('Heavy: the heavy lifts drop to 2 × 5–8, the light ones to 2 × 8–12, the rest goes to 3–4 min, and the week asks for fewer sets', hv.on === 'Heavy' && hv.rows.every((r) => r.sr === (r.tag === 'Heavy' ? '2 × 5–8' : '2 × 8–12')) && hv.rest === 'rest 3–4 min' && hv.tot < st.tot, { hv, std: st.tot });
+    await pick('v'); const vo = await sheet();
+    ok('Volume: 4 × 10–12 and 4 × 12–15, a shorter rest, and more sets a week', vo.rows.every((r) => r.sr === (r.tag === 'Heavy' ? '4 × 10–12' : '4 × 12–15')) && vo.rest === 'rest 60–90s' && vo.tot > st.tot, { vo, std: st.tot });
+    await pick('s'); const back = await sheet();
+    ok('going back to Standard shows the program as written', JSON.stringify(back.rows) === JSON.stringify(st.rows), back);
+    await pick('h'); await page.click('#lfZnSave'); await page.waitForTimeout(700);
+    ok('Save keeps Heavy', await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).ls) === 'h');
+    const ses = await page.evaluate(() => {
+      const T = window.__ls; T.lfStart(T.lfProgFirstDay());
+      return T.act.x.map((e) => ({ id: e.id, heavy: !!T.exById(e.id).c, n: e.sets.length, tg: (e.tg || []).slice(0, 3).join(','), rest: T.lfRestOf(e.id).lo }));
+    });
+    ok('a workout started on Heavy has 2 sets on every lift, the heavy ones aiming 5–8 with 3–4 min rest, the light ones 8–12', ses.length >= 3 && ses.every((e) => e.n === 2 && e.tg === (e.heavy ? '2,5,8' : '2,8,12') && e.rest === (e.heavy ? 180 : 120)), ses);
+    const card = await page.evaluate(() => { const e = [...document.querySelectorAll('#lfExList .lf-ex')].filter((x) => x.querySelector('.lf-tg'))[0]; return e ? e.querySelector('.lf-tg').textContent : ''; });
+    ok('and the workout card says it', /^2 × (5–8|8–12)/.test(card), card);
+    await page.evaluate(() => window.__ls.lfEnd()); await page.waitForTimeout(300);
+    await c.close();
+  }
+
+  /* ── RESUME A WORKOUT: for fifteen minutes after finishing, a workout opened from the record can be picked back up, and finishing it again saves it in its place ── */
+  {
+    const c = await browser.newContext(PHONE);
+    await c.addInitScript(freeze('2026-10-30T18:00:00'));
+    const at = new Date('2026-10-30T18:00:00').getTime();
+    const mk = (id, endAgoMin) => ({ id, d: '2026-10-30', n: id === 'fresh' ? 'Push' : 'Pull', s: at - (endAgoMin + 50) * 60000, e: at - endAgoMin * 60000, x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }, { w: 60, r: 7 }] }] });
+    await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo: [mk('old', 20), mk('fresh', 5)] }))}); } catch (e) {}`);
+    await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+    await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__re={get S(){return S},get act(){return act},lfWoSheet:lfWoSheet,lfFinish:lfFinish,closeAll:function(){while(stack.length)stack[stack.length-1].close(true);}};' + tx.slice(i); r.fulfill({ status: 200, contentType: 'text/html', body: tx }); });
+    await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1000);
+    const openWo = async (id, editable) => { await page.evaluate(([id, ed]) => { const T = window.__re; T.closeAll(); T.lfWoSheet(T.S.wo.filter((w) => w.id === id)[0], ed); }, [id, editable]); await page.waitForTimeout(500); return page.evaluate(() => { const b = document.getElementById('lfWoResume'); return b ? b.textContent : ''; }); };
+    const fresh = await openWo('fresh', true), old = await openWo('old', true), home = await openWo('fresh', false);
+    ok('a workout finished 5 minutes ago, opened from the record, offers Resume with the minutes left; one finished 20 minutes ago, or one opened from Home, does not', /Resume workout/.test(fresh) && /10 min left/.test(fresh) && old === '' && home === '', [fresh, old, home]);
+    await openWo('fresh', true);
+    await page.click('#lfWoResume'); await page.waitForTimeout(1200);
+    const on = await page.evaluate(() => { const T = window.__re; return { inLog: T.S.wo.some((w) => w.id === 'fresh'), act: T.act && T.act.id, start: T.act && T.act.s, sets: T.act && T.act.x[0].sets.map((q) => q.w + 'x' + q.r + (q.ok ? 'ok' : '')).join(','), open: !!document.querySelector('#lfExList .lf-ex') }; });
+    ok('Resume takes it off the record and puts it back on the bench: same workout, same start, every logged set ticked, the session open', !on.inLog && on.act === 'fresh' && on.start === at - 55 * 60000 && on.sets === '60x8ok,60x7ok' && on.open, on);
+    ok('while it is open nothing else can be resumed', (await openWo('old', true)) === '' && await page.evaluate(() => { window.__re.closeAll(); return true; }));
+    await page.evaluate(() => { const T = window.__re; T.act.x[0].sets.push({ w: 60, r: 6, ok: 1 }); T.closeAll(); T.lfFinish(); });
+    await page.waitForTimeout(1200);
+    const after = await page.evaluate(() => { const T = window.__re, w = T.S.wo.filter((x) => x.id === 'fresh'); return { n: w.length, all: T.S.wo.length, sets: w[0] && w[0].x[0].sets.length, act: !!T.act }; });
+    ok('finishing it again saves it in its place, once, with the set that was added', after.n === 1 && after.all === 2 && after.sets === 3 && !after.act, after);
+    await c.close();
+  }
+
   /* CHRISTMAS LIGHTS: the first to the twenty-fifth of December only, ambient and slow. It is the phone's own date that decides, so it ends by itself. */
   {
     const probe = (page) => page.evaluate(() => {
