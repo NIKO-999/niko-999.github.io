@@ -242,8 +242,7 @@ struct RestLiveActivity: Widget {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(context.isStale ? "READY" : "REST").font(.system(size: 11, weight: .bold)).foregroundColor(accent)
-                        if !st.next.isEmpty { Text("Next: \(st.next)").font(.system(size: 14, weight: .semibold)).foregroundColor(.white.opacity(0.85)).lineLimit(2) }
+                        Text(context.isStale ? "READY" : "REST TIMER").font(.system(size: 11, weight: .bold)).foregroundColor(accent)
                     }
                     Spacer()
                     if context.isStale {
@@ -276,7 +275,6 @@ struct RestLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 6) {
-                        if !st.next.isEmpty { Text("Next: \(st.next)").font(.system(size: 13)).lineLimit(1) }
                         if !context.isStale { ProgressView(timerInterval: span, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }.progressViewStyle(.linear).tint(accent) }
                     }
                 }

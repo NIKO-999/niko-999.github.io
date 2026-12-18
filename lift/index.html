@@ -11757,7 +11757,7 @@ function lfWidgetPush() {
 function lfWidgetSoon() { if (!LF_WGT) return; clearTimeout(lfWgT); lfWgT = setTimeout(lfWidgetPush, 900); }
 function lfWidgetRestStart(end, nx) {
   if (!LF_WGT || !act) return; lfWRest = 1;
-  try { LF_WGT.startRest({ end: end, start: Date.now(), title: 'Rest', next: nx || '', accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2' }); } catch (e) {}
+  try { LF_WGT.startRest({ end: end, start: Date.now(), title: 'Rest', next: '', accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2' }); } catch (e) {}
 }
 /* force: the rest alert is scheduled by the phone, so it outlives the page. A reload mid-rest forgets lfWRest, and a workout that then ends would leave "Next: ..." to go off after it was over. Ending a workout asks it to clear whatever the phone is holding whether or not this page started it. */
 function lfWidgetRestEnd(force) { if (!LF_WGT || !(lfWRest || force)) return; lfWRest = 0; try { LF_WGT.endRest({}); } catch (e) {} }
@@ -14487,7 +14487,7 @@ function lfLockWav() {
 function lfLockStart() {
   lfAudioWake();
   /* in the iPhone app the rest is a Live Activity, which draws its own countdown on the Lock Screen; the silent-sound trick below is only for the website */
-  if (LF_WGT && act && act.rest && act.restEx) { var wrs = lfRestOf(act.restEx), wnx = act.x.filter(function (e) { return e.sets.some(function (q) { return !q.ok; }); })[0]; lfWidgetRestStart(act.rest + wrs.lo * 1000, wnx ? wnx.n : ''); return; }
+  if (LF_WGT && act && act.rest && act.restEx) { var wrs = lfRestOf(act.restEx); lfWidgetRestStart(act.rest + wrs.lo * 1000, ''); return; }
   if (!S.rl || !act || !act.rest || !('mediaSession' in navigator)) return;
   try {
     var rs = lfRestOf(act.restEx), nx = act.x.filter(function (e) { return e.sets.some(function (q) { return !q.ok; }); })[0];
