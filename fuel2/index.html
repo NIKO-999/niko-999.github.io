@@ -470,6 +470,12 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-amb .fu-ic { width: 18px; height: 18px; }
 .fu-amb select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; -webkit-appearance: none; appearance: none; border: 0; }
 .fu-anone { padding: 26px 18px; }
+/* THE LISTS ARE CARDS, A FOOD EACH, under a heading at the size of a title,
+   where MyFitnessPal has them: a list you scan with your thumb on the +,
+   each row an object of its own. Here and nowhere else in the app */
+#fuAddBody .fu-cap { font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: var(--ink); margin: 22px 4px 2px; }
+#fuAddBody .fu-list { background: none; box-shadow: none; padding: 0; border-radius: 0; margin-top: 4px; }
+#fuAddBody .fu-list > .fu-frw, #fuAddBody .fu-list > .fu-row { background: var(--card); border-radius: 16px; padding: 4px 12px 4px 14px; margin-top: 8px; border-top: 0; box-shadow: var(--card-shadow); }
 /* ── recipes ── */
 .fu-mki { width: 34px; height: 34px; border-radius: 10px; background: var(--card2); display: grid; place-items: center; flex: none; color: var(--log-ink); }
 .fu-mki .fu-ic { width: 20px; height: 20px; }
