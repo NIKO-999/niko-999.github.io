@@ -279,6 +279,86 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and Undo puts every program back as it was', !st2.fresh && !st2.hp && st2.prog === 'ul' && (await page.textContent('#lfPick')).trim() !== 'Workout', st2.hp);
     await c.close();
   }
+  /* ── CALISTHENICS: a plan with a choice of park or gym and three to five days; its workout is one list of moves with a level and today's one step, the open move showing its sets and the rest under the set; a move whose every set reaches the top moves on a step, and after four steps the next rung is offered ── */
+  {
+    const base = { unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', cyQ: 2, wo: [] };
+    const openK = async (at, store) => {
+      const c = await browser.newContext(PHONE);
+      await c.addInitScript(freeze(at));
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(store || JSON.stringify(base))}); } catch (e) {}`);
+      await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+      /* a handle on the workout, so the rest can be run out without waiting a minute and a half */
+      await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ct={get act(){return act},lfTick:lfTick};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1500);
+      return { c, page };
+    };
+    const kst = (pg) => pg.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
+    const k1 = await openK('2026-12-21T09:00:00'), kp = k1.page;
+    await kp.locator('nav button').nth(2).click(); await kp.waitForTimeout(700);
+    await kp.locator('button', { hasText: 'Training plans' }).first().click(); await kp.waitForTimeout(900);
+    await kp.locator('.pl-fl button', { hasText: 'Bodyweight' }).click(); await kp.waitForTimeout(500);
+    const dk = await kp.evaluate(() => ({ n: [...document.querySelectorAll('.pl-card h3')].map((h) => h.textContent), chips: [...document.querySelectorAll('.pl-card .pl-chips i')].map((i) => i.textContent), art: !!document.querySelector('.pl-card .pl-art svg') }));
+    ok('the Bodyweight filter shows the Calisthenics plan alone, with its picture, park or gym and three to five days', dk.n.join() === 'Calisthenics' && dk.art && dk.chips.indexOf('Park or gym') >= 0 && dk.chips.indexOf('3–5x / week') >= 0, dk);
+    await kp.locator('.pl-card .pl-go').first().click(); await kp.waitForTimeout(900);
+    const pgOf = () => kp.evaluate(() => ({ where: [...document.querySelectorAll('.cl-rows [data-w]')].map((b) => b.dataset.w + ':' + b.getAttribute('aria-checked')), days: [...document.querySelectorAll('.cl-seg button')].map((b) => b.textContent + ':' + b.getAttribute('aria-checked')), meta: document.querySelector('.pl-meta').textContent, wk: document.querySelectorAll('.pl-wk .pl-day').length, two: !!document.querySelector('#plUseT'), h: [...document.querySelectorAll('.cl-rows button, .cl-seg button')].map((b) => Math.round(b.getBoundingClientRect().height)) }));
+    const pg1 = await pgOf();
+    ok('its page asks where, Park or Gym (Park chosen), and how many days, 3, 4 or 5 (4 chosen), at about 45 minutes a day', pg1.where.join() === 'park:true,gym:false' && pg1.days.join() === '3:false,4:true,5:false' && /4x week/.test(pg1.meta) && /45 min/.test(pg1.meta) && pg1.wk === 4 && !pg1.two && pg1.h.every((x) => x >= 44), pg1);
+    await kp.locator('.cl-seg button', { hasText: '5' }).click(); await kp.waitForTimeout(700);
+    const pg2 = await pgOf();
+    await kp.locator('.cl-seg button', { hasText: '4' }).click(); await kp.waitForTimeout(700);
+    ok('choosing 5 days draws a week of five, and back to 4', pg2.wk === 5 && /5x week/.test(pg2.meta) && (await pgOf()).wk === 4, pg2);
+    await kp.click('#plUse'); await kp.waitForTimeout(1500);
+    const s1 = await kst(kp), cp = (s1.pg || [])[0] || {};
+    ok('Use this plan adds it as a park program of four days, each five moves from the bottom of their ladders', cp.pl === 'calpark' && cp.d.length === 4 && cp.d.map((d) => d.w).join() === '1,2,4,6' && cp.d.every((d) => d.x.length === 5) && cp.d[0].x.map((x) => x[0]).join() === 'bnchdip,kneepush,pikepush,bwsquat,hkr' && s1.goal === 4, cp);
+    await kp.keyboard.press('Escape'); await kp.waitForTimeout(500);
+    await kp.locator('nav button').nth(0).click(); await kp.waitForTimeout(700);
+    await kp.click('#lfGo'); await kp.waitForTimeout(1300);
+    const se = await kp.evaluate(() => { const L = document.querySelector('#lfExList'), c = L.querySelector('.lf-ex'); return { cal: L.classList.contains('is-cal') && L.classList.contains('is-park'), cards: L.querySelectorAll('.lf-ex.is-cal').length, lv: c.querySelector('.cl-lv').textContent, ch: c.querySelector('.cl-ch').textContent, pill: c.querySelector('.cl-pill').textContent, kg: getComputedStyle(c.querySelector('.lf-set input')).display, rest: getComputedStyle(document.querySelector('#lfRest')).display, extra: [...c.querySelectorAll('.lf-drop-add, .lf-wu-add, .lf-pin')].filter((x) => getComputedStyle(x).display !== 'none').length }; });
+    ok('a park day is the list of moves: five rows, each a level and today\'s step, no kg box, no drop or warm-up, no rest in the foot', se.cal && se.cards === 5 && se.lv === 'L1' && /More reps/.test(se.ch) && /More reps: aim for 6/.test(se.pill) && se.kg === 'none' && se.rest === 'none' && se.extra === 0, se);
+    const first = kp.locator('#lfExList .lf-ex').first();
+    await first.locator('.lf-set').nth(0).locator('input').nth(1).fill('12'); await first.locator('.lf-set').nth(0).locator('.lf-chk').click(); await kp.waitForTimeout(500);
+    const r1 = await kp.evaluate(() => { const c = document.querySelector('#lfExList .lf-ex'), r = c.querySelector('.lf-ex-hd #clRest'); return r ? { t: r.textContent, ch: c.querySelector('.cl-ch').textContent, lv: !!c.querySelector('.cl-lv'), b: [...c.querySelectorAll('.cl-racts button')].map((b) => b.textContent + ':' + Math.round(b.getBoundingClientRect().height)), over: !!document.querySelector('.lf-sheet.is-over') } : null; });
+    ok('ticking a set turns the move\'s circle into a ring counting down a minute and a half, with +15 s and Skip under the name', !!r1 && r1.t === '1:30' && !r1.lv && /Resting · 90s target/.test(r1.ch) && r1.b.join() === '+15 s:44,Skip:44' && !r1.over, r1);
+    await kp.evaluate(() => { window.__ct.act.rest -= 100000; window.__ct.lfTick(); }); await kp.waitForTimeout(300);
+    const r2 = await kp.evaluate(() => { const sh = document.querySelector('#lfExList').closest('.lf-sheet'), c = document.querySelector('#lfExList .lf-ex'), g = sh.querySelector('.cl-glow'), go = c.querySelector('.cl-go'), gr = g && g.getBoundingClientRect(), sr = sh.getBoundingClientRect(); return { sh: sh.classList.contains('is-over'), card: c.classList.contains('is-over'), bg: getComputedStyle(c).backgroundColor, ring: c.querySelector('#clRest').textContent, ch: c.querySelector('.cl-ch').textContent, go: go ? getComputedStyle(go).display + ':' + go.textContent : '', line: g ? [getComputedStyle(g).animationName, Math.round(gr.height), Math.round(gr.top - sr.top), Math.round(gr.width) === Math.round(sr.width)] : null, rest: getComputedStyle(document.querySelector('#lfRest')).display }; });
+    ok('when the rest is up the ring goes red, Go sits by the name, the line says so, and a thin red line breathes across the top, with the card itself not filled red', r2.sh && r2.card && r2.ring === '0:00' && /Rest is up/.test(r2.ch) && /^(inline-)?flex:Go$/.test(r2.go) && !!r2.line && r2.line[0] === 'cl-glow-pulse' && r2.line[1] <= 4 && r2.line[2] === 0 && r2.line[3] && !/1 0\.35/.test(r2.bg) && r2.rest === 'none', r2);
+    if (await kp.$('#clRestSkip')) { await kp.click('#clRestSkip'); await kp.waitForTimeout(400); }
+    ok('Skip ends the rest: the level circle is back and nothing is red', await kp.evaluate(() => !document.querySelector('#clRest') && !!document.querySelector('#lfExList .lf-ex .cl-lv') && !document.querySelector('.lf-sheet.is-over') && !document.querySelector('.lf-ex.is-over')));
+    for (let i = 1; i < 4; i++) { await first.locator('.lf-set').nth(i).locator('input').nth(1).fill('12'); await first.locator('.lf-set').nth(i).locator('.lf-chk').click(); await kp.waitForTimeout(450); }
+    const fo = await kp.evaluate(() => { const cs = [...document.querySelectorAll('#lfExList .lf-ex')]; return { done: cs[0].classList.contains('is-alldone'), fold: cs[0].classList.contains('is-fold'), next: !cs[1].classList.contains('is-fold') }; });
+    ok('with every set ticked the move turns done and folds, and the next one opens', fo.done && fo.fold && fo.next, fo);
+    await kp.click('#lfFinHd'); await kp.waitForTimeout(500);
+    await kp.locator('.lf-sheet .lf-btn.is-log', { hasText: 'Finish' }).last().click(); await kp.waitForTimeout(2200);
+    const s2 = await kst(kp), w = s2.wo[0] || {};
+    ok('finishing saves it as a park workout, and dips at the top of the range on every set have done their first step', w.cal === 'park' && w.x.length === 1 && w.x[0].sets.length === 4 && w.x[0].sets.every((q) => q.w === 0 && q.r === 12) && s2.cal && s2.cal.st.dip === 1 && !s2.cal.st.push, { cal: w.cal, x: w.x, st: s2.cal });
+    await kp.reload(); await kp.waitForTimeout(1500);
+    ok('and the step is still there after a reload', ((await kst(kp)).cal || {}).st.dip === 1);
+    await k1.c.close();
+    /* THE NEXT RUNG: four steps done, the move offers the harder version, and taking it changes today's move */
+    const st2 = Object.assign({}, s2, { cal: { lv: {}, st: { pull: 4, row: 2 } } });
+    const k2 = await openK('2026-12-22T09:00:00', JSON.stringify(st2)), kq = k2.page;
+    await kq.click('#lfGo'); await kq.waitForTimeout(1300);
+    const n2 = await kq.evaluate(() => [...document.querySelectorAll('#lfExList .lf-ex')].map((c) => (c.querySelector('.lf-ex-n').textContent + ' | ' + c.querySelector('.cl-ch').textContent + ' | ' + (c.querySelector('.cl-pill') || {}).textContent)));
+    ok('a move with four steps done asks for the next rung; one on its third step says pause', /Negative pull-ups/.test(n2[0]) && /Ready for pull-ups\?\s*Try it/.test(n2[0]) && /Inverted rows/.test(n2[1]) && /Pause/.test(n2[1]), n2);
+    await kq.locator('#lfExList .lf-ex').first().locator('.cl-pill').click(); await kq.waitForTimeout(700);
+    const ps = await kq.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.cl-sheet')].pop(); return s ? { t: s.querySelector('h2').textContent, steps: [...s.querySelectorAll('.cl-st')].map((x) => x.className.replace('cl-st', '').trim() || '-'), up: (s.querySelector('#clUp') || {}).textContent, stay: (s.querySelector('#clStay') || {}).textContent } : null; });
+    ok('its sheet shows the four steps done and offers Move up or Stay', !!ps && /Negative pull-ups · level 1 of 4/.test(ps.t) && ps.steps.join() === 'is-done,is-done,is-done,is-done' && /Move up to pull-ups/.test(ps.up) && /Stay on negative pull-ups/.test(ps.stay), ps);
+    await kq.click('#clUp'); await kq.waitForTimeout(800);
+    const up = await kq.evaluate(() => ({ st: JSON.parse(localStorage.getItem('lift.v1')).cal, ex: JSON.parse(localStorage.getItem('lift.active.v1')).x[0].id, card: document.querySelector('#lfExList .lf-ex .lf-ex-n').textContent, lv: document.querySelector('#lfExList .lf-ex .cl-lv').textContent, ch: document.querySelector('#lfExList .lf-ex .cl-ch').textContent }));
+    ok('moving up puts pull-ups in today\'s workout at level 2, starting again at more reps', up.st.lv.pull === 1 && !up.st.st.pull && up.ex === 'pullupbw' && up.card === 'Pull-ups' && up.lv === 'L2' && /More reps/.test(up.ch), up);
+    await kq.locator('#lfExList .lf-ex').nth(1).locator('.cl-lv').click(); await kq.waitForTimeout(600);
+    const ps2 = await kq.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.cl-sheet')].pop(); return s ? { steps: [...s.querySelectorAll('.cl-st')].map((x) => x.className.replace('cl-st', '').trim() || '-'), nx: (s.querySelector('.cl-nx') || {}).textContent, up: !!s.querySelector('#clUp') } : null; });
+    ok('a move part way through shows where it is, with the next rung still locked', !!ps2 && ps2.steps.join() === 'is-done,is-done,is-now,-' && /Next level: Feet-raised inverted rows/.test(ps2.nx) && !ps2.up, ps2);
+    await k2.c.close();
+    /* AT THE GYM the same plan keeps the weight box, for a belt */
+    const st3 = JSON.parse(JSON.stringify(s2)); st3.pg[0].pl = 'calgym';
+    const k3 = await openK('2026-12-24T09:00:00', JSON.stringify(st3)), kg = k3.page;
+    await kg.click('#lfGo'); await kg.waitForTimeout(1300);
+    const g = await kg.evaluate(() => { const L = document.querySelector('#lfExList'), i = L.querySelector('.lf-ex .lf-set input'); return { cal: L.classList.contains('is-cal'), park: L.classList.contains('is-park'), kg: getComputedStyle(i).display, ph: i.placeholder, sw: document.documentElement.scrollWidth }; });
+    ok('a gym day is the same list with a weight box that starts at bodyweight', g.cal && !g.park && g.kg !== 'none' && g.ph === 'BW' && g.sw <= 390, g);
+    await k3.c.close();
+  }
   /* ── LOG A CLASS: Pilates, HIIT and the rest are logged as a kind and minutes, with no sets; it counts toward the week like any workout and reads back as minutes ── */
   {
     const c = await browser.newContext(PHONE);
