@@ -347,6 +347,8 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-mdot .fu-ic { width: 20px; height: 20px; }
 .fu-pop { position: fixed; z-index: 70; min-width: 190px; padding: 6px; background: var(--card2); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); opacity: 0; transform: scale(.94); transform-origin: top right; transition: opacity .16s ease, transform .16s var(--ease); }
 .fu-pop.is-up { opacity: 1; transform: none; }
+.fu-pop.is-out { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .fu-pop { transition: none; } }
 .fu-popi { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 15px; color: var(--ink); text-align: left; }
 .fu-popi .fu-ic { width: 20px; height: 20px; flex: none; }
 .fu-popi:active { background: var(--card3); }
@@ -1594,6 +1596,97 @@ function fuSeg(opts, cur, onPick, cls) {
   return s;
 }
 
+/* ═══════════ SHUTTERS ═══════════
+   NOTHING OPENS OR CLOSES INSTANTLY, which is Lift's rule brought across
+   whole. A fold, a row or a foot that used to flip with the hidden
+   attribute is a DRAWER: its height, padding and margins run to nothing
+   (or back) over half a second on one ease slow at both ends, so the
+   things under it slide rather than jump, and it is hidden only once it
+   has finished closing, so it is never cut off. A small control that
+   floats is a FADE. Both stand still for Reduce Motion, and both do
+   nothing when the element is not on the page yet, which is how a screen
+   is first drawn already open or shut.
+   Asking for the state an element is already heading for is a no-op, so
+   a repaint in the middle of a move does not restart it. And because a
+   screen here is rebuilt whole on a repaint, a drawer with an id that is
+   still moving is CARRIED: the new copy picks the move up at the same
+   point in its half second rather than snapping to the end of it. */
+function fuReduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+var fuDrMs = 500, fuDrEase = 'cubic-bezier(.45, .05, .25, 1)', fuMoves = {};
+/* min-height runs with the height, or a row held to 48px by it stands
+   full height for the whole move and then vanishes */
+var fuDrP = ['height', 'minHeight', 'opacity', 'paddingTop', 'paddingBottom', 'marginTop', 'marginBottom'];
+function fuDrNow(el) { var cs = getComputedStyle(el), k = {}; fuDrP.forEach(function (n) { k[n] = n === 'opacity' ? +cs[n] : cs[n]; }); return k; }
+/* from is where the element stands when the move starts: mid-move it is
+   wherever the last move had got to, so turning back reverses from there
+   rather than jumping to an end first */
+function fuDrRun(el, open, from, skip) {
+  var z = { height: '0px', minHeight: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', marginBottom: '0px' }, full, a;
+  /* a carried close starts on a copy drawn shut, so it is shown for its move too */
+  el.hidden = false;
+  full = fuDrNow(el); full.opacity = 1;
+  el.style.overflow = 'hidden';
+  if (open) a = el.animate([from || z, full], { duration: fuDrMs, easing: fuDrEase });
+  else a = el.animate([from || full, z], { duration: fuDrMs, easing: fuDrEase, fill: 'forwards' });
+  if (skip) a.currentTime = skip;
+  var rec = el._dr = { a: a, to: open };
+  if (el.id) fuMoves[el.id] = { to: open, t0: performance.now() - (skip || 0), from: from };
+  a.onfinish = function () {
+    if (el._dr !== rec) return;
+    el._dr = null; el.style.overflow = '';
+    if (el.id && fuMoves[el.id] && fuMoves[el.id].to === open) delete fuMoves[el.id];
+    if (!open) { el.hidden = true; try { a.cancel(); } catch (e) {} }
+  };
+}
+function fuDrawer(el, open, instant) {
+  open = !!open;
+  if (el._dr && el._dr.to === open) return;
+  var moving = !!el._dr, from = moving ? fuDrNow(el) : null;
+  if (moving) { try { el._dr.a.cancel(); } catch (e) {} el._dr = null; el.style.overflow = ''; }
+  var mv = el.id && fuMoves[el.id], left = mv ? fuDrMs - (performance.now() - mv.t0) : 0;
+  if (instant || !el.isConnected || !el.animate || fuReduced()) {
+    el.hidden = !open;
+    /* a fresh copy of a drawer still moving takes the move over once it is
+       on the page, before the frame is drawn, so no frame shows it at the end */
+    if (mv && !instant && !el.isConnected && mv.to === open && left > 0 && el.animate && !fuReduced()) Promise.resolve().then(function () { if (el.isConnected && !el._dr) fuDrRun(el, open, mv.from, fuDrMs - left); });
+    else if (mv) delete fuMoves[el.id];
+    return;
+  }
+  if (!moving && open === !el.hidden) return;
+  fuDrRun(el, open, from, 0);
+}
+function fuFadeTo(el, show, instant) {
+  show = !!show;
+  if (el._fd && el._fd.to === show) return;
+  if (el._fd) { try { el._fd.a.cancel(); } catch (e) {} el._fd = null; }
+  if (show === !el.hidden) return;
+  if (instant || !el.isConnected || !el.animate || fuReduced()) { el.hidden = !show; return; }
+  var on = { opacity: 1, transform: 'none' }, off = { opacity: 0, transform: 'scale(.9)' }, a;
+  if (show) { el.hidden = false; a = el.animate([off, on], { duration: 260, easing: 'cubic-bezier(.2, .9, .25, 1)' }); }
+  else a = el.animate([on, off], { duration: 220, easing: 'ease', fill: 'forwards' });
+  var rec = el._fd = { a: a, to: show };
+  a.onfinish = function () { if (el._fd !== rec) return; el._fd = null; if (!show) { el.hidden = true; try { a.cancel(); } catch (e) {} } };
+}
+/* a tab's pane takes over from the one before it: the old one goes at
+   once, under it, and the new one comes up over it. It is drawn while on
+   the page and before it moves, since a screen measured while hidden
+   measures nothing. Only a pane that was put away moves, so pressing the
+   tab you are on does nothing */
+function fuPaneIn(el, draw) {
+  var was = el.hidden; el.hidden = false;
+  if (draw) draw();
+  if (was && el.animate && el.isConnected && !fuReduced()) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .9, .25, 1)' });
+}
+/* a menu goes the way it came, a short fade back to where it rose from,
+   and it stops answering the moment it starts to go, so the next one can
+   open and a press cannot land on the one leaving */
+function fuPopOut(m) {
+  if (m._out) return; m._out = 1;
+  m.removeAttribute('id'); m.classList.remove('is-up'); m.classList.add('is-out');
+  if (fuReduced()) { m.remove(); return; }
+  setTimeout(function () { m.remove(); }, 170);
+}
+
 /* ═══════════ VIEWS ═══════════
    Arriving always lands on Today: which tab you were on is a position on
    a screen, and one restored from yesterday is the app keeping the wrong
@@ -1603,9 +1696,11 @@ function fuGo(v) {
   if (v === 'cal' && view !== 'cal') calPlay = true;
   if (v === 'fr' && view !== 'fr') { frFlipLive = false; frPull(); }
   view = v;
-  $('#fuToday').hidden = v !== 'today'; $('#fuCal').hidden = v !== 'cal'; $('#fuProg').hidden = v !== 'prog'; $('#fuFr').hidden = v !== 'fr'; $('#fuYou').hidden = v !== 'you';
+  /* the new pane is drawn before it comes up, so it rises already whole */
+  var P = { today: '#fuToday', cal: '#fuCal', prog: '#fuProg', fr: '#fuFr', you: '#fuYou' };
+  Object.keys(P).forEach(function (n) { if (n !== v) $(P[n]).hidden = true; });
+  fuPaneIn($(P[v]), function () { fuRender(); window.scrollTo(0, 0); });
   $$('.fu-bar button[data-v]').forEach(function (b) { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  fuRender(); window.scrollTo(0, 0);
 }
 var fuPainting = false, fuBackF = 0, fuBackT = 0;
 /* WHILE A SHEET IS UP, THE PAGE UNDER IT IS DRAWN A FRAME LATER. It is
@@ -1900,7 +1995,7 @@ function fuRenderToday() {
   var wh = el('<h2 class="fu-sec fu-fold"><button type="button" aria-controls="fuWT">Water and training<span class="fu-chev" aria-hidden="true">' + IC.right + '</span></button></h2>');
   var wt = el('<div id="fuWT"></div>');
   var wbtn = $('button', wh);
-  function wtSet(open) { wbtn.setAttribute('aria-expanded', open ? 'true' : 'false'); wt.hidden = !open; }
+  function wtSet(open) { wbtn.setAttribute('aria-expanded', open ? 'true' : 'false'); fuDrawer(wt, open); }
   wtSet(!wtShut);
   wbtn.addEventListener('click', function () { var open = wbtn.getAttribute('aria-expanded') !== 'true'; wtSet(open); localStorage.setItem('fuel2.wt.v1', open ? '1' : '0'); });
   root.appendChild(wh); root.appendChild(wt);
@@ -2184,8 +2279,10 @@ function fuMealList(m, k, top) {
       }
       b.appendChild(card);
     });
-    /* the foot is only there while there is something to remove */
-    if (sh && sh.foot) sh.foot.hidden = !editing;
+    /* the foot is only there while there is something to remove. A drawer
+       rather than a fade: it takes room from the list, and a fade would
+       leave the list jumping to make it */
+    if (sh && sh.foot) fuDrawer(sh.foot, editing);
     if (editing) {
       var n = Object.keys(picked).length;
       var del = el('<button type="button" class="fu-btn" id="fuMlDel"></button>');
@@ -2234,7 +2331,7 @@ function fuMealList(m, k, top) {
   }
   paint();
   sh = fuSheet({ title: '', body: b, foot: [fw], id: 'fuMealList', page: true, onClose: function () { if (mealListOpen === paint) mealListOpen = null; } });
-  sh.foot.hidden = true;
+  fuDrawer(sh.foot, false, true);
   mealListOpen = paint;
   /* opened at the meal you pressed, unless that is the first anyway */
   /* or, coming back from a food it opened, where it was left */
@@ -3070,7 +3167,11 @@ function fuOwnSheet(meal, k, bc, o) {
     lbl.addEventListener('click', function () { lin.value = ''; lin.click(); });
     lin.addEventListener('change', function () {
       var f = lin.files && lin.files[0]; if (!f) return;
-      lbl.classList.add('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Reading the label…'; $('small', lbl).textContent = ''; said.hidden = true; said.textContent = '';
+      lbl.classList.add('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Reading the label…'; $('small', lbl).textContent = '';
+      /* the old line folds away with its words still in it. A drawer rather
+         than a fade: it sits in the flow over the figures, which would
+         otherwise jump when it went */
+      fuDrawer(said, false);
       fuLabelRead(f).then(function (r) {
         lbl.classList.remove('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Scan the nutrition label';
         if (!r || r.n < 2) { $('small', lbl).textContent = 'Could not read it'; fuToast('Could not read that label. Try again closer, flat and in good light'); return; }
@@ -3087,7 +3188,8 @@ function fuOwnSheet(meal, k, bc, o) {
     keep = true; paint();
     $('small', lbl).textContent = 'Read';
     /* in the unit the panel prints, so it can be checked against it */
-    if (r.e) { said.hidden = false; said.textContent = 'The label says ' + fmtN(Math.round((r.eu === 'kcal' ? r.e / KJ : r.e) * m)) + ' ' + (r.eu === 'kcal' ? 'kcal' : 'kJ') + ' ' + (r.sq ? 'a serve' : 'per 100 g'); }
+    /* the words go in first, so the drawer opens to the height they need */
+    if (r.e) { said.textContent = 'The label says ' + fmtN(Math.round((r.eu === 'kcal' ? r.e / KJ : r.e) * m)) + ' ' + (r.eu === 'kcal' ? 'kcal' : 'kJ') + ' ' + (r.sq ? 'a serve' : 'per 100 g'); fuDrawer(said, true); }
     var nm = $('#fuOwnN', b); nm.focus(); try { nm.scrollIntoView({ block: 'nearest' }); } catch (e) {}
   }
   /* CALORIES FIRST, as the answer to everything under it: the big figure
@@ -3186,7 +3288,7 @@ function fuMealAutoName(items) {
 /* ── THE MEAL'S ••• : copy from, copy to, save as a meal ──
    A small menu over the card, closed by any press outside it */
 var fuMenuEl = null;
-function fuMenuClose() { if (fuMenuEl) { fuMenuEl.remove(); fuMenuEl = null; document.removeEventListener('pointerdown', fuMenuOut, true); } }
+function fuMenuClose() { if (fuMenuEl) { fuPopOut(fuMenuEl); fuMenuEl = null; document.removeEventListener('pointerdown', fuMenuOut, true); } }
 function fuMenuOut(ev) { if (fuMenuEl && !fuMenuEl.contains(ev.target)) { ev.preventDefault(); ev.stopPropagation(); fuMenuClose(); } }
 function fuMealMenu(anchor, m, k) {
   fuMenuClose();
@@ -3721,7 +3823,7 @@ function fuTorchWire(s, ov, api) {
     try { var r = tr.applyConstraints({ advanced: [{ torch: v }] }); if (r && r.catch) r.catch(function () {}); } catch (e) {}
   }
   if (caps.torch) {
-    btn.hidden = false;
+    fuFadeTo(btn, true);
     btn.addEventListener('click', function () { mine = true; set(!on); });
   }
   api.torch = function () { return on; };
@@ -4252,7 +4354,7 @@ function fuRemind() {
 function fuYouRemind(root) {
   var c = el('<div class="fu-card fu-gnum"><div class="fu-swrow"><span>Remind me to log</span><button type="button" class="fu-sw" role="switch" id="fuRmTg" aria-label="Remind me to log"></button></div><div class="fu-swrow" id="fuRmAt"><label for="fuRmTime">At</label><input class="fu-in fu-rmt" id="fuRmTime" type="time"></div></div>');
   var tg = $('#fuRmTg', c), tm = $('#fuRmTime', c), at = $('#fuRmAt', c);
-  var draw = function () { tg.setAttribute('aria-checked', S.rm.on ? 'true' : 'false'); at.hidden = !S.rm.on; tm.value = S.rm.t; };
+  var draw = function () { tg.setAttribute('aria-checked', S.rm.on ? 'true' : 'false'); fuDrawer(at, S.rm.on); tm.value = S.rm.t; };
   tg.addEventListener('click', function () {
     var LN = fuRmPlug(); if (!LN) return;
     if (S.rm.on) { S.rm.on = false; fuSave(); fuRemind(); draw(); fuRender(); return; }

@@ -117,6 +117,21 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   const oneWay = (L, k) => { if (!L.length) return false; const up = L[L.length - 1][k] >= L[0][k]; return L.every((x, i) => !i || (up ? x[k] >= L[i - 1][k] : x[k] <= L[i - 1][k])); };
   /* every one of the three bars that changed at all moved there through many values, and at least one did */
   const barsMove = (L) => { const ch = ['w0', 'w1', 'w2'].filter((k) => L.length && L[0][k] !== L[L.length - 1][k]); return ch.length >= 1 && ch.every((k) => between(L, k) >= 5 && oneWay(L, k)); };
+  /* SHUTTERS, EVERY FRAME: one property of one element, read every frame
+     from just before the press for ms, as a number, 'H' while it is
+     hidden and 'X' once it is gone. A thing that moves reads as many
+     values between where it began and where it ended; a thing that snaps
+     reads as two */
+  const moveFr = async (page, sel, prop, ms, press) => {
+    /* each run has its own token: a loop from the run before can still be
+       waiting on its next frame, and would otherwise write into this one */
+    await page.evaluate(([sel, prop]) => { const id = window.__mvId = {}; window.__mv = []; (function f() { if (window.__mvId !== id || !window.__mv) return; const e = document.querySelector(sel); window.__mv.push(!e ? 'X' : e.hidden ? 'H' : Math.round(parseFloat(getComputedStyle(e)[prop]) * 100) / 100); requestAnimationFrame(f); })(); }, [sel, prop]);
+    await press(); await page.waitForTimeout(ms);
+    return page.evaluate(() => { const r = window.__mv; window.__mv = null; return r; });
+  };
+  /* how many different values strictly between lo and hi a series took */
+  const midN = (L, lo, hi) => new Set(L.filter((v) => typeof v === 'number' && v > lo && v < hi)).size;
+  const lastNum = (L) => L.filter((v) => typeof v === 'number').pop();
   const today = (page) => page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
 
   /* ── a first open ── */
@@ -128,13 +143,38 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       /* Water and training folds, and the fold is kept across opens */
       const fb = '#fuToday .fu-fold button';
       const open0 = await page.$eval(fb, (b) => b.getAttribute('aria-expanded'));
-      await page.click(fb); await page.waitForTimeout(200);
+      await page.click(fb); await page.waitForTimeout(650);
       const shut = await page.$eval('#fuWT', (x) => x.hidden && !x.getBoundingClientRect().height);
       await page.reload(); await settle(page);
       const kept = await page.$eval(fb, (b) => b.getAttribute('aria-expanded')) === 'false' && await page.$eval('#fuWT', (x) => x.hidden);
-      await page.click(fb); await page.waitForTimeout(200);
+      await page.click(fb); await page.waitForTimeout(650);
       const back = await page.$eval('#fuWater', (x) => x.getBoundingClientRect().height > 0);
       ok('Water and training is open at first, folds, stays folded across a reload, and opens again', open0 === 'true' && shut && kept && back, { open0, shut, kept, back });
+      /* THE FOLD IS A DRAWER: it slides shut and open over half a second,
+         and is hidden only once it has reached nothing, so it is never cut
+         off; a repaint of Today halfway through carries the move on rather
+         than ending it; and Reduce Motion makes it instant */
+      const full = await page.$eval('#fuWT', (x) => Math.round(parseFloat(getComputedStyle(x).height) * 100) / 100);
+      const sh = await moveFr(page, '#fuWT', 'height', 700, () => page.click(fb));
+      const op = await moveFr(page, '#fuWT', 'height', 700, () => page.click(fb));
+      ok('Water and training slides shut and open through every frame, and is hidden only once it reaches nothing', midN(sh, 1, full - 1) >= 5 && sh[sh.length - 1] === 'H' && lastNum(sh) < 3 && midN(op, 1, full - 1) >= 5 && op[op.length - 1] === full, { full, sh, op });
+      await page.click(fb); await page.waitForTimeout(150);
+      const mid0 = await page.$eval('#fuWT', (x) => x.offsetHeight);
+      const cr = await moveFr(page, '#fuWT', 'height', 650, () => page.evaluate(() => fuRender()));
+      const crN = cr.filter((v) => typeof v === 'number');
+      ok('a repaint halfway through the fold carries the move on from where it was', mid0 > 5 && mid0 < full - 5 && midN(cr, 1, mid0 + 1) >= 4 && crN.every((v, i) => !i || v <= crN[i - 1] + 0.5) && cr[cr.length - 1] === 'H', { mid0, cr });
+      await page.click(fb); await page.waitForTimeout(650);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const rs = await moveFr(page, '#fuWT', 'height', 250, () => page.click(fb));
+      const ro = await moveFr(page, '#fuWT', 'height', 250, () => page.click(fb));
+      ok('with Reduce Motion the fold shuts and opens at once', midN(rs, 1, full - 1) === 0 && rs[rs.length - 1] === 'H' && midN(ro, 1, full - 1) === 0 && ro[ro.length - 1] === full, { rs, ro });
+      /* A TAB COMES UP OVER THE ONE BEFORE IT, and with Reduce Motion it is simply there */
+      const tb = await moveFr(page, '#fuCal', 'opacity', 250, () => page.click('.fu-bar [data-v="cal"]'));
+      await page.click('.fu-bar [data-v="today"]'); await page.waitForTimeout(100);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      const ta = await moveFr(page, '#fuCal', 'opacity', 400, () => page.click('.fu-bar [data-v="cal"]'));
+      const ty = await moveFr(page, '#fuToday', 'opacity', 300, () => page.click('.fu-bar [data-v="today"]'));
+      ok('a tab rises over the one before it through every frame, and with Reduce Motion it is there at once', midN(ta, 0.02, 0.98) >= 3 && ta[ta.length - 1] === 1 && midN(ty, 0.02, 0.98) >= 3 && midN(tb, 0.02, 0.98) === 0 && tb[tb.length - 1] === 1, { ta, ty, tb });
     }
     ok('with no target yet the card draws no goal of nought', await page.locator('#fuSum .fu-eq').count() === 0);
     ok('the bar is five places and one big Add', JSON.stringify(await page.$$eval('.fu-bar button', (b) => b.map((x) => x.getAttribute('aria-label')))) === JSON.stringify(['Today', 'Calendar', 'Progress', 'Friends', 'You']) && await page.locator('#fuBarAdd').count() === 1);
@@ -366,8 +406,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
        once there is something in it */
     const lm = await page.locator('[data-meal="l"] .fu-mdot').count();
     await page.click('[data-meal="b"] .fu-mdot'); await settle(page);
-    await page.mouse.click(10, 10); await settle(page);
+    /* it goes the way it came, a fade over several frames, and is gone after */
+    const mo = await moveFr(page, '.fu-pop', 'opacity', 400, () => page.mouse.click(10, 10));
     const shut = await page.locator('#fuMealMenu').count();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.click('[data-meal="b"] .fu-mdot'); await settle(page);
+    const mr = await moveFr(page, '.fu-pop', 'opacity', 150, () => page.mouse.click(10, 10));
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    ok('a meal\'s ••• fades away when a press outside shuts it, and with Reduce Motion it is gone at once', midN(mo, 0.02, 0.98) >= 2 && mo[mo.length - 1] === 'X' && midN(mr, 0.02, 0.98) === 0 && mr[mr.length - 1] === 'X', { mo, mr });
     await page.click('[data-meal="b"] .fu-mdot'); await settle(page);
     const bm = await page.$$eval('#fuMealMenu button', (b) => b.map((x) => x.textContent + (x.disabled ? '-' : '+')).join('|'));
     ok('a meal\'s ••• is there only once it has food, offers copy from, copy to and save meal, and a press outside shuts it', lm === 0 && bm === 'Copy from+|Copy to+|Save meal+' && shut === 0, { lm, bm, shut });
@@ -1002,7 +1048,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const n0 = await nOf(page, 's');
       await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
       const foot = await page.evaluate(() => ['fuMlFrom', 'fuMlTo', 'fuMlEdit'].filter((i) => document.querySelector('#fuMealList .fu-tiles #' + i)).concat(document.querySelector('#fuMealList .is-focus #fuMlMore') ? ['fuMlMore'] : []));
-      await page.click('#fuMlEdit'); await page.waitForTimeout(200);
+      /* the foot that holds Remove slides up under the list rather than appearing */
+      const ft = await moveFr(page, '#fuMealList .fu-sh-ft', 'height', 650, () => page.click('#fuMlEdit'));
+      const ftH = lastNum(ft);
+      ok('picking foods to remove slides the foot up through every frame', ft[0] === 'H' && ftH > 30 && midN(ft, 1, ftH - 1) >= 5, ft);
       const off = await page.$eval('#fuMlDel', (x) => x.disabled);
       await page.click('#fuMealList .is-focus .fu-pick'); await page.waitForTimeout(200);
       const delTxt = await txt(page, '#fuMlDel');
@@ -1360,7 +1409,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       kv.set('fuelfr:BQBQBQBQ', JSON.stringify({ kh: 'x', n: 'Bo', ac: 200, d: wk.b, st: 2, bs: 2, ml: [], at: Date.now() }));
       kv.set('fuelfr:CQCQCQCQ', JSON.stringify({ kh: 'x', n: 'Cy', ac: 40, d: wk.c, st: 1, bs: 1, ml: [], at: Date.now() }));
       await slow(C.page, /^GET .*\/v1\/fuelfr\/[BC]Q/, 1200);
-      const L = frLog(C.page, 1700, () => () => { const rs = [...document.querySelectorAll('#frBoard .fr-row')], me = document.querySelector('#frBoard .fr-row.is-me'); return { rows: rs.map((r) => r.classList.contains('is-skel') ? '~' : r.dataset.k).join(), me: me ? Math.round(me.getBoundingClientRect().top) : null, h: rs.map((r) => Math.round(r.getBoundingClientRect().height)).join(), busy: !!document.querySelector('#frBoard[aria-busy="true"]') }; });
+      const L = frLog(C.page, 1700, () => () => { const rs = [...document.querySelectorAll('#frBoard .fr-row')], me = document.querySelector('#frBoard .fr-row.is-me'), pt = document.getElementById('fuFr').getBoundingClientRect().top; return { rows: rs.map((r) => r.classList.contains('is-skel') ? '~' : r.dataset.k).join(), me: me ? Math.round(me.getBoundingClientRect().top - pt) : null, h: rs.map((r) => Math.round(r.getBoundingClientRect().height)).join(), busy: !!document.querySelector('#frBoard[aria-busy="true"]') }; });
       await C.page.click('.fu-bar [data-v="fr"]'); const fl = (await L).filter((x) => x.rows); await C.page.unroute(WORKER + '/**');
       const pre = fl.filter((x) => x.rows === '~,~,me'), post = fl.filter((x) => x.rows === 'BQBQBQBQ,CQCQCQCQ,me');
       ok('a friend not fetched yet is a loading row of their own height, above yours, with the board marked busy', pre.length > 30 && pre.every((x) => x.busy) && pre[0].h.split(',')[0] === post[0].h.split(',')[0], { pre: pre.length, h0: pre[0] && pre[0].h, h1: post[0] && post[0].h });
@@ -1384,7 +1433,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const D = await frc({ on: true, code: 'GQGQGQGQ', key: FK, name: 'Me', list: [], cache: {} }, Object.assign({}, seed, { lift: { code: 'LQLQLQLQ', days: {}, fr: ['XQXQXQXQ', 'YQYQYQYQ'], at: Date.now() } }));
       await D.page.evaluate(() => frPush(true));
       await slow(D.page, /fuellc|GET .*fuelfr\/[BC]Q/, 1000);
-      const L3 = frLog(D.page, 1500, () => () => { const b = document.getElementById('frBoard'), l = document.getElementById('frLift'); return { b: b ? Math.round(b.getBoundingClientRect().top) : null, bb: b ? Math.round(b.getBoundingClientRect().bottom) : null, l: l ? Math.round(l.getBoundingClientRect().top) : null }; });
+      /* measured against the pane, which rises 6px as the tab comes up: the
+         claim is that nothing on it moves for the card, not that the screen
+         stands still while it arrives */
+      const L3 = frLog(D.page, 1500, () => () => { const b = document.getElementById('frBoard'), l = document.getElementById('frLift'), pt = document.getElementById('fuFr').getBoundingClientRect().top; return { b: b ? Math.round(b.getBoundingClientRect().top - pt) : null, bb: b ? Math.round(b.getBoundingClientRect().bottom - pt) : null, l: l ? Math.round(l.getBoundingClientRect().top - pt) : null }; });
       await D.page.click('.fu-bar [data-v="fr"]'); const lf = (await L3).filter((x) => x.b !== null);
       const came = lf.filter((x) => x.l !== null);
       ok('the Lift friends card arrives below the board and the board never moves for it', came.length > 5 && lf.some((x) => x.l === null) && new Set(lf.map((x) => x.b)).size === 1 && came.every((x) => x.l >= x.bb), { board: [...new Set(lf.map((x) => x.b))], first: came[0] });
@@ -1641,9 +1693,17 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('Reminders asks once, then schedules one a day at your time with the sparkle', /Off/.test(row0) && a.asked === 1 && a.on && a.t === '23:59' && a.n >= 13 && a.first === 23 && a.body === 'Have you logged your food today? \u2728', a);
     const b = await page.evaluate(() => { const k = tk(); S.log[k] = { e: [{ id: 'x1', m: 'b', q: 1, sn: '1 serving', sm: 1, fd: fuCleanFood({ id: 'f1', n: 'Oats', per: { g: 0, p: 10, c: 20, f: 5 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }) }] }; return fuRemind().then(() => ({ n: window.__ln.sched.length, today: window.__ln.sched.some((x) => x.id === 7700) })); });
     ok('a day already logged gets no reminder', b.today === false && b.n === a.n - 1, { b, a: a.n });
-    await page.click('#fuRmTg'); await page.waitForTimeout(400);
+    const atH = await page.$eval('#fuRmAt', (x) => Math.round(parseFloat(getComputedStyle(x).height) * 100) / 100);
+    const rmL = await moveFr(page, '#fuRmAt', 'height', 700, () => page.click('#fuRmTg'));
     ok('turning it off takes them all away', await page.evaluate(() => window.__ln.sched.length === 0 && !S.rm.on));
-    ok('and the time row goes with it', await page.$eval('#fuRmAt', (x) => x.hidden));
+    ok('and the time row goes with it, sliding shut through every frame', await page.$eval('#fuRmAt', (x) => x.hidden) && midN(rmL, 1, atH - 1) >= 5 && lastNum(rmL) < 3 && rmL[rmL.length - 1] === 'H', { atH, rmL });
+    {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const on = await moveFr(page, '#fuRmAt', 'height', 300, () => page.click('#fuRmTg'));
+      const of = await moveFr(page, '#fuRmAt', 'height', 300, () => page.click('#fuRmTg'));
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      ok('with Reduce Motion the time row comes and goes at once', midN(on, 1, atH - 1) === 0 && on[on.length - 1] === atH && midN(of, 1, atH - 1) === 0 && of[of.length - 1] === 'H', { on, of });
+    }
     await page.keyboard.press('Escape'); await settle(page);
     {
       /* YOU > WATER: Daily goal committed by tapping First quick add leaves
@@ -1747,7 +1807,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       };
     }, hasTorch);
     await page.reload(); await page.waitForTimeout(400);
-    await page.evaluate(() => fuScan('b')); await page.waitForTimeout(2200);
+    const tl = await moveFr(page, '#fuTorch', 'opacity', 2200, () => page.evaluate(() => fuScan('b')));
+    if (hasTorch) ok('the torch button fades in once the camera says it has one', midN(tl, 0.02, 0.98) >= 3 && tl[tl.length - 1] === 1, tl);
     const r = await page.evaluate(() => ({ shown: !document.getElementById('fuTorch').hidden, pressed: document.getElementById('fuTorch').getAttribute('aria-pressed'), calls: window.__torch.slice(), msg: document.querySelector('.fu-scan-msg').textContent }));
     if (hasTorch) {
       ok('in the dark the torch comes on by itself', r.shown && r.pressed === 'true' && r.calls[0] === true, r);
@@ -1758,6 +1819,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('a camera with no torch draws no button, and says it is too dark', !r.shown && r.calls.length === 0 && /dark/.test(r.msg), r);
     }
     await page.evaluate(() => scanApi && scanApi.close());
+    if (hasTorch) {
+      await page.waitForTimeout(400); await page.emulateMedia({ reducedMotion: 'reduce' });
+      const tr = await moveFr(page, '#fuTorch', 'opacity', 2200, () => page.evaluate(() => fuScan('b')));
+      ok('with Reduce Motion the torch button is simply there', midN(tr, 0.02, 0.98) === 0 && tr[tr.length - 1] === 1, tr);
+      await page.evaluate(() => scanApi && scanApi.close());
+    }
     await c.close();
   }
 
@@ -1807,6 +1874,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.reload(); await page.waitForTimeout(400);
     await page.evaluate(() => fuOwnSheet('b')); await page.waitForTimeout(450);
     ok('in the App Store app, Enter macros offers to scan the label', (await page.$('#fuLabelGo')) !== null);
+    await page.evaluate(() => { const id = window.__mvId = {}; window.__mv = []; (function f() { if (window.__mvId !== id || !window.__mv) return; const e = document.getElementById('fuLabelSaid'); window.__mv.push(!e ? 'X' : e.hidden ? 'H' : Math.round(parseFloat(getComputedStyle(e).height) * 100) / 100); requestAnimationFrame(f); })(); });
     await page.setInputFiles('#fuLabelIn', { name: 'label.png', mimeType: 'image/png', buffer: PNG });
     await page.waitForTimeout(120);
     const busy = await page.evaluate(() => ({ cls: document.getElementById('fuLabelGo').className, txt: document.getElementById('fuLabelGo').textContent }));
@@ -1820,6 +1888,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the figures are filled by the 40 g serving from the per-100 g column, not the per-serve one or the ingredients', r.p === '3.3' && r.c === '24' && r.f === '1.4' && r.w === '40', r);
     ok('the caret waits in the Name, and the food is kept for next time', r.focus === 'fuOwnN' && r.keep === 'true' && !r.busy, r);
     ok('what the label said the energy was is shown to check against', /608 kJ a serve/.test(r.said), r.said);
+    {
+      await page.waitForTimeout(200);
+      const sl = await page.evaluate(() => { const r = window.__mv; window.__mv = null; return r; }), sH = lastNum(sl);
+      ok('and the line it is shown on opens down through every frame rather than appearing', sl[0] === 'H' && sH > 10 && midN(sl, 1, sH - 1) >= 5, sl);
+    }
     await page.fill('#fuOwnN', 'Oat bar');
     await page.click('#fuOwnGo'); await page.waitForTimeout(500);
     const st = await store(page);
