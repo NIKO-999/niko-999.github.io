@@ -313,7 +313,30 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         const wa = await page.evaluate((w0) => { const b = window.__wa, h = b.h, steps = h.slice(1).map((x, i) => Math.abs(x - h[i])); return { same: document.querySelector('#fuWaterSheet input') === b.box, focus: document.activeElement === b.box, lost: b.ae.filter((x) => !x).length, val: b.box.value, added: fuDayOf(fuDay).w.length - w0, grew: h[h.length - 1] - h[0], step: Math.max(...steps), moving: steps.filter((x) => x > 0.5).length }; }, w0);
         ok('Add keeps the amount box: the same box, the caret still in it, emptied for the next', wa.added === 1 && wa.same && wa.focus && !wa.lost && wa.val === '', wa);
         ok('and the sheet grows to the new row over several frames, never a jump in one', wa.grew > 2 && wa.moving >= 3 && wa.step < wa.grew * 0.6, wa);
-        await page.click('#fuWaterSheet .fu-plus'); await page.waitForTimeout(400);
+        {
+          /* A MESSAGE OVER THE WATER SHEET RIDES ITS GLIDE. The X's message
+             was placed for the sheet's end height while the sheet was still
+             shrinking to it, so it came in over the sheet's top edge; and a
+             message left up while Add grew the sheet stayed put, so the sheet
+             slid under it and the day's total went behind it. Every frame,
+             from the X and then through two Adds: the message, while it can
+             be seen at all, ends above the sheet's top and never on the
+             figure line */
+          const wlog = () => page.evaluate(() => { window.__wt = []; (function f() { if (!window.__wt) return; const s = document.getElementById('fuWaterSheet'), T = document.getElementById('fuToast'), g = s && s.querySelector('.fu-fig'); if (s) { const sr = s.getBoundingClientRect(), tr = T.getBoundingClientRect(), gr = g.getBoundingClientRect(); window.__wt.push({ s: sr.top, tt: tr.top, tb: tr.bottom, op: +getComputedStyle(T).opacity, gt: gr.top, gb: gr.bottom }); } requestAnimationFrame(f); })(); });
+          const wend = () => page.evaluate(() => { const r = window.__wt; window.__wt = null; return r; });
+          const wbad = (L) => L.filter((x) => x.op > 0.02 && (x.tb > x.s + 1 || (x.tb > x.gt && x.tt < x.gb)));
+          /* a second row first, so the X takes the sheet down a whole row
+             rather than swapping the last one for the empty line */
+          await page.fill('#fuWaterSheet input', '0.3'); await page.click('#fuWaterSheet .fu-btn'); await page.waitForTimeout(450);
+          await wlog(); await page.click('#fuWaterSheet .fu-plus'); await page.waitForTimeout(600); const Lx = await wend();
+          const fell = Lx.length ? Lx[Lx.length - 1].s - Lx[0].s : 0;
+          await wlog();
+          for (let i = 0; i < 2; i++) { await page.fill('#fuWaterSheet input', '0.3'); await page.click('#fuWaterSheet .fu-btn'); await page.waitForTimeout(450); }
+          const La = await wend();
+          const seen = La.filter((x) => x.op > 0.5), rise = seen.length ? seen[0].s - seen[seen.length - 1].s : 0;
+          ok('a message over the water sheet rides its glide: from the X, and through two Adds that grow the sheet, it never comes over the sheet\'s top or the figure line', Lx.length > 10 && fell > 30 && !wbad(Lx).length && seen.length > 10 && rise > 40 && !wbad(La).length, { x: wbad(Lx).slice(0, 2), add: wbad(La).slice(0, 2), fell, rise, n: [Lx.length, seen.length] });
+          await page.evaluate(() => { const d = fuDayW(fuDay); d.w.splice(-3, 3); fuSave(); fuRender(); document.getElementById('fuToast').classList.remove('is-up'); });
+        }
       }
       await page.evaluate(() => fuCloseAll()); await settle(page); await page.click('[data-meal="d"] .fu-add'); await settle(page);
       await page.click('#fuAddCopy'); await settle(page); const copy = await page.locator('#fuCopy').count();
@@ -1321,7 +1344,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.click('#fuRecent .fu-qadd >> nth=0'); await page.waitForTimeout(350);
       const hd = await page.evaluate(() => { const T = document.getElementById('fuToast'), t = T.getBoundingClientRect();
         return { up: T.classList.contains('is-up'), t: [t.left, t.top, t.right, t.bottom].map(Math.round), ctl: [...document.querySelectorAll('#fuAdd .fu-sh-hd button')].map((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && b.contains(e)); }),
-          rows: [...document.querySelectorAll('#fuAddBody .fu-frw, #fuAddBody .fu-row, #fuAddBody input')].filter((r) => { const b = r.getBoundingClientRect(); return b.height && b.top < t.bottom && b.bottom > t.top; }).length }; });
+          rows: [...document.querySelectorAll('#fuAddBody .fu-frw, #fuAddBody .fu-row, #fuAddBody input')].filter((r) => { const b = r.getBoundingClientRect(); return b.height && b.top < t.bottom && b.bottom > t.top; }).length,
+          sp: (() => { const p = T.querySelector('span'), h = document.querySelector('#fuAdd h2').getBoundingClientRect(); return { msg: p.textContent, cut: p.scrollWidth > p.clientWidth + 1, peek: Math.round(Math.max(t.left - h.left, h.right - t.right)) }; })() }; });
+      /* AND IT SAYS WHAT IT IS ABOUT. "Added Woolworths chicken br..." hid
+         the title and was cut before the meal it went to: in a header the
+         message is whole, names the meal, and covers all of the title rather
+         than leaving its first word showing beside it */
+      ok('a message in a page\'s header is never cut short, names the meal, and covers the whole title', !hd.sp.cut && /breakfast/.test(hd.sp.msg) && hd.sp.peek <= 0, hd.sp);
       const xb = await page.$eval('#fuAdd .fu-x', (x) => { const r = x.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
       await page.mouse.click(xb[0], xb[1]); await page.waitForTimeout(450);
       const n1 = await nOf(page, 'b'), still = await page.locator('#fuAdd').count();
@@ -1509,7 +1538,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
          that tries again, over a board that is still yours */
       const e0 = errors.length;
       await slow(A.page, /^DELETE /, -1);
-      await A.page.locator('.fu-sheet').last().locator('button', { hasText: /^Turn off$/ }).click(); await settle(A.page); unplant(e0);
+      /* and the reason glides in: the ask's top used to rise the line's
+         height, 25 px, in one frame when it appeared */
+      const gL = frLog(A.page, 900, () => () => { const s = [...document.querySelectorAll('.fu-sheet.is-up')].filter((x) => /Turn off Friends/.test(x.textContent)).pop(); return { top: s ? s.getBoundingClientRect().top : null, m: s && s.querySelector('.fu-askm') ? s.querySelector('.fu-askm').textContent : '' }; });
+      await A.page.locator('.fu-sheet').last().locator('button', { hasText: /^Turn off$/ }).click(); const gl = await gL; await settle(A.page); unplant(e0);
+      {
+        const tops = gl.filter((x) => x.top !== null).map((x) => x.top), steps = tops.slice(1).map((x, i) => Math.abs(x - tops[i]));
+        ok('a failed turn-off grows its ask to the reason over several frames, not in one', gl.some((x) => x.m) && tops[0] - tops[tops.length - 1] > 15 && Math.max(...steps) < 12 && steps.filter((x) => x > 0.5).length >= 3, { grew: tops[0] - tops[tops.length - 1], step: Math.max(...steps), moving: steps.filter((x) => x > 0.5).length });
+      }
       const f = await A.page.evaluate(() => { const s = [...document.querySelectorAll('.fu-sheet.is-up')].pop(); return { up: !!s && /Turn off Friends/.test(s.textContent), msg: s && s.querySelector('.fu-askm') ? s.querySelector('.fu-askm').textContent : '', btns: s ? [...s.querySelectorAll('.fu-sh-ft .fu-btn')].map((b) => b.textContent + (b.disabled ? '!' : '')) : [], on: FRS.on }; });
       await A.page.unroute(WORKER + '/**');
       ok('turning off with no signal keeps the ask up, says why in it, and can be pressed again', f.up && /Could not reach/.test(f.msg) && f.btns.join() === 'Keep it,Turn off' && f.on, f);

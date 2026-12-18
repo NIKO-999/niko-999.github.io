@@ -1444,43 +1444,82 @@ var fuSafeT = 0;
    name put Undo exactly there, and pressing X to close took back the food
    just logged. With no room above, it now sits IN the header between its
    controls, cut short rather than reaching them: the title it covers is
-   not something you press, and no row is. The sheet's height is read at
-   rest and at the end of any glide, not mid-flight, so a list growing or
-   shrinking under it does not leave it behind. */
+   not something you press, and no row is. The sheet's height is read where
+   it is going, and dy is how far its top still has to travel to get there:
+   a sheet mid-glide carries the message with it rather than sliding under
+   one parked at the end of the glide. */
 function fuToastAt() {
   var top = stack.length && stack[stack.length - 1].el;
   if (!top) return { c: '' };
   if (!fuSafeT) { var pr = el('<div style="position:fixed;top:0;height:var(--safe-t);visibility:hidden"></div>'); document.body.appendChild(pr); fuSafeT = pr.offsetHeight || 1; pr.remove(); }
   var kb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kb')) || 0;
   var h = parseFloat(top.style.height) || top.offsetHeight, y = top.offsetTop + top.offsetHeight - h - kb;
-  if (y - 58 >= fuSafeT + 6) return { c: 'is-top', tt: Math.round(y - 58), tl: '50%', tw: '' };
+  var gl = top.__gl, rem = gl ? gl.d - (performance.now() - gl.t) : 0, dy = rem > 16 ? Math.round(h - top.offsetHeight) : 0;
+  if (y - 58 >= fuSafeT + 6) return { c: 'is-top', tt: Math.round(y - 58), dy: dy, rem: rem };
   var hd = $('.fu-sh-hd', top), hr = hd.getBoundingClientRect(), mid = hr.left + hr.width / 2, l = hr.left + 12, r = hr.right - 12;
   $$('button', hd).forEach(function (x) { var b = x.getBoundingClientRect(); if (!b.width) return; if (b.left + b.width / 2 < mid) l = Math.max(l, b.right + 8); else r = Math.min(r, b.left - 8); });
-  return { c: 'is-top is-hd', tt: Math.round(y + hd.offsetTop + (hd.offsetHeight - 48) / 2), tl: Math.round((l + r) / 2) + 'px', tw: Math.round(r - l) + 'px' };
+  /* over a title at the left it starts where the title does and covers all
+     of it: centred, a short message left the title's first word peeking out
+     beside it. A title in the middle of a bar keeps it centred */
+  return { c: 'is-top is-hd', tt: Math.round(y + hd.offsetTop + (hd.offsetHeight - 48) / 2), l: Math.round(l), r: Math.round(r), mid: hd.classList.contains('is-bar'), dy: dy, rem: rem };
 }
 /* A MESSAGE ALREADY UP SOMEWHERE ELSE is taken down and comes in again at
    the new place, rather than staying where the last screen put it: a
    message from inside a sheet stayed at the top of Today once the sheet
    had gone, 600 px from the press that made the next one, and one from
    Today stayed on the rows of a sheet opened over it. Run by every
-   message, and by a sheet opening or closing while one is up. */
+   message, by a sheet opening or closing while one is up, and by a sheet
+   gliding to a new height. Over the SAME kind of place it does not go and
+   come back: it moves, on the glide's own curve and clock, so a water
+   sheet growing under a message carries it up rather than sliding under
+   it and over the day's total. */
+var FU_TEASE = 'cubic-bezier(.2, .8, .2, 1)';
 function fuToastPlace() {
-  var t = $('#fuToast'), up = t.classList.contains('is-up');
-  var at = fuToastAt(), key = [at.c, at.tt, at.tl, at.tw].join();
-  if (up && t.dataset.at === key) return;
-  if (up) { t.style.transition = 'none'; t.classList.remove('is-up'); void t.offsetWidth; t.style.transition = ''; }
-  t.dataset.at = key;
-  t.classList.toggle('is-top', /is-top/.test(at.c)); t.classList.toggle('is-hd', /is-hd/.test(at.c));
-  if (at.c) { t.style.setProperty('--tt', at.tt + 'px'); t.style.setProperty('--tl', at.tl); if (at.tw) t.style.setProperty('--tw', at.tw); else t.style.removeProperty('--tw'); }
-  /* styled at its new place before it rises there, or there is no entrance to run */
-  void t.offsetWidth;
-  if (up) t.classList.add('is-up');
+  var t = $('#fuToast'), up = t.classList.contains('is-up'), sp = $('span', t);
+  var at = fuToastAt(), key = [at.c, at.tt, at.l, at.r].join();
+  var keep = up && t.dataset.at === key;
+  var move = up && !keep && !!at.c && at.c === t.dataset.c && String(at.l) === t.dataset.l && String(at.r) === t.dataset.r;
+  if (!keep && !move) {
+    /* placed with no transition at all, so it enters from its new place:
+       left to run, the transform swung from the foot's +20 px to the top's
+       -16 and the message came down through the sheet's own top edge */
+    t.style.transition = 'none'; t.classList.remove('is-up');
+    t.classList.toggle('is-top', /is-top/.test(at.c)); t.classList.toggle('is-hd', /is-hd/.test(at.c));
+    if (at.c) t.style.setProperty('--tt', (at.tt + (at.dy || 0)) + 'px');
+    void t.offsetWidth; t.style.transition = '';
+  }
+  t.dataset.at = key; t.dataset.c = at.c; t.dataset.l = String(at.l); t.dataset.r = String(at.r);
+  if (at.c && (move || at.dy)) {
+    var ms = Math.round(at.dy ? at.rem : 260);
+    t.style.transition = 'opacity .25s, transform .25s var(--ease), top ' + ms + 'ms ' + FU_TEASE;
+    clearTimeout(t.__mv); t.__mv = setTimeout(function () { t.style.transition = ''; }, ms + 40);
+  }
+  if (at.c) t.style.setProperty('--tt', at.tt + 'px');
+  /* IN A HEADER IT SAYS WHERE IT WENT, NOT A CUT-OFF NAME. "Added
+     Woolworths chicken br..." covered the title and never reached the meal
+     it was about; where the whole message does not fit between the header's
+     controls the short form does, "Added to breakfast", beside the tick on
+     the row it came from. Decided once per message and place: the box is a
+     live region, and words written again are read out again */
+  var said = key + '|' + t.__msg + '|' + t.__brief;
+  if (t.__said !== said) {
+    t.__said = said;
+    sp.textContent = t.__msg || '';
+    if (/is-hd/.test(at.c)) {
+      t.style.setProperty('--tw', (at.r - at.l) + 'px');
+      if (t.__brief && sp.scrollWidth > sp.clientWidth + 1) sp.textContent = t.__brief;
+      t.style.setProperty('--tl', at.mid ? Math.round((at.l + at.r) / 2) + 'px' : Math.round(at.l + t.offsetWidth / 2) + 'px');
+    } else { t.style.removeProperty('--tw'); t.style.setProperty('--tl', '50%'); }
+  }
+  if (up && !t.classList.contains('is-up')) { void t.offsetWidth; t.classList.add('is-up'); }
 }
-function fuToast(msg, undo) {
+/* brief: what to say instead when the message has only a page's header to
+   sit in and does not fit there */
+function fuToast(msg, undo, brief) {
   var t = $('#fuToast'), b = $('button', t);
-  $('span', t).textContent = msg;
-  fuToastPlace();
+  t.__msg = msg; t.__brief = brief || ''; t.__said = '';
   b.hidden = !undo; t.classList.toggle('is-bare', !undo);
+  fuToastPlace();
   b.onclick = function () { t.classList.remove('is-up'); if (undo) undo(); };
   t.classList.add('is-up'); clearTimeout(toastT);
   toastT = setTimeout(function () { t.classList.remove('is-up'); }, undo ? 3000 : 2600);
@@ -1569,7 +1608,8 @@ function fuSwap(from, open) {
     if (Math.abs(h1 - h0) > 2 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       el2.style.height = h0 + 'px'; el2.getBoundingClientRect();
       el2.style.transition = 'height .3s cubic-bezier(.2, .8, .2, 1)'; el2.style.height = h1 + 'px';
-      setTimeout(function () { el2.style.height = ''; el2.style.transition = ''; }, 320);
+      el2.__gl = { t: performance.now(), d: 300 };
+      setTimeout(function () { el2.style.height = ''; el2.style.transition = ''; el2.__gl = null; }, 320);
     }
   }
   return r;
@@ -1589,18 +1629,22 @@ function fuAsk(title, text, yes, onYes, busy) {
   var no = el('<button type="button" class="fu-btn">Keep it</button>'), go = el('<button type="button" class="fu-btn is-log"></button>');
   go.textContent = yes;
   var s = fuSheet({ title: title, body: bd, foot: [no, go] });
+  /* THE REASON GLIDES IN. A line appearing over the buttons put the sheet's
+     top 25 px higher in one frame; the sheet grows to it the way any other
+     sheet here grows, and shrinks the same way when Try again clears it */
+  function say(x) { var h0 = s.el.getBoundingClientRect().height; m.textContent = x; fuGlide(s.el, h0); }
   no.addEventListener('click', function () { if (!s.busy) s.close(); });
   go.addEventListener('click', function () {
     if (!busy) { s.close(); onYes(); return; }
     if (s.busy) return;
-    s.busy = true; no.disabled = go.disabled = true; m.textContent = '';
+    s.busy = true; no.disabled = go.disabled = true; say('');
     go.classList.add('is-busy'); go.innerHTML = '<span class="fu-spin" aria-hidden="true"></span>'; go.appendChild(document.createTextNode(busy));
     s.el.setAttribute('aria-busy', 'true');
     Promise.resolve(onYes()).then(function (r) { return r; }, function () { return false; }).then(function (r) {
       s.busy = false; s.el.removeAttribute('aria-busy');
       if (r === true) { s.close(); return; }
       no.disabled = go.disabled = false; go.classList.remove('is-busy'); go.textContent = yes;
-      m.textContent = typeof r === 'string' ? r : 'That did not go through. Try again';
+      say(typeof r === 'string' ? r : 'That did not go through. Try again');
     });
   });
   return s;
@@ -2284,7 +2328,7 @@ function fuMealList(m, k, top) {
               var d = fuDayW(k), i = d.e.indexOf(x); if (i < 0) return;
               d.e.splice(i, 1); fuTidy(k); fuSave();
               if (rr.isConnected) { rr.remove(); fresh(); fuRender(true); } else fuRender();
-              fuToast('Removed ' + x.fd.n, function () { fuDayW(k).e.splice(i, 0, x); fuSave(); fuRender(); });
+              fuToast('Removed ' + x.fd.n, function () { fuDayW(k).e.splice(i, 0, x); fuSave(); fuRender(); }, 'Removed from ' + fuMealName(x.m).toLowerCase());
             });
           } else {
             var em = fuEntMac(x);
@@ -2508,7 +2552,12 @@ function fuGlide(n, h0) {
   var tf = 'transform .34s var(--ease)';
   n.style.transition = tf; n.style.height = h0 + 'px'; n.getBoundingClientRect();
   n.style.transition = 'height .26s cubic-bezier(.2, .8, .2, 1), ' + tf; n.style.height = h1 + 'px';
-  n.__glide = setTimeout(function () { n.style.height = ''; n.style.transition = ''; }, 280);
+  /* where it is going and on what clock, so a message over it rides the
+     same glide: one already up is carried now, one about to come up starts
+     from where the sheet's top is rather than where it will be */
+  n.__gl = { t: performance.now(), d: 260 };
+  n.__glide = setTimeout(function () { n.style.height = ''; n.style.transition = ''; n.__gl = null; }, 280);
+  if ($('#fuToast').classList.contains('is-up')) fuToastPlace();
 }
 
 /* ═══════════ ADDING FOOD ═══════════ */
@@ -2600,7 +2649,7 @@ function fuAddSheet(meal, k, o) {
        sheet opens. Redrawn at once, the list jumped to the top and the food
        under your finger was a different one, so a second press logged it */
     else if (qb) tick(qb);
-    fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase(), function () { var dd = fuDayW(k), i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(k); fuSave(); fuRender(); });
+    fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase(), function () { var dd = fuDayW(k), i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(k); fuSave(); fuRender(); }, 'Added to ' + fuMealName(meal).toLowerCase());
   }
   /* THE FIRST SCREENFUL IS BUILT AT ONCE AND THE REST A FRAME LATER, below
      the fold: sixty rows of foods and meals before the sheet could start
@@ -2886,7 +2935,7 @@ function fuFoodSheet(fd, o) {
     del.addEventListener('click', function () {
       var d = fuDayW(k), i = d.e.indexOf(ent); if (i < 0) return;
       d.e.splice(i, 1); fuTidy(k); fuSave(); leave(); fuRender();
-      fuToast('Deleted ' + fd.n, function () { fuDayW(k).e.splice(i, 0, ent); fuSave(); fuRender(); });
+      fuToast('Deleted ' + fd.n, function () { fuDayW(k).e.splice(i, 0, ent); fuSave(); fuRender(); }, 'Deleted from ' + fuMealName(ent.m).toLowerCase());
     });
     foot.unshift(del);
   }
@@ -2897,7 +2946,7 @@ function fuFoodSheet(fd, o) {
     if (ent) { var i = d.e.indexOf(ent); if (i >= 0) d.e[i] = x; else d.e.push(x); }
     else days.forEach(function (dk, n) { var y = n ? Object.assign({}, x, { id: fuId() }) : x; fuDayW(dk).e.push(y); put.push([dk, y]); });
     fuRemember(fd); fuSave(); leave(); if (o.after) o.after(); fuRender();
-    if (!ent) fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase() + (put.length > 1 ? ' on ' + put.length + ' days' : ''), function () { put.forEach(function (pr) { var dd = fuDayW(pr[0]), i2 = dd.e.indexOf(pr[1]); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(pr[0]); }); fuSave(); fuRender(); });
+    if (!ent) fuToast('Added ' + fd.n + ' to ' + fuMealName(meal).toLowerCase() + (put.length > 1 ? ' on ' + put.length + ' days' : ''), function () { put.forEach(function (pr) { var dd = fuDayW(pr[0]), i2 = dd.e.indexOf(pr[1]); if (i2 >= 0) dd.e.splice(i2, 1); fuTidy(pr[0]); }); fuSave(); fuRender(); }, 'Added to ' + fuMealName(meal).toLowerCase() + (put.length > 1 ? ' on ' + put.length + ' days' : ''));
   });
   paint();
   sh = fuSheet({ title: ent ? 'Edit food' : 'Add food', body: b, foot: foot.length ? foot : null, id: 'fuFood', page: true });
@@ -3328,7 +3377,7 @@ function fuAddMeal(ml, meal, k) {
   fuSave(); fuRender();
   fuToast('Added ' + ml.n + ' to ' + fuMealName(meal).toLowerCase(), function () {
     var dd = fuDayW(k); dd.e = dd.e.filter(function (x) { return added.indexOf(x) < 0; }); fuTidy(k); fuSave(); fuRender();
-  });
+  }, 'Added to ' + fuMealName(meal).toLowerCase());
 }
 /* SAVE AS MEAL: tick what goes in it, and the name writes itself from what
    you ticked until you type your own. Ticks come first because that is the
