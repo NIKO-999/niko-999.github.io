@@ -721,18 +721,22 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-cell.is-on { background: var(--card2); color: var(--ink); font-weight: 700; }
 .lf-cell.is-now { box-shadow: inset 0 0 0 2px var(--today); color: var(--ink); }
 /* a day you trained is lit in the accent; today keeps its outline instead, so the two never read as one */
-.lf-cell.is-on:not(.is-now) { background: var(--log-g, var(--log)); color: var(--on-log); }
-.lf-cell.is-on:not(.is-now) .lf-dots i { background: var(--on-log); }
+.lf-cell.is-on { background: none; }
+.lf-cb { position: relative; display: block; width: 22px; height: 4px; border-radius: 2px; background: var(--mark-off, var(--card2)); }
+.lf-cb b { display: block; height: 100%; border-radius: 2px; background: var(--log); box-shadow: 0 0 calc(5px + var(--l, 0) * 5px) color-mix(in srgb, var(--log) calc(40% + var(--l, 0) * 30%), transparent); }
+.lf-cb::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 46px; height: 36px; margin-left: -23px; pointer-events: none; transform-origin: 50% 100%; background: radial-gradient(ellipse 50% 100% at 50% 100%, color-mix(in srgb, var(--log) calc(26% + var(--l, 0) * 22%), transparent), transparent 78%); }
 .lf-cell.is-ahead { color: var(--ahead); }
 /* ARRIVING AT A MONTH the days you trained light up in turn, so it reads
    as the streak being built; once per month shown, never on a repaint */
-.lf-month.is-play .lf-cell.is-on:not(.is-now) { animation: lf-light .55s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(var(--i) * 55ms + 80ms); }
+.lf-month.is-play .lf-cell.is-on .lf-cb::after { animation: lf-litin .5s cubic-bezier(.2, .7, .3, 1) both; animation-delay: calc(var(--i) * 55ms + 80ms); }
+.lf-month.is-play .lf-cell.is-on .lf-cb b { animation: lf-barin .5s ease-out both; animation-delay: calc(var(--i) * 55ms + 80ms); }
 .lf-month.is-play .lf-cell.is-rest { animation: lf-fadein .4s ease-out backwards; animation-delay: calc(var(--i) * 55ms + 80ms); }
 .lf-wkl.is-play .lf-wk { animation: lf-wkrise .4s var(--ease) backwards; animation-delay: calc(var(--i) * 45ms); }
-@keyframes lf-light { 0% { background: var(--card2); color: var(--dim); transform: scale(.82); } 55% { transform: scale(1.07); box-shadow: 0 0 16px 2px color-mix(in srgb, var(--log) 55%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes lf-litin { 0% { opacity: 0; transform: scaleY(.1); } 35% { opacity: 1; transform: scaleY(1.25); } 100% { opacity: 1; transform: none; } }
+@keyframes lf-barin { 0% { opacity: .25; filter: brightness(1); } 30% { opacity: 1; filter: brightness(1.9); } 100% { opacity: 1; filter: none; } }
 @keyframes lf-fadein { from { opacity: 0; transform: scale(.85); } }
 @keyframes lf-wkrise { from { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { .lf-month.is-play .lf-cell, .lf-wkl.is-play .lf-wk { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .lf-month.is-play .lf-cell, .lf-month.is-play .lf-cb b, .lf-month.is-play .lf-cb::after, .lf-wkl.is-play .lf-wk { animation: none !important; } }
 .lf-dots { display: flex; gap: 3px; height: 5px; }
 .lf-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
 .lf-wk { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--line); width: 100%; text-align: left; }
@@ -3090,7 +3094,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-rd-l { display: flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 600; color: var(--dim); }
 .lf-rd-l b { font-weight: 600; color: inherit; }
 .lf-rd-key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.lf-rd-key i { width: 9px; height: 9px; border-radius: 3px; background: var(--log); }
+.lf-rd-key i { width: 14px; height: 4px; border-radius: 2px; background: var(--log); box-shadow: 0 0 6px color-mix(in srgb, var(--log) 55%, transparent); }
 .lf-calt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 12px 4px 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--dim); }
 .lf-calt span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .lf-calt .lf-ic { width: 13px; height: 13px; flex: none; }
@@ -10672,7 +10676,8 @@ function lfRenderCal() {
     var tot = el('<div class="lf-calt"><span>' + IC.dumb + '<b></b> workouts</span><span>' + IC.stack + '<b></b> sets</span><span>' + IC.weight + '<b></b></span></div>');
     var tb = $$('b', tot); tb[0].textContent = st.wo; tb[1].textContent = st.sets; tb[2].textContent = fmtBig(toDisp(st.vol)) + ' ' + S.unit;
     c.insertBefore(tot, $('.lf-dows', c));
-    var g = $('#lfMonth', c), pad = (from.getDay() + 6) % 7;
+    var g = $('#lfMonth', c), pad = (from.getDay() + 6) % 7, calMax = 1;
+    for (var q = 1; q <= to.getDate(); q++) calMax = Math.max(calMax, woOn(ymd(new Date(from.getFullYear(), from.getMonth(), q))).reduce(function (a, w) { return a + woSets(w); }, 0));
     for (var p = 0; p < pad; p++) g.appendChild(el('<span class="lf-cell is-pad" aria-hidden="true"></span>'));
     for (var d = 1; d <= to.getDate(); d++) {
       var day = new Date(from.getFullYear(), from.getMonth(), d), k = ymd(day), ws = woOn(k);
@@ -10680,7 +10685,17 @@ function lfRenderCal() {
       cell.dataset.d = k;
       $('.lf-num', cell).textContent = d;
       if (ws.length || S.rd[k] || lfFz(k)) cell.style.setProperty('--i', lit++);
-      if (ws.length) cell.classList.add('is-on');
+      if (ws.length) {
+        /* A TRAINED DAY IS A THIN BAR UNDER THE DATE, Fuel's own mark: its length is that day's sets
+           against the month's biggest day, and its glow is the run it sits in, strongest at a week */
+        cell.classList.add('is-on');
+        var sn = ws.reduce(function (a, w) { return a + woSets(w); }, 0), rn = 1;
+        while (rn < 7 && woOn(ymd(addDays(day, -rn))).length) rn++;
+        var cb = el('<span class="lf-cb" aria-hidden="true"><b></b></span>');
+        $('b', cb).style.width = Math.max(30, Math.round(sn / calMax * 100)) + '%';
+        cell.style.setProperty('--l', ((rn - 1) / 6).toFixed(2));
+        $('.lf-dots', cell).appendChild(cb);
+      }
       else if (lfFz(k)) { cell.classList.add('is-fz'); $('.lf-dots', cell).innerHTML = lfFzI(); }
       else if (S.rd[k]) { cell.classList.add('is-rest'); $('.lf-dots', cell).innerHTML = IC.moon; }
       if (k === tk) cell.classList.add('is-now');
