@@ -804,6 +804,10 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
   .fu-frow { font-size: 14px; }
   .fu-frow > label:first-child, .fu-frow > span:first-child { white-space: nowrap; }
   .fu-fv.fu-fvn { width: 150px; }
+  /* FOUR TABS GO ACROSS: with Water the fourth they were 304px in a 280px
+     row, so the row scrolled and Water was cut at the edge */
+  .fu-atabs { gap: 12px; }
+  .fu-atab { font-size: 14px; }
 }
 .fu-tcard { display: block; width: 100%; text-align: left; }
 .fu-tcard .fu-target { margin-top: 4px; }
@@ -2853,6 +2857,9 @@ function fuAddSheet(meal, k, o) {
   function toOwn(r, bk) { return fuOwnSheet(meal, k, null, { read: r, pick: pk || undefined, back: bk || again, done: pk ? o.back : undefined }); }
   function tPhoto() {
     if (!fuLabelCan()) { fuSwap(sh, function () { return fuPhotoPaste(toOwn, again); }); return; }
+    /* A PRESS WHILE IT READS IS NOT A SECOND PHOTO: a second picker over
+       the first, and two reads racing to fill one sheet */
+    if ($('#fuAddPhoto', b).classList.contains('is-busy')) return;
     pin.value = ''; pin.click();
   }
   function busy(on) {
@@ -3860,7 +3867,9 @@ function fuPhotoParse(lines) {
     /* a line with one of these is never a name; one with two of the
        nutrients, or nothing but one, is a heading ("Protein pancakes" is
        a name, "Total fat" is not) */
-    var STOP = /\b(nutrition|information|facts|serving|servings|ingredients?|per|daily|values?|refrigerat\w*|best\s+before|use\s+by|store|contains|allerg\w*|order|receipt|subtotal|delivery|checkout|cart|reheat|microwave|minutes|mins|keep|frozen|average|quantity|qty|serve|size|diet|goal|remaining|exercise|add|log|search|nutrients|summary|details|price)\b/i;
+    /* the weight's own words as well: "Net wt 350g" with its figure cut
+       off is "Net wt", and it sits right under the dish a sticker names */
+    var STOP = /\b(nutrition|information|facts|serving|servings|net|wt|weight|portions?|ingredients?|per|daily|values?|refrigerat\w*|best\s+before|use\s+by|store|contains|allerg\w*|order|receipt|subtotal|delivery|checkout|cart|reheat|microwave|minutes|mins|keep|frozen|average|quantity|qty|serve|size|diet|goal|remaining|exercise|add|log|search|nutrients|summary|details|price)\b/i;
     var NUTW = /\b(calories|kcal|kj|protein|carbs?|carbohydrates?|fats?|energy|total|sugars?|sodium|fib(?:re|er)|macros?)\b/gi;
     var SOLO = /^(breakfast|lunch|dinner|snacks?|today|yesterday|back|done|cancel|edit|share|save|close|menu|home|more|food|meal|meals|diary|recipe|recipes|favourites?|favorites?|order|history)$/i;
     function tidy(t) {

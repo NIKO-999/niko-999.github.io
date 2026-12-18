@@ -818,5 +818,58 @@
    "c": 35,
    "f": 5
   }
+ },
+ {
+  "name": "a sticker's weight line is not its name",
+  "text": [
+   "MACRO MEALS",
+   "CHICKEN TERIYAKI & RICE",
+   "Net wt 350g",
+   "520 kcal",
+   "Protein 42g Carbs 48g Fat 16g",
+   "Keep refrigerated. Use by 21/12"
+  ],
+  "want": {
+   "p": 42,
+   "c": 48,
+   "f": 16,
+   "e": 520,
+   "w": 350,
+   "n": "Chicken teriyaki & rice"
+  }
+ },
+ {
+  "name": "nor is a portion line, under a kJ figure",
+  "text": [
+   "Salmon & sweet potato",
+   "Portion 320g",
+   "Energy 2100kJ",
+   "Protein 36g Carbs 40g Fat 18g"
+  ],
+  "want": {
+   "p": 36,
+   "c": 40,
+   "f": 18,
+   "eu": "kJ",
+   "w": 320,
+   "n": "Salmon & sweet potato"
+  }
+ },
+ {
+  "name": "nor a net weight line, letters after it",
+  "text": [
+   "Butter chicken",
+   "Net weight 400g",
+   "610 kcal",
+   "P 38g C 52g F 26g"
+  ],
+  "want": {
+   "p": 38,
+   "c": 52,
+   "f": 26,
+   "e": 610,
+   "w": 400,
+   "n": "Butter chicken"
+  }
  }
 ]

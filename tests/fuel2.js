@@ -2183,7 +2183,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   {
     console.log('\n  a photo of what you ate, and the water tab');
     const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAAEklEQVR4nGP4z8CAB+GTG8HSALfKY52fTcuYAAAAAElFTkSuQmCC', 'base64');
-    /* fifty shapes people photograph, each with what it must read, and
+    /* fifty-odd shapes people photograph, each with what it must read, and
        junk that must read as nothing: a receipt, a gate, an oven, a goal */
     const PX = JSON.parse(require('fs').readFileSync(path.join(__dirname, 'fixtures', 'fuel2-photos.json'), 'utf8'));
     const LX = JSON.parse(require('fs').readFileSync(path.join(__dirname, 'fixtures', 'fuel2-labels.json'), 'utf8'));
@@ -2221,6 +2221,15 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await web.page.waitForTimeout(450);
     const tr = await web.page.evaluate(() => [...document.querySelectorAll('.fu-atab')].map((x) => x.textContent).join('|'));
     ok('the add page\'s tabs are History, My Meals, My Recipes and Water', tr === 'History|My Meals|My Recipes|Water', tr);
+    /* FOUR TABS GO ACROSS THE SMALLEST PHONE: at 320 the row scrolled,
+       and Water, the tab this added, was the one cut at the edge */
+    {
+      const sm = await ctx({ v: 1 }, { ctx: { viewport: { width: 320, height: 640 } } });
+      await sm.page.evaluate(() => fuAddSheet('l', tk())); await sm.page.waitForTimeout(450);
+      const fx = await sm.page.evaluate(() => { const r = document.querySelector('.fu-atabs'), rr = r.getBoundingClientRect(), t = [...r.children].map((x) => x.getBoundingClientRect()); return { sw: r.scrollWidth, cw: r.clientWidth, n: t.length, last: Math.round(t[t.length - 1].right), right: Math.round(rr.right), h: Math.min.apply(null, t.map((x) => Math.round(x.height))) }; });
+      ok('at 320 wide the four tabs go across with none cut off, each 44px to press', fx.n === 4 && fx.sw <= fx.cw && fx.last <= fx.right && fx.h >= 44, fx);
+      await sm.c.close();
+    }
     await web.page.click('#fuTabW'); await web.page.waitForTimeout(300);
     const wv = () => web.page.evaluate(() => {
       const t = document.getElementById('fuWaterTab'), fl = t && t.querySelector('.fu-wfill'), fi = fl && fl.querySelector('i');
@@ -2303,6 +2312,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.waitForTimeout(120);
     const bz = await page.evaluate(() => { const t = document.getElementById('fuAddPhoto'); return { busy: t.classList.contains('is-busy'), word: t.querySelector('span:not(.fu-spin)').textContent, label: t.getAttribute('aria-label'), spin: getComputedStyle(t.querySelector('.fu-spin')).display, ic: getComputedStyle(t.querySelector('.fu-ic')).display }; });
     ok('the tile says it is reading while the phone reads: a ring where the camera was', bz.busy && /Reading/.test(bz.word) && bz.label === 'Reading the photo\u2026' && bz.spin !== 'none' && bz.ic === 'none', bz);
+    /* a second press while it reads opens no second picker */
+    const again2 = await page.evaluate(() => { let n = 0; const i = document.getElementById('fuPhotoIn'), was = i.click; i.click = function () { n++; }; document.getElementById('fuAddPhoto').click(); i.click = was; return n; });
+    ok('a press on the tile while it reads is not a second photo', again2 === 0, again2);
     await page.waitForTimeout(700);
     const nf = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, n: fuOwnN.value, said: fuLabelSaid.textContent, focus: document.activeElement.id, sent: window.__sent }));
     ok('read on the phone, the photo fills Enter macros, its name, and what it said', nf.top === 'fuOwn' && nf.sent === 1 && nf.p === '42' && nf.c === '55' && nf.f === '26' && nf.n === 'Grilled chicken wrap' && nf.said === 'The photo says 650 kcal' && nf.focus === 'fuOwnN', nf);
