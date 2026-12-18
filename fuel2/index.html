@@ -664,6 +664,8 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 /* the scanner: built and removed, over everything */
 .fu-scan { position: fixed; inset: 0; background: #000; z-index: 60; color: #fff; }
 .fu-scan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* while the phone's own scanner is up over it, the page shows nothing that could flash through */
+.fu-scan.is-native video, .fu-scan.is-native .fu-ret, .fu-scan.is-native .fu-scan-ft { visibility: hidden; }
 .fu-ret { position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; transform: translate(-50%, -60%); pointer-events: none; }
 .fu-ret i { position: absolute; width: 30px; height: 30px; border: 2.5px solid #fff; filter: drop-shadow(0 0 6px rgba(225, 212, 194, .9)); }
 .fu-ret i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
@@ -5043,14 +5045,37 @@ function fuScan(meal, k, so) {
     if (!/^\d{8}$|^\d{12,13}$/.test(v) || !fuEanCheck(v.length === 12 ? '0' + v : v)) { msg.textContent = 'That is not a full barcode number'; bad = true; return; }
     done(v);
   });
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'This browser cannot use the camera. Type the number under the bars'; return api; }
+  /* IN THE APP THE PHONE SCANS. iOS's own scanner reads a code at an
+     angle, close up or across a bench, where this page's decoder wanted it
+     square in the box. It comes up over this screen, so what follows a scan
+     is the same as ever: the lookup, Not found, or a fail with the number
+     still in the field. Type number lands here with the keyboard up; a
+     phone without that scanner, or a build without it, falls through to
+     the page's own camera below */
+  var NP = fuNat('FuelWidgets');
+  if (NP && typeof NP.scanBarcode === 'function' && !so.web) {
+    ov.classList.add('is-native');
+    NP.scanBarcode().then(function (r) {
+      r = r || {};
+      if (gone) return;
+      if (r.code && /^\d{8,13}$/.test(r.code)) { ov.classList.remove('is-native'); done(r.code); return; }
+      if (r.typed) { ov.classList.remove('is-native'); var ti = $('#fuScanIn', ov); if (ti) ti.focus(); return; }
+      if (r.denied) { ov.classList.remove('is-native'); msg.textContent = 'No camera allowed. Type the number under the bars'; return; }
+      api.cancel();
+    }, function () { if (gone) return; ov.classList.remove('is-native'); webCam(); });
+    return api;
+  }
+  webCam();
+  return api;
+  function webCam() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'This browser cannot use the camera. Type the number under the bars'; return; }
   navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (s) {
     if (!live) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
     stream = s; video.srcObject = s; var pl = video.play(); if (pl && pl.catch) pl.catch(function () {});
     fuTorchWire(s, ov, api);
     tick();
   }).catch(function () { msg.textContent = 'No camera allowed. Type the number under the bars'; });
-  return api;
+  }
 }
 
 /* THE LIGHT. A barcode in a dim kitchen reads as grey on grey, so the

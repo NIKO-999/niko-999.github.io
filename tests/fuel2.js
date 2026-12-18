@@ -1865,6 +1865,37 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── IN THE APP THE PHONE SCANS: Scan hands the camera to iOS's own
+     barcode scanner, and what it answers is the page's to act on */
+  {
+    console.log('\n  native scanner');
+    const { c, page } = await ctx({ v: 1, seen: true });
+    await c.addInitScript(() => {
+      window.__scanMode = 'code'; window.__scanCalls = 0; window.__looked = [];
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: {
+        scanBarcode: async () => { window.__scanCalls++; await new Promise((r) => setTimeout(r, 150)); const m = window.__scanMode;
+          if (m === 'none') throw new Error('unavailable'); return m === 'code' ? { code: '9300633812348' } : m === 'typed' ? { typed: true } : { cancelled: true }; },
+        setSnapshot: async () => {}, caps: async () => ({ group: false }) } } };
+    });
+    await page.reload(); await page.waitForTimeout(500);
+    await page.evaluate(() => { const o = window.fuLookup; window.fuLookup = function (code) { window.__looked.push(code); return new Promise(() => {}); }; window.__oLookup = o; });
+    const open = async (mode) => { await page.evaluate((m) => { window.__scanMode = m; if (scanApi) scanApi.close(); fuScan('b'); }, mode); };
+    await open('code'); await page.waitForTimeout(60);
+    const up = await page.evaluate(() => { const o = document.querySelector('#fuScan'); return { native: !!o && o.classList.contains('is-native'), video: !!o && getComputedStyle(o.querySelector('video')).visibility }; });
+    await page.waitForTimeout(300);
+    const got = await page.evaluate(() => ({ calls: window.__scanCalls, looked: window.__looked.slice(), busy: !!document.querySelector('#fuScan.is-busy'), native: !!document.querySelector('#fuScan.is-native') }));
+    ok('Scan opens the phone\'s own scanner, the page\'s camera hidden under it', up.native && up.video === 'hidden', up);
+    ok('a code it reads is looked up, with the scanner saying Scanning', got.calls === 1 && got.looked.join() === '9300633812348' && got.busy && !got.native, got);
+    await open('typed'); await page.waitForTimeout(400);
+    const ty = await page.evaluate(() => ({ up: !!document.querySelector('#fuScan'), native: !!document.querySelector('#fuScan.is-native'), focus: document.activeElement && document.activeElement.id, field: getComputedStyle(document.querySelector('#fuScan .fu-scan-ft')).visibility }));
+    ok('Type number lands on the number field, shown and focused', ty.up && !ty.native && ty.focus === 'fuScanIn' && ty.field === 'visible', ty);
+    await open('cancel'); await page.waitForTimeout(400);
+    ok('Cancel closes the scanner', await page.locator('#fuScan').count() === 0);
+    await open('none'); await page.waitForTimeout(500);
+    const fb = await page.evaluate(() => ({ up: !!document.querySelector('#fuScan'), native: !!document.querySelector('#fuScan.is-native'), msg: document.querySelector('.fu-scan-msg').textContent }));
+    ok('a phone without that scanner falls back to the page\'s own camera', fb.up && !fb.native && /camera|Scanning|^$/.test(fb.msg), fb);
+    await c.close();
+  }
   /* ── THE STREAK, CELEBRATED: a card once at each mark, in the rarity the
      run has reached, and the marks a friend's best run reached on their page */
   {
