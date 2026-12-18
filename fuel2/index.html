@@ -8,7 +8,6 @@
 <meta name="theme-color" content="#f2f2f7" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Fuel" />
 <title>Fuel</title>
 <link rel="manifest" href="manifest.json" />
@@ -19,10 +18,29 @@
 /* The face is chosen before anything paints, the way Lift does it: light
    unless you chose otherwise, and Auto follows the phone. */
 (function () {
-  var m = 'light'; try { m = localStorage.getItem('fuel2.mode.v1') || 'light'; } catch (e) {}
-  if (m !== 'auto' && m !== 'light' && m !== 'dark') m = 'light';
-  var dark = m === 'dark' || (m === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
-  document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
+  /* THE CHROME AROUND THE PAGE WEARS THE SAME FACE. theme-color was the
+     light grey whatever you chose, so a dark app sat under a pale browser
+     bar; and the Home Screen status bar was black-translucent on both
+     faces, which draws the clock in white, so on the light face it was
+     white on #f2f2f7. One function: run here before anything paints, again
+     when you pick a face on You, and when the phone changes under Auto.
+     The status bar tag is written from here, never in the markup with a
+     value to correct later: iOS is not known to re-read it after load, so
+     the first value it sees has to be the right one. A change on You
+     therefore reaches the status bar on the next launch; the theme colour
+     moves at once. */
+  var st = document.createElement('meta'); st.name = 'apple-mobile-web-app-status-bar-style';
+  window.fuModeApply = function () {
+    var m = 'light'; try { m = localStorage.getItem('fuel2.mode.v1') || 'light'; } catch (e) {}
+    if (m !== 'auto' && m !== 'light' && m !== 'dark') m = 'light';
+    var dark = m === 'dark' || (m === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
+    document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
+    var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', dark ? '#000000' : '#f2f2f7');
+    st.setAttribute('content', dark ? 'black-translucent' : 'default');
+    return { m: m, dark: dark };
+  };
+  window.fuModeApply();
+  document.head.appendChild(st);
   /* and the accent, Lift's way: a hue, or nothing for the cream */
   window.fuAccPaint = function () {
     var h = null, v = null; try { v = localStorage.getItem('fuel2.accent.v1'); h = v === null || v === '' || isNaN(+v) ? null : ((+v % 360) + 360) % 360; } catch (e) {}
@@ -256,17 +274,17 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fr-cd[data-myth="3"]::after, .fr-cd[data-myth="4"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 12% 18%, #fff 0 1.6px, transparent 2.6px), radial-gradient(circle at 86% 14%, var(--m4) 0 2px, transparent 3px), radial-gradient(circle at 78% 52%, var(--m1) 0 1.4px, transparent 2.4px), radial-gradient(circle at 18% 64%, var(--m2) 0 1.8px, transparent 2.8px), radial-gradient(circle at 52% 8%, #fff 0 1.3px, transparent 2.3px), radial-gradient(circle at 92% 82%, #fff 0 1.2px, transparent 2.2px), radial-gradient(circle at 6% 88%, var(--m4) 0 1.4px, transparent 2.4px); animation: fu-twinkle 1.6s ease-in-out infinite; }
 @keyframes fu-mythbreath { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--m1) 26%, transparent), 0 0 52px color-mix(in srgb, var(--m2) 60%, transparent), 0 0 96px color-mix(in srgb, var(--m1) 35%, transparent); } }
 .fu-stc[data-tier="4"], .fu-stc[data-tier="5"], .fu-stc[data-tier="6"] { --mythg: conic-gradient(from var(--myth), var(--m1), var(--m2), var(--m3), var(--m4), var(--m1)); }
-.fu-stc[data-tier="4"]::before, .fu-stc[data-tier="5"]::before, .fu-stc[data-tier="6"]::before { content: ''; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; background: var(--mythg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: fu-myth 6s linear infinite; pointer-events: none; }
+.fu-stc[data-tier="4"]::before, .fu-stc[data-tier="5"]::before, .fu-stc[data-tier="6"]::before { content: ''; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; background: var(--mythg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: fu-myth 6s linear infinite; animation-delay: var(--ph, 0s); pointer-events: none; }
 .fu-stc[data-tier="4"]::after, .fu-stc[data-tier="5"]::after, .fu-stc[data-tier="6"]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 140% at 100% 0, color-mix(in srgb, var(--m1) 16%, transparent), transparent 55%), radial-gradient(100% 120% at 0 100%, color-mix(in srgb, var(--m4) 10%, transparent), transparent 55%); pointer-events: none; }
-.fu-card.fu-stc[data-tier="4"] { box-shadow: 0 0 18px color-mix(in srgb, var(--m1) 28%, transparent), 0 0 34px color-mix(in srgb, var(--m2) 14%, transparent); animation: fu-mythglow 5s ease-in-out infinite; }
-.fu-card.fu-stc[data-tier="5"] { box-shadow: 0 0 22px color-mix(in srgb, var(--m1) 40%, transparent), 0 0 44px color-mix(in srgb, var(--m2) 22%, transparent); animation: fu-mythglow 4s ease-in-out infinite; }
-.fu-card.fu-stc[data-tier="6"] { box-shadow: 0 0 26px color-mix(in srgb, var(--m1) 55%, transparent), 0 0 56px color-mix(in srgb, var(--m2) 30%, transparent); animation: fu-mythglow 3s ease-in-out infinite; }
+.fu-card.fu-stc[data-tier="4"] { box-shadow: 0 0 18px color-mix(in srgb, var(--m1) 28%, transparent), 0 0 34px color-mix(in srgb, var(--m2) 14%, transparent); animation: fu-mythglow 5s ease-in-out infinite; animation-delay: var(--ph, 0s); }
+.fu-card.fu-stc[data-tier="5"] { box-shadow: 0 0 22px color-mix(in srgb, var(--m1) 40%, transparent), 0 0 44px color-mix(in srgb, var(--m2) 22%, transparent); animation: fu-mythglow 4s ease-in-out infinite; animation-delay: var(--ph, 0s); }
+.fu-card.fu-stc[data-tier="6"] { box-shadow: 0 0 26px color-mix(in srgb, var(--m1) 55%, transparent), 0 0 56px color-mix(in srgb, var(--m2) 30%, transparent); animation: fu-mythglow 3s ease-in-out infinite; animation-delay: var(--ph, 0s); }
 .fu-stc[data-tier="6"] .fu-sttag { position: relative; }
-.fu-stc[data-tier="6"] .fu-sttag::after { content: ''; position: absolute; inset: -10px -14px; pointer-events: none; background: radial-gradient(circle at 8% 30%, #fff 0 1.2px, transparent 2px), radial-gradient(circle at 92% 20%, var(--m3) 0 1.4px, transparent 2.2px), radial-gradient(circle at 70% 95%, var(--m4) 0 1.1px, transparent 2px), radial-gradient(circle at 25% 90%, var(--m2) 0 1px, transparent 1.8px); animation: fu-twinkle 1.8s ease-in-out infinite; }
+.fu-stc[data-tier="6"] .fu-sttag::after { content: ''; position: absolute; inset: -10px -14px; pointer-events: none; background: radial-gradient(circle at 8% 30%, #fff 0 1.2px, transparent 2px), radial-gradient(circle at 92% 20%, var(--m3) 0 1.4px, transparent 2.2px), radial-gradient(circle at 70% 95%, var(--m4) 0 1.1px, transparent 2px), radial-gradient(circle at 25% 90%, var(--m2) 0 1px, transparent 1.8px); animation: fu-twinkle 1.8s ease-in-out infinite; animation-delay: var(--ph, 0s); }
 @keyframes fu-mythglow { 0%, 100% { box-shadow: 0 0 22px color-mix(in srgb, var(--m1) 45%, transparent), 0 0 48px color-mix(in srgb, var(--m2) 22%, transparent); } 33% { box-shadow: 0 0 24px color-mix(in srgb, var(--m3) 40%, transparent), 0 0 50px color-mix(in srgb, var(--m4) 22%, transparent); } 66% { box-shadow: 0 0 24px color-mix(in srgb, var(--m4) 42%, transparent), 0 0 50px color-mix(in srgb, var(--m1) 24%, transparent); } }
 @keyframes fu-twinkle { 0%, 100% { opacity: .35; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.1); } }
 .fu-stc[data-tier="4"] .fu-sttag, .fu-stc[data-tier="5"] .fu-sttag, .fu-stc[data-tier="6"] .fu-sttag { padding: 3px 10px; border-radius: 12px; background: color-mix(in srgb, var(--m1) 16%, transparent); box-shadow: 0 0 16px color-mix(in srgb, var(--m1) 45%, transparent); }
-.fu-stc[data-tier="4"] .fu-sttag b, .fu-stc[data-tier="5"] .fu-sttag b, .fu-stc[data-tier="6"] .fu-sttag b { background: linear-gradient(90deg, color-mix(in srgb, var(--m1) 45%, #fff), color-mix(in srgb, var(--m2) 45%, #fff), color-mix(in srgb, var(--m3) 45%, #fff), color-mix(in srgb, var(--m4) 45%, #fff), color-mix(in srgb, var(--m1) 45%, #fff)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fu-mythx 4s linear infinite; font-weight: 700; }
+.fu-stc[data-tier="4"] .fu-sttag b, .fu-stc[data-tier="5"] .fu-sttag b, .fu-stc[data-tier="6"] .fu-sttag b { background: linear-gradient(90deg, color-mix(in srgb, var(--m1) 45%, #fff), color-mix(in srgb, var(--m2) 45%, #fff), color-mix(in srgb, var(--m3) 45%, #fff), color-mix(in srgb, var(--m4) 45%, #fff), color-mix(in srgb, var(--m1) 45%, #fff)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fu-mythx 4s linear infinite; animation-delay: var(--ph, 0s); font-weight: 700; }
 .fu-stc[data-tier="4"] .fu-sttag .fu-ic, .fu-stc[data-tier="5"] .fu-sttag .fu-ic, .fu-stc[data-tier="6"] .fu-sttag .fu-ic { color: #ffb35c; filter: drop-shadow(0 0 4px #ff9b4a); }
 @keyframes fu-myth { to { --myth: 360deg; } }
 @keyframes fu-mythx { to { background-position: -200% 0; } }
@@ -370,6 +388,8 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-exc .fu-ext { flex: 1; min-width: 0; } .fu-exc .fu-ext b { display: block; font-size: 15px; font-weight: 600; } .fu-exc small { color: var(--dim); font-size: 12px; }
 .fu-exc .fu-exk { font-weight: 600; color: var(--lift-ink); }
 .fu-exc > .fu-ic { width: 16px; height: 16px; color: var(--quiet); }
+/* Lift being asked: the button spinner's quiet one, in the line's own colour */
+.fu-exc small .fu-spin, #fuLiftLine b .fu-spin { display: inline-block; width: 10px; height: 10px; border-width: 1.5px; vertical-align: -1px; margin-right: 6px; border-color: color-mix(in srgb, currentColor 28%, transparent); border-top-color: currentColor; }
 .fu-ckrow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; min-height: 52px; border-top: 1px solid var(--line); padding: 6px 0; }
 .fu-ckrow:first-child { border-top: 0; }
 .fu-ck { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--quiet); display: grid; place-items: center; flex: none; color: var(--on-log); }
@@ -742,7 +762,11 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
    last row, so the row you had just swiped beside was the one you could
    not reach for three seconds. Up here it covers at most the sheet's own
    title, never a row, and comes down from the top rather than up. */
-.fu-toast.is-top { bottom: auto; top: var(--tt, 60px); transform: translate(-50%, -16px); }
+.fu-toast.is-top { bottom: auto; top: var(--tt, 60px); left: var(--tl, 50%); transform: translate(-50%, -16px); }
+/* in a page's header the message has the room between its controls and no
+   more: one line, cut short, so it can never reach the X */
+.fu-toast.is-hd { max-width: var(--tw, calc(100% - 32px)); }
+.fu-toast.is-hd span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fu-toast.is-top.is-up { transform: translate(-50%, 0); }
 /* the scanner arrives over the Add sheet as one surface rising, and the
    sheet beneath it is taken away only once it is covered */
@@ -1399,15 +1423,49 @@ function fuGU() { return S.un.g; }
 /* ═══════════ TOAST ═══════════ */
 var toastT = null;
 var fuSafeT = 0;
+/* WHERE A MESSAGE GOES, worked out on every call from the screen that is
+   up now. Over a sheet it goes above the sheet where there is room; where
+   there is not, a page, it went to the top of the screen clamped to the
+   safe area, which is the sheet's own header: the X sat under it, a long
+   name put Undo exactly there, and pressing X to close took back the food
+   just logged. With no room above, it now sits IN the header between its
+   controls, cut short rather than reaching them: the title it covers is
+   not something you press, and no row is. The sheet's height is read at
+   rest and at the end of any glide, not mid-flight, so a list growing or
+   shrinking under it does not leave it behind. */
+function fuToastAt() {
+  var top = stack.length && stack[stack.length - 1].el;
+  if (!top) return { c: '' };
+  if (!fuSafeT) { var pr = el('<div style="position:fixed;top:0;height:var(--safe-t);visibility:hidden"></div>'); document.body.appendChild(pr); fuSafeT = pr.offsetHeight || 1; pr.remove(); }
+  var kb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kb')) || 0;
+  var h = parseFloat(top.style.height) || top.offsetHeight, y = top.offsetTop + top.offsetHeight - h - kb;
+  if (y - 58 >= fuSafeT + 6) return { c: 'is-top', tt: Math.round(y - 58), tl: '50%', tw: '' };
+  var hd = $('.fu-sh-hd', top), hr = hd.getBoundingClientRect(), mid = hr.left + hr.width / 2, l = hr.left + 12, r = hr.right - 12;
+  $$('button', hd).forEach(function (x) { var b = x.getBoundingClientRect(); if (!b.width) return; if (b.left + b.width / 2 < mid) l = Math.max(l, b.right + 8); else r = Math.min(r, b.left - 8); });
+  return { c: 'is-top is-hd', tt: Math.round(y + hd.offsetTop + (hd.offsetHeight - 48) / 2), tl: Math.round((l + r) / 2) + 'px', tw: Math.round(r - l) + 'px' };
+}
+/* A MESSAGE ALREADY UP SOMEWHERE ELSE is taken down and comes in again at
+   the new place, rather than staying where the last screen put it: a
+   message from inside a sheet stayed at the top of Today once the sheet
+   had gone, 600 px from the press that made the next one, and one from
+   Today stayed on the rows of a sheet opened over it. Run by every
+   message, and by a sheet opening or closing while one is up. */
+function fuToastPlace() {
+  var t = $('#fuToast'), up = t.classList.contains('is-up');
+  var at = fuToastAt(), key = [at.c, at.tt, at.tl, at.tw].join();
+  if (up && t.dataset.at === key) return;
+  if (up) { t.style.transition = 'none'; t.classList.remove('is-up'); void t.offsetWidth; t.style.transition = ''; }
+  t.dataset.at = key;
+  t.classList.toggle('is-top', /is-top/.test(at.c)); t.classList.toggle('is-hd', /is-hd/.test(at.c));
+  if (at.c) { t.style.setProperty('--tt', at.tt + 'px'); t.style.setProperty('--tl', at.tl); if (at.tw) t.style.setProperty('--tw', at.tw); else t.style.removeProperty('--tw'); }
+  /* styled at its new place before it rises there, or there is no entrance to run */
+  void t.offsetWidth;
+  if (up) t.classList.add('is-up');
+}
 function fuToast(msg, undo) {
   var t = $('#fuToast'), b = $('button', t);
   $('span', t).textContent = msg;
-  var top = stack.length && stack[stack.length - 1].el;
-  if (top) {
-    if (!fuSafeT) { var pr = el('<div style="position:fixed;top:0;height:var(--safe-t);visibility:hidden"></div>'); document.body.appendChild(pr); fuSafeT = pr.offsetHeight || 1; pr.remove(); }
-    t.style.setProperty('--tt', Math.max(fuSafeT + 6, top.getBoundingClientRect().top - 58) + 'px');
-  }
-  if (!t.classList.contains('is-up')) t.classList.toggle('is-top', !!top);
+  fuToastPlace();
   b.hidden = !undo; t.classList.toggle('is-bare', !undo);
   b.onclick = function () { t.classList.remove('is-up'); if (undo) undo(); };
   t.classList.add('is-up'); clearTimeout(toastT);
@@ -1452,7 +1510,8 @@ function fuSheet(o) {
       if (o.onClose) o.onClose();
       if (quiet === true) { sh.remove(); scrim.remove(); return; }
       sh.classList.remove('is-up', 'is-now'); scrim.classList.remove('is-up', 'is-now');
-      if (!stack.length) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); window.scrollTo(0, sheetY); }
+      if (!stack.length) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); window.scrollTo(0, sheetY); if (view === 'today') fuRingRun(); }
+      if ($('#fuToast').classList.contains('is-up')) fuToastPlace();
       setTimeout(function () { sh.remove(); scrim.remove(); }, 340);
     } };
   stack.push(api);
@@ -1466,6 +1525,9 @@ function fuSheet(o) {
      this returns is not laid out twice */
   if (!swap) { getComputedStyle(sh).transform; getComputedStyle(scrim).opacity; scrim.classList.add('is-up'); sh.classList.add('is-up'); }
   else setTimeout(function () { sh.classList.remove('is-now'); scrim.classList.remove('is-now'); }, 260);
+  /* a message up when this opens moves to where this sheet puts one, after
+     the sheet is filled: a page's header is measured, and its controls */
+  if ($('#fuToast').classList.contains('is-up')) setTimeout(function () { if (stack[stack.length - 1] === api) fuToastPlace(); }, 0);
   return api;
 }
 /* close one sheet and open the next in its place */
@@ -1664,10 +1726,60 @@ function fuMacBars(t, tg) {
     var v = Math.round(t[m[0]]), aim = tg ? Math.round(tg[m[0]]) : null;
     var d = el('<div data-m="' + m[0] + '"><div class="fu-mn"><i class="fu-dot" style="background:var(--' + m[2] + ')"></i>' + m[1] + '</div><div class="fu-mv"></div><div class="fu-trk"><i style="background:var(--' + m[2] + ')"></i></div></div>');
     $('.fu-mv', d).innerHTML = v + ' <small>' + (aim !== null ? '/ ' + aim + ' g' : 'g') + '</small>';
-    $('.fu-trk i', d).style.width = (aim ? Math.min(100, v / aim * 100) : 0) + '%';
     g.appendChild(d);
   });
   return g;
+}
+/* THE RING MOVES TO A NEW FIGURE; IT DOES NOT SWAP. Today is rebuilt on
+   every change, so a CSS transition had nothing to run on: the new ring was
+   born at its final length and the figure in it changed in one frame. What
+   is ON SCREEN is kept here instead, every rebuild is drawn at it, and one
+   rAF tween carries the arc, the figure and the three bars to the day's
+   values, writing to whichever #fuSum is current, so a rebuild mid-way
+   carries on rather than starting again.
+   UNDER A SHEET IT WAITS: logging is mostly done in one, and a fill played
+   out under a sheet is a fill nobody saw. It runs as the last one goes. */
+var fuRing = null, fuRingF = 0;
+function fuRingSame(a, b) { return a.off === b.off && a.n === b.n && a.lbl === b.lbl && a.b.join() === b.b.join(); }
+function fuRingPaint(sum, v, lbl) {
+  var arc = $('.fu-arc', sum), fig = $('.fu-mid b', sum);
+  arc.style.strokeDashoffset = v.off.toFixed(2);
+  /* an arc of nought is a round cap drawn as a dot, so it is not drawn */
+  arc.setAttribute('stroke-opacity', v.off < 301.5 ? '1' : '0');
+  fig.textContent = fuE(v.n);
+  /* a long figure steps down so it stays inside the ring */
+  var bl = fig.textContent.length; fig.style.fontSize = bl > 5 ? (bl > 6 ? 15 : 17) + 'px' : '';
+  $$('.fu-trk i', sum).forEach(function (x, i) { x.style.width = v.b[i].toFixed(2) + '%'; });
+}
+function fuRingTo(sum, k, to) {
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* another day, or the figure changing what it is a count of, is not a
+     movement: it is drawn where it lands */
+  if (!fuRing || fuRing.k !== k || fuRing.cur.lbl !== to.lbl || still) {
+    cancelAnimationFrame(fuRingF); fuRingF = 0;
+    fuRing = { k: k, cur: to, to: to, from: to, t0: 0 };
+    fuRingPaint(sum, to); return;
+  }
+  fuRingPaint(sum, fuRing.cur);
+  if (fuRingSame(fuRing.to, to) && fuRingF) return;
+  fuRing.to = to;
+  if (fuRingSame(fuRing.cur, to)) return;
+  if (stack.length) { cancelAnimationFrame(fuRingF); fuRingF = 0; return; }
+  fuRingRun();
+}
+function fuRingRun() {
+  if (!fuRing || fuRingSame(fuRing.cur, fuRing.to)) return;
+  fuRing.from = fuRing.cur; fuRing.t0 = 0;
+  cancelAnimationFrame(fuRingF);
+  fuRingF = requestAnimationFrame(function step(t) {
+    if (!fuRing.t0) fuRing.t0 = t;
+    var p = Math.min(1, (t - fuRing.t0) / 600), e = 1 - Math.pow(1 - p, 3), a = fuRing.from, b = fuRing.to;
+    var mix = function (x, y) { return x + (y - x) * e; };
+    fuRing.cur = p >= 1 ? b : { off: mix(a.off, b.off), n: Math.round(mix(a.n, b.n)), lbl: b.lbl, b: a.b.map(function (x, i) { return mix(x, b.b[i]); }) };
+    var sum = $('#fuSum');
+    if (sum && view === 'today') fuRingPaint(sum, fuRing.cur);
+    fuRingF = p < 1 ? requestAnimationFrame(step) : 0;
+  });
 }
 function fuRenderToday() {
   var root = $('#fuToday'); root.textContent = '';
@@ -1689,19 +1801,14 @@ function fuRenderToday() {
   var t = fuDayTot(k), tg = fuTarget(k);
   var sum = el('<div class="fu-card" id="fuSum"><div class="fu-sum"><div class="fu-ring"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" fill="none" stroke="var(--mark-off)" stroke-width="9"/><circle class="fu-trs" cx="56" cy="56" r="48" fill="none" stroke="var(--lift)" stroke-width="9" stroke-dasharray="0 301.6" transform="rotate(-90 56 56)" opacity="0"/><circle class="fu-arc" cx="56" cy="56" r="48" fill="none" stroke="var(--log)" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" transform="rotate(-90 56 56)"/></svg><div class="fu-mid"><div><b class="fu-num"></b><small></small></div></div></div><div class="fu-eq fu-num"></div></div></div>');
   var left = tg ? tg.k - t.k : null, frac = tg ? Math.min(1, t.k / Math.max(1, tg.k)) : 0;
-  $('.fu-arc', sum).setAttribute('stroke-dashoffset', String(301.6 * (1 - frac)));
   /* THE SESSION ON THE RING: what training added is the last stretch of the
      ring in the training colour, so eating into it is the cream running
      over the purple */
   if (tg && tg.burn) { var sg = 301.6 * Math.min(1, tg.burn / Math.max(1, tg.k)), tr = $('.fu-trs', sum); tr.setAttribute('stroke-dasharray', sg.toFixed(1) + ' 301.6'); tr.setAttribute('stroke-dashoffset', (-(301.6 - sg)).toFixed(1)); tr.setAttribute('opacity', '.55'); }
-  if (!tg || frac === 0) $('.fu-arc', sum).setAttribute('stroke-opacity', frac ? '1' : '0');
   /* over is a fact about the day, not a verdict: no red, the word says it */
   /* past the goal the ring says what you ate, not by how much: the
      line beside it already says over */
-  $('.fu-mid b', sum).textContent = tg && left >= 0 ? fuE(left) : fuE(t.k);
   $('.fu-mid small', sum).textContent = tg && left >= 0 ? fuEU() + ' left' : fuEU() + ' eaten';
-  /* a long figure steps down so it stays inside the ring */
-  var bl = $('.fu-mid b', sum).textContent.length; if (bl > 5) $('.fu-mid b', sum).style.fontSize = (bl > 6 ? 15 : 17) + 'px';
   var eq = $('.fu-eq', sum);
   if (tg) {
     eq.appendChild(el('<div><span>Goal</span><b>' + fuE(tg.k - tg.burn) + '</b></div>'));
@@ -1716,9 +1823,14 @@ function fuRenderToday() {
     $('.fu-sum', sum).classList.add('is-solo');
   }
   sum.appendChild(fuMacBars(t, tg));
+  /* the ring, the figure in it and the three bars are drawn by fuRingTo:
+     at what is on screen now, moving to what the day says */
+  fuRingTo(sum, k, { off: 301.6 * (1 - frac), n: tg && left >= 0 ? left : t.k, lbl: tg && left >= 0 ? 'l' : 'e', b: ['p', 'c', 'f'].map(function (m) { return tg && tg[m] ? Math.min(100, Math.round(t[m]) / Math.round(tg[m]) * 100) : 0; }) });
+  /* WHILE LIFT IS BEING ASKED, THE SUMMARY SAYS SO: a training line already
+     here may still move, and the figure beside it with it */
+  if (fuLiftBusy && isT) { sum.setAttribute('aria-busy', 'true'); var ll = $('#fuLiftLine b', sum); if (ll) ll.insertBefore(el('<span class="fu-spin" aria-hidden="true"></span>'), ll.firstChild); }
   root.appendChild(sum);
   root.appendChild(fuStreakCard(k));
-  if (k === tk()) setTimeout(fuCelebrateCheck, 500);
 
 
   /* TWO SECTIONS, each named: what you ate, then the habits around it */
@@ -1813,9 +1925,21 @@ function fuRenderToday() {
   var ld = S.lift && S.lift.days[k], ex = el('<button type="button" class="fu-card fu-exc" id="fuExercise"><span class="fu-ext"><b>Exercise</b><small class="fu-num"></small></span><span class="fu-exk fu-num"></span>' + IC.right + '</button>');
   if (!S.lift) $('small', ex).textContent = 'Connect Lift to add your training';
   else if (ld) { $('small', ex).textContent = (ld.n || 1) + (ld.n > 1 ? ' workouts · ' : ' workout · ') + Math.round(ld.m) + ' min'; $('.fu-exk', ex).textContent = '+' + fuEFull(fuBurn(k)); }
+  /* NOT "NOTHING" UNTIL LIFT HAS ANSWERED: on open the record can be a
+     day old, and a session finished since was read as none for the second
+     or two the pull took, then the ring and the training line changed
+     with nothing having said they were being checked */
+  else if (fuLiftBusy && isT) { var sm = $('small', ex); sm.textContent = 'Checking Lift\u2026'; sm.insertBefore(el('<span class="fu-spin" aria-hidden="true"></span>'), sm.firstChild); ex.setAttribute('aria-busy', 'true'); }
   else $('small', ex).textContent = 'Nothing from Lift ' + (isT ? 'today' : 'this day');
   ex.addEventListener('click', function () { fuYouSheet('Lift', 'fuYouLift', function (b) { b.appendChild(fuLiftCard()); }); });
   wt.appendChild(ex);
+  /* THE MARK IS DECIDED IN THE SAME TASK AS THE PAINT. It ran on a blind
+     500 ms timer, so Today was drawn, readable and pressable for half a
+     second before a card came over it, and if a tab was pressed in that
+     half second the card landed over the Calendar instead. Now the first
+     frame already holds it at nought opacity and its own fade is the only
+     motion. */
+  if (k === tk()) fuCelebrateCheck();
 }
 /* ═══════════ STREAK AND THE WEEK, as Lift draws them ═══════════
    A day COUNTS when it has food logged; a day is ON TARGET when what you
@@ -1880,7 +2004,9 @@ function fuStreakLine(m) {
    are there to reach a second time */
 var CELK = 'fuel2.cel.v1';
 function fuCelebrateCheck() {
-  if (stack.length || $('.fu-cel')) return;
+  /* on Today and today only, whoever asks: a mark not shown is not
+     written, so it comes up on the next Today paint instead */
+  if (view !== 'today' || fuDay !== tk() || stack.length || $('.fu-cel')) return;
   var st = fuStreak(), m = fuStreakMark(st), seen = 0;
   try { seen = +localStorage.getItem(CELK) || 0; } catch (e) {}
   if (st < seen) { seen = m; try { localStorage.setItem(CELK, String(m)); } catch (e) {} return; }
@@ -1941,6 +2067,14 @@ function fuStreakCard(k) {
      own colours are for the card it earns: the celebration and your page */
   c.classList.add('is-acc');
   [['--rc', 'var(--log)'], ['--m1', 'var(--log)'], ['--m2', 'color-mix(in srgb, var(--log) 55%, #fff)'], ['--m3', 'color-mix(in srgb, var(--log) 70%, #000)'], ['--m4', 'color-mix(in srgb, var(--log) 30%, #fff)']].forEach(function (q) { c.style.setProperty(q[0], q[1]); });
+  /* A REBUILT CARD CARRIES ON WHERE THE LAST ONE WAS. Today is drawn
+     again on every press, and a new card's light started again from its
+     first frame, so logging anything snapped the 100-day rim back to its
+     start angle. Keeping the old node does not help: detaching it cancels
+     its animations, and re-inserting it starts them from nought. So every
+     card's animations are timed from the page's own clock origin, a
+     negative delay of now, and a card built later is at the same phase. */
+  c.style.setProperty('--ph', -Math.round(performance.now()) + 'ms');
   c.setAttribute('role', 'group');
   c.setAttribute('aria-label', (st ? st + '-day streak. ' : '') + hit + ' of 7 ' + (hasT ? 'days on target' : 'days logged') + ' this week');
   return c;
@@ -4138,9 +4272,7 @@ function fuYouLook(root) {
   var md = 'light'; try { md = localStorage.getItem(MODEK) || 'light'; } catch (e) {}
   root.appendChild(fuSeg([['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']], md, function (v) {
     try { localStorage.setItem(MODEK, v); } catch (e) {}
-    var dark = v === 'dark' || (v === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
-    document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
-    window.fuAccPaint(); fuKbStyle(); fuRender();
+    fuModeSet();
   }));
   /* THE COLOUR, AS LIFT HAS IT: one bar of every hue, picked where you put
      your finger, and the cream to go back to. It is the colour of the press
@@ -4358,7 +4490,28 @@ function fuLiftPull(code) {
     });
   }).catch(function () { return 'fail'; });
 }
-function fuLiftSync() { if (!S.lift) return; fuLiftPull().then(function (r) { if (r === 'ok') fuRender(); }); }
+/* WHILE A STALE RECORD IS BEING CHECKED, TODAY SAYS SO. Only stale: one
+   pulled this morning, or within ten minutes, is what Lift would say again,
+   and checking it out loud on every return to the app would be a spinner
+   for nothing. And the day is drawn again only when the answer changed
+   something it draws, or to put the checking away: coming back to the app
+   drew Today twice for an answer that was the same. fuFetch gives up after
+   ten seconds, so Checking always ends. */
+var fuLiftBusy = false;
+function fuLiftSync() {
+  if (!S.lift) return false;
+  var at = S.lift.at || 0, d = today();
+  var stale = at < new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() || Date.now() - at > 600000;
+  var was = JSON.stringify([S.lift.days[tk()] || null, S.lift.bw || null]);
+  /* says whether it drew the day, so a caller about to draw it anyway does not draw it twice */
+  var drew = false;
+  if (stale && !fuLiftBusy) { fuLiftBusy = true; if (view === 'today' && $('#fuToday').firstChild) { fuRender(); drew = true; } }
+  fuLiftPull().then(function (r) {
+    var busy = fuLiftBusy; fuLiftBusy = false;
+    if (busy || (r === 'ok' && JSON.stringify([S.lift && S.lift.days[tk()] || null, S.lift && S.lift.bw || null]) !== was)) fuRender();
+  });
+  return drew;
+}
 
 /* ═══════════ FRIENDS ═══════════
    A board of who stayed on target this week, as Lift has one for who
@@ -5088,14 +5241,29 @@ function fuKbStyle() {
   if (!K || !K.setStyle) return;
   try { K.setStyle({ style: document.documentElement.getAttribute('data-mode') === 'light' ? 'LIGHT' : 'DARK' }); } catch (e) {}
 }
-fuKbStyle();
+/* AND THE STATUS BAR, the same way. The App Store app's web view takes no
+   status bar tag, so only a native StatusBar plugin can set it: until the
+   shell carries @capacitor/status-bar this asks and is told no, and the
+   bar follows the phone rather than the app */
+function fuBarStyle() {
+  var B = fuNat('StatusBar');
+  if (!B || !B.setStyle) return;
+  try { Promise.resolve(B.setStyle({ style: document.documentElement.getAttribute('data-mode') === 'light' ? 'LIGHT' : 'DARK' })).catch(function () {}); } catch (e) {}
+}
+fuKbStyle(); fuBarStyle();
+/* asked before Today is first drawn, so a stale record is drawn as being
+   checked from the first frame rather than as final and then corrected */
+fuLiftSync();
+/* the face, again, whenever anything decides it: You, and the phone under Auto */
+function fuModeSet() { window.fuModeApply(); window.fuAccPaint(); fuKbStyle(); fuBarStyle(); fuRender(); }
+if (window.matchMedia) { var fuMq = matchMedia('(prefers-color-scheme: light)'); if (fuMq.addEventListener) fuMq.addEventListener('change', function () { var m = ''; try { m = localStorage.getItem(MODEK) || ''; } catch (e) {} if (m === 'auto') fuModeSet(); }); }
 fuGo('today');
 fuFirstAsk();
-fuLiftSync();
 /* coming back to the app picks up a workout finished in Lift meanwhile, and a new day */
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState !== 'visible') return;
-  fuLiftSync(); fuRender(); fuWidgetPush(); fuRemindSoon();
+  if (!fuLiftSync()) fuRender();
+  fuWidgetPush(); fuRemindSoon();
   if (FRS.on) { frPushSoon(); if (view === 'fr') frPull(); }
 });
 fuWidgetPush(); fuRemindSoon();

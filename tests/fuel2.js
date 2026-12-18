@@ -102,6 +102,21 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   const handFaults = (L) => L.filter((x) => x.bare || x.sh.some((s) => Math.abs(s.y) > 1));
   const sheetIds = (L) => [...new Set([].concat(...L.map((x) => x.sh.map((s) => s.id))))];
   const txt = async (page, sel) => ((await page.textContent(sel)) || '').trim();
+  /* THE RING, EVERY FRAME: the figure in it, the arc's drawn length and the
+     carbs bar, read from whichever #fuSum is current. A ring that moves is
+     a figure that is not yet the day's for half a second, so anything that
+     reads it waits for the movement to end rather than for a number of
+     milliseconds */
+  const ringFr = (page) => page.evaluate(() => { window.__rf = []; (function f() { if (!window.__rf) return; const b = document.querySelector('#fuSum .fu-mid b'), a = document.querySelector('#fuSum .fu-arc'), w = [...document.querySelectorAll('#fuMac .fu-trk i')].map((i) => Math.round(parseFloat(i.style.width) * 10) / 10);
+    if (b) window.__rf.push({ n: +b.textContent.replace(/[^\d.]/g, ''), off: a ? Math.round(parseFloat(getComputedStyle(a).strokeDashoffset) * 10) / 10 : null, w0: w[0], w1: w[1], w2: w[2], sh: document.querySelectorAll('.fu-sheet').length });
+    requestAnimationFrame(f); })(); });
+  const ringRest = (page) => page.waitForFunction(() => !window.fuRingF, null, { timeout: 5000 }).catch(() => {});
+  const ringFrEnd = async (page) => { await page.waitForTimeout(80); await ringRest(page); await page.waitForTimeout(60); return page.evaluate(() => { const r = window.__rf; window.__rf = null; return r || []; }); };
+  /* how many different values a series took strictly between where it began and where it ended, and whether it only ever went one way */
+  const between = (L, k) => { if (!L.length) return 0; const a = L[0][k], b = L[L.length - 1][k], lo = Math.min(a, b), hi = Math.max(a, b); return new Set(L.map((x) => x[k]).filter((v) => v > lo && v < hi)).size; };
+  const oneWay = (L, k) => { if (!L.length) return false; const up = L[L.length - 1][k] >= L[0][k]; return L.every((x, i) => !i || (up ? x[k] >= L[i - 1][k] : x[k] <= L[i - 1][k])); };
+  /* every one of the three bars that changed at all moved there through many values, and at least one did */
+  const barsMove = (L) => { const ch = ['w0', 'w1', 'w2'].filter((k) => L.length && L[0][k] !== L[L.length - 1][k]); return ch.length >= 1 && ch.every((k) => between(L, k) >= 5 && oneWay(L, k)); };
   const today = (page) => page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
 
   /* ── a first open ── */
@@ -135,7 +150,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('calories are worked out: 42 × 4 + 68 × 4 + 21 × 9 = 629', await txt(page, '#fuOwnK') === '629', await txt(page, '#fuOwnK'));
     ok('and the other unit is shown beside it', /2,632 kJ/.test(await txt(page, '#fuOwnK2')));
     ok('every field is at the 16px floor, so iOS does not zoom', (await page.$$eval('#fuOwnBody input', (x) => x.map((i) => parseFloat(getComputedStyle(i).fontSize)))).every((n) => n >= 16));
-    await page.click('#fuOwnGo'); await settle(page);
+    await ringFr(page); await page.click('#fuOwnGo'); const own = await ringFrEnd(page);
+    /* THE FIGURE COUNTS UP TO WHAT WAS LOGGED as the sheet goes, frame by
+       frame, rather than being 629 in the frame after the press */
+    ok('the ring\'s figure counts from 0 to 629 as the sheet goes, one way, through many figures', own.length > 10 && own[0].n === 0 && own[own.length - 1].n === 629 && between(own, 'n') >= 5 && oneWay(own, 'n'), { len: own.length, first: own[0], last: own[own.length - 1], mid: between(own, 'n') });
     let s = await store(page), td = await today(page);
     const e0 = s.log[td] && s.log[td].e[0];
     ok('it lands on today\'s lunch with the grams typed', e0 && e0.m === 'l' && e0.fd.per.p === 42 && e0.fd.per.c === 68 && e0.fd.per.f === 21 && e0.fd.n === 'Post-gym burrito', e0);
@@ -791,6 +809,42 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('the base is worked out from Lift\'s bodyweight: 10 × 80 + 6.25 × 180 − 150 + 5 = 1,780 × 1.375', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,448');
     ok('the extra goes to carbs: 200 kcal is 50 g on top of 299', /\/ 349 g/.test(await txt(page, '#fuMac [data-m="c"] .fu-mv')), await txt(page, '#fuMac [data-m="c"] .fu-mv'));
+    {
+      /* A STALE RECORD IS CHECKED OUT LOUD, AND WHAT COMES BACK MOVES. On
+         every return to the app the record could be hours old, and for the
+         second the pull took Today said "Nothing from Lift today" as if it
+         were final, then the ring, the training line and the carbs changed
+         in one frame. Every frame is read across a slow answer */
+      const slow = async (r) => { await new Promise((z) => setTimeout(z, 1200)); return viaWorker(r); };
+      await page.route(WORKER + '/v1/fuel/**', slow);
+      /* something eaten, or a longer goal moves no arc and no bar */
+      await page.evaluate(() => { S.lift.at = Date.now() - 3 * 3600e3; delete S.lift.days[tk()]; fuDayW(tk()).e.push({ id: 'lf1', m: 'l', fd: { n: 'Rice', per: { g: 0, p: 20, c: 150, f: 10 }, sv: [{ n: '1 serving', m: 1 }] }, sn: '1 serving', sm: 1, q: 1 }); fuSave(); fuRender(); });
+      await ringRest(page);
+      /* the press first, then the reading: what was drawn before it is not what it answers */
+      await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); window.__lf = []; (function f() { if (!window.__lf) return; const s = document.querySelector('#fuExercise small'), b = document.querySelector('#fuSum .fu-mid b'), a = document.querySelector('#fuSum .fu-arc'), w = [...document.querySelectorAll('#fuMac .fu-trk i')].map((i) => Math.round(parseFloat(i.style.width) * 10) / 10);
+        window.__lf.push({ busy: fuLiftBusy, ex: s ? s.textContent : '', spin: !!(s && s.querySelector('.fu-spin')), ab: !!document.querySelector('#fuToday [aria-busy="true"]'), n: b ? +b.textContent.replace(/[^\d]/g, '') : null, off: a ? Math.round(parseFloat(getComputedStyle(a).strokeDashoffset) * 10) / 10 : null, w0: w[0], w1: w[1], w2: w[2] }); requestAnimationFrame(f); })(); });
+      await page.waitForFunction(() => !fuLiftBusy, null, { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(100); await ringRest(page); await page.waitForTimeout(60);
+      const lf = await page.evaluate(() => { const r = window.__lf; window.__lf = null; return r; });
+      const wait = lf.filter((x) => x.busy), after = lf.slice(lf.findIndex((x) => !x.busy && x.ex && /workout/.test(x.ex)));
+      ok('while a stale Lift record is checked, Exercise says Checking with a spinner, never "Nothing from Lift"', wait.length > 20 && wait.every((x) => /^Checking Lift/.test(x.ex) && x.spin && x.ab) && !lf.some((x) => /Nothing from Lift/.test(x.ex)), { wait: wait.length, first: wait[0], bad: lf.filter((x) => /Nothing/.test(x.ex) || (x.busy && !x.spin)).slice(0, 2) });
+      const end = after[after.length - 1] || {};
+      ok('when the answer lands the checking goes, and the ring\'s figure, its arc and the macro bars move to the new day one way through many values', after.length > 10 && /1 workout · 60 min/.test(end.ex) && !end.spin && !end.ab && between(after, 'n') >= 5 && oneWay(after, 'n') && between(after, 'off') >= 5 && oneWay(after, 'off') && barsMove(after), { len: after.length, first: after[0], end, mid: [between(after, 'n'), between(after, 'off')] });
+      /* a record just pulled is not checked again out loud, and Today is drawn once for an answer that changed nothing */
+      const fresh = await page.evaluate(() => new Promise((res) => { let n = 0, seen = false; const o = window.fuRenderNow; window.fuRenderNow = function () { n++; if (fuLiftBusy) seen = true; return o.apply(this, arguments); };
+        document.dispatchEvent(new Event('visibilitychange')); setTimeout(() => { window.fuRenderNow = o; res({ n, seen, ex: document.querySelector('#fuExercise small').textContent }); }, 2000); }));
+      ok('a record pulled minutes ago is not checked out loud, and coming back draws Today once', fresh.n === 1 && !fresh.seen && /workout/.test(fresh.ex), fresh);
+      /* and from a cold open, the first frame Today is drawn in already says Checking */
+      await page.evaluate(() => { S.lift.at = Date.now() - 3 * 3600e3; delete S.lift.days[tk()]; fuSave(); if (window.fuSaveT) fuSaveNow(); });
+      const p2 = await c.newPage();
+      p2.on('pageerror', (e) => errors.push(String(e)));
+      await p2.route(WORKER + '/v1/fuel/**', slow);
+      await p2.addInitScript(() => { window.__bf = []; (function f() { const s = document.querySelector('#fuExercise small'); if (s) window.__bf.push(s.textContent); if (window.__bf.length < 200) requestAnimationFrame(f); })(); });
+      await p2.goto(URL); await p2.waitForTimeout(2200);
+      const bf = await p2.evaluate(() => window.__bf);
+      ok('on a cold open with a stale record the first frame of Today says Checking Lift, then the session, and never Nothing', bf.length > 5 && /^Checking Lift/.test(bf[0]) && /workout/.test(bf[bf.length - 1]) && !bf.some((x) => /Nothing/.test(x)), { first: bf[0], last: bf[bf.length - 1], nothing: bf.filter((x) => /Nothing/.test(x)).length });
+      await p2.close();
+      await page.unroute(WORKER + '/v1/fuel/**', slow);
+    }
     await lc.close(); await c.close();
   }
 
@@ -1090,6 +1144,49 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450);
       }
     }
+    {
+      /* A MESSAGE OVER A PAGE COVERS NONE OF ITS CONTROLS. On a page sheet
+         it went to the top of the screen, which is the page's own header: a
+         long name put Undo over the X, and pressing X to close took back the
+         food just logged. Each control in the header has to be the thing
+         under its own centre, no row is covered, and a press on the X closes
+         the page with the food kept. Pressed by position, so a message in
+         the way takes the press as a finger's would */
+      await page.evaluate(() => { fuCloseAll(); document.getElementById('fuToast').classList.remove('is-up'); const fd = fuBaseFood(BASE[0]); fd.n = 'Woolworths chicken breast fillets, skin off'; S.recent = [fd].concat(BASE.slice(1, 4).map(fuBaseFood)); fuSave(); }); await page.waitForTimeout(450);
+      const n0 = await nOf(page, 'b');
+      await page.click('[data-meal="b"] .fu-add'); await page.waitForTimeout(450);
+      await page.click('#fuRecent .fu-qadd >> nth=0'); await page.waitForTimeout(350);
+      const hd = await page.evaluate(() => { const T = document.getElementById('fuToast'), t = T.getBoundingClientRect();
+        return { up: T.classList.contains('is-up'), t: [t.left, t.top, t.right, t.bottom].map(Math.round), ctl: [...document.querySelectorAll('#fuAdd .fu-sh-hd button')].map((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && b.contains(e)); }),
+          rows: [...document.querySelectorAll('#fuAddBody .fu-frw, #fuAddBody .fu-row, #fuAddBody input')].filter((r) => { const b = r.getBoundingClientRect(); return b.height && b.top < t.bottom && b.bottom > t.top; }).length }; });
+      const xb = await page.$eval('#fuAdd .fu-x', (x) => { const r = x.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      await page.mouse.click(xb[0], xb[1]); await page.waitForTimeout(450);
+      const n1 = await nOf(page, 'b'), still = await page.locator('#fuAdd').count();
+      ok('a message over a page covers none of its header controls and none of its rows, and the X closes the page with the food kept', hd.up && hd.ctl.length >= 1 && hd.ctl.every(Boolean) && hd.rows === 0 && n1 === n0 + 1 && still === 0, { hd, n0, n1, still });
+      /* a build where the press missed the X has to fail by name, not time out on the next press */
+      if (still) { await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(450); }
+      /* AND IT GOES WHERE THE SCREEN NOW IS. A message from inside the page
+         stayed at the top of Today once the page had gone, 600 px from the
+         next press; and one from Today stayed on the rows of a page opened
+         over it */
+      const onClose = await page.evaluate(() => { const T = document.getElementById('fuToast'), d = document.querySelector('.fu-dock').getBoundingClientRect(), t = T.getBoundingClientRect(); return { up: T.classList.contains('is-up'), top: T.classList.contains('is-top'), clear: t.bottom <= d.top + 1, low: t.top > innerHeight / 2 }; });
+      await page.click('#fuWater .fu-chip >> nth=0'); await page.waitForTimeout(350);
+      const onToday = await page.evaluate(() => { const T = document.getElementById('fuToast'), t = T.getBoundingClientRect(); return { msg: T.textContent, top: T.classList.contains('is-top'), low: t.top > innerHeight / 2 }; });
+      await page.click('[data-meal="d"] .fu-add'); await page.waitForTimeout(450);
+      const onOpen = await page.evaluate(() => { const T = document.getElementById('fuToast'), t = T.getBoundingClientRect(); return { up: T.classList.contains('is-up'), hd: T.classList.contains('is-hd'), rows: [...document.querySelectorAll('#fuAddBody .fu-frw, #fuAddBody .fu-row, #fuAddBody input')].filter((r) => { const b = r.getBoundingClientRect(); return b.height && b.top < t.bottom && b.bottom > t.top; }).length }; });
+      ok('a message goes where the screen is: down to the foot of Today when the page closes and for a press there, into the header of a page that opens over it', onClose.up && !onClose.top && onClose.clear && onClose.low && /water/.test(onToday.msg) && !onToday.top && onToday.low && onOpen.up && onOpen.hd && onOpen.rows === 0, { onClose, onToday, onOpen });
+      /* THE RING WAITS UNDER A SHEET AND MOVES AS IT GOES. Today is drawn
+         again under the sheet on every press, and the ring was born at its
+         new length there, so the change happened where nobody could see it */
+      await page.evaluate(() => document.getElementById('fuToast').classList.remove('is-up'));
+      const r0 = await page.$eval('#fuSum .fu-mid b', (b) => b.textContent);
+      await page.click('#fuRecent .fu-qadd >> nth=1'); await page.waitForTimeout(700);
+      const held = await page.$eval('#fuSum .fu-mid b', (b) => b.textContent);
+      await ringFr(page); await page.keyboard.press('Escape'); const rf = await ringFrEnd(page);
+      const want = await page.evaluate(() => { const t = fuDayTot(tk()), g = fuTarget(tk()); return { n: Math.round(g.k - t.k) }; });
+      ok('under a sheet the ring holds what it showed, and as the sheet goes the figure, the arc and the macro bars each move there one way through many values', held === r0 && rf.length > 10 && rf[rf.length - 1].n === want.n && between(rf, 'n') >= 5 && oneWay(rf, 'n') && between(rf, 'off') >= 5 && oneWay(rf, 'off') && barsMove(rf), { r0, held, len: rf.length, first: rf[0], last: rf[rf.length - 1], want, mid: [between(rf, 'n'), between(rf, 'off')] });
+      await page.evaluate(() => { const d = fuDayW(tk()); d.e.pop(); fuSave(); fuRender(); document.getElementById('fuToast').classList.remove('is-up'); }); await ringRest(page);
+    }
     /* the Calendar is the days alone: no Review stop beside them */
     await page.click('.fu-bar [data-v="cal"]'); await settle(page);
     ok('the Calendar is just the month: no Days / Review switch and no review table', await page.locator('#fuCalMode').count() === 0 && await page.locator('#fuRevTable').count() === 0 && await page.locator('#fuGrid').count() === 1);
@@ -1360,6 +1457,24 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuCelGo'); await page.waitForTimeout(400);
     const tier = await page.evaluate(() => document.getElementById('fuStreak').dataset.tier);
     ok('at 120 it is the 100-day card, Mythic, and the streak card wears the mythic light', c2 && c2.n === '100' && c2.r === 'Mythic' && tier === '4', { c2, tier });
+    {
+      /* THE RIM CARRIES ON THROUGH A RENDER. Today is drawn again on every
+         press and the card with it, and a new card's light began again from
+         its first frame: the 100-day rim snapped back to its start angle on
+         every log. Each animation's place in its cycle is read just before a
+         render and two frames after it, on the NEW card, and has to have
+         moved on by the time between, not started again */
+      await page.waitForTimeout(1200);
+      const ph = await page.evaluate(() => new Promise((res) => {
+        const read = () => { const c = document.getElementById('fuStreak'), o = {}; c.getAnimations({ subtree: true }).forEach((a) => { const t = a.effect.getComputedTiming(); o[a.animationName] = [((t.currentIteration || 0) + (t.progress || 0)) * t.duration, t.duration]; }); return o; };
+        const old = document.getElementById('fuStreak'), b = read(), t0 = performance.now();
+        fuRender();
+        requestAnimationFrame(() => requestAnimationFrame(() => { const a = read(), dt = performance.now() - t0, off = {};
+          Object.keys(b).forEach((k) => { if (!a[k]) { off[k] = 'gone'; return; } const d = b[k][1], want = (b[k][0] + dt) % d, got = a[k][0] % d; off[k] = Math.round(Math.min(Math.abs(got - want), d - Math.abs(got - want))); });
+          res({ fresh: document.getElementById('fuStreak') !== old, names: Object.keys(b), off }); }));
+      }));
+      ok('a rebuilt mythic card carries its rim, glow and shimmer on from where the last one was, not from the start', ph.fresh && ph.names.length >= 3 && ph.names.every((k) => typeof ph.off[k] === 'number' && ph.off[k] < 120), ph);
+    }
     const marks = await page.evaluate(() => [14, 15, 44, 60, 99, 100, 349, 365, 401].map((n) => fuStreakMark(n) + ':' + ((fuRarity(fuStreakMark(n)) || {}).n || '')).join());
     /* ONE CARD ON YOUR PAGE: the profile sheet lists what you earned and the
        one pressed is what friends see; a mark not earned falls to the highest */
@@ -1396,6 +1511,30 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const yr = await page.evaluate(() => { const bits = frYearBits(), back = frYearDays(bits, Date.now()), want = Object.keys(S.log).filter((k) => fuLogged(k) && k >= ymd(addDays(today(), -370))).sort(); return { len: bits.length, same: JSON.stringify(Object.keys(back).sort()) === JSON.stringify(want), n: want.length, el: (function () { const me = frMe(); me.yv = 'y'; return frYearEl(me); })().querySelectorAll('.fr-yrm i.on').length }; });
     ok('a year of tracked days goes as 64 characters, comes back as the same days, and the grid lights each one', yr.len <= 72 && yr.same && yr.n === 120 && yr.el === 120, yr);
     ok('the marks run every 15 days to 75, then 100, every 50, a year, and the rarities climb with them, a mythic colourway each hundred days', marks === '0:,15:Common,30:Uncommon,60:Epic,75:Legendary,100:Mythic,300:Mythic · Solar,365:Mythic · Solar,400:Mythic · Cosmic', marks);
+    await c.close();
+  }
+
+  /* ── THE STREAK CARD IS DECIDED WITH THE PAINT. It came up on a blind
+     500 ms timer: Today was drawn, readable and pressable, and then the
+     card came over it, or over the Calendar if that tab had been pressed
+     in the half second. Every frame from the first is read: the first one
+     with Today in it already holds the card. And asked with another tab
+     up it does nothing, so it can never land on one */
+  {
+    console.log('\n  streak card, from the first frame');
+    const c = await browser.newContext(PHONE), log = {}, d0 = new Date();
+    for (let i = 0; i < 31; i++) { const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - i), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); log[k] = { e: [{ id: 'k' + i, m: 'b', fd: { n: 'Oats', per: { g: 100, p: 13, c: 60, f: 7 }, sv: [{ n: '100 g', m: 1 }] }, sn: '100 g', sm: 1, q: 1, t: 1 }], w: [] }; }
+    await c.addInitScript(`(() => { localStorage.setItem('fuel2.asked.v1', '1'); if (!localStorage.getItem('fuel2.cel.v1')) localStorage.setItem('fuel2.cel.v1', '0'); if (!localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 }, log }))}); })()`);
+    await c.addInitScript(() => { window.__cf = []; (function f() { const t = document.querySelector('#fuToday'); window.__cf.push({ kids: t ? t.children.length : 0, cel: !!document.querySelector('.fu-cel') }); if (window.__cf.length < 400) requestAnimationFrame(f); })(); });
+    await c.route(WORKER + '/**', viaWorker);
+    const page = await c.newPage();
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(URL); await page.waitForTimeout(900);
+    const cf = await page.evaluate(() => window.__cf), first = cf.findIndex((x) => x.kids > 0);
+    ok('the streak card is there in the first frame Today is drawn in, not half a second after it', first >= 0 && cf[first].cel && cf.slice(first).every((x) => x.cel), { first, at: cf[first], late: cf.slice(first).filter((x) => !x.cel).length });
+    await page.click('#fuCelGo'); await page.waitForTimeout(400);
+    const away = await page.evaluate(() => { localStorage.setItem('fuel2.cel.v1', '0'); fuGo('cal'); fuCelebrateCheck(); const n = document.querySelectorAll('.fu-cel').length; fuGo('today'); return { cal: n, today: document.querySelectorAll('.fu-cel').length }; });
+    ok('asked with the Calendar up it does nothing, and comes up on the next Today instead', away.cal === 0 && away.today === 1, away);
     await c.close();
   }
 
@@ -1449,6 +1588,28 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a plain colour is one press, and its name shows', await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === 'black' && (await txt(page, '#fuAccName')) === 'Black' && await page.locator('#fuNeu [aria-checked="true"]').getAttribute('data-v') === 'black');
     await page.click('#fuNeu [data-v="cream"]'); await settle(page);
     ok('Cream takes it off', (await logOf()) === cream && await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === null);
+    {
+      /* THE CHROME WEARS THE FACE YOU CHOSE: theme-color was the light grey
+         whatever you picked, and the Home Screen status bar was translucent
+         on both faces, which draws the clock white over the light page.
+         Read on a press of Dark, across a reload, and under Auto as the
+         phone changes */
+      const chrome = () => page.evaluate(() => ({ mode: document.documentElement.getAttribute('data-mode'), tc: document.querySelector('meta[name="theme-color"]').getAttribute('content'), sb: [...document.querySelectorAll('meta[name="apple-mobile-web-app-status-bar-style"]')].map((m) => m.getAttribute('content')).join() }));
+      const light = await chrome();
+      await page.click('.fu-sheet .fu-seg button[data-v="dark"]'); await settle(page);
+      const dark = await chrome();
+      await page.reload(); await page.waitForTimeout(500);
+      const reload = await chrome();
+      await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowLook'); await settle(page);
+      await page.emulateMedia({ colorScheme: 'light' });
+      await page.click('.fu-sheet .fu-seg button[data-v="auto"]'); await settle(page);
+      const autoL = await chrome();
+      await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(200);
+      const autoD = await chrome();
+      await page.click('.fu-sheet .fu-seg button[data-v="light"]'); await settle(page); await page.emulateMedia({ colorScheme: 'light' });
+      ok('theme-color and the status bar follow the face: on a press, before anything paints after a reload, and under Auto as the phone changes', light.mode === 'light' && light.tc === '#f2f2f7' && light.sb === 'default' && dark.mode === 'dark' && dark.tc === '#000000' && reload.tc === '#000000' && reload.sb === 'black-translucent' && autoL.mode === 'light' && autoL.tc === '#f2f2f7' && autoD.mode === 'dark' && autoD.tc === '#000000', { light, dark, reload, autoL, autoD });
+      await page.keyboard.press('Escape'); await settle(page);
+    }
     ok('nothing threw', errors.length === 0, errors);
     await c.close();
   }
