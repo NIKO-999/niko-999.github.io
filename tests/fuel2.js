@@ -2234,19 +2234,21 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const wv = () => web.page.evaluate(() => {
       const t = document.getElementById('fuWaterTab'), fl = t && t.querySelector('.fu-wfill'), fi = fl && fl.querySelector('i');
       return { on: (document.querySelector('.fu-atab.is-on') || {}).id, fig: t && t.querySelector('.fu-fig').textContent, fill: fi ? Math.round(fi.getBoundingClientRect().width / fl.getBoundingClientRect().width * 100) : -1,
-        bumps: t ? [...t.querySelectorAll('.fu-wbumps .fu-chip')].map((x) => x.textContent).join('|') : '', rows: t ? t.querySelectorAll('.fu-row').length : -1, w: fuDayOf(tk()).w.join(),
+        bumps: t ? [...t.querySelectorAll('.fu-wtiles button')].map((x) => x.textContent).join('|') : '', pc: t && t.querySelector('.fu-wpc').textContent, rows: t ? t.querySelectorAll('.fu-row').length : -1, w: fuDayOf(tk()).w.join(),
         tiles: getComputedStyle(document.querySelector('#fuAddBody .fu-tiles')).display, today: document.querySelector('#fuWater .fu-big').textContent };
     });
     const w1 = await wv();
     ok('Water is the day\'s figure against the goal, a fill in proportion, the bottles you carry and the day\'s list, with no tiles over it',
-      w1.on === 'fuTabW' && w1.fig === '0.9 L of 3 L' && Math.abs(w1.fill - 28) <= 1 && w1.bumps === '+600 ml|+1.5 L' && w1.rows === 2 && w1.tiles === 'none', w1);
+      w1.on === 'fuTabW' && w1.fig === '0.9 L of 3 L' && Math.abs(w1.fill - 28) <= 1 && w1.bumps === '+600 ml|+1.5 L|Custom' && w1.pc === '28%' && w1.rows === 2 && w1.tiles === 'none', w1);
     /* pressed only if it is there: a missing bottle fails the check below rather than hanging the file */
-    { const ch = await web.page.$$('#fuWaterTab .fu-wbumps .fu-chip'); if (ch[1]) await ch[1].click(); await web.page.waitForTimeout(300); }
+    { const ch = await web.page.$$('#fuWaterTab .fu-wbump'); if (ch[1]) await ch[1].click(); await web.page.waitForTimeout(300); }
     const w2 = await wv();
     ok('a bottle logs it there and then, and the tab, Today\'s card and the record all say so', w2.w === '600,250,1500' && w2.fig === '2.4 L of 3 L' && Math.abs(w2.fill - 78) <= 1 && w2.rows === 3 && /^2\.4 L/.test(w2.today), w2);
     if (await web.page.isVisible('#fuToast button')) await web.page.click('#fuToast button'); await web.page.waitForTimeout(300);
     const w3 = await wv();
     ok('and Undo takes it back off, from the tab as well', w3.w === '600,250' && w3.fig === '0.9 L of 3 L' && w3.rows === 2, w3);
+    ok('the amount box waits behind Custom', !(await web.page.isVisible('#fuWaterTab input')));
+    await web.page.click('#fuWaterTab .is-cu'); await web.page.waitForTimeout(200);
     await web.page.fill('#fuWaterTab input', '0.4'); await web.page.click('#fuWaterTab .fu-btn'); await web.page.waitForTimeout(300);
     await web.page.click('#fuWaterTab .fu-row .fu-plus >> nth=0'); await web.page.waitForTimeout(300);
     const w4 = await wv();
@@ -2556,7 +2558,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     });
     await settle(page);
     const tabOf = (t) => page.evaluate((t) => {
-      const r = (n) => n.getBoundingClientRect(), tl = [...document.querySelectorAll('#fuAddBody .fu-tiles button')], cap = document.querySelector('#fuRes .fu-cap'), row = document.querySelector('#fuRes .fu-list > *'), q = document.getElementById('fuQ');
+      const r = (n) => n.getBoundingClientRect(), tl = [...document.querySelectorAll('#fuAddBody .fu-tiles:not(.fu-wtiles) button')], cap = document.querySelector('#fuRes .fu-cap'), row = document.querySelector('#fuRes .fu-list > *'), q = document.getElementById('fuQ');
       const ids = [...document.querySelectorAll('[id]')].map((x) => x.id);
       return { t, words: tl.map((b) => b.textContent).join('|'), ids: tl.map((b) => b.id).join('|'), dup: ids.filter((x, i) => ids.indexOf(x) !== i), box: tl.map((b) => [r(b).left, r(b).top, r(b).width].map(Math.round).join()).join('|'),
         cap: cap && cap.textContent, capSz: cap && parseFloat(getComputedStyle(cap).fontSize), capAbove: !!(cap && row && r(cap).bottom <= r(row).top + 1), ph: q.placeholder, on: (document.querySelector('.fu-atab.is-on') || {}).textContent,
@@ -2564,7 +2566,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     }, t);
     const T = {};
     for (const t of ['M', 'R', 'W', 'H']) { await page.click('#fuTab' + t); await page.waitForTimeout(250); T[t] = await tabOf(t); }
-    ok('each tab has its own tiles: History scan, copy meal, photo, quick add; My Meals create and copy previous; My Recipes create; Water none, it is the logging',
+    ok('each tab has its own tiles: History scan, copy meal, photo, quick add; My Meals create and copy previous; My Recipes create; Water none of these, its own bottle tiles are the logging',
       T.H.words === 'Barcode scan|Copy meal|Photo|Quick add' && T.M.words === 'Create meal|Copy previous meal' && T.R.words === 'Create recipe' && T.W.words === '', [T.H.words, T.M.words, T.R.words, T.W.words]);
     ok('a tile keeps its id where its action appears, the new ones have their own, and no id is on the page twice',
       T.H.ids === 'fuAddScan|fuAddCopy|fuAddPhoto|fuAddOwn' && T.M.ids === 'fuAddMealNew|fuAddCopy' && T.R.ids === 'fuRecipeNew' && ['H', 'M', 'R', 'W'].every((t) => !T[t].dup.length), [T.H.ids, T.M.ids, T.R.ids, T.H.dup, T.W.dup]);
@@ -2727,10 +2729,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* the week first, under the day's name, as MyFitnessPal's row of seven is */
     const wk = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); const h = document.querySelector('#fuToday .fu-dayhd').getBoundingClientRect(); return { hd: h.bottom, st: r('fuStreak').top, stB: r('fuStreak').bottom, sum: r('fuSum').top }; });
     ok('the week sits under the day\'s name and above what is left today', wk.hd <= wk.st && wk.stB <= wk.sum, wk);
-    /* Complete diary closes the meals and opens the day whole */
+    /* Complete day closes the meals and opens the day whole */
     const cd = await page.evaluate(() => { const b = document.getElementById('fuFullDiary'), cards = [...document.querySelectorAll('#fuToday .fu-meal')], last = cards[cards.length - 1].getBoundingClientRect(), r = b.getBoundingClientRect(), t = document.getElementById('fuToday').getBoundingClientRect();
       return { text: b.textContent, below: r.top >= last.bottom, mid: Math.abs((r.left + r.right) / 2 - (t.left + t.right) / 2) < 2, h: r.height, next: (b.nextElementSibling || {}).className || '', ink: getComputedStyle(b).color === getComputedStyle(document.getElementById('fuViewDiary')).color }; });
-    ok('Complete diary is under the last meal card, centred, in View diary\'s ink, before the water and training', cd.text === 'Complete diary' && cd.below && cd.mid && cd.h >= 44 && /fu-fold/.test(cd.next) && cd.ink, cd);
+    ok('Complete day is under the last meal card, centred, in View diary\'s ink, before the water and training', cd.text === 'Complete day' && cd.below && cd.mid && cd.h >= 44 && /fu-fold/.test(cd.next) && cd.ink, cd);
     await page.click('#fuFullDiary'); await settle(page);
     const dl = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), focus: ((document.querySelector('#fuMealList .is-focus') || {}).textContent || '') }));
     ok('and it opens the day\'s diary on the first meal with food, as View diary does', dl.top === 'fuMealList' && /Lunch/.test(dl.focus) && /Rump/.test(dl.focus), dl);

@@ -475,6 +475,19 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-wfill i { display: block; height: 100%; border-radius: 4px; background: var(--mw); }
 .fu-wbumps { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
 .fu-wbumps .fu-chip { min-height: 40px; padding: 0 18px; font-size: 15px; border-radius: 20px; }
+/* THE WATER TAB IS THE ADD PAGE'S OWN TILES: a bottle a tile in the
+   water's blue, and Custom in the ink, which opens the amount box. The
+   figure leads on the left with how far through the day on the right,
+   over the bar, so the tab reads as the same page as History. */
+.fu-whd { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 2px 10px; }
+.fu-whd .fu-fig { margin: 0; font-size: 28px; font-weight: 800; }
+.fu-whd .fu-fig small { font-size: 14px; }
+.fu-whd .fu-wpc { font-size: 14px; font-weight: 700; color: var(--mw); }
+.fu-wtiles { margin-top: 14px; }
+.fu-wtiles button { min-height: 84px; font-size: 13px; }
+.fu-wtiles .fu-ic { width: 24px; height: 24px; color: var(--mw); }
+.fu-wtiles button.is-cu .fu-ic { color: var(--ink); }
+.fu-wtod { font-size: 17px; font-weight: 700; margin: 20px 2px 0; }
 /* ── the add page's tabs and its meal ── */
 .fu-atabs { display: flex; gap: 18px; margin: 10px 2px 0; overflow-x: auto; scrollbar-width: none; }
 .fu-atabs::-webkit-scrollbar { display: none; }
@@ -1181,6 +1194,8 @@ var IC = {
   mark: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg>',
   copy: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
   pen: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>',
+  bottle: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M10 2.5h4M10.5 2.5v3l-2.2 2.6A2 2 0 0 0 8 9.4V20a1.5 1.5 0 0 0 1.5 1.5h5A1.5 1.5 0 0 0 16 20V9.4a2 2 0 0 0-.3-1.3l-2.2-2.6v-3"/></svg>',
+  jug: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M9.5 1.8h5M10 1.8v2.4L7.6 7A2.4 2.4 0 0 0 7 8.6V20.5A1.7 1.7 0 0 0 8.7 22.2h6.6a1.7 1.7 0 0 0 1.7-1.7V8.6A2.4 2.4 0 0 0 16.4 7L14 4.2V1.8M7 12h10"/></svg>',
   flame: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 3c1 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1.2-3.4 2.3-4.6.2 1.6 1 2.4 2 2.4C11.6 8 10.8 5.8 12 3z"/></svg>',
   bell: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
   label: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7.5h8M8 11h8M8 14h5M8 17h6"/></svg>',
@@ -2192,7 +2207,7 @@ function fuRenderToday() {
   /* COMPLETE DIARY CLOSES THE MEALS, as it does in MyFitnessPal: the same
      day whole that View diary opens, at the place you arrive at having
      read all four cards, so the end of the list is not a dead end */
-  var full = el('<button type="button" class="fu-diary fu-fulld" id="fuFullDiary">Complete diary</button>');
+  var full = el('<button type="button" class="fu-diary fu-fulld" id="fuFullDiary">Complete day</button>');
   full.addEventListener('click', diary);
   root.appendChild(full);
 
@@ -2653,7 +2668,8 @@ function fuWaterBody(k, o) {
     var g = o.glide && o.glide(), h0 = g ? g.getBoundingClientRect().height : 0;
     var w = fuDayOf(k).w, ml = fuWaterOf(k), gl = S.wa.goal;
     head.textContent = '';
-    head.appendChild(el('<div class="fu-fig fu-num" style="text-align:center;margin:4px 0 10px">' + esc(fuW(ml)) + ' <small>of ' + esc(fuW(gl)) + '</small></div>'));
+    var fig = '<div class="fu-fig fu-num"' + (o.bumps ? '' : ' style="text-align:center;margin:4px 0 10px"') + '>' + esc(fuW(ml)) + ' <small>of ' + esc(fuW(gl)) + '</small></div>';
+    head.appendChild(o.bumps ? el('<div class="fu-whd">' + fig + '<span class="fu-wpc fu-num">' + (gl > 0 ? Math.round(ml / gl * 100) : 0) + '%</span></div>') : el(fig));
     /* the fill: how much of the day's goal, the card's own blue */
     var fl = el('<div class="fu-wfill" aria-hidden="true"><i></i></div>');
     $('i', fl).style.width = (gl > 0 ? Math.min(100, ml / gl * 100) : 0).toFixed(1) + '%';
@@ -2673,17 +2689,27 @@ function fuWaterBody(k, o) {
     list.appendChild(l);
     if (g) fuGlide(g, h0);
   }
+  var row = el('<div style="display:flex;gap:10px;margin:14px 0">' + '<input class="fu-in fu-num" type="text" inputmode="decimal" autocomplete="off" aria-label="Amount"><button type="button" class="fu-btn is-log" style="width:auto;padding:0 22px">Add</button></div>');
+  var inp = $('input', row), add = $('button', row);
   if (o.bumps) {
-    var bp = el('<div class="fu-wbumps"></div>');
+    var bp = el('<div class="fu-tiles fu-tiles3 fu-wtiles"></div>');
     S.wa.adds.forEach(function (ml) {
-      var c = el('<button type="button" class="fu-chip fu-num"></button>'); c.textContent = fuWaterBump(ml);
+      var c = el('<button type="button" class="fu-wbump">' + (ml >= 1000 ? IC.jug : IC.bottle) + '<span class="fu-num"></span></button>');
+      $('span', c).textContent = fuWaterBump(ml);
       c.addEventListener('click', function () { fuWaterAdd(k, ml, function () { if (b.isConnected) paint(); }); });
       bp.appendChild(c);
     });
+    /* Custom opens the box under the tiles rather than a sheet over them:
+       the amount is typed where the list it lands on can be seen */
+    var cu = el('<button type="button" class="is-cu" aria-expanded="false">' + IC.pen + '<span>Custom</span></button>');
+    cu.addEventListener('click', function () {
+      var on = row.hidden; row.hidden = !on; cu.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) inp.focus();
+    });
+    bp.appendChild(cu);
     b.appendChild(bp);
+    row.hidden = true;
   }
-  var row = el('<div style="display:flex;gap:10px;margin:14px 0">' + '<input class="fu-in fu-num" type="text" inputmode="decimal" autocomplete="off" aria-label="Amount"><button type="button" class="fu-btn is-log" style="width:auto;padding:0 22px">Add</button></div>');
-  var inp = $('input', row), add = $('button', row);
   inp.placeholder = 'Amount in ' + fuWU();
   /* a press on Add leaves the caret in the box, as it does on iOS, so the
      next amount is typed without tapping for the box again */
@@ -2695,7 +2721,9 @@ function fuWaterBody(k, o) {
     inp.value = '';
   });
   /* the box over the list, so it stays where it is as the list grows */
-  b.appendChild(row); b.appendChild(list);
+  b.appendChild(row);
+  if (o.bumps) b.appendChild(el('<h3 class="fu-wtod">' + (k === tk() ? 'Today' : 'This day') + '</h3>'));
+  b.appendChild(list);
   paint();
   return { el: b, paint: paint };
 }
