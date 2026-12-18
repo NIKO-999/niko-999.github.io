@@ -3962,7 +3962,7 @@ function lfClean(o) {
   if (o.sex === 'f' || o.sex === 'm') d.sex = o.sex;
   /* the cycle question has been asked on this phone */
   if (o.cyAsk) d.cyAsk = 1;
-  if (o.cyQ) d.cyQ = 1;
+  if (o.cyQ) d.cyQ = o.cyQ === 2 ? 2 : 1;
   /* SINGLE SIDE, per exercise, only where it was set by hand: anything else follows the name */
   if (o.uni && typeof o.uni === 'object') { var un = {}; Object.keys(o.uni).slice(0, 500).forEach(function (k) { if (typeof k === 'string' && k.length < 40) un[k] = o.uni[k] ? 1 : 0; }); if (Object.keys(un).length) d.uni = un; }
   if (typeof o.ak === 'string' && /^[a-z]{2,10}$/.test(o.ak)) d.ak = o.ak;
@@ -10286,7 +10286,7 @@ var LF_FEM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 var LF_MAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="5.2"/><path d="M13.8 10.2 20 4M14.5 4H20v5.5"/></svg>';
 var LF_DROP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6c-.3 0-.6.2-.8.5C9.5 5.8 5.6 11 5.6 14.6a6.4 6.4 0 0 0 12.8 0C18.4 11 14.5 5.8 12.8 3.1c-.2-.3-.5-.5-.8-.5z"/></svg>';
 function lfCyAsk() {
-  S.cyQ = 1; S.cyAsk = 1; lfSave();
+  S.cyQ = 2; S.cyAsk = 1; lfSave();
   var o = el('<div class="lf-gq" role="dialog" aria-modal="true" aria-labelledby="lfGqT"><div class="lf-gq-c" tabindex="-1"><h2 id="lfGqT">Are you male or female?</h2><p>Lift has features made for women. You can change this any time in Settings.</p>'
     + '<div class="lf-gq-r"><button type="button" class="lf-gq-b is-f" data-s="f">' + LF_FEM + '<span>Female</span>' + IC.right + '</button><button type="button" class="lf-gq-b is-m" data-s="m">' + LF_MAL + '<span>Male</span>' + IC.right + '</button></div>'
     + '<button type="button" class="lf-gq-b is-s" data-s="">Skip</button></div></div>');
@@ -10359,7 +10359,8 @@ function lfCyAskOn() {
 }
 /* asked a moment after the first paint, never over a workout, a sheet, the update screen or a first-open setup */
 function lfCyAskSoon(n) {
-  if (S.cyQ || window.__lfNoCyAsk || !(S.tour || S.setup || S.wo.length)) return;
+  /* cyQ 2 is this version of the question: a phone that answered the first card version (cyQ 1) is asked once more, in the new look. */
+  if (S.cyQ === 2 || window.__lfNoCyAsk || !(S.tour || S.setup || S.wo.length)) return;
   if (act || stack.length || document.querySelector('.lf-cv, #lfForce, .lf-ul, .lf-gol, .lf-gq')) { if ((n || 0) < 6) setTimeout(function () { lfCyAskSoon((n || 0) + 1); }, 4000); return; }
   lfCyAsk();
 }
