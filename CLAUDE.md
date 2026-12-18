@@ -82,8 +82,8 @@ Single-file apps that share a design system:
   and the same in the worker, held equal by the suite. Turning off deletes
   everything server-side, your name on others' lists included. The
   consent card says what leaves, who sees it, 13+, and links the terms
-  and policy. `FU_MAIL` is the one support address, a placeholder until
-  chosen.
+  and policy. `FU_MAIL` is the one support address,
+  fuel2support@gmail.com.
 - `shell.css` + `shell.js` at the root — the shared shell they all
   consume. A rule that only two of them need belongs in the two, not
   in the file every one of them loads.

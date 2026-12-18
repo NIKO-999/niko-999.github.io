@@ -89,8 +89,7 @@ written or add anybody again:
     npx wrangler kv key put --binding SCHED --remote "fuelban:<their code>" 1
 
 To lift that, `kv key delete` the same key. Email reports arrive at the
-support address the app and the privacy page name (`support@fuel2.invalid`
-until a real one is chosen: search and replace that string everywhere).
+support address the app and the privacy page name (`fuel2support@gmail.com`).
 
 The worker has to be redeployed for Report, Block and the authenticated
 reads to work. An app built before them still reads friends' records the
@@ -98,9 +97,9 @@ old way and is refused until it is updated.
 
 ## Before you press Add for Review
 
-1. **Support email.** `support@fuel2.invalid` is a placeholder. Make a real
-   address, then replace that exact string everywhere it appears:
-   `grep -rl support@fuel2.invalid fuel2 fuel2-ios worker`.
+1. **Support email.** It is `fuel2support@gmail.com`, set as `FU_MAIL` in
+   `fuel2/index.html` and written out in the privacy page, the terms, the
+   website and the listing. Check that inbox for reports every day.
 2. **Redeploy the worker** (`worker/`). Report, Block, deleting your data and
    the reviewer's demo friend `TRYFUEL2` all live there.
 3. **App Store Connect > App Privacy:** enter the answers in

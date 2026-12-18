@@ -1119,7 +1119,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     {
       /* A WAY TO REACH US in the app itself, the one address the policy and the terms name */
       const mail = await page.evaluate(() => { const a = document.querySelector('#fuMail'); if (!a) return null; const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), h: r.height, t: a.textContent.trim() }; });
-      ok('You carries Contact us, an email to the one support address, at a 44px target', !!mail && /^mailto:support@fuel2\.invalid\b/.test(mail.href) && /Contact us/.test(mail.t) && mail.h >= 44, mail);
+      ok('You carries Contact us, an email to the one support address, at a 44px target', !!mail && /^mailto:fuel2support@gmail\.com\b/.test(mail.href) && /Contact us/.test(mail.t) && mail.h >= 44, mail);
     }
     {
       /* ACKNOWLEDGEMENTS: each licence that asks for a credit gets one, linked out */
@@ -1642,7 +1642,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('a shared meal\'s ••• opens a menu holding Report', (await B.page.$$eval('#frMealMenu button', (x) => x.map((y) => y.textContent))).join() === 'Report');
       await B.page.click('#frMealReport'); await settle(B.page);
       const sh = await B.page.evaluate(() => { const s = document.getElementById('frRepSh'); return s ? { t: s.querySelector('h2').textContent, why: [...s.querySelectorAll('#frRsn button')].map((b) => b.textContent), mail: s.querySelector('#frRepMail').getAttribute('href') } : null; });
-      ok('a shared meal has a Report flag, four reasons and Email us with the code in it', !!sh && sh.t === 'Report Big oats' && sh.why.length === 4 && /^mailto:support@fuel2\.invalid\?/.test(sh.mail) && sh.mail.includes(fa.code), sh);
+      ok('a shared meal has a Report flag, four reasons and Email us with the code in it', !!sh && sh.t === 'Report Big oats' && sh.why.length === 4 && /^mailto:fuel2support@gmail\.com\?/.test(sh.mail) && sh.mail.includes(fa.code), sh);
       await B.page.click('#frRsn [data-r="offensive"]'); await B.page.waitForTimeout(700);
       const rk = [...kv.keys()].filter((k) => k.startsWith('fuelrep:')), rp = rk.length ? JSON.parse(kv.get(rk[0])) : null;
       ok('the report reaches the server with who, the meal as it read, the reason and the reporter', rk.length === 1 && rp.c === fa.code && rp.w === 'm' && rp.m === 'Big oats' && rp.ml && rp.r === 'offensive' && rp.by === fb.code, rp);
