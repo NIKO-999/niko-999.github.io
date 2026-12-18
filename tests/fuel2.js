@@ -317,6 +317,23 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuMfpGo'); await settle(page);
     const i2 = await im();
     ok('importing the same export again replaces it rather than doubling it', i2.mfp === 24 && i2.mine, i2);
+    /* THE OTHER APP'S NAME IS THE FILE'S, NEVER A FOOD'S: an imported meal is
+       Imported · Dinner in your diary, and the one place the mark appears
+       says Fuel is not affiliated with it */
+    const inames = await page.evaluate(() => { const n = []; Object.keys(S.log).forEach((k) => S.log[k].e.forEach((x) => { if (/^mfp:/.test(x.id)) n.push(x.fd.n); })); return n; });
+    await page.evaluate(() => fuCloseAll()); await settle(page);
+    await page.evaluate(() => fuYouSheet('Your data', 'fuYouData', fuYouData)); await settle(page);
+    await page.setInputFiles('#fuMfpF', f); await page.waitForSelector('#fuMfpTm'); await settle(page);
+    const tm = await txt(page, '#fuMfpTm');
+    ok('an imported meal is named Imported, never with the other app\'s mark, and the import says Fuel is not affiliated with it', inames.length === 24 && inames.every((n) => /^Imported · (Breakfast|Lunch|Dinner|Snacks)$/.test(n)) && /^MyFitnessPal is a trademark of MyFitnessPal, Inc\. Fuel is not affiliated with it\.$/.test(tm), { n: inames.slice(0, 4), tm });
+    await c.close();
+  }
+  {
+    /* AN ENTRY IMPORTED BEFORE THE RENAME is repaired on the way in and
+       written back; a food of your own that merely says the name is yours */
+    const { c, page } = await ctx({ v: 1, log: { '2026-01-05': { e: [{ id: 'mfp:2026-01-05:l', m: 'l', fd: { id: 'mfp-2026-01-05-l', n: 'MyFitnessPal · Lunch', per: { g: 0, p: 30, c: 40, f: 10 } }, sn: '1 serving', sm: 1, q: 1 }, { id: 'own1', m: 'd', fd: { id: 'abc', n: 'MyFitnessPal · my note', per: { g: 0, p: 1, c: 1, f: 1 } }, sn: '1 serving', sm: 1, q: 1 }] } } });
+    const rp = await page.evaluate((k) => { const raw = JSON.parse(localStorage.getItem(k)); return { mem: S.log['2026-01-05'].e.map((x) => x.fd.n), disk: raw.log['2026-01-05'].e.map((x) => x.fd.n) }; }, KEY);
+    ok('a diary imported under the other app\'s name reads Imported on open, written back, and only the import is renamed', rp.mem.join('|') === 'Imported · Lunch|MyFitnessPal · my note' && rp.disk.join('|') === rp.mem.join('|'), rp);
     await c.close();
   }
   {
@@ -656,7 +673,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('Australian, New Zealand and 93-barcode products are listed', names.includes('Natural yoghurt') && names.includes('Kiwi muesli bar') && names.includes('Tagless biscuits'), names);
     ok('a product from anywhere else is not, even when the database sends it', !names.includes('Faraway crackers'), names);
     ok('a product sent twice is listed once', names.filter((n) => n === 'Natural yoghurt').length === 1);
+    /* THE RESULTS SAY WHOSE THEY ARE: Open Food Facts' licence asks for the
+       credit, and a brand under a name is then plainly its data, not Fuel's */
+    const cr = await page.evaluate(() => { const a = document.querySelector('#fuOffCredit'), l = document.querySelector('#fuOffList'); return a && { t: a.textContent, href: a.getAttribute('href'), blank: a.target, after: !!l && !!(l.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING), h: a.getBoundingClientRect().height }; });
+    ok('Open Food Facts results are credited under the list, its name and licence, a link out at a 44px target', !!cr && cr.t === 'Data from Open Food Facts (ODbL)' && cr.href === 'https://world.openfoodfacts.org' && cr.blank === '_blank' && cr.after && cr.h >= 44, cr);
     await page.click('#fuOffList .fu-row >> nth=0'); await settle(page);
+    const fsrc = await page.evaluate(() => { const a = document.querySelector('#fuFoodSrc'); return a && { t: a.textContent, href: a.getAttribute('href') }; });
+    ok('and so is the product\'s own page, linking to the product there', !!fsrc && fsrc.t === 'Data from Open Food Facts (ODbL)' && fsrc.href === 'https://world.openfoodfacts.org/product/9300633812348', fsrc);
     ok('a product offers 100 g, 1 g and the packet\'s own serving', JSON.stringify(await page.$$eval('#fuSvs option', (b) => b.map((x) => x.textContent))) === JSON.stringify(['100 g', '1 g', '170 g']));
     ok('a product opens on its packet\'s serving, not on 100 g', await page.$eval('#fuSvs', (x) => x.options[x.selectedIndex].textContent) === '170 g' && await page.inputValue('#fuQty') === '1');
     await page.selectOption('#fuSvs', { label: '170 g' }); await page.fill('#fuQty', '2');
@@ -733,7 +756,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.waitForTimeout(1000); const n1 = await txt(page, '#fuRes .fu-note');
       await page.waitForTimeout(3600); const n2 = await txt(page, '#fuRes .fu-note');
       await page.waitForTimeout(8000); const n3 = await txt(page, '#fuRes .fu-note');
-      ok('a search with no answer says Still searching after four seconds and gives up in words after twelve', n1 === 'Searching…' && n2 === 'Still searching…' && /^Could not reach the food database/.test(n3), { n1, n2, n3 });
+      ok('a search with no answer says Still searching after four seconds and gives up in words after twelve', n1 === 'Searching…' && n2 === 'Still searching…' && /^Could not reach Open Food Facts/.test(n3), { n1, n2, n3 });
       /* and it can be asked again from there: the button that started it
          used to go with it, so Enter in the box was the only way back */
       const tg = await page.evaluate(() => { const g = document.querySelector('#fuRes #fuOffAgain'), n = document.querySelector('#fuRes .fu-note'); return { go: g ? g.textContent : null, after: !!g && !!n && !!(n.compareDocumentPosition(g) & 4) }; });
@@ -841,7 +864,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('while it looks the scanner says Scanning and nothing else', m0 !== '' && m1.busy && m1.msg === '', { m0, m1 });
     }
     await page.waitForTimeout(700);
-    ok('a product not sold in Australia or NZ is refused, and says why', await page.locator('#fuNone').count() === 1 && /No match/.test(await txt(page, '#fuNone h3')) && /not in our food database/.test(await txt(page, '#fuNone')));
+    ok('a product not sold in Australia or NZ is refused, and says why', await page.locator('#fuNone').count() === 1 && /No match/.test(await txt(page, '#fuNone h3')) && /Open Food Facts lists that product as sold outside Australia and New Zealand/.test(await txt(page, '#fuNone')));
     await frames(page); await page.click('#fuNoneOwn'); await settle(page);
     {
       /* Enter macros takes over from No match in place and grows to a page:
@@ -925,7 +948,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       /* only while it is still up: a scanner that went is the failure this names */
       if (st) { await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(800); }
       const again = !!st && /Natural yoghurt/.test(await txt(page, '#fuFoodName'));
-      ok('a lookup with no answer gives up after ten seconds in the scanner itself, the number kept, and Look up tries again', !!st && !st.busy && /^Could not reach the food database/.test(st.msg) && st.val === '9300633812348' && st.sheets === 0 && again, { st, again });
+      ok('a lookup with no answer gives up after ten seconds in the scanner itself, the number kept, and Look up tries again', !!st && !st.busy && /^Could not reach Open Food Facts/.test(st.msg) && st.val === '9300633812348' && st.sheets === 0 && again, { st, again });
     }
     await c.close();
   }
@@ -1101,6 +1124,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       /* A WAY TO REACH US in the app itself, the one address the policy and the terms name */
       const mail = await page.evaluate(() => { const a = document.querySelector('#fuMail'); if (!a) return null; const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), h: r.height, t: a.textContent.trim() }; });
       ok('You carries Contact us, an email to the one support address, at a 44px target', !!mail && /^mailto:support@fuel2\.invalid\b/.test(mail.href) && /Contact us/.test(mail.t) && mail.h >= 44, mail);
+    }
+    {
+      /* ACKNOWLEDGEMENTS: each licence that asks for a credit gets one, linked out */
+      await page.click('#fuRowAck'); await settle(page);
+      const ack = await page.evaluate(() => [...document.querySelectorAll('#fuAck .fu-ackr')].map((a) => ({ b: a.querySelector('b').textContent, s: a.querySelector('span').textContent, href: a.getAttribute('href'), t: a.target, h: Math.round(a.getBoundingClientRect().height) })));
+      const by = (n) => ack.find((a) => a.b === n) || {};
+      ok('You > Acknowledgements credits Open Food Facts (ODbL), the Australian Food Composition Database (FSANZ, CC BY 4.0) and Inter (SIL OFL 1.1), each linked out at a 44px target', ack.length === 3 && /Open Database Licence \(ODbL\)/.test(by('Open Food Facts').s) && by('Open Food Facts').href === 'https://world.openfoodfacts.org' && /Food Standards Australia New Zealand, CC BY 4\.0/.test(by('Australian Food Composition Database').s) && /^https:\/\/www\.foodstandards\.gov\.au\//.test(by('Australian Food Composition Database').href) && /SIL Open Font License 1\.1/.test(by('Inter').s) && by('Inter').href === 'https://niko-999.github.io/arc/fonts/OFL.txt' && ack.every((a) => a.t === '_blank' && a.h >= 44), ack);
+      const ofl = await page.evaluate(() => fetch('/arc/fonts/OFL.txt').then((r) => r.ok ? r.text() : ''));
+      ok('and the licence it links is the one that ships beside the font', /The Inter Project Authors/.test(ofl) && /SIL OPEN FONT LICENSE Version 1\.1/.test(ofl));
+      await page.keyboard.press('Escape'); await settle(page);
     }
     const pp = await c.newPage();
     await pp.goto(`${BASE}/fuel2/privacy.html`);
@@ -1902,7 +1935,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('your page shows the year or the last 30 days, your pick, kept as yv, and a friend sees it with no switch', calY.seg === 2 && calY.mo === 12 * 31 && calM.sq === 30 && calM.yr === 0 && yvSent.yv === 'm' && yvSent.own === 0 && yvSent.sq === 30, { calY, calM, yvSent });
     /* THE CARD IS THE STREAK YOU ARE ON: 349 reads 349, a Solar mythic, until 400 */
     const live = await page.evaluate(() => { const p = frMe(); p.me = 0; p.code = 'SAMSAMSA'; p.n = 'Sam'; p.st = 349; p.bs = 349; p.w = frWeek(p.d); p.score = 0; frPage(p); const cs = document.querySelectorAll('#frCard'), c = cs[cs.length - 1]; const r = { n: c && c.querySelector('b').textContent, r: c && c.querySelector('small').textContent }; return r; });
-    /* PRESSED, IT COMES UP CLOSE, and only there does the phone's own tilt move it */
+    /* PRESSED, IT COMES UP CLOSE, and a finger tilts it there. The phone's own
+       tilt moves nothing anywhere: it cost a motion permission prompt for a
+       shine, so nothing asks for one. iOS's requestPermission is planted to
+       count the asking, since Chromium has none */
+    await page.evaluate(() => { window.__motionAsk = 0; window.DeviceOrientationEvent = window.DeviceOrientationEvent || function () {}; DeviceOrientationEvent.requestPermission = () => { window.__motionAsk++; return Promise.resolve('granted'); }; });
     const still = await page.evaluate(() => { const cs = document.querySelectorAll('#frCard'), c = cs[cs.length - 1]; window.dispatchEvent(Object.assign(new Event('deviceorientation'), { beta: 40, gamma: 0 })); window.dispatchEvent(Object.assign(new Event('deviceorientation'), { beta: 40, gamma: 20 })); return c.style.getPropertyValue('--ry'); });
     await page.evaluate(() => { const cs = document.querySelectorAll('#frCard'); cs[cs.length - 1].click(); });
     await page.waitForTimeout(500);
@@ -1910,11 +1947,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const o = document.querySelector('.fu-cel.is-view'); if (!o) return res(null);
       window.dispatchEvent(Object.assign(new Event('deviceorientation'), { beta: 40, gamma: 0 }));
       window.dispatchEvent(Object.assign(new Event('deviceorientation'), { beta: 40, gamma: 20 }));
-      requestAnimationFrame(() => requestAnimationFrame(() => res({ n: o.querySelector('#fuCelN').textContent, go: !!o.querySelector('#fuCelGo'), x: !!o.querySelector('.fu-celx'), line: o.querySelector('.fu-celt').textContent, ry: o.querySelector('.fu-celc').style.getPropertyValue('--ry') })));
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const cc = o.querySelector('.fu-celc'), phone = cc.style.getPropertyValue('--ry'), b = cc.getBoundingClientRect();
+        cc.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: b.right - 4, clientY: b.top + b.height / 2 }));
+        res({ n: o.querySelector('#fuCelN').textContent, go: !!o.querySelector('#fuCelGo'), x: !!o.querySelector('.fu-celx'), line: o.querySelector('.fu-celt').textContent, phone, ry: cc.style.getPropertyValue('--ry'), asked: window.__motionAsk });
+      }));
     }));
     if (zoom) await page.click('.fu-celx');
     await page.waitForTimeout(400);
-    ok('pressing the card brings it up close with the streak on it, the phone tilts it there, and on the page it stands still', zoom && zoom.n === '349' && zoom.go === false && zoom.x && zoom.line.length > 10 && parseFloat(zoom.ry) > 5 && (still === '' || parseFloat(still) === 0), { zoom, still });
+    ok('pressing the card brings it up close with the streak on it, and a finger tilts it there', zoom && zoom.n === '349' && zoom.go === false && zoom.x && zoom.line.length > 10 && parseFloat(zoom.ry) > 5, { zoom });
+    ok('the phone\'s own tilt moves the card nowhere, and nothing asks for motion permission', !!zoom && zoom.asked === 0 && (zoom.phone === '' || parseFloat(zoom.phone) === 0) && (still === '' || parseFloat(still) === 0), { zoom, still });
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await page.evaluate(() => { FRS.on = false; frSave(); });
     ok('no card to pick: the card is the streak you are on, in the colours of its hundred', picker === 0 && live.n === '349' && live.r === 'Mythic · Solar', { picker, live });
@@ -2113,6 +2155,89 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('closed without answering, it is not asked again either', await b2.page.locator('#fuAsk').count() === 0);
     ok('nothing threw', errors.length === 0, errors);
     await b2.c.close();
+  }
+
+  /* ── A TARGET IS AN ESTIMATE WITH FLOORS UNDER IT. The recommended
+     figure says it is an estimate and not medical advice; it never goes
+     under 1,200 a day for a woman or 1,500 for a man; under 18 there is
+     no Lose; a figure of your own under the floor is drawn as a warning,
+     under 1,000 is asked twice and under 800 is never set ── */
+  {
+    console.log('\n  target floors');
+    const ESTIMATE = 'An estimate from your height, weight, age and activity, not medical advice.';
+    const { c, page } = await ctx({ v: 1, wlog: { '2026-01-01': 80 }, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } });
+    /* the same body, losing: the formula's figure is under both floors, so each sex lands on its own */
+    const fl = await page.evaluate(() => {
+      const keep = JSON.stringify(S); S.wlog = { '2026-01-01': 60 }; fuWMemo = undefined;
+      Object.assign(S.tg, { goal: 'lose', cm: 165, age: 45, act: 0 });
+      S.tg.sex = 'f'; const f = fuBase(); S.tg.sex = 'm'; const m = fuBase();
+      /* and a body whose upkeep is already under the floor is not told to eat more to lose */
+      Object.assign(S.tg, { cm: 160, age: 70 }); S.wlog = { '2026-01-01': 50 }; fuWMemo = undefined; const small = fuBase(); S.tg.goal = 'keep'; const smallKeep = fuBase();
+      S = fuClean(JSON.parse(keep)); fuWMemo = undefined; return { f, m, small, smallKeep };
+    });
+    ok('losing, the recommended target stops at 1,200 a day for a woman and 1,500 for a man, and never above what the body uses', fl.f === 1200 && fl.m === 1500 && fl.small === fl.smallKeep && fl.small < 1500, fl);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
+    const n0 = await page.evaluate(() => { const n = document.querySelector('#fuTgNote'); return { t: n.textContent, warn: n.classList.contains('is-warn'), shown: n.getBoundingClientRect().height > 0 }; });
+    ok('the recommended figure says under it that it is an estimate, not medical advice', n0.t === ESTIMATE && !n0.warn && n0.shown, n0);
+    /* a figure of your own under the man's floor is drawn as a warning, every time the sheet is */
+    await page.fill('#fuTgk', '1100'); await page.press('#fuTgk', 'Tab'); await settle(page);
+    const own1 = await page.evaluate(() => S.tg.own && 4 * S.tg.own.p + 4 * S.tg.own.c + 9 * S.tg.own.f);
+    const n1 = await page.evaluate(() => { const n = document.querySelector('#fuTgNote'); return { t: n.textContent, warn: n.classList.contains('is-warn'), col: getComputedStyle(n).color, bad: getComputedStyle(document.documentElement).getPropertyValue('--bad').trim() }; });
+    ok('a target of your own under 1,500 kcal for a man is set, and says under it in the warning colour that it is below what is advised', Math.abs(own1 - 1100) <= 12 && n1.warn && /^Under 1,500 kcal a day is below what is generally advised\. Talk to a doctor or dietitian/.test(n1.t) && n1.col !== (await page.evaluate(() => getComputedStyle(document.querySelector('#fuYouTarget .fu-g3 span')).color)), n1);
+    /* under 1,000 is asked; Keep my target puts the figure back */
+    await page.fill('#fuTgk', '900'); await page.press('#fuTgk', 'Tab'); await settle(page);
+    const ask1 = await page.evaluate(() => ({ up: !!document.querySelector('#fuKLow'), p: (document.querySelector('#fuKLowP') || {}).textContent || '', set: 4 * S.tg.own.p + 4 * S.tg.own.c + 9 * S.tg.own.f }));
+    if (ask1.up) await page.click('#fuKLowNo'); await settle(page);
+    const back1 = await page.evaluate(() => ({ own: 4 * S.tg.own.p + 4 * S.tg.own.c + 9 * S.tg.own.f, box: +document.querySelector('#fuTgk').value, up: !!document.querySelector('#fuKLow') }));
+    ok('a target under 1,000 kcal is asked before it is set, and Keep my target puts the old one back in the box', ask1.up && /^900 kcal a day is under 1,000 kcal\. Eating this little should be supervised by a doctor or dietitian\.$/.test(ask1.p) && Math.abs(ask1.set - 1100) <= 12 && Math.abs(back1.own - 1100) <= 12 && Math.abs(back1.box - 1100) <= 12 && !back1.up, { ask1, back1 });
+    await page.fill('#fuTgk', '900'); await page.press('#fuTgk', 'Tab'); await settle(page);
+    if (await page.$('#fuKLowYes')) await page.click('#fuKLowYes'); await settle(page);
+    const yes = await page.evaluate(() => 4 * S.tg.own.p + 4 * S.tg.own.c + 9 * S.tg.own.f);
+    ok('and Set it anyway sets it', Math.abs(yes - 900) <= 12, yes);
+    /* under 800 is never set, by calories or by grams that come to it */
+    await page.fill('#fuTgk', '500'); await page.press('#fuTgk', 'Tab'); await settle(page);
+    const t500 = await txt(page, '#fuToast');
+    await page.fill('#fuTgp', '10'); await page.press('#fuTgp', 'Tab'); await settle(page);
+    await page.fill('#fuTgc', '10'); await page.press('#fuTgc', 'Tab'); await settle(page);
+    const never = await page.evaluate(() => ({ k: 4 * S.tg.own.p + 4 * S.tg.own.c + 9 * S.tg.own.f, ask: !!document.querySelector('#fuKLow') }));
+    ok('under 800 kcal is never set, typed as calories or reached by grams, and says so', /^Fuel does not set a target under 800 kcal/.test(t500) && Math.abs(never.k - 900) <= 12 && !never.ask, { t500, never });
+    await page.keyboard.press('Escape'); await settle(page);
+    await c.close();
+  }
+  {
+    /* a backup or an old record cannot carry what the sheet refuses: a
+       target under 800 reads as no target of your own, and an under-18's
+       Lose as Maintain */
+    const { c, page } = await ctx({ v: 1, wlog: { '2026-01-01': 60 }, tg: { goal: 'lose', cm: 165, age: 16, sex: 'f', act: 1, own: { p: 10, c: 10, f: 5 } } });
+    const rp = await page.evaluate((k) => { const raw = JSON.parse(localStorage.getItem(k)); return { goal: S.tg.goal, own: S.tg.own, disk: raw.tg.goal + '|' + JSON.stringify(raw.tg.own) }; }, KEY);
+    ok('a stored target under 800 is dropped and an under-18\'s Lose reads as Maintain, written back', rp.goal === 'keep' && rp.own === null && rp.disk === 'keep|null', rp);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
+    const u = await page.evaluate(() => ({ seg: [...document.querySelectorAll('#fuBodyBox .fu-seg button')].map((b) => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'), u18: (document.querySelector('#fuU18') || {}).textContent || '' }));
+    ok('under 18 the goals are Maintain and Gain, with the one line that says why', u.seg === 'Maintain*|Gain' && /^Under 18, Fuel sets a target to maintain or gain, never to lose\. Talk to a doctor or dietitian before cutting calories\.$/.test(u.u18), u);
+    /* typing an adult age brings Lose back, and a minor's age takes it away and the goal with it */
+    await page.fill('#fuAge', '30'); await page.press('#fuAge', 'Tab'); await page.click('#fuYouTarget h2'); await settle(page);
+    const adult = await page.evaluate(() => ({ seg: [...document.querySelectorAll('#fuBodyBox .fu-seg button')].map((b) => b.textContent).join('|'), u18: !!document.querySelector('#fuU18') }));
+    await page.click('#fuBodyBox .fu-seg [data-v="lose"]'); await settle(page);
+    await page.fill('#fuAge', '15'); await page.press('#fuAge', 'Tab'); await page.click('#fuYouTarget h2'); await settle(page);
+    const minor = await page.evaluate(() => ({ goal: S.tg.goal, seg: [...document.querySelectorAll('#fuBodyBox .fu-seg button')].map((b) => b.textContent).join('|') }));
+    ok('an adult age offers Lose again, and typing an age under 18 takes Lose and the goal with it', adult.seg === 'Lose|Maintain|Gain' && !adult.u18 && minor.goal === 'keep' && minor.seg === 'Maintain|Gain', { adult, minor });
+    await page.keyboard.press('Escape'); await settle(page);
+    await c.close();
+  }
+  {
+    /* the first open's sheet: the same line, and the goal follows the age as it is typed */
+    const { c, page } = await ctx(null, { ask: true });
+    await page.waitForTimeout(600);
+    const segs = () => page.evaluate(() => [...document.querySelectorAll('#fuAskBody .fu-seg button')].map((b) => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'));
+    const note = await txt(page, '#fuAskNote');
+    await page.click('#fuAskBody .fu-seg [data-v="lose"]');
+    const s0 = await segs();
+    await page.fill('#fuAskW', '60'); await page.fill('#fuAskH', '165'); await page.fill('#fuAskA', '16');
+    const s1 = await segs(), u1 = await page.locator('#fuAskBody #fuU18').count();
+    await page.click('#fuAskGo'); await settle(page);
+    const st = await store(page);
+    ok('the first open says the target is an estimate, and typing an age under 18 takes Lose away, the goal falling to Maintain', note === 'An estimate from your height, weight, age and activity, not medical advice.' && s0 === 'Lose*|Maintain|Gain' && s1 === 'Maintain*|Gain' && u1 === 1 && st.tg.goal === 'keep' && st.tg.age === 16, { note, s0, s1, u1, goal: st.tg.goal });
+    await c.close();
   }
 
   /* ── THE KEYBOARD NEVER COVERS WHAT YOU TYPE: the App Store app shrinks
@@ -2400,6 +2525,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const pot = await page.evaluate(() => { var t = fuItemsTot(S.recipes[0].items); return t; });
     await page.click('#fuRecipes .fu-rcrow .fu-row'); await page.waitForTimeout(450);
     ok('a recipe opens as a food, a serving at a time, with Edit recipe', await txt(page, '#fuFoodName') === 'Test stew' && await txt(page, '#fuFoodBy') === 'Recipe' && (await page.$('#fuFoodRecipe')) !== null && (await page.$('#fuMealSel')) !== null);
+    ok('a food that is not Open Food Facts\' carries no credit to it', (await page.$('#fuFoodSrc')) === null);
     await page.fill('#fuQty', '2'); await page.click('#fuFoodGo'); await page.waitForTimeout(500);
     const lg = await page.evaluate(() => { var e = S.log[tk()].e; return { n: e.length, m: e[0].m, q: e[0].q, nm: e[0].fd.n, tot: fuDayTot(tk()) }; });
     ok('two servings land on dinner as one food, half the pot', lg.n === 1 && lg.m === 'd' && lg.q === 2 && lg.nm === 'Test stew' && Math.abs(lg.tot.p - pot.p / 2) < 0.2 && Math.abs(lg.tot.k - pot.k / 2) < 2, { lg, pot });

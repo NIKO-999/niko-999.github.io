@@ -446,6 +446,16 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-x { width: 40px; height: 40px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; flex: none; position: relative; }
 .fu-x::before { content: ''; position: absolute; inset: -2px; }
 .fu-p { color: var(--dim); font-size: 14px; margin: 0 0 10px; }
+/* a caution under a target: quiet type, the warning colour only when it warns */
+.fu-gnote { color: var(--dim); font-size: 12.5px; line-height: 1.35; margin: 10px 2px 0; }
+.fu-gnote:empty { display: none; }
+.fu-gnote.is-warn { color: var(--bad); }
+/* the credit Open Food Facts' licence asks for, as quiet as a caption and as big a target as a row */
+.fu-offc { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; color: var(--dim); text-decoration: none; }
+.fu-ackr { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; min-height: 44px; }
+.fu-ackr:first-child { border-top: 0; }
+.fu-ackr b { font-size: 14px; font-weight: 600; }
+.fu-ackr span { font-size: 12.5px; color: var(--dim); line-height: 1.35; }
 
 /* the add sheet */
 .fu-search { display: flex; align-items: center; gap: 10px; background: var(--card2); border-radius: 16px; padding: 0 14px; color: var(--quiet); margin-top: 12px; }
@@ -484,7 +494,7 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-rcnone b { display: block; font-size: 19px; font-weight: 700; margin-top: 14px; }
 .fu-rcnone p { font-size: 14px; color: var(--dim); margin-top: 6px; }
 /* THE LISTS ARE CARDS, A FOOD EACH, under a heading at the size of a title,
-   where MyFitnessPal has them: a list you scan with your thumb on the +,
+   where people coming from other trackers expect them: a list you scan with your thumb on the +,
    each row an object of its own. Here and nowhere else in the app */
 #fuAddBody .fu-cap { font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: var(--ink); margin: 22px 4px 2px; }
 #fuAddBody .fu-list { background: none; box-shadow: none; padding: 0; border-radius: 0; margin-top: 4px; }
@@ -509,7 +519,7 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-mitadd { gap: 10px; color: var(--log-ink); font: inherit; font-size: 15px; font-weight: 600; }
 .fu-mitadd .fu-ic { width: 20px; height: 20px; flex: none; }
 .fu-more.fu-mdel { color: var(--bad); }
-/* the name is the whole first row, as MyFitnessPal's is: what you type is the label */
+/* the name is the whole first row: what you type is the label */
 .fu-fv.fu-fvn.fu-mein { width: 100%; }
 #fuMgFig, #fuMeFig { margin: 16px 2px 4px; }
 .fu-dnav { display: flex; align-items: center; justify-content: center; gap: 14px; margin: -6px 0 10px; }
@@ -1140,6 +1150,12 @@ var TERMS_URL = 'https://niko-999.github.io/fuel2/terms.html';
 /* WHERE A PERSON REACHES US: one string, so the address is changed in one
    search-and-replace across this file, the privacy page and the terms */
 var FU_MAIL = 'support@fuel2.invalid';
+/* the licence the font ships under, as a page that opens out of the app */
+var OFL_URL = 'https://niko-999.github.io/arc/fonts/OFL.txt';
+var AFCD_URL = 'https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd';
+/* THE FLOORS UNDER A TARGET. Under 1,000 kcal a day is asked twice, and
+   under 800 is never set: read from a restore or typed, it is put back */
+var FU_KHARD = 1000, FU_KNEVER = 800;
 /* EVERY REQUEST GIVES UP, and says so where it was waiting. A fetch on its
    own has no limit: on a stalled mobile connection Searching and Checking
    stayed up for minutes, with the button that would retry held off. The
@@ -1213,7 +1229,8 @@ var IC = {
   box: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M3.5 8l8.5-4.5L20.5 8v8L12 20.5 3.5 16zM3.5 8L12 12.5 20.5 8M12 12.5v8"/></svg>',
   mail: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4.5 7l7.5 6 7.5-6"/></svg>',
   flag: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11"/></svg>',
-  shield: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg>'
+  shield: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  info: '<svg class="fu-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg>'
 };
 
 /* ── tiny helpers ── */
@@ -1247,8 +1264,9 @@ var FMT = typeof Intl !== 'undefined' ? new Intl.NumberFormat('en-AU', { maximum
 function fmtN(n) { n = Math.round(n); return FMT ? FMT.format(n) : n.toLocaleString('en-AU'); }
 
 /* ═══════════ FOODS THAT NEED NO SEARCH ═══════════
-   The common whole foods, per 100 g, as close to the Australian food
-   composition tables as a short list can be. Packaged food is what Open
+   The common whole foods, per 100 g, adapted from the Australian Food
+   Composition Database (FSANZ, CC BY 4.0) and rounded for a short list;
+   credited under Acknowledgements on You. Packaged food is what Open
    Food Facts is for; chicken breast is not on a barcode. Each is
    [id, name, protein, carbs, fat, servings as "label:grams|…"]. */
 var BASE = [
@@ -1331,7 +1349,10 @@ function fuCleanFood(o) {
   var sv = (Array.isArray(o.sv) ? o.sv : []).filter(function (s) { return s && typeof s.n === 'string' && fin(s.m, 0.001, 1000) !== null; })
     .slice(0, 8).map(function (s) { return { n: s.n.slice(0, 40), m: +s.m }; });
   if (!sv.length) sv = g ? [{ n: '100 g', m: 1 }] : [{ n: '1 serving', m: 1 }];
-  var d = { id: typeof o.id === 'string' ? o.id.slice(0, 40) : fuId(), n: o.n.trim().slice(0, 80), per: { g: g, p: r2(p), c: r2(c), f: r2(f) }, sv: sv, src: ['base', 'off', 'mine'].indexOf(o.src) >= 0 ? o.src : 'mine' };
+  /* an import named its entries after the app they came from, and that
+     name is somebody else's mark in your diary: it reads Imported now */
+  var nm = o.n.trim(); if (/^mfp-/.test(o.id) && /^MyFitnessPal · /.test(nm)) nm = 'Imported · ' + nm.slice(15);
+  var d = { id: typeof o.id === 'string' ? o.id.slice(0, 40) : fuId(), n: nm.slice(0, 80), per: { g: g, p: r2(p), c: r2(c), f: r2(f) }, sv: sv, src: ['base', 'off', 'mine'].indexOf(o.src) >= 0 ? o.src : 'mine' };
   if (typeof o.br === 'string' && o.br) d.br = o.br.slice(0, 40);
   if (typeof o.bc === 'string' && /^\d{8,14}$/.test(o.bc)) d.bc = o.bc;
   return d;
@@ -1395,12 +1416,13 @@ function fuClean(o) {
   d.tg.goal = ['lose', 'keep', 'gain'].indexOf(tg.goal) >= 0 ? tg.goal : 'keep';
   d.tg.cm = fin(tg.cm, 100, 250);
   d.tg.age = fin(tg.age, 13, 100); if (d.tg.age !== null) d.tg.age = Math.round(d.tg.age);
+  if (d.tg.age !== null && d.tg.age < 18 && d.tg.goal === 'lose') d.tg.goal = 'keep';
   d.tg.sex = tg.sex === 'm' || tg.sex === 'f' ? tg.sex : '';
   d.tg.act = Math.max(0, Math.min(3, Math.round(+tg.act))) || 0;
   if (tg.act === undefined) d.tg.act = 1;
   if (tg.own && typeof tg.own === 'object') {
     var op = fin(tg.own.p, 0, 600), oc = fin(tg.own.c, 0, 1500), of = fin(tg.own.f, 0, 400);
-    if (op !== null && oc !== null && of !== null) d.tg.own = { p: Math.round(op), c: Math.round(oc), f: Math.round(of) };
+    if (op !== null && oc !== null && of !== null && kc(op, oc, of) >= FU_KNEVER) d.tg.own = { p: Math.round(op), c: Math.round(oc), f: Math.round(of) };
   }
   /* a dragged split is three whole percents that come to a hundred, each at least 5 */
   if (tg.pct && typeof tg.pct === 'object') {
@@ -1492,6 +1514,13 @@ function fuWeight() {
   if (fuPainting) fuWMemo = best;
   return best;
 }
+/* UNDER 1,200 KCAL A DAY FOR A WOMAN, or 1,500 for a man, is below what is
+   generally advised without someone supervising it: the recommended
+   figure never goes there, and a figure of your own under it says so */
+function fuKMin() { return S.tg.sex === 'm' ? 1500 : 1200; }
+/* a body still growing is not put on a deficit by an adult formula: under
+   18 the goal is to maintain or to gain */
+function fuMinor() { return S.tg.age !== null && S.tg.age < 18; }
 /* What a day costs you before the gym: Mifflin-St Jeor, times how much
    you move day to day, less 500 to lose or plus 300 to gain. */
 function fuBase() {
@@ -1499,7 +1528,9 @@ function fuBase() {
   if (!w || t.cm === null || t.age === null) return null;
   var bmr = 10 * w.kg + 6.25 * t.cm - 5 * t.age + (t.sex === 'm' ? 5 : t.sex === 'f' ? -161 : -78);
   var k = bmr * ACTS[t.act][1];
-  if (t.goal === 'lose') k = Math.max(1200, k - 500);
+  /* never under the floor, and never above what the body uses: a body whose
+     upkeep is already under the floor loses nothing here rather than gaining */
+  if (t.goal === 'lose' && !fuMinor()) k = Math.max(k - 500, Math.min(k, fuKMin()));
   if (t.goal === 'gain') k += 300;
   return Math.round(k);
 }
@@ -1928,7 +1959,7 @@ function fuRenderNow(back) {
   } finally { fuPainting = false; fuWMemo = undefined; }
 }
 $$('.fu-bar button[data-v]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.v === 'today' && view === 'today') fuDay = tk(); fuGo(b.dataset.v); }); });
-/* THE + GOES STRAIGHT TO THE ADD PAGE, as MyFitnessPal's does: one press
+/* THE + GOES STRAIGHT TO THE ADD PAGE, as other trackers' does: one press
    from anywhere to the search, the tabs and the four ways in */
 $('#fuBarAdd').addEventListener('click', function () { fuAddSheet(fuMealNow(), view === 'today' ? fuDay : tk()); });
 /* A NUMBER BOX PUTS THE CARET AT THE END, wherever it was tapped: the
@@ -2121,14 +2152,14 @@ function fuRenderToday() {
   /* WHILE LIFT IS BEING ASKED, THE SUMMARY SAYS SO: a training line already
      here may still move, and the figure beside it with it */
   if (fuLiftBusy && isT) { sum.setAttribute('aria-busy', 'true'); var ll = $('#fuLiftLine b', sum); if (ll) ll.insertBefore(el('<span class="fu-spin" aria-hidden="true"></span>'), ll.firstChild); }
-  /* THE WEEK COMES FIRST, under the day's name, where MyFitnessPal has
-     its row of seven: which days landed is read before what is left today */
+  /* THE WEEK COMES FIRST, under the day's name, where a food diary
+     usually has its row of seven: which days landed is read before what is left today */
   root.appendChild(fuStreakCard(k));
   root.appendChild(sum);
 
 
   /* TWO SECTIONS, each named: what you ate, then the habits around it */
-  /* VIEW DIARY SITS OPPOSITE THE HEADING, as MyFitnessPal's does: the
+  /* VIEW DIARY SITS OPPOSITE THE HEADING, where people look for it: the
      cards are a meal each, and this is the day whole, every food in one
      page. It opens on the first meal with something in it, which is where
      a look at the day starts */
@@ -2196,7 +2227,7 @@ function fuRenderToday() {
     }
     root.appendChild(c);
   });
-  /* COMPLETE DIARY CLOSES THE MEALS, as it does in MyFitnessPal: the same
+  /* COMPLETE DIARY CLOSES THE MEALS: the same
      day whole that View diary opens, at the place you arrive at having
      read all four cards, so the end of the list is not a dead end */
   var full = el('<button type="button" class="fu-diary fu-fulld" id="fuFullDiary">Complete diary</button>');
@@ -2340,9 +2371,8 @@ function fuCelebrate(m, view) {
     x.addEventListener('click', function () { shut(); });
     o.appendChild(x);
   }
-  var stopMotion = null;
-  if (fuMythBand(m)) { fuTilt($('.fu-celc', o)); if (view) stopMotion = fuTiltMotion($('.fu-celc', o)); }
-  function shut() { if (stopMotion) stopMotion(); o.classList.remove('is-up'); setTimeout(function () { o.remove(); }, 300); }
+  if (fuMythBand(m)) fuTilt($('.fu-celc', o));
+  function shut() { o.classList.remove('is-up'); setTimeout(function () { o.remove(); }, 300); }
   if ($('#fuCelGo', o)) $('#fuCelGo', o).addEventListener('click', shut);
   o.addEventListener('click', function (e) { if (e.target === o) shut(); });
   document.body.appendChild(o);
@@ -2756,11 +2786,11 @@ function fuLocalMatch(q) {
   return out.slice(0, 20);
 }
 /* WHERE THE BUTTONS ARE IS WHERE PEOPLE'S THUMBS ALREADY GO. Most people
-   arrive from MyFitnessPal, so this page keeps that app's places and this
-   app's look: the way back top left, the meal named in the middle as the
+   arrive from another tracker, so this page keeps the places they know and
+   this app's look: the way back top left, the meal named in the middle as the
    control that changes it, search under it, then History, My Meals and
    My Recipes as tabs, then the four ways in with Barcode scan
-   first and Quick add last. It opens on History, as theirs does, and
+   first and Quick add last. It opens on History, as theirs do, and
    coming back to it from a food it opened is coming back to the same tab */
 function fuAddSheet(meal, k, o) {
   k = k || fuDay; o = o || {};
@@ -2800,9 +2830,9 @@ function fuAddSheet(meal, k, o) {
     inp.placeholder = PH[tab]; inp.setAttribute('aria-label', PH[tab]);
   }
   if (TABS.length > 1) b.appendChild(tabs);
-  /* EACH TAB HAS ITS OWN WAYS IN, as tiles where MyFitnessPal has them: an
+  /* EACH TAB HAS ITS OWN WAYS IN, as tiles where people expect them: an
      icon over its word. History is Barcode scan first and Quick add last,
-     and where MyFitnessPal puts voice and photo logging, which Fuel does
+     and where other trackers put voice and photo logging, which Fuel does
      not have, Fuel keeps its own two. Water stays one of them though the
      bar at the foot has it too: the alternative was a fourth tile that
      belongs to another tab, and a row of three under four tabs reads as
@@ -2992,7 +3022,7 @@ function fuAddSheet(meal, k, o) {
   }
   function empty(t) { var n = el('<p class="fu-note fu-anone"></p>'); n.textContent = t; res.appendChild(n); }
   /* EVERY TAB'S LIST IS HEADED BY ITS NAME, at the size of a title, as
-     MyFitnessPal's are: the tab is a control and the heading is what the
+     a diary's usually are: the tab is a control and the heading is what the
      rows under it are. A search on My Meals or My Recipes is
      that list cut down, never the food database: only History asks it */
   function has(ql) { return function (x) { return x.n.toLowerCase().indexOf(ql) >= 0; }; }
@@ -3004,8 +3034,7 @@ function fuAddSheet(meal, k, o) {
       var rs = S.recipes.filter(has(ql));
       if (rs.length) recipeSection(rs.slice(0, 60));
       else if (q) empty('None of your recipes is called that.');
-      /* NO RECIPES YET IS THE ONE EMPTY TAB WITH A PICTURE, where
-         MyFitnessPal draws a loaf: Fuel's own pot, what a recipe is, and
+      /* NO RECIPES YET IS THE ONE EMPTY TAB WITH A PICTURE: Fuel's own pot, what a recipe is, and
          one line on why you would make one. The tile above is how */
       else { var nr = el('<div class="fu-rcnone" id="fuRcEmpty">' + IC.pot + '<b>Nothing you cook is here yet</b><p>Make a recipe once and every serving after is one press.</p></div>'); res.appendChild(nr); }
       return;
@@ -3019,14 +3048,14 @@ function fuAddSheet(meal, k, o) {
       mealSection(S.meals.filter(has(ql)));
       recipeSection(S.recipes.filter(has(ql)));
     }
-    /* FINDING AN INGREDIENT IS ONE LIST, as MyFitnessPal's is: the first
+    /* FINDING AN INGREDIENT IS ONE LIST: the first
        hit is the Best match and everything under it More results, what
        is on the phone first and Open Food Facts after once it is in */
     if (pk) {
       var lm = fuLocalMatch(q), offIn = offQ === q && offState === 'done' && offRes && offRes.length, hits = lm.concat(offIn ? offRes : []);
       section('Best match', hits.slice(0, 1), 'fuBest');
       section('More results', hits.slice(1), 'fuMore');
-      if (offIn) return;
+      if (offIn) { res.appendChild(fuOffCredit('fuOffCredit')); return; }
     } else section('On this phone', fuLocalMatch(q), 'fuLocal');
     /* THE SEARCH LEAVES THE PHONE ONLY ON A PRESS. Typing matches what is
        already here; asking Open Food Facts is a button saying exactly
@@ -3046,7 +3075,7 @@ function fuAddSheet(meal, k, o) {
     } else res.appendChild(el('<div class="fu-cap">Search results</div>'));
     if (offState === 'busy') { res.appendChild(el('<p class="fu-note" id="fuOffNote">' + (offSlow ? 'Still searching…' : 'Searching…') + '</p>')); return; }
     if (offState === 'fail') {
-      res.appendChild(el('<p class="fu-note">Could not reach the food database. Enter the macros yourself, or try again with a signal.</p>'));
+      res.appendChild(el('<p class="fu-note">Could not reach Open Food Facts. Enter the macros yourself, or try again with a signal.</p>'));
       /* A FAILED SEARCH CAN BE ASKED AGAIN WHERE IT FAILED: the button went
          with the search it had started, so the only way back was Enter in
          the box or a letter changed. A newer query already has its own
@@ -3062,6 +3091,7 @@ function fuAddSheet(meal, k, o) {
     var l = el('<div class="fu-list" id="fuOffList"></div>');
     offRes.forEach(function (fd) { l.appendChild(fuFoodRow(fd, pick, quick)); });
     res.appendChild(l);
+    res.appendChild(fuOffCredit('fuOffCredit'));
   }
   /* only a newer search makes an answer stale, never a letter typed; and
      a wait past four seconds says it is still going */
@@ -3095,8 +3125,8 @@ function fuAddSheet(meal, k, o) {
   }
   return sh;
 }
-/* CREATE MEAL, from My Meals: an empty meal to fill, as MyFitnessPal's
-   is, and saved it is back on My Meals with the meal at the top */
+/* CREATE MEAL, from My Meals: an empty meal to fill, and saved it is
+   back on My Meals with the meal at the top */
 function fuMealNew(from, meal, k, o) {
   fuSwap(from, function () { return fuMealEditSheet(fuMealDraft(null, meal), { back: function () { return fuAddSheet(meal, k, Object.assign({}, o, { q: '', tab: 'm' })); } }); });
 }
@@ -3154,6 +3184,7 @@ function fuFoodSheet(fd, o) {
   /* THE FOOD'S NAME HEADS THE PAGE ITSELF; the bar above says what you are doing, Add food, with the way back on the left and Log on the right */
   var ftit = el('<div class="fu-ftit" id="fuFoodName"></div>'); ftit.textContent = fd.n; b.appendChild(ftit);
   if (fd.br) { var by = el('<div class="fu-sub" id="fuFoodBy"></div>'); by.textContent = fd.br; b.appendChild(by); }
+  if (fd.src === 'off') b.appendChild(fuOffCredit('fuFoodSrc', fd.bc));
   /* a recipe's serving opens its recipe, to change what went into it */
   var rcp = !pk && fuRecipeOf(fd);
   if (rcp) {
@@ -3690,9 +3721,9 @@ function fuOwnSheet(meal, k, bc, o) {
    Made from a meal you have already logged: you pick which of its foods
    belong, name it, and from then on it is one press in the add sheet. */
 function fuItemsTot(items) { return fuSum(items.map(function (x) { return { fd: x.fd, sm: x.sm, q: x.q }; })); }
-/* A MEAL'S ROW IS TWO PRESSES, as a food's is and as MyFitnessPal's is:
+/* A MEAL'S ROW IS TWO PRESSES, as a food's is:
    the meal opens its own page, the + logs all of it there and then. Its
-   line is what MyFitnessPal's says, the energy and how many foods, and
+   line is what a meal's usually says, the energy and how many foods, and
    nothing on the right but the +: the figure there was the line again */
 function fuMealRow(ml, onPick, onQuick) {
   var t = fuItemsTot(ml.items), nf = ml.items.length + (ml.items.length === 1 ? ' food' : ' foods');
@@ -3746,7 +3777,7 @@ function fuMacFig(id) {
   };
   return f;
 }
-/* THE MEAL'S PAGE, MyFitnessPal's Add Meal in Fuel's look: the way back
+/* THE MEAL'S PAGE, a familiar Add Meal in Fuel's look: the way back
    top left and Log top right, as a food's page has them; its name, then
    how many servings and which meal, then the ring, then what is in it at
    that many servings. Edit meal sits under the name where a recipe's
@@ -3811,7 +3842,7 @@ function fuMealPage(ml, meal, k, o) {
 function fuMealDraft(ml, meal) {
   return ml ? { id: ml.id, n: ml.n, m: ml.m, from: ml.from, items: ml.items.slice(), dirty: false } : { id: null, n: '', m: meal, items: [], dirty: false };
 }
-/* CREATE A MEAL, MyFitnessPal's place for it in Fuel's look: back top
+/* CREATE A MEAL, in the place people know it, in Fuel's look: back top
    left and Save top right, the name, the ring of everything in it, then
    its foods, and Add items to this meal under them, which is the add page
    choosing rather than logging, so search, scan and quick add all work.
@@ -3841,7 +3872,7 @@ function fuMealEditSheet(dr, o) {
     });
     l.appendChild(r);
   });
-  /* the last row of the list, where MyFitnessPal has it, in the log colour */
+  /* the last row of the list, where people look for it, in the log colour */
   var more = el('<button type="button" class="fu-row fu-mitadd" id="fuMeAdd">' + IC.plus + '<span>Add items to this meal</span></button>');
   more.addEventListener('click', function () { fuSwap(sh, function () { return fuAddSheet(dr.m || fuMealNow(), fuDay, { pick: add, back: reopen }); }); });
   l.appendChild(more);
@@ -4055,7 +4086,7 @@ function fuSaveMealSheet(meal, k) {
 }
 
 /* ═══════════ RECIPES ═══════════
-   Made once, eaten a serving at a time, as in MyFitnessPal: a name, how
+   Made once, eaten a serving at a time: a name, how
    many servings the pot makes, and the ingredients found the way any food
    is found, by search, barcode or typed in. Logged, a serving is a food
    called by the recipe's name, its figures the pot's divided by the
@@ -4105,7 +4136,7 @@ function fuRecipeSheet(dr, o) {
       at += sh2 * L;
       $('[data-s="' + 'pcf'[i] + '"]', sum).textContent = tot > 0 ? Math.round(sh2 * 100) + '% of the energy' : '';
     });
-    /* THE FOOT SAYS IT IN ONE LINE, as MyFitnessPal's does under its
+    /* THE FOOT SAYS IT IN ONE LINE under the
        ingredients: a serving and how many, the two numbers you are about
        to save, read from wherever the page is scrolled to */
     /* nothing in it is a dash, as the ring's own figure is: a 0 under a
@@ -4164,7 +4195,7 @@ function fuRecipeSheet(dr, o) {
     });
     b.appendChild(del);
   }
-  /* SAVE AND SAVE & LOG IT, side by side as MyFitnessPal's are: the one
+  /* SAVE AND SAVE & LOG IT, side by side: the one
      you press most is filled, and the other saves the same way and then
      hands the page to the recipe's own serving page, on the meal the add
      page was on, to log it there */
@@ -4235,7 +4266,7 @@ function fuOffAllowed(then, no) {
   /* THE MOMENT OF CONSENT, said in full once: this is the first thing
      that leaves the phone for food */
   var b = el('<div></div>');
-  b.appendChild(el('<p class="fu-p">Search and barcodes are looked up on Open Food Facts, a free public food database.</p>'));
+  b.appendChild(el('<p class="fu-p">Search and barcodes are looked up on Open Food Facts, a free public food database shared under the Open Database Licence.</p>'));
   b.appendChild(el('<a class="fu-link" href="' + PRIV_URL + '" target="_blank" rel="noopener">Privacy policy</a>'));
   b.appendChild(el('<p class="fu-p">What you type in the search box, or the barcode number, is sent to it. Nothing else: not your diary, your targets or your weight.</p>'));
   var nb = el('<button type="button" class="fu-btn" id="fuOffNo">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="fuOffYes">Allow</button>');
@@ -4247,6 +4278,14 @@ function fuOffAllowed(then, no) {
   var s = fuSheet({ title: 'Look up food online', body: b, foot: [nb, go], id: 'fuOffAsk', over: !!scanApi, onClose: function () { if (!yes && no) no(); } });
   nb.addEventListener('click', function () { s.close(); });
   go.addEventListener('click', function () { S.off = true; fuSave(); yes = true; s.close(); then(); });
+}
+/* WHERE THE FOOD CAME FROM is said wherever Open Food Facts' data is
+   shown: its licence asks for the credit, and a brand under a name is
+   then plainly that database's word, not a catalogue of Fuel's own */
+function fuOffCredit(id, code) {
+  var a = el('<a class="fu-offc" target="_blank" rel="noopener">Data from Open Food Facts (ODbL)</a>');
+  a.id = id; a.href = OFF_URL + (code ? '/product/' + code : '');
+  return a;
 }
 function fuOffRegion(p) {
   var t = Array.isArray(p.countries_tags) ? p.countries_tags : [];
@@ -4324,7 +4363,7 @@ function fuGotCode(code, meal, k, after, o) {
        forward is the same, the label typed in and kept under this code */
     var b = el('<div class="fu-nomatch"><span class="fu-nmi" aria-hidden="true">' + IC.warn + '</span><h3></h3><p></p></div>');
     $('h3', b).textContent = r.ask ? 'Not looked up' : 'No match';
-    $('p', b).textContent = r.away ? 'That product is not in our food database. Enter the macros from the label.' : 'Enter the macros from the label, and the next scan finds it.';
+    $('p', b).textContent = r.away ? 'Open Food Facts lists that product as sold outside Australia and New Zealand. Enter the macros from the label.' : 'Enter the macros from the label, and the next scan finds it.';
     var own = el('<button type="button" class="fu-btn is-log" id="fuNoneOwn">Enter macros</button>'), foot = [own];
     /* the label is on the back of the thing in your hand */
     if (fuLabelCan()) {
@@ -4341,7 +4380,7 @@ function fuGotCode(code, meal, k, after, o) {
   }).catch(function () {
     if (!wanted()) return;
     if (o.fail) { o.fail(); return; }
-    after(); fuToast('Could not reach the food database');
+    after(); fuToast('Could not reach Open Food Facts');
   });
 }
 
@@ -4554,7 +4593,7 @@ function fuScan(meal, k, so) {
          and Look up is one press away, where closing on a toast sent you
          back to find the scanner again */
       fail: function () {
-        ov.classList.remove('is-busy'); msg.textContent = 'Could not reach the food database. Try again with a signal'; bad = true;
+        ov.classList.remove('is-busy'); msg.textContent = 'Could not reach Open Food Facts. Try again with a signal'; bad = true;
         live = true; if (stream) { var pl = video.play(); if (pl && pl.catch) pl.catch(function () {}); tick(); }
       }
     });
@@ -4926,6 +4965,7 @@ function fuRenderYou() {
      of an app where one person can read what another typed */
   var ml0 = el('<a class="fu-yrow" id="fuMail" href="mailto:' + FU_MAIL + '?subject=Fuel"><span class="fu-yi" aria-hidden="true">' + IC.mail + '</span><span class="fu-yl">Contact us</span><span class="fu-yv"></span>' + IC.right + '</a>');
   g3.appendChild(ml0);
+  g3.appendChild(fuYouRow('fuRowAck', 'Acknowledgements', '', function () { fuYouSheet('Acknowledgements', 'fuYouAck', fuYouAck); }, IC.info));
   menu.appendChild(g1); menu.appendChild(g2); menu.appendChild(g3);
   root.appendChild(menu);
   /* a sheet still up over this page is drawn again with it, so a change
@@ -4946,7 +4986,7 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
   if (kBody) k0 = kBody;
   /* shares of the energy, in whole percent, protein then carbs then fat */
   var pp = Math.round(cur.p * 400 / k0), pf = Math.round(cur.f * 900 / k0), pc = 100 - pp - pf;
-  var top = el('<div class="fu-card fu-gsum"><div class="fu-gk fu-num"><b></b> <span></span></div><div class="fu-gbar" aria-hidden="true"><i class="p"></i><i class="c"></i><i class="f"></i></div><div class="fu-g3 fu-num"></div></div>');
+  var top = el('<div class="fu-card fu-gsum"><div class="fu-gk fu-num"><b></b> <span></span></div><div class="fu-gbar" aria-hidden="true"><i class="p"></i><i class="c"></i><i class="f"></i></div><div class="fu-g3 fu-num"></div><p class="fu-gnote" id="fuTgNote" role="status"></p></div>');
   root.appendChild(top);
   var bal = el('<div class="fu-card fu-balc"><div class="fu-balh">Macro balance</div><div class="fu-bal" id="fuBal"><i class="p"></i><i class="c"></i><i class="f"></i><button type="button" class="fu-balk" role="slider" aria-label="Protein and carbs" data-k="0"></button><button type="button" class="fu-balk" role="slider" aria-label="Carbs and fat" data-k="1"></button></div></div>');
   root.appendChild(bal);
@@ -4963,6 +5003,13 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
     $('.fu-g3', top).innerHTML = [['p', 'Protein', a, g.p], ['c', 'Carbs', b - a, g.c], ['f', 'Fat', 100 - b, g.f]].map(function (m) {
       return '<div><span><i class="fu-dot" style="background:var(--m' + m[0] + ')"></i>' + m[1] + '</span><b>' + m[2] + '%</b> <small>' + m[3] + ' g</small></div>';
     }).join('');
+    /* WHAT THE FIGURE IS: the recommended one is an estimate, and one of
+       your own under the floor says so in the warning colour, every time
+       it is drawn, not only on the press that set it */
+    var nt = $('#fuTgNote', top), low = !!S.tg.own && k < fuKMin();
+    nt.classList.toggle('is-warn', low);
+    nt.textContent = low ? 'Under ' + fuEFull(fuKMin()) + ' a day is below what is generally advised. Talk to a doctor or dietitian before eating this little.'
+      : !S.tg.own && b0 ? 'An estimate from your height, weight, age and activity, not medical advice.' : '';
     if (rows) { $('#fuTgk', rows).value = Math.round(S.un.e === 'kJ' ? k * KJ : k); $('#fuTgp', rows).value = g.p; $('#fuTgc', rows).value = g.c; $('#fuTgf', rows).value = g.f; }
   }
   /* saving: with recommended on the split is kept as shares of an energy
@@ -5032,9 +5079,16 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
     $('input', r).addEventListener('change', function () {
       var v = +this.value, g = { p: +$('#fuTgp', rows).value || 0, c: +$('#fuTgc', rows).value || 0, f: +$('#fuTgf', rows).value || 0 };
       /* a figure out of range is put back to the stored one, there and then */
-      if (m[0] === 'k') { var kk = S.un.e === 'kJ' ? v / KJ : v; if (!(kk >= 800 && kk <= 8000)) { sync(); return; } g = grams(kk, A, B); }
+      if (m[0] === 'k') { var kk = S.un.e === 'kJ' ? v / KJ : v; if (!(kk > 0 && kk <= 8000)) { sync(); return; } g = grams(kk, A, B); }
       else { if (!(v >= 0 && v <= (m[0] === 'c' ? 1500 : 600))) { sync(); return; } g[m[0]] = Math.round(v); }
-      S.tg.own = g; fuSave(); sync(); fuRender();
+      /* THE FLOORS, however the figure was reached: grams typed one at a
+         time can come to nothing as surely as a calorie figure can */
+      var kn = kc(g.p, g.c, g.f), was = S.tg.own ? kc(S.tg.own.p, S.tg.own.c, S.tg.own.f) : Infinity;
+      if (kn < FU_KNEVER) { fuToast('Fuel does not set a target under ' + fuEFull(FU_KNEVER)); sync(); return; }
+      function set() { S.tg.own = g; fuSave(); sync(); fuRender(); }
+      /* asked about the figure you typed, not the one the grams round it to */
+      if (kn < FU_KHARD && was >= FU_KHARD) { fuKAsk(m[0] === 'k' ? kk : kn, set, sync); return; }
+      set();
     });
     rows.appendChild(r);
   });
@@ -5053,7 +5107,7 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
   var bodyBox = el('<div style="margin-top:6px" id="fuBodyBox"></div>');
   function fold() { if (bodyBox.isConnected) fuDrawer(bodyBox, !S.tg.own); }
   {
-    bodyBox.appendChild(fuSeg([['lose', 'Lose'], ['keep', 'Maintain'], ['gain', 'Gain']], S.tg.goal, function (v) { S.tg.goal = v; fuSave(); fuRender(); }));
+    bodyBox.appendChild(fuGoalSeg(S.tg.goal, function (v) { S.tg.goal = v; fuSave(); fuRender(); }, fuMinor()));
   
     var body = el('<div class="fu-card" style="padding:4px 16px" id="fuBody"></div>');
     var w = fuWeight();
@@ -5077,7 +5131,7 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
     body.appendChild(hr);
     var ar = el('<div class="fu-lr"><span>Age</span><input class="fu-in fu-num" id="fuAge" type="text" inputmode="numeric" autocomplete="off" placeholder="years" aria-label="Age"></div>');
     if (S.tg.age !== null) $('input', ar).value = S.tg.age;
-    $('input', ar).addEventListener('change', function () { var v = fin(this.value, 13, 100); S.tg.age = v === null ? null : Math.round(v); fuSave(); sync(); fuRender(); });
+    $('input', ar).addEventListener('change', function () { var v = fin(this.value, 13, 100); S.tg.age = v === null ? null : Math.round(v); if (fuMinor() && S.tg.goal === 'lose') S.tg.goal = 'keep'; fuSave(); sync(); fuRender(); });
     body.appendChild(ar);
     var sr = el('<div class="fu-lr"><span>Body</span></div>');
     sr.appendChild(fuSeg([['m', 'Male'], ['f', 'Female'], ['', 'Skip']], S.tg.sex, function (v) { S.tg.sex = v; fuSave(); fuRender(); }, 'fu-mini'));
@@ -5090,6 +5144,38 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
     root.appendChild(bodyBox);
   }
 }); }
+/* THE GOAL, and under 18 only the two that are not a deficit, with the one
+   line that says why rather than a Lose that is quietly not there */
+function fuGoalSeg(cur, onPick, minor) {
+  var w = el('<div></div>'), opts = [['lose', 'Lose'], ['keep', 'Maintain'], ['gain', 'Gain']];
+  w.appendChild(fuSeg(minor ? opts.slice(1) : opts, minor && cur === 'lose' ? 'keep' : cur, onPick));
+  if (minor) w.appendChild(el('<p class="fu-gnote" id="fuU18">Under 18, Fuel sets a target to maintain or gain, never to lose. Talk to a doctor or dietitian before cutting calories.</p>'));
+  return w;
+}
+/* A TARGET UNDER 1,000 IS ASKED TWICE. Nothing is set until Set it
+   anyway; any other way out puts the figure back */
+function fuKAsk(k, yes, no) {
+  var b = el('<div><p class="fu-p" id="fuKLowP"></p></div>'), done = false;
+  $('p', b).textContent = fuEFull(Math.round(k)) + ' a day is under ' + fuEFull(FU_KHARD) + '. Eating this little should be supervised by a doctor or dietitian.';
+  var keep = el('<button type="button" class="fu-btn" id="fuKLowNo">Keep my target</button>'), go = el('<button type="button" class="fu-btn" id="fuKLowYes">Set it anyway</button>');
+  var s = fuSheet({ title: 'A very low target', body: b, foot: [keep, go], id: 'fuKLow', onClose: function () { if (!done) no(); } });
+  keep.addEventListener('click', function () { s.close(); });
+  go.addEventListener('click', function () { done = true; s.close(); yes(); });
+  return s;
+}
+/* WHAT FUEL IS MADE WITH, credited where the licences ask: the food
+   database it searches, the tables its own foods come from, the face */
+function fuYouAck(root) {
+  var c = el('<div class="fu-card fu-ymenu" id="fuAck"></div>');
+  [[OFF_URL, 'Open Food Facts', 'Food data from Open Food Facts, by its contributors, under the Open Database Licence (ODbL).'],
+   [AFCD_URL, 'Australian Food Composition Database', 'The foods built into Fuel are adapted from it. Food Standards Australia New Zealand, CC BY 4.0.'],
+   [OFL_URL, 'Inter', 'The typeface, by The Inter Project Authors, under the SIL Open Font License 1.1.']].forEach(function (x) {
+    var a = el('<a class="fu-ackr" target="_blank" rel="noopener"><b></b><span></span></a>');
+    a.href = x[0]; $('b', a).textContent = x[1]; $('span', a).textContent = x[2];
+    c.appendChild(a);
+  });
+  root.appendChild(c);
+}
 function fuYouMeals(root) {
   /* saved meals */
   {
@@ -5323,7 +5409,7 @@ function fuMfpAsk(r, ks, nw) {
   var fmt = function (k) { return parseYmd(k).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
   var line = ks.length ? fmtN(ks.length) + (ks.length === 1 ? ' day' : ' days') + ' of food, ' + fmt(ks[0]) + ' to ' + fmt(ks[ks.length - 1]) : '';
   if (nw) line += (line ? ', and ' : '') + nw + (nw === 1 ? ' weigh-in' : ' weigh-ins');
-  var b = el('<div><p class="fu-p" id="fuMfpN"></p><p class="fu-p" style="color:var(--dim);margin-top:8px">Each meal comes in as one entry with its totals. Anything you logged here stays as it is.</p></div>');
+  var b = el('<div><p class="fu-p" id="fuMfpN"></p><p class="fu-p" style="color:var(--dim);margin-top:8px">Each meal comes in as one entry with its totals. Anything you logged here stays as it is.</p><p class="fu-p" id="fuMfpTm" style="color:var(--dim);margin-top:8px;font-size:13px">MyFitnessPal is a trademark of MyFitnessPal, Inc. Fuel is not affiliated with it.</p></div>');
   $('#fuMfpN', b).textContent = line + '.';
   var go = el('<button type="button" class="fu-btn is-log" id="fuMfpGo">Import</button>');
   var sh = fuSheet({ title: 'From MyFitnessPal', body: b, foot: [go], id: 'fuMfpSheet' });
@@ -5333,7 +5419,7 @@ function fuMfpAsk(r, ks, nw) {
     Object.keys(S.log).forEach(function (k) { var d = S.log[k]; d.e = d.e.filter(function (x) { return !/^mfp:/.test(x.id); }); fuTidy(k); });
     r.food.forEach(function (x) {
       var mx = Math.max(x.p, x.c, x.f), sm = mx > 900 ? Math.ceil(mx / 900) : 1;
-      var fd = fuCleanFood({ id: 'mfp-' + x.d + '-' + x.m, n: 'MyFitnessPal · ' + names[x.m], per: { g: 0, p: x.p / sm, c: x.c / sm, f: x.f / sm }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });
+      var fd = fuCleanFood({ id: 'mfp-' + x.d + '-' + x.m, n: 'Imported · ' + names[x.m], per: { g: 0, p: x.p / sm, c: x.c / sm, f: x.f / sm }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });
       if (fd) fuDayW(x.d).e.push({ id: 'mfp:' + x.d + ':' + x.m, m: x.m, fd: fd, sn: '1 serving', sm: 1, q: sm, t: parseYmd(x.d).getTime() + 1 });
     });
     Object.keys(r.wts).forEach(function (k) { if (S.wlog[k] === undefined) S.wlog[k] = r1(r.wts[k]); });
@@ -6032,27 +6118,12 @@ function frYearEl(p) {
 /* THE MARK SHOWN: the one placed if it was earned, otherwise the highest */
 /* TILT A MYTHIC CARD: drag a finger across it and it leans towards you
    with a holographic shine sliding over it the way light moves on foil.
-   Only the finger: tilting the phone moves nothing */
+   Only the finger. The phone's own tilt moved the card held up close for
+   a while, and it cost a motion permission prompt for something that
+   only ever decorated: a finger does the same and asks nothing */
 function fuTiltSet(c, x, y) {
   c.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg'); c.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg');
   c.style.setProperty('--sx', (50 + x * 60).toFixed(1) + '%'); c.style.setProperty('--sy', (50 + y * 60).toFixed(1) + '%');
-}
-function fuTiltMotion(c) {
-  var b0 = null, g0 = null, raf = 0, tx = 0, ty = 0;
-  function on(e) {
-    if (e.beta == null || e.gamma == null) return;
-    if (b0 === null) { b0 = e.beta; g0 = e.gamma; }
-    tx = Math.max(-1, Math.min(1, (e.gamma - g0) / 25)); ty = Math.max(-1, Math.min(1, (e.beta - b0) / 25));
-    if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (!c.classList.contains('is-live-f')) fuTiltSet(c, tx, ty); });
-  }
-  window.addEventListener('deviceorientation', on);
-  return function () { window.removeEventListener('deviceorientation', on); if (raf) cancelAnimationFrame(raf); };
-}
-/* iOS asks before a page can feel the phone move, and only from a press:
-   asked once, from the press that opens the card */
-function fuAskMotion() {
-  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') return DeviceOrientationEvent.requestPermission().catch(function () {}); } catch (e) {}
-  return Promise.resolve();
 }
 function fuTilt(c) {
   c.classList.add('is-tilt');
@@ -6178,7 +6249,7 @@ function frPage(p) {
      highest if they never chose */
   var shown = fuStreakMark(p.st || 0);
   if (shown) { var one = frCardEl(shown, p.st); one.id = 'frCard'; one.setAttribute('role', 'button'); one.tabIndex = 0;
-    var zoom = function () { if (fuMythBand(shown)) fuAskMotion(); fuCelebrate(shown, { n: p.st, who: p.me ? '' : p.n }); };
+    var zoom = function () { fuCelebrate(shown, { n: p.st, who: p.me ? '' : p.n }); };
     var moved = false, px = 0, py = 0;
     one.addEventListener('pointerdown', function (e) { moved = false; px = e.clientX; py = e.clientY; });
     one.addEventListener('pointermove', function (e) { if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) > 10) moved = true; });
@@ -6308,8 +6379,8 @@ function fuFirstAsk() {
 }
 function fuTargetSheet() {
   var t = S.tg, w = fuWeight(), b = el('<div id="fuAskBody"></div>'), sh;
-  var goal = t.goal;
-  b.appendChild(fuSeg([['lose', 'Lose'], ['keep', 'Maintain'], ['gain', 'Gain']], goal, function (v) { goal = v; }));
+  var goal = t.goal, gw = el('<div></div>'), minor = null;
+  b.appendChild(gw);
   var rows = el('<div class="fu-list fu-frows" style="margin-top:12px"><div class="fu-frow"><label for="fuAskW">Weight</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuAskW" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub"></span></span></div><div class="fu-frow"><label for="fuAskH">Height</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuAskH" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub"></span></span></div><div class="fu-frow"><label for="fuAskA">Age</label><span class="fu-fvw"><input class="fu-fv fu-num" id="fuAskA" type="text" inputmode="numeric" autocomplete="off"></span></div><label class="fu-frow"><span>Body</span><select class="fu-fv" id="fuAskS"><option value="m">Male</option><option value="f">Female</option><option value="">Skip</option></select></label><label class="fu-frow"><span>Activity level</span><select class="fu-fv" id="fuAskD"></select></label></div>');
   /* weight in the unit You uses, stone read as pounds; height in cm or inches */
   var lbs = S.un.b !== 'kg', inch = S.un.h !== 'cm';
@@ -6322,6 +6393,15 @@ function fuTargetSheet() {
   ACTS.forEach(function (a, i) { var o = document.createElement('option'); o.value = String(i); o.textContent = a[0]; $('#fuAskD', rows).appendChild(o); });
   $('#fuAskD', rows).value = String(t.act);
   b.appendChild(rows);
+  /* the goal follows the age as it is typed: under 18 there is no Lose */
+  function goalSeg() {
+    var a = Math.round(+$('#fuAskA', rows).value), mn = a >= 13 && a < 18;
+    if (mn === minor) return;
+    minor = mn; if (mn && goal === 'lose') goal = 'keep';
+    gw.textContent = ''; gw.appendChild(fuGoalSeg(goal, function (v) { goal = v; }, mn));
+  }
+  goalSeg(); $('#fuAskA', rows).addEventListener('input', goalSeg);
+  b.appendChild(el('<p class="fu-gnote" id="fuAskNote">An estimate from your height, weight, age and activity, not medical advice.</p>'));
   var go = el('<button type="button" class="fu-btn is-log" id="fuAskGo">Work out my target</button>');
   go.addEventListener('click', function () {
     var wv = +$('#fuAskW', rows).value, hv = +$('#fuAskH', rows).value, av = Math.round(+$('#fuAskA', rows).value);
@@ -6330,6 +6410,7 @@ function fuTargetSheet() {
     if (!(cm >= 100 && cm <= 250)) { fuToast('Type your height'); return; }
     if (!(av >= 13 && av <= 100)) { fuToast('Type your age'); return; }
     S.wlog[tk()] = r1(kg);
+    if (av < 18 && goal === 'lose') goal = 'keep';
     S.tg.goal = goal; S.tg.cm = cm; S.tg.age = av; S.tg.sex = $('#fuAskS', rows).value; S.tg.act = +$('#fuAskD', rows).value;
     fuSave(); sh.close(); fuRender();
     fuToast('Target set: ' + fuEFull(fuTarget(tk()).k) + ' a day');

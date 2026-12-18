@@ -1,7 +1,8 @@
 #!/usr/bin/env ruby
 # Adds FUEL2's widget extension to the Xcode project that `cap add ios` just
 # made, wires the App Group into both targets, and embeds the extension in the
-# app. Lift's own script with the Watch and Health taken out.
+# app, and puts a privacy manifest in each. Lift's own script with the Watch
+# and Health taken out.
 # Run from fuel2-ios/ with: BUNDLE_ID=... TEAM_ID=... BUILD_NUMBER=... ruby native/add-widgets.rb
 require 'xcodeproj'
 require 'fileutils'
@@ -39,6 +40,10 @@ grp = proj.main_group.new_group(name, name)
 Dir[File.join(dest, '*.swift')].sort.each { |f| ext.add_file_references([grp.new_reference(File.basename(f))]) }
 grp.new_reference('Info.plist')
 grp.new_reference("#{name}.entitlements")
+# the extension's privacy manifest is a resource of the extension, or Apple
+# reads the binary's UserDefaults call as undeclared
+pv = grp.new_reference('PrivacyInfo.xcprivacy'); pv.last_known_file_type = 'text.xml'
+ext.resources_build_phase.add_file_reference(pv, true)
 
 ext.build_configurations.each do |c|
   s = c.build_settings
@@ -60,6 +65,13 @@ end
 
 grp_app = proj.main_group.find_subpath('App', false) || proj.main_group
 grp_app.new_reference('App.entitlements') rescue nil
+# the app's privacy manifest: Capacitor's template has none, so it is copied
+# in beside Info.plist and put in the App target's Copy Bundle Resources
+FileUtils.cp(File.join(root, 'native', 'App', 'PrivacyInfo.xcprivacy'), File.join(ios, 'App', 'PrivacyInfo.xcprivacy'))
+unless app.resources_build_phase.files_references.any? { |r| r && r.path.to_s.end_with?('PrivacyInfo.xcprivacy') }
+  pa = grp_app.new_reference('PrivacyInfo.xcprivacy'); pa.last_known_file_type = 'text.xml'
+  app.resources_build_phase.add_file_reference(pa, true)
+end
 app.build_configurations.each do |c|
   c.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'App/App.entitlements'
   c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'

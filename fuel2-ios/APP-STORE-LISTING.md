@@ -42,8 +42,11 @@ Your diary stays on your phone. No account, no ads, no tracking.
 - Everything else: Data Not Collected. Fuel itself sends our server only the pairing code it reads Lift's summary with. The summary is declared on Lift's label, because Lift is the app that sends it.
   CHANGE THESE IN APP STORE CONNECT BEFORE SUBMITTING A BUILD WITH FRIENDS: the label currently says only Search History. Friends is off until turned on, but Apple's label covers what the app can collect, not what it collects by default.
 
+**Privacy manifests:** the build puts `native/App/PrivacyInfo.xcprivacy` in the app and `native/FuelWidgets/PrivacyInfo.xcprivacy` in the widgets. The app's lists the same data types as the label above (Fitness stands for Health & Fitness); change the two together. `tests/names.js` holds them to it.
+
 **Camera:** the build adds `NSCameraUsageDescription` to Info.plist itself:
-"Fuel uses the camera to read food barcodes. The picture never leaves your phone."
+"Fuel uses the camera to read food barcodes and nutrition labels. The picture never leaves your phone."
+(Word for word what `.github/workflows/fuel2-testflight.yml` writes; change both together.)
 
 **Export compliance:** Uses no encryption beyond Apple's (already answered by the build).
 

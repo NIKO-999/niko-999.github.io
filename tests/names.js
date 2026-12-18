@@ -703,5 +703,87 @@ for (const app of APPS) {
   ok('lift: every badge-table row names a composition and a palette that exist', comps.length >= 1 && pals.length >= 5 && bad.length === 0, bad.join('\n      ') || 'comps ' + comps.length + ', palettes ' + pals.length);
 }
 
+/* ── FUEL2's privacy manifests ───────────────────────────────────
+   Apple refuses an upload whose binaries call a required-reason API —
+   UserDefaults is one — with no PrivacyInfo.xcprivacy saying why, and
+   Capacitor's template ships none. Both the app and the widget extension
+   call it, so each carries its own, and nothing here can run xcodebuild
+   to see them land: what can be held is that they parse, that every
+   required-reason API the Swift in each target calls is declared with a
+   reason Apple accepts for it, that add-widgets.rb puts each in its
+   target's resources, and that the app's collected data types are the
+   App Privacy label the listing says to fill in, linked as it says. */
+{
+  /* a plist is four shapes here; comments are where the reasons are written down */
+  const plist = (xml) => {
+    const t = xml.replace(/<!--[\s\S]*?-->/g, '').replace(/<\?xml[^>]*\?>|<!DOCTYPE[^>]*>/g, '');
+    const toks = [...t.matchAll(/<(\/?)(dict|array|key|string|true|false|plist)(\s*\/)?>([^<]*)/g)];
+    let i = 0;
+    const val = () => {
+      const [, close, tag, self, txt] = toks[i++];
+      if (close) throw new Error('unexpected </' + tag + '>');
+      if (tag === 'true' || tag === 'false') { if (!self) i++; return tag === 'true'; }
+      if (tag === 'string') { i++; return txt; }
+      if (tag === 'array') { const a = []; if (self) return a; while (!toks[i][1]) a.push(val()); i++; return a; }
+      if (tag === 'dict') { const o = {}; if (self) return o; while (!toks[i][1]) { if (toks[i][2] !== 'key') throw new Error('dict wants a key'); const k = toks[i][4]; i += 2; o[k] = val(); } i++; return o; }
+      if (tag === 'plist') { const v = val(); i++; return v; }
+      throw new Error(tag);
+    };
+    return val();
+  };
+  /* the required-reason APIs, by what calls one looks like in Swift, and the reasons Apple lists for each */
+  const RR = {
+    NSPrivacyAccessedAPICategoryUserDefaults: [/\bUserDefaults\b|\bNSUserDefaults\b/, ['CA92.1', '1C8F.1', 'C56D.1', 'AC6B.1']],
+    NSPrivacyAccessedAPICategoryFileTimestamp: [/\.(creationDate|modificationDate)\b|\bcontentModificationDateKey\b|\bcreationDateKey\b|\bgetattrlist\b|\bfstat\b|\blstat\b/, ['DDA9.1', 'C617.1', '3B52.1', '0A2A.1']],
+    NSPrivacyAccessedAPICategorySystemBootTime: [/\bsystemUptime\b|\bmach_absolute_time\b/, ['35F9.1', '8FFB.1', '3D61.1']],
+    NSPrivacyAccessedAPICategoryDiskSpace: [/\bvolumeAvailableCapacity\w*\b|\bsystemFreeSize\b|\bsystemSize\b|\bstatfs\b/, ['85F4.1', 'E174.1', '7D9E.1', 'B728.1']],
+    NSPrivacyAccessedAPICategoryActiveKeyboards: [/\bactiveInputModes\b/, ['3EC4.1', '54BD.1']],
+  };
+  const swiftIn = (dir) => fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSync(path.join(ROOT, dir), { recursive: true }).filter((f) => /\.(swift|m)$/.test(f)).map((f) => read(path.join(dir, f))) : [];
+  const targets = [
+    ['the app', 'fuel2-ios/native/App/PrivacyInfo.xcprivacy', swiftIn('fuel2-ios/capacitor-fuel-widgets/ios')],
+    ['the widgets', 'fuel2-ios/native/FuelWidgets/PrivacyInfo.xcprivacy', swiftIn('fuel2-ios/native/FuelWidgets')],
+  ];
+  const got = {};
+  for (const [who, file, srcs] of targets) {
+    let m = null, err = '';
+    try { m = plist(read(file)); } catch (e) { err = String(e.message || e); }
+    got[who] = m;
+    ok(`fuel2 ${who}: its privacy manifest parses and says it does not track`, !!m && m.NSPrivacyTracking === false && Array.isArray(m.NSPrivacyTrackingDomains) && m.NSPrivacyTrackingDomains.length === 0 && Array.isArray(m.NSPrivacyCollectedDataTypes), err || JSON.stringify(m && { t: m.NSPrivacyTracking, d: m.NSPrivacyTrackingDomains }));
+    const decl = {};
+    ((m && m.NSPrivacyAccessedAPITypes) || []).forEach((x) => { decl[x.NSPrivacyAccessedAPIType] = x.NSPrivacyAccessedAPITypeReasons || []; });
+    const bad = [];
+    for (const [cat, [re, reasons]] of Object.entries(RR)) {
+      const uses = srcs.some((s) => re.test(s.replace(/\/\/.*$/gm, '')));
+      if (uses && !(decl[cat] && decl[cat].length)) bad.push(cat + ' is called and not declared');
+      if (decl[cat]) decl[cat].forEach((r) => { if (!reasons.includes(r)) bad.push(cat + ' gives ' + r + ', not a reason Apple lists for it'); });
+    }
+    Object.keys(decl).forEach((c) => { if (!RR[c]) bad.push(c + ' is not a category this check knows'); });
+    ok(`fuel2 ${who}: every required-reason API its Swift calls is declared, with a reason Apple lists`, srcs.length > 0 && bad.length === 0, bad.join('; ') || 'no Swift found');
+  }
+  /* the App Group is the one place either reads defaults from, and the app also keeps its own */
+  const ud = (w) => ((got[w] && got[w].NSPrivacyAccessedAPITypes) || []).filter((x) => x.NSPrivacyAccessedAPIType === 'NSPrivacyAccessedAPICategoryUserDefaults').map((x) => x.NSPrivacyAccessedAPITypeReasons.join()).join();
+  ok('fuel2: the widgets read the App Group (1C8F.1), and the app keeps its own defaults (CA92.1) and writes the group (1C8F.1)', ud('the widgets') === '1C8F.1' && ud('the app') === 'CA92.1,1C8F.1', { widgets: ud('the widgets'), app: ud('the app') });
+  /* what the label says is collected, the manifest says too, linked the same way */
+  const LBL = { 'Search History': 'SearchHistory', 'Health & Fitness': 'Fitness', 'Name': 'Name', 'Other User Content': 'OtherUserContent', 'Contacts': 'Contacts', 'User ID': 'UserID' };
+  const listing = read('fuel2-ios/APP-STORE-LISTING.md'), label = {};
+  for (const mm of listing.matchAll(/^- ([A-Za-z &]+): Data (Not Linked|Linked) to You/gm)) label[LBL[mm[1]] || '?' + mm[1]] = mm[2] === 'Linked';
+  const mani = {};
+  ((got['the app'] && got['the app'].NSPrivacyCollectedDataTypes) || []).forEach((x) => { mani[String(x.NSPrivacyCollectedDataType).replace('NSPrivacyCollectedDataType', '')] = x.NSPrivacyCollectedDataTypeLinked; if (x.NSPrivacyCollectedDataTypeTracking !== false) mani['tracking:' + x.NSPrivacyCollectedDataType] = 1; });
+  ok('fuel2: the app\'s manifest collects what the App Privacy label lists, linked as it lists, tracking nothing', Object.keys(label).length >= 5 && JSON.stringify(Object.keys(label).sort().map((k) => [k, label[k]])) === JSON.stringify(Object.keys(mani).sort().map((k) => [k, mani[k]])), { label, mani });
+  /* nothing runs xcodebuild here, so the wiring is read: each copied, each a resource of its target */
+  const rb = read('fuel2-ios/native/add-widgets.rb').replace(/^\s*#.*$/gm, '');
+  ok('fuel2: add-widgets.rb puts each manifest in its own target\'s resources', /FileUtils\.cp\(File\.join\(root, 'native', 'App', 'PrivacyInfo\.xcprivacy'\)/.test(rb) && /ext\.resources_build_phase\.add_file_reference\(pv/.test(rb) && /app\.resources_build_phase\.add_file_reference\(pa/.test(rb) && /pv = grp\.new_reference\('PrivacyInfo\.xcprivacy'\)/.test(rb));
+  const wf = read('.github/workflows/fuel2-testflight.yml');
+  ok('fuel2: the build opens the archive and fails without a manifest in the app or the widgets', /PrivacyInfo\.xcprivacy" "\$APP"\/PlugIns\/\*\.appex\/PrivacyInfo\.xcprivacy/.test(wf) && /::error::No privacy manifest/.test(wf));
+  ok('fuel2: a build without the App Group warns loudly that its widgets are empty, and does not fail', /if: \$\{\{ !inputs\.capabilities \}\}\n\s+run: \|\n\s+echo "::warning/.test(wf));
+  /* the listing quotes the camera string the build writes, word for word */
+  const cw = (wf.match(/NSCameraUsageDescription -string "([^"]+)"/) || [])[1], cl = (listing.match(/\*\*Camera:\*\*[^\n]*\n"([^"]+)"/) || [])[1];
+  ok('fuel2: the listing\'s camera string is the one the build writes', !!cw && cw === cl, { build: cw, listing: cl });
+  /* the font's licence travels with the font, and the marketing page stays on the website */
+  const bw = read('fuel2-ios/build-www.sh');
+  ok('fuel2: the app ships Inter with its licence, and without the marketing page', fs.existsSync(path.join(ROOT, 'arc/fonts/OFL.txt')) && /SIL OPEN FONT LICENSE Version 1\.1/.test(read('arc/fonts/OFL.txt')) && /The Inter Project Authors/.test(read('arc/fonts/OFL.txt')) && /cp \.\.\/arc\/fonts\/\* www\/arc\/fonts\//.test(bw) && /test -f www\/arc\/fonts\/OFL\.txt/.test(bw) && /rm -rf www\/fuel2\/about/.test(bw));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

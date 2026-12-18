@@ -111,6 +111,26 @@ jobs:
             TARGETED_DEVICE_FAMILY=1 \
             MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION="${{ github.run_number }}"
 
+      # Apple refuses a build whose binaries call a required-reason API (UserDefaults)
+      # with no privacy manifest saying why, so the archive is opened and both read
+      - name: Check the privacy manifests are in the app and the widgets
+        run: |
+          APP="$RUNNER_TEMP/FUEL2.xcarchive/Products/Applications/App.app"
+          for F in "$APP/PrivacyInfo.xcprivacy" "$APP"/PlugIns/*.appex/PrivacyInfo.xcprivacy; do
+            [ -f "$F" ] || { echo "::error::No privacy manifest at $F. native/add-widgets.rb should have put it in the target's resources."; exit 1; }
+            plutil -lint "$F"
+          done
+
+      # Unticked, the widgets ship and can only ever say "Open FUEL2": said as loudly as
+      # a run can say it without failing, because a build made only to test the rest is
+      # a fair thing to want, and one sent for review that way is not
+      - name: Warn that the widgets will be empty
+        if: ${{ !inputs.capabilities }}
+        run: |
+          echo "::warning title=Widgets will be empty::Built without the App Group (capabilities unticked), so every widget in this build shows 'Open FUEL2' and never a figure. Do not send this build for review. Make the App Group once (fuel2-ios/SETUP-CLOUD.md, Widgets) and run again with capabilities ticked."
+          echo "## Widgets will be empty" >> "$GITHUB_STEP_SUMMARY"
+          echo "This build has no App Group, so the widgets can only say Open FUEL2. Do not send it for review: see fuel2-ios/SETUP-CLOUD.md and run again with capabilities ticked." >> "$GITHUB_STEP_SUMMARY"
+
       # The archive is unsigned, so nothing in it says the app and its widgets share an
       # App Group. Stamping the entitlements in here is what the export keeps.
       - name: Keep the entitlements in the archive

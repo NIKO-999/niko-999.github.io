@@ -64,7 +64,13 @@ through an App Group. Apple's build key cannot create one, so make it once:
 4. Run the workflow with **capabilities** ticked.
 
 Unticked (the default) the widgets are still in the app, and say
-"Open FUEL2" because nothing can hand them the figures. Nothing else changes.
+"Open FUEL2" because nothing can hand them the figures. Nothing else changes,
+and the run says so in a yellow warning and on its summary page. **Never send
+a build made unticked for review**: the listing sells widgets that show your
+day, and those would only ever say "Open FUEL2".
+
+To check a build before sending it: install it from TestFlight, log a food,
+add the Calories widget to the Home Screen, and see the figure.
 
 ## Friends: reading reports (every day while Friends is live)
 
