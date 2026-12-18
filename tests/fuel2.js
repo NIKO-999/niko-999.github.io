@@ -1567,25 +1567,53 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await A.c.close(); await B.c.close();
     {
       /* THE BOARD WHILE IT LOADS: two friends this phone has no copy of yet,
-         planted on the server with more days on target than you, so they
-         land above you */
+         planted on the server level with you this week, so the guess that
+         puts them below you is right, and with days on target LAST week, so
+         a winner lands and the crown line held for it stays */
       const FK = '0123456789abcdef0123456789abcdef';
       const frc = async (fr, s) => { const x = await ctx(s || seed); await x.c.addInitScript(`(() => { if (!localStorage.getItem('fuel2.fr.v1')) localStorage.setItem('fuel2.fr.v1', ${JSON.stringify(JSON.stringify(fr))}); })()`); await x.page.reload(); await x.page.waitForTimeout(400); return x; };
       const C = await frc({ on: true, code: 'DQDQDQDQ', key: FK, name: 'Me', list: ['BQBQBQBQ', 'CQCQCQCQ'], cache: {} });
-      const wk = await C.page.evaluate(() => { const m = fuMonday(today()), o = (n) => { const d = {}; for (let j = 0; j < n; j++) d[ymd(addDays(m, j))] = 2; return d; }; return { b: o(4), c: o(3) }; });
-      kv.set('fuelfr:BQBQBQBQ', JSON.stringify({ kh: 'x', n: 'Bo', ac: 200, d: wk.b, st: 2, bs: 2, ml: [], at: Date.now() }));
-      kv.set('fuelfr:CQCQCQCQ', JSON.stringify({ kh: 'x', n: 'Cy', ac: 40, d: wk.c, st: 1, bs: 1, ml: [], at: Date.now() }));
+      const wk = await C.page.evaluate(() => { const m = addDays(fuMonday(today()), -7), o = (n) => { const d = {}; for (let j = 0; j < n; j++) d[ymd(addDays(m, j))] = 2; return d; }; return { b: o(4), c: o(3), f: (() => { const d = {}, m0 = fuMonday(today()); for (let j = 0; j < 5; j++) d[ymd(addDays(m0, j))] = 2; return d; })() }; });
+      kv.set('fuelfr:BQBQBQBQ', JSON.stringify({ kh: 'x', n: 'Bo', ac: 200, d: wk.b, st: 0, bs: 4, ml: [], at: Date.now() }));
+      kv.set('fuelfr:CQCQCQCQ', JSON.stringify({ kh: 'x', n: 'Cy', ac: 40, d: wk.c, st: 0, bs: 3, ml: [], at: Date.now() }));
       await slow(C.page, /^GET .*\/v1\/fuelfr\/[BC]Q/, 1200);
-      const L = frLog(C.page, 1700, () => () => { const rs = [...document.querySelectorAll('#frBoard .fr-row')], me = document.querySelector('#frBoard .fr-row.is-me'), pt = document.getElementById('fuFr').getBoundingClientRect().top; return { rows: rs.map((r) => r.classList.contains('is-skel') ? '~' : r.dataset.k).join(), me: me ? Math.round(me.getBoundingClientRect().top - pt) : null, h: rs.map((r) => Math.round(r.getBoundingClientRect().height)).join(), busy: !!document.querySelector('#frBoard[aria-busy="true"]') }; });
+      const L = frLog(C.page, 1700, () => () => { const rs = [...document.querySelectorAll('#frBoard .fr-row')], me = document.querySelector('#frBoard .fr-row.is-me'), pt = document.getElementById('fuFr').getBoundingClientRect().top, bd = document.getElementById('frBoard'), w = document.querySelector('#frBoard .fr-win'); return { rows: rs.map((r) => r.classList.contains('is-skel') ? '~' : r.dataset.k).join(), me: me ? Math.round(me.getBoundingClientRect().top - pt) : null, h: rs.map((r) => Math.round(r.getBoundingClientRect().height)).join(), busy: !!document.querySelector('#frBoard[aria-busy="true"]'), bh: bd ? Math.round(bd.getBoundingClientRect().height) : null, win: w ? (w.classList.contains('is-skel') ? '~' : 'w') + Math.round(w.getBoundingClientRect().height) : '-' }; });
       await C.page.click('.fu-bar [data-v="fr"]'); const fl = (await L).filter((x) => x.rows); await C.page.unroute(WORKER + '/**');
-      const pre = fl.filter((x) => x.rows === '~,~,me'), post = fl.filter((x) => x.rows === 'BQBQBQBQ,CQCQCQCQ,me');
-      ok('a friend not fetched yet is a loading row of their own height, above yours, with the board marked busy', pre.length > 30 && pre.every((x) => x.busy) && pre[0].h.split(',')[0] === post[0].h.split(',')[0], { pre: pre.length, h0: pre[0] && pre[0].h, h1: post[0] && post[0].h });
-      ok('and they land in place: three rows every frame, yours never moves, nothing busy after', fl.every((x) => x.rows === '~,~,me' || x.rows === 'BQBQBQBQ,CQCQCQCQ,me') && new Set(fl.map((x) => x.me)).size === 1 && post.length > 5 && post.every((x) => !x.busy), { me: [...new Set(fl.map((x) => x.me))], rows: [...new Set(fl.map((x) => x.rows))] });
+      const pre = fl.filter((x) => x.rows === 'me,~,~'), post = fl.filter((x) => x.rows === 'me,BQBQBQBQ,CQCQCQCQ');
+      ok('a friend not fetched yet is a loading row of their own height, guessed level with you and so below you, with the board marked busy', pre.length > 30 && pre.every((x) => x.busy) && pre[0].h.split(',')[1] === post[0].h.split(',')[1], { pre: pre.length, h0: pre[0] && pre[0].h, h1: post[0] && post[0].h });
+      ok('and they land in place: three rows every frame, yours never moves, nothing busy after', fl.every((x) => x.rows === 'me,~,~' || x.rows === 'me,BQBQBQBQ,CQCQCQCQ') && new Set(fl.map((x) => x.me)).size === 1 && post.length > 5 && post.every((x) => !x.busy), { me: [...new Set(fl.map((x) => x.me))], rows: [...new Set(fl.map((x) => x.rows))] });
+      /* last week's winner is decided by the friends still loading: the line
+         is held at its height while they do, so it lands without a row moving */
+      ok('the crown line is held at its own height while they load, and the board is one height from the first frame to the last', pre.every((x) => x.win[0] === '~') && post.length && post[post.length - 1].win[0] === 'w' && new Set(fl.map((x) => x.win.slice(1))).size === 1 && new Set(fl.map((x) => x.bh)).size === 1, { win: [...new Set(fl.map((x) => x.win))], bh: [...new Set(fl.map((x) => x.bh))] });
+      /* A WRONG GUESS IS A SLIDE: a friend who lands above you moves your row
+         and the board's foot over several frames, never a row in one */
+      kv.set('fuelfr:FQFQFQFQ', JSON.stringify({ kh: 'x', n: 'Fe', ac: 120, d: wk.f, st: 5, bs: 5, ml: [], at: Date.now() }));
+      await slow(C.page, /^GET .*\/v1\/fuelfr\/FQ/, 600);
+      const Lw = frLog(C.page, 1300, () => () => { const me = document.querySelector('#frBoard .fr-row.is-me'), bd = document.getElementById('frBoard'); return { me: me ? me.getBoundingClientRect().top : null, bh: bd ? bd.getBoundingClientRect().height : null }; });
+      await C.page.evaluate(() => { FRS.list.push('FQFQFQFQ'); frPull(); fuRender(); }); const wl = (await Lw).filter((x) => x.me !== null); await C.page.unroute(WORKER + '/**'); await settle(C.page);
+      {
+        const st = (k) => Math.max(...wl.slice(1).map((x, i) => Math.abs(x[k] - wl[i][k])));
+        ok('a friend who lands above where they were guessed slides your row and the board\'s foot down, no more than a fifth of a row a frame', wl[wl.length - 1].me - wl[0].me > 60 && st('me') < 20 && st('bh') < 20, { me: [wl[0].me, wl[wl.length - 1].me], bh: [wl[0].bh, wl[wl.length - 1].bh], step: st('me'), bstep: st('bh') });
+      }
+      await C.page.evaluate(() => { FRS.list = FRS.list.filter((c) => c !== 'FQFQFQFQ'); delete FRS.cache.FQFQFQFQ; frSave(); fuRender(); }); kv.delete('fuelfr:FQFQFQFQ'); await settle(C.page);
+      /* A PULL THAT CHANGES NOTHING DRAWS NOTHING: a row a keyboard or
+         VoiceOver has reached keeps its place through the minute's refresh,
+         and when the refresh does change the board, focus goes to the same
+         friend's new row */
+      {
+        const fo = await C.page.evaluate(async () => { const r = document.querySelector('#frBoard .fr-row[data-k="BQBQBQBQ"]'); r.focus(); frPull(); await new Promise((z) => setTimeout(z, 900)); const a = document.activeElement; return { k: a && a.dataset ? a.dataset.k : null, same: a === r, live: r.isConnected }; });
+        ok('a refresh that changes nothing leaves the board, and the focused friend row, exactly where they were', fo.k === 'BQBQBQBQ' && fo.same && fo.live, fo);
+        const rb = JSON.parse(kv.get('fuelfr:BQBQBQBQ')); kv.set('fuelfr:BQBQBQBQ', JSON.stringify(Object.assign({}, rb, { n: 'Bob' })));
+        const fc = await C.page.evaluate(async () => { const r = document.querySelector('#frBoard .fr-row[data-k="BQBQBQBQ"]'); r.focus(); frPull(); await new Promise((z) => setTimeout(z, 900)); const a = document.activeElement; return { k: a && a.dataset ? a.dataset.k : null, rebuilt: !r.isConnected }; });
+        kv.set('fuelfr:BQBQBQBQ', JSON.stringify(rb)); await C.page.evaluate(() => frPull()); await settle(C.page);
+        ok('and a refresh that does change it keeps focus on the same friend\'s new row', fc.rebuilt && fc.k === 'BQBQBQBQ', fc);
+      }
       /* a row that changes place slides there rather than jumping a row */
       const L2 = frLog(C.page, 600, () => () => { const r = document.querySelector('#frBoard .fr-row[data-k="CQCQCQCQ"]'); return { y: r ? r.getBoundingClientRect().top : null }; });
       await C.page.evaluate(() => { FRS.cache.CQCQCQCQ.d = Object.assign({}, FRS.cache.BQBQBQBQ.d); FRS.cache.CQCQCQCQ.st = 9; fuRender(); });
       const yl = (await L2).map((x) => x.y); const step = Math.max(...yl.slice(1).map((y, i) => Math.abs(y - yl[i])));
-      ok('a friend who overtakes another slides up into place, no more than a fifth of a row a frame', yl[yl.length - 1] < yl[0] - 40 && step < 20, { from: yl[0], to: yl[yl.length - 1], step });
+      /* two rows up here, over you as well, so the bound is a share of the way rather than of a row */
+      ok('a friend who overtakes another slides up into place, no more than a quarter of the way a frame', yl[yl.length - 1] < yl[0] - 40 && step < (yl[0] - yl[yl.length - 1]) / 4, { from: yl[0], to: yl[yl.length - 1], step });
       /* NO SIGNAL for somebody never fetched: the board says so, and draws no row for ever loading */
       const e1 = errors.length;
       await slow(C.page, /^GET .*\/v1\/fuelfr\/EQ/, -1);
@@ -1613,12 +1641,26 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const gone = (await L4).filter((x) => !x.l).length;
       ok('checking the Lift friends again keeps the card up the whole time', gone === 0, gone);
       workerReq.length = 0; await pressMark(D.page, '#frLift');
-      const L5 = frLog(D.page, 2600, () => () => { const l = document.getElementById('frLift'); return { l: l ? (l.disabled ? 'dis' : 'en') + (l.querySelector('.fu-spin') ? '+spin' : '') + ' ' + l.querySelector('.fr-lift-n').textContent : '-' }; });
+      const rest = await D.page.evaluate(() => { const l = document.getElementById('frLift'), r = (e) => Math.round(e.getBoundingClientRect().height) + 'x' + Math.round(e.getBoundingClientRect().width); return r(l) + '|' + r(l.querySelector('small')) + '|' + r(l.querySelector('.fr-lift-n')); });
+      const L5 = frLog(D.page, 2600, () => () => { const l = document.getElementById('frLift'), bd = document.getElementById('frBoard'), r = (e) => Math.round(e.getBoundingClientRect().height) + 'x' + Math.round(e.getBoundingClientRect().width), w = l && l.querySelector('.fr-lift-w');
+        return { l: l ? (l.disabled ? 'dis' : 'en') + (l.querySelector('.fu-spin') ? '+spin' : '') + (w && getComputedStyle(w).visibility === 'hidden' ? '' : ' ' + l.querySelector('.fr-lift-n').textContent) : '-', name: l ? l.getAttribute('aria-label') : null, box: l ? r(l) + '|' + r(l.querySelector('small')) + '|' + r(l.querySelector('.fr-lift-n')) : null,
+          bh: bd.getBoundingClientRect().height, lt: l ? l.getBoundingClientRect().top : null, nw: [...bd.querySelectorAll('.fr-row:not(.is-me)')].map((x) => x.dataset.k + ':' + Math.round(+getComputedStyle(x).opacity * 100)).join() }; });
       if (await D.page.$('#frLift')) await D.page.click('#frLift'); await D.page.waitForTimeout(1200); await D.page.evaluate(() => { const l = document.getElementById('frLift'); if (l) l.click(); });
       const run = (await L5).filter((x) => x.pr), during = run.filter((x) => x.l !== '-');
       await D.page.waitForTimeout(600); await D.page.unroute(WORKER + '/**');
       const gets = workerReq.filter((u) => /fuelfr\/[BC]Q[BC]Q[BC]Q[BC]Q$/.test(u)).length, toast = await txt(D.page, '#fuToast');
-      ok('Add your Lift friends is busy, Adding… with a ring, every frame of the run, even as each one lands', during.length > 30 && during.every((x) => x.l === 'dis+spin Adding…') && run[run.length - 1].l === '-', { bad: during.filter((x) => x.l !== 'dis+spin Adding…').slice(0, 3), last: run[run.length - 1] });
+      ok('Add your Lift friends is busy, a ring in the pill and named Adding, every frame of the run, even as each one lands', during.length > 30 && during.every((x) => x.l === 'dis+spin' && /^Adding/.test(x.name)) && run[run.length - 1].l === '-', { bad: during.filter((x) => !(x.l === 'dis+spin' && /^Adding/.test(x.name))).slice(0, 3), last: run[run.length - 1] });
+      /* the busy pill is the word's box: 'Adding…' in it wrapped the caption
+         and the card under the finger grew 17 px on the press */
+      ok('and busy, the card, its caption and the pill are the size they were before the press, every frame', during.length > 30 && during.every((x) => x.box === rest), { rest, bad: [...new Set(during.map((x) => x.box))] });
+      {
+        /* the board's foot and the card under it move with the rows, and a
+           friend who lands fades up rather than drawing over the row sliding off */
+        const bs = run.slice(1).map((x, i) => Math.abs(x.bh - run[i].bh)), ls = run.filter((x) => x.lt !== null), lstep = ls.slice(1).map((x, i) => Math.abs(x.lt - ls[i].lt));
+        const first = {}; run.forEach((x) => x.nw.split(',').filter(Boolean).forEach((q) => { const [k, o] = q.split(':'); if (!(k in first)) first[k] = +o; }));
+        ok('a friend added from Lift grows the board over several frames and the Lift card under it goes with it, never a row in one frame', run[run.length - 1].bh - run[0].bh > 120 && Math.max(...bs) < 45 && bs.filter((d) => d > 0.5).length >= 6 && Math.max(0, ...lstep) < 45, { grew: run[run.length - 1].bh - run[0].bh, step: Math.max(...bs), lstep: Math.max(0, ...lstep) });
+        ok('and each friend\'s row arrives faded out, not at full strength over the row sliding away', Object.keys(first).length === 2 && Object.values(first).every((o) => o < 20), first);
+      }
       ok('a second press mid-run adds nobody twice, and the toast counts the whole run', gets === 2 && /Added 2 friends from Lift/.test(toast) && (await D.page.evaluate(() => FRS.list.length)) === 2, { gets, toast });
       await D.c.close();
     }

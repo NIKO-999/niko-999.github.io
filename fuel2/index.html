@@ -617,7 +617,7 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
    the scanner's dark glass, and on the cream of a log button it would not
    be there at all. Busy is not disabled-looking either: the press was
    taken and is being answered, so the button stays at full strength */
-.fu-btn .fu-spin, .fr-lift-n .fu-spin { display: inline-block; width: 15px; height: 15px; vertical-align: -3px; margin-right: 8px; border-color: color-mix(in srgb, currentColor 28%, transparent); border-top-color: currentColor; }
+.fu-btn .fu-spin { display: inline-block; width: 15px; height: 15px; vertical-align: -3px; margin-right: 8px; border-color: color-mix(in srgb, currentColor 28%, transparent); border-top-color: currentColor; }
 .fu-btn.is-busy:disabled { opacity: 1; }
 .fu-askm { font-size: 13px; color: var(--bad); margin: -2px 0 10px; }
 .fu-askm:empty { display: none; }
@@ -800,15 +800,23 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-lift-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .fr-lift-t b { font-size: 15px; font-weight: 600; }
 .fr-lift-t small { font-size: 13px; color: var(--dim); }
-.fr-lift-n { padding: 8px 14px; border-radius: 999px; background: var(--log); color: var(--on-log); font-weight: 700; font-size: 14px; }
+.fr-lift-n { position: relative; padding: 8px 14px; border-radius: 999px; background: var(--log); color: var(--on-log); font-weight: 700; font-size: 14px; }
 .fr-lift:disabled { opacity: .6; }
 .fr-lift.is-busy:disabled { opacity: 1; }
+/* BUSY IN THE PILL'S OWN BOX: the ring takes the word's place and the word
+   keeps its width. 'Adding…' in the pill made it 58 px wider, the caption
+   beside it wrapped, and the card under the finger grew 17 px on the press */
+.fr-lift-n .fu-spin { position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-color: color-mix(in srgb, currentColor 28%, transparent); border-top-color: currentColor; }
+.fr-lift.is-busy .fr-lift-w { visibility: hidden; }
 .fr-addb { position: relative; width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); margin-right: -8px; }
 .fr-addb svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fr-card { padding: 14px 16px 4px; margin-top: 6px; }
 .fr-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); }
 .fr-win { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
 .fr-win .fr-crown { width: 18px; height: 18px; }
+/* a winner not known yet: the line held at its own height while the
+   friends who decide it load, so the rows do not slide down when it lands */
+.fr-win.is-skel .fr-crown { color: var(--mark-off); fill: none; }
 .fr-crown { width: 15px; height: 15px; color: #e8b04b; fill: color-mix(in srgb, #e8b04b 30%, transparent); vertical-align: -2px; margin-left: 6px; }
 .fr-msb { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 2px 6px 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--log-ink); vertical-align: 2px; letter-spacing: 0; }
 .fr-msb .fu-ic { width: 13px; height: 13px; display: block; }
@@ -4917,10 +4925,24 @@ function frDuo(me, p) {
   return n >= 35 ? Math.max(n, Math.min(me.st || 0, p.st || 0)) : n;
 }
 var IC_CROWN = '<svg class="fu-ic fr-crown" viewBox="0 0 24 24"><path d="M3.5 8l4.2 3.6L12 5l4.3 6.6L20.5 8l-1.8 10H5.3z"/></svg>';
+/* BUILT ASIDE, SWAPPED ONLY IF IT DIFFERS. The board is drawn again on
+   every pull, a minute apart, and nearly every pull changes nothing: swapped
+   regardless, the row a keyboard or VoiceOver had reached was thrown away
+   under it and focus fell to the page. When something did change, focus
+   goes to the same friend's new row */
 function fuRenderFr() {
-  var root = $('#fuFr'), was = frFlipLive ? frFlipRead(root) : {}; root.textContent = '';
+  var root = $('#fuFr'), nr = document.createElement('div');
+  if (!FRS.on) frOffScreen(nr); else frBoard(nr);
+  if (frFlipLive && nr.innerHTML === root.innerHTML) return;
+  var was = frFlipLive ? frFlipRead(root) : {}, ae = document.activeElement, fk = null;
+  if (ae && root.contains(ae)) fk = ae.id ? '#' + ae.id : ae.dataset && ae.dataset.k ? '.fr-row[data-k="' + ae.dataset.k + '"]' : null;
+  root.textContent = '';
+  while (nr.firstChild) root.appendChild(nr.firstChild);
   frFlipLive = true;
-  if (!FRS.on) { frOffScreen(root); return; }
+  if (FRS.on) frFlip(root, was);
+  var nf = fk && $(fk, root); if (nf) nf.focus({ preventScroll: true });
+}
+function frBoard(root) {
   var hd = el('<div class="fr-hd"><h1 class="fu-h1">Friends</h1><button type="button" class="fr-addb" id="frAdd" aria-label="Add a friend"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.9-3.8 3.6-5.6 6.5-5.6s5.6 1.8 6.5 5.6M19 7v6M16 10h6"/></svg></button></div>');
   root.appendChild(hd);
   $('#frAdd', hd).addEventListener('click', frAddSheet);
@@ -4930,6 +4952,15 @@ function fuRenderFr() {
      The ring and the legend carry them too, so neither changes size */
   var sk = frBusy ? FRS.list.filter(function (c) { return !FRS.cache[c] && !frNoRec[c]; }) : [];
   var skp = sk.map(function (c) { return { code: c, skel: 1, ac: -1, n: '', w: [0, 0, 0, 0, 0, 0, 0] }; });
+  /* WHERE THEY ARE GUESSED TO LAND: at the median of everybody already on
+     the board, after anyone level with it, which is the guess wrong by the
+     fewest rows. With only you known it is level with you, and a tie is
+     yours, so they wait below you. Always above, your row slid 162 px up
+     every time they came in behind you; a wrong guess is now that slide the
+     other way, and a right one moves nothing */
+  var at = 0;
+  if (sk.length) { var mid = ps.map(function (p) { return p.score; }).sort(function (a, b) { return a - b; })[(ps.length - 1) >> 1]; at = ps.filter(function (p) { return p.score >= mid; }).length; }
+  var all = ps.slice(0, at).concat(skp, ps.slice(at));
   var wins = frWins(ps), winSet = wins.last.map(function (p) { return p.me ? 'me' : p.code; });
   var card = el('<div class="fu-card fr-card" id="frBoard"><div class="fr-top"><span>This week</span><span>days on target</span></div><div class="fr-rw"></div></div>');
   if (sk.length) card.setAttribute('aria-busy', 'true');
@@ -4940,21 +4971,27 @@ function fuRenderFr() {
     var names = wins.last.map(function (p) { return p.me ? 'You' : p.n; });
     $('span', wl).textContent = (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' tied' : names[0] + ' won') + ' last week · ' + wins.top + '/7';
     card.insertBefore(wl, card.firstChild);
+  } else if (sk.length) {
+    /* held for them: one day on target last week between everybody makes a
+       winner, so the line nearly always lands; drawn only on arrival it
+       pushed every row 42 px down. If nobody did, it goes, and that is the
+       one way this guess is wrong */
+    card.insertBefore(el('<div class="fr-win is-skel" aria-hidden="true">' + IC_CROWN + '<span><i class="fr-sk" style="width:150px"></i></span></div>'), card.firstChild);
   }
   var rw = $('.fr-rw', card);
-  rw.appendChild(el(frRing(skp.concat(ps))));
+  rw.appendChild(el(frRing(all)));
   var leg = el('<div class="fr-leg"></div>');
-  skp.concat(ps).slice(0, 5).forEach(function (p) {
+  all.slice(0, 5).forEach(function (p) {
     var x = el('<div><i></i><span></span><b class="fu-num"></b></div>');
     if (p.skel) { $('i', x).style.background = 'var(--mark-off)'; $('span', x).innerHTML = '<i class="fr-sk" style="width:56px"></i>'; $('b', x).innerHTML = '<i class="fr-sk" style="width:22px"></i>'; leg.appendChild(x); return; }
     $('i', x).style.background = frCol(p.ac); $('span', x).textContent = p.me ? FRS.name || 'You' : p.n; $('b', x).textContent = p.score + '/7'; leg.appendChild(x);
   });
   rw.appendChild(leg);
-  sk.forEach(function (c) {
-    var r = el('<div class="fr-row is-skel" aria-hidden="true"><span class="fr-dot"></span><span class="fr-t"><b><i class="fr-sk" style="width:46%"></i></b><small><i class="fr-sk" style="width:32%"></i></small></span><span class="fr-sc fu-num"><i class="fr-sk" style="width:24px"></i></span></div>');
-    r.dataset.k = c; r.appendChild(el(frStrip(skp[0]))); card.appendChild(r);
-  });
-  ps.forEach(function (p) {
+  all.forEach(function (p) {
+    if (p.skel) {
+      var q = el('<div class="fr-row is-skel" aria-hidden="true"><span class="fr-dot"></span><span class="fr-t"><b><i class="fr-sk" style="width:46%"></i></b><small><i class="fr-sk" style="width:32%"></i></small></span><span class="fr-sc fu-num"><i class="fr-sk" style="width:24px"></i></span></div>');
+      q.dataset.k = p.code; q.appendChild(el(frStrip(p))); card.appendChild(q); return;
+    }
     var r = el('<button type="button" class="fr-row"><span class="fr-dot"></span><span class="fr-t"><b></b><small></small></span><span class="fr-sc fu-num"></span></button>');
     if (p.me) r.classList.add('is-me');
     $('.fr-dot', r).style.background = frCol(p.ac);
@@ -4969,7 +5006,9 @@ function fuRenderFr() {
     $('.fr-sc', r).textContent = p.score + '/7';
     r.appendChild(el(frStrip(p)));
     r.setAttribute('aria-label', (p.me ? 'You' : p.n) + ', ' + p.score + ' of 7 days on target this week, ' + frLine(p));
-    r.addEventListener('click', function () { frPage(p); });
+    /* read at the press: a board left in place keeps the listeners of the
+       draw that made it, and a friend's meals can change without the row */
+    r.addEventListener('click', function () { var k = p.me ? 'me' : p.code; frPage(frPeople().filter(function (x) { return (x.me ? 'me' : x.code) === k; })[0] || p); });
     r.dataset.k = p.me ? 'me' : p.code;
     card.appendChild(r);
   });
@@ -4977,7 +5016,6 @@ function fuRenderFr() {
   /* below the board, never above it: it is known only after a round trip,
      and arriving over the board shoved every row 74px under your thumb */
   frLiftRow(root);
-  frFlip(root, was);
 }
 /* A ROW THAT CHANGES PLACE SLIDES THERE. The board is rebuilt whole, so a
    friend whose week overtakes yours, or one landing below you, would
@@ -4987,23 +5025,47 @@ function fuRenderFr() {
    rows left from the last visit were laid out at another tab's scroll */
 var frFlipLive = false;
 function frFlipRead(root) {
-  var o = {};
-  if (root.hidden || root.offsetParent === null) return o;
-  $$('#frBoard .fr-row[data-k]', root).forEach(function (r) { o[r.dataset.k] = r.getBoundingClientRect().top; });
+  var o = {}, bd = $('#frBoard', root);
+  if (root.hidden || root.offsetParent === null || !bd) return o;
+  $$('.fr-row[data-k]', bd).forEach(function (r) { o[r.dataset.k] = r.getBoundingClientRect().top; o[' o' + r.dataset.k] = +getComputedStyle(r).opacity; });
+  o[' h'] = bd.getBoundingClientRect().height; var w = $('#frWin', bd); o[' win'] = w ? +getComputedStyle(w).opacity : 0;
   return o;
 }
+/* AND THE BOARD'S EDGE GOES WITH THEM. The rows slid while the card grew
+   or shrank in one frame, so its foot and the Lift card under it jumped a
+   row (81 px) while the rows inside were still on their way. Its height
+   now runs over the same curve, clipped meanwhile so a row coming in at
+   the foot is not drawn past the edge. A row that was not there before
+   fades up once the rows it lands among have started to move off it: drawn
+   at once it sat at full strength on top of the one sliding out from under.
+   A draw that lands mid-fade carries the fade on from where it was: the
+   last friend from Lift is drawn twice in one task, and the second draw
+   put them at full strength at once */
 function frFlip(root, was) {
   if (!Object.keys(was).length || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-  var mv = [];
+  var bd = $('#frBoard', root), mv = [], fresh = [], h1 = bd ? bd.getBoundingClientRect().height : 0, grow = bd && Math.abs(h1 - was[' h']) >= 1;
   $$('#frBoard .fr-row[data-k]', root).forEach(function (r) {
-    var y0 = was[r.dataset.k]; if (y0 === undefined) return;
+    var y0 = was[r.dataset.k], o0 = was[' o' + r.dataset.k];
+    if (y0 === undefined || o0 < .99) { r.dataset.fo = y0 === undefined ? 0 : o0; fresh.push(r); }
+    if (y0 === undefined) return;
     var dy = y0 - r.getBoundingClientRect().top; if (Math.abs(dy) < 1) return;
     r.style.transform = 'translateY(' + dy + 'px)'; mv.push(r);
   });
-  if (!mv.length) return;
+  var w = $('#frWin', root); if (w && !(was[' win'] >= .99)) { w.dataset.fo = was[' win'] || 0; fresh.push(w); }
+  if (!mv.length && !fresh.length && !grow) return;
+  if (grow) { bd.style.height = was[' h'] + 'px'; bd.style.overflow = 'hidden'; }
+  fresh.forEach(function (r) { r.style.opacity = r.dataset.fo; delete r.dataset.fo; });
   root.getBoundingClientRect();
-  mv.forEach(function (r) { r.style.transition = 'transform .32s cubic-bezier(.2, .8, .2, 1)'; r.style.transform = ''; });
-  setTimeout(function () { mv.forEach(function (r) { r.style.transition = ''; }); }, 360);
+  var ease = ' .32s cubic-bezier(.2, .8, .2, 1)';
+  mv.forEach(function (r) { r.style.transition = 'transform' + ease; r.style.transform = ''; });
+  fresh.forEach(function (r) { r.style.transition = 'opacity .22s ease .1s'; r.style.opacity = ''; });
+  if (grow) { bd.style.transition = 'height' + ease; bd.style.height = h1 + 'px'; }
+  /* nothing left inline once it is done: an empty style attribute would
+     tell the next draw, built clean, that the board had changed */
+  setTimeout(function () {
+    mv.concat(fresh).forEach(function (r) { r.style.transition = ''; if (!r.getAttribute('style')) r.removeAttribute('style'); });
+    if (grow) { bd.style.height = ''; bd.style.overflow = ''; bd.style.transition = ''; if (!bd.getAttribute('style')) bd.removeAttribute('style'); }
+  }, 360);
 }
 /* YOUR LIFT FRIENDS: the ones on your Lift list who also use Fuel with
    Lift paired. One press adds them all; someone you took off stays off */
@@ -5036,13 +5098,15 @@ function frLiftRow(root) {
   var b = el('<button type="button" class="fu-card fr-lift" id="frLift"><span class="fr-lift-i"></span><span class="fr-lift-t"><b>Add your Lift friends</b><small></small></span><span class="fr-lift-n fu-num"></span></button>');
   $('.fr-lift-i', b).innerHTML = IC.dumb;
   $('small', b).textContent = cs.length === 1 ? '1 friend from Lift uses Fuel' : cs.length + ' friends from Lift use Fuel';
-  $('.fr-lift-n', b).textContent = 'Add';
+  $('.fr-lift-n', b).innerHTML = '<span class="fr-lift-w">Add</span>';
   if (frLiftAdding) {
-    b.disabled = true; b.classList.add('is-busy'); b.setAttribute('aria-busy', 'true');
-    $('.fr-lift-n', b).innerHTML = '<span class="fu-spin" aria-hidden="true"></span>'; $('.fr-lift-n', b).appendChild(document.createTextNode('Adding…'));
+    b.disabled = true; b.classList.add('is-busy'); b.setAttribute('aria-busy', 'true'); b.setAttribute('aria-label', 'Adding your Lift friends');
+    $('.fr-lift-n', b).insertAdjacentHTML('afterbegin', '<span class="fu-spin" aria-hidden="true"></span>');
   }
   b.addEventListener('click', function () {
     if (frLiftAdding) return;
+    /* who, read at the press: a board left in place keeps this listener */
+    var cs = frLiftCands(); if (!cs.length) return;
     frLiftAdding = cs.slice(); fuRender();
     var n = 0;
     cs.reduce(function (pr, c) { return pr.then(function () { return frAddCode(c).then(function (r) { if (r === 'ok') n++; }); }); }, Promise.resolve())
