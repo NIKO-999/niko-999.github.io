@@ -727,44 +727,136 @@ const kv = () => {
      What a friend can read is a name, a colour, three states a day, a
      streak and shared meals. A calorie figure, a target, a weight or a
      food from a diary riding along in a field nobody named is the leak
-     this cleaner exists to stop, and it would fail in silence. */
+     this cleaner exists to stop, and it would fail in silence.
+
+     AND A READ IS ASKED BY SOMEBODY: their own code and key. That is what
+     lets a block mean anything — an unasked-for read of any code was a
+     door nothing could shut — and it is what keeps the list of who added
+     you, their codes and their names, yours alone. */
   {
     env = { SCHED: kv() };
-    const A = 'K7PQ2M4X', B = 'M4XK7PQ2', AK = 'a'.repeat(32), BK = 'b'.repeat(32);
+    const A = 'K7PQ2M4X', B = 'M4XK7PQ2', C = 'Q2M4XK7P', AK = 'a'.repeat(32), BK = 'b'.repeat(32), CK = 'c'.repeat(32);
+    const rd = (code, who, key) => hit('GET', '/v1/fuelfr/' + code + (who ? '?by=' + who : ''), { key });
     const td = new Date().toISOString().slice(0, 10);
     const old = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
-    let q = await hit('GET', '/v1/fuelfr/' + A);
-    ok('fuelfr: a code nobody claimed reads as nobody', q.status === 404, q.status);
-    q = await hit('PUT', '/v1/fuelfr/' + A, { body: { n: 'Niko' } });
+    let q = await hit('PUT', '/v1/fuelfr/' + A, { body: { n: 'Niko' } });
     ok('fuelfr: a write needs a key', q.status === 401, q.status);
-    q = await hit('PUT', '/v1/fuelfr/' + A, { key: AK, body: { n: '  Niko\u0007 ', ac: 215, d: { [td]: 2, [old]: 2, nope: 2, '2026-01-02': 7 }, st: 9, bs: 21,
+    q = await hit('PUT', '/v1/fuelfr/' + A, { key: AK, body: { n: '  Niko\u0007 ', ac: 215, d: { [td]: 2, [old]: 2, nope: 2, '2026-01-02': 7 }, st: 9, bs: 21, sc: 7, yr: 'AAAA', yv: 'm',
       kcal: 2400, target: 2500, weight: 82, diary: ['Weet-Bix'], ml: [{ n: 'Protein oats', p: 42, c: 61, f: 12, k: 9999, items: ['Oats'] }, { n: '' }, 'x'] } });
     ok('fuelfr: the first write claims the code', q.status === 200, q.status);
-    const g = await (await hit('GET', '/v1/fuelfr/' + A)).json();
+    q = await rd(A);
+    ok('fuelfr: a read with nobody asking is refused', q.status === 401, q.status);
+    q = await rd(A, B, BK);
+    ok('fuelfr: and so is one from a code with no record of its own', q.status === 401, q.status);
+    await hit('PUT', '/v1/fuelfr/' + B, { key: BK, body: { n: 'Sam', ac: 999 } });
+    q = await rd(A, B, AK);
+    ok('fuelfr: or a code asking with somebody else\'s key', q.status === 401, q.status);
+    q = await rd('ZZZZZZZZ', B, BK);
+    ok('fuelfr: a code nobody claimed reads as nobody', q.status === 404, q.status);
+    const g = await (await rd(A, B, BK)).json();
     ok('fuelfr: a friend reads a name, a colour, the day as a state, a streak and shared meals', g.n === 'Niko' && g.ac === 215 && g.d[td] === 2 && g.st === 9 && g.bs === 21 && g.ml.length === 1 && JSON.stringify(g.ml[0]) === JSON.stringify({ n: 'Protein oats', p: 42, c: 61, f: 12 }), JSON.stringify(g));
     ok('fuelfr: a day past five weeks, a key that is not a date, or a state that is not one of three is dropped', Object.keys(g.d).length === 1, JSON.stringify(g.d));
     const raw = env.SCHED.m.get('fuelfr:' + A);
     const rec = JSON.parse(raw);
-    ok('fuelfr: no calorie figure, target, weight or diary food is stored, whatever is sent: exactly the named fields (the streak card placed is a mark, at most the best run; the year is a bit a day), and a shared meal is a name and three figures', JSON.stringify(Object.keys(rec).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'kh', 'ml', 'n', 'sc', 'st', 'yr', 'yv']) && JSON.stringify(Object.keys(rec.ml[0])) === JSON.stringify(['n', 'p', 'c', 'f']) && !/Weet|9999|items/.test(raw), raw);
+    ok('fuelfr: no calorie figure, target, weight or diary food is stored, whatever is sent: exactly the named fields, and a shared meal is a name and three figures', JSON.stringify(Object.keys(rec).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'kh', 'ml', 'n', 'st']) && JSON.stringify(Object.keys(rec.ml[0])) === JSON.stringify(['n', 'p', 'c', 'f']) && !/Weet|9999|items/.test(raw), raw);
+    /* stored and never served is collected for no use: an old app still sends them */
+    ok('fuelfr: the streak card, the year of tracked days and which a profile shows are not kept', !/"sc"|"yr"|"yv"|AAAA/.test(raw), raw);
     ok('fuelfr: the key is kept only as its hash', !raw.includes(AK));
     q = await hit('PUT', '/v1/fuelfr/' + A, { key: BK, body: { n: 'Thief' } });
     ok('fuelfr: another key cannot overwrite a claimed code', q.status === 403, q.status);
     q = await hit('PUT', '/v1/fuelfr/' + A, { key: AK, body: { n: '   ' } });
     ok('fuelfr: a record with no name is refused', q.status === 400, q.status);
-    await hit('PUT', '/v1/fuelfr/' + B, { key: BK, body: { n: 'Sam', ac: 999 } });
-    ok('fuelfr: a colour that is not a hue reads as the cream', (await (await hit('GET', '/v1/fuelfr/' + B)).json()).ac === -1);
+    ok('fuelfr: a colour that is not a hue reads as the cream', (await (await rd(B, A, AK)).json()).ac === -1);
     q = await hit('PUT', '/v1/fuelfr/' + A + '/follow', { key: BK, body: { f: B } });
     ok('fuelfr: adding someone puts you on their list, proved by your own key', q.status === 200 && JSON.parse(env.SCHED.m.get('fuelff:' + A))[0].f === B);
-    ok('fuelfr: and they read who added them', (await (await hit('GET', '/v1/fuelfr/' + A)).json()).fo[0].n === 'Sam');
+    ok('fuelfr: and the server notes who you added, so turning off can find you there', JSON.stringify(JSON.parse(env.SCHED.m.get('fuelfo:' + B))) === JSON.stringify([A]));
+    ok('fuelfr: they read who added them', (await (await rd(A, A, AK)).json()).fo[0].n === 'Sam');
+    {
+      const gB = await (await rd(A, B, BK)).json();
+      ok('fuelfr: and nobody else does: who added you, their codes and names, is not in anybody else\'s read', !('fo' in gB) && !JSON.stringify(gB).includes('Sam'), JSON.stringify(gB));
+    }
     q = await hit('PUT', '/v1/fuelfr/' + A + '/follow', { key: AK, body: { f: B } });
     ok('fuelfr: nobody can add as somebody else', q.status === 403, q.status);
     q = await hit('PUT', '/v1/fuelfr/' + A, { key: AK, body: { n: 'Niko', ml: Array.from({ length: 30 }, (_, i) => ({ n: 'M' + i, p: 9999, c: -5, f: 'x' })) } });
-    const g2 = await (await hit('GET', '/v1/fuelfr/' + A)).json();
+    const g2 = await (await rd(A, B, BK)).json();
     ok('fuelfr: twelve shared meals at most, their figures clamped', g2.ml.length === 12 && g2.ml[0].p === 500 && g2.ml[0].c === 0 && g2.ml[0].f === 0, JSON.stringify(g2.ml.slice(0, 2)));
+
+    /* THE FILTER: a name it refuses is refused whole; a meal it refuses is
+       left out and the rest of the record still goes. Whole words, so the
+       ordinary words that contain one are not caught */
+    q = await hit('PUT', '/v1/fuelfr/' + C, { key: CK, body: { n: 'Sh1t head' } });
+    ok('fuelfr: a name the word filter refuses is refused, and nothing is claimed', q.status === 422 && !env.SCHED.m.has('fuelfr:' + C), q.status);
+    q = await hit('PUT', '/v1/fuelfr/' + C, { key: CK, body: { n: 'f u c k' } });
+    ok('fuelfr: spaced out or in digits it is still refused', q.status === 422, q.status);
+    q = await hit('PUT', '/v1/fuelfr/' + C, { key: CK, body: { n: 'Scunthorpe', ml: [{ n: 'Spicy rapeseed noodles', p: 1, c: 2, f: 3 }, { n: 'Bullsh1t bowl', p: 1, c: 2, f: 3 }, { n: 'Niger stew', p: 1, c: 1, f: 1 }] } });
+    {
+      const gc = await (await rd(C, A, AK)).json();
+      ok('fuelfr: a word that only contains one is not caught, and a refused meal is left out of a record that still goes', q.status === 200 && gc.n === 'Scunthorpe' && gc.ml.map((m) => m.n).join('|') === 'Spicy rapeseed noodles|Niger stew', JSON.stringify(gc));
+    }
+
+    /* REPORT: a person or one meal, with a reason, from somebody with a
+       record. Kept for the developer with what it said at the time, and
+       hidden from the reporter from then on */
+    q = await hit('POST', '/v1/fuelrep', { key: AK, body: { by: A, c: C, w: 'm', m: 'Niger stew', r: 'offensive' } });
+    const repKeys = () => [...env.SCHED.m.keys()].filter((k) => k.startsWith('fuelrep:'));
+    {
+      const r1 = JSON.parse(env.SCHED.m.get(repKeys()[0]) || 'null');
+      ok('fuelrep: a report is kept with who, what it said then, the reason and the reporter', q.status === 200 && repKeys().length === 1 && r1.c === C && r1.n === 'Scunthorpe' && r1.m === 'Niger stew' && r1.ml && r1.ml.p === 1 && r1.r === 'offensive' && r1.by === A, JSON.stringify(r1));
+      const ga = await (await rd(C, A, AK)).json(), gb = await (await rd(C, B, BK)).json();
+      ok('fuelrep: a reported meal is gone from what the reporter reads, and only for them', ga.ml.map((m) => m.n).join() === 'Spicy rapeseed noodles' && gb.ml.length === 2, [ga.ml, gb.ml]);
+    }
+    q = await hit('POST', '/v1/fuelrep', { key: AK, body: { by: A, c: C, w: 'n', r: 'harass' } });
+    ok('fuelrep: a reported person reads as nobody to the reporter from then on', q.status === 200 && (await rd(C, A, AK)).status === 404 && (await rd(C, B, BK)).status === 200);
+    q = await hit('POST', '/v1/fuelrep', { key: BK, body: { by: A, c: C, w: 'n', r: 'spam' } });
+    ok('fuelrep: a report needs the reporter\'s own key', q.status === 403, q.status);
+    q = await hit('POST', '/v1/fuelrep', { key: AK, body: { by: A, c: C, w: 'n', r: 'because' } });
+    ok('fuelrep: a reason that is not one of the four is refused', q.status === 400, q.status);
+    {
+      const e2 = { SCHED: kv() }, w2 = env; env = e2;
+      await hit('PUT', '/v1/fuelfr/' + A, { key: AK, body: { n: 'A' } });
+      let last = 0;
+      for (let i = 0; i < 51; i++) last = (await hit('POST', '/v1/fuelrep', { key: AK, body: { by: A, c: C, w: 'n', r: 'spam' } })).status;
+      ok('fuelrep: fifty reports from one code at most', last === 429 && [...e2.SCHED.m.keys()].filter((k) => k.startsWith('fuelrep:')).length === 50, last);
+      env = w2;
+    }
+
+    /* BLOCK: written with your own key. They cannot read you, cannot add
+       you again, and come off your list; you come off theirs */
+    await hit('PUT', '/v1/fuelfr/' + B + '/follow', { key: AK, body: { f: A } });
+    q = await hit('PUT', '/v1/fuelfr/' + A + '/block', { key: BK, body: { b: B } });
+    ok('fuelfr: a block needs the blocker\'s own key', q.status === 403, q.status);
+    q = await hit('PUT', '/v1/fuelfr/' + A + '/block', { key: AK, body: { b: B } });
+    ok('fuelfr: blocking takes them off your list of who added you, and you off theirs', q.status === 200 && !JSON.parse(env.SCHED.m.get('fuelff:' + A) || '[]').some((x) => x.f === B) && !JSON.parse(env.SCHED.m.get('fuelff:' + B) || '[]').some((x) => x.f === A));
+    q = await rd(A, B, BK);
+    ok('fuelfr: somebody blocked reads you as nobody', q.status === 404, q.status);
+    q = await hit('PUT', '/v1/fuelfr/' + A + '/follow', { key: BK, body: { f: B } });
+    ok('fuelfr: and cannot add you again', q.status === 404 && !JSON.parse(env.SCHED.m.get('fuelff:' + A) || '[]').some((x) => x.f === B), q.status);
+    ok('fuelfr: while you can still read them, and everybody else can still read you', (await rd(B, A, AK)).status === 200 && (await rd(A, C, CK)).status === 200);
+
+    /* TAKEN DOWN: the developer's lever, a key planted by hand */
+    env.SCHED.m.set('fuelban:' + C, '1');
+    ok('fuelfr: a profile taken down reads as nobody and cannot write', (await rd(C, B, BK)).status === 404 && (await hit('PUT', '/v1/fuelfr/' + C, { key: CK, body: { n: 'Back' } })).status === 403 && (await hit('PUT', '/v1/fuelfr/' + C + '/follow', { key: BK, body: { f: B } })).status === 404);
+    env.SCHED.m.delete('fuelban:' + C);
+
+    /* TURNING OFF IS EVERYTHING: your record, who added you, your name on
+       every list you went onto (the server's note and the phone's list
+       both), who you blocked, what you hid, and your code on your reports */
+    await hit('PUT', '/v1/fuelfr/' + C + '/follow', { key: AK, body: { f: A } });
+    /* a list from before the server kept a note: only the phone knows A went onto it */
+    const D = 'P7Q2M4XK', DK = 'd'.repeat(32);
+    await hit('PUT', '/v1/fuelfr/' + D, { key: DK, body: { n: 'Dee' } });
+    env.SCHED.m.set('fuelff:' + D, JSON.stringify([{ f: A, n: 'Niko', at: 1 }]));
     q = await hit('DELETE', '/v1/fuelfr/' + A, { key: BK });
     ok('fuelfr: only the key that claimed it can delete it', q.status === 403, q.status);
-    q = await hit('DELETE', '/v1/fuelfr/' + A, { key: AK });
-    ok('fuelfr: turning friends off takes the record and who added you away', q.status === 200 && !env.SCHED.m.has('fuelfr:' + A) && !env.SCHED.m.has('fuelff:' + A));
+    q = await hit('DELETE', '/v1/fuelfr/' + A, { key: AK, body: { l: [D, 'nope'] } });
+    {
+      const left = [...env.SCHED.m.keys()].filter((k) => k.endsWith(':' + A));
+      const onLists = [...env.SCHED.m.entries()].filter(([k, v]) => /^fuelff:/.test(k) && JSON.parse(v).some((x) => x.f === A)).map(([k]) => k);
+      const reps = repKeys().map((k) => JSON.parse(env.SCHED.m.get(k)));
+      ok('fuelfr: turning friends off takes the record and every list of yours away', q.status === 200 && !left.length, left);
+      ok('fuelfr: and your name off every list you went onto, the noted ones and the ones only your phone knew', !onLists.length, onLists);
+      ok('fuelfr: and your code off the reports you made, which stay for their ninety days', reps.length === 2 && reps.every((r) => !('by' in r) && r.c === C), JSON.stringify(reps));
+    }
   }
 
   /* LIFT FRIENDS REACH FUEL2: Lift sends its own friend code and its
@@ -782,8 +874,10 @@ const kv = () => {
     ok('fuelfr: a pairing code ties the FUEL2 record to its Lift account', env.SCHED.m.get('fuellc:' + LME) === FA && JSON.parse(env.SCHED.m.get('fuelfr:' + FA)).lc === LME);
     await hit('PUT', '/v1/fuelfr/' + FB, { key: FBK, body: { n: 'Spoof', pc: 'Q2Q2Q2Q2' } });
     ok('fuelfr: a pairing code that names nobody ties nothing', !JSON.parse(env.SCHED.m.get('fuelfr:' + FB)).lc && env.SCHED.m.get('fuellc:' + LME) === FA);
+    const kv0 = JSON.stringify([...env.SCHED.m.entries()]);
     q = await hit('POST', '/v1/fuellc', { body: { l: [LME, LX, 'bad'] } });
     g = await q.json();
+    ok('fuellc: the list of Lift friends asked about is not kept: the store is byte for byte what it was', JSON.stringify([...env.SCHED.m.entries()]) === kv0);
     ok('fuellc: Lift codes come back as the FUEL2 codes of those who have it, nothing more', q.status === 200 && JSON.stringify(g.m) === JSON.stringify({ [LME]: FA }), g);
     q = await hit('POST', '/v1/fuellc', { body: { l: 'x' } });
     ok('fuellc: a list that is not one is refused', q.status === 400, q.status);

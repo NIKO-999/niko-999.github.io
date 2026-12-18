@@ -11,6 +11,7 @@
    carrying an exercise name.
    ════════════════════════════════════════════════════════════════ */
 const path = require('path');
+const fs = require('fs');
 const { chromium, chrome, BASE } = require('./lib.js');
 
 let pass = 0, fail = 0;
@@ -1096,6 +1097,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('.fu-bar [data-v="you"]'); await settle(page);
     const priv = await page.evaluate(() => { const a = document.querySelector('#fuPriv'); if (!a) return null; const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), t: a.target, h: r.height }; });
     ok('You links the privacy policy, absolute and in a new tab, at a 44px target', !!priv && priv.href === 'https://niko-999.github.io/fuel2/privacy.html' && priv.t === '_blank' && priv.h >= 44, priv);
+    {
+      /* A WAY TO REACH US in the app itself, the one address the policy and the terms name */
+      const mail = await page.evaluate(() => { const a = document.querySelector('#fuMail'); if (!a) return null; const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), h: r.height, t: a.textContent.trim() }; });
+      ok('You carries Contact us, an email to the one support address, at a 44px target', !!mail && /^mailto:support@fuel2\.invalid\b/.test(mail.href) && /Contact us/.test(mail.t) && mail.h >= 44, mail);
+    }
     const pp = await c.newPage();
     await pp.goto(`${BASE}/fuel2/privacy.html`);
     const ptxt = await pp.evaluate(() => document.body.innerText);
@@ -1466,14 +1472,30 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     workerReq.length = 0;
     await A.page.click('.fu-bar [data-v="fr"]'); await settle(A.page);
     ok('Friends is a fifth tab, off until you turn it on, and asks nothing of the server', await A.page.locator('.fu-bar button[data-v]').count() === 5 && await A.page.locator('#frOff').count() === 1 && workerReq.length === 0, workerReq);
-    ok('the screen that turns it on is one short line, a name and the button', (await A.page.locator('#frOff .fr-what').count()) === 1 && (await txt(A.page, '#frOff .fr-what')).length < 60);
+    {
+      /* THE MOMENT OF CONSENT says what leaves, who sees it, the age, and
+         links the terms and the policy, each absolute and in a new tab */
+      const cs = await A.page.evaluate(() => { const p = document.getElementById('frCons'); return p ? { t: p.textContent, a: [...p.querySelectorAll('a')].map((a) => a.getAttribute('href') + '|' + a.target) } : null; });
+      ok('turning Friends on says exactly what is sent, who can see it, that you must be 13, and links the terms and the privacy policy', !!cs && /name/.test(cs.t) && /colour/.test(cs.t) && /35 days/.test(cs.t) && /under, on or over target/.test(cs.t) && /streaks/.test(cs.t) && /meals you choose to share/.test(cs.t) && /Anyone you give your friend code to/.test(cs.t) && /block/.test(cs.t) && /13 or older/.test(cs.t) && cs.a.join() === 'https://niko-999.github.io/fuel2/terms.html|_blank,https://niko-999.github.io/fuel2/privacy.html|_blank', cs);
+    }
     await A.page.click('#frOn'); await settle(A.page);
     ok('a name comes first', /name/.test(await txt(A.page, '#frMsg')) && ![...kv.keys()].some((k) => k.startsWith('fuelfr:')));
+    {
+      /* THE WORD FILTER: the app's list is the worker's, word for word, and a
+         name it refuses is refused on the screen before anything is sent */
+      const wl = (fs.readFileSync(path.resolve(__dirname, '..', 'worker', 'index.js'), 'utf8').match(/const FR_BAD = (\[[^\]]*\])/) || [])[1];
+      const same = await A.page.evaluate((w) => JSON.stringify(FR_BAD) === JSON.stringify(eval(w)), wl || 'null');
+      const cases = await A.page.evaluate(() => ['Sh1t head', 'f u c k', 'B1TCH', 'Motherfuckers', 'Scunthorpe', 'Rapeseed oil', 'Niger stew', 'Spicy chicken', 'Ana', 'Prickly pear'].map((x) => x + ':' + frBad(x)).join());
+      ok('the app refuses the same words the worker does, as whole words through spaces and digits, and lets the ordinary words that contain them through', same && cases === 'Sh1t head:true,f u c k:true,B1TCH:true,Motherfuckers:true,Scunthorpe:false,Rapeseed oil:false,Niger stew:false,Spicy chicken:false,Ana:false,Prickly pear:false', { same, cases });
+      workerReq.length = 0;
+      await A.page.fill('#frName', 'Sh1t head'); await A.page.click('#frOn'); await settle(A.page);
+      ok('a name with one of them is refused on the screen and nothing is sent', /cannot be shown/.test(await txt(A.page, '#frMsg')) && workerReq.length === 0 && ![...kv.keys()].some((k) => k.startsWith('fuelfr:')), workerReq);
+    }
     await A.page.fill('#frName', 'Ana'); await A.page.click('#frOn'); await A.page.waitForTimeout(900);
     const fa = await A.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')));
     const recA = JSON.parse(kv.get('fuelfr:' + fa.code) || 'null');
     ok('turning on claims an eight-character code and writes a record', /^[A-HJ-NP-Z2-9]{8}$/.test(fa.code) && recA && recA.n === 'Ana', fa.code);
-    ok('the record is a name, a colour, the days as states, the streaks, the card placed, a bit a day for the year and shared meals, and nothing else', recA && JSON.stringify(Object.keys(recA).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'kh', 'ml', 'n', 'sc', 'st', 'yr', 'yv']) && Object.values(recA.d).every((v) => v === 1 || v === 2 || v === 3), recA);
+    ok('the record is a name, a colour, the days as states, the streaks and shared meals, and nothing else: not the card placed or the year, which were stored and never read', recA && JSON.stringify(Object.keys(recA).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'kh', 'ml', 'n', 'st']) && Object.values(recA.d).every((v) => v === 1 || v === 2 || v === 3), recA);
     ok('no food, calorie figure or meal leaves until you share one', recA && !/Rolled|oats|Big|kcal/i.test(kv.get('fuelfr:' + fa.code)) && recA.ml.length === 0, kv.get('fuelfr:' + fa.code));
     ok('and the key never leaves the phone, only its hash', !kv.get('fuelfr:' + fa.code).includes(fa.key));
     ok('the board shows you, with your own ring of seven days', await A.page.locator('#frBoard .fr-row.is-me').count() === 1 && await A.page.locator('#frBoard .fr-ring circle').count() === 7);
@@ -1548,7 +1570,23 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('two people are two rings of seven days', await B.page.locator('#frBoard .fr-ring circle').count() === 14);
     ok('adding is mutual: the server holds Ben for Ana', JSON.parse(kv.get('fuelff:' + fa.code) || '[]').some((x) => x.f === fb.code));
     await A.page.click('.fu-bar [data-v="today"]'); await settle(A.page); await A.page.click('.fu-bar [data-v="fr"]'); await A.page.waitForTimeout(900);
-    ok('and Ben is on Ana\'s board the next time she looks', (await A.page.$$eval('#frBoard .fr-row .fr-t b', (x) => x.map((y) => y.textContent))).indexOf('Ben') >= 0);
+    {
+      /* SOMEBODY WHO ADDED YOU ASKS FIRST: having your code does not put a
+         stranger's name on your board */
+      const rq = { names: await A.page.$$eval('#frBoard .fr-row .fr-t b', (x) => x.map((y) => y.textContent)), req: await A.page.$$eval('.fr-req', (x) => x.map((y) => y.querySelector('b').textContent + '|' + [...y.querySelectorAll('button')].map((b) => b.textContent).join('/'))) };
+      ok('Ben, who added Ana, waits above her board for a yes, with Add back, Not now and Block, and is not on it', rq.names.indexOf('Ben') < 0 && rq.req.join() === 'Ben|Add back/Not now/Block', rq);
+      await A.page.click('.fr-req .fr-act.is-go'); await A.page.waitForTimeout(900);
+      ok('and Add back puts him on her board and the question goes', (await A.page.$$eval('#frBoard .fr-row .fr-t b', (x) => x.map((y) => y.textContent))).indexOf('Ben') >= 0 && await A.page.locator('.fr-req').count() === 0);
+    }
+    {
+      /* NOBODY BUT THE OWNER READS WHO ADDED THEM: Ben reading Ana gets her
+         board and not the codes and names of the people who added her */
+      const r = await B.page.evaluate(async (c) => { const x = await frApi('GET', '/v1/fuelfr/' + c); return { s: x.status, j: await x.json() }; }, fa.code);
+      /* the refusal is a console error by design: taken back out of the count */
+      const e0 = errors.length, anon = await B.page.evaluate(async (c) => (await fetch(FR_URL + '/v1/fuelfr/' + c)).status, fa.code);
+      await B.page.waitForTimeout(100); for (let i = errors.length - 1; i >= e0; i--) if (/401/.test(errors[i])) errors.splice(i, 1);
+      ok('a friend\'s read carries no list of who added them, and a read with nobody asking is refused', r.s === 200 && !('fo' in r.j) && anon === 401, { s: r.s, keys: Object.keys(r.j), anon });
+    }
     /* A FRIEND'S PAGE, and saving their meal */
     await B.page.click('#frBoard .fr-row:not(.is-me)'); await settle(B.page);
     ok('a friend\'s page has their streaks and no four weeks: the year is the record', await B.page.locator('#frPage .fr-stats div').count() === 3 && await B.page.locator('#frPage .fr-grid').count() === 0 && await B.page.locator('#frPage .fr-mls').count() === 0);
@@ -1567,7 +1605,21 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await B.page.click('#frMealsPage .fr-sv:not(.fr-lg)'); await settle(B.page);
     const bMeals = await B.page.evaluate(() => S.meals.map((m) => m.n + '|' + m.items.length + '|' + Math.round(fuSum(m.items).p)));
     ok('Save puts their meal in your meals, as one food with their figures', bMeals.length === 1 && /^Big oats\|1\|\d+$/.test(bMeals[0]) && await B.page.locator('#frMealsPage .fr-sv:not(.fr-lg):disabled').count() === 1, bMeals);
-    await B.page.click('#frMealsPage .fu-x'); await settle(B.page);
+    {
+      /* REPORTING A MEAL: a flag on the meal, four reasons and a way to
+         email, and once sent the meal is gone from Ben's screen, and the
+         server keeps what it said for the developer */
+      await B.page.click('#frMealsPage .fr-flag'); await settle(B.page);
+      const sh = await B.page.evaluate(() => { const s = document.getElementById('frRepSh'); return s ? { t: s.querySelector('h2').textContent, why: [...s.querySelectorAll('#frRsn button')].map((b) => b.textContent), mail: s.querySelector('#frRepMail').getAttribute('href') } : null; });
+      ok('a shared meal has a Report flag, four reasons and Email us with the code in it', !!sh && sh.t === 'Report Big oats' && sh.why.length === 4 && /^mailto:support@fuel2\.invalid\?/.test(sh.mail) && sh.mail.includes(fa.code), sh);
+      await B.page.click('#frRsn [data-r="offensive"]'); await B.page.waitForTimeout(700);
+      const rk = [...kv.keys()].filter((k) => k.startsWith('fuelrep:')), rp = rk.length ? JSON.parse(kv.get(rk[0])) : null;
+      ok('the report reaches the server with who, the meal as it read, the reason and the reporter', rk.length === 1 && rp.c === fa.code && rp.w === 'm' && rp.m === 'Big oats' && rp.ml && rp.r === 'offensive' && rp.by === fb.code, rp);
+      const after = await B.page.evaluate(async (c) => { const p = frPeople().filter((x) => x.code === c)[0]; const x = await frApi('GET', '/v1/fuelfr/' + c); return { here: p ? p.ml.map((m) => m.n) : null, there: (await x.json()).ml.map((m) => m.n), toast: document.querySelector('#fuToast').textContent }; }, fa.code);
+      ok('and the meal is gone from Ben\'s screen at once, and from what the server gives him', after.here && after.here.length === 0 && after.there.length === 0 && /Reported/.test(after.toast), after);
+      await B.page.evaluate(() => fuCloseAll()); await settle(B.page);
+      await B.page.click('#frBoard .fr-row:not(.is-me)'); await settle(B.page);
+    }
     {
       /* LAST WEEK'S WINNER, MILESTONES, BOTH OF YOU: worked out from the days
          each record carries. Planted records, so the weeks are known */
@@ -1582,11 +1634,35 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('a streak milestone is the last of 7, 14, 30, 60, 100 reached', r.ms === '0,7,14,30,100', r.ms);
       ok('both of you counts days you each tracked in a row, and past the record it is the shorter streak', r.duo === 5 && r.duo35 === 50, r);
     }
-    ok('and Remove friend is the one thing at the foot of their page', await B.page.locator('#frPage #frReport').count() === 0 && await B.page.locator('#frPage #frRemove').count() === 1);
+    ok('a friend\'s page ends on Remove, Report and Block', (await B.page.$$eval('#frPage .fr-acts button', (x) => x.map((y) => y.id))).join() === 'frRemove,frReport,frBlock');
     await B.page.click('#frRemove'); await settle(B.page);
     await B.page.locator('.fu-sheet').last().locator('button', { hasText: /^Remove$/ }).click(); await settle(B.page);
     await B.page.evaluate(() => frPull()); await B.page.waitForTimeout(900);
     ok('removing a friend takes them off the board, and they do not come back on the next pull', (await B.page.$$eval('#frBoard .fr-row', (x) => x.length)) === 1);
+    {
+      /* BLOCK: Ana blocks Ben from his page. He comes off her board, and the
+         server refuses him her record and refuses his add */
+      await A.page.evaluate(() => frPull()); await A.page.waitForTimeout(700);
+      await A.page.click('#frBoard .fr-row:not(.is-me)'); await settle(A.page);
+      await A.page.click('#frBlock'); await settle(A.page);
+      const ask = await A.page.evaluate(() => { const s = [...document.querySelectorAll('.fu-sheet.is-up')].pop(); return s ? s.querySelector('h2').textContent + '|' + s.querySelector('.fu-p').textContent : ''; });
+      await A.page.locator('.fu-sheet').last().locator('button', { hasText: /^Block$/ }).click(); await A.page.waitForTimeout(900);
+      const names = await A.page.$$eval('#frBoard .fr-row .fr-t b', (x) => x.map((y) => y.textContent));
+      const bl = JSON.parse(kv.get('fuelfrbl:' + fa.code) || '[]');
+      const rd = await B.page.evaluate(async (c) => (await frApi('GET', '/v1/fuelfr/' + c)).status, fa.code);
+      const add = await B.page.evaluate((c) => frAddCode(c), fa.code);
+      ok('Block asks first, then takes him off Ana\'s board, and the server refuses him her record and his add', /^Block Ben\?\|They can no longer see/.test(ask) && names.indexOf('Ben') < 0 && bl.indexOf(fb.code) >= 0 && rd === 404 && add === 'none' && !JSON.parse(kv.get('fuelff:' + fa.code) || '[]').some((x) => x.f === fb.code), { ask, names, bl, rd, add });
+      await A.page.evaluate(() => frPull()); await A.page.waitForTimeout(700);
+      ok('and a blocked person never comes back on the board or as a request', (await A.page.$$eval('#frBoard .fr-row .fr-t b', (x) => x.map((y) => y.textContent))).indexOf('Ben') < 0 && await A.page.locator('.fr-req').count() === 0);
+    }
+    {
+      /* TURNING OFF IS ON THE BOARD, not only in the add sheet, and says what goes */
+      const row = await A.page.evaluate(() => { const b = document.getElementById('frOffRow'); return b ? b.textContent : null; });
+      await A.page.click('#frOffRow'); await settle(A.page);
+      const t = await A.page.evaluate(() => { const s = [...document.querySelectorAll('.fu-sheet.is-up')].pop(); return s ? s.querySelector('h2').textContent + '|' + s.querySelector('.fu-p').textContent : ''; });
+      await A.page.locator('.fu-sheet').last().locator('button', { hasText: /^Keep it$/ }).click(); await settle(A.page);
+      ok('Turn off Friends and delete my data is a row on the board, and its ask says everything goes and cannot be undone', row === 'Turn off Friends and delete my data' && /^Turn off Friends\?\|Your name, code, days, streaks and shared meals are deleted/.test(t) && /every friend/.test(t) && /cannot be undone/.test(t), { row, t });
+    }
     /* TURNING OFF */
     await A.page.click('#frAdd'); await settle(A.page); await A.page.click('#frOffB'); await settle(A.page);
     {
@@ -1620,6 +1696,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await settle(A.page);
     }
     ok('turning Friends off takes your record off the server and the list off the phone', !kv.has('fuelfr:' + fa.code) && await A.page.locator('#frOff').count() === 1 && (await A.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')).list.length)) === 0);
+    {
+      const left = [...kv.keys()].filter((k) => k.endsWith(':' + fa.code)), on = [...kv.entries()].filter(([k, v]) => /^fuelff:/.test(k) && v.includes(fa.code)).map(([k]) => k);
+      ok('and every key of hers, and her name on anybody\'s list of who added them', !left.length && !on.length, { left, on });
+    }
     await A.c.close(); await B.c.close();
     {
       /* THE BOARD WHILE IT LOADS: two friends this phone has no copy of yet,
@@ -1676,6 +1756,19 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await C.page.evaluate(() => { FRS.list.push('EQEQEQEQ'); frPull(); }); await settle(C.page); await C.page.unroute(WORKER + '/**'); unplant(e1);
       const nf = await C.page.evaluate(() => ({ top: document.querySelector('#frBoard .fr-top').textContent, skel: document.querySelectorAll('#frBoard .is-skel').length, busy: document.getElementById('frBoard').getAttribute('aria-busy') }));
       ok('a friend who could not be reached leaves no loading row behind, and the board says it could not reach the server', nf.skel === 0 && !nf.busy && /Could not reach/.test(nf.top), nf);
+      {
+        /* REPORTING A PERSON: from their page, a reason, and they are off the
+           reporter's board at once, and read as nobody to them from then on */
+        await C.page.evaluate(() => { FRS.list = FRS.list.filter((c) => c !== 'EQEQEQEQ'); frSave(); fuRender(); }); await settle(C.page);
+        await C.page.click('#frBoard .fr-row[data-k="BQBQBQBQ"]'); await settle(C.page);
+        await C.page.click('#frReport'); await settle(C.page);
+        const back = await C.page.getAttribute('#frRepSh .fu-hbk', 'aria-label').catch(() => null);
+        const n0 = [...kv.keys()].filter((k) => k.startsWith('fuelrep:')).length;
+        await C.page.click('#frRsn [data-r="spam"]'); await C.page.waitForTimeout(700);
+        const rk = [...kv.keys()].filter((k) => k.startsWith('fuelrep:')).map((k) => JSON.parse(kv.get(k))).filter((r) => r.c === 'BQBQBQBQ');
+        const st = await C.page.evaluate(async () => ({ rows: [...document.querySelectorAll('#frBoard .fr-row')].map((r) => r.dataset.k).join(), up: document.querySelectorAll('.fu-sheet.is-up').length, rd: (await frApi('GET', '/v1/fuelfr/BQBQBQBQ')).status, rdC: (await frApi('GET', '/v1/fuelfr/CQCQCQCQ')).status }));
+        ok('Report on a friend\'s page, with a way back to it, sends who and why, and they are off the board at once and read as nobody from then on', back === 'Back' && rk.length === 1 && rk[0].w === 'n' && rk[0].r === 'spam' && rk[0].by === 'DQDQDQDQ' && rk[0].n === 'Bo' && n0 + 1 === [...kv.keys()].filter((k) => k.startsWith('fuelrep:')).length && st.rows === 'me,CQCQCQCQ' && st.up === 0 && st.rd === 404 && st.rdC === 200, { back, rk, st });
+      }
       await C.c.close();
 
       /* YOUR LIFT FRIENDS: the card is known a round trip after the board
@@ -1704,7 +1797,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       if (await D.page.$('#frLift')) await D.page.click('#frLift'); await D.page.waitForTimeout(1200); await D.page.evaluate(() => { const l = document.getElementById('frLift'); if (l) l.click(); });
       const run = (await L5).filter((x) => x.pr), during = run.filter((x) => x.l !== '-');
       await D.page.waitForTimeout(600); await D.page.unroute(WORKER + '/**');
-      const gets = workerReq.filter((u) => /fuelfr\/[BC]Q[BC]Q[BC]Q[BC]Q$/.test(u)).length, toast = await txt(D.page, '#fuToast');
+      const gets = workerReq.filter((u) => /fuelfr\/[BC]Q[BC]Q[BC]Q[BC]Q(\?|$)/.test(u)).length, toast = await txt(D.page, '#fuToast');
       ok('Add your Lift friends is busy, a ring in the pill and named Adding, every frame of the run, even as each one lands', during.length > 30 && during.every((x) => x.l === 'dis+spin' && /^Adding/.test(x.name)) && run[run.length - 1].l === '-', { bad: during.filter((x) => !(x.l === 'dis+spin' && /^Adding/.test(x.name))).slice(0, 3), last: run[run.length - 1] });
       /* the busy pill is the word's box: 'Adding…' in it wrapped the caption
          and the card under the finger grew 17 px on the press */
@@ -1806,7 +1899,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#frNameGo'); await page.waitForTimeout(300);
     const yvSent = await page.evaluate(() => { const b = frBody(); const p = frMe(); p.me = 0; p.code = 'SAMSAMSA'; p.n = 'Sam'; p.yv = 'm'; p.w = frWeek(p.d); p.score = 0; p.logged = 0; frPage(p); const own = document.querySelectorAll('#frPage .fr-yv').length, sq = document.querySelectorAll('#frPage .fr-30 i:not(.x)').length; return { yv: b.yv, own, sq }; });
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
-    ok('your page shows the year or the last 30 days, your pick, sent as yv, and a friend sees it with no switch', calY.seg === 2 && calY.mo === 12 * 31 && calM.sq === 30 && calM.yr === 0 && yvSent.yv === 'm' && yvSent.own === 0 && yvSent.sq === 30, { calY, calM, yvSent });
+    ok('your page shows the year or the last 30 days, your pick, kept as yv, and a friend sees it with no switch', calY.seg === 2 && calY.mo === 12 * 31 && calM.sq === 30 && calM.yr === 0 && yvSent.yv === 'm' && yvSent.own === 0 && yvSent.sq === 30, { calY, calM, yvSent });
     /* THE CARD IS THE STREAK YOU ARE ON: 349 reads 349, a Solar mythic, until 400 */
     const live = await page.evaluate(() => { const p = frMe(); p.me = 0; p.code = 'SAMSAMSA'; p.n = 'Sam'; p.st = 349; p.bs = 349; p.w = frWeek(p.d); p.score = 0; frPage(p); const cs = document.querySelectorAll('#frCard'), c = cs[cs.length - 1]; const r = { n: c && c.querySelector('b').textContent, r: c && c.querySelector('small').textContent }; return r; });
     /* PRESSED, IT COMES UP CLOSE, and only there does the phone's own tilt move it */

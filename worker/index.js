@@ -61,7 +61,7 @@ function cors(req) {
   const allow = allowed(o) ? o : ORIGIN;
   return {
     'Access-Control-Allow-Origin': allow,
-    'Access-Control-Allow-Methods': 'GET,PUT,DELETE,OPTIONS',
+    'Access-Control-Allow-Methods': 'GET,PUT,POST,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
@@ -582,10 +582,34 @@ function fuelClean(b, now) {
    its hash, claimed by the first write. The friend LIST is on each phone. */
 const FUELFR_TTL = 45 * 86400;
 const FR_DAYS = 35;
+/* ── WORDS A NAME OR A SHARED MEAL MAY NOT CARRY ──
+   Apple's 1.2 asks for a filter on what one person can make another read,
+   and on an invite-by-code board that is two things: a display name and a
+   shared meal's name. A modest list, matched as WHOLE WORDS after the
+   usual disguises (digits for letters, spaced-out letters, a letter
+   doubled) so "Scunthorpe", "rapeseed oil" and "Niger stew" go through.
+   The app carries the same list so it can say why before sending; this
+   copy is the one that counts. tests/fuel2.js holds the two equal. */
+const FR_BAD = ['fuck', 'motherfuck', 'fuckwit', 'shit', 'bullshit', 'dipshit', 'cunt', 'bitch', 'bastard', 'wanker', 'twat', 'prick', 'asshole', 'arsehole', 'dumbass', 'jackass', 'whore', 'slut', 'pussy', 'nigger', 'nigga', 'faggot', 'fag', 'retard', 'spastic', 'kike', 'chink', 'tranny', 'paki', 'rape', 'rapist', 'nazi', 'porn', 'dildo'];
+const FR_SUF = ['', 's', 'es', 'er', 'ers', 'ing', 'in', 'ed', 'y', 'head', 'heads', 'face', 'hole', 'holes'];
+const FR_OK = ['niger'];
+function frBad(t) {
+  const lc = String(t == null ? '' : t).toLowerCase().replace(/[0134579@$!|]/g, (c) => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 9: 'g', '@': 'a', $: 's', '!': 'i', '|': 'i' })[c]);
+  const w = lc.split(/[^a-z]+/).filter(Boolean), runs = [];
+  let run = '';
+  for (const x of w) { if (x.length === 1) run += x; else { if (run.length > 2) runs.push(run); run = ''; } }
+  if (run.length > 2) runs.push(run);
+  const one = (x) => x.replace(/(.)\1+/g, '$1');
+  const roots = FR_BAD.map(one);
+  return w.concat(runs).filter((x) => FR_OK.indexOf(x) < 0).some((x) => [x, one(x)].some((y, i) => FR_SUF.some((s) =>
+    y.length > s.length && y.slice(y.length - s.length) === s && (i ? roots : FR_BAD).indexOf(y.slice(0, y.length - s.length)) >= 0)));
+}
 function fuelFrClean(b, now) {
   if (!b || typeof b !== 'object') return null;
   const n = String(b.n == null ? '' : b.n).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24);
   if (!n) return null;
+  /* a name the filter refuses is refused whole: there is no name to fall back to */
+  if (frBad(n)) return { bad: 1 };
   const ac = Number.isInteger(b.ac) && b.ac >= 0 && b.ac < 360 ? b.ac : -1;
   const lo = new Date(now - (FR_DAYS + 1) * 864e5).toISOString().slice(0, 10);
   const hi = new Date(now + 2 * 864e5).toISOString().slice(0, 10);
@@ -603,16 +627,40 @@ function fuelFrClean(b, now) {
     for (const m of b.ml.slice(0, 12)) {
       if (!m || typeof m !== 'object') continue;
       const mn = String(m.n == null ? '' : m.n).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 40);
-      if (!mn) continue;
+      /* a meal the filter refuses is left out, not the record: the rest of the board still goes */
+      if (!mn || frBad(mn)) continue;
       ml.push({ n: mn, p: int(m.p, 500), c: int(m.c, 800), f: int(m.f, 300) });
     }
   }
-  /* the streak card placed on their page: a mark, at most their best run */
-  const sc = int(b.sc, 3650);
-  /* a year of tracked days, a bit a day: base64 of 47 bytes and nothing else */
-  const yr = typeof b.yr === 'string' && /^[A-Za-z0-9+/]{0,70}={0,2}$/.test(b.yr) ? b.yr : '';
-  return { n, ac, d, st: int(b.st, 3650), bs: int(b.bs, 3650), ml, sc: sc && sc <= Math.max(int(b.st, 3650), int(b.bs, 3650)) ? sc : 0, yr, yv: b.yv === 'm' ? 'm' : 'y' };
+  /* NOT the streak card, the year of tracked days or which of the two a
+     profile shows: they were stored and never served, which is data kept
+     for no use. An older app still sends them; they stop here */
+  return { n, ac, d, st: int(b.st, 3650), bs: int(b.bs, 3650), ml };
 }
+/* WHO IS ASKING: their own code (`by`) and the key that writes it. A
+   friend record is read only by somebody who has one, so a block means
+   something, and a follower list goes only to its owner. */
+const FCODE = /^[A-HJ-NP-Z2-9]{8}$/;
+async function frWho(req, env, by, have) {
+  const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
+  if (!FCODE.test(by || '') || !/^[0-9a-f]{32}$/.test(auth)) return null;
+  const rec = have || JSON.parse((await env.SCHED.get('fuelfr:' + by)) || 'null');
+  if (!rec || rec.kh !== await sha256hex(auth)) return null;
+  return { code: by, rec };
+}
+const frList = async (env, k) => { try { const v = JSON.parse((await env.SCHED.get(k)) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+const frSet = (env, k, a) => a.length ? env.SCHED.put(k, JSON.stringify(a), { expirationTtl: FUELFR_TTL }) : env.SCHED.delete(k);
+/* REPORTS: what was reported, as it read at the moment, so a name changed
+   since is still the evidence. Kept 90 days for the developer to act on —
+   Apple expects action on a report within 24 hours. They are read with
+     npx wrangler kv key list --binding SCHED --prefix fuelrep:
+     npx wrangler kv key get --binding SCHED "fuelrep:<key>"
+   and a profile is taken down with
+     npx wrangler kv key put --binding SCHED "fuelban:<code>" 1
+   which this worker then treats as nobody, for reading, writing and adding. */
+const REP_TTL = 90 * 86400;
+const REP_MAX = 50;
+const REP_WHY = ['offensive', 'harass', 'spam', 'other'];
 
 export default {
   async fetch(req, env) {
@@ -1037,22 +1085,65 @@ export default {
     }
 
     /* FUEL2 FRIENDS: adding someone puts you on their list too, so it
-       is mutual without the server holding a graph anyone can read whole */
+       is mutual without the server holding a graph anyone can read whole.
+       Who you added is kept beside it (`fuelfo:`), for one reason: so
+       turning Friends off can take you off every list you went onto */
     const ffo = p.match(/^\/v1\/fuelfr\/([A-HJ-NP-Z2-9]{8})\/follow$/);
     if (ffo && req.method === 'PUT') {
-      const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
-      if (!/^[0-9a-f]{32}$/.test(auth)) return json(req, { error: 'no key' }, 401);
       let body;
       try { body = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 512)); }
       catch (e) { return json(req, { error: 'not json' }, 400); }
-      if (!body || !/^[A-HJ-NP-Z2-9]{8}$/.test(body.f || '') || body.f === ffo[1]) return json(req, { error: 'bad shape' }, 400);
-      const meRaw = await env.SCHED.get('fuelfr:' + body.f), me = meRaw ? JSON.parse(meRaw) : null;
-      if (!me || me.kh !== await sha256hex(auth)) return json(req, { error: 'wrong key' }, 403);
-      if (!(await env.SCHED.get('fuelfr:' + ffo[1]))) return json(req, { error: 'nobody has that code' }, 404);
+      if (!body || !FCODE.test(body.f || '') || body.f === ffo[1]) return json(req, { error: 'bad shape' }, 400);
+      const me = await frWho(req, env, body.f);
+      if (!me) return json(req, { error: 'wrong key' }, 403);
+      /* somebody who blocked you, or a profile taken down, reads as nobody */
+      if (!(await env.SCHED.get('fuelfr:' + ffo[1])) || await env.SCHED.get('fuelban:' + ffo[1])
+        || (await frList(env, 'fuelfrbl:' + ffo[1])).indexOf(body.f) >= 0) return json(req, { error: 'nobody has that code' }, 404);
       const fk = 'fuelff:' + ffo[1];
-      let fo = JSON.parse((await env.SCHED.get(fk)) || '[]');
-      fo = [{ f: body.f, n: me.n, at: Date.now() }].concat(fo.filter((x) => x.f !== body.f)).slice(0, 500);
-      await env.SCHED.put(fk, JSON.stringify(fo), { expirationTtl: FUELFR_TTL });
+      await frSet(env, fk, [{ f: body.f, n: me.rec.n, at: Date.now() }].concat((await frList(env, fk)).filter((x) => x && x.f !== body.f)).slice(0, 500));
+      const ok2 = 'fuelfo:' + body.f;
+      await frSet(env, ok2, [ffo[1]].concat((await frList(env, ok2)).filter((c) => c !== ffo[1])).slice(0, 500));
+      return json(req, { ok: true });
+    }
+    /* BLOCK: written with the owner's key. They can no longer read you or
+       add you, and come off your list of who added you, and you off theirs */
+    const fbl = p.match(/^\/v1\/fuelfr\/([A-HJ-NP-Z2-9]{8})\/block$/);
+    if (fbl && req.method === 'PUT') {
+      let body;
+      try { body = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 512)); }
+      catch (e) { return json(req, { error: 'not json' }, 400); }
+      if (!body || !FCODE.test(body.b || '') || body.b === fbl[1]) return json(req, { error: 'bad shape' }, 400);
+      if (!(await frWho(req, env, fbl[1]))) return json(req, { error: 'wrong key' }, 403);
+      const me = fbl[1], them = body.b, bk = 'fuelfrbl:' + me;
+      await frSet(env, bk, [them].concat((await frList(env, bk)).filter((c) => c !== them)).slice(0, 500));
+      await frSet(env, 'fuelff:' + me, (await frList(env, 'fuelff:' + me)).filter((x) => x && x.f !== them));
+      await frSet(env, 'fuelff:' + them, (await frList(env, 'fuelff:' + them)).filter((x) => x && x.f !== me));
+      await frSet(env, 'fuelfo:' + me, (await frList(env, 'fuelfo:' + me)).filter((c) => c !== them));
+      await frSet(env, 'fuelfo:' + them, (await frList(env, 'fuelfo:' + them)).filter((c) => c !== me));
+      return json(req, { ok: true });
+    }
+    /* REPORT: a person or one of their shared meals, a reason from four,
+       sent with the reporter's own code and key. Stored for the developer
+       (see REP_TTL above), and from now on hidden from the reporter: a
+       person reads as nobody to them, a meal is left out of what they read */
+    if (p === '/v1/fuelrep' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 1024)); }
+      catch (e) { return json(req, { error: 'not json' }, 400); }
+      if (!body || !FCODE.test(body.c || '') || body.c === body.by || REP_WHY.indexOf(body.r) < 0 || (body.w !== 'n' && body.w !== 'm')) return json(req, { error: 'bad shape' }, 400);
+      const who = await frWho(req, env, body.by);
+      if (!who) return json(req, { error: 'wrong key' }, 403);
+      const byk = 'fuelrepby:' + who.code, mine = await frList(env, byk);
+      if (mine.length >= REP_MAX) return json(req, { error: 'too many' }, 429);
+      const tgt = JSON.parse((await env.SCHED.get('fuelfr:' + body.c)) || 'null');
+      const mn = body.w === 'm' ? String(body.m == null ? '' : body.m).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 40) : '';
+      if (body.w === 'm' && !mn) return json(req, { error: 'bad shape' }, 400);
+      const at = Date.now(), key = 'fuelrep:' + new Date(at).toISOString() + ':' + body.c + ':' + Math.random().toString(36).slice(2, 8);
+      const meal = mn && tgt && Array.isArray(tgt.ml) ? tgt.ml.filter((x) => x.n === mn)[0] || null : null;
+      await env.SCHED.put(key, JSON.stringify({ at, c: body.c, n: tgt ? tgt.n : '', w: body.w, m: mn, ml: meal, r: body.r, by: who.code }), { expirationTtl: REP_TTL });
+      await env.SCHED.put(byk, JSON.stringify([key].concat(mine)), { expirationTtl: REP_TTL });
+      const hk = 'fuelfrhd:' + who.code, hid = body.w === 'm' ? body.c + '|' + mn : body.c;
+      await frSet(env, hk, [hid].concat((await frList(env, hk)).filter((x) => x !== hid)).slice(0, 300));
       return json(req, { ok: true });
     }
     const ff = p.match(/^\/v1\/fuelfr\/([A-HJ-NP-Z2-9]{8})$/);
@@ -1060,28 +1151,62 @@ export default {
       const fk = 'fuelfr:' + ff[1];
       const cur = await env.SCHED.get(fk);
       const rec = cur ? JSON.parse(cur) : null;
+      const banned = !!(await env.SCHED.get('fuelban:' + ff[1]));
       if (req.method === 'GET') {
-        if (!rec) return json(req, { error: 'nobody has that code' }, 404);
-        const fo = JSON.parse((await env.SCHED.get('fuelff:' + ff[1])) || '[]');
-        return json(req, { n: rec.n, ac: rec.ac, d: rec.d, st: rec.st, bs: rec.bs, ml: rec.ml, at: rec.at, fo });
+        /* READ ONLY BY SOMEBODY WITH A RECORD OF THEIR OWN: an unasked-for
+           read of anybody's code is what made a block impossible */
+        const who = await frWho(req, env, url.searchParams.get('by'), url.searchParams.get('by') === ff[1] ? rec : null);
+        if (!who) return json(req, { error: 'who is asking' }, 401);
+        if (!rec || banned) return json(req, { error: 'nobody has that code' }, 404);
+        const self = who.code === ff[1];
+        let hid = [];
+        if (!self) {
+          if ((await frList(env, 'fuelfrbl:' + ff[1])).indexOf(who.code) >= 0) return json(req, { error: 'nobody has that code' }, 404);
+          hid = await frList(env, 'fuelfrhd:' + who.code);
+          if (hid.indexOf(ff[1]) >= 0) return json(req, { error: 'nobody has that code' }, 404);
+        }
+        const out = { n: rec.n, ac: rec.ac, d: rec.d, st: rec.st, bs: rec.bs, ml: (rec.ml || []).filter((m) => hid.indexOf(ff[1] + '|' + m.n) < 0), at: rec.at };
+        /* who added you is yours alone: their codes and names go to nobody else */
+        if (self) out.fo = await frList(env, 'fuelff:' + ff[1]);
+        return json(req, out);
       }
       const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
       if (!/^[0-9a-f]{32}$/.test(auth)) return json(req, { error: 'no key' }, 401);
       const kh = await sha256hex(auth);
       if (rec && rec.kh !== kh) return json(req, { error: 'wrong key' }, 403);
       if (req.method === 'DELETE') {
+        /* EVERYTHING THAT IS YOURS: the record, who added you, who you
+           added and your name on each of their lists, who you blocked, what
+           you hid, and your code on any report you made (the report itself
+           stays its 90 days, unsigned: it is about somebody else's words).
+           Who you added comes from the server's own note and from the list
+           the phone sends, so a record from before the note is covered too */
         if (rec) {
-          await env.SCHED.delete(fk); await env.SCHED.delete('fuelff:' + ff[1]);
-          if (rec.lc && (await env.SCHED.get('fuellc:' + rec.lc)) === ff[1]) await env.SCHED.delete('fuellc:' + rec.lc);
+          const me = ff[1];
+          let sent = [];
+          try { const bd = JSON.parse((await readCapped({ body: req.body, text: () => req.text() }, 4096)) || '{}'); if (bd && Array.isArray(bd.l)) sent = bd.l; } catch (e) {}
+          const went = [...new Set((await frList(env, 'fuelfo:' + me)).concat(sent).filter((c) => typeof c === 'string' && FCODE.test(c) && c !== me))].slice(0, 600);
+          for (const c of went) {
+            const l = await frList(env, 'fuelff:' + c);
+            if (l.some((x) => x && x.f === me)) await frSet(env, 'fuelff:' + c, l.filter((x) => x && x.f !== me));
+          }
+          for (const k of (await frList(env, 'fuelrepby:' + me))) {
+            const r = JSON.parse((await env.SCHED.get(k)) || 'null');
+            if (r) { delete r.by; await env.SCHED.put(k, JSON.stringify(r), { expirationTtl: REP_TTL }); }
+          }
+          for (const k of ['fuelfr:', 'fuelff:', 'fuelfo:', 'fuelfrbl:', 'fuelfrhd:', 'fuelrepby:']) await env.SCHED.delete(k + me);
+          if (rec.lc && (await env.SCHED.get('fuellc:' + rec.lc)) === me) await env.SCHED.delete('fuellc:' + rec.lc);
         }
         return json(req, { ok: true });
       }
       if (req.method === 'PUT') {
+        if (banned) return json(req, { error: 'taken down' }, 403);
         let body;
         try { body = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 16384)); }
         catch (e) { return json(req, { error: 'not json' }, 400); }
         const clean = fuelFrClean(body, Date.now());
         if (!clean) return json(req, { error: 'bad shape' }, 400);
+        if (clean.bad) return json(req, { error: 'name not allowed' }, 422);
         const at = Date.now();
         /* WHICH LIFT ACCOUNT THIS IS: proved by the pairing code, which only
            the phone paired with that Lift holds. It is what lets a Lift

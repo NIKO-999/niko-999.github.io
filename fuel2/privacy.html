@@ -42,17 +42,20 @@
 <p>Our server sees your internet (IP) address when Fuel asks it for the summary. We do not store it.</p>
 
 <h2>Friends (optional, off until you turn it on)</h2>
-<p>Friends lets people you add see who stayed on target this week. Before anything is sent, Fuel shows you what your friends will see and asks you to turn it on. Once it is on, Fuel sends our server:</p>
+<p>Friends lets people you add see who stayed on target this week. The screen that turns it on lists what will be sent and who can see it, and nothing is sent until you turn it on. You must be 13 or older to use Friends, and using it means you agree to the <a href="terms.html">Terms of use</a>. Once it is on, Fuel sends our server:</p>
 <ul>
   <li>the name you choose to show your friends, and your accent colour;</li>
   <li>for each of the last 35 days you logged food, one of three states: under your target, on target, or over it;</li>
-  <li>your current streak and your best streak, and the streak card you choose to show;</li>
-  <li>for each of the last year's days, only whether you logged anything that day, never what or how much;</li>
-  <li>the saved meals you choose to share, as each meal's name and its protein, carbs and fat. Each meal is off until you share it.</li>
+  <li>your current streak and your best streak;</li>
+  <li>the saved meals you choose to share, as each meal's name and its protein, carbs and fat. Each meal is off until you share it;</li>
+  <li>if Lift is connected, the Lift pairing code, so our server can link your Friends code to your Lift account and your Lift friends can find you.</li>
 </ul>
-<p>It never sends what you ate, your calories, your target, your weight, your height, your age or anything else from your diary. Friends you add can read the list above, and can save a meal you share into their own meals.</p>
-<p>It is stored with Cloudflare under a random friend code, with no email or phone number attached. A secret key kept on your phone is what lets your phone update it; our server keeps only a one-way hash of that key. When you add someone, our server notes that you added them, so you appear on their board too. Your friends list itself stays on your phone. Everything is deleted automatically after 45 days without an update. To delete it straight away, open Friends, tap the add-friend button, and tap Turn off Friends.</p>
-<p>You can remove a friend at any time, and they are not told.</p>
+<p>It never sends what you ate, your calories, your target, your weight, your height, your age or anything else from your diary. Names and shared meal names are checked against a list of offensive words, in the app and again on our server.</p>
+<p><strong>Who can see it:</strong> anyone you give your friend code to, if they use Friends too, until you block them. Each read is made with the reader's own friend code, which is how a block is enforced. When somebody adds you, our server keeps their friend code and name on a list only you can read, so Fuel can ask you whether to add them back; it is not shown to anybody else. Our server also notes whose code you added, so it can take you off their list when you turn Friends off.</p>
+<p><strong>Lift friends:</strong> if Lift is connected, the summary Lift sends also carries your Lift friend code and your Lift friends' codes. On the Friends screen, Fuel sends those codes to our server to find which of your Lift friends use Fuel, and gets back their Friends codes. The list you send is not stored.</p>
+<p>Everything is stored with Cloudflare under a random friend code, with no email or phone number attached. A secret key kept on your phone is what lets your phone update it; our server keeps only a one-way hash of that key. Your friends list itself stays on your phone. Everything is deleted automatically after 45 days without an update.</p>
+<p><strong>Remove, Block and Report.</strong> Removing a friend takes them off your board on this phone. Blocking also stops them reading your days and meals and adding you again, and takes each of you off the other's list. Reporting a person or a shared meal sends our server your friend code, theirs, the reason you chose and, for a meal, its name and figures; we keep reports for 90 days to review them and remove offending profiles, and what you reported is hidden from you straight away. You can also email reports to <a href="mailto:support@fuel2.invalid">support@fuel2.invalid</a>. Nobody is told who removed, blocked or reported them.</p>
+<p><strong>Deleting it:</strong> on the Friends screen, tap <strong>Turn off Friends and delete my data</strong>. Our server deletes your record, the list of who added you, who you blocked and hid, and your name from every friend's list, and removes your code from any report you made (the report itself is kept for its 90 days, without your code, because it is about someone else). Your friends list is removed from your phone.</p>
 <h2>Reminders (optional, off until you turn them on)</h2>
 <p>In the App Store app you can ask for a daily reminder to log. It is scheduled by your phone itself: nothing is sent anywhere for it, and it works with no signal. A day you have already logged gets no reminder.</p>
 

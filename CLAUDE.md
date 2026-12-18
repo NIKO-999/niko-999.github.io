@@ -63,7 +63,19 @@ Single-file apps that share a design system:
   a hue, each of the last 35 days as under / on / over, the streaks and
   the meals you choose to share (a name and three figures), never a food,
   a calorie figure, a target or a weight. Its own key, `fuel2.fr.v1`, not
-  in the backup.
+  in the backup. Every read is asked as somebody (`?by=<your code>` and
+  your key), which is what makes Block real: the worker refuses a blocked
+  reader and a blocked add, and only the owner reads who added them.
+  Somebody who adds you waits above the board for Add back / Not now /
+  Block. Report (a person, or one shared meal's flag) goes to
+  `/v1/fuelrep`, kept 90 days under `fuelrep:` for the developer to act on
+  within a day (SETUP-CLOUD.md), and hides it from the reporter at once.
+  A name or shared meal is checked against `FR_BAD`, one list in the app
+  and the same in the worker, held equal by the suite. Turning off deletes
+  everything server-side, your name on others' lists included. The
+  consent card says what leaves, who sees it, 13+, and links the terms
+  and policy. `FU_MAIL` is the one support address, a placeholder until
+  chosen.
 - `shell.css` + `shell.js` at the root — the shared shell they all
   consume. A rule that only two of them need belongs in the two, not
   in the file every one of them loads.

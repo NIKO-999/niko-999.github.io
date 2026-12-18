@@ -65,3 +65,27 @@ through an App Group. Apple's build key cannot create one, so make it once:
 
 Unticked (the default) the widgets are still in the app, and say
 "Open FUEL2" because nothing can hand them the figures. Nothing else changes.
+
+## Friends: reading reports (every day while Friends is live)
+
+Apple expects a report about another person's name or shared meal to be
+acted on within 24 hours. Reports go to the worker, which keeps each one
+for 90 days under `fuelrep:<time>:<their code>:<random>`, with the name or
+meal as it read when it was reported, the reason, and the reporter's code.
+From the `worker/` folder (Wrangler signed in to the account that runs it):
+
+    npx wrangler kv key list --binding SCHED --remote --prefix fuelrep:
+    npx wrangler kv key get --binding SCHED --remote "fuelrep:<key from the list>"
+
+To take a profile down, so it reads as nobody to everyone and cannot be
+written or add anybody again:
+
+    npx wrangler kv key put --binding SCHED --remote "fuelban:<their code>" 1
+
+To lift that, `kv key delete` the same key. Email reports arrive at the
+support address the app and the privacy page name (`support@fuel2.invalid`
+until a real one is chosen: search and replace that string everywhere).
+
+The worker has to be redeployed for Report, Block and the authenticated
+reads to work. An app built before them still reads friends' records the
+old way and is refused until it is updated.
