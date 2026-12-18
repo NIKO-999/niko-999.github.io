@@ -2143,6 +2143,118 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── RECIPES: made once, eaten a serving at a time ── */
+  {
+    console.log('\n  recipes');
+    const { c, page } = await ctx({ v: 1, off: true, tg: { goal: 'keep', own: { p: 150, c: 200, f: 60 } } });
+    const top = () => page.evaluate(() => stack.length ? stack[stack.length - 1].el.id : '');
+    const dayN = () => page.evaluate(() => (S.log[tk()] ? S.log[tk()].e.length : 0));
+    await page.evaluate(() => fuAddSheet('d', tk())); await page.waitForTimeout(450);
+    ok('the add page offers to create a recipe', (await page.$('#fuRecipeNew')) !== null);
+    await page.click('#fuRecipeNew'); await page.waitForTimeout(450);
+    ok('which opens a new recipe in its place, with no ingredients yet', await top() === 'fuRecipe' && (await page.$('#fuRcNone')) !== null && await page.evaluate(() => stack.length) === 1);
+    await page.fill('#fuRcN', 'Test stew'); await page.fill('#fuRcSv', '4');
+    /* an ingredient found by search, with an amount chosen on its page */
+    await page.click('#fuRcAdd'); await page.waitForTimeout(450);
+    const pk = await page.evaluate(() => ({ top: stack[stack.length - 1].el.id, title: document.querySelector('#fuAdd h2').textContent, seg: !!document.querySelector('#fuAddBody .fu-seg'), copy: !!document.getElementById('fuAddCopy'), water: !!document.getElementById('fuAddWater'), scan: !!document.getElementById('fuAddScan'), own: !!document.getElementById('fuAddOwn'), rc: !!document.getElementById('fuRecipes') }));
+    ok('Add ingredient is the search with no meal to pick, no Copy past or Water, and no recipes in it', pk.top === 'fuAdd' && pk.title === 'Add ingredient' && !pk.seg && !pk.copy && !pk.water && pk.scan && pk.own && !pk.rc, pk);
+    await page.fill('#fuQ', 'rump'); await page.waitForTimeout(250);
+    await page.click('#fuLocal .fu-row'); await page.waitForTimeout(450);
+    const fp = await page.evaluate(() => ({ title: document.querySelector('#fuFood h2').textContent, go: document.getElementById('fuFoodGo').textContent, meal: !!document.getElementById('fuMealSel'), days: !!document.getElementById('fuMDays') }));
+    ok('the food opens as an ingredient: Add, no meal and no days', fp.title === 'Add ingredient' && fp.go === 'Add' && !fp.meal && !fp.days, fp);
+    await page.selectOption('#fuSvs', { label: '1 steak' }).catch(() => {});
+    await page.fill('#fuQty', '2'); await page.click('#fuFoodGo'); await page.waitForTimeout(450);
+    ok('Add goes back to the recipe with the steak in it, the name and servings kept', await top() === 'fuRecipe' && await page.inputValue('#fuRcN') === 'Test stew' && await page.inputValue('#fuRcSv') === '4' && await page.locator('#fuRcItems .fu-ent').count() === 1);
+    /* the + puts one in at the amount shown and stays for the next */
+    await page.click('#fuRcAdd'); await page.waitForTimeout(450);
+    await page.fill('#fuQ', 'white rice'); await page.waitForTimeout(250);
+    await page.click('#fuLocal .fu-qadd'); await page.waitForTimeout(300);
+    ok('the + adds it and stays on the search', await top() === 'fuAdd');
+    /* typed in: quick add hands one serving to the recipe */
+    await page.click('#fuAddOwn'); await page.waitForTimeout(450);
+    ok('Quick add says it adds to the recipe', await txt(page, '#fuOwnGo') === 'Add to recipe');
+    await page.fill('#fuOwnN', 'Sauce'); await page.fill('#fuOwnp', '2'); await page.fill('#fuOwnc', '20'); await page.fill('#fuOwnf', '4');
+    await page.click('#fuOwnGo'); await page.waitForTimeout(450);
+    ok('and goes back to the recipe with three ingredients', await top() === 'fuRecipe' && await page.locator('#fuRcItems .fu-ent').count() === 3);
+    /* scanned: the product is an ingredient, and Back out of a scan is the recipe */
+    await page.click('#fuRcScan'); await page.waitForTimeout(500);
+    await page.click('#fuScan .fu-x'); await page.waitForTimeout(450);
+    ok('Back out of a scan is back to the recipe, with nothing lost', await top() === 'fuRecipe' && (await page.$('#fuScan')) === null && await page.inputValue('#fuRcN') === 'Test stew' && await page.locator('#fuRcItems .fu-ent').count() === 3);
+    await page.click('#fuRcScan'); await page.waitForTimeout(500);
+    await page.fill('#fuScanIn', '9300633812348'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(900);
+    ok('a scanned product opens as an ingredient', await top() === 'fuFood' && await txt(page, '#fuFoodGo') === 'Add' && (await page.$('#fuScan')) === null);
+    await page.click('#fuFoodGo'); await page.waitForTimeout(450);
+    ok('and goes into the recipe', await top() === 'fuRecipe' && await page.locator('#fuRcItems .fu-ent').count() === 4);
+    ok('nothing was logged while the recipe was made', await dayN() === 0);
+    /* an ingredient opens to change its amount, and to come out */
+    await page.click('#fuRcItems .fu-ent >> nth=0'); await page.waitForTimeout(450);
+    ok('an ingredient opens on its amount, with Save and Remove', await txt(page, '#fuFoodGo') === 'Save' && await page.inputValue('#fuQty') === '2' && (await page.$('#fuFoodRm')) !== null);
+    await page.fill('#fuQty', '1'); await page.click('#fuFoodGo'); await page.waitForTimeout(450);
+    await page.click('#fuRcItems .fu-ent >> nth=2'); await page.waitForTimeout(450);
+    await page.click('#fuFoodRm'); await page.waitForTimeout(450);
+    ok('Remove takes it out and Save changed the amount', await top() === 'fuRecipe' && await page.locator('#fuRcItems .fu-ent').count() === 3 && await page.evaluate(() => !$$('#fuRcItems .fu-ent b').some(b => b.textContent === 'Sauce')));
+    /* A SERVING IS THE POT OVER THE SERVINGS: the big figure is the sum of
+       every ingredient's energy divided by four */
+    const per = await page.evaluate(() => { var it = $$('#fuRcItems .fu-ent .fu-k').map(x => +x.textContent.replace(/,/g, '')); return { sum: it.reduce((a, b) => a + b, 0), k: +$('#fuRcK').textContent.replace(/,/g, '') }; });
+    ok('the big figure is the whole recipe divided by the servings', Math.abs(per.k - per.sum / 4) <= 2, per);
+    await page.fill('#fuRcSv', '0');
+    ok('servings of 0 is marked and the figure goes', await page.getAttribute('#fuRcSv', 'aria-invalid') === 'true' && await txt(page, '#fuRcK') === '\u2014');
+    await page.fill('#fuRcSv', '4');
+    await page.click('#fuRcGo'); await page.waitForTimeout(500);
+    const st = await store(page), r = st.recipes && st.recipes[0];
+    ok('Save keeps it: its name, four servings, three ingredients', r && r.n === 'Test stew' && r.sv === 4 && r.items.length === 3, r);
+    ok('and goes back to the add page, where it is listed', await top() === 'fuAdd' && await page.locator('#fuRecipes .fu-rcrow').count() === 1);
+    /* logged: two servings is half the pot, on the meal, as one food */
+    const pot = await page.evaluate(() => { var t = fuItemsTot(S.recipes[0].items); return t; });
+    await page.click('#fuRecipes .fu-rcrow .fu-row'); await page.waitForTimeout(450);
+    ok('a recipe opens as a food, a serving at a time, with Edit recipe', await txt(page, '#fuFoodName') === 'Test stew' && await txt(page, '#fuFoodBy') === 'Recipe' && (await page.$('#fuFoodRecipe')) !== null && (await page.$('#fuMealSel')) !== null);
+    await page.fill('#fuQty', '2'); await page.click('#fuFoodGo'); await page.waitForTimeout(500);
+    const lg = await page.evaluate(() => { var e = S.log[tk()].e; return { n: e.length, m: e[0].m, q: e[0].q, nm: e[0].fd.n, tot: fuDayTot(tk()) }; });
+    ok('two servings land on dinner as one food, half the pot', lg.n === 1 && lg.m === 'd' && lg.q === 2 && lg.nm === 'Test stew' && Math.abs(lg.tot.p - pot.p / 2) < 0.2 && Math.abs(lg.tot.k - pot.k / 2) < 2, { lg, pot });
+    /* edited: the recipe changes, what was eaten does not */
+    const before = await page.evaluate(() => fuDayTot(tk()).k);
+    await page.evaluate(() => fuAddSheet('d', tk())); await page.waitForTimeout(450);
+    await page.click('#fuRecipes .fu-rcrow .fu-row'); await page.waitForTimeout(450);
+    await page.click('#fuFoodRecipe'); await page.waitForTimeout(450);
+    ok('Edit recipe opens it with what is in it', await top() === 'fuRecipe' && await page.inputValue('#fuRcSv') === '4' && await page.locator('#fuRcItems .fu-ent').count() === 3);
+    await page.fill('#fuRcSv', '2'); await page.click('#fuRcGo'); await page.waitForTimeout(500);
+    const ed = await page.evaluate(() => ({ sv: S.recipes[0].sv, top: stack.length ? stack[stack.length - 1].el.id : '', name: (document.getElementById('fuFoodName') || {}).textContent, k: fuDayTot(tk()).k, rec: S.recent.filter(x => x.id === 'r_' + S.recipes[0].id).map(x => x.per.p)[0], per: fuRecipeFood(S.recipes[0]).per.p }));
+    ok('saved, it goes back to the recipe\'s page, now twice the serving', ed.sv === 2 && ed.top === 'fuFood' && ed.name === 'Test stew' && ed.rec === ed.per, ed);
+    ok('and what was already eaten is what it was', Math.abs(ed.k - before) < 0.01, { before, ed });
+    await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(400);
+    /* what is not saved is asked about */
+    await page.evaluate(() => fuRecipeSheet(fuRecipeDraft(S.recipes[0]))); await page.waitForTimeout(450);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    ok('an untouched recipe just closes', await page.evaluate(() => stack.length) === 0);
+    await page.evaluate(() => fuRecipeSheet(fuRecipeDraft(S.recipes[0]))); await page.waitForTimeout(450);
+    await page.fill('#fuRcN', 'Changed'); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    ok('a changed one asks before it goes', await page.evaluate(() => stack.length) === 2 && /Leave without saving/.test(await page.evaluate(() => stack[1].el.getAttribute('aria-label'))));
+    await page.click('text=Keep it'); await page.waitForTimeout(400);
+    ok('Keep it stays on the recipe with the change', await top() === 'fuRecipe' && await page.inputValue('#fuRcN') === 'Changed');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    await page.evaluate(() => stack[stack.length - 1].el.querySelector('.fu-sh-ft .fu-btn.is-log').click()); await page.waitForTimeout(450);
+    ok('Leave throws the change away', await page.evaluate(() => stack.length) === 0 && (await store(page)).recipes[0].n === 'Test stew');
+    /* on You, with a way to make one */
+    await page.click('[data-v="you"]').catch(async () => { await page.evaluate(() => fuGo('you')); }); await page.waitForTimeout(400);
+    await page.click('#fuRowRecipes'); await page.waitForTimeout(450);
+    ok('You lists the recipes, each opening it, with Create a recipe', await page.locator('#fuYouRecipes .fu-row').count() === 1 && (await page.$('#fuYouRecipeNew')) !== null);
+    await page.click('#fuYouRecipes .fu-row'); await page.waitForTimeout(450);
+    ok('a recipe there opens over the list', await top() === 'fuRecipe' && await page.evaluate(() => stack.length) === 2);
+    await page.click('#fuRcDel'); await page.waitForTimeout(500);
+    ok('Delete recipe takes it away, with Undo', (await store(page)).recipes.length === 0 && /Deleted Test stew/.test(await txt(page, '#fuToast')));
+    await page.click('#fuToast button'); await page.waitForTimeout(400);
+    ok('and Undo puts it back', (await store(page)).recipes.length === 1);
+    await c.close();
+  }
+  /* a damaged recipe costs the bad ingredient, and one with none left is dropped */
+  {
+    const fd = { n: 'Oats', per: { g: 100, p: 12, c: 58, f: 8 }, sv: [{ n: '100 g', m: 1 }] };
+    const { c, page } = await ctx({ v: 1, recipes: [{ id: 'a', n: 'Good', sv: 500, items: [{ fd, sn: '100 g', sm: 1, q: 1 }, { fd: { n: '' }, q: 1, sm: 1 }] }, { id: 'b', n: 'Empty', sv: 2, items: [{ fd: null }] }, { n: '', items: [] }] });
+    const st = await store(page);
+    ok('a stored recipe is repaired, not discarded: the bad ingredient goes, servings past 100 read as 1, an empty one is dropped', st.recipes.length === 1 && st.recipes[0].n === 'Good' && st.recipes[0].items.length === 1 && st.recipes[0].sv === 1, st.recipes);
+    await c.close();
+  }
+
   await browser.close();
   console.log(`\n  ${pass} passed, ${fail} failed\n`);
   process.exit(fail ? 1 : 0);
