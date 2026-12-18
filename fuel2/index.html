@@ -157,6 +157,14 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 
 /* ── today ── */
 .fu-dayhd { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.fu-dayhd.is-mid { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.fu-dayhd.is-mid .fu-dayt { text-align: center; min-width: 0; }
+.fu-dayhd.is-mid .fu-back { margin-top: 6px; min-height: 32px; }
+.fu-mtot { flex: none; font-size: 15px; font-weight: 700; }
+.fu-mtot .fu-mk { color: var(--ink); }
+.fu-mft { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-top: 4px; border-top: 1px solid var(--line); }
+.fu-plusm .fu-tiles { margin-top: 8px; }
+.fu-plusm .fu-tiles2 button { min-height: 84px; font-size: 13px; }
 .fu-dayhd .fu-arr { display: flex; gap: 4px; }
 .fu-rb { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--dim); background: var(--card); box-shadow: var(--card-shadow); position: relative; }
 .fu-rb::before { content: ''; position: absolute; inset: -2px; }
@@ -1869,7 +1877,21 @@ function fuRenderNow(back) {
   } finally { fuPainting = false; fuWMemo = undefined; }
 }
 $$('.fu-bar button[data-v]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.v === 'today' && view === 'today') fuDay = tk(); fuGo(b.dataset.v); }); });
-$('#fuBarAdd').addEventListener('click', function () { fuAddSheet(fuMealNow(), view === 'today' ? fuDay : tk()); });
+/* THE + IS A MENU OF WAYS IN, as MyFitnessPal's is: food first, the
+   barcode beside it, then the things that are not food. Each one opens in
+   the menu's place */
+function fuPlusMenu() {
+  var k = view === 'today' ? fuDay : tk(), m = fuMealNow();
+  var b = el('<div class="fu-plusm"><div class="fu-tiles fu-tiles2"><button type="button" id="fuPlusFood">' + IC.search + '<span>Log food</span></button><button type="button" id="fuPlusScan">' + IC.scan + '<span>Barcode scan</span></button></div><div class="fu-tiles fu-tiles3"><button type="button" id="fuPlusOwn">' + IC.pen + '<span>Quick add</span></button><button type="button" id="fuPlusWater">' + IC.drop + '<span>Water</span></button><button type="button" id="fuPlusWeight">' + IC.scale + '<span>Weight</span></button></div></div>');
+  var sh = fuSheet({ title: 'Add', body: b, id: 'fuPlus' });
+  $('#fuPlusFood', b).addEventListener('click', function () { fuSwap(sh, function () { return fuAddSheet(m, k); }); });
+  $('#fuPlusScan', b).addEventListener('click', function () { fuScan(m, k); setTimeout(function () { sh.close(true); }, 300); });
+  $('#fuPlusOwn', b).addEventListener('click', function () { fuSwap(sh, function () { return fuOwnSheet(m, k); }); });
+  $('#fuPlusWater', b).addEventListener('click', function () { fuSwap(sh, function () { return fuWaterSheet(k); }); });
+  $('#fuPlusWeight', b).addEventListener('click', function () { fuSwap(sh, fuWeightSheet); });
+  return sh;
+}
+$('#fuBarAdd').addEventListener('click', fuPlusMenu);
 /* A NUMBER BOX PUTS THE CARET AT THE END, wherever it was tapped: the
    figure is changed from its end, so a press then backspace clears it
    without aiming. Text inputs because a type="number" box refuses
@@ -2015,17 +2037,19 @@ function fuRingRun() {
 function fuRenderToday() {
   var root = $('#fuToday'); root.textContent = '';
   var k = fuDay, d = parseYmd(k), isT = k === tk();
-  var hd = el('<div class="fu-dayhd"><div><div class="fu-sub" id="fuDate"></div><h1 class="fu-h1"></h1></div><div class="fu-arr"></div></div>');
+  /* THE DAY IS IN THE MIDDLE WITH AN ARROW EACH SIDE, where MyFitnessPal's
+     diary has it, so the way to yesterday is where a thumb used to that
+     app goes. Off today, the way back to it sits under the date */
+  var hd = el('<div class="fu-dayhd is-mid"><div class="fu-arr"></div><div class="fu-dayt"><h1 class="fu-h1"></h1><div class="fu-sub" id="fuDate"></div></div><div class="fu-arr"></div></div>');
   $('#fuDate', hd).textContent = DAYN[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()];
   $('h1', hd).textContent = isT ? 'Today' : k === ymd(addDays(today(), -1)) ? 'Yesterday' : DAYN[d.getDay()];
-  var arr = $('.fu-arr', hd);
-  if (!isT) { var bk = el('<button type="button" class="fu-back">Today</button>'); bk.addEventListener('click', function () { fuDay = tk(); fuRender(); }); arr.appendChild(bk); }
+  if (!isT) { var bk = el('<button type="button" class="fu-back">Back to today</button>'); bk.addEventListener('click', function () { fuDay = tk(); fuRender(); }); $('.fu-dayt', hd).appendChild(bk); }
   var pv = el('<button type="button" class="fu-rb" aria-label="Day before">' + IC.left + '</button>');
   var nx = el('<button type="button" class="fu-rb" aria-label="Day after">' + IC.right + '</button>');
   nx.disabled = isT;
   pv.addEventListener('click', function () { fuDay = ymd(addDays(d, -1)); fuRender(); });
   nx.addEventListener('click', function () { if (!isT) { fuDay = ymd(addDays(d, 1)); fuRender(); } });
-  arr.appendChild(pv); arr.appendChild(nx);
+  var ar = $$('.fu-arr', hd); ar[0].appendChild(pv); ar[1].appendChild(nx);
   root.appendChild(hd);
 
   /* the summary: what is left, and what made the goal */
@@ -2073,7 +2097,7 @@ function fuRenderToday() {
        then only a name, who makes it and how much, and its energy: its
        macros are a press away, and four coloured figures a row was what
        made a full day read as a table. */
-    var c = el('<div class="fu-card fu-meal" data-meal="' + m[0] + '"><div class="fu-mh"><div><h2><span class="fu-mi" aria-hidden="true">' + (m[0] === 'b' ? IC.cup : m[0] === 'l' ? IC.burger : m[0] === 'd' ? IC.dish : IC.cookie) + '</span><span class="fu-mn"></span></h2><div class="fu-mmac fu-num"></div></div><div class="fu-mr"><button type="button" class="fu-mdot" aria-haspopup="menu">' + IC.dots + '</button><button type="button" class="fu-add">Log</button></div></div></div>');
+    var c = el('<div class="fu-card fu-meal" data-meal="' + m[0] + '"><div class="fu-mh"><div><h2><span class="fu-mi" aria-hidden="true">' + (m[0] === 'b' ? IC.cup : m[0] === 'l' ? IC.burger : m[0] === 'd' ? IC.dish : IC.cookie) + '</span><span class="fu-mn"></span></h2><div class="fu-mmac fu-num"></div></div><div class="fu-mtot fu-num"><span class="fu-mk"></span></div></div><div class="fu-mft"><button type="button" class="fu-add">Add food</button><button type="button" class="fu-mdot" aria-haspopup="menu">' + IC.dots + '</button></div></div>');
     $('.fu-mn', c).textContent = m[1];
     c.setAttribute('data-n', String(list.length));
     if (list.length) {
@@ -2082,14 +2106,15 @@ function fuRenderToday() {
          themselves are a press away, so a full day reads as four cards
          rather than a table of rows */
       var ms = fuSum(list);
-      var sum = el('<button type="button" class="fu-mfd"><span class="fu-mfoods"></span><span class="fu-mmac fu-num"><span class="fu-mk"></span></span></button>');
+      /* the meal's energy sits at the end of its name, as a diary's total does */
+      var sum = el('<button type="button" class="fu-mfd"><span class="fu-mfoods"></span></button>');
       $('.fu-mfoods', sum).textContent = list[0].fd.n + (list.length > 1 ? ' and ' + (list.length - 1) + ' more' : '');
-      $('.fu-mk', sum).textContent = fuEFull(ms.k);
+      $('.fu-mk', c).textContent = fuEFull(ms.k);
       sum.setAttribute('aria-label', m[1] + ': ' + list.length + (list.length > 1 ? ' foods, ' : ' food, ') + fuEFull(ms.k) + '. Show the foods');
       sum.addEventListener('click', function () { fuMealList(m, k); });
       /* under the head rather than in it, so the foods have the card's
          whole width and not what the two controls leave */
-      $('.fu-mmac', c).remove(); c.appendChild(sum);
+      $('.fu-mmac', c).remove(); c.insertBefore(sum, $('.fu-mft', c));
       c.classList.add('has-e');
     }
     /* AN EMPTY MEAL IS JUST ITS NAME: a line saying so was a second way of
@@ -2118,7 +2143,7 @@ function fuRenderToday() {
           q.addEventListener('click', function () { fuAddMeal(ml, m[0], k); });
           qm.appendChild(q);
         });
-        c.appendChild(qm);
+        c.insertBefore(qm, $('.fu-mft', c));
       }
     }
     root.appendChild(c);
@@ -4470,6 +4495,7 @@ function fuWeightSheet() {
     S.wlog[tk()] = r1(kg); fuSave(); s.close(); fuRender();
     fuToast('Weight saved', function () { if (was === undefined) delete S.wlog[tk()]; else S.wlog[tk()] = was; fuSave(); fuRender(); });
   });
+  return s;
 }
 
 /* ═══════════ YOU ═══════════

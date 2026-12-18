@@ -507,6 +507,28 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuToast button'); await settle(page);
     ok('and Undo takes the whole meal back off', (await store(page)).log[td].e.filter((x) => x.m === 'l').length === 0);
     /* an empty breakfast offers the meal saved from breakfast as one press; lunch does not */
+    /* THE BUTTONS ARE WHERE MYFITNESSPAL HAS THEM: the day in the middle
+       with an arrow each side, a meal's total at the end of its name, Add
+       food at the foot of each meal with its ••• opposite, and the + a menu
+       of ways in with food first */
+    const tl = await page.evaluate(() => {
+      const r = (n) => n && n.getBoundingClientRect(), h1 = r(document.querySelector('#fuToday h1')), rb = [...document.querySelectorAll('#fuToday .fu-dayhd .fu-rb')].map(r);
+      const card = document.querySelector('[data-meal="b"]'), cr = r(card), add = r(card.querySelector('.fu-add')), dot = card.querySelector('.fu-mdot'), mk = r(card.querySelector('.fu-mh .fu-mk')), nm = r(card.querySelector('.fu-mn'));
+      return { mid: Math.abs((h1.left + h1.right) / 2 - innerWidth / 2) < 20, arrows: rb.length === 2 && rb[0].right < h1.left && rb[1].left > h1.right,
+        addFoot: add && add.top > nm.bottom && add.left - cr.left < 40 && card.querySelector('.fu-add').textContent === 'Add food',
+        dotRight: !dot || r(dot).left > add.right, kRight: !!mk && mk.left > nm.right && Math.abs(mk.top - nm.top) < 20 };
+    });
+    ok('the day is in the middle with an arrow each side', tl.mid && tl.arrows, tl);
+    ok('a meal: its total at the end of its name, Add food at its foot with the ••• opposite', tl.addFoot && tl.dotRight && tl.kRight, tl);
+    await page.click('#fuBarAdd'); await settle(page);
+    const pm = await page.evaluate(() => [...document.querySelectorAll('#fuPlus .fu-tiles button span')].map((x) => x.textContent));
+    ok('the + is a menu: Log food and Barcode scan first, then Quick add, Water and Weight', pm.join() === 'Log food,Barcode scan,Quick add,Water,Weight', pm);
+    await page.click('#fuPlusFood'); await settle(page);
+    ok('Log food opens the add page in the menu\'s place', await page.evaluate(() => stack.length === 1 && stack[0].el.id === 'fuAdd'));
+    await page.keyboard.press('Escape'); await settle(page);
+    await page.click('#fuBarAdd'); await settle(page); await page.click('#fuPlusWeight'); await settle(page);
+    ok('Weight opens the weight sheet in its place', await page.evaluate(() => stack.length === 1 && stack[0].el.id === 'fuWSheet'));
+    await page.keyboard.press('Escape'); await settle(page);
     await page.click('#fuToday .fu-rb[aria-label="Day before"]'); await settle(page);
     ok('an empty breakfast offers the saved meal, lunch does not', /Usual breakfast/.test(await txt(page, '[data-meal="b"] .fu-qm')) && await page.locator('[data-meal="l"] .fu-qmc').count() === 0);
     await page.click('[data-meal="b"] .fu-qmc'); await settle(page);
@@ -643,7 +665,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const { c, page } = await ctx(seed);
     const slowSearch = async (ms) => { await page.unroute(OFF + '/cgi/search.pl**'); await page.route(OFF + '/cgi/search.pl**', async (r) => { if (ms === null) return; await new Promise((res) => setTimeout(res, ms)); try { await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ products: [P_AU] }) }); } catch (e) {} }); };
     await slowSearch(1500);
-    await page.click('#fuBarAdd'); await settle(page);
+    await page.click('#fuBarAdd'); await settle(page); await page.click('#fuPlusFood'); await settle(page);
     await page.fill('#fuQ', 'br'); await page.evaluate(() => document.activeElement.blur()); await page.waitForTimeout(300);
     {
       /* A LETTER TYPED AT THE FOOT SCROLLS NOTHING: the caret in the box,
@@ -765,7 +787,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('and an EAN-8 standing upright', await decode('96385074', { ang: 90 }) === '96385074');
     ok('and wrong bars at an angle are still read as nothing', await decode('9300633812341', { ang: 47 }) === null);
 
-    await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
+    await page.click('#fuBarAdd'); await settle(page); await page.click('#fuPlusFood'); await settle(page); await page.click('#fuAddScan'); await settle(page);
     ok('Scan opens the scanner, with a field for the number under the bars', await page.locator('#fuScan').count() === 1 && await page.locator('#fuScanIn').count() === 1);
     await page.fill('#fuScanIn', '9300633812341'); await page.press('#fuScanIn', 'Enter');
     ok('a number with the wrong check digit is refused before anything is asked', /not a full barcode/.test(await txt(page, '.fu-scan-msg')) && offReq.length === 0);
@@ -797,7 +819,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('an Australian barcode opens its product', /Natural yoghurt/.test(await txt(page, '#fuFoodName')) && offReq.some((u) => /product\/9300633812348/.test(u)));
     await page.keyboard.press('Escape'); await settle(page);
 
-    await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
+    await page.click('#fuBarAdd'); await settle(page); await page.click('#fuPlusFood'); await settle(page); await page.click('#fuAddScan'); await settle(page);
     {
       /* nothing said above the field contradicts Scanning while it looks:
          the camera's own message, there before a number was typed, goes */
@@ -822,11 +844,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const s = await store(page);
     ok('and lands in your foods under that barcode', s.mine[0] && s.mine[0].bc === '0012345678905' && s.mine[0].n === 'Crackers from the label');
     const n0 = offReq.length;
-    await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
+    await page.click('#fuBarAdd'); await settle(page); await page.click('#fuPlusFood'); await settle(page); await page.click('#fuAddScan'); await settle(page);
     await page.fill('#fuScanIn', '0012345678905'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(500);
     ok('so the next scan finds it on the phone, asking nobody', /Crackers from the label/.test(await txt(page, '#fuFoodName')) && offReq.length === n0);
     await page.keyboard.press('Escape'); await settle(page);
-    await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
+    await page.click('#fuBarAdd'); await settle(page); await page.click('#fuPlusFood'); await settle(page); await page.click('#fuAddScan'); await settle(page);
     ok('Scan takes over from the Add sheet as one surface: the scanner, and no sheet left under it', await page.locator('#fuScan').count() === 1 && await page.locator('.fu-sheet, .fu-scrim').count() === 0);
     await page.fill('#fuScanIn', '9300000000002'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
     ok('a barcode nobody has says No match under a warning, with the way forward, and no toast narrates the lookup', await page.locator('#fuNone').count() === 1 && /No match/.test(await txt(page, '#fuNone h3')) && await page.locator('#fuNone .fu-nmi svg').count() === 1 && !/Looking up/.test(await txt(page, '#fuToast')));
