@@ -157,8 +157,6 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 
 /* ── today ── */
 .fu-dayhd { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
-.fu-plusm .fu-tiles { margin-top: 8px; }
-.fu-plusm .fu-tiles2 button { min-height: 84px; font-size: 13px; }
 .fu-dayhd .fu-arr { display: flex; gap: 4px; }
 .fu-rb { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--dim); background: var(--card); box-shadow: var(--card-shadow); position: relative; }
 .fu-rb::before { content: ''; position: absolute; inset: -2px; }
@@ -1871,21 +1869,9 @@ function fuRenderNow(back) {
   } finally { fuPainting = false; fuWMemo = undefined; }
 }
 $$('.fu-bar button[data-v]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.v === 'today' && view === 'today') fuDay = tk(); fuGo(b.dataset.v); }); });
-/* THE + IS A MENU OF WAYS IN, as MyFitnessPal's is: food first, the
-   barcode beside it, then the things that are not food. Each one opens in
-   the menu's place */
-function fuPlusMenu() {
-  var k = view === 'today' ? fuDay : tk(), m = fuMealNow();
-  var b = el('<div class="fu-plusm"><div class="fu-tiles fu-tiles2"><button type="button" id="fuPlusFood">' + IC.search + '<span>Log food</span></button><button type="button" id="fuPlusScan">' + IC.scan + '<span>Barcode scan</span></button></div><div class="fu-tiles fu-tiles3"><button type="button" id="fuPlusOwn">' + IC.pen + '<span>Quick add</span></button><button type="button" id="fuPlusWater">' + IC.drop + '<span>Water</span></button><button type="button" id="fuPlusWeight">' + IC.scale + '<span>Weight</span></button></div></div>');
-  var sh = fuSheet({ title: 'Add', body: b, id: 'fuPlus' });
-  $('#fuPlusFood', b).addEventListener('click', function () { fuSwap(sh, function () { return fuAddSheet(m, k); }); });
-  $('#fuPlusScan', b).addEventListener('click', function () { fuScan(m, k); setTimeout(function () { sh.close(true); }, 300); });
-  $('#fuPlusOwn', b).addEventListener('click', function () { fuSwap(sh, function () { return fuOwnSheet(m, k); }); });
-  $('#fuPlusWater', b).addEventListener('click', function () { fuSwap(sh, function () { return fuWaterSheet(k); }); });
-  $('#fuPlusWeight', b).addEventListener('click', function () { fuSwap(sh, fuWeightSheet); });
-  return sh;
-}
-$('#fuBarAdd').addEventListener('click', fuPlusMenu);
+/* THE + GOES STRAIGHT TO THE ADD PAGE, as MyFitnessPal's does: one press
+   from anywhere to the search, the tabs and the four ways in */
+$('#fuBarAdd').addEventListener('click', function () { fuAddSheet(fuMealNow(), view === 'today' ? fuDay : tk()); });
 /* A NUMBER BOX PUTS THE CARET AT THE END, wherever it was tapped: the
    figure is changed from its end, so a press then backspace clears it
    without aiming. Text inputs because a type="number" box refuses
