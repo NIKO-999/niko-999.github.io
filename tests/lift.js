@@ -387,13 +387,14 @@ const freeze = (at) => `(() => {
   await page.click('.lf-bar [data-v="cal"]');
   ok('the month opens on October 2026', (await page.textContent('.lf-calnav b')) === 'October 2026');
   const cell = await page.$eval('.lf-cell[data-d="2026-10-30"]', (e) => ({ on: e.classList.contains('is-on'), now: e.classList.contains('is-now'), dots: e.querySelectorAll('.lf-dots i').length }));
-  ok('today is a trained day, filled and ringed, with no dot under the number', cell.on && cell.now && cell.dots === 0, cell);
+  ok('today is a trained day, ringed, with a bar under the number and no dot', cell.on && cell.now && cell.dots === 0, cell);
   await page.waitForTimeout(1600); /* the month lights up in turn when it opens */
-  ok('a day you trained is lit lime, and today stays an outline', await page.evaluate(() => {
-    const now = document.querySelector('.lf-cell.is-now'), day = document.querySelector('.lf-cell:not(.is-now):not(.is-pad)');
-    const had = day.classList.contains('is-on'); day.classList.add('is-on');
-    const lit = getComputedStyle(day).backgroundColor; if (!had) day.classList.remove('is-on');
-    return lit === 'rgb(225, 212, 194)' && now.classList.contains('is-on') && getComputedStyle(now).backgroundColor !== 'rgb(225, 212, 194)';
+  ok('a day you trained is a thin lit bar with a glow, not a filled cell, and today keeps its outline', await page.evaluate(() => {
+    const now = document.querySelector('.lf-cell.is-now'), on = [...document.querySelectorAll('.lf-cell.is-on')], off = document.querySelector('.lf-cell:not(.is-on):not(.is-pad)');
+    const bars = on.map((c) => c.querySelector('.lf-cb b')), r = bars.map((b) => b && b.getBoundingClientRect());
+    return on.length > 1 && bars.every(Boolean) && r.every((x) => x.height > 0 && x.height <= 5 && x.width > 0)
+      && bars.every((b) => getComputedStyle(b).boxShadow !== 'none') && getComputedStyle(on[on.length > 1 && on[0] === now ? 1 : 0]).backgroundColor === getComputedStyle(off).backgroundColor
+      && !off.querySelector('.lf-cb') && getComputedStyle(now).boxShadow !== 'none';
   }));
   ok('a day still ahead cannot be pressed', await page.$eval('.lf-cell[data-d="2026-10-31"]', (e) => e.disabled));
   ok('later is refused on the month you are in', await page.$eval('.lf-calnav .lf-round:last-child', (e) => e.disabled));
