@@ -567,6 +567,26 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuBarAdd'); await settle(page);
     await page.fill('#fuQ', 'br'); await page.evaluate(() => document.activeElement.blur()); await page.waitForTimeout(300);
     {
+      /* A LETTER TYPED AT THE FOOT SCROLLS NOTHING: the caret in the box,
+         the sheet scrolled to the bottom, one letter typed. Every frame and
+         every scroll event from just before the key: where the sheet is
+         scrolled and whether the box is on screen. The browser used to
+         scroll the box back into view, 694 to 76 in one frame. Before a
+         search, so nothing but the letter changes what is drawn */
+      await page.focus('#fuQ');
+      const st1 = await page.evaluate(() => { const b = document.querySelector('#fuAdd .fu-sh-bd'); b.scrollTop = b.scrollHeight; return b.scrollTop; });
+      await page.waitForTimeout(150);
+      await page.evaluate(() => { const b = document.querySelector('#fuAdd .fu-sh-bd'), q = document.querySelector('#fuQ'), bt = b.getBoundingClientRect().top; window.__ty = [];
+        const rec = () => { const r = q.getBoundingClientRect(); window.__ty.push({ st: b.scrollTop, q: r.top >= bt - 1 && r.bottom <= innerHeight }); };
+        b.addEventListener('scroll', function sc() { if (!window.__ty) { b.removeEventListener('scroll', sc); return; } rec(); });
+        (function f() { if (!window.__ty) return; rec(); requestAnimationFrame(f); })(); });
+      await page.keyboard.type('a'); await page.waitForTimeout(400);
+      const T = await page.evaluate(() => { const r = window.__ty; window.__ty = null; return r; });
+      ok('a letter typed with the sheet scrolled to the foot scrolls nothing: the sheet keeps its place every frame and the box stays on screen', st1 > 300 && T.length > 8 && T.every((x) => x.st === st1 && x.q) && await page.inputValue('#fuQ') === 'bra', { st1, frames: T.length, scrolls: [...new Set(T.map((x) => x.st))], off: T.filter((x) => !x.q).length });
+      /* back to “br” for the search below */
+      await page.fill('#fuQ', 'br'); await page.evaluate(() => document.activeElement.blur()); await page.waitForTimeout(300);
+    }
+    {
       /* EVERY FRAME, from the press of Search scrolled to the foot of more
          matches than the first screenful: where the sheet is scrolled, and
          where Searching and then the results sit. Read in a frame callback
@@ -601,6 +621,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.waitForTimeout(3600); const n2 = await txt(page, '#fuRes .fu-note');
       await page.waitForTimeout(8000); const n3 = await txt(page, '#fuRes .fu-note');
       ok('a search with no answer says Still searching after four seconds and gives up in words after twelve', n1 === 'Searching…' && n2 === 'Still searching…' && /^Could not reach the food database/.test(n3), { n1, n2, n3 });
+      /* and it can be asked again from there: the button that started it
+         used to go with it, so Enter in the box was the only way back */
+      const tg = await page.evaluate(() => { const g = document.querySelector('#fuRes #fuOffAgain'), n = document.querySelector('#fuRes .fu-note'); return { go: g ? g.textContent : null, after: !!g && !!n && !!(n.compareDocumentPosition(g) & 4) }; });
+      await slowSearch(0);
+      if (tg.go) { await page.click('#fuOffAgain'); await page.waitForTimeout(600); }
+      const tr = await page.$$eval('#fuOffList .fu-row b', (b) => b.map((x) => x.textContent));
+      ok('a failed search offers Try again under the failure, and pressing it searches again', tg.go === 'Try again' && tg.after && tr.includes('Natural yoghurt'), { tg, tr });
     }
     await c.close();
   }
@@ -725,6 +752,38 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.fill('#fuScanIn', '9300000000002'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
     ok('a barcode nobody has says No match under a warning, with the way forward, and no toast narrates the lookup', await page.locator('#fuNone').count() === 1 && /No match/.test(await txt(page, '#fuNone h3')) && await page.locator('#fuNone .fu-nmi svg').count() === 1 && !/Looking up/.test(await txt(page, '#fuToast')));
     await page.evaluate(() => fuCloseAll()); await settle(page);
+    {
+      /* A SCAN BEFORE THE DATABASE HAS BEEN ALLOWED ASKS OVER THE SCANNER,
+         and every answer ends the scan. The question used to open UNDER
+         it, where nothing on it could be pressed, and Scanning stayed up
+         for ever: no request had been made, so no timeout could end it.
+         Every frame from Enter: the scanner's state, the sheets up, and
+         how many of four points down the screen land on Today */
+      const consentScan = async (answer) => {
+        await page.evaluate(() => { S.off = false; fuSave(); fuScan('l'); }); await settle(page);
+        const n0 = offReq.length;
+        await page.fill('#fuScanIn', '9300633812348');
+        await page.evaluate(() => { window.__cs = []; (function f() { if (!window.__cs) return; const sc = document.querySelector('#fuScan');
+          const bare = [40, 200, 420, 780].filter((y) => { const e = document.elementFromPoint(195, y); return !e || !e.closest('#fuScan, .fu-sheet, .fu-scrim, #fuToast'); }).length;
+          window.__cs.push({ sc: sc ? (sc.classList.contains('is-busy') ? 'busy' : 'live') : '', sh: [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join(), bare }); requestAnimationFrame(f); })(); });
+        await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(600);
+        /* both answers are the thing under a finger pressed on them */
+        const hit = await page.evaluate(() => ['#fuOffNo', '#fuOffYes'].every((sel) => { const b = document.querySelector(sel), r = b && b.getBoundingClientRect(); return !!b && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b; }));
+        if (answer === 'esc') await page.keyboard.press('Escape'); else if (hit) await page.click(answer);
+        await page.waitForTimeout(1200);
+        const L = await page.evaluate(() => { const r = window.__cs; window.__cs = null; return r; });
+        const end = await page.evaluate(() => ({ scan: !!document.querySelector('#fuScan'), sheets: [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join(), h3: (document.querySelector('#fuNone h3') || {}).textContent || '', food: (document.querySelector('#fuFoodName') || {}).textContent || '', own: !!document.querySelector('#fuNoneOwn'), off: S.off }));
+        await page.evaluate(() => fuCloseAll()); await settle(page);
+        const asked = L.filter((x) => /fuOffAsk/.test(x.sh));
+        return { hit, asked: asked.length, askedBusy: asked.every((x) => x.sc !== 'live'), bare: L.filter((x) => x.bare).length, end, sent: offReq.length - n0 };
+      };
+      const cNo = await consentScan('#fuOffNo');
+      ok('a scan before the database is allowed asks over the scanner, and Not now ends the scan on Not looked up with Enter macros, asking nobody', cNo.hit && cNo.asked > 10 && cNo.askedBusy && !cNo.bare && !cNo.end.scan && cNo.end.sheets === 'fuNone' && cNo.end.h3 === 'Not looked up' && cNo.sent === 0 && cNo.end.off === false && cNo.end.own, cNo);
+      const cEsc = await consentScan('esc');
+      ok('Escape takes the question first, and is the same answer as Not now', cEsc.hit && !cEsc.end.scan && cEsc.end.sheets === 'fuNone' && cEsc.end.h3 === 'Not looked up' && cEsc.sent === 0 && !cEsc.bare, cEsc);
+      const cYes = await consentScan('#fuOffYes');
+      ok('Allow over the scanner goes on with the lookup and opens the food, Today never showing', cYes.hit && cYes.askedBusy && !cYes.bare && !cYes.end.scan && cYes.end.sheets === 'fuFood' && /Natural yoghurt/.test(cYes.end.food) && cYes.sent === 1 && cYes.end.off === true, cYes);
+    }
     {
       /* BACK WHILE IT LOOKS CANCELS THE LOOK: nothing opens a moment later
          over wherever you went, and no toast reports a search you left.

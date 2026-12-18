@@ -410,6 +410,10 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-scrim { position: fixed; inset: 0; background: var(--shade); opacity: 0; transition: opacity .3s; z-index: 50; }
 .fu-scrim.is-up { opacity: 1; }
 .fu-scrim.is-now, .fu-sheet.is-now { transition: none; }
+/* a question asked while the scanner is up is asked over it: under it,
+   nothing on it could be pressed and the scan waited for ever */
+.fu-scrim.is-over { z-index: 61; }
+.fu-sheet.is-over { z-index: 62; }
 .fu-sheet.is-swap > .fu-sh-bd, .fu-sheet.is-swap > .fu-sh-hd, .fu-sheet.is-swap > .fu-sh-ft { animation: fu-swapin .22s ease both; }
 @keyframes fu-swapin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fu-sheet.is-swap > * { animation: none; } }
@@ -442,6 +446,14 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-search { display: flex; align-items: center; gap: 10px; background: var(--card2); border-radius: 16px; padding: 0 14px; color: var(--quiet); margin-top: 12px; }
 .fu-search input { flex: 1; background: none; border: 0; outline: none; font-size: 16px; min-height: 42px; color: var(--ink); -webkit-appearance: none; appearance: none; }
 .fu-search input::placeholder { color: var(--quiet); }
+/* THE BOX YOU ARE TYPING IN STAYS ON SCREEN. Scrolled down a long list
+   with the caret still in it, the next letter made the browser scroll the
+   box back into view: the sheet jumped about 600 px up in one frame and
+   the Search button you were looking at went off the bottom. Pinned to
+   the top of the sheet it is always in view, so typing scrolls nothing.
+   The ring is the page's own colour (the add sheet is a page, on --bg),
+   so the rows pass under a clean edge and at rest it draws nothing */
+#fuAddBody .fu-search { position: sticky; top: 0; z-index: 2; box-shadow: 0 0 0 8px var(--bg); }
 .fu-two { display: flex; gap: 10px; margin-top: 10px; }
 .fu-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .fu-tiles button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 66px; padding: 8px 4px; background: var(--card); border-radius: 14px; font-size: 11px; font-weight: 600; color: var(--ink); text-align: center; line-height: 1.15; }
@@ -1484,6 +1496,7 @@ function fuSheet(o) {
   var sh = el('<div class="fu-sheet" role="dialog" aria-modal="true"><div class="fu-grab" aria-hidden="true"></div><div class="fu-sh-hd"><h2></h2></div><div class="fu-sh-bd"></div></div>');
   if (o.full) sh.classList.add('is-full');
   if (o.page) sh.classList.add('is-page');
+  if (o.over) { sh.classList.add('is-over'); scrim.classList.add('is-over'); }
   if (o.id) sh.id = o.id;
   $('h2', sh).textContent = o.title || '';
   sh.setAttribute('aria-label', o.title || 'Sheet');
@@ -1505,7 +1518,7 @@ function fuSheet(o) {
   if (swap) { scrim.classList.add('is-up', 'is-now'); sh.classList.add('is-up', 'is-now', 'is-swap'); }
   document.body.appendChild(scrim); document.body.appendChild(sh);
   var gone = false;
-  var api = { el: sh, body: bd, foot: ft,
+  var api = { el: sh, body: bd, foot: ft, over: !!o.over,
     close: function (quiet) {
       if (gone) return; gone = true;
       var i = stack.indexOf(api); if (i >= 0) stack.splice(i, 1);
@@ -1582,7 +1595,8 @@ function fuAsk(title, text, yes, onYes, busy) {
 }
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Escape') return;
-  if (scanApi) { e.preventDefault(); scanApi.close(); return; }
+  /* the top thing goes first: a question over the scanner before the scanner */
+  if (scanApi && !(stack.length && stack[stack.length - 1].over)) { e.preventDefault(); scanApi.close(); return; }
   if (stack.length) { e.preventDefault(); var t = stack[stack.length - 1]; if (t.busy) return; if (t.back) t.back(); else t.close(); }
 });
 function fuSeg(opts, cur, onPick, cls) {
@@ -1759,6 +1773,10 @@ function fuKeepInView() {
   if (!t || !/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
   var bd = t.closest('.fu-sh-bd');
   if (!bd) { t.scrollIntoView({ block: 'nearest' }); return; }
+  /* a box pinned to the sheet is in view wherever the sheet is scrolled,
+     and scrolling cannot move it: taken for one 8 px short of the top, the
+     add sheet's search crept up the list 8 px at every focus and resize */
+  for (var p = t; p && p !== bd; p = p.parentElement) if (getComputedStyle(p).position === 'sticky') return;
   var r = t.getBoundingClientRect(), b = bd.getBoundingClientRect(), pad = 12;
   if (r.bottom > b.bottom - pad) bd.scrollTop += r.bottom - b.bottom + pad;
   else if (r.top < b.top + pad) bd.scrollTop -= b.top + pad - r.top;
@@ -2683,7 +2701,19 @@ function fuAddSheet(meal, k) {
       res.appendChild(rc);
     } else res.appendChild(el('<div class="fu-cap">Search results</div>'));
     if (offState === 'busy') { res.appendChild(el('<p class="fu-note" id="fuOffNote">' + (offSlow ? 'Still searching…' : 'Searching…') + '</p>')); return; }
-    if (offState === 'fail') { res.appendChild(el('<p class="fu-note">Could not reach the food database. Enter the macros yourself, or try again with a signal.</p>')); return; }
+    if (offState === 'fail') {
+      res.appendChild(el('<p class="fu-note">Could not reach the food database. Enter the macros yourself, or try again with a signal.</p>'));
+      /* A FAILED SEARCH CAN BE ASKED AGAIN WHERE IT FAILED: the button went
+         with the search it had started, so the only way back was Enter in
+         the box or a letter changed. A newer query already has its own
+         button above */
+      if (offQ === q) {
+        var again = el('<button type="button" class="fu-more" id="fuOffAgain">Try again</button>');
+        again.addEventListener('click', function () { fuOffAllowed(function () { runOff(q); }); });
+        res.appendChild(again);
+      }
+      return;
+    }
     if (!offRes || !offRes.length) { res.appendChild(el('<p class="fu-note">Nothing found for that. Enter the macros from the label instead.</p>')); return; }
     var l = el('<div class="fu-list" id="fuOffList"></div>');
     offRes.forEach(function (fd) { l.appendChild(fuFoodRow(fd, pick, quick)); });
@@ -3442,7 +3472,7 @@ function fuSaveMealSheet(meal, k) {
    said yes once. A product counts when the database lists it as sold in
    Australia or New Zealand, or when its barcode was issued there (93 and
    94). A prefix alone would miss every import on a supermarket shelf. */
-function fuOffAllowed(then) {
+function fuOffAllowed(then, no) {
   if (S.off) { then(); return; }
   /* THE MOMENT OF CONSENT, said in full once: this is the first thing
      that leaves the phone for food */
@@ -3450,10 +3480,15 @@ function fuOffAllowed(then) {
   b.appendChild(el('<p class="fu-p">Search and barcodes are looked up on Open Food Facts, a free public food database.</p>'));
   b.appendChild(el('<a class="fu-link" href="' + PRIV_URL + '" target="_blank" rel="noopener">Privacy policy</a>'));
   b.appendChild(el('<p class="fu-p">What you type in the search box, or the barcode number, is sent to it. Nothing else: not your diary, your targets or your weight.</p>'));
-  var no = el('<button type="button" class="fu-btn">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="fuOffYes">Allow</button>');
-  var s = fuSheet({ title: 'Look up food online', body: b, foot: [no, go], id: 'fuOffAsk' });
-  no.addEventListener('click', function () { s.close(); });
-  go.addEventListener('click', function () { S.off = true; fuSave(); s.close(); then(); });
+  var nb = el('<button type="button" class="fu-btn" id="fuOffNo">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="fuOffYes">Allow</button>');
+  /* ASKED BY A SCAN, IT IS ASKED OVER THE SCANNER, and any way out that is
+     not Allow is an answer too. It opened under the scanner once, where
+     nothing on it could be pressed, and the scan said Scanning for ever:
+     no request had been made, so not even the timeout could end it */
+  var yes = false;
+  var s = fuSheet({ title: 'Look up food online', body: b, foot: [nb, go], id: 'fuOffAsk', over: !!scanApi, onClose: function () { if (!yes && no) no(); } });
+  nb.addEventListener('click', function () { s.close(); });
+  go.addEventListener('click', function () { S.off = true; fuSave(); yes = true; s.close(); then(); });
 }
 function fuOffRegion(p) {
   var t = Array.isArray(p.countries_tags) ? p.countries_tags : [];
@@ -3491,11 +3526,14 @@ function fuOffSearch(q) {
 function fuLookup(code, stop) {
   var mine = S.mine.concat(S.recent).filter(function (fd) { return fd.bc === code || (code.length === 13 && code[0] === '0' && fd.bc === code.slice(1)); })[0];
   if (mine) return Promise.resolve({ fd: mine });
-  return new Promise(function (res) { fuOffAllowed(function () { res(true); }); }).then(function () {
+  /* "Not now" is an answer the scan has to hear: { ask } ends it, where
+     before nothing settled this promise and the scanner waited for ever */
+  return new Promise(function (res) { fuOffAllowed(function () { res(true); }, function () { res(false); }); }).then(function (ok) {
+    if (!ok) return { ask: true };
     if (stop && stop.aborted) return Promise.reject(new Error('gone'));
     return fuFetch(OFF_URL + '/api/v2/product/' + code + '.json?fields=' + OFF_FIELDS, { signal: stop }, 10000).then(function (r) { return r.ok ? r.json() : r.status === 404 ? { status: 0 } : Promise.reject(); });
   }).then(function (j) {
-    if (!j || j.fd) return j;
+    if (!j || j.fd || j.ask) return j;
     if (!j.product || j.status === 0) return { none: true };
     if (!fuOffRegion(j.product)) return { away: true, name: String(j.product.product_name || '') };
     var fd = fuOffFood(j.product);
@@ -3522,7 +3560,11 @@ function fuGotCode(code, meal, k, after, o) {
   fuLookup(code, o.signal).then(function (r) {
     if (!wanted()) return;
     if (r.fd) { fuSwapNext = true; fuFoodSheet(r.fd, { meal: meal, day: k }); fuSwapNext = false; after(); return; }
-    var b = el('<div class="fu-nomatch"><span class="fu-nmi" aria-hidden="true">' + IC.warn + '</span><h3>No match</h3><p></p></div>');
+    /* NOT NOW TO THE DATABASE IS NOT A DEAD END: the number was never
+       looked up, so the screen says so rather than No match, and the way
+       forward is the same, the label typed in and kept under this code */
+    var b = el('<div class="fu-nomatch"><span class="fu-nmi" aria-hidden="true">' + IC.warn + '</span><h3></h3><p></p></div>');
+    $('h3', b).textContent = r.ask ? 'Not looked up' : 'No match';
     $('p', b).textContent = r.away ? 'That product is not in our food database. Enter the macros from the label.' : 'Enter the macros from the label, and the next scan finds it.';
     var own = el('<button type="button" class="fu-btn is-log" id="fuNoneOwn">Enter macros</button>'), foot = [own];
     /* the label is on the back of the thing in your hand */
@@ -3534,7 +3576,7 @@ function fuGotCode(code, meal, k, after, o) {
     fuSwapNext = true;
     var s = fuSheet({ title: '', body: b, foot: foot, id: 'fuNone' });
     fuSwapNext = false;
-    s.el.setAttribute('aria-label', 'No match');
+    s.el.setAttribute('aria-label', r.ask ? 'Not looked up' : 'No match');
     own.addEventListener('click', function () { fuSwap(s, function () { return fuOwnSheet(meal, k, code); }); });
     after();
   }).catch(function () {
@@ -3778,6 +3820,8 @@ function fuScan(meal, k) {
   var api = { close: function () {
     /* gone, before anything else: a lookup still out is no longer wanted */
     gone = true; if (stop) stop.abort();
+    /* a question asked over it goes with it, unanswered */
+    stack.slice().forEach(function (q) { if (q.over) q.close(); });
     live = false; clearTimeout(timer);
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
     ov.remove(); scanApi = null;
