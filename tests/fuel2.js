@@ -361,7 +361,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       }
       await page.evaluate(() => fuCloseAll()); await settle(page); await page.click('[data-meal="d"] .fu-add'); await settle(page);
       await page.click('#fuAddCopy'); await settle(page); const copy = await page.locator('#fuCopy').count();
-      ok('logging food opens on four tiles where MyFitnessPal has them: barcode first, copy past, water, quick add last, each going where it says', tiles === 'Barcode scan|Copy past|Water|Quick add' && water === 1 && copy === 1, { tiles, water, copy });
+      ok('logging food opens on four tiles where MyFitnessPal has them: barcode first, copy meal, water, quick add last, each going where it says', tiles === 'Barcode scan|Copy meal|Water|Quick add' && water === 1 && copy === 1, { tiles, water, copy });
       await page.evaluate(() => { fuCloseAll(); fuOwnSheet('s'); }); await settle(page); const own = await full('fuOwn');
       await page.evaluate(() => { fuCloseAll(); fuYouSheet('Your data', 'fuYouData', fuYouData); }); await settle(page); const you = await full('fuYouData');
       await page.evaluate(() => { fuCloseAll(); fuAsk('Sure?', 'x', 'Yes', () => {}); }); await settle(page);
@@ -2186,7 +2186,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* an ingredient found by search, with an amount chosen on its page */
     await page.click('#fuRcAdd'); await page.waitForTimeout(450);
     const pk = await page.evaluate(() => ({ top: stack[stack.length - 1].el.id, title: document.querySelector('#fuAdd h2').textContent, seg: !!document.querySelector('#fuAddBody .fu-seg'), copy: !!document.getElementById('fuAddCopy'), water: !!document.getElementById('fuAddWater'), scan: !!document.getElementById('fuAddScan'), own: !!document.getElementById('fuAddOwn'), rc: !!document.getElementById('fuRecipes') }));
-    ok('Add ingredient is the search with no meal to pick, no Copy past or Water, and no recipes in it', pk.top === 'fuAdd' && pk.title === 'Add ingredient' && !pk.seg && !pk.copy && !pk.water && pk.scan && pk.own && !pk.rc, pk);
+    ok('Add ingredient is the search with no meal to pick, no Copy meal or Water, and no recipes in it', pk.top === 'fuAdd' && pk.title === 'Add ingredient' && !pk.seg && !pk.copy && !pk.water && pk.scan && pk.own && !pk.rc, pk);
     await page.fill('#fuQ', 'rump'); await page.waitForTimeout(250);
     await page.click('#fuLocal .fu-row'); await page.waitForTimeout(450);
     const fp = await page.evaluate(() => ({ title: document.querySelector('#fuFood h2').textContent, go: document.getElementById('fuFoodGo').textContent, meal: !!document.getElementById('fuMealSel'), days: !!document.getElementById('fuMDays') }));
@@ -2305,8 +2305,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     }, t);
     const T = {};
     for (const t of ['M', 'R', 'F', 'H']) { await page.click('#fuTab' + t); await page.waitForTimeout(250); T[t] = await tabOf(t); }
-    ok('each tab has its own tiles: History scan, copy, water, quick add; My Meals create and copy previous; My Recipes create; My Foods create a food and quick add',
-      T.H.words === 'Barcode scan|Copy past|Water|Quick add' && T.M.words === 'Create meal|Copy previous meal' && T.R.words === 'Create recipe' && T.F.words === 'Create a food|Quick add', [T.H.words, T.M.words, T.R.words, T.F.words]);
+    ok('each tab has its own tiles: History scan, copy meal, water, quick add; My Meals create and copy previous; My Recipes create; My Foods create a food and quick add',
+      T.H.words === 'Barcode scan|Copy meal|Water|Quick add' && T.M.words === 'Create meal|Copy previous meal' && T.R.words === 'Create recipe' && T.F.words === 'Create a food|Quick add', [T.H.words, T.M.words, T.R.words, T.F.words]);
     ok('a tile keeps its id where its action appears, the new ones have their own, and no id is on the page twice',
       T.H.ids === 'fuAddScan|fuAddCopy|fuAddWater|fuAddOwn' && T.M.ids === 'fuAddMealNew|fuAddCopy' && T.R.ids === 'fuRecipeNew' && T.F.ids === 'fuAddFood|fuAddOwn' && ['H', 'M', 'R', 'F'].every((t) => !T[t].dup.length), [T.H.ids, T.M.ids, T.R.ids, T.F.ids, T.H.dup]);
     ok('the first tile on My Meals, My Recipes and My Foods is one box in one place, and History\'s four share a row', T.M.box.split('|')[0] === T.R.box && T.R.box === T.F.box.split('|')[0] && new Set(T.H.box.split('|').map((x) => x.split(',')[1])).size === 1, [T.M.box, T.R.box, T.F.box, T.H.box]);

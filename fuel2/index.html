@@ -2737,7 +2737,7 @@ function fuAddSheet(meal, k, o) {
     twoTab = t; two.textContent = '';
     if (t === 'p' || t === 'h') tile('fuAddScan', IC.scan, 'Barcode scan', tScan);
     if (t === 'h') {
-      tile('fuAddCopy', IC.copy, 'Copy past', tCopy);
+      tile('fuAddCopy', IC.copy, 'Copy meal', tCopy);
       tile('fuAddWater', IC.drop, 'Water', function () { fuSwap(sh, function () { return fuWaterSheet(k); }); });
     }
     if (t === 'm') {
