@@ -334,7 +334,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       /* THE FIGURES ARE WHAT THE BOX SAYS, OR NOTHING: an empty box or one
          past the cap draws a dash, marks itself and holds Log; a comma is a
          decimal point. They used to keep the last good amount and log it */
-      const st = () => page.evaluate(() => !document.querySelector('#fuFood') ? { gone: true, n: Object.values(S.log).reduce((a, d) => a + d.e.length, 0) } : ({ k: document.querySelector('#fuBig4 [data-k="k"]').textContent, p: document.querySelector('#fuBig4 [data-k="p"]').textContent, inv: document.querySelector('#fuQty').getAttribute('aria-invalid'), off: document.querySelector('#fuFoodGo').disabled, n: Object.values(S.log).reduce((a, d) => a + d.e.length, 0) }));
+      const st = () => page.evaluate(() => !document.querySelector('#fuFood') ? { gone: true, n: Object.values(S.log).reduce((a, d) => a + d.e.length, 0) } : ({ k: document.querySelector('#fuBig4 [data-k="k"]').textContent, p: document.querySelector('#fuBig4 [data-k="p"]').textContent, inv: document.querySelector('#fuQty').getAttribute('aria-invalid'), off: document.querySelector('#fuFoodGo').disabled, aoff: document.querySelector('#fuFoodGo').getAttribute('aria-disabled'), n: Object.values(S.log).reduce((a, d) => a + d.e.length, 0) }));
       await page.fill('#fuQty', '6000'); const over = await st();
       await page.fill('#fuQty', '200,0'); const comma = await st();
       await page.fill('#fuQty', ''); const empty = await st();
@@ -342,7 +342,24 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       /* a build that logs the empty box closes the page: it is opened again
          so that is a failure here, not a crash further down */
       if (!await page.locator('#fuFood').count()) { await page.click('[data-meal="d"] .fu-add'); await settle(page); await page.fill('#fuQ', 'chicken breast, raw'); await page.waitForTimeout(200); await page.click('#fuLocal .fu-row >> nth=0'); await settle(page); await page.selectOption('#fuSvs', { label: '1 g' }); }
-      ok('an empty box shows no figures, is marked, and Log logs nothing', empty.k === '\u2014' && empty.p === '\u2014' && empty.inv === 'true' && empty.off && after.n === empty.n && await page.locator('#fuFood').count() === 1, { empty, after });
+      /* emptied with the caret still in it, the box is only unfinished: a
+         dash and a quiet Log, no red. Pressing Log is what marks it */
+      ok('an empty box shows no figures and Log logs nothing; marked only once Log is pressed, not while the caret is in it', empty.k === '\u2014' && empty.p === '\u2014' && empty.inv === null && !empty.off && empty.aoff === 'true' && after.inv === 'true' && after.off && after.n === empty.n && await page.locator('#fuFood').count() === 1, { empty, after });
+      {
+        /* RETYPING NEVER PASSES THROUGH AN ERROR: the box cleared with
+           Backspace, a figure typed and cleared again, every frame with the
+           caret in it unmarked and Log at full strength; leaving it empty is
+           what marks it */
+        await page.fill('#fuQty', '100'); await page.click('#fuQty'); await page.keyboard.press('End');
+        await page.evaluate(() => { window.__qy = []; (function f() { if (!window.__qy) return; const q = document.querySelector('#fuQty'), g = document.querySelector('#fuFoodGo'); if (q) window.__qy.push({ v: q.value, foc: document.activeElement === q, inv: q.getAttribute('aria-invalid'), red: /\b(215|255), (0|69), (21|58)\b/.test(getComputedStyle(q).boxShadow), off: g.disabled, op: +getComputedStyle(g).opacity, k: document.querySelector('#fuBig4 [data-k="k"]').textContent }); requestAnimationFrame(f); })(); });
+        for (let i = 0; i < 3; i++) { await page.keyboard.press('Backspace'); await page.waitForTimeout(50); }
+        await page.keyboard.type('2'); await page.waitForTimeout(60); await page.keyboard.press('Backspace'); await page.waitForTimeout(120);
+        await page.click('#fuFoodName'); await page.waitForTimeout(150);
+        const Q = await page.evaluate(() => { const r = window.__qy; window.__qy = null; return r; });
+        const typing = Q.filter((x) => x.foc && x.v === ''), shout = Q.filter((x) => x.foc && (x.inv || x.red || x.off || x.op < 1)), left = Q[Q.length - 1];
+        ok('clearing the amount to retype is never red while the caret is in it: a dash, Log quiet but at full strength; leaving it empty marks it', typing.length >= 2 && typing.every((x) => x.k === '\u2014') && !shout.length && left && !left.foc && left.inv === 'true' && left.off, { typing: typing.length, shout: shout.slice(0, 3), left });
+        await page.fill('#fuQty', '100');
+      }
       ok('a box past the cap is refused the same way, not read as the last good amount', over.k === '\u2014' && over.inv === 'true' && over.off, over);
       ok('200,0 g is 200 g: 45 g of protein, and Log is back', comma.p === '45' && comma.inv === null && !comma.off, comma);
     }
@@ -491,21 +508,31 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('losing takes 500 off', await txt(page, '#fuSum .fu-eq div:first-child b') === '1,948');
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
+    await page.$eval('#fuYouTarget .fu-sh-bd', (x) => { x.scrollTop = 123; });
     await page.fill('#fuTgp', '200');
     {
       /* typing your own protein turns Recommended off and keeps Carbs the
          box with the caret: the switch and the energy change in place, and
-         the body figures only go once the caret leaves the boxes */
-      await page.evaluate(() => { window.__ty = { box: document.querySelector('#fuTgc'), fr: [] }; (function f() { if (window.__ty.fr.length > 30) return; window.__ty.fr.push(document.activeElement === window.__ty.box && window.__ty.box.isConnected); requestAnimationFrame(f); })(); });
-      await page.press('#fuTgp', 'Tab'); await page.waitForTimeout(400);
-      const ty = await page.evaluate(() => ({ same: document.querySelector('#fuTgc') === window.__ty.box, lost: (window.__ty.fr.indexOf(true) < 0 ? 99 : window.__ty.fr.slice(window.__ty.fr.indexOf(true)).filter((x) => !x).length), rec: document.querySelector('#fuRecTg').getAttribute('aria-checked'), k: document.querySelector('#fuYouTarget .fu-gk b').textContent, c: +document.querySelector('#fuTgc').value, f: +document.querySelector('#fuTgf').value, body: !!document.querySelector('#fuBody') }));
-      const want = (200 * 4 + ty.c * 4 + ty.f * 9).toLocaleString('en-AU');
-      ok('Protein to Carbs keeps Carbs the box with the caret, while Recommended turns off and the energy follows the grams in place', ty.same && ty.lost === 0 && ty.rec === 'false' && ty.k === want && ty.body, Object.assign({ want }, ty));
+         the body figures FOLD AWAY THERE AND THEN, a drawer, with the caret
+         left in Carbs. They used to stay under a switch reading Off until
+         the caret left the boxes, and then went in one frame, the sheet
+         jumping 123 px. Every frame, the body's height and the energy row */
+      await page.evaluate(() => { window.__ty = { box: document.querySelector('#fuTgc'), fr: [], bh: [] }; (function f() { if (window.__ty.fr.length > 50) return; const bx = document.querySelector('#fuBodyBox'); window.__ty.fr.push(document.activeElement === window.__ty.box && window.__ty.box.isConnected); window.__ty.bh.push(!bx ? 'X' : bx.hidden ? 'H' : Math.round(bx.getBoundingClientRect().height)); requestAnimationFrame(f); })(); });
+      await page.press('#fuTgp', 'Tab'); await page.waitForTimeout(900);
+      const ty = await page.evaluate(() => ({ same: document.querySelector('#fuTgc') === window.__ty.box, lost: (window.__ty.fr.indexOf(true) < 0 ? 99 : window.__ty.fr.slice(window.__ty.fr.indexOf(true)).filter((x) => !x).length), rec: document.querySelector('#fuRecTg').getAttribute('aria-checked'), k: document.querySelector('#fuYouTarget .fu-gk b').textContent, c: +document.querySelector('#fuTgc').value, f: +document.querySelector('#fuTgf').value, bh: window.__ty.bh, foc: document.activeElement.id }));
+      const want = (200 * 4 + ty.c * 4 + ty.f * 9).toLocaleString('en-AU'), h0 = ty.bh[0];
+      ok('Protein to Carbs keeps Carbs the box with the caret, while Recommended turns off and the energy follows the grams in place', ty.same && ty.lost === 0 && ty.rec === 'false' && ty.k === want, Object.assign({ want }, ty));
+      ok('and the body figures fold away while the caret is still in Carbs, through many heights, not in one frame', typeof h0 === 'number' && h0 > 100 && midN(ty.bh, 0, h0) >= 8 && ty.bh[ty.bh.length - 1] === 'H' && ty.foc === 'fuTgc', { bh: ty.bh.slice(0, 40), foc: ty.foc });
+      /* leaving the boxes then moves nothing: the rebuild it waited for has no shape left to change */
+      const lv = await page.evaluate(() => { const k = document.querySelector('#fuTgk'), b = document.querySelector('#fuYouTarget .fu-sh-bd'); window.__lv = []; (function f() { if (!window.__lv) return; const kk = document.querySelector('#fuTgk'); window.__lv.push([Math.round(kk.getBoundingClientRect().top), b.isConnected ? b.scrollTop : -1]); requestAnimationFrame(f); })(); return 1; });
+      await page.click('#fuYouTarget h2'); await page.waitForTimeout(500);
+      const LV = await page.evaluate(() => { const r = window.__lv; window.__lv = null; return { L: r, rebuilt: document.querySelector('#fuTgc') !== window.__ty.box }; });
+      ok('and leaving the boxes after it redraws the sheet without moving it by a pixel', lv && LV.rebuilt && LV.L.length > 10 && new Set(LV.L.map((x) => x.join())).size === 1, { rebuilt: LV.rebuilt, L: [...new Set(LV.L.map((x) => x.join()))] });
     }
     await settle(page);
     await page.fill('#fuTgc', '200'); await page.press('#fuTgc', 'Tab'); await settle(page);
     await page.fill('#fuTgf', '50'); await page.press('#fuTgf', 'Tab'); await settle(page);
-    ok('leaving the boxes redraws the sheet to its new shape: your own grams, no body figures', await page.locator('#fuYouTarget #fuBody').count() === 0 && await page.getAttribute('#fuRecTg', 'aria-checked') === 'false');
+    ok('leaving the boxes redraws the sheet to its new shape: your own grams, no body figures', !(await page.locator('#fuYouTarget #fuBody').isVisible()) && await page.getAttribute('#fuRecTg', 'aria-checked') === 'false');
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('your own grams set the target, and calories follow them: 200 × 4 + 200 × 4 + 50 × 9 = 2,050', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,050', await txt(page, '#fuSum .fu-eq div:first-child b'));
@@ -515,7 +542,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const own2 = (await store(page)).tg.own;
     ok('typing 2,460 kcal keeps the 39/39/22 split: 240 g protein, 240 carbs, 60 fat', own2 && own2.p === 240 && own2.c === 240 && own2.f === 60, own2);
     /* recommended back on, the balance bar moves the split of your body's energy */
-    await page.click('#fuRecTg'); await settle(page);
+    {
+      /* and switched back on, the body figures open as a drawer, carried
+         across the rebuild the switch sets off rather than appearing whole */
+      const op = await moveFr(page, '#fuBodyBox', 'height', 700, () => page.click('#fuRecTg'));
+      const hEnd = lastNum(op);
+      ok('switching Recommended back on opens the body figures through many heights', op[0] === 'H' && hEnd > 100 && midN(op, 0, hEnd) >= 8, op.slice(0, 40));
+    }
     const bal = await page.$eval('#fuBal', (x) => { const r = x.getBoundingClientRect(); return [r.left, r.top + r.height / 2, r.width]; });
     const a0 = +(await page.getAttribute('.fu-balk[data-k="0"]', 'aria-valuenow'));
     await page.mouse.move(bal[0] + bal[2] * a0 / 100, bal[1]); await page.mouse.down();
@@ -1094,6 +1127,28 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         const back = await framesEnd(page); await reList();
         await frames(page); await page.click('#fuMlMore'); await settle(page);
         const more = await framesEnd(page);
+        {
+          /* AND LOG MORE COMES BACK: Escape, the arrow and a food logged from
+             the add page each hand back to the day page it was opened from,
+             where it was left. It used to slide all the way down to Today */
+          /* a build that drops to Today has no list to press next: it is
+             opened again, so that is a failure here and not a hang */
+          const more2 = async () => { await reList(); await page.click('#fuMlMore'); await settle(page); };
+          await frames(page); await page.keyboard.press('Escape'); await settle(page);
+          const esc = await framesEnd(page), up1 = await page.locator('#fuMealList').count();
+          await more2();
+          const arrow = await page.getAttribute('#fuAdd .fu-hbk', 'aria-label').catch(() => null);
+          await frames(page); await page.click('#fuAdd .fu-sh-hd button >> nth=0'); await settle(page);
+          const bk2 = await framesEnd(page), up2 = await page.locator('#fuMealList').count();
+          await more2();
+          await page.fill('#fuQ', 'chicken breast, raw'); await page.waitForTimeout(200);
+          await page.click('#fuLocal .fu-row >> nth=0'); await settle(page);
+          await frames(page); await page.click('#fuFoodGo'); await settle(page);
+          const lg = await framesEnd(page), got = await page.$$eval('#fuMealList .is-focus .fu-ent b', (b) => b.map((x) => x.textContent).join());
+          await reList();
+          await page.evaluate(() => { const d = S.log[tk()]; d.e = d.e.filter((x) => !/chicken/i.test(x.fd.n)); fuSave(); fuRender(); document.getElementById('fuToast').classList.remove('is-up'); }); await settle(page);
+          ok('Log more comes back to the day page: Escape, the arrow and a logged food each hand back to it, nothing slides', sheetIds(esc).join() === 'fuAdd,fuMealList' && !handFaults(esc).length && up1 === 1 && arrow === 'Back' && sheetIds(bk2).join() === 'fuAdd,fuMealList' && !handFaults(bk2).length && up2 === 1 && sheetIds(lg).join() === 'fuFood,fuMealList' && !handFaults(lg).length && /chicken/i.test(got), { esc: [sheetIds(esc), handFaults(esc).slice(0, 3)], bk2: [sheetIds(bk2), handFaults(bk2).slice(0, 3)], lg: [sheetIds(lg), handFaults(lg).slice(0, 3)], arrow, got });
+        }
         ok('the way back from a food, and Log more, are hand-offs too', sheetIds(back).join() === 'fuFood,fuMealList' && !handFaults(back).length && sheetIds(more).join() === 'fuMealList,fuAdd' && !handFaults(more).length, { back: [sheetIds(back), handFaults(back).slice(0, 3)], more: [sheetIds(more), handFaults(more).slice(0, 3)] });
         await page.evaluate(() => { fuCloseAll(); const d = S.log[tk()]; d.e = d.e.filter((x) => !/^zb/.test(x.id)); d.e.find((x) => x.id === 'z2').q = 1; fuSave(); fuRender(); document.getElementById('fuToast').classList.remove('is-up'); }); await settle(page);
         await page.click('[data-meal="s"] .fu-mfd'); await page.waitForTimeout(450);
@@ -1353,6 +1408,23 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
            way down to the board, wait, and slide your page back up */
         const L = await framesEnd(A.page);
         ok('Save on your profile is one hand-off back to your page: nothing slides, the board never shows', sheetIds(L).join() === 'frNameSh,frPage' && !handFaults(L).length, { ids: sheetIds(L), bad: handFaults(L).slice(0, 3) });
+      }
+      {
+        /* AND EVERY OTHER WAY OUT OF IT GOES BACK THE SAME WAY: Escape and
+           the arrow hand back to your page too. They used to slide down to
+           the board while Save came back */
+        /* a build that drops to the board has no page to press next: your
+           page is opened again, so that is a failure here and not a hang */
+        const edit = async () => { if (!await A.page.locator('#frPage').count()) { await A.page.evaluate(() => { fuCloseAll(); frPage(frPeople().filter((x) => x.me)[0]); }); await settle(A.page); } await A.page.click('#frEditMe'); await settle(A.page); };
+        await edit();
+        await frames(A.page); await A.page.keyboard.press('Escape'); await settle(A.page);
+        const esc = await framesEnd(A.page);
+        await edit();
+        const arrow = await A.page.getAttribute('#frNameSh .fu-hbk', 'aria-label').catch(() => null);
+        await frames(A.page); await A.page.click('#frNameSh .fu-sh-hd button >> nth=0'); await settle(A.page);
+        const bk = await framesEnd(A.page), upB = await A.page.locator('#frPage').count();
+        if (!await A.page.locator('#frPage').count()) { await A.page.evaluate(() => { fuCloseAll(); frPage(frPeople().filter((x) => x.me)[0]); }); await settle(A.page); }
+        ok('Escape and the arrow on your profile hand back to your page too, as Save does', sheetIds(esc).join() === 'frNameSh,frPage' && !handFaults(esc).length && arrow === 'Back' && sheetIds(bk).join() === 'frNameSh,frPage' && !handFaults(bk).length && upB === 1, { esc: [sheetIds(esc), handFaults(esc).slice(0, 3)], bk: [sheetIds(bk), handFaults(bk).slice(0, 3)], arrow });
       }
       await A.page.click('#frPage .fu-x'); await settle(A.page);
       const nm = await txt(A.page, '#frBoard .fr-row.is-me b'), st = await A.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')).name);

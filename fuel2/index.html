@@ -1503,8 +1503,19 @@ function fuSheet(o) {
   var x = el('<button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button>');
   /* a sheet that is busy answering a press stays until the answer is in:
      its scrim, its x and Escape are put away, and only the code closes it */
-  x.addEventListener('click', function () { if (!api.busy) api.close(); });
+  x.addEventListener('click', function () { if (!api.busy) { if (api.back) api.back(); else api.close(); } });
   $('.fu-sh-hd', sh).appendChild(x);
+  /* OPENED FROM ANOTHER SHEET, EVERY WAY OUT GOES BACK TO IT, as a
+     hand-off: the arrow, Escape and the scrim do what its own Save does.
+     The food page set this up for itself; a profile opened from your page
+     and the add page opened from a day's list went back to the screen
+     under both, so the two ways out of one place went to two places. The
+     mark says so too, an arrow where an X would say it all shuts */
+  if (o.back) {
+    var hd0 = $('.fu-sh-hd', sh);
+    x.className = 'fu-hbk'; x.innerHTML = IC.left; x.setAttribute('aria-label', 'Back');
+    hd0.insertBefore(x, hd0.firstChild); hd0.appendChild(el('<span aria-hidden="true"></span>')); hd0.classList.add('is-bar');
+  }
   var bd = $('.fu-sh-bd', sh);
   if (o.body) bd.appendChild(o.body);
   var ft = null;
@@ -1529,8 +1540,9 @@ function fuSheet(o) {
       if ($('#fuToast').classList.contains('is-up')) fuToastPlace();
       setTimeout(function () { sh.remove(); scrim.remove(); }, 340);
     } };
+  if (o.back) api.back = function () { fuSwap(api, o.back); };
   stack.push(api);
-  scrim.addEventListener('click', function () { if (!api.busy) api.close(); });
+  scrim.addEventListener('click', function () { if (!api.busy) { if (api.back) api.back(); else api.close(); } });
   /* ONE STYLE READ, NOT TWO FRAMES: the sheet has to be styled at the
      foot before it is told to rise, or there is no transition to run. Two
      rAFs bought that by waiting, so every sheet sat in the document, off
@@ -2292,7 +2304,11 @@ function fuMealList(m, k, top) {
         go.textContent = list.length ? 'Log more' : 'Log food';
         if (mm[0] === m[0]) go.id = 'fuMlMore';
         go.setAttribute('aria-label', (list.length ? 'Log more ' : 'Log ') + mm[1].toLowerCase());
-        go.addEventListener('click', function () { fuSwap(sh, function () { return fuAddSheet(mm[0], k); }); });
+        go.addEventListener('click', function () {
+          /* the add page comes back here, to this day and this place in it */
+          var kk = k, top = sh.body.scrollTop;
+          fuSwap(sh, function () { return fuAddSheet(mm[0], kk, { back: function () { return fuMealList(m, kk, top); } }); });
+        });
         card.appendChild(go);
       }
       b.appendChild(card);
@@ -2538,8 +2554,8 @@ function fuLocalMatch(q) {
   S.mine.concat(S.recent, BASE.map(fuBaseFood)).forEach(function (fd) { if (!seen[fd.id] && hit(fd)) { seen[fd.id] = 1; out.push(fd); } });
   return out.slice(0, 20);
 }
-function fuAddSheet(meal, k) {
-  k = k || fuDay;
+function fuAddSheet(meal, k, o) {
+  k = k || fuDay; o = o || {};
   var b = el('<div id="fuAddBody"></div>'), sh, offRes = null, offQ = '', offState = '', offN = 0, offSlow = false;
   b.appendChild(fuSeg(MEALS, meal, function (v) { meal = v; sh.el.querySelector('h2').textContent = 'Add to ' + fuMealName(meal).toLowerCase(); }));
   var sb = el('<label class="fu-search">' + IC.search + '<input type="search" enterkeyhint="search" autocomplete="off" placeholder="Search foods" aria-label="Search foods" id="fuQ"></label>');
@@ -2561,7 +2577,7 @@ function fuAddSheet(meal, k) {
   var res = el('<div id="fuRes"></div>'); b.appendChild(res);
   var inp = $('input', sb);
   /* the food opens on its own, never stacked over this sheet */
-  function pick(fd) { fuSwap(sh, function () { return fuFoodSheet(fd, { meal: meal, day: k }); }); }
+  function pick(fd) { fuSwap(sh, function () { return fuFoodSheet(fd, { meal: meal, day: k, back: o.back }); }); }
   /* the + logs it there and then, and the sheet stays up for the next one */
   function quick(fd, a, qb) {
     var x = { id: fuId(), m: meal, fd: fd, sn: a.sn, sm: a.sm, q: a.q, t: Date.now() };
@@ -2654,7 +2670,7 @@ function fuAddSheet(meal, k) {
     if (due) hold(l, 'fuMeals', list.length);
     res.appendChild(l);
     function mrow(ml) {
-      var r = fuMealRow(ml, function () { sh.close(); fuAddMeal(ml, meal, k); });
+      var r = fuMealRow(ml, function () { if (sh.back) sh.back(); else sh.close(); fuAddMeal(ml, meal, k); });
       fuSwipe(r, function () {
         var keep = S.meals.slice(); S.meals = S.meals.filter(function (x) { return x !== ml; }); fuSave(); gone(r, l, cap); fuRender();
         fuToast('Deleted ' + ml.n, function () { S.meals = keep; fuSave(); paint(); fuRender(); });
@@ -2734,7 +2750,7 @@ function fuAddSheet(meal, k) {
   inp.addEventListener('input', paint);
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = inp.value.trim(); if (q.length >= 2) fuOffAllowed(function () { runOff(q); }); } });
   paint();
-  sh = fuSheet({ title: 'Add to ' + fuMealName(meal).toLowerCase(), body: b, page: true, id: 'fuAdd' });
+  sh = fuSheet({ title: 'Add to ' + fuMealName(meal).toLowerCase(), body: b, page: true, id: 'fuAdd', back: o.back });
   return sh;
 }
 function fuMealName(m) { return MEALS.filter(function (x) { return x[0] === m; })[0][1]; }
@@ -2808,12 +2824,22 @@ function fuFoodSheet(fd, o) {
      or an amount past the cap used to keep the last good amount, so the
      ring showed one figure, the box another, and Log filed the ring's */
   function okQ() { return q > 0 && q <= cap(); }
+  /* AN AMOUNT BEING RETYPED IS NOT WRONG YET. Clearing the box to type a
+     new figure passes through empty (or 0, or "0."), and that used to ring
+     red and dim Log on every edit. While the caret is still in the box it
+     is only unfinished: the figures read a dash and Log files nothing, but
+     neither says so. It is wrong once you leave it like that, or press Log,
+     and only an amount past the cap, which typing on cannot mend, is red
+     at once */
+  var qShout = false;
   function paint() {
     var ok = okQ(), m = mult(), qq = ok ? q : 0, p = fd.per.p * m * qq, c = fd.per.c * m * qq, f = fd.per.f * m * qq;
+    var wait = !ok && !(q > 0) && !qShout && document.activeElement === qIn, bad = !ok && !wait;
     $('[data-k="k"]', big).textContent = ok ? fuE(kc(p, c, f)) : '\u2014'; $('[data-u]', big).textContent = fuEU();
     $('[data-k="p"]', big).textContent = ok ? Math.round(p) : '\u2014'; $('[data-k="c"]', big).textContent = ok ? Math.round(c) : '\u2014'; $('[data-k="f"]', big).textContent = ok ? Math.round(f) : '\u2014';
-    if (ok) qIn.removeAttribute('aria-invalid'); else qIn.setAttribute('aria-invalid', 'true');
-    go.disabled = !ok;
+    if (bad) qIn.setAttribute('aria-invalid', 'true'); else qIn.removeAttribute('aria-invalid');
+    go.disabled = bad;
+    if (wait) go.setAttribute('aria-disabled', 'true'); else go.removeAttribute('aria-disabled');
     var e4 = [4 * p, 4 * c, 9 * f], tot = e4[0] + e4[1] + e4[2], L = 2 * Math.PI * 51, at = 0, arcs = $$('.a', big);
     e4.forEach(function (v, i) {
       var sh2 = tot > 0 ? v / tot : 0, len = sh2 > 0 ? Math.max(.01, sh2 * L - 7) : 0;
@@ -2836,7 +2862,8 @@ function fuFoodSheet(fd, o) {
   });
   qIn.value = q;
   /* a comma is a decimal point: the number pad on a phone set to a comma region types one */
-  qIn.addEventListener('input', function () { var t = String(this.value).replace(',', '.').trim(), n = +t; q = t === '' || !isFinite(n) ? 0 : n; paint(); });
+  qIn.addEventListener('input', function () { var t = String(this.value).replace(',', '.').trim(), n = +t; q = t === '' || !isFinite(n) ? 0 : n; qShout = false; paint(); });
+  qIn.addEventListener('blur', function () { paint(); });
   var go = el('<button type="button" class="fu-hlog" id="fuFoodGo"></button>');
   function paintGo() { go.textContent = ent ? 'Save' : 'Log'; go.setAttribute('aria-label', (ent ? 'Save to ' : 'Log to ') + fuMealName(meal).toLowerCase()); }
   paintGo();
@@ -2864,7 +2891,7 @@ function fuFoodSheet(fd, o) {
     foot.unshift(del);
   }
   go.addEventListener('click', function () {
-    if (!okQ()) { fuToast(q > cap() ? 'That is more than ' + fmtN(cap()) + (byW() ? ' ' + fuGU() : ' servings') : 'Type how much you had'); return; }
+    if (!okQ()) { qShout = true; paint(); fuToast(q > cap() ? 'That is more than ' + fmtN(cap()) + (byW() ? ' ' + fuGU() : ' servings') : 'Type how much you had'); return; }
     var x = { id: ent ? ent.id : fuId(), m: meal, fd: fd, sn: sv[si].n, sm: Math.round(mult() * 1e6) / 1e6, q: q, t: ent ? ent.t : Date.now() };
     var d = fuDayW(k), put = [];
     if (ent) { var i = d.e.indexOf(ent); if (i >= 0) d.e[i] = x; else d.e.push(x); }
@@ -4095,7 +4122,10 @@ function fuYouSheet(title, id, build) {
     wait = false;
     var st = sh ? sh.body.scrollTop : 0;
     b.textContent = ''; build(b);
-    if (sh) sh.body.scrollTop = st;
+    /* and again once a drawer still moving has been carried onto the new
+       copy, which happens just after this: read before it, the copy is
+       still shut and the scroll is cut short to fit a sheet without it */
+    if (sh) { sh.body.scrollTop = st; Promise.resolve().then(function () { if (sh) sh.body.scrollTop = st; }); }
   }
   /* after the press that took the caret away, so the button it lands on is
      still the one under the finger when the click arrives */
@@ -4207,6 +4237,7 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
      sheet's shape (the body figures going when your own grams take over).
      A target that appears or goes is a shape change and waits for it. */
   function sync() {
+    fold();
     var nb = fuTarget('0000-00-00');
     if (!nb || !b0) return;
     b0 = nb;
@@ -4247,7 +4278,7 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
   $('#fuRecTg', nc).addEventListener('click', function () {
     if (S.tg.own) { S.tg.pct = { p: A, c: B - A, f: 100 - B }; S.tg.own = null; }
     else S.tg.own = grams(k0, A, B);
-    fuSave(); fuRender();
+    fold(); fuSave(); fuRender();
   });
   rows = el('<div class="fu-list fu-frows"></div>');
   [['k', 'Calories', ''], ['p', 'Protein', 'g'], ['c', 'Carbs', 'g'], ['f', 'Fat', 'g']].forEach(function (m) {
@@ -4269,9 +4300,16 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
   draw(A, B, cur);
   if (!b0) $('.fu-gk', top).innerHTML = '<span class="fu-sub">Add your body below, or type your own figures</span>';
 
-  /* what recommended works from: shown only while it is on */
-  if (rec) {
-    var bodyBox = el('<div style="margin-top:6px"></div>');
+  /* WHAT RECOMMENDED WORKS FROM, shown only while it is on, and it goes
+     the moment it goes off. It was built only while on, so a figure typed
+     with the switch on turned the switch off at once and left the body
+     under it until the caret left the boxes; then the rebuild took it away
+     in one frame and the sheet jumped by its height. It is always built
+     now and folds away as a drawer right where the switch flips, with the
+     caret left where it is, so the rebuild after has nothing to move */
+  var bodyBox = el('<div style="margin-top:6px" id="fuBodyBox"></div>');
+  function fold() { if (bodyBox.isConnected) fuDrawer(bodyBox, !S.tg.own); }
+  {
     bodyBox.appendChild(fuSeg([['lose', 'Lose'], ['keep', 'Maintain'], ['gain', 'Gain']], S.tg.goal, function (v) { S.tg.goal = v; fuSave(); fuRender(); }));
   
     var body = el('<div class="fu-card" style="padding:4px 16px" id="fuBody"></div>');
@@ -4305,7 +4343,7 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
     acr.appendChild(fuSeg(ACTS.map(function (a, i) { return [String(i), a[0]]; }), String(S.tg.act), function (v) { S.tg.act = +v; fuSave(); fuRender(); }, 'fu-mini'));
     body.appendChild(acr);
     bodyBox.appendChild(body);
-  
+    fuDrawer(bodyBox, rec);
     root.appendChild(bodyBox);
   }
 }); }
@@ -5116,7 +5154,7 @@ function frNameSheet(done) {
   if (frYearBits()) b.appendChild(fuSeg([['m', 'Last 30 days'], ['y', 'Last year']], yv, function (v) { yv = v; drawCal(); }, 'fu-seg fr-yv'));
   drawCal();
   var go = el('<button type="button" class="fu-btn is-log" id="frNameGo">Save</button>');
-  var sh = fuSheet({ title: 'Your profile', body: b, foot: [go], id: 'frNameSh', page: true });
+  var sh = fuSheet({ title: 'Your profile', body: b, foot: [go], id: 'frNameSh', page: true, back: done });
   function save() {
     var v = (inp.value || '').trim().slice(0, 24); if (!v) { inp.focus(); return; }
     if (v !== FRS.name || yv !== FRS.yv) { FRS.name = v; FRS.yv = yv; frSave(); frPushSoon(); fuRender(); }
