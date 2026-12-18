@@ -475,7 +475,14 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-mki .fu-ic { width: 20px; height: 20px; }
 .fu-rced { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; margin: -4px 0 2px; color: var(--log-ink); font-weight: 600; font-size: 14px; }
 .fu-rced .fu-ic { width: 16px; height: 16px; }
-.fu-rcper { text-align: center; margin: -6px 0 4px; }
+.fu-rcsum { margin: 14px 0 2px; }
+.fu-rcst { display: flex; align-items: center; gap: 8px; }
+.fu-rcst .fu-plus { width: 36px; height: 36px; font-size: 20px; font-weight: 500; color: var(--ink); position: relative; }
+.fu-rcst .fu-plus::before { content: ''; position: absolute; inset: -4px; }
+.fu-rcst .fu-plus:disabled { opacity: .35; }
+.fu-rcsv { width: 44px; min-height: 36px; text-align: center; font-size: 17px; font-weight: 700; color: var(--ink); background: none; border: 0; border-radius: 10px; -webkit-appearance: none; appearance: none; }
+.fu-rcsv:focus { background: var(--card2); outline: none; }
+.fu-rcsv[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--bad); }
 .fu-rcadd { margin-top: 12px; }
 .fu-rcdel { color: var(--bad); }
 .fu-dnav { display: flex; align-items: center; justify-content: center; gap: 14px; margin: -6px 0 10px; }
@@ -3730,13 +3737,17 @@ function fuRecipeSheet(dr, o) {
   function reopen() { return fuRecipeSheet(dr, o); }
   function leaveNow() { if (o.back) { var r0 = fuSwap(sh, o.back); if (!r0) fuRender(); } else sh.close(); }
   /* the name and the servings first, as a label and its value */
-  var rows = el('<div class="fu-list fu-frows"><div class="fu-frow"><label for="fuRcN">Name</label><input class="fu-fv fu-fvn" id="fuRcN" type="text" autocomplete="off" maxlength="60" placeholder="Recipe name"></div><div class="fu-frow"><label for="fuRcSv">Servings</label><input class="fu-fv fu-num" id="fuRcSv" type="text" inputmode="numeric" autocomplete="off"></div></div>');
+  var rows = el('<div class="fu-list fu-frows"><div class="fu-frow"><label for="fuRcN">Name</label><input class="fu-fv fu-fvn" id="fuRcN" type="text" autocomplete="off" maxlength="60" placeholder="Recipe name"></div><div class="fu-frow"><label for="fuRcSv">Servings</label><span class="fu-rcst"><button type="button" class="fu-plus" id="fuRcLess" aria-label="One serving fewer">\u2212</button><input class="fu-rcsv fu-num" id="fuRcSv" type="text" inputmode="numeric" autocomplete="off"><button type="button" class="fu-plus" id="fuRcMore" aria-label="One serving more">+</button></span></div></div>');
   b.appendChild(rows);
   var nIn = $('#fuRcN', rows), sIn = $('#fuRcSv', rows);
   nIn.value = dr.n; sIn.value = String(dr.sv);
-  /* A SERVING IS THE ANSWER, so it is the big figure: the whole pot over
-     the number it makes, with its split and its grams under it */
-  var sum = el('<div class="fu-rcsum"><div class="fu-calc fu-num"><b id="fuRcK"></b><small id="fuRcK2"></small></div><div class="fu-split" aria-hidden="true"><i style="background:var(--mp)"></i><i style="background:var(--mc)"></i><i style="background:var(--mf)"></i></div><p class="fu-sub fu-num fu-rcper" id="fuRcPer"></p></div>');
+  /* A SERVING IS THE ANSWER, so it is the ring: the whole pot over the
+     number it makes, drawn the way a food's page draws one, the energy cut
+     by where it comes from and the three macros as its legend */
+  var sum = el('<div class="fu-fh fu-num fu-rcsum" id="fuRcBig"><div class="fu-fr"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51" fill="none" stroke="var(--card2)" stroke-width="9"/><circle class="a" cx="60" cy="60" r="51" fill="none" stroke="var(--mp)" stroke-width="9" stroke-linecap="round"/><circle class="a" cx="60" cy="60" r="51" fill="none" stroke="var(--mc)" stroke-width="9" stroke-linecap="round"/><circle class="a" cx="60" cy="60" r="51" fill="none" stroke="var(--mf)" stroke-width="9" stroke-linecap="round"/></svg><div><b id="fuRcK"></b><small id="fuRcK2"></small></div></div><div class="fu-fl"></div></div>');
+  [['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
+    $('.fu-fl', sum).appendChild(el('<div><i style="background:var(--' + m[2] + ')"></i><span>' + m[1] + '</span><b><b data-k="' + m[0] + '"></b> g</b><em data-s="' + m[0] + '"></em></div>'));
+  });
   b.appendChild(sum);
   function svOk() { var t = String(sIn.value).trim(), n = +t; return t !== '' && Math.round(n) === n && n >= 1 && n <= 100 ? n : null; }
   function paint() {
@@ -3745,14 +3756,27 @@ function fuRecipeSheet(dr, o) {
     var d = n || 1, p = t.p / d, c = t.c / d, f = t.f / d, k0 = kc(p, c, f), ok = n !== null && has;
     $('#fuRcK', sum).textContent = ok ? fuE(k0) : '\u2014';
     $('#fuRcK2', sum).textContent = fuEU() + ' a serving';
-    var is = $$('i', $('.fu-split', sum)); is[0].style.flex = String(ok ? 4 * p : 0); is[1].style.flex = String(ok ? 4 * c : 0); is[2].style.flex = String(ok ? 9 * f : 0);
-    $('#fuRcPer', sum).textContent = ok ? 'P ' + Math.round(p) + ' · C ' + Math.round(c) + ' · F ' + Math.round(f) + ' g a serving · ' + fuEFull(t.k) + ' in all' : n === null ? 'Servings is a whole number from 1 to 100' : 'Add the ingredients to see a serving';
+    [['p', p], ['c', c], ['f', f]].forEach(function (x) { $('[data-k="' + x[0] + '"]', sum).textContent = ok ? Math.round(x[1]) : '\u2014'; });
+    var e4 = [4 * p, 4 * c, 9 * f], tot = ok ? e4[0] + e4[1] + e4[2] : 0, L = 2 * Math.PI * 51, at = 0, arcs = $$('.a', sum);
+    e4.forEach(function (v, i) {
+      var sh2 = tot > 0 ? v / tot : 0, len = sh2 > 0 ? Math.max(.01, sh2 * L - 7) : 0;
+      arcs[i].setAttribute('stroke-dasharray', len.toFixed(1) + ' ' + (L - len).toFixed(1));
+      arcs[i].setAttribute('stroke-dashoffset', (-at).toFixed(1)); arcs[i].style.opacity = len > 0 ? '1' : '0';
+      at += sh2 * L;
+      $('[data-s="' + 'pcf'[i] + '"]', sum).textContent = tot > 0 ? Math.round(sh2 * 100) + '% of the energy' : '';
+    });
+    $('#fuRcLess', rows).disabled = n !== null && n <= 1; $('#fuRcMore', rows).disabled = n !== null && n >= 100;
+    /* the whole pot rides the ingredients' heading, the one place it is a fact about them */
+    $('#fuRcCap', b).textContent = dr.items.length ? 'Ingredients · ' + dr.items.length + ' · ' + fuEFull(t.k) + ' in all' : 'Ingredients';
   }
+  /* the stepper is one serving at a time; the number between is a box, for a pot that makes twenty */
+  function step(d) { var n = svOk() || dr.sv || 1; n = Math.max(1, Math.min(100, n + d)); sIn.value = String(n); dr.sv = n; dr.dirty = true; paint(); }
   nIn.addEventListener('input', function () { dr.n = nIn.value; dr.dirty = true; });
   sIn.addEventListener('input', function () { var n = svOk(); if (n !== null) dr.sv = n; dr.dirty = true; paint(); });
+  $('#fuRcLess', rows).addEventListener('click', function () { step(-1); });
+  $('#fuRcMore', rows).addEventListener('click', function () { step(1); });
   /* THE INGREDIENTS, each opening to change its amount and swiped away to go */
   b.appendChild(el('<div class="fu-cap" id="fuRcCap"></div>'));
-  $('#fuRcCap', b).textContent = dr.items.length ? 'Ingredients · ' + dr.items.length : 'Ingredients';
   var l = el('<div class="fu-list" id="fuRcItems"></div>');
   dr.items.forEach(function (x, i) {
     var r = fuEntRow(x, fuDay, function () {

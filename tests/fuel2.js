@@ -2216,6 +2216,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
        every ingredient's energy divided by four */
     const per = await page.evaluate(() => { var it = $$('#fuRcItems .fu-ent .fu-k').map(x => +x.textContent.replace(/,/g, '')); return { sum: it.reduce((a, b) => a + b, 0), k: +$('#fuRcK').textContent.replace(/,/g, '') }; });
     ok('the big figure is the whole recipe divided by the servings', Math.abs(per.k - per.sum / 4) <= 2, per);
+    /* the stepper is a serving at a time, the ring follows, and it stops at one */
+    await page.click('#fuRcMore'); await page.waitForTimeout(150);
+    const up5 = { sv: await page.inputValue('#fuRcSv'), k: +(await txt(page, '#fuRcK')).replace(/,/g, '') };
+    ok('+ makes it five servings and the ring a fifth of the pot', up5.sv === '5' && Math.abs(up5.k - per.sum / 5) <= 2, up5);
+    await page.fill('#fuRcSv', '2'); await page.click('#fuRcLess'); await page.waitForTimeout(150);
+    ok('the minus goes down to one and stops there', await page.inputValue('#fuRcSv') === '1' && await page.isDisabled('#fuRcLess'));
+    const ring = await page.evaluate(() => ({ arcs: $$('#fuRcBig .a').filter((a) => a.style.opacity === '1').length, p: +$('#fuRcBig [data-k="p"]').textContent, cap: $('#fuRcCap').textContent }));
+    ok('the ring is cut by where the energy comes from, with the grams beside it, and the whole pot under Ingredients', ring.arcs >= 2 && ring.p > 0 && /Ingredients · 3 · .* in all/.test(ring.cap), ring);
     await page.fill('#fuRcSv', '0');
     ok('servings of 0 is marked and the figure goes', await page.getAttribute('#fuRcSv', 'aria-invalid') === 'true' && await txt(page, '#fuRcK') === '\u2014');
     await page.fill('#fuRcSv', '4');
