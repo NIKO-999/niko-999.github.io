@@ -1950,6 +1950,26 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('and the kJ its fibre accounts for is put down to the fibre', r.fb === 24.1 && /the rest is 24\.1 g of fibre/.test(r.said) && !/its macros make/.test(r.said), r);
     await c.close();
   }
+  /* ── A SERVING IN PIECES: one piece, and the pack, as servings of their own */
+  {
+    console.log('\n  servings in pieces');
+    const { c, page } = await ctx({ v: 1, seen: true });
+    const r = await page.evaluate(() => {
+      const mk = (ss, sq, pq) => fuOffFood({ code: '9300000000001', product_name: 'Wafer rolls', nutriments: { proteins_100g: 0, carbohydrates_100g: 60, fat_100g: 12 }, serving_size: ss, serving_quantity: sq, product_quantity: pq });
+      const a = mk('3 pieces (18 g)', 18, 216), b = mk('60 g', 60, 60), d = mk('2 biscuits (25g)', 25, 250);
+      const sh = fuFoodSheet(a, { meal: 'b' });
+      const opts = [...document.querySelectorAll('#fuFoodBody select option')].map((o) => o.textContent);
+      const pick = document.querySelector('#fuFoodBody select').value; sh.close();
+      return { a: a.sv, b: b.sv, d: d.sv, opts, pick };
+    });
+    const pc = r.a.find((s) => /^1 piece /.test(s.n)), pk = r.a.find((s) => /^1 pack \(36 pieces\)$/.test(s.n));
+    ok('three pieces in 18 g makes one piece 6 g', pc && Math.abs(pc.m - 0.06) < 1e-9, r.a);
+    ok('and the 216 g pack is 36 pieces', pk && Math.abs(pk.m - 2.16) < 1e-9, r.a);
+    ok('a serving in grams gets no piece, and a pack the size of one serve no pack', r.b.length === 2, r.b);
+    ok('two biscuits make one biscuit', r.d.some((s) => s.n === '1 biscuit (12.5 g)'), r.d);
+    ok('the options read as pieces, and the label serving is still the one picked', r.opts.includes('1 piece') && r.opts.includes('1 pack (36 pieces)') && r.opts[+r.pick] === '3 pieces', r);
+    await c.close();
+  }
   /* ── THE STREAK, CELEBRATED: a card once at each mark, in the rarity the
      run has reached, and the marks a friend's best run reached on their page */
   {

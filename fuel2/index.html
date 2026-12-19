@@ -1195,7 +1195,7 @@ function fuFetch(u, o, ms) {
   setTimeout(function () { ac.abort(); }, ms);
   return fetch(u, o);
 }
-var OFF_FIELDS = 'code,product_name,product_name_en,brands,nutriments,serving_size,serving_quantity,countries_tags';
+var OFF_FIELDS = 'code,product_name,product_name_en,brands,nutriments,serving_size,serving_quantity,product_quantity,product_quantity_unit,countries_tags';
 var FU_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var MEALS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snacks']];
 /* Day to day, not counting the gym: the gym is added per day from Lift. */
@@ -3251,7 +3251,7 @@ function fuSvLabel(n) {
      30 g" is 30 g, which fits the box and says how much one is. */
   var w = /·\s*([\d.]+\s*(g|oz|ml))\s*$/.exec(String(n));
   if (w) return w[1];
-  return String(n).replace(/\s*\([^)]*\)/g, '').replace(/^1 portion\b/i, '1 serving').replace(/\s+/g, ' ').trim();
+  return String(n).replace(/\s*\([^)]*\d\s*(g|ml|oz|kg|l|kj|kcal)\b[^)]*\)/gi, '').replace(/^1 portion\b/i, '1 serving').replace(/\s+/g, ' ').trim();
 }
 function fuFoodSheet(fd, o) {
   /* o.pick: an INGREDIENT, not a meal. The same page chooses the amount,
@@ -4734,6 +4734,27 @@ function fuOffRegion(p) {
   var t = Array.isArray(p.countries_tags) ? p.countries_tags : [];
   return t.indexOf('en:australia') >= 0 || t.indexOf('en:new-zealand') >= 0 || /^9[34]/.test(String(p.code || ''));
 }
+/* A SERVING COUNTED IN PIECES IS EATEN A PIECE AT A TIME. "3 pieces
+   (18 g)" was one option, so one wafer was a third of a serving typed
+   by hand. The label's count gives one piece its weight, and the pack's
+   weight gives the whole pack, with its count where the serving has one.
+   The serving stays the default; these sit after it. */
+var FU_NOTPC = /^(g|gr|grams?|kg|mg|ml|l|lt|litres?|liters?|oz|ounces?|lbs?|fl|cl|dl|kj|kcal|cal|servings?|serves?|portions?|x|percent|%)$/;
+function fuPieceSv(ss, sq, pq, pu) {
+  var out = [], t = String(ss || '').toLowerCase(), re = /(\d+(?:[.,]\d+)?)\s*([a-z][a-z-]{0,18})/g, mt, cnt = 0, wd = '';
+  while ((mt = re.exec(t))) { if (!FU_NOTPC.test(mt[2])) { cnt = +mt[1].replace(',', '.'); wd = mt[2]; break; } }
+  var one = wd ? (/ss$/.test(wd) ? wd : wd.replace(/(ies)$/, 'ie').replace(/s$/, '')) : '';
+  if (cnt >= 2 && cnt <= 60 && cnt === Math.round(cnt) && sq > 0) {
+    var w1 = sq / cnt;
+    if (w1 >= 0.5) out.push({ n: '1 ' + one + ' (' + r1(w1) + ' g)', m: w1 / 100 });
+  }
+  var g = +pq, u = String(pu || 'g').toLowerCase();
+  if (g > 0 && (u === 'g' || u === 'ml') && g < 5000 && (!sq || g > sq * 1.05)) {
+    var many = one && cnt >= 1 && sq > 0 ? Math.round(g / (sq / cnt)) : 0;
+    out.push({ n: many >= 2 && many <= 999 ? '1 pack (' + many + ' ' + (many === 1 ? one : one.replace(/(y)$/, 'ie') + 's') + ')' : 'Whole pack · ' + Math.round(g) + ' ' + u, m: g / 100 });
+  }
+  return out;
+}
 /* a product is read defensively, field by field: a shape that changes upstream costs that product, never the screen */
 function fuOffFood(p) {
   if (!p || typeof p !== 'object') return null;
@@ -4743,6 +4764,7 @@ function fuOffFood(p) {
   if (!n) return null;
   var sv = [{ n: '100 g', m: 1 }], sq = +p.serving_quantity;
   if (sq > 0 && sq < 3000) sv.push({ n: (String(p.serving_size || '').trim().slice(0, 24) || '1 serving') + (/\d\s*g\b/i.test(String(p.serving_size || '')) ? '' : ' · ' + Math.round(sq) + ' g'), m: sq / 100 });
+  sv = sv.concat(fuPieceSv(p.serving_size, sq, p.product_quantity, p.product_quantity_unit));
   return fuCleanFood({ id: 'o' + p.code, n: n, br: String(p.brands || '').split(',')[0].trim(), bc: String(p.code || ''), per: { g: 100, p: pr, c: ca, f: fa }, sv: sv, src: 'off' });
 }
 function fuOffSearchURL(q, country) {
