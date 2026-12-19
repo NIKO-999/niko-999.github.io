@@ -2585,6 +2585,27 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('a phone without it falls back to taking a photo', await page.evaluate(() => window.__picked) === 1);
       await page.evaluate(() => { delete window.Capacitor.Plugins.FuelWidgets.scanLabel; fuCloseAll(); }); await page.waitForTimeout(400);
     }
+    /* HELD, the label button takes a picture from the library and reads it
+       as a photo: another app's food screen fills name, brand, amount and
+       figures, and the camera is not opened */
+    {
+      const SHOT = JSON.parse(require('fs').readFileSync(path.join(__dirname, 'fixtures', 'fuel2-photos.json'), 'utf8')).find((f) => /^another app/.test(f.name)).lines;
+      await page.evaluate((SHOT) => { window.__scans = 0; window.Capacitor.Plugins.FuelWidgets.scanLabel = async () => { window.__scans++; return { cancelled: true }; }; window.__rt = window.Capacitor.Plugins.FuelWidgets.readText; window.Capacitor.Plugins.FuelWidgets.readText = async () => ({ lines: SHOT }); fuCloseAll(); fuOwnSheet('b', fuDay, '9300000000013'); }, SHOT);
+      await page.waitForTimeout(450);
+      const bx = await page.evaluate(() => { const a = document.querySelectorAll('#fuLabelGo'); const r = a[a.length - 1].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+      const fc = page.waitForEvent('filechooser', { timeout: 2000 }).catch(() => null);
+      await page.mouse.move(bx.x, bx.y); await page.mouse.down(); await page.waitForTimeout(700);
+      const chooser = await fc; await page.mouse.up(); await page.waitForTimeout(150);
+      ok('holding Scan the nutrition label opens the photo library, not the camera', !!chooser && (await page.evaluate(() => window.__scans)) === 0);
+      if (chooser) await chooser.setFiles({ name: 'shot.png', mimeType: 'image/png', buffer: PNG });
+      await page.waitForTimeout(700);
+      const h = await page.evaluate(() => ({ p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, w: fuOwnW.value, n: fuOwnN.value, share: fuOwnShare.getAttribute('aria-checked') }));
+      ok('a screenshot of a food screen fills its name, its amount and its three figures, with Add to Fuel\'s database on', h.p === '8.5' && h.c === '2.9' && h.f === '0.2' && h.w === '80' && h.n === 'Strawberry Protein Greek Yoghurt' && h.share === 'true', h);
+      await page.evaluate(() => { const a = document.querySelectorAll('#fuOwnGo'); a[a.length - 1].click(); }); await page.waitForTimeout(450);
+      const sv = await page.evaluate(() => S.mine.find((x) => x.bc === '9300000000013'));
+      ok('and it is kept under the barcode with the brand the screen gave', sv && sv.br === 'Chobani' && sv.n === 'Strawberry Protein Greek Yoghurt', sv);
+      await page.evaluate(() => { window.Capacitor.Plugins.FuelWidgets.readText = window.__rt; delete window.Capacitor.Plugins.FuelWidgets.scanLabel; fuCloseAll(); }); await page.waitForTimeout(400);
+    }
     /* a label it cannot read says so and fills nothing */
     await page.evaluate(() => { window.Capacitor.Plugins.FuelWidgets.readText = async () => ({ lines: [{ t: 'Best before 12 Jan', x: 0.1, y: 0.1, w: 0.5, h: 0.03 }] }); fuOwnSheet('l'); });
     await page.waitForTimeout(450);

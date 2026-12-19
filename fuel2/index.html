@@ -3831,6 +3831,18 @@ function fuPhotoParse(lines) {
     var u = m[3] || (/energy/i.test(m[1]) ? '' : 'kcal');
     if (u) eAdd(m[2], u, m.index, m[0].length);
   }
+  /* A FIGURE OVER ITS UNIT, as an app draws the energy in a ring: "48"
+     with "cal" under it, other figures maybe beside it on its row */
+  if (!E.length) rows.forEach(function (r, i) {
+    r.parts.forEach(function (o) {
+      if (!/^(k?cals?|calories|kj)$/i.test(o.t)) return;
+      var cx = o.x + o.w / 2;
+      [i - 1, i - 2].forEach(function (j) {
+        var q = rows[j]; if (!q || E.length || Math.abs(q.yc - r.yc) > Math.max(q.h, r.h) * 3) return;
+        q.parts.forEach(function (z) { if (!E.length && /^\d{1,5}$/.test(z.t) && Math.abs(z.x + z.w / 2 - cx) < 0.06) eAdd(z.t, /kj/i.test(o.t) ? 'kJ' : 'kcal', at[j], z.t.length); });
+      });
+    });
+  });
   if (E.length) {
     var ek = E.filter(function (x) { return x.eu === 'kcal'; }), e0 = (ek.length ? ek : E).sort(function (a, b) { return a.ix - b.ix; })[0];
     out.e = Math.round(e0.v * 10) / 10; out.eu = e0.eu; eIx = e0.ix; seen(e0.ix);
@@ -3948,8 +3960,11 @@ function fuPhotoParse(lines) {
          one of the words in it ("Protein pancakes") over its weight is not */
       if (hit === null || ['p', 'c', 'f'].filter(function (q) { return new RegExp('\\b' + W[q] + '\\b', 'i').test(r.t); }).length < 2) return false;
       var best = null;
-      [i + 1, i - 1].forEach(function (j) {
-        var q = rows[j]; if (!q || Math.abs(q.yc - r.yc) > Math.max(q.h, r.h) * 2.6) return;
+      /* two rows off as well: an app can put a line of percentages, or the
+         energy's own "cal", between a figure and its name */
+      [i + 1, i - 1, i + 2, i - 2].forEach(function (j) {
+        var q = rows[j]; if (!q || Math.abs(q.yc - r.yc) > Math.max(q.h, r.h) * (Math.abs(j - i) > 1 ? 3.2 : 2.6)) return;
+        if (best && Math.abs(best.j - i) === 1 && Math.abs(j - i) > 1) return;
         q.parts.forEach(function (o) {
           var rn = new RegExp('(^|[^\\d.,])' + NUM + '\\s*(g|grams?)\\b(?!\\s*%)', 'gi'), mn;
           while ((mn = rn.exec(o.t))) {
@@ -3977,9 +3992,28 @@ function fuPhotoParse(lines) {
     if (mb && num(mb[1]) >= 50 && (r.t.match(/\d+/g) || []).length === 1) { out.w = num(mb[1]); return true; }
     return false;
   });
+  /* "Serving size 1 gram" and "Number of servings 80" is 80 g, and the
+     figures beside them are already for the 80 */
+  if (out.w > 0) rows.some(function (r) {
+    var mn = /\b(?:number\s+of\s+servings|servings?)\b\s*[:=]?\s*(\d{1,4}(?:\.\d{1,2})?)\s*$/i.exec(r.t);
+    if (mn && !/per\s+(pack|package|container)/i.test(r.t)) { out.w = Math.round(out.w * num(mn[1]) * 10) / 10; return true; }
+    return false;
+  });
   if (!(out.w > 0 && out.w <= 2000)) out.w = 0;
   /* a name for nothing is no name */
   out.n = first < 0 ? '' : name(first);
+  /* AN APP'S FOOD SCREEN names the food as its biggest line, well above
+     the figures, with the brand in small type under it */
+  if (!out.n && first > 0 && out.p !== null) {
+    var hs2 = rows.map(function (r) { return r.h; }).sort(function (a, b) { return a - b; }), mh = hs2[hs2.length >> 1];
+    var big = -1;
+    for (var bi = 0; bi < first; bi++) if (rows[bi].h >= mh * 1.25 && name(bi + 1) && (big < 0 || rows[bi].h > rows[big].h)) big = bi;
+    if (big >= 0) {
+      out.n = name(big + 1);
+      var nb = rows[big + 1], bt = nb && nb.t.trim();
+      if (bt && nb.h < rows[big].h && /^[A-Za-z][A-Za-z'&.\- ]{1,38}$/.test(bt) && bt.split(/\s+/).length <= 4 && !/\b(serving|size|meal|log|calories|protein|carbs?|fat)\b/i.test(bt)) out.br = bt;
+    }
+  }
   return out;
 
   /* THE NAME, only where the photo plainly gives one: the words in front
@@ -4003,6 +4037,8 @@ function fuPhotoParse(lines) {
       var nn = (t.match(NUTW) || []).length;
       if (nn >= 2 || (nn && nn === words.length)) return '';
       if (words.length === 1 && letters < 5) return '';
+      /* a week strip or a month's head is not a food */
+      if (words.every(function (x) { return /^(mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]{0,6}\.?$/i.test(x); })) return '';
       if (!words.some(function (x) { return x.replace(/[^A-Za-z]/g, '').length >= 3; })) return '';
       /* SHOUTED, as a sticker prints it: said as a sentence */
       if (!/[a-z]/.test(t)) t = t.charAt(0) + t.slice(1).toLowerCase();
@@ -4081,7 +4117,7 @@ function fuPhotoPaste(use, back, text) {
 /* ── your own macros: protein, then carbs, then fat; calories follow ── */
 function fuOwnSheet(meal, k, bc, o) {
   k = k || fuDay; o = o || {};
-  var b = el('<div id="fuOwnBody"></div>'), sh, keep = !!bc, share = !!bc;
+  var b = el('<div id="fuOwnBody"></div>'), sh, keep = !!bc, share = !!bc, brand = o.br || '';
   /* SCAN THE LABEL: the photo fills the figures and the serving, and the
      caret goes to the Name, the one thing a nutrition panel never says.
      Kept in your foods by default, since a label worth photographing is a
@@ -4098,6 +4134,7 @@ function fuOwnSheet(meal, k, bc, o) {
        build without it, takes a plain photo as before */
     var NPL = fuNat('FuelWidgets'), docCam = !!(NPL && typeof NPL.scanLabel === 'function');
     lbl.addEventListener('click', function () {
+      if (held) { held = false; return; }
       if (!docCam) { lin.value = ''; lin.click(); return; }
       NPL.scanLabel().then(function (r) {
         if (!r || r.cancelled) return;
@@ -4115,6 +4152,25 @@ function fuOwnSheet(meal, k, bc, o) {
       var f = lin.files && lin.files[0]; if (!f) return;
       busy(); got(fuLabelRead(f));
     });
+    /* HELD, IT TAKES A PICTURE FROM THE LIBRARY instead and reads it as a
+       photo, which is how a screenshot of a food's own screen in another
+       app comes in: its name, brand, amount and three figures. Unlabelled
+       on purpose; a press is still the label camera */
+    var shotIn = el('<input type="file" accept="image/*" id="fuLabelShot" hidden>'), held = false, holdT = 0;
+    function unhold() { clearTimeout(holdT); holdT = 0; }
+    lbl.addEventListener('pointerdown', function () { held = false; unhold(); holdT = setTimeout(function () { held = true; holdT = 0; shotIn.value = ''; shotIn.click(); }, 550); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { lbl.addEventListener(ev, unhold); });
+    lbl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    shotIn.addEventListener('change', function () {
+      var f = shotIn.files && shotIn.files[0]; if (!f) return;
+      busy();
+      fuPhotoRead(f).then(function (r) {
+        lbl.classList.remove('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Scan the nutrition label';
+        if (!r || (r.p === null && r.c === null && r.f === null)) { fuToast('Could not read that'); return; }
+        fuShotFill(r);
+      }).catch(function () { lbl.classList.remove('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Scan the nutrition label'; fuToast('Could not read that'); });
+    });
+    b.appendChild(shotIn);
     function got(pr) {
       pr.then(function (r) {
         lbl.classList.remove('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Scan the nutrition label';
@@ -4139,6 +4195,15 @@ function fuOwnSheet(meal, k, bc, o) {
     /* the words go in first, so the drawer opens to the height they need */
     if (r.e) { said.textContent = 'The label says ' + fmtN(Math.round((r.eu === 'kcal' ? r.e / KJ : r.e) * m)) + ' ' + (r.eu === 'kcal' ? 'kcal' : 'kJ') + ' ' + (r.sq ? 'a serve' : 'per 100 g'); fuDrawer(said, true); }
     var nm = $('#fuOwnN', b); nm.focus(); try { nm.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  }
+  function fuShotFill(r) {
+    ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, b).value = r[x] === null || r[x] === undefined ? '' : String(r1(r[x])); });
+    if (r.w > 0) $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(r.w / OZ * 100) / 100 : r.w);
+    if (r.n) $('#fuOwnN', b).value = r.n;
+    if (r.br) brand = r.br;
+    keep = true; paint();
+    var st = fuPhotoSaid(r); if (st) { said.textContent = st; fuDrawer(said, true, true); }
+    var nm = $('#fuOwnN', b); nm.focus(); try { nm.setSelectionRange(nm.value.length, nm.value.length); } catch (e) {}
   }
   /* CALORIES FIRST, as the answer to everything under it: the big figure
      and the split of where it came from, then what you type. The meal is
@@ -4204,7 +4269,7 @@ function fuOwnSheet(meal, k, bc, o) {
     var fd = wg
       ? fuCleanFood({ id: fuId(), n: n, per: { g: 100, p: p * 100 / wg, c: c * 100 / wg, f: f * 100 / wg }, sv: [{ n: '1 serving · ' + Math.round(wg) + ' g', m: wg / 100 }], src: 'mine', bc: bc })
       : fuCleanFood({ id: fuId(), n: n, per: { g: 0, p: p, c: c, f: f }, sv: [{ n: '1 serving', m: 1 }], src: 'mine', bc: bc });
-    if (o.br && fd) fd.br = String(o.br).slice(0, 40);
+    if (brand && fd) fd.br = String(brand).slice(0, 40);
     if (o.seed) {
       if (!($('#fuOwnN', b).value || '').trim()) { fuToast('Type the product\'s name'); $('#fuOwnN', b).focus(); return; }
       fuShare(bc, fd); fuCloseAll(); fuToast('Added ' + n + ' to Fuel\'s database');
@@ -4241,6 +4306,7 @@ function fuOwnSheet(meal, k, bc, o) {
     ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, b).value = rd[x] === null || rd[x] === undefined ? '' : String(r1(rd[x])); });
     if (rd.w > 0) $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(rd.w / OZ * 100) / 100 : rd.w);
     if (rd.n) $('#fuOwnN', b).value = rd.n;
+    if (rd.br) brand = rd.br;
     if (rd.src === 'panel') keep = true;
     paint();
     var st = fuPhotoSaid(rd); if (st) { said.textContent = st; fuDrawer(said, true, true); }
