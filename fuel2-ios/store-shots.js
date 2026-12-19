@@ -22,7 +22,7 @@ const seed = fs.readFileSync(path.join(__dirname, 'screenshots.js'), 'utf8').mat
 /* headline (white), headline (violet), the raw screen, tags crossing its two edges */
 const SHOTS = [
   { n: '01-today', a: 'Hit your macros', b: 'every day', tilt: true },
-  { n: '02-add', a: 'Log food', b: 'in seconds' },
+  { n: '02-add', a: 'Log your food', b: 'using a barcode scan', fs: 39 },
   { n: '03-food', a: 'Weigh it.', b: 'Log it to the gram.' },
   { n: '04-progress', a: 'See where', b: 'your week went' },
   { n: '05-calendar', a: 'Build a streak', b: "you won't break" },
@@ -80,7 +80,7 @@ function strip() {
   const link = `<div class="link"><img src="${ic('lift/icon-192.png')}"><span><i></i><i></i><i></i></span><img src="${ic('fuel2/icon-192.png')}"></div>`;
   const slides = SHOTS.map((s, i) => `
     <section style="left:${i * W}px">
-      <h1>${s.a}<br><em>${s.b}</em></h1>
+      <h1${s.fs ? ` style="font-size:${s.fs}px; top:${62 + (46 - s.fs)}px"` : ''}>${s.a}<br><em>${s.b}</em></h1>
       <div class="phone${s.tilt ? ' tilt' : ''}"><img src="${img(s.n)}"></div>${s.link ? link : ''}
     </section>`).join('');
   const tags = TAGS.map(([i, t, f, y]) => `<div class="tag${f ? ' on' : ''}" style="left:${(i + 1) * W}px; top:${y}px"><i></i>${t}</div>`).join('');
