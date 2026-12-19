@@ -1939,6 +1939,17 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a food with no barcode has no Fix the macros', none === 0, none);
     await c.close();
   }
+  /* ── A PANEL'S SERVE IS FILLED FROM ITS OWN COLUMN, and a kJ gap its
+     fibre explains says so rather than reading as a misread */
+  {
+    console.log('\n  label: serve column and fibre');
+    const { c, page } = await ctx({ v: 1, seen: true });
+    const r = await page.evaluate(() => { const t = ['NUTRITION INFORMATION', 'Serving size 60 g', 'Servings per package 1', 'Average quantity per serving Average quantity per 100 g', 'Energy 672 kJ (161 Cal) 1120 kJ (268 Cal)', 'Protein 20.1 g 33.6 g', 'Fat, total 5.5 g 9.1 g', '- saturated 1.6 g 2.7 g', 'Carbohydrate 1.4 g 2.3 g', '- sugars 1.2 g 1.9 g', 'Dietary fibre, total 24.1 g 40.2 g', 'Sodium 47 mg 78 mg'].join('\n');
+      const o = fuPhotoParse(fuPhotoText(t)); return { p: o.p, c: o.c, f: o.f, w: o.w, fb: o.fb, said: fuPhotoSaid(o) }; });
+    ok('a bar\'s serve is the panel\'s own serve column, not 100 g scaled down', r.p === 20.1 && r.c === 1.4 && r.f === 5.5 && r.w === 60, r);
+    ok('and the kJ its fibre accounts for is put down to the fibre', r.fb === 24.1 && /the rest is 24\.1 g of fibre/.test(r.said) && !/its macros make/.test(r.said), r);
+    await c.close();
+  }
   /* ── THE STREAK, CELEBRATED: a card once at each mark, in the rarity the
      run has reached, and the marks a friend's best run reached on their page */
   {

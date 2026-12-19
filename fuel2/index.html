@@ -3664,7 +3664,10 @@ function fuLabelParse(lines) {
     e: row(/^[^a-z0-9]*(total\s+)?(energy|kilojoules?|calories)\b/, /from fat|calories a day|calorie diet/, 'e'),
     p: row(/^[^a-z0-9]*(total\s+)?protein\b/),
     f: row(/^[^a-z0-9]*(total\s+)?fat\b/, /saturat|trans\b|poly|mono|from fat|fat free|^\s*-/),
-    c: row(/^[^a-z0-9]*(total\s+)?(carbohydrates?|carbs?)\b/, /sugar|fib(re|er)/)
+    c: row(/^[^a-z0-9]*(total\s+)?(carbohydrates?|carbs?)\b/, /sugar|fib(re|er)/),
+    /* fibre is not one of the three, but a label counts its energy (8 kJ a
+       gram), so it is what explains a panel whose kJ the macros fall short of */
+    b: row(/^[^a-z0-9]*(total\s+)?(dietary\s+)?fib(re|er)\b/, /soluble|insoluble/)
   };
   /* an older layout: "Fat" on its own line, then "- total" and "- saturated" */
   if (!R.f) {
@@ -3681,16 +3684,25 @@ function fuLabelParse(lines) {
     var xP = med(two.map(function (r) { return r.px; })), xO = med(two.map(function (r) { return r.ox; }));
     ['e', 'p', 'c', 'f'].forEach(function (k) { var r = R[k]; if (r && r.bare && r.n === 1 && Math.abs(r.px - xO) < Math.abs(r.px - xP)) r.basis = 'sv'; });
   }
-  var out = { sq: sq ? Math.round(sq * 10) / 10 : 0, n: 0, eu: R.e ? R.e.eu : 'kJ' };
-  ['e', 'p', 'c', 'f'].forEach(function (k) {
+  var out = { sq: sq ? Math.round(sq * 10) / 10 : 0, n: 0, eu: R.e ? R.e.eu : 'kJ', s: {} };
+  ['e', 'p', 'c', 'f', 'b'].forEach(function (k) {
     var r = R[k]; if (!r) { out[k] = null; return; }
     var v = r.v;
     if (r.basis === 'sv') { if (!sq) { out[k] = null; return; } v = v * 100 / sq; }
     /* "8.2g" read as "82g": the per-serve figure beside it says by how much */
     else if (sq && r.other > 0 && v === Math.round(v) && k !== 'e') { var ex = r.other * 100 / sq; if (v > 6 * ex && Math.abs(v / 10 - ex) < 0.3 * ex + 0.2) v = v / 10; }
     out[k] = Math.round(v * 10) / 10;
-    if (k !== 'e') out.n++;
+    /* THE SERVE AS PRINTED. Scaling the 100 g column back down to a serve
+       rounds twice: 33.6 g a hundred makes 20.2 g in a 60 g bar whose
+       panel says 20.1. Where the panel has the serve's own figure, that is
+       the one a serve is filled with */
+    /* and only where it agrees with the 100 g figure scaled down: a third
+       column (made up with milk), a %DI column or a "less than 1 g" can put
+       something else beside it, and the scaled figure is the safe one */
+    if (sq) { var sc = v * sq / 100, ot = r.basis === 'sv' ? r.v : r.other; out.s[k] = ot > 0 && Math.abs(ot - sc) <= Math.max(0.1, sc * 0.02) ? ot : null; }
+    if (k !== 'e' && k !== 'b') out.n++;
   });
+  if (out.b === undefined) out.b = null;
   return out;
 }
 /* the photo, made upright and small enough to read quickly: a canvas draws
@@ -3796,7 +3808,9 @@ function fuPhotoParse(lines) {
     var L = fuLabelParse(lines);
     if (L && L.n >= 2 && (p100 || L.sq > 0)) {
       var mm = L.sq ? L.sq / 100 : 1;
-      ['p', 'c', 'f'].forEach(function (k) { out[k] = L[k] === null ? null : Math.round(L[k] * mm * 10) / 10; });
+      var sv1 = function (k) { return L.sq && L.s && L.s[k] != null ? L.s[k] : L[k] === null || L[k] === undefined ? null : Math.round(L[k] * mm * 10) / 10; };
+      ['p', 'c', 'f'].forEach(function (k) { out[k] = sv1(k); });
+      out.fb = sv1('b');
       out.w = L.sq || 100; out.per = L.sq ? 'sv' : '100'; out.src = 'panel';
       if (L.e) { out.e = Math.round(L.e / KJ * mm * 10) / 10; out.eu = L.eu === 'kcal' ? 'kcal' : 'kJ'; }
       var fr = T.search(/nutrition|servings?\s+per|serving\s+size|energy|protein/i);
@@ -3985,7 +3999,10 @@ function fuPhotoSaid(r) {
   var t = 'The photo says ' + show(r.e) + (r.per === 'sv' ? ' a serve' : r.per === '100' ? ' per 100 g' : '');
   if (r.p === null && r.c === null && r.f === null) return t + ', but not its protein, carbs or fat';
   var mk = kc(r.p || 0, r.c || 0, r.f || 0);
-  if (r.e > 0 && Math.abs(mk - r.e) / r.e > 0.15) t += ' \u00b7 its macros make ' + show(mk);
+  /* the gap a panel's fibre explains is not a misread: 8 kJ a gram, which
+     Fuel leaves out with the rest of what is not protein, carbs or fat */
+  var fk = r.fb > 0 ? r.fb * 8 / KJ : 0;
+  if (r.e > 0 && Math.abs(mk - r.e) / r.e > 0.15) t += fk && Math.abs(mk + fk - r.e) / r.e <= 0.15 ? ' \u00b7 the rest is ' + r1(r.fb) + ' g of fibre' : ' \u00b7 its macros make ' + show(mk);
   return t;
 }
 /* WHERE THERE IS NO READER, THE TEXT: iOS copies the words out of any
@@ -4058,7 +4075,7 @@ function fuOwnSheet(meal, k, bc, o) {
   function fuLabelFill(r) {
     /* by the serving where the panel gives one, by 100 g where it does not */
     var w = r.sq || 100, m = w / 100;
-    ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, b).value = r[x] === null ? '' : String(Math.round(r[x] * m * 10) / 10); });
+    ['p', 'c', 'f'].forEach(function (x) { var sv0 = r.sq && r.s ? r.s[x] : null; $('#fuOwn' + x, b).value = sv0 != null ? String(sv0) : r[x] === null ? '' : String(Math.round(r[x] * m * 10) / 10); });
     $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(w / OZ * 100) / 100 : w);
     keep = true; paint();
     $('small', lbl).textContent = 'Read';
