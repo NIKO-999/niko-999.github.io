@@ -26,6 +26,7 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "setSnapshot", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readText", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scanLabel", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise)
     ]
 
@@ -49,39 +50,76 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
               let data = Data(base64Encoded: b64, options: .ignoreUnknownCharacters),
               let image = UIImage(data: data),
               let cg = image.cgImage else { call.reject("no image"); return }
-        // Vision can both hand the error to the handler and throw it from
-        // perform; the call is answered once
-        var answered = false
-        let request = VNRecognizeTextRequest { req, err in
-            answered = true
-            if let err = err { call.reject(err.localizedDescription); return }
-            let obs = (req.results as? [VNRecognizedTextObservation]) ?? []
-            var lines: [[String: Any]] = []
-            for o in obs {
-                guard let top = o.topCandidates(1).first else { continue }
-                let b = o.boundingBox
-                lines.append([
-                    "t": top.string,
-                    "x": Double(b.minX),
-                    "y": Double(1 - b.maxY),
-                    "w": Double(b.width),
-                    "h": Double(b.height)
-                ])
-            }
-            lines.sort { (($0["y"] as? Double) ?? 0) < (($1["y"] as? Double) ?? 0) }
-            call.resolve(["lines": lines])
+        DispatchQueue.global(qos: .userInitiated).async {
+            call.resolve(["lines": FuelWidgetsPlugin.readLines(cg)])
         }
+    }
+
+    /// One pass of Vision over a picture held a given way up.
+    static func recognise(_ cg: CGImage, _ ori: CGImagePropertyOrientation) -> [[String: Any]] {
+        let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         // a label is figures and short words; correcting them to dictionary
         // words turns "Fat, total" into something else and "8.2g" into "8.29"
         request.usesLanguageCorrection = false
-        DispatchQueue.global(qos: .userInitiated).async {
-            do {
-                try VNImageRequestHandler(cgImage: cg, orientation: .up, options: [:]).perform([request])
-            } catch {
-                if !answered { call.reject(error.localizedDescription) }
-            }
+        request.recognitionLanguages = ["en-AU", "en-GB", "en-US"]
+        do { try VNImageRequestHandler(cgImage: cg, orientation: ori, options: [:]).perform([request]) } catch { return [] }
+        let obs = request.results ?? []
+        var lines: [[String: Any]] = []
+        for o in obs {
+            guard let top = o.topCandidates(1).first else { continue }
+            let b = o.boundingBox
+            lines.append(["t": top.string, "x": Double(b.minX), "y": Double(1 - b.maxY), "w": Double(b.width), "h": Double(b.height)])
         }
+        lines.sort { (($0["y"] as? Double) ?? 0) < (($1["y"] as? Double) ?? 0) }
+        return lines
+    }
+
+    /// How much of what was read looks like a panel: lines with a figure
+    /// and a unit on it.
+    static func panelScore(_ lines: [[String: Any]]) -> Int {
+        let re = try? NSRegularExpression(pattern: "\\d\\s*(g|mg|kj|kcal|cal)\\b", options: [.caseInsensitive])
+        return lines.reduce(0) { n, l in
+            let t = (l["t"] as? String) ?? ""
+            return n + ((re?.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)) != nil) ? 1 : 0)
+        }
+    }
+
+    /// A PANEL PRINTED SIDEWAYS IS STILL A PANEL. Plenty of packets run
+    /// the nutrition table along the side, so a photo taken the way the box
+    /// stands reads it on its edge, and Vision reads nothing on its edge.
+    /// Upright first; only a poor read pays for the two quarter turns, and
+    /// the way up that finds the most figures with units is the answer.
+    static func readLines(_ cg: CGImage) -> [[String: Any]] {
+        var best = recognise(cg, .up), score = panelScore(best)
+        if score >= 5 { return best }
+        for ori in [CGImagePropertyOrientation.right, .left] {
+            let l = recognise(cg, ori), s2 = panelScore(l)
+            if s2 > score { best = l; score = s2 }
+        }
+        return best
+    }
+
+    /// THE LABEL GETS THE DOCUMENT CAMERA. A photo of a packet is mostly
+    /// packet: the panel is a small, tilted, curved part of it, and small
+    /// print at an angle is what Vision misses. The system's document
+    /// camera finds the panel's edges, squares it up and crops to it, and
+    /// holds the shot until it is steady, so what is read is the panel at
+    /// the full resolution of the camera. Answers { lines }, or
+    /// { cancelled: true }, and rejects where the phone has no such camera,
+    /// which sends the page back to a plain photo.
+    @objc func scanLabel(_ call: CAPPluginCall) {
+        #if canImport(VisionKit)
+        DispatchQueue.main.async {
+            guard VNDocumentCameraViewController.isSupported, let top = self.bridge?.viewController else { call.reject("unavailable"); return }
+            let host = FuelLabelHost(call: call) { [weak self] in self?.scanHost = nil }
+            self.scanHost = host
+            top.present(host.vc, animated: true)
+        }
+        return
+        #else
+        call.reject("unavailable")
+        #endif
     }
 
     /// THE PHONE'S OWN BARCODE SCANNER. The page's decoder reads frames out
@@ -451,6 +489,48 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
     func dataScanner(_ dataScanner: DataScannerViewController, didTapOn item: RecognizedItem) { take([item]) }
     func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
         if let c = call { call = nil; vc.dismiss(animated: true) { c.reject("unavailable"); self.gone() } }
+    }
+}
+#endif
+
+#if canImport(VisionKit)
+final class FuelLabelHost: NSObject, VNDocumentCameraViewControllerDelegate {
+    let vc = VNDocumentCameraViewController()
+    private var call: CAPPluginCall?
+    private let gone: () -> Void
+
+    init(call: CAPPluginCall, gone: @escaping () -> Void) {
+        self.call = call
+        self.gone = gone
+        super.init()
+        vc.delegate = self
+        vc.modalPresentationStyle = .fullScreen
+    }
+
+    private func done(_ then: @escaping (CAPPluginCall) -> Void) {
+        guard let c = call else { return }
+        call = nil
+        vc.dismiss(animated: true) { then(c); self.gone() }
+    }
+
+    func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
+        guard scan.pageCount > 0, let cg = scan.imageOfPage(at: 0).cgImage else { done { $0.resolve(["cancelled": true]) }; return }
+        // read while the camera is going away, so the figures are there as it does
+        guard let c = call else { return }
+        call = nil
+        DispatchQueue.global(qos: .userInitiated).async {
+            let lines = FuelWidgetsPlugin.readLines(cg)
+            DispatchQueue.main.async { c.resolve(["lines": lines]) }
+        }
+        vc.dismiss(animated: true) { self.gone() }
+    }
+
+    func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
+        done { $0.resolve(["cancelled": true]) }
+    }
+
+    func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
+        done { $0.reject(error.localizedDescription) }
     }
 }
 #endif

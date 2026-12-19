@@ -3718,7 +3718,7 @@ function fuLabelImage(file) {
        onload would leave the button spinning for ever */
     im.onload = function () {
       try {
-        var sc = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+        var sc = Math.min(1, 3000 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
         cv.width = Math.max(1, Math.round(im.naturalWidth * sc)); cv.height = Math.max(1, Math.round(im.naturalHeight * sc));
         var cx = cv.getContext('2d'); if (!cx) throw new Error('canvas');
         cx.drawImage(im, 0, 0, cv.width, cv.height);
@@ -4055,20 +4055,36 @@ function fuOwnSheet(meal, k, bc, o) {
   if (fuLabelCan()) {
     lbl = el('<button type="button" class="fu-lbl" id="fuLabelGo">' + IC.label + '<span class="fu-spin" aria-hidden="true"></span><span>Scan the nutrition label</span><small></small></button>');
     var lin = el('<input type="file" accept="image/*" capture="environment" id="fuLabelIn" hidden>');
-    lbl.addEventListener('click', function () { lin.value = ''; lin.click(); });
-    lin.addEventListener('change', function () {
-      var f = lin.files && lin.files[0]; if (!f) return;
+    /* THE DOCUMENT CAMERA WHERE THE PHONE HAS ONE: it finds the panel,
+       squares it up and crops to it before anything is read, which is what
+       a photo of a whole packet was missing. A phone without it, or a
+       build without it, takes a plain photo as before */
+    var NPL = fuNat('FuelWidgets'), docCam = !!(NPL && typeof NPL.scanLabel === 'function');
+    lbl.addEventListener('click', function () {
+      if (!docCam) { lin.value = ''; lin.click(); return; }
+      NPL.scanLabel().then(function (r) {
+        if (!r || r.cancelled) return;
+        busy(); got(Promise.resolve(fuLabelParse(r.lines)));
+      }, function () { docCam = false; lin.value = ''; lin.click(); });
+    });
+    function busy() {
       lbl.classList.add('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Reading the label…'; $('small', lbl).textContent = '';
       /* the old line folds away with its words still in it. A drawer rather
          than a fade: it sits in the flow over the figures, which would
          otherwise jump when it went */
       fuDrawer(said, false);
-      fuLabelRead(f).then(function (r) {
+    }
+    lin.addEventListener('change', function () {
+      var f = lin.files && lin.files[0]; if (!f) return;
+      busy(); got(fuLabelRead(f));
+    });
+    function got(pr) {
+      pr.then(function (r) {
         lbl.classList.remove('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Scan the nutrition label';
         if (!r || r.n < 2) { $('small', lbl).textContent = 'Could not read it'; fuToast('Could not read that label. Try again closer, flat and in good light'); return; }
         fuLabelFill(r);
       }).catch(function () { lbl.classList.remove('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Scan the nutrition label'; fuToast('Could not read that label'); });
-    });
+    }
     b.appendChild(lbl); b.appendChild(lin); b.appendChild(said);
   }
   /* A PHOTO ALREADY READ (o.read, from the add page's Photo tile) comes in
@@ -4107,7 +4123,9 @@ function fuOwnSheet(meal, k, bc, o) {
   /* SHARING IS THE MOMENT THIS PRODUCT LEAVES THE PHONE, said once, here:
      what goes and what does not. On by default, because a product nobody
      shares is a product every other scan misses */
-  if (bc) {
+  if (o.seed) { keep = false; share = true; $('#fuOwnSave', card).closest('.fu-frow').hidden = true; }
+  if (o.seed) b.appendChild(el('<p class="fu-sub" id="fuOwnSeedSaid" style="margin-top:6px">Barcode ' + esc(bc) + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it, and nothing is added to your day.</p>'));
+  if (bc && !o.seed) {
     card.appendChild(el('<div class="fu-frow"><span>Add to Fuel\'s database</span><button type="button" class="fu-sw" role="switch" id="fuOwnShare" aria-label="Add to Fuel\'s database"></button></div>'));
     b.appendChild(el('<p class="fu-sub" id="fuOwnShareSaid" style="margin-top:6px"></p>'));
   }
@@ -4125,7 +4143,7 @@ function fuOwnSheet(meal, k, bc, o) {
     var is = $$('i', split); is[0].style.flex = String(no ? 0 : 4 * p); is[1].style.flex = String(no ? 0 : 4 * c); is[2].style.flex = String(no ? 0 : 9 * f);
     if (go) go.disabled = no;
     $('#fuOwnSave', b).setAttribute('aria-checked', keep ? 'true' : 'false');
-    if (bc) {
+    if (bc && !o.seed) {
       $('#fuOwnShare', b).setAttribute('aria-checked', share ? 'true' : 'false');
       $('#fuOwnShareSaid', b).textContent = share
         ? 'Barcode ' + bc + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it.'
@@ -4134,9 +4152,9 @@ function fuOwnSheet(meal, k, bc, o) {
   }
   $$('input[inputmode]', mac).forEach(function (x) { x.addEventListener('input', paint); });
   $('#fuOwnSave', b).addEventListener('click', function () { keep = !keep; paint(); });
-  if (bc) $('#fuOwnShare', b).addEventListener('click', function () { share = !share; paint(); });
+  if (bc && !o.seed) $('#fuOwnShare', b).addEventListener('click', function () { share = !share; paint(); });
   var go = el('<button type="button" class="fu-btn is-log" id="fuOwnGo"></button>');
-  function paintGo() { go.textContent = o.pick ? 'Add to ' + fuPickW(o.pick).to : 'Add to ' + fuMealName(meal).toLowerCase(); }
+  function paintGo() { go.textContent = o.seed ? 'Add to Fuel\'s database' : o.pick ? 'Add to ' + fuPickW(o.pick).to : 'Add to ' + fuMealName(meal).toLowerCase(); }
   paintGo();
   go.addEventListener('click', function () {
     if (bad()) { fuToast('Type each figure as 0 to 1,000 g'); return; }
@@ -4149,6 +4167,12 @@ function fuOwnSheet(meal, k, bc, o) {
       ? fuCleanFood({ id: fuId(), n: n, per: { g: 100, p: p * 100 / wg, c: c * 100 / wg, f: f * 100 / wg }, sv: [{ n: '1 serving · ' + Math.round(wg) + ' g', m: wg / 100 }], src: 'mine', bc: bc })
       : fuCleanFood({ id: fuId(), n: n, per: { g: 0, p: p, c: c, f: f }, sv: [{ n: '1 serving', m: 1 }], src: 'mine', bc: bc });
     if (o.br && fd) fd.br = String(o.br).slice(0, 40);
+    if (o.seed) {
+      if (!($('#fuOwnN', b).value || '').trim()) { fuToast('Type the product\'s name'); $('#fuOwnN', b).focus(); return; }
+      fuShare(bc, fd); fuCloseAll(); fuToast('Added ' + n + ' to Fuel\'s database');
+      setTimeout(function () { fuScan(null, null, { seed: true }); }, 350);
+      return;
+    }
     /* a product with no name of its own is not worth anybody else's scan */
     if (bc && share && fd && ($('#fuOwnN', b).value || '').trim()) fuShare(bc, fd);
     if (keep) S.mine = [fd].concat(S.mine.filter(function (x) { return !(bc && x.bc === bc); })).slice(0, 300);
@@ -4160,7 +4184,7 @@ function fuOwnSheet(meal, k, bc, o) {
   });
   paint();
   sh = fuSheet({ title: 'Enter macros', body: b, foot: [go], id: 'fuOwn', page: true, back: o.back });
-  if (o.label && lbl) $('#fuLabelIn', b).click();
+  if (o.label && lbl) lbl.click();
   /* the photo's own serving, by the serving: no scaling, since what it
      printed is what was eaten. A name only where it plainly gave one, and
      the caret in Name either way, the one box a photo most often leaves.
@@ -4876,6 +4900,17 @@ function fuGotCode(code, meal, k, after, o) {
     if (!wanted()) return;
     /* scanned for a recipe, the food is an ingredient and every way out of it is the recipe */
     if (r.fd) { fuSwapNext = true; fuFoodSheet(r.fd, o.pick ? { pick: o.pick, back: o.back, done: o.back } : { meal: meal, day: k }); fuSwapNext = false; after(); return; }
+    /* A MISS GOES STRAIGHT TO THE LABEL where the phone has the document
+       camera: the label is on the back of the thing in your hand, and a
+       screen saying No match with a button for it was one press between
+       you and the only way forward. Cancelled, you are on Enter macros
+       under this barcode, which is where that button led anyway */
+    var NPm = fuNat('FuelWidgets');
+    if (!r.ask && NPm && typeof NPm.scanLabel === 'function') {
+      fuToast('Not found yet. Snap the nutrition label to add it');
+      fuSwapNext = true; fuOwnSheet(meal, k, code, { label: true, pick: o.pick, back: o.back }); fuSwapNext = false;
+      after(); return;
+    }
     /* NOT NOW TO THE DATABASE IS NOT A DEAD END: the number was never
        looked up, so the screen says so rather than No match, and the way
        forward is the same, the label typed in and kept under this code */
@@ -4902,6 +4937,28 @@ function fuGotCode(code, meal, k, after, o) {
   });
 }
 
+/* ═══════════ ADD PRODUCTS ═══════════
+   STOCKING THE DATABASE, a shelf at a time: scan, and a product Fuel users
+   or Open Food Facts already have says so and the scanner comes straight
+   back; one nobody has opens the label, then its name, then the scanner
+   again. Nothing is logged to your day and nothing is kept in your foods:
+   this is for everybody's next scan, not your diary */
+function fuSeedCode(code, after, stop) {
+  var again = function () { setTimeout(function () { fuScan(null, null, { seed: true }); }, 350); };
+  fuShared(code, stop).then(function (fd) {
+    if (fd) return fd;
+    return new Promise(function (res) { fuOffAllowed(function () { res(true); }, function () { res(false); }); }).then(function (ok) {
+      if (!ok) return null;
+      return fuFetch(OFF_URL + '/api/v2/product/' + code + '.json?fields=' + OFF_FIELDS, { signal: stop }, 10000).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j && j.product ? fuOffFood(j.product) : null; }).catch(function () { return null; });
+    });
+  }).then(function (fd) {
+    after();
+    if (fd) { fuToast('Already found: ' + fd.n); again(); return; }
+    fuSwapNext = true;
+    fuOwnSheet(fuMealNow(), fuDay, code, { seed: true, label: fuLabelCan(), back: function () { again(); return null; } });
+    fuSwapNext = false;
+  });
+}
 /* ═══════════ THE BARCODE SCANNER ═══════════
    A phone's own BarcodeDetector where there is one (Android). Safari has
    none, so Fuel reads the bars itself: lines through the middle of each
@@ -5105,6 +5162,7 @@ function fuScan(meal, k, so) {
     ov.classList.add('is-busy'); var inp = $('#fuScanIn', ov); if (inp) inp.blur();
     if (navigator.vibrate) navigator.vibrate(30);
     stop = typeof AbortController === 'function' ? new AbortController() : null;
+    if (so.seed) { fuSeedCode(code, function () { api.close(); }, stop && stop.signal); return; }
     fuGotCode(code, meal, k, function () { api.close(); }, {
       wanted: function () { return !gone; }, signal: stop && stop.signal, pick: so.pick, back: so.back,
       /* THE SCANNER STAYS UP AND SAYS SO: the number is still in the box
@@ -5492,6 +5550,7 @@ function fuRenderYou() {
   g1.appendChild(fuYouRow('fuRowW', 'Weight', w ? fuB(w.kg) : 'Log it', fuWeightSheet, IC.scale));
   g1.appendChild(fuYouRow('fuRowRecipes', 'Recipes', S.recipes.length ? String(S.recipes.length) : 'Create', function () { fuYouSheet('Recipes', 'fuYouRecipesSh', fuYouRecipes); }, IC.pot));
   if (S.meals.length) g1.appendChild(fuYouRow('fuRowMeals', 'Your meals', String(S.meals.length), function () { fuYouSheet('Your meals', 'fuYouMealsSh', fuYouMeals); }, IC.bowl));
+  g1.appendChild(fuYouRow('fuRowSeed', 'Add products', 'Scan', function () { fuScan(null, null, { seed: true }); }, IC.scan));
   g1.appendChild(fuYouRow('fuRowLift', 'Lift', S.lift ? 'Connected' : 'Connect', function () { fuYouSheet('Lift', 'fuYouLift', function (b) { b.appendChild(fuLiftCard()); }); }, IC.dumb));
   g2.appendChild(fuYouRow('fuRowUnits', 'Units', [fuEU(), S.un.g, fuWU(), fuBU()].join(' · '), function () { fuYouSheet('Units', 'fuYouUnits', fuYouUnits); }, IC.ruler));
   if (fuRmPlug()) g2.appendChild(fuYouRow('fuRowRemind', 'Reminders', S.rm.on ? fuClock(S.rm.t) : 'Off', function () { fuYouSheet('Reminders', 'fuYouRemind', fuYouRemind); }, IC.bell));

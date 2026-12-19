@@ -2013,6 +2013,33 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('and its page says Powered by fatsecret', /Powered by fatsecret/.test(await page.locator('#fuFoodFs').textContent().catch(() => '')));
     await c.close();
   }
+  /* ── ADD PRODUCTS: stocking the database, and a miss straight to the label */
+  {
+    console.log('\n  add products');
+    const { c, page } = await ctx({ v: 1, seen: true, off: true });
+    await page.click('.fu-bar [data-v="you"]'); await page.waitForTimeout(400);
+    ok('You offers Add products', await page.locator('#fuRowSeed').count() === 1);
+    await page.evaluate(() => fuSeedCode('9300000555551', () => {}, null)); await page.waitForTimeout(700);
+    const sd = await page.evaluate(() => ({ own: !!document.getElementById('fuOwn'), go: fuOwnGo.textContent, save: fuOwnSave.closest('.fu-frow').hidden, said: (document.getElementById('fuOwnSeedSaid') || {}).textContent || '' }));
+    ok('a product nobody has opens Enter macros to add it to the database, saying what goes', sd.own && /Fuel's database/.test(sd.go) && sd.save && /Nothing about you/.test(sd.said), sd);
+    await page.fill('#fuOwnp', '20'); await page.dispatchEvent('#fuOwnp', 'input');
+    await page.click('#fuOwnGo'); await page.waitForTimeout(300);
+    ok('it will not add a product with no name', await page.locator('#fuOwn').count() === 1);
+    await page.fill('#fuOwnN', 'Seeded bar'); await page.click('#fuOwnGo'); await page.waitForTimeout(900);
+    const after = await page.evaluate(async () => ({ day: (fuDayW(fuDay).e || []).length, mine: S.mine.length, shared: await fetch(FR_URL + '/v1/food/9300000555551').then((r) => r.ok ? r.json() : null), scan: !!document.getElementById('fuScan') }));
+    ok('it goes to the database, not your day or your foods, and the scanner comes back', after.shared && after.shared.n === 'Seeded bar' && after.day === 0 && after.mine === 0 && after.scan, after);
+    await page.evaluate(() => { if (scanApi) scanApi.close(); }); await page.waitForTimeout(300);
+    await page.evaluate(() => fuSeedCode('9300000555551', () => {}, null)); await page.waitForTimeout(900);
+    const again = await page.evaluate(() => ({ own: !!document.getElementById('fuOwn'), scan: !!document.getElementById('fuScan') }));
+    ok('a product already there says so and goes straight back to the scanner', !again.own && again.scan, again);
+    await page.evaluate(() => { if (scanApi) scanApi.close(); fuCloseAll(); }); await page.waitForTimeout(300);
+    /* a miss with the document camera there goes straight to it */
+    await page.evaluate(() => { window.__lc = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { readText: async () => ({ lines: [] }), scanLabel: async () => { window.__lc++; return { cancelled: true }; }, setSnapshot: async () => {}, caps: async () => ({ group: false }) } } }; fuGotCode('9300000444441', 'b', fuDay); });
+    await page.waitForTimeout(900);
+    const ms = await page.evaluate(() => ({ none: !!document.getElementById('fuNone'), own: !!document.getElementById('fuOwn'), cam: window.__lc }));
+    ok('a scan that finds nothing opens the label camera straight away, on Enter macros under that barcode', !ms.none && ms.own && ms.cam === 1, ms);
+    await c.close();
+  }
   /* ── A SERVING IN PIECES: one piece, and the pack, as servings of their own */
   {
     console.log('\n  servings in pieces');
@@ -2522,6 +2549,25 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const st = await store(page);
     const mine = (st.mine || [])[0];
     ok('it saves as a weighed food, per 100 g, under the name you typed', mine && mine.n === 'Oat bar' && mine.per.g === 100 && Math.abs(mine.per.p - 8.25) < 0.1 && Math.abs(mine.per.c - 60) < 0.2, mine);
+    /* THE DOCUMENT CAMERA, where the phone has one: its lines fill the
+       figures with no photo picked; Cancel changes nothing; a phone that
+       refuses it falls back to the plain photo */
+    {
+      await page.evaluate((LINES) => { window.__scans = 0; window.Capacitor.Plugins.FuelWidgets.scanLabel = async () => { window.__scans++; return { lines: LINES }; }; fuCloseAll(); fuOwnSheet('b'); }, LINES);
+      await page.waitForTimeout(450);
+      await page.evaluate(() => { const a = document.querySelectorAll('#fuLabelGo'); a[a.length - 1].click(); }); await page.waitForTimeout(500);
+      const d = await page.evaluate(() => ({ n: window.__scans, p: fuOwnp.value, c: fuOwnc.value, w: fuOwnW.value }));
+      ok('Scan the nutrition label opens the document camera and fills the figures from it', d.n === 1 && d.p === '3.3' && d.c === '24' && d.w === '40', d);
+      await page.evaluate(() => { window.Capacitor.Plugins.FuelWidgets.scanLabel = async () => ({ cancelled: true }); fuCloseAll(); fuOwnSheet('b'); }); await page.waitForTimeout(450);
+      await page.evaluate(() => { const a = document.querySelectorAll('#fuLabelGo'); a[a.length - 1].click(); }); await page.waitForTimeout(300);
+      const cx = await page.evaluate(() => ({ p: fuOwnp.value, busy: fuLabelGo.classList.contains('is-busy') }));
+      ok('cancelling the camera changes nothing', cx.p === '' && !cx.busy, cx);
+      await page.evaluate(() => { window.__picked = 0; window.Capacitor.Plugins.FuelWidgets.scanLabel = async () => { throw new Error('unavailable'); }; fuCloseAll(); fuOwnSheet('b'); fuLabelIn.click = () => { window.__picked++; }; }); await page.waitForTimeout(450);
+      await page.evaluate(() => { fuLabelIn.click = () => { window.__picked++; }; });
+      await page.evaluate(() => { const a = document.querySelectorAll('#fuLabelGo'); a[a.length - 1].click(); }); await page.waitForTimeout(300);
+      ok('a phone without it falls back to taking a photo', await page.evaluate(() => window.__picked) === 1);
+      await page.evaluate(() => { delete window.Capacitor.Plugins.FuelWidgets.scanLabel; fuCloseAll(); }); await page.waitForTimeout(400);
+    }
     /* a label it cannot read says so and fills nothing */
     await page.evaluate(() => { window.Capacitor.Plugins.FuelWidgets.readText = async () => ({ lines: [{ t: 'Best before 12 Jan', x: 0.1, y: 0.1, w: 0.5, h: 0.03 }] }); fuOwnSheet('l'); });
     await page.waitForTimeout(450);
