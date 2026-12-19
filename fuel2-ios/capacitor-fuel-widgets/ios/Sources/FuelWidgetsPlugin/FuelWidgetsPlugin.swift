@@ -375,10 +375,18 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         guard let c = call else { return }
         call = nil
         if lit { setTorch(false) }
-        scanner.stopScanning()
         field.resignFirstResponder()
         if answer["code"] != nil { UINotificationFeedbackGenerator().notificationOccurred(.success) }
-        vc.dismiss(animated: true) { c.resolve(answer); self.gone() }
+        // THE PAGE MOVES FIRST, THEN THIS FADES: answered after the fade,
+        // the page's dark scan screen was what the fade showed, and only
+        // then went, which read as a black flash on the way out. Answered
+        // now, the page is already where you are going by the time the fade
+        // shows it. And the camera runs until it is out of sight, since a
+        // stopped feed is a black rectangle fading out
+        c.resolve(answer)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+            self.vc.dismiss(animated: true) { self.scanner.stopScanning(); self.gone() }
+        }
     }
 
     @objc private func cancel() { finish(["cancelled": true]) }
