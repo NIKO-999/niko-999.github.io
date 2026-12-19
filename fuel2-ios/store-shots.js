@@ -96,10 +96,10 @@ function strip() {
   .phone { position: absolute; left: 43px; top: 178px; width: 307px; height: 650px; border-radius: 46px; background: #000; border: 1.5px solid #2c2a33; padding: 9px; box-shadow: 0 0 0 1px #000, 0 30px 80px rgba(0, 0, 0, .7), 0 0 60px rgba(124, 58, 237, .12); overflow: hidden; }
   .phone img { display: block; width: 100%; border-radius: 37px; }
   .phone.tilt { transform: rotate(7deg); top: 186px; }
-  .link { position: absolute; left: 50%; top: 150px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 26px; background: #17131f; border: 1.5px solid #6d3fc4; box-shadow: 0 12px 40px rgba(0, 0, 0, .6), 0 0 40px rgba(168, 85, 247, .25); z-index: 4; }
-  .link img { width: 46px; height: 46px; border-radius: 11px; }
-  .link span { display: flex; gap: 5px; }
-  .link span i { width: 6px; height: 6px; border-radius: 50%; background: #a855f7; }
+  .link { position: absolute; left: 50%; top: 160px; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 16px; background: #17131f; border: 1.5px solid #6d3fc4; box-shadow: 0 12px 40px rgba(0, 0, 0, .6), 0 0 40px rgba(168, 85, 247, .25); z-index: 4; }
+  .link img { width: 28px; height: 28px; border-radius: 7px; }
+  .link span { display: flex; gap: 3px; }
+  .link span i { width: 4px; height: 4px; border-radius: 50%; background: #a855f7; }
   .link span i:nth-child(2) { opacity: .7; } .link span i:nth-child(3) { opacity: .4; }
   svg.glow { position: absolute; left: 0; top: 0; }
   .tag { position: absolute; transform: translate(-50%, -50%) rotate(-3deg); display: flex; align-items: center; gap: 10px; white-space: nowrap; padding: 13px 22px 13px 18px; border-radius: 999px; font-size: 19px; font-weight: 800; letter-spacing: -.4px; color: #fff; background: #17131f; border: 1.5px solid #6d3fc4; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); z-index: 5; }
