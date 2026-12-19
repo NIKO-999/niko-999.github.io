@@ -3114,10 +3114,13 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-day.is-rest { background: color-mix(in srgb, var(--mark-on) 38%, transparent); display: grid; place-items: center; color: var(--ink); }
 .lf-day.is-rest .lf-ic { width: 11px; height: 11px; stroke-width: 2.4; }
 /* a rest day carries a moon where a workout carries its dots */
-.lf-cell.is-rest .lf-dots { justify-content: center; } .lf-cell.is-rest .lf-ic { width: 13px; height: 13px; stroke-width: 2.2; }
+.lf-cell.is-rest .lf-dots { justify-content: center; }
+/* A REST DAY IS THE SAME THIN BAR IN GREY: the row reads as one run of days, and only the colour says which were rest. The key in the foot keeps the moon that names it. */
+.lf-cb.is-rest b { width: 100%; background: color-mix(in srgb, var(--ink) 45%, transparent); box-shadow: 0 0 6px color-mix(in srgb, var(--ink) 30%, transparent); }
+.lf-cb.is-rest::after { background: radial-gradient(ellipse 50% 100% at 50% 100%, color-mix(in srgb, var(--ink) 14%, transparent), transparent 78%); }
 /* A rest day reads at a glance: the cell is half lit, the same as in the
    30 days, and today's ring still shows over it. */
-.lf-cell.is-rest { background: color-mix(in srgb, var(--mark-on) 38%, transparent); color: var(--ink); }
+.lf-cell.is-rest { color: var(--ink); }
 .lf-rd-l { display: flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 600; color: var(--dim); }
 .lf-rd-l b { font-weight: 600; color: inherit; }
 .lf-rd-key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -10786,7 +10789,7 @@ function lfRenderCal() {
         $('.lf-dots', cell).appendChild(cb);
       }
       else if (lfFz(k)) { cell.classList.add('is-fz'); $('.lf-dots', cell).innerHTML = lfFzI(); }
-      else if (S.rd[k]) { cell.classList.add('is-rest'); $('.lf-dots', cell).innerHTML = IC.moon; }
+      else if (S.rd[k]) { cell.classList.add('is-rest'); $('.lf-dots', cell).innerHTML = '<span class="lf-cb is-rest" aria-hidden="true"><b></b></span>'; }
       if (k === tk) cell.classList.add('is-now');
       if (k > tk) { cell.classList.add('is-ahead'); cell.disabled = !lfFzCan(k); }
       cell.setAttribute('aria-label', fmtDay(k) + (ws.length ? ', ' + ws.map(function (w) { return w.n; }).join(', ') : lfFz(k) ? ', streak freeze' : S.rd[k] ? ', rest day taken' : ', nothing logged'));
