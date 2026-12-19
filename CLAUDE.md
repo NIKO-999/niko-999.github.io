@@ -33,7 +33,9 @@ Single-file apps that share a design system:
   limited to Australia and New Zealand (Open Food Facts, plus the
   products Fuel users shared under a barcode at the worker's
   `/v1/food/<barcode>`, read first on a scan and written from Enter
-  macros with Share on; the product only, never who sent it; asked
+  macros with Share on; the product only, never who sent it; then
+  FatSecret at `/v1/fsbar/<barcode>`, the worker holding FS_ID /
+  FS_SECRET / FS_REGION, inert without them; asked
   only on a press and only after a one-time consent), and a target
   from Mifflin-St Jeor plus what Lift says you trained. Standalone PWA
   modelled on `lift/`, key `fuel2.v1`. Lift posts a day-by-day count

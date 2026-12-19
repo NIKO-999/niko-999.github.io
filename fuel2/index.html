@@ -448,6 +448,7 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-ackr { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; min-height: 44px; }
 .fu-ackr:first-child { border-top: 0; }
 .fu-ackr b { font-size: 14px; font-weight: 600; }
+.fu-fsby { display: block; margin-top: 2px; text-decoration: none; }
 .fu-ackr span { font-size: 12.5px; color: var(--dim); line-height: 1.35; }
 
 /* the add sheet */
@@ -3278,6 +3279,8 @@ function fuFoodSheet(fd, o) {
   /* THE FOOD'S NAME HEADS THE PAGE ITSELF; the bar above says what you are doing, Add food, with the way back on the left and Log on the right */
   var ftit = el('<div class="fu-ftit" id="fuFoodName"></div>'); ftit.textContent = fd.n; b.appendChild(ftit);
   if (fd.br) { var by = el('<div class="fu-sub" id="fuFoodBy"></div>'); by.textContent = fd.br; b.appendChild(by); }
+  /* FATSECRET'S TERMS ASK FOR ITS NAME WHERE ITS FOOD IS SHOWN */
+  if (/^fs\d/.test(fd.id || '')) b.appendChild(el('<a class="fu-sub fu-fsby" id="fuFoodFs" href="https://www.fatsecret.com" target="_blank" rel="noopener">Powered by fatsecret</a>'));
   /* a recipe's serving opens its recipe, to change what went into it */
   var rcp = !pk && fuRecipeOf(fd);
   if (rcp) {
@@ -4730,7 +4733,7 @@ function fuOffAllowed(then, no) {
   /* THE MOMENT OF CONSENT, said in full once: this is the first thing
      that leaves the phone for food */
   var b = el('<div></div>');
-  b.appendChild(el('<p class="fu-p">Search and barcodes are looked up on Open Food Facts, a free public food database shared under the Open Database Licence. A barcode is also looked up in the products other Fuel users have shared.</p>'));
+  b.appendChild(el('<p class="fu-p">Search and barcodes are looked up on Open Food Facts, a free public food database shared under the Open Database Licence. A barcode is also looked up in the products other Fuel users have shared, and, where none of those has it, on FatSecret through Fuel\'s server.</p>'));
   b.appendChild(el('<a class="fu-link" href="' + PRIV_URL + '" target="_blank" rel="noopener">Privacy policy</a>'));
   b.appendChild(el('<p class="fu-p">What you type in the search box, or the barcode number, is sent. Nothing else: not your diary, your targets or your weight.</p>'));
   var nb = el('<button type="button" class="fu-btn" id="fuOffNo">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="fuOffYes">Allow</button>');
@@ -4810,6 +4813,13 @@ function fuShared(code, stop) {
     return fuCleanFood({ id: 's' + code, n: j.n, br: j.br, bc: code, per: j.per, sv: j.sv, src: 'off' });
   }).catch(function () { return null; });
 }
+function fuFsBar(code, stop) {
+  if (stop && stop.aborted) return Promise.resolve(null);
+  return fuFetch(FR_URL + '/v1/fsbar/' + code, { signal: stop }, 8000).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !j.per) return null;
+    return fuCleanFood({ id: 'fs' + code, n: j.n, br: j.br, bc: code, per: j.per, sv: j.sv, src: 'off' });
+  }).catch(function () { return null; });
+}
 function fuShare(code, fd) {
   if (!/^(\d{8}|\d{12,14})$/.test(String(code || '')) || !fd) return;
   var body = JSON.stringify({ n: fd.n, br: fd.br || '', per: fd.per, sv: fd.sv });
@@ -4834,7 +4844,9 @@ function fuLookup(code, stop) {
     });
   }).then(function (j) {
     if (!j || j.fd || j.ask) return j;
-    if (!j.product || j.status === 0) return { none: true };
+    /* NOBODY ELSE HAS IT EITHER, SO FATSECRET IS ASKED, through Fuel's own
+       server, which holds the keys. Not reached, it is still a miss */
+    if (!j.product || j.status === 0) return fuFsBar(code, stop).then(function (fd) { return fd ? { fd: fd } : { none: true }; });
     /* A SCAN TAKES A PRODUCT FROM ANYWHERE. Search stays to Australia and
        New Zealand, where a name could match a thousand foreign packets; a
        barcode is one exact product, and an imported bar or shake scanned
@@ -5698,6 +5710,7 @@ function fuKAsk(k, yes, no) {
 function fuYouAck(root) {
   var c = el('<div class="fu-card fu-ymenu" id="fuAck"></div>');
   [[OFF_URL, 'Open Food Facts', 'Food data from Open Food Facts, by its contributors, under the Open Database Licence (ODbL).'],
+   ['https://www.fatsecret.com', 'Powered by fatsecret', 'Some scanned products come from the fatsecret Platform API.'],
    [AFCD_URL, 'Australian Food Composition Database', 'The foods built into Fuel are adapted from it. Food Standards Australia New Zealand, CC BY 4.0.'],
    [OFL_URL, 'Inter', 'The typeface, by The Inter Project Authors, under the SIL Open Font License 1.1.']].forEach(function (x) {
     var a = el('<a class="fu-ackr" target="_blank" rel="noopener"><b></b><span></span></a>');

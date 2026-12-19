@@ -604,6 +604,61 @@ function frBad(t) {
   return w.concat(runs).filter((x) => FR_OK.indexOf(x) < 0).some((x) => [x, one(x)].some((y, i) => FR_SUF.some((s) =>
     y.length > s.length && y.slice(y.length - s.length) === s && (i ? roots : FR_BAD).indexOf(y.slice(0, y.length - s.length)) >= 0)));
 }
+/* ── FatSecret: one token for the day it lasts, one cached answer per
+   barcode for a day, a miss included, so a product scanned by a hundred
+   people is asked about once */
+async function fsToken(env) {
+  const have = await env.SCHED.get('fstok');
+  if (have) return have;
+  const r = await fetch('https://oauth.fatsecret.com/connect/token', {
+    method: 'POST',
+    headers: { Authorization: 'Basic ' + btoa(env.FS_ID + ':' + env.FS_SECRET), 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=client_credentials',
+  });
+  if (!r.ok) return null;
+  const j = await r.json().catch(() => null);
+  if (!j || !j.access_token) return null;
+  await env.SCHED.put('fstok', j.access_token, { expirationTtl: Math.max(60, (+j.expires_in || 3600) - 300) });
+  return j.access_token;
+}
+/* a FatSecret food into the shape a shared product has: per 100 g where a
+   serving says its grams, per serving where none does */
+function fsFood(f) {
+  if (!f || typeof f !== 'object') return null;
+  let list = f.servings && f.servings.serving;
+  if (!list) return null;
+  if (!Array.isArray(list)) list = [list];
+  const num = (x) => { const n = +x; return isFinite(n) && n >= 0 ? n : null; };
+  const g = list.find((s) => /^g$/i.test(s.metric_serving_unit || '') && num(s.metric_serving_amount) > 0 && num(s.protein) !== null && num(s.carbohydrate) !== null && num(s.fat) !== null);
+  const n = String(f.food_name || '').trim().slice(0, 80), br = String(f.brand_name || '').trim().slice(0, 40);
+  if (!n) return null;
+  if (g) {
+    const w = +g.metric_serving_amount, k = 100 / w, r2 = (x) => Math.round(x * 100) / 100;
+    const sv = list.filter((s) => /^g$/i.test(s.metric_serving_unit || '') && num(s.metric_serving_amount) > 0)
+      .slice(0, 6).map((s) => ({ n: String(s.serving_description || '1 serving').trim().slice(0, 24) + ' · ' + Math.round(+s.metric_serving_amount) + ' g', m: +s.metric_serving_amount / 100 }));
+    return foodClean({ n, br, per: { g: 100, p: r2(+g.protein * k), c: r2(+g.carbohydrate * k), f: r2(+g.fat * k) }, sv });
+  }
+  const s0 = list.find((s) => num(s.protein) !== null && num(s.carbohydrate) !== null && num(s.fat) !== null);
+  if (!s0) return null;
+  return foodClean({ n, br, per: { g: 0, p: +s0.protein, c: +s0.carbohydrate, f: +s0.fat }, sv: [{ n: String(s0.serving_description || '1 serving').trim().slice(0, 40), m: 1 }] });
+}
+async function fsBarcode(env, code) {
+  const gtin = code.length === 8 || code.length === 12 ? code.padStart(13, '0') : code.length === 14 && code[0] === '0' ? code.slice(1) : code;
+  const ck = 'fsbar:' + gtin, was = await env.SCHED.get(ck);
+  if (was) return was === '0' ? null : JSON.parse(was);
+  const tok = await fsToken(env);
+  if (!tok) return null;
+  const q = new URLSearchParams({ method: 'food.find_id_for_barcode.v2', barcode: gtin, format: 'json' });
+  if (env.FS_REGION) q.set('region', env.FS_REGION);
+  const r = await fetch('https://platform.fatsecret.com/rest/server.api?' + q, { headers: { Authorization: 'Bearer ' + tok } }).catch(() => null);
+  if (!r || !r.ok) return null;
+  const j = await r.json().catch(() => null);
+  /* an error is not an answer: only a real reply is remembered */
+  if (!j || j.error) return null;
+  const fd = fsFood(j.food);
+  await env.SCHED.put(ck, fd ? JSON.stringify(fd) : '0', { expirationTtl: 86400 });
+  return fd;
+}
 /* a shared product, as the app sends it: per 100 g (g: 100) or per one
    serving (g: 0), and a weighed one cannot hold more than 100 g of
    macros in 100 g. Anything else is refused whole */
@@ -1131,6 +1186,23 @@ export default {
         await env.SCHED.put(fk, JSON.stringify(fd));
         return json(req, { ok: true });
       }
+    }
+
+    /* FATSECRET, BEHIND FUEL'S OWN SERVER: asked for a barcode only once
+       the shared list and Open Food Facts have both missed. The keys stay
+       here as secrets (FS_ID, FS_SECRET), FatSecret only ever sees this
+       server's address, never the phone's, and FS_REGION names the country
+       the account is licensed for (AU, once it is). With no keys set it
+       answers 404 and the app carries on as if it had asked nobody */
+    const fsm = p.match(/^\/v1\/fsbar\/(\d{8}|\d{12,14})$/);
+    if (fsm && req.method === 'GET') {
+      if (!env.FS_ID || !env.FS_SECRET) return json(req, { error: 'off' }, 404);
+      const ip = req.headers.get('cf-connecting-ip') || 'x', rk = 'fsip:' + ip + ':' + new Date().toISOString().slice(0, 10);
+      const used = +(await env.SCHED.get(rk)) || 0;
+      if (used >= 300) return json(req, { error: 'too many' }, 429);
+      await env.SCHED.put(rk, String(used + 1), { expirationTtl: 90000 });
+      const fd = await fsBarcode(env, fsm[1]);
+      return fd ? json(req, fd) : json(req, { error: 'none' }, 404);
     }
 
     /* LIFT FRIENDS ON FUEL2: Lift codes in, the FUEL2 code of each one who

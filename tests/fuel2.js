@@ -1117,7 +1117,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.click('#fuRowAck'); await settle(page);
       const ack = await page.evaluate(() => [...document.querySelectorAll('#fuAck .fu-ackr')].map((a) => ({ b: a.querySelector('b').textContent, s: a.querySelector('span').textContent, href: a.getAttribute('href'), t: a.target, h: Math.round(a.getBoundingClientRect().height) })));
       const by = (n) => ack.find((a) => a.b === n) || {};
-      ok('You > Acknowledgements credits Open Food Facts (ODbL), the Australian Food Composition Database (FSANZ, CC BY 4.0) and Inter (SIL OFL 1.1), each linked out at a 44px target', ack.length === 3 && /Open Database Licence \(ODbL\)/.test(by('Open Food Facts').s) && by('Open Food Facts').href === 'https://world.openfoodfacts.org' && /Food Standards Australia New Zealand, CC BY 4\.0/.test(by('Australian Food Composition Database').s) && /^https:\/\/www\.foodstandards\.gov\.au\//.test(by('Australian Food Composition Database').href) && /SIL Open Font License 1\.1/.test(by('Inter').s) && by('Inter').href === 'https://niko-999.github.io/arc/fonts/OFL.txt' && ack.every((a) => a.t === '_blank' && a.h >= 44), ack);
+      ok('You > Acknowledgements credits Open Food Facts (ODbL), fatsecret, the Australian Food Composition Database (FSANZ, CC BY 4.0) and Inter (SIL OFL 1.1), each linked out at a 44px target', ack.length === 4 && by('Powered by fatsecret').href === 'https://www.fatsecret.com' && /Open Database Licence \(ODbL\)/.test(by('Open Food Facts').s) && by('Open Food Facts').href === 'https://world.openfoodfacts.org' && /Food Standards Australia New Zealand, CC BY 4\.0/.test(by('Australian Food Composition Database').s) && /^https:\/\/www\.foodstandards\.gov\.au\//.test(by('Australian Food Composition Database').href) && /SIL Open Font License 1\.1/.test(by('Inter').s) && by('Inter').href === 'https://niko-999.github.io/arc/fonts/OFL.txt' && ack.every((a) => a.t === '_blank' && a.h >= 44), ack);
       const ofl = await page.evaluate(() => fetch('/arc/fonts/OFL.txt').then((r) => r.ok ? r.text() : ''));
       ok('and the licence it links is the one that ships beside the font', /The Inter Project Authors/.test(ofl) && /SIL OPEN FONT LICENSE Version 1\.1/.test(ofl));
       await page.keyboard.press('Escape'); await settle(page);
@@ -1983,6 +1983,35 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const priv = await B.page.evaluate(() => fetch(FR_URL + '/v1/food/9300000777790').then((r) => r.status));
     ok('turned off, nothing is shared', priv === 404, priv);
     await B.c.close();
+  }
+  /* ── FATSECRET, LAST: the worker's own conversion, then the app's fallback */
+  {
+    console.log('\n  fatsecret fallback');
+    const fenv = { FS_ID: 'id', FS_SECRET: 'sec', SCHED: env.SCHED };
+    const real = globalThis.fetch, asked = [];
+    globalThis.fetch = async (u, o) => {
+      u = String(u); asked.push(u);
+      if (u.startsWith('https://oauth.fatsecret.com/')) return new Response(JSON.stringify({ access_token: 'tok', expires_in: 86400 }), { status: 200 });
+      if (/barcode=9300000888883/.test(u)) return new Response(JSON.stringify({ food: { food_name: 'Pre workout', brand_name: 'Dialed', servings: { serving: [{ serving_description: '1 scoop', metric_serving_amount: '10.000', metric_serving_unit: 'g', protein: '3', carbohydrate: '1.7', fat: '0' }] } } }), { status: 200 });
+      return new Response(JSON.stringify({ error: { code: 211, message: 'No food item detected' } }), { status: 200 });
+    };
+    let wr;
+    try {
+      const get = async (code) => { const r = await worker.fetch(new Request(WORKER + '/v1/fsbar/' + code, { headers: { Origin: 'capacitor://localhost' } }), fenv); return [r.status, r.status === 200 ? await r.json() : null]; };
+      const a = await get('9300000888883'), b = await get('9300000888883'), none = await get('9300000888890');
+      const off = await worker.fetch(new Request(WORKER + '/v1/fsbar/9300000888883'), { SCHED: env.SCHED });
+      wr = { a, b, none: none[0], off: off.status, calls: asked.filter((u) => /server\.api/.test(u) && /888883/.test(u)).length, gtin: asked.some((u) => /barcode=9300000888883/.test(u)) };
+    } finally { globalThis.fetch = real; }
+    ok('a FatSecret serving in grams becomes per 100 g, with the scoop as its serving', wr.a[0] === 200 && wr.a[1].per.g === 100 && wr.a[1].per.p === 30 && wr.a[1].sv[0].n === '1 scoop · 10 g' && wr.a[1].br === 'Dialed', wr);
+    ok('the answer is kept for a day, so a second scan does not ask again', wr.b[0] === 200 && wr.calls === 1, wr);
+    ok('a FatSecret error is a miss, and with no keys the worker asks nobody', wr.none === 404 && wr.off === 404, wr);
+    const { c, page } = await ctx({ v: 1, seen: true, off: true });
+    await page.route(WORKER + '/v1/fsbar/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ n: 'Pre workout', br: 'Dialed', per: { g: 100, p: 30, c: 17, f: 0 }, sv: [{ n: '1 scoop · 10 g', m: 0.1 }] }) }));
+    const hit = await page.evaluate(() => fuLookup('9300000999992'));
+    ok('a barcode nobody else has is found on FatSecret', hit && hit.fd && hit.fd.n === 'Pre workout' && hit.fd.id === 'fs9300000999992', hit);
+    await page.evaluate((fd) => fuFoodSheet(fd, { meal: 'b', day: fuDay }), hit.fd); await page.waitForTimeout(300);
+    ok('and its page says Powered by fatsecret', /Powered by fatsecret/.test(await page.locator('#fuFoodFs').textContent().catch(() => '')));
+    await c.close();
   }
   /* ── A SERVING IN PIECES: one piece, and the pack, as servings of their own */
   {
