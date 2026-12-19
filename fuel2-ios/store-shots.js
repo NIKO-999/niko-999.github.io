@@ -25,7 +25,7 @@ const SHOTS = [
   { n: '02-add', a: 'Log food', b: 'in seconds' },
   { n: '03-food', a: 'Weigh it.', b: 'Log it to the gram.' },
   { n: '04-progress', a: 'See where', b: 'your week went' },
-  { n: '05-training', a: 'Eat for how', b: 'you train' },
+  { n: '05-training', a: 'Connects with', b: 'the Lift app' },
   { n: '06-calendar', a: 'Build a streak', b: "you won't break" },
   { n: '07-target', a: 'A target', b: 'made for you' }
 ];
@@ -35,7 +35,7 @@ const TAGS = [
   [1, 'Chicken breast · 220 g', true, 400],
   [2, '68 g protein', false, 250],
   [3, '2,108 kcal a day', true, 420],
-  [4, 'Training +188 kcal', false, 330],
+  [4, 'Lift workouts · +188 kcal', false, 330],
   [5, '28-day streak', true, 380]
 ];
 
