@@ -604,6 +604,23 @@ function frBad(t) {
   return w.concat(runs).filter((x) => FR_OK.indexOf(x) < 0).some((x) => [x, one(x)].some((y, i) => FR_SUF.some((s) =>
     y.length > s.length && y.slice(y.length - s.length) === s && (i ? roots : FR_BAD).indexOf(y.slice(0, y.length - s.length)) >= 0)));
 }
+/* a shared product, as the app sends it: per 100 g (g: 100) or per one
+   serving (g: 0), and a weighed one cannot hold more than 100 g of
+   macros in 100 g. Anything else is refused whole */
+function foodClean(b) {
+  if (!b || typeof b !== 'object' || !b.per || typeof b.per !== 'object') return null;
+  const n = typeof b.n === 'string' ? b.n.trim().slice(0, 80) : '';
+  const br = typeof b.br === 'string' ? b.br.trim().slice(0, 40) : '';
+  if (!n) return null;
+  const g = b.per.g === 100 ? 100 : 0, top = g ? 100 : 1000;
+  const fig = (x) => (typeof x === 'number' && isFinite(x) && x >= 0 && x <= top ? Math.round(x * 100) / 100 : null);
+  const pr = fig(b.per.p), ca = fig(b.per.c), fa = fig(b.per.f);
+  if (pr === null || ca === null || fa === null || !(pr + ca + fa > 0) || (g && pr + ca + fa > 105)) return null;
+  const sv = (Array.isArray(b.sv) ? b.sv : []).filter((x) => x && typeof x.n === 'string' && x.n.trim() && typeof x.m === 'number' && isFinite(x.m) && x.m >= 0.001 && x.m <= 1000)
+    .slice(0, 8).map((x) => ({ n: x.n.trim().slice(0, 40), m: x.m }));
+  if (!sv.length) return null;
+  return { n, br, per: { g, p: pr, c: ca, f: fa }, sv };
+}
 function fuelFrClean(b, now) {
   if (!b || typeof b !== 'object') return null;
   const n = String(b.n == null ? '' : b.n).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24);
@@ -1082,6 +1099,37 @@ export default {
         const at = Date.now();
         await env.SCHED.put(fk, JSON.stringify({ kh, ...clean, at }), { expirationTtl: FUEL_TTL });
         return json(req, { ok: true, at });
+      }
+    }
+
+    /* PRODUCTS PEOPLE ADDED, FOR EVERYBODY'S SCANS. A barcode Open Food
+       Facts does not have, or has wrong, is typed in once by somebody off
+       the label, and every other FUEL2 scan of it finds it here. One key
+       per barcode, the last good write wins: a wrong one is fixed the same
+       way it was added. What is kept is the product and nothing about who
+       sent it: a name, a brand, three figures and its servings. Writes are
+       capped per address per day, and a name on the FR_BAD list is refused */
+    const fdm = p.match(/^\/v1\/food\/(\d{8}|\d{12,14})$/);
+    if (fdm) {
+      const fk = 'food:' + fdm[1];
+      if (req.method === 'GET') {
+        const v = await env.SCHED.get(fk);
+        return v ? json(req, JSON.parse(v)) : json(req, { error: 'none' }, 404);
+      }
+      if (req.method === 'POST') {
+        let body;
+        try { body = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 4096)); }
+        catch (e) { return json(req, { error: 'not json' }, 400); }
+        const fd = foodClean(body);
+        if (!fd) return json(req, { error: 'bad shape' }, 400);
+        if (frBad(fd.n + ' ' + fd.br)) return json(req, { error: 'name' }, 400);
+        const ip = req.headers.get('cf-connecting-ip') || 'x', rk = 'foodip:' + ip + ':' + new Date().toISOString().slice(0, 10);
+        const used = +(await env.SCHED.get(rk)) || 0;
+        if (used >= 60) return json(req, { error: 'too many' }, 429);
+        await env.SCHED.put(rk, String(used + 1), { expirationTtl: 90000 });
+        fd.at = Date.now();
+        await env.SCHED.put(fk, JSON.stringify(fd));
+        return json(req, { ok: true });
       }
     }
 

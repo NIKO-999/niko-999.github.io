@@ -3298,7 +3298,7 @@ function fuFoodSheet(fd, o) {
     fx.addEventListener('click', function () {
       var s0 = sv[si], m0 = s0 ? s0.m : 1, pr = fd.per || {};
       var rd = { p: r1((pr.p || 0) * m0), c: r1((pr.c || 0) * m0), f: r1((pr.f || 0) * m0), w: pr.g === 100 ? Math.round(m0 * 100) : 0, n: fd.n, e: null };
-      fuSwap(sh, function () { return fuOwnSheet(meal, k, fd.bc, { read: rd, back: function () { return fuFoodSheet(fd, o); } }); });
+      fuSwap(sh, function () { return fuOwnSheet(meal, k, fd.bc, { read: rd, br: fd.br, back: function () { return fuFoodSheet(fd, o); } }); });
     });
     b.appendChild(fx);
   }
@@ -4041,7 +4041,7 @@ function fuPhotoPaste(use, back, text) {
 /* ── your own macros: protein, then carbs, then fat; calories follow ── */
 function fuOwnSheet(meal, k, bc, o) {
   k = k || fuDay; o = o || {};
-  var b = el('<div id="fuOwnBody"></div>'), sh, keep = !!bc;
+  var b = el('<div id="fuOwnBody"></div>'), sh, keep = !!bc, share = !!bc;
   /* SCAN THE LABEL: the photo fills the figures and the serving, and the
      caret goes to the Name, the one thing a nutrition panel never says.
      Kept in your foods by default, since a label worth photographing is a
@@ -4101,7 +4101,13 @@ function fuOwnSheet(meal, k, bc, o) {
   var card = el('<div class="fu-list fu-frows" style="margin-top:10px"><div class="fu-frow"><label for="fuOwnW">Serving weight</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwnW" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub"></span></span></div><div class="fu-frow"><span>Save to your foods</span><button type="button" class="fu-sw" role="switch" id="fuOwnSave" aria-label="Save to your foods"></button></div></div>');
   $('#fuOwnW + .fu-sub', card).textContent = fuGU();
   b.appendChild(card);
-  if (bc) b.appendChild(el('<p class="fu-sub" style="margin-top:6px">Saved with barcode ' + esc(bc) + ', so the next scan finds it.</p>'));
+  /* SHARING IS THE MOMENT THIS PRODUCT LEAVES THE PHONE, said once, here:
+     what goes and what does not. On by default, because a product nobody
+     shares is a product every other scan misses */
+  if (bc) {
+    card.appendChild(el('<div class="fu-frow"><span>Add to Fuel\'s database</span><button type="button" class="fu-sw" role="switch" id="fuOwnShare" aria-label="Add to Fuel\'s database"></button></div>'));
+    b.appendChild(el('<p class="fu-sub" id="fuOwnShareSaid" style="margin-top:6px"></p>'));
+  }
   /* EMPTY IS NOT GIVEN, AND OUT OF RANGE IS NOT NOUGHT. A box past 1,000
      used to count as nothing: the calories left it out and Add filed the
      food without it, while the box still showed what you typed. It is
@@ -4116,9 +4122,16 @@ function fuOwnSheet(meal, k, bc, o) {
     var is = $$('i', split); is[0].style.flex = String(no ? 0 : 4 * p); is[1].style.flex = String(no ? 0 : 4 * c); is[2].style.flex = String(no ? 0 : 9 * f);
     if (go) go.disabled = no;
     $('#fuOwnSave', b).setAttribute('aria-checked', keep ? 'true' : 'false');
+    if (bc) {
+      $('#fuOwnShare', b).setAttribute('aria-checked', share ? 'true' : 'false');
+      $('#fuOwnShareSaid', b).textContent = share
+        ? 'Barcode ' + bc + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it.'
+        : 'Saved with barcode ' + bc + ' on this phone, so your next scan finds it.';
+    }
   }
   $$('input[inputmode]', mac).forEach(function (x) { x.addEventListener('input', paint); });
   $('#fuOwnSave', b).addEventListener('click', function () { keep = !keep; paint(); });
+  if (bc) $('#fuOwnShare', b).addEventListener('click', function () { share = !share; paint(); });
   var go = el('<button type="button" class="fu-btn is-log" id="fuOwnGo"></button>');
   function paintGo() { go.textContent = o.pick ? 'Add to ' + fuPickW(o.pick).to : 'Add to ' + fuMealName(meal).toLowerCase(); }
   paintGo();
@@ -4132,6 +4145,9 @@ function fuOwnSheet(meal, k, bc, o) {
     var fd = wg
       ? fuCleanFood({ id: fuId(), n: n, per: { g: 100, p: p * 100 / wg, c: c * 100 / wg, f: f * 100 / wg }, sv: [{ n: '1 serving · ' + Math.round(wg) + ' g', m: wg / 100 }], src: 'mine', bc: bc })
       : fuCleanFood({ id: fuId(), n: n, per: { g: 0, p: p, c: c, f: f }, sv: [{ n: '1 serving', m: 1 }], src: 'mine', bc: bc });
+    if (o.br && fd) fd.br = String(o.br).slice(0, 40);
+    /* a product with no name of its own is not worth anybody else's scan */
+    if (bc && share && fd && ($('#fuOwnN', b).value || '').trim()) fuShare(bc, fd);
     if (keep) S.mine = [fd].concat(S.mine.filter(function (x) { return !(bc && x.bc === bc); })).slice(0, 300);
     /* an ingredient: one of what was typed, into the recipe, nothing logged */
     if (o.pick) { if (keep) fuSave(); o.pick({ fd: fd, sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1 }); var to = o.done || o.back; if (to) fuSwap(sh, to); else sh.close(); return; }
@@ -4714,9 +4730,9 @@ function fuOffAllowed(then, no) {
   /* THE MOMENT OF CONSENT, said in full once: this is the first thing
      that leaves the phone for food */
   var b = el('<div></div>');
-  b.appendChild(el('<p class="fu-p">Search and barcodes are looked up on Open Food Facts, a free public food database shared under the Open Database Licence.</p>'));
+  b.appendChild(el('<p class="fu-p">Search and barcodes are looked up on Open Food Facts, a free public food database shared under the Open Database Licence. A barcode is also looked up in the products other Fuel users have shared.</p>'));
   b.appendChild(el('<a class="fu-link" href="' + PRIV_URL + '" target="_blank" rel="noopener">Privacy policy</a>'));
-  b.appendChild(el('<p class="fu-p">What you type in the search box, or the barcode number, is sent to it. Nothing else: not your diary, your targets or your weight.</p>'));
+  b.appendChild(el('<p class="fu-p">What you type in the search box, or the barcode number, is sent. Nothing else: not your diary, your targets or your weight.</p>'));
   var nb = el('<button type="button" class="fu-btn" id="fuOffNo">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="fuOffYes">Allow</button>');
   /* ASKED BY A SCAN, IT IS ASKED OVER THE SCANNER, and any way out that is
      not Allow is an answer too. It opened under the scanner once, where
@@ -4784,6 +4800,21 @@ function fuOffSearch(q) {
     return out.slice(0, 30);
   });
 }
+/* PRODUCTS SHARED BY FUEL USERS, kept on Fuel's own server under the
+   barcode. Read on a scan; written when a product is entered or fixed
+   with Share on. Only the product goes: its name, brand, figures and
+   servings, never who sent it or anything from the diary */
+function fuShared(code, stop) {
+  return fuFetch(FR_URL + '/v1/food/' + code, { signal: stop }, 5000).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !j.per) return null;
+    return fuCleanFood({ id: 's' + code, n: j.n, br: j.br, bc: code, per: j.per, sv: j.sv, src: 'off' });
+  }).catch(function () { return null; });
+}
+function fuShare(code, fd) {
+  if (!/^(\d{8}|\d{12,14})$/.test(String(code || '')) || !fd) return;
+  var body = JSON.stringify({ n: fd.n, br: fd.br || '', per: fd.per, sv: fd.sv });
+  try { fuFetch(FR_URL + '/v1/food/' + code, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, 8000).catch(function () {}); } catch (e) {}
+}
 /* one barcode: what this phone already knows first, then the database */
 function fuLookup(code, stop) {
   var mine = S.mine.concat(S.recent).filter(function (fd) { return fd.bc === code || (code.length === 13 && code[0] === '0' && fd.bc === code.slice(1)); })[0];
@@ -4793,7 +4824,14 @@ function fuLookup(code, stop) {
   return new Promise(function (res) { fuOffAllowed(function () { res(true); }, function () { res(false); }); }).then(function (ok) {
     if (!ok) return { ask: true };
     if (stop && stop.aborted) return Promise.reject(new Error('gone'));
-    return fuFetch(OFF_URL + '/api/v2/product/' + code + '.json?fields=' + OFF_FIELDS, { signal: stop }, 10000).then(function (r) { return r.ok ? r.json() : r.status === 404 ? { status: 0 } : Promise.reject(); });
+    /* WHAT FUEL USERS ADDED COMES FIRST: a product Open Food Facts lacks,
+       or has wrong and somebody fixed off the label. Not reached, it is
+       not an answer either way and the database is asked as before */
+    return fuShared(code, stop).then(function (fd) {
+      if (fd) return { fd: fd };
+      if (stop && stop.aborted) return Promise.reject(new Error('gone'));
+      return fuFetch(OFF_URL + '/api/v2/product/' + code + '.json?fields=' + OFF_FIELDS, { signal: stop }, 10000).then(function (r) { return r.ok ? r.json() : r.status === 404 ? { status: 0 } : Promise.reject(); });
+    });
   }).then(function (j) {
     if (!j || j.fd || j.ask) return j;
     if (!j.product || j.status === 0) return { none: true };

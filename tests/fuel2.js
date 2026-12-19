@@ -1950,6 +1950,40 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('and the kJ its fibre accounts for is put down to the fibre', r.fb === 24.1 && /the rest is 24\.1 g of fibre/.test(r.said) && !/its macros make/.test(r.said), r);
     await c.close();
   }
+  /* ── A PRODUCT ONE PERSON ADDS, EVERY OTHER SCAN FINDS */
+  {
+    console.log('\n  shared products');
+    const code = '9300000777776';
+    const A = await ctx({ v: 1, seen: true, off: true });
+    const miss = await A.page.evaluate((code) => fuLookup(code), code);
+    ok('a barcode nobody has is still a miss', miss && miss.none === true, miss);
+    await A.page.evaluate((code) => fuOwnSheet('b', fuDay, code, {}), code); await A.page.waitForTimeout(300);
+    const said = await A.page.evaluate(() => ({ on: fuOwnShare.getAttribute('aria-checked'), t: fuOwnShareSaid.textContent }));
+    ok('a product entered under a barcode is shared by default, and says what goes', said.on === 'true' && /Fuel's server/.test(said.t) && /Nothing about you/.test(said.t), said);
+    await A.page.fill('#fuOwnN', 'Pre workout'); await A.page.fill('#fuOwnp', '3'); await A.page.fill('#fuOwnc', '1.7'); await A.page.fill('#fuOwnf', '0'); await A.page.fill('#fuOwnW', '10');
+    await A.page.dispatchEvent('#fuOwnp', 'input');
+    await A.page.click('#fuOwnGo'); await A.page.waitForTimeout(500);
+    await A.c.close();
+    const B = await ctx({ v: 1, seen: true, off: true });
+    const hit = await B.page.evaluate((code) => fuLookup(code), code);
+    ok('somebody else\'s scan of that barcode finds it, figures and serving', hit && hit.fd && hit.fd.n === 'Pre workout' && hit.fd.per.g === 100 && Math.abs(hit.fd.per.p - 30) < 0.01 && /10 g/.test(hit.fd.sv[0].n), hit);
+    const bad = await B.page.evaluate(async () => {
+      const post = (code, b) => fetch(FR_URL + '/v1/food/' + code, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then((r) => r.status);
+      const sv = [{ n: '1 serving', m: 1 }];
+      return [await post('9300000777783', { n: 'shit bar', per: { g: 0, p: 1, c: 1, f: 1 }, sv }),
+        await post('9300000777783', { n: 'Bar', per: { g: 100, p: 90, c: 90, f: 1 }, sv }),
+        await post('12ab', { n: 'Bar', per: { g: 0, p: 1, c: 1, f: 1 }, sv })];
+    });
+    ok('the server refuses a bad name, impossible figures and a non-barcode', bad[0] === 400 && bad[1] === 400 && bad[2] === 404, bad);
+    /* those refusals are the point, so their console lines are not faults */
+    await B.page.waitForTimeout(100); for (let i = errors.length - 1; i >= 0; i--) if (/status of 400/.test(errors[i])) errors.splice(i, 1);
+    await B.page.evaluate(() => fuOwnSheet('b', fuDay, '9300000777790', {})); await B.page.waitForTimeout(300);
+    await B.page.click('#fuOwnShare'); await B.page.fill('#fuOwnN', 'Private'); await B.page.fill('#fuOwnp', '5'); await B.page.dispatchEvent('#fuOwnp', 'input');
+    await B.page.click('#fuOwnGo'); await B.page.waitForTimeout(500);
+    const priv = await B.page.evaluate(() => fetch(FR_URL + '/v1/food/9300000777790').then((r) => r.status));
+    ok('turned off, nothing is shared', priv === 404, priv);
+    await B.c.close();
+  }
   /* ── A SERVING IN PIECES: one piece, and the pack, as servings of their own */
   {
     console.log('\n  servings in pieces');
