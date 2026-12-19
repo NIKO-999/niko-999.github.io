@@ -28,8 +28,9 @@ Single-file apps that share a design system:
   sent.
 - `fuel2/index.html` — FUEL2, Lift's twin for food: protein, carbs and
   fat with calories worked out from them (4/4/9, never stored), water,
-  breakfast / lunch / dinner, saved meals, barcode scanning and food
-  search limited to Australia and New Zealand (Open Food Facts, asked
+  breakfast / lunch / dinner, saved meals, barcode scanning (a product
+  from any country: a barcode is one exact product) and food search
+  limited to Australia and New Zealand (Open Food Facts, asked
   only on a press and only after a one-time consent), and a target
   from Mifflin-St Jeor plus what Lift says you trained. Standalone PWA
   modelled on `lift/`, key `fuel2.v1`. Lift posts a day-by-day count

@@ -4758,7 +4758,10 @@ function fuLookup(code, stop) {
   }).then(function (j) {
     if (!j || j.fd || j.ask) return j;
     if (!j.product || j.status === 0) return { none: true };
-    if (!fuOffRegion(j.product)) return { away: true, name: String(j.product.product_name || '') };
+    /* A SCAN TAKES A PRODUCT FROM ANYWHERE. Search stays to Australia and
+       New Zealand, where a name could match a thousand foreign packets; a
+       barcode is one exact product, and an imported bar or shake scanned
+       here is that product whatever country its listing names */
     var fd = fuOffFood(j.product);
     return fd ? { fd: fd } : { none: true };
   });
@@ -4789,7 +4792,7 @@ function fuGotCode(code, meal, k, after, o) {
        forward is the same, the label typed in and kept under this code */
     var b = el('<div class="fu-nomatch"><span class="fu-nmi" aria-hidden="true">' + IC.warn + '</span><h3></h3><p></p></div>');
     $('h3', b).textContent = r.ask ? 'Not looked up' : 'No match';
-    $('p', b).textContent = r.away ? 'Open Food Facts lists that product as sold outside Australia and New Zealand. Enter the macros from the label.' : 'Enter the macros from the label, and the next scan finds it.';
+    $('p', b).textContent = 'Enter the macros from the label, and the next scan finds it.';
     var own = el('<button type="button" class="fu-btn is-log" id="fuNoneOwn">Enter macros</button>'), foot = [own];
     /* the label is on the back of the thing in your hand */
     if (fuLabelCan()) {

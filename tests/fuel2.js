@@ -839,12 +839,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       /* nothing said above the field contradicts Scanning while it looks:
          the camera's own message, there before a number was typed, goes */
       const m0 = await txt(page, '.fu-scan-msg');
-      await page.fill('#fuScanIn', '0012345678905'); await page.press('#fuScanIn', 'Enter');
+      await page.fill('#fuScanIn', '9309990000016'); await page.press('#fuScanIn', 'Enter');
       const m1 = await page.evaluate(() => { const o = document.querySelector('#fuScan'); return { busy: !!o && o.classList.contains('is-busy'), msg: o ? o.querySelector('.fu-scan-msg').textContent : null }; });
       ok('while it looks the scanner says Scanning and nothing else', m0 !== '' && m1.busy && m1.msg === '', { m0, m1 });
     }
     await page.waitForTimeout(700);
-    ok('a product not sold in Australia or NZ is refused, and says why', await page.locator('#fuNone').count() === 1 && /No match/.test(await txt(page, '#fuNone h3')) && /Open Food Facts lists that product as sold outside Australia and New Zealand/.test(await txt(page, '#fuNone')));
+    ok('a barcode the database does not have says No match, with the label as the way forward', await page.locator('#fuNone').count() === 1 && /No match/.test(await txt(page, '#fuNone h3')) && /Enter the macros from the label/.test(await txt(page, '#fuNone')));
     await frames(page); await page.click('#fuNoneOwn'); await settle(page);
     {
       /* Enter macros takes over from No match in place and grows to a page:
@@ -857,12 +857,17 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('entering it yourself is saved with the barcode', await page.getAttribute('#fuOwnSave', 'aria-checked') === 'true');
     await page.click('#fuOwnGo'); await settle(page);
     const s = await store(page);
-    ok('and lands in your foods under that barcode', s.mine[0] && s.mine[0].bc === '0012345678905' && s.mine[0].n === 'Crackers from the label');
+    ok('and lands in your foods under that barcode', s.mine[0] && s.mine[0].bc === '9309990000016' && s.mine[0].n === 'Crackers from the label');
     const n0 = offReq.length;
     await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
-    await page.fill('#fuScanIn', '0012345678905'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(500);
+    await page.fill('#fuScanIn', '9309990000016'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(500);
     ok('so the next scan finds it on the phone, asking nobody', /Crackers from the label/.test(await txt(page, '#fuFoodName')) && offReq.length === n0);
     await page.keyboard.press('Escape'); await settle(page);
+    /* a scan takes a product listed anywhere; search (above) still does not */
+    await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
+    await page.fill('#fuScanIn', '0012345678905'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
+    ok('a scanned product sold only outside Australia and NZ still opens, figures and all', /Faraway crackers/.test(await txt(page, '#fuFoodName')) && await page.locator('#fuNone').count() === 0);
+    await page.evaluate(() => fuCloseAll()); await settle(page);
     await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
     ok('Scan takes over from the Add sheet as one surface: the scanner, and no sheet left under it', await page.locator('#fuScan').count() === 1 && await page.locator('.fu-sheet, .fu-scrim').count() === 0);
     await page.fill('#fuScanIn', '9300000000002'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
