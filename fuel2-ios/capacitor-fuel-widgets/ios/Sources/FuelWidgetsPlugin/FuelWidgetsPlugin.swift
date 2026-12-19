@@ -181,6 +181,8 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
     private let scanner: DataScannerViewController
     private let field = UITextField()
     private let note = UILabel()
+    private let torch = UIButton(type: .system)
+    private var lit = false
     private var call: CAPPluginCall?
     private let gone: () -> Void
 
@@ -234,6 +236,21 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         back.accessibilityLabel = "Back"
         back.addTarget(self, action: #selector(cancel), for: .touchUpInside)
         top.addSubview(back)
+
+        // THE FLASHLIGHT IS THE SCREEN'S OWN: iOS shuts Control Centre's
+        // while an app holds the camera, so a dim pantry needs a button here.
+        // Same round button as Back, on the other side; only where the
+        // camera has a torch at all
+        torch.translatesAutoresizingMaskIntoConstraints = false
+        torch.tintColor = .white
+        torch.backgroundColor = FuelScanLook.btnBg
+        torch.layer.cornerRadius = 22
+        torch.layer.borderWidth = 1
+        torch.layer.borderColor = FuelScanLook.btnRim.cgColor
+        torch.addTarget(self, action: #selector(toggleTorch), for: .touchUpInside)
+        torch.isHidden = !(AVCaptureDevice.default(for: .video)?.hasTorch ?? false)
+        paintTorch()
+        top.addSubview(torch)
 
         let title = UILabel()
         title.translatesAutoresizingMaskIntoConstraints = false
@@ -300,6 +317,10 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
             title.centerXAnchor.constraint(equalTo: top.centerXAnchor),
             title.centerYAnchor.constraint(equalTo: back.centerYAnchor),
             title.leadingAnchor.constraint(greaterThanOrEqualTo: back.trailingAnchor, constant: 8),
+            torch.trailingAnchor.constraint(equalTo: top.trailingAnchor, constant: -18),
+            torch.centerYAnchor.constraint(equalTo: back.centerYAnchor),
+            torch.widthAnchor.constraint(equalToConstant: 44),
+            torch.heightAnchor.constraint(equalToConstant: 44),
 
             foot.leadingAnchor.constraint(equalTo: v.leadingAnchor),
             foot.trailingAnchor.constraint(equalTo: v.trailingAnchor),
@@ -331,9 +352,29 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         try? scanner.startScanning()
     }
 
+    private func paintTorch() {
+        torch.setImage(UIImage(systemName: lit ? "flashlight.on.fill" : "flashlight.off.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)), for: .normal)
+        torch.tintColor = lit ? UIColor(red: 1, green: 0.84, blue: 0.2, alpha: 1) : .white
+        torch.accessibilityLabel = lit ? "Turn flashlight off" : "Turn flashlight on"
+    }
+
+    private func setTorch(_ on: Bool) {
+        guard let d = AVCaptureDevice.default(for: .video), d.hasTorch else { return }
+        do {
+            try d.lockForConfiguration()
+            if on { try d.setTorchModeOn(level: AVCaptureDevice.maxAvailableTorchLevel) } else { d.torchMode = .off }
+            d.unlockForConfiguration()
+            lit = on
+        } catch { lit = false }
+        paintTorch()
+    }
+
+    @objc private func toggleTorch() { setTorch(!lit) }
+
     private func finish(_ answer: [String: Any]) {
         guard let c = call else { return }
         call = nil
+        if lit { setTorch(false) }
         scanner.stopScanning()
         field.resignFirstResponder()
         if answer["code"] != nil { UINotificationFeedbackGenerator().notificationOccurred(.success) }
