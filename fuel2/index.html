@@ -3768,6 +3768,22 @@ function fuLabelImage(file) {
   });
 }
 /* only the App Store app can read a label; the website has no way to */
+/* WHETHER A LIVE READ OF A PANEL IS WHOLE ENOUGH TO TAKE. All three
+   macros and the energy, figures a food can have, and the energy agreeing
+   with them (17 kJ a gram of protein and carbs, 37 of fat, 8 of fibre)
+   to within 15 %: a misread figure almost never keeps that sum. Then the
+   same figures three reads running. A panel whose energy will not agree
+   (polyols, alcohol) is taken only after eight steady reads, and one with
+   no energy read at all after six. `why` is what the screen asks for */
+function fuLabelSure(r) {
+  if (!r || r.n < 2) return { ok: false, why: 'Fill the frame with the nutrition panel' };
+  if (r.p === null || r.c === null || r.f === null) return { ok: false, why: 'Get all of protein, fat and carbs in the frame' };
+  if (r.p + r.c + r.f > 105 || r.p > 100 || r.c > 100 || r.f > 100) return { ok: false, why: 'Hold still. Checking the figures' };
+  var key = [r.p, r.c, r.f, r.sq || 0, r.e || 0].join('|');
+  if (r.e === null || r.e === undefined) return { ok: true, key: key, need: 6 };
+  var calc = 17 * r.p + 17 * r.c + 37 * r.f + 8 * (r.b || 0);
+  return { ok: true, key: key, need: Math.abs(calc - r.e) <= Math.max(45, r.e * 0.15) ? 3 : 8 };
+}
 function fuLabelCan() { var P = fuNat('FuelWidgets'); return !!(P && typeof P.readText === 'function'); }
 function fuLabelRead(file) { return fuReadLines(file).then(fuLabelParse); }
 /* ═══════════ A PHOTO OF WHAT YOU ATE ═══════════
@@ -4132,15 +4148,41 @@ function fuOwnSheet(meal, k, bc, o) {
        squares it up and crops to it before anything is read, which is what
        a photo of a whole packet was missing. A phone without it, or a
        build without it, takes a plain photo as before */
-    var NPL = fuNat('FuelWidgets'), docCam = !!(NPL && typeof NPL.scanLabel === 'function');
+    var NPL = fuNat('FuelWidgets'), docCam = !!(NPL && typeof NPL.scanLabel === 'function'), live = !!(NPL && typeof NPL.scanLabelLive === 'function');
     lbl.addEventListener('click', function () {
       if (held) { held = false; return; }
+      if (live) { liveRead(); return; }
       if (!docCam) { lin.value = ''; lin.click(); return; }
       NPL.scanLabel().then(function (r) {
         if (!r || r.cancelled) return;
         busy(); got(Promise.resolve(fuLabelParse(r.lines)));
       }, function () { docCam = false; lin.value = ''; lin.click(); });
     });
+    /* READ LIVE, TAKEN ONLY WHEN SURE. The camera reads the panel a few
+       times a second and every read is parsed here; nothing is filled until
+       fuLabelSure says this read is whole and the last three say the same
+       figures. Back changes nothing, and a phone without the live reader
+       falls back to the document camera */
+    function liveRead() {
+      var seen = [], taken = null, hd = null, said0 = '';
+      function say(t) { if (t !== said0) { said0 = t; NPL.labelSay({ text: t }).catch(function () {}); } }
+      hd = NPL.addListener('labelLines', function (d) {
+        if (taken) return;
+        var r = fuLabelParse(d && d.lines), v = fuLabelSure(r);
+        if (!v.ok) { seen = []; say(v.why); return; }
+        seen.push(v.key); if (seen.length > v.need) seen.shift();
+        if (seen.length >= v.need && seen.every(function (x) { return x === v.key; })) { taken = r; NPL.labelDone().catch(function () {}); }
+        else say('Hold still. Checking the figures');
+      });
+      NPL.scanLabelLive().then(function (res) {
+        Promise.resolve(hd).then(function (h) { if (h && h.remove) h.remove(); });
+        if (res && res.denied) { fuToast('Fuel needs the camera to read a label'); return; }
+        if (taken) fuLabelFill(taken);
+      }, function () {
+        Promise.resolve(hd).then(function (h) { if (h && h.remove) h.remove(); });
+        live = false; lbl.click();
+      });
+    }
     function busy() {
       lbl.classList.add('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Reading the label…'; $('small', lbl).textContent = '';
       /* the old line folds away with its words still in it. A drawer rather
