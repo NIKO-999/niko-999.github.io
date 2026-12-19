@@ -25,9 +25,9 @@ const SHOTS = [
   { n: '02-add', a: 'Log food', b: 'in seconds' },
   { n: '03-food', a: 'Weigh it.', b: 'Log it to the gram.' },
   { n: '04-progress', a: 'See where', b: 'your week went' },
-  { n: '05-training', a: 'Connects with', b: 'the Lift app', link: true },
-  { n: '06-calendar', a: 'Build a streak', b: "you won't break" },
-  { n: '07-target', a: 'A target', b: 'made for you' }
+  { n: '05-calendar', a: 'Build a streak', b: "you won't break" },
+  { n: '06-target', a: 'A target', b: 'made for you' },
+  { n: '07-lift', a: 'Connects with', b: 'the Lift app', link: true }
 ];
 /* a tag sits on the line between two images: [after image i, text, filled, y in pt] */
 const TAGS = [
@@ -35,8 +35,8 @@ const TAGS = [
   [1, 'Chicken breast · 220 g', true, 400],
   [2, '68 g protein', false, 250],
   [3, '2,108 kcal a day', true, 640],
-  [4, 'Lift workouts · +188 kcal', false, 480],
-  [5, '28-day streak', true, 380]
+  [4, '28-day streak', false, 226],
+  [5, 'Lift workouts · +188 kcal', true, 700]
 ];
 
 async function raw(b) {
@@ -62,10 +62,10 @@ async function raw(b) {
   for (let i = 0; i < 3 && await p.$('.fu-sheet'); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350); }
   await p.click('.fu-bar [data-v="prog"]'); await shot('04-progress');
   await p.evaluate(() => { const e = document.querySelector('#fuPT'); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 70); });
-  await shot('05-training');
+  await shot('07-lift');
   await p.evaluate(() => window.scrollTo(0, 0));
-  await p.click('.fu-bar [data-v="cal"]'); await shot('06-calendar');
-  await p.click('.fu-bar [data-v="you"]'); await shot('07-target');
+  await p.click('.fu-bar [data-v="cal"]'); await shot('05-calendar');
+  await p.click('.fu-bar [data-v="you"]'); await shot('06-target');
   await c.close();
 }
 
