@@ -31,7 +31,7 @@ const SHOTS = [
 ];
 /* a tag sits on the line between two images: [after image i, text, filled, y in pt] */
 const TAGS = [
-  [0, '132 / 164 g protein', false, 300],
+  [0, '132 / 164 g protein', false, 178],
   [1, 'Chicken breast · 220 g', true, 400],
   [2, '68 g protein', false, 250],
   [3, '2,108 kcal a day', true, 420],
