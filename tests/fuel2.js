@@ -1914,6 +1914,26 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a phone without that scanner falls back to the page\'s own camera', fb.up && !fb.native && /camera|Scanning|^$/.test(fb.msg), fb);
     await c.close();
   }
+  /* ── A SCANNED PRODUCT THAT IS WRONG IS FIXED ONCE: Fix the macros opens
+     Enter macros on its figures, and what you correct is what the next scan
+     of that barcode finds, before the database */
+  {
+    console.log('\n  fix a scanned product');
+    const { c, page } = await ctx({ v: 1, seen: true });
+    await page.evaluate(() => fuFoodSheet(fuCleanFood({ id: 'off1', n: 'white rocky road', br: 'fibre boost', bc: '9348876000123', per: { g: 100, p: 33.5, c: 41.7, f: 9.2 }, sv: [{ n: '1 bar · 60 g', m: 0.6 }], src: 'off' }), { meal: 'b', day: fuDay }));
+    await page.waitForTimeout(400);
+    ok('a scanned product offers Fix the macros', await page.locator('#fuFoodFix').count() === 1);
+    await page.click('#fuFoodFix'); await page.waitForTimeout(400);
+    const pre = await page.evaluate(() => ({ p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, w: fuOwnW.value, n: fuOwnN.value, keep: fuOwnSave.getAttribute('aria-checked') }));
+    ok('it opens on that serving\'s figures, kept in your foods', pre.p === '20.1' && pre.c === '25' && pre.f === '5.5' && pre.w === '60' && pre.n === 'white rocky road' && pre.keep === 'true', pre);
+    await page.fill('#fuOwnc', '1.4'); await page.dispatchEvent('#fuOwnc', 'input');
+    await page.click('#fuOwnGo'); await page.waitForTimeout(400);
+    const after = await page.evaluate(async () => { const r = await fuLookup('9348876000123'); return { src: r.fd && r.fd.src, c: r.fd && Math.round(r.fd.per.c * 0.6 * 10) / 10, logged: fuDayW(fuDay).e.length }; });
+    ok('the next scan of that barcode finds the fixed figures, and the bar is logged', after.src === 'mine' && after.c === 1.4 && after.logged === 1, after);
+    const none = await page.evaluate(() => { fuFoodSheet(fuCleanFood({ id: 'x1', n: 'Banana', per: { g: 100, p: 1, c: 23, f: 0.3 }, sv: [{ n: '1 g', m: 0.01 }] }), { meal: 'b', day: fuDay }); return new Promise((r) => setTimeout(() => r(document.querySelectorAll('#fuFoodFix').length), 300)); });
+    ok('a food with no barcode has no Fix the macros', none === 0, none);
+    await c.close();
+  }
   /* ── THE STREAK, CELEBRATED: a card once at each mark, in the rarity the
      run has reached, and the marks a friend's best run reached on their page */
   {

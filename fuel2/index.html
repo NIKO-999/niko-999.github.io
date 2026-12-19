@@ -3287,6 +3287,21 @@ function fuFoodSheet(fd, o) {
     });
     b.appendChild(ed);
   }
+  /* A SCANNED PRODUCT CAN BE WRONG, and Open Food Facts is typed in by
+     anybody: a bar's fibre counted as carbs (the US way, not the label's)
+     reads 25 g where the packet says 1.4. Fix the macros opens Enter macros
+     on this serving's figures, with the label reader there, and keeps the
+     result in your foods under this barcode, which the next scan finds
+     before it asks the database */
+  if (fd.bc && !pk && !ent) {
+    var fx = el('<button type="button" class="fu-rced" id="fuFoodFix">' + IC.pen + '<span>Fix the macros</span></button>');
+    fx.addEventListener('click', function () {
+      var s0 = sv[si], m0 = s0 ? s0.m : 1, pr = fd.per || {};
+      var rd = { p: r1((pr.p || 0) * m0), c: r1((pr.c || 0) * m0), f: r1((pr.f || 0) * m0), w: pr.g === 100 ? Math.round(m0 * 100) : 0, n: fd.n, e: null };
+      fuSwap(sh, function () { return fuOwnSheet(meal, k, fd.bc, { read: rd, back: function () { return fuFoodSheet(fd, o); } }); });
+    });
+    b.appendChild(fx);
+  }
   /* A PAGE, NOT A SHEET: the food is the whole screen, as a scanned
      product is in the apps people know. The energy sits in a ring cut by
      where it comes from, and the three macros are its legend */
