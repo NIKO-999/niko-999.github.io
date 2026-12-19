@@ -1453,6 +1453,10 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cy-tip[hidden] { display: none; }
 .lf-cy-act { display: flex; gap: 10px; padding: 12px 16px 16px; }
 .lf-cy-act .lf-btn { flex: 1; }
+.lf-cy-act .lf-btn.is-cyl, .lf-cy-act .lf-btn.is-cys { background: none; min-height: 44px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 22%, transparent); font-size: 14px; }
+.lf-cy-act .lf-btn.is-cyl { box-shadow: inset 0 0 0 1.5px var(--cy); color: var(--cy); }
+.lf-cyb-i { width: 17px; height: 17px; flex: none; fill: currentColor; }
+.lf-cyb-i.is-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .lf-cell.is-cyp:not(.is-on) { background: color-mix(in srgb, var(--cy) 20%, transparent); color: var(--ink); }
 .lf-cell.is-cypr:not(.is-on) { border: 1.5px dotted color-mix(in srgb, var(--cy) 65%, transparent); }
 .lf-calnav.has-cy b { display: flex; flex-direction: column; align-items: center; line-height: 1.2; min-width: 0; }
@@ -3965,6 +3969,8 @@ var ISO_REPS = { Shoulders: [12, 20], Calves: [10, 20], Abs: [10, 15], Core: [10
    compound, to failure on an isolation, and 2 to 3 minutes between sets
    so fatigue does not cut into the next one. */
 /* HOW YOU LIFT THEM: Heavy, Standard or Volume, chosen beside the weekly targets. Standard is the program as written. Heavy is fewer, heavier sets: the heavy lifts (the compounds) drop to 2 × 5–8 with longer rest, the light ones to 2 × 8–12. Volume is more, lighter sets with short rest. It is applied where a workout starts, so the sets, the rep targets, the aims, the rest timer and the weekly count all follow from one choice, and what you logged stays what you did. A target in seconds or rounds, and a calisthenics day, keep their own. LS_PV is the choice being looked at in the targets sheet before it is saved. */
+var CY_DROP = '<svg class="lf-cyb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.6 6 8 6 11.2A6 6 0 0 1 6 13.7C6 10.5 8.4 7.1 12 2.5z"/></svg>';
+var CY_SPARK = '<svg class="lf-cyb-i is-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>';
 var LS_N = { h: 'Heavy', s: 'Standard', v: 'Volume' }, LS_PV = null;
 var LS_SAY = { h: 'Fewer sets, heavier weight. Heavy lifts drop to 2 sets.', s: 'Your program as written.', v: 'More sets, lighter weight, shorter rest.' };
 function lfLs() { var v = LS_PV || (typeof S !== 'undefined' && S && S.ls); return v === 'h' || v === 'v' ? v : 's'; }
@@ -10244,7 +10250,10 @@ function lfCyRing() {
   $('.lf-cyring-c', c).setAttribute('role', 'img'); $('.lf-cyring-c', c).setAttribute('aria-label', small + ' ' + big + '. ' + foot);
   var bs = $$('.lf-cy-act button', c), lg = logged ? bs[1] : bs[0], sx = logged ? bs[0] : bs[1];
   lg.id = 'lfCyLog'; sx.id = 'lfCySx';
-  lg.textContent = logged ? 'Edit period' : 'Log period'; sx.textContent = 'Log symptoms';
+  /* OUTLINED, WITH A MARK EACH: the period one in the cycle pink, symptoms in the plain line, so the ring stays the loudest thing on the card */
+  lg.innerHTML = CY_DROP + '<span></span>'; sx.innerHTML = CY_SPARK + '<span></span>';
+  $('span', lg).textContent = logged ? 'Edit period' : 'Log period'; $('span', sx).textContent = 'Log symptoms';
+  lg.classList.add('is-cyl'); sx.classList.add('is-cys'); lg.classList.remove('is-log');
   lg.addEventListener('click', function () { if (logged) { lfCyLogSheet(t); return; } S.cy.d[t] = 2; lfCyAfter(); buzz(8); lfToast('Period day logged'); });
   sx.addEventListener('click', function () { lfCyLogSheet(t); });
   return c;
