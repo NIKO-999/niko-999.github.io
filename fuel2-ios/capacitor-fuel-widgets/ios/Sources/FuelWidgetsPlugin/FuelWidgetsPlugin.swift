@@ -248,7 +248,7 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         torch.layer.borderWidth = 1
         torch.layer.borderColor = FuelScanLook.btnRim.cgColor
         torch.addTarget(self, action: #selector(toggleTorch), for: .touchUpInside)
-        torch.isHidden = !(AVCaptureDevice.default(for: .video)?.hasTorch ?? false)
+        torch.isHidden = !(FuelScanHost.torchDevice()?.hasTorch ?? false)
         paintTorch()
         top.addSubview(torch)
 
@@ -358,15 +358,42 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         torch.accessibilityLabel = lit ? "Turn flashlight off" : "Turn flashlight on"
     }
 
-    private func setTorch(_ on: Bool) {
-        guard let d = AVCaptureDevice.default(for: .video), d.hasTorch else { return }
+    /// The camera the scanner is most likely running: the back virtual
+    /// device on a phone that has one, which is what lets it switch lenses
+    /// close up. The torch is one light either way, but asking a DIFFERENT
+    /// device than the running one to change it is what froze the feed.
+    private static func torchDevice() -> AVCaptureDevice? {
+        let d = AVCaptureDevice.DiscoverySession(
+            deviceTypes: [.builtInTripleCamera, .builtInDualWideCamera, .builtInDualCamera, .builtInWideAngleCamera],
+            mediaType: .video, position: .back).devices
+        return d.first(where: { $0.hasTorch }) ?? AVCaptureDevice.default(for: .video)
+    }
+
+    private func setTorch(_ on: Bool, restart: Bool = true) {
+        guard let d = FuelScanHost.torchDevice(), d.hasTorch else { return }
+        // THE FEED STOPS AROUND THE CHANGE AND STARTS AGAIN: changed while
+        // the scanner's session was running, the light came on and the
+        // picture froze on its last frame. A stop and a start a moment
+        // later is one blink and a live picture
+        if restart { scanner.stopScanning() }
         do {
             try d.lockForConfiguration()
-            if on { try d.setTorchModeOn(level: AVCaptureDevice.maxAvailableTorchLevel) } else { d.torchMode = .off }
+            d.torchMode = on ? .on : .off
             d.unlockForConfiguration()
             lit = on
         } catch { lit = false }
         paintTorch()
+        if restart {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+                guard let self = self, self.call != nil else { return }
+                try? self.scanner.startScanning()
+                // the session starting again can put the light back out
+                if self.lit, let d2 = FuelScanHost.torchDevice(), d2.torchMode != .on, (try? d2.lockForConfiguration()) != nil {
+                    d2.torchMode = .on
+                    d2.unlockForConfiguration()
+                }
+            }
+        }
     }
 
     @objc private func toggleTorch() { setTorch(!lit) }
@@ -374,7 +401,7 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
     private func finish(_ answer: [String: Any]) {
         guard let c = call else { return }
         call = nil
-        if lit { setTorch(false) }
+        if lit { setTorch(false, restart: false) }
         field.resignFirstResponder()
         if answer["code"] != nil { UINotificationFeedbackGenerator().notificationOccurred(.success) }
         // THE PAGE MOVES FIRST, THEN THIS FADES: answered after the fade,
