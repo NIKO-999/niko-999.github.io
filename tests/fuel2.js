@@ -1919,24 +1919,41 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a phone without that scanner falls back to the page\'s own camera', fb.up && !fb.native && /camera|Scanning|^$/.test(fb.msg), fb);
     await c.close();
   }
-  /* ── A SCANNED PRODUCT THAT IS WRONG IS FIXED ONCE: Fix the macros opens
-     Enter macros on its figures, and what you correct is what the next scan
-     of that barcode finds, before the database */
+  /* ── A SCANNED PRODUCT ASKS WHETHER IT IS ACCURATE. Yes is remembered
+     for that barcode; No says what is wrong, and each answer opens Enter
+     macros on its figures with that box ready. The fix is what the next
+     scan of that barcode finds, before the database, and logs nothing */
   {
-    console.log('\n  fix a scanned product');
+    console.log('\n  is this food accurate');
     const { c, page } = await ctx({ v: 1, seen: true });
-    await page.evaluate(() => fuFoodSheet(fuCleanFood({ id: 'off1', n: 'white rocky road', br: 'fibre boost', bc: '9348876000123', per: { g: 100, p: 33.5, c: 41.7, f: 9.2 }, sv: [{ n: '1 bar · 60 g', m: 0.6 }], src: 'off' }), { meal: 'b', day: fuDay }));
-    await page.waitForTimeout(400);
-    ok('a scanned product offers Fix the macros', await page.locator('#fuFoodFix').count() === 1);
-    await page.click('#fuFoodFix'); await page.waitForTimeout(400);
-    const pre = await page.evaluate(() => ({ p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, w: fuOwnW.value, n: fuOwnN.value, keep: fuOwnSave.getAttribute('aria-checked') }));
-    ok('it opens on that serving\'s figures, kept in your foods', pre.p === '20.1' && pre.c === '25' && pre.f === '5.5' && pre.w === '60' && pre.n === 'white rocky road' && pre.keep === 'true', pre);
+    const bar = () => page.evaluate(() => fuFoodSheet(fuCleanFood({ id: 'off1', n: 'white rocky road', br: 'fibre boost', bc: '9348876000123', per: { g: 100, p: 33.5, c: 41.7, f: 9.2 }, sv: [{ n: '1 bar · 60 g', m: 0.6 }], src: 'off' }), { meal: 'b', day: fuDay }));
+    await bar(); await page.waitForTimeout(400);
+    ok('a scanned product asks Is this food accurate, with No and Yes', await page.evaluate(() => /Is this food accurate\?/.test(fuTrue.textContent) && !!document.querySelector('#fuTrueNo') && fuTrueYes.getAttribute('aria-pressed') === 'false'));
+    await page.click('#fuTrueYes'); await page.waitForTimeout(200);
+    const y = await page.evaluate(() => ({ p: fuTrueYes.getAttribute('aria-pressed'), ok: S.okbc.slice() }));
+    ok('Yes is pressed and remembered for that barcode', y.p === 'true' && y.ok.join() === '9348876000123', y);
+    await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(400);
+    await bar(); await page.waitForTimeout(400);
+    ok('it opens already answered Yes next time', await page.evaluate(() => fuTrueYes.getAttribute('aria-pressed') === 'true'));
+    await page.click('#fuTrueNo'); await page.waitForTimeout(250);
+    const mn = await page.evaluate(() => [...document.querySelectorAll('#fuTrueMenu .fu-popi')].map((x) => x.textContent));
+    ok('No asks what is wrong: macros, name or serving size', mn.join('|') === 'Wrong macros|Wrong name|Wrong serving size', mn);
+    await page.click('#fuTrueMac'); await page.waitForTimeout(450);
+    const pre = await page.evaluate(() => ({ t: document.querySelector('#fuOwn h2').textContent, p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, w: fuOwnW.value, n: fuOwnN.value, at: document.activeElement && document.activeElement.id, go: fuOwnGo.textContent, ok: S.okbc.length, share: fuOwnShare.getAttribute('aria-checked') }));
+    ok('Wrong macros opens Fix this food on that serving, the caret in Protein, Yes taken back', pre.t === 'Fix this food' && pre.p === '20.1' && pre.c === '25' && pre.f === '5.5' && pre.w === '60' && pre.n === 'white rocky road' && pre.at === 'fuOwnp' && pre.go === 'Save fix' && pre.ok === 0 && pre.share === 'true', pre);
     await page.fill('#fuOwnc', '1.4'); await page.dispatchEvent('#fuOwnc', 'input');
-    await page.click('#fuOwnGo'); await page.waitForTimeout(400);
-    const after = await page.evaluate(async () => { const r = await fuLookup('9348876000123'); return { src: r.fd && r.fd.src, c: r.fd && Math.round(r.fd.per.c * 0.6 * 10) / 10, logged: fuDayW(fuDay).e.length }; });
-    ok('the next scan of that barcode finds the fixed figures, and the bar is logged', after.src === 'mine' && after.c === 1.4 && after.logged === 1, after);
-    const none = await page.evaluate(() => { fuFoodSheet(fuCleanFood({ id: 'x1', n: 'Banana', per: { g: 100, p: 1, c: 23, f: 0.3 }, sv: [{ n: '1 g', m: 0.01 }] }), { meal: 'b', day: fuDay }); return new Promise((r) => setTimeout(() => r(document.querySelectorAll('#fuFoodFix').length), 300)); });
-    ok('a food with no barcode has no Fix the macros', none === 0, none);
+    await page.click('#fuOwnGo'); await page.waitForTimeout(500);
+    const back = await page.evaluate(() => ({ page: !!document.querySelector('#fuFoodBody'), name: fuFoodName.textContent, logged: fuDayW(fuDay).e.length }));
+    ok('Save fix goes back to the food\'s page with nothing logged', back.page && back.name === 'white rocky road' && back.logged === 0, back);
+    const after = await page.evaluate(async () => { const r = await fuLookup('9348876000123'); return { src: r.fd && r.fd.src, c: r.fd && Math.round(r.fd.per.c * 0.6 * 10) / 10 }; });
+    ok('the next scan of that barcode finds the fixed figures', after.src === 'mine' && after.c === 1.4, after);
+    await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(400);
+    await bar(); await page.waitForTimeout(400);
+    await page.click('#fuTrueNo'); await page.waitForTimeout(250); await page.click('#fuTrueSv'); await page.waitForTimeout(450);
+    ok('Wrong serving size puts the caret in Serving weight', await page.evaluate(() => document.activeElement && document.activeElement.id === 'fuOwnW'));
+    await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(400);
+    const none = await page.evaluate(() => { fuFoodSheet(fuCleanFood({ id: 'x1', n: 'Banana', per: { g: 100, p: 1, c: 23, f: 0.3 }, sv: [{ n: '1 g', m: 0.01 }] }), { meal: 'b', day: fuDay }); return new Promise((r) => setTimeout(() => r(document.querySelectorAll('#fuTrue').length), 300)); });
+    ok('a food with no barcode does not ask', none === 0, none);
     await c.close();
   }
   /* ── A PANEL'S SERVE IS FILLED FROM ITS OWN COLUMN, and a kJ gap its
