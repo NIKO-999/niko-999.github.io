@@ -25,7 +25,7 @@ const SHOTS = [
   { n: '02-add', a: 'Log food', b: 'in seconds' },
   { n: '03-food', a: 'Weigh it.', b: 'Log it to the gram.' },
   { n: '04-progress', a: 'See where', b: 'your week went' },
-  { n: '05-training', a: 'Connects with', b: 'the Lift app' },
+  { n: '05-training', a: 'Connects with', b: 'the Lift app', link: true },
   { n: '06-calendar', a: 'Build a streak', b: "you won't break" },
   { n: '07-target', a: 'A target', b: 'made for you' }
 ];
@@ -34,8 +34,8 @@ const TAGS = [
   [0, '132 / 164 g protein', false, 178],
   [1, 'Chicken breast · 220 g', true, 400],
   [2, '68 g protein', false, 250],
-  [3, '2,108 kcal a day', true, 420],
-  [4, 'Lift workouts · +188 kcal', false, 330],
+  [3, '2,108 kcal a day', true, 640],
+  [4, 'Lift workouts · +188 kcal', false, 480],
   [5, '28-day streak', true, 380]
 ];
 
@@ -61,7 +61,7 @@ async function raw(b) {
   await p.selectOption('#fuSvs', { label: '1 g' }); await p.fill('#fuQty', '220'); await p.dispatchEvent('#fuQty', 'input'); await shot('03-food');
   for (let i = 0; i < 3 && await p.$('.fu-sheet'); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350); }
   await p.click('.fu-bar [data-v="prog"]'); await shot('04-progress');
-  await p.evaluate(() => { const e = document.querySelector('#fuPT'); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 330); });
+  await p.evaluate(() => { const e = document.querySelector('#fuPT'); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 70); });
   await shot('05-training');
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.click('.fu-bar [data-v="cal"]'); await shot('06-calendar');
@@ -75,10 +75,13 @@ function strip() {
   /* the glowing line behind the phones: one curve across the whole strip */
   let d = '';
   for (let i = 0; i <= N; i++) { const x = i * W, y = 560 + (i % 2 ? -70 : 50); d += (i ? ` S ${x - W / 2} ${y + (i % 2 ? 60 : -60)} ${x} ${y}` : `M 0 ${y}`); }
+  /* the two icons joined: what the Lift screen is about, said before a word is read */
+  const ic = (f) => 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, '..', f)).toString('base64');
+  const link = `<div class="link"><img src="${ic('lift/icon-192.png')}"><span><i></i><i></i><i></i></span><img src="${ic('fuel2/icon-192.png')}"></div>`;
   const slides = SHOTS.map((s, i) => `
     <section style="left:${i * W}px">
       <h1>${s.a}<br><em>${s.b}</em></h1>
-      <div class="phone${s.tilt ? ' tilt' : ''}"><img src="${img(s.n)}"></div>
+      <div class="phone${s.tilt ? ' tilt' : ''}"><img src="${img(s.n)}"></div>${s.link ? link : ''}
     </section>`).join('');
   const tags = TAGS.map(([i, t, f, y]) => `<div class="tag${f ? ' on' : ''}" style="left:${(i + 1) * W}px; top:${y}px"><i></i>${t}</div>`).join('');
   return `<!doctype html><html><head><style>
@@ -93,6 +96,11 @@ function strip() {
   .phone { position: absolute; left: 43px; top: 178px; width: 307px; height: 650px; border-radius: 46px; background: #000; border: 1.5px solid #2c2a33; padding: 9px; box-shadow: 0 0 0 1px #000, 0 30px 80px rgba(0, 0, 0, .7), 0 0 60px rgba(124, 58, 237, .12); overflow: hidden; }
   .phone img { display: block; width: 100%; border-radius: 37px; }
   .phone.tilt { transform: rotate(7deg); top: 186px; }
+  .link { position: absolute; left: 50%; top: 150px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 26px; background: #17131f; border: 1.5px solid #6d3fc4; box-shadow: 0 12px 40px rgba(0, 0, 0, .6), 0 0 40px rgba(168, 85, 247, .25); z-index: 4; }
+  .link img { width: 46px; height: 46px; border-radius: 11px; }
+  .link span { display: flex; gap: 5px; }
+  .link span i { width: 6px; height: 6px; border-radius: 50%; background: #a855f7; }
+  .link span i:nth-child(2) { opacity: .7; } .link span i:nth-child(3) { opacity: .4; }
   svg.glow { position: absolute; left: 0; top: 0; }
   .tag { position: absolute; transform: translate(-50%, -50%) rotate(-3deg); display: flex; align-items: center; gap: 10px; white-space: nowrap; padding: 13px 22px 13px 18px; border-radius: 999px; font-size: 19px; font-weight: 800; letter-spacing: -.4px; color: #fff; background: #17131f; border: 1.5px solid #6d3fc4; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); z-index: 5; }
   .tag i { width: 11px; height: 11px; border-radius: 50%; background: #a855f7; }
