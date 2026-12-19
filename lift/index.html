@@ -12049,7 +12049,12 @@ function frLivePush(force) {
 function frLiveQueue(now) { if (!FRS.on) return; clearTimeout(frLvT); frLvT = setTimeout(frLivePush, now ? 0 : 120); }
 /* TRAINING NOW MEANS THE WORKOUT IS STILL OPEN. A locked phone cannot beat (the page is suspended between sets), so a short expiry made a friend who was still training read as finished a few minutes after they put the phone down. The expiry is now the length of a long session from when it started, and finishing or discarding the workout ends it at once; a phone that never says so is believed for four hours at most. */
 var FR_LIVE_MS = 4 * 3600e3;
-function frLiveUntil() { return act ? Math.max(Date.now() + 90000, act.s + FR_LIVE_MS) : 0; }
+/* AND IT ENDS WHEN THE WORKOUT WOULD HAVE ENDED ITSELF. A forgotten workout finishes 20 minutes after the last set, but only on that phone and only once the app is opened again, so a friend who walked away from it read as training for hours. With a set ticked and the self-finish on, the expiry is that same moment: the last set plus 20 minutes. Every tick moves it on, so a long rest is never cut short. Before the first set, and with the self-finish off, the long expiry stands. */
+function frLiveUntil() {
+  if (!act) return 0;
+  var end = S.af !== false && lfOkCount() > 0 ? lfLastTick() + LF_IDLE_END : act.s + FR_LIVE_MS;
+  return Math.max(Date.now() + 90000, end);
+}
 /* WHILE TRAINING THE PHONE BEATS EVERY 30 SECONDS, and tells the server the
    moment it goes to the background or comes back */
 setInterval(function () { if (act && FRS.on && !document.hidden) { frBeatDue = true; frPush(); frLivePush(true); } }, 30000);

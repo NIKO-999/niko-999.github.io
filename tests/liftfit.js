@@ -1275,6 +1275,40 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.close();
   }
 
+  /* ── TRAINING NOW ENDS WHEN THE WORKOUT WOULD: friends stop seeing you as training 20 minutes after your last ticked set, the moment a forgotten workout finishes itself ── */
+  {
+    const c = await browser.newContext(PHONE);
+    await c.addInitScript(freeze('2026-10-30T18:00:00'));
+    await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo: [] }))}); } catch (e) {}`);
+    await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+    await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__lx={get S(){return S},get act(){return act},lfStart:lfStart,lfSaveAct:lfSaveAct,frLiveBody:frLiveBody,EXERCISES:EXERCISES,lfAddEx:lfAddEx,end:function(){act=null;lfSaveAct();}};' + tx.slice(i); r.fulfill({ status: 200, contentType: 'text/html', body: tx }); });
+    await page.goto(`${BASE}/lift/`); await page.waitForTimeout(900);
+    const r = await page.evaluate(() => {
+      const T = window.__lx, M = 60000, o = {};
+      T.lfStart(null); T.lfAddEx(T.EXERCISES[0].id);
+      T.act.s = Date.now() - 30 * M; T.lfSaveAct();
+      o.noSet = T.frLiveBody().lx - T.act.s;
+      T.act.x[0].sets[0].w = 60; T.act.x[0].sets[0].r = 8; T.act.x[0].sets[0].ok = 1; T.lfSaveAct();
+      T.act.la = Date.now() - 5 * M;
+      o.after5 = T.frLiveBody().lx - Date.now();
+      T.act.la = Date.now() - 25 * M;
+      o.after25 = T.frLiveBody().lx - Date.now();
+      T.act.la = Date.now() - 5 * M; T.S.af = false;
+      o.afOff = T.frLiveBody().lx - T.act.s;
+      delete T.S.af; T.end();
+      o.done = T.frLiveBody().lx;
+      return o;
+    });
+    const M = 60000;
+    ok('before the first set the long expiry stands', r.noSet === 4 * 3600e3, r);
+    ok('with a set ticked 5 minutes ago a friend sees you training for 15 more minutes, the moment the workout would finish itself', r.after5 === 15 * M, r);
+    ok('25 minutes after the last set the expiry is only the next beat, so a phone left in a pocket stops reading as training', r.after25 === 90000, r);
+    ok('with the self-finish turned off the long expiry stands', r.afOff === 4 * 3600e3, r);
+    ok('and with no workout there is no expiry', r.done === 0, r);
+    await c.close();
+  }
+
   /* CHRISTMAS LIGHTS: the first to the twenty-fifth of December only, ambient and slow. It is the phone's own date that decides, so it ends by itself. */
   {
     const probe = (page) => page.evaluate(() => {
