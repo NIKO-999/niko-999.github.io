@@ -88,8 +88,8 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     /// of a web view, so a code had to be square on and inside the box; the
     /// system's (VisionKit, iOS 16 on an A12 or later) reads it at an angle,
     /// up close or across a bench, the way other food trackers do. It answers
-    /// { code } for a barcode, { typed: true } when you would rather type the
-    /// number, { cancelled: true } for Cancel, and rejects when the phone has
+    /// { code } for a barcode or a number typed at the foot, { cancelled: true }
+    /// for Back, and rejects when the phone has
     /// no such scanner, which sends the page back to its own.
     @objc func scanBarcode(_ call: CAPPluginCall) {
         #if canImport(VisionKit)
@@ -101,7 +101,7 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
                           let top = self.bridge?.viewController else { call.reject("unavailable"); return }
                     let host = FuelScanHost(call: call) { [weak self] in self?.scanHost = nil }
                     self.scanHost = host
-                    top.present(host.nav, animated: true) { host.start() }
+                    top.present(host.vc, animated: true) { host.start() }
                 }
             }
             return
@@ -120,65 +120,67 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
-/// Four corners of a barcode-shaped box and a thin line across its middle,
-/// drawn over the camera. It takes no touches, so a tap on a code still
-/// reaches the scanner.
+/// THE OLD SCAN SCREEN, DRAWN NATIVELY. The page's own scanner had a dark
+/// bar with a round back button and the title over the camera, four white
+/// corners with a blue glow in the middle, and the number field in a bar at
+/// the foot. The phone's scanner now runs inside that same frame, so it
+/// looks the way it always did and reads the way iOS's own does.
+private enum FuelScanLook {
+    static let bar = UIColor(red: 28/255, green: 31/255, blue: 41/255, alpha: 1)
+    static let foot = UIColor(red: 21/255, green: 24/255, blue: 36/255, alpha: 1)
+    static let fieldBg = UIColor(red: 37/255, green: 40/255, blue: 51/255, alpha: 1)
+    static let fieldRim = UIColor(red: 80/255, green: 83/255, blue: 92/255, alpha: 1)
+    static let btnBg = UIColor(red: 25/255, green: 28/255, blue: 34/255, alpha: 1)
+    static let btnRim = UIColor(red: 46/255, green: 50/255, blue: 63/255, alpha: 1)
+    static let glow = UIColor(red: 0.36, green: 0.55, blue: 1, alpha: 1)
+}
+
+/// Four white corners of a square with a blue glow, over the camera. It
+/// takes no touches, so a tap on a code still reaches the scanner.
 final class FuelScanGuide: UIView {
+    private let corners = CAShapeLayer()
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         isUserInteractionEnabled = false
         backgroundColor = .clear
-        contentMode = .redraw
+        corners.fillColor = UIColor.clear.cgColor
+        corners.strokeColor = UIColor.white.cgColor
+        corners.lineWidth = 3
+        corners.lineCap = .square
+        corners.shadowColor = FuelScanLook.glow.cgColor
+        corners.shadowOpacity = 1
+        corners.shadowRadius = 6
+        corners.shadowOffset = .zero
+        layer.addSublayer(corners)
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    override func draw(_ rect: CGRect) {
-        let w = min(bounds.width * 0.78, 320), h = w * 0.5
-        let box = CGRect(x: (bounds.width - w) / 2, y: (bounds.height - h) / 2 - 20, width: w, height: h)
-        let len: CGFloat = 30, r: CGFloat = 14
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        corners.frame = bounds
+        let w = min(bounds.width * 0.46, 220)
+        let box = CGRect(x: (bounds.width - w) / 2, y: (bounds.height - w) / 2, width: w, height: w)
+        let len: CGFloat = 28
         let p = UIBezierPath()
-        // top left
-        p.move(to: CGPoint(x: box.minX, y: box.minY + len))
-        p.addLine(to: CGPoint(x: box.minX, y: box.minY + r))
-        p.addQuadCurve(to: CGPoint(x: box.minX + r, y: box.minY), controlPoint: CGPoint(x: box.minX, y: box.minY))
-        p.addLine(to: CGPoint(x: box.minX + len, y: box.minY))
-        // top right
-        p.move(to: CGPoint(x: box.maxX - len, y: box.minY))
-        p.addLine(to: CGPoint(x: box.maxX - r, y: box.minY))
-        p.addQuadCurve(to: CGPoint(x: box.maxX, y: box.minY + r), controlPoint: CGPoint(x: box.maxX, y: box.minY))
-        p.addLine(to: CGPoint(x: box.maxX, y: box.minY + len))
-        // bottom right
-        p.move(to: CGPoint(x: box.maxX, y: box.maxY - len))
-        p.addLine(to: CGPoint(x: box.maxX, y: box.maxY - r))
-        p.addQuadCurve(to: CGPoint(x: box.maxX - r, y: box.maxY), controlPoint: CGPoint(x: box.maxX, y: box.maxY))
-        p.addLine(to: CGPoint(x: box.maxX - len, y: box.maxY))
-        // bottom left
-        p.move(to: CGPoint(x: box.minX + len, y: box.maxY))
-        p.addLine(to: CGPoint(x: box.minX + r, y: box.maxY))
-        p.addQuadCurve(to: CGPoint(x: box.minX, y: box.maxY - r), controlPoint: CGPoint(x: box.minX, y: box.maxY))
-        p.addLine(to: CGPoint(x: box.minX, y: box.maxY - len))
-        p.lineWidth = 4
-        p.lineCapStyle = .round
-        UIColor.white.withAlphaComponent(0.9).setStroke()
-        p.stroke()
-        // the line a barcode lies along
-        let line = UIBezierPath()
-        line.move(to: CGPoint(x: box.minX + 18, y: box.midY))
-        line.addLine(to: CGPoint(x: box.maxX - 18, y: box.midY))
-        line.lineWidth = 2
-        line.lineCapStyle = .round
-        UIColor(red: 0.56, green: 0.78, blue: 0.94, alpha: 0.9).setStroke()
-        line.stroke()
+        p.move(to: CGPoint(x: box.minX, y: box.minY + len)); p.addLine(to: CGPoint(x: box.minX, y: box.minY)); p.addLine(to: CGPoint(x: box.minX + len, y: box.minY))
+        p.move(to: CGPoint(x: box.maxX - len, y: box.minY)); p.addLine(to: CGPoint(x: box.maxX, y: box.minY)); p.addLine(to: CGPoint(x: box.maxX, y: box.minY + len))
+        p.move(to: CGPoint(x: box.maxX, y: box.maxY - len)); p.addLine(to: CGPoint(x: box.maxX, y: box.maxY)); p.addLine(to: CGPoint(x: box.maxX - len, y: box.maxY))
+        p.move(to: CGPoint(x: box.minX + len, y: box.maxY)); p.addLine(to: CGPoint(x: box.minX, y: box.maxY)); p.addLine(to: CGPoint(x: box.minX, y: box.maxY - len))
+        corners.path = p.cgPath
     }
 }
 
 #if canImport(VisionKit)
-/// One scan: a full-screen scanner with Cancel and Type the number, answered
-/// once, by the first barcode it is sure of.
+/// One scan: the old screen's two bars with the phone's scanner between them,
+/// answered once, by the first barcode it is sure of or a number typed in
+/// the field at the foot.
 @available(iOS 16.0, *)
-final class FuelScanHost: NSObject, DataScannerViewControllerDelegate {
-    let nav: UINavigationController
+final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFieldDelegate {
+    let vc = UIViewController()
     private let scanner: DataScannerViewController
+    private let field = UITextField()
+    private let note = UILabel()
     private var call: CAPPluginCall?
     private let gone: () -> Void
 
@@ -192,19 +194,132 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate {
             recognizesMultipleItems: false,
             isHighFrameRateTrackingEnabled: true,
             isPinchToZoomEnabled: true,
-            isGuidanceEnabled: true,
+            isGuidanceEnabled: false,
             isHighlightingEnabled: true)
-        nav = UINavigationController(rootViewController: scanner)
         super.init()
-        nav.modalPresentationStyle = .fullScreen
+        vc.modalPresentationStyle = .fullScreen
         // a fade rather than a slide up, so the page's own scan screen behind
         // it is never seen on its own for the length of the animation
-        nav.modalTransitionStyle = .crossDissolve
-        nav.overrideUserInterfaceStyle = .dark
+        vc.modalTransitionStyle = .crossDissolve
+        vc.overrideUserInterfaceStyle = .dark
         scanner.delegate = self
-        scanner.title = "Scan a barcode"
-        scanner.navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancel))
-        scanner.navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Type number", style: .plain, target: self, action: #selector(typed))
+        build()
+    }
+
+    private func build() {
+        let v = vc.view!
+        v.backgroundColor = .black
+
+        // the camera, between the two bars
+        vc.addChild(scanner)
+        let cam = scanner.view!
+        cam.translatesAutoresizingMaskIntoConstraints = false
+        v.addSubview(cam)
+        scanner.didMove(toParent: vc)
+
+        // the top bar: a round back button and the title
+        let top = UIView()
+        top.backgroundColor = FuelScanLook.bar
+        top.translatesAutoresizingMaskIntoConstraints = false
+        v.addSubview(top)
+
+        let back = UIButton(type: .system)
+        back.translatesAutoresizingMaskIntoConstraints = false
+        back.setImage(UIImage(systemName: "arrow.left", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal)
+        back.tintColor = .white
+        back.backgroundColor = FuelScanLook.btnBg
+        back.layer.cornerRadius = 22
+        back.layer.borderWidth = 1
+        back.layer.borderColor = FuelScanLook.btnRim.cgColor
+        back.accessibilityLabel = "Back"
+        back.addTarget(self, action: #selector(cancel), for: .touchUpInside)
+        top.addSubview(back)
+
+        let title = UILabel()
+        title.translatesAutoresizingMaskIntoConstraints = false
+        title.text = "Scan a Barcode"
+        title.textColor = .white
+        title.font = .systemFont(ofSize: 17, weight: .semibold)
+        title.accessibilityTraits = .header
+        top.addSubview(title)
+
+        // the foot bar: the number field
+        let foot = UIView()
+        foot.backgroundColor = FuelScanLook.foot
+        foot.translatesAutoresizingMaskIntoConstraints = false
+        v.addSubview(foot)
+
+        field.translatesAutoresizingMaskIntoConstraints = false
+        field.delegate = self
+        field.keyboardType = .numberPad
+        field.keyboardAppearance = .dark
+        field.textColor = .white
+        field.font = .systemFont(ofSize: 17)
+        field.tintColor = .white
+        field.backgroundColor = FuelScanLook.fieldBg
+        field.layer.cornerRadius = 10
+        field.layer.borderWidth = 1
+        field.layer.borderColor = FuelScanLook.fieldRim.cgColor
+        field.attributedPlaceholder = NSAttributedString(string: "Manually enter barcode", attributes: [.foregroundColor: UIColor.white.withAlphaComponent(0.5)])
+        field.accessibilityLabel = "Barcode number"
+        let pad = UIView(frame: CGRect(x: 0, y: 0, width: 14, height: 10))
+        field.leftView = pad
+        field.leftViewMode = .always
+        field.addTarget(self, action: #selector(edited), for: .editingChanged)
+        // the number pad has no return key, so Look up rides above it
+        let bar = UIToolbar(frame: CGRect(x: 0, y: 0, width: 320, height: 44))
+        bar.barStyle = .black
+        bar.items = [UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil),
+                     UIBarButtonItem(title: "Look up", style: .done, target: self, action: #selector(lookUp))]
+        field.inputAccessoryView = bar
+        foot.addSubview(field)
+
+        // a refused number says so just above the foot
+        note.translatesAutoresizingMaskIntoConstraints = false
+        note.textColor = .white
+        note.font = .systemFont(ofSize: 14, weight: .semibold)
+        note.textAlignment = .center
+        note.numberOfLines = 0
+        note.layer.shadowColor = UIColor.black.cgColor
+        note.layer.shadowOpacity = 0.7
+        note.layer.shadowRadius = 6
+        note.layer.shadowOffset = CGSize(width: 0, height: 1)
+        v.addSubview(note)
+
+        let safe = v.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            top.topAnchor.constraint(equalTo: v.topAnchor),
+            top.leadingAnchor.constraint(equalTo: v.leadingAnchor),
+            top.trailingAnchor.constraint(equalTo: v.trailingAnchor),
+            top.bottomAnchor.constraint(equalTo: safe.topAnchor, constant: 62),
+
+            back.leadingAnchor.constraint(equalTo: top.leadingAnchor, constant: 18),
+            back.bottomAnchor.constraint(equalTo: top.bottomAnchor, constant: -9),
+            back.widthAnchor.constraint(equalToConstant: 44),
+            back.heightAnchor.constraint(equalToConstant: 44),
+            title.centerXAnchor.constraint(equalTo: top.centerXAnchor),
+            title.centerYAnchor.constraint(equalTo: back.centerYAnchor),
+            title.leadingAnchor.constraint(greaterThanOrEqualTo: back.trailingAnchor, constant: 8),
+
+            foot.leadingAnchor.constraint(equalTo: v.leadingAnchor),
+            foot.trailingAnchor.constraint(equalTo: v.trailingAnchor),
+            foot.bottomAnchor.constraint(equalTo: v.bottomAnchor),
+            field.topAnchor.constraint(equalTo: foot.topAnchor, constant: 10),
+            field.leadingAnchor.constraint(equalTo: foot.leadingAnchor, constant: 15),
+            field.trailingAnchor.constraint(equalTo: foot.trailingAnchor, constant: -15),
+            field.heightAnchor.constraint(equalToConstant: 46),
+            // rides up with the keyboard, and sits on the safe area without it
+            field.bottomAnchor.constraint(equalTo: v.keyboardLayoutGuide.topAnchor, constant: -12),
+
+            cam.topAnchor.constraint(equalTo: top.bottomAnchor),
+            cam.leadingAnchor.constraint(equalTo: v.leadingAnchor),
+            cam.trailingAnchor.constraint(equalTo: v.trailingAnchor),
+            cam.bottomAnchor.constraint(equalTo: foot.topAnchor),
+
+            note.leadingAnchor.constraint(equalTo: v.leadingAnchor, constant: 16),
+            note.trailingAnchor.constraint(equalTo: v.trailingAnchor, constant: -16),
+            note.bottomAnchor.constraint(equalTo: foot.topAnchor, constant: -16)
+        ])
     }
 
     func start() {
@@ -220,12 +335,32 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate {
         guard let c = call else { return }
         call = nil
         scanner.stopScanning()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        nav.dismiss(animated: true) { c.resolve(answer); self.gone() }
+        field.resignFirstResponder()
+        if answer["code"] != nil { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+        vc.dismiss(animated: true) { c.resolve(answer); self.gone() }
     }
 
     @objc private func cancel() { finish(["cancelled": true]) }
-    @objc private func typed() { finish(["typed": true]) }
+    @objc private func edited() { note.text = nil }
+
+    /// The page's own field took 8, 12 or 13 digits with a good check digit,
+    /// and so does this one.
+    @objc private func lookUp() {
+        let d = (field.text ?? "").filter { $0.isNumber }
+        if [8, 12, 13].contains(d.count), FuelScanHost.checks(d.count == 12 ? "0" + d : d) {
+            finish(["code": d])
+        } else {
+            note.text = "That is not a full barcode number"
+        }
+    }
+
+    private static func checks(_ code: String) -> Bool {
+        let n = code.compactMap { $0.wholeNumberValue }
+        guard n.count == code.count, let last = n.last else { return false }
+        var sum = 0
+        for (i, x) in n.dropLast().reversed().enumerated() { sum += x * (i % 2 == 0 ? 3 : 1) }
+        return (10 - sum % 10) % 10 == last
+    }
 
     private func take(_ items: [RecognizedItem]) {
         for item in items {
@@ -239,7 +374,7 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate {
     func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) { take(addedItems) }
     func dataScanner(_ dataScanner: DataScannerViewController, didTapOn item: RecognizedItem) { take([item]) }
     func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
-        if let c = call { call = nil; nav.dismiss(animated: true) { c.reject("unavailable"); self.gone() } }
+        if let c = call { call = nil; vc.dismiss(animated: true) { c.reject("unavailable"); self.gone() } }
     }
 }
 #endif
