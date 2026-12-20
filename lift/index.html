@@ -1037,6 +1037,8 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-fz-use { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; color: #9fd8ff; }
 .lf-fz-use .lf-fzi { width: 18px; height: 18px; }
 .lf-fz-use small { color: var(--dim); font-weight: 500; font-size: 13px; }
+.lf-fz-why { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; min-height: 44px; color: var(--dim); font-size: 13px; }
+.lf-fz-why .lf-fzi { width: 16px; height: 16px; opacity: .7; }
 .lf-fz-cy { margin-top: 8px; }
 .lf-gq { position: fixed; inset: 0; z-index: 97; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.32); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: lf-gq-in .25s ease both; }
 .lf-gq.is-out { opacity: 0; transition: opacity .2s ease; }
@@ -5127,10 +5129,35 @@ function lfFzCheck() {
   }, 700);
 }
 /* A WEEK A FREEZE CAN COVER: this week or last week, not frozen already, short of the goal, with one ready. Any day in it can take it, the days still to come this week included, so a week away can be frozen before it is missed. The freeze sheet offers the same weeks, so the two never disagree. */
+/* HOW FAR BACK A FREEZE REACHES: this week and the three before it, so a week away that was only noticed a fortnight later can still be covered. One number, read by the day sheet, the freezes sheet and the reason line, so the three cannot disagree. */
+var LF_FZ_BACK = 3;
 function lfFzCan(k) {
   var m = monday(parseYmd(k)), m0 = monday(today());
-  if (!(S.goal > 0) || lfFzWk(m) || m > m0 || m < addDays(m0, -7) || lfFzAvail() < 1) return false;
+  if (!(S.goal > 0) || lfFzWk(m) || m > m0 || m < addDays(m0, -7 * LF_FZ_BACK) || lfFzAvail() < 1) return false;
   return wkDays(m) < S.goal;
+}
+/* WHY A DAY CANNOT TAKE A FREEZE, said on the day itself: a day that offers nothing reads as a day that cannot be pressed. '' when it can. */
+function lfFzWhy(k) {
+  if (lfFzCan(k)) return '';
+  var m = monday(parseYmd(k)), m0 = monday(today());
+  if (!(S.goal > 0)) return 'Set a weekly goal to use streak freezes';
+  if (lfFzWk(m)) return '';
+  if (m > m0 || m < addDays(m0, -7 * LF_FZ_BACK)) return 'Only this week and the 3 weeks before it can be frozen';
+  if (wkDays(m) >= S.goal) return 'This week already meets your goal';
+  return 'No freezes ready';
+}
+/* TAKING ONE BACK: a frozen week this week or last can be unfrozen from any of its days, and the freeze is ready again, because what is ready is worked out from what is stored */
+function lfFzBack(k) {
+  var m = monday(parseYmd(k)), m0 = monday(today()), a = ymd(m), b = ymd(addDays(m, 6));
+  if (m > m0 || m < addDays(m0, -7 * LF_FZ_BACK) || !lfFzWk(m)) return false;
+  return (S.fz || []).some(function (x) { return x >= a && x <= b; });
+}
+function lfFzUndo(k) {
+  if (!lfFzBack(k)) return;
+  var m = monday(parseYmd(k)), a = ymd(m), b = ymd(addDays(m, 6)), was = (S.fz || []).slice();
+  S.fz = was.filter(function (x) { return x < a || x > b; }); if (!S.fz.length) delete S.fz;
+  S.fzAv = lfFzAvail(); lfSave(); lfRender();
+  lfToast('Week unfrozen', function () { S.fz = was; S.fzAv = lfFzAvail(); lfSave(); lfRender(); });
 }
 /* the day it is stored under is never one still ahead, so the month it is charged to is the month it was taken in */
 function lfFzUse(k) {
@@ -5166,13 +5193,13 @@ function lfFreezeSheet() {
     FZ_MILES.forEach(function (x) { var c = el('<em>' + x[0] + ' w <b>+' + x[1] + '</b></em>'); if (best >= x[0]) c.classList.add('is-on'); $('.lf-sf-ms', fz).appendChild(c); });
     /* the weeks that can still be covered: this week and last, short of the goal, and any already frozen shown as such */
     var pk = $('.lf-sf-pk', fz), cand = [], m0 = monday(today());
-    if (goal) [m0, addDays(m0, -7)].forEach(function (m) { if (lfFzWk(m) || wkDays(m) < goal) cand.push(m); });
+    if (goal) for (var bw = 0; bw <= LF_FZ_BACK; bw++) (function (m) { if (lfFzWk(m) || wkDays(m) < goal) cand.push(m); })(addDays(m0, -7 * bw));
     if (cand.length) {
       pk.appendChild(el('<span class="lf-flab" style="margin-top:0">Freeze a week</span>'));
       var gr = el('<div class="lf-sf-wks"></div>');
       cand.forEach(function (m) {
         var e2 = addDays(m, 6), bt = el('<button type="button" class="lf-sf-w"><i></i><b></b><span></span></button>');
-        $('i', bt).innerHTML = lfFzI(); $('b', bt).textContent = m.getTime() === m0.getTime() ? 'This week' : 'Last week';
+        $('i', bt).innerHTML = lfFzI(); var ago = Math.round((m0 - m) / 6048e5); $('b', bt).textContent = ago === 0 ? 'This week' : ago === 1 ? 'Last week' : ago + ' weeks ago';
         $('span', bt).textContent = lfFzWk(m) ? 'Frozen' : m.getDate() + ' ' + MON[m.getMonth()].slice(0, 3) + ' \u2013 ' + e2.getDate() + ' ' + MON[e2.getMonth()].slice(0, 3);
         if (lfFzWk(m)) { bt.classList.add('is-fz'); bt.disabled = true; } else { bt.disabled = av < 1; bt.addEventListener('click', function () { if (sh) sh.close(); lfFzUse(ymd(m)); }); }
         gr.appendChild(bt);
@@ -10791,7 +10818,7 @@ function lfRenderCal() {
       else if (lfFz(k)) { cell.classList.add('is-fz'); $('.lf-dots', cell).innerHTML = lfFzI(); }
       else if (S.rd[k]) { cell.classList.add('is-rest'); $('.lf-dots', cell).innerHTML = '<span class="lf-cb is-rest" aria-hidden="true"><b></b></span>'; }
       if (k === tk) cell.classList.add('is-now');
-      if (k > tk) { cell.classList.add('is-ahead'); cell.disabled = !lfFzCan(k); }
+      if (k > tk) { cell.classList.add('is-ahead'); cell.disabled = !(lfFzCan(k) || lfFzBack(k) || (S.goal > 0 && monday(day) <= monday(today()))); }
       cell.setAttribute('aria-label', fmtDay(k) + (ws.length ? ', ' + ws.map(function (w) { return w.n; }).join(', ') : lfFz(k) ? ', streak freeze' : S.rd[k] ? ', rest day taken' : ', nothing logged'));
       cell.addEventListener('click', (function (k) { return function () { lfDaySheet(k); }; })(k));
       if (lfCyOn()) lfCyMark(cell, k);
@@ -10928,7 +10955,8 @@ function lfWoRow(w) {
 function lfDaySheet(k) {
   var ws = woOn(k), can = lfFzCan(k);
   if (lfCyOn() && !ws.length && lfCyInfo(k) && !can) return lfCyGo(k, 1);
-  if (ws.length === 1) return lfWoSheet(ws[0], true);
+  /* ONE WORKOUT OPENS IT, unless the week can still be frozen or unfrozen: then the day is a list with the freeze under it, or pressing a trained day would never reach one */
+  if (ws.length === 1 && !can && !lfFzBack(k)) return lfWoSheet(ws[0], true);
   var b = el('<div class="lf-list"></div>');
   var dl = lfDlLine(k);
   if (dl) { var dp = el('<p class="lf-lab lf-dl-line" style="margin:0 0 8px"></p>'); dp.textContent = dl; b.appendChild(dp); }
@@ -10942,6 +10970,13 @@ function lfDaySheet(k) {
     fb.addEventListener('click', function () { if (sh) sh.close(); lfFzUse(k); });
     b.appendChild(fb);
     if (lfCyOn() && lfCyInfo(k)) { var cy = el('<button type="button" class="lf-btn is-full lf-fz-cy">Cycle for this day</button>'); cy.addEventListener('click', function () { if (sh) sh.close(true); lfCyGo(k, 1); }); b.appendChild(cy); }
+  } else if (lfFzBack(k)) {
+    var ub = el('<button type="button" class="lf-btn is-full lf-fz-use" id="lfFzUndo">' + lfFzI() + '<span>Unfreeze this week</span></button>');
+    ub.addEventListener('click', function () { if (sh) sh.close(); lfFzUndo(k); });
+    b.appendChild(ub);
+  } else {
+    var why = lfFzWhy(k);
+    if (why && S.goal > 0) { var wp = el('<p class="lf-fz-why" id="lfFzWhy">' + lfFzI() + '<span></span></p>'); $('span', wp).textContent = why; b.appendChild(wp); }
   }
   sh = lfSheet({ title: fmtDay(k), body: b, key: 'day' });
 }

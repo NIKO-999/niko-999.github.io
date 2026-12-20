@@ -192,9 +192,14 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     };
     const day = async (pg, lab) => { await pg.locator('button[aria-label*="' + lab + '"]').first().click(); await pg.waitForTimeout(600); const b = await pg.$('#lfFzDay'); const t = b ? (await b.textContent()).trim() : ''; await pg.keyboard.press('Escape'); await pg.waitForTimeout(400); return t; };
     const a1 = await openF(), ap = a1.page;
-    /* 17 Dec is a Thursday: this week is 14-20 Dec, last week 7-13 Dec, and 1 Dec is two weeks back */
+    /* 17 Dec is a Thursday: this week is 14-20 Dec, last week 7-13 Dec, 1 Dec is two weeks back, 24 Nov three, and 17 Nov four, past the reach */
     const t15 = await day(ap, ' 15 Dec'), t16 = await day(ap, ' 16 Dec'), t19 = await day(ap, ' 19 Dec'), t10 = await day(ap, ' 10 Dec'), t01 = await day(ap, ' 1 Dec');
-    ok('a day this week, including one still to come, and a day last week offer Freeze this week; a trained day and a day two weeks back do not', /Freeze this week/.test(t15) && /1 ready/.test(t15) && /Freeze this week/.test(t19) && /Freeze this week/.test(t10) && t16 === '' && t01 === '', [t15, t16, t19, t10, t01]);
+    await ap.click('.lf-calnav button[aria-label="Earlier"]'); await ap.waitForTimeout(700);
+    const t24 = await day(ap, ' 24 Nov'), t17n = await day(ap, ' 17 Nov');
+    ok('a day this week, including one still to come and one already trained, and a day up to three weeks back offer Freeze this week; a day four weeks back does not', /Freeze this week/.test(t15) && /1 ready/.test(t15) && /Freeze this week/.test(t19) && /Freeze this week/.test(t10) && /Freeze this week/.test(t16) && /Freeze this week/.test(t01) && /Freeze this week/.test(t24) && t17n === '', [t15, t16, t19, t10, t01, t24, t17n]);
+    const why01 = await (async () => { await ap.locator('button[aria-label*=" 17 Nov"]').first().click(); await ap.waitForTimeout(600); const w = await ap.$('#lfFzWhy'); const r = w ? (await w.textContent()).trim() : ''; await ap.keyboard.press('Escape'); await ap.waitForTimeout(400); return r; })();
+    ok('a day that cannot take a freeze says why on the day itself', /3 weeks before it/.test(why01), why01);
+    await ap.click('.lf-calnav button[aria-label="Later"]'); await ap.waitForTimeout(700);
     await ap.locator('button[aria-label*=" 19 Dec"]').first().click(); await ap.waitForTimeout(600);
     await ap.click('#lfFzDay'); await ap.waitForTimeout(800);
     const st1 = await ap.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).fz);
@@ -203,12 +208,17 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const hit = await ap.evaluate(() => { const r = document.querySelector('#lfPgr'); return r ? r.getAttribute('aria-label') : document.querySelector('.lf-sk-h b').textContent; });
     ok('the frozen week counts as meeting the goal, so the streak holds', await ap.evaluate(() => +document.querySelector('.lf-sk-h b').textContent) >= 1, hit);
     ok('with none left a day last week no longer offers one', (await day(ap, ' 10 Dec')) === '');
+    await ap.locator('button[aria-label*=" 15 Dec"]').first().click(); await ap.waitForTimeout(600);
+    const hasUndo = !!(await ap.$('#lfFzUndo'));
+    if (hasUndo) { await ap.click('#lfFzUndo'); await ap.waitForTimeout(800); }
+    const afterUndo = await ap.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).fz || null);
+    ok('a frozen week can be unfrozen from one of its days, and the freeze is ready again', hasUndo && afterUndo === null && /Freeze this week/.test(await day(ap, ' 15 Dec')), [hasUndo, afterUndo]);
     await a1.c.close();
     const a2 = await openF({ wo: wo.concat(['2026-12-09', '2026-12-10'].map((d, i) => ({ id: 'v' + i, d, n: 'Pull', x: [{ id: 'row', sets: [{ w: 50, r: 8 }] }], s: 0, e: 0 }))) });
     ok('a week that already met its goal offers no freeze', (await day(a2.page, ' 12 Dec')) === '' && /Freeze this week/.test(await day(a2.page, ' 15 Dec')));
     await a2.page.click('.lf-calz'); await a2.page.waitForTimeout(800);
     const wk = await a2.page.evaluate(() => [...document.querySelectorAll('.lf-sf-w')].map((b) => b.querySelector('b').textContent + ':' + (b.disabled ? 'x' : 'ok')));
-    ok('the freezes sheet offers weeks, not days: only this week here, since last week met its goal', JSON.stringify(wk) === '["This week:ok"]' && await a2.page.locator('.lf-sf-d').count() === 0, wk);
+    ok('the freezes sheet offers weeks, not days, reaching three back: last week met its goal so it is left out', JSON.stringify(wk) === '["This week:ok","2 weeks ago:ok","3 weeks ago:ok"]' && await a2.page.locator('.lf-sf-d').count() === 0, wk);
     await a2.c.close();
   }
   /* ── PASTE A WORKOUT FOR TODAY: a session not in the program, read from pasted text, is today's workout all day, starts with its sets, and leaves the program where it was ── */
