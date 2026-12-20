@@ -1034,6 +1034,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('.fu-bar [data-v="prog"]'); await settle(page);
     const prT = { card: await page.locator('#fuPT').count(), s: await txt(page, '#fuPT .fu-trf'), dot: await page.locator('#fuPE .fu-cols i.is-tr').count(), key: await page.locator('#fuPE .fu-trkey').count() };
     ok('Progress has a Training card and the trained day marked on Energy', prT.card === 1 && /1\s*sessions?/.test(prT.s) && /60\s*minutes/.test(prT.s) && prT.dot === 1 && prT.key === 1, prT);
+    const miss = await page.evaluate(() => ['#fuPE .fu-cols > i.is-none', '#fuPM .fu-stk > i.is-none'].map((q) => { const x = document.querySelector(q); if (!x) return null; const r = x.getBoundingClientRect(), bg = getComputedStyle(x).backgroundColor; return { h: Math.round(r.height), w: Math.round(r.width), bg }; }));
+    ok('a missed day is the same bar, thin and grey, on Energy and on Macros', miss.every((m) => m && m.h === 4 && m.w > 6 && m.bg !== 'rgba(0, 0, 0, 0)'), miss);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('the base is worked out from Lift\'s bodyweight: 10 × 80 + 6.25 × 180 − 150 + 5 = 1,780 × 1.375', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,448');
     ok('the extra goes to carbs: 200 kcal is 50 g on top of 299', /\/ 349 g/.test(await txt(page, '#fuMac [data-m="c"] .fu-mv')), await txt(page, '#fuMac [data-m="c"] .fu-mv'));
