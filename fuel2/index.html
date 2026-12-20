@@ -4260,7 +4260,7 @@ function fuOwnSheet(meal, k, bc, o) {
     ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, b).value = r[x] === null || r[x] === undefined ? '' : String(r1(r[x])); });
     if (r.w > 0) $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(r.w / OZ * 100) / 100 : r.w);
     if (r.n) $('#fuOwnN', b).value = r.n;
-    if (r.br) brand = r.br;
+    if (r.br) setBr(r.br);
     keep = true; paint();
     var st = fuPhotoSaid(r); if (st) { said.textContent = st; fuDrawer(said, true, true); }
     var nm = $('#fuOwnN', b); nm.focus(); try { nm.setSelectionRange(nm.value.length, nm.value.length); } catch (e) {}
@@ -4272,7 +4272,13 @@ function fuOwnSheet(meal, k, bc, o) {
   b.appendChild(calc);
   var split = el('<div class="fu-split" aria-hidden="true"><i style="background:var(--mp)"></i><i style="background:var(--mc)"></i><i style="background:var(--mf)"></i></div>');
   b.appendChild(split);
-  var mac = el('<div class="fu-list fu-frows"><div class="fu-frow"><label for="fuOwnN">Name</label><input class="fu-fv fu-fvn" id="fuOwnN" type="text" autocomplete="off" maxlength="80"></div></div>');
+  var mac = el('<div class="fu-list fu-frows"><div class="fu-frow"><label for="fuOwnN">Name</label><input class="fu-fv fu-fvn" id="fuOwnN" type="text" autocomplete="off" maxlength="80"></div><div class="fu-frow"><label for="fuOwnBr">Brand</label><input class="fu-fv fu-fvn" id="fuOwnBr" type="text" autocomplete="off" maxlength="40" placeholder="Optional"></div></div>');
+  /* THE BRAND IS ITS OWN BOX, so a food reads as it does everywhere else
+     in Fuel: what it is in the name, who makes it in the small line under
+     it. A screenshot or a fix fills it; you can always change it */
+  var brIn = $('#fuOwnBr', mac); brIn.value = brand;
+  brIn.addEventListener('input', function () { brand = brIn.value.trim(); });
+  function setBr(t) { brand = String(t || '').trim().slice(0, 40); brIn.value = brand; }
   [['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
     mac.appendChild(el('<div class="fu-frow"><label for="fuOwn' + m[0] + '"><i class="fu-dot" style="width:9px;height:9px;background:var(--' + m[2] + ')"></i>' + m[1] + '</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwn' + m[0] + '" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub">g</span></span></div>'));
   });
@@ -4288,9 +4294,25 @@ function fuOwnSheet(meal, k, bc, o) {
   if (o.seed) { keep = false; share = true; $('#fuOwnSave', card).closest('.fu-frow').hidden = true; }
   if (o.fix) { keep = true; $('#fuOwnSave', card).closest('.fu-frow').hidden = true; }
   if (o.seed) b.appendChild(el('<p class="fu-sub" id="fuOwnSeedSaid" style="margin-top:6px">Barcode ' + esc(bc) + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it, and nothing is added to your day.</p>'));
-  if (bc && !o.seed) {
+  function shareRow() {
     card.appendChild(el('<div class="fu-frow"><span>Add to Fuel\'s database</span><button type="button" class="fu-sw" role="switch" id="fuOwnShare" aria-label="Add to Fuel\'s database"></button></div>'));
     b.appendChild(el('<p class="fu-sub" id="fuOwnShareSaid" style="margin-top:6px"></p>'));
+    $('#fuOwnShare', b).addEventListener('click', function () { share = !share; paint(); });
+  }
+  if (bc && !o.seed) shareRow();
+  /* NO BARCODE, NO DATABASE: a product is found by its barcode, so one
+     typed in or read from a screenshot without a scan has nothing to be
+     found under. The row scans one in, and with it comes the switch */
+  if (!bc && !o.seed && !o.pick) {
+    var bcRow = el('<div class="fu-frow"><span>Barcode</span><button type="button" class="fu-link" id="fuOwnBc">Scan to add to Fuel\'s database</button></div>');
+    card.appendChild(bcRow);
+    $('#fuOwnBc', bcRow).addEventListener('click', function () {
+      fuScan(null, null, { code: function (c) {
+        bc = c; keep = true; share = true;
+        $('span', bcRow).textContent = 'Barcode ' + c; $('#fuOwnBc', bcRow).remove();
+        shareRow(); paint();
+      } });
+    });
   }
   /* EMPTY IS NOT GIVEN, AND OUT OF RANGE IS NOT NOUGHT. A box past 1,000
      used to count as nothing: the calories left it out and Add filed the
@@ -4315,7 +4337,6 @@ function fuOwnSheet(meal, k, bc, o) {
   }
   $$('input[inputmode]', mac).forEach(function (x) { x.addEventListener('input', paint); });
   $('#fuOwnSave', b).addEventListener('click', function () { keep = !keep; paint(); });
-  if (bc && !o.seed) $('#fuOwnShare', b).addEventListener('click', function () { share = !share; paint(); });
   var go = el('<button type="button" class="fu-btn is-log" id="fuOwnGo"></button>');
   function paintGo() { go.textContent = o.fix ? 'Save fix' : o.seed ? 'Add to Fuel\'s database' : o.pick ? 'Add to ' + fuPickW(o.pick).to : 'Add to ' + fuMealName(meal).toLowerCase(); }
   paintGo();
@@ -4366,7 +4387,7 @@ function fuOwnSheet(meal, k, bc, o) {
     ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, b).value = rd[x] === null || rd[x] === undefined ? '' : String(r1(rd[x])); });
     if (rd.w > 0) $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(rd.w / OZ * 100) / 100 : rd.w);
     if (rd.n) $('#fuOwnN', b).value = rd.n;
-    if (rd.br) brand = rd.br;
+    if (rd.br) setBr(rd.br);
     if (rd.src === 'panel') keep = true;
     paint();
     var st = fuPhotoSaid(rd); if (st) { said.textContent = st; fuDrawer(said, true, true); }
@@ -5018,10 +5039,42 @@ function fuFsBar(code, stop) {
     return fuCleanFood({ id: 'fs' + code, n: j.n, br: j.br, bc: code, per: j.per, sv: j.sv, src: 'off' });
   }).catch(function () { return null; });
 }
+/* A SHARE THAT DOES NOT ARRIVE IS KEPT AND SENT AGAIN. It went once and
+   was forgotten, so a product added in a shop with no signal, or while the
+   server was slow, never reached anybody's scan and nothing said so. The
+   ones waiting are kept under their own key (the product only, as sent)
+   and go when the app next opens or the next share gets through */
+var FU_FQ = 'fuel2.fq.v1';
+function fuShareQ() { try { var q = JSON.parse(localStorage.getItem(FU_FQ) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
+function fuShareQSet(q) { try { if (q.length) localStorage.setItem(FU_FQ, JSON.stringify(q.slice(-50))); else localStorage.removeItem(FU_FQ); } catch (e) {} }
+function fuShareSend(code, body) {
+  return fuFetch(FR_URL + '/v1/food/' + code, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, 8000)
+    .then(function (r) { return r.ok ? 'ok' : r.status === 400 ? 'no' : 'later'; }, function () { return 'later'; });
+}
 function fuShare(code, fd) {
-  if (!/^(\d{8}|\d{12,14})$/.test(String(code || '')) || !fd) return;
+  if (!/^(\d{8}|\d{12,14})$/.test(String(code || '')) || !fd) return Promise.resolve('no');
   var body = JSON.stringify({ n: fd.n, br: fd.br || '', per: fd.per, sv: fd.sv });
-  try { fuFetch(FR_URL + '/v1/food/' + code, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, 8000).catch(function () {}); } catch (e) {}
+  var q = fuShareQ().filter(function (x) { return x.c !== code; }); q.push({ c: code, b: body }); fuShareQSet(q);
+  var pr;
+  try { pr = fuShareSend(code, body); } catch (e) { pr = Promise.resolve('later'); }
+  return pr.then(function (r) {
+    if (r !== 'later') { fuShareQSet(fuShareQ().filter(function (x) { return x.c !== code; })); if (r === 'ok') fuShareFlush(); }
+    if (r === 'no') setTimeout(function () { fuToast('Fuel\'s database did not take that one. Check its name and figures'); }, 2600);
+    return r;
+  });
+}
+var fuFlushing = false;
+function fuShareFlush() {
+  var q = fuShareQ(); if (fuFlushing || !q.length) return;
+  fuFlushing = true;
+  (function next(i) {
+    if (i >= q.length) { fuFlushing = false; return; }
+    fuShareSend(q[i].c, q[i].b).then(function (r) {
+      if (r === 'later') { fuFlushing = false; return; }
+      fuShareQSet(fuShareQ().filter(function (x) { return x.c !== q[i].c; }));
+      next(i + 1);
+    });
+  })(0);
 }
 /* one barcode: what this phone already knows first, then the database */
 function fuLookup(code, stop) {
@@ -5336,6 +5389,7 @@ function fuScan(meal, k, so) {
     ov.classList.add('is-busy'); var inp = $('#fuScanIn', ov); if (inp) inp.blur();
     if (navigator.vibrate) navigator.vibrate(30);
     stop = typeof AbortController === 'function' ? new AbortController() : null;
+    if (so.code) { api.close(); so.code(code); return; }
     if (so.seed) { fuSeedCode(code, function () { api.close(); }, stop && stop.signal); return; }
     fuGotCode(code, meal, k, function () { api.close(); }, {
       wanted: function () { return !gone; }, signal: stop && stop.signal, pick: so.pick, back: so.back,
@@ -7245,10 +7299,14 @@ fuFirstAsk();
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState !== 'visible') return;
   if (!fuLiftSync()) fuRender();
+  setTimeout(fuShareFlush, 1500);
   fuWidgetPush(); fuRemindSoon();
   if (FRS.on) { frPushSoon(); if (view === 'fr') frPull(); }
 });
 fuWidgetPush(); fuRemindSoon();
+/* products waiting to reach Fuel's database go once the app is open and online */
+setTimeout(fuShareFlush, 1500);
+window.addEventListener('online', fuShareFlush);
 /* friends: what you look like to them is brought up to date on open, and the board while it is up */
 if (FRS.on) frPushSoon();
 setInterval(function () { if (view === 'fr' && FRS.on && document.visibilityState === 'visible') frPull(); }, 60000);

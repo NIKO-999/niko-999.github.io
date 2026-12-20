@@ -2052,6 +2052,26 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const again = await page.evaluate(() => ({ own: !!document.getElementById('fuOwn'), scan: !!document.getElementById('fuScan') }));
     ok('a product already there says so and goes straight back to the scanner', !again.own && again.scan, again);
     await page.evaluate(() => { if (scanApi) scanApi.close(); fuCloseAll(); }); await page.waitForTimeout(300);
+    /* THE BRAND IS ITS OWN BOX, and a food entered with no barcode can scan
+       one in, which is what puts it in the database at all */
+    await page.evaluate(() => { window.__fuScan = fuScan; window.fuScan = (m, k, so) => { so.code('9300000555568'); }; fuOwnSheet('b'); }); await page.waitForTimeout(400);
+    ok('Enter macros has a Brand box, and with no barcode, no database switch but a row to scan one', await page.locator('#fuOwnBr').count() === 1 && await page.locator('#fuOwnShare').count() === 0 && await page.locator('#fuOwnBc').count() === 1);
+    await page.click('#fuOwnBc'); await page.waitForTimeout(300);
+    ok('scanning one in brings the switch, on', await page.locator('#fuOwnShare').getAttribute('aria-checked').catch(() => '') === 'true');
+    await page.fill('#fuOwnN', 'Pre workout'); await page.fill('#fuOwnBr', 'Brandco'); await page.fill('#fuOwnc', '2'); await page.dispatchEvent('#fuOwnc', 'input');
+    await page.click('#fuOwnGo'); await page.waitForTimeout(900);
+    const br = await page.evaluate(async () => ({ e: (fuDayW(fuDay).e || []).slice(-1)[0], shared: await fetch(FR_URL + '/v1/food/9300000555568').then((r) => r.ok ? r.json() : null), q: localStorage.getItem('fuel2.fq.v1') }));
+    ok('it is logged with its brand, and reaches the database with it', br.e && br.e.fd.br === 'Brandco' && br.e.fd.bc === '9300000555568' && br.shared && br.shared.n === 'Pre workout' && br.shared.br === 'Brandco' && !br.q, br);
+    /* A SHARE THAT FAILS WAITS AND GOES AGAIN */
+    await page.evaluate(() => { window.__ff = window.fetch; window.fetch = (u, o) => (/\/v1\/food\//.test(u) && o && o.method === 'POST') ? Promise.reject(new Error('offline')) : window.__ff(u, o); fuCloseAll(); fuOwnSheet('b', fuDay, '9300000555575'); }); await page.waitForTimeout(400);
+    await page.fill('#fuOwnN', 'Offline bar'); await page.fill('#fuOwnp', '9'); await page.dispatchEvent('#fuOwnp', 'input');
+    await page.click('#fuOwnGo'); await page.waitForTimeout(700);
+    const q1 = await page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fq.v1') || '[]').map((x) => x.c));
+    ok('a product that could not reach the server is kept to send again', q1.length === 1 && q1[0] === '9300000555575', q1);
+    await page.evaluate(() => { window.fetch = window.__ff; fuShareFlush(); }); await page.waitForTimeout(900);
+    const q2 = await page.evaluate(async () => ({ q: localStorage.getItem('fuel2.fq.v1'), shared: await fetch(FR_URL + '/v1/food/9300000555575').then((r) => r.ok ? r.json() : null) }));
+    ok('and goes once it can', !q2.q && q2.shared && q2.shared.n === 'Offline bar', q2);
+    await page.evaluate(() => { window.fuScan = window.__fuScan; fuCloseAll(); }); await page.waitForTimeout(300);
     /* a miss with the document camera there goes straight to it */
     await page.evaluate(() => { window.__lc = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { readText: async () => ({ lines: [] }), scanLabel: async () => { window.__lc++; return { cancelled: true }; }, setSnapshot: async () => {}, caps: async () => ({ group: false }) } } }; fuGotCode('9300000444441', 'b', fuDay); });
     await page.waitForTimeout(900);
