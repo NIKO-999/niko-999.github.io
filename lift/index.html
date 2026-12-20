@@ -4119,6 +4119,7 @@ function lfClean(o) {
   if (o.fzAv >= 0 && o.fzAv < 50) d.fzAv = Math.floor(o.fzAv);
   /* days a streak freeze was used on, once each */
   if (Array.isArray(o.fz)) { var fzl = o.fz.filter(function (k, i, a) { return /^\d{4}-\d\d-\d\d$/.test(k) && a.indexOf(k) === i; }).slice(-60); if (fzl.length) d.fz = fzl; }
+  if (Array.isArray(o.fzd)) { var fzdl = o.fzd.filter(function (k, i, a) { return /^\d{4}-\d\d-\d\d$/.test(k) && a.indexOf(k) === i; }).slice(-60); if (fzdl.length) d.fzd = fzdl; }
   if (CARDIO.some(function (c) { return c[0] === o.ck; })) d.ck = o.ck;
   d.ra = o.ra !== false; d.af = o.af !== false; d.fa = o.fa !== false; d.rl = o.rl === true; d.tour = o.tour === true; d.setup = o.setup === true; d.fresh = o.fresh === true;
   /* PROGRAMS ADDED by link or code (pg) and built-in ones put away (hp). A damaged program costs itself, never the record. */
@@ -4937,7 +4938,9 @@ var LF_FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.
 /* the weeks in a row that reached the goal: this week counts once it has, otherwise the run is read back from last week, so a run does not drop to nought every Monday */
 /* A FREEZE COVERS A WHOLE WEEK. S.fz holds the day it was taken on, and any one of them in a week freezes that week: the week counts as having met its goal, however short it was, and every day in it counts for the daily streak too. Records written when a freeze covered one day read the same way, so nothing has to be moved. */
 function lfFzWk(m) { var a = ymd(m), b = ymd(addDays(m, 6)); return (S.fz || []).some(function (k) { return k >= a && k <= b; }); }
-function lfFz(k) { return lfFzWk(monday(parseYmd(k))); }
+/* A DAY IS FROZEN BY ITS WEEK, OR ON ITS OWN. A week freeze keeps the weeks in a row; a day freeze keeps the days in a row through one rest day, for a week that already met its goal and needs nothing from a week freeze. Both come out of the one pool. */
+function lfFzDay(k) { return (S.fzd || []).indexOf(k) >= 0; }
+function lfFz(k) { return lfFzWk(monday(parseYmd(k))) || lfFzDay(k); }
 /* what the freeze adds to the week of m: whatever the real workouts left short of the goal, so it never counts a day twice */
 function lfFzIn(m) { return S.goal > 0 && lfFzWk(m) ? Math.max(0, S.goal - wkDays(m)) : 0; }
 function lfWkCount(m) { return wkDays(m) + lfFzIn(m); }
@@ -5111,7 +5114,7 @@ var FZ_ICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.50
 function lfFzAvail() {
   var first = S.wo.length ? S.wo.reduce(function (a, w) { return !a || w.d < a ? w.d : a; }, '') : ymd(today());
   var fd = parseYmd(first), fi = fd.getFullYear() * 12 + fd.getMonth(), now = today(), ni = now.getFullYear() * 12 + now.getMonth(), pool = 0;
-  var used = (S.fz || []).map(function (k) { var d = parseYmd(k); return d.getFullYear() * 12 + d.getMonth(); });
+  var used = (S.fz || []).concat(S.fzd || []).map(function (k) { var d = parseYmd(k); return d.getFullYear() * 12 + d.getMonth(); });
   for (var i = fi; i <= ni; i++) { pool = Math.min(1, pool + 1); used.forEach(function (u) { if (u === i || (i === fi && u < fi)) pool--; }); }
   var best = lfStreakBest(), bonus = FZ_MILES.reduce(function (a, m) { return a + (best >= m[0] ? m[1] : 0); }, 0);
   return Math.max(0, pool + bonus);
@@ -5158,6 +5161,25 @@ function lfFzUndo(k) {
   S.fz = was.filter(function (x) { return x < a || x > b; }); if (!S.fz.length) delete S.fz;
   S.fzAv = lfFzAvail(); lfSave(); lfRender();
   lfToast('Week unfrozen', function () { S.fz = was; S.fzAv = lfFzAvail(); lfSave(); lfRender(); });
+}
+/* ONE DAY: a day you did not train, inside the same reach as a week, not frozen already and not a rest day you planned (that one keeps the streak already), with a freeze ready */
+function lfFzOneCan(k) {
+  var d = parseYmd(k), t0 = today(), m0 = monday(t0);
+  if (k > ymd(t0) || d < addDays(m0, -7 * LF_FZ_BACK) || woOn(k).length || lfFz(k) || S.rd[k] === 1 || lfFzAvail() < 1) return false;
+  return true;
+}
+function lfFzOneUse(k) {
+  if (!lfFzOneCan(k)) return;
+  var was = (S.fzd || []).slice();
+  S.fzd = was.concat([k]).sort(); S.fzAv = lfFzAvail(); lfSave(); lfRender();
+  lfToast('Day frozen', function () { if (was.length) S.fzd = was; else delete S.fzd; S.fzAv = lfFzAvail(); lfSave(); lfRender(); });
+}
+function lfFzOneUndo(k) {
+  if (!lfFzDay(k)) return;
+  var was = (S.fzd || []).slice();
+  S.fzd = was.filter(function (x) { return x !== k; }); if (!S.fzd.length) delete S.fzd;
+  S.fzAv = lfFzAvail(); lfSave(); lfRender();
+  lfToast('Day unfrozen', function () { S.fzd = was; S.fzAv = lfFzAvail(); lfSave(); lfRender(); });
 }
 /* the day it is stored under is never one still ahead, so the month it is charged to is the month it was taken in */
 function lfFzUse(k) {
@@ -10954,13 +10976,14 @@ function lfWoRow(w) {
 }
 function lfDaySheet(k) {
   var ws = woOn(k), can = lfFzCan(k);
-  if (lfCyOn() && !ws.length && lfCyInfo(k) && !can) return lfCyGo(k, 1);
+  if (lfCyOn() && !ws.length && lfCyInfo(k) && !can && !lfFzOneCan(k) && !lfFzDay(k)) return lfCyGo(k, 1);
   /* ONE WORKOUT OPENS IT, unless the week can still be frozen or unfrozen: then the day is a list with the freeze under it, or pressing a trained day would never reach one */
+  var one = lfFzOneCan(k);
   if (ws.length === 1 && !can && !lfFzBack(k)) return lfWoSheet(ws[0], true);
   var b = el('<div class="lf-list"></div>');
   var dl = lfDlLine(k);
   if (dl) { var dp = el('<p class="lf-lab lf-dl-line" style="margin:0 0 8px"></p>'); dp.textContent = dl; b.appendChild(dp); }
-  if (!ws.length) b.appendChild(lfFz(k) ? el('<div class="lf-empty lf-fz-e">' + lfFzI() + '<b>Streak freeze</b>This week is frozen, so it counts as meeting your goal.</div>') : S.rd[k] ? el('<div class="lf-empty"><b>Rest day</b>' + (S.rd[k] === 2 ? 'No workout was logged, so it counts as rest.' : 'Taken on purpose. Recovery counts.') + '</div>') : el('<div class="lf-empty"><b>No workout</b>Nothing logged on this day.</div>'));
+  if (!ws.length) b.appendChild(lfFz(k) ? el('<div class="lf-empty lf-fz-e">' + lfFzI() + '<b>Streak freeze</b>' + (lfFzDay(k) && !lfFzWk(monday(parseYmd(k))) ? 'This day is frozen, so your days in a row carry on.' : 'This week is frozen, so it counts as meeting your goal.') + '</div>') : S.rd[k] ? el('<div class="lf-empty"><b>Rest day</b>' + (S.rd[k] === 2 ? 'No workout was logged, so it counts as rest.' : 'Taken on purpose. Recovery counts.') + '</div>') : el('<div class="lf-empty"><b>No workout</b>Nothing logged on this day.</div>'));
   ws.forEach(function (w) { b.appendChild(lfWoRow(w)); });
   /* USE A FREEZE ON THIS DAY, from the calendar itself: shown only on a day one can cover, saying how many are ready */
   var sh = null;
@@ -10974,8 +10997,21 @@ function lfDaySheet(k) {
     var ub = el('<button type="button" class="lf-btn is-full lf-fz-use" id="lfFzUndo">' + lfFzI() + '<span>Unfreeze this week</span></button>');
     ub.addEventListener('click', function () { if (sh) sh.close(); lfFzUndo(k); });
     b.appendChild(ub);
-  } else {
+  }
+  /* THIS DAY ALONE: offered beside the week, and on its own when the week already met its goal, so a rest day can still keep the days in a row */
+  if (one) {
+    var ob = el('<button type="button" class="lf-btn is-full lf-fz-use" id="lfFzOne">' + lfFzI() + '<span>Freeze this day</span><small></small></button>');
+    $('small', ob).textContent = lfFzAvail() + ' ready';
+    ob.addEventListener('click', function () { if (sh) sh.close(); lfFzOneUse(k); });
+    b.appendChild(ob);
+  } else if (lfFzDay(k)) {
+    var ou = el('<button type="button" class="lf-btn is-full lf-fz-use" id="lfFzOneUndo">' + lfFzI() + '<span>Unfreeze this day</span></button>');
+    ou.addEventListener('click', function () { if (sh) sh.close(); lfFzOneUndo(k); });
+    b.appendChild(ou);
+  }
+  if (!can && !one && !lfFzBack(k) && !lfFzDay(k)) {
     var why = lfFzWhy(k);
+    if (why === 'This week already meets your goal') why = woOn(k).length ? '' : lfFzAvail() < 1 ? 'No freezes ready' : '';
     if (why && S.goal > 0) { var wp = el('<p class="lf-fz-why" id="lfFzWhy">' + lfFzI() + '<span></span></p>'); $('span', wp).textContent = why; b.appendChild(wp); }
   }
   sh = lfSheet({ title: fmtDay(k), body: b, key: 'day' });
@@ -12554,7 +12590,7 @@ function frStrip(dstr) {
    see. Empty, it falls back to your three latest, as before. */
 function lfShow() { var got = {}; lfBadgesCache().forEach(function (x) { if (x.d) got[x.b.id] = x.d; }); return (S.show || []).filter(function (id) { return got[id]; }).slice(0, 3); }
 var lfBC = null, lfBCk = '';
-function lfBadgesCache() { var k = S.wo.length + ':' + (S.wo.length ? S.wo[S.wo.length - 1].id : '') + ':' + JSON.stringify(S.fx || '').length + ':' + (S.bw || []).length + ':' + (S.fz || []).join(','); if (k !== lfBCk) { lfBC = lfBadges(); lfBCk = k; } return lfBC; }
+function lfBadgesCache() { var k = S.wo.length + ':' + (S.wo.length ? S.wo[S.wo.length - 1].id : '') + ':' + JSON.stringify(S.fx || '').length + ':' + (S.bw || []).length + ':' + (S.fz || []).join(',') + ':' + (S.fzd || []).join(','); if (k !== lfBCk) { lfBC = lfBadges(); lfBCk = k; } return lfBC; }
 /* ── WHAT YOU WEAR ──────────────────────────────────────────────────────
    A title, a flair beside the name, a frame round the picture and a
    backdrop behind the page, each earned from what you have done and worn
