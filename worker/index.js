@@ -454,7 +454,9 @@ function liveClean(b) {
     })).filter((e) => e.n);
     cur = { n: str(b.cur.n, 40), x };
   }
-  return { lv, lx, cur };
+  /* who this workout is training with, as their code: the phone that was joined reads it and pairs back. Nothing but a code, and only while live */
+  const tw = lv && typeof b.tw === 'string' && /^[A-HJ-NP-Z2-9]{8}$/.test(b.tw) ? b.tw : '';
+  return tw ? { lv, lx, cur, tw } : { lv, lx, cur };
 }
 const LIFT_RX = ['🔥', '💪', '👏'];
 const LIFT_MUS = ['Quads', 'Hamstrings', 'Glutes', 'Calves', 'Lower back', 'Abs', 'Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Core', 'Arms', 'Legs', 'Cardio', 'Other'];
@@ -1052,7 +1054,7 @@ export default {
       await Promise.all(codes.map(async (c) => {
         const m = await liveMeta(env, c), lv = m.l;
         /* ra: when their record last changed, so the app pulls it the moment it differs from the one it holds */
-        if (lv) { out[c] = { lv: lv.lv || 0, lx: lv.lx || 0, at: lv.at || 0, ra: m.ra || 0 }; return; }
+        if (lv) { out[c] = { lv: lv.lv || 0, lx: lv.lx || 0, at: lv.at || 0, ra: m.ra || 0 }; if (lv.tw && lv.lv) out[c].tw = lv.tw; return; }
         /* a phone from before there was a live channel only ever wrote its record */
         const rec = await recGet(env, c);
         out[c] = rec && rec.s ? { lv: rec.s.lv || 0, lx: rec.s.lx || 0, at: rec.at || 0, ra: rec.at || 0 } : null;
@@ -1068,7 +1070,7 @@ export default {
         const lv = await liveGet(env, lvr[1]);
         const live = lv && lv.lv ? lv : { lv: rec.s && rec.s.lv || 0, lx: rec.s && rec.s.lx || 0, at: rec.at || 0, cur: null };
         /* what is no longer live carries no sets */
-        return json(req, { n: rec.n, lv: live.lv || 0, lx: live.lx || 0, at: live.at || 0, cur: live.lv ? live.cur || null : null });
+        return json(req, { n: rec.n, lv: live.lv || 0, lx: live.lx || 0, at: live.at || 0, cur: live.lv ? live.cur || null : null, tw: live.lv ? live.tw || '' : '' });
       }
       if (req.method === 'PUT') {
         if (!rec) return json(req, { error: 'nobody has that code' }, 404);

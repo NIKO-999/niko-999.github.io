@@ -12048,7 +12048,7 @@ function frCurSets() {
   });
   return { n: act.n || 'Workout', x: x };
 }
-function frLiveBody() { return { lv: act ? act.s : 0, lx: frLiveUntil(), cur: frCurSets() }; }
+function frLiveBody() { var tw = act && act.tw && act.tw.c ? act.tw.c : ''; return tw ? { lv: act ? act.s : 0, lx: frLiveUntil(), cur: frCurSets(), tw: tw } : { lv: act ? act.s : 0, lx: frLiveUntil(), cur: frCurSets() }; }
 function frLivePush(force) {
   if (!FRS.on) return;
   clearTimeout(frLvT);
@@ -12144,6 +12144,7 @@ function frLivePoll() {
       /* THEIR RECORD CHANGED (a workout finished, a PR): pull it now rather than the next time the tab is opened */
       if (q.ra && q.ra > (f.ra || 0)) frPullOne(f);
       if ((f.s.lv || 0) !== (q.lv || 0) || (f.s.lx || 0) !== (q.lx || 0)) { f.s.lv = q.lv || 0; f.s.lx = q.lx || 0; if (q.at) f.at = q.at; ch = true; }
+      lfTwBack(f, q);
     });
     if (ch) frSave();
     var sig = FRS.list.map(function (f) { return f.c + ':' + (frLive(f.s) ? 1 : 0); }).join('|');
@@ -12208,6 +12209,17 @@ function frLiveSheet(f) {
   poll(); clock = setInterval(tick, 1000);
 }
 /* JOIN THEIR WORKOUT: start yours with the exercises they are doing, so two people in the gym are on the same session. Their sets and weights are never copied (they are theirs); what comes across is which exercises and how many sets, matched by name to your own library, and anything that does not match is left out and said so. Already training, it adds the ones you are not doing instead of starting a second workout. Training together then counts as in sync on its own, since both workouts are live. */
+/* FIND BY NAME, OR MAKE IT: a friend's exercise reaches your workout matched by name to your own library, and one you do not have is made the way a new exercise is (the muscle and the type guessed from the name) and stays in your library. Shared by joining and by training together. */
+function lfExByName(n, lib) {
+  n = String(n || '').toLowerCase().slice(0, 40); lib = lib || EXERCISES.concat(S.ex);
+  for (var i = 0; i < lib.length; i++) if (String(lib[i].n).toLowerCase().slice(0, 40) === n) return lib[i];
+  return null;
+}
+function lfExMake(n) {
+  n = String(n || '').trim().slice(0, 60); if (!n) return null;
+  var ga = lfMuscleGuessAll(n), nx = { id: lfId(), n: n, m: ga[0] || 'Other', t: LF_BW.test(n) ? 'bw' : 'w', c: COMPOUND_RE.test(n) ? 1 : 0 };
+  if (ga.length > 1) nx.m2 = ga.slice(1); S.ex.push(nx); return nx;
+}
 function frJoin(f, last, sheet, pick) {
   var xs = last && last.cur && Array.isArray(last.cur.x) ? last.cur.x : [], lib = EXERCISES.concat(S.ex), miss = 0, add = 0, made = 0;
   if (pick && pick.length) xs = xs.filter(function (e) { return pick.indexOf(e.n) >= 0; });
@@ -12230,7 +12242,7 @@ function frJoin(f, last, sheet, pick) {
   });
   if (made) lfSave();
   /* TRAINING TOGETHER starts here: from now your sets and theirs take turns (see lfTwPoll). It is a field of this workout, so finishing or discarding it ends the pairing. */
-  if (act) act.tw = { c: f.c, n: f.n || 'them', k: -1, m: lfTwMine(), t: '', at: 0 };
+  if (act) act.tw = { c: f.c, n: f.n || 'them', k: -1, m: lfTwMine(), t: '', at: 0, xs: (last.cur.x || []).map(function (e) { return lfTwKey(e.n); }) };
   lfSaveAct();
   /* REPAINT EITHER WAY. Only a workout that was already open was redrawn, so a fresh one filled act with their exercises and left the screen on "Nothing in this workout yet": the data was right and nothing showed it. */
   /* THEIR ORDER, NOT THE REVERSE: a new exercise goes to the top of the list, so five added in a row came out upside down. Letting go of the remembered order makes the list follow the order they were added in. */
@@ -12240,6 +12252,13 @@ function frJoin(f, last, sheet, pick) {
 /* TRAINING TOGETHER, TAKING TURNS. After "Train with <friend> now" the two workouts share a rhythm: you tick a set and it is their set; they tick one and your phone says it is yours. Nothing new is sent: their live record already carries the sets they have done, and yours is counted here, so it works with a friend on an older build too. Only real sets count (a drop or a warm-up is part of a set, not a turn). The state is act.tw = { c: their code, n: name, k: their sets at the last look, m: yours, t: 'me' | 'them' | '', at: when the turn began }.
    THE LIMIT, said once: this is looked at every two seconds while the app is in front. A locked phone is suspended, so it cannot notice a friend's set until you open it; telling a locked phone needs the server to send a notification, which is a separate piece of work. */
 var lfTwBusy = 0;
+/* JOINED, NOT ONLY JOINING. Pressing "Train with <friend>" used to pair one phone: you followed their sets and they never knew. Their live record now says who they are training with, so the phone that was joined pairs back the moment it sees its own code there, and from then both phones share the exercise list and the turns. One pairing at a time; a workout already paired with somebody else is left alone. */
+function lfTwBack(f, q) {
+  if (!act || act.tw || !q || q.tw !== FRS.code || f.gone || !frLive({ lv: q.lv, lx: q.lx })) return;
+  act.tw = { c: f.c, n: f.n || 'them', k: -1, m: lfTwMine(), t: '', at: 0, xs: null };
+  lfSaveAct(); lfTwChip(); lfFrLiveChip();
+  lfBanner(IC_LINK, (f.n || 'A friend') + ' is training with you', 'Your exercises are shared now', f.s ? frColOf(f.s) : undefined); buzz([10, 50, 10]);
+}
 function lfTwOf() { return act && act.tw && act.tw.c ? act.tw : null; }
 function lfTwFriend() { var tw = lfTwOf(); if (!tw) return null; for (var i = 0; i < FRS.list.length; i++) if (FRS.list[i].c === tw.c) return FRS.list[i]; return null; }
 function lfTwMine() { var n = 0; if (!act) return 0; act.x.forEach(function (e) { e.sets.forEach(function (q) { if (q && q.ok) n++; }); }); return n; }
@@ -12255,6 +12274,56 @@ function lfTwCall(tw, n) {
   lfBanner(IC_LINK, 'Your set', (tw.n || 'They') + (n > 1 ? ' did ' + n + ' sets' : ' just finished a set'), col); buzz([10, 50, 10, 50, 10]);
   lfTwChip();
 }
+/* ONE WORKOUT ON TWO PHONES. Training together, the exercise list is shared: what your partner adds, takes out or swaps on their phone happens on yours, and the other way round. Nothing new is sent for it: each phone's live record already lists its exercises in order, so each side compares its partner's list against the one it saw last time and applies the difference.
+   WHY IT CANNOT BOUNCE: a change only ever moves the partner's list, and applying it to yours is a no-op when yours already agrees (an exercise you already have is not added twice; one you never had is not taken out). So your own change comes back as nothing to do.
+   WHAT IS NEVER TOUCHED: an exercise you have logged a set on. Taking it out, or swapping it, would throw away your sets; it stays, and only an untouched one follows. */
+function lfTwKey(n) { return String(n || '').toLowerCase().trim().slice(0, 40); }
+function lfTwMineOf(k) { if (!act) return null; for (var i = 0; i < act.x.length; i++) if (lfTwKey(exName(act.x[i].id, act.x[i].n)) === k) return act.x[i]; return null; }
+function lfTwStarted(e) { return e.sets.some(function (q) { return q.ok; }) || (e.wu || []).some(function (q) { return q.ok; }); }
+function lfTwSync(tw, x) {
+  if (!Array.isArray(x)) return;
+  var now = x.map(function (e) { return lfTwKey(e.n); }).filter(Boolean), names = {};
+  x.forEach(function (e) { names[lfTwKey(e.n)] = e; });
+  var prev = tw.xs;
+  /* THE FIRST LOOK is the starting point, not a change: joining copied their list already, and the phone they joined has only just heard of you */
+  if (!Array.isArray(prev)) { tw.xs = now; lfSaveAct(); return; }
+  var gone = prev.filter(function (k) { return now.indexOf(k) < 0; }), fresh = now.filter(function (k) { return prev.indexOf(k) < 0; });
+  tw.xs = now;
+  if (!gone.length && !fresh.length) return;
+  var said = [], made = 0, changed = false, swapped = {};
+  /* A SWAP is one out and one in at the same place in their list: the untouched exercise of yours at that place becomes the new one, in place, so the order holds */
+  gone.slice().forEach(function (k) {
+    var at = prev.indexOf(k), inK = now[at];
+    if (!inK || fresh.indexOf(inK) < 0 || swapped[inK]) return;
+    var mine = lfTwMineOf(k); if (!mine || lfTwStarted(mine) || lfTwMineOf(inK)) return;
+    var x2 = lfExByName(names[inK].n) || (made++, lfExMake(names[inK].n)); if (!x2) return;
+    var n = mine.sets.length; mine.id = x2.id; mine.n = exName(x2.id); mine.sets = []; delete mine.wu; delete mine.from; delete mine.tg;
+    for (var i = 0; i < n; i++) mine.sets.push({ w: '', r: '', ok: 0 });
+    swapped[inK] = 1; gone.splice(gone.indexOf(k), 1); changed = true; said.push('swapped to ' + names[inK].n);
+  });
+  fresh.forEach(function (k) {
+    if (swapped[k] || lfTwMineOf(k)) return;
+    var e = names[k], x2 = lfExByName(e.n) || (made++, lfExMake(e.n)); if (!x2) return;
+    if (act.x.some(function (q) { return q.id === x2.id; })) return;
+    lfAddEx(x2.id); var q = act.x.pop(), want = Math.max(1, Math.min(12, (e.d ? e.d.length : 0) + (e.l || 0)));
+    while (q.sets.length > want) q.sets.pop(); while (q.sets.length < want) q.sets.push({ w: '', r: '', ok: 0 });
+    /* AT THEIR PLACE: after the exercise that comes before it in their list, so the two lists read the same way */
+    var at = now.indexOf(k), before = null;
+    for (var j = at - 1; j >= 0 && !before; j--) before = lfTwMineOf(now[j]);
+    act.x.splice(before ? act.x.indexOf(before) + 1 : 0, 0, q);
+    changed = true; said.push('added ' + e.n);
+  });
+  gone.forEach(function (k) {
+    var mine = lfTwMineOf(k); if (!mine || lfTwStarted(mine)) return;
+    act.x.splice(act.x.indexOf(mine), 1); changed = true; said.push('took out ' + exName(mine.id, mine.n));
+  });
+  if (made) lfSave();
+  lfSaveAct();
+  if (!changed) return;
+  lfOrd = null; try { lfPaintSession(); } catch (e) {}
+  var f = lfTwFriend();
+  lfBanner(IC_LINK, (tw.n || 'They') + ' ' + said[0], said.length > 1 ? 'and ' + (said.length - 1) + ' more change' + (said.length > 2 ? 's' : '') : 'Your workout follows', f && f.s ? frColOf(f.s) : undefined); buzz(8);
+}
 function lfTwPoll() {
   var tw = lfTwOf(); if (!tw) return;
   lfTwWatch();
@@ -12266,6 +12335,7 @@ function lfTwPoll() {
     /* THEIR WORKOUT ENDED: the pairing ends with it, said once. A failed look (no signal) is not an ending, which is why a missing answer returns above. */
     if (!frLive({ lv: j.lv, lx: j.lx })) { act.tw = null; lfSaveAct(); lfBanner(IC_LINK, (tw.n || 'They') + ' finished', 'Back to your own workout'); lfFrLiveChip(); return; }
     if (!j.cur) return;
+    lfTwSync(tw, j.cur.x);
     var d = 0; (j.cur.x || []).forEach(function (e) { (e.d || []).forEach(function (q) { if (!q[2]) d++; }); });
     if (tw.k < 0) tw.k = d;
     else if (d > tw.k) { var n = d - tw.k; tw.k = d; tw.t = 'me'; tw.at = Date.now(); lfSaveAct(); lfTwCall(tw, n); }

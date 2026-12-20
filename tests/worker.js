@@ -586,6 +586,13 @@ const kv = () => {
       ok('nor no key at all', q.status === 401, q.status);
       q = await hit('PUT', '/v1/live/ZZZZZZZZ', { key: KEY, body });
       ok('nor a code nobody has', q.status === 404, q.status);
+      /* TRAINING TOGETHER: the live record may name who it is training with, as a code and nothing else, so the phone that was joined can pair back */
+      await hit('PUT', '/v1/live/' + C3, { key: KEY, body: { ...body, tw: 'PQRS2345' } });
+      gl = await (await hit('GET', '/v1/live/' + C3)).json(); lq = await (await hit('GET', '/v1/live?c=' + C3)).json();
+      ok('who a workout is training with is kept and read back, in full and in the short list', gl.tw === 'PQRS2345' && lq[C3].tw === 'PQRS2345', JSON.stringify([gl.tw, lq[C3]]));
+      await hit('PUT', '/v1/live/' + C3, { key: KEY, body: { ...body, tw: 'not a code <b>' } });
+      gl = await (await hit('GET', '/v1/live/' + C3)).json(); lq = await (await hit('GET', '/v1/live?c=' + C3)).json();
+      ok('anything but a code is dropped', gl.tw === '' && !('tw' in lq[C3]), JSON.stringify([gl.tw, lq[C3]]));
       await hit('PUT', '/v1/live/' + C3, { key: KEY, body: { lv: 0, lx: 0, cur: null } });
       gl = await (await hit('GET', '/v1/live/' + C3)).json();
       ok('ending a workout takes the sets with it: no start, no expiry, nothing to show', gl.lv === 0 && gl.lx === 0 && gl.cur === null, JSON.stringify(gl));

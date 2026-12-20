@@ -1855,6 +1855,68 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.close();
   }
 
+  /* ── TRAINING TOGETHER IS ONE WORKOUT: what your partner adds, swaps or takes out on their phone happens on yours, an exercise you have logged a set on is never touched, your own change does not bounce back, and the phone that was joined pairs back when it sees its own code in your live record. The partner's record is a stub the page polls on its own clock. */
+  {
+    const NOW = new Date('2026-10-30T18:00:00').getTime();
+    const c = await browser.newContext(PHONE);
+    const seed = { unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' };
+    await c.addInitScript(freeze('2026-10-30T18:00:00'));
+    await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); } catch (e) {} window.__lfNoIntro = 1;`);
+    await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    const rec = { lv: NOW - 60000, lx: NOW + 3600e3, cur: { n: 'Leg day', x: [] } };
+    await c.route('https://sched.nikorapullin.workers.dev/v1/live/*', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(rec) }));
+    const page = await c.newPage();
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__tw={frJoin:frJoin,lfTwBack:lfTwBack,frLiveBody:frLiveBody,lfAddEx:lfAddEx,lfSaveAct:lfSaveAct,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+    await page.goto(`${BASE}/lift/`); await page.waitForTimeout(500);
+    const L = await page.evaluate(() => window.__tw.EXERCISES.filter((e) => e.t !== 'c').slice(0, 6).map((e) => e.n));
+    const ex = (n, d, l) => ({ n, d: d || [], l: l == null ? 3 : l, c: 0 });
+    rec.cur.x = [ex(L[0], [[100, 8, 0]], 2), ex(L[1]), ex(L[2])];
+    await page.evaluate(([n, cur]) => { const T = window.__tw; T.FRS.list.push({ c: 'ABCD2345', n: 'Sam', s: { lv: n - 60000, lx: n + 3600e3 } }); T.frJoin({ c: 'ABCD2345', n: 'Sam' }, { lv: n - 60000, cur: JSON.parse(JSON.stringify(cur)) }, null); }, [NOW, rec.cur]);
+    const mine = () => page.evaluate(() => window.__tw.act.x.map((e) => e.n));
+    const waitList = (want) => page.waitForFunction((w) => JSON.stringify(window.__tw.act.x.map((e) => e.n)) === JSON.stringify(w), want, { timeout: 8000 }).catch(() => {});
+    ok('joining copies their list in their order', JSON.stringify(await mine()) === JSON.stringify([L[0], L[1], L[2]]), await mine());
+    /* THEY ADD ONE between the second and the third: it lands at their place on yours */
+    rec.cur.x.splice(2, 0, ex(L[3], [], 4));
+    await waitList([L[0], L[1], L[3], L[2]]);
+    const a1 = await page.evaluate(() => { const T = window.__tw, e = T.act.x[2]; return { list: T.act.x.map((q) => q.n), sets: e ? e.sets.length : 0, ban: [...document.querySelectorAll('.lf-wkdone b')].map((b) => b.textContent).join('|') }; });
+    ok('an exercise they add arrives on yours, at their place, with their number of sets, and it says who added it', JSON.stringify(a1.list) === JSON.stringify([L[0], L[1], L[3], L[2]]) && a1.sets === 4 && new RegExp('Sam added').test(a1.ban), a1);
+    /* THEY SWAP the second for another: yours is swapped in place */
+    rec.cur.x[1] = ex(L[4]);
+    await waitList([L[0], L[4], L[3], L[2]]);
+    ok('a swap of theirs swaps yours in place', JSON.stringify(await mine()) === JSON.stringify([L[0], L[4], L[3], L[2]]), await mine());
+    /* THEY TAKE OUT one you have not started: it goes from yours */
+    rec.cur.x = rec.cur.x.filter((e) => e.n !== L[2]);
+    await waitList([L[0], L[4], L[3]]);
+    ok('one they take out goes from yours when you have not started it', JSON.stringify(await mine()) === JSON.stringify([L[0], L[4], L[3]]), await mine());
+    /* ONE YOU HAVE STARTED IS NEVER TOUCHED: you log a set on the first, they take it out, yours keeps it */
+    await page.evaluate(() => { const T = window.__tw; T.act.x[0].sets[0].ok = 1; T.act.x[0].sets[0].w = '80'; T.act.x[0].sets[0].r = '8'; T.lfSaveAct(); });
+    rec.cur.x = rec.cur.x.filter((e) => e.n !== L[0]);
+    await page.waitForFunction((k) => window.__tw.act.tw && JSON.stringify(window.__tw.act.tw.xs) === JSON.stringify(k), [L[4], L[3]].map((n) => n.toLowerCase().slice(0, 40)), { timeout: 8000 }).catch(() => {});
+    const k1 = await page.evaluate(() => { const e = window.__tw.act.x[0]; return { n: e.n, ok: e.sets[0].ok, w: e.sets[0].w, len: window.__tw.act.x.length }; });
+    ok('an exercise you have logged a set on stays, with its set, when they take it out', k1.n === L[0] && k1.ok === 1 && k1.w === '80' && k1.len === 3, k1);
+    /* YOUR OWN CHANGE DOES NOT BOUNCE: you add one, their phone copies it (the stub does what their phone would), and yours is not changed by it coming back */
+    await page.evaluate((n) => { const T = window.__tw, id = T.EXERCISES.filter((e) => e.n === n)[0].id; T.lfAddEx(id); T.lfSaveAct(); }, L[5]);
+    const before = await mine();
+    rec.cur.x.push(ex(L[5]));
+    await page.waitForTimeout(4600);
+    const after = await mine();
+    ok('your own change coming back from their phone changes nothing', JSON.stringify(before) === JSON.stringify(after) && after.filter((n) => n === L[5]).length === 1, { before, after });
+    /* THE LIVE RECORD SAYS WHO YOU ARE TRAINING WITH, so their phone can pair back */
+    const body = await page.evaluate(() => window.__tw.frLiveBody());
+    ok('your live record names who you are training with', body.tw === 'ABCD2345', body.tw);
+    /* THE PHONE THAT WAS JOINED PAIRS BACK: a second workout sees its own code in a friend's live record */
+    const back = await page.evaluate((n) => {
+      const T = window.__tw; T.act.tw = null; T.FRS.code = 'HOST2345';
+      const f = { c: 'JOIN2345', n: 'Ally', s: { lv: n - 30000, lx: n + 3600e3 } };
+      T.lfTwBack(f, { lv: n - 30000, lx: n + 3600e3, tw: 'SOMEONE2' }); const other = !!T.act.tw;
+      T.lfTwBack(f, { lv: n - 30000, lx: n + 3600e3, tw: 'HOST2345' }); const tw = T.act.tw;
+      return { other, c: tw && tw.c, n: tw && tw.n, ban: [...document.querySelectorAll('.lf-wkdone b')].map((b) => b.textContent).join('|') };
+    }, NOW);
+    ok('the phone that was joined pairs back when it sees its own code, and only its own', !back.other && back.c === 'JOIN2345' && /Ally is training with you/.test(back.ban), back);
+    await c.close();
+  }
+
   /* ── THE GIANT SLAYER'S SKY HAS NO CORNERS. Its galaxy was an opaque black square that turns slowly to face the camera, so on the light theme a tilted black box stood behind the sword (on the dark theme it only hid because the page is dark too). Measured on the LIGHT page, on real pixels: a ring of points just outside the galaxy must be the page, not black, at any moment of the turn, and the galaxy itself must still be there. It needs WebGL, so it runs on a browser of its own. */
   {
     const { PNG } = require('pngjs');
