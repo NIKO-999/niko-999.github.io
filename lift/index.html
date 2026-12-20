@@ -166,8 +166,9 @@ svg { display: block; }
 .lf-zn-h { display: flex; justify-content: space-between; align-items: baseline; }
 .lf-zn-h span { color: var(--dim); font-size: 13px; }
 .lf-zn-d { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
-.lf-zn-d div { display: grid; gap: 3px; justify-items: center; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--dim); }
+.lf-zn-d div, .lf-zn-d button { display: grid; min-height: 44px; padding: 0; background: none; border-radius: 10px; gap: 3px; justify-items: center; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--dim); }
 .lf-zn-d i { display: grid; place-items: center; width: 100%; height: 26px; border-radius: 8px; background: var(--tick-off); font-style: normal; font-size: 10px; color: var(--ink); letter-spacing: 0; }
+.lf-zn-d button[aria-pressed="true"] i { background: var(--ink); color: var(--bg); }
 .lf-zn-d .is-off i { background: none; box-shadow: inset 0 0 0 1.5px var(--dash); color: var(--dim); }
 .lf-zn-bs { display: flex; justify-content: space-between; align-items: center; margin: 8px 2px 10px; font-size: 14px; }
 .lf-zn-bs button { background: none; border: 0; color: var(--log); font-weight: 700; padding: 8px 0 8px 12px; }
@@ -6699,25 +6700,26 @@ function lfZonesSheet(fresh) {
   var zn = LS_ZN[lfLs()], ed = {}, tch = {}, zoned = fresh, now = ts.reduce(function (a, t) { return a + t[2]; }, 0), rows = {};
   /* THE SHEET OPENS ON WHAT YOU SAVED. It used to open on the suggestion for every muscle and Save wrote that suggestion over each of them, so changing one figure replaced all the others with ones you never chose. A saved figure that is not the suggestion is held as yours; pressing How hard puts the suggestions back, on purpose. */
   if (!fresh) ts.forEach(function (t) { if (t[1] !== zVal(t[0], zn)) ed[t[0]] = t[1]; });
-  var P = lfProg(), pips = [1, 2, 3, 4, 5, 6, 0].map(function (w, i) { var r = P.days.filter(function (x) { return x.dow === w; })[0]; return '<div class="' + (r ? '' : 'is-off') + '">' + 'MTWTFSS'[i] + '<i>' + (r ? esc(String(r.n).split(/\s+/)[0].slice(0, 5)) : '·') + '</i></div>'; }).join('');
+  var P = lfProg(), pips = [1, 2, 3, 4, 5, 6, 0].map(function (w, i) { var r = P.days.filter(function (x) { return x.dow === w; })[0]; return r && !calOf(r) ? '<button type="button" data-d="' + esc(r.id) + '" aria-pressed="false" aria-label="See ' + esc(r.n) + ' with this volume">' + 'MTWTFSS'[i] + '<i>' + esc(String(r.n).split(/\s+/)[0].slice(0, 5)) + '</i></button>' : '<div class="' + (r ? '' : 'is-off') + '">' + 'MTWTFSS'[i] + '<i>' + (r ? esc(String(r.n).split(/\s+/)[0].slice(0, 5)) : '·') + '</i></div>'; }).join('');
   var b = el('<div id="lfZn"><div class="lf-card lf-zn-sp"><div class="lf-zn-h"><b></b><span></span></div><div class="lf-zn-d">' + pips + '</div></div>'
     + '<div class="lf-zn-bs"><span></span><button type="button" id="lfZnBasis">Change</button></div>'
-    + '<div id="lfLs"><span class="lf-flab" style="margin-top:0">Volume<em class="lf-zn-cus" id="lfZnCus" hidden>Custom</em></span><div class="lf-lsc" id="lfLsSeg" role="radiogroup" aria-label="Volume"></div><p class="lf-lab" id="lfZnSay"></p>' + (calOf(lfProgFirstDay()) ? '' : '<div class="lf-lsp" id="lfLsPv"><div class="lf-lsp-h"><span></span><span></span></div><div class="lf-lsp-l"></div></div>') + '</div>' + '<div class="lf-zn-lg"><i></i>what works for you</div>' + (LF_VOL_ON ? '<div class="lf-vsum" id="lfVolSum"><p id="lfVolSay"></p></div>' : '') + '<div id="lfZnRows"></div></div>');
+    + '<div id="lfLs"><span class="lf-flab" style="margin-top:0">Volume<em class="lf-zn-cus" id="lfZnCus" hidden>Custom</em></span><div class="lf-lsc" id="lfLsSeg" role="radiogroup" aria-label="Volume"></div><p class="lf-lab" id="lfZnSay"></p><div class="lf-lsp" id="lfLsPv" hidden><div class="lf-lsp-h"><span></span><span></span></div><div class="lf-lsp-l"></div></div></div>' + '<div class="lf-zn-lg"><i></i>what works for you</div>' + (LF_VOL_ON ? '<div class="lf-vsum" id="lfVolSum"><p id="lfVolSay"></p></div>' : '') + '<div id="lfZnRows"></div></div>');
   $('.lf-zn-h b', b).textContent = P.n; $('.lf-zn-h span', b).textContent = P.days.filter(function (r) { return !r.choice; }).length + ' days a week';
   $('.lf-zn-bs span', b).innerHTML = '<b>' + esc(zg()[0]) + '</b> · ' + esc(zx()[0]);
   function val(m) { return ed[m] !== undefined ? ed[m] : zVal(m, zn); }
   function nEd() { return Object.keys(ed).length; }
   /* the style being looked at: every figure on the sheet is worked out with it until the sheet closes, and Save keeps it */
-  var ls = lfLs(); LS_PV = ls;
+  var ls = lfLs(), pvDay = null; LS_PV = ls;
   function paintLs() {
     var box = $('#lfLs', b); if (!box) return;
     $$('#lfLsSeg button', b).forEach(function (x) { var on = x.dataset.ls === ls; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
-    /* SEE YOUR DAY: one day of the split as it would start with this style, each lift tagged Heavy or Light */
-    var d = lfProgFirstDay(), pv = $('#lfLsPv', b); if (!pv) return; if (!d) { pv.hidden = true; return; } pv.hidden = false;
+    /* SEE A DAY, ONLY ONE YOU PICK: a program's weekdays are often a list rather than a timetable, so the sheet does not guess which session you will do. Press a day in the split above and it shows that session as it would start with this volume; press it again to put it away. */
+    $$('.lf-zn-d button', b).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.d === pvDay ? 'true' : 'false'); });
+    var d = pvDay ? lfProg().days.filter(function (r) { return r.id === pvDay; })[0] : null, pv = $('#lfLsPv', b); if (!pv) return; if (!d) { pv.hidden = true; return; } pv.hidden = false;
     var swm = S.sw && S.sw[d.id] || {}, ids = d.ex.map(function (id0) { return [id0, swm[id0] && exById(swm[id0]) ? swm[id0] : id0]; }).filter(function (q) { return exById(q[1]); }).slice(0, 6);
     var hv = ids.filter(function (q) { return exById(q[1]).c; })[0] || ids[0];
     var hs = $$('.lf-lsp-h span', pv);
-    hs[0].textContent = d.n + ' day, with ' + LS_N[ls];
+    hs[0].textContent = d.n;
     hs[1].textContent = hv ? 'rest ' + lfRestTxt(lfRestOf(hv[1])) : '';
     var l = $('.lf-lsp-l', pv); l.textContent = '';
     ids.forEach(function (q) {
@@ -6788,6 +6790,7 @@ function lfZonesSheet(fresh) {
     lfRender(); s.close(true);
     lfToast(moved ? 'Saved. Today\u2019s workout now lifts ' + LS_N[ls] : 'Targets saved', function () { var o = JSON.parse(was); S.focus = o.f; if (o.zn === null) delete S.zn; else S.zn = o.zn; if (o.zc) S.zc = 1; else delete S.zc; if (o.ls) S.ls = o.ls; else delete S.ls; lfSave(); if (moved) lfLsApply(); lfRender(); });
   });
+  $$('.lf-zn-d button', b).forEach(function (x) { x.addEventListener('click', function () { pvDay = pvDay === x.dataset.d ? null : x.dataset.d; paintLs(); }); });
   paintLs(); refresh();
 }
 /* the day the style preview shows: today's, if today is a training day, otherwise the first one in the split */

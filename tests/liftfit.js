@@ -1254,6 +1254,13 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     });
     const pick = async (k) => { await page.evaluate((k) => document.querySelector('#lfLsSeg button[data-ls="' + k + '"]').click(), k); await page.waitForTimeout(300); };
     await page.evaluate(() => window.__ls.lfZonesSheet()); await page.waitForTimeout(700);
+    /* NO PREVIEW UNTIL YOU PICK A DAY: the split's weekdays may be a list you train in any order, so the sheet does not guess */
+    const pv0 = await page.evaluate(() => ({ hid: document.getElementById('lfLsPv').hidden, btns: document.querySelectorAll('.lf-zn-d button').length, small: [...document.querySelectorAll('.lf-zn-d button')].filter((x) => x.getBoundingClientRect().height < 44).length }));
+    ok('the sheet opens with no day previewed, and every training day in the split above is a button you can press', pv0.hid && pv0.btns >= 3 && pv0.small === 0, pv0);
+    const firstId = await page.evaluate(() => window.__ls.lfProgFirstDay().id);
+    await page.click('.lf-zn-d button[data-d="' + firstId + '"]'); await page.waitForTimeout(300);
+    const pv1 = await page.evaluate((id) => ({ hid: document.getElementById('lfLsPv').hidden, on: [...document.querySelectorAll('.lf-zn-d button[aria-pressed="true"]')].map((x) => x.dataset.d), head: document.querySelector('#lfLsPv .lf-lsp-h span').textContent }), firstId);
+    ok('pressing a day shows that session, marks the day, and names it', !pv1.hid && pv1.on.length >= 1 && pv1.on.every((d) => d === firstId) && pv1.head.length > 0 && !/with/.test(pv1.head), pv1);
     const st = await sheet();
     const tagsOk = st.rows.length >= 3 && st.rows.every((r) => (r.tag === 'Heavy') === (r.cls === 'is-h')) && st.rows.some((r) => r.tag === 'Heavy') && st.rows.some((r) => r.tag === 'Light');
     ok('the targets sheet asks how you lift them, Standard by default, and shows a day of the split with each lift tagged Heavy or Light', st.pills === 3 && st.on === 'Standard' && tagsOk, st);
@@ -1263,6 +1270,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('Volume: 4 × 10–12 and 4 × 12–15, a shorter rest, and more sets a week', vo.rows.every((r) => r.sr === (r.tag === 'Heavy' ? '4 × 10–12' : '4 × 12–15')) && vo.rest === 'rest 60–90s' && vo.tot > st.tot, { vo, std: st.tot });
     await pick('s'); const back = await sheet();
     ok('going back to Standard shows the program as written', JSON.stringify(back.rows) === JSON.stringify(st.rows), back);
+    await page.click('.lf-zn-d button[data-d="' + firstId + '"]'); await page.waitForTimeout(200);
+    ok('pressing the same day again puts the preview away', await page.evaluate(() => document.getElementById('lfLsPv').hidden));
     await pick('h'); await page.click('#lfZnSave'); await page.waitForTimeout(700);
     ok('Save keeps Heavy', await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).ls) === 'h');
     const ses = await page.evaluate(() => {
