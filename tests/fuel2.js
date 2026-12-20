@@ -1929,6 +1929,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const bar = () => page.evaluate(() => fuFoodSheet(fuCleanFood({ id: 'off1', n: 'white rocky road', br: 'fibre boost', bc: '9348876000123', per: { g: 100, p: 33.5, c: 41.7, f: 9.2 }, sv: [{ n: '1 bar · 60 g', m: 0.6 }], src: 'off' }), { meal: 'b', day: fuDay }));
     await bar(); await page.waitForTimeout(400);
     ok('a scanned product asks Is this food accurate, with No and Yes', await page.evaluate(() => /Is this food accurate\?/.test(fuTrue.textContent) && !!document.querySelector('#fuTrueNo') && fuTrueYes.getAttribute('aria-pressed') === 'false'));
+    const row = await page.evaluate(() => { const r = fuTrue.getBoundingClientRect(), b = fuTrueYes.getBoundingClientRect(), cs = getComputedStyle(fuTrue); return { h: r.height, bg: cs.backgroundColor, bh: b.height, hit: document.elementFromPoint(b.left + b.width / 2, b.top - 6) === fuTrueYes }; });
+    ok('it is one small line under the brand, not a card, and Yes is still a 44px press', row.h <= 32 && /rgba\(0, 0, 0, 0\)|transparent/.test(row.bg) && row.bh <= 30 && row.hit, row);
     await page.click('#fuTrueYes'); await page.waitForTimeout(200);
     const y = await page.evaluate(() => ({ p: fuTrueYes.getAttribute('aria-pressed'), ok: S.okbc.slice() }));
     ok('Yes is pressed and remembered for that barcode', y.p === 'true' && y.ok.join() === '9348876000123', y);

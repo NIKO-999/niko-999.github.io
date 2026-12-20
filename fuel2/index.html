@@ -517,10 +517,15 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 #fuAddBody .fu-list { background: none; box-shadow: none; padding: 0; border-radius: 0; margin-top: 4px; }
 #fuAddBody .fu-list > .fu-frw, #fuAddBody .fu-list > .fu-row { background: var(--card); border-radius: 16px; padding: 4px 12px 4px 14px; margin-top: 8px; border-top: 0; box-shadow: var(--card-shadow); }
 /* ── recipes ── */
-.fu-true { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--card); }
-.fu-true > span { flex: 1; font-size: 15px; font-weight: 600; }
-.fu-trb { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; min-width: 64px; padding: 0 14px; border-radius: 999px; color: var(--log-ink); font-weight: 600; font-size: 15px; }
-.fu-trb .fu-ic { width: 17px; height: 17px; }
+/* ONE SMALL LINE UNDER THE BRAND, not a card: the question is asked of
+   every scanned food, so it must not outweigh the food. The buttons draw
+   at 28px and reach 44 with an invisible margin, so they are still easy
+   to press */
+.fu-true { display: flex; align-items: center; gap: 4px; margin: 0 0 8px; }
+.fu-true > span { flex: 1; font-size: 13px; font-weight: 500; color: var(--dim); }
+.fu-trb { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 28px; padding: 0 10px; border-radius: 999px; color: var(--log-ink); font-weight: 600; font-size: 13px; }
+.fu-trb::after { content: ''; position: absolute; inset: -8px -2px; }
+.fu-trb .fu-ic { width: 13px; height: 13px; }
 .fu-trb.is-yes { background: color-mix(in srgb, var(--log-ink) 16%, transparent); }
 .fu-trb.is-yes[aria-pressed="true"] { background: var(--log); color: var(--on-log); }
 .fu-rced { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; margin: -4px 0 2px; color: var(--log-ink); font-weight: 600; font-size: 14px; }
