@@ -661,10 +661,10 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.click('#lfZnSave'); await settle(p);
     ok('changing one figure changes that one: the others are as saved, and a range you did not touch is still a range', await saved() === 'Quads:18-18 Hamstrings:9-9 Calves:15-15 Glutes:10-10 Chest:12-12 Back:12-16 Shoulders:20-20', await saved());
     await p.click('#lfTgEdit'); await settle(p);
-    await p.click('#lfZnSeg button >> nth=1'); await p.waitForTimeout(200);
+    await p.click('#lfLsSeg button >> nth=1'); await p.waitForTimeout(200);
     await p.click('#lfZnSave'); await settle(p);
     const z = await saved();
-    ok('pressing How hard is the one thing that puts the suggestions over all of them', z !== 'Quads:18-18 Hamstrings:9-9 Calves:15-15 Glutes:10-10 Chest:12-12 Back:12-16 Shoulders:20-20' && /Back:\d+-\d+/.test(z) && !/Back:12-16/.test(z), z);
+    ok('pressing a volume is the one thing that puts the suggestions over all of them', z !== 'Quads:18-18 Hamstrings:9-9 Calves:15-15 Glutes:10-10 Chest:12-12 Back:12-16 Shoulders:20-20' && /Back:\d+-\d+/.test(z) && !/Back:12-16/.test(z), z);
     await o.c.close();
   }
 
@@ -913,7 +913,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('moving a slider updates that muscle at once: its status and its text, while the programme under it stays as written', ca.s !== cb.s && ca.t !== cb.t && ca.s === 'below' && ca.eff === cb.eff, [cb, ca]);
     ok('and the overall summary changes with it, without saving anything', (await q.textContent('#lfVolSay')) !== sumBefore && await q.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).focus.filter((f) => f.m === 'Chest')[0].lo) === 19);
     ok('muscles that were not touched keep their own assessment', ha.s === hb.s && ha.t === hb.t);
-    await q.click('#lfZnSeg button >> nth=2'); await q.waitForTimeout(200);
+    await q.click('#lfLsSeg button >> nth=2'); await q.waitForTimeout(200);
     const pr = await rowOf('Chest');
     ok('changing the mode re-judges every muscle: Push has its own ranges', pr.zone !== ca.zone || pr.s !== ca.s);
     await q.locator('#lfZnRows .lf-vnt').first().click(); await q.waitForTimeout(150);
@@ -930,7 +930,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('moving a slider makes the targets Custom on its own: a small tag, no extra step', await q.isVisible('#lfZnCus'));
     await q.click('#lfZnBack'); await q.waitForTimeout(450); /* it fades out before it is put away */
     ok('Back to the suggestion restores the preset and the Custom tag goes', await q.isHidden('#lfZnCus'));
-    await q.click('#lfZnSeg button >> nth=1'); await q.waitForTimeout(150);
+    await q.click('#lfLsSeg button >> nth=1'); await q.waitForTimeout(150);
     ok('there is no Optimise button: the modes are the only options', await q.evaluate(() => !/Optimise for me/.test(document.body.innerHTML)));
     await move('Chest', 24); await q.waitForTimeout(150);
     await q.click('#lfZnSave'); await settle(q);
@@ -1258,7 +1258,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const tagsOk = st.rows.length >= 3 && st.rows.every((r) => (r.tag === 'Heavy') === (r.cls === 'is-h')) && st.rows.some((r) => r.tag === 'Heavy') && st.rows.some((r) => r.tag === 'Light');
     ok('the targets sheet asks how you lift them, Standard by default, and shows a day of the split with each lift tagged Heavy or Light', st.pills === 3 && st.on === 'Standard' && tagsOk, st);
     await pick('h'); const hv = await sheet();
-    ok('Heavy: the heavy lifts drop to 2 × 5–8, the light ones to 2 × 8–12, the rest goes to 3–4 min, and the week asks for fewer sets', hv.on === 'Heavy' && hv.rows.every((r) => r.sr === (r.tag === 'Heavy' ? '2 × 5–8' : '2 × 8–12')) && hv.rest === 'rest 3–4 min' && hv.tot < st.tot, { hv, std: st.tot });
+    ok('Heavy: the heavy lifts drop to 2 × 5–8, the light ones stay at 3 × 8–12, the rest goes to 3–4 min, and the week asks for fewer sets', hv.on === 'Low volume' && hv.rows.every((r) => r.sr === (r.tag === 'Heavy' ? '2 × 5–8' : '3 × 8–12')) && hv.rest === 'rest 3–4 min' && hv.tot < st.tot, { hv, std: st.tot });
     await pick('v'); const vo = await sheet();
     ok('Volume: 4 × 10–12 and 4 × 12–15, a shorter rest, and more sets a week', vo.rows.every((r) => r.sr === (r.tag === 'Heavy' ? '4 × 10–12' : '4 × 12–15')) && vo.rest === 'rest 60–90s' && vo.tot > st.tot, { vo, std: st.tot });
     await pick('s'); const back = await sheet();
@@ -1269,9 +1269,24 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const T = window.__ls; T.lfStart(T.lfProgFirstDay());
       return T.act.x.map((e) => ({ id: e.id, heavy: !!T.exById(e.id).c, n: e.sets.length, tg: (e.tg || []).slice(0, 3).join(','), rest: T.lfRestOf(e.id).lo }));
     });
-    ok('a workout started on Heavy has 2 sets on every lift, the heavy ones aiming 5–8 with 3–4 min rest, the light ones 8–12', ses.length >= 3 && ses.every((e) => e.n === 2 && e.tg === (e.heavy ? '2,5,8' : '2,8,12') && e.rest === (e.heavy ? 180 : 120)), ses);
+    ok('a workout started on Heavy has 2 sets on a compound aiming 5–8 with 3–4 min rest, and 3 on an isolation aiming 8–12', ses.length >= 3 && ses.some((e) => e.heavy) && ses.some((e) => !e.heavy) && ses.every((e) => e.n === (e.heavy ? 2 : 3) && e.tg === (e.heavy ? '2,5,8' : '3,8,12') && e.rest === (e.heavy ? 180 : 120)), ses);
     const card = await page.evaluate(() => { const e = [...document.querySelectorAll('#lfExList .lf-ex')].filter((x) => x.querySelector('.lf-tg'))[0]; return e ? e.querySelector('.lf-tg').textContent : ''; });
-    ok('and the workout card says it', /^2 × (5–8|8–12)/.test(card), card);
+    ok('and the workout card says it', /^(2 × 5–8|3 × 8–12)/.test(card), card);
+    await page.evaluate(() => window.__ls.lfEnd()); await page.waitForTimeout(300);
+    /* CHOSEN MID-WORKOUT, THE WORKOUT CHANGES: a Standard workout already going takes Heavy's sets the moment it is saved, and a ticked set is never taken away */
+    const mid = await page.evaluate(() => {
+      const T = window.__ls; delete T.S.ls; T.lfStart(T.lfProgFirstDay());
+      const cs = T.act.x.filter((e) => T.exById(e.id).c);
+      cs[0].sets.forEach((q) => { q.ok = 1; q.w = 60; q.r = 8; });
+      return { before: T.act.x.map((e) => e.sets.length), keep: cs[0].id };
+    });
+    await page.evaluate(() => window.__ls.lfZonesSheet()); await page.waitForTimeout(700);
+    await pick('h'); await page.click('#lfZnSave'); await page.waitForTimeout(700);
+    const aft = await page.evaluate((keep) => {
+      const T = window.__ls; return { toast: (document.querySelector('.lf-toast') || {}).textContent || '', x: T.act.x.map((e) => ({ id: e.id, heavy: !!T.exById(e.id).c, n: e.sets.length, ok: e.sets.filter((q) => q.ok).length, tg: (e.tg || []).slice(0, 3).join(',') })), keep };
+    }, mid.keep);
+    ok('Heavy saved mid-workout rewrites it: compounds to 2 sets, isolations to 3, and the compound already done keeps every set it ticked',
+      aft.x.length === mid.before.length && aft.x.every((e, i) => e.id === aft.keep ? (e.n === mid.before[i] && e.ok === e.n) : e.n === (e.heavy ? 2 : 3) && e.tg === (e.heavy ? '2,5,8' : '3,8,12')) && /Low volume/.test(aft.toast), { mid, aft });
     await page.evaluate(() => window.__ls.lfEnd()); await page.waitForTimeout(300);
     await c.close();
   }

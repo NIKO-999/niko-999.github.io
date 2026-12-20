@@ -691,19 +691,20 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-wo-re small { font-size: 13px; font-weight: 500; color: var(--dim); }
 /* HOW YOU LIFT THEM, in the targets sheet: three pills, then one day of the split as it would start, each lift tagged Heavy or Light */
 #lfLs { margin: 6px 0 14px; }
-.lf-lsc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.lf-lsc button { min-height: 44px; border-radius: 22px; background: var(--card2); color: var(--dim); font-size: 15px; font-weight: 500; }
-.lf-lsc button.is-on { background: var(--ink); color: var(--bg); font-weight: 600; }
-#lfLsSay { margin: 8px 0 10px; }
+.lf-lsc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 14px; background: var(--card2); }
+.lf-lsc button { min-height: 44px; border-radius: 11px; background: none; color: var(--dim); font-size: 14px; font-weight: 500; }
+.lf-lsc button.is-on { background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink); font-weight: 600; }
+#lfLs #lfZnSay { margin: 8px 0 10px; }
 .lf-lsp { background: var(--card2); border-radius: 16px; padding: 4px 14px; }
 .lf-lsp-h { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--dim); padding: 10px 0 6px; }
 .lf-lsp-r { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid var(--line); }
-.lf-lsp-r > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.lf-lsp-r b { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lf-lsp-r i { flex: none; font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; }
-.lf-lsp-r i.is-h { color: var(--lsh); background: color-mix(in srgb, var(--lsh) 18%, transparent); }
-.lf-lsp-r i.is-l { color: var(--lsl); background: color-mix(in srgb, var(--lsl) 18%, transparent); }
-.lf-lsp-r em { flex: none; font-style: normal; font-weight: 600; font-size: 15px; }
+.lf-lsp-r > span { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 9px; min-width: 0; }
+.lf-lsp-r b { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* HEAVY OR LIGHT IS A DOT before the name, in its colour: the word stays in the element for a screen reader and is not drawn */
+.lf-lsp-r i { flex: none; width: 7px; height: 7px; border-radius: 50%; font-size: 0; color: transparent; overflow: hidden; }
+.lf-lsp-r i.is-h { background: var(--lsh); }
+.lf-lsp-r i.is-l { background: var(--lsl); }
+.lf-lsp-r em { flex: none; font-style: normal; font-weight: 500; font-size: 14px; color: var(--dim); }
 .lf-web-go { max-width: 260px; text-decoration: none; display: grid; place-items: center; } .lf-web-mv { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .lf-force-h { animation: none; } }
 .lf-rowl em { font-style: normal; color: var(--dim); }
@@ -3976,14 +3977,33 @@ var ISO_REPS = { Shoulders: [12, 20], Calves: [10, 20], Abs: [10, 15], Core: [10
 /* HOW YOU LIFT THEM: Heavy, Standard or Volume, chosen beside the weekly targets. Standard is the program as written. Heavy is fewer, heavier sets: the heavy lifts (the compounds) drop to 2 × 5–8 with longer rest, the light ones to 2 × 8–12. Volume is more, lighter sets with short rest. It is applied where a workout starts, so the sets, the rep targets, the aims, the rest timer and the weekly count all follow from one choice, and what you logged stays what you did. A target in seconds or rounds, and a calisthenics day, keep their own. LS_PV is the choice being looked at in the targets sheet before it is saved. */
 var CY_DROP = '<svg class="lf-cyb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.6 6 8 6 11.2A6 6 0 0 1 6 13.7C6 10.5 8.4 7.1 12 2.5z"/></svg>';
 var CY_SPARK = '<svg class="lf-cyb-i is-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>';
-var LS_N = { h: 'Heavy', s: 'Standard', v: 'Volume' }, LS_PV = null;
-var LS_SAY = { h: 'Fewer sets, heavier weight. Heavy lifts drop to 2 sets.', s: 'Your program as written.', v: 'More sets, lighter weight, shorter rest.' };
+var LS_N = { h: 'Low volume', s: 'Standard', v: 'High volume' }, LS_ZN = { h: 0, s: 1, v: 2 }, ZN_LS = ['h', 's', 'v'], LS_PV = null;
+var LS_SAY = { h: 'Fewer, heavier sets. Compounds drop to 2, isolations stay at 3.', s: 'Your program as written.', v: 'More sets, lighter weight, shorter rest.' };
 function lfLs() { var v = LS_PV || (typeof S !== 'undefined' && S && S.ls); return v === 'h' || v === 'v' ? v : 's'; }
 function lfLsTg(id, tg, ls) {
   ls = ls || lfLs(); if (ls === 's' || (tg && tg[3])) return tg;
   var e = exById(id); if (!e || e.m === 'Cardio') return tg;
-  if (ls === 'h') return e.c ? [2, 5, 8] : [2, 8, 12];
+  if (ls === 'h') return e.c ? [2, 5, 8] : [3, 8, 12];
   return e.c ? [4, 10, 12] : [4, 12, 15];
+}
+/* A STYLE SAVED MID-WORKOUT REWRITES THE WORKOUT: every exercise takes the sets the new style gives it. Only sets you have not ticked move: a ticked set is something you did, so it is never taken away, and a list is only cut back as far as the last one ticked. */
+function lfLsApply() {
+  if (typeof act === 'undefined' || !act || act.cal) return 0;
+  var rt = act.rt ? rtById(act.rt) : null, n = 0;
+  act.x.forEach(function (e) {
+    var x = exById(e.id); if (!x || x.m === 'Cardio' || (e.tg && e.tg[3] === 'rounds')) return;
+    var base = rt && rt.tg && (rt.tg[e.from || e.id] || rt.tg[e.id]) || null, tg = lfLsTg(e.id, base);
+    if (!tg) { var rc = lfRec(e.id); tg = [rc.sets, rc.lo, rc.hi]; }
+    var want = tg[0], last = -1;
+    e.sets.forEach(function (q, i) { if (q.ok) last = i; });
+    var was = e.sets.length;
+    while (e.sets.length > want && e.sets.length - 1 > last) e.sets.pop();
+    while (e.sets.length < want) e.sets.push({ w: '', r: '', ok: 0 });
+    var tgWas = JSON.stringify(e.tg || null); e.tg = tg; delete e.xs;
+    if (e.sets.length !== was || JSON.stringify(tg) !== tgWas) n++;
+  });
+  if (n) lfSaveAct();
+  return n;
 }
 function lfRec(id) {
   var e = exById(id), hard = typeof S !== 'undefined' && S && S.prog === 'ul', ls = lfLs(), o;
@@ -6493,7 +6513,7 @@ function lfRange(a, b) { return a === b ? String(a) : a + '–' + b; }
 /* ZONES: the weekly sets for each muscle, worked out from your goal and how long you have trained, and set by one choice, Maintain, Build or Push. A muscle's track is shaded where it works; drag it anywhere and it stays yours. About ten to twenty hard sets a muscle a week builds, six to eight holds, and past twenty returns shrink; bigger muscles take more. */
 var ZG = { build: ['Build muscle', 1], strength: ['Get stronger', .75], lean: ['Stay lean', .85], keep: ['Maintain', .55] };
 var ZX = { new: ['Beginner', 'Under 2 years of consistent training'], some: ['Intermediate', '2 to 3 years'], adv: ['Experienced', 'More than 3 years'] };
-var ZNAME = ['Maintain', 'Build', 'Push'], ZBLURB = ['Hold what you have with the fewest sets.', 'The sweet spot for most people. Steady growth.', 'More volume. Needs good sleep and food.'];
+var ZNAME = ['Low volume', 'Standard', 'High volume'], ZBLURB = ['Hold what you have with the fewest sets.', 'The sweet spot for most people. Steady growth.', 'More volume. Needs good sleep and food.'];
 /* ═══════════ THE REFERENCE RANGES ═══════════
    WHAT THEY ARE. Weekly EFFECTIVE sets per muscle (direct sets + indirect x 0.5, the way the bars count them), as five reference points: [maintenance, minimum effective, productive low, productive high, practical ceiling]. They are configurable programming recommendations, not physiological limits: there is no single best number for everyone, and the editable table below is the one place to change a muscle's.
    WHY THESE SHAPES. (1) Growth rises with weekly sets but with diminishing returns, and the gain per set falls well before the ceiling (Pelland et al., dose-response meta-regressions of weekly volume and frequency; Schoenfeld and colleagues' volume work, where roughly 10 or more hard sets a week per muscle beats fewer, with smaller returns beyond ~20). (2) Maintaining muscle takes far less than building it, about a third of the volume that built it (the maintenance literature, e.g. Bickel et al. 2011; Spiering et al. 2021), so Maintain sits between the first two points. (3) Muscles that other lifts train heavily need fewer DIRECT sets to reach the same total: triceps and front delts through pressing, biceps through rows and pull-downs, glutes through squats and hinges, so their effective ranges are lower and the half-credit for indirect work is what fills them. (4) Muscles that are only lightly hit by compound lifts and recover quickly, lateral and rear delts, calves, abs, take direct work well and sit higher. (5) Spinal erectors and hamstrings under hinges carry a lot of systemic fatigue per set, so their ceilings are lower. (6) The ACSM position stand on resistance training: multiple sets per muscle, 2-3 or more days a week, close to failure for hypertrophy, progressed gradually.
@@ -6675,13 +6695,14 @@ function lfRegionNow(vals, prog, zn, pri) {
 function lfZonesSheet(fresh) {
   fresh = fresh === true; /* from the goal sheet: the suggestions have just changed under every muscle, so it opens on them */
   var ts = lfTargets(); if (!ts.length) { lfToast('Make a split first'); return; }
-  var zn = S.zn === 0 || S.zn === 2 ? S.zn : 1, ed = {}, tch = {}, zoned = fresh, now = ts.reduce(function (a, t) { return a + t[2]; }, 0), rows = {};
+  /* ONE CHOICE, LOW, STANDARD OR HIGH VOLUME: it sets both the weekly sets for every muscle and how each workout is lifted, so the two can never disagree */
+  var zn = LS_ZN[lfLs()], ed = {}, tch = {}, zoned = fresh, now = ts.reduce(function (a, t) { return a + t[2]; }, 0), rows = {};
   /* THE SHEET OPENS ON WHAT YOU SAVED. It used to open on the suggestion for every muscle and Save wrote that suggestion over each of them, so changing one figure replaced all the others with ones you never chose. A saved figure that is not the suggestion is held as yours; pressing How hard puts the suggestions back, on purpose. */
   if (!fresh) ts.forEach(function (t) { if (t[1] !== zVal(t[0], zn)) ed[t[0]] = t[1]; });
   var P = lfProg(), pips = [1, 2, 3, 4, 5, 6, 0].map(function (w, i) { var r = P.days.filter(function (x) { return x.dow === w; })[0]; return '<div class="' + (r ? '' : 'is-off') + '">' + 'MTWTFSS'[i] + '<i>' + (r ? esc(String(r.n).split(/\s+/)[0].slice(0, 5)) : '·') + '</i></div>'; }).join('');
   var b = el('<div id="lfZn"><div class="lf-card lf-zn-sp"><div class="lf-zn-h"><b></b><span></span></div><div class="lf-zn-d">' + pips + '</div></div>'
     + '<div class="lf-zn-bs"><span></span><button type="button" id="lfZnBasis">Change</button></div>'
-    + '<span class="lf-flab" style="margin-top:0">How hard<em class="lf-zn-cus" id="lfZnCus" hidden>Custom</em></span><div class="lf-seg" id="lfZnSeg" style="--n:3"></div><p class="lf-lab" id="lfZnSay" style="margin:8px 0 6px"></p>' + (calOf(lfProgFirstDay()) ? '' : '<div id="lfLs"><span class="lf-flab">How you lift them</span><div class="lf-lsc" id="lfLsSeg" role="radiogroup" aria-label="How you lift them"></div><p class="lf-lab" id="lfLsSay"></p><div class="lf-lsp" id="lfLsPv"><div class="lf-lsp-h"><span></span><span></span></div><div class="lf-lsp-l"></div></div></div>') + '<div class="lf-zn-lg"><i></i>what works for you</div>' + (LF_VOL_ON ? '<div class="lf-vsum" id="lfVolSum"><p id="lfVolSay"></p></div>' : '') + '<div id="lfZnRows"></div></div>');
+    + '<div id="lfLs"><span class="lf-flab" style="margin-top:0">Volume<em class="lf-zn-cus" id="lfZnCus" hidden>Custom</em></span><div class="lf-lsc" id="lfLsSeg" role="radiogroup" aria-label="Volume"></div><p class="lf-lab" id="lfZnSay"></p>' + (calOf(lfProgFirstDay()) ? '' : '<div class="lf-lsp" id="lfLsPv"><div class="lf-lsp-h"><span></span><span></span></div><div class="lf-lsp-l"></div></div>') + '</div>' + '<div class="lf-zn-lg"><i></i>what works for you</div>' + (LF_VOL_ON ? '<div class="lf-vsum" id="lfVolSum"><p id="lfVolSay"></p></div>' : '') + '<div id="lfZnRows"></div></div>');
   $('.lf-zn-h b', b).textContent = P.n; $('.lf-zn-h span', b).textContent = P.days.filter(function (r) { return !r.choice; }).length + ' days a week';
   $('.lf-zn-bs span', b).innerHTML = '<b>' + esc(zg()[0]) + '</b> · ' + esc(zx()[0]);
   function val(m) { return ed[m] !== undefined ? ed[m] : zVal(m, zn); }
@@ -6691,9 +6712,8 @@ function lfZonesSheet(fresh) {
   function paintLs() {
     var box = $('#lfLs', b); if (!box) return;
     $$('#lfLsSeg button', b).forEach(function (x) { var on = x.dataset.ls === ls; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
-    $('#lfLsSay', b).textContent = LS_SAY[ls];
     /* SEE YOUR DAY: one day of the split as it would start with this style, each lift tagged Heavy or Light */
-    var d = lfProgFirstDay(), pv = $('#lfLsPv', b); if (!d) { pv.hidden = true; return; } pv.hidden = false;
+    var d = lfProgFirstDay(), pv = $('#lfLsPv', b); if (!pv) return; if (!d) { pv.hidden = true; return; } pv.hidden = false;
     var swm = S.sw && S.sw[d.id] || {}, ids = d.ex.map(function (id0) { return [id0, swm[id0] && exById(swm[id0]) ? swm[id0] : id0]; }).filter(function (q) { return exById(q[1]); }).slice(0, 6);
     var hv = ids.filter(function (q) { return exById(q[1]).c; })[0] || ids[0];
     var hs = $$('.lf-lsp-h span', pv);
@@ -6743,14 +6763,12 @@ function lfZonesSheet(fresh) {
     });
     var tot = ts.reduce(function (a, t) { return a + val(t[0]); }, 0);
     if (LF_VOL_ON) paintVol();
-    $$('#lfZnSeg button', b).forEach(function (x) { x.setAttribute('aria-pressed', +x.dataset.z === zn ? 'true' : 'false'); });
     /* CUSTOM IS NOT A BUTTON: it is what the targets are the moment one of them is not the preset's. The preset stays lit underneath, because Back to the suggestion returns to it; pressing a preset again regenerates it. */
-    var cus = nEd() > 0; lfFadeTo($('#lfZnCus', b), cus); $('#lfZnSeg', b).classList.toggle('is-cus', cus);
-    $('#lfZnSay', b).textContent = (cus ? 'Your own targets, still checked.' : ZBLURB[zn]) + ' ' + tot + ' sets a week' + (tot !== now ? ', ' + now + ' now.' : '.');
+    var cus = nEd() > 0; lfFadeTo($('#lfZnCus', b), cus); $('#lfLsSeg', b).classList.toggle('is-cus', cus);
+    $('#lfZnSay', b).textContent = (cus ? 'Your own targets, still checked.' : LS_SAY[ls]) + ' ' + tot + ' sets a week' + (tot !== now ? ', ' + now + ' now.' : '.');
     lfFadeTo(back, !(!nEd() || !(Object.keys(tch).length || zoned))); back.textContent = 'Back to the suggestion (' + nEd() + ' changed)';
   }
-  ['h', 's', 'v'].forEach(function (k) { var sg = $('#lfLsSeg', b); if (!sg) return; var x = el('<button type="button" role="radio"></button>'); x.dataset.ls = k; x.textContent = LS_N[k]; x.addEventListener('click', function () { if (ls === k) return; ls = k; LS_PV = k; ed = {}; tch = {}; zoned = true; paintLs(); refresh(); }); sg.appendChild(x); });
-  [0, 1, 2].forEach(function (z) { var x = el('<button type="button"></button>'); x.dataset.z = z; x.textContent = ZNAME[z]; x.addEventListener('click', function () { zn = z; ed = {}; tch = {}; zoned = true; refresh(); }); $('#lfZnSeg', b).appendChild(x); });
+  ['h', 's', 'v'].forEach(function (k) { var sg = $('#lfLsSeg', b); if (!sg) return; var x = el('<button type="button" role="radio"></button>'); x.dataset.ls = k; x.textContent = LS_N[k]; x.addEventListener('click', function () { if (ls === k && !nEd()) return; ls = k; LS_PV = k; zn = LS_ZN[k]; ed = {}; tch = {}; zoned = true; paintLs(); refresh(); }); sg.appendChild(x); });
   ts.forEach(function (t) {
     var m = t[0], r = el('<div class="lf-zr"><div class="lf-zr-l"><span></span><span><b class="lf-num"></b> <em>sets</em></span></div><div class="lf-zt"><i class="rl"></i><i class="zo"></i><i class="fi"></i><i class="dt"></i><input type="range" min="2" max="24" step="1" /></div><div class="lf-vn" aria-live="polite"></div></div>');
     $('.lf-zr-l span', r).textContent = m;
@@ -6765,8 +6783,10 @@ function lfZonesSheet(fresh) {
   save.addEventListener('click', function () {
     var was = JSON.stringify({ f: S.focus, zn: S.zn === undefined ? null : S.zn, zc: S.zc ? 1 : 0, ls: S.ls || null });
     S.focus.forEach(function (f) { var v = val(f.m); if (!zoned && !tch[f.m] && f.lo !== f.hi) return; if (v !== f.lo || v !== f.hi) delete f.a; f.lo = v; f.hi = v; }); S.zn = zn; if (nEd()) S.zc = 1; else delete S.zc;
-    if (ls === 's') delete S.ls; else S.ls = ls; LS_PV = null; lfSave(); lfRender(); s.close(true);
-    lfToast('Targets saved', function () { var o = JSON.parse(was); S.focus = o.f; if (o.zn === null) delete S.zn; else S.zn = o.zn; if (o.zc) S.zc = 1; else delete S.zc; if (o.ls) S.ls = o.ls; else delete S.ls; lfSave(); lfRender(); });
+    var lsWas = S.ls || 's'; if (ls === 's') delete S.ls; else S.ls = ls; LS_PV = null; lfSave();
+    var moved = lsWas !== ls ? lfLsApply() : 0;
+    lfRender(); s.close(true);
+    lfToast(moved ? 'Saved. Today\u2019s workout now lifts ' + LS_N[ls] : 'Targets saved', function () { var o = JSON.parse(was); S.focus = o.f; if (o.zn === null) delete S.zn; else S.zn = o.zn; if (o.zc) S.zc = 1; else delete S.zc; if (o.ls) S.ls = o.ls; else delete S.ls; lfSave(); if (moved) lfLsApply(); lfRender(); });
   });
   paintLs(); refresh();
 }
@@ -9397,7 +9417,7 @@ function lfProgUnpack(text) {
 /* THE FIRST SPLIT ASKS WHAT YOUR TARGETS ARE. They are already worked out from the sets the week holds, so the answer is usually Keep these. */
 function lfTargetsAsk() {
   /* ONE CHOICE OF THREE, with the weekly total each comes to; the numbers per muscle are one press away */
-  var zn = S.zn === 0 || S.zn === 2 ? S.zn : 1;
+  var zn = LS_ZN[lfLs()];
   var b = el('<div><p class="lf-lab" style="margin:0 0 10px">Weekly sets for every muscle, worked out from your split. Change any of them later.</p><div id="lfTgOpts"></div></div>');
   function paint() { $$('#lfTgOpts button', b).forEach(function (x) { x.setAttribute('aria-pressed', +x.dataset.z === zn ? 'true' : 'false'); }); }
   [0, 1, 2].forEach(function (z) {
@@ -9408,8 +9428,8 @@ function lfTargetsAsk() {
   paint();
   var keep = el('<button type="button" class="lf-btn is-ink is-full" id="lfTgKeep">Set targets</button>'), chg = el('<button type="button" class="lf-btn is-full" id="lfTgChange" style="margin-top:10px">See the numbers per muscle</button>');
   var sh = lfSheet({ title: 'What are your targets?', body: b, foot: [keep, chg] });
-  keep.addEventListener('click', function () { S.focus.forEach(function (f) { var v = zVal(f.m, zn); f.lo = v; f.hi = v; delete f.a; }); S.zn = zn; lfSave(); lfRender(); sh.close(true); });
-  chg.addEventListener('click', function () { S.zn = zn; lfSave(); sh.close(true); setTimeout(lfZonesSheet, 260); });
+  keep.addEventListener('click', function () { S.focus.forEach(function (f) { var v = zVal(f.m, zn); f.lo = v; f.hi = v; delete f.a; }); S.zn = zn; if (zn === 1) delete S.ls; else S.ls = ZN_LS[zn]; lfSave(); lfRender(); sh.close(true); });
+  chg.addEventListener('click', function () { S.zn = zn; if (zn === 1) delete S.ls; else S.ls = ZN_LS[zn]; lfSave(); sh.close(true); setTimeout(lfZonesSheet, 260); });
 }
 /* ── TRAINING PLANS ─────────────────────────────────────────────────────
    Thirteen ready-made splits, four to seven days a week. Each day is
