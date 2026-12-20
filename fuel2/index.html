@@ -3808,6 +3808,41 @@ function fuLabelImage(file) {
 /* only the App Store app can read a label; the website has no way to */
 function fuLabelCan() { var P = fuNat('FuelWidgets'); return !!(P && typeof P.readText === 'function'); }
 function fuLabelRead(file) { return fuReadLines(file).then(fuLabelParse); }
+/* THE FRONT OF THE PACK names what the panel never does: the brand and the
+   product. Read as the lines the phone's text reader gives, each with its
+   height, and the biggest type is what a pack is shouting. The two largest
+   lines are the brand and the name, top one the brand, because a pack puts
+   its maker over its product; a line marked with a registered or trade
+   mark is the brand wherever it sits. Weights, claims and figures are
+   never either. What it cannot tell apart it leaves as the name alone,
+   which is the box you would type in anyway */
+function fuFrontParse(lines) {
+  var JUNK = /\b(\d+(\.\d+)?\s*(g|kg|ml|l|mg|kj|cal|kcal|pack|x)\b|serves?|servings?|net\s*(wt|weight)?|ingredients?|nutrition|per\s+\d|best\s+before|use\s+by|made\s+in|product\s+of|www\.|\.com|%)/i;
+  var rows = (lines || []).map(function (l) {
+    var t = String((l && l.t) || '').replace(/\s+/g, ' ').trim();
+    return { t: t, y: +l.y || 0, h: +l.h || 0, mark: /[\u00ae\u2122]|\(r\)|\btm\b/i.test(t) };
+  }).filter(function (r) { return r.t.length >= 2 && /[a-z]{2}/i.test(r.t) && !JUNK.test(r.t) && (r.t.match(/[a-z]/gi) || []).length >= r.t.length * 0.5; });
+  if (!rows.length) return { n: '', br: '' };
+  function tidy(t) {
+    t = t.replace(/[\u00ae\u2122]|\((r|tm)\)/gi, '').replace(/\s+/g, ' ').trim();
+    /* a pack prints in capitals; a diary does not */
+    if (t === t.toUpperCase()) t = t.toLowerCase().replace(/(^|[\s\-\/&])([a-z])/g, function (m, a, c) { return a + c.toUpperCase(); });
+    return t;
+  }
+  var byH = rows.slice().sort(function (a, b) { return b.h - a.h; }), top = byH[0].h;
+  var big = byH.filter(function (r) { return r.h >= top * 0.55; });
+  var brand = rows.filter(function (r) { return r.mark; })[0] || null, nameRow;
+  if (brand) nameRow = byH.filter(function (r) { return r !== brand; })[0] || null;
+  else if (big.length >= 2) { var two = big.slice(0, 2).sort(function (a, b) { return a.y - b.y; }); brand = two[0]; nameRow = two[1]; }
+  else nameRow = byH[0];
+  /* a name that runs to two lines of the same type is one name */
+  var parts = [];
+  if (nameRow) {
+    parts = rows.filter(function (r) { return r !== brand && Math.abs(r.h - nameRow.h) <= nameRow.h * 0.2 && Math.abs(r.y - nameRow.y) <= nameRow.h * 2.6; })
+      .sort(function (a, b) { return a.y - b.y; }).slice(0, 3);
+  }
+  return { n: tidy(parts.map(function (r) { return r.t; }).join(' ')).slice(0, 80), br: brand ? tidy(brand.t).slice(0, 40) : '' };
+}
 /* ═══════════ A PHOTO OF WHAT YOU ATE ═══════════
    A nutrition panel, a meal-prep container's sticker, a screenshot of a
    menu or a delivery app: read on the phone like the label is, then
@@ -4160,7 +4195,7 @@ function fuOwnSheet(meal, k, bc, o) {
      caret goes to the Name, the one thing a nutrition panel never says.
      Kept in your foods by default, since a label worth photographing is a
      food you will have again. */
-  var lbl = null, said = null;
+  var lbl = null, said = null, frontNext = null;
   /* the one line a label or a photo says its energy on */
   if (fuLabelCan() || o.read) said = el('<p class="fu-lbl-said" id="fuLabelSaid" hidden></p>');
   if (fuLabelCan()) {
@@ -4246,7 +4281,26 @@ function fuOwnSheet(meal, k, bc, o) {
         fuLabelFill(r);
       }).catch(function () { lbl.classList.remove('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Scan the nutrition label'; fuToast('Could not read that label'); });
     }
-    b.appendChild(lbl); b.appendChild(lin); b.appendChild(said);
+    /* THE SECOND PHOTO: the front, for the name and the brand. It follows
+       the label by itself, since a product is the two together, and it is
+       a button of its own for a front taken first or taken again */
+    var fr = el('<button type="button" class="fu-lbl" id="fuFrontGo">' + IC.camera + '<span>Snap the front of the pack</span><small></small></button>');
+    var frIn = el('<input type="file" accept="image/*" capture="environment" id="fuFrontIn" hidden>');
+    fr.addEventListener('click', function () { frIn.value = ''; frIn.click(); });
+    frIn.addEventListener('change', function () {
+      var f0 = frIn.files && frIn.files[0]; if (!f0) return;
+      fr.classList.add('is-busy'); $('span', fr).textContent = 'Reading the front…'; $('small', fr).textContent = '';
+      fuReadLines(f0).then(fuFrontParse).then(function (r) {
+        fr.classList.remove('is-busy'); $('span', fr).textContent = 'Snap the front of the pack';
+        if (!r.n && !r.br) { $('small', fr).textContent = 'Could not read it'; fuToast('Could not read the front. Try again with the name filling the photo'); return; }
+        if (r.n) $('#fuOwnN', b).value = r.n;
+        if (r.br) setBr(r.br);
+        $('small', fr).textContent = 'Read';
+        var nm1 = $('#fuOwnN', b); nm1.focus(); try { nm1.setSelectionRange(nm1.value.length, nm1.value.length); } catch (e) {}
+      }).catch(function () { fr.classList.remove('is-busy'); $('span', fr).textContent = 'Snap the front of the pack'; fuToast('Could not read the front'); });
+    });
+    frontNext = function () { if (!($('#fuOwnN', b).value || '').trim()) setTimeout(function () { fr.click(); }, 450); };
+    b.appendChild(lbl); b.appendChild(fr); b.appendChild(lin); b.appendChild(frIn); b.appendChild(said);
   }
   /* A PHOTO ALREADY READ (o.read, from the add page's Photo tile) comes in
      with its figures in the boxes and what it said above them, and the
@@ -4264,6 +4318,7 @@ function fuOwnSheet(meal, k, bc, o) {
     /* the words go in first, so the drawer opens to the height they need */
     if (r.e) { said.textContent = 'The label says ' + fmtN(Math.round((r.eu === 'kcal' ? r.e / KJ : r.e) * m)) + ' ' + (r.eu === 'kcal' ? 'kcal' : 'kJ') + ' ' + (r.sq ? 'a serve' : 'per 100 g'); fuDrawer(said, true); }
     var nm = $('#fuOwnN', b); nm.focus(); try { nm.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    if (frontNext) frontNext();
   }
   function fuShotFill(r) {
     ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, b).value = r[x] === null || r[x] === undefined ? '' : String(r1(r[x])); });

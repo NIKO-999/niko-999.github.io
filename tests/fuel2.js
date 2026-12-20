@@ -2666,6 +2666,23 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('and it is kept under the barcode with the brand the screen gave', sv && sv.br === 'Chobani' && sv.n === 'Strawberry Protein Greek Yoghurt', sv);
       await page.evaluate(() => { window.Capacitor.Plugins.FuelWidgets.readText = window.__rt; delete window.Capacitor.Plugins.FuelWidgets.scanLabel; fuCloseAll(); }); await page.waitForTimeout(400);
     }
+    /* THE FRONT OF THE PACK follows the label by itself and fills the name
+       and the brand: the biggest type, the maker over the product */
+    {
+      const FRONT = [{ t: 'CHOBANI\u00ae', x: 0.2, y: 0.1, w: 0.6, h: 0.08 }, { t: 'Greek Yogurt', x: 0.2, y: 0.25, w: 0.6, h: 0.06 }, { t: 'Strawberry', x: 0.2, y: 0.32, w: 0.6, h: 0.06 }, { t: 'High Protein', x: 0.2, y: 0.45, w: 0.4, h: 0.03 }, { t: '170g', x: 0.7, y: 0.9, w: 0.2, h: 0.03 }];
+      await page.evaluate(({ LINES, FRONT }) => { const P = window.Capacitor.Plugins.FuelWidgets; P.scanLabel = async () => ({ lines: LINES }); window.__rt = P.readText; P.readText = async () => ({ lines: FRONT }); fuCloseAll(); fuOwnSheet('b'); }, { LINES, FRONT });
+      await page.waitForTimeout(450);
+      const fc = page.waitForEvent('filechooser', { timeout: 2500 }).catch(() => null);
+      await page.evaluate(() => { const a = document.querySelectorAll('#fuLabelGo'); a[a.length - 1].click(); });
+      const chooser = await fc;
+      ok('once the label is read, the camera opens again for the front of the pack', !!chooser && (await page.evaluate(() => fuOwnp.value)) === '3.3');
+      if (chooser) await chooser.setFiles({ name: 'front.png', mimeType: 'image/png', buffer: PNG });
+      await page.waitForTimeout(700);
+      const fv = await page.evaluate(() => ({ n: fuOwnN.value, br: fuOwnBr.value, p: fuOwnp.value }));
+      ok('the front fills the name and the brand, and leaves the label\'s figures', fv.n === 'Greek Yogurt Strawberry' && fv.br === 'Chobani' && fv.p === '3.3', fv);
+      ok('a weight, a claim and a figure are never the name', await page.evaluate(() => { const r = fuFrontParse([{ t: 'NET WT 300g', y: 0.1, h: 0.2 }, { t: 'Rolled Oats', y: 0.4, h: 0.1 }]); return r.n === 'Rolled Oats' && r.br === ''; }));
+      await page.evaluate(() => { const P = window.Capacitor.Plugins.FuelWidgets; P.readText = window.__rt; delete P.scanLabel; fuCloseAll(); }); await page.waitForTimeout(400);
+    }
     /* a label it cannot read says so and fills nothing */
     await page.evaluate(() => { window.Capacitor.Plugins.FuelWidgets.readText = async () => ({ lines: [{ t: 'Best before 12 Jan', x: 0.1, y: 0.1, w: 0.5, h: 0.03 }] }); fuOwnSheet('l'); });
     await page.waitForTimeout(450);
