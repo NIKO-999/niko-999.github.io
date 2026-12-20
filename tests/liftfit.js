@@ -273,7 +273,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     for (const [lab, seed, at, partner] of cases) {
       const c = await browser.newContext(PHONE);
       await c.addInitScript(freeze(at));
-      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); } catch (e) {}`);
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfFood = 1; window.__lfNoXmas = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); } catch (e) {}`);
       const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
       await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1500);
       const r = await page.evaluate(() => { const f = document.querySelector('#lfFood'); if (!f) return null; const b = f.getBoundingClientRect(), row = f.parentNode; return { w: Math.round(b.width), p: [...row.children].filter((x) => x !== f).map((x) => x.id).join(), top: [...row.children].every((x) => Math.abs(x.getBoundingClientRect().top - b.top) < 2) }; });
@@ -454,6 +454,10 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
   {
     const o = await open();
     const p = o.page;
+    /* FOOD IS HIDDEN BY DEFAULT: nothing on the home screen opens Fuel until LF_FOOD comes back on */
+    const hid = await p.evaluate(() => ({ food: !!document.querySelector('#lfFood'), go: !!document.querySelector('#lfGo'), row: !!document.querySelector('.lf-gorow') }));
+    ok('Food is hidden for now: no Food button and no row built for it, and Start is still there', !hid.food && !hid.row && hid.go, hid);
+    await o.c.addInitScript('window.__lfFood = 1'); await p.reload(); await p.waitForTimeout(1200);
     await p.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
     const geo = () => p.evaluate(() => { const g = document.querySelector('#lfGo'), f = document.querySelector('#lfFood'); if (!g || !f) return { g: !!g, f: !!f }; const a = g.getBoundingClientRect(), b = f.getBoundingClientRect(), w = f.querySelector('span'); return { g: true, f: true, row: g.parentNode === f.parentNode, top: Math.abs(a.top - b.top) < 1, h: Math.abs(a.height - b.height) < 1, right: b.left > a.right, fw: Math.round(b.width), fh: Math.round(b.height), gw: Math.round(a.width), word: Math.round(w.getBoundingClientRect().width), op: getComputedStyle(w).opacity, sw: document.documentElement.scrollWidth, vw: innerWidth, name: f.getAttribute('aria-label') }; });
     const shut = await geo();
@@ -472,6 +476,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* in the app the second press waits to see whether FUEL2 came up: the pill says Opening and the flame breathes, then it folds back */
     const n = await open(undefined, undefined, { serviceWorkers: 'block' });
     await n.page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); tx = tx.replace("if (!LF_NATIVE) { window.open(FU_WEB, '_blank'); return false; }", 'if (false) {}'); r.fulfill({ status: 200, contentType: 'text/html', body: tx }); });
+    await n.c.addInitScript('window.__lfFood = 1');
     await n.page.reload(); await n.page.waitForTimeout(600);
     await n.page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
     await n.page.click('#lfFood'); await n.page.waitForTimeout(450); await n.page.click('#lfFood'); await n.page.waitForTimeout(300);

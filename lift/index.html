@@ -5667,7 +5667,8 @@ function lfRenderHome() {
   var mvc = lfMoveCard(); if (mvc) root.appendChild(mvc);
   var cyn = lfCyNote(); if (cyn) root.appendChild(cyn);
   var cys = lfCySetCard(); if (cys) root.appendChild(cys);
-  root.appendChild(lfFoodPill(lfTodayCard()));
+  /* FOOD IS HIDDEN FOR NOW: the pill and Fuel's door stay in the code and come back by turning LF_FOOD on. The suite turns it on with window.__lfFood to keep its checks running. */
+  var tc = lfTodayCard(); root.appendChild(LF_FOOD || window.__lfFood ? lfFoodPill(tc) : tc);
   root.appendChild(lfProgCard());
   var lvc = lfLvCard(); if (lvc) root.insertBefore(lvc, root.firstChild);
   setTimeout(lfLvCheck, 600);
@@ -11781,6 +11782,7 @@ function lfFoodOpen(f) {
   }, 1400);
   return true;
 }
+var LF_FOOD = false;
 function lfFoodPill(c) {
   if (!c) return c;
   /* FOOD SITS BESIDE WHATEVER THE CARD'S BUTTON IS: Start, Train anyway, Other workout on a choice day, Second session once you have trained. Only a card with none of them leaves it alone on its row. */
