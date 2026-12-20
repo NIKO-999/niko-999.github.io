@@ -4292,14 +4292,17 @@ function fuOwnSheet(meal, k, bc, o) {
      what goes and what does not. On by default, because a product nobody
      shares is a product every other scan misses */
   if (o.seed) { keep = false; share = true; $('#fuOwnSave', card).closest('.fu-frow').hidden = true; }
-  if (o.fix) { keep = true; $('#fuOwnSave', card).closest('.fu-frow').hidden = true; }
+  /* A FIX IS FOR YOU: the product was found, so it is already in a
+     database and the switch to add it to one would be asking a question
+     with no point. It only shows for a barcode nobody has */
+  if (o.fix) { keep = true; share = false; $('#fuOwnSave', card).closest('.fu-frow').hidden = true; }
   if (o.seed) b.appendChild(el('<p class="fu-sub" id="fuOwnSeedSaid" style="margin-top:6px">Barcode ' + esc(bc) + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it, and nothing is added to your day.</p>'));
   function shareRow() {
     card.appendChild(el('<div class="fu-frow"><span>Add to Fuel\'s database</span><button type="button" class="fu-sw" role="switch" id="fuOwnShare" aria-label="Add to Fuel\'s database"></button></div>'));
     b.appendChild(el('<p class="fu-sub" id="fuOwnShareSaid" style="margin-top:6px"></p>'));
     $('#fuOwnShare', b).addEventListener('click', function () { share = !share; paint(); });
   }
-  if (bc && !o.seed) shareRow();
+  if (bc && !o.seed && !o.fix) shareRow();
   /* NO BARCODE, NO DATABASE: a product is found by its barcode, so one
      typed in or read from a screenshot without a scan has nothing to be
      found under. The row scans one in, and with it comes the switch */
@@ -4328,7 +4331,7 @@ function fuOwnSheet(meal, k, bc, o) {
     var is = $$('i', split); is[0].style.flex = String(no ? 0 : 4 * p); is[1].style.flex = String(no ? 0 : 4 * c); is[2].style.flex = String(no ? 0 : 9 * f);
     if (go) go.disabled = no;
     $('#fuOwnSave', b).setAttribute('aria-checked', keep ? 'true' : 'false');
-    if (bc && !o.seed) {
+    if ($('#fuOwnShare', b)) {
       $('#fuOwnShare', b).setAttribute('aria-checked', share ? 'true' : 'false');
       $('#fuOwnShareSaid', b).textContent = share
         ? 'Barcode ' + bc + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it.'
