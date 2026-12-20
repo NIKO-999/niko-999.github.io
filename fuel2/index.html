@@ -635,6 +635,8 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-fvw .fu-sub { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 16px; }
 .fu-fvw.has-u input { padding-right: 38px; }
 .fu-fvw.is-wide input { padding-right: 56px; }
+/* the energy box's unit is a press: kJ or kcal, as the panel prints it */
+.fu-fvw .fu-eub { pointer-events: auto; right: 0; min-width: 52px; min-height: 44px; padding: 0 10px; text-align: right; color: var(--log-ink); font-weight: 600; }
 /* the value box: the field floor is 16px, under which iOS zooms on focus */
 .fu-fv.fu-fvn { width: 190px; text-align: left; text-align-last: left; font-weight: 500; }
 .fu-fv { width: 132px; background: var(--card2); border: 0; border-radius: 9px; height: 34px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); text-align: right; text-align-last: right; -webkit-appearance: none; appearance: none; outline: none; text-overflow: ellipsis; }
@@ -1392,6 +1394,11 @@ function fuCleanFood(o) {
      name is somebody else's mark in your diary: it reads Imported now */
   var nm = o.n.trim(); if (/^mfp-/.test(o.id) && /^MyFitnessPal · /.test(nm)) nm = 'Imported · ' + nm.slice(15);
   var d = { id: typeof o.id === 'string' ? o.id.slice(0, 40) : fuId(), n: nm.slice(0, 80), per: { g: g, p: r2(p), c: r2(c), f: r2(f) }, sv: sv, src: ['base', 'off', 'mine'].indexOf(o.src) >= 0 ? o.src : 'mine' };
+  /* THE LABEL'S OWN ENERGY, where it is known, in kcal on the same base as
+     the three: it is what the panel says and what you are counting, fibre
+     and rounding and all. Without one, calories are the 4/4/9 of the three */
+  var ek = o.per.k === undefined || o.per.k === null || o.per.k === '' ? null : fin(o.per.k, 0, g ? 900 : 9000);
+  if (ek !== null && (ek > 0 || p + c + f === 0)) d.per.k = r2(ek);
   if (typeof o.br === 'string' && o.br) d.br = o.br.slice(0, 40);
   if (typeof o.bc === 'string' && /^\d{8,14}$/.test(o.bc)) d.bc = o.bc;
   return d;
@@ -1532,11 +1539,10 @@ function fuTidy(k) { var d = S.log[k]; if (d && !d.e.length && !d.w.length) dele
    Calories are WORKED OUT, never typed: 4 a gram of protein and carbs, 9
    a gram of fat. One rule everywhere, so the ring and the three bars
    under it can never disagree. */
-function fuEntMac(x) { var k = x.sm * x.q; return { p: x.fd.per.p * k, c: x.fd.per.c * k, f: x.fd.per.f * k }; }
+function fuEntMac(x) { var k = x.sm * x.q, pr = x.fd.per, m = { p: pr.p * k, c: pr.c * k, f: pr.f * k }; m.k = pr.k != null ? pr.k * k : kc(m.p, m.c, m.f); return m; }
 function fuSum(list) {
-  var t = { p: 0, c: 0, f: 0 };
-  list.forEach(function (x) { var m = fuEntMac(x); t.p += m.p; t.c += m.c; t.f += m.f; });
-  t.k = kc(t.p, t.c, t.f);
+  var t = { p: 0, c: 0, f: 0, k: 0 };
+  list.forEach(function (x) { var m = fuEntMac(x); t.p += m.p; t.c += m.c; t.f += m.f; t.k += m.k; });
   return t;
 }
 function fuDayTot(k) { return fuSum(fuDayOf(k).e); }
@@ -2525,7 +2531,7 @@ function fuMealList(m, k, top) {
             r = el('<button type="button" class="fu-row fu-ent fu-pick" role="checkbox"><span class="fu-ck" aria-hidden="true">' + IC.check + '</span><div class="fu-t"><b></b><small class="fu-num"></small></div><div class="fu-k fu-num"></div></button>');
             $('b', r).textContent = x.fd.n;
             $('small', r).textContent = [x.fd.br, fuAmt(x)].filter(Boolean).join(' · ');
-            $('.fu-k', r).textContent = fuE(kc(em.p, em.c, em.f));
+            $('.fu-k', r).textContent = fuE(em.k);
             r.setAttribute('aria-checked', picked[x.id] ? 'true' : 'false');
             r.addEventListener('click', function () { if (picked[x.id]) delete picked[x.id]; else picked[x.id] = true; paint(); });
           }
@@ -2676,7 +2682,7 @@ function fuEntRow(x, k, onPick) {
   var r = el('<button type="button" class="fu-row fu-ent" data-id="' + esc(x.id) + '"><div class="fu-t"><b></b><small class="fu-num"></small></div><div class="fu-k fu-num"></div></button>');
   $('b', r).textContent = x.fd.n;
   $('small', r).textContent = [x.fd.br, fuAmt(x)].filter(Boolean).join(' · ');
-  $('.fu-k', r).textContent = fuE(kc(m.p, m.c, m.f));
+  $('.fu-k', r).textContent = fuE(m.k);
   r.addEventListener('click', function () { if (onPick) onPick(x); else fuFoodSheet(x.fd, { meal: x.m, day: k, entry: x }); });
   return r;
 }
@@ -2831,7 +2837,7 @@ function fuFoodRow(fd, onPick, onQuick) {
   var a = fuLastAmt(fd), x = { fd: fd, sn: a.sn, sm: a.sm, q: a.q }, mm = fuEntMac(x);
   var w = el('<div class="fu-frw"><button type="button" class="fu-row"><div class="fu-t"><b></b>' + fuPfc(mm.p, mm.c, mm.f, (fd.br ? fd.br + ' · ' : '') + fuAmt(x)) + '</div><div class="fu-k fu-num"></div></button><button type="button" class="fu-plus fu-qadd">' + IC.plus + '</button></div>');
   $('b', w).textContent = fd.n;
-  $('.fu-k', w).textContent = fuE(kc(mm.p, mm.c, mm.f));
+  $('.fu-k', w).textContent = fuE(mm.k);
   $('.fu-row', w).addEventListener('click', function () { onPick(fd); });
   var qb = $('.fu-qadd', w);
   qb.setAttribute('aria-label', 'Log ' + fd.n + ', ' + fuAmt(x));
@@ -3327,7 +3333,7 @@ function fuFoodSheet(fd, o) {
     });
     function fix(focus) {
       var s0 = sv[si], m0 = s0 ? s0.m : 1, pr = fd.per || {};
-      var rd = { p: r1((pr.p || 0) * m0), c: r1((pr.c || 0) * m0), f: r1((pr.f || 0) * m0), w: pr.g === 100 ? Math.round(m0 * 100) : 0, n: fd.n, e: null };
+      var rd = { p: r1((pr.p || 0) * m0), c: r1((pr.c || 0) * m0), f: r1((pr.f || 0) * m0), w: pr.g === 100 ? Math.round(m0 * 100) : 0, n: fd.n, e: null, k: pr.k != null ? pr.k * m0 : null };
       var l = S.okbc || [], at = l.indexOf(fd.bc); if (at >= 0) { l.splice(at, 1); fuSave(); }
       fuSwap(sh, function () { return fuOwnSheet(meal, k, fd.bc, { read: rd, br: fd.br, fix: focus, home: o.back, back: function () { return fuFoodSheet(fd, o); } }); });
     }
@@ -3377,7 +3383,7 @@ function fuFoodSheet(fd, o) {
   function paint() {
     var ok = okQ(), m = mult(), qq = ok ? q : 0, p = fd.per.p * m * qq, c = fd.per.c * m * qq, f = fd.per.f * m * qq;
     var wait = !ok && !(q > 0) && !qShout && document.activeElement === qIn, bad = !ok && !wait;
-    $('[data-k="k"]', big).textContent = ok ? fuE(kc(p, c, f)) : '\u2014'; $('[data-u]', big).textContent = fuEU();
+    $('[data-k="k"]', big).textContent = ok ? fuE(fd.per.k != null ? fd.per.k * m * qq : kc(p, c, f)) : '\u2014'; $('[data-u]', big).textContent = fuEU();
     $('[data-k="p"]', big).textContent = ok ? Math.round(p) : '\u2014'; $('[data-k="c"]', big).textContent = ok ? Math.round(c) : '\u2014'; $('[data-k="f"]', big).textContent = ok ? Math.round(f) : '\u2014';
     if (bad) qIn.setAttribute('aria-invalid', 'true'); else qIn.removeAttribute('aria-invalid');
     go.disabled = bad;
@@ -4251,6 +4257,7 @@ function fuOwnSheet(meal, k, bc, o) {
     var w = r.sq || 100, m = w / 100;
     ['p', 'c', 'f'].forEach(function (x) { var sv0 = r.sq && r.s ? r.s[x] : null; $('#fuOwn' + x, b).value = sv0 != null ? String(sv0) : r[x] === null ? '' : String(Math.round(r[x] * m * 10) / 10); });
     $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(w / OZ * 100) / 100 : w);
+    setE(r.e > 0 ? r.e / KJ * m : null, r.eu === 'kcal' ? 'kcal' : 'kJ');
     keep = true; paint();
     $('small', lbl).textContent = 'Read';
     /* in the unit the panel prints, so it can be checked against it */
@@ -4263,6 +4270,7 @@ function fuOwnSheet(meal, k, bc, o) {
     if (r.w > 0) $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(r.w / OZ * 100) / 100 : r.w);
     if (r.n) $('#fuOwnN', b).value = r.n;
     if (r.br) setBr(r.br);
+    if (r.e > 0) setE(r.e, r.eu === 'kJ' ? 'kJ' : 'kcal');
     keep = true; paint();
     var st = fuPhotoSaid(r); if (st) { said.textContent = st; fuDrawer(said, true, true); }
     var nm = $('#fuOwnN', b); nm.focus(); try { nm.setSelectionRange(nm.value.length, nm.value.length); } catch (e) {}
@@ -4281,6 +4289,19 @@ function fuOwnSheet(meal, k, bc, o) {
   var brIn = $('#fuOwnBr', mac); brIn.value = brand;
   brIn.addEventListener('input', function () { brand = brIn.value.trim(); });
   function setBr(t) { brand = String(t || '').trim().slice(0, 40); brIn.value = brand; }
+  /* ENERGY FIRST, AS THE LABEL PRINTS IT, and the three under it. What the
+     panel says is what you are counting: it has the fibre in it and the
+     panel's own rounding, which 4/4/9 of the three leaves out. In the unit
+     the panel uses, a press on the unit to change it. Left empty, the
+     calories are worked out from the three as before */
+  var eu = S.un.e === 'kJ' ? 'kJ' : 'kcal';
+  mac.appendChild(el('<div class="fu-frow"><label for="fuOwnE">Energy</label><span class="fu-fvw has-u is-wide"><input class="fu-fv fu-num" id="fuOwnE" type="text" inputmode="decimal" autocomplete="off" placeholder="Optional"><button type="button" class="fu-sub fu-eub" id="fuOwnEU"></button></span></div>'));
+  function setEU(u) { eu = u === 'kJ' ? 'kJ' : 'kcal'; $('#fuOwnEU', mac).textContent = eu; $('#fuOwnEU', mac).setAttribute('aria-label', 'Energy in ' + (eu === 'kJ' ? 'kilojoules' : 'calories') + '. Press to change'); }
+  setEU(eu);
+  function setE(kcal, u) { if (u) setEU(u); $('#fuOwnE', mac).value = kcal == null ? '' : String(Math.round(eu === 'kJ' ? kcal * KJ : kcal)); }
+  $('#fuOwnEU', mac).addEventListener('click', function () {
+    var k0 = ek(); setEU(eu === 'kJ' ? 'kcal' : 'kJ'); if (k0 > 0) setE(k0); paint();
+  });
   [['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
     mac.appendChild(el('<div class="fu-frow"><label for="fuOwn' + m[0] + '"><i class="fu-dot" style="width:9px;height:9px;background:var(--' + m[2] + ')"></i>' + m[1] + '</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwn' + m[0] + '" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub">g</span></span></div>'));
   });
@@ -4324,10 +4345,13 @@ function fuOwnSheet(meal, k, bc, o) {
      food without it, while the box still showed what you typed. It is
      null now, marked in its box, and nothing is added until it is fixed */
   function v(id) { var t = String($('#fuOwn' + id, b).value).replace(',', '.').trim(), n = +t; return t === '' ? 0 : isFinite(n) && n >= 0 && n <= 1000 ? n : null; }
-  function bad() { return v('p') === null || v('c') === null || v('f') === null; }
+  /* the energy in kcal: undefined left empty, null when it cannot be one */
+  function ek() { var t = String($('#fuOwnE', b).value).replace(',', '.').trim(), n = +t; if (t === '') return undefined; if (!isFinite(n) || n < 0) return null; var k1 = eu === 'kJ' ? n / KJ : n; return k1 <= 9000 ? k1 : null; }
+  function bad() { return v('p') === null || v('c') === null || v('f') === null || ek() === null; }
   function paint() {
     ['p', 'c', 'f'].forEach(function (x) { var n = $('#fuOwn' + x, b); if (v(x) === null) n.setAttribute('aria-invalid', 'true'); else n.removeAttribute('aria-invalid'); });
-    var no = bad(), p = v('p') || 0, c = v('c') || 0, f = v('f') || 0, k0 = kc(p, c, f);
+    var no = bad(), p = v('p') || 0, c = v('c') || 0, f = v('f') || 0, e0 = ek(), k0 = e0 > 0 ? e0 : kc(p, c, f);
+    var en = $('#fuOwnE', b); if (e0 === null) en.setAttribute('aria-invalid', 'true'); else en.removeAttribute('aria-invalid');
     $('#fuOwnK', b).textContent = no ? '\u2014' : fuE(k0);
     $('#fuOwnK2', b).textContent = no ? '' : S.un.e === 'kJ' ? 'kJ · ' + fmtN(k0) + ' kcal' : 'kcal · ' + fmtN(k0 * KJ) + ' kJ';
     var is = $$('i', split); is[0].style.flex = String(no ? 0 : 4 * p); is[1].style.flex = String(no ? 0 : 4 * c); is[2].style.flex = String(no ? 0 : 9 * f);
@@ -4346,15 +4370,16 @@ function fuOwnSheet(meal, k, bc, o) {
   function paintGo() { go.textContent = o.fix ? 'Save fix' : o.seed ? 'Add to Fuel\'s database' : o.pick ? 'Add to ' + fuPickW(o.pick).to : 'Add to ' + fuMealName(meal).toLowerCase(); }
   paintGo();
   go.addEventListener('click', function () {
+    if (ek() === null) { fuToast('Type the energy as it is on the label'); return; }
     if (bad()) { fuToast('Type each figure as 0 to 1,000 g'); return; }
-    var p = v('p'), c = v('c'), f = v('f');
+    var p = v('p'), c = v('c'), f = v('f'), e1 = ek();
     if (!(p + c + f > 0)) { fuToast('Type at least one of protein, carbs or fat'); return; }
     var n = ($('#fuOwnN', b).value || '').trim() || 'Quick add';
     /* a weight makes it a weighed food: stored per 100 g, so it can be logged by the gram next time */
     var wv = +$('#fuOwnW', b).value, wg = wv > 0 && wv < 5000 ? (S.un.g === 'oz' ? wv * OZ : wv) : 0;
     var fd = wg
-      ? fuCleanFood({ id: fuId(), n: n, per: { g: 100, p: p * 100 / wg, c: c * 100 / wg, f: f * 100 / wg }, sv: [{ n: '1 serving · ' + Math.round(wg) + ' g', m: wg / 100 }], src: 'mine', bc: bc })
-      : fuCleanFood({ id: fuId(), n: n, per: { g: 0, p: p, c: c, f: f }, sv: [{ n: '1 serving', m: 1 }], src: 'mine', bc: bc });
+      ? fuCleanFood({ id: fuId(), n: n, per: { g: 100, p: p * 100 / wg, c: c * 100 / wg, f: f * 100 / wg, k: e1 > 0 ? e1 * 100 / wg : null }, sv: [{ n: '1 serving · ' + Math.round(wg) + ' g', m: wg / 100 }], src: 'mine', bc: bc })
+      : fuCleanFood({ id: fuId(), n: n, per: { g: 0, p: p, c: c, f: f, k: e1 > 0 ? e1 : null }, sv: [{ n: '1 serving', m: 1 }], src: 'mine', bc: bc });
     if (brand && fd) fd.br = String(brand).slice(0, 40);
     if (o.seed) {
       if (!($('#fuOwnN', b).value || '').trim()) { fuToast('Type the product\'s name'); $('#fuOwnN', b).focus(); return; }
@@ -4393,6 +4418,7 @@ function fuOwnSheet(meal, k, bc, o) {
     if (rd.w > 0) $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(rd.w / OZ * 100) / 100 : rd.w);
     if (rd.n) $('#fuOwnN', b).value = rd.n;
     if (rd.br) setBr(rd.br);
+    if (rd.e > 0) setE(rd.e, rd.eu === 'kJ' ? 'kJ' : 'kcal'); else if (rd.k > 0) setE(rd.k);
     if (rd.src === 'panel') keep = true;
     paint();
     var st = fuPhotoSaid(rd); if (st) { said.textContent = st; fuDrawer(said, true, true); }
@@ -4449,9 +4475,9 @@ function fuMacFig(id) {
   [['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
     $('.fu-fl', f).appendChild(el('<div><i style="background:var(--' + m[2] + ')"></i><span>' + m[1] + '</span><b><b data-k="' + m[0] + '"></b> g</b><em data-s="' + m[0] + '"></em></div>'));
   });
-  f.paint = function (p, c, fa, ok) {
+  f.paint = function (p, c, fa, ok, kk) {
     var e4 = ok ? [4 * p, 4 * c, 9 * fa] : [0, 0, 0], tot = e4[0] + e4[1] + e4[2], L = 2 * Math.PI * 51, at = 0, arcs = $$('.a', f);
-    $('[data-k="k"]', f).textContent = ok ? fuE(kc(p, c, fa)) : '\u2014'; $('[data-u]', f).textContent = fuEU();
+    $('[data-k="k"]', f).textContent = ok ? fuE(kk != null ? kk : kc(p, c, fa)) : '\u2014'; $('[data-u]', f).textContent = fuEU();
     [['p', p], ['c', c], ['f', fa]].forEach(function (x) { $('[data-k="' + x[0] + '"]', f).textContent = ok ? Math.round(x[1]) : '\u2014'; });
     e4.forEach(function (v, i) {
       var sh2 = tot > 0 ? v / tot : 0, len = sh2 > 0 ? Math.max(.01, sh2 * L - 7) : 0;
@@ -4488,7 +4514,7 @@ function fuMealPage(ml, meal, k, o) {
   function okN() { return n > 0 && n <= 100; }
   function paint() {
     var ok = okN(), t = fuItemsTot(ml.items.map(function (x) { return fuMealScale(x, ok ? n : 1); }));
-    fig.paint(t.p, t.c, t.f, ok);
+    fig.paint(t.p, t.c, t.f, ok, t.k);
     if (ok || document.activeElement === sIn) sIn.removeAttribute('aria-invalid'); else sIn.setAttribute('aria-invalid', 'true');
     go.disabled = !ok;
     l.textContent = '';
@@ -4497,7 +4523,7 @@ function fuMealPage(ml, meal, k, o) {
       var r = el('<div class="fu-row fu-ent"><div class="fu-t"><b></b><small class="fu-num"></small></div><div class="fu-k fu-num"></div></div>');
       $('b', r).textContent = x.fd.n;
       $('small', r).textContent = [x.fd.br, fuAmt(y)].filter(Boolean).join(' · ');
-      $('.fu-k', r).textContent = fuE(kc(m.p, m.c, m.f));
+      $('.fu-k', r).textContent = fuE(m.k);
       l.appendChild(r);
     });
   }
@@ -4545,7 +4571,7 @@ function fuMealEditSheet(dr, o) {
   var nIn = $('#fuMeN', rows); nIn.value = dr.n;
   nIn.addEventListener('input', function () { dr.n = nIn.value; dr.dirty = true; });
   var fig = fuMacFig('fuMeFig'); b.appendChild(fig);
-  var t = fuItemsTot(dr.items); fig.paint(t.p, t.c, t.f, dr.items.length > 0);
+  var t = fuItemsTot(dr.items); fig.paint(t.p, t.c, t.f, dr.items.length > 0, t.k);
   b.appendChild(el('<div class="fu-cap fu-capt">Meal items</div>'));
   var l = el('<div class="fu-list fu-mlist" id="fuMeItems"></div>');
   dr.items.forEach(function (x) {
@@ -4759,7 +4785,7 @@ function fuSaveMealSheet(meal, k) {
   list.forEach(function (x, i) {
     var r = el('<button type="button" class="fu-ckrow" role="checkbox" aria-checked="true"><span class="fu-ck" aria-hidden="true"><svg class="fu-ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="fu-t fu-ckt"><b></b><small class="fu-num"></small></div></button>');
     $('b', r).textContent = x.fd.n;
-    $('small', r).textContent = [x.fd.br, fuAmt(x), fuEFull(kc(fuEntMac(x).p, fuEntMac(x).c, fuEntMac(x).f))].filter(Boolean).join(' · ');
+    $('small', r).textContent = [x.fd.br, fuAmt(x), fuEFull(fuEntMac(x).k)].filter(Boolean).join(' · ');
     r.addEventListener('click', function () { on[i] = !on[i]; r.setAttribute('aria-checked', on[i] ? 'true' : 'false'); paint(); });
     pk.appendChild(r);
   });
@@ -4788,7 +4814,7 @@ function fuRecipeFood(r) {
   var t = fuItemsTot(r.items), n = r.sv || 1;
   /* capped where a stored food is, so a serving logged is never a serving the store would refuse */
   function per(v) { return Math.min(1000, r2(v / n)); }
-  return { id: 'r_' + r.id, n: r.n, br: 'Recipe', per: { g: 0, p: per(t.p), c: per(t.c), f: per(t.f) }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' };
+  return { id: 'r_' + r.id, n: r.n, br: 'Recipe', per: { g: 0, p: per(t.p), c: per(t.c), f: per(t.f), k: Math.min(9000, r2(t.k / n)) }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' };
 }
 /* the sheet works on a copy, and only Save puts it back */
 function fuRecipeDraft(r) { return r ? { id: r.id, n: r.n, sv: r.sv, items: r.items.slice(), dirty: false } : { id: null, n: '', sv: 1, items: [], dirty: false }; }
@@ -4815,7 +4841,7 @@ function fuRecipeSheet(dr, o) {
   function paint() {
     var n = svOk(), t = fuItemsTot(dr.items), has = dr.items.length > 0;
     if (n === null) sIn.setAttribute('aria-invalid', 'true'); else sIn.removeAttribute('aria-invalid');
-    var d = n || 1, p = t.p / d, c = t.c / d, f = t.f / d, k0 = kc(p, c, f), ok = n !== null && has;
+    var d = n || 1, p = t.p / d, c = t.c / d, f = t.f / d, k0 = t.k / d, ok = n !== null && has;
     $('#fuRcK', sum).textContent = ok ? fuE(k0) : '\u2014';
     $('#fuRcK2', sum).textContent = fuEU() + ' a serving';
     [['p', p], ['c', c], ['f', f]].forEach(function (x) { $('[data-k="' + x[0] + '"]', sum).textContent = ok ? Math.round(x[1]) : '\u2014'; });
@@ -4931,7 +4957,7 @@ function fuRecipeSheet(dr, o) {
 function fuYouRecipes(root) {
   var c = el('<div class="fu-card" style="padding:2px 16px" id="fuYouRecipes"></div>');
   S.recipes.forEach(function (r) {
-    var fd = fuRecipeFood(r), k0 = kc(fd.per.p, fd.per.c, fd.per.f);
+    var fd = fuRecipeFood(r), k0 = fd.per.k != null ? fd.per.k : kc(fd.per.p, fd.per.c, fd.per.f);
     var row = el('<button type="button" class="fu-row"><div class="fu-t"><b></b><small class="fu-num"></small></div><div class="fu-k fu-num"></div></button>');
     $('b', row).textContent = r.n;
     $('small', row).textContent = r.sv + (r.sv === 1 ? ' serving · ' : ' servings · ') + r.items.length + (r.items.length === 1 ? ' ingredient' : ' ingredients');
@@ -5008,7 +5034,10 @@ function fuOffFood(p) {
   var sv = [{ n: '100 g', m: 1 }], sq = +p.serving_quantity;
   if (sq > 0 && sq < 3000) sv.push({ n: (String(p.serving_size || '').trim().slice(0, 24) || '1 serving') + (/\d\s*g\b/i.test(String(p.serving_size || '')) ? '' : ' · ' + Math.round(sq) + ' g'), m: sq / 100 });
   sv = sv.concat(fuPieceSv(p.serving_size, sq, p.product_quantity, p.product_quantity_unit));
-  return fuCleanFood({ id: 'o' + p.code, n: n, br: String(p.brands || '').split(',')[0].trim(), bc: String(p.code || ''), per: { g: 100, p: pr, c: ca, f: fa }, sv: sv, src: 'off' });
+  /* its energy as the panel printed it: kcal where given, else the kJ */
+  var ek = +nu['energy-kcal_100g'], ej = +nu['energy-kj_100g'] || +nu.energy_100g;
+  var kk = isFinite(ek) && ek > 0 ? ek : isFinite(ej) && ej > 0 ? ej / KJ : null;
+  return fuCleanFood({ id: 'o' + p.code, n: n, br: String(p.brands || '').split(',')[0].trim(), bc: String(p.code || ''), per: { g: 100, p: pr, c: ca, f: fa, k: kk }, sv: sv, src: 'off' });
 }
 function fuOffSearchURL(q, country) {
   return OFF_URL + '/cgi/search.pl?action=process&json=1&search_simple=1&page_size=24&fields=' + OFF_FIELDS

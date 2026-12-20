@@ -27,7 +27,9 @@ Single-file apps that share a design system:
   is one screen made to be screenshotted for a mentor; nothing is ever
   sent.
 - `fuel2/index.html` — FUEL2, Lift's twin for food: protein, carbs and
-  fat with calories worked out from them (4/4/9, never stored), water,
+  fat, and the energy the label prints where it is known (per.k, kcal on
+  the food's base: entered first in Enter macros, read off a panel or Open
+  Food Facts), else calories worked out from the three (4/4/9), water,
   breakfast / lunch / dinner, saved meals, barcode scanning (a product
   from any country: a barcode is one exact product) and food search
   limited to Australia and New Zealand (Open Food Facts, plus the

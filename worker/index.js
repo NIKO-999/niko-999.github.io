@@ -676,7 +676,11 @@ function foodClean(b) {
   const sv = (Array.isArray(b.sv) ? b.sv : []).filter((x) => x && typeof x.n === 'string' && x.n.trim() && typeof x.m === 'number' && isFinite(x.m) && x.m >= 0.001 && x.m <= 1000)
     .slice(0, 8).map((x) => ({ n: x.n.trim().slice(0, 40), m: x.m }));
   if (!sv.length) return null;
-  return { n, br, per: { g, p: pr, c: ca, f: fa }, sv };
+  /* the label's own energy, kcal on the same base, where it was given */
+  const k = typeof b.per.k === 'number' && isFinite(b.per.k) && b.per.k > 0 && b.per.k <= (g ? 900 : 9000) ? Math.round(b.per.k * 100) / 100 : null;
+  const per = { g, p: pr, c: ca, f: fa };
+  if (k !== null) per.k = k;
+  return { n, br, per, sv };
 }
 function fuelFrClean(b, now) {
   if (!b || typeof b !== 'object') return null;
