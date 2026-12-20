@@ -216,6 +216,18 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await a1.c.close();
     const a2 = await openF({ wo: wo.concat(['2026-12-09', '2026-12-10'].map((d, i) => ({ id: 'v' + i, d, n: 'Pull', x: [{ id: 'row', sets: [{ w: 50, r: 8 }] }], s: 0, e: 0 }))) });
     ok('a week that already met its goal offers no freeze', (await day(a2.page, ' 12 Dec')) === '' && /Freeze this week/.test(await day(a2.page, ' 15 Dec')));
+    /* ONE DAY: in a week that met its goal, an untrained day still offers Freeze this day, which keeps the days in a row; it can be taken back */
+    await a2.page.locator('button[aria-label*=" 13 Dec"]').first().click(); await a2.page.waitForTimeout(600);
+    const one = await a2.page.evaluate(() => { const b = document.getElementById('lfFzOne'); return { b: b ? b.textContent.trim() : '', wk: !!document.getElementById('lfFzDay'), why: !!document.getElementById('lfFzWhy') }; });
+    if (one.b) { await a2.page.click('#lfFzOne'); await a2.page.waitForTimeout(800); }
+    const after1 = await a2.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); const c = document.querySelector('.lf-cell[data-d="2026-12-13"]'); return { fzd: s.fzd || null, fz: s.fz || null, mark: !!(c && c.classList.contains('is-fz')) }; });
+    ok('a rest day in a week that already met its goal offers Freeze this day, not the week, and pressing it freezes that day alone', /Freeze this day/.test(one.b) && !one.wk && !one.why && JSON.stringify(after1.fzd) === '["2026-12-13"]' && after1.fz === null && after1.mark, [one, after1]);
+    const streak1 = await a2.page.evaluate(() => { const c = document.querySelector('.lf-cell[data-d="2026-12-12"]'); return null; });
+    await a2.page.locator('button[aria-label*=" 13 Dec"]').first().click(); await a2.page.waitForTimeout(600);
+    const hasOU = !!(await a2.page.$('#lfFzOneUndo'));
+    if (hasOU) { await a2.page.click('#lfFzOneUndo'); await a2.page.waitForTimeout(800); }
+    const after2 = await a2.page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).fzd || null);
+    ok('a frozen day can be unfrozen, and the freeze is ready again', hasOU && after2 === null, [hasOU, after2]);
     await a2.page.click('.lf-calz'); await a2.page.waitForTimeout(800);
     const wk = await a2.page.evaluate(() => [...document.querySelectorAll('.lf-sf-w')].map((b) => b.querySelector('b').textContent + ':' + (b.disabled ? 'x' : 'ok')));
     ok('the freezes sheet offers weeks, not days, reaching three back: last week met its goal so it is left out', JSON.stringify(wk) === '["This week:ok","2 weeks ago:ok","3 weeks ago:ok"]' && await a2.page.locator('.lf-sf-d').count() === 0, wk);
