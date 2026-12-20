@@ -27,10 +27,7 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scanLabel", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "scanLabelLive", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "labelSay", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "labelDone", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise)
     ]
 
     /// The scanner on screen, held so its delegate lives as long as it does.
@@ -151,54 +148,6 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         call.reject("unavailable")
     }
 
-    /// THE LABEL, READ LIVE. The same screen as the barcode scanner, with
-    /// the phone's live text reader in place of the barcode one: every few
-    /// frames what it sees goes to the page as lines ("labelLines"), and
-    /// the page decides. It takes a panel only once the same figures have
-    /// come back several reads running and the energy agrees with them, so
-    /// a blurred or half-seen panel is never filled in; it says what it is
-    /// waiting for through labelSay and ends the screen with labelDone.
-    /// Answers { ok: true } once done, { cancelled: true } for Back, and
-    /// rejects where the phone has no live reader.
-    @objc func scanLabelLive(_ call: CAPPluginCall) {
-        #if canImport(VisionKit)
-        if #available(iOS 16.0, *) {
-            AVCaptureDevice.requestAccess(for: .video) { granted in
-                DispatchQueue.main.async {
-                    guard granted else { call.resolve(["denied": true]); return }
-                    guard DataScannerViewController.isSupported, DataScannerViewController.isAvailable,
-                          let top = self.bridge?.viewController else { call.reject("unavailable"); return }
-                    let host = FuelScanHost(call: call, label: true) { [weak self] in self?.scanHost = nil }
-                    host.emit = { [weak self] lines in self?.notifyListeners("labelLines", data: ["lines": lines]) }
-                    self.scanHost = host
-                    top.present(host.vc, animated: true) { host.start() }
-                }
-            }
-            return
-        }
-        #endif
-        call.reject("unavailable")
-    }
-
-    @objc func labelSay(_ call: CAPPluginCall) {
-        let t = call.getString("text") ?? ""
-        DispatchQueue.main.async {
-            #if canImport(VisionKit)
-            if #available(iOS 16.0, *), let h = self.scanHost as? FuelScanHost { h.say(t) }
-            #endif
-            call.resolve()
-        }
-    }
-
-    @objc func labelDone(_ call: CAPPluginCall) {
-        DispatchQueue.main.async {
-            #if canImport(VisionKit)
-            if #available(iOS 16.0, *), let h = self.scanHost as? FuelScanHost { h.done() }
-            #endif
-            call.resolve()
-        }
-    }
-
     @objc func setSnapshot(_ call: CAPPluginCall) {
         guard let json = call.getString("json") else { call.reject("no snapshot"); return }
         UserDefaults(suiteName: groupId)?.set(json, forKey: "fuel.snapshot")
@@ -228,8 +177,6 @@ private enum FuelScanLook {
 /// takes no touches, so a tap on a code still reaches the scanner.
 final class FuelScanGuide: UIView {
     private let corners = CAShapeLayer()
-    /// a nutrition panel is taller than it is wide
-    var tall = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -250,9 +197,8 @@ final class FuelScanGuide: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         corners.frame = bounds
-        let w = tall ? bounds.width * 0.8 : min(bounds.width * 0.46, 220)
-        let h = tall ? min(bounds.height * 0.7, w * 1.3) : w
-        let box = CGRect(x: (bounds.width - w) / 2, y: (bounds.height - h) / 2, width: w, height: h)
+        let w = min(bounds.width * 0.46, 220)
+        let box = CGRect(x: (bounds.width - w) / 2, y: (bounds.height - w) / 2, width: w, height: w)
         let len: CGFloat = 28
         let p = UIBezierPath()
         p.move(to: CGPoint(x: box.minX, y: box.minY + len)); p.addLine(to: CGPoint(x: box.minX, y: box.minY)); p.addLine(to: CGPoint(x: box.minX + len, y: box.minY))
@@ -277,27 +223,19 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
     private var lit = false
     private var call: CAPPluginCall?
     private let gone: () -> Void
-    /// reading a label rather than a barcode
-    private let label: Bool
-    private let status = UILabel()
-    private var sent = Date.distantPast
-    /// what the label screen sends the page, every few frames
-    var emit: (([[String: Any]]) -> Void)?
 
-    init(call: CAPPluginCall, label: Bool = false, gone: @escaping () -> Void) {
+    init(call: CAPPluginCall, gone: @escaping () -> Void) {
         self.call = call
         self.gone = gone
-        self.label = label
-        // EAN-13 carries UPC-A as well, with a leading 0; EAN-8 for the small
-        // packs. A label is text, every line of it at once, read accurately
+        // EAN-13 carries UPC-A as well, with a leading 0; EAN-8 for the small packs
         scanner = DataScannerViewController(
-            recognizedDataTypes: label ? [.text()] : [.barcode(symbologies: [.ean13, .ean8])],
+            recognizedDataTypes: [.barcode(symbologies: [.ean13, .ean8])],
             qualityLevel: .accurate,
-            recognizesMultipleItems: label,
-            isHighFrameRateTrackingEnabled: !label,
+            recognizesMultipleItems: false,
+            isHighFrameRateTrackingEnabled: true,
             isPinchToZoomEnabled: true,
             isGuidanceEnabled: false,
-            isHighlightingEnabled: !label)
+            isHighlightingEnabled: true)
         super.init()
         vc.modalPresentationStyle = .fullScreen
         // a fade rather than a slide up, so the page's own scan screen behind
@@ -354,7 +292,7 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
 
         let title = UILabel()
         title.translatesAutoresizingMaskIntoConstraints = false
-        title.text = label ? "Scan the Label" : "Scan a Barcode"
+        title.text = "Scan a Barcode"
         title.textColor = .white
         title.font = .systemFont(ofSize: 17, weight: .semibold)
         title.accessibilityTraits = .header
@@ -389,16 +327,7 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         bar.items = [UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil),
                      UIBarButtonItem(title: "Look up", style: .done, target: self, action: #selector(lookUp))]
         field.inputAccessoryView = bar
-        // the label screen's foot says what it is waiting for instead
-        status.translatesAutoresizingMaskIntoConstraints = false
-        status.textColor = UIColor.white.withAlphaComponent(0.85)
-        status.font = .systemFont(ofSize: 16, weight: .semibold)
-        status.textAlignment = .center
-        status.numberOfLines = 2
-        status.adjustsFontSizeToFitWidth = true
-        status.text = "Fill the frame with the nutrition panel"
-        let footItem: UIView = label ? status : field
-        foot.addSubview(footItem)
+        foot.addSubview(field)
 
         // a refused number says so just above the foot
         note.translatesAutoresizingMaskIntoConstraints = false
@@ -434,12 +363,12 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
             foot.leadingAnchor.constraint(equalTo: v.leadingAnchor),
             foot.trailingAnchor.constraint(equalTo: v.trailingAnchor),
             foot.bottomAnchor.constraint(equalTo: v.bottomAnchor),
-            footItem.topAnchor.constraint(equalTo: foot.topAnchor, constant: 10),
-            footItem.leadingAnchor.constraint(equalTo: foot.leadingAnchor, constant: 15),
-            footItem.trailingAnchor.constraint(equalTo: foot.trailingAnchor, constant: -15),
-            footItem.heightAnchor.constraint(equalToConstant: 46),
+            field.topAnchor.constraint(equalTo: foot.topAnchor, constant: 10),
+            field.leadingAnchor.constraint(equalTo: foot.leadingAnchor, constant: 15),
+            field.trailingAnchor.constraint(equalTo: foot.trailingAnchor, constant: -15),
+            field.heightAnchor.constraint(equalToConstant: 46),
             // rides up with the keyboard, and sits on the safe area without it
-            footItem.bottomAnchor.constraint(equalTo: v.keyboardLayoutGuide.topAnchor, constant: -12),
+            field.bottomAnchor.constraint(equalTo: v.keyboardLayoutGuide.topAnchor, constant: -12),
 
             cam.topAnchor.constraint(equalTo: top.bottomAnchor),
             cam.leadingAnchor.constraint(equalTo: v.leadingAnchor),
@@ -456,7 +385,6 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         // A GUIDE, NOT A LIMIT: the corners say where a barcode goes, and the
         // scanner still reads one anywhere in the frame, at any angle
         let guide = FuelScanGuide(frame: scanner.overlayContainerView.bounds)
-        guide.tall = label
         guide.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         scanner.overlayContainerView.addSubview(guide)
         try? scanner.startScanning()
@@ -527,44 +455,6 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
     }
 
     @objc private func cancel() { finish(["cancelled": true]) }
-
-    /// what the label screen is waiting for, in its foot
-    func say(_ t: String) { if !t.isEmpty { status.text = t } }
-
-    /// the page has the panel: a tick of the phone and away
-    func done() {
-        guard label, call != nil else { return }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        finish(["ok": true])
-    }
-
-    /// EVERY LINE IT CAN SEE, a few times a second, in the shape readText
-    /// answers: the text with its box in 0...1 of the camera's view, y from
-    /// the top. A block of several lines is cut into its lines, each a
-    /// slice of the block's height, so the page sees rows as a photo has them
-    private func sendText(_ items: [RecognizedItem]) {
-        guard label, call != nil, let emit = emit, Date().timeIntervalSince(sent) > 0.35 else { return }
-        sent = Date()
-        let size = scanner.view.bounds.size
-        guard size.width > 0, size.height > 0 else { return }
-        var lines: [[String: Any]] = []
-        for item in items {
-            guard case .text(let t) = item else { continue }
-            let b = t.bounds
-            let xs = [b.topLeft.x, b.topRight.x, b.bottomLeft.x, b.bottomRight.x]
-            let ys = [b.topLeft.y, b.topRight.y, b.bottomLeft.y, b.bottomRight.y]
-            let x0 = xs.min()! / size.width, x1 = xs.max()! / size.width
-            let y0 = ys.min()! / size.height, y1 = ys.max()! / size.height
-            let parts = t.transcript.split(separator: "\n").map(String.init).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-            guard !parts.isEmpty else { continue }
-            let step = (y1 - y0) / CGFloat(parts.count)
-            for (i, line) in parts.enumerated() {
-                lines.append(["t": line, "x": Double(x0), "y": Double(y0 + step * CGFloat(i)), "w": Double(x1 - x0), "h": Double(step)])
-            }
-        }
-        lines.sort { (($0["y"] as? Double) ?? 0) < (($1["y"] as? Double) ?? 0) }
-        emit(lines)
-    }
     @objc private func edited() { note.text = nil }
 
     /// The page's own field took 8, 12 or 13 digits with a good check digit,
@@ -595,16 +485,8 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         }
     }
 
-    func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
-        if label { sendText(allItems) } else { take(addedItems) }
-    }
-    func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) {
-        if label { sendText(allItems) }
-    }
-    func dataScanner(_ dataScanner: DataScannerViewController, didRemove removedItems: [RecognizedItem], allItems: [RecognizedItem]) {
-        if label { sendText(allItems) }
-    }
-    func dataScanner(_ dataScanner: DataScannerViewController, didTapOn item: RecognizedItem) { if !label { take([item]) } }
+    func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) { take(addedItems) }
+    func dataScanner(_ dataScanner: DataScannerViewController, didTapOn item: RecognizedItem) { take([item]) }
     func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
         if let c = call { call = nil; vc.dismiss(animated: true) { c.reject("unavailable"); self.gone() } }
     }

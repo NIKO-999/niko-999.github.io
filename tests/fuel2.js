@@ -2585,35 +2585,6 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('a phone without it falls back to taking a photo', await page.evaluate(() => window.__picked) === 1);
       await page.evaluate(() => { delete window.Capacitor.Plugins.FuelWidgets.scanLabel; fuCloseAll(); }); await page.waitForTimeout(400);
     }
-    /* LIVE, where the phone can: the camera's reads come in a few times a
-       second and nothing is filled until three reads running give the same
-       whole panel, its energy agreeing; a half-seen panel asks for more */
-    {
-      await page.evaluate(() => {
-        const P = window.Capacitor.Plugins.FuelWidgets; window.__said = []; window.__ls = [];
-        P.addListener = (ev, fn) => { if (ev === 'labelLines') window.__ls.push(fn); return Promise.resolve({ remove: () => { window.__ls = []; } }); };
-        P.labelSay = async (o) => { window.__said.push(o.text); };
-        P.scanLabelLive = () => new Promise((res) => { window.__liveEnd = res; });
-        P.labelDone = async () => { window.__done = (window.__done || 0) + 1; window.__liveEnd({ ok: true }); };
-        window.__done = 0; fuCloseAll(); fuOwnSheet('b');
-      });
-      await page.waitForTimeout(450);
-      await page.evaluate(() => { const a = document.querySelectorAll('#fuLabelGo'); a[a.length - 1].click(); }); await page.waitForTimeout(150);
-      const feed = (L) => page.evaluate((L) => window.__ls.forEach((f) => f({ lines: L })), L);
-      /* the same panel with an energy its macros make: 17 x (8.2 + 60.1) + 37 x 3.4 is 1,287 kJ */
-      const LIVE = LINES.map((l) => /^Energy/.test(l.t) ? Object.assign({}, l, { t: 'Energy 520kJ 1300kJ' }) : l);
-      const cut = LIVE.filter((l) => !/carb/i.test(l.t));
-      await feed(cut); await feed(LIVE); await feed(LIVE);
-      const mid = await page.evaluate(() => ({ done: window.__done, p: fuOwnp.value, said: window.__said.slice() }));
-      ok('a live read without carbs asks for them, and two good reads are not enough', mid.done === 0 && mid.p === '' && mid.said.some((t) => /carbs/.test(t)) && mid.said.some((t) => /Hold still/.test(t)), mid);
-      await feed(LIVE); await page.waitForTimeout(250);
-      const got = await page.evaluate(() => ({ done: window.__done, p: fuOwnp.value, c: fuOwnc.value, w: fuOwnW.value }));
-      ok('the third matching read takes it, closes the camera and fills the serving', got.done === 1 && got.p === '3.3' && got.c === '24' && got.w === '40', got);
-      const sure = await page.evaluate(() => [fuLabelSure(fuLabelParse([{ t: 'Protein 9g', x: 0.1, y: 0.1, w: 0.5, h: 0.03 }])).ok,
-        fuLabelSure({ n: 3, p: 10, c: 50, f: 5, e: 1225, b: 0, sq: 0 }).need, fuLabelSure({ n: 3, p: 10, c: 50, f: 5, e: 2400, b: 0, sq: 0 }).need, fuLabelSure({ n: 3, p: 10, c: 50, f: 5, e: null, sq: 0 }).need, fuLabelSure({ n: 3, p: 60, c: 50, f: 5, e: 1225, sq: 0 }).ok]);
-      ok('sure means whole: three reads when the energy agrees, eight when it does not, six with none, never past 100 g a 100 g', sure.join() === 'false,3,8,6,false', sure);
-      await page.evaluate(() => { const P = window.Capacitor.Plugins.FuelWidgets; delete P.scanLabelLive; delete P.labelDone; delete P.labelSay; fuCloseAll(); }); await page.waitForTimeout(400);
-    }
     /* HELD, the label button takes a picture from the library and reads it
        as a photo: another app's food screen fills name, brand, amount and
        figures, and the camera is not opened */
