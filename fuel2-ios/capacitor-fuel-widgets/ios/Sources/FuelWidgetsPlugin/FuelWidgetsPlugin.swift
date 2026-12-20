@@ -27,7 +27,10 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scanLabel", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "snapLabel", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "labelRetry", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "labelDone", returnType: CAPPluginReturnPromise)
     ]
 
     /// The scanner on screen, held so its delegate lives as long as it does.
@@ -146,6 +149,37 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         #endif
         call.reject("unavailable")
+    }
+
+    /// THE LABEL CAMERA THAT WAITS. A box is drawn round the panel as the
+    /// camera finds its edges; held still for three seconds it turns green,
+    /// counts down and takes one photo at full resolution, squared up to
+    /// the box. The lines read off it go to the page ("labelLines"), and the
+    /// page decides: labelDone if every figure is there and checks out,
+    /// labelRetry with what to do if not, and the camera goes back to
+    /// waiting. Nothing is ever used from a snap the page refused. Answers
+    /// { ok: true } once done, { cancelled: true } for Back, { denied: true }
+    /// without the camera.
+    @objc func snapLabel(_ call: CAPPluginCall) {
+        AVCaptureDevice.requestAccess(for: .video) { granted in
+            DispatchQueue.main.async {
+                guard granted else { call.resolve(["denied": true]); return }
+                guard let top = self.bridge?.viewController, FuelSnapHost.camera() != nil else { call.reject("unavailable"); return }
+                let host = FuelSnapHost(call: call) { [weak self] in self?.scanHost = nil }
+                host.emit = { [weak self] lines in self?.notifyListeners("labelLines", data: ["lines": lines]) }
+                self.scanHost = host
+                top.present(host.vc, animated: true) { host.start() }
+            }
+        }
+    }
+
+    @objc func labelRetry(_ call: CAPPluginCall) {
+        let t = call.getString("text") ?? ""
+        DispatchQueue.main.async { (self.scanHost as? FuelSnapHost)?.retry(t); call.resolve() }
+    }
+
+    @objc func labelDone(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { (self.scanHost as? FuelSnapHost)?.done(); call.resolve() }
     }
 
     @objc func setSnapshot(_ call: CAPPluginCall) {
@@ -534,3 +568,405 @@ final class FuelLabelHost: NSObject, VNDocumentCameraViewControllerDelegate {
     }
 }
 #endif
+
+/// The label camera that waits for a steady panel: see snapLabel.
+final class FuelSnapHost: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVCapturePhotoCaptureDelegate {
+    let vc = UIViewController()
+    var emit: (([[String: Any]]) -> Void)?
+    private var call: CAPPluginCall?
+    private let gone: () -> Void
+    private let session = AVCaptureSession()
+    private let video = AVCaptureVideoDataOutput()
+    private let photo = AVCapturePhotoOutput()
+    private let queue = DispatchQueue(label: "fuel.snap")
+    private let preview = AVCaptureVideoPreviewLayer()
+    private let box = CAShapeLayer()
+    private let status = UILabel()
+    private let count = UILabel()
+    private let torch = UIButton(type: .system)
+    private let cam = UIView()
+    private var device: AVCaptureDevice?
+    private var lit = false
+
+    // what the frames have found, read and written on `queue` only
+    private var last: VNRectangleObservation?
+    private var steadySince: Date?
+    private var lastLook = Date.distantPast
+    private var busy = false
+    private var shotRect: VNRectangleObservation?
+    private var shownSecond = -1
+
+    /// how long the panel must sit still, and how far its corners may wander
+    private let hold: TimeInterval = 3
+    private let wander: CGFloat = 0.025
+
+    static func camera() -> AVCaptureDevice? {
+        let d = AVCaptureDevice.DiscoverySession(
+            deviceTypes: [.builtInTripleCamera, .builtInDualWideCamera, .builtInDualCamera, .builtInWideAngleCamera],
+            mediaType: .video, position: .back).devices
+        return d.first ?? AVCaptureDevice.default(for: .video)
+    }
+
+    init(call: CAPPluginCall, gone: @escaping () -> Void) {
+        self.call = call
+        self.gone = gone
+        super.init()
+        vc.modalPresentationStyle = .fullScreen
+        vc.modalTransitionStyle = .crossDissolve
+        vc.overrideUserInterfaceStyle = .dark
+        build()
+        configure()
+    }
+
+    private func build() {
+        let v = vc.view!
+        v.backgroundColor = .black
+        cam.translatesAutoresizingMaskIntoConstraints = false
+        cam.backgroundColor = .black
+        v.addSubview(cam)
+        preview.session = session
+        preview.videoGravity = .resizeAspectFill
+        cam.layer.addSublayer(preview)
+        // the panel's outline: white while it is being found, green once still
+        box.fillColor = UIColor.white.withAlphaComponent(0.06).cgColor
+        box.strokeColor = UIColor.white.cgColor
+        box.lineWidth = 3
+        box.lineJoin = .round
+        box.shadowColor = FuelScanLook.glow.cgColor
+        box.shadowOpacity = 1
+        box.shadowRadius = 8
+        box.shadowOffset = .zero
+        box.isHidden = true
+        cam.layer.addSublayer(box)
+
+        count.translatesAutoresizingMaskIntoConstraints = false
+        count.textColor = .white
+        count.font = .systemFont(ofSize: 64, weight: .bold)
+        count.textAlignment = .center
+        count.layer.shadowColor = UIColor.black.cgColor
+        count.layer.shadowOpacity = 0.6
+        count.layer.shadowRadius = 8
+        count.layer.shadowOffset = .zero
+        count.alpha = 0
+        cam.addSubview(count)
+
+        let top = UIView()
+        top.backgroundColor = FuelScanLook.bar
+        top.translatesAutoresizingMaskIntoConstraints = false
+        v.addSubview(top)
+        let back = UIButton(type: .system)
+        back.translatesAutoresizingMaskIntoConstraints = false
+        back.setImage(UIImage(systemName: "arrow.left", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal)
+        back.tintColor = .white
+        back.backgroundColor = FuelScanLook.btnBg
+        back.layer.cornerRadius = 22
+        back.layer.borderWidth = 1
+        back.layer.borderColor = FuelScanLook.btnRim.cgColor
+        back.accessibilityLabel = "Back"
+        back.addTarget(self, action: #selector(cancel), for: .touchUpInside)
+        top.addSubview(back)
+        torch.translatesAutoresizingMaskIntoConstraints = false
+        torch.tintColor = .white
+        torch.backgroundColor = FuelScanLook.btnBg
+        torch.layer.cornerRadius = 22
+        torch.layer.borderWidth = 1
+        torch.layer.borderColor = FuelScanLook.btnRim.cgColor
+        torch.addTarget(self, action: #selector(toggleTorch), for: .touchUpInside)
+        top.addSubview(torch)
+        let title = UILabel()
+        title.translatesAutoresizingMaskIntoConstraints = false
+        title.text = "Scan the Label"
+        title.textColor = .white
+        title.font = .systemFont(ofSize: 17, weight: .semibold)
+        title.accessibilityTraits = .header
+        top.addSubview(title)
+
+        let foot = UIView()
+        foot.backgroundColor = FuelScanLook.foot
+        foot.translatesAutoresizingMaskIntoConstraints = false
+        v.addSubview(foot)
+        status.translatesAutoresizingMaskIntoConstraints = false
+        status.textColor = UIColor.white.withAlphaComponent(0.85)
+        status.font = .systemFont(ofSize: 16, weight: .semibold)
+        status.textAlignment = .center
+        status.numberOfLines = 2
+        status.adjustsFontSizeToFitWidth = true
+        status.text = "Fill the frame with the nutrition panel"
+        foot.addSubview(status)
+
+        let safe = v.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            top.topAnchor.constraint(equalTo: v.topAnchor),
+            top.leadingAnchor.constraint(equalTo: v.leadingAnchor),
+            top.trailingAnchor.constraint(equalTo: v.trailingAnchor),
+            top.bottomAnchor.constraint(equalTo: safe.topAnchor, constant: 62),
+            back.leadingAnchor.constraint(equalTo: top.leadingAnchor, constant: 18),
+            back.bottomAnchor.constraint(equalTo: top.bottomAnchor, constant: -9),
+            back.widthAnchor.constraint(equalToConstant: 44),
+            back.heightAnchor.constraint(equalToConstant: 44),
+            title.centerXAnchor.constraint(equalTo: top.centerXAnchor),
+            title.centerYAnchor.constraint(equalTo: back.centerYAnchor),
+            torch.trailingAnchor.constraint(equalTo: top.trailingAnchor, constant: -18),
+            torch.centerYAnchor.constraint(equalTo: back.centerYAnchor),
+            torch.widthAnchor.constraint(equalToConstant: 44),
+            torch.heightAnchor.constraint(equalToConstant: 44),
+            foot.leadingAnchor.constraint(equalTo: v.leadingAnchor),
+            foot.trailingAnchor.constraint(equalTo: v.trailingAnchor),
+            foot.bottomAnchor.constraint(equalTo: v.bottomAnchor),
+            status.topAnchor.constraint(equalTo: foot.topAnchor, constant: 10),
+            status.leadingAnchor.constraint(equalTo: foot.leadingAnchor, constant: 15),
+            status.trailingAnchor.constraint(equalTo: foot.trailingAnchor, constant: -15),
+            status.heightAnchor.constraint(equalToConstant: 46),
+            status.bottomAnchor.constraint(equalTo: safe.bottomAnchor, constant: -12),
+            cam.topAnchor.constraint(equalTo: top.bottomAnchor),
+            cam.leadingAnchor.constraint(equalTo: v.leadingAnchor),
+            cam.trailingAnchor.constraint(equalTo: v.trailingAnchor),
+            cam.bottomAnchor.constraint(equalTo: foot.topAnchor),
+            count.centerXAnchor.constraint(equalTo: cam.centerXAnchor),
+            count.centerYAnchor.constraint(equalTo: cam.centerYAnchor)
+        ])
+        paintTorch()
+    }
+
+    private func configure() {
+        session.beginConfiguration()
+        session.sessionPreset = .photo
+        if let d = FuelSnapHost.camera(), let input = try? AVCaptureDeviceInput(device: d), session.canAddInput(input) {
+            session.addInput(input)
+            device = d
+            // close up is where a label is read: let it focus near and keep refocusing
+            if (try? d.lockForConfiguration()) != nil {
+                if d.isFocusModeSupported(.continuousAutoFocus) { d.focusMode = .continuousAutoFocus }
+                if d.isAutoFocusRangeRestrictionSupported { d.autoFocusRangeRestriction = .near }
+                d.unlockForConfiguration()
+            }
+        }
+        video.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
+        video.alwaysDiscardsLateVideoFrames = true
+        video.setSampleBufferDelegate(self, queue: queue)
+        if session.canAddOutput(video) { session.addOutput(video) }
+        if session.canAddOutput(photo) { session.addOutput(photo) }
+        // frames and the photo both upright, so what Vision finds is in the
+        // same space as what the screen shows and what the photo holds
+        if let c = video.connection(with: .video), c.isVideoOrientationSupported { c.videoOrientation = .portrait }
+        if let c = photo.connection(with: .video), c.isVideoOrientationSupported { c.videoOrientation = .portrait }
+        session.commitConfiguration()
+        torch.isHidden = !(device?.hasTorch ?? false)
+    }
+
+    func start() {
+        preview.frame = cam.bounds
+        box.frame = cam.bounds
+        if let c = preview.connection, c.isVideoOrientationSupported { c.videoOrientation = .portrait }
+        queue.async { self.session.startRunning() }
+    }
+
+    // MARK: frames
+
+    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        guard !busy, call != nil, Date().timeIntervalSince(lastLook) > 0.08,
+              let px = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        lastLook = Date()
+        let req = VNDetectRectanglesRequest()
+        req.minimumAspectRatio = 0.2
+        req.maximumAspectRatio = 1.0
+        req.minimumSize = 0.25
+        req.minimumConfidence = 0.6
+        req.quadratureTolerance = 25
+        req.maximumObservations = 1
+        try? VNImageRequestHandler(cvPixelBuffer: px, orientation: .up, options: [:]).perform([req])
+        let r = req.results?.first
+        let size = CGSize(width: CVPixelBufferGetWidth(px), height: CVPixelBufferGetHeight(px))
+        var still = false
+        if let r = r, let l = last, FuelSnapHost.moved(r, l) < wander {
+            if steadySince == nil { steadySince = Date() }
+            still = true
+        } else {
+            steadySince = nil
+        }
+        last = r
+        let held = steadySince.map { Date().timeIntervalSince($0) } ?? 0
+        DispatchQueue.main.async { self.draw(r, size, still: still, held: held) }
+        if let r = r, held >= hold {
+            busy = true
+            shotRect = r
+            DispatchQueue.main.async { self.snap() }
+        }
+    }
+
+    private static func moved(_ a: VNRectangleObservation, _ b: VNRectangleObservation) -> CGFloat {
+        let pa = [a.topLeft, a.topRight, a.bottomLeft, a.bottomRight], pb = [b.topLeft, b.topRight, b.bottomLeft, b.bottomRight]
+        return zip(pa, pb).map { hypot($0.x - $1.x, $0.y - $1.y) }.max() ?? 1
+    }
+
+    /// Vision's corners (0...1, y up, in the upright frame) to the screen,
+    /// through the preview's aspect fill
+    private func toScreen(_ p: CGPoint, _ size: CGSize) -> CGPoint {
+        let b = cam.bounds
+        let s = max(b.width / size.width, b.height / size.height)
+        let ox = (b.width - size.width * s) / 2, oy = (b.height - size.height * s) / 2
+        return CGPoint(x: p.x * size.width * s + ox, y: (1 - p.y) * size.height * s + oy)
+    }
+
+    private func draw(_ r: VNRectangleObservation?, _ size: CGSize, still: Bool, held: TimeInterval) {
+        guard call != nil, !busy || r != nil else { return }
+        guard let r = r else {
+            box.isHidden = true
+            setCount(-1)
+            if !busy { status.text = "Fill the frame with the nutrition panel" }
+            return
+        }
+        let path = UIBezierPath()
+        path.move(to: toScreen(r.topLeft, size))
+        path.addLine(to: toScreen(r.topRight, size))
+        path.addLine(to: toScreen(r.bottomRight, size))
+        path.addLine(to: toScreen(r.bottomLeft, size))
+        path.close()
+        box.path = path.cgPath
+        box.isHidden = false
+        // GREEN WHEN STILL, a soft glow round the outline, and the seconds
+        // left in the middle: you can see it has the panel and is waiting
+        let green = UIColor(red: 0.2, green: 0.9, blue: 0.45, alpha: 1)
+        box.strokeColor = (still ? green : UIColor.white).cgColor
+        box.shadowColor = (still ? green : FuelScanLook.glow).cgColor
+        box.fillColor = (still ? green.withAlphaComponent(0.08) : UIColor.white.withAlphaComponent(0.06)).cgColor
+        if busy { return }
+        if still {
+            let left = max(1, Int(ceil(hold - held)))
+            setCount(left)
+            status.text = "Hold still"
+        } else {
+            setCount(-1)
+            status.text = "Hold the panel still in the box"
+        }
+    }
+
+    private func setCount(_ n: Int) {
+        guard n != shownSecond else { return }
+        shownSecond = n
+        if n < 0 { UIView.animate(withDuration: 0.15) { self.count.alpha = 0 }; return }
+        count.text = String(n)
+        count.alpha = 1
+        count.transform = CGAffineTransform(scaleX: 1.25, y: 1.25)
+        UIView.animate(withDuration: 0.25) { self.count.transform = .identity }
+        UISelectionFeedbackGenerator().selectionChanged()
+    }
+
+    // MARK: the photo
+
+    private func snap() {
+        guard call != nil else { return }
+        setCount(-1)
+        status.text = "Reading the label…"
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        // a white blink, as a camera's shutter
+        let flash = UIView(frame: cam.bounds)
+        flash.backgroundColor = .white
+        flash.alpha = 0.7
+        cam.addSubview(flash)
+        UIView.animate(withDuration: 0.3, animations: { flash.alpha = 0 }) { _ in flash.removeFromSuperview() }
+        let settings = AVCapturePhotoSettings()
+        if lit { settings.flashMode = .off }
+        photo.capturePhoto(with: settings, delegate: self)
+    }
+
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto p: AVCapturePhoto, error: Error?) {
+        guard error == nil, let data = p.fileDataRepresentation(), let img = UIImage(data: data) else {
+            DispatchQueue.main.async { self.retry("Could not take the photo. Hold it again") }
+            return
+        }
+        let rect = shotRect
+        DispatchQueue.global(qos: .userInitiated).async {
+            let up = FuelSnapHost.upright(img)
+            let cg = rect.flatMap { FuelSnapHost.flatten(up, $0) } ?? up
+            let lines = FuelWidgetsPlugin.readLines(cg)
+            DispatchQueue.main.async {
+                guard self.call != nil else { return }
+                if lines.isEmpty { self.retry("Could not read it. Hold it again, closer") } else { self.emit?(lines) }
+            }
+        }
+    }
+
+    /// the photo drawn the right way up, whatever its EXIF says
+    private static func upright(_ img: UIImage) -> CGImage {
+        if img.imageOrientation == .up, let cg = img.cgImage { return cg }
+        let r = UIGraphicsImageRenderer(size: img.size, format: { let f = UIGraphicsImageRendererFormat(); f.scale = 1; return f }())
+        return r.image { _ in img.draw(in: CGRect(origin: .zero, size: img.size)) }.cgImage ?? img.cgImage!
+    }
+
+    /// the panel squared up and cropped to its box, a little margin kept so
+    /// a figure on the very edge is not cut
+    private static func flatten(_ cg: CGImage, _ r: VNRectangleObservation) -> CGImage? {
+        let ci = CIImage(cgImage: cg)
+        let w = ci.extent.width, h = ci.extent.height
+        let c = CGPoint(x: (r.topLeft.x + r.topRight.x + r.bottomLeft.x + r.bottomRight.x) / 4,
+                        y: (r.topLeft.y + r.topRight.y + r.bottomLeft.y + r.bottomRight.y) / 4)
+        func px(_ p: CGPoint) -> CIVector {
+            let q = CGPoint(x: c.x + (p.x - c.x) * 1.04, y: c.y + (p.y - c.y) * 1.04)
+            return CIVector(x: min(max(q.x, 0), 1) * w, y: min(max(q.y, 0), 1) * h)
+        }
+        guard let f = CIFilter(name: "CIPerspectiveCorrection") else { return nil }
+        f.setValue(ci, forKey: kCIInputImageKey)
+        f.setValue(px(r.topLeft), forKey: "inputTopLeft")
+        f.setValue(px(r.topRight), forKey: "inputTopRight")
+        f.setValue(px(r.bottomLeft), forKey: "inputBottomLeft")
+        f.setValue(px(r.bottomRight), forKey: "inputBottomRight")
+        guard let out = f.outputImage else { return nil }
+        return CIContext().createCGImage(out, from: out.extent)
+    }
+
+    // MARK: the page's answer
+
+    /// the page could not use that snap: say why and wait for a steady panel again
+    func retry(_ t: String) {
+        guard call != nil else { return }
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        status.text = t.isEmpty ? "Could not read all of it. Hold it again" : t
+        queue.async {
+            self.last = nil
+            self.steadySince = nil
+            self.shotRect = nil
+            // a moment to read the words before it starts counting again
+            self.queue.asyncAfter(deadline: .now() + 1.2) { self.busy = false }
+        }
+    }
+
+    func done() {
+        guard call != nil else { return }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        finish(["ok": true])
+    }
+
+    @objc private func cancel() { finish(["cancelled": true]) }
+
+    private func finish(_ answer: [String: Any]) {
+        guard let c = call else { return }
+        call = nil
+        if lit { setTorch(false) }
+        c.resolve(answer)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+            self.vc.dismiss(animated: true) {
+                self.queue.async { self.session.stopRunning() }
+                self.gone()
+            }
+        }
+    }
+
+    private func paintTorch() {
+        torch.setImage(UIImage(systemName: lit ? "flashlight.on.fill" : "flashlight.off.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)), for: .normal)
+        torch.tintColor = lit ? UIColor(red: 1, green: 0.84, blue: 0.2, alpha: 1) : .white
+        torch.accessibilityLabel = lit ? "Turn flashlight off" : "Turn flashlight on"
+    }
+
+    /// this screen owns its session, so the torch is set on the very device
+    /// it runs, with no stop and start around it
+    private func setTorch(_ on: Bool) {
+        guard let d = device, d.hasTorch, (try? d.lockForConfiguration()) != nil else { return }
+        d.torchMode = on ? .on : .off
+        d.unlockForConfiguration()
+        lit = on
+        paintTorch()
+    }
+
+    @objc private func toggleTorch() { setTorch(!lit) }
+}

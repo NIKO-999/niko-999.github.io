@@ -3750,6 +3750,31 @@ function fuLabelParse(lines) {
   if (out.b === undefined) out.b = null;
   return out;
 }
+/* WHETHER A SNAP OF A LABEL CAN BE USED AT ALL, and it is strict on
+   purpose: a figure filled in wrong is worse than a second try, because it
+   looks right. Every one of protein, fat, carbs and energy has to be read;
+   the three cannot weigh more than the 100 g they are out of; and the
+   energy has to be what they make (17, 17 and 37 kJ a gram, 8 for any
+   fibre the panel prints) to within 15%, which a dropped decimal point or
+   a 0 read as an 8 almost never manages. A panel whose own energy does not
+   add up (some do) is taken only once two snaps in a row read the same
+   figures. The reason is worded for the camera, so it says what to do */
+function fuLabelSure(r, prev) {
+  if (!r || r.n < 1) return { ok: false, why: 'Could not find the nutrition panel. Fill the box with it' };
+  var miss = ['p', 'f', 'c'].filter(function (x) { return r[x] === null || r[x] === undefined; });
+  if (miss.length || !(r.e > 0)) {
+    var nm = { p: 'protein', f: 'fat', c: 'carbs' }, w = miss.map(function (x) { return nm[x]; });
+    if (!(r.e > 0)) w.push('energy');
+    return { ok: false, why: 'Could not read the ' + w.join(', ').replace(/, ([^,]*)$/, ' and $1') + '. Hold it again' };
+  }
+  if (r.p + r.c + r.f > 105) return { ok: false, why: 'Those figures do not add up. Hold it again' };
+  var mk = 17 * r.p + 17 * r.c + 37 * r.f + 8 * (r.b || 0), e = r.e;
+  var fits = Math.abs(mk - e) <= Math.max(25, e * 0.15);
+  if (fits) return { ok: true };
+  var same = prev && ['p', 'c', 'f', 'e'].every(function (x) { return prev[x] === r[x]; }) && prev.sq === r.sq;
+  if (same) return { ok: true };
+  return { ok: false, why: 'Checking the figures. Hold it still once more' };
+}
 /* the photo, made upright and small enough to read quickly: a canvas draws
    the camera's picture the right way up, so the native half need not know
    which way the phone was held */
@@ -4140,12 +4165,42 @@ function fuOwnSheet(meal, k, bc, o) {
     var NPL = fuNat('FuelWidgets'), docCam = !!(NPL && typeof NPL.scanLabel === 'function');
     lbl.addEventListener('click', function () {
       if (held) { held = false; return; }
+      if (snapCam) { snap(); return; }
       if (!docCam) { lin.value = ''; lin.click(); return; }
+      doc();
+    });
+    function doc() {
       NPL.scanLabel().then(function (r) {
         if (!r || r.cancelled) return;
         busy(); got(Promise.resolve(fuLabelParse(r.lines)));
       }, function () { docCam = false; lin.value = ''; lin.click(); });
-    });
+    }
+    /* THE CAMERA THAT WAITS, where the build has it: a box round the panel,
+       green and counting down while it sits still for three seconds, then
+       one photo. Every snap is put to fuLabelSure before a figure of it is
+       used, and one that fails is thrown away with the reason on the camera,
+       which goes back to waiting. A build without it has the document
+       camera, and one without that a plain photo */
+    var snapCam = !!(NPL && typeof NPL.snapLabel === 'function' && typeof NPL.addListener === 'function');
+    function snap() {
+      var prev = null, hand = null, took = null;
+      Promise.resolve(NPL.addListener('labelLines', function (d) {
+        var r = fuLabelParse((d && d.lines) || []), v = fuLabelSure(r, prev);
+        prev = r;
+        if (v.ok) { took = r; NPL.labelDone(); } else NPL.labelRetry({ text: v.why });
+      })).then(function (h) {
+        hand = h;
+        return NPL.snapLabel();
+      }).then(function (res) {
+        if (hand && hand.remove) hand.remove();
+        if (took) { fuLabelFill(took); return; }
+        if (res && res.denied) fuToast('Fuel needs the camera to read a label');
+      }, function () {
+        if (hand && hand.remove) hand.remove();
+        snapCam = false;
+        if (docCam) doc(); else { lin.value = ''; lin.click(); }
+      });
+    }
     function busy() {
       lbl.classList.add('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Reading the label…'; $('small', lbl).textContent = '';
       /* the old line folds away with its words still in it. A drawer rather

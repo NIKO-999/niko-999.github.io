@@ -2587,6 +2587,35 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('a phone without it falls back to taking a photo', await page.evaluate(() => window.__picked) === 1);
       await page.evaluate(() => { delete window.Capacitor.Plugins.FuelWidgets.scanLabel; fuCloseAll(); }); await page.waitForTimeout(400);
     }
+    /* THE CAMERA THAT WAITS: every snap is checked before a figure of it is
+       used. One missing a figure is refused with what to do; one whose
+       energy does not add up is taken only once a second snap reads the
+       same; and the figures stay empty until a snap is taken */
+    {
+      await page.evaluate((LINES) => {
+        const P = window.Capacitor.Plugins.FuelWidgets;
+        const noCarb = LINES.filter((l) => !/carb/i.test(l.t || l));
+        window.__snap = { said: [], done: 0, gone: 0 };
+        P.addListener = async (ev, fn) => { window.__snapFn = fn; return { remove: () => { window.__snap.gone++; } }; };
+        P.labelRetry = async (o) => { window.__snap.said.push(o.text); };
+        P.labelDone = async () => { window.__snap.done++; window.__snapEnd({ ok: true }); };
+        P.snapLabel = () => new Promise((res) => {
+          window.__snapEnd = res;
+          setTimeout(() => window.__snapFn({ lines: noCarb }), 30);
+          setTimeout(() => window.__snapFn({ lines: LINES }), 60);
+          setTimeout(() => { window.__mid = fuOwnp.value; window.__snapFn({ lines: LINES }); }, 90);
+        });
+        fuCloseAll(); fuOwnSheet('b');
+      }, LINES);
+      await page.waitForTimeout(450);
+      await page.evaluate(() => { const a = document.querySelectorAll('#fuLabelGo'); a[a.length - 1].click(); }); await page.waitForTimeout(500);
+      const d = await page.evaluate(() => ({ s: window.__snap, mid: window.__mid, p: fuOwnp.value, c: fuOwnc.value, w: fuOwnW.value }));
+      ok('a snap missing a figure is refused and says which', /carbs/.test(d.s.said[0] || ''), d);
+      ok('a snap whose energy does not add up waits for a second that reads the same', d.s.said.length === 2 && d.s.done === 1 && d.mid === '', d);
+      ok('the snap that is taken fills the figures, and the listener goes', d.p === '3.3' && d.c === '24' && d.w === '40' && d.s.gone === 1, d);
+      ok('fuLabelSure takes a panel whose energy is what its macros make, first time', await page.evaluate(() => fuLabelSure({ n: 3, p: 10, c: 50, f: 5, e: 1220, b: 0 }, null).ok && !fuLabelSure({ n: 3, p: 10, c: 50, f: 5, e: 2220 }, null).ok && !fuLabelSure({ n: 3, p: 60, c: 50, f: 5, e: 2000 }, null).ok));
+      await page.evaluate(() => { const P = window.Capacitor.Plugins.FuelWidgets; delete P.snapLabel; delete P.addListener; delete P.labelRetry; delete P.labelDone; fuCloseAll(); }); await page.waitForTimeout(400);
+    }
     /* HELD, the label button takes a picture from the library and reads it
        as a photo: another app's food screen fills name, brand, amount and
        figures, and the camera is not opened */
