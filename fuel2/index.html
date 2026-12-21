@@ -643,6 +643,10 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-fv:focus { box-shadow: inset 0 0 0 1.5px var(--log); }
 /* a figure that cannot be logged says so in its own box, focused or not */
 .fu-fv[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--bad); }
+/* A FIGURE TO CHECK is not a figure that is wrong: dashed and quiet, never
+   the red a box that cannot be a figure at all wears */
+.fu-fv[data-chk]:not([aria-invalid="true"]) { outline: 1.5px dashed var(--dim); outline-offset: -3px; }
+.fu-chk { margin: 10px 0 0; color: var(--ink); }
 .fu-hlog:disabled { opacity: .4; cursor: default; }
 .fu-flab { display: block; font-size: 12px; color: var(--dim); margin: 14px 2px 6px; }
 
@@ -3743,7 +3747,7 @@ function fuLabelParse(lines) {
     var v = r.v;
     if (r.basis === 'sv') { if (!sq) { out[k] = null; return; } v = v * 100 / sq; }
     /* "8.2g" read as "82g": the per-serve figure beside it says by how much */
-    else if (sq && r.other > 0 && v === Math.round(v) && k !== 'e') { var ex = r.other * 100 / sq; if (v > 6 * ex && Math.abs(v / 10 - ex) < 0.3 * ex + 0.2) v = v / 10; }
+    else if (sq && r.other > 0 && v === Math.round(v) && k !== 'e') { var ex = r.other * 100 / sq; if (v > 6 * ex && Math.abs(v / 10 - ex) < 0.3 * ex + 0.2) { v = v / 10; (out.dis = out.dis || []).push(k); } }
     out[k] = Math.round(v * 10) / 10;
     /* THE SERVE AS PRINTED. Scaling the 100 g column back down to a serve
        rounds twice: 33.6 g a hundred makes 20.2 g in a 60 g bar whose
@@ -3752,7 +3756,13 @@ function fuLabelParse(lines) {
     /* and only where it agrees with the 100 g figure scaled down: a third
        column (made up with milk), a %DI column or a "less than 1 g" can put
        something else beside it, and the scaled figure is the safe one */
-    if (sq) { var sc = v * sq / 100, ot = r.basis === 'sv' ? r.v : r.other; out.s[k] = ot > 0 && Math.abs(ot - sc) <= Math.max(0.1, sc * 0.02) ? ot : null; }
+    if (sq) {
+      var sc = v * sq / 100, ot = r.basis === 'sv' ? r.v : r.other; out.s[k] = ot > 0 && Math.abs(ot - sc) <= Math.max(0.1, sc * 0.02) ? ot : null;
+      /* a serve ten times or a tenth of what the 100 g column makes is one
+         of the two misread, and the sheet asks you to look. Anything else
+         beside it (a %DI, a third column) is not a disagreement */
+      if (ot > 0 && sc > 0 && k !== 'e' && k !== 'b' && [10, 0.1].some(function (m) { return Math.abs(ot / sc / m - 1) < 0.1; })) (out.dis = out.dis || []).push(k);
+    }
     if (k !== 'e' && k !== 'b') out.n++;
   });
   if (out.b === undefined) out.b = null;
@@ -3842,6 +3852,65 @@ function fuFrontParse(lines) {
       .sort(function (a, b) { return a.y - b.y; }).slice(0, 3);
   }
   return { n: tidy(parts.map(function (r) { return r.t; }).join(' ')).slice(0, 80), br: brand ? tidy(brand.t).slice(0, 40) : '' };
+}
+/* DO THE FIGURES HOLD TOGETHER. A misread looks exactly like a reading,
+   so the sheet checks what is in its boxes against itself, and only a
+   food that fails asks you to look: the three cannot weigh more than the
+   serving they are in, the energy has to be what they make (17, 17 and
+   37 kJ a gram, the factors a panel is worked out with, and 8 for any
+   fibre it printed) to within 15%, and a panel
+   whose serve and per 100 g columns disagreed on a figure says which. A
+   figure whose decimal point slipped is named: the one that, a tenth or
+   ten times as big, makes everything add up. A warning, never a refusal,
+   since some panels genuinely do not add up. p, c, f and the serving in
+   grams, kcal for the energy; fmt words an amount of energy. Null when
+   there is nothing to check. */
+function fuMacroCheck(o, fmt) {
+  var p = +o.p || 0, c = +o.c || 0, f = +o.f || 0, wg = +o.wg || 0, e = +o.e || 0, fb = +o.fb || 0;
+  var NM = { p: 'protein', c: 'carbs', f: 'fat' }, sum = p + c + f;
+  if (!(sum > 0)) return null;
+  var slip = function (fits) {
+    var hit = ['p', 'c', 'f'].filter(function (x) {
+      var v0 = { p: p, c: c, f: f }[x];
+      return v0 > 0 && [10, 0.1].some(function (m) { var t = { p: p, c: c, f: f }; t[x] = v0 * m; return fits(t); });
+    });
+    return hit.length === 1 ? hit[0] : null;
+  };
+  if (wg > 0 && sum > wg * 1.02 + 0.5) {
+    var s1 = slip(function (t) { return t.p + t.c + t.f <= wg * 1.02 + 0.5; });
+    return { ok: false, x: s1 ? [s1] : ['p', 'c', 'f'], why: s1 ? 'Check the ' + NM[s1] + ': the three come to ' + fmtN(sum) + ' g in a ' + fmtN(wg) + ' g serving' : 'Protein, carbs and fat come to ' + fmtN(sum) + ' g, more than the ' + fmtN(wg) + ' g serving' };
+  }
+  if (e > 0) {
+    var mkOf = function (t) { return (17 * t.p + 17 * t.c + 37 * t.f + 8 * fb) / KJ; };
+    var fits = function (t) { return Math.abs(mkOf(t) - e) <= Math.max(8, e * 0.15); };
+    if (!fits({ p: p, c: c, f: f })) {
+      var s2 = slip(fits), mk = mkOf({ p: p, c: c, f: f });
+      return { ok: false, x: s2 ? [s2] : ['e'], why: s2 ? 'Check the ' + NM[s2] + ': the macros make ' + fmt(mk) + ' against the label\u2019s ' + fmt(e) : 'The macros make ' + fmt(mk) + ' against the energy\u2019s ' + fmt(e) + '. Check them against the pack' };
+    }
+  }
+  var dis = (o.dis || []).filter(function (x) { return NM[x]; });
+  if (dis.length) return { ok: false, x: dis, why: 'The serve and per 100 g columns disagree on the ' + dis.map(function (x) { return NM[x]; }).join(' and ') + '. Check ' + (dis.length > 1 ? 'them' : 'it') };
+  return { ok: true, x: [] };
+}
+/* THE SAME MAKER, BY ITS BARCODE. The front of a barcode is the company's
+   own number from GS1, so two flavours of one product share their first
+   seven digits or more while the last few say which. A barcode nobody has
+   is matched against the products you have scanned before, in your foods
+   and in your diary, and the closest sibling offers its name and brand,
+   so a new flavour is one label photo rather than two. Only a suggestion:
+   the name is yours to change. */
+function fuSibling(bc) {
+  bc = String(bc || ''); if (!/^\d{8,14}$/.test(bc)) return null;
+  var seen = {}, best = null;
+  function look(fd) {
+    if (!fd || !fd.bc || !fd.n || seen[fd.bc]) return; seen[fd.bc] = 1;
+    var b2 = String(fd.bc); if (b2 === bc || b2.length !== bc.length) return;
+    var n = 0; while (n < bc.length && bc[n] === b2[n]) n++;
+    if (n >= 7 && (!best || n > best.n)) best = { n: n, fd: fd };
+  }
+  (S.mine || []).forEach(look);
+  Object.keys(S.log || {}).sort().reverse().forEach(function (k) { ((S.log[k] && S.log[k].e) || []).forEach(function (x) { look(x && x.fd); }); });
+  return best ? best.fd : null;
 }
 /* ═══════════ A PHOTO OF WHAT YOU ATE ═══════════
    A nutrition panel, a meal-prep container's sticker, a screenshot of a
@@ -4195,7 +4264,7 @@ function fuOwnSheet(meal, k, bc, o) {
      caret goes to the Name, the one thing a nutrition panel never says.
      Kept in your foods by default, since a label worth photographing is a
      food you will have again. */
-  var lbl = null, said = null, frontNext = null;
+  var lbl = null, said = null, frontNext = null, fib = 0, dis = [], chkOn = false, chkR = null, sibRow = null;
   /* the one line a label or a photo says its energy on */
   if (fuLabelCan() || o.read) said = el('<p class="fu-lbl-said" id="fuLabelSaid" hidden></p>');
   if (fuLabelCan()) {
@@ -4299,21 +4368,42 @@ function fuOwnSheet(meal, k, bc, o) {
         var nm1 = $('#fuOwnN', b); nm1.focus(); try { nm1.setSelectionRange(nm1.value.length, nm1.value.length); } catch (e) {}
       }).catch(function () { fr.classList.remove('is-busy'); $('span', fr).textContent = 'Snap the front of the pack'; fuToast('Could not read the front'); });
     });
-    frontNext = function () { if (!($('#fuOwnN', b).value || '').trim()) setTimeout(function () { fr.click(); }, 450); };
+    /* a sibling on offer is the name already, so the camera waits for a press */
+    frontNext = function () { if (!($('#fuOwnN', b).value || '').trim() && !(sibRow && sibRow.isConnected)) setTimeout(function () { fr.click(); }, 450); };
     b.appendChild(lbl); b.appendChild(fr); b.appendChild(lin); b.appendChild(frIn); b.appendChild(said);
   }
   /* A PHOTO ALREADY READ (o.read, from the add page's Photo tile) comes in
      with its figures in the boxes and what it said above them, and the
      line is there whichever build this is: the website reads pasted text */
   if (!lbl && said) b.appendChild(said);
+  /* A FLAVOUR OF SOMETHING YOU HAVE SCANNED: a barcode from the same maker
+     as one already in your foods or your diary offers that one's name and
+     brand, and its serving where the label has not given one. Pressed, the
+     row goes: it has said what it had to */
+  var sib = bc && !o.fix ? fuSibling(bc) : null;
+  if (sib) {
+    sibRow = el('<button type="button" class="fu-lbl" id="fuSibGo">' + IC.copy + '<span></span><small>Use its name</small></button>');
+    $('span', sibRow).textContent = 'Like ' + sib.n + (sib.br ? ' \u00b7 ' + sib.br : '');
+    sibRow.addEventListener('click', function () {
+      var nm2 = $('#fuOwnN', b); nm2.value = sib.n;
+      if (sib.br) setBr(sib.br);
+      var wIn = $('#fuOwnW', b), g0 = sib.per && sib.per.g === 100 && sib.sv && sib.sv[0] ? Math.round(sib.sv[0].m * 100) : 0;
+      if (g0 > 0 && !String(wIn.value).trim()) wIn.value = String(S.un.g === 'oz' ? Math.round(g0 / OZ * 100) / 100 : g0);
+      if (sibRow.parentNode) sibRow.parentNode.removeChild(sibRow);
+      paint();
+      nm2.focus(); try { nm2.setSelectionRange(nm2.value.length, nm2.value.length); } catch (e) {}
+    });
+    if (said && said.parentNode === b) b.insertBefore(sibRow, said); else b.appendChild(sibRow);
+  }
   function fuLabelFill(r) {
     /* by the serving where the panel gives one, by 100 g where it does not */
     var w = r.sq || 100, m = w / 100;
     ['p', 'c', 'f'].forEach(function (x) { var sv0 = r.sq && r.s ? r.s[x] : null; $('#fuOwn' + x, b).value = sv0 != null ? String(sv0) : r[x] === null ? '' : String(Math.round(r[x] * m * 10) / 10); });
     $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(w / OZ * 100) / 100 : w);
     setE(r.e > 0 ? r.e / KJ * m : null, r.eu === 'kcal' ? 'kcal' : 'kJ');
+    fib = r.b > 0 ? r.b * m : 0; dis = (r.dis || []).slice(); chkOn = true;
     keep = true; paint();
-    $('small', lbl).textContent = 'Read';
+    $('small', lbl).textContent = chkR && chkR.ok ? 'Read \u00b7 checks out' : 'Read';
     /* in the unit the panel prints, so it can be checked against it */
     /* the words go in first, so the drawer opens to the height they need */
     if (r.e) { said.textContent = 'The label says ' + fmtN(Math.round((r.eu === 'kcal' ? r.e / KJ : r.e) * m)) + ' ' + (r.eu === 'kcal' ? 'kcal' : 'kJ') + ' ' + (r.sq ? 'a serve' : 'per 100 g'); fuDrawer(said, true); }
@@ -4326,6 +4416,7 @@ function fuOwnSheet(meal, k, bc, o) {
     if (r.n) $('#fuOwnN', b).value = r.n;
     if (r.br) setBr(r.br);
     if (r.e > 0) setE(r.e, r.eu === 'kJ' ? 'kJ' : 'kcal');
+    fib = r.fb > 0 ? r.fb : 0; dis = []; chkOn = true;
     keep = true; paint();
     var st = fuPhotoSaid(r); if (st) { said.textContent = st; fuDrawer(said, true, true); }
     var nm = $('#fuOwnN', b); nm.focus(); try { nm.setSelectionRange(nm.value.length, nm.value.length); } catch (e) {}
@@ -4337,6 +4428,8 @@ function fuOwnSheet(meal, k, bc, o) {
   b.appendChild(calc);
   var split = el('<div class="fu-split" aria-hidden="true"><i style="background:var(--mp)"></i><i style="background:var(--mc)"></i><i style="background:var(--mf)"></i></div>');
   b.appendChild(split);
+  var chk = el('<p class="fu-lbl-said fu-chk" id="fuOwnChk" role="status" hidden></p>');
+  b.appendChild(chk);
   var mac = el('<div class="fu-list fu-frows"><div class="fu-frow"><label for="fuOwnN">Name</label><input class="fu-fv fu-fvn" id="fuOwnN" type="text" autocomplete="off" maxlength="80"></div><div class="fu-frow"><label for="fuOwnBr">Brand</label><input class="fu-fv fu-fvn" id="fuOwnBr" type="text" autocomplete="off" maxlength="40" placeholder="Optional"></div></div>');
   /* THE BRAND IS ITS OWN BOX, so a food reads as it does everywhere else
      in Fuel: what it is in the name, who makes it in the small line under
@@ -4411,6 +4504,12 @@ function fuOwnSheet(meal, k, bc, o) {
     $('#fuOwnK2', b).textContent = no ? '' : S.un.e === 'kJ' ? 'kJ · ' + fmtN(k0) + ' kcal' : 'kcal · ' + fmtN(k0 * KJ) + ' kJ';
     var is = $$('i', split); is[0].style.flex = String(no ? 0 : 4 * p); is[1].style.flex = String(no ? 0 : 4 * c); is[2].style.flex = String(no ? 0 : 9 * f);
     if (go) go.disabled = no;
+    /* what does not add up, once there is something to check: live after
+       the first fill or the first box left, never while it is first typed */
+    var wv0 = +String($('#fuOwnW', b).value).replace(',', '.'), fmtE = function (kc0) { return fmtN(eu === 'kJ' ? kc0 * KJ : kc0) + ' ' + eu; };
+    chkR = chkOn && !no ? fuMacroCheck({ p: p, c: c, f: f, e: e0 > 0 ? e0 : 0, wg: wv0 > 0 ? (S.un.g === 'oz' ? wv0 * OZ : wv0) : 0, fb: fib, dis: dis }, fmtE) : null;
+    ['p', 'c', 'f', 'E'].forEach(function (x) { var n = $('#fuOwn' + x, b); if (chkR && !chkR.ok && chkR.x.indexOf(x === 'E' ? 'e' : x) >= 0) n.setAttribute('data-chk', ''); else n.removeAttribute('data-chk'); });
+    if (chkR && !chkR.ok) { chk.textContent = chkR.why; fuDrawer(chk, true); } else fuDrawer(chk, false);
     $('#fuOwnSave', b).setAttribute('aria-checked', keep ? 'true' : 'false');
     if ($('#fuOwnShare', b)) {
       $('#fuOwnShare', b).setAttribute('aria-checked', share ? 'true' : 'false');
@@ -4420,6 +4519,11 @@ function fuOwnSheet(meal, k, bc, o) {
     }
   }
   $$('input[inputmode]', mac).forEach(function (x) { x.addEventListener('input', paint); });
+  /* a box left is a figure meant, and from then on the check is live; a
+     figure changed is no longer the one the two columns disagreed on */
+  [].concat($$('input[inputmode]', mac), [$('#fuOwnW', card)]).forEach(function (x) { x.addEventListener('change', function () { chkOn = true; paint(); }); });
+  $('#fuOwnW', card).addEventListener('input', paint);
+  ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, mac).addEventListener('input', function () { dis = dis.filter(function (d) { return d !== x; }); }); });
   $('#fuOwnSave', b).addEventListener('click', function () { keep = !keep; paint(); });
   var go = el('<button type="button" class="fu-btn is-log" id="fuOwnGo"></button>');
   function paintGo() { go.textContent = o.fix ? 'Save fix' : o.seed ? 'Add to Fuel\'s database' : o.pick ? 'Add to ' + fuPickW(o.pick).to : 'Add to ' + fuMealName(meal).toLowerCase(); }

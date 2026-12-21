@@ -62,6 +62,12 @@ Single-file apps that share a design system:
   columns named goes through `fuLabelParse`. A calorie figure is shown,
   never logged alone. The website takes the text pasted instead.
   `tests/fixtures/fuel2-photos.json` holds the shapes, junk included.
+  Enter macros checks its own boxes (`fuMacroCheck`): the three heavier
+  than the serving, energy off the macros by over 15% at 17/17/37 kJ, or a
+  serve column a tenth or ten times the 100 g one. Only a failure shows,
+  as one line and a dashed box, never red and never a refusal. A barcode
+  sharing seven or more leading digits with one you have (`fuSibling`, the
+  GS1 maker prefix) offers that product's name, brand and serving.
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   Its privacy page is `fuel2/privacy.html` and You links it absolute,
   in a new tab: a Home Screen app has no back button, so a page opened

@@ -2683,6 +2683,58 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('a weight, a claim and a figure are never the name', await page.evaluate(() => { const r = fuFrontParse([{ t: 'NET WT 300g', y: 0.1, h: 0.2 }, { t: 'Rolled Oats', y: 0.4, h: 0.1 }]); return r.n === 'Rolled Oats' && r.br === ''; }));
       await page.evaluate(() => { const P = window.Capacitor.Plugins.FuelWidgets; P.readText = window.__rt; delete P.scanLabel; fuCloseAll(); }); await page.waitForTimeout(400);
     }
+    /* THE FIGURES ARE CHECKED AGAINST THEMSELVES, and only a food that fails
+       asks you to look: a slipped decimal is named, a box to check is dashed
+       rather than red, and fixing it clears the line */
+    {
+      const u = await page.evaluate(() => {
+        const f = (x) => Math.round(x) + ' kcal';
+        return {
+          good: fuMacroCheck({ p: 10, c: 50, f: 5, e: 292, wg: 100 }, f),
+          fat: fuMacroCheck({ p: 10, c: 50, f: 50, e: 292, wg: 0 }, f),
+          heavy: fuMacroCheck({ p: 30, c: 30, f: 30, wg: 40 }, f),
+          cols: fuMacroCheck({ p: 10, c: 50, f: 5, dis: ['c'] }, f),
+          none: fuMacroCheck({ p: 0, c: 0, f: 0 }, f),
+          dis: fuLabelParse([{ t: 'Serving size: 40g', x: 0.1, y: 0.1, w: 0.4, h: 0.03 }, { t: 'Per Serve', x: 0.5, y: 0.2, w: 0.15, h: 0.03 }, { t: 'Per 100g', x: 0.75, y: 0.2, w: 0.15, h: 0.03 }, { t: 'Energy 486kJ 1215kJ', x: 0.1, y: 0.27, w: 0.85, h: 0.03 }, { t: 'Protein 4.0g 10.0g', x: 0.1, y: 0.31, w: 0.85, h: 0.03 }, { t: 'Fat, total 2.0g 5.0g', x: 0.1, y: 0.35, w: 0.85, h: 0.03 }, { t: 'Carbohydrate 2.0g 50.0g', x: 0.1, y: 0.43, w: 0.85, h: 0.03 }]).dis
+        };
+      });
+      ok('figures that hold together pass the check', u.good && u.good.ok && u.none === null, u);
+      ok('a fat ten times what the energy allows is named as the one to check', u.fat && !u.fat.ok && u.fat.x.join() === 'f' && /fat/.test(u.fat.why), u.fat);
+      ok('protein, carbs and fat heavier than the serving are caught', u.heavy && !u.heavy.ok && /40 g serving/.test(u.heavy.why), u.heavy);
+      ok('a serve column a tenth of what the 100 g column makes is a disagreement the label reports', JSON.stringify(u.dis) === '["c"]' && u.cols && !u.cols.ok && u.cols.x.join() === 'c', u);
+      await page.evaluate(() => { fuCloseAll(); fuOwnSheet('b'); }); await page.waitForTimeout(450);
+      const typeIn = async (id, v) => { await page.evaluate(({ id, v }) => { const n = document.getElementById(id); n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }, { id, v }); };
+      await typeIn('fuOwnp', '10'); await typeIn('fuOwnc', '50'); await typeIn('fuOwnf', '50');
+      await page.evaluate(() => { fuOwnEU.textContent === 'kcal' || fuOwnEU.click(); }); await typeIn('fuOwnE', '292');
+      await page.waitForTimeout(500);
+      const w1 = await page.evaluate(() => ({ shown: !fuOwnChk.hidden, t: fuOwnChk.textContent, fat: fuOwnf.hasAttribute('data-chk'), pro: fuOwnp.hasAttribute('data-chk'), out: getComputedStyle(fuOwnf).outlineStyle, red: fuOwnf.getAttribute('aria-invalid'), go: fuOwnGo.disabled }));
+      ok('typed figures that do not add up say so, and mark the fat dashed, not red', w1.shown && /Check the fat/.test(w1.t) && w1.fat && !w1.pro && w1.out === 'dashed' && w1.red === null, w1);
+      ok('a figure to check never stops the food being added', w1.go === false, w1);
+      await typeIn('fuOwnf', '5'); await page.waitForTimeout(900);
+      const w2 = await page.evaluate(() => ({ hidden: fuOwnChk.hidden, fat: fuOwnf.hasAttribute('data-chk') }));
+      ok('fixing it clears the line and the mark', w2.hidden && !w2.fat, w2);
+      await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(400);
+    }
+    /* A NEW FLAVOUR OF A PRODUCT YOU HAVE: the barcode's maker prefix finds
+       it, and its name and brand are one press. Another maker's barcode
+       offers nothing, and nor does a fix */
+    {
+      await page.evaluate(() => {
+        S.mine = [{ id: 'sib1', n: 'Greek Yogurt Strawberry', br: 'Chobani', bc: '9312345000017', per: { g: 100, p: 9, c: 6, f: 0.2, k: null }, sv: [{ n: '1 serving \u00b7 170 g', m: 1.7 }], src: 'mine' }].concat(S.mine || []);
+        fuCloseAll(); fuOwnSheet('b', fuDay, '9312345000024');
+      });
+      await page.waitForTimeout(450);
+      const s1 = await page.evaluate(() => { const r = document.getElementById('fuSibGo'); return r && r.textContent; });
+      ok('a barcode from the same maker offers the product you already have', !!s1 && /Greek Yogurt Strawberry/.test(s1) && /Chobani/.test(s1), s1);
+      await page.evaluate(() => { const r = document.getElementById('fuSibGo'); if (r) r.click(); }); await page.waitForTimeout(300);
+      const s2 = await page.evaluate(() => ({ n: fuOwnN.value, br: fuOwnBr.value, w: fuOwnW.value, gone: !document.getElementById('fuSibGo') }));
+      ok('pressed, it fills the name, the brand and the serving, and goes', s2.n === 'Greek Yogurt Strawberry' && s2.br === 'Chobani' && s2.w === '170' && s2.gone, s2);
+      const s3 = await page.evaluate(() => { fuCloseAll(); fuOwnSheet('b', fuDay, '9415007000011'); return new Promise((r) => setTimeout(() => r(!!document.getElementById('fuSibGo')), 400)); });
+      ok('another maker\'s barcode offers nothing', s3 === false);
+      const s4 = await page.evaluate(() => fuSibling('9312345000017') === null && fuSibling('9312345000024').n === 'Greek Yogurt Strawberry' && fuSibling('93123') === null);
+      ok('a product is never its own sibling, and a short code has none', s4);
+      await page.evaluate(() => { S.mine = S.mine.filter((x) => x.id !== 'sib1'); fuSave(); fuCloseAll(); }); await page.waitForTimeout(400);
+    }
     /* a label it cannot read says so and fills nothing */
     await page.evaluate(() => { window.Capacitor.Plugins.FuelWidgets.readText = async () => ({ lines: [{ t: 'Best before 12 Jan', x: 0.1, y: 0.1, w: 0.5, h: 0.03 }] }); fuOwnSheet('l'); });
     await page.waitForTimeout(450);
