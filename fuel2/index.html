@@ -1456,7 +1456,7 @@ function fuClean(o) {
       if (q === null || sm === null) return null;
       return { id: typeof x.id === 'string' ? x.id : fuId(), m: x.m, fd: fd, sn: typeof x.sn === 'string' ? x.sn.slice(0, 40) : '', sm: sm, q: q, t: +x.t || 0 };
     }).filter(Boolean);
-    if (Array.isArray(src.w)) day.w = src.w.map(function (v) { return fin(v, 1, 5000); }).filter(function (v) { return v !== null; }).map(Math.round);
+    if (Array.isArray(src.w)) day.w = src.w.map(function (v) { return fin(v, 1, 5000); }).filter(function (v) { return v !== null; }).map(function (v) { return Math.round(v * 10) / 10; });
     if (day.e.length || day.w.length) d.log[k] = day;
   });
   if (Array.isArray(o.mine)) d.mine = o.mine.map(fuCleanFood).filter(Boolean).slice(0, 300);
@@ -1464,7 +1464,7 @@ function fuClean(o) {
   if (Array.isArray(o.okbc)) d.okbc = o.okbc.filter(function (x) { return typeof x === 'string' && /^\d{8,14}$/.test(x); }).slice(-300);
   if (Array.isArray(o.meals)) d.meals = o.meals.map(fuCleanMeal).filter(Boolean).slice(0, 60);
   if (Array.isArray(o.recipes)) d.recipes = o.recipes.map(fuCleanRecipe).filter(Boolean).slice(0, 100);
-  if (o.wlog && typeof o.wlog === 'object') Object.keys(o.wlog).forEach(function (k) { var v = fin(o.wlog[k], 20, 400); if (/^\d{4}-\d\d-\d\d$/.test(k) && v !== null) d.wlog[k] = r1(v); });
+  if (o.wlog && typeof o.wlog === 'object') Object.keys(o.wlog).forEach(function (k) { var v = fin(o.wlog[k], 20, 400); if (/^\d{4}-\d\d-\d\d$/.test(k) && v !== null) d.wlog[k] = fuKg(v); });
   var tg = o.tg || {};
   d.tg.goal = ['lose', 'keep', 'gain'].indexOf(tg.goal) >= 0 ? tg.goal : 'keep';
   d.tg.cm = fin(tg.cm, 100, 250);
@@ -1625,6 +1625,10 @@ function fuB(kg) {
   if (S.un.b === 'st') { var lb = Math.round(kg / LB); return Math.floor(lb / 14) + ' st ' + (lb % 14) + ' lb'; }
   return r1(kg) + ' kg';
 }
+/* A WEIGHT IS KEPT TO THE GRAM, not to 0.1 kg: typed in pounds, 180 lb
+   is 81.6466 kg, kept as 81.6 it read back as 179.9 lb, which was 110 of
+   the 201 whole pounds from 100 to 300 */
+function fuKg(kg) { return Math.round(kg * 1000) / 1000; }
 function fuBIn(kg) { return S.un.b === 'kg' ? r1(kg) : r1(kg / LB); }
 function fuBOut(v) { var n = +v; if (!isFinite(n) || n <= 0) return null; return S.un.b === 'kg' ? n : n * LB; }
 function fuBU() { return S.un.b === 'kg' ? 'kg' : 'lb'; }
@@ -1965,7 +1969,7 @@ function fuPopOut(m) {
    Arriving always lands on Today: which tab you were on is a position on
    a screen, and one restored from yesterday is the app keeping the wrong
    half of a decision. */
-var view = 'today', fuDay = tk();
+var view = 'today', fuDay = tk(), fuToday = fuDay;
 function fuGo(v) {
   if (v === 'cal' && view !== 'cal') calPlay = true;
   if (v === 'fr' && view !== 'fr') { frFlipLive = false; frPull(); }
@@ -2175,7 +2179,14 @@ function fuRenderToday() {
   /* the summary: what is left, and what made the goal */
   var t = fuDayTot(k), tg = fuTarget(k);
   var sum = el('<div class="fu-card" id="fuSum"><div class="fu-sum"><div class="fu-ring"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" fill="none" stroke="var(--mark-off)" stroke-width="9"/><circle class="fu-trs" cx="56" cy="56" r="48" fill="none" stroke="var(--lift)" stroke-width="9" stroke-dasharray="0 301.6" transform="rotate(-90 56 56)" opacity="0"/><circle class="fu-arc" cx="56" cy="56" r="48" fill="none" stroke="var(--log)" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" transform="rotate(-90 56 56)"/></svg><div class="fu-mid"><div><b class="fu-num"></b><small></small></div></div></div><div class="fu-eq fu-num"></div></div></div>');
-  var left = tg ? tg.k - t.k : null, frac = tg ? Math.min(1, t.k / Math.max(1, tg.k)) : 0;
+  var left = tg ? tg.k - t.k : null;
+  /* LEFT IS THE SUM OF WHAT IS PRINTED ABOVE IT. Goal, Training and Eaten
+     are each rounded in the unit you read them in, so Left is worked out
+     from those three rounded figures rather than rounded on its own: in
+     kJ, rounding all four separately read Goal - Eaten one off Left on
+     about two days in five. leftS is in kcal so fuE prints exactly that */
+  var eu = S.un.e === 'kJ' ? KJ : 1, rU = function (x) { return Math.round(x * eu); };
+  var leftS = tg ? (rU(tg.k - tg.burn) + rU(tg.burn) - rU(t.k)) / eu : null, frac = tg ? Math.min(1, t.k / Math.max(1, tg.k)) : 0;
   /* THE SESSION ON THE RING: what training added is the last stretch of the
      ring in the training colour, so eating into it is the cream running
      over the purple */
@@ -2189,7 +2200,7 @@ function fuRenderToday() {
     eq.appendChild(el('<div><span>Goal</span><b>' + fuE(tg.k - tg.burn) + '</b></div>'));
     if (tg.burn) eq.appendChild(el('<div class="is-lift" id="fuLiftLine"><span>Training</span><b>+' + fuE(tg.burn) + '</b></div>'));
     eq.appendChild(el('<div><span>Eaten</span><b>' + fuE(t.k) + '</b></div>'));
-    eq.appendChild(el('<div class="is-left"><span>' + (left >= 0 ? 'Left' : 'Over') + '</span><b>' + fuE(Math.abs(left)) + '</b></div>'));
+    eq.appendChild(el('<div class="is-left"><span>' + (left >= 0 ? 'Left' : 'Over') + '</span><b>' + fuE(Math.abs(leftS)) + '</b></div>'));
   } else {
     /* with no target the ring is the whole of it: it already says what was
        eaten, adding food is the big plus at the foot, and the target is set
@@ -2200,7 +2211,7 @@ function fuRenderToday() {
   sum.appendChild(fuMacBars(t, tg));
   /* the ring, the figure in it and the three bars are drawn by fuRingTo:
      at what is on screen now, moving to what the day says */
-  fuRingTo(sum, k, { off: 301.6 * (1 - frac), n: tg && left >= 0 ? left : t.k, lbl: tg && left >= 0 ? 'l' : 'e', b: ['p', 'c', 'f'].map(function (m) { return tg && tg[m] ? Math.min(100, Math.round(t[m]) / Math.round(tg[m]) * 100) : 0; }) });
+  fuRingTo(sum, k, { off: 301.6 * (1 - frac), n: tg && left >= 0 ? Math.max(0, leftS) : t.k, lbl: tg && left >= 0 ? 'l' : 'e', b: ['p', 'c', 'f'].map(function (m) { return tg && tg[m] ? Math.min(100, Math.round(t[m]) / Math.round(tg[m]) * 100) : 0; }) });
   /* WHILE LIFT IS BEING ASKED, THE SUMMARY SAYS SO: a training line already
      here may still move, and the figure beside it with it */
   if (fuLiftBusy && isT) { sum.setAttribute('aria-busy', 'true'); var ll = $('#fuLiftLine b', sum); if (ll) ll.insertBefore(el('<span class="fu-spin" aria-hidden="true"></span>'), ll.firstChild); }
@@ -2457,20 +2468,24 @@ function fuAmt(x) {
   var g = x.fd.per.g ? x.fd.per.g * x.sm * x.q : 0;
   /* a food with a weight says how much it weighed, whatever serving it was
      picked by: "330 g", never the packet's "1 portion (330 ml)" */
+  if (g && fuIsL(x.fd)) return S.un.g === 'oz' ? r1(g / FLOZ) + ' fl oz' : fmtN(g) + ' ml';
   return g ? fuG(g) : (x.q !== 1 ? r1(x.q) + ' × ' : '') + fuSvLabel(x.sn || '1 serving');
 }
 /* THE DAY, ON ITS OWN PAGE: pressing a meal opens the whole day, scrolled
    to that meal. A card on top for the day's energy and where it came from,
    two tiles to copy and to edit, then every meal as a card of its foods
    with a way to log more. The meal you pressed is the one Copy works on. */
-function fuMacRing(p, c, f, cls) {
+/* the arcs are where the energy came from, the figure is how much it was:
+   a food with its label's energy (per.k) is counted at that, never at
+   4/4/9, or the day page reads a different total from Today */
+function fuMacRing(p, c, f, cls, k) {
   var e4 = [4 * p, 4 * c, 9 * f], tot = e4[0] + e4[1] + e4[2], L = 2 * Math.PI * 51, at = 0, cols = ['--mp', '--mc', '--mf'], arcs = '';
   e4.forEach(function (v, i) {
     var sh = tot > 0 ? v / tot : 0, len = sh > 0 ? Math.max(.01, sh * L - 7) : 0;
     if (len > 0) arcs += '<circle cx="60" cy="60" r="51" fill="none" stroke="var(' + cols[i] + ')" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + len.toFixed(1) + ' ' + (L - len).toFixed(1) + '" stroke-dashoffset="' + (-at).toFixed(1) + '"/>';
     at += sh * L;
   });
-  return '<div class="' + (cls || 'fu-fr') + '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51" fill="none" stroke="var(--card2)" stroke-width="9"/>' + arcs + '</svg><div><b class="fu-num">' + fuE(kc(p, c, f)) + '</b><small>' + fuEU() + '</small></div></div>';
+  return '<div class="' + (cls || 'fu-fr') + '"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51" fill="none" stroke="var(--card2)" stroke-width="9"/>' + arcs + '</svg><div><b class="fu-num">' + fuE(k != null ? k : kc(p, c, f)) + '</b><small>' + fuEU() + '</small></div></div>';
 }
 var mealListOpen = null;
 function fuMealList(m, k, top) {
@@ -2579,7 +2594,7 @@ function fuMealList(m, k, top) {
   }
   /* the day's energy in a ring, and its three macros as shares */
   function sumOf(dt) {
-    var top = el('<div class="fu-card fu-dsum">' + fuMacRing(dt.p, dt.c, dt.f, 'fu-fr fu-dr') + '<div class="fu-dsm fu-num"></div></div>');
+    var top = el('<div class="fu-card fu-dsum">' + fuMacRing(dt.p, dt.c, dt.f, 'fu-fr fu-dr', dt.k) + '<div class="fu-dsm fu-num"></div></div>');
     var e4 = 4 * dt.p + 4 * dt.c + 9 * dt.f;
     [['p', 'Protein', 'mp', 4], ['c', 'Carbs', 'mc', 4], ['f', 'Fat', 'mf', 9]].forEach(function (q) {
       var it = el('<div><em style="color:var(--' + q[2] + ')"></em><b></b><span></span></div>');
@@ -2771,7 +2786,7 @@ function fuWaterBody(k, o) {
   add.addEventListener('click', function () {
     var ml = fuWOut(inp.value);
     if (!(ml >= 1 && ml <= 5000)) { fuToast('Type an amount up to ' + fuW(5000)); return; }
-    fuDayW(k).w.push(Math.round(ml)); fuSave(); fuRender(); paint();
+    fuDayW(k).w.push(Math.round(ml * 10) / 10); fuSave(); fuRender(); paint();
     inp.value = '';
   });
   /* the box over the list, so it stays where it is as the list grows */
@@ -3263,10 +3278,20 @@ function fuMealName(m) { return MEALS.filter(function (x) { return x[0] === m; }
    turns the number below into grams: you weigh it, you type the weight.
    The gram option is added here rather than stored, so switching to ounces
    makes it 1 oz on every food at once. */
-function fuUnitSv() { return S.un.g === 'oz' ? { n: '1 oz', m: OZ / 100, u: 1 } : { n: '1 g', m: 0.01, u: 1 }; }
+/* A DRINK IS MEASURED IN MILLILITRES. Whether it is one is read off its
+   own servings ("100 ml", "1 can (250 ml)"), never a flag of its own: the
+   servings are what Fuel's shared database and your foods already carry,
+   so the answer travels with the food. A millilitre is counted as a gram,
+   which is what a label per 100 mL means */
+function fuIsL(fd) { return !!(fd && fd.per && fd.per.g && fd.sv.some(function (s) { return /\d\s*m[lL]\b/.test(s.n) && !/\d\s*g\b/i.test(s.n); })); }
+function fuUnitSv(fd) {
+  if (fuIsL(fd)) return S.un.g === 'oz' ? { n: '1 fl oz', m: FLOZ / 100, u: 1 } : { n: '1 ml', m: 0.01, u: 1 };
+  return S.un.g === 'oz' ? { n: '1 oz', m: OZ / 100, u: 1 } : { n: '1 g', m: 0.01, u: 1 };
+}
+function fuGUf(fd) { return fuIsL(fd) ? (S.un.g === 'oz' ? 'fl oz' : 'ml') : S.un.g; }
 function fuSvList(fd) {
-  var sv = fd.sv.filter(function (s) { return !/^1 (g|oz)$/.test(s.n); });
-  if (fd.per.g) sv.splice(Math.min(1, sv.length), 0, fuUnitSv());
+  var sv = fd.sv.filter(function (s) { return !/^1 (g|oz|ml|fl oz)$/.test(s.n); });
+  if (fd.per.g) sv.splice(Math.min(1, sv.length), 0, fuUnitSv(fd));
   return sv;
 }
 /* A label's serving reads the way the packet wrote it, which is often
@@ -3286,14 +3311,19 @@ function fuFoodSheet(fd, o) {
      anything on a day: no meal, no days, nothing logged. o.item is an
      ingredient already in the recipe, opened to change its amount */
   var meal = o.meal, k = o.day || fuDay, ent = o.entry || null, pk = o.pick || null, init = ent || o.item || null;
-  var sv = fuSvList(fd), si = Math.max(0, fuPackSv(sv, fd)), q = 1, ui = sv.map(function (s) { return !!s.u; }).indexOf(true);
+  var sv = fuSvList(fd), si = Math.max(0, fuPackSv(sv, fd)), q = 1, ui = sv.map(function (s) { return !!s.u; }).indexOf(true), conv = false;
   if (init) {
     var j = sv.map(function (s) { return s.n; }).indexOf(init.sn);
     if (j >= 0) { si = j; q = init.q; }
     /* an entry logged by weight before, or in the other weight unit, opens on the gram option with its weight */
-    else if (ui >= 0) { si = ui; q = r1(init.sm * init.q / sv[ui].m); }
+    else if (ui >= 0) { si = ui; q = r1(init.sm * init.q / sv[ui].m); conv = true; }
     else q = init.q;
   }
+  /* AN ENTRY REOPENED IN ANOTHER UNIT IS SHOWN ROUNDED, and saving that
+     rounding back would change what you ate: 50 g opened in oz reads 1.8,
+     and 1.8 oz is 51 g. Saved with the amount untouched, the entry keeps
+     its own figure */
+  var q0 = q, si0 = si;
   var b = el('<div id="fuFoodBody"></div>'), sh;
   /* o.done is where a finished ingredient goes, which is the recipe; o.back
      is where the arrow goes, which may be the search it was found in */
@@ -3353,7 +3383,7 @@ function fuFoodSheet(fd, o) {
       var s0 = sv[si], m0 = s0 ? s0.m : 1, pr = fd.per || {};
       var rd = { p: r1((pr.p || 0) * m0), c: r1((pr.c || 0) * m0), f: r1((pr.f || 0) * m0), w: pr.g === 100 ? Math.round(m0 * 100) : 0, n: fd.n, e: null, k: pr.k != null ? pr.k * m0 : null };
       var l = S.okbc || [], at = l.indexOf(fd.bc); if (at >= 0) { l.splice(at, 1); fuSave(); }
-      fuSwap(sh, function () { return fuOwnSheet(meal, k, fd.bc, { read: rd, br: fd.br, fix: focus, label: !!cam, auto: !!cam, home: o.back, back: function () { return fuFoodSheet(fd, o); } }); });
+      fuSwap(sh, function () { return fuOwnSheet(meal, k, fd.bc, { read: rd, orig: fd, osv: s0, br: fd.br, fix: focus, label: !!cam, auto: !!cam, home: o.back, back: function () { return fuFoodSheet(fd, o); } }); });
     }
     /* THE LABEL IN YOUR HAND IS THE ANSWER: the camera goes straight to the
        panel, and a reading that checks out is saved there and then as this
@@ -3420,8 +3450,8 @@ function fuFoodSheet(fd, o) {
       $('[data-s="' + 'pcf'[i] + '"]', big).textContent = tot > 0 ? Math.round(sh2 * 100) + '% of the energy' : '';
     });
     svs.value = String(si);
-    $('#fuQtyL', rows).textContent = byW() ? (S.un.g === 'oz' ? 'Ounces' : 'Grams') : 'Number of servings';
-    $('#fuQtyU', rows).textContent = byW() ? fuGU() : '';
+    $('#fuQtyL', rows).textContent = byW() ? (fuIsL(fd) ? (S.un.g === 'oz' ? 'Fluid ounces' : 'Millilitres') : S.un.g === 'oz' ? 'Ounces' : 'Grams') : 'Number of servings';
+    $('#fuQtyU', rows).textContent = byW() ? fuGUf(fd) : '';
     $('.fu-fvw', rows).classList.toggle('has-u', byW());
   }
   sv.forEach(function (s, i) { var o = document.createElement('option'); o.value = String(i); o.textContent = fuSvLabel(s.n); svs.appendChild(o); });
@@ -3471,8 +3501,9 @@ function fuFoodSheet(fd, o) {
   }
   go.addEventListener('click', function () {
     if (pk && okQ()) { pk({ fd: fd, sn: sv[si].n, sm: Math.round(mult() * 1e6) / 1e6, q: q }); leave(true); return; }
-    if (!okQ()) { qShout = true; paint(); fuToast(q > cap() ? 'That is more than ' + fmtN(cap()) + (byW() ? ' ' + fuGU() : ' servings') : 'Type how much you had'); return; }
+    if (!okQ()) { qShout = true; paint(); fuToast(q > cap() ? 'That is more than ' + fmtN(cap()) + (byW() ? ' ' + fuGUf(fd) : ' servings') : 'Type how much you had'); return; }
     var x = { id: ent ? ent.id : fuId(), m: meal, fd: fd, sn: sv[si].n, sm: Math.round(mult() * 1e6) / 1e6, q: q, t: ent ? ent.t : Date.now() };
+    if (ent && conv && si === si0 && q === q0) { x.sn = ent.sn; x.sm = ent.sm; x.q = ent.q; }
     var d = fuDayW(k), put = [];
     if (ent) { var i = d.e.indexOf(ent); if (i >= 0) d.e[i] = x; else d.e.push(x); }
     else days.forEach(function (dk, n) { var y = n ? Object.assign({}, x, { id: fuId() }) : x; fuDayW(dk).e.push(y); put.push([dk, y]); });
@@ -4404,7 +4435,7 @@ function fuOwnSheet(meal, k, bc, o) {
     sibRow.addEventListener('click', function () {
       var nm2 = $('#fuOwnN', b); nm2.value = sib.n;
       if (sib.br) setBr(sib.br);
-      var wIn = $('#fuOwnW', b), g0 = sib.per && sib.per.g === 100 && sib.sv && sib.sv[0] ? Math.round(sib.sv[0].m * 100) : 0;
+      var wIn = $('#fuOwnW', b), sv0 = sib.sv && sib.sv.filter(function (x) { return !/^100 (g|ml)$/.test(x.n) && !/^1 (g|oz|ml|fl oz)$/.test(x.n); })[0], g0 = sib.per && sib.per.g === 100 && sv0 ? Math.round(sv0.m * 1000) / 10 : 0;
       if (g0 > 0 && !String(wIn.value).trim()) wIn.value = String(S.un.g === 'oz' ? Math.round(g0 / OZ * 100) / 100 : g0);
       if (sibRow.parentNode) sibRow.parentNode.removeChild(sibRow);
       paint();
@@ -4557,6 +4588,9 @@ function fuOwnSheet(meal, k, bc, o) {
     var fd = wg
       ? fuCleanFood({ id: fuId(), n: n, per: { g: 100, p: p * 100 / wg, c: c * 100 / wg, f: f * 100 / wg, k: e1 > 0 ? e1 * 100 / wg : null }, sv: [{ n: '1 serving · ' + Math.round(wg) + ' g', m: wg / 100 }], src: 'mine', bc: bc })
       : fuCleanFood({ id: fuId(), n: n, per: { g: 0, p: p, c: c, f: f, k: e1 > 0 ? e1 : null }, sv: [{ n: '1 serving', m: 1 }], src: 'mine', bc: bc });
+    /* figures heavier than the weight they were typed for clean to nothing,
+       and a sheet that went silent on Add read as broken: say which box */
+    if (!fd) { fuToast(wg ? 'Those figures weigh more than ' + fuG(wg) + '. Check the weight' : 'Check those figures'); return; }
     if (brand && fd) fd.br = String(brand).slice(0, 40);
     if (o.seed) {
       if (!($('#fuOwnN', b).value || '').trim()) { fuToast('Type the product\'s name'); $('#fuOwnN', b).focus(); return; }
@@ -4569,7 +4603,28 @@ function fuOwnSheet(meal, k, bc, o) {
     /* A FIX IS NOT A MEAL: the corrected food is kept under its barcode
        and opens again on its own page, where you choose how much, if any */
     if (o.fix && fd) {
-      S.mine = [fd].concat(S.mine.filter(function (x) { return x.bc !== bc; })).slice(0, 300); fuSave();
+      /* A FIX OF ONE THING CHANGES ONE THING. The page was filled from the
+         chosen serving, rounded to a tenth, and rebuilding the food from
+         those figures moved the macros of a food whose NAME was all that
+         was wrong (a Tim Tam's fat 26.8 to 27.22 per 100 g) and dropped
+         every other serving. So figures left as they were filled keep the
+         food's own: a new name is the old food renamed, and a new weight
+         alone is the old food with that serving resized */
+      var rd0 = o.read || {}, og = o.orig;
+      var same = og && og.per && rd0.p === p && rd0.c === c && rd0.f === f && (rd0.k != null ? e1 > 0 && Math.abs(e1 - rd0.k) <= 0.6 : !(e1 > 0));
+      if (same) {
+        var osv = o.osv, svs = og.sv.slice();
+        if (osv && og.per.g === 100 && wg && Math.abs(wg - osv.m * 100) > 0.05) {
+          var j = svs.map(function (x) { return x.n; }).indexOf(osv.n), nw = { n: '1 serving · ' + (Math.round(wg * 10) / 10) + (fuIsL(og) ? ' ml' : ' g'), m: wg / 100 };
+          if (j >= 0 && !osv.u && !/^100 (g|ml)$/.test(osv.n)) svs[j] = nw; else svs.push(nw);
+        }
+        var f2 = fuCleanFood(Object.assign({}, og, { id: fd.id, n: fd.n, br: fd.br || og.br, sv: svs, src: 'mine', bc: bc }));
+        if (f2) fd = f2;
+      }
+      S.mine = [fd].concat(S.mine.filter(function (x) { return x.bc !== bc; })).slice(0, 300);
+      /* and History logs the fixed food, not the one it replaced */
+      S.recent = S.recent.map(function (x) { return x.bc === bc ? fd : x; });
+      fuSave();
       fuSwap(sh, function () { return fuFoodSheet(fd, { meal: meal, day: k, back: o.home }); });
       fuToast(o.auto && chkR && chkR.ok ? 'Fixed from the label' : share ? 'Fixed, for you and the next scan' : 'Fixed in your foods');
       return;
@@ -4630,7 +4685,8 @@ function fuMealById(id) { return S.meals.filter(function (x) { return x.id === i
 /* n SERVINGS IS EVERY FOOD IN IT n TIMES OVER: the amount is multiplied,
    the serving it was saved by kept, so each entry still reads as it did */
 function fuMealScale(x, n) {
-  var q = r2(x.q * n);
+  /* to 1/10000: at two places half a meal of a quarter serving was 0.13 */
+  var q = Math.round(x.q * n * 1e4) / 1e4;
   /* a count of servings past what an entry holds goes into the serving's size instead */
   return q <= 5000 ? { fd: x.fd, sn: x.sn, sm: x.sm, q: q } : { fd: x.fd, sn: x.sn, sm: Math.round(x.sm * n * 1e6) / 1e6, q: x.q };
 }
@@ -5202,18 +5258,35 @@ function fuPieceSv(ss, sq, pq, pu) {
   return out;
 }
 /* a product is read defensively, field by field: a shape that changes upstream costs that product, never the screen */
+function fuOffK(a, b, m) {
+  var c = [a, b].filter(function (x) { return x !== null; });
+  if (!c.length) return null;
+  /* with no macros to go by there is nothing to check it against */
+  if (!(m > 0)) return c[0];
+  c.sort(function (x, y) { return Math.abs(x - m) - Math.abs(y - m); });
+  /* fibre, polyols and a panel's own rounding put an honest figure a fair
+     way off 4/4/9, so only a wide miss is refused */
+  return Math.abs(c[0] - m) <= Math.max(40, m * 0.35) ? c[0] : null;
+}
 function fuOffFood(p) {
   if (!p || typeof p !== 'object') return null;
   var nu = p.nutriments || {}, pr = +nu.proteins_100g, ca = +nu.carbohydrates_100g, fa = +nu.fat_100g;
   if (!(isFinite(pr) && isFinite(ca) && isFinite(fa)) || nu.proteins_100g === undefined || nu.carbohydrates_100g === undefined || nu.fat_100g === undefined) return null;
   var n = String(p.product_name_en || p.product_name || '').trim();
   if (!n) return null;
-  var sv = [{ n: '100 g', m: 1 }], sq = +p.serving_quantity;
-  if (sq > 0 && sq < 3000) sv.push({ n: (String(p.serving_size || '').trim().slice(0, 24) || '1 serving') + (/\d\s*g\b/i.test(String(p.serving_size || '')) ? '' : ' · ' + Math.round(sq) + ' g'), m: sq / 100 });
+  /* a drink says so in its serving or its pack ("250 ml", "1.25 L"), and
+     is then measured in millilitres from the base up */
+  var ss = String(p.serving_size || ''), liq = /\d\s*(ml|cl|l)\b/i.test(ss) && !/\d\s*g\b/i.test(ss) || /^(ml|cl|l)$/i.test(String(p.product_quantity_unit || '').trim()) && !/\d\s*g\b/i.test(ss);
+  var sv = [{ n: liq ? '100 ml' : '100 g', m: 1 }], sq = +p.serving_quantity;
+  if (sq > 0 && sq < 3000) sv.push({ n: (ss.trim().slice(0, 24) || '1 serving') + (/\d\s*(g|ml)\b/i.test(ss) ? '' : ' · ' + Math.round(sq) + (liq ? ' ml' : ' g')), m: sq / 100 });
   sv = sv.concat(fuPieceSv(p.serving_size, sq, p.product_quantity, p.product_quantity_unit));
-  /* its energy as the panel printed it: kcal where given, else the kJ */
+  /* ITS ENERGY AS THE PANEL PRINTED IT, and Open Food Facts is typed in
+     by anybody: its kcal field is often a per-serve figure put in the 100 g
+     box, or the kJ pasted into kcal. A can of Red Bull read 1,158 kcal. So
+     of its kcal and its kJ / 4.184, the one the macros agree with is kept;
+     where neither is near the macros, neither is, and 4/4/9 stands in */
   var ek = +nu['energy-kcal_100g'], ej = +nu['energy-kj_100g'] || +nu.energy_100g;
-  var kk = isFinite(ek) && ek > 0 ? ek : isFinite(ej) && ej > 0 ? ej / KJ : null;
+  var kk = fuOffK(isFinite(ek) && ek > 0 ? ek : null, isFinite(ej) && ej > 0 ? ej / KJ : null, kc(pr, ca, fa));
   return fuCleanFood({ id: 'o' + p.code, n: n, br: String(p.brands || '').split(',')[0].trim(), bc: String(p.code || ''), per: { g: 100, p: pr, c: ca, f: fa, k: kk }, sv: sv, src: 'off' });
 }
 function fuOffSearchURL(q, country) {
@@ -5840,7 +5913,11 @@ function fuRenderProg() {
   var mc = $('.fu-cols', m), mtop = Math.max.apply(null, tots.map(function (t) { return t.k; }).concat([1])), MH = 84;
   tots.forEach(function (t, i) {
     var s = el('<div class="fu-stk"></div>');
-    if (fuHasLog(days[i])) [['p', 4, 'mp'], ['c', 4, 'mc'], ['f', 9, 'mf']].forEach(function (q) { var x = el('<i></i>'); x.style.height = (t[q[0]] * q[1] / mtop * MH) + 'px'; x.style.background = 'var(--' + q[2] + ')'; s.appendChild(x); });
+    /* the stack is the day's real energy (t.k, label figures included),
+       split in the macros' 4/4/9 shares: sized off 4/4/9 alone it ran past
+       the chart on a day of labelled foods, scaled against t.k */
+    var k49 = kc(t.p, t.c, t.f), sc = k49 > 0 ? t.k / k49 : 0;
+    if (fuHasLog(days[i])) [['p', 4, 'mp'], ['c', 4, 'mc'], ['f', 9, 'mf']].forEach(function (q) { var x = el('<i></i>'); x.style.height = (t[q[0]] * q[1] * sc / mtop * MH) + 'px'; x.style.background = 'var(--' + q[2] + ')'; s.appendChild(x); });
     else s.appendChild(el('<i class="is-none"></i>'));
     mc.appendChild(s);
   });
@@ -5905,7 +5982,7 @@ function fuWeightSheet(back) {
     var kg = fuBOut($('input', b).value);
     if (!(kg >= 20 && kg <= 400)) { fuToast('Type your weight'); return; }
     var was = S.wlog[tk()];
-    S.wlog[tk()] = r1(kg); fuSave(); if (s.back) s.back(); else s.close(); fuRender();
+    S.wlog[tk()] = fuKg(kg); fuSave(); if (s.back) s.back(); else s.close(); fuRender();
     fuToast('Weight saved', function () { if (was === undefined) delete S.wlog[tk()]; else S.wlog[tk()] = was; fuSave(); fuRender(); });
   });
   return s;
@@ -6464,7 +6541,7 @@ function fuMfpAsk(r, ks, nw) {
       var fd = fuCleanFood({ id: 'mfp-' + x.d + '-' + x.m, n: 'Imported · ' + names[x.m], per: { g: 0, p: x.p / sm, c: x.c / sm, f: x.f / sm }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });
       if (fd) fuDayW(x.d).e.push({ id: 'mfp:' + x.d + ':' + x.m, m: x.m, fd: fd, sn: '1 serving', sm: 1, q: sm, t: parseYmd(x.d).getTime() + 1 });
     });
-    Object.keys(r.wts).forEach(function (k) { if (S.wlog[k] === undefined) S.wlog[k] = r1(r.wts[k]); });
+    Object.keys(r.wts).forEach(function (k) { if (S.wlog[k] === undefined) S.wlog[k] = fuKg(r.wts[k]); });
     fuWMemo = undefined; fuSaveNow(); sh.close(); fuRender();
     fuToast('Imported ' + fmtN(ks.length) + (ks.length === 1 ? ' day' : ' days'), function () { S = fuClean(JSON.parse(was)); fuSaveNow(); fuRender(); });
   });
@@ -7469,7 +7546,7 @@ function fuTargetSheet() {
     if (!(kg >= 20 && kg <= 400)) { fuToast('Type your weight'); return; }
     if (!(cm >= 100 && cm <= 250)) { fuToast('Type your height'); return; }
     if (!(av >= 13 && av <= 100)) { fuToast('Type your age'); return; }
-    S.wlog[tk()] = r1(kg);
+    S.wlog[tk()] = fuKg(kg);
     if (av < 18 && goal === 'lose') goal = 'keep';
     S.tg.goal = goal; S.tg.cm = cm; S.tg.age = av; S.tg.sex = $('#fuAskS', rows).value; S.tg.act = +$('#fuAskD', rows).value;
     fuSave(); sh.close(); fuRender();
@@ -7507,9 +7584,16 @@ function fuModeSet() { window.fuModeApply(); window.fuAccPaint(); fuKbStyle(); f
 if (window.matchMedia) { var fuMq = matchMedia('(prefers-color-scheme: light)'); if (fuMq.addEventListener) fuMq.addEventListener('change', function () { var m = ''; try { m = localStorage.getItem(MODEK) || ''; } catch (e) {} if (m === 'auto') fuModeSet(); }); }
 fuGo('today');
 fuFirstAsk();
+function fuDayTurn() { var nt = tk(); if (nt === fuToday) return false; if (fuDay === fuToday) fuDay = nt; fuToday = nt; return true; }
+/* and a phone left open on Today past midnight turns over without being put away */
+setInterval(function () { if (document.visibilityState === 'visible' && fuDayTurn()) fuRender(); }, 30000);
 /* coming back to the app picks up a workout finished in Lift meanwhile, and a new day */
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState !== 'visible') return;
+  /* a new day while the app sat in the background: a page left on TODAY
+     moves to the new today, or the next breakfast is filed under
+     yesterday. A page you had walked back to another day stays there */
+  fuDayTurn();
   if (!fuLiftSync()) fuRender();
   setTimeout(fuShareFlush, 1500);
   fuWidgetPush(); fuRemindSoon();
