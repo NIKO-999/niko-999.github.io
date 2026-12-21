@@ -3401,13 +3401,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const ms = await page.evaluate(() => fuMealScale({ fd: null, sn: 'x', sm: 1, q: 0.25 }, 0.5).q);
     ok('half a saved meal of a quarter serving is an eighth, not 0.13', ms === 0.125, ms);
     const tiny = await page.evaluate(() => { var r = fuMealScale({ fd: null, sn: 'x', sm: 1, q: 0.15 }, 0.05); return { q: r.q, g: Math.round(r.sm * r.q * 1e6) / 1e6 }; });
-    ok('a twentieth of a meal of 0.15 serves is kept, in the serving\'s size, not as an amount the store drops', tiny.q >= 0.01 && tiny.g === 0.0075, tiny);
+    ok('a sliver of a saved meal is the least an entry holds, a hundredth, on the serving it names', tiny.q === 0.01 && tiny.g === 0.01, tiny);
     const sign = await page.evaluate(() => { S.un.e = 'kJ'; S.tg.own = { p: 150, c: 165, f: 60 }; var out = null;
       for (var i = 0; i < 400 && !out; i++) { var kk = 1799.3 + i * 0.0137; fuDayW(tk()).e = [{ id: 'z', m: 'b', fd: fuCleanFood({ id: 'zz', n: 'thing', per: { g: 0, p: 0, c: 0, f: 0, k: kk }, sv: [{ n: '1 serving', m: 1 }] }), sn: '1 serving', sm: 1, q: 1, t: 1 }];
         fuRender(); var rows = [...document.querySelectorAll('#fuSum .fu-eq div')].map((d) => [d.querySelector('span').textContent, +d.querySelector('b').textContent.replace(/[^\d]/g, '')]);
-        var sum = rows[0][1] - rows[1][1]; if ((rows[2][0] === 'Left') !== (sum >= 0)) out = { kk, rows, sum }; }
+        var sum = rows[0][1] - rows[1][1], wd = fuWidgetDay(tk(), fuDayTot(tk())), ring = document.querySelector('#fuSum .fu-mid small').textContent;
+        if ((rows[2][0] === 'Left') !== (sum >= 0) || /left/.test(wd.lab) !== (sum >= 0) || /left/.test(ring) !== (sum >= 0)) out = { kk, rows, sum, wd: wd.lab, ring }; }
       S.un.e = 'kcal'; fuDayW(tk()).e = []; S.tg.own = null; fuSave(); fuRender(); return out; });
-    ok('Left or Over is the sign of the printed sum, never the other one', sign === null, sign);
+    ok('Left or Over, on the card, its ring and the widget, is the sign of the printed sum', sign === null, sign);
     /* an entry reopened in ounces and saved untouched keeps its grams */
     const oz = await page.evaluate(async () => { var fd = fuCleanFood({ id: 'g1', n: 'rice', per: { g: 100, p: 3, c: 28, f: 0.3 }, sv: [{ n: '100 g', m: 1 }] });
       var x = { id: 'e1', m: 'b', fd: fd, sn: '1 g', sm: 0.01, q: 50, t: 1 }; fuDayW(fuDay).e = [x]; S.un.g = 'oz'; fuSave();
@@ -3438,6 +3439,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const gum = await off({ code: '9300000000004', product_name: 'Sugar free gum', nutriments: { 'energy-kcal_100g': 155, 'energy-kj_100g': 650, proteins_100g: 0, carbohydrates_100g: 65, fat_100g: 0 } });
     const one = await off({ code: '9300000000005', product_name: 'Liqueur', nutriments: { 'energy-kcal_100g': 327, proteins_100g: 3, carbohydrates_100g: 25, fat_100g: 13 } });
     ok('a label whose kcal and kJ agree is kept whatever 4/4/9 says: wine, polyols, a lone figure', wine.k === 85 && gum.k === 155 && one.k === 327, { wine, gum, one });
+    const kjk = await off({ code: '9300000000010', product_name: 'Soft drink', nutriments: { 'energy-kcal_100g': 194, proteins_100g: 0, carbohydrates_100g: 11, fat_100g: 0 }, serving_size: '250 ml', serving_quantity: 250 });
+    const kjk2 = await off({ code: '9300000000011', product_name: 'Soft drink 2', nutriments: { 'energy-kcal_100g': 194, energy_100g: 194 * 4.184, proteins_100g: 0, carbohydrates_100g: 11, fat_100g: 0 }, serving_size: '250 ml', serving_quantity: 250 });
+    ok('a kJ figure typed in the kcal box, alone or echoed into kJ, is read as kJ', Math.abs(kjk.k - 194 / 4.184) < 0.1 && Math.abs(kjk2.k - 194 / 4.184) < 0.1, { kjk, kjk2 });
     const cola = await page.evaluate(() => { var fd = fuOffFood({ code: '9300000000006', product_name: 'Cola', serving_size: '375 ml', serving_quantity: 375, product_quantity: 375, product_quantity_unit: 'ml', nutriments: { proteins_100g: 0, carbohydrates_100g: 10.6, fat_100g: 0, 'energy-kcal_100g': 42 } }); var l = fuSvList(fd); return { pick: (l[fuPackSv(l, fd)] || {}).n, last: fuLastAmt(fd).sn }; });
     ok('a drink opens on its can, not on 100 ml', cola.pick === '375 ml' && cola.last === '375 ml', cola);
     const pc = await off({ code: '9300000000007', product_name: 'Juice', nutriments: { proteins_100g: 0.5, carbohydrates_100g: 10, fat_100g: 0 }, serving_size: '2 bottles (500 ml)', serving_quantity: 500, product_quantity: 1500, product_quantity_unit: 'ml' });
@@ -3473,6 +3477,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.fill('#fuOwnc', '30'); await page.dispatchEvent('#fuOwnc', 'input'); await page.fill('#fuOwnE', ''); await page.dispatchEvent('#fuOwnE', 'input'); await page.click('#fuOwnGo'); await page.waitForTimeout(500);
     const fz = await page.evaluate(() => { var f = S.mine.filter((x) => x.bc === '9300000000009')[0]; return f && { l: fuIsL(f), sv: f.sv.map((x) => x.n) }; });
     ok('a drink whose figures are fixed is still measured in ml, on the sheet and after', unit === 'ml' && fz && fz.l && fz.sv.some((n) => /375 ml/.test(n)), { unit, fz });
+    await page.evaluate(() => { fuCloseAll(); S.un.g = 'oz'; S.mine = S.mine.filter((x) => x.bc !== '9300000000009'); fuSave(); var fd = fuOffFood({ code: '9300000000009', product_name: 'Fizz', serving_size: '375 ml', serving_quantity: 375, nutriments: { proteins_100g: 0, carbohydrates_100g: 10.6, fat_100g: 0, 'energy-kcal_100g': 42 } }); fuFoodSheet(fd, { meal: 'b', day: fuDay }); });
+    await page.waitForTimeout(450); await page.click('#fuTrueNo'); await page.waitForTimeout(250); await page.click('#fuTrueMac'); await page.waitForTimeout(450);
+    const uo = await page.evaluate(() => ({ u: document.querySelector('#fuOwnW + .fu-sub').textContent, v: fuOwnW.value }));
+    await page.fill('#fuOwnc', '30'); await page.dispatchEvent('#fuOwnc', 'input'); await page.fill('#fuOwnE', ''); await page.dispatchEvent('#fuOwnE', 'input'); await page.click('#fuOwnGo'); await page.waitForTimeout(500);
+    const fo = await page.evaluate(() => { var f = S.mine.filter((x) => x.bc === '9300000000009')[0]; S.un.g = 'g'; fuSave(); return f && { l: fuIsL(f), sv: f.sv.map((x) => x.n + '=' + Math.round(x.m * 100)) }; });
+    ok('in ounces a drink being fixed is in fluid ounces, and is still a 375 ml drink after', uo.u === 'fl oz' && uo.v === '12.68' && fo && fo.l && fo.sv.indexOf('1 serving · 375 ml=375') >= 0, { uo, fo });
     /* the sibling's own serving, never its 100 g base */
     const sib = await page.evaluate(async (food) => { fuCloseAll(); S.mine = [Object.assign(fuCleanFood(food), { src: 'mine' })]; fuSave(); fuOwnSheet('b', fuDay, '9310072099990', {}); await new Promise((r) => setTimeout(r, 450));
       var b = document.getElementById('fuSibGo'); if (!b) return { none: true }; b.click(); await new Promise((r) => setTimeout(r, 200)); return { w: fuOwnW.value }; }, food);
@@ -3507,6 +3517,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const hd = await page.evaluate(() => { var c = [...document.querySelectorAll('#fuToday .fu-meal')].filter((m) => m.querySelector('.fu-mfd'))[0]; if (!c) return null; c.scrollIntoView({ block: 'center' });
       var lg = c.querySelector('.fu-add, .fu-mdot'), r = lg.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.bottom + 4); return { ok: !!t && (t === lg || lg.contains(t)), cls: t && t.className }; });
     ok('the meal\'s Log and its dots keep their reach over the food line under them', hd && hd.ok, hd);
+    /* its reach is downward only, so it is measured up and down separately */
+    const mf = await page.evaluate(() => { var e = document.querySelector('#fuToday .fu-mfd'); if (!e) return null; var r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, up = 0, dn = 0;
+      var hit = (y) => { var t = document.elementFromPoint(cx, y); return !!t && (t === e || e.contains(t)); };
+      while (up < 40 && hit(cy - up - 1)) up++; while (dn < 40 && hit(cy + dn + 1)) dn++; return { h: up + dn + 1 }; });
+    ok('and the food line itself owns 44 of height', mf && mf.h >= 43, mf);
     ok('the water list\'s take-off owns 44 by 44', tk0 && tk0.w >= 43 && tk0.h >= 43, tk0);
     /* the quiet grey is still 4.5:1 on the light face's white */
     const q = await page.evaluate(() => { var m0 = document.documentElement.getAttribute('data-mode'); document.documentElement.setAttribute('data-mode', 'light'); var d = document.createElement('div'); d.style.color = 'var(--quiet)'; document.body.appendChild(d); var m = getComputedStyle(d).color.match(/\d+/g).map(Number); d.remove(); document.documentElement.setAttribute('data-mode', m0);
