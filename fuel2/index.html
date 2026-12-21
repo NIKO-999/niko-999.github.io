@@ -3496,6 +3496,26 @@ function fuFoodSheet(fd, o) {
    figures, so they can be checked against the panel in your hand. */
 function fuLabelNorm(t) {
   t = String(t).replace(/\((?:energy|calories) from fat[^)]*\)/gi, ' ');
+  /* AN IMPORT NAMES EACH ROW TWICE, its own language first ("Brennwert /
+     Energy", "Lemak / Fat"): the English one is the label */
+  t = t.replace(/^\s*(?:[^\/\d]{2,24}\/\s*)+(?=(?:total\s+)?(?:energy|protein|fat|carb\w*|sugars?|salt|sodium|dietary|fib\w*)\b)/i, '');
+  /* "Energy" as Vision misreads it, or with its footnote mark read as a digit */
+  t = t.replace(/\b(?:ener[gq][yv]|energ\s(?=y\b)y)([1-3*\u2020])?(?=[\s(:]|$)/gi, 'Energy');
+  /* the units as Vision misreads them: k J, kd, kca1, kcaI */
+  t = t.replace(/(\d)\s*k\s(J)\b/g, '$1kJ').replace(/(\d)\s*kd\b/g, '$1kJ').replace(/(\d)\s*kca[1I]\b/g, '$1kcal');
+  /* OCR's usual slips inside a figure: O for 0, l or I for 1, S for 5, B
+     for 8 where a unit or a point says it is a figure, and the J of kJ
+     read as a bracket or a bar. First, so a thousands gap can then join */
+  t = t.replace(/(^|[\s(\/:=])([^\s()\/:=]+)/g, function (all, pre, tok) {
+    var m = tok.match(/^([OolISB\d][OolISB\d.,]*)(gms?|grams?|g|kj|k[\])|lI1]|mg|ml|kcal|cal|%)?([.,;:]?)$/i);
+    if (!m || !/\d/.test(m[1])) return all;
+    var u = m[2] || '';
+    if (/B/.test(m[1]) && !(/^(g|kj|kcal)$/i.test(u) || /\./.test(m[1]))) return all;
+    if (/^k[\])|lI1]$/i.test(u)) u = 'kJ';
+    return pre + m[1].replace(/[Oo]/g, '0').replace(/[lI]/g, '1').replace(/S/g, '5').replace(/B/g, '8') + u + m[3];
+  });
+  /* a thousands dot, the European way: no panel prints kJ to the thousandth */
+  t = t.replace(/(\d)\.(\d{3})(?=\s*(?:kj|kcal)\b)/gi, '$1$2');
   t = t.replace(/(\d)[ \u00a0\u202f](\d{3})(?=\s*(?:kj|kcal|k[\])|lI1])(?![a-z]))/gi, '$1$2');
   t = t.replace(/(\d),(\d{3})(?=\s*(?:kj|kcal|cal)\b)/gi, '$1$2');
   /* THE g IS THE LETTER A READER GETS WRONG MOST: a bold or blurred g
@@ -3509,15 +3529,6 @@ function fuLabelNorm(t) {
   t = t.replace(/(\d)[¢q](?![a-z])/gi, '$1g');
   t = t.replace(/\b(per|\/)\s*1009\b/gi, '$1 100g');
   if (!/(mg|kj|kcal|cal|%)\b/i.test(t)) t = t.replace(/(^|[\s(])(\d+\.\d)[92](?=[\s,;.]|$)/g, '$1$2g');
-  /* OCR's usual slips inside a figure: O for 0, l or I for 1, S for 5, and
-     the J of kJ read as a bracket or a bar */
-  t = t.replace(/(^|[\s(\/:=])([^\s()\/:=]+)/g, function (all, pre, tok) {
-    var m = tok.match(/^([OolIS\d][OolIS\d.,]*)(gms?|grams?|g|kj|k[\])|lI1]|mg|ml|kcal|cal|%)?([.,;:]?)$/i);
-    if (!m || !/\d/.test(m[1])) return all;
-    var u = m[2] || '';
-    if (/^k[\])|lI1]$/i.test(u)) u = 'kJ';
-    return pre + m[1].replace(/[Oo]/g, '0').replace(/[lI]/g, '1').replace(/S/g, '5') + u + m[3];
-  });
   return t;
 }
 function fuLabelNums(t) {
@@ -3593,6 +3604,12 @@ function fuLabelParse(lines) {
     var n = L.filter(function (o) { return o !== l && !o.gone && Math.abs(o.x - l.x) < 0.03 && o.y > l.y && o.y - l.y < 2.5 * l.h && /^[a-z]/i.test(o.t); }).sort(function (a, b) { return a.y - b.y; })[0];
     if (n) { l.t = l.t.trim().slice(0, -1) + n.t.trim(); l.y = (l.y + n.y) / 2; l.w = Math.max(l.w, n.w); n.gone = 1; }
   });
+  /* "Energy" over "(kJ)": the unit printed under its label belongs to it */
+  L.forEach(function (l) {
+    if (l.gone || l.seg || !/^[^a-z0-9]*(total\s+)?energy[^a-z0-9]*$/i.test(l.t)) return;
+    var n = L.filter(function (o) { return o !== l && !o.gone && Math.abs(o.x - l.x) < 0.04 && o.y > l.y && o.y - l.y < 2.5 * l.h && /^\s*\(?\s*(kj|kcal|cal|kilojoules?)\s*\)?\s*$/i.test(o.t); })[0];
+    if (n) { l.t = l.t.trim() + ' ' + n.t.trim(); l.y = (l.y + n.y) / 2; n.gone = 1; }
+  });
   L = L.filter(function (l) { return !l.gone; });
   L.forEach(function (l) { l.lo = l.t.toLowerCase(); l.yc = l.y + l.h / 2; });
   var NUT = /protein|\bfat|carb|energy|sugar|fib(re|er)|sodium|salt|calorie/;
@@ -3634,6 +3651,25 @@ function fuLabelParse(lines) {
     });
     calX = el.x;
   }
+  /* A BOWED PACK DROPS EVERY CELL BY THE SAME AMOUNT: a tub frowns, a bag
+     bulges, and the figures sit a little above or below their labels on
+     every row, most of all in the per-100 g column, furthest from the
+     labels. The drop that lines that column up with the most labels is
+     the panel's: never as much as a row, and only where it lines up more
+     than none at all */
+  var drop = 0;
+  (function () {
+    var labs = L.filter(function (l) { return !l.seg && !l.head && !/\d/.test(l.t) && LAB.test(l.lo); });
+    var hx = H100.length ? H100.slice().sort(function (a, b) { return b.y - a.y; })[0].x : null;
+    var cells = L.filter(function (o) { return !o.seg && !o.head && /^\s*[<(]?\s*\d/.test(o.lo) && !/[a-z]{4,}/.test(o.lo.replace(/kcal|kj|cal|less\s+than|grams?/g, '')) && (hx === null || Math.abs(o.x + o.w / 2 - hx) < 0.1); });
+    if (labs.length < 3) return;
+    var cand = [0];
+    labs.forEach(function (l) { cells.forEach(function (o) { var d = o.yc - l.yc; if (o.x > l.x + l.w && Math.abs(d) < 0.02) cand.push(d); }); });
+    function hits(d) { return labs.filter(function (l) { var tl = Math.max(l.h * 0.65, 0.012); return cells.some(function (o) { return o.x > l.x + l.w && Math.abs(o.yc - (l.yc + d)) < tl; }); }).length; }
+    var h0 = hits(0), best = 0, bh = h0;
+    cand.forEach(function (d) { var h = hits(d); if (h > bh || (h === bh && Math.abs(d) < Math.abs(best))) { bh = h; best = d; } });
+    if (bh > h0) drop = best;
+  })();
   function row1(lab, kind) {
     /* a second panel in frame (the other face of a multipack): this row ends
        where the next panel's own label starts */
@@ -3649,17 +3685,25 @@ function fuLabelParse(lines) {
     if (h100 && hsv && h100.l !== hsv.l && Math.abs(h100.x - hsv.x) > 0.1) { slope = (h100.y - hsv.y) / (h100.x - hsv.x); if (Math.abs(slope) > 0.1) slope = 0; }
     var lxc = lab.x + lab.w / 2, tol = Math.max(lab.h * 0.65, 0.012), toks = [], eu = 'kJ';
     var lt = lab.t.replace(/per\s*100\s*(g|gm|ml)\w*|\/\s*100\s*(g|ml)\w*/gi, ' ');
-    var mw = lt.toLowerCase().match(/^[^a-z0-9]*[a-z][a-z ,.()\-]*[a-z.)]/), cut = mw ? mw[0].length : 0;
+    var mw = lt.toLowerCase().match(/^[^a-z0-9]*[a-z][a-z ,.()\/\-]*[a-z.)]/), cut = mw ? mw[0].length : 0;
     fuLabelNums(lt.slice(cut)).forEach(function (n) { toks.push({ v: n.v, u: n.u, raw: n.raw, x: lab.x + lab.w * ((cut + n.at * (lt.length - cut)) / lt.length) }); });
-    var unitWord = lt.slice(0, cut).toLowerCase();
+    var unitWord = lt.slice(0, cut).toLowerCase(), marks = [];
     if (!lab.seg) L.forEach(function (o) {
       if (o === lab || o.seg || o.head || o.x >= xStop) return;
       var ox = o.x + o.w / 2;
       if (ox < lab.x + lab.w * (cut / Math.max(1, lt.length)) - 0.01) return;
       var cc = calX !== null && Math.abs(lab.x - calX) < 0.05 && CAL.filter(function (c) { return Math.abs(c.x - ox) < 0.06; })[0];
-      if (Math.abs(o.yc - (lab.yc + (cc ? cc.d : slope * (ox - lxc)))) > tol) return;
+      if (Math.abs(o.yc - (lab.yc + (cc ? cc.d : slope * (ox - lxc) + drop))) > tol) return;
       if (/[a-z]{4,}/.test(o.lo.replace(/kcal|kj|cal|less\s+than|grams?/g, '')) && !/^\s*[<\d]/.test(o.lo)) return;
+      /* a unit Vision read as its own word ("1620" "kJ" "(387" "Cal)") is the
+         unit of the figure just left of it */
+      var um = o.lo.match(/^\s*\(?\s*(kj|kcal|cal|g|mg)\s*\)?\s*$/);
+      if (um) { marks.push({ u: um[1], x: o.x }); return; }
       fuLabelNums(o.t).forEach(function (n) { toks.push({ v: n.v, u: n.u, raw: n.raw, x: o.x + o.w * n.at }); });
+    });
+    marks.forEach(function (m) {
+      var t = toks.filter(function (n) { return !n.u && n.x < m.x + 0.01 && m.x - n.x < 0.09; }).sort(function (a, b) { return b.x - a.x; })[0];
+      if (t) t.u = m.u;
     });
     toks = toks.filter(function (n) {
       if (n.u === '%') return false;
@@ -3671,6 +3715,12 @@ function fuLabelParse(lines) {
       if (toks.some(function (n) { return n.u === 'g'; })) toks.forEach(function (n) { if (!n.u && n.raw.length > 1 && /9$/.test(n.raw)) { n.v = parseFloat(n.raw.slice(0, -1).replace(',', '.')); n.u = 'g'; } });
       toks = toks.filter(function (n) { return n.v <= 100; });
     } else {
+      /* "Energy kJ (Cal)" over bare figures: each kJ figure has its Cal one
+         beside it, a quarter of it, and that one goes */
+      if (/kj|kilojoule/.test(unitWord) && /cal/.test(unitWord) && toks.length > 1 && !toks.some(function (n) { return n.u; })) {
+        var big = toks.filter(function (n) { return !toks.some(function (m) { var r = m.v / n.v; return m !== n && r > 4.0 && r < 4.35; }); });
+        if (big.length && big.length < toks.length) toks = big.map(function (n) { return { v: n.v, u: 'kj', raw: n.raw, x: n.x }; });
+      }
       var kj = toks.filter(function (n) { return n.u === 'kj'; });
       if (kj.length) toks = kj;
       else {
@@ -3774,31 +3824,6 @@ function fuLabelParse(lines) {
   });
   if (out.b === undefined) out.b = null;
   return out;
-}
-/* WHETHER A SNAP OF A LABEL CAN BE USED AT ALL, and it is strict on
-   purpose: a figure filled in wrong is worse than a second try, because it
-   looks right. Every one of protein, fat, carbs and energy has to be read;
-   the three cannot weigh more than the 100 g they are out of; and the
-   energy has to be what they make (17, 17 and 37 kJ a gram, 8 for any
-   fibre the panel prints) to within 15%, which a dropped decimal point or
-   a 0 read as an 8 almost never manages. A panel whose own energy does not
-   add up (some do) is taken only once two snaps in a row read the same
-   figures. The reason is worded for the camera, so it says what to do */
-function fuLabelSure(r, prev) {
-  if (!r || r.n < 1) return { ok: false, why: 'Could not find the nutrition panel. Fill the box with it' };
-  var miss = ['p', 'f', 'c'].filter(function (x) { return r[x] === null || r[x] === undefined; });
-  if (miss.length || !(r.e > 0)) {
-    var nm = { p: 'protein', f: 'fat', c: 'carbs' }, w = miss.map(function (x) { return nm[x]; });
-    if (!(r.e > 0)) w.push('energy');
-    return { ok: false, why: 'Could not read the ' + w.join(', ').replace(/, ([^,]*)$/, ' and $1') + '. Hold it again' };
-  }
-  if (r.p + r.c + r.f > 105) return { ok: false, why: 'Those figures do not add up. Hold it again' };
-  var mk = 17 * r.p + 17 * r.c + 37 * r.f + 8 * (r.b || 0), e = r.e;
-  var fits = Math.abs(mk - e) <= Math.max(25, e * 0.15);
-  if (fits) return { ok: true };
-  var same = prev && ['p', 'c', 'f', 'e'].every(function (x) { return prev[x] === r[x]; }) && prev.sq === r.sq;
-  if (same) return { ok: true };
-  return { ok: false, why: 'Checking the figures. Hold it still once more' };
 }
 /* the photo, made upright and small enough to read quickly: a canvas draws
    the camera's picture the right way up, so the native half need not know
@@ -4284,7 +4309,6 @@ function fuOwnSheet(meal, k, bc, o) {
     var NPL = fuNat('FuelWidgets'), docCam = !!(NPL && typeof NPL.scanLabel === 'function');
     lbl.addEventListener('click', function () {
       if (held) { held = false; return; }
-      if (snapCam) { snap(); return; }
       if (!docCam) { lin.value = ''; lin.click(); return; }
       doc();
     });
@@ -4293,32 +4317,6 @@ function fuOwnSheet(meal, k, bc, o) {
         if (!r || r.cancelled) return;
         busy(); got(Promise.resolve(fuLabelParse(r.lines)));
       }, function () { docCam = false; lin.value = ''; lin.click(); });
-    }
-    /* THE CAMERA THAT WAITS, where the build has it: a box round the panel,
-       green and counting down while it sits still for three seconds, then
-       one photo. Every snap is put to fuLabelSure before a figure of it is
-       used, and one that fails is thrown away with the reason on the camera,
-       which goes back to waiting. A build without it has the document
-       camera, and one without that a plain photo */
-    var snapCam = !!(NPL && typeof NPL.snapLabel === 'function' && typeof NPL.addListener === 'function');
-    function snap() {
-      var prev = null, hand = null, took = null;
-      Promise.resolve(NPL.addListener('labelLines', function (d) {
-        var r = fuLabelParse((d && d.lines) || []), v = fuLabelSure(r, prev);
-        prev = r;
-        if (v.ok) { took = r; NPL.labelDone(); } else NPL.labelRetry({ text: v.why });
-      })).then(function (h) {
-        hand = h;
-        return NPL.snapLabel();
-      }).then(function (res) {
-        if (hand && hand.remove) hand.remove();
-        if (took) { fuLabelFill(took); return; }
-        if (res && res.denied) fuToast('Fuel needs the camera to read a label');
-      }, function () {
-        if (hand && hand.remove) hand.remove();
-        snapCam = false;
-        if (docCam) doc(); else { lin.value = ''; lin.click(); }
-      });
     }
     function busy() {
       lbl.classList.add('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Reading the label…'; $('small', lbl).textContent = '';

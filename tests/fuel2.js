@@ -2575,7 +2575,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       { t: '- saturated 0.3g 0.8g', x: 0.1, y: 0.39, w: 0.85, h: 0.03 },
       { t: 'Carbohydrate 24.0g 60.1g', x: 0.1, y: 0.43, w: 0.85, h: 0.03 },
       { t: 'Ingredients: oats, whey protein, vegetable fat', x: 0.1, y: 0.6, w: 0.8, h: 0.03 }];
-    /* a hundred and sixteen panels as Vision hands them back: Australian
+    /* a hundred and forty-five panels as Vision hands them back: Australian
        two-column panels, %DI columns, per-serve-only imports, linear strips,
        ingredients and claims above the panel, tilted, bowed and glared
        photos, misread digits. Written to break it; every one has to read. */
@@ -2643,6 +2643,23 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const lk = await page.evaluate(() => { const e = fuDayW(fuDay).e.slice(-1)[0]; return { k: Math.round(fuEntMac(e).k), mk: Math.round(kc(fuEntMac(e).p, fuEntMac(e).c, fuEntMac(e).f)) }; });
       ok('and that is what is counted, not 4/4/9 of the three', lk.k === Math.round(608 / 4.184) && lk.k !== lk.mk, lk);
       await page.evaluate(() => { const d = fuDayW(fuDay); d.e.pop(); fuSave(); });
+      /* A PHOTO WITH NO ENERGY LINE IS STILL A PHOTO. The camera that
+         waited threw a snap away when energy was missed; this one fills what
+         it read, leaves the energy box empty, and the food saves on 4/4/9. */
+      {
+        const NOE = LINES.filter((l) => !/^Energy/.test(l.t));
+        await page.evaluate((NOE) => { window.__scans = 0; window.Capacitor.Plugins.FuelWidgets.scanLabel = async () => { window.__scans++; return { lines: NOE }; }; fuCloseAll(); fuOwnSheet('b'); }, NOE);
+        await page.waitForTimeout(450);
+        await page.evaluate(() => { const a = document.querySelectorAll('#fuLabelGo'); a[a.length - 1].click(); }); await page.waitForTimeout(500);
+        const ne = await page.evaluate(() => ({ n: window.__scans, p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, e: fuOwnE.value, still: !!document.getElementById('fuOwnGo') }));
+        ok('a label whose energy line was not read still fills protein, carbs and fat, and leaves the energy box empty', ne.n === 1 && ne.p === '3.3' && ne.c === '24' && ne.f === '1.4' && ne.e === '' && ne.still, ne);
+        const n0 = await page.evaluate(() => fuDayW(fuDay).e.length);
+        await page.fill('#fuOwnN', 'No energy bar'); await page.click('#fuOwnGo', { timeout: 4000 }).catch(() => {}); await page.waitForTimeout(500);
+        const nk = await page.evaluate((n0) => { const d = fuDayW(fuDay); if (d.e.length !== n0 + 1) return { added: d.e.length - n0 }; const e = d.e.slice(-1)[0]; return { added: 1, k: Math.round(fuEntMac(e).k), mk: Math.round(kc(fuEntMac(e).p, fuEntMac(e).c, fuEntMac(e).f)) }; }, n0);
+        ok('and it saves, counted from the three', nk.added === 1 && nk.k === nk.mk && nk.k > 0, nk);
+        if (nk.added === 1) await page.evaluate(() => { const d = fuDayW(fuDay); d.e.pop(); fuSave(); });
+      }
+      ok('there is no camera that waits: snapLabel is gone from the page', await page.evaluate(() => !/snapLabel|labelRetry|fuLabelSure/.test(document.documentElement.innerHTML)));
       await page.evaluate(() => { window.Capacitor.Plugins.FuelWidgets.scanLabel = async () => ({ cancelled: true }); fuCloseAll(); fuOwnSheet('b'); }); await page.waitForTimeout(450);
       await page.evaluate(() => { const a = document.querySelectorAll('#fuLabelGo'); a[a.length - 1].click(); }); await page.waitForTimeout(300);
       const cx = await page.evaluate(() => ({ p: fuOwnp.value, busy: fuLabelGo.classList.contains('is-busy') }));
@@ -2652,35 +2669,6 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.evaluate(() => { const a = document.querySelectorAll('#fuLabelGo'); a[a.length - 1].click(); }); await page.waitForTimeout(300);
       ok('a phone without it falls back to taking a photo', await page.evaluate(() => window.__picked) === 1);
       await page.evaluate(() => { delete window.Capacitor.Plugins.FuelWidgets.scanLabel; fuCloseAll(); }); await page.waitForTimeout(400);
-    }
-    /* THE CAMERA THAT WAITS: every snap is checked before a figure of it is
-       used. One missing a figure is refused with what to do; one whose
-       energy does not add up is taken only once a second snap reads the
-       same; and the figures stay empty until a snap is taken */
-    {
-      await page.evaluate((LINES) => {
-        const P = window.Capacitor.Plugins.FuelWidgets;
-        const noCarb = LINES.filter((l) => !/carb/i.test(l.t || l));
-        window.__snap = { said: [], done: 0, gone: 0 };
-        P.addListener = async (ev, fn) => { window.__snapFn = fn; return { remove: () => { window.__snap.gone++; } }; };
-        P.labelRetry = async (o) => { window.__snap.said.push(o.text); };
-        P.labelDone = async () => { window.__snap.done++; window.__snapEnd({ ok: true }); };
-        P.snapLabel = () => new Promise((res) => {
-          window.__snapEnd = res;
-          setTimeout(() => window.__snapFn({ lines: noCarb }), 30);
-          setTimeout(() => window.__snapFn({ lines: LINES }), 60);
-          setTimeout(() => { window.__mid = fuOwnp.value; window.__snapFn({ lines: LINES }); }, 90);
-        });
-        fuCloseAll(); fuOwnSheet('b');
-      }, LINES);
-      await page.waitForTimeout(450);
-      await page.evaluate(() => { const a = document.querySelectorAll('#fuLabelGo'); a[a.length - 1].click(); }); await page.waitForTimeout(500);
-      const d = await page.evaluate(() => ({ s: window.__snap, mid: window.__mid, p: fuOwnp.value, c: fuOwnc.value, w: fuOwnW.value }));
-      ok('a snap missing a figure is refused and says which', /carbs/.test(d.s.said[0] || ''), d);
-      ok('a snap whose energy does not add up waits for a second that reads the same', d.s.said.length === 2 && d.s.done === 1 && d.mid === '', d);
-      ok('the snap that is taken fills the figures, and the listener goes', d.p === '3.3' && d.c === '24' && d.w === '40' && d.s.gone === 1, d);
-      ok('fuLabelSure takes a panel whose energy is what its macros make, first time', await page.evaluate(() => fuLabelSure({ n: 3, p: 10, c: 50, f: 5, e: 1220, b: 0 }, null).ok && !fuLabelSure({ n: 3, p: 10, c: 50, f: 5, e: 2220 }, null).ok && !fuLabelSure({ n: 3, p: 60, c: 50, f: 5, e: 2000 }, null).ok));
-      await page.evaluate(() => { const P = window.Capacitor.Plugins.FuelWidgets; delete P.snapLabel; delete P.addListener; delete P.labelRetry; delete P.labelDone; fuCloseAll(); }); await page.waitForTimeout(400);
     }
     /* HELD, the label button takes a picture from the library and reads it
        as a photo: another app's food screen fills name, brand, amount and
