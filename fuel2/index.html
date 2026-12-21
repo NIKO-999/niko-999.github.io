@@ -4486,7 +4486,9 @@ function fuPhotoPaste(use, back, text) {
 
 /* ── your own macros: protein, then carbs, then fat; calories follow ── */
 function fuOwnSheet(meal, k, bc, o) {
-  /* a drink being fixed is measured as a drink: ml, or fl oz in ounces */
+  /* a drink being fixed is measured as a drink: ml, or fl oz in ounces.
+     EVERY ounce conversion in this sheet goes through WOZ, the box's fill
+     and its read alike: one left on OZ put a label's 40 ml back as 42 */
   var w0 = null, flz = !!(o && o.orig && fuIsL(o.orig)), WOZ = flz ? FLOZ : OZ;
   k = k || fuDay; o = o || {};
   var b = el('<div id="fuOwnBody"></div>'), sh, keep = !!bc, share = !!bc, brand = o.br || '';
@@ -4591,7 +4593,7 @@ function fuOwnSheet(meal, k, bc, o) {
       var nm2 = $('#fuOwnN', b); nm2.value = sib.n;
       if (sib.br) setBr(sib.br);
       var wIn = $('#fuOwnW', b), sv0 = sib.sv && sib.sv.filter(function (x) { return !/^100 (g|ml)$/.test(x.n) && !/^1 (g|oz|ml|fl oz)$/.test(x.n); })[0], g0 = sib.per && sib.per.g === 100 && sv0 ? Math.round(sv0.m * 1000) / 10 : 0;
-      if (g0 > 0 && !String(wIn.value).trim()) wIn.value = String(S.un.g === 'oz' ? Math.round(g0 / OZ * 100) / 100 : g0);
+      if (g0 > 0 && !String(wIn.value).trim()) wIn.value = String(S.un.g === 'oz' ? Math.round(g0 / WOZ * 100) / 100 : g0);
       if (sibRow.parentNode) sibRow.parentNode.removeChild(sibRow);
       paint();
       nm2.focus(); try { nm2.setSelectionRange(nm2.value.length, nm2.value.length); } catch (e) {}
@@ -4602,7 +4604,7 @@ function fuOwnSheet(meal, k, bc, o) {
     /* by the serving where the panel gives one, by 100 g where it does not */
     var w = r.sq || 100, m = w / 100;
     ['p', 'c', 'f'].forEach(function (x) { var sv0 = r.sq && r.s ? r.s[x] : null; $('#fuOwn' + x, b).value = sv0 != null ? String(sv0) : r[x] === null ? '' : String(Math.round(r[x] * m * 10) / 10); });
-    $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(w / OZ * 100) / 100 : w);
+    $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(w / WOZ * 100) / 100 : w);
     setE(r.e > 0 ? r.e / KJ * m : null, r.eu === 'kcal' ? 'kcal' : 'kJ');
     fib = r.b > 0 ? r.b * m : 0; dis = (r.dis || []).slice(); chkOn = true;
     keep = true; paint();
@@ -4616,7 +4618,7 @@ function fuOwnSheet(meal, k, bc, o) {
   }
   function fuShotFill(r) {
     ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, b).value = r[x] === null || r[x] === undefined ? '' : String(r1(r[x])); });
-    if (r.w > 0) $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(r.w / OZ * 100) / 100 : r.w);
+    if (r.w > 0) $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(r.w / WOZ * 100) / 100 : r.w);
     if (r.n) $('#fuOwnN', b).value = r.n;
     if (r.br) setBr(r.br);
     if (r.e > 0) setE(r.e, r.eu === 'kJ' ? 'kJ' : 'kcal');
@@ -4711,7 +4713,7 @@ function fuOwnSheet(meal, k, bc, o) {
     /* what does not add up, once there is something to check: live after
        the first fill or the first box left, never while it is first typed */
     var wv0 = +String($('#fuOwnW', b).value).replace(',', '.'), fmtE = function (kc0) { return fmtN(eu === 'kJ' ? kc0 * KJ : kc0) + ' ' + eu; };
-    chkR = chkOn && !no ? fuMacroCheck({ p: p, c: c, f: f, e: e0 > 0 ? e0 : 0, wg: wv0 > 0 ? (S.un.g === 'oz' ? wv0 * OZ : wv0) : 0, fb: fib, dis: dis }, fmtE) : null;
+    chkR = chkOn && !no ? fuMacroCheck({ p: p, c: c, f: f, e: e0 > 0 ? e0 : 0, wg: wv0 > 0 ? (S.un.g === 'oz' ? wv0 * WOZ : wv0) : 0, fb: fib, dis: dis }, fmtE) : null;
     ['p', 'c', 'f', 'E'].forEach(function (x) { var n = $('#fuOwn' + x, b); if (chkR && !chkR.ok && chkR.x.indexOf(x === 'E' ? 'e' : x) >= 0) n.setAttribute('data-chk', ''); else n.removeAttribute('data-chk'); });
     if (chkR && !chkR.ok) { chk.textContent = chkR.why; fuDrawer(chk, true); } else fuDrawer(chk, false);
     $('#fuOwnSave', b).setAttribute('aria-checked', keep ? 'true' : 'false');
@@ -4851,7 +4853,13 @@ function fuMealScale(x, n) {
   /* a hundredth is the least an entry holds; less is rounded up to it,
      as it always was, rather than moved into the serving's size, where the
      entry's own name for its serving then said twenty times the amount */
-  if (q < 0.01) q = 0.01;
+  /* a weighed food under that goes by the gram, which says exactly how
+     much and names its own serving; only a food with no weight rounds up */
+  if (q < 0.01) {
+    var g = x.fd && x.fd.per && x.fd.per.g ? x.sm * x.q * n * 100 : 0;
+    if (g >= 0.01) return { fd: x.fd, sn: '1 g', sm: 0.01, q: Math.round(g * 1e4) / 1e4 };
+    q = 0.01;
+  }
   return q <= 5000 ? { fd: x.fd, sn: x.sn, sm: x.sm, q: q } : { fd: x.fd, sn: x.sn, sm: Math.round(x.sm * n * 1e6) / 1e6, q: x.q };
 }
 function fuAddMeal(ml, meal, k, n) {
@@ -5431,15 +5439,11 @@ function fuOffK(a, b, m) {
      see, and checking every figure against it threw a wine's real 85 kcal
      away for 11. Where kcal and kJ disagree, one of them was typed in the
      wrong box, and the macros say which */
-  if (c.length === 1 || Math.abs(c[0] - c[1]) <= Math.max(2, c[0] * 0.03)) {
-    /* except the one slip that leaves its own mark: a kJ figure typed in
-       the kcal box is 4.184 times what the macros make, to within a little.
-       Alcohol only ever pushes a label ABOVE its macros by a fraction, and
-       a drink light enough for that to look like 4.184 is under 20 kcal */
-    var v = c[0];
-    if (m >= 20 && v > 2.5 * m && Math.abs(v / KJ - m) <= 0.15 * m) return v / KJ;
-    return v;
-  }
+  /* A lone figure is not second-guessed either, though a kJ typed in the
+     kcal box is one: a fortified wine or a liqueur sits at four times its
+     4/4/9 as honestly, and no rule tried could tell a port from the slip.
+     Fix this food, from the label, is the answer there */
+  if (c.length === 1 || Math.abs(c[0] - c[1]) <= Math.max(2, c[0] * 0.03)) return c[0];
   if (!(m > 0)) return c[0];
   c.sort(function (x, y) { return Math.abs(x - m) - Math.abs(y - m); });
   /* fibre, polyols and a panel's own rounding put an honest figure a fair
