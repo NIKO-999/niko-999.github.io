@@ -1961,6 +1961,43 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a food with no barcode does not ask', none === 0, none);
     await c.close();
   }
+  /* ── WRONG? THE CAMERA ON THE PRODUCT'S OWN PAGE: one press reads the
+     label, a reading that checks out is saved as that barcode's food, and
+     the next scan finds it before any database. One that does not add up
+     stays open to be looked at. The website has no reader, so no icon */
+  {
+    console.log('\n  wrong? scan the label');
+    const L = (rows) => rows.map((t, i) => ({ t, x: 0.1, y: 0.05 + i * 0.05, w: 0.85, h: 0.03 }));
+    const GOOD = L(['NUTRITION INFORMATION', 'Serving size: 60g', 'Per Serve Per 100g', 'Energy 672kJ 1120kJ', 'Protein 20.1g 33.5g', 'Fat, total 5.5g 9.2g', 'Carbohydrate 8.0g 13.3g']);
+    const BAD = L(['NUTRITION INFORMATION', 'Serving size: 60g', 'Per Serve Per 100g', 'Energy 672kJ 1120kJ', 'Protein 20.1g 33.5g', 'Fat, total 25.0g 41.7g', 'Carbohydrate 8.0g 13.3g']);
+    const FD = { id: 'off2', n: 'white rocky road', br: 'fibre boost', bc: '9348876000130', per: { g: 100, p: 33.5, c: 41.7, f: 9.2 }, sv: [{ n: '1 bar · 60 g', m: 0.6 }], src: 'off' };
+    const web = await ctx({ v: 1, seen: true });
+    await web.page.evaluate((FD) => fuFoodSheet(fuCleanFood(FD), { meal: 'b', day: fuDay }), FD); await web.page.waitForTimeout(400);
+    ok('the website has no label reader, so the product page has no camera', (await web.page.$('#fuTrueCam')) === null);
+    await web.c.close();
+    const { c, page } = await ctx({ v: 1, seen: true });
+    await c.addInitScript(() => { window.__scans = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { readText: async () => ({ lines: [] }), scanLabel: async () => { window.__scans++; return { lines: window.__LINES }; }, setSnapshot: async () => {}, caps: async () => ({ group: false }) } } }; });
+    await page.reload(); await page.waitForTimeout(400);
+    const open = () => page.evaluate((FD) => { fuCloseAll(); fuFoodSheet(fuCleanFood(FD), { meal: 'b', day: fuDay }); }, FD);
+    await page.evaluate((GOOD) => { window.__LINES = GOOD; }, GOOD);
+    await open(); await page.waitForTimeout(450);
+    const ic = await page.evaluate(() => { const b = document.getElementById('fuTrueCam'), r = fuTrue.getBoundingClientRect(); return b && { svg: !!b.querySelector('svg'), txt: b.textContent.trim(), lab: b.getAttribute('aria-label'), h: r.height, order: [...fuTrue.querySelectorAll('button')].map((x) => x.id).join() }; });
+    ok('a scanned product carries a camera icon, no words, named for what it does, before No and Yes', ic && ic.svg && ic.txt === '' && /scan the label/i.test(ic.lab) && ic.order === 'fuTrueCam,fuTrueNo,fuTrueYes' && ic.h <= 32, ic);
+    await page.click('#fuTrueCam', { timeout: 4000 }).catch(() => {}); await page.waitForTimeout(1200);
+    const g = await page.evaluate(() => { const r = { fd: S.mine.filter((x) => x.bc === '9348876000130')[0] }; return { scans: window.__scans, page: !!document.querySelector('#fuFoodBody'), name: document.getElementById('fuFoodName') && fuFoodName.textContent, logged: fuDayW(fuDay).e.length, src: r.fd && r.fd.src, c: r.fd && Math.round(r.fd.per.c * 10) / 10, n: r.fd && r.fd.n, br: r.fd && r.fd.br, k: r.fd && r.fd.per.k && Math.round(r.fd.per.k), first: !!r.fd && S.mine.concat(S.recent).filter((x) => x.bc === '9348876000130')[0] === r.fd }; });
+    ok('one press opens the label camera, and a reading that checks out saves itself and goes back to the product', g.scans === 1 && g.page && g.name === 'white rocky road' && g.logged === 0, g);
+    ok('what the label said is now that barcode\'s food, found first on the next scan, name and brand kept', g.src === 'mine' && g.first && g.c === 13.3 && g.n === 'white rocky road' && g.br === 'fibre boost' && g.k === Math.round(1120 / 4.184), g);
+    await page.evaluate((BAD) => { window.__LINES = BAD; window.__scans = 0; }, BAD);
+    await page.evaluate((FD) => { fuCloseAll(); S.mine = S.mine.filter((x) => x.bc !== FD.bc); fuSave(); fuFoodSheet(fuCleanFood(FD), { meal: 'b', day: fuDay }); }, FD); await page.waitForTimeout(450);
+    await page.click('#fuTrueCam', { timeout: 4000 }).catch(() => {}); await page.waitForTimeout(1200);
+    const b2 = await page.evaluate(() => ({ scans: window.__scans, open: !!document.getElementById('fuOwnGo'), chk: (() => { const e = document.getElementById('fuOwnChk'); return !!e && !e.hidden && e.textContent; })(), f: document.getElementById('fuOwnf') && fuOwnf.value, saved: S.mine.some((x) => x.bc === '9348876000130') }));
+    ok('a reading that does not add up is not saved: Fix this food stays open with the line saying why', b2.scans === 1 && b2.open && !!b2.chk && b2.f === '25' && !b2.saved, b2);
+    await page.evaluate(() => { window.Capacitor.Plugins.FuelWidgets.scanLabel = async () => ({ cancelled: true }); }); await open(); await page.waitForTimeout(450);
+    await page.click('#fuTrueCam', { timeout: 4000 }).catch(() => {}); await page.waitForTimeout(700);
+    const cx = await page.evaluate(() => ({ open: !!document.getElementById('fuOwnGo'), c: document.getElementById('fuOwnc') && fuOwnc.value, saved: S.mine.some((x) => x.bc === '9348876000130') }));
+    ok('cancelling the camera leaves the old figures to fix by hand and saves nothing', cx.open && cx.c === '25' && !cx.saved, cx);
+    await c.close();
+  }
   /* ── A PANEL'S SERVE IS FILLED FROM ITS OWN COLUMN, and a kJ gap its
      fibre explains says so rather than reading as a misread */
   {

@@ -526,6 +526,8 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-trb { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 28px; padding: 0 10px; border-radius: 999px; color: var(--log-ink); font-weight: 600; font-size: 13px; }
 .fu-trb::after { content: ''; position: absolute; inset: -8px -2px; }
 .fu-trb .fu-ic { width: 13px; height: 13px; }
+.fu-trb.is-cam { width: 28px; padding: 0; color: var(--dim); }
+.fu-trb.is-cam .fu-ic { width: 17px; height: 17px; }
 .fu-trb.is-yes { background: color-mix(in srgb, var(--log-ink) 16%, transparent); }
 .fu-trb.is-yes[aria-pressed="true"] { background: var(--log); color: var(--on-log); }
 .fu-rced { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; margin: -4px 0 2px; color: var(--log-ink); font-weight: 600; font-size: 14px; }
@@ -3325,7 +3327,7 @@ function fuFoodSheet(fd, o) {
      replaces the shared entry, so the fix reaches everybody's next scan */
   if (fd.bc && !pk && !ent) {
     var ok0 = (S.okbc || []).indexOf(fd.bc) >= 0;
-    var tq = el('<div class="fu-true" id="fuTrue"><span>Is this food accurate?</span><button type="button" class="fu-trb" id="fuTrueNo" aria-haspopup="menu">No</button><button type="button" class="fu-trb is-yes" id="fuTrueYes" aria-pressed="false">' + IC.check + '<span>Yes</span></button></div>');
+    var tq = el('<div class="fu-true" id="fuTrue"><span>Is this food accurate?</span>' + (fuLabelCan() ? '<button type="button" class="fu-trb is-cam" id="fuTrueCam" aria-label="Wrong? Scan the label" title="Wrong? Scan the label">' + IC.camera + '</button>' : '') + '<button type="button" class="fu-trb" id="fuTrueNo" aria-haspopup="menu">No</button><button type="button" class="fu-trb is-yes" id="fuTrueYes" aria-pressed="false">' + IC.check + '<span>Yes</span></button></div>');
     var yb = $('#fuTrueYes', tq), nb = $('#fuTrueNo', tq);
     function trPaint() { yb.setAttribute('aria-pressed', ok0 ? 'true' : 'false'); }
     trPaint();
@@ -3335,12 +3337,17 @@ function fuFoodSheet(fd, o) {
       if (!ok0 && at >= 0) l.splice(at, 1);
       fuSave(); trPaint(); if (ok0) fuToast('Thanks. Marked as accurate');
     });
-    function fix(focus) {
+    function fix(focus, cam) {
       var s0 = sv[si], m0 = s0 ? s0.m : 1, pr = fd.per || {};
       var rd = { p: r1((pr.p || 0) * m0), c: r1((pr.c || 0) * m0), f: r1((pr.f || 0) * m0), w: pr.g === 100 ? Math.round(m0 * 100) : 0, n: fd.n, e: null, k: pr.k != null ? pr.k * m0 : null };
       var l = S.okbc || [], at = l.indexOf(fd.bc); if (at >= 0) { l.splice(at, 1); fuSave(); }
-      fuSwap(sh, function () { return fuOwnSheet(meal, k, fd.bc, { read: rd, br: fd.br, fix: focus, home: o.back, back: function () { return fuFoodSheet(fd, o); } }); });
+      fuSwap(sh, function () { return fuOwnSheet(meal, k, fd.bc, { read: rd, br: fd.br, fix: focus, label: !!cam, auto: !!cam, home: o.back, back: function () { return fuFoodSheet(fd, o); } }); });
     }
+    /* THE LABEL IN YOUR HAND IS THE ANSWER: the camera goes straight to the
+       panel, and a reading that checks out is saved there and then as this
+       barcode's food, which every later scan finds before any database.
+       One that does not add up stays open with the line saying why */
+    var cb = $('#fuTrueCam', tq); if (cb) cb.addEventListener('click', function () { fix('p', true); });
     nb.addEventListener('click', function () {
       fuPopMenu(nb, 'fuTrueMenu', [['fuTrueMac', IC.pen, 'Wrong macros', true, function () { fix('p'); }],
         ['fuTrueName', IC.pen, 'Wrong name', true, function () { fix('n'); }],
@@ -4408,6 +4415,7 @@ function fuOwnSheet(meal, k, bc, o) {
     /* the words go in first, so the drawer opens to the height they need */
     if (r.e) { said.textContent = 'The label says ' + fmtN(Math.round((r.eu === 'kcal' ? r.e / KJ : r.e) * m)) + ' ' + (r.eu === 'kcal' ? 'kcal' : 'kJ') + ' ' + (r.sq ? 'a serve' : 'per 100 g'); fuDrawer(said, true); }
     var nm = $('#fuOwnN', b); nm.focus(); try { nm.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    if (o.auto && chkR && chkR.ok) { setTimeout(function () { if (go && !go.disabled && sh && sh.el && sh.el.isConnected) go.click(); }, 350); return; }
     if (frontNext) frontNext();
   }
   function fuShotFill(r) {
@@ -4553,7 +4561,7 @@ function fuOwnSheet(meal, k, bc, o) {
     if (o.fix && fd) {
       S.mine = [fd].concat(S.mine.filter(function (x) { return x.bc !== bc; })).slice(0, 300); fuSave();
       fuSwap(sh, function () { return fuFoodSheet(fd, { meal: meal, day: k, back: o.home }); });
-      fuToast(share ? 'Fixed, for you and the next scan' : 'Fixed in your foods');
+      fuToast(o.auto && chkR && chkR.ok ? 'Fixed from the label' : share ? 'Fixed, for you and the next scan' : 'Fixed in your foods');
       return;
     }
     if (keep) S.mine = [fd].concat(S.mine.filter(function (x) { return !(bc && x.bc === bc); })).slice(0, 300);

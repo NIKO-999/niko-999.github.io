@@ -68,6 +68,10 @@ Single-file apps that share a design system:
   as one line and a dashed box, never red and never a refusal. A barcode
   sharing seven or more leading digits with one you have (`fuSibling`, the
   GS1 maker prefix) offers that product's name, brand and serving.
+  A scanned product's page carries a camera icon beside No and Yes (App
+  Store only): it opens Fix this food on the label camera, and a reading
+  `fuMacroCheck` passes is saved there and then as that barcode's food,
+  which `fuLookup` finds before any database; one that fails stays open.
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   Its privacy page is `fuel2/privacy.html` and You links it absolute,
   in a new tab: a Home Screen app has no back button, so a page opened
