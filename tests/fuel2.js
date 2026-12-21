@@ -3403,7 +3403,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const tiny = await page.evaluate(() => { var oil = fuCleanFood({ id: 'oil', n: 'oil', per: { g: 100, p: 0, c: 0, f: 100, k: 884 }, sv: [{ n: '100 g', m: 1 }] });
       var a = fuMealScale({ fd: oil, sn: '100 g', sm: 1, q: 0.05 }, 0.1), b = fuMealScale({ fd: fuCleanFood({ id: 'n', n: 'n', per: { g: 0, p: 1, c: 1, f: 1 }, sv: [{ n: '1 serving', m: 1 }] }), sn: '1 serving', sm: 1, q: 0.15 }, 0.05);
       return { a, ag: Math.round(a.sm * a.q * 1e6) / 1e4, b: { q: b.q, sm: b.sm, sn: b.sn } }; });
-    ok('a sliver of a saved meal of a weighed food is kept by the gram, exactly; one with no weight is a hundredth on its own serving', tiny.a.sn === '1 g' && tiny.ag === 0.5 && tiny.b.q === 0.01 && tiny.b.sm === 1 && tiny.b.sn === '1 serving', tiny);
+    ok('a sliver of a saved meal is a hundredth on its own serving, the least an entry holds, never an entry the store drops', tiny.a.sn === '100 g' && tiny.a.q === 0.01 && tiny.b.q === 0.01 && tiny.b.sm === 1 && tiny.b.sn === '1 serving', tiny);
     const sign = await page.evaluate(() => { S.un.e = 'kJ'; S.tg.own = { p: 150, c: 165, f: 60 }; var out = null;
       for (var i = 0; i < 400 && !out; i++) { var kk = 1799.3 + i * 0.0137; fuDayW(tk()).e = [{ id: 'z', m: 'b', fd: fuCleanFood({ id: 'zz', n: 'thing', per: { g: 0, p: 0, c: 0, f: 0, k: kk }, sv: [{ n: '1 serving', m: 1 }] }), sn: '1 serving', sm: 1, q: 1, t: 1 }];
         fuRender(); var rows = [...document.querySelectorAll('#fuSum .fu-eq div')].map((d) => [d.querySelector('span').textContent, +d.querySelector('b').textContent.replace(/[^\d]/g, '')]);

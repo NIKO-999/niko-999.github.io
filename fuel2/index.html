@@ -4853,13 +4853,12 @@ function fuMealScale(x, n) {
   /* a hundredth is the least an entry holds; less is rounded up to it,
      as it always was, rather than moved into the serving's size, where the
      entry's own name for its serving then said twenty times the amount */
-  /* a weighed food under that goes by the gram, which says exactly how
-     much and names its own serving; only a food with no weight rounds up */
-  if (q < 0.01) {
-    var g = x.fd && x.fd.per && x.fd.per.g ? x.sm * x.q * n * 100 : 0;
-    if (g >= 0.01) return { fd: x.fd, sn: '1 g', sm: 0.01, q: Math.round(g * 1e4) / 1e4 };
-    q = 0.01;
-  }
+  /* A hundredth is the least an entry holds, and less rounds up to it on
+     its own serving, as it always did. Two other answers were tried and
+     both were worse: moved into the serving's size, the entry's name for
+     its serving then said twenty times the amount; moved onto "1 g", an
+     entry reopened in ounces read 0 and could not be saved */
+  if (q < 0.01) q = 0.01;
   return q <= 5000 ? { fd: x.fd, sn: x.sn, sm: x.sm, q: q } : { fd: x.fd, sn: x.sn, sm: Math.round(x.sm * n * 1e6) / 1e6, q: x.q };
 }
 function fuAddMeal(ml, meal, k, n) {
