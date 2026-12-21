@@ -53,7 +53,7 @@ Single-file apps that share a design system:
   A nutrition label is read in the App Store app only: the photo goes to
   the iPhone's own Vision text reader (`readText` on the FuelWidgets
   plugin), never off the phone, and `fuLabelParse` turns the lines into
-  per-100 g figures. `tests/fixtures/fuel2-labels.json` is 145 panels
+  per-100 g figures. `tests/fixtures/fuel2-labels.json` is 294 panels
   written to break it; every one has to read. The camera is iOS's own
   document camera (`scanLabel`): one photo, squared up, its own flash.
   A camera that waited for a steady, fully-read panel was built and
