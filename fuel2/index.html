@@ -3552,6 +3552,14 @@ function fuLabelNorm(t) {
   t = t.replace(/^\s*(?:[^\/\d]{2,24}\/\s*)+(?=(?:total\s+)?(?:energy|protein|fat|carb\w*|sugars?|salt|sodium|dietary|fib\w*)\b)/i, '');
   /* "Energy" as Vision misreads it, or with its footnote mark read as a digit */
   t = t.replace(/\b(?:ener[gq][yv]|energ\s(?=y\b)y)([1-3*\u2020])?(?=[\s(:]|$)/gi, 'Energy');
+  /* and the other three: an i read as l or 1 (Proteln, Prote1n), a t read
+     as l (Fal, total; Carbohydrale), an r dropped (Cabohydrate). A label
+     the row search cannot find reads as nothing, though its figures were
+     there all along. "Fal" only before "total" or a figure: on its own it
+     is a word */
+  t = t.replace(/\bprote[il1!|][nm]\b/gi, 'Protein');
+  t = t.replace(/\bfa[l1](?=\s*,?\s*(?:total\b|\d))/gi, 'Fat');
+  t = t.replace(/\bcar?b[o0]h[yv]dra[tl]e(s?)\b/gi, 'Carbohydrate$1');
   /* the units as Vision misreads them: k J, kd, kca1, kcaI */
   t = t.replace(/(\d)\s*k\s(J)\b/g, '$1kJ').replace(/(\d)\s*kd\b/g, '$1kJ').replace(/(\d)\s*kca[1I]\b/g, '$1kcal');
   /* OCR's usual slips inside a figure: O for 0, l or I for 1, S for 5, B
@@ -3567,7 +3575,11 @@ function fuLabelNorm(t) {
   });
   /* a thousands dot, the European way: no panel prints kJ to the thousandth */
   t = t.replace(/(\d)\.(\d{3})(?=\s*(?:kj|kcal)\b)/gi, '$1$2');
-  t = t.replace(/(\d)[ \u00a0\u202f](\d{3})(?=\s*(?:kj|kcal|k[\])|lI1])(?![a-z]))/gi, '$1$2');
+  /* a thousands gap ("1 650kJ") is one figure; "697 410kJ" is two, the
+     serve's with its unit lost, and joined it read 697410 kJ. Only a group
+     of one or two digits before the gap joins: no panel prints energy past
+     99 999, and a three-digit group is always a figure of its own */
+  t = t.replace(/(^|[^\d.,])(\d{1,2})[ \u00a0\u202f](\d{3})(?=\s*(?:kj|kcal|k[\])|lI1])(?![a-z]))/gi, '$1$2$3');
   t = t.replace(/(\d),(\d{3})(?=\s*(?:kj|kcal|cal)\b)/gi, '$1$2');
   /* THE g IS THE LETTER A READER GETS WRONG MOST: a bold or blurred g
      comes back as ¢, q, or the 9 it looks like, and a decimal point drifts
@@ -3577,6 +3589,11 @@ function fuLabelNorm(t) {
      panel prints grams to the hundredth) on a line that is not milligrams
      or energy, and in a per-100 heading (per 1009) */
   t = t.replace(/(\d)\s+\.(\d)/g, '$1.$2');
+  /* the leading 0 lost (".1g"): read bare, it is 1 g */
+  t = t.replace(/(^|[\s(<])\.(\d)/g, '$10.$2');
+  /* "Nil" in a figure's place is nought: only where it ends the line, so a
+     claim ("Nil added sugar") is left as words */
+  if (/(^|[\s:])nil\s*$/i.test(t)) t = t.replace(/(^|[\s:])nil(?=\s|$)/gi, '$10g');
   t = t.replace(/(\d)[¢q](?![a-z])/gi, '$1g');
   t = t.replace(/\b(per|\/)\s*1009\b/gi, '$1 100g');
   if (!/(mg|kj|kcal|cal|%)\b/i.test(t)) t = t.replace(/(^|[\s(])(\d+\.\d)[92](?=[\s,;.]|$)/g, '$1$2g');
@@ -3589,7 +3606,7 @@ function fuLabelNums(t) {
     var u = (m[3] || '').toLowerCase();
     if (/^(grams?|gms?)$/.test(u)) u = 'g';
     if (u === 'μg' || u === 'mcg') u = 'ug';
-    out.push({ v: m[1] ? v / 2 : v, u: u, raw: m[2], at: (m.index + m[0].length / 2) / Math.max(1, t.length) });
+    out.push({ v: m[1] ? v / 2 : v, u: u, raw: m[2], lt: !!m[1], at: (m.index + m[0].length / 2) / Math.max(1, t.length) });
   }
   return out;
 }
@@ -3664,7 +3681,7 @@ function fuLabelParse(lines) {
   L = L.filter(function (l) { return !l.gone; });
   L.forEach(function (l) { l.lo = l.t.toLowerCase(); l.yc = l.y + l.h / 2; });
   var NUT = /protein|\bfat|carb|energy|sugar|fib(re|er)|sodium|salt|calorie/;
-  var H100 = [], HSv = [], sq = 0, usStyle = false;
+  var H100 = [], HSv = [], sq = 0, sqAlt = [], usStyle = false;
   L.forEach(function (l) {
     if (/nutrition facts|% ?daily value|\bdv\b/.test(l.lo)) usStyle = true;
     var m100 = l.lo.match(/100\s*(g|gm|gms|grams?|ml|mls)\b/);
@@ -3674,11 +3691,28 @@ function fuLabelParse(lines) {
     }
     var ms = l.lo.match(/per\s*(serv\w*|portion|bar|scoop|slice|piece|biscuit|pack(et)?|cup|bottle|can)\b/);
     if (ms && !/servings? per|serving size|servings per/.test(l.lo) && !NUT.test(l.lo)) l.head = 1, HSv.push({ x: l.x + l.w * ((ms.index + ms[0].length / 2) / l.t.length), y: l.yc, l: l });
-    if (!sq && /serving size|serve size|serving:|portion size|^\s*serv\.? size/.test(l.lo)) {
+    var mss = !sq && l.lo.match(/serving size|serve size|serving:|portion size|^\s*serv\.? size/);
+    if (mss) {
+      /* THE SERVE IS THE FIRST WEIGHT AFTER ITS WORDS. It was the last one,
+         and the last one is what a line adds after it: the milk it is made
+         up with ("30g (with 200mL skim milk)", "45g + 125mL milk"), or the
+         pack, where Vision ran "Servings per package: 16 (750g)" onto the
+         same line. The pack's half is cut off; a weight in brackets after
+         the serve's own ("1 bar (60g)") is still the serve, so brackets
+         are not */
       var g = function (s) { return fuLabelNums(s).filter(function (n) { return (n.u === 'g' || n.u === 'ml') && n.v > 0 && n.v <= 1000; }); };
-      var ns = g(l.t);
-      if (!ns.length) L.forEach(function (o) { if (o !== l && Math.abs(o.yc - l.yc) < Math.max(l.h * 0.7, 0.012) && o.x > l.x) ns = ns.concat(g(o.t)); });
-      if (ns.length) sq = ns[ns.length - 1].v;
+      var tail = l.t.slice(mss.index + mss[0].length), cutP = tail.search(/servings?\s+per|per\s+(pack|package|container)/i);
+      if (cutP >= 0) tail = tail.slice(0, cutP);
+      var ns = g(tail);
+      if (!ns.length) L.filter(function (o) { return o !== l && Math.abs(o.yc - l.yc) < Math.max(l.h * 0.7, 0.012) && o.x > l.x; }).sort(function (a, b) { return a.x - b.x; }).forEach(function (o) { ns = ns.concat(g(o.t)); });
+      if (ns.length) {
+        sq = ns[0].v;
+        /* a figure split by a gap ("1 50g") is one of these, and which is
+           only the energy can say, further down */
+        ns.forEach(function (n) { sqAlt.push(n.v); });
+        var jm = tail.match(/(^|[^\d.,])(\d{1,2})\s(\d{2,3})\s*(g|gm|grams?|ml)\b/i);
+        if (jm) sqAlt.push(parseFloat(jm[2] + jm[3]));
+      }
     }
   });
   if (!sq) HSv.forEach(function (h) { var m = h.l.lo.match(/\((\d+(?:[.,]\d+)?)\s*(g|gm|ml)\b/); if (m && !sq) sq = parseFloat(m[1].replace(',', '.')); });
@@ -3737,7 +3771,7 @@ function fuLabelParse(lines) {
     var lxc = lab.x + lab.w / 2, tol = Math.max(lab.h * 0.65, 0.012), toks = [], eu = 'kJ';
     var lt = lab.t.replace(/per\s*100\s*(g|gm|ml)\w*|\/\s*100\s*(g|ml)\w*/gi, ' ');
     var mw = lt.toLowerCase().match(/^[^a-z0-9]*[a-z][a-z ,.()\/\-]*[a-z.)]/), cut = mw ? mw[0].length : 0;
-    fuLabelNums(lt.slice(cut)).forEach(function (n) { toks.push({ v: n.v, u: n.u, raw: n.raw, x: lab.x + lab.w * ((cut + n.at * (lt.length - cut)) / lt.length) }); });
+    fuLabelNums(lt.slice(cut)).forEach(function (n) { toks.push({ v: n.v, u: n.u, raw: n.raw, lt: n.lt, x: lab.x + lab.w * ((cut + n.at * (lt.length - cut)) / lt.length) }); });
     var unitWord = lt.slice(0, cut).toLowerCase(), marks = [];
     if (!lab.seg) L.forEach(function (o) {
       if (o === lab || o.seg || o.head || o.x >= xStop) return;
@@ -3750,7 +3784,7 @@ function fuLabelParse(lines) {
          unit of the figure just left of it */
       var um = o.lo.match(/^\s*\(?\s*(kj|kcal|cal|g|mg)\s*\)?\s*$/);
       if (um) { marks.push({ u: um[1], x: o.x }); return; }
-      fuLabelNums(o.t).forEach(function (n) { toks.push({ v: n.v, u: n.u, raw: n.raw, x: o.x + o.w * n.at }); });
+      fuLabelNums(o.t).forEach(function (n) { toks.push({ v: n.v, u: n.u, raw: n.raw, lt: n.lt, x: o.x + o.w * n.at }); });
     });
     marks.forEach(function (m) {
       var t = toks.filter(function (n) { return !n.u && n.x < m.x + 0.01 && m.x - n.x < 0.09; }).sort(function (a, b) { return b.x - a.x; })[0];
@@ -3761,9 +3795,27 @@ function fuLabelParse(lines) {
       if (kind === 'e') return n.u !== 'g' && n.u !== 'mg' && n.u !== 'ml' && n.u !== 'ug';
       return n.u !== 'mg' && n.u !== 'ug' && n.u !== 'kj' && n.u !== 'kcal' && n.u !== 'cal' && n.u !== 'ml';
     });
+    var hasG = false;
     if (kind !== 'e') {
-      /* "8.2g" read as "8.29": the g taken for a 9, beside figures that kept theirs */
-      if (toks.some(function (n) { return n.u === 'g'; })) toks.forEach(function (n) { if (!n.u && n.raw.length > 1 && /9$/.test(n.raw)) { n.v = parseFloat(n.raw.slice(0, -1).replace(',', '.')); n.u = 'g'; } });
+      var gs = toks.filter(function (n) { return n.u === 'g'; });
+      hasG = gs.length > 0;
+      /* a footnote mark after the row's two figures ("10.2g 1") is not a
+         third column: a lone bare digit right of two figures that kept
+         their g */
+      if (gs.length >= 2) toks = toks.filter(function (n) { return n.u || !/^\d$/.test(n.raw) || gs.some(function (g) { return g.x > n.x; }); });
+      /* "8.2g" read as "8.29": the g taken for a 9. But a figure that
+         really ends in 9 with its g cut off at the photo's edge ("49",
+         "12.9") reads the same, and truncating it made 49 g of carbs 4.
+         So both readings are kept, and the serve column decides further
+         down; with nothing to decide by, a figure beside ones that kept
+         their g is the misread, and one over 100 can only be ("239" is
+         23 g). Never where cutting leaves a bare point: "12.9" was not
+         "12.g" */
+      toks.forEach(function (n) {
+        if (n.u || n.raw.length < 2 || !/9$/.test(n.raw) || /[.,]$/.test(n.raw.slice(0, -1))) return;
+        n.alt = parseFloat(n.raw.slice(0, -1).replace(',', '.')); n.u = 'g';
+        if (n.v > 100) { n.v = n.alt; n.alt = undefined; }
+      });
       toks = toks.filter(function (n) { return n.v <= 100; });
     } else {
       /* "Energy kJ (Cal)" over bare figures: each kJ figure has its Cal one
@@ -3788,7 +3840,7 @@ function fuLabelParse(lines) {
       var fst = lab.ord !== 'svfirst';
       pick = fst ? toks[0] : toks[toks.length - 1]; basis = lab.ord === 'svonly' ? 'sv' : '100';
       other = toks.length > 1 && basis === '100' ? (fst ? toks[toks.length - 1] : toks[0]) : null;
-      return { v: pick.v, eu: eu, basis: basis, other: other ? other.v : null, dist: 1, n: toks.length, y: lab.y };
+      return { v: pick.v, eu: eu, basis: basis, other: other ? other.v : null, dist: 1, n: toks.length, y: lab.y, alt: pick.alt, oalt: other ? other.alt : undefined, lt: pick.lt, olt: other ? other.lt : false, hasG: hasG };
     }
     function near(c) { return toks.slice().sort(function (a, b) { return Math.abs(a.x - c) - Math.abs(b.x - c); })[0]; }
     if (c100 !== null && toks.length > 1) { pick = near(c100); basis = '100'; other = cSv !== null ? near(cSv) : toks.filter(function (n) { return n !== pick; })[0]; if (other === pick) other = null; }
@@ -3807,7 +3859,7 @@ function fuLabelParse(lines) {
     }
     else if (toks.length > 1) { pick = toks[toks.length - 1]; basis = '100'; other = toks[0]; }
     else { pick = toks[0]; basis = usStyle ? 'sv' : '100'; }
-    return { v: pick.v, eu: eu, basis: basis, other: other ? other.v : null, px: pick.x, ox: other ? other.x : null, bare: c100 === null && cSv === null, dist: c100 !== null && basis === '100' ? Math.abs(pick.x - c100) : 1, n: toks.length, y: lab.y, lx: lab.x };
+    return { v: pick.v, alt: pick.alt, oalt: other ? other.alt : undefined, lt: pick.lt, olt: other ? other.lt : false, hasG: hasG, eu: eu, basis: basis, other: other ? other.v : null, px: pick.x, ox: other ? other.x : null, bare: c100 === null && cSv === null, dist: c100 !== null && basis === '100' ? Math.abs(pick.x - c100) : 1, n: toks.length, y: lab.y, lx: lab.x };
   }
   /* the reference table under a US panel ("Total Fat Less than 65g 80g")
      is a daily allowance, never this food */
@@ -3840,6 +3892,46 @@ function fuLabelParse(lines) {
     var tl = fl && L.filter(function (l) { return /^[^a-z0-9]*total\b/.test(l.lo) && l.y > fl.y && l.y - fl.y < 0.08; })[0];
     if (tl) R.f = row1(tl);
   }
+  /* NO HEADINGS IN FRAME AND PER 100 g PRINTED FIRST: the right-hand of
+     two figures was taken for per 100 g, as on every Australian panel, and
+     a serve read as a hundred grams with nothing to say so. The energy
+     row's two figures answer it: their ratio is the serve over 100 g
+     (1650 against 743 is 100 against 45), so whichever way round matches
+     the serving size printed is the way the columns run. With no energy
+     pair the macro rows vote the same way, each scaled by the serve. With
+     no serving size there is nothing to tell 95 g from 105 g, and the
+     right-hand rule stands */
+  var near6 = function (a, b) { return a > 0 && b > 0 && Math.abs(a - b) <= b * 0.06; };
+  /* the serving size checked against the same pair: where the first
+     weight on its line is not what the two energies make, and another
+     reading of that line is ("1 50g" as 150), that one is the serve */
+  if (sq && sqAlt.length > 1 && R.e && R.e.other > 0 && R.e.v > 0 && (R.e.basis === '100' || R.e.bare)) {
+    var imp = [100 * R.e.other / R.e.v].concat(R.e.bare ? [100 * R.e.v / R.e.other] : []);
+    if (!imp.some(function (a) { return near6(a, sq); })) { var hit = sqAlt.filter(function (a) { return imp.some(function (b) { return near6(a, b); }); })[0]; if (hit) sq = hit; }
+  }
+  var bare2 = ['e', 'p', 'c', 'f', 'b'].filter(function (k) { return R[k] && R[k].bare && R[k].n === 2 && R[k].other !== null; });
+  if (sq && sq !== 100 && bare2.length) {
+    var swap = null, Re = R.e;
+    if (Re && bare2.indexOf('e') >= 0 && Re.v > 0 && Re.other > 0) {
+      var keep = near6(100 * Re.other / Re.v, sq), flip = near6(100 * Re.v / Re.other, sq);
+      if (keep !== flip) swap = flip;
+    }
+    if (swap === null) {
+      var kv = 0, fv = 0;
+      bare2.forEach(function (k) { var r = R[k]; if (k === 'e' || !(r.v > 0.5 && r.other > 0.5)) return; if (near6(r.v * sq / 100, r.other)) kv++; else if (near6(r.other * sq / 100, r.v)) fv++; });
+      if (kv !== fv) swap = fv > kv;
+    }
+    if (swap) bare2.forEach(function (k) { var r = R[k], t; t = r.v; r.v = r.other; r.other = t; t = r.px; r.px = r.ox; r.ox = t; t = r.alt; r.alt = r.oalt; r.oalt = t; t = r.lt; r.lt = r.olt; r.olt = t; });
+  }
+  /* ONE FIGURE TO EVERY ROW, NO HEADING AND A SERVING SIZE: the photo
+     cut the panel to one column and nothing on it says which. It was read
+     as per 100 g, and when the column was the serve the food came out at
+     well over half again. Read the other way it is wrong just as often,
+     so it reads as nothing, and the figures are typed. A US panel says
+     per serving by being one; two columns anywhere, or a heading, say
+     which */
+  var one = ['e', 'p', 'c', 'f'].filter(function (k) { return R[k]; });
+  var blind = sq && !usStyle && !H100.length && !HSv.length && one.length >= 3 && one.every(function (k) { return R[k].bare && R[k].n === 1; });
   if (!sq && R.e && R.e.basis === '100' && R.e.other && R.e.v > 0) { var s2 = Math.round(100 * R.e.other / R.e.v); if (s2 > 0 && s2 <= 1000) sq = s2; }
   /* no headings in frame, and a row down to one figure (glare took the other):
      it is in whichever column the two-figure rows put their other figure */
@@ -3849,9 +3941,17 @@ function fuLabelParse(lines) {
     var xP = med(two.map(function (r) { return r.px; })), xO = med(two.map(function (r) { return r.ox; }));
     ['e', 'p', 'c', 'f'].forEach(function (k) { var r = R[k]; if (r && r.bare && r.n === 1 && Math.abs(r.px - xO) < Math.abs(r.px - xP)) r.basis = 'sv'; });
   }
-  var out = { sq: sq ? Math.round(sq * 10) / 10 : 0, n: 0, eu: R.e ? R.e.eu : 'kJ', s: {} };
+  var out = { sq: sq ? Math.round(sq * 10) / 10 : 0, n: 0, eu: R.e ? R.e.eu : 'kJ', s: {} }, conf = {};
   ['e', 'p', 'c', 'f', 'b'].forEach(function (k) {
-    var r = R[k]; if (!r) { out[k] = null; return; }
+    var r = R[k]; if (!r || blind) { out[k] = null; return; }
+    /* the 9 that may be a g, settled: the pair of readings that agrees
+       with the serve column scaled by the serve, else the old rule */
+    if (r.alt !== undefined || r.oalt !== undefined) {
+      var pvs = [r.v].concat(r.alt !== undefined ? [r.alt] : []), ovs = r.other > 0 ? [r.other].concat(r.oalt !== undefined ? [r.oalt] : []) : [], bst = null;
+      if (sq && r.basis === '100') pvs.forEach(function (a) { ovs.forEach(function (b) { var d = Math.abs(a * sq / 100 - b) / Math.max(b, 0.2); if (!bst || d < bst.d) bst = { d: d, a: a, b: b }; }); });
+      if (bst && bst.d < 0.06) { r.v = bst.a; r.other = bst.b; }
+      else if (r.hasG) { if (r.alt !== undefined) r.v = r.alt; if (r.oalt !== undefined) r.other = r.oalt; }
+    }
     var v = r.v;
     if (r.basis === 'sv') { if (!sq) { out[k] = null; return; } v = v * 100 / sq; }
     /* "8.2g" read as "82g": the per-serve figure beside it says by how much */
@@ -3866,6 +3966,16 @@ function fuLabelParse(lines) {
        something else beside it, and the scaled figure is the safe one */
     if (sq) {
       var sc = v * sq / 100, ot = r.basis === 'sv' ? r.v : r.other; out.s[k] = ot > 0 && Math.abs(ot - sc) <= Math.max(0.1, sc * 0.02) ? ot : null;
+      if (out.s[k] !== null && r.basis !== 'sv') conf[k] = 1;
+      /* "<1g" is a bound, read as half of it, and per 100 g it stays 0.5.
+         But where the serve column says "<1g" as well and the serve is
+         over 100 g, 0.5 a hundred scaled up fills a 375 mL can with 1.9 g
+         of fat its own panel says is under one, and the energy check then
+         flags a panel that is right. The serve is filled with the serve's
+         own bound instead. Tried as per 100 g taken down to that bound
+         over the serve: true, and it moved the per-100 figure every panel
+         checked reads as 0.5 */
+      if (r.lt && r.olt && sq > 100 && r.other > 0 && k !== 'e') out.s[k] = r.other;
       /* a serve ten times or a tenth of what the 100 g column makes is one
          of the two misread, and the sheet asks you to look. Anything else
          beside it (a %DI, a third column) is not a disagreement */
@@ -3874,6 +3984,24 @@ function fuLabelParse(lines) {
     if (k !== 'e' && k !== 'b') out.n++;
   });
   if (out.b === undefined) out.b = null;
+  /* A HUNDRED GRAMS CANNOT HOLD MORE THAN A HUNDRED. A per-serve figure
+     with its point lost and nothing beside it ("19g" for 1.9, the per
+     100 g cell glared away) scales to 76 g of protein a hundred, and the
+     three then come to 160. The one figure whose tenth brings them under
+     a hundred and makes the energy the panel printed is the one misread,
+     and the sheet is told to ask; with no such single figure it is left
+     for the check to catch. A figure the other column agrees with is
+     never the one: 82 g of carbs with 20.5 g in a 25 g serve is right,
+     and a tenth of it fitted the energy nearly as well */
+  var sum3 = (out.p || 0) + (out.c || 0) + (out.f || 0);
+  if (sum3 > 102) {
+    var fixK = ['p', 'c', 'f'].filter(function (k) {
+      var t = { p: out.p || 0, c: out.c || 0, f: out.f || 0 }; if (!(t[k] > 0) || conf[k]) return false; t[k] = t[k] / 10;
+      if (t.p + t.c + t.f > 102) return false;
+      return !(out.e > 0) || Math.abs(17 * t.p + 17 * t.c + 37 * t.f + 8 * (out.b || 0) - out.e) <= Math.max(30, out.e * 0.15);
+    });
+    if (fixK.length === 1) { var fk = fixK[0]; out[fk] = Math.round(out[fk]) / 10; if (out.s[fk] != null) out.s[fk] = Math.round(out.s[fk]) / 10; (out.dis = out.dis || []).push(fk); }
+  }
   return out;
 }
 /* the photo, made upright and small enough to read quickly: a canvas draws
@@ -3910,11 +4038,14 @@ function fuLabelRead(file) { return fuReadLines(file).then(fuLabelParse); }
    never either. What it cannot tell apart it leaves as the name alone,
    which is the box you would type in anyway */
 function fuFrontParse(lines) {
+  /* a flash ("NEW!", "Improved recipe") is printed as big as the brand
+     and is neither: taken as the biggest line it became the brand */
+  var FLASH = /^\W*(all\s+)?(new|now|improved|new\s+(look|recipe|flavou?r|size)|limited\s+edition|bonus|special|value\s+pack|great\s+taste|better\s+recipe)\b[\s\W]*(recipe|look|taste)?[\s\W]*$/i;
   var JUNK = /\b(\d+(\.\d+)?\s*(g|kg|ml|l|mg|kj|cal|kcal|pack|x)\b|serves?|servings?|net\s*(wt|weight)?|ingredients?|nutrition|per\s+\d|best\s+before|use\s+by|made\s+in|product\s+of|www\.|\.com|%)/i;
   var rows = (lines || []).map(function (l) {
     var t = String((l && l.t) || '').replace(/\s+/g, ' ').trim();
     return { t: t, y: +l.y || 0, h: +l.h || 0, mark: /[\u00ae\u2122]|\(r\)|\btm\b/i.test(t) };
-  }).filter(function (r) { return r.t.length >= 2 && /[a-z]{2}/i.test(r.t) && !JUNK.test(r.t) && (r.t.match(/[a-z]/gi) || []).length >= r.t.length * 0.5; });
+  }).filter(function (r) { return r.t.length >= 2 && /[a-z]{2}/i.test(r.t) && !JUNK.test(r.t) && !FLASH.test(r.t) && (r.t.match(/[a-z]/gi) || []).length >= r.t.length * 0.5; });
   if (!rows.length) return { n: '', br: '' };
   function tidy(t) {
     t = t.replace(/[\u00ae\u2122]|\((r|tm)\)/gi, '').replace(/\s+/g, ' ').trim();
@@ -4206,23 +4337,34 @@ function fuPhotoParse(lines) {
 
   /* the weight of the serving, where the photo says it: after "serving
      size", "net wt" or "portion"; in brackets; or ending a title line */
+  var wNet = false;
   rows.some(function (r) {
     var mk = /\b(serving\s+size|serve\s+size|portion(?:\s+size)?|net\s*wt\.?|net\s+weight|weight|wt\.?|per\s+serv(?:e|ing))\b/i.exec(r.t);
-    if (mk) { var mv = /(\d{1,4}(?:\.\d)?)\s*(?:g|grams?|gms?)\b/i.exec(r.t.slice(mk.index + mk[0].length)); if (mv) { out.w = num(mv[1]); return true; } }
+    if (mk) { var mv = /(\d{1,4}(?:\.\d)?)\s*(?:g|grams?|gms?)\b/i.exec(r.t.slice(mk.index + mk[0].length)); if (mv) { out.w = num(mv[1]); wNet = /net|weight|wt/i.test(mk[1]); return true; } }
     return false;
   });
   if (!out.w) rows.some(function (r) {
-    if (/protein|carb|\bfat|sugar|fib(re|er)|sodium|energy|calorie|kcal|kj/i.test(r.t)) return false;
-    var mb = /\((\d{2,4})\s*g\)/i.exec(r.t) || /[a-z].*?\s(\d{2,4})\s*g\s*$/i.exec(r.t);
-    if (mb && num(mb[1]) >= 50 && (r.t.match(/\d+/g) || []).length === 1) { out.w = num(mb[1]); return true; }
+    /* a claim on the title is not a nutrient: "99% Fat Free Yoghurt 170g"
+       is a name and its weight, and its 99 is not a second figure */
+    var rt = r.t.replace(/\b\d{1,3}\s*%\s*/g, ' ').replace(/\b(fat|sugar|gluten|dairy)[\s-]+free\b|\blow[\s-]+(fat|sugar)\b|\breduced[\s-]+fat\b/gi, ' ');
+    if (/protein|carb|\bfat|sugar|fib(re|er)|sodium|energy|calorie|kcal|kj/i.test(rt)) return false;
+    var mb = /\((\d{2,4})\s*g\)/i.exec(rt) || /[a-z].*?\s(\d{2,4})\s*g\s*$/i.exec(rt);
+    if (mb && num(mb[1]) >= 50 && (rt.match(/\d+/g) || []).length === 1) { out.w = num(mb[1]); return true; }
     return false;
   });
   /* "Serving size 1 gram" and "Number of servings 80" is 80 g, and the
-     figures beside them are already for the 80 */
+     figures beside them are already for the 80. A NET weight with
+     servings is the other way round: "Net Wt 700g", "Servings: 2", "Per
+     serving" is two serves of 350 g, and multiplying made a 1.4 kg meal.
+     A net weight is only divided where the figures say they are per
+     serving; otherwise it is the weight of what the figures are for */
   if (out.w > 0) rows.some(function (r) {
     var mn = /\b(?:number\s+of\s+servings|servings?)\b\s*[:=]?\s*(\d{1,4}(?:\.\d{1,2})?)\s*$/i.exec(r.t);
-    if (mn && !/per\s+(pack|package|container)/i.test(r.t)) { out.w = Math.round(out.w * num(mn[1]) * 10) / 10; return true; }
-    return false;
+    if (!mn || /per\s+(pack|package|container)/i.test(r.t)) return false;
+    var nsv = num(mn[1]);
+    if (wNet) { if (nsv >= 2 && nsv <= 50 && /per\s+serv/i.test(T)) out.w = Math.round(out.w / nsv * 10) / 10; }
+    else out.w = Math.round(out.w * nsv * 10) / 10;
+    return true;
   });
   if (!(out.w > 0 && out.w <= 2000)) out.w = 0;
   /* a name for nothing is no name */
