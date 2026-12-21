@@ -199,9 +199,7 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-mmac:empty { display: none; }
 .fu-mmac b { font-weight: 700; margin-right: 3px; }
 /* a hairline under the head, then the foods with nothing between them */
-.fu-mfd { display: block; width: calc(100% - 36px); margin: -4px 0 12px 36px; text-align: left; font: inherit; color: inherit; position: relative; }
-/* reaching into the 12px under it, never up into the meal's own head */
-.fu-mfd::before { content: ''; position: absolute; inset: 0 0 -8px; }
+.fu-mfd { display: block; width: calc(100% - 36px); margin: -4px 0 12px 36px; text-align: left; font: inherit; color: inherit; }
 .fu-mh > div:first-child { flex: 1; min-width: 0; }
 .fu-mlist .fu-row.fu-ent .fu-t b { font-size: 14px; color: var(--ink); }
 .fu-mlist .fu-row.fu-ent .fu-t small { font-size: 12.5px; }
@@ -2202,6 +2200,8 @@ function fuRenderToday() {
   /* over is a fact about the day, not a verdict: no red, the word says it */
   /* past the goal the ring says what you ate, not by how much: the
      line beside it already says over */
+  /* the word goes with the printed figure: Left 1 over a sum that is 1 over read as a slip */
+  if (tg) left = leftS;
   $('.fu-mid small', sum).textContent = tg && left >= 0 ? fuEU() + ' left' : fuEU() + ' eaten';
   var eq = $('.fu-eq', sum);
   if (tg) {
@@ -2856,7 +2856,7 @@ function fuLastAmt(fd) {
    food you have logged before opens on whatever you had last time. */
 function fuPackSv(list, fd) {
   if (!fd || !fd.bc || !fd.per || fd.per.g !== 100) return -1;
-  for (var i = 0; i < list.length; i++) if (!list[i].u && list[i].n !== '100 g') return i;
+  for (var i = 0; i < list.length; i++) if (!list[i].u && list[i].n !== '100 g' && list[i].n !== '100 ml') return i;
   return -1;
 }
 /* A ROW IS TWO PRESSES: the food opens it to choose an amount, the + logs
@@ -4483,6 +4483,7 @@ function fuPhotoPaste(use, back, text) {
 
 /* ── your own macros: protein, then carbs, then fat; calories follow ── */
 function fuOwnSheet(meal, k, bc, o) {
+  var w0 = null;
   k = k || fuDay; o = o || {};
   var b = el('<div id="fuOwnBody"></div>'), sh, keep = !!bc, share = !!bc, brand = o.br || '';
   /* SCAN THE LABEL: the photo fills the figures and the serving, and the
@@ -4656,7 +4657,7 @@ function fuOwnSheet(meal, k, bc, o) {
   /* the weight and the save are one card, so the whole sheet fits a small
      phone without anything running under its foot */
   var card = el('<div class="fu-list fu-frows" style="margin-top:10px"><div class="fu-frow"><label for="fuOwnW">Serving weight</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwnW" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub"></span></span></div><div class="fu-frow"><span>Save to your foods</span><button type="button" class="fu-sw" role="switch" id="fuOwnSave" aria-label="Save to your foods"></button></div></div>');
-  $('#fuOwnW + .fu-sub', card).textContent = fuGU();
+  $('#fuOwnW + .fu-sub', card).textContent = o.orig && fuIsL(o.orig) && S.un.g !== 'oz' ? 'ml' : fuGU();
   b.appendChild(card);
   /* SHARING IS THE MOMENT THIS PRODUCT LEAVES THE PHONE, said once, here:
      what goes and what does not. On by default, because a product nobody
@@ -4735,8 +4736,10 @@ function fuOwnSheet(meal, k, bc, o) {
     var n = ($('#fuOwnN', b).value || '').trim() || 'Quick add';
     /* a weight makes it a weighed food: stored per 100 g, so it can be logged by the gram next time */
     var wv = +$('#fuOwnW', b).value, wg = wv > 0 && wv < 5000 ? (S.un.g === 'oz' ? wv * OZ : wv) : 0;
+    /* a drink being fixed stays a drink: its new serving says ml */
+    var liq = !!(o.orig && fuIsL(o.orig) && S.un.g !== 'oz');
     var fd = wg
-      ? fuCleanFood({ id: fuId(), n: n, per: { g: 100, p: p * 100 / wg, c: c * 100 / wg, f: f * 100 / wg, k: e1 > 0 ? e1 * 100 / wg : null }, sv: [{ n: '1 serving · ' + Math.round(wg) + ' g', m: wg / 100 }], src: 'mine', bc: bc })
+      ? fuCleanFood({ id: fuId(), n: n, per: { g: 100, p: p * 100 / wg, c: c * 100 / wg, f: f * 100 / wg, k: e1 > 0 ? e1 * 100 / wg : null }, sv: [{ n: '1 serving · ' + Math.round(wg) + (liq ? ' ml' : ' g'), m: wg / 100 }], src: 'mine', bc: bc })
       : fuCleanFood({ id: fuId(), n: n, per: { g: 0, p: p, c: c, f: f, k: e1 > 0 ? e1 : null }, sv: [{ n: '1 serving', m: 1 }], src: 'mine', bc: bc });
     /* figures heavier than the weight they were typed for clean to nothing,
        and a sheet that went silent on Add read as broken: say which box */
@@ -4764,7 +4767,7 @@ function fuOwnSheet(meal, k, bc, o) {
       var same = og && og.per && rd0.p === p && rd0.c === c && rd0.f === f && (rd0.k != null ? e1 > 0 && Math.abs(e1 - rd0.k) <= 0.6 : !(e1 > 0));
       if (same) {
         var osv = o.osv, svs = og.sv.slice();
-        if (osv && og.per.g === 100 && wg && Math.abs(wg - osv.m * 100) > 0.05) {
+        if (osv && og.per.g === 100 && wg && $('#fuOwnW', b).value !== w0) {
           var j = svs.map(function (x) { return x.n; }).indexOf(osv.n), nw = { n: '1 serving · ' + (Math.round(wg * 10) / 10) + (fuIsL(og) ? ' ml' : ' g'), m: wg / 100 };
           if (j >= 0 && !osv.u && !/^100 (g|ml)$/.test(osv.n)) svs[j] = nw; else svs.push(nw);
         }
@@ -4798,6 +4801,9 @@ function fuOwnSheet(meal, k, bc, o) {
     var rd = o.read;
     ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, b).value = rd[x] === null || rd[x] === undefined ? '' : String(r1(rd[x])); });
     if (rd.w > 0) $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(rd.w / OZ * 100) / 100 : rd.w);
+    /* what the weight box was filled with: a fix compares the box against
+       this rather than against the serving, which it shows rounded */
+    w0 = $('#fuOwnW', b).value;
     if (rd.n) $('#fuOwnN', b).value = rd.n;
     if (rd.br) setBr(rd.br);
     if (rd.e > 0) setE(rd.e, rd.eu === 'kJ' ? 'kJ' : 'kcal'); else if (rd.k > 0) setE(rd.k);
@@ -4838,7 +4844,8 @@ function fuMealScale(x, n) {
   /* to 1/10000: at two places half a meal of a quarter serving was 0.13 */
   var q = Math.round(x.q * n * 1e4) / 1e4;
   /* a count of servings past what an entry holds goes into the serving's size instead */
-  return q <= 5000 ? { fd: x.fd, sn: x.sn, sm: x.sm, q: q } : { fd: x.fd, sn: x.sn, sm: Math.round(x.sm * n * 1e6) / 1e6, q: x.q };
+  /* and under a hundredth, which a stored entry cannot hold, into its size too */
+  return q <= 5000 && q >= 0.01 ? { fd: x.fd, sn: x.sn, sm: x.sm, q: q } : { fd: x.fd, sn: x.sn, sm: Math.round(x.sm * n * 1e6) / 1e6, q: x.q };
 }
 function fuAddMeal(ml, meal, k, n) {
   var d = fuDayW(k), now = Date.now();
@@ -5392,13 +5399,13 @@ function fuOffRegion(p) {
    weight gives the whole pack, with its count where the serving has one.
    The serving stays the default; these sit after it. */
 var FU_NOTPC = /^(g|gr|grams?|kg|mg|ml|l|lt|litres?|liters?|oz|ounces?|lbs?|fl|cl|dl|kj|kcal|cal|servings?|serves?|portions?|x|percent|%)$/;
-function fuPieceSv(ss, sq, pq, pu) {
+function fuPieceSv(ss, sq, pq, pu, liq) {
   var out = [], t = String(ss || '').toLowerCase(), re = /(\d+(?:[.,]\d+)?)\s*([a-z][a-z-]{0,18})/g, mt, cnt = 0, wd = '';
   while ((mt = re.exec(t))) { if (!FU_NOTPC.test(mt[2])) { cnt = +mt[1].replace(',', '.'); wd = mt[2]; break; } }
   var one = wd ? (/ss$/.test(wd) ? wd : wd.replace(/(ies)$/, 'ie').replace(/s$/, '')) : '';
   if (cnt >= 2 && cnt <= 60 && cnt === Math.round(cnt) && sq > 0) {
     var w1 = sq / cnt;
-    if (w1 >= 0.5) out.push({ n: '1 ' + one + ' (' + r1(w1) + ' g)', m: w1 / 100 });
+    if (w1 >= 0.5) out.push({ n: '1 ' + one + ' (' + r1(w1) + (liq ? ' ml)' : ' g)'), m: w1 / 100 });
   }
   var g = +pq, u = String(pu || 'g').toLowerCase();
   if (g > 0 && (u === 'g' || u === 'ml') && g < 5000 && (!sq || g > sq * 1.05)) {
@@ -5411,10 +5418,14 @@ function fuPieceSv(ss, sq, pq, pu) {
 function fuOffK(a, b, m) {
   var c = [a, b].filter(function (x) { return x !== null; });
   if (!c.length) return null;
-  /* with no macros to go by there is nothing to check it against */
+  /* ONLY A RECORD THAT CONTRADICTS ITSELF IS JUDGED. One figure, or two
+     that agree, is the label as printed and is kept whatever the macros
+     say: alcohol is 7 kcal a gram and polyols under 4, which 4/4/9 cannot
+     see, and checking every figure against it threw a wine's real 85 kcal
+     away for 11. Where kcal and kJ disagree, one of them was typed in the
+     wrong box, and the macros say which */
+  if (c.length === 1 || Math.abs(c[0] - c[1]) <= Math.max(2, c[0] * 0.03)) return c[0];
   if (!(m > 0)) return c[0];
-  /* the two saying the same thing, the kcal as printed is the one kept */
-  if (c.length === 2 && Math.abs(c[0] - c[1]) <= Math.max(2, c[0] * 0.02)) c = [c[0]];
   c.sort(function (x, y) { return Math.abs(x - m) - Math.abs(y - m); });
   /* fibre, polyols and a panel's own rounding put an honest figure a fair
      way off 4/4/9, so only a wide miss is refused */
@@ -5431,7 +5442,7 @@ function fuOffFood(p) {
   var ss = String(p.serving_size || ''), liq = /\d\s*(ml|cl|l)\b/i.test(ss) && !/\d\s*g\b/i.test(ss) || /^(ml|cl|l)$/i.test(String(p.product_quantity_unit || '').trim()) && !/\d\s*g\b/i.test(ss);
   var sv = [{ n: liq ? '100 ml' : '100 g', m: 1 }], sq = +p.serving_quantity;
   if (sq > 0 && sq < 3000) sv.push({ n: (ss.trim().slice(0, 24) || '1 serving') + (/\d\s*(g|ml)\b/i.test(ss) ? '' : ' · ' + Math.round(sq) + (liq ? ' ml' : ' g')), m: sq / 100 });
-  sv = sv.concat(fuPieceSv(p.serving_size, sq, p.product_quantity, p.product_quantity_unit));
+  sv = sv.concat(fuPieceSv(p.serving_size, sq, p.product_quantity, p.product_quantity_unit, liq));
   /* ITS ENERGY AS THE PANEL PRINTED IT, and Open Food Facts is typed in
      by anybody: its kcal field is often a per-serve figure put in the 100 g
      box, or the kJ pasted into kcal. A can of Red Bull read 1,158 kcal. So
