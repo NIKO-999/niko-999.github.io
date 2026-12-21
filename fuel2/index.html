@@ -3319,23 +3319,35 @@ function fuFoodSheet(fd, o) {
   /* A SCANNED PRODUCT CAN BE WRONG, and Open Food Facts is typed in by
      anybody: a bar's fibre counted as carbs (the US way, not the label's)
      reads 25 g where the packet says 1.4. So a scanned product asks, as
-     the apps people know do: Is this food accurate? Yes is remembered for
-     that barcode and asks nothing more. No says what is wrong, and every
+     the apps people know do: Is this food accurate? YES IS AN ANSWER THAT
+     SETTLES IT: the product is kept in your foods under its barcode, so
+     every later scan finds it first, an Open Food Facts one goes to Fuel's
+     database for everybody's next scan (never a FatSecret one, whose terms
+     keep its data its own, nor one already from Fuel's database), and the
+     question is not asked of that barcode again. Nor of a food that is
+     already yours, which is your own reading of the label. No says what is wrong, and every
      answer opens Enter macros on this serving's figures with the label
      reader there and the field in question ready; what you save is kept
      in your foods under this barcode and, with Add to Fuel's database on,
      replaces the shared entry, so the fix reaches everybody's next scan */
-  if (fd.bc && !pk && !ent) {
-    var ok0 = (S.okbc || []).indexOf(fd.bc) >= 0;
+  if (fd.bc && !pk && !ent && fd.src !== 'mine' && (S.okbc || []).indexOf(fd.bc) < 0) {
+    var ok0 = false;
     var tq = el('<div class="fu-true" id="fuTrue"><span>Is this food accurate?</span>' + (fuLabelCan() ? '<button type="button" class="fu-trb is-cam" id="fuTrueCam" aria-label="Wrong? Scan the label" title="Wrong? Scan the label">' + IC.camera + '</button>' : '') + '<button type="button" class="fu-trb" id="fuTrueNo" aria-haspopup="menu">No</button><button type="button" class="fu-trb is-yes" id="fuTrueYes" aria-pressed="false">' + IC.check + '<span>Yes</span></button></div>');
     var yb = $('#fuTrueYes', tq), nb = $('#fuTrueNo', tq);
     function trPaint() { yb.setAttribute('aria-pressed', ok0 ? 'true' : 'false'); }
     trPaint();
     yb.addEventListener('click', function () {
-      ok0 = !ok0; var l = S.okbc || (S.okbc = []), at = l.indexOf(fd.bc);
-      if (ok0 && at < 0) { l.push(fd.bc); if (l.length > 300) l.shift(); }
-      if (!ok0 && at >= 0) l.splice(at, 1);
-      fuSave(); trPaint(); if (ok0) fuToast('Thanks. Marked as accurate');
+      var l = S.okbc || (S.okbc = []), prev = S.mine.slice();
+      if (l.indexOf(fd.bc) < 0) { l.push(fd.bc); if (l.length > 300) l.shift(); }
+      var mf = fuCleanFood(Object.assign({}, fd, { id: fuId(), src: 'mine' }));
+      if (mf) S.mine = [mf].concat(S.mine.filter(function (x) { return x.bc !== fd.bc; })).slice(0, 300);
+      var pub = /^o/.test(fd.id || '');
+      if (pub) fuShare(fd.bc, fd);
+      fuSave(); ok0 = true; trPaint(); tq.remove();
+      fuToast(pub ? 'Added to your foods and Fuel\'s database' : 'Added to your foods', function () {
+        var at = (S.okbc || []).indexOf(fd.bc); if (at >= 0) S.okbc.splice(at, 1);
+        S.mine = prev; fuSave();
+      });
     });
     function fix(focus, cam) {
       var s0 = sv[si], m0 = s0 ? s0.m : 1, pr = fd.per || {};

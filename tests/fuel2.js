@@ -1921,8 +1921,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a phone without that scanner falls back to the page\'s own camera', fb.up && !fb.native && /camera|Scanning|^$/.test(fb.msg), fb);
     await c.close();
   }
-  /* ── A SCANNED PRODUCT ASKS WHETHER IT IS ACCURATE. Yes is remembered
-     for that barcode; No says what is wrong, and each answer opens Enter
+  /* ── A SCANNED PRODUCT ASKS WHETHER IT IS ACCURATE. Yes keeps it in
+     your foods, shares an Open Food Facts one, and is never asked again; No says what is wrong, and each answer opens Enter
      macros on its figures with that box ready. The fix is what the next
      scan of that barcode finds, before the database, and logs nothing */
   {
@@ -1933,12 +1933,20 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a scanned product asks Is this food accurate, with No and Yes', await page.evaluate(() => /Is this food accurate\?/.test(fuTrue.textContent) && !!document.querySelector('#fuTrueNo') && fuTrueYes.getAttribute('aria-pressed') === 'false'));
     const row = await page.evaluate(() => { const r = fuTrue.getBoundingClientRect(), b = fuTrueYes.getBoundingClientRect(), cs = getComputedStyle(fuTrue); return { h: r.height, bg: cs.backgroundColor, bh: b.height, hit: document.elementFromPoint(b.left + b.width / 2, b.top - 6) === fuTrueYes }; });
     ok('it is one small line under the brand, not a card, and Yes is still a 44px press', row.h <= 32 && /rgba\(0, 0, 0, 0\)|transparent/.test(row.bg) && row.bh <= 30 && row.hit, row);
-    await page.click('#fuTrueYes'); await page.waitForTimeout(200);
-    const y = await page.evaluate(() => ({ p: fuTrueYes.getAttribute('aria-pressed'), ok: S.okbc.slice() }));
-    ok('Yes is pressed and remembered for that barcode', y.p === 'true' && y.ok.join() === '9348876000123', y);
+    await page.click('#fuTrueYes'); await page.waitForTimeout(600);
+    const y = await page.evaluate(async () => { const m = S.mine.filter((x) => x.bc === '9348876000123')[0]; return { row: !!document.getElementById('fuTrue'), ok: S.okbc.slice(), src: m && m.src, n: m && m.n, c: m && m.per.c, first: !!m && S.mine.concat(S.recent).filter((x) => x.bc === '9348876000123')[0] === m, shared: await fetch(FR_URL + '/v1/food/9348876000123').then((r) => r.ok ? r.json() : null) }; });
+    ok('Yes settles it: the question goes, and the barcode is remembered', !y.row && y.ok.join() === '9348876000123', y);
+    ok('Yes keeps the product in your foods, found first on the next scan', y.src === 'mine' && y.first && y.n === 'white rocky road' && y.c === 41.7, y);
+    ok('Yes on an Open Food Facts product adds it to Fuel\'s database', !!y.shared && y.shared.n === 'white rocky road' && y.shared.per && y.shared.per.c === 41.7, y.shared);
     await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(400);
     await bar(); await page.waitForTimeout(400);
-    ok('it opens already answered Yes next time', await page.evaluate(() => fuTrueYes.getAttribute('aria-pressed') === 'true'));
+    ok('that product is never asked again', await page.locator('#fuTrue').count() === 0);
+    const fsy = await page.evaluate(async () => { fuCloseAll(); fuFoodSheet(fuCleanFood({ id: 'fs77', n: 'fs bar', bc: '9348876000147', per: { g: 100, p: 10, c: 50, f: 10 }, sv: [{ n: '1 g', m: 0.01 }], src: 'off' }), { meal: 'b', day: fuDay }); await new Promise((r) => setTimeout(r, 350)); fuTrueYes.click(); await new Promise((r) => setTimeout(r, 500)); return { mine: S.mine.some((x) => x.bc === '9348876000147'), q: localStorage.getItem('fuel2.fq.v1') || '', shared: await fetch(FR_URL + '/v1/food/9348876000147').then((r) => r.status) }; });
+    ok('Yes on a FatSecret product keeps it in your foods but never shares it', fsy.mine && fsy.shared === 404 && fsy.q.indexOf('9348876000147') < 0, fsy);
+    const mi = await page.evaluate(() => { fuCloseAll(); fuFoodSheet(fuCleanFood({ id: 'm9', n: 'my label', bc: '9348876000154', per: { g: 100, p: 10, c: 50, f: 10 }, sv: [{ n: '1 g', m: 0.01 }], src: 'mine' }), { meal: 'b', day: fuDay }); return new Promise((r) => setTimeout(() => r(document.querySelectorAll('#fuTrue').length), 300)); });
+    ok('a food that is already yours is not asked', mi === 0, mi);
+    await page.evaluate(() => { fuCloseAll(); S.okbc = []; S.mine = S.mine.filter((x) => x.bc !== '9348876000123'); fuSave(); }); await page.waitForTimeout(400);
+    await bar(); await page.waitForTimeout(400);
     await page.click('#fuTrueNo'); await page.waitForTimeout(250);
     const mn = await page.evaluate(() => [...document.querySelectorAll('#fuTrueMenu .fu-popi')].map((x) => x.textContent));
     ok('No asks what is wrong: macros, name or serving size', mn.join('|') === 'Wrong macros|Wrong name|Wrong serving size', mn);

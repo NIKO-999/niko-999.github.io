@@ -77,6 +77,9 @@ Single-file apps that share a design system:
   Store only): it opens Fix this food on the label camera, and a reading
   `fuMacroCheck` passes is saved there and then as that barcode's food,
   which `fuLookup` finds before any database; one that fails stays open.
+  Yes settles a product: it is kept in your foods, an Open Food Facts one
+  is shared to `/v1/food/<barcode>` (never a FatSecret one), and that
+  barcode, or any food already yours, is not asked again.
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   Its privacy page is `fuel2/privacy.html` and You links it absolute,
   in a new tab: a Home Screen app has no back button, so a page opened
