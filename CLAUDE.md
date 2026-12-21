@@ -80,6 +80,13 @@ Single-file apps that share a design system:
   Yes settles a product: it is kept in your foods, an Open Food Facts one
   is shared to `/v1/food/<barcode>` (never a FatSecret one), and that
   barcode, or any food already yours, is not asked again.
+  Open Food Facts is typed in by anybody, so of its kcal and its kJ the one
+  the macros agree with is kept (`fuOffK`), and neither when both are far
+  off. A drink is read off its own servings (`fuIsL`) and measured in ml. A
+  fix that changes only the name or the weight keeps the food's own figures
+  and servings, and History logs the fixed food. Left is worked out from
+  the rounded Goal, Training and Eaten it sits under; a weight is kept to
+  the gram, so pounds read back as typed.
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   Its privacy page is `fuel2/privacy.html` and You links it absolute,
   in a new tab: a Home Screen app has no back button, so a page opened

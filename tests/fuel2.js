@@ -3370,6 +3370,118 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── FROM THE AUDIT: each figure a person reads agrees with the one
+     beside it, and nothing drifts on a save that changed nothing ── */
+  {
+    console.log('\n  audit: tracking');
+    const { c, page } = await ctx({ v: 1, seen: true });
+    const num = (t) => +String(t).replace(/[^\d.]/g, '');
+    /* Left is Goal + Training - Eaten in the figures printed, in kJ too */
+    const lf = await page.evaluate(() => { S.un.e = 'kJ'; S.tg.own = { p: 150, c: 200, f: 61 };
+      var out = [];
+      Array.from({ length: 40 }, (_, i) => 100 + i * 13.37).forEach(function (kk) {
+        fuDayW(tk()).e = [{ id: 'a' + kk, m: 'b', fd: fuCleanFood({ id: 'x' + kk, n: 'thing', per: { g: 100, p: 0, c: 0, f: 0, k: kk }, sv: [{ n: '100 g', m: 1 }] }), sn: '100 g', sm: 1, q: 1, t: 1 }];
+        fuRender(); var b = [...document.querySelectorAll('#fuSum .fu-eq b')].map((x) => x.textContent); out.push(b);
+      });
+      S.un.e = 'kcal'; fuDayW(tk()).e = []; S.tg.own = null; fuSave(); fuRender(); return out; });
+    ok('in kJ, Left is exactly Goal less Eaten as they are printed, on every day tried', lf.every((b) => num(b[0]) - num(b[1]) === num(b[2])), lf);
+    /* a weight typed in pounds reads back as typed, every whole pound 100 to 300 */
+    const lb = await page.evaluate(() => { var bad = []; for (var x = 100; x <= 300; x++) if (r1(fuKg(x * LB) / LB) !== x) bad.push(x); return bad; });
+    ok('a weight kept to the gram reads back in pounds as it was typed', lb.length === 0, lb);
+    /* the day turns over at midnight with the app left open on Today */
+    const dt = await page.evaluate(() => { var y = new Date(Date.now() - 864e5), yk = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
+      fuDay = yk; fuToday = yk; var turned = fuDayTurn(); return { turned, day: fuDay, today: tk() }; });
+    ok('a phone left open on Today past midnight is on the new day', dt.turned && dt.day === dt.today, dt);
+    const ds = await page.evaluate(() => { var y = '2020-01-01'; fuDay = y; fuToday = tk(); fuDayTurn(); var r = fuDay; fuDay = tk(); return r; });
+    ok('and a day you went back to look at is left where you put it', ds === '2020-01-01', ds);
+    /* the day page's ring says the label's energy, as Today does */
+    const ring = await page.evaluate(() => { var e = fuMacRing(10, 10, 10, 'fu-fr fu-dr', 300); var d = document.createElement('div'); d.appendChild(typeof e === 'string' ? document.createRange().createContextualFragment(e) : e); return d.textContent; });
+    ok('the day page\'s ring prints the label\'s energy, not 4/4/9', /300/.test(ring) && !/170/.test(ring), ring);
+    /* a saved meal at a fraction keeps its fraction */
+    const ms = await page.evaluate(() => fuMealScale({ fd: null, sn: 'x', sm: 1, q: 0.25 }, 0.5).q);
+    ok('half a saved meal of a quarter serving is an eighth, not 0.13', ms === 0.125, ms);
+    /* an entry reopened in ounces and saved untouched keeps its grams */
+    const oz = await page.evaluate(async () => { var fd = fuCleanFood({ id: 'g1', n: 'rice', per: { g: 100, p: 3, c: 28, f: 0.3 }, sv: [{ n: '100 g', m: 1 }] });
+      var x = { id: 'e1', m: 'b', fd: fd, sn: '1 g', sm: 0.01, q: 50, t: 1 }; fuDayW(fuDay).e = [x]; S.un.g = 'oz'; fuSave();
+      fuFoodSheet(fd, { meal: 'b', day: fuDay, entry: x }); await new Promise((r) => setTimeout(r, 450)); fuFoodGo.click(); await new Promise((r) => setTimeout(r, 450));
+      var e = fuDayW(fuDay).e[0]; S.un.g = 'g'; fuDayW(fuDay).e = []; fuSave(); fuCloseAll(); return Math.round(e.sm * e.q * 1e4) / 100; });
+    ok('an entry reopened in ounces and saved untouched still weighs what it did', oz === 50, oz);
+    /* figures that weigh more than their serving say so rather than doing nothing */
+    const imp = await page.evaluate(async () => { fuCloseAll(); fuOwnSheet('b', fuDay, null, {}); await new Promise((r) => setTimeout(r, 450));
+      fuOwnN.value = 'Brick'; fuOwnW.value = '2'; fuOwnp.value = '50'; fuOwnc.value = '0'; fuOwnf.value = '0'; ['fuOwnN', 'fuOwnW', 'fuOwnp', 'fuOwnc', 'fuOwnf'].forEach((i) => document.getElementById(i).dispatchEvent(new Event('input', { bubbles: true })));
+      fuOwnGo.click(); await new Promise((r) => setTimeout(r, 300)); return { t: document.getElementById('fuToast').textContent, logged: fuDayW(fuDay).e.length }; });
+    ok('figures heavier than their serving weight are named rather than ignored', /weigh more than/.test(imp.t) && imp.logged === 0, imp);
+    ok('nothing threw along the way', errors.length === 0, errors.slice());
+    await c.close();
+  }
+  {
+    console.log('\n  audit: scanning');
+    const { c, page } = await ctx({ v: 1, seen: true });
+    const off = (p) => page.evaluate((p) => { var f = fuOffFood(p); return f && { k: f.per.k, sv: f.sv.map((s) => s.n), list: fuSvList(f).map((s) => s.n), liq: fuIsL(f) }; }, p);
+    const rb = await off({ code: '90162602', product_name: 'Red Bull', nutriments: { 'energy-kcal_100g': 463, 'energy-kj_100g': 194, proteins_100g: 0, carbohydrates_100g: 11, fat_100g: 0 }, serving_size: '250 ml', serving_quantity: 250 });
+    ok('of a record\'s kcal and kJ, the one the macros agree with is kept: Red Bull is 46 kcal a 100 ml, not 463', Math.abs(rb.k - 194 / 4.184) < 0.1, rb);
+    const pb = await off({ code: '9352042002810', product_name: 'Peanut butter', nutriments: { 'energy-kcal_100g': 141, 'energy-kj_100g': 2625, proteins_100g: 25, carbohydrates_100g: 12, fat_100g: 52 }, serving_size: '22 g', serving_quantity: 22 });
+    ok('and a per-serve kcal put in the 100 g box gives way to the kJ that matches', Math.abs(pb.k - 2625 / 4.184) < 0.1, pb);
+    const both = await off({ code: '9300000000001', product_name: 'Odd', nutriments: { 'energy-kcal_100g': 2000, 'energy-kj_100g': 50, proteins_100g: 10, carbohydrates_100g: 50, fat_100g: 10 } });
+    ok('where neither agrees with the macros, neither is kept and 4/4/9 stands in', both.k === undefined, both);
+    const ok1 = await off({ code: '9300000000002', product_name: 'Oats', nutriments: { 'energy-kcal_100g': 372, 'energy-kj_100g': 1556, proteins_100g: 11, carbohydrates_100g: 58, fat_100g: 8 } });
+    ok('an honest kcal is kept as it is', ok1.k === 372, ok1);
+    const milk = await off({ code: '9300601186945', product_name: 'Full Cream Milk', nutriments: { 'energy-kj_100g': 276, proteins_100g: 3.3, carbohydrates_100g: 4.8, fat_100g: 3.4 }, serving_size: '1 portion (250 ml)', serving_quantity: 250 });
+    ok('a drink is measured in millilitres: no "g" on any of its servings', milk.liq && milk.sv.every((n) => !/\d\s*g\b/.test(n)) && milk.list.indexOf('1 ml') >= 0 && milk.list.indexOf('1 g') < 0, milk);
+    const can = await off({ code: '9002490243319', product_name: 'Red Bull 473', nutriments: { 'energy-kj_100g': 194, proteins_100g: 0, carbohydrates_100g: 11, fat_100g: 0 }, serving_size: '473', serving_quantity: 473, product_quantity: 473, product_quantity_unit: 'ml' });
+    ok('a can with only its pack in millilitres is labelled 473 ml, not 473 g', can.sv.some((n) => /473 ml/.test(n)) && !can.sv.some((n) => /473 g/.test(n)), can);
+    const amt = await page.evaluate(() => { var fd = fuOffFood({ code: '9300601186945', product_name: 'Milk', nutriments: { 'energy-kj_100g': 276, proteins_100g: 3.3, carbohydrates_100g: 4.8, fat_100g: 3.4 }, serving_size: '250 ml', serving_quantity: 250 }); return fuAmt({ fd: fd, sn: fd.sv[1].n, sm: fd.sv[1].m, q: 1 }); });
+    ok('and the diary says how much you drank in ml', amt === '250 ml', amt);
+    const food = await page.evaluate(() => fuOffFood({ code: '9310072000282', product_name: 'Tim Tam', nutriments: { proteins_100g: 0.8, carbohydrates_100g: 65.1, fat_100g: 26.8 }, serving_size: '1 biscuit (18.3 g)', serving_quantity: 18.3 }));
+    ok('a food is still in grams', !food.sv.some((s) => /ml/.test(s.n)), food.sv);
+    /* No -> Wrong name renames the food and changes nothing else */
+    await page.evaluate((fd) => { fuCloseAll(); S.recent = [fuCleanFood(fd)]; fuSave(); fuFoodSheet(fuCleanFood(fd), { meal: 'b', day: fuDay }); }, Object.assign({}, food, { sv: food.sv.concat([{ n: '2 biscuits', m: 0.366 }]) }));
+    await page.waitForTimeout(450);
+    await page.click('#fuTrueNo'); await page.waitForTimeout(250); await page.click('#fuTrueName'); await page.waitForTimeout(450);
+    await page.fill('#fuOwnN', 'Tim Tam Original'); await page.dispatchEvent('#fuOwnN', 'input');
+    await page.click('#fuOwnGo'); await page.waitForTimeout(500);
+    const rn = await page.evaluate(() => { var m = S.mine.filter((x) => x.bc === '9310072000282')[0], r = S.recent.filter((x) => x.bc === '9310072000282')[0]; return m && { n: m.n, per: m.per, sv: m.sv.map((s) => s.n), rn: r && r.n }; });
+    ok('a fix of the name alone keeps the food\'s own figures to the hundredth', rn && rn.n === 'Tim Tam Original' && rn.per.p === 0.8 && rn.per.c === 65.1 && rn.per.f === 26.8, rn);
+    ok('and every serving it had', rn && rn.sv.length >= 3 && rn.sv.indexOf('2 biscuits') >= 0, rn);
+    ok('History logs the fixed food, not the one it replaced', rn && rn.rn === 'Tim Tam Original', rn);
+    /* the sibling's own serving, never its 100 g base */
+    const sib = await page.evaluate(async (food) => { fuCloseAll(); S.mine = [Object.assign(fuCleanFood(food), { src: 'mine' })]; fuSave(); fuOwnSheet('b', fuDay, '9310072099990', {}); await new Promise((r) => setTimeout(r, 450));
+      var b = document.getElementById('fuSibGo'); if (!b) return { none: true }; b.click(); await new Promise((r) => setTimeout(r, 200)); return { w: fuOwnW.value }; }, food);
+    ok('a sibling fills its own serving weight, 18.3, not the 100 g base', sib.w === '18.3', sib);
+    ok('nothing threw along the way', errors.length === 0, errors.slice());
+    await c.close();
+  }
+  {
+    console.log('\n  audit: screens');
+    const { c, page } = await ctx({ v: 1, seen: true });
+    await c.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { readText: async () => ({ lines: [] }), scanLabel: async () => ({ cancelled: true }), setSnapshot: async () => {}, caps: async () => ({ group: false }) } } }; });
+    await page.reload(); await page.waitForTimeout(400);
+    /* what a press owns, walked out from the control's own centre */
+    const own = (sel) => page.evaluate((sel) => { var e = document.querySelector(sel); if (!e) return null; var r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var hit = (x, y) => { var t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); };
+      var w = 0, h = 0; for (var d = 0; d < 40 && hit(cx - d, cy) && hit(cx + d, cy); d++) w = 2 * d + 1; for (d = 0; d < 40 && hit(cx, cy - d) && hit(cx, cy + d); d++) h = 2 * d + 1; return { w, h }; }, sel);
+    await page.evaluate(() => fuFoodSheet(fuCleanFood({ id: 'o9', n: 'thing', bc: '9300633812348', per: { g: 100, p: 10, c: 10, f: 10 }, sv: [{ n: '100 g', m: 1 }], src: 'off' }), { meal: 'b', day: fuDay })); await page.waitForTimeout(450);
+    const cam = await own('#fuTrueCam'), no = await own('#fuTrueNo'), yes = await own('#fuTrueYes');
+    ok('the camera, No and Yes each own 44 by 44 of their own', [cam, no, yes].every((x) => x && x.w >= 43 && x.h >= 43), { cam, no, yes });
+    await page.evaluate(async () => { fuCloseAll(); await new Promise((r) => setTimeout(r, 300)); fuOwnSheet('b', fuDay, null, {}); }); await page.waitForTimeout(450);
+    const sw = await own('#fuOwnSave');
+    ok('a switch owns 44 of height', sw && sw.h >= 43, sw);
+    const words = await page.evaluate(async () => { var r = fuOwnSave.closest('.fu-frow'), s = r.querySelector('span'), a = fuOwnSave.getAttribute('aria-checked'); s.click(); await new Promise((x) => setTimeout(x, 50)); var b = fuOwnSave.getAttribute('aria-checked'); s.click(); return { a, b }; });
+    ok('a press on a switch row\'s words flips the switch', words.a !== words.b, words);
+    const edge = await page.evaluate(async () => { var r = fuOwnp.closest('.fu-frow').getBoundingClientRect(), i = fuOwnp.getBoundingClientRect(); document.activeElement.blur(); var t = document.elementFromPoint(i.left + i.width / 2, r.top + 3); t.click(); return document.activeElement && document.activeElement.id; });
+    ok('a press on a field\'s row outside its box puts the caret in that field', edge === 'fuOwnp', edge);
+    await page.evaluate(() => { fuCloseAll(); fuWaterSheet(tk()); }); await page.waitForTimeout(400);
+    await page.evaluate(() => { var u = S.un.w; fuDayW(tk()).w.push(250); fuSave(); fuCloseAll(); fuWaterSheet(tk()); }); await page.waitForTimeout(450);
+    const tk0 = await own('#fuWaterSheet .fu-row > button.fu-plus');
+    ok('the water list\'s take-off owns 44 by 44', tk0 && tk0.w >= 43 && tk0.h >= 43, tk0);
+    /* the quiet grey is still 4.5:1 on the light face's white */
+    const q = await page.evaluate(() => { var m0 = document.documentElement.getAttribute('data-mode'); document.documentElement.setAttribute('data-mode', 'light'); var d = document.createElement('div'); d.style.color = 'var(--quiet)'; document.body.appendChild(d); var m = getComputedStyle(d).color.match(/\d+/g).map(Number); d.remove(); document.documentElement.setAttribute('data-mode', m0);
+      var L = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }, l = 0.2126 * L(m[0]) + 0.7152 * L(m[1]) + 0.0722 * L(m[2]); return (1.05) / (l + 0.05); });
+    ok('the light face\'s quiet grey reads at 4.5:1 on white', q >= 4.5, q);
+    ok('nothing threw along the way', errors.length === 0, errors.slice());
+    await c.close();
+  }
+
   await browser.close();
   console.log(`\n  ${pass} passed, ${fail} failed\n`);
   process.exit(fail ? 1 : 0);
