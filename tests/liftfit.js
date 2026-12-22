@@ -1337,7 +1337,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const look = b ? (() => { const cs = getComputedStyle(b), sp = b.querySelector('span'), af = sp ? getComputedStyle(sp, '::after').content : ''; return { bg: cs.backgroundColor, line: /inset/.test(cs.boxShadow), arrow: /\u2192/.test(af), top: Math.round(b.getBoundingClientRect().top - document.querySelector('.lf-today .lf-chips').getBoundingClientRect().bottom) }; })() : null;
       return { re: r ? r.textContent : '', again: !!g, h: r ? r.getBoundingClientRect().height : 0, look }; });
     const h1 = await card();
-    ok('five minutes after finishing, Home\'s card offers Resume workout with the minutes left, in Second session\'s place', /Resume workout/.test(h1.re) && /25 min left/.test(h1.re) && !h1.again && h1.h >= 44, h1);
+    ok('five minutes after finishing, Home\'s card offers Resume workout with how long the workout ran, in Second session\'s place', /Resume workout/.test(h1.re) && /50 min/.test(h1.re) && !/left/.test(h1.re) && !h1.again && h1.h >= 44, h1);
     await page.evaluate(() => { const T = window.__re; T.lfWoSheet(T.S.wo.filter((w) => w.id === 'fresh')[0], true); }); await page.waitForTimeout(500);
     ok('the workout opened from the record no longer carries Resume: it lives on Home', await page.evaluate(() => { const n = document.querySelectorAll('#lfWoResume, .lf-sheet .lf-hm-re').length; window.__re.closeAll(); return n === 0; }));
     await page.waitForTimeout(400);

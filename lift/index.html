@@ -5858,7 +5858,7 @@ function lfTodayCard() {
     /* RESUME TAKES SECOND SESSION'S PLACE for half an hour after you finish: nobody starts another session straight after one, but plenty find a set they forgot to tick. Once the half hour is up the card turns back to Second session by itself. */
     if (lfCanResume(last)) {
       var rs = el('<button type="button" class="lf-btn lf-again lf-hm-re" id="lfHmResume">' + IC.play + '<span>Resume workout</span><small></small></button>');
-      $('small', rs).textContent = lfResumeLeft(last);
+      $('small', rs).textContent = fmtDur(last.e - last.s); /* how long the workout ran, which is the one figure you would check it against */
       rs.addEventListener('click', function (ev) { ev.stopPropagation(); lfResume(last); });
       c.appendChild(rs);
       clearTimeout(lfResumeT); lfResumeT = setTimeout(function () { if (view === 'home' && !act) lfRenderHome(); }, Math.max(1000, LF_RESUME_MS - (Date.now() - last.e) + 500));
@@ -11124,7 +11124,6 @@ function lfCanResume(w) {
   if (act || !w || !(w.e > 0) || (w.ac && !w.x.length) || S.wo.indexOf(w) < 0) return false;
   var ago = Date.now() - w.e; return ago >= 0 && ago <= LF_RESUME_MS;
 }
-function lfResumeLeft(w) { var m = Math.max(1, Math.ceil((LF_RESUME_MS - (Date.now() - w.e)) / 60000)); return m + ' min left'; }
 /* the finished workout taken back off the record and put back on the bench: every logged set ticked, the plan's targets where it had one, the same start, so the clock and the record read as one session. Finishing it again saves it in its place. */
 function lfResume(w) {
   if (!lfCanResume(w)) { lfToast(act ? 'Finish the workout you are in first' : 'It has been more than 30 minutes'); return; }
