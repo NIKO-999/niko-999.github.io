@@ -263,7 +263,7 @@ const freeze = (at) => `(() => {
   ok('the summary says it', /\+ 12 min /.test(await top(page).textContent()));
   ok('finishing files only the ticked sets', s.wo.length === 1 && s.wo[0].x.map((e) => e.sets.length).join() === '2,1' && s.wo[0].d === '2026-10-30', s.wo);
   ok('weights are stored as entered', s.wo[0].x[0].sets[0].w === 60 && s.wo[0].x[0].sets[1].r === 7);
-  ok('a summary comes up', (await top(page).textContent()).includes('Workout logged'));
+  ok('a summary comes up', await top(page).locator('.lf-fin-ok[aria-label="Workout logged"]').count() === 1);
   await page.waitForTimeout(1300);
   const vMoved = (await store(page)).wo[0].x.reduce((a, e) => a + e.sets.reduce((b, q) => b + q.w * q.r, 0), 0).toLocaleString('en-US');
   ok('the finish screen counts up to the volume moved, and fills the screen', (await top(page).locator('.lf-fin-vol span').textContent()) === vMoved && await top(page).evaluate((e) => e.classList.contains('is-full')), await top(page).locator('.lf-fin-vol span').textContent());
@@ -2916,21 +2916,19 @@ const freeze = (at) => `(() => {
     const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.addInitScript(seed({ tour: false }));
     const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(2400);
-    ok('a first open with nothing in it plays the guide by itself', await page.locator('.lf-tr-stage').count() === 1 && /Add your split/.test(await page.textContent('.lf-tr-cap')));
-    ok('it is four scenes', await page.locator('.lf-tr-segs button').count() === 4);
-    await page.click('.lf-btn.is-log'); await page.waitForTimeout(200); ok('Next moves to the second scene', /Check it and save/.test(await page.textContent('.lf-tr-cap')));
-    await page.click('.lf-btn.is-log'); await page.click('.lf-btn.is-log'); await page.waitForTimeout(200); ok('and the last scene is logging a set', /Log your sets/.test(await page.textContent('.lf-tr-cap')));
+    const suT = () => page.evaluate(() => { const q = [...document.querySelectorAll('.lf-su-p')].filter((x) => !x.inert)[0]; return q ? q.querySelector('h2').textContent : ''; });
+    ok('a first open with nothing in it is met by the set-up card', await suT() === 'Welcome to Lift' && await page.locator('.lf-su-p').count() === 4);
     ok('and it is marked seen', JSON.parse(await page.evaluate(() => localStorage.getItem('lift.v1'))).setup === true);
     await page.reload(); await page.waitForTimeout(2400);
-    ok('it does not play again', await page.locator('.lf-tr-stage').count() === 0);
+    ok('it does not come back', await suT() === '');
     await page.click('.lf-bar [data-v="lib"]'); await page.waitForTimeout(500);
     ok('with no routines, Exercises offers how to add one', await page.locator('#lfSetupLink').count() === 1);
     await page.click('#lfSetupLink'); await page.waitForTimeout(500);
-    ok('and it opens the same guide', await page.locator('.lf-tr-stage').count() === 1 && /Add your split/.test(await page.textContent('.lf-tr-cap')));
+    ok('and it opens the two pages about your split', await suT() === 'Your split' && await page.locator('.lf-su-p').count() === 2);
     await c.close();
     const c2 = await browser.newContext(PHONE); await c2.addInitScript(freeze('2026-10-30T18:00:00')); await c2.addInitScript(seed({ tour: true }));
     const p2 = await c2.newPage(); p2.on('pageerror', (e) => errors.push(String(e))); await p2.goto(URL); await p2.waitForTimeout(2400);
-    ok('someone who has already used the app is not shown it', await p2.locator('.lf-tr-stage').count() === 0);
+    ok('someone who has already used the app is not shown it', await p2.locator('.lf-su').count() === 0);
     await c2.close();
   }
 
