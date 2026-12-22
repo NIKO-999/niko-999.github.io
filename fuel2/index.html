@@ -678,6 +678,29 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-lbl.is-busy .fu-ic { display: none; }
 .fu-lbl .fu-spin { display: none; }
 .fu-lbl.is-busy .fu-spin { display: inline-block; }
+/* the two photos share a row: half each, what one read said under its name */
+.fu-lbl2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; }
+.fu-lbl2 .fu-lbl { margin: 0; padding: 0 12px; }
+.fu-lbl2 .fu-lbl b { display: block; font-weight: 600; }
+.fu-lbl2 .fu-lbl small { display: block; font-size: 12px; }
+.fu-lbl2 .fu-lbl small:empty { display: none; }
+.fu-lbl .fu-spin { flex: none; }
+.fu-miss { margin: -4px 0 12px; font-size: 15px; color: var(--dim); }
+/* THE NAME BOX SEARCHES: a glass in its end, and what it found opens under
+   the row it was asked from */
+.fu-fvw .fu-ng { position: absolute; right: 0; top: -5px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--log-ink); }
+.fu-ng .fu-ic { width: 20px; height: 20px; }
+.fu-ng .fu-spin, .fu-ng.is-busy .fu-ic { display: none; }
+.fu-ng.is-busy .fu-spin { display: block; border-color: color-mix(in srgb, var(--log-ink) 28%, transparent); border-top-color: var(--log-ink); }
+.fu-fvw.has-g input { padding-right: 42px; }
+.fu-nml { background: var(--card2); border-radius: 12px; padding: 0 12px; margin: 0 0 8px; }
+.fu-nml button { display: block; width: 100%; min-height: 52px; padding: 8px 0; text-align: left; border-top: 1px solid var(--line); }
+.fu-nml button:first-child { border-top: 0; }
+.fu-nml b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fu-nml small { display: flex; justify-content: space-between; gap: 10px; margin-top: 2px; font-size: 13px; color: var(--dim); }
+.fu-nml small span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fu-nml small span:last-child { flex: none; }
+.fu-nml p { padding: 12px 0; font-size: 13px; color: var(--dim); }
 .fu-lbl-said { margin: -6px 0 10px; text-align: center; color: var(--dim); font-size: 13px; }
 /* with no label button over it (a photo read on the website) it leads the page */
 #fuOwnBody > .fu-lbl-said:first-child { margin-top: 0; }
@@ -841,11 +864,6 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-gnum { margin-top: 12px; padding: 8px 16px; }
 .fu-gnum .fu-frows { padding: 0; box-shadow: none; background: none; }
 .fu-gsum small { white-space: nowrap; }
-.fu-nomatch { text-align: center; padding: 4px 8px 14px; }
-.fu-nmi { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 26px; background: rgba(224, 160, 58, .16); color: #e0a03a; }
-.fu-nmi .fu-ic { width: 26px; height: 26px; }
-.fu-nomatch h3 { font-size: 17px; font-weight: 700; margin-top: 10px; }
-.fu-nomatch p { font-size: 13px; color: var(--dim); margin-top: 4px; }
 /* THE SMALLEST PHONES. Measured at 320 wide: the two Add buttons broke their words over two lines, and a row's
    label wrapped beside a box sized for a bigger screen. Narrower boxes
    and columns, the same layout. */
@@ -1255,7 +1273,6 @@ var IC = {
   search: '<svg class="fu-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
   scan: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>',
   check: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-  warn: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 4.2 2.9 19.3a1 1 0 0 0 .86 1.5h16.5a1 1 0 0 0 .86-1.5L12 4.2z"/><path d="M12 10v4.4M12 17.3v.01"/></svg>',
   dots: '<svg class="fu-ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',
   mark: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg>',
   copy: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
@@ -1396,7 +1413,7 @@ function fuDefault() {
     un: { e: 'kcal', g: 'g', w: 'L', b: 'kg', h: 'cm' },
     wa: { goal: 3000, adds: [600, 1500] },
     rm: { on: false, t: '19:00' },
-    lift: null, off: false };
+    lift: null, off: false, told: false };
 }
 /* A FOOD is a name and the macros of one amount: per 100 g when it is
    weighed (per.g = 100), or per serving when it is not (per.g = 0). A
@@ -1517,6 +1534,8 @@ function fuClean(o) {
     d.lift = { code: o.lift.code, days: days, bw: bw, at: +o.lift.at || 0, me: LC.test(o.lift.me || '') ? o.lift.me : '', fr: Array.isArray(o.lift.fr) ? o.lift.fr.filter(function (c) { return typeof c === 'string' && LC.test(c); }).slice(0, 500) : [] };
   }
   d.off = o.off === true;
+  /* what sharing a product sends has been said, once: fuOwnSheet */
+  d.told = o.told === true;
   return d;
 }
 function fuLoad() {
@@ -4494,13 +4513,19 @@ function fuOwnSheet(meal, k, bc, o) {
   var w0 = null, flz = !!(o && o.orig && fuIsL(o.orig)), WOZ = flz ? FLOZ : OZ;
   k = k || fuDay; o = o || {};
   var b = el('<div id="fuOwnBody"></div>'), sh, share = !!bc, brand = o.br || '';
+  /* A SCAN NOBODY HAS OPENS HERE, with one line saying why. It was a sheet
+     of its own whose one real answer was this page, so it was a press spent
+     on being told; the line says it and the boxes are already under it */
+  if (o.miss) b.appendChild(el('<p class="fu-miss" id="fuOwnMiss">' + (o.miss === 'ask' ? 'Not looked up. Type it in from the label.' : o.part && o.part.n ? 'We have its name but not its figures.' : 'We don\u2019t have this one yet.') + '</p>'));
   /* SCAN THE LABEL: the photo fills the figures and the serving, and the
      caret goes to the Name, the one thing a nutrition panel never says. */
   var lbl = null, said = null, frontNext = null, fib = 0, dis = [], chkOn = false, chkR = null, sibRow = null;
   /* the one line a label or a photo says its energy on */
   if (fuLabelCan() || o.read) said = el('<p class="fu-lbl-said" id="fuLabelSaid" hidden></p>');
   if (fuLabelCan()) {
-    lbl = el('<button type="button" class="fu-lbl" id="fuLabelGo">' + IC.label + '<span class="fu-spin" aria-hidden="true"></span><span>Scan the nutrition label</span><small></small></button>');
+    lbl = el('<button type="button" class="fu-lbl" id="fuLabelGo">' + IC.label + '<span class="fu-spin" aria-hidden="true"></span><span><b></b><small></small></span></button>');
+    var LT = 'Scan label', FT = 'Snap front', say = function (bt, t, sm) { bt.classList.toggle('is-busy', /\u2026$/.test(t)); $('b', bt).textContent = t; $('small', bt).textContent = sm || ''; };
+    say(lbl, LT);
     var lin = el('<input type="file" accept="image/*" capture="environment" id="fuLabelIn" hidden>');
     /* THE DOCUMENT CAMERA WHERE THE PHONE HAS ONE: it finds the panel,
        squares it up and crops to it before anything is read, which is what
@@ -4519,7 +4544,7 @@ function fuOwnSheet(meal, k, bc, o) {
       }, function () { docCam = false; lin.value = ''; lin.click(); });
     }
     function busy() {
-      lbl.classList.add('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Reading the label…'; $('small', lbl).textContent = '';
+      say(lbl, 'Reading\u2026');
       /* the old line folds away with its words still in it. A drawer rather
          than a fade: it sits in the flow over the figures, which would
          otherwise jump when it went */
@@ -4542,40 +4567,42 @@ function fuOwnSheet(meal, k, bc, o) {
       var f = shotIn.files && shotIn.files[0]; if (!f) return;
       busy();
       fuPhotoRead(f).then(function (r) {
-        lbl.classList.remove('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Scan the nutrition label';
+        say(lbl, LT);
         if (!r || (r.p === null && r.c === null && r.f === null)) { fuToast('Could not read that'); return; }
         fuShotFill(r);
-      }).catch(function () { lbl.classList.remove('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Scan the nutrition label'; fuToast('Could not read that'); });
+      }).catch(function () { say(lbl, LT); fuToast('Could not read that'); });
     });
     b.appendChild(shotIn);
     function got(pr) {
       pr.then(function (r) {
-        lbl.classList.remove('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Scan the nutrition label';
-        if (!r || r.n < 2) { $('small', lbl).textContent = 'Could not read it'; fuToast('Could not read that label. Try again closer, flat and in good light'); return; }
+        say(lbl, LT);
+        if (!r || r.n < 2) { say(lbl, LT, 'Could not read'); fuToast('Could not read that label. Try again closer, flat and in good light'); return; }
         fuLabelFill(r);
-      }).catch(function () { lbl.classList.remove('is-busy'); $('span:not(.fu-spin)', lbl).textContent = 'Scan the nutrition label'; fuToast('Could not read that label'); });
+      }).catch(function () { say(lbl, LT); fuToast('Could not read that label'); });
     }
     /* THE SECOND PHOTO: the front, for the name and the brand. It follows
        the label by itself, since a product is the two together, and it is
        a button of its own for a front taken first or taken again */
-    var fr = el('<button type="button" class="fu-lbl" id="fuFrontGo">' + IC.camera + '<span>Snap the front of the pack</span><small></small></button>');
+    var fr = el('<button type="button" class="fu-lbl" id="fuFrontGo">' + IC.camera + '<span class="fu-spin" aria-hidden="true"></span><span><b></b><small></small></span></button>');
+    say(fr, FT);
     var frIn = el('<input type="file" accept="image/*" capture="environment" id="fuFrontIn" hidden>');
     fr.addEventListener('click', function () { frIn.value = ''; frIn.click(); });
     frIn.addEventListener('change', function () {
       var f0 = frIn.files && frIn.files[0]; if (!f0) return;
-      fr.classList.add('is-busy'); $('span', fr).textContent = 'Reading the front…'; $('small', fr).textContent = '';
+      say(fr, 'Reading\u2026');
       fuReadLines(f0).then(fuFrontParse).then(function (r) {
-        fr.classList.remove('is-busy'); $('span', fr).textContent = 'Snap the front of the pack';
-        if (!r.n && !r.br) { $('small', fr).textContent = 'Could not read it'; fuToast('Could not read the front. Try again with the name filling the photo'); return; }
+        say(fr, FT);
+        if (!r.n && !r.br) { say(fr, FT, 'Could not read'); fuToast('Could not read the front. Try again with the name filling the photo'); return; }
         if (r.n) $('#fuOwnN', b).value = r.n;
         if (r.br) setBr(r.br);
-        $('small', fr).textContent = 'Read';
+        say(fr, FT, 'Read');
         var nm1 = $('#fuOwnN', b); nm1.focus(); try { nm1.setSelectionRange(nm1.value.length, nm1.value.length); } catch (e) {}
-      }).catch(function () { fr.classList.remove('is-busy'); $('span', fr).textContent = 'Snap the front of the pack'; fuToast('Could not read the front'); });
+      }).catch(function () { say(fr, FT); fuToast('Could not read the front'); });
     });
     /* a sibling on offer is the name already, so the camera waits for a press */
     frontNext = function () { if (!($('#fuOwnN', b).value || '').trim() && !(sibRow && sibRow.isConnected)) setTimeout(function () { fr.click(); }, 450); };
-    b.appendChild(lbl); b.appendChild(fr); b.appendChild(lin); b.appendChild(frIn); b.appendChild(said);
+    var two = el('<div class="fu-lbl2"></div>'); two.appendChild(lbl); two.appendChild(fr);
+    b.appendChild(two); b.appendChild(lin); b.appendChild(frIn); b.appendChild(said);
   }
   /* A PHOTO ALREADY READ (o.read, from the add page's Photo tile) comes in
      with its figures in the boxes and what it said above them, and the
@@ -4636,7 +4663,58 @@ function fuOwnSheet(meal, k, bc, o) {
   b.appendChild(split);
   var chk = el('<p class="fu-lbl-said fu-chk" id="fuOwnChk" role="status" hidden></p>');
   b.appendChild(chk);
-  var mac = el('<div class="fu-list fu-frows"><div class="fu-frow"><label for="fuOwnN">Name</label><input class="fu-fv fu-fvn" id="fuOwnN" type="text" autocomplete="off" maxlength="80"></div><div class="fu-frow"><label for="fuOwnBr">Brand</label><input class="fu-fv fu-fvn" id="fuOwnBr" type="text" autocomplete="off" maxlength="40" placeholder="Optional"></div></div>');
+  var mac = el('<div class="fu-list fu-frows"><div class="fu-frow"><label for="fuOwnN">Name</label>' + (o.fix ? '' : '<span class="fu-fvw has-g">') + '<input class="fu-fv fu-fvn" id="fuOwnN" type="text" autocomplete="off" maxlength="80">' + (o.fix ? '' : '<button type="button" class="fu-ng" id="fuOwnNG" aria-label="Search this name">' + IC.search + '<span class="fu-spin" aria-hidden="true"></span></button></span>') + '</div><div class="fu-frow"><label for="fuOwnBr">Brand</label><input class="fu-fv fu-fvn" id="fuOwnBr" type="text" autocomplete="off" maxlength="40" placeholder="Optional"></div></div>');
+  /* THE SAME POWDER IS OFTEN LISTED UNDER ANOTHER SIZE'S BARCODE, so the
+     name typed can be looked for: only on a press of the glass, never as
+     you type, since that is words leaving the phone. What is on this phone
+     first, then Fuel's own list and Open Food Facts; three at most, because
+     a word more narrows it better than a list to read does. The one pressed
+     fills every box by its serving and stays under THIS barcode */
+  var nmL = null, nmN = 0;
+  function nmGone() { nmN++; if (nmL) { nmL.remove(); nmL = null; } var g = $('#fuOwnNG', mac); if (g) g.classList.remove('is-busy'); }
+  function nmShow(list, words) {
+    nmGone();
+    nmL = el('<div class="fu-nml" id="fuOwnNM" role="group" aria-label="Matches"></div>');
+    if (!list.length) nmL.appendChild(el('<p role="status">' + words + '</p>'));
+    list.forEach(function (fd) {
+      var a = nmSv(fd), x = el('<button type="button"><b></b><small><span></span><span class="fu-num"></span></small></button>');
+      $('b', x).textContent = fd.n; $('small span', x).textContent = fd.br || '';
+      $('small span:last-child', x).textContent = r1(fd.per.p * a.m) + ' P \u00b7 ' + r1(fd.per.c * a.m) + ' C \u00b7 ' + r1(fd.per.f * a.m) + ' F';
+      x.addEventListener('click', function () { nmFill(fd, a); });
+      nmL.appendChild(x);
+    });
+    var row = $('#fuOwnN', mac).closest('.fu-frow'); row.parentNode.insertBefore(nmL, row.nextSibling);
+  }
+  /* the label's own serving: not the 100 g it is stored by, nor the pack */
+  function nmSv(fd) { return fd.sv.filter(function (x) { return !/^100 (g|ml)$/.test(x.n) && !/^1 (g|oz|ml|fl oz)$/.test(x.n) && !/^(Whole pack|1 pack)\b/.test(x.n); })[0] || (fd.per.g ? { n: '100 g', m: 100 / fd.per.g } : { n: '1 serving', m: 1 }); }
+  function nmFill(fd, a) {
+    nmGone();
+    flz = fuIsL(fd); WOZ = flz ? FLOZ : OZ;
+    var w = fd.per.g ? fd.per.g * a.m : 0;
+    $('#fuOwnN', b).value = fd.n; setBr(fd.br || '');
+    ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, b).value = String(r1(fd.per[x] * a.m)); });
+    setE((fd.per.k > 0 ? fd.per.k : kc(fd.per.p, fd.per.c, fd.per.f)) * a.m);
+    $('#fuOwnW', b).value = w ? String(S.un.g === 'oz' ? Math.round(w / WOZ * 100) / 100 : Math.round(w * 10) / 10) : '';
+    $('#fuOwnW + .fu-sub', b).textContent = flz ? fuGUf(fd) : fuGU();
+    fib = 0; dis = []; chkOn = true; paint();
+  }
+  if (!o.fix) {
+    $('#fuOwnN', mac).addEventListener('input', function () { if (nmL || nmN) nmGone(); });
+    $('#fuOwnNG', mac).addEventListener('click', function () {
+      var nI = $('#fuOwnN', mac), q = nI.value.trim();
+      if (q.length < 2) { nI.focus(); return; }
+      nI.blur();
+      fuOffAllowed(function () {
+        nmGone(); var n = nmN; $('#fuOwnNG', mac).classList.add('is-busy');
+        var here = fuLocalMatch(q).filter(function (x) { return x.src !== 'base'; });
+        fuOffSearch(q).then(function (l) { return here.concat(l); }, function () { if (here.length) return here; throw 0; }).then(function (l) {
+          /* one product under two barcodes is one answer here */
+          var was = {}; l = l.filter(function (x) { var id = (x.n + '|' + (x.br || '')).toLowerCase(); return was[id] ? false : (was[id] = true); });
+          if (n === nmN) nmShow(l.slice(0, 3), 'Nothing found. Type it in from the label.');
+        }).catch(function () { if (n === nmN) nmShow([], 'Could not search. Try again with a signal.'); });
+      });
+    });
+  }
   /* THE BRAND IS ITS OWN BOX, so a food reads as it does everywhere else
      in Fuel: what it is in the name, who makes it in the small line under
      it. A screenshot or a fix fills it; you can always change it */
@@ -4665,18 +4743,21 @@ function fuOwnSheet(meal, k, bc, o) {
   var card = el('<div class="fu-list fu-frows" style="margin-top:10px"><div class="fu-frow"><label for="fuOwnW">Serving weight</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwnW" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub"></span></span></div></div>');
   $('#fuOwnW + .fu-sub', card).textContent = flz ? fuGUf(o.orig) : fuGU();
   b.appendChild(card);
-  /* SHARING IS THE MOMENT THIS PRODUCT LEAVES THE PHONE, said once, here:
-     what goes and what does not. On by default, because a product nobody
-     shares is a product every other scan misses */
+  /* SHARING IS THE MOMENT THIS PRODUCT LEAVES THE PHONE, so what goes and
+     what does not is said here in full, the first time and not again: under
+     the switch on every product it was a notice nobody reads. S.told is set
+     when the first one is sent, not when the words are drawn. On by
+     default, because a product nobody shares is one every scan misses */
+  var tell = !S.told;
   if (o.seed) share = true;
   /* A FIX IS FOR YOU: the product was found, so it is already in a
      database and the switch to add it to one would be asking a question
      with no point. It only shows for a barcode nobody has */
   if (o.fix) share = false;
-  if (o.seed) b.appendChild(el('<p class="fu-sub" id="fuOwnSeedSaid" style="margin-top:6px">Barcode ' + esc(bc) + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it, and nothing is added to your day.</p>'));
+  if (o.seed && tell) b.appendChild(el('<p class="fu-sub" id="fuOwnSeedSaid" style="margin-top:6px">Barcode ' + esc(bc) + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it, and nothing is added to your day.</p>'));
   function shareRow() {
     card.appendChild(el('<div class="fu-frow"><span>Add to Fuel\'s database</span><button type="button" class="fu-sw" role="switch" id="fuOwnShare" aria-label="Add to Fuel\'s database"></button></div>'));
-    b.appendChild(el('<p class="fu-sub" id="fuOwnShareSaid" style="margin-top:6px"></p>'));
+    if (tell) b.appendChild(el('<p class="fu-sub" id="fuOwnShareSaid" style="margin-top:6px">Barcode ' + esc(bc) + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it.</p>'));
     $('#fuOwnShare', b).addEventListener('click', function () { share = !share; paint(); });
   }
   if (bc && !o.seed && !o.fix) shareRow();
@@ -4704,7 +4785,7 @@ function fuOwnSheet(meal, k, bc, o) {
   /* in one of the three: a calorie figure alone is still not a food */
   function typed0() { return ['p', 'c', 'f'].some(function (x) { return String($('#fuOwn' + x, b).value).trim() !== ''; }); }
   /* Fuel's server takes a product with something in it, so one of nothing
-     but noughts is kept on this phone and says so */
+     but noughts is kept on this phone, and the switch is off to say so */
   function sends() { return share && (v('p') || 0) + (v('c') || 0) + (v('f') || 0) > 0; }
   function bad() { return v('p') === null || v('c') === null || v('f') === null || ek() === null; }
   function paint() {
@@ -4722,10 +4803,9 @@ function fuOwnSheet(meal, k, bc, o) {
     ['p', 'c', 'f', 'E'].forEach(function (x) { var n = $('#fuOwn' + x, b); if (chkR && !chkR.ok && chkR.x.indexOf(x === 'E' ? 'e' : x) >= 0) n.setAttribute('data-chk', ''); else n.removeAttribute('data-chk'); });
     if (chkR && !chkR.ok) { chk.textContent = chkR.why; fuDrawer(chk, true); } else fuDrawer(chk, false);
     if ($('#fuOwnShare', b)) {
-      $('#fuOwnShare', b).setAttribute('aria-checked', share ? 'true' : 'false');
-      $('#fuOwnShareSaid', b).textContent = share && (sends() || !typed0())
-        ? 'Barcode ' + bc + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it.'
-        : 'Saved with barcode ' + bc + ' on this phone, so your next scan finds it.';
+      var none0 = typed0() && !(p + c + f > 0) && !no, on0 = share && !none0;
+      $('#fuOwnShare', b).setAttribute('aria-checked', on0 ? 'true' : 'false'); $('#fuOwnShare', b).disabled = none0;
+      if ($('#fuOwnShareSaid', b)) $('#fuOwnShareSaid', b).hidden = !on0;
     }
   }
   $$('input[inputmode]', mac).forEach(function (x) { x.addEventListener('input', paint); });
@@ -4758,12 +4838,12 @@ function fuOwnSheet(meal, k, bc, o) {
     if (brand && fd) fd.br = String(brand).slice(0, 40);
     if (o.seed) {
       if (!($('#fuOwnN', b).value || '').trim()) { fuToast('Type the product\'s name'); $('#fuOwnN', b).focus(); return; }
-      fuShare(bc, fd); fuCloseAll(); fuToast('Added ' + n + ' to Fuel\'s database');
+      S.told = true; fuSave(); fuShare(bc, fd); fuCloseAll(); fuToast('Added ' + n + ' to Fuel\'s database');
       setTimeout(function () { fuScan(null, null, { seed: true }); }, 350);
       return;
     }
     /* a product with no name of its own is not worth anybody else's scan */
-    if (bc && sends() && fd && ($('#fuOwnN', b).value || '').trim()) fuShare(bc, fd);
+    if (bc && sends() && fd && ($('#fuOwnN', b).value || '').trim()) { if (!o.fix) S.told = true; fuShare(bc, fd); }
     /* A FIX IS NOT A MEAL: the corrected food is kept under its barcode
        and opens again on its own page, where you choose how much, if any */
     if (o.fix && fd) {
@@ -4812,6 +4892,7 @@ function fuOwnSheet(meal, k, bc, o) {
   });
   paint();
   sh = fuSheet({ title: o.fix ? 'Fix this food' : 'Enter macros', body: b, foot: [go], id: 'fuOwn', page: true, back: o.back });
+  if (o.miss) sh.el.setAttribute('aria-describedby', 'fuOwnMiss');
   /* what a listing without figures did say */
   if (o.part) {
     if (o.part.n) $('#fuOwnN', b).value = o.part.n;
@@ -5637,8 +5718,7 @@ function fuLookup(code, stop) {
 /* A SCAN HOLDS STILL WHILE IT LOOKS: the scanner freezes on the frame it
    read and says Scanning, and only then gives way to the food, so nothing
    goes away and something else turns up a moment later. No number read
-   out. When nothing matches, one small warning says so and offers Enter
-   macros, then the label. `after` puts the scanner away once the answer is up under it,
+   out. When nothing matches it is Enter macros, with a line saying so. `after` puts the scanner away once the answer is up under it,
    and UP is meant: the answer opens as a hand-off, already in place under
    the scanner, so nothing slides. It used to open as a fresh sheet and
    rise from the foot over a third of a second while the scanner had
@@ -5655,32 +5735,16 @@ function fuGotCode(code, meal, k, after, o) {
     if (!wanted()) return;
     /* scanned for a recipe, the food is an ingredient and every way out of it is the recipe */
     if (r.fd) { fuSwapNext = true; fuFoodSheet(r.fd, o.pick ? { pick: o.pick, back: o.back, done: o.back } : { meal: meal, day: k }); fuSwapNext = false; after(); return; }
-    /* A MISS SAYS SO, AND TYPING IT IN LEADS. In the app it went straight
-       to the label camera, which was reported from a supplement shop: the
-       camera came up with nothing said about why, and a tub's panel is
-       small, curved and shiny enough to read wrong. So the screen says
-       Fuel does not have it, Enter macros is the filled button, and the
-       photo is the other way in rather than the only one */
-    var part = r.part || null, ob = function (x) { return Object.assign({ pick: o.pick, back: o.back, part: part }, x || {}); };
-    /* NOT NOW TO THE DATABASE IS NOT A DEAD END: the number was never
-       looked up, so the screen says so rather than No match, and the way
-       forward is the same, the label typed in and kept under this code */
-    var b = el('<div class="fu-nomatch"><span class="fu-nmi" aria-hidden="true">' + IC.warn + '</span><h3></h3><p></p></div>');
-    var said = r.ask ? 'Not looked up' : 'We don\u2019t have this one yet';
-    $('h3', b).textContent = said;
-    $('p', b).textContent = (part && part.n ? part.n + ' is listed without its figures. ' : '') + 'Enter the macros from the label, and the next scan finds it.';
-    var own = el('<button type="button" class="fu-btn is-log" id="fuNoneOwn">Enter macros</button>'), foot = [own];
-    /* the label is on the back of the thing in your hand */
-    if (fuLabelCan()) {
-      var lb = el('<button type="button" class="fu-btn" id="fuNoneLabel">Scan the label</button>');
-      lb.addEventListener('click', function () { fuSwap(s, function () { return fuOwnSheet(meal, k, code, ob({ label: true })); }); });
-      foot = [lb, own];
-    }
+    /* A MISS IS ENTER MACROS, WITH A LINE SAYING WHY. In the app it went
+       straight to the label camera once, reported from a supplement shop:
+       the camera came up with nothing said, and a tub's panel is small,
+       curved and shiny enough to read wrong. Then it was a sheet saying so,
+       which was one press more to the same page. NOT NOW TO THE DATABASE
+       IS NOT A DEAD END EITHER: the line says it was not looked up, and
+       what is typed is kept under this code the same */
     fuSwapNext = true;
-    var s = fuSheet({ title: '', body: b, foot: foot, id: 'fuNone', back: o.pick ? o.back : null });
+    fuOwnSheet(meal, k, code, { pick: o.pick, back: o.back, part: r.part || null, miss: r.ask ? 'ask' : 'none' });
     fuSwapNext = false;
-    s.el.setAttribute('aria-label', said);
-    own.addEventListener('click', function () { fuSwap(s, function () { return fuOwnSheet(meal, k, code, ob()); }); });
     after();
   }).catch(function () {
     if (!wanted()) return;

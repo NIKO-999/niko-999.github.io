@@ -80,9 +80,17 @@ Single-file apps that share a design system:
   Yes settles a product: it is kept in your foods, an Open Food Facts one
   is shared to `/v1/food/<barcode>` (never a FatSecret one), and that
   barcode, or any food already yours, is not asked again.
-  A scan nobody has says "We don't have this one yet": Enter macros leads
-  and the label photo is second, on request (it once opened the camera by
-  itself). A listing with no figures (`fuOffPart`, one Australian protein
+  A scan nobody has goes straight to Enter macros, one line at its top
+  saying "We don't have this one yet" (it was a sheet of its own, and before
+  that it opened the camera by itself); Scan label and Snap front share a
+  row. The glass in its Name box searches on a press, never as you type,
+  three matches at most, and one pressed fills every box by the label's own
+  serving, kept under the barcode scanned. What sharing sends is said under
+  the switch the first time only (`S.told`). The phone's scanner also reads
+  the number printed under the bars (`sawPrint`: a check digit, a UPC's
+  spacing, and the same number twice), opens zoomed 1.8 times in, and takes
+  up to three stills by itself while nothing has read. No hold-still timer,
+  on request. A listing with no figures (`fuOffPart`, one Australian protein
   powder in eight) goes on to FatSecret, then hands its name, brand and
   serving to Enter macros. A typed 0 is an answer, so creatine can be added;
   an all-nought food stays on the phone. A food typed in is always kept and

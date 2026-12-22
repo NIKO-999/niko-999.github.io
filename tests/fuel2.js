@@ -849,17 +849,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('while it looks the scanner says Scanning and nothing else', m0 !== '' && m1.busy && m1.msg === '', { m0, m1 });
     }
     await page.waitForTimeout(700);
-    ok('a barcode the database does not have says Fuel does not have it, with the label as the way forward', await page.locator('#fuNone').count() === 1 && /We don.t have this one yet/.test(await txt(page, '#fuNone h3')) && /Enter the macros from the label/.test(await txt(page, '#fuNone')));
-    await frames(page); await page.click('#fuNoneOwn'); await settle(page);
-    {
-      /* Enter macros takes over from No match in place and grows to a page:
-         it used to slide down while the form rose, two shades crossing */
-      const L = await framesEnd(page), ids = sheetIds(L), own = L.map((x) => x.sh.find((s) => s.id === 'fuOwn')).filter(Boolean);
-      const two = L.filter((x) => x.sh.length > 1).length, moved = L.filter((x) => x.sh.some((s) => Math.abs(s.y) > 1)).length;
-      ok('Enter macros takes the No match sheet\'s place and grows from its height, nothing sliding', ids.join() === 'fuNone,fuOwn' && two === 0 && moved === 0 && own.length > 3 && own[0].h < 400 && own[own.length - 1].h > 800, { ids, two, moved, first: own[0], last: own[own.length - 1] });
-    }
+    ok('a barcode the database does not have goes straight to Enter macros, saying Fuel does not have it', await page.locator('.fu-sheet').count() === 1 && await page.locator('#fuOwn').count() === 1 && /We don.t have this one yet/.test(await txt(page, '#fuOwnMiss')));
     await page.fill('#fuOwnN', 'Crackers from the label'); await page.fill('#fuOwnp', '8'); await page.fill('#fuOwnc', '70'); await page.fill('#fuOwnf', '10');
-    ok('entering it yourself is saved with the barcode', /^Saved with barcode|^Barcode \d+/.test(await txt(page, '#fuOwnShareSaid')) && await page.locator('#fuOwnSave').count() === 0);
+    ok('nobody is asked whether to keep it', await page.locator('#fuOwnSave').count() === 0);
     await page.click('#fuOwnGo'); await settle(page);
     const s = await store(page);
     ok('and lands in your foods under that barcode', s.mine[0] && s.mine[0].bc === '9309990000016' && s.mine[0].n === 'Crackers from the label');
@@ -871,12 +863,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* a scan takes a product listed anywhere; search (above) still does not */
     await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
     await page.fill('#fuScanIn', '0012345678905'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
-    ok('a scanned product sold only outside Australia and NZ still opens, figures and all', /Faraway crackers/.test(await txt(page, '#fuFoodName')) && await page.locator('#fuNone').count() === 0);
+    ok('a scanned product sold only outside Australia and NZ still opens, figures and all', /Faraway crackers/.test(await txt(page, '#fuFoodName')) && await page.locator('#fuOwn').count() === 0);
     await page.evaluate(() => fuCloseAll()); await settle(page);
     await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
     ok('Scan takes over from the Add sheet as one surface: the scanner, and no sheet left under it', await page.locator('#fuScan').count() === 1 && await page.locator('.fu-sheet, .fu-scrim').count() === 0);
     await page.fill('#fuScanIn', '9300000000002'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
-    ok('a barcode nobody has says so under a warning, with the way forward, and no toast narrates the lookup', await page.locator('#fuNone').count() === 1 && /We don.t have this one yet/.test(await txt(page, '#fuNone h3')) && await page.locator('#fuNone .fu-nmi svg').count() === 1 && !/Looking up/.test(await txt(page, '#fuToast')));
+    ok('a barcode nobody has says so over the boxes, and no toast narrates the lookup', await page.locator('#fuOwn').count() === 1 && /We don.t have this one yet/.test(await txt(page, '#fuOwnMiss')) && !/Looking up/.test(await txt(page, '#fuToast')));
     await page.evaluate(() => fuCloseAll()); await settle(page);
     {
       /* A SCAN BEFORE THE DATABASE HAS BEEN ALLOWED ASKS OVER THE SCANNER,
@@ -898,15 +890,15 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         if (answer === 'esc') await page.keyboard.press('Escape'); else if (hit) await page.click(answer);
         await page.waitForTimeout(1200);
         const L = await page.evaluate(() => { const r = window.__cs; window.__cs = null; return r; });
-        const end = await page.evaluate(() => ({ scan: !!document.querySelector('#fuScan'), sheets: [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join(), h3: (document.querySelector('#fuNone h3') || {}).textContent || '', food: (document.querySelector('#fuFoodName') || {}).textContent || '', own: !!document.querySelector('#fuNoneOwn'), off: S.off }));
+        const end = await page.evaluate(() => ({ scan: !!document.querySelector('#fuScan'), sheets: [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join(), h3: (document.querySelector('#fuOwnMiss') || {}).textContent || '', food: (document.querySelector('#fuFoodName') || {}).textContent || '', own: !!document.querySelector('#fuOwn'), off: S.off }));
         await page.evaluate(() => fuCloseAll()); await settle(page);
         const asked = L.filter((x) => /fuOffAsk/.test(x.sh));
         return { hit, asked: asked.length, askedBusy: asked.every((x) => x.sc !== 'live'), bare: L.filter((x) => x.bare).length, end, sent: offReq.length - n0 };
       };
       const cNo = await consentScan('#fuOffNo');
-      ok('a scan before the database is allowed asks over the scanner, and Not now ends the scan on Not looked up with Enter macros, asking nobody', cNo.hit && cNo.asked > 10 && cNo.askedBusy && !cNo.bare && !cNo.end.scan && cNo.end.sheets === 'fuNone' && cNo.end.h3 === 'Not looked up' && cNo.sent === 0 && cNo.end.off === false && cNo.end.own, cNo);
+      ok('a scan before the database is allowed asks over the scanner, and Not now ends the scan on Not looked up with Enter macros, asking nobody', cNo.hit && cNo.asked > 10 && cNo.askedBusy && !cNo.bare && !cNo.end.scan && cNo.end.sheets === 'fuOwn' && /^Not looked up/.test(cNo.end.h3) && cNo.sent === 0 && cNo.end.off === false && cNo.end.own, cNo);
       const cEsc = await consentScan('esc');
-      ok('Escape takes the question first, and is the same answer as Not now', cEsc.hit && !cEsc.end.scan && cEsc.end.sheets === 'fuNone' && cEsc.end.h3 === 'Not looked up' && cEsc.sent === 0 && !cEsc.bare, cEsc);
+      ok('Escape takes the question first, and is the same answer as Not now', cEsc.hit && !cEsc.end.scan && cEsc.end.sheets === 'fuOwn' && /^Not looked up/.test(cEsc.end.h3) && cEsc.sent === 0 && !cEsc.bare, cEsc);
       const cYes = await consentScan('#fuOffYes');
       ok('Allow over the scanner goes on with the lookup and opens the food, Today never showing', cYes.hit && cYes.askedBusy && !cYes.bare && !cYes.end.scan && cYes.end.sheets === 'fuFood' && /Natural yoghurt/.test(cYes.end.food) && cYes.sent === 1 && cYes.end.off === true, cYes);
     }
@@ -2128,9 +2120,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* a miss with the document camera there says so and waits: typing leads, the photo is the other way in */
     await page.evaluate(() => { window.__lc = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { readText: async () => ({ lines: [] }), scanLabel: async () => { window.__lc++; return { cancelled: true }; }, setSnapshot: async () => {}, caps: async () => ({ group: false }) } } }; fuGotCode('9300000444441', 'b', fuDay); });
     await page.waitForTimeout(900);
-    const ms = await page.evaluate(() => ({ none: !!document.getElementById('fuNone'), own: !!document.getElementById('fuOwn'), cam: window.__lc, h: (document.querySelector('#fuNone h3') || {}).textContent, lead: !!document.querySelector('#fuNoneOwn.is-log'), label: !!document.querySelector('#fuNoneLabel:not(.is-log)') }));
-    ok('in the app a scan that finds nothing says Fuel does not have it, Enter macros leading and no camera opened by itself', ms.none && !ms.own && ms.cam === 0 && /We don.t have this one yet/.test(ms.h || '') && ms.lead && ms.label, ms);
-    await page.evaluate(() => { const b = document.getElementById('fuNoneLabel'); if (b) b.click(); }); await page.waitForTimeout(700);
+    const ms = await page.evaluate(() => ({ own: !!document.getElementById('fuOwn'), cam: window.__lc, h: (document.querySelector('#fuOwnMiss') || {}).textContent, label: !!document.querySelector('#fuLabelGo') }));
+    ok('in the app a scan that finds nothing says Fuel does not have it over Enter macros, and no camera opens by itself', ms.own && ms.cam === 0 && /We don.t have this one yet/.test(ms.h || '') && ms.label, ms);
+    await page.evaluate(() => { const b = document.getElementById('fuLabelGo'); if (b) b.click(); }); await page.waitForTimeout(700);
     const ml = await page.evaluate(() => ({ own: !!document.getElementById('fuOwn'), cam: window.__lc }));
     ok('and the photo is one press from there', ml.own && ml.cam === 1, ml);
     await c.close();
@@ -2624,7 +2616,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.setInputFiles('#fuLabelIn', { name: 'label.png', mimeType: 'image/png', buffer: PNG });
     await page.waitForTimeout(120);
     const busy = await page.evaluate(() => ({ cls: document.getElementById('fuLabelGo').className, txt: document.getElementById('fuLabelGo').textContent }));
-    ok('it says it is reading while the phone reads', /is-busy/.test(busy.cls) && /Reading the label/.test(busy.txt), busy);
+    ok('it says it is reading while the phone reads', /is-busy/.test(busy.cls) && /Reading/.test(busy.txt), busy);
     await page.waitForTimeout(700);
     const r = await page.evaluate(() => ({ sent: !!(window.__sent && /^[A-Za-z0-9+/=]+$/.test(window.__sent.image) && window.__sent.image.length > 50),
       p: document.getElementById('fuOwnp').value, c: document.getElementById('fuOwnc').value, f: document.getElementById('fuOwnf').value, w: document.getElementById('fuOwnW').value,
@@ -2787,7 +2779,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* a barcode nobody has offers the label straight away */
     await page.evaluate(() => fuGotCode('9399999999992', 'b', null)); await page.waitForTimeout(450);
     if (await page.$('#fuOffYes')) { await page.click('#fuOffYes'); await page.waitForTimeout(700); }
-    ok('a barcode with no match offers to scan the nutrition label', (await page.$('#fuNoneLabel')) !== null, await page.evaluate(() => [...document.querySelectorAll('.fu-sheet')].map((s) => s.id + ':' + s.className + ':' + s.textContent.slice(0, 80))));
+    ok('a barcode with no match offers to scan the nutrition label', (await page.$('#fuOwn #fuLabelGo')) !== null, await page.evaluate(() => [...document.querySelectorAll('.fu-sheet')].map((s) => s.id + ':' + s.className + ':' + s.textContent.slice(0, 80))));
     await c.close();
   }
 
@@ -3560,10 +3552,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const { c, page } = await ctx({ v: 1, seen: true, off: true });
     const n0 = workerReq.length;
     await page.evaluate(() => fuGotCode('9311111111117', 'b', fuDay)); await page.waitForTimeout(1500);
-    const a = await page.evaluate(() => ({ none: !!document.getElementById('fuNone'), p: (document.querySelector('#fuNone p') || {}).textContent }));
-    ok('a product listed without its figures says which one it is', a.none && /Whey Isolate Vanilla is listed without its figures/.test(a.p || ''), a);
+    const a = await page.evaluate(() => ({ none: !!document.getElementById('fuOwn'), p: (document.querySelector('#fuOwnMiss') || {}).textContent }));
+    ok('a product listed without its figures says its figures are what is missing', a.none && /name but not its figures/.test(a.p || ''), a);
     ok('and FatSecret is asked before it counts as a miss', workerReq.slice(n0).some((u) => /fsbar\/9311111111117/.test(u)), workerReq.slice(n0));
-    await page.evaluate(() => { const b = document.getElementById('fuNoneOwn'); if (b) b.click(); }); await page.waitForTimeout(700);
     const b = await page.evaluate(() => window.fuOwnN ? { n: fuOwnN.value, br: fuOwnBr.value, w: fuOwnW.value, p: fuOwnp.value } : null);
     ok('Enter macros opens with the name, brand and serving it did have, only the figures left', b && b.n === 'Whey Isolate Vanilla' && b.br === 'Tubco' && b.w === '30' && b.p === '', b);
     await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(400);
@@ -3575,10 +3566,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const e1 = await page.evaluate(() => ({ up: !!document.getElementById('fuOwn'), t: (document.getElementById('fuToast') || {}).textContent }));
     ok('nothing typed is still refused', e1.up && /at least one/.test(e1.t || ''), e1);
     await page.fill('#fuOwnp', '0'); await page.waitForTimeout(100);
-    const e2 = await page.evaluate(() => fuOwnShareSaid.textContent);
+    const e2 = await page.evaluate(() => { const s = fuOwnShareSaid, r = { sw: fuOwnShare.getAttribute('aria-checked'), dis: fuOwnShare.disabled, said: s.getBoundingClientRect().height }; return r; });
     await page.click('#fuOwnGo'); await page.waitForTimeout(600);
     const e3 = await page.evaluate(() => ({ up: !!document.getElementById('fuOwn'), mine: S.mine.some((x) => x.bc === '9311111111148' && x.n === 'My creatine'), q: localStorage.getItem('fuel2.fq.v1') || '' }));
-    ok('a typed 0 adds the food, on this phone and nowhere else, and the sheet says so', !e3.up && e3.mine && !e3.q && /on this phone/.test(e2), { e2, e3 });
+    ok('a typed 0 adds the food, on this phone and nowhere else, and the switch is off to say so', !e3.up && e3.mine && !e3.q && e2.sw === 'false' && e2.dis && e2.said === 0, { e2, e3 });
     /* UPC-E against codes worked out by hand from the GS1 rules */
     const ue = await page.evaluate(() => ['04252614', '01234505', '01234531', '01234543', '01234558', '04252615', '96385074', '1234'].map(fuUpcE));
     ok('the short American code opens out to the long one, and a wrong check digit does not', ue.slice(0, 5).join() === '0042100005264,0012000003455,0012300000451,0012340000053,0012345000058' && ue.slice(5).every((x) => x === null), ue);
@@ -3655,6 +3646,75 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const thrown = errors.filter((e) => !/ERR_FAILED/.test(e));
     ok('nothing threw finding it', thrown.length === 0, thrown);
     await A.c.close(); await B.c.close();
+  }
+
+  /* ── NOT FOUND IS ONE PAGE: the line, the two photos, and a name that searches ── */
+  {
+    console.log('\n  a miss is one page');
+    kv.clear();
+    const { c, page } = await ctx({ v: 1, seen: true, off: true });
+    await page.evaluate(() => { window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { readText: async () => ({ lines: [] }), scanLabel: async () => ({ cancelled: true }), setSnapshot: async () => {}, caps: async () => ({ group: false }) } } }; });
+    const put = (code, n, br, p, c0, f, sv) => page.evaluate(async (a) => { await fetch(FR_URL + '/v1/food/' + a[0], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ n: a[1], br: a[2], per: { g: 100, p: a[3], c: a[4], f: a[5] }, sv: a[6] }) }); }, [code, n, br, p, c0, f, sv]);
+    const S30 = [{ n: '100 g', m: 1 }, { n: '1 serving \u00b7 30 g', m: 0.3 }, { n: 'Whole pack \u00b7 900 g', m: 9 }];
+    await put('9311111111209', 'Qux Whey Vanilla', 'Tubco', 80, 10, 5, S30); await put('9311111111216', 'Qux Whey Mint', 'Tubco', 80, 10, 5, S30);
+    await put('9311111111223', 'Qux Whey Lime', 'Tubco', 80, 10, 5, S30); await put('9311111111230', 'Qux Whey Cola', 'Tubco', 80, 10, 5, S30);
+    await put('9311111111247', 'Vim Shake', 'Tubco', 8, 4, 1, [{ n: '100 ml', m: 1 }, { n: '1 serving \u00b7 330 ml', m: 3.3 }]);
+    await page.evaluate(() => fuGotCode('9311111111254', 'b', fuDay)); await page.waitForTimeout(1200);
+    const box = () => page.evaluate(() => {
+      const R = (id) => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); return [r.top, r.height, r.width].map((x) => Math.round(x * 2) / 2).join(); };
+      const g = document.getElementById('fuOwnNG'), q = g && g.getBoundingClientRect(); let own = 0;
+      if (g) { const cx = q.left + q.width / 2, cy = q.top + q.height / 2, hit = (x, y) => { const t = document.elementFromPoint(x, y); return t === g || g.contains(t); }; let u = 0, d = 0; while (u < 40 && hit(cx, cy - u - 1)) u++; while (d < 40 && hit(cx, cy + d + 1)) d++; own = u + d + 1; }
+      const bd = document.querySelector('#fuOwn .fu-sh-bd') || document.getElementById('fuOwnBody');
+      const cut = [...document.querySelectorAll('.fu-lbl2 b, .fu-lbl2 small')].some((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth);
+      return { a: R('fuLabelGo'), b: R('fuFrontGo'), own, side: bd.scrollWidth - bd.clientWidth, cut, miss: (document.getElementById('fuOwnMiss') || {}).textContent };
+    });
+    const w1 = await box();
+    ok('the two photos are one row of two equal boxes, and the glass in the name box owns 44', w1.a && w1.a === w1.b && w1.own >= 43 && w1.side <= 0 && !w1.cut && /this one yet/.test(w1.miss), w1);
+    await page.setViewportSize({ width: 320, height: 568 }); await page.waitForTimeout(200);
+    const w2 = await box(); ok('and at 320 wide nothing runs off the side or is cut', w2.a === w2.b && w2.side <= 0 && !w2.cut, w2);
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(200);
+    /* what is sent is said the first time and never again */
+    const note = () => page.evaluate(() => { const e = document.getElementById('fuOwnShareSaid'); return { h: e ? e.getBoundingClientRect().height : 0, sw: fuOwnShare.getAttribute('aria-checked') }; });
+    const t1 = await note(); await page.evaluate(() => fuOwnShare.click()); const t2 = await note(); await page.evaluate(() => fuOwnShare.click());
+    ok('the first product says what goes to the database, and not while it is switched off', t1.h > 10 && t1.sw === 'true' && t2.h === 0 && t2.sw === 'false', { t1, t2 });
+    /* typing asks nobody; the glass does */
+    const n0 = workerReq.length, o0 = offReq.length;
+    await page.fill('#fuOwnN', 'qux whey'); await page.waitForTimeout(500);
+    const still = workerReq.length === n0 && offReq.length === o0;
+    await page.click('#fuOwnNG'); await page.waitForTimeout(1200);
+    const list = () => page.evaluate(() => { const l = document.getElementById('fuOwnNM'); return l ? { n: [...l.querySelectorAll('button b')].map((x) => x.textContent), t: l.textContent, busy: fuOwnNG.classList.contains('is-busy') } : null; });
+    const l1 = await list();
+    ok('the glass finds it by name, three at most, and typing alone asked nobody', still && l1 && l1.n.length === 3 && l1.n.every((x) => /^Qux Whey/.test(x)) && /24 P/.test(l1.t) && !l1.busy, { still, l1 });
+    await page.evaluate(() => { const b = document.querySelector('#fuOwnNM button'); if (b) b.click(); }); await page.waitForTimeout(200);
+    const f1 = await page.evaluate(() => ({ n: fuOwnN.value, br: fuOwnBr.value, p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, w: fuOwnW.value, e: +fuOwnE.value, left: !!document.getElementById('fuOwnNM') }));
+    ok('one press fills the lot by the label\'s own serving, and the list goes', /^Qux Whey/.test(f1.n) && f1.br === 'Tubco' && f1.p === '24' && f1.c === '3' && f1.f === '1.5' && f1.w === '30' && f1.e > 100 && !f1.left, f1);
+    await page.click('#fuOwnGo'); await page.waitForTimeout(700);
+    const m1 = await page.evaluate(() => ({ bc: (S.mine[0] || {}).bc, p: S.mine[0] && Math.round(S.mine[0].per.p), rec: (S.recent[0] || {}).bc }));
+    ok('and it is kept under the barcode you scanned, not the one it was found under', m1.bc === '9311111111254' && m1.p === 80 && m1.rec === m1.bc, m1);
+    await page.reload(); await page.waitForTimeout(500);
+    await page.evaluate(() => fuGotCode('9311111111261', 'b', fuDay)); await page.waitForTimeout(1200);
+    const t3 = await note(); ok('the next product has the switch and no words under it', t3.h === 0 && t3.sw === 'true', t3);
+    /* a drink fills as a drink */
+    await page.fill('#fuOwnN', 'vim shake'); await page.click('#fuOwnNG'); await page.waitForTimeout(1200);
+    await page.evaluate(() => { const b = document.querySelector('#fuOwnNM button'); if (b) b.click(); });
+    const dr = await page.evaluate(() => ({ w: fuOwnW.value, u: document.querySelector('#fuOwnW + .fu-sub').textContent, p: fuOwnp.value }));
+    ok('a drink found by name is measured in ml', dr.w === '330' && dr.u === 'ml' && dr.p === '26.4', dr);
+    await page.fill('#fuOwnN', 'qux whey vanilla'); await page.click('#fuOwnNG'); await page.waitForTimeout(1200);
+    const du = await list(); ok('one product under two barcodes is listed once', du && du.n.filter((x) => x === 'Qux Whey Vanilla').length === 1, du);
+    /* an answer to a name since changed is not shown */
+    await page.fill('#fuOwnN', 'qux whey'); await page.evaluate(() => { fuOwnNG.click(); fuOwnN.value = 'qux'; fuOwnN.dispatchEvent(new Event('input', { bubbles: true })); }); await page.waitForTimeout(1200);
+    /* the stand-in answers every search with its three foods, so here it has none */
+    await page.route(OFF + '/cgi/search.pl**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"products":[]}' }));
+    const st = await list(); await page.fill('#fuOwnN', 'zzz nothing zzz'); await page.click('#fuOwnNG'); await page.waitForTimeout(1200);
+    const no = await list();
+    ok('a name changed while it looked shows nothing, and nothing found says so', st === null && no && no.n.length === 0 && /Nothing found/.test(no.t), { st, no });
+    await page.evaluate(() => { window.fuOffSearch = () => Promise.reject(new Error('offline')); }); await page.click('#fuOwnNG'); await page.waitForTimeout(300);
+    const off = await list(); ok('and no signal says that instead', off && /Could not search/.test(off.t) && !off.busy, off);
+    await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(400);
+    await page.evaluate(() => fuOwnSheet('b', fuDay, '9311111111254', { fix: 'n', orig: S.mine[0], read: { p: 1, c: 1, f: 1 } })); await page.waitForTimeout(400);
+    ok('a fix is of the food it is, so its name box does not search', await page.locator('#fuOwnN').count() === 1 && await page.locator('#fuOwnNG').count() === 0);
+    ok('nothing threw on the way', errors.filter((e) => !/ERR_FAILED/.test(e)).length === 0, errors.slice());
+    await c.close();
   }
 
   await browser.close();

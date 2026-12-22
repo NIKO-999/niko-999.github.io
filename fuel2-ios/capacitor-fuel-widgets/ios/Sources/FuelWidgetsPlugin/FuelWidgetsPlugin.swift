@@ -229,6 +229,9 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
     private let torch = UIButton(type: .system)
     private let byHand = UIButton(type: .system)
     private var lit = false
+    /// Numbers read as print, and when each was first seen.
+    private var printed: [String: Date] = [:]
+    private var zoomTo: Double = 0
     private var call: CAPPluginCall?
     private let gone: () -> Void
 
@@ -237,14 +240,18 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         self.gone = gone
         // EAN-13 carries UPC-A as well, with a leading 0; EAN-8 for the small
         // packs, and UPC-E, the short American code on imported sachets and shots
+        // THE NUMBER UNDER THE BARS IS THE SAME NUMBER: round a tub or under
+        // shrink wrap the bars bend and glare while the digits still read, so
+        // text is looked for as well. Many items, since a pack is covered in
+        // words; and no highlighting, which would box every one of them
         scanner = DataScannerViewController(
-            recognizedDataTypes: [.barcode(symbologies: [.ean13, .ean8, .upce])],
+            recognizedDataTypes: [.barcode(symbologies: [.ean13, .ean8, .upce]), .text(languages: ["en-US"])],
             qualityLevel: .accurate,
-            recognizesMultipleItems: false,
-            isHighFrameRateTrackingEnabled: true,
+            recognizesMultipleItems: true,
+            isHighFrameRateTrackingEnabled: false,
             isPinchToZoomEnabled: true,
             isGuidanceEnabled: false,
-            isHighlightingEnabled: true)
+            isHighlightingEnabled: false)
         super.init()
         vc.modalPresentationStyle = .fullScreen
         // a fade rather than a slide up, so the page's own scan screen behind
@@ -415,12 +422,91 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         guide.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         scanner.overlayContainerView.addSubview(guide)
         try? scanner.startScanning()
+        zoomIn(10)
+        for t in [2.5, 4.5, 8.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + t) { [weak self] in self?.still() }
+        }
         if call?.getBool("hand") ?? false {
             DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
                 guard let self = self, self.call != nil else { return }
                 self.byHand.isHidden = false
             }
         }
+    }
+
+    /// HELD FURTHER BACK, IT IS IN FOCUS. A phone's main camera cannot focus
+    /// much nearer than a hand's width, and a small code filling the frame is
+    /// held nearer than that. So it opens closer in and you stand back. A
+    /// multiple of wherever the camera starts, since that is not the same
+    /// figure on every phone, and asked again until the camera is running:
+    /// before that its limits read as nought. Pinching still changes it.
+    private func zoomIn(_ tries: Int) {
+        guard #available(iOS 17.0, *), tries > 0 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+            guard let self = self, self.call != nil else { return }
+            let z = self.scanner.zoomFactor, top = self.scanner.maxZoomFactor
+            guard z > 0, top > z else { self.zoomIn(tries - 1); return }
+            // worked out once: the torch restarts the feed, perhaps already zoomed
+            if self.zoomTo <= 0 { self.zoomTo = min(z * 1.8, top) }
+            self.scanner.zoomFactor = self.zoomTo
+        }
+    }
+
+    /// NOTHING READ YET, SO IT TAKES A SHARP ONE BY ITSELF and looks through
+    /// that: the live picture is a video frame and a still is the whole
+    /// sensor. Nothing to press, and nothing to hold still for: scanning goes
+    /// on underneath and a move resets nothing. Three at most, because a
+    /// phone with its ringer on may click for each.
+    private func still() {
+        guard call != nil, !field.isFirstResponder, scanner.isScanning else { return }
+        Task { @MainActor [weak self] in
+            guard let s = self, let img = try? await s.scanner.capturePhoto(), s.call != nil, let cg = img.cgImage else { return }
+            let ori = CGImagePropertyOrientation(img.imageOrientation)
+            DispatchQueue.global(qos: .userInitiated).async {
+                let bars = VNDetectBarcodesRequest(), words = VNRecognizeTextRequest()
+                bars.symbologies = [.ean13, .ean8, .upce]
+                words.recognitionLevel = .accurate
+                words.usesLanguageCorrection = false
+                words.minimumTextHeight = 0.008
+                let eye = VNImageRequestHandler(cgImage: cg, orientation: ori, options: [:])
+                try? eye.perform([bars])
+                // the nearest to the middle, where two packs are in the picture
+                let far: (VNBarcodeObservation) -> CGFloat = { hypot($0.boundingBox.midX - 0.5, $0.boundingBox.midY - 0.5) }
+                for o in (bars.results ?? []).sorted(by: { far($0) < far($1) }) {
+                    if let code = FuelScanHost.code(o) {
+                        DispatchQueue.main.async { s.finish(["code": code]) }
+                        return
+                    }
+                }
+                try? eye.perform([words])
+                let lines = (words.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+                DispatchQueue.main.async { for l in lines { s.sawPrint(l) } }
+            }
+        }
+    }
+
+    /// A NUMBER READ OFF THE PRINT HAS NO BARS TO VOUCH FOR IT, so it is asked
+    /// three things: the shape of a product number and nothing else on its
+    /// line, a right check digit, and the same number again a moment later.
+    /// Twelve digits must be spaced the way a UPC prints them, because a
+    /// batch number is twelve digits too; eight are never taken, being a
+    /// date or a phone number as often as a code.
+    private func sawPrint(_ text: String) {
+        for line in text.components(separatedBy: .newlines) {
+            guard let c = FuelScanHost.printedCode(line) else { continue }
+            if let first = printed[c] {
+                if Date().timeIntervalSince(first) >= 0.4 { finish(["code": c]); return }
+            } else { printed[c] = Date() }
+        }
+    }
+
+    nonisolated private static func printedCode(_ line: String) -> String? {
+        let t = line.trimmingCharacters(in: CharacterSet(charactersIn: " >\u{203A}"))
+        guard !t.isEmpty, t.allSatisfy({ ("0"..."9").contains($0) || $0 == " " }) else { return nil }
+        let d = t.filter { $0 != " " }
+        if d.count == 13 { return checks(d) ? d : nil }
+        if d.count == 12, t.split(separator: " ").map({ $0.count }) == [1, 5, 5, 1] { return checks("0" + d) ? d : nil }
+        return nil
     }
 
     private func paintTorch() {
@@ -458,6 +544,7 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
                 guard let self = self, self.call != nil else { return }
                 try? self.scanner.startScanning()
+                self.zoomIn(10)
                 // the session starting again can put the light back out
                 if self.lit, let d2 = FuelScanHost.torchDevice(), d2.torchMode != .on, (try? d2.lockForConfiguration()) != nil {
                     d2.torchMode = .on
@@ -504,7 +591,7 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         }
     }
 
-    private static func checks(_ code: String) -> Bool {
+    nonisolated private static func checks(_ code: String) -> Bool {
         let n = code.compactMap { $0.wholeNumberValue }
         guard n.count == code.count, let last = n.last else { return false }
         var sum = 0
@@ -514,7 +601,7 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
 
     /// UPC-E is a UPC-A with its noughts squeezed out; its last digit says
     /// where they go back. The same working as fuUpcE in the page.
-    private static func upcE(_ s: String) -> String? {
+    nonisolated private static func upcE(_ s: String) -> String? {
         let c = Array(s)
         guard c.count == 8, c[0] == "0" || c[0] == "1", let l = c[6].wholeNumberValue else { return nil }
         let d: [String] = c[1...5].map { String($0) }
@@ -530,29 +617,56 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         return checks(full) ? full : nil
     }
 
-    private func take(_ items: [RecognizedItem]) {
-        for item in items {
-            if case .barcode(let b) = item, let v = b.payloadStringValue {
-                let digits = v.filter { $0.isNumber }
-                if b.observation.symbology == .upce, digits.count == 8 {
-                    if let full = FuelScanHost.upcE(digits) { finish(["code": full]); return }
-                    continue
-                }
-                if [8, 12, 13].contains(digits.count) { finish(["code": digits]); return }
-            }
-        }
+    /// The number a barcode carries, UPC-E opened out, or nil.
+    nonisolated private static func code(_ o: VNBarcodeObservation) -> String? {
+        let digits = (o.payloadStringValue ?? "").filter { $0.isNumber }
+        if o.symbology == .upce, digits.count == 8 { return upcE(digits) }
+        return [8, 12, 13].contains(digits.count) ? digits : nil
     }
 
-    func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) { take(addedItems) }
+    private func take(_ items: [RecognizedItem]) {
+        // on a shelf of tubs the one in the middle is the one meant
+        let mid = CGPoint(x: scanner.view.bounds.midX, y: scanner.view.bounds.midY)
+        var best: (String, CGFloat)?
+        for item in items {
+            switch item {
+            case .barcode(let b):
+                guard let c = FuelScanHost.code(b.observation) else { continue }
+                let q = b.bounds, away = hypot((q.topLeft.x + q.bottomRight.x) / 2 - mid.x, (q.topLeft.y + q.bottomRight.y) / 2 - mid.y)
+                if best == nil || away < best!.1 { best = (c, away) }
+            default: break
+            }
+        }
+        if let b = best { finish(["code": b.0]); return }
+        for item in items { if case .text(let t) = item { sawPrint(t.transcript) } }
+    }
+
+    func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) { take(allItems) }
     // a code first seen before it could be read is not added again when it can
     // be, only updated, and was never taken
-    func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) { take(updatedItems) }
+    func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) { take(allItems) }
     func dataScanner(_ dataScanner: DataScannerViewController, didTapOn item: RecognizedItem) { take([item]) }
     func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
         if let c = call { call = nil; vc.dismiss(animated: true) { c.reject("unavailable"); self.gone() } }
     }
 }
 #endif
+
+private extension CGImagePropertyOrientation {
+    init(_ o: UIImage.Orientation) {
+        switch o {
+        case .up: self = .up
+        case .down: self = .down
+        case .left: self = .left
+        case .right: self = .right
+        case .upMirrored: self = .upMirrored
+        case .downMirrored: self = .downMirrored
+        case .leftMirrored: self = .leftMirrored
+        case .rightMirrored: self = .rightMirrored
+        @unknown default: self = .up
+        }
+    }
+}
 
 #if canImport(VisionKit)
 final class FuelLabelHost: NSObject, VNDocumentCameraViewControllerDelegate {
