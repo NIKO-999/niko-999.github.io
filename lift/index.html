@@ -4372,8 +4372,8 @@ function lfLoadAct() {
     return a;
   } catch (e) { return null; }
 }
-/* A FORGOTTEN WORKOUT FINISHES ITSELF. Nothing ticked for twenty minutes and the workout is finished, ended at the time of the last set, not at the moment it was found: someone who walked out of the gym at four and opens the app at nine has a workout that ended at four. Ten minutes in, a notice asks if it was forgotten and says when it will finish. It needs at least one set ticked: a workout with nothing in it is not forgotten, it is not started (the warm-up and the stretching come first), so it is left alone and never thrown away. A page that is closed runs nothing, so the finish happens the next time the app is open; the notice is a local one, scheduled with the phone. Off in Settings. */
-var LF_IDLE_WARN = 10 * 60000, LF_IDLE_END = 20 * 60000, lfIdleSig = '';
+/* A FORGOTTEN WORKOUT FINISHES ITSELF. Nothing ticked for an hour and the workout is finished, ended at the time of the last set, not at the moment it was found: someone who walked out of the gym at four and opens the app at nine has a workout that ended at four. Fifty minutes in, a notice asks if it was forgotten and says when it will finish. It was twenty minutes and went to an hour on request: a long rest between heavy sets, or a gym chat, is not a forgotten workout. It needs at least one set ticked: a workout with nothing in it is not forgotten, it is not started (the warm-up and the stretching come first), so it is left alone and never thrown away. A page that is closed runs nothing, so the finish happens the next time the app is open; the notice is a local one, scheduled with the phone. Off in Settings. */
+var LF_IDLE_WARN = 50 * 60000, LF_IDLE_END = 60 * 60000, lfIdleSig = '';
 function lfOkCount() {
   var n = 0; if (!act) return 0;
   act.x.forEach(function (e) {
@@ -4391,7 +4391,7 @@ function lfIdleSync() {
   try {
     var pr;
     if (!sig || +sig + LF_IDLE_WARN <= Date.now()) { if (LF_WGT.idleClear) pr = LF_WGT.idleClear({}); }
-    else if (LF_WGT.idleSet) pr = LF_WGT.idleSet({ at: +sig + LF_IDLE_WARN, title: 'Forgotten your workout?', body: 'No set ticked for 10 minutes. Tap to keep going, or it finishes itself in 10 more, ending at ' + lfClockAt(+sig) + ', your last set.' });
+    else if (LF_WGT.idleSet) pr = LF_WGT.idleSet({ at: +sig + LF_IDLE_WARN, title: 'Forgotten your workout?', body: 'No set ticked for ' + LF_IDLE_WARN / 60000 + ' minutes. Tap to keep going, or it finishes itself in ' + (LF_IDLE_END - LF_IDLE_WARN) / 60000 + ' more, ending at ' + lfClockAt(+sig) + ', your last set.' });
     if (pr && pr.catch) pr.catch(function () {});
   } catch (e) {}
 }
@@ -12190,7 +12190,7 @@ function frLivePush(force) {
 function frLiveQueue(now) { if (!FRS.on) return; clearTimeout(frLvT); frLvT = setTimeout(frLivePush, now ? 0 : 120); }
 /* TRAINING NOW MEANS THE WORKOUT IS STILL OPEN. A locked phone cannot beat (the page is suspended between sets), so a short expiry made a friend who was still training read as finished a few minutes after they put the phone down. The expiry is now the length of a long session from when it started, and finishing or discarding the workout ends it at once; a phone that never says so is believed for four hours at most. */
 var FR_LIVE_MS = 4 * 3600e3;
-/* AND IT ENDS WHEN THE WORKOUT WOULD HAVE ENDED ITSELF. A forgotten workout finishes 20 minutes after the last set, but only on that phone and only once the app is opened again, so a friend who walked away from it read as training for hours. With a set ticked and the self-finish on, the expiry is that same moment: the last set plus 20 minutes. Every tick moves it on, so a long rest is never cut short. Before the first set, and with the self-finish off, the long expiry stands. */
+/* AND IT ENDS WHEN THE WORKOUT WOULD HAVE ENDED ITSELF. A forgotten workout finishes an hour after the last set, but only on that phone and only once the app is opened again, so a friend who walked away from it read as training for hours. With a set ticked and the self-finish on, the expiry is that same moment: the last set plus an hour. Every tick moves it on, so a long rest is never cut short. Before the first set, and with the self-finish off, the long expiry stands. */
 function frLiveUntil() {
   if (!act) return 0;
   var end = S.af !== false && lfOkCount() > 0 ? lfLastTick() + LF_IDLE_END : act.s + FR_LIVE_MS;
