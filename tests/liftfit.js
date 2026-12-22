@@ -269,6 +269,99 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const c0 = await aim({}), c1 = await aim({ w3: ['weak'] });
     ok('for everyone, a lighter session you said felt weak is stepped over, and one you said nothing about counts', c0 < 55 && c1 >= 65, [c0, c1]);
   }
+  /* ── AN EASIER WEEK: offered after three sessions in a row that felt weak or fatigued, never taken for you; same exercises, about a tenth off, one set fewer, for seven days, and the week leaves no trace on what comes after it ── */
+  {
+    const NM = { squat: 'Barbell squat', rdl: 'Romanian deadlift', pullup: 'Pull-ups' };
+    const mk = (d, i, w, r) => ({ id: 'w' + i, d, n: 'Legs', s: Date.parse(d + 'T10:00:00'), e: Date.parse(d + 'T11:00:00'), x: Object.keys(NM).map((id) => ({ id, n: NM[id], sets: [1, 2, 3].map(() => ({ w: id === 'pullup' ? 0 : w, r: r || 8 })) })) });
+    const WO = [mk('2026-12-01', 0, 60), mk('2026-12-08', 1, 60), mk('2026-12-15', 2, 62.5), mk('2026-12-19', 3, 62.5)], FT = { w1: ['weak'], w2: ['fast', 'hard'], w3: ['weak'] };
+    const openEz = async (seed, now) => {
+      const c = await browser.newContext(PHONE); await c.addInitScript(freeze((now || '2026-12-22') + 'T09:00:00'));
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, sex: 'm', wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo: WO, ft: FT }, seed || {})))}); } catch (e) {}`);
+      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e)));
+      await pg.route(/\/lift\/(index\.html)?$/, (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ez={S:S,lfStart:lfStart,lfAim:lfAim,lfStalled:lfStalled,act:function(){return act},lfRender:lfRender};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(900); return { c, pg };
+    };
+    const has = async (seed, now) => { const q = await openEz(seed, now), r = await q.pg.evaluate(() => !!document.querySelector('#lfEzCard')); await q.c.close(); return r; };
+    const off = await Promise.all([has(), has({ ft: { w1: ['weak'], w2: ['hard'], w3: ['weak'] } }), has({ ft: { w2: ['weak'], w3: ['fast'] } }), has({}, '2027-01-20'), has({ ezn: 'w3' }), has({ ez: ['2026-12-20'] })]);
+    ok('three weak or fatigued sessions in a row offer it on Home; a hard one between, only two, an old run, one turned down and one already going do not', off.join() === 'true,false,false,false,false,false', off);
+    const RT = { id: 'r1', n: 'Legs', ex: ['squat', 'rdl', 'pullup'], tg: { squat: [3, 6, 10], rdl: [3, 6, 10] } }; /* pull-ups have no plan, so their count comes from last time */
+    const go = (pg) => pg.evaluate((rt) => { window.__ez.lfStart(rt); const a = window.__ez.act(); return a.x.map((e) => { const m = window.__ez.lfAim(e); return [e.id, e.sets.length, m.sets.map((q) => q.w).join('/'), m.note].join('|'); }); }, RT);
+    const plain = await openEz({ ft: {} }), n0 = await go(plain.pg); await plain.c.close();
+    const a = await openEz(), p = a.pg; await p.click('#lfEzCard'); await p.waitForTimeout(400);
+    const cd = await p.evaluate(() => { const r = document.querySelector('.lf-gq-c').getBoundingClientRect(); return { h: Math.round(r.height), t: [...document.querySelectorAll('#lfEzAsk .lf-su-r')].map((x) => x.querySelector('b').textContent + ' ' + x.querySelector('em').textContent).join(), b: [...document.querySelectorAll('#lfEzAsk button')].every((x) => x.getBoundingClientRect().height >= 43.9), ez: window.__ez.S.ez }; });
+    ok('it opens on a card the size of the others, says exactly what changes, and nothing has started yet', cd.h === 502 && cd.t === 'Your exercises Same,Weights 10% lighter,Sets 1 fewer each,Lasts 7 days' && cd.b && !cd.ez, cd);
+    await p.click('#lfEzAsk .lf-su-go'); await p.waitForTimeout(400); const s1 = await p.evaluate(() => ({ ez: JSON.parse(localStorage.getItem('lift.v1')).ez, card: !!document.querySelector('#lfEzCard') })), n1 = await go(p); await p.waitForTimeout(700);
+    ok('started, a workout has the same exercises, one set fewer each and a weight about a tenth lighter, with body weight left alone', s1.ez.join() === '2026-12-22' && !s1.card && n1.map((x) => x.split('|')[0]).join() === n0.map((x) => x.split('|')[0]).join() && n1.every((x, i) => +x.split('|')[1] === +n0[i].split('|')[1] - 1) && /^squat\|2\|57\.5\/.*Easy 57\.5 × 8/.test(n1[0]) && /Easy BW × 8/.test(n1[2]), { n0, n1 });
+    const ln = await p.evaluate(() => ({ t: [...document.querySelectorAll('.lf-session .lf-cy-top')].map((x) => x.textContent).join(), }));
+    ok('and one line at its top says how long is left', ln.t === 'Easier week · 7 days left', ln);
+    /* one off turned down is gone until three more */
+    const no = await openEz(); await no.pg.click('#lfEzCard'); await no.pg.waitForTimeout(400); await no.pg.click('#lfEzAsk .lf-su-no'); await no.pg.waitForTimeout(400);
+    const nn = await no.pg.evaluate(() => ({ c: !!document.querySelector('#lfEzCard'), s: JSON.parse(localStorage.getItem('lift.v1')) })); await no.c.close();
+    ok('Not now puts it away, and starts nothing', !nn.c && nn.s.ezn === 'w3' && !nn.s.ez, [nn.s.ezn, nn.s.ez]); await a.c.close();
+    /* after it: the light sessions are stepped over */
+    const LW = [WO[2], WO[3], mk('2026-12-23', 8, 55), mk('2026-12-26', 9, 55)], af = async (seed, now) => { const q = await openEz(Object.assign({ wo: LW, ft: {} }, seed), now), r = await q.pg.evaluate(() => { const m = window.__ez.lfAim({ id: 'squat', sets: [{}, {}, {}], tg: [3, 6, 10] }); return [m.sets[0].w, m.note].join('|'); }); await q.c.close(); return r; };
+    const [d6, d7, un, cut] = await Promise.all([af({ ez: ['2026-12-22'] }, '2026-12-28'), af({ ez: ['2026-12-22'] }, '2026-12-29'), af({}, '2026-12-29'), af({ ez: ['2026-12-22:2'] }, '2026-12-29')]);
+    ok('it ends after seven days and the coach goes on from the weight before it, where the same light week without it would have become the new normal', /^57\.5\|Easy/.test(d6) && /^62\.5\|/.test(d7) && /^55\|/.test(un), { d6, d7, un });
+    const cnt = await openEz({ wo: LW.map((w, i) => i < 2 ? w : Object.assign({}, w, { x: w.x.map((e) => Object.assign({}, e, { sets: e.sets.slice(0, 2) })) })), ft: {}, ez: ['2026-12-22'] }, '2026-12-28'), c6 = await go(cnt.pg); await cnt.c.close();
+    ok('a third workout in the week is no lighter and no shorter than the first', c6.map((x) => x.split('|')[1]).join() === '2,2,2' && /Easy 57\.5 × 8/.test(c6[0]), c6);
+    ok('ended early, only the days it had are stepped over', /^55\|/.test(cut), cut);
+    const bad = await openEz({ ez: ['nope', 7, '2026-12-20'], ft: {} }), bz = await bad.pg.evaluate(() => window.__ez.S.ez); await bad.c.close();
+    ok('a damaged entry costs itself', bz.join() === '2026-12-20', bz);
+  }
+  /* ── A REMINDER BEFORE A PERIOD, AND THE CYCLE THAT JUST CLOSED: the reminder is off until turned on, private until told otherwise, booked with the phone and only offered where there is one; the recap comes once, in the first days of a new cycle ── */
+  {
+    const D = (a, n) => { const o = {}, t0 = Date.parse(a + 'T00:00:00Z'); for (let i = 0; i < n; i++) o[new Date(t0 + i * 864e5).toISOString().slice(0, 10)] = 2; return o; };
+    const plug = (ok1) => `window.__rm = []; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({}, { get: (t, k) => k === 'then' ? undefined : (q) => { if (k === 'remindSet') window.__rm.push(q); return Promise.resolve(k === 'remindSet' ? { ok: ${ok1} } : k === 'caps' ? { health: false, group: false, version: '9.9' } : {}); } }) } };`;
+    const CY = { on: 1, pl: 5, cl: 28, d: Object.assign({}, D('2026-10-05', 5), D('2026-11-02', 5), D('2026-11-30', 5)), sx: {} };
+    const openRm = async (cy, init, now) => {
+      const c = await browser.newContext(PHONE); await c.addInitScript(freeze((now || '2026-12-22') + 'T09:00:00')); if (init) await c.addInitScript(init);
+      const wo = ['2026-12-01', '2026-12-08'].map((d, i) => ({ id: 'w' + i, d, n: 'Legs', s: Date.parse(d + 'T10:00:00'), e: Date.parse(d + 'T11:00:00'), x: [{ id: 'squat', n: 'Barbell squat', sets: [{ w: 60, r: 8 }] }] }));
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, sex: 'f', wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo, cy: cy || CY }))}); } catch (e) {}`);
+      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e))); await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(900); return { c, pg };
+    };
+    const sheet = async (pg) => { await pg.click('button[data-v="you"]'); await pg.waitForTimeout(500); await pg.evaluate(() => document.querySelector('#lfRowCycle').click()); await pg.waitForTimeout(700); };
+    const last = (pg) => pg.evaluate(() => window.__rm[window.__rm.length - 1]), tap = async (pg, id) => { await pg.evaluate((q) => document.querySelector(q).click(), id); await pg.waitForTimeout(400); };
+    const web = await openRm(); await sheet(web.pg); const w0 = await web.pg.evaluate(() => [!!document.querySelector('#lfCyIr'), !!document.querySelector('#lfCyRm')].join()); await web.c.close();
+    ok('the website, which cannot keep a reminder, does not offer one', w0 === 'true,false', w0);
+    const a = await openRm(null, plug('true')), p = a.pg; await sheet(p);
+    const r0 = await last(p), v0 = await p.evaluate(() => { const t = document.querySelector('#lfCyRm'); return [t.getAttribute('aria-checked'), !!document.querySelector('#lfCyRn'), Math.round(t.closest('.lf-cy-row').getBoundingClientRect().height)].join(); });
+    ok('in the app it is off until turned on, and nothing is booked', v0 === 'false,false,44' && r0.items.length === 0, { v0, r0 });
+    await tap(p, '#lfCyRm'); const r1 = await last(p), at = r1.items.map((q) => new Date(q.at)).map((q) => q.getFullYear() + '-' + (q.getMonth() + 1) + '-' + q.getDate() + ' ' + q.getHours());
+    ok('turned on, it books nine in the morning two days before the next two, asks the phone, and says nothing about a period', r1.ask === true && at.join() === '2026-12-26 9,2027-1-23 9' && r1.items.every((q) => q.title === 'Lift' && q.body === 'You have a reminder.'), { r1, at });
+    await tap(p, '#lfCyRn'); const r2 = await last(p); await tap(p, '#lfCyRm'); const r3 = await last(p); await a.c.close();
+    ok('the open wording is a choice and names the day, and off takes them all back', r2.items[0].body === 'Your period may start on Monday.' && r2.ask === false && r3.items.length === 0, { r2, r3 });
+    const ir = await openRm(Object.assign({}, CY, { ir: 1, rm: 1, rn: 1 }), plug('true'), '2026-12-12'), r4 = await last(ir.pg); await ir.c.close();
+    ok('irregular cycles get one, that says might and names no day', r4.items.length === 1 && r4.items[0].body === 'Your period might start this week.', r4);
+    const no = await openRm(null, plug('false')); await sheet(no.pg); await tap(no.pg, '#lfCyRm'); const v5 = await no.pg.evaluate(() => [document.querySelector('#lfCyRm').getAttribute('aria-checked'), document.querySelector('.lf-toast').textContent].join('|')); await no.c.close();
+    ok('with notifications refused the switch goes back off and says why', /^false\|Allow notifications/.test(v5), v5);
+    /* the recap */
+    const C2 = Object.assign({}, CY, { d: Object.assign({}, CY.d, D('2026-12-28', 1)) }), RC = 'window.__lfRecap = 1;';
+    const q = await openRm(C2, RC, '2026-12-28'); await q.pg.waitForSelector('#lfCyRecap', { timeout: 6000 }).catch(() => {}); await q.pg.waitForTimeout(700);
+    const c1 = await q.pg.evaluate(() => { const m = document.querySelector('#lfCyRecap'); return m && { h: Math.round(m.querySelector('.lf-gq-c').getBoundingClientRect().height), t: [...m.querySelectorAll('h2, p, .lf-mid-b, .lf-su-r')].map((x) => x.textContent).join('/') }; });
+    ok('a new period brings one card, the size of the others, on the cycle that closed', !!c1 && c1.h === 502 && c1.t === 'Your last cycle/30 Nov – 27 Dec/28daysSame as usual for you/Period5 days/Workouts2', c1);
+    if (c1) await q.pg.click('#lfCyRecap .lf-su-go'); await q.pg.waitForTimeout(1200); const c2 = await q.pg.evaluate(() => (document.querySelector('#lfCyOne') || document.body).textContent.slice(0, 40)); await q.pg.evaluate(() => document.querySelector('button[data-v="home"]').click()); await q.pg.waitForTimeout(1700); const c3 = await q.pg.evaluate(() => [!!document.querySelector('#lfCyRecap'), JSON.parse(localStorage.getItem('lift.v1')).cy.rc > 0].join()); await q.c.close();
+    ok('See it all opens that cycle, and the card never comes twice', /Period5 days/.test(c2) && c3 === 'false,true', { c2, c3 });
+    const lt = await openRm(C2, RC, '2027-01-02'), f1 = await openRm(Object.assign({}, CY, { d: D('2026-12-21', 2) }), RC); await lt.pg.waitForTimeout(600); const c4 = [await lt.pg.evaluate(() => !!document.querySelector('#lfCyRecap')), await f1.pg.evaluate(() => !!document.querySelector('#lfCyRecap'))]; await lt.c.close(); await f1.c.close();
+    ok('later than three days in, or with no finished cycle, there is none', c4.join() === 'false,false', c4);
+  }
+  /* ── THE LIGHT FACE IS WHITE AND ITS ACCENT TYPE READS: a sheet is solid, and the accent as words clears 4.5 to 1 on it for the cream ── */
+  {
+    const LT = async (acc) => {
+      const c = await browser.newContext(Object.assign({}, PHONE, { colorScheme: 'light' })); await c.addInitScript(freeze('2026-12-22T09:00:00'));
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { localStorage.setItem('lift.mode.v1', 'light'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, sex: 'm', wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo: [{ id: 'a', d: '2026-12-15', n: 'Legs', s: 1, e: 2, x: [{ id: 'squat', n: 'Squat', sets: [{ w: 60, r: 8 }] }] }] })); } catch (e) {}`);
+      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' })); const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e)));
+      await pg.route(/\/lift\/(index\.html)?$/, (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(900);
+      const out = await pg.evaluate((hs) => { const lum = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, i = document.createElement('i'); i.className = 'lf-orig-h'; document.body.appendChild(i); const read = () => +(1.05 / (lum(getComputedStyle(i).color) + .05)).toFixed(2); const o = [read()]; i.parentNode.removeChild(i); return o; });
+      await pg.click('#lfPick, button[data-v="lib"]').catch(() => {}); await pg.evaluate(() => { const b = [...document.querySelectorAll('button')].filter((x) => x.offsetParent && /^Edit targets$/.test(x.textContent.trim()))[0]; if (b) b.click(); }); await pg.waitForTimeout(700);
+      const sh = await pg.evaluate(() => [...document.querySelectorAll('.lf-sheet')].map((x) => getComputedStyle(x).backgroundColor + ' ' + (getComputedStyle(x).backdropFilter || 'none'))); await c.close(); return { out, sh };
+    };
+    const l = await LT();
+    ok('a sheet on the light page is solid white', l.sh.length > 0 && l.sh.every((x) => x === 'rgb(255, 255, 255) none'), l.sh);
+    ok('the cream reads as words on it', l.out[0] >= 4.5, l.out);
+  }
   /* ── A DAY ON THE CALENDAR TAKES A FREEZE: pressing an untrained day the freeze sheet would offer shows Use a freeze with how many are ready; a trained day, a day too far back and a day with none ready do not ── */
   {
     const wo = ['2026-11-03', '2026-11-05', '2026-11-07', '2026-12-08', '2026-12-16'].map((d, i) => ({ id: 'w' + i, d, n: 'Push', x: [{ id: 'bench', sets: [{ w: 60, r: 8 }] }], s: 0, e: 0 }));

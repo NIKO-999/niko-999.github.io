@@ -48,6 +48,8 @@
   --on-log: #111114;
   /* the accent as WORDS: the same cream, until a white page needs it a shade deeper */
   --today-ink: #e1d4c2;
+  /* the accent as TYPE and thin marks: itself on a dark page, its deep shade on a light one, where the pale one cannot be read */
+  --log-i: var(--log);
   --good: #e1d4c2;
   /* Red is kept for one thing: something going away or going wrong. */
   --bad: #ff453a;
@@ -116,6 +118,7 @@
   --card-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
   --done-bg: color-mix(in srgb, #b5a084 22%, transparent);
   --good: #6e5b45;
+  --log-i: var(--good);
   color-scheme: light;}
 
 /* An app puts a view away with the hidden attribute, and any author
@@ -171,7 +174,7 @@ svg { display: block; }
 .lf-zn-d button[aria-pressed="true"] i { background: var(--ink); color: var(--bg); }
 .lf-zn-d .is-off i { background: none; box-shadow: inset 0 0 0 1.5px var(--dash); color: var(--dim); }
 .lf-zn-bs { display: flex; justify-content: space-between; align-items: center; margin: 8px 2px 10px; font-size: 14px; }
-.lf-zn-bs button { background: none; border: 0; color: var(--log); font-weight: 700; padding: 8px 0 8px 12px; }
+.lf-zn-bs button { background: none; border: 0; color: var(--log-i); font-weight: 700; padding: 8px 0 8px 12px; }
 .lf-zn-lg { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: 12px; margin: 0 0 4px; }
 .lf-zn-lg i { display: inline-block; width: 22px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--log) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--log) 36%, transparent); }
 .lf-vsum { margin: 10px 0 8px; display: grid; gap: 8px; } .lf-vsum > p { font-size: 13px; color: var(--dim); } .lf-vn { display: grid; gap: 4px; } .lf-vn:empty { display: none; } .lf-vn { position: relative; z-index: 2; } .lf-vnt { display: block; margin: -3px 0 -3px; padding: 6px 0; min-height: 0; background: none; border: 0; text-align: left; font: inherit; font-size: 8px; line-height: 1.25; font-weight: 600; } .lf-vnt.is-red { color: #ff6b6b; } .lf-vnt.is-orange { color: #fb923c; } .lf-vnt.is-yellow { color: #f5b942; } .lf-vnt.is-green { color: #4ade80; } .lf-vnd { margin: 3px 0 0; font-size: 8px; line-height: 1.3; color: var(--dim); }
@@ -184,7 +187,7 @@ svg { display: block; }
 .lf-zr-l { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; font-size: 15px; }
 .lf-zr-l b { font-weight: 800; font-size: 16px; }
 .lf-zr-l em { font-style: normal; color: var(--dim); font-size: 12px; font-weight: 500; }
-.lf-zr.is-ed .lf-zr-l b { color: var(--log); }
+.lf-zr.is-ed .lf-zr-l b { color: var(--log-i); }
 .lf-zt { position: relative; height: 24px; }
 .lf-zt i { position: absolute; display: block; }
 .lf-zt .rl { left: 0; right: 0; top: 10px; height: 4px; border-radius: 3px; background: var(--tick-off); box-shadow: inset 0 0 0 1px var(--dash); }
@@ -249,11 +252,11 @@ svg { display: block; }
 #lfSk { margin: 0 0 8px; padding: 2px 4px 10px; border-bottom: 1px solid var(--dash); }
 .lf-sf-wks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; }
 .lf-sf-w { min-height: 64px; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
-.lf-sf-w i { grid-row: 1 / 3; display: grid; place-items: center; color: var(--log); } .lf-sf-w i .lf-fzi { width: 18px; height: 18px; }
+.lf-sf-w i { grid-row: 1 / 3; display: grid; place-items: center; color: var(--log-i); } .lf-sf-w i .lf-fzi { width: 18px; height: 18px; }
 .lf-sf-w b { font-size: 15px; } .lf-sf-w span { font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lf-sf-w:disabled { opacity: .4; }
 .lf-sf-w.is-fz { opacity: 1; background: color-mix(in srgb, var(--log) 18%, transparent); box-shadow: inset 0 0 0 1.5px var(--log); }
-.lf-sf-hw svg, .lf-sf-c svg { width: 22px; height: 22px; fill: none; stroke: var(--log); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lf-sf-hw svg, .lf-sf-c svg { width: 22px; height: 22px; fill: none; stroke: var(--log-i); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .lf-sf-body > p { margin: 0 0 10px; font-size: 13px; color: var(--dim); }
 .lf-sf-hw { display: grid; gap: 12px; margin-top: 6px; }
 .lf-sf-hw > div { display: flex; gap: 12px; }
@@ -279,7 +282,7 @@ svg { display: block; }
 .pl-card { position: relative; display: flex; flex-direction: column; flex: 0 0 100%; height: min(calc(100dvh - 250px), 640px); border-radius: 26px; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; background: #111; box-shadow: inset 0 0 0 1px var(--edge); }
 .pl-art { position: relative; flex: 1 1 auto; min-height: 150px; } .pl-art::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: linear-gradient(180deg, transparent, #0a0a0c); } .pl-art svg { display: block; width: 100%; height: 100%; }
 .pl-fit { position: absolute; top: 14px; left: 14px; padding: 7px 12px; border-radius: 99px; background: rgba(10, 10, 12, .72); color: #fff; font-size: 12px; font-weight: 800; }
-.pl-fit b { color: var(--log); margin-left: 4px; }
+.pl-fit b { color: var(--log-i); margin-left: 4px; }
 .pl-tx { position: relative; flex: none; padding: 0 18px 16px; background: #0a0a0c; color: #fff; }
 .pl-tx h3 { font-size: 19px; line-height: 1.15; letter-spacing: -.01em; }
 .pl-tx p { margin: 6px 0 10px; font-size: 13px; line-height: 1.4; font-weight: 500; color: rgba(255, 255, 255, .78); }
@@ -550,28 +553,28 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-vr.is-met i b { background: var(--good); }
 .lf-vr em { font-style: normal; text-align: right; color: var(--dim); }
 .lf-tg { font-size: 12px; color: var(--dim); margin: -6px 0 2px; }
-.lf-rcm { grid-column: 1 / -1; display: block; margin: 2px 0 6px; font-size: 9.5px; font-weight: 700; color: var(--log); line-height: 1.5; }
+.lf-rcm { grid-column: 1 / -1; display: block; margin: 2px 0 6px; font-size: 9.5px; font-weight: 700; color: var(--log-i); line-height: 1.5; }
 .lf-rcm > * { display: inline-block; vertical-align: middle; }
 .lf-rcm b { font-size: 9.5px; font-weight: 700; letter-spacing: .06em; margin-right: 7px; }
 .lf-rcm .lf-aim-s { margin-right: 4px; }
 .lf-ex.is-2l .lf-tg { margin-top: 3px; }
 .lf-rcm-b { position: relative; background: none; border: 0; padding: 0; margin-right: 9px; font: inherit; font-size: 9.5px; font-weight: 700; color: var(--dim); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .lf-rcm > .lf-rcm-b { display: inline-block; margin: 0; }
-.lf-rcm.is-sw > .lf-rcm-b { display: inline-block; margin: 0; color: var(--log); }
+.lf-rcm.is-sw > .lf-rcm-b { display: inline-block; margin: 0; color: var(--log-i); }
 .lf-sp-pk { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
 .lf-sp-ab { appearance: none; border: 1px solid var(--line, rgba(255,255,255,.18)); background: var(--card2, transparent); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; min-height: 32px; padding: 0 11px; border-radius: 999px; cursor: pointer; }
-.lf-sp-ab.is-new { border-style: dashed; color: var(--log); }
+.lf-sp-ab.is-new { border-style: dashed; color: var(--log-i); }
 .lf-sp-c { flex: 1; min-width: 0; }
 .lf-sp-c .lf-li-t b { white-space: normal; overflow: visible; text-overflow: clip; display: block; }
 .lf-sp-c .lf-li-t { display: block; width: 100%; }
-.lf-sp-mk { display: block; background: none; border: 0; padding: 0; margin-top: -2px; min-height: 30px; text-align: left; font: inherit; font-size: 11px; font-weight: 700; color: var(--log); white-space: nowrap; cursor: pointer; }
+.lf-sp-mk { display: block; background: none; border: 0; padding: 0; margin-top: -2px; min-height: 30px; text-align: left; font: inherit; font-size: 11px; font-weight: 700; color: var(--log-i); white-space: nowrap; cursor: pointer; }
 .lf-rcm-b::before { content: ''; position: absolute; inset: -12px -5px; }
 .lf-li.is-off { opacity: .5; }
-.lf-orig-h { color: var(--log); }
-.lf-orig b { color: var(--log); }
-.lf-aim { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 9.5px; font-weight: 700; color: var(--log); margin: 2px 0 6px; text-align: left; cursor: pointer; display: flex; align-items: center; }
-.lf-aim::before { content: 'COACH'; order: -1; margin-right: 7px; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; color: var(--log); }
-.lf-aim-s { order: -2; flex: none; width: 11px; height: 11px; margin-right: 4px; fill: none; stroke: var(--log); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lf-orig-h { color: var(--log-i); }
+.lf-orig b { color: var(--log-i); }
+.lf-aim { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 9.5px; font-weight: 700; color: var(--log-i); margin: 2px 0 6px; text-align: left; cursor: pointer; display: flex; align-items: center; }
+.lf-aim::before { content: 'COACH'; order: -1; margin-right: 7px; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; color: var(--log-i); }
+.lf-aim-s { order: -2; flex: none; width: 11px; height: 11px; margin-right: 4px; fill: none; stroke: var(--log-i); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .lf-aim.is-stall::before { display: none; }
 .lf-aim:not(.is-info)::after { content: '›'; order: 1; margin-left: 4px; color: var(--dim); }
 .lf-aim.is-info { color: var(--dim); cursor: default; }
@@ -636,7 +639,7 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-ssb svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lf-ssb[aria-pressed="true"] { background: var(--ss); color: #fff; }
 .lf-ssb.is-pend { background: var(--ss); color: #fff; box-shadow: 0 0 0 2px var(--log); animation: lf-pend 1.2s ease-in-out infinite; }
-.lf-ssb.is-pick { color: var(--log); box-shadow: inset 0 0 0 1.5px var(--log); }
+.lf-ssb.is-pick { color: var(--log-i); box-shadow: inset 0 0 0 1.5px var(--log); }
 @keyframes lf-pend { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--log) 35%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .lf-ssb.is-pend { animation: none; } }
 .lf-ex.is-ss { box-shadow: inset 4px 0 0 var(--ss); }
@@ -812,6 +815,8 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
    stays plain — no blur on the page itself. */
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .lf-sheet { background: color-mix(in srgb, var(--sheet) 40%, transparent) !important; -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 -10px 40px var(--shade), inset 0 1px 0 rgba(255,255,255,.12) !important; }
+  /* ON A LIGHT PAGE THE SHEET IS SOLID. The page is dimmed behind a sheet, and glass over a dimmed white page is grey, with grey words on it */
+  :root[data-mode="light"] .lf-sheet:not(.lf-session) { background: var(--sheet) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
   /* and everything drawn on it is glass too, or a full sheet of solid cards hides the glass it sits on */
   /* a step lighter than the sheet under them, so a card on a sheet still reads as a card */
   .lf-sheet .lf-card, .lf-sheet .lf-sum div, .lf-sheet .lf-vs-c, .lf-sheet .lf-ex { background: color-mix(in srgb, var(--card3) 48%, transparent) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
@@ -899,7 +904,7 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-pin { position: relative; width: 28px; height: 28px; margin-right: 2px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; color: var(--dim); flex: none; }
 .lf-pin::before { content: ''; position: absolute; inset: -8px -3px -8px -8px; }
 .lf-pin svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.lf-pin[aria-pressed="true"] { color: var(--log); background: color-mix(in srgb, var(--log) 18%, transparent); }
+.lf-pin[aria-pressed="true"] { color: var(--log-i); background: color-mix(in srgb, var(--log) 18%, transparent); }
 .lf-pin[aria-pressed="true"] svg { fill: currentColor; }
 .lf-ex.is-fold .lf-pin { display: none; }
 .lf-ex.is-lock { opacity: .4; }
@@ -917,7 +922,7 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 @keyframes lf-nglow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--log) 60%, transparent); } 40% { box-shadow: 0 0 18px 4px color-mix(in srgb, var(--log) 50%, transparent); } }
 @keyframes lf-lineglow { 0% { box-shadow: 0 0 0 0 transparent; } 40% { box-shadow: 0 0 14px 3px color-mix(in srgb, var(--log) 55%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .lf-ex-dots i.pop, .lf-ssr.is-pop::before, .lf-ssr.is-pop .lf-ssr-n, .lf-ssr.is-pop .lf-ssr-chk span { animation: none; } }
-.lf-ex-tk { width: 15px; height: 15px; margin-right: 3px; fill: none; stroke: var(--log); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.lf-ex-tk { width: 15px; height: 15px; margin-right: 3px; fill: none; stroke: var(--log-i); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 /* the exercise's options: one round sliders icon, so the card does not read as a row of dots */
 .lf-more { position: relative; width: 28px; height: 28px; margin-right: 2px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; color: var(--ink); flex: none; }
 /* drawn small, pressed at the usual 44 */
@@ -1083,6 +1088,13 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 /* the set-up card and the cycle card are one size, on every page of both */
 .lf-su .lf-gq-c, .lf-cyon .lf-gq-c { display: flex; flex-direction: column; box-sizing: border-box; min-height: 502px; }
 .lf-su .lf-gq-c { position: relative; padding: 24px 0 6px; }
+.lf-mid .lf-gq-c > p { min-height: 0; } .lf-mid .lf-su-r { padding-right: 20px; } .lf-mid .lf-su-r em { flex: none; margin-left: auto; font-style: normal; color: var(--dim); text-align: right; } .lf-mid .lf-su-r:last-child { border-bottom: 0; } .lf-mid .lf-su-go { margin-bottom: 4px; }
+.lf-mid.is-cy .lf-su-r > svg:first-child { stroke: color-mix(in srgb, var(--cy) 75%, var(--ink)); } .lf-mid.is-cy .lf-su-go { background: var(--cy); color: var(--on-cy); }
+.lf-mid-b { margin: 0 0 18px; } .lf-mid-b b { font-size: 50px; font-weight: 750; letter-spacing: -.04em; line-height: 1; } .lf-mid-b span { margin-left: 7px; font-size: 17px; font-weight: 600; color: var(--dim); } .lf-mid-b small { display: block; margin-top: 8px; font-size: 14px; color: var(--dim); }
+.lf-ezc { display: flex; align-items: center; gap: 13px; width: 100%; padding: 14px 14px 14px 16px; border: 0; color: var(--ink); font: inherit; text-align: left; cursor: pointer; } .lf-ezc svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--log-i); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 359px) { .lf-mid .lf-su-r { gap: 11px; padding-left: 16px; padding-right: 16px; font-size: 14.5px; } }
+.lf-ezc span { flex: 1; min-width: 0; } .lf-ezc b { display: block; font-size: 15px; font-weight: 650; } .lf-ezc small { display: block; margin-top: 3px; font-size: 13px; color: var(--dim); } .lf-ezc em { flex: none; display: grid; place-items: center; height: 38px; padding: 0 16px; border-radius: 999px; background: var(--log-g, var(--log)); color: var(--on-log); font-style: normal; font-size: 14px; font-weight: 700; }
+.lf-cy-top.is-ez .lf-ftl { color: var(--ink); }
 .lf-su .lf-cya-bk { position: absolute; left: 8px; top: 13px; z-index: 1; color: var(--dim); }
 .lf-su-w { flex: 1; display: flex; overflow: hidden; }
 .lf-su-t { flex: none; display: flex; align-items: stretch; transition: transform .32s cubic-bezier(.2, .8, .25, 1); touch-action: pan-y; }
@@ -1091,7 +1103,7 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-su-l { flex: 1; display: flex; flex-direction: column; border-top: 1px solid var(--line); text-align: left; }
 .lf-su-r { flex: 1; display: flex; align-items: center; gap: 13px; width: 100%; min-height: 56px; box-sizing: border-box; padding: 0 16px 0 20px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 15px; text-align: left; }
 button.lf-su-r { cursor: pointer; }
-.lf-su-r > svg:first-child { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--log); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lf-su-r > svg:first-child { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--log-i); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lf-su-r > span { flex: 1; min-width: 0; } .lf-su-r b { font-weight: 600; } .lf-su-r span b { display: block; } .lf-su-r small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.25; color: var(--dim); }
 .lf-su-r > .lf-ic { width: 18px; height: 18px; flex: none; color: var(--quiet); }
 .lf-su-s, .lf-su-st { margin-left: auto; display: flex; align-items: center; flex: none; }
@@ -1207,7 +1219,6 @@ button.lf-su-r { cursor: pointer; }
 #lfFin:not(.is-rev) .lf-fin-l { margin-top: 22px; } #lfFin:not(.is-rev) .lf-fin-l > .lf-cap { margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 /* SOLID, not glass: on a light page the dark behind came through and the whole screen read as grey, and on a dark one the page's own words showed under the buttons */
 .lf-sheet:has(.lf-feel), .lf-sheet.lf-exd, .lf-sheet:has(.lf-cy-sec) { background: color-mix(in srgb, var(--sheet) 58%, #000) !important; }
-:root[data-mode="light"] .lf-sheet:has(.lf-feel), :root[data-mode="light"] .lf-sheet.lf-exd { background: var(--sheet) !important; }
 .lf-fin.is-rev { padding-top: 0; text-align: left; }
 .lf-fin.is-rev .lf-fin-ok { display: none; }
 .lf-fin.is-rev .lf-fin-d { margin: 0 0 12px; }
@@ -1550,7 +1561,6 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cy-top.is-last { cursor: default; } .lf-cy-top.is-last .lf-ftl { color: var(--ink); } .lf-cy-top em { flex: none; font-style: normal; font-weight: 500; color: var(--dim); } @media (max-width: 359px) { .lf-cy-top em { display: none; } }
 @media (max-width: 359px) { .lf-cy-g.is-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .lf-cy-re.is-new b, .lf-cy-re.is-new p { animation: lf-wkrise .28s var(--ease) both; }
-:root[data-mode="light"] .lf-sheet:has(.lf-cy-sec), :root[data-mode="light"] .lf-sheet:has(.lf-cy-end) { background: color-mix(in srgb, var(--sheet) 94%, transparent) !important; }
 .lf-cy-done { margin-top: 14px; } #lfCyBody { display: flex; flex-direction: column; gap: 12px; } #lfCyBody > * { margin-top: 0; margin-bottom: 0; }
 .lf-cy-sec .lf-cy-row { justify-content: space-between; width: 100%; margin: 6px 0 8px; font-size: 15px; color: var(--ink); } .lf-cy-end .lf-btn { margin-top: 12px; }
 .lf-cyhk { display: flex; align-items: flex-start; gap: 8px; padding: 14px 8px 14px 16px; } .lf-cyhk > div { flex: 1; min-width: 0; } .lf-cyhk b { display: block; font-size: 15px; font-weight: 650; } .lf-cyhk p { margin: 3px 0 0; font-size: 13px; line-height: 1.4; color: var(--dim); } .lf-cyhk .lf-round { flex: none; margin-top: -8px; background: none; }
@@ -1614,6 +1624,8 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cy-ph { margin: -6px 0 0; font-size: 13px; color: var(--dim); }
 .lf-cy-ph[hidden] { display: none; }
 .lf-cy-row { margin-top: 10px; min-height: 44px; }
+/* in cycle settings a switch reads like every other row: its name on the left, the switch on the right */
+.lf-bshow.is-row { justify-content: space-between; margin: 4px 4px 0; font-size: 15px; color: var(--ink); }
 .lf-cy-sec .lf-pills { margin-top: 10px; }
 .lf-cy-lab { margin: 4px 2px 8px; }
 .lf-wd { position: relative; }
@@ -1707,7 +1719,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-wu-l i { font-style: normal; font-size: 10px; font-weight: 800; color: #fff; background: rgba(255,255,255,.16); border-radius: 5px; padding: 1px 5px; }
 .lf-ex { overflow: clip; }
 /* THE WORKOUT GUIDE: a short film made of the real rows, with a finger doing what you would do */
-.lf-howto { display: flex; flex: none; align-items: center; gap: 6px; height: 44px; padding: 0 6px; font-size: 13px; font-weight: 600; color: var(--log); white-space: nowrap; }
+.lf-howto { display: flex; flex: none; align-items: center; gap: 6px; height: 44px; padding: 0 6px; font-size: 13px; font-weight: 600; color: var(--log-i); white-space: nowrap; }
 .lf-howto svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .lf-tr-stage { position: relative; height: 372px; overflow: hidden; pointer-events: none; }
 .lf-tr-stage .lf-ex { margin-top: 0; margin-bottom: 10px; transition: opacity .4s, transform .4s; }
@@ -3225,7 +3237,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-calf-z { display: inline-flex; margin-left: auto; }
 .lf-calz { display: inline-flex; align-items: center; gap: 5px; padding: 0; background: none; border: 0; color: var(--dim); font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; position: relative; }
 .lf-calz::before { content: ''; position: absolute; inset: -14px -8px; }
-.lf-calz i { display: inline-flex; width: 13px; height: 13px; color: var(--log); }
+.lf-calz i { display: inline-flex; width: 13px; height: 13px; color: var(--log-i); }
 .lf-calz i svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lf-calz b { font-weight: 600; }
 .lf-calz .lf-ic { width: 12px; height: 12px; flex: none; }
@@ -4215,6 +4227,9 @@ function lfClean(o) {
   if (o.hkr === true) d.hkr = true;
   /* CYCLE TRACKING is opt-in and lives in the record on the phone; a damaged day costs that day, never the log */
   var cy = lfCyClean(o.cy); if (cy) d.cy = cy;
+  /* the first day of each easier week taken, and the workout after which one was turned down */
+  if (Array.isArray(o.ez)) { var ez = o.ez.filter(function (k) { return typeof k === 'string' && /^\d{4}-\d\d-\d\d(:[1-6])?$/.test(k); }).slice(-12); if (ez.length) d.ez = ez; }
+  if (typeof o.ezn === 'string') d.ezn = o.ezn.slice(0, 40);
   /* how each workout felt, by its id */
   if (o.ft && typeof o.ft === 'object') { d.ft = {}; Object.keys(o.ft).slice(-900).forEach(function (k) { var a = Array.isArray(o.ft[k]) ? LF_FT.map(function (q) { return q[0]; }).filter(function (q) { return o.ft[k].indexOf(q) >= 0; }) : []; if (a.length) d.ft[k] = a; }); }
   /* SEX is only asked so the cycle can be limited to women; it stays on the phone, is never sent, and anything else is read as not said */
@@ -4939,6 +4954,50 @@ function lfSetupCard(byHand) {
   document.body.appendChild(o); show(0, 1);
   $('.lf-gq-c', o).focus();
   return o;
+}
+/* THE CARD IN THE MIDDLE, one size with the set-up cards: a heading, a line, rows of a mark, a word and an answer, one thing to press and a quiet way out. o: { t, p, big: [figure, unit, line], rows: [[icon, label, value]], go, no, on, off, cy } */
+function lfMidCard(o) {
+  var m = el('<div class="lf-gq lf-su lf-mid" role="dialog" aria-modal="true"><div class="lf-gq-c" tabindex="-1"><h2></h2><p></p><div class="lf-su-l"></div><button type="button" class="lf-su-go"></button><button type="button" class="lf-su-no"></button></div></div>'), l = $('.lf-su-l', m);
+  if (o.cy) m.classList.add('is-cy'); if (o.id) m.id = o.id; m.setAttribute('aria-label', o.t);
+  $('h2', m).textContent = o.t; $('p', m).textContent = o.p;
+  if (o.big) { var bg = el('<div class="lf-mid-b"><b class="lf-num"></b><span></span><small></small></div>'); $('b', bg).textContent = o.big[0]; $('span', bg).textContent = o.big[1]; $('small', bg).textContent = o.big[2]; l.parentNode.insertBefore(bg, l); }
+  o.rows.forEach(function (r) { var x = el('<div class="lf-su-r"><svg viewBox="0 0 24 24" aria-hidden="true">' + r[0] + '</svg><b></b><em></em></div>'); $('b', x).textContent = r[1]; $('em', x).textContent = r[2]; l.appendChild(x); });
+  $('.lf-su-go', m).textContent = o.go; $('.lf-su-no', m).textContent = o.no;
+  function close() { document.removeEventListener('keydown', esc); m.classList.add('is-out'); setTimeout(function () { if (m.parentNode) m.parentNode.removeChild(m); }, 220); }
+  function esc(e) { if (e.key === 'Escape') { close(); if (o.off) o.off(); } }
+  $('.lf-su-go', m).addEventListener('click', function () { buzz(8); close(); if (o.on) o.on(); });
+  $('.lf-su-no', m).addEventListener('click', function () { close(); if (o.off) o.off(); });
+  document.addEventListener('keydown', esc); document.body.appendChild(m); $('.lf-gq-c', m).focus();
+  return m;
+}
+/* AN EASIER WEEK. After three workouts in a row you said felt weak or fatigued, Home offers one; it is never taken for you. Seven days of the same exercises, about a tenth off the weight and one set fewer, then everything goes on from where it was before, because the week's sessions are stepped over the way any lighter day you explained is. S.ez holds the first day of each one taken, S.ezn the last workout you said Not now after. */
+var LF_EZ_DAYS = 7;
+function lfEzDay(k) { return (S.ez || []).some(function (a) { var q = a.split(':'), n = lfCyDn(k) - lfCyDn(q[0]); return n >= 0 && n < (+q[1] || LF_EZ_DAYS); }); }
+function lfEzOn() { return lfEzDay(ymd(today())); }
+function lfEzLeft() { var a = (S.ez || []).slice(-1)[0]; return a ? LF_EZ_DAYS - (lfCyDn(ymd(today())) - lfCyDn(a.split(':')[0])) : 0; }
+function lfEzLeftOf(a) { return LF_EZ_DAYS - (lfCyDn(ymd(today())) - lfCyDn(a)); }
+function lfEzLine() { var n = lfEzLeft(); return 'Easier week \u00b7 ' + (n === 1 ? 'last day' : n + ' days left'); }
+function lfEzDue() {
+  if (act || lfEzOn()) return false;
+  var t = lfCyDn(ymd(today())), w = S.wo.filter(function (x) { return !lfNoSets(x) && !lfEzDay(x.d); }).sort(function (a, b) { return a.d === b.d ? a.s - b.s : a.d < b.d ? -1 : 1; }), at = -1;
+  w.forEach(function (x, i) { if (x.id === S.ezn) at = i; }); w = w.slice(at + 1).slice(-3);
+  return w.length === 3 && t - lfCyDn(w[0].d) <= 21 && w.every(function (x) { var f = lfFelt(x); return f.indexOf('weak') >= 0 || f.indexOf('fast') >= 0; });
+}
+function lfEzRows() { return [['<path d="M5 9h14M5 15h14"/>', 'Your exercises', 'Same'], [LF_FT[1][3], 'Weights', '10% lighter'], ['<path d="M5 12h14"/>', 'Sets', '1 fewer each'], ['<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>', 'Lasts', LF_EZ_DAYS + ' days']]; }
+function lfEzAsk() {
+  lfMidCard({ id: 'lfEzAsk', t: 'Take an easier week?', p: 'Your last three sessions felt weak or fatigued.', rows: lfEzRows(), go: 'Start easier week', no: 'Not now',
+    on: function () { var was = (S.ez || []).slice(); S.ez = was.concat([ymd(today())]).slice(-12); lfSave(); lfRender(); lfToast('Easier week started', function () { S.ez = was; if (!was.length) delete S.ez; lfSave(); lfRender(); }); },
+    off: function () { var l = null; S.wo.forEach(function (x) { if (!l || x.d > l.d || x.d === l.d && x.s > l.s) l = x; }); if (l) S.ezn = l.id; lfSave(); lfRender(); } });
+}
+/* pressed from the line in a workout: what the week is, and the way out of it */
+function lfEzInfo() {
+  var r = lfEzRows(), n = lfEzLeft(); r[3] = [r[3][0], 'Left', n === 1 ? 'Last day' : n + ' days'];
+  lfMidCard({ id: 'lfEzInfo', t: 'Easier week', p: 'Then you go on from where you were.', rows: r, go: 'Keep going', no: 'End it now', off: function () { /* ended early keeps the days it had, so what was lifted light in them is still stepped over */ var a = S.ez.pop().split(':')[0], n = LF_EZ_DAYS - lfEzLeftOf(a); if (n > 0) S.ez.push(a + ':' + n); if (!S.ez.length) delete S.ez; lfSave(); lfRender(); if (act && sessSheet) lfPaintSession(); } });
+}
+function lfEzCard() {
+  if (!lfEzDue()) return null;
+  var c = el('<button type="button" class="lf-card lf-ezc" id="lfEzCard"><svg viewBox="0 0 24 24" aria-hidden="true">' + LF_FT[4][3] + '</svg><span><b>Three tough sessions</b><small>An easier week might help</small></span><em>See it</em></button>');
+  c.addEventListener('click', lfEzAsk); return c;
 }
 /* once, by itself, on a first open: no workouts, no routines, never seen. It asks female or male itself, so the separate question is marked asked and a new phone gets one card, not two. */
 function lfSetupFirst() {
@@ -5806,6 +5865,7 @@ function lfRenderHome() {
   var cyn = lfCyNote(); if (cyn) root.appendChild(cyn);
   var cys = lfCySetCard(); if (cys) root.appendChild(cys);
   /* FOOD IS HIDDEN FOR NOW: the pill and Fuel's door stay in the code and come back by turning LF_FOOD on. The suite turns it on with window.__lfFood to keep its checks running. */
+  var ezc = lfEzCard(); if (ezc) root.appendChild(ezc);
   var tc = lfTodayCard(); root.appendChild(LF_FOOD || window.__lfFood ? lfFoodPill(tc) : tc);
   root.appendChild(lfProgCard());
   var lvc = lfLvCard(); if (lvc) root.insertBefore(lvc, root.firstChild);
@@ -6550,9 +6610,10 @@ function lfStart(rt) {
     if (!exById(id)) return;
     var tg = rt.tg && rt.tg[id0];
     if (!calW) tg = lfLsTg(id, tg);
+    var ezn = lfEzOn() && !calW && !(tg && tg[3] === 'rounds'); if (ezn && tg) tg = [Math.max(1, tg[0] - 1)].concat(tg.slice(1));
     /* SETS BEFORE WEIGHT: when every set of an exercise reached the top of its range last time, the next session adds ONE set at the same weight first (never more than one over the plan); the session after that, with the extra set at the top as well, is the one that adds weight */
     var xs = 0;
-    if (tg && id === id0 && !calW && tg[3] !== 'rounds' && tg[2] > 0) {
+    if (!ezn && tg && id === id0 && !calW && tg[3] !== 'rounds' && tg[2] > 0) {
       var lp = lfAimLast(id);
       if (lp && !(lfCyDo(ymd(today()), id) || {}).hold && lp.length && lp.length <= tg[0] && lp.every(function (q) { return q && q.r >= tg[2]; }) && !lfStalled(id, tg[2])) { tg = [tg[0] + 1, tg[1], tg[2]].concat(tg[3] ? [tg[3]] : []); xs = 1; }
     }
@@ -6570,7 +6631,7 @@ function lfStart(rt) {
    last time, or three if it is new to you — empty, with the AIM as the
    placeholders. */
 function lfAddEx(id, tg) {
-  var prev = lastFor(id) || (lfCarry(id) || {}).sets, n = tg ? tg[0] : (prev ? prev.length : 3), sets = [];
+  var prev = (S.ez ? lfAimLast(id) : lastFor(id)) || (lfCarry(id) || {}).sets, n = tg ? tg[0] : Math.max(1, (prev ? prev.length : 3) - (lfEzOn() ? 1 : 0)), sets = [];
   for (var i = 0; i < n; i++) sets.push({ w: '', r: '', ok: 0 });
   var e = { id: id, n: exName(id), sets: sets };
   if (tg) e.tg = tg;
@@ -6602,9 +6663,12 @@ function lfStalled(id, hi) {
 }
 /* A LIGHTER DAY YOU CHOSE IS NOT THE NEW NORMAL: a session on a day that held, lighter than the one before it, is stepped over, so the next one carries on from where you really were. Up to four weeks back; after that, where you are is where you are. */
 function lfAimLast(id) {
-  if (!lfCyOn() && !S.ft) return lastFor(id);
+  if (!lfCyOn() && !S.ft && !S.ez) return lastFor(id);
   var h = historyFor(id), n = h.length; if (n < 2) return lastFor(id);
-  var top = function (a) { return a.reduce(function (m, q) { return Math.max(m, q.w || 0); }, 0); }, rp = function (a) { return a.reduce(function (m, q) { return Math.max(m, q.r || 0); }, 0); };
+  var top = function (a) { return a.reduce(function (m, q) { return Math.max(m, q.w || 0); }, 0); };
+  /* AN EASIER WEEK IS STEPPED OVER WHOLE: its sessions are light by design and can match each other, so each is held against the last one before the week, or the second light one would become the place to go on from */
+  if (S.ez) { var base = null; h = h.filter(function (x) { if (lfEzDay(x.w.d) && base && top(x.sets) <= top(base.sets) && lfCyDn(x.w.d) - lfCyDn(base.w.d) <= 28) return false; base = x; return true; }); n = h.length; if (n < 2) return n ? h[0].sets : lastFor(id); }
+  var rp = function (a) { return a.reduce(function (m, q) { return Math.max(m, q.r || 0); }, 0); };
   for (var i = n - 1; i > 0; i--) {
     var d = lfFtSkip(h[i].w, id), a = h[i].sets, b = h[i - 1].sets;
     if (!d || !(top(a) < top(b) || top(a) === top(b) && rp(a) < rp(b)) || lfCyDn(h[n - 1].w.d) - lfCyDn(h[i - 1].w.d) > 28) break;
@@ -6615,6 +6679,12 @@ function lfAim(e) {
   var own = lfAimLast(e.id), car = own ? null : lfCarry(e.id), last = own || (car && car.sets);
   var r = lfAim0(e, last);
   if (car) r.note = 'Picking up from ' + exName(car.from) + (r.note ? ' · ' + r.note : '');
+  /* AN EASIER WEEK comes before everything else: last time's reps at about nine tenths of the weight, to a plate you have, and body weight as it was */
+  if (lfEzOn() && last && last.length && r.fill) {
+    var ei = exById(e.id), eb = !!(ei && ei.t === 'bw'), es = S.unit === 'lb' ? 5 * LB : 2.5, ezs = last.map(function (q) { var w = q.w; if (!eb && w > 0) { w = Math.round(q.w * .9 / es) * es; if (w >= q.w) w = q.w - es; if (!(w > 0)) w = q.w; } return { w: w, r: q.r }; });
+    var et = ezs.reduce(function (a, q) { return q.w > a.w ? q : a; }, ezs[0]);
+    return { sets: ezs, fill: ezs, ease: 1, note: (car ? 'Picking up from ' + exName(car.from) + ' \u00b7 ' : '') + 'Easy ' + (eb ? 'BW' : fmtWS(et.w)) + ' \u00d7 ' + et.r };
+  }
   /* WHAT WAS LOGGED TODAY CHANGES THE LIFTS IT IS ABOUT: a held one asks for last time again instead of more. A lighter week already due stays, because holding would be heavier than it. */
   var cy = lfCyDo(ymd(today()), e.id);
   if (cy && last && last.length && r.fill) {
@@ -7998,7 +8068,7 @@ function lfNextTime(w) {
   w.x.forEach(function (e) {
     if (!e.sets || !e.sets.length) return;
     /* a session that felt weak and came out lighter is not the new normal, so the next one goes on from the one before it: the same step the coach takes in the workout */
-    var hy = lfCyOn() || S.ft ? historyFor(e.id) : [], base = hy.length && hy[hy.length - 1].w === w ? lfAimLast(e.id) || e.sets : e.sets;
+    var hy = lfCyOn() || S.ft || S.ez ? historyFor(e.id) : [], base = hy.length && hy[hy.length - 1].w === w ? lfAimLast(e.id) || e.sets : e.sets;
     var a = lfAim0({ id: e.id, tg: rt && rt.tg && rt.tg[e.id] || null }, base), sets = a.fill || a.sets;
     if (!a.note || !sets || !sets.length) return;
     var f = sets[0], kind = a.up ? 'Add weight' : a.stall ? 'Stalled, go lighter' : 'Same weight, more reps';
@@ -8024,6 +8094,7 @@ function lfSummary(w, prs, review) {
     u.textContent = (pc >= 0 ? '+' + pc + '%' : pc + '%') + ' on last time';
     u.classList.toggle('is-up', pc > 0);
   } else u.textContent = prev && (ns || woVol(prev) > 0) ? '' : 'The first ' + w.n + ' on record';
+  if (!ns && lfEzDay(w.d)) { u.textContent = 'Easier week, as planned'; u.classList.remove('is-up'); }
   if (!ns) b.appendChild(lfSum([[fmtDur(w.e - w.s), 'time'], [woSets(w), 'sets'], [fmtBig(woReps(w)), 'reps']]));
   var cfl = lfFeel(w, function () { var was = $('#lfFinNext', b), now = nextList(); if (was && now) b.replaceChild(now, was); }); if (cfl) b.appendChild(cfl);
   if (prs.length) {
@@ -8050,7 +8121,7 @@ function lfSummary(w, prs, review) {
   /* drawn again when you say how the session felt, because that can change what it says */
   function nextList() {
     var nx = review ? [] : lfNextTime(w); if (!nx.length) return null;
-    var nl = el('<div class="lf-fin-l lf-fin-sets" id="lfFinNext"><div class="lf-cap">Next time</div></div>');
+    var nl = el('<div class="lf-fin-l lf-fin-sets" id="lfFinNext"><div class="lf-cap">' + (lfEzDay(w.d) ? 'After your easier week' : 'Next time') + '</div></div>');
     nx.forEach(function (r) {
       var x = el('<button type="button" class="lf-nx lf-tap"><div><b></b><span></span></div><em></em></button>');
       if (r.rank === 0) x.classList.add('is-up');
@@ -10359,6 +10430,7 @@ function lfCyClean(o) {
   if (typeof o.op === 'string' && ok(o.op)) d.op = o.op;
   if (d.op && typeof o.oc === 'string' && ok(o.oc)) d.oc = o.oc;
   if (typeof o.hk === 'string') d.hk = o.hk.slice(0, 40);
+  if (o.rm) d.rm = 1; if (o.rn) d.rn = 1; if (o.rc > 0) d.rc = Math.round(+o.rc);
   if (o.d && typeof o.d === 'object') Object.keys(o.d).filter(ok).sort().slice(-900).forEach(function (k) { var f = Math.round(+o.d[k]); d.d[k] = f >= 1 && f <= 3 ? f : 2; });
   if (o.sx && typeof o.sx === 'object') Object.keys(o.sx).filter(function (k) { return ok(k) && Array.isArray(o.sx[k]); }).sort().slice(-900).forEach(function (k) {
     var a = o.sx[k].filter(function (x, i, z) { return CY_SX.some(function (q) { return q[0] === x; }) && z.indexOf(x) === i; }).slice(0, 8); if (a.length) d.sx[k] = a; });
@@ -10453,6 +10525,45 @@ function lfCyHead() {
   return { h: to === 0 ? 'Period due today' : to === 1 ? 'Period due tomorrow' : 'Period in ' + to + ' days', s: (ph ? CY_PH[ph].n + ' · ' : '') + 'cycle day ' + (inf ? inf.day : ''), ph: ph };
 }
 function lfCyAfter() { lfCyMemo = null; lfSave(); lfRender(); }
+/* A REMINDER BEFORE A PERIOD, kept by the phone itself and sent by nobody. Off until it is turned on, two days ahead at nine in the morning, and private unless you say otherwise: a lock screen is read by whoever is beside you. The next two are booked at a time, and every change to the log books them again. Where cycles vary there is no day to name, so it says might, once. */
+var lfCyRemSig = '', lfCyRemT = 0;
+function lfCyRemOk() { return !!(LF_WGT && LF_WGT.remindSet); }
+function lfCyRemList() {
+  if (!lfCyOn() || !S.cy.rm) return [];
+  var st = lfCyStats(), out = [], now = Date.now(); if (!st.last || st.stale) return out;
+  (st.vary ? [st.w0] : [st.ns, st.ns + st.cl, st.ns + 2 * st.cl]).forEach(function (n) {
+    var d = parseYmd(lfCyDk(n - 2)); d.setHours(9, 0, 0, 0); if (d.getTime() <= now || out.length > 1) return;
+    out.push({ at: d.getTime(), title: 'Lift', body: !S.cy.rn ? 'You have a reminder.' : st.vary ? 'Your period might start this week.' : 'Your period may start on ' + DOW_LONG[parseYmd(lfCyDk(n)).getDay()] + '.' });
+  });
+  return out;
+}
+function lfCyRemSync(then) {
+  if (!lfCyRemOk()) return;
+  var l = lfCyRemList(), sig = JSON.stringify(l); if (sig === lfCyRemSig && !then) return; lfCyRemSig = sig;
+  try { var pr = LF_WGT.remindSet({ items: l, ask: !!then }); if (pr && pr.then) pr.then(function (r) { if (then) then(!r || r.ok !== false); }, function () { if (then) then(false); }); } catch (e) {}
+}
+/* THE CYCLE THAT JUST CLOSED, once, in the first days of the next one: how long, how many workouts, and where they felt best and hardest. Only what the log can say; a row with nothing behind it is not drawn. */
+function lfCyRecapOf() {
+  var all = lfCyDone(), c = all[all.length - 1]; if (!c || c.len < 15 || c.len > 100) return null;
+  var o = all.slice(0, -1).map(function (x) { return x.len; }).filter(function (n) { return n >= 15 && n <= 100; }), df = o.length ? c.len - Math.round(lfCyMed(o)) : 0;
+  var rows = [['<path d="M12 3.500c3.500 4.200 6 7.300 6 10.500a6 6 0 0 1-12 0c0-3.200 2.500-6.300 6-10.500z"/>', 'Period', c.pl + (c.pl === 1 ? ' day' : ' days')], [LF_SUI.bar, 'Workouts', String(lfCyWork(c).wo)]];
+  if (!lfCyNoPh()) {
+    var st = lfCyStrength(c.a, 1), bk = '', v = 0, h = {}, hk = '', hv = 1; Object.keys(st).forEach(function (k) { if (st[k] !== null && st[k] > v) { v = st[k]; bk = k; } });
+    S.wo.forEach(function (w) { var n = lfCyDn(w.d) - c.a, f = lfFelt(w); if (n < 0 || n >= c.len || !f.some(function (q) { return q === 'weak' || q === 'hard' || q === 'fast'; })) return; var b = lfCyBucket(c, n + 1); h[b] = (h[b] || 0) + 1; if (h[b] > hv) { hv = h[b]; hk = b; } });
+    if (bk) rows.push([LF_SUI.up, 'Strongest', CY_PN[bk]]); if (hk) rows.push([LF_FT[4][3], 'Hardest', CY_PN[hk]]);
+  }
+  if (rows.length < 4) { var cnt = {}, top = ''; for (var d = 0; d < c.len; d++) (S.cy.sx[lfCyDk(c.a + d)] || []).forEach(function (q) { cnt[q] = (cnt[q] || 0) + 1; if (!top || cnt[q] > cnt[top]) top = q; }); if (top) rows.push(['<path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/>', 'Most logged', CY_SX.filter(function (q) { return q[0] === top; })[0][1]]); }
+  return { c: c, rows: rows, line: !o.length ? 'Your first full cycle here' : Math.abs(df) <= 1 ? 'Same as usual for you' : Math.abs(df) + ' days ' + (df > 0 ? 'longer' : 'shorter') + ' than usual' };
+}
+function lfCyRecapSoon() {
+  if (window.__lfNoCyAsk && !window.__lfRecap || !lfCyOn()) return;
+  var st = lfCyStats(); if (!st.last || st.tdn - st.last.sn > 3) return;
+  var r = lfCyRecapOf(); if (!r || S.cy.rc >= r.c.a) return;
+  if (act || stack.length || document.querySelector('.lf-cv, #lfForce, .lf-ul, .lf-gol, .lf-gq')) return;
+  S.cy.rc = r.c.a; lfSave();
+  lfMidCard({ id: 'lfCyRecap', cy: 1, t: 'Your last cycle', p: lfCyShort(r.c.k) + ' \u2013 ' + lfCyShort(lfCyDk(r.c.a + r.c.len - 1)), big: [r.c.len, 'days', r.line], rows: r.rows, go: 'See it all', no: 'Close',
+    on: function () { lfGo('cal'); lfCyGo(); lfCyOpen('c:' + r.c.a); } });
+}
 /* THE CYCLE CARD, under the grid: where you are, what the phase can mean for training, and the two things you do most. The grid above already shows the week, so there is no strip here. */
 /* ON THE GRID, beside the workouts: a period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is a teal dot. A workout day keeps its own fill and only takes the dot. */
 function lfCyMark(node, k) {
@@ -10546,7 +10657,7 @@ function lfCyTrainLine(k) {
 /* HOW A WORKOUT FELT is asked of everyone and kept on this phone, by the workout's id and never on the workout itself, so nothing that is sent to anybody carries it. */
 function lfFelt(w) { return S.ft && S.ft[w.id] || []; }
 function lfFeltLabs(w) { return LF_FT.filter(function (q) { return lfFelt(w).indexOf(q[0]) >= 0; }).map(function (q) { return q[1]; }); }
-function lfFtSkip(w, id) { var f = lfFelt(w); return !!(lfCyDo(w.d, id) || f.indexOf('weak') >= 0 || f.indexOf('fast') >= 0); }
+function lfFtSkip(w, id) { var f = lfFelt(w); return !!(lfEzDay(w.d) || lfCyDo(w.d, id) || f.indexOf('weak') >= 0 || f.indexOf('fast') >= 0); }
 function lfFeel(w, then) {
   var c = el('<div class="lf-feel" id="lfFeel"><div class="lf-lab">How did it feel?</div><div class="lf-feel-s" role="group" aria-label="How did it feel?"></div></div>'), g = $('.lf-feel-s', c);
   LF_FT.forEach(function (q) {
@@ -10571,6 +10682,7 @@ function lfLastFelt() {
 }
 function lfWords(a) { a = a.map(function (x) { return x.toLowerCase(); }); return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || ''; }
 function lfLastLine() {
+  if (lfEzOn()) { var z = el('<button type="button" class="lf-cy-top is-ez" id="lfEzTop"><i class="lf-ftl" aria-hidden="true"><svg viewBox="0 0 24 24">' + LF_FT[2][3] + '</svg></i><span></span>' + IC.right + '</button>'); $('span', z).textContent = lfEzLine(); z.addEventListener('click', lfEzInfo); return z; }
   var l = lfLastFelt(); if (!l) return null;
   var c = el('<div class="lf-cy-top is-last" id="lfLastFelt">' + lfFtIcons(l) + '<span></span></div>'); $('span', c).textContent = 'Last time felt ' + lfWords(lfFeltLabs(l)); return c;
 }
@@ -10582,8 +10694,9 @@ function lfFtIcons(w) {
 function lfCySess() {
   if (!lfCyOn() || !act) return null;
   var t = ymd(today()), L = lfCyLogged(t).filter(function (r) { return r.w; }), b = el('<button type="button" class="lf-cy-top" id="lfCyTop"><i class="lf-cym" aria-hidden="true"></i><span></span>' + IC.right + '</button>');
-  $('span', b).textContent = L.length ? lfCap(L.slice(0, 2).map(function (r) { return r.w; }).join(', ')) + ' \u00b7 ' + lfCyTrainLine(t).t : 'How do you feel today?';
-  var lw = L.length ? '' : lfLastFelt(); if (lw) { var le = el('<em></em>'); le.textContent = 'Last: ' + lfFeltLabs(lw)[0].toLowerCase(); b.insertBefore(le, b.lastChild); }
+  $('span', b).textContent = L.length ? lfCap(L.slice(0, 2).map(function (r) { return r.w; }).join(', ')) + ' \u00b7 ' + (lfEzOn() ? 'easier week' : lfCyTrainLine(t).t) : 'How do you feel today?';
+  if (lfEzOn() && !L.length) { var ze = el('<em></em>'); ze.textContent = 'Easier week'; b.insertBefore(ze, b.lastChild); }
+  var lw = L.length || lfEzOn() ? '' : lfLastFelt(); if (lw) { var le = el('<em></em>'); le.textContent = 'Last: ' + lfFeltLabs(lw)[0].toLowerCase(); b.insertBefore(le, b.lastChild); }
   b.addEventListener('click', function () { lfCyLogSheet(t); });
   return b;
 }
@@ -11191,15 +11304,24 @@ function lfCyFill(bd) {
   bd.appendChild(el('<div class="lf-lab lf-cy-lab">Until your own cycles take over</div>'));
   bd.appendChild(lfCyStep('Cycle length (days)', 'cl', 21, 40)); bd.appendChild(lfCyStep('Period length (days)', 'pl', 2, 10));
   /* ON HORMONAL BIRTH CONTROL (the pill, a hormonal IUD, the implant, the shot) a bleed is not a period with phases around it: no ovulation, no follicular and luteal stretch to train by. With this on, the app tracks bleeds and how you feel, and the phase advice and lifts by phase go away. */
-  var bc = el('<div class="lf-bshow lf-cy-row" id="lfCyBcRow"><span>Hormonal birth control</span><button type="button" class="lf-tgl" role="switch" id="lfCyBc" aria-label="Hormonal birth control"><i></i></button></div>'), bt = $('button', bc);
+  var bc = el('<div class="lf-bshow lf-cy-row is-row" id="lfCyBcRow"><span>Hormonal birth control</span><button type="button" class="lf-tgl" role="switch" id="lfCyBc" aria-label="Hormonal birth control"><i></i></button></div>'), bt = $('button', bc);
   bt.setAttribute('aria-checked', S.cy.bc ? 'true' : 'false');
   bt.addEventListener('click', function () { S.cy.bc = S.cy.bc ? 0 : 1; bt.setAttribute('aria-checked', S.cy.bc ? 'true' : 'false'); buzz(8); lfCyAfter(); });
   bd.appendChild(bc);
   /* SAID RATHER THAN WAITED FOR: it takes three cycles for the app to see that yours vary, and you already know */
-  var ir = el('<div class="lf-bshow lf-cy-row" id="lfCyIrRow"><span>Irregular cycles</span><button type="button" class="lf-tgl" role="switch" id="lfCyIr" aria-label="Irregular cycles"><i></i></button></div>'), irb = $('button', ir);
+  var ir = el('<div class="lf-bshow lf-cy-row is-row" id="lfCyIrRow"><span>Irregular cycles</span><button type="button" class="lf-tgl" role="switch" id="lfCyIr" aria-label="Irregular cycles"><i></i></button></div>'), irb = $('button', ir);
   irb.setAttribute('aria-checked', S.cy.ir ? 'true' : 'false');
   irb.addEventListener('click', function () { S.cy.ir = S.cy.ir ? 0 : 1; irb.setAttribute('aria-checked', S.cy.ir ? 'true' : 'false'); buzz(8); lfCyAfter(); });
   bd.appendChild(ir);
+  /* THE REMINDER IS THE PHONE'S OWN, so it is only offered where the phone can keep one: in the app, not on the website */
+  if (lfCyRemOk()) {
+    var tg2 = function (id, t, on, f) { var r = el('<div class="lf-bshow lf-cy-row is-row"><span></span><button type="button" class="lf-tgl" role="switch"><i></i></button></div>'), b = $('button', r); $('span', r).textContent = t; b.id = id; b.setAttribute('aria-label', t); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.addEventListener('click', function () { buzz(8); f(b); }); return r; };
+    bd.appendChild(tg2('lfCyRm', 'Remind me 2 days before', S.cy.rm, function () {
+      S.cy.rm = S.cy.rm ? 0 : 1; lfCyAfter();
+      if (S.cy.rm) lfCyRemSync(function (ok) { if (ok) return; S.cy.rm = 0; lfCyAfter(); lfToast('Allow notifications for Lift in Settings first'); });
+    }));
+    if (S.cy.rm) bd.appendChild(tg2('lfCyRn', 'Private wording', !S.cy.rn, function () { S.cy.rn = S.cy.rn ? 0 : 1; lfCyAfter(); }));
+  }
   bd.appendChild(el('<p class="lf-cy-disc">Estimates from the days you log. Not medical advice, and not a way to avoid pregnancy.</p>'));
   var off = el('<button type="button" class="lf-btn is-full" id="lfCyOff">Turn off cycle tracking</button>'), del = el('<button type="button" class="lf-btn is-bad is-full" id="lfCyDel">Delete cycle data</button>');
   off.addEventListener('click', function () { S.cy.on = 0; lfCyAfter(); });
@@ -18964,6 +19086,7 @@ function lfRender() {
   else if (view === 'fr') lfRenderFr();
   else lfRenderYou();
   if (typeof lfRowRefresh === 'function') lfRowRefresh();
+  lfCyRemSync(); clearTimeout(lfCyRemT); lfCyRemT = setTimeout(lfCyRecapSoon, 1100);
   var live = $('#lfLive');
   var showLive = !!act && !sessSheet; lfFadeTo(live, showLive);
   document.body.classList.toggle('lf-has-live', showLive);

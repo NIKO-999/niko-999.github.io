@@ -34,6 +34,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "endRest", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "idleSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "idleClear", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "remindSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthAuth", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthSave", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthWeight", returnType: CAPPluginReturnPromise),
@@ -275,6 +276,44 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         center.removePendingNotificationRequests(withIdentifiers: ["lift.idle"])
         center.removeDeliveredNotifications(withIdentifiers: ["lift.idle"])
         call.resolve()
+    }
+
+    // THE CYCLE REMINDER: up to two dated notices, booked with the phone and worded by the page. Every call replaces the ones before it, so an empty list takes them all back. Permission is asked only when the switch is pressed ("ask"), and ok says whether they can be shown.
+    @objc func remindSet(_ call: CAPPluginCall) {
+        let center = UNUserNotificationCenter.current()
+        let ids = ["lift.cycle.0", "lift.cycle.1"]
+        let items = (call.getArray("items") ?? []).compactMap { $0 as? [String: Any] }
+        let ask = call.getBool("ask") ?? false
+        center.removePendingNotificationRequests(withIdentifiers: ids)
+        if items.isEmpty { center.removeDeliveredNotifications(withIdentifiers: ids) }
+        let book = {
+            for (i, it) in items.prefix(ids.count).enumerated() {
+                guard let at = (it["at"] as? NSNumber)?.doubleValue, let title = it["title"] as? String, let body = it["body"] as? String else { continue }
+                let day = Date(timeIntervalSince1970: at / 1000)
+                guard day.timeIntervalSinceNow > 1 else { continue }
+                let content = UNMutableNotificationContent()
+                content.title = title
+                content.body = body
+                content.sound = .default
+                let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: day)
+                center.add(UNNotificationRequest(identifier: ids[i], content: content, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+            }
+        }
+        center.getNotificationSettings { s in
+            switch s.authorizationStatus {
+            case .notDetermined:
+                guard ask else { call.resolve(["ok": false]); return }
+                center.requestAuthorization(options: [.alert, .sound]) { ok, _ in
+                    if ok { book() }
+                    call.resolve(["ok": ok])
+                }
+            case .authorized, .provisional, .ephemeral:
+                book()
+                call.resolve(["ok": true])
+            default:
+                call.resolve(["ok": false])
+            }
+        }
     }
 
     @objc func endRest(_ call: CAPPluginCall) {
