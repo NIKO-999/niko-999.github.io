@@ -857,6 +857,35 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     }
   }
 
+  /* ── THE WEEK SHARED: the weekly review in the same look, light or dark ── */
+  {
+    const spy = `(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText, fr = C.fillRect; window.__tx = []; C.fillRect = function (x, y, w, h) { if (w === 1080 && h === 1920 && this.globalAlpha === 1) window.__tx = []; return fr.apply(this, arguments); };
+      C.fillText = function (t, x, y) { if (this.canvas.width === 1080 && this.globalAlpha > .5) { const w = this.measureText(t).width, m = this.getTransform(), a = this.textAlign, l = a === 'right' ? x - w : a === 'center' ? x - w / 2 : x; window.__tx.push({ t: String(t).replace(/\u00a0/g, ' '), l, r: l + w, y: y + m.f, px: parseFloat(/([\\d.]+)px/.exec(this.font)[1]) }); } return ft.apply(this, arguments); }; })();`;
+    const S0 = (h) => { const s = new Date(2026, 9, h[0], h[1], 15).getTime(); return { id: 'k' + h.join('-'), d: '2026-10-' + String(h[0]).padStart(2, '0'), s, e: s + 60 * 60000, n: h[2], x: [{ id: 'bench', n: 'Bench press', sets: [{ w: h[3], r: 10 }, { w: h[3], r: 10 }] }] }; };
+    const names = ['Push', 'Pull', 'Legs', 'Upper body strength and conditioning', 'Lower', 'Arms', 'Full body'];
+    const wo = [S0([13, 7, 'Push', 50]), S0([15, 7, 'Pull', 50])].concat(names.map((n, i) => S0([19 + i, 6, n, 60]))).concat([Object.assign(S0([21, 18, 'Pilates', 0]), { x: [], ac: { k: 'pilates', m: 50 } })]);
+    const c = await browser.newContext(PHONE);
+    await c.addInitScript(freeze('2026-10-25T20:30:00')); await c.addInitScript(spy);
+    await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.accent.v1', '210'); localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 5, tour: true, wo }))}); } } catch (e) {} window.__lfNoIntro = 1;`);
+    const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
+    await p.goto(`${BASE}/lift/`); await p.waitForSelector('#lfWeekSum', { timeout: 20000 }).catch(() => {}); await settle(p);
+    await p.evaluate(() => document.querySelector('#lfWsShare').click()); await settle(p);
+    ok('the weekly review offers Light and Dark too', await p.locator('.lf-sh-md button').count() === 2);
+    await p.evaluate(() => document.querySelector('.lf-sh-md [data-m="light"]').click());
+    const made = await p.waitForFunction(() => { const b = document.querySelector('#lfCardShare'); return b && !b.disabled; }, null, { timeout: 25000 }).then(() => true, () => false);
+    const got = await p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(0, 0, 1080, 1920).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 90) < 14 && Math.abs(d[i + 1] - 163) < 14 && Math.abs(d[i + 2] - 237) < 14) n++; return { n, page: d[0], tx: window.__tx, by: window.lfStoryBytes }; });
+    /* THE LOGO IS THE BAR, NOT ITS TILE: the icon's violet glow is not black, so a loose cut-off draws a box behind the bar */
+    const logo = await p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(74, 263, 74, 74).data; let ink = 0, box = 0; for (let y = 0; y < 74; y++) for (let x = 0; x < 74; x++) { const v = d[(y * 74 + x) * 4]; if (v < 90) ink++; if ((y < 14 || y > 62) && v < 240) box++; } return { ink, box }; });
+    ok('the logo on it is the bar alone, with no box behind it', logo.ink > 400 && logo.ink < 2600 && logo.box === 0, logo);
+    const all = got.tx.map((q) => q.t).join('|');
+    ok('its video is made on the page you chose, in your accent', made && got.page === 250 && got.n > 2000 && got.by > 2000, [made, got.page, got.n, got.by]);
+    ok('it says which week, how the goal went and what moved', /19–25 Oct/.test(all) && /Perfect\|week/.test(all) && /\|7\|5\|/.test(all) && /\|8,400\|/.test(all) && /kg this week/.test(all), all);
+    ok('the rings are this week over last week', /8\.4k\|2k\|Weight\|14\|4\|Sets\|140\|40\|Reps/.test(all) && /Rings show this week over last week/.test(all), all);
+    ok('every session is there with its day and the hour it began, a class by its minutes', names.every((n) => all.includes('|' + n + '|')) && /Mon 19 Oct\s+6:15/.test(all) && /Wed 21 Oct\s+(6|18):15.*50 min/.test(all) && !/more/.test(all), all);
+    ok('and none of it is cut off or too small to read', got.tx.length > 30 && got.tx.every((q) => q.l >= 60 && q.r <= 1020 && q.y >= 250 && q.y <= 1670 && q.px >= 15), got.tx.filter((q) => q.l < 60 || q.r > 1020 || q.y < 250 || q.y > 1670 || q.px < 15));
+    await c.close();
+  }
+
   /* ── THE FIGHT NAMES: fifteen titles, each earned by a challenge of its own, each with its own motion, and a flair that plays with the name and comes with it ── */
   {
     const ids = ['bxnotorious', 'bxgolden', 'bxhitman', 'bxiceman', 'bxspider', 'bxeagle', 'bxdiamond', 'bxnatural', 'bxphenom', 'bxpredator', 'bxemperor', 'bxstyle', 'bxhighlight', 'bxdeal', 'bxstone'];

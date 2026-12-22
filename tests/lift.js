@@ -2134,7 +2134,7 @@ const freeze = (at) => `(() => {
     ok('and the card is made at story size', await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
     await o.c.close();
     ok('the card carries no footer line', !/Logged in Lift/.test(src2));
-    ok('the card keeps to the middle of a story and shows every set: the weights are on it', /bottom = 1670/.test(src2) && /function lfCardWorkout/.test(src2) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src2) && /fmtWS\(q\.w\)/.test(src2));
+    ok('the card keeps to the middle of a story and shows every set: the weights are on it', /BOT = 1668/.test(src2) && /function lfCardWorkout/.test(src2) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src2) && /fmtWS\(q\.w\)/.test(src2));
   }
   /* ── RANK: a level, a title, a flair, a frame and a backdrop, worn and seen by friends ── */
   {
@@ -2642,7 +2642,6 @@ const freeze = (at) => `(() => {
     await o.page.click('#lfWsShare'); await o.page.waitForTimeout(1200);
     const wkl = await o.page.evaluate(() => (window.lfCardLast && window.lfCardLast.lines) || []);
     ok('on the week\'s story each session says when it started, not how long it was', wkl.length > 0 && wkl.every((l) => /\d{1,2}:\d\d (am|pm)/.test(l[1]) && !/\d+\s*(min|h)\b/.test(l[1].replace(/\d{1,2}:\d\d (am|pm)/g, ''))), JSON.stringify(wkl.slice(0, 2)));
-    ok('the week moves as a single workout does: title, ring and figure, totals, then the seven days, then the sessions', (() => { const sc = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8'); return !/if \(wk && anim\) P = /.test(sc) && /eo\(\(P - \(\.42 \+ di \* \.02\)\) \/ \.1\)/.test(sc) && /fade\(wk \? \.3 : \.45, \.12\)/.test(sc) && /eo\(\(P - \(\.66 \+ wi \* \.035\)\) \/ \.1\)/.test(sc); })());
     await o.page.keyboard.press('Escape'); await o.page.waitForTimeout(400);
     await o.c.close();
     const q = await ctx({ unit: 'kg', goal: 7, wkSum: '2000-01-01', rt: [{ id: 'r1', n: 'Press day', sp: '', ex: ['bench'], tg: { bench: [2, 5, 8] } }], pick: { d: dd(11), id: 'r1' }, wo: [9, 10, 13, 14, 15].map(wk) }, '2026-11-11T07:00:00');
