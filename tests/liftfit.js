@@ -1124,29 +1124,29 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       window.__idle = []; window.__idleClr = 0;
       begin(0, true); T.act.la = Date.now(); T.act.on = -1; T.lfSaveAct(); await wait(50);
       const sent = (window.__idle || []).slice(-1)[0] || {};
-      o.setAt = Math.abs(sent.at - (T.act.la + 10 * min)) < 1500 && /Forgotten your workout/.test(sent.title || '') && /ending at/.test(sent.body || '');
+      o.setAt = Math.abs(sent.at - (T.act.la + 50 * min)) < 1500 && /50 minutes/.test(sent.body || '') && /Forgotten your workout/.test(sent.title || '') && /ending at/.test(sent.body || '');
       /* twenty-five minutes without a tick: finished, and ended at the last tick, not now */
-      begin(25, true); const la = T.act.la; T.lfIdleCheck(); await wait(50);
+      begin(65, true); const la = T.act.la; T.lfIdleCheck(); await wait(50);
       const w = T.S.wo[T.S.wo.length - 1];
       o.done = !T.act && T.S.wo.length === was + 1 && w.e === la && w.s === now - 90 * min;
       o.cleared = window.__idleClr >= 1;
       await wait(900); o.said = /Finished for you/.test((document.querySelector('.lf-toast') || {}).textContent || '');
       /* fifteen minutes: not finished, asked once */
       document.querySelectorAll('.lf-toast').forEach((x) => x.remove());
-      begin(15, true); T.lfIdleCheck(); await wait(60);
+      begin(55, true); T.lfIdleCheck(); await wait(60);
       o.asked = !!T.act && /Forgotten your workout/.test((document.querySelector('.lf-toast') || {}).textContent || '');
       document.querySelectorAll('.lf-toast').forEach((x) => x.remove()); T.lfIdleCheck(); await wait(60);
       o.once = !document.querySelector('.lf-toast');
       /* nothing ticked: left alone, however long */
-      begin(40, false); T.lfIdleCheck(); await wait(60); o.empty = !!T.act && T.S.wo.length === was;
+      begin(90, false); T.lfIdleCheck(); await wait(60); o.empty = !!T.act && T.S.wo.length === was;
       /* switched off */
-      T.S.af = false; begin(40, true); T.lfIdleCheck(); await wait(60); o.off = !!T.act && T.S.wo.length === was; T.S.af = true;
+      T.S.af = false; begin(90, true); T.lfIdleCheck(); await wait(60); o.off = !!T.act && T.S.wo.length === was; T.S.af = true;
       return o;
     });
-    ok('ten minutes after the last set the phone is told to ask if it was forgotten, with the time it will end at', af.setAt, af);
-    ok('twenty-five minutes without a tick finishes the workout, ended at the last tick and not at the moment it was found, and takes the notice back', af.done && af.cleared, af);
+    ok('fifty minutes after the last set the phone is told to ask if it was forgotten, with the time it will end at', af.setAt, af);
+    ok('sixty-five minutes without a tick finishes the workout, ended at the last tick and not at the moment it was found, and takes the notice back', af.done && af.cleared, af);
     ok('and it says so', af.said, af);
-    ok('at fifteen minutes it asks once, in the app, and leaves the workout going', af.asked && af.once, af);
+    ok('at fifty-five minutes it asks once, in the app, and leaves the workout going', af.asked && af.once, af);
     ok('a workout with nothing ticked is never finished for you, and the switch in Settings turns it all off', af.empty && af.off, af);
     /* A FRIEND'S "TRAINING NOW" IS THEIR COLOUR, never yours: wearing a special or earned colour paints some words in its gradient, and this label on a friend's row was one of them */
     const fl = await p.evaluate(async () => {
@@ -1358,7 +1358,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.close();
   }
 
-  /* ── TRAINING NOW ENDS WHEN THE WORKOUT WOULD: friends stop seeing you as training 20 minutes after your last ticked set, the moment a forgotten workout finishes itself ── */
+  /* ── TRAINING NOW ENDS WHEN THE WORKOUT WOULD: friends stop seeing you as training an hour after your last ticked set, the moment a forgotten workout finishes itself ── */
   {
     const c = await browser.newContext(PHONE);
     await c.addInitScript(freeze('2026-10-30T18:00:00'));
@@ -1377,6 +1377,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       o.after5 = T.frLiveBody().lx - Date.now();
       T.act.la = Date.now() - 25 * M;
       o.after25 = T.frLiveBody().lx - Date.now();
+      T.act.s = Date.now() - 90 * M; T.act.la = Date.now() - 65 * M;
+      o.after65 = T.frLiveBody().lx - Date.now();
       T.act.la = Date.now() - 5 * M; T.S.af = false;
       o.afOff = T.frLiveBody().lx - T.act.s;
       delete T.S.af; T.end();
@@ -1385,8 +1387,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     });
     const M = 60000;
     ok('before the first set the long expiry stands', r.noSet === 4 * 3600e3, r);
-    ok('with a set ticked 5 minutes ago a friend sees you training for 15 more minutes, the moment the workout would finish itself', r.after5 === 15 * M, r);
-    ok('25 minutes after the last set the expiry is only the next beat, so a phone left in a pocket stops reading as training', r.after25 === 90000, r);
+    ok('with a set ticked 5 minutes ago a friend sees you training for 55 more minutes, the moment the workout would finish itself', r.after5 === 55 * M && r.after25 === 35 * M, r);
+    ok('65 minutes after the last set the expiry is only the next beat, so a phone left in a pocket stops reading as training', r.after65 === 90000, r);
     ok('with the self-finish turned off the long expiry stands', r.afOff === 4 * 3600e3, r);
     ok('and with no workout there is no expiry', r.done === 0, r);
     await c.close();
