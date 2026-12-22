@@ -411,11 +411,13 @@ svg { display: block; }
 .lf-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
 .lf-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--card2); color: var(--dim); font-size: 12px; font-weight: 500; }
 .lf-chip .lf-ic { width: 13px; height: 13px; }
+/* THE CARD'S ACTION IS A LINE OF TYPE, not a slab: the words, an arrow, and a hairline under them. Start, Resume and Second session all read the same way, so the card has one kind of button whatever state the day is in. Still 44 to press. */
 .lf-go {
-  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 46px; border-radius: 999px;
-  background: var(--ink); color: var(--on-ink); font-weight: 600; font-size: 14px; transition: transform .15s var(--ease);
+  display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; height: 44px; padding: 0; border-radius: 0;
+  background: none; color: var(--ink); font-weight: 600; font-size: 15px; box-shadow: inset 0 -1px 0 var(--line); transition: opacity .15s var(--ease);
 }
-.lf-go:active { transform: scale(.98); }
+.lf-go:active { opacity: .6; }
+.lf-go > span:last-child::after { content: '\00a0\2192'; color: var(--dim); font-weight: 500; }
 /* FOOD SITS BESIDE START, as the quieter of the pair: training is what
    this card is for and the food app is the other half of the day. */
 .lf-gorow { display: flex; gap: 8px; align-items: stretch; }
@@ -423,14 +425,14 @@ svg { display: block; }
 /* A FLAME UNTIL PRESSED: the first press says what it is, the second
    goes. The word grows out of the mark rather than the pill being drawn
    wide all the time, so Start keeps the row. */
-.lf-food { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; height: 46px; min-width: 46px; padding: 0 15px; border-radius: 999px;
+.lf-food { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; height: 44px; min-width: 44px; padding: 0 15px; border-radius: 999px;
   background: var(--card2); color: var(--ink); font-weight: 600; font-size: 14px; transition: transform .15s var(--ease); }
 /* ALONE ON ITS ROW (a choice day or a rest day has no Start) it stays the same small pill at the right, never a bar across the card */
 .lf-gorow.is-solo { justify-content: flex-end; margin-top: 12px; }
 #lfChoice .lf-gorow { margin-top: 12px; }
 .lf-gorow > .lf-again { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; }
 .lf-today .lf-gorow:has(> .lf-again) { margin-top: 18px; }
-.lf-go.is-other { background: var(--card2); color: var(--ink); }
+.lf-go.is-other { color: var(--ink); }
 .lf-gorow.is-solo .lf-food { flex: 0 0 auto; }
 .lf-food:active { transform: scale(.96); }
 .lf-food svg { width: 16px; height: 16px; fill: currentColor; flex: 0 0 auto; }
@@ -442,11 +444,9 @@ svg { display: block; }
 .lf-food.is-going svg { animation: lfFoodPulse .9s ease-in-out infinite; }
 @keyframes lfFoodPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.82); opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .lf-food > span { transition: none; } .lf-food.is-going svg { animation: none; } }
-.lf-go .lf-play { width: 18px; height: 18px; border-radius: 5px; background: var(--on-ink); display: grid; place-items: center; }
-.lf-go .lf-play svg { width: 10px; height: 10px; fill: var(--ink); stroke: none; }
-.lf-go.is-live { background: var(--log-g, var(--log)); color: var(--on-log); }
-.lf-go.is-live .lf-play { background: #fff; }
-.lf-go.is-live .lf-play svg { fill: var(--log); }
+.lf-go .lf-play { width: 14px; height: 14px; display: grid; place-items: center; }
+.lf-go .lf-play svg { width: 10px; height: 10px; fill: currentColor; stroke: none; }
+.lf-go.is-live { color: var(--log-g, var(--log)); box-shadow: inset 0 -1px 0 currentColor; }
 
 /* ── stat tiles ── */
 .lf-stat { text-align: center; padding: 12px 8px 14px; }
@@ -617,7 +617,8 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
   border-radius: 999px; background: var(--card2); font-weight: 600; font-size: 14px;
 }
 .lf-btn.is-full { width: 100%; }
-.lf-again { margin-top: 12px; width: 100%; }
+.lf-again { display: flex; margin-top: 12px; width: 100%; justify-content: flex-start; padding: 0; border-radius: 0; background: none; color: var(--ink); font-size: 15px; box-shadow: inset 0 -1px 0 var(--line); }
+.lf-again > span::after { content: '\00a0\2192'; color: var(--dim); font-weight: 500; }
 .lf-card-pv { display: flex; justify-content: center; padding: 4px 0 8px; }
 .lf-card-st { width: min(100%, 320px); aspect-ratio: 9 / 16; border-radius: 18px; background: #0b0b0e; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 18px 40px rgba(0,0,0,.5); overflow: hidden; }
 .lf-card-st canvas, .lf-card-st video { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -687,14 +688,15 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-force-u .lf-ic { width: 16px; height: 16px; flex: none; }
 .lf-force-go small { font-size: 12px; color: var(--quiet); }
 /* RESUME, at the foot of a workout opened from the record while it is still fresh */
-.lf-wo-re { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.lf-wo-re svg { width: 12px; height: 12px; flex: none; fill: currentColor; }
-.lf-wo-re small { font-size: 13px; font-weight: 500; color: var(--dim); }
+.lf-hm-re { display: flex; align-items: center; gap: 8px; }
+.lf-hm-re svg { display: none; }
+.lf-hm-re small { margin-left: auto; font-size: 13px; font-weight: 500; color: var(--dim); }
 /* HOW YOU LIFT THEM, in the targets sheet: three pills, then one day of the split as it would start, each lift tagged Heavy or Light */
 #lfLs { margin: 6px 0 14px; }
-.lf-lsc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 14px; background: var(--card2); }
-.lf-lsc button { min-height: 44px; border-radius: 11px; background: none; color: var(--dim); font-size: 14px; font-weight: 500; }
-.lf-lsc button.is-on { background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink); font-weight: 600; }
+.lf-lsc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); box-shadow: inset 0 -1px 0 var(--line); }
+.lf-lsc button { position: relative; min-height: 44px; background: none; color: var(--dim); font-size: 14px; font-weight: 500; }
+.lf-lsc button.is-on { color: var(--ink); font-weight: 600; }
+.lf-lsc button.is-on::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 0; height: 2px; border-radius: 2px; background: var(--ink); }
 #lfLs #lfZnSay { margin: 8px 0 10px; }
 .lf-lsp { background: var(--card2); border-radius: 16px; padding: 4px 14px; }
 .lf-lsp-h { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--dim); padding: 10px 0 6px; }
@@ -1456,7 +1458,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cy-tip { margin: 12px 16px 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
 .lf-cy-tip[hidden] { display: none; }
 .lf-cy-act { display: flex; gap: 10px; padding: 12px 16px 16px; }
-.lf-cy-act .lf-btn { flex: 1; }
+.lf-cy-act .lf-btn { flex: 1; white-space: nowrap; padding-left: 10px; padding-right: 10px; }
 .lf-cy-act .lf-btn.is-cyl, .lf-cy-act .lf-btn.is-cys { background: none; min-height: 44px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 22%, transparent); font-size: 14px; }
 .lf-cy-act .lf-btn.is-cyl { box-shadow: inset 0 0 0 1.5px var(--cy); color: var(--cy); }
 .lf-cyb-i { width: 17px; height: 17px; flex: none; fill: currentColor; }
@@ -3978,14 +3980,17 @@ var ISO_REPS = { Shoulders: [12, 20], Calves: [10, 20], Abs: [10, 15], Core: [10
 /* HOW YOU LIFT THEM: Heavy, Standard or Volume, chosen beside the weekly targets. Standard is the program as written. Heavy is fewer, heavier sets: the heavy lifts (the compounds) drop to 2 × 5–8 with longer rest, the light ones to 2 × 8–12. Volume is more, lighter sets with short rest. It is applied where a workout starts, so the sets, the rep targets, the aims, the rest timer and the weekly count all follow from one choice, and what you logged stays what you did. A target in seconds or rounds, and a calisthenics day, keep their own. LS_PV is the choice being looked at in the targets sheet before it is saved. */
 var CY_DROP = '<svg class="lf-cyb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.6 6 8 6 11.2A6 6 0 0 1 6 13.7C6 10.5 8.4 7.1 12 2.5z"/></svg>';
 var CY_SPARK = '<svg class="lf-cyb-i is-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>';
-var LS_N = { h: 'Low volume', s: 'Standard', v: 'High volume' }, LS_ZN = { h: 0, s: 1, v: 2 }, ZN_LS = ['h', 's', 'v'], LS_PV = null;
-var LS_SAY = { h: 'Fewer, heavier sets. Compounds drop to 2, isolations stay at 3.', s: 'Your program as written.', v: 'More sets, lighter weight, shorter rest.' };
+var LS_N = { h: 'Low volume', s: 'Standard volume', v: 'High volume' }, LI_N = { l: 'Low intensity', s: 'Standard intensity', h: 'High intensity' }, LI_PV = null, LI_SAY = { l: 'Compounds stop well short: 2 to 3 reps left in the tank. Isolations stay as written.', s: 'The effort as written: 1 to 2 reps left on a compound, 0 to 1 on an isolation.', h: 'Compounds go to 0 or 1 left in the tank. Isolations stay as written.' }, LS_ZN = { h: 0, s: 1, v: 2 }, ZN_LS = ['h', 's', 'v'], LS_PV = null;
+var LS_SAY = { h: 'Compounds drop to 2 heavier sets of 5 to 8. Isolations stay as written.', s: 'Your program as written.', v: 'Compounds go to 4 sets of 10 to 12 with shorter rest. Isolations stay as written.' };
+/* INTENSITY IS HOW HARD EACH SET IS, not how many there are: how close to failure you take it, read as reps in reserve. Volume and intensity are two separate choices. */
+function lfLi() { var v = LI_PV || (typeof S !== 'undefined' && S && S.li); return v === 'l' || v === 'h' ? v : 's'; }
 function lfLs() { var v = LS_PV || (typeof S !== 'undefined' && S && S.ls); return v === 'h' || v === 'v' ? v : 's'; }
 function lfLsTg(id, tg, ls) {
   ls = ls || lfLs(); if (ls === 's' || (tg && tg[3])) return tg;
   var e = exById(id); if (!e || e.m === 'Cardio') return tg;
-  if (ls === 'h') return e.c ? [2, 5, 8] : [3, 8, 12];
-  return e.c ? [4, 10, 12] : [4, 12, 15];
+  /* COMPOUNDS ONLY: volume is decided by the big lifts, so an isolation is lifted as written whatever the volume */
+  if (!e.c) return tg;
+  return ls === 'h' ? [2, 5, 8] : [4, 10, 12];
 }
 /* A STYLE SAVED MID-WORKOUT REWRITES THE WORKOUT: every exercise takes the sets the new style gives it. Only sets you have not ticked move: a ticked set is something you did, so it is never taken away, and a list is only cut back as far as the last one ticked. */
 function lfLsApply() {
@@ -4010,11 +4015,13 @@ function lfRec(id) {
   var e = exById(id), hard = typeof S !== 'undefined' && S && S.prog === 'ul', ls = lfLs(), o;
   if (e && e.c) o = { sets: 3, lo: 6, hi: 10, rir: hard ? '1 RIR' : '1–2 RIR', rlo: 120, rhi: 180, kind: 'Compound' };
   else { var rr = (e && ISO_REPS[e.m]) || [10, 15]; o = { sets: 3, lo: rr[0], hi: rr[1], rir: hard ? '0 RIR' : '0–1 RIR', rlo: hard ? 120 : 60, rhi: hard ? 180 : 120, kind: 'Isolation' }; }
-  if (ls !== 's' && e && e.m !== 'Cardio') {
+  if (ls !== 's' && e && e.c && e.m !== 'Cardio') {
     var t = lfLsTg(id, null, ls); o.sets = t[0]; o.lo = t[1]; o.hi = t[2];
-    if (ls === 'h') { o.rir = e.c ? '0–1 RIR' : '1–2 RIR'; o.rlo = e.c ? 180 : 120; o.rhi = e.c ? 240 : 180; }
-    else { o.rir = e.c ? '2–3 RIR' : '1–2 RIR'; o.rlo = 60; o.rhi = 90; }
+    if (ls === 'h') { o.rlo = 180; o.rhi = 240; }
+    else { o.rlo = 60; o.rhi = 90; }
   }
+  var li = lfLi();
+  if (li !== 's' && e && e.c && e.m !== 'Cardio') o.rir = li === 'l' ? '2–3 RIR' : '0–1 RIR';
   return o;
 }
 function lfRestOf(id) { if (typeof act !== 'undefined' && act && act.cal) { var cr = calRest(id); if (cr) return cr; } var c = lfRec(id); return { lo: c.rlo, hi: c.rhi, rir: c.rir }; }
@@ -4113,7 +4120,7 @@ function lfClean(o) {
   d.unit = o.unit === 'lb' ? 'lb' : 'kg';
   d.goal = Math.min(7, Math.max(1, Math.round(+o.goal) || 4));
   /* what Zones works the targets out from: your goal, how long you have trained, and the zone you last saved */
-  d.gx = /^(build|strength|lean|keep)$/.test(o.gx) ? o.gx : 'build'; d.xp = /^(new|some|adv)$/.test(o.xp) ? o.xp : 'some'; if (o.zn === 0 || o.zn === 1 || o.zn === 2) d.zn = o.zn; if (o.ls === 'h' || o.ls === 'v') d.ls = o.ls; if (o.zc) d.zc = 1; if (o.fit === false) d.fit = false; if (o.aux) d.aux = 1; if (o.ao && typeof o.ao === 'object') { d.ao = {}; ['Rear delts', 'Lower back'].forEach(function (m) { if (o.ao[m]) d.ao[m] = 1; }); if (!Object.keys(d.ao).length) delete d.ao; } if (o.keep && typeof o.keep === 'object') { d.keep = {}; Object.keys(o.keep).slice(0, 40).forEach(function (k) { var l = Array.isArray(o.keep[k]) ? o.keep[k].filter(function (q) { return Array.isArray(q) && typeof q[0] === 'string' && q[1] > 0 && q[1] <= 12; }).slice(0, 6).map(function (q) { return [q[0], Math.round(q[1])]; }) : []; if (l.length) d.keep[k] = l; }); if (!Object.keys(d.keep).length) delete d.keep; }
+  d.gx = /^(build|strength|lean|keep)$/.test(o.gx) ? o.gx : 'build'; d.xp = /^(new|some|adv)$/.test(o.xp) ? o.xp : 'some'; if (o.zn === 0 || o.zn === 1 || o.zn === 2) d.zn = o.zn; if (o.li === 'l' || o.li === 'h') d.li = o.li; if (o.ls === 'h' || o.ls === 'v') d.ls = o.ls; if (o.zc) d.zc = 1; if (o.fit === false) d.fit = false; if (o.aux) d.aux = 1; if (o.ao && typeof o.ao === 'object') { d.ao = {}; ['Rear delts', 'Lower back'].forEach(function (m) { if (o.ao[m]) d.ao[m] = 1; }); if (!Object.keys(d.ao).length) delete d.ao; } if (o.keep && typeof o.keep === 'object') { d.keep = {}; Object.keys(o.keep).slice(0, 40).forEach(function (k) { var l = Array.isArray(o.keep[k]) ? o.keep[k].filter(function (q) { return Array.isArray(q) && typeof q[0] === 'string' && q[1] > 0 && q[1] <= 12; }).slice(0, 6).map(function (q) { return [q[0], Math.round(q[1])]; }) : []; if (l.length) d.keep[k] = l; }); if (!Object.keys(d.keep).length) delete d.keep; }
   d.bwGoal = num(o.bwGoal);
   /* Health insights have been allowed on this phone */
   if (o.hkr === true) d.hkr = true;
@@ -5848,8 +5855,15 @@ function lfTodayCard() {
   if (doneWs.length) {
     c.classList.add('is-done');
     c.insertBefore(el('<span class="lf-done" id="lfDone">' + IC.check + 'Completed</span>'), c.firstChild);
-    if (doneWs.length === 1) {
-      var ag = el('<button type="button" class="lf-btn lf-again" id="lfAgain">Second session</button>');
+    /* RESUME TAKES SECOND SESSION'S PLACE for half an hour after you finish: nobody starts another session straight after one, but plenty find a set they forgot to tick. Once the half hour is up the card turns back to Second session by itself. */
+    if (lfCanResume(last)) {
+      var rs = el('<button type="button" class="lf-btn lf-again lf-hm-re" id="lfHmResume">' + IC.play + '<span>Resume workout</span><small></small></button>');
+      $('small', rs).textContent = lfResumeLeft(last);
+      rs.addEventListener('click', function (ev) { ev.stopPropagation(); lfResume(last); });
+      c.appendChild(rs);
+      clearTimeout(lfResumeT); lfResumeT = setTimeout(function () { if (view === 'home' && !act) lfRenderHome(); }, Math.max(1000, LF_RESUME_MS - (Date.now() - last.e) + 500));
+    } else if (doneWs.length === 1) {
+      var ag = el('<button type="button" class="lf-btn lf-again" id="lfAgain"><span>Second session</span></button>');
       ag.addEventListener('click', function (ev) { ev.stopPropagation(); lfSecondPicker(last); });
       c.appendChild(ag);
     }
@@ -6528,7 +6542,10 @@ var LF_REF_DEF = [4, 6, 8, 14, 18];
 function zg() { return ZG[S.gx] || ZG.build; }
 function zx() { return ZX[S.xp] || ZX.some; }
 /* the range a muscle is judged against, for a mode and how long you have trained: { lo, hi } is the band to aim at, `ceil` the practical ceiling, above which it is very high */
+/* VOLUME MOVES THE BIG MUSCLES ONLY: chest, back, quads, hamstrings and glutes are trained with heavy compounds and are where fewer or more sets change anything. The small ones (calves, arms, delts, abs, lower back) are trained with isolations and keep their standard weekly sets on Low and High alike. */
+var LF_SMALL = { Calves: 1, Abs: 1, Core: 1, Biceps: 1, Triceps: 1, Shoulders: 1, 'Lower back': 1 };
 function zRange(m, zn, pri, xp) {
+  if (LF_SMALL[m]) zn = 1;
   var R = LF_REF[m] || LF_REF_DEF, gf = zg()[1], mv = R[0], mev = R[1], lo0 = Math.max(mev, Math.round(R[2] * gf)), hi0 = Math.max(lo0 + 2, Math.round(R[3] * gf)), mrv = Math.max(hi0, Math.round(R[4] * gf));
   var tier = { new: 0, some: 1, adv: 2 }[xp || S.xp]; if (tier === undefined) tier = 1; var span = hi0 - lo0, lo, hi;
   var ceil = Math.round([hi0 + (mrv - hi0) * 0.35, hi0 + (mrv - hi0) * 0.7, mrv][tier]);
@@ -6703,16 +6720,18 @@ function lfZonesSheet(fresh) {
   var P = lfProg(), pips = [1, 2, 3, 4, 5, 6, 0].map(function (w, i) { var r = P.days.filter(function (x) { return x.dow === w; })[0]; return r && !calOf(r) ? '<button type="button" data-d="' + esc(r.id) + '" aria-pressed="false" aria-label="See ' + esc(r.n) + ' with this volume">' + 'MTWTFSS'[i] + '<i>' + esc(String(r.n).split(/\s+/)[0].slice(0, 5)) + '</i></button>' : '<div class="' + (r ? '' : 'is-off') + '">' + 'MTWTFSS'[i] + '<i>' + (r ? esc(String(r.n).split(/\s+/)[0].slice(0, 5)) : '·') + '</i></div>'; }).join('');
   var b = el('<div id="lfZn"><div class="lf-card lf-zn-sp"><div class="lf-zn-h"><b></b><span></span></div><div class="lf-zn-d">' + pips + '</div></div>'
     + '<div class="lf-zn-bs"><span></span><button type="button" id="lfZnBasis">Change</button></div>'
-    + '<div id="lfLs"><span class="lf-flab" style="margin-top:0">Volume<em class="lf-zn-cus" id="lfZnCus" hidden>Custom</em></span><div class="lf-lsc" id="lfLsSeg" role="radiogroup" aria-label="Volume"></div><p class="lf-lab" id="lfZnSay"></p><div class="lf-lsp" id="lfLsPv" hidden><div class="lf-lsp-h"><span></span><span></span></div><div class="lf-lsp-l"></div></div></div>' + '<div class="lf-zn-lg"><i></i>what works for you</div>' + (LF_VOL_ON ? '<div class="lf-vsum" id="lfVolSum"><p id="lfVolSay"></p></div>' : '') + '<div id="lfZnRows"></div></div>');
+    + '<div id="lfLs"><span class="lf-flab" style="margin-top:0">Volume<em class="lf-zn-cus" id="lfZnCus" hidden>Custom</em></span><div class="lf-lsc" id="lfLsSeg" role="radiogroup" aria-label="Volume"></div><p class="lf-lab" id="lfZnSay"></p><span class="lf-flab">Intensity</span><div class="lf-lsc" id="lfLiSeg" role="radiogroup" aria-label="Intensity"></div><p class="lf-lab" id="lfLiSay"></p><div class="lf-lsp" id="lfLsPv" hidden><div class="lf-lsp-h"><span></span><span></span></div><div class="lf-lsp-l"></div></div></div>' + '<div class="lf-zn-lg"><i></i>what works for you</div>' + (LF_VOL_ON ? '<div class="lf-vsum" id="lfVolSum"><p id="lfVolSay"></p></div>' : '') + '<div id="lfZnRows"></div></div>');
   $('.lf-zn-h b', b).textContent = P.n; $('.lf-zn-h span', b).textContent = P.days.filter(function (r) { return !r.choice; }).length + ' days a week';
   $('.lf-zn-bs span', b).innerHTML = '<b>' + esc(zg()[0]) + '</b> · ' + esc(zx()[0]);
   function val(m) { return ed[m] !== undefined ? ed[m] : zVal(m, zn); }
   function nEd() { return Object.keys(ed).length; }
   /* the style being looked at: every figure on the sheet is worked out with it until the sheet closes, and Save keeps it */
-  var ls = lfLs(), pvDay = null; LS_PV = ls;
+  var ls = lfLs(), li = lfLi(), pvDay = null; LS_PV = ls; LI_PV = li;
   function paintLs() {
     var box = $('#lfLs', b); if (!box) return;
     $$('#lfLsSeg button', b).forEach(function (x) { var on = x.dataset.ls === ls; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    $$('#lfLiSeg button', b).forEach(function (x) { var on = x.dataset.li === li; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    $('#lfLiSay', b).textContent = LI_SAY[li];
     /* SEE A DAY, ONLY ONE YOU PICK: a program's weekdays are often a list rather than a timetable, so the sheet does not guess which session you will do. Press a day in the split above and it shows that session as it would start with this volume; press it again to put it away. */
     $$('.lf-zn-d button', b).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.d === pvDay ? 'true' : 'false'); });
     var d = pvDay ? lfProg().days.filter(function (r) { return r.id === pvDay; })[0] : null, pv = $('#lfLsPv', b); if (!pv) return; if (!d) { pv.hidden = true; return; } pv.hidden = false;
@@ -6770,7 +6789,8 @@ function lfZonesSheet(fresh) {
     $('#lfZnSay', b).textContent = (cus ? 'Your own targets, still checked.' : LS_SAY[ls]) + ' ' + tot + ' sets a week' + (tot !== now ? ', ' + now + ' now.' : '.');
     lfFadeTo(back, !(!nEd() || !(Object.keys(tch).length || zoned))); back.textContent = 'Back to the suggestion (' + nEd() + ' changed)';
   }
-  ['h', 's', 'v'].forEach(function (k) { var sg = $('#lfLsSeg', b); if (!sg) return; var x = el('<button type="button" role="radio"></button>'); x.dataset.ls = k; x.textContent = LS_N[k]; x.addEventListener('click', function () { if (ls === k && !nEd()) return; ls = k; LS_PV = k; zn = LS_ZN[k]; ed = {}; tch = {}; zoned = true; paintLs(); refresh(); }); sg.appendChild(x); });
+  ['l', 's', 'h'].forEach(function (k) { var x = el('<button type="button" role="radio"></button>'); x.dataset.li = k; x.textContent = LI_N[k].split(' ')[0]; x.setAttribute('aria-label', LI_N[k]); x.addEventListener('click', function () { if (li === k) return; li = k; LI_PV = k; paintLs(); }); $('#lfLiSeg', b).appendChild(x); });
+  ['h', 's', 'v'].forEach(function (k) { var sg = $('#lfLsSeg', b); if (!sg) return; var x = el('<button type="button" role="radio"></button>'); x.dataset.ls = k; x.textContent = LS_N[k].split(' ')[0]; x.setAttribute('aria-label', LS_N[k]); x.addEventListener('click', function () { if (ls === k && !nEd()) return; ls = k; LS_PV = k; zn = LS_ZN[k]; ed = {}; tch = {}; zoned = true; paintLs(); refresh(); }); sg.appendChild(x); });
   ts.forEach(function (t) {
     var m = t[0], r = el('<div class="lf-zr"><div class="lf-zr-l"><span></span><span><b class="lf-num"></b> <em>sets</em></span></div><div class="lf-zt"><i class="rl"></i><i class="zo"></i><i class="fi"></i><i class="dt"></i><input type="range" min="2" max="24" step="1" /></div><div class="lf-vn" aria-live="polite"></div></div>');
     $('.lf-zr-l span', r).textContent = m;
@@ -6778,17 +6798,17 @@ function lfZonesSheet(fresh) {
     inp.addEventListener('input', function () { var v = +inp.value; tch[m] = 1; if (v === zVal(m, zn)) delete ed[m]; else ed[m] = v; refresh(); });
     rows[m] = { el: r, zone: $('.zo', r), fill: $('.fi', r), dot: $('.dt', r), inp: inp }; $('#lfZnRows', b).appendChild(r);
   });
-  var s = lfSheet({ title: 'Muscle targets', body: b, foot: [save, back, more], onClose: function () { LS_PV = null; } }); s.foot.classList.add('is-wrap');
+  var s = lfSheet({ title: 'Muscle targets', body: b, foot: [save, back, more], onClose: function () { LS_PV = null; LI_PV = null; } }); s.foot.classList.add('is-wrap');
   back.addEventListener('click', function () { ed = {}; tch = {}; zoned = true; refresh(); });
   $('#lfZnBasis', b).addEventListener('click', function () { s.close(true); lfZBasis(function () { lfZonesSheet(true); }); });
   more.addEventListener('click', function () { s.close(true); var w = el('<div class="lf-rowbody" id="lfFocusBody"></div>'); w.appendChild(lfFocusBody()); lfRowShown = { id: 'lfRowFocus', w: w }; lfSheet({ title: 'Muscle targets', body: w, onClose: function () { if (lfRowShown && lfRowShown.w === w) lfRowShown = null; } }); });
   save.addEventListener('click', function () {
-    var was = JSON.stringify({ f: S.focus, zn: S.zn === undefined ? null : S.zn, zc: S.zc ? 1 : 0, ls: S.ls || null });
+    var was = JSON.stringify({ f: S.focus, zn: S.zn === undefined ? null : S.zn, zc: S.zc ? 1 : 0, ls: S.ls || null, li: S.li || null });
     S.focus.forEach(function (f) { var v = val(f.m); if (!zoned && !tch[f.m] && f.lo !== f.hi) return; if (v !== f.lo || v !== f.hi) delete f.a; f.lo = v; f.hi = v; }); S.zn = zn; if (nEd()) S.zc = 1; else delete S.zc;
-    var lsWas = S.ls || 's'; if (ls === 's') delete S.ls; else S.ls = ls; LS_PV = null; lfSave();
+    var lsWas = S.ls || 's'; if (ls === 's') delete S.ls; else S.ls = ls; if (li === 's') delete S.li; else S.li = li; LS_PV = null; LI_PV = null; lfSave();
     var moved = lsWas !== ls ? lfLsApply() : 0;
     lfRender(); s.close(true);
-    lfToast(moved ? 'Saved. Today\u2019s workout now lifts ' + LS_N[ls] : 'Targets saved', function () { var o = JSON.parse(was); S.focus = o.f; if (o.zn === null) delete S.zn; else S.zn = o.zn; if (o.zc) S.zc = 1; else delete S.zc; if (o.ls) S.ls = o.ls; else delete S.ls; lfSave(); if (moved) lfLsApply(); lfRender(); });
+    lfToast(moved ? 'Saved. Today\u2019s workout now lifts ' + LS_N[ls] : 'Targets saved', function () { var o = JSON.parse(was); S.focus = o.f; if (o.zn === null) delete S.zn; else S.zn = o.zn; if (o.zc) S.zc = 1; else delete S.zc; if (o.ls) S.ls = o.ls; else delete S.ls; if (o.li) S.li = o.li; else delete S.li; lfSave(); if (moved) lfLsApply(); lfRender(); });
   });
   $$('.lf-zn-d button', b).forEach(function (x) { x.addEventListener('click', function () { pvDay = pvDay === x.dataset.d ? null : x.dataset.d; paintLs(); }); });
   paintLs(); refresh();
@@ -10205,6 +10225,7 @@ function lfCyDk(n) { var d = new Date(n * 864e5); return d.getUTCFullYear() + '-
 function lfCyClean(o) {
   if (!o || typeof o !== 'object') return null;
   var d = { on: o.on ? 1 : 0, bc: o.bc ? 1 : 0, pl: Math.min(10, Math.max(2, Math.round(+o.pl) || 5)), cl: Math.min(40, Math.max(21, Math.round(+o.cl) || 28)), d: {}, sx: {} }, ok = function (k) { return /^\d{4}-\d\d-\d\d$/.test(k); };
+  if (typeof o.op === 'string' && ok(o.op)) d.op = o.op;
   if (o.d && typeof o.d === 'object') Object.keys(o.d).filter(ok).sort().slice(-900).forEach(function (k) { var f = Math.round(+o.d[k]); d.d[k] = f >= 1 && f <= 3 ? f : 2; });
   if (o.sx && typeof o.sx === 'object') Object.keys(o.sx).filter(function (k) { return ok(k) && Array.isArray(o.sx[k]); }).sort().slice(-900).forEach(function (k) {
     var a = o.sx[k].filter(function (x, i, z) { return CY_SX.some(function (q) { return q[0] === x; }) && z.indexOf(x) === i; }).slice(0, 8); if (a.length) d.sx[k] = a; });
@@ -10219,7 +10240,19 @@ function lfCyRuns() {
   return out;
 }
 /* THE NUMBERS, worked out from the days logged and nothing else. The cycle length is the average of the last six (a gap under 18 or over 50 days is a missed log, not a cycle), the period length the average of the last six that are over; until there is one of each, the figure you set stands in. */
+/* A PERIOD STILL GOING: pressing Log period starts it, and every day after counts as a period day until you press End period, so nobody has to log each day of it. It stops by itself at ten days, the most this app counts as one period. */
+var LF_CY_OPMAX = 10;
+function lfCyOpenFill() {
+  var c = S.cy; if (!c || !c.op) return;
+  var a = lfCyDn(c.op), tdn = lfCyDn(ymd(today())), ch = false;
+  if (a > tdn) { delete c.op; lfSave(); return; }
+  for (var d = a; d <= Math.min(tdn, a + LF_CY_OPMAX - 1); d++) { var k = lfCyDk(d); if (c.d[k] == null) { c.d[k] = 2; ch = true; } }
+  if (tdn - a >= LF_CY_OPMAX) { delete c.op; ch = true; }
+  if (ch) { lfCyMemo = null; lfSave(); }
+}
+function lfCyGoing() { return !!(lfCyOn() && S.cy.op && S.cy.d[ymd(today())] != null); }
 function lfCyStats() {
+  lfCyOpenFill();
   var c = S.cy, tdn = lfCyDn(ymd(today())), sig = Object.keys(c.d).join() + '|' + c.pl + '|' + c.cl + '|' + tdn;
   if (lfCyMemo && lfCyMemo.sig === sig) return lfCyMemo.st;
   var runs = lfCyRuns(), lens = [], pls = [], avg = function (a) { return a.reduce(function (t, v) { return t + v; }, 0) / a.length; };
@@ -10251,7 +10284,7 @@ function lfCyHead() {
   var st = lfCyStats(), t = ymd(today());
   if (!st.last || st.stale) return { h: st.stale ? 'Log your latest period' : 'Log your first period', s: 'Predictions start once there is a period to count from.', ph: '' };
   var inf = lfCyInfo(t);
-  if (S.cy.d[t] != null) return { h: 'Period day ' + inf.pd, s: 'Menstrual phase · cycle day ' + inf.day, ph: 'mens' };
+  if (S.cy.d[t] != null) return { h: 'Period day ' + inf.pd, s: (S.cy.op ? 'Ongoing · ' : 'Menstrual phase · ') + 'cycle day ' + inf.day, ph: 'mens' };
   if (st.late) return { h: 'Period is ' + st.late + (st.late === 1 ? ' day' : ' days') + ' late', s: 'Log it when it starts', ph: 'lut' };
   var to = st.ns - st.tdn, ph = inf ? inf.phase : '';
   return { h: to === 0 ? 'Period due today' : to === 1 ? 'Period due tomorrow' : 'Period in ' + to + ' days', s: (ph ? CY_PH[ph].n + ' · ' : '') + 'cycle day ' + (inf ? inf.day : ''), ph: ph };
@@ -10311,7 +10344,7 @@ function lfCyRing() {
   var st = lfCyStats(), hd = lfCyHead(), t = ymd(today()), inf = lfCyInfo(t), n = Math.max(21, st.cl), logged = S.cy.d[t] != null;
   var big = '', small = '', foot = hd.s;
   if (!st.last || st.stale) { small = st.stale ? 'Your latest period' : 'Your first period'; big = 'Log it'; foot = 'Predictions start from there'; }
-  else if (logged) { small = 'Period'; big = 'Day ' + inf.pd; foot = 'Cycle day ' + inf.day + ' of ' + st.cl; }
+  else if (logged) { small = S.cy.op ? 'Period, ongoing' : 'Period'; big = 'Day ' + inf.pd; foot = 'Cycle day ' + inf.day + ' of ' + st.cl; }
   else if (st.late) { small = 'Period late'; big = st.late + (st.late === 1 ? ' day' : ' days'); foot = 'Log it when it starts'; }
   else { var to = st.ns - st.tdn; small = to === 0 ? 'Period due' : 'Period in'; big = to === 0 ? 'Today' : to === 1 ? '1 day' : to + ' days'; foot = (inf && inf.phase ? CY_PH[inf.phase].n + ' · ' : '') + 'cycle day ' + (inf ? inf.day : ''); }
   var cx = 118, r = 104, seg = [];
@@ -10328,9 +10361,15 @@ function lfCyRing() {
   lg.id = 'lfCyLog'; sx.id = 'lfCySx';
   /* OUTLINED, WITH A MARK EACH: the period one in the cycle pink, symptoms in the plain line, so the ring stays the loudest thing on the card */
   lg.innerHTML = CY_DROP + '<span></span>'; sx.innerHTML = CY_SPARK + '<span></span>';
-  $('span', lg).textContent = logged ? 'Edit period' : 'Log period'; $('span', sx).textContent = 'Log symptoms';
-  lg.classList.add('is-cyl'); sx.classList.add('is-cys'); lg.classList.remove('is-log');
-  lg.addEventListener('click', function () { if (logged) { lfCyLogSheet(t); return; } S.cy.d[t] = 2; lfCyAfter(); buzz(8); lfToast('Period day logged'); });
+  var going = lfCyGoing(); if (going) lg.id = 'lfCyEnd';
+  $('span', lg).textContent = going ? 'End period' : logged ? 'Edit period' : 'Log period'; $('span', sx).textContent = 'Log symptoms';
+  lg.classList.add('is-cyl'); sx.classList.add('is-cys'); lg.classList.remove('is-log'); sx.classList.remove('is-log');
+  lg.addEventListener('click', function () {
+    if (going) { var was = S.cy.op; delete S.cy.op; lfCyAfter(); buzz(8); lfToast('Period ended today', function () { S.cy.op = was; lfCyAfter(); }); return; }
+    if (logged) { lfCyLogSheet(t); return; }
+    S.cy.d[t] = 2; S.cy.op = t; lfCyAfter(); buzz(8);
+    lfToast('Period started. Each day counts until you end it', function () { delete S.cy.d[t]; if (S.cy.op === t) delete S.cy.op; lfCyAfter(); });
+  });
   sx.addEventListener('click', function () { lfCyLogSheet(t); });
   return c;
 }
@@ -10640,7 +10679,7 @@ function lfCyDaySec(k) {
   if (!past) return w;
   var on = S.cy.d[k] != null, row = el('<div class="lf-bshow lf-cy-row"><span>Period day</span><button type="button" class="lf-tgl" role="switch" aria-label="Period day"><i></i></button></div>'), tg = $('button', row);
   tg.setAttribute('aria-checked', on ? 'true' : 'false');
-  tg.addEventListener('click', function () { if (S.cy.d[k] != null) delete S.cy.d[k]; else S.cy.d[k] = 2; buzz(8); lfCyAfter(); w.replaceWith(lfCyDaySec(k)); });
+  tg.addEventListener('click', function () { if (S.cy.d[k] != null) { delete S.cy.d[k]; if (S.cy.op && k >= S.cy.op) delete S.cy.op; } else S.cy.d[k] = 2; buzz(8); lfCyAfter(); w.replaceWith(lfCyDaySec(k)); });
   w.appendChild(row);
   if (on) {
     var fl = el('<div class="lf-pills lf-cy-fl" role="group" aria-label="How heavy"></div>');
@@ -10690,6 +10729,7 @@ function lfCyIntro() {
     if (plv) S.cy.pl = plv;
     var sv = date && date.value, tk = ymd(today());
     if (sv && sv <= tk) { var a = lfCyDn(sv); for (var i = 0; i < S.cy.pl; i++) { var kk = lfCyDk(a + i); if (kk <= tk && S.cy.d[kk] == null) S.cy.d[kk] = 2; } }
+    if (sv && sv <= tk && lfCyDn(tk) - lfCyDn(sv) < S.cy.pl) S.cy.op = sv;
     lfCyAfter();
   });
   return w;
@@ -10761,6 +10801,7 @@ function lfCyAskOn() {
     if (!S.cy) S.cy = { on: 1, pl: 5, cl: 28, d: {}, sx: {} }; S.cy.on = 1; S.cy.pl = pl;
     var sv = date.value;
     if (sv && sv <= tk) { var a = lfCyDn(sv); for (var i = 0; i < S.cy.pl; i++) { var kk = lfCyDk(a + i); if (kk <= tk && S.cy.d[kk] == null) S.cy.d[kk] = 2; } }
+    if (sv && sv <= tk && lfCyDn(tk) - lfCyDn(sv) < S.cy.pl) S.cy.op = sv;
     close(); lfCyAfter(); lfToast('Cycle tracking is on. Find it in the Calendar.');
   });
   document.addEventListener('keydown', esc);
@@ -11069,15 +11110,8 @@ function lfWoSheet(w, editable) {
   /* no delete here: a finished workout is opened to be read, and the red
      button at its foot was the one thing on the sheet you never wanted.
      It lives behind the pencil now, which only the record draws. */
-  /* PICK IT BACK UP: for fifteen minutes after you finish, a workout opened from the record can be reopened as if you were still training, for the set you forgot to tick. Only from the record, never from Home, and only while nothing else is in progress. */
-  var rs = null;
-  if (editable && lfCanResume(w)) {
-    rs = el('<button type="button" class="lf-btn is-full lf-wo-re" id="lfWoResume">' + IC.play + '<span>Resume workout</span><small></small></button>');
-    $('small', rs).textContent = lfResumeLeft(w);
-    b.appendChild(rs);
-  }
+  /* Resume is not here any more: it lives on Home's card, in Second session's place, where somebody who has just finished will look for it. */
   var sh = lfSheet({ title: w.n, body: b, key: 'wk' });
-  if (rs) rs.addEventListener('click', function () { sh.close(true); setTimeout(function () { lfResume(w); }, 260); });
   if (editable) {
     var pen = el('<button type="button" class="lf-x lf-ed-open" id="lfWoEdit" aria-label="Edit workout">' + IC.pen + '</button>');
     pen.addEventListener('click', function () { sh.close(true); lfWoEdit(w); });
@@ -11085,7 +11119,7 @@ function lfWoSheet(w, editable) {
   }
   return sh;
 }
-var LF_RESUME_MS = 15 * 60000;
+var LF_RESUME_MS = 30 * 60000, lfResumeT = 0;
 function lfCanResume(w) {
   if (act || !w || !(w.e > 0) || (w.ac && !w.x.length) || S.wo.indexOf(w) < 0) return false;
   var ago = Date.now() - w.e; return ago >= 0 && ago <= LF_RESUME_MS;
@@ -11093,7 +11127,7 @@ function lfCanResume(w) {
 function lfResumeLeft(w) { var m = Math.max(1, Math.ceil((LF_RESUME_MS - (Date.now() - w.e)) / 60000)); return m + ' min left'; }
 /* the finished workout taken back off the record and put back on the bench: every logged set ticked, the plan's targets where it had one, the same start, so the clock and the record read as one session. Finishing it again saves it in its place. */
 function lfResume(w) {
-  if (!lfCanResume(w)) { lfToast(act ? 'Finish the workout you are in first' : 'It has been more than 15 minutes'); return; }
+  if (!lfCanResume(w)) { lfToast(act ? 'Finish the workout you are in first' : 'It has been more than 30 minutes'); return; }
   var rt = w.rt ? rtById(w.rt) : null, cp = function (q) { return JSON.parse(JSON.stringify(q)); };
   S.wo.splice(S.wo.indexOf(w), 1); lfSave();
   act = { id: w.id, s: w.s, n: w.n, rt: w.rt || null, rest: 0, x: [], re: 1 };
@@ -11809,7 +11843,7 @@ var LF_FOOD = false;
 function lfFoodPill(c) {
   if (!c) return c;
   /* FOOD SITS BESIDE WHATEVER THE CARD'S BUTTON IS: Start, Train anyway, Other workout on a choice day, Second session once you have trained. Only a card with none of them leaves it alone on its row. */
-  var go = $('#lfGo', c) || $('#lfOther', c) || $('#lfAgain', c);
+  var go = $('#lfGo', c) || $('#lfOther', c) || $('#lfAgain', c) || $('#lfHmResume', c);
   var row = el('<div class="lf-gorow"></div>');
   var f = el('<button type="button" class="lf-food" id="lfFood" aria-label="Log food in Fuel">' + LF_FLAME + '<span>Food</span></button>');
   var shut = 0;
