@@ -47,6 +47,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     return { c, page };
   }
   const settle = (p) => p.waitForTimeout(450);
+  /* a card pops in from 94% of its size: anything that measures one waits for that to end, however busy the machine is */
+  const settled = (pg) => pg.evaluate(() => Promise.race([Promise.all([...document.querySelectorAll('.lf-gq-c')].flatMap((c) => c.getAnimations()).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]).then(() => new Promise((r) => { /* and for the page to be drawn again: an idle page can answer with the size from before its last frame */ requestAnimationFrame(() => requestAnimationFrame(() => r(1))); setTimeout(() => r(0), 2000); })));
   /* the split's days, each as its sheet prints it */
   async function days(page) {
     await page.click('.lf-bar [data-v="lib"]'); await settle(page);
@@ -194,7 +196,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const c = await browser.newContext(Object.assign({}, PHONE, o || {}));
       await c.addInitScript(freeze('2026-12-28T18:00:00')); await c.addInitScript(`window.__lfNoCyAsk = 0; window.__lfNoIntro = 1; window.__lfNoXmas = 1;`);
       await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
-      const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e))); await p.goto(`${BASE}/lift/`); await p.waitForTimeout(2600); return { c, p };
+      const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e))); await p.goto(`${BASE}/lift/`); await p.waitForTimeout(2600); await settled(p); return { c, p };
     };
     const at = (p) => p.evaluate(() => { const o = document.querySelector('.lf-gq.lf-su'); if (!o) return null; const c = o.querySelector('.lf-gq-c').getBoundingClientRect(), g = [...o.querySelectorAll('.lf-su-p')].filter((x) => !x.inert), bs = [...g[0].querySelectorAll('button'), ...o.querySelectorAll('#lfSuNo, #lfSuBack')].filter((b) => getComputedStyle(b).visibility !== 'hidden').map((b) => b.getBoundingClientRect());
       return { n: g.length, t: g[0].querySelector('h2').textContent, box: [c.left, c.top, c.width, c.height].map(Math.round).join(), mid: Math.abs(c.top + c.height / 2 - innerHeight / 2) < 2, tap: bs.every((r) => r.width >= 43.5 && r.height >= 43.5), inside: [...g[0].querySelectorAll('*')].every((x) => { const r = x.getBoundingClientRect(); return !r.width || (r.left >= c.left - .5 && r.right <= c.right + .5 && r.bottom <= c.bottom + .5); }), sheet: document.querySelectorAll('.lf-sheet').length, sw: document.documentElement.scrollWidth, go: (g[0].querySelector('.lf-su-go') || {}).textContent || '', no: o.querySelector('#lfSuNo').textContent }; });
@@ -352,7 +354,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('with notifications refused the switch goes back off and says why', /^false\|Allow notifications/.test(v5), v5);
     /* the recap */
     const C2 = Object.assign({}, CY, { d: Object.assign({}, CY.d, D('2026-12-28', 1)) }), RC = 'window.__lfRecap = 1;';
-    const q = await openRm(C2, RC, '2026-12-28'); await q.pg.waitForSelector('#lfCyRecap', { timeout: 6000 }).catch(() => {}); await q.pg.waitForTimeout(700);
+    const q = await openRm(C2, RC, '2026-12-28'); await q.pg.waitForSelector('#lfCyRecap', { timeout: 6000 }).catch(() => {}); await q.pg.waitForTimeout(400); await settled(q.pg);
     const c1 = await q.pg.evaluate(() => { const m = document.querySelector('#lfCyRecap'); return m && { h: Math.round(m.querySelector('.lf-gq-c').getBoundingClientRect().height), t: [...m.querySelectorAll('h2, p, .lf-mid-b, .lf-su-r')].map((x) => x.textContent).join('/') }; });
     ok('a new period brings one card, the size of the others, on the cycle that closed', !!c1 && c1.h === 502 && c1.t === 'Your last cycle/30 Nov – 27 Dec/28daysSame as usual for you/Period5 days/Workouts2', c1);
     if (c1) await q.pg.click('#lfCyRecap .lf-su-go'); await q.pg.waitForTimeout(1200); const c2 = await q.pg.evaluate(() => (document.querySelector('#lfCyOne') || document.body).textContent.slice(0, 40)); await q.pg.evaluate(() => document.querySelector('button[data-v="home"]').click()); await q.pg.waitForTimeout(1700); const c3 = await q.pg.evaluate(() => [!!document.querySelector('#lfCyRecap'), JSON.parse(localStorage.getItem('lift.v1')).cy.rc > 0].join()); await q.c.close();
@@ -2116,7 +2118,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('with one way on and no pill: a plain Update link with an arrow, no fill, no rounding, no underline, tall enough to press, and where it goes written small under it', !!fs1 && fs1.links === 1 && fs1.label === 'Update' && fs1.note === 'Opens the App Store' && fs1.href === 'https://apps.apple.com/app/id123' && fs1.bg === 'rgba(0, 0, 0, 0)' && fs1.under === 'none' && fs1.radius === '0px' && fs1.h >= 44 && fs1.chev, fs1);
     await fo.c.close();
     const ft = await mkF('1.58', '');
-    ok('before the App Store link is in the file the same link opens TestFlight and says so', await ft.page.evaluate(() => { const a = document.querySelector('#lfForceGo'); return !!a && a.getAttribute('href') === 'itms-beta://' && /TestFlight/.test(a.querySelector('small').textContent); }));
+    ok('with no link in the file it still goes to the App Store page', await ft.page.evaluate(() => { const a = document.querySelector('#lfForceGo'); return !!a && a.getAttribute('href') === 'https://apps.apple.com/app/id6833453418' && /App Store/.test(a.querySelector('small').textContent); }));
     await ft.c.close();
     const rm = await mkF('1.58', 'https://apps.apple.com/app/id123', { reducedMotion: 'reduce' });
     ok('with reduced motion the halo holds still', await rm.page.evaluate(() => getComputedStyle(document.querySelector('.lf-force-h')).animationName === 'none'));
@@ -2124,6 +2126,47 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const ok1 = await mkF('1.59', 'https://apps.apple.com/app/id123');
     ok('an app at the minimum is left alone', await ok1.page.locator('#lfForce').count() === 0);
     await ok1.c.close();
+  }
+
+  /* ── THE WEBSITE COPY IS ONE SCREEN: Get Lift, and a way to bring workouts over ── */
+  {
+    const gate = async (seed, clip, w, hash) => {
+      const c = await browser.newContext(Object.assign({}, PHONE, { viewport: { width: w || 390, height: 844 } }));
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfGate = 1; window.__cp = null; if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { if (!${clip}) return Promise.reject(new Error('no')); window.__cp = t; return Promise.resolve(); } } });`);
+      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto(`${BASE}/lift/${hash || ''}`); await page.waitForTimeout(2200);
+      return { c, page };
+    };
+    const gs = Date.parse('2026-10-05T09:00:00'), gwo = [{ id: 'gw1', d: '2026-10-05', s: gs, e: gs + 2700000, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 50, r: 8 }] }] }];
+    const look = (pg) => pg.evaluate(() => {
+      const o = document.querySelector('#lfWeb'); if (!o) return null;
+      const R = (e) => e.getBoundingClientRect(), go = o.querySelector('#lfWebGo'), mv = o.querySelector('#lfWebMv');
+      return { href: go.getAttribute('href'), goH: R(go).height, mv: mv ? mv.innerText.replace(/\s+/g, ' ').trim() : '', mvH: mv ? R(mv).height : 0, tx: (o.querySelector('#lfWebTx') || {}).value || '',
+        covers: R(o).width === innerWidth && R(o).height === innerHeight, wide: document.documentElement.scrollWidth <= innerWidth, behind: [...document.body.querySelectorAll('button,a,input')].filter((e) => !o.contains(e) && R(e).height > 0).length, inn: [...o.querySelectorAll('a,button,p,b,small')].every((e) => R(e).left >= 0 && R(e).right <= innerWidth) };
+    });
+    const g1 = await gate({ goal: 3, tour: true, wo: gwo }, true), a1 = await look(g1.page);
+    ok('the website shows one screen: Get Lift goes to the App Store, it covers the page, and nothing behind it is drawn or can be reached', !!a1 && a1.href === 'https://apps.apple.com/app/id6833453418' && a1.goH >= 44 && a1.covers && a1.behind === 0, a1);
+    ok('anyone who logged there is offered their workouts, in a target tall enough to press', !!a1 && /^Copy my workouts/.test(a1.mv) && a1.mvH >= 44, a1);
+    if (a1 && a1.mv) { await g1.page.click('#lfWebMv'); await g1.page.waitForTimeout(300); }
+    const a2 = await look(g1.page), cp = await g1.page.evaluate(() => window.__cp || '');
+    ok('copying says so on that screen and names the button the app carries, and what is copied holds the workout', !!a2 && /^Copied/.test(a2.mv) && /Move from the web version/.test(a2.mv) && /"gw1"/.test(cp), [a2, cp.length]);
+    await g1.c.close();
+    const g2 = await gate({ goal: 3, tour: true, wo: gwo }, false, 320);
+    if (await g2.page.locator('#lfWebMv').count()) { await g2.page.click('#lfWebMv'); await g2.page.waitForTimeout(300); }
+    const a3 = await look(g2.page);
+    ok('a browser that refuses the clipboard is given the text on the same screen, and at 320 nothing runs off it', !!a3 && /"gw1"/.test(a3.tx) && /Restore/.test(a3.mv) && a3.wide && a3.inn, a3 && Object.assign({}, a3, { tx: a3.tx.length }));
+    await g2.c.close();
+    const g3 = await gate({ goal: 3, tour: true, wo: [] }, true, 390, '#add=ABCDEFGH'), a4 = await look(g3.page);
+    ok('a friend invite opened by somebody new shows the same screen, with nothing to copy', !!a4 && a4.mv === '' && a4.covers && a4.behind === 0, a4);
+    await g3.c.close();
+    /* THE INSTALLED APP NEVER MEETS IT, whatever the switch says */
+    const c5 = await browser.newContext(PHONE);
+    await c5.addInitScript(`window.__lfNoIntro = 1; window.__lfGate = 1; const P = new Proxy({}, { get: (t, k) => k === 'then' ? undefined : () => Promise.resolve({ remove() {} }) }); window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: P } };`);
+    await c5.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    const p5 = await c5.newPage(); await p5.goto(`${BASE}/lift/`); await p5.waitForTimeout(1500);
+    ok('the installed app never shows it', await p5.locator('#lfWeb').count() === 0 && await p5.locator('#lfHome, .lf-home, main').count() > 0);
+    await c5.close();
   }
 
   /* ── PROGRESS SITS UNDER THE WEEK'S TARGETS on Home ── */
@@ -2242,24 +2285,25 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const real = await page.evaluate(() => window.__fj.EXERCISES.slice(0, 2).map((e) => e.n));
     rec.cur.x[0].n = real[0]; rec.cur.x[1].n = real[1];
     await page.evaluate(([n, cur]) => { const T = window.__fj; T.FRS.list.push({ c: 'ABCD2345', n: 'Sam', s: { lv: n - 60000, lx: n + 3600e3 } }); T.frJoin({ c: 'ABCD2345', n: 'Sam' }, { lv: n - 60000, cur }, null); }, [NOW, rec.cur]);
-    const chip = () => page.evaluate(() => { const c = document.getElementById('lfFrLive'); return c ? { txt: c.querySelector('span') ? c.querySelector('span').textContent : '', tw: c.classList.contains('is-tw'), me: c.classList.contains('is-me'), shown: !c.hidden } : null; });
+    /* two names under the header, a dot a set, and the line under whoever is up; the old bar over the rest timer is not there as well */
+    const chip = () => page.evaluate(() => { const c = document.getElementById('lfTwBar'), o = document.getElementById('lfFrLive'); if (!c) return null; const s = [...c.querySelectorAll('span')], u = c.querySelector('u'), r = c.getBoundingClientRect(), q = u.getBoundingClientRect(), n = (e) => e.querySelectorAll('s.d').length + '/' + e.querySelectorAll('s').length; return { lab: c.getAttribute('aria-label') || '', names: s.map((e) => e.querySelector('b').textContent).join(), dots: s.map(n).join(), line: getComputedStyle(u).opacity === '0' ? '' : q.left + 1 < r.left + r.width / 2 ? 'me' : 'them', shown: !c.hidden, h: Math.round(r.height), old: !!o && !o.hidden, over: c.compareDocumentPosition(document.querySelector('.lf-session .lf-sh-bd')) === 4 }; });
     const turn = () => page.evaluate(() => { const t = window.__fj.act && window.__fj.act.tw; return t ? { t: t.t, k: t.k } : null; });
     await page.waitForFunction(() => { const t = window.__fj.act && window.__fj.act.tw; return t && t.k === 1; }, null, { timeout: 8000 }).catch(() => {});
     const c0 = await chip();
-    ok('joining pairs you with them, and the chip above the rest timer says so', c0 && c0.shown && c0.tw && /Training with Sam/.test(c0.txt) && !c0.me, { c0, t: await turn() });
+    ok('joining pairs you with them: two names at the top of the workout, their sets counted, nobody up yet, and no second bar at the foot', c0 && c0.shown && c0.names === 'You,Sam' && /,1\/3$/.test(c0.dots) && !c0.line && /^Training with Sam/.test(c0.lab) && c0.h >= 44 && c0.over && !c0.old, { c0, t: await turn() });
     ok('the first look only records where they are: no turn is called, no banner', (await turn()).t === '' && await page.evaluate(() => ![...document.querySelectorAll('.lf-wkdone b')].some((b) => /Your set/.test(b.textContent))), await turn());
     /* THEY TICK A SET: it is yours, and the phone says so */
     rec.cur.x[0].d.push([100, 8, 0]);
     await page.waitForFunction(() => { const t = window.__fj.act.tw; return t && t.t === 'me'; }, null, { timeout: 8000 }).catch(() => {});
     const ban = await page.evaluate(() => { const b = [...document.querySelectorAll('.lf-wkdone')].filter((x) => /Your set/.test(x.textContent))[0]; return b ? b.querySelector('b').textContent + '|' + b.querySelector('.lf-wkd-s').textContent : ''; });
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(700);
     const c1 = await chip();
-    ok('when they tick a set the chip says Your set, ringed, and a banner says who finished', c1 && /Your set/.test(c1.txt) && c1.me && /^Your set\|Sam just finished a set/.test(ban), { c1, ban });
+    ok('when they tick a set the line goes under You, their dot lights, and a banner says who finished', c1 && /^Your set/.test(c1.lab) && c1.line === 'me' && /,2\/4$/.test(c1.dots) && /^Your set\|Sam just finished a set/.test(ban), { c1, ban });
     /* YOU TICK ONE: it is theirs */
     await page.evaluate(() => { const T = window.__fj; T.act.x[0].sets[0].ok = 1; T.lfTick(); });
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(700);
     const c2 = await chip();
-    ok('when you tick a set it becomes their set, and the ring goes', c2 && /Sam.s set/.test(c2.txt) && !c2.me && (await turn()).t === 'them', { c2, t: await turn() });
+    ok('when you tick a set your dot lights and the line slides under them', c2 && /^Sam.s set/.test(c2.lab) && c2.line === 'them' && /^1\//.test(c2.dots) && (await turn()).t === 'them', { c2, t: await turn() });
     /* A DROP SET IS NOT A TURN */
     rec.cur.x[0].d.push([60, 5, 1]);
     await page.waitForTimeout(4600);
@@ -2273,9 +2317,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* THEY FINISH: the pairing ends, said once */
     rec.lv = 0; rec.lx = 0; rec.cur = null;
     await page.waitForFunction(() => !window.__fj.act.tw, null, { timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(800);
     const c3 = await chip(), ban3 = await page.evaluate(() => [...document.querySelectorAll('.lf-wkdone b')].map((b) => b.textContent).join('|'));
-    ok('when they finish the pairing ends: the chip goes back to normal and it says so', (await turn()) === null && /Sam finished/.test(ban3) && (!c3 || !c3.tw), { c3, ban3 });
+    ok('when they finish the pairing ends: the names go and it says so', (await turn()) === null && /Sam finished/.test(ban3) && !!c3 && !c3.shown, { c3, ban3 });
     await c.close();
   }
 

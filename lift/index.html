@@ -715,7 +715,8 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-lsp-r i.is-h { background: var(--lsh); }
 .lf-lsp-r i.is-l { background: var(--lsl); }
 .lf-lsp-r em { flex: none; font-style: normal; font-weight: 500; font-size: 14px; color: var(--dim); }
-.lf-web-go { max-width: 260px; text-decoration: none; display: grid; place-items: center; } .lf-web-mv { margin-top: 10px; }
+.lf-web-go { max-width: 260px; text-decoration: none; display: grid; place-items: center; } .lf-web-mv { margin-top: 10px; } .lf-web-tx { height: 120px; margin-top: 10px; padding: 12px; font-size: 16px; }
+html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .lf-force-h { animation: none; } }
 .lf-rowl em { font-style: normal; color: var(--dim); }
 .lf-rowl b { font-weight: 600; }
@@ -1468,10 +1469,10 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-frlive em { font-style: normal; color: var(--dim); font-weight: 700; }
 .lf-frlive.is-n em { color: var(--ink); background: var(--card2); border-radius: 999px; padding: 2px 9px; }
 .lf-frlive[hidden] { display: none; }
-/* training together: whose set it is. Yours is ringed in their colour; theirs is the plain line. */
-.lf-frlive.is-tw em { font-variant-numeric: tabular-nums; }
-.lf-frlive.is-tw.is-me { background: color-mix(in srgb, var(--log) 16%, var(--card)); box-shadow: inset 0 0 0 1.5px var(--log); }
-.lf-frlive.is-tw.is-me span { font-weight: 800; }
+/* training together: whose set it is. Two names and one thin line, always in your accent */
+.lf-twb { position: relative; display: grid; grid-template-columns: 1fr 1fr; flex: none; width: calc(100% - 40px); height: 44px; margin: -6px 20px -8px; padding: 0; border: 0; background: none; color: var(--dim); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; } .lf-twb::after { content: ''; position: absolute; left: 0; right: 0; bottom: 5px; height: 1px; background: var(--line); }
+.lf-twb span { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 0 8px; transition: color .25s; } .lf-twb b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lf-twb .on { color: var(--ink); } .lf-twb i { display: flex; flex: none; gap: 4px; font-style: normal; font-variant-numeric: tabular-nums; } .lf-twb s { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, currentColor 30%, transparent); } .lf-twb s.d { background: currentColor; }
+.lf-twb u { position: absolute; z-index: 1; left: 0; bottom: 4px; width: 50%; height: 2px; border-radius: 2px; background: var(--log-g, var(--log)); opacity: 0; transition: transform .32s var(--ease), opacity .2s; } .lf-twb.is-me u { opacity: 1; } .lf-twb.is-th u { opacity: 1; transform: translateX(100%); } @media (prefers-reduced-motion: reduce) { .lf-twb u { transition: none; } }
 
 /* CYCLE: opt-in, in its own rose and teal and never the accent. A period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is teal. */
 .lf-cy-h { display: block; margin-top: 10px; font-size: 22px; line-height: 1.15; font-weight: 750; letter-spacing: -.01em; color: var(--ink); }
@@ -7067,6 +7068,8 @@ function lfOpenSession() {
   var body = el('<div><div id="lfExList"></div></div>');
   /* FRIENDS TRAINING NOW is the top line of the bottom bar, where the rest timer and Finish are: always in view, never over an exercise. One friend is named; two or more are a number. */
   var frc = el('<button type="button" class="lf-frlive" id="lfFrLive" hidden></button>'); frc.addEventListener('click', function () { lfFrLivePress(); });
+  /* TRAINING WITH A FRIEND, SET FOR SET: two names under the header with a thin line under whoever is up. It sits outside the list, so it stays while you scroll. */
+  var twb = el('<button type="button" class="lf-twb" id="lfTwBar" hidden><span><b>You</b><i></i></span><span><b></b><i></i></span><u aria-hidden="true"></u></button>'); twb.addEventListener('click', function () { lfFrLivePress(); });
   $('#lfGuide', head).addEventListener('click', function () { lfTour(); });
   /* THE REST TIMER LIVES IN THE FOOT, so it is on screen wherever you
      have scrolled to in the workout — it was the first line of the list
@@ -7081,6 +7084,7 @@ function lfOpenSession() {
   var finBar = el('<button type="button" class="lf-btn is-log" id="lfFinishBar" style="display:none">Finish workout</button>');
   sessSheet = lfSheet({ full: true, head: head, body: body, foot: [frc, rest, finBar], cls: 'lf-session', title: 'Workout',
     onClose: function () { sessSheet = null; clearInterval(tick); lfRender(); } });
+  var hdr = twb && $('.lf-sh-bd', sessSheet.el); if (hdr) hdr.parentNode.insertBefore(twb, hdr);
   lfFrLiveChip();
   /* NO MINIMISE ARROW IN THE HEADER: the handle above it is dragged down to put the workout away, and Escape does the same. */
   var discardAsk = function () {
@@ -12322,7 +12326,7 @@ function lfMoveCard() {
   var c, go, no;
   /* the app no longer greets a new phone with an offer to bring the web copy over: the few who have one are told how, and the button stays under Backup */
   if (LF_NATIVE) return null;
-  if (!LF_NATIVE && LF_APP_LIVE && S.wo.length && !lfMoved()) {
+  if (!LF_NATIVE && LF_APP_LIVE && !LF_WEB_GATE && S.wo.length && !lfMoved()) {
     c = el('<div class="lf-card" id="lfMoveCardW"><b style="display:block;font-size:19px;margin-bottom:4px">Lift is on the App Store</b><p class="lf-lab" style="margin:0 0 12px;text-transform:none;letter-spacing:0;font-size:13px">Move your workouts, streak and friends over in one tap. Nothing starts again.</p><div style="display:flex;gap:10px"><button type="button" class="lf-btn is-log lf-mvg" style="flex:1">Move to the app</button><button type="button" class="lf-btn lf-mvn">Later</button></div></div>');
     $('.lf-mvg', c).addEventListener('click', function () { lfMoveOut(); setTimeout(function () { window.open(LF_APP_URL, '_blank'); }, 400); });
   } else return null;
@@ -12394,7 +12398,7 @@ function lfFoodPill(c) {
   row.appendChild(f);
   return c;
 }
-var LF_APP_LIVE = false, LF_APP_URL = 'https://apps.apple.com/app/id6833453418';
+var LF_APP_LIVE = true, LF_APP_URL = 'https://apps.apple.com/app/id6833453418';
 var LF_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 /* ── THE WIDGETS: today, the week ring, the streak and the latest badge on the Home Screen and Lock Screen, and the rest as a Live Activity. Only the iPhone app has a way to hand them anything, so on the website all of this is a no-op. What goes is one small snapshot of counts and names: how many sessions this week, which day's routine is up, the streak and the name of the last badge. Never a set, a weight or a note. ── */
 /* THE PLUGIN HAS TO BE ASKED FOR. Capacitor puts a plugin under Capacitor.Plugins only once something calls registerPlugin for it, and this page is not built with a bundler, so nothing ever did: on a real iPhone LF_WGT was null, and every native thing (the widgets' data, the rest timer, haptics, Health, the Watch, reading a routine from a photo or PDF, a story into Instagram) quietly did nothing while the page looked fine. registerPlugin is what makes it exist. The tests' stand-in is found first, under Plugins. */
@@ -12411,18 +12415,30 @@ var lfCaps = { health: false, group: false, version: '' };
 var LF_MIN_URL = 'https://niko-999.github.io/lift/min.json';
 function lfVerCmp(a, b) { var x = String(a).split('.'), y = String(b).split('.'); for (var i = 0; i < 4; i++) { var p = parseInt(x[i] || 0, 10) || 0, q = parseInt(y[i] || 0, 10) || 0; if (p !== q) return p < q ? -1 : 1; } return 0; }
 /* LIFT IS AN IPHONE APP, NOT A WEBSITE. Opened in a browser it shows one screen: where to get it, and, for anyone who already logged here, a way to copy their workouts across. The page itself still has to be served, because the App Store build is made from it, and the test suite runs it on this machine, so only a real browser on the real site meets this screen. */
-/* OFF until the App Store page (or a public TestFlight link) is live, because Get Lift has to lead somewhere that installs it */
-var LF_WEB_GATE = false;
+/* ON, on request, now the app is on the App Store: Get Lift leads there. Everything under it is put away, so nothing behind the screen can be tabbed to or read out. */
+var LF_WEB_GATE = true;
 function lfWebGate() {
   if (LF_NATIVE || document.getElementById('lfWeb') || !(LF_WEB_GATE || window.__lfGate)) return;
   if (!window.__lfGate && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
   var has = S.wo.length > 0;
-  var o = el('<div class="lf-force" id="lfWeb" role="alertdialog" aria-modal="true" aria-labelledby="lfWebT"><div class="lf-force-c"><span class="lf-force-h" aria-hidden="true">' + LF_FLAME + '</span><b id="lfWebT">Lift lives on your iPhone</b><p></p><a class="lf-btn is-full lf-web-go" id="lfWebGo" target="_blank" rel="noopener">Get Lift</a></div></div>');
+  var o = el('<div class="lf-force" id="lfWeb" role="alertdialog" aria-modal="true" aria-labelledby="lfWebT"><div class="lf-force-c"><span class="lf-force-h" aria-hidden="true">' + LF_FLAME + '</span><b id="lfWebT">Lift lives on your iPhone</b><p></p><a class="lf-btn is-log is-full lf-web-go" id="lfWebGo" target="_blank" rel="noopener">Get Lift</a></div></div>');
   $('p', o).textContent = has ? 'Get the app to keep training. Your workouts here can come with you.' : 'Get the app to start training.';
   $('#lfWebGo', o).href = LF_APP_LIVE ? LF_APP_URL : 'https://testflight.apple.com/';
-  if (has) { var mv = el('<button type="button" class="lf-force-go lf-web-mv" id="lfWebMv"><span class="lf-force-u">Copy my workouts</span><small>Then open Lift and it brings them over</small></button>'); mv.addEventListener('click', lfMoveOut); $('.lf-force-c', o).appendChild(mv); }
+  if (has) { var mv = el('<button type="button" class="lf-force-go lf-web-mv" id="lfWebMv"><span class="lf-force-u">Copy my workouts</span><small aria-live="polite">Workouts, streak and friends</small></button>'); mv.addEventListener('click', function () { lfGateCopy(mv); }); $('.lf-force-c', o).appendChild(mv); }
   document.body.appendChild(o);
-  document.documentElement.style.overflow = 'hidden';
+  document.documentElement.classList.add('lf-gated');
+}
+/* the answer is given ON this screen, because a toast or a sheet would open behind it; the words name the button the app carries, and a browser that refuses the clipboard gets the text to copy by hand */
+function lfGateCopy(mv) {
+  var txt = lfMoveBundle(), u = $('.lf-force-u', mv), sm = $('small', mv);
+  var ok = function () { try { localStorage.setItem(LF_MV, ymd(today())); } catch (e) {} };
+  var done = function () { ok(); u.textContent = 'Copied'; sm.textContent = 'In Lift: You, then Move from the web version'; };
+  var hand = function () {
+    ok(); u.textContent = 'Copy this text'; sm.textContent = 'Then in Lift: You, then Restore';
+    var t = $('#lfWebTx'); if (!t) { t = el('<textarea class="lf-field lf-web-tx" id="lfWebTx" readonly aria-label="Your workouts"></textarea>'); mv.parentNode.appendChild(t); }
+    t.value = txt; t.focus(); t.select();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, hand); else hand();
 }
 function lfForceUpdate(url) {
   if (document.getElementById('lfForce')) return;
@@ -12696,10 +12712,11 @@ var frBeatDue = false;
    the sets done so far. Never the whole record. With sharing off in the
    friends settings it carries the start and the expiry and no sets */
 var frLvT = 0, frLvSig = '', frLvRetryN = 0, frLvRetryT = 0;
+/* the exercise you are on: the first with a set still to do */
+function frCurEx() { var c = null; if (act) act.x.forEach(function (e) { if (!c && e.sets.some(function (q) { return !q.ok; })) c = e; }); return c; }
 function frCurSets() {
   if (!act || FRS.live === false) return null;
-  var curEx = null;
-  act.x.forEach(function (e) { if (!curEx && e.sets.some(function (q) { return !q.ok; })) curEx = e; });
+  var curEx = frCurEx();
   /* THE WHOLE WORKOUT, IN ORDER. It used to send only the exercise you were on and the ones with a ticked set, so a friend who pressed Train with you a minute in got one exercise, or none at all at the start. Exercises you have not touched go out with no sets done and every set to go. */
   var x = act.x.slice(0, 24).map(function (e) {
     var d = [];
@@ -12745,7 +12762,7 @@ function frLiveList() { return FRS.on ? FRS.list.filter(function (f) { return !f
 function lfFrLiveChip() {
   var c = document.getElementById('lfFrLive'); if (!c) return;
   if (lfTwOf()) { lfTwChip(); return; }
-  if (c.classList.contains('is-tw')) { c.classList.remove('is-tw', 'is-me'); c.style.removeProperty('--log'); c._tw = ''; c.textContent = ''; }
+  var twb = document.getElementById('lfTwBar'); if (twb) lfDrawer(twb, false);
   var l = frLiveList(), showFr = !!l.length && !!act; lfDrawer(c, showFr); if (!showFr) return;
   var one = l.length === 1, txt = one ? (l[0].n || 'Friend') + ' is training now' : 'Active now';
   c.textContent = ''; c.insertAdjacentHTML('beforeend', '<svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.4 6.5-5.4s5.7 2 6.5 5.4"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14.9c1.8.8 3 2.5 3.5 5.1"/></svg>'); c.appendChild(el('<i aria-hidden="true"></i>'));
@@ -12995,27 +13012,35 @@ function lfTwPoll() {
     /* THEIR WORKOUT ENDED: the pairing ends with it, said once. A failed look (no signal) is not an ending, which is why a missing answer returns above. */
     if (!frLive({ lv: j.lv, lx: j.lx })) { act.tw = null; lfSaveAct(); lfBanner(IC_LINK, (tw.n || 'They') + ' finished', 'Back to your own workout'); lfFrLiveChip(); return; }
     if (!j.cur) return;
+    lfTwSeen = { c: tw.c, x: j.cur.x || [] };
     lfTwSync(tw, j.cur.x);
     var d = 0; (j.cur.x || []).forEach(function (e) { (e.d || []).forEach(function (q) { if (!q[2]) d++; }); });
     if (tw.k < 0) tw.k = d;
     else if (d > tw.k) { var n = d - tw.k; tw.k = d; tw.t = 'me'; tw.at = Date.now(); lfSaveAct(); lfTwCall(tw, n); }
     else if (d < tw.k) tw.k = d;
+    lfTwChip();
   }).catch(function () { lfTwBusy = 0; });
 }
 setInterval(lfTwPoll, 2000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) lfTwPoll(); });
-/* THE CHIP ABOVE THE REST TIMER says whose set it is, in their colour, with how long that turn has run. Rebuilt only when the words change, so the pulse and the clock are not restarted every second. */
+/* WHOSE SET IT IS, at the top of the workout: You and their name, each with a dot a set on the exercise they are on, and one thin line in your accent that slides under whoever is up. The bar over the rest timer it replaced was a second clock beside the first. Nobody is up until one of you ticks a set, and then there is no line. Past eight sets the dots are a count. */
+var lfTwSeen = null;
+function lfTwDots(h, d, n) {
+  var sig = d + '/' + n; if (h._s === sig) return; h._s = sig; h.textContent = '';
+  if (n > 8) { h.textContent = sig; return; }
+  for (var i = 0; i < n; i++) h.appendChild(el('<s' + (i < d ? ' class="d"' : '') + '></s>'));
+}
 function lfTwChip() {
-  var c = document.getElementById('lfFrLive'), tw = lfTwOf(); if (!c || !tw) return;
-  var nm = tw.n || 'them', me = tw.t === 'me', th = tw.t === 'them', f = lfTwFriend(), col = f && f.s ? frColOf(f.s) : '';
-  lfDrawer(c, true); c.classList.add('is-tw'); c.classList.toggle('is-me', me); c.classList.remove('is-n');
-  if (col) c.style.setProperty('--log', col); else c.style.removeProperty('--log');
-  var sig = (me ? 'm' : th ? 't' : 'n') + '|' + nm;
-  if (c._tw !== sig) { c._tw = sig; c.textContent = ''; c.appendChild(el('<i aria-hidden="true"></i>')); c.appendChild(el('<span></span>')); c.appendChild(el('<em></em>')); }
-  var txt = me ? 'Your set' : th ? nm + '\u2019s set' : 'Training with ' + nm;
-  $('span', c).textContent = txt;
-  $('em', c).textContent = tw.t && tw.at ? fmtClock(Date.now() - tw.at) : 'See';
-  c.setAttribute('aria-label', txt + '. See ' + nm + '\u2019s sets');
+  var c = document.getElementById('lfTwBar'), tw = lfTwOf(), old = document.getElementById('lfFrLive'); if (!c || !tw) return;
+  if (old) lfDrawer(old, false); lfDrawer(c, true);
+  var nm = tw.n || 'them', me = tw.t === 'me', th = tw.t === 'them', sp = $$('span', c);
+  var e = frCurEx() || act.x[act.x.length - 1], d = e ? e.sets.filter(function (q) { return q && q.ok; }).length : 0, n = e ? e.sets.length : 0;
+  var x = lfTwSeen && lfTwSeen.c === tw.c ? lfTwSeen.x : [], h = x.filter(function (q) { return q.c; })[0] || x[x.length - 1], hd = h ? (h.d || []).filter(function (q) { return !q[2]; }).length : 0, hn = h ? hd + (+h.l || 0) : 0;
+  if ($('b', sp[1]).textContent !== nm) $('b', sp[1]).textContent = nm;
+  lfTwDots($('i', sp[0]), d, n); lfTwDots($('i', sp[1]), hd, hn);
+  sp[0].classList.toggle('on', me); sp[1].classList.toggle('on', th); c.classList.toggle('is-me', me); c.classList.toggle('is-th', th);
+  var lab = (me ? 'Your set' : th ? nm + '\u2019s set' : 'Training with ' + nm) + '. You ' + d + ' of ' + n + (h ? ', ' + nm + ' ' + hd + ' of ' + hn : '') + '. See ' + nm + '\u2019s sets';
+  if (c.getAttribute('aria-label') !== lab) c.setAttribute('aria-label', lab);
 }
 /* A FRIEND IS TRAINING TOO: said the moment it is true, on whatever screen you are on, once for each friend. A friend already training when you start is announced; one who starts while you are is announced; one who stops and starts again is announced again. Each workout of yours begins with a clean slate. It used to remember only WHO was live as one list, so a second workout with the same friend, or the Friends tab being open, said nothing. */
 var frSyncWas = {}, frSyncAct = '';
