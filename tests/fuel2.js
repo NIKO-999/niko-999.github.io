@@ -2314,7 +2314,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(200);
       const autoD = await chrome();
       await page.click('.fu-sheet .fu-seg button[data-v="light"]'); await settle(page); await page.emulateMedia({ colorScheme: 'light' });
-      ok('theme-color and the status bar follow the face: on a press, before anything paints after a reload, and under Auto as the phone changes', light.mode === 'light' && light.tc === '#f2f2f7' && light.sb === 'default' && dark.mode === 'dark' && dark.tc === '#000000' && reload.tc === '#000000' && reload.sb === 'black-translucent' && autoL.mode === 'light' && autoL.tc === '#f2f2f7' && autoD.mode === 'dark' && autoD.tc === '#000000', { light, dark, reload, autoL, autoD });
+      ok('theme-color and the status bar follow the face: on a press, before anything paints after a reload, and under Auto as the phone changes', light.mode === 'light' && light.tc === '#f6f3ee' && light.sb === 'default' && dark.mode === 'dark' && dark.tc === '#000000' && reload.tc === '#000000' && reload.sb === 'black-translucent' && autoL.mode === 'light' && autoL.tc === '#f6f3ee' && autoD.mode === 'dark' && autoD.tc === '#000000', { light, dark, reload, autoL, autoD });
       await page.keyboard.press('Escape'); await settle(page);
     }
     ok('nothing threw', errors.length === 0, errors);
@@ -3541,6 +3541,36 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const q = await page.evaluate(() => { var m0 = document.documentElement.getAttribute('data-mode'); document.documentElement.setAttribute('data-mode', 'light'); var d = document.createElement('div'); d.style.color = 'var(--quiet)'; document.body.appendChild(d); var m = getComputedStyle(d).color.match(/\d+/g).map(Number); d.remove(); document.documentElement.setAttribute('data-mode', m0);
       var L = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }, l = 0.2126 * L(m[0]) + 0.7152 * L(m[1]) + 0.0722 * L(m[2]); return (1.05) / (l + 0.05); });
     ok('the light face\'s quiet grey reads at 4.5:1 on white', q >= 4.5, q);
+    /* THE LIGHT FACE IS WARM AND DARK ENOUGH TO READ: every grey on every
+       ground it is set on, the three macros apart from each other, and the
+       page's colour the same in the places that cannot read a token */
+    const lf = await page.evaluate(() => {
+      const R = document.documentElement, m0 = R.getAttribute('data-mode'), a0 = localStorage.getItem('fuel2.accent.v1');
+      localStorage.removeItem('fuel2.accent.v1'); R.setAttribute('data-mode', 'light'); window.fuAccPaint();
+      const d = document.createElement('i'); document.body.appendChild(d);
+      const col = (v) => { d.style.color = 'var(--' + v + ')'; return getComputedStyle(d).color.match(/\d+/g).map(Number).slice(0, 3); };
+      const lum = (x) => { const f = x.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+      const rat = (x, y) => { const a = lum(col(x)), b = lum(col(y)); return Math.round((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) * 100) / 100; };
+      const o = { read: {}, ink: rat('ink', 'bg'), pc: rat('mp', 'mc'), cf: rat('mc', 'mf'), bg: col('bg'), fr: frCol(-1), log: getComputedStyle(R).getPropertyValue('--log').trim(), page: getComputedStyle(R).getPropertyValue('--bg').trim() };
+      ['dim', 'quiet', 'log-ink', 'lift-ink'].forEach((t) => ['bg', 'card', 'card2'].forEach((g) => { o.read[t + '/' + g] = rat(t, g); }));
+      /* the diary's shares, on a white card, in cream and at every hue */
+      const pr = document.createElement('div'); pr.className = 'fu-dsm'; pr.innerHTML = '<em class="p"></em><em class="c"></em><em class="f"></em>'; document.body.appendChild(pr);
+      const any = (c) => { const n = c.match(/[\d.]+/g).map(Number).slice(0, 3); return /^color\(/.test(c) ? n.map((v) => v * 255) : n; };
+      o.share = 99; [''].concat([...Array(24).keys()].map((h) => String(h * 15))).forEach((h) => { localStorage.setItem('fuel2.accent.v1', h); window.fuAccPaint(); [...pr.children].forEach((e) => { o.share = Math.min(o.share, Math.round(1.05 / (lum(any(getComputedStyle(e).color)) + 0.05) * 100) / 100); }); });
+      localStorage.removeItem('fuel2.accent.v1'); pr.remove();
+      d.remove(); if (a0 !== null) localStorage.setItem('fuel2.accent.v1', a0); R.setAttribute('data-mode', m0); window.fuAccPaint();
+      return o;
+    });
+    ok('every grey on the light face reads at 4.5:1 on the page, a card and a field', Object.values(lf.read).every((v) => v >= 4.5), lf.read);
+    ok('its headings are near black and its page is warm', lf.ink >= 12 && lf.bg[0] > lf.bg[2], { ink: lf.ink, bg: lf.bg });
+    ok('the diary\'s shares read at 4.5:1 on a white card, in every colour', lf.share >= 4.5, lf.share);
+    ok('protein, carbs and fat stand apart on it', lf.pc >= 2 && lf.cf >= 1.7, { pc: lf.pc, cf: lf.cf });
+    {
+      const rd = (f) => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
+      const mf = JSON.parse(rd('fuel2/manifest.json')), cap = JSON.parse(rd('fuel2-ios/capacitor.config.json')), h = rd('fuel2/index.html');
+      const all = { meta: (h.match(/name="theme-color" content="([^"]+)"/) || [])[1], script: (h.match(/dark \? '#000000' : '([^']+)'/) || [])[1], mb: mf.background_color, mt: mf.theme_color, cap: (JSON.stringify(cap).match(/"backgroundColor":"([^"]+)"/) || [])[1] };
+      ok('and the page is one colour everywhere it is written, a friend\'s cream too', Object.values(all).every((v) => v === lf.page) && lf.fr === lf.log, { all, page: lf.page, fr: lf.fr, log: lf.log });
+    }
     ok('nothing threw along the way', errors.length === 0, errors.slice());
     await c.close();
   }

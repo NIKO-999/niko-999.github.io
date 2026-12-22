@@ -120,6 +120,10 @@ Single-file apps that share a design system:
   fed by `capacitor-fuel-widgets` through `group.<bundle id>`: the page
   sends today's totals already worded in your units, and tomorrow's empty
   day so a widget turns over at midnight unopened. Never a food's name.
+  Its light face is warm (an off-white page, near-black type, a golden
+  cream), on request, after six restyles were drawn and turned down for the
+  design as it is. It is colour alone, and it is where Fuel and Lift differ;
+  the dark face is still Lift's.
   Friends is a fifth tab, off until turned on: Lift's board for days on
   target, a ring of seven days each. It sends `/v1/fuelfr/<code>` a name,
   a hue, each of the last 35 days as under / on / over, the streaks and
