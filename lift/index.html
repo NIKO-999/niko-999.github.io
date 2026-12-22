@@ -622,11 +622,12 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-btn.is-full { width: 100%; }
 .lf-again { display: flex; margin-top: 12px; width: 100%; justify-content: flex-start; padding: 0; border-radius: 0; background: none; color: var(--ink); font-size: 15px; box-shadow: inset 0 -1px 0 var(--line); }
 .lf-again > span::after { content: '\00a0\2192'; color: var(--dim); font-weight: 500; }
-.lf-card-pv { display: flex; justify-content: center; padding: 4px 0 8px; }
+.lf-sh-md { width: min(100%, 320px); margin: 12px auto 0; }
+.lf-card-pv { display: flex; flex-direction: column; align-items: center; padding: 4px 0 8px; }
 .lf-card-st { width: min(100%, 320px); aspect-ratio: 9 / 16; border-radius: 18px; background: #0b0b0e; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 18px 40px rgba(0,0,0,.5); overflow: hidden; }
 .lf-card-st canvas, .lf-card-st video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.lf-mw { display: flex; justify-content: center; padding: 34px 0 6px; }
-.lf-mw-st { height: min(calc(100dvh - var(--safe-t) - 196px), calc((100vw - 56px) * 16 / 9)); max-width: 100%; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #0c0c0e; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 18px 40px rgba(0,0,0,.5); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lf-mw { display: flex; flex-direction: column; align-items: center; padding: 34px 0 6px; }
+.lf-mw-st { height: min(calc(100dvh - var(--safe-t) - 252px), calc((100vw - 56px) * 16 / 9)); max-width: 100%; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #0c0c0e; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 18px 40px rgba(0,0,0,.5); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lf-mw-st canvas { display: block; width: 100%; height: 100%; }
 .lf-mw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .lf-ex { --ss: color-mix(in srgb, var(--log) 55%, #000); }
@@ -8145,6 +8146,107 @@ function lfCardDraw(sp, prog, into) {
   x.globalAlpha = 1;
   return cv;
 }
+/* ═══════════ THE SHARE LOOK ═══════════
+   Big thin type on a plain page, thin rings, hairlines between rows and no
+   boxes round anything. A finished workout and the month recap are drawn with
+   the same pen, in light or dark, always in the accent the app is wearing. */
+var LF_SHM = '';
+function lfShMode() { var v = LF_SHM; if (v) return v; try { v = localStorage.getItem('lift.share.v1') || ''; } catch (e) {} return v === 'light' || v === 'dark' ? v : document.documentElement.getAttribute('data-mode') === 'light' ? 'light' : 'dark'; }
+function lfShMix(a, b, t) { var p = lfRgb(a), q = lfRgb(b); return lfHex(p.map(function (v, i) { return Math.round(v * t + q[i] * (1 - t)); })); }
+/* THE ACCENT IS WORKED OUT FOR THE PAGE BEING DRAWN, not the one the app is on: a light story made from the dark app takes the light accent. One too close to its page to be seen is moved a little at a time until it is. */
+function lfShPal(mode) {
+  var dark = mode !== 'light', h = lfAccTmp !== undefined ? lfAccTmp : lfAccent(), got = {}, page = dark ? '#0c0c0e' : '#faf9f7';
+  if (h === null || h === undefined) got['--log'] = dark ? '#e1d4c2' : '#b5a084';
+  else lfAccTok(h, dark, { setProperty: function (k, v) { got[k] = v; }, removeProperty: function () {} });
+  var tone = /^#[0-9a-f]{6}$/i.test(got['--log']) ? got['--log'] : dark ? '#e1d4c2' : '#b5a084', pl = lfLum(lfRgb(page)), n = 0;
+  var cr = function () { var l = lfLum(lfRgb(tone)); return (Math.max(l, pl) + .05) / (Math.min(l, pl) + .05); };
+  while (cr() < 1.9 && n++ < 24) tone = lfShMix(tone, dark ? '#ffffff' : '#000000', .94);
+  return { page: page, ink: dark ? '#f5f5f7' : '#1a1a1c', dim: dark ? '#a1a1a8' : '#6a6a70', line: dark ? '#2b2b2f' : '#e2e0dc', tone: tone, on: lfLum(lfRgb(tone)) > .3 ? '#111114' : '#ffffff', soft: lfShMix(tone, page, dark ? .2 : .22) };
+}
+function lfShPen(cv, P) {
+  var W = 1080, H = 1920; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  var c = cv.getContext('2d'), o = { c: c, P: P, al: 1 };
+  /* tight tracking on the big type, only where the canvas can do it */
+  var trk = 'letterSpacing' in c;
+  var F = function (px, wt) { c.font = wt + ' ' + px + 'px Inter, -apple-system, system-ui, sans-serif'; if (trk) c.letterSpacing = (px > 70 ? -px * .035 : -px * .01) + 'px'; };
+  o.clear = function () { c.globalAlpha = 1; c.shadowBlur = 0; c.textBaseline = 'alphabetic'; c.fillStyle = P.page; c.fillRect(0, 0, W, H); };
+  o.wide = function (s, px, wt) { F(px, wt); return c.measureText(s).width; };
+  /* text at x, y; q: a (align), max (fit to a width), al (opacity) */
+  o.T = function (s, x, y, px, wt, col, q) {
+    q = q || {}; s = String(s); var al = o.al * (q.al === undefined ? 1 : q.al); if (al < .004) return px;
+    if (q.max) { var w, tr = 0; while ((w = o.wide(s, px, wt)) > q.max && tr++ < 4) px = px * q.max / w * .995; }
+    F(px, wt); c.textAlign = q.a || 'left'; c.fillStyle = col; c.globalAlpha = al; c.fillText(s, x, y); return px;
+  };
+  o.hl = function (x, y, w, p) { if (o.al < .004 || p === 0) return; c.globalAlpha = o.al; c.fillStyle = P.line; c.fillRect(x, y, w * (p === undefined ? 1 : p), 2); };
+  o.rr = function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+  o.fill = function (x, y, w, h, r, col) { if (o.al < .004) return; o.rr(x, y, w, h, r); c.globalAlpha = o.al; c.fillStyle = col; c.fill(); };
+  /* a group comes in: it fades up and rises into place. At nothing it is not drawn at all, because a phone's canvas has drawn shapes that were meant to be invisible */
+  o.G = function (p, fn) { if (p <= .004) return; var s = o.al; o.al = s * p; c.save(); c.translate(0, 30 * (1 - p)); fn(p); c.restore(); o.al = s; };
+  o.ring = function (cx, cy, r, p, lw) {
+    if (o.al < .004) return; c.globalAlpha = o.al; c.lineWidth = lw; c.lineCap = 'round'; c.strokeStyle = P.soft; c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.stroke();
+    if (p > .002) { c.strokeStyle = P.tone; c.beginPath(); c.arc(cx, cy, r, -1.5708, -1.5708 + 6.2832 * Math.min(1, p)); c.stroke(); }
+  };
+  /* a ring with a figure in it, over what it was before; with nothing before, the figure alone, larger */
+  o.frac = function (cx, cy, r, a, b, p, px, lab, lpx) {
+    o.ring(cx, cy, r, p, r * .09); var mx = r * 1.42;
+    if (b === '' || b === undefined || b === null) o.T(a, cx, cy + px * .46, px * 1.3, 400, P.ink, { a: 'center', max: mx });
+    else { o.T(a, cx, cy - r * .12, px, 500, P.ink, { a: 'center', max: mx }); o.hl(cx - r * .42, cy, r * .84); o.T(b, cx, cy + r * .12 + px * .74, px, 400, P.dim, { a: 'center', max: mx }); }
+    if (lab) o.T(lab, cx, cy + r + lpx * 1.75, lpx, 400, P.ink, { a: 'center' });
+  };
+  /* the mark and the name, top left of every page, and what the page is about top right */
+  o.head = function (right) {
+    var ic = lfIconTint(P.ink, 148); c.globalAlpha = o.al; if (ic) c.drawImage(ic, 74, 263, 74, 74);
+    c.font = '600 30px Inter, -apple-system, system-ui, sans-serif'; if (trk) c.letterSpacing = '0px'; c.textAlign = 'left'; c.fillStyle = P.ink; var x = 154; 'LIFT'.split('').forEach(function (l) { c.fillText(l, x, 311); x += c.measureText(l).width + 9; });
+    o.T(right, 996, 311, 30, 400, P.dim, { a: 'right', max: 620 });
+  };
+  o.wrap = function (s, px, wt, mx) { F(px, wt); var out = [], ln = ''; String(s).split(' ').forEach(function (w) { var t = ln ? ln + ' ' + w : w; if (c.measureText(t).width > mx && ln) { out.push(ln); ln = w; } else ln = t; }); if (ln) out.push(ln); return out; };
+  return o;
+}
+/* A FINISHED WORKOUT. Everything sits between 250 and 1670 of 1920, the part of a story nothing covers. */
+function lfFinDraw(sp, prog, cv, mode) {
+  var P = lfShPal(mode), o = lfShPen(cv, P), T = o.T, c = o.c, ms = Math.max(0, Math.min(1, prog)) * 8600, L = 84, R = 996, BOT = 1668;
+  var cl = function (v) { return Math.max(0, Math.min(1, v)); }, ez = function (v) { return 1 - Math.pow(1 - cl(v), 4); }, at = function (t0, d) { return prog >= 1 ? 1 : ez((ms - t0) / (d || 800)); };
+  var ex = sp.ex || [], big = ex.length > 5, G = o.G;
+  o.clear(); G(at(0), function () { o.head(sp.day); });
+  /* a short workout has room for its name over two lines; a long one gives that to the sets */
+  var tl = big ? [sp.title] : o.wrap(sp.title, 120, 300, 912), y;
+  if (tl.length > 2) tl = [tl[0], tl.slice(1).join(' ')];
+  G(at(250), function () { tl.forEach(function (l, i) { T(l, 80, (big ? 440 : 466) + i * 122, big ? 100 : 120, 300, P.ink, { max: 912 }); }); });
+  y = (big ? 440 : 466) + (tl.length - 1) * 122 + (big ? 46 : 62);
+  o.hl(L, y, 912, at(600, 1200));
+  if (!ex.length && !(sp.rings || []).length) {
+    G(at(700), function () { o.ring(540, y + 430, 320, at(900, 2200), 14); T(Math.round(parseFloat(sp.hero) * at(700, 2400)), 540, y + 478, 220, 200, P.ink, { a: 'center', max: 520 }); T(sp.heroL, 540, y + 556, 44, 400, P.dim, { a: 'center' }); });
+    c.globalAlpha = 1; return cv;
+  }
+  var hpx = big ? 140 : 180; y += hpx * .98;
+  G(at(700), function () { var hn = parseFloat(String(sp.hero).replace(/,/g, '')), u = o.wide(sp.heroL, 40, 400); T(isFinite(hn) ? Math.round(hn * at(700, 2400)).toLocaleString() : sp.hero, 78, y, hpx, 300, P.ink, { max: 912 - u - 40 }); T(sp.heroL, R, y - 6, 40, 400, P.dim, { a: 'right' }); });
+  var rg = sp.rings || [], r = big ? 68 : 80;
+  if (rg.length) {
+    y += 62 + r;
+    rg.forEach(function (q, i) { G(at(1500 + i * 180), function () { var cx = rg.length === 1 ? 540 : 166 + i * 748 / (rg.length - 1); o.frac(cx, y, r, q[0], q[1], at(1700 + i * 180, 1400) * q[2], big ? 28 : 32, q[3], big ? 26 : 28); }); });
+    y += r + 50;
+    if (rg.some(function (q) { return q[1] !== ''; })) { y += 44; G(at(2300), function () { T('Rings show this time over last time', 540, y, 26, 400, P.dim, { a: 'center' }); }); }
+    y += 32;
+  } else y += 60;
+  /* EVERY EXERCISE, EVERY SET AND EVERY RECORD IS THERE, never "+ 1 more". Rows are the name with its sets under it, all shrinking together until they fit; when that would make them too small to read, the sets move up beside the name. Two lines are kept for as long as the sets on them can be read. */
+  var avail = BOT - y, tw = o.wide('RECORD', 22, 600) + 44, two = null, sc;
+  for (sc = 1.24; sc > .3; sc -= .03) {
+    var rows = ex.map(function (e) { var ln = o.wrap(e.t, 26 * sc, 400, 912 - (e.pr ? tw * sc + 30 : 0)); return { ln: ln, h: (62 + ln.length * 37) * sc }; }), tot = rows.reduce(function (a, q) { return a + q.h; }, 0);
+    two = { sc: sc, rows: rows }; if (tot <= avail) break;
+  }
+  var rh = avail / ex.length, npx = Math.min(32, rh * .5), one = 99, fit = ex.map(function (e) { var tg = e.pr ? tw * npx / 34 + 16 : 0, nm = Math.max(240, 884 - tg - o.wide(e.t, npx * .74, 400)), nw = Math.min(nm, o.wide(e.n, npx, 500)) + tg, px = Math.min(npx * .84, npx * .84 * (912 - nw - 28) / Math.max(1, o.wide(e.t, npx * .84, 400))); one = Math.min(one, px); return { nw: nw, nm: nm, px: px }; });
+  var tag = function (xr, ym, k) { var w = tw * k, h = 44 * k; o.fill(xr - w, ym - h / 2, w, h, h / 2, P.tone); T('RECORD', xr - w / 2, ym + 8 * k, 22 * k, 600, P.on, { a: 'center' }); };
+  var step = Math.min(400, 3200 / ex.length), yy = y, tall = 26 * two.sc >= Math.min(17, one);
+  ex.forEach(function (e, i) {
+    var y0 = yy, h = tall ? two.rows[i].h : rh; yy += h;
+    G(at(2700 + i * step), function () {
+      o.hl(L, y0, 912);
+      if (tall) { var k = two.sc; T(e.n, L, y0 + 44 * k, 33 * k, 500, P.ink, { max: 912 - (e.pr ? tw * k + 30 : 0) }); two.rows[i].ln.forEach(function (l, j) { T(l, L, y0 + (82 + j * 37) * k, 26 * k, 400, P.dim); }); if (e.pr) tag(R, y0 + h / 2, k); }
+      else { var m = y0 + h / 2, k2 = npx / 34; T(e.n, L, m + npx * .36, npx, 500, P.ink, { max: fit[i].nm }); if (e.pr) tag(L + fit[i].nw, m, k2); T(e.t, R, m + fit[i].px * .36, fit[i].px, 400, P.dim, { a: 'right' }); }
+    });
+  });
+  c.globalAlpha = 1; return cv;
+}
 /* what a finished workout says on the card: every set, one by one */
 function lfCardWorkout(w, prs) {
   var mins = w.s > 1e11 && w.e > w.s ? fmtDur(w.e - w.s) : '—';
@@ -8160,8 +8262,21 @@ function lfCardWorkout(w, prs) {
     return [exName(e.id, e.n), txt.replace(/\s+×/g, ' ×')];
   });
   if (w.cd) lines.push(['Cardio', lfCdTxt(w.cd)]);
-  return { kicker: 'Workout  ·  ' + fmtDay(w.d), title: w.n, sub: w.s > 1e11 ? fmtAt(new Date(w.s)) + '  ·  ' + mins : mins,
-    hero: lfNoSets(w) ? String(lfOnlyMin(w)) : Math.round(toDisp(woVol(w))).toLocaleString(), heroL: lfNoSets(w) ? 'minutes' : S.unit + ' moved', stats: lfNoSets(w) ? [[mins, 'time']] : [[mins, 'time'], [String(woSets(w)), 'sets'], [fmtBig(woReps(w)), 'reps']], prs: prs || [], lines: lines };
+  /* the rings: this session over the last one of the same name. With no last one the figure stands alone and the ring is whole */
+  var was = S.wo.filter(function (q) { return q !== w && !lfNoSets(q) && (q.d < w.d || (q.d === w.d && q.s < w.s)) && (w.rt ? q.rt === w.rt : q.n === w.n); }).sort(function (a, c) { return a.d < c.d ? -1 : a.d > c.d ? 1 : a.s - c.s; }).pop();
+  var min = function (q) { return q && q.s > 1e11 && q.e > q.s ? Math.max(1, Math.round((q.e - q.s) / 60000)) : 0; }, rings = [];
+  var ring = function (f, n, fm) { var v = f(w), b = was ? f(was) : 0; if (v > 0) rings.push([fm(v), b > 0 ? fm(b) : '', b > 0 ? Math.min(1, v / b) : 1, n]); };
+  if (!lfNoSets(w)) { ring(woVol, 'Weight', function (v) { return fmtBig(toDisp(v)); }); ring(woSets, 'Sets', String); ring(woReps, 'Reps', String); ring(min, 'Minutes', String); }
+  var bw = !lfNoSets(w) && !(woVol(w) > 0), sp1 = function (t) { return String(t).replace(/ /g, '\u00a0'); };
+  var ex = w.x.filter(function (e) { return e.sets.length; }).map(function (e) {
+    var t = e.sets.map(function (q) { return sp1(fmtWS(q.w) + ' × ' + lfRepTxt(q)); }), dr = [];
+    var wu = (e.wu || []).filter(function (q) { return q && +q.r > 0; }).map(function (q) { return sp1(fmtWS(q.w) + ' × ' + q.r); });
+    e.sets.forEach(function (q) { (q.ds || []).forEach(function (x) { dr.push(sp1('↓ ' + fmtWS(x.w) + ' × ' + x.r)); }); });
+    var n = exName(e.id, e.n); return { n: n, t: (wu.length ? sp1('Warm-up ') + wu.join(', ') + '    ' : '') + t.join('    ') + (dr.length ? '    ' + sp1('Drop set ') + dr.join('  ') : ''), pr: (prs || []).indexOf(n) >= 0 || (prs || []).indexOf(e.n) >= 0 };
+  });
+  if (w.cd && !lfNoSets(w)) ex.push({ n: 'Cardio', t: lfCdTxt(w.cd), pr: false });
+  return { day: fmtDay(w.d), rings: rings, ex: ex, kicker: 'Workout  ·  ' + fmtDay(w.d), title: w.n, sub: w.s > 1e11 ? fmtAt(new Date(w.s)) + '  ·  ' + mins : mins,
+    hero: lfNoSets(w) ? String(lfOnlyMin(w)) : bw ? String(woReps(w)) : Math.round(toDisp(woVol(w))).toLocaleString(), heroL: lfNoSets(w) ? 'minutes' : bw ? 'reps' : S.unit + ' moved', stats: lfNoSets(w) ? [[mins, 'time']] : [[mins, 'time'], [String(woSets(w)), 'sets'], [fmtBig(woReps(w)), 'reps']], prs: prs || [], lines: lines };
 }
 /* A STORY IS THE CARD, MOVING. The preview plays the card's animation and records itself as it plays (MediaRecorder on the very canvas you are watching), so what goes out is what you saw, as a short video. In the iPhone app it goes straight into the Instagram or Facebook story editor, the video already in place as the background; the phone's own share sheet is there for everything else. On the web it is shared as a file, or saved. No still picture is made or offered. */
 var LF_FB_APP_ID = '';
@@ -8170,8 +8285,14 @@ function lfCardMime() {
   for (var i = 0; i < c.length; i++) { try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(c[i])) return c[i]; } catch (e) {} }
   return '';
 }
+/* LIGHT OR DARK, under the story: remembered for the next one, and until it is chosen it is whichever the app is in */
+function lfShSeg(on) {
+  var g = el('<div class="lf-seg lf-sh-md" role="group" aria-label="Story theme"><button type="button" data-m="light">Light</button><button type="button" data-m="dark">Dark</button></div>'), paint = function () { var m = lfShMode(); $$('button', g).concat($$('.lf-sh-md button')).forEach(function (q) { q.setAttribute('aria-pressed', q.dataset.m === m); }); };
+  $$('button', g).forEach(function (q) { q.addEventListener('click', function () { if (q.dataset.m === lfShMode()) return; LF_SHM = q.dataset.m; try { localStorage.setItem('lift.share.v1', q.dataset.m); } catch (e) {} paint(); on(q.dataset.m); }); });
+  paint(); return g;
+}
 function lfShareCardSheet(sp, name) {
-  var dr = function (q, c) { if (sp.draw) sp.draw(q, c); else lfCardDraw(sp, q, c); };
+  var mode = lfShMode(), dr = function (q, c) { if (sp.draw) sp.draw(q, c, mode); else if (sp.wk) lfCardDraw(sp, q, c); else lfFinDraw(sp, q, c, mode); };
   var cv = document.createElement('canvas'), b = el('<div class="lf-card-pv"><div class="lf-card-st" aria-label="The story, as it will be shared"></div></div>');
   var holder = $('.lf-card-st', b); holder.appendChild(cv);
   /* THE STORY PLAYS ONCE, ON THE CANVAS YOU ARE LOOKING AT, AND THAT SAME CANVAS IS RECORDED. It starts blank, builds up, and stops on the finished card: nothing is swapped in afterwards, so there is no second showing and no reset. (It was drawn off screen while the finished card sat in view, which put the whole sheet up first and then wiped it to play it.) */
@@ -8183,7 +8304,7 @@ function lfShareCardSheet(sp, name) {
   var bar = document.createElement('i'); bar.setAttribute('aria-hidden', 'true'); gen.appendChild(bar);
   gen.setAttribute('aria-busy', 'true');
   foot.push(gen);
-  var enable = function () { foot.forEach(function (q) { q.disabled = false; }); bar.remove(); gen.removeAttribute('aria-busy'); };
+  var enable = function () { foot.forEach(function (q) { q.disabled = false; }); bar.remove(); gen.classList.remove('is-prep'); gen.removeAttribute('aria-busy'); };
   var file = function () { try { return new File([blob], name + '.' + ext, { type: mime.split(';')[0] }); } catch (e) { return null; } };
   var saveIt = function () { if (!blob) return; var a = document.createElement('a'); a.href = url; a.download = name + '.' + ext; document.body.appendChild(a); a.click(); a.remove(); lfToast('Saving the video'); };
   var toB64 = function (bl) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.readAsDataURL(bl); }); };
@@ -8204,45 +8325,49 @@ function lfShareCardSheet(sp, name) {
     } catch (e) { viaNative(); }
   });
   /* THE VIDEO TAKES ITS TIME: 7.6 seconds for the figures to count up and the lines to come in, then 2.6 held, so what is shared is a little over ten seconds. At five it was gone before you had read it. */
-  var DUR = sp.dur || 7600, HOLD = sp.hold || 2600, t0 = 0, chunks = [];
-  var finish = function () {
-    if (blob) return;
-    blob = new Blob(chunks, { type: mime.split(';')[0] || 'video/webm' }); if (dead) return;
-    url = URL.createObjectURL(blob);
-    /* the recording is for sharing; what you see stays the finished card, and a press plays the build again */
-    var replaying = false; holder.style.cursor = 'pointer'; holder.setAttribute('role', 'button'); holder.setAttribute('aria-label', 'The story, as it will be shared. Press to play it again');
-    holder.addEventListener('click', function () { if (replaying || dead) return; replaying = true; var r0 = 0; (function rp(now) { if (dead) return; if (!r0) r0 = now; var q = Math.min(1, (now - r0) / DUR); dr(q, cv); if (q < 1) requestAnimationFrame(rp); else replaying = false; })(performance.now()); });
-    window.lfStoryBytes = blob.size; enable();
-  };
-  var frame = function (now) {
-    if (dead) return; if (!t0) t0 = now;
-    var el0 = now - t0; dr(Math.min(1, el0 / DUR), cv);
-    bar.style.width = Math.min(100, el0 / (DUR + HOLD) * 100) + '%';
-    if (el0 < DUR + HOLD) raf = requestAnimationFrame(frame); else if (rec && rec.state !== 'inactive') rec.stop();
-  };
-  /* no recorder (an old browser): the finished card plays out once and the buttons stay off, because there is nothing to send */
-  /* THE FONT HAS TO BE THERE FIRST. A canvas asked to draw in a face the page has not used yet draws nothing at all, so the first card came up as shapes with no words in them; the card is drawn, and the recording started, once the face is loaded (or a second has passed). */
-  var begun = false;
+  var DUR = sp.dur || (sp.wk ? 7600 : 8600), HOLD = sp.hold || (sp.wk ? 2600 : 1600), take = 0, replaying = false;
+  /* the recording is for sharing; what you see stays the finished card, and a press plays the build again */
+  holder.addEventListener('click', function () { if (!blob || replaying || dead) return; replaying = true; var r0 = 0, my = take; (function rp(now) { if (dead || my !== take) { replaying = false; return; } if (!r0) r0 = now; var q = Math.min(1, (now - r0) / DUR); dr(q, cv); if (q < 1) requestAnimationFrame(rp); else replaying = false; })(performance.now()); });
+  /* ONE TAKE: blank, built up, held, and recorded as it plays. Changing Light or Dark throws the take away and starts another; every step checks it still belongs to the take that is running. */
   var begin = function () {
-    if (begun || dead) return; begun = true;
+    if (dead) return; var my = ++take, chunks = [], mr = null, t0 = 0, live = function () { return !dead && my === take; };
+    cancelAnimationFrame(raf); try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {}
+    if (url) { URL.revokeObjectURL(url); url = ''; } blob = null; rec = null;
+    foot.forEach(function (q) { q.disabled = true; }); bar.style.width = '0%'; gen.appendChild(bar); gen.classList.add('is-prep'); gen.setAttribute('aria-busy', 'true');
     dr(0, cv);
-  try {
-    if (!mime || !cv.captureStream) throw new Error('no recorder');
-    rec = new MediaRecorder(cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 4500000 });
-    rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-    rec.onstop = finish; rec.start(250); raf = requestAnimationFrame(frame);
-    /* a recorder that never stops leaves the button dim for ever: ask again, use what it has, or say so */
-    setTimeout(function () {
-      if (blob || dead) return;
-      try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {}
-      setTimeout(function () { if (blob || dead) return; if (chunks.length) finish(); else { bar.remove(); lfToast('The video did not finish. Close this and try again'); } }, 1500);
-    }, DUR + HOLD + 2500);
-  } catch (e) { dr(1, cv); foot.forEach(function (q) { q.disabled = true; }); bar.remove(); lfToast('This phone cannot make the video'); }
+    var finish = function () {
+      if (!live() || blob) return;
+      blob = new Blob(chunks, { type: mime.split(';')[0] || 'video/webm' }); url = URL.createObjectURL(blob);
+      holder.style.cursor = 'pointer'; holder.setAttribute('role', 'button'); holder.setAttribute('aria-label', 'The story, as it will be shared. Press to play it again');
+      window.lfStoryBytes = blob.size; enable();
+    };
+    var frame = function (now) {
+      if (!live()) return; if (!t0) t0 = now;
+      var el0 = now - t0; dr(Math.min(1, el0 / DUR), cv);
+      bar.style.width = Math.min(100, el0 / (DUR + HOLD) * 100) + '%';
+      if (el0 < DUR + HOLD) raf = requestAnimationFrame(frame); else if (mr.state !== 'inactive') mr.stop();
+    };
+    /* no recorder (an old browser): the finished card is shown and the button stays off, because there is nothing to send */
+    try {
+      if (!mime || !cv.captureStream) throw new Error('no recorder');
+      mr = rec = new MediaRecorder(cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 4500000 });
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = finish; mr.start(250); raf = requestAnimationFrame(frame);
+      /* a recorder that never stops leaves the button dim for ever: ask again, use what it has, or say so */
+      setTimeout(function () {
+        if (blob || !live()) return;
+        try { if (mr.state !== 'inactive') mr.stop(); } catch (e) {}
+        setTimeout(function () { if (blob || !live()) return; if (chunks.length) finish(); else { bar.remove(); lfToast('The video did not finish. Close this and try again'); } }, 1500);
+      }, DUR + HOLD + 2500);
+    } catch (e) { dr(1, cv); bar.remove(); lfToast('This phone cannot make the video'); }
   };
+  if (!sp.wk) b.appendChild(lfShSeg(function (m) { mode = m; if (take) begin(); }));
+  /* THE FONT HAS TO BE THERE FIRST. A canvas asked to draw in a face the page has not used yet draws nothing at all, so the first card came up as shapes with no words in them; the card is drawn, and the recording started, once the face is loaded (or a second has passed). */
+  var first = function () { if (!take) begin(); };
   try {
-    if (document.fonts && document.fonts.load) Promise.race([Promise.all([document.fonts.load('800 40px Inter'), document.fonts.load('700 30px Inter'), document.fonts.load('500 30px Inter')]), new Promise(function (res) { setTimeout(res, 1000); })]).then(begin, begin);
-    else begin();
-  } catch (e) { begin(); }
+    if (document.fonts && document.fonts.load) Promise.race([Promise.all([document.fonts.load('800 40px Inter'), document.fonts.load('300 40px Inter'), document.fonts.load('500 30px Inter')]), new Promise(function (res) { setTimeout(res, 1000); })]).then(first, first);
+    else first();
+  } catch (e) { first(); }
   var sh = lfSheet({ title: 'Share', body: b, foot: foot, onClose: function () { dead = true; cancelAnimationFrame(raf); try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {} if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 4000); } });
   if (sh.foot) sh.foot.classList.add('is-wrap');
   /* a press on the dim button lands here: say why nothing happened */
@@ -8322,7 +8447,7 @@ function lfWrapData(m) {
   if (tmv.length >= 3) {
     var tj = 0; tmb.forEach(function (c0, j) { if (c0 > tmb[tj]) tj = j; });
     var inb = tmv.filter(function (mn) { return mn >= TM[tj][2] && mn < TM[tj][3]; }).sort(function (x, y) { return x - y; }), med = inb[Math.floor(inb.length / 2)], r5 = Math.round(med / 5) * 5, dd = new Date(2000, 0, 1, Math.floor(r5 / 60) % 24, r5 % 60);
-    tm = { name: TM[tj][0], note: TM[tj][1], at: dd.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) };
+    tm = { mn: r5, name: TM[tj][0], note: TM[tj][1], at: dd.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) };
   }
   var w = { tm: tm, d: d, cardio: cardio, name: MON[m.getMonth()], year: m.getFullYear(), nDays: d.l.getDate(), off: (d.f.getDay() + 6) % 7, days: dys, trained: Object.keys(dys).length, avg: n ? tot / n : 0, tot: tot, lng: lng, up: up, mu: mu, heavy: heavy };
   /* THE PROGRESS SCENE: the lift that went up most, drawn as its best set in each session this month; and if nothing went up, the month's weeks of volume. Either needs two points to be a line, or the scene is not made. */
@@ -8341,6 +8466,13 @@ function lfWrapData(m) {
     }
   }
   w.pg = pg;
+  /* what each record was and what it is now, for the rings beside their names; and the month before's minutes */
+  w.prv = d.prs.map(function (n) {
+    var b = -1, z1 = -1; S.wo.forEach(function (x) { if (x.d > z) return; x.x.forEach(function (q) { if (exName(q.id, q.n) !== n) return; q.sets.forEach(function (t) { if (!(t.r > 0)) return; var v = +t.w || 0; if (x.d < a) b = Math.max(b, v); else z1 = Math.max(z1, v); }); }); });
+    var f1 = function (v) { return String(Math.round(toDisp(v) * 10) / 10); };
+    return z1 > 0 && b >= 0 ? { n: n, a: f1(z1), b: b > 0 ? f1(b) : '', up: '+' + f1(z1 - b) + ' ' + S.unit } : { n: n };
+  });
+  var pa = ymd(new Date(m.getFullYear(), m.getMonth() - 1, 1)); w.pvMin = S.wo.reduce(function (t, x) { return x.d >= pa && x.d < a && x.s > 1e11 && x.e > x.s ? t + (x.e - x.s) / 60000 : t; }, 0);
   /* THE PLAN, in the order the promo goes: the line, the numbers, the climb, the weeks coming in, any records, the close. About eighteen seconds with everything, about twelve with the least. */
   /* ABOUT TWENTY-FIVE SECONDS with the usual scenes. Each scene is written for a base length and played at KS times it, so the figures count and the lines come in at a pace you can read; the scenes that only some months have (the climb, when you train, cardio, records) are left out when there is nothing to say. */
   var KS = 1.3, plan = [{ k: 'open', dur: Math.round(2300 * KS) }, { k: 'cal', dur: Math.round(2800 * KS) }, { k: 'track', dur: Math.round(2600 * KS) }];
@@ -8354,138 +8486,98 @@ function lfWrapData(m) {
   w.plan = plan; w.total = s0; w.ks = KS;
   return w;
 }
-function lfWrapDraw(w, ms, cv, calm) {
-  var W = 1080, H = 1920; if (cv.width !== W) { cv.width = W; cv.height = H; }
-  var c = cv.getContext('2d'), P = w.plan, d = w.d, acc = (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2';
-  /* EVERY GLOW IS THE ACCENT, NEVER THE DEFAULT CREAM: the shadows behind the words and the fills under the icons were written as the cream's own numbers, so any other accent got a tan halo round its words. This is the accent as red, green and blue, and accA(a) is that colour at an alpha. */
-  var accRGB = (function () { var q = document.createElement('canvas').getContext('2d'); q.fillStyle = '#000'; q.fillStyle = acc; var h = String(q.fillStyle), m = /^#([0-9a-f]{6})$/i.exec(h), r;
-    if (m) { var n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
-    r = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(h); return r ? [+r[1], +r[2], +r[3]] : [225, 212, 194]; })();
-  var accA = function (al) { return 'rgba(' + accRGB[0] + ',' + accRGB[1] + ',' + accRGB[2] + ',' + al + ')'; };
+/* THE MONTH, SCENE BY SCENE, in the share look: the same pen, page and accent as a finished workout. */
+function lfWrapDraw(w, ms, cv, calm, mode) {
+  var P = lfShPal(mode), o = lfShPen(cv, P), T = o.T, G = o.G, c = o.c, plan = w.plan, d = w.d, st = d.st, L = 84, R = 996;
   ms = Math.max(0, Math.min(w.total, ms));
-  var i = 0; while (i < P.length - 1 && ms >= P[i].s + P[i].dur) i++;
-  var sl = P[i], lt = calm ? sl.dur : ms - sl.s, last = i === P.length - 1;
-  /* a short crossfade between scenes; the last one does not fade here, the whole video fades out at its end */
-  var al = calm ? 1 : Math.min(1, lt / 260) * (last ? 1 : Math.min(1, (sl.dur - lt) / 260));
-  var F = function (px, wt) { return wt + ' ' + px + 'px Inter, system-ui, sans-serif'; };
-  var clamp = function (v) { return Math.max(0, Math.min(1, v)); }, ease = function (k) { k = clamp(k); return 1 - Math.pow(1 - k, 3); };
-  var X = function (s, x, y, px, wt, col, al2, ta) { c.font = F(px, wt); c.fillStyle = col; c.textAlign = ta || 'left'; c.textBaseline = 'alphabetic'; c.globalAlpha = al * (al2 === undefined ? 1 : al2); c.fillText(s, x, y); };
-  var rr = function (x, y, ww, hh, r) { r = Math.min(r, ww / 2, hh / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + ww, y, x + ww, y + hh, r); c.arcTo(x + ww, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + ww, y, r); c.closePath(); };
-  /* spaced capitals, set a letter at a time so it works in every browser */
-  var SPC = function (s, cx, y, px, wt, col, sp, al2) { c.font = F(px, wt); var ws = [], tot = 0; for (var q = 0; q < s.length; q++) { ws[q] = c.measureText(s[q]).width; tot += ws[q] + (q < s.length - 1 ? sp : 0); } var x = cx - tot / 2; c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.globalAlpha = al * (al2 === undefined ? 1 : al2); for (var q2 = 0; q2 < s.length; q2++) { c.fillText(s[q2], x, y); x += ws[q2] + sp; } };
-  var at = function (t0, dur) { return calm ? 1 : ease((lt - (t0)) / (dur || 550)); };
-  var CARD = '#141417', DIM = '#a1a1a8', WHITE = '#f5f5f7', DARK = '#0c0c0e';
-  /* THE ROW'S ICON: one of the badge icons, tinted to the accent and kept, so it is drawn once and stamped after */
-  var ICO = function (name, cx, cy, size, col, al2) {
-    var key = name + col; lfWrapDraw.ic = lfWrapDraw.ic || {};
-    var q = lfWrapDraw.ic[key]; if (!q) { q = document.createElement('canvas'); q.width = q.height = 256; var qc = q.getContext('2d'); qc.save(); qc.scale(256 / BD_DF, 256 / BD_DF); bdIcon(qc, name); qc.restore(); qc.globalCompositeOperation = 'source-in'; qc.fillStyle = col; qc.fillRect(0, 0, 256, 256); lfWrapDraw.ic[key] = q; }
-    c.globalAlpha = al * (al2 === undefined ? 1 : al2); c.drawImage(q, cx - size / 2, cy - size / 2, size, size);
-  };
-  var check = function (cx, cy, r, on) { c.globalAlpha = al; c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); if (on) { c.fillStyle = acc; c.fill(); c.strokeStyle = DARK; c.lineWidth = r * .2; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(cx - .36 * r, cy + .02 * r); c.lineTo(cx - .08 * r, cy + .3 * r); c.lineTo(cx + .38 * r, cy - .28 * r); c.stroke(); } else { c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 4; c.stroke(); } };
-  var ROW = function (x, y, ww, hh, t0, on, name, val, big, ic) {
-    var p = at(t0), dy = 30 * (1 - p); c.globalAlpha = al * p; rr(x, y + dy, ww, hh, 30); c.fillStyle = CARD; c.fill();
-    var sav = al; al = sav * p;
-    if (ic) { c.globalAlpha = al; c.beginPath(); c.arc(x + 62, y + dy + hh / 2, 34, 0, 6.2832); c.fillStyle = accA(.16); c.fill(); ICO(ic, x + 62, y + dy + hh / 2, 104, acc); } else check(x + 56, y + dy + hh / 2, 28, on); X(name, x + (ic ? 124 : 112), y + dy + hh / 2 + 14, big ? 42 : 38, 600, WHITE); X(val, x + ww - 36, y + dy + hh / 2 + 14, big ? 42 : 36, 700, big ? WHITE : DIM, 1, 'right'); al = sav;
-  };
-  c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-  var gx = W / 2 - 370 + Math.sin(ms / 2000) * 80, gy = 700 + Math.cos(ms / 2500) * 60, g = c.createRadialGradient(gx + 370, gy + 370, 0, gx + 370, gy + 370, 760); g.addColorStop(0, acc); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = .15; c.fillStyle = g; c.fillRect(0, 0, W, H);
-  /* KEPT IN THE MIDDLE OF A STORY: a story's top and bottom are covered by the app it is posted in (its own bar, the music, the tools), so everything but the backdrop is drawn smaller, between about a seventh down and a fifth up from the foot. The design is drawn at full size from y 64 to 1620 and scaled into that band. */
-  c.save(); c.translate(W / 2, 905); c.scale(.84, .84); c.translate(-W / 2, -842);
-  /* progress across the top: one segment a scene */
-  var seg = (W - 140 - (P.length - 1) * 12) / P.length;
-  P.forEach(function (q, j) { var x = 70 + j * (seg + 12), fr = j < i ? 1 : j === i ? (calm ? 1 : lt / sl.dur) : 0; c.globalAlpha = 1; rr(x, 64, seg, 8, 4); c.fillStyle = 'rgba(255,255,255,.2)'; c.fill(); if (fr > 0) { rr(x, 64, Math.max(8, seg * fr), 8, 4); c.fillStyle = acc; c.fill(); } });
-  X(w.name.toUpperCase() + (w.year !== today().getFullYear() ? ' ' + w.year : '') + '  ·  RECAP', 90, 170, 34, 700, 'rgba(255,255,255,.55)');
-  lt = calm ? lt : lt / (w.ks || 1);
-  var TT = function (s) { X(s, W / 2, 340, 70, 700, WHITE, at(0), 'center'); };
-  var k = sl.k, st = d.st, E = 1;
-  /* a month's name is the biggest thing on the page and the widest word is September: it is fitted to the width, never cut */
-  var fitX = function (s, y, px, wt, col, al2, maxW) { c.font = F(px, wt); var w0 = c.measureText(s).width; if (w0 > maxW) px = Math.floor(px * maxW / w0); X(s, W / 2, y, px, wt, col, al2, 'center'); };
+  var i = 0; while (i < plan.length - 1 && ms >= plan[i].s + plan[i].dur) i++;
+  var sl = plan[i], lt = calm ? sl.dur : ms - sl.s, last = i === plan.length - 1, k = sl.k;
+  var cl = function (v) { return Math.max(0, Math.min(1, v)); }, ez = function (v) { return 1 - Math.pow(1 - cl(v), 4); }, at = function (t0, du) { return calm ? 1 : ez((lt - t0) / (du || 800)); };
+  o.clear(); o.head(w.name + (w.year !== today().getFullYear() ? ' ' + w.year : ''));
+  /* progress along the foot: one segment a scene */
+  var seg = (912 - (plan.length - 1) * 10) / plan.length;
+  plan.forEach(function (q, j) { var x = L + j * (seg + 10), fr = j < i ? 1 : j === i ? (calm ? 1 : lt / sl.dur) : 0; o.fill(x, 1650, seg, 6, 3, P.line); if (fr > 0) o.fill(x, 1650, Math.max(6, seg * fr), 6, 3, P.tone); });
+  /* a scene's heading, over two lines */
+  var TT = function (a, b) { G(at(0), function () { T(a, 80, 480, 108, 300, P.ink); T(b, 80, 594, 108, 300, P.ink); }); };
   if (k === 'open') {
-    c.save(); c.shadowColor = accA(.5); c.shadowBlur = 50; fitX(w.name, 880 + 30 * (1 - at(100)), 250, 800, acc, at(100), 900); c.restore();
-    X('recap', W / 2, 1040 + 24 * (1 - at(500)), 150, 700, WHITE, at(500), 'center');
-    X("Let's look at what you did", W / 2, 1170, 46, 500, DIM, at(1000), 'center');
+    G(at(150), function () { T('Your month', L, 800, 44, 400, P.dim); });
+    G(at(350), function () { T(w.name, 76, 1000, 240, 200, P.ink, { max: 900 }); });
+    o.hl(L, 1070, 912, at(900, 1400));
+    G(at(1100), function () { T(st.wo + (st.wo === 1 ? ' session' : ' sessions') + ' in ' + w.nDays + ' days', L, 1140, 40, 400, P.dim); });
   } else if (k === 'cal') {
-    TT('The days you trained.');
-    var cell = 124, gap = 12, x0 = 70, y0 = 800, tot = w.nDays, lit = 0;
-    for (var n0 = 1; n0 <= tot; n0++) if (w.days[n0] && (calm || lt >= 450 + (n0 - 1) * 56 + 260)) lit++;
-    c.font = F(230, 800); var ns = String(lit), nw = c.measureText(ns).width; c.font = F(60, 700); var os = 'of ' + tot + ' days', ow = c.measureText(os).width, sx = W / 2 - (nw + 24 + ow) / 2;
-    c.save(); c.shadowColor = accA(.45); c.shadowBlur = 36; X(ns, sx, 620, 230, 800, acc, at(100)); c.restore(); X(os, sx + nw + 24, 620, 60, 700, DIM, at(100));
-    ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach(function (q, j) { X(q, x0 + j * (cell + gap) + cell / 2, 764, 30, 700, 'rgba(255,255,255,.4)', at(100), 'center'); });
-    for (var n = 1; n <= tot; n++) {
-      var st0 = 450 + (n - 1) * 56, kk = calm ? 1 : clamp((lt - st0) / 260), on = !!w.days[n], pos = w.off + n - 1, cx = x0 + (pos % 7) * (cell + gap), cy = y0 + Math.floor(pos / 7) * (cell + gap);
-      c.globalAlpha = al * at(100); rr(cx, cy, cell, cell, 30); c.fillStyle = 'rgba(255,255,255,.05)'; c.fill();
-      if (on && kk > 0) { var sc = .7 + .3 * ease(kk), sz = cell * sc; c.globalAlpha = al * kk; rr(cx + (cell - sz) / 2, cy + (cell - sz) / 2, sz, sz, 30); c.fillStyle = acc; c.fill(); }
-      X(String(n), cx + cell / 2, cy + cell / 2 + 15, 42, 700, on && kk > .5 ? '#0c0c0e' : 'rgba(255,255,255,.38)', at(100), 'center');
+    TT('The days', 'you trained');
+    G(at(700), function () { o.frac(896, 510, 100, String(w.trained), String(w.nDays), at(900, 1500) * w.trained / w.nDays, 42); });
+    var cw = 952 / 7, rh = 129;
+    'MTWTFSS'.split('').forEach(function (q, j) { T(q, 64 + cw * (j + .5), 780, 26, 500, P.dim, { a: 'center', al: at(100) }); });
+    for (var n = 1; n <= w.nDays; n++) {
+      var p = w.off + n - 1, cx = 64 + cw * (p % 7 + .5), cy = 884 + rh * Math.floor(p / 7), on = !!w.days[n], kk = on ? at(500 + n * 45, 500) : 0;
+      if (kk > .004) { c.globalAlpha = kk; c.strokeStyle = P.tone; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(cx, cy, 54, -1.5708, -1.5708 + 6.2832 * kk); c.stroke(); }
+      T(n, cx, cy + 12, 34, on ? 600 : 400, on ? P.ink : P.dim, { a: 'center', al: at(100) });
     }
   } else if (k === 'track') {
-    TT('You showed up.');
-    var rows = [['Sessions', String(st.wo), 'cal'], ['Sets', String(st.sets), 'dumb'], ['Moved', Math.round(toDisp(st.vol)).toLocaleString() + ' ' + S.unit, 'weight']];
-    rows.forEach(function (q, j) { ROW(88, 500 + j * 136, 904, 112, 300 + j * 450, true, q[0], q[1], true, q[2]); });
-    var cy2 = 500 + rows.length * 136 + 50;
-    X('Trained on ' + w.trained + ' of ' + w.nDays + ' days', W / 2, cy2, 38, 500, DIM, at(1700), 'center');
-    if (d.top && d.mu[d.top] > 0) X('Most trained: ' + d.top + ', ' + lfSetsN(d.mu[d.top]) + ' sets', W / 2, cy2 + 64, 38, 500, DIM, at(2000), 'center');
+    TT('You', 'showed up');
+    /* against the month before, by the same rule as the rest of the app: enough workouts in it, and three months on record */
+    var cmp = d.pv.wo >= LF_DELTA_MIN && lfMonths3(), f = function (v) { return cmp ? v : ''; }, rt = function (a, b) { return cmp && b > 0 ? Math.min(1, a / b) : 1; };
+    var hrs = function (m0) { return m0 < 60 ? Math.round(m0) + 'm' : Math.round(m0 / 60) + 'h'; };
+    var rows = [[st.wo, d.pv.wo, 'Sessions', String], [st.sets, d.pv.sets, 'Sets', String]];
+    if (st.vol > 0) rows.push([st.vol, d.pv.vol, S.unit + ' moved', function (v) { return fmtBig(toDisp(v)); }]);
+    if (d.mins > 0) rows.push([d.mins, w.pvMin, 'Training', hrs]);
+    rows.forEach(function (q, j) { G(at(300 + j * 220), function () { o.frac(rows.length === 3 && j === 2 ? 540 : 300 + (j % 2) * 480, 830 + Math.floor(j / 2) * 390, 138, q[3](q[0]), cmp && q[1] > 0 ? q[3](q[1]) : '', at(400 + j * 220, 1500) * rt(q[0], q[1]), 54, q[2], 36); }); });
+    var pm = MON[(d.f.getMonth() + 11) % 12], ft = [];
+    if (cmp) ft.push(w.name + ' over ' + pm); if (d.top && d.mu[d.top] > 0) ft.push('Most trained: ' + d.top + ', ' + lfSetsN(d.mu[d.top]) + ' sets');
+    G(at(1700), function () { ft.forEach(function (s, j) { T(s, 540, 1548 + j * 46, 32, 400, P.dim, { a: 'center', max: 912 }); }); });
   } else if (k === 'prog') {
-    var pg = w.pg, pts = pg.pts;
-    TT(pg.lift ? 'You got stronger.' : 'You kept building.');
-    var cx0 = 88, cy0 = 400, cw = 904, ch = 540; c.globalAlpha = al * at(100); rr(cx0, cy0, cw, ch, 40); c.fillStyle = CARD; c.fill();
-    var px0 = cx0 + 44, pw = cw - 88, py0 = cy0 + 50, ph = ch - 110;
-    c.globalAlpha = al * at(100); c.strokeStyle = '#26262b'; c.lineWidth = 2; for (var gl = 0; gl < 4; gl++) { var gy2 = py0 + gl * ph / 3; c.beginPath(); c.moveTo(px0, gy2); c.lineTo(px0 + pw, gy2); c.stroke(); }
-    var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), pad = (hi - lo) * .18 || Math.max(1, hi * .1); lo -= pad; hi += pad;
-    var XY = pts.map(function (v, j) { return [px0 + pw * j / (pts.length - 1), py0 + ph * (1 - (v - lo) / (hi - lo))]; });
-    var path = function () { c.beginPath(); c.moveTo(XY[0][0], XY[0][1]); for (var j = 0; j < XY.length - 1; j++) { var p0 = XY[Math.max(0, j - 1)], p1 = XY[j], p2 = XY[j + 1], p3 = XY[Math.min(XY.length - 1, j + 2)]; c.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]); } };
-    var rv = calm ? 1 : ease((lt - 300) / 2000);
-    c.save(); c.beginPath(); c.rect(px0 - 20, cy0, (pw + 40) * rv, ch); c.clip();
-    path(); c.lineTo(XY[XY.length - 1][0], py0 + ph + 30); c.lineTo(XY[0][0], py0 + ph + 30); c.closePath(); var fg = c.createLinearGradient(0, py0, 0, py0 + ph + 30); fg.addColorStop(0, accA(.34)); fg.addColorStop(1, accA(0)); c.globalAlpha = al; c.fillStyle = fg; c.fill();
-    path(); c.globalAlpha = al; c.strokeStyle = acc; c.lineWidth = 9; c.lineCap = 'round'; c.lineJoin = 'round'; c.shadowColor = accA(.7); c.shadowBlur = 18; c.stroke(); c.restore();
-    var dot = calm ? 1 : clamp((lt - 2200) / 300);
-    if (dot > 0) { var ep = XY[XY.length - 1]; c.save(); c.globalAlpha = al * dot; c.fillStyle = acc; c.shadowColor = acc; c.shadowBlur = 26; c.beginPath(); c.arc(ep[0], ep[1], 14, 0, 6.2832); c.fill(); c.restore(); }
-    var cu2 = calm ? 1 : ease((lt - 500) / 1900);
-    c.save(); c.shadowColor = accA(.5); c.shadowBlur = 40; X(pg.fmt(cu2), W / 2, 1160, 200, 800, acc, at(300), 'center'); c.restore();
-    X(pg.cap, W / 2, 1260, 44, 500, DIM, at(900), 'center'); X(pg.sub, W / 2, 1330, 40, 500, WHITE, at(1500), 'center');
+    var pg = w.pg, pts = pg.pts; TT(pg.lift ? 'You got' : 'You kept', pg.lift ? 'stronger' : 'building');
+    G(at(300), function () { T(pg.fmt(at(500, 1900)), 76, 860, 200, 200, P.ink, { max: 912 }); });
+    G(at(800), function () { T(pg.cap, L, 950, 42, 400, P.dim, { max: 912 }); T(pg.sub, L, 1006, 36, 400, P.dim, { max: 912 }); });
+    var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), pd = (hi - lo) * .2 || Math.max(1, hi * .1); lo -= pd; hi += pd;
+    var XY = pts.map(function (v, j) { return [L + 912 * j / (pts.length - 1), 1090 + 430 * (1 - (v - lo) / (hi - lo))]; }), j0;
+    for (j0 = 0; j0 < 4; j0++) o.hl(L, 1090 + j0 * 430 / 3, 912);
+    var line = function () { c.beginPath(); c.moveTo(XY[0][0], XY[0][1]); for (var q = 0; q < XY.length - 1; q++) { var mx = (XY[q][0] + XY[q + 1][0]) / 2; c.bezierCurveTo(mx, XY[q][1], mx, XY[q + 1][1], XY[q + 1][0], XY[q + 1][1]); } };
+    var rv = at(500, 2000), tr = lfRgb(P.tone).join(',');
+    if (rv > .002) {
+      c.save(); c.beginPath(); c.rect(60, 1040, 960 * rv, 540); c.clip(); c.globalAlpha = 1;
+      line(); c.lineTo(R, 1520); c.lineTo(L, 1520); c.closePath(); var g = c.createLinearGradient(0, 1090, 0, 1520); g.addColorStop(0, 'rgba(' + tr + ',.45)'); g.addColorStop(1, 'rgba(' + tr + ',0)'); c.fillStyle = g; c.fill();
+      line(); c.strokeStyle = P.tone; c.lineWidth = 7; c.lineCap = c.lineJoin = 'round'; c.stroke(); c.restore();
+    }
+    var dp = at(2100, 500); if (dp > .004) { var e = XY[XY.length - 1]; c.globalAlpha = dp; c.fillStyle = P.page; c.strokeStyle = P.tone; c.lineWidth = 6; c.beginPath(); c.arc(e[0], e[1], 13, 0, 6.2832); c.fill(); c.stroke(); }
   } else if (k === 'wk') {
-    var wks = d.weeks.slice(0, 6), on2 = wks.map(function (q) { return S.goal > 0 ? q.met : q.wo > 0; }), cnt = on2.filter(Boolean).length, tot2 = wks.length;
-    TT('Week by week.');
-    var rx = W / 2, ry = 600, rad = 150, rp = calm ? 1 : ease((lt - 300) / 1500);
-    c.globalAlpha = al; c.lineWidth = 24; c.strokeStyle = '#1e1e22'; c.beginPath(); c.arc(rx, ry, rad, 0, 6.2832); c.stroke();
-    if (cnt > 0) { c.save(); c.globalAlpha = al; c.strokeStyle = acc; c.lineCap = 'round'; c.shadowColor = accA(.6); c.shadowBlur = 24; c.beginPath(); c.arc(rx, ry, rad, -1.5708, -1.5708 + 6.2832 * (cnt / tot2) * rp); c.stroke(); c.restore(); }
-    X((calm ? cnt : Math.round(cnt * rp)) + '/' + tot2, rx, ry + 38, 110, 800, WHITE, 1, 'center');
-    X(S.goal > 0 ? 'weeks on goal' : 'weeks trained', rx, ry + rad + 80, 36, 500, DIM, at(400), 'center');
-    /* only the weeks you trained in get a row: a week with nothing in it, at the edge of the month, is not a thing to list */
-    var shown = []; wks.forEach(function (q, j) { if (q.wo > 0) shown.push([q, on2[j]]); });
-    shown.forEach(function (q0, j) {
-      var q = q0[0], lo2 = q.m < d.f ? d.f : q.m, lab = 'Week of ' + lo2.getDate() + ' ' + MON[lo2.getMonth()].slice(0, 3);
-      ROW(88, 900 + j * 112, 904, 92, 600 + j * 300, q0[1], lab, q.wo + (q.wo === 1 ? ' session' : ' sessions'), false);
-    });
+    var wks = d.weeks.slice(0, 6), hit = wks.filter(function (q) { return S.goal > 0 ? q.met : q.wo > 0; }).length, nw = wks.length, sw = (912 - 16 * (nw - 1)) / nw;
+    TT('Week by', 'week');
+    G(at(400), function () { o.frac(896, 510, 100, String(hit), String(nw), at(500, 1500) * hit / nw, 42); });
+    G(at(200), function () { T(S.goal > 0 ? 'Weeks on goal' : 'Weeks trained', L, 740, 44, 400, P.dim); });
+    wks.forEach(function (q, j) { G(at(600 + j * 200), function () { var x = L + j * (sw + 16), pr = S.goal > 0 ? Math.min(1, q.n / S.goal) : q.wo > 0 ? 1 : 0; o.fill(x, 850, sw, 12, 6, P.soft); if (pr > 0) o.fill(x, 850, Math.max(12, sw * pr * at(800 + j * 200)), 12, 6, P.tone); T(j + 1, x + sw / 2, 910, 30, 500, P.dim, { a: 'center' }); }); });
+    /* only the weeks you trained in get a row */
+    wks.filter(function (q) { return q.wo > 0; }).forEach(function (q, j) { G(at(1200 + j * 180), function () { var Y = 954 + j * 126, lo2 = q.m < d.f ? d.f : q.m; o.hl(L, Y, 912); T('Week of ' + lo2.getDate() + ' ' + MON[lo2.getMonth()].slice(0, 3), L, Y + 76, 38, 400, P.ink); T(q.wo + (q.wo === 1 ? ' session' : ' sessions'), R, Y + 76, 38, 500, P.ink, { a: 'right' }); }); });
   } else if (k === 'tm') {
-    TT('When you train.');
-    c.save(); c.shadowColor = accA(.5); c.shadowBlur = 44; fitX(w.tm.name, 640 + 26 * (1 - at(200)), 190, 800, acc, at(200), 900); c.restore();
-    X('Most of your sessions started around', W / 2, 800, 46, 600, DIM, at(700), 'center');
-    var tmain = w.tm.at.replace(/\s*[AaPp]\.?\s?[Mm]\.?$/, ''), tmer = w.tm.at.slice(tmain.length).trim().toLowerCase();
-    c.font = F(230, 800); var tw0 = c.measureText(tmain).width; c.font = F(90, 700); var tw1 = tmer ? c.measureText(tmer).width + 24 : 0, tx0 = W / 2 - (tw0 + tw1) / 2;
-    X(tmain, tx0, 1060, 230, 800, WHITE, at(1000)); if (tmer) X(tmer, tx0 + tw0 + 24, 1060, 90, 700, DIM, at(1000));
-    X(w.tm.note, W / 2, 1180, 50, 500, DIM, at(1500), 'center');
+    TT('When you', 'train');
+    var tm = w.tm, bare = tm.at.replace(/\s*[AaPp]\.?\s?[Mm]\.?$/, ''), mer = tm.at.slice(bare.length).trim().toLowerCase();
+    /* the ring is a clock face: filled round to the hour you start */
+    G(at(150), function () { o.ring(540, 1060, 330, at(250, 1700) * ((tm.mn % 720) / 720 || 1), 14); });
+    G(at(400), function () { T(bare, 540, 1108, 210, 200, P.ink, { a: 'center', max: 540 }); }); if (mer) G(at(700), function () { T(mer, 540, 1190, 48, 400, P.dim, { a: 'center' }); });
+    G(at(1000), function () { T(tm.name, 540, 1504, 60, 300, P.ink, { a: 'center' }); T(tm.note, 540, 1568, 36, 400, P.dim, { a: 'center', max: 912 }); });
   } else if (k === 'cd') {
-    var cd = w.cardio;
-    TT('You also did');
-    var cm = calm ? cd.m : Math.round(cd.m * ease((lt - 300) / 1100));
-    c.save(); c.shadowColor = accA(.5); c.shadowBlur = 44; X(cm + ' min', W / 2, 720, 210, 800, acc, at(200), 'center'); c.restore();
-    X(cd.n + (cd.n === 1 ? ' session' : ' sessions') + '  ·  ' + Math.round(cd.m / cd.n) + ' min each', W / 2, 810, 44, 500, DIM, at(900), 'center');
-    cd.k.slice(0, 3).forEach(function (q, j) { ROW(88, 920 + j * 124, 904, 100, 1100 + j * 300, true, q[0], q[1] + ' min', true); });
+    var cd = w.cardio; TT('You also', 'did cardio');
+    G(at(200), function () { T((calm ? cd.m : Math.round(cd.m * at(300, 1500))) + ' min', 76, 880, 210, 200, P.ink, { max: 912 }); });
+    G(at(800), function () { T(cd.n + (cd.n === 1 ? ' session' : ' sessions') + ', about ' + Math.round(cd.m / cd.n) + ' min each', L, 970, 42, 400, P.dim); });
+    cd.k.slice(0, 4).forEach(function (q, j) { G(at(1000 + j * 220), function () { var Y = 1050 + j * 140; o.hl(L, Y, 912); T(q[0], L, Y + 84, 42, 400, P.ink); T(q[1] + ' min', R, Y + 84, 42, 500, P.ink, { a: 'right' }); }); });
   } else if (k === 'pr') {
-    var prs = d.prs;
-    TT('You set');
-    c.save(); c.shadowColor = accA(.5); c.shadowBlur = 40; X(String(calm ? prs.length : Math.round(prs.length * ease((lt - 200) / 1000))), W / 2, 800, 360, 800, acc, at(100), 'center'); c.restore();
-    X(prs.length === 1 ? 'new record' : 'new records', W / 2, 900, 60, 700, DIM, at(500), 'center');
-    prs.slice(0, 4).forEach(function (q, j) { var s2 = q.length > 26 ? q.slice(0, 25) + '…' : q, p = at(800 + j * 280); X(s2, W / 2, 1060 + j * 110 + 24 * (1 - p), 58, 700, WHITE, p, 'center'); });
+    var prs = w.prv, show = prs.length > 6 ? 5 : prs.length, h = Math.min(190, (1600 - 740) / (show + (prs.length > show ? .6 : 0))), r = Math.min(66, h * .39);
+    TT('New', prs.length === 1 ? 'record' : 'records');
+    if (prs.length > 1) G(at(300), function () { T(calm ? prs.length : Math.round(prs.length * at(300, 900)), R, 594, 150, 200, P.ink, { a: 'right' }); });
+    prs.slice(0, show).forEach(function (q, j) { G(at(400 + j * 160), function () {
+      var Y = 740 + j * h, m = Y + h / 2; o.hl(L, Y, 912);
+      if (q.a) o.frac(L + 6 + r, m, r, q.a, q.b, at(500 + j * 160, 1000), r * .42);
+      T(q.n, q.a ? L + 2 * r + 46 : L, m + 14, 42, 400, P.ink, { max: q.up ? 560 : 860 }); if (q.up) T(q.up, R, m + 15, 44, 500, P.ink, { a: 'right' });
+    }); });
+    if (prs.length > show) G(at(1300), function () { T('and ' + (prs.length - show) + ' more', L, 740 + show * h + h * .4, 36, 400, P.dim); });
   } else {
-    var nx = MON[(d.f.getMonth() + 1) % 12];
-    X('That was', W / 2, 820, 70, 600, DIM, at(200), 'center');
-    c.save(); c.shadowColor = accA(.5); c.shadowBlur = 50; fitX(w.name, 1010 + 30 * (1 - at(600)), 230, 800, acc, at(600), 900); c.restore();
-    X('See you in ' + nx, W / 2, 1160, 54, 600, WHITE, at(1500), 'center');
+    G(at(150), function () { T('That was ' + w.name, L, 800, 44, 400, P.dim); });
+    G(at(450), function () { T('See you in', 76, 960, 150, 200, P.ink); T(MON[(d.f.getMonth() + 1) % 12], 76, 1110, 150, 200, P.ink, { max: 912 }); });
+    o.hl(L, 1180, 912, at(900, 1200));
   }
-  c.restore();
-  /* A CLEAN FADE OUT: the last stretch of the whole video goes to black, so it ends on nothing and loops cleanly when it is posted */
-  if (!calm) { var rem = w.total - ms, fo = clamp(1 - rem / 1600); if (fo > 0) { c.globalAlpha = fo * fo * (3 - 2 * fo); c.fillStyle = '#000'; c.fillRect(0, 0, W, H); } }
+  /* a short dip to the page between scenes, and at the very end, so it loops cleanly when it is posted */
+  if (!calm) { var rem = w.total - ms, dip = Math.max(i ? cl(1 - lt / 240) : 0, last ? cl(1 - rem / 900) : cl(1 - (sl.dur - lt) / 240)); if (dip > 0) { c.globalAlpha = dip; c.fillStyle = P.page; c.fillRect(0, 0, 1080, 1920); } }
   c.globalAlpha = 1;
 }
 function lfWrapText(w) {
@@ -8511,7 +8603,9 @@ function lfMonthSheet(m) {
   var shr = el('<button type="button" class="lf-btn is-log is-full" id="lfMoShare">Share video</button>');
   var dead = false, raf = 0, t0 = 0, cur = 0, jump = -1;
   cv.setAttribute('data-slides', P.length); cv.setAttribute('data-slide', 0); cv.setAttribute('data-plan', P.map(function (q) { return q.k; }).join(','));
-  var draw = function (ms) { lfWrapDraw(w, ms, cv, calm); };
+  /* the choice is read every time it draws, so one made on the share sheet is already here when that closes */
+  var shown = 0, draw = function (ms) { shown = ms; lfWrapDraw(w, ms, cv, calm, lfShMode()); };
+  b.appendChild(lfShSeg(function () { draw(shown); }));
   var s = lfSheet({ title: '', body: b, foot: [shr, done], full: true, cls: 'lf-wrap', onClose: function () { dead = true; cancelAnimationFrame(raf); } });
   s.el.setAttribute('aria-label', 'Month wrapped, ' + name);
   /* the card you are on is the clock: a press on the right goes on, one on the left goes back, and it plays on by itself between */
@@ -8519,7 +8613,7 @@ function lfMonthSheet(m) {
   $('.lf-mw-st', b).addEventListener('click', function (e) { var r = this.getBoundingClientRect(); if (e.clientX - r.left < r.width * 0.35) at(cur - 1); else at(cur + 1); });
   done.addEventListener('click', function () { s.close(); });
   shr.addEventListener('click', function () {
-    lfShareCardSheet({ draw: function (q, c2) { lfWrapDraw(w, q * w.total, c2, false); }, dur: w.total, hold: 400, lines: txt }, 'lift-' + name.toLowerCase() + '-wrapped');
+    lfShareCardSheet({ draw: function (q, c2, m2) { lfWrapDraw(w, q * w.total, c2, false, m2); }, dur: w.total, hold: 400, lines: txt }, 'lift-' + name.toLowerCase() + '-wrapped');
   });
   var go = function () {
     if (dead) return; draw(0); window.lfMonths = (window.lfMonths || 0) + 1;

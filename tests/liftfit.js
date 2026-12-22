@@ -796,6 +796,67 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await o.c.close();
   }
 
+  /* ── THE SHARE LOOK: thin rings and hairlines, light or dark, always your accent ── */
+  {
+    const names = ['Lat pulldown', 'Seated cable row', 'Chest supported dumbbell row', 'Face pull', 'Hammer curl', 'Incline dumbbell curl', 'Straight arm pulldown', 'Reverse pec deck', 'Preacher curl', 'Shrug', 'Back extension', 'Pullover'];
+    const W = (id, d, n, k, w) => { const s = new Date(d + 'T10:00:00').getTime(); return { id, d, s, e: s + 50 * 60000, n, x: names.slice(0, k).map((q, i) => ({ id: 'zz' + i, n: q, sets: [{ w: w + i, r: 12 }, { w: w + i + .5, r: 9 }] })) }; };
+    /* every word on the frame being shown: a frame starts by painting the whole page, so that is where the list starts again */
+    const spy = `(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText, fr = C.fillRect; window.__tx = []; C.fillRect = function (x, y, w, h) { if (w === 1080 && h === 1920 && this.globalAlpha === 1) window.__tx = []; return fr.apply(this, arguments); };
+      C.fillText = function (t, x, y) { if (this.canvas.width === 1080 && this.globalAlpha > .5) { const w = this.measureText(t).width, m = this.getTransform(), a = this.textAlign, l = a === 'right' ? x - w : a === 'center' ? x - w / 2 : x; window.__tx.push({ t: String(t).replace(/\u00a0/g, ' '), l, r: l + w, y: y + m.f, px: parseFloat(/([\\d.]+)px/.exec(this.font)[1]) }); } return ft.apply(this, arguments); }; })();`;
+    const run = async (wo, sel) => {
+      const c = await browser.newContext(PHONE);
+      await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.addInitScript(spy);
+      await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.accent.v1', '210'); localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo }))}); } } catch (e) {} window.__lfNoIntro = 1;`);
+      const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
+      await p.goto(`${BASE}/lift/`); await p.waitForTimeout(700);
+      await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p);
+      return { c, p };
+    };
+    const px = (p, x, y) => p.evaluate(([x, y]) => [...document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(x, y, 1, 1).data].slice(0, 3).join(), [x, y]);
+    const lit = (p) => p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(0, 250, 1080, 1420).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 90) < 14 && Math.abs(d[i + 1] - 163) < 14 && Math.abs(d[i + 2] - 237) < 14) n++; return n; });
+    const made = (p) => p.waitForFunction(() => { const b = document.querySelector('#lfCardShare'); return b && !b.disabled; }, null, { timeout: 25000 }).then(() => true, () => false);
+    const big = run([W('a', '2026-10-23', 'Upper body strength and conditioning', 12, 20), W('b', '2026-10-30', 'Upper body strength and conditioning', 12, 30)]);
+    const one = run([W('a', '2026-10-30', 'Pull', 3, 20)]);
+    {
+      const { c, p } = await big;
+      const seg = () => p.evaluate(() => [...document.querySelectorAll('.lf-sh-md button')].map((q) => q.textContent + ':' + q.getAttribute('aria-pressed') + ':' + (q.offsetHeight >= 38)).join());
+      ok('the story offers Light and Dark, and starts on the one the app is in', await seg() === 'Light:false:true,Dark:true:true' && await px(p, 20, 20) === '12,12,14', [await seg(), await px(p, 20, 20)]);
+      await p.waitForTimeout(1500); const mid = () => p.evaluate(() => window.__tx.some((q) => /moved/.test(q.t))), m0 = await mid(); await p.click('.lf-sh-md [data-m="light"]'); await p.waitForTimeout(150); const m1 = await mid();
+      ok('pressing Light starts the story again on a light page, and nothing can be sent until it is made', await seg() === 'Light:true:true,Dark:false:true' && m0 && !m1 && await px(p, 20, 20) === '250,249,247' && await p.locator('#lfCardShare').isDisabled(), [m0, m1, await seg(), await px(p, 20, 20)]);
+      ok('and the video is made on the new page', await made(p) && await p.evaluate(() => window.lfStoryBytes > 2000) && await px(p, 20, 20) === '250,249,247');
+      const tx = await p.evaluate(() => window.__tx), all = tx.map((q) => q.t).join('|');
+      ok('twelve exercises are all there with every set, never "+ 1 more"', names.every((n, i) => all.includes(n) && all.includes((30 + i) + ' × 12') && all.includes((30.5 + i) + ' × 9')) && !/more/.test(all), all.slice(0, 400));
+      ok('nothing is cut off: every word is inside the part of a story that nothing covers', tx.length > 30 && tx.every((q) => q.l >= 60 && q.r <= 1020 && q.y >= 250 && q.y <= 1670), tx.filter((q) => q.l < 60 || q.r > 1020 || q.y < 250 || q.y > 1670));
+      ok('and it can still be read', tx.every((q) => q.px >= 15), tx.filter((q) => q.px < 15));
+      ok('the rings read this time over last time', /\|9k\|6\.5k\|Weight\|24\|24\|Sets\|/.test(all) && /Rings show this time over last time/.test(all), all.slice(0, 300));
+      const l = await lit(p);
+      ok('the rings are in your accent', l > 2000, l);
+      await p.reload(); await p.waitForTimeout(700); await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p);
+      ok('the choice is remembered for the next one', await seg() === 'Light:true:true,Dark:false:true', await seg());
+      await c.close();
+    }
+    {
+      const { c, p } = await one; await made(p);
+      const tx = await p.evaluate(() => window.__tx.map((q) => q.t).join('|'));
+      ok('the first time you do a workout the rings hold the figure alone, with nothing about last time', /\|6\|/.test(tx) && /Sets/.test(tx) && !/last time/.test(tx), tx.slice(0, 300));
+      const l = await lit(p); ok('the accent is yours on the dark one too', l > 2000, l);
+      const sent = await p.evaluate(async () => { let f = null; navigator.canShare = () => true; navigator.share = (q) => { f = q.files[0]; return Promise.resolve(); }; document.querySelector('#lfCardShare').click(); await new Promise((r) => setTimeout(r, 200)); return f && [f.size > 2000, /^lift-2026-10-30\.(mp4|webm)$/.test(f.name)].join(); });
+      ok('Share video hands over the video that was made', sent === 'true,true', sent);
+      await c.close();
+    }
+    {
+      const days = [1, 5, 8, 12, 15, 19, 22, 26], wo = days.map((n, i) => { const s = new Date(2026, 9, n, 18).getTime(); return { id: 'w' + i, d: '2026-10-' + String(n).padStart(2, '0'), s, e: s + 36e5, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60 + i * 2, r: 8 }] }] }; });
+      const o = await open({ wo, goal: 2 }, '2026-11-01T10:00:00'), p = o.page;
+      await p.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {}); await p.waitForTimeout(900);
+      const at = () => p.evaluate(() => { const d = document.querySelector('#lfMonthSum canvas').getContext('2d').getImageData(20, 20, 1, 1).data; return d[0]; });
+      const a = await at(); await p.click('#lfMonthSum [data-m="light"]'); await p.waitForTimeout(200); const z = await at();
+      ok('the month recap has the same choice, and changes as it plays', a < 30 && z > 240, { a, z });
+      await p.click('#lfMoShare'); await settle(p);
+      ok('and sharing it carries the choice over', await p.evaluate(() => { const c = document.querySelector('.lf-card-st canvas'); return c.getContext('2d').getImageData(20, 20, 1, 1).data[0] > 240 && document.querySelector('.lf-card-pv [data-m="light"]').getAttribute('aria-pressed') === 'true'; }));
+      await o.c.close();
+    }
+  }
+
   /* ── THE FIGHT NAMES: fifteen titles, each earned by a challenge of its own, each with its own motion, and a flair that plays with the name and comes with it ── */
   {
     const ids = ['bxnotorious', 'bxgolden', 'bxhitman', 'bxiceman', 'bxspider', 'bxeagle', 'bxdiamond', 'bxnatural', 'bxphenom', 'bxpredator', 'bxemperor', 'bxstyle', 'bxhighlight', 'bxdeal', 'bxstone'];
