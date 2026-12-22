@@ -3770,6 +3770,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('opened, it reads 5,000 and no share of nothing', await txt(page, '#fuBig4 [data-k="k"]') === '5,000' && await txt(page, '#fuBig4 [data-s="p"]') === '');
     /* the macros, with and without a figure over them */
     await open('l');
+    /* the bar is the calories counted: P, C, F, then what nothing accounts for */
+    const bar = async (v) => { for (const x of ['E', 'p', 'c', 'f']) await page.fill('#fuQk' + x, v[x] || ''); return page.evaluate(() => { const w = document.getElementById('fuQkBar').getBoundingClientRect().width; return [...document.querySelectorAll('#fuQkBar i')].map((i) => Math.round(i.getBoundingClientRect().width / w * 100)); }); };
+    const b0 = await bar({}), b1 = await bar({ E: '5000' }), b2 = await bar({ E: '800', p: '50', c: '50' }), b3 = await bar({ p: '25', c: '25' }), near = (x, y) => x.every((n, i) => Math.abs(n - y[i]) <= 2);
+    ok('the bar is empty for nothing, full for calories alone, and cut by the macros with the rest left over', near(b0, [0, 0, 0, 0]) && near(b1, [0, 0, 0, 100]) && near(b2, [25, 25, 0, 50]) && near(b3, [50, 50, 0, 0]), { b0, b1, b2, b3 });
+    await bar({});
     await page.fill('#fuQkp', '30'); await page.fill('#fuQkc', '40'); await page.fill('#fuQkf', '10');
     ok('macros alone show the calories they come to where you would type them', await page.getAttribute('#fuQkE', 'placeholder') === '370' && await page.inputValue('#fuQkE') === '');
     await page.click('#fuQkGo'); await settle(page);
