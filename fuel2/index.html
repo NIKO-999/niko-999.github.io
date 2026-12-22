@@ -2884,8 +2884,7 @@ function fuRemember(fd) {
   S.recent = [fd].concat(S.recent.filter(function (x) { return x.id !== fd.id && !(fd.bc && x.bc === fd.bc); })).slice(0, 40);
 }
 function fuLocalMatch(q) {
-  var w = q.toLowerCase().split(/\s+/).filter(Boolean), seen = {}, out = [];
-  function hit(fd) { var n = (fd.n + ' ' + (fd.br || '')).toLowerCase(); return w.every(function (x) { return n.indexOf(x) >= 0; }); }
+  var hit = fuHit(q), seen = {}, out = [];
   S.mine.concat(S.recent, BASE.map(fuBaseFood)).forEach(function (fd) { if (!seen[fd.id] && hit(fd)) { seen[fd.id] = 1; out.push(fd); } });
   return out.slice(0, 20);
 }
@@ -2908,8 +2907,8 @@ function fuAddSheet(meal, k, o) {
   var sb = el('<label class="fu-search">' + IC.search + '<input type="search" enterkeyhint="search" autocomplete="off" placeholder="Search foods" aria-label="Search foods" id="fuQ"></label>');
   b.appendChild(sb);
   /* the tabs: what you have had, your meals, your recipes. THERE IS NO MY
-     FOODS: a food you keep is found by searching on History, and Quick add
-     with its switch is how one is kept. An ingredient is found in what you
+     FOODS: every food you type in is kept, and found by searching on
+     History. An ingredient is found in what you
      have had, so it gets the search alone and no row of one tab */
   /* WATER IS THE FOURTH TAB, and the tab is the logging itself: the day's
      figure against the goal, the bottles you carry, an amount typed and
@@ -4494,11 +4493,9 @@ function fuOwnSheet(meal, k, bc, o) {
      and its read alike: one left on OZ put a label's 40 ml back as 42 */
   var w0 = null, flz = !!(o && o.orig && fuIsL(o.orig)), WOZ = flz ? FLOZ : OZ;
   k = k || fuDay; o = o || {};
-  var b = el('<div id="fuOwnBody"></div>'), sh, keep = !!bc, share = !!bc, brand = o.br || '';
+  var b = el('<div id="fuOwnBody"></div>'), sh, share = !!bc, brand = o.br || '';
   /* SCAN THE LABEL: the photo fills the figures and the serving, and the
-     caret goes to the Name, the one thing a nutrition panel never says.
-     Kept in your foods by default, since a label worth photographing is a
-     food you will have again. */
+     caret goes to the Name, the one thing a nutrition panel never says. */
   var lbl = null, said = null, frontNext = null, fib = 0, dis = [], chkOn = false, chkR = null, sibRow = null;
   /* the one line a label or a photo says its energy on */
   if (fuLabelCan() || o.read) said = el('<p class="fu-lbl-said" id="fuLabelSaid" hidden></p>');
@@ -4610,7 +4607,7 @@ function fuOwnSheet(meal, k, bc, o) {
     $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(w / WOZ * 100) / 100 : w);
     setE(r.e > 0 ? r.e / KJ * m : null, r.eu === 'kcal' ? 'kcal' : 'kJ');
     fib = r.b > 0 ? r.b * m : 0; dis = (r.dis || []).slice(); chkOn = true;
-    keep = true; paint();
+    paint();
     $('small', lbl).textContent = chkR && chkR.ok ? 'Read \u00b7 checks out' : 'Read';
     /* in the unit the panel prints, so it can be checked against it */
     /* the words go in first, so the drawer opens to the height they need */
@@ -4626,7 +4623,7 @@ function fuOwnSheet(meal, k, bc, o) {
     if (r.br) setBr(r.br);
     if (r.e > 0) setE(r.e, r.eu === 'kJ' ? 'kJ' : 'kcal');
     fib = r.fb > 0 ? r.fb : 0; dis = []; chkOn = true;
-    keep = true; paint();
+    paint();
     var st = fuPhotoSaid(r); if (st) { said.textContent = st; fuDrawer(said, true, true); }
     var nm = $('#fuOwnN', b); nm.focus(); try { nm.setSelectionRange(nm.value.length, nm.value.length); } catch (e) {}
   }
@@ -4663,19 +4660,19 @@ function fuOwnSheet(meal, k, bc, o) {
     mac.appendChild(el('<div class="fu-frow"><label for="fuOwn' + m[0] + '"><i class="fu-dot" style="width:9px;height:9px;background:var(--' + m[2] + ')"></i>' + m[1] + '</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwn' + m[0] + '" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub">g</span></span></div>'));
   });
   b.appendChild(mac);
-  /* the weight and the save are one card, so the whole sheet fits a small
+  /* the weight and the switch are one card, so the whole sheet fits a small
      phone without anything running under its foot */
-  var card = el('<div class="fu-list fu-frows" style="margin-top:10px"><div class="fu-frow"><label for="fuOwnW">Serving weight</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwnW" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub"></span></span></div><div class="fu-frow"><span>Save to your foods</span><button type="button" class="fu-sw" role="switch" id="fuOwnSave" aria-label="Save to your foods"></button></div></div>');
+  var card = el('<div class="fu-list fu-frows" style="margin-top:10px"><div class="fu-frow"><label for="fuOwnW">Serving weight</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuOwnW" type="text" inputmode="decimal" autocomplete="off"><span class="fu-sub"></span></span></div></div>');
   $('#fuOwnW + .fu-sub', card).textContent = flz ? fuGUf(o.orig) : fuGU();
   b.appendChild(card);
   /* SHARING IS THE MOMENT THIS PRODUCT LEAVES THE PHONE, said once, here:
      what goes and what does not. On by default, because a product nobody
      shares is a product every other scan misses */
-  if (o.seed) { keep = false; share = true; $('#fuOwnSave', card).closest('.fu-frow').hidden = true; }
+  if (o.seed) share = true;
   /* A FIX IS FOR YOU: the product was found, so it is already in a
      database and the switch to add it to one would be asking a question
      with no point. It only shows for a barcode nobody has */
-  if (o.fix) { keep = true; share = false; $('#fuOwnSave', card).closest('.fu-frow').hidden = true; }
+  if (o.fix) share = false;
   if (o.seed) b.appendChild(el('<p class="fu-sub" id="fuOwnSeedSaid" style="margin-top:6px">Barcode ' + esc(bc) + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it, and nothing is added to your day.</p>'));
   function shareRow() {
     card.appendChild(el('<div class="fu-frow"><span>Add to Fuel\'s database</span><button type="button" class="fu-sw" role="switch" id="fuOwnShare" aria-label="Add to Fuel\'s database"></button></div>'));
@@ -4691,7 +4688,7 @@ function fuOwnSheet(meal, k, bc, o) {
     card.appendChild(bcRow);
     $('#fuOwnBc', bcRow).addEventListener('click', function () {
       fuScan(null, null, { code: function (c) {
-        bc = c; keep = true; share = true;
+        bc = c; share = true;
         $('span', bcRow).textContent = 'Barcode ' + c; $('#fuOwnBc', bcRow).remove();
         shareRow(); paint();
       } });
@@ -4724,7 +4721,6 @@ function fuOwnSheet(meal, k, bc, o) {
     chkR = chkOn && !no ? fuMacroCheck({ p: p, c: c, f: f, e: e0 > 0 ? e0 : 0, wg: wv0 > 0 ? (S.un.g === 'oz' ? wv0 * WOZ : wv0) : 0, fb: fib, dis: dis }, fmtE) : null;
     ['p', 'c', 'f', 'E'].forEach(function (x) { var n = $('#fuOwn' + x, b); if (chkR && !chkR.ok && chkR.x.indexOf(x === 'E' ? 'e' : x) >= 0) n.setAttribute('data-chk', ''); else n.removeAttribute('data-chk'); });
     if (chkR && !chkR.ok) { chk.textContent = chkR.why; fuDrawer(chk, true); } else fuDrawer(chk, false);
-    $('#fuOwnSave', b).setAttribute('aria-checked', keep ? 'true' : 'false');
     if ($('#fuOwnShare', b)) {
       $('#fuOwnShare', b).setAttribute('aria-checked', share ? 'true' : 'false');
       $('#fuOwnShareSaid', b).textContent = share && (sends() || !typed0())
@@ -4738,7 +4734,6 @@ function fuOwnSheet(meal, k, bc, o) {
   [].concat($$('input[inputmode]', mac), [$('#fuOwnW', card)]).forEach(function (x) { x.addEventListener('change', function () { chkOn = true; paint(); }); });
   $('#fuOwnW', card).addEventListener('input', paint);
   ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, mac).addEventListener('input', function () { dis = dis.filter(function (d) { return d !== x; }); }); });
-  $('#fuOwnSave', b).addEventListener('click', function () { keep = !keep; paint(); });
   var go = el('<button type="button" class="fu-btn is-log" id="fuOwnGo"></button>');
   function paintGo() { go.textContent = o.fix ? 'Save fix' : o.seed ? 'Add to Fuel\'s database' : o.pick ? 'Add to ' + fuPickW(o.pick).to : 'Add to ' + fuMealName(meal).toLowerCase(); }
   paintGo();
@@ -4749,7 +4744,7 @@ function fuOwnSheet(meal, k, bc, o) {
     /* A TYPED 0 IS AN ANSWER: creatine is three noughts on its own label,
        and was refused as though nothing had been filled in */
     if (!(p + c + f > 0) && !typed0()) { fuToast('Type at least one of protein, carbs or fat'); return; }
-    var n = ($('#fuOwnN', b).value || '').trim() || 'Quick add';
+    var nm3 = ($('#fuOwnN', b).value || '').trim(), n = nm3 || 'Quick add';
     /* a weight makes it a weighed food: stored per 100 g, so it can be logged by the gram next time */
     var wv = +$('#fuOwnW', b).value, wg = wv > 0 && wv < 5000 ? (S.un.g === 'oz' ? wv * WOZ : wv) : 0;
     /* a drink being fixed stays a drink: its new serving says ml */
@@ -4798,16 +4793,25 @@ function fuOwnSheet(meal, k, bc, o) {
       fuToast(o.auto && chkR && chkR.ok ? 'Fixed from the label' : share ? 'Fixed, for you and the next scan' : 'Fixed in your foods');
       return;
     }
-    if (keep) S.mine = [fd].concat(S.mine.filter(function (x) { return !(bc && x.bc === bc); })).slice(0, 300);
+    /* A FOOD YOU TYPED IN IS KEPT, and nobody is asked. There was a switch
+       for it, off for anything without a barcode, so a food left the search
+       the moment it was logged and was not in Recently logged either: a food
+       picked off a list was remembered there and one you typed never was.
+       The one thing not kept is a figure with no name and no barcode, which
+       nothing could find again. Typed a second time, it takes its own place */
+    if (nm3 || bc) {
+      var twin = function (x) { return bc ? x.bc === bc : !x.bc && x.src === 'mine' && x.n === fd.n && (x.br || '') === (fd.br || ''); };
+      S.mine = [fd].concat(S.mine.filter(function (x) { return !twin(x); })).slice(0, 300);
+      if (!o.pick) { S.recent = S.recent.filter(function (x) { return !twin(x); }); fuRemember(fd); }
+    }
     /* an ingredient: one of what was typed, into the recipe, nothing logged */
-    if (o.pick) { if (keep) fuSave(); o.pick({ fd: fd, sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1 }); var to = o.done || o.back; if (to) fuSwap(sh, to); else sh.close(); return; }
+    if (o.pick) { fuSave(); o.pick({ fd: fd, sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1 }); var to = o.done || o.back; if (to) fuSwap(sh, to); else sh.close(); return; }
     var x = { id: fuId(), m: meal, fd: fd, sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1, t: Date.now() };
     fuDayW(k).e.push(x); fuSave(); fuCloseAll(); fuRender();
     fuToast('Added ' + n, function () { var d = fuDayW(k), i = d.e.indexOf(x); if (i >= 0) d.e.splice(i, 1); fuTidy(k); fuSave(); fuRender(); });
   });
   paint();
   sh = fuSheet({ title: o.fix ? 'Fix this food' : 'Enter macros', body: b, foot: [go], id: 'fuOwn', page: true, back: o.back });
-  if (o.keep) { keep = true; paint(); }
   /* what a listing without figures did say */
   if (o.part) {
     if (o.part.n) $('#fuOwnN', b).value = o.part.n;
@@ -4818,9 +4822,7 @@ function fuOwnSheet(meal, k, bc, o) {
   if (o.label && lbl) lbl.click();
   /* the photo's own serving, by the serving: no scaling, since what it
      printed is what was eaten. A name only where it plainly gave one, and
-     the caret in Name either way, the one box a photo most often leaves.
-     Kept by default only for a panel, as the label is: a packet is a food
-     you will have again, a menu screenshot a meal you had once */
+     the caret in Name either way, the one box a photo most often leaves */
   if (o.read) {
     var rd = o.read;
     ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, b).value = rd[x] === null || rd[x] === undefined ? '' : String(r1(rd[x])); });
@@ -4831,7 +4833,6 @@ function fuOwnSheet(meal, k, bc, o) {
     if (rd.n) $('#fuOwnN', b).value = rd.n;
     if (rd.br) setBr(rd.br);
     if (rd.e > 0) setE(rd.e, rd.eu === 'kJ' ? 'kJ' : 'kcal'); else if (rd.k > 0) setE(rd.k);
-    if (rd.src === 'panel') keep = true;
     paint();
     var st = fuPhotoSaid(rd); if (st) { said.textContent = st; fuDrawer(said, true, true); }
     var nm0 = $('#fuOwnN', b); nm0.focus(); try { nm0.setSelectionRange(nm0.value.length, nm0.value.length); } catch (e) {}
@@ -5505,7 +5506,36 @@ function fuOffSearchURL(q, country) {
   return OFF_URL + '/cgi/search.pl?action=process&json=1&search_simple=1&page_size=24&fields=' + OFF_FIELDS
     + '&tagtype_0=countries&tag_contains_0=contains&tag_0=' + country + '&search_terms=' + encodeURIComponent(q);
 }
+/* FUEL'S OWN DATABASE IS SEARCHED HERE, ON THE PHONE. A product somebody
+   added was only ever found by its barcode, so one typed by name came back
+   with nothing. The whole list comes down when a search is pressed and is
+   matched here: it is short, and this way the words you type are not sent
+   to Fuel's server at all. Kept ten minutes, so a second search asks for
+   nothing; not reached, the search goes on without it */
+var fuAllAt = 0, fuAllL = null;
+function fuSharedAll() {
+  if (fuAllL && Date.now() - fuAllAt < 6e5) return Promise.resolve(fuAllL);
+  return fuFetch(FR_URL + '/v1/foods', null, 5000).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !Array.isArray(j.f)) return [];
+    fuAllL = j.f.map(function (x) { return x && x.c && x.per ? fuCleanFood({ id: 's' + x.c, n: x.n, br: x.br, bc: String(x.c), per: x.per, sv: x.sv, src: 'off' }) : null; }).filter(Boolean);
+    fuAllAt = Date.now();
+    return fuAllL;
+  }).catch(function () { return []; });
+}
+function fuHit(q) {
+  var w = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return function (fd) { var n = (fd.n + ' ' + (fd.br || '')).toLowerCase(); return w.every(function (x) { return n.indexOf(x) >= 0; }); };
+}
 function fuOffSearch(q) {
+  return Promise.all([fuSharedAll(), fuOffTwo(q).catch(function () { return null; })]).then(function (r) {
+    /* one already on this phone is in the list above it */
+    var have = {}; S.mine.concat(S.recent).forEach(function (x) { if (x.bc) have[x.bc] = 1; });
+    var ours = r[0].filter(fuHit(q)).filter(function (x) { return !have[x.bc]; }).slice(0, 10);
+    if (!r[1] && !ours.length) throw new Error('offline');
+    return ours.concat((r[1] || []).filter(function (x) { return !ours.some(function (y) { return y.bc === x.bc; }); })).slice(0, 30);
+  });
+}
+function fuOffTwo(q) {
   return Promise.all(['australia', 'new-zealand'].map(function (c) {
     return fuFetch(fuOffSearchURL(q, c), null, 12000).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { return (j && j.products) || []; }).catch(function () { return null; });
   })).then(function (two) {
@@ -5893,7 +5923,7 @@ function fuScan(meal, k, so) {
      Not when only the number is wanted: a barcode for Fuel's database */
   var handT = 0, handB = null;
   function hand(code) {
-    fuSwapNext = true; fuOwnSheet(meal, k, code || null, { keep: true, pick: so.pick, back: so.back }); fuSwapNext = false;
+    fuSwapNext = true; fuOwnSheet(meal, k, code || null, { pick: so.pick, back: so.back }); fuSwapNext = false;
     api.close();
   }
   function offer(code) {

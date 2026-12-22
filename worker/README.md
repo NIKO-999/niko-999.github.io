@@ -24,6 +24,10 @@ friends with whom either — **your friend list lives on your phone**, and
 the server only ever sees "somebody asked for the record under code
 X". Read `index.js`; the reasoning is written where each decision is.
 
+`/v1/foods` is every product shared from `fuel2/`, for the app to search
+on the phone. It is a copy (`foodix`) built from the `food:` keys and
+rebuilt after a day, so nothing is lost if it is.
+
 ## Deploying it
 
 You need a Cloudflare account; the free tier is far more than this will

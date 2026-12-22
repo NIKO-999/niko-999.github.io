@@ -50,7 +50,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
 (async () => {
   const worker = (await import('file://' + path.resolve(__dirname, '..', 'worker', 'index.js'))).default;
   const kv = new Map();
-  const env = { SCHED: { async get(k) { return kv.has(k) ? kv.get(k) : null; }, async put(k, v) { kv.set(k, v); }, async delete(k) { kv.delete(k); } } };
+  const env = { SCHED: { async get(k) { return kv.has(k) ? kv.get(k) : null; }, async put(k, v) { kv.set(k, v); }, async delete(k) { kv.delete(k); }, async list({ prefix, limit }) { return { keys: [...kv.keys()].filter((k) => k.startsWith(prefix)).slice(0, limit || 1000).map((name) => ({ name })), list_complete: true }; } } };
   /* the real worker answers the browser's requests, so the round trip is the shipped client against the shipped server */
   const viaWorker = async (route) => {
     const rq = route.request();
@@ -475,7 +475,6 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('quick add: 1,500 g of carbs is marked and holds Add, never counted as nought beside the protein', o.k === '\u2014' && o.inv === 'true' && o.p === null && o.off, o);
     }
     await page.fill('#fuOwnc', '50'); await page.fill('#fuOwnf', '10');
-    await page.click('#fuOwnSave');
     await page.click('#fuOwnGo'); await settle(page);
     const mine = (await store(page)).mine[0];
     ok('a serving weight makes your own food a weighed one, per 100 g', mine && mine.per.g === 100 && mine.per.p === 8 && mine.per.c === 20 && mine.per.f === 4, mine);
@@ -860,7 +859,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('Enter macros takes the No match sheet\'s place and grows from its height, nothing sliding', ids.join() === 'fuNone,fuOwn' && two === 0 && moved === 0 && own.length > 3 && own[0].h < 400 && own[own.length - 1].h > 800, { ids, two, moved, first: own[0], last: own[own.length - 1] });
     }
     await page.fill('#fuOwnN', 'Crackers from the label'); await page.fill('#fuOwnp', '8'); await page.fill('#fuOwnc', '70'); await page.fill('#fuOwnf', '10');
-    ok('entering it yourself is saved with the barcode', await page.getAttribute('#fuOwnSave', 'aria-checked') === 'true');
+    ok('entering it yourself is saved with the barcode', /^Saved with barcode|^Barcode \d+/.test(await txt(page, '#fuOwnShareSaid')) && await page.locator('#fuOwnSave').count() === 0);
     await page.click('#fuOwnGo'); await settle(page);
     const s = await store(page);
     ok('and lands in your foods under that barcode', s.mine[0] && s.mine[0].bc === '9309990000016' && s.mine[0].n === 'Crackers from the label');
@@ -2093,7 +2092,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('.fu-bar [data-v="you"]'); await page.waitForTimeout(400);
     ok('You offers Add products', await page.locator('#fuRowSeed').count() === 1);
     await page.evaluate(() => fuSeedCode('9300000555551', () => {}, null)); await page.waitForTimeout(700);
-    const sd = await page.evaluate(() => ({ own: !!document.getElementById('fuOwn'), go: fuOwnGo.textContent, save: fuOwnSave.closest('.fu-frow').hidden, said: (document.getElementById('fuOwnSeedSaid') || {}).textContent || '' }));
+    const sd = await page.evaluate(() => ({ own: !!document.getElementById('fuOwn'), go: fuOwnGo.textContent, save: !document.getElementById('fuOwnSave'), said: (document.getElementById('fuOwnSeedSaid') || {}).textContent || '' }));
     ok('a product nobody has opens Enter macros to add it to the database, saying what goes', sd.own && /Fuel's database/.test(sd.go) && sd.save && /Nothing about you/.test(sd.said), sd);
     await page.fill('#fuOwnp', '20'); await page.dispatchEvent('#fuOwnp', 'input');
     await page.click('#fuOwnGo'); await page.waitForTimeout(300);
@@ -2629,11 +2628,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.waitForTimeout(700);
     const r = await page.evaluate(() => ({ sent: !!(window.__sent && /^[A-Za-z0-9+/=]+$/.test(window.__sent.image) && window.__sent.image.length > 50),
       p: document.getElementById('fuOwnp').value, c: document.getElementById('fuOwnc').value, f: document.getElementById('fuOwnf').value, w: document.getElementById('fuOwnW').value,
-      keep: document.getElementById('fuOwnSave').getAttribute('aria-checked'), focus: document.activeElement && document.activeElement.id,
+      focus: document.activeElement && document.activeElement.id,
       said: document.getElementById('fuLabelSaid').textContent, busy: document.getElementById('fuLabelGo').classList.contains('is-busy') }));
     ok('the photo goes to the phone as a JPEG in base64', r.sent, r);
     ok('the figures are filled by the 40 g serving from the per-100 g column, not the per-serve one or the ingredients', r.p === '3.3' && r.c === '24' && r.f === '1.4' && r.w === '40', r);
-    ok('the caret waits in the Name, and the food is kept for next time', r.focus === 'fuOwnN' && r.keep === 'true' && !r.busy, r);
+    ok('the caret waits in the Name', r.focus === 'fuOwnN' && !r.busy, r);
     ok('what the label said the energy was is shown to check against', /608 kJ a serve/.test(r.said), r.said);
     {
       await page.waitForTimeout(200);
@@ -2899,8 +2898,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const pr2 = await web.page.evaluate(() => ({ rd: document.getElementById('fuPasteRead').textContent, go: document.getElementById('fuPasteGo').disabled }));
     ok('the text is read as it goes in, and says what it found', pr2.rd === '620 kcal \u00b7 protein 45 g \u00b7 carbs 60 g \u00b7 fat 18 g' && !pr2.go, pr2);
     await web.page.click('#fuPasteGo'); await web.page.waitForTimeout(450);
-    const po = await web.page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, n: fuOwnN.value, said: fuLabelSaid.textContent, shown: !fuLabelSaid.hidden, focus: document.activeElement.id, go: fuOwnGo.textContent, keep: fuOwnSave.getAttribute('aria-checked') }));
-    ok('which fills Enter macros by the serving, names it, says what the photo said, and leaves the caret in Name', po.top === 'fuOwn' && po.p === '45' && po.c === '60' && po.f === '18' && po.n === 'Chicken burrito bowl' && po.said === 'The photo says 620 kcal' && po.shown && po.focus === 'fuOwnN' && po.go === 'Add to lunch' && po.keep === 'false', po);
+    const po = await web.page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, n: fuOwnN.value, said: fuLabelSaid.textContent, shown: !fuLabelSaid.hidden, focus: document.activeElement.id, go: fuOwnGo.textContent }));
+    ok('which fills Enter macros by the serving, names it, says what the photo said, and leaves the caret in Name', po.top === 'fuOwn' && po.p === '45' && po.c === '60' && po.f === '18' && po.n === 'Chicken burrito bowl' && po.said === 'The photo says 620 kcal' && po.shown && po.focus === 'fuOwnN' && po.go === 'Add to lunch', po);
     await web.page.click('#fuOwn .fu-hbk'); await web.page.waitForTimeout(450);
     const pb = await web.page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), t: (document.getElementById('fuPasteT') || {}).value }));
     await web.page.click('#fuPaste .fu-hbk'); await web.page.waitForTimeout(450);
@@ -2939,7 +2938,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('read on the phone, the photo fills Enter macros, its name, and what it said', nf.top === 'fuOwn' && nf.sent === 1 && nf.p === '42' && nf.c === '55' && nf.f === '26' && nf.n === 'Grilled chicken wrap' && nf.said === 'The photo says 650 kcal' && nf.focus === 'fuOwnN', nf);
     await page.click('#fuOwnGo'); await page.waitForTimeout(450);
     const lg = await page.evaluate(() => { const e = fuDayOf(tk()).e.slice(-1)[0]; return e ? { m: e.m, n: e.fd.n, p: e.fd.per.p, c: e.fd.per.c, f: e.fd.per.f, mine: S.mine.some((x) => x.n === e.fd.n), open: stack.length } : null; });
-    ok('Add logs it to the meal the add page was on, as Quick add does, and does not keep it unless asked', lg && lg.m === 'd' && lg.n === 'Grilled chicken wrap' && lg.p === 42 && lg.c === 55 && lg.f === 26 && !lg.mine && lg.open === 0, lg);
+    ok('Add logs it to the meal the add page was on, as Quick add does, and keeps it, since it has a name', lg && lg.m === 'd' && lg.n === 'Grilled chicken wrap' && lg.p === 42 && lg.c === 55 && lg.f === 26 && lg.mine && lg.open === 0, lg);
     /* calories with no macros: Fuel logs macros, so the boxes wait for them */
     await page.evaluate(() => fuAddSheet('d', tk())); await page.waitForTimeout(450);
     const n0 = await page.evaluate(() => fuDayOf(tk()).e.length);
@@ -3216,7 +3215,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a food you kept is found by searching on History', await page.evaluate(() => [...document.querySelectorAll('#fuLocal .fu-row b')].some((b) => b.textContent === 'Diced kangaroo')));
     await page.fill('#fuQ', ''); await page.waitForTimeout(250);
     await page.click('#fuAddOwn'); await settle(page);
-    ok('Quick add is Enter macros, logging, with its switch to keep the food', await page.evaluate(() => document.querySelector('#fuOwn h2').textContent === 'Enter macros' && !!document.getElementById('fuOwnSave') && /^Add to /.test(document.getElementById('fuOwnGo').textContent)));
+    ok('Quick add is Enter macros, logging, with no switch asking whether to keep it', await page.evaluate(() => document.querySelector('#fuOwn h2').textContent === 'Enter macros' && !document.getElementById('fuOwnSave') && /^Add to /.test(document.getElementById('fuOwnGo').textContent)));
     /* AN INGREDIENT: the search alone, two tiles, no row of one tab */
     await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk(), { pick: function () { return function () {}; } }); }); await settle(page);
     const pm = await page.evaluate(() => ({ tabs: document.querySelectorAll('.fu-atab').length, row: !!document.querySelector('#fuAdd .fu-atabs'), tiles: [...document.querySelectorAll('#fuAddBody .fu-tiles button')].map((b) => b.textContent).join('|') }));
@@ -3514,10 +3513,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.evaluate(() => fuFoodSheet(fuCleanFood({ id: 'o9', n: 'thing', bc: '9300633812348', per: { g: 100, p: 10, c: 10, f: 10 }, sv: [{ n: '100 g', m: 1 }], src: 'off' }), { meal: 'b', day: fuDay })); await page.waitForTimeout(450);
     const cam = await own('#fuTrueCam'), no = await own('#fuTrueNo'), yes = await own('#fuTrueYes');
     ok('the camera, No and Yes each own 44 by 44 of their own', [cam, no, yes].every((x) => x && x.w >= 43 && x.h >= 43), { cam, no, yes });
-    await page.evaluate(async () => { fuCloseAll(); await new Promise((r) => setTimeout(r, 300)); fuOwnSheet('b', fuDay, null, {}); }); await page.waitForTimeout(450);
-    const sw = await own('#fuOwnSave');
+    await page.evaluate(async () => { fuCloseAll(); await new Promise((r) => setTimeout(r, 300)); fuOwnSheet('b', fuDay, '9300633812355', {}); }); await page.waitForTimeout(450);
+    const sw = await own('#fuOwnShare');
     ok('a switch owns 44 of height', sw && sw.h >= 43, sw);
-    const words = await page.evaluate(async () => { var r = fuOwnSave.closest('.fu-frow'), s = r.querySelector('span'), a = fuOwnSave.getAttribute('aria-checked'); s.click(); await new Promise((x) => setTimeout(x, 50)); var b = fuOwnSave.getAttribute('aria-checked'); s.click(); return { a, b }; });
+    const words = await page.evaluate(async () => { var r = fuOwnShare.closest('.fu-frow'), s = r.querySelector('span'), a = fuOwnShare.getAttribute('aria-checked'); s.click(); await new Promise((x) => setTimeout(x, 50)); var b = fuOwnShare.getAttribute('aria-checked'); s.click(); return { a, b }; });
     ok('a press on a switch row\'s words flips the switch', words.a !== words.b, words);
     const edge = await page.evaluate(async () => { var r = fuOwnp.closest('.fu-frow').getBoundingClientRect(), i = fuOwnp.getBoundingClientRect(); document.activeElement.blur(); var t = document.elementFromPoint(i.left + i.width / 2, r.top + 3); t.click(); return document.activeElement && document.activeElement.id; });
     ok('a press on a field\'s row outside its box puts the caret in that field', edge === 'fuOwnp', edge);
@@ -3593,8 +3592,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const h = await page.evaluate(() => { const x = document.getElementById('fuScanHand'); if (!x) return null; const q = x.getBoundingClientRect(), m = document.querySelector('.fu-scan-msg').getBoundingClientRect(), f = document.querySelector('.fu-scan-ft').getBoundingClientRect(); return { t: x.textContent, h: q.height, clear: m.bottom <= q.top && q.bottom <= f.top, hit: document.elementFromPoint(q.left + q.width / 2, q.top + 4) === x }; });
     ok('a code that will not scan offers to add it by hand, clear of the message and the number field', h && /by hand/.test(h.t) && h.h >= 44 && h.clear && h.hit, h);
     await page.evaluate(() => { const x = document.getElementById('fuScanHand'); if (x) x.click(); }); await page.waitForTimeout(600);
-    const h2 = await page.evaluate(() => ({ scan: !!document.getElementById('fuScan'), own: !!document.getElementById('fuOwn'), keep: document.getElementById('fuOwnSave') && fuOwnSave.getAttribute('aria-checked') }));
-    ok('pressed, it is Enter macros, kept in your foods, with the scanner gone', !h2.scan && h2.own && h2.keep === 'true', h2);
+    const h2 = await page.evaluate(() => ({ scan: !!document.getElementById('fuScan'), own: !!document.getElementById('fuOwn') }));
+    ok('pressed, it is Enter macros, with the scanner gone', !h2.scan && h2.own, h2);
     await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(400);
     /* no signal in the back of a shop: the number it has is not lost */
     await page.evaluate(() => { window.fuLookup = () => Promise.reject(new Error('offline')); fuScan('b'); }); await page.waitForTimeout(500);
@@ -3613,6 +3612,49 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the phone\'s scanner is told it may offer it, and lands in the same place', nh.so && nh.so.hand === true && nh.own && !nh.scan, nh);
     ok('nothing threw in the shop', errors.length === 0, errors.slice());
     await c.close();
+  }
+
+  /* ── A FOOD YOU TYPED IN IS THERE NEXT TIME ── */
+  {
+    console.log('\n  a food typed in is found again');
+    kv.clear();
+    const A = await ctx({ v: 1, seen: true, off: true });
+    const add = async (page, bc, o) => {
+      await page.evaluate((bc) => { fuOwnSheet('b', fuDay, bc); }, bc); await page.waitForTimeout(450);
+      for (const [i, v] of Object.entries(Object.assign({ fuOwnp: '24', fuOwnc: '3', fuOwnf: '1', fuOwnW: '30' }, o))) await page.fill('#' + i, v);
+      await page.click('#fuOwnGo'); await page.waitForTimeout(700);
+    };
+    await add(A.page, '9311111111193', { fuOwnN: 'Zed Whey Vanilla', fuOwnBr: 'Tubco' });
+    await add(A.page, null, { fuOwnN: 'Nan soup' });
+    await add(A.page, null, { fuOwnN: 'Nan soup', fuOwnp: '30' });
+    await add(A.page, null, {});
+    await A.page.reload(); await A.page.waitForTimeout(500);
+    const a1 = await A.page.evaluate(async () => ({ rec: S.recent.map((x) => x.n), mine: S.mine.map((x) => x.n), p: S.mine[0] && S.mine[0].per.p, scan: (await fuLookup('9311111111193')).fd.n }));
+    ok('with a barcode or without, it is in Recently logged and kept, once each, and a figure with no name is neither', a1.rec.join() === 'Nan soup,Zed Whey Vanilla' && a1.mine.join() === a1.rec.join() && a1.p === 100 && a1.scan === 'Zed Whey Vanilla', a1);
+    await A.page.evaluate(() => fuAddSheet('b', fuDay)); await A.page.waitForTimeout(500);
+    const a2 = await A.page.evaluate(() => (document.getElementById('fuRecent') || {}).textContent || '');
+    await A.page.fill('#fuQ', 'tubco whey'); await A.page.waitForTimeout(300);
+    const a3 = await A.page.evaluate(() => ((document.getElementById('fuLocal') || {}).textContent || ''));
+    ok('the add page lists it before anything is typed, and finds it by its brand', /Zed Whey/.test(a2) && /Nan soup/.test(a2) && /Zed Whey/.test(a3), { a2, a3 });
+    /* another phone, which has never seen it */
+    const B = await ctx({ v: 1, seen: true, off: true });
+    const n0 = workerReq.length;
+    await B.page.evaluate(() => fuAddSheet('b', fuDay)); await B.page.waitForTimeout(400);
+    await B.page.fill('#fuQ', 'tubco whey'); await B.page.waitForTimeout(400);
+    const quiet = workerReq.length === n0;
+    if (await B.page.$('#fuOffGo')) await B.page.click('#fuOffGo');
+    await B.page.waitForTimeout(1200);
+    const b1 = await B.page.evaluate(() => { const l = document.getElementById('fuOffList'); return l ? [...l.querySelectorAll('.fu-row b')].map((x) => x.textContent) : []; });
+    const sent = workerReq.slice(n0);
+    ok('somebody else finds it by name in Fuel\'s database, first in the results, once', b1[0] === 'Zed Whey Vanilla' && b1.filter((x) => /Zed/.test(x)).length === 1, b1);
+    ok('nothing is asked until search is pressed, and the words typed are not sent to Fuel\'s server', quiet && sent.length > 0 && !sent.some((u) => /tubco|whey|[?]/i.test(u)), { quiet, sent });
+    /* Open Food Facts down, Fuel's own list still answers */
+    await B.page.route(OFF + '/**', (r) => r.abort());
+    const b2 = await B.page.evaluate(async () => { const x = await fuOffSearch('zed').then((l) => l.map((y) => y.n), () => 'threw'), y = await fuOffSearch('nothing at all').then(() => 'answered', () => 'threw'); return { x, y }; });
+    ok('with Open Food Facts down it is still found, and a search nothing answered still says so', String(b2.x) === 'Zed Whey Vanilla' && b2.y === 'threw', b2);
+    const thrown = errors.filter((e) => !/ERR_FAILED/.test(e));
+    ok('nothing threw finding it', thrown.length === 0, thrown);
+    await A.c.close(); await B.c.close();
   }
 
   await browser.close();

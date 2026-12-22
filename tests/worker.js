@@ -47,6 +47,7 @@ const kv = () => {
     },
     async put(k, v) { m.set(k, v); },
     async delete(k) { m.delete(k); },
+    async list({ prefix, limit }) { return { keys: [...m.keys()].filter((k) => k.startsWith(prefix)).slice(0, limit || 1000).map((name) => ({ name })), list_complete: true }; },
   };
 };
 
@@ -909,6 +910,24 @@ const kv = () => {
     ok('fuellc: a list that is not one is refused', q.status === 400, q.status);
     await hit('DELETE', '/v1/fuelfr/' + FA, { key: FAK });
     ok('fuelfr: turning friends off takes the Lift link with it', !env.SCHED.m.has('fuellc:' + LME));
+  }
+
+  /* ── SHARED PRODUCTS BY NAME: the list the app searches on the phone ── */
+  {
+    env = { SCHED: kv() };
+    const food = (n) => ({ n, br: 'Tubco', per: { g: 100, p: 80, c: 5, f: 5 }, sv: [{ n: '1 serving', m: 0.3 }] });
+    const names = async () => (await (await hit('GET', '/v1/foods')).json()).f.map((x) => x.c + ' ' + x.n).sort().join();
+    /* one stored before there was a list, one damaged, and a neighbour's key */
+    env.SCHED.m.set('food:9300000000011', JSON.stringify(food('Old whey')));
+    env.SCHED.m.set('food:9300000000028', '{broken');
+    env.SCHED.m.set('foodip:x:2026', '3');
+    ok('foods: the list holds what was shared before it existed, and a damaged one costs only itself', await names() === '9300000000011 Old whey', await names());
+    await hit('POST', '/v1/food/9300000000035', { body: food('New whey') });
+    await hit('POST', '/v1/food/9300000000011', { body: food('Fixed whey') });
+    ok('foods: one just shared is on it, and a fix replaces its own row', await names() === '9300000000011 Fixed whey,9300000000035 New whey', await names());
+    /* two phones writing at once can lose a row; a day later it is built again */
+    env.SCHED.m.set('foodix', JSON.stringify({ at: Date.now() - 90000e3, f: [] }));
+    ok('foods: a day old, it is built again from the products themselves', await names() === '9300000000011 Fixed whey,9300000000035 New whey', await names());
   }
 
   console.log('\n  ' + pass + ' passed, ' + fail + ' failed\n');

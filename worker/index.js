@@ -682,6 +682,35 @@ function foodClean(b) {
   if (k !== null) per.k = k;
   return { n, br, per, sv };
 }
+/* THE SHARED PRODUCTS AS ONE LIST, so they can be found by name. It is a
+   copy, never the record: built from the food: keys, added to as products
+   come in, and built again after a day, which mends a write two phones
+   made at once. One read a search rather than one a product. Capped at 900
+   because a build reads every key and a request may only make so many */
+const FOOD_IX = 'foodix', FOOD_IX_DAY = 86400e3, FOOD_IX_MAX = 900;
+async function foodIxRead(env) {
+  try { const j = JSON.parse(await env.SCHED.get(FOOD_IX)); return j && Array.isArray(j.f) && Date.now() - j.at < FOOD_IX_DAY ? j : null; } catch (e) { return null; }
+}
+const foodIxRow = (c, fd) => ({ c, n: fd.n, br: fd.br, per: fd.per, sv: fd.sv });
+async function foodIx(env) {
+  const was = await foodIxRead(env);
+  if (was) return was.f;
+  const l = await env.SCHED.list({ prefix: 'food:', limit: FOOD_IX_MAX });
+  const f = [];
+  for (let i = 0; i < l.keys.length; i += 50) {
+    const got = await Promise.all(l.keys.slice(i, i + 50).map((k) => env.SCHED.get(k.name).then((v) => { try { return foodIxRow(k.name.slice(5), JSON.parse(v)); } catch (e) { return null; } })));
+    for (const x of got) if (x && x.n && x.per) f.push(x);
+  }
+  await env.SCHED.put(FOOD_IX, JSON.stringify({ at: Date.now(), f }));
+  return f;
+}
+/* a list not built yet is left to the next search, which builds it whole */
+async function foodIxAdd(env, c, fd) {
+  const was = await foodIxRead(env);
+  if (!was) return;
+  const f = [foodIxRow(c, fd)].concat(was.f.filter((x) => x.c !== c)).slice(0, FOOD_IX_MAX);
+  await env.SCHED.put(FOOD_IX, JSON.stringify({ at: was.at, f }));
+}
 function fuelFrClean(b, now) {
   if (!b || typeof b !== 'object') return null;
   const n = String(b.n == null ? '' : b.n).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24);
@@ -1163,6 +1192,10 @@ export default {
       }
     }
 
+    /* every shared product, for the app to search on the phone: nothing is
+       asked with it, so nobody's search words come here */
+    if (p === '/v1/foods' && req.method === 'GET') return json(req, { f: await foodIx(env) });
+
     /* PRODUCTS PEOPLE ADDED, FOR EVERYBODY'S SCANS. A barcode Open Food
        Facts does not have, or has wrong, is typed in once by somebody off
        the label, and every other FUEL2 scan of it finds it here. One key
@@ -1190,6 +1223,7 @@ export default {
         await env.SCHED.put(rk, String(used + 1), { expirationTtl: 90000 });
         fd.at = Date.now();
         await env.SCHED.put(fk, JSON.stringify(fd));
+        await foodIxAdd(env, fdm[1], fd);
         return json(req, { ok: true });
       }
     }

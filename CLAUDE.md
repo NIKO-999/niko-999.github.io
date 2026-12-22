@@ -85,7 +85,11 @@ Single-file apps that share a design system:
   itself). A listing with no figures (`fuOffPart`, one Australian protein
   powder in eight) goes on to FatSecret, then hands its name, brand and
   serving to Enter macros. A typed 0 is an answer, so creatine can be added;
-  an all-nought food stays on the phone. After six seconds of not reading a
+  an all-nought food stays on the phone. A food typed in is always kept and
+  always in Recently logged (there is no Save switch); only a figure with no
+  name and no barcode is not. A pressed search also looks through Fuel's own
+  database: the whole list comes from `/v1/foods` and is matched on the phone,
+  so the words typed never reach Fuel's server. After six seconds of not reading a
   code the scanner offers Add it by hand, and at once with no camera or no
   signal, keeping the number it read. UPC-E opens out to its UPC-A
   (`fuUpcE`, and `upcE` in the plugin).
