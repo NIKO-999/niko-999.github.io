@@ -720,6 +720,9 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-scan-top .fu-torch[aria-pressed="true"] { background: #fff; color: #141417; }
 .fu-scan-msg { position: absolute; left: 16px; right: 16px; bottom: calc(var(--safe-b) + 86px); text-align: center; font-size: 14px; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
 .fu-scan-msg:empty { display: none; }
+.fu-scan-hand { position: absolute; left: 50%; bottom: calc(var(--safe-b) + 84px); transform: translateX(-50%); min-height: 44px; padding: 0 18px; border-radius: 22px; background: rgba(20, 20, 23, .82); color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.fu-scan.has-hand .fu-scan-msg { bottom: calc(var(--safe-b) + 140px); }
+.fu-scan.is-native .fu-scan-hand, .fu-scan.is-busy .fu-scan-hand { display: none; }
 .fu-scan-busy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 22px; background: rgba(20, 20, 23, .82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: 15px; font-weight: 600; z-index: 2; }
 .fu-scan.is-busy .fu-scan-busy { display: flex; }
 .fu-scan.is-busy video { filter: brightness(.6); transition: filter .2s; }
@@ -4701,6 +4704,11 @@ function fuOwnSheet(meal, k, bc, o) {
   function v(id) { var t = String($('#fuOwn' + id, b).value).replace(',', '.').trim(), n = +t; return t === '' ? 0 : isFinite(n) && n >= 0 && n <= 1000 ? n : null; }
   /* the energy in kcal: undefined left empty, null when it cannot be one */
   function ek() { var t = String($('#fuOwnE', b).value).replace(',', '.').trim(), n = +t; if (t === '') return undefined; if (!isFinite(n) || n < 0) return null; var k1 = eu === 'kJ' ? n / KJ : n; return k1 <= 9000 ? k1 : null; }
+  /* in one of the three: a calorie figure alone is still not a food */
+  function typed0() { return ['p', 'c', 'f'].some(function (x) { return String($('#fuOwn' + x, b).value).trim() !== ''; }); }
+  /* Fuel's server takes a product with something in it, so one of nothing
+     but noughts is kept on this phone and says so */
+  function sends() { return share && (v('p') || 0) + (v('c') || 0) + (v('f') || 0) > 0; }
   function bad() { return v('p') === null || v('c') === null || v('f') === null || ek() === null; }
   function paint() {
     ['p', 'c', 'f'].forEach(function (x) { var n = $('#fuOwn' + x, b); if (v(x) === null) n.setAttribute('aria-invalid', 'true'); else n.removeAttribute('aria-invalid'); });
@@ -4719,7 +4727,7 @@ function fuOwnSheet(meal, k, bc, o) {
     $('#fuOwnSave', b).setAttribute('aria-checked', keep ? 'true' : 'false');
     if ($('#fuOwnShare', b)) {
       $('#fuOwnShare', b).setAttribute('aria-checked', share ? 'true' : 'false');
-      $('#fuOwnShareSaid', b).textContent = share
+      $('#fuOwnShareSaid', b).textContent = share && (sends() || !typed0())
         ? 'Barcode ' + bc + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it.'
         : 'Saved with barcode ' + bc + ' on this phone, so your next scan finds it.';
     }
@@ -4738,7 +4746,9 @@ function fuOwnSheet(meal, k, bc, o) {
     if (ek() === null) { fuToast('Type the energy as it is on the label'); return; }
     if (bad()) { fuToast('Type each figure as 0 to 1,000 g'); return; }
     var p = v('p'), c = v('c'), f = v('f'), e1 = ek();
-    if (!(p + c + f > 0)) { fuToast('Type at least one of protein, carbs or fat'); return; }
+    /* A TYPED 0 IS AN ANSWER: creatine is three noughts on its own label,
+       and was refused as though nothing had been filled in */
+    if (!(p + c + f > 0) && !typed0()) { fuToast('Type at least one of protein, carbs or fat'); return; }
     var n = ($('#fuOwnN', b).value || '').trim() || 'Quick add';
     /* a weight makes it a weighed food: stored per 100 g, so it can be logged by the gram next time */
     var wv = +$('#fuOwnW', b).value, wg = wv > 0 && wv < 5000 ? (S.un.g === 'oz' ? wv * WOZ : wv) : 0;
@@ -4758,7 +4768,7 @@ function fuOwnSheet(meal, k, bc, o) {
       return;
     }
     /* a product with no name of its own is not worth anybody else's scan */
-    if (bc && share && fd && ($('#fuOwnN', b).value || '').trim()) fuShare(bc, fd);
+    if (bc && sends() && fd && ($('#fuOwnN', b).value || '').trim()) fuShare(bc, fd);
     /* A FIX IS NOT A MEAL: the corrected food is kept under its barcode
        and opens again on its own page, where you choose how much, if any */
     if (o.fix && fd) {
@@ -4797,6 +4807,14 @@ function fuOwnSheet(meal, k, bc, o) {
   });
   paint();
   sh = fuSheet({ title: o.fix ? 'Fix this food' : 'Enter macros', body: b, foot: [go], id: 'fuOwn', page: true, back: o.back });
+  if (o.keep) { keep = true; paint(); }
+  /* what a listing without figures did say */
+  if (o.part) {
+    if (o.part.n) $('#fuOwnN', b).value = o.part.n;
+    if (o.part.br) setBr(o.part.br);
+    if (o.part.w > 0) $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(o.part.w / WOZ * 100) / 100 : o.part.w);
+    paint();
+  }
   if (o.label && lbl) lbl.click();
   /* the photo's own serving, by the serving: no scaling, since what it
      printed is what was eaten. A name only where it plainly gave one, and
@@ -5449,12 +5467,25 @@ function fuOffK(a, b, m) {
      way off 4/4/9, so only a wide miss is refused */
   return Math.abs(c[0] - m) <= Math.max(40, m * 0.35) ? c[0] : null;
 }
+/* LISTED WITHOUT ITS FIGURES. One Australian protein powder in eight on
+   Open Food Facts is a name, a brand and nothing else, and some bars are
+   typed in as three noughts. That is not a food to open at 0 calories and
+   it is not nothing either: what it did say goes into Enter macros, so
+   only the figures are left to type */
+function fuOffPart(p) {
+  if (!p || typeof p !== 'object') return null;
+  var n = String(p.product_name_en || p.product_name || '').replace(/\s+/g, ' ').trim().slice(0, 80), br = String(p.brands || '').split(',')[0].trim().slice(0, 40), sq = +p.serving_quantity;
+  return n || br ? { n: n, br: br, w: sq > 0 && sq < 3000 ? sq : 0 } : null;
+}
 function fuOffFood(p) {
   if (!p || typeof p !== 'object') return null;
   var nu = p.nutriments || {}, pr = +nu.proteins_100g, ca = +nu.carbohydrates_100g, fa = +nu.fat_100g;
   if (!(isFinite(pr) && isFinite(ca) && isFinite(fa)) || nu.proteins_100g === undefined || nu.carbohydrates_100g === undefined || nu.fat_100g === undefined) return null;
   var n = String(p.product_name_en || p.product_name || '').trim();
   if (!n) return null;
+  /* three noughts under a name that says protein is a form nobody filled
+     in. Creatine and a diet cola are noughts and mean it */
+  if (!(pr + ca + fa > 0) && /\b(protein|whey|casein|collagen|mass gainer|bars?)\b/i.test(n)) return null;
   /* a drink says so in its serving or its pack ("250 ml", "1.25 L"), and
      is then measured in millilitres from the base up */
   var ss = String(p.serving_size || ''), liq = /\d\s*(ml|cl|l)\b/i.test(ss) && !/\d\s*g\b/i.test(ss) || /^(ml|cl|l)$/i.test(String(p.product_quantity_unit || '').trim()) && !/\d\s*g\b/i.test(ss);
@@ -5560,22 +5591,24 @@ function fuLookup(code, stop) {
     });
   }).then(function (j) {
     if (!j || j.fd || j.ask) return j;
-    /* NOBODY ELSE HAS IT EITHER, SO FATSECRET IS ASKED, through Fuel's own
-       server, which holds the keys. Not reached, it is still a miss */
-    if (!j.product || j.status === 0) return fuFsBar(code, stop).then(function (fd) { return fd ? { fd: fd } : { none: true }; });
     /* A SCAN TAKES A PRODUCT FROM ANYWHERE. Search stays to Australia and
        New Zealand, where a name could match a thousand foreign packets; a
        barcode is one exact product, and an imported bar or shake scanned
        here is that product whatever country its listing names */
-    var fd = fuOffFood(j.product);
-    return fd ? { fd: fd } : { none: true };
+    var fd = j.product && j.status !== 0 ? fuOffFood(j.product) : null;
+    if (fd) return { fd: fd };
+    /* NOBODY ELSE HAS IT EITHER, SO FATSECRET IS ASKED, through Fuel's own
+       server, which holds the keys. Not reached, it is still a miss. A
+       product listed without its figures is a miss here too: it used to
+       end the look on the spot, with FatSecret never asked */
+    return fuFsBar(code, stop).then(function (f2) { return f2 ? { fd: f2 } : { none: true, part: fuOffPart(j.product) }; });
   });
 }
 /* A SCAN HOLDS STILL WHILE IT LOOKS: the scanner freezes on the frame it
    read and says Scanning, and only then gives way to the food, so nothing
    goes away and something else turns up a moment later. No number read
-   out. When nothing matches, one small warning says so and offers the
-   label. `after` puts the scanner away once the answer is up under it,
+   out. When nothing matches, one small warning says so and offers Enter
+   macros, then the label. `after` puts the scanner away once the answer is up under it,
    and UP is meant: the answer opens as a hand-off, already in place under
    the scanner, so nothing slides. It used to open as a fresh sheet and
    rise from the foot over a third of a second while the scanner had
@@ -5592,35 +5625,32 @@ function fuGotCode(code, meal, k, after, o) {
     if (!wanted()) return;
     /* scanned for a recipe, the food is an ingredient and every way out of it is the recipe */
     if (r.fd) { fuSwapNext = true; fuFoodSheet(r.fd, o.pick ? { pick: o.pick, back: o.back, done: o.back } : { meal: meal, day: k }); fuSwapNext = false; after(); return; }
-    /* A MISS GOES STRAIGHT TO THE LABEL where the phone has the document
-       camera: the label is on the back of the thing in your hand, and a
-       screen saying No match with a button for it was one press between
-       you and the only way forward. Cancelled, you are on Enter macros
-       under this barcode, which is where that button led anyway */
-    var NPm = fuNat('FuelWidgets');
-    if (!r.ask && NPm && typeof NPm.scanLabel === 'function') {
-      fuToast('Not found yet. Snap the nutrition label to add it');
-      fuSwapNext = true; fuOwnSheet(meal, k, code, { label: true, pick: o.pick, back: o.back }); fuSwapNext = false;
-      after(); return;
-    }
+    /* A MISS SAYS SO, AND TYPING IT IN LEADS. In the app it went straight
+       to the label camera, which was reported from a supplement shop: the
+       camera came up with nothing said about why, and a tub's panel is
+       small, curved and shiny enough to read wrong. So the screen says
+       Fuel does not have it, Enter macros is the filled button, and the
+       photo is the other way in rather than the only one */
+    var part = r.part || null, ob = function (x) { return Object.assign({ pick: o.pick, back: o.back, part: part }, x || {}); };
     /* NOT NOW TO THE DATABASE IS NOT A DEAD END: the number was never
        looked up, so the screen says so rather than No match, and the way
        forward is the same, the label typed in and kept under this code */
     var b = el('<div class="fu-nomatch"><span class="fu-nmi" aria-hidden="true">' + IC.warn + '</span><h3></h3><p></p></div>');
-    $('h3', b).textContent = r.ask ? 'Not looked up' : 'No match';
-    $('p', b).textContent = 'Enter the macros from the label, and the next scan finds it.';
+    var said = r.ask ? 'Not looked up' : 'We don\u2019t have this one yet';
+    $('h3', b).textContent = said;
+    $('p', b).textContent = (part && part.n ? part.n + ' is listed without its figures. ' : '') + 'Enter the macros from the label, and the next scan finds it.';
     var own = el('<button type="button" class="fu-btn is-log" id="fuNoneOwn">Enter macros</button>'), foot = [own];
     /* the label is on the back of the thing in your hand */
     if (fuLabelCan()) {
-      var lb = el('<button type="button" class="fu-btn" id="fuNoneLabel">Scan the nutrition label</button>');
-      lb.addEventListener('click', function () { fuSwap(s, function () { return fuOwnSheet(meal, k, code, { label: true, pick: o.pick, back: o.back }); }); });
+      var lb = el('<button type="button" class="fu-btn" id="fuNoneLabel">Scan the label</button>');
+      lb.addEventListener('click', function () { fuSwap(s, function () { return fuOwnSheet(meal, k, code, ob({ label: true })); }); });
       foot = [lb, own];
     }
     fuSwapNext = true;
     var s = fuSheet({ title: '', body: b, foot: foot, id: 'fuNone', back: o.pick ? o.back : null });
     fuSwapNext = false;
-    s.el.setAttribute('aria-label', r.ask ? 'Not looked up' : 'No match');
-    own.addEventListener('click', function () { fuSwap(s, function () { return fuOwnSheet(meal, k, code, { pick: o.pick, back: o.back }); }); });
+    s.el.setAttribute('aria-label', said);
+    own.addEventListener('click', function () { fuSwap(s, function () { return fuOwnSheet(meal, k, code, ob()); }); });
     after();
   }).catch(function () {
     if (!wanted()) return;
@@ -5675,6 +5705,17 @@ function fuEanCheck(s) {
   var n = s.length, sum = 0;
   for (var j = n - 2, w = 3; j >= 0; j--, w = w === 3 ? 1 : 3) sum += (+s[j]) * w;
   return (10 - sum % 10) % 10 === +s[n - 1];
+}
+/* THE SHORT AMERICAN CODE. UPC-E is a UPC-A with its noughts squeezed out,
+   printed on small imports: a shot, a sachet, a stick pack. Its last digit
+   says where they go back, and its check digit is the long code's, so a
+   wrong one is refused the same way. Answers the 13 digits a lookup asks
+   with, or null */
+function fuUpcE(s) {
+  if (!/^[01]\d{7}$/.test(s)) return null;
+  var d = s.slice(1, 7), l = +d[5], m = l <= 2 ? d.slice(0, 2) + l + '0000' + d.slice(2, 5) : l === 3 ? d.slice(0, 3) + '00000' + d.slice(3, 5) : l === 4 ? d.slice(0, 4) + '00000' + d[4] : d.slice(0, 5) + '0000' + l;
+  var full = '0' + s[0] + m + s[7];
+  return fuEanCheck(full) ? full : null;
 }
 function fuEanDigit(w, allowG) {
   var t = w[0] + w[1] + w[2] + w[3]; if (!t) return null;
@@ -5844,8 +5885,29 @@ function fuScan(meal, k, so) {
   var video = $('video', ov), msg = $('.fu-scan-msg', ov), stream = null, live = true, timer = null, last = null, cv = document.createElement('canvas');
   var det = null, gone = false, stop = null;
   try { if ('BarcodeDetector' in window) det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }); } catch (e) { det = null; }
+  /* A CODE THAT WILL NOT READ IS STILL A PRODUCT IN YOUR HAND. Round a tub,
+     under shrink wrap or printed on foil, the camera can look for ever, and
+     nothing on this screen said there was another way. After six seconds of
+     looking it offers to type the food in; at once where the camera is off
+     or the lookup could not be reached, and then under the number it has.
+     Not when only the number is wanted: a barcode for Fuel's database */
+  var handT = 0, handB = null;
+  function hand(code) {
+    fuSwapNext = true; fuOwnSheet(meal, k, code || null, { keep: true, pick: so.pick, back: so.back }); fuSwapNext = false;
+    api.close();
+  }
+  function offer(code) {
+    clearTimeout(handT);
+    if (gone || so.code || so.seed) return;
+    if (handB) handB.remove();
+    handB = el('<button type="button" class="fu-scan-hand" id="fuScanHand"></button>');
+    handB.textContent = code ? 'Add it by hand' : 'Won\u2019t scan? Add it by hand';
+    handB.addEventListener('click', function () { hand(code); });
+    ov.appendChild(handB); ov.classList.add('has-hand');
+  }
   function done(code) {
     if (!live) return;
+    clearTimeout(handT);
     if (code.length === 12) code = '0' + code;
     live = false; clearTimeout(timer);
     try { video.pause(); } catch (e) {}
@@ -5863,6 +5925,7 @@ function fuScan(meal, k, so) {
          back to find the scanner again */
       fail: function () {
         ov.classList.remove('is-busy'); msg.textContent = 'Could not reach Open Food Facts. Try again with a signal'; bad = true;
+        offer(code);
         live = true; if (stream) { var pl = video.play(); if (pl && pl.catch) pl.catch(function () {}); tick(); }
       }
     });
@@ -5886,7 +5949,7 @@ function fuScan(meal, k, so) {
   }
   var api = { close: function () {
     /* gone, before anything else: a lookup still out is no longer wanted */
-    gone = true; if (stop) stop.abort();
+    gone = true; clearTimeout(handT); if (stop) stop.abort();
     /* a question asked over it goes with it, unanswered */
     stack.slice().forEach(function (q) { if (q.over) q.close(); });
     live = false; clearTimeout(timer);
@@ -5906,6 +5969,7 @@ function fuScan(meal, k, so) {
   $('form', ov).addEventListener('submit', function (e) {
     e.preventDefault();
     var v = ($('#fuScanIn', ov).value || '').replace(/\D/g, '');
+    if (v.length === 8 && !fuEanCheck(v)) v = fuUpcE(v) || v;
     if (!/^\d{8}$|^\d{12,13}$/.test(v) || !fuEanCheck(v.length === 12 ? '0' + v : v)) { msg.textContent = 'That is not a full barcode number'; bad = true; return; }
     done(v);
   });
@@ -5919,12 +5983,13 @@ function fuScan(meal, k, so) {
   var NP = fuNat('FuelWidgets');
   if (NP && typeof NP.scanBarcode === 'function' && !so.web) {
     ov.classList.add('is-native');
-    NP.scanBarcode().then(function (r) {
+    NP.scanBarcode({ hand: !(so.code || so.seed) }).then(function (r) {
       r = r || {};
       if (gone) return;
       if (r.code && /^\d{8,13}$/.test(r.code)) { ov.classList.remove('is-native'); done(r.code); return; }
+      if (r.hand) { hand(); return; }
       if (r.typed) { ov.classList.remove('is-native'); var ti = $('#fuScanIn', ov); if (ti) ti.focus(); return; }
-      if (r.denied) { ov.classList.remove('is-native'); msg.textContent = 'No camera allowed. Type the number under the bars'; return; }
+      if (r.denied) { ov.classList.remove('is-native'); msg.textContent = 'No camera allowed. Type the number under the bars'; offer(); return; }
       api.cancel();
     }, function () { if (gone) return; ov.classList.remove('is-native'); webCam(); });
     return api;
@@ -5932,13 +5997,14 @@ function fuScan(meal, k, so) {
   webCam();
   return api;
   function webCam() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'This browser cannot use the camera. Type the number under the bars'; return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'This browser cannot use the camera. Type the number under the bars'; offer(); return; }
   navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (s) {
     if (!live) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
     stream = s; video.srcObject = s; var pl = video.play(); if (pl && pl.catch) pl.catch(function () {});
     fuTorchWire(s, ov, api);
+    handT = setTimeout(function () { offer(); }, 6000);
     tick();
-  }).catch(function () { msg.textContent = 'No camera allowed. Type the number under the bars'; });
+  }).catch(function () { msg.textContent = 'No camera allowed. Type the number under the bars'; offer(); });
   }
 }
 

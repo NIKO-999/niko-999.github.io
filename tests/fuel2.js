@@ -39,6 +39,12 @@ const prod = (code, name, tags, p, c, f, sq) => ({ code, product_name: name, bra
 const P_AU = prod('9300633812348', 'Natural yoghurt', ['en:australia'], 10, 5, 4, 170);
 const P_NZ = prod('9415007012344', 'Kiwi muesli bar', ['en:new-zealand'], 6, 60, 12, 35);
 const P_US = prod('0012345678905', 'Faraway crackers', ['en:united-states'], 8, 70, 10);
+  /* listed by name and nothing else, three noughts on a protein bar, and
+     creatine, whose noughts are real */
+const P_BLANK = [
+    { code: '9311111111117', product_name: 'Whey Isolate Vanilla', brands: 'Tubco,Other', serving_quantity: 30, nutriments: {}, countries_tags: ['en:australia'] },
+    { code: '9311111111124', product_name: 'Cookies Protein Bar', brands: 'Barco', serving_quantity: 50, nutriments: { proteins_100g: 0, carbohydrates_100g: 0, fat_100g: 0, 'energy-kcal_100g': 0 }, countries_tags: ['en:australia'] },
+    { code: '9311111111131', product_name: 'Creatine Monohydrate', brands: 'Tubco', serving_quantity: 5, nutriments: { proteins_100g: 0, carbohydrates_100g: 0, fat_100g: 0, 'energy-kcal_100g': 0 }, countries_tags: ['en:australia'] }];
 const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
 
 (async () => {
@@ -73,7 +79,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ products: list }) });
       }
       const m = u.pathname.match(/\/api\/v2\/product\/(\d+)\.json$/);
-      const p = m && [P_AU, P_NZ, P_US, P_93].find((x) => x.code === m[1]);
+      const p = m && [P_AU, P_NZ, P_US, P_93].concat(P_BLANK).find((x) => x.code === m[1]);
       /* a real lookup takes a moment, and the Scanning hold is only visible
          inside that moment: answered in no time it was a race the test lost
          now and then */
@@ -844,7 +850,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('while it looks the scanner says Scanning and nothing else', m0 !== '' && m1.busy && m1.msg === '', { m0, m1 });
     }
     await page.waitForTimeout(700);
-    ok('a barcode the database does not have says No match, with the label as the way forward', await page.locator('#fuNone').count() === 1 && /No match/.test(await txt(page, '#fuNone h3')) && /Enter the macros from the label/.test(await txt(page, '#fuNone')));
+    ok('a barcode the database does not have says Fuel does not have it, with the label as the way forward', await page.locator('#fuNone').count() === 1 && /We don.t have this one yet/.test(await txt(page, '#fuNone h3')) && /Enter the macros from the label/.test(await txt(page, '#fuNone')));
     await frames(page); await page.click('#fuNoneOwn'); await settle(page);
     {
       /* Enter macros takes over from No match in place and grows to a page:
@@ -871,7 +877,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuBarAdd'); await settle(page); await page.click('#fuAddScan'); await settle(page);
     ok('Scan takes over from the Add sheet as one surface: the scanner, and no sheet left under it', await page.locator('#fuScan').count() === 1 && await page.locator('.fu-sheet, .fu-scrim').count() === 0);
     await page.fill('#fuScanIn', '9300000000002'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700);
-    ok('a barcode nobody has says No match under a warning, with the way forward, and no toast narrates the lookup', await page.locator('#fuNone').count() === 1 && /No match/.test(await txt(page, '#fuNone h3')) && await page.locator('#fuNone .fu-nmi svg').count() === 1 && !/Looking up/.test(await txt(page, '#fuToast')));
+    ok('a barcode nobody has says so under a warning, with the way forward, and no toast narrates the lookup', await page.locator('#fuNone').count() === 1 && /We don.t have this one yet/.test(await txt(page, '#fuNone h3')) && await page.locator('#fuNone .fu-nmi svg').count() === 1 && !/Looking up/.test(await txt(page, '#fuToast')));
     await page.evaluate(() => fuCloseAll()); await settle(page);
     {
       /* A SCAN BEFORE THE DATABASE HAS BEEN ALLOWED ASKS OVER THE SCANNER,
@@ -2120,11 +2126,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const q2 = await page.evaluate(async () => ({ q: localStorage.getItem('fuel2.fq.v1'), shared: await fetch(FR_URL + '/v1/food/9300000555575').then((r) => r.ok ? r.json() : null) }));
     ok('and goes once it can', !q2.q && q2.shared && q2.shared.n === 'Offline bar', q2);
     await page.evaluate(() => { window.fuScan = window.__fuScan; fuCloseAll(); }); await page.waitForTimeout(300);
-    /* a miss with the document camera there goes straight to it */
+    /* a miss with the document camera there says so and waits: typing leads, the photo is the other way in */
     await page.evaluate(() => { window.__lc = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { readText: async () => ({ lines: [] }), scanLabel: async () => { window.__lc++; return { cancelled: true }; }, setSnapshot: async () => {}, caps: async () => ({ group: false }) } } }; fuGotCode('9300000444441', 'b', fuDay); });
     await page.waitForTimeout(900);
-    const ms = await page.evaluate(() => ({ none: !!document.getElementById('fuNone'), own: !!document.getElementById('fuOwn'), cam: window.__lc }));
-    ok('a scan that finds nothing opens the label camera straight away, on Enter macros under that barcode', !ms.none && ms.own && ms.cam === 1, ms);
+    const ms = await page.evaluate(() => ({ none: !!document.getElementById('fuNone'), own: !!document.getElementById('fuOwn'), cam: window.__lc, h: (document.querySelector('#fuNone h3') || {}).textContent, lead: !!document.querySelector('#fuNoneOwn.is-log'), label: !!document.querySelector('#fuNoneLabel:not(.is-log)') }));
+    ok('in the app a scan that finds nothing says Fuel does not have it, Enter macros leading and no camera opened by itself', ms.none && !ms.own && ms.cam === 0 && /We don.t have this one yet/.test(ms.h || '') && ms.lead && ms.label, ms);
+    await page.evaluate(() => { const b = document.getElementById('fuNoneLabel'); if (b) b.click(); }); await page.waitForTimeout(700);
+    const ml = await page.evaluate(() => ({ own: !!document.getElementById('fuOwn'), cam: window.__lc }));
+    ok('and the photo is one press from there', ml.own && ml.cam === 1, ml);
     await c.close();
   }
   /* ── A SERVING IN PIECES: one piece, and the pack, as servings of their own */
@@ -3542,6 +3551,67 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       var L = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }, l = 0.2126 * L(m[0]) + 0.7152 * L(m[1]) + 0.0722 * L(m[2]); return (1.05) / (l + 0.05); });
     ok('the light face\'s quiet grey reads at 4.5:1 on white', q >= 4.5, q);
     ok('nothing threw along the way', errors.length === 0, errors.slice());
+    await c.close();
+  }
+
+  /* ── FROM A SUPPLEMENT SHOP: a listing without its figures, noughts that
+     are real, the short American code, and a code that will not scan ── */
+  {
+    console.log('\n  a supplement nobody has');
+    const { c, page } = await ctx({ v: 1, seen: true, off: true });
+    const n0 = workerReq.length;
+    await page.evaluate(() => fuGotCode('9311111111117', 'b', fuDay)); await page.waitForTimeout(1500);
+    const a = await page.evaluate(() => ({ none: !!document.getElementById('fuNone'), p: (document.querySelector('#fuNone p') || {}).textContent }));
+    ok('a product listed without its figures says which one it is', a.none && /Whey Isolate Vanilla is listed without its figures/.test(a.p || ''), a);
+    ok('and FatSecret is asked before it counts as a miss', workerReq.slice(n0).some((u) => /fsbar\/9311111111117/.test(u)), workerReq.slice(n0));
+    await page.evaluate(() => { const b = document.getElementById('fuNoneOwn'); if (b) b.click(); }); await page.waitForTimeout(700);
+    const b = await page.evaluate(() => window.fuOwnN ? { n: fuOwnN.value, br: fuOwnBr.value, w: fuOwnW.value, p: fuOwnp.value } : null);
+    ok('Enter macros opens with the name, brand and serving it did have, only the figures left', b && b.n === 'Whey Isolate Vanilla' && b.br === 'Tubco' && b.w === '30' && b.p === '', b);
+    await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(400);
+    const z = await page.evaluate(async () => { const x = await fuLookup('9311111111124'), y = await fuLookup('9311111111131'); return { bar: !!x.none && x.part && x.part.n, cre: y.fd && y.fd.n }; });
+    ok('three noughts on a protein bar is a blank form, and on creatine it is the label', z.bar === 'Cookies Protein Bar' && z.cre === 'Creatine Monohydrate', z);
+    /* noughts typed in are an answer; boxes left empty are not */
+    await page.evaluate(() => fuOwnSheet('b', fuDay, '9311111111148')); await page.waitForTimeout(500);
+    await page.fill('#fuOwnN', 'My creatine'); await page.click('#fuOwnGo'); await page.waitForTimeout(300);
+    const e1 = await page.evaluate(() => ({ up: !!document.getElementById('fuOwn'), t: (document.getElementById('fuToast') || {}).textContent }));
+    ok('nothing typed is still refused', e1.up && /at least one/.test(e1.t || ''), e1);
+    await page.fill('#fuOwnp', '0'); await page.waitForTimeout(100);
+    const e2 = await page.evaluate(() => fuOwnShareSaid.textContent);
+    await page.click('#fuOwnGo'); await page.waitForTimeout(600);
+    const e3 = await page.evaluate(() => ({ up: !!document.getElementById('fuOwn'), mine: S.mine.some((x) => x.bc === '9311111111148' && x.n === 'My creatine'), q: localStorage.getItem('fuel2.fq.v1') || '' }));
+    ok('a typed 0 adds the food, on this phone and nowhere else, and the sheet says so', !e3.up && e3.mine && !e3.q && /on this phone/.test(e2), { e2, e3 });
+    /* UPC-E against codes worked out by hand from the GS1 rules */
+    const ue = await page.evaluate(() => ['04252614', '01234505', '01234531', '01234543', '01234558', '04252615', '96385074', '1234'].map(fuUpcE));
+    ok('the short American code opens out to the long one, and a wrong check digit does not', ue.slice(0, 5).join() === '0042100005264,0012000003455,0012300000451,0012340000053,0012345000058' && ue.slice(5).every((x) => x === null), ue);
+    await page.evaluate(() => { window.__lk = []; window.__o = fuLookup; window.fuLookup = (x) => { window.__lk.push(x); return new Promise(() => {}); }; fuScan('b'); }); await page.waitForTimeout(500);
+    await page.fill('#fuScanIn', '04252614'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(200);
+    ok('typed at the foot of the scanner, it is looked up as the long one', await page.evaluate(() => window.__lk.join()) === '0042100005264');
+    await page.evaluate(() => { if (scanApi) scanApi.close(); window.fuLookup = window.__o; });
+    /* no camera here, so the offer is up at once */
+    await page.waitForFunction(() => !document.querySelector('.fu-toast.is-up'), null, { timeout: 9000 }).catch(() => {});
+    await page.evaluate(() => fuScan('b')); await page.waitForTimeout(700);
+    const h = await page.evaluate(() => { const x = document.getElementById('fuScanHand'); if (!x) return null; const q = x.getBoundingClientRect(), m = document.querySelector('.fu-scan-msg').getBoundingClientRect(), f = document.querySelector('.fu-scan-ft').getBoundingClientRect(); return { t: x.textContent, h: q.height, clear: m.bottom <= q.top && q.bottom <= f.top, hit: document.elementFromPoint(q.left + q.width / 2, q.top + 4) === x }; });
+    ok('a code that will not scan offers to add it by hand, clear of the message and the number field', h && /by hand/.test(h.t) && h.h >= 44 && h.clear && h.hit, h);
+    await page.evaluate(() => { const x = document.getElementById('fuScanHand'); if (x) x.click(); }); await page.waitForTimeout(600);
+    const h2 = await page.evaluate(() => ({ scan: !!document.getElementById('fuScan'), own: !!document.getElementById('fuOwn'), keep: document.getElementById('fuOwnSave') && fuOwnSave.getAttribute('aria-checked') }));
+    ok('pressed, it is Enter macros, kept in your foods, with the scanner gone', !h2.scan && h2.own && h2.keep === 'true', h2);
+    await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(400);
+    /* no signal in the back of a shop: the number it has is not lost */
+    await page.evaluate(() => { window.fuLookup = () => Promise.reject(new Error('offline')); fuScan('b'); }); await page.waitForTimeout(500);
+    await page.fill('#fuScanIn', '9300633812348'); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(400);
+    await page.evaluate(() => { const x = document.getElementById('fuScanHand'); if (x) x.click(); }); await page.waitForTimeout(600);
+    const h3 = await page.evaluate(() => (document.getElementById('fuOwnShareSaid') || {}).textContent);
+    ok('with no signal, adding it by hand keeps the barcode it read', /9300633812348/.test(h3 || ''), h3);
+    await page.evaluate(() => { fuCloseAll(); window.fuLookup = window.__o; }); await page.waitForTimeout(400);
+    /* a scan that only wants a number does not offer a food */
+    await page.evaluate(() => fuScan(null, null, { code: () => {} })); await page.waitForTimeout(700);
+    ok('scanning a number into a food already open does not offer it', await page.locator('#fuScan').count() === 1 && await page.locator('#fuScanHand').count() === 0);
+    await page.evaluate(() => { if (scanApi) scanApi.close(); });
+    /* the phone's own scanner: asked to offer it, and its answer is the same page */
+    await page.evaluate(() => { window.__so = null; window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { scanBarcode: async (o) => { window.__so = o; return { hand: true }; }, setSnapshot: async () => {}, caps: async () => ({ group: false }) } } }; fuScan('b'); }); await page.waitForTimeout(700);
+    const nh = await page.evaluate(() => ({ so: window.__so, own: !!document.getElementById('fuOwn'), scan: !!document.getElementById('fuScan') }));
+    ok('the phone\'s scanner is told it may offer it, and lands in the same place', nh.so && nh.so.hand === true && nh.own && !nh.scan, nh);
+    ok('nothing threw in the shop', errors.length === 0, errors.slice());
     await c.close();
   }
 

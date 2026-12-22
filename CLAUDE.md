@@ -80,6 +80,15 @@ Single-file apps that share a design system:
   Yes settles a product: it is kept in your foods, an Open Food Facts one
   is shared to `/v1/food/<barcode>` (never a FatSecret one), and that
   barcode, or any food already yours, is not asked again.
+  A scan nobody has says "We don't have this one yet": Enter macros leads
+  and the label photo is second, on request (it once opened the camera by
+  itself). A listing with no figures (`fuOffPart`, one Australian protein
+  powder in eight) goes on to FatSecret, then hands its name, brand and
+  serving to Enter macros. A typed 0 is an answer, so creatine can be added;
+  an all-nought food stays on the phone. After six seconds of not reading a
+  code the scanner offers Add it by hand, and at once with no camera or no
+  signal, keeping the number it read. UPC-E opens out to its UPC-A
+  (`fuUpcE`, and `upcE` in the plugin).
   Open Food Facts is typed in by anybody, so of its kcal and its kJ the one
   the macros agree with is kept (`fuOffK`), and neither when both are far
   off. A drink is read off its own servings (`fuIsL`) and measured in ml. A
