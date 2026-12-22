@@ -2118,7 +2118,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('with one way on and no pill: a plain Update link with an arrow, no fill, no rounding, no underline, tall enough to press, and where it goes written small under it', !!fs1 && fs1.links === 1 && fs1.label === 'Update' && fs1.note === 'Opens the App Store' && fs1.href === 'https://apps.apple.com/app/id123' && fs1.bg === 'rgba(0, 0, 0, 0)' && fs1.under === 'none' && fs1.radius === '0px' && fs1.h >= 44 && fs1.chev, fs1);
     await fo.c.close();
     const ft = await mkF('1.58', '');
-    ok('before the App Store link is in the file the same link opens TestFlight and says so', await ft.page.evaluate(() => { const a = document.querySelector('#lfForceGo'); return !!a && a.getAttribute('href') === 'itms-beta://' && /TestFlight/.test(a.querySelector('small').textContent); }));
+    ok('with no link in the file it still goes to the App Store page', await ft.page.evaluate(() => { const a = document.querySelector('#lfForceGo'); return !!a && a.getAttribute('href') === 'https://apps.apple.com/app/id6833453418' && /App Store/.test(a.querySelector('small').textContent); }));
     await ft.c.close();
     const rm = await mkF('1.58', 'https://apps.apple.com/app/id123', { reducedMotion: 'reduce' });
     ok('with reduced motion the halo holds still', await rm.page.evaluate(() => getComputedStyle(document.querySelector('.lf-force-h')).animationName === 'none'));
@@ -2126,6 +2126,47 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const ok1 = await mkF('1.59', 'https://apps.apple.com/app/id123');
     ok('an app at the minimum is left alone', await ok1.page.locator('#lfForce').count() === 0);
     await ok1.c.close();
+  }
+
+  /* ── THE WEBSITE COPY IS ONE SCREEN: Get Lift, and a way to bring workouts over ── */
+  {
+    const gate = async (seed, clip, w, hash) => {
+      const c = await browser.newContext(Object.assign({}, PHONE, { viewport: { width: w || 390, height: 844 } }));
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfGate = 1; window.__cp = null; if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { if (!${clip}) return Promise.reject(new Error('no')); window.__cp = t; return Promise.resolve(); } } });`);
+      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto(`${BASE}/lift/${hash || ''}`); await page.waitForTimeout(2200);
+      return { c, page };
+    };
+    const gs = Date.parse('2026-10-05T09:00:00'), gwo = [{ id: 'gw1', d: '2026-10-05', s: gs, e: gs + 2700000, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 50, r: 8 }] }] }];
+    const look = (pg) => pg.evaluate(() => {
+      const o = document.querySelector('#lfWeb'); if (!o) return null;
+      const R = (e) => e.getBoundingClientRect(), go = o.querySelector('#lfWebGo'), mv = o.querySelector('#lfWebMv');
+      return { href: go.getAttribute('href'), goH: R(go).height, mv: mv ? mv.innerText.replace(/\s+/g, ' ').trim() : '', mvH: mv ? R(mv).height : 0, tx: (o.querySelector('#lfWebTx') || {}).value || '',
+        covers: R(o).width === innerWidth && R(o).height === innerHeight, wide: document.documentElement.scrollWidth <= innerWidth, behind: [...document.body.querySelectorAll('button,a,input')].filter((e) => !o.contains(e) && R(e).height > 0).length, inn: [...o.querySelectorAll('a,button,p,b,small')].every((e) => R(e).left >= 0 && R(e).right <= innerWidth) };
+    });
+    const g1 = await gate({ goal: 3, tour: true, wo: gwo }, true), a1 = await look(g1.page);
+    ok('the website shows one screen: Get Lift goes to the App Store, it covers the page, and nothing behind it is drawn or can be reached', !!a1 && a1.href === 'https://apps.apple.com/app/id6833453418' && a1.goH >= 44 && a1.covers && a1.behind === 0, a1);
+    ok('anyone who logged there is offered their workouts, in a target tall enough to press', !!a1 && /^Copy my workouts/.test(a1.mv) && a1.mvH >= 44, a1);
+    if (a1 && a1.mv) { await g1.page.click('#lfWebMv'); await g1.page.waitForTimeout(300); }
+    const a2 = await look(g1.page), cp = await g1.page.evaluate(() => window.__cp || '');
+    ok('copying says so on that screen and names the button the app carries, and what is copied holds the workout', !!a2 && /^Copied/.test(a2.mv) && /Move from the web version/.test(a2.mv) && /"gw1"/.test(cp), [a2, cp.length]);
+    await g1.c.close();
+    const g2 = await gate({ goal: 3, tour: true, wo: gwo }, false, 320);
+    if (await g2.page.locator('#lfWebMv').count()) { await g2.page.click('#lfWebMv'); await g2.page.waitForTimeout(300); }
+    const a3 = await look(g2.page);
+    ok('a browser that refuses the clipboard is given the text on the same screen, and at 320 nothing runs off it', !!a3 && /"gw1"/.test(a3.tx) && /Restore/.test(a3.mv) && a3.wide && a3.inn, a3 && Object.assign({}, a3, { tx: a3.tx.length }));
+    await g2.c.close();
+    const g3 = await gate({ goal: 3, tour: true, wo: [] }, true, 390, '#add=ABCDEFGH'), a4 = await look(g3.page);
+    ok('a friend invite opened by somebody new shows the same screen, with nothing to copy', !!a4 && a4.mv === '' && a4.covers && a4.behind === 0, a4);
+    await g3.c.close();
+    /* THE INSTALLED APP NEVER MEETS IT, whatever the switch says */
+    const c5 = await browser.newContext(PHONE);
+    await c5.addInitScript(`window.__lfNoIntro = 1; window.__lfGate = 1; const P = new Proxy({}, { get: (t, k) => k === 'then' ? undefined : () => Promise.resolve({ remove() {} }) }); window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: P } };`);
+    await c5.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    const p5 = await c5.newPage(); await p5.goto(`${BASE}/lift/`); await p5.waitForTimeout(1500);
+    ok('the installed app never shows it', await p5.locator('#lfWeb').count() === 0 && await p5.locator('#lfHome, .lf-home, main').count() > 0);
+    await c5.close();
   }
 
   /* ── PROGRESS SITS UNDER THE WEEK'S TARGETS on Home ── */

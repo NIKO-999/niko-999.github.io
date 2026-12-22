@@ -715,7 +715,8 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-lsp-r i.is-h { background: var(--lsh); }
 .lf-lsp-r i.is-l { background: var(--lsl); }
 .lf-lsp-r em { flex: none; font-style: normal; font-weight: 500; font-size: 14px; color: var(--dim); }
-.lf-web-go { max-width: 260px; text-decoration: none; display: grid; place-items: center; } .lf-web-mv { margin-top: 10px; }
+.lf-web-go { max-width: 260px; text-decoration: none; display: grid; place-items: center; } .lf-web-mv { margin-top: 10px; } .lf-web-tx { height: 120px; margin-top: 10px; padding: 12px; font-size: 16px; }
+html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .lf-force-h { animation: none; } }
 .lf-rowl em { font-style: normal; color: var(--dim); }
 .lf-rowl b { font-weight: 600; }
@@ -12325,7 +12326,7 @@ function lfMoveCard() {
   var c, go, no;
   /* the app no longer greets a new phone with an offer to bring the web copy over: the few who have one are told how, and the button stays under Backup */
   if (LF_NATIVE) return null;
-  if (!LF_NATIVE && LF_APP_LIVE && S.wo.length && !lfMoved()) {
+  if (!LF_NATIVE && LF_APP_LIVE && !LF_WEB_GATE && S.wo.length && !lfMoved()) {
     c = el('<div class="lf-card" id="lfMoveCardW"><b style="display:block;font-size:19px;margin-bottom:4px">Lift is on the App Store</b><p class="lf-lab" style="margin:0 0 12px;text-transform:none;letter-spacing:0;font-size:13px">Move your workouts, streak and friends over in one tap. Nothing starts again.</p><div style="display:flex;gap:10px"><button type="button" class="lf-btn is-log lf-mvg" style="flex:1">Move to the app</button><button type="button" class="lf-btn lf-mvn">Later</button></div></div>');
     $('.lf-mvg', c).addEventListener('click', function () { lfMoveOut(); setTimeout(function () { window.open(LF_APP_URL, '_blank'); }, 400); });
   } else return null;
@@ -12397,7 +12398,7 @@ function lfFoodPill(c) {
   row.appendChild(f);
   return c;
 }
-var LF_APP_LIVE = false, LF_APP_URL = 'https://apps.apple.com/app/id6833453418';
+var LF_APP_LIVE = true, LF_APP_URL = 'https://apps.apple.com/app/id6833453418';
 var LF_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 /* ── THE WIDGETS: today, the week ring, the streak and the latest badge on the Home Screen and Lock Screen, and the rest as a Live Activity. Only the iPhone app has a way to hand them anything, so on the website all of this is a no-op. What goes is one small snapshot of counts and names: how many sessions this week, which day's routine is up, the streak and the name of the last badge. Never a set, a weight or a note. ── */
 /* THE PLUGIN HAS TO BE ASKED FOR. Capacitor puts a plugin under Capacitor.Plugins only once something calls registerPlugin for it, and this page is not built with a bundler, so nothing ever did: on a real iPhone LF_WGT was null, and every native thing (the widgets' data, the rest timer, haptics, Health, the Watch, reading a routine from a photo or PDF, a story into Instagram) quietly did nothing while the page looked fine. registerPlugin is what makes it exist. The tests' stand-in is found first, under Plugins. */
@@ -12414,18 +12415,30 @@ var lfCaps = { health: false, group: false, version: '' };
 var LF_MIN_URL = 'https://niko-999.github.io/lift/min.json';
 function lfVerCmp(a, b) { var x = String(a).split('.'), y = String(b).split('.'); for (var i = 0; i < 4; i++) { var p = parseInt(x[i] || 0, 10) || 0, q = parseInt(y[i] || 0, 10) || 0; if (p !== q) return p < q ? -1 : 1; } return 0; }
 /* LIFT IS AN IPHONE APP, NOT A WEBSITE. Opened in a browser it shows one screen: where to get it, and, for anyone who already logged here, a way to copy their workouts across. The page itself still has to be served, because the App Store build is made from it, and the test suite runs it on this machine, so only a real browser on the real site meets this screen. */
-/* OFF until the App Store page (or a public TestFlight link) is live, because Get Lift has to lead somewhere that installs it */
-var LF_WEB_GATE = false;
+/* ON, on request, now the app is on the App Store: Get Lift leads there. Everything under it is put away, so nothing behind the screen can be tabbed to or read out. */
+var LF_WEB_GATE = true;
 function lfWebGate() {
   if (LF_NATIVE || document.getElementById('lfWeb') || !(LF_WEB_GATE || window.__lfGate)) return;
   if (!window.__lfGate && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
   var has = S.wo.length > 0;
-  var o = el('<div class="lf-force" id="lfWeb" role="alertdialog" aria-modal="true" aria-labelledby="lfWebT"><div class="lf-force-c"><span class="lf-force-h" aria-hidden="true">' + LF_FLAME + '</span><b id="lfWebT">Lift lives on your iPhone</b><p></p><a class="lf-btn is-full lf-web-go" id="lfWebGo" target="_blank" rel="noopener">Get Lift</a></div></div>');
+  var o = el('<div class="lf-force" id="lfWeb" role="alertdialog" aria-modal="true" aria-labelledby="lfWebT"><div class="lf-force-c"><span class="lf-force-h" aria-hidden="true">' + LF_FLAME + '</span><b id="lfWebT">Lift lives on your iPhone</b><p></p><a class="lf-btn is-log is-full lf-web-go" id="lfWebGo" target="_blank" rel="noopener">Get Lift</a></div></div>');
   $('p', o).textContent = has ? 'Get the app to keep training. Your workouts here can come with you.' : 'Get the app to start training.';
   $('#lfWebGo', o).href = LF_APP_LIVE ? LF_APP_URL : 'https://testflight.apple.com/';
-  if (has) { var mv = el('<button type="button" class="lf-force-go lf-web-mv" id="lfWebMv"><span class="lf-force-u">Copy my workouts</span><small>Then open Lift and it brings them over</small></button>'); mv.addEventListener('click', lfMoveOut); $('.lf-force-c', o).appendChild(mv); }
+  if (has) { var mv = el('<button type="button" class="lf-force-go lf-web-mv" id="lfWebMv"><span class="lf-force-u">Copy my workouts</span><small aria-live="polite">Workouts, streak and friends</small></button>'); mv.addEventListener('click', function () { lfGateCopy(mv); }); $('.lf-force-c', o).appendChild(mv); }
   document.body.appendChild(o);
-  document.documentElement.style.overflow = 'hidden';
+  document.documentElement.classList.add('lf-gated');
+}
+/* the answer is given ON this screen, because a toast or a sheet would open behind it; the words name the button the app carries, and a browser that refuses the clipboard gets the text to copy by hand */
+function lfGateCopy(mv) {
+  var txt = lfMoveBundle(), u = $('.lf-force-u', mv), sm = $('small', mv);
+  var ok = function () { try { localStorage.setItem(LF_MV, ymd(today())); } catch (e) {} };
+  var done = function () { ok(); u.textContent = 'Copied'; sm.textContent = 'In Lift: You, then Move from the web version'; };
+  var hand = function () {
+    ok(); u.textContent = 'Copy this text'; sm.textContent = 'Then in Lift: You, then Restore';
+    var t = $('#lfWebTx'); if (!t) { t = el('<textarea class="lf-field lf-web-tx" id="lfWebTx" readonly aria-label="Your workouts"></textarea>'); mv.parentNode.appendChild(t); }
+    t.value = txt; t.focus(); t.select();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, hand); else hand();
 }
 function lfForceUpdate(url) {
   if (document.getElementById('lfForce')) return;
