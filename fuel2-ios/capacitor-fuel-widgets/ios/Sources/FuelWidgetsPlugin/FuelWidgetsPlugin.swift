@@ -502,10 +502,11 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
 
     nonisolated private static func printedCode(_ line: String) -> String? {
         let t = line.trimmingCharacters(in: CharacterSet(charactersIn: " >\u{203A}"))
-        guard !t.isEmpty, t.allSatisfy({ ("0"..."9").contains($0) || $0 == " " }) else { return nil }
-        let d = t.filter { $0 != " " }
+        guard !t.isEmpty, t.allSatisfy({ (ch: Character) -> Bool in (ch.isASCII && ch.isNumber) || ch == " " }) else { return nil }
+        let d: String = t.replacingOccurrences(of: " ", with: "")
         if d.count == 13 { return checks(d) ? d : nil }
-        if d.count == 12, t.split(separator: " ").map({ $0.count }) == [1, 5, 5, 1] { return checks("0" + d) ? d : nil }
+        let groups: [Int] = t.components(separatedBy: " ").map { (part: String) -> Int in part.count }
+        if d.count == 12, groups == [1, 5, 5, 1] { return checks("0" + d) ? d : nil }
         return nil
     }
 
