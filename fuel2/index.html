@@ -51,7 +51,7 @@
   window.fuAccPaint = function () {
     var h = null, v = null; try { v = localStorage.getItem('fuel2.accent.v1'); h = v === null || v === '' || isNaN(+v) ? null : ((+v % 360) + 360) % 360; } catch (e) {}
     var st = document.documentElement.style, light = document.documentElement.getAttribute('data-mode') === 'light';
-    st.removeProperty('--on-log'); st.removeProperty('--lift'); st.removeProperty('--lift-ink');
+    st.removeProperty('--on-log'); st.removeProperty('--lift'); st.removeProperty('--lift-ink'); st.removeProperty('--ch');
     /* THE MACROS ARE YOUR COLOUR: protein the darkest shade of it, carbs the
        middle, fat the lightest, spread far enough apart to tell at a
        glance. Training keeps its own purple, and goes blue when your colour
@@ -67,6 +67,9 @@
     if (light) mac('hsl(' + h + ' 60% 32%)', 'hsl(' + h + ' 55% 52%)', 'hsl(' + h + ' 60% 74%)'); else mac('hsl(' + h + ' 62% 46%)', 'hsl(' + h + ' 62% 66%)', 'hsl(' + h + ' 70% 87%)');
     /* bright enough for near-black type on it, and a deeper twin for words on the page */
     if (h >= 235 && h <= 300) { st.setProperty('--lift', light ? '#2f80d8' : '#4aa8ff'); st.setProperty('--lift-ink', light ? '#1f6cc2' : '#8cc8ff'); }
+    /* a cheat day is pink, and goes teal when your colour is the pink, on
+       request: training's own rule, so the mark never reads as your food */
+    if (h >= 280 || h <= 20) st.setProperty('--ch', light ? '#0b7d6e' : '#45d0b6');
     st.setProperty('--log', light ? 'hsl(' + h + ' 55% 68%)' : 'hsl(' + h + ' 62% 72%)');
     st.setProperty('--log-ink', light ? 'hsl(' + h + ' 55% 27%)' : 'hsl(' + h + ' 62% 74%)');
   };
@@ -84,6 +87,7 @@
   --line: rgba(255, 255, 255, .08);
   --ink: #f5f5f7; --dim: #a1a1a8; --quiet: #8a8a92; --mark-off: #3a3a40;
   --lift: #8b7cff; --lift-ink: #b4aaff;
+  --ch: #ff85bd; --on-ch: #111114;
   --log: #e1d4c2; --on-log: #111114; --log-ink: #e1d4c2;
   --bad: #ff453a;
   --sheet: #18181b; --pill: rgba(28, 28, 32, .86); --shade: rgba(0, 0, 0, .6);
@@ -105,6 +109,7 @@
   --line: rgba(50, 38, 20, .09);
   --ink: #1d1b18; --dim: #68625a; --quiet: #6f685f; --mark-off: #e8e3da;
   --lift: #7464f0; --lift-ink: #5544d6;
+  --ch: #c8387f; --on-ch: #ffffff;
   --log: #c2a67e; --on-log: #17130e; --log-ink: #6b5436;
   --bad: #d70015;
   --sheet: #ffffff; --pill: rgba(255, 255, 255, .92); --shade: rgba(0, 0, 0, .12);
@@ -173,6 +178,20 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-rb { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--dim); background: var(--card); box-shadow: var(--card-shadow); position: relative; }
 .fu-rb::before { content: ''; position: absolute; inset: -2px; }
 .fu-rb:disabled { opacity: .35; }
+/* A CHEAT DAY, said in one colour everywhere it shows: the button, the
+   ring, the day's bar in the week, the slice on the calendar */
+/* four in the row on another day, and the longest day's name beside them */
+@media (max-width: 350px) { .fu-dayhd, .fu-dayhd .fu-arr { gap: 2px; } .fu-dayhd .fu-h1 { font-size: 18px; } .fu-dayhd .fu-sub { font-size: 11.5px; } .fu-dayhd .fu-back { padding: 0 8px; } }
+.fu-chb[aria-pressed="true"] { background: var(--ch); color: var(--on-ch); }
+#fuSum.is-ch .fu-arc { stroke: var(--ch); }
+.fu-grid button.is-ch i { visibility: hidden; }
+.fu-grid button .fu-chi { position: absolute; left: 50%; bottom: 4px; min-height: 0; display: block; line-height: 0; transform: translateX(-50%); color: var(--ch); }
+.fu-chi .fu-ic { width: 18px; height: 18px; }
+.fu-chd { margin-top: 12px; padding-bottom: 6px; }
+.fu-chh { display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.fu-chh b { color: var(--ch); }
+.fu-chr { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; border-top: 1px solid var(--line); font-size: 15px; text-align: left; }
+.fu-chr small { font-size: 15px; color: var(--dim); }
 .fu-back { font-size: 13px; font-weight: 600; color: var(--log-ink); background: var(--card); border-radius: 16px; padding: 0 12px; min-height: 40px; box-shadow: var(--card-shadow); }
 .fu-sum { display: flex; gap: 16px; align-items: center; }
 .fu-ring { width: 104px; height: 104px; position: relative; flex: none; }
@@ -323,6 +342,8 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-std i { display: block; width: 100%; height: 6px; border-radius: 3px; background: var(--mark-off); }
 .fu-std .is-on i { background: var(--log); }
 .fu-std .is-half i { background: color-mix(in srgb, var(--log) 38%, var(--mark-off)); }
+/* after the two above, or a day off target keeps its quiet fill */
+.fu-std .is-ch i { background: var(--ch); }
 .fu-std .is-now { color: var(--ink); }
 /* the week as bars */
 .fu-wkg { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--quiet); pointer-events: none; }
@@ -1278,6 +1299,7 @@ var IC = {
   left: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
   right: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
   drop: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 3.5c3 3.8 6 7.2 6 10.5a6 6 0 0 1-12 0c0-3.3 3-6.7 6-10.5z"/></svg>',
+  slice: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 7.5c5-3 11-3 16 0L12 21z"/><path d="M5.6 10.3c4-2.2 8.8-2.2 12.8 0"/><path d="M10.2 13.4h.01M13.3 15.2h.01" stroke-width="2.6"/></svg>',
   dumb: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M3 9.5v5M6 7v10M18 7v10M21 9.5v5M6 12h12"/></svg>',
   search: '<svg class="fu-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
   scan: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>',
@@ -1417,7 +1439,7 @@ function fuBaseFood(b) {
 
 /* ═══════════ STORE ═══════════ */
 function fuDefault() {
-  return { v: 1, log: {}, mine: [], recent: [], meals: [], recipes: [], wlog: {},
+  return { v: 1, log: {}, mine: [], recent: [], meals: [], recipes: [], wlog: {}, cheat: [],
     tg: { goal: 'keep', cm: null, age: null, sex: '', act: 1, own: null },
     un: { e: 'kcal', g: 'g', w: 'L', b: 'kg', h: 'cm' },
     wa: { goal: 3000, adds: [600, 1500] },
@@ -1504,6 +1526,7 @@ function fuClean(o) {
   if (Array.isArray(o.meals)) d.meals = o.meals.map(fuCleanMeal).filter(Boolean).slice(0, 60);
   if (Array.isArray(o.recipes)) d.recipes = o.recipes.map(fuCleanRecipe).filter(Boolean).slice(0, 100);
   if (o.wlog && typeof o.wlog === 'object') Object.keys(o.wlog).forEach(function (k) { var v = fin(o.wlog[k], 20, 400); if (/^\d{4}-\d\d-\d\d$/.test(k) && v !== null) d.wlog[k] = fuKg(v); });
+  if (Array.isArray(o.cheat)) d.cheat = o.cheat.filter(function (k, i, a) { return typeof k === 'string' && /^\d{4}-\d\d-\d\d$/.test(k) && a.indexOf(k) === i; }).sort();
   var tg = o.tg || {};
   d.tg.goal = ['lose', 'keep', 'gain'].indexOf(tg.goal) >= 0 ? tg.goal : 'keep';
   d.tg.cm = fin(tg.cm, 100, 250);
@@ -1594,6 +1617,16 @@ function fuSum(list) {
 }
 function fuDayTot(k) { return fuSum(fuDayOf(k).e); }
 function fuWaterOf(k) { return fuDayOf(k).w.reduce(function (a, v) { return a + v; }, 0); }
+/* A CHEAT DAY IS A MARK YOU PUT ON A DATE AND NOTHING ELSE. The calories,
+   the average, the week and the streak are what they would have been: a
+   day left out of them would be the app keeping two sets of books. It is
+   never sent anywhere, the friends' board included. */
+function fuCheat(k) { return S.cheat.indexOf(k) >= 0; }
+function fuCheatSet(k, on) {
+  S.cheat = S.cheat.filter(function (x) { return x !== k; });
+  if (on) S.cheat = S.cheat.concat(k).sort();
+  fuSave(); fuRender();
+}
 function fuHasLog(k) { return !!(S.log[k] && S.log[k].e.length); }
 
 /* your weight: the newest of what you logged here and what Lift last sent */
@@ -2205,7 +2238,9 @@ function fuRenderToday() {
   var root = $('#fuToday'); root.textContent = '';
   var k = fuDay, d = parseYmd(k), isT = k === tk();
   var hd = el('<div class="fu-dayhd"><div><div class="fu-sub" id="fuDate"></div><h1 class="fu-h1"></h1></div><div class="fu-arr"></div></div>');
-  $('#fuDate', hd).textContent = DAYN[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()];
+  /* a short month on another day: Today joins the buttons beside it, and
+     Wednesday 23 September took a second line */
+  $('#fuDate', hd).textContent = DAYN[d.getDay()] + ' ' + d.getDate() + ' ' + (isT ? MON[d.getMonth()] : MON[d.getMonth()].slice(0, 3));
   $('h1', hd).textContent = isT ? 'Today' : k === ymd(addDays(today(), -1)) ? 'Yesterday' : DAYN[d.getDay()];
   var arr = $('.fu-arr', hd);
   if (!isT) { var bk = el('<button type="button" class="fu-back">Today</button>'); bk.addEventListener('click', function () { fuDay = tk(); fuRender(); }); arr.appendChild(bk); }
@@ -2214,12 +2249,17 @@ function fuRenderToday() {
   nx.disabled = isT;
   pv.addEventListener('click', function () { fuDay = ymd(addDays(d, -1)); fuRender(); });
   nx.addEventListener('click', function () { if (!isT) { fuDay = ymd(addDays(d, 1)); fuRender(); } });
+  /* a slice alone names nothing, so a press says what it did */
+  var ch = fuCheat(k), cb = el('<button type="button" class="fu-rb fu-chb" id="fuCheat" aria-label="Cheat day" aria-pressed="' + ch + '">' + IC.slice + '</button>');
+  cb.addEventListener('click', function () { fuCheatSet(k, !ch); $('#fuCheat').focus({ preventScroll: true }); fuToast(ch ? 'Cheat day removed' : 'Marked as a cheat day'); });
+  arr.insertBefore(cb, arr.firstChild);
   arr.appendChild(pv); arr.appendChild(nx);
   root.appendChild(hd);
 
   /* the summary: what is left, and what made the goal */
   var t = fuDayTot(k), tg = fuTarget(k);
   var sum = el('<div class="fu-card" id="fuSum"><div class="fu-sum"><div class="fu-ring"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" fill="none" stroke="var(--mark-off)" stroke-width="9"/><circle class="fu-trs" cx="56" cy="56" r="48" fill="none" stroke="var(--lift)" stroke-width="9" stroke-dasharray="0 301.6" transform="rotate(-90 56 56)" opacity="0"/><circle class="fu-arc" cx="56" cy="56" r="48" fill="none" stroke="var(--log)" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" transform="rotate(-90 56 56)"/></svg><div class="fu-mid"><div><b class="fu-num"></b><small></small></div></div></div><div class="fu-eq fu-num"></div></div></div>');
+  if (ch) sum.classList.add('is-ch');
   var left = tg ? tg.k - t.k : null;
   /* LEFT IS THE SUM OF WHAT IS PRINTED ABOVE IT. Goal, Training and Eaten
      are each rounded in the unit you read them in, so Left is worked out
@@ -2493,6 +2533,7 @@ function fuStreakCard(k) {
     var x = el('<span><i></i>' + 'MTWTFSS'[j] + '</span>');
     if (d[1]) x.classList.add('is-on');
     else if (d[2]) x.classList.add('is-half');
+    if (fuCheat(d[0])) x.classList.add('is-ch');
     if (d[0] === tk()) x.classList.add('is-now');
     $('.fu-std', c).appendChild(x);
   });
@@ -6162,7 +6203,7 @@ function fuRenderCal() {
   $$('.fu-rb', c)[0].addEventListener('click', function () { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); calPlay = true; fuRender(); });
   nxt.addEventListener('click', function () { if (!nxt.disabled) { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1); calPlay = true; fuRender(); } });
   DOW.forEach(function (d) { $('.fu-dows', c).appendChild(el('<span>' + d[0] + '</span>')); });
-  var g = $('#fuGrid', c), lead = (calM.getDay() + 6) % 7, n = new Date(calM.getFullYear(), calM.getMonth() + 1, 0).getDate(), logged = 0, ksum = 0, lit = 0, trn = 0;
+  var g = $('#fuGrid', c), lead = (calM.getDay() + 6) % 7, n = new Date(calM.getFullYear(), calM.getMonth() + 1, 0).getDate(), logged = 0, ksum = 0, lit = 0, trn = 0, chd = [];
   /* the month lights up day after day when you arrive at it, once: a
      repaint for anything else draws it already lit */
   if (calPlay) { g.classList.add('is-play'); calPlay = false; }
@@ -6190,13 +6231,27 @@ function fuRenderCal() {
       var run = 1; while (run < 7 && fuLogged(ymd(addDays(date, -run)))) run++;
       b.classList.add('is-lit'); b.style.setProperty('--l', ((run - 1) / 6).toFixed(2)); b.style.setProperty('--i', lit++);
     }
-    b.setAttribute('aria-label', date.getDate() + ' ' + MON[date.getMonth()] + (has ? ', ' + fuEFull(tot.k) + ' eaten' : ', nothing logged') + (b.classList.contains('is-tr') ? ', trained' : ''));
+    /* the slice stands where the bar does: how much you ate is in the list below */
+    if (!ahead && fuCheat(k)) { b.classList.add('is-ch'); b.classList.remove('is-lit'); b.appendChild(el('<em class="fu-chi" aria-hidden="true">' + IC.slice + '</em>')); chd.unshift(k); }
+    b.setAttribute('aria-label', date.getDate() + ' ' + MON[date.getMonth()] + (has ? ', ' + fuEFull(tot.k) + ' eaten' : ', nothing logged') + (b.classList.contains('is-tr') ? ', trained' : '') + (b.classList.contains('is-ch') ? ', cheat day' : ''));
     b.addEventListener('click', function (e) { fuDay = e.currentTarget.dataset.day; fuGo('today'); });
     g.appendChild(b);
   }
   g.style.setProperty('--st', Math.min(90, Math.round(1500 / Math.max(1, lit))) + 'ms');
   $('.fu-msum', c).innerHTML = '<span>Days logged <b class="fu-num">' + logged + '</b></span><span>Average <b class="fu-num">' + (logged ? esc(fuEFull(ksum / logged)) : '—') + '</b></span>' + (S.lift ? '<span class="fu-mtr">Trained <b class="fu-num">' + trn + '</b></span>' : '');
   root.appendChild(c);
+  /* THE MONTH'S CHEAT DAYS, newest first, and nothing at all in a month without one */
+  if (chd.length) {
+    var cl = el('<div class="fu-card fu-chd" id="fuCheats"><h2 class="fu-chh">Cheat days<b class="fu-num">' + chd.length + '</b></h2></div>');
+    chd.forEach(function (dk) {
+      var dt = parseYmd(dk), rw = el('<button type="button" class="fu-chr"><span></span><small class="fu-num"></small></button>');
+      $('span', rw).textContent = DAYN[dt.getDay()] + ' ' + dt.getDate() + ' ' + MON[dt.getMonth()].slice(0, 3);
+      $('small', rw).textContent = fuHasLog(dk) ? fuEFull(fuDayTot(dk).k) : 'Nothing logged';
+      rw.addEventListener('click', function () { fuDay = dk; fuGo('today'); });
+      cl.appendChild(rw);
+    });
+    root.appendChild(cl);
+  }
 }
 
 /* ═══════════ TRAINING, FROM LIFT ═══════════ */

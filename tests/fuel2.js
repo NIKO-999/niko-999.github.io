@@ -3747,6 +3747,80 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── A CHEAT DAY IS A MARK ON A DATE ──
+     One press on Today puts it on and the next takes it off; it shows in
+     one colour in four places; and it changes no figure anywhere, which
+     is the half that would fail without a word */
+  {
+    console.log('\n  a cheat day'); kv.clear();
+    const { c, page } = await ctx({ v: 1, seen: true, off: true }), e0 = errors.length;
+    const t = await today(page);
+    const seed = () => page.evaluate(() => {
+      const fd = fuBaseFood(BASE[0]), day = (n) => ymd(addDays(window.today(), -n));
+      S.log = {}; [0, 1, 2].forEach((n) => { S.log[day(n)] = { e: [{ id: 'z' + n, m: 'l', fd, sn: '100 g', sm: 1, q: 2, t: 1 }], w: [] }; });
+      S.tg = { goal: 'keep', cm: 180, age: 31, sex: 'm', act: 1, own: { p: 160, c: 220, f: 60 } }; fuSaveNow(); fuRender();
+    });
+    await seed(); await ringRest(page);
+    const see = () => page.evaluate(() => { const q = (x) => document.querySelector(x), css = (x, p) => q(x) && getComputedStyle(q(x))[p];
+      const pr = document.createElement('i'); pr.style.color = 'var(--ch)'; document.body.appendChild(pr); const ch = getComputedStyle(pr).color; pr.remove();
+      return { ch, on: q('#fuCheat').getAttribute('aria-pressed'), btn: css('#fuCheat', 'backgroundColor') === ch, ring: css('#fuSum .fu-arc', 'stroke') === ch, bar: css('.fu-std .is-now i', 'backgroundColor') === ch,
+        figs: [q('.fu-stc').getAttribute('aria-label'), q('.fu-eq').textContent, q('.fu-mid').textContent, q('#fuMac').textContent].join('|'), rec: S.cheat.slice() }; });
+    const a = await see();
+    await page.click('#fuCheat'); await ringRest(page); const b = await see();
+    ok('before the press nothing on Today is the cheat colour', a.on === 'false' && !a.btn && !a.ring && !a.bar && !a.rec.length, a);
+    ok('one press marks today: the button, the ring and the day in the week all turn', b.on === 'true' && b.btn && b.ring && b.bar && b.rec.join() === t, b);
+    ok('and not one figure moves: the streak, the goal, what is left and the macros', a.figs === b.figs && /\d/.test(a.figs), { a: a.figs, b: b.figs });
+    ok('a slice names nothing, so the press says what it did', /cheat day/i.test(await txt(page, '#fuToast')), await txt(page, '#fuToast'));
+    await page.click('#fuToday .fu-rb[aria-label="Day before"]'); await settle(page);
+    const y0 = await see(); await page.click('#fuCheat'); await settle(page); const y1 = await see();
+    ok('a day you forgot is marked by going back to it, and is its own', y0.on === 'false' && y1.on === 'true' && y1.rec.length === 2, { y0: y0.rec, y1: y1.rec });
+    /* four controls and the longest day name share that row */
+    for (const w of [390, 320]) {
+      await page.setViewportSize({ width: w, height: 844 });
+      const h = await page.evaluate(() => { const h1 = document.querySelector('#fuToday h1'); h1.textContent = 'Wednesday'; const sub = document.querySelector('#fuDate'); const short = / \d+ [A-Z][a-z]{2}$/.test(sub.textContent); sub.textContent = 'Wednesday 23 Sep'; const r = document.createRange(); r.selectNodeContents(h1); const H = r.getBoundingClientRect();
+        const bs = [...document.querySelectorAll('.fu-arr button')].map((x) => x.getBoundingClientRect()); return { over: document.documentElement.scrollWidth - innerWidth, gap: Math.round(bs[0].left - H.right), lines: Math.round(H.height / 30), short, sub: Math.round(sub.getBoundingClientRect().height), left: Math.round(bs[0].left), right: bs[bs.length - 1].right <= innerWidth - 12, rx: bs[bs.length - 1].right, n: bs.length, tops: new Set(bs.map((x) => Math.round(x.top))).size, w: Math.min(...bs.map((x) => Math.round(x.width))) }; });
+      ok('the day row holds all four buttons at ' + w, h.n === 4 && h.over <= 0 && h.gap >= 4 && h.lines === 1 && h.sub <= 22 && (w === 320 || h.short) && h.right && h.tops === 1 && h.w >= 40, h);
+    }
+    await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => fuRender());
+    await page.reload(); await page.waitForTimeout(500);
+    /* the calendar, in the month of today: yesterday may be the month before */
+    const cal = async () => { await page.click('.fu-bar [data-v="cal"]'); await settle(page); return page.evaluate(() => { const g = [...document.querySelectorAll('#fuGrid .is-ch')], x = document.querySelector('#fuCheats');
+      return { days: g.map((b) => b.dataset.day), slice: g.every((b) => { const s = b.querySelector('.fu-chi svg').getBoundingClientRect(), r = b.getBoundingClientRect(), n = b.querySelector('span').getBoundingClientRect(); return s.width === 18 && s.bottom <= r.bottom - 2 && s.top >= n.top + 14; }), bar: g.some((b) => getComputedStyle(b.querySelector('i')).visibility !== 'hidden'), said: g.every((b) => /, cheat day$/.test(b.getAttribute('aria-label'))),
+        list: x && [...x.querySelectorAll('button')].map((b) => b.textContent), n: x && x.querySelector('b').textContent, h: x && Math.min(...[...x.querySelectorAll('button')].map((b) => b.getBoundingClientRect().height)), sum: document.querySelector('.fu-msum').textContent }; }); };
+    const c1 = await cal(), want = b.rec.concat(y1.rec).filter((k, i, l) => l.indexOf(k) === i && k.slice(0, 7) === t.slice(0, 7)).sort();
+    ok('it is kept across a reload, and each marked day has the slice where its bar was', c1.days.join() === want.join() && want.length > 0 && c1.slice && !c1.bar && c1.said, { c1, want });
+    ok('the month lists them under it, newest first, with what was eaten', c1.n === String(want.length) && c1.list.length === want.length && c1.list[0].includes(' ' + (+t.slice(8)) + ' ') && c1.list.every((x) => /kcal$/.test(x)) && c1.h >= 44, c1);
+    await page.click('#fuCheats button'); await settle(page);
+    ok('a press on one opens that day', (await see()).on === 'true' && !(await page.isHidden('#fuToday')));
+    await page.click('#fuCheat'); await settle(page); const off = await see();
+    ok('a second press takes the mark off', off.on === 'false' && !off.ring && !off.rec.includes(t), off);
+    await page.evaluate(() => { S.cheat = []; fuSaveNow(); }); const c2 = await cal();
+    ok('a month without one draws no list, and its totals are the same', c2.list === null && !c2.days.length && c2.sum === c1.sum, { c1: c1.sum, c2: c2.sum });
+    /* the friends' board is sent nothing about it */
+    const sent = await page.evaluate(() => { const was = FRS; const k = tk(), f = () => { try { return JSON.stringify(frBody()); } catch (e) { return 'threw ' + e.message; } }; S.cheat = []; const x = f(); S.cheat = [k]; const y = f(); S.cheat = []; return { same: x === y, x: x.slice(0, 80) }; });
+    ok('what Friends sends is the same with a cheat day and without', sent.same && sent.x[0] === '{', sent);
+    /* the record is repaired like the rest of it, and a restored backup carries it */
+    const rep = await page.evaluate(() => fuClean({ cheat: ['2026-12-05', 'x', 5, null, '2026-12-05', '2026-11-30'] }).cheat);
+    ok('a damaged list costs the damaged entries only', rep.join() === '2026-11-30,2026-12-05', rep);
+    /* YOUR COLOUR MAY BE THE PINK: the mark moves, and is never near it.
+       Every hue on both faces, measured in Lab against the ring's colour */
+    const near = await page.evaluate(() => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d', { willReadFrequently: true });
+      const pr = document.createElement('i'); document.body.appendChild(pr);
+      const px = (v) => { pr.style.color = 'var(' + v + ')'; x.fillStyle = getComputedStyle(pr).color; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      const lin = (p) => p.map((v) => (v /= 255) <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)), lum = (p) => { const l = lin(p); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; };
+      const cr = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+      const lab = (p) => { const l = lin(p), f = (t) => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, X = f((.4124 * l[0] + .3576 * l[1] + .1805 * l[2]) / .95047), Y = f(lum(p)), Z = f((.0193 * l[0] + .1192 * l[1] + .9505 * l[2]) / 1.08883); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; };
+      const dE = (a, b) => { a = lab(a); b = lab(b); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
+      const out = { log: 999, lift: 999, card: 99, on: 99, seen: {} }, was = document.documentElement.getAttribute('data-mode');
+      ['light', 'dark'].forEach((m) => { document.documentElement.setAttribute('data-mode', m); ['', 'white', 'grey', 'black'].concat([...Array(72)].map((_, i) => String(i * 5))).forEach((h) => { localStorage.setItem('fuel2.accent.v1', h); fuAccPaint(); const c = px('--ch'); out.seen[c.join()] = 1;
+        out.log = Math.min(out.log, dE(c, px('--log'))); out.lift = Math.min(out.lift, dE(c, px('--lift'))); out.card = Math.min(out.card, cr(c, px('--card'))); out.on = Math.min(out.on, cr(c, px('--on-ch'))); }); });
+      localStorage.removeItem('fuel2.accent.v1'); document.documentElement.setAttribute('data-mode', was); fuAccPaint(); pr.remove(); out.seen = Object.keys(out.seen).length; return out; });
+    ok('the cheat colour is never near your own colour or training\'s, whatever you pick', near.log >= 30 && near.lift >= 30 && near.seen === 4, near);
+    ok('and reads on a card, and under the slice on the button', near.card >= 4.5 && near.on >= 4.5, near);
+    ok('nothing threw on the way', errors.slice(e0).filter((e) => !/ERR_FAILED/.test(e)).length === 0, errors.slice(e0));
+    await c.close();
+  }
+
   await browser.close();
   console.log(`\n  ${pass} passed, ${fail} failed\n`);
   process.exit(fail ? 1 : 0);
