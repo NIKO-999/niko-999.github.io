@@ -65,7 +65,13 @@ Single-file apps that share a design system:
   a menu screenshot — and `fuPhotoParse` turns it into ONE serving's
   macros, weight and name for a prefilled Enter macros; a panel with its
   columns named goes through `fuLabelParse`. A calorie figure is shown,
-  never logged alone. The website takes the text pasted instead.
+  never logged alone from a photo. The website takes the text pasted instead.
+  Quick add (`fuQuickSheet`) is a calorie figure and nothing else needed,
+  on request: protein, carbs and fat are optional under it, there is no
+  name or brand, and nothing is kept as a food. Typed calories are the
+  ones counted; left empty over macros, they are worked out. A named food
+  is typed in from a search that found nothing, a scan nobody has, or a
+  photo; an ingredient always is, so its tile says Enter macros.
   `tests/fixtures/fuel2-photos.json` holds the shapes, junk included.
   Enter macros checks its own boxes (`fuMacroCheck`): the three heavier
   than the serving, energy off the macros by over 15% at 17/17/37 kJ, or a

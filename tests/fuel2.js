@@ -219,8 +219,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('nothing leaves the phone on a first open', offReq.length === 0 && workerReq.length === 0, [offReq, workerReq]);
 
     /* ── your own macros: protein, carbs, fat; calories follow ── */
-    await page.click('[data-meal="l"] .fu-add'); await settle(page);
-    await page.click('#fuAddOwn'); await settle(page);
+    await page.evaluate(() => fuOwnSheet('l', tk())); await settle(page);
     ok('the macro fields come in the order protein, carbs, fat', JSON.stringify(await page.$$eval('#fuOwnBody input[inputmode]', (x) => x.map((i) => i.id).filter((id) => /^fuOwn[pcf]$/.test(id)))) === JSON.stringify(['fuOwnp', 'fuOwnc', 'fuOwnf']));
     await page.fill('#fuOwnN', 'Post-gym burrito');
     await page.fill('#fuOwnp', '42'); await page.fill('#fuOwnc', '68'); await page.fill('#fuOwnf', '21');
@@ -466,13 +465,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page); await page.click('#fuUnits [data-u="g"] button[data-v="g"]'); await page.keyboard.press('Escape'); await settle(page); await page.click('.fu-bar [data-v="today"]'); await settle(page);
 
     /* your own food, with a serving weight, is weighable next time */
-    await page.click('[data-meal="b"] .fu-add'); await settle(page);
-    await page.click('#fuAddOwn'); await settle(page);
+    await page.evaluate(() => fuOwnSheet('b', tk())); await settle(page);
     await page.fill('#fuOwnN', 'Overnight oats'); await page.fill('#fuOwnW', '250');
     await page.fill('#fuOwnp', '20'); await page.fill('#fuOwnc', '1500');
     {
       const o = await page.evaluate(() => ({ k: document.querySelector('#fuOwnK').textContent, inv: document.querySelector('#fuOwnc').getAttribute('aria-invalid'), p: document.querySelector('#fuOwnp').getAttribute('aria-invalid'), off: document.querySelector('#fuOwnGo').disabled }));
-      ok('quick add: 1,500 g of carbs is marked and holds Add, never counted as nought beside the protein', o.k === '\u2014' && o.inv === 'true' && o.p === null && o.off, o);
+      ok('Enter macros: 1,500 g of carbs is marked and holds Add, never counted as nought beside the protein', o.k === '\u2014' && o.inv === 'true' && o.p === null && o.off, o);
     }
     await page.fill('#fuOwnc', '50'); await page.fill('#fuOwnf', '10');
     await page.click('#fuOwnGo'); await settle(page);
@@ -2962,7 +2960,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const pg = await page.evaluate(() => ({ go: fuOwnGo.textContent, p: fuOwnp.value, w: fuOwnW.value }));
     await page.click('#fuOwnGo'); await page.waitForTimeout(450);
     const gi = await page.evaluate(() => window.__got && { n: window.__got.fd.n, p: window.__got.fd.per.p, logged: fuDayOf(tk()).e.some((x) => x.fd.n === 'Tomato passata') });
-    ok('finding an ingredient offers Photo between Barcode scan and Quick add, three to a row', pti === 'fuAddScan|fuAddPhoto|fuAddOwn|3', pti);
+    ok('finding an ingredient offers Photo between Barcode scan and Enter macros, three to a row', pti === 'fuAddScan|fuAddPhoto|fuAddOwn|3', pti);
     ok('and a photographed ingredient goes to the recipe, logged nowhere', pg.go === 'Add to recipe' && pg.p === '1.6' && pg.w === '100' && gi && gi.n === 'Tomato passata' && Math.abs(gi.p - 1.6) < 0.01 && !gi.logged, { pg, gi });
     ok('the photo is read on the phone: nothing in any of it left the phone', nreq.length === 0, nreq);
     await c.close();
@@ -3038,9 +3036,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.fill('#fuQ', 'white rice'); await page.waitForTimeout(250);
     await page.click('#fuBest .fu-qadd'); await page.waitForTimeout(300);
     ok('the + adds it and stays on the search', await top() === 'fuAdd');
-    /* typed in: quick add hands one serving to the recipe */
+    /* typed in: Enter macros hands one serving to the recipe */
     await page.click('#fuAddOwn'); await page.waitForTimeout(450);
-    ok('Quick add says it adds to the recipe', await txt(page, '#fuOwnGo') === 'Add to recipe');
+    ok('Enter macros says it adds to the recipe', await txt(page, '#fuOwnGo') === 'Add to recipe');
     await page.fill('#fuOwnN', 'Sauce'); await page.fill('#fuOwnp', '2'); await page.fill('#fuOwnc', '20'); await page.fill('#fuOwnf', '4');
     await page.click('#fuOwnGo'); await page.waitForTimeout(450);
     ok('and goes back to the recipe with three ingredients', await top() === 'fuRecipe' && await page.locator('#fuRcItems .fu-ent').count() === 3);
@@ -3198,7 +3196,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* NO BAR AT THE FOOT: the page is the search, its tabs and its list. Water is
        a tile on History, weight is on You, and Lift's exercise is on Today */
     ok('the add page has no Water / Weight / Exercise bar at its foot', await page.evaluate(() => !document.querySelector('#fuAdd .fu-abar') && !document.getElementById('fuAbWater')));
-    /* NO MY FOODS, AND NO CREATE A FOOD: a food you keep is kept from Quick add, with its switch,
+    /* NO MY FOODS, AND NO CREATE A FOOD: a food you type in is kept from Enter macros,
        and found again by searching on History */
     await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk(), { tab: 'f' }); }); await settle(page);
     const nf = await page.evaluate(() => ({ tab: !!document.getElementById('fuTabF'), food: !!document.getElementById('fuAddFood'), on: (document.querySelector('.fu-atab.is-on') || {}).textContent }));
@@ -3206,12 +3204,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.fill('#fuQ', 'kang'); await page.waitForTimeout(300);
     ok('a food you kept is found by searching on History', await page.evaluate(() => [...document.querySelectorAll('#fuLocal .fu-row b')].some((b) => b.textContent === 'Diced kangaroo')));
     await page.fill('#fuQ', ''); await page.waitForTimeout(250);
-    await page.click('#fuAddOwn'); await settle(page);
-    ok('Quick add is Enter macros, logging, with no switch asking whether to keep it', await page.evaluate(() => document.querySelector('#fuOwn h2').textContent === 'Enter macros' && !document.getElementById('fuOwnSave') && /^Add to /.test(document.getElementById('fuOwnGo').textContent)));
+    await page.evaluate(() => { fuCloseAll(); fuOwnSheet('d', tk()); }); await settle(page);
+    ok('Enter macros logs, with no switch asking whether to keep it', await page.evaluate(() => document.querySelector('#fuOwn h2').textContent === 'Enter macros' && !document.getElementById('fuOwnSave') && /^Add to /.test(document.getElementById('fuOwnGo').textContent)));
     /* AN INGREDIENT: the search alone, two tiles, no row of one tab */
     await page.evaluate(() => { fuCloseAll(); fuAddSheet('d', tk(), { pick: function () { return function () {}; } }); }); await settle(page);
     const pm = await page.evaluate(() => ({ tabs: document.querySelectorAll('.fu-atab').length, row: !!document.querySelector('#fuAdd .fu-atabs'), tiles: [...document.querySelectorAll('#fuAddBody .fu-tiles button')].map((b) => b.textContent).join('|') }));
-    ok('adding an ingredient keeps it simple: no tabs, Barcode scan, Photo and Quick add', pm.tabs === 0 && !pm.row && pm.tiles === 'Barcode scan|Photo|Quick add', pm);
+    ok('adding an ingredient keeps it simple: no tabs, Barcode scan, Photo and Enter macros, since an ingredient has a name', pm.tabs === 0 && !pm.row && pm.tiles === 'Barcode scan|Photo|Enter macros', pm);
     await c.close();
   }
   /* ── MEALS, where MyFitnessPal has them: a row is the meal's page and a +,
@@ -3744,6 +3742,66 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.evaluate(() => fuOwnSheet('b', fuDay, '9311111111254', { fix: 'n', orig: S.mine[0], read: { p: 1, c: 1, f: 1 } })); await page.waitForTimeout(400);
     ok('a fix is of the food it is, so its name box does not search', await page.locator('#fuOwnN').count() === 1 && await page.locator('#fuOwnNG').count() === 0);
     ok('nothing threw on the way', errors.filter((e) => !/ERR_FAILED/.test(e)).length === 0, errors.slice());
+    await c.close();
+  }
+
+  /* ── QUICK ADD IS A CALORIE FIGURE ──
+     A rough figure logs with nothing under it; the three are there if you
+     want them; and none of the product form is on the page */
+  {
+    console.log('\n  quick add'); kv.clear();
+    const { c, page } = await ctx({ v: 1, seen: true, off: true }), e0 = errors.length;
+    const t = await today(page);
+    const open = async (m) => { await page.evaluate(() => fuCloseAll()); await settle(page); await page.click('[data-meal="' + m + '"] .fu-add'); await settle(page); await page.click('#fuAddOwn'); await settle(page); };
+    await open('b');
+    const a = await page.evaluate(() => ({ h: document.querySelector('#fuQk h2').textContent, ids: [...document.querySelectorAll('#fuQk input')].map((i) => i.id).join(), btn: [...document.querySelectorAll('#fuQk button')].map((b) => b.textContent).filter(Boolean).join('|'),
+      on: document.activeElement.id, fs: Math.min(...[...document.querySelectorAll('#fuQk input')].map((i) => parseFloat(getComputedStyle(i).fontSize))), h44: document.getElementById('fuQkEU').getBoundingClientRect().height, own: !!document.getElementById('fuOwn') }));
+    ok('Quick add is one figure and three you can leave: no name, brand, serving, barcode or camera', a.h === 'Quick add' && a.ids === 'fuQkE,fuQkp,fuQkc,fuQkf' && a.btn === 'kcal|Add to breakfast' && !a.own, a);
+    ok('the caret is in the calories already, and nothing zooms', a.on === 'fuQkE' && a.fs >= 16 && a.h44 >= 44, a);
+    await page.click('#fuQkGo'); await page.waitForTimeout(150);
+    ok('with nothing typed it says so and logs nothing', /Type the calories/.test(await txt(page, '#fuToast')) && await page.locator('#fuQk').count() === 1 && !((await store(page)).log[t]));
+    await page.fill('#fuQkE', '5000'); await page.click('#fuQkGo'); await settle(page);
+    const s1 = await store(page), x1 = s1.log[t] && s1.log[t].e[0];
+    ok('5,000 and no macros is logged as 5,000', x1 && x1.m === 'b' && x1.fd.per.k === 5000 && x1.fd.per.p + x1.fd.per.c + x1.fd.per.f === 0 && /5,000 kcal/.test(await txt(page, '[data-meal="b"] .fu-mk')) && /5,000/.test(await txt(page, '#fuToast')), x1);
+    ok('and is not kept as a food, since it has no name to find it by', s1.mine.length === 0 && s1.recent.length === 0, [s1.mine, s1.recent]);
+    await page.reload(); await page.waitForTimeout(500);
+    ok('it is still 5,000 after a reload, on the day and in the totals', await page.evaluate(() => fuDayTot(tk()).k) === 5000);
+    await page.click('[data-meal="b"] .fu-mfd'); await settle(page); await page.click('#fuMealList .is-focus .fu-ent'); await settle(page);
+    ok('opened, it reads 5,000 and no share of nothing', await txt(page, '#fuBig4 [data-k="k"]') === '5,000' && await txt(page, '#fuBig4 [data-s="p"]') === '');
+    /* the macros, with and without a figure over them */
+    await open('l');
+    await page.fill('#fuQkp', '30'); await page.fill('#fuQkc', '40'); await page.fill('#fuQkf', '10');
+    ok('macros alone show the calories they come to where you would type them', await page.getAttribute('#fuQkE', 'placeholder') === '370' && await page.inputValue('#fuQkE') === '');
+    await page.click('#fuQkGo'); await settle(page);
+    await open('d');
+    await page.fill('#fuQkE', '900'); await page.fill('#fuQkc', '50'); await page.click('#fuQkGo'); await settle(page);
+    const s2 = await store(page), l2 = s2.log[t].e.filter((x) => x.m === 'l')[0], d2 = s2.log[t].e.filter((x) => x.m === 'd')[0];
+    ok('they log as 370 worked out, never stored', l2 && !('k' in l2.fd.per) && /370 kcal/.test(await txt(page, '[data-meal="l"] .fu-mk')), l2);
+    ok('a figure typed over some of them is the one counted', d2 && d2.fd.per.k === 900 && d2.fd.per.c === 50 && /900 kcal/.test(await txt(page, '[data-meal="d"] .fu-mk')), d2);
+    await page.click('#fuToast button'); await settle(page);
+    ok('Undo takes it back off', (await store(page)).log[t].e.length === 2);
+    /* what is typed, read the way it is meant */
+    await open('s');
+    const rd = [];
+    for (const q of ['5,000', '5000', '2 500', '9001', 'abc', '-5']) { await page.fill('#fuQkE', q); rd.push(await page.evaluate(() => (document.getElementById('fuQkGo').disabled ? 'no' : 'yes') + (document.getElementById('fuQkE').getAttribute('aria-invalid') || ''))); }
+    ok('past 9,000, a word and a minus are marked and hold Add; the rest do not', rd.join() === 'yes,yes,yes,notrue,notrue,notrue', rd);
+    await page.fill('#fuQkE', '5,000'); await page.click('#fuQkEU');
+    const kj = await page.evaluate(() => [fuQkE.value, fuQkEU.textContent]);
+    await page.click('#fuQkGo'); await settle(page);
+    const s3 = (await store(page)).log[t].e.filter((x) => x.m === 's')[0];
+    ok('5,000 with its comma is five thousand, and a press on the unit turns it to kilojoules', kj.join() === '20920,kJ' && s3 && Math.abs(s3.fd.per.k - 5000) < 0.5, { kj, s3 });
+    for (const w of [390, 320]) {
+      await page.setViewportSize({ width: w, height: 568 }); await open('b'); await page.fill('#fuQkE', '20920');
+      const f = await page.evaluate(() => { const i = fuQkE, g = fuQkGo.getBoundingClientRect(), bd = document.querySelector('#fuQk .fu-sh-bd'); return { over: document.documentElement.scrollWidth - innerWidth, cut: i.scrollWidth - i.clientWidth, foot: g.bottom <= innerHeight, scroll: bd.scrollHeight - bd.clientHeight }; });
+      ok('it fits a short phone with nothing cut, ' + w + ' wide', f.over <= 0 && f.cut <= 0 && f.foot && f.scroll <= 0, f);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    /* A NAMED FOOD IS STILL TYPED IN WHOLE, from a search that found nothing */
+    await page.evaluate(() => { fuCloseAll(); window.fuOffSearch = () => Promise.resolve([]); fuAddSheet('b', tk()); }); await settle(page);
+    await page.fill('#fuQ', 'zzqx loaf'); await page.waitForTimeout(250); await page.click('#fuOffGo'); await page.waitForSelector('#fuOffOwn', { timeout: 5000 }).catch(() => {});
+    if (await page.locator('#fuOffOwn').count()) await page.click('#fuOffOwn'); await settle(page);
+    ok('a search with no answer goes to Enter macros with the words as its name', await page.locator('#fuOwn').count() === 1 && await page.inputValue('#fuOwnN') === 'zzqx loaf' && await page.locator('#fuOwnMiss').count() === 0);
+    ok('nothing threw on the way', errors.slice(e0).filter((e) => !/ERR_FAILED/.test(e)).length === 0, errors.slice(e0));
     await c.close();
   }
 

@@ -742,6 +742,12 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-calc small { display: block; color: var(--dim); font-size: 13px; margin-top: 2px; }
 @media (max-height: 600px) { .fu-calc b { font-size: 26px; } .fu-calc small { margin-top: 0; } #fuOwn .fu-sh-bd { padding-bottom: 6px; } }
 .fu-split { display: flex; height: 6px; border-radius: 3px; overflow: hidden; gap: 2px; margin: 8px 4px 12px; background: var(--mark-off); }
+.fu-qk { background: var(--card); border-radius: 18px; padding: 14px 16px 8px; margin-bottom: 10px; text-align: center; box-shadow: var(--card-shadow); }
+.fu-qk input { display: block; width: 100%; height: 72px; padding: 0; background: none; border: 0; border-radius: 12px; font: inherit; font-size: 56px; font-weight: 700; letter-spacing: -.03em; color: var(--ink); text-align: center; -webkit-appearance: none; appearance: none; outline: none; caret-color: var(--log); }
+.fu-qk input::placeholder { color: var(--quiet); opacity: 1; }
+.fu-qk input[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--bad); }
+.fu-qk .fu-split { margin: 4px 0 8px; }
+.fu-qk button { min-width: 64px; min-height: 44px; font-size: 16px; font-weight: 600; color: var(--log-ink); }
 .fu-math { display: flex; justify-content: center; gap: 8px; font-size: 12px; color: var(--quiet); margin-top: 10px; }
 .fu-sw { width: 50px; height: 30px; border-radius: 15px; background: var(--mark-off); position: relative; flex: none; transition: background .2s; }
 /* 30 drawn, 44 owned: the knob is ::after, so the reach is ::before */
@@ -3017,8 +3023,7 @@ function fuAddSheet(meal, k, o) {
      icon over its word. History is Barcode scan first and Quick add last,
      and where other trackers put voice and photo logging, Fuel puts a
      PHOTO: a nutrition panel, a meal-prep label or a screenshot of a menu
-     read on the phone into the macros, beside Quick add because that is
-     the sheet it fills. Water is its own tab now, so it is not a tile.
+     read on the phone into the macros. Water is its own tab now, so it is not a tile.
      My Meals makes or copies a meal, My Recipes makes a recipe. An
      ingredient is found, scanned, photographed or typed in, so that is all
      the row offers */
@@ -3028,7 +3033,9 @@ function fuAddSheet(meal, k, o) {
     bt.id = id; $('span', bt).textContent = word; bt.addEventListener('click', fn); two.appendChild(bt);
   }
   function tScan() { fuScan(meal, k, pk ? { pick: pk, back: o.back } : null); setTimeout(function () { sh.close(true); }, 300); }
-  function tOwn() { fuSwap(sh, function () { return fuOwnSheet(meal, k, null, pk ? { pick: pk, back: again, done: o.back } : null); }); }
+  /* an ingredient is typed in whole, since it is one line of a list and has
+     to be called something; a meal's Quick add is a figure and nothing else */
+  function tOwn() { fuSwap(sh, function () { return pk ? fuOwnSheet(meal, k, null, { pick: pk, back: again, done: o.back }) : fuQuickSheet(meal, k); }); }
   /* THE PHOTO IS READ ON THE PHONE, by the iPhone's own text reader, and
      what it found fills Enter macros, the way back being this page on this
      tab. No capture attribute, so iOS offers the camera and the library
@@ -3085,7 +3092,7 @@ function fuAddSheet(meal, k, o) {
     /* alone, it is the same box Create meal is, in the same place, so
        moving between the tabs moves nothing but the word */
     if (t === 'r') tile('fuRecipeNew', IC.plus, 'Create recipe', function () { fuSwap(sh, function () { return fuRecipeSheet(fuRecipeDraft(null), { back: again, meal: meal, day: k }); }); });
-    if (t === 'p' || t === 'h') tile('fuAddOwn', IC.pen, 'Quick add', tOwn);
+    if (t === 'p' || t === 'h') tile('fuAddOwn', IC.pen, pk ? 'Enter macros' : 'Quick add', tOwn);
     /* three in a row of three, never two and a lone one under them */
     var n = two.children.length;
     two.classList.toggle('fu-tiles2', n < 3); two.classList.toggle('fu-tiles3', n === 3);
@@ -3240,6 +3247,13 @@ function fuAddSheet(meal, k, o) {
     var g = gen, hl = held;
     requestAnimationFrame(function () { if (g !== gen) return; res.style.minHeight = ''; hl.forEach(function (l) { l.style.minHeight = ''; }); });
   }
+  /* A SEARCH THAT CAME BACK WITH NOTHING ENDS ON THE WAY TO TYPE IT IN,
+     named with the words already typed: Quick add takes no name */
+  function ownBtn(q) {
+    var x = el('<button type="button" class="fu-more" id="fuOffOwn">Enter macros</button>');
+    x.addEventListener('click', function () { fuSwap(sh, function () { return fuOwnSheet(meal, k, null, { part: { n: q }, pick: pk || undefined, back: again, done: pk ? o.back : undefined }); }); });
+    res.appendChild(x);
+  }
   function empty(t) { var n = el('<p class="fu-note fu-anone"></p>'); n.textContent = t; res.appendChild(n); }
   /* EVERY TAB'S LIST IS HEADED BY ITS NAME, at the size of a title, as
      a diary's usually are: the tab is a control and the heading is what the
@@ -3308,9 +3322,10 @@ function fuAddSheet(meal, k, o) {
         again.addEventListener('click', function () { fuOffAllowed(function () { runOff(q); }); });
         res.appendChild(again);
       }
+      ownBtn(offQ);
       return;
     }
-    if (!offRes || !offRes.length) { res.appendChild(el('<p class="fu-note">Nothing found for that. Enter the macros from the label instead.</p>')); return; }
+    if (!offRes || !offRes.length) { res.appendChild(el('<p class="fu-note">Nothing found for that.</p>')); ownBtn(offQ); return; }
     var l = el('<div class="fu-list" id="fuOffList"></div>');
     offRes.forEach(function (fd) { l.appendChild(fuFoodRow(fd, pick, quick)); });
     res.appendChild(l);
@@ -4556,6 +4571,62 @@ function fuPhotoPaste(use, back, text) {
   });
   read();
   sh = fuSheet({ title: 'Paste from a photo', body: b, foot: [go], id: 'fuPaste', page: true, back: back });
+  return sh;
+}
+
+/* ── QUICK ADD: A CALORIE FIGURE, AND NOTHING ELSE UNLESS YOU WANT IT ──
+   It opened Enter macros, a form for a product: a name, a brand, a serving,
+   a barcode, and it refused a calorie figure with no macros under it. A
+   rough 5,000 for a night out is the whole of what you know about it, so
+   the figure is the page and the three under it are optional.
+   Left empty over typed macros, the calories are worked out from them and
+   shown where you would have typed them. Typed, they are what is counted,
+   whatever the three come to. Nothing is kept to find again: a figure with
+   no name is not a food. */
+function fuQuickSheet(meal, k, o) {
+  k = k || fuDay; o = o || {};
+  var b = el('<div id="fuQkBody"></div>'), eu = S.un.e === 'kJ' ? 'kJ' : 'kcal', sh;
+  var top = el('<div class="fu-qk"><input class="fu-num" id="fuQkE" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="0" aria-label="Energy"><button type="button" id="fuQkEU"></button><div class="fu-split" id="fuQkBar" aria-hidden="true"><i style="background:var(--mp)"></i><i style="background:var(--mc)"></i><i style="background:var(--mf)"></i><i style="background:color-mix(in srgb, var(--log) 45%, var(--mark-off))"></i></div></div>');
+  b.appendChild(top);
+  var mac = el('<div class="fu-list fu-frows"></div>');
+  [['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
+    mac.appendChild(el('<div class="fu-frow"><label for="fuQk' + m[0] + '"><i class="fu-dot" style="width:9px;height:9px;background:var(--' + m[2] + ')"></i>' + m[1] + '</label><span class="fu-fvw has-u"><input class="fu-fv fu-num" id="fuQk' + m[0] + '" type="text" inputmode="decimal" autocomplete="off" placeholder="Optional"><span class="fu-sub">g</span></span></div>'));
+  });
+  b.appendChild(mac);
+  var eIn = $('#fuQkE', b), eb = $('#fuQkEU', b);
+  /* empty is nought, and what cannot be a figure is null and marked */
+  function v(x) { var t = String($('#fuQk' + x, b).value).replace(',', '.').trim(), n = +t; return t === '' ? 0 : isFinite(n) && n >= 0 && n <= 1000 ? n : null; }
+  /* a thousands comma is not a decimal point: 5,000 is five thousand */
+  function ek() { var t = String(eIn.value).replace(/\s/g, '').replace(/,(?=\d{3}$)/, '').replace(',', '.'), n = +t; if (t === '') return 0; if (!isFinite(n) || n < 0) return null; n = eu === 'kJ' ? n / KJ : n; return n <= 9000 ? n : null; }
+  function paint() {
+    var e = ek(), p = v('p'), c = v('c'), f = v('f'), no = p === null || c === null || f === null;
+    ['p', 'c', 'f'].forEach(function (x) { var n = $('#fuQk' + x, b); if (v(x) === null) n.setAttribute('aria-invalid', 'true'); else n.removeAttribute('aria-invalid'); });
+    if (e === null) eIn.setAttribute('aria-invalid', 'true'); else eIn.removeAttribute('aria-invalid');
+    var k0 = no ? 0 : kc(p, c, f); eIn.placeholder = fmtN(eu === 'kJ' ? k0 * KJ : k0);
+    /* THE BAR IS THE CALORIES COUNTED: the three take their share of it and
+       the last piece is what nothing accounts for, so a figure on its own
+       fills it rather than leaving a bar that says nothing was typed */
+    var parts = no || e === null ? [0, 0, 0, 0] : [4 * p, 4 * c, 9 * f, Math.max(0, e - k0)];
+    $$('i', $('#fuQkBar', b)).forEach(function (n, i) { n.style.flex = String(parts[i]); n.hidden = !(parts[i] > 0); });
+    eb.textContent = eu; eb.setAttribute('aria-label', 'In ' + (eu === 'kJ' ? 'kilojoules' : 'calories') + '. Press to change');
+    go.disabled = no || e === null;
+  }
+  eb.addEventListener('click', function () { var e = ek(); eu = eu === 'kJ' ? 'kcal' : 'kJ'; if (e > 0) eIn.value = String(Math.round(eu === 'kJ' ? e * KJ : e)); paint(); });
+  $$('input', b).forEach(function (x) { x.addEventListener('input', paint); });
+  var go = el('<button type="button" class="fu-btn is-log" id="fuQkGo"></button>');
+  go.textContent = 'Add to ' + fuMealName(meal).toLowerCase();
+  go.addEventListener('click', function () {
+    var e = ek(), p = v('p'), c = v('c'), f = v('f');
+    if (e === null || p === null || c === null || f === null) return;
+    if (!(e > 0) && !(p + c + f > 0)) { fuToast('Type the calories'); eIn.focus(); return; }
+    var fd = fuCleanFood({ id: fuId(), n: 'Quick add', per: { g: 0, p: p, c: c, f: f, k: e > 0 ? e : null }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });
+    var x = { id: fuId(), m: meal, fd: fd, sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1, t: Date.now() };
+    fuDayW(k).e.push(x); fuSave(); fuCloseAll(); fuRender();
+    fuToast('Added ' + fuEFull(fuEntMac(x).k), function () { var d = fuDayW(k), i = d.e.indexOf(x); if (i >= 0) d.e.splice(i, 1); fuTidy(k); fuSave(); fuRender(); });
+  });
+  paint();
+  sh = fuSheet({ title: 'Quick add', body: b, foot: [go], id: 'fuQk', page: true, back: o.back });
+  eIn.focus({ preventScroll: true });
   return sh;
 }
 
