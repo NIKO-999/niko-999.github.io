@@ -128,7 +128,8 @@ Single-file apps that share a design system:
   A cheat day is a mark on a date and changes no figure: the slice at the
   top of Today puts it on (`S.cheat`, a list of dates, in the backup, never
   sent), and it is pink on the button, the ring, the day's bar in the week and
-  the calendar, whose month lists them under it. `--ch` goes teal when your
+  the calendar's bar and glow, whose month lists them under it (a slice in the
+  bar's place was turned down). `--ch` goes teal when your
   accent is near the pink, the way training goes blue near its purple.
   Friends is a fifth tab, off until turned on: Lift's board for days on
   target, a ring of seven days each. It sends `/v1/fuelfr/<code>` a name,

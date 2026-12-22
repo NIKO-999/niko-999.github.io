@@ -3778,24 +3778,31 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     for (const w of [390, 320]) {
       await page.setViewportSize({ width: w, height: 844 });
       const h = await page.evaluate(() => { const h1 = document.querySelector('#fuToday h1'); h1.textContent = 'Wednesday'; const sub = document.querySelector('#fuDate'); const short = / \d+ [A-Z][a-z]{2}$/.test(sub.textContent); sub.textContent = 'Wednesday 23 Sep'; const r = document.createRange(); r.selectNodeContents(h1); const H = r.getBoundingClientRect();
-        const bs = [...document.querySelectorAll('.fu-arr button')].map((x) => x.getBoundingClientRect()); return { over: document.documentElement.scrollWidth - innerWidth, gap: Math.round(bs[0].left - H.right), lines: Math.round(H.height / 30), short, sub: Math.round(sub.getBoundingClientRect().height), left: Math.round(bs[0].left), right: bs[bs.length - 1].right <= innerWidth - 12, rx: bs[bs.length - 1].right, n: bs.length, tops: new Set(bs.map((x) => Math.round(x.top))).size, w: Math.min(...bs.map((x) => Math.round(x.width))) }; });
+        const bs = [...document.querySelectorAll('.fu-arr button')].map((x) => x.getBoundingClientRect()); return { over: document.documentElement.scrollWidth - innerWidth, gap: Math.round(bs[0].left - Math.max(H.right, (() => { const q = document.createRange(); q.selectNodeContents(sub); return q.getBoundingClientRect().right; })())), lines: Math.round(H.height / 30), short, sub: Math.round(sub.getBoundingClientRect().height), left: Math.round(bs[0].left), right: bs[bs.length - 1].right <= innerWidth - 12, rx: bs[bs.length - 1].right, n: bs.length, tops: new Set(bs.map((x) => Math.round(x.top))).size, w: Math.min(...bs.map((x) => Math.round(x.width))) }; });
       ok('the day row holds all four buttons at ' + w, h.n === 4 && h.over <= 0 && h.gap >= 4 && h.lines === 1 && h.sub <= 22 && (w === 320 || h.short) && h.right && h.tops === 1 && h.w >= 40, h);
     }
     await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => fuRender());
     await page.reload(); await page.waitForTimeout(500);
     /* the calendar, in the month of today: yesterday may be the month before */
     const cal = async () => { await page.click('.fu-bar [data-v="cal"]'); await settle(page); return page.evaluate(() => { const g = [...document.querySelectorAll('#fuGrid .is-ch')], x = document.querySelector('#fuCheats');
-      return { days: g.map((b) => b.dataset.day), slice: g.every((b) => { const s = b.querySelector('.fu-chi svg').getBoundingClientRect(), r = b.getBoundingClientRect(), n = b.querySelector('span').getBoundingClientRect(); return s.width === 18 && s.bottom <= r.bottom - 2 && s.top >= n.top + 14; }), bar: g.some((b) => getComputedStyle(b.querySelector('i')).visibility !== 'hidden'), said: g.every((b) => /, cheat day$/.test(b.getAttribute('aria-label'))),
+      const pr = document.createElement('i'); pr.style.color = 'var(--ch)'; document.body.appendChild(pr); const ch = getComputedStyle(pr).color; pr.remove();
+      const pink = (b) => { const i = b.querySelector('i'), f = i.querySelector('b'); return (i.classList.contains('is-none') ? getComputedStyle(i) : getComputedStyle(f)).backgroundColor === ch; };
+      const glow = (b) => { const v = getComputedStyle(b).getPropertyValue('--log').trim(); return b.classList.contains('is-lit') && v === getComputedStyle(b).getPropertyValue('--ch').trim(); };
+      const all = [...document.querySelectorAll('#fuGrid button')], nw = document.querySelector('#fuGrid .is-now');
+      return { days: g.map((b) => b.dataset.day), bars: all.filter(pink).map((b) => b.dataset.day), glow: g.filter(glow).length, lit: all.filter((b) => b.classList.contains('is-lit')).length, edge: getComputedStyle(nw).boxShadow.startsWith(ch), wide: g.map((b) => { const i = b.querySelector('i').getBoundingClientRect(); return Math.round(i.width); }), said: g.every((b) => /, cheat day$/.test(b.getAttribute('aria-label'))),
         list: x && [...x.querySelectorAll('button')].map((b) => b.textContent), n: x && x.querySelector('b').textContent, h: x && Math.min(...[...x.querySelectorAll('button')].map((b) => b.getBoundingClientRect().height)), sum: document.querySelector('.fu-msum').textContent }; }); };
     const c1 = await cal(), want = b.rec.concat(y1.rec).filter((k, i, l) => l.indexOf(k) === i && k.slice(0, 7) === t.slice(0, 7)).sort();
-    ok('it is kept across a reload, and each marked day has the slice where its bar was', c1.days.join() === want.join() && want.length > 0 && c1.slice && !c1.bar && c1.said, { c1, want });
+    ok('it is kept across a reload, and each marked day, and only those, has its bar, its light and today\'s outline in the cheat colour', c1.days.join() === want.join() && c1.bars.join() === want.join() && want.length > 0 && c1.glow === want.length && c1.edge && c1.said, { c1, want });
     ok('the month lists them under it, newest first, with what was eaten', c1.n === String(want.length) && c1.list.length === want.length && c1.list[0].includes(' ' + (+t.slice(8)) + ' ') && c1.list.every((x) => /kcal$/.test(x)) && c1.h >= 44, c1);
     await page.click('#fuCheats button'); await settle(page);
     ok('a press on one opens that day', (await see()).on === 'true' && !(await page.isHidden('#fuToday')));
     await page.click('#fuCheat'); await settle(page); const off = await see();
     ok('a second press takes the mark off', off.on === 'false' && !off.ring && !off.rec.includes(t), off);
     await page.evaluate(() => { S.cheat = []; fuSaveNow(); }); const c2 = await cal();
-    ok('a month without one draws no list, and its totals are the same', c2.list === null && !c2.days.length && c2.sum === c1.sum, { c1: c1.sum, c2: c2.sum });
+    ok('a month without one draws no list, and its totals are the same', c2.list === null && !c2.days.length && !c2.bars.length && !c2.edge && c2.lit === c1.lit && c2.sum === c1.sum, { c1: c1.sum, c2: c2.sum });
+    /* marked with nothing eaten: no light, but the mark still shows */
+    const bare = await page.evaluate(() => { const k = tk(), was = S.log[k]; delete S.log[k]; S.cheat = [k]; fuRender(); const b = document.querySelector('#fuGrid .is-ch'), i = getComputedStyle(b.querySelector('i')), o = { lit: b.classList.contains('is-lit'), bg: i.backgroundColor, w: i.width, row: document.querySelector('#fuCheats button').textContent }; S.log[k] = was; S.cheat = []; fuRender(); return o; });
+    ok('a marked day with nothing logged still shows its mark, and says so', !bare.lit && bare.bg === b.ch && bare.w === '22px' && /Nothing logged$/.test(bare.row), bare);
     /* the friends' board is sent nothing about it */
     const sent = await page.evaluate(() => { const was = FRS; const k = tk(), f = () => { try { return JSON.stringify(frBody()); } catch (e) { return 'threw ' + e.message; } }; S.cheat = []; const x = f(); S.cheat = [k]; const y = f(); S.cheat = []; return { same: x === y, x: x.slice(0, 80) }; });
     ok('what Friends sends is the same with a cheat day and without', sent.same && sent.x[0] === '{', sent);

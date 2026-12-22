@@ -175,18 +175,22 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 /* ── today ── */
 .fu-dayhd { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
 .fu-dayhd .fu-arr { display: flex; gap: 4px; }
+.fu-dayhd .fu-sub { white-space: nowrap; }
 .fu-rb { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--dim); background: var(--card); box-shadow: var(--card-shadow); position: relative; }
 .fu-rb::before { content: ''; position: absolute; inset: -2px; }
 .fu-rb:disabled { opacity: .35; }
 /* A CHEAT DAY, said in one colour everywhere it shows: the button, the
    ring, the day's bar in the week, the slice on the calendar */
 /* four in the row on another day, and the longest day's name beside them */
-@media (max-width: 350px) { .fu-dayhd, .fu-dayhd .fu-arr { gap: 2px; } .fu-dayhd .fu-h1 { font-size: 18px; } .fu-dayhd .fu-sub { font-size: 11.5px; } .fu-dayhd .fu-back { padding: 0 8px; } }
+@media (max-width: 350px) { .fu-dayhd, .fu-dayhd .fu-arr { gap: 2px; } .fu-dayhd .fu-h1 { font-size: 18px; } .fu-dayhd .fu-sub { font-size: 11px; } .fu-dayhd .fu-back { padding: 0 8px; } }
 .fu-chb[aria-pressed="true"] { background: var(--ch); color: var(--on-ch); }
 #fuSum.is-ch .fu-arc { stroke: var(--ch); }
-.fu-grid button.is-ch i { visibility: hidden; }
-.fu-grid button .fu-chi { position: absolute; left: 50%; bottom: 4px; min-height: 0; display: block; line-height: 0; transform: translateX(-50%); color: var(--ch); }
-.fu-chi .fu-ic { width: 18px; height: 18px; }
+/* on the calendar the day keeps its bar and its light and both change
+   colour, today's outline with them. A slice in the bar's place was built
+   and turned down: it hid how much was eaten. A marked day with nothing
+   logged has no light, only a full bar, or the mark would not show */
+.fu-grid button.is-ch { --log: var(--ch); }
+.fu-grid button.is-ch i.is-none { background: var(--ch); }
 .fu-chd { margin-top: 12px; padding-bottom: 6px; }
 .fu-chh { display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; margin-bottom: 8px; }
 .fu-chh b { color: var(--ch); }
@@ -6231,8 +6235,7 @@ function fuRenderCal() {
       var run = 1; while (run < 7 && fuLogged(ymd(addDays(date, -run)))) run++;
       b.classList.add('is-lit'); b.style.setProperty('--l', ((run - 1) / 6).toFixed(2)); b.style.setProperty('--i', lit++);
     }
-    /* the slice stands where the bar does: how much you ate is in the list below */
-    if (!ahead && fuCheat(k)) { b.classList.add('is-ch'); b.classList.remove('is-lit'); b.appendChild(el('<em class="fu-chi" aria-hidden="true">' + IC.slice + '</em>')); chd.unshift(k); }
+    if (!ahead && fuCheat(k)) { b.classList.add('is-ch'); chd.unshift(k); }
     b.setAttribute('aria-label', date.getDate() + ' ' + MON[date.getMonth()] + (has ? ', ' + fuEFull(tot.k) + ' eaten' : ', nothing logged') + (b.classList.contains('is-tr') ? ', trained' : '') + (b.classList.contains('is-ch') ? ', cheat day' : ''));
     b.addEventListener('click', function (e) { fuDay = e.currentTarget.dataset.day; fuGo('today'); });
     g.appendChild(b);
@@ -6245,7 +6248,7 @@ function fuRenderCal() {
     var cl = el('<div class="fu-card fu-chd" id="fuCheats"><h2 class="fu-chh">Cheat days<b class="fu-num">' + chd.length + '</b></h2></div>');
     chd.forEach(function (dk) {
       var dt = parseYmd(dk), rw = el('<button type="button" class="fu-chr"><span></span><small class="fu-num"></small></button>');
-      $('span', rw).textContent = DAYN[dt.getDay()] + ' ' + dt.getDate() + ' ' + MON[dt.getMonth()].slice(0, 3);
+      $('span', rw).textContent = DAYN[dt.getDay()].slice(0, 3) + ' ' + dt.getDate() + ' ' + MON[dt.getMonth()].slice(0, 3);
       $('small', rw).textContent = fuHasLog(dk) ? fuEFull(fuDayTot(dk).k) : 'Nothing logged';
       rw.addEventListener('click', function () { fuDay = dk; fuGo('today'); });
       cl.appendChild(rw);
