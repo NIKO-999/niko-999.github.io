@@ -407,6 +407,57 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and it is still there after a reload', (await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo.length)) === 1);
     await c.close();
   }
+  /* ── CARDIO ON ITS OWN, AND ONE CARD FOR ALL OF HOME ── */
+  {
+    const mk = async (mode, wo) => {
+      const c = await browser.newContext(PHONE);
+      await c.addInitScript(freeze('2026-12-17T10:00:00'));
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; try { if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.mode.v1', '${mode}'); localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', cyQ: 1, wo: wo || [] }))}); } } catch (e) {}`);
+      const page = await c.newPage(); page.setDefaultTimeout(6000); page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1500);
+      return { c, page };
+    };
+    const { c, page } = await mk('dark');
+    const door = await page.evaluate(() => { const b = document.querySelector('#lfCdq'); if (!b) return null; const r = b.getBoundingClientRect(), t = document.querySelector('#lfPick').getBoundingClientRect(); return { h: r.height, x: r.right, w: innerWidth, hit: document.elementFromPoint(t.left + 20, t.top + t.height / 2).id }; });
+    ok('Home offers Log cardio on the Today line, 44 high, without covering the workout name', !!door && door.h >= 44 && door.x <= door.w && door.hit === 'lfPick', door);
+    if (door) {
+      await page.click('#lfCdq'); await page.waitForTimeout(500);
+      await page.click('#lfAcK .lf-pill[data-k="run"]'); await page.click('#lfAcM .lf-pill[data-m="30"]'); await page.click('#lfAcGo'); await page.waitForTimeout(800);
+    }
+    const w = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo);
+    ok('cardio on its own is saved as a workout of cardio, with no sets and no class', w.length === 1 && w[0].n === 'Run' && !!w[0].cd && w[0].cd.k === 'run' && w[0].cd.m === 30 && !w[0].ac && w[0].x.length === 0, w);
+    const h1 = await page.evaluate(() => ({ wk: document.querySelector('.lf-pgr-t b').textContent, t: document.querySelector('#lfPick').textContent, sub: document.querySelector('.lf-today .lf-sub').textContent, chips: document.querySelector('.lf-chips') && document.querySelector('.lf-chips').textContent, done: !!document.querySelector('#lfDone'), door: !!document.querySelector('#lfCdq'), re: !!document.querySelector('#lfHmResume'), cd: document.querySelector('.lf-cd-wk .lf-num').textContent }));
+    ok('it counts toward the week, marks the day done, and reads in minutes', h1.wk === '1 / 3' && h1.t === 'Run' && /Cardio/.test(h1.sub) && /30 min/.test(h1.chips || '') && !/sets/.test(h1.chips || '') && h1.done && h1.cd === '30 min this week', h1);
+    ok('and there is no Resume for it, nor a second Log cardio beside Completed', !h1.door && !h1.re, h1);
+    await page.reload(); await page.waitForTimeout(1500);
+    ok('it survives a reload', (await page.evaluate(() => (JSON.parse(localStorage.getItem('lift.v1')).wo[0] || {}).cd || {})).m === 30);
+    if (await page.locator('#lfPick').count()) await page.click('#lfPick');
+    await page.waitForTimeout(1600);
+    const sm = await page.evaluate(() => (document.querySelector('#lfFin') || {}).textContent || '');
+    ok('opened, it says 30 min and never 0 kg moved or 0 sets', /30\s*min/.test(sm) && !/moved|\b0\s*sets/.test(sm), sm);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+    const again = page.locator('#lfAgain');
+    if (await again.count()) await again.click();
+    await page.waitForTimeout(500);
+    ok('Second session offers cardio as well', await page.locator('.lf-li', { hasText: 'Log cardio' }).count() === 1);
+    await c.close();
+
+    /* EVERY CARD ON HOME IS TODAY'S CARD: one ground on all of them on either face, darker than the other tabs' cards in dark, and on a lighter page in light */
+    const bench = (d) => ({ id: 'n' + d, d: '2026-12-' + d, s: new Date(2026, 11, d, 9).getTime(), e: new Date(2026, 11, d, 10).getTime(), n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }] }] });
+    const look = {};
+    for (const m of ['dark', 'light']) {
+      const q = await mk(m, [bench(14)]);
+      const rd = (id) => q.page.evaluate((id) => { const cs = [...document.querySelectorAll(id + ' .lf-card')].map((e) => { const g = getComputedStyle(e); return g.backgroundColor + '|' + g.boxShadow + '|' + g.borderTopLeftRadius; }); return { n: cs.length, set: [...new Set(cs)], body: getComputedStyle(document.body).backgroundColor, tc: document.querySelector('meta[name="theme-color"]').content }; }, id);
+      look[m] = { home: await rd('#lfHome') };
+      await q.page.click('.lf-bar [data-v="cal"]'); await q.page.waitForTimeout(500);
+      look[m].cal = await rd('#lfCal');
+      await q.c.close();
+    }
+    const D = look.dark, L = look.light;
+    ok('every card on Home is the same card, on both faces', D.home.n >= 7 && L.home.n >= 7 && D.home.set.length === 1 && L.home.set.length === 1, look);
+    ok('in dark it lets the black page through, where another tab\'s card is solid', /\/ 0\.45\)/.test(D.home.set[0]) && /^rgb\(20, 20, 23\)/.test(D.cal.set[0]), look);
+    ok('in light the cards stay white on a lighter page than the other tabs', /^rgb\(255, 255, 255\)/.test(L.home.set[0]) && L.home.body === 'rgb(249, 249, 251)' && L.home.tc === '#f9f9fb' && L.cal.body === 'rgb(242, 242, 247)' && L.cal.tc === '#f2f2f7', look);
+  }
   /* ── SINGLE SIDE: an exercise done one side at a time logs left and right reps side by side in the same row size; the set keeps both and its reps are the lower of the two ── */
   {
     const c = await browser.newContext(PHONE);

@@ -354,10 +354,13 @@ svg { display: block; }
 .lf-gf .lf-cap { flex: 1; padding: 0 !important; }
 .lf-gf svg { width: 16px; height: 16px; flex: none; opacity: .6; transform: rotate(90deg); transition: transform .2s; }
 .lf-gf[aria-expanded="true"] svg { transform: rotate(-90deg); }
-/* the first card lets the home glow through it, so the colour reads from the top of the screen down */
-#lfHome .lf-today { background: color-mix(in srgb, var(--card) 45%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
-/* on the light face the quiet hero would read as a washed-out grey beside the white cards, so it is the same white card */
-:root[data-mode="light"] #lfHome .lf-today { background: var(--card); box-shadow: var(--card-shadow); }
+/* EVERY CARD ON HOME IS THE SAME AS TODAY'S: nearly black, letting the home glow through, with one hairline of light along its top. The grey slabs under a black first card read as two different screens. Taking the cards away altogether was built and turned down. */
+#lfHome .lf-card { background: color-mix(in srgb, var(--card) 45%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+/* on the light face the cards are already white, so what gets lighter is what is round them: the page behind Home and the shadow under each card */
+:root[data-mode="light"]:has(body.lf-v-home), :root[data-mode="light"] body.lf-v-home { background: #f9f9fb; }
+:root[data-mode="light"] #lfHome .lf-card { background: var(--card); box-shadow: 0 0 0 1px rgba(0, 0, 0, .035), 0 1px 2px rgba(0, 0, 0, .03); }
+/* CARDIO ON ITS OWN, from the first line of the card: the place Completed takes once the day is done */
+.lf-cdq { position: absolute; top: 2px; right: 0; min-height: 44px; padding: 0 16px; font-size: 13px; font-weight: 600; color: var(--ink); z-index: 1; }
 /* THE TAG SITS ON THE "Today" LINE AND NEVER REACHES THE TITLE: at 30px high it came down over a long workout name, which runs the full width of the card. It is a small pill on the first line, the way the label beside it is a small line of type. */
 .lf-done { position: absolute; top: 12px; right: 14px; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px 0 8px; border-radius: 999px; background: var(--done-bg); color: var(--good); font-size: 12px; font-weight: 600; line-height: 1; }
 .lf-done .lf-ic { width: 13px; height: 13px; stroke-width: 2.8; }
@@ -4315,25 +4318,30 @@ function lfCleanAc(a) {
   var m = Math.round(+a.m);
   return m > 0 ? { k: a.k, m: Math.min(600, m) } : null;
 }
-function lfActSheet() {
-  var cur = { k: S.ak && ACTS_N[S.ak] ? S.ak : 'hotpil', m: 0 };
+/* CARDIO ON ITS OWN IS A WORKOUT TOO: a run on a day with nothing planned is logged from the same sheet as a class, as a kind and minutes, and counts for the week, the streak and every cardio badge. It is stored as cardio (w.cd) with no sets, so everything that already counts cardio counts it. */
+function lfNoSets(w) { return !w.x.length && !!(w.ac || w.cd); }
+function lfOnlyMin(w) { return (w.ac ? w.ac.m : 0) + (w.cd ? w.cd.m : 0); }
+function lfActSheet(cdo) {
+  cdo = cdo === true;
+  var LST = cdo ? CARDIO : ACTS, cur = { k: cdo ? (CARDIO_N[S.ck] ? S.ck : 'run') : S.ak && ACTS_N[S.ak] ? S.ak : 'hotpil', m: 0 };
   var b = el('<div><span class="lf-flab" style="margin-top:0">What was it</span><div class="lf-cd"><div class="lf-pills lf-cd-k" id="lfAcK"></div></div><div id="lfAcOw" hidden><label class="lf-flab" for="lfAcN">Name</label><input class="lf-field" id="lfAcN" maxlength="40" autocomplete="off" placeholder="Class name" /></div>'
     + '<span class="lf-flab">How long</span><div class="lf-pills lf-ac-m" id="lfAcM"></div><div class="lf-ac-own"><input class="lf-field lf-num" id="lfAcMin" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Other" /><span>min</span></div></div>');
   var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfAcGo">Log it</button>');
   function paint() {
     var kb = $('#lfAcK', b), mb = $('#lfAcM', b); kb.textContent = ''; mb.textContent = '';
-    ACTS.forEach(function (a) { var p = el('<button type="button" class="lf-pill"></button>'); p.textContent = a[1]; p.dataset.k = a[0]; p.setAttribute('aria-pressed', cur.k === a[0] ? 'true' : 'false'); if (cur.k === a[0]) p.classList.add('is-on'); p.addEventListener('click', function () { cur.k = a[0]; paint(); }); kb.appendChild(p); });
+    LST.forEach(function (a) { var p = el('<button type="button" class="lf-pill"></button>'); p.textContent = a[1]; p.dataset.k = a[0]; p.setAttribute('aria-pressed', cur.k === a[0] ? 'true' : 'false'); if (cur.k === a[0]) p.classList.add('is-on'); p.addEventListener('click', function () { cur.k = a[0]; paint(); }); kb.appendChild(p); });
     [20, 30, 45, 50, 60, 75, 90].forEach(function (m) { var p = el('<button type="button" class="lf-pill lf-num"></button>'); p.textContent = m; p.dataset.m = m; p.setAttribute('aria-pressed', cur.m === m ? 'true' : 'false'); if (cur.m === m) p.classList.add('is-on'); p.addEventListener('click', function () { cur.m = cur.m === m ? 0 : m; $('#lfAcMin', b).value = ''; paint(); }); mb.appendChild(p); });
     $('#lfAcOw', b).hidden = cur.k !== 'class';
     go.disabled = !(cur.m > 0);
   }
   $('#lfAcMin', b).addEventListener('input', function () { var v = Math.round(+this.value); cur.m = v > 0 && v <= 600 ? v : 0; $$('#lfAcM .lf-pill', b).forEach(function (q) { var on = +q.dataset.m === cur.m; q.classList.toggle('is-on', on); q.setAttribute('aria-pressed', on ? 'true' : 'false'); }); go.disabled = !(cur.m > 0); });
-  var sh = lfSheet({ title: 'Log a class', body: b, foot: [go] });
+  var sh = lfSheet({ title: cdo ? 'Log cardio' : 'Log a class', body: b, foot: [go] });
   go.addEventListener('click', function () {
     if (!(cur.m > 0)) return;
-    var nm = cur.k === 'class' ? ($('#lfAcN', b).value.trim() || 'Class') : ACTS_N[cur.k], now = Date.now();
-    var w = { id: lfId(), d: ymd(today()), s: now - cur.m * 60000, e: now, n: nm.slice(0, 40), rt: null, x: [], cd: null, ac: { k: cur.k, m: cur.m } };
-    S.wo.push(w); S.ak = cur.k; lfSave(); sh.close(true); lfRender(); buzz(12);
+    var nm = cdo ? CARDIO_N[cur.k] : cur.k === 'class' ? ($('#lfAcN', b).value.trim() || 'Class') : ACTS_N[cur.k], now = Date.now();
+    var w = { id: lfId(), d: ymd(today()), s: now - cur.m * 60000, e: now, n: nm.slice(0, 40), rt: null, x: [], cd: cdo ? { k: cur.k, m: cur.m } : null };
+    if (cdo) S.ck = cur.k; else { w.ac = { k: cur.k, m: cur.m }; S.ak = cur.k; }
+    S.wo.push(w); lfSave(); sh.close(true); lfRender(); buzz(12);
     lfToast(nm + ' logged', function () { S.wo = S.wo.filter(function (q) { return q.id !== w.id; }); lfSave(); lfRender(); });
   });
   paint();
@@ -5816,6 +5824,11 @@ function lfTodayCard() {
     + '<div><button type="button" class="lf-title-box" id="lfPick"></button></div>'
     + '<div class="lf-sub"></div><div class="lf-chips"></div>'
     + '<button type="button" class="lf-go" id="lfGo"><span></span></button></div>');
+  if (!act && !trained) {
+    var cq = el('<button type="button" class="lf-cdq" id="lfCdq">Log cardio</button>');
+    cq.addEventListener('click', function () { lfActSheet(true); });
+    c.appendChild(cq);
+  }
   /* A REST DAY IS THE DAY'S PLAN, not a gap in it: the card says so and
      the one control is the way back to training. */
   if (!act && !trained && lfIsRest()) {
@@ -5869,15 +5882,15 @@ function lfTodayCard() {
     }
   }
   $('#lfPick', c).setAttribute('aria-label', 'Today: ' + title + (last ? '. Open the workout' : '. Choose a routine'));
-  if (last && !rt) $('.lf-sub', c).textContent = last.ac && !last.x.length ? 'Class \u00b7 logged' : last.x.slice(0, 3).map(function (e) { return e.n; }).join(', ');
+  if (last && !rt) $('.lf-sub', c).textContent = lfNoSets(last) ? (last.ac ? 'Class' : 'Cardio') + ' \u00b7 logged' : last.x.slice(0, 3).map(function (e) { return e.n; }).join(', ');
   else $('.lf-sub', c).textContent = rt && !act ? (rt.sp || rt.ex.map(function (id) { return exName(id); }).slice(0, 3).join(', ') || 'No exercises yet')
     : act ? 'In progress' : 'An empty workout — add exercises as you go';
   var n = act ? act.x.length : (rt ? rt.ex.length : 0);
   var chips = $('.lf-chips', c);
   if (doneWs.length) {
     var dSets = doneWs.reduce(function (a, w) { return a + woSets(w); }, 0), dVol = doneWs.reduce(function (a, w) { return a + woVol(w); }, 0);
-    /* a class has minutes, not sets: a day of only classes says how long */
-    var dMin = doneWs.reduce(function (a, w) { return a + (w.ac ? w.ac.m : 0); }, 0);
+    /* a class or cardio on its own has minutes, not sets: a day of only those says how long */
+    var dMin = doneWs.reduce(function (a, w) { return a + (lfNoSets(w) ? lfOnlyMin(w) : 0); }, 0);
     if (dMin) chips.appendChild(el('<span class="lf-chip">' + IC.clock + '<span>' + dMin + ' min</span></span>'));
     if (dSets) {
       chips.appendChild(el('<span class="lf-chip">' + IC.stack + '<span>' + dSets + ' sets</span></span>'));
@@ -7872,15 +7885,15 @@ function lfNextTime(w) {
   return rows.sort(function (a, c) { return a.rank - c.rank; }).slice(0, 6);
 }
 function lfSummary(w, prs, review) {
-  var vol = toDisp(woVol(w));
+  var ns = lfNoSets(w), vol = ns ? lfOnlyMin(w) : toDisp(woVol(w));
   var skNew = review ? [] : lfXmFresh; lfXmFresh = [];
   if (!review) lfXmSnow();
   var b = el('<div class="lf-fin" id="lfFin"><div class="lf-fin-ok">' + IC.check + '</div><div class="lf-cap">Workout logged</div><h3></h3><p class="lf-fin-d"></p>'
     + '<div class="lf-fin-vol lf-num"><span>0</span><small></small></div><p class="lf-fin-u"></p></div>');
   $('h3', b).textContent = w.n;
   if (review) { b.classList.add('is-rev'); $('.lf-cap', b).remove(); $('h3', b).remove(); }
-  $('.lf-fin-d', b).textContent = fmtDay(w.d) + (w.s > 1e11 ? ' · ' + fmtAt(new Date(w.s)) : '') + (w.cd ? ' · + ' + lfCdTxt(w.cd) : '');
-  $('.lf-fin-vol small', b).textContent = S.unit + ' moved';
+  $('.lf-fin-d', b).textContent = fmtDay(w.d) + (w.s > 1e11 ? ' · ' + fmtAt(new Date(w.s)) : '') + (w.cd && !ns ? ' · + ' + lfCdTxt(w.cd) : '');
+  $('.lf-fin-vol small', b).textContent = ns ? 'min' : S.unit + ' moved';
   /* against the last time you did this session, or the last workout at all */
   var prev = S.wo.filter(function (q) { return q !== w && q.d <= w.d && (w.rt ? q.rt === w.rt : q.n === w.n); }).sort(function (a, c) { return a.s - c.s; }).pop();
   var u = $('.lf-fin-u', b);
@@ -7888,8 +7901,8 @@ function lfSummary(w, prs, review) {
     var pc = Math.round((woVol(w) - woVol(prev)) / woVol(prev) * 100);
     u.textContent = (pc >= 0 ? '+' + pc + '%' : pc + '%') + ' on last time';
     u.classList.toggle('is-up', pc > 0);
-  } else u.textContent = prev && woVol(prev) > 0 ? '' : 'The first ' + w.n + ' on record';
-  b.appendChild(lfSum([[fmtDur(w.e - w.s), 'time'], [woSets(w), 'sets'], [fmtBig(woReps(w)), 'reps']]));
+  } else u.textContent = prev && (ns || woVol(prev) > 0) ? '' : 'The first ' + w.n + ' on record';
+  if (!ns) b.appendChild(lfSum([[fmtDur(w.e - w.s), 'time'], [woSets(w), 'sets'], [fmtBig(woReps(w)), 'reps']]));
   if (prs.length) {
     var pl = el('<div class="lf-fin-l" id="lfFinPr"><div class="lf-cap">New records</div><div class="lf-tags"></div></div>');
     prs.forEach(function (n) { $('.lf-tags', pl).appendChild(lfTag(['pr', n])); });
@@ -7923,7 +7936,7 @@ function lfSummary(w, prs, review) {
     });
     b.appendChild(nl);
   }
-  if (review) {
+  if (review && !ns) {
     var sl = el('<div class="lf-fin-l lf-fin-sets" id="lfFinSets"><div class="lf-cap">Sets</div></div>');
     w.x.forEach(function (e) {
       var x = el('<button type="button" class="lf-wo-ex lf-tap"><b></b><div></div></button>');
@@ -8148,7 +8161,7 @@ function lfCardWorkout(w, prs) {
   });
   if (w.cd) lines.push(['Cardio', lfCdTxt(w.cd)]);
   return { kicker: 'Workout  ·  ' + fmtDay(w.d), title: w.n, sub: w.s > 1e11 ? fmtAt(new Date(w.s)) + '  ·  ' + mins : mins,
-    hero: Math.round(toDisp(woVol(w))).toLocaleString(), heroL: S.unit + ' moved', stats: [[mins, 'time'], [String(woSets(w)), 'sets'], [fmtBig(woReps(w)), 'reps']], prs: prs || [], lines: lines };
+    hero: lfNoSets(w) ? String(lfOnlyMin(w)) : Math.round(toDisp(woVol(w))).toLocaleString(), heroL: lfNoSets(w) ? 'minutes' : S.unit + ' moved', stats: lfNoSets(w) ? [[mins, 'time']] : [[mins, 'time'], [String(woSets(w)), 'sets'], [fmtBig(woReps(w)), 'reps']], prs: prs || [], lines: lines };
 }
 /* A STORY IS THE CARD, MOVING. The preview plays the card's animation and records itself as it plays (MediaRecorder on the very canvas you are watching), so what goes out is what you saw, as a short video. In the iPhone app it goes straight into the Instagram or Facebook story editor, the video already in place as the background; the phone's own share sheet is there for everything else. On the web it is shared as a file, or saved. No still picture is made or offered. */
 var LF_FB_APP_ID = '';
@@ -8938,6 +8951,7 @@ function lfRoutinePicker() {
   });
   if (S.tdy && S.tdy.d === ymd(today())) item(S.tdy.rt.n, S.tdy.rt.sp, cur && cur.id === 'tdy', function () { S.pick = { d: ymd(today()), id: 'tdy' }; lfSetRest(false); s.close(true); lfRender(); });
   item('Workout for the day', 'Paste one in. Your program stays where it is', false, function () { s.close(true); lfPasteSheet(); });
+  item('Log cardio', 'A run, a ride, the stairs. Counts as a workout', false, function () { s.close(true); lfActSheet(true); });
   item('Log a class', 'Pilates, HIIT, yoga and more. Logged, not tracked', false, function () { s.close(true); lfActSheet(); });
   item('Empty workout', 'Add exercises as you go', false, function () { s.close(true); lfStart(null); });
   item('New routine', 'A named list of exercises you repeat', false, function () { s.close(true); lfRoutineForm(null); });
@@ -8982,6 +8996,7 @@ function lfSecondPicker(last) {
     item(r.n, (r.fixed ? DOW_LONG[r.dow] + ' · ' : '') + (r.sp || (r.ex.length + ' exercises')), !!last && last.rt === r.id, function () { s.close(true); lfAgainOk = 1; lfStart(r); });
   });
   item('Empty workout', 'Add exercises as you go', false, function () { s.close(true); lfAgainOk = 1; lfStart(null); });
+  item('Log cardio', 'A run, a ride, the stairs. Counts as a workout', false, function () { s.close(true); lfActSheet(true); });
   item('Log a class', 'Pilates, HIIT, yoga and more. Logged, not tracked', false, function () { s.close(true); lfActSheet(); });
 }
 
@@ -10929,7 +10944,8 @@ function lfRenderCal() {
       if (ww.length) {
         $('.lf-wn b', row).textContent = ww.map(function (w) { return w.n; }).join(' + ');
         $('.lf-wn span', row).textContent = ww.reduce(function (a, w) { return a + woSets(w); }, 0) + ' sets · ' + ww.reduce(function (a, w) { return a + w.x.length; }, 0) + ' exercises';
-        $('.lf-li-r', row).textContent = fmtBig(toDisp(ww.reduce(function (a, w) { return a + woVol(w); }, 0))) + ' ' + S.unit;
+        if (ww.every(lfNoSets)) { $('.lf-wn span', row).textContent = ww.some(function (w) { return !w.ac; }) ? 'Cardio' : 'Class'; $('.lf-li-r', row).textContent = ww.reduce(function (a, w) { return a + lfOnlyMin(w); }, 0) + ' min'; }
+        else $('.lf-li-r', row).textContent = fmtBig(toDisp(ww.reduce(function (a, w) { return a + woVol(w); }, 0))) + ' ' + S.unit;
       } else if (lfFz(kk)) {
         row.classList.add('is-rest', 'is-fz');
         $('.lf-wn b', row).textContent = 'Streak freeze';
@@ -11034,8 +11050,8 @@ function lfPrevSheet() {
 }
 function lfWoRow(w) {
   var li = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b><span></span></div><span class="lf-li-r lf-num"></span></button>');
-  $('b', li).textContent = w.n; $('span', li).textContent = fmtDay(w.d) + ' · ' + (w.ac && !w.x.length ? w.ac.m + ' min' : woSets(w) + ' sets') + (w.cd ? ' · ' + w.cd.m + ' min cardio' : '');
-  $('.lf-li-r', li).textContent = w.ac && !w.x.length ? ACTS_N[w.ac.k] === w.n ? 'Class' : ACTS_N[w.ac.k] : fmtBig(toDisp(woVol(w))) + ' ' + S.unit;
+  $('b', li).textContent = w.n; $('span', li).textContent = fmtDay(w.d) + ' · ' + (lfNoSets(w) ? lfOnlyMin(w) + ' min' : woSets(w) + ' sets' + (w.cd ? ' · ' + w.cd.m + ' min cardio' : ''));
+  $('.lf-li-r', li).textContent = lfNoSets(w) ? !w.ac ? 'Cardio' : ACTS_N[w.ac.k] === w.n ? 'Class' : ACTS_N[w.ac.k] : fmtBig(toDisp(woVol(w))) + ' ' + S.unit;
   li.addEventListener('click', function () { lfWoSheet(w, true); });
   return li;
 }
@@ -11093,7 +11109,7 @@ function lfWoSheet(w, editable) {
   /* WHERE IN THE CYCLE IT WAS, so a lighter session has its reason beside it. Only for someone tracking, and never sent anywhere. */
   var cyw = lfCyWoLine(w.d);
   if (cyw) { var cp = el('<p class="lf-cy-wo"><i class="lf-cym" aria-hidden="true"></i><span></span></p>'); $('span', cp).textContent = cyw; b.appendChild(cp); }
-  if (w.ac && !w.x.length) b.appendChild(lfSum([[w.ac.m, 'minutes'], [1, 'class']]));
+  if (lfNoSets(w)) b.appendChild(lfSum([[lfOnlyMin(w), 'minutes'], w.ac ? [1, 'class'] : [1, 'cardio session']]));
   else b.appendChild(lfSum([[w.x.length, 'exercises'], [woSets(w), 'sets'], [fmtBig(toDisp(woVol(w))), S.unit]]));
   /* cardio is read here; it is added or changed in the editor, behind the pencil */
   var cw = el('<div class="lf-wo-ex" id="lfWoCd"><b>Cardio</b><div></div></div>');
@@ -11121,7 +11137,7 @@ function lfWoSheet(w, editable) {
 }
 var LF_RESUME_MS = 30 * 60000, lfResumeT = 0;
 function lfCanResume(w) {
-  if (act || !w || !(w.e > 0) || (w.ac && !w.x.length) || S.wo.indexOf(w) < 0) return false;
+  if (act || !w || !(w.e > 0) || lfNoSets(w) || S.wo.indexOf(w) < 0) return false;
   var ago = Date.now() - w.e; return ago >= 0 && ago <= LF_RESUME_MS;
 }
 /* the finished workout taken back off the record and put back on the bench: every logged set ticked, the plan's targets where it had one, the same start, so the clock and the record read as one session. Finishing it again saves it in its place. */
@@ -11224,7 +11240,8 @@ function lfWoEdit(w) {
   save.addEventListener('click', function () {
     c.x.forEach(function (e) { e.sets = e.sets.filter(function (q) { return q.r > 0; }).map(function (q) { var o = { w: q.w, r: q.r }; if (q.ds && q.ds.length) o.ds = q.ds; return o; }); });
     c.x = c.x.filter(function (e) { return e.sets.length; });
-    if (!c.x.length) { lfToast('A workout needs at least one set'); return; }
+    /* a class or cardio on its own never had a set to need */
+    if (!c.x.length && !c.ac && !c.cd) { lfToast('A workout needs at least one set'); return; }
     var nd = $('#lfEdD', b).value;
     if (/^\d{4}-\d\d-\d\d$/.test(nd) && nd !== w.d && nd <= ymd(today())) {
       /* a new day keeps its hour: the start and end move by whole days */
@@ -11237,6 +11254,7 @@ function lfWoEdit(w) {
       if (mn > 0) w.e = w.s + Math.min(600, mn) * 60000;
     }
     w.n = $('#lfEdN', b).value.trim().slice(0, 60) || w.n;
+    if (!c.x.length && !c.ac && c.cd && (!w.cd || w.cd.m !== c.cd.m) && w.s > 1e11) w.e = w.s + c.cd.m * 60000; /* its length IS its minutes */
     w.x = c.x; w.cd = c.cd || null;
     sh.close(true); lfSave(); lfRender(); lfToast('Workout saved');
     lfWoSheet(w, true);
@@ -18527,11 +18545,15 @@ function lfAccTok(h, dark, st, gid) {
   st.setProperty('--done-bg', 'color-mix(in srgb, ' + lfHex(fill) + ' ' + (dark ? 18 : 22) + '%, transparent)');
   if (!own) { st.setProperty('--log-g', lfHex(fill)); st.setProperty('--log-s', lfHex(fill)); st.setProperty('--log-t', lfHex(fill)); }
 }
+function lfThemeCol() {
+  var dark = document.documentElement.getAttribute('data-mode') !== 'light', tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.setAttribute('content', dark ? '#000000' : document.body.classList.contains('lf-v-home') ? '#f9f9fb' : '#f2f2f7');
+}
 function lfApplyMode() {
   var m = lfMode(), dark = m === 'dark' || (m === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
   document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
   lfApplyAccent();
-  var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', dark ? '#000000' : '#f2f2f7');
+  lfThemeCol();
 }
 lfApplyMode();
 if (window.matchMedia) { var lfMq = matchMedia('(prefers-color-scheme: light)'); if (lfMq.addEventListener) lfMq.addEventListener('change', function () { if (lfMode() === 'auto') lfApplyMode(); }); }
@@ -18560,7 +18582,7 @@ function lfRender() {
   lfXmasMount();
   lfFillRest();
   VIEWS.forEach(function (v) { $('#' + IDS[v]).hidden = v !== view; });
-  document.body.classList.toggle('lf-v-home', view === 'home');
+  document.body.classList.toggle('lf-v-home', view === 'home'); lfThemeCol();
   $$('.lf-bar button').forEach(function (b) { if (b.dataset.v === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   frBadge();
   if (view === 'home') lfRenderHome();
