@@ -1091,9 +1091,13 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-mid .lf-gq-c > p { min-height: 0; } .lf-mid .lf-su-r { padding-right: 20px; } .lf-mid .lf-su-r em { flex: none; margin-left: auto; font-style: normal; color: var(--dim); text-align: right; } .lf-mid .lf-su-r:last-child { border-bottom: 0; } .lf-mid .lf-su-go { margin-bottom: 4px; }
 .lf-mid.is-cy .lf-su-r > svg:first-child { stroke: color-mix(in srgb, var(--cy) 75%, var(--ink)); } .lf-mid.is-cy .lf-su-go { background: var(--cy); color: var(--on-cy); }
 .lf-mid-b { margin: 0 0 18px; } .lf-mid-b b { font-size: 50px; font-weight: 750; letter-spacing: -.04em; line-height: 1; } .lf-mid-b span { margin-left: 7px; font-size: 17px; font-weight: 600; color: var(--dim); } .lf-mid-b small { display: block; margin-top: 8px; font-size: 14px; color: var(--dim); }
-.lf-ezc { display: flex; align-items: center; gap: 13px; width: 100%; padding: 14px 14px 14px 16px; border: 0; color: var(--ink); font: inherit; text-align: left; cursor: pointer; } .lf-ezc svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--log-i); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 359px) { .lf-mid .lf-su-r { gap: 11px; padding-left: 16px; padding-right: 16px; font-size: 14.5px; } }
-.lf-ezc span { flex: 1; min-width: 0; } .lf-ezc b { display: block; font-size: 15px; font-weight: 650; } .lf-ezc small { display: block; margin-top: 3px; font-size: 13px; color: var(--dim); } .lf-ezc em { flex: none; display: grid; place-items: center; height: 38px; padding: 0 16px; border-radius: 999px; background: var(--log-g, var(--log)); color: var(--on-log); font-style: normal; font-size: 14px; font-weight: 700; }
+.lf-ezlw.is-ask { padding: 4px 0 4px 8px; margin: 0; } .lf-ezl em { flex: none; display: grid; place-items: center; height: 30px; padding: 0 13px; border-radius: 999px; background: var(--log-g, var(--log)); color: var(--on-log); font-style: normal; font-size: 13px; font-weight: 700; }
+.lf-duo { padding: 2px 0; } .lf-duo > .lf-cy-note, .lf-duo > .lf-ezlw { margin: 0; background: none !important; border: 0; border-radius: 0; box-shadow: none !important; } .lf-duo > .lf-cy-note { min-height: 44px; align-items: center; gap: 0; padding: 0 16px; } .lf-duo > .lf-cy-note .lf-cym { margin: 0 15px 0 5px; }
+.lf-duo > .lf-cy-note div { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; } .lf-duo > .lf-cy-note b { flex: none; font-size: 14px; } .lf-duo > .lf-cy-note p { flex: 1; min-width: 0; margin: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lf-duo > .lf-ezlw { padding: 0 0 0 8px; border-top: 1px solid var(--line); }
+.lf-ezlw { display: flex; align-items: center; margin: 0 0 6px; } .lf-ezx { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--dim); cursor: pointer; } .lf-ezx svg { width: 15px; height: 15px; }
+.lf-ezl { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0 8px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; } .lf-ezl svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .lf-ezl b { font-weight: 650; } .lf-ezl small { flex: 1; font-size: 14px; color: var(--dim); }
 .lf-cy-top.is-ez .lf-ftl { color: var(--ink); }
 .lf-su .lf-cya-bk { position: absolute; left: 8px; top: 13px; z-index: 1; color: var(--dim); }
 .lf-su-w { flex: 1; display: flex; overflow: hidden; }
@@ -4987,17 +4991,29 @@ function lfEzRows() { return [['<path d="M5 9h14M5 15h14"/>', 'Your exercises', 
 function lfEzAsk() {
   lfMidCard({ id: 'lfEzAsk', t: 'Take an easier week?', p: 'Your last three sessions felt weak or fatigued.', rows: lfEzRows(), go: 'Start easier week', no: 'Not now',
     on: function () { var was = (S.ez || []).slice(); S.ez = was.concat([ymd(today())]).slice(-12); lfSave(); lfRender(); lfToast('Easier week started', function () { S.ez = was; if (!was.length) delete S.ez; lfSave(); lfRender(); }); },
-    off: function () { var l = null; S.wo.forEach(function (x) { if (!l || x.d > l.d || x.d === l.d && x.s > l.s) l = x; }); if (l) S.ezn = l.id; lfSave(); lfRender(); } });
+    off: lfEzNo });
 }
+/* ended early keeps the days it had, so what was lifted light in them is still stepped over */
+function lfEzEnd() {
+  var was = S.ez.slice(), a = S.ez.pop().split(':')[0], n = LF_EZ_DAYS - lfEzLeftOf(a); if (n > 0) S.ez.push(a + ':' + n); if (!S.ez.length) delete S.ez;
+  var show = function () { lfSave(); lfRender(); if (act && sessSheet) lfPaintSession(); };
+  show(); lfToast('Easier week ended', function () { S.ez = was; show(); });
+}
+function lfEzNo() { var l = null; S.wo.forEach(function (x) { if (!l || x.d > l.d || x.d === l.d && x.s > l.s) l = x; }); if (l) S.ezn = l.id; lfSave(); lfRender(); }
 /* pressed from the line in a workout: what the week is, and the way out of it */
 function lfEzInfo() {
   var r = lfEzRows(), n = lfEzLeft(); r[3] = [r[3][0], 'Left', n === 1 ? 'Last day' : n + ' days'];
-  lfMidCard({ id: 'lfEzInfo', t: 'Easier week', p: 'Then you go on from where you were.', rows: r, go: 'Keep going', no: 'End it now', off: function () { /* ended early keeps the days it had, so what was lifted light in them is still stepped over */ var a = S.ez.pop().split(':')[0], n = LF_EZ_DAYS - lfEzLeftOf(a); if (n > 0) S.ez.push(a + ':' + n); if (!S.ez.length) delete S.ez; lfSave(); lfRender(); if (act && sessSheet) lfPaintSession(); } });
+  lfMidCard({ id: 'lfEzInfo', t: 'Easier week', p: 'Then you go on from where you were.', rows: r, go: 'Keep going', no: 'End it now', off: lfEzEnd });
 }
 function lfEzCard() {
+  /* while one is on, Home carries the same line a workout does: how long is left, and pressed, the way to end it */
+  if (lfEzOn()) {
+    var n = lfEzLeft(), z = el('<div class="lf-ezlw"><button type="button" class="lf-ezl" id="lfEzHome"><svg viewBox="0 0 24 24" aria-hidden="true">' + LF_FT[2][3] + '</svg><b>Easier week</b><small></small></button><button type="button" class="lf-ezx" id="lfEzX" aria-label="End easier week">' + IC.x + '</button></div>');
+    $('small', z).textContent = n === 1 ? 'Last day' : n + ' days left'; $('#lfEzHome', z).addEventListener('click', lfEzInfo); $('#lfEzX', z).addEventListener('click', function () { buzz(8); lfEzEnd(); }); return z;
+  }
   if (!lfEzDue()) return null;
-  var c = el('<button type="button" class="lf-card lf-ezc" id="lfEzCard"><svg viewBox="0 0 24 24" aria-hidden="true">' + LF_FT[4][3] + '</svg><span><b>Three tough sessions</b><small>An easier week might help</small></span><em>See it</em></button>');
-  c.addEventListener('click', lfEzAsk); return c;
+  var c = el('<div class="lf-card lf-ezlw is-ask"><button type="button" class="lf-ezl" id="lfEzCard"><svg viewBox="0 0 24 24" aria-hidden="true">' + LF_FT[4][3] + '</svg><b>Need an easier week?</b><small></small><em>See it</em></button><button type="button" class="lf-ezx" id="lfEzCardX" aria-label="Hide">' + IC.x + '</button></div>');
+  $('#lfEzCard', c).addEventListener('click', lfEzAsk); $('#lfEzCardX', c).addEventListener('click', lfEzNo); return c;
 }
 /* once, by itself, on a first open: no workouts, no routines, never seen. It asks female or male itself, so the separate question is marked asked and a new phone gets one card, not two. */
 function lfSetupFirst() {
@@ -5862,10 +5878,12 @@ function lfRenderHome() {
   var root = $('#lfHome'); root.textContent = '';
   lfFzCheck();
   var mvc = lfMoveCard(); if (mvc) root.appendChild(mvc);
-  var cyn = lfCyNote(); if (cyn) root.appendChild(cyn);
-  var cys = lfCySetCard(); if (cys) root.appendChild(cys);
+  /* ONE AT A TIME, AND THE CYCLE COMES FIRST: while its set-up card is there the easier week waits, offered or on, and shows once cycle tracking is set up or the card is closed */
+  var cyn = lfCyNote(), cys = lfCySetCard() || lfEzCard();
+  /* with tracking on they share ONE small card, a line each: the cycle on top, the easier week under it. What the cycle means for training is a press away, and at the top of the workout */
+  if (cyn && cys) { $('p', cyn).textContent = lfCyTrainLine(ymd(today())).t; var duo = el('<div class="lf-card lf-duo" id="lfDuo"></div>'); duo.appendChild(cyn); duo.appendChild(cys); root.appendChild(duo); }
+  else if (cyn || cys) root.appendChild(cyn || cys);
   /* FOOD IS HIDDEN FOR NOW: the pill and Fuel's door stay in the code and come back by turning LF_FOOD on. The suite turns it on with window.__lfFood to keep its checks running. */
-  var ezc = lfEzCard(); if (ezc) root.appendChild(ezc);
   var tc = lfTodayCard(); root.appendChild(LF_FOOD || window.__lfFood ? lfFoodPill(tc) : tc);
   root.appendChild(lfProgCard());
   var lvc = lfLvCard(); if (lvc) root.insertBefore(lvc, root.firstChild);
