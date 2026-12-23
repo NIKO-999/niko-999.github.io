@@ -40,6 +40,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "healthWeight", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthReadAuth", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthDay", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "healthWorkouts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readPlan", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "duck", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
@@ -423,6 +424,11 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         let ids: [HKQuantityTypeIdentifier] = [.stepCount, .activeEnergyBurned, .appleExerciseTime, .distanceWalkingRunning, .restingHeartRate, .heartRateVariabilitySDNN]
         for id in ids { if let t = HKObjectType.quantityType(forIdentifier: id) { read.insert(t) } }
         if let sl = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) { read.insert(sl) }
+        // asked for only when a Garmin is being set up: the runs and rides, and how far they went
+        if call.getBool("workouts") ?? false {
+            read.insert(HKObjectType.workoutType())
+            for id in [HKQuantityTypeIdentifier.distanceCycling, .distanceSwimming] { if let t = HKObjectType.quantityType(forIdentifier: id) { read.insert(t) } }
+        }
         hs.requestAuthorization(toShare: [], read: read) { ok, _ in call.resolve(["ok": ok]) }
         #else
         call.resolve(["ok": false])
@@ -511,9 +517,50 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
             hs.execute(sq)
         }
 
+        // how far Garmin's own steps go, which is when it last sent anything
+        if let st = HKObjectType.quantityType(forIdentifier: .stepCount) {
+            group.enter()
+            let sq = HKSourceQuery(sampleType: st, samplePredicate: window) { [weak self] _, found, _ in
+                let gs = (found ?? []).filter { LiftWidgetsPlugin.isGarmin($0) }
+                guard let self = self, !gs.isEmpty else { group.leave(); return }
+                let lq = HKSampleQuery(sampleType: st, predicate: HKQuery.predicateForObjects(from: gs), limit: 1, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)]) { _, r, _ in
+                    if let e = r?.first?.endDate { put("garmin", e.timeIntervalSince1970 * 1000) }
+                    group.leave()
+                }
+                self.hs.execute(lq)
+            }
+            hs.execute(sq)
+        }
+
         group.notify(queue: .main) { call.resolve((box as? [String: Any]) ?? ["ok": false]) }
         #else
         call.resolve(["ok": false])
+        #endif
+    }
+
+    #if canImport(HealthKit)
+    private static func isGarmin(_ s: HKSource) -> Bool { return s.bundleIdentifier.lowercased().hasPrefix("com.garmin") }
+    #endif
+
+    // ── Runs and rides a Garmin put into Health: what, when, how long and how far. Read only, and never a route or a heart rate.
+    @objc func healthWorkouts(_ call: CAPPluginCall) {
+        #if canImport(HealthKit)
+        guard HKHealthStore.isHealthDataAvailable() else { call.resolve(["list": []]); return }
+        let since = Date(timeIntervalSince1970: (call.getDouble("since") ?? 0) / 1000)
+        let kinds: [HKWorkoutActivityType: String] = [.running: "running", .cycling: "cycling", .rowing: "rowing", .elliptical: "elliptical", .swimming: "swimming", .hiking: "hiking", .stairClimbing: "stairs", .stairs: "stairs"]
+        let q = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: HKQuery.predicateForSamples(withStart: since, end: nil, options: .strictStartDate), limit: 200, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, r, _ in
+            var out: [[String: Any]] = []
+            for w in (r as? [HKWorkout]) ?? [] {
+                guard LiftWidgetsPlugin.isGarmin(w.sourceRevision.source), let t = kinds[w.workoutActivityType] else { continue }
+                var o: [String: Any] = ["t": t, "s": w.startDate.timeIntervalSince1970 * 1000, "e": w.endDate.timeIntervalSince1970 * 1000, "m": w.duration / 60]
+                if let km = w.totalDistance?.doubleValue(for: HKUnit.meterUnit(with: .kilo)), km > 0 { o["km"] = km }
+                out.append(o)
+            }
+            DispatchQueue.main.async { call.resolve(["list": out]) }
+        }
+        hs.execute(q)
+        #else
+        call.resolve(["list": []])
         #endif
     }
 

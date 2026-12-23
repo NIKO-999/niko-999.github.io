@@ -1569,6 +1569,8 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfSet'); await settle(page);
     ok('Apple Health has a Health insights button beside Save workouts', await page.locator('#lfHkIns').count() === 1);
     await page.click('#lfHkIns'); await settle(page);
+    ok('not connected, it asks which watch you wear first', await page.locator('.lf-wcp .lf-wcb').count() === 3 && await page.locator('#lfHiAllow').count() === 0);
+    await page.click('.lf-wcb[data-w="apple"]'); await settle(page);
     ok('the first time it asks once, in a sentence, before reading anything', await page.locator('#lfHiAllow').count() === 1 && !(await store(page)).hkr);
     await page.click('#lfHiAllow'); await settle(page);
     const tiles = await page.$$eval('#lfHi .lf-hi-t', (x) => x.map((e) => e.querySelector('.lf-lab').textContent + ':' + e.querySelector('b').textContent));

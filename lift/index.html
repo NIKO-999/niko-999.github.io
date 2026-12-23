@@ -36,7 +36,7 @@
 @font-face { font-family: 'LfCond'; src: url('st/cond.woff2') format('woff2'); font-weight: 800; font-display: block; }
 
 :root {
-  --cy: #e0527a; --on-cy: #1b0710; --cyo: #35b9a6;
+  --cy: #e0527a; --cy-i: #ff8fae; --on-cy: #1b0710; --cyo: #35b9a6;
   --bg: #000000;
   --card: #141417;
   --card2: #1e1e22;
@@ -89,7 +89,7 @@
    the phone unless You says otherwise; the attribute is set before the
    first paint by the script in the head, so nothing flashes. */
 :root[data-mode="light"] {
-  --cy: #d6336a; --on-cy: #ffffff; --cyo: #138a78;
+  --cy: #d6336a; --cy-i: #b01f52; --on-cy: #ffffff; --cyo: #138a78;
   --cal: #0f8a5c; --cal-t: #0b6a47; --on-cal: #ffffff; --cl-red: #d93036;
   --lsh: #b4561c; --lsl: #0f8a5c;
   --bg: #f2f2f7;
@@ -971,6 +971,8 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-ex.is-cal .lf-ex-tk { stroke: var(--cal); }
 .lf-ex.is-cal .cl-ch { display: flex; align-items: center; gap: 6px; margin: -10px 0 4px 52px; font-size: 13px; color: var(--dim); }
 .lf-ex.is-cal.is-fold .cl-ch { margin-bottom: 2px; }
+/* the line sits up under a name of one line; a small phone wraps most of them */
+@media (max-width: 350px) { .lf-ex.is-cal .cl-ch { margin-top: 0; } }
 .cl-ch svg, .cl-pill svg { width: 13px; height: 13px; flex: none; fill: none; stroke: var(--cal); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .cl-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; margin: 6px 0 6px 52px; padding: 6px 12px; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--cal) 14%, transparent); color: var(--cal-t); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
 .cl-pill svg { stroke: currentColor; }
@@ -1644,6 +1646,12 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cyq em { font-style: normal; font-size: 12px; color: var(--dim); white-space: nowrap; }
 .lf-cy-note { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; width: 100%; text-align: left; font: inherit; color: var(--ink); border: 0; appearance: none; cursor: pointer; }
 .lf-cy-note .lf-cym { position: static; flex: none; margin-top: 5px; background: var(--cy); }
+.lf-cyask { display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 16px; } .lf-cyask-t { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; } .lf-cyask-t .lf-cym { position: static; flex: none; margin: 0 0 18px; background: var(--cy); }
+.lf-cyask-t b { display: block; font-size: 15px; font-weight: 650; line-height: 1.25; } .lf-cyask-t p { margin: 2px 0 0; font-size: 13px; line-height: 1.35; color: var(--dim); }
+.lf-cyask-b { display: flex; gap: 8px; flex: none; } .lf-cyask-b button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); font: inherit; font-size: 14px; font-weight: 650; white-space: nowrap; cursor: pointer; } .lf-cyask-b .is-y { background: color-mix(in srgb, var(--cy) 15%, transparent); color: var(--cy-i); }
+@media (max-width: 374px) { .lf-cyask { flex-wrap: wrap; } .lf-cyask-t { flex: 1 0 100%; } .lf-cyask-b { flex: 1; } .lf-cyask-b button { flex: 1; } }
+.lf-cysp { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--cy); pointer-events: none; } .lf-cy-key .lf-cysp { position: static; flex: none; } .lf-cywk-b.is-sp b { position: relative; } .lf-cywk-b.is-sp b::after { content: ''; position: absolute; top: 1px; right: 1px; width: 7px; height: 7px; border-radius: 50%; background: var(--cy); }
+.lf-cy-sx .lf-pill small { display: block; margin-top: 1px; font-size: 11px; font-weight: 600; line-height: 1; } .lf-cy-sx .lf-pill[aria-pressed="true"] { background: color-mix(in srgb, var(--cy) 15%, transparent); color: var(--cy-i); } .lf-cy-sx .lf-pill[aria-pressed="true"].is-hi { background: var(--cy); color: var(--on-cy); }
 .lf-cy-note b { display: block; font-size: 15px; font-weight: 650; } .lf-cy-note p { margin: 3px 0 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
 .lf-cym { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box; display: block; }
 .lf-cym.is-p { background: var(--cy); } .lf-cym.is-pr { border: 1.5px dotted var(--cy); }
@@ -1800,7 +1808,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-set.is-drop .lf-dr-n { appearance: none; border: 0; padding: 0; width: 26px; height: 26px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 800; color: #fff; background: #000; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); cursor: pointer; }
 .lf-set.is-drop .lf-prev { font-size: 11px; color: var(--dim); }
 .lf-set.is-drop.is-done .lf-chk span { background: #000; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
-.lf-set.is-drop.is-done input { background: #000; }
+.lf-set.is-drop.is-done input { background: #000; color: #fff; }
 .lf-ex-ft button.lf-drop-add { color: #fff; background: #000; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
 .lf-bcol { margin: 18px 2px 10px; }
 .lf-bcol:first-child { margin-top: 4px; }
@@ -3402,6 +3410,12 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-pv-t { font-style: normal; font-size: 11px; font-weight: 700; line-height: 18px; padding: 0 8px; border-radius: 999px; color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); white-space: nowrap; }
 .lf-hi-g > .lf-hi-t:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .lf-hi-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 18px; }
+.lf-wcb { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; } .lf-wcp .lf-wcb:first-child { border-top: 0; }
+.lf-wcb b { flex: 1; font-size: 16px; font-weight: 600; } .lf-wcb span { font-size: 13px; color: var(--dim); } .lf-wcb > svg:first-child { width: 23px; height: 23px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .lf-wcb > svg:last-child { width: 16px; height: 16px; flex: none; color: var(--dim); } .lf-wcb.is-foot { min-height: 52px; margin-top: 14px; } .lf-wcb.is-foot b { font-size: 15px; }
+.lf-gs-r { display: flex; align-items: flex-start; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); } .lf-gs-r:first-child { border-top: 0; padding-top: 2px; } .lf-gs-r > i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--card2); font-size: 13px; font-weight: 700; font-style: normal; } .lf-gs-r b { display: block; font-size: 15px; font-weight: 650; line-height: 1.3; } .lf-gs-r p { margin: 2px 0 0; font-size: 13px; line-height: 1.35; color: var(--dim); }
+.lf-gs-t { justify-content: space-between; width: 100%; min-height: 52px; margin: 0; border-top: 1px solid var(--line); font-size: 15px; font-weight: 600; color: var(--ink); } .lf-gs-f { margin: 0 0 4px; }
+.lf-hi-src { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 13px; color: var(--dim); } .lf-hi-src i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #30b957; } .lf-hi-src.is-off i { background: var(--mark-off); }
+.lf-devm .lf-gq-c { max-width: 380px; max-height: calc(100dvh - 40px); overflow-y: auto; padding: 14px 16px 16px; text-align: left; } .lf-devm-h { display: flex; align-items: center; justify-content: space-between; } .lf-devm-h h2 { margin: 0; padding: 0 0 0 4px; } .lf-devm .lf-dev-p { margin: 0 0 14px; padding: 0 4px; } .lf-dev-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .lf-dev-t { display: flex; flex-direction: column; min-height: 112px; padding: 16px; border-radius: 22px; background: var(--card2); } .lf-dev-t span { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); } .lf-dev-t b { margin: 8px 0 4px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; } .lf-dev-t small { font-size: 13px; line-height: 1.35; color: var(--dim); }
 .lf-hi-t { display: grid; gap: 8px; align-content: start; padding: 14px; border-radius: 22px; background: var(--card2); }
 .lf-hi-h { display: flex; align-items: center; gap: 10px; }
 .lf-hi-i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 9%, transparent); }
@@ -3700,7 +3714,9 @@ var CARDIO = [['walk', 'Incline treadmill'], ['stairs', 'Stairmaster'], ['run', 
    one is thrown away. */
 var lfCdOpen = false;
 var CARDIO_N = CARDIO.reduce(function (o, c) { o[c[0]] = c[1]; return o; }, {});
-function lfCdTxt(c) { return c ? c.m + ' min ' + CARDIO_N[c.k].toLowerCase() : ''; }
+function lfCdTxt(c) { return c ? c.m + ' min ' + CARDIO_N[c.k].toLowerCase() + (c.km ? ', ' + lfKm(c.km) : '') : ''; }
+/* a distance in the units you lift in: pounds go with miles */
+function lfKm(km) { var mi = S.unit === 'lb', v = mi ? km / 1.609344 : km; return (Math.round(v * 10) / 10) + (mi ? ' mi' : ' km'); }
 /* Kind and minutes as pills, a pressed minute pressed again clears it,
    and a field for anything that is not on the ladder. */
 function lfCardioPick(cd, onChange) {
@@ -4251,11 +4267,16 @@ function lfClean(o) {
   if (!o || typeof o !== 'object') return d;
   d.unit = o.unit === 'lb' ? 'lb' : 'kg';
   d.goal = Math.min(7, Math.max(1, Math.round(+o.goal) || 4));
+  if (Array.isArray(o.gh)) { var gh = o.gh.filter(function (q) { return q && /^\d{4}-\d\d-\d\d$/.test(q.w) && q.g >= 1 && q.g <= 7; }).map(function (q) { return { w: q.w, g: Math.round(+q.g) }; }).sort(function (a, b) { return a.w < b.w ? -1 : 1; }).slice(-60); if (gh.length) d.gh = gh; }
   /* what Zones works the targets out from: your goal, how long you have trained, and the zone you last saved */
   d.gx = /^(build|strength|lean|keep)$/.test(o.gx) ? o.gx : 'build'; d.xp = /^(new|some|adv)$/.test(o.xp) ? o.xp : 'some'; if (o.zn === 0 || o.zn === 1 || o.zn === 2) d.zn = o.zn; if (o.li === 'l' || o.li === 'h') d.li = o.li; if (o.ls === 'h' || o.ls === 'v') d.ls = o.ls; if (o.zc) d.zc = 1; if (o.fit === false) d.fit = false; if (o.aux) d.aux = 1; if (o.ao && typeof o.ao === 'object') { d.ao = {}; ['Rear delts', 'Lower back'].forEach(function (m) { if (o.ao[m]) d.ao[m] = 1; }); if (!Object.keys(d.ao).length) delete d.ao; } if (o.keep && typeof o.keep === 'object') { d.keep = {}; Object.keys(o.keep).slice(0, 40).forEach(function (k) { var l = Array.isArray(o.keep[k]) ? o.keep[k].filter(function (q) { return Array.isArray(q) && typeof q[0] === 'string' && q[1] > 0 && q[1] <= 12; }).slice(0, 6).map(function (q) { return [q[0], Math.round(q[1])]; }) : []; if (l.length) d.keep[k] = l; }); if (!Object.keys(d.keep).length) delete d.keep; }
   d.bwGoal = num(o.bwGoal);
   /* Health insights have been allowed on this phone */
   if (o.hkr === true) d.hkr = true;
+  /* the watch you wear, when runs and rides started coming in from it, and which have been seen: one you deleted is not brought back */
+  if (/^(apple|garmin|phone)$/.test(o.hkw)) d.hkw = o.hkw;
+  if (+o.hkg > 1e11) d.hkg = Math.round(+o.hkg);
+  if (o.hki && typeof o.hki === 'object') { d.hki = {}; Object.keys(o.hki).filter(function (k) { return /^\d{7,9}$/.test(k); }).sort(function (a, b) { return a - b; }).slice(-400).forEach(function (k) { d.hki[k] = 1; }); }
   /* CYCLE TRACKING is opt-in and lives in the record on the phone; a damaged day costs that day, never the log */
   var cy = lfCyClean(o.cy); if (cy) d.cy = cy;
   /* the first day of each easier week taken, and the workout after which one was turned down */
@@ -4424,7 +4445,7 @@ function lfCleanPgs(list) {
   }).filter(Boolean);
 }
 function lfCleanWo(w) {
-  if (!w || typeof w !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(w.d)) return null;
+  if (!w || typeof w !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(w.d) || lfCyDk(lfCyDn(w.d)) !== w.d) return null;
   var x = Array.isArray(w.x) ? w.x.filter(function (e) { return e && typeof e.id === 'string'; }).map(function (e) {
     var o = { id: e.id, n: typeof e.n === 'string' ? e.n : '', sets: (Array.isArray(e.sets) ? e.sets : [])
       .filter(function (s) { return s && num(s.r) !== null && num(s.w) !== null; }).map(function (s) {
@@ -4444,7 +4465,11 @@ function lfCleanWo(w) {
   }).filter(function (e) { return e.sets.length; }) : [];
   var o2 = { id: typeof w.id === 'string' ? w.id : lfId(), d: w.d, s: +w.s || 0, e: +w.e || 0, n: typeof w.n === 'string' ? w.n.slice(0, 40) : 'Workout', rt: typeof w.rt === 'string' ? w.rt : null, x: x, cd: lfCleanCd(w.cd) };
   var ac = lfCleanAc(w.ac); if (ac) o2.ac = ac;
+  /* nothing in it is not a workout */
+  if (!x.length && !o2.cd && !ac) return null;
   if (w.cal === 'park' || w.cal === 'gym') o2.cal = w.cal;
+  /* where it came from, when it was not logged here */
+  if (w.src === 'garmin') o2.src = 'garmin';
   return o2;
 }
 /* A CLASS IS LOGGED, NOT TRACKED: Pilates, HIIT, yoga and the rest are a kind and how long, with no sets and no weights. It is a workout like any other for the week's goal and the streak. */
@@ -4487,11 +4512,14 @@ function lfActSheet(cdo) {
 function lfCleanCd(c) {
   if (!c || !CARDIO_N[c.k]) return null;
   var m = Math.round(+c.m);
-  return m > 0 ? { k: c.k, m: Math.min(600, m) } : null;
+  if (!(m > 0)) return null;
+  var o = { k: c.k, m: Math.min(600, m) }; if (+c.km > 0 && +c.km < 1000) o.km = Math.round(+c.km * 100) / 100;
+  return o;
 }
 function lfLoad() {
   var raw = null;
-  try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  /* a record that cannot be read is put aside before anything is written over it: it may still be mended by hand, and gone it cannot */
+  try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { try { var bad = localStorage.getItem(KEY); if (bad && bad.length > 20) localStorage.setItem(KEY + '.bad', bad); } catch (er) {} }
   var s = lfClean(raw);
   /* A FIRST INSTALL STARTS EMPTY: no one else's program on Today, only the way to make your own. Only a phone with no record at all is fresh; every record that exists already is left as it was. */
   if (!raw) s.fresh = true;
@@ -4512,7 +4540,7 @@ function lfLoadAct() {
     var a = JSON.parse(localStorage.getItem(ACTK));
     if (!a || !Array.isArray(a.x) || !a.s) return null;
     a.x = a.x.filter(function (e) { return e && typeof e.id === 'string' && Array.isArray(e.sets); });
-    a.x.forEach(function (e) { if (e.wu && !Array.isArray(e.wu)) delete e.wu; if (e.ss && !(typeof e.ss === 'string' && /^[a-z0-9]{1,8}$/.test(e.ss))) delete e.ss; });
+    a.x.forEach(function (e) { e.sets = e.sets.filter(function (q) { return q && typeof q === 'object'; }); if (e.wu && !Array.isArray(e.wu)) delete e.wu; if (e.ss && !(typeof e.ss === 'string' && /^[a-z0-9]{1,8}$/.test(e.ss))) delete e.ss; });
     a.cd = lfCleanCd(a.cd);
     return a;
   } catch (e) { return null; }
@@ -5193,9 +5221,16 @@ function lfFzWk(m) { var a = ymd(m), b = ymd(addDays(m, 6)); return (S.fz || [])
 function lfFzDay(k) { return (S.fzd || []).indexOf(k) >= 0; }
 function lfFz(k) { return lfFzWk(monday(parseYmd(k))) || lfFzDay(k); }
 /* what the freeze adds to the week of m: whatever the real workouts left short of the goal, so it never counts a day twice */
-function lfFzIn(m) { return S.goal > 0 && lfFzWk(m) ? Math.max(0, S.goal - wkDays(m)) : 0; }
+/* A WEEK IS JUDGED BY THE GOAL IT HAD. Changing the goal, or adding a split that brings its own, used to re-mark every week there had ever been: a ten-week run, its badges and its medals went the moment you asked more of yourself. Each entry says the weeks before w had goal g; a week with no entry after it has the goal of today. */
+function lfGoalAt(m) { var g = S.goal > 0 ? S.goal : 0; if (!g || !S.gh || !S.gh.length) return g; var k = ymd(m); for (var i = 0; i < S.gh.length; i++) if (k < S.gh[i].w) return S.gh[i].g; return g; }
+function lfGoalSet(n) {
+  var o = S.goal, w = ymd(monday(today())), a = (S.gh || []).slice(), l = a[a.length - 1];
+  if (o > 0 && n > 0 && o !== n) { if (l && l.w === w) { if (l.g === n) a.pop(); } else if (S.wo.some(function (q) { return q.d < w; })) a.push({ w: w, g: o }); }
+  S.goal = n; if (a.length) S.gh = a.slice(-60); else delete S.gh;
+}
+function lfFzIn(m) { var g = lfGoalAt(m); return g > 0 && lfFzWk(m) ? Math.max(0, g - wkDays(m)) : 0; }
 function lfWkCount(m) { return wkDays(m) + lfFzIn(m); }
-function lfWkOk(m) { return S.goal > 0 && lfWkCount(m) >= S.goal; }
+function lfWkOk(m) { var g = lfGoalAt(m); return g > 0 && lfWkCount(m) >= g; }
 
 /* LEVELS. XP IS WORKED OUT FROM THE LOG EVERY TIME and never stored, so anyone already on the app has the level their history earns, and a level can never drift from the record. It rewards the two things that matter. SHOWING UP: a session, each personal best (a few a session, so a heavy day cannot be farmed), and a week that reaches your goal. WINNING: a week finished ahead of your friends. Two boosts amplify the week's XP, and both have a cap: weeks in a row on goal add 10% each up to double, and weeks in a row ahead of your friends add 15% each up to double again, the steepest climb there is, so holding the top of the leaderboard pays most. Two weeks running ahead and the emblem pulses pink. A week that is not kept starts its run again. Level 100 is the top. */
 var LV_MAX = 100, LV_K = 70, LV_P = 1.6, LV_SESS = 100, LV_PR = 30, LV_PRMAX = 3, LV_GOAL = 250, LV_WIN = 500, LV_ST = .1, LV_STMAX = 1, LV_FR = .15, LV_FRMAX = 1, LV_HOT = 2;
@@ -5307,7 +5342,7 @@ function lfLvCheck() {
 function lfStreakNow() {
   if (!(S.goal > 0)) return 0;
   var m = monday(today()), q = lfWkOk(m) ? m : addDays(m, -7), n = 0;
-  for (var g = 0; g < 104 && lfWkOk(q); q = addDays(q, -7), g++) n++;
+  for (var g = 0; g < 1040 && lfWkOk(q); q = addDays(q, -7), g++) n++;
   return n;
 }
 function lfStreakBest() {
@@ -5340,7 +5375,7 @@ function lfProgCard() {
   return pc;
 }
 /* EVERY TAG YOU HAVE EARNED, in full words and one to a row. The caption line shows three, so this is where the fourth is, and where the words are never shortened. */
-var TAG_WHY = { goal: 'You have trained as many days this week as your goal.', streak: 'Weeks in a row that reached your goal.', dstreak: 'Days in a row that you trained.', bestwk: 'More days this week than any week before it.' };
+var TAG_WHY = { goal: 'You have trained as many days this week as your goal.', streak: 'Weeks in a row that reached your goal.', dstreak: 'Days in a row without missing one your split had planned.', bestwk: 'More days this week than any week before it.' };
 function lfTagsSheet(list) {
   var b = el('<div class="lf-tagsheet"></div>');
   list.forEach(function (x, ix) { var r = el('<div class="lf-ts-r"><span class="lf-ts-ic">' + TAG_IC[x[0]] + '</span><div><b></b><span class="lf-ts-w"></span></div></div>'); $('b', r).textContent = x[1]; $('.lf-ts-w', r).textContent = TAG_WHY[x[0]] || ''; r.style.setProperty('--i', ix); b.appendChild(r); });
@@ -5388,7 +5423,7 @@ var LF_FZ_BACK = 3;
 function lfFzCan(k) {
   var m = monday(parseYmd(k)), m0 = monday(today());
   if (!(S.goal > 0) || lfFzWk(m) || m > m0 || m < addDays(m0, -7 * LF_FZ_BACK) || lfFzAvail() < 1) return false;
-  return wkDays(m) < S.goal;
+  return wkDays(m) < lfGoalAt(m);
 }
 /* WHY A DAY CANNOT TAKE A FREEZE, said on the day itself: a day that offers nothing reads as a day that cannot be pressed. '' when it can. */
 function lfFzWhy(k) {
@@ -5397,7 +5432,7 @@ function lfFzWhy(k) {
   if (!(S.goal > 0)) return 'Set a weekly goal to use streak freezes';
   if (lfFzWk(m)) return '';
   if (m > m0 || m < addDays(m0, -7 * LF_FZ_BACK)) return 'Only this week and the 3 weeks before it can be frozen';
-  if (wkDays(m) >= S.goal) return 'This week already meets your goal';
+  if (wkDays(m) >= lfGoalAt(m)) return 'This week already meets your goal';
   return 'No freezes ready';
 }
 /* TAKING ONE BACK: a frozen week this week or last can be unfrozen from any of its days, and the freeze is ready again, because what is ready is worked out from what is stored */
@@ -5502,7 +5537,7 @@ function lfGoalSheet() {
   var b = el('<div><span class="lf-flab">Days a week</span><div class="lf-seg" id="lfGsDays" style="--n:7"></div><p class="lf-lab" id="lfGsN" style="margin:8px 0 0"></p></div>');
   var say = function () { $('#lfGsN', b).textContent = S.goal > 0 ? 'Train ' + S.goal + (S.goal === 1 ? ' day' : ' days') + ' a week to keep the streak.' : 'Pick the days you want to train. Your streak counts the weeks that reach it.'; };
   for (var i = 1; i <= 7; i++) { var g = el('<button type="button"></button>'); g.textContent = i; g.dataset.g = i; g.setAttribute('aria-pressed', i === S.goal ? 'true' : 'false'); g.setAttribute('aria-label', i + ' a week');
-    g.addEventListener('click', function (ev) { S.goal = +ev.currentTarget.dataset.g; lfSave(); lfRender(); $$('#lfGsDays button', b).forEach(function (q) { q.setAttribute('aria-pressed', +q.dataset.g === S.goal ? 'true' : 'false'); }); say(); });
+    g.addEventListener('click', function (ev) { lfGoalSet(+ev.currentTarget.dataset.g); lfSave(); lfRender(); $$('#lfGsDays button', b).forEach(function (q) { q.setAttribute('aria-pressed', +q.dataset.g === S.goal ? 'true' : 'false'); }); say(); });
     $('#lfGsDays', b).appendChild(g); }
   say();
   var foot = [], s;
@@ -5807,7 +5842,7 @@ var LF_STK = [
 function lfXmIn(d) { return /^\d{4}-12-(0[1-9]|1\d|2[0-5])$/.test(d || ''); }
 var lfXmMemo = null;
 function lfXmEarn() {
-  var key = S.wo.length + ':' + (S.wo.length ? S.wo[S.wo.length - 1].s : 0) + ':' + S.goal + ':' + (S.wo.length ? S.wo[0].s : 0);
+  var key = S.wo.length + ':' + (S.wo.length ? S.wo[S.wo.length - 1].s : 0) + ':' + S.goal + ':' + (S.gh || []).length + ':' + (S.wo.length ? S.wo[0].s : 0);
   if (lfXmMemo && lfXmMemo.k === key) return lfXmMemo.v;
   var out = {}, by = {};
   var give = function (id, d) { if (!out[id] || d < out[id]) out[id] = d; };
@@ -5827,7 +5862,7 @@ function lfXmEarn() {
     if (prd.length) give('stocking', prd[0]);
     if (prd.length >= 3) give('snowflake', prd[2]);
     days.forEach(function (d) { var m = ymd(monday(parseYmd(d))); (wk[m] = wk[m] || []).push(d); });
-    Object.keys(wk).forEach(function (m) { if (wk[m].length >= 3) give('gingerbread', wk[m][2]); if (S.goal > 0 && wk[m].length >= S.goal) give('candycane', wk[m][S.goal - 1]); });
+    Object.keys(wk).forEach(function (m) { if (wk[m].length >= 3) give('gingerbread', wk[m][2]); var gq = lfGoalAt(parseYmd(m)); if (gq > 0 && wk[m].length >= gq) give('candycane', wk[m][gq - 1]); });
     for (i = 2; i < days.length; i++) if (Math.round((parseYmd(days[i]) - parseYmd(days[i - 2])) / 864e5) === 2 && Math.round((parseYmd(days[i - 1]) - parseYmd(days[i - 2])) / 864e5) === 1) { give('bell', days[i]); break; }
   });
   lfXmMemo = { k: key, v: out }; return out;
@@ -5917,7 +5952,8 @@ function lfRenderHome() {
   lfFzCheck();
   var mvc = lfMoveCard(); if (mvc) root.appendChild(mvc);
   /* ONE AT A TIME, AND THE CYCLE COMES FIRST: while its set-up card is there the easier week waits, offered or on, and shows once cycle tracking is set up or the card is closed */
-  var cyn = lfCyNote(), cys = cyn && lfRestCard() || lfCySetCard() || lfEzCard();
+  /* A QUESTION ABOUT THE PERIOD IS ASKED ON ITS OWN: due, late or running past your usual, it takes the card until it is answered, and what the card had to say comes back after */
+  var cyq = lfCyHomeQ(), cyn = cyq || lfCyNote(), cys = cyq ? null : cyn && lfRestCard() || lfCySetCard() || lfEzCard();
   /* WITH TRACKING ON THEY ARE ONE LINE, on request: where you are in the cycle, and under it the easier week it is recommending, with the one press for it beside them. A second row of its own above the workout read as a second thing to deal with. What the cycle means for training is a press away, and at the top of the workout */
   if (cyn && cys) { var ezb = $('.lf-ezl', cys), ezw = lfEzOn(); if (cys.dataset.say) $('p', cyn).textContent = cys.dataset.say; else $('p', cyn).textContent = ezw ? 'Easier week' : 'Try an easier week'; if (!cys.dataset.say) ezb.setAttribute('aria-label', ezw ? 'Easier week, ' + $('small', ezb).textContent : 'Need an easier week? See it'); var duo = el('<div class="lf-card lf-duo" id="lfDuo"></div>'); duo.appendChild(cyn); duo.appendChild(cys); root.appendChild(duo); }
   else if (cyn || cys) root.appendChild(cyn || cys);
@@ -5965,7 +6001,7 @@ function lfWeekStreak() {
   var mon = monday(today());
   function n(m) { return wkDays(m); }
   var st = lfWkOk(mon) ? 1 : 0;
-  for (var m = addDays(mon, -7), g = 0; g < 104 && lfWkOk(m); m = addDays(m, -7), g++) st++;
+  for (var m = addDays(mon, -7), g = 0; g < 1040 && lfWkOk(m); m = addDays(m, -7), g++) st++;
   return st;
 }
 function lfTags() {
@@ -6081,7 +6117,9 @@ function lfTodayCard() {
      It says so, counts what you did, and the button offers another. */
   var doneWs = act ? [] : woOn(ymd(today())), last = doneWs[doneWs.length - 1];
   if (last) rt = rtById(last.rt) || null;
-  var title = act ? act.n : last ? last.n : (rt ? rt.n : 'Workout');
+  /* the split has nothing on today: say so, instead of offering an empty workout called Workout */
+  var off = !act && !last && !rt && lfProg().days.length > 0 && lfProgVisible().indexOf(S.prog || 'ul') >= 0;
+  var title = act ? act.n : last ? last.n : (rt ? rt.n : off ? 'Rest day' : 'Workout');
   $('#lfPick', c).textContent = title;
   if (doneWs.length) {
     c.classList.add('is-done');
@@ -6102,7 +6140,7 @@ function lfTodayCard() {
   $('#lfPick', c).setAttribute('aria-label', 'Today: ' + title + (last ? '. Open the workout' : '. Choose a routine'));
   if (last && !rt) $('.lf-sub', c).textContent = lfNoSets(last) ? (last.ac ? 'Class' : 'Cardio') + ' \u00b7 logged' : last.x.slice(0, 3).map(function (e) { return e.n; }).join(', ');
   else $('.lf-sub', c).textContent = rt && !act ? (rt.sp || rt.ex.map(function (id) { return exName(id); }).slice(0, 3).join(', ') || 'No exercises yet')
-    : act ? 'In progress' : 'An empty workout — add exercises as you go';
+    : act ? 'In progress' : off ? 'Nothing planned today' : 'An empty workout — add exercises as you go';
   var n = act ? act.x.length : (rt ? rt.ex.length : 0);
   var chips = $('.lf-chips', c);
   if (doneWs.length) {
@@ -6114,15 +6152,16 @@ function lfTodayCard() {
       chips.appendChild(el('<span class="lf-chip">' + IC.stack + '<span>' + dSets + (dSets === 1 ? ' set' : ' sets') + '</span></span>'));
       chips.appendChild(el('<span class="lf-chip">' + IC.weight + '<span>' + fmtBig(toDisp(dVol)) + ' ' + S.unit + '</span></span>'));
     }
-  } else {
+  } else if (off) chips.hidden = true;
+  else {
     var mins = lfEstMin(rt, n);
     chips.appendChild(el('<span class="lf-chip">' + IC.clock + '<span>' + (act ? fmtDur(Date.now() - act.s) : '~' + mins + ' min') + '</span></span>'));
     chips.appendChild(el('<span class="lf-chip">' + IC.dumb + '<span>' + n + ' exercise' + (n === 1 ? '' : 's') + '</span></span>'));
   }
   var go = $('#lfGo', c);
-  $('span:last-child', go).textContent = act ? 'Resume Workout' : 'Start Workout';
+  $('span:last-child', go).textContent = act ? 'Resume Workout' : off ? 'Train anyway' : 'Start Workout';
   if (doneWs.length) go.remove();
-  go.addEventListener('click', function () { if (act) lfOpenSession(); else lfStart(rt); });
+  go.addEventListener('click', function () { if (act) lfOpenSession(); else if (off) lfRoutinePicker(); else lfStart(rt); });
   /* DONE, the name opens what you did; the plan is chosen from "Start another". */
   $('#lfPick', c).addEventListener('click', function () { if (act) lfOpenSession(); else if (last) lfSummary(last, lfWoPrs(last), true); else lfRoutinePicker(); });
   /* Cardio goes in at the end of the session; a finished one can still
@@ -6491,7 +6530,7 @@ function lfWeekDone() {
    throws fireworks. Tap anywhere, or it goes by itself. */
 function lfGoalRun() {
   var m = monday(today()), n = 0;
-  for (var i = 0; i < 104; i++) { var a = addDays(m, -7 * i); if (lfWkOk(a)) n++; else break; }
+  for (var i = 0; i < 1040; i++) { var a = addDays(m, -7 * i); if (lfWkOk(a)) n++; else break; }
   return n;
 }
 function lfGoalHit() {
@@ -6560,7 +6599,7 @@ function lfWeekCard(inSheet) {
   $('.lf-big', c).innerHTML = tot + '<small>reps</small>';
   /* AGAINST THE LAST TIME YOU DID THAT WORKOUT, not against last week: a week is a different number of sessions each time, and Pull against Legs says nothing. */
   var lw = woSorted().filter(function (w) { return w.d <= t; }).pop(), pw = lw && woSorted().filter(function (w) { return w.d < lw.d && w.n === lw.n; }).pop();
-  if (pw && woReps(pw) > 0 && woReps(lw) > 0 && (woReps(lw) - woReps(pw)) / woReps(pw) * 100 <= LF_DELTA_MAX) { var p = Math.round((woReps(lw) - woReps(pw)) / woReps(pw) * 100); $('.lf-pct', c).textContent = (p > 0 ? '+' : '') + p + '%'; if (inSheet) { var sm = el('<small></small>'); sm.textContent = 'vs last ' + lw.n; $('.lf-pct', c).appendChild(sm); } $('.lf-pct', c).dataset.vs = lw.n; $('.lf-pct', c).setAttribute('aria-label', (p >= 0 ? '+' : '') + p + '% against the last ' + lw.n); if (p < 0) $('.lf-pct', c).style.color = 'var(--dim)'; }
+  if (tot > 0 && pw && woReps(pw) > 0 && woReps(lw) > 0 && (woReps(lw) - woReps(pw)) / woReps(pw) * 100 <= LF_DELTA_MAX) { var p = Math.round((woReps(lw) - woReps(pw)) / woReps(pw) * 100); $('.lf-pct', c).textContent = (p > 0 ? '+' : '') + p + '%'; if (inSheet) { var sm = el('<small></small>'); sm.textContent = 'vs last ' + lw.n; $('.lf-pct', c).appendChild(sm); } $('.lf-pct', c).dataset.vs = lw.n; $('.lf-pct', c).setAttribute('aria-label', (p >= 0 ? '+' : '') + p + '% against the last ' + lw.n); if (p < 0) $('.lf-pct', c).style.color = 'var(--dim)'; }
   var max = Math.max.apply(null, reps.map(function (x) { return x.r; }).concat([1]));
   var bars = $('.lf-bars', c);
   reps.forEach(function (x, i) {
@@ -8153,7 +8192,8 @@ function lfNextTime(w) {
   return rows.sort(function (a, c) { return a.rank - c.rank; }).slice(0, 6);
 }
 function lfSummary(w, prs, review) {
-  var ns = lfNoSets(w), vol = ns ? lfOnlyMin(w) : toDisp(woVol(w));
+  /* a session with no weight in it is measured in reps, here as on the video: 0 kg moved is not what you did */
+  var ns = lfNoSets(w), bwo = !ns && !(woVol(w) > 0), met = bwo ? woReps : woVol, vol = ns ? lfOnlyMin(w) : bwo ? woReps(w) : toDisp(woVol(w));
   var skNew = review ? [] : lfXmFresh; lfXmFresh = [];
   if (!review) lfXmSnow();
   var b = el('<div class="lf-fin" id="lfFin"><div class="lf-fin-ok" role="img" aria-label="Workout logged">' + IC.check + '</div><h3></h3><p class="lf-fin-d"></p>'
@@ -8161,17 +8201,17 @@ function lfSummary(w, prs, review) {
   $('h3', b).textContent = w.n;
   if (review) { b.classList.add('is-rev'); $('h3', b).remove(); }
   $('.lf-fin-d', b).textContent = fmtDay(w.d) + (w.s > 1e11 ? ' · ' + fmtAt(new Date(w.s)) : '') + (w.cd && !ns ? ' · + ' + lfCdTxt(w.cd) : '');
-  $('.lf-fin-vol small', b).textContent = ns ? 'min' : review ? S.unit + ' moved' : S.unit;
+  $('.lf-fin-vol small', b).textContent = ns ? 'min' : bwo ? 'reps' : review ? S.unit + ' moved' : S.unit;
   /* against the last time you did this session, or the last workout at all */
-  var prev = S.wo.filter(function (q) { return q !== w && q.d <= w.d && (w.rt ? q.rt === w.rt : q.n === w.n); }).sort(function (a, c) { return a.s - c.s; }).pop();
+  var prev = S.wo.filter(function (q) { return q !== w && lfNoSets(q) === ns && (q.d < w.d || q.d === w.d && q.s <= w.s) && (w.rt ? q.rt === w.rt : q.n === w.n); }).sort(function (a, c) { return a.d < c.d ? -1 : a.d > c.d ? 1 : a.s - c.s; }).pop();
   var u = $('.lf-fin-u', b);
-  if (prev && woVol(prev) > 0 && (woVol(w) - woVol(prev)) / woVol(prev) * 100 <= LF_DELTA_MAX) {
-    var pc = Math.round((woVol(w) - woVol(prev)) / woVol(prev) * 100);
+  if (prev && !ns && (bwo ? !(woVol(prev) > 0) : true) && met(prev) > 0 && (met(w) - met(prev)) / met(prev) * 100 <= LF_DELTA_MAX) {
+    var pc = Math.round((met(w) - met(prev)) / met(prev) * 100);
     u.textContent = (pc >= 0 ? '+' + pc + '%' : pc + '%') + ' on last time';
     u.classList.toggle('is-up', pc > 0);
-  } else u.textContent = prev && (ns || woVol(prev) > 0) ? '' : 'The first ' + w.n + ' on record';
+  } else u.textContent = S.wo.some(function (q) { return q !== w && q.d <= w.d && (w.rt ? q.rt === w.rt : q.n === w.n); }) ? '' : 'The first ' + w.n + ' on record';
   if (!ns && lfEzDay(w.d)) { u.textContent = 'Easier week, as planned'; u.classList.remove('is-up'); }
-  if (!ns) b.appendChild(lfSum([[fmtDur(w.e - w.s), 'time'], [woSets(w), 'sets'], [fmtBig(woReps(w)), 'reps']]));
+  if (!ns) b.appendChild(lfSum([w.s > 1e11 && w.e > w.s ? [fmtDur(Math.max(60000, w.e - w.s)), 'time'] : null, [woSets(w), 'sets'], [fmtBig(woReps(w)), 'reps']].filter(Boolean)));
   var cfl = lfFeel(w, function () { var was = $('#lfFinNext', b), now = nextList(); if (was && now) b.replaceChild(now, was); }); if (cfl) b.appendChild(cfl);
   if (prs.length) {
     var pl = el('<div class="lf-fin-l" id="lfFinPr"><div class="lf-cap">New records</div><div class="lf-tags"></div></div>');
@@ -8267,8 +8307,9 @@ function lfIconTint(col, sz) {
 }
 var LF_ICON = null;
 function lfIcon() {
-  if (!LF_ICON) { LF_ICON = new Image(); LF_ICON.src = 'icon-192.png'; }
-  return LF_ICON.complete && LF_ICON.naturalWidth ? LF_ICON : null;
+  /* one that failed is asked for again the next time it is wanted */
+  if (!LF_ICON) { LF_ICON = new Image(); LF_ICON.onerror = function () { LF_ICON = null; }; LF_ICON.src = 'icon-192.png'; }
+  return LF_ICON && LF_ICON.complete && LF_ICON.naturalWidth ? LF_ICON : null;
 }
 lfIcon();
 /* ═══════════ THE SHARE LOOK ═══════════
@@ -8502,8 +8543,8 @@ function lfCardWorkout(w, prs) {
   if (!lfNoSets(w)) { if (lfEzDay(w.d)) up = ['Easier week, as planned', 0]; else if (pc !== null && pc <= LF_DELTA_MAX) up = [(pc >= 0 ? '+' : '') + pc + '% on last time', pc > 0 ? 1 : 0]; else if (!was) up = ['First time', 0]; }
   /* THE WEEK AS IT STOOD THAT DAY, and the weeks in a row up to it, so a workout shared later says what was true then */
   var mo = monday(parseYmd(w.d)), k0 = ymd(mo), dd = {}, wk, st = 0, foot; S.wo.forEach(function (q) { if (q.d >= k0 && q.d <= w.d) dd[q.d] = 1; }); wk = Object.keys(dd).length;
-  foot = [S.goal > 0 && wk <= S.goal ? [wk + ' of ' + S.goal, 'workouts this week'] : [String(wk), wk === 1 ? 'workout this week' : 'workouts this week']];
-  if (S.goal > 0) { if (wk >= S.goal || lfFzWk(mo)) st++; for (var pm = addDays(mo, -7), gd = 0; gd < 520 && lfWkOk(pm); pm = addDays(pm, -7), gd++) st++; if (st > 1) foot.push([st + ' weeks', 'in a row']); }
+  var gf = lfGoalAt(mo); foot = [gf > 0 && wk <= gf ? [wk + ' of ' + gf, 'workouts this week'] : [String(wk), wk === 1 ? 'workout this week' : 'workouts this week']];
+  if (S.goal > 0) { if (wk >= gf || lfFzWk(mo)) st++; for (var pm = addDays(mo, -7), gd = 0; gd < 520 && lfWkOk(pm); pm = addDays(pm, -7), gd++) st++; if (st > 1) foot.push([st + ' weeks', 'in a row']); }
   var bgs = []; lfBadges().concat(lfMedals()).forEach(function (q) { if (q.d === w.d && bgs.indexOf(q.b.n) < 0) bgs.push(q.b.n); });
   var kind = lfNoSets(w) ? [w.ac && ACTS_N[w.ac.k] ? ACTS_N[w.ac.k] + (w.cd ? ', ' + w.ac.m + ' min' : '') : '', w.cd ? CARDIO_N[w.cd.k] + (w.ac ? ', ' + w.cd.m + ' min' : '') : ''].filter(function (q) { return q && q !== w.n; }) : [];
   return { day: fmtDay(w.d) + (w.s > 1e11 ? ', ' + fmtAt(new Date(w.s)) : ''), rings: rings, ex: ex, title: w.n, recs: recs, mus: mus, up: up, foot: foot, badges: bgs, kind: kind,
@@ -8529,7 +8570,7 @@ function lfShareCardSheet(sp, name, host) {
   var holder = $('.lf-card-st', b); holder.appendChild(cv);
   /* THE STORY PLAYS ONCE, ON THE CANVAS YOU ARE LOOKING AT, AND THAT SAME CANVAS IS RECORDED. It starts blank, builds up, and stops on the finished card: nothing is swapped in afterwards, so there is no second showing and no reset. (It was drawn off screen while the finished card sat in view, which put the whole sheet up first and then wiped it to play it.) */
   dr(0, cv);
-  var foot = [], blob = null, mime = lfCardMime(), ext = /mp4/.test(mime) ? 'mp4' : 'webm', url = '', rec = null, raf = 0, dead = false;
+  var foot = [], blob = null, mime = lfCardMime(), ext = /mp4/.test(mime) ? 'mp4' : 'webm', url = '', rec = null, raf = 0, dead = false, seen = 0, broke = false;
   var mk = function (id, txt, cls) { var q = el('<button type="button" class="lf-btn ' + (cls || '') + '" id="' + id + '" disabled></button>'); q.textContent = txt; return q; };
   /* ONE button, Share video: the phone's own share sheet has Save Video, Instagram, Facebook and TikTok in it, so none of them needs a button of its own */
   var gen = mk('lfCardShare', 'Share video', 'is-log is-prep');
@@ -8564,7 +8605,7 @@ function lfShareCardSheet(sp, name, host) {
   var begin = function () {
     if (dead) return; var my = ++take, chunks = [], mr = null, t0 = 0, live = function () { return !dead && my === take; };
     cancelAnimationFrame(raf); try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {}
-    if (url) { URL.revokeObjectURL(url); url = ''; } blob = null; rec = null;
+    if (url) { URL.revokeObjectURL(url); url = ''; } blob = null; rec = null; seen = 0; broke = false;
     foot.forEach(function (q) { q.disabled = true; }); bar.style.width = '0%'; gen.appendChild(bar); gen.classList.add('is-prep'); gen.setAttribute('aria-busy', 'true');
     dr(0, cv);
     var finish = function () {
@@ -8575,7 +8616,7 @@ function lfShareCardSheet(sp, name, host) {
     };
     var frame = function (now) {
       if (!live()) return; if (!t0) t0 = now;
-      var el0 = now - t0; dr(Math.min(1, el0 / DUR), cv);
+      var el0 = now - t0; seen = el0; dr(Math.min(1, el0 / DUR), cv);
       bar.style.width = Math.min(100, el0 / (DUR + HOLD) * 100) + '%';
       if (el0 < DUR + HOLD) raf = requestAnimationFrame(frame); else if (mr.state !== 'inactive') mr.stop();
     };
@@ -8586,8 +8627,10 @@ function lfShareCardSheet(sp, name, host) {
       mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
       mr.onstop = finish; mr.start(250); raf = requestAnimationFrame(frame);
       /* a recorder that never stops leaves the button dim for ever: ask again, use what it has, or say so */
-      setTimeout(function () {
+      setTimeout(function late() {
         if (blob || !live()) return;
+        /* the phone was put away and nothing was drawn: what there is stops half way, so it waits, and is made again when you come back */
+        if (seen < DUR) { setTimeout(late, 1500); return; }
         try { if (mr.state !== 'inactive') mr.stop(); } catch (e) {}
         setTimeout(function () { if (blob || !live()) return; if (chunks.length) finish(); else { bar.remove(); lfToast('The video did not finish. Close this and try again'); } }, 1500);
       }, DUR + HOLD + 2500);
@@ -8600,7 +8643,9 @@ function lfShareCardSheet(sp, name, host) {
     if (document.fonts && document.fonts.load) Promise.race([Promise.all([document.fonts.load('800 40px Inter'), document.fonts.load('300 40px Inter'), document.fonts.load('500 30px Inter')]), new Promise(function (res) { setTimeout(res, 1000); })]).then(first, first);
     else first();
   } catch (e) { first(); }
-  var stop = function () { dead = true; cancelAnimationFrame(raf); try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {} if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 4000); };
+  var vis = function () { if (dead || blob || !rec) return; if (document.hidden) broke = true; else if (broke) begin(); };
+  document.addEventListener('visibilitychange', vis);
+  var stop = function () { document.removeEventListener('visibilitychange', vis); dead = true; cancelAnimationFrame(raf); try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {} if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 4000); };
   var why = function () { if (!blob && !dead && rec) lfToast('Making your video. A few more seconds'); }, mark = function () { window.lfCards = (window.lfCards || 0) + 1; window.lfCardLast = { w: cv.width, h: cv.height, mime: mime, lines: sp.lines || [], ms: DUR + HOLD }; };
   if (host) { host.body.appendChild(b); foot.forEach(function (q) { host.foot.appendChild(q); }); host.foot.onclick = why; mark(); return stop; }
   var sh = lfSheet({ title: 'Share', body: b, foot: foot, onClose: stop });
@@ -8623,13 +8668,20 @@ var LF_TK = ['Chrome', 'Corners', 'Glass', 'Lock screen', 'Notification', 'Alarm
 /* the faces, and where a line of each sits in its own height */
 var LF_TKF = { i: ['Inter', .864], m: ['LfMono', .875], h: ['LfHand', .83], w: ['LfWide', .776], c: ['LfCond', .9], s: ['LfSlant', .864] }, lfTkM = null, lfTkK = 1;
 function lfTkFont(c, o, s) { c.font = (o.w || 500) + ' ' + s + 'px ' + LF_TKF[o.f || 'i'][0] + ', -apple-system, sans-serif'; }
-function lfTkWide(t, o, s) { if (!lfTkM) lfTkM = document.createElement('canvas').getContext('2d'); lfTkFont(lfTkM, o, s); return lfTkM.measureText(t).width + (o.ls || 0) * s * Math.max(0, Array.from(t).length - 1); }
+/* A LETTER IS WHAT A READER SEES AS ONE: an emoji with a skin tone, a flag and a family are several characters and one picture, and drawn apart they come out as pieces. A script that joins its letters or runs the other way is never drawn a letter at a time at all */
+var LF_TKJ = /[\u0590-\u08ff\u0900-\u0dff\ufb1d-\ufdff\ufe70-\ufefc]/, lfTkSeg = null;
+function lfTkCh(t) {
+  if (lfTkSeg === null) { try { lfTkSeg = new Intl.Segmenter(undefined, { granularity: 'grapheme' }); } catch (e) { lfTkSeg = false; } }
+  if (lfTkSeg) return Array.from(lfTkSeg.segment(t), function (q) { return q.segment; });
+  var out = [], flag = 0; Array.from(t).forEach(function (c) { var p = c.codePointAt(0), l = out.length - 1, ri = p >= 0x1f1e6 && p <= 0x1f1ff; if (l >= 0 && (p === 0x200d || p === 0xfe0f || p >= 0x1f3fb && p <= 0x1f3ff || p >= 0x300 && p <= 0x36f || /\u200d$/.test(out[l]) || ri && flag % 2)) out[l] += c; else out.push(c); flag = ri ? flag + 1 : 0; }); return out;
+}
+function lfTkWide(t, o, s) { if (!lfTkM) lfTkM = document.createElement('canvas').getContext('2d'); lfTkFont(lfTkM, o, s); return lfTkM.measureText(t).width + (LF_TKJ.test(t) ? 0 : (o.ls || 0) * s * Math.max(0, lfTkCh(t).length - 1)); }
 /* tight tracking one letter at a time, because an iPhone's canvas has no letter spacing; the kerning is kept by measuring each letter in its place */
 function lfTkRun(c, t, x, y, o, s, line) {
   var put = line ? 'strokeText' : 'fillText';
   lfTkFont(c, o, s); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-  if (!o.ls) { c[put](t, x, y); return; }
-  var a = Array.from(t), p = ''; a.forEach(function (ch, i) { p += ch; c[put](ch, x + c.measureText(p).width - c.measureText(ch).width + i * o.ls * s, y); });
+  if (!o.ls || LF_TKJ.test(t)) { c[put](t, x, y); return; }
+  var a = lfTkCh(t), p = ''; a.forEach(function (ch, i) { p += ch; c[put](ch, x + c.measureText(p).width - c.measureText(ch).width + i * o.ls * s, y); });
 }
 function lfTkShade(c, q) { c.shadowColor = q ? q[2] : 'rgba(0,0,0,0)'; c.shadowOffsetX = 0; c.shadowOffsetY = q ? q[0] * lfTkK : 0; c.shadowBlur = q ? q[1] * lfTkK : 0; }
 function lfTkRr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -8638,16 +8690,18 @@ function lfTkT(t, o) {
   t = String(t); var s = o.s, m = o.max || 0, w = lfTkWide(t, o, s), L = [t], lh = o.lh || 1, n;
   if (m && w > m) {
     /* a workout's name far too long for one line goes on to two, split where the two come out nearest the same */
-    var ws = t.split(' ');
+    /* a slash or a hyphen is somewhere a name can turn, as well as a space */
+    var ws = []; t.split(' ').forEach(function (q, k) { q.replace(/([\/\-])(?=[^\/\-])/g, '$1\n').split('\n').forEach(function (z, i) { ws.push((k && !i ? ' ' : '') + z); }); });
+    var glue = function (a) { return a.join('').trim(); };
     if (o.two && w > m * (s > 60 ? 1.9 : 1.42) && ws.length > 1) {
       s *= s > 60 ? .64 : .86; lh = Math.max(1.04, Math.min(lh, 1.18)); var best = Infinity;
-      for (n = 1; n < ws.length; n++) { var hv = [ws.slice(0, n).join(' '), ws.slice(n).join(' ')], bw = Math.max(lfTkWide(hv[0], o, s), lfTkWide(hv[1], o, s)); if (bw < best) { best = bw; L = hv; } }
+      for (n = 1; n < ws.length; n++) { var hv = [glue(ws.slice(0, n)), glue(ws.slice(n))], bw = Math.max(lfTkWide(hv[0], o, s), lfTkWide(hv[1], o, s)); if (bw < best) { best = bw; L = hv; } }
     } else if (o.wrap && w > m * 1.42 && t.indexOf(' ') > 0) {
       s *= .86; lh = 1.18; var fill = function (mx) { var r = [], q = ''; t.split(' ').forEach(function (k) { var z = q ? q + ' ' + k : k; if (q && lfTkWide(z, o, s) > mx) { r.push(q); q = k; } else q = z; }); r.push(q); return r; };
       L = fill(m); n = L.length; for (var g = m; g > m * .5; g -= 8) { var z = fill(g); if (z.length > n) break; L = z; }
     }
     w = Math.max.apply(null, L.map(function (q) { return lfTkWide(q, o, s); }));
-    if (w > m) { s = Math.max(o.s * .4, s * m / w * .995); if (lfTkWide(L[0], o, s) > m && L.length === 1 && !o.wrap) { while (t.length > 1 && lfTkWide(t + '\u2026', o, s) > m) t = t.slice(0, -1).replace(/\s+$/, ''); L = [t + '\u2026']; } w = Math.max.apply(null, L.map(function (q) { return lfTkWide(q, o, s); })); }
+    if (w > m) { s = Math.max(o.s * .19, s * m / w * .995); L = L.map(function (q) { if (lfTkWide(q, o, s) <= m) return q; var a = lfTkCh(q); while (a.length > 1 && lfTkWide(a.join('') + '\u2026', o, s) > m) a.pop(); return a.join('').replace(/\s+$/, '') + '\u2026'; }); w = Math.max.apply(null, L.map(function (q) { return lfTkWide(q, o, s); })); }
   }
   var H = s * lh, b = LF_TKF[o.f || 'i'][1];
   return { w: w, h: H * L.length, s: s, d: function (c, x, y) {
@@ -8660,7 +8714,7 @@ function lfTkT(t, o) {
     L.forEach(function (q, i) {
       var qw = lfTkWide(q, o, s), qx = x + (o.a === 'c' ? (w - qw) / 2 : o.a === 'r' ? w - qw : 0), by = y + H * i + H / 2 + (b - .5) * s;
       if (o.under) { c.fillStyle = o.under[1]; lfTkShade(c, o.under[2]); lfTkRun(c, q, qx, by + o.under[0], o, s); }
-      c.fillStyle = typeof o.c === 'function' ? o.c(c, y, H) : o.c || '#ffffff';
+      c.fillStyle = typeof o.c === 'function' ? o.c(c, y + H * i, H) : o.c || '#ffffff';
       /* the shadow first and the letters over it, or each letter's shadow lands on the one before */
       if (o.sh) { lfTkShade(c, o.sh); lfTkRun(c, q, qx, by, o, s); }
       lfTkShade(c); lfTkRun(c, q, qx, by, o, s);
@@ -8705,13 +8759,13 @@ function lfTkGrad(st) { return function (c, y, h) { var g = c.createLinearGradie
 /* WHAT A STICKER SAYS, read off the same card the video is made from */
 function lfTkData(w, card) {
   var t = parseYmd(w.d), min = lfNoSets(w) ? lfOnlyMin(w) : w.s > 1e11 && w.e > w.s ? Math.max(1, Math.round((w.e - w.s) / 60000)) : 0;
-  return { n: w.n, m: min, s: lfNoSets(w) ? 0 : woSets(w), wd: DOW[(t.getDay() + 6) % 7], dd: t.getDate(), mon: MON[t.getMonth()].slice(0, 3), pr: card.recs.map(function (q) { return [q.n, q.t.split(' × ')[0]]; }) };
+  return { n: w.n, m: min, s: lfNoSets(w) ? 0 : woSets(w), wd: DOW[(t.getDay() + 6) % 7], dd: t.getDate(), mon: MON[t.getMonth()].slice(0, 3), at: w.s > 1e11 && w.e > w.s ? fmtAt(new Date(w.s)) : '', pr: card.recs.map(function (q) { return [q.n, q.t.split(' × ')[0]]; }) };
 }
 /* a workout with no minutes on it (typed in afterwards) has nothing for the two that are a clock, and cardio on its own has no sets to count */
 function lfTkNames(d) { return LF_TK.filter(function (n) { return (d.m > 0 || (n !== 'Lock screen' && n !== 'Alarm')) && (d.s > 0 || n !== 'Combo'); }); }
 function lfTk(name, d, P) {
-  var T = d.m > 0 ? d.m + ' min' : '', ST = d.s > 0 ? d.s + (d.s === 1 ? ' set' : ' sets') : '', D = d.wd + ' ' + d.dd + ' ' + d.mon, N = d.n, U = N.toUpperCase(), p = d.pr, has = p.length > 0, one = p.length === 1;
-  var PR = one ? p[0][0] + ' ' + p[0][1] : p.length + ' new PRs', lab = one ? 'PR' : 'PRs', val = one ? PR : String(p.length), all = [T, ST, D].filter(Boolean), A = P.tone, sh = [3, 14, 'rgba(0,0,0,.6)'], bx = [14, 30, 'rgba(0,0,0,.5)'];
+  var T = d.m > 0 ? d.m + ' min' : '', ST = d.s > 0 ? d.s + (d.s === 1 ? ' set' : ' sets') : '', D = d.wd + ' ' + d.dd + ' ' + d.mon, C = d.at || '', DT = D + (C ? ', ' + C : ''), N = d.n, U = N.toUpperCase(), p = d.pr, has = p.length > 0, one = p.length === 1;
+  var PR = one ? p[0][0] + ' ' + p[0][1] : p.length + ' new PRs', lab = one ? 'PR' : 'PRs', val = one ? PR : String(p.length), all = [T, ST, DT].filter(Boolean), A = P.tone, sh = [3, 14, 'rgba(0,0,0,.6)'], bx = [14, 30, 'rgba(0,0,0,.5)'];
   var hot = A, n = 0, lb = lfLum(lfRgb('#1b1b1f')); while ((lfLum(lfRgb(hot)) + .05) / (lb + .05) < 5 && n++ < 30) hot = lfShMix(hot, '#ffffff', .92);
   var tx = function (t, s, w, o) { o = o || {}; o.s = s; o.w = w; return lfTkT(t, o); }, row = function (s, w, gap, o) { return lfTkRow(all.map(function (q) { var z = {}; for (var k in o) z[k] = o[k]; return tx(q, s, w, z); }), { gap: gap }); };
   var pr = function (lead, s, w, max, o) { o = o || {}; o.max = max; o.wrap = one; return tx((one ? lead : '') + PR, s, w, o); }, wash = 'rgba(255,255,255,.22)';
@@ -8726,7 +8780,7 @@ function lfTk(name, d, P) {
     H = Math.max(H, mid.h + 196);
     return { w: 560, h: H, d: function (c, x, y) {
       lfTkSvg(560, H, 'M6 76V6H76M484 6H554V76M554 ' + (H - 76) + 'V' + (H - 6) + 'H484M76 ' + (H - 6) + 'H6V' + (H - 76), { s: '#ffffff', lw: 7, sh: [2, 8, 'rgba(0,0,0,.4)'] }).d(c, x, y); mid.d(c, x + (560 - mid.w) / 2, y + (H - mid.h) / 2);
-      tx(D, 34, 600, F).d(c, x + 36, y + 36); var mk = lfTkMark(30, '#ffffff', sh); mk.d(c, x + 524 - mk.w, y + 38); if (T) tx(T, 34, 600, { sh: sh }).d(c, x + 36, y + H - 70); if (ST) { var q = tx(ST, 34, 600, { sh: sh }); q.d(c, x + 524 - q.w, y + H - 70); }
+      tx(DT, 34, 600, { sh: sh, max: 410 }).d(c, x + 36, y + 36); var mk = lfTkMark(30, '#ffffff', sh); mk.d(c, x + 524 - mk.w, y + 38); if (T) tx(T, 34, 600, { sh: sh }).d(c, x + 36, y + H - 70); if (ST) { var q = tx(ST, 34, 600, { sh: sh }); q.d(c, x + 524 - q.w, y + H - 70); }
     } };
   }
   if (name === 'Glass') {
@@ -8737,25 +8791,25 @@ function lfTk(name, d, P) {
   }
   if (name === 'Lock screen') {
     var lk = lfTkRow([tx(String(d.m), 200, 600, { ls: -.06, lh: 1.05, sh: sh }), lfTkCol([tx('min', 88, 600, { ls: -.03, sh: sh }), 32])], { gap: 12, foot: 1 });
-    return lfTkCol([lfTkMark(34, '#ffffff', sh), 20, tx(D, 41, 600, { sh: sh }), lk, 6, tx(N + (ST ? ', ' + ST : ''), 41, 600, { max: 560, two: 1, a: 'c', sh: sh })].concat(has ? [26, lfTkBox(pr('PR: ', 35, 700, 480, { ls: -.02, a: 'c' }), { p: [20, 32, 20, 32], r: 44, bg: wash })] : []), 'c');
+    return lfTkCol([lfTkMark(34, '#ffffff', sh), 20, tx(DT, 41, 600, { sh: sh }), lk, 6, tx((LF_TKJ.test(N) ? '\u2068' + N + '\u2069' : N) + (ST ? ', ' + ST : ''), 41, 600, { max: 560, two: 1, a: 'c', sh: sh })].concat(has ? [26, lfTkBox(pr('PR: ', 35, 700, 480, { ls: -.02, a: 'c' }), { p: [20, 32, 20, 32], r: 44, bg: wash })] : []), 'c');
   }
   if (name === 'Notification') {
     var bar = lfTkMark(33.6, P.on), ic = lfTkBox(bar, { w: 84, h: 84, r: 20, bg: A, a: 'c', v: 1 });
     var nd = tx(D, 25, 500, { c: 'rgba(255,255,255,.6)' });
-    return lfTkBox(lfTkRow([ic, lfTkCol([lfTkRow([tx(N, 31, 700, { lh: 1.3, two: 1, max: 432 - nd.w - 14 }), nd], { w: 432 }), tx(ST && T ? ST + ' done in ' + T : (ST || T) + ' done', 31, 500, { lh: 1.3 })].concat(has ? [pr('New PR: ', 31, 700, 430, { lh: 1.3, c: hot })] : []))], { gap: 22 }), { p: [24, 26, 24, 26], r: 34, bg: '#1b1b1f', sh: bx });
+    return lfTkBox(lfTkRow([ic, lfTkCol([lfTkRow([tx(N, 31, 700, { lh: 1.3, two: 1, max: 432 - nd.w - 14 }), nd], { w: 432 }), tx((ST && T ? ST + (C ? ' in ' : ' done in ') + T : (ST || T) + (C ? '' : ' done')) + (C ? ', from ' + C : ''), 31, 500, { lh: 1.3, max: 432 })].concat(has ? [pr('New PR: ', 31, 700, 430, { lh: 1.3, c: hot })] : []))], { gap: 22 }), { p: [24, 26, 24, 26], r: 34, bg: '#1b1b1f', sh: bx });
   }
   if (name === 'Alarm') {
     var pill = function (t, bg, col) { return lfTkBox(tx(t, 33, 700, { c: col }), { p: [26, 38, 26, 38], r: 60, bg: bg }); }, pls = lfTkRow([ST ? pill(ST, '#ff9f0a', '#111111') : null, pill(D, wash, '#ffffff')], { gap: 16 }), big = tx(d.m + ':00', 190, 200, { ls: -.05, sh: sh });
-    return lfTkCol([lfTkMark(34, '#ffffff', sh), 6, big, tx(N, 38, 500, { lh: 1.4, max: 560, two: 1, a: 'c', sh: sh }), 22, pls].concat(has ? [16, lfTkBox(pr('PR: ', 33, 700, 420, { ls: -.01, a: 'c' }), { w: Math.max(pls.w, big.w), a: 'c', p: [25, 30, 25, 30], r: 60, bg: wash })] : []), 'c');
+    return lfTkCol([lfTkMark(34, '#ffffff', sh), 6, big, tx(N + (C ? ', ' + C : ''), 38, 500, { lh: 1.4, max: 560, two: 1, a: 'c', sh: sh }), 22, pls].concat(has ? [16, lfTkBox(pr('PR: ', 33, 700, 420, { ls: -.01, a: 'c' }), { w: Math.max(pls.w, big.w), a: 'c', p: [25, 30, 25, 30], r: 60, bg: wash })] : []), 'c');
   }
-  if (name === 'Tear-off day') return lfTkBox(lfTkCol([lfTkBox(lfTkRow([tx(d.wd + ', ' + d.mon, 38, 700), lfTkMark(27, '#ffffff')], { w: 304 }), { w: 360, a: 'c', p: [22, 0, 22, 0], bg: '#ff453a' }), tx(String(d.dd), 190, 800, { lh: 1.05, ls: -.07, c: '#111111' }), tx(N, 44, 700, { ls: -.03, max: 310, two: 1, a: 'c', c: '#111111' }), 14, tx([T, ST].filter(Boolean).join(', '), 30, 500, { c: '#666666' }), has ? 24 : 30].concat(has ? [lfTkBox(pr('PR: ', 30, 700, 320, { ls: -.02, a: 'c' }), { w: 360, a: 'c', p: [22, 16, 22, 16], bg: '#111111' })] : []), 'c'), { r: 34, bg: '#ffffff', clip: 1, sh: bx });
+  if (name === 'Tear-off day') return lfTkBox(lfTkCol([lfTkBox(lfTkRow([tx(d.wd + ', ' + d.mon, 38, 700), lfTkMark(27, '#ffffff')], { w: 304 }), { w: 360, a: 'c', p: [22, 0, 22, 0], bg: '#ff453a' }), tx(String(d.dd), 190, 800, { lh: 1.05, ls: -.07, c: '#111111' }), tx(N, 44, 700, { ls: -.03, max: 310, two: 1, a: 'c', c: '#111111' }), 14, tx([C, T, ST].filter(Boolean).join(', '), 30, 500, { max: 324, c: '#666666' }), has ? 24 : 30].concat(has ? [lfTkBox(pr('PR: ', 30, 700, 320, { ls: -.02, a: 'c' }), { w: 360, a: 'c', p: [22, 16, 22, 16], bg: '#111111' })] : []), 'c'), { r: 34, bg: '#ffffff', clip: 1, sh: bx });
   if (name === 'Checklist') return lfTkBox(lfTkCol([lfTkRow([tx(N, 56, 800, { ls: -.05, max: 324, two: 1, c: '#111111' }), lfTkMark(32, '#111111')], { w: 412 })].concat(all.map(function (t) { return [t]; }).concat(has ? [[(one ? 'PR: ' : '') + PR, 1]] : []).map(function (q, i) {
     var dot = lfTkBox(q[1] ? lfTkSvg(28, 28, 'M14 2l3.6 7.8 8.4 1-6.2 5.8 1.6 8.4L14 20.8 6.6 25l1.6-8.4L2 10.8l8.4-1z', { f: '#ffffff' }) : lfTkSvg(28, 28, 'M5 15l7 7L24 7', { s: '#ffffff', lw: 4 }), { w: 44, h: 44, r: 22, bg: q[1] ? '#ff9f0a' : '#30b957', p: [8, 8, 8, 8] });
     return lfTkBox(lfTkRow([dot, tx(q[0], 37, q[1] ? 700 : 500, { max: 346, wrap: q[1] && one, c: '#111111' })], { gap: 20 }), { w: 412, p: [21, 0, 21, 0], rule: i ? [2, 'rgba(0,0,0,.07)'] : null });
   }))), { w: 480, p: [32, 34, 18, 34], r: 34, bg: '#ffffff', sh: bx });
   if (name === 'Terminal') {
     var ln = function (a, b, col, ca) { return lfTkRow([lfTkBox(tx(a, 33, 500, { f: 'm', lh: 1.55, c: ca || '#c9d1d9' }), { w: 99 }), tx(b, 33, 500, { f: 'm', lh: 1.55, c: col, max: 400, wrap: a === 'pr' })]); }, dots = lfTkRow(['#ff5f57', '#febc2e', '#28c840'].map(function (q) { return lfTkBox({ w: 19, h: 19, d: function () {} }, { r: 10, bg: q }); }), { gap: 12 });
-    return lfTkBox(lfTkCol([lfTkBox(lfTkRow([dots, lfTkMark(21, '#c9d1d9')], { w: 520 }), { w: 560, p: [16, 20, 16, 20], bg: '#21262d' }), lfTkBox(lfTkCol([lfTkRow([lfTkBox(tx('$', 33, 500, { f: 'm', lh: 1.55, c: '#7ee787' }), { w: 40 }), tx(N, 33, 500, { f: 'm', lh: 1.55, c: '#c9d1d9', max: 450, two: 1 })]), T ? ln('time', T, '#79c0ff') : null, ST ? ln('sets', String(d.s), '#79c0ff') : null, ln('day', D, '#79c0ff'), has ? ln(one ? 'pr' : 'prs', val, '#ffd479', '#ffd479') : null]), { w: 560, p: [26, 30, 32, 30] })]), { r: 20, bg: '#0d1117', clip: 1, sh: bx });
+    return lfTkBox(lfTkCol([lfTkBox(lfTkRow([dots, lfTkMark(21, '#c9d1d9')], { w: 520 }), { w: 560, p: [16, 20, 16, 20], bg: '#21262d' }), lfTkBox(lfTkCol([lfTkRow([lfTkBox(tx('$', 33, 500, { f: 'm', lh: 1.55, c: '#7ee787' }), { w: 40 }), tx(N, 33, 500, { f: 'm', lh: 1.55, c: '#c9d1d9', max: 450, two: 1 })]), T ? ln('time', T, '#79c0ff') : null, ST ? ln('sets', String(d.s), '#79c0ff') : null, ln('day', DT, '#79c0ff'), has ? ln(one ? 'pr' : 'prs', val, '#ffd479', '#ffd479') : null]), { w: 560, p: [26, 30, 32, 30] })]), { r: 20, bg: '#0d1117', clip: 1, sh: bx });
   }
   if (name === 'Toggles') return lfTkBox(lfTkCol([[N, 0]].concat(all.map(function (t) { return [t, 1]; }), has ? [[(one ? 'PR: ' : '') + PR, 2]] : []).map(function (q, i) {
     var sw = lfTkBox({ w: 47, h: 47, d: function (c, x, y) { lfTkRr(c, x, y, 47, 47, 24); c.fillStyle = '#ffffff'; c.fill(); } }, { w: 92, h: 55, p: [4, 4, 4, 41], r: 28, bg: q[1] === 2 ? A : '#34c759' });
@@ -8764,17 +8818,17 @@ function lfTk(name, d, P) {
   })), { w: 500, p: [14, 32, 14, 32], r: 34, bg: '#1b1b1f', sh: bx });
   if (name === 'Sticky note') {
     var hd = function (t, o) { o = o || {}; o.f = 'h'; o.lh = 1.14; o.c = o.c || '#2b2410'; return tx(t, o.s2 || 68, 700, o); };
-    var note = lfTkBox(lfTkCol([lfTkRow([hd(N, { max: 264, two: 1, u: 1 }), lfTkMark(32, '#2b2410')], { w: 344 })].concat(all.map(function (q) { return hd(q); }), has ? [6, one ? pr('PR! ', 52, 700, 344, { f: 'h', lh: 1.14, c: '#c22a1c' }) : hd(PR + '!', { s2: 52, max: 344, c: '#c22a1c' }), 8] : [])), { w: 420, h: 400, p: [34, 38, 34, 38], sh: [18, 22, 'rgba(0,0,0,.5)'], bg: function (c, x, y, w, h) { return lfTkGrad([[0, '#ffe97a'], [1, '#ffd94a']])(c, y, h); }, path: function (c, x, y, w, h) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h - 14); c.quadraticCurveTo(x + w - 4, y + h, x + w - 60, y + h); c.lineTo(x, y + h); c.closePath(); } });
+    var note = lfTkBox(lfTkCol([lfTkRow([hd(N, { max: 264, two: 1, u: 1 }), lfTkMark(32, '#2b2410')], { w: 344 })].concat(all.map(function (q) { return hd(q, { max: 344 }); }), has ? [6, one ? pr('PR! ', 52, 700, 344, { f: 'h', lh: 1.14, c: '#c22a1c' }) : hd(PR + '!', { s2: 52, max: 344, c: '#c22a1c' }), 8] : [])), { w: 420, h: 400, p: [34, 38, 34, 38], sh: [18, 22, 'rgba(0,0,0,.5)'], bg: function (c, x, y, w, h) { return lfTkGrad([[0, '#ffe97a'], [1, '#ffd94a']])(c, y, h); }, path: function (c, x, y, w, h) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h - 14); c.quadraticCurveTo(x + w - 4, y + h, x + w - 60, y + h); c.lineTo(x, y + h); c.closePath(); } });
     return { w: note.w + 26, h: note.h + 24, d: function (c, x, y) { c.save(); c.translate(x + note.w / 2 + 13, y + note.h / 2 + 12); c.rotate(-.05236); note.d(c, -note.w / 2, -note.h / 2); c.restore(); } };
   }
   if (name === 'Receipt') {
-    var rl = [[T ? 'Time' : '', T], [ST ? 'Sets' : '', String(d.s)], ['Day', D], [has ? lab : '', val]].filter(function (q) { return q[0]; }).map(function (q) { return lfTkBox(lfTkRow([tx(q[0], 32, 500, { f: 'm', lh: 1.75, c: '#1a1a1a' }), tx(q[1], 32, 700, { f: 'm', lh: 1.75, c: '#1a1a1a', a: 'r', max: 290, wrap: q[0] === 'PR' })], { w: 368 }), { w: 368, p: [3, 0, 3, 0], rule: [3, 'rgba(153,153,153,.33)', 1] }); });
+    var rl = [[T ? 'Time' : '', T], [ST ? 'Sets' : '', String(d.s)], ['Day', D], [C ? 'Start' : '', C], [has ? lab : '', val]].filter(function (q) { return q[0]; }).map(function (q) { return lfTkBox(lfTkRow([tx(q[0], 32, 500, { f: 'm', lh: 1.75, c: '#1a1a1a' }), tx(q[1], 32, 700, { f: 'm', lh: 1.75, c: '#1a1a1a', a: 'r', max: 290, wrap: q[0] === 'PR' })], { w: 368 }), { w: 368, p: [3, 0, 3, 0], rule: [3, 'rgba(153,153,153,.33)', 1] }); });
     var code = { w: 368, h: 70, d: function (c, x, y) { c.fillStyle = '#1a1a1a'; for (var k = 0, i = 0; k < 362; i++) { var q = [2, 5, 2, 3, 6, 2, 4, 2, 3, 7, 2, 2][(i * 5 + 5 * (i % 4) + (i >> 2)) % 12]; if (i % 2 === 0) c.fillRect(x + k, y, Math.min(q, 368 - k), 70); k += q; } } };
     return lfTkBox(lfTkCol([lfTkMark(42, '#1a1a1a'), 20, tx(U, 54, 700, { f: 'm', lh: 1.1, max: 366, two: 1, a: 'c', c: '#1a1a1a' }), 18].concat(rl, [22, code]), 'c'), { w: 440, p: [44, 36, 40, 36], bg: '#fbfaf5', path: function (c, x, y, w, h) { var i; c.beginPath(); for (i = 0; i < 29; i++) c[i ? 'lineTo' : 'moveTo'](x + i / 28 * w, y + (i % 2 ? 14 : 0)); for (i = 0; i < 29; i++) c.lineTo(x + w - i / 28 * w, y + h - (i % 2 ? 14 : 0)); c.closePath(); } });
   }
   if (name === 'Boarding pass') {
     var cells = [[T ? 'Time' : '', T, 170], [ST ? 'Sets' : '', String(d.s), 90], [has ? (one ? 'PR, ' + p[0][0] : lab) : '', one ? p[0][1] : val, 200]].filter(function (q) { return q[0]; }).map(function (q) { return lfTkCol([tx(q[0], 28, 500, { lh: 1.2, c: '#666666', max: q[2], wrap: /^PR,/.test(q[0]) }), tx(q[1], 50, 800, { lh: 1.1, ls: -.04, c: '#111111', max: 220 })]); });
-    return lfTkBox(lfTkCol([lfTkBox(lfTkRow([tx(D, 32, 700, { c: P.on }), lfTkMark(32, P.on)], { w: 536 }), { w: 600, p: [20, 32, 20, 32], bg: A }), 30, lfTkBox(tx(N, 100, 800, { ls: -.06, max: 536, two: 1, c: '#111111' }), { w: 600, p: [0, 32, 0, 32] }), 26, lfTkBox(lfTkRow(cells, { gap: 44, foot: 1 }), { w: 600, p: [24, 32, 34, 32], rule: [4, 'rgba(0,0,0,.13)', 1, 32] })]), { r: 34, bg: '#ffffff', clip: 1, sh: bx });
+    return lfTkBox(lfTkCol([lfTkBox(lfTkRow([tx(DT, 32, 700, { c: P.on }), lfTkMark(32, P.on)], { w: 536 }), { w: 600, p: [20, 32, 20, 32], bg: A }), 30, lfTkBox(tx(N, 100, 800, { ls: -.06, max: 536, two: 1, c: '#111111' }), { w: 600, p: [0, 32, 0, 32] }), 26, lfTkBox(lfTkRow(cells, { gap: 44, foot: 1 }), { w: 600, p: [24, 32, 34, 32], rule: [4, 'rgba(0,0,0,.13)', 1, 32] })]), { r: 34, bg: '#ffffff', clip: 1, sh: bx });
   }
   /* the last two are loud: the workout's own name, or the number of sets, in the lettering of a game */
   var tag = function (bg, col) { if (!has) return null; var q = lfTkBox(pr('PR ', 36, 400, 480, { f: 's', ls: -.02, a: 'c', c: col }), { p: [15, 26, 15, 26], bg: bg }); return { w: q.w + 16, h: q.h, d: function (c, x, y) { c.save(); c.translate(x + 8 + q.w / 2, y + q.h / 2); c.transform(1, 0, -.1763, 1, 0, 0); q.d(c, -q.w / 2, -q.h / 2); c.restore(); } }; };
@@ -8795,7 +8849,7 @@ function lfTkDraw(name, d, P, k, cv, room) {
 /* the faces come with the app and are only fetched the first time this opens; a canvas asked for one it has not got draws another */
 function lfTkFonts() {
   var a = ['400 40px LfSlant', '400 40px LfWide', '700 40px LfHand', '500 40px LfMono', '700 40px LfMono', '800 40px LfCond', '800 40px Inter', '200 40px Inter'].map(function (f) { try { return document.fonts.load(f); } catch (e) { return null; } });
-  if (!lfIcon()) a.push(new Promise(function (r) { LF_ICON.addEventListener('load', r); LF_ICON.addEventListener('error', r); }));
+  if (!lfIcon()) { var im = LF_ICON; a.push(new Promise(function (r) { im.addEventListener('load', r); im.addEventListener('error', r); })); }
   return Promise.race([Promise.all(a), new Promise(function (r) { setTimeout(r, 2500); })]).catch(function () {});
 }
 /* SHARING A WORKOUT: the stickers and the video, one tab each. The sheet stays and what is in it changes, and going to the video is what starts it recording. */
@@ -8805,7 +8859,7 @@ function lfShareSheet(w, prs) {
   var head = el('<div class="lf-tk-hd"><div class="lf-seg" role="group" aria-label="What to share"><button type="button" id="lfShStk">Stickers</button><button type="button" id="lfShVid">Video</button></div><button type="button" class="lf-x" aria-label="Close">' + IC.x + '</button></div>');
   var body = el('<div></div>'), pane = el('<div class="lf-tk"><div class="lf-tk-pv" id="lfTkPv" role="img"><canvas></canvas></div><div class="lf-tk-g" role="group" aria-label="Stickers"></div></div>'), pv = $('.lf-tk-pv', pane), g = $('.lf-tk-g', pane);
   var cp = el('<button type="button" class="lf-btn" id="lfTkCopy">Copy</button>'), add = el('<button type="button" class="lf-btn is-log lf-tk-add" id="lfTkAdd">Add to story</button>');
-  var said = [d.n, d.m > 0 ? d.m + ' minutes' : '', d.s > 0 ? d.s + ' sets' : '', d.wd + ' ' + d.dd + ' ' + d.mon, d.pr.length === 1 ? 'PR, ' + d.pr[0].join(' ') : d.pr.length ? d.pr.length + ' new PRs' : ''].filter(Boolean).join(', ');
+  var said = [d.n, d.m > 0 ? d.m + (d.m === 1 ? ' minute' : ' minutes') : '', d.s > 0 ? d.s + (d.s === 1 ? ' set' : ' sets') : '', d.wd + ' ' + d.dd + ' ' + d.mon, d.pr.length === 1 ? 'PR, ' + d.pr[0].join(' ') : d.pr.length ? d.pr.length + ' new PRs' : ''].filter(Boolean).join(', ');
   /* as large as fits, at the screen's own sharpness */
   var fit = function (n, box, cv, mw, mh, room) { var q = lfTk(n, d, P), z = Math.min((mw - 4) / (q.w + room * 2), (mh - 4) / (q.h + room * 2), 1), r = Math.min(3, window.devicePixelRatio || 1); lfTkDraw(n, d, P, z * r, cv, room); cv.style.width = cv.width / r + 'px'; cv.style.height = cv.height / r + 'px'; };
   var show = function () { fit(pick, pv, $('canvas', pv), pv.clientWidth || 320, pv.clientHeight || 280, 40); pv.setAttribute('aria-label', pick + ' sticker: ' + said); $$('button', g).forEach(function (q) { q.setAttribute('aria-pressed', String(q.dataset.n === pick)); }); };
@@ -8824,7 +8878,7 @@ function lfShareSheet(w, prs) {
   }));
   add.addEventListener('click', press(function () {
     return nat('instagram').then(function (r) {
-      if (r) return null;
+      if (r) { if (r.ok === false && r.via === 'instagram') lfToast('Instagram did not open. Copy it and paste it on your story'); return null; }
       return png().then(function (b) { var f = new File([b], name + '.png', { type: 'image/png' }); return navigator.share({ files: [f] }).catch(function (e) { if (!e || e.name !== 'AbortError') throw e; }); });
     });
   }));
@@ -8837,7 +8891,9 @@ function lfShareSheet(w, prs) {
   var sh = lfSheet({ title: 'Share', head: head, body: body, foot: [], onClose: function () { dead = true; if (vid) vid(); } });
   $('.lf-x', head).addEventListener('click', function () { sh.close(); });
   $('#lfShStk', head).addEventListener('click', function () { if (vid) tab(false); }); $('#lfShVid', head).addEventListener('click', function () { if (!vid) tab(true); });
-  tab(false); lfTkFonts().then(function () { ready = true; paint(); });
+  /* dim until there is a sticker to send */
+  cp.disabled = add.disabled = true;
+  tab(false); lfTkFonts().then(function () { ready = true; cp.disabled = add.disabled = false; paint(); });
   return sh;
 }
 
@@ -8878,7 +8934,7 @@ function lfMonthData(m) {
     var e = addDays(q, 6), lo = q < f ? f : q, hi = e > l ? l : e, wsx = windowStats(lo, hi);
     /* A WEEK BELONGS TO THE MONTH IT HAS MOST DAYS IN: a Monday-to-Sunday week that only touches the month for a day or two at either end is the neighbouring month's, so a month is four or five weeks, never six */
     if (Math.round((hi - lo) / 86400000) + 1 < 4) continue;
-    weeks.push({ m: q, n: wkDays(q), wo: wsx.wo, vol: wsx.vol, met: S.goal > 0 && wkDays(q) >= S.goal });
+    weeks.push({ m: q, n: wkDays(q), wo: wsx.wo, vol: wsx.vol, g: lfGoalAt(q), met: S.goal > 0 && wkDays(q) >= lfGoalAt(q) });
     if (wsx.vol > 0 && (!best || wsx.vol > best.vol)) best = weeks[weeks.length - 1];
   }
   var mu = lfMuscleSets(f, l), top = Object.keys(mu).filter(function (x) { return x !== 'Cardio' && x !== 'Other'; }).sort(function (x, y) { return mu[y] - mu[x]; })[0];
@@ -9011,7 +9067,7 @@ function lfWrapDraw(w, ms, cv, calm, mode) {
     TT('Week by', 'week');
     G(at(400), function () { o.frac(896, 510, 100, String(hit), String(nw), at(500, 1500) * hit / nw, 42); });
     G(at(200), function () { T(S.goal > 0 ? 'Weeks on goal' : 'Weeks trained', L, 740, 44, 400, P.dim); });
-    wks.forEach(function (q, j) { G(at(600 + j * 200), function () { var x = L + j * (sw + 16), pr = S.goal > 0 ? Math.min(1, q.n / S.goal) : q.wo > 0 ? 1 : 0; o.fill(x, 850, sw, 12, 6, P.soft); if (pr > 0) o.fill(x, 850, Math.max(12, sw * pr * at(800 + j * 200)), 12, 6, P.tone); T(j + 1, x + sw / 2, 910, 30, 500, P.dim, { a: 'center' }); }); });
+    wks.forEach(function (q, j) { G(at(600 + j * 200), function () { var x = L + j * (sw + 16), pr = S.goal > 0 ? Math.min(1, q.n / q.g) : q.wo > 0 ? 1 : 0; o.fill(x, 850, sw, 12, 6, P.soft); if (pr > 0) o.fill(x, 850, Math.max(12, sw * pr * at(800 + j * 200)), 12, 6, P.tone); T(j + 1, x + sw / 2, 910, 30, 500, P.dim, { a: 'center' }); }); });
     /* only the weeks you trained in get a row */
     wks.filter(function (q) { return q.wo > 0; }).forEach(function (q, j) { G(at(1200 + j * 180), function () { var Y = 954 + j * 126, lo2 = q.m < d.f ? d.f : q.m; o.hl(L, Y, 912); T('Week of ' + lo2.getDate() + ' ' + MON[lo2.getMonth()].slice(0, 3), L, Y + 76, 38, 400, P.ink); T(q.wo + (q.wo === 1 ? ' session' : ' sessions'), R, Y + 76, 38, 500, P.ink, { a: 'right' }); }); });
   } else if (k === 'tm') {
@@ -9119,14 +9175,15 @@ function lfWeekSheet(m) {
   ws.forEach(function (w) { if (w.s > 1e11 && w.e > w.s) mins += (w.e - w.s) / 60000; });
   function inWeek(mm) { return wkDays(mm); }
   var gd = wkDays(m);
-  var streak = 0; for (var q = m, g = 0; g < 104 && lfWkOk(q); q = addDays(q, -7), g++) streak++;
-  var hit = S.goal > 0 && gd >= S.goal;
+  var streak = 0; for (var q = m, g = 0; g < 1040 && lfWkOk(q); q = addDays(q, -7), g++) streak++;
+  var gw = lfGoalAt(m);
+  var hit = gw > 0 && gd >= gw;
   /* THE WEEK'S TARGETS: the workouts a week, and the sets each muscle in
      focus asked for (the priority ones, or all of them if none is). Met, the
      whole review glows; missed, it goes red and says only what fell short */
   var mu = lfMuscleSets(m, e), fpri = S.focus.filter(function (f) { return f.p && !f.a; }); if (!fpri.length) fpri = S.focus.filter(function (f) { return !f.a; });
   var miss = [];
-  if (S.goal > 0 && gd < S.goal) miss.push(['Workouts', gd, S.goal]);
+  if (gw > 0 && gd < gw) miss.push(['Workouts', gd, gw]);
   fpri.forEach(function (f) { if ((mu[f.m] || 0) < f.lo) miss.push([f.m + ' sets', mu[f.m] || 0, f.lo]); });
   var met = !miss.length, perfect = gd >= 7;
   var range = m.getDate() + (m.getMonth() !== e.getMonth() ? ' ' + MON[m.getMonth()].slice(0, 3) : '') + '–' + e.getDate() + ' ' + MON[e.getMonth()].slice(0, 3);
@@ -9138,9 +9195,9 @@ function lfWeekSheet(m) {
   $('.lf-ws-verdict', b).textContent = perfect ? 'Perfect week. Seven for seven' : met ? 'Every target hit' : 'Targets weren\'t met';
   if (perfect) $('.lf-ws-k', b).textContent = 'Perfect week';
   /* the goal as a ring, filled to how much of it the week closed */
-  var k = S.goal > 0 ? Math.min(1, gd / S.goal) : 1, len = 2 * Math.PI * 52, arc = $('.lf-ws-arc', b);
+  var k = gw > 0 ? Math.min(1, gd / gw) : 1, len = 2 * Math.PI * 52, arc = $('.lf-ws-arc', b);
   arc.style.strokeDasharray = '0 ' + len; arc.dataset.to = (len * k).toFixed(1) + ' ' + len;
-  $('.lf-ws-in b', b).textContent = (S.goal > 0 ? gd : st.wo) + (S.goal > 0 ? '/' + S.goal : '');
+  $('.lf-ws-in b', b).textContent = (gw > 0 ? gd : st.wo) + (gw > 0 ? '/' + gw : '');
   $('.lf-ws-in span', b).textContent = hit && met ? 'goal hit' : (st.wo === 1 ? 'workout' : 'workouts');
   if (hit) $('.lf-ws-ring', b).classList.add('is-hit');
   $('.lf-fin-vol small', b).textContent = S.unit + (ymd(addDays(m, 6)) < ymd(today()) ? ' that week' : ' this week');
@@ -9179,7 +9236,7 @@ function lfWeekSheet(m) {
       else if (t && Array.isArray(t.w8)) { var ix = t.m === thisMon ? 6 : t.m === a ? 7 : -1; n = ix >= 0 && Array.isArray(t.w8[ix]) ? +t.w8[ix][0] || 0 : 0; }
       return n / gg;
     };
-    var mine = S.goal > 0 ? gd / S.goal : 0, all = [mine].concat(FRS.list.filter(function (f) { return !f.gone; }).map(kOf));
+    var mine = gw > 0 ? gd / gw : 0, all = [mine].concat(FRS.list.filter(function (f) { return !f.gone; }).map(kOf));
     var place = all.filter(function (x) { return x > mine + 1e-9; }).length + 1;
     line(TAG_IC.goal, (place === 1 ? 'First' : place === 2 ? 'Second' : place === 3 ? 'Third' : place + 'th') + ' of ' + all.length + ' on the friends rings', place === 1 ? 'is-crown' : '');
   }
@@ -9215,7 +9272,7 @@ function lfWeekSheet(m) {
     var lift = st.vol > 0;
     lfShareCardSheet({ wk: true, range: range, rows: rows, lines: rows.map(function (q) { return [q[0], q[1] + (q[2] ? ', ' + q[2] : '')]; }), most: top && mu[top] > 0 ? top : '',
       /* a week with no weight in it (classes, cardio, bodyweight) says its minutes, or how many times you went */
-      hero: lift ? Math.round(toDisp(st.vol)) : mins > 0 ? Math.round(mins) : st.wo, unit: lift ? S.unit : mins > 0 ? 'min' : '', heroL: lift ? 'lifted' : mins > 0 ? 'training' : st.wo === 1 ? 'workout' : 'workouts' }, 'lift-week-' + a);
+      hero: lift ? Math.round(toDisp(st.vol)) : mins > 0 ? Math.round(mins) : st.wo, unit: lift ? S.unit : mins > 0 ? 'min' : '', heroL: lift ? 'lifted' : mins > 0 ? 'training' : st.wo === 1 ? 'workout' : 'workouts' }, 'solva-week-' + a);
   });
   /* the week's glow wears a luxury colour's effect too, when the week was met */
   s.el.setAttribute('aria-label', 'Week in review, ' + range);
@@ -9709,6 +9766,8 @@ function lfSplitForm(days, name) {
   var pt = $('#lfSpPaste', b), pTimer = 0, lastRead = '';
   function readPaste() {
     var v = pt.value; if (!v.trim()) return;
+    /* a split somebody shared is not a list to read, it is the split: open it */
+    if (/#p=|LIFT1:/.test(v)) { var shp = lfProgUnpack(v); if (shp) { pt.value = ''; s.close(true); lfProgPreview(shp); return; } }
     var got = planParse(v);
     if (!got.length) { if (v.length > 24) lfToast('No exercises found. Lines like "Bench press 4x8" work best'); return; }
     var used = {}, free = function () { return [1, 2, 3, 4, 5, 6, 0].filter(function (q) { return !used[q]; })[0]; };
@@ -10005,7 +10064,7 @@ function lfProgPack(k) {
 function lfProgShare(k) {
   var code = lfB64(JSON.stringify(lfProgPack(k)));
   var url = 'https://niko-999.github.io/lift/#p=' + code;
-  var text = PROGRAMS[k].n + ', a Solva split\nIn Solva: Quick actions, Manage splits, Add a split, then paste this:\n' + url;
+  var text = PROGRAMS[k].n + ', a Solva split\nIn Solva: Create split or Add a split, then paste this:\n' + url;
   window.lfProgLast = { code: code, url: url, text: text };
   if (navigator.share) navigator.share({ text: text }).catch(function () {});
   else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { lfToast('Copied, ready to send'); }, function () { lfToast('Could not copy'); });
@@ -10508,7 +10567,7 @@ function lfProgAdd(pk, name, opt) {
   pk.c.forEach(function (e) { if (!exById(e.id)) S.ex.push(e); });
   S.pg = (S.pg || []).concat([p]); lfProgSync();
   var was = lfProgSwitch(id); was.goal = S.goal; was.hadFz = 0;
-  if (opt && opt.goal) S.goal = opt.goal;
+  if (opt && opt.goal) lfGoalSet(opt.goal);
   if (opt && opt.focus) S.focus = lfFocusOf(PROGRAMS[id].focus);
   /* A NEW PERSON STARTS WITHOUT PROGRAMMES: the seven that come with the app are put away the moment their first split exists, and come back from Manage programs if they want one. */
   if (wasNew) S.hp = BUILTIN_PROGS.slice();
@@ -10518,7 +10577,7 @@ function lfProgAdd(pk, name, opt) {
   /* the first split's confirmation is the targets sheet itself: a toast over its list would cover the last rows */
   var added = function () {
     lfToast(p.n + ' added and on' + (opt && opt.goal && opt.goal !== was.goal ? ', goal ' + opt.goal + (opt.goal === 1 ? ' day' : ' days') : ''), function () {
-      S.prog = was.prog; S.focus = JSON.parse(was.focus); S.pick = was.pick; if (wasNew) delete S.hp; if (was.goal) S.goal = was.goal; else delete S.goal;
+      S.prog = was.prog; S.focus = JSON.parse(was.focus); S.pick = was.pick; if (wasNew) delete S.hp; if (was.goal) lfGoalSet(was.goal); else delete S.goal;
       S.pg = (S.pg || []).filter(function (q) { return q.id !== id; }); if (!S.pg.length) delete S.pg; lfProgSync(); lfSave(); lfRender();
     });
   };
@@ -10831,7 +10890,7 @@ function lfCyDn(k) { var p = k.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[
 function lfCyDk(n) { var d = new Date(n * 864e5); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
 function lfCyClean(o) {
   if (!o || typeof o !== 'object') return null;
-  var d = { on: o.on ? 1 : 0, bc: o.bc ? 1 : 0, ir: o.ir ? 1 : 0, pl: Math.min(10, Math.max(2, Math.round(+o.pl) || 5)), cl: Math.min(40, Math.max(21, Math.round(+o.cl) || 28)), d: {}, sx: {} }, ok = function (k) { return /^\d{4}-\d\d-\d\d$/.test(k); };
+  var d = { on: o.on ? 1 : 0, bc: o.bc ? 1 : 0, ir: o.ir ? 1 : 0, pl: Math.min(10, Math.max(2, Math.round(+o.pl) || 5)), cl: Math.min(40, Math.max(21, Math.round(+o.cl) || 28)), d: {}, sx: {} }, ok = function (k) { return /^\d{4}-\d\d-\d\d$/.test(k) && lfCyDk(lfCyDn(k)) === k; };
   if (typeof o.op === 'string' && ok(o.op)) d.op = o.op;
   if (d.op && typeof o.oc === 'string' && ok(o.oc)) d.oc = o.oc;
   if (typeof o.hk === 'string') d.hk = o.hk.slice(0, 40);
@@ -10839,13 +10898,22 @@ function lfCyClean(o) {
   if (o.d && typeof o.d === 'object') Object.keys(o.d).filter(ok).sort().slice(-900).forEach(function (k) { var f = Math.round(+o.d[k]); d.d[k] = f >= 1 && f <= 3 ? f : 2; });
   if (o.sx && typeof o.sx === 'object') Object.keys(o.sx).filter(function (k) { return ok(k) && Array.isArray(o.sx[k]); }).sort().slice(-900).forEach(function (k) {
     var a = o.sx[k].filter(function (x, i, z) { return CY_SX.some(function (q) { return q[0] === x; }) && z.indexOf(x) === i; }).slice(0, 8); if (a.length) d.sx[k] = a; });
+  /* sv: how strong each symptom was, 1 mild and 2 strong. One logged before this could be said has neither, and is never given one */
+  if (o.sv && typeof o.sv === 'object') { d.sv = {}; Object.keys(d.sx).forEach(function (k) { var q = o.sv[k], v = {}, n = 0; if (q && typeof q === 'object') d.sx[k].forEach(function (x) { if (q[x] === 1 || q[x] === 2) { v[x] = q[x]; n++; } }); if (n) d.sv[k] = v; }); }
+  /* sp: days with SPOTTING. Kept apart from the period days, so nothing that counts a period, its length or the next one can see it */
+  if (o.sp && typeof o.sp === 'object') { d.sp = {}; Object.keys(o.sp).filter(function (k) { return ok(k) && d.d[k] == null; }).sort().slice(-900).forEach(function (k) { d.sp[k] = 1; }); }
+  /* the day she said Not yet: it asks again the day after */
+  if (typeof o.ny === 'string' && ok(o.ny)) d.ny = o.ny;
+  /* gs: which days of the period still going the app filled in, as against the ones she logged. A record from before it was kept has none, so there it is every plain day after the first */
+  if (d.op) { d.gs = {}; Object.keys(d.d).forEach(function (k) { if (o.gs && typeof o.gs === 'object' ? o.gs[k] : k > d.op && d.d[k] === 2 && !d.sx[k]) d.gs[k] = 1; }); }
   return d;
 }
 function lfCyRuns() {
   /* A DAY OR TWO WITH NOTHING LOGGED IS STILL THE SAME PERIOD: spotting stops and starts, and a forgotten day in the middle would otherwise read as two periods, and as a cycle four days long. */
-  var out = [], cur = null;
+  /* a day still to come is not a day that happened. Tomorrow is let through, because flying west leaves the phone a day behind the day it was logged */
+  var out = [], cur = null, top = lfCyDn(ymd(today())) + 1;
   Object.keys(S.cy.d).sort().forEach(function (k) {
-    var n = lfCyDn(k);
+    var n = lfCyDn(k); if (n > top) return;
     if (cur && n - cur.en <= 3) { cur.en = n; cur.e = k; cur.n = n - cur.sn + 1; } else { cur = { s: k, e: k, sn: n, en: n, n: 1 }; out.push(cur); }
   });
   return out;
@@ -10856,29 +10924,37 @@ function lfCyRuns() {
 var LF_CY_OPMAX = 10;
 function lfCyOpenFill() {
   var c = S.cy; if (!c || !c.op) return;
-  var a = lfCyDn(c.op), tdn = lfCyDn(ymd(today())), ch = false, from = a, k, n;
+  var a = lfCyDn(c.op), tdn = lfCyDn(ymd(today())), ch = false, me = null, later = false, d, k;
   /* flying west can put the phone a day behind the day it was started: that is not a period that ended */
   if (a === tdn + 1) return;
-  if (a > tdn) { delete c.op; delete c.oc; lfSave(); return; }
-  /* only the days after the last one logged are filled, so a day you took out in the middle stays out */
-  for (k in c.d) { n = lfCyDn(k); if (n >= a && n <= tdn && n + 1 > from) from = n + 1; }
-  for (var d = from, end = Math.min(tdn, Math.max(a + LF_CY_OPMAX - 1, c.oc ? lfCyDn(c.oc) + 2 : 0)); d <= end; d++) { c.d[lfCyDk(d)] = 2; from = d + 1; ch = true; }
-  /* NEVER ANSWERED for two weeks: the days past your usual length were the app's guess, so they go and the period closes at its usual length */
-  if (tdn - from > 14) {
-    for (d = from - 1; d > a + c.pl - 1; d--) { k = lfCyDk(d); if (c.d[k] !== 2 || c.oc && k <= c.oc) break; delete c.d[k]; }
-    delete c.op; delete c.oc; ch = true;
+  if (a > tdn || c.d[c.op] == null) { delete c.op; delete c.oc; delete c.gs; lfCyMemo = null; lfSave(); return; }
+  var runs = lfCyRuns(), gs = c.gs || (c.gs = {}); runs.forEach(function (r) { if (a >= r.sn && a <= r.en) me = r; else if (me) later = true; });
+  /* only the days after the last one logged are filled, so a day you took out in the middle stays out; and nothing is once another period has been logged after it */
+  var from = Math.min(me.en, tdn) + 1;
+  if (!later) for (var end = Math.min(tdn, Math.max(a + LF_CY_OPMAX - 1, c.oc ? lfCyDn(c.oc) + 2 : 0)); from <= end; from++) { k = lfCyDk(from); c.d[k] = 2; gs[k] = 1; ch = true; }
+  /* NEVER ANSWERED for a week, or a new one logged since: the days past your usual length were the app's guess, so they go and the period closes at its usual length. ONLY the guesses: a day you logged yourself is never taken away */
+  if (later || tdn - from >= 7) {
+    var pl = lfCyPlOf(runs, me);
+    for (d = from - 1; d > a + pl - 1; d--) { k = lfCyDk(d); if (c.d[k] == null) continue; if (!gs[k] || c.oc && k <= c.oc) break; delete c.d[k]; }
+    delete c.op; delete c.oc; delete c.gs; ch = true;
   }
   if (ch) { lfCyMemo = null; lfSave(); }
 }
+/* your usual period length, from the ones that are over; the figure you set stands in until there is one */
+function lfCyPlOf(runs, skip) { var a = runs.filter(function (r) { return r !== skip && r.n >= 2 && r.n <= 10; }).map(function (r) { return r.n; }); return a.length ? lfCyMed(a.slice(-6)) : S.cy.pl; }
+function lfCySpot(k) { return !!(S.cy && S.cy.sp && S.cy.sp[k]); }
+function lfCySev(k, id) { return S.cy && S.cy.sv && S.cy.sv[k] && S.cy.sv[k][id] || 0; }
+/* the record as it is now, and the way back to it */
+function lfCySnap() { var j = JSON.stringify(S.cy); return function () { S.cy = JSON.parse(j); lfCyAfter(); }; }
 function lfCyGoing() { return !!(lfCyOn() && S.cy.op && S.cy.d[ymd(today())] != null); }
 /* started, never ended, and past the days it fills by itself: it asks */
-function lfCyUnsure() { return !!(lfCyOn() && S.cy.op && S.cy.d[ymd(today())] == null); }
+function lfCyUnsure() { return !!(lfCyOn() && S.cy.op && S.cy.op <= ymd(today()) && S.cy.d[ymd(today())] == null); }
 function lfCyMed(a) { a = a.slice().sort(function (x, y) { return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2); }
 /* no ovulation and no phases to speak of: on hormonal birth control, or when cycles vary too much to count back from a date */
 function lfCyNoPh() { return !!(S.cy.bc || lfCyStats().vary); }
 function lfCyStats() {
   lfCyOpenFill();
-  var c = S.cy, tdn = lfCyDn(ymd(today())), sig = Object.keys(c.d).join() + '|' + c.pl + '|' + c.cl + '|' + c.ir + '|' + tdn;
+  var c = S.cy, tdn = lfCyDn(ymd(today())), sig = Object.keys(c.d).join() + '|' + c.pl + '|' + c.cl + '|' + c.ir + '|' + (c.op || '') + '|' + tdn;
   if (lfCyMemo && lfCyMemo.sig === sig) return lfCyMemo.st;
   var runs = lfCyRuns(), lens = [], pls = [];
   for (var i = 1; i < runs.length; i++) { var L = runs[i].sn - runs[i - 1].sn; if (L >= 15 && L <= 100) lens.push(L); }
@@ -10899,7 +10975,7 @@ function lfCyInfo(k) {
   if (!lfCyOn()) return null;
   var st = lfCyStats(); if (!st.last) return null;
   var dn = lfCyDn(k); if (dn < st.runs[0].sn) return null;
-  var logged = S.cy.d[k] != null, starts = st.runs.map(function (r) { return { n: r.sn, p: 0, r: r }; }), a = null, b = null, j, q, run = null;
+  var logged = S.cy.d[k] != null && dn <= st.tdn + 1, starts = st.runs.map(function (r) { return { n: r.sn, p: 0, r: r }; }), a = null, b = null, j, q, run = null;
   if (!st.stale && !st.vary) for (q = 0; q < 8; q++) starts.push({ n: st.ns + q * st.cl, p: 1 });
   for (j = 0; j < starts.length; j++) { if (starts[j].n <= dn) a = starts[j]; else { b = starts[j]; break; } }
   if (!a) return null;
@@ -10914,12 +10990,15 @@ function lfCyInfo(k) {
   if (phase !== 'mens' && (st.stale && a.r === st.last || st.late > 7 && dn <= st.tdn && a.r === st.last)) phase = '';
   if (st.vary && !pred) { if (phase !== 'mens') phase = ''; win = !st.stale && !logged && dn >= Math.max(st.tdn, st.w0) && dn <= st.w1; pred = win; }
   /* ON HORMONAL BIRTH CONTROL there is no ovulation and no phases to train by: a bleed is still a bleed, and every other day is just a day */
-  if (S.cy.bc && phase !== 'mens' || S.cy.op && !logged && dn === st.tdn) phase = '';
-  return { k: k, dn: dn, day: day, len: len, pl: pl, ov: ov, phase: phase, logged: logged, predicted: pred, win: win, ovu: !S.cy.bc && !st.vary && !logged && !pred && day === ov, pd: logged && run ? dn - run.sn + 1 : 0 };
+  /* and none inside a gap where a period is missing: nobody knows where the cycle turned */
+  var gp = !!(b && !b.p && st.gapOf(b.n - a.n));
+  if ((S.cy.bc || gp) && phase !== 'mens' || S.cy.op && !logged && dn === st.tdn) phase = '';
+  return { k: k, dn: dn, day: day, len: len, pl: pl, ov: ov, phase: phase, logged: logged, predicted: pred, win: win, ovu: !gp && !S.cy.bc && !st.vary && !logged && !pred && day === ov, pd: logged && run ? dn - run.sn + 1 : 0 };
 }
 function lfCyHead() {
   var st = lfCyStats(), t = ymd(today());
   if (!st.last || st.stale) return { h: st.stale ? 'Log your latest period' : 'Log your first period', s: 'Predictions start once there is a period to count from.', ph: '' };
+  if (st.last.sn > st.tdn) return { h: 'Period day 1', s: (S.cy.op ? 'Ongoing \u00b7 ' : 'Menstrual phase \u00b7 ') + 'cycle day 1', ph: 'mens' };
   var inf = lfCyInfo(t);
   if (S.cy.d[t] != null) return { h: 'Period day ' + inf.pd, s: (S.cy.op ? 'Ongoing · ' : 'Menstrual phase · ') + 'cycle day ' + inf.day, ph: 'mens' };
   if (lfCyUnsure()) return { h: 'Did your period end?', s: 'Started ' + fmtDay(S.cy.op), ph: 'mens' };
@@ -10953,7 +11032,7 @@ function lfCyRemSync(then) {
 }
 /* THE CYCLE THAT JUST CLOSED, once, in the first days of the next one: how long, how many workouts, and where they felt best and hardest. Only what the log can say; a row with nothing behind it is not drawn. */
 function lfCyRecapOf() {
-  var all = lfCyDone(), c = all[all.length - 1]; if (!c || c.len < 15 || c.len > 100) return null;
+  var all = lfCyDone(), cs = lfCyCycles(), c = cs[cs.length - 2]; if (!c || c.gap || c.len < 15 || c.len > 100) return null;
   var o = all.slice(0, -1).map(function (x) { return x.len; }).filter(function (n) { return n >= 15 && n <= 100; }), df = o.length ? c.len - Math.round(lfCyMed(o)) : 0;
   var rows = [['<path d="M12 3.500c3.500 4.200 6 7.300 6 10.500a6 6 0 0 1-12 0c0-3.200 2.500-6.300 6-10.500z"/>', 'Period', c.pl + (c.pl === 1 ? ' day' : ' days')], [LF_SUI.bar, 'Workouts', String(lfCyWork(c).wo)]];
   if (!lfCyNoPh()) {
@@ -10976,6 +11055,7 @@ function lfCyRecapSoon() {
 /* THE CYCLE CARD, under the grid: where you are, what the phase can mean for training, and the two things you do most. The grid above already shows the week, so there is no strip here. */
 /* ON THE GRID, beside the workouts: a period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is a teal dot. A workout day keeps its own fill and only takes the dot. */
 function lfCyMark(node, k) {
+  if (node && lfCySpot(k)) { node.appendChild(el('<i class="lf-cysp" aria-hidden="true"></i>')); var sl = node.getAttribute('aria-label'); if (sl !== null) node.setAttribute('aria-label', sl + ', spotting'); }
   var inf = lfCyInfo(k); if (!inf || !node) return;
   var m = inf.logged ? 'p' : inf.predicted ? 'pr' : '';
   /* KEPT TO THE DAYS THAT MATTER: a down arrow on the last five days before a period, an up arrow on the three days around ovulation, and nothing on the rest of the month. It is a corner mark and never a fill, so a workout, a rest day or a period day keeps its own look and a logged session always shows over the cycle. */
@@ -10987,6 +11067,7 @@ function lfCyMark(node, k) {
 }
 function lfCyLegend() {
   var k = el('<div class="lf-cy-key" role="button" tabindex="0" aria-label="Open the cycle"><span><i class="lf-cym is-p"></i>Period</span><span><i class="lf-cym is-pr"></i><em></em></span></div>'); $('em', k).textContent = lfCyStats().vary ? 'Could start' : 'Predicted';
+  if (S.cy.sp && Object.keys(S.cy.sp).length) k.appendChild(el('<span><i class="lf-cysp"></i>Spotting</span>'));
   k.addEventListener('click', function () { lfCyGo(); });
   k.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lfCyGo(); } });
   return k;
@@ -11028,10 +11109,13 @@ var CY_DO = [
 var CY_BACK = ('squat frontsq pausesq boxsq zerch smithsq heelsmith sumosq '
   + 'deadlift sumodl trapdl rdl smithrdl mrdl sldl dbrdl dbsldl dbdeadlift slrdl dbsldlr goodam rackpull kbswing '
   + 'bbrow pendlay tbar smithrow dbbor landrow meadows').split(' ');
+var CY_MILD = { back: 'Mild back pain', headache: 'A mild headache', cramps: 'Mild cramps', tired: 'A little tired', bloating: 'Mild bloating' };
 function lfCyLogged(k) {
   if (!lfCyOn()) return [];
   var sx = S.cy.sx[k] || [], f = S.cy.d[k];
-  return CY_DO.filter(function (r) { return r[0] === 'f' + f || sx.indexOf(r[0]) >= 0; }).map(function (r) { return r[1]; });
+  /* A MILD ONE CHANGES NOTHING ABOUT THE WEIGHTS, and is said after whatever does. One with no strength said is read as it always was */
+  var hit = CY_DO.filter(function (r) { return r[0] === 'f' + f || sx.indexOf(r[0]) >= 0; }), soft = function (r) { return !!r[1].h && r[0] !== 'f3' && lfCySev(k, r[0]) === 1; };
+  return hit.filter(function (r) { return !soft(r); }).map(function (r) { return r[1]; }).concat(hit.filter(soft).map(function (r) { return { w: CY_MILD[r[0]].toLowerCase(), t: 'Train as planned', s: CY_MILD[r[0]] + '. Your next step is ready. If it builds, stay at last time.' }; }));
 }
 /* ONE LIFT ON ONE DAY: whether it holds, and why. Null when nothing logged changes it. */
 function lfCyDo(k, id) {
@@ -11052,7 +11136,7 @@ function lfCyRough(k) {
 var CY_REST = [['cramps', 'cramps'], ['headache', 'a headache'], ['back', 'back pain'], ['tired', 'feeling tired']];
 function lfCyRestWhy(k) {
   if (!lfCyOn() || S.cy.d[k] !== 3) return '';
-  var sx = S.cy.sx[k] || [], w = CY_REST.filter(function (q) { return sx.indexOf(q[0]) >= 0; });
+  var sx = S.cy.sx[k] || [], w = CY_REST.filter(function (q) { return sx.indexOf(q[0]) >= 0 && lfCySev(k, q[0]) !== 1; });
   return w.length ? 'heavy flow and ' + w[0][1] : '';
 }
 function lfCyRest() {
@@ -11156,6 +11240,7 @@ function lfCyRing() {
   var st = lfCyStats(), hd = lfCyHead(), t = ymd(today()), inf = lfCyInfo(t), n = Math.max(21, st.vary ? st.hi : st.cl), unsure = lfCyUnsure(), logged = S.cy.d[t] != null;
   var big = '', small = '', foot = hd.s;
   if (!st.last || st.stale) { small = st.stale ? 'Your latest period' : 'Your first period'; big = 'Log it'; foot = 'Predictions start from there'; }
+  else if (st.last.sn > st.tdn) { small = S.cy.op ? 'Period, ongoing' : 'Period'; big = 'Day 1'; foot = 'Cycle day 1'; }
   else if (unsure) { small = 'Started ' + lfCyShort(S.cy.op); big = 'Ended?'; foot = 'Cycle day ' + inf.day; }
   else if (logged) { small = S.cy.op ? 'Period, ongoing' : 'Period'; big = 'Day ' + inf.pd; foot = 'Cycle day ' + inf.day + (st.vary ? '' : ' of ' + st.cl); }
   else if (st.vary) {
@@ -11169,7 +11254,7 @@ function lfCyRing() {
   var cx = 118, r = 104, seg = [];
   for (var i = 0; i < n; i++) {
     var a0 = (i / n) * 2 * Math.PI - Math.PI / 2 + .022, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2 - .022, d = i + 1, ov = st.cl - 13;
-    var cls = st.last && !st.stale ? (d <= (unsure || !logged ? st.last.en - st.last.sn + 1 : Math.max(st.pl, inf.pd)) ? 'is-m' : st.vary ? (d > st.lo ? 'is-w' : '') : !S.cy.bc && Math.abs(d - ov) <= 1 ? 'is-o' : '') : '';
+    var cls = st.last && !st.stale ? (d <= (unsure || !logged || !S.cy.op ? st.last.en - st.last.sn + 1 : Math.max(st.pl, inf.pd)) ? 'is-m' : st.vary ? (d > st.lo ? 'is-w' : '') : !S.cy.bc && Math.abs(d - ov) <= 1 ? 'is-o' : '') : '';
     seg.push('<path style="--i:' + i + '" class="' + cls + '" d="M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cx + r * Math.sin(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cx + r * Math.sin(a1)).toFixed(1) + '"/>');
   }
   if (inf && st.last && !st.stale) { var at = ((Math.min(inf.day, n) - .5) / n) * 2 * Math.PI - Math.PI / 2; seg.push('<circle class="lf-cyr-at" cx="' + (cx + r * Math.cos(at)).toFixed(1) + '" cy="' + (cx + r * Math.sin(at)).toFixed(1) + '" r="10"/>'); }
@@ -11184,12 +11269,14 @@ function lfCyRing() {
   $('span', lg).textContent = end ? 'End period' : logged ? 'Edit period' : 'Log period'; $('span', sx).textContent = 'Log symptoms';
   lg.classList.add('is-cyl'); sx.classList.add('is-cys'); lg.classList.remove('is-log');
   if (calCyFresh) { calCyFresh = 0; c.classList.add('is-fresh'); }
+  /* left open past midnight the card still says yesterday: what a press logs is the day it is pressed on */
+  var now = function () { if (ymd(today()) === t) return; lfDayTurn(); t = ymd(today()); end = lfCyGoing() || lfCyUnsure(); logged = S.cy.d[t] != null; };
   lg.addEventListener('click', function () {
-    if (end) return lfCyEndSheet();
+    now(); if (end) return lfCyEndSheet();
     if (logged) { lfCyLogSheet(t); return; }
-    var ad = lfCyAdd(t); calCyFresh = 1; lfCyAfter(); buzz(8); var pi = lfCyInfo(t); /* close enough to the last one, it is that one going on */ lfToast(pi && pi.pd > 1 ? 'Added to this period, day ' + pi.pd : 'Period started', ad.undo);
+    lfCyStart(t);
   });
-  sx.addEventListener('click', function () { lfCyLogSheet(t); });
+  sx.addEventListener('click', function () { now(); lfCyLogSheet(t); });
   return c;
 }
 /* LOGGING A DAY is a sheet, so the view itself only shows what was logged: the day's switch, how heavy and how you felt sit together there, and today's says back what your coach will do with it as you press */
@@ -11205,35 +11292,51 @@ function lfCyLogSheet(k, after) {
 }
 /* TURNING A DAY ON: beside a day already logged it is one more day of that period. On its own it is a period you are adding, so it fills your usual length from there, and if that reaches today the period is still going. Returns what it did and how to take it back. */
 function lfCyAdd(k) {
-  var c = S.cy, t = ymd(today()), kn = lfCyDn(k), tdn = lfCyDn(t), was = { d: Object.assign({}, c.d), op: c.op, oc: c.oc }, near = false, n = 1, i;
+  var c = S.cy, t = ymd(today()), kn = lfCyDn(k), tdn = lfCyDn(t), was = { d: Object.assign({}, c.d), op: c.op, oc: c.oc, gs: Object.assign({}, c.gs) }, gs = {}, near = false, n = 1, i;
   for (i = 1; i <= 3; i++) if (c.d[lfCyDk(kn - i)] != null || c.d[lfCyDk(kn + i)] != null) near = true;
-  c.d[k] = 2;
-  if (near) { if (k === t) { lfCyRuns().forEach(function (r) { if (tdn >= r.sn && tdn <= r.en) c.op = r.s; }); } }
+  c.d[k] = 2; if (c.gs) delete c.gs[k];
+  /* a day added in front of a period still going is where that period now starts */
+  if (near) lfCyRuns().forEach(function (r) { if (k === t && tdn >= r.sn && tdn <= r.en || c.op && lfCyDn(c.op) >= r.sn && lfCyDn(c.op) <= r.en) c.op = r.s; });
   else {
     var pl = lfCyStats().pl;
-    for (i = 1; i < pl && kn + i <= tdn; i++) { if (c.d[lfCyDk(kn + i + 1)] != null && kn + i + 1 <= tdn) break; c.d[lfCyDk(kn + i)] = 2; n++; }
-    if (kn + pl - 1 >= tdn) c.op = k;
+    for (i = 1; i < pl && kn + i <= tdn; i++) { if (c.d[lfCyDk(kn + i + 1)] != null && kn + i + 1 <= tdn) break; c.d[lfCyDk(kn + i)] = 2; gs[lfCyDk(kn + i)] = 1; n++; }
+    /* one that was never ended is closed by this one, before this one takes its place */
+    if (c.op) lfCyOpenFill();
+    if (kn + pl - 1 >= tdn) { c.op = k; c.gs = gs; delete c.oc; }
   }
-  return { n: n, going: c.op === k && was.op !== k, undo: function () { c.d = was.d; if (was.op) c.op = was.op; else delete c.op; if (was.oc) c.oc = was.oc; else delete c.oc; lfCyAfter(); } };
+  /* a day that is part of a period is not spotting as well */
+  var sp0 = c.sp ? Object.assign({}, c.sp) : null; if (c.sp) for (i = 0; i < n; i++) delete c.sp[lfCyDk(kn + i)];
+  return { n: n, going: c.op === k && was.op !== k, undo: function () { c.d = was.d; if (sp0) c.sp = sp0; if (was.op) c.op = was.op; else delete c.op; if (was.oc) c.oc = was.oc; else delete c.oc; if (was.op) c.gs = was.gs; else delete c.gs; lfCyAfter(); } };
+}
+/* IT STARTED TODAY, from the ring or from Home: one press, and the way back beside it */
+function lfCyStart(t) {
+  var ad = lfCyAdd(t); calCyFresh = 1; lfCyAfter(); buzz(8); var pi = lfCyInfo(t); /* close enough to the last one, it is that one going on */ lfToast(pi && pi.pd > 1 ? 'Added to this period, day ' + pi.pd : 'Period started', ad.undo);
+}
+/* and still going, as of today */
+function lfCyStill() {
+  var c = S.cy, a = lfCyDn(c.op), tdn = lfCyDn(ymd(today()));
+  c.oc = ymd(today()); for (var x = a; x <= tdn; x++) if (x > a + LF_CY_OPMAX - 1 && c.d[lfCyDk(x)] == null) c.d[lfCyDk(x)] = 2; lfCyAfter();
 }
 /* WHEN IT ENDED: you notice the day after as often as on the day, so it asks for the last day instead of taking today. */
 function lfCyEndSheet() {
   var c = S.cy, a = lfCyDn(c.op), tdn = lfCyDn(ymd(today())), b = el('<div class="lf-list lf-cy-end"></div>'), sh;
-  for (var d = tdn; d >= Math.max(a, tdn - 13); d--) (function (d) {
+  for (var d = tdn; d >= Math.max(a, tdn - 40); d--) (function (d) {
     var k = lfCyDk(d), r = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b></div><span class="lf-li-r lf-num"></span></button>');
     r.dataset.d = k; $('b', r).textContent = d === tdn ? 'Today' : d === tdn - 1 ? 'Yesterday' : fmtDay(k); $('.lf-li-r', r).textContent = (d - a + 1) + (d === a ? ' day' : ' days');
     r.addEventListener('click', function () {
-      var was = { d: Object.assign({}, c.d), op: c.op, oc: c.oc };
-      for (var x = a; x <= d; x++) if (x === d && c.d[lfCyDk(x)] == null) c.d[lfCyDk(x)] = 2;
+      var was = { d: Object.assign({}, c.d), op: c.op, oc: c.oc, gs: Object.assign({}, c.gs) }, lp = a;
+      /* every day up to the last one counts; a day taken out in the middle stays out */
+      for (var x = a; x <= d; x++) if (c.d[lfCyDk(x)] != null) lp = x;
+      for (x = lp + 1; x <= d; x++) c.d[lfCyDk(x)] = 2;
       Object.keys(c.d).forEach(function (q) { var n = lfCyDn(q); if (n > d && n <= tdn) delete c.d[q]; });
-      delete c.op; delete c.oc; buzz(8); sh.close(); lfCyAfter();
-      lfToast('Period ended ' + (d === tdn ? 'today' : d === tdn - 1 ? 'yesterday' : lfCyShort(k)), function () { c.d = was.d; c.op = was.op; if (was.oc) c.oc = was.oc; lfCyAfter(); });
+      delete c.op; delete c.oc; delete c.gs; buzz(8); sh.close(); lfCyAfter();
+      lfToast('Period ended ' + (d === tdn ? 'today' : d === tdn - 1 ? 'yesterday' : lfCyShort(k)), function () { c.d = was.d; c.op = was.op; c.gs = was.gs; if (was.oc) c.oc = was.oc; lfCyAfter(); });
     });
     b.appendChild(r);
   })(d);
   if (lfCyUnsure() || tdn - a + 1 > lfCyStats().pl) {
     var g = el('<button type="button" class="lf-btn is-full" id="lfCyStill">Still going</button>');
-    g.addEventListener('click', function () { c.oc = ymd(today()); for (var x = a; x <= tdn; x++) if (x > a + LF_CY_OPMAX - 1 && c.d[lfCyDk(x)] == null) c.d[lfCyDk(x)] = 2; sh.close(); lfCyAfter(); });
+    g.addEventListener('click', function () { sh.close(); lfCyStill(); });
     b.appendChild(g);
   }
   sh = lfSheet({ title: 'Last day of your period', body: b, key: 'cyend' });
@@ -11251,10 +11354,11 @@ function lfCyWeek(k) {
     var kk = lfCyDk(dn), inf = lfCyInfo(kk), b = el('<button type="button" class="lf-cywk-b"><span></span><b></b><i></i></button>');
     $('span', b).textContent = 'MTWTFSS'.charAt(i); $('b', b).textContent = parseYmd(kk).getDate();
     if (inf && inf.logged) b.classList.add('is-p'); else if (inf && inf.predicted) b.classList.add('is-pr'); if (inf && inf.win) b.classList.add('is-cyw');
+    if (lfCySpot(kk)) b.classList.add('is-sp');
     if (dn === tdn) b.classList.add('is-t');
     if (woOn(kk).length) b.classList.add('is-w');
     b.setAttribute('aria-pressed', kk === k ? 'true' : 'false');
-    b.setAttribute('aria-label', fmtDay(kk) + (inf && inf.logged ? ', period day' : inf && inf.win ? ', period could start' : inf && inf.predicted ? ', predicted period' : '') + (woOn(kk).length ? ', workout' : ''));
+    b.setAttribute('aria-label', fmtDay(kk) + (inf && inf.logged ? ', period day' : inf && inf.win ? ', period could start' : inf && inf.predicted ? ', predicted period' : '') + (lfCySpot(kk) ? ', spotting' : '') + (woOn(kk).length ? ', workout' : ''));
     b.disabled = dn < lo || dn > hi;
     b.addEventListener('click', function () { calCy = kk; calCyPop = 1; lfRenderCal(); });
     row.appendChild(b);
@@ -11272,7 +11376,8 @@ function lfCyDayCard(k) {
   }
   var chips = [];
   if (S.cy.d[k] != null) chips.push(CY_FLOW[S.cy.d[k]] + ' flow');
-  CY_SX.forEach(function (q) { if ((S.cy.sx[k] || []).indexOf(q[0]) >= 0) chips.push(q[1]); });
+  if (lfCySpot(k)) chips.push('Spotting');
+  CY_SX.forEach(function (q) { if ((S.cy.sx[k] || []).indexOf(q[0]) >= 0) { var sv = lfCySev(k, q[0]); chips.push(q[1] + (sv ? sv === 2 ? ', strong' : ', mild' : '')); } });
   woOn(k).forEach(function (w) { lfFeltLabs(w).forEach(function (q) { chips.push('Session: ' + q.toLowerCase()); }); });
   chips.forEach(function (x) { var i = el('<span class="lf-cyday-i"></span>'); i.textContent = x; box.appendChild(i); });
   if (calCyPop) { calCyPop = 0; box.classList.add('lf-cyin-u'); }
@@ -11293,8 +11398,9 @@ var CY_WHERE = { mens: 'during your period', pre: 'in the five days before your 
 function lfCyPatterns() {
   var st = lfCyStats(), runs = st.runs, cyc = [], by = {}, out = [];
   if (runs.length < 4) return out;
-  for (var i = 0; i < runs.length - 1; i++) cyc.push({ a: runs[i].sn, len: runs[i + 1].sn - runs[i].sn, pl: runs[i].n });
-  cyc = cyc.slice(-6);
+  for (var i = 0; i < runs.length - 1; i++) if (!st.gapOf(runs[i + 1].sn - runs[i].sn)) cyc.push({ a: runs[i].sn, len: runs[i + 1].sn - runs[i].sn, pl: runs[i].n });
+  /* a gap with a period missing is not a cycle, here or anywhere else */
+  if (cyc.length < 3) return out; cyc = cyc.slice(-6);
   var feed = {}; Object.keys(S.cy.sx).forEach(function (k) { feed[k] = S.cy.sx[k].slice(); });
   S.wo.forEach(function (w) { lfFelt(w).forEach(function (q) { var a = feed[w.d] = feed[w.d] || []; if (a.indexOf('s:' + q) < 0) a.push('s:' + q); }); });
   Object.keys(feed).forEach(function (k) {
@@ -11339,18 +11445,57 @@ function lfCyDayRow(k) {
 }
 function lfCyWoLine(k) {
   var inf = lfCyInfo(k); if (!inf) return '';
-  var labs = []; CY_SX.forEach(function (q) { if ((S.cy.sx[k] || []).indexOf(q[0]) >= 0) labs.push(q[1].toLowerCase()); });
+  var labs = lfCySpot(k) ? ['spotting'] : []; CY_SX.forEach(function (q) { if ((S.cy.sx[k] || []).indexOf(q[0]) >= 0) labs.push(q[1].toLowerCase()); });
   return (inf.logged ? 'Period day ' + inf.pd : inf.phase ? CY_PH[inf.phase].n + ' · cycle day ' + inf.day : 'Cycle day ' + inf.day) + (labs.length ? ' · ' + labs.join(', ') : '');
+}
+/* LOG IT FROM HOME. The card said a period was due and pressing it only led to the calendar, so the one day it mattered took three presses. Not yet is for today and it asks again tomorrow, for two weeks; Still going is the same for the end. */
+function lfCyHomeQ() {
+  if (!lfCyOn()) return null;
+  var st = lfCyStats(), t = ymd(today()), c = S.cy, inf = lfCyInfo(t), q = null;
+  if (!st.last || st.stale || st.last.sn > st.tdn || !inf) return null;
+  if (c.op) {
+    if (c.oc === t) return null;
+    if (lfCyUnsure()) q = { t: 'Did it end?', s: 'Started ' + lfCyShort(c.op), end: 1 };
+    else if (lfCyGoing() && inf.pd > st.pl) q = { t: 'Period day ' + inf.pd, s: 'Usually ' + st.pl + ' days', end: 1 };
+  } else if (c.d[t] == null && c.ny !== t) {
+    if (st.vary) { if (st.tdn >= st.w0 && st.tdn <= st.w1 + 14) q = st.tdn > st.w1 ? { t: 'Longer than usual', s: 'Cycle day ' + inf.day } : { t: 'Period any day', s: 'Cycle day ' + inf.day }; }
+    else if (st.late && st.late <= 14) q = c.bc ? { t: 'Cycle day ' + inf.day, s: 'Any bleeding?' } : { t: st.late + (st.late === 1 ? ' day late' : ' days late'), s: 'Period due ' + lfCyShort(lfCyDk(st.base)) };
+    else if (!st.late && st.ns === st.tdn) q = { t: 'Period due today', s: 'Cycle day ' + inf.day };
+  }
+  if (!q) return null;
+  var w = el('<div class="lf-card lf-cyask" ><button type="button" class="lf-cyask-t"><i class="lf-cym" aria-hidden="true"></i><div><b></b><p></p></div></button><div class="lf-cyask-b"><button type="button" id="lfCyNot"></button><button type="button" class="is-y" id="lfCyDid"></button></div></div>');
+  w.id = 'lfCyNote';   $('b', w).textContent = q.t; $('p', w).textContent = q.s; $('#lfCyNot', w).textContent = q.end ? 'Still going' : 'Not yet'; $('#lfCyDid', w).textContent = q.end ? 'Ended' : 'Started';
+  $('.lf-cyask-t', w).setAttribute('aria-label', q.t + '. ' + q.s + '. Open the cycle');
+  $('.lf-cyask-t', w).addEventListener('click', function () { lfGo('cal'); lfCyGo(); });
+  /* left open past midnight, a press is about the day it is pressed on */
+  var now = function () { if (ymd(today()) !== t) { lfDayTurn(); t = ymd(today()); } };
+  $('#lfCyNot', w).addEventListener('click', function () { now(); buzz(6); if (q.end) { if (S.cy.op) lfCyStill(); return; } S.cy.ny = t; lfSave(); lfRender(); });
+  $('#lfCyDid', w).addEventListener('click', function () { now(); if (q.end) { if (S.cy.op) lfCyEndSheet(); return; } if (S.cy.d[t] == null) lfCyStart(t); });
+  return w;
+}
+/* WHAT USUALLY COMES TOMORROW, from the last six starts and nothing else: a symptom logged on the same day of the period, or the same day before it, in three of them or more and in three of every five. Said the day before the first such day, once, and never when today already has something logged. A likelihood and a count, never a promise, and it changes nothing about the plan. */
+function lfCyAhead() {
+  var st = lfCyStats(), t = ymd(today()), out = [];
+  if (!st.last || st.stale || st.vary || st.late || (S.cy.sx[t] || []).length || lfCySpot(t)) return null;
+  var tm = st.tdn + 1, live = st.last.sn <= st.tdn && tm - st.last.sn < Math.max(st.pl, 5), at = live ? st.last.sn : st.ns, o = tm - at;
+  if (o < -5 || o > 6) return null;
+  var ss = st.runs.filter(function (r) { return r.sn !== at; }).slice(-6).map(function (r) { return r.sn; }); if (ss.length < 3) return null;
+  var on = function (id, d) { return ss.filter(function (a) { return (S.cy.sx[lfCyDk(a + d)] || []).indexOf(id) >= 0; }).length; }, ok = function (n) { return n >= 3 && n / ss.length >= .6; };
+  CY_SX.forEach(function (q) { var n = on(q[0], o); if (ok(n) && !ok(on(q[0], o - 1))) out.push({ id: q[0], n: n }); });
+  if (!out.length) return null;
+  out.sort(function (a, b) { return b.n - a.n; }); var x = out[0], nm = { tired: 'Tiredness' }[x.id] || CY_SX.filter(function (q) { return q[0] === x.id; })[0][1];
+  return { t: nm + ' likely tomorrow', s: (o >= 0 ? 'On day ' + (o + 1) + ' of your period' : o === -1 ? 'The day before your period' : -o + ' days before your period') + ' in ' + x.n + ' of your last ' + ss.length + ' cycles.' };
 }
 function lfCyNote() {
   if (!lfCyOn()) return null;
   var t = ymd(today()), hd = lfCyHead(), ln = lfCyTrainLine(t), inf = lfCyInfo(t);
   if (!ln) return null;
   /* ONE LINE EVERY DAY, not only on a day something was logged: where you are in the cycle, what you logged, and what it means for the session in front of you */
-  var labs = []; CY_SX.forEach(function (q) { if ((S.cy.sx[t] || []).indexOf(q[0]) >= 0) labs.push(q[1].toLowerCase()); });
+  var labs = lfCySpot(t) ? ['spotting'] : []; CY_SX.forEach(function (q) { if ((S.cy.sx[t] || []).indexOf(q[0]) >= 0) labs.push(q[1].toLowerCase()); });
   var c = el('<button type="button" class="lf-card lf-cy-note" id="lfCyNote"><i class="lf-cym" aria-hidden="true"></i><div><b></b><p></p></div></button>');
   $('b', c).textContent = inf ? hd.h + (labs.length ? ' · ' + labs.join(', ') : '') : lfCap(labs.join(', '));
   $('p', c).textContent = ln.t + '. ' + ln.s;
+  var ah = labs.length ? null : lfCyAhead(); if (ah) { $('b', c).textContent = ah.t; $('p', c).textContent = ah.s; }
   c.addEventListener('click', function () { lfGo('cal'); lfCyGo(); });
   return c;
 }
@@ -11369,7 +11514,7 @@ function lfCyDone() { return lfCyCycles().filter(function (c) { return !c.cur &&
 function lfCyBucket(c, day) { return day <= c.pl ? 'mens' : lfCyNoPh() || c.gap ? 'n' : Math.abs(day - c.ov) <= 1 ? 'ovu' : day < c.ov ? 'fol' : 'lut'; }
 function lfCyAvg(a) { return a.length ? Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length) : 0; }
 function lfCySxDays(c) { var n = 0; for (var d = 0; d < c.len; d++) { var q = S.cy.sx[lfCyDk(c.a + d)]; if (q && q.length) n++; } return n; }
-function lfCyWork(c) { return windowStats(parseYmd(c.k), parseYmd(lfCyDk(c.a + c.len - 1))); }
+function lfCyWork(c) { return windowStats(parseYmd(c.k), parseYmd(lfCyDk(c.a + (c.cur ? Math.max(c.len, c.day) : c.len) - 1))); }
 /* HOW YOU LIFTED IN EACH PHASE, against yourself: every lift is compared with its own average (so a squat and a curl count alike), and each session goes into the phase it fell in. A lift needs four sessions to have an average, a phase needs three samples to say anything, and it is never more than "you tend to". */
 function lfCyStrength(only, minN) {
   var all = lfCyDone(), pts = {}, bk = { mens: [], fol: [], ovu: [], lut: [] }, out = {};
@@ -11411,9 +11556,11 @@ function lfCyStrip(c) {
   w.setAttribute('aria-label', (c.cur ? 'Day ' + c.day + ' of about ' + c.len : c.len + ' days') + ', period ' + c.pl + (c.pl === 1 ? ' day' : ' days') + (lfCyNoPh() || c.gap ? '' : ', ovulation around day ' + c.ov));
   return w;
 }
+/* how long a cycle usually is, said the same on the row and on the page it opens */
+function lfCyUsual(done) { var l = done.slice(-6).map(function (c) { return c.len; }), lo = Math.min.apply(null, l), hi = Math.max.apply(null, l); return hi - lo > 9 ? lo + '\u2013' + hi : String(lfCyMed(l)); }
 function lfCyHistRow() {
   var cs = lfCyCycles(), done = lfCyDone(), b = el('<button type="button" class="lf-card lf-cyhr" id="lfCyHistRow"><span><b>Cycle history</b><span></span></span>' + IC.right + '</button>');
-  $('span span', b).textContent = cs.length + (cs.length === 1 ? ' cycle' : ' cycles') + (done.length ? ' \u00b7 usually ' + (lfCyStats().vary && lfCyStats().lens.length > 2 ? lfCyStats().lo + '–' + lfCyStats().hi : lfCyStats().cl) + ' days' : '');
+  $('span span', b).textContent = cs.length + (cs.length === 1 ? ' cycle' : ' cycles') + (done.length ? ' \u00b7 usually ' + lfCyUsual(done) + ' days' : '');
   b.addEventListener('click', function () { lfCyOpen('hist'); });
   return b;
 }
@@ -11445,7 +11592,7 @@ function lfCyHistView(root) {
     var sm = el('<div class="lf-card lf-cyv-s" id="lfCySum"><div class="lf-lab">Your cycles</div></div>');
     /* ONE LINE, NOT THREE: what is usual, and a quiet word only when the last cycle or period was outside the common range or the length moves about. "In range" three times said nothing. */
     var aL = lfCyMed(lens), aP = lfCyAvg(recent.map(function (c) { return c.pl; })), far = Math.abs(last.len - aL) > 3, farP = Math.abs(last.pl - aP) > 1, odd = last.len < 21 && far ? 'Last was short' : last.len > 35 && far ? 'Last was long' : last.pl < 3 && farP ? 'Last period short' : last.pl > 7 && farP ? 'Last period long' : done.length > 1 && hi - lo > 9 ? 'Varies' : 'Steady';
-    sm.appendChild(lfCyLine('Usually', (hi - lo > 9 ? lo + '\u2013' + hi : aL) + ' days \u00b7 period ' + aP + (aP === 1 ? ' day' : ' days'), odd, odd !== 'Steady'));
+    sm.appendChild(lfCyLine('Usually', lfCyUsual(done) + ' days \u00b7 period ' + aP + (aP === 1 ? ' day' : ' days'), odd, odd !== 'Steady'));
     root.appendChild(sm);
   }
   if (done.length >= 3) {
@@ -11498,10 +11645,11 @@ function lfCyDetail(root, a) {
   var top = el('<div class="lf-card lf-cyv-s" id="lfCyOne"></div>'); top.appendChild(lfCyStrip(c));
   var kv = function (a1, b1) { var r = el('<div class="lf-cyl lf-cykv"><span></span><span></span></div>'); r.firstChild.textContent = a1; r.lastChild.textContent = b1; return r; };
   top.appendChild(kv('Period', c.pl + (c.pl === 1 ? ' day' : ' days'))); if (!lfCyNoPh() && !c.gap) top.appendChild(kv('Ovulation', 'About day ' + c.ov)); if (c.gap) top.appendChild(kv('Not counted', 'A period may be missing')); root.appendChild(top);
-  var cnt = {}; for (var d = 0; d < c.len; d++) (S.cy.sx[lfCyDk(c.a + d)] || []).forEach(function (id) { cnt[id] = (cnt[id] || 0) + 1; });
+  /* the one you are in runs to today, however late that is */
+  var LN = c.cur ? Math.max(c.len, c.day) : c.len, cnt = {}; for (var d = 0; d < LN; d++) (S.cy.sx[lfCyDk(c.a + d)] || []).forEach(function (id) { cnt[id] = (cnt[id] || 0) + 1; });
   var ids = CY_SX.filter(function (q) { return cnt[q[0]]; }).sort(function (x, y) { return cnt[y[0]] - cnt[x[0]]; });
   if (ids.length) { var fc = el('<div class="lf-card lf-cyv-s" id="lfCyFelt"><div class="lf-lab">How you felt</div></div>'); ids.forEach(function (q) { fc.appendChild(kv(q[1], cnt[q[0]] + (cnt[q[0]] === 1 ? ' day' : ' days'))); }); root.appendChild(fc); }
-  var fc2 = {}; S.wo.forEach(function (w) { var n = lfCyDn(w.d); if (n >= c.a && n < c.a + c.len) lfFelt(w).forEach(function (q) { fc2[q] = (fc2[q] || 0) + 1; }); });
+  var fc2 = {}; S.wo.forEach(function (w) { var n = lfCyDn(w.d); if (n >= c.a && n < c.a + LN) lfFelt(w).forEach(function (q) { fc2[q] = (fc2[q] || 0) + 1; }); });
   var fids = LF_FT.filter(function (q) { return fc2[q[0]]; });
   if (fids.length) { var fcd = el('<div class="lf-card lf-cyv-s" id="lfCySes"><div class="lf-lab">How sessions felt</div></div>'); fids.forEach(function (q) { fcd.appendChild(kv(q[1], fc2[q[0]] + (fc2[q[0]] === 1 ? ' session' : ' sessions'))); }); root.appendChild(fcd); }
   var ws = lfCyWork(c);
@@ -11545,7 +11693,7 @@ function lfCyView(root) {
 function lfCySub() {
   var hd = lfCyHead(), inf = lfCyInfo(ymd(today()));
   var bt = el('<button type="button" class="lf-cy-sub" id="lfCySub"><i class="lf-cym"></i><span></span></button>');
-  $('span', bt).textContent = (inf && !hd.stale && !/^Period day/.test(hd.h) ? 'Day ' + inf.day + ' \u00b7 ' + hd.h.charAt(0).toLowerCase() + hd.h.slice(1) : hd.h);
+  $('span', bt).textContent = (inf && !hd.stale && !/^(Period|Cycle) day/.test(hd.h) ? 'Day ' + inf.day + ' \u00b7 ' + hd.h.charAt(0).toLowerCase() + hd.h.slice(1) : hd.h);
   bt.setAttribute('aria-label', 'Cycle: ' + $('span', bt).textContent + '. Open the cycle');
   bt.addEventListener('click', function () { lfCyGo(); });
   return bt;
@@ -11568,39 +11716,49 @@ function lfCyDaySec(k) {
     ph.textContent = (inf.phase ? CY_PH[inf.phase].s + ' · c' : 'C') + 'ycle day ' + inf.day + (inf.win ? ' · period could start' : inf.predicted ? ' · predicted period' : '') + (inf.ovu ? ' · estimated ovulation' : '');
   } else { ph.textContent = past ? 'Before your first logged period' : ''; ph.hidden = !past; }
   if (!past) return w;
-  var on = S.cy.d[k] != null, row = el('<div class="lf-bshow lf-cy-row"><span>Period day</span><button type="button" class="lf-tgl" role="switch" aria-label="Period day"><i></i></button></div>'), tg = $('button', row);
-  tg.setAttribute('aria-checked', on ? 'true' : 'false');
-  tg.addEventListener('click', function () { 
-    var c = S.cy, t = ymd(today()), ad = null;
-    if (c.d[k] != null) {
-      delete c.d[k];
-      /* today off ends it; the first day off means it started a day later; a day in the middle just comes out */
-      if (c.op && k === t) { delete c.op; delete c.oc; } else if (c.op === k) { var nx = Object.keys(c.d).filter(function (q) { return q > k && q <= t; }).sort()[0]; if (nx) c.op = nx; else { delete c.op; delete c.oc; } }
-    } else ad = lfCyAdd(k);
-    buzz(8); lfCyAfter(); var nw = lfCyDaySec(k); w.replaceWith(nw);
-    if (ad && ad.n > 1) lfToast(ad.going ? 'Started ' + lfCyShort(k) + ', still going' : ad.n + ' days filled in', function () { ad.undo(); if (nw.parentNode) nw.replaceWith(lfCyDaySec(k)); });
-  });
-  w.appendChild(row);
-  if (on) {
-    var fl = el('<div class="lf-cy-g is-3 lf-cy-fl" role="group" aria-label="How heavy"></div>');
-    [1, 2, 3].forEach(function (n) {
-      var b = el('<button type="button" class="lf-pill"></button>'); b.textContent = CY_FLOW[n]; b.dataset.f = n; b.setAttribute('aria-pressed', S.cy.d[k] === n ? 'true' : 'false');
-      b.addEventListener('click', function () { S.cy.d[k] = n; lfSave(); $$('.lf-pill', fl).forEach(function (x) { x.setAttribute('aria-pressed', +x.dataset.f === n ? 'true' : 'false'); }); buzz(6); say(); });
-      fl.appendChild(b);
+  /* BLEEDING IS ONE ROW: how much, and spotting is one of the answers. The switch above the three made a day two decisions, and gave spotting nowhere to go but a period day, which moved every date after it. Pressed again it comes off, and anything that starts, ends or takes a day back can be undone. */
+  w.appendChild(el('<div class="lf-lab lf-cy-l">Bleeding</div>'));
+  var cur = lfCySpot(k) ? 's' : S.cy.d[k] != null ? String(S.cy.d[k]) : '', fl = el('<div class="lf-cy-g is-4 lf-cy-fl" role="group" aria-label="Bleeding"></div>');
+  var off = function () {
+    var c = S.cy, t = ymd(today()); if (c.d[k] == null) return;
+    /* the last day of one that is waiting to be ended, turned off, is the answer: it ended the day before */
+    if (c.op && k > c.op && k === Object.keys(c.d).filter(function (q) { return q <= t; }).sort().pop()) { delete c.op; delete c.oc; delete c.gs; }
+    delete c.d[k];
+    /* today off ends it; the first day off means it started a day later; a day in the middle just comes out */
+    if (c.op && k === t) { delete c.op; delete c.oc; } else if (c.op === k) { var nx = Object.keys(c.d).filter(function (q) { return q > k && q <= t; }).sort()[0]; if (nx) c.op = nx; else { delete c.op; delete c.oc; } }
+  };
+  [['s', 'Spotting'], ['1', CY_FLOW[1]], ['2', CY_FLOW[2]], ['3', CY_FLOW[3]]].forEach(function (q) {
+    var b = el('<button type="button" class="lf-pill"></button>'), f = q[0]; b.textContent = q[1]; b.dataset.f = f; b.setAttribute('aria-pressed', cur === f ? 'true' : 'false');
+    b.addEventListener('click', function () {
+      var c = S.cy, back = lfCySnap(), had = c.d[k] != null, op = !!c.op, say2 = '', ad = null;
+      if (f === 's') { if (cur === 's') delete c.sp[k]; else { off(); (c.sp || (c.sp = {}))[k] = 1; if (had) say2 = op && !c.op ? 'Spotting. Period ended' : 'Changed to spotting'; } }
+      else if (cur === f) { off(); say2 = op && !c.op ? 'Period ended' : 'Period day removed'; }
+      else if (had) { c.d[k] = +f; if (c.gs) delete c.gs[k]; }
+      else { ad = lfCyAdd(k); c.d[k] = +f; if (ad.n > 1) say2 = ad.going ? 'Started ' + lfCyShort(k) + ', still going' : ad.n + ' days filled in'; }
+      buzz(8); lfCyAfter(); var nw = lfCyDaySec(k); w.replaceWith(nw); var nb = $('.lf-cy-fl [data-f="' + f + '"]', nw); if (nb) nb.focus({ preventScroll: true });
+      if (say2) lfToast(say2, function () { back(); if (nw.parentNode) nw.replaceWith(lfCyDaySec(k)); });
     });
-    w.appendChild(fl);
-  }
+    fl.appendChild(b);
+  });
+  w.appendChild(fl);
   /* ONE GRID, EVERY BOX THE SAME, instead of pills of eight widths breaking where they fall */
   w.appendChild(el('<div class="lf-lab lf-cy-l">Symptoms</div>'));
   var sx = el('<div class="lf-cy-g is-4 lf-cy-sx" role="group" aria-label="How you felt"></div>');
+  /* ONCE FOR MILD, AGAIN FOR STRONG, AGAIN TO TAKE IT OFF. High energy is only ever there or not */
   CY_SX.forEach(function (q) {
-    var b = el('<button type="button" class="lf-pill"></button>'); b.textContent = q[1]; b.dataset.x = q[0]; b.setAttribute('aria-pressed', (S.cy.sx[k] || []).indexOf(q[0]) >= 0 ? 'true' : 'false');
+    var id = q[0], b = el('<button type="button" class="lf-pill"></button>'); b.dataset.x = id;
+    var paint = function () {
+      var p = (S.cy.sx[k] || []).indexOf(id) >= 0, v = p ? lfCySev(k, id) : 0; b.textContent = q[1]; if (v) { var sm = el('<small></small>'); sm.textContent = v === 2 ? 'Strong' : 'Mild'; b.appendChild(sm); }
+      b.classList.toggle('is-hi', v === 2 || p && id === 'energy'); b.setAttribute('aria-pressed', p ? 'true' : 'false'); if (v) b.setAttribute('aria-label', q[1] + (v === 2 ? ', strong' : ', mild')); else b.removeAttribute('aria-label');
+    };
     b.addEventListener('click', function () {
-      var a = (S.cy.sx[k] || []).slice(), i = a.indexOf(q[0]); if (i >= 0) a.splice(i, 1); else a.push(q[0]);
-      if (a.length) S.cy.sx[k] = a; else delete S.cy.sx[k];
-      b.setAttribute('aria-pressed', i >= 0 ? 'false' : 'true'); lfSave(); buzz(6); say();
+      var a = (S.cy.sx[k] || []).slice(), i = a.indexOf(id), v = i < 0 ? 0 : lfCySev(k, id), sv = S.cy.sv || (S.cy.sv = {}), m = sv[k] || (sv[k] = {});
+      if (i < 0) { a.push(id); if (id !== 'energy') m[id] = 1; } else if (id !== 'energy' && v < 2) m[id] = v + 1; else { a.splice(i, 1); delete m[id]; }
+      if (!Object.keys(m).length) delete sv[k];
+      if (a.length) S.cy.sx[k] = a; else delete S.cy.sx[k]; if (S.cy.gs) delete S.cy.gs[k];
+      paint(); lfSave(); buzz(6); say();
     });
-    sx.appendChild(b);
+    paint(); sx.appendChild(b);
   });
   w.appendChild(sx);
   woOn(k).slice(0, 2).forEach(function (q) { var f = lfFeel(q); if (f) { $('.lf-lab', f).textContent = 'How ' + q.n + ' felt'; w.appendChild(f); } });
@@ -11666,7 +11824,7 @@ var LF_CYI = ['<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h1
   '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', '<path d="M5 19V9M12 19V5M19 19v-7"/>'];
 function lfCyAskOn(at) {
   /* TWO PAGES on a card in the middle, like the question that led here: what it does in four lines, then the last period and Start tracking. Next, the back arrow or a swipe moves between them. */
-  var pl = (S.cy && S.cy.pl) || 5, tk = ymd(today());
+  var pl = (S.cy && S.cy.pl) || 5, tk = ymd(today()), when = '';
   var rows = [['Know where you are'], ['Train by how you feel'], ['A coach that adapts'], ['Graphs that explain the dips']].map(function (r, i) { return '<div><svg viewBox="0 0 24 24" aria-hidden="true">' + LF_CYI[i] + '</svg>' + r[0] + '</div>'; }).join('');
   var o = el('<div class="lf-gq lf-cyon" role="dialog" aria-modal="true" aria-labelledby="lfCymT"><div class="lf-gq-c" tabindex="-1"><div class="lf-cya-w"><div class="lf-cya-tr">'
     + '<div class="lf-cya-p"><h2 id="lfCymT">Track your cycle</h2><p>Log your period in a tap. Solva fits your training around it.</p><div class="lf-cyon-r">' + rows + '</div><button type="button" class="lf-cyon-go" id="lfCyNext">Next</button></div>'
@@ -11680,14 +11838,14 @@ function lfCyAskOn(at) {
     + '</div><button type="button" class="lf-cyon-go" id="lfCymOn">Start tracking</button></div>'
     + '</div><div class="lf-cya-dots" aria-hidden="true"><i class="is-on"></i><i></i></div></div><button type="button" class="lf-cyon-no" id="lfCyNo">Not now</button></div></div>');
   var tr = $('.lf-cya-tr', o), ps = $$('.lf-cya-p', o), dots = $$('.lf-cya-dots i', o), date = $('#lfCymStart', o), pv = $('.lf-cy-st b', o), bs = $$('.lf-cy-st button', o);
+  var lim = function () { var m = lfCyDk(lfCyDn(tk) - 20); if (when === 'now') date.min = m; else date.removeAttribute('min'); };
   function lasted() { pv.textContent = pl + ' days'; bs[0].disabled = pl <= 2; bs[1].disabled = pl >= 10; }
   lasted();
   bs[0].addEventListener('click', function () { if (pl > 2) { pl--; lasted(); } });
   bs[1].addEventListener('click', function () { if (pl < 10) { pl++; lasted(); } });
-  var when = '';
   $$('.lf-cyon-w button', o).forEach(function (x) {
     x.addEventListener('click', function () {
-      when = x.dataset.w; $$('.lf-cyon-w button', o).forEach(function (y) { y.setAttribute('aria-pressed', y === x ? 'true' : 'false'); });
+      when = x.dataset.w; lim(); $$('.lf-cyon-w button', o).forEach(function (y) { y.setAttribute('aria-pressed', y === x ? 'true' : 'false'); });
       wait();
       if (when === 'now' && !date.value) date.value = tk; else if (when === 'end' && date.value === tk) date.value = '';
       buzz(6);
@@ -11715,6 +11873,8 @@ function lfCyAskOn(at) {
   tr.addEventListener('pointerdown', function (e) { if (e.target.closest('input, button')) { x0 = null; return; } x0 = e.clientX; y0 = e.clientY; });
   tr.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) show(dx < 0 ? 1 : 0); });
   $('#lfCymOn', o).addEventListener('click', function () {
+    /* a date it cannot use is said, never moved or dropped without a word */
+    if (when) { var dv = date.value ? lfCyDn(date.value) : NaN, td = lfCyDn(tk), bad = !(dv <= td) ? (date.value ? 'That day has not come yet' : 'Add the day it started') : when === 'now' && dv < td - 20 ? 'That is over three weeks ago. Check the date' : ''; if (bad) { lfToast(bad); return; } }
     if (!S.cy) S.cy = { on: 1, pl: 5, cl: 28, d: {}, sx: {} }; S.cy.on = 1;
     if ($('#lfCymIr', o).getAttribute('aria-checked') === 'true') S.cy.ir = 1; else delete S.cy.ir;
     if ($('#lfCymBc', o).getAttribute('aria-checked') === 'true') S.cy.bc = 1; else delete S.cy.bc;
@@ -11743,7 +11903,7 @@ function lfCyAskSoon(n) {
   lfCyAsk();
 }
 /* SETTINGS, the row in You: the panel to turn it on, and once it is on the two defaults, off, and delete. Everything else is in the Calendar. */
-function lfCyKept() { return !!(S.cy && (Object.keys(S.cy.d || {}).length || Object.keys(S.cy.sx || {}).length)); }
+function lfCyKept() { return !!(S.cy && (Object.keys(S.cy.d || {}).length || Object.keys(S.cy.sx || {}).length || Object.keys(S.cy.sp || {}).length)); }
 function lfCyDelBtn() { var b = el('<button type="button" class="lf-btn is-bad is-full" id="lfCyDel">Delete cycle data</button>'); b.addEventListener('click', lfCyDelAsk); return b; }
 function lfCyDelAsk() { lfAsk('Delete cycle data?', 'Every period and symptom you logged is removed from this phone. There is no way to get it back.', 'Delete', function () { delete S.cy; lfCyAfter(); }); }
 function lfCyFill(bd) {
@@ -11866,7 +12026,7 @@ function lfRenderCal() {
       else if (S.rd[k]) { cell.classList.add('is-rest'); $('.lf-dots', cell).innerHTML = '<span class="lf-cb is-rest" aria-hidden="true"><b></b></span>'; }
       if (k === tk) cell.classList.add('is-now');
       if (k > tk) { cell.classList.add('is-ahead'); cell.disabled = !(lfFzCan(k) || lfFzBack(k) || (S.goal > 0 && monday(day) <= monday(today()))); }
-      cell.setAttribute('aria-label', fmtDay(k) + (ws.length ? ', ' + ws.map(function (w) { return w.n; }).join(', ') : lfFz(k) ? ', streak freeze' : S.rd[k] ? ', rest day taken' : ', nothing logged'));
+      cell.setAttribute('aria-label', fmtDay(k) + (ws.length ? ', ' + ws.map(function (w) { return w.n; }).join(', ') : lfFz(k) ? ', streak freeze' : S.rd[k] ? ', rest day taken' : lfCyOn() && (S.cy.d[k] != null || S.cy.sx[k] || lfCySpot(k)) ? '' : ', nothing logged'));
       cell.addEventListener('click', (function (k) { return function () { lfDaySheet(k); }; })(k));
       if (lfCyOn()) { lfCyMark(cell, k); if (k > tk && cell.classList.contains('is-cypr')) cell.disabled = false; }
       g.appendChild(cell);
@@ -11904,13 +12064,14 @@ function lfRenderCal() {
         $('.lf-li-r', row).innerHTML = '<i class="lf-rd-dot" aria-hidden="true"></i>';
       } else { row.classList.add('is-rest'); $('.lf-wn b', row).textContent = kk >= tk ? '' : 'Nothing logged'; }
       if (kk > tk) row.disabled = true;
-      if (lfCyOn()) { var wdn = $('.lf-wd', row); lfCyMark(wdn, kk); var wci = lfCyInfo(kk); if (wci && kk > tk && wci.predicted) { row.disabled = false; if (!$('.lf-wn b', row).textContent) $('.lf-wn b', row).textContent = wci.win ? 'Period could start' : 'Predicted period'; } }
+      if (lfCyOn()) { var wdn = $('.lf-wd', row); lfCyMark(wdn, kk); var wci = lfCyInfo(kk); if (wci && kk > tk && wci.predicted) { row.disabled = false; if (!$('.lf-wn b', row).textContent) $('.lf-wn b', row).textContent = wci.win ? 'Period could start' : 'Predicted period'; }
+        var wnb = $('.lf-wn b', row); if (kk <= tk && (!wnb.textContent || wnb.textContent === 'Nothing logged')) { if (wci && wci.logged) wnb.textContent = 'Period day ' + wci.pd; else if (lfCySpot(kk)) wnb.textContent = 'Spotting'; else if (S.cy.sx[kk]) wnb.textContent = 'Symptoms logged'; } }
       row.addEventListener('click', (function (k) { return function () { lfDaySheet(k); }; })(kk));
       wc.appendChild(row);
     }
     root.appendChild(wc);
     var goal = el('<div class="lf-lab" style="margin:0 4px"></div>');
-    goal.textContent = dayFirst(S.wo.filter(function (w) { return w.d >= ymd(from) && w.d <= ymd(to); })).length + ' of ' + S.goal + (ymd(to) < ymd(today()) ? ' that week' : ' this week');
+    goal.textContent = dayFirst(S.wo.filter(function (w) { return w.d >= ymd(from) && w.d <= ymd(to); })).length + ' of ' + lfGoalAt(from) + (ymd(to) < ymd(today()) ? ' that week' : ' this week');
     root.appendChild(rdl); root.appendChild(sum); root.appendChild(goal);
   }
   /* the list of every workout lives on Exercises now, as the Previous workouts block */
@@ -12006,8 +12167,8 @@ function lfPrevSheet() {
 }
 function lfWoRow(w) {
   var li = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b><span></span></div><span class="lf-li-r lf-num"></span></button>');
-  $('b', li).textContent = w.n; $('span', li).textContent = fmtDay(w.d) + ' · ' + (lfNoSets(w) ? lfOnlyMin(w) + ' min' : woSets(w) + (woSets(w) === 1 ? ' set' : ' sets') + (w.cd ? ' · ' + w.cd.m + ' min cardio' : ''));
-  $('.lf-li-r', li).textContent = lfNoSets(w) ? !w.ac ? 'Cardio' : ACTS_N[w.ac.k] === w.n ? 'Class' : ACTS_N[w.ac.k] : fmtBig(toDisp(woVol(w))) + ' ' + S.unit;
+  $('b', li).textContent = w.n; $('span', li).textContent = fmtDay(w.d) + ' · ' + (lfNoSets(w) ? lfOnlyMin(w) + ' min' + (w.cd && w.cd.km ? ' · ' + lfKm(w.cd.km) : '') : woSets(w) + (woSets(w) === 1 ? ' set' : ' sets') + (w.cd ? ' · ' + w.cd.m + ' min cardio' : ''));
+  $('.lf-li-r', li).textContent = w.src === 'garmin' ? 'From Garmin' : lfNoSets(w) ? !w.ac ? 'Cardio' : ACTS_N[w.ac.k] === w.n ? 'Class' : ACTS_N[w.ac.k] : fmtBig(toDisp(woVol(w))) + ' ' + S.unit;
   li.addEventListener('click', function () { lfWoSheet(w, true); });
   return li;
 }
@@ -12060,7 +12221,7 @@ function lfDaySheet(k) {
 function lfWoSheet(w, editable) {
   var b = el('<div><p class="lf-lab" style="margin:0 0 10px"></p></div>');
   /* the day and the time it started */
-  $('p', b).textContent = fmtDay(w.d) + (w.s > 1e11 ? ' · ' + fmtAt(new Date(w.s)) : '');
+  $('p', b).textContent = fmtDay(w.d) + (w.s > 1e11 ? ' · ' + fmtAt(new Date(w.s)) : '') + (w.src === 'garmin' ? ' · From Garmin' : '');
   var dl = lfDlLine(w.d);
   if (dl) { var dp = el('<p class="lf-lab lf-dl-line" style="margin:-6px 0 10px"></p>'); dp.textContent = dl; b.appendChild(dp); }
   /* WHERE IN THE CYCLE IT WAS, so a lighter session has its reason beside it. Only for someone tracking, and never sent anywhere. */
@@ -12352,7 +12513,7 @@ function lfRenderYou() {
   for (var i = 1; i <= 7; i++) {
     var g = el('<button type="button"></button>'); g.textContent = i; g.dataset.g = i;
     g.setAttribute('aria-pressed', i === S.goal ? 'true' : 'false'); g.setAttribute('aria-label', i + ' a week');
-    g.addEventListener('click', function (e) { S.goal = +e.currentTarget.dataset.g; lfSave(); lfRender(); });
+    g.addEventListener('click', function (e) { lfGoalSet(+e.currentTarget.dataset.g); lfSave(); lfRender(); });
     $('#lfGoal', gb).appendChild(g);
   }
   /* THE PAGE IS: your weight, your goals, and ONE plain list. Everything else opens on a screen of its own, so nothing on this tab folds open and shut. */
@@ -12361,6 +12522,8 @@ function lfRenderYou() {
   var menu = el('<div class="lf-card lf-menu" id="lfMenu"></div>');
   /* APPLE HEALTH IS ON THE LIST: one row, Connect until it is, then Insights, and the sheet it opens does the asking */
   if (LF_WGT && LF_WGT.healthReadAuth && lfCaps.health) menu.appendChild(lfRow('lfHealthRow', 'Apple Health', S.hkr ? 'Insights' : 'Connect', function (bd) { bd.appendChild(el('<span></span>')); }, lfHealthSheet));
+  /* THE MAKER'S PAGE is only drawn on the maker's phone, and the server refuses anybody else's key whatever is drawn */
+  if (FRS.on && FRS.code === LF_HOST) menu.appendChild(lfRow('lfDevRow', 'Developer', '', function () {}, lfDevSheet));
   /* FUEL2, THE FOOD TRACKER: one row, Connect until it is, and the sheet it opens does the asking */
   menu.appendChild(lfRow('lfFuelRow', 'Fuel', FU.on ? 'Connected' : 'Connect', function () {}, lfFuelSheet));
   menu.appendChild(lfRow('lfRowFocus', 'Muscle targets', S.focus.length + ' muscles', function (bd) { bd.appendChild(lfFocusBody()); }, lfZonesSheet));
@@ -12900,15 +13063,70 @@ function lfVersionCheck() {
     }).catch(function () {});
   } catch (e) {}
 }
-document.addEventListener('visibilitychange', function () { if (!document.hidden) { lfVersionCheck(); lfIdleCheck(); } });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { lfVersionCheck(); lfIdleCheck(); lfGarminIn(); } });
 setTimeout(lfIdleCheck, 1200);
-if (LF_WGT && LF_WGT.caps) { try { LF_WGT.caps().then(function (r) { if (r) { lfCaps = { health: !!r.health, group: !!r.group, version: typeof r.version === 'string' ? r.version : '' }; lfVersionCheck(); if (typeof view !== 'undefined' && (view === 'you' || view === 'home') && typeof lfRender === 'function') lfRender(); } }, function () {}); } catch (e) {} }
+if (LF_WGT && LF_WGT.caps) { try { LF_WGT.caps().then(function (r) { if (r) { lfCaps = { health: !!r.health, group: !!r.group, version: typeof r.version === 'string' ? r.version : '' }; lfVersionCheck(); setTimeout(lfGarminIn, 900); if (typeof view !== 'undefined' && (view === 'you' || view === 'home') && typeof lfRender === 'function') lfRender(); } }, function () {}); } catch (e) {} }
 /* what the Watch sends back is heard from here, once the plugin is known */
 if (LF_WGT && LF_WGT.addListener) { try { LF_WGT.addListener('watchMsg', function (m) { lfWatchMsg(m); }); } catch (e) {} }
 /* ── APPLE HEALTH, in the iPhone app only: a finished workout is saved to Health as a strength session (its start, its end and its name, never a set or a weight), and your latest body weight can be read back. Both are switched on by you, here, and the first press is when iPhone asks. */
 function lfHealthSave(w) {
   if (!LF_WGT || !lfCaps.health || !S.hk || !w || (S.hkd && S.hkd[w.id])) return;
   LF_WGT.healthSave({ start: w.s, end: w.e, title: w.n }).then(function (r) { if (r && r.ok) { S.hkd = S.hkd || {}; S.hkd[w.id] = 1; lfSave(); } }, function () {});
+}
+/* ── GARMIN, THROUGH HEALTH. Garmin Connect writes what your watch recorded into Health and lets no app write back, so this only ever reads. A run or a ride lands on its own day as cardio, the same as one you log yourself. Lifting is left out, because the sets are already here, and so are walks, which a watch records without being asked. Each is looked at once, by the minute it started: Garmin writes a session again when it is edited, and one you deleted stays deleted. */
+var LF_GK = { running: 'run', cycling: 'bike', rowing: 'row', elliptical: 'ellip', swimming: 'swim', hiking: 'hike', stairs: 'stairs' }, LF_GBACK = 14 * 864e5, lfGBusy = false;
+function lfGarminIn(done) {
+  if (!LF_WGT || !LF_WGT.healthWorkouts || !lfCaps.health || S.hkw !== 'garmin' || !S.hkg || act || lfGBusy) return;
+  lfGBusy = true;
+  LF_WGT.healthWorkouts({ since: Math.max(S.hkg - LF_GBACK, Date.now() - 30 * 864e5) }).then(function (r) {
+    lfGBusy = false; if (!r || !Array.isArray(r.list) || act || !S.hkg) return;
+    var add = [], ch = false; S.hki = S.hki || {};
+    r.list.forEach(function (q) {
+      var k = LF_GK[q && q.t], s = +(q && q.s), e = +(q && q.e), key = String(Math.round(s / 60000)), m = Math.round(+q.m > 0 ? +q.m : (e - s) / 60000);
+      if (!k || !(s > 1e11) || !(e > s) || s > Date.now() || m < 5) return;
+      if (S.hki[key] || S.hki[+key - 1] || S.hki[+key + 1]) return;
+      S.hki[key] = 1; ch = true;
+      /* you logged it yourself: the same kind on the same day, about as long, or at the same time */
+      var d = ymd(new Date(s));
+      if (S.wo.some(function (w) { return w.cd && !w.src && (w.d === d && w.cd.k === k && Math.abs(w.cd.m - m) <= Math.max(5, m * .2) || !w.x.length && w.s > 1e11 && w.s < e && w.e > s); })) return;
+      var cd = lfCleanCd({ k: k, m: m, km: q.km }); if (!cd) return;
+      var w = { id: lfId(), d: d, s: s, e: e, n: CARDIO_N[k], rt: null, x: [], cd: cd, src: 'garmin' }, i = 0;
+      while (i < S.wo.length && (S.wo[i].d < d || S.wo[i].d === d && S.wo[i].s <= s)) i++;
+      S.wo.splice(i, 0, w); add.push(w);
+    });
+    if (!ch) return;
+    lfSave(); if (!add.length) return;
+    lfRender(); lfWoMoved();
+    lfToast(add.length === 1 ? add[0].n + ' added from Garmin' : add.length + ' sessions added from Garmin', function () { S.wo = S.wo.filter(function (w) { return add.indexOf(w) < 0; }); lfSave(); lfRender(); lfWoMoved(); });
+  }, function () { lfGBusy = false; });
+}
+/* WHICH WATCH, asked once: the set-up is different for each, and somebody with a Garmin was told to allow Health and then shown nothing, because nothing was in it yet. */
+var LF_WCI = { apple: '<rect x="7" y="6.500" width="10" height="11" rx="3"/><path d="M9 6.500L9.600 3h4.800l.6 3.500M9 17.500l.6 3.500h4.800l.6-3.500"/>', garmin: '<circle cx="12" cy="12" r="5.500"/><path d="M9 7.300L9.600 3h4.800l.6 4.300M9 16.700l.6 4.300h4.800l.6-4.300"/>', phone: '<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>' }, LF_WCN = { apple: 'Apple Watch', garmin: 'Garmin', phone: 'Just my phone' };
+function lfWatchPick() {
+  var b = el('<div class="lf-wcp"></div>'), s = lfSheet({ title: 'What do you wear?', body: b, key: 'hiw' });
+  ['apple', 'garmin', 'phone'].forEach(function (k) {
+    var r = el('<button type="button" class="lf-wcb"><svg viewBox="0 0 24 24" aria-hidden="true">' + LF_WCI[k] + '</svg><b></b>' + IC.right + '</button>'); r.dataset.w = k; $('b', r).textContent = LF_WCN[k];
+    if (S.hkw === k) r.setAttribute('aria-current', 'true');
+    r.addEventListener('click', function () { s.close(true); if (k === 'garmin') return lfGarminSheet(); S.hkw = k; delete S.hkg; lfSave(); lfHealthSheet(); });
+    b.appendChild(r);
+  });
+}
+function lfGarminSheet() {
+  var on = S.hkw !== 'garmin' || !!S.hkg, set = S.hkr && S.hkw === 'garmin';
+  var b = el('<div class="lf-gs">' + [['Open Garmin Connect', 'Go to More, Settings, Connected Apps, then Apple Health.'], ['Turn everything on', 'Steps, sleep, heart rate and workouts.'], ['Come back here', 'Press Allow, and turn everything on again.']].map(function (q, i) { return '<div class="lf-gs-r"><i>' + (i + 1) + '</i><div><b>' + q[0] + '</b><p>' + q[1] + '</p></div></div>'; }).join('')
+    + '<div class="lf-bshow lf-gs-t"><span>Add my runs and rides</span><button type="button" class="lf-tgl" role="switch" id="lfGsRuns" aria-label="Add my runs and rides"><i></i></button></div></div>'), t = $('#lfGsRuns', b);
+  /* THE MOMENT IT COULD LEAVE THE PHONE: a session that comes in is a workout, and with Friends on a workout is something friends see */
+  if (FRS.on) { var fn = el('<p class="lf-lab lf-gs-f" id="lfGsFr">They count towards your week, and friends see that you trained.</p>'); b.appendChild(fn); }
+  t.setAttribute('aria-checked', on ? 'true' : 'false');
+  t.addEventListener('click', function () { on = !on; t.setAttribute('aria-checked', on ? 'true' : 'false'); buzz(6); });
+  var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfGsGo"></button>'); go.textContent = 'Allow';
+  var s = lfSheet({ title: 'Set up Garmin', body: b, foot: [go], key: 'gsu' });
+  go.addEventListener('click', function () {
+    LF_WGT.healthReadAuth({ workouts: true }).then(function (r) {
+      if (!r || !r.ok) { lfToast('Allow Health in Settings to turn this on'); return; }
+      S.hkr = true; S.hkw = 'garmin'; if (!on) delete S.hkg; else if (!S.hkg) S.hkg = Date.now(); lfSave(); s.close(true); lfRender(); lfHealthSheet(); setTimeout(lfGarminIn, 300);
+    }, function () { lfToast('Health is not available here'); });
+  });
 }
 /* HEALTH INSIGHTS: today set against your own last thirty days, read from Apple Health when the sheet opens. Read only: it is held in memory for as long as the sheet is up and is never saved, backed up or sent. The two scores are worked out from what is on screen and nothing else. */
 function lfHkMin(m) { m = Math.round(m || 0); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' m' : '') : m + ' min'; }
@@ -12927,6 +13145,9 @@ var HK_IC = {
   hrv: '<path d="M3 12h3l2-5 4 10 2.500-7 1.500 2H21"/>'
 };
 function lfHealthSheet() {
+  /* not connected and no watch said yet: that comes first */
+  if (!S.hkr && !S.hkw) return lfWatchPick();
+  if (!S.hkr && S.hkw === 'garmin') return lfGarminSheet();
   var b = el('<div id="lfHi"></div>'), s = lfSheet({ title: 'Health insights', body: b, key: 'hi' });
   function tile(lab, fig, unit, v, avg, up, ic) {
     /* NO READING, NO TILE: a figure Health has nothing for (no watch for sleep or heart rate, a zero with no history) is not drawn at all */
@@ -12961,7 +13182,11 @@ function lfHealthSheet() {
     g2.add(tile('Awake', sl.awake ? lfHkMin(sl.awake) : '--', '', null, 0, true, 'eye'));
     g2.add(tile('Resting heart rate', r.rhr ? lfHkNum(r.rhr) : '--', r.rhr ? 'bpm' : '', r.rhr, r.rhrAvg, false, 'heart'));
     g2.add(tile('Heart rate variability', r.hrv ? lfHkNum(r.hrv) : '--', r.hrv ? 'ms' : '', r.hrv, r.hrvAvg, false, 'hrv'));
+    /* WHOSE FIGURES THESE ARE, and how far they go: Garmin only sends while its own app is open, so an old time here is the reason a number looks low */
+    if (S.hkw === 'garmin') { var gt = +r.garmin > 1e11 ? Math.min(+r.garmin, Date.now()) : 0, gl = el('<p class="lf-hi-src" id="lfHiSrc"><i></i><span></span></p>'); gl.classList.toggle('is-off', !gt); $('span', gl).textContent = gt ? 'Garmin, up to ' + (ymd(new Date(gt)) === ymd(today()) ? '' : fmtDay(ymd(new Date(gt))) + ', ') + fmtAt(new Date(gt)) : 'Nothing from Garmin yet. Open Garmin Connect to send it'; b.appendChild(gl); }
     [['Scores', sc], ['Today\u2019s activity', g1], ['Recovery', g2]].forEach(function (x) { if (!x[1].children.length) return; var h = el('<span class="lf-flab"></span>'); h.textContent = x[0]; b.appendChild(h); b.appendChild(x[1]); });
+    var wr = el('<button type="button" class="lf-wcb is-foot" id="lfHiW"><b>Your watch</b><span></span>' + IC.right + '</button>'); $('span', wr).textContent = S.hkw ? S.hkw === 'phone' ? 'Phone only' : LF_WCN[S.hkw] : 'Choose';
+    wr.addEventListener('click', function () { s.close(true); lfWatchPick(); }); b.appendChild(wr);
   }
   function load() {
     b.textContent = ''; b.appendChild(el('<p class="lf-lab" style="margin:0">Reading Health</p>'));
@@ -12996,7 +13221,7 @@ function lfWidgetSnap() {
   for (i = 0; i < 7; i++) { var dk = ymd(addDays(m, i)); days.push(S.wo.some(function (w) { return w.d === dk; }) ? 1 : lfFz(dk) ? 3 : S.rd && S.rd[dk] ? 2 : 0); }
   done = days[(t.getDay() + 6) % 7] === 1;
   var streak = 0, q = lfWkOk(m) ? m : addDays(m, -7);
-  for (var g = 0; g < 104 && lfWkOk(q); q = addDays(q, -7), g++) streak++;
+  for (var g = 0; g < 1040 && lfWkOk(q); q = addDays(q, -7), g++) streak++;
   var got = lfBadgesCache().filter(function (x) { return x.d; }).sort(function (x, y) { return x.d < y.d ? 1 : x.d > y.d ? -1 : 0; })[0];
   return { v: 1, d: ymd(t), accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2', unit: S.unit,
     today: { name: rt ? rt.n : '', sub: rt && rt.sp ? rt.sp : '', done: done, rest: !rt }, week: { n: Math.min(days.filter(function (x) { return x === 1; }).length, S.goal > 0 ? S.goal : 7), fz: days.filter(function (x) { return x === 3; }).length, goal: S.goal || 0, days: days }, streak: streak,
@@ -13022,6 +13247,26 @@ var FR_MAX = 500;
 var FR_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 /* THE HOST: whoever turns friends on has the app's maker on their list from the first minute, and shows up on the maker's list too. It is only a friend like any other: it can be removed from the list, and a removal is kept. */
 var LF_HOST = '4ADG5X5C';
+/* HOW THE APP IS DOING: six figures, totals from everybody with Friends on, and nobody by name. */
+function lfDevSheet() {
+  var b = el('<div id="lfDev"><p class="lf-lab lf-dev-p">Only you can see this. It counts everyone with Friends on.</p><div class="lf-dev-g" aria-live="polite"></div></div>'), g = $('.lf-dev-g', b), t = today(), mon = monday(t);
+  var N = function (v) { return Math.round(+v || 0).toLocaleString('en-US'); }, W = function (kg) { var v = toDisp(+kg || 0); return v >= 1e7 ? (Math.round(v / 1e5) / 10) + 'M' : v >= 1e6 ? (Math.round(v / 1e4) / 100) + 'M' : N(v); };
+  var draw = function (o) {
+    g.textContent = '';
+    [['People', o && N(o.people), o && '+' + N(o.newWeek) + ' this week · +' + N(o.newDay) + ' today'], ['Workouts', o && N(o.wo), o && N(o.woWeek) + ' this week'], ['Weight lifted', o && W(o.kg) + ' ' + S.unit, o && W(o.kgWeek) + ' ' + S.unit + ' this week'],
+      ['Lifters', o && N(o.week), o && 'trained this week · ' + N(o.today) + ' today'], ['Training now', o && N(o.live), o && (o.live === 1 ? 'person live' : 'people live')], ['Records', o && N(o.pr30), o && 'in the last 30 days']].forEach(function (q) {
+      var c = el('<div class="lf-dev-t"><span></span><b class="lf-num"></b><small></small></div>'); $('span', c).textContent = q[0]; $('b', c).textContent = q[1] || '\u2013'; $('small', c).textContent = q[2] || ''; g.appendChild(c); });
+  };
+  draw(null);
+  /* IN THE MIDDLE OF THE SCREEN, on request: it is read and put away, and it is the shape that goes in a story */
+  var m = el('<div class="lf-gq lf-devm" role="dialog" aria-modal="true" aria-label="Developer"><div class="lf-gq-c" tabindex="-1"><div class="lf-devm-h"><h2>Developer</h2><button type="button" class="lf-x" aria-label="Close">' + IC.x + '</button></div></div></div>'), cd = $('.lf-gq-c', m);
+  function esc(e) { if (e.key === 'Escape') shut(); }
+  function shut() { document.removeEventListener('keydown', esc); m.classList.add('is-out'); setTimeout(function () { if (m.parentNode) m.parentNode.removeChild(m); }, 220); }
+  cd.appendChild(b); $('.lf-x', m).addEventListener('click', shut); m.addEventListener('click', function (e) { if (e.target === m) shut(); });
+  document.addEventListener('keydown', esc); document.body.appendChild(m); cd.focus();
+  var at = '?d=' + ymd(t) + '&m=' + ymd(mon) + '&d0=' + t.getTime() + '&m0=' + mon.getTime(), fail = function (s) { $('.lf-dev-p', b).textContent = s; };
+  fetch(FR_URL + '/v1/owner' + at, { headers: { Authorization: 'Bearer ' + FRS.key } }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(draw).catch(function (e) { fail(e === 403 || e === 401 ? 'This phone is not the one the app was made on.' : 'Could not reach the server. Try again in a moment.'); });
+}
 function frLoad() {
   var d = { on: false, code: '', key: '', name: '', list: [], pend: '', rx: [], no: [] };
   try {
@@ -13074,7 +13319,7 @@ function frStats() {
   var mon = monday(t), wkFrom = ymd(mon);
   function inWeek(m) { return wkDays(m); }
   var wk = inWeek(mon), streak = lfWkOk(mon) ? 1 : 0;
-  for (var m = addDays(mon, -7), g = 0; g < 104 && lfWkOk(m); m = addDays(m, -7), g++) streak++;
+  for (var m = addDays(mon, -7), g = 0; g < 1040 && lfWkOk(m); m = addDays(m, -7), g++) streak++;
   var last = S.wo.reduce(function (a, w) { return w.d > a ? w.d : a; }, '');
   /* This week as a friend's dashboard draws it: sets by day, and sets by
      muscle against the targets they set. Counts, never a weight. */
@@ -13104,6 +13349,8 @@ function frStats() {
       return { id: w.id, d: w.d, n: w.n, t: st0 ? st0.getHours() * 60 + st0.getMinutes() : undefined, m: w.s > 1e11 && w.e > w.s ? Math.round((w.e - w.s) / 60000) : undefined, cd: w.cd ? lfCdTxt(w.cd) : undefined,
         x: w.x.map(function (e) { return { n: e.n || exName(e.id), wu: e.wu && e.wu.length ? e.wu.map(function (q) { return [q.w, q.r]; }) : undefined, s: e.sets.map(function (st) { return st.ds && st.ds.length ? [st.w, st.r, st.ds.map(function (d) { return [d.w, d.r]; })] : [st.w, st.r]; }) }; }) };
     }), vol30: Math.round(windowStats(addDays(t, -29), t).vol),
+    /* everything so far, as two totals */
+    tot: S.wo.length, vt: Math.round(S.wo.reduce(function (a, w) { return a + woVol(w); }, 0)),
     /* the accent you chose, as a hue, so your page is your colour to friends */
     ac: lfAccent(),
     /* the program you are on, so a friend can add it to theirs: the same pack Share makes, and nothing for someone who has not made one */
@@ -13529,8 +13776,8 @@ function lfSlayCheck(f) {
   var cg = +f.s.goal || 0, cThis = (+f.s.wk || 0) >= cg, cStreak = (+f.s.streak || 0) - (cThis ? 1 : 0);
   if (!(cg > 0 && S.goal > 0 && (+tr.w8[6][0] || 0) >= cg)) return;
   var last = addDays(mon, -7), mine = 0;
-  if (wkDays(last) < S.goal) return;
-  for (var m = last, g = 0; g < 104 && wkDays(m) >= S.goal; m = addDays(m, -7), g++) mine++;
+  if (wkDays(last) < lfGoalAt(last)) return;
+  for (var m = last, g = 0; g < 1040 && wkDays(m) >= lfGoalAt(m); m = addDays(m, -7), g++) mine++;
   var myDays = wkDays(last), cDays = +tr.w8[6][0] || 0;
   if (!(myDays > cDays || (myDays === cDays && mine > cStreak))) return;
   S.slay = ymd(addDays(mon, -1)); lfBCk = ''; lfSave();
@@ -15335,7 +15582,7 @@ function frMyRun() {
   var mon = monday(today());
   function inWeek(m) { return wkDays(m); }
   var wk = inWeek(mon), streak = lfWkOk(mon) ? 1 : 0;
-  for (var m = addDays(mon, -7), g = 0; g < 104 && lfWkOk(m); m = addDays(m, -7), g++) streak++;
+  for (var m = addDays(mon, -7), g = 0; g < 1040 && lfWkOk(m); m = addDays(m, -7), g++) streak++;
   return { wk: wk, goal: S.goal, streak: streak };
 }
 /* A SHARED STREAK: the weeks running that you and they both closed the
@@ -16488,9 +16735,10 @@ function lfBadges() {
       if (planned && Object.keys(days).length >= planned) { won('week', wk[wk.length - 1].d); fullRun++; if (fullRun === 4) won('dontmiss', wk[wk.length - 1].d); }
       else if (b < ymd(today())) fullRun = 0;
       wk = dayFirst(wk);
-      if (wk.length >= S.goal) { won('goal', wk[S.goal - 1].d); streak++; var dd = wk[S.goal - 1].d; if (streak === 4) won('st4', dd); if (streak === 12) won('st12', dd); if (streak === 26) won('st26', dd); }
+      var gq = lfGoalAt(m);
+      if (wk.length >= gq) { won('goal', wk[gq - 1].d); streak++; var dd = wk[gq - 1].d; if (streak === 4) won('st4', dd); if (streak === 12) won('st12', dd); if (streak === 26) won('st26', dd); }
       /* A FREEZE KEEPS THE RUN: a week the frozen days bring up to the goal carries the weekly streak on, and the 4, 12 and 26 week badges can still be won through it. It is not a goal hit, so the Week goal badge is left alone. */
-      else if (S.goal > 0 && lfFzIn(m) > 0 && wk.length + lfFzIn(m) >= S.goal) { streak++; var fzd = (S.fz || []).filter(function (k) { return k >= a && k <= b; }).sort().pop(); if (streak === 4) won('st4', fzd); if (streak === 12) won('st12', fzd); if (streak === 26) won('st26', fzd); }
+      else if (S.goal > 0 && lfFzIn(m) > 0 && wk.length + lfFzIn(m) >= gq) { streak++; var fzd = (S.fz || []).filter(function (k) { return k >= a && k <= b; }).sort().pop(); if (streak === 4) won('st4', fzd); if (streak === 12) won('st12', fzd); if (streak === 26) won('st26', fzd); }
       else if (b < ymd(today())) streak = 0;
       /* the sets add up through the week; the day a target is reached is the day the badge is won */
       var cum = {}, dAny = '', dPri = '', dAll = '', dQ = '';
@@ -16609,7 +16857,7 @@ function lfBadges() {
     var v = fx.wk[m], sun = ymd(addDays(parseYmd(m), 6));
     if (v[3]) won('squad', v[4] || sun);
     if (m >= thisMonF) return;
-    if (frWon(v)) { won('lead1', sun); run++; if (run === 3) won('lead3', sun); if (++winN === 10) won('lead10', sun); if (S.goal > 0 && wkDays(parseYmd(m)) >= S.goal) { if (++bcRun === 4) won('unbeat', sun); } else bcRun = 0; } else { run = 0; bcRun = 0; }
+    if (frWon(v)) { won('lead1', sun); run++; if (run === 3) won('lead3', sun); if (++winN === 10) won('lead10', sun); if (S.goal > 0 && wkDays(parseYmd(m)) >= lfGoalAt(parseYmd(m))) { if (++bcRun === 4) won('unbeat', sun); } else bcRun = 0; } else { run = 0; bcRun = 0; }
     curRun = run;
   });
   /* THE NEW RARE ONES */
@@ -16720,7 +16968,7 @@ function lfBadges() {
   if (ws.length && S.goal > 0) for (var mq = monday(parseYmd(ws[0].d)); mq <= today(); mq = addDays(mq, 7)) {
     var aq = ymd(mq), bq = ymd(addDays(mq, 6)), wq = ws.filter(function (w) { return w.d >= aq && w.d <= bq; });
     wq = dayFirst(wq);
-    if (wq.length >= S.goal) { stRun++; if (stRun > stBest) stBest = stRun; if (stRun === 52) won('st52', wq[S.goal - 1].d); if (stRun === 104) won('ouroboros', wq[S.goal - 1].d); } else if (bq < ymd(today())) stRun = 0;
+    var gz = lfGoalAt(mq); if (wq.length >= gz) { stRun++; if (stRun > stBest) stBest = stRun; if (stRun === 52) won('st52', wq[gz - 1].d); if (stRun === 104) won('ouroboros', wq[gz - 1].d); } else if (bq < ymd(today())) stRun = 0;
   }
   /* THE NEWEST RUNS */
   if (ws.length >= 250) won('wo250', ws[249].d); if (ws.length >= 500) won('wo500', ws[499].d);
@@ -19143,12 +19391,12 @@ function lfMedals() {
     var y = m.getFullYear(), mo = m.getMonth(), weeks = [], d = new Date(y, mo, 1);
     while (d.getDay() !== 1) d = addDays(d, 1);
     for (; d.getMonth() === mo; d = addDays(d, 7)) weeks.push(d);
-    var met = 0, done = 0, last = '', cur = y === t.getFullYear() && mo === t.getMonth(), wkMin = 99;
+    var met = 0, done = 0, last = '', cur = y === t.getFullYear() && mo === t.getMonth(), over = 99;
     weeks.forEach(function (wk) {
       var a = ymd(wk), b = ymd(addDays(wk, 6)), these = ws.filter(function (w) { return w.d >= a && w.d <= b; });
       these = dayFirst(these);
-      wkMin = Math.min(wkMin, these.length);
-      if (these.length >= S.goal) { met++; last = these[S.goal - 1].d; }
+      var gk = lfGoalAt(wk); over = Math.min(over, these.length - gk);
+      if (these.length >= gk) { met++; last = these[gk - 1].d; }
       if (b < ymd(t)) done++;
     });
     var won = weeks.length && met === weeks.length;
@@ -19156,7 +19404,7 @@ function lfMedals() {
     var a0 = ymd(new Date(y, mo, 1)), b0 = ymd(new Date(y, mo + 1, 0)), mv = 0;
     ws.forEach(function (w) { if (w.d >= a0 && w.d <= b0) mv += woVol(w); });
     seen++;
-    var exo = !!won && S.goal < 7 && wkMin >= S.goal + 1, myth = !!won && seen >= 3 && mv > bestVol && mv > 0;
+    var exo = !!won && S.goal < 7 && over >= 1, myth = !!won && seen >= 3 && mv > bestVol && mv > 0;
     bestVol = Math.max(bestVol, mv);
     if (!won && !cur) continue;
     var tier = myth ? 4 : exo ? 3 : 0, nm = MON[mo];
@@ -19563,7 +19811,19 @@ function lfGo(v) {
     sec.addEventListener('animationend', function f(e) { if (e.target !== sec) return; sec.classList.remove('lf-in-l', 'lf-in-r'); sec.removeEventListener('animationend', f); });
   }
 }
+/* A NEW DAY WITH THE APP STILL OPEN: a phone keeps the page for days, and everything on it that says today was drawn yesterday. Checked when it comes back to the front and every so often while it is there; not while something is being typed. */
+var lfDayOn = '';
+function lfDayTurn() {
+  var t = ymd(today()); if (!lfDayOn || t === lfDayOn) return;
+  var f = document.activeElement; if (f && /INPUT|TEXTAREA|SELECT/.test(f.tagName)) return;
+  stack.slice().forEach(function (x) { if (x.key === 'cylog' || x.key === 'cyend') x.close(true); });
+  lfCyMemo = null; lfRender();
+}
+setInterval(lfDayTurn, 20000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) lfDayTurn(); });
+window.addEventListener('pageshow', function (ev) { if (ev.persisted) lfDayTurn(); });
 function lfRender() {
+  var dt = ymd(today()); if (lfDayOn && lfDayOn !== dt && calCy === lfDayOn) calCy = dt; lfDayOn = dt;
   lfXmasMount();
   lfFillRest();
   VIEWS.forEach(function (v) { $('#' + IDS[v]).hidden = v !== view; });
