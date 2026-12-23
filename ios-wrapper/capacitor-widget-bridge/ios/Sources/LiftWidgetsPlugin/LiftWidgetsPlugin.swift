@@ -40,12 +40,14 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "healthWeight", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthReadAuth", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthDay", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "healthWorkouts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readPlan", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "duck", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "watchAct", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareStory", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shareSticker", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise)
     ]
 
@@ -123,7 +125,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         // SAVE: the video goes into Photos (add only: the app can put a video there and cannot read anything back)
         // TIKTOK has no way in for an app that is not registered with it, so the closest thing there is: the video goes into Photos and TikTok opens, ready to pick it.
         if kind == "save" || kind == "tiktok" {
-            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("lift-story-\(Int(Date().timeIntervalSince1970))." + ext)
+            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("solva-story-\(Int(Date().timeIntervalSince1970))." + ext)
             do { try data.write(to: tmp) } catch { call.resolve(["ok": false]); return }
             PHPhotoLibrary.requestAuthorization(for: .addOnly) { st in
                 guard st == .authorized || st == .limited else { call.resolve(["ok": false, "denied": true]); return }
@@ -152,7 +154,41 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
                 }
             }
             // the other app is not there (or this is the share sheet): the phone's own sheet, with the video as a file
-            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("lift-story." + ext)
+            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("solva-story." + ext)
+            try? data.write(to: tmp)
+            guard let vc = self.bridge?.viewController else { call.resolve(["ok": false]); return }
+            let sheet = UIActivityViewController(activityItems: [tmp], applicationActivities: nil)
+            if let pop = sheet.popoverPresentationController { pop.sourceView = vc.view; pop.sourceRect = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.maxY - 40, width: 1, height: 1) }
+            sheet.completionWithItemsHandler = { _, done, _, _ in call.resolve(["ok": done, "via": "sheet"]) }
+            vc.present(sheet, animated: true)
+        }
+    }
+
+    // ── A sticker: a see-through picture that goes on top of a story, into Instagram's own editor to be moved and resized there, or on to the clipboard to paste.
+    @objc func shareSticker(_ call: CAPPluginCall) {
+        guard let b64 = call.getString("data"), let data = Data(base64Encoded: b64) else { call.reject("no picture"); return }
+        let kind = call.getString("kind") ?? "sheet"
+        let appId = (call.getString("appId") ?? "").isEmpty ? (Bundle.main.bundleIdentifier ?? "") : (call.getString("appId") ?? "")
+        DispatchQueue.main.async {
+            if kind == "copy" {
+                UIPasteboard.general.setItems([["public.png": data]])
+                call.resolve(["ok": true, "via": "copy"])
+                return
+            }
+            if kind == "instagram", let url = URL(string: "instagram-stories://share?source_application=" + appId), UIApplication.shared.canOpenURL(url) {
+                // The same item is an ordinary picture as well, so if Instagram opens without the sticker it can still be pasted.
+                let item: [String: Any] = [
+                    "com.instagram.sharedSticker.stickerImage": data,
+                    "com.instagram.sharedSticker.backgroundTopColor": "#1C1C20",
+                    "com.instagram.sharedSticker.backgroundBottomColor": "#0B0B0D",
+                    "public.png": data
+                ]
+                UIPasteboard.general.setItems([item], options: [.expirationDate: Date().addingTimeInterval(600)])
+                UIApplication.shared.open(url, options: [:]) { ok in call.resolve(["ok": ok, "via": "instagram"]) }
+                return
+            }
+            // no Instagram on this phone: the phone's own sheet, with the picture as a file
+            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("solva-sticker.png")
             try? data.write(to: tmp)
             guard let vc = self.bridge?.viewController else { call.resolve(["ok": false]); return }
             let sheet = UIActivityViewController(activityItems: [tmp], applicationActivities: nil)
@@ -388,6 +424,11 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         let ids: [HKQuantityTypeIdentifier] = [.stepCount, .activeEnergyBurned, .appleExerciseTime, .distanceWalkingRunning, .restingHeartRate, .heartRateVariabilitySDNN]
         for id in ids { if let t = HKObjectType.quantityType(forIdentifier: id) { read.insert(t) } }
         if let sl = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) { read.insert(sl) }
+        // asked for only when a Garmin is being set up: the runs and rides, and how far they went
+        if call.getBool("workouts") ?? false {
+            read.insert(HKObjectType.workoutType())
+            for id in [HKQuantityTypeIdentifier.distanceCycling, .distanceSwimming] { if let t = HKObjectType.quantityType(forIdentifier: id) { read.insert(t) } }
+        }
         hs.requestAuthorization(toShare: [], read: read) { ok, _ in call.resolve(["ok": ok]) }
         #else
         call.resolve(["ok": false])
@@ -476,9 +517,50 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
             hs.execute(sq)
         }
 
+        // how far Garmin's own steps go, which is when it last sent anything
+        if let st = HKObjectType.quantityType(forIdentifier: .stepCount) {
+            group.enter()
+            let sq = HKSourceQuery(sampleType: st, samplePredicate: window) { [weak self] _, found, _ in
+                let gs = (found ?? []).filter { LiftWidgetsPlugin.isGarmin($0) }
+                guard let self = self, !gs.isEmpty else { group.leave(); return }
+                let lq = HKSampleQuery(sampleType: st, predicate: HKQuery.predicateForObjects(from: gs), limit: 1, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)]) { _, r, _ in
+                    if let e = r?.first?.endDate { put("garmin", e.timeIntervalSince1970 * 1000) }
+                    group.leave()
+                }
+                self.hs.execute(lq)
+            }
+            hs.execute(sq)
+        }
+
         group.notify(queue: .main) { call.resolve((box as? [String: Any]) ?? ["ok": false]) }
         #else
         call.resolve(["ok": false])
+        #endif
+    }
+
+    #if canImport(HealthKit)
+    private static func isGarmin(_ s: HKSource) -> Bool { return s.bundleIdentifier.lowercased().hasPrefix("com.garmin") }
+    #endif
+
+    // ── Runs and rides a Garmin put into Health: what, when, how long and how far. Read only, and never a route or a heart rate.
+    @objc func healthWorkouts(_ call: CAPPluginCall) {
+        #if canImport(HealthKit)
+        guard HKHealthStore.isHealthDataAvailable() else { call.resolve(["list": []]); return }
+        let since = Date(timeIntervalSince1970: (call.getDouble("since") ?? 0) / 1000)
+        let kinds: [HKWorkoutActivityType: String] = [.running: "running", .cycling: "cycling", .rowing: "rowing", .elliptical: "elliptical", .swimming: "swimming", .hiking: "hiking", .stairClimbing: "stairs", .stairs: "stairs"]
+        let q = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: HKQuery.predicateForSamples(withStart: since, end: nil, options: .strictStartDate), limit: 200, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, r, _ in
+            var out: [[String: Any]] = []
+            for w in (r as? [HKWorkout]) ?? [] {
+                guard LiftWidgetsPlugin.isGarmin(w.sourceRevision.source), let t = kinds[w.workoutActivityType] else { continue }
+                var o: [String: Any] = ["t": t, "s": w.startDate.timeIntervalSince1970 * 1000, "e": w.endDate.timeIntervalSince1970 * 1000, "m": w.duration / 60]
+                if let km = w.totalDistance?.doubleValue(for: HKUnit.meterUnit(with: .kilo)), km > 0 { o["km"] = km }
+                out.append(o)
+            }
+            DispatchQueue.main.async { call.resolve(["list": out]) }
+        }
+        hs.execute(q)
+        #else
+        call.resolve(["list": []])
         #endif
     }
 

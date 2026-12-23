@@ -1569,6 +1569,8 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfSet'); await settle(page);
     ok('Apple Health has a Health insights button beside Save workouts', await page.locator('#lfHkIns').count() === 1);
     await page.click('#lfHkIns'); await settle(page);
+    ok('not connected, it asks which watch you wear first', await page.locator('.lf-wcp .lf-wcb').count() === 3 && await page.locator('#lfHiAllow').count() === 0);
+    await page.click('.lf-wcb[data-w="apple"]'); await settle(page);
     ok('the first time it asks once, in a sentence, before reading anything', await page.locator('#lfHiAllow').count() === 1 && !(await store(page)).hkr);
     await page.click('#lfHiAllow'); await settle(page);
     const tiles = await page.$$eval('#lfHi .lf-hi-t', (x) => x.map((e) => e.querySelector('.lf-lab').textContent + ':' + e.querySelector('b').textContent));
@@ -2130,10 +2132,10 @@ const freeze = (at) => `(() => {
     ok('a month with no workouts in it is not offered', await o.page.locator('#lfLastMonth').count() === 0);
     await o.page.click('#lfPick'); await settle(o.page);
     ok('a finished workout offers its card, weights and all', await top(o.page).locator('#lfFinShare').count() === 1);
-    await top(o.page).locator('#lfFinShare').click(); await settle(o.page);
+    await top(o.page).locator('#lfFinShare').click(); await settle(o.page); await top(o.page).locator('#lfShVid').click(); await settle(o.page);
     ok('and the card is made at story size', await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
     await o.c.close();
-    ok('the card carries no footer line', !/Logged in Lift/.test(src2));
+    ok('the card carries no footer line', !/Logged in Solva/.test(src2));
     ok('the card keeps to the middle of a story and shows every set: the weights are on it', /BOT = 1668/.test(src2) && /function lfCardWorkout/.test(src2) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src2) && /fmtWS\(q\.w\)/.test(src2));
   }
   /* ── RANK: a level, a title, a flair, a frame and a backdrop, worn and seen by friends ── */
@@ -2771,7 +2773,7 @@ const freeze = (at) => `(() => {
     pg5.on('pageerror', (e) => errors.push(String(e)));
     await pg5.goto(URL); await pg5.waitForTimeout(500);
     await pg5.click('#lfPick'); await settle(pg5);
-    await top(pg5).locator('#lfFinShare').click(); await settle(pg5);
+    await top(pg5).locator('#lfFinShare').click(); await settle(pg5); await top(pg5).locator('#lfShVid').click(); await settle(pg5);
     ok('in the app the story has one button, Share video, and none for Instagram, Facebook or TikTok', await pg5.locator('#lfCardShare').count() === 1 && await pg5.locator('#lfCardIg, #lfCardFb, #lfCardTt, #lfCardSave').count() === 0);
     ok('and it cannot be pressed until there is a video to send', await pg5.locator('#lfCardShare').isDisabled());
     await pg5.waitForFunction(() => window.lfStoryBytes > 2000, null, { timeout: 40000 }).catch(() => {});
@@ -2917,7 +2919,7 @@ const freeze = (at) => `(() => {
     const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(2400);
     const suT = () => page.evaluate(() => { const q = [...document.querySelectorAll('.lf-su-p')].filter((x) => !x.inert)[0]; return q ? q.querySelector('h2').textContent : ''; });
-    ok('a first open with nothing in it is met by the set-up card', await suT() === 'Welcome to Lift' && await page.locator('.lf-su-p').count() === 4);
+    ok('a first open with nothing in it is met by the set-up card', await suT() === 'Welcome to Solva' && await page.locator('.lf-su-p').count() === 4);
     ok('and it is marked seen', JSON.parse(await page.evaluate(() => localStorage.getItem('lift.v1'))).setup === true);
     await page.reload(); await page.waitForTimeout(2400);
     ok('it does not come back', await suT() === '');

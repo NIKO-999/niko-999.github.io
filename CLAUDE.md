@@ -10,10 +10,22 @@ Single-file apps that share a design system:
   day drawn as the block you are in and every other screen as a figure
   and dots: its own build of `schedule/`'s mechanisms, not a skin over
   them
-- `lift/index.html` — the workout log: a set at a time, last time's
+- `lift/index.html` — **Solva** (called Lift until 2.21; the folder, the
+  keys, the plugin and the build keep the old name so nobody's record or
+  link is lost, and a badge called Signature Lift means the exercise) —
+  the workout log: a set at a time, last time's
   figures beside it, a calendar of what you trained. Standalone PWA,
   not a shell consumer. `EXERCISES` and the seven-day `PROGRAM` are
   code, keyed by ids that never change once a workout names them.
+  A Garmin reaches it only through Apple Health (`healthWorkouts` on the
+  plugin, sources whose bundle id starts `com.garmin`): runs, rides, swims,
+  rows and hikes come in as cardio marked `src: 'garmin'`, keyed by the
+  minute they started (`S.hki`) so a deleted one stays deleted. Walks and
+  lifting never. A week is judged by the goal it HAD (`S.gh`, `lfGoalAt`).
+  Cycle: spotting is its own map (`S.cy.sp`) that nothing counting periods
+  can see; `S.cy.sv` is mild 1 / strong 2, and mild never holds a weight.
+  The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
+  the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One
   encounter is a name, an age, what they were doing, positive or
   negative, and a note, and it can be a close with a sale amount; daily

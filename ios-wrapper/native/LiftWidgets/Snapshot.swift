@@ -48,17 +48,6 @@ struct LiftRest: Codable {
     }
 }
 
-extension Color {
-    init(hex: String?) {
-        var s = (hex ?? "#e1d4c2").trimmingCharacters(in: .whitespaces)
-        if s.hasPrefix("#") { s.removeFirst() }
-        var v: UInt64 = 0
-        Scanner(string: s).scanHexInt64(&v)
-        if s.count != 6 { v = 0xA3E635 }
-        self.init(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
-    }
-}
-
 struct LiftEntry: TimelineEntry {
     let date: Date
     let snap: LiftSnap?
@@ -99,21 +88,47 @@ struct WeekRing: View {
     }
 }
 
+/// The app icon's colours. THE WIDGETS ARE ALWAYS THIS VIOLET, on request: they match the icon on the Home Screen, not the accent picked inside the app.
+enum Night {
+    static let base = Color(red: 0.031, green: 0.016, blue: 0.051)
+    static let glow = Color(red: 0.561, green: 0.278, blue: 0.867)
+    static let label = Color(red: 0.788, green: 0.635, blue: 0.969)
+    static let white = Color(red: 0.984, green: 0.965, blue: 1.0)
+}
+
+/// Nearly black, with violet coming up from the foot.
+struct NightGlow: View {
+    var body: some View {
+        GeometryReader { g in
+            ZStack {
+                Night.base
+                Ellipse().fill(Night.glow).opacity(0.85)
+                    .frame(width: g.size.width * 1.4, height: g.size.height * 0.88)
+                    .blur(radius: 34)
+                    .position(x: g.size.width / 2, y: g.size.height * 1.02)
+            }
+        }
+        .clipped()
+    }
+}
+
+/// The week as seven discs: white is a day you trained, a snowflake a frozen one, an outline a rest day.
 struct WeekDays: View {
     var days: [Int]
-    var accent: Color
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 0) {
             ForEach(0..<7, id: \.self) { i in
                 let st = i < days.count ? days[i] : 0
-                VStack(spacing: 3) {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(st == 1 ? accent : (st == 3 ? accent.opacity(0.22) : Color.white.opacity(0.1)))
-                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(st == 2 ? Color.white.opacity(0.3) : (st == 3 ? accent : .clear), lineWidth: 1.5))
-                        .overlay(Group { if st == 3 { Image(systemName: "snowflake").font(.system(size: 11, weight: .bold)).foregroundColor(accent) } })
-                        .frame(height: 24)
-                    Text(String(Array("MTWTFSS")[i])).font(.system(size: 9, weight: .semibold)).foregroundColor(.white.opacity(0.55))
+                VStack(spacing: 6) {
+                    ZStack {
+                        Circle().fill(st == 1 ? Night.white : Color.white.opacity(0.14))
+                        if st == 2 { Circle().strokeBorder(Color.white.opacity(0.45), lineWidth: 1.5) }
+                        if st == 3 { Image(systemName: "snowflake").font(.system(size: 14, weight: .bold)).foregroundColor(Night.white) }
+                    }
+                    .frame(width: 32, height: 32)
+                    Text(String(Array("MTWTFSS")[i])).font(.system(size: 10, weight: .bold)).foregroundColor(.white.opacity(0.85))
                 }
+                if i < 6 { Spacer(minLength: 0) }
             }
         }
     }
@@ -122,8 +137,8 @@ struct WeekDays: View {
 extension View {
     func liftBackground() -> some View {
         if #available(iOS 17.0, *) {
-            return AnyView(self.containerBackground(for: .widget) { Color(red: 0.05, green: 0.05, blue: 0.06) })
+            return AnyView(self.containerBackground(for: .widget) { NightGlow() })
         }
-        return AnyView(self.padding().background(Color(red: 0.05, green: 0.05, blue: 0.06)))
+        return AnyView(self.padding().background(NightGlow()))
     }
 }

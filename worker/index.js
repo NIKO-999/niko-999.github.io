@@ -357,6 +357,8 @@ async function episodes(id) {
    build does not know is dropped. Sixty days without a write and the
    record ages out on its own, so an abandoned phone leaves nothing. */
 const LIFT_TTL = 60 * 86400;
+/* the maker's own friend code, the one every phone starts with. Public already; it is the key behind it that opens anything */
+const OWNER = '4ADG5X5C';
 
 /* LIVE STATE, strongly consistent. KV is eventually consistent: a write in
    one place can take most of a minute to be read in another, which is the
@@ -392,8 +394,15 @@ async function recGet(env, code) {
   const raw = await env.SCHED.get('lift:' + code);
   return raw ? JSON.parse(raw) : null;
 }
+/* THE FIGURES THE MAKER'S PAGE ADDS UP, carried on the key itself so the
+   page is one listing rather than a read of every record: totals and dates,
+   no name and no code. Never over KV's kilobyte, because they are numbers. */
+const recMeta = (r) => {
+  const s = r.s || {}, tr = s.tr || {}, w = (Array.isArray(tr.w8) && tr.w8[7]) || [0, 0, 0, 0];
+  return { at: r.at || 0, c: r.c || 0, t: s.tot || 0, v: s.vt || 0, w30: s.wo30 || 0, v30: s.vol30 || 0, pr: s.pr30 || 0, m: tr.m || '', ww: w[0] || 0, wv: w[3] || 0, l: s.last || '', lx: (s.lv && s.lx) || 0 };
+};
 async function recPut(env, code, rec) {
-  await env.SCHED.put('lift:' + code, JSON.stringify(rec), { expirationTtl: LIFT_TTL });
+  await env.SCHED.put('lift:' + code, JSON.stringify(rec), { expirationTtl: LIFT_TTL, metadata: recMeta(rec) });
   if (env.LIVE) await env.LIVE.get(env.LIVE.idFromName(code)).fetch('https://live/rec', { method: 'PUT', body: JSON.stringify(rec) });
 }
 async function recDel(env, code) {
@@ -480,6 +489,8 @@ function liftClean(b) {
      never a single lift, so a larger ceiling. */
   const big = (v) => { v = Math.round(+v); return isFinite(v) ? Math.max(0, Math.min(10000000, v)) : 0; };
   s.vol30 = big(b.s.vol30);
+  /* everything they have ever lifted, as one total: a year of heavy weeks is a few million, so a larger ceiling again */
+  { const v = Math.round(+b.s.vt); s.vt = isFinite(v) ? Math.max(0, Math.min(1e9, v)) : 0; }
   s.v8 = Array.isArray(b.s.v8) && b.s.v8.length === 8 ? b.s.v8.map(big) : [0, 0, 0, 0, 0, 0, 0, 0];
   s.r7 = Array.isArray(b.s.r7) && b.s.r7.length === 7 ? b.s.r7.map((v) => { v = Math.round(+v); return isFinite(v) ? Math.max(0, Math.min(100000, v)) : 0; }) : [0, 0, 0, 0, 0, 0, 0];
   /* the three latest badges: an id the app knows the shape of, and a date */
@@ -1038,7 +1049,7 @@ export default {
       if (!had && them.pu) {
         const wo = ((them.s && them.s.wl) || []).filter((x) => x.id === body.w)[0];
         try {
-          const bytes = await pushSeal(them.pu.pk, them.pu.au, { t: me.n + ' ' + body.e + ' your workout', b: wo ? wo.n : 'Open Lift to see it', g: 'lift-rx-' + body.w });
+          const bytes = await pushSeal(them.pu.pk, them.pu.au, { t: me.n + ' ' + body.e + ' your workout', b: wo ? wo.n : 'Open Solva to see it', g: 'lift-rx-' + body.w });
           const res = await fetch(them.pu.ep, { method: 'POST', headers: { TTL: '86400', Urgency: 'normal', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapidAuth(env, them.pu.ep, Date.now()) }, body: bytes });
           if (res.status === 404 || res.status === 410) { delete them.pu; await recPut(env, lr[1], them); }
         } catch (e) {}
@@ -1070,7 +1081,7 @@ export default {
       /* and their phone is told, once, if it asked to be */
       if (!had && them.pu) {
         try {
-          const bytes = await pushSeal(them.pu.pk, them.pu.au, { t: me.n + ' added you on Lift', b: 'You are on each other\'s friends now', g: 'lift-fo-' + body.f });
+          const bytes = await pushSeal(them.pu.pk, them.pu.au, { t: me.n + ' added you on Solva', b: 'You are on each other\'s friends now', g: 'lift-fo-' + body.f });
           const res = await fetch(them.pu.ep, { method: 'POST', headers: { TTL: '86400', Urgency: 'normal', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapidAuth(env, them.pu.ep, Date.now()) }, body: bytes });
           if (res.status === 404 || res.status === 410) { delete them.pu; await recPut(env, lfo[1], them); }
         } catch (e) {}
@@ -1120,6 +1131,39 @@ export default {
         return json(req, { ok: true, at });
       }
     }
+    /* THE MAKER'S OWN PAGE: how many people, how many workouts, how much
+       weight. Totals only, and never a name or a code, because knowing how
+       the app is doing does not need to know who. The key is the one the
+       maker's own phone already writes its record with, so there is no
+       second secret to set or to leak; anybody else is refused. The page
+       says which day it is where the maker is, since this runs on UTC. */
+    if (p === '/v1/owner' && req.method === 'GET') {
+      const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
+      if (!/^[0-9a-f]{32}$/.test(auth)) return json(req, { error: 'no key' }, 401);
+      const me = await recGet(env, OWNER);
+      if (!me || me.kh !== await sha256hex(auth)) return json(req, { error: 'not yours' }, 403);
+      const q = url.searchParams, day = (k) => (/^\d{4}-\d\d-\d\d$/.test(q.get(k) || '') ? q.get(k) : ''), ms = (k) => { const v = +q.get(k); return v > 1e12 && v < 1e14 ? v : Infinity; };
+      const d = day('d'), m = day('m'), d0 = ms('d0'), m0 = ms('m0'), now = Date.now();
+      const o = { people: 0, newDay: 0, newWeek: 0, wo: 0, wo30: 0, woWeek: 0, kg: 0, kg30: 0, kgWeek: 0, pr30: 0, today: 0, week: 0, live: 0, at: now };
+      let cur, left = 600;
+      do {
+        const l = await env.SCHED.list({ prefix: 'lift:', limit: 1000, ...(cur ? { cursor: cur } : {}) });
+        /* one written before the figures were on the key is read once, a few hundred at most in one look */
+        const bare = l.keys.filter((k) => !k.metadata).slice(0, left); left -= bare.length;
+        const got = new Map();
+        for (let i = 0; i < bare.length; i += 50) await Promise.all(bare.slice(i, i + 50).map(async (k) => { try { const v = JSON.parse(await env.SCHED.get(k.name)); if (v) got.set(k.name, recMeta(v)); } catch (e) {} }));
+        for (const k of l.keys) {
+          const x = k.metadata || got.get(k.name) || {};
+          o.people++; if (x.c >= d0) o.newDay++; if (x.c >= m0) o.newWeek++;
+          /* a phone that has not opened since the totals were added has only its last thirty days to give */
+          o.wo += Math.max(x.t || 0, x.w30 || 0); o.wo30 += x.w30 || 0; o.kg += Math.max(x.v || 0, x.v30 || 0); o.kg30 += x.v30 || 0; o.pr30 += x.pr || 0;
+          if (m && x.m === m) { o.woWeek += x.ww || 0; o.kgWeek += x.wv || 0; }
+          if (d && x.l === d) o.today++; if (m && x.l >= m) o.week++; if (x.lx > now) o.live++;
+        }
+        cur = l.list_complete ? '' : l.cursor;
+      } while (cur);
+      return json(req, o);
+    }
     const lf = p.match(/^\/v1\/lift\/([A-HJ-NP-Z2-9]{8})$/);
     if (lf) {
       const rec = await recGet(env, lf[1]);
@@ -1148,7 +1192,9 @@ export default {
            kept on your record and never in what a read returns. */
         const pu = body.pu && typeof body.pu === 'object' && pushOk(body.pu.ep) && /^[A-Za-z0-9_-]{80,100}$/.test(body.pu.pk || '') && /^[A-Za-z0-9_-]{16,32}$/.test(body.pu.au || '')
           ? { ep: body.pu.ep, pk: body.pu.pk, au: body.pu.au, ft: body.pu.ft === 1 ? 1 : 0 } : null;
-        await recPut(env, lf[1], pu ? { kh, n: clean.n, s: clean.s, at, pu } : { kh, n: clean.n, s: clean.s, at });
+        /* when it was first written, kept across every write after. One from before this was counted has none, and is never given one */
+        const c = rec ? rec.c || 0 : at;
+        await recPut(env, lf[1], pu ? { kh, n: clean.n, s: clean.s, at, c, pu } : { kh, n: clean.n, s: clean.s, at, c });
         return json(req, { ok: true, at });
       }
     }

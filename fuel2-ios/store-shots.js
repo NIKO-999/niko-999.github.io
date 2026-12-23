@@ -27,7 +27,7 @@ const SHOTS = [
   { n: '04-progress', a: 'See where', b: 'your week went' },
   { n: '05-calendar', a: 'Build a streak', b: "you won't break" },
   { n: '06-target', a: 'A target', b: 'made for you' },
-  { n: '07-lift', a: 'Connects with', b: 'the Lift app', link: true }
+  { n: '07-lift', a: 'Connects with', b: 'the Solva app', link: true }
 ];
 /* a tag sits on the line between two images: [after image i, text, filled, y in pt] */
 const TAGS = [
