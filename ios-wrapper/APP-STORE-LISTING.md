@@ -1,6 +1,6 @@
 # App Store listing (copy these into App Store Connect)
 
-**Name:** Lift: Workout Log  (30 characters max; if taken, "Lift Workout Log")
+**Name:** Solva: Workout Log  (30 characters max; if taken, "Solva Workout Tracker")
 **Subtitle:** Log sets. Beat last time.
 **Category:** Health & Fitness (secondary: Sports)
 **Age rating:** 4+ (answer No to everything)
@@ -13,7 +13,7 @@
 Your last session beside every set. Log it fast, see where you are going.
 
 **Description:**
-Lift is a workout log that gets out of your way.
+Solva is a workout log that gets out of your way.
 
 Log a set at a time with last time's weight and reps right beside it. A smart suggestion tells you what to try next, and one tap fills it in.
 

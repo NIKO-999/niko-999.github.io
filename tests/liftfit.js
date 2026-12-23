@@ -205,7 +205,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     for (const vp of [null, { width: 320, height: 568 }]) {
       const f = await first(vp ? { viewport: vp } : null), p = f.p, q = await walk(p);
       await p.click('[data-h="paste"]'); await p.waitForTimeout(2300); q.push(await at(p));
-      ok('a first open is met by one card in the middle, not a sheet: welcome, about you, your split, tick your sets' + (vp ? ', at 320 too' : ''), q.every((x) => x && x.n === 1 && x.mid && !x.sheet) && q.map((x) => x.t).join() === 'Welcome to Lift,About you,Your split,Tick your sets', q.map((x) => x && x.t));
+      ok('a first open is met by one card in the middle, not a sheet: welcome, about you, your split, tick your sets' + (vp ? ', at 320 too' : ''), q.every((x) => x && x.n === 1 && x.mid && !x.sheet) && q.map((x) => x.t).join() === 'Welcome to Solva,About you,Your split,Tick your sets', q.map((x) => x && x.t));
       ok('every page is the same card in the same place, everything stays inside it and is at least 44 to press' + (vp ? ', at 320 too' : ''), new Set(q.map((x) => x.box)).size === 1 && q.every((x) => x.inside && x.tap && x.sw <= (vp ? 320 : 390)), q.map((x) => [x.box, x.inside, x.tap, x.sw].join('|')));
       if (!vp) {
         const s1 = await st(p);
@@ -352,7 +352,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const r0 = await last(p), v0 = await p.evaluate(() => { const t = document.querySelector('#lfCyRm'); return [t.getAttribute('aria-checked'), !!document.querySelector('#lfCyRn'), Math.round(t.closest('.lf-cy-row').getBoundingClientRect().height)].join(); });
     ok('in the app it is off until turned on, and nothing is booked', v0 === 'false,false,44' && r0.items.length === 0, { v0, r0 });
     await tap(p, '#lfCyRm'); const r1 = await last(p), at = r1.items.map((q) => new Date(q.at)).map((q) => q.getFullYear() + '-' + (q.getMonth() + 1) + '-' + q.getDate() + ' ' + q.getHours());
-    ok('turned on, it books nine in the morning two days before the next two, asks the phone, and says nothing about a period', r1.ask === true && at.join() === '2026-12-26 9,2027-1-23 9' && r1.items.every((q) => q.title === 'Lift' && q.body === 'You have a reminder.'), { r1, at });
+    ok('turned on, it books nine in the morning two days before the next two, asks the phone, and says nothing about a period', r1.ask === true && at.join() === '2026-12-26 9,2027-1-23 9' && r1.items.every((q) => q.title === 'Solva' && q.body === 'You have a reminder.'), { r1, at });
     await tap(p, '#lfCyRn'); const r2 = await last(p); await tap(p, '#lfCyRm'); const r3 = await last(p); await a.c.close();
     ok('the open wording is a choice and names the day, and off takes them all back', r2.items[0].body === 'Your period may start on Monday.' && r2.ask === false && r3.items.length === 0, { r2, r3 });
     const ir = await openRm(Object.assign({}, CY, { ir: 1, rm: 1, rn: 1 }), plug('true'), '2026-12-12'), r4 = await last(ir.pg); await ir.c.close();
@@ -1049,7 +1049,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const tx = await p.evaluate(() => window.__tx.map((q) => q.t).join('|'));
       ok('the first time you do a workout the rings hold the figure alone, with nothing about last time', /\|6\|/.test(tx) && /Sets/.test(tx) && !/last time/.test(tx), tx.slice(0, 300));
       const l = await lit(p); ok('the accent is yours on the dark one too', l > 2000, l);
-      const sent = await p.evaluate(async () => { let f = null; navigator.canShare = () => true; navigator.share = (q) => { f = q.files[0]; return Promise.resolve(); }; document.querySelector('#lfCardShare').click(); await new Promise((r) => setTimeout(r, 200)); return f && [f.size > 2000, /^lift-2026-10-30\.(mp4|webm)$/.test(f.name)].join(); });
+      const sent = await p.evaluate(async () => { let f = null; navigator.canShare = () => true; navigator.share = (q) => { f = q.files[0]; return Promise.resolve(); }; document.querySelector('#lfCardShare').click(); await new Promise((r) => setTimeout(r, 200)); return f && [f.size > 2000, /^solva-2026-10-30\.(mp4|webm)$/.test(f.name)].join(); });
       ok('Share video hands over the video that was made', sent === 'true,true', sent);
       await c.close();
     }
@@ -1121,7 +1121,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const all = await every(B.p), bad = all.filter(([n, t]) => !(/prs/.test(t) && /3/.test(t)) || /barbell|100kg/.test(t)); ok('three records are counted, not listed', !bad.length, bad);
       const no = (await every(C0.p)).filter(([, t]) => /pr[s:!]|newpr|pr$/.test(t.replace(/press/g, ''))); ok('with no record there is no line about one', !no.length, no);
       const s = await B.p.evaluate(async () => { let f = null; navigator.share = (q) => { f = q.files[0]; return Promise.resolve(); }; document.querySelector('#lfTkAdd').click(); await new Promise((r) => setTimeout(r, 700)); return f && [f.name, f.type, f.size > 2000].join(); });
-      ok('in a browser Add to story shares the picture as a file', s === 'lift-2026-10-30.png,image/png,true', s);
+      ok('in a browser Add to story shares the picture as a file', s === 'solva-2026-10-30.png,image/png,true', s);
     }
     {
       const all = await every(R1.p); ok('cardio on its own says its minutes, never "0 sets", and is not offered the one that counts them', all.length === 14 && !all.some(([n]) => n === 'Combo') && all.every(([, t]) => t.includes('25') && !/set/.test(t)), all.filter(([, t]) => !t.includes('25') || /set/.test(t)));
@@ -2198,7 +2198,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const a = o.querySelector('#lfForceGo'), h = o.querySelector('.lf-force-h'), cs = getComputedStyle(a), hs = getComputedStyle(h), R = (e) => e.getBoundingClientRect();
       return { title: o.querySelector('#lfForceT').textContent, body: o.querySelector('p').textContent, label: o.querySelector('.lf-force-u').textContent.trim(), note: a.querySelector('small').textContent, href: a.getAttribute('href'), links: o.querySelectorAll('a').length, bg: cs.backgroundColor, under: cs.textDecorationLine, radius: cs.borderTopLeftRadius, h: R(a).height, flame: !!h.querySelector('svg'), round: hs.borderTopLeftRadius === '50%' && Math.round(R(h).width) === Math.round(R(h).height), anim: hs.animationName !== 'none', ring: hs.boxShadow !== 'none', covers: !!document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('#lfForce'), chev: !!a.querySelector('svg') };
     });
-    ok('an app below the minimum shows the update screen: the flame in a round halo that breathes, the title and one sentence, covering the app', !!fs1 && fs1.title === 'Update Lift' && /newer version is out/.test(fs1.body) && fs1.flame && fs1.round && fs1.anim && fs1.ring && fs1.covers, fs1);
+    ok('an app below the minimum shows the update screen: the flame in a round halo that breathes, the title and one sentence, covering the app', !!fs1 && fs1.title === 'Update Solva' && /newer version is out/.test(fs1.body) && fs1.flame && fs1.round && fs1.anim && fs1.ring && fs1.covers, fs1);
     ok('with one way on and no pill: a plain Update link with an arrow, no fill, no rounding, no underline, tall enough to press, and where it goes written small under it', !!fs1 && fs1.links === 1 && fs1.label === 'Update' && fs1.note === 'Opens the App Store' && fs1.href === 'https://apps.apple.com/app/id123' && fs1.bg === 'rgba(0, 0, 0, 0)' && fs1.under === 'none' && fs1.radius === '0px' && fs1.h >= 44 && fs1.chev, fs1);
     await fo.c.close();
     const ft = await mkF('1.58', '');
@@ -2212,7 +2212,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await ok1.c.close();
   }
 
-  /* ── THE WEBSITE COPY IS ONE SCREEN: Get Lift, and a way to bring workouts over ── */
+  /* ── THE WEBSITE COPY IS ONE SCREEN: Get Solva, and a way to bring workouts over ── */
   {
     const gate = async (seed, clip, w, hash) => {
       const c = await browser.newContext(Object.assign({}, PHONE, { viewport: { width: w || 390, height: 844 } }));
@@ -2230,7 +2230,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
         covers: R(o).width === innerWidth && R(o).height === innerHeight, wide: document.documentElement.scrollWidth <= innerWidth, behind: [...document.body.querySelectorAll('button,a,input')].filter((e) => !o.contains(e) && R(e).height > 0).length, inn: [...o.querySelectorAll('a,button,p,b,small')].every((e) => R(e).left >= 0 && R(e).right <= innerWidth) };
     });
     const g1 = await gate({ goal: 3, tour: true, wo: gwo }, true), a1 = await look(g1.page);
-    ok('the website shows one screen: Get Lift goes to the App Store, it covers the page, and nothing behind it is drawn or can be reached', !!a1 && a1.href === 'https://apps.apple.com/app/id6833453418' && a1.goH >= 44 && a1.covers && a1.behind === 0, a1);
+    ok('the website shows one screen: Get Solva goes to the App Store, it covers the page, and nothing behind it is drawn or can be reached', !!a1 && a1.href === 'https://apps.apple.com/app/id6833453418' && a1.goH >= 44 && a1.covers && a1.behind === 0, a1);
     ok('anyone who logged there is offered their workouts, in a target tall enough to press', !!a1 && /^Copy my workouts/.test(a1.mv) && a1.mvH >= 44, a1);
     if (a1 && a1.mv) { await g1.page.click('#lfWebMv'); await g1.page.waitForTimeout(300); }
     const a2 = await look(g1.page), cp = await g1.page.evaluate(() => window.__cp || '');

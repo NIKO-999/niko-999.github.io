@@ -29,16 +29,16 @@ struct TodayView: View {
         let t = snap?.isToday == true ? snap?.today : nil
         switch family {
         case .accessoryInline:
-            Text(t == nil ? "Open Lift" : (t!.rest == true ? "Rest day" : (t!.done ? "Trained today" : t!.name)))
+            Text(t == nil ? "Open Solva" : (t!.rest == true ? "Rest day" : (t!.done ? "Trained today" : t!.name)))
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
                 Text(t?.done == true ? "TRAINED" : "TODAY").font(.system(size: 10, weight: .bold))
-                Text(t == nil ? "Open Lift" : (t!.rest == true ? "Rest day" : t!.name)).font(.system(size: 14, weight: .bold)).lineLimit(2)
+                Text(t == nil ? "Open Solva" : (t!.rest == true ? "Rest day" : t!.name)).font(.system(size: 14, weight: .bold)).lineLimit(2)
             }.frame(maxWidth: .infinity, alignment: .leading)
         default:
             VStack(alignment: .leading, spacing: 0) {
                 Text(t?.done == true ? "Trained" : "Today").font(.system(size: 13, weight: .bold)).foregroundColor(Night.label)
-                Text(t == nil ? "Open Lift" : (t!.rest == true ? "Rest day" : t!.name)).font(.system(size: family == .systemSmall ? 28 : 30, weight: .heavy)).lineLimit(family == .systemSmall ? 3 : 1).minimumScaleFactor(0.6).padding(.top, 2)
+                Text(t == nil ? "Open Solva" : (t!.rest == true ? "Rest day" : t!.name)).font(.system(size: family == .systemSmall ? 28 : 30, weight: .heavy)).lineLimit(family == .systemSmall ? 3 : 1).minimumScaleFactor(0.6).padding(.top, 2)
                 Spacer(minLength: 0)
                 if let w = snap?.week, family != .systemSmall { WeekDays(days: w.days) }
                 else if let sub = t?.sub, !sub.isEmpty, t?.rest != true { Text(sub).font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.9)).lineLimit(2) }

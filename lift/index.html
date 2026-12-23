@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Lift" />
-<title>Lift</title>
+<meta name="apple-mobile-web-app-title" content="Solva" />
+<title>Solva</title>
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon-180.png" />
@@ -3516,7 +3516,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 </style>
 </head>
 <body>
-<h1 class="lf-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Lift</h1>
+<h1 class="lf-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Solva</h1>
 <div class="lf-glow" aria-hidden="true"></div>
 
 <main id="lfMain">
@@ -4930,7 +4930,7 @@ function lfSetupCard(byHand) {
   var seg = function (id, t, o) { return '<div id=' + id + ' class="lf-su-s" role="group" aria-label="' + t + '">' + o.map(function (r) { return '<button type="button" data-k="' + r[0] + '" aria-pressed="false">' + r[1] + '</button>'; }).join('') + '</div>'; };
   var page = function (h, t, body, go) { return '<div class="lf-su-p"><h2>' + h + '</h2><p>' + t + '</p>' + body + (go ? '<button type="button" class="lf-su-go">' + go + '</button>' : '') + '</div>'; };
   var pages = [
-    page('Welcome to Lift', 'Set up in under a minute.', '<div class="lf-su-l">' + line('bar', 'Your split, every day ready') + line('co', 'A coach that says what to lift') + line('up', 'See every lift go up') + line('fr', 'Train with friends') + '</div>', 'Next'),
+    page('Welcome to Solva', 'Set up in under a minute.', '<div class="lf-su-l">' + line('bar', 'Your split, every day ready') + line('co', 'A coach that says what to lift') + line('up', 'See every lift go up') + line('fr', 'Train with friends') + '</div>', 'Next'),
     page('About you', 'Your coach works from this.', '<div class="lf-su-l">' + ask('You are', seg('lfSuSex', 'You are', [['f', 'Female'], ['m', 'Male']])) + ask('Weights in', seg('lfSuUnit', 'Weights in', [['kg', 'kg'], ['lb', 'lb']]))
       + ask('Days a week', '<div class="lf-su-st" id="lfSuDays"><button type="button" aria-label="Fewer days">−</button><b class="lf-num"></b><button type="button" aria-label="More days">+</button></div>')
       + ask('Years lifting', seg('lfSuXp', 'Years lifting', [['new', 'Under 2'], ['some', '2–3'], ['adv', '3+']])) + '</div>', 'Next'),
@@ -4940,7 +4940,7 @@ function lfSetupCard(byHand) {
   ];
   if (byHand) pages = pages.slice(2);
   var n = pages.length;
-  var o = el('<div class="lf-gq lf-su" role="dialog" aria-modal="true" aria-label="Set up Lift"><div class="lf-gq-c" tabindex="-1"><button type="button" class="lf-cya-bk" id="lfSuBack" aria-label="Back">' + IC.left + '</button><div class="lf-su-w"><div class="lf-su-t">' + pages.join('') + '</div></div>'
+  var o = el('<div class="lf-gq lf-su" role="dialog" aria-modal="true" aria-label="Set up Solva"><div class="lf-gq-c" tabindex="-1"><button type="button" class="lf-cya-bk" id="lfSuBack" aria-label="Back">' + IC.left + '</button><div class="lf-su-w"><div class="lf-su-t">' + pages.join('') + '</div></div>'
     + '<div class="lf-cya-dots" aria-hidden="true">' + pages.map(function () { return '<i></i>'; }).join('') + '</div><button type="button" class="lf-su-no" id="lfSuNo"></button></div></div>');
   var tr = $('.lf-su-t', o), ps = $$('.lf-su-p', o), dots = $$('.lf-cya-dots i', o), back = $('#lfSuBack', o), no = $('#lfSuNo', o), last = ps[n - 1], goL = $('.lf-su-go', last), sets = $$('.lf-su-x', last), rest = $('.lf-su-e em', last);
   tr.style.width = n * 100 + '%';
@@ -8321,7 +8321,7 @@ function lfShPen(cv, P) {
   /* the mark and the name, top left of every page, and what the page is about top right */
   o.head = function (right) {
     var ic = lfIconTint(P.ink, 148); c.globalAlpha = o.al; if (ic) c.drawImage(ic, 74, 263, 74, 74);
-    c.font = '600 30px Inter, -apple-system, system-ui, sans-serif'; if (trk) c.letterSpacing = '0px'; c.textAlign = 'left'; c.fillStyle = P.ink; var x = 154; 'LIFT'.split('').forEach(function (l) { c.fillText(l, x, 311); x += c.measureText(l).width + 9; });
+    c.font = '600 30px Inter, -apple-system, system-ui, sans-serif'; if (trk) c.letterSpacing = '0px'; c.textAlign = 'left'; c.fillStyle = P.ink; var x = 154; 'SOLVA'.split('').forEach(function (l) { c.fillText(l, x, 311); x += c.measureText(l).width + 9; });
     o.T(right, 996, 311, 30, 400, P.dim, { a: 'right', max: 620 });
   };
   o.wrap = function (s, px, wt, mx) { F(px, wt); var out = [], ln = ''; String(s).split(' ').forEach(function (w) { var t = ln ? ln + ' ' + w : w; if (c.measureText(t).width > mx && ln) { out.push(ln); ln = w; } else ln = t; }); if (ln) out.push(ln); return out; };
@@ -8811,7 +8811,7 @@ function lfShareSheet(w, prs) {
   var show = function () { fit(pick, pv, $('canvas', pv), pv.clientWidth || 320, pv.clientHeight || 280, 40); pv.setAttribute('aria-label', pick + ' sticker: ' + said); $$('button', g).forEach(function (q) { q.setAttribute('aria-pressed', String(q.dataset.n === pick)); }); };
   list.forEach(function (n) { var q = el('<button type="button"><canvas aria-hidden="true"></canvas></button>'); q.dataset.n = n; q.setAttribute('aria-label', n); q.addEventListener('click', function () { pick = n; try { localStorage.setItem('lift.sticker.v1', n); } catch (e) {} show(); }); g.appendChild(q); });
   var paint = function () { if (dead || vid) return; $$('button', g).forEach(function (q) { fit(q.dataset.n, q, $('canvas', q), q.clientWidth || 62, 74, 4); }); show(); };
-  var name = 'lift-' + w.d, png = function () { return new Promise(function (res, rej) { lfTkDraw(pick, d, P, 2).toBlob(function (b) { if (b) res(b); else rej(new Error('no picture')); }, 'image/png'); }); };
+  var name = 'solva-' + w.d, png = function () { return new Promise(function (res, rej) { lfTkDraw(pick, d, P, 2).toBlob(function (b) { if (b) res(b); else rej(new Error('no picture')); }, 'image/png'); }); };
   var b64 = function (b) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.readAsDataURL(b); }); };
   /* the app hands the picture over itself; a browser copies or shares it as a file */
   var nat = function (kind) { if (!(LF_WGT && LF_WGT.shareSticker)) return Promise.resolve(null); return png().then(b64).then(function (q) { return LF_WGT.shareSticker({ kind: kind, data: q, appId: LF_FB_APP_ID }); }).catch(function () { return null; }); };
@@ -9078,7 +9078,7 @@ function lfMonthSheet(m) {
   $('.lf-mw-st', b).addEventListener('click', function (e) { var r = this.getBoundingClientRect(); if (e.clientX - r.left < r.width * 0.35) at(cur - 1); else at(cur + 1); });
   done.addEventListener('click', function () { s.close(); });
   shr.addEventListener('click', function () {
-    lfShareCardSheet({ draw: function (q, c2, m2) { lfWrapDraw(w, q * w.total, c2, false, m2); }, dur: w.total, hold: 400, lines: txt }, 'lift-' + name.toLowerCase() + '-wrapped');
+    lfShareCardSheet({ draw: function (q, c2, m2) { lfWrapDraw(w, q * w.total, c2, false, m2); }, dur: w.total, hold: 400, lines: txt }, 'solva-' + name.toLowerCase() + '-wrapped');
   });
   var go = function () {
     if (dead) return; draw(0); window.lfMonths = (window.lfMonths || 0) + 1;
@@ -10005,7 +10005,7 @@ function lfProgPack(k) {
 function lfProgShare(k) {
   var code = lfB64(JSON.stringify(lfProgPack(k)));
   var url = 'https://niko-999.github.io/lift/#p=' + code;
-  var text = PROGRAMS[k].n + ', a Lift split\nIn Lift: Quick actions, Manage splits, Add a split, then paste this:\n' + url;
+  var text = PROGRAMS[k].n + ', a Solva split\nIn Solva: Quick actions, Manage splits, Add a split, then paste this:\n' + url;
   window.lfProgLast = { code: code, url: url, text: text };
   if (navigator.share) navigator.share({ text: text }).catch(function () {});
   else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { lfToast('Copied, ready to send'); }, function () { lfToast('Could not copy'); });
@@ -10545,7 +10545,7 @@ function lfProgPreview(pk) {
     $('span', li).textContent = d.x.length + ' exercise' + (d.x.length === 1 ? '' : 's') + (d.sp ? ' · ' + d.sp : '');
     $('.lf-list', b).appendChild(li);
   });
-  if (pk.dropped) { var np = el('<p class="lf-lab" style="margin:10px 0 0"></p>'); np.textContent = pk.dropped + ' exercise' + (pk.dropped === 1 ? '' : 's') + ' this version of Lift does not have ' + (pk.dropped === 1 ? 'was' : 'were') + ' left out.'; b.appendChild(np); }
+  if (pk.dropped) { var np = el('<p class="lf-lab" style="margin:10px 0 0"></p>'); np.textContent = pk.dropped + ' exercise' + (pk.dropped === 1 ? '' : 's') + ' this version of Solva does not have ' + (pk.dropped === 1 ? 'was' : 'were') + ' left out.'; b.appendChild(np); }
   var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfPgAdd">Add program</button>');
   var s = lfSheet({ title: 'Add a split', body: b, foot: [go] });
   go.addEventListener('click', function () { var nm = $('#lfPgN', b).value; s.close(true); lfProgAdd(pk, nm, { goal: Math.min(7, pk.d.length), ask: 1 }); });
@@ -10562,7 +10562,7 @@ function lfProgAddSheet() {
   var s = lfSheet({ title: 'Add a split', body: b, foot: [go] });
   go.addEventListener('click', function () {
     var pk = lfProgUnpack($('#lfPgT', b).value);
-    if (!pk) { lfToast('That is not a Lift program'); return; }
+    if (!pk) { lfToast('That is not a Solva program'); return; }
     s.close(true); lfProgPreview(pk);
   });
 }
@@ -10942,7 +10942,7 @@ function lfCyRemList() {
   var st = lfCyStats(), out = [], now = Date.now(); if (!st.last || st.stale) return out;
   (st.vary ? [st.w0] : [st.ns, st.ns + st.cl, st.ns + 2 * st.cl]).forEach(function (n) {
     var d = parseYmd(lfCyDk(n - 2)); d.setHours(9, 0, 0, 0); if (d.getTime() <= now || out.length > 1) return;
-    out.push({ at: d.getTime(), title: 'Lift', body: !S.cy.rn ? 'You have a reminder.' : st.vary ? 'Your period might start this week.' : 'Your period may start on ' + DOW_LONG[parseYmd(lfCyDk(n)).getDay()] + '.' });
+    out.push({ at: d.getTime(), title: 'Solva', body: !S.cy.rn ? 'You have a reminder.' : st.vary ? 'Your period might start this week.' : 'Your period may start on ' + DOW_LONG[parseYmd(lfCyDk(n)).getDay()] + '.' });
   });
   return out;
 }
@@ -11639,7 +11639,7 @@ var LF_MAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 var LF_DROP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6c-.3 0-.6.2-.8.5C9.5 5.8 5.6 11 5.6 14.6a6.4 6.4 0 0 0 12.8 0C18.4 11 14.5 5.8 12.8 3.1c-.2-.3-.5-.5-.8-.5z"/></svg>';
 function lfCyAsk() {
   S.cyQ = 2; S.cyAsk = 1; lfSave();
-  var o = el('<div class="lf-gq" role="dialog" aria-modal="true" aria-labelledby="lfGqT"><div class="lf-gq-c" tabindex="-1"><h2 id="lfGqT">Are you male or female?</h2><p>Lift has features made for women. You can change this any time in Settings.</p>'
+  var o = el('<div class="lf-gq" role="dialog" aria-modal="true" aria-labelledby="lfGqT"><div class="lf-gq-c" tabindex="-1"><h2 id="lfGqT">Are you male or female?</h2><p>Solva has features made for women. You can change this any time in Settings.</p>'
     + '<div class="lf-gq-r"><button type="button" class="lf-gq-b is-f" data-s="f">' + LF_FEM + '<span>Female</span>' + IC.right + '</button><button type="button" class="lf-gq-b is-m" data-s="m">' + LF_MAL + '<span>Male</span>' + IC.right + '</button></div>'
     + '<button type="button" class="lf-gq-b is-s" data-s="">Skip</button></div></div>');
   function close() { document.removeEventListener('keydown', esc); o.classList.add('is-out'); setTimeout(function () { if (o.parentNode) o.parentNode.removeChild(o); }, 220); }
@@ -11669,7 +11669,7 @@ function lfCyAskOn(at) {
   var pl = (S.cy && S.cy.pl) || 5, tk = ymd(today());
   var rows = [['Know where you are'], ['Train by how you feel'], ['A coach that adapts'], ['Graphs that explain the dips']].map(function (r, i) { return '<div><svg viewBox="0 0 24 24" aria-hidden="true">' + LF_CYI[i] + '</svg>' + r[0] + '</div>'; }).join('');
   var o = el('<div class="lf-gq lf-cyon" role="dialog" aria-modal="true" aria-labelledby="lfCymT"><div class="lf-gq-c" tabindex="-1"><div class="lf-cya-w"><div class="lf-cya-tr">'
-    + '<div class="lf-cya-p"><h2 id="lfCymT">Track your cycle</h2><p>Log your period in a tap. Lift fits your training around it.</p><div class="lf-cyon-r">' + rows + '</div><button type="button" class="lf-cyon-go" id="lfCyNext">Next</button></div>'
+    + '<div class="lf-cya-p"><h2 id="lfCymT">Track your cycle</h2><p>Log your period in a tap. Solva fits your training around it.</p><div class="lf-cyon-r">' + rows + '</div><button type="button" class="lf-cyon-go" id="lfCyNext">Next</button></div>'
     + '<div class="lf-cya-p"><button type="button" class="lf-cya-bk" id="lfCyBack" aria-label="Back">' + IC.left + '</button><h2>Your period</h2><p>Stays on this phone.</p>'
     /* ON IT NOW, OR IT HAS ENDED: asked first, because someone who started this morning has no last period to describe. Now asks only when it started; ended asks how long it lasted too. */
     + '<div class="lf-cyon-w" role="group" aria-label="Your period"><button type="button" data-w="now" aria-pressed="false">On it now</button><button type="button" data-w="end" aria-pressed="false">It has ended</button></div><div class="lf-cyon-r">'
@@ -11771,7 +11771,7 @@ function lfCyFill(bd) {
     var tg2 = function (id, t, on, f) { var r = el('<div class="lf-bshow lf-cy-row is-row"><span></span><button type="button" class="lf-tgl" role="switch"><i></i></button></div>'), b = $('button', r); $('span', r).textContent = t; b.id = id; b.setAttribute('aria-label', t); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.addEventListener('click', function () { buzz(8); f(b); }); return r; };
     bd.appendChild(tg2('lfCyRm', 'Remind me 2 days before', S.cy.rm, function () {
       S.cy.rm = S.cy.rm ? 0 : 1; lfCyAfter();
-      if (S.cy.rm) lfCyRemSync(function (ok) { if (ok) return; S.cy.rm = 0; lfCyAfter(); lfToast('Allow notifications for Lift in Settings first'); });
+      if (S.cy.rm) lfCyRemSync(function (ok) { if (ok) return; S.cy.rm = 0; lfCyAfter(); lfToast('Allow notifications for Solva in Settings first'); });
     }));
     if (S.cy.rm) bd.appendChild(tg2('lfCyRn', 'Private wording', !S.cy.rn, function () { S.cy.rn = S.cy.rn ? 0 : 1; lfCyAfter(); }));
   }
@@ -12272,7 +12272,7 @@ function lfFuelSheet() {
   if (!FU.on) {
     /* THE MOMENT OF CONSENT, said in full once, here: nothing from this phone has left it for this before */
     b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Fuel is the food tracker. Connecting lets it add your training to your daily calorie target.</p>'));
-    b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Lift then sends our server a summary whenever your workouts change: for each day, how many workouts, how many minutes and how many sets, and your latest bodyweight. No exercise names, weights or notes. Disconnect here and the summary is deleted.</p>'));
+    b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Solva then sends our server a summary whenever your workouts change: for each day, how many workouts, how many minutes and how many sets, and your latest bodyweight. No exercise names, weights or notes. Disconnect here and the summary is deleted.</p>'));
     var no = el('<button type="button" class="lf-btn">Not now</button>'), go = el('<button type="button" class="lf-btn is-log" id="lfFuelGo">Connect</button>');
     no.addEventListener('click', function () { sh.close(); });
     go.addEventListener('click', function () {
@@ -12286,7 +12286,7 @@ function lfFuelSheet() {
     sh = lfSheet({ title: 'Connect Fuel', body: b, foot: [no, go], key: 'fuel' });
     return;
   }
-  b.appendChild(el('<p style="margin:0 0 6px;color:var(--dim)">In Fuel, open You, press Connect Lift and type this code.</p>'));
+  b.appendChild(el('<p style="margin:0 0 6px;color:var(--dim)">In Fuel, open You, press Connect Solva and type this code.</p>'));
   var code = el('<div class="lf-num" id="lfFuelCode" style="font-size:34px;font-weight:700;letter-spacing:.06em;text-align:center;margin:14px 0 6px"></div>');
   code.textContent = fuCodeShow(FU.code); b.appendChild(code);
   var when = el('<p class="lf-num" style="margin:0 0 6px;text-align:center;color:var(--dim);font-size:13px"></p>');
@@ -12750,14 +12750,14 @@ function lfApplyBackup(txt, sh) {
 /* the web side: copy everything, and stop posting to friends from here */
 function lfMoveOut() {
   var txt = lfMoveBundle();
-  var done = function () { try { localStorage.setItem(LF_MV, ymd(today())); } catch (e) {} lfToast('Copied. Open Lift on your iPhone and it brings everything over.'); lfRender(); };
+  var done = function () { try { localStorage.setItem(LF_MV, ymd(today())); } catch (e) {} lfToast('Copied. Open Solva on your iPhone and it brings everything over.'); lfRender(); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { lfShowText(txt); done(); });
   else { lfShowText(txt); done(); }
 }
 /* the app side: take what was copied, or open the paste sheet if the phone will not hand it over */
 function lfMoveIn() {
   if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) {
-    if (!t || !/"wo"\s*:/.test(t)) { lfToast('Nothing copied yet. In Lift on the web: You, then Move to the iPhone app.'); lfRestore(); return; }
+    if (!t || !/"wo"\s*:/.test(t)) { lfToast('Nothing copied yet. In Solva on the web: You, then Move to the iPhone app.'); lfRestore(); return; }
     lfApplyBackup(t, null);
   }, function () { lfRestore(); });
   else lfRestore();
@@ -12770,7 +12770,7 @@ function lfMoveCard() {
   /* the app no longer greets a new phone with an offer to bring the web copy over: the few who have one are told how, and the button stays under Backup */
   if (LF_NATIVE) return null;
   if (!LF_NATIVE && LF_APP_LIVE && !LF_WEB_GATE && S.wo.length && !lfMoved()) {
-    c = el('<div class="lf-card" id="lfMoveCardW"><b style="display:block;font-size:19px;margin-bottom:4px">Lift is on the App Store</b><p class="lf-lab" style="margin:0 0 12px;text-transform:none;letter-spacing:0;font-size:13px">Move your workouts, streak and friends over in one tap. Nothing starts again.</p><div style="display:flex;gap:10px"><button type="button" class="lf-btn is-log lf-mvg" style="flex:1">Move to the app</button><button type="button" class="lf-btn lf-mvn">Later</button></div></div>');
+    c = el('<div class="lf-card" id="lfMoveCardW"><b style="display:block;font-size:19px;margin-bottom:4px">Solva is on the App Store</b><p class="lf-lab" style="margin:0 0 12px;text-transform:none;letter-spacing:0;font-size:13px">Move your workouts, streak and friends over in one tap. Nothing starts again.</p><div style="display:flex;gap:10px"><button type="button" class="lf-btn is-log lf-mvg" style="flex:1">Move to the app</button><button type="button" class="lf-btn lf-mvn">Later</button></div></div>');
     $('.lf-mvg', c).addEventListener('click', function () { lfMoveOut(); setTimeout(function () { window.open(LF_APP_URL, '_blank'); }, 400); });
   } else return null;
   $('.lf-mvn', c).addEventListener('click', function () { try { localStorage.setItem(LF_MVC, '1'); } catch (e) {} lfRender(); });
@@ -12864,7 +12864,7 @@ function lfWebGate() {
   if (LF_NATIVE || document.getElementById('lfWeb') || !(LF_WEB_GATE || window.__lfGate)) return;
   if (!window.__lfGate && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
   var has = S.wo.length > 0;
-  var o = el('<div class="lf-force" id="lfWeb" role="alertdialog" aria-modal="true" aria-labelledby="lfWebT"><div class="lf-force-c"><span class="lf-force-h" aria-hidden="true">' + LF_FLAME + '</span><b id="lfWebT">Lift lives on your iPhone</b><p></p><a class="lf-btn is-log is-full lf-web-go" id="lfWebGo" target="_blank" rel="noopener">Get Lift</a></div></div>');
+  var o = el('<div class="lf-force" id="lfWeb" role="alertdialog" aria-modal="true" aria-labelledby="lfWebT"><div class="lf-force-c"><span class="lf-force-h" aria-hidden="true">' + LF_FLAME + '</span><b id="lfWebT">Solva lives on your iPhone</b><p></p><a class="lf-btn is-log is-full lf-web-go" id="lfWebGo" target="_blank" rel="noopener">Get Solva</a></div></div>');
   $('p', o).textContent = has ? 'Get the app to keep training. Your workouts here can come with you.' : 'Get the app to start training.';
   $('#lfWebGo', o).href = LF_APP_LIVE ? LF_APP_URL : 'https://testflight.apple.com/';
   if (has) { var mv = el('<button type="button" class="lf-force-go lf-web-mv" id="lfWebMv"><span class="lf-force-u">Copy my workouts</span><small aria-live="polite">Workouts, streak and friends</small></button>'); mv.addEventListener('click', function () { lfGateCopy(mv); }); $('.lf-force-c', o).appendChild(mv); }
@@ -12875,9 +12875,9 @@ function lfWebGate() {
 function lfGateCopy(mv) {
   var txt = lfMoveBundle(), u = $('.lf-force-u', mv), sm = $('small', mv);
   var ok = function () { try { localStorage.setItem(LF_MV, ymd(today())); } catch (e) {} };
-  var done = function () { ok(); u.textContent = 'Copied'; sm.textContent = 'In Lift: You, then Move from the web version'; };
+  var done = function () { ok(); u.textContent = 'Copied'; sm.textContent = 'In Solva: You, then Move from the web version'; };
   var hand = function () {
-    ok(); u.textContent = 'Copy this text'; sm.textContent = 'Then in Lift: You, then Restore';
+    ok(); u.textContent = 'Copy this text'; sm.textContent = 'Then in Solva: You, then Restore';
     var t = $('#lfWebTx'); if (!t) { t = el('<textarea class="lf-field lf-web-tx" id="lfWebTx" readonly aria-label="Your workouts"></textarea>'); mv.parentNode.appendChild(t); }
     t.value = txt; t.focus(); t.select();
   };
@@ -12885,7 +12885,7 @@ function lfGateCopy(mv) {
 }
 function lfForceUpdate(url) {
   if (document.getElementById('lfForce')) return;
-  var o = el('<div class="lf-force" id="lfForce" role="alertdialog" aria-modal="true" aria-labelledby="lfForceT"><div class="lf-force-c"><span class="lf-force-h" aria-hidden="true">' + LF_FLAME + '</span><b id="lfForceT">Update Lift</b><p>A newer version is out. Update to keep going.</p><a class="lf-force-go" id="lfForceGo" rel="noopener"><span class="lf-force-u">Update' + IC.chev + '</span><small>Opens the App Store</small></a></div></div>');
+  var o = el('<div class="lf-force" id="lfForce" role="alertdialog" aria-modal="true" aria-labelledby="lfForceT"><div class="lf-force-c"><span class="lf-force-h" aria-hidden="true">' + LF_FLAME + '</span><b id="lfForceT">Update Solva</b><p>A newer version is out. Update to keep going.</p><a class="lf-force-go" id="lfForceGo" rel="noopener"><span class="lf-force-u">Update' + IC.chev + '</span><small>Opens the App Store</small></a></div></div>');
   var a = $('#lfForceGo', o); /* the link comes from the file if it is the App Store, and from the app's own address otherwise: never a link anyone else can set */
   a.href = /^https:\/\/apps\.apple\.com\//.test(url || '') ? url : LF_APP_LIVE ? LF_APP_URL : 'itms-beta://';
   /* UNTIL THE APP STORE PAGE IS LIVE the update is in TestFlight, so the button opens that app and says so; the day the page is live, LF_APP_LIVE flips and it is the App Store again */
@@ -12968,7 +12968,7 @@ function lfHealthSheet() {
     LF_WGT.healthDay({}).then(function (r) { if (!r || !r.ok) { b.textContent = ''; b.appendChild(el('<p class="lf-lab" style="margin:0">Health did not answer</p>')); return; } paint(r); }, function () { b.textContent = ''; b.appendChild(el('<p class="lf-lab" style="margin:0">Health is not available here</p>')); });
   }
   if (S.hkr) { load(); return; }
-  var ask = el('<div><p class="lf-lab" style="margin:0 0 12px">Lift reads your steps, calories, exercise, distance, sleep and heart rate from Health, and shows them here against your own last thirty days. They stay on this phone and are not saved.</p><button type="button" class="lf-btn is-ink is-full" id="lfHiAllow">Allow Health</button></div>');
+  var ask = el('<div><p class="lf-lab" style="margin:0 0 12px">Solva reads your steps, calories, exercise, distance, sleep and heart rate from Health, and shows them here against your own last thirty days. They stay on this phone and are not saved.</p><button type="button" class="lf-btn is-ink is-full" id="lfHiAllow">Allow Health</button></div>');
   $('#lfHiAllow', ask).addEventListener('click', function () {
     LF_WGT.healthReadAuth({}).then(function (r) { if (!r || !r.ok) { lfToast('Allow Health in Settings to turn this on'); return; } S.hkr = true; lfSave(); load(); }, function () { lfToast('Health is not available here'); });
   });
@@ -13617,8 +13617,8 @@ function frAdd(code, done) {
 }
 function frLink() { return 'https://niko-999.github.io/lift/#add=' + FRS.code; }
 function frShare() {
-  var url = frLink(), txt = 'Add me on Lift — my friend code is ' + FRS.code;
-  if (navigator.share) navigator.share({ title: 'Lift', text: txt, url: url }).catch(function () {});
+  var url = frLink(), txt = 'Add me on Solva — my friend code is ' + FRS.code;
+  if (navigator.share) navigator.share({ title: 'Solva', text: txt, url: url }).catch(function () {});
   else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { lfToast('Link copied'); }, function () { lfToast(url); });
   else lfToast(url);
 }
@@ -15858,7 +15858,7 @@ function lfLockStart() {
     if (!lfLockAu) { lfLockUrl = URL.createObjectURL(new Blob([lfLockWav()], { type: 'audio/wav' })); lfLockAu = new Audio(lfLockUrl); lfLockAu.loop = true; }
     var pl = lfLockAu.play(); if (pl && pl.catch) pl.catch(function () {});
     var ms = navigator.mediaSession;
-    ms.metadata = new MediaMetadata({ title: 'Rest', artist: nx ? 'Next: ' + nx.n : 'Back to it', album: 'Lift' });
+    ms.metadata = new MediaMetadata({ title: 'Rest', artist: nx ? 'Next: ' + nx.n : 'Back to it', album: 'Solva' });
     ms.playbackState = 'playing';
     ms.setPositionState({ duration: rs.lo, playbackRate: 1, position: Math.min(rs.lo, Math.max(0, (Date.now() - act.rest) / 1000)) });
     ['play', 'pause', 'stop'].forEach(function (a) { try { ms.setActionHandler(a, function () { lfLockStop(); }); } catch (e) {} });
@@ -15877,12 +15877,12 @@ function lfRestPushClear() {
   lfPushPut([]).catch(function () {});
 }
 function lfPushOn(btn) {
-  if (!lfPushCan()) { lfToast('Add Lift to your Home Screen, open it from there, then turn this on'); return; }
+  if (!lfPushCan()) { lfToast('Add Solva to your Home Screen, open it from there, then turn this on'); return; }
   btn.disabled = true;
   /* Permission is asked FIRST inside the press: iOS answers a request for
      it only from a real gesture. */
   Promise.resolve(Notification.requestPermission()).then(function (perm) {
-    if (perm !== 'granted') { btn.disabled = false; lfToast('Notifications are off for Lift in Settings'); return; }
+    if (perm !== 'granted') { btn.disabled = false; lfToast('Notifications are off for Solva in Settings'); return; }
     return navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
       return fetch(FR_URL + '/v1/push/key').then(function (r) { return r.json(); }).then(function (k) {
         return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: lfUnB64u(k.key) });
@@ -17766,7 +17766,7 @@ function bdBack(b, trim) {
   if (b.bk) { var bl0 = cy - (b.bk.length - 1) * 40 * fs - 20 * fs; b.bk.forEach(function (t, bi) { x.font = (bi ? '500 ' : '700 ') + Math.round((t.length > 18 ? 46 : 60) * fs) + 'px Inter, Arial, sans-serif'; x.fillText(t.toUpperCase(), BD_DF / 2, bl0 + bi * 80 * fs); }); x.font = '500 66px Inter, Arial, sans-serif'; }
   else if (lock) { x.fillText('NOT YET', BD_DF / 2, BD_DF / 2 - 60); x.fillText('EARNED', BD_DF / 2, BD_DF / 2 + 20); }
   else { x.fillText('EARNED ON', BD_DF / 2, BD_DF / 2 - 60); x.fillText(b.at.toUpperCase(), BD_DF / 2, BD_DF / 2 + 20); }
-  x.font = '800 ' + Math.round(44 * fs) + 'px Inter, Arial, sans-serif'; x.fillText('LIFT', BD_DF / 2, cy + 150 * fs);
+  x.font = '800 ' + Math.round(44 * fs) + 'px Inter, Arial, sans-serif'; x.fillText('SOLVA', BD_DF / 2, cy + 150 * fs);
   var E = bdAlpha(e), col = bdCv(), orm = bdCv(), hgt = bdCv();
   var cc = col.getContext('2d'), oc = orm.getContext('2d'), hc = hgt.getContext('2d');
   var CI = cc.createImageData(BD_FACE, BD_FACE), OI = oc.createImageData(BD_FACE, BD_FACE), HI = hc.createImageData(BD_FACE, BD_FACE), C = CI.data, O = OI.data, H = HI.data;
@@ -18363,7 +18363,7 @@ function bdSlab(b, n) {
   }
   var col = cvs(), cx0 = col.getContext('2d'); base(cx0);
   if (lift) pressIcon(cx0, ch * .19, 'rgba(4,4,5,.97)', 'rgba(255,255,255,.14)'); else press(cx0, HEAD, ch * .19, ch * (hrs ? .07 : .085), ch * .018, 'rgba(4,4,5,.97)', 'rgba(255,255,255,.14)');
-  press(cx0, lift ? '' : 'LIFT', ch * .875, ch * .03, ch * .01, 'rgba(255,255,255,.05)', 'rgba(0,0,0,.4)');
+  press(cx0, lift ? '' : 'SOLVA', ch * .875, ch * .03, ch * .01, 'rgba(255,255,255,.05)', 'rgba(0,0,0,.4)');
   /* roughness (green) and metal (blue): scuffs are shinier than the plate */
   var orm = cvs(), ox = orm.getContext('2d'); ox.fillStyle = 'rgb(255,150,170)'; ox.fillRect(0, 0, cw, ch);
   SC.forEach(function (c) { ox.beginPath(); ox.moveTo(c.x, c.y); ox.lineTo(c.x + Math.cos(c.a) * c.l, c.y + Math.sin(c.a) * c.l); ox.lineWidth = c.w * 1.4; ox.strokeStyle = 'rgba(255,' + (70 + c.k * 40 | 0) + ',215,.9)'; ox.stroke(); });

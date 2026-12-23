@@ -1,6 +1,6 @@
 {
   "appId": "com.yourname.lift",
-  "appName": "Lift",
+  "appName": "Solva",
   "webDir": "www",
   "ios": {
     "contentInset": "never",

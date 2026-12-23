@@ -1,6 +1,6 @@
 {
-  "name": "Lift",
-  "short_name": "Lift",
+  "name": "Solva",
+  "short_name": "Solva",
   "description": "Log every set, see the overload.",
   "start_url": "./index.html",
   "scope": "./",

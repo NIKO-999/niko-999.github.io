@@ -1038,7 +1038,7 @@ export default {
       if (!had && them.pu) {
         const wo = ((them.s && them.s.wl) || []).filter((x) => x.id === body.w)[0];
         try {
-          const bytes = await pushSeal(them.pu.pk, them.pu.au, { t: me.n + ' ' + body.e + ' your workout', b: wo ? wo.n : 'Open Lift to see it', g: 'lift-rx-' + body.w });
+          const bytes = await pushSeal(them.pu.pk, them.pu.au, { t: me.n + ' ' + body.e + ' your workout', b: wo ? wo.n : 'Open Solva to see it', g: 'lift-rx-' + body.w });
           const res = await fetch(them.pu.ep, { method: 'POST', headers: { TTL: '86400', Urgency: 'normal', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapidAuth(env, them.pu.ep, Date.now()) }, body: bytes });
           if (res.status === 404 || res.status === 410) { delete them.pu; await recPut(env, lr[1], them); }
         } catch (e) {}
@@ -1070,7 +1070,7 @@ export default {
       /* and their phone is told, once, if it asked to be */
       if (!had && them.pu) {
         try {
-          const bytes = await pushSeal(them.pu.pk, them.pu.au, { t: me.n + ' added you on Lift', b: 'You are on each other\'s friends now', g: 'lift-fo-' + body.f });
+          const bytes = await pushSeal(them.pu.pk, them.pu.au, { t: me.n + ' added you on Solva', b: 'You are on each other\'s friends now', g: 'lift-fo-' + body.f });
           const res = await fetch(them.pu.ep, { method: 'POST', headers: { TTL: '86400', Urgency: 'normal', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapidAuth(env, them.pu.ep, Date.now()) }, body: bytes });
           if (res.status === 404 || res.status === 410) { delete them.pu; await recPut(env, lfo[1], them); }
         } catch (e) {}

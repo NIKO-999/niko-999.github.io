@@ -2133,7 +2133,7 @@ const freeze = (at) => `(() => {
     await top(o.page).locator('#lfFinShare').click(); await settle(o.page); await top(o.page).locator('#lfShVid').click(); await settle(o.page);
     ok('and the card is made at story size', await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
     await o.c.close();
-    ok('the card carries no footer line', !/Logged in Lift/.test(src2));
+    ok('the card carries no footer line', !/Logged in Solva/.test(src2));
     ok('the card keeps to the middle of a story and shows every set: the weights are on it', /BOT = 1668/.test(src2) && /function lfCardWorkout/.test(src2) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src2) && /fmtWS\(q\.w\)/.test(src2));
   }
   /* ── RANK: a level, a title, a flair, a frame and a backdrop, worn and seen by friends ── */
@@ -2917,7 +2917,7 @@ const freeze = (at) => `(() => {
     const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(2400);
     const suT = () => page.evaluate(() => { const q = [...document.querySelectorAll('.lf-su-p')].filter((x) => !x.inert)[0]; return q ? q.querySelector('h2').textContent : ''; });
-    ok('a first open with nothing in it is met by the set-up card', await suT() === 'Welcome to Lift' && await page.locator('.lf-su-p').count() === 4);
+    ok('a first open with nothing in it is met by the set-up card', await suT() === 'Welcome to Solva' && await page.locator('.lf-su-p').count() === 4);
     ok('and it is marked seen', JSON.parse(await page.evaluate(() => localStorage.getItem('lift.v1'))).setup === true);
     await page.reload(); await page.waitForTimeout(2400);
     ok('it does not come back', await suT() === '');

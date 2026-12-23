@@ -124,7 +124,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         // SAVE: the video goes into Photos (add only: the app can put a video there and cannot read anything back)
         // TIKTOK has no way in for an app that is not registered with it, so the closest thing there is: the video goes into Photos and TikTok opens, ready to pick it.
         if kind == "save" || kind == "tiktok" {
-            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("lift-story-\(Int(Date().timeIntervalSince1970))." + ext)
+            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("solva-story-\(Int(Date().timeIntervalSince1970))." + ext)
             do { try data.write(to: tmp) } catch { call.resolve(["ok": false]); return }
             PHPhotoLibrary.requestAuthorization(for: .addOnly) { st in
                 guard st == .authorized || st == .limited else { call.resolve(["ok": false, "denied": true]); return }
@@ -153,7 +153,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
                 }
             }
             // the other app is not there (or this is the share sheet): the phone's own sheet, with the video as a file
-            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("lift-story." + ext)
+            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("solva-story." + ext)
             try? data.write(to: tmp)
             guard let vc = self.bridge?.viewController else { call.resolve(["ok": false]); return }
             let sheet = UIActivityViewController(activityItems: [tmp], applicationActivities: nil)
@@ -187,7 +187,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
                 return
             }
             // no Instagram on this phone: the phone's own sheet, with the picture as a file
-            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("lift-sticker.png")
+            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("solva-sticker.png")
             try? data.write(to: tmp)
             guard let vc = self.bridge?.viewController else { call.resolve(["ok": false]); return }
             let sheet = UIActivityViewController(activityItems: [tmp], applicationActivities: nil)
