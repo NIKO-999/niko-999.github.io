@@ -1674,17 +1674,19 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
     await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__re={get S(){return S},get act(){return act},lfWoSheet:lfWoSheet,lfFinish:lfFinish,lfRenderHome:lfRenderHome,closeAll:function(){while(stack.length)stack[stack.length-1].close(true);}};' + tx.slice(i); r.fulfill({ status: 200, contentType: 'text/html', body: tx }); });
     await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1000);
-    const card = () => page.evaluate(() => { const r = document.getElementById('lfHmResume'), g = document.getElementById('lfAgain'), b = r || g;
-      const look = b ? (() => { const cs = getComputedStyle(b), sp = b.querySelector('span'), af = sp ? getComputedStyle(sp, '::after').content : ''; return { bg: cs.backgroundColor, line: /inset/.test(cs.boxShadow), arrow: /\u2192/.test(af), top: Math.round(b.getBoundingClientRect().top - document.querySelector('.lf-today .lf-chips').getBoundingClientRect().bottom) }; })() : null;
+    const card = () => page.evaluate(() => { const r = document.getElementById('lfHmResume'), g = document.getElementById('lfAgain'), b = r || g || document.getElementById('lfGo');
+      const look = b ? (() => { const cs = getComputedStyle(b), sp = b.querySelector('span'), af = (sp ? getComputedStyle(sp, '::after').content : '') + getComputedStyle(b, '::after').content, pr = document.createElement('i'); pr.style.cssText = 'background:var(--card3);color:var(--ink)'; document.body.appendChild(pr); const pc = getComputedStyle(pr), grey = pc.backgroundColor === cs.backgroundColor && pc.color === cs.color; document.body.removeChild(pr); return { grey, bg: cs.backgroundColor, round: parseFloat(cs.borderTopLeftRadius) >= b.offsetHeight / 2, h: b.offsetHeight, fits: b.scrollWidth <= b.clientWidth, mid: cs.justifyContent === 'center', arrow: /\u2192/.test(af), top: Math.round(b.getBoundingClientRect().top - document.querySelector('.lf-today .lf-chips').getBoundingClientRect().bottom) }; })() : null;
       return { re: r ? r.textContent : '', again: !!g, h: r ? r.getBoundingClientRect().height : 0, look }; });
     const h1 = await card();
-    ok('five minutes after finishing, Home\'s card offers Resume workout with how long the workout ran, in Second session\'s place', /Resume workout/.test(h1.re) && /50 min/.test(h1.re) && !/left/.test(h1.re) && !h1.again && h1.h >= 44, h1);
+    ok('five minutes after finishing, Home\'s card offers Resume Workout and no figure that could read as time left, in Second session\'s place', h1.re.trim() === 'Resume Workout' && !h1.again && h1.h >= 44, h1);
     await page.evaluate(() => { const T = window.__re; T.lfWoSheet(T.S.wo.filter((w) => w.id === 'fresh')[0], true); }); await page.waitForTimeout(500);
     ok('the workout opened from the record no longer carries Resume: it lives on Home', await page.evaluate(() => { const n = document.querySelectorAll('#lfWoResume, .lf-sheet .lf-hm-re').length; window.__re.closeAll(); return n === 0; }));
     await page.waitForTimeout(400);
     await page.click('#lfHmResume'); await page.waitForTimeout(1200);
     const on = await page.evaluate(() => { const T = window.__re; return { inLog: T.S.wo.some((w) => w.id === 'fresh'), act: T.act && T.act.id, start: T.act && T.act.s, sets: T.act && T.act.x[0].sets.map((q) => q.w + 'x' + q.r + (q.ok ? 'ok' : '')).join(','), open: !!document.querySelector('#lfExList .lf-ex') }; });
     ok('Resume takes it off the record and puts it back on the bench: same workout, same start, every logged set ticked, the session open', !on.inLog && on.act === 'fresh' && on.start === at - 55 * 60000 && on.sets === '60x8ok,60x7ok' && on.open, on);
+    await page.evaluate(() => { window.__re.closeAll(); window.__re.lfRenderHome(); }); await page.waitForTimeout(400);
+    const h0 = await card();
     await page.evaluate(() => { const T = window.__re; T.act.x[0].sets.push({ w: 60, r: 6, ok: 1 }); T.closeAll(); T.lfFinish(); });
     await page.waitForTimeout(1200);
     const after = await page.evaluate(() => { const T = window.__re, w = T.S.wo.filter((x) => x.id === 'fresh'); return { n: w.length, all: T.S.wo.length, sets: w[0] && w[0].x[0].sets.length, act: !!T.act }; });
@@ -1693,9 +1695,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await page.evaluate(() => { const T = window.__re; T.closeAll(); T.S.wo[0].e = Date.now() - 31 * 60000; T.lfRenderHome(); }); await page.waitForTimeout(400);
     const h2 = await card();
     ok('thirty minutes after finishing, Resume is gone and Second session is back in its place', h2.re === '' && h2.again, h2);
-    /* START, RESUME AND SECOND SESSION ARE ONE KIND OF BUTTON: a line of type with an arrow and a hairline under it, no fill, in the same place on the card */
-    const flat = (l) => !!l && /rgba\(0, 0, 0, 0\)|transparent/.test(l.bg) && l.line && l.arrow;
-    ok('Resume and Second session are both words, an arrow and a hairline, no fill, at the same place under the chips', flat(h1.look) && flat(h2.look) && h1.look.top === h2.look.top, { r: h1.look, a: h2.look });
+    /* RESUME MID-WORKOUT, RESUME AFTER AND SECOND SESSION ARE ONE KIND OF BUTTON: the grey pill, words and an arrow in the ink, in the same place on the card. Resume wore the accent once, so the colours are read off the tokens */
+    const pill = (l) => !!l && l.grey && l.round && l.h >= 44 && l.fits && l.mid && l.arrow;
+    ok('Resume and Second session are the same grey pill, centred words and an arrow, at the same place under the chips, and a workout in progress is not in the accent', pill(h0.look) && pill(h1.look) && pill(h2.look) && h1.look.top === h2.look.top && h0.look.top === h2.look.top, { live: h0.look, r: h1.look, a: h2.look });
     await c.close();
   }
 
