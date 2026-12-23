@@ -1089,7 +1089,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const E = (id, n, w, k) => ({ id, n, sets: Array.from({ length: k }, () => ({ w, r: 5 })) }), D = (id, d, n, x, o) => { const t = new Date(`${d}T07:00:00`).getTime(); return Object.assign({ id, d, s: t, e: t + 58 * 60000, n, x }, o || {}); };
     const push = (a, b, c) => [E('bench', 'Barbell bench press', a, 6), E('inclbb', 'Incline barbell bench press', b, 6), E('latraise', 'Lateral raises', c, 6)], past = ['2026-10-05', '2026-10-12', '2026-10-19'].map((d, i) => D('p' + i, d, 'Push A', push(95, 60, 14)));
     /* what the big preview says: its letters in order, with the spaces out, because the tight type is drawn a letter at a time */
-    const spy = `(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText, cr = C.clearRect; C.clearRect = function () { this.canvas.__t = ''; return cr.apply(this, arguments); }; C.fillText = function (t) { this.canvas.__t = (this.canvas.__t || '') + String(t).replace(/\\s/g, ''); return ft.apply(this, arguments); }; })();`;
+    const spy = `(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText, cr = C.clearRect, di = C.drawImage; C.drawImage = function () { this.canvas.__m = (this.canvas.__m || 0) + 1; return di.apply(this, arguments); }; C.clearRect = function () { this.canvas.__t = ''; this.canvas.__m = 0; return cr.apply(this, arguments); }; C.fillText = function (t) { this.canvas.__t = (this.canvas.__t || '') + String(t).replace(/\\s/g, ''); return ft.apply(this, arguments); }; })();`;
     const app = `window.__calls = []; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({}, { get: (t, k) => (a) => { window.__calls.push([k, a]); return Promise.resolve(k === 'shareSticker' ? { ok: true, via: a.kind } : {}); } }) } };`;
     const go = async (last, o) => {
       o = o || {}; const c = await browser.newContext(o.ctx ? Object.assign({}, PHONE, o.ctx) : PHONE); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.addInitScript(spy); if (o.app) await c.addInitScript(app);
@@ -1098,13 +1098,14 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p);
       await p.waitForFunction(() => { const q = document.querySelector('#lfTkPv canvas'); return q && q.__t; }, null, { timeout: 8000 }).catch(() => {}); return { c, p };
     };
-    const every = (p) => p.evaluate(() => [...document.querySelectorAll('.lf-tk-g button')].map((q) => { q.click(); const v = document.querySelector('#lfTkPv canvas'); return [q.dataset.n, v.__t.toLowerCase(), v.width, v.height]; }));
+    const every = (p) => p.evaluate(() => [...document.querySelectorAll('.lf-tk-g button')].map((q) => { q.click(); const v = document.querySelector('#lfTkPv canvas'); return [q.dataset.n, v.__t.toLowerCase(), v.width, v.height, v.__m]; }));
     const [A, B, C0, R1, M0, S3] = await Promise.all([go(D('z', '2026-10-30', 'Push A', push(100, 60, 14)), { app: 1 }), go(D('z', '2026-10-30', 'Push A', push(100, 65, 16))), go(D('z', '2026-10-30', 'Push A', push(95, 60, 14))), go(D('z', '2026-10-30', 'Cardio', [], { cd: { k: 'row', m: 25 } })), go(D('z', '2026-10-30', 'Push A', push(95, 60, 14), { s: 0, e: 0 })), go(D('z', '2026-10-30', 'Upper body strength and conditioning', push(100, 60, 14)), { ctx: { viewport: { width: 320, height: 568 } } })]);
     {
       const p = A.p, st = await p.evaluate(() => ({ tabs: ['#lfShStk', '#lfShVid'].map((q) => document.querySelector(q).getAttribute('aria-pressed')).join(), n: document.querySelectorAll('.lf-tk-g button').length, vid: document.querySelectorAll('#lfCardShare').length, foot: [...document.querySelectorAll('.lf-sheet:last-of-type .lf-sh-ft button')].map((q) => q.textContent).join('|') }));
-      ok('Share to story opens on the stickers, fourteen of them, and no video is being made', st.tabs === 'true,false' && st.n === 14 && st.vid === 0 && st.foot === 'Copy|Add to story', st);
+      ok('Share to story opens on the stickers, fifteen of them, and no video is being made', st.tabs === 'true,false' && st.n === 15 && st.vid === 0 && st.foot === 'Copy|Add to story', st);
       const all = await every(p), bad = all.filter(([n, t]) => !(t.includes('pusha') && t.includes('58') && t.includes('18') && t.includes('fri') && t.includes('30') && t.includes('oct') && t.includes('barbellbenchpress') && t.includes('100kg')));
-      ok('every one has the name, the minutes, the sets, the day, and the record with its weight', all.length === 14 && !bad.length, bad);
+      ok('every one has the name, the minutes, the sets, the day, and the record with its weight', all.length === 15 && !bad.length, bad);
+      ok('every one carries the app\'s icon, once', all.length === 15 && all.every((q) => q[4] === 1), all.filter((q) => q[4] !== 1).map((q) => [q[0], q[4]]));
       ok('and nothing else: no reps, volume or streak', all.every(([, t]) => !/reps|moved|streak|badge|×/.test(t)), all.filter(([, t]) => /reps|moved|streak|badge|×/.test(t)));
       await p.click('.lf-tk-g [data-n="Receipt"]'); await p.click('#lfTkCopy'); await p.waitForFunction(() => window.__calls.some((q) => q[0] === 'shareSticker')); await p.waitForTimeout(200);
       const said = await p.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || ''); await p.click('#lfTkAdd'); await p.waitForFunction(() => window.__calls.filter((q) => q[0] === 'shareSticker').length === 2);
@@ -1112,7 +1113,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       ok('in the app Copy and Add to story hand over the sticker as a sharp picture with nothing behind it', /Copied/.test(said) && sent.kinds === 'copy,instagram' && sent.w > 900 && sent.clear === '0,0' && sent.mid === 255, [said, sent]);
       await p.click('#lfShVid'); await p.waitForTimeout(600); const v = await p.evaluate(() => [document.querySelectorAll('#lfCardShare').length, document.querySelectorAll('.lf-tk-g').length].join());
       await p.click('#lfShStk'); await p.waitForTimeout(11500); const w = await p.evaluate(() => [document.querySelectorAll('#lfCardShare').length, document.querySelectorAll('.lf-tk-g button').length, window.lfStoryBytes || 0, document.querySelector('.lf-tk-g [data-n="Receipt"]').getAttribute('aria-pressed')].join());
-      ok('Video is one tab away, and going back to the stickers stops it', v === '1,0' && w === '0,14,0,true', [v, w]);
+      ok('Video is one tab away, and going back to the stickers stops it', v === '1,0' && w === '0,15,0,true', [v, w]);
       await p.reload(); await p.waitForTimeout(700); await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p); await p.waitForTimeout(400);
       ok('the one you picked is picked next time', await p.evaluate(() => document.querySelector('.lf-tk-g [aria-pressed="true"]').dataset.n) === 'Receipt');
     }
@@ -1123,14 +1124,15 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       ok('in a browser Add to story shares the picture as a file', s === 'lift-2026-10-30.png,image/png,true', s);
     }
     {
-      const all = await every(R1.p); ok('cardio on its own says its minutes and never "0 sets"', all.length === 14 && all.every(([, t]) => t.includes('25') && !/set/.test(t)), all.filter(([, t]) => !t.includes('25') || /set/.test(t)));
-      const m = await every(M0.p); ok('a workout with no times on it has no clock stickers and claims no minutes', m.length === 12 && !m.some(([n, t]) => n === 'Alarm' || n === 'Lock screen' || /min|time/.test(t)), m.map((q) => q[0]));
+      const all = await every(R1.p); ok('cardio on its own says its minutes, never "0 sets", and is not offered the one that counts them', all.length === 14 && !all.some(([n]) => n === 'Combo') && all.every(([, t]) => t.includes('25') && !/set/.test(t)), all.filter(([, t]) => !t.includes('25') || /set/.test(t)));
+      const m = await every(M0.p); ok('a workout with no times on it has no clock stickers and claims no minutes', m.length === 13 && !m.some(([n, t]) => n === 'Alarm' || n === 'Lock screen' || /min|time/.test(t)), m.map((q) => q[0]));
       const all3 = await every(S3.p), g = await S3.p.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(), pv = document.querySelector('#lfTkPv').getBoundingClientRect(), cv = document.querySelector('#lfTkPv canvas').getBoundingClientRect(); return { small: [...sh.querySelectorAll('button')].filter((q) => { const r = q.getBoundingClientRect(); return r.width < 44 || r.height < 38; }).length, side: sh.scrollWidth > sh.clientWidth || document.documentElement.scrollWidth > innerWidth, fits: cv.width <= pv.width + 1 && cv.height <= pv.height + 1 }; });
       ok('a long name is whole on every one, never cut with dots', all3.every(([, t]) => !t.includes('\u2026') && t.includes('upperbodystrength') && t.includes('conditioning')), all3.filter(([, t]) => t.includes('\u2026') || !t.includes('conditioning')));
       ok('on the smallest phone every button can be pressed and nothing runs off the side', g.small === 0 && !g.side && g.fits, g);
     }
     const sw = require('fs').readFileSync(require('path').join(__dirname, '..', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/LiftWidgetsPlugin.swift'), 'utf8');
     ok('the iPhone side is registered, and what goes to Instagram can be pasted too', /CAPPluginMethod\(name: "shareSticker"/.test(sw) && /@objc func shareSticker/.test(sw) && /sharedSticker\.stickerImage/.test(sw) && /"public\.png": data/.test(sw));
+    ok('the loud two say your own workout: Fire is its name and Combo its number of sets, and K.O. has gone', await S3.p.evaluate(() => { const say = (n) => { document.querySelector(`.lf-tk-g [data-n="${n}"]`).click(); return document.querySelector('#lfTkPv canvas').__t; }; return /^UPPERBODY/.test(say('Fire')) && /^(18)+/.test(say('Combo')) && /SET/.test(say('Combo')) && !document.querySelector('.lf-tk-g [data-n="Knock-out"]'); }));
     await Promise.all([A, B, C0, R1, M0, S3].map((q) => q.c.close()));
   }
 
