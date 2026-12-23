@@ -121,7 +121,7 @@ Single-file apps that share a design system:
   wrapper without the widgets, built by `fuel2-testflight.yml` under its
   own `FUEL2_BUNDLE_ID`; the listing, icon and screenshots live there. The
   icon is a flame with Lift's own heavy bar cut out of it, on the same
-  near-black as Lift's and both painted in graphite, light to deep, on request, so the two read as siblings: both are written
+  violet glow as Lift's, so the two read as siblings: both are written
   to every size by `tools/make-icons.js`, never edited by hand.
   Its widgets (Calories, Macros, Water) are `fuel2-ios/native/FuelWidgets`,
   fed by `capacitor-fuel-widgets` through `group.<bundle id>`: the page
