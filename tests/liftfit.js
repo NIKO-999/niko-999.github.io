@@ -1311,7 +1311,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfRkSt:lfRkSt,lfAddEx:lfAddEx,lfPaintSession:lfPaintSession,lfRkAll:lfRkAll,lfRkCtx:lfRkCtx,lfAppearance:lfAppearance,lfTick:lfTick,S:S,lfTgWatch:lfTgWatch,lfMuscleSets:lfMuscleSets,lfEffM:lfEffM,exById:exById,monday:monday,today:today,addDays:addDays,lfLockStop:lfLockStop,lfStart:lfStart,lfSaveAct:lfSaveAct,lfIdleCheck:lfIdleCheck,lfOkCount:lfOkCount,lfFinish:lfFinish,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
     await p.goto(`${BASE}/lift/`); await p.waitForTimeout(3200);
     ok('a phone opened with no workout clears whatever rest alert it was left holding', await p.evaluate(() => window.__ends) >= 1);
-    const r = await p.evaluate(() => {
+    const r = await p.evaluate(async () => {
       const T = window.__ft, o = {}, now = Date.now();
       /* the page was reloaded mid-rest, so it no longer knows it started one: ending the workout must still cancel the phone's alert */
       T.lfStart(null); T.act = null; window.__ends = 0; T.lfLockStop(); o.endedAfterWorkout = window.__ends;
@@ -1321,7 +1321,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const say = () => [...document.querySelectorAll('.lf-wkdone')].map((x) => x.textContent);
       T.frSyncNow(); o.idle = say().length;
       T.lfStart(null); T.frSyncNow(); o.first = say(); T.frSyncNow(); o.again = say().length;
-      T.FRS.list[1].s = { lv: now - 1000, lx: now + 80000 }; T.frSyncNow(); o.second = say();
+      T.FRS.list[1].s = { lv: now - 1000, lx: now + 80000 }; T.frSyncNow(); o.secondNow = say().length; await new Promise((res) => setTimeout(res, 2100)); o.second = say();
       T.act = null; T.frSyncNow();
       /* not training: a friend who starts is announced, one already going is not, and pressing it is the way in */
       document.querySelectorAll('.lf-wkdone').forEach((x) => x.remove());
@@ -1336,7 +1336,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('ending a workout cancels the phone\'s rest alert even if the page forgot it started one', r.endedAfterWorkout >= 1, r);
     ok('and a workout still going is not interrupted by it', r.notWhileTraining === 0, r);
     ok('a friend already training is announced when you start, and nothing is said while you are not training', r.idle === 0 && r.first.length === 1 && /Sam is training too/.test(r.first[0]), r);
-    ok('the same friend is not announced twice, a second one who starts is', r.again === 1 && r.second.length === 2 && /Alex is training too/.test(r.second[1]), r);
+    ok('the same friend is not announced twice, a second one who starts is, once the first has been read', r.again === 1 && r.secondNow === 1 && r.second.length === 1 && /Alex is training too/.test(r.second[0]), r);
     ok('a friend who starts while you are not training is announced once, and the banner can be pressed; one already going is not', r.quiet === 0 && r.started.length === 1 && /Casey just started training/.test(r.started[0]) && r.startedOnce === 1 && r.pressable, r);
     ok('joining starts a workout with ALL their exercises and set counts (one you do not have is made), and none of their weights', r.joined && r.joined.n === 'Push day' && JSON.stringify(r.joined.x) === '["Barbell bench press:3","Not a real exercise:3"]' && /^(\/\/0,){5}\/\/0$/.test(r.joined.w), r.joined);
     /* A WEEKLY SET TARGET MET DURING A WORKOUT SAYS SO ONCE */
@@ -1503,12 +1503,12 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       o.n = read().length;
       o.plain = read();
       T.lfAccentSet(1200, true); T.lfRender(); await wait(600);
-      o.earned = read(); o.attr = document.documentElement.hasAttribute('data-acc-g');
+      o.earned = read(); o.worn = getComputedStyle(document.documentElement).getPropertyValue('--log').trim();
       T.lfAccentSet(null, true); T.lfRender();
       return o;
     });
     const same = (a) => a.length === 1 && a[0].fill === a[0].color && a[0].bg === 'none' && a[0].anim === 'none';
-    ok('a friend\'s Training now is drawn in their own colour, and wearing an earned colour of your own leaves it alone', fl.n === 1 && fl.attr && same(fl.plain) && same(fl.earned) && fl.earned[0].color === fl.plain[0].color, fl);
+    ok('a friend\'s Training now is drawn in their own colour, and wearing an earned colour of your own leaves it alone', fl.n === 1 && fl.worn === '#5a5a66' && same(fl.plain) && same(fl.earned) && fl.earned[0].color === fl.plain[0].color, fl);
     await c.close();
   }
 
@@ -2352,6 +2352,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* THEY ADD ONE between the second and the third: it lands at their place on yours */
     rec.cur.x.splice(2, 0, ex(L[3], [], 4));
     await waitList([L[0], L[1], L[3], L[2]]);
+    /* it waits its turn behind whatever is up */
+    await page.waitForFunction(() => /Sam added/.test((document.querySelector('.lf-wkdone b') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => {});
     const a1 = await page.evaluate(() => { const T = window.__tw, e = T.act.x[2]; return { list: T.act.x.map((q) => q.n), sets: e ? e.sets.length : 0, ban: [...document.querySelectorAll('.lf-wkdone b')].map((b) => b.textContent).join('|') }; });
     ok('an exercise they add arrives on yours, at their place, with their number of sets, and it says who added it', JSON.stringify(a1.list) === JSON.stringify([L[0], L[1], L[3], L[2]]) && a1.sets === 4 && new RegExp('Sam added').test(a1.ban), a1);
     /* THEY SWAP the second for another: yours is swapped in place */
@@ -2778,7 +2780,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       /* pages leave and arrive, and never make the page wider than the phone */
       const tn = await one(C(THREE), async (pg) => { await view(pg); await pg.evaluate(() => window.scrollTo(0, 240));
         const rec = (sel) => pg.evaluate((q) => new Promise((done) => { const o = [], t0 = performance.now(); document.querySelector(q).click(); (function f() { const b = document.querySelector('#lfCyBody'), c = getComputedStyle(b); o.push({ p: (b.querySelector('h2') || {}).textContent || 'cycle', o: +c.opacity, x: new DOMMatrix(c.transform).e, w: innerWidth }); /* until the new page has come to rest, not for a fixed time: a busy machine is not a broken page */ const l = o[o.length - 1]; (l.p === o[0].p || l.o < 1 || l.x !== 0) && performance.now() - t0 < 4000 ? requestAnimationFrame(f) : done(o); })(); }), sel);
-        const y = await pg.evaluate(() => Math.round(pageYOffset)), a = await rec('#lfCyHistRow'), b = await rec('.lf-cyv-t button'); const sum = (q, from, to) => { const u = q.filter((z) => z.p === from), v = q.filter((z) => z.p === to); return { out: Math.min(...u.map((z) => z.o)) < .7, outX: Math.sign(u[u.length - 1].x), inX: Math.sign(v[0].x), rest: v[v.length - 1].o === 1 && v[v.length - 1].x === 0, w: Math.max(...q.map((z) => z.w)) }; };
+        const y = await pg.evaluate(() => Math.round(pageYOffset)), a = await rec('#lfCyHistRow'), b = await rec('.lf-cyv-t button'); const sum = (q, from, to) => { const u = q.filter((z) => z.p === from), v = q.filter((z) => z.p === to); /* leaving takes 170ms, and a slow machine draws three frames of it: it has begun to fade, rather than how far it got */ return { out: Math.min(...u.map((z) => z.o)) < .99, outX: Math.sign(u[u.length - 1].x), inX: Math.sign(v[0].x), rest: v[v.length - 1].o === 1 && v[v.length - 1].x === 0, w: Math.max(...q.map((z) => z.w)) }; };
         return { a: sum(a, 'cycle', 'Cycle history'), b: sum(b, 'Cycle history', 'cycle'), y, y2: await pg.evaluate(() => Math.round(pageYOffset)) }; });
       ok('Cycle history fades and slides in from the right as the cycle leaves to the left, Back is the other way round and lands where you were, and the page never gets wider than the phone', !tn.crash && tn.a.out && tn.a.outX === -1 && tn.a.inX === 1 && tn.a.rest && tn.b.out && tn.b.outX === 1 && tn.b.inX === -1 && tn.b.rest && tn.a.w === 390 && tn.b.w === 390 && Math.abs(tn.y - tn.y2) <= 2 && tn.y > 100, tn);
       /* THE COACH: one answer per symptom, only on the lifts it is about */
@@ -3143,6 +3145,119 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const prof = await mF.pg.evaluate(() => { const r = document.querySelector('.fr-prof .fr-lvr'); return r ? { t: r.querySelector('b').textContent, w: r.querySelector('.fr-lvb i').style.width } : null; });
     ok('a friend\'s page shows their level and how far they are to the next', !!prof && prof.t === 'Level 34' && prof.w === '84%', prof);
     await mF.c.close();
+  }
+  /* ── THE FRIENDS ROWS ON A SMALL PHONE: "Training now" shared a column with the badges and broke over four lines */
+  {
+    const NOWF = Date.now(), day = '110111011101110111011101111110';
+    const rowsAt = async (W, n) => {
+      const c = await browser.newContext({ ...PHONE, viewport: { width: W, height: 844 }, colorScheme: 'dark', serviceWorkers: 'block' });
+      await c.addInitScript(`try { window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__lfNoXmas = 1; localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
+      await c.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname), (r) => r.fulfill({ status: 503, body: '{}' }));
+      const p = await c.newPage(); p.on('pageerror', (e) => errors.push('friends rows: ' + e.message));
+      await p.route((u) => /^(localhost|127\.0\.0\.1)$/.test(u.hostname) && /\/lift\/(index\.html)?$/.test(u.pathname), async (r) => { const q = await r.fetch(); let b = await q.text(); const i = b.lastIndexOf('})();'); b = b.slice(0, i) + 'window.__rw = { S, FRS, lfGo, lfRender, BADGE, LF_STK };' + b.slice(i); r.fulfill({ response: q, body: b }); });
+      await p.goto(BASE + '/lift/'); await p.waitForTimeout(900);
+      const out = await p.evaluate(async ([n, now, d]) => {
+        const T = __rw, B = Object.keys(T.BADGE).slice(3, 6), K = T.LF_STK.slice(0, 3).map((x) => x[0]), live = { lv: now - 18e4, lx: now + 6e5 };
+        T.S.bseen = T.S.bseen || {}; Object.keys(T.BADGE).forEach((i) => { T.S.bseen[i] = 1; });
+        const mk = (name, s) => ({ c: 'ROW' + name, n: name, s: Object.assign({ goal: 4, wk: 1, d, ac: 200 }, s), at: now, gone: false, rx: [] });
+        const badge = B.map((i) => [i, '2026-12-01']), stk = K.map((i) => [i, '2026-12-10']);
+        /* Home and the calendar first: every word on them whole */
+        const cut = [], look = (v) => { document.querySelectorAll('.lf-title-box, .lf-pgr-t, .lf-sk-h .lf-lab').forEach((e) => { const g = document.createRange(); g.selectNodeContents(e); const ys = [...g.getClientRects()].filter((q) => q.width > 2).map((q) => (q.top + q.bottom) / 2); if (ys.length && (e.scrollWidth > e.clientWidth + 1 || Math.max(...ys) - Math.min(...ys) > 8)) cut.push(v + ' ' + e.textContent); seen.push(e.className); }); }, seen = [];
+        T.S.goal = 6; T.lfGo('home'); await new Promise((r) => setTimeout(r, 300)); look('home'); T.lfGo('cal'); await new Promise((r) => setTimeout(r, 300)); look('cal');
+        T.FRS.on = true; T.FRS.list = [mk('Sam', { bg: badge, ...live }), mk('Christopher', { bg: badge, sk: stk, ...live }), mk('Maya', { sk: stk.slice(0, 1) }), mk('Alex', { bg: badge.slice(0, 2), ...live }), mk('Riley', {}), mk('Jo', {})].slice(0, n);
+        T.lfGo('fr'); T.lfRender(); await new Promise((r) => setTimeout(r, 900));
+        const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+        return [...document.querySelectorAll('#frBoard .fr-row:not(.is-me)')].map((r) => {
+          const b = r.querySelector('.fr-t > b'), lb = r.querySelector('.fr-live-b'), g = document.createRange(), bg = r.querySelector('.fr-bg').getBoundingClientRect(), wk = r.querySelector('.fr-wk').getBoundingClientRect();
+          let lines = 0, over = false;
+          if (lb) { g.selectNodeContents(lb); const q = [...g.getClientRects()].filter((x) => x.width > 3); const mid = q.map((x) => (x.top + x.bottom) / 2); lines = Math.max(...mid) - Math.min(...mid) < 6 ? 1 : 2; g.selectNodeContents(lb.firstChild); over = hit(g.getBoundingClientRect(), bg); }
+          const nr = document.createRange(); nr.selectNodeContents(b);
+          return { n: r.dataset.n, h: Math.round(r.getBoundingClientRect().height), lines, over, name: b.clientWidth >= b.scrollWidth, nameOver: hit(b.getBoundingClientRect(), bg), wkIn: wk.right <= innerWidth, anim: lb ? getComputedStyle(lb, '::before').animationName : '' };
+        }).concat([{ n: 'PAGE', cut, seen: new Set(seen).size, sw: document.documentElement.scrollWidth <= innerWidth, ring: [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((x) => x.name === 'fr-live-c').some((x) => /box-shadow/.test(x.cssText)) }]);
+      }, [n, NOWF, day]);
+      await c.close(); return out;
+    };
+    const at = await Promise.all([[320, 4], [375, 4], [390, 4], [320, 6], [390, 6]].map((a) => rowsAt(a[0], a[1])));
+    const all = [].concat(...at), rows = all.filter((x) => x.n !== 'PAGE'), liv = rows.filter((x) => x.lines), pg = all.filter((x) => x.n === 'PAGE');
+    ok('Training now is one line at 320, 375 and 390 wide, whatever badges they wear', liv.length === 15 && liv.every((x) => x.lines === 1), liv);
+    ok('and it never runs into the badges, nor does the name', rows.length === 24 && rows.every((x) => !x.over && !x.nameOver), rows.filter((x) => x.over || x.nameOver));
+    ok('a name as long as Christopher is never cut, even beside six badges and stickers', rows.filter((x) => x.n === 'Christopher').length === 5 && rows.every((x) => x.name && x.wkIn), rows.filter((x) => !x.name || !x.wkIn));
+    ok('a row where somebody is training is as tall as one where nobody is, and nothing runs off the side', at.slice(0, 3).every((a) => { const h = a.filter((x) => x.h).map((x) => x.h); return Math.max(...h) - Math.min(...h) <= 8; }) && pg.every((x) => x.sw), at.map((a) => a.map((x) => x.h)));
+    ok('on Home and the calendar the workout name, the goal line and the streak are each one whole line', pg.every((x) => x.seen === 3 && !x.cut.length), pg);
+    ok('the dot breathes and throws no ring, which an iPhone drew as a dark square', liv.every((x) => x.anim === 'fr-live-c') && pg.every((x) => !x.ring), [liv[0], pg[0]]);
+  }
+  /* ── ONE MESSAGE AT A TIME from the top: training with a friend says several things close together, and they lay on top of each other */
+  {
+    const run = async (W) => {
+      const c = await browser.newContext({ ...PHONE, viewport: { width: W, height: 844 }, serviceWorkers: 'block' });
+      await c.addInitScript(`try { window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__lfNoXmas = 1; localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
+      await c.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname), (r) => r.fulfill({ status: 503, body: '{}' }));
+      const p = await c.newPage(); p.on('pageerror', (e) => errors.push('banners: ' + e.message));
+      await p.route((u) => /^(localhost|127\.0\.0\.1)$/.test(u.hostname) && /\/lift\/(index\.html)?$/.test(u.pathname), async (r) => { const q = await r.fetch(); let b = await q.text(); const i = b.lastIndexOf('})();'); b = b.slice(0, i) + 'window.__bn = { lfBanner, lfTwCall, IC_LINK, lfStart };' + b.slice(i); r.fulfill({ response: q, body: b }); });
+      await p.goto(BASE + '/lift/'); await p.waitForTimeout(900);
+      const out = await p.evaluate(async () => {
+        const T = __bn, wait = (n) => new Promise((r) => setTimeout(r, n)), seen = []; let most = 0, on = true;
+        const now = () => [...document.querySelectorAll('.lf-wkdone')];
+        (function f() { const n = now(); most = Math.max(most, n.length); const t = n.map((x) => x.querySelector('b').textContent).join(' + '); if (t !== seen[seen.length - 1]) seen.push(t); if (on) requestAnimationFrame(f); })();
+        T.lfStart(null); await wait(400); now().forEach((x) => x.remove()); await wait(50); seen.length = 0; most = 0;
+        const long = 'Sam added Captain\u2019s chair knee raises', O = {};
+        T.lfBanner(T.IC_LINK, long, 'Your workout follows'); await wait(500);
+        const b = now()[0].getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(now()[0].querySelector('b')); O.long = { l: b.left, r: innerWidth - b.right, lines: new Set([...g.getClientRects()].map((q) => Math.round(q.top))).size, w: b.width };
+        T.lfTwCall({ n: 'Sam' }, 1); await wait(80);
+        const y = now(); O.set = y.map((x) => x.textContent).join(' + '); O.setSeen = y.length === 1 && getComputedStyle(y[0]).opacity === '1';
+        await wait(2700); O.back = now().map((x) => x.querySelector('b').textContent).join(' + ');
+        await wait(3900); O.clear = now().length; O.order = seen.slice(); O.most = most; seen.length = 0; most = 0;
+        /* three ordinary ones at once: each has its turn, in order */
+        ['One', 'Two', 'Three'].forEach((q) => T.lfBanner(T.IC_LINK, q, 'x')); await wait(5200); O.three = seen.filter(Boolean); O.threeMost = most;
+        /* two sets of theirs close together: the newer one, once */
+        await wait(2200); seen.length = 0; most = 0; T.lfTwCall({ n: 'Sam' }, 1); await wait(300); T.lfTwCall({ n: 'Sam' }, 2); await wait(100); O.two = now().map((x) => x.querySelector('.lf-wkd-s').textContent).join(' + '); await wait(3900); O.twoEnd = now().length; O.twoMost = most;
+        document.documentElement.style.setProperty('--log-g', 'linear-gradient(90deg, #003399, #00aaff)'); T.lfBanner(T.IC_LINK, 'x', 'y', '#3fae6a'); const ic = getComputedStyle(document.querySelector('.lf-wkd-ic')); O.ic = [ic.backgroundImage, ic.backgroundColor].join();
+        on = false; return O;
+      });
+      await c.close(); return out;
+    };
+    const bs = await Promise.all([320, 390, 430].map(run));
+    ok('Your set takes the place of a message that is up, never on top of it, and can be seen at once', bs.every((b) => /^Your setSam just finished a set$/.test(b.set) && b.setSeen && b.most === 1), bs.map((b) => [b.set, b.setSeen, b.most]));
+    ok('the message it cut short comes back after it, and then the top of the screen is clear', bs.every((b) => /^Sam added/.test(b.back) && b.clear === 0), bs.map((b) => [b.back, b.clear, b.order]));
+    ok('three at once each have their turn, in order, one at a time', bs.every((b) => b.three.join() === 'One,Two,Three' && b.threeMost === 1), bs.map((b) => [b.three, b.threeMost]));
+    ok('two sets of theirs close together read as the newer one, not as two pills', bs.every((b) => b.two === 'Sam did 2 sets' && b.twoMost === 1 && b.twoEnd === 0), bs.map((b) => [b.two, b.twoMost, b.twoEnd]));
+    ok('the mark in it is their colour, whatever accent you wear', bs.every((b) => b.ic === 'none,rgb(63, 174, 106)'), bs.map((b) => b.ic));
+    ok('a long exercise name uses the width of the phone and stays inside it', bs.every((b) => b.long.l >= 15 && b.long.r >= 15 && b.long.lines <= 2 && b.long.w > 260) && bs[2].long.lines === 1, bs.map((b) => b.long));
+  }
+  /* ── AN EARNED COLOUR IS PLAIN: its blend was painted over every button and pressed choice, with a grey streak through the middle. It is on the swatch and the name, and nowhere else */
+  {
+    const run = async (mode) => {
+      const c = await browser.newContext({ ...PHONE, colorScheme: mode, serviceWorkers: 'block' });
+      await c.addInitScript(`try { window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__lfNoXmas = 1; localStorage.setItem('lift.mode.v1', '${mode}'); localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
+      await c.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname), (r) => r.fulfill({ status: 503, body: '{}' }));
+      const p = await c.newPage(); p.on('pageerror', (e) => errors.push('plain colours: ' + e.message));
+      await p.route((u) => /^(localhost|127\.0\.0\.1)$/.test(u.hostname) && /\/lift\/(index\.html)?$/.test(u.pathname), async (r) => { const q = await r.fetch(); let b = await q.text(); const i = b.lastIndexOf('})();'); b = b.slice(0, i) + 'window.__pc = { THEMES, OWNER_TH, lfAccentSet, lfRender, lfAccOn, lfNameOn, lfStart, lfLum, lfRgb, lfPaintSession, get act() { return act; } };' + b.slice(i); r.fulfill({ response: q, body: b }); });
+      await p.goto(BASE + '/lift/'); await p.waitForTimeout(900);
+      const out = await p.evaluate(async () => {
+        const T = __pc, wait = (n) => new Promise((r) => setTimeout(r, n)), bad = [], low = []; let n = 0, seen = 0;
+        T.lfStart(null); await wait(300); T.lfRender();
+        /* a pressed choice fades to its colour: read where it lands */
+        const still = document.createElement('style'); still.textContent = '* { transition: none !important; }'; document.head.appendChild(still);
+        const box = document.createElement('div'); document.body.appendChild(box);
+        box.innerHTML = '<button class="lf-feel-b" aria-pressed="true"><i></i></button><button class="lf-btn is-log">Save</button><div class="lf-set is-done"><button class="lf-chk"><span></span></button></div><div class="lf-glow"></div><div class="lf-vr is-met"><i><b></b></i></div><span class="lf-wh-cap">x</span><div class="lf-cell is-now">1</div><div class="lf-ss-rest is-ready"><b class="lf-rs-c">1</b></div>';
+        const sheet = document.createElement('div'); sheet.innerHTML = '<button class="lf-feel-b" aria-pressed="true"><i></i></button>'; document.body.appendChild(sheet);
+        for (let i = 0; i < T.THEMES.length; i++) {
+          T.lfAccentSet(1200 + i, true); T.lfAccOn(sheet, 1200 + i); n++;
+          const th = T.THEMES[i], root = getComputedStyle(document.documentElement), rgb = 'rgb(' + T.lfRgb(th.c).join(', ') + ')';
+          if (root.getPropertyValue('--log').trim() !== th.c) bad.push(th.n + ' not worn');
+          [...document.querySelectorAll('body *')].forEach((e) => { if (e.closest('.lf-ng, #lfThemes, .lf-em, canvas')) return; const g = getComputedStyle(e).backgroundImage; seen++; if (e.closest('div') && (box.contains(e) || sheet.contains(e)) && /gradient/.test(g) && !e.matches('.lf-glow')) bad.push(th.n + ' ' + e.className); });
+          [box, sheet].forEach((b) => { const bg = getComputedStyle(b.querySelector('.lf-feel-b i')); if (bg.backgroundColor !== rgb || bg.backgroundImage !== 'none') bad.push(th.n + ' choice ' + bg.backgroundColor); });
+          const on = root.getPropertyValue('--on-log').trim(), a = T.lfLum(T.lfRgb(th.c)), b = T.lfLum(T.lfRgb(on)), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); if (k < 4.4) low.push(th.n + ' ' + k.toFixed(2));
+        }
+        const nm = document.createElement('b'); nm.textContent = 'Sam'; document.body.appendChild(nm); T.lfNameOn(nm, { ac: 1203 });
+        return { n, seen, bad: bad.slice(0, 8), nb: bad.length, low, name: /gradient/.test(getComputedStyle(nm).backgroundImage), svg: document.querySelectorAll('#lfAccG, #lfAccGF').length };
+      });
+      await c.close(); return out;
+    };
+    const pc = await Promise.all(['dark', 'light'].map(run));
+    ok('every earned colour is one plain colour on the buttons, the ticks, the bars and the pressed choices, on your pages and on a friend\'s, light and dark', pc.every((x) => x.n >= 20 && x.seen > 500 && !x.nb && !x.svg), pc);
+    ok('what is written on it reads: at least 4.4 to 1 on every one of them', pc.every((x) => !x.low.length), pc.map((x) => x.low));
+    ok('and the blend is still on a name', pc.every((x) => x.name), pc.map((x) => x.name));
   }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
