@@ -8306,35 +8306,45 @@ function lfFinDraw(sp, prog, cv, mode) {
   });
   c.globalAlpha = 1; return cv;
 }
-/* THE WEEK, in the share look: the goal as a ring beside the heading, the seven days, what moved, and every session with the day and hour it began. */
+/* THE WEEK, ONE THING AT A TIME: what you lifted, the muscle you trained most, and every workout with the day and hour you went, and nothing else on it, on request (the rings, the goal and the notes all came off). The title comes in, the weight slides out from underneath it, the two lock together and go up as one, the muscle slides out to the right, and then the workouts open from underneath like the slats of a shutter. Everything sits between 250 and 1670. No canvas filter: an iPhone has none, so the light is gradients. */
 function lfWeekDraw(sp, prog, cv, mode) {
-  var P = lfShPal(mode), o = lfShPen(cv, P), T = o.T, G = o.G, c = o.c, ms = Math.max(0, Math.min(1, prog)) * 8600, L = 84, R = 996, BOT = 1668, y;
-  var ez = function (v) { v = Math.max(0, Math.min(1, v)); return 1 - Math.pow(1 - v, 4); }, at = function (t0, d) { return prog >= 1 ? 1 : ez((ms - t0) / (d || 800)); };
-  o.clear(); G(at(0), function () { o.head(sp.range); });
-  G(at(250), function () { T(sp.title[0], 80, 466, 108, 300, P.ink); T(sp.title[1], 80, 576, 108, 300, P.ink); });
-  G(at(500), function () { o.frac(896, 494, 100, String(sp.ring[0]), sp.ring[1] ? String(sp.ring[1]) : '', at(600, 1500) * (sp.ring[1] ? Math.min(1, sp.ring[0] / sp.ring[1]) : 1), 42); });
-  G(at(600), function () { T(sp.sub, L, 640, 36, 400, P.dim); });
-  /* the seven days: a ring for one you trained, a dot for one you rested */
-  sp.days.forEach(function (st, i) { G(at(800 + i * 110), function () {
-    var cx = L + 46 + i * 820 / 6, p = at(850 + i * 110, 700);
-    if (st === 1) { c.globalAlpha = o.al; c.strokeStyle = P.tone; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(cx, 730, 42, -1.5708, -1.5708 + 6.2832 * p); c.stroke(); }
-    else if (st === 2) o.fill(cx - 5, 762, 10, 10, 5, P.tone);
-    T('MTWTFSS'[i], cx, 741, 32, st === 1 ? 600 : 400, st === 1 ? P.ink : P.dim, { a: 'center' });
-  }); });
-  o.hl(L, 806, 912, at(1300, 1200)); y = 940;
-  G(at(1400), function () { var u = o.wide(sp.heroL, 38, 400); T(Math.round(sp.hero * at(1400, 2200)).toLocaleString(), 78, y, 136, 300, P.ink, { max: 872 - u }); T(sp.heroL, R, y - 4, 38, 400, P.dim, { a: 'right' }); });
-  var rg = sp.rings, ry = 1050;
-  rg.forEach(function (q, i) { G(at(2000 + i * 180), function () { o.frac(rg.length === 1 ? 540 : 166 + i * 748 / (rg.length - 1), ry, 64, q[0], q[1], at(2200 + i * 180, 1400) * q[2], 27, q[3], 26); }); });
-  y = rg.length ? ry + 64 + 46 : 976;
-  var notes = []; if (rg.some(function (q) { return q[1] !== ''; })) notes.push('Rings show this week over last week'); if (sp.top) notes.push(sp.top);
-  G(at(2800), function () { notes.forEach(function (t, i) { T(t, 540, y + 42 + i * 38, 26, 400, P.dim, { a: 'center', max: 912 }); }); });
-  y += notes.length * 38 + 30;
-  /* EVERY SESSION, never "+ more": the rows close up until they all fit */
-  var ls = sp.lines, rh = Math.min(96, (BOT - y) / Math.max(1, ls.length)), px = Math.min(36, rh * .6), step = Math.min(300, 2400 / Math.max(1, ls.length));
-  ls.forEach(function (q, i) { G(at(3200 + i * step), function () {
-    var Y = y + i * rh, m = Y + rh / 2 + px * .34, w = Math.min(560, o.wide(q[1], px * .8, 400)); o.hl(L, Y, 912);
-    T(q[0], L, m, px, 500, P.ink, { max: 880 - w }); T(q[1], R, m, px * .8, 400, P.dim, { a: 'right', max: 560 });
-  }); });
+  var P = lfShPal(mode), dark = mode !== 'light', o, T, G, c, ms = Math.max(0, Math.min(1, prog)) * 8600, end = prog >= 1, L = 84, R = 996, E = 790, BOT = 1668;
+  /* the page and the greys are plain, so the only colour on it is the accent of whoever made it */
+  P.page = dark ? '#08080a' : '#fafafb';
+  /* the bright figures: the accent lifted toward white on the dark page, and on the light one taken down until it can be read */
+  var hot = dark ? lfShMix(P.tone, '#ffffff', .45) : P.tone, n = 0, lum = function (h) { return lfLum(lfRgb(h)); };
+  while (!dark && (lum(P.page) + .05) / (lum(hot) + .05) < 3 && n++ < 24) hot = lfShMix(hot, '#000000', .94);
+  o = lfShPen(cv, P); T = o.T; G = o.G; c = o.c;
+  var cl = function (v) { return Math.max(0, Math.min(1, v)); }, at = function (t0, d) { return end ? 1 : 1 - Math.pow(1 - cl((ms - t0) / d), 4); }, go = function (t0, d) { var v = end ? 1 : cl((ms - t0) / d); return v * v * (3 - 2 * v); }, to = function (a, b, t) { return a + (b - a) * t; };
+  var rgba = function (h, a) { var q = lfRgb(h); return 'rgba(' + q[0] + ',' + q[1] + ',' + q[2] + ',' + a + ')'; };
+  var up = go(2700, 1000);
+  o.clear();
+  /* the light behind the figures goes up with them */
+  c.save(); c.translate(540, to(980, 560, up)); c.scale(1, to(600, 460, up) / 860); var g = c.createRadialGradient(0, 0, 0, 0, 0, 860), la = (dark ? .55 : .32) * go(0, 2600); for (var i = 0; i <= 8; i++) g.addColorStop(i / 8, rgba(P.tone, la * Math.pow(1 - i / 8, 2.2))); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 860, 0, 6.2832); c.fill(); c.restore();
+  G(at(0, 900), function () { o.head(sp.range); });
+  /* THE TWO FIGURES SHARE A ROW, so they share a size: whatever lets the longer pair fit with a gap between them */
+  var num = function (v) { return Math.round(v).toLocaleString() + (sp.unit ? ' ' + sp.unit : ''); }, full = num(sp.hero), most = sp.most || '', fig = 104, wid = function (px) { return o.wide(full, px, 650) + (most ? o.wide(most, px, 650) + 64 : 0); };
+  if (wid(fig) > 912) fig = fig * 912 / wid(fig) * .99;
+  var tx = Math.min(148, 148 * 912 / o.wide('Weekly recap', 148, 600)), kx = Math.min(178, 178 * 900 / o.wide(full, 178, 650)), tp = to(tx, 88, up), kp = to(kx, fig, up), lock = 14 * go(2250, 330) * (1 - up), a0 = at(250, 800), ty = to(850, 470, up) + lock, ky = to(1062, 648, up) - lock;
+  T('Weekly recap', to(540 - o.wide('Weekly recap', tp, 600) / 2, L, up), ty + 44 * (1 - a0), tp, 600, P.ink, { al: a0 });
+  var v = end ? 1 : cl((ms - 1050) / 760), land = 1 - Math.pow(1 - v, 3) * Math.cos(v * 4.2);
+  if (v > 0) { c.save(); c.beginPath(); c.rect(0, ty + tp * .27, 1080, 1920); c.clip(); T(num(sp.hero * at(1050, 1500)), to(540 - o.wide(full, kp, 650) / 2, L, up) - 3, ky - (1 - land) * 230, kp, 650, hot); c.restore(); }
+  T(sp.heroL, L, 708, 38, 450, P.dim, { al: go(3500, 600) });
+  var s1 = go(3500, 850); if (most && s1 > 0) { var ed = L + o.wide(full, fig, 650) + 20, x = R - (1 - s1) * (R - ed); c.save(); c.beginPath(); c.rect(ed, 380, 1080, 400); c.clip(); T(most, x, 648, fig, 650, P.ink, { a: 'right', al: s1 }); T('most trained', x, 708, 38, 450, P.dim, { a: 'right', al: s1 }); c.restore(); }
+  /* EVERY WORKOUT, never "+ more". Up to four have the room they want; past that the rows close up, and once they are too short for two lines the day moves in beside the hour. */
+  var ws = sp.rows || [], h = Math.min(200, (BOT - E) / Math.max(1, ws.length)), two = h > 142, z = two ? h / 200 : 1, step = Math.min(480, 1500 / Math.max(1, ws.length - 1));
+  var npx = two ? 78 * z : Math.min(56, h * .46), rpx = two ? 48 * z : npx * .78;
+  /* a long name shrinks to the room beside its time, and stays on the middle of the row as it does */
+  var name = function (s, ym, room, a) { var f = Math.min(npx, npx * room / Math.max(1, o.wide(s, npx, 600)) * .995); T(s, L, ym + f * .36, f, 600, P.ink, { al: a }); };
+  ws.forEach(function (w, i) {
+    var t = end ? 1 : cl((ms - 4300 - i * step) / 900), y = E + i * h; if (t <= 0) return;
+    var p = t >= 1 ? 1 : 1 - Math.pow(1 - t, 2.6) * Math.cos(t * 9.4), sh = Math.max(0, 1 - t * 1.25), a = cl(t * 2.4), rw;
+    c.save(); c.translate(0, y); c.scale(1, Math.max(.02, Math.min(1.06, p))); c.translate(0, -y);
+    if (sh > 0) { var q = c.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, rgba(P.tone, .55 * sh)); q.addColorStop(1, rgba(P.tone, .08 * sh)); o.rr(L - 34, y, 980, h - 6, 26); c.globalAlpha = 1; c.fillStyle = q; c.fill(); }
+    if (two) { rw = Math.max(o.wide(w[2], rpx, 550), o.wide(w[1], 36 * z, 450)); T(w[2], R, y + (w[2] ? 86 : 0) * z, rpx, 550, hot, { a: 'right', al: a }); T(w[1], R, y + (w[2] ? 136 : 114) * z, 36 * z, 450, P.dim, { a: 'right', al: a }); name(w[0], y + 88 * z, 872 - rw, a); }
+    else { var m = y + h / 2 + rpx * .36, d = w[1].slice(0, 3), tw = w[2] ? o.wide(w[2], rpx, 550) + rpx * .5 : 0; T(w[2], R, m, rpx, 550, hot, { a: 'right', al: a }); T(d, R - tw, m, rpx, 450, P.dim, { a: 'right', al: a }); rw = tw + o.wide(d, rpx, 450); name(w[0], y + h / 2, 872 - rw, a); }
+    c.restore(); o.hl(L, y, 912);
+  });
   c.globalAlpha = 1; return cv;
 }
 /* what a finished workout says on the card: every set, one by one */
@@ -8833,24 +8843,13 @@ function lfWeekSheet(m) {
   var done = el('<button type="button" class="lf-btn is-log is-full" id="lfWsDone">' + (met ? 'On to next week' : 'Done') + '</button>');
   var shr = el('<button type="button" class="lf-btn is-full" id="lfWsShare">Share to story</button>');
   var s = lfSheet({ title: '', body: b, foot: [shr, done], full: true, cls: 'lf-wsh' }); s.el.classList.add(met ? 'is-met' : 'is-miss');
-  /* THE WEEK AS A CARD: everything the review has, workouts with their hour included, and what was achieved: the targets, the streak, the records and the badges won */
+  /* THE WEEK AS A VIDEO: what you lifted, what you trained most, and when you went. The rest of the review stays here. */
   shr.addEventListener('click', function () {
-    var cl = [], dy = [];
-    ws.slice().sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : (x.s || 0) - (y.s || 0); }).forEach(function (w) {
-      var at = w.s > 1e11 ? fmtAt(new Date(w.s)) : '';
-      /* THE START, NOT THE LENGTH: when each one began is what the week looked like */
-      cl.push([w.n || 'Workout', [fmtDay(w.d), at, lfNoSets(w) ? lfOnlyMin(w) + ' min' : woVol(w) > 0 ? fmtBig(toDisp(woVol(w))) + ' ' + S.unit : woReps(w) + ' reps'].filter(Boolean).join('    ')]);
-    });
-    for (var di = 0; di < 7; di++) { var dk = ymd(addDays(m, di)); dy.push(ws.some(function (w) { return w.d === dk; }) ? 1 : S.rd[dk] ? 2 : 0); }
-    var tl = []; if (top && mu[top] > 0) tl.push('Most trained: ' + top + ', ' + lfSetsN(mu[top]) + ' sets'); if (streak > 0) tl.push(streak + (streak === 1 ? ' week' : ' weeks') + ' in a row on goal');
-    /* the rings: this week over the last one, when there was one */
-    var pm = 0, pa = ymd(addDays(m, -7)), rings = []; S.wo.forEach(function (w) { if (w.d >= pa && w.d < a && w.s > 1e11 && w.e > w.s) pm += (w.e - w.s) / 60000; });
-    var hm = function (v) { return v < 100 ? Math.round(v) + 'm' : Math.round(v / 6) / 10 + 'h'; };
-    [[st.vol, prv.vol, 'Weight', function (v) { return fmtBig(toDisp(v)); }], [st.sets, prv.sets, 'Sets', String], [st.reps, prv.reps, 'Reps', fmtBig], [mins, pm, 'Time', hm]].forEach(function (q) { if (q[0] > 0) rings.push([q[3](q[0]), q[1] > 0 ? q[3](q[1]) : '', q[1] > 0 ? Math.min(1, q[0] / q[1]) : 1, q[2]]); });
-    /* a week of classes has only its minutes, and they are already the big figure */
-    if (!(st.vol > 0) && rings.length === 1) rings = [];
-    lfShareCardSheet({ wk: true, ring: [S.goal > 0 ? gd : st.wo, S.goal > 0 ? S.goal : 0], days: dy, top: tl.join('.  '), title: perfect ? ['Perfect', 'week'] : ['Week in', 'review'], range: range, sub: perfect ? 'Seven days, seven workouts' : met ? 'Every target hit' : 'Targets weren\'t met',
-      hero: st.vol > 0 ? Math.round(toDisp(st.vol)) : mins > 0 ? Math.round(mins) : st.wo, heroL: (st.vol > 0 ? S.unit : mins > 0 ? 'minutes' : st.wo === 1 ? 'workout' : 'workouts') + ' this week', rings: rings, lines: cl }, 'lift-week-' + a);
+    var rows = ws.slice().sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : (x.s || 0) - (y.s || 0); }).map(function (w) { return [w.n || 'Workout', DOW_LONG[parseYmd(w.d).getDay()], w.s > 1e11 ? fmtAt(new Date(w.s)) : '']; });
+    var lift = st.vol > 0;
+    lfShareCardSheet({ wk: true, range: range, rows: rows, lines: rows.map(function (q) { return [q[0], q[1] + (q[2] ? ', ' + q[2] : '')]; }), most: top && mu[top] > 0 ? top : '',
+      /* a week with no weight in it (classes, cardio, bodyweight) says its minutes, or how many times you went */
+      hero: lift ? Math.round(toDisp(st.vol)) : mins > 0 ? Math.round(mins) : st.wo, unit: lift ? S.unit : mins > 0 ? 'min' : '', heroL: lift ? 'lifted' : mins > 0 ? 'training' : st.wo === 1 ? 'workout' : 'workouts' }, 'lift-week-' + a);
   });
   /* the week's glow wears a luxury colour's effect too, when the week was met */
   s.el.setAttribute('aria-label', 'Week in review, ' + range);

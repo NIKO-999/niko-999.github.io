@@ -1071,17 +1071,20 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.goto(`${BASE}/lift/`); await p.waitForSelector('#lfWeekSum', { timeout: 20000 }).catch(() => {}); await settle(p);
     await p.evaluate(() => document.querySelector('#lfWsShare').click()); await settle(p);
     ok('the weekly review offers Light and Dark too', await p.locator('.lf-sh-md button').count() === 2);
-    await p.evaluate(() => document.querySelector('.lf-sh-md [data-m="light"]').click());
+    /* when each thing is first drawn, counted from the title of the take that is playing */
+    await p.evaluate(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText; window.__at = {}; C.fillText = function (t) { if (this.canvas.width === 1080 && this.globalAlpha > .1) { const k = String(t).replace(/\u00a0/g, ' ').replace(/^[\d,]+ kg$/, 'KG'); if (!(k in window.__at)) window.__at[k] = performance.now(); } return ft.apply(this, arguments); }; document.querySelector('.lf-sh-md [data-m="light"]').click(); });
     const made = await p.waitForFunction(() => { const b = document.querySelector('#lfCardShare'); return b && !b.disabled; }, null, { timeout: 25000 }).then(() => true, () => false);
-    const got = await p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(0, 0, 1080, 1920).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 90) < 14 && Math.abs(d[i + 1] - 163) < 14 && Math.abs(d[i + 2] - 237) < 14) n++; return { n, page: d[0], tx: window.__tx, by: window.lfStoryBytes }; });
+    const got = await p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(0, 0, 1080, 1920).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] - d[i] > 90) n++; return { n, at: window.__at, page: d[0], tx: window.__tx, by: window.lfStoryBytes }; });
     /* THE LOGO IS THE BAR, NOT ITS TILE: the icon's violet glow is not black, so a loose cut-off draws a box behind the bar */
     const logo = await p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(74, 263, 74, 74).data; let ink = 0, box = 0; for (let y = 0; y < 74; y++) for (let x = 0; x < 74; x++) { const v = d[(y * 74 + x) * 4]; if (v < 90) ink++; if ((y < 14 || y > 62) && v < 240) box++; } return { ink, box }; });
     ok('the logo on it is the bar alone, with no box behind it', logo.ink > 400 && logo.ink < 2600 && logo.box === 0, logo);
-    const all = got.tx.map((q) => q.t).join('|');
-    ok('its video is made on the page you chose, in your accent', made && got.page === 250 && got.n > 2000 && got.by > 2000, [made, got.page, got.n, got.by]);
-    ok('it says which week, how the goal went and what moved', /19–25 Oct/.test(all) && /Perfect\|week/.test(all) && /\|7\|5\|/.test(all) && /\|8,400\|/.test(all) && /kg this week/.test(all), all);
-    ok('the rings are this week over last week', /8\.4k\|2k\|Weight\|14\|4\|Sets\|140\|40\|Reps/.test(all) && /Rings show this week over last week/.test(all), all);
-    ok('every session is there with its day and the hour it began, a class by its minutes', names.every((n) => all.includes('|' + n + '|')) && /Mon 19 Oct\s+6:15/.test(all) && /Wed 21 Oct\s+(6|18):15.*50 min/.test(all) && !/more/.test(all), all);
+    const all = '|' + got.tx.map((q) => q.t).join('|') + '|';
+    ok('its video is made on the page you chose, in your accent', made && got.page === 250 && got.n > 8000 && got.by > 2000, [made, got.page, got.n, got.by]);
+    ok('it says which week, what you lifted and the muscle you trained most', /19–25 Oct/.test(all) && /\|Weekly recap\|/.test(all) && /\|8,400 kg\|/.test(all) && /\|lifted\|/.test(all) && /\|Chest\|most trained/.test(all), all);
+    ok('and nothing else: no rings, goal, sets, minutes or notes', !/Rings|Weight|Sets|Reps|review|Perfect|target|in a row|\d min/.test(all), all);
+    ok('every workout is there with its day and the hour you went, two on one day included', names.every((n) => all.includes('|' + n + '|')) && all.includes('|Pilates|') && (all.match(/\|6:15 am\|/g) || []).length === 7 && /6:15 pm\|Wed\|/.test(all) && ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].every((q) => all.includes('|' + q + '|')) && !/more/.test(all), all);
+    const seq = ['Weekly recap', 'KG', 'most trained', 'Push', 'Pull', 'Pilates', 'Full body'].map((q) => got.at[q]);
+    ok('it comes in one thing at a time: the title, the weight, the muscle, then the workouts down the page', seq.every((q, i) => q > 0 && (!i || q > seq[i - 1])) && seq[1] - seq[0] > 400 && seq[3] - seq[1] > 2200, seq.map((q) => Math.round(q - seq[0])));
     ok('and none of it is cut off or too small to read', got.tx.length > 30 && got.tx.every((q) => q.l >= 60 && q.r <= 1020 && q.y >= 250 && q.y <= 1670 && q.px >= 15), got.tx.filter((q) => q.l < 60 || q.r > 1020 || q.y < 250 || q.y > 1670 || q.px < 15));
     await c.close();
   }
