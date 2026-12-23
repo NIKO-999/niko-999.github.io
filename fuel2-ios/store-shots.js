@@ -1,7 +1,7 @@
 /* App Store images for FUEL2, made the way Lift's are: a headline with its
-   last line in violet, the real app in a phone below it (the first one
+   last line in graphite, the real app in a phone below it (the first one
    tilted), and tags that run off one image onto the next. Shot off the real
-   app over the same invented week as screenshots.js, dark, accent Violet.
+   app over the same invented week as screenshots.js, dark, accent Grey.
 
      npx http-server -p 8920 . &   (or any static server on 8920)
      node fuel2-ios/store-shots.js
@@ -19,7 +19,7 @@ const W = 393, H = 852;
 
 const seed = fs.readFileSync(path.join(__dirname, 'screenshots.js'), 'utf8').match(/function seed\(\) \{[\s\S]*?\n\}\n/)[0];
 
-/* headline (white), headline (violet), the raw screen, tags crossing its two edges */
+/* headline (white), headline (graphite), the raw screen, tags crossing its two edges */
 const SHOTS = [
   { n: '01-today', a: 'Hit your macros', b: 'every day', tilt: true },
   { n: '02-add', a: 'Log your food', b: 'using a barcode scan', fs: 39 },
@@ -44,7 +44,7 @@ async function raw(b) {
   const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'en-AU', colorScheme: 'dark' });
   await c.addInitScript(() => {
     localStorage.setItem('fuel2.asked.v1', '1'); localStorage.setItem('fuel2.cel.v1', '100000');
-    localStorage.setItem('fuel2.mode.v1', 'dark'); localStorage.setItem('fuel2.accent.v1', '270');
+    localStorage.setItem('fuel2.mode.v1', 'dark'); localStorage.setItem('fuel2.accent.v1', 'grey');
     document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = ':root { --safe-t: 54px !important; --safe-b: 30px !important; }'; document.head.appendChild(st); });
   });
   await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.abort());
@@ -88,29 +88,29 @@ function strip() {
   @font-face { font-family: Inter; src: url('${BASE}/arc/fonts/Inter.woff2'); font-weight: 100 900; }
   * { margin: 0; box-sizing: border-box; }
   html, body { width: ${N * W}px; height: ${H}px; overflow: hidden; background: #0b0a0e; font-family: 'Inter Display', Inter, sans-serif; -webkit-font-smoothing: antialiased; }
-  .bg { position: absolute; inset: 0; background: radial-gradient(60% 40% at 50% 62%, rgba(124, 58, 237, .16), transparent 70%), linear-gradient(#0a0a0c, #121018 60%, #0d0c11); }
+  .bg { position: absolute; inset: 0; background: radial-gradient(60% 40% at 50% 62%, rgba(113, 116, 126, .16), transparent 70%), linear-gradient(#0a0a0c, #121018 60%, #0d0c11); }
   section { position: absolute; top: 0; width: ${W}px; height: ${H}px; }
   section .bg2 { position: absolute; inset: 0; }
   h1 { position: absolute; top: 62px; left: 0; right: 0; text-align: center; color: #fff; font-size: 46px; line-height: .98; font-weight: 800; letter-spacing: -2px; }
-  h1 em { font-style: normal; color: #a855f7; text-shadow: 0 0 22px rgba(168, 85, 247, .45); }
-  .phone { position: absolute; left: 43px; top: 178px; width: 307px; height: 650px; border-radius: 46px; background: #000; border: 1.5px solid #2c2a33; padding: 9px; box-shadow: 0 0 0 1px #000, 0 30px 80px rgba(0, 0, 0, .7), 0 0 60px rgba(124, 58, 237, .12); overflow: hidden; }
+  h1 em { font-style: normal; color: #b3b7c1; text-shadow: 0 0 22px rgba(179, 183, 193, .45); }
+  .phone { position: absolute; left: 43px; top: 178px; width: 307px; height: 650px; border-radius: 46px; background: #000; border: 1.5px solid #2c2a33; padding: 9px; box-shadow: 0 0 0 1px #000, 0 30px 80px rgba(0, 0, 0, .7), 0 0 60px rgba(113, 116, 126, .12); overflow: hidden; }
   .phone img { display: block; width: 100%; border-radius: 37px; }
   .phone.tilt { transform: rotate(7deg); top: 186px; }
-  .link { position: absolute; left: 50%; top: 160px; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 16px; background: #17131f; border: 1.5px solid #6d3fc4; box-shadow: 0 12px 40px rgba(0, 0, 0, .6), 0 0 40px rgba(168, 85, 247, .25); z-index: 4; }
+  .link { position: absolute; left: 50%; top: 160px; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 16px; background: #1c1d21; border: 1.5px solid #71747e; box-shadow: 0 12px 40px rgba(0, 0, 0, .6), 0 0 40px rgba(179, 183, 193, .25); z-index: 4; }
   .link img { width: 28px; height: 28px; border-radius: 7px; }
   .link span { display: flex; gap: 3px; }
-  .link span i { width: 4px; height: 4px; border-radius: 50%; background: #a855f7; }
+  .link span i { width: 4px; height: 4px; border-radius: 50%; background: #b3b7c1; }
   .link span i:nth-child(2) { opacity: .7; } .link span i:nth-child(3) { opacity: .4; }
   svg.glow { position: absolute; left: 0; top: 0; }
-  .tag { position: absolute; transform: translate(-50%, -50%) rotate(-3deg); display: flex; align-items: center; gap: 10px; white-space: nowrap; padding: 13px 22px 13px 18px; border-radius: 999px; font-size: 19px; font-weight: 800; letter-spacing: -.4px; color: #fff; background: #17131f; border: 1.5px solid #6d3fc4; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); z-index: 5; }
-  .tag i { width: 11px; height: 11px; border-radius: 50%; background: #a855f7; }
-  .tag.on { background: #a855f7; border-color: #a855f7; box-shadow: 0 10px 40px rgba(168, 85, 247, .45); }
-  .tag.on i { background: #fff; width: 17px; height: 17px; }
+  .tag { position: absolute; transform: translate(-50%, -50%) rotate(-3deg); display: flex; align-items: center; gap: 10px; white-space: nowrap; padding: 13px 22px 13px 18px; border-radius: 999px; font-size: 19px; font-weight: 800; letter-spacing: -.4px; color: #fff; background: #1c1d21; border: 1.5px solid #71747e; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); z-index: 5; }
+  .tag i { width: 11px; height: 11px; border-radius: 50%; background: #b3b7c1; }
+  .tag.on { color: #111114; background: #b3b7c1; border-color: #b3b7c1; box-shadow: 0 10px 40px rgba(179, 183, 193, .45); }
+  .tag.on i { background: #111114; width: 17px; height: 17px; }
   </style></head><body>
   <div class="bg"></div>
   <svg class="glow" width="${N * W}" height="${H}"><defs><filter id="b"><feGaussianBlur stdDeviation="7"/></filter></defs>
-    <path d="${d}" fill="none" stroke="#a855f7" stroke-width="10" opacity=".55" filter="url(#b)"/>
-    <path d="${d}" fill="none" stroke="#c4a1ff" stroke-width="2.5"/></svg>
+    <path d="${d}" fill="none" stroke="#b3b7c1" stroke-width="10" opacity=".55" filter="url(#b)"/>
+    <path d="${d}" fill="none" stroke="#e6e8ed" stroke-width="2.5"/></svg>
   ${slides}${tags}</body></html>`;
 }
 
