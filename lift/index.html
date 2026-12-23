@@ -27,6 +27,13 @@
 </script>
 <style>
 @font-face { font-family: 'Inter'; src: url('../arc/fonts/Inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+/* the stickers' own faces, fetched only when the stickers are opened */
+@font-face { font-family: 'LfSlant'; src: url('st/slant.woff2') format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'LfWide'; src: url('st/wide.woff2') format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'LfHand'; src: url('st/hand.woff2') format('woff2'); font-weight: 400 700; font-display: block; }
+@font-face { font-family: 'LfMono'; src: url('st/mono5.woff2') format('woff2'); font-weight: 500; font-display: block; }
+@font-face { font-family: 'LfMono'; src: url('st/mono7.woff2') format('woff2'); font-weight: 700; font-display: block; }
+@font-face { font-family: 'LfCond'; src: url('st/cond.woff2') format('woff2'); font-weight: 800; font-display: block; }
 
 :root {
   --cy: #e0527a; --on-cy: #1b0710; --cyo: #35b9a6;
@@ -637,6 +644,15 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-card-pv { display: flex; flex-direction: column; align-items: center; padding: 4px 0 8px; }
 .lf-card-st { width: min(100%, 320px); aspect-ratio: 9 / 16; border-radius: 18px; background: #0b0b0e; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 18px 40px rgba(0,0,0,.5); overflow: hidden; }
 .lf-card-st canvas, .lf-card-st video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lf-tk-hd { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.lf-tk-hd .lf-seg { flex: 1; min-width: 0; }
+/* dark behind them in either theme, because half of them are white */
+.lf-tk-pv { height: clamp(170px, calc(100dvh - 512px), 300px); border-radius: 22px; background: #29292e; display: grid; place-items: center; overflow: hidden; }
+.lf-tk-g { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 12px 0 8px; }
+.lf-tk-g button { height: 78px; border-radius: 16px; background: #29292e; display: grid; place-items: center; overflow: hidden; }
+.lf-tk-g button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--log); }
+.lf-tk canvas { display: block; }
+.lf-sh-ft > .lf-tk-add { flex: 1.7; }
 .lf-mw { display: flex; flex-direction: column; align-items: center; padding: 34px 0 6px; }
 .lf-mw-st { height: min(calc(100dvh - var(--safe-t) - 252px), calc((100vw - 56px) * 16 / 9)); max-width: 100%; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #0c0c0e; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 18px 40px rgba(0,0,0,.5); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lf-mw-st canvas { display: block; width: 100%; height: 100%; }
@@ -8208,7 +8224,7 @@ function lfSummary(w, prs, review) {
   }
   var done = el('<button type="button" class="lf-btn is-log is-full" id="lfFinDone">Done</button>');
   var shr = el('<button type="button" class="lf-btn is-full" id="lfFinShare">Share to story</button>');
-  shr.addEventListener('click', function () { lfShareCardSheet(lfCardWorkout(w, prs), 'lift-' + w.d); });
+  shr.addEventListener('click', function () { lfShareSheet(w, prs); });
   if (review) b.appendChild(shr);
   var s = lfSheet({ title: review ? w.n : '', body: b, foot: review ? null : [shr, done], full: !review, onClose: review ? null : function () { if (skNew.length) setTimeout(function () { if (!document.querySelector('.lf-cv')) lfStkView(skNew[skNew.length - 1], true); }, 380); setTimeout(lfBadgeNew, 380); setTimeout(lfLvCheck, 900); lfWkHold = 0; setTimeout(lfWeekDoneSoon, 900); if (today().getDay() === 0 || wkDays(monday(today())) >= 7) setTimeout(function () { lfWeekSumSoon(ymd(monday(today()))); }, 1400); } });
   done.addEventListener('click', function () { s.close(); });
@@ -8311,49 +8327,92 @@ function lfShPen(cv, P) {
   o.wrap = function (s, px, wt, mx) { F(px, wt); var out = [], ln = ''; String(s).split(' ').forEach(function (w) { var t = ln ? ln + ' ' + w : w; if (c.measureText(t).width > mx && ln) { out.push(ln); ln = w; } else ln = t; }); if (ln) out.push(ln); return out; };
   return o;
 }
-/* A FINISHED WORKOUT. Everything sits between 250 and 1670 of 1920, the part of a story nothing covers. */
+/* A FINISHED WORKOUT. Everything sits between 250 and 1670 of 1920, the part of a story nothing covers.
+   EVERYTHING THE APP KNOWS ABOUT THE WORKOUT IS ON IT: when, how much and how that compares, the record and by how much, the muscles, every set, the week and the streak, and any badge it earned. A long workout takes its room from the figures at the top, never from the list. */
 function lfFinDraw(sp, prog, cv, mode) {
   var P = lfShPal(mode), o = lfShPen(cv, P), T = o.T, c = o.c, ms = Math.max(0, Math.min(1, prog)) * 8600, L = 84, R = 996, BOT = 1668;
   var cl = function (v) { return Math.max(0, Math.min(1, v)); }, ez = function (v) { return 1 - Math.pow(1 - cl(v), 4); }, at = function (t0, d) { return prog >= 1 ? 1 : ez((ms - t0) / (d || 800)); };
-  var ex = sp.ex || [], big = ex.length > 5, G = o.G;
+  var ex = sp.ex || [], big = ex.length > 4, tiny = ex.length > 9, G = o.G, recs = sp.recs || [], mus = sp.mus || [], bg = sp.badges || [], ft = sp.foot || [];
+  /* words in the accent have to be read, so a deep one is lifted (or, on the light page, taken down) until it can be */
+  var hot = P.tone, hn0 = 0, lm = function (h) { return lfLum(lfRgb(h)) + .05; }; while ((Math.max(lm(hot), lm(P.page)) / Math.min(lm(hot), lm(P.page))) < 5 && hn0++ < 40) hot = lfShMix(hot, mode !== 'light' ? '#ffffff' : '#000000', .94);
+  /* the week and the streak, and over them the badges: as tall as what there is to say */
+  var fl = tiny ? 48 : 60, fh = (bg.length ? fl : 0) + (ft.length ? fl : 0);
+  var two2 = function (q, x, y, px, right) { var a = o.wide(q[0], px, 600), g = px * .3, w = a + g + o.wide(q[1], px, 400), x0 = right ? x - w : x; T(q[0], x0, y, px, 600, P.ink); T(q[1], x0 + a + g, y, px, 400, P.dim); };
+  var foot = function (y) {
+    var px = tiny ? 28 : 31;
+    if (bg.length) { G(at(6700), function () { o.hl(L, y, 912); var lab = bg.length > 1 ? 'Badges earned' : 'Badge earned', room = 912 - o.wide(lab, px, 400) - 30, n = bg.length, tx = function () { return bg.slice(0, n).join(', ') + (n < bg.length ? ' and ' + (bg.length - n) + ' more' : ''); }; while (n > 1 && o.wide(tx(), px * .86, 600) > room) n--; T(lab, L, y + fl * .7, px, 400, P.dim); T(tx(), R, y + fl * .7, px, 600, P.ink, { a: 'right', max: room }); }); y += fl; }
+    if (ft.length) G(at(7000), function () { o.hl(L, y, 912); two2(ft[0], L, y + fl * .7, px); if (ft[1]) two2(ft[1], R, y + fl * .7, px, true); });
+  };
   o.clear(); G(at(0), function () { o.head(sp.day); });
   /* a short workout has room for its name over two lines; a long one gives that to the sets */
-  var tl = big ? [sp.title] : o.wrap(sp.title, 120, 300, 912), y;
+  var tl = big ? [sp.title] : o.wrap(sp.title, 120, 300, 912), y, tpx = tiny ? 78 : big ? 100 : 120, ty = tiny ? 410 : big ? 440 : 466;
   if (tl.length > 2) tl = [tl[0], tl.slice(1).join(' ')];
-  G(at(250), function () { tl.forEach(function (l, i) { T(l, 80, (big ? 440 : 466) + i * 122, big ? 100 : 120, 300, P.ink, { max: 912 }); }); });
-  y = (big ? 440 : 466) + (tl.length - 1) * 122 + (big ? 46 : 62);
+  G(at(250), function () { tl.forEach(function (l, i) { T(l, 80, ty + i * 122, tpx, 300, P.ink, { max: 912 }); }); });
+  y = ty + (tl.length - 1) * 122 + (tiny ? 28 : big ? 46 : 62);
   o.hl(L, y, 912, at(600, 1200));
   if (!ex.length && !(sp.rings || []).length) {
-    G(at(700), function () { o.ring(540, y + 430, 320, at(900, 2200), 14); T(Math.round(parseFloat(sp.hero) * at(700, 2400)), 540, y + 478, 220, 200, P.ink, { a: 'center', max: 520 }); T(sp.heroL, 540, y + 556, 44, 400, P.dim, { a: 'center' }); });
+    G(at(700), function () { o.ring(540, y + 430, 320, at(900, 2200), 14); T(Math.round(parseFloat(sp.hero) * at(700, 2400)), 540, y + 478, 220, 200, P.ink, { a: 'center', max: 520 }); T(sp.heroL, 540, y + 556, 44, 400, P.dim, { a: 'center', max: 500 }); });
+    /* WHAT THE CARDIO OR THE CLASS WAS: forty minutes of nothing in particular is not what you did */
+    G(at(2300), function () { (sp.kind || []).forEach(function (q, i) { T(q, 540, y + 850 + i * 66, 52, 500, P.ink, { a: 'center', max: 912 }); }); });
+    if (fh) foot(BOT - fh);
     c.globalAlpha = 1; return cv;
   }
-  var hpx = big ? 140 : 180; y += hpx * .98;
-  G(at(700), function () { var hn = parseFloat(String(sp.hero).replace(/,/g, '')), u = o.wide(sp.heroL, 40, 400); T(isFinite(hn) ? Math.round(hn * at(700, 2400)).toLocaleString() : sp.hero, 78, y, hpx, 300, P.ink, { max: 912 - u - 40 }); T(sp.heroL, R, y - 6, 40, 400, P.dim, { a: 'right' }); });
-  var rg = sp.rings || [], r = big ? 68 : 80;
+  var hpx = tiny ? 104 : big ? 140 : 180, up = sp.up || null; y += hpx * .98;
+  G(at(700), function () {
+    var hn = parseFloat(String(sp.hero).replace(/,/g, '')), upx = tiny ? 32 : 38, u = Math.max(o.wide(sp.heroL, upx, 400), up ? o.wide(up[0], upx, 600) : 0);
+    T(isFinite(hn) ? Math.round(hn * at(700, 2400)).toLocaleString() : sp.hero, 78, y, hpx, 300, P.ink, { max: 912 - u - 40 }); T(sp.heroL, R, y - (up ? upx * 1.36 + 2 : 6), upx, 400, P.dim, { a: 'right' });
+    if (up) T(up[0], R, y - 2, upx, 600, up[1] ? hot : P.dim, { a: 'right' });
+  });
+  var rg = sp.rings || [], r = tiny ? 50 : big ? 68 : 80;
   if (rg.length) {
-    y += 62 + r;
-    rg.forEach(function (q, i) { G(at(1500 + i * 180), function () { var cx = rg.length === 1 ? 540 : 166 + i * 748 / (rg.length - 1); o.frac(cx, y, r, q[0], q[1], at(1700 + i * 180, 1400) * q[2], big ? 28 : 32, q[3], big ? 26 : 28); }); });
-    y += r + 50;
-    if (rg.some(function (q) { return q[1] !== ''; })) { y += 44; G(at(2300), function () { T('Rings show this time over last time', 540, y, 26, 400, P.dim, { a: 'center' }); }); }
-    y += 32;
+    y += (tiny ? 34 : big ? 48 : 62) + r;
+    rg.forEach(function (q, i) { G(at(1500 + i * 180), function () { var cx = rg.length === 1 ? 540 : L + r + 2 + i * (912 - 2 * r - 4) / (rg.length - 1); o.frac(cx, y, r, q[0], q[1], at(1700 + i * 180, 1400) * q[2], tiny ? 23 : big ? 28 : 32, q[3], tiny ? 24 : big ? 26 : 28); }); });
+    y += r + (tiny ? 62 : 72);
   } else y += 60;
-  /* EVERY EXERCISE, EVERY SET AND EVERY RECORD IS THERE, never "+ 1 more". Rows are the name with its sets under it, all shrinking together until they fit; when that would make them too small to read, the sets move up beside the name. Two lines are kept for as long as the sets on them can be read. */
-  var avail = BOT - y, tw = o.wide('RECORD', 22, 600) + 44, two = null, sc;
+  /* THE RECORD, and by how much. One is named here; more than one are counted here and marked on their own lines. */
+  if (recs.length) {
+    var rh0 = tiny ? 54 : 70, ry = y, rp = tiny ? 27 : 31; y += rh0 + (tiny ? 18 : 24);
+    G(at(2400), function () {
+      var m = ry + rh0 / 2 + rp * .36, one1 = recs.length === 1, h1 = one1 ? 'New record' : recs.length + ' new records', gn = one1 ? recs[0].g : '', a = o.wide(h1, rp, 700), gw = gn ? o.wide(gn, rp, 700) + 24 : 0;
+      o.fill(L, ry, 912, rh0, 20, P.tone); T(h1, L + 26, m, rp, 700, P.on);
+      if (one1) T(recs[0].n + '  ' + recs[0].t, L + 26 + a + 20, m, rp, 500, P.on, { max: 912 - 52 - a - 20 - gw }); else T('Marked below', R - 26, m, rp, 500, P.on, { a: 'right' });
+      if (gn) T(gn, R - 26, m, rp, 700, P.on, { a: 'right' });
+    });
+  }
+  /* THE MUSCLES, a length each for their sets, one accent getting quieter so the one trained most is the one you see */
+  if (mus.length) {
+    var my = y, mpx = tiny ? 25 : 28, tot0 = mus.reduce(function (a, q) { return a + q[1]; }, 0), wd = 912 - (mus.length - 1) * 7, seg = [], sx = L;
+    mus.forEach(function (q) { var w = wd * q[1] / tot0; seg.push([sx, w]); sx += w + 7; });
+    y += (tiny ? 14 : 18) + mpx + (tiny ? 26 : 34);
+    G(at(2700), function () {
+      var g = at(2800, 1300), bh = tiny ? 14 : 18, sd = [1, .64, .42, .3, .22, .16, .12];
+      seg.forEach(function (q, i) { o.fill(q[0], my, Math.max(4, q[1] * g), bh, bh / 2, lfShMix(P.tone, P.page, sd[i])); });
+      var num = function (q, i) { return q[1] + (i ? '' : q[1] === 1 ? ' set' : ' sets'); }, wide = function (q, i, px) { return o.wide(q[0], px, 600) + px * .3 + o.wide(num(q, i), px, 400); }, by = my + bh + mpx + 8, n = mus.length;
+      /* each name sits under its own length where there is room; otherwise they share the line out evenly, and shrink together until they fit */
+      var xs = mus.map(function (q, i) { return i && i === n - 1 ? R - wide(q, i, mpx) : seg[i][0]; }), ok = xs.every(function (x, i) { return !i || x >= xs[i - 1] + wide(mus[i - 1], i - 1, mpx) + 18; }), px = mpx;
+      if (!ok) { var all = function () { return mus.reduce(function (a, q, i) { return a + wide(q, i, px); }, 0); }; while (all() + (n - 1) * 18 > 912 && px > 15) px -= 1; var gap = (912 - all()) / (n - 1), x1 = L; xs = mus.map(function (q, i) { var x = x1; x1 += wide(q, i, px) + gap; return x; }); }
+      mus.forEach(function (q, i) { two2([q[0], num(q, i)], xs[i], by, px); });
+    });
+  }
+  /* EVERY EXERCISE, EVERY SET AND EVERY RECORD IS THERE, never "+ 1 more". Rows are the name with its sets under it, all shrinking together until they fit; when that would make them too small to read, the sets move up beside the name. Whichever way round has the sets easier to read is the one drawn. */
+  var avail = BOT - fh - y, many = recs.length > 1, two = null, sc, tgw = function (e) { return e.pr && many ? o.wide(e.tag || 'RECORD', 22, 600) + 44 : 0; };
+  ex.forEach(function (e) { e.tw = tgw(e); });
   for (sc = 1.24; sc > .3; sc -= .03) {
-    var rows = ex.map(function (e) { var ln = o.wrap(e.t, 26 * sc, 400, 912 - (e.pr ? tw * sc + 30 : 0)); return { ln: ln, h: (62 + ln.length * 37) * sc }; }), tot = rows.reduce(function (a, q) { return a + q.h; }, 0);
+    var rows = ex.map(function (e) { var ln = o.wrap(e.t, 26 * sc, 400, 912 - (e.tw ? e.tw * sc + 30 : 0)); return { ln: ln, h: (62 + ln.length * 37) * sc }; }), tot = rows.reduce(function (a, q) { return a + q.h; }, 0);
     two = { sc: sc, rows: rows }; if (tot <= avail) break;
   }
-  var rh = avail / ex.length, npx = Math.min(32, rh * .5), one = 99, fit = ex.map(function (e) { var tg = e.pr ? tw * npx / 34 + 16 : 0, nm = Math.max(240, 884 - tg - o.wide(e.t, npx * .74, 400)), nw = Math.min(nm, o.wide(e.n, npx, 500)) + tg, px = Math.min(npx * .84, npx * .84 * (912 - nw - 28) / Math.max(1, o.wide(e.t, npx * .84, 400))); one = Math.min(one, px); return { nw: nw, nm: nm, px: px }; });
-  var tag = function (xr, ym, k) { var w = tw * k, h = 44 * k; o.fill(xr - w, ym - h / 2, w, h, h / 2, P.tone); T('RECORD', xr - w / 2, ym + 8 * k, 22 * k, 600, P.on, { a: 'center' }); };
-  var step = Math.min(400, 3200 / ex.length), yy = y, tall = 26 * two.sc >= Math.min(17, one);
+  var rh = avail / ex.length, npx = Math.min(32, rh * .5), one = 99, fit = ex.map(function (e) { var tg = e.tw ? e.tw * npx / 29 + 16 : 0, nm = Math.max(240, 884 - tg - o.wide(e.t, npx * .74, 400)), nw = Math.min(nm, o.wide(e.n, npx, 500)) + tg, px = Math.min(npx * .84, npx * .84 * (912 - nw - 28) / Math.max(1, o.wide(e.t, npx * .84, 400))); one = Math.min(one, px); return { nw: nw, nm: nm, px: px }; });
+  var tag = function (e, xr, ym, k) { var w = e.tw * k, h = 44 * k; o.fill(xr - w, ym - h / 2, w, h, h / 2, P.tone); T(e.tag || 'RECORD', xr - w / 2, ym + 8 * k, 22 * k, 600, P.on, { a: 'center' }); };
+  var step = Math.min(400, 3000 / ex.length), yy = y, tall = 26 * two.sc >= Math.min(24, one);
   ex.forEach(function (e, i) {
     var y0 = yy, h = tall ? two.rows[i].h : rh; yy += h;
-    G(at(2700 + i * step), function () {
+    G(at(3200 + i * step), function () {
       o.hl(L, y0, 912);
-      if (tall) { var k = two.sc; T(e.n, L, y0 + 44 * k, 33 * k, 500, P.ink, { max: 912 - (e.pr ? tw * k + 30 : 0) }); two.rows[i].ln.forEach(function (l, j) { T(l, L, y0 + (82 + j * 37) * k, 26 * k, 400, P.dim); }); if (e.pr) tag(R, y0 + h / 2, k); }
-      else { var m = y0 + h / 2, k2 = npx / 34; T(e.n, L, m + npx * .36, npx, 500, P.ink, { max: fit[i].nm }); if (e.pr) tag(L + fit[i].nw, m, k2); T(e.t, R, m + fit[i].px * .36, fit[i].px, 400, P.dim, { a: 'right' }); }
+      if (tall) { var k = two.sc; T(e.n, L, y0 + 44 * k, 33 * k, 500, P.ink, { max: 912 - (e.tw ? e.tw * k + 30 : 0) }); two.rows[i].ln.forEach(function (l, j) { T(l, L, y0 + (82 + j * 37) * k, 26 * k, 400, P.dim); }); if (e.tw) tag(e, R, y0 + h / 2, k); }
+      else { var m = y0 + h / 2, k2 = npx / 29; T(e.n, L, m + npx * .36, npx, 500, P.ink, { max: fit[i].nm }); if (e.tw) tag(e, L + fit[i].nw, m, k2); T(e.t, R, m + fit[i].px * .36, fit[i].px, 400, P.dim, { a: 'right' }); }
     });
   });
+  if (fh) foot(yy);
   c.globalAlpha = 1; return cv;
 }
 /* THE WEEK, ONE THING AT A TIME: what you lifted, the muscle you trained most, and every workout with the day and hour you went, and nothing else on it, on request (the rings, the goal and the notes all came off). The title comes in, the weight slides out from underneath it, the two lock together and go up as one, the muscle slides out to the right, and then the workouts open from underneath like the slats of a shutter. Everything sits between 250 and 1670. No canvas filter: an iPhone has none, so the light is gradients. */
@@ -8424,7 +8483,30 @@ function lfCardWorkout(w, prs) {
     var n = exName(e.id, e.n); return { n: n, t: (wu.length ? sp1('Warm-up ') + wu.join(', ') + '    ' : '') + t.join('    ') + (dr.length ? '    ' + sp1('Drop set ') + dr.join('  ') : ''), pr: (prs || []).indexOf(n) >= 0 || (prs || []).indexOf(e.n) >= 0 };
   });
   if (w.cd && !lfNoSets(w)) ex.push({ n: 'Cardio', t: lfCdTxt(w.cd), pr: false });
-  return { day: fmtDay(w.d), rings: rings, ex: ex, title: w.n,
+  /* THE RECORDS, and how much more than the best before them */
+  var recs = [];
+  w.x.forEach(function (e) {
+    var n = exName(e.id, e.n), row = ex.filter(function (q) { return q.n === n && q.pr; })[0]; if (!row || recs.some(function (q) { return q.n === n; })) return;
+    var top = null, before = 0;
+    e.sets.forEach(function (q) { if (q.r > 0 && (!top || q.w > top.w || (q.w === top.w && q.r > top.r))) top = q; }); if (!top || !(top.w > 0)) return;
+    S.wo.forEach(function (q) { if (q !== w && (q.d < w.d || (q.d === w.d && q.s < w.s))) q.x.forEach(function (x) { if (x.id === e.id) x.sets.forEach(function (z) { if (z.r > 0) before = Math.max(before, +z.w || 0); }); }); });
+    var g = before > 0 && top.w > before + 1e-9 ? '+' + fmtW(top.w - before) + ' ' + S.unit : ''; row.tag = 'RECORD' + (g ? ' ' + g : '');
+    recs.push({ n: n, t: fmtW(top.w) + ' ' + S.unit + ' × ' + lfRepTxt(top), g: g });
+  });
+  /* THE MUSCLES, by the sets each was the main one for, the most first; past six the rest are one length */
+  var mc = {}, mus; w.x.forEach(function (e) { var m = lfEffM(exById(e.id)); if (m && e.sets.length) mc[m] = (mc[m] || 0) + e.sets.length; });
+  mus = Object.keys(mc).map(function (m) { return [m, mc[m]]; }).sort(function (p, q) { return q[1] - p[1]; });
+  if (mus.length > 6) mus = mus.slice(0, 5).concat([['Other', mus.slice(5).reduce(function (p, q) { return p + q[1]; }, 0)]]);
+  /* AGAINST LAST TIME, in the finish screen's own words */
+  var up = null, pc = was && woVol(was) > 0 && woVol(w) > 0 ? Math.round((woVol(w) - woVol(was)) / woVol(was) * 100) : null;
+  if (!lfNoSets(w)) { if (lfEzDay(w.d)) up = ['Easier week, as planned', 0]; else if (pc !== null && pc <= LF_DELTA_MAX) up = [(pc >= 0 ? '+' : '') + pc + '% on last time', pc > 0 ? 1 : 0]; else if (!was) up = ['First time', 0]; }
+  /* THE WEEK AS IT STOOD THAT DAY, and the weeks in a row up to it, so a workout shared later says what was true then */
+  var mo = monday(parseYmd(w.d)), k0 = ymd(mo), dd = {}, wk, st = 0, foot; S.wo.forEach(function (q) { if (q.d >= k0 && q.d <= w.d) dd[q.d] = 1; }); wk = Object.keys(dd).length;
+  foot = [S.goal > 0 && wk <= S.goal ? [wk + ' of ' + S.goal, 'workouts this week'] : [String(wk), wk === 1 ? 'workout this week' : 'workouts this week']];
+  if (S.goal > 0) { if (wk >= S.goal || lfFzWk(mo)) st++; for (var pm = addDays(mo, -7), gd = 0; gd < 520 && lfWkOk(pm); pm = addDays(pm, -7), gd++) st++; if (st > 1) foot.push([st + ' weeks', 'in a row']); }
+  var bgs = []; lfBadges().concat(lfMedals()).forEach(function (q) { if (q.d === w.d && bgs.indexOf(q.b.n) < 0) bgs.push(q.b.n); });
+  var kind = lfNoSets(w) ? [w.ac && ACTS_N[w.ac.k] ? ACTS_N[w.ac.k] + (w.cd ? ', ' + w.ac.m + ' min' : '') : '', w.cd ? CARDIO_N[w.cd.k] + (w.ac ? ', ' + w.cd.m + ' min' : '') : ''].filter(function (q) { return q && q !== w.n; }) : [];
+  return { day: fmtDay(w.d) + (w.s > 1e11 ? ', ' + fmtAt(new Date(w.s)) : ''), rings: rings, ex: ex, title: w.n, recs: recs, mus: mus, up: up, foot: foot, badges: bgs, kind: kind,
     hero: lfNoSets(w) ? String(lfOnlyMin(w)) : bw ? String(woReps(w)) : Math.round(toDisp(woVol(w))).toLocaleString(), heroL: lfNoSets(w) ? 'minutes' : bw ? 'reps' : S.unit + ' moved', lines: lines };
 }
 /* A STORY IS THE CARD, MOVING. The preview plays the card's animation and records itself as it plays (MediaRecorder on the very canvas you are watching), so what goes out is what you saw, as a short video. In the iPhone app it goes straight into the Instagram or Facebook story editor, the video already in place as the background; the phone's own share sheet is there for everything else. On the web it is shared as a file, or saved. No still picture is made or offered. */
@@ -8440,7 +8522,8 @@ function lfShSeg(on) {
   $$('button', g).forEach(function (q) { q.addEventListener('click', function () { if (q.dataset.m === lfShMode()) return; LF_SHM = q.dataset.m; try { localStorage.setItem('lift.share.v1', q.dataset.m); } catch (e) {} paint(); on(q.dataset.m); }); });
   paint(); return g;
 }
-function lfShareCardSheet(sp, name) {
+/* host: the video goes into a sheet that is already open (a workout's own, beside the stickers) instead of one of its own; what comes back stops it */
+function lfShareCardSheet(sp, name, host) {
   var mode = lfShMode(), dr = function (q, c) { if (sp.draw) sp.draw(q, c, mode); else if (sp.wk) lfWeekDraw(sp, q, c, mode); else lfFinDraw(sp, q, c, mode); };
   var cv = document.createElement('canvas'), b = el('<div class="lf-card-pv"><div class="lf-card-st" aria-label="The story, as it will be shared"></div></div>');
   var holder = $('.lf-card-st', b); holder.appendChild(cv);
@@ -8517,11 +8600,227 @@ function lfShareCardSheet(sp, name) {
     if (document.fonts && document.fonts.load) Promise.race([Promise.all([document.fonts.load('800 40px Inter'), document.fonts.load('300 40px Inter'), document.fonts.load('500 30px Inter')]), new Promise(function (res) { setTimeout(res, 1000); })]).then(first, first);
     else first();
   } catch (e) { first(); }
-  var sh = lfSheet({ title: 'Share', body: b, foot: foot, onClose: function () { dead = true; cancelAnimationFrame(raf); try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {} if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 4000); } });
+  var stop = function () { dead = true; cancelAnimationFrame(raf); try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {} if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 4000); };
+  var why = function () { if (!blob && !dead && rec) lfToast('Making your video. A few more seconds'); }, mark = function () { window.lfCards = (window.lfCards || 0) + 1; window.lfCardLast = { w: cv.width, h: cv.height, mime: mime, lines: sp.lines || [], ms: DUR + HOLD }; };
+  if (host) { host.body.appendChild(b); foot.forEach(function (q) { host.foot.appendChild(q); }); host.foot.onclick = why; mark(); return stop; }
+  var sh = lfSheet({ title: 'Share', body: b, foot: foot, onClose: stop });
   if (sh.foot) sh.foot.classList.add('is-wrap');
   /* a press on the dim button lands here: say why nothing happened */
-  if (sh.foot) sh.foot.addEventListener('click', function () { if (!blob && !dead && rec) lfToast('Making your video. A few more seconds'); });
-  window.lfCards = (window.lfCards || 0) + 1; window.lfCardLast = { w: cv.width, h: cv.height, mime: mime, lines: sp.lines || [], ms: DUR + HOLD };
+  if (sh.foot) sh.foot.addEventListener('click', why);
+  mark();
+  return sh;
+}
+
+/* ═══════════ STICKERS FOR A STORY ═══════════
+   A finished workout as a small picture with nothing behind it, to put on a
+   story of your own: the name, the minutes, the sets and the day, and the
+   records when there were any. One record says which lift and what weight;
+   more than one says how many. Fourteen looks, chosen out of ninety-seven.
+   Each is drawn on a canvas, because a phone will not make a picture out of
+   a piece of the page, from boxes that know their own size: a box is
+   { w, h, d(c, x, y) }, and rows, columns and cards are boxes of boxes. */
+var LF_TK = ['Chrome', 'Corners', 'Glass', 'Lock screen', 'Notification', 'Alarm', 'Tear-off day', 'Checklist', 'Terminal', 'Toggles', 'Sticky note', 'Receipt', 'Boarding pass', 'Knock-out'];
+/* the faces, and where a line of each sits in its own height */
+var LF_TKF = { i: ['Inter', .864], m: ['LfMono', .875], h: ['LfHand', .83], w: ['LfWide', .776], c: ['LfCond', .9], s: ['LfSlant', .864] }, lfTkM = null, lfTkK = 1;
+function lfTkFont(c, o, s) { c.font = (o.w || 500) + ' ' + s + 'px ' + LF_TKF[o.f || 'i'][0] + ', -apple-system, sans-serif'; }
+function lfTkWide(t, o, s) { if (!lfTkM) lfTkM = document.createElement('canvas').getContext('2d'); lfTkFont(lfTkM, o, s); return lfTkM.measureText(t).width + (o.ls || 0) * s * Math.max(0, Array.from(t).length - 1); }
+/* tight tracking one letter at a time, because an iPhone's canvas has no letter spacing; the kerning is kept by measuring each letter in its place */
+function lfTkRun(c, t, x, y, o, s) {
+  lfTkFont(c, o, s); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  if (!o.ls) { c.fillText(t, x, y); return; }
+  var a = Array.from(t), p = ''; a.forEach(function (ch, i) { p += ch; c.fillText(ch, x + c.measureText(p).width - c.measureText(ch).width + i * o.ls * s, y); });
+}
+function lfTkShade(c, q) { c.shadowColor = q ? q[2] : 'rgba(0,0,0,0)'; c.shadowOffsetX = 0; c.shadowOffsetY = q ? q[0] * lfTkK : 0; c.shadowBlur = q ? q[1] * lfTkK : 0; }
+function lfTkRr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+/* WORDS. Too long for its space, a line gets smaller; much too long, it goes on to a second line instead, because at half the size nobody can read it */
+function lfTkT(t, o) {
+  t = String(t); var s = o.s, m = o.max || 0, w = lfTkWide(t, o, s), L = [t], lh = o.lh || 1, n;
+  if (m && w > m) {
+    /* a workout's name far too long for one line goes on to two, split where the two come out nearest the same */
+    var ws = t.split(' ');
+    if (o.two && w > m * (s > 60 ? 1.9 : 1.42) && ws.length > 1) {
+      s *= s > 60 ? .64 : .86; lh = Math.max(1.04, Math.min(lh, 1.18)); var best = Infinity;
+      for (n = 1; n < ws.length; n++) { var hv = [ws.slice(0, n).join(' '), ws.slice(n).join(' ')], bw = Math.max(lfTkWide(hv[0], o, s), lfTkWide(hv[1], o, s)); if (bw < best) { best = bw; L = hv; } }
+    } else if (o.wrap && w > m * 1.42 && t.indexOf(' ') > 0) {
+      s *= .86; lh = 1.18; var fill = function (mx) { var r = [], q = ''; t.split(' ').forEach(function (k) { var z = q ? q + ' ' + k : k; if (q && lfTkWide(z, o, s) > mx) { r.push(q); q = k; } else q = z; }); r.push(q); return r; };
+      L = fill(m); n = L.length; for (var g = m; g > m * .5; g -= 8) { var z = fill(g); if (z.length > n) break; L = z; }
+    }
+    w = Math.max.apply(null, L.map(function (q) { return lfTkWide(q, o, s); }));
+    if (w > m) { s = Math.max(o.s * .4, s * m / w * .995); if (lfTkWide(L[0], o, s) > m && L.length === 1 && !o.wrap) { while (t.length > 1 && lfTkWide(t + '\u2026', o, s) > m) t = t.slice(0, -1).replace(/\s+$/, ''); L = [t + '\u2026']; } w = Math.max.apply(null, L.map(function (q) { return lfTkWide(q, o, s); })); }
+  }
+  var H = s * lh, b = LF_TKF[o.f || 'i'][1];
+  return { w: w, h: H * L.length, s: s, d: function (c, x, y) {
+    L.forEach(function (q, i) {
+      var qw = lfTkWide(q, o, s), qx = x + (o.a === 'c' ? (w - qw) / 2 : o.a === 'r' ? w - qw : 0), by = y + H * i + H / 2 + (b - .5) * s;
+      if (o.under) { c.fillStyle = o.under[1]; lfTkShade(c, o.under[2]); lfTkRun(c, q, qx, by + o.under[0], o, s); }
+      c.fillStyle = typeof o.c === 'function' ? o.c(c, y, H) : o.c || '#ffffff';
+      /* the shadow first and the letters over it, or each letter's shadow lands on the one before */
+      if (o.sh) { lfTkShade(c, o.sh); lfTkRun(c, q, qx, by, o, s); }
+      lfTkShade(c); lfTkRun(c, q, qx, by, o, s);
+      if (o.u) c.fillRect(qx, by + 9, qw, 4);
+    });
+  } };
+}
+function lfTkRow(a, o) {
+  o = o || {}; a = a.filter(Boolean); var g = o.gap || 0, w = a.reduce(function (s, q) { return s + q.w; }, 0) + g * (a.length - 1), h = Math.max.apply(null, a.map(function (q) { return q.h; }));
+  var W = o.w || w, sp = o.w && a.length > 1 ? (W - w) / (a.length - 1) : 0;
+  return { w: W, h: h, d: function (c, x, y) { a.forEach(function (q) { q.d(c, x, y + (o.foot ? h - q.h : (h - q.h) / 2)); x += q.w + g + sp; }); } };
+}
+/* a number in the list is a gap */
+function lfTkCol(a, al) {
+  a = a.filter(function (q) { return q || q === 0; }); var w = Math.max.apply(null, a.map(function (q) { return q.w || 0; })), h = a.reduce(function (s, q) { return s + (typeof q === 'number' ? q : q.h); }, 0);
+  return { w: w, h: h, d: function (c, x, y) { a.forEach(function (q) { if (typeof q === 'number') { y += q; return; } q.d(c, x + (al === 'c' ? (w - q.w) / 2 : 0), y); y += q.h; }); } };
+}
+/* a card: p top, right, bottom, left; bg a colour or a way to make one; its shadow falls outside it only, so a see-through one is not dark inside */
+function lfTkBox(q, o) {
+  var p = o.p || [0, 0, 0, 0], w = o.w || q.w + p[1] + p[3], h = Math.max(o.h || 0, q.h + p[0] + p[2]), path = o.path || function (c, x, y) { lfTkRr(c, x, y, w, h, o.r || 0); };
+  return { w: w, h: h, d: function (c, x, y) {
+    if (o.sh) { c.save(); c.beginPath(); c.rect(x - 300, y - 300, w + 600, h + 600); var pp = new Path2D(); pp.rect(x - 300, y - 300, w + 600, h + 600); pp.addPath(lfTkP(path, x, y, w, h)); c.clip(pp, 'evenodd'); lfTkShade(c, o.sh); c.fillStyle = '#000000'; c.fill(lfTkP(path, x, y, w, h)); c.restore(); }
+    c.save();
+    if (o.bg) { c.fillStyle = typeof o.bg === 'function' ? o.bg(c, x, y, w, h) : o.bg; path(c, x, y, w, h); c.fill(); }
+    if (o.line) { c.strokeStyle = o.line[1]; c.lineWidth = o.line[0]; lfTkRr(c, x + o.line[0] / 2, y + o.line[0] / 2, w - o.line[0], h - o.line[0], (o.r || 0) - o.line[0] / 2); c.stroke(); }
+    if (o.clip) { path(c, x, y, w, h); c.clip(); }
+    if (o.rule) { c.strokeStyle = o.rule[1]; c.lineWidth = o.rule[0]; if (o.rule[2]) c.setLineDash([10, 7]); c.beginPath(); c.moveTo(x + (o.rule[3] || 0), y); c.lineTo(x + w - (o.rule[3] || 0), y); c.stroke(); c.setLineDash([]); }
+    q.d(c, x + (o.a === 'c' ? p[3] + (w - p[1] - p[3] - q.w) / 2 : p[3]), y + p[0] + (o.v ? (h - p[0] - p[2] - q.h) / 2 : 0)); c.restore();
+  } };
+}
+/* the same outline as a Path2D, for cutting a hole in a shadow */
+function lfTkP(path, x, y, w, h) { var p = new Path2D(); p.save = p.restore = function () {}; p.beginPath = function () {}; path(p, x, y, w, h); return p; }
+function lfTkSvg(w, h, d, o) { return { w: w, h: h, d: function (c, x, y) { c.save(); c.translate(x, y); if (o.k) c.scale(o.k, o.k); var p = new Path2D(d); lfTkShade(c, o.sh); if (o.f) { c.fillStyle = o.f; c.fill(p); } if (o.s) { c.strokeStyle = o.s; c.lineWidth = o.lw; c.lineCap = c.lineJoin = 'round'; c.stroke(p); } c.restore(); } }; }
+/* the app's own bar, cut out of its icon */
+var LF_TKB = null;
+function lfTkMark(h, col) {
+  var t = lfIconTint(col, 192); if (!t) return { w: h * 1.86, h: h, d: function () {} };
+  if (!LF_TKB) try { var d = t.getContext('2d').getImageData(0, 0, 192, 192).data, a = 192, b = 192, e = 0, f = 0; for (var i = 0; i < 36864; i++) if (d[i * 4 + 3] > 60) { var x = i % 192, y = i / 192 | 0; a = Math.min(a, x); e = Math.max(e, x); b = Math.min(b, y); f = Math.max(f, y); } LF_TKB = [a, b, e - a + 1, f - b + 1]; } catch (er) { LF_TKB = [24, 60, 144, 72]; }
+  var q = LF_TKB, w = h * q[2] / q[3]; return { w: w, h: h, d: function (c, x, y) { c.drawImage(t, q[0], q[1], q[2], q[3], x, y, w, h); } };
+}
+function lfTkGrad(st) { return function (c, y, h) { var g = c.createLinearGradient(0, y, 0, y + h); st.forEach(function (q) { g.addColorStop(q[0], q[1]); }); return g; }; }
+/* WHAT A STICKER SAYS, read off the same card the video is made from */
+function lfTkData(w, card) {
+  var t = parseYmd(w.d), min = lfNoSets(w) ? lfOnlyMin(w) : w.s > 1e11 && w.e > w.s ? Math.max(1, Math.round((w.e - w.s) / 60000)) : 0;
+  return { n: w.n, m: min, s: lfNoSets(w) ? 0 : woSets(w), wd: DOW[(t.getDay() + 6) % 7], dd: t.getDate(), mon: MON[t.getMonth()].slice(0, 3), pr: card.recs.map(function (q) { return [q.n, q.t.split(' × ')[0]]; }) };
+}
+/* a workout with no minutes on it (typed in afterwards) has nothing for the two that are a clock */
+function lfTkNames(d) { return LF_TK.filter(function (n) { return d.m > 0 || (n !== 'Lock screen' && n !== 'Alarm'); }); }
+function lfTk(name, d, P) {
+  var T = d.m > 0 ? d.m + ' min' : '', ST = d.s > 0 ? d.s + (d.s === 1 ? ' set' : ' sets') : '', D = d.wd + ' ' + d.dd + ' ' + d.mon, N = d.n, U = N.toUpperCase(), p = d.pr, has = p.length > 0, one = p.length === 1;
+  var PR = one ? p[0][0] + ' ' + p[0][1] : p.length + ' new PRs', lab = one ? 'PR' : 'PRs', val = one ? PR : String(p.length), all = [T, ST, D].filter(Boolean), A = P.tone, sh = [3, 14, 'rgba(0,0,0,.6)'], bx = [14, 30, 'rgba(0,0,0,.5)'];
+  var hot = A, n = 0, lb = lfLum(lfRgb('#1b1b1f')); while ((lfLum(lfRgb(hot)) + .05) / (lb + .05) < 5 && n++ < 30) hot = lfShMix(hot, '#ffffff', .92);
+  var tx = function (t, s, w, o) { o = o || {}; o.s = s; o.w = w; return lfTkT(t, o); }, row = function (s, w, gap, o) { return lfTkRow(all.map(function (q) { var z = {}; for (var k in o) z[k] = o[k]; return tx(q, s, w, z); }), { gap: gap }); };
+  var pr = function (lead, s, w, max, o) { o = o || {}; o.max = max; o.wrap = one; return tx((one ? lead : '') + PR, s, w, o); }, wash = 'rgba(255,255,255,.22)';
+  if (name === 'Chrome') {
+    var ct = tx(U, 160, 400, { f: 's', ls: -.05, max: 604, two: 1, a: 'c', c: lfTkGrad([[.06, '#f8fbff'], [.3, '#a9bcd6'], [.49, '#2d3a52'], [.53, '#ffffff'], [.66, '#c7d2e4'], [.88, '#66748d'], [1, '#eef3fb']]), under: [2, '#1b2333', [8, 14, 'rgba(0,0,0,.67)']] }), z = ct.s / 160, sk = Math.max(.6, z);
+    var star = lfTkSvg(74 * sk, 74 * sk, 'M37 0Q39 35 74 37Q39 39 37 74Q35 39 0 37Q35 35 37 0Z', { f: '#ffffff', k: sk, sh: [0, 14, '#bfe0ff'] });
+    var top = { w: ct.w + 60, h: ct.h, d: function (c, x, y) { ct.d(c, x + 30, y); star.d(c, x + 30 + ct.w - 5 + (1 - z) * 26 - star.w / 2, y + 11 * z - (1 - z) * 10 - star.h / 2); } };
+    return lfTkCol([26, top, 20, row(27, 400, 34, { f: 'w', c: '#e6edf9', sh: sh })].concat(has ? [26, lfTkBox(pr('PR ', 33, 800, 520, { ls: -.02, c: '#18202f', a: 'c' }), { p: [15, 28, 15, 28], r: 40, sh: [8, 16, 'rgba(0,0,0,.45)'], bg: function (c, x, y, w, h) { return lfTkGrad([[0, '#ffffff'], [.55, '#b9c6da'], [1, '#eef3fb']])(c, y, h); } })] : []), 'c');
+  }
+  if (name === 'Corners') {
+    var H = has ? 420 : 380, F = { sh: sh }, mid = lfTkCol([tx(N, 118, 800, { ls: -.05, max: 480, two: 1, a: 'c', sh: sh })].concat(has ? [16, pr('PR: ', 37, 700, 480, { ls: -.02, c: hot, a: 'c', sh: sh })] : []), 'c');
+    H = Math.max(H, mid.h + 196);
+    return { w: 560, h: H, d: function (c, x, y) {
+      lfTkSvg(560, H, 'M6 76V6H76M484 6H554V76M554 ' + (H - 76) + 'V' + (H - 6) + 'H484M76 ' + (H - 6) + 'H6V' + (H - 76), { s: '#ffffff', lw: 7, sh: [2, 8, 'rgba(0,0,0,.4)'] }).d(c, x, y); mid.d(c, x + (560 - mid.w) / 2, y + (H - mid.h) / 2);
+      tx(D, 34, 600, F).d(c, x + 36, y + 36); if (T) tx(T, 34, 600, { sh: sh }).d(c, x + 36, y + H - 70); if (ST) { var q = tx(ST, 34, 600, { sh: sh }); q.d(c, x + 524 - q.w, y + H - 70); }
+    } };
+  }
+  if (name === 'Glass') {
+    var gi = [tx(N, 96, 700, { ls: -.05, max: 520, two: 1 }), 24, row(33, 500, 30)], gw;
+    if (has) { var chip = one ? lfTkBox(tx('PR', 35, 800, { ls: -.02, c: '#222222' }), { p: [5, 14, 5, 14], r: 9, bg: '#ffffff' }) : null, gp = tx(PR, 35, 700, { ls: -.02, lh: 1.1, max: 370, wrap: one }), gr = lfTkRow([chip, gp], { gap: 15 }); gw = Math.max(gi[0].w, gi[2].w, gr.w); gi.push(26, lfTkBox(gr, { w: gw, p: [24, 0, 0, 0], rule: [2, 'rgba(255,255,255,.33)'] })); }
+    return lfTkBox(lfTkCol(gi), { p: [36, 44, 38, 44], r: 44, line: [2, 'rgba(255,255,255,.44)'], sh: [18, 40, 'rgba(0,0,0,.4)'], bg: function (c, x, y, w, h) { var g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, 'rgba(255,255,255,.32)'); g.addColorStop(1, 'rgba(255,255,255,.11)'); return g; } });
+  }
+  if (name === 'Lock screen') {
+    var lk = lfTkRow([tx(String(d.m), 200, 600, { ls: -.06, lh: 1.05, sh: sh }), lfTkCol([tx('min', 88, 600, { ls: -.03, sh: sh }), 32])], { gap: 12, foot: 1 });
+    return lfTkCol([tx(D, 41, 600, { sh: sh }), lk, 6, tx(N + (ST ? ', ' + ST : ''), 41, 600, { max: 560, two: 1, a: 'c', sh: sh })].concat(has ? [26, lfTkBox(pr('PR: ', 35, 700, 480, { ls: -.02, a: 'c' }), { p: [20, 32, 20, 32], r: 44, bg: wash })] : []), 'c');
+  }
+  if (name === 'Notification') {
+    var bar = lfTkMark(33.6, P.on), ic = lfTkBox(bar, { w: 84, h: 84, r: 20, bg: A, a: 'c', v: 1 });
+    var nd = tx(D, 25, 500, { c: 'rgba(255,255,255,.6)' });
+    return lfTkBox(lfTkRow([ic, lfTkCol([lfTkRow([tx(N, 31, 700, { lh: 1.3, two: 1, max: 432 - nd.w - 14 }), nd], { w: 432 }), tx(ST && T ? ST + ' done in ' + T : (ST || T) + ' done', 31, 500, { lh: 1.3 })].concat(has ? [pr('New PR: ', 31, 700, 430, { lh: 1.3, c: hot })] : []))], { gap: 22 }), { p: [24, 26, 24, 26], r: 34, bg: '#1b1b1f', sh: bx });
+  }
+  if (name === 'Alarm') {
+    var pill = function (t, bg, col) { return lfTkBox(tx(t, 33, 700, { c: col }), { p: [26, 38, 26, 38], r: 60, bg: bg }); }, pls = lfTkRow([ST ? pill(ST, '#ff9f0a', '#111111') : null, pill(D, wash, '#ffffff')], { gap: 16 }), big = tx(d.m + ':00', 190, 200, { ls: -.05, sh: sh });
+    return lfTkCol([big, tx(N, 38, 500, { lh: 1.4, max: 560, two: 1, a: 'c', sh: sh }), 22, pls].concat(has ? [16, lfTkBox(pr('PR: ', 33, 700, 420, { ls: -.01, a: 'c' }), { w: Math.max(pls.w, big.w), a: 'c', p: [25, 30, 25, 30], r: 60, bg: wash })] : []), 'c');
+  }
+  if (name === 'Tear-off day') return lfTkBox(lfTkCol([lfTkBox(tx(d.wd + ', ' + d.mon, 38, 700), { w: 360, a: 'c', p: [22, 0, 22, 0], bg: '#ff453a' }), tx(String(d.dd), 190, 800, { lh: 1.05, ls: -.07, c: '#111111' }), tx(N, 44, 700, { ls: -.03, max: 310, two: 1, a: 'c', c: '#111111' }), 14, tx([T, ST].filter(Boolean).join(', '), 30, 500, { c: '#666666' }), has ? 24 : 30].concat(has ? [lfTkBox(pr('PR: ', 30, 700, 320, { ls: -.02, a: 'c' }), { w: 360, a: 'c', p: [22, 16, 22, 16], bg: '#111111' })] : []), 'c'), { r: 34, bg: '#ffffff', clip: 1, sh: bx });
+  if (name === 'Checklist') return lfTkBox(lfTkCol([tx(N, 56, 800, { ls: -.05, max: 412, two: 1, c: '#111111' })].concat(all.map(function (t) { return [t]; }).concat(has ? [[(one ? 'PR: ' : '') + PR, 1]] : []).map(function (q, i) {
+    var dot = lfTkBox(q[1] ? lfTkSvg(28, 28, 'M14 2l3.6 7.8 8.4 1-6.2 5.8 1.6 8.4L14 20.8 6.6 25l1.6-8.4L2 10.8l8.4-1z', { f: '#ffffff' }) : lfTkSvg(28, 28, 'M5 15l7 7L24 7', { s: '#ffffff', lw: 4 }), { w: 44, h: 44, r: 22, bg: q[1] ? '#ff9f0a' : '#30b957', p: [8, 8, 8, 8] });
+    return lfTkBox(lfTkRow([dot, tx(q[0], 37, q[1] ? 700 : 500, { max: 346, wrap: q[1] && one, c: '#111111' })], { gap: 20 }), { w: 412, p: [21, 0, 21, 0], rule: i ? [2, 'rgba(0,0,0,.07)'] : null });
+  }))), { w: 480, p: [32, 34, 18, 34], r: 34, bg: '#ffffff', sh: bx });
+  if (name === 'Terminal') {
+    var ln = function (a, b, col, ca) { return lfTkRow([lfTkBox(tx(a, 33, 500, { f: 'm', lh: 1.55, c: ca || '#c9d1d9' }), { w: 99 }), tx(b, 33, 500, { f: 'm', lh: 1.55, c: col, max: 400, wrap: a === 'pr' })]); }, dots = lfTkRow(['#ff5f57', '#febc2e', '#28c840'].map(function (q) { return lfTkBox({ w: 19, h: 19, d: function () {} }, { r: 10, bg: q }); }), { gap: 12 });
+    return lfTkBox(lfTkCol([lfTkBox(dots, { w: 560, p: [17, 20, 17, 20], bg: '#21262d' }), lfTkBox(lfTkCol([lfTkRow([lfTkBox(tx('$', 33, 500, { f: 'm', lh: 1.55, c: '#7ee787' }), { w: 40 }), tx(N, 33, 500, { f: 'm', lh: 1.55, c: '#c9d1d9', max: 450, two: 1 })]), T ? ln('time', T, '#79c0ff') : null, ST ? ln('sets', String(d.s), '#79c0ff') : null, ln('day', D, '#79c0ff'), has ? ln(one ? 'pr' : 'prs', val, '#ffd479', '#ffd479') : null]), { w: 560, p: [26, 30, 32, 30] })]), { r: 20, bg: '#0d1117', clip: 1, sh: bx });
+  }
+  if (name === 'Toggles') return lfTkBox(lfTkCol([[N, 0]].concat(all.map(function (t) { return [t, 1]; }), has ? [[(one ? 'PR: ' : '') + PR, 2]] : []).map(function (q, i) {
+    var sw = lfTkBox({ w: 47, h: 47, d: function (c, x, y) { lfTkRr(c, x, y, 47, 47, 24); c.fillStyle = '#ffffff'; c.fill(); } }, { w: 92, h: 55, p: [4, 4, 4, 41], r: 28, bg: q[1] === 2 ? A : '#34c759' });
+    return lfTkBox(lfTkRow([tx(q[0], 37, q[1] === 1 ? 500 : 800, { max: 318, wrap: q[1] === 2 && one, two: !q[1] }), sw], { w: 436 }), { w: 436, p: [23, 0, 23, 0], rule: i ? [2, 'rgba(255,255,255,.09)'] : null });
+  })), { w: 500, p: [14, 32, 14, 32], r: 34, bg: '#1b1b1f', sh: bx });
+  if (name === 'Sticky note') {
+    var hd = function (t, o) { o = o || {}; o.f = 'h'; o.lh = 1.14; o.c = o.c || '#2b2410'; return tx(t, o.s2 || 68, 700, o); };
+    var note = lfTkBox(lfTkCol([hd(N, { max: 344, two: 1, u: 1 })].concat(all.map(function (q) { return hd(q); }), has ? [6, one ? pr('PR! ', 52, 700, 344, { f: 'h', lh: 1.14, c: '#c22a1c' }) : hd(PR + '!', { s2: 52, max: 344, c: '#c22a1c' }), 8] : [])), { w: 420, h: 400, p: [34, 38, 34, 38], sh: [18, 22, 'rgba(0,0,0,.5)'], bg: function (c, x, y, w, h) { return lfTkGrad([[0, '#ffe97a'], [1, '#ffd94a']])(c, y, h); }, path: function (c, x, y, w, h) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h - 14); c.quadraticCurveTo(x + w - 4, y + h, x + w - 60, y + h); c.lineTo(x, y + h); c.closePath(); } });
+    return { w: note.w + 26, h: note.h + 24, d: function (c, x, y) { c.save(); c.translate(x + note.w / 2 + 13, y + note.h / 2 + 12); c.rotate(-.05236); note.d(c, -note.w / 2, -note.h / 2); c.restore(); } };
+  }
+  if (name === 'Receipt') {
+    var rl = [[T ? 'Time' : '', T], [ST ? 'Sets' : '', String(d.s)], ['Day', D], [has ? lab : '', val]].filter(function (q) { return q[0]; }).map(function (q) { return lfTkBox(lfTkRow([tx(q[0], 32, 500, { f: 'm', lh: 1.75, c: '#1a1a1a' }), tx(q[1], 32, 700, { f: 'm', lh: 1.75, c: '#1a1a1a', a: 'r', max: 290, wrap: q[0] === 'PR' })], { w: 368 }), { w: 368, p: [3, 0, 3, 0], rule: [3, 'rgba(153,153,153,.33)', 1] }); });
+    var code = { w: 368, h: 70, d: function (c, x, y) { c.fillStyle = '#1a1a1a'; for (var k = 0, i = 0; k < 362; i++) { var q = [2, 5, 2, 3, 6, 2, 4, 2, 3, 7, 2, 2][(i * 5 + 5 * (i % 4) + (i >> 2)) % 12]; if (i % 2 === 0) c.fillRect(x + k, y, Math.min(q, 368 - k), 70); k += q; } } };
+    return lfTkBox(lfTkCol([tx(U, 54, 700, { f: 'm', lh: 1.1, max: 366, two: 1, a: 'c', c: '#1a1a1a' }), 18].concat(rl, [22, code]), 'c'), { w: 440, p: [44, 36, 40, 36], bg: '#fbfaf5', path: function (c, x, y, w, h) { var i; c.beginPath(); for (i = 0; i < 29; i++) c[i ? 'lineTo' : 'moveTo'](x + i / 28 * w, y + (i % 2 ? 14 : 0)); for (i = 0; i < 29; i++) c.lineTo(x + w - i / 28 * w, y + h - (i % 2 ? 14 : 0)); c.closePath(); } });
+  }
+  if (name === 'Boarding pass') {
+    var cells = [[T ? 'Time' : '', T, 170], [ST ? 'Sets' : '', String(d.s), 90], [has ? (one ? 'PR, ' + p[0][0] : lab) : '', one ? p[0][1] : val, 200]].filter(function (q) { return q[0]; }).map(function (q) { return lfTkCol([tx(q[0], 28, 500, { lh: 1.2, c: '#666666', max: q[2], wrap: /^PR,/.test(q[0]) }), tx(q[1], 50, 800, { lh: 1.1, ls: -.04, c: '#111111', max: 220 })]); });
+    return lfTkBox(lfTkCol([lfTkBox(lfTkRow([tx(D, 32, 700, { c: P.on }), lfTkMark(32, P.on)], { w: 536 }), { w: 600, p: [20, 32, 20, 32], bg: A }), 30, lfTkBox(tx(N, 100, 800, { ls: -.06, max: 536, two: 1, c: '#111111' }), { w: 600, p: [0, 32, 0, 32] }), 26, lfTkBox(lfTkRow(cells, { gap: 44, foot: 1 }), { w: 600, p: [24, 32, 34, 32], rule: [4, 'rgba(0,0,0,.13)', 1, 32] })]), { r: 34, bg: '#ffffff', clip: 1, sh: bx });
+  }
+  var ko = tx('K.O.', 240, 400, { f: 's', lh: .95, ls: -.05, c: lfTkGrad([[0, '#fff36b'], [.55, '#ff8a1f'], [1, '#e01e1e']]), under: [6, '#4a0505'] }), kp = has ? lfTkBox(pr('PR ', 36, 400, 480, { f: 's', ls: -.02, a: 'c', c: '#3a0a05' }), { p: [15, 26, 15, 26], bg: '#ffe14d' }) : null;
+  return lfTkCol([ko, 4, tx(U, 74, 400, { f: 's', ls: -.03, max: 560, two: 1, a: 'c', sh: sh }), 18, row(38, 800, 30, { f: 'c', sh: sh })].concat(kp ? [22, { w: kp.w + 16, h: kp.h, d: function (c, x, y) { c.save(); c.translate(x + 8 + kp.w / 2, y + kp.h / 2); c.transform(1, 0, -.1763, 1, 0, 0); kp.d(c, -kp.w / 2, -kp.h / 2); c.restore(); } }] : []), 'c');
+}
+/* one sticker on a see-through canvas, k times its own size, with room round it for its shadow */
+function lfTkDraw(name, d, P, k, cv, room) {
+  var q = lfTk(name, d, P), m = room === undefined ? 46 : room; cv = cv || document.createElement('canvas'); cv.width = Math.ceil((q.w + m * 2) * k); cv.height = Math.ceil((q.h + m * 2) * k);
+  var c = cv.getContext('2d'); lfTkK = k; c.clearRect(0, 0, cv.width, cv.height); c.setTransform(k, 0, 0, k, 0, 0); q.d(c, m, m); c.setTransform(1, 0, 0, 1, 0, 0); return cv;
+}
+/* the faces come with the app and are only fetched the first time this opens; a canvas asked for one it has not got draws another */
+function lfTkFonts() {
+  var a = ['400 40px LfSlant', '400 40px LfWide', '700 40px LfHand', '500 40px LfMono', '700 40px LfMono', '800 40px LfCond', '800 40px Inter', '200 40px Inter'].map(function (f) { try { return document.fonts.load(f); } catch (e) { return null; } });
+  if (!lfIcon()) a.push(new Promise(function (r) { LF_ICON.addEventListener('load', r); LF_ICON.addEventListener('error', r); }));
+  return Promise.race([Promise.all(a), new Promise(function (r) { setTimeout(r, 2500); })]).catch(function () {});
+}
+/* SHARING A WORKOUT: the stickers and the video, one tab each. The sheet stays and what is in it changes, and going to the video is what starts it recording. */
+function lfShareSheet(w, prs) {
+  var card = lfCardWorkout(w, prs), d = lfTkData(w, card), P = lfShPal('dark'), list = lfTkNames(d), pick = '', vid = null, dead = false, ready = false;
+  try { pick = localStorage.getItem('lift.sticker.v1') || ''; } catch (e) {} if (list.indexOf(pick) < 0) pick = 'Glass';
+  var head = el('<div class="lf-tk-hd"><div class="lf-seg" role="group" aria-label="What to share"><button type="button" id="lfShStk">Stickers</button><button type="button" id="lfShVid">Video</button></div><button type="button" class="lf-x" aria-label="Close">' + IC.x + '</button></div>');
+  var body = el('<div></div>'), pane = el('<div class="lf-tk"><div class="lf-tk-pv" id="lfTkPv" role="img"><canvas></canvas></div><div class="lf-tk-g" role="group" aria-label="Stickers"></div></div>'), pv = $('.lf-tk-pv', pane), g = $('.lf-tk-g', pane);
+  var cp = el('<button type="button" class="lf-btn" id="lfTkCopy">Copy</button>'), add = el('<button type="button" class="lf-btn is-log lf-tk-add" id="lfTkAdd">Add to story</button>');
+  var said = [d.n, d.m > 0 ? d.m + ' minutes' : '', d.s > 0 ? d.s + ' sets' : '', d.wd + ' ' + d.dd + ' ' + d.mon, d.pr.length === 1 ? 'PR, ' + d.pr[0].join(' ') : d.pr.length ? d.pr.length + ' new PRs' : ''].filter(Boolean).join(', ');
+  /* as large as fits, at the screen's own sharpness */
+  var fit = function (n, box, cv, mw, mh, room) { var q = lfTk(n, d, P), z = Math.min((mw - 4) / (q.w + room * 2), (mh - 4) / (q.h + room * 2), 1), r = Math.min(3, window.devicePixelRatio || 1); lfTkDraw(n, d, P, z * r, cv, room); cv.style.width = cv.width / r + 'px'; cv.style.height = cv.height / r + 'px'; };
+  var show = function () { fit(pick, pv, $('canvas', pv), pv.clientWidth || 320, pv.clientHeight || 280, 24); pv.setAttribute('aria-label', pick + ' sticker: ' + said); $$('button', g).forEach(function (q) { q.setAttribute('aria-pressed', String(q.dataset.n === pick)); }); };
+  list.forEach(function (n) { var q = el('<button type="button"><canvas aria-hidden="true"></canvas></button>'); q.dataset.n = n; q.setAttribute('aria-label', n); q.addEventListener('click', function () { pick = n; try { localStorage.setItem('lift.sticker.v1', n); } catch (e) {} show(); }); g.appendChild(q); });
+  var paint = function () { if (dead || vid) return; $$('button', g).forEach(function (q) { fit(q.dataset.n, q, $('canvas', q), q.clientWidth || 62, 74, 4); }); show(); };
+  var name = 'lift-' + w.d, png = function () { return new Promise(function (res, rej) { lfTkDraw(pick, d, P, 2).toBlob(function (b) { if (b) res(b); else rej(new Error('no picture')); }, 'image/png'); }); };
+  var b64 = function (b) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.readAsDataURL(b); }); };
+  /* the app hands the picture over itself; a browser copies or shares it as a file */
+  var nat = function (kind) { if (!(LF_WGT && LF_WGT.shareSticker)) return Promise.resolve(null); return png().then(b64).then(function (q) { return LF_WGT.shareSticker({ kind: kind, data: q, appId: LF_FB_APP_ID }); }).catch(function () { return null; }); };
+  var busy = false, press = function (fn) { return function () { if (busy || !ready) return; busy = true; fn().catch(function () { lfToast('That did not work. Try again'); }).then(function () { busy = false; }); }; };
+  cp.addEventListener('click', press(function () {
+    return nat('copy').then(function (r) {
+      if (r && r.ok) return true;
+      return navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]);
+    }).then(function () { lfToast('Copied. Paste it on your story'); });
+  }));
+  add.addEventListener('click', press(function () {
+    return nat('instagram').then(function (r) {
+      if (r) return null;
+      return png().then(function (b) { var f = new File([b], name + '.png', { type: 'image/png' }); return navigator.share({ files: [f] }).catch(function (e) { if (!e || e.name !== 'AbortError') throw e; }); });
+    });
+  }));
+  var tab = function (v) {
+    $('#lfShStk', head).setAttribute('aria-pressed', String(!v)); $('#lfShVid', head).setAttribute('aria-pressed', String(v));
+    if (vid) { vid(); vid = null; } body.textContent = ''; sh.foot.textContent = ''; sh.foot.onclick = null; sh.body.scrollTop = 0;
+    if (v) { vid = lfShareCardSheet(card, name, { body: body, foot: sh.foot }); return; }
+    body.appendChild(pane); sh.foot.appendChild(cp); sh.foot.appendChild(add); if (ready) paint();
+  };
+  var sh = lfSheet({ title: 'Share', head: head, body: body, foot: [], onClose: function () { dead = true; if (vid) vid(); } });
+  $('.lf-x', head).addEventListener('click', function () { sh.close(); });
+  $('#lfShStk', head).addEventListener('click', function () { if (vid) tab(false); }); $('#lfShVid', head).addEventListener('click', function () { if (!vid) tab(true); });
+  tab(false); lfTkFonts().then(function () { ready = true; paint(); });
   return sh;
 }
 

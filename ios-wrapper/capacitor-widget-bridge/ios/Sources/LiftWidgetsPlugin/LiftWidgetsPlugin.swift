@@ -46,6 +46,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "watchAct", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareStory", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shareSticker", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise)
     ]
 
@@ -153,6 +154,40 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
             }
             // the other app is not there (or this is the share sheet): the phone's own sheet, with the video as a file
             let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("lift-story." + ext)
+            try? data.write(to: tmp)
+            guard let vc = self.bridge?.viewController else { call.resolve(["ok": false]); return }
+            let sheet = UIActivityViewController(activityItems: [tmp], applicationActivities: nil)
+            if let pop = sheet.popoverPresentationController { pop.sourceView = vc.view; pop.sourceRect = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.maxY - 40, width: 1, height: 1) }
+            sheet.completionWithItemsHandler = { _, done, _, _ in call.resolve(["ok": done, "via": "sheet"]) }
+            vc.present(sheet, animated: true)
+        }
+    }
+
+    // ── A sticker: a see-through picture that goes on top of a story, into Instagram's own editor to be moved and resized there, or on to the clipboard to paste.
+    @objc func shareSticker(_ call: CAPPluginCall) {
+        guard let b64 = call.getString("data"), let data = Data(base64Encoded: b64) else { call.reject("no picture"); return }
+        let kind = call.getString("kind") ?? "sheet"
+        let appId = (call.getString("appId") ?? "").isEmpty ? (Bundle.main.bundleIdentifier ?? "") : (call.getString("appId") ?? "")
+        DispatchQueue.main.async {
+            if kind == "copy" {
+                UIPasteboard.general.setItems([["public.png": data]])
+                call.resolve(["ok": true, "via": "copy"])
+                return
+            }
+            if kind == "instagram", let url = URL(string: "instagram-stories://share?source_application=" + appId), UIApplication.shared.canOpenURL(url) {
+                // The same item is an ordinary picture as well, so if Instagram opens without the sticker it can still be pasted.
+                let item: [String: Any] = [
+                    "com.instagram.sharedSticker.stickerImage": data,
+                    "com.instagram.sharedSticker.backgroundTopColor": "#1C1C20",
+                    "com.instagram.sharedSticker.backgroundBottomColor": "#0B0B0D",
+                    "public.png": data
+                ]
+                UIPasteboard.general.setItems([item], options: [.expirationDate: Date().addingTimeInterval(600)])
+                UIApplication.shared.open(url, options: [:]) { ok in call.resolve(["ok": ok, "via": "instagram"]) }
+                return
+            }
+            // no Instagram on this phone: the phone's own sheet, with the picture as a file
+            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("lift-sticker.png")
             try? data.write(to: tmp)
             guard let vc = self.bridge?.viewController else { call.resolve(["ok": false]); return }
             let sheet = UIActivityViewController(activityItems: [tmp], applicationActivities: nil)

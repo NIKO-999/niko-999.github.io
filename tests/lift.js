@@ -2130,7 +2130,7 @@ const freeze = (at) => `(() => {
     ok('a month with no workouts in it is not offered', await o.page.locator('#lfLastMonth').count() === 0);
     await o.page.click('#lfPick'); await settle(o.page);
     ok('a finished workout offers its card, weights and all', await top(o.page).locator('#lfFinShare').count() === 1);
-    await top(o.page).locator('#lfFinShare').click(); await settle(o.page);
+    await top(o.page).locator('#lfFinShare').click(); await settle(o.page); await top(o.page).locator('#lfShVid').click(); await settle(o.page);
     ok('and the card is made at story size', await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
     await o.c.close();
     ok('the card carries no footer line', !/Logged in Lift/.test(src2));
@@ -2771,7 +2771,7 @@ const freeze = (at) => `(() => {
     pg5.on('pageerror', (e) => errors.push(String(e)));
     await pg5.goto(URL); await pg5.waitForTimeout(500);
     await pg5.click('#lfPick'); await settle(pg5);
-    await top(pg5).locator('#lfFinShare').click(); await settle(pg5);
+    await top(pg5).locator('#lfFinShare').click(); await settle(pg5); await top(pg5).locator('#lfShVid').click(); await settle(pg5);
     ok('in the app the story has one button, Share video, and none for Instagram, Facebook or TikTok', await pg5.locator('#lfCardShare').count() === 1 && await pg5.locator('#lfCardIg, #lfCardFb, #lfCardTt, #lfCardSave').count() === 0);
     ok('and it cannot be pressed until there is a video to send', await pg5.locator('#lfCardShare').isDisabled());
     await pg5.waitForFunction(() => window.lfStoryBytes > 2000, null, { timeout: 40000 }).catch(() => {});
