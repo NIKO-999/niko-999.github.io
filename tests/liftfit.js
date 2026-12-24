@@ -3572,6 +3572,34 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('what is written on it reads: at least 4.4 to 1 on every one of them', pc.every((x) => !x.low.length), pc.map((x) => x.low));
     ok('and the blend is still on a name', pc.every((x) => x.name), pc.map((x) => x.name));
   }
+  /* ── TWO THINGS IN THE RIGHT COLOUR: a freeze on the Friends list, and the Progress bar under Solvas ── */
+  {
+    const fs = require('fs'), path = require('path');
+    const openF = async (mode, plain) => {
+      const c = await browser.newContext(Object.assign({}, PHONE, { colorScheme: mode, serviceWorkers: 'block' })); await c.addInitScript(freeze('2026-12-04T18:00:00'));
+      const wo = []; for (let k = 0; k < 9; k++) { const d = new Date(2026, 9, 6 + k * 7, 8), ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); const x = (id, w, r) => ({ id, n: id, sets: [{ w, r }, { w, r }] }); wo.push({ id: 'h' + k, d: ds, s: d.getTime(), e: d.getTime() + 36e5, n: 'Day', x: [x('bench', 40 + k * 2.5, 8), x('squat', 60 + k * 5, 8), x('row', 40 + k * 2.5, 8), x('ohp', k < 6 ? 30 + k * .5 : 32.5, 8), x('curl', k ? 12 : 14, 8)] }); }
+      const seed = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, xmOff: true, prog: 'ppl', wkSum: '9999-12-31', wkDone: '9999-12-31', moSum: '9999-12', wo }, days = '1'.repeat(10) + 'f'.repeat(10) + '0'.repeat(10);
+      const fr = { on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'Me', list: [{ c: 'AAAA2222', n: 'Sam', s: { ac: 200, goal: 4, wk: 3, d: days } }] };
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); localStorage.setItem('lift.fr.v1', ${JSON.stringify(JSON.stringify(fr))}); localStorage.setItem('lift.mode.v1', '${mode}'); ${plain ? '' : "localStorage.setItem('lift.look.v1', 'bali');"} } } catch (e) {}`);
+      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' })); const p = await c.newPage(); p.on('pageerror', (e) => errors.push('hills: ' + e.message));
+      await p.route(/\/lift\/(index\.html)?$/, (r) => { let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); r.fulfill({ body: tx.slice(0, i) + 'window.__hl = { frSheet, FRS, lfFzUse, go: (v) => { view = v; lfRender(); } };' + tx.slice(i), contentType: 'text/html' }); });
+      await p.goto(`${BASE}/lift/`); await p.waitForTimeout(1200); return { c, p };
+    };
+    for (const [mode, plain] of [['dark', 0], ['light', 0], ['dark', 1]]) {
+      const { c, p } = await openF(mode, plain);
+      if (!plain) {
+      const bar = await p.evaluate(() => { const b = document.querySelector('.lf-pvb'), pb = b.getBoundingClientRect(); b.scrollIntoView({ block: 'center' }); return [...b.children].map((i) => { const s = getComputedStyle(i, '::before'), r = i.getBoundingClientRect(); return { k: i.className, w: Math.round(r.width), art: decodeURIComponent(s.backgroundImage), flat: getComputedStyle(i).backgroundColor, whole: Math.abs(parseFloat(s.width) - pb.width) < 1 && s.position === 'absolute' }; }); });
+      const cols = bar.map((x) => (x.art.match(/fill="(#[0-9a-f]{6})"/g) || []).map((f) => f.slice(6, 13))), hue = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return r > g && g > b ? 'warm' : g > r ? 'green' : '?'; };
+      ok('the Progress bar is hills in all three parts, green then brown then orange, with nothing flat left (' + mode + ')', bar.length === 3 && bar.every((x) => x.w > 20 && (x.art.match(/<path/g) || []).length === 3 && x.flat === 'rgba(0, 0, 0, 0)') && cols[0].slice(1).every((h) => hue(h) === 'green') && cols.slice(1).every((q) => q.slice(1).every((h) => hue(h) === 'warm')) && new Set(cols.flatMap((q) => q.slice(1))).size === 9, { cols, w: bar.map((x) => x.w), flat: bar.map((x) => x.flat) });
+      ok('and every part draws the whole range, so the ridges run on where the colour changes (' + mode + ')', bar.every((x) => x.whole) && new Set(bar.map((x) => (x.art.match(/ d="[^"]+"/g) || []).join())).size === 1, bar.map((x) => x.whole));
+      }
+      await p.evaluate(() => { __hl.go('fr'); }); await p.waitForTimeout(700);
+      const fz = await p.evaluate(() => { const row = [...document.querySelectorAll('.fr-row')].find((r) => /Sam/.test(r.textContent)), z = row.querySelector('.fr-strip .is-fz'), on = row.querySelector('.fr-strip .is-on'), px = (v) => { const e = document.createElement('i'); e.style.color = v; row.appendChild(e); const o = getComputedStyle(e).color; e.remove(); return o; }; __hl.frSheet(__hl.FRS.list[0]); const g = document.querySelector('#frGrid .is-fz'), s = getComputedStyle(z).boxShadow, miss = row.querySelector('.fr-strip i:not(.is-on):not(.is-fz)'); return { shown: getComputedStyle(z).backgroundColor !== getComputedStyle(miss).backgroundColor, n: row.querySelectorAll('.is-fz').length, on: getComputedStyle(on).backgroundColor, ring: (s.match(/^(rgba?\([^)]+\)|color\([^)]+\))/) || [])[0], app: px('var(--log)'), page: getComputedStyle(g).borderTopColor, ice: getComputedStyle(g.querySelector('svg')).color }; });
+      ok('a freeze on the Friends list wears that person\'s profile colour, not the app\'s, on the row and on their page (' + (plain ? 'the usual look, ' : 'Solvas, ') + mode + ')', fz.n === 10 && fz.shown && fz.ring === fz.on && fz.page === fz.on && fz.ice === fz.on && fz.on !== fz.app, fz);
+      await c.close();
+    }
+  }
+
   /* ── EVERY SCREEN ON EVERY IPHONE: found by walking the whole app at thirteen sizes. Each check is a thing that was drawn over another, cut, or broken in two on a small one ── */
   {
     const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
