@@ -91,7 +91,9 @@ Single-file apps that share a design system:
   were scenes and were replaced on request, as were muscle targets and a
   mid-workout swap after them. What stands there now is the training plans, then
   the month, then the widgets with the Watch (`scenes.js`, `scenes.css`). The
-  plans are the app's own (`lfPlansSheet`), names, words and drawings, with every
+  plans are four of the app's sixteen (`lfPlansSheet`), few on request, whose
+  Details turns the card over to its week: the app's own names, words and
+  drawings, with every
   poster drawn in the picked look rather than its own colour, because a page of
   many colours was turned down; the widgets and Watch are drawn off
   `ios-wrapper/native`. A change to either is made here too. The globe's 184 million is IHRSA's count for
