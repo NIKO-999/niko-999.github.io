@@ -31,6 +31,8 @@ PLIST
 File.write(File.join(dest, "#{name}.entitlements"), entitlements)
 # the app also saves workouts to Apple Health
 app_entitlements = entitlements.sub('</dict></plist>', "  <key>com.apple.developer.healthkit</key>\n  <true/>\n  <key>com.apple.developer.healthkit.access</key>\n  <array/>\n</dict></plist>")
+# and keeps its iCloud backup in the key-value store, once iCloud is ticked for the App ID (SETUP-CLOUD.md). Written out in full, because the archive is stamped with this file as it is and Xcode's variables would not be filled in.
+app_entitlements = app_entitlements.sub('</dict></plist>', "  <key>com.apple.developer.ubiquity-kvstore-identifier</key>\n  <string>#{team}.#{bundle}</string>\n</dict></plist>") if ENV['ICLOUD'] == 'true'
 File.write(File.join(ios, 'App', 'App.entitlements'), app_entitlements)
 
 proj = Xcodeproj::Project.open(File.join(ios, 'App.xcodeproj'))

@@ -2150,6 +2150,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-bq-x::before { content: ''; position: absolute; inset: -9px; }
 .lf-bq-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .lf-bnone { margin: 18px 2px; font-size: 13px; color: var(--dim); }
+.icl-r.lf-bshow { min-height: 44px; margin: 0; font-size: 15px; color: var(--ink); } .icl-s { margin: 0 2px 10px; font-size: 13px; line-height: 1.35; color: var(--dim); } .icl-2 { display: flex; gap: 10px; margin: 0 0 12px; } .icl-2 .lf-btn { flex: 1; } .icl-b p { margin: 0 0 6px; font-size: 16px; line-height: 1.4; color: var(--dim); }
 .lf-bshow.lf-fit-sw { justify-content: space-between; margin: 0 0 12px; padding: 0 2px; font-size: 13px; }
 .lf-bdg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 8px; margin-top: 14px; }
 .lf-bdi { display: grid; justify-items: center; gap: 6px; text-align: center; min-width: 0; }
@@ -4808,6 +4809,7 @@ function lfSave() {
   if (typeof frQueue === 'function') frQueue();
   if (typeof fuQueue === 'function') fuQueue();
   if (typeof lfWidgetSoon === 'function') lfWidgetSoon();
+  if (typeof iclSoon === 'function') iclSoon();
 }
 function lfLoadAct() {
   try {
@@ -13439,6 +13441,7 @@ function lfRenderYou() {
   t.appendChild(lfSum([[all.wo, 'workouts'], [all.sets, 'sets'], [fmtBig(toDisp(all.vol)), S.unit]]));
   root.appendChild(t);
   var bk = el('<div><span class="lf-flab">Backup</span><div style="display:flex;gap:10px"><button type="button" class="lf-btn" style="flex:1" id="lfCopy">Copy a backup</button><button type="button" class="lf-btn" style="flex:1" id="lfRestore">Restore</button></div></div>');
+  var icl = iclCard(); if (icl) bk.insertBefore(icl, bk.children[1]);
   $('#lfCopy', bk).addEventListener('click', lfCopy);
   $('#lfRestore', bk).addEventListener('click', lfRestore);
   /* in the app: bring it over; on the web: send it. A copy that has moved says so, and can be taken back */
@@ -13762,6 +13765,7 @@ function lfMoveBundle() {
     mv.skin = lfSknKey();
     var md = localStorage.getItem('lift.mode.v1'); if (md) mv.mode = md;
     var ow = localStorage.getItem('lift.owner.v1'); if (ow) mv.ow = ow;
+    if (lfBali.on) mv.look = 'bali';
   } catch (e) {}
   o.mv = mv; return JSON.stringify(o);
 }
@@ -13774,6 +13778,7 @@ function lfApplyMv(mv) {
   /* a copy made before the seven colours carries only the wheel's: it is given the nearest, as this phone would have been */
   if (typeof mv.skin === 'string' && LF_SKN.hasOwnProperty(mv.skin)) put('lift.skin.v1', mv.skin); else if (typeof mv.accent === 'string' && /^\d{1,4}$/.test(mv.accent)) put('lift.skin.v1', lfSknNear(+mv.accent));
   if (typeof mv.mode === 'string' && /^(auto|light|dark)$/.test(mv.mode)) put('lift.mode.v1', mv.mode);
+  if (mv.look === 'bali') put('lift.look.v1', 'bali');
   if (typeof mv.ow === 'string' && /^\d{4}-\d\d-\d\d$/.test(mv.ow)) put('lift.owner.v1', mv.ow);
   return did;
 }
@@ -13904,7 +13909,7 @@ function lfPlugin() {
 }
 var LF_WGT = lfPlugin(), lfWgLast = '', lfWgT = 0, lfWRest = 0;
 /* WHAT THIS BUILD CAN DO. Health needs a capability the build is signed with, and a Health call without it crashes the app, so Health is offered only once the build says it has it. Until the answer arrives, or if there is none, nothing is offered. */
-var lfCaps = { health: false, group: false, version: '' };
+var lfCaps = { health: false, group: false, cloud: false, version: '' };
 /* AN OUT-OF-DATE APP CAN BE MADE TO UPDATE. The installed app asks for the lowest version it may run as, on opening and on coming back to it; below that it shows one screen and nothing else works. The number is a file in this folder (min.json), so raising it is a one-line change and not a release. The web copy is always current and never asked; with no signal nothing is blocked. */
 var LF_MIN_URL = 'https://niko-999.github.io/lift/min.json';
 function lfVerCmp(a, b) { var x = String(a).split('.'), y = String(b).split('.'); for (var i = 0; i < 4; i++) { var p = parseInt(x[i] || 0, 10) || 0, q = parseInt(y[i] || 0, 10) || 0; if (p !== q) return p < q ? -1 : 1; } return 0; }
@@ -13953,9 +13958,117 @@ function lfVersionCheck() {
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { lfVersionCheck(); lfIdleCheck(); lfGarminIn(); } });
 setTimeout(lfIdleCheck, 1200);
-if (LF_WGT && LF_WGT.caps) { try { LF_WGT.caps().then(function (r) { if (r) { lfCaps = { health: !!r.health, group: !!r.group, version: typeof r.version === 'string' ? r.version : '' }; lfVersionCheck(); setTimeout(lfGarminIn, 900); if (typeof view !== 'undefined' && (view === 'you' || view === 'home') && typeof lfRender === 'function') lfRender(); } }, function () {}); } catch (e) {} }
+if (LF_WGT && LF_WGT.caps) { try { LF_WGT.caps().then(function (r) { if (r) { lfCaps = { health: !!r.health, group: !!r.group, cloud: !!r.cloud, version: typeof r.version === 'string' ? r.version : '' }; lfVersionCheck(); iclLook(); setTimeout(lfGarminIn, 900); if (typeof view !== 'undefined' && (view === 'you' || view === 'home') && typeof lfRender === 'function') lfRender(); } }, function () {}); } catch (e) {} }
 /* what the Watch sends back is heard from here, once the plugin is known */
 if (LF_WGT && LF_WGT.addListener) { try { LF_WGT.addListener('watchMsg', function (m) { lfWatchMsg(m); }); } catch (e) {} }
+/* ── ICLOUD BACKUP, on request and in place of any account: the record goes to the person's own iCloud by itself and is offered back on a new iPhone. On unless it is switched off, and only in a build signed for it (lfCaps.cloud).
+   WHAT NEVER GOES: APPLE DOES NOT ALLOW HEALTH DATA IN ICLOUD (App Review 5.1.3), so the cycle, body weight, the day's log and everything read from Apple Health are left out by name (ICL_NO). They still go in Copy a backup, which is the person's own copy.
+   IT NEVER WRITES OVER WORKOUTS IT DID NOT PUT THERE. A deleted app comes back as a new phone with nothing in it, and saving that would wipe the very copy it needs. So each install has an id, and a copy from another one, or one with twice what is here, HOLDS the backup until Restore or Replace is pressed. The plugin checks the id again as it writes, because the copy can arrive after this page last looked.
+   iCloud says when it was handed something, never when it landed, so the words are "Sent to iCloud". */
+var ICK = 'lift.ic.v1', ICL_NO = ['cy', 'cyAsk', 'cyQ', 'cyNo', 'sex', 'bw', 'bwGoal', 'dl', 'dg', 'hk', 'hkr', 'hkd', 'hki', 'hkw', 'hkg'];
+var iclS = (function () { var o; try { o = JSON.parse(localStorage.getItem(ICK)); } catch (e) {} if (!o || typeof o !== 'object') o = {}; /* typeof first: a pattern reads undefined as the word, and every phone would have been the same one */ if (typeof o.dev !== 'string' || !/^[a-z0-9]{8,}$/.test(o.dev)) o.dev = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); return o; })();
+var iclM = null, iclHeld = false, iclBig = false, iclT = 0, iclUp = false;
+function iclKeep() { try { localStorage.setItem(ICK, JSON.stringify(iclS)); } catch (e) {} }
+function iclCan() { return !!(LF_NATIVE && LF_WGT && LF_WGT.cloudPut && lfCaps.cloud); }
+function iclMine() { return S.wo.filter(function (w) { return w.src !== 'garmin'; }); }
+function iclPack() {
+  var o = JSON.parse(lfMoveBundle());
+  ICL_NO.forEach(function (k) { delete o[k]; });
+  o.wo = o.wo.filter(function (w) { return w.src !== 'garmin'; });
+  return o;
+}
+function iclSoon() { if (!iclS || iclT || !iclCan() || iclS.off) return; iclT = setTimeout(function () { iclPut(); }, 15000); }
+/* take: the copy that is there is to be replaced, because somebody pressed for it */
+function iclPut(take) {
+  clearTimeout(iclT); iclT = 0;
+  if (!iclCan() || iclS.off || (iclHeld && !take)) return Promise.resolve(false);
+  var o = iclPack(); if (!o.wo.length) return Promise.resolve(false);
+  var js = JSON.stringify(o), h = 0; for (var i = 0; i < js.length; i++) h = (h * 31 + js.charCodeAt(i)) | 0;
+  var sig = js.length + ':' + h; if (sig === iclS.sig && iclM && !take) return Promise.resolve(true);
+  var last = o.wo.reduce(function (a, w) { return w.d > a ? w.d : a; }, ''), m = { v: 1, dev: iclS.dev, at: Date.now(), n: o.wo.length, last: last };
+  return LF_WGT.cloudPut({ json: js, meta: JSON.stringify(m), dev: iclS.dev, take: !!take }).then(function (r) {
+    iclBig = !!(r && r.why === 'big');
+    if (r && r.why === 'held') { iclJudge(r.meta); return false; }
+    if (!r || !r.ok) { iclPaint(); return false; }
+    var first = !iclS.at; iclM = m; iclHeld = false; iclS.at = m.at; iclS.sig = sig; delete iclS.take; iclKeep(); iclPaint();
+    if (first) lfToast('Your workouts now back up to iCloud');
+    return true;
+  }, function () { return false; });
+}
+function iclRead(t) { var m; try { m = JSON.parse(t); } catch (e) {} return m && typeof m === 'object' && typeof m.dev === 'string' && m.n > 0 && m.at > 0 ? { v: 1, dev: m.dev, at: +m.at, n: Math.round(+m.n), last: /^\d{4}-\d\d-\d\d$/.test(m.last) ? m.last : '' } : null; }
+function iclJudge(t) {
+  iclM = iclRead(t);
+  iclHeld = !!iclM && !iclS.take && (iclM.dev !== iclS.dev || (iclM.n >= 10 && iclMine().length * 2 < iclM.n));
+  iclPaint();
+  if (iclS.off) return;
+  if (!iclHeld) { iclPut(!!iclS.take); return; }
+  if (iclS.no !== iclM.at && iclM.n > iclMine().length) iclOffer(0);
+}
+function iclLook() { if (iclCan()) LF_WGT.cloudGet({}).then(function (r) { if (r && r.ok) iclJudge(r.meta); }, function () {}); }
+function iclWhat() { return iclM.n + (iclM.n === 1 ? ' workout' : ' workouts'); }
+/* OFFERED ONCE A COPY, and never over something else that is open: on a new phone the questions about how you train wait for it, since the answers are in the copy */
+function iclOffer(i) {
+  if (!iclHeld || iclUp || i > 40) return;
+  if (act || stack.length || document.querySelector('.lf-cv, #lfForce, .lf-gq')) { setTimeout(function () { iclOffer(i + 1); }, 1500); return; }
+  iclUp = true; if (!S.setup) { S.setup = true; lfSave(); }
+  var b = el('<div class="icl-b"><p></p></div>'), go = el('<button type="button" class="lf-btn is-log is-full" id="iclGo">Restore</button>'), no = el('<button type="button" class="lf-btn is-full" id="iclNo">Not now</button>');
+  $('p', b).textContent = iclWhat() + (iclM.last ? ', up to ' + iclDay(iclM.last) : '') + '.';
+  var s = lfSheet({ title: 'Your workouts are in iCloud', body: b, foot: [no, go], onClose: function () { iclUp = false; iclS.no = iclM ? iclM.at : 0; iclKeep(); } });
+  go.addEventListener('click', function () { iclBack(go, s); });
+  no.addEventListener('click', function () { s.close(); });
+}
+function iclDay(k) { var d = new Date(k + 'T12:00:00'); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + (d.getFullYear() !== today().getFullYear() ? ' ' + d.getFullYear() : ''); }
+/* RESTORE ADDS, IT DOES NOT SWAP: anything logged here before the copy arrived stays, and so does everything iCloud was never given */
+function iclBack(btn, s) {
+  btn.disabled = true;
+  LF_WGT.cloudGet({ all: true }).then(function (r) {
+    var o; try { o = JSON.parse(r.json); } catch (e) {}
+    if (!o || !Array.isArray(o.wo) || !o.wo.length) { btn.disabled = false; lfToast('iCloud is not ready. Try again in a minute.'); return; }
+    var mv = o.mv && typeof o.mv === 'object' ? o.mv : {}, add = function (k) { var has = {}; o[k] = Array.isArray(o[k]) ? o[k] : []; o[k].forEach(function (x) { if (x) has[x.id] = 1; }); (S[k] || []).forEach(function (x) { if (!has[x.id]) o[k].push(x); }); };
+    ['wo', 'ex', 'rt'].forEach(add);
+    o.wo.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.s || 0) - (b.s || 0); });
+    ICL_NO.forEach(function (k) { if (S[k] !== undefined) o[k] = S[k]; else delete o[k]; });
+    o.setup = true; delete o.mv;
+    S = lfClean(o); lfProgSync(); lfSave(); lfApplyMv(mv);
+    iclS.take = 1; delete iclS.no; delete iclS.off; iclKeep();
+    lfHomeIcon(mv.look === 'bali' ? 'AppIcon-Solvas' : LF_SKN[lfSknKey()].ic);
+    s.close(true); lfToast('Your workouts are back');
+    /* friends, the colour and the look are read once at the start */
+    setTimeout(function () { location.reload(); }, 900);
+  }, function () { btn.disabled = false; lfToast('iCloud is not ready. Try again in a minute.'); });
+}
+/* the two that cannot be undone say what goes */
+function iclAsk(title, say, yes, fn) {
+  var b = el('<div class="icl-b"><p></p></div>'), go = el('<button type="button" class="lf-btn is-log is-full" id="iclYes"></button>'), no = el('<button type="button" class="lf-btn is-full">Cancel</button>');
+  $('p', b).textContent = say; go.textContent = yes;
+  var s = lfSheet({ title: title, body: b, foot: [no, go] });
+  no.addEventListener('click', function () { s.close(); }); go.addEventListener('click', function () { s.close(true); fn(); });
+}
+function iclCard() {
+  if (!iclCan()) return null;
+  var c = el('<div id="lfIcl"></div>'); iclFill(c); return c;
+}
+function iclPaint() { var c = document.getElementById('lfIcl'); if (c) iclFill(c); }
+function iclFill(c) {
+  c.textContent = '';
+  var row = el('<div class="lf-bshow lf-fit-sw icl-r"><span>iCloud backup</span><button type="button" class="lf-tgl" role="switch" id="iclTg" aria-label="iCloud backup"><i></i></button></div>'), say = el('<p class="icl-s"></p>'), t = $('button', row), n = iclMine().length;
+  t.setAttribute('aria-checked', iclS.off ? 'false' : 'true');
+  t.addEventListener('click', function () { buzz(8); if (iclS.off) { delete iclS.off; iclKeep(); iclFill(c); iclLook(); } else { iclS.off = 1; iclKeep(); iclFill(c); } var q = $('#iclTg', c); if (q) q.focus({ preventScroll: true }); });
+  say.textContent = iclS.off ? 'Off' : iclHeld ? iclWhat() + ' in iCloud from before. Nothing is backed up until you choose.' : iclBig ? 'Too big for iCloud. Use Copy a backup.' : !n ? 'Starts with your first workout'
+    : iclS.at ? 'Sent to iCloud ' + (ymd(new Date(iclS.at)) === ymd(today()) ? 'today' : iclDay(ymd(new Date(iclS.at)))) + ' at ' + new Date(iclS.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Waiting for iCloud';
+  c.appendChild(row); c.appendChild(say);
+  var kept = [S.cy ? 'cycle' : '', S.bw && S.bw.length ? 'body weight' : ''].filter(Boolean);
+  if (!iclS.off && kept.length) { var k = el('<p class="icl-s"></p>'); k.textContent = 'Your ' + kept.join(' and ') + (kept.length > 1 ? ' stay' : ' stays') + ' on this iPhone only.'; c.appendChild(k); }
+  var two = el('<div class="icl-2"></div>'), bt = function (tx, id, fn) { var b = el('<button type="button" class="lf-btn"></button>'); b.id = id; b.textContent = tx; b.addEventListener('click', fn); two.appendChild(b); return b; };
+  if (!iclS.off && iclHeld) {
+    /* not Restore: the button for a pasted backup is right under it and is called that */
+    var rs = bt('Get them back', 'iclRs', function () { iclBack(rs, { close: function () {} }); });
+    if (n) bt('Replace', 'iclRp', function () { iclAsk('Replace the backup?', 'The ' + iclWhat() + ' in iCloud will be replaced by the ' + n + ' on this iPhone.', 'Replace', function () { iclPut(true).then(function (ok) { lfToast(ok ? 'Backup replaced' : 'iCloud is not ready. Try again in a minute.'); }); }); });
+  } else if (iclS.off && iclM) bt('Delete the iCloud copy', 'iclDl', function () { iclAsk('Delete the iCloud copy?', 'The ' + iclWhat() + ' in iCloud will be deleted. The ones on this iPhone stay.', 'Delete', function () { LF_WGT.cloudDrop({}).then(function () { iclM = null; iclHeld = false; delete iclS.at; delete iclS.sig; iclKeep(); iclPaint(); lfToast('Deleted from iCloud'); }, function () {}); }); });
+  if (two.firstChild) c.appendChild(two);
+}
+if (LF_WGT && LF_WGT.addListener) { try { LF_WGT.addListener('cloudChange', function (m) { if (m && m.why === 'full') { iclBig = true; iclPaint(); return; } iclLook(); }); } catch (e) {} }
+document.addEventListener('visibilitychange', function () { if (document.hidden && iclT) iclPut(); });
 /* ── APPLE HEALTH, in the iPhone app only: a finished workout is saved to Health as a strength session (its start, its end and its name, never a set or a weight), and your latest body weight can be read back. Both are switched on by you, here, and the first press is when iPhone asks. */
 function lfHealthSave(w) {
   if (!LF_WGT || !lfCaps.health || !S.hk || !w || (S.hkd && S.hkd[w.id])) return;

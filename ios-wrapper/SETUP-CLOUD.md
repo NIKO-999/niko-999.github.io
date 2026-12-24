@@ -57,3 +57,12 @@ The widgets read the app's data through an App Group, and saving workouts to Hea
 3. Open the `.widgets` ID, tick **App Groups**, pick the same group, Save.
 
 Then run the workflow with **capabilities** ticked. Left unticked (the default) the build is signed without them: the widgets show no data and Health is not offered, and nothing else changes.
+
+## iCloud backup (once, by hand)
+
+1. developer.apple.com/account, Certificates, Identifiers & Profiles, Identifiers, open the app's own ID.
+2. Tick **iCloud** and Save. Leave CloudKit support as it is. No container is needed: the backup uses the key-value store.
+
+Then run the workflow with **capabilities** and **icloud** both ticked. Left unticked, the app is the same with no iCloud backup in it.
+
+Test it on a real iPhone before a release: log a workout, wait for "Sent to iCloud" under You, Settings, delete the app, install it again and open it. It should offer the workouts back.

@@ -34,6 +34,14 @@ Single-file apps that share a design system:
   days, never a workout), and past periods are pressed in by their first day
   (`lfCyPastSheet`). A Flo file or Apple Health is not built: neither has been
   tried on real data.
+  iCloud backup (`icl*`, tested by `tests/icloud.js`): on request, in place of any
+  sign-up; nothing in the app or on its site talks about accounts, and the site
+  says only "No ads". It saves by itself to the person's own iCloud key-value
+  store, and a new install is offered it back. Never written over a copy another
+  install made: that waits for Restore or Replace. Apple forbids health data in
+  iCloud, so the cycle, body weight, the day's log and anything from Apple Health
+  are left out by name (`ICL_NO`). In a build only with the `icloud` box ticked,
+  which needs iCloud ticked once for the App ID (`ios-wrapper/SETUP-CLOUD.md`).
   Describe your split (`aiPanel`, `/v1/ai/split`): Cloudflare's AI turns a
   sentence into FACTS (days, minutes, kit, what to go easy on) and `aiBuild`
   makes the split from the library, so nothing in it can be invented. The
