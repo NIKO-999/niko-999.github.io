@@ -24,19 +24,31 @@ Single-file apps that share a design system:
   lifting never. A week is judged by the goal it HAD (`S.gh`, `lfGoalAt`).
   Cycle: spotting is its own map (`S.cy.sp`) that nothing counting periods
   can see; `S.cy.sv` is mild 1 / strong 2, and mild never holds a weight.
+  Its advice (`lfCySay`) is put together from what was logged, so no two logs
+  read the same: `CY_ONE` one symptom, `CY_FL` bleeding with one, `CY_TWO` a
+  pair, and `CY_ADD` a line for each thing left over. What happens to the
+  weights is worked out (`lfCyWt`) and never written into those sentences. A
+  day off uses `CY_OFF`, a day with nothing logged `CY_CALM`. No phase names.
+  On request it never mentions pads, tampons or seeing a doctor. Home logs in
+  one press (`#lfCyPlus`), the Cycle view says the next 7 days (`lfCyNext`:
+  days, never a workout), and past periods are pressed in by their first day
+  (`lfCyPastSheet`). A Flo file or Apple Health is not built: neither has been
+  tried on real data.
   Describe your split (`aiPanel`, `/v1/ai/split`): Cloudflare's AI turns a
   sentence into FACTS (days, minutes, kit, what to go easy on) and `aiBuild`
   makes the split from the library, so nothing in it can be invented. The
   worker counts neurons in one `LIVE` object and stops under the free 10,000
   a day; the same facts can be picked by hand when it is used up. Asked once
   (`lift.ai.v2`, `c` when the cycle is part of it) before anything typed leaves.
+  Workout for the day has the same two ways in (`lfPasteSheet`): Describe sends
+  `day: 1` to the same route and `aiDayOf` turns the muscles into one day,
+  built by `aiBuild` like a split's; Paste is what follows.
   Paste anything: a plain list is still read by `planParse`; a message
   (`rdNeed`) or a session already done (`rdDone`) goes to `/v1/ai/read`,
   which returns names and figures as written, and the app fills gaps and
   says so. Done ones land in the history on their day (`rdLog`).
-  Ask your coach (`lfCoachSheet`, `/v1/ai/coach`, five a day): the app works
-  out every figure (`coFacts`) and draws them; `coGuard` drops a sentence
-  with a figure it was not sent, or one that changes an exercise. The
+  Ask your coach (a question box answered by the AI) was built and taken out
+  on request; the coach's own lines on a lift and on the cycle are not it. The
   period has no words box: on request, its buttons are quicker.
   The Solvas theme (built as Bali: `lfBali`, `lift.look.v1`) is a whole look picked in Appearance, not an
   accent: paper and rice terraces by day, black and charcoal with dark green
