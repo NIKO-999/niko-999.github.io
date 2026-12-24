@@ -4317,6 +4317,16 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     }
     ok('82.5×10 and 182.5×12 are not cut in the last-time column at 320, and what you type still has room beside them', got.length === 12 && got.every((g) => g[3]), got);
   }
+
+  /* ── A NAME TYPED IN EDIT WORKOUT is the name after the next open: the box stops where the record does ── */
+  {
+    const { c, page } = await open({ wo: [{ id: 'a', d: '2026-10-28', s: 1, e: 2, n: 'Press', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }] });
+    await page.click('.lf-bar [data-v="lib"]'); await settle(page); await page.click('#lfPrevOpen'); await settle(page); await page.locator('.lf-sheet').last().locator('.lf-li').first().click(); await settle(page);
+    await page.click('#lfWoEdit'); await settle(page); await page.fill('#lfEdN', ''); await page.locator('#lfEdN').pressSequentially('A long name for a workout that runs to sixty letters all told'); await page.click('#lfEdSave'); await settle(page);
+    const n = () => page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo[0].n), was = await n(); await page.reload(); await page.waitForTimeout(500); await page.click('.lf-bar [data-v="cal"]'); await settle(page); const now = await n();
+    ok('the name saved is the name kept', was === now && was === 'A long name for a workout that runs to s', [was, now]);
+    await c.close();
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

@@ -13292,7 +13292,7 @@ function lfResume(w) {
 function lfWoEdit(w) {
   var c = JSON.parse(JSON.stringify(w));
   /* ONE GROUP, A ROW EACH: the label at the left and the value at the right, so the four facts line up in a column rather than being four stacked boxes. */
-  var b = el('<div><div class="lf-eg"><label for="lfEdN"><span>Name</span><input class="lf-field" id="lfEdN" maxlength="60" autocomplete="off" /></label>'
+  var b = el('<div><div class="lf-eg"><label for="lfEdN"><span>Name</span><input class="lf-field" id="lfEdN" maxlength="40" autocomplete="off" /></label>'
     + '<label for="lfEdD"><span>Day</span><input class="lf-field" id="lfEdD" type="date" /></label>'
     + '<div id="lfEdT"><label for="lfEdS"><span>Started</span><input class="lf-field" id="lfEdS" type="time" /></label><label for="lfEdM"><span>Minutes</span><input class="lf-field lf-num" id="lfEdM" inputmode="numeric" maxlength="3" autocomplete="off" /></label></div></div>'
     + '<div id="lfEdX"></div></div>');
@@ -13378,7 +13378,8 @@ function lfWoEdit(w) {
       if (/^\d\d:\d\d$/.test(tm)) { var hm = tm.split(':'), d0 = new Date(w.d + 'T00:00:00'), dur = w.e - w.s; d0.setHours(+hm[0], +hm[1], 0, 0); w.s = d0.getTime(); w.e = w.s + dur; }
       if (mn > 0) w.e = w.s + Math.min(600, mn) * 60000;
     }
-    w.n = $('#lfEdN', b).value.trim().slice(0, 60) || w.n;
+    /* forty, as everywhere else a workout is named: sixty was kept until the next open and then cut */
+    w.n = $('#lfEdN', b).value.trim().slice(0, 40) || w.n;
     if (!c.x.length && !c.ac && c.cd && (!w.cd || w.cd.m !== c.cd.m) && w.s > 1e11) w.e = w.s + c.cd.m * 60000; /* its length IS its minutes */
     w.x = c.x; w.cd = c.cd || null;
     sh.close(true); lfSave(); lfRender(); lfWoMoved(); lfToast('Workout saved');
