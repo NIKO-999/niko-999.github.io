@@ -248,14 +248,17 @@ const freeze = (at) => `(() => {
   ok('its red dot is a dot', Math.abs(dot[0] - dot[1]) < 1 && dot[0] < 12, dot);
   ok('the start button says resume', (await page.textContent('#lfGo')).includes('Resume'));
   await page.click('#lfLive'); await settle(page);
-  /* CARDIO IS ONE ROW: its name and the minutes typed. The machine is the one used last. */
-  const cd = page.locator('#lfCardio'), cdAct = () => page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).cd);
-  ok('the session ends on a cardio row: its name and a minutes field, and no picker', (await cd.locator('b').textContent()) === 'Cardio' && await cd.locator('input.lf-cdc-f').count() === 1 && await cd.locator('.lf-pill').count() === 0);
-  await cd.locator('input.lf-cdc-f').fill('15');
-  ok('typing minutes sets it', (await cdAct()).m === 15);
-  await cd.locator('input.lf-cdc-f').fill('');
+  /* CARDIO IS A LINE LIKE ADD EXERCISE: one plain row until it is pressed, then the machine and the minutes under it. */
+  const cd = page.locator('#lfCardio'), cdF = page.locator('#lfCardioPanel input.lf-cd-f'), cdAct = () => page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).cd);
+  const cdMin = async (v) => { await cdF.fill(v); await cdF.dispatchEvent('change'); };
+  ok('the session ends on a cardio row: Add cardio, shut until it is pressed', (await cd.textContent()) === 'Add cardio' && await cd.getAttribute('aria-expanded') === 'false');
+  await cd.click(); await settle(page);
+  ok('pressing it brings out the machines and the minutes', await cd.getAttribute('aria-expanded') === 'true' && await page.locator('#lfCardioPanel .lf-cd-k .lf-pill').count() > 1 && await cdF.isVisible());
+  await cdMin('15');
+  ok('typing minutes sets it, and the row says so', (await cdAct()).m === 15 && /^Cardio15 min /.test(await cd.textContent()), await cd.textContent());
+  await cdMin('');
   ok('clearing the minutes clears it', (await cdAct()) === null);
-  await cd.locator('input.lf-cdc-f').fill('12');
+  await cdMin('12');
   await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800);
   ok('finishing sets off the celebration: one full-screen canvas that never takes a press, with rings', await page.evaluate(() => window.lfCels) === 1 && await page.evaluate(() => { const w = document.querySelector('.lf-cel-w'); return !!w && getComputedStyle(w).pointerEvents === 'none' && !!w.querySelector('canvas') && w.querySelectorAll('.lf-cel-ring').length >= 2 && w.getBoundingClientRect().width === innerWidth; }));
   s = await store(page);
@@ -996,6 +999,14 @@ const freeze = (at) => `(() => {
     const { c, page } = await ctx({ unit: 'kg', goal: 1, wo: [w('a', '2026-10-14', 100), w('b', '2026-10-21', 100), w('c', '2026-10-28', 90)] });
     const tags = await page.locator('.lf-tag').allTextContents();
     ok('weeks in a row on goal is a streak tag; a lighter day earns no PR', tags.join('|') === 'Week goal hit|3-week streak', tags);
+    /* on request: read off what is drawn, the ::before included, because that is where the ring of light was */
+    const glow = (sel) => page.$$eval(sel, (n) => n.flatMap((x) => [null, '::before', '::after'].map((p) => { const c = getComputedStyle(x, p); return p && (c.content === 'none' || c.content === 'normal') ? 'none none' : c.boxShadow + ' ' + c.animationName; })));
+    const onHome = await glow('#lfTags .lf-tag');
+    await page.click('#lfTags'); await page.waitForTimeout(500);
+    const inSheet = await glow('.lf-ts-ic');
+    const mid = await page.$eval('.lf-sheet.is-up', (e) => { const r = e.getBoundingClientRect(); return [r.top, innerHeight - r.bottom, r.left, innerWidth - r.right].map(Math.round); });
+    ok('what you have earned comes up in the middle of the screen, clear of every edge', Math.abs(mid[0] - mid[1]) <= 1 && mid[0] > 60 && mid[2] === mid[3] && mid[2] >= 16, mid);
+    ok('a streak has no halo: nothing glows or pulses round it on Home or in the Earned sheet', onHome.length === 6 && inSheet.length === 6 && onHome.concat(inSheet).every((x) => x === 'none none'), onHome.concat(inSheet));
     await c.close();
   }
   {
