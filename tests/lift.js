@@ -996,6 +996,12 @@ const freeze = (at) => `(() => {
     const { c, page } = await ctx({ unit: 'kg', goal: 1, wo: [w('a', '2026-10-14', 100), w('b', '2026-10-21', 100), w('c', '2026-10-28', 90)] });
     const tags = await page.locator('.lf-tag').allTextContents();
     ok('weeks in a row on goal is a streak tag; a lighter day earns no PR', tags.join('|') === 'Week goal hit|3-week streak', tags);
+    /* on request: read off what is drawn, the ::before included, because that is where the ring of light was */
+    const glow = (sel) => page.$$eval(sel, (n) => n.flatMap((x) => [null, '::before', '::after'].map((p) => { const c = getComputedStyle(x, p); return p && (c.content === 'none' || c.content === 'normal') ? 'none none' : c.boxShadow + ' ' + c.animationName; })));
+    const onHome = await glow('#lfTags .lf-tag');
+    await page.click('#lfTags'); await page.waitForTimeout(500);
+    const inSheet = await glow('.lf-ts-ic');
+    ok('a streak has no halo: nothing glows or pulses round it on Home or in the Earned sheet', onHome.length === 6 && inSheet.length === 6 && onHome.concat(inSheet).every((x) => x === 'none none'), onHome.concat(inSheet));
     await c.close();
   }
   {
