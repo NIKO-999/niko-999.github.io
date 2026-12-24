@@ -349,6 +349,30 @@ Single-file apps that share a design system:
   twice in one task they logged twice, and Remove's second press took the Undo.
   ON A 320 PHONE the search field's own width pushed the microphone out of the
   box and half off the screen (`min-width: 0`).
+  THE AI'S FIGURES ARE CHECKED ON THE PHONE (`fuSaySaidNums`), not left to its
+  instructions: a stubbed reply with 450 kcal for "a zzqq pie and a coffee"
+  made a new food of 450, ticked. A calorie figure is kept only where that
+  number was said beside calories or kilojoules, a macro beside its own word.
+  Its answer is never read under your hand: landing while a row was open it
+  replaced the list and the amount then chosen was gone. It is kept
+  (`items.aiF`) and read when the list is back, unless you changed it, and
+  never asked for twice. The offer pressed twice is one question.
+  SAID TO THE APP AND NO FOOD AT ALL (`SAY_ASK`): "I burned 500 calories" was a
+  new food called Burned, "my goal is 2000 calories" one called Goal. Calories
+  burned or left, a goal, a question are no food; "set of ribs" still is.
+  WHAT DICTATION WRITES: an accent is read without it (`fuSayPlain`), "w/" is
+  with, "+" and, "2 percent" 2%; "two 100 gram chicken breasts" is 200 g;
+  "200 grams, chicken" is that chicken; "12 inch" is a size; M&Ms, mac and
+  cheese, salt and vinegar and 7-Eleven are kept whole (`SAY_KEEP`). One
+  letter said is that letter, not every food beginning with it.
+  YOUR OWN FOOD NAMED EXACTLY WHAT WAS SAID GOES FIRST AMONG YOURS: "2 eggs"
+  was the Egg fried rice had after the Egg. A food of yours with an "and" in
+  its name is one row across the "and" and a comma, at the amount said
+  (`fuSayAndRe`): "2 bacon and egg rolls" was two rows. Removing, the run has
+  to be an entry's whole name: "remove the bacon and egg roll" also offered
+  the bacon beside it, ticked.
+  ON ENTER MACROS "per pie", "each", "a slice" after the figures is what they
+  are for, never the name: it replaced the name already typed.
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   The four tabs run end to end, on report: they start with the search box and
   end with the tiles, the room between shared evenly (`.fu-atabs`).
