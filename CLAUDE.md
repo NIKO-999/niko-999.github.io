@@ -127,6 +127,14 @@ Single-file apps that share a design system:
   Change one and redraw its picture: `ONLY=` on `tools/badge-stills-render.js`,
   `MERGE=1` on `make-badge-stills.py`, and the `s1` in `bdKey` and
   `bdStaticUrl` goes up, never `BD_VER`, which fetches every badge again.
+  THE CHRISTMAS MEDALS WERE STICKERS, on request rebuilt "like the globe", in 3D:
+  eleven solid things (`XM_SCENE`, scene ids `xm` + the old sticker id) on their own
+  shelf (`lfStickerCard`), earned from the log on 1 to 25 December (`lfXmEarn`).
+  Medallions on ribbons were drawn first and turned down. The ids, `S.showSk`, the
+  `sk` friends are sent and the `sk:` New marks keep their sticker names, or people
+  lose what they hold and older phones stop reading it. Their pictures are made by
+  the same two tools as the badges'. The stickers for a story are something else
+  and still stickers.
   Its site is `solva/` (`lift/about/` only forwards there): `index.html` is a bar
   over a frame, whose icon opens the looks to pick from, on request (a row of all
   eight was there first),
