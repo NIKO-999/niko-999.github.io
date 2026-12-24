@@ -38,6 +38,13 @@ Single-file apps that share a design system:
   out every figure (`coFacts`) and draws them; `coGuard` drops a sentence
   with a figure it was not sent, or one that changes an exercise. The
   period has no words box: on request, its buttons are quicker.
+  The Solvas theme (built as Bali: `lfBali`, `lift.look.v1`) is a whole look picked in Appearance, not an
+  accent: paper and rice terraces by day, black and charcoal with dark green
+  hills by night, never green behind a card. Its sheet is built in the head
+  only while it is on, from one light palette that `NIGHT` swaps. Changing the
+  look fades to black and reloads; turning it ON sets a one-shot flag and
+  the next open is a welcome (`lbHi`), never an ordinary open. Badges stay the
+  app's own on request. Share cards, widgets and the Watch do not follow it.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One
