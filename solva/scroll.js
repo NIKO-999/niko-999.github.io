@@ -5,6 +5,7 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mixn=(a,b,t)=>a+(b-a)*t;
 const seg=(p,a,b)=>{const t=clamp((p-a)/(b-a));return t*t*(3-2*t)};
 /* whole steps with a rest on each: 0..n-1, moving only in the last 45% of a step */
 const steps=(p,n)=>{const x=p*(n-1)*1.0001,i=Math.min(n-2,Math.floor(x));return i+seg(x-i,.3,.85)};
+/* NOTHING HOLDS A SWIPE BACK, on request: a scene had a speed limit, so a flick left it playing behind the finger. It is wherever the page is now, a fifth of a second behind at most. */
 function scene(el,draw,enter){scenes.push({el,draw,enter,v:null})}
 let run=0;
 function frame(){let busy=0;const vh=innerHeight;for(const s of scenes){const r=s.el.getBoundingClientRect();

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solva</title>
+<meta name="description" content="A workout log. Log a set, see last time beside it, beat it.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Solva">
+<meta property="og:description" content="A workout log. Log a set, beat last time.">
+<link rel="canonical" href="https://niko-999.github.io/solva/">
+<meta property="og:url" content="https://niko-999.github.io/solva/">
+<meta property="og:image" content="https://niko-999.github.io/solva/img/icon-512.png">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<style>
+/* SOLVA's SITE. The app looks different for each icon, so the icons are the
+   switch: seven colours are one page (colour.html) lit another way, and Solvas
+   is a page of its own (site.html). Colour to colour changes only the hash, so
+   your place on the page is kept. Every screen on it is the real app over an
+   invented record, because this repository is public. */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; height: 100dvh; background: #000; }
+body.is-solvas { background: #22301b; }
+#pick { position: relative; z-index: 10; display: grid; grid-template-columns: repeat(8, minmax(0, 46px)); justify-content: center; padding: 6px; }
+#pick button { height: 46px; padding: 4px; border: 0; background: none; cursor: pointer; }
+#pick img { display: block; width: 100%; max-width: 36px; margin: auto; border-radius: 23%; outline: 2px solid transparent; outline-offset: 2px; }
+#pick [aria-pressed=true] img { outline-color: #fff; }
+#pick button:focus-visible { outline: 2px solid #fff; border-radius: 12px; }
+/* THE ICON COMES UP: tapped, it rises out of the row to the middle in its own
+   light, then goes back. Built and removed, so it can never be left over the
+   page taking presses. */
+#up { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; cursor: pointer; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--g) 46%, transparent), transparent 62vmin), rgba(0, 0, 0, .8); perspective: 900px; }
+#up img { width: min(56vw, 260px); border-radius: 23%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 0 90px -8px var(--g), 0 40px 80px -20px #000; will-change: transform; }
+iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
+</style>
+</head>
+<body>
+<div id="pick" role="group" aria-label="App look"></div>
+<iframe id="view" title="Solva"></iframe>
+<noscript><p style="color:#fff;font:17px system-ui;padding:24px">Solva is a workout log for iPhone. <a href="https://niko-999.github.io/lift/privacy.html" style="color:#fff">Privacy</a></p></noscript>
+<script>
+(function () {
+  var LOOKS = ['Solvas', 'Violet', 'Gold', 'Graphite', 'Ember', 'Green', 'Teal', 'Pink'];
+  var box = document.getElementById('pick'), view = document.getElementById('view'), now = '';
+  var tint = document.querySelector('meta[name="theme-color"]');
+  function page(k) { return k === 'solvas' ? 'site.html' : 'colour.html#' + k; }
+  function wear(k) {
+    if (k === now) return;
+    var first = !now;
+    now = k;
+    /* replace, so Back leaves the site rather than stepping through every look tried */
+    if (first) view.src = page(k); else view.contentWindow.location.replace(new URL(page(k), location.href).href);
+    document.body.classList.toggle('is-solvas', k === 'solvas');
+    tint.content = k === 'solvas' ? '#22301b' : '#000000';
+    [].forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', b.dataset.k === k); });
+  }
+  var GLOW = { solvas: '#f0a771', violet: '#a35aed', gold: '#d3a566', graphite: '#b3b7c1', ember: '#ff6b35', green: '#4fd06b', teal: '#36c5b8', pink: '#ff7eb6' };
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, up = null;
+  function rise(b) {
+    if (up) up.gone();
+    var o = document.createElement('div'), i = new Image(), src = b.firstChild, r = src.getBoundingClientRect(), t, off = false;
+    o.id = 'up'; o.setAttribute('aria-hidden', 'true'); o.style.setProperty('--g', GLOW[b.dataset.k]);
+    i.alt = ''; i.src = src.src; o.appendChild(i); document.body.appendChild(o);
+    var c = i.getBoundingClientRect(), k = r.width / c.width;
+    var from = calm ? 'none' : 'translate(' + (r.left + r.width / 2 - c.left - c.width / 2) + 'px,' + (r.top + r.height / 2 - c.top - c.height / 2) + 'px) scale(' + k + ')';
+    o.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+    if (!calm) i.animate([{ transform: from + ' rotateX(0deg)' }, { transform: 'translate(0,-10px) scale(1.05) rotateX(-9deg)', offset: .68 }, { transform: 'none' }], { duration: 720, easing: 'cubic-bezier(.22,.8,.3,1)' });
+    o.gone = function () { clearTimeout(t); o.remove(); if (up === o) up = null; };
+    o.away = function () {
+      if (off) return; off = true; clearTimeout(t);
+      if (!calm) i.animate([{ transform: 'none' }, { transform: from }], { duration: 380, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' });
+      o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
+      t = setTimeout(o.gone, 380);
+    };
+    o.onclick = o.away; t = setTimeout(o.away, 1900); up = o;
+  }
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && up) up.away(); });
+  LOOKS.forEach(function (n) {
+    var b = document.createElement('button'), i = new Image();
+    b.type = 'button'; b.dataset.k = n.toLowerCase(); b.setAttribute('aria-label', n);
+    i.alt = ''; i.src = 'img/icon-' + b.dataset.k + '.webp';
+    b.appendChild(i); b.onclick = function () { wear(b.dataset.k); rise(b); }; box.appendChild(b);
+  });
+  /* a link can open on a look of its own: about/#ember */
+  var h = location.hash.slice(1);
+  wear(LOOKS.some(function (n) { return n.toLowerCase() === h; }) ? h : 'violet');
+})();
+</script>
+</body>
+</html>

@@ -4,61 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solva</title>
-<meta name="description" content="A workout log. Log a set, see last time beside it, beat it.">
-<meta name="theme-color" content="#000000">
-<meta property="og:title" content="Solva">
-<meta property="og:description" content="A workout log. Log a set, beat last time.">
-<meta property="og:image" content="https://niko-999.github.io/lift/icon-512.png">
-<link rel="icon" href="../icon-192.png">
-<link rel="apple-touch-icon" href="../icon-180.png">
-<style>
-/* SOLVA's SITE. The app looks different for each icon, so the icons are the
-   switch: seven colours are one page (colour.html) lit another way, and Solvas
-   is a page of its own (site.html). Colour to colour changes only the hash, so
-   your place on the page is kept. Every screen on it is the real app over an
-   invented record, because this repository is public. */
-* { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body { display: flex; flex-direction: column; height: 100dvh; background: #000; }
-body.is-solvas { background: #22301b; }
-#pick { display: grid; grid-template-columns: repeat(8, minmax(0, 46px)); justify-content: center; padding: 6px; }
-#pick button { height: 46px; padding: 4px; border: 0; background: none; cursor: pointer; }
-#pick img { display: block; width: 100%; max-width: 36px; margin: auto; border-radius: 23%; outline: 2px solid transparent; outline-offset: 2px; }
-#pick [aria-pressed=true] img { outline-color: #fff; }
-#pick button:focus-visible { outline: 2px solid #fff; border-radius: 12px; }
-iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
-</style>
+<!-- The site moved to /solva/. This stays so every link already sent still opens it. -->
+<link rel="canonical" href="https://niko-999.github.io/solva/">
+<script>location.replace('../../solva/' + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0;url=../../solva/"></noscript>
+<style>body { background: #000; color: #fff; font: 17px system-ui; padding: 24px; } a { color: #fff; }</style>
 </head>
-<body>
-<div id="pick" role="group" aria-label="App look"></div>
-<iframe id="view" title="Solva"></iframe>
-<noscript><p style="color:#fff;font:17px system-ui;padding:24px">Solva is a workout log for iPhone. <a href="../privacy.html" style="color:#fff">Privacy</a></p></noscript>
-<script>
-(function () {
-  var LOOKS = ['Solvas', 'Violet', 'Gold', 'Graphite', 'Ember', 'Green', 'Teal', 'Pink'];
-  var box = document.getElementById('pick'), view = document.getElementById('view'), now = '';
-  var tint = document.querySelector('meta[name="theme-color"]');
-  function page(k) { return k === 'solvas' ? 'site.html' : 'colour.html#' + k; }
-  function wear(k) {
-    if (k === now) return;
-    var first = !now;
-    now = k;
-    /* replace, so Back leaves the site rather than stepping through every look tried */
-    if (first) view.src = page(k); else view.contentWindow.location.replace(new URL(page(k), location.href).href);
-    document.body.classList.toggle('is-solvas', k === 'solvas');
-    tint.content = k === 'solvas' ? '#22301b' : '#000000';
-    [].forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', b.dataset.k === k); });
-  }
-  LOOKS.forEach(function (n) {
-    var b = document.createElement('button'), i = new Image();
-    b.type = 'button'; b.dataset.k = n.toLowerCase(); b.setAttribute('aria-label', n);
-    i.alt = ''; i.src = 'img/icon-' + b.dataset.k + '.webp';
-    b.appendChild(i); b.onclick = function () { wear(b.dataset.k); }; box.appendChild(b);
-  });
-  /* a link can open on a look of its own: about/#ember */
-  var h = location.hash.slice(1);
-  wear(LOOKS.some(function (n) { return n.toLowerCase() === h; }) ? h : 'violet');
-})();
-</script>
-</body>
+<body><a href="../../solva/">Solva</a></body>
 </html>

@@ -8,7 +8,7 @@ cp -R ../lift/. www/lift/
 cp ../arc/fonts/* www/arc/fonts/
 # the service worker is for the website; the app shell does not use one
 rm -f www/lift/sw.js
-# and so is the marketing page
+# and so is the page that forwards to the site
 rm -rf www/lift/about
 printf '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="refresh" content="0;url=lift/index.html"><body style="background:#000">' > www/index.html
 echo "www/ is ready"
