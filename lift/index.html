@@ -364,6 +364,13 @@ svg { display: block; }
 .ai-l { margin: 12px 2px 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
 .ai-n { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 2px 0; } .ai-n p { margin: 0; font-size: 13px; line-height: 1.4; } .ai-n button { flex: none; min-height: 44px; padding: 0 4px; font-weight: 600; font-size: 13px; }
 .lf-sh-ft.ai-ft { display: block; } .ai-f { position: relative; margin-bottom: 10px; } .ai-f .lf-field { margin: 0; padding-right: 54px; } .ai-f button { position: absolute; right: 2px; top: 50%; margin-top: -22px; width: 44px; height: 44px; display: grid; place-items: center; }
+.ai-r.is-no span, .ai-r.is-no i { color: var(--dim); font-style: italic; } .ai-fl .ai-r:first-child { border-top: 0; } .ai-fl .ai-r b { font-weight: 600; } .ai-r i { text-align: right; } .ai-fl .ai-r b { flex: 1 1 42%; min-width: 0; } .ai-fl .ai-r i { flex: 0 1 auto; max-width: 58%; } .ai-fl .ai-r em { display: block; font-style: normal; white-space: nowrap; } .rd-q { margin: 0 0 12px; padding: 12px 15px; border-radius: 18px; background: var(--card2); color: var(--dim); font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.rd-q ~ .ai-d > .ai-r:first-child { border-top: 0; }
+.ai-p .rd-d { position: relative; min-height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px 0 11px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-size: 12px; font-weight: 600; } .ai-p .rd-d span { min-height: 0; padding: 0; background: none; } .rd-d .lf-chev { width: 12px; height: 12px; transform: rotate(90deg); color: inherit; } .rd-d input { position: absolute; left: 0; top: -8px; width: 100%; height: 44px; opacity: 0; -webkit-appearance: none; appearance: none; border: 0; padding: 0; margin: 0; font-size: 16px; } .rd-d input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; } .rd-d:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.co-l { border-radius: 18px; background: var(--card2); padding: 0 16px; } .co-l button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; text-align: left; font-size: 15px; border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); } .co-l button:first-child { border-top: 0; } .co-l .lf-chev { flex: none; }
+.co-me { width: max-content; max-width: 82%; margin: 4px 0 16px auto; padding: 11px 15px; border-radius: 20px 20px 6px 20px; background: var(--ink); color: var(--on-ink); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; } .co-a { margin: 0 2px 14px; font-size: 16px; line-height: 1.5; } .co-a.is-2, .co-w { color: var(--dim); font-size: 15px; line-height: 1.5; } .co-w { margin: 0 2px 14px; } .co-t > .co-me:not(:first-child) { margin-top: 22px; }
+.co-c { margin: 0 0 14px; padding: 0 14px; border-radius: 18px; background: var(--card2); } .co-r { display: flex; align-items: center; gap: 12px; min-height: 50px; font-size: 14px; border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); } .co-r:first-child { border-top: 0; } .co-r span { flex: 1; min-width: 0; color: var(--dim); } .co-r b { flex: none; font-weight: 600; } .co-b { display: flex; align-items: flex-end; gap: 4px; height: 22px; } .co-b i { width: 7px; border-radius: 2.5px; background: var(--ink); opacity: .3; } .co-b i:last-child { opacity: 1; }
+.ai-f.co-f { margin: 0; }
 #lfAi.is-busy .ai-d, #lfAi.is-busy .ai-p { opacity: .5; }
 .lf-sp-day { margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: var(--card2, rgba(255,255,255,.05)); }
 .lf-sp-h { display: flex; gap: 8px; align-items: center; }
@@ -9600,28 +9607,69 @@ function lfRoutinePicker() {
 }
 /* PASTE A WORKOUT: a session that is not in your program, for today only. It is read the way a pasted split is, becomes today's workout and stays today's all day, and nothing about the program moves: tomorrow is the day after the last program day you trained, as always. */
 function lfPasteSheet() {
-  var b = el('<div><label class="lf-flab" for="lfPaT">Your workout</label><textarea class="lf-field" id="lfPaT" rows="7" placeholder="Arms and shoulders&#10;Lateral raise 4x12&#10;Cable curl 3x10&#10;Rope pushdown 3x12" style="resize:none;height:170px"></textarea></div>');
-  var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfPaGo">Use for today</button>');
-  var sh = lfSheet({ title: 'Workout for the day', body: b, foot: [go] });
+  var b = el('<div><label class="lf-flab" for="lfPaT">Your workout</label><textarea class="lf-field" id="lfPaT" rows="7" placeholder="Arms and shoulders&#10;Lateral raise 4x12&#10;Cable curl 3x10&#10;Rope pushdown 3x12" style="resize:none;height:170px"></textarea><p class="ai-l" id="lfPaWhy" role="status" hidden></p></div>');
+  var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfPaGo">Use for today</button>'), ta = $('#lfPaT', b), why = $('#lfPaWhy', b), busy = 0, seq = 0, ask = false;
+  var sh = lfSheet({ title: 'Workout for the day', body: b, foot: [go], onClose: function () { seq++; } });
   if (navigator.clipboard && navigator.clipboard.readText) {
     var pb = el('<button type="button" class="lf-btn is-full" id="lfPaClip" style="margin-top:10px">Paste from clipboard</button>');
-    pb.addEventListener('click', function () { navigator.clipboard.readText().then(function (t) { $('#lfPaT', b).value = t || ''; }, function () {}); });
+    pb.addEventListener('click', function () { navigator.clipboard.readText().then(function (t) { ta.value = t || ''; look(); }, function () {}); });
     b.appendChild(pb);
   }
-  go.addEventListener('click', function () {
-    var days = planParse($('#lfPaT', b).value), ex = [], tg = {};
+  /* a plain list is used as it is; a message, or a session already done, is read first */
+  function look() { ask = rdNeed(ta.value) || rdDone(ta.value); go.textContent = busy ? 'Reading it\u2026' : ask ? 'Read it' : 'Use for today'; }
+  ta.addEventListener('input', look);
+  function use(days) {
+    var ex = [], tg = {};
     days.forEach(function (d) { d.ex.forEach(function (x) {
       var id = x.id || (x.alts && x.alts[0] && x.alts[0].id) || (x.raw ? lfMakeEx(x.raw).id : '');
       if (!id || ex.indexOf(id) >= 0) return;
       ex.push(id); tg[id] = [x.sets || 3, x.lo || 8, x.hi || x.lo || 12];
     }); });
-    if (!ex.length) { lfToast('No exercises found. Lines like "Cable curl 3x10" work best'); return; }
+    if (!ex.length) { if (why.hidden) lfToast('No exercises found. Lines like "Cable curl 3x10" work best'); return; }
     var nm = days.length === 1 && days[0].n !== 'Imported routine' ? days[0].n : 'Today\u2019s workout', tk = ymd(today());
     S.tdy = { d: tk, rt: { id: 'tdy', n: nm.slice(0, 40), sp: ex.length + (ex.length === 1 ? ' exercise' : ' exercises') + ' \u00b7 just for today', ex: ex.slice(0, 30), tg: tg } };
     S.pick = { d: tk, id: 'tdy' };
     sh.close(true); lfSetRest(false); lfSave(); lfRender();
     lfToast(nm + ' is today\u2019s workout');
+  }
+  go.addEventListener('click', function () {
+    if (busy) return; look(); if (!ask) { use(planParse(ta.value)); return; }
+    ta.blur(); var plain = function () { var l = planParse(ta.value); if (l.length) use(l); else if (why.hidden) use(l); };
+    aiConsent(function () {
+      var my = ++seq; busy = 1; go.disabled = ta.disabled = true; why.hidden = true; look();
+      rdPost(ta.value, function (r) {
+        if (my !== seq) return; busy = 0; go.disabled = ta.disabled = false; look();
+        if (!r.f) { why.textContent = RD_WHY[r.e] || RD_WHY.busy; why.hidden = false; return; }
+        got(r.f);
+      });
+    }, plain);
   });
+  /* WHAT IT READ, before anything is kept. A session you did goes in your history on its day; a plan is today's workout. */
+  function got(f) {
+    var done = f.kind === 'done', q = done ? rdSession(f) : null, said = ta.value.replace(/\s+/g, ' ').trim(), days = done ? null : rdPlan(f), t = today().getDay(), pick = 0, open = 0;
+    if (days && days.length > 1) days.some(function (d, i) { if (d.w === t) { pick = i; return true; } });
+    if (done && !q.x.length) { done = false; days = rdPlan(f); }
+    function paint() {
+      b.textContent = ''; var sq = el('<p class="rd-q"></p>'), p = el('<div class="ai-p"></div>'); sq.textContent = said; b.appendChild(sq); b.appendChild(p);
+      var alt = el('<button type="button" class="ai-tx"></button>');
+      if (done) {
+        var dl = el('<label class="rd-d"><span></span>' + IC.chev + '<input type="date" aria-label="The day you did it" /></label>'), di = $('input', dl); $('span', dl).textContent = lfCap(rdDayName(q.d)); di.value = q.d; di.max = ymd(today());
+        di.addEventListener('change', function () { if (/^\d{4}-\d\d-\d\d$/.test(di.value) && di.value <= ymd(today())) { q.d = di.value; paint(); } }); p.appendChild(dl);
+        var ns = q.x.reduce(function (a, e) { return a + e.sets.length; }, 0); rdPill(p, q.n); rdPill(p, ns + (ns === 1 ? ' set' : ' sets'));
+        var c = el('<div class="ai-d"></div>');
+        q.x.forEach(function (e) { var r = el('<button type="button" class="ai-r"><span></span><i class="lf-num"></i></button>'), nm = e.id ? exName(e.id) : e.raw; $('span', r).textContent = nm; $('i', r).textContent = rdSetTxt(e.sets); r.setAttribute('aria-label', nm + ', ' + rdSetTxt(e.sets) + ', change the exercise'); r.addEventListener('click', function () { lfPicker(function (id) { if (q.x.some(function (y) { return y.id === id; })) return; e.id = id; paint(); }); }); c.appendChild(r); });
+        b.appendChild(c); go.textContent = 'Add to ' + rdDayName(q.d); alt.textContent = 'Use it for today instead';
+        alt.addEventListener('click', function () { done = false; days = [{ w: t, n: q.n, ex: q.x.map(function (e) { var rs = e.sets.map(function (y) { return y.r; }); return { id: e.id, raw: e.raw, said: e.raw, sets: Math.min(12, e.sets.length), lo: Math.min.apply(null, rs), hi: Math.max.apply(null, rs) }; }) }]; paint(); });
+      } else {
+        var d = days[pick]; rdPill(p, d.n); rdPill(p, lfExN(d.ex.length)); aiDays(b, [{ w: t, n: d.n, ex: d.ex }], open, function (i) { open = i; paint(); }, paint); rdFilled(b, [d], paint);
+        go.textContent = 'Use for today'; if (days.length > 1) { alt.textContent = 'It has ' + days.length + ' days. Make it a split'; alt.addEventListener('click', function () { sh.close(true); lfSplitForm(days, days.length + '-day split', 'hand'); }); }
+      }
+      if (alt.textContent) b.appendChild(alt);
+    }
+    var ng = go.cloneNode(true); go.parentNode.replaceChild(ng, go); go = ng;
+    go.addEventListener('click', function () { if (done) { sh.close(true); rdLog(q); } else use([days[pick]]); });
+    why.hidden = true; open = 0; paint(); sh.body.scrollTop = 0; buzz(8);
+  }
   return sh;
 }
 
@@ -9812,7 +9860,7 @@ function aiPlan(f) {
   while (o.length < d) o += by; return o.slice(0, d);
 }
 function aiBig(id) { var e = exById(id); return !!e && (!!e.c || AI_BW.indexOf(' ' + id + ' ') >= 0); }
-function aiMin(ex) { return Math.round(5 + ex.reduce(function (a, x) { var r = lfRestOf(x.id); return a + x.sets * ((r.lo + r.hi) / 2 + 40); }, 0) / 60); }
+function aiMin(ex) { return Math.round(5 + ex.reduce(function (a, x) { if (!x.id) return a + x.sets * 120; var r = lfRestOf(x.id); return a + x.sets * ((r.lo + r.hi) / 2 + 40); }, 0) / 60); }
 /* the exercise a name means: the library's own reading of a pasted list, first as a common name */
 function aiEx(n, kit) { if (kit && kit !== 'gym') { var hit = '', P = AI_POOL[kit]; Object.keys(P).forEach(function (k) { P[k].split(' ').forEach(function (id) { if (!hit && id && aiHas(id, n)) hit = id; }); }); if (hit) return hit; } var m = planBare(n) || planMatch(n); return m && m.id || ''; }
 function aiHas(id, w) { var a = planToks(w), b = planToks(exName(id)); if (a.length === 1 && a[0] === 'curl' && b.indexOf('leg') + b.indexOf('lying') > -2) return false; return !!a.length && a.every(function (t) { return b.indexOf(t) >= 0; }); }
@@ -9905,18 +9953,26 @@ function aiDiff(a, b) {
   });
   return o.length > 2 ? o.length + ' days changed.' : o.join(' ');
 }
-function aiOk() { try { return localStorage.getItem('lift.ai.v1') === '1'; } catch (e) { return false; } }
-/* THE ONE MOMENT IT SAYS WHAT LEAVES, before anything does. Asked once; No is not remembered, so the next press asks again. */
-function aiConsent(yes, no) {
-  if (aiOk()) { yes(); return; }
-  lfMidCard({ id: 'lfAiAsk', t: 'Let AI read this?', p: 'It goes to our server, where an AI run by Cloudflare reads it. It isn\u2019t kept or used for training.', rows: [
-    ['<path d="M5 6h14M5 11h14M5 16h8"/>', 'What you type, and this split', 'Sent'], ['<path d="M3 9v6M6.500 6.500v11M17.500 6.500v11M21 9v6M6.500 12h11"/>', 'Your workouts', 'Never'], ['<circle cx="12" cy="8.500" r="3.500"/><path d="M5 19.500c1-3.600 3.700-5.200 7-5.200s6 1.600 7 5.200"/>', 'Your name', 'Never']
-  ], go: 'Use AI', no: 'Not now', on: function () { try { localStorage.setItem('lift.ai.v1', '1'); } catch (e) {} yes(); }, off: no });
+/* what was agreed to: '1' is the words and the training, 'c' adds the cycle, which is only ever asked of somebody tracking one */
+function aiOk(cy) { try { var v = localStorage.getItem('lift.ai.v2') || ''; return v === 'c' || v === '1' && !cy; } catch (e) { return false; } }
+/* THE ONE MOMENT IT SAYS WHAT LEAVES, before anything does. One card for all of it, asked once; No is not remembered, so the next press asks again. The coach is told where you are in your cycle, so with tracking on it says that too. */
+function aiConsent(yes, no, coach) {
+  var cy = !!coach && lfCyOn(); if (aiOk(cy)) { yes(); return; }
+  var rows = [['<path d="M5 6h14M5 11h14M5 16h8"/>', 'What you type or paste', 'Sent'], ['<path d="M3 9v6M6.500 6.500v11M17.500 6.500v11M21 9v6M6.500 12h11"/>', 'Your split, lifts and sets', 'Sent']];
+  if (lfCyOn()) rows.push(['<path d="M12 3.500c3.500 4 5.500 7 5.500 10a5.500 5.500 0 0 1-11 0c0-3 2-6 5.500-10z"/>', 'Where you are in your cycle', 'Sent']);
+  rows.push(['<circle cx="12" cy="8.500" r="3.500"/><path d="M5 19.500c1-3.600 3.700-5.200 7-5.200s6 1.600 7 5.200"/>', 'Your name', 'Never']);
+  lfMidCard({ id: 'lfAiAsk', t: 'Let AI read this?', p: 'It goes to our server, where an AI run by Cloudflare reads it. It isn\u2019t kept or used for training.', rows: rows,
+    go: 'Use AI', no: 'Not now', on: function () { try { localStorage.setItem('lift.ai.v2', lfCyOn() ? 'c' : '1'); localStorage.removeItem('lift.ai.v1'); } catch (e) {} yes(); }, off: no || undefined });
+}
+/* one way out to the AI: cb gets { f } or { e: why not } */
+function aiPost(path, b, cb) {
+  var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
+  fetch(FR_URL + '/v1/ai/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return r.ok && j.f ? { f: j.f } : { e: j.error || 'busy' }; }); }, function () { return { e: 'net' }; }).then(function (r) { clearTimeout(tm); cb(r); });
 }
 function aiSend(t, was, days, cb) {
-  var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 25000), b = { t: t };
+  var b = { t: t };
   if (was) { b.was = {}; Object.keys(was).forEach(function (k) { var v = was[k]; if (k !== 'swap' && (Array.isArray(v) ? v.length : v)) b.was[k] = v; }); b.now = days.map(function (d) { return DOW_LONG[d.w] + ': ' + d.ex.map(function (x) { return exName(x.id); }).join(', '); }); }
-  fetch(FR_URL + '/v1/ai/split', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return r.ok && j.f ? { f: aiClean(j.f) } : { e: j.error || 'busy' }; }); }, function () { return { e: 'net' }; }).then(function (r) { clearTimeout(tm); cb(r); });
+  aiPost('split', b, function (r) { cb(r.f ? { f: aiClean(r.f) } : r); });
 }
 var AI_WHY = { day: 'The free AI is used up for today. Pick here instead.', you: 'You\u2019ve used today\u2019s AI goes. Pick here instead.', net: 'No connection to the AI. Pick here instead.', busy: 'The AI didn\u2019t answer. Pick here instead.', no: 'Pick what you want.', lost: 'That didn\u2019t say enough to go on. Pick here instead.' };
 /* the Describe tab: asks, then shows what it built. api: { host, foot(list), title(t), days, name(v), hand() } */
@@ -9960,12 +10016,7 @@ function aiPanel(api) {
   }
   function gotView(h) {
     var p = el('<div class="ai-p"></div>'); aiPills(f, api.days).forEach(function (t) { var x = el('<span></span>'); x.textContent = t; p.appendChild(x); }); h.appendChild(p);
-    api.days.forEach(function (d, i) {
-      var c = el('<div class="ai-d"><button type="button" class="ai-dh"><span><b></b><em></em></span>' + IC.chev + '</button></div>'), t = $('.ai-dh', c); $('b', t).textContent = DOW_LONG[d.w] + ' \u00b7 ' + d.n; $('em', t).textContent = d.ex.length + (d.ex.length === 1 ? ' exercise' : ' exercises') + ' \u00b7 about ' + Math.round(aiMin(d.ex) / 5) * 5 + ' min'; t.setAttribute('aria-expanded', String(open === i));
-      t.addEventListener('click', function () { open = open === i ? -1 : i; paint(1); });
-      if (open === i) d.ex.forEach(function (x) { var r = el('<button type="button" class="ai-r"><span></span><i class="lf-num"></i></button>'); $('span', r).textContent = exName(x.id); $('i', r).textContent = x.sets + ' \u00d7 ' + lfRange(x.lo, x.hi) + (/plank|hold/i.test(exName(x.id)) ? ' s' : ''); r.setAttribute('aria-label', exName(x.id) + ', change'); r.addEventListener('click', function () { lfPicker(function (id) { if (d.ex.some(function (y) { return y.id === id; })) return; f.swap.push({ from: x.id, to: id, w: d.w }); x.id = id; note = null; paint(1); }); }); c.appendChild(r); });
-      h.appendChild(c);
-    });
+    aiDays(h, api.days, open, function (i) { open = i; paint(1); }, function (d, x, was, id) { f.swap.push({ from: was, to: id, w: d.w }); note = null; paint(1); });
     if (note) { var nt = el('<div class="ai-n" role="status"><p></p></div>'); $('p', nt).textContent = note.d; if (note.undo) { var u = mk('Undo', ''); u.addEventListener('click', note.undo); nt.appendChild(u); } h.appendChild(nt); }
     aiNotes(f, api.days).forEach(function (t) { var x = el('<p class="ai-l"></p>'); x.textContent = t; h.appendChild(x); });
     var ln = el('<div class="ai-ln"></div>'), again = mk('Start again', 'ai-tx'), hand = mk('Edit by hand', 'ai-tx'); again.addEventListener('click', function () { seq++; busy = 0; f = null; pick = ''; note = null; api.days.length = 0; api.name(''); paint(); }); hand.addEventListener('click', api.hand); ln.appendChild(again); ln.appendChild(hand); h.appendChild(ln);
@@ -9976,6 +10027,196 @@ function aiPanel(api) {
   }
   function paint(keep) { var h = api.host, bd = h.closest('.lf-sh-bd'), top = bd ? bd.scrollTop : 0; h.textContent = ''; h.classList.toggle('is-busy', !!busy); api.title(f ? 'Your split' : 'Create split', !!f); if (f) gotView(h); else if (pick) pickView(h); else askView(h); if (bd) bd.scrollTop = keep || f && busy ? top : 0; }
   return { paint: paint, built: function () { return !!f; } };
+}
+/* ── PASTE ANYTHING ─────────────────────────────────────────────────────
+   A clean list is read here, at once, by planParse and costs nothing. A
+   message is not a list: several exercises in one sentence, words where the
+   figures should be. That goes to the AI, which hands back names and figures
+   as they were written; every name is then matched to the library here, and
+   whatever was left out is filled in here and listed, so it is never passed
+   off as something they said. */
+function rdPats(l) { return (l.match(/\d{1,2}\s*(?:sets?\s*(?:of)?|[x×*])\s*\d{1,3}/gi) || []).length; }
+/* does this need more than the list reader? */
+function rdNeed(t) {
+  var ls = String(t || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean), n = 0, many = false, left = 0;
+  planParse(t).forEach(function (d) { n += d.ex.length; });
+  if (!n) return String(t || '').trim().length > 24 && /[a-z]{3}/i.test(t);
+  ls.forEach(function (l) {
+    /* two names in one line are two exercises, unless the second is only the kit for the first ("Row, barbell 4x8") */
+    var ids = {}; l.split(/[,;.]\s|\bthen\b/i).forEach(function (q) { q = q.replace(/\d.*$/, '').replace(/^.*\s[-\u2013:]\s/, '').replace(/^\s*(?:some|a few|and|do|did|hit)\b/i, '').trim(); if (q.length < 3 || /^(?:barbell|dumbbells?|cables?|machine|smith|flat|incline|seated|standing|heavy|light)$/i.test(q)) return; var m = planBare(q) || planMatch(q); if (m) ids[m.id] = 1; });
+    if (Object.keys(ids).length > 1 || rdPats(l) > 1 && /[,;]\s|\bthen\b/i.test(l)) many = true;
+    else if (!planParse(l).length && l.split(/\s+/).length > 5 && !/^(?:rest|warm|cool|note|tempo|rpe|rir)\b/i.test(l)) left++;
+  });
+  return many || left > ls.length * .4;
+}
+/* does it read like something already lifted: a day gone by, or a weight with its reps after it */
+function rdDone(t) { return /\b(?:yday|yesterday|last night|this morning|i did|just did|did today)\b/i.test(t) || /[a-z]\s+\d{2,3}(?:\.\d+)?\s*(?:kgs?|lbs?)?\s*[x×@:]?\s*\d{1,2}(?:\s*[ ,/]\s*\d{1,2}){1,}\b/i.test(t) || /\b(?:1[3-9]|[2-9]\d|\d{3})(?:\.\d+)?\s*(?:kgs?|lbs?)?\s*[x×]\s*\d{1,2}\b/i.test(t); }
+var RD_WHY = { day: 'The free AI is used up for today. Put each exercise on its own line, like Bench press 4x8, and it still works.', you: 'That\u2019s today\u2019s AI goes used. Put each exercise on its own line, like Bench press 4x8, and it still works.', net: 'No connection, so only a plain list can be read. Put each exercise on its own line, like Bench press 4x8.', busy: 'The AI didn\u2019t answer. Try again, or put each exercise on its own line, like Bench press 4x8.', none: 'No exercises found in that.' };
+function rdPost(t, cb) { aiPost('read', { t: String(t).slice(0, 3000) }, function (r) { cb(r.f && (!r.f.days || !r.f.days.length || r.f.kind === 'none') ? { e: 'none' } : r); }); }
+function rdId(x) { return x.name ? aiEx(x.name, 'gym') || (x.said ? aiEx(x.said, 'gym') : '') : ''; }
+/* the AI's days as the form's own: matched, given a weekday, and every gap filled and marked */
+function rdPlan(f) {
+  var out = f.days.map(function (d) {
+    var seen = {}, o = { n: d.name || '', dow: d.day ? AI_DOW.indexOf(d.day) : undefined, ex: [] };
+    d.ex.forEach(function (x) {
+      var id = rdId(x), e = id && exById(id), did = x.did || [], lo = x.lo, hi = x.hi, sets = x.sets, fill = 0; if (id && seen[id]) return; if (id) seen[id] = 1;
+      if (did.length) { sets = did.reduce(function (a, q) { return a + q.n; }, 0); lo = Math.min.apply(null, did.map(function (q) { return q.r; })); hi = Math.max.apply(null, did.map(function (q) { return q.r; })); }
+      if (!sets) { sets = 3; fill = 1; }
+      if (!lo) { fill = 1; if (LF_HOLD[id]) { lo = 30; hi = 60; } else if (e && !e.c) { lo = 10; hi = 15; } else { lo = 8; hi = 12; } }
+      o.ex.push({ id: id || null, raw: x.name, said: x.said || x.name, sets: Math.min(12, sets), lo: lo, hi: hi, fill: fill });
+    });
+    return o;
+  }).filter(function (d) { return d.ex.length; });
+  planWeek(out); out.forEach(function (d) { if (!d.n) d.n = planDayName(d); });
+  return out;
+}
+/* each day on a weekday: the one it names, or the first one free */
+function planWeek(got) {
+  var used = {};
+  got.forEach(function (d) { if (d.dow !== undefined && !used[d.dow]) { d.w = d.dow; used[d.w] = 1; } });
+  got.forEach(function (d) { if (d.w === undefined) { var f = [1, 2, 3, 4, 5, 6, 0].filter(function (q) { return !used[q]; })[0]; d.w = f === undefined ? 1 : f; used[d.w] = 1; } });
+}
+function rdPill(h, t) { var x = el('<span></span>'); x.textContent = t; h.appendChild(x); return x; }
+/* THE DAYS, one open at a time: Describe and Paste show what they made the same way. A row opens the picker, so a wrong match is one press to put right. */
+function aiDays(h, days, open, tog, chg) {
+  days.forEach(function (d, i) {
+    var c = el('<div class="ai-d"><button type="button" class="ai-dh"><span><b></b><em></em></span>' + IC.chev + '</button></div>'), t = $('.ai-dh', c); $('b', t).textContent = DOW_LONG[d.w] + ' \u00b7 ' + d.n; $('em', t).textContent = lfExN(d.ex.length) + ' \u00b7 about ' + Math.round(aiMin(d.ex) / 5) * 5 + ' min'; t.setAttribute('aria-expanded', String(open === i));
+    t.addEventListener('click', function () { tog(open === i ? -1 : i); });
+    if (open === i) d.ex.forEach(function (x) { var nm = x.id ? exName(x.id) : x.raw, r = el('<button type="button" class="ai-r"><span></span><i class="lf-num"></i></button>'); $('span', r).textContent = nm; $('i', r).textContent = x.id ? rdFig(x) : 'Choose'; if (!x.id) r.classList.add('is-no'); r.setAttribute('aria-label', nm + (x.id ? ', change' : ', not in the library, choose one')); r.addEventListener('click', function () { rdPick(d, x, chg); }); c.appendChild(r); });
+    h.appendChild(c);
+  });
+}
+function rdFig(x) { return x.sets + ' \u00d7 ' + lfRange(x.lo, x.hi) + (LF_HOLD[x.id] || /plank|hold/i.test(exName(x.id)) ? ' s' : ''); }
+function rdPick(d, x, chg) { lfPicker(function (id) { if (d.ex.some(function (y) { return y.id === id; })) return; var was = x.id; x.id = id; x.alts = null; chg(d, x, was, id); }); }
+/* what the app filled in, beside the words it filled in for */
+function rdFilled(h, days, chg) {
+  var l = []; days.forEach(function (d) { d.ex.forEach(function (x) { if (x.fill && x.id) l.push([d, x]); }); }); if (!l.length) return;
+  h.appendChild(el('<span class="lf-flab">Filled in for you</span>')); var c = el('<div class="ai-d ai-fl"></div>');
+  l.slice(0, 8).forEach(function (q) { var x = q[1], r = el('<button type="button" class="ai-r"><b></b><i class="lf-num"></i></button>'); $('b', r).textContent = '\u201c' + x.said + '\u201d'; $('i', r).textContent = exName(x.id); var fg = el('<em></em>'); fg.textContent = rdFig(x); $('i', r).appendChild(fg); r.addEventListener('click', function () { rdPick(q[0], x, chg); }); c.appendChild(r); });
+  h.appendChild(c);
+}
+/* A SESSION ALREADY DONE goes into the record on the day it was, at noon because nobody writes the hour. Undo takes it out again and puts back a rest day it replaced. */
+function rdWhen(k) { var t = today(); if (k === 'yesterday') return ymd(addDays(t, -1)); var i = AI_DOW.indexOf(k); return i < 0 ? ymd(t) : ymd(addDays(t, -((t.getDay() - i + 7) % 7))); }
+function rdSession(f) {
+  var lb = (f.unit || S.unit) === 'lb', x = [];
+  f.days.forEach(function (d) { d.ex.forEach(function (e) {
+    var id = rdId(e), sets = []; (e.did || []).forEach(function (q) { for (var i = 0; i < q.n && sets.length < 20; i++) sets.push({ w: capW(lb ? q.w * LB : q.w), r: capR(q.r) }); });
+    if (!sets.length) return; var had = id && x.filter(function (y) { return y.id === id; })[0]; if (had) had.sets = had.sets.concat(sets); else x.push({ id: id || null, raw: e.name, sets: sets });
+  }); });
+  return { d: rdWhen(f.when), n: f.days[0].name || planDayName({ ex: x }), x: x };
+}
+function rdLog(q) {
+  var n = q.x.reduce(function (a, e) { return a + e.sets.length; }, 0), tk = ymd(today()), len = Math.max(20, Math.min(120, n * 3)) * 60000, s = q.d === tk ? Date.now() - len : new Date(q.d + 'T12:00:00').getTime();
+  var w = { id: lfId(), d: q.d, s: s, e: s + len, n: q.n.slice(0, 40), rt: null, x: q.x.map(function (e) { var id = e.id || lfMakeEx(e.raw).id; return { id: id, n: exName(id), sets: e.sets }; }), cd: null }, rest = S.rd[q.d], i = 0;
+  while (i < S.wo.length && (S.wo[i].d < w.d || S.wo[i].d === w.d && S.wo[i].s <= w.s)) i++;
+  S.wo.splice(i, 0, w); delete S.rd[q.d]; lfSave(); lfRender(); lfWoMoved(); buzz(12);
+  lfToast('Added to ' + rdDayName(q.d), function () { S.wo = S.wo.filter(function (y) { return y.id !== w.id; }); if (rest) S.rd[q.d] = rest; lfSave(); lfRender(); lfWoMoved(); });
+}
+function rdDayName(k) { return k === ymd(today()) ? 'today' : k === ymd(addDays(today(), -1)) ? 'yesterday' : fmtDay(k); }
+/* the way it is written in a gym: one weight, then its reps */
+function rdSetTxt(sets) { var o = []; sets.forEach(function (q) { var l = o[o.length - 1]; if (l && l.w === q.w) l.r.push(q.r); else o.push({ w: q.w, r: [q.r] }); }); return o.map(function (q) { return fmtWS(q.w) + ' \u00d7 ' + q.r.join(', '); }).join(' \u00b7 '); }
+
+/* ── ASK YOUR COACH ─────────────────────────────────────────────────────
+   Every figure is worked out here, from the log. They go with the question,
+   the AI says it in words, and names which of them to show; the drawing is
+   done here from the same figures. Two things are checked on the way back: a
+   sentence with a figure in it that was never sent is dropped, and so is one
+   that tells you to change an exercise. Nothing asked is kept. */
+function coLifts(q) {
+  var from = ymd(addDays(today(), -56)), c = {}; S.wo.forEach(function (w) { if (w.d >= from) w.x.forEach(function (e) { c[e.id] = (c[e.id] || 0) + 1; }); });
+  var qt = planToks(q || ''), all = Object.keys(c).filter(function (id) { return exById(id); }), hit = function (id) { return planToks(exName(id)).filter(function (t) { return qt.indexOf(t) >= 0; }).length; };
+  return all.sort(function (a, b) { return hit(b) - hit(a) || c[b] - c[a]; }).slice(0, 10);
+}
+function coTg(id) { var o = null; lfProg().days.forEach(function (r) { if (!o && r.tg && r.tg[id]) o = r.tg[id]; }); return o; }
+function coLift(id) {
+  var h = historyFor(id).filter(function (x) { return x.sets.some(function (q) { return q.r > 0; }); }).slice(-5); if (!h.length) return null;
+  var best = h.map(function (x) { return x.sets.reduce(function (a, q) { return !a || (q.w ? e1rm(q.w, q.r) : q.r) > (a.w ? e1rm(a.w, a.r) : a.r) ? q : a; }, null); });
+  return { id: id, n: exName(id), best: best, d: h.map(function (x) { return x.w.d; }), v: best.map(function (q) { return q.w ? e1rm(q.w, q.r) : q.r; }), st: lfPvOf(id) };
+}
+/* weekly sets for a muscle over the last four whole weeks, or as many as there have been, beside its target */
+function coSets() {
+  var m = monday(today()), first = S.wo.reduce(function (a, w) { return !a || w.d < a ? w.d : a; }, ''), wk = 0; for (var i = 1; i <= 4; i++) if (first && first <= ymd(addDays(m, -7 * i + 6))) wk = i;
+  var got = lfMuscleSets(wk ? addDays(m, -7 * wk) : m, wk ? addDays(m, -1) : today());
+  return lfTargets().map(function (t) { return { m: t[0], n: Math.round((got[t[0]] || 0) / Math.max(1, wk)), t: t[2] }; });
+}
+function coWeeks() { var m = monday(today()), o = []; for (var i = 4; i >= 0; i--) o.push(windowStats(addDays(m, -7 * i), addDays(m, -7 * i + 6)).wo); return o; }
+function coFacts(q) {
+  var L = [], t = today(), figs = {}, wk = coWeeks(), rt = lfToday(), l30 = windowStats(addDays(t, -29), t), p30 = windowStats(addDays(t, -59), addDays(t, -30)), short = function (k) { var x = parseYmd(k); return x.getDate() + ' ' + MON[x.getMonth()].slice(0, 3); };
+  L.push('Weights are in ' + S.unit + '. Goal: ' + zg()[0].toLowerCase() + '. Trained for: ' + zx()[1].toLowerCase() + '.');
+  L.push('Workouts this week so far: ' + wk[4] + (S.goal ? ', their goal is ' + S.goal + ' a week' : '') + '. The four weeks before, oldest first: ' + wk.slice(0, 4).join(', ') + '.');
+  L.push('Last 30 days: ' + l30.wo + ' workouts, ' + l30.sets + ' sets, ' + lfPrsIn(ymd(addDays(t, -29)), ymd(t)).length + ' records. The 30 days before: ' + p30.wo + ' workouts, ' + p30.sets + ' sets.');
+  figs['workouts a week'] = { k: 'wk', v: wk.slice(0, 4), n: S.goal ? wk[4] + ' of ' + S.goal : String(wk[4]) };
+  L.push('Today: ' + (lfIsRest() ? 'a rest day' : woOn(ymd(t)).length ? 'already trained' : rt ? rt.n + ' is planned' : 'nothing planned') + '.');
+  var lw = woSorted().slice(-1)[0]; if (lw) { var ago = Math.round((new Date(ymd(t) + 'T12:00') - new Date(lw.d + 'T12:00')) / 864e5); L.push('Last workout: ' + lw.n + ', ' + (ago ? ago + (ago === 1 ? ' day ago' : ' days ago') : 'today') + '.'); }
+  var s = coSets(); if (s.length) L.push('Sets a week for each muscle, average of the last weeks, then the target: ' + s.map(function (x) { figs[(x.m + ' sets').toLowerCase()] = { k: 'set', m: x.m, n: x.n + ' of ' + x.t }; return x.m + ' ' + x.n + ' of ' + x.t; }).join('; ') + '.');
+  L.push('Their lifts, best set of each of the last sessions, oldest first:');
+  coLifts(q).forEach(function (id) {
+    var c = coLift(id); if (!c) return; var a = lfAim({ id: id, tg: coTg(id) }), st = c.st && c.st.st;
+    figs[c.n.toLowerCase()] = { k: 'lift', c: c };
+    L.push('- ' + c.n + ', last ' + c.best.length + (c.best.length === 1 ? ' session: ' : ' sessions: ') + c.best.map(function (b, i) { return fmtWS(b.w) + ' x ' + b.r + ' on ' + short(c.d[i]); }).join(', ') + '. ' + (lfStalled(id, (coTg(id) || [])[2] || 12) || st === 'stall' ? 'Stuck. ' : st === 'up' ? 'Going up. ' : st === 'new' ? 'New, too soon to say. ' : 'Holding steady. ') + (a && a.note ? 'next: ' + a.note + '.' : ''));
+  });
+  var ft = S.wo.slice(-6).filter(function (w) { return lfFelt(w).length; }).slice(-3); if (ft.length) L.push('How they said it felt: ' + ft.map(function (w) { return w.n + ' on ' + short(w.d) + ', ' + lfFeltLabs(w).join(' and ').toLowerCase(); }).join('; ') + '.');
+  if (lfEzOn()) L.push('They are in an easier week on purpose, with lighter weights.');
+  if (lfCyOn()) { var ln = lfCyTrainLine(ymd(t)); if (ln) L.push('Today in their cycle: ' + ln.t + '. ' + ln.s); }
+  L.push('can show: ' + Object.keys(figs).slice(0, 26).join(' | '));
+  return { t: L.join('\n').slice(0, 5000), figs: figs };
+}
+var CO_SWAP = /\b(?:swap|replac|switch(?:ing)?\s+(?:to|out|it|your|the)|substitut|drop\s+(?:the|your)\s+\w+\s*(?:press|curl|raise|row|squat|deadlift|extension|exercise)|add\s+(?:an?|another|more)\s+(?:new\s+)?exercise|different exercise|instead of (?:the |your )?\w+ (?:press|curl|raise|row|squat))/i;
+/* A FIGURE COUNTS AS SENT ONLY AS WHAT IT WAS SENT AS. Any 14 in the facts used to let "14 reps" through, which had been 14 workouts, so reps are held to the reps, weights to the weights and sets to the sets; anything else has to be in there somewhere, or in what you asked. */
+function coGuard(tx, facts, q) {
+  var day = /\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, days = facts.match(day) || [], f = facts.replace(day, ' ') + ' ' + q, N = function (n) { return parseFloat(String(n).replace(',', '.')); };
+  var set = function (re, t) { var o = {}, m; re.lastIndex = 0; while ((m = re.exec(t))) o[N(m[1])] = 1; return o; }, num = '(\\d+(?:[.,]\\d+)?)';
+  var any = set(new RegExp(num, 'g'), f), has = { r: set(/(?:[x\u00d7]\s*|\bfor )(\d+)/g, f), w: set(new RegExp(num + '\\s*(?:[x\u00d7]|kg|lb)', 'g'), f), s: set(/(\d+)(?= of \d| sets?)/g, f) }, of = set(/ of (\d+)/g, f);
+  (q.match(/\d+(?=\s*reps?)/g) || []).forEach(function (n) { has.r[N(n)] = 1; });
+  return String(tx || '').replace(/(\d)\.(\d)/g, '$1\u0001$2').replace(/([.!?])\s+/g, '$1\u0002').split('\u0002').map(function (x) { return x.replace(/\u0001/g, '.').trim(); }).filter(function (x) {
+    if (!x || CO_SWAP.test(x)) return false; var t = x.replace(day, function (d) { return days.indexOf(d) >= 0 ? ' ' : d; }), all = Object.keys(set(new RegExp(num, 'g'), t)), only = function (re, a, b) { return Object.keys(set(re, t)).every(function (n) { return a[n] || b && b[n]; }); };
+    return all.every(function (n) { return any[n]; }) && only(/(\d+)\s*(?:more |extra |clean |good )?reps?\b/g, has.r) && only(new RegExp(num + '\\s*(?:kg|kgs|kilos?|lbs?|pounds?)\\b', 'gi'), has.w) && only(/(\d+)\s*(?:\w+ )?sets?\b/g, has.s, of);
+  }).join(' ');
+}
+/* the figure it meant: by its name, or by the exercise that name is */
+function coPick(figs, k) {
+  k = String(k).toLowerCase().trim(); if (figs[k]) return figs[k]; var m = planBare(k) || planMatch(k), n = m ? exName(m.id).toLowerCase() : ''; if (n && figs[n]) return figs[n];
+  return Object.keys(figs).filter(function (x) { return k.length > 3 && (x.indexOf(k) >= 0 || k.indexOf(x) >= 0); }).map(function (x) { return figs[x]; })[0];
+}
+function coFig(f) {
+  var r = el('<div class="co-r"><span></span><div class="co-b" aria-hidden="true"></div><b class="lf-num"></b></div>'), v = null;
+  if (f.k === 'lift') { v = f.c.v; var l = f.c.best[f.c.best.length - 1]; $('span', r).textContent = f.c.n; $('b', r).textContent = fmtWS(l.w) + ' \u00d7 ' + l.r; }
+  else { $('span', r).textContent = f.k === 'wk' ? 'Workouts this week' : f.m + ' sets a week'; $('b', r).textContent = f.n; if (f.k === 'wk') v = f.v; }
+  var bx = $('.co-b', r), top = v ? Math.max.apply(null, v) : 0; if (v && v.length > 1 && top > 0) v.forEach(function (x) { var i = el('<i></i>'); i.style.height = Math.max(3, Math.round(22 * x / top)) + 'px'; bx.appendChild(i); }); else bx.remove();
+  return r;
+}
+var CO_WHY = { day: 'The free AI is used up for today. Ask again tomorrow.', you: 'That\u2019s your 5 questions for today. Ask again tomorrow.', net: 'No connection. Try again when you\u2019re online.', busy: 'The coach didn\u2019t answer. Try again in a moment.', lost: 'I can\u2019t tell that from your log. Try asking about a lift, a muscle or your week.' };
+function coAsks() {
+  var o = [], low = function (n) { n = n.replace(/^Barbell /, ''); return n.charAt(0).toLowerCase() + n.slice(1); }, L = coLifts(''), st = L.filter(function (id) { var p = lfPvOf(id); return p && p.st === 'stall' || lfStalled(id, (coTg(id) || [])[2] || 12); })[0], s = coSets().filter(function (x) { return x.t > 0; }).sort(function (a, b) { return a.n / a.t - b.n / b.t; })[0];
+  o.push(st ? 'Why is my ' + low(exName(st)) + ' stuck?' : L[0] ? 'How is my ' + low(exName(L[0])) + ' going?' : 'What should I work on?');
+  o.push(s && s.n < s.t ? 'Am I doing enough for my ' + low(s.m) + '?' : 'Am I doing enough each week?'); o.push('Is it a good day to go heavy?'); o.push('How was my last month?');
+  return o;
+}
+function lfCoachSheet() {
+  var b = el('<div><div class="co-l"></div><div class="co-t" role="log" aria-live="polite"></div></div>'), th = $('.co-t', b), was = null, busy = 0, seq = 0;
+  coAsks().forEach(function (q) { var x = el('<button type="button"><span></span>' + IC.chev + '</button>'); $('span', x).textContent = q; x.addEventListener('click', function () { ask(q); }); $('.co-l', b).appendChild(x); });
+  var fd = el('<div class="ai-f co-f"><input class="lf-field" id="lfCoQ" maxlength="200" enterkeyhint="send" autocomplete="off" aria-label="Ask your coach" placeholder="Ask about your training" /><button type="button" id="lfCoGo" aria-label="Ask"><svg class="lf-ic" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>'), inp = $('input', fd), go = $('button', fd);
+  var s = lfSheet({ title: 'Ask your coach', body: b, foot: [fd], key: 'coach', onClose: function () { seq++; } }); s.foot.classList.add('ai-ft'); s.el.classList.add('is-co');
+  function send() { var t = inp.value.trim(); if (t.length > 2) ask(t); }
+  go.addEventListener('click', send); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+  function ask(t) {
+    if (busy) return; inp.blur();
+    aiConsent(function () {
+      var my = ++seq, f = coFacts(t), me = el('<div class="co-me"></div>'), w = el('<p class="co-w" role="status">Looking at your log\u2026</p>'); busy = 1; go.disabled = inp.disabled = true; inp.value = ''; buzz(6);
+      $('.co-l', b).hidden = true; me.textContent = t; th.appendChild(me); th.appendChild(w); show(me);
+      aiPost('coach', { t: t, facts: f.t, was: was }, function (r) {
+        if (my !== seq) return; busy = 0; go.disabled = inp.disabled = false; inp.placeholder = 'Ask something else'; w.remove();
+        var a = r.f ? coGuard(r.f.a, f.t, t) : '', n = r.f ? coGuard(r.f.n, f.t, t) : '', p = el('<p class="co-a"></p>');
+        if (!a) { p.className = 'co-a is-2'; p.textContent = CO_WHY[r.f ? 'lost' : r.e] || CO_WHY.busy; th.appendChild(p); if (!r.f) inp.value = t; show(me); return; }
+        p.textContent = a; th.appendChild(p); was = { t: t, a: (a + ' ' + n).trim() };
+        var pick = (r.f.show || []).map(function (k) { return coPick(f.figs, k); }).filter(function (x, i, l) { return x && l.indexOf(x) === i; }).slice(0, 2);
+        if (pick.length) { var c = el('<div class="co-c"></div>'); pick.forEach(function (x) { c.appendChild(coFig(x)); }); th.appendChild(c); }
+        if (n) { var q = el('<p class="co-a is-2"></p>'); q.textContent = n; th.appendChild(q); }
+        buzz(8); show(me);
+      });
+    }, null, 1);
+  }
+  function show(x) { s.body.scrollTop = Math.max(0, x.offsetTop - s.body.offsetTop - 8); }
 }
 function lfSplitForm(days, name, tab) {
   tab = tab || 'paste'; days = days || []; if (spMade.length) S.ex = S.ex.filter(function (q) { return spMade.indexOf(q.id) < 0; }); spMade = [];
@@ -9988,20 +10229,46 @@ function lfSplitForm(days, name, tab) {
   var spIc = '';
   /* PASTE THE WHOLE THING AND THE DAYS ARE MADE. No pressing Read, no pasting a day at a time: the text is read as it arrives and the days appear under it, each on its weekday. A photo or PDF, which only the phone can read, comes in through the same form. */
   var pt = $('#lfSpPaste', b), pTimer = 0, lastRead = '';
-  function readPaste() {
-    var v = pt.value; if (!v.trim()) return;
+  var rd = 0, rdOpen = 0, rdBusy = 0, rdSeq = 0, rdH = el('<div id="lfRd" hidden></div>'), why = el('<p class="ai-l" id="lfRdWhy" role="status" hidden></p>'), rdGo = el('<button type="button" class="lf-btn is-ink is-full" id="lfRdGo">Read it</button>');
+  function readPaste(force) {
+    var v = pt.value; if (force !== true) why.hidden = true; if (!v.trim()) { if (tab === 'paste') feet([save]); return; }
     /* a split somebody shared is not a list to read, it is the split: open it */
     if (/#p=|LIFT1:/.test(v)) { var shp = lfProgUnpack(v); if (shp) { pt.value = ''; s.close(true); lfProgPreview(shp); return; } }
+    /* a message rather than a list: it waits for Read it instead of guessing half of it */
+    if (force !== true && rdNeed(v)) { feet(days.some(function (d) { return d.ex.length; }) ? [rdGo, 'save'] : [rdGo]); return; }
+    if (tab === 'paste') feet([save]);
     var got = planParse(v);
-    if (!got.length) { if (v.length > 24) lfToast('No exercises found. Lines like "Bench press 4x8" work best'); return; }
-    var used = {}, free = function () { return [1, 2, 3, 4, 5, 6, 0].filter(function (q) { return !used[q]; })[0]; };
-    got.forEach(function (d) { if (d.dow !== undefined && !used[d.dow]) { d.w = d.dow; used[d.w] = 1; } });
-    got.forEach(function (d) { if (d.w === undefined) { var f = free(); d.w = f === undefined ? 1 : f; used[d.w] = 1; } });
+    if (!got.length) { if (v.length > 24 && why.hidden) lfToast('No exercises found. Lines like "Bench press 4x8" work best'); return; }
+    planWeek(got);
     /* pasting over days you built by hand can be put back */
     var had = days.slice(), mine = had.some(function (d) { return d.ex.length; }) && JSON.stringify(had) !== lastRead;
-    days.length = 0; got.slice(0, 7).forEach(function (d) { days.push({ w: d.w, n: d.n, ex: d.ex.map(function (x) { return { id: x.id, raw: x.raw, alts: x.alts, sets: x.sets, lo: x.lo, hi: x.hi }; }) }); });
-    lastRead = JSON.stringify(days); paint();
-    if (mine) lfToast('Your days were replaced', function () { days.length = 0; had.forEach(function (d) { days.push(d); }); lastRead = ''; clearTimeout(pTimer); pt.value = ''; paint(); });
+    take(got.slice(0, 7).map(function (d) { return { w: d.w, n: d.n, ex: d.ex.map(function (x) { return { id: x.id, raw: x.raw, alts: x.alts, sets: x.sets, lo: x.lo, hi: x.hi }; }) }; }), mine ? had : null);
+  }
+  function take(l, had) {
+    days.length = 0; l.forEach(function (d) { days.push(d); }); lastRead = JSON.stringify(days); paint();
+    if (had) lfToast('Your days were replaced', function () { rd = 0; days.length = 0; had.forEach(function (d) { days.push(d); }); lastRead = ''; clearTimeout(pTimer); pt.value = ''; paint(); if (tab === 'paste') go2('paste'); });
+  }
+  /* READ BY THE AI, then shown the way Describe shows a split. If it can't be, what the list reader finds is used and the page says why. */
+  rdGo.addEventListener('click', function () {
+    var t = pt.value.trim(); if (!t || rdBusy) return; pt.blur();
+    aiConsent(function () {
+      var my = ++rdSeq; rdBusy = 1; rdGo.textContent = 'Reading it\u2026'; rdGo.disabled = pt.disabled = true; why.hidden = true;
+      rdPost(t, function (r) {
+        if (my !== rdSeq || !document.contains(b)) return; rdBusy = 0; rdGo.textContent = 'Read it'; rdGo.disabled = pt.disabled = false;
+        if (!r.f) { why.textContent = RD_WHY[r.e] || RD_WHY.busy; why.hidden = false; readPaste(true); if (!days.length) feet([rdGo]); return; }
+        var had = days.slice(), mine = had.some(function (d) { return d.ex.length; }) && JSON.stringify(had) !== lastRead, l = rdPlan(r.f);
+        if (!$('#lfSpN', b).value.trim()) $('#lfSpN', b).value = l.length + '-day split';
+        rd = 1; rdOpen = 0; take(l, mine ? had : null); if (tab === 'paste') go2('paste'); s.body.scrollTop = 0; buzz(8);
+      });
+    }, function () { readPaste(true); if (!days.length) feet([rdGo]); });
+  });
+  function paintRd() {
+    rdH.textContent = ''; var p = el('<div class="ai-p"></div>'), n = days.reduce(function (a, d) { return a + d.ex.length; }, 0), top = s.body.scrollTop;
+    rdPill(p, days.length + (days.length === 1 ? ' day' : ' days')); rdPill(p, lfExN(n)); rdH.appendChild(p);
+    aiDays(rdH, days, rdOpen, function (i) { rdOpen = i; paintRd(); }, paintRd); rdFilled(rdH, days, paintRd);
+    var ln = el('<div class="ai-ln"><button type="button" class="ai-tx">Start again</button><button type="button" class="ai-tx">Edit by hand</button></div>'), bs = $$('button', ln);
+    bs[0].addEventListener('click', function () { rd = 0; days.length = 0; lastRead = ''; pt.value = ''; $('#lfSpN', b).value = ''; go2('paste'); }); bs[1].addEventListener('click', function () { go2('hand'); s.body.scrollTop = 0; });
+    rdH.appendChild(ln); s.body.scrollTop = top;
   }
   pt.addEventListener('input', function () { clearTimeout(pTimer); pTimer = setTimeout(readPaste, 250); });
   pt.addEventListener('paste', function () { clearTimeout(pTimer); pTimer = setTimeout(readPaste, 30); });
@@ -10010,11 +10277,12 @@ function lfSplitForm(days, name, tab) {
     rd.addEventListener('click', function () { var nm = $('#lfSpN', b).value; s.close(true); lfPlanSheet(nm); });
     b.insertBefore(rd, b.firstChild);
   }
-  frm = $$(':scope > *', b); b.insertBefore(aiH, b.firstChild); b.insertBefore(tabs, b.firstChild);
+  pt.insertAdjacentElement('afterend', why); frm = $$(':scope > *', b); b.insertBefore(rdH, b.firstChild); b.insertBefore(aiH, b.firstChild); b.insertBefore(tabs, b.firstChild);
   function go2(t) {
     tab = t; $$('button', tabs).forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.t === t)); });
-    aiH.hidden = t !== 'say'; frm.forEach(function (x) { x.hidden = t === 'say' || (t === 'hand' && (x.id === 'lfSpPaste' || x.id === 'lfSpRead' || x.getAttribute('for') === 'lfSpPaste')); });
-    if (t === 'say') ai.paint(); else { tabs.hidden = false; feet([save]); s.el.setAttribute('aria-label', 'Create split'); $('.lf-sh-hd h2', s.el).textContent = 'Create split'; paint(); }
+    aiH.hidden = t !== 'say'; frm.forEach(function (x) { x.hidden = t === 'say' || (t === 'hand' && (x.id === 'lfSpPaste' || x.id === 'lfSpRead' || x.id === 'lfRdWhy' || x.getAttribute('for') === 'lfSpPaste')) || x === why && !why.textContent; });
+    if (t !== 'paste') rd = 0; rdH.hidden = !rd; if (rd) frm.forEach(function (x) { x.hidden = true; }); else if (t === 'paste' && why.textContent === '') why.hidden = true;
+    if (t === 'say') ai.paint(); else { var tt = rd ? 'Your split' : 'Create split'; tabs.hidden = !!rd; feet([save]); s.el.setAttribute('aria-label', tt); $('.lf-sh-hd h2', s.el).textContent = tt; if (rd) paintRd(); else { paint(); if (t === 'paste' && pt.value.trim() && rdNeed(pt.value) && !days.length) feet([rdGo]); } }
   }
   function feet(l) { s.foot.textContent = ''; s.foot.classList.toggle('ai-ft', l.length > 1); l.forEach(function (n) { s.foot.appendChild(n === 'save' ? save : n); }); }
   function freeDow() { var used = days.map(function (d) { return d.w; }); var o = [1, 2, 3, 4, 5, 6, 0].filter(function (w) { return used.indexOf(w) < 0; }); return o.length ? o[0] : null; }
@@ -10963,6 +11231,7 @@ function lfRenderLib() {
     ['lfNewSplit', 'Create split', '#7ff0b4', '<path d="M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18 14l.8 2.200L21 17l-2.200.8L18 20l-.8-2.200L15 17l2.200-.8z"/>', function () { lfSplitForm(null, '', 'say'); }]];
   if (!newU && !window.__lfInline && lfProgVisible().length) QA.unshift(['lfSplitOpen', 'Your split', '#9ad0ff', lfPgIc(lfProg().ic), lfSplitSheet, lfProg().n]);
   /* LOG A CLASS sits with the other things you do: Pilates, HIIT, yoga are logged here, not tracked */
+  if (S.wo.length > 2) QA.push(['lfCoachOpen', 'Ask your coach', '#ffd28a', '<path d="M6 5h12a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 17h-6l-4.500 3.500V17H6a2.5 2.5 0 0 1-2.500-2.500v-7A2.5 2.5 0 0 1 6 5z"/><path d="M8.500 11h.01M12 11h.01M15.500 11h.01"/>', lfCoachSheet]);
   QA.push(['lfPasteOpen', 'Workout for the day', '#ffd28a', '<rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5V3.5h5v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/>', function () { lfPasteSheet(); }]);
   QA.push(['lfActOpen', 'Log a class', '#ff9ec4', '<path d="M12 5.5a2 2 0 1 0 0-.01M6 21l3-6 3 2 3-2 3 6M8 11l4-2.5 4 2.5"/>', function () { lfActSheet(); }]);
   if (!newU) QA.push(['lfProgMg', 'Manage splits', '#f08ad6', '<rect x="5" y="4" width="14" height="16" rx="2.500"/><path d="M9 9h6M9 13h6M9 17h3"/>', lfProgManage]);
@@ -10973,7 +11242,7 @@ function lfRenderLib() {
   if (lwk) QA.push(['lfLastWeek', 'Last week', '#ffb38a', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8 14h2M12 14h2M8 17h2"/>', function () { var mm = lfLastWeekOf(); if (mm) lfWeekSheet(mm); }]);
   if (lfMonthHas(lmo)) QA.push(['lfLastMonth', 'Last month', '#b8e986', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01"/>', function () { var mm = lfLastMonth(); if (lfMonthHas(mm)) lfMonthSheet(mm); }]);
   QA.push(prevQ);
-  var QG = [['Split', ['lfSplitOpen', 'lfNewSplit', 'lfProgMg']], ['Train', ['lfPasteOpen', 'lfActOpen', 'lfPlansOpen', 'lfLibOpen']], ['Look back', ['lfTrendOpen', 'lfHealthQa', 'lfLastWeek', 'lfLastMonth', 'lfPrevOpen']]];
+  var QG = [['Split', ['lfSplitOpen', 'lfNewSplit', 'lfProgMg']], ['Train', ['lfCoachOpen', 'lfPasteOpen', 'lfActOpen', 'lfPlansOpen', 'lfLibOpen']], ['Look back', ['lfTrendOpen', 'lfHealthQa', 'lfLastWeek', 'lfLastMonth', 'lfPrevOpen']]];
   var qg = el('<div class="lf-qa"></div>');
   QG.forEach(function (g) {
     var rows = g[1].map(function (id) { return QA.filter(function (q) { return q[0] === id; })[0]; }).filter(Boolean);
@@ -12014,7 +12283,7 @@ function lfCyStep(label, key, lo, hi) {
 /* BEFORE IT IS ON: one panel. The last period is optional, but with it the calendar has something to count from the moment it is on. */
 function lfCyIntro() {
   var has = !!(S.cy && Object.keys(S.cy.d).length);
-  var w = el('<div class="lf-cy-intro"><b class="lf-cy-h">Track your cycle</b><p class="lf-cy-s">Log your period to see predictions on the calendar and training notes for each phase. It stays on this phone.</p></div>');
+  var w = el('<div class="lf-cy-intro"><b class="lf-cy-h">Track your cycle</b><p class="lf-cy-s">Log your period to see predictions on the calendar and training notes for each phase.</p></div>');
   var go = el('<button type="button" class="lf-btn is-full lf-cy-go" id="lfCyOn">Start tracking</button>'); w.appendChild(go);
   /* nothing logged yet: the one set-up card asks, whichever door it was opened from */
   go.addEventListener('click', function () {
@@ -12061,7 +12330,7 @@ function lfCyAskOn(at) {
   var rows = [['Know where you are'], ['Train by how you feel'], ['A coach that adapts'], ['Graphs that explain the dips']].map(function (r, i) { return '<div><svg viewBox="0 0 24 24" aria-hidden="true">' + LF_CYI[i] + '</svg>' + r[0] + '</div>'; }).join('');
   var o = el('<div class="lf-gq lf-cyon" role="dialog" aria-modal="true" aria-labelledby="lfCymT"><div class="lf-gq-c" tabindex="-1"><div class="lf-cya-w"><div class="lf-cya-tr">'
     + '<div class="lf-cya-p"><h2 id="lfCymT">Track your cycle</h2><p>Log your period in a tap. Solva fits your training around it.</p><div class="lf-cyon-r">' + rows + '</div><button type="button" class="lf-cyon-go" id="lfCyNext">Next</button></div>'
-    + '<div class="lf-cya-p"><button type="button" class="lf-cya-bk" id="lfCyBack" aria-label="Back">' + IC.left + '</button><h2>Your period</h2><p>Stays on this phone.</p>'
+    + '<div class="lf-cya-p"><button type="button" class="lf-cya-bk" id="lfCyBack" aria-label="Back">' + IC.left + '</button><h2>Your period</h2><p>Tell us about your last one.</p>'
     /* ON IT NOW, OR IT HAS ENDED: asked first, because someone who started this morning has no last period to describe. Now asks only when it started; ended asks how long it lasted too. */
     + '<div class="lf-cyon-w" role="group" aria-label="Your period"><button type="button" data-w="now" aria-pressed="false">On it now</button><button type="button" data-w="end" aria-pressed="false">It has ended</button></div><div class="lf-cyon-r">'
     + '<div data-r="s"><label for="lfCymStart">Started</label><input id="lfCymStart" type="date" max="' + tk + '" /></div>'
@@ -13426,7 +13695,7 @@ function lfHealthSheet() {
     LF_WGT.healthDay({}).then(function (r) { if (!r || !r.ok) { b.textContent = ''; b.appendChild(el('<p class="lf-lab" style="margin:0">Health did not answer</p>')); return; } paint(r); }, function () { b.textContent = ''; b.appendChild(el('<p class="lf-lab" style="margin:0">Health is not available here</p>')); });
   }
   if (S.hkr) { load(); return; }
-  var ask = el('<div><p class="lf-lab" style="margin:0 0 12px">Solva reads your steps, calories, exercise, distance, sleep and heart rate from Health, and shows them here against your own last thirty days. They stay on this phone and are not saved.</p><button type="button" class="lf-btn is-ink is-full" id="lfHiAllow">Allow Health</button></div>');
+  var ask = el('<div><p class="lf-lab" style="margin:0 0 12px">Solva reads your steps, calories, exercise, distance, sleep and heart rate from Health, and shows them here against your own last thirty days.</p><button type="button" class="lf-btn is-ink is-full" id="lfHiAllow">Allow Health</button></div>');
   $('#lfHiAllow', ask).addEventListener('click', function () {
     LF_WGT.healthReadAuth({}).then(function (r) { if (!r || !r.ok) { lfToast('Allow Health in Settings to turn this on'); return; } S.hkr = true; lfSave(); load(); }, function () { lfToast('Health is not available here'); });
   });

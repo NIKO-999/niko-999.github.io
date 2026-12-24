@@ -29,7 +29,15 @@ Single-file apps that share a design system:
   makes the split from the library, so nothing in it can be invented. The
   worker counts neurons in one `LIVE` object and stops under the free 10,000
   a day; the same facts can be picked by hand when it is used up. Asked once
-  (`lift.ai.v1`) before anything typed leaves.
+  (`lift.ai.v2`, `c` when the cycle is part of it) before anything typed leaves.
+  Paste anything: a plain list is still read by `planParse`; a message
+  (`rdNeed`) or a session already done (`rdDone`) goes to `/v1/ai/read`,
+  which returns names and figures as written, and the app fills gaps and
+  says so. Done ones land in the history on their day (`rdLog`).
+  Ask your coach (`lfCoachSheet`, `/v1/ai/coach`, five a day): the app works
+  out every figure (`coFacts`) and draws them; `coGuard` drops a sentence
+  with a figure it was not sent, or one that changes an exercise. The
+  period has no words box: on request, its buttons are quicker.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One
