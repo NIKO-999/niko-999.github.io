@@ -8,7 +8,7 @@
 .plk button{display:block;width:100%;min-height:44px;margin-top:12px;border:0;border-radius:99px;font:inherit;font-size:14px;font-weight:var(--plw);background:var(--pli);color:var(--plb);cursor:pointer;flex:none}.plk button:focus-visible{outline:2px solid var(--pli);outline-offset:3px}
 /* the app's poster (.pl-card), at the size it is here */
 .plk .fr{display:block}.fr>*{position:absolute;z-index:2}.fr h3{width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.fr .plb{z-index:0;width:141%;left:-20.5%;aspect-ratio:1}.fr .is-legb{width:134%;left:-13%}
+.fr .plb{z-index:0;width:141%;left:-20.5%;aspect-ratio:1}.fr .is-legb{width:134%;left:-13%}.fr .is-legf{left:-12%}
 .fr::before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:var(--fh,46%);background:linear-gradient(transparent,var(--plb) 66%)}
 .fr u{z-index:1;left:0;right:0;top:0;background:linear-gradient(color-mix(in srgb,var(--plb) 62%,transparent) 76%,transparent)}
 .fr>small{left:17px;right:16px;top:16px;font-size:11px;line-height:1.2;font-weight:600;color:color-mix(in srgb,var(--pli) 70%,transparent)}
@@ -56,3 +56,9 @@
 .go:active{opacity:.85}
 @media(max-height:560px){.go{bottom:56px;line-height:46px}}
 @media(max-height:460px){.fin img,.dawn .ic{width:96px;margin-left:-48px}.fin .tx p,.dawn .tx p{margin-top:6px;font-size:15px}}
+
+/* the name beside the icon, and its light */
+.wd{position:absolute;left:50%;visibility:hidden;font-size:min(15.5vw,86px);line-height:1;letter-spacing:-.045em;font-weight:700;white-space:nowrap;pointer-events:none;will-change:transform;z-index:4;--g:0}
+.wd span{color:#fff;text-shadow:0 0 .22em color-mix(in srgb,var(--xa) calc(var(--g)*55%),transparent),0 0 .7em color-mix(in srgb,var(--xa) calc(var(--g)*60%),transparent)}
+.dawn .wd{font-weight:500;z-index:-2}.dawn .wd span{color:#fffcf4}.framed .dawn .wd{z-index:4}
+@media(max-height:460px){.wd{font-size:44px}}

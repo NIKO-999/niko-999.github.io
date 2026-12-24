@@ -104,13 +104,16 @@ Single-file apps that share a design system:
   were scenes and were replaced on request, as were muscle targets and a
   mid-workout swap after them. What stands there now is the training plans, then
   the month, then the widgets with the Watch (`scenes.js`, `scenes.css`). The
-  plans are four of the app's sixteen (`lfPlansSheet`), few on request, whose
+  plans are four of the app's sixteen (`lfPlansSheet`), few on request, no two
+  lighting the same muscle (chest, quads, back, glutes), whose
   Details turns the card over to its week: the app's own names, words and
   posters (2.28: the name in big letters over the body, what it trains lit in
   the picked look), painted into one canvas a card because three layers and a
   blend are too much to redo as it turns. `solva/body/` is a copy of the four
   plans' share of `lift/body`, and its licence asks for the Credits link at the
-  foot of both pages, so that is never taken out; the widgets and Watch are drawn off
+  foot of both pages, so that is never taken out. The page ends on the icon
+  stepping aside and Solva sliding out from behind it, lit softly in the look's
+  colour (`signoff`), on request; the widgets and Watch are drawn off
   `ios-wrapper/native`. Solva is ON the App Store (since
   November 2026), so nothing on the site says coming soon: Get Solva sits in the
   bar and again at the foot, and the bar's goes while the foot's is up. The closing list (`extras`) is four features the owner
