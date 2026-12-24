@@ -218,8 +218,13 @@ Single-file apps that share a design system:
   a press. THE APP'S COLOUR GOES WITH IT, as Solva's does, on request (it went
   in as its own choice, moving nothing): the press writes that icon's hue to
   `fuel2.accent.v1`, grey for Graphite, and the cream for Gold, which is
-  Lift's own pairing. Solvas leaves the colour alone, since Fuel has no Solvas
-  look. One way only: the bar of hues still moves the colour by itself and
+  Lift's own pairing. Solvas writes no colour: it is the whole Solvas LOOK
+  (`fuSolvas`, built in the head while `fuel2.icon.v1` is `solvas`, so there is
+  one choice and no second key), Lift's own terraces, frond and night map
+  character for character, cream paper by day and black with green hills by
+  night, Lexend from the app's own folder. It owns every colour while it is on,
+  hides the colour bar, and a tracked day on the calendar is a leaf. Another
+  icon's press takes it off whole. One way only: the bar of hues still moves the colour by itself and
   never the icon, because iOS puts up a note on every icon change. Its Solvas
   sun sits off to the side, because a pale flame tip on a pale sun is one shape.
   Its widgets (Calories, Macros, Water) are `fuel2-ios/native/FuelWidgets`,

@@ -36,12 +36,14 @@
      therefore reaches the status bar on the next launch; the theme colour
      moves at once. */
   var st = document.createElement('meta'); st.name = 'apple-mobile-web-app-status-bar-style';
+  /* the Solvas look is on while the icon is the Solvas one: one key, read here before anything paints */
+  window.fuSolvasOn = function () { try { return localStorage.getItem('fuel2.icon.v1') === 'solvas'; } catch (e) { return false; } };
   window.fuModeApply = function () {
     var m = 'light'; try { m = localStorage.getItem('fuel2.mode.v1') || 'light'; } catch (e) {}
     if (m !== 'auto' && m !== 'light' && m !== 'dark') m = 'light';
     var dark = m === 'dark' || (m === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
     document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
-    var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', dark ? '#000000' : '#f6f3ee');
+    var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', !dark && window.fuSolvasOn() ? '#f8f3e7' : dark ? '#000000' : '#f6f3ee');
     st.setAttribute('content', dark ? 'black-translucent' : 'default');
     return { m: m, dark: dark };
   };
@@ -52,6 +54,8 @@
     var h = null, v = null; try { v = localStorage.getItem('fuel2.accent.v1'); h = v === null || v === '' || isNaN(+v) ? null : ((+v % 360) + 360) % 360; } catch (e) {}
     var st = document.documentElement.style, light = document.documentElement.getAttribute('data-mode') === 'light';
     st.removeProperty('--on-log'); st.removeProperty('--lift'); st.removeProperty('--lift-ink'); st.removeProperty('--ch');
+    /* SOLVAS IS MOVED BY NO COLOUR, as in Solva: the look owns every one of these, so they are taken off and left off */
+    if (window.fuSolvasOn()) { ['--log', '--log-ink', '--mp', '--mc', '--mf'].forEach(function (k) { st.removeProperty(k); }); return; }
     /* THE MACROS ARE YOUR COLOUR: protein the darkest shade of it, carbs the
        middle, fat the lightest, spread far enough apart to tell at a
        glance. With no colour chosen there is no hue to shade, so they are
@@ -1279,6 +1283,77 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-shsw { margin-right: 6px; }
 @media (prefers-reduced-motion: reduce) { .fu-sheet, .fu-scrim, .fu-toast, .fu-sw::after { transition: none; } }
 </style>
+<script>
+/* SOLVAS, THE LOOK, as Solva has it (lift/index.html, lfBali) and asked for by
+   name: cream paper and rice terraces by day, black and charcoal with dark
+   green hills by night, never green behind a card. A whole look, not an
+   accent. It is on while the Home Screen icon is the Solvas one, so there
+   is one choice and no second key to drift from it: fuel2.icon.v1.
+   The art is drawn here rather than shipped as pictures, by Lift's own
+   terraces() and frond() and through its own night map, so the two apps
+   are one picture; the sheet is built only while the look is on, which is
+   why it costs nothing until somebody turns it on. It runs here, straight
+   after the app's own sheet, so the first frame is already right. */
+window.fuSolvas = (function () {
+var U = function (s) { return 'url("data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')) + '")'; };
+var sd = 7, R = function () { return (sd = (sd * 16807) % 2147483647) / 2147483647; };
+function terraces(w,h,o={}){const n=o.n||9,top=o.top||h*.42;const g=['#c9d6a0','#b3c983','#9bb966','#86aa4f','#739b40','#628b37','#517a30','#42692b','#345726'];let s='';sd=o.seed||11;
+ for(let i=0;i<n;i++){const t=i/(n-1),y=top+(h-top)*Math.pow(t,1.25)*.93,a=10+t*26,ph=i*.95+(o.ph||0);let d='';for(let x=-10;x<=w+10;x+=10){const yy=y+Math.sin(x/w*3.6+ph)*a+Math.sin(x/w*8+ph*1.7)*a*.22-(x/w-.5)*(i%2?14:-22)*t;d+=(d?' L':'M')+x+' '+yy.toFixed(1);}
+  s+=`<path d="${d} L${w+10} ${h+10} L-10 ${h+10}Z" fill="${g[i]}"/><path d="${d}" fill="none" stroke="#f4f3cf" stroke-opacity="${(.55-.25*t).toFixed(2)}" stroke-width="${(1+t*1.6).toFixed(1)}"/>`;
+  if(i>2){for(let x=4;x<w;x+=5+t*5){const yy=y+Math.sin(x/w*3.6+ph)*a+Math.sin(x/w*8+ph*1.7)*a*.22-(x/w-.5)*(i%2?14:-22)*t;const l=4+t*13*(.6+R()*.7),b=(R()-.5)*5;s+=`<path d="M${x} ${yy+l+3} q${b/2} ${-l/2} ${b} ${-l}" stroke="${g[Math.max(0,i-2)]}" stroke-width="${1+t}" fill="none" stroke-linecap="round" opacity=".75"/>`;}}}
+ return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none"><defs><linearGradient id="sk${o.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.sky||'#f3e3c3'}"/><stop offset=".5" stop-color="#f6edd6"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#sk${o.id})"/><circle cx="${o.sx||w*.72}" cy="${o.sy||h*.3}" r="${o.sr||34}" fill="${o.sun||'#e9a56c'}"/><path d="M-10 ${top-4} C${w*.2} ${top-54} ${w*.32} ${top-60} ${w*.46} ${top-22} S${w*.8} ${top-50} ${w+10} ${top-12} V${h} H-10Z" fill="#d6ddb9"/>${s}${o.extra||''}</svg>`;}
+function frond(L,n,on,c,off,sw=1){let s='';const at=t=>[t*L,-Math.sin(t*2.1)*L*.16];for(let i=0;i<n;i++){const k=Math.floor(i/2),t=.1+.86*k/(n/2-1),[x,y]=at(t),side=i%2?1:-1,len=L*.3*Math.sin(Math.PI*(.2+t*.72)),ang=(side*(58-26*t)-10+t*14)*Math.PI/180,ex=x+Math.cos(ang)*len,ey=y+Math.sin(ang)*len,nx=-Math.sin(ang)*len*.12,ny=Math.cos(ang)*len*.12,mx=(x+ex)/2,my=(y+ey)/2;const f=i<on;
+ s+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} Q${(mx+nx).toFixed(1)} ${(my+ny).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} Q${(mx-nx).toFixed(1)} ${(my-ny).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}Z" fill="${f?(i%4<2?c:'#7ba045'):off}"/>`;}
+ let d='M0 0';for(let t=.05;t<=1;t+=.05){const[x,y]=at(t);d+=` L${x.toFixed(1)} ${y.toFixed(1)}`;}return s+`<path d="${d}" stroke="${c}" stroke-width="${2.2*sw}" fill="none" stroke-linecap="round"/>`;}
+var NIGHT = {f1e6c9:'242426',d9c08f:'c2a272',bd9a63:'98764a','94713f':'a07d4c',f8e3c6:'242426',f3c27f:'f0b068',e79a4a:'cf7d34',c7733e:'d98a3e',a9c07b:'35602c','7fa04c':'264a21','4c7431':'173215',f8f3e7:'000000',fffcf4:'141415','2b3a22':'f5f5f2','5f654c':'b2b2b6','6d6f57':'96969b','77785f':'96969b',eceed6:'222224',e2e6c8:'2e2e31',ece3cd:'252527',e3dcc6:'333336','4c7430':'7ba649','3f6a2c':'a9cc78','8d9474':'77777b','a9a58c':'5d5d61',e1e8c6:'262628','e4ebcb':'232325','f6e2cd':'432b1c','8f4825':'f2b98a',ddd6c0:'3a3a3d',d9d2bd:'39393c','55573f':'a9a9ad',eae2cd:'343437',f3eedd:'0e0e0f',e9e3cf:'2c2c2f','9c4f2b':'f0a771','d9d2b6':'3a3a3d',dfe8c2:'242426',f3e3c3:'000000',f6edd6:'0c120e',d6ddb9:'16261a',c9d6a0:'1d3a22',b3c983:'214226','9bb966':'254a29','86aa4f':'234626','739b40':'1f3f22','628b37':'1b381e','517a30':'172f19','42692b':'122714','345726':'0d1e0f',f4f3cf:'7fae6a',e9a56c:'f3efd8',ece5d0:'242426',f4eedd:'1b1b1d','aba58b':'77777b'};
+var night = function (s) { return s.replace(/(#|%23)([0-9a-f]{6})\b/gi, function (m, h, x) { return NIGHT[x.toLowerCase()] ? h + NIGHT[x.toLowerCase()] : m; }); };
+/* THE TOKENS ARE WRITTEN TWICE, a face each, rather than one set run through
+   the night map: Fuel reads its colours as type as well as fills, and a
+   swap that is right for a hill is not checked for a word. Only the art
+   goes through the map. Training is terracotta here where it is purple:
+   the look has two colours, what grows and what is fired. The macros are
+   the same three kinds as ever, in the look's own earth: clay, leaf, ochre. */
+var DAY = '--bg:#f8f3e7;--card:#fffcf4;--card2:#eceed6;--card3:#e2e6c8;--line:#ece3cd;--ink:#2b3a22;--dim:#5f654c;--quiet:#63654f;--mark-off:#e3dcc6;'
+  + '--lift:#c4744a;--lift-ink:#9c4f2b;--log:#4c7430;--on-log:#ffffff;--log-ink:#3f6a2c;--sheet:#f8f3e7;--pill:rgba(255,252,244,.95);--toast:#2b3a22;'
+  + '--card-shadow:0 0 0 1px #ece3cd;--mp:#b85a3c;--mc:#5f8a3a;--mf:#a87a16;--mw:#2f7f96;--sv-sky:#f3e3c3;--sv-leaf:#557f35;--sv-leaf2:#466c2c;--r:26px';
+var DARK = '--bg:#000000;--card:#141415;--card2:#222224;--card3:#2e2e31;--line:#252527;--ink:#f5f5f2;--dim:#b2b2b6;--quiet:#96969b;--mark-off:#333336;'
+  + '--lift:#f0a771;--lift-ink:#f0a771;--log:#7ba649;--on-log:#0b1408;--log-ink:#a9cc78;--sheet:#111112;--pill:rgba(24,24,26,.96);--toast:#2c2c30;'
+  + '--card-shadow:0 0 0 1px #252527;--mp:#e08a5f;--mc:#8fbf5c;--mf:#e0b95a;--mw:#6cc0d6;--sv-sky:#000000;--sv-leaf:#4c7a30;--sv-leaf2:#3f6a2c;--r:26px';
+function css(dark) {
+  var art = function (s) { return U(dark ? night(s) : s); };
+  /* Today's picture: Lift's home, the same terraces under the same sun, fading into the page */
+  var T = terraces(390, 250, { id: 1, top: 84, sx: 300, sy: 60, sr: 30, extra: '<g transform="translate(-20 44) rotate(22)">' + frond(160, 26, 26, '#3f6a2c', '#000') + '</g><g transform="translate(-26 104) rotate(26)">' + frond(126, 24, 24, '#527f34', '#000') + '</g><defs><linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f3e7" stop-opacity="0"/><stop offset="1" stop-color="#f8f3e7"/></linearGradient></defs><rect y="112" width="390" height="70" fill="url(#fd)"/><rect y="181" width="390" height="70" fill="#f8f3e7"/>' });
+  var LEAF = U('<svg viewBox="0 0 40 40" width="40" height="40"><path d="M5 35C2 16 14 4 36 4 38 26 24 39 5 35Z"/></svg>');
+  /* every other page: one frond in the corner */
+  var C = '<svg viewBox="0 0 190 120" width="190" height="120"><g transform="translate(196 34) rotate(166)">' + frond(170, 28, 28, '#6c9440', '#000') + '</g></svg>';
+  return "@font-face{font-family:Lexend;src:url(lexend.woff2) format('woff2');font-weight:100 900;font-display:swap}"
+    + ':root[data-look="solvas"]{' + (dark ? DARK : DAY) + '}'
+    + '[data-look="solvas"] body,[data-look="solvas"] button,[data-look="solvas"] input,[data-look="solvas"] select,[data-look="solvas"] textarea{font-family:Lexend,"Inter",-apple-system,sans-serif;font-weight:350}'
+    + '[data-look="solvas"] .fu-h1{font-weight:300;font-size:30px;letter-spacing:-.02em}'
+    + '[data-look="solvas"] body{background:' + art(C) + ' top calc(var(--safe-t) - 6px) right/150px 95px no-repeat var(--bg)}'
+    + '[data-look="solvas"] body:has(#fuToday:not([hidden])){background:' + art(T) + ' top center/100% calc(206px + var(--safe-t)) no-repeat var(--bg)}'
+    + '[data-look="solvas"] #fuToday{padding-top:112px}'
+    /* A DAY YOU TRACKED IS A LEAF, where it is a light in the app's own look: Lift's leaf for a day trained, cut as a mask so a cheat day's is its own pink. How close to the target it came is still the bar under it. */
+    + '[data-look="solvas"] .fu-grid button{min-height:58px;gap:9px}'
+    + '[data-look="solvas"] .fu-grid button.is-lit>span::before{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:-1;background:var(--sv-leaf);-webkit-mask:' + LEAF + ' center/contain no-repeat;mask:' + LEAF + ' center/contain no-repeat}'
+    + '[data-look="solvas"] .fu-grid button.is-lit:nth-child(3n)>span::before{background:var(--sv-leaf2)}'
+    + '[data-look="solvas"] .fu-grid button.is-lit.is-ch>span::before{background:var(--ch)}'
+    + '[data-look="solvas"] .fu-grid button.is-lit>span{color:#fff;font-weight:500}[data-look="solvas"] .fu-grid button.is-lit.is-ch>span{color:var(--on-ch)}'
+    + '[data-look="solvas"] .fu-grid button.is-lit i::after{display:none}[data-look="solvas"] .fu-grid button.is-lit i b{box-shadow:none}'
+    + '[data-look="solvas"] .fu-sbar{background:var(--sv-sky)}';
+}
+var svEl = null;
+function paint() {
+  var on = window.fuSolvasOn(), root = document.documentElement;
+  if (!on) { if (svEl) { svEl.remove(); svEl = null; } root.removeAttribute('data-look'); return; }
+  root.setAttribute('data-look', 'solvas');
+  if (!svEl) { svEl = document.createElement('style'); svEl.id = 'fuSolvasCss'; document.head.appendChild(svEl); }
+  svEl.textContent = css(root.getAttribute('data-mode') !== 'light');
+}
+paint();
+return { paint: paint };
+})();
+</script>
 </head>
 <body>
 <div class="fu-sbar" aria-hidden="true"></div>
@@ -6953,7 +7028,7 @@ function fuRenderYou() {
   g2.appendChild(fuYouRow('fuRowUnits', 'Units', [fuEU(), S.un.g, fuWU(), fuBU()].join(' · '), function () { fuYouSheet('Units', 'fuYouUnits', fuYouUnits); }, IC.ruler));
   if (fuRmPlug()) g2.appendChild(fuYouRow('fuRowRemind', 'Reminders', S.rm.on ? fuClock(S.rm.t) : 'Off', function () { fuYouSheet('Reminders', 'fuYouRemind', fuYouRemind); }, IC.bell));
   g2.appendChild(fuYouRow('fuRowWater', 'Water', fuW(S.wa.goal) + ' a day', function () { fuYouSheet('Water', 'fuYouWater', fuYouWater); }, IC.drop));
-  g2.appendChild(fuYouRow('fuRowLook', 'Appearance', (md === 'dark' ? 'Dark' : md === 'auto' ? 'Auto' : 'Light') + ' · ' + fuAccName(fuAccHue()), function () { fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }, IC.palette));
+  g2.appendChild(fuYouRow('fuRowLook', 'Appearance', (md === 'dark' ? 'Dark' : md === 'auto' ? 'Auto' : 'Light') + ' · ' + (window.fuSolvasOn() ? 'Solvas' : fuAccName(fuAccHue())), function () { fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }, IC.palette));
   g3.appendChild(fuYouRow('fuRowData', 'Your data', 'Backup', function () { fuYouSheet('Your data', 'fuYouData', fuYouData); }, IC.box));
   /* Absolute and in a new tab, never a relative link in place: a Home Screen
      app has no back button, so a page opened inside it is a page you cannot
@@ -7321,7 +7396,7 @@ function fuYouLook(root) {
   FU_ICO.forEach(function (q) {
     var x = el('<button type="button" role="radio"><img alt="" width="56" height="56" /><span></span></button>');
     x.dataset.k = q[0]; $('img', x).src = 'icons/' + q[0] + '.png'; $('span', x).textContent = q[1];
-    x.addEventListener('click', function () { fuIcoSet(q[0]); imark(); var nh = fuAccHue(); if (nh !== null) hue.value = nh; mark(); });
+    x.addEventListener('click', function () { fuIcoSet(q[0]); imark(); var nh = fuAccHue(); if (nh !== null) hue.value = nh; mark(); cc.hidden = window.fuSolvasOn(); });
     ig.appendChild(x);
   });
   /* the arrows move the choice, as they do in any set where one is on */
@@ -7330,6 +7405,8 @@ function fuYouLook(root) {
     var ks = FU_ICO.map(function (q) { return q[0]; }), nx = $('[data-k="' + ks[(ks.indexOf(fuIcoKey()) + d + ks.length) % ks.length] + '"]', ig); nx.click(); nx.focus();
   });
   imark();
+  /* Solvas is moved by no colour, so the bar is put away while it is on rather than left to do nothing */
+  cc.hidden = window.fuSolvasOn();
   root.appendChild(ic);
 }
 /* THE HOME SCREEN ICON IS ONE OF EIGHT, the same eight Solva has and drawn by
@@ -7342,8 +7419,10 @@ function fuYouLook(root) {
    its own choice, moving nothing). The fourth of each is what the press
    writes to fuel2.accent.v1: the hue of that icon's own glow, grey for
    Graphite, and '' for Gold, which is the cream the app starts on (Lift's
-   own pairing: its cream lands on Gold). Solvas is null and leaves the
-   colour alone, since Fuel has no Solvas look to put on. ONE WAY ONLY: the
+   own pairing: its cream lands on Gold). Solvas is null: it writes no
+   colour, because it is the whole Solvas LOOK (fuSolvas, in the head), which
+   owns every colour while it is on and gives yours back when you leave it
+   for another icon's. ONE WAY ONLY: the
    bar above still moves the colour by itself and never the icon, because
    iOS puts up a note on every icon change and a drag would raise a string
    of them.
@@ -7358,10 +7437,9 @@ function fuIcoSet(k) {
   var q = FU_ICO.filter(function (x) { return x[0] === k; })[0]; if (!q) return;
   try { if (k === 'violet') localStorage.removeItem(ICOK); else localStorage.setItem(ICOK, k); } catch (e) {}
   fuIcoLink();
-  if (q[3] !== null) {
-    try { if (q[3] === '') localStorage.removeItem(ACCK); else localStorage.setItem(ACCK, q[3]); } catch (e) {}
-    window.fuAccPaint(); fuRender(); fuWidgetSoon();
-  }
+  if (q[3] !== null) { try { if (q[3] === '') localStorage.removeItem(ACCK); else localStorage.setItem(ACCK, q[3]); } catch (e) {} }
+  /* the look first, then the colours it does or does not own, then the page */
+  fuSolvas.paint(); window.fuModeApply(); window.fuAccPaint(); fuRender(); fuWidgetSoon();
   var P = fuNat('FuelWidgets');
   try { if (P && typeof P.setIcon === 'function') { var r = P.setIcon({ name: q[2] }); if (r && r.catch) r.catch(function () {}); } } catch (e) {}
 }
@@ -8641,7 +8719,7 @@ fuKbStyle(); fuBarStyle();
    checked from the first frame rather than as final and then corrected */
 fuLiftSync();
 /* the face, again, whenever anything decides it: You, and the phone under Auto */
-function fuModeSet() { window.fuModeApply(); window.fuAccPaint(); fuKbStyle(); fuBarStyle(); fuRender(); }
+function fuModeSet() { window.fuModeApply(); fuSolvas.paint(); window.fuAccPaint(); fuKbStyle(); fuBarStyle(); fuRender(); }
 if (window.matchMedia) { var fuMq = matchMedia('(prefers-color-scheme: light)'); if (fuMq.addEventListener) fuMq.addEventListener('change', function () { var m = ''; try { m = localStorage.getItem(MODEK) || ''; } catch (e) {} if (m === 'auto') fuModeSet(); }); }
 fuGo('today');
 fuFirstAsk();

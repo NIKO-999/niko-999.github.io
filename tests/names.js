@@ -809,6 +809,15 @@ for (const app of APPS) {
       && asked.every((n) => new RegExp('for N in [^;]*\\b' + n.slice(8) + '\\b').test(wfl)) && /CFBundleIcons:CFBundleAlternateIcons:AppIcon-\$N/.test(wfl) && /FUEL2\.xcarchive\/Products\/Applications\/App\.app\/Info\.plist/.test(wfl),
       { list, small, big });
   }
+  /* the Solvas look's face is in the app's own folder, so the iPhone build carries it, and its licence travels with it */
+  ok('fuel2: the Solvas look ships its face with its licence, in the folder the build copies', fs.existsSync(path.join(ROOT, 'fuel2/lexend.woff2')) && fs.readFileSync(path.join(ROOT, 'fuel2/lexend.woff2')).equals(fs.readFileSync(path.join(ROOT, 'lift/lexend.woff2'))) && /SIL OPEN FONT LICENSE/i.test(read('fuel2/lexend-OFL.txt')) && /url\(lexend\.woff2\)/.test(read('fuel2/index.html')) && /cp -R \.\.\/fuel2\/\. www\/fuel2\//.test(read('fuel2-ios/build-www.sh')));
+  /* the two apps draw one picture: Fuel's terraces and frond are Lift's own, character for character */
+  {
+    const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); return i < 0 || j < 0 ? '' : s.slice(i, j).trim(); };
+    const lf = read('lift/index.html'), fu = read('fuel2/index.html');
+    const t1 = cut(lf, 'function terraces(w,h,o={})', '/* a palm frond'), f1 = cut(lf, 'function frond(L,n,on,c,off,sw=1)', '/* a frangipani'), n1 = cut(lf, 'var NIGHT = {', 'var night = ');
+    ok('fuel2: the Solvas art is Lift\'s own terraces, frond and night map, not a copy that has drifted', t1.length > 400 && f1.length > 300 && n1.length > 400 && fu.indexOf(t1) > 0 && fu.indexOf(f1) > 0 && fu.indexOf(n1) > 0, [t1.length, f1.length, n1.length, fu.indexOf(t1), fu.indexOf(f1), fu.indexOf(n1)]);
+  }
   /* the font's licence travels with the font, and the marketing page stays on the website */
   const bw = read('fuel2-ios/build-www.sh');
   ok('fuel2: the app ships Inter with its licence, and without the marketing page', fs.existsSync(path.join(ROOT, 'arc/fonts/OFL.txt')) && /SIL OPEN FONT LICENSE Version 1\.1/.test(read('arc/fonts/OFL.txt')) && /The Inter Project Authors/.test(read('arc/fonts/OFL.txt')) && /cp \.\.\/arc\/fonts\/\* www\/arc\/fonts\//.test(bw) && /test -f www\/arc\/fonts\/OFL\.txt/.test(bw) && /rm -rf www\/fuel2\/about/.test(bw));
