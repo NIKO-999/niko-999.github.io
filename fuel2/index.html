@@ -3223,7 +3223,7 @@ var SAY_SZ = /^(small|medium|large|big|little|regular)$/;
 var SAY_DESC = /^(cooked|raw|grilled|boiled|fried|steamed|baked|roasted|roast|poached|scrambled|mashed|drained|dry|uncooked|skinless|boneless|lean|diced|sliced|chopped|shredded|grated|toasted|frozen|fresh|tinned|canned|smoked|each|total|altogether|too)$/;
 /* A NAME WITH A NUMBER OR AN "AND" OF ITS OWN is kept whole: the 7 is not seven of them and the
    and is not a second food */
-var SAY_KEEP = /\b(?:7 up|seven up|7 eleven|seven eleven|fourn twenty|four n twenty|four and twenty|up and go|up n go|hundreds and thousands|mac and cheese|macaroni and cheese|salt and vinegar|cookies and cream|sweet and sour|sour cream and (?:chives?|onion)|cheese and onion|m and ms?|pb and j|gin and tonic|rum and coke|bubble and squeak|surf and turf|half and half|omega [369])\b/g, SAY_KEEPAS = { 'seven up': '7 up', 'seven eleven': '7 eleven', 'fourn twenty': 'four n twenty', 'four and twenty': 'four n twenty', 'up n go': 'up and go' };
+var SAY_KEEP = /\b(?:7 ups?|seven ups?|7 eleven|seven eleven|fourn twenty|four n twenty|four and twenty|up and go|up n go|hundreds and thousands|mac and cheese|macaroni and cheese|salt and vinegar|cookies and cream|sweet and sour|sour cream and (?:chives?|onion)|cheese and onion|m and ms?|pb and j|gin and tonic|rum and coke|bubble and squeak|surf and turf|half and half|omega [369])\b/g, SAY_KEEPAS = { 'seven up': '7 up', 'seven ups': '7 up', '7 ups': '7 up', 'seven eleven': '7 eleven', 'fourn twenty': 'four n twenty', 'four and twenty': 'four n twenty', 'up n go': 'up and go' };
 /* TAKING IT BACK MID-SENTENCE: "chicken 200 grams, no wait, 250", "rice sorry quinoa". What follows
    one of these is the amount, or the food, of the thing said just before it */
 /* said round the food and no part of it: "can I get", "I think", "maybe", "only", "another", "never mind" */
@@ -3245,7 +3245,7 @@ var SAY_SPLIT = /\s*(,|\bno wait\b|\bno sorry\b|\bwait no\b|\boh wait\b|\bsorry 
    so a food of your own called Yogurt or Toast is still found first */
 var SAY_AKA = [[/\byogurts?\b/g, 'yoghurt'], [/\btoast\b/g, 'bread'], [/\bprotein shakes?\b/g, 'whey protein'], [/\b(?:weet ?bix|wheat ?bix|weetabix)\b/g, 'wheat biscuits'], [/\bvegemite\b/g, 'yeast extract'],
   [/\bspuds?\b/g, 'potato'], [/\bchook\b/g, 'chicken'], [/\b(?:jasmine|basmati|steamed|boiled) rice\b/g, 'white rice'], [/\b(?:lattes?|cappuccinos?)\b/g, 'flat white'], [/\bkumara\b/g, 'sweet potato'], [/\boatmeal\b/g, 'oats'], [/\bsnags?\b/g, 'sausage'], [/\b(?:long black|short black|espresso|americano)s?\b/g, 'black coffee'], [/\bporridge\b/g, 'oats'], [/\b(?:hommus|hummous|houmous)\b/g, 'hummus'],
-  [/\bpb\b/g, 'peanut butter'], [/\boj\b/g, 'orange juice'], [/\broo\b/g, 'kangaroo'], [/\b(?:hard |soft )?(?:boiled|poached) eggs?\b/g, 'egg'], [/\beggs? (?:hard |soft )?(?:boiled|poached)\b/g, 'egg']];
+  [/\bpb\b/g, 'peanut butter'], [/\boj\b/g, 'orange juice'], [/\broo\b/g, 'kangaroo'], [/\b(?:hard |soft )?(?:boiled|poached|scrambled|fried) eggs?\b/g, 'egg'], [/\beggs? (?:hard |soft )?(?:boiled|poached|scrambled|fried)\b/g, 'egg']];
 /* THE WORDS IN THE BOX ARE THE WORDS THAT ARE USED. The phone's reader
    sends what it has so far, over and over, and two things it does lost
    them: its last answer, after the microphone is stopped, can come back
@@ -3328,7 +3328,7 @@ function fuSayCap(w, all) { return w.split(' ').map(function (x, i) { return x &
 function fuSayFood(text) {
   var t = fuSayPlain(text).replace(/[\u2018\u2019']/g, '').replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2').replace(/-/g, ' ')
     .replace(/\.(?!\d)/g, ' ').replace(/(\d)([a-z])/g, '$1 $2').replace(/[^a-z0-9.& ]/g, ' ').replace(/\s+/g, ' ').trim()
-    .replace(/\b(?:saturated|sat|trans) fats?\b/g, 'satfat').replace(/\bof which\b/g, ' ').replace(/\bdietary fib(?:re|er)\b/g, 'fibre').replace(/\s+/g, ' ');
+    .replace(/\bfats?,? total\b|\btotal fats?\b/g, 'fat').replace(/\bcarbohydrates?,? total\b|\btotal carb(?:s|ohydrates?)?\b/g, 'carbs').replace(/\b(?:saturated|sat|trans) fats?\b/g, 'satfat').replace(/\b(?:saturated|saturates|trans)\b/g, 'satfat').replace(/\bof which\b/g, ' ').replace(/\bdietary fib(?:re|er)\b/g, 'fibre').replace(/\s+/g, ' ');
   var T = fuSayNums(t).split(' ').filter(Boolean), used = {}, r = { n: '', br: '', e: null, eu: 'kcal', p: null, c: null, f: null, w: 0 };
   function num(i) { return i >= 0 && i < T.length && !used[i] && /^\d+(\.\d+)?$/.test(T[i]); }
   function mark(a, z) { for (var i = a; i <= z; i++) used[i] = 1; }
@@ -3473,7 +3473,8 @@ function fuSayParse(text) {
       nf.n = SAY_NFN.test(nn.join(' ')) ? '' : fuSayCap(nn.join(' '));
       if (nf.n && nf.e > 0) return [{ w: nf.n.toLowerCase(), g: null, n: null, u: null, nf: nf, by: by, a: /^(?:(?:i|ive|had|ate|have|just|add|log) )*(?:a|an|some|another|\d+(?:\.\d+)? (?!cal|kcal|kj|kilo))\b/.test(sgs) }];
       /* the macros said with a bare calorie figure go with it, as the Quick add tile's own can */
-      if (qk >= 1 && qk <= 30000) return [{ w: 'quick add', g: null, n: null, u: null, qk: Math.round(qk), mp: nf.p, mc: nf.c, mf: nf.f, by: by }];
+      /* over what a food here can hold it was kept as nothing: a Quick add of 0, live to log */
+      if (qk >= 1 && qk <= 9000) return [{ w: 'quick add', g: null, n: null, u: null, qk: Math.round(qk), mp: nf.p, mc: nf.c, mf: nf.f, by: by }];
       return [];
     }
     /* A STRETCH THAT IS ONLY MACROS ("and 30 grams of protein", ", 50 carbs") belongs to the food
@@ -3578,7 +3579,9 @@ function fuSayParse(text) {
     });
     fix = false; hard = false;
   }
-  return out.slice(0, 12);
+  /* twelve to a list, and the list says so when more were said */
+  var kept = out.slice(0, 12); kept.cut = out.length - kept.length;
+  return kept;
 }
 /* every word said starts a word of the food's name: "egg" is Eggs and
    never Veggie burger, "ham" is never Hamburger bun's middle */
@@ -3596,6 +3599,7 @@ function fuSayFind(q) {
   if (!out.length) { var q3 = q.split(' ').filter(function (x) { return !SAY_SZ.test(x); }).join(' '); if (q3 && q3 !== q) out = fuSayFind(q3); }
   return out;
 }
+var SAY_DISH = /^(roll|bowl|burger|sandwich|sanga|sambo|wrap|pizza|pie|salad|soup|curry|rice|pasta|noodle|toastie|jaffle|burrito|taco|kebab|sushi|omelette|omelet|casserole|stew|bake|stir|fry|parma|parmi|parmigiana|schnitzel|sub|bagel|muffin|quiche|lasagne|lasagna|risotto|slice|cake|smoothie|shake|platter|box|meal|dinner|lunch|breakfast|mix|dish)$/;
 function fuSayFind1(q) {
   var hit = fuSayHit(q), seen = {}, out = [], raw = /\braw\b/.test(q), said = q.split(' ').map(fuSayOne).join(' ');
   /* "orange" is the Orange before it is the Orange juice: a built-in food named exactly what was said goes first */
@@ -3604,9 +3608,16 @@ function fuSayFind1(q) {
   S.recent.forEach(push); S.mine.forEach(push);
   /* and among your own: "2 eggs" is your Egg before it is the Egg fried rice you had after it */
   out = out.filter(function (fd) { return !plain(fd); }).concat(out.filter(plain));
+  /* A DISH OF YOURS THAT ONLY HAS THE WORD IN IT IS NOT THE FOOD SAID: with a Bacon and egg roll
+     saved, "two eggs" was two rolls, and "chicken 200" two hundred Chicken burrito bowls. A food
+     of yours named as a dish (its last word a roll, bowl, burger, rice ...) that was not said
+     goes after the built-in food that is the thing said. Your Chicken thigh fillets are still
+     the chicken, and your Lite milk the milk */
+  var sw = said.split(' '), dish = out.filter(function (fd) { var nw = fuSayPlain(fd.n).split(',')[0].replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/).map(fuSayOne), lw = nw[nw.length - 1]; return plain(fd) && nw.length > 1 && SAY_DISH.test(lw) && sw.indexOf(lw) < 0; });
   var base = BASE.map(fuBaseFood).filter(hit);
   if (!raw) base = base.filter(function (fd) { return !/\braw\b/i.test(fd.n); }).concat(base.filter(function (fd) { return /\braw\b/i.test(fd.n); }));
   base.sort(function (x, y) { return plain(x) - plain(y); });
+  if (dish.length && base.length) { out = out.filter(function (fd) { return dish.indexOf(fd) < 0; }); var is = base.filter(function (fd) { return !plain(fd) || fuSayPlain(fd.n).split(' ').map(fuSayOne).join(' ').replace(/[^a-z0-9 ]/g, '').indexOf(said) === 0; }); is.forEach(push); dish.forEach(function (fd) { out.push(fd); }); }
   base.forEach(push);
   return out.slice(0, 12);
 }
@@ -3625,6 +3636,8 @@ function fuSayEnt(fd, it) {
      "toast with butter" was 100 g of butter, ticked, and "an apple" two thirds of one */
   var asIs = false;
   if (it.g == null && n == null && (sz || (!had && a.q === 1 && /^100 ?(g|ml)$/.test(a.sn)))) { n = 1; asIs = !it.a; }
+  /* "chicken 200" on a food kept by the serving is not 200 servings: the amount is left to set */
+  if (n != null && !it.u && n >= 20 && !fd.per.g) return { sn: a.sn, sm: a.sm, q: a.q, ask: true };
   if (n != null) {
     var sv = fd.sv, i = -1, j, u = it.u, re = u ? new RegExp('\\b(?:' + (SAY_US[u] || u) + ')') : null;
     /* a piece or a serve of a food that counts by neither is just that many of it */
@@ -3634,18 +3647,38 @@ function fuSayEnt(fd, it) {
       u = null; re = null;
     }
     if (sz) for (j = 0; j < sv.length && i < 0; j++) if (new RegExp('\\b' + sz + '\\b').test(String(sv[j].n).toLowerCase()) && (!re || re.test(String(sv[j].n).toLowerCase()))) i = j;
-    if (i < 0 && u) { for (j = 0; j < sv.length && i < 0; j++) if (re.test(String(sv[j].n).toLowerCase())) i = j; }
+    if (i < 0 && u) {
+      for (j = 0; j < sv.length && i < 0; j++) if (re.test(String(sv[j].n).toLowerCase())) i = j;
+      /* A MEASURE THE FOOD HAS NO SERVING FOR IS NEVER ITS 100 g: "a tablespoon of butter" was 100 g,
+         733 kcal, ticked. A spoon or a cup is worked out from the spoon or cup the food does have
+         (a tablespoon is four teaspoons here, 20 ml, a cup 250 ml), or is that many ml of a drink.
+         Any other measure of a food you have never had, and a spoon that cannot be worked out,
+         is not guessed: the row is left for you to set (ask) */
+      if (i < 0) {
+        var vol = fuSayHas(SAY_VOL, u) ? SAY_VOL[u] : 0, gs = 0;
+        if (vol && fd.per.g) {
+          if (fuIsL(fd)) gs = n * vol;
+          else for (j = 0; j < sv.length && !gs; j++) { var vm = String(sv[j].n).toLowerCase().match(/\b(cup|tablespoon|tbsp|teaspoon|tsp)s?\b/); if (vm) gs = n * (sv[j].m * fd.per.g / fuSaySvN(sv[j])) * vol / SAY_VOL[vm[1]]; }
+          if (gs > 0) { var uv = fuUnitSv(fd), qv = gs / (S.un.g === 'oz' ? (fuIsL(fd) ? FLOZ : OZ) : 1) ; return { sn: uv.n, sm: uv.m, q: qv >= 10 ? Math.round(qv) : Math.max(0.1, r1(qv)) }; }
+        }
+        if (vol || !had) return { sn: a.sn, sm: a.sm, q: a.q, ask: true };
+      }
+    }
     else if (i < 0) for (j = 0; j < sv.length && i < 0; j++) if (!sv[j].u && !/^(100|1) ?(g|ml|oz|fl oz)$/.test(sv[j].n)) i = j;
     /* a number said, or "an", counts the thing itself; with neither it is the serving as its label has it: "avocado" the half, "an avocado" one */
     /* "eleven almonds" are not eleven handfuls: five or more of a food that is measured out, with no measure said, is one of its serving */
     if (i >= 0 && !it.u && n >= 5 && /\b(cup|handful|bowl|glass|tub|tin|can|bottle|tbsp|tablespoon|tsp|teaspoon|scoop|jar|packet)\b/.test(String(sv[i].n).toLowerCase())) asIs = true;
     if (i >= 0) return { sn: sv[i].n, sm: sv[i].m, q: asIs ? 1 : Math.max(0.1, Math.round(n / fuSaySvN(sv[i]) * 100) / 100) };
-    /* a count of a food that is only weighed ("10 prawns") is not that many of its weight: it is what you had */
+    /* a count of a food that is only weighed ("10 prawns") is not that many of its weight: it is what you had.
+       But two, or half, of a food you have logged is that many of what you logged: "two home
+       schnitzels" after one at 200 g is 400 g. Five or more is a count of pieces again */
+    if (had && !u && n < 5 && n !== 1) return { sn: a.sn, sm: a.sm, q: Math.max(0.1, Math.round(a.q * n * 100) / 100) };
   }
   return { sn: a.sn, sm: a.sm, q: a.q };
 }
 /* how many of the thing a serving's own label counts: "2 biscuits" is two, "1/2 cup" a half.
    Three Weet-Bix said are one and a half of "2 biscuits", and half an avocado is one "1/2 avocado" */
+var SAY_VOL = { teaspoon: 5, tsp: 5, tablespoon: 20, tbsp: 20, cup: 250 };
 function fuSaySvN(s) {
   var n = String(s.n).toLowerCase(), m = n.match(/^(\d+)\/(\d+) (?=[a-z])/);
   if (m && +m[1] && +m[2]) return +m[1] / +m[2];
@@ -3656,12 +3689,20 @@ function fuSaySvN(s) {
    "Fish and chips" is one food when you have one called that; otherwise an
    "and" is two things */
 /* the names said one after another, as one food's name with an "and" before the last of them */
+/* WHEN UNSURE, UNTICKED AND VISIBLE: an amount that was not known (ask), and any one row over
+   3,000 kcal, is listed with "Set the amount" and left out of what the button logs until you
+   tick it or set it */
+function fuSayBig(it) {
+  if (!it.fd || !it.ent) return;
+  if (it.ent.ask || fuEntMac({ fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q }).k > 3000) { it.on = false; it.amt = true; }
+}
 function fuSayAndRe(run, whole) {
   var wre = run.map(function (x) { return x.w.split(' ').map(fuSayOne).map(function (y) { return y.replace(/[^a-z0-9]/g, ''); }).filter(Boolean).join('[a-z]* '); });
   return new RegExp('(^|[^a-z0-9])' + wre.slice(0, -1).join('[a-z]*,? (?:(?:and|&|n) )?') + '[a-z]*,? (?:and|&|n) ' + wre[wre.length - 1] + (whole ? '[a-z]*($|,| \\()' : ''));
 }
 function fuSayItems(text) {
   var ps = fuSayParse(text), out = [];
+  out.cut = ps.cut || 0;
   function plain(p) { return p && !p.qk && !p.nf && p.g == null && p.n == null; }
   function row(p, said, cands) { return { said: said, g: p.g, n: p.n, u: p.u, sz: p.sz, a: p.a, cands: cands }; }
   for (var i = 0; i < ps.length; i++) {
@@ -3709,6 +3750,7 @@ function fuSayItems(text) {
     if (it.newFd) { it.fd = it.newFd; it.ent = { sn: it.fd.sv[0].n, sm: it.fd.sv[0].m, q: 1 }; it.on = true; it.nf = true; return; }
     if (it.quick) { it.fd = fuCleanFood({ id: fuId(), n: 'Quick add', per: { g: 0, p: it.qm ? it.qm.p : 0, c: it.qm ? it.qm.c : 0, f: it.qm ? it.qm.f : 0, k: it.quick }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }); it.ent = { sn: it.fd.sv[0].n, sm: it.fd.sv[0].m, q: 1 }; it.on = true; return; }
     it.fd = it.cands[0] || null; it.ent = it.fd ? fuSayEnt(it.fd, it) : null; it.on = !!it.fd;
+    fuSayBig(it);
   });
   return out;
 }
@@ -3762,6 +3804,8 @@ function fuSayNewFood(name, brand, g, k, pp, cc, ff) {
   pp = +pp || 0; cc = +cc || 0; ff = +ff || 0; g = +g || 0;
   var fd = g > 0 ? fuCleanFood({ id: fuId(), n: name, per: { g: 100, p: pp * 100 / g, c: cc * 100 / g, f: ff * 100 / g, k: k * 100 / g }, sv: [{ n: '1 serving \u00b7 ' + Math.round(g) + ' g', m: g / 100 }], src: 'mine' })
     : fuCleanFood({ id: fuId(), n: name, per: { g: 0, p: pp, c: cc, f: ff, k: k }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });
+  /* its calories were said: a food that could not keep them is no food, never one of 0 */
+  if (fd && k > 0 && !(fd.per.k > 0)) return null;
   if (fd && brand) fd.br = String(brand).slice(0, 40);
   return fd;
 }
@@ -3796,6 +3840,7 @@ function fuAiItems(f, text) {
     }
     it.cands = fuSayFind(it.said); if (!it.cands.length && br) it.cands = fuSayFind(nm);
     it.fd = it.cands[0] || null; it.ent = it.fd ? fuSayEnt(it.fd, it) : null; it.on = !!it.fd;
+    fuSayBig(it);
     out.push(it);
   });
   return out;
@@ -3820,7 +3865,10 @@ function fuSayRmT(t) { return t.replace(/^((?:(?:please|can you|could you|hey|ok
 function fuSayRm(text) {
   var t = fuSayRmT(fuSayPlain(text).replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9., ]/g, ' ').replace(/\s+/g, ' ').trim()), m = t.match(SAY_RM);
   if (!m) return null;
-  var rest = fuSayNums(t.slice(m[0].length)), meal = '', all = false, lastN = 0;
+  var rest = fuSayNums(t.slice(m[0].length)).replace(/[., ]+$/, '').replace(/(?: (?:please|thanks|thank you|for me|now))+$/, ''), meal = '', all = false, lastN = 0, meals = [];
+  /* "clear breakfast and lunch": every meal named, all of each */
+  var mm = rest.match(new RegExp('^(?:(?:all|everything)(?: of)? )?(?:my |the |todays )?((?:' + SAY_MEALW + ')(?:(?: and|,| and also) (?:my |the )?(?:' + SAY_MEALW + '))+)$'));
+  if (mm) { mm[1].split(/ and also | and |, ?/).forEach(function (w) { var k1 = fuSayMealK(w.replace(/^(?:my|the) /, '').trim()); if (k1 && meals.indexOf(k1) < 0) meals.push(k1); }); if (meals.length > 1) return { said: [], meal: meals[0], meals: meals, all: true, lastN: 0 }; }
   /* "from lunch": the meal named is the one looked in first */
   rest = rest.replace(new RegExp('\\b(?:from|off|out of|in|at) (?:my |the |todays )?(' + SAY_MEALW + '|tea)\\b', 'g'), function (x, w) { meal = fuSayMealK(w); return ' '; }).replace(/\s+/g, ' ').replace(/[., ]+$/, '').trim();
   /* "clear lunch", "remove my dinner": a meal named by itself is all of it */
@@ -3833,7 +3881,10 @@ function fuSayRm(text) {
   /* "remove everything", "clear today": the whole day, or the whole of the meal named */
   var ws = rest.split(/[ .,]+/).filter(Boolean);
   if (ws.length && ws.some(function (x) { return /^(all|everything|lot|day|today|log|diary)$/.test(x); }) && ws.every(function (x) { return /^(all|everything|lot|the|whole|of|it|that|them|those|from|for|in|my|day|today|todays|log|diary|food|foods|entries|please|thanks)$/.test(x); })) { all = true; rest = ''; }
-  return { said: all || lastN ? [] : fuSayParse(rest), meal: meal, all: all, lastN: lastN };
+  /* "the last two eggs" are the newest two eggs, not the newest two of anything; and words that
+     name nothing here ("remove yesterday") are not "undo that": they are a row that found nothing */
+  var saidRm = all ? [] : fuSayParse(rest), what = all || saidRm.length ? '' : rest.replace(/\b(?:that|it|this|them|those|these|the|my|please|last|previous|latest|just|then|one|thing|food|i|had|logged|added|ate)\b/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  return { said: saidRm, meal: meal, all: all, lastN: lastN, what: what };
 }
 /* ON ENTER MACROS THE SAME WORDS EMPTY A BOX, on request: "remove calories" takes the energy
    out and nothing else, "remove protein and fat" those two, and "remove all", or nothing
@@ -3858,14 +3909,17 @@ function fuSayRmItems(text, meal, k, names) {
   function free(f) { for (var i = 0; i < es.length; i++) if (!taken[es[i].id] && f(es[i])) { taken[es[i].id] = 1; return es[i]; } return null; }
   /* "remove everything", "clear lunch": every entry of the day, or of the meal named, each its own row to keep */
   if (rm.all) {
-    var every = es.filter(function (e) { return !rm.meal || e.m === rm.meal; });
+    var every = es.filter(function (e) { return rm.meals ? rm.meals.indexOf(e.m) >= 0 : !rm.meal || e.m === rm.meal; });
     return every.length ? every.map(function (e) { return { said: 'everything', x: e, on: true }; }) : [{ said: rm.meal ? fuMealName(rm.meal).toLowerCase() : 'everything', x: null, on: false }];
   }
   /* "remove the last two": the newest that many, of the meal named where one was */
   if (rm.lastN) {
-    var newest = fuDayOf(k).e.filter(function (e) { return !rm.meal || e.m === rm.meal; }).sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, rm.lastN);
-    return newest.length ? newest.map(function (e) { return { said: 'the last ' + rm.lastN, x: e, on: true }; }) : [{ said: 'the last ' + rm.lastN, x: null, on: false }];
+    var lh = rm.said.length ? fuSayHit(rm.said[0].w) : null;
+    var newest = fuDayOf(k).e.filter(function (e) { return (!rm.meal || e.m === rm.meal) && (!lh || lh(e.fd)); }).sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, rm.lastN);
+    var ln = 'the last ' + rm.lastN + (lh ? ' ' + rm.said[0].w : '');
+    return newest.length ? newest.map(function (e) { return { said: ln, x: e, on: true }; }) : [{ said: ln, x: null, on: false }];
   }
+  if (!rm.said.length && rm.what) return [{ said: rm.what, x: null, on: false }];
   if (!rm.said.length) {
     /* "undo that": the last thing logged that day, whichever meal it went to */
     var last = fuDayOf(k).e.slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); })[0];
@@ -3980,11 +4034,23 @@ function fuSayLook(items) {
     }).catch(function () { if (!it.fd) it.look = 'fail'; }).then(function () { if (items.paint) items.paint(); });
   });
 }
+/* THE DAY SAID IS THE DAY IT GOES TO: "two eggs yesterday" went to today with nothing said. The
+   list names the day in its title and so does what is said after it is logged */
+/* TWO MEALS IN ONE BREATH GO TO ONE MEAL, AND THE LIST SAYS SO: "for breakfast oats for lunch
+   chicken" filed both under breakfast with nothing said. Which meals were named, in order */
+function fuSayMeals(text) {
+  var t = fuSayPlain(text).replace(/[\u2018\u2019']/g, '').replace(/-/g, ' ').replace(/\s+/g, ' '), re = new RegExp('\\b(?:for|to|at|in|into|on|as|with|from|off|during) (?:my |the |a |an |todays? )?(' + SAY_MEALW + ')\\b', 'g'), m, out = [];
+  while ((m = re.exec(t))) { var k1 = fuSayMealK(m[1]); if (k1 && out.indexOf(k1) < 0) out.push(k1); }
+  return out;
+}
+function fuSayDay(text, k) { return /\byesterday\b/.test(fuSayPlain(text).replace(/[^a-z ]/g, ' ')) ? ymd(addDays(today(), -1)) : k; }
+function fuSayWhen(k) { return k !== tk() && k === ymd(addDays(today(), -1)) ? 'yesterday\u2019s ' : ''; }
 function fuSaySheet(meal, k, text, o) {
   o = o || {};
   var items = o.items || fuSayItems(text), b = el('<div id="fuSayBody"></div>'), sh;
   function again() { return fuSaySheet(meal, k, text, Object.assign({}, o, { items: items })); }
   var said = el('<p class="fu-said" id="fuSaid"></p>'); said.textContent = 'You said \u201c' + text + '\u201d'; b.appendChild(said);
+  if (fuSayMeals(text).length > 1) { var two = el('<p class="fu-note" id="fuSayTwo"></p>'); two.textContent = 'More than one meal was said. All of this goes to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase() + '. Untick what belongs to another meal and say that one by itself.'; b.appendChild(two); }
   var list = el('<div class="fu-list" id="fuSayList"></div>'); b.appendChild(list);
   /* the one line about the AI: offered, asking, or why it could not */
   var aiLine = el('<div id="fuSayAi" hidden></div>'); b.appendChild(aiLine);
@@ -3996,7 +4062,7 @@ function fuSaySheet(meal, k, text, o) {
     var st = items.ai || '';
     aiLine.textContent = '';
     var SAID = { busy: 'Asking the AI to read it\u2026', day: 'The AI has had its free goes for today. This is as Solva Food read it.', you: 'The AI has had its free goes for today. This is as Solva Food read it.', fail: 'The AI could not be reached. This is as Solva Food read it.', done: 'Read by the AI. Check it before you log.', same: 'The AI read it the same way.', none: 'The AI found no food in that either.' };
-    if (SAID[st]) { var pn = el('<p class="fu-note" id="fuSayAiNote"></p>'); pn.textContent = SAID[st]; aiLine.appendChild(pn); }
+    if (SAID[st]) { var pn = el('<p class="fu-note" id="fuSayAiNote"></p>'); pn.textContent = st === 'done' && items.aiWas ? 'Read by the AI as ' + items.length + (items.length === 1 ? ' food' : ' foods') + ', where Solva Food heard ' + items.aiWas + '. Check nothing is missing before you log.' : SAID[st]; aiLine.appendChild(pn); }
     else if (!st && stuck() && !S.ai) {
       var ab = el('<button type="button" class="fu-more" id="fuSayAiGo">Have an AI read this</button>');
       ab.addEventListener('click', function () { fuAiAllowed(function () { aiAsk(); }); });
@@ -4011,7 +4077,7 @@ function fuSaySheet(meal, k, text, o) {
     /* ITS READING REPLACES THE RULES' ONLY WHERE IT PLACES AT LEAST AS MANY FOODS, and never a
        list you have already changed by hand */
     if (!mine.length || items.touched || has < had || (has === had && mine.length === items.length && mine.every(function (it, i) { return items[i] && it.said === items[i].said; }))) { items.ai = mine.length ? 'same' : 'none'; }
-    else { items.length = 0; mine.forEach(function (it) { items.push(it); }); items.ai = 'done'; fuSayLook(items); }
+    else { items.aiWas = mine.length < items.length ? items.length : 0; items.length = 0; mine.forEach(function (it) { items.push(it); }); items.ai = 'done'; fuSayLook(items); }
   }
   function aiAsk() {
     if (items.ai === 'busy') return;
@@ -4037,7 +4103,7 @@ function fuSaySheet(meal, k, text, o) {
      holding what was said, and whatever is chosen there comes back here at
      the amount said */
   function find(i, go) {
-    var it = items[i], pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; it.near = false; items.touched = true; };
+    var it = items[i], pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; it.near = false; it.amt = false; items.touched = true; };
     pk.into = 'say';
     return fuAddSheet(meal, k, { pick: pk, q: it.said, go: !!go, back: again, amt: function (fd) { return fuSayEnt(fd, it); } });
   }
@@ -4059,7 +4125,7 @@ function fuSaySheet(meal, k, text, o) {
         ss.setAttribute('aria-label', 'Say the calories and macros of ' + it.said);
         ss.addEventListener('click', function (ev) {
           ev.stopPropagation();
-          var pk2 = function (e) { it.fd = e.fd; it.ent = fuSayEnt(e.fd, it); it.on = true; it.near = false; items.touched = true; }; pk2.into = 'say';
+          var pk2 = function (e) { it.fd = e.fd; it.ent = fuSayEnt(e.fd, it); it.on = true; it.near = false; it.amt = false; items.touched = true; }; pk2.into = 'say';
           fuSwap(sh, function () { return fuOwnSheet(meal, k, null, { part: { n: it.said.charAt(0).toUpperCase() + it.said.slice(1) }, pick: pk2, back: again, done: again, say: true }); });
         });
       }
@@ -4070,13 +4136,13 @@ function fuSaySheet(meal, k, text, o) {
       list.appendChild(w); return;
     }
     var x = ent(it), mm = fuEntMac(x);
-    w = el('<div class="fu-frw"><button type="button" class="fu-row"><div class="fu-t"><b></b>' + (it.quick && !it.qm ? '<small>Calories only</small>' : it.quick ? fuPfc(mm.p, mm.c, mm.f, '') : fuPfc(mm.p, mm.c, mm.f, (it.near ? 'Closest match \u00b7 ' : it.nf ? 'New food \u00b7 ' : '') + (it.fd.br ? it.fd.br + ' \u00b7 ' : '') + fuAmt(x))) + '</div><div class="fu-k fu-num"></div></button><button type="button" class="fu-plus fu-saytick">' + IC.check + '</button></div>');
+    w = el('<div class="fu-frw"><button type="button" class="fu-row"><div class="fu-t"><b></b>' + (it.quick && !it.qm ? '<small>Calories only</small>' : it.quick ? fuPfc(mm.p, mm.c, mm.f, '') : fuPfc(mm.p, mm.c, mm.f, (it.amt ? 'Set the amount \u00b7 ' : it.near ? 'Closest match \u00b7 ' : it.nf ? 'New food \u00b7 ' : '') + (it.fd.br ? it.fd.br + ' \u00b7 ' : '') + fuAmt(x))) + '</div><div class="fu-k fu-num"></div></button><button type="button" class="fu-plus fu-saytick">' + IC.check + '</button></div>');
     $('b', w).textContent = it.fd.n; $('.fu-k', w).textContent = fuE(mm.k);
     $('.fu-row', w).setAttribute('aria-label', it.quick ? 'Quick add, ' + fuE(mm.k) + ' ' + fuEU() : it.fd.n + ', ' + fuAmt(x) + ', ' + fuE(mm.k) + ' ' + fuEU() + '. Change');
     $('.fu-row', w).addEventListener('click', function () {
       /* a quick add has no amount page to open: its row is its tick */
       if (it.quick) { it.on = !it.on; paintTick(); paintGo(); return; }
-      var pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; it.near = false; it.nf = false; items.touched = true; };
+      var pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; it.near = false; it.nf = false; it.amt = false; items.touched = true; };
       pk.into = 'say';
       /* one that came from the search opens its other answers already found */
       fuSwap(sh, function () { return fuFoodSheet(it.fd, { pick: pk, item: it.ent, back: again, done: again, other: function () { return find(i, it.look === 'done'); } }); });
@@ -4086,6 +4152,7 @@ function fuSaySheet(meal, k, text, o) {
     tk.addEventListener('click', function () { it.on = !it.on; items.touched = true; paintTick(); paintGo(); });
     paintTick(); list.appendChild(w);
   });
+  if (items.cut > 0) { var cutn = el('<p class="fu-note" id="fuSayCut"></p>'); cutn.textContent = 'That is the first 12. Say the other ' + (items.cut === 1 ? 'one' : items.cut) + ' after these.'; list.appendChild(cutn); }
   if (!items.length) list.appendChild(el('<p class="fu-note">No food in that. Say the food and how much, like chicken 200 grams.</p>'));
   }
   /* asked before the first draw, so a row being looked up says Searching from the start */
@@ -4107,7 +4174,7 @@ function fuSaySheet(meal, k, text, o) {
     fuSave();
     if (o.done) fuSwap(sh, o.done); else sh.close();
     fuRender();
-    var msg = 'Added ' + (put.length === 1 ? put[0].fd.n : put.length + ' foods') + ' to ' + fuMealName(meal).toLowerCase();
+    var msg = 'Added ' + (put.length === 1 ? put[0].fd.n : put.length + ' foods') + ' to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase();
     fuToast(msg, function () { var dd = fuDayW(k); put.forEach(function (x) { var i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); }); fuTidy(k); fuSave(); fuRender(); }, msg);
   });
   var foot = [go];
@@ -4117,7 +4184,7 @@ function fuSaySheet(meal, k, text, o) {
     foot.unshift(rt);
   }
   paintGo();
-  sh = fuSheet({ title: 'Add to ' + fuMealName(meal).toLowerCase(), body: b, foot: foot, id: 'fuSay', page: true, back: o.back || null });
+  sh = fuSheet({ title: 'Add to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase(), body: b, foot: foot, id: 'fuSay', page: true, back: o.back || null });
   return sh;
 }
 /* WHERE THE BUTTONS ARE IS WHERE PEOPLE'S THUMBS ALREADY GO. Most people
@@ -4177,7 +4244,7 @@ function fuAddSheet(meal, k, o) {
     if (fuSayRm(text)) { fuSwap(sh, function () { return fuSayRmSheet(meal, k, text, { back: again, done: o.back }); }); return; }
     if (!fuSayParse(text).length && !S.ai) { fuToast('No food in \u201c' + text.slice(0, 60) + '\u201d. Say the food and how much'); return; }
     var to = fuSayMeal(text) || meal;
-    fuSwap(sh, function () { return fuSaySheet(to, k, text, { back: again, done: o.back }); });
+    fuSwap(sh, function () { return fuSaySheet(to, fuSayDay(text, k), text, { back: again, done: o.back }); });
   }
   function hearGo() {
     var P = fuNat('FuelWidgets'); if (!P || hearing) return;

@@ -4268,6 +4268,110 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         JSON.stringify(R3.own) === JSON.stringify(['Egg @ 400 g', 'Bacon and egg roll @ 400 g', 'Ham cheese and tomato toastie @ 200 g', 'Black coffee @ 250 g | Bacon and egg roll @ 200 g']), R3.own);
       ok('"remove the bacon and egg roll" is the roll, not also the bacon logged beside it; "the bacon and the egg" is still two', JSON.stringify(R3.rm) === JSON.stringify(['bacon and egg roll>r3a', 'bacon>r3b|egg>r3c']), R3.rm);
     }
+    /* ROUND 4, reported: a spoon the food has no serving for, a calorie figure too big to keep,
+       the day said, eggs however cooked, and more than twelve in a breath */
+    {
+      const R4 = await page.evaluate(() => {
+        const nm = (t) => fuSayItems(t).map((it) => (it.fd ? it.fd.n : 'NONE') + ' @ ' + (it.fd ? fuAmt({ fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q }) : '-') + (it.amt ? ' SET' : '') + (it.fd && !it.on ? ' off' : '')).join(' | ');
+        const kc = (t) => fuSayItems(t).map((x) => (x.quick ? 'Q' : x.nf ? 'N' : x.fd ? 'F' : '-') + (x.fd ? Math.round(fuEntMac({ fd: x.fd, sn: x.ent.sn, sm: x.ent.sm, q: x.ent.q }).k) : '')).join('|');
+        const r0 = S.recent.slice(), l0 = JSON.stringify(S.log); S.recent = []; S.log = {}; fuVer++;
+        const o = { spoon: ['a tablespoon of butter', 'a tablespoon of honey', 'a teaspoon of peanut butter', 'two tablespoons of olive oil', 'a tablespoon of rice', 'a cup of milk'].map(nm),
+          none: ['a cup of almonds', 'a handful of blueberries', 'a bar of dark chocolate', 'a bowl of oats', 'a cup of chicken'].map(nm), own: ['a handful of almonds', 'half a cup of oats', 'a banana'].map(nm) };
+        S.recent = r0; S.log = JSON.parse(l0); fuVer++;
+        o.big = ['ten thousand calories', '9001 calories', '40000 kilojoules', 'pizza 12000 calories', 'zzqq loaf 5000 calories 200 grams', '9000 calories', 'zzqq pie 8000 calories'].map(kc);
+        o.eggs = ['scrambled eggs', '2 fried eggs', 'eggs scrambled'].map((t) => fuSayItems(t).map((x) => x.fd ? x.fd.n : 'NONE').join());
+        const many = fuSayItems('a banana, an apple, an orange, rice, chicken, milk, oats, an egg, toast, butter, honey, almonds, blueberries and tuna'); o.many = many.length + '/' + many.cut; o.few = fuSayItems('a banana and an apple').cut;
+        const y = ymd(addDays(today(), -1)); o.day = [fuSayDay('two eggs yesterday', tk()) === y, fuSayDay('two eggs', tk()) === tk(), fuSayDay('Two eggs, yesterday.', '2020-01-01') === y, fuSayWhen(y), fuSayWhen(tk())];
+        return o; });
+      ok('V1: a spoon the food has no serving for is worked out from the spoon it has, four teaspoons to a tablespoon, or is that many ml of a drink: never 100 g',
+        JSON.stringify(R4.spoon) === JSON.stringify(['Butter @ 20 g', 'Honey @ 28 g', 'Peanut butter @ 5 g', 'Olive oil @ 28 g', 'White rice, cooked @ 15 g', 'Milk, full cream @ 250 g']), R4.spoon);
+      ok('V1: a measure that cannot be worked out is not guessed: the row is unticked and says the amount needs setting; a measure the food has is still that measure',
+        R4.none.length === 5 && R4.none.every((x) => / SET off$/.test(x)) && JSON.stringify(R4.own) === JSON.stringify(['Almonds @ 30 g', 'Rolled oats, dry @ 40 g', 'Banana @ 120 g']), R4);
+      ok('V2: a calorie figure too big to keep is no food and no quick add, never one of 0; 9,000 and under still are', JSON.stringify(R4.big) === JSON.stringify(['', '', '', '-', '-', 'Q9000', 'N8000']), R4.big);
+      ok('V4: eggs scrambled or fried are eggs', JSON.stringify(R4.eggs) === JSON.stringify(['Egg', 'Egg', 'Egg']), R4.eggs);
+      ok('V3: the day said is the day it goes to', JSON.stringify(R4.day) === JSON.stringify([true, true, true, 'yesterday\u2019s ', '']), R4.day);
+      /* through the page: the amount to set, the day in the title, and where it lands */
+      await page.evaluate(() => { fuCloseAll(); const r0 = S.recent.slice(); window.__r4 = r0; fuSaySheet('d', tk(), 'a cup of almonds and a banana, an apple, an orange, rice, chicken, milk, oats, an egg, toast, butter, honey, blueberries and tuna', {}); }); await settle(page);
+      const setRow = await page.evaluate(() => { const rows = [...document.querySelectorAll('#fuSayList .fu-frw')], r = rows.filter((x) => /^Almonds/.test(x.textContent))[0], cut = document.getElementById('fuSayCut'); return { n: rows.length, t: r ? r.textContent : '', out: !!r && r.classList.contains('is-out'), cut: cut ? cut.textContent : '' }; });
+      ok('V1: on the list the row says "Set the amount" and is left out of what the button logs', /Set the amount/.test(setRow.t) && setRow.out, setRow);
+      ok('V5: fourteen said is twelve listed, and the list says two are still to say', setRow.n === 12 && /first 12/.test(setRow.cut) && /other 2 /.test(setRow.cut) && R4.many === '12/2' && R4.few === 0, { setRow, many: R4.many, few: R4.few });
+      /* said through the microphone, "yesterday" */
+      await page.evaluate(() => fuCloseAll()); await settle(page);
+      const y0 = await page.evaluate(() => { const y = ymd(addDays(today(), -1)); return { y: (S.log[y] ? S.log[y].e.length : 0), t: fuDayOf(tk()).e.length }; });
+      let yd = null;
+      if (await page.$('#fuBarSay')) {
+        await page.click('#fuBarSay'); await page.waitForTimeout(800);
+        await page.evaluate(() => { window.__said = 'two eggs yesterday'; window.__ls.forEach((h) => h.f({ text: window.__said })); });
+        if (await page.$('#fuMic')) { await page.click('#fuMic'); await page.waitForTimeout(900); }
+        const title = await page.evaluate(() => { const h = document.querySelector('#fuSay .fu-sh-hd, #fuSay h2'); return h ? h.textContent : ''; });
+        if (await page.$('#fuSayGo')) { await page.click('#fuSayGo'); await settle(page); }
+        yd = await page.evaluate((title) => { const y = ymd(addDays(today(), -1)); return { title, y: (S.log[y] ? S.log[y].e.length : 0), t: fuDayOf(tk()).e.length, toast: document.getElementById('fuToast').textContent }; }, title);
+        await page.evaluate(() => { const u = document.querySelector('#fuToast button'); if (u) u.click(); }); await settle(page);
+      }
+      const y1 = await page.evaluate(() => { const y = ymd(addDays(today(), -1)); return { y: (S.log[y] ? S.log[y].e.length : 0), t: fuDayOf(tk()).e.length }; });
+      ok('V3: "two eggs yesterday" said to the microphone is listed for yesterday by name, logged to yesterday and not today, says so, and Undo takes it back',
+        !!yd && /yesterday\u2019s/.test(yd.title) && yd.y === y0.y + 1 && yd.t === y0.t && /yesterday\u2019s/.test(yd.toast) && y1.y === y0.y && y1.t === y0.t, { y0, yd, y1 });
+      await page.evaluate(() => { fuCloseAll(); window.__hears = []; window.__stops = 0; window.__res = null; window.__said = ''; }); await settle(page);
+    }
+    /* ROUND 4, from the comparison with main: when unsure, unticked and visible */
+    {
+      const Q = await page.evaluate(() => {
+        const nm = (t) => fuSayItems(t).map((it) => (it.fd ? it.fd.n : 'NONE') + ' @ ' + (it.fd ? fuAmt({ fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q }) : '-') + (it.amt ? ' SET' : '') + (it.fd && !it.on ? ' off' : '')).join(' | ');
+        const mk = (n, sv, g) => fuCleanFood({ id: fuId(), n: n, br: '', per: { g: g === 0 ? 0 : 100, p: 10, c: 20, f: 5 }, sv: sv || [{ n: '100 g', m: 1 }], src: 'mine' });
+        const food = (t) => { const r = fuSayFood(t); return [r.n, r.e === null ? '-' : r.e + r.eu, r.p, r.c, r.f].join('|'); };
+        const r0 = S.recent, m0 = S.mine, l0 = S.log, o = {};
+        const hs = mk('Home schnitzel'), roll = mk('Bacon and egg roll', [{ n: '1 serving', m: 2 }]), bowl = mk('Chicken burrito bowl', [{ n: '1 serving', m: 1 }], 0), thigh = mk('Chicken thigh fillets'), lite = mk('Lite milk'), d = {};
+        S.recent = [roll, bowl, thigh, lite]; S.mine = [hs]; S.log = {}; S.log[tk()] = { e: [{ id: 'q5a', m: 'b', t: 1, fd: hs, sn: '100 g', sm: 1, q: 2 }, { id: 'q5b', m: 'b', t: 2, fd: fuBaseFood(BASE.filter((x) => x[1] === 'Egg')[0]), sn: '100 g', sm: 1, q: 1 }, { id: 'q5c', m: 'l', t: 3, fd: fuBaseFood(BASE.filter((x) => x[1] === 'Egg')[0]), sn: '100 g', sm: 1, q: 1 }, { id: 'q5d', m: 'd', t: 4, fd: thigh, sn: '100 g', sm: 1, q: 1 }, { id: 'q5e', m: 'd', t: 5, fd: lite, sn: '100 g', sm: 1, q: 1 }], w: [] }; fuVer++;
+        o.count = ['two home schnitzels', 'half a home schnitzel', 'home schnitzel', '10 prawns', '10 home schnitzels'].map(nm);
+        o.is = ['two eggs', '200 grams of chicken thigh', 'milk 250 ml', 'a bacon and egg roll', 'burrito bowl'].map(nm);
+        S.recent = [roll, bowl, lite]; fuVer++;
+        o.dish = ['200 grams of chicken', 'chicken 200', 'chicken burrito bowl 200'].map(nm);
+        o.big = ['chicken 5 kilos', 'chicken 1 kilo'].map(nm);
+        S.recent.push(mk('Zzqq cordial', [{ n: '330 ml can', m: 3.3 }])); fuVer++; o.liq = ['a cup of zzqq cordial', 'two tablespoons of zzqq cordial'].map(nm);
+        const R = (t) => (fuSayRmItems(t, 'd', tk()) || []).map((x) => (x.x ? x.x.id : 'NONE:' + x.said) + (x.on ? '+' : '')).join(' ');
+        o.rm = ['clear breakfast and lunch', 'remove the last two eggs', 'remove the last two', 'Delete dinner please', 'remove yesterday', 'undo that', 'remove the last 2 zzqq'].map(R);
+        S.recent = r0; S.mine = m0; S.log = l0; fuVer++;
+        o.meals = [fuSayMeals('For breakfast oats 50 grams for lunch chicken 200 grams').join(''), fuSayMeals('two eggs for breakfast').join(''), fuSayMeals('eggs for brekkie and toast for breakfast').join('')];
+        o.panel = ['protein 5.2 grams fat total 3.1 saturated 0.8 carbohydrate 24 sugars 7', 'total fat 3 grams saturated fat 1 gram carbs 20 protein 5 calories 130', '2 protein 14 carbs 3 fat 90 calories'].map(food);
+        o.up = fuSayParse('Two 7 ups').map((x) => x.w + ':' + x.n).join();
+        return o; });
+      ok('R2: two, or half, of a food you weigh and have logged is that many of what you logged; ten prawns never had are still not a kilo, and five or more is not multiplied',
+        JSON.stringify(Q.count) === JSON.stringify(['Home schnitzel @ 400 g', 'Home schnitzel @ 100 g', 'Home schnitzel @ 200 g', 'Prawns, cooked @ 100 g', 'Home schnitzel @ 200 g']), Q.count);
+      ok('R4: a dish of yours that only has the word in it is not the food said: "two eggs" is Egg with a Bacon and egg roll saved; your Chicken thigh fillets and your Lite milk are still yours, and the dish is found by its own name',
+        JSON.stringify(Q.is) === JSON.stringify(['Egg @ 100 g', 'Chicken thigh fillets @ 200 g', 'Lite milk @ 250 g', 'Bacon and egg roll @ 200 g', 'Chicken burrito bowl @ 1 serving']), Q.is);
+      ok('R4: "chicken 200" with a Chicken burrito bowl saved is 200 g of chicken, never 200 bowls; and a bare 200 of a food kept by the serving is left to set',
+        JSON.stringify(Q.dish) === JSON.stringify(['Chicken breast, grilled @ 200 g', 'Chicken breast, grilled @ 200 g', 'Chicken burrito bowl @ 1 serving SET off']), Q.dish);
+      ok('a row over 3,000 kcal is never ticked by itself: it says the amount is to set', /SET off$/.test(Q.big[0]) && /^Chicken breast, grilled @ 5,?000 g/.test(Q.big[0]) && Q.big[1] === 'Chicken breast, grilled @ 1,000 g', Q.big);
+      ok('V1: a spoon or a cup of a drink is that many ml: a cup 250, a tablespoon 20', JSON.stringify(Q.liq) === JSON.stringify(['Zzqq cordial @ 250 ml', 'Zzqq cordial @ 40 ml']), Q.liq);
+      ok('R3, R5: "clear breakfast and lunch" is all of both, "the last two eggs" the newest two eggs, "delete dinner please" dinner; words that name nothing ("remove yesterday") find nothing and tick nothing; "undo that" is still the last one',
+        JSON.stringify(Q.rm) === JSON.stringify(['q5b+ q5a+ q5c+', 'q5c+ q5b+', 'q5e+ q5d+', 'q5e+ q5d+', 'NONE:yesterday', 'q5e+', 'NONE:the last 2 zzqq']), Q.rm);
+      ok('R7: a panel read out word first is read word first: "protein 5.2 grams fat total 3.1 saturated 0.8 carbohydrate 24 sugars 7"; figure-first still reads figure-first',
+        JSON.stringify(Q.panel) === JSON.stringify(['|-|5.2|24|3.1', '|130kcal|5|20|3', '|90kcal|2|14|3']), Q.panel);
+      ok('R8: "two 7 ups" is two of 7 up', Q.up === '7 up:2', Q.up);
+      await page.evaluate(() => { fuCloseAll(); fuSaySheet('b', tk(), 'For breakfast oats 50 grams for lunch chicken 200 grams', {}); }); await settle(page);
+      const two = await page.evaluate(() => { const n = document.getElementById('fuSayTwo'); return n ? n.textContent : ''; });
+      await page.evaluate(() => { fuCloseAll(); fuSaySheet('b', tk(), 'oats 50 grams for breakfast', {}); }); await settle(page);
+      const one = await page.evaluate(() => !!document.getElementById('fuSayTwo'));
+      ok('R6: two meals said in one breath go to one, and the list says which, in words; one meal said has no such line', JSON.stringify(Q.meals) === JSON.stringify(['bl', 'b', 'b']) && /More than one meal/.test(two) && /goes to breakfast/.test(two) && !one, { meals: Q.meals, two, one });
+      await page.evaluate(() => fuCloseAll()); await settle(page);
+    }
+    /* THE STANDING TABLE: every sentence tried in the rounds, with how it reads on a phone that has
+       logged nothing, so a later fix cannot quietly undo an earlier one. A reading changed on
+       purpose is changed in tests/fixtures/fuel2-say.json with it */
+    {
+      const table = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'fixtures', 'fuel2-say.json'), 'utf8'));
+      const got = await page.evaluate((L) => {
+        const r0 = S.recent, m0 = S.mine, l0 = S.log; S.recent = []; S.mine = []; S.log = {}; fuVer++;
+        const o = {};
+        L.forEach((t) => { let v; try { const rm = fuSayRm(t);
+          v = rm ? 'RM ' + (rm.all ? 'all' : rm.lastN ? 'last' + rm.lastN : '') + '/' + (rm.meals ? rm.meals.join('') : rm.meal) + '/' + rm.said.map((x) => x.w).join('+') + (rm.what ? '?' + rm.what : '')
+            : fuSayMeal(t) + '>' + fuSayItems(t).map((x) => (x.nf ? 'NEW ' : x.quick ? 'QUICK ' : '') + (x.fd ? x.fd.n + ' @ ' + fuAmt({ fd: x.fd, sn: x.ent.sn, sm: x.ent.sm, q: x.ent.q }) + ' = ' + Math.round(fuEntMac({ fd: x.fd, sn: x.ent.sn, sm: x.ent.sm, q: x.ent.q }).k) + (x.on ? '' : ' off') : 'NONE(' + x.said + ')')).join(' | '); } catch (e) { v = 'THROW ' + e.message; } o[t] = v; });
+        S.recent = r0; S.mine = m0; S.log = l0; fuVer++;
+        return o; }, Object.keys(table));
+      const off = Object.keys(table).filter((t) => got[t] !== table[t]);
+      ok('the standing table: ' + Object.keys(table).length + ' sentences from every round still read as they did', Object.keys(table).length > 400 && off.length === 0, off.slice(0, 6).map((t) => t + ' => ' + got[t] + ' (was ' + table[t] + ')'));
+      ok('and no row in it is both over 3,000 kcal and ticked, or a food of 0 kcal made from a figure said', Object.keys(got).every((t) => !/= (?:[3-9]\d{3}|\d{5,})(?: \||$)/.test(got[t].replace(/(?:NEW|QUICK) [^|]*/g, '')) && !/(?:NEW|QUICK) [^|]* = 0(?: |$)/.test(got[t])), Object.keys(got).filter((t) => /= (?:[3-9]\d{3}|\d{5,})(?: \||$)/.test(got[t].replace(/(?:NEW|QUICK) [^|]*/g, ''))).slice(0, 5).map((t) => t + ' => ' + got[t]));
+    }
     {
       const before = await page.evaluate(() => ({ n: (S.log[tk()] ? S.log[tk()].e.length : 0), rec: S.recent.length, mine: S.mine.length, k: fuSum((S.log[tk()] || { e: [] }).e).k, p: fuSum((S.log[tk()] || { e: [] }).e).p }));
       await page.evaluate(() => { fuCloseAll(); fuSaySheet('d', tk(), 'can 5000cals', {}); }); await settle(page);
@@ -4686,6 +4790,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         reply = { act: 'add', meal: '', foods: [food('zzqq pie', { count: 1, kcal: 450, protein: 20, carbs: 40, fat: 22 }), food('banana', { count: 1 })] };
         await open('a zzqq pie and a nana'); await landed(); await page.waitForTimeout(200); const inv = await rd();
         ok('a calorie figure nobody said does not make a food: the row is still one to look up', inv.rows.length === 2 && /^is-none:Zzqq pie/.test(inv.rows[0]) && /^:Banana/.test(inv.rows[1]) && !/New food/.test(inv.rows.join()) && !/450/.test(inv.rows.join()), inv);
+        /* it left out a food you said: the line says how many it read and how many were heard */
+        reply = { act: 'add', meal: '', foods: [food('banana', { count: 1 })] };
+        await open('zzqq and yyxx and a nana'); await landed(); await page.waitForTimeout(200); const less = await rd();
+        ok('R8: where the AI read fewer foods than were heard, the line says both numbers', less.rows.length === 1 && /as 1 food, where Solva Food heard 3/.test(less.ai), less);
         /* a reply that cannot be read never leaves the line on Asking */
         await page.unroute(AI_URL);
         await page.route(AI_URL, async (r) => { bodies.push(r.request().postData()); try { await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"f":{"act":"add","meal":"","foods":[null,{"name":"banana","count":1}]}}' }); } catch (e) {} });

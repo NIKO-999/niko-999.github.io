@@ -373,6 +373,32 @@ Single-file apps that share a design system:
   the bacon beside it, ticked.
   ON ENTER MACROS "per pie", "each", "a slice" after the figures is what they
   are for, never the name: it replaced the name already typed.
+  WHEN UNSURE, UNTICKED AND VISIBLE beats ticked and guessed, on report. A
+  measure the food has no serving for was its 100 g, ticked: a tablespoon of
+  butter 733 kcal. A spoon or cup is worked out from the one the food has (four
+  teaspoons to a tablespoon, 20 ml; a cup 250 ml), or is ml of a drink; any
+  other measure of a food never had, a bare 200 of a food kept by the serving,
+  and any row over 3,000 kcal, is listed with "Set the amount" and left
+  unticked (`ask`, `fuSayBig`). A calorie figure over 9,000 is no food: it was
+  kept as a Quick add of 0, live to log.
+  Two, or half, of a food you weigh and have logged is that many of what you
+  logged; five or more, and a food never had, are not multiplied (the prawns).
+  A DISH OF YOURS THAT ONLY HAS THE WORD IN IT IS NOT THE FOOD SAID
+  (`SAY_DISH`): with a Bacon and egg roll saved "two eggs" was two rolls. A
+  food of yours whose last word is a dish that was not said goes after the
+  built-in food that is the thing. Your Chicken thigh fillets are still the
+  chicken.
+  "Yesterday" said files to yesterday, and the title and the toast name it
+  (`fuSayDay`). Two meals in one breath still go to one, and the list says so
+  (`fuSayTwo`): each item to its own meal is not built. More than twelve said
+  is twelve listed and a line for the rest. Where the AI read fewer foods
+  than were heard its line gives both numbers.
+  Removing: "clear breakfast and lunch" is all of both, "the last two eggs"
+  the newest two eggs, and words that name nothing ("remove yesterday") find
+  nothing rather than offering the last thing logged, ticked.
+  `tests/fixtures/fuel2-say.json` is every sentence from the rounds with how
+  it reads on a phone that has logged nothing. A reading changed on purpose is
+  changed there with it (`night/gen.js` wrote it; the check rebuilds the row).
   RESTORE REFUSES WHAT IS NOT A BACKUP (`fuIsBackup`), on report: the only test
   was that the paste had a "log", so {"log":5} said Restored and the record was
   gone. The log has to be days by date; one with no days has to carry the lists.
