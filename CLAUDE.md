@@ -271,6 +271,27 @@ Single-file apps that share a design system:
   and what is added there comes back as that row at the amount said. THE
   CALORIES OFF THE BACK AND A NAME ARE ENOUGH there now: Enter macros refuses
   only when there is neither energy nor a macro.
+  THE AI IS THE FALLBACK AND NEVER THE READER, on request, to make the voice
+  the strongest thing here. The rules read every sentence first, on the phone.
+  Where they are left with a food they cannot place, or with nothing, the same
+  words can go to `/v1/ai/food` (`fuAiFood`, the worker's `aiSay`, Llama on
+  Cloudflare through `aiGo`, forty a day a caller under its own letter so a
+  day of logging does not spend Solva's twenty). ONLY ONCE ALLOWED (`S.ai`,
+  `fuAiAllowed`): until then the list offers one line, Have an AI read this,
+  and that press is the consent, TWO SHORT LINES on request (it went in as two
+  paragraphs). What leaves is the words on the screen and nothing else. IT
+  NEVER SAYS A FIGURE THAT WAS NOT SAID: it returns names, amounts, the meal and
+  add-or-remove; calories and macros come from the phone and the databases
+  (`fuAiItems` finds each by `fuSayFind`). Its reading replaces the rules' only
+  where it places at least as many foods, never a list changed by hand
+  (`items.touched`), and the line under the list says which happened: read by
+  the AI, the same way, no food, spent, or unreachable. A removal it reads
+  opens the remove page with the names handed over whole (`o.names`), never as
+  a sentence to split again. The switch is on You, Your data.
+  A NAME SAID WITH ITS CALORIES IS A FOOD, NOT A QUICK ADD, by the rules alone:
+  "pizza 800 calories 30 protein" was logged as 800 with the pizza thrown away.
+  It is a new food with exactly the figures said (`fuSayNewFood`), kept as one
+  of yours when logged; with no name it is the quick add it always was.
   A CALORIE FIGURE SAID IS A QUICK ADD, on request ("can 5000cals"):
   `fuSayParse` reads a number beside cal / cals / calories / kcal / kJ as
   `qk`, thousands said as words included, and `fuSayItems` makes the Quick
