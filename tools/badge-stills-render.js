@@ -13,12 +13,12 @@ const mode = process.argv[2] || 'earned'; // earned | locked
     /* draw every badge afresh: with its shipped picture on the list the shelf would load that file and the run would collect the old art back */
     t = t.replace(/\/\*BD_STATIC\*\/\[[^\]]*\]\/\*END\*\//, '/*BD_STATIC*/[]/*END*/');
     const i = t.lastIndexOf('})();');
-    t = t.slice(0, i) + 'window.__t={};["lfBadges","bdStill","bdStills","bdKey","bdQ","bdSpec","ymd","today"].forEach(function(k){try{window.__t[k]=eval(k)}catch(e){window.__t[k]=null}});window.__t.bdQlen=function(){return bdQ.length};window.__t.bdBusy=function(){return bdBusy};' + t.slice(i);
+    t = t.slice(0, i) + 'window.__t={};["lfBadges","bdStill","bdStills","bdKey","bdQ","bdSpec","ymd","today","LF_STK","lfXmX"].forEach(function(k){try{window.__t[k]=eval(k)}catch(e){window.__t[k]=null}});window.__t.bdQlen=function(){return bdQ.length};window.__t.bdBusy=function(){return bdBusy};' + t.slice(i);
     r.fulfill({ body: t, contentType: 'text/html' });
   });
   await p.goto('http://localhost:8977/lift/index.html'); await p.waitForTimeout(1500);
   const ids = await p.evaluate(([mode, ONLY]) => {
-    const all = __t.lfBadges().filter((x) => !ONLY || new RegExp(ONLY).test(x.b.id));
+    const all = __t.lfBadges().concat(__t.LF_STK.map((x) => __t.lfXmX(x[0], ''))).filter((x) => !ONLY || new RegExp(ONLY).test(x.b.id));
     window.__imgs = {};
     all.forEach((x) => { if (mode === 'earned') x.d = __t.ymd(__t.today()); else x.d = ''; const im = new Image(); im.alt = x.b.id; window.__imgs[x.b.id] = { im, x }; __t.bdStill(x, im); });
     return all.map((x) => x.b.id);

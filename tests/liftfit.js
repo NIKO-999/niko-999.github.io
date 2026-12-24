@@ -2156,9 +2156,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await calm.c.close();
   }
 
-  /* CHRISTMAS STICKERS, THE HOLIDAY TITLE AND THE COLOURS: earned from the log in December (the first to the twenty-fifth, any year), kept after, and each one reacts to a tap in a way of its own. */
+  /* THE CHRISTMAS MEDALS (stickers until they were rebuilt in 3D), THE HOLIDAY TITLE AND THE COLOURS: earned from the log in December (the first to the twenty-fifth, any year), kept after, and each one reacts to a tap in a way of its own. */
   {
-    const hooks = 'window.__xt={get S(){return S},lfXmEarn:lfXmEarn,lfXmEarnKeys:lfXmEarnKeys,lfThemeOk:lfThemeOk,THEMES:THEMES,lfRkCtx:lfRkCtx,lfRkOk:lfRkOk,lfStart:lfStart,lfAddEx:lfAddEx,lfFinish:lfFinish,lfStk:lfStk,lfStkTile:lfStkTile,frStats:frStats,lfShowSk:lfShowSk,lfSkToggle:lfSkToggle,frStickers:frStickers,lfShow:lfShow,lfBadges:lfBadges,lfWidgetRestStart:lfWidgetRestStart,lfTitleEl:lfTitleEl,RK_TC:RK_TC,RK:RK,LF_NX:LF_NX,LF_TX:LF_TX,lfRkFc:lfRkFc,LF_STK:LF_STK,lfNkStkCount:lfNkStkCount,EXERCISES:EXERCISES,get act(){return act}};';
+    const hooks = 'window.__xt={get S(){return S},lfXmEarn:lfXmEarn,lfXmEarnKeys:lfXmEarnKeys,lfThemeOk:lfThemeOk,THEMES:THEMES,lfRkCtx:lfRkCtx,lfRkOk:lfRkOk,lfStart:lfStart,lfAddEx:lfAddEx,lfFinish:lfFinish,ev:function(q){return eval(q)},frStats:frStats,lfShowSk:lfShowSk,lfSkToggle:lfSkToggle,frStickers:frStickers,lfShow:lfShow,lfBadges:lfBadges,lfWidgetRestStart:lfWidgetRestStart,lfTitleEl:lfTitleEl,RK_TC:RK_TC,RK:RK,LF_NX:LF_NX,LF_TX:LF_TX,lfRkFc:lfRkFc,LF_STK:LF_STK,lfNkStkCount:lfNkStkCount,EXERCISES:EXERCISES,get act(){return act}};';
     async function openX(seed, at, ctxo) {
       const xinit = ctxo && ctxo.init, cx = Object.assign({}, ctxo || {}); delete cx.init;
       const c = await browser.newContext(Object.assign({}, PHONE, cx));
@@ -2180,16 +2180,16 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const all11 = 'bauble,bell,candycane,gift,gingerbread,hat,snowflake,star,stocking,tree,wreath';
     const a = await openX(rich, '2026-10-30T18:00:00');
     const ek = await earned(a.page);
-    ok('a full December earns all eleven stickers', ek === all11, ek);
+    ok('a full December earns all eleven Christmas medals', ek === all11, ek);
     ok('and they are still there in October: earned once, kept', (await a.page.evaluate(() => window.__xt.lfXmEarnKeys().length)) === 11);
     const th = await a.page.evaluate(() => { const T = window.__xt; return { ok: T.THEMES.map((t, i) => [t.n, T.lfThemeOk(1200 + i)]).filter((x, i) => i >= 10), title: T.lfRkOk('ti', 'jolly'), n: T.THEMES.length }; });
-    ok('with every sticker, the twelve Christmas colours open, Yuletide included, and so does the holiday title', th.ok.length === 12 && th.ok.every((x) => x[1]) && th.title, th);
+    ok('with every medal, the twelve Christmas colours open, Yuletide included, and so does the holiday title', th.ok.length === 12 && th.ok.every((x) => x[1]) && th.title, th);
     await a.c.close();
     const b = await openX({ wo: [wo('2026-12-01', 'xm-x'), wo('2026-12-02', 'xm-x')] });
     const eb = await earned(b.page);
     ok('two days in December earn the tree and nothing else: not Gingerbread (three days), not Bell (three in a row)', eb === 'tree', eb);
     const tb = await b.page.evaluate(() => { const T = window.__xt; return { holly: T.lfThemeOk(1210), cran: T.lfThemeOk(1211), yule: T.lfThemeOk(1215), jolly: T.lfRkOk('ti', 'jolly'), n: T.lfRkCtx().xm }; });
-    ok('so Holly is open, Cranberry and Yuletide are not, and Jolly Lifter needs three stickers', tb.holly && !tb.cran && !tb.yule && !tb.jolly && tb.n === 1, tb);
+    ok('so Holly is open, Cranberry and Yuletide are not, and Jolly Lifter needs three medals', tb.holly && !tb.cran && !tb.yule && !tb.jolly && tb.n === 1, tb);
     await b.c.close();
     for (const [seed, label] of [[{ wo: [wo('2026-11-30', 'xm-x'), wo('2026-12-26', 'xm-x')] }, 'the day before and the day after'], [{ wo: [wo('2025-12-03', 'xm-x')] }, 'last December, seen in October']]) {
       const o = await openX(seed, '2026-10-30T18:00:00'); const k = await earned(o.page);
@@ -2200,66 +2200,57 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const sh = await openX({ wo: [wo('2026-12-01', 'xm-x'), wo('2026-12-02', 'xm-x'), wo('2026-12-03', 'xm-x')] });
     await sh.page.click('.lf-bar [data-v="you"]'); await sh.page.waitForTimeout(500);
     const row = await sh.page.evaluate(() => { const r = document.querySelector('#lfStk'); return r ? { t: r.textContent, nk: !!r.querySelector('.lf-nkp') } : null; });
-    ok('You has a Stickers row with a New mark, and says how many of eleven you hold', row && /Stickers/.test(row.t) && /5 of 11|\d+ of 11/.test(row.t) && row.nk, row);
+    ok('You has a Christmas medals row with a New mark, and says how many of eleven you hold', row && /Christmas/.test(row.t) && /5 of 11|\d+ of 11/.test(row.t) && row.nk, row);
     await sh.page.locator('#lfStk').click(); await sh.page.waitForTimeout(800);
-    const shelf = await sh.page.evaluate(() => ({ tiles: document.querySelectorAll('.lf-stkt').length, lit: document.querySelectorAll('button.lf-stkt').length, dark: document.querySelectorAll('.lf-stkt.is-lock').length, pills: document.querySelectorAll('.lf-stkt > .lf-nkp').length, svgs: document.querySelectorAll('.lf-stkt svg.lf-stk-s').length, how: [...document.querySelectorAll('.lf-stkt small')].slice(0, 2).map((x) => x.textContent), clear: !!document.querySelector('.lf-nkc') }));
-    ok('the shelf is eleven discs: the ones you hold lit and marked New, the rest dark with how to earn them', shelf.tiles === 11 && shelf.lit + shelf.dark === 11 && shelf.lit >= 3 && shelf.pills === shelf.lit && shelf.svgs === 11 && shelf.how.every((t) => t.length > 8) && shelf.clear, shelf);
-    await sh.page.locator('.lf-stkt.is-lock').first().click(); await sh.page.waitForTimeout(400);
-    ok('pressing a dark one says how to earn it and opens nothing', (await sh.page.locator('.lf-toast').textContent()).length > 8 && await sh.page.locator('.lf-stkv').count() === 0);
-    await sh.page.locator('button.lf-stkt[data-id="tree"]').click(); await sh.page.waitForTimeout(1500);
-    const vw = await sh.page.evaluate(() => ({ open: !!document.querySelector('.lf-stkv'), part: document.querySelectorAll('.lf-stkv .lf-stk-p').length, anim: document.querySelector('.lf-stkv .k-t').getAnimations().length, pill: !!document.querySelector('.lf-stkt[data-id="tree"] > .lf-nkp'), says: document.querySelector('.lf-stkpop .lf-cv-k').textContent, how: document.querySelector('.lf-stkpop .lf-cv-cap p').textContent, bg: !!document.querySelector('.lf-cvb.lf-stkpop'), glow: getComputedStyle(document.querySelector('.lf-cvb.lf-stkpop')).getPropertyValue('--gl').trim() }));
-    ok('opening one takes its New mark off, pops up full screen like a medal on a background in its glow, and it plays once on its own: the tree shimmies and its needles fall', vw.open && vw.bg && vw.glow === '#6fe39a' && vw.part > 3 && vw.anim >= 1 && !vw.pill && /Earned/.test(vw.says), vw);
-    ok('the pop-up says what it was for', /December/.test(vw.how), vw);
-    await sh.page.waitForTimeout(1500);
-    await sh.page.locator('.lf-stkv .lf-stk').click(); await sh.page.waitForTimeout(500);
-    ok('a tap on it plays it again', await sh.page.evaluate(() => document.querySelector('.lf-stkv .k-t').getAnimations().length >= 1));
+    const shelf = await sh.page.evaluate(() => ({ tiles: document.querySelectorAll('.lf-stkt').length, dark: document.querySelectorAll('.lf-stkt.is-lock').length, pills: document.querySelectorAll('.lf-stkt > .lf-nkp').length, pics: [...document.querySelectorAll('.lf-stkt .lf-coin > img')].map((i) => i.getAttribute('src').split('?')[0]), how: [...document.querySelectorAll('.lf-stkt small')].slice(0, 2).map((x) => x.textContent), clear: !!document.querySelector('.lf-nkc') }));
+    ok('the shelf is eleven medals, each its own picture: the ones you hold marked New, the rest in grey with how to earn them', shelf.tiles === 11 && shelf.dark > 0 && shelf.pills === 11 - shelf.dark && shelf.pills >= 3 && new Set(shelf.pics).size === 11 && shelf.pics.filter((x) => /^bd\/xm[a-z]+-l\.webp$/.test(x)).length === shelf.dark && shelf.how.every((t) => t.length > 8) && shelf.clear, shelf);
+    const view = () => sh.page.evaluate(() => { const q = (s) => (document.querySelector('.lf-cv ' + s) || {}).textContent; return { k: q('.lf-cv-k'), n: q('.lf-cv-n'), p: q('p'), eq: !!document.querySelector('#lfSkEq'), show: !!document.querySelector('#lfShowBtn'), pill: !!document.querySelector('.lf-stkt[data-id="tree"] > .lf-nkp') }; });
+    await sh.page.locator('.lf-stkt.is-lock .lf-coin').first().click(); await sh.page.waitForTimeout(600); const lk = await view();
+    ok('pressing a grey one opens it, says how to earn it, and offers nothing', /Not yet earned/.test(lk.k) && /December|Christmas/.test(lk.p) && !lk.eq && !lk.show, lk);
+    await sh.page.evaluate(() => document.querySelector('.lf-cv-x').click()); await sh.page.waitForTimeout(500);
+    await sh.page.locator('.lf-stkt[data-id="tree"] .lf-coin').click(); await sh.page.waitForTimeout(900); const vw = await view();
+    ok('opening one you hold takes its New mark off and says what it was for and when', vw.k === 'Christmas medal' && vw.n === 'Christmas Tree' && /December\. Earned/.test(vw.p) && !vw.pill && vw.eq && !vw.show, vw);
     const cap = await sh.page.evaluate(() => [...document.querySelectorAll('.lf-stkt')].map((t) => (t.querySelector('small') || {}).textContent || ''));
     ok('every tile, earned or dark, says what it is for beneath it', cap.length === 11 && cap.every((x) => /December|Christmas/.test(x)), cap);
     await sh.page.keyboard.press('Escape'); await sh.page.waitForTimeout(500);
-    ok('Escape puts the pop-up away', await sh.page.evaluate(() => !document.querySelector('.lf-stkpop') && !document.body.classList.contains('lf-lock')));
+    ok('Escape puts the pop-up away', await sh.page.evaluate(() => !document.querySelector('.lf-cv') && !document.body.classList.contains('lf-lock')));
     await sh.c.close();
-    /* EVERY ONE REACTS IN ITS OWN WAY: what moves, and what flies off, differ for all eleven */
+    /* EVERY ONE IS A SOLID THING THAT REACTS IN ITS OWN WAY: built without a picture, so no graphics card is needed. deep is how far back it goes for its width */
     const fxp = await openX({}, '2026-10-30T18:00:00');
     const sig = await fxp.page.evaluate(async () => {
-      const T = window.__xt, out = {}, host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:200px'; document.body.appendChild(host);
-      for (const it of T.LF_STK) {
-        const h = T.lfStkTile(it[0]); host.innerHTML = ''; host.appendChild(h); T.lfStk.fx(h, it[0]); await new Promise((r) => setTimeout(r, 120));
-        const moved = [...new Set(h.getAnimations({ subtree: true }).map((a) => a.effect.target && (a.effect.target.getAttribute && (a.effect.target.getAttribute('class') || a.effect.target.tagName))).filter((c) => c && !/lf-stk-p/.test(c)))].sort().join('+');
-        const bits = [...new Set([...h.querySelectorAll('.lf-stk-p')].map((p) => p.className.replace('lf-stk-p ', '')))].sort().join('+');
-        out[it[0]] = moved + '|' + bits; await new Promise((r) => setTimeout(r, 1600));
-      }
-      return out;
+      const E = window.__xt.ev; await E('bdThree()'); const T3 = E('BD3');
+      const snap = (g) => { const o = []; g.traverse((m) => { o.push(...m.position.toArray(), ...m.rotation.toArray().slice(0, 3), m.scale.x, m.scale.y); if (m.isPoints) o.push(...[...m.geometry.attributes.position.array].slice(0, 60)); if (m.material && m.material.emissiveIntensity !== undefined && m.material.emissive) o.push(m.material.emissive.r, m.material.emissive.g); }); return o; };
+      const off = (p, q) => p.reduce((n, v, i) => n + (Math.abs(v - q[i]) > .003 ? 1 : 0), 0);
+      return window.__xt.LF_STK.map((it) => { const x = E('lfXmX')(it[0], '2026-12-24'), sp = E('bdSpec')(x), mk = () => E('bdMake')(sp, 'silver', 256), a = mk(), b = mk(); a.userData.cr(2); const box = new T3.Box3(), tmp = new T3.Box3(); a.updateMatrixWorld(true); a.traverse((m) => { if (m.isMesh && !m.isInstancedMesh) { m.geometry.computeBoundingBox(); box.union(tmp.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); } }); const z = box.getSize(new T3.Vector3());
+        a.userData.cr(10.6); b.userData.tap(10); b.userData.cr(10.6); const tap = off(snap(a), snap(b)), w = snap(b).map((v, i) => Math.abs(v - snap(a)[i]) > .003 ? i : '').join(''); a.userData.cr(31); b.userData.cr(31); const rest = off(snap(a), snap(b)); a.userData.cr(31.8);
+        return { id: it[0], deep: +(z.z / Math.max(z.x, z.y)).toFixed(2), size: +Math.max(z.x, z.y).toFixed(2), tap, rest, move: off(snap(a), snap(b)), w }; });
     });
-    const sigs = Object.values(sig);
-    ok('each of the eleven stickers does something when tapped', Object.keys(sig).length === 11 && sigs.every((x) => x.length > 4), sig);
-    ok('and no two do the same thing: the gift lid, the tree and its lights, the bell and its notes, the snowflake spinning, each its own', new Set(sigs).size === 11, sig);
-    ok('the gift lid is what lifts, with confetti; the bell throws notes; the tree drops needles', /k-lid/.test(sig.gift) && /k-conf/.test(sig.gift) && /k-note/.test(sig.bell) && /k-leaf/.test(sig.tree) && /k-crumb/.test(sig.gingerbread), { g: sig.gift, b: sig.bell, t: sig.tree });
+    ok('each of the eleven is a solid thing with depth to it, and fits its frame', sig.length === 11 && sig.every((x) => x.deep > .2 && x.size > 1.4 && x.size < 2.35), sig.map((x) => [x.id, x.deep, x.size]));
+    ok('each moves by itself, answers a tap, and settles back to where it was', sig.every((x) => x.move > 0 && x.tap > 3 && x.rest === 0), sig.map((x) => [x.id, x.move, x.tap, x.rest]));
+    ok('and no two answer it the same way', new Set(sig.map((x) => x.w)).size === 11);
     await fxp.c.close();
-    const still = await openX({}, '2026-10-30T18:00:00', { reducedMotion: 'reduce' });
-    ok('under Reduce Motion a tap makes nothing move and nothing fly', await still.page.evaluate(() => { const T = window.__xt, h = T.lfStkTile('gift'); document.body.appendChild(h); T.lfStk.fx(h, 'gift'); return h.getAnimations({ subtree: true }).length === 0 && h.querySelectorAll('.lf-stk-p').length === 0; }));
-    await still.c.close();
-    /* THE COLOURS: one opens with each sticker, it moves, and only the ones you have are offered */
+    /* THE COLOURS: one opens with each medal, it moves, and only the ones you have are offered */
     const col = await openX({ wo: [wo('2026-12-01', 'xm-x')] });
     await col.page.click('.lf-bar [data-v="you"]'); await col.page.waitForTimeout(500);
     await col.page.locator('#lfTheme').click(); await col.page.waitForTimeout(700);
     const cs = await col.page.evaluate(() => { const th = document.getElementById('lfThemes'), segs = [...th.children].filter((i) => !i.classList.contains('lf-wh-nk')); return { n: segs.length, moving: segs.filter((i) => i.classList.contains('is-an')).length, names: segs.filter((i) => i.classList.contains('is-an')).map((i) => getComputedStyle(i).animationName), anim: segs.filter((i) => i.classList.contains('is-an')).every((i) => getComputedStyle(i).animationName !== 'none'), locked: segs.filter((i) => i.classList.contains('is-lock')).length }; });
-    ok('one sticker opens one Christmas colour and it sways; the ones not earned are not shown as padlocks', cs.moving === 1 && cs.anim && cs.locked === 0, cs);
+    ok('one medal opens one Christmas colour and it sways; the ones not earned are not shown as padlocks', cs.moving === 1 && cs.anim && cs.locked === 0, cs);
     await col.c.close();
     const cal = await openX({ wo: [wo('2026-12-01', 'xm-x')] }, '2026-12-10T09:00:00', { reducedMotion: 'reduce' }); await cal.page.click('.lf-bar [data-v="you"]'); await cal.page.waitForTimeout(500);
     await cal.page.locator('#lfTheme').click(); await cal.page.waitForTimeout(700);
     ok('and under Reduce Motion they stand still', await cal.page.evaluate(() => ((x) => x.length > 0 && x.every((i) => getComputedStyle(i).animationName === 'none'))([...document.querySelectorAll('#lfThemes > i.is-an')])));
     await cal.c.close();
-    /* AFTER A WORKOUT: the new sticker on the summary, snow over it, and the snowman cheers when it closes */
+    /* AFTER A WORKOUT: the new medal on the summary, snow over it, and the snowman cheers when it closes */
     const fin = await openX({ wo: ['2026-11-20', '2026-11-25', '2026-11-30', '2026-12-04'].map((d, i) => wo(d.replace('2026-12-04', '2025-11-04'), 'xm-test', [{ w: 40 + i * 2.5, r: 10 }])) }, '2026-12-10T09:00:00');
     await fin.page.evaluate(() => { const T = window.__xt; T.lfStart(null); T.lfAddEx(T.EXERCISES[0].id); T.act.x.forEach((e) => e.sets.forEach((q) => { q.w = 50; q.r = 8; q.ok = 1; })); T.lfFinish(); });
     await fin.page.waitForTimeout(1600);
-    const sm = await fin.page.evaluate(() => ({ how: [...document.querySelectorAll('#lfFinStk .lf-stkn small')].map((x) => x.textContent), stk: [...document.querySelectorAll('#lfFinStk .lf-stkn span')].map((x) => x.textContent), snow: !!document.querySelector('.lf-xm-snow'), flakes: document.querySelectorAll('.lf-xm-snow i').length, played: document.querySelectorAll('#lfFinStk .lf-stk-p').length }));
-    ok('finishing the first workout of December shows the sticker it earned, with snow falling over the summary and nothing else of the season', sm.stk.join() === 'Christmas Tree' && sm.snow && sm.flakes >= 30, sm);
-    ok('and the new sticker plays its effect as it appears', sm.played > 0, sm);
-    ok('the summary says what the sticker was for beneath it', sm.how.length === 1 && /December/.test(sm.how[0]), sm);
+    const sm = await fin.page.evaluate(() => ({ how: [...document.querySelectorAll('#lfFinStk .lf-stkn small')].map((x) => x.textContent), stk: [...document.querySelectorAll('#lfFinStk .lf-stkn span')].map((x) => x.textContent), snow: !!document.querySelector('.lf-xm-snow'), flakes: document.querySelectorAll('.lf-xm-snow i').length, pic: [...document.querySelectorAll('#lfFinStk .lf-coin > img')].map((x) => x.getAttribute('src')).join() }));
+    ok('finishing the first workout of December shows the medal it earned, with snow falling over the summary and nothing else of the season', sm.stk.join() === 'Christmas Tree' && sm.snow && sm.flakes >= 30, sm);
+    ok('and it is the medal itself, not a flat drawing', /xmtree\.webp/.test(sm.pic), sm);
+    ok('the summary says what the medal was for beneath it', sm.how.length === 1 && /December/.test(sm.how[0]), sm);
     await fin.page.locator('#lfFinDone').click(); await fin.page.waitForTimeout(1300);
-    const pop = await fin.page.evaluate(() => ({ up: !!document.querySelector('.lf-cv.lf-stkpop'), k: (document.querySelector('.lf-stkpop .lf-cv-k') || {}).textContent, n: (document.querySelector('.lf-stkpop .lf-cv-n') || {}).textContent }));
-    ok('closing the summary pops the new sticker up like a medal, full screen', pop.up && pop.k === 'Sticker earned' && pop.n === 'Christmas Tree', pop);
+    const pop = await fin.page.evaluate(() => ({ up: !!document.querySelector('.lf-cv'), k: (document.querySelector('.lf-cv .lf-cv-k') || {}).textContent, n: (document.querySelector('.lf-cv .lf-cv-n') || {}).textContent }));
+    ok('closing the summary opens the new medal full screen', pop.up && pop.k === 'Medal earned' && pop.n === 'Christmas Tree', pop);
     await fin.page.keyboard.press('Escape'); await fin.page.waitForTimeout(400);
     await fin.page.waitForTimeout(8600);
     ok('the snow has cleared again', await fin.page.evaluate(() => !document.querySelector('.lf-xm-snow')));
@@ -2267,30 +2258,30 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const nos = await openX({ wo: [wo('2026-11-20', 'xm-test', [{ w: 40, r: 10 }])] }, '2026-10-30T18:00:00');
     await nos.page.evaluate(() => { const T = window.__xt; T.lfStart(null); T.lfAddEx(T.EXERCISES[0].id); T.act.x.forEach((e) => e.sets.forEach((q) => { q.w = 50; q.r = 8; q.ok = 1; })); T.lfFinish(); });
     await nos.page.waitForTimeout(1200);
-    ok('outside December finishing a workout has no snow and no sticker block', await nos.page.evaluate(() => !document.querySelector('.lf-xm-snow') && !document.querySelector('#lfFinStk')));
+    ok('outside December finishing a workout has no snow and no medal block', await nos.page.evaluate(() => !document.querySelector('.lf-xm-snow') && !document.querySelector('#lfFinStk')));
     await nos.c.close();
     /* THE LOCK-SCREEN REST TIMER: the app tells the phone when the rest began, so the bar can fill from it, and nothing about the season rides along */
     const lockStub = `window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: false, group: false, version: '9.9' }), setSnapshot: () => Promise.resolve({}), startRest: (o) => { window.__sr = o; return Promise.resolve({}); }, endRest: () => Promise.resolve({}), keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } };`;
     const lkO = await (async () => { const o = await openX({}, '2026-12-10T09:00:00', { init: lockStub }); await o.page.evaluate(() => { const T = window.__xt; T.lfStart(null); T.lfAddEx(T.EXERCISES[0].id); T.lfWidgetRestStart(Date.now() + 90000, 'Bench press'); }); await o.page.waitForTimeout(200); const r = await o.page.evaluate(() => window.__sr || null); await o.c.close(); return r; })();
     ok('the rest timer on the lock screen is told when the rest began, and is only a rest timer: no next exercise, and nothing seasonal', lkO && lkO.start > 0 && lkO.start < lkO.end && lkO.next === '' && !('xmas' in lkO), lkO);
-    /* STICKERS ON YOUR PROFILE, IN PLACE OF YOUR MEDALS: put one up from its pop-up, and the medals you had up come down; put a medal up and the stickers come down; friends are sent the stickers and not the medals */
+    /* CHRISTMAS MEDALS ON YOUR PROFILE, IN PLACE OF YOUR BADGES: put one up from its page, and the badges you had up come down; put a badge up and these come down; friends are sent one or the other */
     const eqs = await openX({ wo: [wo('2026-12-01', 'xm-x'), wo('2026-12-02', 'xm-x'), wo('2026-12-03', 'xm-x')] });
     await eqs.page.evaluate(() => { const T = window.__xt, med = T.lfBadges().filter((x) => x.d).slice(0, 2).map((x) => x.b.id); T.S.show = med; });
     const pre = await eqs.page.evaluate(() => { const T = window.__xt; return { medals: T.lfShow().length, sk: T.lfShowSk().length, bg: T.frStats().bg.length, sk2: T.frStats().sk.length }; });
-    ok('before: medals are up, no stickers', pre.medals === 2 && pre.sk === 0 && pre.bg === 2 && pre.sk2 === 0, pre);
+    ok('before: badges are up, no Christmas medals', pre.medals === 2 && pre.sk === 0 && pre.bg === 2 && pre.sk2 === 0, pre);
     await eqs.page.click('.lf-bar [data-v="you"]'); await eqs.page.waitForTimeout(500);
     await eqs.page.locator('#lfStk').click(); await eqs.page.waitForTimeout(800);
-    await eqs.page.locator('button.lf-stkt[data-id="tree"]').click(); await eqs.page.waitForTimeout(900);
-    ok('an earned sticker\'s pop-up offers to put it on your profile', await eqs.page.locator('#lfSkEq').count() === 1 && /Put on your profile/.test(await eqs.page.locator('#lfSkEq').textContent()));
+    await eqs.page.locator('.lf-stkt[data-id="tree"] .lf-coin').click(); await eqs.page.waitForTimeout(900);
+    ok('an earned medal\'s page offers to put it on your profile', await eqs.page.locator('#lfSkEq').count() === 1 && /Put on your profile/.test(await eqs.page.locator('#lfSkEq').textContent()));
     await eqs.page.locator('#lfSkEq').click(); await eqs.page.waitForTimeout(500);
     const post = await eqs.page.evaluate(() => { const T = window.__xt, st = T.frStats(); return { medals: T.lfShow().length, sk: T.lfShowSk(), bg: st.bg.length, sk2: st.sk, label: document.querySelector('#lfSkEq').textContent, toast: (document.querySelector('.lf-toast') || {}).textContent }; });
-    ok('putting it up takes the equipped medals down, and the profile sends the sticker and no medals', post.medals === 0 && post.sk.join() === 'tree' && post.bg === 0 && post.sk2.length === 1 && post.sk2[0][0] === 'tree' && /take off/.test(post.label) && /medals came down/.test(post.toast || ''), post);
+    ok('putting it up takes the badges down, and the profile sends the medal and no badges', post.medals === 0 && post.sk.join() === 'tree' && post.bg === 0 && post.sk2.length === 1 && post.sk2[0][0] === 'tree' && /take off/.test(post.label) && /badges came down/.test(post.toast || ''), post);
     await eqs.page.locator('#lfSkEq').click(); await eqs.page.waitForTimeout(400);
-    ok('and pressing it again takes the sticker off', await eqs.page.evaluate(() => window.__xt.lfShowSk().length === 0 && window.__xt.frStats().sk.length === 0));
+    ok('and pressing it again takes the medal off', await eqs.page.evaluate(() => window.__xt.lfShowSk().length === 0 && window.__xt.frStats().sk.length === 0));
     await eqs.page.evaluate(() => { const T = window.__xt; T.lfSkToggle('tree'); T.lfSkToggle('gift'); T.lfSkToggle('star'); T.lfSkToggle('bell'); });
-    ok('three stickers at most', await eqs.page.evaluate(() => window.__xt.lfShowSk().length) <= 3);
+    ok('three Christmas medals at most', await eqs.page.evaluate(() => window.__xt.lfShowSk().length) <= 3);
     const fr = await eqs.page.evaluate(() => { const T = window.__xt; return { ok: T.frStickers({ sk: [['tree', '2026-12-01'], ['nope', '2026-12-01'], ['gift', 'bad']] }).map((x) => x.id), many: T.frStickers({ sk: [['tree', '2026-12-01'], ['bell', '2026-12-02'], ['star', '2026-12-03'], ['hat', '2026-12-04']] }).length }; });
-    ok('a friend\'s record shows the stickers it knows, with a real date, three at most', fr.ok.join() === 'tree' && fr.many === 3, fr);
+    ok('a friend\'s record shows the Christmas medals it knows, with a real date, three at most', fr.ok.join() === 'tree' && fr.many === 3, fr);
     await eqs.c.close();
     /* EVERYONE STARTS ON LIGHT: with nothing stored the face is light even on a phone set to dark; a choice made in Appearance is kept */
     const face = async (stored, scheme) => { const o = await openX({}, '2026-10-30T09:00:00', Object.assign({ colorScheme: scheme, freshMode: true }, stored ? { init: `try { localStorage.setItem('lift.mode.v1', '${stored}'); } catch (e) {}` } : {})); const r = await o.page.evaluate(() => ({ mode: document.documentElement.getAttribute('data-mode'), bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() })); await o.c.close(); return r; };
@@ -2307,7 +2298,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('the Appearance row is marked New while a colour is new', rowNew);
     await nc.page.locator('#lfTheme').click(); await nc.page.waitForTimeout(700);
     const before = await nc.page.evaluate(() => ({ segs: [...document.querySelectorAll('#lfThemes > i.is-new')].length, head: !!document.querySelector('#lfEarnT .lf-nkp'), clear: [...document.querySelectorAll('.lf-nkc')].some((b) => /Clear new/.test(b.textContent)), dot: (() => { const s = document.querySelector('#lfThemes > i.is-new'); return s ? getComputedStyle(s, '::after').content : ''; })() }));
-    ok('Holly, earned by the Christmas Tree sticker, is the one new colour: a dot on its segment, a New on the Earned heading, and a Clear new', before.segs === 1 && before.head && before.clear && before.dot !== 'none' && before.dot !== 'normal', before);
+    ok('Holly, earned by the Christmas Tree medal, is the one new colour: a dot on its segment, a New on the Earned heading, and a Clear new', before.segs === 1 && before.head && before.clear && before.dot !== 'none' && before.dot !== 'normal', before);
     await nc.page.locator('#lfThemes > i.is-new').click(); await nc.page.waitForTimeout(500);
     const after = await nc.page.evaluate(() => ({ segs: document.querySelectorAll('#lfThemes > i.is-new').length, head: !!document.querySelector('#lfEarnT .lf-nkp'), clear: [...document.querySelectorAll('.lf-nkc')].some((b) => /Clear new/.test(b.textContent)), seen: !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210'] }));
     ok('pressing the colour wears it and takes its New away everywhere on the page, and remembers it', after.segs === 0 && !after.head && !after.clear && after.seen, after);
@@ -2322,39 +2313,23 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await nk2.page.locator('.lf-nkc', { hasText: 'Clear new' }).first().click(); await nk2.page.waitForTimeout(500);
     ok('Clear new takes every new colour mark off at once', await nk2.page.evaluate(() => document.querySelectorAll('#lfThemes > i.is-new').length === 0 && !document.querySelector('#lfEarnT .lf-nkp') && !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210']));
     await nk2.c.close();
-    /* THE STICKER ART: the stocking carries no letter, every sticker has the bevelled frame, and the star turns about its own centre when it is tapped, not about the middle of its box */
-    const sa = await openX(rich, '2026-12-10T09:00:00');
-    const art = await sa.page.evaluate(async () => {
-      const L = window.__xt.lfStk, w = document.createElement('div'); w.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:200px;z-index:9999'; document.body.appendChild(w);
-      const hosts = {}; L.ids.forEach((id) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0'; d.innerHTML = L.art(id, 'ta'); w.appendChild(d); hosts[id] = d; });
-      const stk = hosts.stocking, framed = L.ids.every((id) => hosts[id].querySelectorAll('circle[stroke-opacity]').length >= 2 && hosts[id].querySelector('clipPath'));
-      const host = hosts.star; L.fx(host, 'star');
-      const g = host.querySelector('.k-star'), svg = host.querySelector('svg'), j = g.querySelector('circle[r="6.6"]'), drift = [];
-      for (let i = 0; i < 10; i++) { await new Promise((r) => setTimeout(r, 100)); const r = j.getBoundingClientRect(), s = svg.getBoundingClientRect(); drift.push([(r.left + r.width / 2 - s.left) / s.width * 144 - 12, (r.top + r.height / 2 - s.top) / s.height * 148 - 16]); }
-      w.remove();
-      return { n: L.ids.length, text: stk.querySelectorAll('text').length, letter: /J/.test(stk.textContent), framed, drift: Math.max.apply(null, drift.map((d) => Math.hypot(d[0] - 60, d[1] - 62))) };
-    });
-    ok('the stocking has no letter on it', art.text === 0 && !art.letter, art);
-    ok('every one of the eleven stickers is drawn in the bevelled frame', art.n === 11 && art.framed, art);
-    ok('the star turns about its own centre when tapped: its jewel never leaves the middle', art.drift < 0.6, art);
-    await sa.c.close();
     /* the holiday title is in the picker under its own heading */
     const tt = await openX(rich, '2026-10-30T18:00:00'); await tt.page.click('.lf-bar [data-v="you"]'); await tt.page.waitForTimeout(500);
     const jl = await tt.page.evaluate(() => { const T = window.__xt, e = T.lfTitleEl('jolly'); document.body.appendChild(e); const cs = getComputedStyle(e.querySelector('em')), g = T.RK_TC.filter((x) => x[0] === 'xm')[0]; const r = { text: e.textContent, cls: e.className, an: cs.animationName, head: g && g[1], ids: g && g[3].join() }; e.remove(); return r; });
     ok('Jolly Lifter is a title of its own with a moving gradient, under a Holiday heading', jl.text === 'Jolly Lifter' && /tt-jolly/.test(jl.cls) && jl.an && jl.an !== 'none' && jl.head === 'Holiday' && jl.ids.split(',')[0] === 'jolly' && jl.ids.split(',').length === 12, jl);
     await tt.c.close();
-    /* EVERY STICKER HAS ITS OWN COLOUR, ITS OWN FLAIR THAT PLAYS WITH YOUR NAME, AND ITS OWN ANIMATED TITLE, all of them Christmas and none of them loud */
+    /* EVERY CHRISTMAS MEDAL HAS ITS OWN COLOUR, ITS OWN FLAIR THAT PLAYS WITH YOUR NAME, AND ITS OWN ANIMATED TITLE, all of them Christmas and none of them loud */
     const hx = await openX(rich, '2026-12-10T09:00:00');
     const hol = await hx.page.evaluate(() => {
       const T = window.__xt, ids = T.LF_STK.map((x) => x[0]), id10 = /^[a-z0-9]{2,10}$/;
       const lab = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)); const X = (v[0] * .4124 + v[1] * .3576 + v[2] * .1805) / .95047, Y = v[0] * .2126 + v[1] * .7152 + v[2] * .0722, Z = (v[0] * .0193 + v[1] * .1192 + v[2] * .9505) / 1.08883, f = (q) => q > .008856 ? Math.cbrt(q) : 7.787 * q + 16 / 116; return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))]; };
       const o = { n: ids.length }, cols = [];
-      /* a colour each, one for every sticker */
+      /* a colour each, one for every medal */
       o.colours = ids.map((id) => T.THEMES.filter((x) => x.x === id).length);
       ids.forEach((id) => { const th = T.THEMES.filter((x) => x.x === id)[0]; if (th) cols.push([th.n, th.c]); });
       let min = 999, pair = ''; for (let a = 0; a < cols.length; a++) for (let b = a + 1; b < cols.length; b++) { const A = lab(cols[a][1]), B = lab(cols[b][1]), d = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); if (d < min) { min = d; pair = cols[a][0] + ' / ' + cols[b][0]; } }
       o.minDE = Math.round(min * 10) / 10; o.pair = pair;
-      /* a flair each: it needs that sticker and no other, it plays with the name, and the id is one the server will pass on */
+      /* a flair each: it needs that medal and no other, it plays with the name, and the id is one the server will pass on */
       o.flairs = ids.map((id) => { const x = T.RK.fl.filter((q) => /^nxx/.test(q[0]) && q[3]({ xk: (function () { const k = {}; k[id] = 1; return k; })() }) && !q[3]({ xk: {} }))[0]; if (!x) return null; const nx = T.LF_NX[x[0]]; return { id: x[0], ok: id10.test(x[0]), plays: !!nx && (nx[0] > 0 || nx[1] > 0 || nx[2] > 0), key: nx && nx.join() }; });
       o.flairKeys = new Set(o.flairs.filter(Boolean).map((f) => f.key)).size;
       o.group = T.lfRkFc().filter((g) => g[0] === 'fxm' && g[1] === 'Holiday' && g[3].length === ids.length).length === 1;
@@ -2370,10 +2345,10 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       o.titleN = Object.keys(seen).length; o.markN = Object.keys(marks).length;
       return o;
     });
-    ok('every sticker has one colour of its own', hol.n === 11 && hol.colours.every((n) => n === 1), hol);
+    ok('every medal has one colour of its own', hol.n === 11 && hol.colours.every((n) => n === 1), hol);
     ok('and no two of them are alike: the closest pair is well apart', hol.minDE >= 20, hol);
-    ok('every sticker has a flair that needs it, plays with your name and has an id the server passes on, and they sit under a Holiday heading', hol.flairs.every((f) => f && f.ok && f.plays) && hol.flairKeys >= 9 && hol.group, hol);
-    ok('every sticker has a nickname title of its own: a small drawing and a motion that is its own, with an id the server passes on', hol.titles.every((x) => x && x.ok && x.text && x.zt && x.glyph && x.moves) && hol.titleN === 11 && hol.markN === 11, hol);
+    ok('every medal has a flair that needs it, plays with your name and has an id the server passes on, and they sit under a Holiday heading', hol.flairs.every((f) => f && f.ok && f.plays) && hol.flairKeys >= 9 && hol.group, hol);
+    ok('every medal has a nickname title of its own: a small drawing and a motion that is its own, with an id the server passes on', hol.titles.every((x) => x && x.ok && x.text && x.zt && x.glyph && x.moves) && hol.titleN === 11 && hol.markN === 11, hol);
     await hx.c.close();
   }
 
