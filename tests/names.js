@@ -821,7 +821,7 @@ for (const app of APPS) {
   /* the widget's ring colour is an OPTIONAL field, so a snapshot written before it still decodes, and both Home Screen rings and the Macros heading read it */
   {
     const sn = read('fuel2-ios/native/FuelWidgets/Snapshot.swift'), fw = read('fuel2-ios/native/FuelWidgets/FuelWidgets.swift');
-    ok('fuel2: the widgets take the look\'s colour from the snapshot, as an optional field, and fall back to the cream', /var tint: String\?/.test(sn) && /var ink: Color \{ Color\(hex: tint\) \}/.test(sn) && (fw.match(/d\?\.ink \?\? \.fuelLog/g) || []).length === 3 && /o\.tint = '#7ba649'/.test(read('fuel2/index.html')), (fw.match(/d\?\.ink \?\? \.fuelLog/g) || []).length);
+    ok('fuel2: the widgets take the look\'s colour from the snapshot, as an optional field, and fall back to the cream', /var tint: String\?/.test(sn) && /var ink: Color \{ Color\(hex: tint\) \}/.test(sn) && (fw.match(/d\?\.ink \?\? \.fuelLog/g) || []).length === 3 && /if \(lk\.tint\) o\.tint = lk\.tint;/.test(read('fuel2/index.html')), (fw.match(/d\?\.ink \?\? \.fuelLog/g) || []).length);
   }
   /* the font's licence travels with the font, and the marketing page stays on the website */
   const bw = read('fuel2-ios/build-www.sh');

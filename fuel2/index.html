@@ -8616,24 +8616,39 @@ function fuLeftS(tg, t) {
 function fuWidgetDay(k, t) {
   var tg = fuTarget(k), wml = fuWaterOf(k), wg = S.wa.goal;
   var left = fuLeftS(tg, t);
-  /* THE WIDGETS WEAR THE SOLVAS LOOK WITH THE APP, on request (Solva's own do not). A widget
-     is always on black, so it is the look's NIGHT colours whichever face the app is on: its
-     green for the ring, which is sent only while the look is on so every other snapshot is
-     what it was, and its clay, leaf and ochre for the three macros */
-  var sv = window.fuSolvasOn();
+  var lk = fuWidgetLook();
   var o = {
     big: tg && left >= 0 ? fuE(left) : fuE(t.k),
     lab: tg && left >= 0 ? fuEU() + ' left' : fuEU() + ' eaten',
     frac: tg ? Math.min(1, t.k / Math.max(1, tg.k)) : 0,
     eaten: fuE(t.k), goal: tg ? fuE(tg.k) : '',
-    mac: [['Protein', 'p', sv ? '#e08a5f' : '#e0527a'], ['Carbs', 'c', sv ? '#8fbf5c' : '#35b9a6'], ['Fat', 'f', sv ? '#e0b95a' : '#e8b04b']].map(function (m) {
+    mac: [['Protein', 'p', lk.mac[0]], ['Carbs', 'c', lk.mac[1]], ['Fat', 'f', lk.mac[2]]].map(function (m) {
       var v = Math.round(t[m[1]]), aim = tg ? Math.round(tg[m[1]]) : 0;
       return { n: m[0], v: v, t: aim, c: m[2] };
     }),
     wa: { v: fuW(wml), g: fuW(wg), frac: wg > 0 ? Math.min(1, wml / wg) : 0 }
   };
-  if (sv) o.tint = '#7ba649';
+  if (lk.tint) o.tint = lk.tint;
   return o;
+}
+/* THE WIDGETS WEAR WHAT THE APP WEARS, on request, as Solva's do: the colour that came with
+   the icon, the one set on the bar, or the Solvas look. They were the cream whatever the app
+   was, which was right while there was one icon. A widget is always on black, so these are
+   the app's NIGHT colours whichever face it is on: fuAccPaint's own dark figures, as hex,
+   since a widget cannot read hsl. The ring is the app's ring; for the three plain colours it
+   is the one the app writes words in, because black's own ring is black on black. With no
+   colour chosen nothing is sent for the ring, and the widget draws its cream */
+function fuHslHex(h, s, l) {
+  s /= 100; l /= 100;
+  var a = s * Math.min(l, 1 - l), f = function (n) { var k = (n + h / 30) % 12, c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return ('0' + Math.round(c * 255).toString(16)).slice(-2); };
+  return '#' + f(0) + f(8) + f(4);
+}
+function fuWidgetLook() {
+  if (window.fuSolvasOn()) return { tint: '#7ba649', mac: ['#e08a5f', '#8fbf5c', '#e0b95a'] };
+  var n = fuAccNeu(), h = fuAccHue();
+  if (n) return { tint: n === 'grey' ? '#c7c7cc' : '#f5f5f7', mac: ['#6e6e76', '#a8a8b0', '#ebebf0'] };
+  if (h === null) return { tint: '', mac: ['#f0795a', '#35b9a6', '#e8b04b'] };
+  return { tint: fuHslHex(h, 62, 72), mac: [fuHslHex(h, 62, 46), fuHslHex(h, 62, 66), fuHslHex(h, 70, 87)] };
 }
 function fuWidgetSnap() {
   var k = tk(), nk = ymd(addDays(today(), 1));

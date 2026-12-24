@@ -4432,8 +4432,19 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuIco [data-k="ember"]'); await settle(page);
     const off1 = await read(), back = await page.evaluate(() => ({ bar: document.querySelector('.fu-accc').getBoundingClientRect().height, acc: localStorage.getItem('fuel2.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim() }));
     ok('another icon takes the look off whole: no sheet left, the app\'s own paper and face, that icon\'s colour, and the colour bar back', hid === 0 && off1.look === null && !off1.sheet && off1.bg === '246,243,238' && off1.font === 'Inter' && off1.meta === '#f6f3ee' && back.bar > 40 && back.acc === '16' && /^hsl\(16 /.test(back.log), [hid, off1, back]);
-    const wOff = await wgt();
-    ok('and the widgets go back with the app: no colour of the look\'s is sent once it is off', !!wOff && wOff.tint === '' && wOff.next === '' && wOff.mac === '#e0527a,#35b9a6,#e8b04b', wOff);
+    /* THE WIDGETS MATCH EVERY ICON, not just Solvas: the ring is the app's own night ring and the macros its three night shades */
+    const hueOf = (x) => { const r = parseInt(x.slice(1, 3), 16) / 255, g = parseInt(x.slice(3, 5), 16) / 255, b = parseInt(x.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return -1; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round(((h * 60) + 360) % 360); };
+    const near = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b)) <= 2;
+    const wEm = await wgt();
+    const appDark = await page.evaluate(() => { const R = document.documentElement, m0 = R.getAttribute('data-mode'); R.setAttribute('data-mode', 'dark'); window.fuAccPaint(); const pr = document.createElement('i'); document.body.appendChild(pr); const hx = (k) => { pr.style.color = getComputedStyle(R).getPropertyValue(k).trim(); return '#' + getComputedStyle(pr).color.match(/[\d.]+/g).slice(0, 3).map((v) => ('0' + Math.round(+v).toString(16)).slice(-2)).join(''); }; const o = { log: hx('--log'), mac: [hx('--mp'), hx('--mc'), hx('--mf')].join() }; pr.remove(); R.setAttribute('data-mode', m0); window.fuAccPaint(); return o; });
+    ok('on another icon the widgets are that icon\'s colour: the app\'s own night ring and its three night macros, today and tomorrow', !!wEm && wEm.tint === appDark.log && wEm.next === wEm.tint && wEm.mac === appDark.mac && near(hueOf(wEm.tint), 16) && wEm.mac.split(',').every((x) => near(hueOf(x), 16)) && new Set(wEm.mac.split(',')).size === 3, [wEm, appDark]);
+    const wIcons = {};
+    for (const k of ['pink', 'graphite', 'gold']) { await page.click('#fuIco [data-k="' + k + '"]'); await settle(page); wIcons[k] = await wgt(); }
+    ok('and every icon moves them: Pink is pink, Graphite a grey with grey macros, and Gold the cream, which is the widget\'s own so no colour is sent', near(hueOf(wIcons.pink.tint), 334) && wIcons.graphite.tint === '#c7c7cc' && wIcons.graphite.mac === '#6e6e76,#a8a8b0,#ebebf0' && wIcons.gold.tint === '' && wIcons.gold.next === '' && wIcons.gold.mac === '#f0795a,#35b9a6,#e8b04b', wIcons);
+    /* and the bar, which moves the app without the icon, moves them too: they match the app */
+    await page.$eval('#fuHue', (x) => { x.value = '215'; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); });
+    const wBar = await wgt();
+    ok('the colour bar moves the widgets with the app as well', !!wBar && near(hueOf(wBar.tint), 215) && wBar.mac.split(',').every((x) => near(hueOf(x), 215)), wBar);
     await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); localStorage.removeItem('fuel2.accent.v1'); fuCloseAll(); });
     ok('nothing threw on the way', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();

@@ -22,8 +22,8 @@ struct FuelSnap: Codable {
         var goal: String?
         var mac: [Mac]
         var wa: Water
-        /// The ring's colour, sent only while the app wears a look of its own (Solvas).
-        /// Absent in every other snapshot, and in any written before this, which reads as the cream.
+        /// The ring's colour: the app's own, whichever icon's colour or look it wears.
+        /// Absent with no colour chosen, and in any snapshot written before this, which reads as the cream.
         var tint: String?
         var ink: Color { Color(hex: tint) }
     }
@@ -83,7 +83,7 @@ struct FuelProvider: TimelineProvider {
 
     static let sample = FuelSnap.Day(
         big: "1,240", lab: "kcal left", frac: 0.52, eaten: "1,360", goal: "2,600",
-        mac: [.init(n: "Protein", v: 118, t: 180, c: "#e0527a"), .init(n: "Carbs", v: 140, t: 290, c: "#35b9a6"), .init(n: "Fat", v: 41, t: 72, c: "#e8b04b")],
+        mac: [.init(n: "Protein", v: 118, t: 180, c: "#f0795a"), .init(n: "Carbs", v: 140, t: 290, c: "#35b9a6"), .init(n: "Fat", v: 41, t: 72, c: "#e8b04b")],
         wa: .init(v: "1.5 L", g: "3 L", frac: 0.5))
 }
 
