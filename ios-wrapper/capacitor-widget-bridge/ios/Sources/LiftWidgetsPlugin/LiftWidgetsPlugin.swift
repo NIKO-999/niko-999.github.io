@@ -46,6 +46,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setIcon", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ground", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "watchAct", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareStory", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareSticker", returnType: CAPPluginReturnPromise),
@@ -57,6 +58,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     override public func load() {
         // THE REST TONES MUST NOT STOP THE MUSIC: the page's sounds play on top of whatever is playing.
         mixAudio()
+        if let last = UserDefaults.standard.string(forKey: "lift.ground") { DispatchQueue.main.async { [weak self] in self?.paintGround(last) } }
         NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.mixAudio() }
         #if canImport(WatchConnectivity)
         if WCSession.isSupported() { WCSession.default.delegate = self; WCSession.default.activate() }
@@ -111,6 +113,23 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         let on = call.getBool("on") ?? false
         DispatchQueue.main.async { UIApplication.shared.isIdleTimerDisabled = on }
         call.resolve()
+    }
+
+    // ── The colour behind the page, which is what shows around the keyboard. Capacitor paints it once from its config, the same in every look; the page says which look is on, and it is kept so the next open starts in it.
+    @objc func ground(_ call: CAPPluginCall) {
+        let hex = call.getString("color") ?? ""
+        guard hex.count == 7, hex.hasPrefix("#"), UInt32(hex.dropFirst(), radix: 16) != nil else { call.resolve(["ok": false]); return }
+        UserDefaults.standard.set(hex, forKey: "lift.ground")
+        DispatchQueue.main.async { [weak self] in self?.paintGround(hex); call.resolve(["ok": true]) }
+    }
+    private func paintGround(_ hex: String) {
+        guard let v = UInt32(hex.dropFirst(), radix: 16) else { return }
+        let c = UIColor(red: CGFloat((v >> 16) & 255) / 255, green: CGFloat((v >> 8) & 255) / 255, blue: CGFloat(v & 255) / 255, alpha: 1)
+        bridge?.webView?.backgroundColor = c
+        bridge?.webView?.scrollView.backgroundColor = c
+        if #available(iOS 15.0, *) { bridge?.webView?.underPageBackgroundColor = c }
+        bridge?.viewController?.view.backgroundColor = c
+        bridge?.viewController?.view.window?.backgroundColor = c
     }
 
     // ── The Home Screen icon follows the app's colour. An empty name is the one the app ships with. iOS shows its own note each time it changes, so it is only asked when it would really change.

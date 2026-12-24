@@ -43,6 +43,11 @@ Single-file apps that share a design system:
   Workout for the day has the same two ways in (`lfPasteSheet`): Describe sends
   `day: 1` to the same route and `aiDayOf` turns the muscles into one day,
   built by `aiBuild` like a split's; Paste is what follows.
+  What either makes is drawn as the website draws it, on request (`aiDays`): a
+  bar in the app colour (a leaf in Solvas), the day over what it trains, the
+  weekday on the right, days off quiet, every day shut at first. A list that is
+  PASTED opens there too; typed, it keeps the box. Placeholders are a few plain
+  words ("Type something", "Paste it here"), never a worked example.
   Paste anything: a plain list is still read by `planParse`; a message
   (`rdNeed`) or a session already done (`rdDone`) goes to `/v1/ai/read`,
   which returns names and figures as written, and the app fills gaps and
@@ -69,6 +74,11 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  Its site is `lift/about/`: `index.html` is the icon row over a frame,
+  `colour.html` the seven colours (one page, the hash says which), `site.html`
+  Solvas. Medals are the app's own art moving in still metal: no spin and no
+  sweep of light, both turned down. The globe's 184 million is IHRSA's count for
+  2019; the 230 million often quoted was its goal for 2030, not a count.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One

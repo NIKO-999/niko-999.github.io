@@ -349,7 +349,7 @@ svg { display: block; }
 /* ── today ── */
 .lf-today { padding: 16px; }
 .lf-seg.ai-seg { margin: 0 0 14px; background: var(--card2); }
-.lf-field.ai-ta { resize: none; font-family: inherit; min-height: 112px; line-height: 1.4; margin: 0 0 12px; padding: 14px 15px; }
+.lf-field.ai-ta { resize: none; font-family: inherit; min-height: 132px; line-height: 1.4; margin: 0 0 12px; padding: 16px; border-radius: 18px; }
 .ai-ch { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; }
 .ai-ch button { min-width: 0; min-height: 44px; padding: 0 4px; border-radius: 999px; background: var(--card2); color: var(--dim); font-weight: 500; font-size: 13px; line-height: 1.15; }
 .ai-ch button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
@@ -359,6 +359,9 @@ svg { display: block; }
 .ai-p { display: flex; flex-wrap: wrap; gap: 6px; } .ai-p span { min-height: 28px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 999px; background: var(--card2); font-size: 12px; font-weight: 600; }
 .ai-d { margin-top: 10px; border-radius: 18px; background: var(--card2); padding: 2px 14px; }
 .ai-dh { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 56px; text-align: left; } .ai-dh span { min-width: 0; } .ai-dh b { display: block; font-size: 15px; font-weight: 600; } .ai-dh em { font-style: normal; font-size: 12px; color: var(--dim); }
+.ai-wk { margin-top: 12px; } .ai-wk .ai-d { margin-top: 6px; border-radius: 16px; padding: 0 14px; } .ai-wk .ai-dh { justify-content: flex-start; gap: 14px; min-height: 60px; } .ai-dh span { flex: 1; } .ai-wk .ai-dh b { font-size: 16px; line-height: 1.25; } .ai-wk .ai-dh em { display: block; font-size: 13px; line-height: 1.3; } .ai-dh u { flex: none; text-decoration: none; font-size: 14px; font-weight: 500; color: var(--dim); }
+.ai-k { flex: none; width: 5px; height: 26px; border-radius: 9px; background: var(--log); box-shadow: 0 0 14px var(--log); } .ai-k:has(svg) { width: 24px; height: 24px; background: none; box-shadow: none; } .ai-k svg { display: block; width: 100%; fill: var(--log); }
+.ai-off { opacity: .75; } .ai-off .ai-k { background: var(--dim); box-shadow: none; opacity: .5; } .ai-off .ai-k:has(svg) { background: none; } .ai-off .ai-k svg { fill: var(--dim); } .ai-off u { margin-right: 26px; } .ai-dn { margin: -2px 0 8px; font-size: 13px; color: var(--dim); } .ai-wk .ai-r { color: var(--ink); }
 .ai-dh .lf-chev { flex: none; transform: rotate(90deg); transition: transform .2s; } .ai-dh[aria-expanded="true"] .lf-chev { transform: rotate(-90deg); }
 .ai-r { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 6px 0; text-align: left; font-size: 14px; border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); } .ai-r i { flex: none; font-style: normal; font-size: 13px; color: var(--dim); }
 .ai-l { margin: 12px 2px 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
@@ -9834,7 +9837,7 @@ function lfRoutinePicker() {
 function lfPasteSheet() {
   /* TWO WAYS IN, the way Create split has them: say what you want and it is built from the library, or paste one you were given */
   var b = el('<div></div>'), tabs = el('<div class="lf-seg ai-seg" style="--n:2" role="group" aria-label="How to make it"><button type="button" data-t="say">Describe</button><button type="button" data-t="paste">Paste</button></div>'), aiH = el('<div id="lfDayAi"></div>'), made = [];
-  var bx = el('<div id="lfPaBox"><textarea class="lf-field" id="lfPaT" rows="7" aria-label="Your workout" placeholder="Arms and shoulders&#10;Lateral raise 4x12&#10;Cable curl 3x10&#10;Rope pushdown 3x12" style="resize:none;height:170px"></textarea><p class="ai-l" id="lfPaWhy" role="status" hidden></p></div>'); b.appendChild(tabs); b.appendChild(aiH); b.appendChild(bx);
+  var bx = el('<div id="lfPaBox"><textarea class="lf-field ai-ta" id="lfPaT" rows="7" aria-label="Your workout" placeholder="Paste it here"></textarea><p class="ai-l" id="lfPaWhy" role="status" hidden></p></div>'); b.appendChild(tabs); b.appendChild(aiH); b.appendChild(bx);
   var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfPaGo">Use for today</button>'), save = el('<button type="button" class="lf-btn is-ink is-full" id="lfDayGo">Use for today</button>'), ta = $('#lfPaT', b), why = $('#lfPaWhy', b), busy = 0, seq = 0, ask = false;
   var sh = lfSheet({ title: 'Workout for the day', body: b, foot: [go], onClose: function () { seq++; } });
   function feet(l) { sh.foot.textContent = ''; sh.foot.classList.toggle('ai-ft', l.length > 1); l.forEach(function (n) { sh.foot.appendChild(n === 'save' ? save : n); }); }
@@ -10024,7 +10027,7 @@ function planDaySp(rows) {
 var spDraft = '';
 function lfPlanSheet(nm) {
   spDraft = nm || '';
-  var b = el('<div><div class="lf-pln-src"></div><label class="lf-flab" for="lfPlnT">Or paste the text</label><textarea class="lf-field" id="lfPlnT" rows="5" placeholder="Push&#10;Bench press 4x8&#10;Overhead press 3x10" style="resize:none"></textarea></div>');
+  var b = el('<div><div class="lf-pln-src"></div><label class="lf-flab" for="lfPlnT">Or paste the text</label><textarea class="lf-field" id="lfPlnT" rows="5" placeholder="Paste it here" style="resize:none"></textarea></div>');
   var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfPlnGo">Read it</button>');
   var s = lfSheet({ title: 'Read a split', body: b, foot: [go] });
   var src = $('.lf-pln-src', b);
@@ -10235,7 +10238,7 @@ function aiPanel(api) {
   function set(v, say) { if (api.day && !v.today) today1(v, say || ''); var was = api.days.slice(), wf = f, wt = text; f = v; if (!wf && was.some(function (d) { return d.ex.length; })) lfToast('Your days were replaced', function () { f = null; text = wt; api.days.length = 0; was.forEach(function (d) { api.days.push(d); }); api.hand(); }); var nd = aiBuild(f); if (api.day) nd.forEach(function (d) { d.today = 1; }); api.days.length = 0; nd.forEach(function (d) { api.days.push(d); });
     if (say) { var df = aiDiff(was, nd); if (api.day) df = lfCap(df.replace(/^[A-Z][a-z]+day: /, '')); note = { d: df || 'Nothing changed. Try saying it another way.', undo: df ? function () { f = wf; api.days.length = 0; was.forEach(function (d) { api.days.push(d); }); note = null; paint(); } : null }; if (df && was.length === nd.length) nd.some(function (d, i) { if (JSON.stringify(d.ex) !== JSON.stringify(was[i].ex)) { open = i; return true; } }); }
     else if (api.day) { note = null; open = 0; }
-    else { note = null; open = 0; var kinds = {}; aiPlan(f).split('').forEach(function (c) { kinds[c] = 1; }); kinds = Object.keys(kinds).join(''); api.name(nd.length + '-day ' + (kinds === 'f' ? 'full body' : kinds === 'ul' ? 'upper lower' : kinds === 'pqg' ? 'push pull legs' : 'split')); }
+    else { note = null; open = api.day ? 0 : -1; var kinds = {}; aiPlan(f).split('').forEach(function (c) { kinds[c] = 1; }); kinds = Object.keys(kinds).join(''); api.name(nd.length + '-day ' + (kinds === 'f' ? 'full body' : kinds === 'ul' ? 'upper lower' : kinds === 'pqg' ? 'push pull legs' : 'split')); }
     buzz(8); paint(); }
   function ask(t, chg) {
     aiConsent(function () {
@@ -10250,7 +10253,7 @@ function aiPanel(api) {
     }, function () { if (!chg) { pick = 'no'; paint(); } });
   }
   function askView(h) {
-    var ta = el('<textarea class="lf-field ai-ta" id="lfAiT" maxlength="400" rows="4" aria-label="Describe the split you want" placeholder="3 days a week with just dumbbells at home. About 45 minutes. My knee plays up."></textarea>'); ta.value = text; if (api.day) { ta.placeholder = 'Chest and triceps, 45 minutes, just dumbbells. My shoulder is a bit sore.'; ta.setAttribute('aria-label', 'Describe the workout you want'); }
+    var ta = el('<textarea class="lf-field ai-ta" id="lfAiT" maxlength="400" rows="4" aria-label="Describe the split you want" placeholder="Type something"></textarea>'); ta.value = text; if (api.day) { ta.setAttribute('aria-label', 'Describe the workout you want'); }
     var go = mk(busy ? 'Reading it\u2026' : api.day ? 'Build my workout' : 'Build my split', 'lf-btn is-ink is-full'); go.id = 'lfAiGo'; go.disabled = !!busy || text.trim().length < 3; ta.disabled = !!busy;
     ta.addEventListener('input', function () { text = ta.value; go.disabled = text.trim().length < 3; });
     go.addEventListener('click', function () { ta.blur(); ask(text.trim()); });
@@ -10330,14 +10333,28 @@ function planWeek(got) {
   got.forEach(function (d) { if (d.w === undefined) { var f = [1, 2, 3, 4, 5, 6, 0].filter(function (q) { return !used[q]; })[0]; d.w = f === undefined ? 1 : f; used[d.w] = 1; } });
 }
 function rdPill(h, t) { var x = el('<span></span>'); x.textContent = t; h.appendChild(x); return x; }
-/* THE DAYS, one open at a time: Describe and Paste show what they made the same way. A row opens the picker, so a wrong match is one press to put right. */
+/* what a day trains, most of it first, for the line under its name; nothing when the name already says it */
+function aiMus(d) {
+  var c = {}, o = []; d.ex.forEach(function (x) { var e = x.id && exById(x.id); if (!e) return; if (!c[e.m]) { c[e.m] = 0; o.push(e.m); } c[e.m]++; });
+  o.sort(function (a, b) { return c[b] - c[a]; }); var s = o.slice(0, 3).join(', '), nm = d.n.toLowerCase(); s = s.charAt(0) + s.slice(1).toLowerCase();
+  return !s || o.slice(0, 3).every(function (m) { return nm.indexOf(m.toLowerCase()) >= 0; }) ? '' : s;
+}
+/* THE DAYS, one open at a time: Describe and Paste show what they made the same way, the way the website draws it: a bar in the app's colour (a leaf in Solvas), the day's name over what it trains, and the weekday on the right. A split is a whole week, so the days off are in it too, quieter. An exercise opens the picker, so a wrong match is one press to put right. */
 function aiDays(h, days, open, tog, chg) {
-  days.forEach(function (d, i) {
-    var c = el('<div class="ai-d"><button type="button" class="ai-dh"><span><b></b><em></em></span>' + IC.chev + '</button></div>'), t = $('.ai-dh', c); $('b', t).textContent = (d.today ? 'Today' : DOW_LONG[d.w]) + ' \u00b7 ' + d.n; $('em', t).textContent = lfExN(d.ex.length) + ' \u00b7 about ' + Math.round(aiMin(d.ex) / 5) * 5 + ' min'; t.setAttribute('aria-expanded', String(open === i));
+  var mark = '<i class="ai-k" aria-hidden="true">' + (lfBali.on ? '<svg viewBox="0 0 44 44"><path d="M5 35C2 16 14 4 36 4 38 26 24 39 5 35Z"/></svg>' : '') + '</i>', w = el('<div class="ai-wk"></div>');
+  function row(d, i) {
+    var c = el('<div class="ai-d"><button type="button" class="ai-dh">' + mark + '<span><b></b> <em></em></span><u></u>' + IC.chev + '</button></div>'), t = $('.ai-dh', c), n = lfExN(d.ex.length) + ' \u00b7 about ' + Math.round(aiMin(d.ex) / 5) * 5 + ' min', m = aiMus(d);
+    $('b', t).textContent = d.n; $('em', t).textContent = m || n; $('u', t).textContent = d.today ? 'Today' : DOW_LONG[d.w].slice(0, 3); t.setAttribute('aria-expanded', String(open === i)); t.setAttribute('aria-label', (d.today ? 'Today' : DOW_LONG[d.w]) + ', ' + d.n + ', ' + n);
     t.addEventListener('click', function () { tog(open === i ? -1 : i); });
-    if (open === i) d.ex.forEach(function (x) { var nm = x.id ? exName(x.id) : x.raw, r = el('<button type="button" class="ai-r"><span></span><i class="lf-num"></i></button>'); $('span', r).textContent = nm; $('i', r).textContent = x.id ? rdFig(x) : 'Choose'; if (!x.id) r.classList.add('is-no'); r.setAttribute('aria-label', nm + (x.id ? ', change' : ', not in the library, choose one')); r.addEventListener('click', function () { rdPick(d, x, chg); }); c.appendChild(r); });
-    h.appendChild(c);
+    if (open === i) { if (m) { var l = el('<p class="ai-dn"></p>'); l.textContent = n; c.appendChild(l); } d.ex.forEach(function (x) { var nm = x.id ? exName(x.id) : x.raw, r = el('<button type="button" class="ai-r"><span></span><i class="lf-num"></i></button>'); $('span', r).textContent = nm; $('i', r).textContent = x.id ? rdFig(x) : 'Choose'; if (!x.id) r.classList.add('is-no'); r.setAttribute('aria-label', nm + (x.id ? ', change' : ', not in the library, choose one')); r.addEventListener('click', function () { rdPick(d, x, chg); }); c.appendChild(r); }); }
+    w.appendChild(c);
+  }
+  if (days.length < 2) days.forEach(row);
+  else [1, 2, 3, 4, 5, 6, 0].forEach(function (k) {
+    var on = 0; days.forEach(function (d, i) { if (d.w === k) { on = 1; row(d, i); } });
+    if (!on) { var o = el('<div class="ai-d ai-off"><div class="ai-dh">' + mark + '<span><b>Rest</b> <em>Day off</em></span><u></u></div></div>'); $('u', o).textContent = DOW_LONG[k].slice(0, 3); w.appendChild(o); }
   });
+  h.appendChild(w);
 }
 function rdFig(x) { return x.sets + ' \u00d7 ' + lfRange(x.lo, x.hi) + (LF_HOLD[x.id] || /plank|hold/i.test(exName(x.id)) ? ' s' : ''); }
 function rdPick(d, x, chg) { lfPicker(function (id) { if (d.ex.some(function (y) { return y.id === id; })) return; var was = x.id; x.id = id; x.alts = null; chg(d, x, was, id); }); }
@@ -10371,7 +10388,7 @@ function rdSetTxt(sets) { var o = []; sets.forEach(function (q) { var l = o[o.le
 
 function lfSplitForm(days, name, tab) {
   tab = tab || 'paste'; days = days || []; if (spMade.length) S.ex = S.ex.filter(function (q) { return spMade.indexOf(q.id) < 0; }); spMade = [];
-  var b = el('<div><label class="lf-flab" for="lfSpN">Name</label><input class="lf-field" id="lfSpN" maxlength="30" placeholder="My split" autocomplete="off" /><label class="lf-flab" for="lfSpPaste">Paste your whole program</label><textarea class="lf-field" id="lfSpPaste" rows="4" placeholder="Monday&#10;Bench press 4x8&#10;Overhead press 3x10&#10;Tuesday&#10;Barbell row 4x8" autocomplete="off" autocapitalize="off" spellcheck="false" style="resize:none;font-family:inherit;min-height:104px;margin-bottom:8px"></textarea><div id="lfSpDays"></div><button type="button" class="lf-add" id="lfSpAddDay">' + IC.plus + 'Add a day</button></div>');
+  var b = el('<div><textarea class="lf-field ai-ta" id="lfSpPaste" rows="4" aria-label="Your whole program" placeholder="Paste it here" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><label class="lf-flab" for="lfSpN">Name</label><input class="lf-field" id="lfSpN" maxlength="30" placeholder="Type a name" autocomplete="off" /><div id="lfSpDays"></div><button type="button" class="lf-add" id="lfSpAddDay">' + IC.plus + 'Add a day</button></div>');
   $('#lfSpN', b).value = name || '';
   /* THREE WAYS IN, one row: say it, paste it, or build it. By hand is the paste form without the paste box, so days made one way are still there the other. */
   var tabs = el('<div class="lf-seg ai-seg" style="--n:3" role="group" aria-label="How to make it"></div>'), aiH = el('<div id="lfAi"></div>'), frm = [];
@@ -10380,20 +10397,22 @@ function lfSplitForm(days, name, tab) {
   var spIc = '';
   /* PASTE THE WHOLE THING AND THE DAYS ARE MADE. No pressing Read, no pasting a day at a time: the text is read as it arrives and the days appear under it, each on its weekday. A photo or PDF, which only the phone can read, comes in through the same form. */
   var pt = $('#lfSpPaste', b), pTimer = 0, lastRead = '';
-  var rd = 0, rdOpen = 0, rdBusy = 0, rdSeq = 0, rdH = el('<div id="lfRd" hidden></div>'), why = el('<p class="ai-l" id="lfRdWhy" role="status" hidden></p>'), rdGo = el('<button type="button" class="lf-btn is-ink is-full" id="lfRdGo">Read it</button>');
+  var pst = 0, rd = 0, rdOpen = 0, rdBusy = 0, rdSeq = 0, rdH = el('<div id="lfRd" hidden></div>'), why = el('<p class="ai-l" id="lfRdWhy" role="status" hidden></p>'), rdGo = el('<button type="button" class="lf-btn is-ink is-full" id="lfRdGo">Read it</button>');
   function readPaste(force) {
-    var v = pt.value; if (force !== true) why.hidden = true; if (!v.trim()) { if (tab === 'paste') feet([save]); return; }
+    var v = pt.value; if (force !== true) why.hidden = true; if (!v.trim()) { pst = 0; if (tab === 'paste') feet([save]); return; }
     /* a split somebody shared is not a list to read, it is the split: open it */
     if (/#p=|LIFT1:/.test(v)) { var shp = lfProgUnpack(v); if (shp) { pt.value = ''; s.close(true); lfProgPreview(shp); return; } }
     /* a message rather than a list: it waits for Read it instead of guessing half of it */
-    if (force !== true && rdNeed(v)) { feet(days.some(function (d) { return d.ex.length; }) ? [rdGo, 'save'] : [rdGo]); return; }
+    if (force !== true && rdNeed(v)) { pst = 0; feet(days.some(function (d) { return d.ex.length; }) ? [rdGo, 'save'] : [rdGo]); return; }
     if (tab === 'paste') feet([save]);
     var got = planParse(v);
-    if (!got.length) { if (v.length > 24 && why.hidden) lfToast('No exercises found. Lines like "Bench press 4x8" work best'); return; }
+    if (!got.length) { pst = 0; if (v.length > 24 && why.hidden) lfToast('No exercises found. Lines like "Bench press 4x8" work best'); return; }
     planWeek(got);
     /* pasting over days you built by hand can be put back */
     var had = days.slice(), mine = had.some(function (d) { return d.ex.length; }) && JSON.stringify(had) !== lastRead;
     take(got.slice(0, 7).map(function (d) { return { w: d.w, n: d.n, ex: d.ex.map(function (x) { return { id: x.id, raw: x.raw, alts: x.alts, sets: x.sets, lo: x.lo, hi: x.hi }; }) }; }), mine ? had : null);
+    /* PASTED, not typed: it is finished, so it is shown the way Describe shows a split. Typing keeps the box, since a line at a time is not done. */
+    if (pst && tab === 'paste') { pst = 0; if (!$('#lfSpN', b).value.trim()) $('#lfSpN', b).value = days.length + '-day split'; rd = 1; rdOpen = -1; pt.blur(); go2('paste'); s.body.scrollTop = 0; buzz(8); }
   }
   function take(l, had) {
     days.length = 0; l.forEach(function (d) { days.push(d); }); lastRead = JSON.stringify(days); paint();
@@ -10409,7 +10428,7 @@ function lfSplitForm(days, name, tab) {
         if (!r.f) { why.textContent = RD_WHY[r.e] || RD_WHY.busy; why.hidden = false; readPaste(true); if (!days.length) feet([rdGo]); return; }
         var had = days.slice(), mine = had.some(function (d) { return d.ex.length; }) && JSON.stringify(had) !== lastRead, l = rdPlan(r.f);
         if (!$('#lfSpN', b).value.trim()) $('#lfSpN', b).value = l.length + '-day split';
-        rd = 1; rdOpen = 0; take(l, mine ? had : null); if (tab === 'paste') go2('paste'); s.body.scrollTop = 0; buzz(8);
+        rd = 1; rdOpen = -1; take(l, mine ? had : null); if (tab === 'paste') go2('paste'); s.body.scrollTop = 0; buzz(8);
       });
     }, function () { readPaste(true); if (!days.length) feet([rdGo]); });
   });
@@ -10421,26 +10440,28 @@ function lfSplitForm(days, name, tab) {
     bs[0].addEventListener('click', function () { rd = 0; days.length = 0; lastRead = ''; pt.value = ''; $('#lfSpN', b).value = ''; go2('paste'); }); bs[1].addEventListener('click', function () { go2('hand'); s.body.scrollTop = 0; });
     rdH.appendChild(ln); s.body.scrollTop = top;
   }
-  pt.addEventListener('input', function () { clearTimeout(pTimer); pTimer = setTimeout(readPaste, 250); });
-  pt.addEventListener('paste', function () { clearTimeout(pTimer); pTimer = setTimeout(readPaste, 30); });
+  pt.addEventListener('input', function () { if (pst) return; clearTimeout(pTimer); pTimer = setTimeout(readPaste, 250); });
+  pt.addEventListener('paste', function () { pst = 1; clearTimeout(pTimer); pTimer = setTimeout(readPaste, 30); });
   if (LF_WGT && LF_WGT.readPlan) {
-    var rd = el('<button type="button" class="lf-btn is-full" id="lfSpRead" style="margin-bottom:6px">Read it from a photo or PDF</button>');
-    rd.addEventListener('click', function () { var nm = $('#lfSpN', b).value; s.close(true); lfPlanSheet(nm); });
-    b.insertBefore(rd, b.firstChild);
+    var phb = el('<button type="button" class="lf-btn is-full" id="lfSpRead" style="margin-bottom:6px">Read it from a photo or PDF</button>');
+    phb.addEventListener('click', function () { var nm = $('#lfSpN', b).value; s.close(true); lfPlanSheet(nm); });
+    b.insertBefore(phb, b.firstChild);
   }
   pt.insertAdjacentElement('afterend', why); frm = $$(':scope > *', b); b.insertBefore(rdH, b.firstChild); b.insertBefore(aiH, b.firstChild); b.insertBefore(tabs, b.firstChild);
   function go2(t) {
     tab = t; $$('button', tabs).forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.t === t)); });
-    aiH.hidden = t !== 'say'; frm.forEach(function (x) { x.hidden = t === 'say' || (t === 'hand' && (x.id === 'lfSpPaste' || x.id === 'lfSpRead' || x.id === 'lfRdWhy' || x.getAttribute('for') === 'lfSpPaste')) || x === why && !why.textContent; });
+    aiH.hidden = t !== 'say'; frm.forEach(function (x) { x.hidden = t === 'say' || (t === 'hand' && (x.id === 'lfSpPaste' || x.id === 'lfSpRead' || x.id === 'lfRdWhy')) || x === why && !why.textContent; });
     if (t !== 'paste') rd = 0; rdH.hidden = !rd; if (rd) frm.forEach(function (x) { x.hidden = true; }); else if (t === 'paste' && why.textContent === '') why.hidden = true;
     if (t === 'say') ai.paint(); else { var tt = rd ? 'Your split' : 'Create split'; tabs.hidden = !!rd; feet([save]); s.el.setAttribute('aria-label', tt); $('.lf-sh-hd h2', s.el).textContent = tt; if (rd) paintRd(); else { paint(); if (t === 'paste' && pt.value.trim() && rdNeed(pt.value) && !days.length) feet([rdGo]); } }
   }
+  /* the Paste tab is only the box until there is something in it: a name and Add a day belong to a split that exists */
+  function bare() { if (tab !== 'paste' || rd) return; var no = !days.length; [$('#lfSpN', b), $('[for="lfSpN"]', b), $('#lfSpAddDay', b)].forEach(function (x) { x.hidden = no; }); }
   function feet(l) { s.foot.textContent = ''; s.foot.classList.toggle('ai-ft', l.length > 1); l.forEach(function (n) { s.foot.appendChild(n === 'save' ? save : n); }); }
   function freeDow() { var used = days.map(function (d) { return d.w; }); var o = [1, 2, 3, 4, 5, 6, 0].filter(function (w) { return used.indexOf(w) < 0; }); return o.length ? o[0] : null; }
   function paint() {
     var host = $('#lfSpDays', b); host.textContent = '';
     days.forEach(function (d, di) {
-      var box = el('<div class="lf-sp-day"><div class="lf-sp-h"><select class="lf-field lf-sp-w" aria-label="Weekday"></select><input class="lf-field lf-sp-n" maxlength="40" aria-label="Day name" placeholder="Push" autocomplete="off" /><button type="button" class="lf-x lf-sp-rm" aria-label="Remove day">' + IC.x + '</button></div><div class="lf-list"></div><button type="button" class="lf-add lf-sp-ax">' + IC.plus + 'Add exercise</button></div>');
+      var box = el('<div class="lf-sp-day"><div class="lf-sp-h"><select class="lf-field lf-sp-w" aria-label="Weekday"></select><input class="lf-field lf-sp-n" maxlength="40" aria-label="Day name" placeholder="Day name" autocomplete="off" /><button type="button" class="lf-x lf-sp-rm" aria-label="Remove day">' + IC.x + '</button></div><div class="lf-list"></div><button type="button" class="lf-add lf-sp-ax">' + IC.plus + 'Add exercise</button></div>');
       var sel = $('.lf-sp-w', box);
       [1, 2, 3, 4, 5, 6, 0].forEach(function (w) { var o = el('<option></option>'); o.value = w; o.textContent = DOW_LONG[w].slice(0, 3); if (w === d.w) o.selected = true; sel.appendChild(o); });
       /* a weekday another day has is swapped with it: taken twice, one of them was moved somewhere else on Save without a word */
@@ -10487,7 +10508,7 @@ function lfSplitForm(days, name, tab) {
       $('.lf-sp-ax', box).addEventListener('click', function () { lfPicker(function (id) { d.ex.push({ id: id, raw: '', sets: 3, lo: 8, hi: 12 }); paint(); }); });
       host.appendChild(box);
     });
-    var ad = $('#lfSpAddDay', b); lfFadeTo(ad, days.length < 7);
+    var ad = $('#lfSpAddDay', b); lfFadeTo(ad, days.length < 7); bare();
   }
   $('#lfSpAddDay', b).addEventListener('click', function () { var w = freeDow(); if (w === null) return; days.push({ w: w, n: '', ex: [] }); paint(); });
   var save = el('<button type="button" class="lf-btn is-ink is-full" id="lfSpSave">Save split</button>');
@@ -10498,6 +10519,7 @@ function lfSplitForm(days, name, tab) {
     if (days.some(function (d) { return d.ex.length; })) lfToast('Split not saved', function () { if (spMade.length) return; S.ex = S.ex.concat(made); lfSplitForm(days, nm, 'hand'); spMade = ids; });
   } });
   save.addEventListener('click', function () {
+    if (tab === 'paste' && !days.length) { pt.focus(); lfToast('Paste your split first'); return; }
     if (!$('#lfSpN', b).value.trim()) { $('#lfSpN', b).focus(); lfToast('Name your split'); return; }
     var no = []; days.forEach(function (d) { d.ex.forEach(function (e) { if (!e.id) no.push(e.raw); }); });
     if (!no.length || !days.some(function (d) { return d.ex.some(function (e) { return e.id; }); })) { done(); return; }
@@ -10526,7 +10548,7 @@ function lfSplitForm(days, name, tab) {
 
 function lfRoutineForm(rt) {
   var draft = rt ? rt.ex.slice() : [];
-  var b = el('<div><label class="lf-flab" for="lfRtN">Name</label><input class="lf-field" id="lfRtN" maxlength="40" placeholder="Push" autocomplete="off" /><label class="lf-flab" for="lfRtS">Split (optional)</label><input class="lf-field" id="lfRtS" maxlength="60" placeholder="Push, Pull, Legs" autocomplete="off" /><span class="lf-flab">Exercises</span><div class="lf-list" id="lfRtX"></div><button type="button" class="lf-add">' + IC.plus + 'Add exercise</button></div>');
+  var b = el('<div><label class="lf-flab" for="lfRtN">Name</label><input class="lf-field" id="lfRtN" maxlength="40" placeholder="Day name" autocomplete="off" /><label class="lf-flab" for="lfRtS">Split (optional)</label><input class="lf-field" id="lfRtS" maxlength="60" placeholder="Type a name" autocomplete="off" /><span class="lf-flab">Exercises</span><div class="lf-list" id="lfRtX"></div><button type="button" class="lf-add">' + IC.plus + 'Add exercise</button></div>');
   if (rt) { $('#lfRtN', b).value = rt.n; $('#lfRtS', b).value = rt.sp; }
   else {
     var rd = el('<button type="button" class="lf-btn is-full" id="lfRtRead" style="margin-bottom:6px">Read it from a photo, PDF or text</button>');
@@ -16778,7 +16800,7 @@ function frWoSheet(w, f) {
   (function step(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 900), e = 1 - Math.pow(1 - k, 3); n.textContent = Math.round(v * e).toLocaleString(); if (k < 1 && document.body.contains(n)) requestAnimationFrame(step); })(0);
 }
 function frAddSheet() {
-  var b = el('<div><label class="lf-flab" for="frCode" style="margin-top:0">Their friend code</label><input class="lf-field lf-num" id="frCode" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD2345" /><p class="lf-lab fr-err" hidden></p></div>');
+  var b = el('<div><label class="lf-flab" for="frCode" style="margin-top:0">Their friend code</label><input class="lf-field lf-num" id="frCode" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type a code" /><p class="lf-lab fr-err" hidden></p></div>');
   var go = el('<button type="button" class="lf-btn is-ink is-full">Add</button>');
   var s;
   b.insertBefore(frCodeRow(function () { if (s) s.close(true); }), b.firstChild);
@@ -20691,7 +20713,11 @@ function lfAccTok(h, dark, st) {
 function lfThemeCol() {
   var dark = document.documentElement.getAttribute('data-mode') !== 'light', tc = document.querySelector('meta[name="theme-color"]');
   if (tc) tc.setAttribute('content', dark ? '#000000' : lfBali.on ? '#f8f3e7' : document.body.classList.contains('lf-v-home') ? '#f9f9fb' : '#f2f2f7');
+  lfGround(dark ? '#000000' : lfBali.on ? '#f8f3e7' : '#f2f2f7');
 }
+/* WHAT SHOWS BEHIND THE KEYBOARD is the iPhone shell, not the page, and it was the light grey in every look: a white band under a black app. The shell is told the look's own ground. A build without the call ignores it. */
+var lfGrd = '';
+function lfGround(c) { if (c === lfGrd) return; lfGrd = c; try { if (LF_WGT && LF_WGT.ground) { var r = LF_WGT.ground({ color: c }); if (r && r.catch) r.catch(function () {}); } } catch (e) {} }
 function lfApplyMode() {
   var m = lfMode(), dark = m === 'dark' || (m === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
   document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');

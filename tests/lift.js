@@ -69,7 +69,7 @@ const freeze = (at) => `(() => {
   /* Finish is the row at the end of the workout, or the Finish workout bar once every set is ticked: press whichever is on screen */
   const keepTargets = async (pg) => { await pg.waitForTimeout(600); const b = pg.getByRole('button', { name: 'Keep my targets', exact: true }); if (await b.isVisible().catch(() => false)) { await b.click(); await pg.waitForTimeout(300); } };
   const confirmFin = async (pg) => { await pg.waitForTimeout(450); const b = pg.locator('.lf-sheet').last().getByRole('button', { name: 'Finish', exact: true }); if (await b.isVisible().catch(() => false)) await b.click(); };
-  const fin = async (pg) => { const b = (await pg.locator('#lfFinish').isVisible()) ? '#lfFinish' : '#lfFinishBar'; await pg.click(b); await confirmFin(pg); };
+  const fin = async (pg) => { const b = (await pg.locator('#lfFinHd').isVisible()) ? '#lfFinHd' : '#lfFinishBar'; await pg.click(b); await confirmFin(pg); };
   /* Customise is a fold, shut until pressed: open it before a row inside it is */
   const cuOpen = async () => {};
   const top = (page) => page.locator('.lf-sheet').last();
@@ -175,7 +175,7 @@ const freeze = (at) => `(() => {
   await page.locator('.lf-ppl button', { hasText: 'All' }).click();
 
   await page.click('#lfNewSplit'); await settle(page); await page.locator('.ai-seg [data-t="paste"]').last().click();
-  await page.fill('#lfSpN', 'Push'); await page.click('#lfSpAddDay'); await settle(page);
+  await page.locator('.ai-seg [data-t="hand"]').last().click(); await page.fill('#lfSpN', 'Push'); await page.click('#lfSpAddDay'); await settle(page);
   await top(page).locator('.lf-sp-w').selectOption('5'); await top(page).locator('.lf-sp-n').fill('Push');
   for (const n of ['Bench press', 'Overhead press']) {
     await top(page).locator('.lf-sp-ax').click(); await settle(page);
@@ -212,7 +212,7 @@ const freeze = (at) => `(() => {
   ok('the session rises from the foot of the screen', mid > end + 150 && end < 60, { mid, end });
   ok('carrying the routine\'s two exercises', (await page.$$eval('.lf-session .lf-ex-n', (x) => x.map((e) => e.textContent))).join() === 'Bench press,Overhead press');
   ok('with three sets each when they are new', (await page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => e.querySelectorAll('.lf-set:not(.is-hd)').length))).join() === '3,3');
-  ok('its finish button is the cream one', await page.$eval('#lfFinish', (b) => getComputedStyle(b).backgroundColor) === 'rgb(225, 212, 194)');
+  ok('its finish button is the cream one', await page.$eval('#lfFinHd', (b) => getComputedStyle(b).backgroundColor) === 'rgb(225, 212, 194)');
 
   const set = (ex, i) => page.locator('.lf-session .lf-ex').nth(ex).locator('.lf-set:not(.is-hd)').nth(i);
   await set(0, 0).locator('.lf-chk').click();
@@ -227,7 +227,7 @@ const freeze = (at) => `(() => {
     return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && !bd.contains(document.querySelector('#lfRest'));
   }));
   ok('while a rest runs the bar has one button, End', (await page.textContent('#lfRestBtn')).trim() === 'End' && await page.locator('#lfRest .lf-rs-ring').count() === 0);
-  ok('Discard and Finish are at the very end of the workout, after the cardio, and not in the footer', await page.evaluate(() => { const bd = document.querySelector('.lf-session .lf-sh-bd'), ft = document.querySelector('.lf-session .lf-sh-ft'), f = document.querySelector('#lfFinish'), c = document.querySelector('#lfCardio'); return !!(bd.contains(f) && !ft.contains(f) && (c.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING) && [...bd.querySelectorAll('button')].filter((b) => /^(Discard workout|Finish)$/.test(b.textContent.trim())).length === 2); }));
+  ok('Finish is in the header, where the rest clock is not, and the list ends with neither it nor Discard', await page.evaluate(() => { const bd = document.querySelector('.lf-session .lf-sh-bd'), f = document.querySelector('#lfFinHd'); return !!f && !bd.contains(f) && !!f.closest('.lf-ss-hd') && [...bd.querySelectorAll('button')].filter((b) => /^(Discard workout|Finish)$/.test(b.textContent.trim())).length === 0; }));
   await page.click('#lfRestBtn'); await page.waitForTimeout(300);
   ok('End stops the rest and the button reads Start', await page.evaluate(() => document.querySelector('#lfRest').classList.contains('is-idle')) && (await page.textContent('#lfRestBtn')).trim() === 'Start');
   await page.click('#lfRestBtn'); await page.waitForTimeout(1300);
@@ -256,7 +256,7 @@ const freeze = (at) => `(() => {
   await cd.locator('input.lf-cdc-f').fill('');
   ok('clearing the minutes clears it', (await cdAct()) === null);
   await cd.locator('input.lf-cdc-f').fill('12');
-  await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800);
+  await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800);
   ok('finishing sets off the celebration: one full-screen canvas that never takes a press, with rings', await page.evaluate(() => window.lfCels) === 1 && await page.evaluate(() => { const w = document.querySelector('.lf-cel-w'); return !!w && getComputedStyle(w).pointerEvents === 'none' && !!w.querySelector('canvas') && w.querySelectorAll('.lf-cel-ring').length >= 2 && w.getBoundingClientRect().width === innerWidth; }));
   s = await store(page);
   ok('the workout carries its cardio', !!s.wo[0].cd && s.wo[0].cd.m === 12 && typeof s.wo[0].cd.k === 'string', s.wo[0].cd);
@@ -365,7 +365,7 @@ const freeze = (at) => `(() => {
   await wu.locator('input').nth(0).fill('40'); await wu.locator('input').nth(1).fill('10'); await wu.locator('.lf-chk').click(); await settle(page);
   ok('ticking it logs it, with no record judged and no rest timer', await page.locator('.lf-session .lf-ex').first().locator('.lf-set.is-wu.is-done').count() === 1 && (await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x[0].wu[0])).ok === 1 && await page.evaluate(() => window.lfBursts) === 1);
   await page.waitForTimeout(1800);
-  await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800);
+  await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800);
   await page.keyboard.press('Escape'); await settle(page);
   await page.click('.lf-bar [data-v="home"]'); await settle(page);
   await page.click('#lfPick'); await settle(page);
@@ -623,7 +623,7 @@ const freeze = (at) => `(() => {
     await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('lift.active.v1')); a.rest = Date.now() - 125000; localStorage.setItem('lift.active.v1', JSON.stringify(a)); });
     await page.reload(); await page.waitForTimeout(400); if (!(await page.locator('.lf-session').count())) await page.click('#lfLive'); await page.waitForTimeout(2300);
     ok('with the alert off, the rest stays silent', !(await page.evaluate(() => window.lfRests || 0)));
-    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800); await page.keyboard.press('Escape'); await settle(page);
+    await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800); await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     /* THE PAGE NEVER TAKES THE AUDIO SESSION: a sound here stopped the
        music you train to. No Test sound, no media element, no 'playback'. */
@@ -822,7 +822,7 @@ const freeze = (at) => `(() => {
     const q = puts.filter((x) => /\/v1\/push\//.test(x.u));
     const due = q.length && q[0].b.q[0].t - new Date('2026-11-02T07:00:00').getTime();
     ok('a rest queues no alert for the moment it is up: nothing is sent to go off when it ends', q.length === 0, [q.length, due]);
-    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800);
+    await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800);
     const q2 = puts.filter((x) => /\/v1\/push\//.test(x.u));
     ok('and finishing the workout sends nothing either', q2.length === 0, q2.length);
     await c.close();
@@ -1161,7 +1161,7 @@ const freeze = (at) => `(() => {
     const set0 = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)').first();
     await set0.locator('input').nth(0).fill('80'); await set0.locator('input').nth(1).fill('8');
     await set0.locator('.lf-chk').click();
-    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800);
+    await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800);
     await top(page).locator('button', { hasText: 'Done' }).click(); await page.waitForTimeout(1000);
     ok('the tenth workout earns its badge, announced when the summary is put away', await page.locator('.lf-cv').count() === 1 && /Badge earned/.test(await page.textContent('.lf-cv')) && /10 workouts/.test(await page.textContent('.lf-cv')));
     ok('and is marked seen, so it comes up once', (await store(page)).bseen.wo10 === 1);
@@ -1563,7 +1563,7 @@ const freeze = (at) => `(() => {
   /* ── HEALTH INSIGHTS: today against your own thirty days, read on a phone that has Health, shown and never kept ── */
   {
     const c = await newCtx(PHONE);
-    await c.addInitScript(`window.__lfNoIntro = 1; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: true, group: false, version: '1.6' }), setSnapshot: () => Promise.resolve({}), healthAuth: () => Promise.resolve({ ok: true }), healthReadAuth: () => Promise.resolve({ ok: true }), healthDay: () => Promise.resolve({ ok: true, steps: 15111, stepsAvg: 9800, energy: 568, energyAvg: 420, exercise: 0, exerciseAvg: 22, distance: 11.1, distanceAvg: 7.4, rhr: 56, rhrAvg: 58, hrv: 61, hrvAvg: 54, sleep: { total: 421, deep: 68, rem: 92, core: 240, awake: 31 } }), keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } }; if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 4, tour: true, setup: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [] }));`);
+    await c.addInitScript(`window.__lfNoIntro = 1; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: true, group: false, version: '9.9' }), setSnapshot: () => Promise.resolve({}), healthAuth: () => Promise.resolve({ ok: true }), healthReadAuth: () => Promise.resolve({ ok: true }), healthDay: () => Promise.resolve({ ok: true, steps: 15111, stepsAvg: 9800, energy: 568, energyAvg: 420, exercise: 0, exerciseAvg: 22, distance: 11.1, distanceAvg: 7.4, rhr: 56, rhrAvg: 58, hrv: 61, hrvAvg: 54, sleep: { total: 421, deep: 68, rem: 92, core: 240, awake: 31 } }), keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } }; if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 4, tour: true, setup: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [] }));`);
     const page = await c.newPage(); const pe = []; page.on('pageerror', (e) => pe.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(500);
     await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfSet'); await settle(page);
@@ -2338,7 +2338,7 @@ const freeze = (at) => `(() => {
     await page.click('#lfGo'); await settle(page);
     const set0 = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)').first();
     await set0.locator('input').nth(0).fill('100'); await set0.locator('input').nth(1).fill('8'); await set0.locator('.lf-chk').click();
-    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(2600);
+    await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(2600);
     const mo = await page.evaluate(() => { const g = document.querySelector('.lf-gol'); return g ? { k: g.querySelector('.lf-gol-k').textContent, h: g.querySelector('h2').textContent, n: g.querySelector('.lf-num').textContent, al: g.getAttribute('aria-label') } : null; });
     ok('the first workout is a moment of its own', mo && mo.h === 'First workout' && mo.k === 'Milestone' && mo.n === '1', mo);
     await page.mouse.click(190, 400); await page.waitForTimeout(900);
@@ -2352,7 +2352,7 @@ const freeze = (at) => `(() => {
     await page.click('#lfGo'); await settle(page);
     const set0 = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)').first();
     await set0.locator('input').nth(0).fill('100'); await set0.locator('input').nth(1).fill('8'); await set0.locator('.lf-chk').click();
-    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(2600);
+    await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(2600);
     const seq = []; for (let i = 0; i < 4; i++) { const h = await page.evaluate(() => { const g = document.querySelector('.lf-gol'); return g ? g.querySelector('h2').textContent : null; }); if (!h) break; seq.push(h); await page.mouse.click(190, 400); await page.waitForTimeout(1000); }
     ok('the first workout is followed by what it unlocked', seq[0] === '2 workouts' || /workout/i.test(seq[0]) || seq.length >= 1, seq);
     ok('no more than three in a row', seq.length <= 3, seq);
@@ -2458,7 +2458,7 @@ const freeze = (at) => `(() => {
     await o.page.waitForTimeout(700);
     await top(o.page).locator('#lfSpSave').click(); await keepTargets(o.page); await settle(o.page);
     ok('saving without a name asks for one', /Name your split/.test(await o.page.textContent('.lf-toast')));
-    await top(o.page).locator('#lfSpN').fill('My week'); await top(o.page).locator('#lfSpSave').click(); await keepTargets(o.page); await settle(o.page);
+    await top(o.page).locator('#lfSpN').fill('My week'); await top(o.page).locator('#lfSpSave').click(); await o.page.waitForTimeout(500); await o.page.getByRole('button', { name: 'Save without', exact: true }).click(); await keepTargets(o.page); await settle(o.page);
     const st = await store(o.page);
     ok('saving makes ONE split with both days, and leaves out what was not matched', st.rt.length === 0 && st.pg.length === 1 && st.pg[0].n === 'My week' && st.pg[0].d.length === 2 && st.pg[0].d[1].x.length === 2, st.pg);
     ok('with its targets', st.pg[0].d[0].x[0].slice(1).join() === '4,8,10', st.pg[0]);
@@ -2612,6 +2612,13 @@ const freeze = (at) => `(() => {
     pg6.on('pageerror', (e) => errors.push(String(e)));
     await pg6.goto(URL); await pg6.waitForTimeout(2600);
     ok('the page asks Capacitor for the plugin by name', await pg6.evaluate(() => window.__reg.join()) === 'LiftWidgets');
+    /* what shows round the keyboard is the shell's own colour, and it was light grey under a black app */
+    { const grd = () => pg6.evaluate(() => { const g = window.__calls.filter((x) => x[0] === 'ground').map((x) => x[1].color); return { last: g[g.length - 1], bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), dark: document.documentElement.getAttribute('data-mode') }; });
+      const was = await pg6.evaluate(() => { const m = localStorage.getItem('lift.mode.v1'); localStorage.setItem('lift.mode.v1', 'auto'); return m; });
+      await pg6.emulateMedia({ colorScheme: 'dark' }); await pg6.emulateMedia({ colorScheme: 'light' }); await pg6.waitForTimeout(200); const lg = await grd(); await pg6.emulateMedia({ colorScheme: 'dark' }); await pg6.waitForTimeout(200); const dk = await grd();
+      ok('the iPhone shell is painted the same ground as the page, in the light and in the dark', lg.dark === 'light' && lg.last === lg.bg && dk.dark === 'dark' && dk.last === dk.bg && lg.last !== dk.last, [lg, dk]);
+      const swf = require('fs').readFileSync(require('path').join(__dirname, '..', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/LiftWidgetsPlugin.swift'), 'utf8');
+      ok('and the shell has the call the page makes', /CAPPluginMethod\(name: "ground"/.test(swf) && /@objc func ground\(/.test(swf)); await pg6.emulateMedia({ colorScheme: 'light' }); await pg6.evaluate((m) => { if (m) localStorage.setItem('lift.mode.v1', m); else localStorage.removeItem('lift.mode.v1'); }, was); await pg6.waitForTimeout(200); }
     const snap = await pg6.evaluate(() => window.__calls.filter((x) => x[0] === 'setSnapshot').map((x) => JSON.parse(x[1].json)));
     { const sw = require("fs").readFileSync(require("path").join(__dirname, "..", "ios-wrapper/native/LiftWidgets/Snapshot.swift"), "utf8");
       const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift/index.html'), 'utf8'), skn = (/var LF_SKN = \{([\s\S]*?)\n\};/.exec(src) || [])[1] || '', names = [...skn.matchAll(/^\s+(\w+): \{ n:/gm)].map((q) => q[1]).concat('solvas');
