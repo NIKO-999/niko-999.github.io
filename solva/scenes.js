@@ -1,11 +1,22 @@
-/* MUSCLE TARGETS. The app's own sheet: its ranges, its suggested sets and its words for a six-day push / pull / legs, read off the app. A few start where people leave them, too high or too low, and settle into the range that works. */
-function targets(box,tidy){
-const Q=[['Chest',20,13,10,15],['Back',5,13,10,16],['Shoulders',11,11,8,13],['Quads',6,13,10,15],['Hamstrings',11,11,8,13]],say=['High weekly volume.','Below recommended volume.','Within recommended range.'];
-box.innerHTML='<b>Muscle targets</b><p></p>'+Q.map(q=>'<div class="tgr"><div>'+q[0]+'<span><u></u> <em>sets</em></span></div><div class="rl"><i class="bg"></i><i class="zo" style="left:'+q[3]/24*100+'%;width:'+(q[4]-q[3])/24*100+'%"></i><i class="fi"></i><i class="dt"></i></div><small></small></div>').join('');
-const R=[...box.querySelectorAll('.tgr')].map(e=>({n:e.querySelector('u'),f:e.querySelector('.fi'),d:e.querySelector('.dt'),s:e.querySelector('small'),r:e.querySelector('.rl')})),V=box.querySelector('p');let W=0;const size=()=>{W=R[0].r.clientWidth};addEventListener('resize',()=>{size();go(at)});let at=0;
-const go=p=>{at=p;if(!W)size();let hi=0,lo=0,k=0;Q.forEach((q,i)=>{const moves=q[1]!=q[2],a=seg(p,i*.05,.16+i*.05),b=moves?seg(p,.36+k*.13,.52+k++*.13):0,v=(calm?1:a)*(q[1]+(q[2]-q[1])*b),n=Math.round(v),st=n>q[4]?0:n<q[3]?1:2,o=R[i];
-if(st==0)hi++;if(st==1)lo++;o.n.textContent=n;o.f.style.clipPath='inset(0 '+(100-v/24*100)+'% 0 0)';o.d.style.transform='translate3d('+v/24*W+'px,0,0)';o.s.textContent=tidy&&st==2?'':say[st];o.s.className='s'+st;o.s.style.opacity=calm?1:seg(a,.8,1)});
-V.textContent='Volume check: '+(hi||lo?[hi?hi+' high':'',lo?lo+' low':''].filter(Boolean).join(', '):'all within range')+'.'};go(0);return go}
+/* THE SWAP. The app's own press, read off the app: the sliders button, Swap exercise, the leg list as the app orders it, and the card with the new exercise and the last time you did that one. */
+function swapped(box){
+const sl='<svg viewBox="0 0 24 24"><path d="M4 8h9M18 8h2M4 16h2M11 16h9"/><circle cx="15.500" cy="8" r="2.300"/><circle cx="8.500" cy="16" r="2.300"/></svg>',ck='<svg viewBox="0 0 24 24"><path d="m6 12.500 4 4L18 8"/></svg>',dots='<span class="sd"><i></i><i></i><i></i></span>';
+const card=(n,keep,rows)=>'<div class="sxc"><header><div><b>'+n+'</b><small>3 \u00d7 6\u201310 \u00b7 1\u20132 RIR</small></div>'+dots+'<i class="sb">'+sl+'</i></header>'+rows.map((r,i)=>'<div class="sr"><b>'+(i+1)+'</b><span>'+r[0]+'\u00d7'+r[1]+'</span><u>'+r[2]+'</u><u>'+r[3]+'</u><i>'+ck+'</i></div>').join('')+'<footer><span>+ Set</span><span>+ Drop</span><span>+ Warm-up</span></footer></div>';
+const I=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>',menu=[['Exercise info','M12 11v5M12 8v.1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18'],['Swap exercise','M7 7h11l-3-3M17 17H6l3 3'],['Different machine','M3 12h18M6 8v8M18 8v8'],['Superset with\u2026','M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1']],
+list=[['Barbell squat','3 \u00d7 6\u201310'],['Belt squat','3 \u00d7 6\u201310'],['Bodyweight squats','3 \u00d7 12\u201315'],['Box jumps','3 \u00d7 12\u201315'],['Box squat','3 \u00d7 6\u201310'],['Burpees','3 \u00d7 12\u201315']];
+box.innerHTML='<div class="sxf">'+card('Hack squat',0,[[120,8,120,9],[120,8,120,9],[120,7,120,8]])+card('Belt squat',1,[[90,10,90,10],[90,9,90,10],[90,8,90,9]])+'</div>'+['Leg extensions','Romanian deadlift','Seated leg curls'].map(n=>'<div class="sxl"><b>'+n+'</b>'+dots+'<i class="sb">'+sl+'</i></div>').join('')
++'<i class="sxd"></i><div class="sxm">'+menu.map(m=>'<div>'+I(m[1])+m[0]+'</div>').join('')+'</div>'
++'<div class="sxs"><i class="gr"></i><b>Swap Hack squat</b><menu>'+['All','Push','Pull','Legs','Core'].map(s=>'<span'+(s=='Legs'?' class="on"':'')+'>'+s+'</span>').join('')+'</menu>'+list.map(l=>'<div><p><b>'+l[0]+'</b><small>Quads \u00b7 '+l[1]+'</small></p>'+I('M12 5v14M5 12h14')+'</div>').join('')+'</div>'
++'<div class="sxt">Swapped to Belt squat<b>Undo</b></div><u class="sxp"></u>';
+const q=s=>box.querySelector(s),[A,B]=box.querySelectorAll('.sxc'),M=q('.sxm'),S=q('.sxs'),Dm=q('.sxd'),T=q('.sxt'),P=q('.sxp'),mr=M.children[1],lr=box.querySelectorAll('.sxs>div')[1],ez=t=>1-Math.pow(1-t,3);
+const mid=(e,r)=>{let x=0,y=0,n=e;while(n&&n!=box){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}return[x+e.offsetWidth*r,y+e.offsetHeight/2]};let C=null;addEventListener('resize',()=>C=null);
+return p=>{if(!C||!C[0][0])C=[mid(A.querySelector('.sb'),.5),mid(mr,.4),mid(lr,.45)];
+const m=seg(p,.18,.26)*(1-seg(p,.35,.4)),s=ez(seg(p,.38,.52))*(1-Math.pow(seg(p,.64,.75),2)),f=seg(p,.7,.88),t=seg(p,.86,.94);
+M.style.opacity=m;M.style.transform='scale('+(calm?1:.6+.4*ez(m))+')';M.style.visibility=m?'visible':'hidden';mr.classList.toggle('on',p>.29&&p<.4);
+S.style.transform='translate3d(0,'+(1-s)*102+'%,0)';S.style.visibility=s?'visible':'hidden';lr.classList.toggle('on',p>.58);Dm.style.opacity=s*.55;
+const back=f>=.5;A.style.visibility=back?'hidden':'visible';B.style.visibility=back?'visible':'hidden';A.style.transform=calm?'':'rotateX('+f*180+'deg)';B.style.transform=calm?'':'rotateX('+(f-1)*180+'deg)';
+T.style.opacity=t;T.style.transform='translate3d(-50%,'+(1-ez(t))*24+'px,0)';
+let o=0;[[.12,.18],[.27,.33],[.55,.62]].forEach((k,i)=>{const v=seg(p,k[0],k[1]);if(v>0&&v<1){o=Math.sin(v*Math.PI);P.style.transform='translate3d('+C[i][0]+'px,'+C[i][1]+'px,0) scale('+(1.4-v*.6)+')'}});P.style.opacity=o}}
 
 /* THE WIDGETS AND THE WATCH, drawn off the iPhone app's own Swift (ios-wrapper/native): the Week, Today and Streak widgets in the look you picked, then a set ticked on the watch and the rest it starts. */
 const LOOKS={violet:['#08040d','#8f47dd','#c9a2f7','#fbf6ff'],gold:['#080502','#93683c','#e6c89b','#fff9ef'],graphite:['#040405','#71747e','#c9ccd4','#f7f8fa'],ember:['#0a0302','#c43a1a','#ffb08f','#fff6f1'],green:['#020602','#1f8a3f','#9be5ab','#f3fff6'],teal:['#010607','#178781','#93e0d8','#f2fffd'],pink:['#0a0207','#c93a7c','#ffb5d5','#fff4f9'],solvas:['#040604','#3f6a2c','#b5d58a','#f5f5f2']};
