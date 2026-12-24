@@ -3209,13 +3209,29 @@ var SAY_TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, sevent
 var SAY_W = { g: 1, gram: 1, grams: 1, gramme: 1, grammes: 1, gm: 1, gms: 1, kg: 1000, kgs: 1000, kilo: 1000, kilos: 1000, kilogram: 1000, kilograms: 1000, oz: OZ, ounce: OZ, ounces: OZ, lb: 453.6, lbs: 453.6, pound: 453.6, pounds: 453.6,
   ml: 1, mls: 1, mil: 1, mils: 1, millilitre: 1, millilitres: 1, milliliter: 1, milliliters: 1, l: 1000, litre: 1000, litres: 1000, liter: 1000, liters: 1000 };
 /* a count of something: looked for among the food's own servings */
-var SAY_U = { slice: 1, piece: 1, cup: 1, scoop: 1, tablespoon: 1, tbsp: 1, teaspoon: 1, tsp: 1, serve: 1, serving: 1, bowl: 1, glass: 1, can: 1, tin: 1, bottle: 1, bar: 1, packet: 1, pack: 1, handful: 1, tub: 1, sachet: 1, shot: 1, rasher: 1 };
+var SAY_U = { slice: 1, piece: 1, cup: 1, scoop: 1, tablespoon: 1, tbsp: 1, teaspoon: 1, tsp: 1, serve: 1, serving: 1, bowl: 1, glass: 1, can: 1, tin: 1, bottle: 1, bar: 1, packet: 1, pack: 1, handful: 1, tub: 1, sachet: 1, shot: 1, rasher: 1,
+  portion: 1, fillet: 1, mug: 1, jug: 1, pint: 1, schooner: 1, middy: 1, stubby: 1, stubbie: 1, plate: 1, punnet: 1, carton: 1, pouch: 1, tube: 1, jar: 1, box: 1, bag: 1, bunch: 1, block: 1, square: 1, row: 1, clove: 1, knob: 1,
+  dollop: 1, splash: 1, dash: 1, drizzle: 1, pinch: 1, sprinkle: 1, spoonful: 1, mouthful: 1, bit: 1 };
 /* the same count under its other name: a spoon is written tbsp on a food */
-var SAY_US = { tablespoon: 'tablespoon|tbsp', tbsp: 'tablespoon|tbsp', teaspoon: 'teaspoon|tsp', tsp: 'teaspoon|tsp', can: 'can|tin', tin: 'can|tin', serve: 'serve|serving', serving: 'serve|serving', pack: 'pack|packet', packet: 'pack|packet' };
+var SAY_US = { tablespoon: 'tablespoon|tbsp', tbsp: 'tablespoon|tbsp', teaspoon: 'teaspoon|tsp', tsp: 'teaspoon|tsp', can: 'can|tin', tin: 'can|tin', serve: 'serve|serving', serving: 'serve|serving', pack: 'pack|packet', packet: 'pack|packet', stubby: 'stubby|stubbie', stubbie: 'stubby|stubbie', square: 'square|row', spoonful: 'spoonful|spoon' };
+/* HOW BIG, SAID: "a large flat white", "one medium potato", "a small tin of tuna". The word picks the
+   food's own serving of that size where it has one, and is left out of the search where the
+   name with it in finds nothing */
+var SAY_SZ = /^(small|medium|large|big|little|regular)$/;
+/* how it was cooked or cut, said after the amount: part of the food before it, never a food of its own */
+var SAY_DESC = /^(cooked|raw|grilled|boiled|fried|steamed|baked|roasted|roast|poached|scrambled|mashed|drained|dry|uncooked|skinless|boneless|lean|diced|sliced|chopped|shredded|grated|toasted|frozen|fresh|tinned|canned|smoked|each|total|altogether|too)$/;
+/* A NAME WITH A NUMBER OR AN "AND" OF ITS OWN is kept whole: the 7 is not seven of them and the
+   and is not a second food */
+var SAY_KEEP = /\b(?:7 up|seven up|fourn twenty|four n twenty|four and twenty|up and go|up n go|hundreds and thousands)\b/g, SAY_KEEPAS = { 'seven up': '7 up', 'fourn twenty': 'four n twenty', 'four and twenty': 'four n twenty', 'up n go': 'up and go' };
+/* TAKING IT BACK MID-SENTENCE: "chicken 200 grams, no wait, 250", "rice sorry quinoa". What follows
+   one of these is the amount, or the food, of the thing said just before it */
+var SAY_ISFIX = /^(?:no wait|no sorry|wait no|oh wait|sorry i meant?|i meant?|actually make (?:that|it)|make (?:that|it)|scratch that|actually|sorry|no)$/;
+var SAY_SPLIT = /\s*(,|\bno wait\b|\bno sorry\b|\bwait no\b|\boh wait\b|\bsorry i meant?\b|\bi meant?\b|\bactually make (?:that|it)\b|\bmake (?:that|it)\b|\bscratch that\b|\bactually\b|\bsorry\b|\bno(?= \d)|\band then\b|\bthen\b|\band also\b|\balso\b|\band\b|\bplus\b|\bwith\b|\bon top of that\b|\bon top of\b|\bon top\b|\bon\b)\s*/;
 /* WHAT PEOPLE CALL IT, for when the word said finds nothing: tried second,
    so a food of your own called Yogurt or Toast is still found first */
 var SAY_AKA = [[/\byogurts?\b/g, 'yoghurt'], [/\btoast\b/g, 'bread'], [/\bprotein shakes?\b/g, 'whey protein'], [/\b(?:weet ?bix|wheat ?bix|weetabix)\b/g, 'wheat biscuits'], [/\bvegemite\b/g, 'yeast extract'],
-  [/\bspuds?\b/g, 'potato'], [/\bchook\b/g, 'chicken'], [/\b(?:jasmine|basmati|steamed|boiled) rice\b/g, 'white rice'], [/\b(?:lattes?|cappuccinos?)\b/g, 'flat white'], [/\bkumara\b/g, 'sweet potato'], [/\boatmeal\b/g, 'oats'], [/\bsnags?\b/g, 'sausage']];
+  [/\bspuds?\b/g, 'potato'], [/\bchook\b/g, 'chicken'], [/\b(?:jasmine|basmati|steamed|boiled) rice\b/g, 'white rice'], [/\b(?:lattes?|cappuccinos?)\b/g, 'flat white'], [/\bkumara\b/g, 'sweet potato'], [/\boatmeal\b/g, 'oats'], [/\bsnags?\b/g, 'sausage'], [/\b(?:long black|short black|espresso|americano)s?\b/g, 'black coffee'], [/\bporridge\b/g, 'oats'], [/\b(?:hommus|hummous|houmous)\b/g, 'hummus'],
+  [/\bpb\b/g, 'peanut butter'], [/\boj\b/g, 'orange juice'], [/\broo\b/g, 'kangaroo'], [/\b(?:hard |soft )?(?:boiled|poached) eggs?\b/g, 'egg'], [/\beggs? (?:hard |soft )?(?:boiled|poached)\b/g, 'egg']];
 /* THE WORDS IN THE BOX ARE THE WORDS THAT ARE USED. The phone's reader
    sends what it has so far, over and over, and two things it does lost
    them: its last answer, after the microphone is stopped, can come back
@@ -3257,16 +3273,21 @@ function fuSayNums(t) {
     }
     if (got) { out.push(String(tot + cur)); i = j; } else { out.push(w[i]); i++; }
   }
+  /* "three quarters of a cup", "two thirds", "a third of a cup", "half a dozen", "point five" */
   return out.join(' ')
+    .replace(/\b(\d+) point (\d+)\b/g, '$1.$2').replace(/\bpoint (\d+)\b/g, '0.$1')
     .replace(/\b(\d+(?:\.\d+)?) and a half\b/g, function (m, n) { return String(+n + 0.5); })
     .replace(/\b(\d+(?:\.\d+)?) and a quarter\b/g, function (m, n) { return String(+n + 0.25); })
+    .replace(/\b(\d+) quarters? (?:of )?(?:a |an )?/g, function (m, n) { return String(+n / 4) + ' '; })
+    .replace(/\b(\d+) thirds? (?:of )?(?:a |an )?/g, function (m, n) { return String(Math.round(+n / 3 * 100) / 100) + ' '; }).replace(/\ba third (?:of )?(?:a |an )?/g, '0.33 ')
     .replace(/\b(?:a )?half (?:a |an |of )?/g, '0.5 ').replace(/\b(?:a )?quarter (?:of )?(?:a |an )?/g, '0.25 ')
+    .replace(/\b(\d+(?:\.\d+)?) dozen\b/g, function (m, n) { return String(+n * 12); }).replace(/\ba dozen\b/g, '12')
     .replace(/\ba couple (?:of )?/g, '2 ').replace(/\ba few /g, '3 ');
 }
 /* WORDS SAID TO THE APP AND NOT ABOUT THE FOOD. "Chicken 200 grams log
    that" and "chicken 200 grams in" are how it is said out loud, and left in
    they made a food called "chicken that" which matched nothing */
-var SAY_NOT = /^(i|id|im|ive|had|ate|eat|eaten|eating|have|having|got|was|is|just|log|logged|logging|add|added|adding|put|enter|record|track|down|in|into|to|for|me|that|thats|this|it|its|those|them|please|thanks|thank|you|can|could|hey|okay|ok|so|like|now|done|um|uh|of|some|about|around|roughly|approximately|a|an|the|my|worth|and)$/;
+var SAY_NOT = /^(i|id|im|ive|had|ate|eat|eaten|eating|have|having|got|was|is|just|log|logged|logging|add|added|adding|put|enter|record|track|down|in|into|to|for|me|that|thats|this|it|its|those|them|please|thanks|thank|you|can|could|hey|okay|ok|so|like|now|done|um|uh|of|some|about|around|roughly|approximately|a|an|the|my|worth|and|too)$/;
 /* A FOOD SAID WHOLE, for the Enter macros page: "Smiths original chips, 148 calories, 2
    protein, 14 carbs, 9 fat, 27 grams". Asked for as the quick way to add one no database
    has. The figures are found by the word beside them, either side ("2 protein", "protein
@@ -3378,13 +3399,22 @@ function fuSayParse(text) {
   var t = String(text || '').toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/\u00bd/g, ' 0.5 ').replace(/\u00bc/g, ' 0.25 ').replace(/\b1\/2\b/g, '0.5').replace(/\b1\/4\b/g, '0.25')
     .replace(/&/g, ' and ').replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2').replace(/-/g, ' ')
     .replace(/\.(?!\d)/g, ' , ').replace(/[;:!?\n]/g, ' , ').replace(/,/g, ' , ').replace(/(\d)([a-z])/g, '$1 $2').replace(/[^a-z0-9., %]/g, ' ').replace(/\s+/g, ' ').trim();
-  t = fuSayNums(t)
-    .replace(/\bfor (?:my )?(?:breakfast|brekkie|brekky|lunch|dinner|tea|supper|a snack|snacks?)\b/g, ' ').replace(/\b(?:to|at|in|into|on|as|with) (?:my |the |a )?(?:breakfast|brekkie|brekky|lunch|dinner|supper|snacks?)\b/g, ' ').replace(/^(?:breakfast|brekkie|brekky|lunch|dinner|supper|snacks?) (?=\S)/, '').replace(/\b(?:this morning|this arvo|this afternoon|tonight|today|yesterday|just now)\b/g, ' ');
-  var parts = t.split(/\s*(,|\band then\b|\bthen\b|\band also\b|\balso\b|\band\b|\bplus\b|\bwith\b)\s*/), segs = [];
-  for (var i = 0; i < parts.length; i += 2) segs.push({ s: parts[i], by: i ? parts[i - 1] : '' });
-  var out = [];
-  segs.forEach(function (sg) {
-    var w = sg.s.split(' ').filter(Boolean), g = null, n = null, u = null, cut = {};
+  /* a name kept whole is put aside as one word while the sentence is taken apart, and put back in the food's name */
+  var keep = [];
+  t = t.replace(SAY_KEEP, function (m) { keep.push(SAY_KEEPAS[m] || m); return 'zzk' + String.fromCharCode(96 + keep.length); });
+  function back(s) { return s.replace(/zzk([a-z])/g, function (m, c) { return keep[c.charCodeAt(0) - 97] || ''; }); }
+  /* "Coke Zero", "zero sugar": a nought said in a name is the word. It is the figure only beside what it counts */
+  t = t.replace(/\bzero\b(?! (?:point|g|gm|gms|grams?|grammes?|kg|kilos?|ml|mls|mils?|l|litres?|liters?|oz|ounces?|cal|cals|calories?|kcal|kcals|kj|kilojoules?|protein|carbs?|carbohydrates?|fat)\b)/g, 'zznought');
+  t = fuSayNums(t).replace(/\bzznought\b/g, 'zero')
+    .replace(/\bfor (?:my )?(?:breakfast|brekkie|brekky|lunch|dinner|tea|supper|a snack|snacks?)\b/g, ' ').replace(/\b(?:to|at|in|into|on|as|with) (?:my |the |a )?(?:breakfast|brekkie|brekky|lunch|dinner|supper|snacks?)\b/g, ' ').replace(/^(?:breakfast|brekkie|brekky|lunch|dinner|supper|snacks?) (?=\S)/, '').replace(/\b(?:this morning|this arvo|this afternoon|tonight|today|yesterday|just now)\b/g, ' ')
+    .replace(/\bon the side\b/g, ' ').replace(/\b(?:a|some) side of\b/g, ' ').replace(/\bas well\b/g, ' ');
+  var parts = t.split(SAY_SPLIT);
+  function isAmt(o) { return o.g != null || o.n != null; }
+  /* an amount onto a food: a weight wins over a count, "2 chicken thighs 300 grams" is 300 g */
+  function take(o, c) { if (c.g != null) { o.g = c.g; o.n = null; o.u = null; o.uw = ''; } else if (o.g == null) { o.n = c.n; o.u = c.u || null; o.uw = c.uw || ''; if (c.sz) o.sz = c.sz; } }
+  /* one stretch between two joining words, to the foods in it */
+  function one(sgs, by) {
+    var w = sgs.split(' ').filter(Boolean);
     /* A CALORIE FIGURE SAID IS A QUICK ADD, on request: "5000 cals", "add 300 calories",
        "2000 kilojoules". It is the Quick add tile's own entry, calories and nothing else,
        so whatever else is in that breath is not looked up as a food */
@@ -3395,32 +3425,90 @@ function fuSayParse(text) {
          protein" was logged as 800 calories with the pizza and the protein thrown away. Said
          with a name it is that food, new, with exactly the figures said; with no name it is
          the quick add it always was */
-      var nf = fuSayFood(sg.s);
-      if (nf.n && nf.e > 0 && !/^(quick( add)?|calories?|cals?|energy|about|around|roughly|another|extra|just|only|more|some)$/i.test(nf.n)) { out.push({ w: nf.n.toLowerCase(), g: null, n: null, u: null, nf: nf, by: sg.by }); return; }
-      if (qk >= 1 && qk <= 30000) out.push({ w: 'quick add', g: null, n: null, u: null, qk: Math.round(qk), by: sg.by });
-      return;
+      var nf = fuSayFood(back(sgs));
+      if (nf.n && nf.e > 0 && !/^(quick( add)?|calories?|cals?|energy|about|around|roughly|another|extra|just|only|more|some)$/i.test(nf.n)) return [{ w: nf.n.toLowerCase(), g: null, n: null, u: null, nf: nf, by: by, a: /^(?:(?:i|ive|had|ate|have|just|add|log) )*(?:a|an|some|another|\d+(?:\.\d+)? (?!cal|kcal|kj|kilo))\b/.test(sgs) }];
+      if (qk >= 1 && qk <= 30000) return [{ w: 'quick add', g: null, n: null, u: null, qk: Math.round(qk), by: by }];
+      return [];
     }
-    /* a weight wins over a bare number: "2 chicken thighs 300 grams" is 300 g */
-    w.forEach(function (x, i2) { if (g == null && /^\d+(\.\d+)?$/.test(x) && w[i2 + 1] && fuSayHas(SAY_W, w[i2 + 1])) { g = +x * SAY_W[w[i2 + 1]]; cut[i2] = cut[i2 + 1] = 1; } });
-    if (g == null) w.some(function (x, i2) {
-      if (!/^\d+(\.\d+)?$/.test(x) || /^%/.test(w[i2 + 1] || '')) return false;
-      n = +x; cut[i2] = 1;
-      var nx = w[i2 + 1] ? fuSayOne(w[i2 + 1]) : '';
-      if (nx && fuSayHas(SAY_U, nx)) { u = nx; cut[i2 + 1] = 1; }
-      return true;
-    });
-    /* "a cup of rice", "a slice of toast": one of them, with no number said */
-    if (g == null && n == null) w.some(function (x, i2) { var one = fuSayOne(x); if (fuSayHas(SAY_U, one) && w[i2 + 1] === 'of') { n = 1; u = one; cut[i2] = 1; return true; } return false; });
-    var name = w.filter(function (x, i2) { return !cut[i2] && !SAY_NOT.test(x); }).join(' ');
-    if (!name) {
+    /* the stretch as it runs: a name, an amount, a name, an amount. A number with a weight's word is
+       a weight; a bare number is a count, with the count's word where one follows ("2 slices", "2
+       big tablespoons"); and "a cup of", with no number, is one of them */
+    var ch = [], i = 0, c, j;
+    while (i < w.length) {
+      var x = w[i], pv = ch[ch.length - 1];
+      if (/^\d+(\.\d+)?$/.test(x) && !/^%/.test(w[i + 1] || '')) {
+        if (w[i + 1] && fuSayHas(SAY_W, w[i + 1])) { ch.push({ g: +x * SAY_W[w[i + 1]] }); i += 2; continue; }
+        c = { n: +x }; j = i + 1;
+        if (w[j] && SAY_SZ.test(w[j]) && w[j + 1] && fuSayHas(SAY_U, fuSayOne(w[j + 1]))) { c.sz = w[j]; j++; }
+        if (w[j] && fuSayHas(SAY_U, fuSayOne(w[j]))) { c.u = fuSayOne(w[j]); c.uw = w[j]; j++; }
+        ch.push(c); i = j; continue;
+      }
+      if (fuSayHas(SAY_U, fuSayOne(x)) && w[i + 1] === 'of') {
+        c = { n: 1, u: fuSayOne(x), uw: x };
+        if (pv && pv.w && SAY_SZ.test(pv.w[pv.w.length - 1])) { c.sz = pv.w.pop(); if (!pv.w.length) ch.pop(); }
+        ch.push(c); i++; continue;
+      }
+      if (!SAY_NOT.test(x)) { if (pv && pv.w) pv.w.push(x); else ch.push({ w: [x], a: w[i - 1] === 'a' || w[i - 1] === 'an' }); }
+      i++;
+    }
+    var items = [], cur = null;
+    if (ch.filter(function (o) { return !o.w; }).length < 2) {
+      /* one amount, or none: every word is the one food's, wherever the amount was said */
+      cur = { w: [], g: null, n: null, u: null };
+      ch.forEach(function (o) { if (o.w) { if (!cur.w.length) cur.a = o.a; cur.w = cur.w.concat(o.w); } else take(cur, o); });
+      items.push(cur);
+    } else {
+      /* SEVERAL AMOUNTS IN ONE BREATH ARE SEVERAL FOODS, said with no "and": "200g chicken 150g rice",
+         "chicken 200 rice 150", "3 eggs 2 toast 1 banana". A name takes the amount beside it, and a
+         food is closed when the next name or the next amount starts another */
+      ch.forEach(function (o) {
+        if (o.w) {
+          if (cur && cur.w.length && (!isAmt(cur) || o.w.every(function (y) { return SAY_DESC.test(y); }))) cur.w = cur.w.concat(o.w);
+          else if (cur && !cur.w.length) { cur.w = o.w.slice(); cur.a = o.a; }
+          else { if (cur) items.push(cur); cur = { w: o.w.slice(), g: null, n: null, u: null, a: o.a }; }
+        } else if (!cur) { cur = { w: [], g: null, n: null, u: null }; take(cur, o); }
+        else if (!isAmt(cur) || !cur.w.length) take(cur, o);
+        else { items.push(cur); cur = { w: [], g: null, n: null, u: null }; take(cur, o); }
+      });
+      if (cur) items.push(cur);
+      /* an amount with no name after it is the food before's */
+      for (var k = items.length - 1; k > 0; k--) if (!items[k].w.length) { take(items[k - 1], items[k]); items.splice(k, 1); }
+    }
+    return items.map(function (o, n2) {
+      var nm = back(o.w.join(' ')).trim();
+      if (o.g === 0 || o.n === 0) { o.g = null; o.n = null; o.u = null; o.uw = ''; }
+      if (!nm) return isAmt(o) ? { only: true, g: o.g, n: o.n, u: o.u, uw: o.uw, sz: o.sz, by: by } : null;
+      var r = { w: nm, g: o.g, n: o.n, u: o.u, by: n2 ? '' : by }, sz = o.sz || o.w.filter(function (y) { return SAY_SZ.test(y); })[0];
+      if (sz) r.sz = sz;
+      if (o.a) r.a = true;
+      return r;
+    }).filter(Boolean);
+  }
+  var out = [], fix = false, hard = false;
+  for (var p = 0; p < parts.length; p += 2) {
+    var by = p ? parts[p - 1] : '';
+    if (by) { if (SAY_ISFIX.test(by)) fix = true; else if (by !== ',') hard = true; }
+    var got = one(parts[p], by);
+    if (!got.length) continue;
+    var last = out[out.length - 1], f = got[0];
+    /* TAKEN BACK: what follows "no wait" or "actually" replaces the amount of the food before it, or
+       the food itself, which keeps the amount where no new one was said */
+    if (fix && !hard && last) {
+      got.shift();
+      if (f.only) { if (last.qk == null && !last.nf) { last.g = f.g; last.n = f.n; last.u = f.u; last.sz = f.sz; } }
+      else {
+        if (f.qk == null && !f.nf && !isAmt(f) && last.qk == null && !last.nf) { f.g = last.g; f.n = last.n; f.u = last.u; if (!f.sz && last.sz && isAmt(last)) f.sz = last.sz; }
+        f.by = last.by; out[out.length - 1] = f;
+      }
+    }
+    got.forEach(function (it) {
+      if (!it.only) { out.push(it); return; }
       /* "chicken, 200 grams": an amount on its own belongs to the food before it */
-      var last = out[out.length - 1];
-      if (last && last.g == null && last.n == null && (g != null || n != null)) { last.g = g; last.n = n; last.u = u; }
-      return;
-    }
-    if (g === 0 || n === 0) { g = null; n = null; u = null; }
-    out.push({ w: name, g: g, n: n, u: u, by: sg.by });
-  });
+      var l2 = out[out.length - 1];
+      if (l2 && l2.qk == null && !l2.nf && !isAmt(l2)) { l2.g = it.g; l2.n = it.n; l2.u = it.u; if (it.sz) l2.sz = it.sz; }
+    });
+    fix = false; hard = false;
+  }
   return out.slice(0, 12);
 }
 /* every word said starts a word of the food's name: "egg" is Eggs and
@@ -3435,6 +3523,8 @@ function fuSayHit(q) {
 function fuSayFind(q) {
   var out = fuSayFind1(q), q2 = q;
   if (!out.length) { SAY_AKA.forEach(function (a) { q2 = q2.replace(a[0], a[1]); }); if (q2 !== q) out = fuSayFind1(q2); }
+  /* "a large flat white": where the name with its size in finds nothing, it is the food and the size is how much */
+  if (!out.length) { var q3 = q.split(' ').filter(function (x) { return !SAY_SZ.test(x); }).join(' '); if (q3 && q3 !== q) out = fuSayFind(q3); }
   return out;
 }
 function fuSayFind1(q) {
@@ -3454,33 +3544,75 @@ function fuSayFind1(q) {
    the word names one ("2 slices"), else the piece it comes in; and with
    nothing said, or nothing this food can count by, what you had last time */
 function fuSayEnt(fd, it) {
-  var a = fuLastAmt(fd);
+  var a = fuLastAmt(fd), had = !!(lastIdx && ((fd.id && lastIdx['i' + fd.id]) || (fd.bc && lastIdx['b' + fd.bc])));
+  var sz = it.sz === 'big' ? 'large' : it.sz === 'little' ? 'small' : it.sz || '', n = it.n;
   /* "rice 150": a bare number that big is a weight, as the one before it was */
   if (it.g == null && it.n != null && !it.u && it.n >= 20 && fd.per.g) it = { g: it.n * (S.un.g === 'oz' ? OZ : 1), n: null, u: null };
   if (it.g != null && fd.per.g) { var us = fuUnitSv(fd), q = it.g / (us.m * fd.per.g); return { sn: us.n, sm: us.m, q: q >= 10 ? Math.round(q) : Math.max(0.1, r1(q)) }; }
-  if (it.n != null) {
-    var sv = fd.sv, i = -1, j;
-    if (it.u) { var re = new RegExp('\\b(?:' + (SAY_US[it.u] || it.u) + ')'); for (j = 0; j < sv.length && i < 0; j++) if (re.test(String(sv[j].n).toLowerCase())) i = j; }
-    else for (j = 0; j < sv.length && i < 0; j++) if (!sv[j].u && !/^(100|1) ?(g|ml|oz|fl oz)$/.test(sv[j].n)) i = j;
-    if (i >= 0) return { sn: sv[i].n, sm: sv[i].m, q: it.n };
-    if (!it.u) return { sn: a.sn, sm: a.sm, q: Math.max(0.1, r1(a.q * it.n)) };
+  /* ONE OF THEM, WHERE NO AMOUNT WAS SAID: "a large flat white" is the food's large. And a food
+     you have never had, whose only other amount is a bare 100 g, is one of what it comes in:
+     "toast with butter" was 100 g of butter, ticked, and "an apple" two thirds of one */
+  var asIs = false;
+  if (it.g == null && n == null && (sz || (!had && a.q === 1 && /^100 ?(g|ml)$/.test(a.sn)))) { n = 1; asIs = !it.a; }
+  if (n != null) {
+    var sv = fd.sv, i = -1, j, u = it.u, re = u ? new RegExp('\\b(?:' + (SAY_US[u] || u) + ')') : null;
+    /* a piece or a serve of a food that counts by neither is just that many of it */
+    if (u && /^(piece|serve|serving|portion)$/.test(u) && !sv.some(function (s) { return re.test(String(s.n).toLowerCase()); })) {
+      /* and that many serves are that many of what you have of it */
+      if (u !== 'piece') return { sn: a.sn, sm: a.sm, q: Math.max(0.1, r1(a.q * n)) };
+      u = null; re = null;
+    }
+    if (sz) for (j = 0; j < sv.length && i < 0; j++) if (new RegExp('\\b' + sz + '\\b').test(String(sv[j].n).toLowerCase()) && (!re || re.test(String(sv[j].n).toLowerCase()))) i = j;
+    if (i < 0 && u) { for (j = 0; j < sv.length && i < 0; j++) if (re.test(String(sv[j].n).toLowerCase())) i = j; }
+    else if (i < 0) for (j = 0; j < sv.length && i < 0; j++) if (!sv[j].u && !/^(100|1) ?(g|ml|oz|fl oz)$/.test(sv[j].n)) i = j;
+    /* a number said, or "an", counts the thing itself; with neither it is the serving as its label has it: "avocado" the half, "an avocado" one */
+    if (i >= 0) return { sn: sv[i].n, sm: sv[i].m, q: asIs ? 1 : Math.max(0.1, Math.round(n / fuSaySvN(sv[i]) * 100) / 100) };
+    if (!u) return { sn: a.sn, sm: a.sm, q: Math.max(0.1, r1(a.q * n)) };
   }
   return { sn: a.sn, sm: a.sm, q: a.q };
+}
+/* how many of the thing a serving's own label counts: "2 biscuits" is two, "1/2 cup" a half.
+   Three Weet-Bix said are one and a half of "2 biscuits", and half an avocado is one "1/2 avocado" */
+function fuSaySvN(s) {
+  var n = String(s.n).toLowerCase(), m = n.match(/^(\d+)\/(\d+) (?=[a-z])/);
+  if (m && +m[1] && +m[2]) return +m[1] / +m[2];
+  m = n.match(/^(\d+(?:\.\d+)?) (?!(?:g|gm|gram|grams|ml|mls|oz|fl|kg|l|lb|lbs)\b)(?=[a-z])/);
+  return m && +m[1] > 0 ? +m[1] : 1;
 }
 /* the words to rows: each thing said, the food taken for it and how much.
    "Fish and chips" is one food when you have one called that; otherwise an
    "and" is two things */
 function fuSayItems(text) {
   var ps = fuSayParse(text), out = [];
+  function plain(p) { return p && !p.qk && !p.nf && p.g == null && p.n == null; }
+  function row(p, said, cands) { return { said: said, g: p.g, n: p.n, u: p.u, sz: p.sz, a: p.a, cands: cands }; }
   for (var i = 0; i < ps.length; i++) {
     var p = ps[i], nx = ps[i + 1];
     if (p.qk) { out.push({ said: 'quick add', quick: p.qk, cands: [] }); continue; }
-    if (p.nf) { var nfd = fuSayNewFood(p.nf.n, p.nf.br, p.nf.w, p.nf.eu === 'kJ' ? p.nf.e / KJ : p.nf.e, p.nf.p, p.nf.c, p.nf.f); if (nfd) { out.push({ said: p.w, cands: [], newFd: nfd }); continue; } }
-    if (nx && !nx.qk && nx.by === 'and' && p.g == null && p.n == null) {
-      var both = p.w + ' and ' + nx.w, re = new RegExp('(^|[^a-z0-9])' + (p.w + ' (and|&|n) ' + nx.w).replace(/[^a-z0-9 ()|&]/g, '')), one = fuSayFind(both).filter(function (fd) { return re.test(fd.n.toLowerCase()); });
-      if (one.length) { out.push({ said: both, g: nx.g, n: nx.n, u: nx.u, cands: one }); i++; continue; }
+    /* ONE DISH SAID WITH ITS CALORIES: "mac and cheese 500 calories", "fish and chips 900 calories".
+       The names joined by "and" with no amount and no "a" between them are the one food the figure
+       was said for; "a banana and a pie 450 calories" is a banana, and a pie of 450 */
+    if (plain(p)) {
+      var k = i + 1; while (plain(ps[k]) && ps[k].by === 'and' && !ps[k].a) k++;
+      if (k > i && ps[k] && ps[k].nf && ps[k].by === 'and' && !ps[k].a) {
+        var f2 = ps[k].nf, nm2 = ps.slice(i, k).map(function (x) { return x.w; }).concat(f2.n.toLowerCase()).join(' and ');
+        var jfd = fuSayNewFood(fuSayCap(nm2), f2.br, f2.w, f2.eu === 'kJ' ? f2.e / KJ : f2.e, f2.p, f2.c, f2.f);
+        if (jfd) { out.push({ said: nm2, cands: [], newFd: jfd }); i = k; continue; }
+      }
     }
-    out.push({ said: p.w, g: p.g, n: p.n, u: p.u, cands: fuSayFind(p.w) });
+    if (p.nf) { var nfd = fuSayNewFood(p.nf.n, p.nf.br, p.nf.w, p.nf.eu === 'kJ' ? p.nf.e / KJ : p.nf.e, p.nf.p, p.nf.c, p.nf.f); if (nfd) { out.push({ said: p.w, cands: [], newFd: nfd }); continue; } }
+    if (nx && !nx.qk && !nx.nf && nx.by === 'and' && p.g == null && p.n == null) {
+      var both = p.w + ' and ' + nx.w, re = new RegExp('(^|[^a-z0-9])' + (p.w + ' (and|&|n) ' + nx.w).replace(/[^a-z0-9 ()|&]/g, '')), one = fuSayFind(both).filter(function (fd) { return re.test(fd.n.toLowerCase()); });
+      if (one.length) { out.push(row(nx, both, one)); i++; continue; }
+    }
+    /* "EGGS ON TOAST" IS EGGS, AND TOAST: an "on" is two things, as an "and" is, unless you have a
+       food called that, or neither half is a food this phone knows ("corn on the cob"), where it
+       stays the one thing to look up */
+    if (nx && !nx.qk && !nx.nf && /^on\b/.test(nx.by || '') && !p.qk && !p.nf) {
+      var whole = p.w + ' on ' + nx.w, own = fuSayFind(whole).filter(function (fd) { return /(^|[^a-z0-9])on([^a-z0-9]|$)/.test(fd.n.toLowerCase()); });
+      if (own.length || (!fuSayFind(p.w).length && !fuSayFind(nx.w).length)) { out.push(row(p.g != null || p.n != null ? p : nx, whole, own)); i++; continue; }
+    }
+    out.push(row(p, p.w, fuSayFind(p.w)));
   }
   out.forEach(function (it) {
     /* the Quick add tile's own food: calories and nothing else, with no name of its own */
@@ -3575,11 +3707,21 @@ var SAY_RM = /^(?:(?:please|can you|could you|hey|ok|okay|um|uh|just|now|and|the
 function fuSayRm(text) {
   var t = String(text || '').toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9., ]/g, ' ').replace(/\s+/g, ' ').trim(), m = t.match(SAY_RM);
   if (!m) return null;
-  var rest = t.slice(m[0].length), meal = '';
+  var rest = fuSayNums(t.slice(m[0].length)), meal = '', all = false, lastN = 0;
+  function mealOf(w) { return /^b/.test(w) ? 'b' : /^l/.test(w) ? 'l' : /^(d|t|su)/.test(w) ? 'd' : 's'; }
   /* "from lunch": the meal named is the one looked in first */
-  rest = rest.replace(/\b(?:from|off|out of|in|at) (?:my |the |todays )?(breakfast|brekkie|lunch|dinner|tea|snacks?)\b/g, function (x, w) { meal = /^b/.test(w) ? 'b' : /^l/.test(w) ? 'l' : /^(d|t)/.test(w) ? 'd' : 's'; return ' '; });
+  rest = rest.replace(/\b(?:from|off|out of|in|at) (?:my |the |todays )?(breakfast|brekkie|brekky|lunch|dinner|tea|supper|snacks?)\b/g, function (x, w) { meal = mealOf(w); return ' '; }).replace(/\s+/g, ' ').replace(/[., ]+$/, '').trim();
+  /* "clear lunch", "remove my dinner": a meal named by itself is all of it */
+  rest = rest.replace(/^(?:(?:all|everything)(?: of)? )?(?:my |the |todays )?(breakfast|brekkie|brekky|lunch|dinner|supper|snacks?)$/, function (x, w) { meal = mealOf(w); all = true; return ''; });
+  /* "the last two": that many, newest first */
+  rest = rest.replace(/\b(?:the |my )?(?:last|previous|latest) (\d+)(?: (?:ones?|things?|foods?|entries|items|logs?))?\b/, function (x, n) { lastN = Math.max(1, Math.min(12, Math.round(+n))); return ' '; });
   rest = rest.replace(/\b(?:the |my )?(?:last|previous|latest) (?:one|thing|food|entry|item|log)\b/g, ' ').replace(/\b(?:one|thing|entry|item|again)\b/g, ' ').replace(/\s+/g, ' ').trim();
-  return { said: fuSayParse(rest), meal: meal };
+  /* "remove all the chicken", "both the eggs": the food, not all of everything */
+  rest = rest.replace(/\b(?:all|both|every)(?: of)? (?=(?:the|my|those|these) (?!food|foods|entries|lot|log|day|whole)\S)/g, ' ').replace(/\s+/g, ' ').trim();
+  /* "remove everything", "clear today": the whole day, or the whole of the meal named */
+  var ws = rest.split(/[ .,]+/).filter(Boolean);
+  if (ws.length && ws.some(function (x) { return /^(all|everything|lot|day|today|log|diary)$/.test(x); }) && ws.every(function (x) { return /^(all|everything|lot|the|whole|of|it|that|them|those|from|for|in|my|day|today|todays|log|diary|food|foods|entries|please|thanks)$/.test(x); })) { all = true; rest = ''; }
+  return { said: all || lastN ? [] : fuSayParse(rest), meal: meal, all: all, lastN: lastN };
 }
 /* ON ENTER MACROS THE SAME WORDS EMPTY A BOX, on request: "remove calories" takes the energy
    out and nothing else, "remove protein and fat" those two, and "remove all", or nothing
@@ -3602,6 +3744,16 @@ function fuSayRmItems(text, meal, k, names) {
   if (rm.meal) meal = rm.meal;
   var es = fuDayOf(k).e.slice().sort(function (a, b) { return (a.m === meal ? 0 : 1) - (b.m === meal ? 0 : 1) || (b.t || 0) - (a.t || 0); }), taken = {}, out = [];
   function free(f) { for (var i = 0; i < es.length; i++) if (!taken[es[i].id] && f(es[i])) { taken[es[i].id] = 1; return es[i]; } return null; }
+  /* "remove everything", "clear lunch": every entry of the day, or of the meal named, each its own row to keep */
+  if (rm.all) {
+    var every = es.filter(function (e) { return !rm.meal || e.m === rm.meal; });
+    return every.length ? every.map(function (e) { return { said: 'everything', x: e, on: true }; }) : [{ said: rm.meal ? fuMealName(rm.meal).toLowerCase() : 'everything', x: null, on: false }];
+  }
+  /* "remove the last two": the newest that many, of the meal named where one was */
+  if (rm.lastN) {
+    var newest = fuDayOf(k).e.filter(function (e) { return !rm.meal || e.m === rm.meal; }).sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, rm.lastN);
+    return newest.length ? newest.map(function (e) { return { said: 'the last ' + rm.lastN, x: e, on: true }; }) : [{ said: 'the last ' + rm.lastN, x: null, on: false }];
+  }
   if (!rm.said.length) {
     /* "undo that": the last thing logged that day, whichever meal it went to */
     var last = fuDayOf(k).e.slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); })[0];

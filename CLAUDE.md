@@ -297,6 +297,31 @@ Single-file apps that share a design system:
   `qk`, thousands said as words included, and `fuSayItems` makes the Quick
   add tile's own entry of it: calories and nothing else, shown on the list
   first, its row its own tick, and nothing kept as a food.
+  HOW IT IS SAID IN ONE BREATH, found by a night of sentences run through the
+  page, each fault seen before it was fixed. Dictation hands over no commas, so
+  SEVERAL AMOUNTS ARE SEVERAL FOODS ("200g chicken 150g rice", "3 eggs 2 toast
+  1 banana"): a name takes the amount beside it, a weight after a count is that
+  food's weight, and one amount is still one food ("rice 150 grams cooked").
+  A THING TAKEN BACK IS TAKEN BACK (`SAY_ISFIX`: "no wait", "actually", "make
+  that", "sorry"): what follows replaces the amount or the food before it,
+  unless an "and" came between. Three quarters, a third, a dozen and "point
+  five" are numbers. A nought, a number or an "and" inside a name stays in it
+  (Coke Zero, 7 Up, Up and Go: `SAY_KEEP`). "ON" IS TWO THINGS AS "AND" IS:
+  eggs on toast are eggs, and toast; a thing neither half of which the phone
+  knows ("corn on the cob") stays one row to look up. ONE DISH SAID WITH ITS
+  CALORIES IS ONE NEW FOOD ("mac and cheese 500 calories"); "a" before the
+  second makes it two.
+  A SERVING THAT COUNTS TWO OF A THING IS COUNTED BY WHAT WAS SAID
+  (`fuSaySvN`): two Weet-Bix were 66 g, since "2 biscuits" was taken as one
+  each, and half an avocado a quarter. A SIZE SAID PICKS THE FOOD'S OWN SERVING
+  (`SAY_SZ`: a large flat white, the small tin) and is left out of the search
+  where the name with it in finds nothing. A FOOD NEVER HAD, WITH NO AMOUNT
+  SAID, IS ONE OF WHAT IT COMES IN, in the voice list only: "toast with butter"
+  was 100 g of butter, ticked. Where its only other amount is a bare 100 g it
+  is its first countable serving (a teaspoon, a slice, "an avocado" a whole
+  one); had before, it is still what you had.
+  "Remove everything" lists the day, "clear dinner" that meal and "the last
+  two" the newest two, every row ticked to be kept or not, nothing off unseen.
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   The four tabs run end to end, on report: they start with the search box and
   end with the tiles, the room between shared evenly (`.fu-atabs`).
