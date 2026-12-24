@@ -104,6 +104,15 @@ Single-file apps that share a design system:
   week as seven bars in their colour. The thirty days and the weeks you have both
   kept are on their page. `frWk7` finds where a friend's thirty days end from
   their last workout, because they end on the day their phone sent them.
+  A HOLD, AN ASSISTED LIFT AND A BADGE'S UNIT, on report. Reps stop at 50 and a
+  hold's seconds at 600 (`lfRepMax`, by id or by name, since a stored set says
+  nothing else); past 50 they add nothing to reps or volume. On an assisted lift
+  (`lfAst`, by name) the figure is HELP, so less is better: `lfScore` and
+  `lfTopOf` rank it, the coach takes it away (`lfAimAst`), and it is never volume,
+  a record or a plaque. Anything new that reads a set's weight has to ask. Badge
+  goals are kilos for everybody, with the pounds said beside them (`BD_KG`); a lift
+  badge has a round number in each unit, so a set is held to the one it was loaded
+  in (`lfLiftOn`) and changing the unit changes nothing.
   How a workout felt (`LF_FT`): Standard is one button for neither strong nor weak,
   neither easy nor hard, on request; the coach plans from it as from nothing said.
   THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
@@ -471,6 +480,15 @@ Single-file apps that share a design system:
   RESTORE REFUSES WHAT IS NOT A BACKUP (`fuIsBackup`), on report: the only test
   was that the paste had a "log", so {"log":5} said Restored and the record was
   gone. The log has to be days by date; one with no days has to carry the lists.
+  A SECOND TAP IS DROPPED WHERE IT LANDS ON SOMETHING ELSE (`fuTapAt`), on report:
+  the plus tapped twice logged the food whose + rose under the finger, and Add on
+  the water sheet took a glass off. Within half a second, in the same place, on a
+  different control, a finger tap does nothing; the same + twice is still two
+  servings. And `fuSheet` asked for the same id within 600 ms builds one that never
+  goes on the page: handed the first one back, a second recipe editor took over its
+  way out and leaving stopped asking about changes.
+  A FAILED SCAN IS ASKED ONCE: the same code is skipped until it has been away from
+  the camera for a second and a half, or the message was never seen.
   SUPPLEMENTS ARE BUILT IN (`SUPS`), asked for off Supplement Mart's page and
   told "they need to be right". Their own site is not the source: its terms
   forbid copying it. The products come from Open Food Facts and EVERY FIGURE
