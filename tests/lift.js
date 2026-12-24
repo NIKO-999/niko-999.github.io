@@ -3035,9 +3035,10 @@ const freeze = (at) => `(() => {
     const l2 = await look();
     ok('an ordinary open stays in Bali with no welcome', l2.on && !l2.hi, JSON.stringify(l2));
     await page.click('.lf-bar [data-v="home"]'); await settle(page);
-    const fl = await page.evaluate(() => { const ps = document.querySelectorAll('.lf-pgr-ring svg'); return { svgs: ps.length, petals: ps[0].querySelectorAll('path').length, n: [...document.querySelectorAll('#lfHome .lf-vr')].map((r) => +r.style.getPropertyValue('--n')) }; });
+    const fl = await page.evaluate(() => { const ps = document.querySelectorAll('.lf-pgr-ring svg'); return { svgs: ps.length, petals: ps[0].querySelectorAll('path').length, n: [...document.querySelectorAll('#lfHome .lf-vr')].map((r) => +r.style.getPropertyValue('--n')), bar: [...document.querySelectorAll('#lfHome .lf-vr i')].map((i) => Math.round(i.getBoundingClientRect().height) + ':' + getComputedStyle(i, '::before').content + ':' + /repeat/.test(getComputedStyle(i).webkitMaskImage + getComputedStyle(i).webkitMaskRepeat + getComputedStyle(i).maskRepeat)) }; });
     ok('the week is a flower: a petal for each workout in the goal and a heart in each one done', fl.svgs === 1 && fl.petals === 5 + 3, JSON.stringify(fl));
-    ok('a target has as many leaves as it has sets', fl.n.length > 5 && fl.n.every((x) => x > 0), JSON.stringify(fl.n));
+    /* BAMBOO, on report: a leaf a set was thirteen leaves a muscle. One thin stalk cut into its sets, and no leaf drawn over it. */
+    ok('a target is one thin stalk cut into as many pieces as it has sets, with no row of leaves', fl.n.length > 5 && fl.n.every((x) => x > 0) && fl.bar.every((b) => /^7:(none|normal):true$/.test(b)), JSON.stringify([fl.n, fl.bar.slice(0, 3)]));
     const lum = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
     ok('the light page is paper', lum(l2.bg) > .85, l2.bg);
     await page.evaluate(() => localStorage.setItem('lift.mode.v1', 'dark')); await page.reload(); await page.waitForTimeout(600); await page.click('.lf-bar [data-v="home"]'); await settle(page);
