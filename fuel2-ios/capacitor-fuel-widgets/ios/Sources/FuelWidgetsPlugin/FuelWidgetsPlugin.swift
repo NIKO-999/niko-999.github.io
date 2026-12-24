@@ -25,6 +25,7 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "FuelWidgets"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "setSnapshot", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setIcon", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scanLabel", returnType: CAPPluginReturnPromise),
@@ -290,6 +291,20 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         if let waiting = hearCall {
             hearCall = nil
             waiting.resolve(["text": hearText])
+        }
+    }
+
+    /// The Home Screen icon, one of the eight Solva has (FU_ICO in the page).
+    /// An empty name is the one the app ships with. iOS shows its own note
+    /// each time it changes, so it is only asked when it would really change.
+    @objc func setIcon(_ call: CAPPluginCall) {
+        let asked = call.getString("name") ?? ""
+        let known = ["AppIcon-Gold", "AppIcon-Graphite", "AppIcon-Ember", "AppIcon-Green", "AppIcon-Teal", "AppIcon-Pink", "AppIcon-Solvas"]
+        let name: String? = known.contains(asked) ? asked : nil
+        DispatchQueue.main.async {
+            guard UIApplication.shared.supportsAlternateIcons else { call.resolve(["ok": false]); return }
+            if UIApplication.shared.alternateIconName == name { call.resolve(["ok": true]); return }
+            UIApplication.shared.setAlternateIconName(name) { err in call.resolve(["ok": err == nil]) }
         }
     }
 

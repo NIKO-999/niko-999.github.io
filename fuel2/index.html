@@ -919,6 +919,13 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-neu i { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); }
 .fu-neu [data-v="cream"] i { background: #e1d4c2; } .fu-neu [data-v="white"] i { background: #f5f5f7; } .fu-neu [data-v="grey"] i { background: #8e8e93; } .fu-neu [data-v="black"] i { background: #1c1c1e; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
 .fu-neu [aria-checked="true"] i { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
+/* the Home Screen icons: four across, two down, each drawn as the phone draws it */
+.fu-icoc { margin-top: 12px; padding: 14px 16px; }
+.fu-ico { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px; }
+.fu-ico button { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 4px 0; color: var(--dim); font-size: 12px; font-weight: 500; }
+.fu-ico img { display: block; width: 56px; height: 56px; border-radius: 13px; }
+.fu-ico [aria-checked="true"] { color: var(--ink); font-weight: 650; }
+.fu-ico [aria-checked="true"] img { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
 .fu-gsum { padding: 16px; }
 .fu-gk { text-align: center; } .fu-gk b { font-size: 22px; font-weight: 700; } .fu-gk span { color: var(--dim); }
 .fu-gbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 12px 0; background: var(--mark-off); }
@@ -7307,7 +7314,46 @@ function fuYouLook(root) {
   });
   hue.addEventListener('change', function () { fuRender(); fuWidgetSoon(); });
   root.appendChild(cc);
+  /* THE HOME SCREEN ICON, SOLVA'S OWN EIGHT with Fuel's flame on them, so the
+     two apps can sit side by side in one colour. One press changes it */
+  var ic = el('<div class="fu-card fu-icoc"><div class="fu-acch"><span id="fuIcoT">App icon</span><b id="fuIcoName"></b></div><div class="fu-ico" id="fuIco" role="radiogroup" aria-labelledby="fuIcoT"></div></div>'), ig = $('#fuIco', ic);
+  var imark = function () { var k = fuIcoKey(); $$('button', ig).forEach(function (x) { x.setAttribute('aria-checked', x.dataset.k === k ? 'true' : 'false'); x.tabIndex = x.dataset.k === k ? 0 : -1; }); $('#fuIcoName', ic).textContent = FU_ICO.filter(function (q) { return q[0] === k; })[0][1]; };
+  FU_ICO.forEach(function (q) {
+    var x = el('<button type="button" role="radio"><img alt="" width="56" height="56" /><span></span></button>');
+    x.dataset.k = q[0]; $('img', x).src = 'icons/' + q[0] + '.png'; $('span', x).textContent = q[1];
+    x.addEventListener('click', function () { fuIcoSet(q[0]); imark(); });
+    ig.appendChild(x);
+  });
+  /* the arrows move the choice, as they do in any set where one is on */
+  ig.addEventListener('keydown', function (e) {
+    var d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault();
+    var ks = FU_ICO.map(function (q) { return q[0]; }), nx = $('[data-k="' + ks[(ks.indexOf(fuIcoKey()) + d + ks.length) % ks.length] + '"]', ig); nx.click(); nx.focus();
+  });
+  imark();
+  root.appendChild(ic);
 }
+/* THE HOME SCREEN ICON IS ONE OF EIGHT, the same eight Solva has and drawn by
+   the same tool (tools/make-icons.js colours fuel2): Violet is the one the
+   app ships with, and the last is the Solvas terraces. It is its own choice
+   and moves nothing in the app: Fuel's colour is the bar above it. Kept on
+   this phone under its own key, not in the backup, since the icon belongs
+   to the phone it is on. The third of each is the name iOS knows the icon
+   by, '' being the one in the build.
+   CHANGED ONLY BY A PRESS, never by itself: iOS puts up its own note each
+   time the icon changes, and that has to answer something you did. On the
+   website it is the icon the page names when it is added to a Home Screen. */
+var ICOK = 'fuel2.icon.v1';
+var FU_ICO = [['violet', 'Violet', ''], ['gold', 'Gold', 'AppIcon-Gold'], ['graphite', 'Graphite', 'AppIcon-Graphite'], ['ember', 'Ember', 'AppIcon-Ember'], ['green', 'Green', 'AppIcon-Green'], ['teal', 'Teal', 'AppIcon-Teal'], ['pink', 'Pink', 'AppIcon-Pink'], ['solvas', 'Solvas', 'AppIcon-Solvas']];
+function fuIcoKey() { var k = null; try { k = localStorage.getItem(ICOK); } catch (e) {} return FU_ICO.some(function (q) { return q[0] === k; }) ? k : 'violet'; }
+function fuIcoLink() { var a = document.querySelector('link[rel="apple-touch-icon"]'), k = fuIcoKey(); if (a) a.setAttribute('href', k === 'violet' ? 'icon-180.png' : 'icons/' + k + '.png'); }
+function fuIcoSet(k) {
+  var q = FU_ICO.filter(function (x) { return x[0] === k; })[0]; if (!q) return;
+  try { if (k === 'violet') localStorage.removeItem(ICOK); else localStorage.setItem(ICOK, k); } catch (e) {}
+  fuIcoLink();
+  var P = fuNat('FuelWidgets');
+  try { if (P && typeof P.setIcon === 'function') { var r = P.setIcon({ name: q[2] }); if (r && r.catch) r.catch(function () {}); } } catch (e) {}
+}
+fuIcoLink();
 var ACCK = 'fuel2.accent.v1';
 function fuAccHue() { var v = null; try { v = localStorage.getItem(ACCK); } catch (e) {} return v === null || v === '' || isNaN(+v) ? null : ((+v % 360) + 360) % 360; }
 function fuAccNeu() { var v = null; try { v = localStorage.getItem(ACCK); } catch (e) {} return v === 'white' || v === 'grey' || v === 'black' ? v : null; }
