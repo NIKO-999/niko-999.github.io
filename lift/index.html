@@ -4506,7 +4506,12 @@ var COMPOUND_RE = /press|squat|row\b|rows|deadlift|pull-?ups?|chin-?ups?|dips?\b
 var KEY = 'lift.v1', ACTK = 'lift.active.v1', VIEWK = 'lift.view.v1';
 var LB = 0.45359237;
 /* the most a set can be — see capW / capR. Up here because the load cleans stored sets before the rest of the script runs */
-var REP_MAX = 50, W_MAX = 500;
+var REP_MAX = 50, W_MAX = 500, HOLD_MAX = 600;
+/* A HOLD IS TIMED: its figure is seconds, so it is never told to find a weight or do more reps, and fifty is not the most it can be. A carry is metres and mountain climbers are seconds in a plan, so those run past fifty too. Told by the id or by the name, because a stored set carries nothing else to say so */
+var LF_HOLD = { plank: 1, sideplank: 1, hollow: 1, superman: 1, deadhang: 1, wallsit: 1, lsit: 1, copen: 1 };
+var LF_LONG = { mtnclimb: 1, farmer: 1 }, LF_LONG_RE = /\b(?:planks?|holds?|isometric|wall[- ]?sits?|l-?sits?|dead[- ]?hangs?|carry|carries|farmer'?s?|crawls?|climbers?|battle ropes?|skipping|jump rope|jumping jacks|sled)\b/i;
+function lfMx(e) { return lfRepMax(e.id, exName(e.id, e.n)); }
+function lfRepMax(id, n) { return LF_HOLD[id] || LF_LONG[id] || LF_LONG_RE.test(n || '') ? HOLD_MAX : REP_MAX; }
 var VIEWS = ['home', 'cal', 'lib', 'fr', 'you'];
 
 var IC = {
@@ -4738,18 +4743,18 @@ function lfCleanPgs(list) {
 function lfCleanWo(w) {
   if (!w || typeof w !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(w.d) || lfCyDk(lfCyDn(w.d)) !== w.d) return null;
   var x = Array.isArray(w.x) ? w.x.filter(function (e) { return e && typeof e.id === 'string'; }).map(function (e) {
-    var o = { id: e.id, n: typeof e.n === 'string' ? e.n : '', sets: (Array.isArray(e.sets) ? e.sets : [])
+    var mx = lfRepMax(e.id, e.n), o = { id: e.id, n: typeof e.n === 'string' ? e.n : '', sets: (Array.isArray(e.sets) ? e.sets : [])
       .filter(function (s) { return s && num(s.r) !== null && num(s.w) !== null; }).map(function (s) {
-        var q = { w: capW(+s.w), r: capR(Math.round(+s.r)) };
+        var q = { w: capW(+s.w), r: capR(Math.round(+s.r), mx) };
         /* a single-side set keeps each side; r stays the lower of the two, so records and the coach read it as before */
-        if (num(s.rl) !== null && num(s.rr) !== null) { q.rl = capR(Math.round(+s.rl)); q.rr = capR(Math.round(+s.rr)); }
+        if (num(s.rl) !== null && num(s.rr) !== null) { q.rl = capR(Math.round(+s.rl), mx); q.rr = capR(Math.round(+s.rr), mx); }
         /* A DROP SET belongs to the set it follows: kept on it, never counted as a set of its own */
-        var ds = (Array.isArray(s.ds) ? s.ds : []).filter(function (d) { return d && num(d.r) !== null && num(d.w) !== null && +d.r > 0; }).slice(0, 6).map(function (d) { return { w: capW(+d.w), r: capR(Math.round(+d.r)) }; });
+        var ds = (Array.isArray(s.ds) ? s.ds : []).filter(function (d) { return d && num(d.r) !== null && num(d.w) !== null && +d.r > 0; }).slice(0, 6).map(function (d) { return { w: capW(+d.w), r: capR(Math.round(+d.r), mx) }; });
         if (ds.length) q.ds = ds;
         return q; }) };
     /* WARM-UPS are kept beside the sets, never among them: they are there to
        be seen, and nothing that counts sets, volume or records reads this */
-    var wu = (Array.isArray(e.wu) ? e.wu : []).filter(function (s) { return s && num(s.r) !== null && num(s.w) !== null && +s.r > 0; }).slice(0, 10).map(function (s) { return { w: capW(+s.w), r: capR(Math.round(+s.r)) }; });
+    var wu = (Array.isArray(e.wu) ? e.wu : []).filter(function (s) { return s && num(s.r) !== null && num(s.w) !== null && +s.r > 0; }).slice(0, 10).map(function (s) { return { w: capW(+s.w), r: capR(Math.round(+s.r), mx) }; });
     if (wu.length) o.wu = wu;
     if (typeof e.ss === 'string' && /^[a-z0-9]{1,8}$/.test(e.ss)) o.ss = e.ss;
     return o;
@@ -4986,7 +4991,7 @@ function fromDisp(v) { return S.unit === 'lb' ? v * LB : v; }
    brought back to it — the badges count sets, and a set nobody could do
    would hand them out for nothing. */
 function capW(kg) { return Math.min(W_MAX, Math.max(0, kg)); }
-function capR(r) { return Math.min(REP_MAX, Math.max(0, r)); }
+function capR(r, max) { return Math.min(max || REP_MAX, Math.max(0, r)); }
 /* A COMMA IS A DECIMAL POINT where the phone's number pad types one: 62,5 was read as 62 */
 function lfNum(t) { return parseFloat(String(t).replace(',', '.')); }
 function lfCapIn(inp, max) { var v = lfNum(inp.value); if (isFinite(v) && v > max) { inp.value = String(max); inp.classList.remove('is-cap'); void inp.offsetWidth; inp.classList.add('is-cap'); buzz(8); } }
@@ -5024,8 +5029,20 @@ function woSets(w) { return w.x.reduce(function (a, e) { return a + e.sets.lengt
    days is six days: two sessions on Monday are still one of them. */
 function wkDays(m) { var a = ymd(m), b = ymd(addDays(m, 6)), d = {}; S.wo.forEach(function (w) { if (w.d >= a && w.d <= b) d[w.d] = 1; }); return Object.keys(d).length; }
 function dayFirst(ws) { var d = {}; return ws.filter(function (w) { if (d[w.d]) return false; d[w.d] = 1; return true; }); }
-function woReps(w) { return w.x.reduce(function (a, e) { return a + e.sets.reduce(function (b, s) { return b + (lfIsLR(s) ? s.rl + s.rr : s.r); }, 0); }, 0); }
-function woVol(w) { return w.x.reduce(function (a, e) { return a + e.sets.reduce(function (b, s) { return b + s.w * (lfIsLR(s) ? s.rl + s.rr : s.r); }, 0); }, 0); }
+/* A HOLD'S SECONDS NEVER COUNT AS MORE THAN REP_MAX, so a two-minute plank is not a hundred and twenty reps to the badges, nor a weighted one tonnes moved */
+function lfRepN(s) { return lfIsLR(s) ? Math.min(REP_MAX, s.rl) + Math.min(REP_MAX, s.rr) : Math.min(REP_MAX, s.r); }
+function woReps(w) { return w.x.reduce(function (a, e) { return a + e.sets.reduce(function (b, s) { return b + lfRepN(s); }, 0); }, 0); }
+function woVol(w) { return w.x.reduce(function (a, e) { return lfAst(e.id, e.n) ? a : a + e.sets.reduce(function (b, s) { return b + s.w * lfRepN(s); }, 0); }, 0); }
+/* AN ASSISTED LIFT IS SCORED BY HOW LITTLE HELP IT TOOK. The figure on an assisted pull-up or dip is the machine lifting you, so 25 kg is stronger than 40. It was read as weight on the bar: needing less help came out as stuck, the best set was the one with the most help, and the coach asked for more of it. The help is never weight moved, and it is never a record. */
+function lfAst(id, n) { return /\bassist(?:ed)?\b/i.test(n || exName(id, '')); }
+/* how hard a set was, on one scale a lift: more is always stronger. What you lift on an assisted one is you, less the help; your last weigh-in, or 80 kg, since only the change is ever shown */
+function lfScore(id, q, n) {
+  if (!q || !(q.r > 0)) return -1;
+  if (lfAst(id, n)) { var b = S.bw && S.bw.length ? +S.bw[S.bw.length - 1].kg || 80 : 80; return e1rm(Math.max(1, b - (+q.w || 0)), q.r); }
+  return +q.w > 0 ? e1rm(+q.w, q.r) : q.r;
+}
+/* the hardest set of a session: the heaviest, or the one with the least help */
+function lfTopOf(id, a) { var h = lfAst(id); return a.reduce(function (t, q) { return h ? q.w < t.w ? q : t : q.w > t.w ? q : t; }, a[0]); }
 /* SINGLE SIDE: an exercise done one side at a time logs the left and the right reps in one set. It follows the name (single, one-arm, unilateral) unless it was set by hand. */
 function lfUni(id) { if (S.uni && S.uni[id] !== undefined) return !!S.uni[id]; var x = exById(id); return !!x && /\bsingle\b|\bone[- ](?:arm|leg|hand)(?:ed)?\b|unilateral/i.test(x.n || ''); }
 function lfIsLR(q) { return !!q && typeof q.rl === 'number' && typeof q.rr === 'number'; }
@@ -5568,6 +5585,7 @@ function lfXp() {
   ws.forEach(function (w) {
     var hit = 0;
     w.x.forEach(function (e) {
+      if (lfAst(e.id, e.n)) return;
       var top = -1; e.sets.forEach(function (q) { if (q.r > 0 && (+q.w || 0) > top) top = +q.w || 0; });
       if (top < 0) return;
       if (best[e.id] !== undefined && top > 0 && top > best[e.id] + 1e-9 && lfPrOk(w.d, top, best[e.id], pf, e.id)) hit++;
@@ -6049,7 +6067,7 @@ function lfTags() {
     var best = {};
     S.wo.forEach(function (w) { if (w.d < tk) w.x.forEach(function (e) { e.sets.forEach(function (q) { if (q.r > 0 && (best[e.id] === undefined || (+q.w || 0) > best[e.id])) best[e.id] = +q.w || 0; }); }); });
     var prs = 0, pf = lfPrFrom();
-    ws.forEach(function (w) { w.x.forEach(function (e) { if (best[e.id] !== undefined && e.sets.some(function (q) { var v = +q.w || 0; return q.r > 0 && v > 0 && v > best[e.id] + 1e-9 && lfPrOk(w.d, v, best[e.id], pf, e.id); })) prs++; }); });
+    ws.forEach(function (w) { w.x.forEach(function (e) { if (best[e.id] !== undefined && !lfAst(e.id, e.n) && e.sets.some(function (q) { var v = +q.w || 0; return q.r > 0 && v > 0 && v > best[e.id] + 1e-9 && lfPrOk(w.d, v, best[e.id], pf, e.id); })) prs++; }); });
     if (prs) out.push(['pr', prs === 1 ? 'New PR' : prs + ' new PRs']);
     var w0 = ws[ws.length - 1], prev = woSorted().filter(function (w) { return w.d < tk && w.n === w0.n; }).pop();
     if (prev && woVol(prev) > 0) { var p = Math.round((woVol(w0) - woVol(prev)) / woVol(prev) * 100); if (p > 0 && p <= LF_DELTA_MAX) out.push(['up', '+' + p + '% today']); }
@@ -6263,7 +6281,7 @@ function lfTrendSrc(k) {
   var t = today(), wkA = monday(t), weeks = [];
   for (var i = 7; i >= 0; i--) { var a = addDays(wkA, -7 * i); var st = windowStats(a, addDays(a, 6)); st.d = a; weeks.push(st); }
   var heavy = 0, a0 = ymd(addDays(t, -29));
-  S.wo.forEach(function (w) { if (w.d >= a0) w.x.forEach(function (e) { e.sets.forEach(function (q) { if (q.w > heavy) heavy = q.w; }); }); });
+  S.wo.forEach(function (w) { if (w.d >= a0) w.x.forEach(function (e) { if (!lfAst(e.id, e.n)) e.sets.forEach(function (q) { if (q.w > heavy) heavy = q.w; }); }); });
   return { cur: k === 'reps' ? windowStats(wkA, t) : windowStats(addDays(t, -29), t), prev: k === 'reps' ? windowStats(addDays(wkA, -7), addDays(wkA, -1)) : windowStats(addDays(t, -59), addDays(t, -30)),
     weeks: weeks, heavy: heavy, goal: S.goal, mine: 1 };
 }
@@ -6338,6 +6356,7 @@ function lfTrendSheet(k, src) {
       var ix = -1; if (w.d >= w0) for (var q = 7; q >= 0; q--) if (w.d >= ymd(weeks[q].d)) { ix = q; break; }
       var hitW = 0;
       w.x.forEach(function (e) {
+        if (lfAst(e.id, e.n)) return;
         var top = -1; e.sets.forEach(function (st) { if (st.r > 0 && (+st.w || 0) > top) top = +st.w || 0; });
         if (top < 0) return;
         if (bestW[e.id] !== undefined && top > 0 && top > bestW[e.id] + 1e-9 && lfPrOk(w.d, top, bestW[e.id], pf, e.id)) { hitW++; if (ix >= 0) prJ[ix] = Math.max(prJ[ix], top - bestW[e.id]); }
@@ -6786,6 +6805,7 @@ function lfCarry(id) {
 /* A STALLED LIFT: the heaviest weight has been the same for three sessions in a row and the best set at it has not gained a rep. A lighter week (a tenth off, to the plate you have) is the usual way through, so that is what it offers. Never for body weight, which has no weight to take off, and never when the last session already hit the top of the range, which is progress. */
 function lfStalled(id, hi) {
   /* a session on a rough day of the cycle is never part of a plateau: a dip there is the cycle, not a stall, and a deload for it would take away weight that was never lost. Nor is one you said felt weak or tired you out */
+  if (lfAst(id)) return null; /* a tenth off the help is not a lighter week */
   var h = historyFor(id).filter(function (x) { return !lfFtSkip(x.w, id); }); if (h.length < 3) return null;
   var l3 = h.slice(-3), topw = function (ss) { return ss.reduce(function (a, q) { return Math.max(a, q.w); }, 0); }, w0 = topw(l3[0].sets);
   if (!(w0 > 0) || !l3.every(function (x) { return Math.abs(topw(x.sets) - w0) < 1e-9; })) return null;
@@ -6799,7 +6819,7 @@ function lfStalled(id, hi) {
 function lfAimLast(id) {
   if (!lfCyOn() && !S.ft && !S.ez) return lastFor(id);
   var h = historyFor(id), n = h.length; if (n < 2) return lastFor(id);
-  var top = function (a) { return a.reduce(function (m, q) { return Math.max(m, q.w || 0); }, 0); };
+  var hp = lfAst(id) ? -1 : 1, top = function (a) { return a.reduce(function (m, q) { return Math.max(m, hp * (q.w || 0)); }, -Infinity); };
   /* AN EASIER WEEK IS STEPPED OVER WHOLE: its sessions are light by design and can match each other, so each is held against the last one before the week, or the second light one would become the place to go on from */
   if (S.ez) { var base = null; h = h.filter(function (x) { if (lfEzDay(x.w.d) && base && top(x.sets) <= top(base.sets) && lfCyDn(x.w.d) - lfCyDn(base.w.d) <= 28) return false; base = x; return true; }); n = h.length; if (n < 2) return n ? h[0].sets : lastFor(id); }
   var rp = function (a) { return a.reduce(function (m, q) { return Math.max(m, q.r || 0); }, 0); };
@@ -6815,8 +6835,8 @@ function lfAim(e) {
   if (car) r.note = 'Picking up from ' + exName(car.from) + (r.note ? ' · ' + r.note : '');
   /* AN EASIER WEEK comes before everything else: last time's reps at about nine tenths of the weight, to a plate you have, and body weight as it was. What hangs off you is a weight like any other: a weighted pull-up drops its belt by the same tenth, and the coach says that figure rather than BW */
   if (lfEzOn() && last && last.length && r.fill) {
-    var ei = exById(e.id), eb = !!(ei && ei.t === 'bw'), es = S.unit === 'lb' ? 5 * LB : 2.5, ezs = last.map(function (q) { var w = q.w; if (w > 0) { w = Math.round(q.w * .9 / es) * es; if (w >= q.w) w = q.w - es; if (!(w > 0)) w = eb ? 0 : q.w; } return { w: w, r: q.r }; });
-    var et = ezs.reduce(function (a, q) { return q.w > a.w ? q : a; }, ezs[0]);
+    var ei = exById(e.id), eb = !!(ei && ei.t === 'bw'), es = S.unit === 'lb' ? 5 * LB : 2.5, ast = lfAst(e.id), ezs = last.map(function (q) { var w = q.w; if (ast) { if (w > 0) w = Math.max(w + es, Math.round(q.w * 1.1 / es) * es); } else if (w > 0) { w = Math.round(q.w * .9 / es) * es; if (w >= q.w) w = q.w - es; if (!(w > 0)) w = eb ? 0 : q.w; } return { w: w, r: q.r }; });
+    var et = lfTopOf(e.id, ezs);
     return { sets: ezs, fill: ezs, ease: 1, note: (car ? 'Picking up from ' + exName(car.from) + ' \u00b7 ' : '') + 'Easy ' + fmtWS(et.w) + ' \u00d7 ' + et.r };
   }
   /* WHAT WAS LOGGED TODAY CHANGES THE LIFTS IT IS ABOUT: a held one asks for last time again instead of more. A lighter week already due stays, because holding would be heavier than it. */
@@ -6825,7 +6845,7 @@ function lfAim(e) {
     if (cy.hold) {
       if (r.stall) r.note += ' · ' + cy.why;
       else {
-        var xi = exById(e.id), bw = !!(xi && xi.t === 'bw'), top = last.reduce(function (a, q) { return q.w > a.w ? q : a; }, last[0]), keep = last.map(function (q) { return { w: q.w, r: q.r }; });
+        var xi = exById(e.id), bw = !!(xi && xi.t === 'bw'), top = lfTopOf(e.id, last), keep = last.map(function (q) { return { w: q.w, r: q.r }; });
         r = { sets: e.tg ? keep : last, fill: keep, hold: cy.why, note: 'Hold ' + fmtWS(top.w) + ' × ' + top.r + ' · ' + cy.why };
         if (car) r.note = 'Picking up from ' + exName(car.from) + ' · ' + r.note;
       }
@@ -6833,8 +6853,6 @@ function lfAim(e) {
   }
   return r;
 }
-/* A HOLD IS TIMED: its figure is seconds, so it is never told to find a weight or do more reps */
-var LF_HOLD = { plank: 1, sideplank: 1, hollow: 1, superman: 1, deadhang: 1, wallsit: 1, lsit: 1, copen: 1 };
 function lfHold(e) { return e.tg && e.tg[3] ? e.tg[3] === 'seconds' : !!LF_HOLD[e.id]; }
 function lfAim0(e, last) {
   var xi = exById(e.id), bw = !!(xi && xi.t === 'bw');
@@ -6842,8 +6860,9 @@ function lfAim0(e, last) {
   var tg = e.tg, lo = tg ? tg[1] : BARBELL[e.id] ? 5 : 8, hi = tg ? tg[2] : BARBELL[e.id] ? 8 : 12;
   if (!last || !last.length) return { sets: [], note: tg && tg[3] !== 'rounds' ? lfHold(e) ? 'First time. Hold for ' + lfRange(lo, hi) + ' seconds' : bw ? 'First time. Aim for ' + lfRange(lo, hi) : 'First time. Find a weight for ' + lfRange(lo, hi) : '' };
   if (tg && tg[3] === 'rounds') return { sets: last, note: '' };
-  var top = last.reduce(function (a, s) { return s.w > a.w ? s : a; }, last[0]);
+  var top = lfTopOf(e.id, last);
   if (e.xs && tg) { var ext = []; for (var xi = 0; xi < tg[0]; xi++) ext.push({ w: top.w, r: hi }); return { sets: ext, fill: ext, note: 'Add a set: ' + fmtWS(top.w) + ' × ' + hi }; }
+  if (lfAst(e.id)) return lfAimAst(last, lo, hi, tg);
   /* the whole of a plain progression: every set at the top of the range, add weight and start the reps again; otherwise the same weight and one more rep */
   if (!bw && last.every(function (s) { return s.r >= hi; })) {
     var step = S.unit === 'lb' ? 5 * LB : 2.5, w = top.w + step;
@@ -6859,6 +6878,13 @@ function lfAim0(e, last) {
   if (!bw && sets.length > 1 && sets[0].w > last[0].w) for (var k = 1; k < sets.length; k++) if (sets[k].w < sets[0].w) sets[k] = { w: sets[0].w, r: lo };
   /* an exercise with no plan still ticks as last time; the suggestion is there, and one tap takes it */
   return { sets: tg ? sets : last, fill: sets, note: 'Try ' + fmtWS(sets[0].w) + ' × ' + sets[0].r };
+}
+/* AN ASSISTED LIFT GOES ON BY TAKING HELP AWAY: a set at the top of the range comes down a step of help and starts the reps again, until there is none left, and then it is reps like any other */
+function lfAimAst(last, lo, hi, tg) {
+  var st = S.unit === 'lb' ? 5 * LB : 2.5, up = last.every(function (s) { return s.r >= hi && s.w > 0; });
+  var sets = last.map(function (s) { return s.w > 0 && s.r >= hi ? { w: Math.max(0, s.w - st), r: lo } : { w: s.w, r: s.w > 0 ? Math.min(hi, Math.max(lo, s.r + 1)) : s.r + 1 }; });
+  if (sets[0].w < last[0].w) for (var k = 1; k < sets.length; k++) if (sets[k].w > sets[0].w) sets[k] = { w: sets[0].w, r: lo };
+  return { up: up ? 1 : 0, sets: tg ? sets : last, fill: sets, note: sets[0].w < last[0].w && !(sets[0].w > 0) ? 'Try it with no help \u00d7 ' + sets[0].r : 'Try ' + fmtWS(sets[0].w) + ' \u00d7 ' + sets[0].r };
 }
 function lfRange(a, b) { return a === b ? String(a) : a + '–' + b; }
 /* ZONES: the weekly sets for each muscle, worked out from your goal and how long you have trained, and set by one choice, Maintain, Build or Push. A muscle's track is shaded where it works; drag it anywhere and it stays yours. About ten to twenty hard sets a muscle a week builds, six to eight holds, and past twenty returns shrink; bigger muscles take more. */
@@ -7636,7 +7662,7 @@ function lfSsCard(g, openG) {
       wi.addEventListener('focus', function () { if (wi.value === 'BW') wi.select(); });
       wi.addEventListener('blur', function () { if (st.w === 0 && bw) wi.value = 'BW'; });
       wi.addEventListener('input', function () { lfCapIn(wi, Math.floor(toDisp(W_MAX))); var v = lfNum(wi.value); st.w = isFinite(v) && v >= 0 ? capW(fromDisp(v)) : ''; lfSaveAct(); });
-      ri.addEventListener('input', function () { lfCapIn(ri, REP_MAX); var v = parseInt(ri.value, 10); st.r = isFinite(v) && v >= 0 ? capR(v) : ''; /* one box here, so what is typed is both sides */ if (st.r === '') { delete st.rl; delete st.rr; } else if (lfIsLR(st)) st.rl = st.rr = st.r; lfSaveAct(); });
+      ri.addEventListener('input', function () { lfCapIn(ri, lfMx(m)); var v = parseInt(ri.value, 10); st.r = isFinite(v) && v >= 0 ? capR(v, lfMx(m)) : ''; /* one box here, so what is typed is both sides */ if (st.r === '') { delete st.rl; delete st.rr; } else if (lfIsLR(st)) st.rl = st.rr = st.r; lfSaveAct(); });
       rows.appendChild(row);
     });
     /* A ROUND ONLY ONE EXERCISE HAS is a set that is not part of the superset: one exercise came in with more sets than its partner. It is left in unless you take it out, and it comes out the way every set does, by swiping it away, with an Undo. An exercise is never left with no sets at all. */
@@ -7820,7 +7846,7 @@ function lfPaintSessionNow() {
       if (s.w !== '' && s.w != null) wi.value = fmtWS(s.w);
       if (s.r !== '' && s.r != null) ri.value = s.r;
       wi.addEventListener('input', function () { lfCapIn(wi, Math.floor(toDisp(W_MAX))); var v = lfNum(wi.value); s.w = isFinite(v) && v >= 0 ? capW(fromDisp(v)) : ''; lfSaveAct(); });
-      ri.addEventListener('input', function () { lfCapIn(ri, REP_MAX); var v = parseInt(ri.value, 10); s.r = isFinite(v) && v >= 0 ? capR(v) : ''; lfSaveAct(); });
+      ri.addEventListener('input', function () { lfCapIn(ri, lfMx(e)); var v = parseInt(ri.value, 10); s.r = isFinite(v) && v >= 0 ? capR(v, lfMx(e)) : ''; lfSaveAct(); });
       lfSwipe(row, function () { return lfCutRow(e, e.wu, s); }, 'Warm-up removed');
       chk.setAttribute('aria-pressed', s.ok ? 'true' : 'false'); chk.setAttribute('aria-label', 'Log warm-up ' + (wi0 + 1));
       chk.addEventListener('click', function () {
@@ -7859,17 +7885,17 @@ function lfPaintSessionNow() {
       wi.addEventListener('blur', function () { if (s.w === 0) wi.value = 'BW'; });
       if (s.r !== '' && s.r != null) ri.value = s.r;
       wi.addEventListener('input', function () { lfCapIn(wi, Math.floor(toDisp(W_MAX))); var v = lfNum(wi.value); s.w = isFinite(v) && v >= 0 ? capW(fromDisp(v)) : ''; lfSaveAct(); });
-      ri.addEventListener('input', function () { lfCapIn(ri, REP_MAX); var v = parseInt(ri.value, 10); s.r = isFinite(v) && v >= 0 ? capR(v) : ''; lfSaveAct(); });
+      ri.addEventListener('input', function () { lfCapIn(ri, lfMx(e)); var v = parseInt(ri.value, 10); s.r = isFinite(v) && v >= 0 ? capR(v, lfMx(e)) : ''; lfSaveAct(); });
       if (uni) {
         var ph = g ? String(g.r) : e.tg ? String(e.tg[1]) : ''; li.placeholder = ph; rr.placeholder = ph;
         if (lfIsLR(s)) { li.value = s.rl; rr.value = s.rr; } else if (s.r !== '' && s.r != null) { li.value = s.r; rr.value = s.r; }
         var side = function () {
           var a = parseInt(li.value, 10), c = parseInt(rr.value, 10);
-          a = isFinite(a) && a >= 0 ? capR(a) : ''; c = isFinite(c) && c >= 0 ? capR(c) : '';
+          a = isFinite(a) && a >= 0 ? capR(a, lfMx(e)) : ''; c = isFinite(c) && c >= 0 ? capR(c, lfMx(e)) : '';
           if (a !== '' && c !== '') { s.rl = a; s.rr = c; s.r = Math.min(a, c); } else { delete s.rl; delete s.rr; s.r = a !== '' ? a : c; }
           lfSaveAct();
         };
-        li.addEventListener('input', function () { lfCapIn(li, REP_MAX); side(); }); rr.addEventListener('input', function () { lfCapIn(rr, REP_MAX); side(); });
+        li.addEventListener('input', function () { lfCapIn(li, lfMx(e)); side(); }); rr.addEventListener('input', function () { lfCapIn(rr, lfMx(e)); side(); });
         ri = li;
       }
       /* A TICKED SET EDITED AFTER THE FACT is judged again when you are done
@@ -7894,7 +7920,7 @@ function lfPaintSessionNow() {
         if (s.w === '' || s.w == null) s.w = g ? g.w : (exById(e.id) && exById(e.id).t === 'bw' ? 0 : '');
         if (s.r === '' || s.r == null) s.r = g ? g.r : '';
         /* one side typed and the other left empty: the empty side takes the plan, as an empty box always has */
-        if (uni && !lfIsLR(s) && s.r !== '' && s.r > 0) { var la = parseInt(li.value, 10), ra = parseInt(rr.value, 10), pl = g ? g.r : s.r; s.rl = isFinite(la) ? capR(la) : pl; s.rr = isFinite(ra) ? capR(ra) : pl; s.r = Math.min(s.rl, s.rr); }
+        if (uni && !lfIsLR(s) && s.r !== '' && s.r > 0) { var la = parseInt(li.value, 10), ra = parseInt(rr.value, 10), pl = g ? g.r : s.r; s.rl = isFinite(la) ? capR(la, lfMx(e)) : pl; s.rr = isFinite(ra) ? capR(ra, lfMx(e)) : pl; s.r = Math.min(s.rl, s.rr); }
         if (s.w === '' || s.r === '' || !(s.r > 0)) { lfToast('Put in the weight and reps first'); (s.w === '' ? wi : ri).focus(); return; }
         s.ok = 1;
         /* a record by either of lfIsPr's two measures, this session's earlier sets included */
@@ -7920,7 +7946,7 @@ function lfPaintSessionNow() {
         if (d.w !== '' && d.w != null) dw.value = fmtWS(d.w);
         if (d.r !== '' && d.r != null) drp.value = d.r;
         dw.addEventListener('input', function () { lfCapIn(dw, Math.floor(toDisp(W_MAX))); var v = lfNum(dw.value); d.w = isFinite(v) && v >= 0 ? capW(fromDisp(v)) : ''; lfSaveAct(); });
-        drp.addEventListener('input', function () { lfCapIn(drp, REP_MAX); var v = parseInt(drp.value, 10); d.r = isFinite(v) && v >= 0 ? capR(v) : ''; lfSaveAct(); });
+        drp.addEventListener('input', function () { lfCapIn(drp, lfMx(e)); var v = parseInt(drp.value, 10); d.r = isFinite(v) && v >= 0 ? capR(v, lfMx(e)) : ''; lfSaveAct(); });
         lfSwipe(dr, function () { return lfCutRow(e, s.ds, d); }, 'Drop set removed');
         dk.setAttribute('aria-pressed', d.ok ? 'true' : 'false'); dk.setAttribute('aria-label', 'Log drop ' + (di + 1) + ' of set ' + (si + 1));
         dk.addEventListener('click', function () {
@@ -7940,7 +7966,7 @@ function lfPaintSessionNow() {
       if (li < 0) { lfToast('Tick a set first, then drop from it'); return; }
       var q = e.sets[li]; q.ds = q.ds || [];
       if (q.ds.length >= 6) return;
-      var base = q.ds.length ? q.ds[q.ds.length - 1].w : q.w, dst = S.unit === 'lb' ? 5 : 2.5, bw = +base > 0 ? capW(fromDisp(Math.round(toDisp(+base * .8) / dst) * dst)) : '';
+      var base = q.ds.length ? q.ds[q.ds.length - 1].w : q.w, dst = S.unit === 'lb' ? 5 : 2.5, bw = +base > 0 ? capW(fromDisp(Math.round(toDisp(+base * (lfAst(e.id, e.n) ? 1.2 : .8)) / dst) * dst)) : '';
       q.ds.push({ w: bw, r: '', ok: 0 }); lfSaveAct(); lfPaintSession(); lfTick();
     });
     /* a warm-up goes in above the first set, starting from the last one's weight */
@@ -7951,7 +7977,7 @@ function lfPaintSessionNow() {
     /* ONE EXERCISE IS OPEN, with its superset partners; every other folds to its name, its dots and, once it has sets in, the best of them */
     if (openG.indexOf(e) < 0 && !window.__lfNoFold) {
       card.classList.add('is-fold');
-      if (nOk) { var tp = null; e.sets.forEach(function (q) { if (q.ok && (!tp || +q.w > +tp.w)) tp = q; }); $('.lf-ex-sum', card).textContent = nOk + (nOk === 1 ? ' set' : ' sets') + (tp ? ' · top set ' + fmtWS(tp.w) + ' × ' + lfRepTxt(tp) : ''); }
+      if (nOk) { var tp = null, tpa = lfAst(e.id, e.n); e.sets.forEach(function (q) { if (q.ok && (!tp || (tpa ? +q.w < +tp.w : +q.w > +tp.w))) tp = q; }); $('.lf-ex-sum', card).textContent = nOk + (nOk === 1 ? ' set' : ' sets') + (tp ? ' · top set ' + fmtWS(tp.w) + ' × ' + lfRepTxt(tp) : ''); }
     }
     list.appendChild(card);
   });
@@ -8014,7 +8040,7 @@ function lfBurst(x, y) {
    estimated one-rep max that made a PR, which called 100 × 15 after
    100 × 12 a PR — it is the same weight for more reps, a rep record. */
 function lfIsPr(e, si, s) {
-  var w = +s.w || 0, r = +s.r || 0; if (!(r > 0) || !(w > 0)) return false;
+  var w = +s.w || 0, r = +s.r || 0; if (!(r > 0) || !(w > 0) || lfAst(e.id, e.n)) return false;
   var top = -1;
   function look(q) { if ((+q.r || 0) > 0 && (+q.w || 0) > top) top = +q.w || 0; }
   historyFor(e.id).forEach(function (h) { h.sets.forEach(look); });
@@ -8262,6 +8288,7 @@ function lfFinish(endAt, auto) {
 function lfWoPrs(w) {
   var pf = lfPrFrom(), out = [];
   w.x.forEach(function (e) {
+    if (lfAst(e.id, e.n)) return;
     var top = -1, before = -1;
     e.sets.forEach(function (q) { if (q.r > 0) top = Math.max(top, +q.w || 0); });
     S.wo.forEach(function (o) { if (o === w || !(o.d < w.d || (o.d === w.d && o.s < w.s))) return; o.x.forEach(function (x) { if (x.id === e.id) x.sets.forEach(function (q) { if (q.r > 0) before = Math.max(before, +q.w || 0); }); }); });
@@ -8284,7 +8311,7 @@ function lfNextTime(w) {
     if (tg && !w.cal && rt.ex.indexOf(e.id) >= 0 && tg[3] !== 'rounds' && tg[2] > 0 && base.length <= tg[0] && base.every(function (q) { return q && q.r >= tg[2]; }) && !lfStalled(e.id, tg[2])) { tg = [tg[0] + 1].concat(tg.slice(1)); xs = 1; }
     var a = lfAim0({ id: e.id, tg: tg, xs: xs }, base), sets = a.fill || a.sets;
     if (!a.note || !sets || !sets.length) return;
-    var f = sets[0], hd = lfHold({ id: e.id, tg: rt && rt.tg && rt.tg[e.id] || null }), kind = xs ? 'Add a set' : a.up ? 'Add weight' : a.stall ? 'Stalled, go lighter' : hd ? 'Hold a little longer' : f.w > 0 ? 'Same weight, more reps' : 'More reps';
+    var f = sets[0], hd = lfHold({ id: e.id, tg: rt && rt.tg && rt.tg[e.id] || null }), kind = xs ? 'Add a set' : a.up ? lfAst(e.id, e.n) ? 'Less help' : 'Add weight' : a.stall ? 'Stalled, go lighter' : hd ? 'Hold a little longer' : f.w > 0 ? lfAst(e.id, e.n) ? 'Same help, more reps' : 'Same weight, more reps' : 'More reps';
     rows.push({ id: e.id, n: exName(e.id, e.n), kind: kind, txt: (hd && !(f.w > 0) ? '' : fmtWS(f.w) + ' × ') + f.r + (hd ? ' s' : ''), rank: a.up || xs ? 0 : a.stall ? 1 : 2 });
   });
   return rows.sort(function (a, c) { return a.rank - c.rank; }).slice(0, 6);
@@ -8988,6 +9015,7 @@ function lfMonthSumSoon(k) { var n = 0; (function go() { if (!lfMonthSum(k) && +
 function lfPrsIn(a, z) {
   var prs = [], ex = {}; S.wo.forEach(function (w) { if (w.d >= a && w.d <= z) w.x.forEach(function (q) { ex[q.id] = q.n; }); });
   Object.keys(ex).forEach(function (id) {
+    if (lfAst(id, ex[id])) return;
     var before = -1, inM = -1;
     S.wo.forEach(function (w) { w.x.forEach(function (q) { if (q.id !== id) return; q.sets.forEach(function (st) { if (!(st.r > 0)) return; var v = +st.w || 0; if (w.d < a) before = Math.max(before, v); else if (w.d <= z) inM = Math.max(inM, v); }); }); });
     if (before >= 0 && inM > 0 && inM > before + 1e-9 && lfPrOk(z, inM, before, 0, id)) prs.push(exName(id, ex[id]));
@@ -9021,6 +9049,7 @@ function lfWrapData(m) {
   ws.forEach(function (w) { dys[+w.d.slice(8, 10)] = 1; if (w.s > 1e11 && w.e > w.s) { var mm = (w.e - w.s) / 60000; n++; tot += mm; lng = Math.max(lng, mm); } });
   var per = {}, heavy = null;
   ws.forEach(function (w) { w.x.forEach(function (q) {
+    if (lfAst(q.id, q.n)) return;
     var top = null; q.sets.forEach(function (st) { if (!(st.r > 0)) return; var v = +st.w || 0; if (!top || v > top.w) top = { w: v, r: st.r }; if (v > 0 && (!heavy || v > heavy.w)) heavy = { w: v, n: exName(q.id, q.n) }; });
     if (!top) return; var o = per[q.id] = per[q.id] || { id: q.id, n: exName(q.id, q.n), f: null, l: null }; if (!o.f) o.f = top; o.l = top;
   }); });
@@ -9330,6 +9359,7 @@ function lfWeekSheet(m) {
   var prs = [];
   var exIds = {}; ws.forEach(function (w) { w.x.forEach(function (x) { exIds[x.id] = x.n; }); });
   Object.keys(exIds).forEach(function (id) {
+    if (lfAst(id, exIds[id])) return;
     var before = -1, inW = -1;
     S.wo.forEach(function (w) { w.x.forEach(function (x) { if (x.id !== id) return; x.sets.forEach(function (q) { if (!(q.r > 0)) return; var v = +q.w || 0; if (w.d < a) before = Math.max(before, v); else if (w.d <= z) inW = Math.max(inW, v); }); }); });
     if (before >= 0 && inW > 0 && inW > before + 1e-9 && lfPrOk(z, inW, before, 0, id)) prs.push(exName(id, exIds[id]));
@@ -9510,15 +9540,15 @@ function lfHowCard(id, name) {
 }
 
 /* THE LAST THREE SESSIONS OF ONE LIFT AS A LINE, oldest to newest: one dot a session, at the strength of its best set (weight and reps together), labelled with the set itself. The tag above says what it did against the session before: more weight, more reps, the same, or less. The scale starts below the lowest dot so a small step still shows. */
-function lfLast3(h) {
+function lfLast3(h, exId) {
   var n = Math.min(3, h.length), H = 200, W = 300, cols = [];
-  var val = function (q) { return q && q.r > 0 ? (+q.w > 0 ? e1rm(+q.w, q.r) : q.r) : -1; };
+  var id = exId, ast = lfAst(id), val = function (q) { return lfScore(id, q); };
   var top = function (x) { var b = null, bv = -1; x.sets.forEach(function (q) { var v = val(q); if (v > bv) { bv = v; b = q; } }); return b; };
   for (var i = h.length - n; i < h.length; i++) {
     var b = top(h[i]), pb = i > 0 ? top(h[i - 1]) : null, t = 'First', k = 'is-same';
     if (pb && b) {
       var dw = (+b.w || 0) - (+pb.w || 0), dr = b.r - pb.r;
-      if (Math.abs(dw) > 1e-9) { t = (dw > 0 ? '+' : '−') + fmtW(Math.abs(dw)) + ' ' + S.unit; k = dw > 0 ? 'is-up' : 'is-down'; }
+      if (Math.abs(dw) > 1e-9) { t = (dw > 0 ? '+' : '−') + fmtW(Math.abs(dw)) + ' ' + S.unit + (ast ? ' help' : ''); k = (ast ? dw < 0 : dw > 0) ? 'is-up' : 'is-down'; }
       else if (dr) { t = (dr > 0 ? '+' : '−') + Math.abs(dr) + (Math.abs(dr) === 1 ? ' rep' : ' reps'); k = dr > 0 ? 'is-up' : 'is-down'; }
       else t = 'Same';
     }
@@ -9546,19 +9576,22 @@ function lfExSheet(id, lite) {
   if (!ex && h.length) h[h.length - 1].w.x.forEach(function (e) { if (e.id === id && e.n) name = e.n; });
   var b = el('<div></div>');
   var best = null, bestE = 0;
-  h.forEach(function (x) { x.sets.forEach(function (s) { var e = e1rm(s.w, s.r); if (e > bestE) { bestE = e; best = s; } }); });
+  /* A ONE-REP MAX MEANS NOTHING ON A HOLD OR ON AN ASSISTED LIFT: seconds are not reps, and the figure is help. Those are ranked on the lift's own scale, and the page says the best set and how many sessions */
+  var nm = lfAst(id, name) || !!LF_HOLD[id];
+  h.forEach(function (x) { x.sets.forEach(function (s) { var e = nm ? lfScore(id, s, name) : e1rm(s.w, s.r); if (e > bestE) { bestE = e; best = s; } }); });
   /* OPENED FROM PROGRESS (lite): the best set, the estimated one-rep max and the last twelve sessions drawn, and nothing else. */
-  var sumRows = [[best ? fmtWS(best.w) + '×' + lfRepTxt(best) : '—', 'best set'], [bestE ? fmtW(bestE) : '—', 'est. 1RM ' + S.unit]];
-  if (!lite) sumRows.push([h.length, 'sessions']);
+  var sumRows = [[best ? fmtWS(best.w) + '×' + lfRepTxt(best) : '—', lfAst(id, name) ? 'best set, ' + S.unit + ' of help' : 'best set']];
+  if (!nm) sumRows.push([bestE ? fmtW(bestE) : '—', 'est. 1RM ' + S.unit]);
+  if (!lite || nm) sumRows.push([h.length, 'sessions']);
   b.appendChild(lfSum(sumRows));
   var rc = lfRec(id);
   var rl = el('<p class="lf-recd" id="lfRecd"></p>');
   rl.textContent = rc.kind + ' · ' + rc.sets + ' × ' + rc.lo + '–' + rc.hi + ' · ' + rc.rir + ' · rest ' + lfRestTxt({ lo: rc.rlo, hi: rc.rhi });
   if (!lite) { b.appendChild(rl); b.appendChild(lfHowCard(id, name)); }
-  if (lite) b.appendChild(lfLast3(h));
+  if (lite) b.appendChild(lfLast3(h, id));
   if (h.length > 1 && !lite) {
-    var tops = h.slice(-12).map(function (x) { return toDisp(Math.max.apply(null, x.sets.map(function (s) { return e1rm(s.w, s.r); }))); });
-    var c = el('<div class="lf-card lf-sec"><div class="lf-lab">Est. 1RM, last ' + tops.length + ' sessions</div><div class="lf-area" style="height:90px"></div></div>');
+    var tops = h.slice(-12).map(function (x) { return nm ? Math.max(0, lfScore(id, x.sets.reduce(function (a, s) { return lfScore(id, s, name) > lfScore(id, a, name) ? s : a; }), name)) : toDisp(Math.max.apply(null, x.sets.map(function (s) { return e1rm(s.w, s.r); }))); });
+    var c = el('<div class="lf-card lf-sec"><div class="lf-lab">' + (nm ? 'Best set' : 'Est. 1RM') + ', last ' + tops.length + ' sessions</div><div class="lf-area" style="height:90px"></div></div>');
     var hs = h.slice(-12);
     $('.lf-area', c).innerHTML = lfAreaSvg(tops);
     /* A SESSION ON A PERIOD DAY is marked on the line in rose, and when your lower sessions here fell on those days the chart says so: a dip with its reason beside it is not lost progress */
@@ -9569,7 +9602,7 @@ function lfExSheet(id, lite) {
       var f = lfFelt(x.w), q = f.indexOf('weak') >= 0 ? 'weak' : f.indexOf('fast') >= 0 ? 'fast' : ''; if (!q || !i || tops[i] >= tops[i - 1]) return;
       var m = el('<i class="lf-a-ft" aria-hidden="true"><svg viewBox="0 0 24 24">' + lfFtIc(q) + '</svg></i>'); m.style.left = 'clamp(12px, ' + aps[i][0] + '%, calc(100% - 12px))'; m.style.top = 'max(0px, calc(' + aps[i][1] + '% - 31px))'; $('.lf-area', c).appendChild(m);
     });
-    lfScrub($('.lf-area', c), aps, function (i) { return [fmtW(tops[i]) + ' ' + S.unit, fmtDay(hs[i].w.d) + (lfCyPer(hs[i].w.d) ? ' \u00b7 period day' : '') + (lfFelt(hs[i].w).length ? ' \u00b7 ' + lfWords(lfFeltLabs(hs[i].w)) : '')]; });
+    lfScrub($('.lf-area', c), aps, function (i) { return [nm ? (function (q) { return fmtWS(q.w) + ' \u00d7 ' + lfRepTxt(q); })(hs[i].sets.reduce(function (a, s) { return lfScore(id, s, name) > lfScore(id, a, name) ? s : a; })) : fmtW(tops[i]) + ' ' + S.unit, fmtDay(hs[i].w.d) + (lfCyPer(hs[i].w.d) ? ' \u00b7 period day' : '') + (lfFelt(hs[i].w).length ? ' \u00b7 ' + lfWords(lfFeltLabs(hs[i].w)) : '')]; });
     /* the key sits in the chart's own title row, so the chart gains no line: rose dots are period days, and how many of your lower sessions fell there */
     if (cyi.length) {
       var srt = tops.slice().sort(function (x, y) { return x - y; }), med = srt[Math.floor((srt.length - 1) / 2)], low = cyi.filter(function (i) { return tops[i] < med; }).length, lb0 = $('.lf-lab', c);
@@ -10192,7 +10225,7 @@ function rdWhen(k) { var t = today(); if (k === 'yesterday') return ymd(addDays(
 function rdSession(f) {
   var lb = (f.unit || S.unit) === 'lb', x = [];
   f.days.forEach(function (d) { d.ex.forEach(function (e) {
-    var id = rdId(e), sets = []; (e.did || []).forEach(function (q) { for (var i = 0; i < q.n && sets.length < 20; i++) sets.push({ w: capW(lb ? q.w * LB : q.w), r: capR(q.r) }); });
+    var id = rdId(e), sets = []; (e.did || []).forEach(function (q) { for (var i = 0; i < q.n && sets.length < 20; i++) sets.push({ w: capW(lb ? q.w * LB : q.w), r: capR(q.r, lfRepMax(id, exName(id, e.name))) }); });
     if (!sets.length) return; var had = id && x.filter(function (y) { return y.id === id; })[0]; if (had) had.sets = had.sets.concat(sets); else x.push({ id: id || null, raw: e.name, sets: sets });
   }); });
   return { d: rdWhen(f.when), n: f.days[0].name || planDayName({ ex: x }), x: x };
@@ -11353,7 +11386,7 @@ function lfLibBuild(root, fold) {
         var li = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b><span></span></div><span class="lf-li-r lf-num"></span></button>');
         $('b', li).textContent = e.n;
         $('span', li).textContent = lfMLabel(e) + ' · ' + lfRecTxt(e.id) + (last ? ' · last ' + fmtDay(last.w.d) : '');
-        if (last) { var top = last.sets.reduce(function (a, s) { return e1rm(s.w, s.r) > e1rm(a.w, a.r) ? s : a; }); $('.lf-li-r', li).textContent = fmtWS(top.w) + '×' + lfRepTxt(top); }
+        if (last) { var top = last.sets.reduce(function (a, s) { return (lfAst(e.id) ? lfScore(e.id, s) > lfScore(e.id, a) : e1rm(s.w, s.r) > e1rm(a.w, a.r)) ? s : a; }); $('.lf-li-r', li).textContent = fmtWS(top.w) + '×' + lfRepTxt(top); }
         li.addEventListener('click', function () { lfExSheet(e.id); });
         $('.lf-list', c).appendChild(li);
       });
@@ -12202,7 +12235,7 @@ function lfCyStrength(only, minN) {
     if (!c) return;
     var b = lfCyBucket(c, dn - c.a + 1); if (!bk[b]) return;
     w.x.forEach(function (e) {
-      var ex = exById(e.id); if (ex && ex.t === 'bw') return;
+      var ex = exById(e.id); if (ex && ex.t === 'bw' || lfAst(e.id, e.n)) return;
       var best = 0; e.sets.forEach(function (q) { if (q.w > 0 && q.r > 0) best = Math.max(best, e1rm(q.w, q.r)); });
       if (best) (pts[e.id] = pts[e.id] || []).push({ b: b, v: best, a: c.a });
     });
@@ -12797,9 +12830,9 @@ function lfRenderCal() {
 function lfPvOf(id) {
   var h = historyFor(id).filter(function (x) { return x.sets.some(function (q) { return q.r > 0; }); });
   if (!h.length) return null;
-  var wt = h.some(function (x) { return x.sets.some(function (q) { return +q.w > 0 && q.r > 0; }); });
-  var pts = h.map(function (x) { return x.sets.reduce(function (a, q) { return Math.max(a, q.r > 0 ? (wt ? e1rm(+q.w || 0, q.r) : q.r) : 0); }, 0); });
-  var bests = h.map(function (x) { var bs = null, bv = -1; x.sets.forEach(function (q) { var v = q.r > 0 ? (wt ? e1rm(+q.w || 0, q.r) : q.r) : -1; if (v > bv) { bv = v; bs = q; } }); return bs; });
+  var ast = lfAst(id), wt = !ast && h.some(function (x) { return x.sets.some(function (q) { return +q.w > 0 && q.r > 0; }); }), sc = function (q) { return !(q.r > 0) ? -1 : ast ? lfScore(id, q) : wt ? e1rm(+q.w || 0, q.r) : q.r; };
+  var pts = h.map(function (x) { return x.sets.reduce(function (a, q) { return Math.max(a, sc(q)); }, 0); });
+  var bests = h.map(function (x) { var bs = null, bv = -1; x.sets.forEach(function (q) { var v = sc(q); if (v > bv) { bv = v; bs = q; } }); return bs; });
   var avg = function (a) { return a.reduce(function (t, v) { return t + v; }, 0) / (a.length || 1); };
   var n = pts.length, best = Math.max.apply(null, pts), since = n - 1 - pts.indexOf(best); /* from the FIRST time the best was reached: a line that stays flat is not a new best each time */
   var now = avg(pts.slice(-3)), then = n >= 6 ? avg(pts.slice(-6, -3)) : avg(pts.slice(0, Math.max(1, n - 3)));
@@ -13023,7 +13056,7 @@ function lfWoEdit(w) {
     c.x.forEach(function (e, ei) {
       var card = el('<div class="lf-card lf-ed-ex"><div class="lf-hd"><b></b><button type="button" class="lf-x">' + IC.x + '</button></div>'
         + '<div class="lf-set is-hd is-ed"><span>Set</span><span>' + esc(S.unit) + '</span><span>Reps</span><span></span></div></div>');
-      var nm = exName(e.id, e.n);
+      var nm = exName(e.id, e.n), mx = lfRepMax(e.id, nm);
       $('b', card).textContent = nm;
       $('.lf-hd .lf-x', card).setAttribute('aria-label', 'Remove ' + nm);
       $('.lf-hd .lf-x', card).addEventListener('click', function () { c.x.splice(ei, 1); paint(); });
@@ -13035,12 +13068,12 @@ function lfWoEdit(w) {
         wi.value = fmtWS(q.w); ri.value = q.r;
         wi.addEventListener('focus', function () { if (wi.value === 'BW') wi.select(); });
         wi.addEventListener('input', function () { lfCapIn(wi, Math.floor(toDisp(W_MAX))); var v = lfNum(wi.value); q.w = isFinite(v) && v >= 0 ? capW(fromDisp(v)) : 0; });
-        ri.addEventListener('input', function () { lfCapIn(ri, REP_MAX); var v = parseInt(ri.value, 10); q.r = isFinite(v) && v >= 0 ? capR(v) : 0; });
+        ri.addEventListener('input', function () { lfCapIn(ri, mx); var v = parseInt(ri.value, 10); q.r = isFinite(v) && v >= 0 ? capR(v, mx) : 0; });
         /* a single-side set edits each side, and its reps stay the lower of the two */
         if (lfIsLR(q)) {
           var lr = el('<div class="lf-lr"><input type="text" inputmode="numeric" autocomplete="off" /><input type="text" inputmode="numeric" autocomplete="off" /></div>'), la = $$('input', lr)[0], ra = $$('input', lr)[1];
           la.value = q.rl; ra.value = q.rr; la.setAttribute('aria-label', nm + ' set ' + (si + 1) + ' left reps'); ra.setAttribute('aria-label', nm + ' set ' + (si + 1) + ' right reps');
-          var sd = function () { var x = parseInt(la.value, 10), y = parseInt(ra.value, 10); q.rl = isFinite(x) && x >= 0 ? capR(x) : 0; q.rr = isFinite(y) && y >= 0 ? capR(y) : 0; q.r = Math.min(q.rl, q.rr); };
+          var sd = function () { var x = parseInt(la.value, 10), y = parseInt(ra.value, 10); q.rl = isFinite(x) && x >= 0 ? capR(x, mx) : 0; q.rr = isFinite(y) && y >= 0 ? capR(y, mx) : 0; q.r = Math.min(q.rl, q.rr); };
           la.addEventListener('input', sd); ra.addEventListener('input', sd);
           ri.parentNode.replaceChild(lr, ri);
         }
@@ -14194,7 +14227,7 @@ function frStats() {
   /* a PR is a heavier weight than ever on the exercise, as in a workout */
   var best = {}, pr30 = 0, pf = lfPrFrom();
   S.wo.slice().sort(function (a, b) { return a.s - b.s; }).forEach(function (w) {
-    w.x.forEach(function (e) { e.sets.forEach(function (st) {
+    w.x.forEach(function (e) { if (!lfAst(e.id, e.n)) e.sets.forEach(function (st) {
       if (!(st.r > 0)) return;
       var v = +st.w || 0, b0 = best[e.id];
       if (b0 === undefined || v > b0 + 1e-9) { if (b0 !== undefined && v > 0 && w.d >= from30 && lfPrOk(w.d, v, b0, pf, e.id)) pr30++; best[e.id] = v; }
@@ -15882,7 +15915,7 @@ function lfShowBtn() {
 var MS_WO = [1, 10, 25, 50, 100, 150, 200, 250, 365, 500, 750, 1000], MS_VOL = [1e4, 5e4, 1e5, 2.5e5, 5e5, 1e6, 2.5e6, 5e6, 1e7], MS_PR = [1, 10, 25, 50, 100, 250, 500];
 function lfPrTotal() {
   var best = {}, n = 0, pf = lfPrFrom();
-  S.wo.slice().sort(function (a, b) { return a.s - b.s; }).forEach(function (w) { w.x.forEach(function (e) { e.sets.forEach(function (st) {
+  S.wo.slice().sort(function (a, b) { return a.s - b.s; }).forEach(function (w) { w.x.forEach(function (e) { if (!lfAst(e.id, e.n)) e.sets.forEach(function (st) {
     if (!(st.r > 0)) return; var v = +st.w || 0, b0 = best[e.id];
     if (b0 === undefined || v > b0 + 1e-9) { if (b0 !== undefined && v > 0 && lfPrOk(w.d, v, b0, pf, e.id)) n++; best[e.id] = v; }
   }); }); });
@@ -17314,6 +17347,9 @@ function lfLiftHit(L, e) {
   if (L.f === 'sq' && !/barbell|back|^squat/.test(n)) return false;
   return r[0].test(n) && !r[1].test(n);
 }
+/* A BADGE IS WHAT YOU LIFTED, never the unit it is shown in. The volume ones are kilos for everybody and say the pounds beside them; judged at the same number of pounds they were less than half the work, and pressing kg took five away. The lift ones have a round number in each unit, so a set is held to the one it was loaded in: 310 lb is not The 315 for being over 140 kg, and 140 kg is still The 140 on a phone that reads pounds */
+function lfLiftOn(L, i, v) { return v >= L.lb[i] * LB - .05 || (v >= L.kg[i] - .05 && Math.abs(v * 20 - Math.round(v * 20)) < 1e-3); }
+var BD_KG = { ton10: 1e4, ton15: 1.5e4, ton20: 2e4, ton25: 2.5e4, colossus: 4e4, wkvol: 5e4, v100k: 1e5, v500k: 5e5, v1m: 1e6, stormc: 2e6, v5m: 5e6, v10m: 1e7, leviathan: 25e6 };
 function lfLiftTh(L) { return S.unit === 'lb' ? L.lb.map(function (v) { return v * LB; }) : L.kg.slice(); }
 /* the name, the words and the mark on a lift badge follow the unit you train in */
 var SHORTN = { fb: 'Bench', ib: 'Incline', oh: 'Press', dl: 'Deadlift', rw: 'Row', sq: 'Squat' };
@@ -17324,6 +17360,11 @@ function lfLiftRefresh() {
       b.n = L.ic === i ? 'The ' + v + ' ' + SHORTN[L.f] : L.n + ' ' + v + ' ' + S.unit; b.d = L.d.charAt(0).toUpperCase() + L.d.slice(1) + ' of ' + v + ' ' + S.unit + ' or more. ' + L.lab[i] + (L.ic === i ? '. The one everybody chases.' : '.');
       BD_GL[id] = String(v);
     });
+  });
+  Object.keys(BD_KG).forEach(function (id) {
+    var b = BADGE[id]; if (!b) return; if (b.d0 === undefined) b.d0 = b.d;
+    var n = function (v) { return Math.round(v).toLocaleString('en-US'); };
+    b.d = S.unit === 'lb' ? b.d0 + ' That is ' + (/\bkg\b/.test(b.d0) ? '' : n(BD_KG[id]) + ' kg, or ') + n(BD_KG[id] / LB) + ' lb.' : b.d0;
   });
   RK.ti.forEach(function (r) { if (LF_TIN[r[0]]) r[1] = lfLiftTitleName(r[0]); });
 }
@@ -17597,6 +17638,7 @@ function lfBadges() {
   ws.forEach(function (w) {
     var hit = 0;
     w.x.forEach(function (e) {
+      if (lfAst(e.id, e.n)) return;
       var top = -1; e.sets.forEach(function (q) { if (q.r > 0 && (+q.w || 0) > top) top = +q.w || 0; if (BARBELL[e.id] && q.w >= 140) heavy = true; });
       if (top < 0) return;
       if (best[e.id] !== undefined && top > 0 && top > best[e.id] + 1e-9 && lfPrOk(w.d, top, best[e.id], pf, e.id)) hit++;
@@ -17606,11 +17648,11 @@ function lfBadges() {
     if (hit >= 3) won('pr3', w.d);
     if (hit >= 7) won('lucky7', w.d);
     var v0 = vol; vol += woVol(w);
-    if (v0 < 1e5 * uk && vol >= 1e5 * uk) won('v100k', w.d);
-    if (v0 < 1e6 * uk && vol >= 1e6 * uk) won('v1m', w.d);
-    if (v0 < 2e6 * uk && vol >= 2e6 * uk) won('stormc', w.d);
-    if (v0 < 25e6 * uk && vol >= 25e6 * uk) won('leviathan', w.d);
-    if (v0 < 5e6 * uk && vol >= 5e6 * uk) won('v5m', w.d);
+    if (v0 < 1e5 && vol >= 1e5) won('v100k', w.d);
+    if (v0 < 1e6 && vol >= 1e6) won('v1m', w.d);
+    if (v0 < 2e6 && vol >= 2e6) won('stormc', w.d);
+    if (v0 < 25e6 && vol >= 25e6) won('leviathan', w.d);
+    if (v0 < 5e6 && vol >= 5e6) won('v5m', w.d);
     if (heavy) won('plate3', w.d);
   });
   if (prDays.length >= 100) won('pr100', prDays[99]);
@@ -17652,7 +17694,7 @@ function lfBadges() {
   }
   /* BEHAVIOUR, FOUR THAT CANNOT BE FARMED BY DOING MORE OF THE SAME. Best Week needs a week bigger than every week before it, once there are eight behind you; a week still under way is not judged. Plateau Breaker is a new best on a lift that had not gone up for six weeks while you kept training it. The Climb is one lift heavier than last time, four sessions running. Back to Form is a return after two weeks off that gets back to an old best inside a month. */
   (function () {
-    var topOf = function (e) { var t = 0; e.sets.forEach(function (q) { if (q.r > 0 && (+q.w || 0) > t) t = +q.w || 0; }); return t; };
+    var topOf = function (e) { var t = 0; if (!lfAst(e.id, e.n)) e.sets.forEach(function (q) { if (q.r > 0 && (+q.w || 0) > t) t = +q.w || 0; }); return t; };
     var gap = function (a, b2) { return Math.round((parseYmd(b2) - parseYmd(a)) / 864e5); };
     var wkv = {}, wko = [], thisMon2 = ymd(monday(today()));
     ws.forEach(function (w) { var k = ymd(monday(parseYmd(w.d))); if (wkv[k] === undefined) { wkv[k] = 0; wko.push(k); } wkv[k] += woVol(w); });
@@ -17692,7 +17734,7 @@ function lfBadges() {
       if (h >= 20) { owlN++; if (owlN === 10) won('owl', w.d); if (owlN === 100) won('moonrise', w.d); }
       if (w.e > w.s && w.e - w.s >= 90 * 60000 && w.e - w.s < 6 * 3600000) won('long', w.d);
     }
-    var wv = woVol(w); if (wv >= 1e4 * uk) won('ton10', w.d); if (wv >= 1.5e4 * uk) won('ton15', w.d); if (wv >= 2e4 * uk) won('ton20', w.d); if (wv >= 4e4 * uk) won('colossus', w.d);
+    var wv = woVol(w); if (wv >= 1e4) won('ton10', w.d); if (wv >= 1.5e4) won('ton15', w.d); if (wv >= 2e4) won('ton20', w.d); if (wv >= 4e4) won('colossus', w.d);
     if (woReps(w) >= 300) won('rep300', w.d);
     /* reps a week, Monday on: the day a thousand and two thousand are passed */
     var rk = ymd(monday(parseYmd(w.d))), r0 = wkReps[rk] || 0; wkReps[rk] = r0 + woReps(w);
@@ -17849,16 +17891,16 @@ function lfBadges() {
     for (var q = 0; q < lm.snaps.length; q++) if (lm.snaps[q][1][m] >= th) { won(r[0], lm.snaps[q][0]); break; }
   });
   BD_LIFT.forEach(function (L) {
-    var th = lfLiftTh(L), top = 0;
+    var top = 0;
     ws.forEach(function (w) { w.x.forEach(function (e) {
       if (!lfLiftHit(L, e)) return;
-      e.sets.forEach(function (q) { var v = +q.w || 0; if (q.r > 0 && v > top) { top = v; th.forEach(function (x, i) { if (top >= x - .05) won(L.ids[i], w.d); }); } });
+      e.sets.forEach(function (q) { var v = +q.w || 0; if (!(q.r > 0)) return; if (v > top) top = v; L.ids.forEach(function (id, i) { if (lfLiftOn(L, i, v)) won(id, w.d); }); });
     }); });
     L.top = top;
   });
   var own = lfOwner(); if (own) { won('owner', own); won('creator', own); }
   if (S.slay) won('slayer', S.slay);
-  if (vol >= 1e7 * uk) { var vv = 0; ws.some(function (w) { vv += woVol(w); if (vv >= 1e7 * uk) { won('v10m', w.d); return true; } return false; }); }
+  if (vol >= 1e7) { var vv = 0; ws.some(function (w) { vv += woVol(w); if (vv >= 1e7) { won('v10m', w.d); return true; } return false; }); }
   var stBest = 0, stRun = 0;
   if (ws.length && S.goal > 0) for (var mq = monday(parseYmd(ws[0].d)); mq <= today(); mq = addDays(mq, 7)) {
     var aq = ymd(mq), bq = ymd(addDays(mq, 6)), wq = ws.filter(function (w) { return w.d >= aq && w.d <= bq; });
@@ -17870,9 +17912,9 @@ function lfBadges() {
   if (prDays.length >= 150) won('vein', prDays[149]); if (prDays.length >= 25) won('pr25', prDays[24]); if (prDays.length >= 50) won('pr50', prDays[49]);
   var vvN = 0, wkV = {}, wkSt = {}, exSn = {}, exNN = 0, exUse = {}, sigBest = 0, postN = 0, cdW = 0, cdTot = 0, cdWk = {};
   ws.forEach(function (w) {
-    var wv3 = woVol(w), v0n = vvN; vvN += wv3; if (v0n < 5e5 * uk && vvN >= 5e5 * uk) won('v500k', w.d);
-    if (wv3 >= 2.5e4 * uk) won('ton25', w.d);
-    var wk3 = ymd(monday(parseYmd(w.d))), wv0 = wkV[wk3] || 0; wkV[wk3] = wv0 + wv3; if (wv0 < 5e4 * uk && wkV[wk3] >= 5e4 * uk) won('wkvol', w.d);
+    var wv3 = woVol(w), v0n = vvN; vvN += wv3; if (v0n < 5e5 && vvN >= 5e5) won('v500k', w.d);
+    if (wv3 >= 2.5e4) won('ton25', w.d);
+    var wk3 = ymd(monday(parseYmd(w.d))), wv0 = wkV[wk3] || 0; wkV[wk3] = wv0 + wv3; if (wv0 < 5e4 && wkV[wk3] >= 5e4) won('wkvol', w.d);
     var sn3 = woSets(w), st0 = wkSt[wk3] || 0; wkSt[wk3] = st0 + sn3; if (st0 < 100 && wkSt[wk3] >= 100) won('setwk100', w.d);
     if (sn3 >= 40) won('sets40', w.d);
     var once = {};
@@ -17889,31 +17931,31 @@ function lfBadges() {
   var bestOf = function (o) { return Object.keys(o).reduce(function (a, k) { return Math.max(a, o[k]); }, 0); };
   var prs30 = prDays.filter(function (d) { return d >= ymd(addDays(today(), -29)); }).length;
   var prog = { wo10: [ws.length, 10], wo50: [ws.length, 50], wo100: [ws.length, 100], st4: [Math.min(streak, 4), 4], st12: [Math.min(streak, 12), 12],
-    pr10: [prs30, 10], v100k: [Math.round(vol / uk), 1e5], v1m: [Math.round(vol / uk), 1e6], first: [ws.length, 1], pr: [0, 1], week: [0, 1], plate3: [0, 1], goal: [0, 1],
+    pr10: [prs30, 10], v100k: [Math.round(vol / uk), Math.round(1e5 / uk)], v1m: [Math.round(vol / uk), Math.round(1e6 / uk)], first: [ws.length, 1], pr: [0, 1], week: [0, 1], plate3: [0, 1], goal: [0, 1],
     stair10: [cdn.stairs, 10], stairhr: [Math.round(cdm.stairs / 60), 10], incl10: [cdn.walk, 10], inclhr: [Math.round(cdm.walk / 60), 10], abs10: [absN, 10], abs50: [absN, 50],
     tgt1: [0, 1], tgtall: fo.length > 1 ? [curMet, fo.length] : [0, 1], tgt4: [Math.min(tStreak, 4), 4], quad: [Math.min(qn, 8), 8],
     duo1: [0, 1], duo10: [Math.min(syN, 10), 10], lead1: [0, 1], unbeat: [Math.min(bcRun, 4), 4], lead3: [Math.min(curRun, 3), 3], squad: [0, 1],
     early: [Math.min(earlyN, 10), 10], owl: [Math.min(owlN, 10), 10], long: [0, 1], ton10: [0, 1], rep300: [0, 1], back: [0, 1], night: [Math.min(hrBest.night, 7), 7], dawn: [Math.min(hrBest.dawn, 7), 7], seven: [Math.min(bestRun, 7), 7], explore: [Math.min(exN, 40), 40],
     pr3: [0, 1], sets30: [0, 1], wkend: [Math.min(wkendN, 4), 4], mon20: [Math.min(monBest, 20), 20], year: [0, 1], cardio25: [Math.min(cdN, 25), 25], leg50: [Math.min(legN, 50), 50],
-    st26: [Math.min(streak, 26), 26], v5m: [Math.round(vol / uk), 5e6], pr100: [Math.min(prDays.length, 100), 100], abs100: [Math.min(absN, 100), 100], duo50: [Math.min(syN, 50), 50], lead10: [Math.min(winN, 10), 10],
+    st26: [Math.min(streak, 26), 26], v5m: [Math.round(vol / uk), Math.round(5e6 / uk)], pr100: [Math.min(prDays.length, 100), 100], abs100: [Math.min(absN, 100), 100], duo50: [Math.min(syN, 50), 50], lead10: [Math.min(winN, 10), 10],
     ton15: [0, 1], ton20: [0, 1], rep1k: [Math.min(wkRepBest, 1000), 1000], rep2k: [Math.min(wkRepBest, 2000), 2000], leg100: [Math.min(legN, 100), 100], leg200: [Math.min(legN, 200), 200],
     zero: [Math.min(zBest, 14), 14], newyear: [0, 1], century: [0, 1], twice: [0, 1], wave: [0, 1], trio: [0, 1], landslide: [0, 1], photo: [0, 1], pack: [0, 1], slayer: [0, 1] };
   ['chest', 'bk', 'sh', 'arm'].forEach(function (pp) { [50, 100, 200].forEach(function (n) { prog[pp + n] = [Math.min(partN[pp], n), n]; }); });
   [['sets500', setT, 500], ['sets2k', setT, 2000], ['sets5k', setT, 5000], ['hr25', Math.floor(minT / 60), 25], ['hr100', Math.floor(minT / 60), 100], ['hr250', Math.floor(minT / 60), 250],
-    ['rp10k', repT, 1e4], ['rp50k', repT, 5e4], ['rp100k', repT, 1e5], ['mo3', moHit, 3], ['mo6', moHit, 6], ['mo12', moHit, 12], ['wo365', ws.length, 365], ['st52', stBest, 52], ['v10m', Math.round(vol / uk), 1e7]]
+    ['rp10k', repT, 1e4], ['rp50k', repT, 5e4], ['rp100k', repT, 1e5], ['mo3', moHit, 3], ['mo6', moHit, 6], ['mo12', moHit, 12], ['wo365', ws.length, 365], ['st52', stBest, 52], ['v10m', Math.round(vol / uk), Math.round(1e7 / uk)]]
     .forEach(function (q) { prog[q[0]] = [Math.min(q[1], q[2]), q[2]]; });
-  prog.forge = [Math.min(setT, 1000), 1000]; prog.stormc = [Math.min(Math.round(vol / uk), 2e6), 2e6]; prog.summit = [Math.min(Math.round(cdm.walk / 60), 25), 25];
+  prog.forge = [Math.min(setT, 1000), 1000]; prog.stormc = [Math.min(Math.round(vol / uk), Math.round(2e6 / uk)), Math.round(2e6 / uk)]; prog.summit = [Math.min(Math.round(cdm.walk / 60), 25), 25];
   prog.sands = [Math.min(Math.floor(minT / 60), 150), 150]; prog.vein = [Math.min(prDays.length, 150), 150]; prog.wayf = [Math.min(exNN, 120), 120]; prog.dontmiss = [Math.min(fullRun, 4), 4];
   [['ss', [5, 25, 100, 250, 600]], ['ds', [5, 25, 100, 250, 600]], ['wu', [25, 100, 300, 750, 1500]]].forEach(function (c) { c[1].forEach(function (th, i) { prog[c[0] + (i === 3 ? 'x' : i === 4 ? 'm' : i + 1)] = [Math.min(tcn[c[0]], th), th]; }); });
   BD_NEW.forEach(function (r) {
     var m = r[5], th = r[6], val = m === 'dst' ? dr.best : m === 'duo' ? synD.length : m === 'lead' ? leadD.length : m === 'amrun' ? amBest : m === 'tstreak' ? tStreak : lm.last[m] || 0, hrs = m === 'min' || m === 'cdm';
     prog[r[0]] = hrs ? [Math.min(Math.floor(val / 60), th / 60), th / 60] : [Math.min(val, th), th];
   });
-  BD_LIFT.forEach(function (L) { var th = lfLiftTh(L); L.ids.forEach(function (id, i) { prog[id] = [Math.min(L.top || 0, th[i]), th[i]]; }); });
-  prog.drakefire = [Math.min(ws.length, 750), 750]; prog.phoenix = [Math.min(phBest, 10), 10]; prog.leviathan = [Math.min(Math.round(vol / uk), 25e6), 25e6]; prog.ouroboros = [Math.min(stBest, 104), 104];
+  BD_LIFT.forEach(function (L) { var th = lfLiftTh(L); L.ids.forEach(function (id, i) { prog[id] = [Math.min(L.top || 0, th[i]), th[i]]; if (!out[id] && L.top >= th[i]) prog[id].push(L.top, S.unit === 'lb' ? L.kg[i] : L.lb[i] * LB); }); });
+  prog.drakefire = [Math.min(ws.length, 750), 750]; prog.phoenix = [Math.min(phBest, 10), 10]; prog.leviathan = [Math.min(Math.round(vol / uk), Math.round(25e6 / uk)), Math.round(25e6 / uk)]; prog.ouroboros = [Math.min(stBest, 104), 104];
   prog.eclipse = [Math.min(earlyN, 100), 100]; prog.moonrise = [Math.min(owlN, 100), 100]; prog.colossus = [0, 1]; prog.atlas = [0, 1];
   ['allmus', 'dec31', 'friday13', 'leap', 'ironwk', 'plate4', 'ton25', 'sets40'].concat(['witching', 'marathon', 'lucky7', 'mirror', 'piday', 'clockwork', 'eleven', 'five5', 'valentine', 'lunar', 'easter', 'halloween', 'stpat', 'xmaseve', 'xmas', 'boxday', 'nyeve', 'nyday', 'festive']).forEach(function (k) { prog[k] = [0, 1]; });
-  [['wo250', ws.length, 250], ['wo500', ws.length, 500], ['v500k', Math.round(vol / uk), 5e5], ['wkvol', Math.round(bestOf(wkV) / uk), 5e4], ['setwk100', bestOf(wkSt), 100],
+  [['wo250', ws.length, 250], ['wo500', ws.length, 500], ['v500k', Math.round(vol / uk), Math.round(5e5 / uk)], ['wkvol', Math.round(bestOf(wkV) / uk), Math.round(5e4 / uk)], ['setwk100', bestOf(wkSt), 100],
     ['pr25', prDays.length, 25], ['pr50', prDays.length, 50], ['ex15', exNN, 15], ['ex80', exNN, 80], ['sig50', sigBest, 50], ['sig100', sigBest, 100], ['tgt12', tStreak, 12],
     ['allmus4', amBest, 4], ['zodiac', amBest, 8], ['koipond', Math.floor(cdTot / 60), 100], ['post50', postN, 50], ['cdwk', bestOf(cdWk), 5], ['cardio100', cdW, 100], ['cdh50', Math.floor(cdTot / 60), 50]]
     .forEach(function (q) { prog[q[0]] = [Math.min(q[1], q[2]), q[2]]; });
@@ -17924,7 +17966,11 @@ function lfBadges() {
 }
 function lfBadgeProg(x) {
   var p = x.p; if (!p || p[1] === 1) return 'Locked';
-  if (BD_LIFTID[x.b.id]) return fmtW(p[0]) + ' / ' + fmtW(p[1]) + ' ' + S.unit;
+  /* past this unit's number and not won: it was loaded in the other unit, so it is said in that one, 310 / 315 lb rather than a full 140 / 140 kg */
+  if (BD_LIFTID[x.b.id]) {
+    if (p[2]) { var o = S.unit !== 'lb', d = function (v) { return String(Math.round((o ? v / LB : v) * 10) / 10); }; return d(p[2]) + ' / ' + d(p[3]) + (o ? ' lb' : ' kg'); }
+    return fmtW(p[0]) + ' / ' + fmtW(p[1]) + ' ' + S.unit;
+  }
   if (x.b.id === 'v500k' || x.b.id === 'wkvol' || x.b.id === 'v100k' || x.b.id === 'v1m' || x.b.id === 'v5m' || x.b.id === 'v10m' || x.b.id === 'rep1k' || x.b.id === 'rep2k' || /^rp|^sets/.test(x.b.id)) return fmtBig(p[0]) + ' / ' + fmtBig(p[1]);
   if (x.b.id === 'stormc' || x.b.id === 'leviathan') return fmtBig(p[0]) + ' / ' + fmtBig(p[1]);
   if (x.b.id === 'sands' || x.b.id === 'summit') return Math.min(p[0], p[1]) + ' / ' + p[1] + ' h';
@@ -20575,7 +20621,7 @@ function lfBadgeNew() {
    it and the plaque is struck again — nothing is stored, it is the record. */
 function lfRecords() {
   var best = {};
-  woSorted().forEach(function (w) { w.x.forEach(function (e) { e.sets.forEach(function (q) { if (!(q.w > 0) || !(q.r > 0)) return; var v = e1rm(q.w, q.r); if (!best[e.id] || v > best[e.id].v + 1e-9) best[e.id] = { v: v, w: q.w, r: q.r, d: w.d, n: e.n }; }); }); });
+  woSorted().forEach(function (w) { w.x.forEach(function (e) { if (!lfAst(e.id, e.n)) e.sets.forEach(function (q) { if (!(q.w > 0) || !(q.r > 0)) return; var v = e1rm(q.w, q.r); if (!best[e.id] || v > best[e.id].v + 1e-9) best[e.id] = { v: v, w: q.w, r: q.r, d: w.d, n: e.n }; }); }); });
   return Object.keys(best).map(function (id) {
     var o = best[id], nm = exName(id, o.n), wt = fmtW(o.w);
     var ex = exById(id), h = 0; for (var hi = 0; hi < id.length; hi++) h = (h * 31 + id.charCodeAt(hi)) >>> 0;
