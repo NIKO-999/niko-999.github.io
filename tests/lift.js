@@ -3042,9 +3042,15 @@ const freeze = (at) => `(() => {
     ok('the week is a flower: a petal for each workout in the goal and a heart in each one done', fl.svgs === 1 && fl.petals === 5 + 3, JSON.stringify(fl));
     /* BAMBOO, on report: a leaf a set was thirteen leaves a muscle. One thin stalk cut into its sets, and no leaf drawn over it. */
     ok('a target is one thin stalk cut into as many pieces as it has sets, with no row of leaves', fl.n.length > 5 && fl.n.every((x) => x > 0) && fl.bar.every((b) => /^7:(none|normal):true$/.test(b)), JSON.stringify([fl.n, fl.bar.slice(0, 3)]));
+    /* THE FRIENDS RING IS A BLOOM in Solvas: a ring of petals a person, a petal a workout in their goal, the done ones in their colour. The glow is night's alone. */
+    const bloomOf = () => page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = lfBali.flower([{ c: '#ff0000', n: 2, g: 5 }, { c: '#00ff00', n: 0, g: 3 }, { c: '#0000ff', n: 9, g: 4 }]); const on = [...d.querySelectorAll('.lb-on')]; return { paths: d.querySelectorAll('path').length, on: on.map((g) => g.getAttribute('fill') + ':' + g.querySelectorAll('path').length), glow: /\.lb-fl \.lb-on\{filter/.test(document.querySelector('#lbCss').textContent), dot: /\.fr-rg-k\{box-shadow/.test(document.querySelector('#lbCss').textContent) }; });
+    const blL = await bloomOf();
+    ok('the friends ring is a bloom: a petal a workout in each goal, lit in their colour, and flat by day', blL.paths === 12 && blL.on.join() === '#ff0000:2,#0000ff:4' && !blL.glow && !blL.dot, JSON.stringify(blL));
     const lum = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
     ok('the light page is paper', lum(l2.bg) > .85, l2.bg);
     await page.evaluate(() => localStorage.setItem('lift.mode.v1', 'dark')); await page.reload(); await page.waitForTimeout(600); await page.click('.lf-bar [data-v="home"]'); await settle(page);
+    const blD = await bloomOf();
+    ok('at night the lit petals and the dot beside a name glow', blD.paths === 12 && blD.glow && blD.dot, JSON.stringify(blD));
     const dk = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(document.querySelector('#lfHome .lf-card')).backgroundColor }));
     const grey = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map(Number); return Math.max(...v) - Math.min(...v) <= 3; };
     ok('the dark one is black with charcoal cards, no green behind anything', lum(dk.bg) < .001 && grey(dk.card) && lum(dk.card) < .02 && !/, 0(\.\d+)?\)$/.test(dk.card.replace('rgb(', '')), JSON.stringify(dk));
