@@ -27,6 +27,7 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "setSnapshot", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setIcon", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "tap", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scanLabel", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise),
@@ -54,6 +55,18 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func caps(_ call: CAPPluginCall) {
         let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupId) != nil
         call.resolve(["group": group])
+    }
+
+    /// A tap you feel, for the streak: a light one as each day ticks off, and
+    /// the phone's own success as today lands. iOS plays nothing where the
+    /// person has haptics off, so there is nothing to ask first.
+    @objc func tap(_ call: CAPPluginCall) {
+        let done = call.getString("k") == "done"
+        DispatchQueue.main.async {
+            if done { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+            else { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+            call.resolve()
+        }
     }
 
     /// A JPEG as base64, already upright (the page draws it through a canvas).

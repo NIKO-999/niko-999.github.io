@@ -339,24 +339,22 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 /* the streak card, Lift's own */
 .fu-stc { padding: 8px 10px 6px; position: relative; }
 /* the streak's light, tier by tier */
-@property --myth { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-/* THE MYTHIC BANDS, a colourway each hundred days: the first the prism,
-   then an aurora, then a solar flare in gold and crimson, and past four
-   hundred the deep blue of space with starlight in it. Every rule for a
-   mythic thing reads these four, so a band is four colours and nothing else */
-:root { --m1: #b388ff; --m2: #ff6ec7; --m3: #ffd36e; --m4: #6ee7ff; }
-[data-myth="2"] { --m1: #34d399; --m2: #22d3ee; --m3: #a78bfa; --m4: #bef264; }
-[data-myth="3"] { --m1: #ffb300; --m2: #ff5722; --m3: #ff1744; --m4: #fff1a8; }
-[data-myth="4"] { --m1: #5b6cff; --m2: #e0e7ff; --m3: #c026d3; --m4: #38bdf8; }
-/* the solar and cosmic bands are rarer, and look it: a second ring of
-   light outside the first, sparks, and a stronger breath */
-body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="3"] .fu-celc, body .fu-cel[data-myth="4"] .fu-celc { box-shadow: 0 0 0 4px color-mix(in srgb, var(--m1) 18%, transparent), 0 0 38px color-mix(in srgb, var(--m2) 45%, transparent), 0 0 70px color-mix(in srgb, var(--m1) 25%, transparent); animation: fu-mythbreath 2.6s ease-in-out infinite; }
-.fr-cd[data-myth="3"]::after, .fr-cd[data-myth="4"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 12% 18%, #fff 0 1.6px, transparent 2.6px), radial-gradient(circle at 86% 14%, var(--m4) 0 2px, transparent 3px), radial-gradient(circle at 78% 52%, var(--m1) 0 1.4px, transparent 2.4px), radial-gradient(circle at 18% 64%, var(--m2) 0 1.8px, transparent 2.8px), radial-gradient(circle at 52% 8%, #fff 0 1.3px, transparent 2.3px), radial-gradient(circle at 92% 82%, #fff 0 1.2px, transparent 2.2px), radial-gradient(circle at 6% 88%, var(--m4) 0 1.4px, transparent 2.4px); animation: fu-twinkle 1.6s ease-in-out infinite; }
-@keyframes fu-mythbreath { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--m1) 26%, transparent), 0 0 52px color-mix(in srgb, var(--m2) 60%, transparent), 0 0 96px color-mix(in srgb, var(--m1) 35%, transparent); } }
-@keyframes fu-twinkle { 0%, 100% { opacity: .35; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.1); } }
-@keyframes fu-myth { to { --myth: 360deg; } }
-@keyframes fu-mythx { to { background-position: -200% 0; } }
-/* THE CELEBRATION: one card in the middle of a dimmed screen, the number
+/* A HUNDRED DAYS AND UP IS ONE PLAIN COLOUR, on request: the rainbow in the number and the rim, the light turning behind it and the foil shine that slid over the card are gone. Each hundred has its own colour (FU_MYTHC); past three hundred the glow breathes. */
+body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="3"] .fu-celc, body .fu-cel[data-myth="4"] .fu-celc { animation: fu-mythbreath 2.6s ease-in-out infinite; }
+@keyframes fu-mythbreath { 50% { box-shadow: 0 0 0 1.5px var(--rc), 0 0 56px color-mix(in srgb, var(--rc) 45%, transparent); } }
+/* A STREAK IS A MESSAGE, NOT A CARD, on request, and day by day was chosen off three that could be played: it springs out of the streak beside Today, the last seven days tick off one after another, today lands last and the count goes up with it, then it goes back into the streak. It covers nothing that has to be pressed for long and dims nothing, so the app is never held up: a tap sends it away, and so does leaving Today. */
+.fu-dbd { position: absolute; z-index: 30; left: 16px; right: 16px; max-width: 398px; margin: 0 auto; padding: 20px 18px 20px; border-radius: 28px; background: var(--card); color: var(--ink); box-shadow: 0 18px 46px rgba(0, 0, 0, .26), 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent); cursor: pointer; opacity: 0; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+:root[data-mode="dark"] .fu-dbd { background: color-mix(in srgb, var(--card) 88%, #fff); }
+.fu-dbdt { position: absolute; top: -7px; width: 18px; height: 18px; margin-left: -9px; border-radius: 5px; background: inherit; transform: rotate(45deg); } .fu-dbdt[hidden] { display: none; }
+.fu-dbdh { position: relative; display: flex; align-items: center; gap: 12px; }
+.fu-dbdo { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--pc); } .fu-dbdo svg { display: block; width: 26px; fill: #fff; overflow: visible; transform-origin: 50% 90%; }
+.fu-dbdh b { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; } .fu-dbdh small { font: inherit; letter-spacing: inherit; } .fu-dbdh em { display: inline-block; font-style: normal; font-variant-numeric: tabular-nums; } .fu-dbdh span { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.3; color: var(--dim); text-wrap: balance; }
+.fu-dbdw { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 18px; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--dim); }
+.fu-dbdw i { position: relative; display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 6px; border-radius: 50%; background: var(--mark-off); } .fu-dbdw u { position: absolute; inset: 0; border-radius: 50%; background: var(--pc); }
+.fu-dbdw svg { position: relative; width: 19px; height: 19px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .fu-dbdw path { stroke-dasharray: 22; }
+.fu-dbd > p { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.fu-dbds { position: absolute; border-radius: 50%; background: var(--pc); pointer-events: none; }
+/* A CARD HELD UP TO LOOK AT, off a friend's page: one card in the middle of a dimmed screen, the number
    rising out of its own light */
 .fu-cel { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; transition: opacity .3s ease; }
 .fu-cel.is-up { opacity: 1; }
@@ -367,30 +365,21 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-celf .fu-ic { width: 30px; height: 30px; }
 .fu-celc b { position: relative; display: block; font-size: 72px; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-top: 6px; color: var(--ink); animation: fu-celin .7s var(--ease) both; }
 .fu-celu { position: relative; display: block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin-top: 6px; }
-.fu-cel[data-tier="4"] .fu-celu, .fu-cel[data-tier="5"] .fu-celu, .fu-cel[data-tier="6"] .fu-celu { color: var(--ink); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
-.fu-cel[data-tier="5"] .fu-celc::after, .fu-cel[data-tier="6"] .fu-celc::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 12% 18%, #fff 0 1.6px, transparent 2.6px), radial-gradient(circle at 86% 14%, var(--m3) 0 2px, transparent 3px), radial-gradient(circle at 78% 46%, var(--m4) 0 1.4px, transparent 2.4px), radial-gradient(circle at 18% 58%, var(--m2) 0 1.8px, transparent 2.8px), radial-gradient(circle at 52% 8%, var(--m1) 0 1.3px, transparent 2.3px), radial-gradient(circle at 92% 70%, #fff 0 1.2px, transparent 2.2px), radial-gradient(circle at 6% 82%, var(--m3) 0 1.4px, transparent 2.4px); animation: fu-twinkle 1.6s ease-in-out infinite; }
 .fu-celt { position: relative; font-size: 15px; line-height: 1.4; color: var(--ink); margin: 16px 4px 10px; }
-.fu-celgo { position: relative; display: block; margin: 0 auto; min-height: 44px; padding: 0 20px; font-size: 16px; font-weight: 600; color: var(--ink); }
-.fu-celgo:active { opacity: .6; }
-.fu-celgo:focus { outline: none; }
-.fu-celgo:focus-visible { outline: 2px solid var(--dim); outline-offset: 2px; border-radius: 10px; }
 .fu-celr { position: relative; display: block; margin-top: 4px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--rc, var(--dim)); }
-.fu-cel[data-rar="6"] .fu-celr { background: linear-gradient(90deg, color-mix(in srgb, var(--m1) 45%, #fff), color-mix(in srgb, var(--m2) 45%, #fff), color-mix(in srgb, var(--m3) 45%, #fff), color-mix(in srgb, var(--m4) 45%, #fff), color-mix(in srgb, var(--m1) 45%, #fff)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fu-mythx 4s linear infinite; }
-.fu-cel[data-rar]:not([data-rar="6"]) .fu-celo { background: radial-gradient(circle, color-mix(in srgb, var(--rc) 50%, transparent), transparent 65%); }
-.fu-cel[data-rar]:not([data-rar="6"]) .fu-celf { color: var(--rc); filter: drop-shadow(0 0 6px var(--rc)); }
-.fu-cel[data-rar]:not([data-rar="6"]) .fu-celc b { color: color-mix(in srgb, var(--rc) 55%, #fff); text-shadow: 0 0 22px color-mix(in srgb, var(--rc) 55%, transparent); }
-.fu-cel[data-rar]:not([data-rar="6"]) .fu-celc { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 70%, transparent), 0 0 40px color-mix(in srgb, var(--rc) 25%, transparent); }
-.fu-cel[data-tier="4"] .fu-celo, .fu-cel[data-tier="5"] .fu-celo, .fu-cel[data-tier="6"] .fu-celo { width: 300px; height: 300px; margin-left: -150px; top: 10px; background: conic-gradient(from var(--myth), var(--m1), var(--m2), var(--m3), var(--m4), var(--m1)); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); filter: blur(14px); opacity: .75; animation: fu-myth 5s linear infinite, fu-celpulse 2.4s ease-in-out infinite; }
-.fu-cel[data-tier="4"] .fu-celc b, .fu-cel[data-tier="5"] .fu-celc b, .fu-cel[data-tier="6"] .fu-celc b { background: linear-gradient(90deg, color-mix(in srgb, var(--m1) 45%, #fff), color-mix(in srgb, var(--m2) 45%, #fff), color-mix(in srgb, var(--m3) 45%, #fff), color-mix(in srgb, var(--m4) 45%, #fff), color-mix(in srgb, var(--m1) 45%, #fff)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fu-celin .7s var(--ease) both, fu-mythx 4s linear infinite; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--m2) 45%, transparent)); }
-.fu-cel[data-tier="4"] .fu-celf, .fu-cel[data-tier="5"] .fu-celf, .fu-cel[data-tier="6"] .fu-celf { color: #ffb35c; filter: drop-shadow(0 0 8px #ff9b4a); }
-.fu-cel[data-tier="4"] .fu-celc::before, .fu-cel[data-tier="5"] .fu-celc::before, .fu-cel[data-tier="6"] .fu-celc::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--myth), var(--m1), var(--m2), var(--m3), var(--m4), var(--m1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: fu-myth 5s linear infinite; pointer-events: none; }
+.fu-cel[data-rar] .fu-celo { background: radial-gradient(circle, color-mix(in srgb, var(--rc) 50%, transparent), transparent 65%); }
+.fu-cel[data-rar] .fu-celf { color: var(--rc); filter: drop-shadow(0 0 6px var(--rc)); }
+.fu-cel[data-rar] .fu-celc b { color: color-mix(in srgb, var(--rc) 55%, #fff); text-shadow: 0 0 22px color-mix(in srgb, var(--rc) 55%, transparent); }
+.fu-cel[data-rar] .fu-celc { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 70%, transparent), 0 0 40px color-mix(in srgb, var(--rc) 25%, transparent); }
 @keyframes fu-celin { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.08); } 100% { transform: none; } }
 @keyframes fu-celpulse { 50% { transform: scale(1.08); opacity: .9; } }
-@media (prefers-reduced-motion: reduce) { .fu-stc, .fu-stc::before, .fu-stc::after, .fu-stc .fu-sttag b, .fu-stc .fu-sttag::after, .fu-celo, .fu-celc b, .fu-celc::before, .fu-celc::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fu-stc, .fu-stc::before, .fu-stc::after, .fu-stc .fu-sttag b, .fu-stc .fu-sttag::after, .fu-celo, .fu-celc b { animation: none !important; } }
 .fu-sth { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .fu-stt { min-width: 0; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fu-stt b { font-size: 16px; color: var(--ink); margin-right: 6px; letter-spacing: -.02em; }
 .fu-stt i { font-style: normal; font-weight: 700; font-size: 9.5px; letter-spacing: .03em; text-transform: uppercase; }
+/* the press reaches past the words, up into the room over them and no lower than the week's own card */
+button.fu-sttag { position: relative; padding: 0; border: 0; background: none; font-family: inherit; line-height: inherit; cursor: pointer; touch-action: manipulation; } button.fu-sttag::before { content: ''; position: absolute; inset: -20px -8px -8px; } button.fu-sttag:active { opacity: .6; } button.fu-sttag:focus-visible { outline: 2px solid var(--dim); outline-offset: 4px; border-radius: 6px; }
 .fu-sttag { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 12.5px; color: var(--log-ink); }
 .fu-sttag .fu-ic { width: 14px; height: 14px; color: var(--log-ink); }
 .fu-sttag b { font-weight: 600; }
@@ -1107,63 +1096,29 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 /* half size on a page: the card says the streak, the page says the rest; pressed, it comes up full size */
 .fr-cd.is-one { width: 354px; max-width: 200%; zoom: .5; margin: 32px auto 0; }
 .fr-cd.is-pick { outline: 2px solid var(--ink); outline-offset: 4px; }
-/* FROM EPIC UP THE CARD IS ALIVE: the light behind the number breathes,
-   and a band of the rarity's light passes slowly through the card */
-.fu-sheen { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; display: none; background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--rc) 22%, transparent) 47%, color-mix(in srgb, #fff 10%, transparent) 50%, color-mix(in srgb, var(--rc) 22%, transparent) 53%, transparent 65%) -150% 0 / 250% 100% no-repeat; animation: fu-sheen 4.5s ease-in-out infinite; }
-[data-rar="4"] > .fu-sheen, [data-rar="5"] > .fu-sheen, [data-rar="6"] > .fu-sheen, [data-rar="4"] .fu-celc > .fu-sheen, [data-rar="5"] .fu-celc > .fu-sheen, [data-rar="6"] .fu-celc > .fu-sheen { display: block; }
-[data-rar="6"] > .fu-sheen, [data-rar="6"] .fu-celc > .fu-sheen { background-image: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--m1) 22%, transparent) 45%, rgba(255, 255, 255, .16) 50%, color-mix(in srgb, var(--m3) 22%, transparent) 55%, transparent 65%); animation-duration: 3.5s; }
-.fr-cd[data-rar="4"] .fr-cdo, .fr-cd[data-rar="5"] .fr-cdo { animation: fu-celpulse 2.6s ease-in-out infinite; }
-.fr-cd[data-rar="6"] .fr-cdo { animation: fu-myth 5s linear infinite, fu-celpulse 2.4s ease-in-out infinite; }
-.fr-cd[data-rar="4"], .fr-cd[data-rar="5"] { animation: fu-cdglow 3s ease-in-out infinite; }
-/* SPACE, INSIDE A MYTHIC CARD: stars crossing it, and each band its own
-   weather. The hundreds a galaxy, the two hundreds an aurora, the three
-   hundreds meteors burning through, past four hundred shooting stars in
-   deep space. All of it clipped to the card and none of it behind the
-   words, where it would cost them their contrast */
+/* from Epic up the light behind the number breathes */
+.fr-cd[data-rar="4"] .fr-cdo, .fr-cd[data-rar="5"] .fr-cdo, .fr-cd[data-rar="6"] .fr-cdo { animation: fu-celpulse 2.6s ease-in-out infinite; }
+.fr-cd[data-rar="4"], .fr-cd[data-rar="5"], .fr-cd[data-rar="6"] { animation: fu-cdglow 3s ease-in-out infinite; }
+/* STARS on the dark face of a mythic card, and shooting stars past three hundred: white, and nothing coloured. On the light face they are not drawn, because a white star on a white card is dirt. */
 .fu-space { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; display: none; }
-[data-myth] .fu-space { display: block; }
+:root[data-mode="dark"] [data-myth] .fu-space { display: block; }
 .fu-space::before { content: ''; position: absolute; inset: 0 -100% 0 0;
-  background: radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,.8), transparent), radial-gradient(1.5px 1.5px at 55% 35%, #fff, transparent), radial-gradient(1px 1px at 75% 85%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 88% 12%, #fff, transparent), radial-gradient(1.2px 1.2px at 42% 92%, var(--m4), transparent), radial-gradient(1px 1px at 65% 55%, var(--m1), transparent), radial-gradient(1px 1px at 20% 48%, rgba(255,255,255,.6), transparent);
-  background-size: 140px 120px; opacity: .8; animation: fu-stars 38s linear infinite; }
-.fu-space::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 50% at 28% 70%, color-mix(in srgb, var(--m1) 22%, transparent), transparent 70%), radial-gradient(50% 40% at 78% 25%, color-mix(in srgb, var(--m2) 18%, transparent), transparent 70%); animation: fu-nebula 12s ease-in-out infinite alternate; }
+  background: radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,.8), transparent), radial-gradient(1.5px 1.5px at 55% 35%, #fff, transparent), radial-gradient(1px 1px at 75% 85%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 88% 12%, #fff, transparent), radial-gradient(1px 1px at 20% 48%, rgba(255,255,255,.6), transparent);
+  background-size: 140px 120px; opacity: .7; animation: fu-stars 38s linear infinite; }
 .fu-space i { position: absolute; display: none; }
-/* AURORA: a curtain of light swaying across the top */
-[data-myth="2"] .fu-space i:first-child { display: block; left: -20%; right: -20%; top: -10%; height: 70%; background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--m1) 35%, transparent) 30%, color-mix(in srgb, var(--m2) 30%, transparent) 50%, color-mix(in srgb, var(--m3) 28%, transparent) 70%, transparent 90%); filter: blur(14px); border-radius: 50%; animation: fu-aurora 7s ease-in-out infinite alternate; }
-/* SOLAR: two meteors burning through on their own clocks */
-[data-myth="3"] .fu-space i, [data-myth="4"] .fu-space i { display: block; top: -4%; left: 82%; width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--m2) 70%, transparent), #fff); filter: drop-shadow(0 0 6px var(--m1)); transform-origin: center; opacity: 0; animation: fu-meteor 3.4s ease-in infinite; }
-[data-myth="3"] .fu-space i::after { content: ''; position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 4px var(--m1), 0 0 18px 8px color-mix(in srgb, var(--m2) 60%, transparent); }
+[data-myth="3"] .fu-space i, [data-myth="4"] .fu-space i { display: block; top: -4%; left: 82%; width: 90px; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff); transform-origin: center; opacity: 0; animation: fu-meteor 3.4s ease-in infinite; }
 [data-myth="3"] .fu-space i:last-child, [data-myth="4"] .fu-space i:last-child { left: 108%; top: 30%; animation-delay: 1.9s; animation-duration: 4.1s; }
-/* COSMIC: thinner, faster, white shooting stars, and twice the stars */
-[data-myth="4"] .fu-space i { width: 90px; height: 1.5px; background: linear-gradient(90deg, transparent, #fff); filter: drop-shadow(0 0 4px var(--m4)); animation-duration: 2.6s; }
-[data-myth="4"] .fu-space::before { background-size: 90px 80px; opacity: 1; animation-duration: 26s; }
 @keyframes fu-stars { to { transform: translateX(-50%); } }
-@keyframes fu-nebula { to { transform: scale(1.15) translate(4%, -3%); opacity: .7; } }
-@keyframes fu-aurora { 0% { transform: translateX(-10%) skewX(-8deg); opacity: .7; } 100% { transform: translateX(10%) skewX(8deg); opacity: 1; } }
 @keyframes fu-meteor { 0% { transform: translate(0, 0) rotate(152deg); opacity: 0; } 8% { opacity: 1; } 45% { opacity: 1; } 55%, 100% { transform: translate(-340px, 180px) rotate(152deg); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .fu-space::before, .fu-space::after, .fu-space i { animation: none !important; } .fu-space i { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fu-space::before, .fu-space i { animation: none !important; } .fu-space i { display: none !important; } }
 .is-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ease); touch-action: pan-y; }
 .is-tilt.is-live { transition: transform .08s linear; }
 .fu-celx { position: absolute; top: calc(var(--safe-t) + 14px); right: 18px; z-index: 2; }
 #frCard { cursor: pointer; }
 .fu-cel.is-up .fu-celc.is-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-.fu-shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; display: none; z-index: 2; mix-blend-mode: screen;
-  background: radial-gradient(60% 80% at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, .22), transparent 60%), linear-gradient(115deg, transparent calc(var(--sx, 50%) - 30%), color-mix(in srgb, var(--m1) 35%, transparent) calc(var(--sx, 50%) - 12%), rgba(255, 255, 255, .28) var(--sx, 50%), color-mix(in srgb, var(--m3) 35%, transparent) calc(var(--sx, 50%) + 12%), transparent calc(var(--sx, 50%) + 30%)); opacity: .55; transition: opacity .3s ease; }
-[data-myth] .fu-shine, [data-myth] .fu-celc .fu-shine { display: block; }
-.is-tilt.is-live .fu-shine { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .is-tilt { transform: none !important; } }
-/* GLASS: the rim catches light. A gradient edge, bright where the light
-   falls and the rarity's colour where it turns, a lit top edge and a dark
-   bottom one, and a soft reflection over the top of the face */
-.fu-glass { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
-  background: linear-gradient(170deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03) 28%, transparent 46%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 -1px 0 rgba(0, 0, 0, .45), inset 1px 0 0 rgba(255, 255, 255, .08), inset 0 0 22px color-mix(in srgb, var(--rc, #fff) 12%, transparent); }
-.fu-glass::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
-  background: linear-gradient(140deg, rgba(255, 255, 255, .85), color-mix(in srgb, var(--rc, #fff) 75%, transparent) 22%, rgba(255, 255, 255, .06) 50%, color-mix(in srgb, var(--rc, #fff) 70%, transparent) 78%, rgba(255, 255, 255, .55));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-[data-rar="6"] .fu-glass::before { background: linear-gradient(140deg, rgba(255, 255, 255, .8), transparent 26%, transparent 74%, rgba(255, 255, 255, .5)); }
-@keyframes fu-sheen { 0% { background-position: 150% 0; } 60%, 100% { background-position: -150% 0; } }
 @keyframes fu-cdglow { 50% { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 90%, transparent), 0 0 44px color-mix(in srgb, var(--rc) 40%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .fu-sheen, .fr-cd { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fr-cd, .fu-cel .fu-celc { animation: none !important; } }
 /* EACH CARD IS THE CELEBRATION, kept: the same number, light and rarity,
    at the size it came up at, one after another to swipe through */
 .fr-cd { position: relative; flex: none; width: min(78%, 290px); padding: 26px 18px 22px; border-radius: 26px; background: var(--card); text-align: center; overflow: hidden; scroll-snap-align: start; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 70%, transparent), 0 0 30px color-mix(in srgb, var(--rc) 22%, transparent); }
@@ -1184,14 +1139,9 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-cd[data-rar="1"] b, .fr-cd[data-rar="2"] b, .fr-cd[data-rar="3"] b { text-shadow: none; }
 .fu-cel.fu-cel.fu-cel[data-rar="1"] .fu-celc, .fu-cel.fu-cel.fu-cel[data-rar="2"] .fu-celc, .fu-cel.fu-cel.fu-cel[data-rar="3"] .fu-celc,
 .fr-cd[data-rar="1"], .fr-cd[data-rar="2"], .fr-cd[data-rar="3"] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc) 45%, transparent); }
-.fr-cd[data-rar="6"] { box-shadow: 0 0 30px color-mix(in srgb, var(--m1) 35%, transparent); }
-.fr-cd[data-rar="6"]::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--myth), var(--m1), var(--m2), var(--m3), var(--m4), var(--m1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: fu-myth 6s linear infinite; pointer-events: none; }
-.fr-cd[data-rar="6"] .fr-cdo { width: 260px; height: 260px; margin-left: -130px; top: -6px; background: conic-gradient(from var(--myth), var(--m1), var(--m2), var(--m3), var(--m4), var(--m1)); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); filter: blur(14px); opacity: .7; animation: fu-myth 5s linear infinite; }
-.fr-cd[data-rar="6"] b, .fr-cd[data-rar="6"] small { background: linear-gradient(90deg, color-mix(in srgb, var(--m1) 45%, #fff), color-mix(in srgb, var(--m2) 45%, #fff), color-mix(in srgb, var(--m3) 45%, #fff), color-mix(in srgb, var(--m4) 45%, #fff), color-mix(in srgb, var(--m1) 45%, #fff)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; animation: fu-mythx 4s linear infinite; }
-.fr-cd[data-rar="6"] b { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--m2) 45%, transparent)); }
-.fr-cd[data-rar="6"] .fr-cdu { color: var(--ink); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
-.fr-cd[data-rar="6"] .fr-cdf { color: #ffb35c; filter: drop-shadow(0 0 8px #ff9b4a); }
-@media (prefers-reduced-motion: reduce) { .fr-cd::before, .fr-cdo, .fr-cd b, .fr-cd small, .fu-celr { animation: none !important; } }
+/* on the light face the number is written in its colour, not a pale mix of it, or it cannot be read */
+:root[data-mode="light"] .fu-cel[data-rar] .fu-celc b, :root[data-mode="light"] .fr-cd[data-rar] b, :root[data-mode="light"] .fu-cel[data-rar] .fu-celr, :root[data-mode="light"] .fr-cd[data-rar] small { color: color-mix(in srgb, var(--rc) 66%, #1c1c1e); text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .fr-cdo { animation: none !important; } }
 /* A PERSON IS A CARD, AND THE CARD IS THEIR TODAY: a ring for how far
    through their goal they are with their initial in it, their name in
    their colour, what they have eaten of what, and the last thing logged.
@@ -1633,6 +1583,139 @@ function fuBaseFood(b) {
   var sv = [{ n: '100 g', m: 1 }];
   if (b[5]) b[5].split('|').forEach(function (s) { var p = s.split(':'); sv.push({ n: p[0] + ' · ' + p[1] + ' g', m: +p[1] / 100 }); });
   return { id: 'b_' + b[0], n: b[1], per: { g: 100, p: b[2], c: b[3], f: b[4] }, sv: sv, src: 'base' };
+}
+
+/* SUPPLEMENTS BUILT IN, found as you type and with no signal. Which
+   products there are comes from Open Food Facts (ODbL, credited on You),
+   and EVERY FIGURE WAS READ OFF THE PHOTO OF ITS OWN LABEL, not taken from
+   the listing: listings had a bar's fat at 29.5 g where the packet says
+   16.2, and a whey at 25 g of protein where it says 75.8. One with no
+   readable label, or a label that disagrees with itself, is not here.
+   A bar's energy sits above 4/4/9 because the label counts its fibre and
+   polyols, so the printed energy is kept. Each is [barcode, name, brand,
+   protein, carbs, fat, kcal, all per 100, serving, its size, 1 = ml]. */
+var SUPS = [
+  ['5056555205907', 'Cream of Rice, Toffee Biscuit', 'Applied Nutrition', 6.7, 83, 0.3, 351, '1 scoop', 30],
+  ['9356256002161', 'Noway Collagen Jelly Bar', 'ATP Science', 33.4, 14.8, 8.2, 295, '1 bar', 60],
+  ['9356256001256', 'Noway Collagen Jelly, Tutti Fruity', 'ATP Science', 72.7, 2.6, 0, 310, '1 sachet', 21],
+  ['9356256003373', 'Noway Collagen Protein Water', 'ATP Science', 81.9, 3.9, 0.3, 356, '1 scoop', 26],
+  ['9356256003786', 'Noway Collagen Protein, Chocolate', 'ATP Science', 78.3, 6.6, 1.8, 364, '1 scoop', 19.5],
+  ['9356256003717', 'Noway Collagen Protein, Coffee', 'ATP Science', 79.3, 5.3, 2.7, 368, '1 serving', 26],
+  ['9356256003779', 'Noway Collagen Protein, Vanilla', 'ATP Science', 80.8, 5.8, 1.8, 370, '1 scoop', 18.5],
+  ['9330171017349', 'High Protein, Chocolate', 'BSc', 67.1, 14.9, 4.6, 382, '1 serving', 40],
+  ['9330171010739', 'High Protein, Vanilla', 'BSc', 68.89, 14.67, 3.56, 375, '1 serving', 45],
+  ['9330171014485', 'Mousse Low Carb Bar, Cookies & Cream', 'BSc', 29.1, 5.8, 21.7, 437, '1 bar', 55],
+  ['9330171022190', 'Premium Protein Shake, Banana', 'BSc', 6.67, 2.2, 0.93, 44, '1 bottle', 450, 1],
+  ['9330171010425', 'Protein Powder, Violet Crumble Chocolate Honeycomb', 'BSc', 67.1, 13.5, 4.3, 375, '1 serving', 40],
+  ['9330171011576', 'Protein Shot', 'BSc', 33.33, 0, 0, 139, '1 bottle', 60, 1],
+  ['9330171011583', 'Protein Shot, Sour Strawberry', 'BSc', 33.33, 0, 0, 137, '1 bottle', 60, 1],
+  ['9330171017639', 'Protein Water Can, Strawberry Dream', 'BSc', 4.28, 0, 0, 17, '1 can', 355, 1],
+  ['9330171024828', 'Protein Water, Chupa Chups Grape', 'BSc', 80.7, 4, 0, 344, '1 serving', 25],
+  ['9330171024859', 'Protein Water, Chupa Chups Watermelon', 'BSc', 80.4, 2.8, 0, 338, '1 serving', 25],
+  ['9330171016809', 'Shred Protein, Chocolate', 'BSc', 67.9, 10.5, 4.4, 370, '1 serving', 34],
+  ['9330171010746', 'Shred Protein, Vanilla', 'BSc', 67.6, 10.5, 3.5, 363, '1 serving', 34],
+  ['9330171010562', 'Soft Protein Bar, Chupa Chups Vanilla', 'BSc', 29.6, 8.5, 16.2, 394, '1 bar', 55],
+  ['9330171010760', 'Whey Protein, Chocolate', 'BSc', 71.43, 17.86, 5.71, 411, '1 serving', 42],
+  ['9357204000246', 'Biltong, Smokey BBQ', 'Chief', 44, 2.4, 7.6, 256, '1 pack', 30],
+  ['9357204000918', 'Collagen Bar, Salted Caramel', 'Chief', 28.9, 21, 31.4, 492, '1 bar', 45],
+  ['0810095633522', 'OxyGreens, Frosty Big Apple', 'EHP Labs', 10.4, 56.1, 0, 295, '1 scoop', 8.3],
+  ['9354782003812', '100% Whey Protein, Caramel Creme', 'Faction Labs', 75.6, 9.6, 3.7, 373, '1 scoop', 33.3],
+  ['9354782003836', '100% Whey Protein, Strawberry Swirl', 'Faction Labs', 75.8, 11.3, 3.6, 382, '1 scoop', 33.3],
+  ['9354782005458', 'Core 9 EAA, Mango Nectar', 'Faction Labs', 42, 15.8, 0, 246, '1 sachet', 12],
+  ['9309001264406', 'Protein Bar, Red Velvet', 'Fibre Boost', 35.4, 0.6, 6.1, 244, '1 bar', 60],
+  ['9369999607241', 'Vegan Protein Powder, Choc', 'Happy Way', 78.9, 3.7, 2.7, 344, '1 serving', 30],
+  ['9351906000344', 'Vegan Protein Powder, Vanilla', 'Happy Way', 70.67, 10, 7, 392, '1 serving', 30],
+  ['9351906005714', 'Vegan Protein Water, Sour Apple', 'Happy Way', 68.33, 12.67, 6, 377, '1 serving', 30],
+  ['9369999065393', 'Whey Protein Powder, Vanilla', 'Happy Way', 72, 13, 7.67, 405, '1 serving', 30],
+  ['9334729000326', 'Amino Charged WPI', 'International Protein', 88.3, 3.5, 0.7, 380, '1 serving', 40],
+  ['9334729000210', 'Superior Whey, Chocolate', 'International Protein', 78, 6.8, 7.2, 409, '1 serving', 40],
+  ['0757953905561', 'Almond Protein, Choc Mint Biscuit', 'Macro Mike', 54, 16.6, 7.9, 353, '1 serving', 40],
+  ['0757953905578', 'Almond Protein, Chocolate Easter Egg', 'Macro Mike', 51.5, 16.6, 8.8, 352, '1 serving', 40],
+  ['0757953904281', 'Almond Protein, Coco Pops', 'Macro Mike', 57.5, 12.5, 8.9, 361, '1 serving', 40],
+  ['0725806504179', 'Almond Protein, Monopoly Mystery Flavour', 'Macro Mike', 57.9, 12, 9.7, 367, '1 serving', 40],
+  ['0757953905080', 'Almond Protein, Spooky Choc Mint', 'Macro Mike', 54, 16.6, 7.9, 353, '1 serving', 40],
+  ['0725806504353', 'Almond Protein, White Choc Pistachio Easter Egg', 'Macro Mike', 57.2, 13.7, 7.7, 355, '1 serving', 40],
+  ['0757953904250', 'Golden Smooth Pea Protein, Strawberry Delight', 'Macro Mike', 66.3, 11.4, 11.6, 415, '1 serving', 35],
+  ['0757953904458', 'Hydration Aminos, Strawberry Lychee', 'Macro Mike', 65.2, 18, 0, 350, '1 serving', 10],
+  ['0757953904496', 'Hydration Aminos, Tropical Mango Punch', 'Macro Mike', 65.2, 18, 0, 350, '1 serving', 10],
+  ['0757953905516', 'Macro Shake Meal Replacement, Salted Caramel Peanut Brittle', 'Macro Mike', 50.2, 25.3, 8.7, 381, '1 serving', 56],
+  ['0757953904052', 'Mug Cake, Caramelised Choc Honeycomb', 'Macro Mike', 26.2, 47.4, 8.6, 372, '1 sachet', 50],
+  ['0754523953830', 'Peanut Plant Protein, Peanut Butter', 'Macro Mike', 64.2, 9.4, 8.3, 412, '1 serving', 40],
+  ['0757953904731', 'Protein Water, Green Apple', 'Macro Mike', 80, 7.2, 0, 349, '1 sachet', 15],
+  ['9317293907000', '100% Pure Whey, Choc Cookie Dough', 'Max\'s', 81.2, 9.3, 3.3, 394, '1 scoop', 30],
+  ['9317293908441', 'Monster WPI, Mocha Madness', 'Max\'s', 82.6, 7.9, 1.3, 378, '1 serving', 30],
+  ['9317293907024', 'Shred System, Vanilla', 'Max\'s', 75.2, 10, 2.3, 366, '1 scoop', 30],
+  ['9317293908106', 'Super Whey', 'Max\'s', 50.8, 24.4, 15.7, 437, '1 serving', 40],
+  ['9317293906379', 'Burn Protein, Banoffee Pie', 'Maxine\'s', 72, 13.6, 5.2, 387, '1 scoop', 25],
+  ['9317293906300', 'Burn Protein, Vanilla Ice Cream', 'Maxine\'s', 72, 13.6, 5.2, 387, '1 scoop', 25],
+  ['9317293906430', 'Burn Sleep Night Time Protein', 'Maxine\'s', 74, 12, 4.8, 387, '1 scoop', 25],
+  ['9317293906195', 'Burn Whey + Collagen, Caramel Biscuit', 'Maxine\'s', 72.4, 13.6, 4, 380, '1 scoop', 25],
+  ['9400581055368', '100% Whey + Creatine, Vanilla', 'Musashi', 69.4, 8.1, 5.6, 366, '1 scoop', 36],
+  ['9400581047554', 'Bulk Protein, Vanilla Milkshake', 'Musashi', 43.33, 40.33, 4.83, 379, '1 serving', 60],
+  ['9400581053753', 'Energy + Hydration', 'Musashi', 0, 63, 0, 263, '1 serving', 25],
+  ['9400581047608', 'High Protein, Vanilla Milkshake', 'Musashi', 66.6, 15.3, 7.3, 402, '1 serving', 45],
+  ['9400581046779', 'Protein Bar, Rocky Road', 'Musashi', 36.4, 9.5, 16.4, 402, '1 bar', 60],
+  ['9400581051711', 'Protein Cookie', 'Musashi', 26.2, 8.1, 25.1, 421, '1 cookie', 58],
+  ['9400581052008', 'Protein Crisp, Choc Peanut', 'Musashi', 33.6, 16.4, 15.9, 402, '1 bar', 60],
+  ['9400581047318', 'Protein Wafer', 'Musashi', 28.75, 23.5, 33, 512, '1 bar', 40],
+  ['9400581044676', 'Shred & Burn Protein Bar, Cookies & Cream', 'Musashi', 33.67, 6.33, 10.5, 357, '1 bar', 60],
+  ['9400581054033', 'Whey Isolate', 'Musashi', 84.4, 4.1, 0.9, 368, '1 serving', 30],
+  ['9359054002715', '100% Whey Isolate, Choc Banana', 'Muscle Nation', 77.3, 6.3, 2.7, 378, '1 scoop', 33],
+  ['9359054002548', '100% Whey Isolate, Choc Honeycomb', 'Muscle Nation', 76.36, 6.97, 2.73, 374, '1 sachet', 33],
+  ['0710535919417', '100% Whey Isolate, Choc Honeycomb Tub', 'Muscle Nation', 76.1, 9.1, 1.7, 370, '1 scoop', 33],
+  ['9359054002463', '100% Whey Isolate, Choc Malt', 'Muscle Nation', 76.1, 16.2, 1.2, 387, '1 scoop', 33],
+  ['9359054001312', '100% Whey Isolate, Milk Choc Flake', 'Muscle Nation', 73.3, 5.4, 2.7, 356, '1 scoop', 33],
+  ['9359054001466', '100% Whey Isolate, Mocha', 'Muscle Nation', 72.8, 8.4, 1.9, 359, '1 scoop', 33],
+  ['9359054001374', 'Custard Casein Protein, Cookies & Cream', 'Muscle Nation', 56, 19.25, 4.75, 360, '1 serving', 40],
+  ['9359054000032', 'Custard Casein Protein, Golden Ice Cream', 'Muscle Nation', 57.9, 20, 5.3, 363, '1 serving', 40],
+  ['9359054001671', 'Custard Casein Protein, Salted Caramel', 'Muscle Nation', 56.4, 18.9, 4.2, 356, '1 serving', 40],
+  ['0745114578150', 'Legacy Pre-Workout, Orange Mango', 'Muscle Nation', 20.65, 25.16, 0, 188, '1 scoop', 15.5],
+  ['9359054002036', 'Protein Daily Shake, Vanilla Milkshake', 'Muscle Nation', 73, 16.6, 3, 386, '1 scoop', 30],
+  ['9359054001145', 'Protein Puffs, Vegemite & Cheese', 'Muscle Nation', 29.1, 39.5, 13.1, 404, '1 serving', 20],
+  ['9359054002333', 'Protein Water Bottle', 'Muscle Nation', 5, 0.12, 0, 22, '1 bottle', 500, 1],
+  ['9359054002821', 'Protein Water, Creaming Soda', 'Muscle Nation', 80.5, 1.5, 0, 344, '1 scoop', 30],
+  ['9359054001992', 'Protein Water, Mango Passionfruit', 'Muscle Nation', 78.7, 6.3, 0.1, 347, '1 scoop', 30],
+  ['9359054002012', 'Protein Water, Pineapple', 'Muscle Nation', 78.9, 4, 0.1, 344, '1 scoop', 30],
+  ['9359054002807', 'Protein Water, Sour Apple', 'Muscle Nation', 74, 4.8, 0, 336, '1 scoop', 30],
+  ['9359054002791', 'Protein Water, Sour Grape', 'Muscle Nation', 74.3, 3.3, 0, 330, '1 scoop', 30],
+  ['9359054002814', 'Protein Water, Sour Watermelon', 'Muscle Nation', 73.7, 4.7, 0, 340, '1 scoop', 30],
+  ['9359054001985', 'Protein Water, Tropical', 'Muscle Nation', 78.7, 5.9, 0, 344, '1 scoop', 30],
+  ['9359054002661', 'Protein Yoghurt, Banoffee', 'Muscle Nation', 10, 3.9, 0.3, 63, '1 pack', 150],
+  ['0631656259865', 'Nitro-Tech 8-Hour Protein', 'MuscleTech', 61.9, 20.71, 3.33, 366, '1 scoop', 42],
+  ['0748927072341', 'Gold Standard 100% Isolate, Chocolate Honeycomb', 'Optimum Nutrition', 83.33, 6.67, 1.67, 381, '1 scoop', 30],
+  ['0748927071931', 'Gold Standard 100% Isolate, Salted Caramel', 'Optimum Nutrition', 80.65, 6.45, 0, 354, '1 scoop', 31],
+  ['0748927054453', 'Gold Standard 100% Whey, Chocolate', 'Optimum Nutrition', 75, 9.38, 6.25, 398, '1 scoop', 32],
+  ['0748927060201', 'Gold Standard 100% Whey, Salted Caramel', 'Optimum Nutrition', 76.19, 9.52, 3.17, 376, '1 scoop', 31.5],
+  ['9351978001522', 'Whey Protein, Chocolate Milkshake', 'Optimum Nutrition', 68.57, 11.43, 7.14, 371, '1 scoop', 35],
+  ['9349093004436', 'Phyto Fire Protein, Dark Chocolate', 'PranaOn', 69.5, 12.2, 10, 397, '1 serving', 40],
+  ['9349093004412', 'Phyto Fire Protein, Honeycomb', 'PranaOn', 73.8, 9.5, 9.8, 413, '1 serving', 40],
+  ['9349093004429', 'Phyto Fire Protein, Iced Coffee', 'PranaOn', 68.8, 10, 9.2, 390, '1 serving', 40],
+  ['9349093008953', 'Phyto Fire Protein, Vanilla Bean', 'PranaOn', 71.8, 10.5, 9.5, 406, '1 serving', 40],
+  ['9349093004351', 'Power Plant Protein, French Vanilla', 'PranaOn', 71.5, 12.7, 7.9, 402, '1 serving', 44],
+  ['9349093007512', 'Power Plant Protein, Himalayan Salted Caramel', 'PranaOn', 73.1, 9.3, 9.4, 406, '1 serving', 44],
+  ['0856801009014', 'Precision BCAA', 'Precision Nutrition', 67.9, 8.2, 0, 309, '1 scoop', 14],
+  ['0860221001756', 'Precision Whey, Cookies & Cream', 'Precision Nutrition', 72.5, 11, 6.1, 385, '1 scoop', 32],
+  ['0196671003164', 'Clean Gainer', 'Rule 1', 20.13, 66.44, 3.36, 376, '1 serving', 149],
+  ['0196671009845', 'R1 Protein, Chocolate Coconut', 'Rule 1', 77, 6, 1.5, 369, '1 scoop', 32.5],
+  ['0196671007513', 'R1 Protein, White Chocolate Raspberry', 'Rule 1', 85, 3, 0.5, 373, '1 scoop', 29.5],
+  ['0196671008657', 'R1 Whey Blend, Chocolate Biscuit', 'Rule 1', 65.75, 10.96, 6.85, 384, '1 scoop', 36.5],
+  ['0196671904911', 'R1 Whey Blend, Chocolate Fudge', 'Rule 1', 68.57, 11.43, 7.14, 371, '1 sachet', 35],
+  ['0196671006547', 'R1 Whey Blend, Chocolate Peanut Butter', 'Rule 1', 67.61, 11.27, 7.04, 394, '1 scoop', 35.5],
+  ['0196671905055', 'Source7 Protein, Chocolate', 'Rule 1', 53.66, 24.39, 10.98, 414, '1 sachet', 41],
+  ['0744109248375', 'Hydrate Perform, Raspberry Lemonade', 'Switch Nutrition', 3.4, 70.1, 0, 299, '1 serving', 30],
+  ['0726684598588', 'Marine Collagen', 'Switch Nutrition', 95, 0, 0, 390, '1 serving', 5],
+  ['0744109303708', 'Plant Protein Blend', 'White Wolf Nutrition', 77.6, 9.6, 8.1, 380, '1 serving', 30]
+];
+function fuSupFood(x) {
+  var u = x[9] ? 'ml' : 'g';
+  return { id: 'o' + x[0], n: x[1], br: x[2], bc: x[0], per: { g: 100, p: x[3], c: x[4], f: x[5], k: x[6] },
+    sv: [{ n: '100 ' + u, m: 1 }, { n: x[7] + ' · ' + x[8] + ' ' + u, m: x[8] / 100 }], src: 'off' };
+}
+/* by barcode, with the noughts in front that one reader keeps and another drops */
+function fuSup(code) {
+  var c = String(code || '').replace(/^0+/, ''); if (!c) return null;
+  var x = SUPS.filter(function (s) { return s[0].replace(/^0+/, '') === c; })[0];
+  return x ? fuSupFood(x) : null;
 }
 
 /* ═══════════ STORE ═══════════ */
@@ -2247,6 +2330,7 @@ var view = 'today', fuDay = tk(), fuToday = fuDay;
 function fuGo(v) {
   if (v === 'cal' && view !== 'cal') calPlay = true;
   if (v === 'fr' && view !== 'fr') { frFlipLive = false; frPull(); }
+  if (v !== 'today') fuDbdGone();
   view = v;
   /* the new pane is drawn before it comes up, so it rises already whole */
   var P = { today: '#fuToday', cal: '#fuCal', prog: '#fuProg', fr: '#fuFr', you: '#fuYou' };
@@ -2614,11 +2698,11 @@ function fuRenderToday() {
   root.appendChild(ex);
   /* THE MARK IS DECIDED IN THE SAME TASK AS THE PAINT. It ran on a blind
      500 ms timer, so Today was drawn, readable and pressable for half a
-     second before a card came over it, and if a tab was pressed in that
-     half second the card landed over the Calendar instead. Now the first
-     frame already holds it at nought opacity and its own fade is the only
+     second before the streak came up over it, and if a tab was pressed in that
+     half second it landed over the Calendar instead. Now the first
+     frame already holds it at nought opacity and its own spring is the only
      motion. */
-  if (k === tk()) fuCelebrateCheck();
+  if (k === tk()) fuCelebrateCheck(); else fuDbdGone();
 }
 /* ═══════════ STREAK AND THE WEEK, as Lift draws them ═══════════
    A day COUNTS when it has food logged; a day is ON TARGET when what you
@@ -2656,13 +2740,13 @@ function fuStreakBest() {
 }
 /* THE RARITIES, Lift's badge colours: a mark is as rare as the run it
    takes. Common at 15, then Uncommon, Rare, Epic, Legendary at 75, and
-   from 100 days the Mythic, which is not a colour but all of them */
+   from 100 days the Mythic, a colour each hundred */
 var FU_RAR = [[15, 'Common', '#9aa0aa'], [30, 'Uncommon', '#2ee68a'], [45, 'Rare', '#4aa8ff'], [60, 'Epic', '#8b7cff'], [75, 'Legendary', '#ffc94a'], [100, 'Mythic', '#ff4f8b']];
-function fuRarity(m) { var r = null; FU_RAR.forEach(function (x) { if (m >= x[0]) r = x; }); return r ? { n: r[0] >= 100 ? FU_MYTHN[Math.min(4, Math.floor(m / 100))] : r[1], c: r[2], i: FU_RAR.indexOf(r) + 1, myth: r[0] >= 100 } : null; }
+function fuRarity(m) { var r = null; FU_RAR.forEach(function (x) { if (m >= x[0]) r = x; }); return r ? { n: r[0] >= 100 ? FU_MYTHN[Math.min(4, Math.floor(m / 100))] : r[1], c: FU_MYTHC[fuMythBand(m)] || r[2], i: FU_RAR.indexOf(r) + 1, myth: r[0] >= 100 } : null; }
 function fuMythBand(m) { return m >= 100 ? Math.min(4, Math.floor(m / 100)) : 0; }
+var FU_MYTHC = ['', '#b388ff', '#34d399', '#ffb300', '#6f7dff'];
 var FU_MYTHN = ['', 'Mythic', 'Mythic · Aurora', 'Mythic · Solar', 'Mythic · Cosmic'];
 function fuRarTag(el0, m) { var r = fuRarity(m); if (!r) return; el0.setAttribute('data-rar', String(r.i)); el0.style.setProperty('--rc', r.c); var b = fuMythBand(m); if (b) el0.setAttribute('data-myth', String(b)); else el0.removeAttribute('data-myth'); }
-function fuStreakTier(st) { return st >= 300 ? 6 : st >= 200 ? 5 : st >= 100 ? 4 : st >= 75 ? 3 : st >= 30 ? 2 : st >= 15 ? 1 : 0; }
 /* THE MARKS A STREAK IS CELEBRATED AT: every fifteen days to 75, then
    100, every fifty to 350, a year, and every hundred after that */
 function fuStreakMarks(st) { var a = [15, 30, 45, 60, 75, 100, 150, 200, 250, 300, 350, 365]; for (var n = 400; n <= Math.max(400, st); n += 100) a.push(n); return a; }
@@ -2678,40 +2762,111 @@ function fuStreakLine(m) {
   if (m > 365) return 'More than a year without missing a day.';
   return 'Almost nobody makes it this far. You kept going.';
 }
-/* ONCE A MARK: the card comes up the first time Today is drawn at or past
+/* what it says when you press it: a mark's own line on the mark, and between marks how far the next one is, which is true on any day */
+function fuStreakSay(st) {
+  if (fuStreakMark(st) === st) return fuStreakLine(st);
+  var nx = fuStreakMarks(st + 100).filter(function (x) { return x > st; })[0], g = nx - st;
+  return (st === 1 ? 'Day one. ' : st === 7 ? 'A full week. ' : '') + g + (g === 1 ? ' more day' : ' more days') + ' to reach ' + nx + '.';
+}
+/* ONCE A MARK: the message comes up the first time Today is drawn at or past
    it, and not again. A broken streak sets the count back, so the marks
    are there to reach a second time */
 var CELK = 'fuel2.cel.v1';
 function fuCelebrateCheck() {
   /* on Today and today only, whoever asks: a mark not shown is not
      written, so it comes up on the next Today paint instead */
-  if (view !== 'today' || fuDay !== tk() || stack.length || $('.fu-cel')) return;
+  if (view !== 'today' || fuDay !== tk() || stack.length || $('.fu-cel') || $('.fu-dbd')) return;
   var st = fuStreak(), m = fuStreakMark(st), seen = 0;
   try { seen = +localStorage.getItem(CELK) || 0; } catch (e) {}
   if (st < seen) { seen = m; try { localStorage.setItem(CELK, String(m)); } catch (e) {} return; }
   if (!m || m <= seen) return;
   try { localStorage.setItem(CELK, String(m)); } catch (e) {}
-  fuCelebrate(m);
+  fuDbd(st, m);
+}
+/* a real spring: how far it has got after t seconds, past the end and back */
+function fuSpr(t, z, w) { var d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); }
+/* move an element on that spring: f says how it looks at k, where 0 is the start and 1 is home */
+function fuSprGo(e, f, ms, z, w, d) {
+  if (!e || !e.animate) return null;
+  var K = []; for (var i = 0; i <= 44; i++) K.push(f(i === 44 ? 1 : fuSpr(i / 44 * ms / 1000, z, w)));
+  return e.animate(K, { duration: ms, delay: d || 0, fill: 'both', easing: 'linear' });
+}
+/* A TAP YOU FEEL, with the thing that lands: the App Store app's own, Android's, and nothing on the website on an iPhone, which has no way to ask */
+function fuBuzz(done) {
+  var P = fuNat('FuelWidgets');
+  try { if (P && typeof P.tap === 'function') { var r = P.tap({ k: done ? 'done' : 'tick' }); if (r && r.catch) r.catch(function () {}); } else if (navigator.vibrate) navigator.vibrate(done ? 28 : 8); } catch (e) {}
+}
+/* one colour for each mark's hundred, each deep enough to hold a white tick */
+var FU_POPC = [[15, '#747b8c'], [30, '#12915a'], [45, '#2b7fd6'], [60, '#6f5cf0'], [75, '#b57600'], [100, '#8b5cf6'], [200, '#0d9468'], [300, '#e2551b'], [400, '#4f5bef']];
+var FU_FLAME = '<svg viewBox="0 0 100 108" aria-hidden="true"><path d="M50 4c6 22 34 32 34 66a34 34 0 0 1-68 0c0-14 7-24 14-31 0 13 6 20 13 20 0-22-6-35 7-55z"/></svg>';
+function fuDbdGone() { var o = $('.fu-dbd'); if (o) { clearTimeout(o._t); clearTimeout(o._l); o.remove(); } $$('.fu-dbds').forEach(function (x) { x.remove(); }); }
+/* st is the streak you are on, m the mark it has reached */
+function fuDbd(st, m, line) {
+  var ON = Math.min(7, st), F0 = 7 - ON, one = function (n) { return n === 1 ? ' day in a row' : ' days in a row'; };
+  var tag = $('#fuStk'), last = fuLogged(tk()) ? today() : addDays(today(), -1), still = fuReduced(), c = FU_POPC[0][1], T = [], TICK = 520, STEP = 115, LAND = ON > 1 ? 190 : 0, HOME = TICK + (ON - 1) * STEP + LAND + 70;
+  FU_POPC.forEach(function (q) { if (m >= q[0]) c = q[1]; });
+  for (var i = 6; i >= 0; i--) T.push(DAYN[addDays(last, -i).getDay()].slice(0, 3));
+  var o = el('<div class="fu-dbd" id="fuDbd"><i class="fu-dbdt" aria-hidden="true"></i><p role="status"></p><div class="fu-dbdh" aria-hidden="true"><div class="fu-dbdo">' + FU_FLAME + '</div><div><b><em></em><small></small></b><span></span></div></div><div class="fu-dbdw" aria-hidden="true">' + T.map(function (d, n) { return '<div><i>' + (n < F0 ? '' : '<u></u><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg>') + '</i>' + d + '</div>'; }).join('') + '</div></div>');
+  o.style.setProperty('--pc', c);
+  var em = $('em', o), orb = $('.fu-dbdo', o), unit = $('b small', o), from = still || st < 2 ? st : st - 1; line = line || fuStreakLine(m);
+  $('p', o).textContent = st + one(st) + '. ' + line; $('.fu-dbdh span', o).textContent = line; em.textContent = from; unit.textContent = one(from);
+  document.body.appendChild(o);
+  /* it hangs from the flame beside Today, wherever that is on this phone */
+  var x = 60, y = 74; if (tag) { var r = tag.getBoundingClientRect(); x = r.right - 7; y = r.bottom + scrollY + 14; }
+  /* scrolled past Today's heading, it comes in at the top of what is on screen, with no tail to point at nothing */
+  if (y < scrollY + 14) { o.style.top = 'calc(' + (scrollY + 14) + 'px + var(--safe-t))'; $('.fu-dbdt', o).hidden = true; } else o.style.top = y + 'px';
+  x -= o.offsetLeft; $('.fu-dbdt', o).style.left = x + 'px'; o.style.transformOrigin = x + 'px -10px';
+  var going = false;
+  function away() {
+    if (going) return; going = true; clearTimeout(o._t); clearTimeout(o._l);
+    if (still || !o.animate) { fuDbdGone(); return; }
+    o.style.pointerEvents = 'none';
+    o.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.025)', opacity: 1, offset: .25 }, { transform: 'scale(.06)', opacity: 0 }], { duration: 380, fill: 'forwards', easing: 'cubic-bezier(.5, 0, .75, .4)' });
+    o._t = setTimeout(function () { fuDbdGone(); fuSprGo($('#fuStk svg'), function (k) { return { transform: 'scale(' + (2.1 - 1.1 * k) + ')' }; }, 600, .35, 20); }, 340);
+  }
+  o.addEventListener('click', away); o._away = away;
+  o._t = setTimeout(away, still ? 6000 : 6400);
+  if (still || !o.animate) { o.style.opacity = 1; em.textContent = st; unit.textContent = one(st); return; }
+  var D = 260;
+  fuSprGo(o, function (k) { return { transform: 'scale(' + (.1 + .9 * k) + ')', opacity: Math.min(1, k * 3) }; }, 760, .55, 15, D);
+  $$('.fu-dbdw i', o).forEach(function (q, n) {
+    if (n < F0) return;
+    var end = n === 6, d = D + TICK + (n - F0) * STEP + (end ? LAND : 0);
+    fuSprGo($('u', q), function (k) { return { transform: 'scale(' + Math.max(0, k) + ')' }; }, 560, .45, 20, d);
+    $('path', q).animate([{ strokeDashoffset: 22 }, { strokeDashoffset: 0 }], { duration: 230, delay: d + 70, fill: 'both', easing: 'ease-out' });
+    var g = fuSprGo(q, function (k) { return { transform: 'scale(' + (1 + (end ? .42 : .14) * (1 - k)) + ')' }; }, 560, .4, 18, d + 40); if (g && g.effect.updateTiming) g.effect.updateTiming({ fill: 'forwards' });
+    if (!end) setTimeout(function () { if (o.isConnected && !going) fuBuzz(false); }, d + 40);
+  });
+  /* TODAY LANDS: the count goes up with it, the flame jumps, and a few dots fly */
+  o._l = setTimeout(function () {
+    if (!o.isConnected || going) return;
+    em.textContent = st; unit.textContent = one(st); fuBuzz(true);
+    fuSprGo(em, function (k) { return { transform: 'translateY(' + -10 * (1 - k) + 'px) scale(' + (1.4 - .4 * k) + ')' }; }, 620, .38, 18);
+    fuSprGo(orb, function (k) { return { transform: 'scale(' + (1.26 - .26 * k) + ')' }; }, 680, .35, 18);
+    orb.firstChild.animate([{ transform: 'none' }, { transform: 'scale(.95, 1.07) rotate(-2deg)' }, { transform: 'scale(1.04, .96) rotate(1.5deg)' }, { transform: 'scale(.97, 1.04) rotate(-1deg)' }, { transform: 'none' }], { duration: 1500, delay: 500, iterations: 3, easing: 'ease-in-out' });
+    var b = $$('.fu-dbdw i', o)[6].getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + scrollY + b.height / 2;
+    for (var j = 0; j < 12; j++) (function (j) {
+      var z = 5 + (j * 5 % 4) * 2, a = j / 12 * 6.283 + (j % 3) * .14, R = 52 * (.72 + .28 * ((j * 7 % 5) / 4)), px = Math.min(Math.cos(a) * R, innerWidth - bx - z), py = Math.sin(a) * R, s = document.createElement('i');
+      s.className = 'fu-dbds'; s.setAttribute('aria-hidden', 'true'); s.style.cssText = '--pc:' + c + ';z-index:31;left:' + (bx - z / 2) + 'px;top:' + (by - z / 2) + 'px;width:' + z + 'px;height:' + z + 'px'; document.body.appendChild(s);
+      s.animate([{ transform: 'scale(.4)' }, { transform: 'translate(' + px * .86 + 'px,' + py * .86 + 'px) scale(1)', offset: .45 }, { transform: 'translate(' + px + 'px,' + (py + 16) + 'px) scale(0)' }], { duration: 760 + (j % 4) * 70, easing: 'cubic-bezier(.12, .75, .35, 1)', fill: 'both' });
+      setTimeout(function () { s.remove(); }, 1000);
+    })(j);
+  }, D + HOME);
 }
 function fuCelebrate(m, view) {
-  var tier = fuStreakTier(m);
-  var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><div class="fu-celo" aria-hidden="true"></div><span class="fu-sheen" aria-hidden="true"></span><span class="fu-glass" aria-hidden="true"></span><span class="fu-shine" aria-hidden="true"></span><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p><button type="button" class="fu-celgo" id="fuCelGo">Keep going</button></div></div>');
-  o.setAttribute('data-tier', String(tier)); fuRarTag(o, m);
+  var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><div class="fu-celo" aria-hidden="true"></div><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p></div></div>');
+  fuRarTag(o, m);
   $('.fu-celr', o).textContent = (fuRarity(m) || {}).n || '';
   $('.fu-celf', o).innerHTML = IC.flame;
-  $('#fuCelN', o).textContent = view ? view.n : m;
+  $('#fuCelN', o).textContent = view.n;
   $('.fu-celt', o).textContent = fuStreakLine(m);
-  if (view) {
-    /* a card held up to look at: the line it came with, and an X at the top of the screen rather than a button on the card */
-    o.classList.add('is-view'); o.setAttribute('aria-label', view.n + ' days in a row');
-    $('#fuCelGo', o).remove();
-    var x = el('<button type="button" class="fu-x fu-celx" aria-label="Close">' + IC.x + '</button>');
-    x.addEventListener('click', function () { shut(); });
-    o.appendChild(x);
-  }
+  /* the line it came with, and an X at the top of the screen rather than a button on the card */
+  o.classList.add('is-view'); o.setAttribute('aria-label', view.n + ' days in a row');
+  var x = el('<button type="button" class="fu-x fu-celx" aria-label="Close">' + IC.x + '</button>');
+  x.addEventListener('click', function () { shut(); });
+  o.appendChild(x);
   if (fuMythBand(m)) fuTilt($('.fu-celc', o));
   function shut() { o.classList.remove('is-up'); setTimeout(function () { o.remove(); }, 300); }
-  if ($('#fuCelGo', o)) $('#fuCelGo', o).addEventListener('click', shut);
   o.addEventListener('click', function (e) { if (e.target === o) shut(); });
   document.body.appendChild(o);
   /* styled at rest first, so the fade has somewhere to start: fuSheet's reason */
@@ -2722,7 +2877,10 @@ function fuStreakTag() {
   var st = fuStreak(), best = fuStreakBest();
   if (st < 1 && best < 2) return null;
   /* on a narrow phone the number and its flame say it: the words go (.fu-stw) */
-  var t = el('<span class="fu-sttag" id="fuStk"><b class="fu-num">' + (st >= 1 ? st + '<span class="fu-stw">-day streak</span>' : 'Best ' + best + '<span class="fu-stw"> days</span>') + '</b>' + (st >= 1 ? IC.flame : '') + '</span>');
+  var tg = st >= 1 ? 'button' : 'span';
+  var t = el('<' + tg + (st >= 1 ? ' type="button"' : '') + ' class="fu-sttag" id="fuStk"><b class="fu-num">' + (st >= 1 ? st + '<span class="fu-stw">-day streak</span>' : 'Best ' + best + '<span class="fu-stw"> days</span>') + '</b>' + (st >= 1 ? IC.flame : '') + '</' + tg + '>');
+  /* PRESSED, IT PLAYS, any day and not only at a mark, on request; pressed again it goes away. It writes nothing, so the mark still comes up by itself. With no streak there is nothing to play, so it is not a button. */
+  if (st >= 1) t.addEventListener('click', function () { var up = $('.fu-dbd'); if (up) { if (up._away) up._away(); return; } var n = fuStreak(); fuDbd(n, fuStreakMark(n), fuStreakSay(n)); });
   t.setAttribute('aria-label', st >= 1 ? st + '-day streak' : 'Best streak ' + best + ' days');
   return t;
 }
@@ -3186,7 +3344,11 @@ function fuRemember(fd) {
 }
 function fuLocalMatch(q) {
   var hit = fuHit(q), seen = {}, out = [];
-  S.mine.concat(S.recent, BASE.map(fuBaseFood)).forEach(function (fd) { if (!seen[fd.id] && hit(fd)) { seen[fd.id] = 1; out.push(fd); } });
+  /* one barcode once: a supplement you have had or fixed is yours, not the built-in one */
+  S.mine.concat(S.recent, BASE.map(fuBaseFood), SUPS.map(fuSupFood)).forEach(function (fd) {
+    if (seen[fd.id] || (fd.bc && seen[fd.bc]) || !hit(fd)) return;
+    seen[fd.id] = 1; if (fd.bc) seen[fd.bc] = 1; out.push(fd);
+  });
   return out.slice(0, 20);
 }
 /* ═══════════ SAY WHAT YOU ATE ═══════════
@@ -3619,6 +3781,8 @@ function fuSayFind1(q) {
   base.sort(function (x, y) { return plain(x) - plain(y); });
   if (dish.length && base.length) { out = out.filter(function (fd) { return dish.indexOf(fd) < 0; }); var is = base.filter(function (fd) { return !plain(fd) || fuSayPlain(fd.n).split(' ').map(fuSayOne).join(' ').replace(/[^a-z0-9 ]/g, '').indexOf(said) === 0; }); is.forEach(push); dish.forEach(function (fd) { out.push(fd); }); }
   base.forEach(push);
+  /* a supplement only when its maker was said: "chocolate" is not a whey */
+  SUPS.forEach(function (x) { var fd = fuSupFood(x), br = fd.br.toLowerCase(); if (br.split(/\s+/).every(function (w) { return said.indexOf(fuSayOne(w)) >= 0 || q.indexOf(w) >= 0; })) push(fd); });
   return out.slice(0, 12);
 }
 /* the amount said, as this food counts it. A weight is the food's own gram
@@ -7104,10 +7268,10 @@ function fuHit(q) {
 function fuOffSearch(q) {
   return Promise.all([fuSharedAll(), fuOffTwo(q).catch(function () { return null; })]).then(function (r) {
     /* one already on this phone is in the list above it */
-    var have = {}; S.mine.concat(S.recent).forEach(function (x) { if (x.bc) have[x.bc] = 1; });
+    var have = {}; S.mine.concat(S.recent, fuLocalMatch(q)).forEach(function (x) { if (x.bc) have[x.bc] = 1; });
     var ours = r[0].filter(fuHit(q)).filter(function (x) { return !have[x.bc]; }).slice(0, 10);
     if (!r[1] && !ours.length) throw new Error('offline');
-    return ours.concat((r[1] || []).filter(function (x) { return !ours.some(function (y) { return y.bc === x.bc; }); })).slice(0, 30);
+    return ours.concat((r[1] || []).filter(function (x) { return !(have[x.bc] && fuSup(x.bc)) && !ours.some(function (y) { return y.bc === x.bc; }); })).slice(0, 30);
   });
 }
 function fuOffTwo(q) {
@@ -7118,7 +7282,7 @@ function fuOffTwo(q) {
     var seen = {}, out = [];
     (two[0] || []).concat(two[1] || []).forEach(function (p) {
       if (!p || seen[p.code] || !fuOffRegion(p)) return;
-      var fd = fuOffFood(p); if (fd) { seen[p.code] = 1; out.push(fd); }
+      var fd = fuSup(p.code) || fuOffFood(p); if (fd) { seen[p.code] = 1; out.push(fd); }
     });
     return out.slice(0, 30);
   });
@@ -7191,6 +7355,8 @@ function fuLookup(code, stop) {
        not an answer either way and the database is asked as before */
     return fuShared(code, stop).then(function (fd) {
       if (fd) return { fd: fd };
+      /* a built-in supplement was read off its label, so it goes before the listing */
+      if ((fd = fuSup(code))) return { fd: fd };
       if (stop && stop.aborted) return Promise.reject(new Error('gone'));
       return fuFetch(OFF_URL + '/api/v2/product/' + code + '.json?fields=' + OFF_FIELDS, { signal: stop }, 10000).then(function (r) { return r.ok ? r.json() : r.status === 404 ? { status: 0 } : Promise.reject(); });
     });
@@ -8133,7 +8299,7 @@ function fuKAsk(k, yes, no) {
    database it searches, the tables its own foods come from, the face */
 function fuYouAck(root) {
   var c = el('<div class="fu-card fu-ymenu" id="fuAck"></div>');
-  [[OFF_URL, 'Open Food Facts', 'Food data from Open Food Facts, by its contributors, under the Open Database Licence (ODbL).'],
+  [[OFF_URL, 'Open Food Facts', 'Food data from Open Food Facts, by its contributors, under the Open Database Licence (ODbL). The supplements built into Solva Food are products listed there, with their figures read off the label photos.'],
    ['https://www.fatsecret.com', 'Powered by fatsecret', 'Some scanned products come from the fatsecret Platform API.'],
    [AFCD_URL, 'Australian Food Composition Database', 'The foods built into Solva Food are adapted from it. Food Standards Australia New Zealand, CC BY 4.0.'],
    [OFL_URL, 'Inter', 'The typeface, by The Inter Project Authors, under the SIL Open Font License 1.1.']].forEach(function (x) {
@@ -9272,14 +9438,12 @@ function frYearEl(p) {
   return p.yr ? c : null;
 }
 /* THE MARK SHOWN: the one placed if it was earned, otherwise the highest */
-/* TILT A MYTHIC CARD: drag a finger across it and it leans towards you
-   with a holographic shine sliding over it the way light moves on foil.
+/* TILT A MYTHIC CARD: drag a finger across it and it leans towards you.
    Only the finger. The phone's own tilt moved the card held up close for
    a while, and it cost a motion permission prompt for something that
    only ever decorated: a finger does the same and asks nothing */
 function fuTiltSet(c, x, y) {
   c.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg'); c.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg');
-  c.style.setProperty('--sx', (50 + x * 60).toFixed(1) + '%'); c.style.setProperty('--sy', (50 + y * 60).toFixed(1) + '%');
 }
 function fuTilt(c) {
   c.classList.add('is-tilt');
@@ -9295,7 +9459,7 @@ function fuTilt(c) {
    is in, at the size the celebration came up at */
 function frCardEl(x, n) {
   n = n || x;
-  var cd = el('<div class="fr-cd"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><span class="fr-cdo" aria-hidden="true"></span><span class="fu-sheen" aria-hidden="true"></span><span class="fu-glass" aria-hidden="true"></span><span class="fu-shine" aria-hidden="true"></span><span class="fr-cdf"></span><b class="fu-num"></b><span class="fr-cdu">days in a row</span><small></small></div>');
+  var cd = el('<div class="fr-cd"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><span class="fr-cdo" aria-hidden="true"></span><span class="fr-cdf"></span><b class="fu-num"></b><span class="fr-cdu">days in a row</span><small></small></div>');
   fuRarTag(cd, x); $('.fr-cdf', cd).innerHTML = IC.flame; $('b', cd).textContent = n; $('small', cd).textContent = fuRarity(x).n;
   cd.setAttribute('aria-label', n + ' days in a row, ' + fuRarity(x).n);
   if (fuMythBand(x)) fuTilt(cd);
