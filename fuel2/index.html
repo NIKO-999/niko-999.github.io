@@ -2445,14 +2445,14 @@ function fuRenderToday() {
      than a thing you press often, so it is type, not a card */
   var ld = S.lift && S.lift.days[k], ex = el('<button type="button" class="fu-exc" id="fuExercise"><small class="fu-num"></small>' + IC.right + '</button>');
   var exs = $('small', ex);
-  if (!S.lift) exs.textContent = 'Connect Lift to add your training';
+  if (!S.lift) exs.textContent = 'Connect Solva to add your training';
   else if (ld) exs.textContent = 'Exercise \u00b7 ' + (ld.n || 1) + (ld.n > 1 ? ' workouts \u00b7 ' : ' workout \u00b7 ') + Math.round(ld.m) + ' min \u00b7 +' + fuEFull(fuBurn(k));
   /* NOT "NOTHING" UNTIL LIFT HAS ANSWERED: on open the record can be a
      day old, and a session finished since was read as none for the second
      or two the pull took */
-  else if (fuLiftBusy && isT) { exs.textContent = 'Checking Lift\u2026'; exs.insertBefore(el('<span class="fu-spin" aria-hidden="true"></span>'), exs.firstChild); ex.setAttribute('aria-busy', 'true'); }
-  else exs.textContent = 'Exercise \u00b7 nothing from Lift ' + (isT ? 'today' : 'this day');
-  ex.addEventListener('click', function () { fuYouSheet('Lift', 'fuYouLift', function (b) { b.appendChild(fuLiftCard()); }); });
+  else if (fuLiftBusy && isT) { exs.textContent = 'Checking Solva\u2026'; exs.insertBefore(el('<span class="fu-spin" aria-hidden="true"></span>'), exs.firstChild); ex.setAttribute('aria-busy', 'true'); }
+  else exs.textContent = 'Exercise \u00b7 nothing from Solva ' + (isT ? 'today' : 'this day');
+  ex.addEventListener('click', function () { fuYouSheet('Solva', 'fuYouLift', function (b) { b.appendChild(fuLiftCard()); }); });
   root.appendChild(ex);
   /* THE MARK IS DECIDED IN THE SAME TASK AS THE PAINT. It ran on a blind
      500 ms timer, so Today was drawn, readable and pressable for half a
@@ -6439,7 +6439,7 @@ function fuRenderProg() {
   });
   if (tgAvg) { var gl = el('<div class="fu-goalln" aria-hidden="true"></div>'); gl.style.bottom = (16 + tgAvg / top * H) + 'px'; $('.fu-chart', e).appendChild(gl); }
   fuAxis($('.fu-xl', e), days, lbl);
-  if (S.lift && days.some(fuTrained)) e.appendChild(el('<div class="fu-trkey"><i></i>Trained in Lift</div>'));
+  if (S.lift && days.some(fuTrained)) e.appendChild(el('<div class="fu-trkey"><i></i>Trained in Solva</div>'));
   root.appendChild(e);
   var trc = fuTrainCard(days); if (trc) root.appendChild(trc);
 
@@ -6585,7 +6585,7 @@ function fuRenderYou() {
   var tc = el('<button type="button" class="fu-card fu-tcard" id="fuTargetCard"><div class="fu-lab">Daily target</div><div class="fu-target fu-num"><b></b><span></span></div></button>');
   if (base) {
     $('.fu-target b', tc).textContent = fuE(base.k);
-    $('.fu-target span', tc).textContent = fuEU() + (t0 && t0.burn ? ' · ' + fuE(t0.k) + ' today with Lift' : '');
+    $('.fu-target span', tc).textContent = fuEU() + (t0 && t0.burn ? ' · ' + fuE(t0.k) + ' today with Solva' : '');
     tc.appendChild(fuMacBars({ p: base.p, c: base.c, f: base.f }, null));
   } else {
     $('.fu-target b', tc).textContent = 'Not set';
@@ -6603,7 +6603,7 @@ function fuRenderYou() {
   g1.appendChild(fuYouRow('fuRowRecipes', 'Recipes', S.recipes.length ? String(S.recipes.length) : 'Create', function () { fuYouSheet('Recipes', 'fuYouRecipesSh', fuYouRecipes); }, IC.pot));
   if (S.meals.length) g1.appendChild(fuYouRow('fuRowMeals', 'Your meals', String(S.meals.length), function () { fuYouSheet('Your meals', 'fuYouMealsSh', fuYouMeals); }, IC.bowl));
   g1.appendChild(fuYouRow('fuRowSeed', 'Add products', 'Scan', function () { fuScan(null, null, { seed: true }); }, IC.scan));
-  g1.appendChild(fuYouRow('fuRowLift', 'Lift', S.lift ? 'Connected' : 'Connect', function () { fuYouSheet('Lift', 'fuYouLift', function (b) { b.appendChild(fuLiftCard()); }); }, IC.dumb));
+  g1.appendChild(fuYouRow('fuRowLift', 'Solva', S.lift ? 'Connected' : 'Connect', function () { fuYouSheet('Solva', 'fuYouLift', function (b) { b.appendChild(fuLiftCard()); }); }, IC.dumb));
   g2.appendChild(fuYouRow('fuRowUnits', 'Units', [fuEU(), S.un.g, fuWU(), fuBU()].join(' · '), function () { fuYouSheet('Units', 'fuYouUnits', fuYouUnits); }, IC.ruler));
   if (fuRmPlug()) g2.appendChild(fuYouRow('fuRowRemind', 'Reminders', S.rm.on ? fuClock(S.rm.t) : 'Off', function () { fuYouSheet('Reminders', 'fuYouRemind', fuYouRemind); }, IC.bell));
   g2.appendChild(fuYouRow('fuRowWater', 'Water', fuW(S.wa.goal) + ' a day', function () { fuYouSheet('Water', 'fuYouWater', fuYouWater); }, IC.drop));
@@ -6765,7 +6765,7 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
     var body = el('<div class="fu-card" style="padding:4px 16px" id="fuBody"></div>');
     var w = fuWeight();
     var wr = el('<div class="fu-lr"><span>Weight</span><button type="button" class="fu-link fu-num" id="fuYouW" style="color:var(--ink)"></button></div>');
-    $('button', wr).textContent = w ? fuB(w.kg) + (w.src === 'lift' ? ' · from Lift' : '') : 'Log it';
+    $('button', wr).textContent = w ? fuB(w.kg) + (w.src === 'lift' ? ' · from Solva' : '') : 'Log it';
     $('button', wr).addEventListener('click', fuWeightSheet);
     body.appendChild(wr);
     var hr = el('<div class="fu-lr"><span>Height</span></div>');
@@ -7100,14 +7100,14 @@ function fuRestoreSheet() {
 function fuLiftCard() {
   var c = el('<div class="fu-card fu-lift" id="fuLift"><div class="fu-swrow" style="min-height:0"><div class="fu-lab" style="color:var(--ink);font-weight:600;font-size:15px"><span style="color:var(--log-ink);display:flex">' + IC.dumb + '</span><span id="fuLiftT"></span></div></div></div>');
   if (!S.lift) {
-    $('#fuLiftT', c).textContent = 'Connect Lift';
+    $('#fuLiftT', c).textContent = 'Connect Solva';
     c.appendChild(el('<p class="fu-sub" style="margin-top:6px">Your training shows on Today, Calendar and Progress, and a training day raises your goal by what the session burned, counted at the low end.</p>'));
-    var go = el('<button type="button" class="fu-btn is-log" id="fuLiftGo" style="margin-top:12px">Connect Lift</button>');
+    var go = el('<button type="button" class="fu-btn is-log" id="fuLiftGo" style="margin-top:12px">Connect Solva</button>');
     go.addEventListener('click', fuLiftSheet);
     c.appendChild(go);
     return c;
   }
-  $('#fuLiftT', c).textContent = 'Connected to Lift';
+  $('#fuLiftT', c).textContent = 'Connected to Solva';
   var t = today(), mon = addDays(t, -((t.getDay() + 6) % 7)), wk = el('<div class="fu-wk" aria-hidden="true"></div>'), wd = el('<div class="fu-wkd" aria-hidden="true"></div>'), mins = 0, n = 0, top = 1;
   for (var i = 0; i < 7; i++) { var dd = S.lift.days[ymd(addDays(mon, i))]; if (dd) top = Math.max(top, dd.m); }
   for (var j = 0; j < 7; j++) {
@@ -7124,23 +7124,23 @@ function fuLiftCard() {
   /* the pairing code is typed once and never read again, so it is not
      printed on every visit; Disconnect is the only thing it is for */
   var off = el('<button type="button" class="fu-link" id="fuLiftOff">Disconnect</button>');
-  off.addEventListener('click', function () { fuAsk('Disconnect Lift?', 'Fuel stops adding your training to its target. Lift keeps sending until you disconnect it there too.', 'Disconnect', function () { S.lift = null; fuSave(); fuRender(); }); });
+  off.addEventListener('click', function () { fuAsk('Disconnect Solva?', 'Fuel stops adding your training to its target. Solva keeps sending until you disconnect it there too.', 'Disconnect', function () { S.lift = null; fuSave(); fuRender(); }); });
   c.appendChild(off);
   return c;
 }
 function fuLiftSheet() {
-  var b = el('<div><p class="fu-p">In Lift, open You, then Fuel, then Connect. Type the code it shows.</p><input class="fu-in fu-num" id="fuLiftIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7PQ-2M4X" style="text-align:center;font-size:22px;letter-spacing:.08em;min-height:56px" aria-label="Lift code"><p class="fu-sub" id="fuLiftMsg" style="margin-top:10px;min-height:18px"></p></div>');
+  var b = el('<div><p class="fu-p">In Solva, open You, then Fuel, then Connect. Type the code it shows.</p><input class="fu-in fu-num" id="fuLiftIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7PQ-2M4X" style="text-align:center;font-size:22px;letter-spacing:.08em;min-height:56px" aria-label="Solva code"><p class="fu-sub" id="fuLiftMsg" style="margin-top:10px;min-height:18px"></p></div>');
   var go = el('<button type="button" class="fu-btn is-log" id="fuLiftLink">Connect</button>');
-  var s = fuSheet({ title: 'Connect Lift', body: b, foot: [go], id: 'fuLiftSh' });
+  var s = fuSheet({ title: 'Connect Solva', body: b, foot: [go], id: 'fuLiftSh' });
   go.addEventListener('click', function () {
     var code = ($('input', b).value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) { $('#fuLiftMsg', b).textContent = 'A Lift code is eight letters and numbers'; return; }
+    if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) { $('#fuLiftMsg', b).textContent = 'A Solva code is eight letters and numbers'; return; }
     go.disabled = true; $('#fuLiftMsg', b).textContent = 'Checking…';
     fuLiftPull(code).then(function (r) {
       go.disabled = false;
-      if (r === 'none') { $('#fuLiftMsg', b).textContent = 'Nothing found for that code. Check it in Lift'; return; }
+      if (r === 'none') { $('#fuLiftMsg', b).textContent = 'Nothing found for that code. Check it in Solva'; return; }
       if (r !== 'ok') { $('#fuLiftMsg', b).textContent = 'Could not reach the server. Try again with a signal'; return; }
-      s.close(); fuRender(); fuToast('Connected to Lift');
+      s.close(); fuRender(); fuToast('Connected to Solva');
     });
   });
 }
@@ -7807,12 +7807,12 @@ function frLiftRow(root) {
      again, and drawn from the candidates left it came back as a fresh,
      pressable card mid-run, and a second press added them twice */
   var cs = frLiftAdding || frLiftCands(); if (!cs.length) return;
-  var b = el('<button type="button" class="fu-card fr-lift" id="frLift"><span class="fr-lift-i"></span><span class="fr-lift-t"><b>Add your Lift friends</b><small></small></span><span class="fr-lift-n fu-num"></span></button>');
+  var b = el('<button type="button" class="fu-card fr-lift" id="frLift"><span class="fr-lift-i"></span><span class="fr-lift-t"><b>Add your Solva friends</b><small></small></span><span class="fr-lift-n fu-num"></span></button>');
   $('.fr-lift-i', b).innerHTML = IC.dumb;
-  $('small', b).textContent = cs.length === 1 ? '1 friend from Lift uses Fuel' : cs.length + ' friends from Lift use Fuel';
+  $('small', b).textContent = cs.length === 1 ? '1 friend from Solva uses Fuel' : cs.length + ' friends from Solva use Fuel';
   $('.fr-lift-n', b).innerHTML = '<span class="fr-lift-w">Add</span>';
   if (frLiftAdding) {
-    b.disabled = true; b.classList.add('is-busy'); b.setAttribute('aria-busy', 'true'); b.setAttribute('aria-label', 'Adding your Lift friends');
+    b.disabled = true; b.classList.add('is-busy'); b.setAttribute('aria-busy', 'true'); b.setAttribute('aria-label', 'Adding your Solva friends');
     $('.fr-lift-n', b).insertAdjacentHTML('afterbegin', '<span class="fu-spin" aria-hidden="true"></span>');
   }
   b.addEventListener('click', function () {
@@ -7822,7 +7822,7 @@ function frLiftRow(root) {
     frLiftAdding = cs.slice(); fuRender();
     var n = 0;
     cs.reduce(function (pr, c) { return pr.then(function () { return frAddCode(c).then(function (r) { if (r === 'ok') n++; }); }); }, Promise.resolve())
-      .then(function () { frLiftAdding = null; fuRender(); fuToast(n ? 'Added ' + n + (n === 1 ? ' friend' : ' friends') + ' from Lift' : 'Could not reach the server. Try again with a signal'); });
+      .then(function () { frLiftAdding = null; fuRender(); fuToast(n ? 'Added ' + n + (n === 1 ? ' friend' : ' friends') + ' from Solva' : 'Could not reach the server. Try again with a signal'); });
   });
   root.appendChild(b);
 }
@@ -7834,7 +7834,7 @@ function frOffScreen(root) {
   var c = el('<div class="fu-card fr-off" id="frOff"><p class="fr-what">See what your friends eat today, and who stays on target this week.</p><p class="fr-cons" id="frCons">Turning this on sends our server the name below, your colour, whether each of your last 35 days was under, on or over target, your streaks, the calories, protein, carbs and fat you ate today and yesterday with your goal, when you logged each meal and its calories, a cheat day, and only the meals you choose to share<span class="fr-lc"></span>. Anyone you give your friend code to can see them, until you block them. You must be 13 or older, and by turning it on you agree to the <a target="_blank" rel="noopener">Terms of use</a>. See the <a target="_blank" rel="noopener">Privacy policy</a>.</p><label class="fu-flab" for="frName">Your name</label><input class="fu-in" id="frName" type="text" maxlength="24" autocomplete="nickname" spellcheck="false"><button type="button" class="fu-btn is-log" id="frOn">Turn on Friends</button><p class="fr-msg" id="frMsg" role="status"></p></div>');
   $('#frName', c).value = FRS.name;
   var la = $$('#frCons a', c); la[0].href = TERMS_URL; la[1].href = PRIV_URL;
-  if (S.lift && S.lift.me) $('.fr-lc', c).textContent = ', and which Lift account is yours, so your Lift friends can find you';
+  if (S.lift && S.lift.me) $('.fr-lc', c).textContent = ', and which Solva account is yours, so your Solva friends can find you';
   $('#frOn', c).addEventListener('click', function () {
     var n = ($('#frName', c).value || '').trim().slice(0, 24), btn = this;
     if (!n) { $('#frMsg', c).textContent = 'Add a name your friends will know'; $('#frName', c).focus(); return; }

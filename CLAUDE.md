@@ -10,10 +10,55 @@ Single-file apps that share a design system:
   day drawn as the block you are in and every other screen as a figure
   and dots: its own build of `schedule/`'s mechanisms, not a skin over
   them
-- `lift/index.html` — the workout log: a set at a time, last time's
+- `lift/index.html` — **Solva** (called Lift until 2.21; the folder, the
+  keys, the plugin and the build keep the old name so nobody's record or
+  link is lost, and a badge called Signature Lift means the exercise) —
+  the workout log: a set at a time, last time's
   figures beside it, a calendar of what you trained. Standalone PWA,
   not a shell consumer. `EXERCISES` and the seven-day `PROGRAM` are
   code, keyed by ids that never change once a workout names them.
+  A Garmin reaches it only through Apple Health (`healthWorkouts` on the
+  plugin, sources whose bundle id starts `com.garmin`): runs, rides, swims,
+  rows and hikes come in as cardio marked `src: 'garmin'`, keyed by the
+  minute they started (`S.hki`) so a deleted one stays deleted. Walks and
+  lifting never. A week is judged by the goal it HAD (`S.gh`, `lfGoalAt`).
+  Cycle: spotting is its own map (`S.cy.sp`) that nothing counting periods
+  can see; `S.cy.sv` is mild 1 / strong 2, and mild never holds a weight.
+  Describe your split (`aiPanel`, `/v1/ai/split`): Cloudflare's AI turns a
+  sentence into FACTS (days, minutes, kit, what to go easy on) and `aiBuild`
+  makes the split from the library, so nothing in it can be invented. The
+  worker counts neurons in one `LIVE` object and stops under the free 10,000
+  a day; the same facts can be picked by hand when it is used up. Asked once
+  (`lift.ai.v2`, `c` when the cycle is part of it) before anything typed leaves.
+  Paste anything: a plain list is still read by `planParse`; a message
+  (`rdNeed`) or a session already done (`rdDone`) goes to `/v1/ai/read`,
+  which returns names and figures as written, and the app fills gaps and
+  says so. Done ones land in the history on their day (`rdLog`).
+  Ask your coach (`lfCoachSheet`, `/v1/ai/coach`, five a day): the app works
+  out every figure (`coFacts`) and draws them; `coGuard` drops a sentence
+  with a figure it was not sent, or one that changes an exercise. The
+  period has no words box: on request, its buttons are quicker.
+  The Solvas theme (built as Bali: `lfBali`, `lift.look.v1`) is a whole look picked in Appearance, not an
+  accent: paper and rice terraces by day, black and charcoal with dark green
+  hills by night, never green behind a card. Its sheet is built in the head
+  only while it is on, from one light palette that `NIGHT` swaps. Changing the
+  look fades to black and reloads; turning it ON sets a one-shot flag and
+  the next open is a welcome (`lbHi`), never an ordinary open. Badges stay the
+  app's own on request. The stories (a finished workout, the week,
+  the month) follow it through `lfShPal` and `lfShPen`; stickers, widgets and
+  the Watch do not.
+  How a workout felt (`LF_FT`): Standard is one button for neither strong nor weak,
+  neither easy nor hard, on request; the coach plans from it as from nothing said.
+  THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
+  is one of seven (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink); it
+  dresses the app, share cards and widgets, changes the Home Screen icon
+  (`setIcon` on the plugin, only ever on a press) and is never sent.
+  `lift.accent.v1` is the one bar of hues, plus earned colours: your name's dot,
+  ring and row to friends, and nothing in the app. An old wheel colour moves to
+  the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
+  none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
+  the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One
   encounter is a name, an age, what they were doing, positive or
   negative, and a note, and it can be a close with a sale amount; daily

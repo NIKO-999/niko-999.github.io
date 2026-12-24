@@ -1,6 +1,6 @@
 # App Store listing (copy these into App Store Connect)
 
-**Name:** Lift: Workout Log  (30 characters max; if taken, "Lift Workout Log")
+**Name:** Solva: Workout Log  (30 characters max; if taken, "Solva Workout Tracker")
 **Subtitle:** Log sets. Beat last time.
 **Category:** Health & Fitness (secondary: Sports)
 **Age rating:** 4+ (answer No to everything)
@@ -13,7 +13,7 @@
 Your last session beside every set. Log it fast, see where you are going.
 
 **Description:**
-Lift is a workout log that gets out of your way.
+Solva is a workout log that gets out of your way.
 
 Log a set at a time with last time's weight and reps right beside it. A smart suggestion tells you what to try next, and one tap fills it in.
 
@@ -25,7 +25,7 @@ Log a set at a time with last time's weight and reps right beside it. A smart su
 - Share a clean card of your workout
 - Friends: compare how often you train, never what you lifted
 
-Your workouts stay on your phone. No account, no ads, no tracking. Friends is optional and off until you turn it on.
+No account, no ads, no tracking. Friends is optional and off until you turn it on.
 
 **App Privacy (nutrition label):**
 - Data collected: only if Friends is on or Fuel is connected. Friends: "User Content > Other user content" (the display name) and "Usage Data > Product interaction" (training counts). Fuel: "Health & Fitness > Fitness" (workouts, minutes and sets a day) and "Health & Fitness > Health" (latest body weight). Linked to identity: No. Used for tracking: No. Purpose: App functionality.

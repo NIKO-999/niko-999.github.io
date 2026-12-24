@@ -113,7 +113,11 @@ const scopeOf = (body) => {
     (/^\(\s*(?:async\s+)?function\s*\(/.test(t) || /^\(\s*(?:async\s+)?\(\s*\)\s*=>/.test(t))
     && /\}\s*\)\s*\(\s*\)\s*;?\s*$/.test(t);
   if (!wrapped) return { indent: 0, own: false };
-  const lines = body.split('\n');
+  /* comments go first, lines kept: the second line of a block comment has no
+     star in front of it here, so it was read as the first line of code, three
+     columns in, and not one name in lift/ was ever looked at. A second lfIcon
+     went in over the first and this said all green. */
+  const lines = body.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, '')).split('\n');
   let i = lines.findIndex((l) => /^\s*\(\s*(?:async\s+)?(?:function|\()/.test(l));
   for (i++; i < lines.length; i++) {
     const l = lines[i];
