@@ -3021,7 +3021,7 @@ const freeze = (at) => `(() => {
     ok('without Bali nothing of it is on the page: no sheet, no welcome, the app\'s own face', !l0.on && !l0.hi && !/Lexend/.test(l0.font), JSON.stringify(l0));
     await page.click('#lfTheme'); await settle(page);
     const tiles = await page.$$eval('.lb-t', (ts) => ts.map((x) => ({ n: x.textContent.trim(), on: x.getAttribute('aria-checked'), w: Math.round(x.offsetWidth), h: Math.round(x.offsetHeight), role: x.getAttribute('role') })));
-    ok('Appearance offers two looks side by side in one box size, Solva on', tiles.length === 2 && tiles[0].n === 'Solva' && tiles[0].on === 'true' && tiles[1].n === 'Bali' && tiles[1].on === 'false' && tiles[0].w === tiles[1].w && tiles[0].h === tiles[1].h && tiles.every((x) => x.role === 'radio'), JSON.stringify(tiles));
+    ok('Appearance offers two looks side by side in one box size, Classic on', tiles.length === 2 && tiles[0].n === 'Classic' && tiles[0].on === 'true' && tiles[1].n === 'Solvas' && tiles[1].on === 'false' && tiles[0].w === tiles[1].w && tiles[0].h === tiles[1].h && tiles.every((x) => x.role === 'radio'), JSON.stringify(tiles));
     await page.keyboard.press('Escape'); await settle(page);
     await pick('bali');
     const h1 = await page.evaluate(() => { const d = document.querySelector('#lbHi'), b = d && d.querySelector('button'); return d ? { t: d.querySelector('h2').textContent, p: d.querySelector('p').textContent.length, all: d.offsetWidth === innerWidth && d.offsetHeight === innerHeight, bh: b.offsetHeight } : null; });
@@ -3029,7 +3029,7 @@ const freeze = (at) => `(() => {
     await page.click('#lbHi button'); await page.waitForTimeout(600);
     const l1 = await look();
     ok('Begin takes the welcome away and the app is in Bali', l1.on && !l1.hi && /Lexend/.test(l1.font) && l1.sheets === l0.sheets + 1, JSON.stringify(l1));
-    ok('the Appearance row says Bali and the badges are left alone', await page.evaluate(() => /Bali/.test(document.querySelector('#lfTheme').textContent) && !/lf-coin/.test(document.querySelector('#lbCss').textContent)));
+    ok('the Appearance row says Solvas and the badges are left alone', await page.evaluate(() => /Solvas/.test(document.querySelector('#lfTheme').textContent) && !/lf-coin/.test(document.querySelector('#lbCss').textContent)));
     ok('no workout was lost to the restart', await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo.length) === 3);
     await page.reload(); await page.waitForTimeout(600);
     const l2 = await look();

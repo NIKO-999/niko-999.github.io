@@ -3572,7 +3572,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 @media (prefers-reduced-motion: reduce) { #lbHi > svg, #lbHi > svg > circle, .lb-c { animation: none; } .lb-shut body > :not(#lbShut) { transition: none; scale: none; } }
 </style>
 <script>
-/* BALI: a whole look, not an accent. Cream paper and rice terraces by day, black with dark green
+/* SOLVAS, the theme (called Bali while it was built, and still bali in the code and the stored key, so nobody's choice is lost): a whole look, not an accent. Cream paper and rice terraces by day, black with dark green
    hills by night; a day trained is a leaf, a set is a leaf, a record is a frangipani. The art is
    drawn here rather than shipped as pictures, so it costs nothing until somebody turns it on: the
    stylesheet below is built only while it is, which is why none of its rules names the theme.
@@ -12980,12 +12980,12 @@ function lfLookBody() {
 }
 /* APPEARANCE is one place for all of it: how you look to your friends (your title, flair, frame and the badges you show, as they will be seen) and the colour, the mode and the earned colours under it. */
 function lfAppearance() {
-  return lfRow('lfTheme', 'Appearance', lfBali.on ? 'Bali' : lfAccName(lfAccent()), function (bd) { bd.id = 'lfCustom'; bd.appendChild(lfLookBody()); bd.appendChild(lfThemeBody()); });
+  return lfRow('lfTheme', 'Appearance', lfBali.on ? 'Solvas' : lfAccName(lfAccent()), function (bd) { bd.id = 'lfCustom'; bd.appendChild(lfLookBody()); bd.appendChild(lfThemeBody()); });
 }
-/* THE LOOK: the app as it is, or Bali. Two pictures of the thing itself, because a name alone says nothing about a look. */
+/* THE LOOK: Classic, or Solvas. The other tile is not called Solva, because the two names side by side are one name. Two pictures of the thing itself, because a name alone says nothing about a look. */
 function lfLookPick() {
   var w = el('<div><span class="lf-flab" style="margin-top:0">Theme</span><div class="lb-pick" role="radiogroup" aria-label="Theme"></div></div>'), own = '<svg viewBox="0 0 160 84" preserveAspectRatio="none" aria-hidden="true"><rect x="16" y="14" width="128" height="26" rx="8" fill="var(--card)"/><rect x="26" y="23" width="54" height="8" rx="4" fill="var(--ink)"/><rect x="16" y="48" width="38" height="24" rx="8" fill="var(--card)"/><rect x="61" y="48" width="38" height="24" rx="8" fill="var(--card)"/><rect x="106" y="48" width="38" height="24" rx="8" fill="var(--log)"/></svg>';
-  [['', 'Solva', own], ['bali', 'Bali', lfBali.tile()]].forEach(function (q) {
+  [['', 'Classic', own], ['bali', 'Solvas', lfBali.tile()]].forEach(function (q) {
     var b = el('<button type="button" class="lb-t" role="radio"><i>' + q[2] + '</i><span>' + q[1] + IC.check + '</span></button>');
     b.dataset.look = q[0] || 'own'; b.setAttribute('aria-checked', (q[0] === 'bali') === lfBali.on ? 'true' : 'false');
     b.addEventListener('click', function () { if ((q[0] === 'bali') === lfBali.on) return; buzz(8); lfSave(); lfBali.set(q[0]); });

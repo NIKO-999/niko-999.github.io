@@ -30,11 +30,11 @@ Single-file apps that share a design system:
   worker counts neurons in one `LIVE` object and stops under the free 10,000
   a day; the same facts can be picked by hand when it is used up. Asked once
   (`lift.ai.v1`) before anything typed leaves.
-  Bali (`lfBali`, `lift.look.v1`) is a whole look picked in Appearance, not an
+  The Solvas theme (built as Bali: `lfBali`, `lift.look.v1`) is a whole look picked in Appearance, not an
   accent: paper and rice terraces by day, black and charcoal with dark green
   hills by night, never green behind a card. Its sheet is built in the head
   only while it is on, from one light palette that `NIGHT` swaps. Changing the
-  look fades to black and reloads; turning Bali ON sets a one-shot flag and
+  look fades to black and reloads; turning it ON sets a one-shot flag and
   the next open is a welcome (`lbHi`), never an ordinary open. Badges stay the
   app's own on request. Share cards, widgets and the Watch do not follow it.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
