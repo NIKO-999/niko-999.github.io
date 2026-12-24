@@ -34,7 +34,7 @@ Type protein, carbs and fat and the calories work themselves out. Scan a barcode
 - Breakfast, lunch and dinner, with a ring for what is left today
 - Log by the gram, by 100 g or by the packet's own serving
 - Save a meal once and add it again in one tap
-- Photo: point it at a nutrition panel, a meal-prep label or a screenshot of a menu and the macros are read on your phone
+- Photo: point it at a nutrition panel, a meal-prep label or a screenshot of a menu and the macros are filled in
 - Recipes and saved meals
 - Water, a bottle at a time
 - Widgets for calories left, macros and water, on the Home Screen and Lock Screen
@@ -68,7 +68,7 @@ Terms of use: https://niko-999.github.io/fuel2/terms.html
 "Solva Food listens when you tap the microphone, so you can say what you ate."
 
 **Speech:** and `NSSpeechRecognitionUsageDescription`:
-"Solva Food turns what you say into the foods you ate. Your voice is read on this iPhone and is not sent anywhere."
+"Solva Food turns what you say into the foods you ate."
 (Both word for word what the workflow writes. The reader is Apple's, held to the phone with `requiresOnDeviceRecognition`; audio is not collected, so the App Privacy label does not change.)
 
 **Export compliance:** Uses no encryption beyond Apple's (already answered by the build).
