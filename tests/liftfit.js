@@ -32,7 +32,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
 (async () => {
   const browser = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox'] });
   /* THE APP STARTS ON LIGHT NOW and every figure in this file was measured on the dark face, so a context starts on dark unless it says freshMode: the one place that asks what a phone with nothing stored gets. Seeded only when ABSENT, so a context that stores a choice of its own keeps it. */
-  { const nc = browser.newContext.bind(browser); browser.newContext = async (o) => { o = Object.assign({}, o); const fresh = o.freshMode; delete o.freshMode; const c = await nc(o); await c.addInitScript('window.__lfNoCyAsk = 1;'); if (!fresh) await c.addInitScript(`try { if (!localStorage.getItem('lift.mode.v1')) localStorage.setItem('lift.mode.v1', 'dark'); } catch (e) {}`); return c; }; }
+  { const nc = browser.newContext.bind(browser); browser.newContext = async (o) => { o = Object.assign({}, o); const fresh = o.freshMode; delete o.freshMode; const c = await nc(o); /* nothing in this file ever reaches the live worker: a block that answers for it adds a route of its own, and the later route wins */ await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' })); await c.addInitScript('window.__lfNoCyAsk = 1;'); if (!fresh) await c.addInitScript(`try { if (!localStorage.getItem('lift.mode.v1')) localStorage.setItem('lift.mode.v1', 'dark'); } catch (e) {}`); return c; }; }
   const errors = [];
 
   async function open(seed, at, ctxo) {
@@ -988,9 +988,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const mkT = (h, mi, n) => Array.from({ length: n }, (_, i) => ({ id: 't' + h + i, d: '2026-10-' + String(2 + i * 3).padStart(2, '0'), s: new Date(2026, 9, 2 + i * 3, h, mi).getTime(), e: new Date(2026, 9, 2 + i * 3, h, mi + 50).getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8, ok: true }] }] }));
     const read = async (wo) => { const o = await open({ goal: 3, wo }, '2026-11-01T10:00:00'); await o.page.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {}); const t = await o.page.evaluate(() => (document.querySelector('#lfMonthSum .lf-mw-sr') || {}).textContent || ''); await o.c.close(); return t; };
     const early = await read(mkT(4, 50, 6)), owl = await read(mkT(19, 35, 6)), aft = await read(mkT(14, 10, 6)), few = await read(mkT(7, 0, 2));
-    ok('an early riser is told so, with the time most sessions started at', /Early bird: most sessions started around 0?4:50\. You loved your sunrises\./.test(early), early.slice(0, 300));
-    ok('a night owl is told so', /Night owl: most sessions started around (7|19):35\. You trained when the day was done\./.test(owl), owl.slice(0, 300));
-    ok('and so is an afternoon trainer', /Afternoon: most sessions started around (2|14):10\. You took the heart of the day\./.test(aft), aft.slice(0, 300));
+    ok('an early riser is told so, with the time most sessions started at', /Early bird: most sessions started around 4:50 am\. You loved your sunrises\./.test(early), early.slice(0, 300));
+    ok('a night owl is told so', /Night owl: most sessions started around 7:35 pm\. You trained when the day was done\./.test(owl), owl.slice(0, 300));
+    ok('and so is an afternoon trainer', /Afternoon: most sessions started around 2:10 pm\. You took the heart of the day\./.test(aft), aft.slice(0, 300));
     ok('two sessions are not enough to say anything about when you train', !/Early bird|Night owl|Afternoon|Late morning/.test(few), few.slice(0, 200));
   }
   {
@@ -2359,14 +2359,15 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await o4.page.click('#lfTags'); await settle(o4.page);
     const sh4 = await o4.page.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(); return sh ? { title: sh.querySelector('h2').textContent, rows: [...sh.querySelectorAll('.lf-ts-r b')].map((x) => x.textContent), why: [...sh.querySelectorAll('.lf-ts-w')].every((x) => x.textContent.length > 10), icons: sh.querySelectorAll('.lf-ts-r svg').length } : null; });
     ok('pressing the tags opens a sheet with all four, week goal included, in full words and each with what it means', !!sh4 && sh4.rows.length === 4 && /Week goal hit/.test(sh4.rows.join('|')) && /2-week streak/.test(sh4.rows.join('|')) && /New best week/.test(sh4.rows.join('|')) && sh4.why && sh4.icons === 4, sh4);
-    const hl = await o4.page.evaluate(() => { const ic = [...document.querySelectorAll('.lf-sheet .lf-ts-r .lf-ts-ic')]; return { n: ic.length, round: ic.every((x) => getComputedStyle(x).borderTopLeftRadius === '50%' && x.tagName === 'SPAN' && x.querySelector('svg') && getComputedStyle(x.querySelector('svg')).animationName === 'none'), name: new Set(ic.map((x) => getComputedStyle(x).animationName)).size === 1 && getComputedStyle(ic[0]).animationName !== 'none', stagger: new Set(ic.map((x) => getComputedStyle(x).animationDelay)).size === ic.length }; });
-    ok('in the sheet each icon sits in a round tile that breathes a halo, one row after the next', hl.n === 4 && hl.round && hl.name && hl.stagger, hl);
+    const hl = await o4.page.evaluate(() => { const ic = [...document.querySelectorAll('.lf-sheet .lf-ts-r .lf-ts-ic')]; return { n: ic.length, round: ic.every((x) => getComputedStyle(x).borderTopLeftRadius === '50%' && x.tagName === 'SPAN' && x.querySelector('svg') && getComputedStyle(x.querySelector('svg')).animationName === 'none'), name: new Set(ic.map((x) => getComputedStyle(x).animationName)).size === 1 && getComputedStyle(ic[0]).animationName === 'none', flat: ic.every((x) => getComputedStyle(x).boxShadow === 'none') }; });
+    /* no halo on a streak, on request */
+    ok('in the sheet each icon sits in a round tile, and nothing glows or moves round it', hl.n === 4 && hl.round && hl.name && hl.flat, hl);
     await o4.page.keyboard.press('Escape'); await settle(o4.page);
     await o4.c.close();
-    /* THE CARD BREATHES TOO, in the same small way, and takes no more room for it */
+    /* and nor does the card, on request */
     const pc = await open({ goal: 1, wo: [mk(28, 0), mk(29, 1), mk(30, 2)] }, '2026-10-30T18:00:00');
-    const cd = await pc.page.evaluate(() => { const ic = [...document.querySelectorAll('#lfTags .lf-ic')]; const tg = [...document.querySelectorAll('#lfTags .lf-tag')]; const pe = tg.map((x) => getComputedStyle(x, '::before')); return { n: ic.length, anim: pe.every((x) => x.animationName !== 'none') && ic.every((x) => getComputedStyle(x).animationName === 'none'), round: pe.every((x) => x.borderTopLeftRadius === '50%' && x.width === x.height && x.position === 'absolute'), slot: tg.map((x) => Math.round(x.getBoundingClientRect().height)), clipped: getComputedStyle(document.querySelector('#lfTags')).overflow === 'visible' }; });
-    ok('the earned tags on the card pulse a round halo each, drawn behind the icon rather than on its own box so it is a circle on a phone too, with room to show it, and the row is no taller for it', cd.n >= 2 && cd.anim && cd.round && cd.clipped && cd.slot.every((h) => h <= 18), cd);
+    const cd = await pc.page.evaluate(() => { const ic = [...document.querySelectorAll('#lfTags .lf-ic')]; const tg = [...document.querySelectorAll('#lfTags .lf-tag')]; const pe = tg.map((x) => getComputedStyle(x, '::before')); return { n: ic.length, still: pe.every((x) => x.content === 'none' || x.animationName === 'none' && x.boxShadow === 'none') && ic.concat(tg).every((x) => getComputedStyle(x).animationName === 'none' && getComputedStyle(x).boxShadow === 'none'), slot: tg.map((x) => Math.round(x.getBoundingClientRect().height)), clipped: getComputedStyle(document.querySelector('#lfTags')).overflow === 'visible' }; });
+    ok('the earned tags on the card have no halo either, and the row is one line of text high', cd.n >= 2 && cd.still && cd.clipped && cd.slot.every((h) => h <= 18), cd);
     await pc.c.close();
     /* and none of it moves for anyone who has asked for less motion */
     const rm = await open({ goal: 1, wo: [mk(28, 0), mk(29, 1), mk(30, 2)] }, '2026-10-30T18:00:00', { reducedMotion: 'reduce' });
@@ -3172,6 +3173,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
   {
     const gl = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const c = await gl.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+    await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
     const F = new Date('2026-12-15T09:00:00').getTime();
     const wo = []; for (let i = 0; i < 60; i++) { const d = new Date(F - i * 2 * 864e5); wo.push({ id: 'w' + i, d: d.toISOString().slice(0, 10), s: i + 1, e: i + 2, n: ['Push', 'Pull', 'Legs'][i % 3], x: [{ id: 'bench', n: 'Bench', sets: [{ w: 60 + i % 7 * 2.5, r: 8 }, { w: 60, r: 8 }] }] }); }
     await c.addInitScript(`(() => { const F = ${F}; const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [F])); } static now() { return F; } }; })();`);
@@ -4348,6 +4350,26 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const keep = [];
     for (const [ti, fl] of [['stairmaster', 'nfbxnotorious'], ['rookie', 'bolt'], ['<b>x</b>', 'A B']]) { const { c, page } = await open({ ti, fl }); keep.push(await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return [s.ti || '', s.fl || ''].join(); })); await c.close(); }
     ok('a chosen title or flair is still there after an open, long id or short', keep.join('|') === 'stairmaster,nfbxnotorious|rookie,bolt|,', keep);
+  }
+
+  /* ── TWO SETS SWIPED AWAY ONE AFTER THE OTHER: the two that were swiped go, whatever the first did to the places of the rest ── */
+  {
+    const run = async (kind) => {
+      const { c, page } = await open({ rt: [{ id: 'r1', n: 'Press', sp: '', ex: ['bench'], tg: { bench: [6, 8, 12] } }], pick: { d: '2026-10-30', id: 'r1' } });
+      const sets = [10, 20, 30, 40, 50, 60].map((w) => ({ w, r: 8, ok: 0 }));
+      await page.evaluate(([sets, kind]) => localStorage.setItem('lift.active.v1', JSON.stringify({ id: 'a1', s: Date.now() - 6e4, n: 'Press', rt: 'r1', rest: 0, x: [kind === 'wu' ? { id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8, ok: 0 }], wu: sets } : { id: 'bench', n: 'Bench press', sets, tg: [6, 8, 12] }] })), [sets, kind]);
+      await page.reload(); await page.waitForTimeout(600); if (!(await page.locator('.lf-session').count())) await page.click('#lfLive'); await page.waitForTimeout(700);
+      /* the list has stopped moving under the finger */
+      await page.waitForFunction(() => { const r = document.querySelector('.lf-session .lf-ex').getBoundingClientRect(), k = r.top + '|' + r.height, same = window.__at === k; window.__at = k; return same; }, null, { polling: 250 });
+      const rows = page.locator(kind === 'wu' ? '.lf-session .lf-set.is-wu' : '.lf-session .lf-ex .lf-set:not(.is-hd):not(.is-wu)');
+      const b = await rows.evaluateAll((n) => n.map((e) => { const r = e.getBoundingClientRect(); return [r.right, r.top + r.height / 2]; }));
+      for (const i of [1, 2]) { await page.mouse.move(b[i][0] - 30, b[i][1]); await page.mouse.down(); await page.mouse.move(b[i][0] - 250, b[i][1] + 2, { steps: 4 }); await page.mouse.up(); }
+      await page.waitForTimeout(1300);
+      const left = await page.evaluate((k) => JSON.parse(localStorage.getItem('lift.active.v1')).x[0][k].map((s) => s.w).join(), kind); await page.click('.lf-toast button'); await settle(page);
+      const back = await page.evaluate((k) => JSON.parse(localStorage.getItem('lift.active.v1')).x[0][k].map((s) => s.w).join(), kind); await c.close(); return left + ' / ' + back;
+    };
+    const s = await run('sets'), w = await run('wu');
+    ok('swiping row two and then row three takes 20 and 30, not 40, and Undo puts the last back in its place', s === '10,40,50,60 / 10,30,40,50,60' && w === s, [s, w]);
   }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();

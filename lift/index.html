@@ -7954,11 +7954,11 @@ function lfSsCard(g, openG) {
     if (g.length > 1 && lone.length === 1 && lone[0].sets.length > 1) (function (m) {
       var xr = el('<div class="lf-ssr-x"><span></span></div>'); $('span', xr).textContent = 'Only ' + m.n + ' has this one';
       rows.appendChild(xr);
-      lfSwipe(rd, function () { return lfCutRow(m, m.sets, i); }, 'Extra set removed');
+      var q0 = m.sets[i]; lfSwipe(rd, function () { return lfCutRow(m, m.sets, q0); }, 'Extra set removed');
     })(lone[0]);
     /* a round you added with + Round comes out the same way until it is ticked: pressed by mistake, the only way back was to take the superset apart */
     else if (g.length > 1 && lone.length === g.length && lone.every(function (m) { return m.sets[i].xr && !m.sets[i].ok && m.sets.length > 1; }))
-      lfSwipe(rd, function () { var bk = g.map(function (m) { return lfCutRow(m, m.sets, i); }); return function () { bk.forEach(function (f) { f(); }); }; }, 'Round removed');
+      (function (qs) { lfSwipe(rd, function () { var bk = g.map(function (m, k) { return lfCutRow(m, m.sets, qs[k]); }); return function () { bk.forEach(function (f) { f(); }); }; }, 'Round removed'); })(g.map(function (m) { return m.sets[i]; }));
     chk.setAttribute('aria-pressed', done ? 'true' : 'false'); chk.setAttribute('aria-label', 'Log round ' + (i + 1));
     chk.addEventListener('click', function () {
       if (rdone(i)) { g.forEach(function (m) { var q = m.sets[i]; if (q) { q.ok = 0; q.pr = 0; q.rp = 0; } }); lfSaveAct(); lfPaintSession(); return; }
@@ -8131,7 +8131,7 @@ function lfPaintSessionNow() {
       if (s.r !== '' && s.r != null) ri.value = s.r;
       wi.addEventListener('input', function () { lfCapIn(wi, Math.floor(toDisp(W_MAX))); var v = lfNum(wi.value); s.w = isFinite(v) && v >= 0 ? capW(fromDisp(v)) : ''; lfSaveAct(); });
       ri.addEventListener('input', function () { lfCapIn(ri, REP_MAX); var v = parseInt(ri.value, 10); s.r = isFinite(v) && v >= 0 ? capR(v) : ''; lfSaveAct(); });
-      lfSwipe(row, function () { return lfCutRow(e, e.wu, wi0); }, 'Warm-up removed');
+      lfSwipe(row, function () { return lfCutRow(e, e.wu, s); }, 'Warm-up removed');
       chk.setAttribute('aria-pressed', s.ok ? 'true' : 'false'); chk.setAttribute('aria-label', 'Log warm-up ' + (wi0 + 1));
       chk.addEventListener('click', function () {
         if (s.ok) { s.ok = 0; lfSaveAct(); lfPaintSession(); return; }
@@ -8217,7 +8217,7 @@ function lfPaintSessionNow() {
         lfKeep = lfKeep.filter(function (id) { return id !== e.id; }); lfOpenEx = nxE ? nxE.id : e.id; if (nxE) lfUnshut(nxE); lfCurExId = ssn ? ssn.id : nxE ? nxE.id : e.id; lfCurGo = 1; lfPaintSession(); lfTick();
         if (at) lfCheer(s, at);
       });
-      lfSwipe(row, function () { return lfCutRow(e, e.sets, si); }, 'Set removed');
+      lfSwipe(row, function () { return lfCutRow(e, e.sets, s); }, 'Set removed');
       card.appendChild(row);
       /* DROP SETS hang off this set, marked ↳: ticked the same way, and the
          rest starts again from the last of them, but none is a set */
@@ -8231,7 +8231,7 @@ function lfPaintSessionNow() {
         if (d.r !== '' && d.r != null) drp.value = d.r;
         dw.addEventListener('input', function () { lfCapIn(dw, Math.floor(toDisp(W_MAX))); var v = lfNum(dw.value); d.w = isFinite(v) && v >= 0 ? capW(fromDisp(v)) : ''; lfSaveAct(); });
         drp.addEventListener('input', function () { lfCapIn(drp, REP_MAX); var v = parseInt(drp.value, 10); d.r = isFinite(v) && v >= 0 ? capR(v) : ''; lfSaveAct(); });
-        lfSwipe(dr, function () { return lfCutRow(e, s.ds, di); }, 'Drop set removed');
+        lfSwipe(dr, function () { return lfCutRow(e, s.ds, d); }, 'Drop set removed');
         dk.setAttribute('aria-pressed', d.ok ? 'true' : 'false'); dk.setAttribute('aria-label', 'Log drop ' + (di + 1) + ' of set ' + (si + 1));
         dk.addEventListener('click', function () {
           if (d.ok) { d.ok = 0; lfSaveAct(); lfPaintSession(); return; }
@@ -8376,8 +8376,10 @@ function lfWuLine(x, e) {
    strip coming in behind it; let go past the line and it flies off,
    dissolves and the rows close up over it, with Undo on the toast in
    place of a question. Short of the line it springs back */
-function lfCutRow(e, arr, i) {
-  var q = arr.splice(i, 1)[0];
+function lfCutRow(e, arr, q) {
+  /* the set itself, not the place it was drawn in: two swiped away one after the other, and the first had already moved the second along */
+  var i = arr.indexOf(q); if (i < 0) return function () {};
+  arr.splice(i, 1);
   /* UNDO PUTS BACK THE ROW IT TOOK AND NOTHING ELSE. It restored a copy of the whole workout, which threw away any set ticked since and turned the list of exercises upside down, because none of the copies was the exercise the screen was holding. */
   return function () { if (act && act.x.indexOf(e) >= 0) arr.splice(Math.min(i, arr.length), 0, q); };
 }
