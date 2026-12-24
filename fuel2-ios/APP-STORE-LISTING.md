@@ -1,6 +1,6 @@
-# Fuel App Store listing (copy these into App Store Connect)
+# Solva: Food Tracker App Store listing (copy these into App Store Connect)
 
-Fuel is its own App Store app with its own bundle ID, not part of Solva's.
+Solva Food is its own App Store app with its own bundle ID, not part of Solva's.
 
 > **Friends is hidden in the app for now** (`FR_HIDE` in `fuel2/index.html`).
 > While it is, submit with: User-Generated Content **No** in the age rating
@@ -12,7 +12,7 @@ Fuel is its own App Store app with its own bundle ID, not part of Solva's.
 > the day Friends is shown again.
 The shell is this folder; `SETUP-CLOUD.md` says how to build it.
 
-**Name:** FUEL2: Macro Tracker  (the store name stays FUEL2 because Fuel is taken; the app calls itself Fuel everywhere else)
+**Name:** Solva: Food Tracker  (Solva Food under the icon and in the app's own words, because the full name does not fit there)
 **Subtitle:** Protein, carbs, fat. Scan it.
 **Category:** Health & Fitness (secondary: Food & Drink)
 **Age rating:** 13+. Questionnaire: User-Generated Content: **Yes** (Friends: display names and shared meal names, filtered, reportable, blockable). Messaging and chat: No. Health or wellness topics: **Yes** (calorie and macro targets, diet). Medical or treatment information: No (targets are general estimates and say so). Everything else: None / No. If App Store Connect works out a different rating from these answers, use what it gives; the app itself refuses Friends under 13.
@@ -27,7 +27,7 @@ The shell is this folder; `SETUP-CLOUD.md` says how to build it.
 Log protein, carbs and fat in seconds. Scan Australian and New Zealand food, save meals you eat often.
 
 **Description:**
-Fuel is a macro tracker that gets out of your way.
+Solva Food is a macro tracker that gets out of your way.
 
 Type protein, carbs and fat and the calories work themselves out. Scan a barcode, search Australian and New Zealand food, snap a nutrition panel, or log by the gram.
 
@@ -43,7 +43,7 @@ Type protein, carbs and fat and the calories work themselves out. Scan a barcode
 - Charts for calories, macros, weight, protein and water
 - kcal or kJ, metric or imperial
 
-Your diary stays on your phone. No account, no ads, no tracking.
+No account and no ads.
 
 Terms of use: https://niko-999.github.io/fuel2/terms.html
 
@@ -51,16 +51,17 @@ Terms of use: https://niko-999.github.io/fuel2/terms.html
 - Search History: Data Not Linked to You. Used for tracking: No. Purpose: App Functionality. (Search words and barcodes go to Open Food Facts when you press search or scan a product not already saved. Apple only counts data as collected if it is kept beyond the request; Open Food Facts is a third party, so declaring it is the safe answer.)
 - Health & Fitness: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (For each logged day, whether it was under, on or over the target, plus streaks; shared with the friends the user adds.)
 - Name: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (The display name friends see; not a real name necessarily.)
-- Other User Content: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (Saved meals the user chooses to share: a name and protein, carbs and fat. Also a report the user files: the reason and what was reported, kept 90 days for review.)
-- Contacts: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (The friend codes and display names of people who added the user, readable only by the user; and, with Solva connected, Solva friend codes sent to find which of them use Fuel, not stored.)
+- Other User Content: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (Saved meals the user chooses to share: a name and protein, carbs and fat. Also a report the user files: the reason and what was reported, kept 90 days for review. A product added with Add to Solva Food's database, its barcode, name, brand, figures and servings, is this type too: it is kept on our server for other users, with nothing about who added it, and it can be sent whether or not Friends is on.)
+- Contacts: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (The friend codes and display names of people who added the user, readable only by the user; and, with Solva connected, Solva friend codes sent to find which of them use Solva Food, not stored.)
 - User ID: Data Linked to You (only with Friends turned on). Used for tracking: No. Purpose: App Functionality. (The random friend code.)
-- Everything else: Data Not Collected. Fuel itself sends our server only the pairing code it reads Solva's summary with. The summary is declared on Solva's label, because Solva is the app that sends it. Photos read with Photo, and the camera picture of a barcode, are read on the phone and never sent, so they are not collected.
+- Everything else: Data Not Collected. Beyond the above, Solva Food sends our server a barcode to look up and the pairing code it reads Solva's summary with.
+- **BEFORE ANY AI FEATURE SHIPS:** what is typed or photographed for it is then sent, so this label, the privacy page and the privacy manifest all change first, and the app asks once before the first send. The summary is declared on Solva's label, because Solva is the app that sends it. Photos read with Photo, and the camera picture of a barcode, are read on the phone and never sent, so they are not collected.
 - Apple's label covers what the app CAN collect, not what it collects by default, so all of the above are declared even though Friends is off until turned on.
 
 **Privacy manifests:** the build puts `native/App/PrivacyInfo.xcprivacy` in the app and `native/FuelWidgets/PrivacyInfo.xcprivacy` in the widgets. The app's lists the same data types as the label above (Fitness stands for Health & Fitness); change the two together. `tests/names.js` holds them to it.
 
 **Camera:** the build adds `NSCameraUsageDescription` to Info.plist itself:
-"Fuel uses the camera to read food barcodes and nutrition labels. The picture never leaves your phone."
+"Solva Food uses the camera to read food barcodes and nutrition labels."
 (Word for word what `.github/workflows/fuel2-testflight.yml` writes; change both together.)
 
 **Export compliance:** Uses no encryption beyond Apple's (already answered by the build).

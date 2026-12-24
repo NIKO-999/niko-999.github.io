@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fuel: protein, carbs, fat. Scan it.</title>
+<title>Solva: food tracker</title>
 <meta name="description" content="Track calories and macros. Scan, log, done.">
 <meta name="theme-color" content="#000000">
-<meta property="og:title" content="Fuel: protein, carbs, fat. Scan it.">
-<meta property="og:description" content="A calorie and macro tracker. Your diary stays on your phone.">
+<meta property="og:title" content="Solva: food tracker">
+<meta property="og:description" content="A calorie and macro tracker. Scan a barcode or type it in, and see what your day has left.">
 <meta property="og:image" content="https://niko-999.github.io/fuel2/icon-512.png">
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../icon-180.png">
@@ -37,6 +37,8 @@ img { display: block; max-width: 100%; }
 .top { position: sticky; top: 0; z-index: 20; padding-top: var(--safe-t); background: rgba(0, 0, 0, .78); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; letter-spacing: -.02em; margin-right: auto; }
+.brand span { white-space: nowrap; }
+@media (max-width: 359px) { .brand { font-size: 18px; } }
 .brand img { width: 34px; height: 34px; border-radius: 9px; }
 .brand em { font-style: normal; color: var(--log); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 26px; border-radius: 26px; font-weight: 700; font-size: 17px; }
@@ -80,6 +82,7 @@ section { padding: 72px 0; }
 .kicker { color: var(--log); font-weight: 700; font-size: 17px; }
 h2 { font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spacing: -.035em; font-weight: 800; margin: 10px 0 18px; }
 .sub { color: var(--dim); font-size: clamp(18px, 2.3vw, 21px); max-width: 720px; }
+.hero .sub, .hero .lede { padding: 0 20px; }
 
 /* the feature cards: an icon on a dark tile of the cream, a title, a sentence */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 40px; }
@@ -142,23 +145,23 @@ footer .brand img { width: 26px; height: 26px; border-radius: 7px; }
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Fuel"><img src="../icon-192.png" alt="" width="34" height="34"><span>Fuel</span></a>
+    <a class="brand" href="#top" aria-label="Solva: food tracker"><img src="../icon-192.png" alt="" width="34" height="34"><span>Solva Food</span></a>
     <a class="btn is-log is-sm" href="#get">Download</a>
   </div>
 </header>
 
 <main id="top">
   <div class="wrap hero">
-    <p class="eyebrow rv">Fuel</p>
-    <h1 class="rv"><span>Your food.</span><span>Your macros.</span><span>Your phone.</span></h1>
+    <p class="eyebrow rv">Solva: food tracker</p>
+    <h1 class="rv"><span>Your food.</span><span>Your macros.</span><span>Your goals.</span></h1>
     <p class="lede rv">A calorie and macro tracker that gets out of your way. Scan a barcode, pick it from what you had yesterday, or type the numbers in, and see straight away what your day has left.</p>
     <div class="cta rv">
-      <a class="btn is-log" href="#get">Get Fuel</a>
+      <a class="btn is-log" href="#get">Get Solva Food</a>
       <a class="more" href="#screens">See the screens <svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <div class="fade rv">
       <div class="glow" aria-hidden="true"></div>
-      <div class="phone"><div class="scr"><img src="shots/1-today.jpg" alt="Fuel's Today screen: calories left as a ring, protein, carbs and fat against their targets, water, and the day's meals" width="780" height="1688"><div class="isl"></div><div class="sb"><span>9:41</span><span class="sbi"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.6c2.4 0 4.6.9 6.2 2.5l1.3-1.4A10.6 10.6 0 0 0 8 .6 10.6 10.6 0 0 0 .5 3.7l1.3 1.4A8.7 8.7 0 0 1 8 2.6zm0 3.6c1.4 0 2.7.5 3.7 1.4l1.3-1.4A7.2 7.2 0 0 0 8 4.2c-1.9 0-3.7.7-5 2l1.3 1.4c1-.9 2.3-1.4 3.7-1.4zm0 3.5c-.6 0-1.2.2-1.6.6L8 12l1.6-1.7c-.4-.4-1-.6-1.6-.6z"/></svg><svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="22.5" height="12" rx="3.6" fill="none" stroke="#fff" stroke-opacity=".45"/><rect x="2.2" y="2.2" width="17" height="8.6" rx="2.1"/><path d="M24.6 4.4v4.2c.9-.3 1.4-1.1 1.4-2.1s-.5-1.8-1.4-2.1z" fill-opacity=".45"/></svg></span></div></div></div>
+      <div class="phone"><div class="scr"><img src="shots/1-today.jpg" alt="Solva Food's Today screen: calories left as a ring, protein, carbs and fat against their targets, water, and the day's meals" width="780" height="1688"><div class="isl"></div><div class="sb"><span>9:41</span><span class="sbi"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.6c2.4 0 4.6.9 6.2 2.5l1.3-1.4A10.6 10.6 0 0 0 8 .6 10.6 10.6 0 0 0 .5 3.7l1.3 1.4A8.7 8.7 0 0 1 8 2.6zm0 3.6c1.4 0 2.7.5 3.7 1.4l1.3-1.4A7.2 7.2 0 0 0 8 4.2c-1.9 0-3.7.7-5 2l1.3 1.4c1-.9 2.3-1.4 3.7-1.4zm0 3.5c-.6 0-1.2.2-1.6.6L8 12l1.6-1.7c-.4-.4-1-.6-1.6-.6z"/></svg><svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="22.5" height="12" rx="3.6" fill="none" stroke="#fff" stroke-opacity=".45"/><rect x="2.2" y="2.2" width="17" height="8.6" rx="2.1"/><path d="M24.6 4.4v4.2c.9-.3 1.4-1.1 1.4-2.1s-.5-1.8-1.4-2.1z" fill-opacity=".45"/></svg></span></div></div></div>
     </div>
   </div>
 
@@ -176,16 +179,16 @@ footer .brand img { width: 26px; height: 26px; border-radius: 7px; }
         <article class="card rv">
           <div class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></div>
           <h3>Your own target</h3>
-          <p>Fuel works out your calories from your height, weight, age and how active you are, then splits them into protein, carbs and fat. Want to cut, maintain or bulk? Change it in a tap, or set the grams yourself.</p>
+          <p>Solva Food works out your calories from your height, weight, age and how active you are, then splits them into protein, carbs and fat. Want to cut, maintain or bulk? Change it in a tap, or set the grams yourself.</p>
         </article>
         <article class="card rv">
           <div class="tile"><svg viewBox="0 0 24 24"><path d="M3 9.5v5M6 7v10M18 7v10M21 9.5v5M6 12h12"/></svg></div>
           <h3>Better together with Solva</h3>
-          <p>Solva logs your training. Fuel logs your food. Connect the two and your goal rises on the days you train, your sessions show on the calendar, and Progress puts your training days next to your rest days.</p>
+          <p>Solva logs your training. Solva Food logs your food. Connect the two and your goal rises on the days you train, your sessions show on the calendar, and Progress puts your training days next to your rest days.</p>
           <div class="pair"><b>From Solva</b><span>How long you trained, how many sets, and your latest bodyweight. Never the exercises or the weights.</span></div>
-          <div class="pair"><b>In Fuel</b><span>A little more to eat on training days, counted at the low end so you never eat back more than you burned.</span></div>
+          <div class="pair"><b>In Solva Food</b><span>A little more to eat on training days, counted at the low end so you never eat back more than you burned.</span></div>
           <div class="duo">
-            <a class="btn is-log" id="lnkPairFuel" href="#">Get Fuel</a>
+            <a class="btn is-log" id="lnkPairFuel" href="#">Get Solva Food</a>
             <a class="btn is-line" id="lnkPairLift" href="#">Get Solva</a>
           </div>
         </article>
@@ -206,8 +209,8 @@ footer .brand img { width: 26px; height: 26px; border-radius: 7px; }
         </article>
         <article class="card rv">
           <div class="tile"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-          <h3>Private</h3>
-          <p>No account and no ads. Your diary lives on your phone and is never uploaded. Back it up whenever you like, and bring your history over from MyFitnessPal.</p>
+          <h3>No ads</h3>
+          <p>No account to make and no ads. Back up your diary whenever you like, and bring your history over from MyFitnessPal.</p>
         </article>
       </div>
     </div>
@@ -215,7 +218,7 @@ footer .brand img { width: 26px; height: 26px; border-radius: 7px; }
 
   <section id="screens">
     <div class="wrap">
-      <p class="kicker rv">Fuel and Solva</p>
+      <p class="kicker rv">Solva Food and Solva</p>
       <h2 class="rv">Track your workouts.<br>Track your macros.</h2>
       <p class="sub rv">All in the same place. Connect Solva and every session shows up beside what you ate.</p>
       <div class="reel rv" tabindex="0" aria-label="Screenshots">
@@ -234,7 +237,7 @@ footer .brand img { width: 26px; height: 26px; border-radius: 7px; }
 
   <section id="get">
     <div class="wrap">
-      <p class="kicker rv">Get Fuel</p>
+      <p class="kicker rv">Get Solva Food</p>
       <h2 class="rv">Download it<br>for your iPhone.</h2>
       <div class="get rv">
         <div class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg></div>
@@ -244,7 +247,7 @@ footer .brand img { width: 26px; height: 26px; border-radius: 7px; }
           <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Calories, macros, water and weight</li>
           <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Works with Solva for training days</li>
           <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Daily reminders and Home Screen widgets</li>
-          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Your diary stays on your phone</li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No account and no ads</li>
         </ul>
         <div class="gets">
           <a class="btn is-log" id="lnkStore" href="#">App Store</a>
@@ -258,7 +261,7 @@ footer .brand img { width: 26px; height: 26px; border-radius: 7px; }
 
 <footer>
   <div class="wrap">
-    <span class="brand"><img src="../icon-192.png" alt="" width="26" height="26"><span>Fuel</span></span>
+    <span class="brand"><img src="../icon-192.png" alt="" width="26" height="26"><span>Solva Food</span></span>
     <a href="../privacy.html">Privacy</a>
     <a href="../terms.html">Terms</a>
     <a href="mailto:fuel2support@gmail.com">Support: fuel2support@gmail.com</a>

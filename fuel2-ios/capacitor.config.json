@@ -1,6 +1,6 @@
 {
   "appId": "com.yourname.fuel2",
-  "appName": "Fuel",
+  "appName": "Solva Food",
   "webDir": "www",
   "ios": {
     "contentInset": "never",

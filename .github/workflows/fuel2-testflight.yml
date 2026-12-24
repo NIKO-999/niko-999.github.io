@@ -1,7 +1,7 @@
-name: FUEL2 for iPhone (TestFlight)
+name: Solva Food for iPhone (TestFlight)
 
 # Builds the iPhone app on a GitHub Mac and sends it to TestFlight.
-# Run it from the Actions tab: "FUEL2 for iPhone (TestFlight)" > Run workflow.
+# Run it from the Actions tab: "Solva Food for iPhone (TestFlight)" > Run workflow.
 # One-time setup is in fuel2-ios/SETUP-CLOUD.md. It shares Lift's team and
 # API key secrets; only the bundle ID is its own (FUEL2_BUNDLE_ID).
 
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       capabilities:
-        description: 'Sign in the App Group the widgets read the app through. Needs the App Group made once in the Apple Developer account (see fuel2-ios/SETUP-CLOUD.md); without it the export fails. Unticked, the widgets are there and show "Open FUEL2".'
+        description: 'Sign in the App Group the widgets read the app through. Needs the App Group made once in the Apple Developer account (see fuel2-ios/SETUP-CLOUD.md); without it the export fails. Unticked, the widgets are there and show "Open Solva Food".'
         type: boolean
         default: false
 
@@ -90,7 +90,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string fuel2" Info.plist
           # the barcode scanner. Without this line iOS refuses the camera outright,
           # and App Review rejects a build that asks for it without saying why.
-          plutil -replace NSCameraUsageDescription -string "Fuel uses the camera to read food barcodes and nutrition labels. The picture never leaves your phone." Info.plist
+          plutil -replace NSCameraUsageDescription -string "Solva Food uses the camera to read food barcodes and nutrition labels." Info.plist
 
       - name: Write the App Store Connect key
         run: |
@@ -121,15 +121,15 @@ jobs:
             plutil -lint "$F"
           done
 
-      # Unticked, the widgets ship and can only ever say "Open FUEL2": said as loudly as
+      # Unticked, the widgets ship and can only ever say "Open Solva Food": said as loudly as
       # a run can say it without failing, because a build made only to test the rest is
       # a fair thing to want, and one sent for review that way is not
       - name: Warn that the widgets will be empty
         if: ${{ !inputs.capabilities }}
         run: |
-          echo "::warning title=Widgets will be empty::Built without the App Group (capabilities unticked), so every widget in this build shows 'Open FUEL2' and never a figure. Do not send this build for review. Make the App Group once (fuel2-ios/SETUP-CLOUD.md, Widgets) and run again with capabilities ticked."
+          echo "::warning title=Widgets will be empty::Built without the App Group (capabilities unticked), so every widget in this build shows 'Open Solva Food' and never a figure. Do not send this build for review. Make the App Group once (fuel2-ios/SETUP-CLOUD.md, Widgets) and run again with capabilities ticked."
           echo "## Widgets will be empty" >> "$GITHUB_STEP_SUMMARY"
-          echo "This build has no App Group, so the widgets can only say Open FUEL2. Do not send it for review: see fuel2-ios/SETUP-CLOUD.md and run again with capabilities ticked." >> "$GITHUB_STEP_SUMMARY"
+          echo "This build has no App Group, so the widgets can only say Open Solva Food. Do not send it for review: see fuel2-ios/SETUP-CLOUD.md and run again with capabilities ticked." >> "$GITHUB_STEP_SUMMARY"
 
       # The archive is unsigned, so nothing in it says the app and its widgets share an
       # App Group. Stamping the entitlements in here is what the export keeps.

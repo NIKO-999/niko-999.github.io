@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#f6f3ee" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Fuel" />
-<title>Fuel</title>
+<meta name="apple-mobile-web-app-title" content="Solva Food" />
+<title>Solva: food tracker</title>
 <!-- THERE IS NO BROWSER VERSION. Fuel is the iPhone app; this file is
      what the app is built from, and the copy GitHub Pages happens to serve
      at this address sends a browser to the website instead, before anything
@@ -3531,7 +3531,7 @@ function fuFoodSheet(fd, o) {
       var pub = /^o/.test(fd.id || '');
       if (pub) fuShare(fd.bc, fd);
       fuSave(); ok0 = true; trPaint(); tq.remove();
-      fuToast(pub ? 'Added to your foods and Fuel\'s database' : 'Added to your foods', function () {
+      fuToast(pub ? 'Added to your foods and Solva Food\'s database' : 'Added to your foods', function () {
         var at = (S.okbc || []).indexOf(fd.bc); if (at >= 0) S.okbc.splice(at, 1);
         S.mine = prev; fuSave();
       });
@@ -4935,10 +4935,10 @@ function fuOwnSheet(meal, k, bc, o) {
      database and the switch to add it to one would be asking a question
      with no point. It only shows for a barcode nobody has */
   if (o.fix) share = false;
-  if (o.seed && tell) b.appendChild(el('<p class="fu-sub" id="fuOwnSeedSaid" style="margin-top:6px">Barcode ' + esc(bc) + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it, and nothing is added to your day.</p>'));
+  if (o.seed && tell) b.appendChild(el('<p class="fu-sub" id="fuOwnSeedSaid" style="margin-top:6px">Barcode ' + esc(bc) + ': its name and these figures go to Solva Food\'s server, so anyone\'s next scan finds it. Nothing about you goes with it, and nothing is added to your day.</p>'));
   function shareRow() {
-    card.appendChild(el('<div class="fu-frow"><span>Add to Fuel\'s database</span><button type="button" class="fu-sw" role="switch" id="fuOwnShare" aria-label="Add to Fuel\'s database"></button></div>'));
-    if (tell) b.appendChild(el('<p class="fu-sub" id="fuOwnShareSaid" style="margin-top:6px">Barcode ' + esc(bc) + ': its name and these figures go to Fuel\'s server, so anyone\'s next scan finds it. Nothing about you goes with it.</p>'));
+    card.appendChild(el('<div class="fu-frow"><span>Add to Solva Food\'s database</span><button type="button" class="fu-sw" role="switch" id="fuOwnShare" aria-label="Add to Solva Food\'s database"></button></div>'));
+    if (tell) b.appendChild(el('<p class="fu-sub" id="fuOwnShareSaid" style="margin-top:6px">Barcode ' + esc(bc) + ': its name and these figures go to Solva Food\'s server, so anyone\'s next scan finds it. Nothing about you goes with it.</p>'));
     $('#fuOwnShare', b).addEventListener('click', function () { share = !share; paint(); });
   }
   if (bc && !o.seed && !o.fix) shareRow();
@@ -4946,7 +4946,7 @@ function fuOwnSheet(meal, k, bc, o) {
      typed in or read from a screenshot without a scan has nothing to be
      found under. The row scans one in, and with it comes the switch */
   if (!bc && !o.seed && !o.pick) {
-    var bcRow = el('<div class="fu-frow"><span>Barcode</span><button type="button" class="fu-link" id="fuOwnBc">Scan to add to Fuel\'s database</button></div>');
+    var bcRow = el('<div class="fu-frow"><span>Barcode</span><button type="button" class="fu-link" id="fuOwnBc">Scan to add to Solva Food\'s database</button></div>');
     card.appendChild(bcRow);
     $('#fuOwnBc', bcRow).addEventListener('click', function () {
       fuScan(null, null, { code: function (c) {
@@ -4996,7 +4996,7 @@ function fuOwnSheet(meal, k, bc, o) {
   $('#fuOwnW', card).addEventListener('input', paint);
   ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, mac).addEventListener('input', function () { dis = dis.filter(function (d) { return d !== x; }); }); });
   var go = el('<button type="button" class="fu-btn is-log" id="fuOwnGo"></button>');
-  function paintGo() { go.textContent = o.fix ? 'Save fix' : o.seed ? 'Add to Fuel\'s database' : o.pick ? 'Add to ' + fuPickW(o.pick).to : 'Add to ' + fuMealName(meal).toLowerCase(); }
+  function paintGo() { go.textContent = o.fix ? 'Save fix' : o.seed ? 'Add to Solva Food\'s database' : o.pick ? 'Add to ' + fuPickW(o.pick).to : 'Add to ' + fuMealName(meal).toLowerCase(); }
   paintGo();
   go.addEventListener('click', function () {
     if (ek() === null) { fuToast('Type the energy as it is on the label'); return; }
@@ -5019,7 +5019,7 @@ function fuOwnSheet(meal, k, bc, o) {
     if (brand && fd) fd.br = String(brand).slice(0, 40);
     if (o.seed) {
       if (!($('#fuOwnN', b).value || '').trim()) { fuToast('Type the product\'s name'); $('#fuOwnN', b).focus(); return; }
-      S.told = true; fuSave(); fuShare(bc, fd); fuCloseAll(); fuToast('Added ' + n + ' to Fuel\'s database');
+      S.told = true; fuSave(); fuShare(bc, fd); fuCloseAll(); fuToast('Added ' + n + ' to Solva Food\'s database');
       setTimeout(function () { fuScan(null, null, { seed: true }); }, 350);
       return;
     }
@@ -5668,7 +5668,7 @@ function fuOffAllowed(then, no) {
   /* THE MOMENT OF CONSENT, said in full once: this is the first thing
      that leaves the phone for food */
   var b = el('<div></div>');
-  b.appendChild(el('<p class="fu-p">Search and barcodes are looked up on Open Food Facts, a free public food database shared under the Open Database Licence. A barcode is also looked up in the products other Fuel users have shared, and, where none of those has it, on FatSecret through Fuel\'s server.</p>'));
+  b.appendChild(el('<p class="fu-p">Search and barcodes are looked up on Open Food Facts, a free public food database shared under the Open Database Licence. A barcode is also looked up in the products other Solva Food users have shared, and, where none of those has it, on FatSecret through Solva Food\'s server.</p>'));
   b.appendChild(el('<a class="fu-link" href="' + PRIV_URL + '" target="_blank" rel="noopener">Privacy policy</a>'));
   b.appendChild(el('<p class="fu-p">What you type in the search box, or the barcode number, is sent. Nothing else: not your diary, your targets or your weight.</p>'));
   var nb = el('<button type="button" class="fu-btn" id="fuOffNo">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="fuOffYes">Allow</button>');
@@ -5847,7 +5847,7 @@ function fuShare(code, fd) {
   try { pr = fuShareSend(code, body); } catch (e) { pr = Promise.resolve('later'); }
   return pr.then(function (r) {
     if (r !== 'later') { fuShareQSet(fuShareQ().filter(function (x) { return x.c !== code; })); if (r === 'ok') fuShareFlush(); }
-    if (r === 'no') setTimeout(function () { fuToast('Fuel\'s database did not take that one. Check its name and figures'); }, 2600);
+    if (r === 'no') setTimeout(function () { fuToast('Solva Food\'s database did not take that one. Check its name and figures'); }, 2600);
     return r;
   });
 }
@@ -6616,7 +6616,7 @@ function fuRenderYou() {
   g3.appendChild(el('<a class="fu-yrow" id="fuTerms" href="' + TERMS_URL + '" target="_blank" rel="noopener"><span class="fu-yi" aria-hidden="true">' + IC.label + '</span><span class="fu-yl">Terms of use</span><span class="fu-yv"></span>' + IC.right + '</a>'));
   /* A WAY TO REACH US, in the app and not only on a web page: Apple asks it
      of an app where one person can read what another typed */
-  var ml0 = el('<a class="fu-yrow" id="fuMail" href="mailto:' + FU_MAIL + '?subject=Fuel"><span class="fu-yi" aria-hidden="true">' + IC.mail + '</span><span class="fu-yl">Contact us</span><span class="fu-yv"></span>' + IC.right + '</a>');
+  var ml0 = el('<a class="fu-yrow" id="fuMail" href="mailto:' + FU_MAIL + '?subject=Solva%20Food"><span class="fu-yi" aria-hidden="true">' + IC.mail + '</span><span class="fu-yl">Contact us</span><span class="fu-yv"></span>' + IC.right + '</a>');
   g3.appendChild(ml0);
   g3.appendChild(fuYouRow('fuRowAck', 'Acknowledgements', '', function () { fuYouSheet('Acknowledgements', 'fuYouAck', fuYouAck); }, IC.info));
   menu.appendChild(g1); menu.appendChild(g2); menu.appendChild(g3);
@@ -6737,7 +6737,7 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
       /* THE FLOORS, however the figure was reached: grams typed one at a
          time can come to nothing as surely as a calorie figure can */
       var kn = kc(g.p, g.c, g.f), was = S.tg.own ? kc(S.tg.own.p, S.tg.own.c, S.tg.own.f) : Infinity;
-      if (kn < FU_KNEVER) { fuToast('Fuel does not set a target under ' + fuEFull(FU_KNEVER)); sync(); return; }
+      if (kn < FU_KNEVER) { fuToast('Solva Food does not set a target under ' + fuEFull(FU_KNEVER)); sync(); return; }
       function set() { S.tg.own = g; fuSave(); sync(); fuRender(); }
       /* asked about the figure you typed, not the one the grams round it to */
       if (kn < FU_KHARD && was >= FU_KHARD) { fuKAsk(m[0] === 'k' ? kk : kn, set, sync); return; }
@@ -6802,7 +6802,7 @@ function fuYouTarget() { fuYouSheet('Calorie and macro goals', 'fuYouTarget', fu
 function fuGoalSeg(cur, onPick, minor) {
   var w = el('<div></div>'), opts = [['lose', 'Lose'], ['keep', 'Maintain'], ['gain', 'Gain']];
   w.appendChild(fuSeg(minor ? opts.slice(1) : opts, minor && cur === 'lose' ? 'keep' : cur, onPick));
-  if (minor) w.appendChild(el('<p class="fu-gnote" id="fuU18">Under 18, Fuel sets a target to maintain or gain, never to lose. Talk to a doctor or dietitian before cutting calories.</p>'));
+  if (minor) w.appendChild(el('<p class="fu-gnote" id="fuU18">Under 18, Solva Food sets a target to maintain or gain, never to lose. Talk to a doctor or dietitian before cutting calories.</p>'));
   return w;
 }
 /* A TARGET UNDER 1,000 IS ASKED TWICE. Nothing is set until Set it
@@ -6822,7 +6822,7 @@ function fuYouAck(root) {
   var c = el('<div class="fu-card fu-ymenu" id="fuAck"></div>');
   [[OFF_URL, 'Open Food Facts', 'Food data from Open Food Facts, by its contributors, under the Open Database Licence (ODbL).'],
    ['https://www.fatsecret.com', 'Powered by fatsecret', 'Some scanned products come from the fatsecret Platform API.'],
-   [AFCD_URL, 'Australian Food Composition Database', 'The foods built into Fuel are adapted from it. Food Standards Australia New Zealand, CC BY 4.0.'],
+   [AFCD_URL, 'Australian Food Composition Database', 'The foods built into Solva Food are adapted from it. Food Standards Australia New Zealand, CC BY 4.0.'],
    [OFL_URL, 'Inter', 'The typeface, by The Inter Project Authors, under the SIL Open Font License 1.1.']].forEach(function (x) {
     var a = el('<a class="fu-ackr" target="_blank" rel="noopener"><b></b><span></span></a>');
     a.href = x[0]; $('b', a).textContent = x[1]; $('span', a).textContent = x[2];
@@ -6924,14 +6924,14 @@ function fuYouRemind(root) {
     var LN = fuRmPlug(); if (!LN) return;
     if (S.rm.on) { S.rm.on = false; fuSave(); fuRemind(); draw(); fuRender(); return; }
     Promise.resolve(LN.requestPermissions()).then(function (r) {
-      if (!r || r.display !== 'granted') { fuToast('Notifications are off for Fuel in Settings'); return; }
+      if (!r || r.display !== 'granted') { fuToast('Notifications are off for Solva Food in Settings'); return; }
       S.rm.on = true; fuSave(); fuRemind(); draw(); fuRender();
     }, function () { fuToast('Could not turn reminders on'); });
   });
   tm.addEventListener('change', function () { if (/^\d\d:\d\d$/.test(tm.value)) { S.rm.t = tm.value; fuSave(); fuRemind(); fuRender(); } });
   draw();
   root.appendChild(c);
-  var pv = el('<div class="fu-rmpv"><b>Fuel</b><span></span></div>'); $('span', pv).textContent = FU_RM_TXT;
+  var pv = el('<div class="fu-rmpv"><b>Solva Food</b><span></span></div>'); $('span', pv).textContent = FU_RM_TXT;
   root.appendChild(pv);
 }
 function fuYouLook(root) {
@@ -7063,7 +7063,7 @@ function fuMfpAsk(r, ks, nw) {
   var fmt = function (k) { return parseYmd(k).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
   var line = ks.length ? fmtN(ks.length) + (ks.length === 1 ? ' day' : ' days') + ' of food, ' + fmt(ks[0]) + ' to ' + fmt(ks[ks.length - 1]) : '';
   if (nw) line += (line ? ', and ' : '') + nw + (nw === 1 ? ' weigh-in' : ' weigh-ins');
-  var b = el('<div><p class="fu-p" id="fuMfpN"></p><p class="fu-p" style="color:var(--dim);margin-top:8px">Each meal comes in as one entry with its totals. Anything you logged here stays as it is.</p><p class="fu-p" id="fuMfpTm" style="color:var(--dim);margin-top:8px;font-size:13px">MyFitnessPal is a trademark of MyFitnessPal, Inc. Fuel is not affiliated with it.</p></div>');
+  var b = el('<div><p class="fu-p" id="fuMfpN"></p><p class="fu-p" style="color:var(--dim);margin-top:8px">Each meal comes in as one entry with its totals. Anything you logged here stays as it is.</p><p class="fu-p" id="fuMfpTm" style="color:var(--dim);margin-top:8px;font-size:13px">MyFitnessPal is a trademark of MyFitnessPal, Inc. Solva Food is not affiliated with it.</p></div>');
   $('#fuMfpN', b).textContent = line + '.';
   var go = el('<button type="button" class="fu-btn is-log" id="fuMfpGo">Import</button>');
   var sh = fuSheet({ title: 'From MyFitnessPal', body: b, foot: [go], id: 'fuMfpSheet' });
@@ -7082,12 +7082,12 @@ function fuMfpAsk(r, ks, nw) {
   });
 }
 function fuRestoreSheet() {
-  var b = el('<div><p class="fu-p">Restoring replaces everything in Fuel on this phone with the backup: every day, your foods and your target.</p><textarea class="fu-in" id="fuRestTa" rows="6" style="font-weight:500;font-size:16px;resize:vertical" placeholder="Paste the backup here"></textarea></div>');
+  var b = el('<div><p class="fu-p">Restoring replaces everything in Solva Food on this phone with the backup: every day, your foods and your target.</p><textarea class="fu-in" id="fuRestTa" rows="6" style="font-weight:500;font-size:16px;resize:vertical" placeholder="Paste the backup here"></textarea></div>');
   var go = el('<button type="button" class="fu-btn is-log" id="fuRestGo">Restore</button>');
   var s = fuSheet({ title: 'Restore a backup', body: b, foot: [go], id: 'fuRest' });
   go.addEventListener('click', function () {
     var o = null; try { o = JSON.parse($('textarea', b).value); } catch (e) { o = null; }
-    if (!o || typeof o !== 'object' || !o.log) { fuToast('That is not a Fuel backup'); return; }
+    if (!o || typeof o !== 'object' || !o.log) { fuToast('That is not a Solva Food backup'); return; }
     S = fuClean(o); fuSave(); s.close(); fuRender(); fuToast('Restored');
   });
 }
@@ -7124,12 +7124,12 @@ function fuLiftCard() {
   /* the pairing code is typed once and never read again, so it is not
      printed on every visit; Disconnect is the only thing it is for */
   var off = el('<button type="button" class="fu-link" id="fuLiftOff">Disconnect</button>');
-  off.addEventListener('click', function () { fuAsk('Disconnect Solva?', 'Fuel stops adding your training to its target. Solva keeps sending until you disconnect it there too.', 'Disconnect', function () { S.lift = null; fuSave(); fuRender(); }); });
+  off.addEventListener('click', function () { fuAsk('Disconnect Solva?', 'Solva Food stops adding your training to its target. Solva keeps sending until you disconnect it there too.', 'Disconnect', function () { S.lift = null; fuSave(); fuRender(); }); });
   c.appendChild(off);
   return c;
 }
 function fuLiftSheet() {
-  var b = el('<div><p class="fu-p">In Solva, open You, then Fuel, then Connect. Type the code it shows.</p><input class="fu-in fu-num" id="fuLiftIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7PQ-2M4X" style="text-align:center;font-size:22px;letter-spacing:.08em;min-height:56px" aria-label="Solva code"><p class="fu-sub" id="fuLiftMsg" style="margin-top:10px;min-height:18px"></p></div>');
+  var b = el('<div><p class="fu-p">In Solva, open You, then Solva Food, then Connect. Type the code it shows.</p><input class="fu-in fu-num" id="fuLiftIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7PQ-2M4X" style="text-align:center;font-size:22px;letter-spacing:.08em;min-height:56px" aria-label="Solva code"><p class="fu-sub" id="fuLiftMsg" style="margin-top:10px;min-height:18px"></p></div>');
   var go = el('<button type="button" class="fu-btn is-log" id="fuLiftLink">Connect</button>');
   var s = fuSheet({ title: 'Connect Solva', body: b, foot: [go], id: 'fuLiftSh' });
   go.addEventListener('click', function () {
@@ -7362,7 +7362,7 @@ var FR_WHY = [['offensive', 'Offensive name or meal'], ['harass', 'Harassment or
 function frReport(p, m, back) {
   var b = el('<div><p class="fu-p"></p><div class="fu-card fr-rsn" id="frRsn"></div><a class="fr-rep" id="frRepMail">Email us instead</a><p class="fr-msg" id="frRepMsg" role="status"></p></div>');
   $('.fu-p', b).textContent = 'Reports go to the developer, who reviews them within a day. ' + (m ? 'You will not see this meal again.' : p.n + ' comes off your board.') + ' They are not told who reported them.';
-  $('#frRepMail', b).href = 'mailto:' + FU_MAIL + '?subject=' + encodeURIComponent('Fuel report') + '&body=' + encodeURIComponent('Friend code: ' + p.code + (m ? '\nMeal: ' + m.n : '') + '\n\nWhat happened:\n');
+  $('#frRepMail', b).href = 'mailto:' + FU_MAIL + '?subject=' + encodeURIComponent('Solva Food report') + '&body=' + encodeURIComponent('Friend code: ' + p.code + (m ? '\nMeal: ' + m.n : '') + '\n\nWhat happened:\n');
   var sh = fuSheet({ title: m ? 'Report ' + m.n : 'Report ' + p.n, body: b, id: 'frRepSh', back: back || null });
   FR_WHY.forEach(function (w) {
     var x = el('<button type="button"></button>'); x.textContent = w[1]; x.dataset.r = w[0];
@@ -7809,7 +7809,7 @@ function frLiftRow(root) {
   var cs = frLiftAdding || frLiftCands(); if (!cs.length) return;
   var b = el('<button type="button" class="fu-card fr-lift" id="frLift"><span class="fr-lift-i"></span><span class="fr-lift-t"><b>Add your Solva friends</b><small></small></span><span class="fr-lift-n fu-num"></span></button>');
   $('.fr-lift-i', b).innerHTML = IC.dumb;
-  $('small', b).textContent = cs.length === 1 ? '1 friend from Solva uses Fuel' : cs.length + ' friends from Solva use Fuel';
+  $('small', b).textContent = cs.length === 1 ? '1 friend from Solva uses Solva Food' : cs.length + ' friends from Solva use Solva Food';
   $('.fr-lift-n', b).innerHTML = '<span class="fr-lift-w">Add</span>';
   if (frLiftAdding) {
     b.disabled = true; b.classList.add('is-busy'); b.setAttribute('aria-busy', 'true'); b.setAttribute('aria-label', 'Adding your Solva friends');
@@ -7990,7 +7990,7 @@ function frAddSheet() {
   var nm = $('#frMyName', b); nm.value = FRS.name;
   nm.addEventListener('change', function () { var v = (nm.value || '').trim().slice(0, 24); if (!v || frBad(v)) { if (v) fuToast(FR_BADMSG); nm.value = FRS.name; return; } FRS.name = v; frSave(); frPushSoon(); fuRender(); });
   $('#frShare', b).addEventListener('click', function () {
-    var txt = 'Add me on Fuel: my friend code is ' + FRS.code;
+    var txt = 'Add me on Solva Food: my friend code is ' + FRS.code;
     if (navigator.share) navigator.share({ text: txt }).catch(function () {});
     else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(FRS.code).then(function () { fuToast('Code copied'); });
   });

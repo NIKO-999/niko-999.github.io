@@ -319,7 +319,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.evaluate(() => fuYouSheet('Your data', 'fuYouData', fuYouData)); await settle(page);
     await page.setInputFiles('#fuMfpF', f); await page.waitForSelector('#fuMfpTm'); await settle(page);
     const tm = await txt(page, '#fuMfpTm');
-    ok('an imported meal is named Imported, never with the other app\'s mark, and the import says Fuel is not affiliated with it', inames.length === 24 && inames.every((n) => /^Imported · (Breakfast|Lunch|Dinner|Snacks)$/.test(n)) && /^MyFitnessPal is a trademark of MyFitnessPal, Inc\. Fuel is not affiliated with it\.$/.test(tm), { n: inames.slice(0, 4), tm });
+    ok('an imported meal is named Imported, never with the other app\'s mark, and the import says Fuel is not affiliated with it', inames.length === 24 && inames.every((n) => /^Imported · (Breakfast|Lunch|Dinner|Snacks)$/.test(n)) && /^MyFitnessPal is a trademark of MyFitnessPal, Inc\. Solva Food is not affiliated with it\.$/.test(tm), { n: inames.slice(0, 4), tm });
     await c.close();
   }
   {
@@ -2024,7 +2024,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a barcode nobody has is still a miss', miss && miss.none === true, miss);
     await A.page.evaluate((code) => fuOwnSheet('b', fuDay, code, {}), code); await A.page.waitForTimeout(300);
     const said = await A.page.evaluate(() => ({ on: fuOwnShare.getAttribute('aria-checked'), t: fuOwnShareSaid.textContent }));
-    ok('a product entered under a barcode is shared by default, and says what goes', said.on === 'true' && /Fuel's server/.test(said.t) && /Nothing about you/.test(said.t), said);
+    ok('a product entered under a barcode is shared by default, and says what goes', said.on === 'true' && /Solva Food's server/.test(said.t) && /Nothing about you/.test(said.t), said);
     await A.page.fill('#fuOwnN', 'Pre workout'); await A.page.fill('#fuOwnp', '3'); await A.page.fill('#fuOwnc', '1.7'); await A.page.fill('#fuOwnf', '0'); await A.page.fill('#fuOwnW', '10');
     await A.page.dispatchEvent('#fuOwnp', 'input');
     await A.page.click('#fuOwnGo'); await A.page.waitForTimeout(500);
@@ -2086,7 +2086,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('You offers Add products', await page.locator('#fuRowSeed').count() === 1);
     await page.evaluate(() => fuSeedCode('9300000555551', () => {}, null)); await page.waitForTimeout(700);
     const sd = await page.evaluate(() => ({ own: !!document.getElementById('fuOwn'), go: fuOwnGo.textContent, save: !document.getElementById('fuOwnSave'), said: (document.getElementById('fuOwnSeedSaid') || {}).textContent || '' }));
-    ok('a product nobody has opens Enter macros to add it to the database, saying what goes', sd.own && /Fuel's database/.test(sd.go) && sd.save && /Nothing about you/.test(sd.said), sd);
+    ok('a product nobody has opens Enter macros to add it to the database, saying what goes', sd.own && /Solva Food's database/.test(sd.go) && sd.save && /Nothing about you/.test(sd.said), sd);
     await page.fill('#fuOwnp', '20'); await page.dispatchEvent('#fuOwnp', 'input');
     await page.click('#fuOwnGo'); await page.waitForTimeout(300);
     ok('it will not add a product with no name', await page.locator('#fuOwn').count() === 1);
@@ -2455,7 +2455,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.fill('#fuTgp', '10'); await page.press('#fuTgp', 'Tab'); await settle(page);
     await page.fill('#fuTgc', '10'); await page.press('#fuTgc', 'Tab'); await settle(page);
     const never = await page.evaluate(() => ({ k: 4 * S.tg.own.p + 4 * S.tg.own.c + 9 * S.tg.own.f, ask: !!document.querySelector('#fuKLow') }));
-    ok('under 800 kcal is never set, typed as calories or reached by grams, and says so', /^Fuel does not set a target under 800 kcal/.test(t500) && Math.abs(never.k - 900) <= 12 && !never.ask, { t500, never });
+    ok('under 800 kcal is never set, typed as calories or reached by grams, and says so', /^Solva Food does not set a target under 800 kcal/.test(t500) && Math.abs(never.k - 900) <= 12 && !never.ask, { t500, never });
     await page.keyboard.press('Escape'); await settle(page);
     await c.close();
   }
@@ -2468,7 +2468,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a stored target under 800 is dropped and an under-18\'s Lose reads as Maintain, written back', rp.goal === 'keep' && rp.own === null && rp.disk === 'keep|null', rp);
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
     const u = await page.evaluate(() => ({ seg: [...document.querySelectorAll('#fuBodyBox .fu-seg button')].map((b) => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'), u18: (document.querySelector('#fuU18') || {}).textContent || '' }));
-    ok('under 18 the goals are Maintain and Gain, with the one line that says why', u.seg === 'Maintain*|Gain' && /^Under 18, Fuel sets a target to maintain or gain, never to lose\. Talk to a doctor or dietitian before cutting calories\.$/.test(u.u18), u);
+    ok('under 18 the goals are Maintain and Gain, with the one line that says why', u.seg === 'Maintain*|Gain' && /^Under 18, Solva Food sets a target to maintain or gain, never to lose\. Talk to a doctor or dietitian before cutting calories\.$/.test(u.u18), u);
     /* typing an adult age brings Lose back, and a minor's age takes it away and the goal with it */
     await page.fill('#fuAge', '30'); await page.press('#fuAge', 'Tab'); await page.click('#fuYouTarget h2'); await settle(page);
     const adult = await page.evaluate(() => ({ seg: [...document.querySelectorAll('#fuBodyBox .fu-seg button')].map((b) => b.textContent).join('|'), u18: !!document.querySelector('#fuU18') }));

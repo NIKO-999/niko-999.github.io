@@ -1,7 +1,7 @@
-name: Lift for iPhone (TestFlight)
+name: Solva for iPhone, no widgets (TestFlight)
 
 # Builds the iPhone app on a GitHub Mac and sends it to TestFlight.
-# Run it from the Actions tab: "Lift for iPhone (TestFlight)" > Run workflow.
+# Run it from the Actions tab: "Solva for iPhone, no widgets (TestFlight)" > Run workflow.
 # One-time setup is in ios-wrapper/SETUP-CLOUD.md.
 
 on:

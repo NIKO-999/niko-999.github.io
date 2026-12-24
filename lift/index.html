@@ -13149,7 +13149,7 @@ function lfFuelSheet() {
   var b = el('<div class="lf-fuel"></div>'), sh;
   if (!FU.on) {
     /* THE MOMENT OF CONSENT, said in full once, here: nothing from this phone has left it for this before */
-    b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Fuel is the food tracker. Connecting lets it add your training to your daily calorie target.</p>'));
+    b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Solva Food is the food tracker. Connecting lets it add your training to your daily calorie target.</p>'));
     b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Solva then sends our server a summary whenever your workouts change: for each day, how many workouts, how many minutes and how many sets, and your latest bodyweight. No exercise names, weights or notes. Disconnect here and the summary is deleted.</p>'));
     var no = el('<button type="button" class="lf-btn">Not now</button>'), go = el('<button type="button" class="lf-btn is-log" id="lfFuelGo">Connect</button>');
     no.addEventListener('click', function () { sh.close(); });
@@ -13161,10 +13161,10 @@ function lfFuelSheet() {
         fuSave(); sh.close(true); lfRender(); lfFuelSheet();
       });
     });
-    sh = lfSheet({ title: 'Connect Fuel', body: b, foot: [no, go], key: 'fuel' });
+    sh = lfSheet({ title: 'Connect Solva Food', body: b, foot: [no, go], key: 'fuel' });
     return;
   }
-  b.appendChild(el('<p style="margin:0 0 6px;color:var(--dim)">In Fuel, open You, press Connect Solva and type this code.</p>'));
+  b.appendChild(el('<p style="margin:0 0 6px;color:var(--dim)">In Solva Food, open You, press Connect Solva and type this code.</p>'));
   var code = el('<div class="lf-num" id="lfFuelCode" style="font-size:34px;font-weight:700;letter-spacing:.06em;text-align:center;margin:14px 0 6px"></div>');
   code.textContent = fuCodeShow(FU.code); b.appendChild(code);
   var when = el('<p class="lf-num" style="margin:0 0 6px;text-align:center;color:var(--dim);font-size:13px"></p>');
@@ -13173,13 +13173,13 @@ function lfFuelSheet() {
   var off = el('<button type="button" class="lf-btn" id="lfFuelOff">Disconnect</button>'), cp = el('<button type="button" class="lf-btn is-log">Copy code</button>');
   cp.addEventListener('click', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(FU.code).then(function () { lfToast('Code copied'); }, function () { lfToast('Could not copy'); }); });
   off.addEventListener('click', function () {
-    lfAsk('Disconnect Fuel?', 'The summary on our server is deleted and Fuel stops adding your training to its target. Your workouts here are not touched.', 'Disconnect', function () {
+    lfAsk('Disconnect Solva Food?', 'The summary on our server is deleted and Solva Food stops adding your training to its target. Your workouts here are not touched.', 'Disconnect', function () {
       var was = FU;
       FU = { on: false, code: '', key: '', at: 0 }; fuSave(); sh.close(true); lfRender();
       fetch(FR_URL + '/v1/fuel/' + was.code, { method: 'DELETE', headers: { Authorization: 'Bearer ' + was.key } }).catch(function () {});
     });
   });
-  sh = lfSheet({ title: 'Fuel', body: b, foot: [off, cp], key: 'fuel' });
+  sh = lfSheet({ title: 'Solva Food', body: b, foot: [off, cp], key: 'fuel' });
 }
 
 function lfRenderYou() {
@@ -13242,7 +13242,7 @@ function lfRenderYou() {
   /* THE MAKER'S PAGE is only drawn on the maker's phone, and the server refuses anybody else's key whatever is drawn */
   if (FRS.on && FRS.code === LF_HOST) menu.appendChild(lfRow('lfDevRow', 'Developer', '', function () {}, lfDevSheet));
   /* FUEL2, THE FOOD TRACKER: one row, Connect until it is, and the sheet it opens does the asking */
-  menu.appendChild(lfRow('lfFuelRow', 'Fuel', FU.on ? 'Connected' : 'Connect', function () {}, lfFuelSheet));
+  menu.appendChild(lfRow('lfFuelRow', 'Solva Food', FU.on ? 'Connected' : 'Connect', function () {}, lfFuelSheet));
   menu.appendChild(lfRow('lfRowFocus', 'Muscle targets', S.focus.length + ' muscles', function (bd) { bd.appendChild(lfFocusBody()); }, lfZonesSheet));
   if (S.sex === 'f' || lfCyKept()) menu.appendChild(lfRow('lfRowCycle', 'Cycle tracking', lfCyOn() ? 'On' : 'Off', function (bd) { lfCyFill(bd); }));
   menu.appendChild(lfNkMark(lfAppearance(), lfNkCosCount()));
@@ -13691,7 +13691,7 @@ function lfFoodPill(c) {
   /* FOOD SITS BESIDE WHATEVER THE CARD'S BUTTON IS: Start, Train anyway, Other workout on a choice day, Second session once you have trained. Only a card with none of them leaves it alone on its row. */
   var go = $('#lfGo', c) || $('#lfOther', c) || $('#lfAgain', c) || $('#lfHmResume', c);
   var row = el('<div class="lf-gorow"></div>');
-  var f = el('<button type="button" class="lf-food" id="lfFood" aria-label="Log food in Fuel">' + LF_FLAME + '<span>Food</span></button>');
+  var f = el('<button type="button" class="lf-food" id="lfFood" aria-label="Log food in Solva Food">' + LF_FLAME + '<span>Food</span></button>');
   var shut = 0;
   /* the first press names it and the second opens it; a keyboard press
      (detail 0) has nothing to see grow, so it opens straight away */
