@@ -3352,7 +3352,8 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .fr-ib .lf-ic { width: 20px; height: 20px; }
 .fr-code { font-size: 16px; font-weight: 700; letter-spacing: .1em; }
 .fr-err { color: var(--bad); margin: 8px 0 0; }
-.fr-dash { display: grid; gap: 12px; }
+/* one column as wide as the screen and no wider: left to its widest child, a long name pushed the whole page off the side */
+.fr-dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .fr-rx { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 8px; }
 .fr-rx-b { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 64px; padding: 0 14px; border-radius: 999px; background: var(--card2); font-size: 20px; justify-content: center; }
 .fr-rx-b b { font-size: 14px; font-weight: 600; color: var(--dim); }

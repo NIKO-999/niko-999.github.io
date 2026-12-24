@@ -4327,6 +4327,21 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('the name saved is the name kept', was === now && was === 'A long name for a workout that runs to s', [was, now]);
     await c.close();
   }
+
+  /* ── A FRIEND WITH A LONG NAME: their page is as wide as the screen, and the name ends in an ellipsis ── */
+  {
+    const got = [];
+    for (const vw of [320, 390]) {
+      const { c, page } = await open({}, null, { viewport: { width: vw, height: 844 } }), nm = 'Alexandria Featherstone', h = { 'access-control-allow-origin': '*' };
+      await page.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ contentType: 'application/json', headers: h, body: /KLMN2345$/.test(r.request().url()) ? JSON.stringify({ n: nm, at: Date.now(), rx: [], fo: [], s: { lv: 0, wo30: 8, goal: 4, wk: 2, d: '1'.repeat(30), w7: [1, 0, 2, 0, 1, 0, 0], mu: [], bg: [], mw: '2026-10-26', ac: 215 } }) : '{}' }));
+      await page.evaluate((nm) => localStorage.setItem('lift.fr.v1', JSON.stringify({ on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'Sam', rx: [], no: [], list: [{ c: 'KLMN2345', n: nm, s: null, at: 0, gone: false, rx: [] }] })), nm);
+      await page.reload(); await page.waitForTimeout(500); await page.click('.lf-bar [data-v="fr"]'); await page.waitForSelector('#frBoard .fr-row'); await page.waitForTimeout(1200);
+      await page.locator('#frBoard .fr-row', { hasText: 'Alexandria' }).first().click(); await page.waitForTimeout(900);
+      got.push(await page.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet')].pop(), b = s.querySelector('.lf-sh-bd'); return [innerWidth, b.scrollWidth, !!s.querySelector('.fr-ban'), Math.round(Math.max(...[...s.querySelectorAll('.lf-card, .fr-ban, .fr-ban-t b')].map((e) => e.getBoundingClientRect().right)))]; }));
+      await c.close();
+    }
+    ok('a long name does not push their page off the side', got.every((g) => g[2] && g[1] <= g[0] && g[3] <= g[0]), got);
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
