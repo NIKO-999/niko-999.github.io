@@ -4854,13 +4854,37 @@ function lfLoad() {
   return s;
 }
 function lfSave() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  lfTwoTabs();
+  try { var now = JSON.stringify(S); localStorage.setItem(KEY, now); lfSeen = now; }
   catch (e) { lfToast('Could not save — this phone is out of room'); }
   if (typeof frQueue === 'function') frQueue();
   if (typeof fuQueue === 'function') fuQueue();
   if (typeof lfWidgetSoon === 'function') lfWidgetSoon();
   if (typeof iclSoon === 'function') iclSoon();
 }
+/* TWO TABS, ONE RECORD. A save writes the whole of it, so a tab left open wrote its old copy over a workout logged in another. What this tab last read or wrote is kept (lfSeen), and when what is stored is no longer that, somebody else has saved: their changes are taken in first. A workout they added is added, one they deleted goes unless it was changed here, and one deleted here stays deleted. Everything else is taken setting by setting, and a thing changed in both is as this tab has it. */
+var lfSeen = '';
+function lfTwoTabs() {
+  var got = null, their, was, J = JSON.stringify;
+  try { got = localStorage.getItem(KEY); if (!got || got === lfSeen) return false; their = lfClean(JSON.parse(got)); was = JSON.parse(lfSeen); } catch (e) { return false; }
+  Object.keys(Object.assign({}, was, their)).forEach(function (k) {
+    if (k === 'wo' || J(their[k]) === J(was[k]) || J(S[k]) !== J(was[k])) return;
+    if (their[k] === undefined) delete S[k]; else S[k] = their[k];
+  });
+  var by = function (l) { var o = {}; l.forEach(function (w) { o[w.id] = w; }); return o; }, T = by(their.wo), W = by(was.wo || []), M = by(S.wo);
+  /* the same object, filled in again: a sheet open on that workout is holding it */
+  S.wo.forEach(function (w) { var t = T[w.id], o = W[w.id]; if (t && o && J(w) === J(o) && J(t) !== J(w)) { Object.keys(w).forEach(function (k) { delete w[k]; }); Object.assign(w, t); } });
+  S.wo = S.wo.filter(function (w) { return T[w.id] || !W[w.id] || J(w) !== J(W[w.id]); })
+    .concat(their.wo.filter(function (w) { return !W[w.id] && !M[w.id]; }));
+  lfSeen = got; lfProgSync();
+  return true;
+}
+/* and the tab behind shows it as it happens, unless something is being typed */
+window.addEventListener('storage', function (ev) {
+  if (ev.key !== KEY || !lfTwoTabs()) return;
+  var f = document.activeElement; if (f && /INPUT|TEXTAREA|SELECT/.test(f.tagName)) return;
+  lfRender();
+});
 function lfLoadAct() {
   try {
     var a = JSON.parse(localStorage.getItem(ACTK));
@@ -4962,7 +4986,7 @@ function lfSaveAct() {
   lfIdleSync();
 }
 
-var S = lfLoad();
+var S = lfLoad(); lfSeen = JSON.stringify(S);
 lfProgSync();
 var act = lfLoadAct();
 
@@ -8509,7 +8533,10 @@ function lfFinish(endAt, auto) {
   var w = { id: act.id, d: ymd(new Date(act.s)), s: act.s, e: Math.max(act.s, endAt), n: act.n || 'Workout', rt: act.rt, x: x, cd: cd };
   if (act.cal) { w.cal = act.cal; if (!act.re) calAdvance(act.x); }
   var skBefore = lfXmEarnKeys();
-  S.wo.push(w); lfSave(); lfHealthSave(w);
+  /* the same workout, already finished in another tab: one of it is kept, the one with more sets in it */
+  lfTwoTabs(); var had = S.wo.filter(function (q) { return q.id === w.id; })[0];
+  if (had && woSets(had) > woSets(w)) w = had; else { if (had) S.wo.splice(S.wo.indexOf(had), 1); S.wo.push(w); }
+  lfSave(); lfHealthSave(w);
   lfXmFresh = lfXmEarnKeys().filter(function (k) { return skBefore.indexOf(k) < 0; });
   act = null; lfLockStop(); lfSaveAct();
   clearInterval(tick);

@@ -4235,6 +4235,50 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     }
     ok('Next time, on a finished workout, is what the next session then asks for: a set before more weight, and the range of the volume chosen', said.every((q) => q[3]), said);
   }
+
+  /* ── TWO TABS, ONE RECORD: a save in one never writes its old copy over what the other logged, changed or deleted ── */
+  {
+    const W = (i, d) => ({ id: 'w' + i, d, s: new Date(d + 'T18:00:00').getTime(), e: new Date(d + 'T19:00:00').getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] });
+    const { c, page: A } = await open({ wo: ['2026-10-06', '2026-10-08', '2026-10-13', '2026-10-15', '2026-10-20'].map((d, i) => W(i, d)) });
+    const B = await c.newPage(); B.on('pageerror', (e) => errors.push(String(e))); await B.goto(`${BASE}/lift/`); await B.waitForTimeout(600);
+    const rec = () => A.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return { ids: s.wo.map((w) => w.id), goal: s.goal, unit: s.unit }; });
+    const goalIn = async (p, g) => { await p.bringToFront(); await p.click('.lf-bar [data-v="you"]'); await settle(p); await p.evaluate((g) => document.querySelector(`#lfGoal [data-g="${g}"]`).click(), g); await settle(p); };
+    /* a class logged in one tab, only the weekly goal changed in the other */
+    await A.bringToFront(); await A.click('.lf-bar [data-v="lib"]'); await settle(A); await A.click('#lfActOpen'); await settle(A);
+    await A.locator('.lf-sheet button', { hasText: /^Yoga$/ }).click(); await A.locator('.lf-sheet button', { hasText: /^20$/ }).click(); await A.click('#lfAcGo'); await settle(A);
+    const r0 = await rec(); await B.waitForTimeout(300); const seen = await B.evaluate(() => { const c = document.querySelectorAll('#lfCal .lf-cell.is-on').length; document.querySelector('.lf-bar [data-v="cal"]').click(); return new Promise((r) => setTimeout(() => r(document.querySelector('.lf-cell.is-now').classList.contains('is-on')), 500)); });
+    await goalIn(B, 5); const r1 = await rec();
+    ok('a workout logged in one tab is still there after the other tab saves, and the tab behind already shows it', r0.ids.length === 6 && r1.ids.length === 6 && r1.goal === 5 && seen, [r0, r1, seen]);
+    /* the other way round: the first tab saves next, and the goal set in the second stands */
+    await A.bringToFront(); await A.click('.lf-bar [data-v="cal"]'); await settle(A); await A.click('.lf-cell[data-d="2026-10-20"]'); await settle(A);
+    if (!(await A.locator('#lfWoEdit').count())) { await A.locator('.lf-sheet').last().locator('.lf-list button').first().click(); await settle(A); } await A.click('#lfWoEdit'); await settle(A); await A.click('#lfEdDel'); await settle(A); await A.locator('.lf-sheet').last().locator('.lf-btn', { hasText: /^Delete$/ }).first().click(); await settle(A);
+    const r2 = await rec();
+    ok('and a change made in the second is kept when the first saves', r2.goal === 5 && r2.ids.length === 5 && !r2.ids.includes('w4'), r2);
+    await goalIn(B, 4); const r3 = await rec();
+    ok('a workout deleted in one tab is not brought back by the other', r3.goal === 4 && r3.ids.length === 5 && !r3.ids.includes('w4'), r3);
+    /* a tab that never heard (frozen in the background) still takes it all in before it writes */
+    const C = await c.newPage(); C.on('pageerror', (e) => errors.push(String(e))); await C.addInitScript(`window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true);`); await C.goto(`${BASE}/lift/`); await C.waitForTimeout(600);
+    await A.bringToFront(); for (let k = 0; k < 3 && await A.locator('.lf-sheet').count(); k++) { await A.keyboard.press('Escape'); await settle(A); }
+    await A.click('.lf-bar [data-v="lib"]'); await settle(A); await A.click('#lfActOpen'); await settle(A); await A.locator('.lf-sheet button', { hasText: /^Boxing$/ }).click(); await A.locator('.lf-sheet button', { hasText: /^20$/ }).click(); await A.click('#lfAcGo'); await settle(A);
+    const heard = await C.evaluate(() => document.querySelectorAll('#lfHome').length); await goalIn(C, 2); const r4 = await rec();
+    ok('and one that slept through it takes it all in before it saves', heard === 1 && r4.goal === 2 && r4.ids.length === 6 && !r4.ids.includes('w4'), r4);
+    await c.close();
+  }
+
+  /* ── THE SAME WORKOUT, UP IN TWO TABS and finished in both, is one workout: the fuller of the two ── */
+  {
+    const { c, page: A } = await open({}); await A.click('#lfGo'); await settle(A);
+    const tick = async (p, n) => { for (let i = 0; i < n; i++) { const s = p.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd):not(.is-done)').first(); await s.locator('input').nth(0).fill('60'); await s.locator('input').nth(1).fill('8'); await s.locator('.lf-chk').click(); await p.waitForTimeout(200); } };
+    const end = async (p) => { await p.click('#lfFinHd'); await settle(p); await p.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await p.waitForTimeout(900); };
+    await tick(A, 1);
+    const B = await c.newPage(); B.on('pageerror', (e) => errors.push(String(e))); await B.goto(`${BASE}/lift/`); await B.waitForTimeout(900);
+    await A.bringToFront(); await tick(A, 2); await end(A);
+    await B.bringToFront(); if (!(await B.locator('.lf-session').count())) await B.click('#lfLive'); await settle(B);
+    const mid = await B.locator('.lf-session').count(); await end(B);
+    const wo = await A.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo.map((w) => w.x.reduce((a, e) => a + e.sets.length, 0)));
+    ok('a workout open in two tabs is left alone in the second when the first finishes it, and finished in both it is saved once, with every set', mid === 1 && wo.join() === '3', [mid, wo]);
+    await c.close();
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
