@@ -3678,7 +3678,7 @@ function paint() {
   var k = dark() ? 'd' : 'l'; if (st && made === k) return;
   if (!st) { st = document.createElement('style'); st.id = 'lbCss'; document.head.appendChild(st); }
   made = k; var s = sheet();
-  st.textContent = k === 'd' ? night(s) + '.lf-sheet{background:#0b0b0c!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html:root{--on-log:#0d150c!important}#lfGo,#lfGo *,.lf-btn.is-log{color:#0d150c!important}.lf-ss-rest .lf-rs-btn.is-log{color:#a9cc78!important}.lf-chk[aria-pressed=true] span{background-color:#5f8f35!important}' : s;
+  st.textContent = k === 'd' ? night(s) + '.lf-toast,.lf-toast button{color:#14150f!important}.lf-sheet{background:#0b0b0c!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html:root{--on-log:#0d150c!important}#lfGo,#lfGo *,.lf-btn.is-log{color:#0d150c!important}.lf-ss-rest .lf-rs-btn.is-log{color:#a9cc78!important}.lf-chk[aria-pressed=true] span{background-color:#5f8f35!important}' : s;
 }
 /* THE WELCOME, every time it is turned on and never on an ordinary open. The first word is warm and the button says what to do next. Built and removed, never hidden. */
 var WARM = [['There you are', 'We saved you a spot in the sun. Come in, take a slow breath, and start whenever you feel ready.'],
@@ -10178,12 +10178,11 @@ function aiPanel(api) {
     }, function () { if (!chg) { pick = 'no'; paint(); } });
   }
   function askView(h) {
-    var ta = el('<textarea class="lf-field ai-ta" id="lfAiT" maxlength="400" rows="4" aria-label="Describe the split you want" placeholder="3 days a week with just dumbbells at home. About 45 minutes. My knee plays up."></textarea>'), ch = el('<div class="ai-ch"></div>'); ta.value = text;
+    var ta = el('<textarea class="lf-field ai-ta" id="lfAiT" maxlength="400" rows="4" aria-label="Describe the split you want" placeholder="3 days a week with just dumbbells at home. About 45 minutes. My knee plays up."></textarea>'); ta.value = text;
     var go = mk(busy ? 'Reading it\u2026' : 'Build my split', 'lf-btn is-ink is-full'); go.id = 'lfAiGo'; go.disabled = !!busy || text.trim().length < 3; ta.disabled = !!busy;
     ta.addEventListener('input', function () { text = ta.value; go.disabled = text.trim().length < 3; });
-    ['Bigger shoulders', 'Beginner', 'No bench'].forEach(function (c) { var b = mk(c, ''); b.disabled = !!busy; b.addEventListener('click', function () { if (text.toLowerCase().indexOf(c.toLowerCase()) >= 0) return; text = (text.trim() ? text.trim().replace(/([^.!?])$/, '$1.') + ' ' : '') + c + '.'; ta.value = text; go.disabled = false; buzz(6); }); ch.appendChild(b); });
     go.addEventListener('click', function () { ta.blur(); ask(text.trim()); });
-    h.appendChild(ta); h.appendChild(ch); var p = mk('Pick from a list instead', 'ai-tx'); p.id = 'lfAiPick'; p.addEventListener('click', function () { pick = 'no'; paint(); }); if (!busy) h.appendChild(p); api.foot([go]);
+    h.appendChild(ta); var p = mk('Pick from a list instead', 'ai-tx'); p.id = 'lfAiPick'; p.addEventListener('click', function () { pick = 'no'; paint(); }); if (!busy) h.appendChild(p); api.foot([go]);
   }
   function pickView(h) {
     var v = aiClean({ days: 3, minutes: 60, kit: 'gym' }), why = el('<p class="ai-l" role="status"></p>'); why.textContent = AI_WHY[pick] || AI_WHY.busy; h.appendChild(why);
