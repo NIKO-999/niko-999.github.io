@@ -74,7 +74,9 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
-  Its site is `solva/` (`lift/about/` only forwards there): `index.html` is the icon row over a frame,
+  Its site is `solva/` (`lift/about/` only forwards there): `index.html` is a bar
+  over a frame, whose icon opens the looks to pick from, on request (a row of all
+  eight was there first),
   `colour.html` the seven colours (one page, the hash says which), `site.html`
   Solvas. The split scene is about guesswork, on request: three
   questions turned over to answers counted off the split drawn under them, then

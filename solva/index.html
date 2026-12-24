@@ -14,78 +14,141 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <style>
-/* SOLVA's SITE. The app looks different for each icon, so the icons are the
-   switch: seven colours are one page (colour.html) lit another way, and Solvas
-   is a page of its own (site.html). Colour to colour changes only the hash, so
-   your place on the page is kept. Every screen on it is the real app over an
-   invented record, because this repository is public. */
+/* SOLVA's SITE. The app looks different for each icon, so the icon is the
+   switch: tap it and it comes up with every look to pick from. Seven colours
+   are one page (colour.html) lit another way, and Solvas is a page of its own
+   (site.html). Colour to colour changes only the hash, so your place on the
+   page is kept. Every screen on it is the real app over an invented record,
+   because this repository is public. */
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { display: flex; flex-direction: column; height: 100dvh; background: #000; }
-body.is-solvas { background: #22301b; }
-#pick { position: relative; z-index: 10; display: grid; grid-template-columns: repeat(8, minmax(0, 46px)); justify-content: center; padding: 6px; }
-#pick button { height: 46px; padding: 4px; border: 0; background: none; cursor: pointer; }
-#pick img { display: block; width: 100%; max-width: 36px; margin: auto; border-radius: 23%; outline: 2px solid transparent; outline-offset: 2px; }
-#pick [aria-pressed=true] img { outline-color: #fff; }
-#pick button:focus-visible { outline: 2px solid #fff; border-radius: 12px; }
-/* THE ICON COMES UP: tapped, it rises out of the row to the middle in its own
-   light, then goes back. Built and removed, so it can never be left over the
-   page taking presses. */
-#up { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; cursor: pointer; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--g) 46%, transparent), transparent 62vmin), rgba(0, 0, 0, .8); perspective: 900px; }
-#up img { width: min(56vw, 260px); border-radius: 23%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 0 90px -8px var(--g), 0 40px 80px -20px #000; will-change: transform; }
-iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
+body { --bar: #000; --on: #fff; --card: #17171a; --line: #2c2c32; --dim: #a3a3ab; display: flex; flex-direction: column; height: 100dvh; background: var(--bar); color: var(--on); font: 500 16px/1.3 -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif; }
+body.is-solvas { --bar: #f8f3e7; --on: #2b3a22; --card: #fffcf4; --line: #e3dac3; --dim: #5f654c; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; }
+header { padding: 5px 12px; }
+#look { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 10px 4px 6px; border-radius: 16px; font-size: 18px; font-weight: 650; }
+#look img { display: block; width: 38px; border-radius: 23%; }
+#look svg { width: 16px; height: 16px; opacity: .6; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
+#look[aria-expanded=true] svg { transform: rotate(180deg); }
+iframe { flex: 1; min-height: 0; width: 100%; border: 0; transition: opacity .3s; }
+/* THE SELECTION. Built when it is asked for and removed when it goes, so it can
+   never be left over the page taking presses. The page behind it changes as you
+   pick, which is the point, so what covers it is thin. */
+#up { position: fixed; inset: 0; z-index: 9; display: flex; align-items: flex-end; justify-content: center; }
+#up .veil { position: absolute; inset: 0; background: rgba(0, 0, 0, .34); }
+#up .sheet { position: relative; width: min(100%, 460px); padding: 0 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; text-align: center; background: radial-gradient(120% 190px at 50% 0, color-mix(in srgb, var(--g) 30%, transparent), transparent), var(--card); box-shadow: 0 0 0 1px var(--line), 0 -30px 80px rgba(0, 0, 0, .45); transition: background-color .3s; perspective: 900px; }
+#big { display: block; width: 112px; margin: -56px auto 12px; border-radius: 23%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 0 70px -6px var(--g), 0 26px 50px -16px rgba(0, 0, 0, .8); will-change: transform; }
+#up h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+#up p { margin: 3px 0 16px; color: var(--dim); font-size: 15px; }
+#all { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+#all button { padding: 8px 0 7px; border-radius: 18px; font-size: 13px; color: var(--dim); }
+#all img { display: block; width: 58px; margin: 0 auto 7px; border-radius: 23%; outline: 2.5px solid transparent; outline-offset: 3px; transition: outline-color .2s; }
+#all [aria-checked=true] { color: var(--on); font-weight: 650; }
+#all [aria-checked=true] img { outline-color: var(--g); }
+#done { width: 100%; min-height: 50px; margin-top: 14px; border-radius: 99px; font-weight: 650; background: var(--on); color: var(--card); }
+@media (min-width: 700px) { #up { align-items: center; } #up .sheet { border-radius: 30px; padding-bottom: 20px; } }
+@media (max-height: 560px) { #big { width: 80px; margin: -40px auto 6px; } #all img { width: 46px; } #up p { margin-bottom: 6px; } #all button { padding: 5px 0 3px; } }
 </style>
 </head>
 <body>
-<div id="pick" role="group" aria-label="App look"></div>
+<header><button type="button" id="look" aria-haspopup="dialog" aria-expanded="false"><img alt=""><span>Solva</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></header>
 <iframe id="view" title="Solva"></iframe>
 <noscript><p style="color:#fff;font:17px system-ui;padding:24px">Solva is a workout log for iPhone. <a href="https://niko-999.github.io/lift/privacy.html" style="color:#fff">Privacy</a></p></noscript>
 <script>
 (function () {
-  var LOOKS = ['Solvas', 'Violet', 'Gold', 'Graphite', 'Ember', 'Green', 'Teal', 'Pink'];
-  var box = document.getElementById('pick'), view = document.getElementById('view'), now = '';
-  var tint = document.querySelector('meta[name="theme-color"]');
+  var LOOKS = ['Violet', 'Gold', 'Graphite', 'Ember', 'Green', 'Teal', 'Pink', 'Solvas'];
+  var GLOW = { solvas: '#e08a4e', violet: '#a35aed', gold: '#d3a566', graphite: '#b3b7c1', ember: '#ff6b35', green: '#4fd06b', teal: '#36c5b8', pink: '#ff7eb6' };
+  var btn = document.getElementById('look'), view = document.getElementById('view'), now = '', up = null;
+  var tint = document.querySelector('meta[name="theme-color"]'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function name(k) { return LOOKS.filter(function (n) { return n.toLowerCase() === k; })[0]; }
+  function icon(k) { return 'img/icon-' + k + '.webp'; }
   function page(k) { return k === 'solvas' ? 'site.html' : 'colour.html#' + k; }
+  /* Solvas is another page with the same scenes, so going there or back lands on
+     the scene you were at, as far through it. The globe is the colours' own. */
+  function keep() {
+    var IDS = ['p', 'gw', 'sp', 'wr', 'sx', 'ev', 'rise'], at = null;
+    function each(fn) { var d = view.contentDocument, h = view.contentWindow.innerHeight; IDS.forEach(function (id) { var e = d.getElementById(id); if (e) fn(id, e.getBoundingClientRect(), h); }); }
+    try { each(function (id, r, h) { if (r.top <= h * .5) at = { id: id, k: Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - h))) }; }); } catch (e) { return; }
+    if (!at) return;
+    if (at.id === 'gw') at = { id: 'sp', k: 0 };
+    view.style.opacity = 0;
+    view.addEventListener('load', function f() {
+      view.removeEventListener('load', f);
+      try { var w = view.contentWindow; each(function (id, r, h) { if (id === at.id) w.scrollTo({ top: r.top + w.scrollY + at.k * (r.height - h), behavior: 'instant' }); }); } catch (e) {}
+      view.style.opacity = 1;
+    });
+  }
   function wear(k) {
     if (k === now) return;
-    var first = !now;
+    var first = !now, was = now;
     now = k;
     /* replace, so Back leaves the site rather than stepping through every look tried */
-    if (first) view.src = page(k); else view.contentWindow.location.replace(new URL(page(k), location.href).href);
+    if (first) view.src = page(k);
+    else {
+      if ((k === 'solvas') !== (was === 'solvas')) keep();
+      try { view.contentWindow.location.replace(new URL(page(k), location.href).href); } catch (e) { view.src = page(k); }
+    }
     document.body.classList.toggle('is-solvas', k === 'solvas');
-    tint.content = k === 'solvas' ? '#22301b' : '#000000';
-    [].forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', b.dataset.k === k); });
+    tint.content = k === 'solvas' ? '#f8f3e7' : '#000000';
+    btn.firstChild.src = icon(k);
+    btn.setAttribute('aria-label', 'Solva. Change the look, ' + name(k) + ' now');
   }
-  var GLOW = { solvas: '#f0a771', violet: '#a35aed', gold: '#d3a566', graphite: '#b3b7c1', ember: '#ff6b35', green: '#4fd06b', teal: '#36c5b8', pink: '#ff7eb6' };
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, up = null;
-  function rise(b) {
-    if (up) up.gone();
-    var o = document.createElement('div'), i = new Image(), src = b.firstChild, r = src.getBoundingClientRect(), t, off = false;
-    o.id = 'up'; o.setAttribute('aria-hidden', 'true'); o.style.setProperty('--g', GLOW[b.dataset.k]);
-    i.alt = ''; i.src = src.src; o.appendChild(i); document.body.appendChild(o);
-    var c = i.getBoundingClientRect(), k = r.width / c.width;
-    var from = calm ? 'none' : 'translate(' + (r.left + r.width / 2 - c.left - c.width / 2) + 'px,' + (r.top + r.height / 2 - c.top - c.height / 2) + 'px) scale(' + k + ')';
-    o.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
-    if (!calm) i.animate([{ transform: from + ' rotateX(0deg)' }, { transform: 'translate(0,-10px) scale(1.05) rotateX(-9deg)', offset: .68 }, { transform: 'none' }], { duration: 720, easing: 'cubic-bezier(.22,.8,.3,1)' });
-    o.gone = function () { clearTimeout(t); o.remove(); if (up === o) up = null; };
+  function open() {
+    if (up) return;
+    var o = document.createElement('div');
+    o.id = 'up';
+    o.innerHTML = '<div class="veil"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ttl"><img id="big" alt=""><h2 id="ttl">Pick your look</h2><p>The app changes with it.</p><div id="all" role="radiogroup" aria-labelledby="ttl">'
+      + LOOKS.map(function (n) { var k = n.toLowerCase(); return '<button type="button" role="radio" data-k="' + k + '" style="--g:' + GLOW[k] + '"><img alt="" src="' + icon(k) + '">' + n + '</button>'; }).join('')
+      + '</div><button type="button" id="done">Done</button></div>';
+    document.body.appendChild(o); up = o;
+    var veil = o.firstChild, sheet = o.lastChild, big = document.getElementById('big'), all = [].slice.call(o.querySelectorAll('#all button'));
+    function mark(turn) {
+      o.style.setProperty('--g', GLOW[now]);
+      all.forEach(function (b) { var on = b.dataset.k === now; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+      if (!turn || calm) { big.src = icon(now); return; }
+      /* the icon turns over to the one you picked */
+      big.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg) scale(1.08)' }], { duration: 130, easing: 'ease-in' }).onfinish = function () {
+        big.src = icon(now);
+        big.animate([{ transform: 'rotateY(-90deg) scale(1.08)' }, { transform: 'rotateY(0)' }], { duration: 300, easing: 'cubic-bezier(.2,1.5,.4,1)' });
+      };
+    }
+    function pick(b) { if (b.dataset.k !== now) { wear(b.dataset.k); mark(true); } b.focus(); }
+    all.forEach(function (b, i) {
+      b.onclick = function () { pick(b); };
+      b.onkeydown = function (e) { var s = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (s) { e.preventDefault(); pick(all[(i + s + all.length) % all.length]); } };
+    });
+    mark();
+    btn.setAttribute('aria-expanded', 'true');
+    [btn.parentNode, view].forEach(function (e) { e.inert = true; });
+    veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
+    if (calm) sheet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+    else {
+      sheet.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,.9,.25,1)' });
+    }
+    all.filter(function (b) { return b.dataset.k === now; })[0].focus({ preventScroll: true });
     o.away = function () {
-      if (off) return; off = true; clearTimeout(t);
-      if (!calm) i.animate([{ transform: 'none' }, { transform: from }], { duration: 380, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' });
-      o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
-      t = setTimeout(o.gone, 380);
+      if (o.off) return; o.off = true; up = null;
+      btn.setAttribute('aria-expanded', 'false');
+      [btn.parentNode, view].forEach(function (e) { e.inert = false; });
+      o.style.pointerEvents = 'none';
+      veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' });
+      sheet.animate(calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'none' }, { transform: 'translateY(110%)' }], { duration: 280, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' });
+      setTimeout(function () { o.remove(); }, 290);
+      btn.focus({ preventScroll: true });
     };
-    o.onclick = o.away; t = setTimeout(o.away, 1900); up = o;
+    veil.onclick = document.getElementById('done').onclick = o.away;
+    o.onkeydown = function (e) {
+      if (e.key === 'Escape') o.away();
+      if (e.key === 'Tab') { e.preventDefault(); var d = document.getElementById('done'); (document.activeElement === d ? all.filter(function (b) { return b.dataset.k === now; })[0] : d).focus(); }
+    };
   }
-  addEventListener('keydown', function (e) { if (e.key === 'Escape' && up) up.away(); });
-  LOOKS.forEach(function (n) {
-    var b = document.createElement('button'), i = new Image();
-    b.type = 'button'; b.dataset.k = n.toLowerCase(); b.setAttribute('aria-label', n);
-    i.alt = ''; i.src = 'img/icon-' + b.dataset.k + '.webp';
-    b.appendChild(i); b.onclick = function () { wear(b.dataset.k); rise(b); }; box.appendChild(b);
-  });
-  /* a link can open on a look of its own: about/#ember */
+  btn.onclick = open;
+  /* the big icon at the foot of the page opens it too */
+  addEventListener('message', function (e) { if (e.source === view.contentWindow && e.data === 'looks') open(); });
+  /* a link can open on a look of its own: solva/#ember */
   var h = location.hash.slice(1);
-  wear(LOOKS.some(function (n) { return n.toLowerCase() === h; }) ? h : 'violet');
+  wear(name(h) ? h : 'violet');
 })();
 </script>
 </body>
