@@ -2767,16 +2767,16 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     }
     ok('a profile that is not Female sees none of the cycle (no card, marks, key, folds or Home line), what was logged is kept, and the Settings row stays only while there is something to delete', gt.every((q) => !q.ga.on && q.ga.card === 0 && q.ga.marks === 0 && q.ga.key === 0 && q.ga.folds === 0 && q.ga.kept === 14 && q.gh === 0 && q.gb.row === 1), gt);
     const gf = await openCy({ on: 1, pl: 5, cl: 28, d: THREE, sx: {} }, { sex: '' });
-    await tab(gf.pg, 'you'); await gf.pg.click('#lfSet'); await gf.pg.waitForTimeout(600);
+    await tab(gf.pg, 'you'); await gf.pg.click('#lfSet'); await gf.pg.waitForTimeout(500); await gf.pg.click('#lfSexT'); await gf.pg.waitForTimeout(500);
     const g0 = await gf.pg.evaluate(() => ({ seg: [...document.querySelectorAll('#lfSex button')].map((b) => b.textContent + '=' + b.getAttribute('aria-pressed')).join() }));
     await gf.pg.click('#lfSex button[data-s="f"]'); await gf.pg.waitForTimeout(700);
-    const g1 = await gf.pg.evaluate(() => ({ sex: window.__cy.S.sex, on: window.__cy.lfCyOn(), pressed: document.querySelector('#lfSex button[data-s="f"]').getAttribute('aria-pressed') }));
+    const g1 = await gf.pg.evaluate(() => ({ sex: window.__cy.S.sex, on: window.__cy.lfCyOn(), said: document.querySelector('#lfSexT em').textContent }));
     await gf.pg.evaluate(() => [...document.querySelectorAll('.lf-sheet .lf-x')].pop().click()); await gf.pg.waitForTimeout(500);
     const g2 = await gf.pg.evaluate(() => { const r = document.querySelector('#lfRowCycle'); return { row: !!r, side: r ? r.querySelector('em').textContent : '' }; });
     await tab(gf.pg, 'cal'); const g3 = await gf.pg.evaluate(() => ({ h: ((document.querySelector('#lfCySub span') || {}).textContent || '').replace(/^Day \d+ \u00b7 /, ''), marks: document.querySelectorAll('.lf-cym').length }));
-    await tab(gf.pg, 'you'); await gf.pg.click('#lfSet'); await gf.pg.waitForTimeout(600); await gf.pg.click('#lfSex button[data-s="m"]'); await gf.pg.waitForTimeout(700);
+    await tab(gf.pg, 'you'); await gf.pg.click('#lfSet'); await gf.pg.waitForTimeout(500); await gf.pg.click('#lfSexT'); await gf.pg.waitForTimeout(500); await gf.pg.click('#lfSex button[data-s="m"]'); await gf.pg.waitForTimeout(700);
     const g4 = await gf.pg.evaluate(() => ({ sex: window.__cy.S.sex, on: window.__cy.lfCyOn(), kept: Object.keys(window.__cy.S.cy.d).length }));
-    ok('Settings asks Female, Male or Skip, starting on Skip; choosing Female brings the cycle back with everything logged, and choosing Male puts it away again while keeping it', /Female=false/.test(g0.seg) && /Skip=true/.test(g0.seg) && g1.sex === 'f' && g1.on && g1.pressed === 'true' && g2.row && g2.side === 'On' && g3.h === 'period in 6 days' && g3.marks > 0 && g4.sex === 'm' && !g4.on && g4.kept === 14, { g0, g1, g2, g3, g4 });
+    ok('Settings asks Female, Male or Skip, starting on Skip; choosing Female brings the cycle back with everything logged, and choosing Male puts it away again while keeping it', /Female=false/.test(g0.seg) && /Skip=true/.test(g0.seg) && g1.sex === 'f' && g1.on && g1.said === 'Female' && g2.row && g2.side === 'On' && g3.h === 'period in 6 days' && g3.marks > 0 && g4.sex === 'm' && !g4.on && g4.kept === 14, { g0, g1, g2, g3, g4 });
     await gf.c.close();
     /* TURNING IT ON: the last period is optional, and with it the calendar has something to count from at once */
     await off.pg.click('#lfRowCycle'); await off.pg.waitForTimeout(600);

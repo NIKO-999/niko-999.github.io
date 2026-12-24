@@ -2150,6 +2150,27 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-bq-x::before { content: ''; position: absolute; inset: -9px; }
 .lf-bq-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .lf-bnone { margin: 18px 2px; font-size: 13px; color: var(--dim); }
+/* Settings: three icons across, each the size of the app's own icons in Appearance */
+.st-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 6px; padding: 6px 0 10px; }
+.st-t { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 0; border-radius: 18px; text-align: center; }
+.st-t i { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 19px; background: var(--card2); color: var(--dim); transition: background .2s, color .2s; }
+.st-t .lf-ic { width: 26px; height: 26px; }
+.st-t[aria-checked="true"] i { background: var(--log); color: var(--on-log); }
+.st-t:not([role]) i { color: var(--ink); }
+.st-t b { margin-top: 9px; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.st-t em { margin-top: 2px; font-style: normal; font-size: 12px; line-height: 1.2; color: var(--dim); }
+.st-t:active i { transform: scale(.95); } .st-t:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.st-m { padding: 2px 0 10px; }
+/* SETTINGS COMES UP IN THE MIDDLE, on request, and so does the small screen over it. Centred by its margins, so the transform is left for the way in. */
+.lf-sheet.is-mid { left: 16px; right: 16px; top: 0; bottom: 0; margin: auto; width: auto; max-width: 400px; height: fit-content; max-height: calc(100dvh - var(--safe-t) - 48px); padding-bottom: 0; border-radius: 30px; opacity: 0; transform: scale(.93); transition: transform .24s var(--ease), opacity .2s var(--ease); box-shadow: 0 24px 70px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.1) !important; }
+.lf-sheet.is-mid.is-up { opacity: 1; transform: none; transition: transform .38s cubic-bezier(.26, 1.16, .44, 1), opacity .2s var(--ease); }
+/* solid, where a sheet is glass: a card in the middle has the list right behind it. And one card at a time: the icons step back while a small screen is over them, and come back as it goes. */
+.lf-sheet.is-mid { background: var(--sheet) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lf-sheet.is-mid.is-up:has(~ .lf-sheet.is-mid.is-up) { opacity: 0; transform: scale(.96); }
+.lf-sheet.is-mid.is-drag { transition: none; } .lf-sheet.is-mid::after { display: none; }
+.lf-sheet.is-mid .lf-grab { height: 12px; visibility: hidden; } .lf-sheet.is-mid .lf-sh-bd { padding-bottom: 16px; }
+@media (prefers-reduced-motion: reduce) { .lf-sheet.is-mid, .lf-sheet.is-mid.is-up { transform: none; transition: opacity .2s; } }
+@media (prefers-reduced-motion: reduce) { .st-t i { transition: none; } .st-t:active i { transform: none; } }
 .icl-r.lf-bshow { min-height: 44px; margin: 0; font-size: 15px; color: var(--ink); } .icl-s { margin: 0 2px 10px; font-size: 13px; line-height: 1.35; color: var(--dim); } .icl-2 { display: flex; gap: 10px; margin: 0 0 12px; } .icl-2 .lf-btn { flex: 1; } .icl-b p { margin: 0 0 6px; font-size: 16px; line-height: 1.4; color: var(--dim); }
 .lf-bshow.lf-fit-sw { justify-content: space-between; margin: 0 0 12px; padding: 0 2px; font-size: 13px; }
 .lf-bdg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 8px; margin-top: 14px; }
@@ -13373,42 +13394,6 @@ function lfRenderYou() {
   root.appendChild(el('<h2 class="lf-h1">You</h2>'));
   /* GOALS: what you are aiming at, in one place, open when you arrive. The workouts a week. */
   var gb = el('<div><span class="lf-flab">Workouts a week</span><div class="lf-seg" id="lfGoal" style="--n:7"></div></div>');
-  var c = el('<div><span class="lf-flab">Units</span><div class="lf-seg" id="lfUnit"><button type="button" data-u="kg">kg</button><button type="button" data-u="lb">lb</button></div>'
-    + '<span class="lf-flab">Sex</span><div class="lf-seg" id="lfSex" style="--n:3"><button type="button" data-s="f">Female</button><button type="button" data-s="m">Male</button><button type="button" data-s="">Skip</button></div>'
-    + '<span class="lf-flab">Rest alert</span><div class="lf-seg" id="lfRa"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
-    + '<span class="lf-flab">Finish a forgotten workout</span><div class="lf-seg" id="lfAf"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
-    + '<span class="lf-flab">Rest on lock screen</span><div class="lf-seg" id="lfRl"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
-    + '<span class="lf-flab">Reaction alerts</span><button type="button" class="lf-btn is-full" id="lfPush"></button>'
-    + '<span class="lf-flab">Friend starts training</span><div class="lf-seg" id="lfFa"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
-    + '</div>');
-  /* ON SHOWS AS ON, and the same press turns it off. */
-  $('#lfPush', c).textContent = LPU ? 'On · turn off' : 'Turn on';
-  $('#lfPush', c).classList.toggle('is-ink', !LPU);
-  $('#lfPush', c).addEventListener('click', function () { if (LPU) lfPushOff(); else lfPushOn(this); });
-  $$('#lfRl button', c).forEach(function (b) {
-    b.setAttribute('aria-pressed', (b.dataset.a === '1') === S.rl ? 'true' : 'false');
-    b.addEventListener('click', function () { S.rl = b.dataset.a === '1'; if (!S.rl) lfLockStop(); lfSave(); lfRender(); });
-  });
-  $$('#lfFa button', c).forEach(function (b) {
-    b.setAttribute('aria-pressed', (b.dataset.a === '1') === (S.fa !== false) ? 'true' : 'false');
-    b.addEventListener('click', function () { S.fa = b.dataset.a === '1'; lfSave(); frPushNow(); lfRender(); });
-  });
-  $$('#lfAf button', c).forEach(function (b) {
-    b.setAttribute('aria-pressed', (b.dataset.a === '1') === (S.af !== false) ? 'true' : 'false');
-    b.addEventListener('click', function () { S.af = b.dataset.a === '1'; lfSave(); lfIdleSync(); lfRender(); });
-  });
-  $$('#lfRa button', c).forEach(function (b) {
-    b.setAttribute('aria-pressed', (b.dataset.a === '1') === S.ra ? 'true' : 'false');
-    b.addEventListener('click', function () { S.ra = b.dataset.a === '1'; lfSave(); lfRender(); });
-  });
-  $$('#lfSex button', c).forEach(function (b) {
-    b.setAttribute('aria-pressed', (b.dataset.s || '') === (S.sex || '') ? 'true' : 'false');
-    b.addEventListener('click', function () { if (b.dataset.s) S.sex = b.dataset.s; else delete S.sex; lfCyMemo = null; lfSave(); lfRender(); });
-  });
-  $$('#lfUnit button', c).forEach(function (b) {
-    b.setAttribute('aria-pressed', b.dataset.u === S.unit ? 'true' : 'false');
-    b.addEventListener('click', function () { S.unit = b.dataset.u; lfSave(); lfRender(); });
-  });
   for (var i = 1; i <= 7; i++) {
     var g = el('<button type="button"></button>'); g.textContent = i; g.dataset.g = i;
     g.setAttribute('aria-pressed', i === S.goal ? 'true' : 'false'); g.setAttribute('aria-label', i + ' a week');
@@ -13438,21 +13423,72 @@ function lfRenderYou() {
   var t = el('<div class="lf-card"><div class="lf-lab">All time</div></div>');
   t.appendChild(lfSum([[all.wo, 'workouts'], [all.sets, 'sets'], [fmtBig(toDisp(all.vol)), S.unit]]));
   root.appendChild(t);
-  var bk = el('<div><span class="lf-flab">Backup</span><div style="display:flex;gap:10px"><button type="button" class="lf-btn" style="flex:1" id="lfCopy">Copy a backup</button><button type="button" class="lf-btn" style="flex:1" id="lfRestore">Restore</button></div></div>');
-  var icl = iclCard(); if (icl) bk.insertBefore(icl, bk.children[1]);
-  $('#lfCopy', bk).addEventListener('click', lfCopy);
-  $('#lfRestore', bk).addEventListener('click', lfRestore);
+  menu.appendChild(lfRow('lfSet', 'Settings', '', lfSetFill, null, 'is-mid'));
+}
+/* SETTINGS IS A GRID OF ICONS, on request: it was ten headings over ten full-width controls and read as a form. A press turns a thing on or off and its icon lights up in the app's colour; the word under it says which, so it is never colour alone. The two that need more than a press (sex, backup) open a small screen of their own. The labels are short, so what each one does is said in a line when it is pressed. */
+var lfSetSub = null, LF_SETI = {
+  sex: '<circle cx="12" cy="8" r="3.700"/><path d="M5 20c.6-4 3.300-6 7-6s6.400 2 7 6"/>',
+  bell: '<path d="M6.500 16.500V11a5.500 5.500 0 0111 0v5.500l1.500 1.500H5z"/><path d="M10.200 20.500h3.600"/>',
+  lock: '<rect x="5.500" y="10.500" width="13" height="9.500" rx="2.600"/><path d="M8.500 10.500V7.700a3.500 3.500 0 017 0v2.800"/>',
+  flag: '<path d="M6 21V4M6 5h11l-2.500 3.500L17 12H6"/>',
+  smile: '<circle cx="12" cy="12" r="8.500"/><path d="M8.700 14.200c.8 1.400 1.900 2.100 3.300 2.100s2.500-.7 3.300-2.100M9.200 9.700v.6M14.800 9.700v.6"/>',
+  pals: '<circle cx="9" cy="8.500" r="3.200"/><path d="M3 19c.5-3.400 2.800-5.200 6-5.200s5.500 1.800 6 5.200M15.500 5.600a3.100 3.100 0 010 5.800M17.500 14.300c2 .6 3.200 2.200 3.500 4.700"/>',
+  cloud: '<path d="M7.500 18.500a4.300 4.300 0 01-.5-8.570 5.500 5.500 0 0110.600 1.100 3.750 3.750 0 01-.6 7.470z"/><path d="M12 16v-4.500M10 13.300l2-2 2 2"/>',
+  heart: '<path d="M12 19.500S4.500 15 4.500 9.700A3.900 3.900 0 0112 8a3.900 3.900 0 017.500 1.700C19.500 15 12 19.500 12 19.500z"/>'
+};
+function lfSetTile(id, ic, name, full, state, on, press) {
+  var b = el('<button type="button" class="st-t"><i aria-hidden="true">' + (IC[ic] || '<svg class="lf-ic" viewBox="0 0 24 24">' + LF_SETI[ic] + '</svg>') + '</i><b></b><em></em></button>');
+  b.id = id; $('b', b).textContent = name; $('em', b).textContent = state; b.setAttribute('aria-label', full + (on === null ? ': ' + state : ''));
+  if (on !== null) { b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on ? 'true' : 'false'); }
+  b.addEventListener('click', function () { buzz(8); press(b); });
+  return b;
+}
+function lfSetFill(bd) {
+  var g = el('<div class="st-g"></div>'); bd.appendChild(g);
+  function redo(id) { lfSave(); lfRender(); var q = document.getElementById(id); if (q) q.focus({ preventScroll: true }); }
+  function sw(id, ic, name, full, on, flip, said) { g.appendChild(lfSetTile(id, ic, name, full, on ? 'On' : 'Off', on, function () { flip(!on); redo(id); if (!on && said) lfToast(said); })); }
+  /* a small screen over this one. The suite draws it in place, as it does a row's */
+  function more(id, ic, name, full, state, title, fill) {
+    if (window.__lfInline) { var w0 = el('<div></div>'); fill(w0, function () {}); bd.appendChild(w0); }
+    g.appendChild(lfSetTile(id, ic, name, full, state, null, function () { var w = el('<div class="st-m"></div>'), sh; function draw() { w.textContent = ''; fill(w, function () { if (sh) sh.close(); }); } draw(); lfSetSub = { w: w, draw: draw }; sh = lfSheet({ title: title, body: w, key: 'set2', cls: 'is-mid', onClose: function () { lfSetSub = null; setTimeout(lfRowRefresh, 0); } }); }));
+  }
+  g.appendChild(lfSetTile('lfUnit', 'weight', 'Units', 'Units', S.unit, null, function () { S.unit = S.unit === 'kg' ? 'lb' : 'kg'; redo('lfUnit'); }));
+  more('lfSexT', 'sex', 'Sex', 'Sex', S.sex === 'f' ? 'Female' : S.sex === 'm' ? 'Male' : 'Not set', 'Sex', function (w, shut) {
+    w.appendChild(el('<div class="lf-seg" id="lfSex" role="group" aria-label="Sex" style="--n:3"><button type="button" data-s="f">Female</button><button type="button" data-s="m">Male</button><button type="button" data-s="">Skip</button></div>'));
+    $$('#lfSex button', w).forEach(function (b) {
+      b.setAttribute('aria-pressed', (b.dataset.s || '') === (S.sex || '') ? 'true' : 'false');
+      b.addEventListener('click', function () { if (b.dataset.s) S.sex = b.dataset.s; else delete S.sex; lfCyMemo = null; lfSave(); lfRender(); shut(); });
+    });
+  });
+  sw('lfRa', 'bell', 'Rest alert', 'Rest alert', S.ra, function (v) { S.ra = v; }, 'Tells you when your rest is up');
+  sw('lfRl', 'lock', 'Lock screen', 'Rest on lock screen', S.rl, function (v) { S.rl = v; if (!v) lfLockStop(); }, 'Your rest counts down on the lock screen');
+  sw('lfAf', 'flag', 'Auto finish', 'Finish a forgotten workout', S.af !== false, function (v) { S.af = v; lfIdleSync(); }, 'A workout you forget about finishes itself');
+  /* the phone is asked inside this press, and only a yes lights it */
+  g.appendChild(lfSetTile('lfPush', 'smile', 'Reactions', 'Reaction alerts', LPU ? 'On' : 'Off', !!LPU, function (b) { if (LPU) lfPushOff(); else lfPushOn(b); }));
+  sw('lfFa', 'pals', 'Friend alerts', 'Friend starts training', S.fa !== false, function (v) { S.fa = v; frPushNow(); }, 'Tells you when a friend starts training');
+  /* BACKUP IS ONE ICON: iCloud, a copy by hand, and moving over from the web are all the same worry, and none is an everyday press */
+  more('lfBkT', 'cloud', 'Backup', 'Backup', !iclCan() ? 'By hand' : iclS.off ? 'Off' : iclHeld ? 'Choose' : 'iCloud', 'Backup', lfBackupFill);
+  if (LF_WGT && LF_WGT.healthAuth && lfCaps.health) g.appendChild(lfSetTile('lfHealth', 'heart', 'Save to Health', 'Save workouts to Apple Health', S.hk ? 'On' : 'Off', !!S.hk, function () {
+    if (S.hk) { S.hk = false; redo('lfHealth'); return; }
+    LF_WGT.healthAuth({}).then(function (r) {
+      if (!r || !r.ok) { lfToast('Allow Health in Settings to turn this on'); return; }
+      S.hk = true; redo('lfHealth'); lfToast('Workouts will be saved to Health');
+    }, function () { lfToast('Health is not available here'); });
+  }));
+}
+function lfBackupFill(w, shut) {
+  var icl = iclCard(); if (icl) w.appendChild(icl);
+  w.appendChild(el('<div style="display:flex;gap:10px"><button type="button" class="lf-btn" style="flex:1" id="lfCopy">Copy a backup</button><button type="button" class="lf-btn" style="flex:1" id="lfRestore">Restore</button></div>'));
+  $('#lfCopy', w).addEventListener('click', lfCopy);
+  $('#lfRestore', w).addEventListener('click', lfRestore);
   /* in the app: bring it over; on the web: send it. A copy that has moved says so, and can be taken back */
   var mvb = LF_NATIVE ? el('<button type="button" class="lf-btn is-full lf-mvb" style="margin-top:10px">Move from the web version</button>')
     : lfMoved() ? el('<div id="lfMoved" style="margin-top:12px"><p class="lf-lab" style="margin:0 0 8px;text-transform:none;letter-spacing:0;font-size:13px">Moved to the app. This copy has stopped sharing with friends, so it does not clash with the app.</p><button type="button" class="lf-btn is-full" id="lfMoveBack">Keep using this copy</button></div>')
     : el('<button type="button" class="lf-btn is-full lf-mvb" style="margin-top:10px">Move to the iPhone app</button>');
-  bk.appendChild(mvb);
+  w.appendChild(mvb);
   if (LF_NATIVE) mvb.addEventListener('click', lfMoveIn);
-  else if (lfMoved()) $('#lfMoveBack', bk).addEventListener('click', function () { try { localStorage.removeItem(LF_MV); } catch (e) {} lfRender(); if (typeof frPushNow === 'function') frPushNow(); });
+  else if (lfMoved()) $('#lfMoveBack', w).addEventListener('click', function () { try { localStorage.removeItem(LF_MV); } catch (e) {} lfRender(); if (typeof frPushNow === 'function') frPushNow(); shut(); });
   else mvb.addEventListener('click', lfMoveOut);
-  c.appendChild(bk);
-  var hk = lfHealthCard(); if (hk) { hk.classList.remove('lf-card'); hk.style.marginTop = '4px'; $('.lf-lab', hk).className = 'lf-flab'; c.appendChild(hk); }
-  menu.appendChild(lfRow('lfSet', 'Settings', '', function (bd) { bd.appendChild(c); }));
 }
 /* A CARD THAT FOLDS: its title is a button inside the heading, it says
    whether it is open, and it remembers per card. Shut until opened — a
@@ -13608,7 +13644,7 @@ function lfColourSheet() {
   return s;
 }
 /* A ROW THAT OPENS A SCREEN: the one way a list on You leads anywhere. It names the thing, says in a word what is in it, and a press opens it on a sheet of its own, built the first time it is asked for. */
-function lfRow(id, title, side, fill, open) {
+function lfRow(id, title, side, fill, open, cls) {
   var b = el('<button type="button" class="lf-li lf-rowl"><div class="lf-li-t"><b></b></div><em class="lf-num"></em>' + IC.chev + '</button>');
   b.id = id; b._fill = fill; $('b', b).textContent = title; $('em', b).textContent = side || '';
   /* THE SUITE DRAWS A ROW'S SCREEN IN PLACE, UNDER ITS ROW, so a check can reach what is on it without a sheet over the page; it sets this before the page runs. Nobody else does. */
@@ -13617,13 +13653,14 @@ function lfRow(id, title, side, fill, open) {
     if (open) { open(); return; }
     var w = el('<div class="lf-rowbody"></div>'); w.id = id + 'Body'; fill(w);
     lfRowShown = { id: id, w: w };
-    lfSheet({ title: title, body: w, onClose: function () { if (lfRowShown && lfRowShown.w === w) lfRowShown = null; lfNkRefresh(); } });
+    lfSheet({ title: title, body: w, cls: cls, onClose: function () { if (lfRowShown && lfRowShown.w === w) lfRowShown = null; lfNkRefresh(); } });
   });
   return b;
 }
 /* A SCREEN OPENED FROM A ROW IS REDRAWN WHEN THE PAGE IS: a press inside it saves and redraws the page, and the controls on the screen must show the new state, not the one they were built with. */
 var lfRowShown = null;
 function lfRowRefresh() {
+  if (lfSetSub && lfSetSub.w.parentNode) lfSetSub.draw();
   if (!lfRowShown) return;
   var r = document.getElementById(lfRowShown.id), w = lfRowShown.w; if (!r || !r._fill || !w.parentNode) return;
   var sc = w.parentNode.scrollTop; w.textContent = ''; r._fill(w); w.parentNode.scrollTop = sc;
@@ -14197,23 +14234,6 @@ function lfHealthSheet() {
     LF_WGT.healthReadAuth({}).then(function (r) { if (!r || !r.ok) { lfToast('Allow Health in Settings to turn this on'); return; } S.hkr = true; lfSave(); load(); }, function () { lfToast('Health is not available here'); });
   });
   b.appendChild(ask);
-}
-function lfHealthCard() {
-  if (!LF_WGT || !LF_WGT.healthAuth || !lfCaps.health) return null;
-  var c = el('<div class="lf-card" id="lfHealth"><div class="lf-lab" style="margin-bottom:10px">Apple Health</div><div style="display:flex;gap:10px"><button type="button" class="lf-btn" style="flex:1" id="lfHkSave"></button></div></div>');
-  var ins = el('<button type="button" class="lf-btn" style="flex:1" id="lfHkIns">Health insights</button>');
-  ins.addEventListener('click', lfHealthSheet); $('#lfHkSave', c).parentNode.appendChild(ins);
-  var sv = $('#lfHkSave', c);
-  function paint() { sv.textContent = S.hk ? 'Saving workouts · on' : 'Save workouts'; sv.classList.toggle('is-ink', !!S.hk); sv.setAttribute('aria-pressed', S.hk ? 'true' : 'false'); }
-  paint();
-  sv.addEventListener('click', function () {
-    if (S.hk) { S.hk = false; lfSave(); paint(); return; }
-    LF_WGT.healthAuth({}).then(function (r) {
-      if (!r || !r.ok) { lfToast('Allow Health in Settings to turn this on'); return; }
-      S.hk = true; lfSave(); paint(); lfToast('Workouts will be saved to Health');
-    }, function () { lfToast('Health is not available here'); });
-  });
-  return c;
 }
 function lfWidgetSnap() {
   var t = today(), m = monday(t), days = [], i, done = false, rt = lfToday();

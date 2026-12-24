@@ -440,7 +440,7 @@ const freeze = (at) => `(() => {
 
   /* ── units ── */
   await page.click('.lf-bar [data-v="you"]');
-  await page.click('#lfUnit [data-u="lb"]');
+  await page.click('#lfUnit');
   await page.click('.lf-bar [data-v="home"]');
   ok('pounds is a display, the record stays in kilos', (await page.$$eval('.lf-stat span', (x) => x.map((e) => e.textContent)))[2] === 'lb' && (await store(page)).wo.find((w) => !/^old/.test(w.id)).x[0].sets[0].w === 60);
 
@@ -628,7 +628,7 @@ const freeze = (at) => `(() => {
     /* THE PAGE NEVER TAKES THE AUDIO SESSION: a sound here stopped the
        music you train to. No Test sound, no media element, no 'playback'. */
     ok('there is no sound to test', !(await page.locator('#lfRaTest').count()));
-    ok('the rest alert is On or Off, never a sound', (await page.locator('#lfRa button').allTextContents()).join('|') === 'On|Off');
+    ok('the rest alert is On or Off, never a sound', /^(On|Off)$/.test(await page.textContent('#lfRa em')) && await page.getAttribute('#lfRa', 'role') === 'switch');
     ok('nothing in the page claims the audio session or plays a media element, except the silent one behind the lock-screen rest; the rest tones are Web Audio, made inside a tap, with the music ducked natively', !/type = 'playback'|new Audio\(|\.play\(\)/.test((await page.content()).replace(/var lfLockAu[\s\S]*?function lfRestPushClear/, '').replace(/v\.currentTime = 0; v\.play\(\);/, '')));
     await c.close();
   }
@@ -1081,9 +1081,9 @@ const freeze = (at) => `(() => {
     ok('pressing a row opens its screen', await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count() === 322);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfSet'); await settle(page);
-    await page.click('#lfUnit [data-u="lb"]'); await settle(page);
-    ok('a press on that screen shows its new state at once', await page.getAttribute('#lfUnit [data-u="lb"]', 'aria-pressed') === 'true' && await page.getAttribute('#lfUnit [data-u="kg"]', 'aria-pressed') === 'false');
-    await page.click('#lfUnit [data-u="kg"]'); await settle(page);
+    await page.click('#lfUnit'); await settle(page);
+    ok('a press on that screen shows its new state at once', await page.textContent('#lfUnit em') === 'lb' && (await store(page)).unit === 'lb');
+    await page.click('#lfUnit'); await settle(page);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="home"]'); await settle(page);
     await page.click('#lfTgEdit'); await settle(page);
@@ -1496,8 +1496,8 @@ const freeze = (at) => `(() => {
     ok('it is off until asked for, and stops with the workout; nothing announces that the rest is up', /rl: false/.test(fsx) && /d\.rl = o\.rl === true/.test(fsx) && !/title: 'Rest is up'/.test(fsx) && !/lfRestPush\(\)/.test(fsx) && (fsx.match(/act = null; lfLockStop\(\)/g) || []).length === 3);
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo: [] }, '2026-11-02T07:00:00');
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    ok('Settings has a Rest on lock screen switch, off to begin with', await page.locator('#lfRl button[data-a="0"][aria-pressed="true"]').count() === 1);
-    await page.click('#lfRl button[data-a="1"]'); await settle(page);
+    ok('Settings has a Rest on lock screen switch, off to begin with', await page.getAttribute('#lfRl', 'aria-checked') === 'false');
+    await page.click('#lfRl'); await settle(page);
     ok('and turning it on is kept', (await store(page)).rl === true);
     await c.close();
   }
@@ -1566,9 +1566,7 @@ const freeze = (at) => `(() => {
     await c.addInitScript(`window.__lfNoIntro = 1; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: true, group: false, version: '9.9' }), setSnapshot: () => Promise.resolve({}), healthAuth: () => Promise.resolve({ ok: true }), healthReadAuth: () => Promise.resolve({ ok: true }), healthDay: () => Promise.resolve({ ok: true, steps: 15111, stepsAvg: 9800, energy: 568, energyAvg: 420, exercise: 0, exerciseAvg: 22, distance: 11.1, distanceAvg: 7.4, rhr: 56, rhrAvg: 58, hrv: 61, hrvAvg: 54, sleep: { total: 421, deep: 68, rem: 92, core: 240, awake: 31 } }), keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } }; if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 4, tour: true, setup: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [] }));`);
     const page = await c.newPage(); const pe = []; page.on('pageerror', (e) => pe.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(500);
-    await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfSet'); await settle(page);
-    ok('Apple Health has a Health insights button beside Save workouts', await page.locator('#lfHkIns').count() === 1);
-    await page.click('#lfHkIns'); await settle(page);
+    await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfHealthRow'); await settle(page);
     ok('not connected, it asks which watch you wear first', await page.locator('.lf-wcp .lf-wcb').count() === 3 && await page.locator('#lfHiAllow').count() === 0);
     await page.click('.lf-wcb[data-w="apple"]'); await settle(page);
     ok('the first time it asks once, in a sentence, before reading anything', await page.locator('#lfHiAllow').count() === 1 && !(await store(page)).hkr);

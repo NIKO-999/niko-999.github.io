@@ -44,11 +44,12 @@ const BASEREC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1
       cloud: () => p.evaluate(() => { const k = JSON.parse(localStorage.getItem('fake.cloud') || 'null'); return k && { dev: k.dev, meta: JSON.parse(k.meta), o: JSON.parse(k.json), raw: k }; }),
       sheet: () => p.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.is-up')].pop(); return s ? s.getAttribute('aria-label') + '|' + (s.querySelector('.icl-b') || { textContent: '' }).textContent : ''; }),
       tap: async (q) => { const n = await p.evaluate((q) => { const l = [...document.querySelectorAll(q)], e = l.filter((x) => x.offsetParent).pop(); if (e) e.click(); return !!e; }, q); await p.waitForTimeout(450); return n; },
-      settings: async () => { await h.tap('.lf-bar [data-v="you"]'); await h.tap('#lfSet'); return p.evaluate(() => { const c = [...document.querySelectorAll('#lfIcl')].filter((x) => x.offsetParent).pop(); return c ? { on: c.querySelector('[role=switch]').getAttribute('aria-checked'), say: [...c.querySelectorAll('.icl-s')].map((e) => e.textContent), btn: [...c.querySelectorAll('.icl-2 button')].map((e) => e.textContent) } : null; }); },
+      settings: async () => { await h.tap('.lf-bar [data-v="you"]'); await h.tap('#lfSet'); await h.tap('#lfBkT'); return p.evaluate(() => { const c = [...document.querySelectorAll('#lfIcl')].filter((x) => x.offsetParent).pop(); return c ? { on: c.querySelector('[role=switch]').getAttribute('aria-checked'), say: [...c.querySelectorAll('.icl-s')].map((e) => e.textContent), btn: [...c.querySelectorAll('.icl-2 button')].map((e) => e.textContent) } : null; }); },
       /* the real way in: a setting pressed in Settings, and the app put away */
       goal: (n) => h.tap(`#lfGoal button:nth-child(${n})`),
       hide: async () => { await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; }); await p.waitForTimeout(250); },
-      shut: async () => { await p.evaluate(() => { const x = [...document.querySelectorAll('.lf-sheet.is-up .lf-x')].pop(); if (x) x.click(); }); await p.waitForTimeout(450); },
+      /* Backup is a card over Settings, so both are put away, the top one first */
+      shut: async () => { for (let i = 0; i < 2; i++) { await p.evaluate(() => { const x = [...document.querySelectorAll('.lf-sheet.is-up .lf-x')].pop(); if (x) x.click(); }); await p.waitForTimeout(450); } },
       with: async (w, wait) => { await p.evaluate((w) => { const r = JSON.parse(localStorage.getItem('lift.v1')); r.wo.push(w); r.fresh = false; localStorage.setItem('lift.v1', JSON.stringify(r)); }, w); await p.reload(); await p.waitForTimeout(wait || 2400); },
       shot: async (n) => { if (SHOT) await p.screenshot({ path: `${SHOT}/${n}.png` }); } };
     return h;
@@ -96,7 +97,7 @@ const BASEREC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1
   /* IT ARRIVES LATE: iCloud had not answered when the app opened, and a workout was logged first */
   const late = await phone({ wo: [wo(50, '2026-10-29')] }, { ic: { dev: 'latephone1' } });
   await late.p.evaluate((q) => localStorage.setItem('fake.cloud', q), JSON.stringify(COPY)); await late.settings(); await late.goal(2); await late.hide(); const busy = await late.sheet(); await late.shut(); await late.p.waitForTimeout(1800);
-  ok('a copy that arrives late is not written over, and is offered once Settings is out of the way', /^Settings/.test(busy) && JSON.stringify((await late.cloud()).raw) === JSON.stringify(COPY) && /^Your workouts are in iCloud/.test(await late.sheet()), await late.sheet()); await late.c.close();
+  ok('a copy that arrives late is not written over, and is offered once Settings is out of the way', /^Backup/.test(busy) && JSON.stringify((await late.cloud()).raw) === JSON.stringify(COPY) && /^Your workouts are in iCloud/.test(await late.sheet()), await late.sheet()); await late.c.close();
 
   /* THE SAME PHONE WITH MOST OF IT GONE */
   const own = await phone({ wo: many(20) }, { ic: { dev: 'samephone1' } }); const full = (await own.cloud()).raw; await own.c.close();
@@ -120,7 +121,9 @@ const BASEREC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1
 
   /* the smallest phone */
   const sm = await phone({ wo: [wo(50, '2026-10-29')] }, { cloud: COPY, w: 320, wait: 2400 }); const fit0 = await sm.p.evaluate(() => { const s = document.querySelector('.lf-sheet.is-up'); return [s.scrollWidth - s.clientWidth, ...[...s.querySelectorAll('.lf-sh-ft button')].map((b) => b.getBoundingClientRect().height)]; });
-  await sm.tap('#iclNo'); await sm.settings(); const fit = await sm.p.evaluate(() => { const c = [...document.querySelectorAll('#lfIcl')].pop(), r = c.getBoundingClientRect(); return { over: [...c.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > r.right + 1).length, tall: [...c.querySelectorAll('.icl-2 button')].map((b) => b.getBoundingClientRect().height) }; });
+  await sm.tap('#iclNo'); await sm.settings(); const mid = await sm.p.evaluate(() => { const l = [...document.querySelectorAll('.lf-sheet.is-mid.is-up')], r = l[l.length - 1].getBoundingClientRect(); return { n: l.length, off: Math.abs(r.top - (innerHeight - r.bottom)), under: +getComputedStyle(l[0]).opacity, tiles: l[0].querySelectorAll('.st-t').length }; });
+  ok('Settings is a card of icons in the middle of the screen, and Backup opens over it with the icons out of the way', mid.n === 2 && mid.off <= 2 && mid.under < .05 && mid.tiles >= 8, mid);
+  const fit = await sm.p.evaluate(() => { const c = [...document.querySelectorAll('#lfIcl')].pop(), r = c.getBoundingClientRect(); return { over: [...c.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > r.right + 1).length, tall: [...c.querySelectorAll('.icl-2 button')].map((b) => b.getBoundingClientRect().height) }; });
   ok('it fits a 320 phone, and every button is 44 tall', fit0[0] <= 0 && fit0.slice(1).every((h) => h >= 44) && fit.over === 0 && fit.tall.length === 2 && fit.tall.every((h) => h >= 43.9), { fit0, fit }); await sm.c.close();
 
   ok('no page errors', errors.length === 0, errors.slice(0, 3));

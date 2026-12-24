@@ -42,6 +42,11 @@ Single-file apps that share a design system:
   iCloud, so the cycle, body weight, the day's log and anything from Apple Health
   are left out by name (`ICL_NO`). In a build only with the `icloud` box ticked,
   which needs iCloud ticked once for the App ID (`ios-wrapper/SETUP-CLOUD.md`).
+  Settings is a card of icons in the middle of the screen (`lfSetFill`, `.is-mid`),
+  on request: a press turns a thing on and its icon lights in the app colour, with
+  On or Off under it so it is never colour alone. Sex and Backup open a small card of
+  their own over it, one card on screen at a time. The how-to videos and the guide to
+  putting a program in were taken out of it on request.
   Describe your split (`aiPanel`, `/v1/ai/split`): Cloudflare's AI turns a
   sentence into FACTS (days, minutes, kit, what to go easy on) and `aiBuild`
   makes the split from the library, so nothing in it can be invented. The
