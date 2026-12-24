@@ -3010,6 +3010,51 @@ const freeze = (at) => `(() => {
     await two.c.close();
   }
 
+  /* BALI, the theme in Appearance: a look, chosen by picture, that closes the app and opens it on a warm word */
+  {
+    const wo = [0, 1, 3].map((i) => { const d = new Date(2026, 9, 26 + i, 9, 0); return { id: 'b' + i, d: '2026-10-' + (26 + i), s: d.getTime(), e: d.getTime() + 3600e3, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }] }] }; });
+    const { c, page } = await ctx({ unit: 'kg', goal: 5, wo }, '2026-10-30T18:00:00');
+    const look = () => page.evaluate(() => ({ on: lfBali.on, font: getComputedStyle(document.body).fontFamily, card: getComputedStyle(document.querySelector('#lfYou .lf-card')).backgroundColor, bg: getComputedStyle(document.body).backgroundColor, sheets: document.querySelectorAll('head style').length, hi: !!document.querySelector('#lbHi') }));
+    const pick = async (n) => { await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfTheme'); await settle(page); const nav = page.waitForEvent('load', { timeout: 8000 }); await page.click('[data-look="' + n + '"]'); await nav; await page.waitForTimeout(500); };
+    await page.click('.lf-bar [data-v="you"]'); await settle(page);
+    const l0 = await look();
+    ok('without Bali nothing of it is on the page: no sheet, no welcome, the app\'s own face', !l0.on && !l0.hi && !/Lexend/.test(l0.font), JSON.stringify(l0));
+    await page.click('#lfTheme'); await settle(page);
+    const tiles = await page.$$eval('.lb-t', (ts) => ts.map((x) => ({ n: x.textContent.trim(), on: x.getAttribute('aria-checked'), w: Math.round(x.offsetWidth), h: Math.round(x.offsetHeight), role: x.getAttribute('role') })));
+    ok('Appearance offers two looks side by side in one box size, Solva on', tiles.length === 2 && tiles[0].n === 'Solva' && tiles[0].on === 'true' && tiles[1].n === 'Bali' && tiles[1].on === 'false' && tiles[0].w === tiles[1].w && tiles[0].h === tiles[1].h && tiles.every((x) => x.role === 'radio'), JSON.stringify(tiles));
+    await page.keyboard.press('Escape'); await settle(page);
+    await pick('bali');
+    const h1 = await page.evaluate(() => { const d = document.querySelector('#lbHi'), b = d && d.querySelector('button'); return d ? { t: d.querySelector('h2').textContent, p: d.querySelector('p').textContent.length, all: d.offsetWidth === innerWidth && d.offsetHeight === innerHeight, bh: b.offsetHeight } : null; });
+    ok('choosing Bali restarts the app onto a welcome that fills the screen', !!h1 && h1.all && h1.p > 20 && h1.bh >= 44, JSON.stringify(h1));
+    await page.click('#lbHi button'); await page.waitForTimeout(600);
+    const l1 = await look();
+    ok('Begin takes the welcome away and the app is in Bali', l1.on && !l1.hi && /Lexend/.test(l1.font) && l1.sheets === l0.sheets + 1, JSON.stringify(l1));
+    ok('the Appearance row says Bali and the badges are left alone', await page.evaluate(() => /Bali/.test(document.querySelector('#lfTheme').textContent) && !/lf-coin/.test(document.querySelector('#lbCss').textContent)));
+    ok('no workout was lost to the restart', await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo.length) === 3);
+    await page.reload(); await page.waitForTimeout(600);
+    const l2 = await look();
+    ok('an ordinary open stays in Bali with no welcome', l2.on && !l2.hi, JSON.stringify(l2));
+    await page.click('.lf-bar [data-v="home"]'); await settle(page);
+    const fl = await page.evaluate(() => { const ps = document.querySelectorAll('.lf-pgr-ring svg'); return { svgs: ps.length, petals: ps[0].querySelectorAll('path').length, n: [...document.querySelectorAll('#lfHome .lf-vr')].map((r) => +r.style.getPropertyValue('--n')) }; });
+    ok('the week is a flower: a petal for each workout in the goal and a heart in each one done', fl.svgs === 1 && fl.petals === 5 + 3, JSON.stringify(fl));
+    ok('a target has as many leaves as it has sets', fl.n.length > 5 && fl.n.every((x) => x > 0), JSON.stringify(fl.n));
+    const lum = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+    ok('the light page is paper', lum(l2.bg) > .85, l2.bg);
+    await page.evaluate(() => localStorage.setItem('lift.mode.v1', 'dark')); await page.reload(); await page.waitForTimeout(600); await page.click('.lf-bar [data-v="home"]'); await settle(page);
+    const dk = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(document.querySelector('#lfHome .lf-card')).backgroundColor }));
+    const grey = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map(Number); return Math.max(...v) - Math.min(...v) <= 3; };
+    ok('the dark one is black with charcoal cards, no green behind anything', lum(dk.bg) < .001 && grey(dk.card) && lum(dk.card) < .02 && !/, 0(\.\d+)?\)$/.test(dk.card.replace('rgb(', '')), JSON.stringify(dk));
+    await pick('own');
+    const l3 = await look();
+    ok('going back to Solva restarts too, with no welcome and nothing of Bali left', !l3.on && !l3.hi && !/Lexend/.test(l3.font) && l3.sheets === l0.sheets, JSON.stringify(l3));
+    await pick('bali');
+    const h2 = await page.evaluate(() => { const d = document.querySelector('#lbHi h2'); return d && d.textContent; });
+    ok('coming back is welcomed again, in other words', !!h2 && h2 !== h1.t, String(h2));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+    ok('Escape begins as well', await page.locator('#lbHi').count() === 0);
+    await c.close();
+  }
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
