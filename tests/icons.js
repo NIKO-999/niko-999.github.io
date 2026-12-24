@@ -17,7 +17,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${n
       new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); }).observe(document, { childList: true, subtree: true });
       if (app) { const yes = () => Promise.resolve({ ok: true }); window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { LiftWidgets: new Proxy({ caps: () => Promise.resolve({ health: true }), addListener: () => ({}) }, { get: (t, k) => k === 'then' ? undefined : t[k] || yes }) } }; }
       if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.mode.v1', 'dark'); localStorage.setItem('lift.v1', r); }
-    }, [JSON.stringify(rec), !!o.app]);
+    }, [JSON.stringify(o.rec || rec), !!o.app]);
     await c.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     const p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', (e) => errors.push(String(e)));
     await p.goto(`${BASE}/lift/`); await p.waitForTimeout(1200);
@@ -27,10 +27,16 @@ const ok = (n, c, x) => { if (c) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${n
   };
 
   const a = await open({ app: 1 });
-  await a.nav('lib'); const qa = await a.grid('#lfLib');
-  ok('Quick actions is eleven icons with a word each, on one screen with nothing to scroll', qa.n === 11 && qa.ic && !qa.small && !qa.out && qa.named && await a.p.evaluate(() => document.scrollingElement.scrollHeight <= innerHeight) && await a.p.locator('.lf-qr').count() === 0, qa);
+  await a.nav('lib');
+  const quick = (p) => p.evaluate(() => { const l = [...document.querySelectorAll('.lf-q2b')], r = l.map((e) => e.getBoundingClientRect()), sp = document.querySelector('#lfSplitOpen'); return { t: l.map((e) => e.textContent), ic: l.every((e) => e.querySelector('svg path, svg circle')), named: l.every((e) => e.getAttribute('aria-label')), h: new Set(r.map((q) => Math.round(q.height))).size, small: r.filter((q) => q.height < 44).length, cut: l.filter((e) => e.scrollWidth > e.clientWidth || e.querySelector('b').scrollWidth > e.querySelector('b').clientWidth).length, out: r.filter((q) => q.right > innerWidth).length, hole: Math.round(r[r.length - 1].right) !== Math.round(document.querySelector('.lf-q2').getBoundingClientRect().right), sp: sp && [sp.querySelector('b').textContent, [...sp.querySelectorAll('.lf-qwk > span')].map((e) => e.className ? 1 : 0).join('')], over: document.scrollingElement.scrollHeight - innerHeight }; });
+  const qa = await quick(a.p), days = '1111110';
+  ok('Quick actions is your split with its week, then ten equal buttons in two columns, on one screen with nothing to scroll', qa.t.join() === 'Create,Manage,Day workout,Plans,Log a class,Library,Progress,History,Last week,Last month' && qa.ic && qa.named && qa.h === 1 && !qa.small && !qa.cut && !qa.out && !qa.hole && qa.over <= 0 && !!qa.sp && qa.sp[1] === days, { qa, days });
+  await a.tap('#lfSplitOpen'); ok('the split card opens your split', await a.top() === 'Your split', await a.top()); await a.tap('.lf-sheet.is-up .lf-x');
   await a.tap('#lfPlansOpen'); ok('and each still opens what its row did', await a.top() === 'Training plans', await a.top()); await a.tap('.lf-sheet.is-up .lf-x');
 
+  const nu = await open({ rec: { ...rec, fresh: true, wo: [], prog: 'ul', cy: undefined } }); await nu.nav('lib'); const nq = await quick(nu.p);
+  ok('with no split yet there is no split card and nothing to manage, and the odd one out is a full row, never a hole', !nq.sp && nq.t[0] === 'Create' && !nq.t.includes('Manage') && nq.t.length % 2 === 1 && await nu.p.locator('.lf-q2b.is-wide').count() === 1 && !nq.hole && !nq.cut, nq); await nu.c.close();
+  const sm = await open({ w: 320, h: 568 }); await sm.nav('lib'); const sq = await quick(sm.p); ok('on the smallest iPhone no name is cut and nothing runs off the side', !sq.cut && !sq.out && sq.h === 1, sq); await sm.c.close();
   await a.nav('you'); const you = await a.grid('#lfMenu');
   ok('You is icons in a set order, what you train by first and Settings last', you.t.join() === 'Targets,Cycle,Appearance,Badges,Medals,Health,Solva Food,Settings' && you.ic && !you.small, you);
   ok('and each still says how it stands', /^\d+ of \d+$/.test(await a.p.textContent('#lfBadges em')) && await a.p.textContent('#lfHealthRow em') === 'Connect' && /^Badges, \d+ of/.test(await a.p.getAttribute('#lfBadges', 'aria-label')));
@@ -66,7 +72,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${n
   ok('and a tap still opens it', await a.p.evaluate((i) => !document.querySelectorAll('#lfExList .lf-ex')[i].classList.contains('is-fold'), 2)); await a.c.close();
 
   const s = await open({ app: 1, w: 320, h: 568 }); const at320 = [];
-  await s.nav('lib'); at320.push(await s.grid('#lfLib')); await s.nav('you'); at320.push(await s.grid('#lfMenu')); await s.nav('home'); await s.tap('#lfCdq'); at320.push(await s.grid('#lfAcK')); await s.tap('.lf-sheet.is-up .lf-x'); await s.tap('#lfGo'); await s.tap('.lf-ex .lf-more', true); at320.push(await s.grid('#lfExMenu'));
+  await s.nav('you'); at320.push(await s.grid('#lfMenu')); await s.nav('home'); await s.tap('#lfCdq'); at320.push(await s.grid('#lfAcK')); await s.tap('.lf-sheet.is-up .lf-x'); await s.tap('#lfGo'); await s.tap('.lf-ex .lf-more', true); at320.push(await s.grid('#lfExMenu'));
   ok('on the smallest iPhone every icon is on the screen and 44 high', at320.every((g) => g.n && !g.small && !g.out), at320.map((g) => [g.n, g.small, g.out])); await s.c.close();
   ok('no page errors', !errors.length, errors.slice(0, 3));
   await b.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

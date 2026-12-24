@@ -2166,8 +2166,19 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .st-t small { min-height: 13px; margin-top: 2px; font-size: 11px; font-weight: 600; line-height: 13px; color: var(--cy-i); }
 .lf-cy-fl [aria-pressed="true"] i, .lf-cy-sx [aria-pressed="true"].is-hi i { background: var(--cy) !important; color: var(--on-cy) !important; }
 .lf-cy-sx [aria-pressed="true"]:not(.is-hi) i { background: color-mix(in srgb, var(--cy) 24%, transparent) !important; color: var(--cy-i) !important; }
-/* Quick actions, straight on the page */
-.lf-qg.st-g { padding: 2px 0 4px; background: none; border-radius: 0; overflow: visible; } .lf-qg .st-t i { background: var(--card); }
+/* Quick actions: your split with its week, then two columns of one button */
+.lf-qa { display: grid; gap: 10px; } .lf-tgc + .lf-qa { margin-top: -12px; }
+.lf-qsp, .lf-q2b { background: var(--card); box-shadow: var(--card-shadow); border: 0; color: var(--ink); font: inherit; text-align: left; }
+.lf-qsp { display: block; width: 100%; padding: 16px 18px; border-radius: 24px; } .lf-qsp small { display: block; font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--dim); }
+.lf-qsp > b { display: block; margin: 4px 0 14px; font-size: 24px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.lf-qwk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 11px; font-weight: 600; line-height: 1.2; color: var(--dim); }
+.lf-qwk i { display: block; height: 6px; margin-bottom: 7px; border-radius: 9px; background: var(--mark-off); } .lf-qwk .is-on { color: var(--ink); } .lf-qwk .is-on i { background: var(--log); }
+.lf-q2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lf-q2b { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 60px; padding: 0 16px; border-radius: 20px; } .lf-q2b.is-wide { grid-column: 1 / -1; }
+.lf-q2b .lf-ic { width: 24px; height: 24px; flex: none; color: var(--log); } .lf-q2b b { min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.2; }
+.lf-qsp:active, .lf-q2b:active { transform: scale(.98); } .lf-qsp:focus-visible, .lf-q2b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 359px) { .lf-q2b { gap: 9px; padding: 0 12px; } .lf-q2b b { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .lf-qsp:active, .lf-q2b:active { transform: none; } }
 /* You: the rows as icons. It keeps the row's own parts, so what redraws a row still can */
 .lf-menu.is-ic { display: grid; padding: 16px 8px 12px; } .lf-menu.is-ic .lf-rowl { position: relative; flex-direction: column; gap: 0; min-height: 0; padding: 2px 0; border: 0; text-align: center; border-radius: 18px; }
 .lf-menu.is-ic .st-i { display: grid; place-items: center; background: var(--card2); color: var(--ink); } .st-i .lf-ic { width: 26px; height: 26px; }
@@ -3445,9 +3456,6 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-sp { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .lf-sp button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--dim); font: inherit; font-size: 13px; font-weight: 600; }
 .lf-sp button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
-/* QUICK ACTIONS ARE THREE HEADED LISTS, not a wall of tiles: Split, Train and Look back, each a card of rows with one quiet icon colour, a hairline between rows that starts under the label, and a chevron. A row can say what is behind it (your split's name) on the right. */
-.lf-qh { font-size: 11px; font-weight: 700; line-height: 1.2; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin: 18px 4px 7px; }
-.lf-qh:first-of-type { margin-top: 14px; }
 .lf-pvc .lf-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .lf-pvc .lf-hd .lf-ic { width: 16px; height: 16px; color: var(--dim); flex: none; }
 .lf-pvc-s { margin: 10px 0 0; font-size: 13px; font-weight: 400; line-height: 1.3; color: var(--dim); text-align: left; }
@@ -11467,22 +11475,26 @@ function lfRenderLib() {
   if (lwk) QA.push(['lfLastWeek', 'Last week', '#ffb38a', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8 14h2M12 14h2M8 17h2"/>', function () { var mm = lfLastWeekOf(); if (mm) lfWeekSheet(mm); }]);
   if (lfMonthHas(lmo)) QA.push(['lfLastMonth', 'Last month', '#b8e986', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01"/>', function () { var mm = lfLastMonth(); if (lfMonthHas(mm)) lfMonthSheet(mm); }]);
   QA.push(prevQ);
-  var QG = [['Split', ['lfSplitOpen', 'lfNewSplit', 'lfProgMg']], ['Train', ['lfPasteOpen', 'lfActOpen', 'lfPlansOpen', 'lfLibOpen']], ['Look back', ['lfTrendOpen', 'lfLastWeek', 'lfLastMonth', 'lfPrevOpen']]];
-  /* ICONS, NOT ELEVEN ROWS, on request: the whole screen without a scroll, four across. Apple Health is not one of them, because it is on You already and a fifth would start a row of its own */
+  /* YOUR SPLIT, THEN TWO COLUMNS OF THE SAME BUTTON, on request and chosen off pictures after a grid of icons under three headings was not liked. Apple Health is not one of them: it is on You already. */
+  var QO = ['lfNewSplit', 'lfProgMg', 'lfPasteOpen', 'lfPlansOpen', 'lfActOpen', 'lfLibOpen', 'lfTrendOpen', 'lfPrevOpen', 'lfLastWeek', 'lfLastMonth'];
   var QS = { lfNewSplit: 'Create', lfProgMg: 'Manage', lfPasteOpen: 'Day workout', lfPlansOpen: 'Plans', lfLibOpen: 'Library', lfPrevOpen: 'History' };
-  var qg = el('<div class="lf-qa"></div>');
-  QG.forEach(function (g) {
-    var rows = g[1].map(function (id) { return QA.filter(function (q) { return q[0] === id; })[0]; }).filter(Boolean);
-    if (!rows.length) return;
-    qg.appendChild(el('<div class="lf-qh"></div>')).textContent = g[0];
-    var card = el('<div class="st-g is-4 lf-qg"></div>');
-    rows.forEach(function (q) {
-      var b = el('<button type="button" class="st-t" id="' + q[0] + '"><i aria-hidden="true"><svg class="lf-ic" viewBox="0 0 24 24">' + q[3] + '</svg></i><b></b></button>');
-      $('b', b).textContent = QS[q[0]] || q[1]; b.setAttribute('aria-label', q[1] + (q[5] ? ', ' + q[5] : ''));
-      b.addEventListener('click', q[4]); card.appendChild(b);
-    });
-    qg.appendChild(card);
+  var qBy = function (id) { return QA.filter(function (q) { return q[0] === id; })[0]; };
+  var qg = el('<div class="lf-qa"></div>'), qs = qBy('lfSplitOpen');
+  if (qs) {
+    var qd = lfProg().days, sb = el('<button type="button" class="lf-qsp" id="lfSplitOpen"><small>Your split</small><b></b><span class="lf-qwk" aria-hidden="true"></span></button>'), qn = 0;
+    $('b', sb).textContent = qs[5];
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (w, i) { var on = qd.some(function (x) { return x.dow === w && !x.choice; }), dv = el('<span><i></i></span>'); if (on) { dv.className = 'is-on'; qn++; } dv.appendChild(document.createTextNode('MTWTFSS'[i])); $('.lf-qwk', sb).appendChild(dv); });
+    sb.setAttribute('aria-label', 'Your split, ' + qs[5] + ', ' + qn + (qn === 1 ? ' day' : ' days') + ' a week'); sb.addEventListener('click', qs[4]); qg.appendChild(sb);
+  }
+  var q2 = el('<div class="lf-q2"></div>');
+  QO.map(qBy).filter(Boolean).forEach(function (q) {
+    var b = el('<button type="button" class="lf-q2b" id="' + q[0] + '"><svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true">' + q[3] + '</svg><b></b></button>');
+    $('b', b).textContent = QS[q[0]] || q[1]; b.setAttribute('aria-label', q[1]);
+    b.addEventListener('click', q[4]); q2.appendChild(b);
   });
+  /* an odd one out is a full row, never a hole: Create when there is no split yet to manage, else the last */
+  if (q2.children.length % 2) (newU ? q2.firstChild : q2.lastChild).classList.add('is-wide');
+  qg.appendChild(q2);
   root.appendChild(qg);
   /* YOUR SPLIT IS A BLOCK, wide, with the running program's name on it: the picker and the seven days are one press away in a sheet instead of taking the first screen. The suite's in-place mode keeps them on the page. */
   if (!newU) {

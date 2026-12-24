@@ -47,13 +47,16 @@ Single-file apps that share a design system:
   On or Off under it so it is never colour alone. Sex and Backup open a small card of
   their own over it, one card on screen at a time. The how-to videos and the guide to
   putting a program in were taken out of it on request.
-  Quick actions, You, the exercise menu, Log cardio, Log a class and the cycle log are
+  You, the exercise menu, Log cardio, Log a class and the cycle log are
   icons too (`LF_II`, `.st-g`, `lfIiPick`, `lfMenuIcons`), on request, chosen off
   before-and-after pictures: a drawing, a short word, and lit while it is picked. The
   words are short, so the full name is the `aria-label`. Numbers stay numbers: Home
   and the sets are not icons. Move up and Move down were taken off the exercise menu,
   so an exercise is HELD AND DRAGGED (`lfDragOn`), Alt and the arrows on a keyboard.
   How long is one row: 20, 30, 45, 60 and Other.
+  Quick actions is your split with its seven days on a card, then two columns of one
+  button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
+  of icons under headings was not liked. An odd one out is a full row, never a hole.
   Describe your split (`aiPanel`, `/v1/ai/split`): Cloudflare's AI turns a
   sentence into FACTS (days, minutes, kit, what to go easy on) and `aiBuild`
   makes the split from the library, so nothing in it can be invented. The

@@ -1614,7 +1614,7 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="lib"]'); await settle(page);
     const ord = await page.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return [y('#lfTgCard'), y('#lfNewSplit'), y('#lfProgMg'), y('#lfSplit')]; });
     ok('Exercises runs: the targets card, Create split, Manage and share splits, then your split', ord[0] < ord[1] && ord[1] <= ord[2] && ord[2] < ord[3], JSON.stringify(ord));
-    ok('Create split is a Quick-actions tile with its icon', await page.evaluate(() => { const b = document.querySelector('#lfNewSplit'); return /Create split/.test(b.textContent) && !!b.querySelector('svg'); }));
+    ok('Create split is a Quick-actions tile with its icon', await page.evaluate(() => { const b = document.querySelector('#lfNewSplit'); return b.getAttribute('aria-label') === 'Create split' && !!b.querySelector('svg'); }));
     ok('the slim row says the weekly total, and its label names the muscles and Edit targets', /sets a week/.test(await page.textContent('#lfTgCard')) && /muscles/.test(await page.getAttribute('#lfTgCard', 'aria-label')) && /Edit targets/.test(await page.getAttribute('#lfTgCard', 'aria-label')));
     await page.click('#lfTgCard'); await settle(page);
     const rowsN = await page.locator('#lfZn .lf-zr').count();
