@@ -224,7 +224,9 @@ Single-file apps that share a design system:
   character for character, cream paper by day and black with green hills by
   night, Lexend from the app's own folder. It owns every colour while it is on,
   hides the colour bar, and a tracked day on the calendar is a leaf. Another
-  icon's press takes it off whole. One way only: the bar of hues still moves the colour by itself and
+  icon's press takes it off whole. Its widgets wear it too, on request (Solva's
+  do not): the snapshot carries `tint` and the look's night macro colours only
+  while it is on, and `tint` is optional in `FuelSnap.Day`. One way only: the bar of hues still moves the colour by itself and
   never the icon, because iOS puts up a note on every icon change. Its Solvas
   sun sits off to the side, because a pale flame tip on a pale sun is one shape.
   Its widgets (Calories, Macros, Water) are `fuel2-ios/native/FuelWidgets`,

@@ -818,6 +818,11 @@ for (const app of APPS) {
     const t1 = cut(lf, 'function terraces(w,h,o={})', '/* a palm frond'), f1 = cut(lf, 'function frond(L,n,on,c,off,sw=1)', '/* a frangipani'), n1 = cut(lf, 'var NIGHT = {', 'var night = ');
     ok('fuel2: the Solvas art is Lift\'s own terraces, frond and night map, not a copy that has drifted', t1.length > 400 && f1.length > 300 && n1.length > 400 && fu.indexOf(t1) > 0 && fu.indexOf(f1) > 0 && fu.indexOf(n1) > 0, [t1.length, f1.length, n1.length, fu.indexOf(t1), fu.indexOf(f1), fu.indexOf(n1)]);
   }
+  /* the widget's ring colour is an OPTIONAL field, so a snapshot written before it still decodes, and both Home Screen rings and the Macros heading read it */
+  {
+    const sn = read('fuel2-ios/native/FuelWidgets/Snapshot.swift'), fw = read('fuel2-ios/native/FuelWidgets/FuelWidgets.swift');
+    ok('fuel2: the widgets take the look\'s colour from the snapshot, as an optional field, and fall back to the cream', /var tint: String\?/.test(sn) && /var ink: Color \{ Color\(hex: tint\) \}/.test(sn) && (fw.match(/d\?\.ink \?\? \.fuelLog/g) || []).length === 3 && /o\.tint = '#7ba649'/.test(read('fuel2/index.html')), (fw.match(/d\?\.ink \?\? \.fuelLog/g) || []).length);
+  }
   /* the font's licence travels with the font, and the marketing page stays on the website */
   const bw = read('fuel2-ios/build-www.sh');
   ok('fuel2: the app ships Inter with its licence, and without the marketing page', fs.existsSync(path.join(ROOT, 'arc/fonts/OFL.txt')) && /SIL OPEN FONT LICENSE Version 1\.1/.test(read('arc/fonts/OFL.txt')) && /The Inter Project Authors/.test(read('arc/fonts/OFL.txt')) && /cp \.\.\/arc\/fonts\/\* www\/arc\/fonts\//.test(bw) && /test -f www\/arc\/fonts\/OFL\.txt/.test(bw) && /rm -rf www\/fuel2\/about/.test(bw));

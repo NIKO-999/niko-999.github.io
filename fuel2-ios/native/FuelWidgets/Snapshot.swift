@@ -22,6 +22,10 @@ struct FuelSnap: Codable {
         var goal: String?
         var mac: [Mac]
         var wa: Water
+        /// The ring's colour, sent only while the app wears a look of its own (Solvas).
+        /// Absent in every other snapshot, and in any written before this, which reads as the cream.
+        var tint: String?
+        var ink: Color { Color(hex: tint) }
     }
 
     static var groupId: String {

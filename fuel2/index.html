@@ -8616,17 +8616,24 @@ function fuLeftS(tg, t) {
 function fuWidgetDay(k, t) {
   var tg = fuTarget(k), wml = fuWaterOf(k), wg = S.wa.goal;
   var left = fuLeftS(tg, t);
-  return {
+  /* THE WIDGETS WEAR THE SOLVAS LOOK WITH THE APP, on request (Solva's own do not). A widget
+     is always on black, so it is the look's NIGHT colours whichever face the app is on: its
+     green for the ring, which is sent only while the look is on so every other snapshot is
+     what it was, and its clay, leaf and ochre for the three macros */
+  var sv = window.fuSolvasOn();
+  var o = {
     big: tg && left >= 0 ? fuE(left) : fuE(t.k),
     lab: tg && left >= 0 ? fuEU() + ' left' : fuEU() + ' eaten',
     frac: tg ? Math.min(1, t.k / Math.max(1, tg.k)) : 0,
     eaten: fuE(t.k), goal: tg ? fuE(tg.k) : '',
-    mac: [['Protein', 'p', '#e0527a'], ['Carbs', 'c', '#35b9a6'], ['Fat', 'f', '#e8b04b']].map(function (m) {
+    mac: [['Protein', 'p', sv ? '#e08a5f' : '#e0527a'], ['Carbs', 'c', sv ? '#8fbf5c' : '#35b9a6'], ['Fat', 'f', sv ? '#e0b95a' : '#e8b04b']].map(function (m) {
       var v = Math.round(t[m[1]]), aim = tg ? Math.round(tg[m[1]]) : 0;
       return { n: m[0], v: v, t: aim, c: m[2] };
     }),
     wa: { v: fuW(wml), g: fuW(wg), frac: wg > 0 ? Math.min(1, wml / wg) : 0 }
   };
+  if (sv) o.tint = '#7ba649';
+  return o;
 }
 function fuWidgetSnap() {
   var k = tk(), nk = ymd(addDays(today(), 1));
