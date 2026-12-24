@@ -4125,6 +4125,17 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a food said plainly is the cooked one, and raw when you say raw', match.raw === 'Chicken breast, grilled @ 180 g' && match.rawSaid === 'Chicken breast, raw @ 180 g', match);
     ok('your own foods come before the built-in list, a bare 150 on a weighed food is grams, slices are the food\'s own slice, and nothing said is what you had last or its first serving', match.mine === 'Chicken thigh fillets @ 150 g' && match.bare === 'White rice, cooked @ 150 g' && match.slice === 'Wholemeal toast @ 114 g' && /^Banana @ /.test(match.plain), match);
     ok('fish and chips is one food when you have one called that; chicken and rice is two; a food you have never had is not guessed at', match.fc === 'Fish and chips @ 1 serving' && /^Chicken.* \| White rice, cooked/.test(match.two) && match.none === 'NONE @ -', match);
+    /* WHAT WAS REPORTED: said, shown, the mic pressed, and "no match". The
+       words said to the app are not the food's, a food has more than one
+       name, and an empty last answer from the phone is not an answer */
+    const loose = await page.evaluate(() => { const nm = (t) => fuSayItems(t).map((it) => (it.fd ? it.fd.n : 'NONE') + ' @ ' + (it.fd ? fuAmt({ fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q }) : '-')).join(' | '), pr = (t) => fuSayParse(t).map((x) => x.w + ':' + (x.g != null ? x.g + 'g' : x.n != null ? x.n + (x.u || '') : '-')).join('|');
+      return { said: ['Chicken 200 grams log that', 'chicken 200 g in', 'Add chicken 200 g to lunch please', 'Chicken 200 grammes', 'can you log chicken 200 grams for me', 'tuna in springwater'].map(pr), yog: nm('greek yogurt 200 g'), shake: nm('a protein shake'), own: nm('toast'), spoon: nm('peanut butter one tablespoon'), bacon: nm('bacon 3 rashers'), orange: nm('an orange'), oj: nm('orange juice 250 ml'), none: nm('pizza') }; });
+    ok('what is said to the app is not part of the food: "log that", "in", "to lunch" and "can you" all leave chicken, 200 g', JSON.stringify(loose.said) === JSON.stringify(['chicken:200g', 'chicken:200g', 'chicken:200g', 'chicken:200g', 'chicken:200g', 'tuna springwater:-']), loose.said);
+    ok('a food is found by its other name when its own finds nothing (yogurt, a protein shake), and a food of yours called that still comes first', /^Greek yoghurt, natural @ 200 g$/.test(loose.yog) && /^Whey protein powder @ /.test(loose.shake) && /^Wholemeal toast @ /.test(loose.own) && loose.none === 'NONE @ -', loose);
+    ok('a tablespoon is the food\'s tbsp, three rashers are three of its rashers, and an orange is the fruit before the juice', loose.spoon === 'Peanut butter @ 20 g' && loose.bacon === 'Bacon, grilled @ 75 g' && /^Orange @ /.test(loose.orange) && /^Orange juice @ 250/.test(loose.oj), loose);
+    const join = await page.evaluate(() => { const run = (a) => { const st = { kept: '', last: '' }; let o = ''; a.forEach((t) => { o = fuSayJoin(st, t); }); return o; };
+      return [run(['Chicken', 'Chicken 200 g', '']), run(['Chicken 200 g and', 'chicken 200 g and rice 150 g']), run(['Chicken 200 grams', 'And', 'And rice', 'And rice 150']), run(['Two eggs', '2 eggs']), run(['', ''])]; });
+    ok('the words so far: an empty answer changes nothing, a longer one replaces, and a reader that starts again after a pause is added on, not swapped in', JSON.stringify(join) === JSON.stringify(['Chicken 200 g', 'chicken 200 g and rice 150 g', 'Chicken 200 grams And rice 150', '2 eggs', '']), join);
     /* the page */
     const off0 = offReq.length, wk0 = workerReq.length;
     await page.click('.fu-meal[data-meal="l"] .fu-add'); await settle(page);
@@ -4178,10 +4189,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.waitForTimeout(2000);
     const paused = await page.evaluate(() => ({ stops: window.__stops, sheet: [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join(), rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.querySelector('b').textContent + ':' + (r.querySelector('small') ? r.querySelector('small').textContent : '')), go: document.getElementById('fuSayGo') ? document.getElementById('fuSayGo').textContent : '' }));
     ok('a couple of seconds with no new word ends it without a press', early === 0 && paused.stops === 1 && paused.sheet === 'fuSay', { early, paused });
-    ok('a thing said that is none of your foods is a row that says so and searches, and only the rest is offered to log', paused.rows.length === 2 && paused.rows[0] === 'is-none:Dragonfruit sorbet:Not one of your foods. Tap to search' && /^:Banana:/.test(paused.rows[1]) && /^Log 1 food/.test(paused.go), paused);
+    ok('a thing said that is none of your foods is a row that says so and searches, and only the rest is offered to log', paused.rows.length === 2 && paused.rows[0] === 'is-none:Dragonfruit sorbet:No match on your phone. Tap to search' && /^:Banana:/.test(paused.rows[1]) && /^Log 1 food/.test(paused.go), paused);
     if (paused.sheet !== 'fuSay') { await page.evaluate(() => { fuCloseAll(); fuSaySheet('l', tk(), window.__said, {}); }); await settle(page); }
-    await page.click('#fuSayList .fu-frw.is-none .fu-sayfind'); await settle(page);
-    ok('its search is the add page with the words in the box', await page.evaluate(() => document.querySelector('.fu-sheet').id === 'fuAdd' && document.getElementById('fuQ').value === 'dragonfruit sorbet'));
+    const offN = offReq.length;
+    await page.click('#fuSayList .fu-frw.is-none .fu-sayfind'); await settle(page); await page.waitForTimeout(400);
+    const srch = await page.evaluate(() => ({ sheet: document.querySelector('.fu-sheet').id, q: document.getElementById('fuQ').value, res: document.getElementById('fuRes').textContent.length }));
+    ok('its search is the add page with the words in the box, already searching: the press that asked is not asked for twice', srch.sheet === 'fuAdd' && srch.q === 'dragonfruit sorbet' && offReq.length > offN && offReq.slice(offN).every((u) => /dragonfruit/.test(u)), { srch, off: offReq.slice(offN) });
     await page.click('#fuAdd .fu-hbk'); await settle(page);
     /* Try again is the page already listening */
     await page.evaluate(() => { window.__hears = []; });
@@ -4202,6 +4215,28 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       said.push(await page.evaluate(() => document.querySelector('#fuToast span').textContent + '|' + document.getElementById('fuMic').getAttribute('aria-pressed') + '|' + [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join() + '|' + !!document.getElementById('fuHear') + '|' + document.getElementById('fuQ').readOnly));
     }
     ok('a microphone refused, a phone that cannot listen on its own, and nothing heard each say what to do, with the page as it was', /^Allow the microphone and Speech Recognition for Solva Food in Settings\|false\|fuAdd\|false\|false$/.test(said[0]) && /^This iPhone cannot listen on its own yet\..*\|false\|fuAdd\|false\|false$/.test(said[1]) && /^Did not catch that\..*\|false\|fuAdd\|false\|false$/.test(said[2]), said);
+    /* THE WORDS IN THE BOX ARE THE WORDS USED. The phone's last answer after
+       the mic is stopped can be empty, or never come */
+    const hearFlow = async (emit, stop) => {
+      await page.evaluate((stop) => { window.__mode = 'text'; window.__said = stop.said; window.__stops = 0; document.querySelector('#fuToast').classList.remove('is-up'); fuCloseAll();
+        window.Capacitor.Plugins.FuelWidgets.hearStop = async () => { window.__stops++; if (stop.hang) return; const r = window.__res; window.__res = null; if (r) r({ text: window.__said }); }; }, stop);
+      await settle(page); await page.click('.fu-meal[data-meal="l"] .fu-add'); await settle(page);
+      await page.click('#fuMic'); await page.waitForTimeout(250);
+      for (const t of emit) await page.evaluate((t) => { window.__ls.forEach((h) => h.f({ text: t })); }, t);
+      const box = await page.evaluate(() => document.getElementById('fuQ').value);
+      await page.click('#fuMic'); await page.waitForTimeout(120);
+      const atOnce = await page.evaluate(() => ({ note: document.getElementById('fuHear') ? document.getElementById('fuHear').textContent : '', sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join() }));
+      await page.waitForTimeout(stop.hang ? 1300 : 600);
+      return Object.assign({ box, atOnce }, await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), said: document.getElementById('fuSaid') ? document.getElementById('fuSaid').textContent : '', rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.querySelector('b').textContent + ':' + (r.querySelector('.fu-pfc em') ? r.querySelector('.fu-pfc em').textContent : '')), toast: document.querySelector('#fuToast').classList.contains('is-up') ? document.querySelector('#fuToast span').textContent : '' })));
+    };
+    const empty = await hearFlow(['Chicken', 'Chicken 200 g log that'], { said: '' });
+    ok('words shown and then an empty last answer from the phone are still the words: the list, not "did not catch that"', empty.box === 'Chicken 200 g log that' && empty.sheet === 'fuSay' && empty.said === 'You said \u201cChicken 200 g log that\u201d' && empty.rows.length === 1 && /^:Chicken [^:]+:(Coles \u00b7 )?200 g$/.test(empty.rows[0]) && !empty.toast, empty);
+    const hang = await hearFlow(['Two eggs'], { said: '', hang: true });
+    await page.evaluate(() => { if (window.__res) window.__res({ text: 'a banana' }); }); await page.waitForTimeout(300);
+    const late = await page.evaluate(() => [...document.querySelectorAll('#fuSayList .fu-frw b')].map((x) => x.textContent).join());
+    ok('the mic pressed says Got it at once, and a phone that never answers is not waited on: the words in the box become the list, and a late answer changes nothing', /^Got it/.test(hang.atOnce.note) && hang.atOnce.sheet === 'fuAdd' && hang.sheet === 'fuSay' && hang.rows.length === 1 && /^:Egg:/.test(hang.rows[0]) && late === 'Egg', { hang, late });
+    const restart = await hearFlow(['Chicken 200 grams', 'And', 'And rice', 'And rice 150'], { said: 'And rice 150' });
+    ok('a reader that starts again after a pause loses nothing said before it', restart.box === 'Chicken 200 grams And rice 150' && restart.sheet === 'fuSay' && restart.rows.length === 2 && /^:Chicken [^:]+:(Coles \u00b7 )?200 g$/.test(restart.rows[0]) && /^:White rice, cooked:150 g$/.test(restart.rows[1]), restart);
     /* a recipe's ingredient is found by typing: no microphone on a picker */
     await page.evaluate(() => { fuCloseAll(); fuAddSheet('l', tk(), { pick: function () {} }); }); await settle(page);
     ok('finding an ingredient has no microphone', await page.locator('#fuAdd').count() === 1 && await page.locator('#fuMic').count() === 0);
