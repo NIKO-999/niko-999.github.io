@@ -2489,34 +2489,51 @@ const freeze = (at) => `(() => {
     await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page);
     const strip = () => o.page.evaluate(() => [...document.querySelectorAll('#lfProg button')].map((x) => x.textContent || x.getAttribute('aria-label')));
     ok('the strip starts with all seven programs', (await strip()).length === 7);
+    const pgDo = async (pg, k, a) => { await pg.locator('.lf-sheet .lf-li[data-p="' + k + '"]').last().click(); await pg.waitForTimeout(350); await pg.locator('#lfExMenu [data-a="' + a + '"]').click(); await pg.waitForTimeout(700); };
+    const pgHas = async (pg, k) => { await pg.locator('.lf-sheet .lf-li[data-p="' + k + '"]').last().click(); await pg.waitForTimeout(350); const r = await pg.evaluate(() => [...document.querySelectorAll('#lfExMenu .lf-xm-c')].map((x) => x.dataset.a + (x.disabled ? '-off' : '')).join()); await pg.keyboard.press('Escape'); await pg.waitForTimeout(350); return r; };
     await o.page.click('#lfProgMg'); await settle(o.page);
-    ok('Manage lists each program with Share and Remove', await o.page.locator('.lf-sheet [data-p]').count() === 7 && await o.page.locator('.lf-sheet [data-a="rm"]').count() === 7);
-    await o.page.locator('.lf-sheet [data-p="ppl"] [data-a="rm"]').click(); await settle(o.page);
-    ok('removing one takes it off the strip and keeps it to restore', (await strip()).length === 6 && !(await strip()).includes('PPL') && await o.page.locator('.lf-sheet [data-a="restore"]').count() === 1 && (await store(o.page)).hp.join() === 'ppl');
-    ok('and the program that is on can be removed too, which turns another one on', await (async () => { await o.page.locator('.lf-sheet [data-p="ul"] [data-a="rm"]').click(); await settle(o.page); const st = await store(o.page); return st.prog !== 'ul' && st.hp.indexOf('ul') >= 0 && (await strip()).indexOf('Upper / lower') < 0; })());
+    ok('Manage is a line a split and nothing else, 44 or more to press, the one in use marked, and no button on the list for what can be done to one', await o.page.evaluate(() => { const L = [...document.querySelectorAll('.lf-pgl .lf-li')]; return L.length === 7 && L.every((x) => x.getBoundingClientRect().height >= 44 && x.querySelectorAll('button').length === 0) && L.filter((x) => x.querySelector('em')).length === 1 && L.find((x) => x.querySelector('em')).dataset.p === 'ul' && document.querySelectorAll('.lf-pgl button').length === 8; }));
+    ok('pressing a line opens its menu, with Share and Remove', (await pgHas(o.page, 'ppl')) === 'share,rm');
+    await pgDo(o.page, 'ppl', 'rm');
+    ok('removing one takes it off the strip and keeps it to restore', (await strip()).length === 6 && !(await strip()).includes('PPL') && await o.page.locator('.lf-pgl .is-gone .lf-li').count() === 1 && (await store(o.page)).hp.join() === 'ppl');
+    ok('and the program that is on can be removed too, which turns another one on', await (async () => { await pgDo(o.page, 'ul', 'rm'); const st = await store(o.page); return st.prog !== 'ul' && st.hp.indexOf('ul') >= 0 && (await strip()).indexOf('Upper / lower') < 0; })());
     await o.page.reload(); await settle(o.page);
     ok('it is still put away after a reload', (await store(o.page)).hp.join() === 'ppl,ul' || (await store(o.page)).hp.length === 2);
     await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page); await o.page.click('#lfProgMg'); await settle(o.page);
-    ok('a removed program also has Delete beside Restore, and the heading clears the card under it', await o.page.locator('.lf-sheet [data-a="purge"]').count() === 2 && await o.page.evaluate(() => { const h = [...document.querySelectorAll('.lf-sheet .lf-gh')].find(x => /Removed/.test(x.textContent)); const c = h.nextElementSibling; return c.getBoundingClientRect().top - h.getBoundingClientRect().bottom >= 6; }));
-    await o.page.locator('.lf-sheet [data-a="purge"]').first().click(); await settle(o.page);
-    ok('Delete takes it off the list for good and Restore no longer offers it', await o.page.locator('.lf-sheet [data-a="purge"]').count() === 1 && await o.page.locator('.lf-sheet [data-a="restore"]').count() === 1 && (await store(o.page)).hx.length === 1);
+    ok('a removed program also has Delete beside Restore, and the heading clears the card under it', (await pgHas(o.page, 'ppl')) === 'restore,purge' && (await pgHas(o.page, 'ul')) === 'restore,purge' && await o.page.evaluate(() => { const h = [...document.querySelectorAll('.lf-sheet .lf-gh')].find(x => /Removed/.test(x.textContent)); const c = h.nextElementSibling; return c.getBoundingClientRect().top - h.getBoundingClientRect().bottom >= 6; }));
+    await pgDo(o.page, 'ppl', 'purge');
+    ok('Delete takes it off the list for good and Restore no longer offers it', await o.page.locator('.lf-pgl .is-gone .lf-li').count() === 1 && (await store(o.page)).hx.length === 1);
     await o.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); delete s.hx; localStorage.setItem('lift.v1', JSON.stringify(s)); });
     await o.page.reload(); await settle(o.page);
     await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page); await o.page.click('#lfProgMg'); await settle(o.page);
-    await o.page.locator('.lf-sheet [data-a="restore"]').first().click(); await settle(o.page);
-    await o.page.locator('.lf-sheet [data-a="restore"]').first().click(); await settle(o.page);
+    await pgDo(o.page, 'ppl', 'restore'); await pgDo(o.page, 'ul', 'restore');
     ok('Restore brings both back and the record forgets it was ever put away', (await strip()).length === 7 && (await store(o.page)).hp === undefined);
     /* the last one on the strip cannot be removed */
     await o.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); s.hp = ['ul', 'ppl', 'gl', 'qc', 'gf', 'sx']; s.prog = 'nk'; localStorage.setItem('lift.v1', JSON.stringify(s)); });
     await o.page.reload(); await settle(o.page);
     await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page); await o.page.click('#lfProgMg'); await settle(o.page);
-    ok('with one left, Remove is off, so the strip is never empty', await o.page.locator('.lf-sheet [data-p="nk"] [data-a="rm"]').isDisabled());
+    ok('with one left, Remove is off, so the strip is never empty', (await pgHas(o.page, 'nk')) === 'share,rm-off');
     await o.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); delete s.hp; s.prog = 'ul'; localStorage.setItem('lift.v1', JSON.stringify(s)); });
     await o.page.reload(); await settle(o.page);
     /* sharing */
     await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page); await o.page.click('#lfProgMg'); await settle(o.page);
+    /* a double tap on Remove: the second tap lands on whatever line is under the menu, and must not touch that split */
+    {
+      const res = [];
+      for (const gap of [120, 250, 350, 500]) {
+        await o.page.locator('.lf-pgl .lf-li[data-p="gl"]').click(); await o.page.waitForTimeout(400);
+        const at = await o.page.evaluate(() => { const r = document.querySelector('#lfExMenu [data-a="rm"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+        await o.page.touchscreen.tap(at[0], at[1]); await o.page.waitForTimeout(gap); await o.page.touchscreen.tap(at[0], at[1]); await o.page.waitForTimeout(600);
+        res.push([gap, ((await store(o.page)).hp || []).join(), await o.page.locator('#lfExMenu:not(.is-out)').count()]);
+        await o.page.locator('.lf-toast button').last().click(); await o.page.waitForTimeout(500);
+        res[res.length - 1].push(((await store(o.page)).hp || []).join());
+      }
+      ok('a double tap on Remove takes that split and no other, opens nothing behind it, and Undo brings it back', res.every((x) => x[1] === 'gl' && x[2] === 0 && x[3] === ''), res);
+      const keep = await o.page.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)); const same = document.querySelector('.lf-pgl'); document.querySelector('.lf-pgl .lf-li[data-p="nk"]').click(); await w(350); document.querySelector('#lfExMenu [data-a="rm"]').click(); await w(500); const r = document.querySelector('.lf-pgl') === same; [...document.querySelectorAll('.lf-toast button')].pop().click(); await w(400); return r; });
+      ok('and the list is filled in where it stands, not shut and opened again at the top', keep);
+    }
     await o.page.evaluate(() => { window.__sh = []; navigator.share = (x) => { window.__sh.push(x); return Promise.resolve(); }; });
-    await o.page.locator('.lf-sheet [data-p="sx"] [data-a="share"]').click(); await settle(o.page);
+    await pgDo(o.page, 'sx', 'share');
     const sent = await o.page.evaluate(() => ({ sh: window.__sh, last: window.lfProgLast }));
     ok('Share hands the phone a message with a link to the program', sent.sh.length === 1 && /Superset split/.test(sent.sh[0].text) && /\/lift\/#p=[A-Za-z0-9_-]+/.test(sent.sh[0].text), sent.sh);
     const dec = await o.page.evaluate((c) => { try { c = c.replace(/-/g, '+').replace(/_/g, '/'); while (c.length % 4) c += '='; return JSON.parse(decodeURIComponent(escape(atob(c)))); } catch (e) { return null; } }, sent.last.code);
@@ -2544,11 +2561,11 @@ const freeze = (at) => `(() => {
     ok('it survives a reload and is still the program on', (await store(t.page)).prog === st.prog && (await store(t.page)).pg.length === 1);
     await t.page.click('.lf-bar [data-v="lib"]'); await settle(t.page); await t.page.click('#lfProgMg'); await settle(t.page);
     /* A PROGRAM YOU MADE CAN BE RENAMED; one that comes with the app cannot */
-    ok('a program you added has Rename, and the ones that come with the app do not', await t.page.locator('.lf-sheet [data-p="' + st.prog + '"] [data-a="rename"]').count() === 1 && await t.page.locator('.lf-sheet [data-p="ul"] [data-a="rename"]').count() === 0);
-    await t.page.locator('.lf-sheet [data-p="' + st.prog + '"] [data-a="rename"]').click(); await settle(t.page);
+    ok('a program you added has Rename, and the ones that come with the app do not', (await pgHas(t.page, st.prog)) === 'share,rename,rm' && (await pgHas(t.page, 'ul')) === 'share,rm');
+    await pgDo(t.page, st.prog, 'rename');
     await t.page.locator('#lfPgRn').fill('Renamed split'); await t.page.locator('#lfPgRnGo').click(); await settle(t.page);
     ok('renaming keeps the days and changes the name on the strip and in the record', (await store(t.page)).pg[0].n === 'Renamed split' && (await store(t.page)).pg[0].d.length === 6 && (await t.page.evaluate(() => [...document.querySelectorAll('#lfProg button')].map((x) => x.textContent))).includes('Renamed split'));
-    await t.page.locator('.lf-sheet [data-p="' + st.prog + '"] [data-a="rm"]').click(); await settle(t.page);
+    await pgDo(t.page, st.prog, 'rm');
     ok('a program you added is removed for good, with Undo, and another is turned on', !(await store(t.page)).pg && (await store(t.page)).prog === 'ul');
     await t.page.locator('.lf-toast button').last().click().catch(() => {}); await settle(t.page);
     ok('Undo brings it back and turns it on again', (await store(t.page)).pg && (await store(t.page)).pg.length === 1 && (await store(t.page)).prog === st.prog);

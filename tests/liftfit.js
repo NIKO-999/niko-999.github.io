@@ -560,7 +560,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await page.click('button[data-v="lib"]'); await page.waitForTimeout(500); await page.click('#lfProgMg'); await page.waitForTimeout(600);
     await page.click('#lfPgDelAll'); await page.waitForTimeout(500);
     const warn = await page.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet')].pop(); const go = s.querySelector('#lfPgDelGo'); return { t: s.querySelector('h2').textContent, p: s.textContent, red: !!go && go.classList.contains('is-bad') }; });
-    ok('Delete all programs asks first, says the one in use goes too, with a red Delete all', warn.t === 'Delete all programs?' && /including the one you are using now/.test(warn.p) && warn.red, warn);
+    ok('Delete all splits asks first, says the one in use goes too, with a red Delete all', warn.t === 'Delete all splits?' && /including the one you are using now/.test(warn.p) && warn.red, warn);
     await page.click('#lfPgDelGo'); await page.waitForTimeout(800);
     await page.click('button[data-v="home"]'); await page.waitForTimeout(500);
     const st = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
@@ -4008,7 +4008,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('an exercise you delete comes off your own splits, a day with nothing left goes with it, and Undo puts both back', g1.s === 'trophy:Legs day=squat' && g1.p === 'Legs day=squat' && /Legs day=squat\+xmine\/Only mine=xmine/.test(g2.s) && /Only mine=xmine/.test(g2.p), { g1, g2 });
     ok('the icon chosen for a split is still there the next time the app opens', /^trophy:/.test(g1.s), g1.s);
     /* THE LIST OF SPLITS follows an Undo over it */
-    const m = await a.pg.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)), t = () => [...document.querySelectorAll('.lf-sheet')].pop().textContent; __a.lfProgManage(); await w(500); [...document.querySelectorAll('[data-p="umine1"] [data-a="rm"]')].pop().click(); await w(700); const o = { gone: !/Mine/.test(t()) }; [...document.querySelectorAll('.lf-toast button')].find((x) => /Undo/.test(x.textContent)).click(); await w(700); o.back = /Mine/.test(t()); o.ttl = /Your splits/.test(t()); return o; });
+    const m = await a.pg.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)), t = () => [...document.querySelectorAll('.lf-sheet')].pop().textContent; __a.lfProgManage(); await w(500); [...document.querySelectorAll('.lf-pgl [data-p="umine1"]')].pop().click(); await w(400); document.querySelector('#lfExMenu [data-a="rm"]').click(); await w(700); const o = { gone: !/Mine/.test(t()) }; [...document.querySelectorAll('.lf-toast button')].find((x) => /Undo/.test(x.textContent)).click(); await w(700); o.back = /Mine/.test(t()); o.ttl = /Your splits/.test(t()); return o; });
     ok('a split removed and put back is back in the list it was removed from', m.gone && m.back && m.ttl, m); await a.c.close();
 
     /* A BACKUP RESTORED is on your split at once */

@@ -1076,7 +1076,17 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-set { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px; align-items: center; gap: 8px; min-height: 42px; }
 .lf-cel-w { position: fixed; inset: 0; z-index: 95; pointer-events: none; overflow: hidden; }
 /* THE UNLOCK: an Epic or rarer badge drops onto the finish in place of the confetti, bursts once in its tier colour, then keeps slowly turning while the card is up */
-.lf-pg-delall { margin-top: 18px; color: var(--bad); }
+.lf-pg-delall { display: block; margin: 14px auto 0; min-height: 44px; padding: 0 18px; font-size: 14px; font-weight: 600; color: var(--bad); }
+/* your splits: one card a group, a line a split. The names are the list; everything that can be done to one is behind its line */
+.lf-pgl > .lf-card { padding: 2px 16px; }
+.lf-pgl .lf-li { min-height: 62px; }
+.lf-pgl .lf-li .lf-li-t b { font-size: 16px; line-height: 1.3; }
+.lf-pgl .lf-li .lf-li-t span { font-size: 13px; line-height: 1.3; }
+.lf-pgl .lf-li em { flex: none; font-style: normal; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.lf-pgl .lf-pgl-m { flex: none; width: 20px; height: 20px; fill: var(--dim); }
+.lf-pgl .lf-pgl-i { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lf-pgl .lf-gh { margin: 20px 4px 10px; }
+.lf-pgl .is-gone .lf-li-t b { color: var(--dim); }
 .lf-lr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; min-width: 0; }
 .lf-lr input { width: 100%; min-width: 0; text-align: center; }
 .lf-lrh { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; margin: 2px 0 -2px; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
@@ -7804,7 +7814,7 @@ function lfMenuPop(key, btn, rows, title) {
   var old = $('#lfExMenu'); if (old) { var was = old.dataset.for; lfPopOut(old); if (was === key) return; }
   var m = el('<div class="lf-xmenu is-card" id="lfExMenu" role="menu"><h2></h2><div class="st-g"></div></div>'), g = $('.st-g', m), sc = el('<div class="lf-xscr"></div>'); m.dataset.for = key; m._sc = sc;
   $('h2', m).textContent = title; m.setAttribute('aria-label', title);
-  if (rows.length === 4) g.classList.add('is-2');
+  if (rows.length === 4 || rows.length === 2) g.classList.add('is-2');
   rows.forEach(function (r) {
     var b = el('<button type="button" class="st-t lf-xm-c" role="menuitem"><i aria-hidden="true">' + r[1] + '</i><b></b></button>'); $('b', b).textContent = r[5] || r[0]; b.setAttribute('aria-label', r[0]);
     if (r[4]) b.classList.add(r[4]); b.disabled = !!r[3];
@@ -11362,57 +11372,70 @@ function lfProgRemove(k) {
   });
 }
 var lfMgRe = null;
+/* A SPLIT YOU MADE CAN BE RENAMED; the ones that come with the app keep their names */
+function lfProgRename(k, done) {
+  var p = PROGRAMS[k], ic = p.ic || '', fb = el('<div><label class="lf-flab" for="lfPgRn" style="margin-top:0">Name</label><input class="lf-field" id="lfPgRn" maxlength="30" autocomplete="off" /></div>');
+  $('#lfPgRn', fb).value = p.n;
+  fb.appendChild(el('<span class="lf-flab">Icon</span>')); fb.appendChild(lfPgIcPick(ic, function (x) { ic = x; }));
+  var sv = el('<button type="button" class="lf-btn is-ink is-full" id="lfPgRnGo">Save</button>'), s3 = lfSheet({ title: 'Rename split', body: fb, foot: [sv] });
+  sv.addEventListener('click', function () {
+    var nn = $('#lfPgRn', fb).value.trim().slice(0, 30); if (!nn) return;
+    var q = (S.pg || []).filter(function (z) { return z.id === k; })[0]; if (!q) return;
+    q.n = nn; if (ic) q.ic = ic; lfProgSync(); lfSave(); lfRender(); s3.close(true); done();
+  });
+}
+/* YOUR SPLITS, A LINE EACH. Every split was a card with Share and Remove under it: fourteen buttons for seven splits, half of them red. A line is the split and nothing else, and pressing it opens the same card of icons an exercise has, with what can be done to that one. The list is filled in again where it stands, so taking one off never jumps it back to the top. */
 function lfProgManage() {
-  var b = el('<div></div>'), s = null;
-  function again() { if (s) s.close(true); lfProgManage(); }
-  lfMgRe = function () { if (s && stack.indexOf(s) >= 0) again(); };
-  var vis = lfProgVisible();
-  vis.forEach(function (k) {
-    var p = PROGRAMS[k], days = p.days.filter(function (r) { return !r.choice; });
-    var c = el('<div class="lf-card" style="padding:14px 16px;margin-bottom:10px" data-p="' + esc(k) + '"><div class="lf-li-t"><b style="display:block"></b><span style="display:block"></span></div><div style="display:flex;gap:10px;margin-top:14px"><button type="button" class="lf-btn" data-a="share" style="flex:1">Share</button><button type="button" class="lf-btn is-bad" data-a="rm" style="flex:1">Remove</button></div></div>');
-    $('b', c).textContent = p.n + (S.prog === k ? ' · current' : '');
-    if (p.ic) { var mi = el('<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:8px">' + lfPgIc(p.ic) + '</svg>'); $('b', c).insertBefore(mi, $('b', c).firstChild); }
-    $('span', c).textContent = days.length + ' day' + (days.length === 1 ? '' : 's') + (p.mine ? ' · added' : '');
-    $('[data-a="share"]', c).addEventListener('click', function () { lfProgShare(k); });
-    /* A PROGRAM YOU MADE CAN BE RENAMED; the ones that come with the app keep their names */
-    if (p.mine) {
-      var rn = el('<button type="button" class="lf-btn" data-a="rename" style="flex:1">Rename</button>'); $('[data-a="rm"]', c).parentNode.insertBefore(rn, $('[data-a="rm"]', c));
-      rn.addEventListener('click', function () {
-        var fb = el('<div><label class="lf-flab" for="lfPgRn" style="margin-top:0">Name</label><input class="lf-field" id="lfPgRn" maxlength="30" autocomplete="off" /></div>');
-        $('#lfPgRn', fb).value = p.n;
-        var rnIc = p.ic || ''; fb.appendChild(el('<span class="lf-flab">Icon</span>')); fb.appendChild(lfPgIcPick(rnIc, function (k) { rnIc = k; }));
-        var sv = el('<button type="button" class="lf-btn is-ink is-full" id="lfPgRnGo">Save</button>'), s3 = lfSheet({ title: 'Rename split', body: fb, foot: [sv] });
-        sv.addEventListener('click', function () {
-          var nn = $('#lfPgRn', fb).value.trim().slice(0, 30); if (!nn) return;
-          var q = (S.pg || []).filter(function (z) { return z.id === k; })[0]; if (!q) return;
-          q.n = nn; if (rnIc) q.ic = rnIc; lfProgSync(); lfSave(); lfRender(); s3.close(true); again();
-        });
+  var b = el('<div class="lf-pgl"></div>'), s = null, I = LF_MI, done = -1e4;
+  /* the second tap of a double tap lands on the line under the menu: it is not a press on that split */
+  function did(f) { return function () { done = performance.now(); f(); }; }
+  function line(k, sub, on, rows) {
+    var p = PROGRAMS[k], r = el('<button type="button" class="lf-li" data-a="more" data-p="' + esc(k) + '" aria-haspopup="menu"><span class="lf-li-t"><b></b><span></span></span>' + (on ? '<em>Current</em>' : '') + '<svg class="lf-pgl-m" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>');
+    $('b', r).textContent = p.n; $('.lf-li-t > span', r).textContent = sub;
+    if (p.ic) $('b', r).insertBefore(el('<svg class="lf-pgl-i" viewBox="0 0 24 24" aria-hidden="true">' + lfPgIc(p.ic) + '</svg>'), $('b', r).firstChild);
+    r.setAttribute('aria-label', p.n + ', ' + sub + (on ? ', current' : '') + '. Options');
+    r.addEventListener('click', function () {
+      if (performance.now() - done < 600) return;
+      lfMenuPop('pg-' + k, r, rows, p.n);
+      $$('#lfExMenu .lf-xm-c').forEach(function (x, n) { if (rows[n]) { x.dataset.a = rows[n][6]; x.dataset.p = k; } });
+    });
+    return r;
+  }
+  function draw() {
+    b.textContent = '';
+    var vis = lfProgVisible(), box = el('<div class="lf-card"></div>');
+    vis.forEach(function (k) {
+      var p = PROGRAMS[k], n = p.days.filter(function (r) { return !r.choice; }).length;
+      var rows = [['Share', I('M12 15V3.500M7.500 8L12 3.500 16.500 8M5 12v7.500h14V12'), did(function () { lfProgShare(k); }), false, '', '', 'share']];
+      if (p.mine) rows.push(['Rename', I('M4 20l1-4L16.500 4.500l3 3L8 19zM14 7l3 3'), did(function () { lfProgRename(k, draw); }), false, '', '', 'rename']);
+      rows.push(['Remove', I('M6 6l12 12M18 6L6 18'), did(function () { lfProgRemove(k); draw(); }), vis.length < 2, 'is-bad', '', 'rm']);
+      box.appendChild(line(k, n + ' day' + (n === 1 ? '' : 's') + (p.mine ? ' · added' : ''), S.prog === k, rows));
+    });
+    if (vis.length) b.appendChild(box);
+    var gone = BUILTIN_PROGS.filter(function (k) { return (S.hp || []).indexOf(k) >= 0 && (S.hx || []).indexOf(k) < 0; });
+    if (gone.length) {
+      b.appendChild(el('<div class="lf-cap lf-gh">Removed</div>'));
+      var off = el('<div class="lf-card is-gone"></div>'); b.appendChild(off);
+      gone.forEach(function (k) {
+        var n = PROGRAMS[k].days.filter(function (r) { return !r.choice; }).length;
+        off.appendChild(line(k, n + ' day' + (n === 1 ? '' : 's'), false, [
+          ['Restore', I('M4.500 9.500H14a5 5 0 0 1 0 10H9M8.500 5.500l-4 4 4 4'), did(function () { S.hp = (S.hp || []).filter(function (x) { return x !== k; }); if (!S.hp.length) { delete S.hp; delete S.hx; } else if (S.hx) S.hx = S.hx.filter(function (x) { return S.hp.indexOf(x) >= 0; }); lfProgSync(); lfSave(); lfRender(); draw(); }), false, '', '', 'restore'],
+          ['Delete', I('M6 6l12 12M18 6L6 18'), did(function () { S.hx = (S.hx || []).concat([k]); lfSave(); lfToast(PROGRAMS[k].n + ' deleted', function () { S.hx = (S.hx || []).filter(function (x) { return x !== k; }); if (!S.hx.length) delete S.hx; lfSave(); lfRender(); if (lfMgRe) lfMgRe(); }); draw(); }), false, 'is-bad', '', 'purge']
+        ]));
       });
     }
-    var rm = $('[data-a="rm"]', c); rm.disabled = vis.length < 2;
-    rm.addEventListener('click', function () { lfProgRemove(k); again(); });
-    b.appendChild(c);
-  });
-  var gone = BUILTIN_PROGS.filter(function (k) { return (S.hp || []).indexOf(k) >= 0 && (S.hx || []).indexOf(k) < 0; });
-  if (gone.length) {
-    b.appendChild(el('<div class="lf-cap lf-gh" style="margin:18px 4px 10px">Removed</div>'));
-    gone.forEach(function (k) {
-      var c = el('<div class="lf-card" style="padding:14px 16px;margin-bottom:10px" data-p="' + esc(k) + '"><div class="lf-li-t"><b></b></div><div style="display:flex;gap:10px;margin-top:14px"><button type="button" class="lf-btn" data-a="restore" style="flex:1">Restore</button><button type="button" class="lf-btn is-bad" data-a="purge" style="flex:1">Delete</button></div></div>');
-      $('b', c).textContent = PROGRAMS[k].n;
-      $('[data-a="restore"]', c).addEventListener('click', function () { S.hp = (S.hp || []).filter(function (x) { return x !== k; }); if (!S.hp.length) { delete S.hp; delete S.hx; } else if (S.hx) S.hx = S.hx.filter(function (x) { return S.hp.indexOf(x) >= 0; }); lfProgSync(); lfSave(); lfRender(); again(); });
-      $('[data-a="purge"]', c).addEventListener('click', function () { S.hx = (S.hx || []).concat([k]); lfSave(); lfToast(PROGRAMS[k].n + ' deleted', function () { S.hx = (S.hx || []).filter(function (x) { return x !== k; }); if (!S.hx.length) delete S.hx; lfSave(); lfRender(); }); again(); });
-      b.appendChild(c);
-    });
+    /* DELETE ALL: every split at once, the one in use included. It asks first, saying exactly that, and the Undo stays up longer than usual because it is the only way back. Workouts and history are not touched. */
+    if (vis.length) {
+      var da = el('<button type="button" class="lf-pg-delall" id="lfPgDelAll">Delete all splits</button>');
+      da.addEventListener('click', function () {
+        var ask = lfAsk('Delete all splits?', 'This deletes every split completely, including the one you are using now. Your workouts and history stay.', 'Delete all', function () { if (s) s.close(true); lfProgDeleteAll(); }, 'Keep them');
+        var yes = ask && ask.el && $('.lf-btn.is-log', ask.el); if (yes) { yes.classList.remove('is-log'); yes.classList.add('is-bad'); yes.id = 'lfPgDelGo'; }
+      });
+      b.appendChild(da);
+    }
   }
-  /* DELETE ALL: every program at once, the one in use included. It asks first, saying exactly that, and the Undo stays up longer than usual because it is the only way back. Workouts and history are not touched. */
-  if (vis.length) {
-    var da = el('<button type="button" class="lf-btn is-full lf-pg-delall" id="lfPgDelAll">Delete all programs</button>');
-    da.addEventListener('click', function () {
-      var ask = lfAsk('Delete all programs?', 'This deletes every program completely, including the one you are using now. Your workouts and history stay.', 'Delete all', function () { if (s) s.close(true); lfProgDeleteAll(); }, 'Keep them');
-      var yes = ask && ask.el && $('.lf-btn.is-log', ask.el); if (yes) { yes.classList.remove('is-log'); yes.classList.add('is-bad'); yes.id = 'lfPgDelGo'; }
-    });
-    b.appendChild(da);
-  }
+  lfMgRe = function () { if (s && stack.indexOf(s) >= 0) draw(); };
+  draw();
   var add = el('<button type="button" class="lf-btn is-ink is-full" id="lfPgAddBtn">Add a split</button>');
   add.addEventListener('click', function () { s.close(true); lfProgAddSheet(); });
   s = lfSheet({ title: 'Your splits', body: b, foot: [add] });
@@ -11422,7 +11445,7 @@ function lfProgDeleteAll() {
   S.hp = BUILTIN_PROGS.slice(); S.hx = BUILTIN_PROGS.slice(); delete S.pg; S.fresh = true;
   if (S.pick && !(S.tdy && S.pick.id === 'tdy')) S.pick = null;
   lfProgSync(); lfSave(); lfRender();
-  lfToast('All programs deleted', function () {
+  lfToast('All splits deleted', function () {
     var o = JSON.parse(snap); S.prog = o.prog; S.focus = o.focus; S.pick = o.pick; S.fresh = o.fresh;
     if (o.hp) S.hp = o.hp; else delete S.hp; if (o.hx) S.hx = o.hx; else delete S.hx; if (o.pg) S.pg = o.pg; else delete S.pg;
     lfProgSync(); lfSave(); lfRender(); if (lfMgRe) lfMgRe();
