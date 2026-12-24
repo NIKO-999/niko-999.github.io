@@ -4279,6 +4279,19 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('a workout open in two tabs is left alone in the second when the first finishes it, and finished in both it is saved once, with every set', mid === 1 && wo.join() === '3', [mid, wo]);
     await c.close();
   }
+
+  /* ── PREVIOUS WORKOUTS, opened and closed again and again, lets each list go ── */
+  {
+    const wo = Array.from({ length: 200 }, (_, i) => { const d = new Date(2026, 9, 29 - i, 12), k = d.toISOString().slice(0, 10); return { id: 'w' + i, d: k, s: d.getTime(), e: d.getTime() + 36e5, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }; });
+    const { c, page } = await open({ wo, wkOver: '9999-12-31' }); await page.addStyleTag({ content: '.lf-gol, .lf-ul { display: none !important; }' });
+    const cd = await c.newCDPSession(page); await cd.send('Performance.enable');
+    const nodes = async () => { for (let i = 0; i < 2; i++) { await cd.send('HeapProfiler.collectGarbage'); await page.waitForTimeout(150); } return (await cd.send('Performance.getMetrics')).metrics.find((x) => x.name === 'Nodes').value; };
+    const oc = async () => { await page.evaluate(() => document.querySelector('#lfPrevOpen').click()); await page.waitForTimeout(500); const n = await page.locator('.lf-sheet .lf-li').count(); await page.keyboard.press('Escape'); await page.waitForTimeout(600); return n; };
+    await page.evaluate(() => document.querySelector('.lf-bar [data-v="lib"]').click()); await settle(page);
+    const n = await oc(), a = await nodes(); for (let i = 0; i < 8; i++) await oc(); const b = await nodes();
+    ok('eight more opens of Previous workouts leave nothing behind', n === 200 && b - a < 1200, [n, a, b]);
+    await c.close();
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

@@ -13155,7 +13155,10 @@ function lfWoList(ws, none) {
     box.textContent = ''; var a = ws(); a.forEach(function (w) { box.appendChild(lfWoRow(w)); });
     if (!a.length && none) box.appendChild(el(none));
   };
-  draw(); lfWoLists.push({ el: box, draw: draw }); return box;
+  draw(); lfWoLists.push({ el: box, draw: draw });
+  /* once this one is on the page, any that have left it are let go: each held its whole list for as long as the app was open */
+  setTimeout(function () { lfWoLists = lfWoLists.filter(function (q) { return q.el.isConnected; }); }, 0);
+  return box;
 }
 function lfWoMoved() { lfWoLists = lfWoLists.filter(function (q) { return q.el.isConnected; }); lfWoLists.forEach(function (q) { q.draw(); }); }
 function lfPrevSheet() {
