@@ -5204,6 +5204,71 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('C1: on a day the new file has food for, an imported meal it no longer has goes and one whose figures changed is the new figures; other days are untouched', r5.indexOf('28/28/') === 0 && JSON.stringify(after) === JSON.stringify(['d', '1@25']), { r5, after });
       await page.evaluate(() => { Object.keys(S.log).forEach((k) => { S.log[k].e = S.log[k].e.filter((x) => !/^mfp:/.test(x.id)); fuTidy(k); }); fuSave(); fuCloseAll(); fuRender(); }); await settle(page);
     }
+    /* A SECOND TAP LANDS ON WHAT HAS MOVED UNDER THE FINGER. Real touches, apart by the gaps it was reported at, and three in a row */
+    {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.evaluate(() => { fuCloseAll(); S.recent = []; for (let i = 0; i < 14; i++) S.recent.push(fuCleanFood({ id: 'dt' + i, n: 'Zzqq food ' + i, br: '', per: { g: 100, p: 10, c: 20, f: 5 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' })); fuSave(); fuRender(); }); await settle(page);
+      const cnt = () => page.evaluate(() => fuDayOf(tk()).e.length), wat = () => page.evaluate(() => fuDayOf(tk()).w.join()), J = JSON.stringify;
+      const shut = async () => { await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(600); };
+      const taps = async (sel, gap, n) => { const e2 = await page.$(sel), b = e2 ? await e2.boundingBox() : null; if (!b) return false; for (let i = 0; i < (n || 2); i++) { if (i) await page.waitForTimeout(gap); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); } await page.waitForTimeout(800); return true; };
+      const h1 = [], G = [[100, 2], [300, 2], [260, 3]];
+      for (const [g, n] of G) { const n0 = await cnt(), did = await taps('#fuBarAdd', g, n); h1.push([did, (await cnt()) - n0, await page.evaluate(() => stack.map((x) => x.el.id).join())].join('/')); await shut(); }
+      ok('the plus tapped twice, or three times, opens the add page and logs nothing', J(h1) === J(['true/0/fuAdd', 'true/0/fuAdd', 'true/0/fuAdd']), h1);
+      const same = []; for (const g of [100, 300]) { await page.click('#fuBarAdd'); await page.waitForTimeout(800); const n0 = await cnt(), did = await taps('#fuRecent .fu-qadd', g); same.push([did, (await cnt()) - n0].join('/')); await shut(); }
+      ok('and the same + tapped twice on purpose is still two servings', J(same) === J(['true/2', 'true/2']), same);
+      const h2 = [];
+      for (const g of [100, 300]) {
+        await page.click('#fuBarAdd'); await page.waitForTimeout(800); await page.fill('#fuQ', 'zzqq food 7'); await page.waitForTimeout(800);
+        await page.evaluate(() => { const b = [...document.querySelectorAll('#fuAddBody .fu-qadd')].filter((x) => /Zzqq food 7/.test(x.getAttribute('aria-label') || ''))[0]; if (b) b.id = 'qaH2'; });
+        const n0 = await cnt(), did = await taps('#qaH2', g); h2.push([did, await page.evaluate((k) => fuDayOf(tk()).e.slice(k).map((e) => e.fd.n).join('+'), n0)].join('/')); await shut();
+      }
+      ok('a + tapped twice on a search result logs that food once and nothing else', J(h2) === J(['true/Zzqq food 7', 'true/Zzqq food 7']), h2);
+      const h3 = [];
+      for (const [g, n] of G) { await page.evaluate(() => { fuDayW(tk()).w = [600, 1500]; fuSave(); fuRender(); fuWaterSheet(tk()); }); await page.waitForTimeout(600); await page.fill('.fu-sheet input', '0.5'); const did = await taps('.fu-sheet .fu-btn.is-log', g, n); h3.push([did, await wat()].join('/')); await shut(); }
+      ok('Add on the water sheet tapped twice, or three times, adds once and takes nothing off', J(h3) === J(['true/600,1500,500', 'true/600,1500,500', 'true/600,1500,500']), h3);
+      const m6 = [];
+      for (const g of [100, 300]) {
+        await page.evaluate(() => { fuDayW(tk()).w = [600, 1500, 250]; fuSave(); fuRender(); fuWaterSheet(tk()); }); await page.waitForTimeout(600);
+        await page.evaluate(() => { const x = document.querySelectorAll('.fu-sheet .fu-list .fu-plus')[1]; if (x) x.setAttribute('data-qa', 'x'); });
+        const did = await taps('[data-qa="x"]', g), after = await wat(); await page.evaluate(() => { const u = document.querySelector('#fuToast button'); if (u) u.click(); }); await page.waitForTimeout(400); m6.push([did, after, await wat()].join('/')); await shut();
+      }
+      ok('the X on one drink tapped twice takes one off, and Undo brings it back', J(m6) === J(['true/600,250/600,1500,250', 'true/600,250/600,1500,250']), m6);
+      await page.evaluate(() => { fuDayW(tk()).w = [600]; fuSave(); fuRender(); });
+      const cp = await page.evaluate(() => { fuCloseAll(); fuCopyDayPick('from', tk()); fuCopyDayPick('from', tk()); const n = [stack.length, document.querySelectorAll('.fu-sheet.is-up').length].join(); fuCloseAll(); return n; }); await page.waitForTimeout(600);
+      ok('Copy from asked for twice at once is one page, so a day is copied once', cp === '1,1', cp);
+      /* the recipe editor's second one took over the first one's way out, and what was typed went without being asked about */
+      await page.evaluate(() => { fuCloseAll(); fuYouSheet('Recipes', 'fuYouRecipesSh', fuYouRecipes); }); await page.waitForTimeout(600);
+      const did = await taps('#fuYouRecipeNew', 90), eds = await page.evaluate(() => stack.filter((x) => x.id === 'fuRecipe').length);
+      if (eds) { await page.fill('#fuRcN', 'Sunday soup'); await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+      const asks = await page.evaluate(() => /Leave without saving/.test(document.body.innerText));
+      ok('a new recipe tapped twice is one editor, and it still asks before what you typed is lost', did && eds === 1 && asks, { did, eds, asks }); await shut();
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+    }
+    /* A LOOKUP THAT FAILS WITH THE CODE STILL IN FRONT OF THE CAMERA. The camera and the reading are stood in for; the scanner is the page's own */
+    {
+      await page.evaluate(() => {
+        fuCloseAll(); try { delete window.BarcodeDetector; } catch (e) {}
+        const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; const g = cv.getContext('2d'); window.__iv = setInterval(() => { g.fillStyle = 'hsl(' + (Date.now() / 20 % 360) + ',40%,70%)'; g.fillRect(0, 0, 320, 180); }, 60);
+        Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => cv.captureStream(15) } });
+        window.__see = '9300633812348'; window.__dc = fuDecodeCanvas; window.fuDecodeCanvas = () => window.__see ? { code: window.__see, n: 3 } : null;
+        window.__got = []; window.__gc = fuGotCode; window.fuGotCode = (code, m, k, cl, o) => { window.__got.push(code); setTimeout(() => o.fail(), 80); }; fuScan('b');
+      });
+      const until = (fn) => page.waitForFunction(fn, null, { timeout: 8000 }).then(() => true, () => false);
+      const first = await until(() => window.__got.length >= 1 && document.getElementById('fuScanHand')); await page.waitForTimeout(1500);
+      const f = await page.evaluate(() => ({ n: window.__got.length, busy: document.querySelector('.fu-scan').classList.contains('is-busy'), msg: document.querySelector('.fu-scan-msg').textContent, hand: (document.getElementById('fuScanHand') || {}).textContent, box: document.getElementById('fuScanIn').value }));
+      ok('a lookup that fails is asked once, says so, offers Add it by hand, and leaves the number in the box', first && f.n === 1 && !f.busy && /Could not reach/.test(f.msg) && f.hand === 'Add it by hand' && f.box === '9300633812348', f);
+      await page.evaluate(() => { window.__see = '9310072011691'; }); const other = await until(() => window.__got[1] === '9310072011691');
+      await page.waitForTimeout(500); await page.evaluate(() => { window.__see = ''; }); await page.waitForTimeout(2100); await page.evaluate(() => { window.__see = '9310072011691'; }); const again = await until(() => window.__got.length === 3);
+      ok('another packet is looked up at once, and the same one again after it has been away', other && again, await page.evaluate(() => window.__got));
+      await page.evaluate(() => { if (scanApi) scanApi.close(); clearInterval(window.__iv); window.fuDecodeCanvas = window.__dc; window.fuGotCode = window.__gc; });
+    }
+    /* THREE MONTHS ON THE SMALLEST PHONE: ninety bars, every one of them there */
+    {
+      const was = page.viewportSize(), at = await page.evaluate(() => progN); await page.setViewportSize({ width: 320, height: 568 });
+      const w = await page.evaluate(() => { progN = 90; fuGo('prog'); return ['#fuPE', '#fuPM', '#fuPWa'].map((q) => { const c = document.querySelector(q + ' .fu-cols'), k = [...c.children].map((x) => x.getBoundingClientRect().width); return [k.length, Math.min(...k), c.scrollWidth <= c.clientWidth + 1]; }); });
+      ok('on a 320 phone every bar of three months has a width, and the chart fits its card', w.every((q) => q[0] === 90 && q[1] >= 1.5 && q[2]), w);
+      await page.evaluate((n) => { progN = n; fuGo('today'); }, at); await page.setViewportSize(was); await settle(page);
+    }
     ok('nothing threw in the QA faults', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();
   }

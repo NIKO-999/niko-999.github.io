@@ -4559,6 +4559,46 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and Undo after a double tap brings your own split back', back === '1,ugood1,0', back);
     await o.c.close();
   }
+
+  /* ── HOLDS, ASSISTED LIFTS AND BADGE GOALS: seconds run past fifty, help is not weight, and a badge is the same in either unit ── */
+  {
+    const fs = require('fs'), path = require('path'), LBK = 0.45359237, dd = (n) => { const d = new Date('2026-10-30T12:00:00'); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+    const wk = (i, n, x) => { const d = dd(n), s = new Date(d + 'T17:00:00').getTime(); return { id: 'z' + i, d, s, e: s + 3e6, n: 'My day', rt: 'uz', x }; }, sets = (w, r, n) => Array.from({ length: n }, () => ({ w, r }));
+    const app = async (wo, unit) => {
+      const c = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, PHONE)); await c.addInitScript(freeze('2026-10-30T18:00:00'));
+      const rt = [{ id: 'uz', n: 'My day', ex: ['apullup', 'plank', 'bench'], tg: { apullup: [2, 8, 12], plank: [2, 40, 60], bench: [2, 6, 10] } }];
+      await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: unit || 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', moSum: '9999-12', wo, rt, prog: 'ul', sex: 'm' }))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__lfNoXmas = 1; window.__lfNoFold = 1;`);
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
+      const pg = await c.newPage(); pg.setDefaultTimeout(4000); pg.on('pageerror', (e) => errors.push(String(e)));
+      await pg.route(/\/lift\/(index\.html)?$/, async (r) => { let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); r.fulfill({ body: tx.slice(0, i) + 'window.__e=function(q){return eval(q)};' + tx.slice(i), contentType: 'text/html' }); });
+      await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(700);
+      return { c, pg, X: (fn) => pg.evaluate((q) => __e(q), '(' + fn + ')()') };
+    };
+    const help = [40, 40, 35, 35, 30, 30, 25, 25], wo = help.map((h, i) => wk(i, 30 - i * 4, [{ id: 'apullup', n: 'Assisted pull-ups', sets: sets(h, i === 7 ? 12 : 10, 2) }, { id: 'plank', n: 'Plank', sets: sets(0, 48 + i * 6, 1) }, { id: 'bench', n: 'Bench press', sets: sets(60 + i * 2.5, 8, 1) }]));
+    const a = await app(wo);
+    ok('a plank past fifty seconds is kept as it was held, and the coach asks for longer than that', (await a.X(() => [S.wo[7].x[1].sets[0].r, lfAim0({ id: 'plank', tg: [2, 40, 60] }, lastFor('plank')).fill[0].r].join())) === '90,91');
+    const co = await a.X(() => [lfAim0({ id: 'apullup', tg: [2, 8, 12] }, lastFor('apullup')), lfAim0({ id: 'apullup', tg: [2, 8, 12] }, [{ w: 30, r: 9 }]), lfAim0({ id: 'adips', tg: [2, 8, 12] }, [{ w: 2.5, r: 12 }]), lfAim0({ id: 'adips', tg: [2, 8, 12] }, [{ w: 0, r: 12 }])].map((q) => q.fill[0].w + 'x' + q.fill[0].r).join());
+    ok('an assisted lift goes on by less help, then one more rep, and with none left it is reps like any other', co === '22.5x8,30x10,0x8,0x13', co);
+    const pv = await a.X(() => { const q = lfPvOf('apullup'), b = lfPvOf('bench'); return { st: q.st, ls: q.ls.w, b: b.st, stall: lfStalled('apullup', 12), top: lfTopOf('apullup', [{ w: 40 }, { w: 25 }, { w: 30 }]).w }; });
+    ok('and from 40 kg of help to 25 is going up, with the least help the best set', pv.st === 'up' && pv.b === 'up' && pv.ls === 25 && pv.stall === null && pv.top === 25, pv);
+    const rc = await a.X(() => ({ vol: woVol(S.wo[7]), more: lfWoPrs({ d: S.wo[7].d, s: 9e15, x: [{ id: 'apullup', n: 'Assisted pull-ups', sets: [{ w: 45, r: 8 }] }] }).length, tro: lfRecords().map((q) => q.r.w).join() }));
+    ok('the help is never weight moved, never a record, and never a plaque', rc.vol === 77.5 * 8 && rc.more === 0 && rc.tro === '77.5', rc);
+    await a.X(() => { lfExSheet('apullup'); }); await a.pg.waitForTimeout(600);
+    const pageTx = await a.pg.evaluate(() => document.querySelector('.lf-sheet').innerText);
+    ok('its page says the best set in help and no one-rep max', /25×12/.test(pageTx) && /of help/.test(pageTx) && !/1RM/.test(pageTx), pageTx.slice(0, 200));
+    await a.pg.reload(); await a.pg.waitForTimeout(700); await a.X(() => { lfStart(S.rt[0]); }); await a.pg.waitForTimeout(900);
+    const box = (id) => a.pg.locator('.lf-ex[data-ex="' + id + '"] .lf-set:not(.is-hd)').first().locator('input').nth(1), typed = async (id, v) => { await box(id).fill(v); return box(id).inputValue(); };
+    const ty = [await typed('plank', '900'), await typed('plank', '150'), await typed('bench', '90')].join();
+    await a.pg.locator('.lf-ex[data-ex="plank"] .lf-chk').first().click(); await a.pg.waitForTimeout(300); await a.pg.reload(); await a.pg.waitForTimeout(700);
+    const kept = await a.X(() => act.x.find((e) => e.id === 'plank').sets[0].r);
+    ok('typed in a workout a hold runs to ten minutes and stays after the app is shut, and reps still stop at fifty', ty === '600,150,50' && kept === 150, { ty, kept });
+    ok('a long hold counts as no more than fifty to the rep badges, as it always did', (await a.X(() => woReps({ x: [{ id: 'plank', sets: [{ w: 20, r: 300 }] }] }) + '/' + woVol({ x: [{ id: 'plank', n: 'Plank', sets: [{ w: 20, r: 300 }] }] }))) === '50/1000');
+    await a.c.close();
+    const heavy = [wk(1, 40, [{ id: 'bench', n: 'Bench press', sets: sets(60, 8, 3) }]), wk(2, 30, [{ id: 'squat', n: 'Back squat', sets: sets(120, 10, 7).concat(sets(100, 8, 1)) }]), wk(3, 20, [{ id: 'deadlift', n: 'Deadlift', sets: sets(310 * LBK, 5, 3) }]), wk(4, 10, [{ id: 'ohp', n: 'Overhead press', sets: sets(95 * LBK, 5, 3) }])];
+    const got = {}; for (const u of ['kg', 'lb']) { const t = await app(heavy, u); got[u] = await t.X(() => { const w = () => lfBadges().filter((x) => x.d).map((x) => x.b.id).join(), f = (id) => lfBadges().find((x) => x.b.id === id); const one = w(), d = f('ton10').b.d, p = lfBadgeProg(f('v100k')), dl = lfBadgeProg(f('dl2')); S.unit = S.unit === 'lb' ? 'kg' : 'lb'; return { one, two: w(), d, p, dl }; }); await t.c.close(); }
+    ok('the same workouts win the same badges in kilos and in pounds, and changing the unit takes none away', got.kg.one === got.lb.one && got.kg.two === got.kg.one && got.lb.two === got.lb.one && /fb1/.test(got.kg.one) && /oh1/.test(got.kg.one) && !/ton10|dl2/.test(got.kg.one), got);
+    ok('a phone in pounds is told the goal in pounds beside the kilos, and one in kilos reads as it did', got.lb.d === '10,000 kg moved in one workout. That is 22,046 lb.' && got.kg.d === '10,000 kg moved in one workout.' && /\/ 220\.5k$/.test(got.lb.p) && /\/ 100k$/.test(got.kg.p) && got.lb.dl === '310 / 315 lb' && got.kg.dl === '310 / 315 lb', got);
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
