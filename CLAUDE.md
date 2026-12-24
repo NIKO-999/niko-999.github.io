@@ -24,6 +24,12 @@ Single-file apps that share a design system:
   lifting never. A week is judged by the goal it HAD (`S.gh`, `lfGoalAt`).
   Cycle: spotting is its own map (`S.cy.sp`) that nothing counting periods
   can see; `S.cy.sv` is mild 1 / strong 2, and mild never holds a weight.
+  Describe your split (`aiPanel`, `/v1/ai/split`): Cloudflare's AI turns a
+  sentence into FACTS (days, minutes, kit, what to go easy on) and `aiBuild`
+  makes the split from the library, so nothing in it can be invented. The
+  worker counts neurons in one `LIVE` object and stops under the free 10,000
+  a day; the same facts can be picked by hand when it is used up. Asked once
+  (`lift.ai.v1`) before anything typed leaves.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One

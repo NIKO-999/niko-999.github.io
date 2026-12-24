@@ -553,6 +553,36 @@ const kv = () => {
     q = await hit('PUT', '/v1/lift/' + C, { key: KEY, body: { n: 'Niko', s: { lx: 1800000090000 } } });
     lq = await (await hit('GET', '/v1/live?c=' + C)).json();
     ok('an expiry with no start is dropped', lq[C].lx === 0, JSON.stringify(lq));
+    /* DESCRIBE YOUR SPLIT: a sentence in, facts out, never past the free day, and nothing typed is written down */
+    {
+      const { LiveHub } = await import('file://' + path.resolve(__dirname, '..', 'worker', 'index.js'));
+      const hubs = new Map(), ns = { idFromName: (n) => n, get: (id) => { if (!hubs.has(id)) { const m = new Map(), h = new LiveHub({ storage: { get: async (k) => m.get(k), put: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } } }); h.m = m; hubs.set(id, h); } return { fetch: (u, init) => hubs.get(id).fetch(new Request(u, init)) }; } };
+      const saved = env; let calls = [], reply = () => ({ response: { days: 3, minutes: 45, kit: 'dumbbells', avoid: ['knee', 'tail'], use: ['Hammer curls <b>'], doctor: 'yes', junk: 1 }, usage: { prompt_tokens: 1000, completion_tokens: 50 } });
+      env = { SCHED: kv(), LIVE: ns, AI: { run: async (m, q) => { calls.push([m, q]); return reply(); } } };
+      const ask = (b) => hit('POST', '/v1/ai/split', { body: b });
+      let a = await ask({ t: '3 days, dumbbells, SECRETWORD knee' }), j = await a.json();
+      ok('the AI answers with facts, and only ones the app knows', a.status === 200 && j.f.days === 3 && j.f.kit === 'dumbbells' && j.f.avoid.join() === 'knee' && j.f.use[0] === 'Hammer curls b' && j.f.doctor === false && !('junk' in j.f), JSON.stringify(j));
+      const n1 = hubs.get('~ai').m.get('ai').n;
+      ok('what it used is counted from its own tokens', n1 === Math.ceil(1000 * 26668 / 1e6 + 50 * 204805 / 1e6), String(n1));
+      ok('and nothing typed is kept anywhere', !/SECRETWORD/.test(JSON.stringify([...env.SCHED.m]) + JSON.stringify([...hubs.get('~ai').m])) && env.SCHED.m.size === 0);
+      calls = []; await ask({ t: 'shorter', was: { days: 3, kit: 'nonsense', minutes: 45 }, now: ['Monday: Bench'] });
+      const sys = calls[0][1].messages.filter((x) => x.role === 'system').map((x) => x.content).join(' ');
+      ok('a change carries the facts so far, cleaned, and the split', /"minutes":45/.test(sys) && !/nonsense/.test(sys) && /Monday: Bench/.test(sys) && calls[0][1].messages.slice(-1)[0].content === 'shorter');
+      reply = () => ({ response: 'Sure! {"days": 4}' }); j = await (await ask({ t: 'four days' })).json();
+      ok('facts wrapped in talk are still read', j.f && j.f.days === 4, JSON.stringify(j));
+      reply = () => { throw new Error('3036: you have used up your daily free allocation'); }; a = await ask({ t: 'four days' }); j = await a.json();
+      ok('Cloudflare saying the free day is gone is passed on as that', a.status === 429 && j.error === 'day', JSON.stringify(j));
+      reply = () => { throw new Error('3040: capacity'); }; a = await ask({ t: 'four days' });
+      ok('and being busy is said as busy', a.status === 502 && (await a.json()).error === 'busy');
+      a = await ask({ t: ' ' }); ok('nothing typed asks nothing', a.status === 400);
+      calls = []; reply = () => ({ response: { days: 4 }, usage: { prompt_tokens: 1, completion_tokens: 1 } }); let last; for (let i = 0; i < 20; i++) last = await ask({ t: 'again' }); j = await last.json();
+      ok('one person has twenty goes a day', last.status === 429 && j.error === 'you' && calls.length < 20, JSON.stringify([j, calls.length]));
+      const st = hubs.get('~ai').m.get('ai'); st.p = {}; st.n = 8950; calls = []; a = await ask({ t: 'more' }); j = await a.json();
+      ok('it stops before the free day runs out, without asking the AI', a.status === 429 && j.error === 'day' && calls.length === 0, JSON.stringify(j));
+      st.d = '2020-01-01'; a = await ask({ t: 'more' }); ok('and starts again the next day', a.status === 200 && hubs.get('~ai').m.get('ai').n < 100);
+      env = { SCHED: kv(), LIVE: ns }; a = await ask({ t: 'more' }); ok('with no AI on the server it says so', a.status === 503);
+      env = saved;
+    }
     /* THE LIVE OBJECT: the real class, behind a stand-in namespace, one instance a code */
     {
       const { LiveHub } = await import('file://' + path.resolve(__dirname, '..', 'worker', 'index.js'));

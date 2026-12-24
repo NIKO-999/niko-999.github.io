@@ -847,7 +847,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const o = await open({});
       const p = o.page;
       await p.click('.lf-bar [data-v="lib"]'); await settle(p);
-      await p.click('#lfNewSplit'); await settle(p);
+      await p.click('#lfNewSplit'); await settle(p); await p.locator('.ai-seg [data-t="paste"]').last().click();
       await p.locator('.lf-sheet').last().locator('#lfSpPaste').fill(text); await p.waitForTimeout(800);
       return o;
     };
@@ -891,7 +891,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const o = await open({ goal: 4, hp: ['ul'] });
     const p = o.page;
     await p.click('.lf-bar [data-v="lib"]'); await settle(p);
-    await p.click('#lfNewSplit'); await settle(p);
+    await p.click('#lfNewSplit'); await settle(p); await p.locator('.ai-seg [data-t="paste"]').last().click();
     await p.locator('.lf-sheet').last().locator('#lfSpPaste').fill('Mon Push\nBench press 4x8\nTue Pull\nBarbell row 4x8\nWed Legs\nBack squat 4x6\nThu Upper\nOverhead press 3x8\nFri Lower\nLeg press 3x10'); await p.waitForTimeout(900);
     const days = await p.locator('.lf-sheet').last().locator('.lf-sp-day').count();
     await p.locator('.lf-sheet').last().locator('#lfSpN').fill('Five days'); await p.locator('.lf-sheet').last().locator('#lfSpSave').click(); await p.waitForTimeout(900);
@@ -1320,6 +1320,64 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('heavy flow with only mild cramps is not a day to be sent to rest', !/rest day/i.test(mildr[0]) && /Keep it shorter/.test(mildr[0]), mildr);
     ok('damaged entries cost themselves', bad.join('|') === '{"2026-12-01":1}||' || bad.join('|') === '{"2026-12-01":1}|{}|', bad);
     ok('every word on those buttons reads at 4.5 or better, light and dark', con.length === 2 && con.every((l) => l.length === 4 && l.every((v) => v >= 4.5)), con);
+  }
+
+  /* ── DESCRIBE YOUR SPLIT: a sentence is read by the AI into facts, the split is built here, and it can always be picked by hand */
+  {
+    const aiOpen = async (reply, o = {}) => {
+      const cx = await browser.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'en-GB' }), sent = [];
+      await cx.route((u) => !/^http:\/\/127\.0\.0\.1/.test(u.href) && !/^(data|blob):/.test(u.href), (r) => r.abort());
+      await cx.route('**/v1/ai/split', async (r) => { const b = JSON.parse(r.request().postData()); sent.push(b); const v = reply(b); await r.fulfill({ status: v.s || 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(v.s ? { error: v.e } : { f: v }) }); });
+      await cx.addInitScript(() => { window.__lfNoIntro = 1; if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' })); });
+      const p = await cx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => errs.push(String(e))); await p.goto(BASE + '/lift/'); await p.waitForTimeout(700);
+      await p.click('.lf-bar [data-v="lib"]'); await p.waitForTimeout(300); await p.click('#lfNewSplit'); await p.waitForTimeout(500);
+      const days = () => p.evaluate(async () => { const o = []; const n = document.querySelectorAll('.ai-dh').length; for (let i = 0; i < n; i++) { const h = () => document.querySelectorAll('.ai-dh')[i]; if (h().getAttribute('aria-expanded') !== 'true') h().click(); o.push([h().textContent, [...document.querySelectorAll('.ai-r span')].map((x) => x.textContent)]); } return o; });
+      return { cx, p, sent, days, say: async (t) => { await p.fill('#lfAiT', t); await p.click('#lfAiGo'); await p.waitForTimeout(500); }, ch: async (t) => { await p.fill('#lfAiC', t); await p.press('#lfAiC', 'Enter'); await p.waitForTimeout(500); }, txt: () => p.evaluate(() => document.querySelector('#lfAi').innerText) };
+    };
+    const base = { days: 3, minutes: 45, kit: 'dumbbells', avoid: ['knee'] }; let next = base;
+    const a = await aiOpen(() => next);
+    ok('Create split opens on Describe, with Paste and By hand beside it', await a.p.evaluate(() => [...document.querySelectorAll('.ai-seg button')].map((x) => x.textContent + x.getAttribute('aria-pressed')).join()) === 'Describetrue,Pastefalse,By handfalse' && await a.p.isDisabled('#lfAiGo'));
+    await a.say('3 days, dumbbells, 45 minutes, my knee hurts');
+    ok('it asks before anything typed leaves, and sends nothing until you say yes', await a.p.isVisible('#lfAiAsk') && a.sent.length === 0);
+    await a.p.click('#lfAiAsk .lf-su-no'); await a.p.waitForTimeout(400);
+    ok('Not now sends nothing and offers the list instead', a.sent.length === 0 && await a.p.isVisible('[aria-label="What you have"]'));
+    await a.p.click('text=Describe it in words'); ok('and what you typed is still there', /my knee hurts/.test(await a.p.inputValue('#lfAiT')));
+    await a.p.click('#lfAiGo'); await a.p.waitForTimeout(300); await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(400);
+    ok('Escape puts away the card and leaves the sheet and your words', !(await a.p.$('#lfAiAsk')) && await a.p.isVisible('#lfAi')); await a.p.click('text=Describe it in words');
+    await a.p.click('#lfAiGo'); await a.p.click('#lfAiAsk .lf-su-go'); await a.p.waitForTimeout(600);
+    let d = await a.days(), all = d.map((x) => x[1]).flat(), t = await a.txt();
+    ok('yes sends the words and nothing else', a.sent.length === 1 && Object.keys(a.sent[0]).join() === 't', JSON.stringify(a.sent));
+    ok('three days come back, five exercises each, about the time asked for', d.length === 3 && d.every((x) => x[1].length === 5 && /about 45 min/.test(x[0])), JSON.stringify(d));
+    ok('every one is dumbbells, and none is hard on the knee', all.every((x) => /dumbbell|raise|curl|push-up/i.test(x)) && !all.some((x) => /squat|lunge|step-up|leg ext/i.test(x)), all.join());
+    ok('it says what it understood and what it left out', /3 days/.test(t) && /45 min/.test(t) && /Easy on the knee/.test(t) && /Left out for your knee: squats, lunges and step-ups/.test(t), t);
+    ok('nothing is saved yet', !(await a.p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).pg)));
+    next = Object.assign({}, base, { short: ['fri'] }); await a.ch('Make Friday shorter');
+    const d2 = await a.days(), t2 = await a.txt();
+    ok('a change sends the facts so far, and only the day you named changes', a.sent[1].was.minutes === 45 && a.sent[1].now.length === 3 && JSON.stringify(d2.slice(0, 2)) === JSON.stringify(d.slice(0, 2)) && d2[2][1].length < 5, JSON.stringify(d2[2]));
+    ok('it says what came out, by name', /Friday: .*came out/.test(t2) && d[2][1].filter((x) => d2[2][1].indexOf(x) < 0).every((x) => t2.toLowerCase().indexOf(x.toLowerCase()) >= 0), t2);
+    await a.p.click('.ai-n button'); await a.p.waitForTimeout(200); ok('and Undo puts it back', JSON.stringify(await a.days()) === JSON.stringify(d));
+    next = Object.assign({}, base); await a.ch('hmm'); ok('a change that changes nothing says so, with no Undo', /Nothing changed/.test(await a.txt()) && !(await a.p.$('.ai-n button')));
+    next = Object.assign({}, base, { swap: [{ from: 'One-arm dumbbell rows', to: 'Hammer curls' }] }); await a.ch('swap rows for hammer curls');
+    ok('a swap puts in the one you named', /Hammer curls/.test(JSON.stringify((await a.days())[0])) && !/One-arm dumbbell rows/.test(JSON.stringify(await a.days())));
+    await a.p.click('text=Edit by hand'); await a.p.waitForTimeout(300);
+    ok('By hand opens the same days with a name filled in', await a.p.locator('.lf-sp-day').count() === 3 && await a.p.inputValue('#lfSpN') === '3-day full body' && await a.p.isHidden('#lfSpPaste'));
+    await a.p.click('.ai-seg [data-t="say"]'); await a.p.waitForTimeout(200); await a.p.click('#lfSpSave'); await a.p.waitForTimeout(900);
+    const pg = await a.p.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return [s.prog, s.pg]; });
+    ok('Save split saves it and turns it on', pg[1] && pg[1].length === 1 && pg[1][0].id === pg[0] && pg[1][0].d.length === 3 && pg[1][0].d.map((x) => x.w).join() === '1,3,5', JSON.stringify(pg));
+    await a.cx.close();
+    const why = {}; for (const [k, r] of [['day', { s: 429, e: 'day' }], ['busy', { s: 502, e: 'busy' }], ['lost', {}]]) { const b = await aiOpen(() => r); await b.p.evaluate(() => localStorage.setItem('lift.ai.v1', '1')); await b.say('blah blah'); why[k] = await b.txt(); if (k === 'day') { await b.p.click('[data-k="bodyweight"]'); await b.p.click('[aria-label="Days a week"] [data-k="4"]'); await b.p.click('[data-k="wrist"]'); await b.p.click('#lfAiGo'); await b.p.waitForTimeout(300); why.built = await b.days(); } await b.cx.close(); }
+    for (const w of [390, 320]) {
+      const g = await aiOpen(() => ({ s: 429, e: 'day' }), { w }), rows = () => g.p.evaluate(() => [...document.querySelectorAll('.ai-ch')].map((x) => { const b = [...x.children], r = b.map((y) => y.getBoundingClientRect()); return { n: b.length, even: Math.max(...r.map((q) => q.width)) - Math.min(...r.map((q) => q.width)) < 1, h: Math.min(...r.map((q) => q.height)), l: Math.round(r[0].left), r: Math.round(innerWidth - Math.max(...r.map((q) => q.right))), cut: b.some((y) => y.scrollWidth > y.clientWidth + 1) }; }));
+      const one = await rows(); await g.p.click('#lfAiPick'); await g.p.waitForTimeout(300); const two = await rows(), all = one.concat(two);
+      ok('the buttons to pick from are even and fill the row, like the rest of the app, at ' + w, one.length === 1 && two.length === 4 && all.every((x) => x.even && x.h >= 44 && x.l === x.r && !x.cut), all);
+      await (g.cx || g.p.context()).close();
+    }
+    ok('used up, busy and not understood each say which, and hand you the list', /used up for today/.test(why.day) && /didn.t answer/.test(why.busy) && /didn.t say enough/.test(why.lost) && [why.day, why.busy, why.lost].every((x) => /What you have/.test(x)), why);
+    ok('and the list builds one with no AI at all', why.built.length === 4 && !/push-up|dumbbell|barbell/i.test(JSON.stringify(why.built)), why.built);
+    const s = await aiOpen(() => Object.assign({}, base, { doctor: true, use: ['Underwater basket weaving'] }), { w: 320, h: 568 }); await s.p.evaluate(() => localStorage.setItem('lift.ai.v1', '1'));
+    const small = () => s.p.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(), o = []; sh.querySelectorAll('button, input, textarea').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > innerWidth + 1 || (r.height < 43.5 && !e.closest('.lf-seg')))) o.push((e.textContent || e.id).slice(0, 20) + ' ' + Math.round(r.height)); }); return o; });
+    const s1 = await small(); await s.say('three days'); const s2 = await small(), st = await s.txt(); ok('on the smallest phone everything fits and can be pressed', !s1.length && !s2.length, [s1, s2]);
+    ok('a health worry gets a doctor line first, and an exercise it does not know is said', /Check with your doctor or physio/.test(st) && /Underwater basket weaving isn.t in the library/.test(st), st); await s.cx.close();
   }
 
   /* ── THE MAKER'S PAGE: six totals, on one phone ── */
