@@ -1020,8 +1020,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     /* THE LOW END: light lifting less what you would burn anyway, 2.5 MET × 80 kg × 1 h = 200, and 80 kg is Solva's bodyweight */
     ok('today\'s target carries the hour Solva trained at the low end: 2.5 × 80 kg × 1 h = 200', await txt(page, '#fuLiftLine b') === '+200', await page.locator('#fuLiftLine').count() ? await txt(page, '#fuLiftLine b') : 'no line');
-    const ring = await page.evaluate(() => { const l = document.querySelector('#fuLiftLine'), g = document.querySelector('#fuSum .fu-ring').getBoundingClientRect(), m = document.querySelector('#fuMac').getBoundingClientRect(), lr = l.getBoundingClientRect(); return { t: l.textContent, under: lr.top >= g.bottom - 2 && lr.bottom <= m.top + 1, col: getComputedStyle(l).color, lift: getComputedStyle(document.documentElement).getPropertyValue('--lift-ink').trim() }; });
-    ok('what the session added is a purple line under the gauge, which says it is in the goal', ring.t === 'includes +200 from training' && ring.under && ring.col === 'rgb(' + [1, 3, 5].map((i) => parseInt(ring.lift.slice(i, i + 2), 16)).join(', ') + ')', ring);
+    const ring = await page.evaluate(() => { const l = document.querySelector('#fuLiftLine'), g = document.querySelector('#fuSum .fu-ring').getBoundingClientRect(), ea = document.querySelector('#fuEaten').getBoundingClientRect(), go = document.querySelector('#fuGoal').getBoundingClientRect(), lr = l.getBoundingClientRect(); return { t: l.textContent, said: l.getAttribute('aria-label'), under: lr.top >= g.bottom - 2 && lr.left >= ea.right && lr.right <= go.left && Math.abs(lr.top - ea.top) < 3, col: getComputedStyle(l).color, lift: getComputedStyle(document.documentElement).getPropertyValue('--lift-ink').trim() }; });
+    ok('what the session added is a purple figure under the ring, between what was eaten and the goal it is part of, and it is said to be in the goal', ring.t === '+200 from training' && /^The goal includes 200 /.test(ring.said) && ring.under && ring.col === 'rgb(' + [1, 3, 5].map((i) => parseInt(ring.lift.slice(i, i + 2), 16)).join(', ') + ')', ring);
     /* and it is on the calendar and on Progress */
     await page.click('.fu-bar [data-v="cal"]'); await settle(page);
     const calT = { dot: await page.locator('#fuGrid button.is-tr').count(), sum: await txt(page, '.fu-msum .fu-mtr') };
@@ -1296,8 +1296,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
          seven dates, a ring each, the day shown picked out */
       {
         const st = await page.evaluate(() => { const c = document.getElementById('fuStreak'); const bs = [...c.querySelectorAll('.fu-std button')], mon = fuMonday(parseYmd(fuDay)); const bars = bs.map((b, j) => { const r = b.querySelector('.fu-wkr').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), +b.querySelector('.fu-wkr b').textContent === addDays(mon, j).getDate() && b.dataset.k === ymd(addDays(mon, j)), b.querySelectorAll('svg circle').length, Math.round(b.getBoundingClientRect().height)]; });
-          return { bars, sel: bs.filter((b) => b.classList.contains('is-sel')).map((b) => b.dataset.k).join(), day: fuDay, now: bs.filter((b) => b.classList.contains('is-now')).length, ahead: bs.filter((b) => b.disabled).every((b) => b.dataset.k > tk()) && bs.filter((b) => !b.disabled).every((b) => b.dataset.k <= tk()), named: bs.every((b) => /^\w+day \d+ \w+, /.test(b.getAttribute('aria-label'))), label: c.querySelector('.fu-stt').textContent }; });
-        ok('the week is its seven dates, a ring each and a real press target, the day shown picked out and the days ahead not pressable', st.bars.length === 7 && st.bars.every((b) => b[0] === 32 && b[1] === 32 && b[2] && b[3] >= 1 && b[4] >= 44) && st.sel === st.day && st.now <= 1 && st.ahead && st.named && /\/ 7/.test(st.label), st);
+          return { bars, sel: bs.filter((b) => b.classList.contains('is-sel')).map((b) => b.dataset.k).join(), day: fuDay, now: bs.filter((b) => b.classList.contains('is-now')).length, ahead: bs.filter((b) => b.disabled).every((b) => b.dataset.k > tk()) && bs.filter((b) => !b.disabled).every((b) => b.dataset.k <= tk()), named: bs.every((b) => /^\w+day \d+ \w+, /.test(b.getAttribute('aria-label'))), label: c.getAttribute('aria-label'), head: c.querySelectorAll('.fu-sth, .fu-stt').length, kids: c.children.length }; });
+        ok('the week is its seven dates, a ring each and a real press target, the day shown picked out and the days ahead not pressable', st.bars.length === 7 && st.bars.every((b) => b[0] === 32 && b[1] === 32 && b[2] && b[3] >= 1 && b[4] >= 44) && st.sel === st.day && st.now <= 1 && st.ahead && st.named && / of 7 /.test(st.label) && st.head === 0 && st.kids === 1, st);
       }
       /* a Recent long enough to reach the foot of the sheet, or the message
          check below is true of any layout at all */
@@ -2169,6 +2169,22 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
          card is the accent and nothing else, so nothing on it animates */
       const st = await page.evaluate(() => { const c = document.getElementById('fuStreak'); return { anim: c.getAnimations({ subtree: true }).map((a) => a.animationName), shadow: getComputedStyle(c).boxShadow, card: getComputedStyle(document.getElementById('fuSum')).boxShadow }; });
       ok('at a mythic run Today\'s streak card still has no animation and no glow', st.anim.length === 0 && st.shadow === st.card, st);
+      /* THE STREAK STANDS BESIDE TODAY, where the week card's own heading was: the number, its
+         words and the flame, in the accent, clear of the buttons. On another day it is not drawn,
+         and on a narrow phone its words go and the number and flame say it */
+      const stk = async () => page.evaluate(() => { const s = document.getElementById('fuStk'); if (!s) return null; const r = s.getBoundingClientRect(), h = document.querySelector('.fu-dayhd .fu-h1'), a = document.querySelector('.fu-dayhd .fu-arr').getBoundingClientRect(), w = s.querySelector('.fu-stw');
+        const pr = document.createElement('i'); pr.style.color = 'var(--log-ink)'; document.body.appendChild(pr); const li = getComputedStyle(pr).color; pr.remove();
+        return { t: s.textContent, said: s.getAttribute('aria-label'), in: h.contains(s), words: !!w && w.getClientRects().length > 0, flame: s.querySelectorAll('svg').length, clear: r.right <= a.left - 4, level: Math.abs((r.top + r.bottom) / 2 - (h.getBoundingClientRect().top + h.getBoundingClientRect().bottom) / 2) < 6, col: getComputedStyle(s).color === li, anim: s.getAnimations({ subtree: true }).length, n: fuStreak(), sw: document.documentElement.scrollWidth }; });
+      const s390 = await stk();
+      ok('the streak stands beside Today: its number, its words and a flame in the accent, level with the name and clear of the buttons, with nothing on it moving', !!s390 && s390.in && s390.t === s390.n + '-day streak' && s390.said === s390.n + '-day streak' && s390.words && s390.flame === 1 && s390.clear && s390.level && s390.col && s390.anim === 0 && s390.n >= 100, s390);
+      await page.setViewportSize({ width: 320, height: 568 }); await settle(page);
+      const s320 = await stk();
+      ok('on a narrow phone its words go and the number and flame say it, still named in full, and nothing runs off the side', !!s320 && !s320.words && s320.said === s320.n + '-day streak' && s320.flame === 1 && s320.clear && s320.sw <= 320, s320);
+      await page.setViewportSize({ width: 390, height: 844 }); await settle(page);
+      await page.click('.fu-dayhd [aria-label="Day before"]'); await settle(page);
+      const sY = await page.evaluate(() => ({ stk: !!document.getElementById('fuStk'), h1: document.querySelector('.fu-dayhd .fu-h1').textContent }));
+      ok('another day has no streak beside its name: it is a fact about now, and that heading has a way back beside it', sY.stk === false && sY.h1 === 'Yesterday', sY);
+      await page.evaluate(() => { fuDay = tk(); fuRender(); }); await settle(page);
     }
     const marks = await page.evaluate(() => [14, 15, 44, 60, 99, 100, 349, 365, 401].map((n) => fuStreakMark(n) + ':' + ((fuRarity(fuStreakMark(n)) || {}).n || '')).join());
     /* ONE CARD ON YOUR PAGE: the profile sheet lists what you earned and the
@@ -3830,7 +3846,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const see = () => page.evaluate(() => { const q = (x) => document.querySelector(x), css = (x, p) => q(x) && getComputedStyle(q(x))[p];
       const pr = document.createElement('i'); pr.style.color = 'var(--ch)'; document.body.appendChild(pr); const ch = getComputedStyle(pr).color; pr.remove();
       return { ch, on: q('#fuCheat').getAttribute('aria-pressed'), btn: css('#fuCheat', 'backgroundColor') === ch, ring: css('#fuSum .fu-arc', 'stroke') === ch, bar: css('.fu-std .is-now .a', 'stroke') === ch,
-        figs: [q('.fu-stc').getAttribute('aria-label'), q('.fu-sum').textContent, q('#fuMac').textContent].join('|'), rec: S.cheat.slice() }; });
+        figs: [q('.fu-stc').getAttribute('aria-label'), q('#fuSum').textContent].join('|'), rec: S.cheat.slice() }; });
     const a = await see();
     await page.click('#fuCheat'); await ringRest(page); const b = await see();
     ok('before the press nothing on Today is the cheat colour', a.on === 'false' && !a.btn && !a.ring && !a.bar && !a.rec.length, a);
@@ -3904,12 +3920,18 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       S.log = {}; [0, 1, 2, 3, 4, 5, 6, 7, 8].forEach((n) => { S.log[day(n)] = { e: [{ id: 'z' + n, m: 'l', fd, sn: '100 g', sm: 1, q: 2, t: 1 }, { id: 'y' + n, m: 'l', fd: fb, sn: '100 g', sm: 1, q: 1, t: 2 }], w: [] }; });
       S.tg = { goal: 'keep', cm: 180, age: 31, sex: 'm', act: 1, own: { p: 160, c: 220, f: 60 } }; fuSaveNow(); fuRender(); });
     await ringRest(page);
-    /* THE GAUGE: eaten, what is left, the goal, read across; the arc is the share eaten */
+    /* THE RING BESIDE ITS MACROS: what is left in a whole ring, a line a macro at its right,
+       and under a rule the sum read across; the arc is the share eaten */
     const g = await page.evaluate(() => { const q = (x) => document.querySelector(x), r = (x) => q(x).getBoundingClientRect(), t = fuDayTot(tk()), tg = fuTarget(tk()), a = q('#fuSum .fu-arc');
-      return { eaten: q('#fuEaten b').textContent, goal: q('#fuGoal b').textContent, mid: q('#fuSum .fu-mid b').textContent, lbl: q('#fuSum .fu-mid small').textContent, off: parseFloat(a.style.strokeDashoffset), want: FU_ARC * (1 - Math.min(1, t.k / tg.k)), arc: FU_ARC, circ: FU_CIRC, da: a.getAttribute('stroke-dasharray'),
-        order: (() => { const tx = (q) => { const g = document.createRange(); g.selectNodeContents(document.querySelector(q)); return g.getBoundingClientRect(); }, rg = r('#fuSum .fu-ring'); return tx('#fuEaten b').right <= rg.left + rg.width * .06 && tx('#fuGoal b').left >= rg.right - rg.width * .06 && tx('#fuEaten b').right < tx('#fuSum .fu-mid b').left && tx('#fuGoal b').left > tx('#fuSum .fu-mid b').right; })(), inRing: r('#fuSum .fu-mid b').left >= r('#fuSum .fu-ring').left && r('#fuSum .fu-mid b').right <= r('#fuSum .fu-ring').right, eq: document.querySelectorAll('#fuSum .fu-eq, #fuSum .fu-trs').length }; });
-    ok('the gauge reads across: eaten on its left, the goal on its right, and in it what is left, which is their difference', g.order && g.inRing && g.eq === 0 && /left$/.test(g.lbl) && num(g.goal) - num(g.eaten) === num(g.mid) && num(g.mid) > 0, g);
-    ok('its arc is three quarters of a circle, and as much of it is drawn as was eaten of the goal', Math.abs(g.arc - 0.75 * 2 * Math.PI * 62) < 0.05 && Math.abs(g.circ - 2 * Math.PI * 62) < 0.05 && g.da === '292.17 389.56' && Math.abs(g.off - g.want) < 0.6 && g.off > 1 && g.off < g.arc - 1, g);
+      const tx = (x) => { const rg = document.createRange(); rg.selectNodeContents(q(x)); return rg.getBoundingClientRect(); }, rg = r('#fuSum .fu-ring'), mc = r('#fuMac'), tt = r('#fuSum .fu-tot'), mb = tx('#fuSum .fu-mid b');
+      return { eaten: q('#fuEaten b').textContent, goal: q('#fuGoal b').textContent, mid: q('#fuSum .fu-mid b').textContent, lbl: q('#fuSum .fu-mid small').textContent, off: parseFloat(a.style.strokeDashoffset), want: FU_CIRC * (1 - Math.min(1, t.k / tg.k)), circ: FU_CIRC, da: a.getAttribute('stroke-dasharray'), rot: a.getAttribute('transform'),
+        round: Math.abs(rg.width - rg.height) < .6, side: rg.right < mc.left && Math.abs((rg.top + rg.bottom) / 2 - (mc.top + mc.bottom) / 2) < 1.5, cen: Math.abs((mb.left + mb.right) / 2 - (rg.left + rg.right) / 2) < 1 && mb.left > rg.left + rg.width * .1 && mb.right < rg.right - rg.width * .1,
+        order: tt.top >= Math.max(rg.bottom, mc.bottom) && tx('#fuEaten').right < tx('#fuGoal').left && Math.abs(r('#fuEaten').left - rg.left) < 1 && Math.abs(r('#fuGoal').right - mc.right) < 1 && Math.abs(r('#fuEaten').top - r('#fuGoal').top) < 1,
+        rows: [...document.querySelectorAll('#fuMac > div')].map((d) => { const n = d.querySelector('.fu-mn').getBoundingClientRect(), v = d.querySelector('.fu-mv').getBoundingClientRect(), k = d.querySelector('.fu-trk').getBoundingClientRect(); return [Math.round(n.left - mc.left), Math.round(mc.right - v.right), Math.round(k.left - mc.left), Math.round(mc.right - k.right), k.top >= Math.max(n.bottom, v.bottom) - 4, v.left > n.right]; }),
+        old: document.querySelectorAll('#fuSum .fu-gs, #fuSum .fu-sum, #fuSum .fu-eq, #fuSum .fu-trs').length }; });
+    ok('what is left is in a whole ring on the left with its macros down the right, each a name at the left of its line and its figures at the end, over the bar', g.round && g.side && g.cen && /left$/.test(g.lbl) && g.rows.length === 3 && g.rows.every((x) => x[0] === 0 && x[1] === 0 && x[2] === 0 && x[3] === 0 && x[4] && x[5]) && g.old === 0, g);
+    ok('under them the sum reads across, eaten from the ring\'s edge to the goal at the macros\' edge, and what is left is their difference', g.order && num(g.goal) - num(g.eaten) === num(g.mid) && num(g.mid) > 0, g);
+    ok('its arc is the whole circle from the top, and as much of it is drawn as was eaten of the goal', Math.abs(g.circ - 2 * Math.PI * 62) < 0.05 && g.da === '389.56 389.56' && /rotate\(-90 /.test(g.rot) && Math.abs(g.off - g.want) < 0.6 && g.off > 1 && g.off < g.circ - 1, g);
     await page.evaluate(() => { fuDayW(tk()).e.push({ id: 'big', m: 'd', fd: fuCleanFood({ n: 'Feast', per: { g: 0, p: 0, c: 0, f: 0, k: 4000 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }), sn: '1 serving', sm: 1, q: 1, t: 3 }); fuSaveNow(); fuRender(); });
     await ringRest(page);
     const ov = await page.evaluate(() => { const q = (x) => document.querySelector(x), bad = (() => { const p = document.createElement('i'); p.style.color = 'var(--bad)'; document.body.appendChild(p); const v = getComputedStyle(p).color; p.remove(); return v; })();
@@ -3956,7 +3978,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       for (const vp of [[390, 844], [320, 568]]) { await page.setViewportSize({ width: vp[0], height: vp[1] });
         fit.push(await page.evaluate(() => { S.un.e = 'kJ'; fuDayW(tk()).e.push({ id: 'kj', m: 'd', fd: fuCleanFood({ n: 'A very long name for a food that will not fit on one line of a small phone', br: 'A brand with a long name too', per: { g: 0, p: 150, c: 300, f: 100, k: 2900 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }), sn: '1 serving', sm: 1, q: 1, t: 9 }); fuRender();
           const o = { sw: document.documentElement.scrollWidth, w: innerWidth, out: [...document.querySelectorAll('#fuToday *')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.right > innerWidth + .5 || r.left < -.5); }).length,
-            cut: [...document.querySelectorAll('#fuSum .fu-gs b, #fuSum .fu-mid b, #fuMac .fu-mv, #fuToday .fu-mfd')].filter((x) => x.scrollWidth > x.clientWidth + 1).length, eaten: document.querySelector('#fuEaten b').textContent, cols: new Set([...document.querySelectorAll('.fu-std button')].map((b) => Math.round(b.getBoundingClientRect().top))).size };
+            cut: [...document.querySelectorAll('#fuSum .fu-tot, #fuSum .fu-mid b, #fuMac .fu-mv, #fuMac .fu-mn, #fuToday .fu-mfd')].filter((x) => x.scrollWidth > x.clientWidth + 1).length + ((() => { const m = document.querySelector('#fuSum .fu-mid b'), g = document.createRange(), rr = document.querySelector('#fuSum .fu-ring').getBoundingClientRect(); g.selectNodeContents(m); const t = g.getBoundingClientRect(); return t.left < rr.left + rr.width * .09 || t.right > rr.right - rr.width * .09 ? 1 : 0; })()), eaten: document.querySelector('#fuEaten b').textContent, cols: new Set([...document.querySelectorAll('.fu-std button')].map((b) => Math.round(b.getBoundingClientRect().top))).size };
           fuDayW(tk()).e = fuDayW(tk()).e.filter((x) => x.id !== 'kj'); S.un.e = 'kcal'; fuRender(); return o; })); }
       await page.setViewportSize({ width: 390, height: 844 });
       ok('nothing on Today runs off the side or is cut at 390 or at 320, in kJ with a five-figure day and a long food', fit.every((f) => f.sw <= f.w && f.out === 0 && f.cut === 0 && f.cols === 1 && f.eaten.length >= 6), fit);
@@ -4214,11 +4236,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.waitForTimeout(2000);
     const paused = await page.evaluate(() => ({ stops: window.__stops, sheet: [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join(), rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.querySelector('b').textContent + ':' + (r.querySelector('small') ? r.querySelector('small').textContent : '')), go: document.getElementById('fuSayGo') ? document.getElementById('fuSayGo').textContent : '' }));
     ok('a couple of seconds with no new word ends it without a press', early === 0 && paused.stops === 1 && paused.sheet === 'fuSay', { early, paused });
-    ok('a thing said that is none of your foods is a row that says so and searches, and only the rest is offered to log', paused.rows.length === 2 && paused.rows[0] === 'is-none:Dragonfruit sorbet:No match on your phone. Tap to search' && /^:Banana:/.test(paused.rows[1]) && /^Log 1 food/.test(paused.go), paused);
+    /* with searching allowed it has been looked up by now, and the stand-in database has nothing called that */
+    await page.waitForFunction(() => !document.querySelector('#fuSayList .is-busy'), null, { timeout: 5000 }).catch(() => {});
+    const paused2 = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.querySelector('b').textContent + ':' + (r.querySelector('small') ? r.querySelector('small').textContent : '')), go: document.getElementById('fuSayGo') ? document.getElementById('fuSayGo').textContent : '' }));
+    ok('a thing said that no list has is a row that says so and searches, and only the rest is offered to log', paused2.rows.length === 2 && paused2.rows[0] === 'is-none:Dragonfruit sorbet:No match found. Tap to search' && /^:Banana:/.test(paused2.rows[1]) && /^Log 1 food/.test(paused2.go), { paused, paused2 });
     if (paused.sheet !== 'fuSay') { await page.evaluate(() => { fuCloseAll(); fuSaySheet('l', tk(), window.__said, {}); }); await settle(page); }
     const offN = offReq.length;
-    await page.click('#fuSayList .fu-frw.is-none .fu-sayfind'); await settle(page); await page.waitForTimeout(400);
-    const srch = await page.evaluate(() => ({ sheet: document.querySelector('.fu-sheet').id, q: document.getElementById('fuQ').value, res: document.getElementById('fuRes').textContent.length }));
+    if (await page.locator('#fuSayList .fu-frw.is-none .fu-sayfind').count()) { await page.click('#fuSayList .fu-frw.is-none .fu-sayfind'); await settle(page); await page.waitForTimeout(400); }
+    const srch = await page.evaluate(() => ({ sheet: document.querySelector('.fu-sheet').id, q: document.getElementById('fuQ') ? document.getElementById('fuQ').value : null, res: document.getElementById('fuRes') ? document.getElementById('fuRes').textContent.length : 0 }));
     ok('its search is the add page with the words in the box, already searching: the press that asked is not asked for twice', srch.sheet === 'fuAdd' && srch.q === 'dragonfruit sorbet' && offReq.length > offN && offReq.slice(offN).every((u) => /dragonfruit/.test(u)), { srch, off: offReq.slice(offN) });
     await page.click('#fuAdd .fu-hbk'); await settle(page);
     /* Try again is the page already listening */
@@ -4266,6 +4291,47 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.evaluate(() => { fuCloseAll(); fuAddSheet('l', tk(), { pick: function () {} }); }); await settle(page);
     ok('finding an ingredient has no microphone', await page.locator('#fuAdd').count() === 1 && await page.locator('#fuMic').count() === 0);
     {
+      /* A FOOD SAID THAT IS NOT ON THE PHONE IS LOOKED UP. Reported with "Smiths chips": No match
+         on the list, and a search for the same words full of them */
+      {
+        const sp = (code, name, brand, kcal) => ({ code, product_name: name, brands: brand, countries_tags: ['en:australia'], serving_size: '27 g', serving_quantity: 27, nutriments: { proteins_100g: 6.5, carbohydrates_100g: 51, fat_100g: 33, 'energy-kcal_100g': kcal } });
+        const SM = [sp('9310015240010', 'Original Smith\u2019s', "Smith's", 547), sp('9310015240027', 'Thinly Cut Potato Chips Original', "Smith's", 548), sp('9310015240034', 'Salt & Vinegar', "Smith's", 533)];
+        const S_URL = OFF + '/cgi/search.pl**';
+        await page.route(S_URL, async (r) => { const q = new globalThis.URL(r.request().url()).searchParams.get('search_terms') || ''; await new Promise((z) => setTimeout(z, 350)); try { await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ products: /smith/i.test(q) ? SM : /sorbet/i.test(q) ? [sp('9310015249999', 'Mango sorbet', 'Weis', 120)] : [] }) }); } catch (e) {} });
+        const rd = () => page.evaluate(() => ({ rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => ({ c: r.className.replace('fu-frw', '').trim(), n: r.querySelector('b').textContent, t: r.textContent, on: r.querySelector('.fu-saytick') ? r.querySelector('.fu-saytick').getAttribute('aria-pressed') : null })), go: document.getElementById('fuSayGo').textContent, dis: document.getElementById('fuSayGo').disabled }));
+        const idle = () => page.waitForFunction(() => !document.querySelector('#fuSayList .is-busy'), null, { timeout: 6000 }).catch(() => {});
+        const o0 = offReq.length, d0 = await page.evaluate(() => ({ n: fuDayOf(tk()).e.length, rec: S.recent.length }));
+        await page.evaluate(() => fuCloseAll()); await settle(page);
+        await page.evaluate(() => { fuSaySheet('d', tk(), 'Log me 150 g of Smiths chips', {}); }); await page.waitForTimeout(120);
+        const busy = await rd(); await idle(); const got = await rd();
+        const asked = offReq.slice(o0);
+        ok('said and not on the phone, it is looked up without a press: the row says Searching, then is the product that carries every word said, at the amount said, ticked and ready to log', busy.rows.length === 1 && /is-busy/.test(busy.rows[0].c) && /Searching/.test(busy.rows[0].t) && busy.dis === true && got.rows.length === 1 && got.rows[0].c === '' && got.rows[0].n === 'Thinly Cut Potato Chips Original' && /Smith's \u00b7 150 g/.test(got.rows[0].t) && !/Closest/.test(got.rows[0].t) && got.rows[0].on === 'true' && /^Log 1 food \u00b7 822 kcal$/.test(got.go), { busy, got });
+        ok('what was asked for is the food\'s name and nothing else said: not the amount, not "log me"', asked.length > 0 && asked.every((u) => /search_terms=smiths(%20|\+)chips(&|$)/.test(u)), asked);
+        /* pressed only where there is something to log: on a build that found nothing the button is
+           off, and a press on it waits out the whole file instead of failing */
+        if (!got.dis) { await page.click('#fuSayGo'); await settle(page); }
+        const lg = await page.evaluate(() => { const e = fuDayOf(tk()).e, x = e[e.length - 1]; if (!x) return { n: 0 }; return { n: e.length, name: x.fd.n, g: Math.round(x.fd.per.g * x.sm * x.q), m: x.m, rec: S.recent[0] ? S.recent[0].n : '', now: fuSayItems('smiths chips 30 grams').map((it) => it.fd ? it.fd.n : 'NONE').join() }; });
+        ok('logged, it is 150 g of it in that meal and is on the phone from then on: said again it needs no search', lg.n === d0.n + 1 && lg.name === 'Thinly Cut Potato Chips Original' && lg.g === 150 && lg.m === 'd' && lg.rec === lg.name && lg.now === lg.name, lg);
+        await page.evaluate((d) => { const dd = fuDayW(tk()); if (dd.e.length > d.n) dd.e.pop(); S.recent = S.recent.filter((f) => f.n !== 'Thinly Cut Potato Chips Original'); fuSave(); fuCloseAll(); fuRender(); }, d0); await settle(page);
+        await page.evaluate(() => { fuSaySheet('d', tk(), 'dragonfruit sorbet and zzqq 20 grams', {}); }); await page.waitForTimeout(120); await idle();
+        const near = await rd();
+        ok('a search\'s answer is not the food: one that carries only some of the words is shown as the closest match and left unticked, and one that carries none is not shown at all', near.rows.length === 2 && near.rows[0].n === 'Mango sorbet' && /Closest match/.test(near.rows[0].t) && near.rows[0].on === 'false' && /is-out/.test(near.rows[0].c) && /is-none/.test(near.rows[1].c) && /No match found\. Tap to search/.test(near.rows[1].t) && near.dis === true && /Nothing to log/.test(near.go), near);
+        if (await page.locator('#fuSayList .fu-saytick').count()) { await page.click('#fuSayList .fu-saytick'); await settle(page); }
+        const put = await rd();
+        ok('its plus takes the closest match after all', put.rows.length > 0 && put.rows[0].on === 'true' && put.dis === false && /^Log 1 food/.test(put.go), put);
+        /* the search itself is stood in for here: a request that fails is a line in the console, and this file counts those */
+        await page.evaluate(() => fuCloseAll()); await settle(page);
+        await page.evaluate(() => { window.__offS = fuOffSearch; fuOffSearch = () => new Promise((res, rej) => setTimeout(() => rej(new Error('offline')), 200)); fuSaySheet('d', tk(), 'smiths chips', {}); }); await page.waitForTimeout(120); await idle();
+        const down = await rd();
+        ok('with no signal the row says it could not search, and nothing is guessed', down.rows.length === 1 && /is-none/.test(down.rows[0].c) && /Could not search\. Tap to try again/.test(down.rows[0].t) && down.dis === true, down);
+        await page.evaluate(() => { fuOffSearch = window.__offS; fuCloseAll(); }); await settle(page);
+        const o1 = offReq.length, w1 = workerReq.length;
+        await page.evaluate(() => { S.off = false; fuSave(); fuSaySheet('d', tk(), 'smiths chips 150 grams', {}); }); await page.waitForTimeout(900);
+        const shut = await rd();
+        ok('before searching online has been allowed nothing is asked of anybody: the row waits for its tap, which is where that is asked', shut.rows.length === 1 && /No match on your phone\. Tap to search/.test(shut.rows[0].t) && !/is-busy/.test(shut.rows[0].c) && offReq.length === o1 && workerReq.length === w1, { shut, off: offReq.slice(o1), wk: workerReq.slice(w1) });
+        await page.evaluate(() => { S.off = true; fuSave(); fuCloseAll(); }); await settle(page);
+        await page.unroute(S_URL);
+      }
       /* the list on a small phone, with a long name and a long sentence */
       await page.evaluate(() => { fuCloseAll(); S.mine.push(fuCleanFood({ id: fuId(), n: 'Slow cooked pulled pork shoulder with smoky barbecue sauce', br: 'A very long brand name indeed', per: { g: 100, p: 20, c: 5, f: 12 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' })); });
       await page.setViewportSize({ width: 320, height: 568 }); await settle(page);
@@ -4485,19 +4551,20 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     for (const W of [390, 430, 320]) {
       const { c, page } = await ctx(seed, { ctx: { viewport: { width: W, height: W === 320 ? 568 : 844 } }, frHide: true }), e0 = errors.length;
       const g = await page.evaluate(() => {
-        const tx = (e) => { const rg = document.createRange(); rg.selectNodeContents(e); const r = rg.getBoundingClientRect(); return { l: r.left, r: r.right, c: (r.left + r.right) / 2, t: r.top }; };
-        const bx = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, c: (r.left + r.right) / 2 }; };
-        const base = (e) => { const s = document.createElement('span'); s.style.cssText = 'display:inline-block;width:0;height:0'; e.appendChild(s); const y = s.getBoundingClientRect().bottom; s.remove(); return y; };
-        const S = document.querySelector('#fuSum'), figs = [S.querySelector('#fuEaten b'), S.querySelector('.fu-mid b'), S.querySelector('#fuGoal b')];
-        const ring = S.querySelector('.fu-ring').getBoundingClientRect();
-        return { figs: figs.map((e) => tx(e).c), bases: figs.map(base), labs: [S.querySelector('#fuEaten small'), S.querySelector('.fu-mid small'), S.querySelector('#fuGoal small')].map((e) => tx(e)),
-          cols: [...document.querySelectorAll('#fuMac > *')].map((e) => bx(e).c), names: [...document.querySelectorAll('#fuMac > *')].map((e) => tx(e.firstElementChild).c),
-          clear: [tx(figs[0]).r < ring.left + ring.width * .06, tx(figs[2]).l > ring.right - ring.width * .06],
-          card: bx(document.querySelector('#fuToday > .fu-card')), dock: [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).map(bx), sw: document.documentElement.scrollWidth };
+        const tx = (e) => { const rg = document.createRange(); rg.selectNodeContents(e); const r = rg.getBoundingClientRect(); return { l: r.left, r: r.right, c: (r.left + r.right) / 2, t: r.top, b: r.bottom }; };
+        const bx = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, c: (r.left + r.right) / 2, t: r.top, b: r.bottom, m: (r.top + r.bottom) / 2 }; };
+        const S = document.querySelector('#fuSum'), cs = getComputedStyle(S), ring = bx(S.querySelector('.fu-ring')), mac = bx(S.querySelector('#fuMac')), mid = S.querySelector('.fu-mid');
+        const stk = document.getElementById('fuStk'), h1 = document.querySelector('.fu-dayhd .fu-h1'), arr = document.querySelector('.fu-dayhd .fu-arr');
+        return { card: bx(S), pl: parseFloat(cs.paddingLeft), pr: parseFloat(cs.paddingRight), ring, mac, fig: tx(mid.querySelector('b')), lab: tx(mid.querySelector('small')),
+          rows: [...document.querySelectorAll('#fuMac > div')].map((d) => ({ n: tx(d.querySelector('.fu-mn')), v: tx(d.querySelector('.fu-mv')), k: bx(d.querySelector('.fu-trk')) })),
+          tot: bx(S.querySelector('.fu-tot')), ea: tx(S.querySelector('#fuEaten')), go: tx(S.querySelector('#fuGoal')),
+          stk: stk ? { t: stk.textContent, said: stk.getAttribute('aria-label'), r: bx(stk).r, hm: bx(h1).m, m: bx(stk).m, arr: bx(arr).l, col: getComputedStyle(stk).color } : null,
+          dock: [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).map(bx), sw: document.documentElement.scrollWidth };
       });
       const eq = (a, b, t) => Math.abs(a - b) <= (t || .6);
-      ok('at ' + W + ' eaten, what is left and the goal each stand on the middle of the macro under them, names and bars alike', g.figs.length === 3 && g.cols.length === 3 && g.figs.every((x, i) => eq(x, g.cols[i]) && eq(g.names[i], g.cols[i])) && g.labs.every((l, i) => eq(l.c, g.cols[i])), { figs: g.figs, cols: g.cols, names: g.names });
-      ok('at ' + W + ' the three figures share one baseline and their three labels one line, and neither side figure touches the ring', eq(g.bases[0], g.bases[1], .5) && eq(g.bases[2], g.bases[1], .5) && eq(g.labs[0].t, g.labs[1].t, .5) && eq(g.labs[2].t, g.labs[1].t, .5) && g.clear[0] && g.clear[1], { bases: g.bases, labs: g.labs.map((l) => l.t), clear: g.clear });
+      ok('at ' + W + ' the ring stands at the card\'s left edge and the macros run to its right edge, level with each other, and the figure and its label are on the ring\'s middle', eq(g.ring.l, g.card.l + g.pl) && eq(g.mac.r, g.card.r - g.pr) && g.mac.l > g.ring.r + 8 && eq(g.ring.m, g.mac.m, 1.5) && eq(g.fig.c, g.ring.c, 1) && eq(g.lab.c, g.ring.c, 1) && eq((g.fig.t + g.lab.b) / 2, g.ring.m, 4), { ring: g.ring, mac: g.mac, fig: g.fig, lab: g.lab });
+      ok('at ' + W + ' every macro is one line: names on one left edge, figures on one right edge, bars the full width under them, and the rows evenly apart', g.rows.length === 3 && g.rows.every((x) => eq(x.n.l, g.mac.l) && eq(x.v.r, g.mac.r) && eq(x.k.l, g.mac.l) && eq(x.k.r, g.mac.r) && x.v.l > x.n.r + 4 && x.k.t > Math.max(x.n.t, x.v.t)) && eq(g.rows[1].k.t - g.rows[0].k.t, g.rows[2].k.t - g.rows[1].k.t, .7), g.rows);
+      ok('at ' + W + ' the sum under them starts on the ring\'s edge and ends on the macros\' edge, on one line', g.tot.t >= Math.max(g.ring.b, g.mac.b) && eq(g.ea.l, g.ring.l) && eq(g.go.r, g.mac.r) && eq(g.ea.t, g.go.t, 1), { tot: g.tot, ea: g.ea, go: g.go });
       ok('at ' + W + ' the bar and its plus end where the cards end, and nothing runs off the side', g.dock.length === 2 && eq(g.dock[0].l, g.card.l) && eq(g.dock[1].r, g.card.r) && g.sw <= W, { dock: g.dock, card: g.card, sw: g.sw });
       await page.click('#fuBarAdd'); await page.waitForTimeout(600);
       const t = await page.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.right]; }; const row = document.querySelector('.fu-atabs'); return { tabs: [...document.querySelectorAll('.fu-atab')].map(r), tiles: r(document.querySelector('#fuAddBody .fu-tiles')), q: r(document.querySelector('.fu-search')), sw: row.scrollWidth, cw: row.clientWidth }; });
