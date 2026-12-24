@@ -24,6 +24,16 @@ Single-file apps that share a design system:
   lifting never. A week is judged by the goal it HAD (`S.gh`, `lfGoalAt`).
   Cycle: spotting is its own map (`S.cy.sp`) that nothing counting periods
   can see; `S.cy.sv` is mild 1 / strong 2, and mild never holds a weight.
+  Its advice (`lfCySay`) is put together from what was logged, so no two logs
+  read the same: `CY_ONE` one symptom, `CY_FL` bleeding with one, `CY_TWO` a
+  pair, and `CY_ADD` a line for each thing left over. What happens to the
+  weights is worked out (`lfCyWt`) and never written into those sentences. A
+  day off uses `CY_OFF`, a day with nothing logged `CY_CALM`. No phase names.
+  On request it never mentions pads, tampons or seeing a doctor. Home logs in
+  one press (`#lfCyPlus`), the Cycle view says the next 7 days (`lfCyNext`:
+  days, never a workout), and past periods are pressed in by their first day
+  (`lfCyPastSheet`). A Flo file or Apple Health is not built: neither has been
+  tried on real data.
   Describe your split (`aiPanel`, `/v1/ai/split`): Cloudflare's AI turns a
   sentence into FACTS (days, minutes, kit, what to go easy on) and `aiBuild`
   makes the split from the library, so nothing in it can be invented. The
