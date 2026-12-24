@@ -74,7 +74,7 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
-  Its site is `lift/about/`: `index.html` is the icon row over a frame,
+  Its site is `solva/` (`lift/about/` only forwards there): `index.html` is the icon row over a frame,
   `colour.html` the seven colours (one page, the hash says which), `site.html`
   Solvas. Medals are the app's own art moving in still metal: no spin and no
   sweep of light, both turned down. The globe's 184 million is IHRSA's count for
