@@ -4305,6 +4305,18 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and no time in the app is left to the phone to write', (require('fs').readFileSync(__dirname + '/../lift/index.html', 'utf8').match(/toLocaleTimeString/g) || []).length <= 1);
     await c.close();
   }
+
+  /* ── LAST TIME IS READ WHOLE on the narrowest phone: its weight and its reps ── */
+  {
+    const got = [];
+    for (const w of [82.5, 182.5]) {
+      const { c, page } = await open({ rt: [{ id: 'r1', n: 'Press', sp: '', ex: ['bench'], tg: { bench: [2, 8, 12] } }], pick: { d: '2026-10-30', id: 'r1' }, wo: [{ id: 'a', d: '2026-10-26', s: 1, e: 2, n: 'Press', rt: 'r1', x: [{ id: 'bench', n: 'Bench press', sets: [{ w, r: 10 }, { w, r: 12 }] }] }] }, null, { viewport: { width: 320, height: 640 } });
+      await page.click('#lfGo'); await settle(page); await page.click('.lf-session .lf-aim'); await settle(page);
+      got.push(...await page.evaluate(() => { const fits = (e, t, pad) => { const s = document.createElement('span'); s.style.cssText = 'position:absolute;white-space:nowrap;font:' + getComputedStyle(e).font + ';letter-spacing:' + getComputedStyle(e).letterSpacing; s.textContent = t; document.body.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return [t, Math.round(w), e.clientWidth, w <= e.clientWidth - pad]; }; return [...document.querySelectorAll('.lf-session .lf-prev')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); const w = r.getBoundingClientRect().width; return [e.textContent, Math.round(w), e.clientWidth, w <= e.clientWidth + .5]; }).concat([...document.querySelectorAll('.lf-session .lf-set input')].map((e) => fits(e, e.value, 6))); }));
+      await c.close();
+    }
+    ok('82.5×10 and 182.5×12 are not cut in the last-time column at 320, and what you type still has room beside them', got.length === 12 && got.every((g) => g[3]), got);
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

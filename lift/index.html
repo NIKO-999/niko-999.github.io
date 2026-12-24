@@ -1446,7 +1446,9 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
   /* the one you are on: its sets are listed right under it, so the dots go before its name is cut */
   .lf-ex:not(.is-fold) .lf-ex-dots { display: none; }
   /* 102.5 ran to the edges of its box: last time's column gives it the room */
-  .lf-set { grid-template-columns: 22px minmax(0, .8fr) minmax(0, 1.2fr) minmax(0, 1fr) 44px; gap: 6px; }
+  .lf-set { grid-template-columns: 22px minmax(0, .95fr) minmax(0, 1.2fr) minmax(0, .85fr) 44px; gap: 6px; }
+  /* last time is a weight AND its reps: at 12px 82.5×10 lost the reps to an ellipsis on a 320 phone */
+  .lf-session .lf-set .lf-prev { font-size: 10.5px; letter-spacing: -.02em; }
   .lf-sheet .lf-btn.is-bad { padding-left: 8px; padding-right: 8px; font-size: 14px; white-space: nowrap; }
 }
 /* THE GOAL LINE LOSES A WORD, NOT ITS END: on a 375 phone "workouts this week" was cut to "workouts this..." */
