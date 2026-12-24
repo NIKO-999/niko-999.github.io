@@ -1338,6 +1338,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const base = { days: 3, minutes: 45, kit: 'dumbbells', avoid: ['knee'] }; let next = base;
     const a = await aiOpen(() => next);
     ok('Create split opens on Describe, with Paste and By hand beside it', await a.p.evaluate(() => [...document.querySelectorAll('.ai-seg button')].map((x) => x.textContent + x.getAttribute('aria-pressed')).join()) === 'Describetrue,Pastefalse,By handfalse' && await a.p.isDisabled('#lfAiGo'));
+    ok('and the box is empty, with no example in it', await a.p.evaluate(() => { const t = document.getElementById('lfAiT'); return t.value === '' && !t.placeholder && !!t.getAttribute('aria-label'); }));
     await a.say('3 days, dumbbells, 45 minutes, my knee hurts');
     ok('it asks before anything typed leaves, and sends nothing until you say yes', await a.p.isVisible('#lfAiAsk') && a.sent.length === 0);
     await a.p.click('#lfAiAsk .lf-su-no'); await a.p.waitForTimeout(400);

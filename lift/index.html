@@ -10225,7 +10225,7 @@ function aiPanel(api) {
     }, function () { if (!chg) { pick = 'no'; paint(); } });
   }
   function askView(h) {
-    var ta = el('<textarea class="lf-field ai-ta" id="lfAiT" maxlength="400" rows="4" aria-label="Describe the split you want" placeholder="3 days a week with just dumbbells at home. About 45 minutes. My knee plays up."></textarea>'); ta.value = text;
+    var ta = el('<textarea class="lf-field ai-ta" id="lfAiT" maxlength="400" rows="4" aria-label="Describe the split you want"></textarea>'); ta.value = text;
     var go = mk(busy ? 'Reading it\u2026' : 'Build my split', 'lf-btn is-ink is-full'); go.id = 'lfAiGo'; go.disabled = !!busy || text.trim().length < 3; ta.disabled = !!busy;
     ta.addEventListener('input', function () { text = ta.value; go.disabled = text.trim().length < 3; });
     go.addEventListener('click', function () { ta.blur(); ask(text.trim()); });
@@ -20768,7 +20768,11 @@ function lfAccTok(h, dark, st) {
 function lfThemeCol() {
   var dark = document.documentElement.getAttribute('data-mode') !== 'light', tc = document.querySelector('meta[name="theme-color"]');
   if (tc) tc.setAttribute('content', dark ? '#000000' : lfBali.on ? '#f8f3e7' : document.body.classList.contains('lf-v-home') ? '#f9f9fb' : '#f2f2f7');
+  lfGround(dark ? '#000000' : lfBali.on ? '#f8f3e7' : '#f2f2f7');
 }
+/* WHAT SHOWS BEHIND THE KEYBOARD is the iPhone shell, not the page, and it was the light grey in every look: a white band under a black app. The shell is told the look's own ground. A build without the call ignores it. */
+var lfGrd = '';
+function lfGround(c) { if (c === lfGrd) return; lfGrd = c; try { if (LF_WGT && LF_WGT.ground) { var r = LF_WGT.ground({ color: c }); if (r && r.catch) r.catch(function () {}); } } catch (e) {} }
 function lfApplyMode() {
   var m = lfMode(), dark = m === 'dark' || (m === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
   document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
