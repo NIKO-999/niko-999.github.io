@@ -182,6 +182,20 @@ Single-file apps that share a design system:
   the calendar's bar and glow, whose month lists them under it (a slice in the
   bar's place was turned down). `--ch` goes teal when your
   accent is near the pink, the way training goes blue near its purple.
+  Today is the week's dates, a gauge and open meals, chosen off pictures of
+  another app's logger: seven dates, each in a ring that fills with its day
+  (a date takes you to that day, one ahead cannot be pressed); an open arc
+  with what is left in it, eaten on its left and the goal on its right,
+  training a line under it; a line a macro; and each meal's foods listed on
+  its card under a plus (`fuTodayRow`, its own class, never the meal page's
+  `.fu-ent`, since both are in the document at once). Protein, carbs and
+  fat are shades of your accent; with none chosen they are coral, teal and
+  gold, where they were three browns.
+  Friends is put away for now (`FR_HIDE`; `fuel2.frshow.v1` shows it on one
+  phone, which is how the suite reaches it) while its layout is chosen.
+  Behind that switch it opens on a feed of the day (`frFeed`): with Share
+  my calories on (`FRS.cal`) the record carries today and yesterday as
+  figures and times (`fd`), never a food, and the board is its second tab.
   Friends is a fifth tab, off until turned on: Lift's board for days on
   target, a ring of seven days each. It sends `/v1/fuelfr/<code>` a name,
   a hue, each of the last 35 days as under / on / over, the streaks and

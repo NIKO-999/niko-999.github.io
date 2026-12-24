@@ -906,7 +906,29 @@ function fuelFrClean(b, now) {
   /* NOT the streak card, the year of tracked days or which of the two a
      profile shows: they were stored and never served, which is data kept
      for no use. An older app still sends them; they stop here */
-  return { n, ac, d, st: int(b.st, 3650), bs: int(b.bs, 3650), ml };
+  /* THE FEED: today and yesterday as figures and times, sent only by a
+     phone with Share my calories on. Calories eaten and the goal, the
+     three macros with theirs, a cheat day, and what happened when: a meal
+     (b l d s) and its calories, protein reached (p), the goal passed (o),
+     a cheat day (c), a day on target (t), a streak mark (k). Never a
+     food. A phone with it off sends none, which clears what was here */
+  const fd = [];
+  if (Array.isArray(b.fd)) {
+    for (const x of b.fd.slice(0, 2)) {
+      if (!x || typeof x !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(x.k) || x.k < lo || x.k > hi) continue;
+      const m = (Array.isArray(x.m) ? x.m : []).slice(0, 6).map((v) => int(v, 2000));
+      while (m.length < 6) m.push(0);
+      const ev = [];
+      for (const e of (Array.isArray(x.ev) ? x.ev : []).slice(0, 12)) {
+        if (!e || typeof e !== 'object' || typeof e.y !== 'string' || !/^[bldspoctk]$/.test(e.y)) continue;
+        const t = Math.round(+e.t) || 0;
+        if (t < now - 4 * 864e5 || t > now + 2 * 864e5) continue;
+        ev.push({ y: e.y, t, k: int(e.k, 20000) });
+      }
+      fd.push({ k: x.k, e: int(x.e, 20000), g: int(x.g, 20000), m, ch: x.ch ? 1 : 0, ev });
+    }
+  }
+  return { n, ac, d, st: int(b.st, 3650), bs: int(b.bs, 3650), ml, fd };
 }
 /* WHO IS ASKING: their own code (`by`) and the key that writes it. A
    friend record is read only by somebody who has one, so a block means
@@ -923,7 +945,11 @@ function frDemoRec(now) {
   /* on target most days, a few under, the odd day over, two days not logged */
   const pat = [2, 2, 1, 2, 2, 3, 2, 2, 2, 1, 0, 2, 2, 2, 3, 2, 2, 1, 2, 2, 2, 2, 0, 2, 3, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2];
   for (let i = 0; i < pat.length; i++) if (pat[i]) d[new Date(now - (pat.length - 1 - i) * 864e5).toISOString().slice(0, 10)] = pat[i];
-  return { n: 'Sam (demo)', ac: 200, d, st: 6, bs: 14, at: now,
+  /* and a day for the feed: two meals this morning, by the server's clock */
+  const k0 = new Date(now).toISOString().slice(0, 10), d0 = Date.parse(k0 + 'T00:00:00Z');
+  const ev = [{ y: 'b', t: d0 + 1000, k: 520 }, { y: 'l', t: d0 + 2000, k: 690 }].filter((e) => e.t <= now);
+  const fd = [{ k: k0, e: 1210, g: 2300, m: [96, 170, 128, 250, 38, 70], ch: 0, ev }];
+  return { n: 'Sam (demo)', ac: 200, d, st: 6, bs: 14, at: now, fd,
     ml: [{ n: 'Overnight oats', p: 32, c: 58, f: 12 }, { n: 'Chicken rice bowl', p: 48, c: 70, f: 14 }] };
 }
 async function frWho(req, env, by, have) {
@@ -1544,7 +1570,7 @@ export default {
           hid = await frList(env, 'fuelfrhd:' + who.code);
           if (hid.indexOf(ff[1]) >= 0) return json(req, { error: 'nobody has that code' }, 404);
         }
-        const out = { n: rec.n, ac: rec.ac, d: rec.d, st: rec.st, bs: rec.bs, ml: (rec.ml || []).filter((m) => hid.indexOf(ff[1] + '|' + m.n) < 0), at: rec.at };
+        const out = { n: rec.n, ac: rec.ac, d: rec.d, st: rec.st, bs: rec.bs, ml: (rec.ml || []).filter((m) => hid.indexOf(ff[1] + '|' + m.n) < 0), fd: rec.fd || [], at: rec.at };
         /* who added you is yours alone: their codes and names go to nobody else */
         if (self) out.fo = await frList(env, 'fuelff:' + ff[1]);
         return json(req, out);
