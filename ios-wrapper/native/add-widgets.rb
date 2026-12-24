@@ -68,6 +68,18 @@ app.build_configurations.each do |c|
   c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
 end
 
+# the other app icons, one per app colour and one for Solvas (lift/index.html LF_SKN, drawn by tools/make-icons.js colours). Xcode writes them into the Info.plist itself once they are named here.
+alts = Dir[File.join(root, 'assets', 'icons', 'AppIcon-*.png')].sort.map do |f|
+  n = File.basename(f, '.png')
+  set = File.join(ios, 'App', 'Assets.xcassets', "#{n}.appiconset")
+  FileUtils.mkdir_p(set)
+  FileUtils.cp(f, File.join(set, 'icon.png'))
+  File.write(File.join(set, 'Contents.json'), '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}')
+  n
+end
+abort 'no colour icons found' if alts.empty?
+app.build_configurations.each { |c| c.build_settings['ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES'] = alts.join(' ') }
+
 # embed the extension in the app and make the app depend on it
 embed = app.new_copy_files_build_phase('Embed Foundation Extensions')
 embed.symbol_dst_subfolder_spec = :plug_ins

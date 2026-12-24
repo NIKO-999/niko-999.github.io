@@ -45,6 +45,14 @@ Single-file apps that share a design system:
   look fades to black and reloads; turning it ON sets a one-shot flag and
   the next open is a welcome (`lbHi`), never an ordinary open. Badges stay the
   app's own on request. Share cards, widgets and the Watch do not follow it.
+  THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
+  is one of seven (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink); it
+  dresses the app, share cards and widgets, changes the Home Screen icon
+  (`setIcon` on the plugin, only ever on a press) and is never sent.
+  `lift.accent.v1` is the one bar of hues, plus earned colours: your name's dot,
+  ring and row to friends, and nothing in the app. An old wheel colour moves to
+  the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
+  none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One

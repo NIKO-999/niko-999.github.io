@@ -369,7 +369,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const lt = await openRm(C2, RC, '2027-01-02'), f1 = await openRm(Object.assign({}, CY, { d: D('2026-12-21', 2) }), RC); await lt.pg.waitForTimeout(600); const c4 = [await lt.pg.evaluate(() => !!document.querySelector('#lfCyRecap')), await f1.pg.evaluate(() => !!document.querySelector('#lfCyRecap'))]; await lt.c.close(); await f1.c.close();
     ok('later than three days in, or with no finished cycle, there is none', c4.join() === 'false,false', c4);
   }
-  /* ── THE LIGHT FACE IS WHITE AND ITS ACCENT TYPE READS: a sheet is solid, and the accent as words clears 4.5 to 1 on it for the cream ── */
+  /* ── THE LIGHT FACE IS WHITE AND ITS ACCENT TYPE READS: a sheet is solid, and the accent as words clears 4.5 to 1 on it ── */
   {
     const LT = async (acc) => {
       const c = await browser.newContext(Object.assign({}, PHONE, { colorScheme: 'light' })); await c.addInitScript(freeze('2026-12-22T09:00:00'));
@@ -383,7 +383,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     };
     const l = await LT();
     ok('a sheet on the light page is solid white', l.sh.length > 0 && l.sh.every((x) => x === 'rgb(255, 255, 255) none'), l.sh);
-    ok('the cream reads as words on it', l.out[0] >= 4.5, l.out);
+    ok('the app colour reads as words on it', l.out[0] >= 4.5, l.out);
   }
   /* ── A DAY ON THE CALENDAR TAKES A FREEZE: pressing an untrained day the freeze sheet would offer shows Use a freeze with how many are ready; a trained day, a day too far back and a day with none ready do not ── */
   {
@@ -1015,14 +1015,14 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const run = async (wo, sel) => {
       const c = await browser.newContext(PHONE);
       await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.addInitScript(spy);
-      await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.accent.v1', '210'); localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo }))}); } } catch (e) {} window.__lfNoIntro = 1;`);
+      await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.skin.v1', 'violet'); localStorage.setItem('lift.accent.v1', '120'); localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo }))}); } } catch (e) {} window.__lfNoIntro = 1;`);
       const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
       await p.goto(`${BASE}/lift/`); await p.waitForTimeout(700);
       await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p); await p.click('#lfShVid'); await settle(p);
       return { c, p };
     };
     const px = (p, x, y) => p.evaluate(([x, y]) => [...document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(x, y, 1, 1).data].slice(0, 3).join(), [x, y]);
-    const lit = (p) => p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(0, 250, 1080, 1420).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 90) < 14 && Math.abs(d[i + 1] - 163) < 14 && Math.abs(d[i + 2] - 237) < 14) n++; return n; });
+    const lit = (p) => p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(0, 250, 1080, 1420).data; let n = 0; for (let i = 0; i < d.length; i += 4) if ((Math.abs(d[i] - 122) < 14 && Math.abs(d[i + 1] - 60) < 14 && Math.abs(d[i + 2] - 196) < 14) || (Math.abs(d[i] - 163) < 14 && Math.abs(d[i + 1] - 90) < 14 && Math.abs(d[i + 2] - 237) < 14)) n++; return n; });
     const made = (p) => p.waitForFunction(() => { const b = document.querySelector('#lfCardShare'); return b && !b.disabled; }, null, { timeout: 25000 }).then(() => true, () => false);
     const big = run([W('a', '2026-10-23', 'Upper body strength and conditioning', 12, 20), W('b', '2026-10-30', 'Upper body strength and conditioning', 12, 30)]);
     const one = run([W('a', '2026-10-30', 'Pull', 3, 20)]);
@@ -1408,7 +1408,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const wo = [S0([13, 7, 'Push', 50]), S0([15, 7, 'Pull', 50])].concat(names.map((n, i) => S0([19 + i, 6, n, 60]))).concat([Object.assign(S0([21, 18, 'Pilates', 0]), { x: [], ac: { k: 'pilates', m: 50 } })]);
     const c = await browser.newContext(PHONE);
     await c.addInitScript(freeze('2026-10-25T20:30:00')); await c.addInitScript(spy);
-    await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.accent.v1', '210'); localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 5, tour: true, wo }))}); } } catch (e) {} window.__lfNoIntro = 1;`);
+    await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.skin.v1', 'violet'); localStorage.setItem('lift.accent.v1', '120'); localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 5, tour: true, wo }))}); } } catch (e) {} window.__lfNoIntro = 1;`);
     const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
     await p.goto(`${BASE}/lift/`); await p.waitForSelector('#lfWeekSum', { timeout: 20000 }).catch(() => {}); await settle(p);
     await p.evaluate(() => document.querySelector('#lfWsShare').click()); await settle(p);
@@ -1416,7 +1416,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* when each thing is first drawn, counted from the title of the take that is playing */
     await p.evaluate(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText; window.__at = {}; C.fillText = function (t) { if (this.canvas.width === 1080 && this.globalAlpha > .1) { const k = String(t).replace(/\u00a0/g, ' ').replace(/^[\d,]+ kg$/, 'KG'); if (!(k in window.__at)) window.__at[k] = performance.now(); } return ft.apply(this, arguments); }; document.querySelector('.lf-sh-md [data-m="light"]').click(); });
     const made = await p.waitForFunction(() => { const b = document.querySelector('#lfCardShare'); return b && !b.disabled; }, null, { timeout: 25000 }).then(() => true, () => false);
-    const got = await p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(0, 0, 1080, 1920).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] - d[i] > 90) n++; return { n, at: window.__at, page: d[0], tx: window.__tx, by: window.lfStoryBytes }; });
+    const got = await p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(0, 0, 1080, 1920).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] - d[i + 1] > 90) n++; return { n, at: window.__at, page: d[0], tx: window.__tx, by: window.lfStoryBytes }; });
     /* THE LOGO IS THE BAR, NOT ITS TILE: the icon's violet glow is not black, so a loose cut-off draws a box behind the bar */
     const logo = await p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(74, 263, 74, 74).data; let ink = 0, box = 0; for (let y = 0; y < 74; y++) for (let x = 0; x < 74; x++) { const v = d[(y * 74 + x) * 4]; if (v < 90) ink++; if ((y < 14 || y > 62) && v < 240) box++; } return { ink, box }; });
     ok('the logo on it is the bar alone, with no box behind it', logo.ink > 400 && logo.ink < 2600 && logo.box === 0, logo);
@@ -1731,44 +1731,6 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('Appearance has no Title or Flair row, and nothing is drawn beside a name', tfh.rows === 0 && tfh.flair === 0 && tfh.title === 0 && tfh.pills === 0, tfh);
     ok('titles and flairs earned are not counted as new, but the seen-list still holds them so they do not all arrive as news if they come back', /^(fm)?$/.test(tfh.kinds) && /ti/.test(tfh.every), tfh);
     ok('nothing about them is sent to a friend, and what you chose stays saved', tfh.sent === '{}' && tfh.kept, tfh);
-    /* THE COLOUR IS A BAR AND IT FOLDS: hues left to right, neutrals in a bar under it, and the heading shuts the lot and says what you are wearing */
-    const bar = await p.evaluate(async () => {
-      const T = window.__ft, o = {}, wait = (n) => new Promise((r) => setTimeout(r, n)), was = localStorage.getItem('lift.accent.v1');
-      const row = T.lfAppearance(); document.body.appendChild(row); row.click(); await wait(700);
-      const wh = document.getElementById('lfWheel'), nb = document.getElementById('lfNeuBar'), cf = document.getElementById('lfColFold'), cb = document.getElementById('lfColBody');
-      const rw = wh.getBoundingClientRect(), nw = nb.getBoundingClientRect(), ev = (el, t, x, y) => el.dispatchEvent(new PointerEvent(t, { pointerId: 9, clientX: x, clientY: y, button: 0, bubbles: true }));
-      o.isBar = rw.width > rw.height * 4 && nw.width > nw.height * 4;
-      ev(wh, 'pointerdown', rw.left + 14 + (rw.width - 28) * 0.5, rw.top + 20); ev(wh, 'pointerup', rw.left + 14 + (rw.width - 28) * 0.5, rw.top + 20); await wait(300);
-      o.hue = Math.round(+localStorage.getItem('lift.accent.v1')); o.cap = document.getElementById('lfColNow').textContent;
-      ev(nb, 'pointerdown', nw.left + nw.width * 0.3, nw.top + 10); ev(nb, 'pointerup', nw.left + nw.width * 0.3, nw.top + 10); await wait(300);
-      o.neu = +localStorage.getItem('lift.accent.v1'); o.nk = nb.classList.contains('is-nk');
-      /* picking a colour draws the app again, so the heading and the bars are found again each time */
-      const g = (id) => document.getElementById(id);
-      g('lfColFold').click(); await wait(900); o.shut = g('lfColBody').hidden && g('lfColFold').getAttribute('aria-expanded') === 'false'; o.say = g('lfColNow').textContent;
-      g('lfColFold').click(); await wait(900); o.open = !g('lfColBody').hidden && g('lfColBody').getBoundingClientRect().height > 100;
-      [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.lf-x').click(); await wait(500); row.remove();
-      if (was === null) localStorage.removeItem('lift.accent.v1'); else localStorage.setItem('lift.accent.v1', was); return o;
-    });
-    ok('the colour is two bars, not a ring: a press on the middle of the hue bar picks the middle hue, one on the neutral bar picks a neutral', bar.isBar && bar.hue >= 170 && bar.hue <= 190 && bar.neu >= 1000 && bar.nk, bar);
-    ok('the Colour heading shuts the bars on the shutter, still says what you are wearing, and opens them again', bar.shut && bar.say.length > 0 && bar.open, bar);
-    /* SHADES, SPECIAL AND EARNED ARE BARS TOO, and a locked earned colour is pressed without being worn */
-    const pal = await p.evaluate(async () => {
-      const T = window.__ft, o = {}, wait = (n) => new Promise((r) => setTimeout(r, n)), was = localStorage.getItem('lift.accent.v1');
-      const row = T.lfAppearance(); document.body.appendChild(row); row.click(); await wait(700);
-      const ev = (el, t, x, y) => el.dispatchEvent(new PointerEvent(t, { pointerId: 11, clientX: x, clientY: y, button: 0, bubbles: true }));
-      const tap = (el, f) => { const r = el.getBoundingClientRect(); ev(el, 'pointerdown', r.left + r.width * f, r.top + 10); ev(el, 'pointerup', r.left + r.width * f, r.top + 10); };
-      o.tabs = [...document.querySelectorAll('#lfPal button')].map((b) => b.dataset.t).join(',');
-      o.grids = document.querySelectorAll('.lf-sw, .lf-th, .lf-swg, .lf-thg').length;
-      const sh = document.getElementById('lfShades'); tap(sh, 0.5); await wait(300); o.shade = +localStorage.getItem('lift.accent.v1');
-      document.querySelector('#lfPal [data-t="lfThemes"]').click(); await wait(500);
-      const th = document.getElementById('lfThemes'), segs = [...th.children].filter((i) => !i.classList.contains('lf-wh-nk')), k = segs.findIndex((i) => i.classList.contains('is-lock'));
-      o.n = segs.length; o.locked = k;
-      if (k >= 0) { const before = localStorage.getItem('lift.accent.v1'); tap(th, (k + .5) / segs.length); await wait(300); o.kept = localStorage.getItem('lift.accent.v1') === before; o.said = /Earn/.test((document.querySelector('.lf-toast') || {}).textContent || ''); }
-      [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.lf-x').click(); await wait(500); row.remove();
-      if (was === null) localStorage.removeItem('lift.accent.v1'); else localStorage.setItem('lift.accent.v1', was); return o;
-    });
-    ok('the palette is three bars, Shades, Special and Earned, with no grid of circles left', pal.tabs === 'lfShades,lfSpecial,lfThemes' && pal.grids === 0 && pal.shade >= 1000, pal);
-    ok('pressing a locked earned colour says what opens it and does not wear it', pal.locked >= 0 && pal.kept && pal.said, pal);
     /* FINISH ASKS WHEN SETS ARE LEFT: the join above left a workout open with unticked sets */
     await p.waitForTimeout(600);
     /* Finish is in the header menu now, not at the foot of the list */
@@ -1844,13 +1806,14 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const read = () => [...document.querySelectorAll('.fr-row .fr-live-b')].map((x) => { const cs = getComputedStyle(x); return { fill: cs.webkitTextFillColor, color: cs.color, bg: cs.backgroundImage, anim: cs.animationName }; });
       o.n = read().length;
       o.plain = read();
-      T.lfAccentSet(1200, true); T.lfRender(); await wait(600);
-      o.earned = read(); o.worn = getComputedStyle(document.documentElement).getPropertyValue('--log').trim();
-      T.lfAccentSet(null, true); T.lfRender();
+      const app = () => getComputedStyle(document.documentElement).getPropertyValue('--log').trim(); o.app = app();
+      T.lfAccentSet(1200); T.lfRender(); await wait(600);
+      o.earned = read(); o.worn = app();
+      T.lfAccentSet(null); T.lfRender();
       return o;
     });
     const same = (a) => a.length === 1 && a[0].fill === a[0].color && a[0].bg === 'none' && a[0].anim === 'none';
-    ok('a friend\'s Training now is drawn in their own colour, and wearing an earned colour of your own leaves it alone', fl.n === 1 && fl.worn === '#5a5a66' && same(fl.plain) && same(fl.earned) && fl.earned[0].color === fl.plain[0].color, fl);
+    ok('a friend\'s Training now is drawn in their own colour, and wearing an earned colour of your own leaves it alone', fl.n === 1 && fl.worn === fl.app && fl.worn !== '#5a5a66' && same(fl.plain) && same(fl.earned) && fl.earned[0].color === fl.plain[0].color, fl);
     await c.close();
   }
 
@@ -2213,17 +2176,16 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const still = await openX({}, '2026-10-30T18:00:00', { reducedMotion: 'reduce' });
     ok('under Reduce Motion a tap makes nothing move and nothing fly', await still.page.evaluate(() => { const T = window.__xt, h = T.lfStkTile('gift'); document.body.appendChild(h); T.lfStk.fx(h, 'gift'); return h.getAnimations({ subtree: true }).length === 0 && h.querySelectorAll('.lf-stk-p').length === 0; }));
     await still.c.close();
-    /* THE COLOURS: six of them, they move, and a locked one says which sticker opens it */
+    /* THE COLOURS: one opens with each sticker, it moves, and only the ones you have are offered */
     const col = await openX({ wo: [wo('2026-12-01', 'xm-x')] });
     await col.page.click('.lf-bar [data-v="you"]'); await col.page.waitForTimeout(500);
     await col.page.locator('#lfTheme').click(); await col.page.waitForTimeout(700);
-    await col.page.locator('#lfPal [data-t="lfThemes"]').click(); await col.page.waitForTimeout(600);
     const cs = await col.page.evaluate(() => { const th = document.getElementById('lfThemes'), segs = [...th.children].filter((i) => !i.classList.contains('lf-wh-nk')); return { n: segs.length, moving: segs.filter((i) => i.classList.contains('is-an')).length, names: segs.filter((i) => i.classList.contains('is-an')).map((i) => getComputedStyle(i).animationName), anim: segs.filter((i) => i.classList.contains('is-an')).every((i) => getComputedStyle(i).animationName !== 'none'), locked: segs.filter((i) => i.classList.contains('is-lock')).length }; });
-    ok('the Earned bar carries twelve Christmas colours that sway, and eleven of them are still locked after one sticker', cs.moving === 12 && cs.anim && cs.locked >= 10, cs);
+    ok('one sticker opens one Christmas colour and it sways; the ones not earned are not shown as padlocks', cs.moving === 1 && cs.anim && cs.locked === 0, cs);
     await col.c.close();
-    const cal = await openX({}, '2026-12-10T09:00:00', { reducedMotion: 'reduce' }); await cal.page.click('.lf-bar [data-v="you"]'); await cal.page.waitForTimeout(500);
-    await cal.page.locator('#lfTheme').click(); await cal.page.waitForTimeout(700); await cal.page.locator('#lfPal [data-t="lfThemes"]').click(); await cal.page.waitForTimeout(500);
-    ok('and under Reduce Motion they stand still', await cal.page.evaluate(() => [...document.querySelectorAll('#lfThemes > i.is-an')].every((i) => getComputedStyle(i).animationName === 'none')));
+    const cal = await openX({ wo: [wo('2026-12-01', 'xm-x')] }, '2026-12-10T09:00:00', { reducedMotion: 'reduce' }); await cal.page.click('.lf-bar [data-v="you"]'); await cal.page.waitForTimeout(500);
+    await cal.page.locator('#lfTheme').click(); await cal.page.waitForTimeout(700);
+    ok('and under Reduce Motion they stand still', await cal.page.evaluate(() => ((x) => x.length > 0 && x.every((i) => getComputedStyle(i).animationName === 'none'))([...document.querySelectorAll('#lfThemes > i.is-an')])));
     await cal.c.close();
     /* AFTER A WORKOUT: the new sticker on the summary, snow over it, and the snowman cheers when it closes */
     const fin = await openX({ wo: ['2026-11-20', '2026-11-25', '2026-11-30', '2026-12-04'].map((d, i) => wo(d.replace('2026-12-04', '2025-11-04'), 'xm-test', [{ w: 40 + i * 2.5, r: 10 }])) }, '2026-12-10T09:00:00');
@@ -2274,7 +2236,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('with nothing stored the app is light, even on a phone set to dark', fNone.mode === 'light' && fNone.bg === '#f2f2f7' && fNoneD.mode === 'light' && fNoneD.bg === '#f2f2f7', { fNone, fNoneD });
     ok('a stored Light is kept, and a stored Auto still follows the phone', fLight.mode === 'light' && fAuto.mode === 'light' && fAutoD.mode === 'dark', { fLight, fAuto, fAutoD });
     ok('and a stored value the app does not know falls back to light, not to the phone', fBad.mode === 'light', fBad);
-    /* A NEW COLOUR IS MARKED NEW: on its segment, on the Earned tab, on the Colour heading and on the Appearance row, with one Clear new, and the mark goes when you press the colour. People who already held colours are not shown them all as new. */
+    /* A NEW COLOUR IS MARKED NEW: on its segment, on the Earned heading and on the Appearance row, with one Clear new, and the mark goes when you press the colour. People who already held colours are not shown them all as new. */
     const seenOther = {}; for (let h = 1200; h < 1240; h++) if (h !== 1210) seenOther['th:' + h] = 1; seenOther['th:1299'] = 1; /* three sessions also earn a badge colour; mark every colour but Holly seen so Holly is the one new one */
     const colSeed = { wo: [wo('2026-12-01', 'xm-x'), wo('2026-12-02', 'xm-x'), wo('2026-12-03', 'xm-x')], nk: seenOther, nkth: true };
     const nc = await openX(colSeed, '2026-12-10T09:00:00');
@@ -2282,12 +2244,11 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const rowNew = await nc.page.evaluate(() => { const r = document.querySelector('#lfTheme'); return !!(r && r.querySelector('.lf-nkp')); });
     ok('the Appearance row is marked New while a colour is new', rowNew);
     await nc.page.locator('#lfTheme').click(); await nc.page.waitForTimeout(700);
-    await nc.page.locator('#lfPal [data-t="lfThemes"]').click(); await nc.page.waitForTimeout(600);
-    const before = await nc.page.evaluate(() => ({ segs: [...document.querySelectorAll('#lfThemes > i.is-new')].length, tab: !!document.querySelector('#lfPal [data-t="lfThemes"] .lf-nkp'), head: !!document.querySelector('#lfColFold .lf-cap .lf-nkp'), clear: [...document.querySelectorAll('.lf-nkc')].some((b) => /Clear new/.test(b.textContent)), dot: (() => { const s = document.querySelector('#lfThemes > i.is-new'); return s ? getComputedStyle(s, '::after').content : ''; })() }));
-    ok('Holly, earned by the Christmas Tree sticker, is the one new colour: a dot on its segment, a New on the Earned tab and on the Colour heading, and a Clear new', before.segs === 1 && before.tab && before.head && before.clear && before.dot !== 'none' && before.dot !== 'normal', before);
+    const before = await nc.page.evaluate(() => ({ segs: [...document.querySelectorAll('#lfThemes > i.is-new')].length, head: !!document.querySelector('#lfEarnT .lf-nkp'), clear: [...document.querySelectorAll('.lf-nkc')].some((b) => /Clear new/.test(b.textContent)), dot: (() => { const s = document.querySelector('#lfThemes > i.is-new'); return s ? getComputedStyle(s, '::after').content : ''; })() }));
+    ok('Holly, earned by the Christmas Tree sticker, is the one new colour: a dot on its segment, a New on the Earned heading, and a Clear new', before.segs === 1 && before.head && before.clear && before.dot !== 'none' && before.dot !== 'normal', before);
     await nc.page.locator('#lfThemes > i.is-new').click(); await nc.page.waitForTimeout(500);
-    const after = await nc.page.evaluate(() => ({ segs: document.querySelectorAll('#lfThemes > i.is-new').length, tab: !!document.querySelector('#lfPal [data-t="lfThemes"] .lf-nkp'), head: !!document.querySelector('#lfColFold .lf-cap .lf-nkp'), clear: [...document.querySelectorAll('.lf-nkc')].some((b) => /Clear new/.test(b.textContent)), seen: !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210'] }));
-    ok('pressing the colour wears it and takes its New away everywhere on the page, and remembers it', after.segs === 0 && !after.tab && !after.head && !after.clear && after.seen, after);
+    const after = await nc.page.evaluate(() => ({ segs: document.querySelectorAll('#lfThemes > i.is-new').length, head: !!document.querySelector('#lfEarnT .lf-nkp'), clear: [...document.querySelectorAll('.lf-nkc')].some((b) => /Clear new/.test(b.textContent)), seen: !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210'] }));
+    ok('pressing the colour wears it and takes its New away everywhere on the page, and remembers it', after.segs === 0 && !after.head && !after.clear && after.seen, after);
     await nc.c.close();
     const nb = await openX({ wo: colSeed.wo, nk: {} }, '2026-12-10T09:00:00');
     const base = await nb.page.evaluate(() => ({ nk: !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210'], flag: JSON.parse(localStorage.getItem('lift.v1')).nkth === true }));
@@ -2296,9 +2257,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const nk2 = await openX({ wo: colSeed.wo, nk: {}, nkth: true }, '2026-12-10T09:00:00');
     await nk2.page.click('.lf-bar [data-v="you"]'); await nk2.page.waitForTimeout(500);
     await nk2.page.locator('#lfTheme').click(); await nk2.page.waitForTimeout(700);
-    await nk2.page.locator('#lfPal [data-t="lfThemes"]').click(); await nk2.page.waitForTimeout(500);
     await nk2.page.locator('.lf-nkc', { hasText: 'Clear new' }).first().click(); await nk2.page.waitForTimeout(500);
-    ok('Clear new takes every new colour mark off at once', await nk2.page.evaluate(() => document.querySelectorAll('#lfThemes > i.is-new').length === 0 && !document.querySelector('#lfPal [data-t="lfThemes"] .lf-nkp') && !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210']));
+    ok('Clear new takes every new colour mark off at once', await nk2.page.evaluate(() => document.querySelectorAll('#lfThemes > i.is-new').length === 0 && !document.querySelector('#lfEarnT .lf-nkp') && !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210']));
     await nk2.c.close();
     /* THE STICKER ART: the stocking carries no letter, every sticker has the bevelled frame, and the star turns about its own centre when it is tapped, not about the middle of its box */
     const sa = await openX(rich, '2026-12-10T09:00:00');
@@ -3582,10 +3542,11 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
         const still = document.createElement('style'); still.textContent = '* { transition: none !important; }'; document.head.appendChild(still);
         const box = document.createElement('div'); document.body.appendChild(box);
         box.innerHTML = '<button class="lf-feel-b" aria-pressed="true"><i></i></button><button class="lf-btn is-log">Save</button><div class="lf-set is-done"><button class="lf-chk"><span></span></button></div><div class="lf-glow"></div><div class="lf-vr is-met"><i><b></b></i></div><span class="lf-wh-cap">x</span><div class="lf-cell is-now">1</div><div class="lf-ss-rest is-ready"><b class="lf-rs-c">1</b></div>';
+        const app0 = getComputedStyle(document.documentElement).getPropertyValue('--log').trim();
         const sheet = document.createElement('div'); sheet.innerHTML = '<button class="lf-feel-b" aria-pressed="true"><i></i></button>'; document.body.appendChild(sheet);
         for (let i = 0; i < T.THEMES.length; i++) {
-          T.lfAccentSet(1200 + i, true); T.lfAccOn(sheet, 1200 + i); n++;
-          const th = T.THEMES[i], root = getComputedStyle(document.documentElement), rgb = 'rgb(' + T.lfRgb(th.c).join(', ') + ')';
+          T.lfAccentSet(1200 + i); if (getComputedStyle(document.documentElement).getPropertyValue('--log').trim() !== app0) bad.push(T.THEMES[i].n + ' moved the app'); T.lfAccOn(box, 1200 + i); T.lfAccOn(sheet, 1200 + i); n++;
+          const th = T.THEMES[i], root = getComputedStyle(sheet), rgb = 'rgb(' + T.lfRgb(th.c).join(', ') + ')';
           if (root.getPropertyValue('--log').trim() !== th.c) bad.push(th.n + ' not worn');
           [...document.querySelectorAll('body *')].forEach((e) => { if (e.closest('.lf-ng, #lfThemes, .lf-em, canvas')) return; const g = getComputedStyle(e).backgroundImage; seen++; if (e.closest('div') && (box.contains(e) || sheet.contains(e)) && /gradient/.test(g) && !e.matches('.lf-glow')) bad.push(th.n + ' ' + e.className); });
           [box, sheet].forEach((b) => { const bg = getComputedStyle(b.querySelector('.lf-feel-b i')); if (bg.backgroundColor !== rgb || bg.backgroundImage !== 'none') bad.push(th.n + ' choice ' + bg.backgroundColor); });
@@ -3597,9 +3558,77 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await c.close(); return out;
     };
     const pc = await Promise.all(['dark', 'light'].map(run));
-    ok('every earned colour is one plain colour on the buttons, the ticks, the bars and the pressed choices, on your pages and on a friend\'s, light and dark', pc.every((x) => x.n >= 20 && x.seen > 500 && !x.nb && !x.svg), pc);
+    ok('every earned colour is one plain colour on the buttons, the ticks, the bars and the pressed choices of the page that wears it, and never moves the app\'s own, light and dark', pc.every((x) => x.n >= 20 && x.seen > 500 && !x.nb && !x.svg), pc);
     ok('what is written on it reads: at least 4.4 to 1 on every one of them', pc.every((x) => !x.low.length), pc.map((x) => x.low));
     ok('and the blend is still on a name', pc.every((x) => x.name), pc.map((x) => x.name));
+  }
+  /* ── THE APP COLOUR AND ICON, AND THE PROFILE COLOUR: seven colours dress the app and its icon and are never sent; one bar of hues is what friends see and touches nothing in the app ── */
+  {
+    const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+    const openC = async (o) => {
+      const c = await browser.newContext(Object.assign({}, PHONE, { colorScheme: 'dark', serviceWorkers: 'block' })); await c.addInitScript(freeze('2026-11-24T18:00:00'));
+      const seed = o.fresh ? '' : `if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [] })); ${(o.ls || []).map((q) => `localStorage.setItem('${q[0]}', '${q[1]}');`).join(' ')} }`;
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__calls = []; ${o.native ? "window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({}, { get: (t, k) => (a) => { window.__calls.push([k, a]); return Promise.resolve({}); } }) } };" : ''} try { ${seed} } catch (e) {}`);
+      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' })); const p = await c.newPage(); p.on('pageerror', (e) => errors.push('app colour: ' + e.message));
+      await p.route(/\/lift\/(index\.html)?$/, (r) => { let tx = fs.readFileSync(path.join(root, 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); r.fulfill({ body: tx.slice(0, i) + 'window.__co = { LF_SKN, lfSknNear, lfSknSet, lfSknKey, lfAccentSet, lfMoveBundle, lfApplyMv, lfApplyMode, frStats, NEUTRALS, lfLum, lfRgb, lfColourSheet };' + tx.slice(i), contentType: 'text/html' }); });
+      await p.goto(`${BASE}/lift/`); await p.waitForTimeout(700);
+      const at = () => p.evaluate(() => ({ skin: localStorage.getItem('lift.skin.v1'), pro: localStorage.getItem('lift.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim(), sent: __co.frStats().ac, icon: __calls.filter((q) => q[0] === 'setIcon').map((q) => q[1].name) }));
+      const page = async () => { await p.evaluate(() => { document.querySelectorAll('.lf-gq').forEach((e) => e.remove()); document.querySelector('.lf-bar [data-v="you"]').click(); }); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('#lfTheme').click()); await p.waitForTimeout(700); };
+      return { c, p, at, page };
+    };
+    const [nw, old, pink, junk] = await Promise.all([openC({ fresh: true, native: true }), openC({ native: true }), openC({ native: true, ls: [['lift.accent.v1', '330']] }), openC({ ls: [['lift.accent.v1', '205'], ['lift.skin.v1', 'constructor']] })]);
+    const s = { nw: await nw.at(), old: await old.at(), pink: await pink.at(), junk: await junk.at() };
+    ok('somebody new starts on Violet, and so does their profile', s.nw.skin === 'violet' && s.nw.pro === '270' && s.nw.log === '#a35aed', s.nw);
+    ok('somebody on cream lands on Gold, on pink on Pink, and their profile is left exactly as friends see it', s.old.skin === 'gold' && s.old.pro === null && s.old.sent === null && s.pink.skin === 'pink' && s.pink.sent === 330, s);
+    ok('a stored colour the app does not know is replaced by the nearest, not worn', s.junk.skin === 'teal' && s.junk.log === '#36c5b8', s.junk);
+    ok('nobody\'s icon is changed for them: the phone is not asked until a colour is pressed', !s.nw.icon.length && !s.old.icon.length && !s.pink.icon.length, s);
+    const near = await old.p.evaluate(() => { const f = __co.lfSknNear, n = (nm) => 1000 + __co.NEUTRALS.findIndex((q) => q.n === nm); return { red: f(0), orange: f(25), yellow: f(55), lime: f(83), green: f(140), blue: f(210), indigo: f(245), violet: f(270), pink: f(325), silver: f(n('Silver')), blush: f(n('Blush')), champagne: f(n('Champagne')), navy: f(n('Navy')) }; });
+    ok('each old colour goes to the nearest of the seven', near.red === 'ember' && near.orange === 'ember' && near.yellow === 'gold' && near.lime === 'green' && near.green === 'green' && near.blue === 'teal' && near.indigo === 'violet' && near.violet === 'violet' && near.pink === 'pink' && near.silver === 'graphite' && near.blush === 'pink' && near.champagne === 'gold' && near.navy === 'teal', near);
+    /* the two do not touch: pressed on the page, both ways */
+    await pink.page();
+    await pink.p.click('.lf-skn [data-k="teal"]'); await pink.p.waitForTimeout(400); const t1 = await pink.at();
+    ok('pressing a colour dresses the app and asks the phone for its icon, and what friends see stays', t1.skin === 'teal' && t1.log === '#36c5b8' && t1.sent === 330 && t1.icon.join() === 'AppIcon-Teal', t1);
+    const say = await pink.p.evaluate(() => ({ row: document.querySelector('#lfTheme em').textContent, on: [...document.querySelectorAll('.lf-skn [aria-checked="true"]')].map((b) => b.dataset.k).join(), link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }));
+    ok('the page and the row say so', say.row === 'Teal' && say.on === 'teal' && say.link === 'icons/teal.png', say);
+    await pink.p.locator('#lfWheel').scrollIntoViewIfNeeded(); const wb = await pink.p.locator('#lfWheel').boundingBox();
+    /* a violet: were the two still one, the app would leave teal for it */ await pink.p.mouse.click(wb.x + 14 + (wb.width - 28) * .75, wb.y + 20); await pink.p.waitForTimeout(400); const t2 = await pink.at();
+    const dot = await pink.p.evaluate(() => getComputedStyle(document.querySelector('.lf-cu-d')).backgroundColor);
+    ok('the bar changes what friends see and the dot by your name, and nothing in the app', t2.sent >= 268 && t2.sent <= 272 && t2.log === '#36c5b8' && t2.skin === 'teal' && t2.icon.length === 1 && /^rgb\(1[5-7]\d, 9\d, 2[34]\d\)$/.test(dot), [t2, dot]);
+    await pink.p.focus('#lfWheel'); await pink.p.keyboard.press('ArrowRight'); await pink.p.waitForTimeout(200);
+    ok('the arrows move it too', (await pink.at()).sent === t2.sent + 5);
+    await pink.p.evaluate(() => document.querySelector('.lf-skn [data-k="violet"]').click()); await pink.p.waitForTimeout(300);
+    ok('Violet puts the shipped icon back', (await pink.at()).icon.join() === 'AppIcon-Teal,');
+    await pink.p.reload(); await pink.p.waitForTimeout(600); const t3 = await pink.at();
+    ok('both are kept across a reload', t3.skin === 'violet' && t3.sent === t2.sent + 5, t3);
+    /* what is on the page */
+    await old.page();
+    const pg = await old.p.evaluate(() => { const im = [...document.querySelectorAll('.lf-skn img')]; return { n: im.length, ok: im.every((i) => i.naturalWidth === 180), rows: [...new Set([...document.querySelectorAll('.lf-skn button')].map((b) => Math.round(b.getBoundingClientRect().top)))].length, h: Math.min(...[...document.querySelectorAll('.lf-skn button')].map((b) => b.getBoundingClientRect().height)), gone: document.querySelectorAll('#lfNeuBar, #lfShades, #lfSpecial, #lfPal, #lfAccReset').length, wheels: document.querySelectorAll('.lf-wheel').length, earned: [document.querySelector('#lfThemes').hidden, document.querySelector('#lfEarnT').hidden], after: !!(document.querySelector('.lf-skn').compareDocumentPosition(document.querySelector('#lfWheel')) & 4) }; });
+    ok('seven icons over one bar: no second bar, no shades, no specials, and no Earned heading over nothing', pg.n === 7 && pg.rows === 2 && pg.ok && pg.h >= 44 && !pg.gone && pg.wheels === 1 && pg.earned.every(Boolean) && pg.after, pg);
+    const od = await old.p.evaluate(() => { const y = (q) => Math.round(document.querySelector(q).getBoundingClientRect().top), bx = document.querySelector('.lb-box'); return { y: [y('.lb-pick'), y('#lfMode'), y('.lf-skn'), y('#lfNameIn'), y('#lfWheel')], one: bx.contains(document.querySelector('.lb-pick')) && bx.contains(document.querySelector('#lfMode')) }; });
+    ok('the page reads down: the theme with light or dark in the same box, the icons, your name, and your colour last', od.one && od.y.every((v, i) => !i || v > od.y[i - 1]), od);
+    await old.p.setViewportSize({ width: 320, height: 640 }); await old.p.waitForTimeout(300);
+    ok('at 320 the seven stay inside the page', await old.p.evaluate(() => [...document.querySelectorAll('.lf-skn button')].every((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= 320; })));
+    ok('turning friends on asks for the profile colour alone', await old.p.evaluate(() => { const q = __co.lfColourSheet().el; return !!q.querySelector('#lfWheel') && !q.querySelector('.lf-skn'); }));
+    /* it reads, on both pages */
+    const rd = await junk.p.evaluate(() => { const T = __co, out = [], cr = (a, b) => { a = T.lfLum(T.lfRgb(a)); b = T.lfLum(T.lfRgb(b)); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }; ['dark', 'light'].forEach((m) => { localStorage.setItem('lift.mode.v1', m); T.lfApplyMode(); Object.keys(T.LF_SKN).forEach((k) => { T.lfSknSet(k); const g = getComputedStyle(document.documentElement), v = (n) => g.getPropertyValue(n).trim(); out.push([m, k, +cr(v('--log'), v('--on-log')).toFixed(2), +cr(v('--today-ink'), m === 'dark' ? '#2a2a2e' : '#ececf1').toFixed(2), +cr(v('--log'), m === 'dark' ? '#1c1c1f' : '#ffffff').toFixed(2)]); }); }); return out; });
+    ok('every colour reads: what is written on it, and it as words on a card, 4.5 to 1 on both pages, and a filled mark stands off the card', rd.length === 14 && rd.every((q) => q[2] >= 4.5 && q[3] >= 4.5 && q[4] >= 3), rd);
+    /* moving to a new phone takes both */
+    const mv = await junk.p.evaluate(() => { __co.lfSknSet('ember'); __co.lfAccentSet(120); const m = JSON.parse(__co.lfMoveBundle()).mv; __co.lfSknSet('violet'); __co.lfApplyMv(m); const a = localStorage.getItem('lift.skin.v1'); __co.lfApplyMv({ accent: '320' }); const b = localStorage.getItem('lift.skin.v1'); __co.lfApplyMv({ skin: 'toString' }); return [m.skin, m.accent, a, b, localStorage.getItem('lift.skin.v1')]; });
+    ok('moving phones carries both, an older copy gets the nearest, and a made-up one is refused', mv.join() === 'ember,120,ember,pink,pink', mv);
+    /* SOLVAS IS ITS OWN: the colours are not offered in it, do not move it, and its icon is its own both ways */
+    const sv = await openC({ native: true, ls: [['lift.skin.v1', 'pink'], ['lift.accent.v1', '330']] }); await sv.page();
+    await sv.p.evaluate(() => { window.__icons = []; document.querySelector('.lb-t[data-look="bali"]').click(); }); const i1 = (await sv.at()).icon; await sv.p.waitForTimeout(2600);
+    await sv.p.evaluate(() => { const h = document.querySelector('#lbHi'); if (h) h.remove(); }); const v1 = await sv.at(); await sv.page();
+    const inS = await sv.p.evaluate(() => { const g = document.querySelector('.lf-skn'), was = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(); __co.lfSknSet('ember'); const now = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(); localStorage.setItem('lift.skin.v1', 'pink'); return { shown: g.getBoundingClientRect().height, was, now, link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), bar: document.querySelector('#lfWheel').getBoundingClientRect().height }; });
+    ok('turning Solvas on asks for its own icon, hides the colours and is not moved by one; the profile bar is still there', i1.join() === 'AppIcon-Solvas' && inS.shown === 0 && inS.was === inS.now && inS.link === 'icons/solvas.png' && inS.bar > 30 && v1.sent === 330 && !v1.icon.length, [i1, v1, inS]);
+    await sv.p.evaluate(() => { __calls.length = 0; document.querySelector('.lb-t[data-look="own"]').click(); }); const i2 = (await sv.at()).icon; await sv.p.waitForTimeout(2400); const v2 = await sv.at();
+    ok('and going back to Classic brings your colour and its icon back', i2.join() === 'AppIcon-Pink' && v2.skin === 'pink' && v2.log === '#ff7eb6', [i2, v2]);
+    await sv.c.close();
+    /* the iPhone half names the same icons */
+    const names = await junk.p.evaluate(() => Object.keys(__co.LF_SKN).map((k) => __co.LF_SKN[k].ic).filter(Boolean).concat('AppIcon-Solvas')), sw = fs.readFileSync(path.join(root, 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/LiftWidgetsPlugin.swift'), 'utf8');
+    const png = names.map((n) => { const b = fs.readFileSync(path.join(root, 'ios-wrapper/assets/icons', n + '.png')); return [b.readUInt32BE(16), b.readUInt32BE(20), b[25]]; });
+    ok('every icon the app can ask for is in the iPhone build: 1024 square, no transparency, and known to the plugin', names.length === 7 && png.every((q) => q[0] === 1024 && q[1] === 1024 && q[2] === 2) && names.every((n) => sw.indexOf('"' + n + '"') > 0) && /name: "setIcon"/.test(sw) && names.every((n) => new RegExp('for N in [^;]*\\b' + n.slice(8) + '\\b').test(fs.readFileSync(path.join(root, '.github/workflows/ios-widgets.yml'), 'utf8'))), [names, png]);
+    await Promise.all([nw, old, pink, junk].map((q) => q.c.close()));
   }
   /* ── A WORKOUT KEEPS WHAT YOU DID: found by running whole workouts by hand. Every one of these lost something, or put it back wrong. */
   {

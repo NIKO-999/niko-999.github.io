@@ -935,7 +935,6 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 @media (prefers-reduced-motion: reduce) { .lf-rs-bar b { transition: none; } }
 .lf-rs-btn { margin-left: auto; flex: none; padding: 0 26px; min-height: 46px; }
 .lf-rs-t { font-size: 12px; line-height: 1.3; }
-.lf-quiet { min-height: 44px; padding: 0 16px; font-size: 13px; font-weight: 600; color: var(--quiet, var(--dim)); }
 .lf-rs-t { text-wrap: balance; }
 .lf-rs-side { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .lf-rs-l { font-size: 14px; font-weight: 700; color: var(--ink); }
@@ -1454,14 +1453,17 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .fr-rg-k { width: 12px; height: 12px; border-radius: 50%; background: var(--rc); }
 #frRings .fr-row.is-me .fr-t b { color: var(--ink); }
 #frRings .fr-wk { font-weight: 700; font-size: 15px; }
-/* THE COLOUR IS A BAR: the hues left to right, and the neutrals in a second bar under it. The knob rides the bar with a margin of its own width so it never leaves it at either end. */
+/* THE SEVEN APP COLOURS, four and three, each drawn as the icon it puts on the Home Screen. The one you are on has a ring in its own colour. */
+.lf-skn { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px; margin: 2px 0 6px; }
+.lf-skn button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0; border-radius: 16px; color: var(--dim); font-size: 13px; font-weight: 500; }
+.lf-skn img { display: block; width: 58px; height: 58px; border-radius: 14px; }
+.lf-skn [aria-checked="true"] { color: var(--ink); font-weight: 650; }
+.lf-skn [aria-checked="true"] img { box-shadow: 0 0 0 3px var(--sheet, var(--bg)), 0 0 0 5px var(--log); }
+.lf-skn button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* THE PROFILE COLOUR IS A BAR: the hues left to right, and the earned ones in a second bar under it. The knob rides the bar with a margin of its own width so it never leaves it at either end. */
 .lf-wheel { position: relative; height: 40px; margin: 10px 2px 0; border-radius: 20px; touch-action: none; cursor: pointer;
   background: linear-gradient(90deg, hsl(0,80%,56%), hsl(30,80%,56%), hsl(60,80%,56%), hsl(90,80%,56%), hsl(120,80%,56%), hsl(150,80%,56%), hsl(180,80%,56%), hsl(210,80%,64%), hsl(240,80%,64%), hsl(270,80%,64%), hsl(300,80%,56%), hsl(330,80%,56%), hsl(360,80%,56%)); }
 .lf-wheel.is-neu .lf-wh-k { opacity: 0; }
-.lf-neu { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.lf-neu-b { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border-radius: 14px; background: var(--card2); font-size: 11px; font-weight: 600; color: var(--dim); }
-.lf-neu-b i { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
-.lf-neu-b[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
 .lf-wheel:focus-visible, .lf-neub:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .lf-neub.is-pal { display: flex; background: none; box-shadow: none; }
 .lf-neub.is-pal > i:not(.lf-wh-nk) { flex: 1 1 0; min-width: 0; position: relative; }
@@ -1469,29 +1471,20 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-neub.is-pal > i.is-new::after { content: ''; position: absolute; top: 3px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.45), 0 0 7px 1px rgba(255,255,255,.75); }
 .lf-neub.is-pal > i:first-child { border-radius: 14px 0 0 14px; }
 .lf-neub.is-pal > i:nth-last-child(2) { border-radius: 0 14px 14px 0; }
-.lf-neub.is-pal > i.is-lock { position: relative; filter: grayscale(.85) brightness(.55); }
-.lf-neub.is-pal > i.is-lock::after { content: ''; position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; background: rgba(255,255,255,.85);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center / contain no-repeat; }
 .lf-neub { position: relative; height: 28px; margin: 10px 2px 0; border-radius: 14px; touch-action: none; cursor: pointer; background: var(--nr, var(--card)); box-shadow: inset 0 0 0 1px var(--line); }
 .lf-wh-nk { position: absolute; left: calc(var(--np, 0) * 100%); top: 50%; width: 0; height: 0; pointer-events: none; opacity: 0; }
-.lf-wh-nk::before { content: ''; position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.6); background: var(--log); }
+.lf-wh-nk::before { content: ''; position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.6); background: var(--pc, var(--log)); }
 .lf-neub.is-nk .lf-wh-nk { opacity: 1; }
-.lf-colh { margin: 10px 4px 0; }
 /* AN EARNED COLOUR IS ONE PLAIN COLOUR EVERYWHERE THE ACCENT IS, on request: its blend (dark at both ends, a light streak through the middle) was painted over every button, bar, ring and pressed choice, and at that size it read as dirt on them. The blend is on the swatch you choose it from and on your name, and nowhere else. */
 /* A NAME IN AN EARNED COLOUR: the colour itself with a light band that passes slowly along it.
    Only an earned colour does this, never a wheel colour, and it is the same wherever that name is drawn */
 .lf-ng { background: var(--ng); background-size: 260% 100%; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--ngc, #fff) 50%, transparent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: lf-thsh 11s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .lf-ng { animation: none; } }
 /* the swatches shine, slowly: the light band in each drifts across and back */
-#lfThemes > i:not(.is-lock):not(.lf-wh-nk) { background-size: 320% 100% !important; animation: lf-thsh 8s ease-in-out infinite alternate; }
+#lfThemes > i:not(.lf-wh-nk) { background-size: 320% 100% !important; animation: lf-thsh 8s ease-in-out infinite alternate; }
 @keyframes lf-thsh { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) { #lfThemes > i { animation-name: none !important; } }
-.lf-quiet { display: block; margin: 8px auto 0; }
-.lf-quiet:disabled { opacity: .35; }
-.lf-quiet[hidden] { display: none; }
 .lf-wh-cap { margin: 10px 0 0; text-align: center; font-size: 14px; font-weight: 700; color: var(--dim); }
-.lf-pal { margin: 14px 0 12px; }
 .lf-pgic { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 2px 0 14px; }
 .lf-pgic button { aspect-ratio: 1; border-radius: 14px; background: rgba(255,255,255,.06); color: var(--ink, #fff); display: grid; place-items: center; padding: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
 .lf-pgic button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -1729,7 +1722,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-frl-r span { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lf-frl-r .lf-ic { width: 14px; height: 14px; color: var(--quiet); flex: none; }
 .lf-wh-k { position: absolute; left: calc(14px + (100% - 28px) * var(--p, 0)); top: 50%; width: 0; height: 0; pointer-events: none; }
-.lf-wh-k::before { content: ''; position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); background: var(--log-g, var(--log)); }
+.lf-wh-k::before { content: ''; position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); background: var(--pc, var(--log)); }
 .lf-set.is-ed { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) 44px; }
 .lf-ed-ex { margin: 14px 0 0; padding: 4px 12px 10px; }
 .lf-ed-ex .lf-hd { margin: 0; min-height: 44px; }
@@ -2554,7 +2547,9 @@ button.lf-vr { width: 100%; text-align: left; min-height: 32px; }
 .lf-tgl[aria-checked="true"] { background: var(--log); }
 .lf-tgl[aria-checked="true"] i { transform: translateX(14px); background: var(--on-log); }
 @media (prefers-reduced-motion: reduce) { .lf-tgl, .lf-tgl i { transition: none; } }
-.lf-cu-pv { display: flex; align-items: center; gap: 12px; padding: 12px 4px 14px; }
+.lf-cu-pv { display: flex; align-items: center; gap: 12px; padding: 4px 4px 2px; }
+.lf-cu-d { width: 14px; height: 14px; flex: none; border-radius: 50%; background: var(--pc, var(--log)); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--pc, var(--log)) 55%, transparent); }
+.lf-nmb { margin-top: 22px; }
 .lf-cu-pv b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
 .lf-cu-pv .fr-ti { margin: 0; }
 .lf-cu > .lf-card + .lf-card, .lf-cu > .lf-card + section { margin-top: 10px; }
@@ -3553,6 +3548,13 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 @media (prefers-reduced-motion: reduce) { .tt-jolly em, .lf-neub.is-pal > i.is-an, .lf-xm-l .bb, .lf-xm-l .bg, .lf-xm-l::before { animation: none; } .lf-xm-l .bb { opacity: .95; } .lf-xm-l .bg { opacity: .5; } .lf-xm-snow, .lf-xm-fl { display: none; } }
 /* BALI's own surfaces, and the two tiles in Appearance: here because they are drawn before or without its sheet */
 .lb-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; }
+.lb-box { padding: 8px; border-radius: 24px; background: var(--card2); }
+.lb-box .lb-pick { margin: 0 0 8px; gap: 8px; }
+.lb-box .lb-t { background: var(--sheet, var(--bg)); }
+.lb-box .lf-seg { background: none; }
+/* on the light page the grey pill is a shade off the grey box it is in, so the chosen one is white, as the tiles are */
+[data-mode="light"] .lb-box .lf-seg [aria-pressed="true"] { background: var(--sheet, #fff); }
+#lfColBody { margin-top: 20px; }
 .lb-t { padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: var(--card2); color: var(--ink); font: inherit; font-weight: 600; text-align: left; box-shadow: 0 0 0 1px var(--line); }
 .lb-t[aria-checked="true"] { box-shadow: 0 0 0 2px var(--log-i); }
 .lb-t i { display: block; height: 84px; overflow: hidden; background: var(--bg); }
@@ -4692,6 +4694,8 @@ function lfCleanCd(c) {
   var o = { k: c.k, m: Math.min(600, m) }; if (+c.km > 0 && +c.km < 1000) o.km = Math.round(+c.km * 100) / 100;
   return o;
 }
+/* was anything saved here before this page ran? Asked once, before the first save answers it */
+var LF_FIRST = false; try { LF_FIRST = localStorage.getItem('lift.v1') === null; } catch (e) {}
 function lfLoad() {
   var raw = null;
   /* a record that cannot be read is put aside before anything is written over it: it may still be mended by hand, and gone it cannot */
@@ -5309,11 +5313,6 @@ function lfShowTo(el, show, instant) {
   else a = el.animate([on, off], { duration: 200, easing: 'ease', fill: 'forwards' });
   el._sd = { a: a, to: show };
   a.onfinish = function () { el._sd = null; if (!show) { el.style.display = 'none'; try { a.cancel(); } catch (e) {} } };
-}
-/* a tab's pane takes over from the one before it: the old one goes at once under it and the new one comes up over it */
-function lfPaneIn(el) {
-  var was = el.hidden; el.hidden = false;
-  if (was && el.animate && !lfReduced() && el.isConnected) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .9, .25, 1)' });
 }
 /* a menu goes the way it came: it is let go of with a short fade and lift, and it stops answering the moment it starts to go so the next one can open */
 function lfPopOut(m) { if (m._out) return; m._out = 1; m.removeAttribute('id'); m.classList.add('is-out'); setTimeout(function () { m.remove(); }, 170); }
@@ -8499,9 +8498,8 @@ function lfShMode() { var v = LF_SHM; if (v) return v; try { v = localStorage.ge
 function lfShMix(a, b, t) { var p = lfRgb(a), q = lfRgb(b); return lfHex(p.map(function (v, i) { return Math.round(v * t + q[i] * (1 - t)); })); }
 /* THE ACCENT IS WORKED OUT FOR THE PAGE BEING DRAWN, not the one the app is on: a light story made from the dark app takes the light accent. One too close to its page to be seen is moved a little at a time until it is. */
 function lfShPal(mode) {
-  var dark = mode !== 'light', h = lfAccTmp !== undefined ? lfAccTmp : lfAccent(), got = {}, page = dark ? '#0c0c0e' : '#faf9f7';
-  if (h === null || h === undefined) got['--log'] = dark ? '#e1d4c2' : '#b5a084';
-  else lfAccTok(h, dark, { setProperty: function (k, v) { got[k] = v; }, removeProperty: function () {} });
+  var dark = mode !== 'light', got = {}, page = dark ? '#0c0c0e' : '#faf9f7';
+  lfAccTok(LF_SKN[lfSknKey()], dark, { setProperty: function (k, v) { got[k] = v; }, removeProperty: function () {} });
   var tone = /^#[0-9a-f]{6}$/i.test(got['--log']) ? got['--log'] : dark ? '#e1d4c2' : '#b5a084', pl = lfLum(lfRgb(page)), n = 0;
   var cr = function () { var l = lfLum(lfRgb(tone)); return (Math.max(l, pl) + .05) / (Math.min(l, pl) + .05); };
   while (cr() < 1.9 && n++ < 24) tone = lfShMix(tone, dark ? '#ffffff' : '#000000', .94);
@@ -13222,23 +13220,23 @@ var lfFolds = {};
 try { localStorage.removeItem('lift.fold.v1'); } catch (e) {}
 function lfFoldOpen(k) { return !!lfFolds[k]; }
 function lfFoldSet(k, v) { lfFolds[k] = v ? 1 : 0; }
-/* THEME: light or dark, and the accent. The accent is a HUE on a wheel;
+/* THEME: light or dark, and the profile colour. That one is a HUE on a bar;
    the app owns its strength, so every point on the ring is a colour the
    check marks, the lit days and the buttons can carry on both faces. */
 /* CUSTOMISE has a place of its own on You, so nobody has to go looking in Settings for it: how you look to your friends (your title, your flair, your frame, the badges you show), shown as it will be seen, and the theme right under it. */
 function lfLookBody() {
   var bd = el('<div></div>');
-  bd.appendChild(el('<div class="lf-cu-pv" id="lfCuPv"><b></b><span class="fr-ti"></span></div>'));
-  var rows = el('<div class="lf-cu-r"></div>'); bd.appendChild(rows);
+  bd.appendChild(el('<div class="lf-cu-pv" id="lfCuPv"><i class="lf-cu-d" aria-hidden="true"></i><b></b><span class="fr-ti"></span></div>'));
+  var pvw = bd.firstChild, rows = el('<div class="lf-cu-r"></div>'); bd.appendChild(rows);
   function preview() {
-    var pv = $('#lfCuPv', bd), nm = $('b', pv), ti = $('.fr-ti', pv), st = lfRkSt(); st.ac = lfAccent();
+    var pv = pvw, nm = $('b', pv), ti = $('.fr-ti', pv), st = lfRkSt(); st.ac = lfAccent();
     nm.textContent = (FRS && FRS.name) || 'You'; lfNameOn(nm, st);
     ti.textContent = ''; var te = st.ti && lfRkHas('ti', st.ti) ? lfTitleEl(st.ti) : null;
     if (te && !te.classList.contains('tt-eye')) ti.appendChild(te); else if (st.ti && lfRkHas('ti', st.ti) && !te) ti.textContent = lfRkName('ti', st.ti);
     ti.hidden = !ti.firstChild;
   }
   rows.appendChild(lfRkRows(preview)); preview();
-  /* YOUR NAME IS PART OF HOW YOU LOOK, so it is changed here, at the top of Appearance: the name friends see, shown in the preview straight under it. It saves when you leave the box or press return. */
+  /* YOUR NAME IS PART OF HOW YOU LOOK, so it is changed here, at the top of Appearance: the name friends see, shown in the preview over the colour bar. It saves when you leave the box or press return. */
   var nb = el('<div class="lf-nmb"><label class="lf-flab" for="lfNameIn" style="margin-top:0">Your name</label><input class="lf-field" id="lfNameIn" maxlength="24" autocomplete="off" placeholder="Your name" /></div>'), ni = $('#lfNameIn', nb);
   ni.value = (FRS && FRS.name) || '';
   function saveName() { var n = ni.value.trim(); if (!n || n === FRS.name) return; FRS.name = n; frSave(); frSig = ''; if (FRS.on) { try { frPush(); } catch (e) {} } preview(); lfToast('Name saved'); }
@@ -13247,9 +13245,12 @@ function lfLookBody() {
   bd.insertBefore(nb, bd.firstChild);
   return bd;
 }
-/* APPEARANCE is one place for all of it: how you look to your friends (your title, flair, frame and the badges you show, as they will be seen) and the colour, the mode and the earned colours under it. */
+/* APPEARANCE is one place for all of it: how the app looks first (the theme with light or dark, then its icon and colour), then how you look to your friends (your name, the badges you show, and last your profile colour). */
 function lfAppearance() {
-  return lfRow('lfTheme', 'Appearance', lfBali.on ? 'Solvas' : lfAccName(lfAccent()), function (bd) { bd.id = 'lfCustom'; bd.appendChild(lfLookBody()); bd.appendChild(lfThemeBody()); });
+  return lfRow('lfTheme', 'Appearance', lfBali.on ? 'Solvas' : LF_SKN[lfSknKey()].n, function (bd) { bd.id = 'lfCustom'; bd.appendChild(lfThemeBody());
+    /* then your name, and last your colour, with you as a friend sees you straight over the bar that colours it */
+    var lk = lfLookBody(), pc = lfProCol(true); pc.insertBefore($('#lfCuPv', lk), $('#lfWheel', pc)); bd.appendChild(lk); bd.appendChild(pc);
+  });
 }
 /* THE LOOK: Classic, or Solvas. The other tile is not called Solva, because the two names side by side are one name. Two pictures of the thing itself, because a name alone says nothing about a look. */
 function lfLookPick() {
@@ -13257,134 +13258,105 @@ function lfLookPick() {
   [['', 'Classic', own], ['bali', 'Solvas', lfBali.tile()]].forEach(function (q) {
     var b = el('<button type="button" class="lb-t" role="radio"><i>' + q[2] + '</i><span>' + q[1] + IC.check + '</span></button>');
     b.dataset.look = q[0] || 'own'; b.setAttribute('aria-checked', (q[0] === 'bali') === lfBali.on ? 'true' : 'false');
-    b.addEventListener('click', function () { if ((q[0] === 'bali') === lfBali.on) return; buzz(8); lfSave(); lfBali.set(q[0]); });
+    b.addEventListener('click', function () { if ((q[0] === 'bali') === lfBali.on) return; buzz(8); lfSave(); lfHomeIcon(q[0] === 'bali' ? 'AppIcon-Solvas' : LF_SKN[lfSknKey()].ic); lfBali.set(q[0]); });
     $('.lb-pick', w).appendChild(b);
   });
   return w;
 }
 function lfThemeBody() {
-  {
-    var xmr = null;
-    if (lfXmasWindow()) {
-      xmr = el('<div class="lf-bshow lf-fit-sw" style="margin-bottom:14px"><span>Christmas decorations</span><button type="button" class="lf-tgl" role="switch" aria-label="Christmas decorations"><i></i></button></div>');
-      var xb = $('button', xmr); xb.setAttribute('aria-checked', S.xmOff ? 'false' : 'true');
-      xb.addEventListener('click', function () { if (S.xmOff) delete S.xmOff; else S.xmOff = true; lfSave(); xb.setAttribute('aria-checked', S.xmOff ? 'false' : 'true'); lfRender(); });
-    }
-    var c = el('<div><span class="lf-flab" style="margin-top:0">Mode</span><div class="lf-seg" id="lfMode" style="--n:3"><button type="button" data-m="auto">Auto</button><button type="button" data-m="light">Light</button><button type="button" data-m="dark">Dark</button></div>'
-      + '<h3 class="lf-fold-h lf-gh lf-colh"><button type="button" class="lf-fold-b" id="lfColFold" aria-controls="lfColBody" aria-expanded="true"><span class="lf-cap">Colour</span><span class="lf-lab lf-num" id="lfColNow"></span>' + IC.chev + '</button></h3><div id="lfColBody">'
-      + '<div class="lf-wheel" id="lfWheel" role="slider" tabindex="0" aria-label="Accent colour" aria-valuemin="0" aria-valuemax="359"><i class="lf-wh-k"></i></div>'
-      + '<div class="lf-neub" id="lfNeuBar" role="slider" tabindex="0" aria-label="Neutral colour" aria-valuemin="0"><i class="lf-wh-nk"></i></div>'
-      + '<p class="lf-wh-cap" id="lfWhCap"></p>'
-      + '<div class="lf-seg lf-pal" id="lfPal" style="--n:3"><button type="button" data-t="lfShades">Shades</button><button type="button" data-t="lfSpecial">Special</button><button type="button" data-t="lfThemes">Earned</button></div>'
-      + '<div class="lf-neub is-pal" id="lfShades" role="slider" tabindex="0" aria-label="Shades" hidden></div><div class="lf-neub is-pal" id="lfSpecial" role="slider" tabindex="0" aria-label="Special colours" hidden></div>'
-      + '<div class="lf-neub is-pal" id="lfThemes" role="slider" tabindex="0" aria-label="Earned colours" hidden></div>'
-      + '<button type="button" class="lf-quiet" id="lfAccReset">Back to cream</button></div></div>');
-    if (xmr) c.insertBefore(xmr, c.firstChild);
-    c.insertBefore(lfLookPick(), c.firstChild);
-    $$('#lfMode button', c).forEach(function (b) {
-      b.setAttribute('aria-pressed', b.dataset.m === lfMode() ? 'true' : 'false');
-      b.addEventListener('click', function () { try { localStorage.setItem('lift.mode.v1', b.dataset.m); } catch (e) {} lfApplyMode(); lfRender(); });
-    });
-    var wh = $('#lfWheel', c), nb = $('#lfNeuBar', c), rs = $('#lfAccReset', c), cf = $('#lfColFold', c), cb = $('#lfColBody', c);
-    var dk = document.documentElement.getAttribute('data-mode') !== 'light', NN = NRING;
-    nb.setAttribute('aria-valuemax', NN - 1);
-    /* THE COLOUR FOLDS: the heading is the control and says what you are wearing, so it can be shut and still tell you. It opens by default and is remembered for as long as the app is open, like every other fold. */
-    var colOpen = 'lfColour' in lfFolds ? !!lfFolds.lfColour : true; cf.setAttribute('aria-expanded', colOpen ? 'true' : 'false'); cb.hidden = !colOpen;
-    cf.addEventListener('click', function () { var o = cf.getAttribute('aria-expanded') !== 'true'; cf.setAttribute('aria-expanded', o ? 'true' : 'false'); lfFoldSet('lfColour', o); lfDrawer(cb, o); });
-    /* THE NEUTRALS ARE A SECOND BAR under the hues, a segment each, picked the same way: by where you put your finger */
-    nb.style.setProperty('--nr', 'linear-gradient(90deg, ' + NEUTRALS.slice(0, NN).map(function (n, i) { var col = dk ? n.d : n.l; return col + ' ' + (i / NN * 100).toFixed(2) + '% ' + ((i + 1) / NN * 100).toFixed(2) + '%'; }).join(', ') + ')');
-    /* SHADES, SPECIAL AND EARNED ARE BARS TOO: a segment each, side by side, picked by where you put your finger and shown with the same ring as the neutral bar above. The hues need no bar of their own, the top one is them. An earned colour is a gradient and, while it is still locked, a dimmed one: pressing it says what opens it and wears nothing. */
-    var ths = (lfOwner() ? [[1299, OWNER_TH]] : []).concat(THEMES.map(function (t, i) { return [1200 + i, t]; }));
-    var shadeItems = [], specialItems = [];
-    NEUTRALS.forEach(function (n, i) { if (i < NN) return; (i < NSHADE ? shadeItems : specialItems).push({ v: 1000 + i, bg: dk ? n.d : n.l, say: n.n }); });
-    var themeItems = ths.map(function (q) {
-      var hv = q[0], t = q[1], ok = lfThemeOk(hv), bd0 = t.b && BADGE[t.b];
-      var stk0 = t.x && t.x !== '*' ? LF_STK.filter(function (z) { return z[0] === t.x; })[0] : null;
-      return { v: hv, nk: 'th:' + hv, bg: lfThGrad(t, 90), an: !!t.an, lock: !ok, say: ok ? t.n : t.x === '*' ? 'Collect every Christmas sticker to wear ' + t.n : stk0 ? 'Earn the ' + stk0[1] + ' sticker to wear ' + t.n : 'Earn ' + (bd0 ? bd0.n : 'its badge') + ' to wear ' + t.n };
-    });
-    var palBars = [];
-    var newKeys = function () { return lfNkColKeys().filter(function (k) { return !lfNk(k); }); };
-    var tabEl = $('#lfPal [data-t="lfThemes"]', c), headEl = $('#lfColFold .lf-cap', c), clearBox = null;
-    var paintNew = function () {
-      var n = newKeys().length;
-      $$('#lfThemes > i', c).forEach(function (sg, i) { var it = themeItems[i]; sg.classList.toggle('is-new', !!(it && !it.lock && !lfNk(it.nk))); });
-      [tabEl, headEl].forEach(function (host) { if (!host) return; var old = $('.lf-nkp', host); if (old) old.remove(); if (n) { var pl = lfNkPill(); pl.classList.add('is-row'); host.appendChild(pl); } });
-      if (clearBox) { clearBox.remove(); clearBox = null; }
-      var cb2 = n ? lfNkClearBtn(newKeys, function () { paintNew(); lfNkRefresh(); }) : null;
-      if (cb2) { clearBox = el('<div class="lf-bopts is-one"><div class="lf-bl"></div></div>'); $('.lf-bl', clearBox).appendChild(cb2); $('#lfPal', c).insertAdjacentElement('afterend', clearBox); }
-    };
-    var seen = function (it) { if (it && it.nk && !it.lock && !lfNk(it.nk)) { lfNkSet(it.nk); paintNew(); lfNkRefresh(); } };
-    function colBar(bar, items) {
-      items.forEach(function (it) { var sg0 = el('<i></i>'); if (it.an) { sg0.style.backgroundImage = it.bg; sg0.classList.add('is-an'); } else sg0.style.background = it.bg; if (it.lock) sg0.classList.add('is-lock'); if (it.nk && !it.lock && !lfNk(it.nk)) sg0.classList.add('is-new'); bar.appendChild(sg0); });
-      bar.appendChild(el('<i class="lf-wh-nk"></i>'));
-      bar.setAttribute('aria-valuemin', 0); bar.setAttribute('aria-valuemax', Math.max(0, items.length - 1)); bar._items = items; palBars.push(bar);
-      var at = function (e) { var b = bar.getBoundingClientRect(); return Math.max(0, Math.min(items.length - 1, Math.floor((e.clientX - b.left) / b.width * items.length))); };
-      var last = -1, down = false;
-      var look = function (k) { var it = items[k]; if (!it) return; if (it.lock) { $('#lfWhCap', c).textContent = it.say; return; } pick(it.v); };
-      bar.addEventListener('pointerdown', function (e) { down = true; last = at(e); try { bar.setPointerCapture(e.pointerId); } catch (x) {} look(last); e.preventDefault(); });
-      bar.addEventListener('pointermove', function (e) { if (!down) return; var k = at(e); if (k !== last) { last = k; look(k); } });
-      bar.addEventListener('pointerup', function () {
-        if (!down) return; down = false; var it = items[last]; if (!it) return;
-        if (it.lock) { lfToast(it.say); show(lfAccent()); return; }
-        buzz(8); lfAccentSet(it.v, true); seen(it); show(it.v); lfRender();
-      });
-      bar.addEventListener('pointercancel', function () { down = false; show(lfAccent()); });
-      bar.addEventListener('keydown', function (e) {
-        var d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0; if (!d) return; e.preventDefault();
-        var a = lfAccent(), k = items.findIndex(function (it) { return it.v === a; });
-        for (var q = k < 0 ? (d > 0 ? 0 : items.length - 1) : k + d; q >= 0 && q < items.length; q += d) if (!items[q].lock) { pick(items[q].v, true); return; }
-      });
-    }
-    colBar($('#lfShades', c), shadeItems); colBar($('#lfSpecial', c), specialItems); colBar($('#lfThemes', c), themeItems);
-    paintNew();
-    /* ONE PALETTE AT A TIME: Colours, Shades and Earned are three tabs over one grid, so the sheet is one screen rather than three lists. It opens on the tab holding the colour you are wearing, so its ring is never hidden. */
-    var pal = $('#lfPal', c), cur0 = lfAccent();
-    function tab(id) {
-      $$('button', pal).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.t === id ? 'true' : 'false'); });
-      ['lfShades', 'lfSpecial', 'lfThemes'].forEach(function (k) { var pn = $('#' + k, c); if (k === id) lfPaneIn(pn); else pn.hidden = true; });
-    }
-    $$('button', pal).forEach(function (x) { x.addEventListener('click', function () { tab(x.dataset.t); }); });
-    tab(lfTheme(cur0) ? 'lfThemes' : typeof cur0 === 'number' && cur0 >= 1000 + NSHADE && cur0 < 1200 ? 'lfSpecial' : 'lfShades');
-    function show(hu) {
-      var nu = lfNeu(hu), tt = lfTheme(hu), a = hu === null || nu || tt ? LIME_H : hu;
-      wh.style.setProperty('--p', (a / 360).toFixed(4)); wh.classList.toggle('is-neu', !!(nu || tt)); nb.classList.toggle('is-nk', !!nu && hu - 1000 < NN);
-      if (nu && hu - 1000 < NN) { nb.style.setProperty('--np', ((hu - 1000 + .5) / NN).toFixed(4)); nb.setAttribute('aria-valuenow', hu - 1000); nb.setAttribute('aria-valuetext', lfAccName(hu)); }
-      $('#lfWhCap', c).textContent = lfAccName(hu); $('#lfColNow', c).textContent = lfAccName(hu);
-      palBars.forEach(function (bar) {
-        var k = bar._items.findIndex(function (it) { return it.v === hu; }); bar.classList.toggle('is-nk', k >= 0);
-        if (k >= 0) { bar.style.setProperty('--np', ((k + .5) / bar._items.length).toFixed(4)); bar.setAttribute('aria-valuenow', k); bar.setAttribute('aria-valuetext', bar._items[k].say); }
-      });
-      wh.setAttribute('aria-valuenow', Math.round(a)); wh.setAttribute('aria-valuetext', lfAccName(hu));
-      rs.disabled = hu === null; lfFadeTo(rs, hu !== null);
-    }
-    function pick(hu, keep) { lfAccentSet(hu, keep); var ni = themeItems.filter(function (q) { return q.v === hu; })[0]; if (ni) seen(ni); show(hu); }
-    /* the top bar is the hues, left to right; the one under it is the neutrals */
-    var hueAt = function (e) { var b = wh.getBoundingClientRect(), f = (e.clientX - b.left - 14) / Math.max(1, b.width - 28); return Math.max(0, Math.min(359.99, f * 360)); };
-    var neuAt = function (e) { var b = nb.getBoundingClientRect(); return 1000 + Math.max(0, Math.min(NN - 1, Math.floor((e.clientX - b.left) / b.width * NN))); };
-    var drag = false;
-    var press = function (bar, kind, at) { bar.addEventListener('pointerdown', function (e) { drag = kind; try { bar.setPointerCapture(e.pointerId); } catch (x) {} pick(at(e)); e.preventDefault(); });
-      bar.addEventListener('pointermove', function (e) { if (drag === kind) pick(at(e)); }); };
-    press(wh, 'h', hueAt); press(nb, 'n', neuAt);
-    var end = function () { if (!drag) return; drag = false; lfAccentSet(lfAccTmp === undefined ? lfAccent() : lfAccTmp, true); lfRender(); };
-    [wh, nb].forEach(function (b) { b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); });
-    wh.addEventListener('keydown', function (e) {
-      var d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 5 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -5 : 0;
-      if (!d) return; e.preventDefault(); var a = lfAccent(); pick(((a === null || lfNeu(a) || lfTheme(a) ? LIME_H : a) + d + 360) % 360, true);
-    });
-    nb.addEventListener('keydown', function (e) {
-      var d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
-      if (!d) return; e.preventDefault(); var a = lfAccent(), k = typeof a === 'number' && a >= 1000 && a < 1000 + NN ? a - 1000 : d > 0 ? -1 : NN;
-      pick(1000 + Math.max(0, Math.min(NN - 1, k + d)), true);
-    });
-    rs.addEventListener('click', function () { lfAccentSet(null, true); lfRender(); });
-    show(lfAccent());
-    return c;
+  /* THE THEME AND LIGHT OR DARK ARE ONE BOX, at the top, on request: a theme is drawn by day or by night, so the second is a part of the first and needs no heading of its own. The icons come under it. */
+  var c = el('<div><div class="lb-box"><div class="lf-seg" id="lfMode" role="group" aria-label="Light or dark" style="--n:3"><button type="button" data-m="auto">Auto</button><button type="button" data-m="light">Light</button><button type="button" data-m="dark">Dark</button></div></div>'
+    + '<div id="lfColBody"><span class="lf-flab" id="lfSknT">App icon and colour</span><div class="lf-skn" role="radiogroup" aria-labelledby="lfSknT"></div></div></div>');
+  var now = lfSknKey(), g = $('.lf-skn', c);
+  Object.keys(LF_SKN).forEach(function (k) {
+    var b = el('<button type="button" role="radio"><img alt="" width="58" height="58" /><span></span></button>');
+    b.dataset.k = k; $('img', b).src = 'icons/' + k + '.png'; $('span', b).textContent = LF_SKN[k].n; b.setAttribute('aria-checked', k === now ? 'true' : 'false');
+    b.addEventListener('click', function () { buzz(8); lfSknSet(k); $$('button', g).forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); }); lfRender(); });
+    g.appendChild(b);
+  });
+  /* the arrows move the choice, as they do in any set where one is on */
+  g.addEventListener('keydown', function (e) {
+    var d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault();
+    var ks = Object.keys(LF_SKN), k = ks[(ks.indexOf(lfSknKey()) + d + ks.length) % ks.length], nx = $('[data-k="' + k + '"]', g); nx.click();
+    var again = document.querySelector('.lf-skn [data-k="' + k + '"]'); if (again) again.focus();
+  });
+  var lp = lfLookPick(), box = $('.lb-box', c); c.insertBefore($('.lf-flab', lp), box); box.insertBefore($('.lb-pick', lp), box.firstChild);
+  if (lfXmasWindow()) {
+    var xmr = el('<div class="lf-bshow lf-fit-sw" style="margin-top:12px"><span>Christmas decorations</span><button type="button" class="lf-tgl" role="switch" aria-label="Christmas decorations"><i></i></button></div>'), xb = $('button', xmr);
+    xb.setAttribute('aria-checked', S.xmOff ? 'false' : 'true');
+    xb.addEventListener('click', function () { if (S.xmOff) delete S.xmOff; else S.xmOff = true; lfSave(); xb.setAttribute('aria-checked', S.xmOff ? 'false' : 'true'); lfRender(); });
+    box.insertAdjacentElement('afterend', xmr);
   }
+  $$('#lfMode button', c).forEach(function (b) {
+    b.setAttribute('aria-pressed', b.dataset.m === lfMode() ? 'true' : 'false');
+    b.addEventListener('click', function () { try { localStorage.setItem('lift.mode.v1', b.dataset.m); } catch (e) {} lfApplyMode(); lfRender(); });
+  });
+  return c;
 }
-/* THE COLOUR, ASKED FOR THE MOMENT YOU TURN FRIENDS ON: everyone starts on the same colour, and the wheel is how they stop. */
+/* YOUR PROFILE COLOUR: one bar of hues, and under it the colours you have earned. It is what your name, your ring and your row are drawn in, here and on a friend's phone, and nothing else: the app keeps the colour you gave it above. lab: say what it is, on the page where it is not the only thing. */
+function lfProCol(lab) {
+  var c = el('<div id="lfPro">' + (lab ? '<span class="lf-flab">Your profile colour, for friends</span>' : '')
+    + '<div class="lf-wheel" id="lfWheel" role="slider" tabindex="0" aria-label="Profile colour" aria-valuemin="0" aria-valuemax="359"><i class="lf-wh-k"></i></div>'
+    + '<p class="lf-wh-cap" id="lfWhCap"></p><span class="lf-flab" id="lfEarnT">Earned</span>'
+    + '<div class="lf-neub is-pal" id="lfThemes" role="slider" tabindex="0" aria-label="Earned colours"></div></div>');
+  var wh = $('#lfWheel', c), bar = $('#lfThemes', c), cap = $('#lfWhCap', c), headEl = $('#lfEarnT', c), clearBox = null, tmp;
+  /* AN EARNED COLOUR IS A SEGMENT, picked by where you put your finger. Only the ones you have: a bar of padlocks is not a choice, and the badge itself says what it opens. */
+  var items = (lfOwner() ? [[1299, OWNER_TH]] : []).concat(THEMES.map(function (t, i) { return [1200 + i, t]; })).map(function (q) {
+    return { v: q[0], nk: 'th:' + q[0], bg: lfThGrad(q[1], 90), an: !!q[1].an, say: q[1].n };
+  }).filter(function (it) { return lfThemeOk(it.v); });
+  items.forEach(function (it) { var sg = el('<i></i>'); if (it.an) { sg.style.backgroundImage = it.bg; sg.classList.add('is-an'); } else sg.style.background = it.bg; bar.appendChild(sg); });
+  bar.style.maxWidth = items.length * 44 + 'px'; headEl.hidden = bar.hidden = !items.length;
+  bar.appendChild(el('<i class="lf-wh-nk"></i>')); bar.setAttribute('aria-valuemin', 0); bar.setAttribute('aria-valuemax', Math.max(0, items.length - 1));
+  var newKeys = function () { return lfNkColKeys().filter(function (k) { return !lfNk(k); }); };
+  function paintNew() {
+    var n = newKeys().length;
+    $$('#lfThemes > i', c).forEach(function (sg, i) { var it = items[i]; sg.classList.toggle('is-new', !!(it && !lfNk(it.nk))); });
+    var old = $('.lf-nkp', headEl); if (old) old.remove(); if (n) { var pl = lfNkPill(); pl.classList.add('is-row'); headEl.appendChild(pl); }
+    if (clearBox) { clearBox.remove(); clearBox = null; }
+    var cb = n ? lfNkClearBtn(newKeys, function () { paintNew(); lfNkRefresh(); }) : null;
+    if (cb) { clearBox = el('<div class="lf-bopts is-one"><div class="lf-bl"></div></div>'); $('.lf-bl', clearBox).appendChild(cb); c.appendChild(clearBox); }
+  }
+  function seen(it) { if (it && !lfNk(it.nk)) { lfNkSet(it.nk); paintNew(); lfNkRefresh(); } }
+  function show(hu) {
+    var off = !!(lfNeu(hu) || lfTheme(hu)), a = hu === null || off ? 35 : hu, k = items.findIndex(function (it) { return it.v === hu; });
+    wh.style.setProperty('--p', (a / 360).toFixed(4)); c.style.setProperty('--pc', frColOf({ ac: hu })); wh.classList.toggle('is-neu', off);
+    cap.textContent = lfAccName(hu); wh.setAttribute('aria-valuenow', Math.round(a)); wh.setAttribute('aria-valuetext', lfAccName(hu));
+    bar.classList.toggle('is-nk', k >= 0);
+    if (k >= 0) { bar.style.setProperty('--np', ((k + .5) / items.length).toFixed(4)); bar.setAttribute('aria-valuenow', k); bar.setAttribute('aria-valuetext', items[k].say); }
+    /* the row over it is you as a friend sees you, so it moves with your finger */
+    var pv = $('#lfCuPv b', c); if (pv) { var st = lfRkSt(); st.ac = hu; lfNameOn(pv, st); }
+  }
+  function keep(hu) { lfAccentSet(hu); show(hu); }
+  var hueAt = function (e) { var b = wh.getBoundingClientRect(), f = (e.clientX - b.left - 14) / Math.max(1, b.width - 28); return Math.round(Math.max(0, Math.min(359, f * 360))); };
+  var drag = false;
+  wh.addEventListener('pointerdown', function (e) { drag = true; try { wh.setPointerCapture(e.pointerId); } catch (x) {} tmp = hueAt(e); show(tmp); e.preventDefault(); });
+  wh.addEventListener('pointermove', function (e) { if (drag) { tmp = hueAt(e); show(tmp); } });
+  wh.addEventListener('pointerup', function () { if (!drag) return; drag = false; keep(tmp); lfRender(); });
+  wh.addEventListener('pointercancel', function () { drag = false; show(lfAccent()); });
+  wh.addEventListener('keydown', function (e) {
+    var d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 5 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -5 : 0; if (!d) return; e.preventDefault();
+    var a = lfAccent(); keep(((a === null || lfNeu(a) || lfTheme(a) ? 35 : a) + d + 360) % 360);
+  });
+  var segAt = function (e) { var b = bar.getBoundingClientRect(); return Math.max(0, Math.min(items.length - 1, Math.floor((e.clientX - b.left) / b.width * items.length))); }, last = -1, down = false;
+  bar.addEventListener('pointerdown', function (e) { down = true; last = segAt(e); try { bar.setPointerCapture(e.pointerId); } catch (x) {} show(items[last].v); e.preventDefault(); });
+  bar.addEventListener('pointermove', function (e) { if (!down) return; var k = segAt(e); if (k !== last) { last = k; show(items[k].v); } });
+  bar.addEventListener('pointerup', function () {
+    if (!down) return; down = false; var it = items[last];
+    buzz(8); keep(it.v); seen(it); lfRender();
+  });
+  bar.addEventListener('pointercancel', function () { down = false; show(lfAccent()); });
+  bar.addEventListener('keydown', function (e) {
+    var d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0; if (!d) return; e.preventDefault();
+    var a = lfAccent(), k = items.findIndex(function (it) { return it.v === a; });
+    var q = k < 0 ? (d > 0 ? 0 : items.length - 1) : Math.max(0, Math.min(items.length - 1, k + d)); keep(items[q].v); seen(items[q]);
+  });
+  paintNew(); show(lfAccent());
+  return c;
+}
+/* THE COLOUR, ASKED FOR THE MOMENT YOU TURN FRIENDS ON: everyone starts on the same colour, and the bar is how they stop. */
 function lfColourSheet() {
   var done = el('<button type="button" class="lf-btn is-ink is-full" id="lfColDone">Done</button>');
-  var s = lfSheet({ title: 'Pick your colour', body: lfThemeBody(), foot: [done] });
+  var s = lfSheet({ title: 'Pick your colour', body: lfProCol(), foot: [done] });
   done.addEventListener('click', function () { s.close(true); });
   return s;
 }
@@ -13541,6 +13513,7 @@ function lfMoveBundle() {
   try {
     var fr = localStorage.getItem('lift.fr.v1'); if (fr) mv.fr = fr;
     var ac = localStorage.getItem('lift.accent.v1'); if (ac !== null && ac !== '') mv.accent = ac;
+    mv.skin = lfSknKey();
     var md = localStorage.getItem('lift.mode.v1'); if (md) mv.mode = md;
     var ow = localStorage.getItem('lift.owner.v1'); if (ow) mv.ow = ow;
   } catch (e) {}
@@ -13552,6 +13525,8 @@ function lfApplyMv(mv) {
   function put(k, v) { try { localStorage.setItem(k, v); did = true; } catch (e) {} }
   if (typeof mv.fr === 'string') { var f; try { f = JSON.parse(mv.fr); } catch (e) {} if (f && f.on === true && /^[A-HJ-NP-Z2-9]{8}$/.test(f.code) && /^[0-9a-f]{32}$/.test(f.key)) put('lift.fr.v1', mv.fr); }
   if (typeof mv.accent === 'string' && /^\d{1,4}$/.test(mv.accent)) put('lift.accent.v1', mv.accent);
+  /* a copy made before the seven colours carries only the wheel's: it is given the nearest, as this phone would have been */
+  if (typeof mv.skin === 'string' && LF_SKN.hasOwnProperty(mv.skin)) put('lift.skin.v1', mv.skin); else if (typeof mv.accent === 'string' && /^\d{1,4}$/.test(mv.accent)) put('lift.skin.v1', lfSknNear(+mv.accent));
   if (typeof mv.mode === 'string' && /^(auto|light|dark)$/.test(mv.mode)) put('lift.mode.v1', mv.mode);
   if (typeof mv.ow === 'string' && /^\d{4}-\d\d-\d\d$/.test(mv.ow)) put('lift.owner.v1', mv.ow);
   return did;
@@ -20208,12 +20183,12 @@ function lfMode() { var m = 'light'; try { m = localStorage.getItem('lift.mode.v
    tokens the accent is spent through, per face: the fill, the ink on it
    (dark on a light fill, white on a deep one, worked out rather than
    chosen), the accent as type, and the tint behind a live workout. */
-var LIME_H = 83;
 function lfAccent() { try { var v = localStorage.getItem('lift.accent.v1'); if (v === null || v === '') return null; v = +v;
   if (LUX_OLD[v] !== undefined) { v = LUX_OLD[v]; localStorage.setItem('lift.accent.v1', String(v)); }
   if (lfTheme(v)) return lfThemeOk(v) ? v : null;
   if (lfNeu(v)) return v; return isFinite(v) ? ((v % 360) + 360) % 360 : null; } catch (e) { return null; } }
-/* THE NEUTRALS: no hue at all. Each has a colour per face, because a
+/* THE NEUTRALS, shades and specials: no longer offered (the profile colour is one bar of hues and the earned ones), and kept because people and their friends are wearing them.
+   THE NEUTRALS: no hue at all. Each has a colour per face, because a
    near-black is lost on the dark page and a near-white on the light one:
    on dark it is the light end of its family, on light the deep end, so it
    always reads. Stored as 1000 and up so a hue (0-359) and a neutral never
@@ -20247,7 +20222,7 @@ var NEUTRALS = [
   /* black: true black on the light page; on the dark one, where black is
      the page itself, the deepest grey that still reads as a colour */
   { n: 'Black', d: '#48484a', l: '#000000', di: '#98989d', li: '#000000' },
-  /* THE SHADES: twelve more, past the end of the ring. The ring holds the first NRING, since a segment narrower than a fingertip is not a thing to aim at; these are pressed from a row of their own under it. */
+  /* THE SHADES */
   { n: 'Ink', d: '#8d99ae', l: '#2b2d42', di: '#a9b3c4', li: '#2b2d42' },
   { n: 'Navy', d: '#6c8ebf', l: '#27408b', di: '#8fa9d1', li: '#1d3270' },
   { n: 'Steel', d: '#8aa1b1', l: '#4f6d7a', di: '#a3b6c3', li: '#3d5560' },
@@ -20266,7 +20241,7 @@ var NEUTRALS = [
   { n: 'Honey', d: '#d9a441', l: '#9a6a12', di: '#e6bc6a', li: '#7a5410' },
   { n: 'Lilac', d: '#a99bd0', l: '#6b5aa3', di: '#bcb0de', li: '#54458a' },
   { n: 'Blush', d: '#d99aa6', l: '#a85a6a', di: '#e6b3bc', li: '#86424f' },
-  /* THE SPECIAL ONES, from NSHADE up: colours the wheel cannot make, because it only ever gives a full-strength hue. Pastels, jewel tones and metals. Appended at the end like every other, so nothing already chosen moves. */
+  /* THE SPECIAL ONES: pastels, jewel tones and metals. Never reorder any of these: the stored number is the place in the list. */
   { n: 'Peach', d: '#ffb59a', l: '#c8664a', di: '#ffc9b5', li: '#a8503a' },
   { n: 'Apricot', d: '#ffd0a6', l: '#c98a4a', di: '#ffdcba', li: '#a06a30' },
   { n: 'Butter', d: '#fff0a6', l: '#b8a030', di: '#fff4bd', li: '#8a7a1c' },
@@ -20289,7 +20264,6 @@ var NEUTRALS = [
   { n: 'Champagne', d: '#f7e7ce', l: '#b89a6a', di: '#f7e7ce', li: '#8a6e44' },
   { n: 'Gunmetal', d: '#8a929c', l: '#3a4048', di: '#a2aab4', li: '#2e343a' }
 ];
-var NRING = 19, NSHADE = 37;
 /* THE THEMES THAT ARE EARNED: an accent that is a GRADIENT, deep and
    swept through with a lighter band, and never an effect. Each opens with
    a badge, the way a badge opens; the owner's is one of one. Stored from
@@ -20354,14 +20328,52 @@ function lfNeu(h) {
   if (h >= 1000 && h < 1000 + NEUTRALS.length) return NEUTRALS[h - 1000];
   return null;
 }
+/* THE APP'S COLOUR IS ONE OF SEVEN, and it is the icon's colour too: Violet, Gold, Graphite, Ember, Green, Teal, Pink. It dresses the app on this phone and is never sent.
+   The colour bar under it is a different thing on purpose: that is your PROFILE (lift.accent.v1), what your name and your row look like to friends, and it touches nothing else.
+   d / l are the fill on the dark / light page, di / li the colour as type; every pair is measured to read (4.6 to 1 or better). ic is the name iOS knows the icon by, '' being the one the app ships with. */
+var LF_SKN = {
+  violet: { n: 'Violet', ic: '', d: '#a35aed', l: '#7a3cc4', di: '#b57df2', li: '#6a32b0' },
+  gold: { n: 'Gold', ic: 'AppIcon-Gold', d: '#d3a566', l: '#93683c', di: '#d3a566', li: '#7d5730' },
+  graphite: { n: 'Graphite', ic: 'AppIcon-Graphite', d: '#b3b7c1', l: '#6a6d77', di: '#b3b7c1', li: '#585b64' },
+  ember: { n: 'Ember', ic: 'AppIcon-Ember', d: '#ff6b35', l: '#cf4419', di: '#ff7a48', li: '#b53a15' },
+  green: { n: 'Green', ic: 'AppIcon-Green', d: '#4fd06b', l: '#1c7f3a', di: '#4fd06b', li: '#17692f' },
+  teal: { n: 'Teal', ic: 'AppIcon-Teal', d: '#36c5b8', l: '#147a75', di: '#36c5b8', li: '#106964' },
+  pink: { n: 'Pink', ic: 'AppIcon-Pink', d: '#ff7eb6', l: '#cc3d7e', di: '#ff8abd', li: '#ad2b67' }
+};
+/* SOMEBODY WHO HAD PICKED A COLOUR ON THE WHEEL is moved to the nearest of the seven, once, and it is written down, so moving the profile bar later never moves the app. Cream was a warm sand, so it lands on Gold. */
+function lfSknNear(h) {
+  if (h === null || h === undefined) return 'gold';
+  var t = lfTheme(h), n = lfNeu(h), hu = h, pale = false;
+  if (t || n) {
+    var c = lfRgb(t ? t.c : n.d), mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]), df = mx - mn;
+    if (df < 24) return 'graphite';
+    hu = ((mx === c[0] ? (c[1] - c[2]) / df : mx === c[1] ? 2 + (c[2] - c[0]) / df : 4 + (c[0] - c[1]) / df) * 60 + 360) % 360; pale = mn > 120;
+  }
+  return hu < 30 || hu >= 345 ? (pale && hu >= 330 ? 'pink' : 'ember') : hu < 75 ? 'gold' : hu < 160 ? 'green' : hu < 222 ? 'teal' : hu < 300 ? 'violet' : 'pink';
+}
+function lfSknKey() {
+  var k = null; try { k = localStorage.getItem('lift.skin.v1'); } catch (e) {}
+  if (k && LF_SKN.hasOwnProperty(k)) return k;
+  /* nothing saved at all is somebody new: they start on Violet, the icon they just installed, and so does their profile */
+  if (LF_FIRST && lfAccent() === null) { k = 'violet'; try { localStorage.setItem('lift.accent.v1', '270'); } catch (e) {} } else k = lfSknNear(lfAccent());
+  try { localStorage.setItem('lift.skin.v1', k); } catch (e) {}
+  return k;
+}
+function lfSknSet(k) {
+  if (!LF_SKN.hasOwnProperty(k)) return;
+  try { localStorage.setItem('lift.skin.v1', k); } catch (e) {}
+  lfApplyAccent(); if (!lfBali.on) lfHomeIcon(LF_SKN[k].ic); lfSknLink();
+}
+/* the icon is changed only by a press, never by itself: iOS puts up its own note when it changes, and that must answer something you did */
+function lfHomeIcon(name) { try { if (LF_WGT && LF_WGT.setIcon) { var r = LF_WGT.setIcon({ name: name }); if (r && r.catch) r.catch(function () {}); } } catch (e) {} }
+/* on the website the icon is whatever the page names when it is added to the Home Screen. Solvas has its own, whatever the colour under it is. */
+function lfSknLink() { var a = document.querySelector('link[rel="apple-touch-icon"]'), k = lfBali.on ? 'solvas' : lfSknKey(); if (a) a.setAttribute('href', k === 'violet' ? 'icon-180.png' : 'icons/' + k + '.png'); }
 function lfAccName(h) { var n = lfNeu(h) || lfTheme(h); return h === null || h === undefined ? 'Cream' : n ? n.n : lfHueName(h); }
 function lfRgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); }); }
-function lfAccentSet(h, keep) {
-  lfAccTmp = h;
-  if (keep) { try { if (h === null) localStorage.removeItem('lift.accent.v1'); else localStorage.setItem('lift.accent.v1', String(Math.round(h))); } catch (e) {} if (typeof frQueue === 'function') frQueue(); }
-  lfApplyAccent();
+/* the PROFILE colour: kept and sent to friends. The app's own colour does not move with it. */
+function lfAccentSet(h) {
+  try { if (h === null) localStorage.removeItem('lift.accent.v1'); else localStorage.setItem('lift.accent.v1', String(Math.round(h))); } catch (e) {} if (typeof frQueue === 'function') frQueue();
 }
-var lfAccTmp;
 function lfHueName(h) { return ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Teal', 'Cyan', 'Blue', 'Indigo', 'Violet', 'Pink', 'Rose'][Math.round(h / 30) % 12]; }
 function lfHsl(h, s, l) { s /= 100; l /= 100; var k = function (n) { return (n + h / 30) % 12; }, a = s * Math.min(l, 1 - l), f = function (n) { return l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); }; return [f(0), f(8), f(4)].map(function (x) { return Math.round(x * 255); }); }
 function lfHex(c) { return '#' + c.map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
@@ -20383,10 +20395,10 @@ function lfAccOn(node, h) {
   lfAccTok(h, dark, st);
 }
 function lfApplyAccent() {
-  var st = document.documentElement.style, h = lfAccTmp !== undefined ? lfAccTmp : lfAccent();
-  /* Bali is its own palette: the accent you chose is kept, and is what friends still see */
-  if (h === null || lfBali.on) { ACC_KEYS.forEach(function (k) { st.removeProperty(k); }); return; }
-  lfAccTok(h, document.documentElement.getAttribute('data-mode') !== 'light', st);
+  var st = document.documentElement.style;
+  /* Bali is its own palette: the colour you chose is kept for when it is turned off */
+  if (lfBali.on) { ACC_KEYS.forEach(function (k) { st.removeProperty(k); }); return; }
+  lfAccTok(LF_SKN[lfSknKey()], document.documentElement.getAttribute('data-mode') !== 'light', st);
 }
 /* the page's own accent is the root's; a friend's sheet is a node under it, and
    a custom property inherits, so a sheet that does not SAY its colour
@@ -20421,13 +20433,13 @@ function lfNameCol(node, st) {
   node.style.setProperty('--ngc', th.c);
 }
 function lfAccTok(h, dark, st) {
-  var th = lfTheme(h), nu = th ? { d: th.c, l: th.c, di: th.di, li: th.li } : lfNeu(h), own = st === document.documentElement.style;
+  var sk = h && h.di ? h : null, th = sk ? null : lfTheme(h), nu = sk || (th ? { d: th.c, l: th.c, di: th.di, li: th.li } : lfNeu(h)), own = st === document.documentElement.style;
   if (own) { st.removeProperty('--log-g'); st.removeProperty('--log-s'); st.removeProperty('--log-t'); }
   if (nu) {
     var nf = dark ? nu.d : nu.l, ni = dark ? nu.di : nu.li;
     st.setProperty('--today', nf); st.setProperty('--log', nf);
     /* on an earned colour, whichever of the two reads better: several sit between the two */
-    st.setProperty('--on-log', lfLum(lfRgb(nf)) > (th ? .19 : .3) ? '#111114' : '#ffffff');
+    st.setProperty('--on-log', lfLum(lfRgb(nf)) > (th || sk ? .19 : .3) ? '#111114' : '#ffffff');
     st.setProperty('--today-ink', ni); st.setProperty('--good', ni);
     st.setProperty('--live-bg', 'color-mix(in srgb, ' + nf + ' ' + (dark ? 14 : 12) + '%, ' + (dark ? '#000' : '#fff') + ')');
     st.setProperty('--done-bg', 'color-mix(in srgb, ' + nf + ' ' + (dark ? 18 : 22) + '%, transparent)');
@@ -20457,7 +20469,7 @@ function lfApplyMode() {
   lfApplyAccent();
   lfThemeCol();
 }
-lfApplyMode();
+lfApplyMode(); lfSknLink();
 if (window.matchMedia) { var lfMq = matchMedia('(prefers-color-scheme: light)'); if (lfMq.addEventListener) lfMq.addEventListener('change', function () { if (lfMode() === 'auto') lfApplyMode(); }); }
 
 /* ═══════════ NAVIGATION ═══════════ */

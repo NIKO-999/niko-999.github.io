@@ -45,6 +45,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "duck", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setIcon", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "watchAct", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareStory", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareSticker", returnType: CAPPluginReturnPromise),
@@ -110,6 +111,18 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         let on = call.getBool("on") ?? false
         DispatchQueue.main.async { UIApplication.shared.isIdleTimerDisabled = on }
         call.resolve()
+    }
+
+    // ── The Home Screen icon follows the app's colour. An empty name is the one the app ships with. iOS shows its own note each time it changes, so it is only asked when it would really change.
+    @objc func setIcon(_ call: CAPPluginCall) {
+        let asked = call.getString("name") ?? ""
+        let known = ["AppIcon-Gold", "AppIcon-Graphite", "AppIcon-Ember", "AppIcon-Green", "AppIcon-Teal", "AppIcon-Pink", "AppIcon-Solvas"]
+        let name: String? = known.contains(asked) ? asked : nil
+        DispatchQueue.main.async {
+            guard UIApplication.shared.supportsAlternateIcons else { call.resolve(["ok": false]); return }
+            if UIApplication.shared.alternateIconName == name { call.resolve(["ok": true]); return }
+            UIApplication.shared.setAlternateIconName(name) { err in call.resolve(["ok": err == nil]) }
+        }
     }
 
     // NO NOTIFICATION WHEN A REST ENDS: the rest is its Live Activity countdown and the in-app tones. A notification that an older build scheduled is still cancelled below, so it cannot go off after a workout.
