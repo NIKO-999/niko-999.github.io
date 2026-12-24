@@ -1,6 +1,6 @@
 # App Store listing (copy these into App Store Connect)
 
-**Name:** Solva: Workout Log  (30 characters max; if taken, "Solva Workout Tracker")
+**Name:** Solva
 **Subtitle:** Log sets. Beat last time.
 **Category:** Health & Fitness (secondary: Sports)
 **Age rating:** 4+ (answer No to everything)

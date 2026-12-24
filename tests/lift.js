@@ -2613,6 +2613,9 @@ const freeze = (at) => `(() => {
     await pg6.goto(URL); await pg6.waitForTimeout(2600);
     ok('the page asks Capacitor for the plugin by name', await pg6.evaluate(() => window.__reg.join()) === 'LiftWidgets');
     const snap = await pg6.evaluate(() => window.__calls.filter((x) => x[0] === 'setSnapshot').map((x) => JSON.parse(x[1].json)));
+    { const sw = require("fs").readFileSync(require("path").join(__dirname, "..", "ios-wrapper/native/LiftWidgets/Snapshot.swift"), "utf8");
+      const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift/index.html'), 'utf8'), skn = (/var LF_SKN = \{([\s\S]*?)\n\};/.exec(src) || [])[1] || '', names = [...skn.matchAll(/^\s+(\w+): \{ n:/gm)].map((q) => q[1]).concat('solvas');
+      ok('the widgets are told which look the app is in, and the widget code has a palette for every one of them', snap.length >= 1 && names.slice(0, 7).includes(snap[0].look) && names.length === 8 && names.every((k) => sw.includes('"' + k + '": Look(')) && /var look: String\?/.test(sw), [snap[0] && snap[0].look, names.filter((k) => !sw.includes('"' + k + '": Look('))]); }
     ok('and the widgets are handed this week, with the workout that was logged', snap.length >= 1 && snap[0].week.n === 1 && snap[0].week.days[1] === 1 && snap[0].week.goal === 3, snap);
     await pg6.click('.lf-bar [data-v="you"]'); await settle(pg6);
     ok('Health is offered once the build says it has the capability', await pg6.locator('#lfHealth').count() === 1);
@@ -3035,12 +3038,19 @@ const freeze = (at) => `(() => {
     const l2 = await look();
     ok('an ordinary open stays in Bali with no welcome', l2.on && !l2.hi, JSON.stringify(l2));
     await page.click('.lf-bar [data-v="home"]'); await settle(page);
-    const fl = await page.evaluate(() => { const ps = document.querySelectorAll('.lf-pgr-ring svg'); return { svgs: ps.length, petals: ps[0].querySelectorAll('path').length, n: [...document.querySelectorAll('#lfHome .lf-vr')].map((r) => +r.style.getPropertyValue('--n')) }; });
+    const fl = await page.evaluate(() => { const ps = document.querySelectorAll('.lf-pgr-ring svg'); return { svgs: ps.length, petals: ps[0].querySelectorAll('path').length, n: [...document.querySelectorAll('#lfHome .lf-vr')].map((r) => +r.style.getPropertyValue('--n')), bar: [...document.querySelectorAll('#lfHome .lf-vr i')].map((i) => Math.round(i.getBoundingClientRect().height) + ':' + getComputedStyle(i, '::before').content + ':' + /repeat/.test(getComputedStyle(i).webkitMaskImage + getComputedStyle(i).webkitMaskRepeat + getComputedStyle(i).maskRepeat)) }; });
     ok('the week is a flower: a petal for each workout in the goal and a heart in each one done', fl.svgs === 1 && fl.petals === 5 + 3, JSON.stringify(fl));
-    ok('a target has as many leaves as it has sets', fl.n.length > 5 && fl.n.every((x) => x > 0), JSON.stringify(fl.n));
+    /* BAMBOO, on report: a leaf a set was thirteen leaves a muscle. One thin stalk cut into its sets, and no leaf drawn over it. */
+    ok('a target is one thin stalk cut into as many pieces as it has sets, with no row of leaves', fl.n.length > 5 && fl.n.every((x) => x > 0) && fl.bar.every((b) => /^7:(none|normal):true$/.test(b)), JSON.stringify([fl.n, fl.bar.slice(0, 3)]));
+    /* THE FRIENDS RING IS A BLOOM in Solvas: a ring of petals a person, a petal a workout in their goal, the done ones in their colour. The glow is night's alone. */
+    const bloomOf = () => page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = lfBali.flower([{ c: '#ff0000', n: 2, g: 5 }, { c: '#00ff00', n: 0, g: 3 }, { c: '#0000ff', n: 9, g: 4 }]); const on = [...d.querySelectorAll('.lb-on')]; return { paths: d.querySelectorAll('path').length, on: on.map((g) => g.getAttribute('fill') + ':' + g.querySelectorAll('path').length), glow: /\.lb-fl \.lb-on\{filter/.test(document.querySelector('#lbCss').textContent), dot: /\.fr-rg-k\{box-shadow/.test(document.querySelector('#lbCss').textContent) }; });
+    const blL = await bloomOf();
+    ok('the friends ring is a bloom: a petal a workout in each goal, lit in their colour, and flat by day', blL.paths === 12 && blL.on.join() === '#ff0000:2,#0000ff:4' && !blL.glow && !blL.dot, JSON.stringify(blL));
     const lum = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
     ok('the light page is paper', lum(l2.bg) > .85, l2.bg);
     await page.evaluate(() => localStorage.setItem('lift.mode.v1', 'dark')); await page.reload(); await page.waitForTimeout(600); await page.click('.lf-bar [data-v="home"]'); await settle(page);
+    const blD = await bloomOf();
+    ok('at night the lit petals and the dot beside a name glow', blD.paths === 12 && blD.glow && blD.dot, JSON.stringify(blD));
     const dk = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(document.querySelector('#lfHome .lf-card')).backgroundColor }));
     const grey = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map(Number); return Math.max(...v) - Math.min(...v) <= 3; };
     ok('the dark one is black with charcoal cards, no green behind anything', lum(dk.bg) < .001 && grey(dk.card) && lum(dk.card) < .02 && !/, 0(\.\d+)?\)$/.test(dk.card.replace('rgb(', '')), JSON.stringify(dk));

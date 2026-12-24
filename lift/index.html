@@ -3635,6 +3635,8 @@ function frond(L,n,on,c,off,sw=1){let s='';const at=t=>[t*L,-Math.sin(t*2.1)*L*.
  s+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} Q${(mx+nx).toFixed(1)} ${(my+ny).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} Q${(mx-nx).toFixed(1)} ${(my-ny).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}Z" fill="${f?(i%4<2?c:'#7ba045'):off}"/>`;}
  let d='M0 0';for(let t=.05;t<=1;t+=.05){const[x,y]=at(t);d+=` L${x.toFixed(1)} ${y.toFixed(1)}`;}return s+`<path d="${d}" stroke="${c}" stroke-width="${2.2*sw}" fill="none" stroke-linecap="round"/>`;}
 /* a frangipani with one petal for each workout in the goal */
+/* THE FRIENDS RING IS ONE BLOOM: a ring of petals a person, a petal a workout in their goal, lit as they are done. Lit petals share one group a person so the night glow is one filter each. */
+function flower(L,sm){const P=(a,len,w)=>`<path transform="rotate(${a.toFixed(1)})" d="M0 0C${w} ${(-len*.3).toFixed(1)} ${w} ${(-len*.8).toFixed(1)} 0 ${-len}C${-w} ${(-len*.8).toFixed(1)} ${-w} ${(-len*.3).toFixed(1)} 0 0Z"/>`;const n=L.length,st=n<=3?17:n===4?14:12;let o=`<svg class="${sm?'lb-fs':'lb-fl'}" viewBox="-80 -80 160 160" aria-hidden="true">`;L.forEach((q,i)=>{const g=Math.max(1,Math.min(12,q.g||1)),k=Math.max(0,Math.min(g,q.n||0)),len=sm?72:76-i*st,w=sm?(g>5?22:28):Math.max(9,20-i*3)*(g>6?.8:1);let on='',off='';for(let j=0;j<g;j++){const p=P(j*360/g+i*18,len,w);if(j<k)on+=p;else off+=p;}o+=`<g fill="${i%2?'#eae2cd':'#d9d2b6'}">${off}</g>`+(on?`<g class="lb-on" fill="${q.c}" style="--pc:${q.c}">${on}</g>`:'');});return o+`<circle r="${sm?11:6}" fill="#e9c28a"/></svg>`;}
 function petals(n,on,c='#f0a771',off='#eae2cd'){let f='';for(let i=0;i<n;i++)f+=`<path transform="rotate(${i*360/n} 26 26)" d="M26 25C17 20 16 7 24 2.5 34 3 36 15 26 25Z" fill="${i<on?c:off}"/>`+(i<on?`<path transform="rotate(${i*360/n} 26 26)" d="M26 25C22 21 21.5 15 24 11 29 13 30 20 26 25Z" fill="#fbe3ae"/>`:'');return f;};
 var NIGHT = {a9c07b:'35602c','7fa04c':'264a21','4c7431':'173215',f8f3e7:'000000',fffcf4:'141415','2b3a22':'f5f5f2','5f654c':'b2b2b6','6d6f57':'96969b','77785f':'96969b',eceed6:'222224',e2e6c8:'2e2e31',ece3cd:'252527',e3dcc6:'333336','4c7430':'7ba649','3f6a2c':'a9cc78','8d9474':'77777b','a9a58c':'5d5d61',e1e8c6:'262628','e4ebcb':'232325','f6e2cd':'432b1c','8f4825':'f2b98a',ddd6c0:'3a3a3d',d9d2bd:'39393c','55573f':'a9a9ad',eae2cd:'343437',f3eedd:'0e0e0f',e9e3cf:'2c2c2f','9c4f2b':'f0a771','d9d2b6':'3a3a3d',dfe8c2:'242426',e3d3ae:'6b5230',f3e3c3:'000000',f6edd6:'0c120e',d6ddb9:'16261a',c9d6a0:'1d3a22',b3c983:'214226','9bb966':'254a29','86aa4f':'234626','739b40':'1f3f22','628b37':'1b381e','517a30':'172f19','42692b':'122714','345726':'0d1e0f',f4f3cf:'7fae6a',e9a56c:'f3efd8',ece5d0:'242426',f4eedd:'1b1b1d','aba58b':'77777b'};
 var night = s => s.replace(/(#|%23)([0-9a-f]{6})\b/gi, (m, h, x) => NIGHT[x.toLowerCase()] ? h + NIGHT[x.toLowerCase()] : m).replace(/rgba\(255,252,244,\.95\)/g, 'rgba(24,24,26,.96)');
@@ -3673,8 +3675,9 @@ body:not(.lf-v-home){background:${U(C)} top calc(var(--safe-t) - 7px) right/190p
 .lf-pgr-w i{width:15px!important;height:15px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:${U(small('#ddd6c0'))} center/15px no-repeat!important}.lf-pgr-w .is-on i{background-image:${U(small('#5f8a3a'))}!important}.lf-pgr-w .is-now i{background-image:${U(small('#c4744a',1))}!important}.lf-pgr-w i::before,.lf-pgr-w i::after{display:none!important}
 .lf-sk-w{position:relative;gap:1px!important;height:30px!important;align-items:center!important}.lf-sk-w::before{content:'';position:absolute;left:0;right:0;top:14.5px;height:1.5px;border-radius:1px;background:#8fae63}.lf-sk-w i{position:relative;width:14px!important;height:14px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:${U(small('#ddd6c0'))} center/14px no-repeat!important;transform:translateY(-7px)}.lf-sk-w i:nth-child(even){transform:translateY(7px) scaleY(-1)}.lf-sk-w .is-on{background-image:${U(small('#5f8a3a'))}!important}.lf-sk-w .is-now{background-image:${U(small('#c4744a',1))}!important}
 .lf-rd-key i{width:15px!important;height:15px!important;border-radius:0!important;box-shadow:none!important;background:${U(small('#5f8a3a'))} center/15px no-repeat!important}
-.lf-vr i{height:16px!important;background:linear-gradient(#d9d2b6,#d9d2b6) 0 100%/100% 1.5px no-repeat!important;border-radius:0!important;overflow:visible!important}.lf-vr i::before{content:'';position:absolute;inset:0 0 2px;background:${U(small('#e3dcc6'))} 0 50%/calc(100%/var(--n,10)) 13px repeat-x}.lf-vr i{position:relative!important;container-type:inline-size}
-.lf-vr i b,.lf-vr.is-pri i b{position:absolute!important;left:0;top:0;height:16px!important;border-radius:0!important;background:linear-gradient(#8fae63,#8fae63) 0 100%/100% 1.5px no-repeat,${U(small('#6c9440'))} 0 0/calc(100cqw/var(--n,10)) 13px repeat-x!important}.lf-vr.is-pri i b{background:linear-gradient(#8fae63,#8fae63) 0 100%/100% 1.5px no-repeat,${U(small('#4c7430'))} 0 0/calc(100cqw/var(--n,10)) 13px repeat-x!important}
+/* BAMBOO, NOT A ROW OF LEAVES, on report: thirteen leaves a muscle and thirty a friend was a wall of them. One stalk cut into its sets, the kept ones green. */
+.lf-vr i{height:7px!important;background:#d9d2b6!important;border-radius:4px!important;overflow:hidden!important;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 2px),transparent 0) 0 0/calc(100%/var(--n,10)) 100% repeat-x;mask:linear-gradient(90deg,#000 calc(100% - 2px),transparent 0) 0 0/calc(100%/var(--n,10)) 100% repeat-x}
+.lf-vr i b,.lf-vr.is-pri i b{height:100%!important;border-radius:0!important;background:#6c9440!important}.lf-vr.is-pri i b{background:#4c7430!important}
 .lf-ex-dots i{width:12px!important;height:12px!important;border-radius:0!important;border:0!important;box-shadow:none!important;transform:none!important;animation:none!important;background:${U(small('#ddd6c0'))} center/12px no-repeat!important}.lf-ex-dots i.on{background-image:${U(small('#5f8a3a'))}!important}.lf-ex-dots{gap:3px!important}
 .lf-chk[aria-pressed=true] svg{display:none!important}.lf-chk[aria-pressed=true] span{background:${U(ln('#fff'))} center/17px no-repeat #4c7430!important;box-shadow:none!important}.lf-chk[aria-pressed=true]{box-shadow:none!important}
 .lf-sn.is-pr{font-size:0!important;width:26px;height:26px;background:${U(FL('#e98f55'))} center/26px no-repeat!important;box-shadow:none!important}.lf-sn.is-pr *{display:none!important}
@@ -3687,7 +3690,7 @@ body:not(.lf-v-home){background:${U(C)} top calc(var(--safe-t) - 7px) right/190p
 .lf-pv-t{background:#e4ebcb!important;padding-left:22px!important;position:relative}.lf-pv-t::before{content:'';position:absolute;left:7px;top:50%;width:12px;height:12px;margin-top:-6px;background:${U(small('#5f8a3a'))} center/12px no-repeat}
 .lf-zt .dt{width:28px!important;height:28px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:${U(small('#4c7430'))} center/28px no-repeat!important}.lf-zt .zo{background:#e8c9a4!important;border:0!important}.lf-zt .fi{background:#7fa04b!important}
 .lf-bcol>i>i,.lf-bcol i i{background:#6c9440!important}
-section:has(#frBoard) .lf-card,.lf-card:has(#frBoard){filter:saturate(.55) brightness(.99)}body:has(section:not([hidden]) #frBoard){background-image:none!important}#lfGo::after,#lfGo>:not(:first-child),#lfGo svg,#lfGo i{display:none!important}.fr-strip i{height:11px!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-mask:${U(small('#000'))} center/9px 11px no-repeat;mask:${U(small('#000'))} center/9px 11px no-repeat}.fr-strip i.is-rest,.fr-strip i:not(.is-on){background:#d5cdb6!important}.lf-btn.is-log,.lf-btn{font-weight:400!important}
+section:has(#frBoard) .lf-card,.lf-card:has(#frBoard){filter:saturate(.55) brightness(.99)}body:has(section:not([hidden]) #frBoard){background-image:none!important}#lfGo::after,#lfGo>:not(:first-child),#lfGo svg,#lfGo i{display:none!important}.fr-rg-w.is-fl>svg:not(.lb-fl){opacity:0!important}.lb-fl{position:absolute;inset:-8px;width:calc(100% + 16px)!important;height:calc(100% + 16px)!important;overflow:visible}.fr-lg-r:has(.lb-fi){grid-template-columns:24px minmax(0,1fr) auto!important}.fr-lg-r i.lb-fi{width:24px!important;height:24px!important;background:none!important;border-radius:0!important;box-shadow:none!important;display:block}.lb-fs{width:24px;height:24px;display:block;overflow:visible}.fr-strip{gap:2px!important}.fr-strip i{height:7px!important;border:0!important;border-radius:4px!important;box-shadow:none!important}.fr-strip i.is-rest,.fr-strip i:not(.is-on){background:#d9d2b6!important}.fr-strip i.is-on+i.is-on{border-top-left-radius:1px!important;border-bottom-left-radius:1px!important}.fr-strip i.is-on:has(+ i.is-on){border-top-right-radius:1px!important;border-bottom-right-radius:1px!important}.lf-btn.is-log,.lf-btn{font-weight:400!important}
 .lf-seg [aria-pressed=true]{font-weight:500}
 .lf-tag>svg>*,.lf-sk-h>svg>*,.lf-rd-key>svg>*{display:none}.lf-tag[data-k=streak]>svg,.lf-sk-h>svg{background:${U(wrap(sprout))} center/100% no-repeat!important}.lf-tag[data-k=dstreak]>svg{background:${U(wrap(sun))} center/100% no-repeat!important}.lf-rd-key>svg{background:${U(grey)} center/100% no-repeat!important}
 html:root #lfHome .lf-card{background:#fffcf4!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -3708,7 +3711,7 @@ function paint() {
   var k = dark() ? 'd' : 'l'; if (st && made === k) return;
   if (!st) { st = document.createElement('style'); st.id = 'lbCss'; document.head.appendChild(st); }
   made = k; var s = sheet();
-  st.textContent = k === 'd' ? night(s) + '.lf-sheet{background:#0b0b0c!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html:root{--on-log:#0d150c!important}#lfGo,#lfGo *,.lf-btn.is-log{color:#0d150c!important}.lf-ss-rest .lf-rs-btn.is-log{color:#a9cc78!important}.lf-chk[aria-pressed=true] span{background-color:#5f8f35!important}' : s;
+  st.textContent = k === 'd' ? night(s) + '.lb-fl .lb-on{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--pc) 70%,transparent))}.lb-fs .lb-on{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--pc) 70%,transparent))}.fr-rg-k{box-shadow:0 0 7px 1px color-mix(in srgb,var(--rc) 55%,transparent)}.lf-toast,.lf-toast button{color:#14150f!important}.lf-sheet{background:#0b0b0c!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html:root{--on-log:#0d150c!important}#lfGo,#lfGo *,.lf-btn.is-log{color:#0d150c!important}.lf-ss-rest .lf-rs-btn.is-log{color:#a9cc78!important}.lf-chk[aria-pressed=true] span{background-color:#5f8f35!important}' : s;
 }
 /* THE WELCOME, every time it is turned on and never on an ordinary open. The first word is warm and the button says what to do next. Built and removed, never hidden. */
 var WARM = [['There you are', 'We saved you a spot in the sun. Come in, take a slow breath, and start whenever you feel ready.'],
@@ -3783,7 +3786,7 @@ var wreath = function (c, P, cx, cy, r, p, al) {
 paint();
 /* the same wreath for a page: it takes the ring's own svg, so the figure in the middle stays where it was */
 var ring = function (svg, p) { var P = pal(dark() ? 'dark' : 'light'), s = '', n = 22; for (var i = 0; i < n; i++) { var a = 360 * (i + .5) / n, o = i % 2 ? 1 : -1; s += '<g transform="rotate(' + a + ' 60 60) translate(' + (112 + o * 2.4) + ' 60) rotate(' + (135 - o * 24) + ') scale(.4) translate(-20.5 -19.5)"><path d="' + LEAF + '" fill="' + (i + .5 < p * n ? P.tone : P.soft) + '"/></g>'; } svg.innerHTML = s; };
-return { ring: ring, pal: pal, page: page, wreath: wreath, leaf: leaf, bloom: bloom, get on() { return on; }, paint: paint, hello: hello, set: set, petals: (n, k) => dark() ? night(petals(n, k)) : petals(n, k),
+return { ring: ring, pal: pal, page: page, wreath: wreath, leaf: leaf, bloom: bloom, get on() { return on; }, paint: paint, hello: hello, set: set, petals: (n, k) => dark() ? night(petals(n, k)) : petals(n, k), flower: (L, sm) => dark() ? night(flower(L, sm)) : flower(L, sm),
   tile: () => { var t = terraces(160, 92, { id: 'tl', n: 7, top: 46, sx: 112, sy: 34, sr: 13, seed: 9 }); return dark() ? night(t) : t; } };
 })();
 </script>
@@ -10210,12 +10213,11 @@ function aiPanel(api) {
     }, function () { if (!chg) { pick = 'no'; paint(); } });
   }
   function askView(h) {
-    var ta = el('<textarea class="lf-field ai-ta" id="lfAiT" maxlength="400" rows="4" aria-label="Describe the split you want" placeholder="3 days a week with just dumbbells at home. About 45 minutes. My knee plays up."></textarea>'), ch = el('<div class="ai-ch"></div>'); ta.value = text;
+    var ta = el('<textarea class="lf-field ai-ta" id="lfAiT" maxlength="400" rows="4" aria-label="Describe the split you want" placeholder="3 days a week with just dumbbells at home. About 45 minutes. My knee plays up."></textarea>'); ta.value = text;
     var go = mk(busy ? 'Reading it\u2026' : 'Build my split', 'lf-btn is-ink is-full'); go.id = 'lfAiGo'; go.disabled = !!busy || text.trim().length < 3; ta.disabled = !!busy;
     ta.addEventListener('input', function () { text = ta.value; go.disabled = text.trim().length < 3; });
-    ['Bigger shoulders', 'Beginner', 'No bench'].forEach(function (c) { var b = mk(c, ''); b.disabled = !!busy; b.addEventListener('click', function () { if (text.toLowerCase().indexOf(c.toLowerCase()) >= 0) return; text = (text.trim() ? text.trim().replace(/([^.!?])$/, '$1.') + ' ' : '') + c + '.'; ta.value = text; go.disabled = false; buzz(6); }); ch.appendChild(b); });
     go.addEventListener('click', function () { ta.blur(); ask(text.trim()); });
-    h.appendChild(ta); h.appendChild(ch); var p = mk('Pick from a list instead', 'ai-tx'); p.id = 'lfAiPick'; p.addEventListener('click', function () { pick = 'no'; paint(); }); if (!busy) h.appendChild(p); api.foot([go]);
+    h.appendChild(ta); var p = mk('Pick from a list instead', 'ai-tx'); p.id = 'lfAiPick'; p.addEventListener('click', function () { pick = 'no'; paint(); }); if (!busy) h.appendChild(p); api.foot([go]);
   }
   function pickView(h) {
     var v = aiClean({ days: 3, minutes: 60, kit: 'gym' }), why = el('<p class="ai-l" role="status"></p>'); why.textContent = AI_WHY[pick] || AI_WHY.busy; h.appendChild(why);
@@ -13929,7 +13931,8 @@ function lfWidgetSnap() {
   var streak = 0, q = lfWkOk(m) ? m : addDays(m, -7);
   for (var g = 0; g < 1040 && lfWkOk(q); q = addDays(q, -7), g++) streak++;
   var got = lfBadgesCache().filter(function (x) { return x.d; }).sort(function (x, y) { return x.d < y.d ? 1 : x.d > y.d ? -1 : 0; })[0];
-  return { v: 1, d: ymd(t), accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2', unit: S.unit,
+  /* look: which of the seven app colours, or solvas, so the widgets wear what the app wears (Snapshot.swift holds a palette for each name) */
+  return { v: 1, d: ymd(t), look: lfBali.on ? 'solvas' : lfSknKey(), accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2', unit: S.unit,
     today: { name: rt ? rt.n : '', sub: rt && rt.sp ? rt.sp : '', done: done, rest: !rt }, week: { n: Math.min(days.filter(function (x) { return x === 1; }).length, S.goal > 0 ? S.goal : 7), fz: days.filter(function (x) { return x === 3; }).length, goal: S.goal || 0, days: days }, streak: streak,
     badge: got ? { name: got.b.n, d: got.d } : null };
 }
@@ -16465,6 +16468,7 @@ function frRings(rows) {
       if (x.k > 0 && frCmp(x, ls[0]) === 0) r.classList.add('is-lead');
       $('span', r).textContent = x.f.me ? (FRS.name || 'You') : (x.f.n || 'Friend');
       $('b', r).textContent = x.w.n + '/' + x.w.g; lg.appendChild(r);
+      if (lfBali.on) { $('i', r).className = 'lb-fi'; $('i', r).innerHTML = lfBali.flower([{ c: frColOf(x.f.s), n: x.w.n, g: x.w.g }], 1); }
     });
     top.appendChild(lg); c.classList.add('has-lg');
     /* AN OVERTAKE PLAYS: whoever has moved up past somebody slides up into their place with a flash of their colour, the one they passed slides down, and the ring arc flashes. Rank is by the legend's own order, and somebody new on it has nothing to pass. */
@@ -16489,6 +16493,8 @@ function frRings(rows) {
       if (pq.x.f.me || pq.over.some(function (y) { return y.f.me; })) setTimeout(function () { if (view === 'fr') lfBanner(IC_LINK, pq.x.f.me ? 'You passed ' + nmq(pq.over[0]) : nmq(pq.x) + ' passed you', 'Weekly goal ring', frColOf(pq.x.f.s)); }, 700);
     }
   })();
+  /* IN SOLVAS THE RING IS A FLOWER. The rings stay in the document, unseen, because the sweep, the snap and the confetti all read them. */
+  if (lfBali.on) { var fw = $('.fr-rg-w', c); fw.classList.add('is-fl'); fw.insertAdjacentHTML('beforeend', lfBali.flower(drawn.map(function (x) { return { c: frColOf(x.f.s), n: x.w.n, g: x.w.g }; }))); }
   /* THE MIDDLE IS EMPTY: who is in front is the glow in the legend beside the ring. */
   try { localStorage.setItem('lift.rg.v1', JSON.stringify(frRgSeen)); localStorage.setItem('lift.frwo.v1', JSON.stringify(frWoSeen)); } catch (e) {}
   if (done.length) setTimeout(function () {
@@ -20426,7 +20432,7 @@ function lfSknKey() {
 function lfSknSet(k) {
   if (!LF_SKN.hasOwnProperty(k)) return;
   try { localStorage.setItem('lift.skin.v1', k); } catch (e) {}
-  lfApplyAccent(); if (!lfBali.on) lfHomeIcon(LF_SKN[k].ic); lfSknLink();
+  lfApplyAccent(); if (!lfBali.on) lfHomeIcon(LF_SKN[k].ic); lfSknLink(); lfWidgetSoon();
 }
 /* the icon is changed only by a press, never by itself: iOS puts up its own note when it changes, and that must answer something you did */
 function lfHomeIcon(name) { try { if (LF_WGT && LF_WGT.setIcon) { var r = LF_WGT.setIcon({ name: name }); if (r && r.catch) r.catch(function () {}); } } catch (e) {} }

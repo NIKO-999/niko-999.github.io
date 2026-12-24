@@ -1,4 +1,4 @@
-# Solva: Food Tracker App Store listing (copy these into App Store Connect)
+# Solva Food App Store listing (copy these into App Store Connect)
 
 Solva Food is its own App Store app with its own bundle ID, not part of Solva's.
 
@@ -12,7 +12,7 @@ Solva Food is its own App Store app with its own bundle ID, not part of Solva's.
 > the day Friends is shown again.
 The shell is this folder; `SETUP-CLOUD.md` says how to build it.
 
-**Name:** Solva: Food Tracker  (Solva Food under the icon and in the app's own words, because the full name does not fit there)
+**Name:** Solva Food
 **Subtitle:** Protein, carbs, fat. Scan it.
 **Category:** Health & Fitness (secondary: Food & Drink)
 **Age rating:** 13+. Questionnaire: User-Generated Content: **Yes** (Friends: display names and shared meal names, filtered, reportable, blockable). Messaging and chat: No. Health or wellness topics: **Yes** (calorie and macro targets, diet). Medical or treatment information: No (targets are general estimates and say so). Everything else: None / No. If App Store Connect works out a different rating from these answers, use what it gives; the app itself refuses Friends under 13.
