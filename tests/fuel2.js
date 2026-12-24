@@ -2160,6 +2160,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a 31-day streak brings up the 30-day card once, Uncommon, closed by a plain Keep going', c1 && c1.n === '30' && c1.r === 'Uncommon' && c1.rar === '2' && c1.btn === 'fu-celgo' && again === 0 && tag === undefined, { c1, again, tag });
     await plant(120); await page.waitForTimeout(900);
     const c2 = await page.evaluate(() => { const o = document.querySelector('.fu-cel'); return o && { n: o.querySelector('#fuCelN').textContent, r: o.querySelector('.fu-celr').textContent }; });
+    /* ONE PLAIN COLOUR, NO FOIL: nothing on the card is a gradient of hues, turns or slides, and each hundred has a colour of its own that reads on white */
+    const plain = await page.evaluate(() => { const o = document.querySelector('.fu-cel'), all = [...o.querySelectorAll('*')], bg = all.flatMap((e) => ['', '::before', '::after'].map((q) => getComputedStyle(e, q || null).backgroundImage)); const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }; const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), px = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      const tint = (m) => { const h = document.createElement('div'); h.className = 'fu-cel'; h.innerHTML = '<div class="fu-celc"><b>9</b></div>'; fuRarTag(h, m); document.body.appendChild(h); const c = px(getComputedStyle(h.querySelector('b')).color), k = px(getComputedStyle(h.querySelector('.fu-celc')).backgroundColor); h.remove(); const a = lum(c), b = lum(k); return { c: c.join(), r: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) }; };
+      return { conic: bg.filter((x) => /conic|linear/.test(x)).length, slide: o.getAnimations({ subtree: true }).map((a) => a.animationName).filter((n) => /myth$|mythx|sheen|twinkle|nebula|aurora/.test(n)), old: o.querySelectorAll('.fu-sheen, .fu-shine, .fu-glass').length, num: getComputedStyle(o.querySelector('b')).webkitTextFillColor, tints: [30, 45, 60, 75, 100, 200, 300, 400].map(tint) }; });
+    ok('a hundred days is one plain colour with no foil: no rainbow, nothing turning or sliding, a colour for each hundred, and every number readable', !!plain && plain.conic === 0 && plain.slide.length === 0 && plain.old === 0 && !/, 0\)/.test(plain.num) && new Set(plain.tints.slice(4).map((x) => x.c)).size === 4 && plain.tints.every((x) => x.r >= 3), plain);
     await page.click('#fuCelGo'); await page.waitForTimeout(400);
     const tier = await page.evaluate(() => document.getElementById('fuStreak').dataset.tier);
     ok('at 120 it is the 100-day card, Mythic, and Today\'s streak card stays the plain accent', c2 && c2.n === '100' && c2.r === 'Mythic' && tier === undefined, { c2, tier });
@@ -4120,6 +4125,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the website has no microphone: a browser\'s own dictation uploads it', await W.page.locator('#fuMic').count() === 0 && await W.page.locator('#fuQ').count() === 1);
     await W.page.evaluate(() => { fuCloseAll(); fuOwnSheet('l', tk(), '', {}); }); await settle(W.page);
     ok('nor has its Enter macros page one', await W.page.locator('#fuOwnSay').count() === 0 && await W.page.locator('#fuOwnN').count() === 1);
+    ok('nor is there one beside the plus', await W.page.evaluate(() => { const b = document.getElementById('fuBarSay'); return !!b && b.hidden && b.getClientRects().length === 0 && [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).length === 2; }));
     await W.c.close();
     const { c, page } = await ctx(seed);
     await c.addInitScript(() => {
@@ -4161,6 +4167,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
        tile's own entry, calories and nothing else, checked on the list before it is logged */
     const qsay = await page.evaluate(() => { const pr = (t) => fuSayParse(t).map((x) => x.qk ? 'Q' + x.qk : x.w + ':' + (x.g != null ? x.g + 'g' : x.n != null ? x.n + (x.u || '') : '-')).join('|');
       return ['can 5000cals', '5,000 calories', 'five thousand calories', 'two thousand five hundred calories', 'add 300 calories to lunch', 'a thousand calories', 'quick add 450 kcal', '2000 kilojoules', 'chicken 200 grams and 300 calories', '500 cal then rice 150 grams', '0 calories', 'chicken 200 grams'].map(pr); });
+    const named = await page.evaluate(() => { const it = (t) => fuSayItems(t).map((x) => (x.nf ? 'NEW ' : x.quick ? 'QUICK ' : '') + (x.fd ? x.fd.n + '@' + Math.round(fuEntMac({ fd: x.fd, sn: x.ent.sn, sm: x.ent.sm, q: x.ent.q }).k) + '/' + Math.round(fuEntMac({ fd: x.fd, sn: x.ent.sn, sm: x.ent.sm, q: x.ent.q }).p) : 'NONE')).join(' | ');
+      return [it('pizza 800 calories 30 protein 90 carbs 35 fat'), it('zzqq bar 210 calories'), it('quick add 450 kcal'), it('add 300 calories'), it('banana and a zzqq pie 450 calories')]; });
+    ok('a name said with its calories is that food, new, with the figures said: never a quick add with the name thrown away; and with no name it is still the quick add',
+      JSON.stringify(named) === JSON.stringify(['NEW Pizza@800/30', 'NEW Zzqq bar@210/0', 'QUICK Quick add@450/0', 'QUICK Quick add@300/0', named[4]]) && /^Banana@\d+\/\d+ \| NEW Zzqq pie@450\/0$/.test(named[4]), named);
     ok('a calorie figure said is a quick add: with the unit run on, with a comma, said as words in thousands, in kilojoules, beside a food, and never for nought or for grams',
       JSON.stringify(qsay) === JSON.stringify(['Q5000', 'Q5000', 'Q5000', 'Q2500', 'Q300', 'Q1000', 'Q450', 'Q478', 'chicken:200g|Q300', 'Q500|rice:150g', '', 'chicken:200g']), qsay);
     {
@@ -4241,7 +4251,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* with searching allowed it has been looked up by now, and the stand-in database has nothing called that */
     await page.waitForFunction(() => !document.querySelector('#fuSayList .is-busy'), null, { timeout: 5000 }).catch(() => {});
     const paused2 = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.querySelector('b').textContent + ':' + (r.querySelector('small') ? r.querySelector('small').textContent : '')), go: document.getElementById('fuSayGo') ? document.getElementById('fuSayGo').textContent : '' }));
-    ok('a thing said that no list has is a row that says so and searches, and only the rest is offered to log', paused2.rows.length === 2 && paused2.rows[0] === 'is-none:Dragonfruit sorbet:No match found. Tap to search' && /^:Banana:/.test(paused2.rows[1]) && /^Log 1 food/.test(paused2.go), { paused, paused2 });
+    ok('a thing said that no list has is a row that says so and searches, and only the rest is offered to log', paused2.rows.length === 2 && paused2.rows[0] === 'is-none:Dragonfruit sorbet:No match found. Say its calories, or search' && /^:Banana:/.test(paused2.rows[1]) && /^Log 1 food/.test(paused2.go), { paused, paused2 });
     if (paused.sheet !== 'fuSay') { await page.evaluate(() => { fuCloseAll(); fuSaySheet('l', tk(), window.__said, {}); }); await settle(page); }
     const offN = offReq.length;
     if (await page.locator('#fuSayList .fu-frw.is-none .fu-sayfind').count()) { await page.click('#fuSayList .fu-frw.is-none .fu-sayfind'); await settle(page); await page.waitForTimeout(400); }
@@ -4317,7 +4327,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         await page.evaluate((d) => { const dd = fuDayW(tk()); if (dd.e.length > d.n) dd.e.pop(); S.recent = S.recent.filter((f) => f.n !== 'Thinly Cut Potato Chips Original'); fuSave(); fuCloseAll(); fuRender(); }, d0); await settle(page);
         await page.evaluate(() => { fuSaySheet('d', tk(), 'dragonfruit sorbet and zzqq 20 grams', {}); }); await page.waitForTimeout(120); await idle();
         const near = await rd();
-        ok('a search\'s answer is not the food: one that carries only some of the words is shown as the closest match and left unticked, and one that carries none is not shown at all', near.rows.length === 2 && near.rows[0].n === 'Mango sorbet' && /Closest match/.test(near.rows[0].t) && near.rows[0].on === 'false' && /is-out/.test(near.rows[0].c) && /is-none/.test(near.rows[1].c) && /No match found\. Tap to search/.test(near.rows[1].t) && near.dis === true && /Nothing to log/.test(near.go), near);
+        ok('a search\'s answer is not the food: one that carries only some of the words is shown as the closest match and left unticked, and one that carries none is not shown at all', near.rows.length === 2 && near.rows[0].n === 'Mango sorbet' && /Closest match/.test(near.rows[0].t) && near.rows[0].on === 'false' && /is-out/.test(near.rows[0].c) && /is-none/.test(near.rows[1].c) && /No match found\. Say its calories, or search/.test(near.rows[1].t) && near.dis === true && /Nothing to log/.test(near.go), near);
         if (await page.locator('#fuSayList .fu-saytick').count()) { await page.click('#fuSayList .fu-saytick'); await settle(page); }
         const put = await rd();
         ok('its plus takes the closest match after all', put.rows.length > 0 && put.rows[0].on === 'true' && put.dis === false && /^Log 1 food/.test(put.go), put);
@@ -4325,7 +4335,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         await page.evaluate(() => fuCloseAll()); await settle(page);
         await page.evaluate(() => { window.__offS = fuOffSearch; fuOffSearch = () => new Promise((res, rej) => setTimeout(() => rej(new Error('offline')), 200)); fuSaySheet('d', tk(), 'smiths chips', {}); }); await page.waitForTimeout(120); await idle();
         const down = await rd();
-        ok('with no signal the row says it could not search, and nothing is guessed', down.rows.length === 1 && /is-none/.test(down.rows[0].c) && /Could not search\. Tap to try again/.test(down.rows[0].t) && down.dis === true, down);
+        ok('with no signal the row says it could not search, and nothing is guessed', down.rows.length === 1 && /is-none/.test(down.rows[0].c) && /Could not search\. Say its calories, or try again/.test(down.rows[0].t) && down.dis === true, down);
         await page.evaluate(() => { fuOffSearch = window.__offS; fuCloseAll(); }); await settle(page);
         const o1 = offReq.length, w1 = workerReq.length;
         await page.evaluate(() => { S.off = false; fuSave(); fuSaySheet('d', tk(), 'smiths chips 150 grams', {}); }); await page.waitForTimeout(900);
@@ -4381,6 +4391,165 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         await page.evaluate(() => { if (window.__late) window.__late({ text: 'late words 100 calories' }); window.__ls.forEach((h) => h.f({ text: 'late' })); }); await page.waitForTimeout(300);
         const gone = await page.evaluate(() => ({ stops: window.__stops, sheets: document.querySelectorAll('.fu-sheet').length, ls: window.__ls.length }));
         ok('leaving the page while it listens stops the microphone, and a late answer opens and breaks nothing', gone.stops >= 1 && gone.sheets === 0 && gone.ls === 0 && errors.length === eL, { gone, errs: errors.slice(eL) });
+      }
+      /* THE MICROPHONE ON EVERY SCREEN, THE MEAL SAID, REMOVING BY VOICE, and a food nothing has
+         said off its packet. Asked for as making tap to talk as easy and as understanding as it
+         can be */
+      {
+        await page.evaluate(() => { window.__mode = 'text'; window.__stops = 0; window.__said = ''; S.off = true; fuCloseAll(); fuDay = tk(); fuRender(); }); await settle(page);
+        const dock = await page.evaluate(() => { const k = [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className, Math.round(r.left), Math.round(r.right), Math.round(r.width), Math.round(r.height), Math.round((r.top + r.bottom) / 2)]; }), sb = document.getElementById('fuBarSay');
+          return { k, name: sb.getAttribute('aria-label'), tabs: [...document.querySelectorAll('.fu-bar button')].filter((b) => b.getClientRects().length).map((b) => [Math.round(b.getBoundingClientRect().width), b.scrollWidth <= b.clientWidth + 1]), card: (() => { const r = document.querySelector('#fuToday > .fu-card').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; })(), sw: document.documentElement.scrollWidth }; });
+        ok('in the app a microphone stands between the bar and the plus on the main screen: 48 across, named, level with them, the row still ending where the cards end and no tab cut', dock.k.length === 3 && dock.k[1][0] === 'fuBarSay' && dock.k[1][3] === 48 && dock.k[1][4] === 48 && /^Say what you ate/.test(dock.name) && dock.k[0][2] < dock.k[1][1] && dock.k[1][2] < dock.k[2][1] && Math.abs(dock.k[1][5] - dock.k[2][5]) <= 1 && dock.k[0][1] === dock.card[0] && dock.k[2][2] === dock.card[1] && dock.tabs.every((t) => t[0] >= 44 && t[1]) && dock.sw <= 390, dock);
+        await page.click('#fuBarSay'); await page.waitForTimeout(800);
+        const one = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), mic: document.getElementById('fuMic') ? document.getElementById('fuMic').getAttribute('aria-pressed') : null, hears: window.__hears.length }));
+        ok('one press and it is listening: the add page is up with its microphone on', one.sheet === 'fuAdd' && one.mic === 'true' && one.hears >= 1, one);
+        const meals = await page.evaluate(() => ['two eggs for breakfast', 'add a banana to my snacks', 'chicken 200 grams', 'Lunch chicken and rice', 'had a protein bar as a snack', 'toast with dinner'].map((t) => fuSayMeal(t) + ':' + fuSayParse(t).map((x) => x.w).join('+')));
+        ok('a meal said is the meal it goes to, and its words are no part of the food', JSON.stringify(meals) === JSON.stringify(['b:eggs', 's:banana', ':chicken', 'l:chicken+rice', 's:protein bar', 'd:toast']), meals);
+        const n0 = await page.evaluate(() => fuDayOf(tk()).e.length);
+        await page.evaluate(() => { window.__said = 'a banana for breakfast'; window.__ls.forEach((h) => h.f({ text: window.__said })); }); await page.waitForTimeout(150);
+        await page.click('#fuMic'); await page.waitForTimeout(1400);
+        const tb = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), title: document.querySelector('#fuSay .fu-sh-hd') ? document.querySelector('#fuSay .fu-sh-hd').textContent.trim() : '', go: document.getElementById('fuSayGo') ? document.getElementById('fuSayGo').getAttribute('aria-label') : '' }));
+        if (tb.sheet === 'fuSay') { await page.click('#fuSayGo'); await settle(page); }
+        const lgd = await page.evaluate(() => { const e = fuDayOf(tk()).e, x = e[e.length - 1]; return { n: e.length, name: x ? x.fd.n : '', m: x ? x.m : '' }; });
+        ok('said from the main screen with its meal, it is listed for that meal and logged there, whatever the clock says', tb.sheet === 'fuSay' && /breakfast/i.test(tb.title) && / to breakfast, /.test(tb.go) && lgd.n === n0 + 1 && lgd.name === 'Banana' && lgd.m === 'b', { tb, lgd });
+        /* REMOVING BY VOICE */
+        const rmP = await page.evaluate(() => { const d = fuDayW(tk()), t0 = Date.now();
+          d.e.push({ id: 'rm1', m: 'l', t: t0 + 50, fd: fuCleanFood({ id: 'rmc', n: 'Chicken breast, grilled', per: { g: 100, p: 31, c: 0, f: 4 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' }), sn: '100 g', sm: 1, q: 2 });
+          d.e.push({ id: 'rm2', m: 'd', t: t0 + 60, fd: fuCleanFood({ id: 'rmq', n: 'Quick add', per: { g: 0, p: 0, c: 0, f: 0, k: 5000 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }), sn: '1 serving', sm: 1, q: 1 });
+          d.e.push({ id: 'rm3', m: 'd', t: t0 + 70, fd: fuCleanFood({ id: 'rmd', n: 'Chicken thigh fillets', br: 'Coles', per: { g: 100, p: 19, c: 0, f: 9 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' }), sn: '100 g', sm: 1, q: 1 });
+          fuSave(); fuRender();
+          const it = (t, m) => { const r = fuSayRmItems(t, m || 'd', tk()); return r === null ? 'null' : r.map((x) => x.said + '>' + (x.x ? x.x.id : 'NONE')).join(' | '); };
+          return [it('remove the banana'), it('delete the chicken from lunch'), it('remove the chicken'), it('take off the 5000 calories'), it('undo that'), it('remove the pizza and the banana'), it('banana 120 grams'), it('I had chicken'), it('Remove the last one.')]; });
+        ok('a sentence that opens on remove, delete or undo finds what is in the day: by its name, in the meal named or this meal first, a quick add by its calories, and the last thing logged for "that"; what is not there is said to be not there, and a sentence that adds is not one',
+          /^banana>/.test(rmP[0]) && !/NONE/.test(rmP[0]) && rmP[1] === 'chicken>rm1' && rmP[2] === 'chicken>rm3' && /^5,000 kcal>rm2$/.test(rmP[3]) && rmP[4] === 'the last one>rm3' && /^pizza>NONE \| banana>/.test(rmP[5]) && rmP[6] === 'null' && rmP[7] === 'null' && rmP[8] === 'the last one>rm3', rmP);
+        const r0 = await page.evaluate(() => fuDayOf(tk()).e.map((x) => x.id).join());
+        await page.click('#fuBarSay'); await page.waitForTimeout(700);
+        await page.evaluate(() => { window.__said = 'Remove the 5000 calories and the pizza'; window.__ls.forEach((h) => h.f({ text: window.__said })); }); await page.waitForTimeout(150);
+        await page.click('#fuMic'); await page.waitForTimeout(1400);
+        const rs = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), rows: [...document.querySelectorAll('#fuRmList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.textContent), go: document.getElementById('fuRmGo') ? document.getElementById('fuRmGo').textContent : '', ids: fuDayOf(tk()).e.map((x) => x.id).join() }));
+        ok('said to the microphone, it is shown before anything goes: the quick add ticked, the pizza not in today\'s log, a button that says what it removes, and the day untouched', rs.sheet === 'fuSayRm' && rs.rows.length === 2 && /^:Quick addDinner5,000$/.test(rs.rows[0]) && /^is-none:PizzaNot in today/.test(rs.rows[1]) && /^Remove 1 food \u00b7 5,000 kcal$/.test(rs.go) && rs.ids === r0, rs);
+        if (rs.sheet === 'fuSayRm') { await page.click('#fuRmGo'); await settle(page); }
+        const r1 = await page.evaluate(() => ({ ids: fuDayOf(tk()).e.map((x) => x.id).join(), sheets: document.querySelectorAll('.fu-sheet').length, toast: document.getElementById('fuToast') ? document.getElementById('fuToast').textContent : '' }));
+        await page.click('#fuToast button'); await settle(page);
+        const r2 = await page.evaluate(() => fuDayOf(tk()).e.map((x) => x.id).join());
+        ok('one press removes that entry and no other, and Undo puts it back where it was', r1.ids === r0.split(',').filter((x) => x !== 'rm2').join() && /Removed Quick add/.test(r1.toast) && r2 === r0, { r0, r1, r2 });
+        await page.evaluate((n) => { const d = fuDayW(tk()); d.e = d.e.filter((x) => !/^rm\d$/.test(x.id)); if (d.e.length > n) d.e.pop(); fuSave(); fuCloseAll(); fuRender(); }, n0); await settle(page);
+        /* ON ENTER MACROS THE SAME WORDS EMPTY A BOX */
+        const clr = await page.evaluate(() => ['remove calories', 'Remove the protein.', 'delete carbs and fat', 'clear the macros', 'remove all', 'remove that', 'remove the brand', 'remove pizza', 'chicken 200 grams'].map((t) => { const r = fuSayClear(t); return r === null ? 'null' : r.join('') || '-'; }));
+        ok('on Enter macros remove names the boxes to empty: the calories, any macro, the macros, the brand, or all of them; a thing that is no box is none, and a sentence that is no removal is not one', JSON.stringify(clr) === JSON.stringify(['e', 'p', 'cf', 'pcf', 'nbrepcfw', 'nbrepcfw', 'br', '-', 'null']), clr);
+        await page.evaluate(() => fuOwnSheet('d', tk(), '', {})); await settle(page);
+        const boxes = () => page.evaluate(() => ['fuOwnN', 'fuOwnBr', 'fuOwnE', 'fuOwnp', 'fuOwnc', 'fuOwnf', 'fuOwnW'].map((i) => document.getElementById(i).value).join('|'));
+        const sayIt = async (t) => { await page.click('#fuOwnSay'); await page.waitForTimeout(200); await page.evaluate((x) => { window.__said = x; }, t); await page.click('#fuOwnSay'); await page.waitForTimeout(700); };
+        await sayIt('Original chips by Smiths 148 calories 2 protein 14 carbs 9 fat 27 grams');
+        const c0 = await boxes(); await sayIt('remove calories'); const c1 = await boxes();
+        await page.click('#fuToast button'); await page.waitForTimeout(300); const c2 = await boxes();
+        await sayIt('remove protein and fat'); const c3 = await boxes();
+        await sayIt('remove pizza'); const c4 = await boxes(), c4t = await page.evaluate(() => document.getElementById('fuToast').textContent);
+        await sayIt('remove all'); const c5 = await boxes();
+        ok('said there, "remove calories" empties the energy and nothing else and Undo puts it back; two macros named are those two; a thing that is no box changes nothing and says what can be said; and "remove all" empties every box',
+          c0 === 'Original chips|Smiths|148|2|14|9|27' && c1 === 'Original chips|Smiths||2|14|9|27' && c2 === c0 && c3 === 'Original chips|Smiths|148||14||27' && c4 === c3 && /Say which to remove/.test(c4t) && c5 === '||||||', { c0, c1, c2, c3, c4, c4t, c5 });
+        /* the calories off the back and a name are enough */
+        await sayIt('Rice crackers 96 calories');
+        const eo = await boxes(), d1 = await page.evaluate(() => fuDayOf(tk()).e.length);
+        await page.click('#fuOwnGo'); await settle(page);
+        const eo2 = await page.evaluate(() => { const e = fuDayOf(tk()).e, x = e[e.length - 1]; return { n: e.length, name: x ? x.fd.n : '', k: x ? Math.round(fuEntMac(x).k) : 0, p: x ? x.fd.per.p : null, sheets: document.querySelectorAll('.fu-sheet').length }; });
+        ok('a name and its calories are enough to add a food: no macro has to be made up', eo === 'Rice crackers||96||||' && eo2.n === d1 + 1 && eo2.name === 'Rice crackers' && eo2.k === 96 && eo2.p === 0, { eo, eo2 });
+        await page.evaluate((n) => { const d = fuDayW(tk()); if (d.e.length > n) d.e.pop(); S.mine = S.mine.filter((f) => f.n !== 'Rice crackers'); S.recent = S.recent.filter((f) => f.n !== 'Rice crackers'); fuSave(); fuCloseAll(); fuRender(); }, d1); await settle(page);
+        await page.evaluate(() => fuOwnSheet('d', tk(), '', {})); await settle(page);
+        await page.click('#fuOwnGo'); await page.waitForTimeout(300);
+        const emp = await page.evaluate(() => ({ t: document.getElementById('fuToast').textContent, open: !!document.getElementById('fuOwn') }));
+        ok('with neither calories nor a macro there is nothing to add, and it says so', /Type the calories, or at least one/.test(emp.t) && emp.open, emp);
+        /* A FOOD NOTHING HAS IS SAID OFF ITS PACKET, from its own row */
+        await page.evaluate(() => { S.off = false; fuSave(); fuCloseAll(); }); await settle(page);
+        await page.evaluate(() => fuSaySheet('l', tk(), 'zzqq bar 50 grams', {})); await settle(page);
+        const nr = await page.evaluate(() => { const r = document.querySelector('#fuSayList .fu-frw'), b = [...r.querySelectorAll('button')]; return { t: r.textContent, b: b.map((x) => x.className.replace('fu-plus ', '')).join(), name: r.querySelector('.fu-saysay') ? r.querySelector('.fu-saysay').getAttribute('aria-label') : '', w: r.querySelector('.fu-saysay') ? Math.round(r.querySelector('.fu-saysay').getBoundingClientRect().width) : 0, own: (() => { const m = r.querySelector('.fu-saysay'); if (!m) return 0; const q = m.getBoundingClientRect(), e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return e && m.contains(e) ? 1 : 0; })() }; });
+        ok('a food no list has carries a microphone on its row beside the search, named for what it does', /^Zzqq bar/.test(nr.t) && nr.b === 'fu-row,fu-saysay,fu-sayfind' && /^Say the calories and macros of zzqq bar$/.test(nr.name) && nr.w >= 34 && nr.own === 1, nr);
+        await page.evaluate(() => { window.__said = '210 calories 20 protein 15 carbs 7 fat 60 grams'; });
+        if (nr.name) { await page.click('#fuSayList .fu-saysay'); await page.waitForTimeout(1200); }
+        const ow = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), n: document.getElementById('fuOwnN') ? document.getElementById('fuOwnN').value : null, on: document.getElementById('fuOwnSay') ? document.getElementById('fuOwnSay').getAttribute('aria-pressed') : null, go: document.getElementById('fuOwnGo') ? document.getElementById('fuOwnGo').textContent : '' }));
+        ok('pressed, Enter macros opens with the name already in, listening without a second press', ow.sheet === 'fuOwn' && ow.n === 'Zzqq bar' && ow.on === 'true' && /Add to list/.test(ow.go), ow);
+        if (ow.on === 'true') { await page.click('#fuOwnSay'); await page.waitForTimeout(800); await page.click('#fuOwnGo'); await settle(page); await page.waitForTimeout(300); }
+        const bk = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.textContent), go: document.getElementById('fuSayGo') ? document.getElementById('fuSayGo').textContent : '' }));
+        ok('what is said there comes back as that row at the amount said: 50 g of a food that is 210 in 60 g, ticked and ready to log', bk.sheet === 'fuSay' && bk.rows.length === 1 && /^:Zzqq bar50 g/.test(bk.rows[0]) && /175$/.test(bk.rows[0]) && /^Log 1 food \u00b7 175 kcal$/.test(bk.go), bk);
+        await page.evaluate(() => { S.off = true; S.mine = S.mine.filter((f) => f.n !== 'Zzqq bar'); S.recent = S.recent.filter((f) => f.n !== 'Zzqq bar'); fuSave(); fuCloseAll(); fuRender(); }); await settle(page);
+      }
+      /* THE AI, FOR A SENTENCE THE RULES COULD NOT READ. Asked for as a fallback: only once it
+         is allowed, only the words, never a figure of its own, and the rules' reading stands
+         whenever it is slow, spent, unreachable or no better */
+      {
+        const AI_URL = WORKER + '/v1/ai/food';
+        let reply = null, status = 200, wait = 250; const bodies = [];
+        const food = (name, o) => Object.assign({ name, brand: '', grams: 0, count: 0, unit: '', kcal: 0, protein: 0, carbs: 0, fat: 0 }, o || {});
+        await page.route(AI_URL, async (r) => { bodies.push(r.request().postData()); await new Promise((z) => setTimeout(z, wait)); try { await r.fulfill({ status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(status === 200 ? { f: reply } : { error: status === 429 ? 'day' : 'busy' }) }); } catch (e) {} });
+        const rd = () => page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.textContent), ai: document.getElementById('fuSayAi') && !document.getElementById('fuSayAi').hidden ? document.getElementById('fuSayAi').textContent : '', btn: !!document.getElementById('fuSayAiGo'), go: document.getElementById('fuSayGo') ? document.getElementById('fuSayGo').textContent : '' }));
+        const open = async (t, m) => { await page.evaluate(() => fuCloseAll()); await settle(page); await page.evaluate(([x, y]) => { fuSaySheet(y || 'b', tk(), x, {}); }, [t, m]); await page.waitForTimeout(150); };
+        const landed = () => page.waitForFunction(() => { const n = document.getElementById('fuSayAiNote'); return !n || !/^Asking/.test(n.textContent); }, null, { timeout: 6000 }).catch(() => {});
+        const T = 'had a couple of weeties with a splash of milk about 200 mil and a nana';
+        await page.evaluate(() => { S.off = false; S.ai = false; fuSave(); });
+        reply = { act: 'add', meal: '', foods: [food('wheat biscuits', { count: 2 }), food('milk', { grams: 200 }), food('banana', { count: 1 })] };
+        await open(T); await page.waitForTimeout(500);
+        const a0 = await rd();
+        ok('until it is allowed nothing is sent: a sentence the rules could not place offers the AI as one line under the list', a0.rows.length === 3 && a0.rows.every((x) => /^is-none:/.test(x)) && a0.btn && /Have an AI read this/.test(a0.ai) && bodies.length === 0, { a0, bodies });
+        await page.click('#fuSayAiGo'); await settle(page);
+        const ask = await page.evaluate(() => { const q = document.getElementById('fuAiAsk'); return q ? { t: q.textContent, link: !!q.querySelector('a[href*="privacy"]'), b: [...q.querySelectorAll('.fu-btn')].map((x) => x.textContent).join() } : null; });
+        ok('the press is where it is asked, in two short lines: your words go to an AI, only the words, and they are not kept, with the policy one press away', !!ask && /Your words are sent to an AI/.test(ask.t) && /Only the words/.test(ask.t) && /aren\u2019t kept/.test(ask.t) && ask.t.length < 190 && ask.link && ask.b === 'Not now,Allow' && bodies.length === 0, ask);
+        await page.click('#fuAiNo'); await settle(page);
+        const no = await page.evaluate(() => ({ ai: S.ai, sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join() }));
+        ok('Not now sends nothing and allows nothing, and the list is still there', no.ai === false && no.sheet === 'fuSay' && bodies.length === 0, { no, bodies });
+        await page.click('#fuSayAiGo'); await settle(page); await page.click('#fuAiYes'); await page.waitForTimeout(120);
+        const a1 = await rd(); await landed(); await page.waitForTimeout(150); const a2 = await rd();
+        ok('allowed, the rules\' list stays up while it asks, then the AI\'s reading takes its place: three foods found on this phone at the amounts said, with this phone\'s figures and a line saying who read it',
+          /Asking the AI/.test(a1.ai) && a1.rows.length === 3 && a2.rows.length === 3 && /^:Wholegrain wheat biscuits/.test(a2.rows[0]) && /^:Milk, full cream200 g/.test(a2.rows[1]) && /^:Banana/.test(a2.rows[2]) && /^Read by the AI/.test(a2.ai) && /^Log 3 foods/.test(a2.go) && !a2.btn, { a1, a2 });
+        ok('what was sent is the words on the screen and nothing else', bodies.length === 1 && bodies[0] === JSON.stringify({ t: T }) && await page.evaluate(() => S.ai === true), bodies);
+        /* allowed, it is asked without a press, and never for a sentence the rules read whole */
+        bodies.length = 0; await open('banana 120 grams'); await page.waitForTimeout(500);
+        const whole = await rd();
+        ok('a sentence the rules read whole asks the AI nothing', whole.rows.length === 1 && /^:Banana/.test(whole.rows[0]) && whole.ai === '' && bodies.length === 0, { whole, bodies });
+        await open(T); await landed(); await page.waitForTimeout(150);
+        ok('and one they could not is asked by itself from then on', bodies.length === 1 && /^Read by the AI/.test((await rd()).ai), bodies);
+        /* no better, spent, unreachable, nothing found: the rules stand and the line says which */
+        reply = { act: 'add', meal: '', foods: [food('zzqq')] }; bodies.length = 0;
+        await open('banana and zzqq'); await landed(); await page.waitForTimeout(150); const same = await rd();
+        ok('a reading that places no more than the rules did leaves the rules\' list as it was', same.rows.length === 2 && /^:Banana/.test(same.rows[0]) && /^is-none:Zzqq/.test(same.rows[1]) && /same way/.test(same.ai), same);
+        /* the two refusals are lines in the console, which this file counts: they are the ones asked for here */
+        const eA = errors.length;
+        status = 429; await open('zzqq and a nana'); await landed(); await page.waitForTimeout(150); const spent = await rd();
+        status = 502; await open('zzqq and a nana'); await landed(); await page.waitForTimeout(150); const down = await rd();
+        for (let i = errors.length - 1; i >= eA; i--) if (/status of (429|502)/.test(errors[i])) errors.splice(i, 1);
+        status = 200; reply = { act: 'none', meal: '', foods: [] }; await open('zzqq and a nana'); await landed(); await page.waitForTimeout(150); const none = await rd();
+        ok('past its free day, unreachable, or finding no food, it says which and the rules\' list stands', /free goes for today/.test(spent.ai) && spent.rows.length === 2 && /could not be reached/.test(down.ai) && down.rows.length === 2 && /found no food/.test(none.ai) && none.rows.length === 2, { spent, down, none });
+        /* a list changed by hand is not replaced under the hand */
+        wait = 900; reply = { act: 'add', meal: '', foods: [food('banana', { count: 1 })] };
+        await open('banana and zzqq'); await page.waitForTimeout(150);
+        await page.click('#fuSayList .fu-saytick'); await landed(); await page.waitForTimeout(200); const hand = await rd();
+        wait = 250;
+        ok('a list you have already changed is left as you changed it', hand.rows.length === 2 && /^is-out:Banana/.test(hand.rows[0]) && /^is-none:Zzqq/.test(hand.rows[1]), hand);
+        /* a food said with its calories is that food, with the figures said and no others */
+        reply = { act: 'add', meal: '', foods: [food('zzqq pie', { brand: 'Corner Bakery', kcal: 450, protein: 18, carbs: 40, fat: 24 })] };
+        const d0 = await page.evaluate(() => ({ n: fuDayOf(tk()).e.length, mine: S.mine.length }));
+        await open('zzqq and a zzqq pie from the corner bakery 450 calories 18 protein 40 carbs 24 fat', 'l'); await landed(); await page.waitForTimeout(150); const nf = await rd();
+        if (/^Log 1 food/.test(nf.go)) { await page.click('#fuSayGo'); await settle(page); }
+        const nf2 = await page.evaluate(() => { const e = fuDayOf(tk()).e, x = e[e.length - 1], m = S.mine.filter((f) => f.n === 'Zzqq pie')[0]; return { n: e.length, name: x ? x.fd.n : '', br: x ? x.fd.br : '', k: x ? Math.round(fuEntMac(x).k) : 0, p: x ? Math.round(fuEntMac(x).p) : 0, meal: x ? x.m : '', mine: !!m }; });
+        ok('a food the AI read with its calories is a new food of yours with exactly the figures said, logged to the meal and kept', nf.rows.length === 1 && /^:Zzqq pieNew food \u00b7 Corner Bakery/.test(nf.rows[0]) && /450$/.test(nf.rows[0]) && nf2.n === d0.n + 1 && nf2.name === 'Zzqq pie' && nf2.br === 'Corner Bakery' && nf2.k === 450 && nf2.p === 18 && nf2.meal === 'l' && nf2.mine, { nf, nf2 });
+        await page.evaluate((n) => { const d = fuDayW(tk()); if (d.e.length > n) d.e.pop(); S.mine = S.mine.filter((f) => f.n !== 'Zzqq pie'); S.recent = S.recent.filter((f) => f.n !== 'Zzqq pie'); fuSave(); fuCloseAll(); fuRender(); }, d0.n); await settle(page);
+        /* it says they were taking something off: that is the other page */
+        await page.evaluate(() => { const d = fuDayW(tk()); d.e.push({ id: 'aib', m: 'b', t: Date.now(), fd: fuBaseFood(BASE.filter((x) => x[0] === 'Banana' || x.n === 'Banana')[0] || BASE[1]), sn: '100 g', sm: 1, q: 1 }); fuSave(); fuRender(); });
+        const bn = await page.evaluate(() => fuDayOf(tk()).e.filter((x) => x.id === 'aib')[0].fd.n);
+        reply = { act: 'remove', meal: '', foods: [food(bn.toLowerCase())] };
+        await open('actually zzqq I never had that ' + bn.toLowerCase().split(',')[0] + ' zzqq'); await landed(); await settle(page); await page.waitForTimeout(300);
+        const rmv = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), rows: [...document.querySelectorAll('#fuRmList .fu-frw')].map((r) => r.textContent), ids: fuDayOf(tk()).e.map((x) => x.id).join() }));
+        ok('read as a removal, it opens the page that removes, with that entry found and nothing taken off yet', rmv.sheet === 'fuSayRm' && rmv.rows.length === 1 && rmv.rows[0].indexOf(bn) === 0 && /aib/.test(rmv.ids), rmv);
+        await page.evaluate(() => { const d = fuDayW(tk()); d.e = d.e.filter((x) => x.id !== 'aib'); fuSave(); fuCloseAll(); fuRender(); }); await settle(page);
+        /* Settings: allowed or off, in the app */
+        await page.evaluate(() => { fuCloseAll(); }); await settle(page);
+        await page.evaluate(() => fuYouSheet('Your data', 'fuYouData', fuYouData)); await settle(page);
+        const row = await page.evaluate(() => { const r = [...document.querySelectorAll('.fu-lr')].filter((x) => /AI for what you say/.test(x.textContent))[0]; return r ? { t: r.textContent, on: (r.querySelector('[aria-pressed="true"], [aria-checked="true"], .is-on') || {}).textContent || '' } : null; });
+        ok('You has a switch for it beside the one for online lookups, saying it is allowed', !!row && /AI for what you say/.test(row.t) && /Allowed/.test(row.on), row);
+        await page.evaluate(() => { S.ai = false; fuSave(); }); bodies.length = 0;
+        await open(T); await page.waitForTimeout(600); const off = await rd();
+        ok('turned off, nothing is sent again and the line is an offer once more', bodies.length === 0 && off.btn && off.rows.every((x) => /^is-none:/.test(x)), { off, bodies });
+        await page.evaluate(() => { S.off = true; S.ai = false; fuSave(); fuCloseAll(); fuRender(); }); await settle(page);
+        await page.unroute(AI_URL);
       }
       /* the list on a small phone, with a long name and a long sentence */
       await page.evaluate(() => { fuCloseAll(); S.mine.push(fuCleanFood({ id: fuId(), n: 'Slow cooked pulled pork shoulder with smoky barbecue sauce', br: 'A very long brand name indeed', per: { g: 100, p: 20, c: 5, f: 12 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' })); });

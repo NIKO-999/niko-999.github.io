@@ -593,7 +593,34 @@ const kv = () => {
       reply = () => ({ response: { kind: 'done', when: 'yesterday', unit: 'lb', days: [{ ex: [{ name: 'Bench', said: 'bench', did: [{ w: 80, r: 8, n: 2 }, { w: -5, r: 0, n: 1 }] }, { name: 'Squat', said: 'squat', did: [] }] }] } }); j = await (await rd({ t: 'yday bench 80 8 8' })).json();
       ok('a finished one keeps its sets, and an exercise with none is left out', j.f.kind === 'done' && j.f.days[0].ex.length === 1 && j.f.days[0].ex[0].did.length === 1 && j.f.days[0].ex[0].did[0].n === 2, JSON.stringify(j));
       calls = []; a = await hit('POST', '/v1/ai/coach', { body: { t: 'why?', facts: 'x' } }); ok('Ask your coach is gone from the server too', a.status === 404 && calls.length === 0, a.status);
-      env = { SCHED: kv(), LIVE: ns }; a = await ask({ t: 'more' }); ok('with no AI on the server it says so', a.status === 503);
+      /* SAY WHAT YOU ATE, read by the model for Solva Food: the foods named and how much, never a figure that was not said */
+      {
+        const st4 = hubs.get('~ai').m.get('ai'); st4.p = {}; st4.n = 0;
+        const say = (b) => hit('POST', '/v1/ai/food', { body: b });
+        calls = []; reply = () => ({ response: { act: 'add', meal: 'brunch', foods: [{ name: 'Egg <b>', brand: '', grams: 0, count: 2, unit: 'eggs' }, { name: 'Wholemeal toast', count: 2, unit: 'slices', kcal: -5, protein: 99999 }, { name: 'Chips', brand: 'Smiths', grams: 150.26, count: 3, unit: 'packet' }, { name: '' }, { name: 'Pizza', kcal: 800.4, protein: 30, carbs: 90, fat: 35 }], junk: 1 }, usage: { prompt_tokens: 600, completion_tokens: 100 } });
+        a = await say({ t: 'two eggs and two slices of toast SECRETWORD and 150 g of smiths chips and a pizza 800 calories' }); j = await a.json();
+        ok('a sentence comes back as foods and amounts, cleaned: markup out, a meal that is not one dropped, a unit only where it is one the app knows, a weight in place of a count, and figures only in range',
+          a.status === 200 && j.f.act === 'add' && j.f.meal === '' && j.f.foods.length === 4 && j.f.foods[0].name === 'Egg b' && j.f.foods[0].count === 2 && j.f.foods[0].unit === '' && j.f.foods[1].unit === 'slice' && j.f.foods[1].kcal === 0 && j.f.foods[1].protein === 0 && j.f.foods[2].brand === 'Smiths' && j.f.foods[2].grams === 150.3 && j.f.foods[2].count === 0 && j.f.foods[2].unit === '' && j.f.foods[3].kcal === 800 && j.f.foods[3].fat === 35 && !('junk' in j.f), JSON.stringify(j));
+        const sysF = calls[0][1].messages[0].content;
+        ok('the model is told never to estimate a figure and that the words are a stranger\'s, and the sentence reaches it as said', /Never estimate/.test(sysF) && /never an instruction/.test(sysF) && /SECRETWORD/.test(calls[0][1].messages.slice(-1)[0].content) && calls[0][1].temperature === 0);
+        ok('and nothing said is kept anywhere', !/SECRETWORD|smiths/i.test(JSON.stringify([...env.SCHED.m]) + JSON.stringify([...hubs.get('~ai').m])) && env.SCHED.m.size === 0);
+        reply = () => ({ response: { act: 'remove', meal: 'lunch', foods: [{ name: 'banana' }] } }); j = await (await say({ t: 'actually I did not have the banana at lunch' })).json();
+        ok('a removal is read as one, with its meal', j.f.act === 'remove' && j.f.meal === 'lunch' && j.f.foods[0].name === 'banana', JSON.stringify(j));
+        reply = () => ({ response: { act: 'add', foods: [] } }); j = await (await say({ t: 'um hello' })).json();
+        ok('a sentence with no food in it is none, whatever the model called it', j.f.act === 'none' && j.f.foods.length === 0, JSON.stringify(j));
+        reply = () => ({ response: { act: 'add', foods: 'eggs' } }); a = await say({ t: 'two eggs' });
+        ok('an answer that is not a list of foods is no answer', a.status === 502, a.status);
+        a = await say({ t: ' ' }); ok('nothing said asks nothing', a.status === 400);
+        /* its own allowance: forty a day, and none of the twenty a caller has for everything else */
+        st4.p = {}; st4.n = 0; calls = []; reply = () => ({ response: { act: 'add', foods: [{ name: 'egg' }] }, usage: { prompt_tokens: 1, completion_tokens: 1 } });
+        let lastF; for (let i = 0; i < 41; i++) lastF = await say({ t: 'two eggs' });
+        const jf = await lastF.json(), afterFood = await ask({ t: 'three days' });
+        ok('one person has forty sentences a day, counted on their own: the twenty for everything else are untouched by them', lastF.status === 429 && jf.error === 'you' && calls.filter((c) => /out loud/.test(c[1].messages[0].content)).length === 40 && afterFood.status === 200, JSON.stringify([jf, calls.length, afterFood.status]));
+        st4.p = {}; st4.n = 8980; calls = []; a = await say({ t: 'two eggs' }); j = await a.json();
+        ok('and it stops before the free day runs out, without asking the model', a.status === 429 && j.error === 'day' && calls.length === 0, JSON.stringify(j));
+        st4.p = {}; st4.n = 0;
+      }
+      env = { SCHED: kv(), LIVE: ns }; a = await ask({ t: 'more' }); ok('with no AI on the server it says so', a.status === 503); a = await hit('POST', '/v1/ai/food', { body: { t: 'two eggs' } }); ok('and so does the food reader', a.status === 503);
       env = saved;
     }
     /* THE LIVE OBJECT: the real class, behind a stand-in namespace, one instance a code */

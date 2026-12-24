@@ -178,6 +178,13 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-bar .fu-ic { width: 21px; height: 21px; }
 .fu-fab { flex: none; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--log); color: var(--on-log); box-shadow: var(--card-shadow); }
 .fu-fab .fu-ic { width: 28px; height: 28px; stroke-width: 2.2; }
+/* THE MICROPHONE IS ON EVERY SCREEN, beside the plus, on request: one press and the app is
+   listening, where it was the plus, then the page, then the mic in its search box. Quieter
+   than the plus, which is still the one filled thing in the bar, and only where the phone can
+   listen on its own */
+.fu-fsay { width: 48px; height: 48px; background: var(--pill); color: var(--log-ink); border: 1px solid var(--line); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.fu-fsay .fu-ic { width: 23px; height: 23px; stroke-width: 1.9; }
+.fu-dock:has(#fuBarSay:not([hidden])) { gap: 8px; }
 
 /* ── today ── */
 .fu-dayhd { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
@@ -332,23 +339,9 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 /* the streak card, Lift's own */
 .fu-stc { padding: 8px 10px 6px; position: relative; }
 /* the streak's light, tier by tier */
-@property --myth { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-/* THE MYTHIC BANDS, a colourway each hundred days: the first the prism,
-   then an aurora, then a solar flare in gold and crimson, and past four
-   hundred the deep blue of space with starlight in it. Every rule for a
-   mythic thing reads these four, so a band is four colours and nothing else */
-:root { --m1: #b388ff; --m2: #ff6ec7; --m3: #ffd36e; --m4: #6ee7ff; }
-[data-myth="2"] { --m1: #34d399; --m2: #22d3ee; --m3: #a78bfa; --m4: #bef264; }
-[data-myth="3"] { --m1: #ffb300; --m2: #ff5722; --m3: #ff1744; --m4: #fff1a8; }
-[data-myth="4"] { --m1: #5b6cff; --m2: #e0e7ff; --m3: #c026d3; --m4: #38bdf8; }
-/* the solar and cosmic bands are rarer, and look it: a second ring of
-   light outside the first, sparks, and a stronger breath */
-body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="3"] .fu-celc, body .fu-cel[data-myth="4"] .fu-celc { box-shadow: 0 0 0 4px color-mix(in srgb, var(--m1) 18%, transparent), 0 0 38px color-mix(in srgb, var(--m2) 45%, transparent), 0 0 70px color-mix(in srgb, var(--m1) 25%, transparent); animation: fu-mythbreath 2.6s ease-in-out infinite; }
-.fr-cd[data-myth="3"]::after, .fr-cd[data-myth="4"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 12% 18%, #fff 0 1.6px, transparent 2.6px), radial-gradient(circle at 86% 14%, var(--m4) 0 2px, transparent 3px), radial-gradient(circle at 78% 52%, var(--m1) 0 1.4px, transparent 2.4px), radial-gradient(circle at 18% 64%, var(--m2) 0 1.8px, transparent 2.8px), radial-gradient(circle at 52% 8%, #fff 0 1.3px, transparent 2.3px), radial-gradient(circle at 92% 82%, #fff 0 1.2px, transparent 2.2px), radial-gradient(circle at 6% 88%, var(--m4) 0 1.4px, transparent 2.4px); animation: fu-twinkle 1.6s ease-in-out infinite; }
-@keyframes fu-mythbreath { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--m1) 26%, transparent), 0 0 52px color-mix(in srgb, var(--m2) 60%, transparent), 0 0 96px color-mix(in srgb, var(--m1) 35%, transparent); } }
-@keyframes fu-twinkle { 0%, 100% { opacity: .35; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.1); } }
-@keyframes fu-myth { to { --myth: 360deg; } }
-@keyframes fu-mythx { to { background-position: -200% 0; } }
+/* A HUNDRED DAYS AND UP IS ONE PLAIN COLOUR, on request: the rainbow in the number and the rim, the light turning behind it and the foil shine that slid over the card are gone. Each hundred has its own colour (FU_MYTHC); past three hundred the glow breathes. */
+body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="3"] .fu-celc, body .fu-cel[data-myth="4"] .fu-celc { animation: fu-mythbreath 2.6s ease-in-out infinite; }
+@keyframes fu-mythbreath { 50% { box-shadow: 0 0 0 1.5px var(--rc), 0 0 56px color-mix(in srgb, var(--rc) 45%, transparent); } }
 /* THE CELEBRATION: one card in the middle of a dimmed screen, the number
    rising out of its own light */
 .fu-cel { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; transition: opacity .3s ease; }
@@ -360,26 +353,19 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-celf .fu-ic { width: 30px; height: 30px; }
 .fu-celc b { position: relative; display: block; font-size: 72px; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-top: 6px; color: var(--ink); animation: fu-celin .7s var(--ease) both; }
 .fu-celu { position: relative; display: block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin-top: 6px; }
-.fu-cel[data-tier="4"] .fu-celu, .fu-cel[data-tier="5"] .fu-celu, .fu-cel[data-tier="6"] .fu-celu { color: var(--ink); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
-.fu-cel[data-tier="5"] .fu-celc::after, .fu-cel[data-tier="6"] .fu-celc::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 12% 18%, #fff 0 1.6px, transparent 2.6px), radial-gradient(circle at 86% 14%, var(--m3) 0 2px, transparent 3px), radial-gradient(circle at 78% 46%, var(--m4) 0 1.4px, transparent 2.4px), radial-gradient(circle at 18% 58%, var(--m2) 0 1.8px, transparent 2.8px), radial-gradient(circle at 52% 8%, var(--m1) 0 1.3px, transparent 2.3px), radial-gradient(circle at 92% 70%, #fff 0 1.2px, transparent 2.2px), radial-gradient(circle at 6% 82%, var(--m3) 0 1.4px, transparent 2.4px); animation: fu-twinkle 1.6s ease-in-out infinite; }
 .fu-celt { position: relative; font-size: 15px; line-height: 1.4; color: var(--ink); margin: 16px 4px 10px; }
 .fu-celgo { position: relative; display: block; margin: 0 auto; min-height: 44px; padding: 0 20px; font-size: 16px; font-weight: 600; color: var(--ink); }
 .fu-celgo:active { opacity: .6; }
 .fu-celgo:focus { outline: none; }
 .fu-celgo:focus-visible { outline: 2px solid var(--dim); outline-offset: 2px; border-radius: 10px; }
 .fu-celr { position: relative; display: block; margin-top: 4px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--rc, var(--dim)); }
-.fu-cel[data-rar="6"] .fu-celr { background: linear-gradient(90deg, color-mix(in srgb, var(--m1) 45%, #fff), color-mix(in srgb, var(--m2) 45%, #fff), color-mix(in srgb, var(--m3) 45%, #fff), color-mix(in srgb, var(--m4) 45%, #fff), color-mix(in srgb, var(--m1) 45%, #fff)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fu-mythx 4s linear infinite; }
-.fu-cel[data-rar]:not([data-rar="6"]) .fu-celo { background: radial-gradient(circle, color-mix(in srgb, var(--rc) 50%, transparent), transparent 65%); }
-.fu-cel[data-rar]:not([data-rar="6"]) .fu-celf { color: var(--rc); filter: drop-shadow(0 0 6px var(--rc)); }
-.fu-cel[data-rar]:not([data-rar="6"]) .fu-celc b { color: color-mix(in srgb, var(--rc) 55%, #fff); text-shadow: 0 0 22px color-mix(in srgb, var(--rc) 55%, transparent); }
-.fu-cel[data-rar]:not([data-rar="6"]) .fu-celc { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 70%, transparent), 0 0 40px color-mix(in srgb, var(--rc) 25%, transparent); }
-.fu-cel[data-tier="4"] .fu-celo, .fu-cel[data-tier="5"] .fu-celo, .fu-cel[data-tier="6"] .fu-celo { width: 300px; height: 300px; margin-left: -150px; top: 10px; background: conic-gradient(from var(--myth), var(--m1), var(--m2), var(--m3), var(--m4), var(--m1)); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); filter: blur(14px); opacity: .75; animation: fu-myth 5s linear infinite, fu-celpulse 2.4s ease-in-out infinite; }
-.fu-cel[data-tier="4"] .fu-celc b, .fu-cel[data-tier="5"] .fu-celc b, .fu-cel[data-tier="6"] .fu-celc b { background: linear-gradient(90deg, color-mix(in srgb, var(--m1) 45%, #fff), color-mix(in srgb, var(--m2) 45%, #fff), color-mix(in srgb, var(--m3) 45%, #fff), color-mix(in srgb, var(--m4) 45%, #fff), color-mix(in srgb, var(--m1) 45%, #fff)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fu-celin .7s var(--ease) both, fu-mythx 4s linear infinite; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--m2) 45%, transparent)); }
-.fu-cel[data-tier="4"] .fu-celf, .fu-cel[data-tier="5"] .fu-celf, .fu-cel[data-tier="6"] .fu-celf { color: #ffb35c; filter: drop-shadow(0 0 8px #ff9b4a); }
-.fu-cel[data-tier="4"] .fu-celc::before, .fu-cel[data-tier="5"] .fu-celc::before, .fu-cel[data-tier="6"] .fu-celc::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--myth), var(--m1), var(--m2), var(--m3), var(--m4), var(--m1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: fu-myth 5s linear infinite; pointer-events: none; }
+.fu-cel[data-rar] .fu-celo { background: radial-gradient(circle, color-mix(in srgb, var(--rc) 50%, transparent), transparent 65%); }
+.fu-cel[data-rar] .fu-celf { color: var(--rc); filter: drop-shadow(0 0 6px var(--rc)); }
+.fu-cel[data-rar] .fu-celc b { color: color-mix(in srgb, var(--rc) 55%, #fff); text-shadow: 0 0 22px color-mix(in srgb, var(--rc) 55%, transparent); }
+.fu-cel[data-rar] .fu-celc { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 70%, transparent), 0 0 40px color-mix(in srgb, var(--rc) 25%, transparent); }
 @keyframes fu-celin { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.08); } 100% { transform: none; } }
 @keyframes fu-celpulse { 50% { transform: scale(1.08); opacity: .9; } }
-@media (prefers-reduced-motion: reduce) { .fu-stc, .fu-stc::before, .fu-stc::after, .fu-stc .fu-sttag b, .fu-stc .fu-sttag::after, .fu-celo, .fu-celc b, .fu-celc::before, .fu-celc::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fu-stc, .fu-stc::before, .fu-stc::after, .fu-stc .fu-sttag b, .fu-stc .fu-sttag::after, .fu-celo, .fu-celc b { animation: none !important; } }
 .fu-sth { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .fu-stt { min-width: 0; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fu-stt b { font-size: 16px; color: var(--ink); margin-right: 6px; letter-spacing: -.02em; }
@@ -558,11 +544,12 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 /* while it listens the page under the box is out of reach, and looks it */
 #fuAddBody.is-hear > .fu-atabs, #fuAddBody.is-hear > .fu-tiles, #fuAddBody.is-hear > #fuRes { opacity: .28; pointer-events: none; }
 .fu-said { font-size: 13px; color: var(--dim); margin: 16px 4px 4px; overflow-wrap: anywhere; }
-#fuSayList .fu-frw.is-out > .fu-row { opacity: .45; }
+#fuSayList .fu-frw.is-out > .fu-row, #fuRmList .fu-frw.is-out > .fu-row { opacity: .45; }
 #fuSayList .fu-saytick { color: var(--log-ink); }
 #fuSayList .fu-saytick.is-done { background: var(--log); color: var(--on-log); }
 #fuSayList .fu-saytick::before, #fuSayList .fu-sayfind::before { content: ''; position: absolute; inset: -5px; }
-#fuSayList .fu-sayfind { color: var(--log-ink); }
+#fuSayList .fu-sayfind, #fuSayList .fu-saysay { color: var(--log-ink); }
+#fuSayList .fu-saysay::before { content: ''; position: absolute; inset: -5px -2px; }
 #fuSay .fu-sh-ft .fu-btn { min-height: 46px; border-radius: 23px; }
 #fuFoodOther { display: block; margin: 14px 4px 0; }
 /* THE BOX YOU ARE TYPING IN STAYS ON SCREEN. Scrolled down a long list
@@ -1099,63 +1086,29 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 /* half size on a page: the card says the streak, the page says the rest; pressed, it comes up full size */
 .fr-cd.is-one { width: 354px; max-width: 200%; zoom: .5; margin: 32px auto 0; }
 .fr-cd.is-pick { outline: 2px solid var(--ink); outline-offset: 4px; }
-/* FROM EPIC UP THE CARD IS ALIVE: the light behind the number breathes,
-   and a band of the rarity's light passes slowly through the card */
-.fu-sheen { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; display: none; background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--rc) 22%, transparent) 47%, color-mix(in srgb, #fff 10%, transparent) 50%, color-mix(in srgb, var(--rc) 22%, transparent) 53%, transparent 65%) -150% 0 / 250% 100% no-repeat; animation: fu-sheen 4.5s ease-in-out infinite; }
-[data-rar="4"] > .fu-sheen, [data-rar="5"] > .fu-sheen, [data-rar="6"] > .fu-sheen, [data-rar="4"] .fu-celc > .fu-sheen, [data-rar="5"] .fu-celc > .fu-sheen, [data-rar="6"] .fu-celc > .fu-sheen { display: block; }
-[data-rar="6"] > .fu-sheen, [data-rar="6"] .fu-celc > .fu-sheen { background-image: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--m1) 22%, transparent) 45%, rgba(255, 255, 255, .16) 50%, color-mix(in srgb, var(--m3) 22%, transparent) 55%, transparent 65%); animation-duration: 3.5s; }
-.fr-cd[data-rar="4"] .fr-cdo, .fr-cd[data-rar="5"] .fr-cdo { animation: fu-celpulse 2.6s ease-in-out infinite; }
-.fr-cd[data-rar="6"] .fr-cdo { animation: fu-myth 5s linear infinite, fu-celpulse 2.4s ease-in-out infinite; }
-.fr-cd[data-rar="4"], .fr-cd[data-rar="5"] { animation: fu-cdglow 3s ease-in-out infinite; }
-/* SPACE, INSIDE A MYTHIC CARD: stars crossing it, and each band its own
-   weather. The hundreds a galaxy, the two hundreds an aurora, the three
-   hundreds meteors burning through, past four hundred shooting stars in
-   deep space. All of it clipped to the card and none of it behind the
-   words, where it would cost them their contrast */
+/* from Epic up the light behind the number breathes */
+.fr-cd[data-rar="4"] .fr-cdo, .fr-cd[data-rar="5"] .fr-cdo, .fr-cd[data-rar="6"] .fr-cdo { animation: fu-celpulse 2.6s ease-in-out infinite; }
+.fr-cd[data-rar="4"], .fr-cd[data-rar="5"], .fr-cd[data-rar="6"] { animation: fu-cdglow 3s ease-in-out infinite; }
+/* STARS on the dark face of a mythic card, and shooting stars past three hundred: white, and nothing coloured. On the light face they are not drawn, because a white star on a white card is dirt. */
 .fu-space { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; display: none; }
-[data-myth] .fu-space { display: block; }
+:root[data-mode="dark"] [data-myth] .fu-space { display: block; }
 .fu-space::before { content: ''; position: absolute; inset: 0 -100% 0 0;
-  background: radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,.8), transparent), radial-gradient(1.5px 1.5px at 55% 35%, #fff, transparent), radial-gradient(1px 1px at 75% 85%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 88% 12%, #fff, transparent), radial-gradient(1.2px 1.2px at 42% 92%, var(--m4), transparent), radial-gradient(1px 1px at 65% 55%, var(--m1), transparent), radial-gradient(1px 1px at 20% 48%, rgba(255,255,255,.6), transparent);
-  background-size: 140px 120px; opacity: .8; animation: fu-stars 38s linear infinite; }
-.fu-space::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 50% at 28% 70%, color-mix(in srgb, var(--m1) 22%, transparent), transparent 70%), radial-gradient(50% 40% at 78% 25%, color-mix(in srgb, var(--m2) 18%, transparent), transparent 70%); animation: fu-nebula 12s ease-in-out infinite alternate; }
+  background: radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,.8), transparent), radial-gradient(1.5px 1.5px at 55% 35%, #fff, transparent), radial-gradient(1px 1px at 75% 85%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 88% 12%, #fff, transparent), radial-gradient(1px 1px at 20% 48%, rgba(255,255,255,.6), transparent);
+  background-size: 140px 120px; opacity: .7; animation: fu-stars 38s linear infinite; }
 .fu-space i { position: absolute; display: none; }
-/* AURORA: a curtain of light swaying across the top */
-[data-myth="2"] .fu-space i:first-child { display: block; left: -20%; right: -20%; top: -10%; height: 70%; background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--m1) 35%, transparent) 30%, color-mix(in srgb, var(--m2) 30%, transparent) 50%, color-mix(in srgb, var(--m3) 28%, transparent) 70%, transparent 90%); filter: blur(14px); border-radius: 50%; animation: fu-aurora 7s ease-in-out infinite alternate; }
-/* SOLAR: two meteors burning through on their own clocks */
-[data-myth="3"] .fu-space i, [data-myth="4"] .fu-space i { display: block; top: -4%; left: 82%; width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--m2) 70%, transparent), #fff); filter: drop-shadow(0 0 6px var(--m1)); transform-origin: center; opacity: 0; animation: fu-meteor 3.4s ease-in infinite; }
-[data-myth="3"] .fu-space i::after { content: ''; position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 4px var(--m1), 0 0 18px 8px color-mix(in srgb, var(--m2) 60%, transparent); }
+[data-myth="3"] .fu-space i, [data-myth="4"] .fu-space i { display: block; top: -4%; left: 82%; width: 90px; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff); transform-origin: center; opacity: 0; animation: fu-meteor 3.4s ease-in infinite; }
 [data-myth="3"] .fu-space i:last-child, [data-myth="4"] .fu-space i:last-child { left: 108%; top: 30%; animation-delay: 1.9s; animation-duration: 4.1s; }
-/* COSMIC: thinner, faster, white shooting stars, and twice the stars */
-[data-myth="4"] .fu-space i { width: 90px; height: 1.5px; background: linear-gradient(90deg, transparent, #fff); filter: drop-shadow(0 0 4px var(--m4)); animation-duration: 2.6s; }
-[data-myth="4"] .fu-space::before { background-size: 90px 80px; opacity: 1; animation-duration: 26s; }
 @keyframes fu-stars { to { transform: translateX(-50%); } }
-@keyframes fu-nebula { to { transform: scale(1.15) translate(4%, -3%); opacity: .7; } }
-@keyframes fu-aurora { 0% { transform: translateX(-10%) skewX(-8deg); opacity: .7; } 100% { transform: translateX(10%) skewX(8deg); opacity: 1; } }
 @keyframes fu-meteor { 0% { transform: translate(0, 0) rotate(152deg); opacity: 0; } 8% { opacity: 1; } 45% { opacity: 1; } 55%, 100% { transform: translate(-340px, 180px) rotate(152deg); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .fu-space::before, .fu-space::after, .fu-space i { animation: none !important; } .fu-space i { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fu-space::before, .fu-space i { animation: none !important; } .fu-space i { display: none !important; } }
 .is-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ease); touch-action: pan-y; }
 .is-tilt.is-live { transition: transform .08s linear; }
 .fu-celx { position: absolute; top: calc(var(--safe-t) + 14px); right: 18px; z-index: 2; }
 #frCard { cursor: pointer; }
 .fu-cel.is-up .fu-celc.is-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-.fu-shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; display: none; z-index: 2; mix-blend-mode: screen;
-  background: radial-gradient(60% 80% at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, .22), transparent 60%), linear-gradient(115deg, transparent calc(var(--sx, 50%) - 30%), color-mix(in srgb, var(--m1) 35%, transparent) calc(var(--sx, 50%) - 12%), rgba(255, 255, 255, .28) var(--sx, 50%), color-mix(in srgb, var(--m3) 35%, transparent) calc(var(--sx, 50%) + 12%), transparent calc(var(--sx, 50%) + 30%)); opacity: .55; transition: opacity .3s ease; }
-[data-myth] .fu-shine, [data-myth] .fu-celc .fu-shine { display: block; }
-.is-tilt.is-live .fu-shine { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .is-tilt { transform: none !important; } }
-/* GLASS: the rim catches light. A gradient edge, bright where the light
-   falls and the rarity's colour where it turns, a lit top edge and a dark
-   bottom one, and a soft reflection over the top of the face */
-.fu-glass { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
-  background: linear-gradient(170deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03) 28%, transparent 46%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 -1px 0 rgba(0, 0, 0, .45), inset 1px 0 0 rgba(255, 255, 255, .08), inset 0 0 22px color-mix(in srgb, var(--rc, #fff) 12%, transparent); }
-.fu-glass::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
-  background: linear-gradient(140deg, rgba(255, 255, 255, .85), color-mix(in srgb, var(--rc, #fff) 75%, transparent) 22%, rgba(255, 255, 255, .06) 50%, color-mix(in srgb, var(--rc, #fff) 70%, transparent) 78%, rgba(255, 255, 255, .55));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-[data-rar="6"] .fu-glass::before { background: linear-gradient(140deg, rgba(255, 255, 255, .8), transparent 26%, transparent 74%, rgba(255, 255, 255, .5)); }
-@keyframes fu-sheen { 0% { background-position: 150% 0; } 60%, 100% { background-position: -150% 0; } }
 @keyframes fu-cdglow { 50% { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 90%, transparent), 0 0 44px color-mix(in srgb, var(--rc) 40%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .fu-sheen, .fr-cd { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fr-cd, .fu-cel .fu-celc { animation: none !important; } }
 /* EACH CARD IS THE CELEBRATION, kept: the same number, light and rarity,
    at the size it came up at, one after another to swipe through */
 .fr-cd { position: relative; flex: none; width: min(78%, 290px); padding: 26px 18px 22px; border-radius: 26px; background: var(--card); text-align: center; overflow: hidden; scroll-snap-align: start; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 70%, transparent), 0 0 30px color-mix(in srgb, var(--rc) 22%, transparent); }
@@ -1176,14 +1129,9 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-cd[data-rar="1"] b, .fr-cd[data-rar="2"] b, .fr-cd[data-rar="3"] b { text-shadow: none; }
 .fu-cel.fu-cel.fu-cel[data-rar="1"] .fu-celc, .fu-cel.fu-cel.fu-cel[data-rar="2"] .fu-celc, .fu-cel.fu-cel.fu-cel[data-rar="3"] .fu-celc,
 .fr-cd[data-rar="1"], .fr-cd[data-rar="2"], .fr-cd[data-rar="3"] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc) 45%, transparent); }
-.fr-cd[data-rar="6"] { box-shadow: 0 0 30px color-mix(in srgb, var(--m1) 35%, transparent); }
-.fr-cd[data-rar="6"]::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--myth), var(--m1), var(--m2), var(--m3), var(--m4), var(--m1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: fu-myth 6s linear infinite; pointer-events: none; }
-.fr-cd[data-rar="6"] .fr-cdo { width: 260px; height: 260px; margin-left: -130px; top: -6px; background: conic-gradient(from var(--myth), var(--m1), var(--m2), var(--m3), var(--m4), var(--m1)); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); filter: blur(14px); opacity: .7; animation: fu-myth 5s linear infinite; }
-.fr-cd[data-rar="6"] b, .fr-cd[data-rar="6"] small { background: linear-gradient(90deg, color-mix(in srgb, var(--m1) 45%, #fff), color-mix(in srgb, var(--m2) 45%, #fff), color-mix(in srgb, var(--m3) 45%, #fff), color-mix(in srgb, var(--m4) 45%, #fff), color-mix(in srgb, var(--m1) 45%, #fff)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; animation: fu-mythx 4s linear infinite; }
-.fr-cd[data-rar="6"] b { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--m2) 45%, transparent)); }
-.fr-cd[data-rar="6"] .fr-cdu { color: var(--ink); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
-.fr-cd[data-rar="6"] .fr-cdf { color: #ffb35c; filter: drop-shadow(0 0 8px #ff9b4a); }
-@media (prefers-reduced-motion: reduce) { .fr-cd::before, .fr-cdo, .fr-cd b, .fr-cd small, .fu-celr { animation: none !important; } }
+/* on the light face the number is written in its colour, not a pale mix of it, or it cannot be read */
+:root[data-mode="light"] .fu-cel[data-rar] .fu-celc b, :root[data-mode="light"] .fr-cd[data-rar] b, :root[data-mode="light"] .fu-cel[data-rar] .fu-celr, :root[data-mode="light"] .fr-cd[data-rar] small { color: color-mix(in srgb, var(--rc) 66%, #1c1c1e); text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .fr-cdo { animation: none !important; } }
 /* A PERSON IS A CARD, AND THE CARD IS THEIR TODAY: a ring for how far
    through their goal they are with their initial in it, their name in
    their colour, what they have eaten of what, and the last thing logged.
@@ -1414,6 +1362,7 @@ return { paint: paint };
   <button type="button" data-v="fr" aria-label="Friends"><svg class="fu-ic" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.3"/><path d="M3 19c.8-3.2 3.2-4.6 6-4.6s5.2 1.4 6 4.6"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M16 14.5c2.4 0 4.3 1.2 5 4"/></svg><span aria-hidden="true">Friends</span></button>
   <button type="button" data-v="you" aria-label="You"><svg class="fu-ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg><span aria-hidden="true">You</span></button>
 </nav>
+<button type="button" class="fu-fab fu-fsay" id="fuBarSay" aria-label="Say what you ate" hidden><svg class="fu-ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
 <button type="button" class="fu-fab" id="fuBarAdd" aria-label="Add food"><svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <div class="fu-toast" id="fuToast" role="status" aria-live="polite"><span></span><button type="button" hidden>Undo</button></div>
@@ -1633,7 +1582,7 @@ function fuDefault() {
     un: { e: 'kcal', g: 'g', w: 'L', b: 'kg', h: 'cm' },
     wa: { goal: 3000, adds: [600, 1500] },
     rm: { on: false, t: '19:00' },
-    lift: null, off: false, told: false };
+    lift: null, off: false, told: false, ai: false };
 }
 /* A FOOD is a name and the macros of one amount: per 100 g when it is
    weighed (per.g = 100), or per serving when it is not (per.g = 0). A
@@ -1755,6 +1704,7 @@ function fuClean(o) {
     d.lift = { code: o.lift.code, days: days, bw: bw, at: +o.lift.at || 0, me: LC.test(o.lift.me || '') ? o.lift.me : '', fr: Array.isArray(o.lift.fr) ? o.lift.fr.filter(function (c) { return typeof c === 'string' && LC.test(c); }).slice(0, 500) : [] };
   }
   d.off = o.off === true;
+  d.ai = o.ai === true;
   /* what sharing a product sends has been said, once: fuOwnSheet */
   d.told = o.told === true;
   return d;
@@ -2282,6 +2232,9 @@ $$('.fu-bar button[data-v]').forEach(function (b) { b.addEventListener('click', 
 /* THE + GOES STRAIGHT TO THE ADD PAGE, as other trackers' does: one press
    from anywhere to the search, the tabs and the four ways in */
 $('#fuBarAdd').addEventListener('click', function () { fuAddSheet(fuMealNow(), view === 'today' ? fuDay : tk()); });
+/* the meal is the clock's until one is said: "for breakfast" files it there */
+$('#fuBarSay').addEventListener('click', function () { fuAddSheet(fuMealNow(), view === 'today' ? fuDay : tk(), { hear: true }); });
+if (fuSayCan()) $('#fuBarSay').hidden = false;
 /* A NUMBER BOX PUTS THE CARET AT THE END, wherever it was tapped: the
    figure is changed from its end, so a press then backspace clears it
    without aiming. Text inputs because a type="number" box refuses
@@ -2642,13 +2595,13 @@ function fuStreakBest() {
 }
 /* THE RARITIES, Lift's badge colours: a mark is as rare as the run it
    takes. Common at 15, then Uncommon, Rare, Epic, Legendary at 75, and
-   from 100 days the Mythic, which is not a colour but all of them */
+   from 100 days the Mythic, a colour each hundred */
 var FU_RAR = [[15, 'Common', '#9aa0aa'], [30, 'Uncommon', '#2ee68a'], [45, 'Rare', '#4aa8ff'], [60, 'Epic', '#8b7cff'], [75, 'Legendary', '#ffc94a'], [100, 'Mythic', '#ff4f8b']];
-function fuRarity(m) { var r = null; FU_RAR.forEach(function (x) { if (m >= x[0]) r = x; }); return r ? { n: r[0] >= 100 ? FU_MYTHN[Math.min(4, Math.floor(m / 100))] : r[1], c: r[2], i: FU_RAR.indexOf(r) + 1, myth: r[0] >= 100 } : null; }
+function fuRarity(m) { var r = null; FU_RAR.forEach(function (x) { if (m >= x[0]) r = x; }); return r ? { n: r[0] >= 100 ? FU_MYTHN[Math.min(4, Math.floor(m / 100))] : r[1], c: FU_MYTHC[fuMythBand(m)] || r[2], i: FU_RAR.indexOf(r) + 1, myth: r[0] >= 100 } : null; }
 function fuMythBand(m) { return m >= 100 ? Math.min(4, Math.floor(m / 100)) : 0; }
+var FU_MYTHC = ['', '#b388ff', '#34d399', '#ffb300', '#6f7dff'];
 var FU_MYTHN = ['', 'Mythic', 'Mythic · Aurora', 'Mythic · Solar', 'Mythic · Cosmic'];
 function fuRarTag(el0, m) { var r = fuRarity(m); if (!r) return; el0.setAttribute('data-rar', String(r.i)); el0.style.setProperty('--rc', r.c); var b = fuMythBand(m); if (b) el0.setAttribute('data-myth', String(b)); else el0.removeAttribute('data-myth'); }
-function fuStreakTier(st) { return st >= 300 ? 6 : st >= 200 ? 5 : st >= 100 ? 4 : st >= 75 ? 3 : st >= 30 ? 2 : st >= 15 ? 1 : 0; }
 /* THE MARKS A STREAK IS CELEBRATED AT: every fifteen days to 75, then
    100, every fifty to 350, a year, and every hundred after that */
 function fuStreakMarks(st) { var a = [15, 30, 45, 60, 75, 100, 150, 200, 250, 300, 350, 365]; for (var n = 400; n <= Math.max(400, st); n += 100) a.push(n); return a; }
@@ -2680,9 +2633,8 @@ function fuCelebrateCheck() {
   fuCelebrate(m);
 }
 function fuCelebrate(m, view) {
-  var tier = fuStreakTier(m);
-  var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><div class="fu-celo" aria-hidden="true"></div><span class="fu-sheen" aria-hidden="true"></span><span class="fu-glass" aria-hidden="true"></span><span class="fu-shine" aria-hidden="true"></span><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p><button type="button" class="fu-celgo" id="fuCelGo">Keep going</button></div></div>');
-  o.setAttribute('data-tier', String(tier)); fuRarTag(o, m);
+  var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><div class="fu-celo" aria-hidden="true"></div><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p><button type="button" class="fu-celgo" id="fuCelGo">Keep going</button></div></div>');
+  fuRarTag(o, m);
   $('.fu-celr', o).textContent = (fuRarity(m) || {}).n || '';
   $('.fu-celf', o).innerHTML = IC.flame;
   $('#fuCelN', o).textContent = view ? view.n : m;
@@ -3366,7 +3318,7 @@ function fuSayParse(text) {
     .replace(/&/g, ' and ').replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2').replace(/-/g, ' ')
     .replace(/\.(?!\d)/g, ' , ').replace(/[;:!?\n]/g, ' , ').replace(/,/g, ' , ').replace(/(\d)([a-z])/g, '$1 $2').replace(/[^a-z0-9., %]/g, ' ').replace(/\s+/g, ' ').trim();
   t = fuSayNums(t)
-    .replace(/\bfor (?:my )?(?:breakfast|brekkie|lunch|dinner|tea|a snack|snacks?)\b/g, ' ').replace(/\b(?:to|at|in|into|on|as) (?:my |the )?(?:breakfast|brekkie|lunch|dinner|snacks?)\b/g, ' ').replace(/\b(?:this morning|this arvo|this afternoon|tonight|today|yesterday|just now)\b/g, ' ');
+    .replace(/\bfor (?:my )?(?:breakfast|brekkie|brekky|lunch|dinner|tea|supper|a snack|snacks?)\b/g, ' ').replace(/\b(?:to|at|in|into|on|as|with) (?:my |the |a )?(?:breakfast|brekkie|brekky|lunch|dinner|supper|snacks?)\b/g, ' ').replace(/^(?:breakfast|brekkie|brekky|lunch|dinner|supper|snacks?) (?=\S)/, '').replace(/\b(?:this morning|this arvo|this afternoon|tonight|today|yesterday|just now)\b/g, ' ');
   var parts = t.split(/\s*(,|\band then\b|\bthen\b|\band also\b|\balso\b|\band\b|\bplus\b|\bwith\b)\s*/), segs = [];
   for (var i = 0; i < parts.length; i += 2) segs.push({ s: parts[i], by: i ? parts[i - 1] : '' });
   var out = [];
@@ -3377,7 +3329,16 @@ function fuSayParse(text) {
        so whatever else is in that breath is not looked up as a food */
     var qk = null;
     w.some(function (x, i2) { var un = w[i2 + 1] || ''; if (/^\d+(\.\d+)?$/.test(x) && /^(cal|cals|calorie|calories|kcal|kcals|kilocalories?|kj|kjs|kilojoules?)$/.test(un)) { qk = +x / (/^k(j|ilojoule)/.test(un) ? KJ : 1); return true; } return false; });
-    if (qk != null) { if (qk >= 1 && qk <= 30000) out.push({ w: 'quick add', g: null, n: null, u: null, qk: Math.round(qk), by: sg.by }); return; }
+    if (qk != null) {
+      /* A NAME SAID WITH ITS CALORIES IS A FOOD, NOT A QUICK ADD: "pizza 800 calories, 30
+         protein" was logged as 800 calories with the pizza and the protein thrown away. Said
+         with a name it is that food, new, with exactly the figures said; with no name it is
+         the quick add it always was */
+      var nf = fuSayFood(sg.s);
+      if (nf.n && nf.e > 0 && !/^(quick( add)?|calories?|cals?|energy|about|around|roughly|another|extra|just|only|more|some)$/i.test(nf.n)) { out.push({ w: nf.n.toLowerCase(), g: null, n: null, u: null, nf: nf, by: sg.by }); return; }
+      if (qk >= 1 && qk <= 30000) out.push({ w: 'quick add', g: null, n: null, u: null, qk: Math.round(qk), by: sg.by });
+      return;
+    }
     /* a weight wins over a bare number: "2 chicken thighs 300 grams" is 300 g */
     w.forEach(function (x, i2) { if (g == null && /^\d+(\.\d+)?$/.test(x) && w[i2 + 1] && fuSayHas(SAY_W, w[i2 + 1])) { g = +x * SAY_W[w[i2 + 1]]; cut[i2] = cut[i2 + 1] = 1; } });
     if (g == null) w.some(function (x, i2) {
@@ -3453,6 +3414,7 @@ function fuSayItems(text) {
   for (var i = 0; i < ps.length; i++) {
     var p = ps[i], nx = ps[i + 1];
     if (p.qk) { out.push({ said: 'quick add', quick: p.qk, cands: [] }); continue; }
+    if (p.nf) { var nfd = fuSayNewFood(p.nf.n, p.nf.br, p.nf.w, p.nf.eu === 'kJ' ? p.nf.e / KJ : p.nf.e, p.nf.p, p.nf.c, p.nf.f); if (nfd) { out.push({ said: p.w, cands: [], newFd: nfd }); continue; } }
     if (nx && !nx.qk && nx.by === 'and' && p.g == null && p.n == null) {
       var both = p.w + ' and ' + nx.w, re = new RegExp('(^|[^a-z0-9])' + (p.w + ' (and|&|n) ' + nx.w).replace(/[^a-z0-9 ()|&]/g, '')), one = fuSayFind(both).filter(function (fd) { return re.test(fd.n.toLowerCase()); });
       if (one.length) { out.push({ said: both, g: nx.g, n: nx.n, u: nx.u, cands: one }); i++; continue; }
@@ -3461,6 +3423,7 @@ function fuSayItems(text) {
   }
   out.forEach(function (it) {
     /* the Quick add tile's own food: calories and nothing else, with no name of its own */
+    if (it.newFd) { it.fd = it.newFd; it.ent = { sn: it.fd.sv[0].n, sm: it.fd.sv[0].m, q: 1 }; it.on = true; it.nf = true; return; }
     if (it.quick) { it.fd = fuCleanFood({ id: fuId(), n: 'Quick add', per: { g: 0, p: 0, c: 0, f: 0, k: it.quick }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }); it.ent = { sn: it.fd.sv[0].n, sm: it.fd.sv[0].m, q: 1 }; it.on = true; return; }
     it.fd = it.cands[0] || null; it.ent = it.fd ? fuSayEnt(it.fd, it) : null; it.on = !!it.fd;
   });
@@ -3471,6 +3434,180 @@ function fuSayItems(text) {
    also offers another food; the tick leaves one out; a thing said that is
    none of your foods is a row that searches for it. o.back is the add page,
    o.done is where a logged food goes, which is where the add page came from */
+/* ═══════════ THE AI, FOR A SENTENCE THE RULES COULD NOT READ ═══════════
+   Asked for as a fallback, to make the voice the strongest thing here. The reader on the
+   phone is rules: instant, free and private, and it knows only the ways of saying a thing
+   it was taught. When it is left with a food it cannot place, or with nothing, the same
+   words can be put to a model on Solva Food's server (/v1/ai/food), which answers with the
+   foods named, how much of each and which meal. IT NEVER SAYS A FIGURE THAT WAS NOT SAID:
+   the calories and macros still come from this phone and the databases, as a search's do.
+   ONLY ONCE YOU HAVE SAID IT MAY (S.ai): until then the list offers it as one line, and
+   that press is where it is asked, in full, once. What leaves is the words on the screen
+   and nothing else: no sound, no diary, no target. The rules' own reading is shown at once
+   and stands whenever the model is slow, busy, past its free day or no better */
+function fuAiAllowed(then, no) {
+  if (S.ai) { then(); return; }
+  var b = el('<div></div>');
+  /* TWO SHORT LINES, on request: it went in as two paragraphs and read as small print. What
+     leaves, where to and that it is not kept is still said, once, here; the rest is the
+     privacy policy's, one press away */
+  b.appendChild(el('<p class="fu-p">Your words are sent to an AI to work out the foods. Only the words, and they aren\u2019t kept.</p>'));
+  b.appendChild(el('<a class="fu-link" href="' + PRIV_URL + '" target="_blank" rel="noopener">Privacy policy</a>'));
+  var nb = el('<button type="button" class="fu-btn" id="fuAiNo">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="fuAiYes">Allow</button>'), yes = false;
+  var sh = fuSheet({ title: 'Use AI to read this?', body: b, foot: [nb, go], id: 'fuAiAsk', over: true, onClose: function () { if (!yes && no) no(); } });
+  nb.addEventListener('click', function () { sh.close(); });
+  go.addEventListener('click', function () { S.ai = true; fuSave(); yes = true; sh.close(); then(); });
+}
+/* the sentence to the server, and its answer or why there is none: 'day' the free day is
+   spent, 'you' this phone's forty are, 'off' it is not there, 'busy' anything else */
+function fuAiFood(text) {
+  return fuFetch(FR_URL + '/v1/ai/food', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: String(text || '').slice(0, 400) }) }, 15000).then(function (res) {
+    return res.json().catch(function () { return null; }).then(function (j) {
+      if (res.ok && j && j.f && Array.isArray(j.f.foods)) return j.f;
+      var e = new Error('ai'); e.why = res.status === 429 ? (j && j.error === 'you' ? 'you' : 'day') : res.status === 503 ? 'off' : 'busy'; throw e;
+    });
+  }, function () { var e = new Error('ai'); e.why = 'busy'; throw e; });
+}
+/* what it answered, as the rows the list is made of: found on the phone by the name it gave
+   (the brand with it, then without), at the amount it read. A food said WITH its calories is
+   that food, new, with the figures said and no others */
+/* a food made of what was said about it and nothing else: its name, the figures said, and
+   the weight they were said for where one was */
+function fuSayNewFood(name, brand, g, k, pp, cc, ff) {
+  pp = +pp || 0; cc = +cc || 0; ff = +ff || 0; g = +g || 0;
+  var fd = g > 0 ? fuCleanFood({ id: fuId(), n: name, per: { g: 100, p: pp * 100 / g, c: cc * 100 / g, f: ff * 100 / g, k: k * 100 / g }, sv: [{ n: '1 serving \u00b7 ' + Math.round(g) + ' g', m: g / 100 }], src: 'mine' })
+    : fuCleanFood({ id: fuId(), n: name, per: { g: 0, p: pp, c: cc, f: ff, k: k }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });
+  if (fd && brand) fd.br = String(brand).slice(0, 40);
+  return fd;
+}
+function fuAiItems(f) {
+  var out = [];
+  (f.foods || []).slice(0, 12).forEach(function (x) {
+    var nm = String(x.name || '').toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9& ]/g, ' ').replace(/\s+/g, ' ').trim(), br = String(x.brand || '').toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9& ]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!nm) return;
+    var u = x.unit ? fuSayOne(String(x.unit).toLowerCase()) : '';
+    var it = { said: (br ? br + ' ' : '') + nm, g: x.grams > 0 ? +x.grams : null, n: x.grams > 0 ? null : x.count > 0 ? +x.count : null, u: u && fuSayHas(SAY_U, u) ? u : null, ai: true };
+    if (x.kcal > 0) {
+      it.fd = fuSayNewFood(fuSayCap(nm), x.brand, it.g, +x.kcal, x.protein, x.carbs, x.fat);
+      if (it.fd) { it.ent = { sn: it.fd.sv[0].n, sm: it.fd.sv[0].m, q: 1 }; it.on = true; it.nf = true; it.cands = []; out.push(it); return; }
+    }
+    it.cands = fuSayFind(it.said); if (!it.cands.length && br) it.cands = fuSayFind(nm);
+    it.fd = it.cands[0] || null; it.ent = it.fd ? fuSayEnt(it.fd, it) : null; it.on = !!it.fd;
+    out.push(it);
+  });
+  return out;
+}
+/* THE MEAL SAID IS THE MEAL IT GOES TO: "two eggs for breakfast", "add a banana to snacks".
+   The words are taken out of the food by fuSayParse; this is which meal they named */
+function fuSayMeal(text) {
+  var m = String(text || '').toLowerCase().match(/\b(?:for|to|at|in|into|on|as|with|from|off) (?:my |the |a |todays? )?(breakfast|brekkie|brekky|lunch|dinner|tea|supper|snacks?)\b/) || String(text || '').toLowerCase().match(/^(?:for )?(breakfast|brekkie|brekky|lunch|dinner|supper|snacks?)\b/);
+  return m ? (/^b/.test(m[1]) ? 'b' : /^l/.test(m[1]) ? 'l' : /^sn/.test(m[1]) ? 's' : 'd') : '';
+}
+/* REMOVING IS SAID THE SAME WAY, on request: "remove the chips", "delete the chicken from
+   lunch", "take off the 5000 calories", "undo that". A sentence that OPENS on one of those
+   words is about what is already in the day and never adds anything. Each thing said is
+   looked for in that day's entries, this meal's first and the newest first, by the rule a
+   said food is found by (every word starts a word of its name or brand); a calorie figure
+   is the quick add of that size; and "that", or nothing named at all, is the last thing
+   logged. Nothing is taken off unseen: the list is shown, ticked, and one press removes */
+var SAY_RM = /^(?:(?:please|can you|could you|hey|ok|okay|um|uh|just|now|and|then|actually|no|oops|sorry) )*(remove|delete|clear|erase|wipe|take off|take out|take away|get rid of|undo|scrap|scratch|cancel|unlog|un log)\b ?/;
+function fuSayRm(text) {
+  var t = String(text || '').toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9., ]/g, ' ').replace(/\s+/g, ' ').trim(), m = t.match(SAY_RM);
+  if (!m) return null;
+  var rest = t.slice(m[0].length), meal = '';
+  /* "from lunch": the meal named is the one looked in first */
+  rest = rest.replace(/\b(?:from|off|out of|in|at) (?:my |the |todays )?(breakfast|brekkie|lunch|dinner|tea|snacks?)\b/g, function (x, w) { meal = /^b/.test(w) ? 'b' : /^l/.test(w) ? 'l' : /^(d|t)/.test(w) ? 'd' : 's'; return ' '; });
+  rest = rest.replace(/\b(?:the |my )?(?:last|previous|latest) (?:one|thing|food|entry|item|log)\b/g, ' ').replace(/\b(?:one|thing|entry|item|again)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  return { said: fuSayParse(rest), meal: meal };
+}
+/* ON ENTER MACROS THE SAME WORDS EMPTY A BOX, on request: "remove calories" takes the energy
+   out and nothing else, "remove protein and fat" those two, and "remove all", or nothing
+   named, every box that can be said. null: not a removal. []: one, but of nothing known */
+var SAYF_BOX = { calorie: 'e', calories: 'e', cal: 'e', cals: 'e', kcal: 'e', energy: 'e', kilojoule: 'e', kilojoules: 'e', kj: 'e', protein: 'p', proteins: 'p', carb: 'c', carbs: 'c', carbohydrate: 'c', carbohydrates: 'c', fat: 'f', fats: 'f',
+  name: 'n', brand: 'br', weight: 'w', serving: 'w', size: 'w', grams: 'w', gram: 'w' };
+function fuSayClear(text) {
+  var t = String(text || '').toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(), m = t.match(SAY_RM);
+  if (!m) return null;
+  var w = t.slice(m[0].length).split(' ').filter(Boolean), out = [], all = ['n', 'br', 'e', 'p', 'c', 'f', 'w'];
+  if (w.some(function (x) { return /^(all|everything|lot|whole|every)$/.test(x); })) return all;
+  w.forEach(function (x) { if (x === 'macros' || x === 'macro') ['p', 'c', 'f'].forEach(function (k) { if (out.indexOf(k) < 0) out.push(k); }); else if (fuSayHas(SAYF_BOX, x) && out.indexOf(SAYF_BOX[x]) < 0) out.push(SAYF_BOX[x]); });
+  if (!out.length && !w.filter(function (x) { return !SAY_NOT.test(x); }).length) return all;
+  return out;
+}
+function fuSayRmItems(text, meal, k, names) {
+  /* names: foods already told apart (the AI's reading), so a comma or an "and" inside one
+     is not a second food */
+  var rm = names ? { said: names.map(function (n) { return { w: String(n).toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9& ]/g, ' ').replace(/\s+/g, ' ').trim() }; }).filter(function (x) { return x.w; }), meal: '' } : fuSayRm(text); if (!rm) return null;
+  if (rm.meal) meal = rm.meal;
+  var es = fuDayOf(k).e.slice().sort(function (a, b) { return (a.m === meal ? 0 : 1) - (b.m === meal ? 0 : 1) || (b.t || 0) - (a.t || 0); }), taken = {}, out = [];
+  function free(f) { for (var i = 0; i < es.length; i++) if (!taken[es[i].id] && f(es[i])) { taken[es[i].id] = 1; return es[i]; } return null; }
+  if (!rm.said.length) {
+    /* "undo that": the last thing logged that day, whichever meal it went to */
+    var last = fuDayOf(k).e.slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); })[0];
+    out.push({ said: 'the last one', x: last || null, on: !!last });
+    return out;
+  }
+  rm.said.forEach(function (p) {
+    var x = null;
+    if (p.qk) x = free(function (e) { return e.fd.n === 'Quick add' && Math.abs(fuEntMac(e).k - p.qk) < 1; }) || free(function (e) { return e.fd.n === 'Quick add'; });
+    else {
+      var hit = fuSayHit(p.w), q2 = p.w; SAY_AKA.forEach(function (a) { q2 = q2.replace(a[0], a[1]); });
+      x = free(function (e) { return hit(e.fd); }) || (q2 !== p.w ? free(function (e) { return fuSayHit(q2)(e.fd); }) : null);
+    }
+    out.push({ said: p.qk ? fuE(p.qk) + ' ' + fuEU() : p.w, x: x, on: !!x });
+  });
+  return out;
+}
+function fuSayRmSheet(meal, k, text, o) {
+  o = o || {};
+  var items = fuSayRmItems(text, meal, k, o.names) || [], b = el('<div id="fuRmBody"></div>'), sh;
+  var said = el('<p class="fu-said" id="fuRmSaid"></p>'); said.textContent = 'You said \u201c' + text + '\u201d'; b.appendChild(said);
+  var list = el('<div class="fu-list" id="fuRmList"></div>'); b.appendChild(list);
+  var go = el('<button type="button" class="fu-btn is-log" id="fuRmGo"></button>');
+  function picked() { return items.filter(function (it) { return it.x && it.on; }); }
+  function paintGo() {
+    var p = picked(), kk = 0; p.forEach(function (it) { kk += fuEntMac(it.x).k; });
+    go.disabled = !p.length;
+    go.textContent = p.length ? 'Remove ' + (p.length === 1 ? '1 food' : p.length + ' foods') + ' \u00b7 ' + fuE(kk) + ' ' + fuEU() : 'Nothing to remove';
+  }
+  items.forEach(function (it) {
+    var w;
+    if (!it.x) {
+      w = el('<div class="fu-frw is-none"><div class="fu-row"><div class="fu-t"><b></b><small></small></div></div></div>');
+      $('b', w).textContent = it.said.charAt(0).toUpperCase() + it.said.slice(1);
+      $('small', w).textContent = 'Not in ' + (k === tk() ? 'today\u2019s' : 'this day\u2019s') + ' log';
+      list.appendChild(w); return;
+    }
+    var mm = fuEntMac(it.x);
+    w = el('<div class="fu-frw"><button type="button" class="fu-row"><div class="fu-t"><b></b><small></small></div><div class="fu-k fu-num"></div></button><button type="button" class="fu-plus fu-saytick">' + IC.check + '</button></div>');
+    $('b', w).textContent = it.x.fd.n; $('.fu-k', w).textContent = fuE(mm.k);
+    $('small', w).textContent = fuMealName(it.x.m) + (it.x.fd.n === 'Quick add' ? '' : ' \u00b7 ' + fuAmt(it.x));
+    var tk2 = $('.fu-saytick', w);
+    function paintTick() { tk2.classList.toggle('is-done', it.on); tk2.innerHTML = it.on ? IC.check : IC.plus; tk2.setAttribute('aria-pressed', it.on ? 'true' : 'false'); tk2.setAttribute('aria-label', (it.on ? 'Keep ' : 'Remove ') + it.x.fd.n); w.classList.toggle('is-out', !it.on); }
+    function flip() { it.on = !it.on; paintTick(); paintGo(); }
+    tk2.addEventListener('click', flip); $('.fu-row', w).addEventListener('click', flip);
+    $('.fu-row', w).setAttribute('aria-label', it.x.fd.n + ', ' + fuMealName(it.x.m).toLowerCase() + ', ' + fuE(mm.k) + ' ' + fuEU());
+    paintTick(); list.appendChild(w);
+  });
+  go.addEventListener('click', function () {
+    var p = picked(); if (!p.length) return;
+    var d = fuDayW(k), before = d.e.slice(), ids = {}; p.forEach(function (it) { ids[it.x.id] = 1; });
+    d.e = d.e.filter(function (x) { return !ids[x.id]; }); fuTidy(k); fuSave();
+    if (o.done) fuSwap(sh, o.done); else sh.close();
+    fuRender();
+    var msg = 'Removed ' + (p.length === 1 ? p[0].x.fd.n : p.length + ' foods');
+    fuToast(msg, function () { fuDayW(k).e = before; fuSave(); fuRender(); }, msg);
+  });
+  var foot = [go];
+  if (fuSayCan()) {
+    var rt = el('<button type="button" class="fu-btn" id="fuRmAgain" style="width:auto;flex:none;padding:0 18px">Try again</button>');
+    rt.addEventListener('click', function () { fuSwap(sh, function () { return fuAddSheet(meal, k, { back: o.done, hear: true }); }); });
+    foot.unshift(rt);
+  }
+  paintGo();
+  sh = fuSheet({ title: 'Remove from ' + (k === tk() ? 'today' : 'this day'), body: b, foot: foot, id: 'fuSayRm', page: true, back: o.back || null });
+  return sh;
+}
 /* A FOOD SAID THAT IS NOT ON THE PHONE IS LOOKED UP, on report ("Smiths chips" said, No
    match shown, and a search for the same words full of them). It is the pressed search's own
    lookup, Fuel's database matched on the phone and then Open Food Facts, run for the row
@@ -3507,8 +3644,37 @@ function fuSaySheet(meal, k, text, o) {
   function again() { return fuSaySheet(meal, k, text, Object.assign({}, o, { items: items })); }
   var said = el('<p class="fu-said" id="fuSaid"></p>'); said.textContent = 'You said \u201c' + text + '\u201d'; b.appendChild(said);
   var list = el('<div class="fu-list" id="fuSayList"></div>'); b.appendChild(list);
+  /* the one line about the AI: offered, asking, or why it could not */
+  var aiLine = el('<div id="fuSayAi" hidden></div>'); b.appendChild(aiLine);
   var go = el('<button type="button" class="fu-btn is-log" id="fuSayGo"></button>');
   function ent(it) { return { fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q }; }
+  /* the rules were left with something: nothing at all, or a food not on this phone */
+  function stuck() { return !items.length || items.some(function (it) { return !it.fd && !it.quick; }); }
+  function aiPaint() {
+    var st = items.ai || '';
+    aiLine.textContent = '';
+    var SAID = { busy: 'Asking the AI to read it\u2026', day: 'The AI has had its free goes for today. This is as Solva Food read it.', you: 'The AI has had its free goes for today. This is as Solva Food read it.', fail: 'The AI could not be reached. This is as Solva Food read it.', done: 'Read by the AI. Check it before you log.', same: 'The AI read it the same way.', none: 'The AI found no food in that either.' };
+    if (SAID[st]) { var pn = el('<p class="fu-note" id="fuSayAiNote"></p>'); pn.textContent = SAID[st]; aiLine.appendChild(pn); }
+    else if (!st && stuck() && !S.ai) {
+      var ab = el('<button type="button" class="fu-more" id="fuSayAiGo">Have an AI read this</button>');
+      ab.addEventListener('click', function () { fuAiAllowed(function () { aiAsk(); }); });
+      aiLine.appendChild(ab);
+    }
+    aiLine.hidden = !aiLine.firstChild;
+  }
+  function aiAsk() {
+    if (items.ai === 'busy') return;
+    items.ai = 'busy'; aiPaint();
+    fuAiFood(text).then(function (f) {
+      /* it says they were taking something off: that is the other page */
+      if (f.act === 'remove' && f.foods.length && sh && b.isConnected) { items.ai = 'done'; fuSwap(sh, function () { return fuSayRmSheet(meal, k, text, { back: o.back, done: o.done, names: f.foods.map(function (x) { return x.name; }) }); }); return; }
+      var mine = fuAiItems(f), had = items.filter(function (it) { return it.fd; }).length, has = mine.filter(function (it) { return it.fd; }).length;
+      /* ITS READING REPLACES THE RULES' ONLY WHERE IT PLACES AT LEAST AS MANY FOODS, and never a
+         list you have already changed by hand */
+      if (!mine.length || items.touched || has < had || (has === had && mine.length === items.length && mine.every(function (it, i) { return items[i] && it.said === items[i].said; }))) { items.ai = mine.length ? 'same' : 'none'; }
+      else { items.length = 0; mine.forEach(function (it) { items.push(it); }); items.ai = 'done'; fuSayLook(items); }
+    }, function (e) { items.ai = e && (e.why === 'day' || e.why === 'you') ? e.why : 'fail'; }).then(function () { if (items.paint) items.paint(); });
+  }
   function picked() { return items.filter(function (it) { return it.fd && it.on; }); }
   function paintGo() {
     var p = picked(), t = fuSum(p.map(ent));
@@ -3521,7 +3687,7 @@ function fuSaySheet(meal, k, text, o) {
      holding what was said, and whatever is chosen there comes back here at
      the amount said */
   function find(i, go) {
-    var it = items[i], pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; it.near = false; };
+    var it = items[i], pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; it.near = false; items.touched = true; };
     pk.into = 'say';
     return fuAddSheet(meal, k, { pick: pk, q: it.said, go: !!go, back: again, amt: function (fd) { return fuSayEnt(fd, it); } });
   }
@@ -3532,40 +3698,55 @@ function fuSaySheet(meal, k, text, o) {
   items.forEach(function (it, i) {
     var w;
     if (!it.fd) {
-      w = el('<div class="fu-frw is-none"><button type="button" class="fu-row"><div class="fu-t"><b></b><small></small></div></button><button type="button" class="fu-plus fu-sayfind">' + IC.search + '</button></div>');
-      $('small', w).textContent = it.look === 'busy' ? 'Searching\u2026' : it.look === 'none' ? 'No match found. Tap to search' : it.look === 'fail' ? 'Could not search. Tap to try again' : 'No match on your phone. Tap to search';
+      w = el('<div class="fu-frw is-none"><button type="button" class="fu-row"><div class="fu-t"><b></b><small></small></div></button><button type="button" class="fu-plus fu-saysay">' + IC.mic + '</button><button type="button" class="fu-plus fu-sayfind">' + IC.search + '</button></div>');
+      $('small', w).textContent = it.look === 'busy' ? 'Searching\u2026' : it.look === 'none' ? 'No match found. Say its calories, or search' : it.look === 'fail' ? 'Could not search. Say its calories, or try again' : 'No match on your phone. Tap to search';
+      /* NOTHING HAS IT, SO IT IS SAID OFF THE PACKET: the microphone on the row opens Enter
+         macros with the name already in and listening, and what is added there comes back
+         here as this row, at the amount said */
+      var ss = $('.fu-saysay', w);
+      if (it.look === 'busy' || !fuSayCan()) w.removeChild(ss);
+      else {
+        ss.setAttribute('aria-label', 'Say the calories and macros of ' + it.said);
+        ss.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var pk2 = function (e) { it.fd = e.fd; it.ent = fuSayEnt(e.fd, it); it.on = true; it.near = false; }; pk2.into = 'say';
+          fuSwap(sh, function () { return fuOwnSheet(meal, k, null, { part: { n: it.said.charAt(0).toUpperCase() + it.said.slice(1) }, pick: pk2, back: again, done: again, say: true }); });
+        });
+      }
       if (it.look === 'busy') w.classList.add('is-busy');
       $('b', w).textContent = it.said.charAt(0).toUpperCase() + it.said.slice(1);
       $('.fu-sayfind', w).setAttribute('aria-label', 'Search for ' + it.said);
-      $$('button', w).forEach(function (bt) { bt.addEventListener('click', function () { fuSwap(sh, function () { return find(i, true); }); }); });
+      $$('.fu-row, .fu-sayfind', w).forEach(function (bt) { bt.addEventListener('click', function () { fuSwap(sh, function () { return find(i, true); }); }); });
       list.appendChild(w); return;
     }
     var x = ent(it), mm = fuEntMac(x);
-    w = el('<div class="fu-frw"><button type="button" class="fu-row"><div class="fu-t"><b></b>' + (it.quick ? '<small>Calories only</small>' : fuPfc(mm.p, mm.c, mm.f, (it.near ? 'Closest match \u00b7 ' : '') + (it.fd.br ? it.fd.br + ' \u00b7 ' : '') + fuAmt(x))) + '</div><div class="fu-k fu-num"></div></button><button type="button" class="fu-plus fu-saytick">' + IC.check + '</button></div>');
+    w = el('<div class="fu-frw"><button type="button" class="fu-row"><div class="fu-t"><b></b>' + (it.quick ? '<small>Calories only</small>' : fuPfc(mm.p, mm.c, mm.f, (it.near ? 'Closest match \u00b7 ' : it.nf ? 'New food \u00b7 ' : '') + (it.fd.br ? it.fd.br + ' \u00b7 ' : '') + fuAmt(x))) + '</div><div class="fu-k fu-num"></div></button><button type="button" class="fu-plus fu-saytick">' + IC.check + '</button></div>');
     $('b', w).textContent = it.fd.n; $('.fu-k', w).textContent = fuE(mm.k);
     $('.fu-row', w).setAttribute('aria-label', it.quick ? 'Quick add, ' + fuE(mm.k) + ' ' + fuEU() : it.fd.n + ', ' + fuAmt(x) + ', ' + fuE(mm.k) + ' ' + fuEU() + '. Change');
     $('.fu-row', w).addEventListener('click', function () {
       /* a quick add has no amount page to open: its row is its tick */
       if (it.quick) { it.on = !it.on; paintTick(); paintGo(); return; }
-      var pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; it.near = false; };
+      var pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; it.near = false; it.nf = false; items.touched = true; };
       pk.into = 'say';
       /* one that came from the search opens its other answers already found */
       fuSwap(sh, function () { return fuFoodSheet(it.fd, { pick: pk, item: it.ent, back: again, done: again, other: function () { return find(i, it.look === 'done'); } }); });
     });
     var tk = $('.fu-saytick', w);
     function paintTick() { tk.classList.toggle('is-done', it.on); tk.innerHTML = it.on ? IC.check : IC.plus; tk.setAttribute('aria-pressed', it.on ? 'true' : 'false'); tk.setAttribute('aria-label', (it.on ? 'Leave out ' : 'Put back ') + it.fd.n); w.classList.toggle('is-out', !it.on); }
-    tk.addEventListener('click', function () { it.on = !it.on; paintTick(); paintGo(); });
+    tk.addEventListener('click', function () { it.on = !it.on; items.touched = true; paintTick(); paintGo(); });
     paintTick(); list.appendChild(w);
   });
   if (!items.length) list.appendChild(el('<p class="fu-note">No food in that. Say the food and how much, like chicken 200 grams.</p>'));
   }
   /* asked before the first draw, so a row being looked up says Searching from the start */
   fuSayLook(items);
-  rows();
-  items.paint = function () { if (b.isConnected) { rows(); paintGo(); } };
+  /* and the AI with it, where it is allowed and the rules were left with something: once a list */
+  if (S.ai && !items.ai && stuck()) aiAsk();
+  rows(); aiPaint();
+  items.paint = function () { if (b.isConnected) { rows(); aiPaint(); paintGo(); } };
   go.addEventListener('click', function () {
     var p = picked(); if (!p.length) return;
-    var d = fuDayW(k), now = Date.now(), put = p.map(function (it, n) { var x = Object.assign({ id: fuId(), m: meal, t: now + n }, ent(it)); d.e.push(x); if (!it.quick) fuRemember(it.fd); return x; });
+    var d = fuDayW(k), now = Date.now(), put = p.map(function (it, n) { var x = Object.assign({ id: fuId(), m: meal, t: now + n }, ent(it)); d.e.push(x); if (!it.quick) fuRemember(it.fd); if (it.nf && S.mine.indexOf(it.fd) < 0) S.mine.unshift(it.fd); return x; });
     fuSave();
     if (o.done) fuSwap(sh, o.done); else sh.close();
     fuRender();
@@ -3635,8 +3816,11 @@ function fuAddSheet(meal, k, o) {
     if (r.denied) { fuToast('Allow the microphone and Speech Recognition for Solva Food in Settings'); return; }
     if (r.unavailable) { fuToast('This iPhone cannot listen on its own yet. Turn on Dictation in Settings, under General, Keyboard'); return; }
     if (!text) { fuToast('Did not catch that. Tap the mic and say it again'); return; }
-    if (!fuSayParse(text).length) { fuToast('No food in \u201c' + text.slice(0, 60) + '\u201d. Say the food and how much'); return; }
-    fuSwap(sh, function () { return fuSaySheet(meal, k, text, { back: again, done: o.back }); });
+    /* a sentence that opens on remove, delete or undo is about what is already logged */
+    if (fuSayRm(text)) { fuSwap(sh, function () { return fuSayRmSheet(meal, k, text, { back: again, done: o.back }); }); return; }
+    if (!fuSayParse(text).length && !S.ai) { fuToast('No food in \u201c' + text.slice(0, 60) + '\u201d. Say the food and how much'); return; }
+    var to = fuSayMeal(text) || meal;
+    fuSwap(sh, function () { return fuSaySheet(to, k, text, { back: again, done: o.back }); });
   }
   function hearGo() {
     var P = fuNat('FuelWidgets'); if (!P || hearing) return;
@@ -5338,7 +5522,7 @@ function fuOwnSheet(meal, k, bc, o) {
   if (o.miss) b.appendChild(el('<p class="fu-miss" id="fuOwnMiss">' + (o.miss === 'ask' ? 'Not looked up. Type it in from the label.' : o.part && o.part.n ? 'We have its name but not its figures.' : 'We don\u2019t have this one yet.') + '</p>'));
   /* SCAN THE LABEL: the photo fills the figures and the serving, and the
      caret goes to the Name, the one thing a nutrition panel never says. */
-  var lbl = null, said = null, frontNext = null, fib = 0, dis = [], chkOn = false, chkR = null, sibRow = null, sayBt = null, sayH = null;
+  var lbl = null, said = null, frontNext = null, fib = 0, dis = [], chkOn = false, chkR = null, sibRow = null, sayBt = null, sayH = null, saidE = false;
   /* the one line a label or a photo says its energy on */
   if (fuLabelCan() || o.read) said = el('<p class="fu-lbl-said" id="fuLabelSaid" hidden></p>');
   if (fuLabelCan()) {
@@ -5445,6 +5629,12 @@ function fuOwnSheet(meal, k, bc, o) {
             if (r.unavailable) return miss('This iPhone cannot listen on its own yet. Turn on Dictation in Settings, under General, Keyboard');
             if (r.failed) return miss('Could not listen just now');
             if (!text) return miss('Did not catch that. Tap the mic and say it again');
+            /* "remove calories", "remove all": the boxes named are emptied, with a way back */
+            var cl = fuSayClear(text);
+            if (cl) {
+              if (!cl.length) return miss('Say which to remove: calories, protein, carbs, fat, or all');
+              fuSayWipe(cl, text); return;
+            }
             var f = fuSayFood(text);
             if (!f.any) return miss('No food in \u201c' + text.slice(0, 60) + '\u201d. Say its name, then its calories and macros');
             fuSayFill(f, text);
@@ -5512,9 +5702,18 @@ function fuOwnSheet(meal, k, bc, o) {
     if (r.w > 0) $('#fuOwnW', b).value = String(S.un.g === 'oz' ? Math.round(r.w / WOZ * 100) / 100 : r.w);
     if (r.n) $('#fuOwnN', b).value = r.n;
     if (r.br) setBr(r.br);
-    if (r.e > 0) setE(r.eu === 'kJ' ? r.e / KJ : r.e, r.eu === 'kJ' ? 'kJ' : 'kcal');
+    if (r.e > 0) { setE(r.eu === 'kJ' ? r.e / KJ : r.e, r.eu === 'kJ' ? 'kJ' : 'kcal'); saidE = true; }
     chkOn = true; paint();
     said.textContent = 'You said \u201c' + text + '\u201d'; fuDrawer(said, true, true);
+  }
+  function fuSayWipe(ks, text) {
+    var ID = { n: 'fuOwnN', e: 'fuOwnE', p: 'fuOwnp', c: 'fuOwnc', f: 'fuOwnf', w: 'fuOwnW' }, NM = { n: 'the name', br: 'the brand', e: 'the calories', p: 'protein', c: 'carbs', f: 'fat', w: 'the weight' };
+    var was = {}, wb = brand;
+    ks.forEach(function (x) { if (x === 'br') setBr(''); else { var bx = $('#' + ID[x], b); was[x] = bx.value; bx.value = ''; } });
+    paint();
+    said.textContent = 'You said \u201c' + text + '\u201d'; fuDrawer(said, true, true);
+    var msg = 'Removed ' + (ks.length >= 7 ? 'everything' : ks.map(function (x) { return NM[x]; }).join(', '));
+    fuToast(msg, function () { if (!b.isConnected) return; ks.forEach(function (x) { if (x === 'br') setBr(wb); else $('#' + ID[x], b).value = was[x]; }); paint(); }, msg);
   }
   /* CALORIES FIRST, as the answer to everything under it: the big figure
      and the split of where it came from, then what you type. The meal is
@@ -5685,7 +5884,12 @@ function fuOwnSheet(meal, k, bc, o) {
     var p = v('p'), c = v('c'), f = v('f'), e1 = ek();
     /* A TYPED 0 IS AN ANSWER: creatine is three noughts on its own label,
        and was refused as though nothing had been filled in */
-    if (!(p + c + f > 0) && !typed0()) { fuToast('Type at least one of protein, carbs or fat'); return; }
+    /* THE CALORIES OFF THE BACK AND A NAME ARE ENOUGH, on request: a food said or typed with
+       its energy and no macro is kept as that. With neither, there is nothing to add. A
+       PHOTO'S CALORIES ALONE ARE STILL NOT: a figure read off a picture with no macro beside
+       it is as often a misreading, so that one is shown and waits for a macro or to be said */
+    var eOk = e1 > 0 && (!o.read || saidE);
+    if (!(p + c + f > 0) && !typed0() && !eOk) { fuToast(e1 > 0 ? 'Type at least one of protein, carbs or fat' : 'Type the calories, or at least one of protein, carbs or fat'); return; }
     var nm3 = ($('#fuOwnN', b).value || '').trim(), n = nm3 || 'Quick add';
     /* a weight makes it a weighed food: stored per 100 g, so it can be logged by the gram next time */
     var wv = +$('#fuOwnW', b).value, wg = wv > 0 && wv < 5000 ? (S.un.g === 'oz' ? wv * WOZ : wv) : 0;
@@ -5754,6 +5958,8 @@ function fuOwnSheet(meal, k, bc, o) {
   });
   paint();
   sh = fuSheet({ title: o.fix ? 'Fix this food' : 'Enter macros', body: b, foot: [go], id: 'fuOwn', page: true, back: o.back, onClose: function () { if (sayH) { sayH.cancel(); sayH = null; } } });
+  /* opened by a press that MEANT say it (the microphone on a row nothing could match) */
+  if (o.say && sayBt) setTimeout(function () { if (b.isConnected && !sayH) sayBt.click(); }, 380);
   if (o.miss) sh.el.setAttribute('aria-describedby', 'fuOwnMiss');
   /* what a listing without figures did say */
   if (o.part) {
@@ -7727,6 +7933,12 @@ function fuYouData(root) {
   var off = el('<div class="fu-lr" style="margin-top:8px"><span>Food lookups online</span></div>');
   off.appendChild(fuSeg([['1', 'Allowed'], ['0', 'Off']], S.off ? '1' : '0', function (v) { S.off = v === '1'; fuSave(); }, 'fu-mini'));
   root.appendChild(off);
+  /* the AI is the voice's, so it is offered where the voice is: in the app */
+  if (fuSayCan()) {
+    var ai = el('<div class="fu-lr" style="margin-top:8px" id="fuAiRow"><span>AI for what you say</span></div>');
+    ai.appendChild(fuSeg([['1', 'Allowed'], ['0', 'Off']], S.ai ? '1' : '0', function (v) { S.ai = v === '1'; fuSave(); }, 'fu-mini'));
+    root.appendChild(ai);
+  }
 }
 /* ── MYFITNESSPAL ──
    Its export is a zip of CSVs, a row a meal a day with that meal's totals,
@@ -8624,14 +8836,12 @@ function frYearEl(p) {
   return p.yr ? c : null;
 }
 /* THE MARK SHOWN: the one placed if it was earned, otherwise the highest */
-/* TILT A MYTHIC CARD: drag a finger across it and it leans towards you
-   with a holographic shine sliding over it the way light moves on foil.
+/* TILT A MYTHIC CARD: drag a finger across it and it leans towards you.
    Only the finger. The phone's own tilt moved the card held up close for
    a while, and it cost a motion permission prompt for something that
    only ever decorated: a finger does the same and asks nothing */
 function fuTiltSet(c, x, y) {
   c.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg'); c.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg');
-  c.style.setProperty('--sx', (50 + x * 60).toFixed(1) + '%'); c.style.setProperty('--sy', (50 + y * 60).toFixed(1) + '%');
 }
 function fuTilt(c) {
   c.classList.add('is-tilt');
@@ -8647,7 +8857,7 @@ function fuTilt(c) {
    is in, at the size the celebration came up at */
 function frCardEl(x, n) {
   n = n || x;
-  var cd = el('<div class="fr-cd"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><span class="fr-cdo" aria-hidden="true"></span><span class="fu-sheen" aria-hidden="true"></span><span class="fu-glass" aria-hidden="true"></span><span class="fu-shine" aria-hidden="true"></span><span class="fr-cdf"></span><b class="fu-num"></b><span class="fr-cdu">days in a row</span><small></small></div>');
+  var cd = el('<div class="fr-cd"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><span class="fr-cdo" aria-hidden="true"></span><span class="fr-cdf"></span><b class="fu-num"></b><span class="fr-cdu">days in a row</span><small></small></div>');
   fuRarTag(cd, x); $('.fr-cdf', cd).innerHTML = IC.flame; $('b', cd).textContent = n; $('small', cd).textContent = fuRarity(x).n;
   cd.setAttribute('aria-label', n + ' days in a row, ' + fuRarity(x).n);
   if (fuMythBand(x)) fuTilt(cd);

@@ -34,6 +34,29 @@ Single-file apps that share a design system:
   days, never a workout), and past periods are pressed in by their first day
   (`lfCyPastSheet`). A Flo file or Apple Health is not built: neither has been
   tried on real data.
+  iCloud backup (`icl*`, tested by `tests/icloud.js`): on request, in place of any
+  sign-up; nothing in the app or on its site talks about accounts, and the site
+  says only "No ads". It saves by itself to the person's own iCloud key-value
+  store, and a new install is offered it back. Never written over a copy another
+  install made: that waits for Restore or Replace. Apple forbids health data in
+  iCloud, so the cycle, body weight, the day's log and anything from Apple Health
+  are left out by name (`ICL_NO`). In a build only with the `icloud` box ticked,
+  which needs iCloud ticked once for the App ID (`ios-wrapper/SETUP-CLOUD.md`).
+  Settings is a card of icons in the middle of the screen (`lfSetFill`, `.is-mid`),
+  on request: a press turns a thing on and its icon lights in the app colour, with
+  On or Off under it so it is never colour alone. Sex and Backup open a small card of
+  their own over it, one card on screen at a time. The how-to videos and the guide to
+  putting a program in were taken out of it on request.
+  You, the exercise menu, Log cardio, Log a class and the cycle log are
+  icons too (`LF_II`, `.st-g`, `lfIiPick`, `lfMenuIcons`), on request, chosen off
+  before-and-after pictures: a drawing, a short word, and lit while it is picked. The
+  words are short, so the full name is the `aria-label`. Numbers stay numbers: Home
+  and the sets are not icons. Move up and Move down were taken off the exercise menu,
+  so an exercise is HELD AND DRAGGED (`lfDragOn`), Alt and the arrows on a keyboard.
+  How long is one row: 20, 30, 45, 60 and Other.
+  Quick actions is your split with its seven days on a card, then two columns of one
+  button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
+  of icons under headings was not liked. An odd one out is a full row, never a hole.
   Describe your split (`aiPanel`, `/v1/ai/split`): Cloudflare's AI turns a
   sentence into FACTS (days, minutes, kit, what to go easy on) and `aiBuild`
   makes the split from the library, so nothing in it can be invented. The
@@ -108,12 +131,19 @@ Single-file apps that share a design system:
   were scenes and were replaced on request, as were muscle targets and a
   mid-workout swap after them. What stands there now is the training plans, then
   the month, then the widgets with the Watch (`scenes.js`, `scenes.css`). The
-  plans are four of the app's sixteen (`lfPlansSheet`), few on request, whose
+  plans are four of the app's sixteen (`lfPlansSheet`), few on request, no two
+  lighting the same muscle (chest, quads, back, glutes), whose
   Details turns the card over to its week: the app's own names, words and
-  drawings, with every
-  poster drawn in the picked look rather than its own colour, because a page of
-  many colours was turned down; the widgets and Watch are drawn off
-  `ios-wrapper/native`. The closing list (`extras`) is four features the owner
+  posters (2.28: the name in big letters over the body, what it trains lit in
+  the picked look), painted into one canvas a card because three layers and a
+  blend are too much to redo as it turns. `solva/body/` is a copy of the four
+  plans' share of `lift/body`, and its licence asks for the Credits link at the
+  foot of both pages, so that is never taken out. The page ends on the icon
+  stepping aside and Solva sliding out from behind it, lit softly in the look's
+  colour (`signoff`), on request; the widgets and Watch are drawn off
+  `ios-wrapper/native`. Solva is ON the App Store (since
+  November 2026), so nothing on the site says coming soon: Get Solva sits in the
+  bar and again at the foot, and the bar's goes while the foot's is up. The closing list (`extras`) is four features the owner
   named, each with a small drawing in place of a tick: warm-ups and drop sets,
   the cycle, the calendar as that look draws it, and friends. A change to either is made here too. The globe's 184 million is IHRSA's count for
   2019; the 230 million often quoted was its goal for 2030, not a count.
@@ -263,6 +293,45 @@ Single-file apps that share a design system:
   protein bar). The brand is what follows "by" or "brand", or the front of the
   name where this phone already has that brand. `fuSayFill` fills only what
   was said, and nothing is kept until the button at the foot is pressed.
+  TAP TO TALK IS ONE PRESS FROM ANY SCREEN, on request ("as easy and as
+  understanding as it can be"): a microphone stands between the bar and the
+  plus (`#fuBarSay`, App Store only) and opens the add page already listening.
+  THE MEAL SAID IS THE MEAL IT GOES TO (`fuSayMeal`: "for breakfast", "to my
+  snacks"); with none said it is the clock's.
+  REMOVING IS SAID THE SAME WAY: a sentence that OPENS on remove, delete, clear
+  or undo never adds. `fuSayRmItems` looks for each thing said in that day's
+  entries, the meal named or this meal first and the newest first, a calorie
+  figure being the quick add of that size and "that" the last thing logged, and
+  `fuSayRmSheet` shows them ticked: nothing is taken off unseen, and one press
+  removes with an Undo. On Enter macros the same words empty a box
+  (`fuSayClear`, `fuSayWipe`): "remove calories" the energy alone, "remove
+  protein and fat" those two, "remove all" every box, each with an Undo.
+  A FOOD NOTHING HAS IS SAID OFF ITS PACKET: its row carries a microphone beside
+  the search, which opens Enter macros with the name in and listening (`o.say`),
+  and what is added there comes back as that row at the amount said. THE
+  CALORIES OFF THE BACK AND A NAME ARE ENOUGH there now: Enter macros refuses
+  only when there is neither energy nor a macro.
+  THE AI IS THE FALLBACK AND NEVER THE READER, on request, to make the voice
+  the strongest thing here. The rules read every sentence first, on the phone.
+  Where they are left with a food they cannot place, or with nothing, the same
+  words can go to `/v1/ai/food` (`fuAiFood`, the worker's `aiSay`, Llama on
+  Cloudflare through `aiGo`, forty a day a caller under its own letter so a
+  day of logging does not spend Solva's twenty). ONLY ONCE ALLOWED (`S.ai`,
+  `fuAiAllowed`): until then the list offers one line, Have an AI read this,
+  and that press is the consent, TWO SHORT LINES on request (it went in as two
+  paragraphs). What leaves is the words on the screen and nothing else. IT
+  NEVER SAYS A FIGURE THAT WAS NOT SAID: it returns names, amounts, the meal and
+  add-or-remove; calories and macros come from the phone and the databases
+  (`fuAiItems` finds each by `fuSayFind`). Its reading replaces the rules' only
+  where it places at least as many foods, never a list changed by hand
+  (`items.touched`), and the line under the list says which happened: read by
+  the AI, the same way, no food, spent, or unreachable. A removal it reads
+  opens the remove page with the names handed over whole (`o.names`), never as
+  a sentence to split again. The switch is on You, Your data.
+  A NAME SAID WITH ITS CALORIES IS A FOOD, NOT A QUICK ADD, by the rules alone:
+  "pizza 800 calories 30 protein" was logged as 800 with the pizza thrown away.
+  It is a new food with exactly the figures said (`fuSayNewFood`), kept as one
+  of yours when logged; with no name it is the quick add it always was.
   A CALORIE FIGURE SAID IS A QUICK ADD, on request ("can 5000cals"):
   `fuSayParse` reads a number beside cal / cals / calories / kcal / kJ as
   `qk`, thousands said as words included, and `fuSayItems` makes the Quick
@@ -310,6 +379,8 @@ Single-file apps that share a design system:
   cream), on request, after six restyles were drawn and turned down for the
   design as it is. It is colour alone, and it is where Fuel and Lift differ;
   the dark face is still Lift's.
+  The streak card is one plain colour a rarity, and each hundred its own (`FU_MYTHC`): the
+  rainbow, the turning light and the foil shine over it were taken out on request.
   A cheat day is a mark on a date and changes no figure: the slice at the
   top of Today puts it on (`S.cheat`, a list of dates, in the backup, never
   sent), and it is pink on the button, the ring, the day's bar in the week and

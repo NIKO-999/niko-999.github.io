@@ -440,7 +440,7 @@ const freeze = (at) => `(() => {
 
   /* ── units ── */
   await page.click('.lf-bar [data-v="you"]');
-  await page.click('#lfUnit [data-u="lb"]');
+  await page.click('#lfUnit');
   await page.click('.lf-bar [data-v="home"]');
   ok('pounds is a display, the record stays in kilos', (await page.$$eval('.lf-stat span', (x) => x.map((e) => e.textContent)))[2] === 'lb' && (await store(page)).wo.find((w) => !/^old/.test(w.id)).x[0].sets[0].w === 60);
 
@@ -565,15 +565,15 @@ const freeze = (at) => `(() => {
     await page.click('#lfGo'); await settle(page);
     ok('no exercise is linked to start with, and the old link buttons are gone', await page.locator('.lf-ex.is-ssc').count() === 0 && await page.locator('.lf-ssb').count() === 0);
     await page.locator('.lf-session .lf-ex .lf-more').first().click(); await settle(page);
-    ok('the exercise menu holds swap, superset, move up and down, and remove, with move up shut on the first', JSON.stringify(await page.$$eval('#lfExMenu .lf-xm-i', (x) => x.map((b) => b.textContent + (b.disabled ? '!' : '')))) === '["Exercise info","Swap exercise","Superset with…","Move up!","Move down","Remove exercise"]');
-    await page.locator('#lfExMenu .lf-xm-i', { hasText: 'Superset with' }).click(); await settle(page);
+    ok('the exercise menu is six icons, and none of them moves it', (await page.$$eval('#lfExMenu .lf-xm-c b', (x) => x.map((b) => b.textContent))).join() === 'Info,Swap,Different machine,Single side,Superset,Remove');
+    await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Superset' }).click(); await settle(page);
     ok('Superset with… lists the other exercises to pair it with, and Make superset waits for you', await page.locator('.lf-sspk-i').count() >= 3 && await page.locator('#lfSsMake').count() === 1);
     await page.locator('.lf-sspk-i').nth(1).click(); await page.locator('#lfSsMake').click(); await settle(page);
     const names = await page.$$eval('.lf-ex.is-ssc .lf-ssr:first-child .lf-ssr-t', (x) => x.map((e) => e.textContent));
     ok('making it joins THAT exercise to the first in one card, the pair\'s names on its first round', await page.locator('.lf-ex.is-ssc').count() === 1 && names.length === 2 && names[0] !== names[1], names);
     await page.locator('.lf-ex.is-ssc .lf-more').click(); await settle(page);
-    ok('a superset\'s menu takes it out, swaps either, moves the pair and removes it', JSON.stringify(await page.$$eval('#lfExMenu .lf-xm-i', (x) => x.map((b) => b.textContent.replace(/ [A-Z].*$/, '')))).indexOf('Take out of the superset') > 0 && await page.locator('#lfExMenu .lf-xm-i', { hasText: 'Remove superset' }).count() === 1);
-    await page.locator('#lfExMenu .lf-xm-i', { hasText: 'Take out' }).click(); await settle(page);
+    ok('a superset\'s menu ends it, swaps either and removes it', /^End superset,Swap .+,Swap .+,Remove$/.test((await page.$$eval('#lfExMenu .lf-xm-c b', (x) => x.map((b) => b.textContent))).join()));
+    await page.locator('#lfExMenu .lf-xm-c', { hasText: 'End superset' }).click(); await settle(page);
     ok('taking it out leaves two plain exercises, neither linked to nothing', await page.locator('.lf-ex.is-ssc').count() === 0 && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.every((e) => !e.ss)));
     await c.close();
   }
@@ -628,7 +628,7 @@ const freeze = (at) => `(() => {
     /* THE PAGE NEVER TAKES THE AUDIO SESSION: a sound here stopped the
        music you train to. No Test sound, no media element, no 'playback'. */
     ok('there is no sound to test', !(await page.locator('#lfRaTest').count()));
-    ok('the rest alert is On or Off, never a sound', (await page.locator('#lfRa button').allTextContents()).join('|') === 'On|Off');
+    ok('the rest alert is On or Off, never a sound', /^(On|Off)$/.test(await page.textContent('#lfRa em')) && await page.getAttribute('#lfRa', 'role') === 'switch');
     ok('nothing in the page claims the audio session or plays a media element, except the silent one behind the lock-screen rest; the rest tones are Web Audio, made inside a tap, with the music ducked natively', !/type = 'playback'|new Audio\(|\.play\(\)/.test((await page.content()).replace(/var lfLockAu[\s\S]*?function lfRestPushClear/, '').replace(/v\.currentTime = 0; v\.play\(\);/, '')));
     await c.close();
   }
@@ -1081,9 +1081,9 @@ const freeze = (at) => `(() => {
     ok('pressing a row opens its screen', await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count() === 322);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfSet'); await settle(page);
-    await page.click('#lfUnit [data-u="lb"]'); await settle(page);
-    ok('a press on that screen shows its new state at once', await page.getAttribute('#lfUnit [data-u="lb"]', 'aria-pressed') === 'true' && await page.getAttribute('#lfUnit [data-u="kg"]', 'aria-pressed') === 'false');
-    await page.click('#lfUnit [data-u="kg"]'); await settle(page);
+    await page.click('#lfUnit'); await settle(page);
+    ok('a press on that screen shows its new state at once', await page.textContent('#lfUnit em') === 'lb' && (await store(page)).unit === 'lb');
+    await page.click('#lfUnit'); await settle(page);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="home"]'); await settle(page);
     await page.click('#lfTgEdit'); await settle(page);
@@ -1496,8 +1496,8 @@ const freeze = (at) => `(() => {
     ok('it is off until asked for, and stops with the workout; nothing announces that the rest is up', /rl: false/.test(fsx) && /d\.rl = o\.rl === true/.test(fsx) && !/title: 'Rest is up'/.test(fsx) && !/lfRestPush\(\)/.test(fsx) && (fsx.match(/act = null; lfLockStop\(\)/g) || []).length === 3);
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo: [] }, '2026-11-02T07:00:00');
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    ok('Settings has a Rest on lock screen switch, off to begin with', await page.locator('#lfRl button[data-a="0"][aria-pressed="true"]').count() === 1);
-    await page.click('#lfRl button[data-a="1"]'); await settle(page);
+    ok('Settings has a Rest on lock screen switch, off to begin with', await page.getAttribute('#lfRl', 'aria-checked') === 'false');
+    await page.click('#lfRl'); await settle(page);
     ok('and turning it on is kept', (await store(page)).rl === true);
     await c.close();
   }
@@ -1566,9 +1566,7 @@ const freeze = (at) => `(() => {
     await c.addInitScript(`window.__lfNoIntro = 1; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: true, group: false, version: '9.9' }), setSnapshot: () => Promise.resolve({}), healthAuth: () => Promise.resolve({ ok: true }), healthReadAuth: () => Promise.resolve({ ok: true }), healthDay: () => Promise.resolve({ ok: true, steps: 15111, stepsAvg: 9800, energy: 568, energyAvg: 420, exercise: 0, exerciseAvg: 22, distance: 11.1, distanceAvg: 7.4, rhr: 56, rhrAvg: 58, hrv: 61, hrvAvg: 54, sleep: { total: 421, deep: 68, rem: 92, core: 240, awake: 31 } }), keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } }; if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 4, tour: true, setup: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [] }));`);
     const page = await c.newPage(); const pe = []; page.on('pageerror', (e) => pe.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(500);
-    await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfSet'); await settle(page);
-    ok('Apple Health has a Health insights button beside Save workouts', await page.locator('#lfHkIns').count() === 1);
-    await page.click('#lfHkIns'); await settle(page);
+    await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfHealthRow'); await settle(page);
     ok('not connected, it asks which watch you wear first', await page.locator('.lf-wcp .lf-wcb').count() === 3 && await page.locator('#lfHiAllow').count() === 0);
     await page.click('.lf-wcb[data-w="apple"]'); await settle(page);
     ok('the first time it asks once, in a sentence, before reading anything', await page.locator('#lfHiAllow').count() === 1 && !(await store(page)).hkr);
@@ -1616,7 +1614,7 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="lib"]'); await settle(page);
     const ord = await page.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return [y('#lfTgCard'), y('#lfNewSplit'), y('#lfProgMg'), y('#lfSplit')]; });
     ok('Exercises runs: the targets card, Create split, Manage and share splits, then your split', ord[0] < ord[1] && ord[1] <= ord[2] && ord[2] < ord[3], JSON.stringify(ord));
-    ok('Create split is a Quick-actions tile with its icon', await page.evaluate(() => { const b = document.querySelector('#lfNewSplit'); return /Create split/.test(b.textContent) && !!b.querySelector('svg'); }));
+    ok('Create split is a Quick-actions tile with its icon', await page.evaluate(() => { const b = document.querySelector('#lfNewSplit'); return b.getAttribute('aria-label') === 'Create split' && !!b.querySelector('svg'); }));
     ok('the slim row says the weekly total, and its label names the muscles and Edit targets', /sets a week/.test(await page.textContent('#lfTgCard')) && /muscles/.test(await page.getAttribute('#lfTgCard', 'aria-label')) && /Edit targets/.test(await page.getAttribute('#lfTgCard', 'aria-label')));
     await page.click('#lfTgCard'); await settle(page);
     const rowsN = await page.locator('#lfZn .lf-zr').count();
@@ -2234,7 +2232,7 @@ const freeze = (at) => `(() => {
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo });
     await page.click('#lfGo'); await settle(page);
     const first = () => page.locator('.lf-session .lf-ex').first();
-    const swapOpen = async () => { await first().locator('.lf-more').click(); await page.locator('#lfExMenu .lf-xm-i', { hasText: 'Swap exercise' }).click(); };
+    const swapOpen = async () => { await first().locator('.lf-more').click(); await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Swap' }).click(); };
     const orig = await first().getAttribute('data-ex');
     ok('the day starts on its own first exercise', orig === 'pendulum', orig);
     await swapOpen(); await page.waitForTimeout(500);
@@ -2416,8 +2414,7 @@ const freeze = (at) => `(() => {
   {
     const { c, page } = await ctx({ unit: 'kg', goal: 4, wo: [] });
     await page.click('.lf-bar [data-v="you"]'); await page.waitForTimeout(300);
-    await page.click('#lfTourBtn'); await page.waitForTimeout(400);
-    ok('You has the guide, and it opens from there with no workout going', await page.locator('.lf-tr-stage').count() === 1);
+    ok('Settings has no how-to in it: not the workout guide, not how to put a program in', await page.locator('#lfTourBtn, #lfSetupBtn').count() === 0);
     await c.close();
   }
 
@@ -2812,12 +2809,13 @@ const freeze = (at) => `(() => {
     await g.page.click('#lfGo'); await settle(g.page);
     const names = () => g.page.$$eval('.lf-ex .lf-ex-n', (n) => n.map((x) => x.textContent.trim()));
     const before = await names();
-    ok('every exercise has a menu to move it by, and the grip is gone', before.length > 1 && await g.page.locator('.lf-ex .lf-more').count() === before.length && await g.page.locator('.lf-grip').count() === 0);
-    await g.page.locator('.lf-ex .lf-more').first().click(); await g.page.locator('#lfExMenu .lf-xm-i', { hasText: 'Move down' }).click(); await settle(g.page);
+    ok('every exercise has a menu, and there is no grip', before.length > 1 && await g.page.locator('.lf-ex .lf-more').count() === before.length && await g.page.locator('.lf-grip').count() === 0);
+    /* moving one is a hold and a drag now, with Alt and the arrows on a keyboard: tests/icons.js has the finger */
+    await g.page.locator('.lf-ex .lf-ex-n').first().press('Alt+ArrowDown'); await settle(g.page);
     const after = await names();
-    ok('Move down moves an exercise down one place', after[1] === before[0] && after[0] === before[1], { before, after });
-    await g.page.locator('.lf-ex .lf-more').nth(1).click(); await g.page.locator('#lfExMenu .lf-xm-i', { hasText: 'Move up' }).click(); await settle(g.page);
-    ok('and Move up puts it back', (await names()).join() === before.join());
+    ok('Alt and down moves an exercise down one place', after[1] === before[0] && after[0] === before[1], { before, after });
+    await g.page.locator('.lf-ex .lf-ex-n').nth(1).press('Alt+ArrowUp'); await settle(g.page);
+    ok('and Alt and up puts it back', (await names()).join() === before.join());
     await g.c.close();
   }
 
