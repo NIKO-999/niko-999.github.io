@@ -3712,22 +3712,27 @@ var LEAF = 'M5 35C2 16 14 4 36 4 38 26 24 39 5 35Z', leafP = null;
 var leaf = function (c, x, y, len, ang, col) { leafP = leafP || new Path2D(LEAF); c.save(); c.translate(x, y); c.rotate(ang + Math.PI / 4); c.scale(len / 44, len / 44); c.translate(-20.5, -19.5); c.fillStyle = col; c.fill(leafP); c.restore(); };
 var bloom = function (c, x, y, sz, n, k, m) { var d = m === 'd'; c.save(); c.translate(x - sz / 2, y - sz / 2); c.scale(sz / 52, sz / 52); trace(c, petals(n, k, '#f7c79a'), function (h) { return d ? night(h) : h; }); c.restore(); };
 var kept = {};
-var page = function (c, P, tall) {
-  var id = P.leaf + (tall ? 1 : 0), W = 1080, H = 1920;
-  if (!kept[id]) {
-    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'), D = P.leaf === 'd', col = function (h) { return D ? night(h) : h; }, top = tall ? 1330 : 1722, n = tall ? 9 : 6, G = ['#c9d6a0', '#b3c983', '#9bb966', '#86aa4f', '#739b40', '#628b37', '#517a30', '#42692b', '#345726'], g = x.createLinearGradient(0, 0, 0, tall ? 1300 : 420);
+/* THE SCENE COMES IN WITH THE STORY, on request: the hills settle up, the sun or the moon rises, and the two palms pop in, one after the other. ms is how far into the story it is; with none given everything is at rest, which is also the last frame. The sky, the hills and each palm are drawn once and kept, so a frame is four pictures laid down. */
+var page = function (c, P, tall, ms) {
+  var id = P.leaf + (tall ? 1 : 0), W = 1080, H = 1920, D = P.leaf === 'd', col = function (h) { return D ? night(h) : h; }, K = kept[id];
+  var FR = [[-34, 44, 20, 340, '#3f6a2c', -1], [1116, 36, 160, 350, '#4c7430', 1]];
+  if (!K) {
+    var mk = function (w, h) { var v = document.createElement('canvas'); v.width = w; v.height = h; return v; }, sky = mk(W, H), hills = mk(W, H), x = sky.getContext('2d'), top = tall ? 1330 : 1722, n = tall ? 9 : 6, G = ['#c9d6a0', '#b3c983', '#9bb966', '#86aa4f', '#739b40', '#628b37', '#517a30', '#42692b', '#345726'], g = x.createLinearGradient(0, 0, 0, tall ? 1300 : 420);
     g.addColorStop(0, D ? '#000000' : '#f3e3c3'); g.addColorStop(1, P.page); x.fillStyle = P.page; x.fillRect(0, 0, W, H); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.fillStyle = D ? '#f4efda' : '#e9a56c'; x.beginPath(); if (tall) x.arc(720, 1352, 128, 0, 6.2832); else x.arc(790, 128, 58, 0, 6.2832); x.fill();
-    sd = 11; for (var i = -1; i < n; i++) {
+    x = hills.getContext('2d'); sd = 11; for (var i = -1; i < n; i++) {
       var t = Math.max(0, i) / (n - 1), y0 = top + (H - top) * Math.pow(t, 1.2) * .86 - (i < 0 ? (tall ? 34 : 14) : 0), a = (tall ? 24 : 9) + t * (tall ? 34 : 12), ph = i * .95 + 1.4, at = function (u) { return y0 + Math.sin(u / W * 3.6 + ph) * a + Math.sin(u / W * 8 + ph * 1.7) * a * .22; };
       x.beginPath(); for (var u = -20; u <= W + 20; u += 20) x.lineTo(u, at(u)); x.lineWidth = 2 + t * 3; x.strokeStyle = D ? 'rgba(127,174,106,' + (.5 - .25 * t) + ')' : 'rgba(244,243,207,' + (.6 - .25 * t) + ')';
-      var rim = new Path2D(); for (u = -20; u <= W + 20; u += 20) rim.lineTo(u, at(u)); x.lineTo(W + 20, H + 20); x.lineTo(-20, H + 20); x.closePath(); x.fillStyle = col(i < 0 ? '#d6ddb9' : G[tall ? i : i + 2]); x.fill(); x.stroke(rim);
+      var rim = new Path2D(); for (u = -20; u <= W + 20; u += 20) rim.lineTo(u, at(u)); x.lineTo(W + 20, H + 120); x.lineTo(-20, H + 120); x.closePath(); x.fillStyle = col(i < 0 ? '#d6ddb9' : G[tall ? i : i + 2]); x.fill(); x.stroke(rim);
       if (i > 1) { x.strokeStyle = col(G[Math.max(0, (tall ? i : i + 2) - 2)]); x.lineCap = 'round'; x.lineWidth = 2.5 + t * 2; for (u = 8; u < W; u += 15 + t * 12) { var l = 12 + t * 26 * (.6 + R() * .7), b = (R() - .5) * 13; x.beginPath(); x.moveTo(u, at(u) + l + 8); x.quadraticCurveTo(u + b / 2, at(u) + 8 + l / 2, u + b, at(u) + 8); x.stroke(); } }
     }
-    [[-34, 44, 20, 340, '#3f6a2c'], [1116, 36, 160, 350, '#4c7430']].forEach(function (q) { x.save(); x.translate(q[0], q[1]); x.rotate(q[2] * Math.PI / 180); trace(x, frond(q[3], 30, 30, q[4], '#000', 2), col); x.restore(); });
-    kept[id] = cv;
+    K = kept[id] = { sky: sky, hills: hills, fr: FR.map(function (q) { var v = mk(q[3] + 40, q[3]), y = v.getContext('2d'); y.translate(20, q[3] / 2); trace(y, frond(q[3], 30, 30, q[4], '#000', 2), col); return v; }) };
   }
-  c.drawImage(kept[id], 0, 0);
+  var live = ms !== undefined, cl = function (v) { return Math.max(0, Math.min(1, v)); }, out = function (t0, d) { return live ? 1 - Math.pow(1 - cl((ms - t0) / d), 3) : 1; }, pop = function (t0, d) { if (!live) return 1; var v = cl((ms - t0) / d) - 1; return 1 + 2.7 * v * v * v + 1.7 * v * v; };
+  c.globalAlpha = 1; c.drawImage(K.sky, 0, 0);
+  var up = out(150, 2200), sx = tall ? 720 : 790, sy = tall ? 1352 : 128, sr = tall ? 128 : 58;
+  c.globalAlpha = tall ? 1 : cl(up * 1.6); c.fillStyle = D ? '#f4efda' : '#e9a56c'; c.beginPath(); c.arc(sx, sy + (1 - up) * (tall ? 190 : 240), sr, 0, 6.2832); c.fill(); c.globalAlpha = 1;
+  c.drawImage(K.hills, 0, (1 - out(0, 1400)) * 80);
+  FR.forEach(function (q, i) { var p = pop(350 + i * 320, 900); if (p <= .01) return; c.save(); c.translate(q[0], q[1]); c.rotate(q[2] * Math.PI / 180 + (1 - p) * q[5] * .55); c.scale(p, p); c.drawImage(K.fr[i], -20, -q[3] / 2); c.restore(); });
 };
 /* a ring is a wreath: as many leaves lit as it has got to, the next one coming up as it goes */
 var wreath = function (c, P, cx, cy, r, p, al) {
@@ -8552,7 +8557,7 @@ function lfShPen(cv, P) {
   /* tight tracking on the big type, only where the canvas can do it */
   var trk = 'letterSpacing' in c, FF = 'px ' + (P.leaf ? 'Lexend, ' : '') + 'Inter, -apple-system, system-ui, sans-serif';
   var F = function (px, wt) { c.font = wt + ' ' + px + FF; if (trk) c.letterSpacing = (px > 70 ? -px * .035 : -px * .01) + 'px'; };
-  o.clear = function (tall) { c.globalAlpha = 1; c.shadowBlur = 0; c.textBaseline = 'alphabetic'; if (P.leaf) { lfBali.page(c, P, tall); return; } c.fillStyle = P.page; c.fillRect(0, 0, W, H); };
+  o.clear = function (tall, t) { c.globalAlpha = 1; c.shadowBlur = 0; c.textBaseline = 'alphabetic'; if (P.leaf) { lfBali.page(c, P, tall, t); return; } c.fillStyle = P.page; c.fillRect(0, 0, W, H); };
   o.wide = function (s, px, wt) { F(px, wt); return c.measureText(s).width; };
   /* text at x, y; q: a (align), max (fit to a width), al (opacity) */
   o.T = function (s, x, y, px, wt, col, q) {
@@ -8602,7 +8607,7 @@ function lfFinDraw(sp, prog, cv, mode) {
     if (ft.length) G(at(7000), function () { line(ft.slice(0, 2), yy + fl * .7); });
   };
   var star = function (x, yy, r) { c.globalAlpha = o.al; c.fillStyle = rc; c.beginPath(); for (var i = 0; i < 10; i++) { var a = -1.5708 + i * .62832, q = i % 2 ? r * .42 : r; c.lineTo(x + Math.cos(a) * q, yy + Math.sin(a) * q); } c.closePath(); c.fill(); };
-  o.clear(); G(at(0), function () { o.head(sp.day); });
+  o.clear(false, prog >= 1 ? undefined : ms); G(at(0), function () { o.head(sp.day); });
   G(at(250), function () { T(sp.title, 540, 470, n > 9 ? 44 : 54, 400, P.ink, C); });
   if (!n && !(sp.rings || []).length) {
     y = 520;
@@ -8657,7 +8662,7 @@ function lfWeekDraw(sp, prog, cv, mode) {
   var cl = function (v) { return Math.max(0, Math.min(1, v)); }, at = function (t0, d) { return end ? 1 : 1 - Math.pow(1 - cl((ms - t0) / d), 4); }, go = function (t0, d) { var v = end ? 1 : cl((ms - t0) / d); return v * v * (3 - 2 * v); }, to = function (a, b, t) { return a + (b - a) * t; };
   var rgba = function (h, a) { var q = lfRgb(h); return 'rgba(' + q[0] + ',' + q[1] + ',' + q[2] + ',' + a + ')'; };
   var up = go(2700, 1000);
-  o.clear();
+  o.clear(false, end ? undefined : ms);
   /* the light behind the figures goes up with them */
   c.save(); c.translate(540, to(980, 560, up)); c.scale(1, to(600, 460, up) / 860); var g = c.createRadialGradient(0, 0, 0, 0, 0, 860), la = (dark ? .55 : .32) * go(0, 2600); for (var i = 0; i <= 8; i++) g.addColorStop(i / 8, rgba(P.sun || P.tone, la * Math.pow(1 - i / 8, 2.2))); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 860, 0, 6.2832); c.fill(); c.restore();
   G(at(0, 900), function () { o.head(sp.range); });
@@ -9206,7 +9211,7 @@ function lfWrapDraw(w, ms, cv, calm, mode) {
   var sl = plan[i], lt = calm ? sl.dur : ms - sl.s, last = i === plan.length - 1, k = sl.k;
   var cl = function (v) { return Math.max(0, Math.min(1, v)); }, ez = function (v) { return 1 - Math.pow(1 - cl(v), 4); }, at = function (t0, du) { return calm ? 1 : ez((lt - t0) / (du || 800)); };
   var vale = !!P.leaf && (k === 'open' || last);
-  o.clear(vale); o.head(w.name + (w.year !== today().getFullYear() ? ' ' + w.year : ''));
+  o.clear(vale, calm || i ? undefined : lt); o.head(w.name + (w.year !== today().getFullYear() ? ' ' + w.year : ''));
   /* progress along the foot: one segment a scene */
   var seg = (912 - (plan.length - 1) * 10) / plan.length;
   plan.forEach(function (q, j) { var x = L + j * (seg + 10), fr = j < i ? 1 : j === i ? (calm ? 1 : lt / sl.dur) : 0; o.fill(x, 1650, seg, 6, 3, vale ? 'rgba(255,255,255,.35)' : P.line); if (fr > 0) o.fill(x, 1650, Math.max(6, seg * fr), 6, 3, vale ? '#ffffff' : P.tone); });
