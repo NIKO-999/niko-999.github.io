@@ -94,6 +94,11 @@ Single-file apps that share a design system:
   app's own on request. The stories (a finished workout, the week,
   the month) follow it through `lfShPal` and `lfShPen`; stickers, widgets and
   the Watch do not.
+  The Friends tab is the ring in a card of its own (kept as it was, on request)
+  and under it a card a person: name, what they wear, days over goal, and this
+  week as seven bars in their colour. The thirty days and the weeks you have both
+  kept are on their page. `frWk7` finds where a friend's thirty days end from
+  their last workout, because they end on the day their phone sent them.
   How a workout felt (`LF_FT`): Standard is one button for neither strong nor weak,
   neither easy nor hard, on request; the coach plans from it as from nothing said.
   THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
@@ -389,7 +394,7 @@ Single-file apps that share a design system:
   A streak mark is a message, not a card, on request (`fuDbd`), chosen off three that
   could be played: it springs out of the streak beside Today, seven days tick one by one,
   today lands last and the count goes up with it, then it goes back in. It dims nothing and
-  a tap sends it away. Each tick is a tap you feel (`tap` on the FuelWidgets plugin). The card
+  a tap sends it away. Pressing the streak plays it on any day, on request (`fuStreakSay`). Each tick is a tap you feel (`tap` on the FuelWidgets plugin). The card
   stays only on a friend's page, one plain colour a rarity (`FU_MYTHC`): the rainbow and the
   foil shine were taken out on request.
   A cheat day is a mark on a date and changes no figure: the slice at the
