@@ -4207,6 +4207,29 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         JSON.stringify(R.on) === JSON.stringify(['Egg @ 50 g | Wholemeal toast @ 38 g', 'Avocado @ 75 g | Wholemeal toast @ 38 g', 'NONE @ -', 'Fish and chips @ 1 serving']), R.on);
       ok('one dish said with its calories is one new food under its whole name; with "a" before the second it is two things', JSON.stringify(R.dish.slice(0, 2)) === JSON.stringify(['NEW Mac and cheese @ 1 serving', 'NEW Chicken and rice @ 1 serving']) && /^Banana @ .* \| NEW Zzqq pie @ 1 serving$/.test(R.dish[2]), R.dish);
       ok('what people call it finds it: avo, a long black, boiled eggs, porridge', /^Avocado @ /.test(R.aka[0]) && R.aka[1] === 'Black coffee @ 250 g' && R.aka[2] === 'Egg @ 100 g' && /^Rolled oats, dry @ /.test(R.aka[3]), R.aka);
+      const R2 = await page.evaluate(() => { const pr = (t) => fuSayParse(t).map((x) => x.qk ? 'Q' + x.qk : x.nf ? 'NF ' + x.nf.n + ' ' + x.nf.e : x.w + ':' + (x.g != null ? x.g + 'g' : x.n != null ? x.n + (x.u || '') : '-')).join('|'),
+        nm = (t) => fuSayItems(t).map((it) => (it.nf ? 'NEW ' : '') + (it.fd ? it.fd.n : 'NONE') + ' @ ' + (it.fd ? fuAmt({ fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q }) : '-')).join(' | '),
+        fig = (t) => fuSayItems(t).map((x) => { const m = x.fd ? fuEntMac({ fd: x.fd, sn: x.ent.sn, sm: x.ent.sm, q: x.ent.q }) : null; return (x.nf ? 'NEW ' : x.quick ? 'QUICK ' : '') + (x.fd ? x.fd.n + '@' + [m.k, m.p, m.c, m.f].map(Math.round).join('/') + (x.fd.per.g ? ' ' + fuAmt({ fd: x.fd, sn: x.ent.sn, sm: x.ent.sm, q: x.ent.q }) : '') : 'NONE'); }).join(' | '),
+        food = (t) => { const r = fuSayFood(t); return [r.br, r.n, r.e === null ? '-' : r.e + r.eu, r.p, r.c, r.f, r.w].join('|'); };
+        return { fill: ['Can I get 200 grams of chicken logged for lunch', 'Um I think it was about 150 grams of rice maybe', 'Only a banana today', 'One more egg', 'Never mind'].map(pr),
+          num: ['A cup and a half of rice', 'A litre and a half of water', 'One and three quarter cups of milk', '1 1/2 cups of rice', '1/3 cup of oats', '3/4 cup of rice', 'A pound of mince', 'Two fifty grams of rice', 'One fifty grams of chicken', 'twenty five grams of butter', 'a hundred and fifty grams of chicken', '2 x eggs', 'eggs times two'].map(pr),
+          meal: ['For lunch chicken for dinner steak', 'Add rice to today\u2019s lunch', 'Morning tea a muffin', 'For afternoon tea two biscuits', 'Dessert was ice cream', 'Brunch eggs on toast', 'a splash of milk in my tea', 'chicken for tea'].map((t) => fuSayMeal(t) + ':' + fuSayParse(t).map((x) => x.w).join('+')),
+          cal: ['a muffin 400 calories, 6 grams of protein, 50 carbs, 18 fat', 'pizza 800 calories and 30 grams of protein', '500 calories 30 protein 40 carbs', '300 calories and 20 grams of protein', '200 calories worth of rice', 'Lunch was about 600 calories', 'I had a 300 calorie snack', 'zzqq loaf 330 calories, 200 grams'].map(fig), whey: fig('banana and 30 grams of protein'),
+          cnt: ['eleven almonds', 'a dozen almonds', '10 prawns', '5 blueberries', 'blueberry', '6 eggs', '2 cups of rice'].map(nm),
+          rm: ['Take the banana off', 'take that off.', 'take the banana out of lunch', 'take off the banana', 'take away the banana'].map((t) => { const r = fuSayRm(t); return r ? r.said.map((x) => x.w).join('+') + '/' + r.meal : 'null'; }), clr: ['take the fat off', 'take off the fat'].map((t) => (fuSayClear(t) || ['null']).join('')),
+          food: ['Energy 850 kilojoules protein 6.5 grams fat 3.2 grams carbohydrates 34 grams serving size 40 grams', 'Sugar 12 grams protein 5 carbs 20 fat 3 calories 120 zzqq muesli', 'Saturated fat 2 fat 5 protein 10 carbs 20 150 calories', 'Sodium 200 milligrams protein 10 carbs 20 fat 5 150 calories zzqq crackers', 'One serve is 30 grams 120 calories 24 protein 2 carbs 1 fat zzqq whey', 'Less than one gram of fat 10 protein 5 carbs 70 calories zzqq tuna', 'The brand is Zzqq the name is cottage cheese 90 calories', 'salt and vinegar chips 150 calories'].map(food) }; });
+      ok('words said round the food are no part of it: "can I get", "I think", "maybe", "only", "one more"; and "never mind" is no food at all', JSON.stringify(R2.fill) === JSON.stringify(['chicken:200g', 'rice:150g', 'banana:-', 'egg:1', '']), R2.fill);
+      ok('a cup and a half, a litre and a half, one and three quarters, a fraction written as one, a pound with no number, "two fifty grams", and "2 x" are the amounts they say',
+        JSON.stringify(R2.num) === JSON.stringify(['rice:1.5cup', 'water:1500g', 'milk:1.75cup', 'rice:1.5cup', 'oats:0.33cup', 'rice:0.75cup', 'mince:453.6g', 'rice:250g', 'chicken:150g', 'butter:25g', 'chicken:150g', 'eggs:2', 'eggs:2']), R2.num);
+      ok('a meal named ends the food before it and is the meal: two meals said are two foods, today\u2019s lunch is lunch, morning tea, afternoon tea and dessert are snacks, brunch is breakfast; milk in tea is not dinner, and "for tea" is',
+        JSON.stringify(R2.meal) === JSON.stringify(['l:chicken+steak', 'l:rice', 's:muffin', 's:biscuits', 's:ice cream', 'b:eggs+toast', ':milk tea', 'd:chicken']), R2.meal);
+      ok('macros said after the calories are that food\u2019s, across a comma or an "and", never a food called protein; with no name they go with the quick add; "worth of rice" is rice; a meal or "snack" with a figure names no food; and a weight said after is what the calories were for',
+        JSON.stringify(R2.cal) === JSON.stringify(['NEW Muffin@400/6/50/18', 'NEW Pizza@800/30/0/0', 'QUICK Quick add@500/30/40/0', 'QUICK Quick add@300/20/0/0', 'NEW Rice@200/0/0/0', 'QUICK Quick add@600/0/0/0', 'QUICK Quick add@300/0/0/0', 'NEW Zzqq loaf@330/0/0/0 200 g']) && /^Banana@.* \| Whey protein powder@\d+\/23\//.test(R2.whey), { cal: R2.cal, whey: R2.whey });
+      ok('eleven almonds are not eleven handfuls and ten prawns not a kilo: a count of a food that is measured or only weighed is one of its serving; blueberries are found by "blueberries" and by "blueberry"; six eggs are still six, and two cups two',
+        JSON.stringify(R2.cnt) === JSON.stringify(['Almonds @ 30 g', 'Almonds @ 30 g', 'Prawns, cooked @ 100 g', 'Blueberries @ 150 g', 'Blueberries @ 150 g', 'Egg @ 300 g', 'White rice, cooked @ 370 g']), R2.cnt);
+      ok('"take the banana off" is a removal like "take off the banana", with the meal it was taken out of; and on Enter macros "take the fat off" is the fat', JSON.stringify(R2.rm) === JSON.stringify(['banana/', '/', 'banana/l', 'banana/', 'banana/']) && JSON.stringify(R2.clr) === JSON.stringify(['f', 'f']), { rm: R2.rm, clr: R2.clr });
+      ok('a panel read out line by line fills the right boxes: "energy" is no name, sugars, saturated fat and sodium take their own figures and are dropped, "one serve is 30 grams" is the weight, "less than one gram" is one, a brand ends at "the name is", and salt in a name with no figure stays in it',
+        JSON.stringify(R2.food) === JSON.stringify(['||850kJ|6.5|34|3.2|40', '|Zzqq muesli|120kcal|5|20|3|0', '||150kcal|10|20|5|0', '|Zzqq crackers|150kcal|10|20|5|0', '|Zzqq whey|120kcal|24|2|1|30', '|Zzqq tuna|70kcal|10|5|1|0', 'Zzqq|Cottage cheese|90kcal||||0', '|Salt and vinegar chips|150kcal||||0']), R2.food);
     }
     {
       const before = await page.evaluate(() => ({ n: (S.log[tk()] ? S.log[tk()].e.length : 0), rec: S.recent.length, mine: S.mine.length, k: fuSum((S.log[tk()] || { e: [] }).e).k, p: fuSum((S.log[tk()] || { e: [] }).e).p }));
@@ -4438,6 +4461,33 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         await page.click('#fuBarSay'); await page.waitForTimeout(800);
         const one = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), mic: document.getElementById('fuMic') ? document.getElementById('fuMic').getAttribute('aria-pressed') : null, hears: window.__hears.length }));
         ok('one press and it is listening: the add page is up with its microphone on', one.sheet === 'fuAdd' && one.mic === 'true' && one.hears >= 1, one);
+        /* PRESSED TWICE: the second tap of a double tap came 120 ms after the first, while the page was up and not yet listening, and landed on a food in the list */
+        {
+          await page.evaluate(() => { fuCloseAll(); }); await settle(page);
+          const h0 = await page.evaluate(() => window.__hears.length);
+          const at0 = await page.evaluate(() => { const b = document.getElementById('fuBarSay'); b.click(); const body = document.getElementById('fuAddBody'), res = document.getElementById('fuRes'); const o = { hear: !!body && body.classList.contains('is-hear'), res: res ? getComputedStyle(res).pointerEvents : 'none?', tiles: body && body.querySelector('.fu-tiles') ? getComputedStyle(body.querySelector('.fu-tiles')).pointerEvents : '' }; b.click(); return o; });
+          await page.waitForTimeout(800);
+          const two = await page.evaluate((h) => ({ sheets: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), hears: window.__hears.length - h, ls: window.__ls.length, mic: document.getElementById('fuMic') ? document.getElementById('fuMic').getAttribute('aria-pressed') : null }), h0);
+          ok('opened to listen, the list and the tiles under it are out of reach from the first frame, and a second press of the microphone is not a second page: one page, listening once', at0.hear && at0.res === 'none' && at0.tiles === 'none' && two.sheets === 'fuAdd' && two.hears === 1 && two.ls === 1 && two.mic === 'true', { at0, two });
+          await page.evaluate(() => fuCloseAll()); await settle(page);
+          const nA = await page.evaluate(() => fuDayOf(tk()).e.length);
+          await page.evaluate(() => { fuSaySheet('l', tk(), 'a banana and two eggs', {}); }); await settle(page);
+          await page.evaluate(() => { const g = document.getElementById('fuSayGo'); if (g) { g.click(); g.click(); } }); await settle(page);
+          const nB = await page.evaluate(() => fuDayOf(tk()).e.length);
+          if (await page.locator('#fuToast button').count()) { await page.click('#fuToast button'); await settle(page); }
+          const nC = await page.evaluate(() => fuDayOf(tk()).e.length);
+          ok('Log pressed twice logs once, and its Undo takes back all of it', nB === nA + 2 && nC === nA, { nA, nB, nC });
+          await page.evaluate((n) => { const d = fuDayW(tk()); d.e.length = Math.min(d.e.length, n); fuSave(); fuCloseAll(); fuRender(); }, nA); await settle(page);
+          await page.evaluate(() => { const d = fuDayW(tk()); d.e.push({ id: 'dbl', m: 'b', t: Date.now(), fd: fuSayFind('banana')[0], sn: '100 g', sm: 1, q: 1 }); fuSave(); fuSayRmSheet('b', tk(), 'remove the banana', {}); }); await settle(page);
+          const hadDbl = await page.evaluate(() => [...document.querySelectorAll('#fuRmList .fu-saytick')].length);
+          await page.evaluate(() => { const g = document.getElementById('fuRmGo'); if (g) { g.click(); g.click(); } }); await settle(page);
+          const rB = await page.evaluate(() => fuDayOf(tk()).e.filter((x) => x.id === 'dbl').length);
+          if (await page.locator('#fuToast button').count()) { await page.click('#fuToast button'); await settle(page); }
+          const rC = await page.evaluate(() => fuDayOf(tk()).e.filter((x) => x.id === 'dbl').length);
+          ok('Remove pressed twice removes once, and its Undo still puts the food back', hadDbl === 1 && rB === 0 && rC === 1, { hadDbl, rB, rC });
+          await page.evaluate(() => { const d = fuDayW(tk()); d.e = d.e.filter((x) => x.id !== 'dbl'); fuSave(); fuCloseAll(); fuRender(); }); await settle(page);
+          await page.click('#fuBarSay'); await page.waitForTimeout(800);
+        }
         const meals = await page.evaluate(() => ['two eggs for breakfast', 'add a banana to my snacks', 'chicken 200 grams', 'Lunch chicken and rice', 'had a protein bar as a snack', 'toast with dinner'].map((t) => fuSayMeal(t) + ':' + fuSayParse(t).map((x) => x.w).join('+')));
         ok('a meal said is the meal it goes to, and its words are no part of the food', JSON.stringify(meals) === JSON.stringify(['b:eggs', 's:banana', ':chicken', 'l:chicken+rice', 's:protein bar', 'd:toast']), meals);
         const n0 = await page.evaluate(() => fuDayOf(tk()).e.length);
@@ -4499,6 +4549,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         await sayIt('remove all'); const c5 = await boxes();
         ok('said there, "remove calories" empties the energy and nothing else and Undo puts it back; two macros named are those two; a thing that is no box changes nothing and says what can be said; and "remove all" empties every box',
           c0 === 'Original chips|Smiths|148|2|14|9|27' && c1 === 'Original chips|Smiths||2|14|9|27' && c2 === c0 && c3 === 'Original chips|Smiths|148||14||27' && c4 === c3 && /Say which to remove/.test(c4t) && c5 === '||||||', { c0, c1, c2, c3, c4, c4t, c5 });
+        await sayIt('Zzqq crisps 148 calories 2 protein 14 carbs 9 fat'); const t0 = await boxes();
+        await sayIt('take the fat off'); const t1 = await boxes();
+        await sayIt('remove all');
+        ok('said there, "take the fat off" empties the fat and is not typed into the name', t0 === 'Zzqq crisps||148|2|14|9|' && t1 === 'Zzqq crisps||148|2|14||', { t0, t1 });
         /* the calories off the back and a name are enough */
         await sayIt('Rice crackers 96 calories');
         const eo = await boxes(), d1 = await page.evaluate(() => fuDayOf(tk()).e.length);
@@ -4605,6 +4659,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       /* the list on a small phone, with a long name and a long sentence */
       await page.evaluate(() => { fuCloseAll(); S.mine.push(fuCleanFood({ id: fuId(), n: 'Slow cooked pulled pork shoulder with smoky barbecue sauce', br: 'A very long brand name indeed', per: { g: 100, p: 20, c: 5, f: 12 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' })); });
       await page.setViewportSize({ width: 320, height: 568 }); await settle(page);
+      /* THE MICROPHONE ON A 320 PHONE: the search field's own width pushed it out of the box and half off the screen, while it was the button that ends the listening */
+      await page.evaluate(() => { fuCloseAll(); fuAddSheet('l', tk(), {}); }); await settle(page);
+      if (await page.locator('#fuMic').count()) { await page.click('#fuMic'); await page.waitForTimeout(250); await page.evaluate(() => { window.__ls.forEach((h) => h.f({ text: 'two hundred grams of chicken breast and a cup of rice and a large flat white' })); }); await page.waitForTimeout(150); }
+      const m320 = await page.evaluate(() => { const m = document.getElementById('fuMic'); if (!m) return null; const r = m.getBoundingClientRect(), sb = m.closest('.fu-search').getBoundingClientRect(), q = document.getElementById('fuQ').getBoundingClientRect(); let own = 0; for (let d = -30; d <= 30; d++) { const e = document.elementFromPoint(r.left + r.width / 2 + d, r.top + r.height / 2); if (e && (e === m || m.contains(e))) own++; } return { l: Math.round(r.left), r: Math.round(r.right), w: Math.round(r.width), sb: [Math.round(sb.left), Math.round(sb.right)], q: Math.round(q.width), own, on: m.getAttribute('aria-pressed'), sw: document.documentElement.scrollWidth }; });
+      ok('on a 320 phone the microphone is still inside the search box and on the screen while it listens, 34 drawn and 44 to press, with the words in the box beside it', !!m320 && m320.on === 'true' && m320.w === 34 && m320.l >= m320.sb[0] && m320.r <= m320.sb[1] && m320.r <= 320 && m320.own >= 40 && m320.q >= 120 && m320.sw <= 320, m320);
+      if (await page.locator('#fuMic[aria-pressed="true"]').count()) { await page.evaluate(() => { window.__said = ''; }); await page.click('#fuMic'); await page.waitForTimeout(1200); }
+      await page.evaluate(() => fuCloseAll()); await settle(page);
       await page.evaluate(() => fuSaySheet('l', tk(), 'pulled pork 1250 grams and dragonfruit sorbet and rice 150 grams and a banana and two eggs', {})); await settle(page);
       const fit = await page.evaluate(() => { const s = document.getElementById('fuSay'), go = document.getElementById('fuSayGo').getBoundingClientRect(); return { sw: document.documentElement.scrollWidth, out: [...s.querySelectorAll('*')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.right > innerWidth + .5 || r.left < -.5); }).length, side: s.querySelector('.fu-sh-bd').scrollWidth <= s.querySelector('.fu-sh-bd').clientWidth + 1, goIn: go.bottom <= innerHeight && go.height >= 44, goLines: Math.round(go.height), n: s.querySelectorAll('.fu-frw').length }; });
       ok('five things said fit a small phone: nothing off the side, and the button on screen on one line', fit.sw <= 320 && fit.out === 0 && fit.side && fit.goIn && fit.goLines <= 50 && fit.n === 5, fit);

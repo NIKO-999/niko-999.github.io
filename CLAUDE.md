@@ -322,6 +322,33 @@ Single-file apps that share a design system:
   one); had before, it is still what you had.
   "Remove everything" lists the day, "clear dinner" that meal and "the last
   two" the newest two, every row ticked to be kept or not, nothing off unseen.
+  MACROS SAID AFTER THE CALORIES ARE THAT FOOD'S, across a comma or an "and":
+  "a muffin 400 calories, 6 grams of protein, 50 carbs" was a muffin, 6 g of
+  whey powder and two rows of nothing. With no name they go with the quick add
+  (`qm`), as the tile's own can. "Worth of rice" is rice; a meal's word or
+  "snack" beside a figure names no food (`SAY_NFX`, `SAY_NFN`).
+  A MEAL NAMED ENDS THE FOOD BEFORE IT (`SAY_MEALW`, one list for the reader and
+  for `fuSayMeal`): morning tea, afternoon tea, smoko and dessert are snacks,
+  brunch breakfast. "Tea" is dinner only after "for": milk goes in tea.
+  A COUNT IS NOT ALWAYS A COUNT OF SERVINGS: eleven almonds were eleven
+  handfuls (2,053 kcal) and ten prawns a kilo. Five or more of a food measured
+  by the cup or handful, with no measure said, is one of its serving, and a
+  count of a food that is only weighed is what you had. "Two fifty grams" is
+  250, "1/3 cup" a third, a cup and a half one and a half.
+  A PANEL READ OUT LINE BY LINE (`fuSayFood`): sugars, saturated fat, fibre and
+  sodium take their own figures and are dropped (`SAYF_X`), or every macro
+  after them was one line out; "energy" is no name. "Coles brand rolled oats"
+  still reads as the brand following the word: it cannot be told from "original
+  chips brand Smiths", so the rule above stands.
+  "Take the banana off" is "take off the banana" (`fuSayRmT`), there and on
+  Enter macros, where it was typed into the Name box.
+  ONE PRESS IS ONE PAGE. Opened to listen, the add page's list is out of reach
+  from its first frame: the listening starts 320 ms after the page, and the
+  second tap of a double tap on the microphone, or on Try again, opened a
+  food's page with nothing listening. Log and Remove answer once: pressed
+  twice in one task they logged twice, and Remove's second press took the Undo.
+  ON A 320 PHONE the search field's own width pushed the microphone out of the
+  box and half off the screen (`min-width: 0`).
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   The four tabs run end to end, on report: they start with the search box and
   end with the tiles, the room between shared evenly (`.fu-atabs`).
