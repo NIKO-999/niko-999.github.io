@@ -1,0 +1,478 @@
+BP44	humeral head of left extensor carpi ulnaris	m
+BP45	humeral head of right extensor carpi ulnaris	m
+BP46	ulnar head of left extensor carpi ulnaris	m
+BP47	ulnar head of right extensor carpi ulnaris	m
+FMA13336	right external oblique	m
+FMA13337	left external oblique	m
+FMA13346	right sternohyoid	m
+FMA13347	left sternohyoid	m
+FMA13348	right omohyoid	m
+FMA13349	left omohyoid	m
+FMA13358	right latissimus dorsi	m
+FMA13359	left latissimus dorsi	m
+FMA13375	right pectoralis minor	m
+FMA13376	left pectoralis minor	m
+FMA13377	right rectus abdominis	m
+FMA13378	left rectus abdominis	m
+FMA13381	right rhomboid major	m
+FMA13382	left rhomboid major	m
+FMA13383	right rhomboid minor	m
+FMA13384	left rhomboid minor	m
+FMA13388	right scalenus posterior	m
+FMA13389	left scalenus posterior	m
+FMA13390	right scalenus medius	m
+FMA13391	left scalenus medius	m
+FMA13392	right scalenus anterior	m
+FMA13393	left scalenus anterior	m
+FMA13398	right serratus anterior	m
+FMA13399	left serratus anterior	m
+FMA13403	right serratus posterior superior	m
+FMA13404	left serratus posterior superior	m
+FMA13405	right serratus posterior inferior	m
+FMA13406	left serratus posterior inferior	m
+FMA13408	right sternocleidomastoid	m
+FMA13409	left sternocleidomastoid	m
+FMA13414	right subscapularis	m
+FMA13415	left subscapularis	m
+FMA13892	right internal oblique	m
+FMA13893	left internal oblique	m
+FMA22322	right iliacus	m
+FMA22323	left iliacus	m
+FMA22324	right obturator internus	m
+FMA22325	left obturator internus	m
+FMA22326	right obturator externus	m
+FMA22327	left obturator externus	m
+FMA22328	right gluteus maximus	m
+FMA22329	left gluteus maximus	m
+FMA22330	right gluteus medius	m
+FMA22331	left gluteus medius	m
+FMA22332	right gluteus minimus	m
+FMA22333	left gluteus minimus	m
+FMA22334	right gemellus superior	m
+FMA22335	left gemellus superior	m
+FMA22336	right gemellus inferior	m
+FMA22337	left gemellus inferior	m
+FMA22338	right quadratus femoris	m
+FMA22339	left quadratus femoris	m
+FMA22340	right piriformis	m
+FMA22341	left piriformis	m
+FMA22342	right psoas major	m
+FMA22343	left psoas major	m
+FMA22344	right transversus abdominis	m
+FMA22345	left transversus abdominis	m
+FMA22348	right quadratus lumborum	m
+FMA22349	left quadratus lumborum	m
+FMA22354	right sartorius	m
+FMA22355	left sartorius	m
+FMA22358	right semitendinosus	m
+FMA22359	left semitendinosus	m
+FMA22425	right tensor fasciae latae	m
+FMA22426	left tensor fasciae latae	m
+FMA22448	right semimembranosus	m
+FMA22449	left semimembranosus	m
+FMA22450	right pectineus	m
+FMA22451	left pectineus	m
+FMA22452	right adductor brevis	m
+FMA22454	left adductor brevis	m
+FMA22456	right adductor longus	m
+FMA22457	left adductor longus	m
+FMA22459	right adductor magnus	m
+FMA22460	left adductor magnus	m
+FMA22544	right tibialis anterior	m
+FMA22545	left tibialis anterior	m
+FMA22548	right extensor digitorum longus	m
+FMA22549	left extensor digitorum longus	m
+FMA22550	right fibularis tertius	m
+FMA22551	left fibularis tertius	m
+FMA22552	right fibularis longus	m
+FMA22553	left fibularis longus	m
+FMA22554	right fibularis brevis	m
+FMA22555	left fibularis brevis	m
+FMA22558	right soleus	m
+FMA22559	left soleus	m
+FMA22560	right plantaris	m
+FMA22561	left plantaris	m
+FMA22591	right popliteus	m
+FMA22592	left popliteus	m
+FMA22726	right splenius cervicis	m
+FMA22727	left splenius cervicis	m
+FMA22728	right splenius capitis	m
+FMA22729	left splenius capitis	m
+FMA22740	right iliocostalis lumborum	m
+FMA22741	left iliocostalis lumborum	m
+FMA22742	right iliocostalis thoracis	m
+FMA22743	left iliocostalis thoracis	m
+FMA22744	right iliocostalis cervicis	m
+FMA22745	left iliocostalis cervicis	m
+FMA22751	right longissimus thoracis	m
+FMA22753	left longissimus thoracis	m
+FMA22754	right longissimus capitis	m
+FMA22756	left longissimus capitis	m
+FMA22757	right longissimus cervicis	m
+FMA22758	left longissimus cervicis	m
+FMA22779	right spinalis thoracis	m
+FMA22780	left spinalis thoracis	m
+FMA22781	right spinalis cervicis	m
+FMA22782	left spinalis cervicis	m
+FMA22872	right semispinalis thoracis	m
+FMA22873	left semispinalis thoracis	m
+FMA22874	right semispinalis cervicis	m
+FMA22875	left semispinalis cervicis	m
+FMA22876	right semispinalis capitis	m
+FMA22877	left semispinalis capitis	m
+FMA22878	right multifidus	m
+FMA22879	left multifidus	m
+FMA258847	right calcaneal tendon	m
+FMA264844	left calcaneal tendon	m
+FMA32540	right levator scapulae	m
+FMA32541	left levator scapulae	m
+FMA32544	right supraspinatus	m
+FMA32545	left supraspinatus	m
+FMA32547	right infraspinatus muscle	m
+FMA32548	left infraspinatus muscle	m
+FMA32551	right teres major	m
+FMA32552	left teres major	m
+FMA32553	right teres minor	m
+FMA32554	left teres minor	m
+FMA33581	ascending part of right trapezius	m
+FMA33583	ascending part of left trapezius	m
+FMA33584	transverse part of right trapezius	m
+FMA33585	transverse part of left trapezius	m
+FMA33586	descending part of right trapezius	m
+FMA33587	descending part of left trapezius	m
+FMA34680	clavicular part of right deltoid	m
+FMA34681	clavicular part of left deltoid	m
+FMA34682	acromial part of right deltoid	m
+FMA34683	acromial part of left deltoid	m
+FMA34684	spinal part of right deltoid	m
+FMA34685	spinal part of left deltoid	m
+FMA34690	clavicular part of right pectoralis major	m
+FMA34691	clavicular part of left pectoralis major	m
+FMA37398	flexor digiti minimi brevis of right hand	m
+FMA37399	flexor digiti minimi brevis of left hand	m
+FMA37461	right flexor digitorum brevis	m
+FMA37462	left flexor digitorum brevis	m
+FMA37471	flexor digiti minimi brevis of right foot	m
+FMA37472	flexor digiti minimi brevis of left foot	m
+FMA37665	right coracobrachialis	m
+FMA37666	left coracobrachialis	m
+FMA37668	right brachialis	m
+FMA37669	left brachialis	m
+FMA37684	short head of right biceps brachii	m
+FMA37685	short head of left biceps brachii	m
+FMA37686	long head of right biceps brachii	m
+FMA37687	long head of left biceps brachii	m
+FMA37695	medial head of right triceps brachii	m
+FMA37696	medial head of left triceps brachii	m
+FMA37697	lateral head of right triceps brachii	m
+FMA37698	lateral head of left triceps brachii	m
+FMA37699	long head of right triceps brachii	m
+FMA37700	long head of left triceps brachii	m
+FMA37705	right anconeus	m
+FMA37706	left anconeus	m
+FMA38454	right pronator quadratus	m
+FMA38455	left pronator quadratus	m
+FMA38460	right flexor carpi radialis	m
+FMA38461	left flexor carpi radialis	m
+FMA38463	right palmaris longus	m
+FMA38464	left palmaris longus	m
+FMA38479	right flexor digitorum profundus	m
+FMA38480	left flexor digitorum profundus	m
+FMA38486	right brachioradialis	m
+FMA38487	left brachioradialis	m
+FMA38495	right extensor carpi radialis longus	m
+FMA38496	left extensor carpi radialis longus	m
+FMA38498	right extensor carpi radialis brevis	m
+FMA38499	left extensor carpi radialis brevis	m
+FMA38501	right extensor digitorum	m
+FMA38502	left extensor digitorum	m
+FMA38504	right extensor digiti minimi	m
+FMA38505	left extensor digiti minimi	m
+FMA38513	right supinator	m
+FMA38514	left supinator	m
+FMA38560	humeral head of right pronator teres	m
+FMA38561	humeral head of left pronator teres	m
+FMA38562	ulnar head of right pronator teres	m
+FMA38563	ulnar head of left pronator teres	m
+FMA38617	humeral head of right flexor carpi ulnaris	m
+FMA38618	humeral head of left flexor carpi ulnaris	m
+FMA38619	ulnar head of right flexor carpi ulnaris	m
+FMA38620	ulnar head of left flexor carpi ulnaris	m
+FMA38638	humeroulnar head of right flexor digitorum superficialis	m
+FMA38639	humeroulnar head of left flexor digitorum superficialis	m
+FMA38640	radial head of right flexor digitorum superficialis	m
+FMA38641	radial head of left flexor digitorum superficialis	m
+FMA38928	right rectus femoris	m
+FMA38929	left rectus femoris	m
+FMA38930	right vastus lateralis	m
+FMA38931	left vastus lateralis	m
+FMA38932	right vastus medialis	m
+FMA38933	left vastus medialis	m
+FMA38934	right vastus intermedius	m
+FMA38935	left vastus intermedius	m
+FMA3932nsn	brachiocephalic artery, nsn	m
+FMA43883	right gracilis	m
+FMA43884	left gracilis	m
+FMA43886	right adductor minimus	m
+FMA43887	left adductor minimus	m
+FMA45739	right platysma	m
+FMA45740	left platysma	m
+FMA45874	abdominal part of right pectoralis major	m
+FMA45875	abdominal part of left pectoralis major	m
+FMA45888	long head of right biceps femoris	m
+FMA45889	long head of left biceps femoris	m
+FMA45891	short head of right biceps femoris	m
+FMA45892	short head of left biceps femoris	m
+FMA45957	medial head of right gastrocnemius	m
+FMA45958	medial head of left gastrocnemius	m
+FMA45960	lateral head of right gastrocnemius	m
+FMA45961	lateral head of left gastrocnemius	m
+FMA46304	anterior belly of right digastric	m
+FMA46305	anterior belly of left digastric	m
+FMA46306	posterior belly of right digastric	m
+FMA46307	posterior belly of left digastric	m
+FMA4751	right brachiocephalic vein	m
+FMA4761	left brachiocephalic vein	m
+FMA51142	right extensor digitorum brevis	m
+FMA51143	left extensor digitorum brevis	m
+FMA58776	right iliotibial tract	m
+FMA58777	left iliotibial tract	m
+FMA65016	right flexor digitorum longus	m
+FMA65017	left flexor digitorum longus	m
+FMA65018	right tibialis posterior	m
+FMA65019	left tibialis posterior	m
+FMA73461	brachium of right superior colliculus	m
+FMA73462	brachium of left superior colliculus	m
+FMA73463	brachium of right inferior colliculus	m
+FMA73464	brachium of left inferior colliculus	m
+FMA79979	sternocostal part of right pectoralis major	m
+FMA79980	sternocostal part of left pectoralis major	m
+FMA52735	occipital bone	b
+FMA52734	frontal bone	b
+FMA52748	mandible	b
+FMA12525	seventh cervical vertebra	b
+FMA16202	sacrum	b
+FMA7486	manubrium	b
+FMA7487	body of sternum	b
+FMA7488	xiphoid process	b
+BP24	left costal cartilage	b
+BP28	right costal cartilage	b
+FMA10014	ninth thoracic vertebra	b
+FMA10037	tenth thoracic vertebra	b
+FMA10059	eleventh thoracic vertebra	b
+FMA10081	twelfth thoracic vertebra	b
+FMA10458	intervertebral disk of first thoracic vertebra	b
+FMA12521	third cervical vertebra	b
+FMA12522	fourth cervical vertebra	b
+FMA12523	fifth cervical vertebra	b
+FMA12524	sixth cervical vertebra	b
+FMA13072	first lumbar vertebra	b
+FMA13073	second lumbar vertebra	b
+FMA13074	third lumbar vertebra	b
+FMA13075	fourth lumbar vertebra	b
+FMA13076	fifth lumbar vertebra	b
+FMA13322	right clavicle	b
+FMA13323	left clavicle	b
+FMA13395	right scapula	b
+FMA13396	left scapula	b
+FMA13495	intervertebral disk of second thoracic vertebra	b
+FMA13500	intervertebral disk of third thoracic vertebra	b
+FMA13501	intervertebral disk of fourth thoracic vertebra	b
+FMA13502	intervertebral disk of fifth thoracic vertebra	b
+FMA13503	intervertebral disk of sixth thoracic vertebra	b
+FMA13504	intervertebral disk of seventh thoracic vertebra	b
+FMA13505	intervertebral disk of eighth thoracic vertebra	b
+FMA13506	intervertebral disk of ninth thoracic vertebra	b
+FMA13507	intervertebral disk of tenth thoracic vertebra	b
+FMA13508	intervertebral disk of eleventh thoracic vertebra	b
+FMA13509	intervertebral disk of twelfth thoracic vertebra	b
+FMA13896	intervertebral disk of third cervical vertebra	b
+FMA13897	intervertebral disk of fourth cervical vertebra	b
+FMA13898	intervertebral disk of fifth cervical vertebra	b
+FMA13899	intervertebral disk of sixth cervical vertebra	b
+FMA13900	intervertebral disk of seventh cervical vertebra	b
+FMA16033	intervertebral disk of first lumbar vertebra	b
+FMA16034	intervertebral disk of second lumbar vertebra	b
+FMA16035	intervertebral disk of third lumbar vertebra	b
+FMA16036	intervertebral disk of fourth lumbar vertebra	b
+FMA16037	intervertebral disk of fifth lumbar vertebra	b
+FMA16586	right hip bone	b
+FMA16587	left hip bone	b
+FMA230986	middle phalanx of right little toe	b
+FMA230988	middle phalanx of left little toe	b
+FMA23130	right humerus	b
+FMA23131	left humerus	b
+FMA23464	right radius	b
+FMA23465	left radius	b
+FMA23467	right ulna	b
+FMA23468	left ulna	b
+FMA23725	right trapezoid	b
+FMA23938	middle phalanx of left index finger	b
+FMA23940	middle phalanx of left middle finger	b
+FMA23942	middle phalanx of left ring finger	b
+FMA23944	middle phalanx of left little finger	b
+FMA23951	distal phalanx of left thumb	b
+FMA23953	distal phalanx of left index finger	b
+FMA23955	distal phalanx of left middle finger	b
+FMA23957	distal phalanx of left ring finger	b
+FMA23959	distal phalanx of left little finger	b
+FMA24435	right scaphoid	b
+FMA24436	left scaphoid	b
+FMA24437	right lunate	b
+FMA24438	left lunate	b
+FMA24439	right triquetral	b
+FMA24440	left triquetral	b
+FMA24441	right pisiform	b
+FMA24442	left pisiform	b
+FMA24443	right trapezium	b
+FMA24444	left trapezium	b
+FMA24445	left trapezoid	b
+FMA24446	right capitate	b
+FMA24447	left capitate	b
+FMA24448	right hamate	b
+FMA24449	left hamate	b
+FMA24450	proximal phalanx of right thumb	b
+FMA24451	proximal phalanx of right index finger	b
+FMA24452	proximal phalanx of right middle finger	b
+FMA24453	proximal phalanx of right ring finger	b
+FMA24454	proximal phalanx of right little finger	b
+FMA24455	middle phalanx of right index finger	b
+FMA24456	middle phalanx of right middle finger	b
+FMA24457	middle phalanx of right ring finger	b
+FMA24458	middle phalanx of right little finger	b
+FMA24459	distal phalanx of right thumb	b
+FMA24460	distal phalanx of right index finger	b
+FMA24461	distal phalanx of right middle finger	b
+FMA24462	distal phalanx of right ring finger	b
+FMA24463	distal phalanx of right little finger	b
+FMA24464	right first metacarpal bone	b
+FMA24465	left first metacarpal bone	b
+FMA24466	right second metacarpal bone	b
+FMA24467	left second metacarpal bone	b
+FMA24468	right third metacarpal bone	b
+FMA24469	left third metacarpal bone	b
+FMA24470	right fourth metacarpal bone	b
+FMA24471	left fourth metacarpal bone	b
+FMA24472	right fifth metacarpal bone	b
+FMA24473	left fifth metacarpal bone	b
+FMA24474	right femur	b
+FMA24475	left femur	b
+FMA24477	right tibia	b
+FMA24478	left tibia	b
+FMA24480	right fibula	b
+FMA24481	left fibula	b
+FMA24482	right talus	b
+FMA24483	left talus	b
+FMA24486	right patella	b
+FMA24487	left patella	b
+FMA24497	right calcaneus	b
+FMA24498	left calcaneus	b
+FMA24500	navicular bone of right foot	b
+FMA24501	navicular bone of left foot	b
+FMA24507	right first metatarsal bone	b
+FMA24508	left first metatarsal bone	b
+FMA24509	right second metatarsal bone	b
+FMA24510	left second metatarsal bone	b
+FMA24511	right third metatarsal bone	b
+FMA24512	left third metatarsal bone	b
+FMA24513	right fourth metatarsal bone	b
+FMA24514	left fourth metatarsal bone	b
+FMA24515	right fifth metatarsal bone	b
+FMA24516	left fifth metatarsal bone	b
+FMA24521	right medial cuneiform bone	b
+FMA24522	left medial cuneiform bone	b
+FMA24523	right intermediate cuneiform bone	b
+FMA24524	left intermediate cuneiform bone	b
+FMA24525	right lateral cuneiform bone	b
+FMA24526	left lateral cuneiform bone	b
+FMA24528	right cuboid bone	b
+FMA24529	left cuboid bone	b
+FMA32634	proximal phalanx of right second toe	b
+FMA32635	proximal phalanx of left second toe	b
+FMA32636	proximal phalanx of right third toe	b
+FMA32637	proximal phalanx of left third toe	b
+FMA32638	proximal phalanx of right fourth toe	b
+FMA32639	proximal phalanx of left fourth toe	b
+FMA32640	proximal phalanx of right little toe	b
+FMA32641	proximal phalanx of left little toe	b
+FMA32642	middle phalanx of right second toe	b
+FMA32643	middle phalanx of left second toe	b
+FMA32644	middle phalanx of right third toe	b
+FMA32645	middle phalanx of left third toe	b
+FMA32646	middle phalanx of right fourth toe	b
+FMA32647	middle phalanx of left fourth toe	b
+FMA32650	distal phalanx of right big toe	b
+FMA32651	distal phalanx of left big toe	b
+FMA32652	distal phalanx of right second toe	b
+FMA32653	distal phalanx of left second toe	b
+FMA32654	distal phalanx of right third toe	b
+FMA32655	distal phalanx of left third toe	b
+FMA32656	distal phalanx of right fourth toe	b
+FMA32657	distal phalanx of left fourth toe	b
+FMA32658	distal phalanx of right little toe	b
+FMA32659	distal phalanx of left little toe	b
+FMA43253	proximal phalanx of right big toe	b
+FMA43254	proximal phalanx of left big toe	b
+FMA46812	right zygomaticus major	b
+FMA46813	left zygomaticus major	b
+FMA46814	right zygomaticus minor	b
+FMA46815	left zygomaticus minor	b
+FMA52738	right temporal bone	b
+FMA52739	left temporal bone	b
+FMA52788	right parietal bone	b
+FMA52789	left parietal bone	b
+FMA52892	right zygomatic bone	b
+FMA52893	left zygomatic bone	b
+FMA53649	right maxilla	b
+FMA53650	left maxilla	b
+FMA65470	proximal phalanx of left thumb	b
+FMA66791	proximal phalanx of left little finger	b
+FMA71908	proximal phalanx of left middle finger	b
+FMA71915	proximal phalanx of left index finger	b
+FMA71916	proximal phalanx of left ring finger	b
+FMA7857	right first rib	b
+FMA7875	right first costal cartilage	b
+FMA7882	right second rib	b
+FMA7886	right second costal cartilage	b
+FMA7909	right third rib	b
+FMA7913	right third costal cartilage	b
+FMA7957	right fourth rib	b
+FMA7976	right fourth costal cartilage	b
+FMA7987	left first rib	b
+FMA8005	left first costal cartilage	b
+FMA8012	left second rib	b
+FMA8031	left second costal cartilage	b
+FMA8039	left third rib	b
+FMA8058	left third costal cartilage	b
+FMA8066	right fifth rib	b
+FMA8070	right fifth costal cartilage	b
+FMA8093	left fifth rib	b
+FMA8112	left fifth costal cartilage	b
+FMA8148	left fourth rib	b
+FMA8167	left fourth costal cartilage	b
+FMA8175	right sixth rib	b
+FMA8194	right sixth costal cartilage	b
+FMA8202	left sixth rib	b
+FMA8221	left sixth costal cartilage	b
+FMA8229	right seventh rib	b
+FMA8248	right seventh costal cartilage	b
+FMA8256	left seventh rib	b
+FMA8275	left seventh costal cartilage	b
+FMA8283	right eighth rib	b
+FMA8310	left eighth rib	b
+FMA8364	right ninth rib	b
+FMA8391	left ninth rib	b
+FMA8445	right tenth rib	b
+FMA8472	left tenth rib	b
+FMA8531	right eleventh rib	b
+FMA8532	left eleventh rib	b
+FMA8533	right twelfth rib	b
+FMA8534	left twelfth rib	b
+FMA9165	first thoracic vertebra	b
+FMA9187	second thoracic vertebra	b
+FMA9209	third thoracic vertebra	b
+FMA9248	fourth thoracic vertebra	b
+FMA9922	fifth thoracic vertebra	b
+FMA9945	sixth thoracic vertebra	b
+FMA9968	seventh thoracic vertebra	b
+FMA9991	eighth thoracic vertebra	b

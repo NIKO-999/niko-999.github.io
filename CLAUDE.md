@@ -68,6 +68,13 @@ Single-file apps that share a design system:
   Ask your coach (a question box answered by the AI) was built and taken out
   on request; the coach's own lines on a lift and on the cycle are not it. The
   period has no words box: on request, its buttons are quicker.
+  A training plan's card is a poster: its name in big letters IN FRONT, a real
+  anatomy figure behind them with what the plan trains lit in the app colour,
+  fading out into the card, the week under it. Black on the dark page, cream on
+  the light. `lift/body` is four views and a mask a plan (`tools/plan-body`);
+  the makers must stay credited, behind Credits at the foot of Settings
+  (`#lfCredit`): the licence asks for it, so it is never taken out. 3D gym
+  kit was drawn and turned down for it.
   The Solvas theme (built as Bali: `lfBali`, `lift.look.v1`) is a whole look picked in Appearance, not an
   accent: paper and rice terraces by day, black and charcoal with dark green
   hills by night, never green behind a card. Its sheet is built in the head
@@ -243,8 +250,37 @@ Single-file apps that share a design system:
   lunch"). A word that finds nothing is tried under its other name
   (`SAY_AKA`, yogurt, toast, a protein shake), after your own foods. A row
   with no match searches on the one press (`o.go`), which sends that name
-  to Open Food Facts; the privacy page says so.
+  to Open Food Facts; the privacy page says so. (It is looked up by itself
+  now once searching is allowed: see below.)
+  A FOOD SAID THAT IS NOT ON THE PHONE IS LOOKED UP, on report ("Smiths
+  chips" said, No match shown, a typed search full of them): `fuSayLook` runs
+  the pressed search's own `fuOffSearch` for the row with no press, ONLY once
+  looking food up online has been allowed (`S.off`); before that the row waits
+  for its tap, where that is asked. `fuSayBest` takes an answer only where it
+  carries the words said: every word and the row is ticked, some and it is the
+  Closest match, unticked, none and the row says No match found. The list is
+  carried from sheet to sheet, so an answer repaints whichever is up
+  (`items.paint`). What is sent is the food's name, never the amount.
+  A NEW FOOD CAN BE SAID WHOLE, on request, as the quick way to add one no
+  database has: Enter macros has a microphone third in the row with the two
+  cameras (`#fuOwnSay`, App Store only), `fuHearOnce` is one listen for a page
+  that is not the add page (a 3.2 s pause, since figures are read off a
+  packet), and `fuSayFood` turns "original chips by Smiths, 148 calories, 2
+  protein, 14 carbs, 9 fat, 27 grams" into the boxes. WHICH SIDE THE FIGURES
+  ARE ON IS DECIDED ONCE FOR THE SENTENCE: it is read both ways and the reading
+  that gives more of the four a figure is kept, a tie going to the number
+  first; a macro's word with no figure beside it is part of the name (a
+  protein bar). The brand is what follows "by" or "brand", or the front of the
+  name where this phone already has that brand. `fuSayFill` fills only what
+  was said, and nothing is kept until the button at the foot is pressed.
+  A CALORIE FIGURE SAID IS A QUICK ADD, on request ("can 5000cals"):
+  `fuSayParse` reads a number beside cal / cals / calories / kcal / kJ as
+  `qk`, thousands said as words included, and `fuSayItems` makes the Quick
+  add tile's own entry of it: calories and nothing else, shown on the list
+  first, its row its own tick, and nothing kept as a food.
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
+  The four tabs run end to end, on report: they start with the search box and
+  end with the tiles, the room between shared evenly (`.fu-atabs`).
   Its privacy page is `fuel2/privacy.html` and You links it absolute,
   in a new tab: a Home Screen app has no back button, so a page opened
   inside it cannot be left. Its App Store shell is `fuel2-ios/`, Lift's
@@ -296,6 +332,19 @@ Single-file apps that share a design system:
   `.fu-ent`, since both are in the document at once). Protein, carbs and
   fat are shades of your accent; with none chosen they are coral, teal and
   gold, where they were three browns.
+  TODAY'S SUMMARY IS THE RING BESIDE ITS MACROS (`.fu-sum2`), chosen off four
+  layouts drawn over the real screen (a number and a bar, a big ring, this,
+  and a ring a macro): what is left in a WHOLE ring on the left, a line a
+  macro down the right with its figures at the line's end, and under a rule
+  the sum read across, eaten, what training added, the goal (`.fu-tot`). It
+  replaced the open gauge with a figure either side over three columns, and
+  the alignment pass made on that the same day. The week card is its seven
+  dates alone: its heading went, the count of days on target is still said to
+  a screen reader, and the streak stands beside Today (`fuStreakTag`, today's
+  page only, the number and flame alone under 385px). It follows the accent
+  as before. A friend's day and the target card keep the gauge and the three
+  columns (`.fu-sum`, `.fu-mac`): the new rules are `#fuSum`'s own. The bar
+  and its plus end where the cards end.
   Friends is put away for now (`FR_HIDE`; `fuel2.frshow.v1` shows it on one
   phone, which is how the suite reaches it) while its layout is chosen.
   Behind that switch it is a card a person, and the card is their TODAY

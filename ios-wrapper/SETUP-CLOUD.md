@@ -63,6 +63,6 @@ Then run the workflow with **capabilities** ticked. Left unticked (the default) 
 1. developer.apple.com/account, Certificates, Identifiers & Profiles, Identifiers, open the app's own ID.
 2. Tick **iCloud** and Save. Leave CloudKit support as it is. No container is needed: the backup uses the key-value store.
 
-Then run the workflow with **capabilities** and **icloud** both ticked. Left unticked, the app is the same with no iCloud backup in it.
+The policy says nothing about iCloud while it is off: before the first release with it on, put its section back in `lift/privacy.html` (it is in commit 5ddeb13). Then run the workflow with **capabilities** and **icloud** both ticked. Left unticked, the app is the same with no iCloud backup in it.
 
 Test it on a real iPhone before a release: log a workout, wait for "Sent to iCloud" under You, Settings, delete the app, install it again and open it. It should offer the workouts back.

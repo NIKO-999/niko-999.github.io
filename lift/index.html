@@ -286,17 +286,23 @@ svg { display: block; }
 .pl-w { display: flex; flex-direction: column; }
 .pl-deck { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 4px 28px 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .pl-deck::-webkit-scrollbar { display: none; }
-.pl-card { position: relative; display: flex; flex-direction: column; flex: 0 0 100%; height: min(calc(100dvh - 250px), 640px); border-radius: 26px; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; background: #111; box-shadow: inset 0 0 0 1px var(--edge); }
-.pl-art { position: relative; flex: 1 1 auto; min-height: 150px; } .pl-art::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: linear-gradient(180deg, transparent, #0a0a0c); } .pl-art svg { display: block; width: 100%; height: 100%; }
-@media (max-height: 640px) { .pl-card { height: calc(100dvh - 212px); } .pl-art { min-height: 56px; } .pl-tx { padding-bottom: 12px; } .pl-tx p { margin: 4px 0 8px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .pl-go { margin-top: 10px; min-height: 44px; padding: 8px 12px; } }
-.pl-fit { position: absolute; top: 14px; left: 14px; padding: 7px 12px; border-radius: 99px; background: rgba(10, 10, 12, .72); color: #fff; font-size: 12px; font-weight: 800; }
-.pl-fit b { color: var(--log-i); margin-left: 4px; }
-.pl-tx { position: relative; flex: none; padding: 0 18px 16px; background: #0a0a0c; color: #fff; }
-.pl-tx h3 { font-size: 19px; line-height: 1.15; letter-spacing: -.01em; }
-.pl-tx p { margin: 6px 0 10px; font-size: 13px; line-height: 1.4; font-weight: 500; color: rgba(255, 255, 255, .78); }
-.pl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.pl-chips i { font-style: normal; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 99px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
-.pl-go { display: block; width: 100%; margin-top: 12px; padding: 12px; border-radius: 99px; background: #f5f5f7; color: #000; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+.pl-card, .pl-hero { --pb: #0a0a0c; --pi: #f5f5f7; } :root[data-mode="light"] .pl-card, :root[data-mode="light"] .pl-hero { --pb: #f3f0e8; --pi: #17171a; }
+.pl-card { position: relative; isolation: isolate; flex: 0 0 100%; height: min(calc(100dvh - 250px), 640px); border-radius: 26px; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; background: var(--pb); color: var(--pi); box-shadow: inset 0 0 0 1px var(--edge); }
+/* the body: behind everything, and gone into the card by the time the week starts */
+.pl-bd { position: absolute; z-index: 0; width: 141%; left: -20.5%; top: 16%; aspect-ratio: 1; -webkit-mask: linear-gradient(transparent, rgba(0, 0, 0, .8) 14%, #000 26%, #000 82%, transparent 98%); mask: linear-gradient(transparent, rgba(0, 0, 0, .8) 14%, #000 26%, #000 82%, transparent 98%); }
+.pl-bd.is-legf { left: -12%; top: 15.5%; } .pl-bd.is-legb { width: 144%; left: -17.5%; top: 21%; }
+.pl-bd img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.pl-lit { position: absolute; inset: 0; isolation: isolate; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; } .pl-lit::after { content: ''; position: absolute; inset: 0; background: var(--pc); mix-blend-mode: overlay; }
+.pl-card::after, .pl-hero::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: var(--fh, 46%); background: linear-gradient(transparent, var(--pb) 66%); pointer-events: none; }
+.pl-dk { position: absolute; z-index: 1; left: 0; right: 0; top: 0; background: linear-gradient(color-mix(in srgb, var(--pb) 62%, transparent) 76%, transparent); }
+.pl-mt { position: absolute; z-index: 2; left: 20px; right: 20px; top: 19px; display: flex; justify-content: space-between; gap: 10px; font-size: 11px; line-height: 1.2; font-weight: 600; color: color-mix(in srgb, var(--pi) 68%, transparent); } .pl-mt b { flex: none; font-weight: 700; }
+.pl-mt b, .pl-wks em { color: color-mix(in srgb, var(--today-ink) 86%, var(--pi)); }
+.pl-card h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pl-w1 { position: absolute; z-index: 2; left: 18px; top: 42px; } .pl-w1 b { display: block; width: max-content; line-height: .87; letter-spacing: -.062em; font-weight: 800; white-space: nowrap; text-transform: uppercase; } .pl-w1 b:last-child { color: var(--log); }
+.pl-wks { position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 78px; font-size: 11.5px; line-height: 1.5; font-weight: 650; text-transform: uppercase; } .pl-wks em { display: inline-block; width: 38px; font-style: normal; }
+.pl-go { position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 18px; min-height: 46px; border-radius: 99px; background: var(--pi); color: var(--pb); font: inherit; font-size: 14px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+@media (max-height: 640px) { .pl-card { height: calc(100dvh - 212px); } .pl-wks { bottom: 66px; line-height: 1.35; } .pl-go { bottom: 12px; min-height: 44px; } .pl-mt { top: 14px; } .pl-w1 { top: 33px; } }
+.lf-crd { margin: 12px 0 0; text-align: center; font-size: 11px; line-height: 1.5; font-weight: 500; color: var(--dim); } .lf-crd button { min-height: 44px; padding: 0 18px; background: none; border: 0; font: inherit; color: inherit; } .lf-crd p { margin: 0 2px 8px; } .lf-crd p[hidden] { display: none; } .lf-crd a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .pl-lean { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--dim); }
 .pl-fl { display: flex; gap: 6px; padding: 5px 0; margin: -5px 0 5px; overflow-x: auto; scrollbar-width: none; }
 .pl-fl::-webkit-scrollbar { display: none; }
@@ -309,7 +315,7 @@ svg { display: block; }
 .pl-back::before { content: ''; position: absolute; inset: -3px; }
 .pl-back svg { width: 18px; height: 18px; transform: rotate(180deg); }
 .pl-pg { padding-bottom: 8px; }
-.pl-hero { height: 216px; border-radius: 22px; overflow: hidden; } .pl-hero svg { display: block; width: 100%; height: 100%; }
+.pl-hero { position: relative; isolation: isolate; height: 216px; border-radius: 22px; overflow: hidden; background: var(--pb); } .pl-hero .pl-bd { width: 116%; left: -8%; top: -28%; } .pl-hero .pl-bd.is-legf { left: 0; top: -44%; } .pl-hero .pl-bd.is-legb { left: -5%; top: -32%; } .pl-hero::after { height: 40%; }
 .pl-h { margin: 16px 0 0; font-size: 26px; line-height: 1.1; letter-spacing: -.02em; }
 .pl-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--dim); }
 .pl-meta em { font-style: normal; opacity: .5; }
@@ -10943,51 +10949,10 @@ var PLANS = [
       ['Light legs', 'Legs and glutes', [['gobletsq', 3, 12, 15], ['hipthrust', 3, 10, 12], ['lyingcurl', 3, 12, 15], ['calfseat', 3, 15, 20]]],
       ['Heavy upper', 'Press, pull, arms', [['ohp', 4, 6, 10], ['pullup', 4, 6, 10], ['incdb', 3, 8, 10], ['ezcurl', 3, 8, 12], ['skull', 3, 8, 12]]]] }
 ];
-/* THE POSTERS: one hero object each on a gradient, a soft disc behind it and a floor shadow. Drawn here so they ship with the app and follow no image budget. */
-var PL_U = 0;
-function plScene(c1, c2, disc, acc, hero, floor) {
-  var g = 'pls' + (PL_U++);
-  return '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs><rect width="200" height="260" fill="url(#' + g + ')"/><circle cx="100" cy="116" r="78" fill="' + disc + '"/>'
-    + '<circle cx="30" cy="34" r="5" fill="' + acc + '"/><circle cx="170" cy="52" r="3.500" fill="' + acc + '" opacity=".7"/><path d="M168 196h8M172 192v8M24 188h8M28 184v8" stroke="' + acc + '" stroke-width="3" stroke-linecap="round"/>'
-    + '<ellipse cx="100" cy="' + (floor || 200) + '" rx="58" ry="7" fill="#000" opacity=".28"/>' + hero;
-}
-function plPlate(cx, cy, r, a, b, c) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + b + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r * .93 + '" fill="' + a + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r * .74 + '" fill="none" stroke="' + b + '" stroke-width="' + r * .06 + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r * .58 + '" fill="' + c + '" opacity=".5"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r * .2 + '" fill="' + b + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r * .1 + '" fill="' + a + '"/><path d="M' + (cx - r * .7) + ' ' + (cy - r * .5) + 'A' + r * .85 + ' ' + r * .85 + ' 0 0 1 ' + (cx - r * .1) + ' ' + (cy - r * .88) + '" fill="none" stroke="#fff" stroke-width="' + r * .07 + '" stroke-linecap="round" opacity=".5"/>'; }
-function plDbell(cx, cy, w, a, b, metal) {
-  var h = w * .46, t = w * .17, x = w / 2, o = '<g transform="translate(' + cx + ' ' + cy + ')"><rect x="' + -x * .62 + '" y="' + -t * .5 + '" width="' + x * 1.24 + '" height="' + t + '" rx="' + t * .4 + '" fill="' + metal + '"/>';
-  [-1, 1].forEach(function (s) { var px = s < 0 ? -x : x * .54; o += '<rect x="' + px + '" y="' + -h / 2 + '" width="' + x * .46 + '" height="' + h + '" rx="' + w * .06 + '" fill="' + a + '"/><rect x="' + px + '" y="' + -h / 2 + '" width="' + x * .14 + '" height="' + h + '" rx="' + w * .04 + '" fill="' + b + '" opacity=".45"/><rect x="' + (s < 0 ? -x * .88 : x * .66) + '" y="' + (-h / 2 + h * .1) + '" width="' + x * .08 + '" height="' + h * .8 + '" rx="2" fill="#fff" opacity=".35"/>'; });
-  for (var i = -2; i <= 2; i++) o += '<rect x="' + (i * x * .16 - 1.5) + '" y="' + -t * .5 + '" width="3" height="' + t + '" fill="#000" opacity=".16"/>';
-  return o + '</g>';
-}
-function plKbell(cx, cy, s, a, b) { return '<g transform="translate(' + cx + ' ' + cy + ') scale(' + s + ')"><path d="M-22 -22L-15 -54H15L22 -22" fill="none" stroke="' + b + '" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 -22L-15 -54H15L22 -22" fill="none" stroke="' + a + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-38 12A38 36 0 0 1 38 12L32 38Q0 47 -32 38Z" fill="' + a + '"/><path d="M12 -16A38 36 0 0 1 38 12L32 38Q20 42 10 43C28 24 30 0 12 -16Z" fill="' + b + '" opacity=".4"/><path d="M-28 4C-24 -14 -12 -22 0 -24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/><circle cx="0" cy="12" r="11" fill="' + b + '" opacity=".5"/></g>'; }
-function plBarbell(cx, cy, w, pa, pb, bar) {
-  var x = w / 2, o = '<g transform="translate(' + cx + ' ' + cy + ')"><rect x="' + -x + '" y="-4" width="' + w + '" height="8" rx="4" fill="' + bar + '"/>';
-  [-1, 1].forEach(function (s) { [[.58, 64, pa], [.7, 52, pb], [.8, 38, pa]].forEach(function (q) { o += '<rect x="' + (s < 0 ? -x * q[0] - x * .1 : x * q[0] - x * .1) + '" y="' + -q[1] / 2 + '" width="' + x * .12 + '" height="' + q[1] + '" rx="3" fill="' + q[2] + '"/>'; }); });
-  return o + '<rect x="' + -x * .47 + '" y="-4" width="' + x * .94 + '" height="8" fill="#fff" opacity=".22"/></g>';
-}
-function plStopw(cx, cy, r, a, b) {
-  var t = '';
-  for (var i = 0; i < 12; i++) { var q = i / 12 * Math.PI * 2, k = i % 3 ? .7 : .64; t += '<line x1="' + (cx + Math.sin(q) * r * .78) + '" y1="' + (cy - Math.cos(q) * r * .78) + '" x2="' + (cx + Math.sin(q) * r * k) + '" y2="' + (cy - Math.cos(q) * r * k) + '" stroke="' + b + '" stroke-width="' + (i % 3 ? 2 : 4) + '" stroke-linecap="round"/>'; }
-  return '<rect x="' + (cx - r * .2) + '" y="' + (cy - r * 1.35) + '" width="' + r * .4 + '" height="' + r * .28 + '" rx="4" fill="' + b + '"/><rect x="' + (cx - r * .07) + '" y="' + (cy - r * 1.12) + '" width="' + r * .14 + '" height="' + r * .2 + '" fill="' + b + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + b + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r * .92 + '" fill="' + a + '"/>' + t + '<path d="M' + cx + ' ' + cy + 'L' + (cx + r * .4) + ' ' + (cy - r * .42) + '" stroke="' + b + '" stroke-width="5" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="6" fill="' + b + '"/><path d="M' + (cx - r * .7) + ' ' + (cy - r * .2) + 'A' + r * .76 + ' ' + r * .76 + ' 0 0 1 ' + (cx - r * .2) + ' ' + (cy - r * .72) + '" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>';
-}
-function plArr(cx, cy, s, a, b, rot) { var d = 'M-20 4L0 -22L20 4M0 -16V30'; return '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + (rot || 0) + ') scale(' + s + ')"><path d="' + d + '" fill="none" stroke="' + b + '" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" transform="translate(3 4)"/><path d="' + d + '" fill="none" stroke="' + a + '" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g>'; }
-function plBridge(cx, cy, r, a, b) { var d = 'M' + (cx - r) + ' ' + (cy + r * .7) + 'C' + (cx - r * .9) + ' ' + (cy - r * .8) + ' ' + (cx + r * .9) + ' ' + (cy - r * .8) + ' ' + (cx + r) + ' ' + (cy + r * .7); return '<path d="' + d + '" fill="none" stroke="' + b + '" stroke-width="30" stroke-linecap="round" transform="translate(3 5)"/><path d="' + d + '" fill="none" stroke="' + a + '" stroke-width="30" stroke-linecap="round"/><path d="M' + (cx - r * .82) + ' ' + (cy - r * .05) + 'C' + (cx - r * .6) + ' ' + (cy - r * .5) + ' ' + (cx - r * .3) + ' ' + (cy - r * .58) + ' ' + (cx - r * .1) + ' ' + (cy - r * .58) + '" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>'; }
-var PL_ART = {
-  ul: function () { return plScene('#2c55e8', '#16358f', '#3b66f0', '#d3ec36', plDbell(100, 88, 112, '#f4f6ff', '#8fa3e8', '#b8c4f2') + plKbell(100, 176, .9, '#d3ec36', '#6f8f0a'), 208); },
-  sb: function () { return plScene('#e0453e', '#8c1f24', '#ea5c52', '#ffd7a0', plPlate(100, 118, 66, '#26172d', '#12081a', '#e0453e'), 206); },
-  la: function () { return plScene('#18a89d', '#0b5a5c', '#26bcb0', '#f5f1d0', plStopw(100, 126, 56, '#f5f1d0', '#0b5a5c'), 208); },
-  pu: function () { return plScene('#f26a35', '#a93410', '#f98550', '#fff3e6', plArr(46, 112, 1.15, '#fff3e6', '#a93410', 0) + plArr(100, 112, 1.15, '#fff3e6', '#a93410', 180) + plArr(154, 112, 1.15, '#fff3e6', '#a93410', 0), 200); },
-  qd: function () { return plScene('#223675', '#0f1a45', '#2d4596', '#f2c230', plBarbell(100, 118, 160, '#f2c230', '#e5484d', '#cfd6ee'), 178); },
-  gf: function () { return plScene('#f58aa8', '#b3436c', '#ffa3bb', '#fff0e6', plBridge(100, 122, 62, '#fff0e6', '#c4577c'), 198); },
-  bs: function () { return plScene('#6a3dc8', '#341a78', '#8353e0', '#fcd34d', plDbell(100, 120, 130, '#fcd34d', '#c8920c', '#e9defa'), 178); },
-  cd: function () { return plScene('#0f8fd8', '#0a3f7a', '#27a6ee', '#ffd24a', plBarbell(100, 118, 160, '#ffd24a', '#f2f2f5', '#d8e6f5') + plDbell(100, 178, 70, '#ffd24a', '#b88a00', '#f2f2f5'), 206); },
-  wb: function () { return plScene('#7b3fe0', '#3a1a82', '#9460ee', '#9be8ff', plArr(70, 112, 1.4, '#f2eaff', '#2a0f66', 180) + plArr(130, 112, 1.4, '#f2eaff', '#2a0f66', 180), 200); },
-  pp: function () { var o = ''; [88, 152].forEach(function (y) { [52, 100, 148].forEach(function (x, i) { o += plArr(x, y, .8, '#1a2f8a', '#0d1a54', i === 1 ? 180 : 0); }); }); return plScene('#d9f03e', '#8fae10', '#e6f77a', '#1a2f8a', o, 206); },
-  qp: function () { return plScene('#1a9a6c', '#0b5236', '#27b283', '#f2c230', plKbell(100, 142, 1.6, '#f2f0d2', '#b8b48a'), 206); },
-  gb: function () { return plScene('#9a3ae8', '#4c168c', '#b25cf0', '#ffb1e4', plBridge(100, 128, 66, '#ffb1e4', '#b4399a'), 200); },
-  as: function () { return plScene('#2a2f3a', '#14171e', '#3a4150', '#e8582a', plDbell(100, 90, 116, '#e8582a', '#a32e0c', '#cfd4e0') + plDbell(100, 152, 116, '#f2f2f5', '#a0a6b8', '#cfd4e0'), 204); },
-  sd: function () { var cs = ['#e5484d', '#f2a030', '#f2d230', '#4fc27a', '#2f9fe0', '#7a5cf0', '#e85aa0'], o = ''; cs.forEach(function (c, i) { var h = 30 + ((i * 37) % 5) * 10; o += '<rect x="' + (31 + i * 22) + '" y="' + (150 - h) + '" width="14" height="' + h + '" rx="7" fill="' + c + '"/>'; }); return plScene('#1c2030', '#0a0c14', '#262c42', '#f2d230', o, 166); },
-  dl: function () { var d = ''; for (var i = 0; i < 7; i++) { var a = i / 7 * Math.PI * 2 - Math.PI / 2; d += '<circle cx="' + (100 + Math.cos(a) * 54) + '" cy="' + (122 + Math.sin(a) * 54) + '" r="' + (i === 0 ? 10 : 7.5) + '" fill="' + (i === 0 ? '#e8582a' : '#f2efe4') + '"/>'; } return plScene('#faf6ea', '#e6dec8', '#f0e8d2', '#e8582a', '<circle cx="100" cy="122" r="54" fill="none" stroke="#e8582a" stroke-width="9" opacity=".25"/>' + d + '<circle cx="100" cy="122" r="22" fill="#e8582a"/>', 196); }
-};
+/* THE POSTERS: the plan's name in big letters, the body behind them with what the plan trains lit in the app's colour, and the week under it.
+   The body is drawn four ways (body/front, back, legf, legb), each once in the dark and once lit; a plan is only a mask over the lit one (body/m-*), so one set of pictures does every plan in every colour. Made by tools/plan-body; the credit it asks for is at the foot of Settings. */
+var PL_BD = { ul: 'front', sb: 'front', la: 'back', pu: 'back', qd: 'legf', gf: 'legb', bs: 'front', cd: 'front', wb: 'back', pp: 'back', qp: 'legf', gb: 'legb', as: 'front', sd: 'front', dl: 'back', cal: 'back' };
+var PL_W = { ul: 'Upper|Lower', sb: 'Size|Base', la: 'Lean|Muscle', pu: 'Push Pull|Legs +|Upper Lower', qd: 'Quad|Dominant', gf: 'Glute|Focus', bs: 'Bro|Split', cd: 'Chest|& Delts', wb: 'Wide|Back', pp: 'Push Pull|Legs x2', qp: 'Quad|Dominant|Pro', gb: 'Glute|Builder', as: 'Arnold|Split', sd: 'Seven Day|Split', dl: 'Daily|Lift 7', cal: 'Calisthenics' };
 /* ═══ CALISTHENICS ═══
    One plan with a choice in it: at the PARK there is nothing to add, so a move gets harder by being done differently; at the GYM a belt adds weight as well. Each kind of move is a LADDER of harder versions, and inside a level there are FOUR STEPS, in order: more reps, slower on the way down, a pause at the hardest point, less rest. A step is done when every set reaches the top of the range while doing it; after the fourth the next rung is offered, never taken for you. */
 /* FOUR SETS OF FIVE MOVES A DAY: twenty sets at a minute and a half's rest and about forty seconds a set is the forty-five minutes this plan is for */
@@ -11005,7 +10970,6 @@ PLANS.push({ id: 'cal', n: 'Calisthenics', lv: 'All levels', g: 'Bodyweight', sp
   desc: 'Your bodyweight, at the park or the gym. Pull-ups, dips, push-ups and legs, made harder every week.',
   tip: 'Hit the top of the range on every set and it moves you on: more reps, then slower, then a pause, then less rest, then the harder version.',
   days: calDays(4) });
-PL_ART.cal = function () { return plScene('#1fae7a', '#0b5a3e', '#2bc48c', '#f4ffd6', '<g transform="translate(3 5)" stroke="#0a4a33" stroke-width="13" stroke-linecap="round" fill="none"><path d="M46 200V78M154 200V78M40 78h120"/></g><g stroke="#f4ffd6" stroke-width="13" stroke-linecap="round" fill="none"><path d="M46 200V78M154 200V78M40 78h120"/></g><circle cx="100" cy="104" r="11" fill="#ffd24a"/><g stroke="#ffd24a" stroke-width="9" stroke-linecap="round" fill="none"><path d="M84 80l8 18M116 80l-8 18M100 116v34M100 150l-9 26M100 150l9 26"/></g>', 202); };
 /* where a calisthenics day is done: the program it belongs to says so */
 function calOf(rt) {
   if (!rt || typeof rt.id !== 'string') return '';
@@ -11123,7 +11087,21 @@ function calRestTick() {
   var card = r.closest('.lf-ex'); if (card) { card.classList.toggle('is-over', over); var ct = $('.cl-ch-t', card), ch = $('.cl-ch', card); if (ct && ch) ct.textContent = over ? 'Rest is up' : ch.dataset.t; }
   if (sh) sh.classList.toggle('is-over', over);
 }
-function plArtEl(p, wide) { var s = el('<svg viewBox="' + (wide ? '0 -8 200 260' : '0 0 200 260') + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>'); s.innerHTML = PL_ART[p.art](); return s; }
+function plArtEl(p) {
+  var v = PL_BD[p.art], m = 'url(body/m-' + p.id + '.webp)', d = el('<div class="pl-bd is-' + v + '" aria-hidden="true"><img alt="" decoding="async" src="body/' + v + '.webp"><div class="pl-lit"><img alt="" decoding="async" src="body/' + v + '-lit.webp"></div></div>'), l = $('.pl-lit', d);
+  l.style.webkitMaskImage = m; l.style.maskImage = m; d.style.setProperty('--pc', lfBali.on ? '#a9c98a' : LF_SKN[lfSknKey()].d); return d;
+}
+/* THE WORDS FILL THE CARD: each line is sized to its width, up to a share of the card's height so the week still fits under it on a small phone */
+function plFill(c) {
+  var W = $('.pl-w1', c), l = $$('b', W), w = c.clientWidth - 36, top = c.clientHeight * (l.length === 3 ? .132 : .19);
+  l.forEach(function (x) { x.style.fontSize = '100px'; x.style.fontSize = Math.min(top, 100 * w / x.offsetWidth) + 'px'; });
+  var end = W.offsetTop + W.offsetHeight, bd = $('.pl-bd', c), k = c.clientHeight - $('.pl-wks', c).offsetTop;
+  $('.pl-dk', c).style.height = end + 22 + 'px';
+  /* the body fades out from just above the week, however many days there are, so the days are always read off the card and not off a muscle */
+  c.style.setProperty('--fh', k / .59 + 'px');
+  /* and a short name does not leave a gap: the shoulders come up to meet it */
+  if (/is-(front|back)/.test(bd.className)) bd.style.top = Math.min(c.clientHeight * .16, end - c.clientWidth * .345) + 'px';
+}
 /* the weekly sets a plan gives each muscle: counted from its exercises */
 function plSets(p) { var t = {}; p.days.forEach(function (d) { d[2].forEach(function (e) { var x = exById(e[0]); if (x) t[x.m] = (t[x.m] || 0) + e[1]; }); }); return t; }
 /* how close a plan comes to YOUR targets, 0 to 100: each target muscle counts by its size, and a plan is as far off as the gap is big */
@@ -11177,14 +11155,16 @@ function lfPlansSheet() {
   function draw() {
     list = plList(PL_F); deck.textContent = '';
     list.forEach(function (p, i) {
-      var f = p.cal ? null : plFit(p), c = el('<div class="pl-card" role="group"><div class="pl-art"></div>' + (f !== null ? '<span class="pl-fit">Fits your targets <b></b></span>' : '') + '<div class="pl-tx"><h3></h3><p></p><div class="pl-chips"></div><button type="button" class="pl-go">Details</button></div></div>');
-      $('.pl-art', c).appendChild(plArtEl(p)); $('h3', c).textContent = p.n; $('p', c).textContent = p.desc;
-      if (f !== null) $('.pl-fit b', c).textContent = f + '%';
-      [p.cal ? '3–5x / week' : p.days.length + 'x / week', p.lv, p.g, p.sp].forEach(function (t) { var sp = el('<i></i>'); sp.textContent = t; $('.pl-chips', c).appendChild(sp); });
+      var f = p.cal ? null : plFit(p), n = p.days.length, dw = p.cal ? [1, 2, 4, 6] : PL_DOW[n], c = el('<div class="pl-card" role="group"><div class="pl-dk"></div><div class="pl-mt"><span></span></div><h3></h3><div class="pl-w1" aria-hidden="true"></div><div class="pl-wks"></div><button type="button" class="pl-go">Details</button></div>');
+      c.insertBefore(plArtEl(p), c.firstChild); $('h3', c).textContent = p.n; $('.pl-mt span', c).textContent = (p.cal ? '3\u20135' : n) + ' days a week \u00b7 ' + p.lv;
+      if (f !== null) { var ft = el('<b role="img"></b>'); ft.textContent = f + '% fit'; ft.setAttribute('aria-label', 'Fits your targets ' + f + '%'); $('.pl-mt', c).appendChild(ft); }
+      PL_W[p.art].split('|').forEach(function (t) { var x = el('<b></b>'); x.textContent = t; $('.pl-w1', c).appendChild(x); });
+      p.days.forEach(function (d, k) { var x = el('<div><em></em> <span></span></div>'); $('em', x).textContent = DOW_LONG[dw[k]].slice(0, 3); $('span', x).textContent = d[0]; $('.pl-wks', c).appendChild(x); });
       c.setAttribute('aria-label', p.n + ', ' + p.days.length + ' days a week, ' + p.lv);
       $('.pl-go', c).addEventListener('click', function () { PL_AT = i; lfPlanPage(p); });
       deck.appendChild(c);
     });
+    $$('.pl-card', deck).forEach(plFill);
     $$('button', fl).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.f === PL_F ? 'true' : 'false'); });
     say();
   }
@@ -11202,7 +11182,7 @@ function lfPlansSheet() {
 function lfPlanPage(p, calW, calN) {
   if (p.cal) { calW = calW || 'park'; calN = calN || 4; p = Object.assign({}, p, { days: calDays(calN) }); }
   var f = p.cal ? null : plFit(p), got = plSets(p), dw = p.cal ? { 3: [1, 3, 5], 4: [1, 2, 4, 6], 5: [1, 2, 3, 5, 6] }[p.days.length] : PL_DOW[p.days.length], b = el('<div class="pl-pg"></div>');
-  var hero = el('<div class="pl-hero"></div>'); hero.appendChild(plArtEl(p, 1)); b.appendChild(hero);
+  var hero = el('<div class="pl-hero"></div>'); hero.appendChild(plArtEl(p)); b.appendChild(hero);
   var h = el('<h2 class="pl-h"></h2>'); h.textContent = p.n; b.appendChild(h);
   var meta = el('<div class="pl-meta"></div>'); [p.days.length + 'x week', (p.cal ? Math.round(p.days[0][2].reduce(function (a, e) { return a + e[1] * 130; }, 0) / 300) * 5 : plMins(p)) + ' min', p.lv, p.g].forEach(function (t, i) { if (i) meta.appendChild(el('<em>·</em>')); var s = el('<span></span>'); s.textContent = t; meta.appendChild(s); }); b.appendChild(meta);
   var ds = el('<p class="pl-ds"></p>'); ds.textContent = p.desc; b.appendChild(ds);
@@ -13475,6 +13455,10 @@ function lfSetFill(bd) {
       S.hk = true; redo('lfHealth'); lfToast('Workouts will be saved to Health');
     }, function () { lfToast('Health is not available here'); });
   }));
+  /* the makers of the body on the training plans ask to be named, and for the pictures made from it to be shared the same way. One quiet word at the very end, and the line under it when it is pressed */
+  var cr = el('<div class="lf-crd"><button type="button" id="lfCredits" aria-expanded="false" aria-controls="lfCredit">Credits</button><p id="lfCredit" hidden>Body pictures made from BodyParts3D, \u00a9 The Database Center for Life Science. Both are shared under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en" target="_blank" rel="noopener">CC Attribution-Share Alike 2.1 Japan</a>.</p></div>');
+  $('#lfCredits', cr).addEventListener('click', function (e) { var p = $('#lfCredit', cr), on = p.hidden; p.hidden = !on; e.currentTarget.setAttribute('aria-expanded', String(on)); if (on) p.scrollIntoView({ block: 'nearest' }); });
+  bd.appendChild(cr);
 }
 function lfBackupFill(w, shut) {
   var icl = iclCard(); if (icl) w.appendChild(icl);
