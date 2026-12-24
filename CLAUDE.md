@@ -345,6 +345,127 @@ Single-file apps that share a design system:
   `qk`, thousands said as words included, and `fuSayItems` makes the Quick
   add tile's own entry of it: calories and nothing else, shown on the list
   first, its row its own tick, and nothing kept as a food.
+  HOW IT IS SAID IN ONE BREATH, found by a night of sentences run through the
+  page, each fault seen before it was fixed. Dictation hands over no commas, so
+  SEVERAL AMOUNTS ARE SEVERAL FOODS ("200g chicken 150g rice", "3 eggs 2 toast
+  1 banana"): a name takes the amount beside it, a weight after a count is that
+  food's weight, and one amount is still one food ("rice 150 grams cooked").
+  A THING TAKEN BACK IS TAKEN BACK (`SAY_ISFIX`: "no wait", "actually", "make
+  that", "sorry"): what follows replaces the amount or the food before it,
+  unless an "and" came between. Three quarters, a third, a dozen and "point
+  five" are numbers. A nought, a number or an "and" inside a name stays in it
+  (Coke Zero, 7 Up, Up and Go: `SAY_KEEP`). "ON" IS TWO THINGS AS "AND" IS:
+  eggs on toast are eggs, and toast; a thing neither half of which the phone
+  knows ("corn on the cob") stays one row to look up. ONE DISH SAID WITH ITS
+  CALORIES IS ONE NEW FOOD ("mac and cheese 500 calories"); "a" before the
+  second makes it two.
+  A SERVING THAT COUNTS TWO OF A THING IS COUNTED BY WHAT WAS SAID
+  (`fuSaySvN`): two Weet-Bix were 66 g, since "2 biscuits" was taken as one
+  each, and half an avocado a quarter. A SIZE SAID PICKS THE FOOD'S OWN SERVING
+  (`SAY_SZ`: a large flat white, the small tin) and is left out of the search
+  where the name with it in finds nothing. A FOOD NEVER HAD, WITH NO AMOUNT
+  SAID, IS ONE OF WHAT IT COMES IN, in the voice list only: "toast with butter"
+  was 100 g of butter, ticked. Where its only other amount is a bare 100 g it
+  is its first countable serving (a teaspoon, a slice, "an avocado" a whole
+  one); had before, it is still what you had.
+  "Remove everything" lists the day, "clear dinner" that meal and "the last
+  two" the newest two, every row ticked to be kept or not, nothing off unseen.
+  MACROS SAID AFTER THE CALORIES ARE THAT FOOD'S, across a comma or an "and":
+  "a muffin 400 calories, 6 grams of protein, 50 carbs" was a muffin, 6 g of
+  whey powder and two rows of nothing. With no name they go with the quick add
+  (`qm`), as the tile's own can. "Worth of rice" is rice; a meal's word or
+  "snack" beside a figure names no food (`SAY_NFX`, `SAY_NFN`).
+  A MEAL NAMED ENDS THE FOOD BEFORE IT (`SAY_MEALW`, one list for the reader and
+  for `fuSayMeal`): morning tea, afternoon tea, smoko and dessert are snacks,
+  brunch breakfast. "Tea" is dinner only after "for": milk goes in tea.
+  A COUNT IS NOT ALWAYS A COUNT OF SERVINGS: eleven almonds were eleven
+  handfuls (2,053 kcal) and ten prawns a kilo. Five or more of a food measured
+  by the cup or handful, with no measure said, is one of its serving, and a
+  count of a food that is only weighed is what you had. "Two fifty grams" is
+  250, "1/3 cup" a third, a cup and a half one and a half.
+  A PANEL READ OUT LINE BY LINE (`fuSayFood`): sugars, saturated fat, fibre and
+  sodium take their own figures and are dropped (`SAYF_X`), or every macro
+  after them was one line out; "energy" is no name. "Coles brand rolled oats"
+  still reads as the brand following the word: it cannot be told from "original
+  chips brand Smiths", so the rule above stands.
+  "Take the banana off" is "take off the banana" (`fuSayRmT`), there and on
+  Enter macros, where it was typed into the Name box.
+  ONE PRESS IS ONE PAGE. Opened to listen, the add page's list is out of reach
+  from its first frame: the listening starts 320 ms after the page, and the
+  second tap of a double tap on the microphone, or on Try again, opened a
+  food's page with nothing listening. Log and Remove answer once: pressed
+  twice in one task they logged twice, and Remove's second press took the Undo.
+  ON A 320 PHONE the search field's own width pushed the microphone out of the
+  box and half off the screen (`min-width: 0`).
+  THE AI'S FIGURES ARE CHECKED ON THE PHONE (`fuSaySaidNums`), not left to its
+  instructions: a stubbed reply with 450 kcal for "a zzqq pie and a coffee"
+  made a new food of 450, ticked. A calorie figure is kept only where that
+  number was said beside calories or kilojoules, a macro beside its own word.
+  Its answer is never read under your hand: landing while a row was open it
+  replaced the list and the amount then chosen was gone. It is kept
+  (`items.aiF`) and read when the list is back, unless you changed it, and
+  never asked for twice. The offer pressed twice is one question.
+  SAID TO THE APP AND NO FOOD AT ALL (`SAY_ASK`): "I burned 500 calories" was a
+  new food called Burned, "my goal is 2000 calories" one called Goal. Calories
+  burned or left, a goal, a question are no food; "set of ribs" still is.
+  WHAT DICTATION WRITES: an accent is read without it (`fuSayPlain`), "w/" is
+  with, "+" and, "2 percent" 2%; "two 100 gram chicken breasts" is 200 g;
+  "200 grams, chicken" is that chicken; "12 inch" is a size; M&Ms, mac and
+  cheese, salt and vinegar and 7-Eleven are kept whole (`SAY_KEEP`). One
+  letter said is that letter, not every food beginning with it.
+  YOUR OWN FOOD NAMED EXACTLY WHAT WAS SAID GOES FIRST AMONG YOURS: "2 eggs"
+  was the Egg fried rice had after the Egg. A food of yours with an "and" in
+  its name is one row across the "and" and a comma, at the amount said
+  (`fuSayAndRe`): "2 bacon and egg rolls" was two rows. Removing, the run has
+  to be an entry's whole name: "remove the bacon and egg roll" also offered
+  the bacon beside it, ticked.
+  ON ENTER MACROS "per pie", "each", "a slice" after the figures is what they
+  are for, never the name: it replaced the name already typed.
+  WHEN UNSURE, UNTICKED AND VISIBLE beats ticked and guessed, on report. A
+  measure the food has no serving for was its 100 g, ticked: a tablespoon of
+  butter 733 kcal. A spoon or cup is worked out from the one the food has (four
+  teaspoons to a tablespoon, 20 ml; a cup 250 ml), or is ml of a drink; any
+  other measure of a food never had, a bare 200 of a food kept by the serving,
+  and any row over 3,000 kcal, is listed with "Set the amount" and left
+  unticked (`ask`, `fuSayBig`). A calorie figure over 9,000 is no food: it was
+  kept as a Quick add of 0, live to log.
+  Two, or half, of a food you weigh and have logged is that many of what you
+  logged; five or more, and a food never had, are not multiplied (the prawns).
+  THE PLAIN FOOD SAID COMES BEFORE A FOOD OF YOURS THAT ONLY HAS THE WORD IN
+  IT, which narrows "your own foods first" to a real match: with a Milk
+  chocolate bar saved "milk 200 ml" was the bar, with Banana bread "a banana"
+  the bread. Where a built-in food IS what was said (its name before the comma
+  ends in those words; toast read as bread), it goes first and yours is
+  offered under it. Yours is still first where it is that food: named exactly
+  that, or that plus only words for how it comes (`SAY_FORM`: Chicken thigh
+  fillets, Lite milk), its brand, or the built-in food's own words. With no
+  built-in food that is the thing, yours is first as before, except a dish
+  (`SAY_DISH`). A weight said of a food kept by the serving is never thrown
+  away unseen: a food that can be weighed is taken first, else the row is
+  unticked with the amount to set. `tests/fixtures/fuel2-say-own.json` holds
+  71 pairs. Known: a brand written into the name ("Coles lite milk") is not
+  read as that milk, and "almond milk" saved is not "milk".
+  "Set the amount" stays at full strength on its dimmed row. "Yesterday's
+  leftover rice" is a food, not a day.
+  "Yesterday" said files to yesterday, and the title and the toast name it
+  (`fuSayDay`). Two meals in one breath still go to one, and the list says so
+  (`fuSayTwo`): each item to its own meal is not built. More than twelve said
+  is twelve listed and a line for the rest. Where the AI read fewer foods
+  than were heard its line gives both numbers.
+  Removing: "clear breakfast and lunch" is all of both, "the last two eggs"
+  the newest two eggs, and words that name nothing ("remove yesterday") find
+  nothing rather than offering the last thing logged, ticked.
+  `tests/fixtures/fuel2-say.json` is every sentence from the rounds with how
+  it reads on a phone that has logged nothing. A reading changed on purpose is
+  changed there with it (`night/gen.js` wrote it; the check rebuilds the row).
+  A SECOND MYFITNESSPAL FILE REPLACES ONLY WHAT IT COVERS, on report: every
+  earlier import was taken out first, so the next 26 days left 26 of 116 and
+  the weigh-ins file left none. A meal already here with the same figures is
+  left as you left it, amount and all; only on days the file has food for are
+  imported meals it lacks removed. A weights-only file says its weigh-ins.
+  RESTORE REFUSES WHAT IS NOT A BACKUP (`fuIsBackup`), on report: the only test
+  was that the paste had a "log", so {"log":5} said Restored and the record was
+  gone. The log has to be days by date; one with no days has to carry the lists.
   SUPPLEMENTS ARE BUILT IN (`SUPS`), asked for off Supplement Mart's page and
   told "they need to be right". Their own site is not the source: its terms
   forbid copying it. The products come from Open Food Facts and EVERY FIGURE
