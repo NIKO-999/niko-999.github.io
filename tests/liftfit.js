@@ -4185,6 +4185,21 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await y.p.click('#lfNewSplit'); await y.p.waitForTimeout(400); await y.p.click('.ai-seg [data-t="paste"]'); await y.p.fill('#lfSpPaste', MSG); await y.p.waitForTimeout(500); await y.p.click('#lfRdGo'); await y.p.waitForTimeout(400); const yr = await y.txt('#lfAiAsk .lf-su-r'); await y.p.click('#lfAiAsk .lf-su-go'); await y.p.waitForSelector('#lfRd .ai-dh');
     ok('Ask your coach is gone, and with a cycle tracked nothing about it is sent or asked for', gone === '1,0,false' && yr.length === 3 && !yr.some((x) => /cycle/i.test(x)) && !/cycle|cramps/i.test(JSON.stringify(y.sent)), { gone, yr }); await y.cx.close();
   }
+
+  /* ── A WEEK IS JUDGED BY THE GOAL IT HAD, everywhere it is drawn: three weeks of three days on a goal of three, and then the goal goes to five ── */
+  {
+    const wo = []; for (const mon of ['2026-10-05', '2026-10-12', '2026-10-19']) for (const k of [0, 2, 4]) { const d = new Date(mon + 'T12:00:00'); d.setDate(d.getDate() + k); const ds = d.toISOString().slice(0, 10); wo.push({ id: 'g' + ds, d: ds, s: 1, e: 2, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 50, r: 8 }] }] }); }
+    const { c, page } = await open({ goal: 3, wo }, '2026-10-29T18:00:00');
+    await page.click('#lfPgr'); await settle(page); await page.locator('#lfGsDays button').nth(4).click(); await page.keyboard.press('Escape'); await settle(page);
+    await page.click('.lf-bar [data-v="cal"]'); await settle(page);
+    const sk = await page.evaluate(() => [document.querySelector('#lfSk b').textContent, [...document.querySelectorAll('#lfSk .lf-sk-w i')].map((e) => e.className).join()]);
+    ok('raising the goal keeps the weeks in a row and the squares that show them', sk[0] === '3' && sk[1] === ',,,,,,,,is-on,is-on,is-on,is-now', sk);
+    await page.click('.lf-calz'); await settle(page);
+    const of = await page.$$eval('.lf-sf-w b', (x) => x.map((e) => e.textContent)), took = [];
+    for (let i = 0; i < of.length; i++) { if (!(await page.locator('.lf-sf-w').count())) { await page.click('.lf-calz'); await settle(page); } await page.locator('.lf-sf-w').nth(i).click(); await settle(page); took.push(await page.evaluate(() => (JSON.parse(localStorage.getItem('lift.v1')).fz || []).length)); await page.locator('.lf-toast button').last().click({ timeout: 1500 }).catch(() => {}); await settle(page); }
+    ok('the freezes sheet offers only weeks that missed the goal they had, and each one offered is taken by its press', of.join() === 'This week' && took.join() === '1', [of, took]);
+    await c.close();
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

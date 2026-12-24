@@ -5814,7 +5814,7 @@ function lfStreakView(b, part) {
   var streak = lfStreakNow(), top = el('<div class="lf-sk-h">' + LF_FLAME + '<b class="lf-num"></b><span class="lf-lab"></span><span class="lf-sk-w"></span></div>');
   $('b', top).textContent = streak;
   $('.lf-sk-h .lf-lab', top).innerHTML = goal ? (streak === 1 ? 'week' : 'weeks') + '<u> in a row</u>' : 'set a goal to start one';
-  for (var i = 11; i >= 0; i--) { var mm = addDays(m0, -7 * i), sq = el('<i></i>'); if (goal && lfWkCount(mm) >= goal) { sq.classList.add(wkDays(mm) >= goal ? 'is-on' : 'is-fz'); if (wkDays(mm) < goal) sq.innerHTML = lfFzI(); } else if (i === 0) sq.classList.add('is-now'); sq.setAttribute('title', mm.getDate() + ' ' + MON[mm.getMonth()].slice(0, 3)); $('.lf-sk-w', top).appendChild(sq); }
+  for (var i = 11; i >= 0; i--) { var mm = addDays(m0, -7 * i), sq = el('<i></i>'); if (goal && lfWkOk(mm)) { var gm = lfGoalAt(mm); sq.classList.add(wkDays(mm) >= gm ? 'is-on' : 'is-fz'); if (wkDays(mm) < gm) sq.innerHTML = lfFzI(); } else if (i === 0) sq.classList.add('is-now'); sq.setAttribute('title', mm.getDate() + ' ' + MON[mm.getMonth()].slice(0, 3)); $('.lf-sk-w', top).appendChild(sq); }
   b.appendChild(top);
 }
 /* THE FREEZES SHEET: freeze a day, how freezes are earned, and the way into how streaks work. Built when it opens, so it is never a copy of the day before. */
@@ -5825,7 +5825,7 @@ function lfFreezeSheet() {
     FZ_MILES.forEach(function (x) { var c = el('<em>' + x[0] + ' w <b>+' + x[1] + '</b></em>'); if (best >= x[0]) c.classList.add('is-on'); $('.lf-sf-ms', fz).appendChild(c); });
     /* the weeks that can still be covered: this week and last, short of the goal, and any already frozen shown as such */
     var pk = $('.lf-sf-pk', fz), cand = [], m0 = monday(today());
-    if (goal) for (var bw = 0; bw <= LF_FZ_BACK; bw++) (function (m) { if (lfFzWk(m) || wkDays(m) < goal) cand.push(m); })(addDays(m0, -7 * bw));
+    if (goal) for (var bw = 0; bw <= LF_FZ_BACK; bw++) (function (m) { if (lfFzWk(m) || wkDays(m) < lfGoalAt(m)) cand.push(m); })(addDays(m0, -7 * bw));
     if (cand.length) {
       pk.appendChild(el('<span class="lf-flab" style="margin-top:0">Freeze a week</span>'));
       var gr = el('<div class="lf-sf-wks"></div>');
