@@ -4807,6 +4807,50 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     }
   }
 
+  /* ── SUPPLEMENTS BUILT IN: read off their labels, found as you type ── */
+  {
+    console.log('\n  built-in supplements');
+    const { c, page } = await ctx({}), e0 = errors.length;
+    const bad = await page.evaluate(() => {
+      const out = [], seen = {}, cd = (x) => { const d = x.padStart(14, '0').split('').map(Number); return d.reduce((t, v, i) => t + v * (i % 2 ? 1 : 3), 0) % 10 === 0; };
+      SUPS.forEach((x) => {
+        const f = fuCleanFood(fuSupFood(x)), m = kc(x[3], x[4], x[5]), why = [];
+        if (!/^\d{12,13}$/.test(x[0]) || !cd(x[0])) why.push('barcode');
+        if (seen[x[0]] || seen[x[2] + x[1]]) why.push('twice'); seen[x[0]] = seen[x[2] + x[1]] = 1;
+        if (!f || f.per.k !== x[6] || f.sv.length !== 2) why.push('shape');
+        if (x[3] + x[4] + x[5] > 100.5) why.push('over 100 g');
+        /* the printed energy sits on the macros, or above them where fibre and polyols are counted, in a bar */
+        if (x[6] < m - Math.max(12, m * .13)) why.push('energy under ' + Math.round(m));
+        if (x[6] > m + Math.max(12, x[6] * .13) && !/Bar|Cookie|Crisp/.test(x[1])) why.push('energy over ' + Math.round(m));
+        if (x[6] * x[8] / 100 < 19) why.push('nothing in it');
+        if (why.length) out.push([x[1], why]);
+      });
+      return { n: SUPS.length, out };
+    });
+    ok('every built-in supplement has a real barcode, one row, a serving, and energy its macros agree with', bad.n > 100 && bad.out.length === 0, bad);
+    await page.click('#fuBarAdd'); await page.waitForTimeout(500);
+    await page.fill('#fuQ', 'gold standard whey'); await page.waitForTimeout(250);
+    const loc = await page.$$eval('#fuLocal .fu-row b', (x) => x.map((y) => y.textContent));
+    ok('one is found by typing alone, with nothing asked online', loc.includes('Gold Standard 100% Whey, Chocolate'), loc);
+    await page.click('#fuLocal .fu-qadd'); await page.waitForTimeout(400);
+    const e = await page.evaluate(() => { const x = fuDayOf(tk()).e.slice(-1)[0]; return { n: x.fd.n, sn: x.sn, m: fuEntMac(x) }; });
+    ok('and logs one scoop as the label prints it', /scoop/.test(e.sn) && Math.round(e.m.p) === 24 && Math.abs(e.m.k - (/Chocolate/.test(e.n) ? 127 : 119)) < 2, e);
+    const r = await page.evaluate(async () => {
+      const bar = SUPS.find((x) => /Soft Protein Bar/.test(x[1])), rule = SUPS.find((x) => x[2] === 'Rule 1');
+      const f0 = window.fetch; let off = 0;
+      window.fetch = (u) => { if (/openfoodfacts/.test(u)) off++; return Promise.resolve(new Response('{}', { status: 404 })); };
+      S.off = true; const got = await fuLookup(bar[0]), short = await fuLookup(rule[0].replace(/^0/, '')); window.fetch = f0;
+      S.recent = []; S.mine = [fuCleanFood(Object.assign(fuSupFood(bar), { id: 'mine9', n: 'My soft protein bar', src: 'mine' }))];
+      const l = fuLocalMatch('soft protein bar').map((x) => x.n); S.mine = [];
+      return { fat: got.fd && got.fd.per.f, short: short.fd && short.fd.br, off, l, choc: fuSayFind('chocolate').map((x) => x.n), mus: fuSayFind('musashi wafer').map((x) => x.n) };
+    });
+    ok('a scan of one takes the label, not the listing, with or without the nought in front', r.fat === 16.2 && r.short === 'Rule 1' && r.off === 0, r);
+    ok('one you have fixed is yours, once', r.l.join() === 'My soft protein bar', r.l);
+    ok('said, a supplement needs its maker: chocolate alone is never a whey', !r.choc.some((x) => /whey|protein|gainer/i.test(x)) && r.mus[0] === 'Protein Wafer', { choc: r.choc, mus: r.mus });
+    ok('nothing threw with them', errors.slice(e0).length === 0, errors.slice(e0));
+    await c.close();
+  }
+
   await browser.close();
   console.log(`\n  ${pass} passed, ${fail} failed\n`);
   process.exit(fail ? 1 : 0);

@@ -1583,6 +1583,139 @@ function fuBaseFood(b) {
   return { id: 'b_' + b[0], n: b[1], per: { g: 100, p: b[2], c: b[3], f: b[4] }, sv: sv, src: 'base' };
 }
 
+/* SUPPLEMENTS BUILT IN, found as you type and with no signal. Which
+   products there are comes from Open Food Facts (ODbL, credited on You),
+   and EVERY FIGURE WAS READ OFF THE PHOTO OF ITS OWN LABEL, not taken from
+   the listing: listings had a bar's fat at 29.5 g where the packet says
+   16.2, and a whey at 25 g of protein where it says 75.8. One with no
+   readable label, or a label that disagrees with itself, is not here.
+   A bar's energy sits above 4/4/9 because the label counts its fibre and
+   polyols, so the printed energy is kept. Each is [barcode, name, brand,
+   protein, carbs, fat, kcal, all per 100, serving, its size, 1 = ml]. */
+var SUPS = [
+  ['5056555205907', 'Cream of Rice, Toffee Biscuit', 'Applied Nutrition', 6.7, 83, 0.3, 351, '1 scoop', 30],
+  ['9356256002161', 'Noway Collagen Jelly Bar', 'ATP Science', 33.4, 14.8, 8.2, 295, '1 bar', 60],
+  ['9356256001256', 'Noway Collagen Jelly, Tutti Fruity', 'ATP Science', 72.7, 2.6, 0, 310, '1 sachet', 21],
+  ['9356256003373', 'Noway Collagen Protein Water', 'ATP Science', 81.9, 3.9, 0.3, 356, '1 scoop', 26],
+  ['9356256003786', 'Noway Collagen Protein, Chocolate', 'ATP Science', 78.3, 6.6, 1.8, 364, '1 scoop', 19.5],
+  ['9356256003717', 'Noway Collagen Protein, Coffee', 'ATP Science', 79.3, 5.3, 2.7, 368, '1 serving', 26],
+  ['9356256003779', 'Noway Collagen Protein, Vanilla', 'ATP Science', 80.8, 5.8, 1.8, 370, '1 scoop', 18.5],
+  ['9330171017349', 'High Protein, Chocolate', 'BSc', 67.1, 14.9, 4.6, 382, '1 serving', 40],
+  ['9330171010739', 'High Protein, Vanilla', 'BSc', 68.89, 14.67, 3.56, 375, '1 serving', 45],
+  ['9330171014485', 'Mousse Low Carb Bar, Cookies & Cream', 'BSc', 29.1, 5.8, 21.7, 437, '1 bar', 55],
+  ['9330171022190', 'Premium Protein Shake, Banana', 'BSc', 6.67, 2.2, 0.93, 44, '1 bottle', 450, 1],
+  ['9330171010425', 'Protein Powder, Violet Crumble Chocolate Honeycomb', 'BSc', 67.1, 13.5, 4.3, 375, '1 serving', 40],
+  ['9330171011576', 'Protein Shot', 'BSc', 33.33, 0, 0, 139, '1 bottle', 60, 1],
+  ['9330171011583', 'Protein Shot, Sour Strawberry', 'BSc', 33.33, 0, 0, 137, '1 bottle', 60, 1],
+  ['9330171017639', 'Protein Water Can, Strawberry Dream', 'BSc', 4.28, 0, 0, 17, '1 can', 355, 1],
+  ['9330171024828', 'Protein Water, Chupa Chups Grape', 'BSc', 80.7, 4, 0, 344, '1 serving', 25],
+  ['9330171024859', 'Protein Water, Chupa Chups Watermelon', 'BSc', 80.4, 2.8, 0, 338, '1 serving', 25],
+  ['9330171016809', 'Shred Protein, Chocolate', 'BSc', 67.9, 10.5, 4.4, 370, '1 serving', 34],
+  ['9330171010746', 'Shred Protein, Vanilla', 'BSc', 67.6, 10.5, 3.5, 363, '1 serving', 34],
+  ['9330171010562', 'Soft Protein Bar, Chupa Chups Vanilla', 'BSc', 29.6, 8.5, 16.2, 394, '1 bar', 55],
+  ['9330171010760', 'Whey Protein, Chocolate', 'BSc', 71.43, 17.86, 5.71, 411, '1 serving', 42],
+  ['9357204000246', 'Biltong, Smokey BBQ', 'Chief', 44, 2.4, 7.6, 256, '1 pack', 30],
+  ['9357204000918', 'Collagen Bar, Salted Caramel', 'Chief', 28.9, 21, 31.4, 492, '1 bar', 45],
+  ['0810095633522', 'OxyGreens, Frosty Big Apple', 'EHP Labs', 10.4, 56.1, 0, 295, '1 scoop', 8.3],
+  ['9354782003812', '100% Whey Protein, Caramel Creme', 'Faction Labs', 75.6, 9.6, 3.7, 373, '1 scoop', 33.3],
+  ['9354782003836', '100% Whey Protein, Strawberry Swirl', 'Faction Labs', 75.8, 11.3, 3.6, 382, '1 scoop', 33.3],
+  ['9354782005458', 'Core 9 EAA, Mango Nectar', 'Faction Labs', 42, 15.8, 0, 246, '1 sachet', 12],
+  ['9309001264406', 'Protein Bar, Red Velvet', 'Fibre Boost', 35.4, 0.6, 6.1, 244, '1 bar', 60],
+  ['9369999607241', 'Vegan Protein Powder, Choc', 'Happy Way', 78.9, 3.7, 2.7, 344, '1 serving', 30],
+  ['9351906000344', 'Vegan Protein Powder, Vanilla', 'Happy Way', 70.67, 10, 7, 392, '1 serving', 30],
+  ['9351906005714', 'Vegan Protein Water, Sour Apple', 'Happy Way', 68.33, 12.67, 6, 377, '1 serving', 30],
+  ['9369999065393', 'Whey Protein Powder, Vanilla', 'Happy Way', 72, 13, 7.67, 405, '1 serving', 30],
+  ['9334729000326', 'Amino Charged WPI', 'International Protein', 88.3, 3.5, 0.7, 380, '1 serving', 40],
+  ['9334729000210', 'Superior Whey, Chocolate', 'International Protein', 78, 6.8, 7.2, 409, '1 serving', 40],
+  ['0757953905561', 'Almond Protein, Choc Mint Biscuit', 'Macro Mike', 54, 16.6, 7.9, 353, '1 serving', 40],
+  ['0757953905578', 'Almond Protein, Chocolate Easter Egg', 'Macro Mike', 51.5, 16.6, 8.8, 352, '1 serving', 40],
+  ['0757953904281', 'Almond Protein, Coco Pops', 'Macro Mike', 57.5, 12.5, 8.9, 361, '1 serving', 40],
+  ['0725806504179', 'Almond Protein, Monopoly Mystery Flavour', 'Macro Mike', 57.9, 12, 9.7, 367, '1 serving', 40],
+  ['0757953905080', 'Almond Protein, Spooky Choc Mint', 'Macro Mike', 54, 16.6, 7.9, 353, '1 serving', 40],
+  ['0725806504353', 'Almond Protein, White Choc Pistachio Easter Egg', 'Macro Mike', 57.2, 13.7, 7.7, 355, '1 serving', 40],
+  ['0757953904250', 'Golden Smooth Pea Protein, Strawberry Delight', 'Macro Mike', 66.3, 11.4, 11.6, 415, '1 serving', 35],
+  ['0757953904458', 'Hydration Aminos, Strawberry Lychee', 'Macro Mike', 65.2, 18, 0, 350, '1 serving', 10],
+  ['0757953904496', 'Hydration Aminos, Tropical Mango Punch', 'Macro Mike', 65.2, 18, 0, 350, '1 serving', 10],
+  ['0757953905516', 'Macro Shake Meal Replacement, Salted Caramel Peanut Brittle', 'Macro Mike', 50.2, 25.3, 8.7, 381, '1 serving', 56],
+  ['0757953904052', 'Mug Cake, Caramelised Choc Honeycomb', 'Macro Mike', 26.2, 47.4, 8.6, 372, '1 sachet', 50],
+  ['0754523953830', 'Peanut Plant Protein, Peanut Butter', 'Macro Mike', 64.2, 9.4, 8.3, 412, '1 serving', 40],
+  ['0757953904731', 'Protein Water, Green Apple', 'Macro Mike', 80, 7.2, 0, 349, '1 sachet', 15],
+  ['9317293907000', '100% Pure Whey, Choc Cookie Dough', 'Max\'s', 81.2, 9.3, 3.3, 394, '1 scoop', 30],
+  ['9317293908441', 'Monster WPI, Mocha Madness', 'Max\'s', 82.6, 7.9, 1.3, 378, '1 serving', 30],
+  ['9317293907024', 'Shred System, Vanilla', 'Max\'s', 75.2, 10, 2.3, 366, '1 scoop', 30],
+  ['9317293908106', 'Super Whey', 'Max\'s', 50.8, 24.4, 15.7, 437, '1 serving', 40],
+  ['9317293906379', 'Burn Protein, Banoffee Pie', 'Maxine\'s', 72, 13.6, 5.2, 387, '1 scoop', 25],
+  ['9317293906300', 'Burn Protein, Vanilla Ice Cream', 'Maxine\'s', 72, 13.6, 5.2, 387, '1 scoop', 25],
+  ['9317293906430', 'Burn Sleep Night Time Protein', 'Maxine\'s', 74, 12, 4.8, 387, '1 scoop', 25],
+  ['9317293906195', 'Burn Whey + Collagen, Caramel Biscuit', 'Maxine\'s', 72.4, 13.6, 4, 380, '1 scoop', 25],
+  ['9400581055368', '100% Whey + Creatine, Vanilla', 'Musashi', 69.4, 8.1, 5.6, 366, '1 scoop', 36],
+  ['9400581047554', 'Bulk Protein, Vanilla Milkshake', 'Musashi', 43.33, 40.33, 4.83, 379, '1 serving', 60],
+  ['9400581053753', 'Energy + Hydration', 'Musashi', 0, 63, 0, 263, '1 serving', 25],
+  ['9400581047608', 'High Protein, Vanilla Milkshake', 'Musashi', 66.6, 15.3, 7.3, 402, '1 serving', 45],
+  ['9400581046779', 'Protein Bar, Rocky Road', 'Musashi', 36.4, 9.5, 16.4, 402, '1 bar', 60],
+  ['9400581051711', 'Protein Cookie', 'Musashi', 26.2, 8.1, 25.1, 421, '1 cookie', 58],
+  ['9400581052008', 'Protein Crisp, Choc Peanut', 'Musashi', 33.6, 16.4, 15.9, 402, '1 bar', 60],
+  ['9400581047318', 'Protein Wafer', 'Musashi', 28.75, 23.5, 33, 512, '1 bar', 40],
+  ['9400581044676', 'Shred & Burn Protein Bar, Cookies & Cream', 'Musashi', 33.67, 6.33, 10.5, 357, '1 bar', 60],
+  ['9400581054033', 'Whey Isolate', 'Musashi', 84.4, 4.1, 0.9, 368, '1 serving', 30],
+  ['9359054002715', '100% Whey Isolate, Choc Banana', 'Muscle Nation', 77.3, 6.3, 2.7, 378, '1 scoop', 33],
+  ['9359054002548', '100% Whey Isolate, Choc Honeycomb', 'Muscle Nation', 76.36, 6.97, 2.73, 374, '1 sachet', 33],
+  ['0710535919417', '100% Whey Isolate, Choc Honeycomb Tub', 'Muscle Nation', 76.1, 9.1, 1.7, 370, '1 scoop', 33],
+  ['9359054002463', '100% Whey Isolate, Choc Malt', 'Muscle Nation', 76.1, 16.2, 1.2, 387, '1 scoop', 33],
+  ['9359054001312', '100% Whey Isolate, Milk Choc Flake', 'Muscle Nation', 73.3, 5.4, 2.7, 356, '1 scoop', 33],
+  ['9359054001466', '100% Whey Isolate, Mocha', 'Muscle Nation', 72.8, 8.4, 1.9, 359, '1 scoop', 33],
+  ['9359054001374', 'Custard Casein Protein, Cookies & Cream', 'Muscle Nation', 56, 19.25, 4.75, 360, '1 serving', 40],
+  ['9359054000032', 'Custard Casein Protein, Golden Ice Cream', 'Muscle Nation', 57.9, 20, 5.3, 363, '1 serving', 40],
+  ['9359054001671', 'Custard Casein Protein, Salted Caramel', 'Muscle Nation', 56.4, 18.9, 4.2, 356, '1 serving', 40],
+  ['0745114578150', 'Legacy Pre-Workout, Orange Mango', 'Muscle Nation', 20.65, 25.16, 0, 188, '1 scoop', 15.5],
+  ['9359054002036', 'Protein Daily Shake, Vanilla Milkshake', 'Muscle Nation', 73, 16.6, 3, 386, '1 scoop', 30],
+  ['9359054001145', 'Protein Puffs, Vegemite & Cheese', 'Muscle Nation', 29.1, 39.5, 13.1, 404, '1 serving', 20],
+  ['9359054002333', 'Protein Water Bottle', 'Muscle Nation', 5, 0.12, 0, 22, '1 bottle', 500, 1],
+  ['9359054002821', 'Protein Water, Creaming Soda', 'Muscle Nation', 80.5, 1.5, 0, 344, '1 scoop', 30],
+  ['9359054001992', 'Protein Water, Mango Passionfruit', 'Muscle Nation', 78.7, 6.3, 0.1, 347, '1 scoop', 30],
+  ['9359054002012', 'Protein Water, Pineapple', 'Muscle Nation', 78.9, 4, 0.1, 344, '1 scoop', 30],
+  ['9359054002807', 'Protein Water, Sour Apple', 'Muscle Nation', 74, 4.8, 0, 336, '1 scoop', 30],
+  ['9359054002791', 'Protein Water, Sour Grape', 'Muscle Nation', 74.3, 3.3, 0, 330, '1 scoop', 30],
+  ['9359054002814', 'Protein Water, Sour Watermelon', 'Muscle Nation', 73.7, 4.7, 0, 340, '1 scoop', 30],
+  ['9359054001985', 'Protein Water, Tropical', 'Muscle Nation', 78.7, 5.9, 0, 344, '1 scoop', 30],
+  ['9359054002661', 'Protein Yoghurt, Banoffee', 'Muscle Nation', 10, 3.9, 0.3, 63, '1 pack', 150],
+  ['0631656259865', 'Nitro-Tech 8-Hour Protein', 'MuscleTech', 61.9, 20.71, 3.33, 366, '1 scoop', 42],
+  ['0748927072341', 'Gold Standard 100% Isolate, Chocolate Honeycomb', 'Optimum Nutrition', 83.33, 6.67, 1.67, 381, '1 scoop', 30],
+  ['0748927071931', 'Gold Standard 100% Isolate, Salted Caramel', 'Optimum Nutrition', 80.65, 6.45, 0, 354, '1 scoop', 31],
+  ['0748927054453', 'Gold Standard 100% Whey, Chocolate', 'Optimum Nutrition', 75, 9.38, 6.25, 398, '1 scoop', 32],
+  ['0748927060201', 'Gold Standard 100% Whey, Salted Caramel', 'Optimum Nutrition', 76.19, 9.52, 3.17, 376, '1 scoop', 31.5],
+  ['9351978001522', 'Whey Protein, Chocolate Milkshake', 'Optimum Nutrition', 68.57, 11.43, 7.14, 371, '1 scoop', 35],
+  ['9349093004436', 'Phyto Fire Protein, Dark Chocolate', 'PranaOn', 69.5, 12.2, 10, 397, '1 serving', 40],
+  ['9349093004412', 'Phyto Fire Protein, Honeycomb', 'PranaOn', 73.8, 9.5, 9.8, 413, '1 serving', 40],
+  ['9349093004429', 'Phyto Fire Protein, Iced Coffee', 'PranaOn', 68.8, 10, 9.2, 390, '1 serving', 40],
+  ['9349093008953', 'Phyto Fire Protein, Vanilla Bean', 'PranaOn', 71.8, 10.5, 9.5, 406, '1 serving', 40],
+  ['9349093004351', 'Power Plant Protein, French Vanilla', 'PranaOn', 71.5, 12.7, 7.9, 402, '1 serving', 44],
+  ['9349093007512', 'Power Plant Protein, Himalayan Salted Caramel', 'PranaOn', 73.1, 9.3, 9.4, 406, '1 serving', 44],
+  ['0856801009014', 'Precision BCAA', 'Precision Nutrition', 67.9, 8.2, 0, 309, '1 scoop', 14],
+  ['0860221001756', 'Precision Whey, Cookies & Cream', 'Precision Nutrition', 72.5, 11, 6.1, 385, '1 scoop', 32],
+  ['0196671003164', 'Clean Gainer', 'Rule 1', 20.13, 66.44, 3.36, 376, '1 serving', 149],
+  ['0196671009845', 'R1 Protein, Chocolate Coconut', 'Rule 1', 77, 6, 1.5, 369, '1 scoop', 32.5],
+  ['0196671007513', 'R1 Protein, White Chocolate Raspberry', 'Rule 1', 85, 3, 0.5, 373, '1 scoop', 29.5],
+  ['0196671008657', 'R1 Whey Blend, Chocolate Biscuit', 'Rule 1', 65.75, 10.96, 6.85, 384, '1 scoop', 36.5],
+  ['0196671904911', 'R1 Whey Blend, Chocolate Fudge', 'Rule 1', 68.57, 11.43, 7.14, 371, '1 sachet', 35],
+  ['0196671006547', 'R1 Whey Blend, Chocolate Peanut Butter', 'Rule 1', 67.61, 11.27, 7.04, 394, '1 scoop', 35.5],
+  ['0196671905055', 'Source7 Protein, Chocolate', 'Rule 1', 53.66, 24.39, 10.98, 414, '1 sachet', 41],
+  ['0744109248375', 'Hydrate Perform, Raspberry Lemonade', 'Switch Nutrition', 3.4, 70.1, 0, 299, '1 serving', 30],
+  ['0726684598588', 'Marine Collagen', 'Switch Nutrition', 95, 0, 0, 390, '1 serving', 5],
+  ['0744109303708', 'Plant Protein Blend', 'White Wolf Nutrition', 77.6, 9.6, 8.1, 380, '1 serving', 30]
+];
+function fuSupFood(x) {
+  var u = x[9] ? 'ml' : 'g';
+  return { id: 'o' + x[0], n: x[1], br: x[2], bc: x[0], per: { g: 100, p: x[3], c: x[4], f: x[5], k: x[6] },
+    sv: [{ n: '100 ' + u, m: 1 }, { n: x[7] + ' · ' + x[8] + ' ' + u, m: x[8] / 100 }], src: 'off' };
+}
+/* by barcode, with the noughts in front that one reader keeps and another drops */
+function fuSup(code) {
+  var c = String(code || '').replace(/^0+/, ''); if (!c) return null;
+  var x = SUPS.filter(function (s) { return s[0].replace(/^0+/, '') === c; })[0];
+  return x ? fuSupFood(x) : null;
+}
+
 /* ═══════════ STORE ═══════════ */
 function fuDefault() {
   return { v: 1, log: {}, mine: [], recent: [], meals: [], recipes: [], wlog: {}, cheat: [],
@@ -3197,7 +3330,11 @@ function fuRemember(fd) {
 }
 function fuLocalMatch(q) {
   var hit = fuHit(q), seen = {}, out = [];
-  S.mine.concat(S.recent, BASE.map(fuBaseFood)).forEach(function (fd) { if (!seen[fd.id] && hit(fd)) { seen[fd.id] = 1; out.push(fd); } });
+  /* one barcode once: a supplement you have had or fixed is yours, not the built-in one */
+  S.mine.concat(S.recent, BASE.map(fuBaseFood), SUPS.map(fuSupFood)).forEach(function (fd) {
+    if (seen[fd.id] || (fd.bc && seen[fd.bc]) || !hit(fd)) return;
+    seen[fd.id] = 1; if (fd.bc) seen[fd.bc] = 1; out.push(fd);
+  });
   return out.slice(0, 20);
 }
 /* ═══════════ SAY WHAT YOU ATE ═══════════
@@ -3459,6 +3596,8 @@ function fuSayFind1(q) {
   if (!raw) base = base.filter(function (fd) { return !/\braw\b/i.test(fd.n); }).concat(base.filter(function (fd) { return /\braw\b/i.test(fd.n); }));
   base.sort(function (x, y) { return plain(x) - plain(y); });
   base.forEach(push);
+  /* a supplement only when its maker was said: "chocolate" is not a whey */
+  SUPS.forEach(function (x) { var fd = fuSupFood(x), br = fd.br.toLowerCase(); if (br.split(/\s+/).every(function (w) { return said.indexOf(fuSayOne(w)) >= 0 || q.indexOf(w) >= 0; })) push(fd); });
   return out.slice(0, 12);
 }
 /* the amount said, as this food counts it. A weight is the food's own gram
@@ -6751,10 +6890,10 @@ function fuHit(q) {
 function fuOffSearch(q) {
   return Promise.all([fuSharedAll(), fuOffTwo(q).catch(function () { return null; })]).then(function (r) {
     /* one already on this phone is in the list above it */
-    var have = {}; S.mine.concat(S.recent).forEach(function (x) { if (x.bc) have[x.bc] = 1; });
+    var have = {}; S.mine.concat(S.recent, fuLocalMatch(q)).forEach(function (x) { if (x.bc) have[x.bc] = 1; });
     var ours = r[0].filter(fuHit(q)).filter(function (x) { return !have[x.bc]; }).slice(0, 10);
     if (!r[1] && !ours.length) throw new Error('offline');
-    return ours.concat((r[1] || []).filter(function (x) { return !ours.some(function (y) { return y.bc === x.bc; }); })).slice(0, 30);
+    return ours.concat((r[1] || []).filter(function (x) { return !(have[x.bc] && fuSup(x.bc)) && !ours.some(function (y) { return y.bc === x.bc; }); })).slice(0, 30);
   });
 }
 function fuOffTwo(q) {
@@ -6765,7 +6904,7 @@ function fuOffTwo(q) {
     var seen = {}, out = [];
     (two[0] || []).concat(two[1] || []).forEach(function (p) {
       if (!p || seen[p.code] || !fuOffRegion(p)) return;
-      var fd = fuOffFood(p); if (fd) { seen[p.code] = 1; out.push(fd); }
+      var fd = fuSup(p.code) || fuOffFood(p); if (fd) { seen[p.code] = 1; out.push(fd); }
     });
     return out.slice(0, 30);
   });
@@ -6838,6 +6977,8 @@ function fuLookup(code, stop) {
        not an answer either way and the database is asked as before */
     return fuShared(code, stop).then(function (fd) {
       if (fd) return { fd: fd };
+      /* a built-in supplement was read off its label, so it goes before the listing */
+      if ((fd = fuSup(code))) return { fd: fd };
       if (stop && stop.aborted) return Promise.reject(new Error('gone'));
       return fuFetch(OFF_URL + '/api/v2/product/' + code + '.json?fields=' + OFF_FIELDS, { signal: stop }, 10000).then(function (r) { return r.ok ? r.json() : r.status === 404 ? { status: 0 } : Promise.reject(); });
     });
@@ -7780,7 +7921,7 @@ function fuKAsk(k, yes, no) {
    database it searches, the tables its own foods come from, the face */
 function fuYouAck(root) {
   var c = el('<div class="fu-card fu-ymenu" id="fuAck"></div>');
-  [[OFF_URL, 'Open Food Facts', 'Food data from Open Food Facts, by its contributors, under the Open Database Licence (ODbL).'],
+  [[OFF_URL, 'Open Food Facts', 'Food data from Open Food Facts, by its contributors, under the Open Database Licence (ODbL). The supplements built into Solva Food are products listed there, with their figures read off the label photos.'],
    ['https://www.fatsecret.com', 'Powered by fatsecret', 'Some scanned products come from the fatsecret Platform API.'],
    [AFCD_URL, 'Australian Food Composition Database', 'The foods built into Solva Food are adapted from it. Food Standards Australia New Zealand, CC BY 4.0.'],
    [OFL_URL, 'Inter', 'The typeface, by The Inter Project Authors, under the SIL Open Font License 1.1.']].forEach(function (x) {

@@ -327,6 +327,13 @@ Single-file apps that share a design system:
   `qk`, thousands said as words included, and `fuSayItems` makes the Quick
   add tile's own entry of it: calories and nothing else, shown on the list
   first, its row its own tick, and nothing kept as a food.
+  SUPPLEMENTS ARE BUILT IN (`SUPS`), asked for off Supplement Mart's page and
+  told "they need to be right". Their own site is not the source: its terms
+  forbid copying it. The products come from Open Food Facts and EVERY FIGURE
+  WAS READ OFF THE PHOTO OF ITS LABEL, because listings were wrong by half.
+  No readable label, no row; add one the same way, never from a listing. A
+  scan takes the built-in one before Open Food Facts and after what a Fuel
+  user shared; said aloud, one needs its maker's name.
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   The four tabs run end to end, on report: they start with the search box and
   end with the tiles, the room between shared evenly (`.fu-atabs`).
