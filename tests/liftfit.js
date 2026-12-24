@@ -3619,9 +3619,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await p.goto(`${BASE}/lift/`); await p.waitForTimeout(1200);
       await p.evaluate(() => { document.querySelectorAll('.lf-cv, .lf-gol, .lf-xm-snow').forEach((e) => e.remove()); });
       const home = await p.evaluate(() => { const T = document.querySelector('.lf-pgc-tags'), t = T.querySelector('.lf-tag'), W = document.querySelector('#lfWeek'), em = [...W.querySelectorAll('.lf-bars em')].filter((e) => e.textContent && e.getClientRects().length).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }).sort((a, b) => a.left - b.left);
-        return { tx: T.textContent, bare: T.classList.contains('is-bare'), ic: t.querySelector('.lf-ic').getClientRects().length, ring: getComputedStyle(t, '::before').display, n: em.length, sets: [...W.querySelectorAll('.lf-bars em')].filter((e) => e.textContent.length > 2).length, clash: em.some((r, i) => i && em[i - 1].right > r.left - .5 && Math.abs(em[i - 1].bottom - r.bottom) < 9), vol: __ln(document.querySelector('#lfVol .lf-big')) }; });
+        return { tx: T.textContent, bare: T.classList.contains('is-bare'), ic: t.querySelector('.lf-ic').getClientRects().length, ring: (function (q) { return q.content === 'none' || q.content === 'normal' || q.display === 'none' ? 'none' : q.boxShadow + q.animationName; })(getComputedStyle(t, '::before')), n: em.length, sets: [...W.querySelectorAll('.lf-bars em')].filter((e) => e.textContent.length > 2).length, clash: em.some((r, i) => i && em[i - 1].right > r.left - .5 && Math.abs(em[i - 1].bottom - r.bottom) < 9), vol: __ln(document.querySelector('#lfVol .lf-big')) }; });
       /* longer words than fit, so the icons have to go, then the real ones back */
-      home.long = await p.evaluate(() => { const g = document.querySelector('.lf-pgc-tags .lf-tag'), T = g.parentNode, s = g.dataset.short, f = g.dataset.full, was = T.className; g.dataset.full = g.dataset.short = 'The most days in any week so far, and then a few more than that'; dispatchEvent(new Event('resize')); const o = { bare: T.classList.contains('is-bare'), ic: g.querySelector('.lf-ic').getClientRects().length, ring: getComputedStyle(g, '::before').display }; g.dataset.short = s; g.dataset.full = f; dispatchEvent(new Event('resize')); o.back = T.className === was; return o; });
+      home.long = await p.evaluate(() => { const g = document.querySelector('.lf-pgc-tags .lf-tag'), T = g.parentNode, s = g.dataset.short, f = g.dataset.full, was = T.className; g.dataset.full = g.dataset.short = 'The most days in any week so far, and then a few more than that'; dispatchEvent(new Event('resize')); const o = { bare: T.classList.contains('is-bare'), ic: g.querySelector('.lf-ic').getClientRects().length, ring: (function (q) { return q.content === 'none' || q.content === 'normal' || q.display === 'none' ? 'none' : q.boxShadow + q.animationName; })(getComputedStyle(g, '::before')) }; g.dataset.short = s; g.dataset.full = f; dispatchEvent(new Event('resize')); o.back = T.className === was; return o; });
       await p.click('.lf-bar [data-v="cal"]'); await p.waitForTimeout(400);
       const cal = await p.evaluate(() => { const r = document.querySelector('.lf-sk-h .lf-sk-w'), b = r.closest('.lf-card').getBoundingClientRect(), d = [...r.children].map((e) => e.getBoundingClientRect()); return { n: d.length, right: b.right - Math.max(...d.map((q) => q.right)), lab: __ln(document.querySelector('.lf-sk-h .lf-lab')) }; });
       const tst = await p.evaluate(() => { document.querySelectorAll('.lf-toast').forEach((e) => e.remove()); __sz.lfToast('Streak freeze earned'); const o = document.querySelector('.lf-toast span'); o.innerHTML = __sz.lfFzI() + '<span>Streak freeze earned</span><b class="lf-fzg">+2</b>'; const b = [...o.children].map((e) => { const k = document.createRange(); k.selectNodeContents(e); return (e.tagName === 'svg' ? e : k).getBoundingClientRect(); }), r = [b[1].left - b[0].right, b[2].left - b[1].right].map(Math.round); document.querySelectorAll('.lf-toast').forEach((e) => e.remove()); return r; });
@@ -3646,7 +3646,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const Z = await Promise.all([[320, 568], [375, 812], [390, 844], [440, 956]].map((q, i) => openZ(q[0], q[1], 0, i === 2)).concat([openZ(320, 568, 1, 1)])), Sv = Z.pop(), show = (k) => Z.map((z) => [z.w, z[k]]);
     ok('Solvas on the smallest phone: no Home tag is cut, and the leaves of the streak stay inside their card', Sv.cut.length === 3 && Sv.cut.every((t) => t[1] <= 1) && Sv.cal.n === 12 && Sv.cal.right >= 8, [Sv.cut, Sv.cal]);
     ok('Freeze this day reads on its button by day and by night', Z.concat([Sv]).every((z) => z.ice >= 4.5) && Sv.light && Z.some((z) => z.light) && Z.some((z) => !z.light), show('ice').concat([['solvas', Sv.ice]]));
-    ok('the glow behind a Home tag goes with its icon: no ring is left on the words where the icons are dropped, and it is still there where they are not', Z.every((z) => !z.home.bare && z.home.ic === 1 && z.home.ring !== 'none' && z.home.long.bare && !z.home.long.ic && z.home.long.ring === 'none' && z.home.long.back), show('home'));
+    /* no halo on a streak, on request: with its icon or without there is nothing drawn behind a tag */
+    ok('a Home tag has no ring behind it, with its icon or where there is no room for one', Z.every((z) => !z.home.bare && z.home.ic === 1 && z.home.ring === 'none' && z.home.long.bare && !z.home.long.ic && z.home.long.ring === 'none' && z.home.long.back), show('home'));
     ok('the counts over the week\'s bars never run into one another, and are there on every phone wide enough', Z.every((z) => z.home.sets === 4 && !z.home.clash) && Z[0].home.n === 0 && Z.slice(1).every((z) => z.home.n === 4), show('home'));
     ok('a small card\'s figure and its unit are one line', Z.every((z) => z.home.vol === 1), show('home'));
     ok('the twelve weeks of the streak stay inside their card, beside a one-line label', Z.every((z) => z.cal.n === 12 && z.cal.right >= 8 && z.cal.lab === 1), show('cal'));
@@ -4393,6 +4394,30 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const none = await go(false), some = await go(true);
     ok('with no room at all, Finish says so and the workout stays open, both ticked sets still there after a reopen', none.after.act === 2 && none.after.wo === '' && none.now.up === 1 && /still here/.test(none.said), none);
     ok('with only the room the workout itself was taking, it is saved', some.after.wo === '2' && some.after.act === 0, some);
+  }
+
+  /* ── LEAVING WHILE IT READS: an answer that comes after you went to make it another way changes nothing ── */
+  {
+    const slow = async () => {
+      const { c, page } = await open({ prog: 'ul' }); await page.evaluate(() => localStorage.setItem('lift.ai.v2', '1')); let n = 0; const go = [];
+      const late = (body) => async (r) => { n++; await new Promise((f) => go.push(f)); await r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ f: body }) }).catch(() => {}); };
+      await page.route('**/v1/ai/split', late({ days: 3, minutes: 45, kit: 'gym' })); await page.route('**/v1/ai/read', late({ kind: 'plan', days: [{ name: 'Theirs', x: [{ n: 'Squat', sets: 3, lo: 5, hi: 5 }] }] }));
+      await page.click('.lf-bar [data-v="lib"]'); await settle(page);
+      return { c, page, n: () => n, answer: async () => { go.splice(0).forEach((f) => f()); await page.waitForTimeout(700); } };
+    };
+    /* Create split: described, then by hand before the answer */
+    let q = await slow(); await q.page.click('#lfNewSplit'); await settle(q.page); await q.page.fill('#lfAiT', 'three days in the gym'); await q.page.click('#lfAiGo'); await q.page.waitForTimeout(400);
+    await q.page.click('.ai-seg [data-t="hand"]'); await q.page.waitForTimeout(300); await q.page.fill('#lfSpN', 'Mine'); await q.page.click('#lfSpAddDay'); await q.page.waitForTimeout(200); await q.page.fill('.lf-sp-n', 'My own day');
+    await q.page.click('.lf-sp-ax'); await settle(q.page); await q.page.locator('.lf-sheet').last().locator('.lf-li').first().click(); await settle(q.page);
+    await q.answer(); const seen = await q.page.evaluate(() => [document.querySelector('#lfSpN').value, [...document.querySelectorAll('.lf-sp-n')].map((x) => x.value).join()]);
+    await q.page.click('#lfSpSave'); await q.page.waitForTimeout(700); const kept = await q.page.evaluate(() => { const p = JSON.parse(localStorage.getItem('lift.v1')).pg || []; return p.length ? [p[p.length - 1].n, p[p.length - 1].d.map((d) => d.n).join(), p[p.length - 1].d[0].x.length] : []; });
+    ok('Save split keeps the day made by hand, not an answer that came in behind it', q.n() === 1 && seen.join('|') === 'Mine|My own day' && kept.join('|') === 'Mine|My own day|1', [q.n(), seen, kept]); await q.c.close();
+    /* Workout for the day, both ways round */
+    q = await slow(); await q.page.click('#lfPasteOpen'); await settle(q.page); await q.page.fill('#lfAiT', 'chest and arms today'); await q.page.click('#lfAiGo'); await q.page.waitForTimeout(400); await q.page.click('.ai-seg [data-t="paste"]'); await q.page.waitForTimeout(200); await q.answer();
+    const d1 = await q.page.evaluate(() => [document.querySelector('.ai-seg').hidden, !!document.querySelector('#lfPaGo'), !!document.querySelector('#lfDayGo')]);
+    await q.page.fill('#lfPaT', 'did some squats then a few rows after and finished on the bench for a while'); await q.page.click('#lfPaGo'); await q.page.waitForTimeout(400); await q.page.click('.ai-seg [data-t="say"]'); await q.page.waitForTimeout(200); await q.answer();
+    const d2 = await q.page.evaluate(() => [document.querySelector('.ai-seg').hidden, !!document.querySelector('#lfAiGo'), document.querySelector('#lfAiT').value, document.querySelector('#lfPaT') ? document.querySelector('#lfPaT').disabled : 'gone']);
+    ok('and in Workout for the day the other way in is left as you have it, with your words still in the box', q.n() === 2 && d1.join() === 'false,true,false' && d2.join('|') === 'false|true|chest and arms today|false', [q.n(), d1, d2]); await q.c.close();
   }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();

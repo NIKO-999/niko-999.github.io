@@ -9978,7 +9978,7 @@ function lfPasteSheet() {
   function ttl(t, got) { $('.lf-sh-hd h2', sh.el).textContent = t; sh.el.setAttribute('aria-label', t); tabs.hidden = !!got; }
   save.addEventListener('click', function () { use(made); });
   var ai = aiPanel({ day: 1, host: aiH, foot: feet, days: made, name: function () {}, hand: function () {}, title: ttl });
-  function tab(t) { $$('button', tabs).forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.t === t)); }); aiH.hidden = t !== 'say'; bx.hidden = t === 'say'; if (t === 'say') ai.paint(); else { ttl('Workout for the day'); feet([go]); } }
+  function tab(t) { if (t !== 'say') ai.stop(); else if (busy) { seq++; busy = 0; go.disabled = ta.disabled = false; look(); } $$('button', tabs).forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.t === t)); }); aiH.hidden = t !== 'say'; bx.hidden = t === 'say'; if (t === 'say') ai.paint(); else { ttl('Workout for the day'); feet([go]); } }
   $$('button', tabs).forEach(function (x) { x.addEventListener('click', function () { buzz(6); tab(x.dataset.t); }); });
   if (navigator.clipboard && navigator.clipboard.readText) {
     var pb = el('<button type="button" class="lf-btn is-full" id="lfPaClip" style="margin-top:10px">Paste from clipboard</button>');
@@ -10416,7 +10416,8 @@ function aiPanel(api) {
     sb.addEventListener('click', send); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } }); api.foot([fd, 'save']);
   }
   function paint(keep) { var h = api.host, bd = h.closest('.lf-sh-bd'), top = bd ? bd.scrollTop : 0; h.textContent = ''; h.classList.toggle('is-busy', !!busy); api.title(api.day ? f ? 'Your workout' : 'Workout for the day' : f ? 'Your split' : 'Create split', !!f); if (f) gotView(h); else if (pick) pickView(h); else askView(h); if (bd) bd.scrollTop = keep || f && busy ? top : 0; }
-  return { paint: paint, built: function () { return !!f; } };
+  /* LEAVING FOR ANOTHER WAY OF MAKING IT stops waiting: an answer that came after went into the days you were making by hand, unseen, and was what Save kept. The words stay in the box to be sent again. */
+  return { paint: paint, built: function () { return !!f; }, stop: function () { if (busy) { seq++; busy = 0; } } };
 }
 /* ── PASTE ANYTHING ─────────────────────────────────────────────────────
    A clean list is read here, at once, by planParse and costs nothing. A
@@ -10583,6 +10584,7 @@ function lfSplitForm(days, name, tab) {
   }
   pt.insertAdjacentElement('afterend', why); frm = $$(':scope > *', b); b.insertBefore(rdH, b.firstChild); b.insertBefore(aiH, b.firstChild); b.insertBefore(tabs, b.firstChild);
   function go2(t) {
+    if (t !== 'say') ai.stop(); if (t !== 'paste' && rdBusy) { rdSeq++; rdBusy = 0; rdGo.textContent = 'Read it'; rdGo.disabled = pt.disabled = false; }
     tab = t; $$('button', tabs).forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.t === t)); });
     aiH.hidden = t !== 'say'; frm.forEach(function (x) { x.hidden = t === 'say' || (t === 'hand' && (x.id === 'lfSpPaste' || x.id === 'lfSpRead' || x.id === 'lfRdWhy')) || x === why && !why.textContent; });
     if (t !== 'paste') rd = 0; rdH.hidden = !rd; if (rd) frm.forEach(function (x) { x.hidden = true; }); else if (t === 'paste' && why.textContent === '') why.hidden = true;
