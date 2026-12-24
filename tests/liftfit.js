@@ -532,7 +532,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const kst = (pg) => pg.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
     const k1 = await openK('2026-12-21T09:00:00'), kp = k1.page;
     await kp.locator('nav button').nth(2).click(); await kp.waitForTimeout(700);
-    await kp.locator('button', { hasText: 'Training plans' }).first().click(); await kp.waitForTimeout(900);
+    await kp.click('#lfPlansOpen'); await kp.waitForTimeout(900);
     await kp.locator('.pl-fl button', { hasText: 'Bodyweight' }).click(); await kp.waitForTimeout(500);
     const dk = await kp.evaluate(() => ({ n: [...document.querySelectorAll('.pl-card h3')].map((h) => h.textContent), meta: document.querySelector('.pl-card .pl-mt').textContent, art: !!document.querySelector('.pl-card .pl-bd img') }));
     ok('the Bodyweight filter shows the Calisthenics plan alone, with its picture and three to five days', dk.n.join() === 'Calisthenics' && dk.art && /3–5 days a week/.test(dk.meta), dk);
@@ -604,9 +604,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1500);
     await page.click('#lfPick'); await page.waitForTimeout(500);
     await page.locator('.lf-li', { hasText: 'Log a class' }).click(); await page.waitForTimeout(500);
-    const k = await page.evaluate(() => ({ kinds: [...document.querySelectorAll('#lfAcK .lf-pill')].map((p) => p.textContent), off: document.querySelector('#lfAcGo').disabled }));
+    const k = await page.evaluate(() => ({ kinds: [...document.querySelectorAll('#lfAcK [data-k]')].map((p) => p.getAttribute('aria-label') || p.textContent), off: document.querySelector('#lfAcGo').disabled }));
     ok('Log a class offers Hot mat Pilates, HIIT and the rest, and waits for a length', k.kinds.indexOf('Hot mat Pilates') >= 0 && k.kinds.indexOf('HIIT') >= 0 && k.off, k);
-    await page.click('#lfAcK .lf-pill[data-k="hiit"]'); await page.click('#lfAcM .lf-pill[data-m="45"]'); await page.click('#lfAcGo'); await page.waitForTimeout(800);
+    await page.click('#lfAcK [data-k="hiit"]'); await page.click('#lfAcM .lf-pill[data-m="45"]'); await page.click('#lfAcGo'); await page.waitForTimeout(800);
     const st = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo);
     ok('it is saved as a workout with a kind and minutes and no sets', st.length === 1 && st[0].n === 'HIIT' && st[0].ac && st[0].ac.k === 'hiit' && st[0].ac.m === 45 && st[0].x.length === 0, st);
     const home = await page.textContent('#lfHome');
@@ -630,7 +630,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('Home offers Log cardio on the Today line, 44 high, without covering the workout name', !!door && door.h >= 44 && door.x <= door.w && door.hit === 'lfPick', door);
     if (door) {
       await page.click('#lfCdq'); await page.waitForTimeout(500);
-      await page.click('#lfAcK .lf-pill[data-k="run"]'); await page.click('#lfAcM .lf-pill[data-m="30"]'); await page.click('#lfAcGo'); await page.waitForTimeout(800);
+      await page.click('#lfAcK [data-k="run"]'); await page.click('#lfAcM .lf-pill[data-m="30"]'); await page.click('#lfAcGo'); await page.waitForTimeout(800);
     }
     const w = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo);
     ok('cardio on its own is saved as a workout of cardio, with no sets and no class', w.length === 1 && w[0].n === 'Run' && !!w[0].cd && w[0].cd.k === 'run' && w[0].cd.m === 30 && !w[0].ac && w[0].x.length === 0, w);
@@ -691,7 +691,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const s2 = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x[0].sets[1]);
     ok('one side typed and the other left empty logs both, the empty one as the plan or the side given', s2.ok === 1 && s2.rl === 9 && s2.rr === 9 && s2.r === 9, s2);
     await ex1.locator('.lf-more').click(); await page.waitForTimeout(400);
-    ok('the menu now offers to log both sides together', await page.locator('text=Both sides together').count() > 0);
+    ok('the menu now offers to log both sides together', await page.locator('#lfExMenu [aria-label="Both sides together"]').count() === 1);
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     /* FINISHED, it keeps both sides: the record, the history line and the reps total */
     await page.click('#lfFinHd'); await page.waitForTimeout(500);
@@ -767,7 +767,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await o.c.close();
     const tg = await open({});
     await tg.page.click('.lf-bar [data-v="you"]'); await settle(tg.page);
-    await tg.page.getByText('Muscle targets', { exact: true }).first().click(); await tg.page.waitForTimeout(700);
+    await tg.page.locator('#lfRowFocus').click(); await tg.page.waitForTimeout(700);
     ok('the muscle targets have no switch to fit your workouts to them', await tg.page.evaluate(() => !/Fit my workouts/.test([...document.querySelectorAll('.lf-sheet')].pop().textContent) && !document.querySelector('button[aria-label^="Fit my workouts"]')));
     await tg.c.close();
   }
@@ -782,7 +782,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await p.waitForTimeout(900);
     await p.evaluate(() => { const c = [...document.querySelectorAll('.lf-ex')].filter((x) => x.querySelector('.lf-ex-n').textContent === 'Romanian deadlift')[0]; c.querySelector('.lf-more').click(); });
     await p.waitForTimeout(400);
-    await p.evaluate(() => { const m = [...document.querySelectorAll('#lfExMenu .lf-xm-i')].find((x) => /swap/i.test(x.textContent)); m.click(); }); await p.waitForTimeout(600);
+    await p.evaluate(() => { const m = [...document.querySelectorAll('#lfExMenu .lf-xm-c')].find((x) => /swap/i.test(x.textContent)); m.click(); }); await p.waitForTimeout(600);
     await p.locator('.lf-sheet').last().locator('.lf-li', { hasText: /^Good mornings/ }).first().click(); await p.waitForTimeout(800);
     const sw = await p.evaluate(() => { const c = [...document.querySelectorAll('.lf-ex')].filter((x) => /Good mornings/.test(x.querySelector('.lf-ex-n').textContent))[0]; return c ? { rec: !!c.querySelector('.lf-rcm'), txt: c.querySelector('.lf-rcm') ? c.querySelector('.lf-rcm').textContent : '' } : null; });
     ok('a swapped exercise is offered Keep in program and is not called recommended', sw && sw.rec && /Keep in program/.test(sw.txt) && !/RECOMMENDED/.test(sw.txt), sw);
@@ -1230,7 +1230,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       return { c, p, hit, st: () => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1'))), top: () => p.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet')].pop(); return s ? s.getAttribute('aria-label') : ''; }), seen: () => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))) }; };
     const x = await go({});
     ok('nothing is read from a Garmin until it is set up', !(await x.p.evaluate(() => window.__calls.length)), await x.p.evaluate(() => window.__calls));
-    await x.hit('.lf-bar [data-v="lib"]'); await x.p.waitForTimeout(350); await x.hit('#lfHealthQa'); await x.p.waitForTimeout(500);
+    await x.hit('.lf-bar [data-v="you"]'); await x.p.waitForTimeout(350); await x.hit('#lfHealthRow'); await x.p.waitForTimeout(500);
     const pick = await x.p.$$eval('.lf-wcp .lf-wcb', (l) => l.map((e) => e.textContent + ':' + (e.getBoundingClientRect().height >= 44)));
     ok('Apple Health asks which watch you wear', pick.join() === 'Apple Watch:true,Garmin:true,Just my phone:true', pick);
     await x.hit('.lf-wcb[data-w="garmin"]'); await x.p.waitForTimeout(500);
@@ -1251,12 +1251,12 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* deleted stays deleted, written again by Garmin or not */
     const dl = await go({ hkr: true, hkw: 'garmin', hkg: T('2026-12-21', '12:00'), hki: { [String(Math.round(T('2026-12-22', '06:40') / 6e4))]: 1 } }, { runs: [Object.assign({}, RUNS[0], { s: RUNS[0].s + 5e4 })] }); await dl.p.waitForTimeout(700);
     ok('a session you deleted is not brought back, even when Garmin writes it again', (await dl.st()).wo.length === 2); await dl.c.close();
-    const off = await go({ hkr: true, hkw: 'garmin' }, { nog: 1 }); await off.p.waitForTimeout(500); await off.hit('.lf-bar [data-v="lib"]'); await off.p.waitForTimeout(300); await off.hit('#lfHealthQa'); await off.p.waitForTimeout(700);
+    const off = await go({ hkr: true, hkw: 'garmin' }, { nog: 1 }); await off.p.waitForTimeout(500); await off.hit('.lf-bar [data-v="you"]'); await off.p.waitForTimeout(300); await off.hit('#lfHealthRow'); await off.p.waitForTimeout(700);
     ok('with the switch off nothing is asked for, and with nothing sent it says what to do', !(await off.p.evaluate(() => window.__calls.some((q) => q[0] === 'runs'))) && /Nothing from Garmin yet/.test(await off.p.textContent('#lfHiSrc'))); await off.hit('#lfHiW'); await off.p.waitForTimeout(450);
     ok('the watch can be changed later', await off.top() === 'What do you wear?' && await off.p.$eval('.lf-wcb[data-w="garmin"]', (e) => e.getAttribute('aria-current')) === 'true'); await off.c.close();
-    const sm = await go({ unit: 'lb' }, { vp: { width: 320, height: 568 } }); await sm.hit('.lf-bar [data-v="lib"]'); await sm.p.waitForTimeout(300); await sm.hit('#lfHealthQa'); await sm.p.waitForTimeout(450); await sm.hit('.lf-wcb[data-w="garmin"]'); await sm.p.waitForTimeout(500);
+    const sm = await go({ unit: 'lb' }, { vp: { width: 320, height: 568 } }); await sm.hit('.lf-bar [data-v="you"]'); await sm.p.waitForTimeout(300); await sm.hit('#lfHealthRow'); await sm.p.waitForTimeout(450); await sm.hit('.lf-wcb[data-w="garmin"]'); await sm.p.waitForTimeout(500);
     const wide = await sm.p.evaluate(() => [...document.querySelectorAll('.lf-gs *')].filter((e) => e.getBoundingClientRect().right > 321).length); await sm.hit('#lfGsGo'); await sm.p.waitForTimeout(900);
-    const mi = (await sm.st()).wo.filter((w) => w.src).length; await sm.p.evaluate(() => [...document.querySelectorAll('.lf-sheet .lf-x')].pop().click()); await sm.p.waitForTimeout(400); await sm.hit('#lfPrevOpen'); await sm.p.waitForTimeout(450);
+    const mi = (await sm.st()).wo.filter((w) => w.src).length; await sm.p.evaluate(() => [...document.querySelectorAll('.lf-sheet .lf-x')].pop().click()); await sm.p.waitForTimeout(400); await sm.hit('.lf-bar [data-v="lib"]'); await sm.p.waitForTimeout(400); await sm.hit('#lfPrevOpen'); await sm.p.waitForTimeout(450);
     ok('at 320 the steps fit, and in pounds the distance is in miles', !wide && mi === 2 && /3\.4 mi/.test(await sm.p.$eval('.lf-sheet .lf-li', (e) => e.innerText)), [wide, mi]); await sm.c.close();
   }
 
@@ -1298,7 +1298,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const [spot, tail, sev, coach, old, ahead, first, bef, none, mildr, bad, con] = await pool([
       () => one({}, '2026-12-14T09:00:00', async (x) => { await x.log(); await FLOW(x, 's'); const a = await x.st(); await x.hit('#lfCyDone'); await x.p.waitForTimeout(500); const day = await x.p.textContent('#lfCyDay .lf-cyday-c'), ring = await x.p.textContent('#lfCyCard'); await x.p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((q) => q.offsetParent && q.textContent.trim() === 'Month'); if (b) b.click(); }); await x.p.waitForTimeout(500); const dots = await x.p.$$eval('.lf-cell .lf-cysp', (l) => l.length), key = await x.p.textContent('.lf-cy-key'); await x.p.reload(); await x.p.waitForTimeout(500); return [JSON.stringify(a.sp), Object.keys(a.d).length, a.op || '', day, /Period in9 days/.test(ring), dots, /Spotting/.test(key), JSON.stringify((await x.st()).sp)]; }),
       () => one({ d: Object.assign({}, SIX, run5('2026-12-20', 4)), op: '2026-12-20' }, '', async (x) => { await x.log(); await FLOW(x, 's'); const t = await x.p.textContent('.lf-toast'), a = await x.st(); await x.hit('.lf-toast button'); const b = await x.st(); return [t, a.op || '', !!a.d['2026-12-23'], !!(a.sp || {})['2026-12-23'], b.op, !!b.d['2026-12-23'], !!(b.sp || {})['2026-12-23']]; }),
-      () => one({}, '2026-12-14T09:00:00', async (x) => { await x.log(); const o = []; for (let i = 0; i < 4; i++) { o.push(await SY(x, 'cramps')); await x.hit('.lf-cy-sx [data-x="cramps"]'); } await x.hit('.lf-cy-sx [data-x="energy"]'); o.push(await SY(x, 'energy')); const h = await x.p.$$eval('.lf-cy-sx .lf-pill', (l) => [new Set(l.map((e) => Math.round(e.getBoundingClientRect().height))).size, l.every((e) => e.scrollWidth <= e.clientWidth + 1)]); return [o.join(' / '), h.join(), JSON.stringify((await x.st()).sv)]; }),
+      () => one({}, '2026-12-14T09:00:00', async (x) => { await x.log(); const o = []; for (let i = 0; i < 4; i++) { o.push(await SY(x, 'cramps')); await x.hit('.lf-cy-sx [data-x="cramps"]'); } await x.hit('.lf-cy-sx [data-x="energy"]'); o.push(await SY(x, 'energy')); const h = await x.p.$$eval('.lf-cy-sx .st-t', (l) => [new Set(l.map((e) => Math.round(e.getBoundingClientRect().height))).size, l.every((e) => e.scrollWidth <= e.clientWidth + 1)]); return [o.join(' / '), h.join(), JSON.stringify((await x.st()).sv)]; }),
       () => one({}, '2026-12-14T09:00:00', async (x) => { await x.log(); const re = () => x.p.$eval('#lfCyRe', (e) => e.querySelector('b').textContent + '. ' + e.querySelector('p').textContent), o = []; await x.hit('.lf-cy-sx [data-x="cramps"]'); o.push(await re()); await x.hit('.lf-cy-sx [data-x="cramps"]'); o.push(await re()); await x.hit('.lf-cy-sx [data-x="headache"]'); o.push(await re()); return o; }),
       () => one({ sx: { '2026-12-14': ['cramps'] } }, '2026-12-14T09:00:00', async (x) => { const h = await x.home(); await x.log(); return [h, await SY(x, 'cramps')]; }),
       () => one({ sx: { '2026-08-05': ['cramps'], '2026-09-02': ['cramps'], '2026-09-30': ['cramps'], '2026-10-28': ['cramps'] } }, '2026-12-22T09:00:00', async (x) => { const a = await x.home(); await x.log(); await x.hit('.lf-cy-sx [data-x="tired"]'); await x.hit('#lfCyDone'); await x.p.waitForTimeout(400); await x.hit('.lf-bar [data-v="home"]'); return [a, await x.home()]; }),
@@ -2767,16 +2767,16 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     }
     ok('a profile that is not Female sees none of the cycle (no card, marks, key, folds or Home line), what was logged is kept, and the Settings row stays only while there is something to delete', gt.every((q) => !q.ga.on && q.ga.card === 0 && q.ga.marks === 0 && q.ga.key === 0 && q.ga.folds === 0 && q.ga.kept === 14 && q.gh === 0 && q.gb.row === 1), gt);
     const gf = await openCy({ on: 1, pl: 5, cl: 28, d: THREE, sx: {} }, { sex: '' });
-    await tab(gf.pg, 'you'); await gf.pg.click('#lfSet'); await gf.pg.waitForTimeout(600);
+    await tab(gf.pg, 'you'); await gf.pg.click('#lfSet'); await gf.pg.waitForTimeout(500); await gf.pg.click('#lfSexT'); await gf.pg.waitForTimeout(500);
     const g0 = await gf.pg.evaluate(() => ({ seg: [...document.querySelectorAll('#lfSex button')].map((b) => b.textContent + '=' + b.getAttribute('aria-pressed')).join() }));
     await gf.pg.click('#lfSex button[data-s="f"]'); await gf.pg.waitForTimeout(700);
-    const g1 = await gf.pg.evaluate(() => ({ sex: window.__cy.S.sex, on: window.__cy.lfCyOn(), pressed: document.querySelector('#lfSex button[data-s="f"]').getAttribute('aria-pressed') }));
+    const g1 = await gf.pg.evaluate(() => ({ sex: window.__cy.S.sex, on: window.__cy.lfCyOn(), said: document.querySelector('#lfSexT em').textContent }));
     await gf.pg.evaluate(() => [...document.querySelectorAll('.lf-sheet .lf-x')].pop().click()); await gf.pg.waitForTimeout(500);
     const g2 = await gf.pg.evaluate(() => { const r = document.querySelector('#lfRowCycle'); return { row: !!r, side: r ? r.querySelector('em').textContent : '' }; });
     await tab(gf.pg, 'cal'); const g3 = await gf.pg.evaluate(() => ({ h: ((document.querySelector('#lfCySub span') || {}).textContent || '').replace(/^Day \d+ \u00b7 /, ''), marks: document.querySelectorAll('.lf-cym').length }));
-    await tab(gf.pg, 'you'); await gf.pg.click('#lfSet'); await gf.pg.waitForTimeout(600); await gf.pg.click('#lfSex button[data-s="m"]'); await gf.pg.waitForTimeout(700);
+    await tab(gf.pg, 'you'); await gf.pg.click('#lfSet'); await gf.pg.waitForTimeout(500); await gf.pg.click('#lfSexT'); await gf.pg.waitForTimeout(500); await gf.pg.click('#lfSex button[data-s="m"]'); await gf.pg.waitForTimeout(700);
     const g4 = await gf.pg.evaluate(() => ({ sex: window.__cy.S.sex, on: window.__cy.lfCyOn(), kept: Object.keys(window.__cy.S.cy.d).length }));
-    ok('Settings asks Female, Male or Skip, starting on Skip; choosing Female brings the cycle back with everything logged, and choosing Male puts it away again while keeping it', /Female=false/.test(g0.seg) && /Skip=true/.test(g0.seg) && g1.sex === 'f' && g1.on && g1.pressed === 'true' && g2.row && g2.side === 'On' && g3.h === 'period in 6 days' && g3.marks > 0 && g4.sex === 'm' && !g4.on && g4.kept === 14, { g0, g1, g2, g3, g4 });
+    ok('Settings asks Female, Male or Skip, starting on Skip; choosing Female brings the cycle back with everything logged, and choosing Male puts it away again while keeping it', /Female=false/.test(g0.seg) && /Skip=true/.test(g0.seg) && g1.sex === 'f' && g1.on && g1.said === 'Female' && g2.row && g2.side === 'On' && g3.h === 'period in 6 days' && g3.marks > 0 && g4.sex === 'm' && !g4.on && g4.kept === 14, { g0, g1, g2, g3, g4 });
     await gf.c.close();
     /* TURNING IT ON: the last period is optional, and with it the calendar has something to count from at once */
     await off.pg.click('#lfRowCycle'); await off.pg.waitForTimeout(600);
@@ -2827,11 +2827,11 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('a day with a workout opens the workout, with one row saying where in the cycle it was; a rest day has the same row, and pressing it logs that day; the key under the grid opens it on today', w25.wo && !w25.cy && w25.row === 'Period day 2' && w25.view === 0 && j26.row === 'Period day 3' && j26.log === 'Thu 26 Nov log' && jk.view === 1 && jk.day === 'Today', { w25, j26, jk });
     /* EVERYTHING ABOUT THE CYCLE IS LOGGED THERE */
     await goDay(m.pg, '2026-11-25');
-    const d1 = await m.pg.evaluate(() => { const c = [...document.querySelectorAll('.lf-sheet')].pop(); return { day: c.querySelector('h2').textContent, ph: c.querySelector('.lf-cy-ph').textContent, fl: c.querySelectorAll('.lf-cy-fl .lf-pill').length, sx: c.querySelectorAll('.lf-cy-sx .lf-pill').length, tip: !!c.querySelector('.lf-cy-tip') }; });
+    const d1 = await m.pg.evaluate(() => { const c = [...document.querySelectorAll('.lf-sheet')].pop(); return { day: c.querySelector('h2').textContent, ph: c.querySelector('.lf-cy-ph').textContent, fl: c.querySelectorAll('.lf-cy-fl .st-t').length, sx: c.querySelectorAll('.lf-cy-sx .st-t').length, tip: !!c.querySelector('.lf-cy-tip') }; });
     ok('a day is logged in its own sheet: the phase and cycle day, bleeding in one row with spotting first, and eight ways you might have felt, with the phase advice left to the Training card', d1.day === 'Wed 25 Nov' && /Period · cycle day 2/.test(d1.ph) && d1.fl === 4 && d1.sx === 8 && !d1.tip, d1);
-    await m.pg.click('.lf-cy-fl [data-f="3"]'); await m.pg.waitForTimeout(150); await m.pg.click('.lf-cy-sx .lf-pill:nth-child(2)'); await m.pg.waitForTimeout(200);
+    await m.pg.click('.lf-cy-fl [data-f="3"]'); await m.pg.waitForTimeout(150); await m.pg.click('.lf-cy-sx .st-t:nth-child(2)'); await m.pg.waitForTimeout(200);
     const d2 = await m.pg.evaluate(() => { const c = window.__cy.S.cy; return { flow: c.d['2026-11-25'], sx: (c.sx['2026-11-25'] || []).join() }; });
-    await m.pg.click('.lf-cy-sx .lf-pill:nth-child(2)'); await m.pg.click('.lf-cy-sx .lf-pill:nth-child(2)'); await m.pg.waitForTimeout(200);
+    await m.pg.click('.lf-cy-sx .st-t:nth-child(2)'); await m.pg.click('.lf-cy-sx .st-t:nth-child(2)'); await m.pg.waitForTimeout(200);
     const d3 = await m.pg.evaluate(() => (window.__cy.S.cy.sx['2026-11-25'] || []).length);
     ok('a flow level and a symptom are saved on that day, and pressing the symptom past strong takes it off', d2.flow === 3 && d2.sx === 'headache' && d3 === 0, { d2, d3 });
     await m.pg.evaluate(() => window.scrollTo(0, 300)); const sy0 = await m.pg.evaluate(() => Math.round(window.pageYOffset));
@@ -3124,7 +3124,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       ok('the coach plans from a Standard session exactly as from one you said nothing about', !sn.crash && sn.std === sn.none && sn.weak !== sn.none, sn);
       const nofw = await one({ on: 0, pl: 5, cl: 28, d: {}, sx: {} }, async (pg) => { await pg.evaluate(() => { const T = window.__cy; T.lfSummary(T.S.wo[0], [], false); }); await pg.waitForTimeout(900); return pg.evaluate(() => [document.querySelectorAll('#lfFin').length, document.querySelectorAll('#lfFeel').length].join()); }, { wo: [LW('2026-12-15', 60, 8)] });
       ok('with cycle tracking off it is asked just the same', nofw === '1,1', nofw);
-      const gr = await one(C(THREE), async (pg) => { await pg.evaluate(() => window.__cy.lfCyLogSheet('2026-12-15')); await pg.waitForTimeout(900); return pg.evaluate(() => { const g = [...document.querySelectorAll('.lf-cy-sx .lf-pill')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.top), b.scrollWidth <= b.clientWidth + 1]; }); return { n: g.length, w: new Set(g.map((x) => x[0])).size, h: new Set(g.map((x) => x[1])).size, rows: new Set(g.map((x) => x[2])).size, ok: g.every((x) => x[1] >= 44 && x[3]) }; }); });
+      const gr = await one(C(THREE), async (pg) => { await pg.evaluate(() => window.__cy.lfCyLogSheet('2026-12-15')); await pg.waitForTimeout(900); return pg.evaluate(() => { const g = [...document.querySelectorAll('.lf-cy-sx .st-t')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.top), b.scrollWidth <= b.clientWidth + 1]; }); return { n: g.length, w: new Set(g.map((x) => x[0])).size, h: new Set(g.map((x) => x[1])).size, rows: new Set(g.map((x) => x[2])).size, ok: g.every((x) => x[1] >= 44 && x[3]) }; }); });
       ok('the symptoms are two even rows of four, every one the same box and uncut', !gr.crash && gr.n === 8 && gr.w === 1 && gr.h === 1 && gr.rows === 2 && gr.ok, gr);
     }
     /* AT 320 NOTHING RUNS OFF THE SIDE and every control is at least 44 high */
@@ -3496,9 +3496,31 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('Training now is one line at 320, 375 and 390 wide, whatever badges they wear', liv.length === 15 && liv.every((x) => x.lines === 1), liv);
     ok('and it never runs into the badges, nor does the name', rows.length === 24 && rows.every((x) => !x.over && !x.nameOver), rows.filter((x) => x.over || x.nameOver));
     ok('a name as long as Christopher is never cut, even beside six badges and stickers', rows.filter((x) => x.n === 'Christopher').length === 5 && rows.every((x) => x.name && x.wkIn), rows.filter((x) => !x.name || !x.wkIn));
-    ok('a row where somebody is training is as tall as one where nobody is, and nothing runs off the side', at.slice(0, 3).every((a) => { const h = a.filter((x) => x.h).map((x) => x.h); return Math.max(...h) - Math.min(...h) <= 8; }) && pg.every((x) => x.sw), at.map((a) => a.map((x) => x.h)));
+    ok('every card is one height, training or not, but for a long name beside six badges, which takes one more line and never two; and nothing runs off the side', at.every((a) => { const h = a.filter((x) => x.h && x.n !== 'Christopher').map((x) => x.h), c = a.find((x) => x.n === 'Christopher').h; return new Set(h).size === 1 && c - h[0] >= 0 && c - h[0] <= 20; }) && pg.every((x) => x.sw), at.map((a) => a.map((x) => x.h)));
     ok('on Home and the calendar the workout name, the goal line and the streak are each one whole line', pg.every((x) => x.seen === 3 && !x.cut.length), pg);
     ok('the dot breathes and throws no ring, which an iPhone drew as a dark square', liv.every((x) => x.anim === 'fr-live-c') && pg.every((x) => !x.ring), [liv[0], pg[0]]);
+  }
+  /* ── FRIENDS IS A CARD A PERSON, on request, with this week as seven bars in place of thirty days. A phone's thirty days end on the day it SENT them, so each is checked against a record sent today, on Monday and last week ── */
+  {
+    const c = await browser.newContext({ ...PHONE, colorScheme: 'dark', serviceWorkers: 'block' }); await c.addInitScript(freeze('2026-12-16T18:00:00'));
+    const z = (e) => '0'.repeat(30 - e.length) + e, M = { m: '2026-12-14' }, mk = (n, g, d, last, tr, wk) => ({ c: n.toUpperCase() + 'WK234', n, s: { goal: g, wk, d: z(d), last, tr: Object.assign({ w8: Array.from({ length: 8 }, (_, i) => [i === 7 ? wk : 1, 1, 1, 1]) }, tr), ac: 200 } });
+    const fr = { on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'Me', list: [mk('Ana', 4, '101', '2026-12-16', M, 2), mk('Ben', 3, '0101', '2026-12-14', M, 1), mk('Cal', 5, '11111', '', { m: '2026-12-07' }, 5), mk('Dee', 3, '1110f1', '2026-12-15', M, 1), mk('Eve', 6, 'r10', '2026-12-15', M, 1), mk('Fay', 12, '1000', '2026-12-13', M, 0)] };
+    await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__lfNoXmas = 1; try { localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, xmOff: true, prog: 'ul', wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [{ id: 'm1', d: '2026-12-15', s: 1765789200000, e: 1765792800000, n: 'Day', x: [{ id: 'bench', n: 'Bench', sets: [{ w: 60, r: 8 }] }] }] }))}); localStorage.setItem('lift.fr.v1', ${JSON.stringify(JSON.stringify(fr))}); } catch (e) {}`);
+    await c.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname), (r) => r.fulfill({ status: 503, body: '{}' }));
+    const p = await c.newPage(); p.on('pageerror', (e) => errors.push('friends week: ' + e.message)); await p.goto(BASE + '/lift/'); await p.waitForTimeout(900); await p.click('.lf-bar [data-v="fr"]'); await p.waitForTimeout(1200);
+    const w = await p.evaluate(() => { const rg = document.querySelector('.fr-rg-w').closest('.lf-card'), page = getComputedStyle(document.body).backgroundColor; return { ringOwn: !!rg && !rg.querySelector('.fr-row'), rows: [...document.querySelectorAll('#frBoard .fr-row')].map((r) => { const cs = getComputedStyle(r), wk = r.querySelector('.fr-wk'), g = document.createRange(); g.selectNodeContents(wk); const i = [...r.querySelectorAll('.fr-strip i')], b = i.map((x) => x.getBoundingClientRect()); return { n: r.dataset.n, wk: wk.textContent, d: i.map((x) => (x.classList.contains('is-on') ? 1 : x.classList.contains('is-fz') ? 'f' : 0)).join(''), line: new Set([...g.getClientRects()].map((q) => Math.round(q.bottom))).size, h: Math.round(r.getBoundingClientRect().height), card: cs.backgroundColor !== page && parseFloat(cs.borderTopLeftRadius) >= 16 && !r.parentNode.closest('.lf-card'), row: b.length === 7 && b.every((q, k) => Math.abs(q.top - b[0].top) < 1 && (!k || (q.left > b[k - 1].right + 2 && Math.abs(q.width - b[0].width) < 1))) }; }) }; });
+    const by = Object.fromEntries(w.rows.map((x) => [x.n, x]));
+    ok('the ring has a card of its own and everybody under it has theirs', w.ringOwn && w.rows.length === 7 && w.rows.every((x) => x.card), w);
+    const gl = await p.$$eval('.fr-rg-w .fr-rg-a', (a) => a.map((x) => ({ lead: x.classList.contains('is-lead'), f: getComputedStyle(x).filter })));
+    ok('every ring on the Friends card has a slight glow', gl.length >= 4 && gl.some((x) => !x.lead) && gl.every((x) => /drop-shadow/.test(x.f)) && await p.evaluate(() => { const k = [...document.querySelectorAll('.fr-rg-w > svg g > circle')]; return k.findLastIndex((x) => !x.getAttribute('class')) < k.findIndex((x) => x.classList.contains('fr-rg-a')); }), gl);
+    ok('each has seven bars side by side, one size, Monday to Sunday', w.rows.every((x) => x.row), w.rows);
+    ok('the bars are the days they trained this week, whenever their phone last sent them', by.Me.d === '0100000' && by.Ana.d === '1010000' && by.Ben.d === '1000000' && by.Eve.d === '0100000' && by.Fay.d === '0000000', w.rows.map((x) => [x.n, x.d]));
+    ok('last week is not drawn as this one, and a freeze is a mark of its own', by.Cal.d === '0000000' && by.Cal.wk === '0/5' && by.Dee.d === 'f100000', [by.Cal, by.Dee]);
+    ok('days done and the goal are side by side on one line, two figures wide too', w.rows.every((x) => x.line === 1 && /^\d+\/\d+$/.test(x.wk)) && by.Fay.wk === '0/12', w.rows.map((x) => [x.wk, x.line]));
+    ok('and every card is one height', new Set(w.rows.map((x) => x.h)).size === 1, w.rows.map((x) => x.h));
+    await p.locator('#frBoard .fr-row[data-n="Ana"] .fr-open').click({ position: { x: 20, y: 12 } }); await p.waitForTimeout(900);
+    ok('the thirty days are on their own page', await p.locator('#frGrid .lf-day').count() === 30);
+    await c.close();
   }
   /* ── ONE MESSAGE AT A TIME from the top: training with a friend says several things close together, and they lay on top of each other */
   {
@@ -3580,7 +3602,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const openF = async (mode, plain) => {
       const c = await browser.newContext(Object.assign({}, PHONE, { colorScheme: mode, serviceWorkers: 'block' })); await c.addInitScript(freeze('2026-12-04T18:00:00'));
       const wo = []; for (let k = 0; k < 9; k++) { const d = new Date(2026, 9, 6 + k * 7, 8), ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); const x = (id, w, r) => ({ id, n: id, sets: [{ w, r }, { w, r }] }); wo.push({ id: 'h' + k, d: ds, s: d.getTime(), e: d.getTime() + 36e5, n: 'Day', x: [x('bench', 40 + k * 2.5, 8), x('squat', 60 + k * 5, 8), x('row', 40 + k * 2.5, 8), x('ohp', k < 6 ? 30 + k * .5 : 32.5, 8), x('curl', k ? 12 : 14, 8)] }); }
-      const seed = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, xmOff: true, prog: 'ppl', wkSum: '9999-12-31', wkDone: '9999-12-31', moSum: '9999-12', wo }, days = '1'.repeat(10) + 'f'.repeat(10) + '0'.repeat(10);
+      const seed = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, xmOff: true, prog: 'ppl', wkSum: '9999-12-31', wkDone: '9999-12-31', moSum: '9999-12', wo }, days = '1'.repeat(10) + 'f'.repeat(10) + '0'.repeat(5) + '1f0f1';
       const fr = { on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'Me', list: [{ c: 'AAAA2222', n: 'Sam', s: { ac: 200, goal: 4, wk: 3, d: days } }] };
       await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); localStorage.setItem('lift.fr.v1', ${JSON.stringify(JSON.stringify(fr))}); localStorage.setItem('lift.mode.v1', '${mode}'); ${plain ? '' : "localStorage.setItem('lift.look.v1', 'bali');"} } } catch (e) {}`);
       await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' })); const p = await c.newPage(); p.on('pageerror', (e) => errors.push('hills: ' + e.message));
@@ -3597,7 +3619,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       }
       await p.evaluate(() => { __hl.go('fr'); }); await p.waitForTimeout(700);
       const fz = await p.evaluate(() => { const row = [...document.querySelectorAll('.fr-row')].find((r) => /Sam/.test(r.textContent)), z = row.querySelector('.fr-strip .is-fz'), on = row.querySelector('.fr-strip .is-on'), px = (v) => { const e = document.createElement('i'); e.style.color = v; row.appendChild(e); const o = getComputedStyle(e).color; e.remove(); return o; }; __hl.frSheet(__hl.FRS.list[0]); const g = document.querySelector('#frGrid .is-fz'), s = getComputedStyle(z).boxShadow, miss = row.querySelector('.fr-strip i:not(.is-on):not(.is-fz)'); return { shown: getComputedStyle(z).backgroundColor !== getComputedStyle(miss).backgroundColor, n: row.querySelectorAll('.is-fz').length, on: getComputedStyle(on).backgroundColor, ring: (s.match(/^(rgba?\([^)]+\)|color\([^)]+\))/) || [])[0], app: px('var(--log)'), page: getComputedStyle(g).borderTopColor, ice: getComputedStyle(g.querySelector('svg')).color }; });
-      ok('a freeze on the Friends list wears that person\'s profile colour, not the app\'s, on the row and on their page (' + (plain ? 'the usual look, ' : 'Solvas, ') + mode + ')', fz.n === 10 && fz.shown && fz.ring === fz.on && fz.page === fz.on && fz.ice === fz.on && fz.on !== fz.app, fz);
+      ok('a freeze on the Friends list wears that person\'s profile colour, not the app\'s, on the row and on their page (' + (plain ? 'the usual look, ' : 'Solvas, ') + mode + ')', fz.n === 2 && fz.shown && fz.ring === fz.on && fz.page === fz.on && fz.ice === fz.on && fz.on !== fz.app, fz);
       await c.close();
     }
   }
@@ -4006,7 +4028,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('the words are in front and the body goes on behind them, and no word runs off its card', flat.every((x) => x.front && x.behind && x.right <= -8), flat.filter((x) => !(x.front && x.behind && x.right <= -8)));
     ok('the whole week is under the words and over Details, a line a day, on the smallest phone too', flat.every((x) => x.gap >= 8 && x.go >= 6 && x.one && x.days >= 4) && po[0].find((x) => x.n === 'Seven Day Split').days === 7, flat.filter((x) => !(x.gap >= 8 && x.go >= 6 && x.one)));
     ok('the muscles take the app colour at its bright strength, and the words are read on black and on cream', po[0].every((x) => x.pc === 'rgb(163, 90, 237)') && po[1].every((x) => x.pc === 'rgb(54, 197, 184)') && flat.every((x) => x.c1 >= 3 && x.c2 >= 4.5) && po[0][0].bg !== po[1][0].bg, [Math.min(...flat.map((x) => x.c1)), Math.min(...flat.map((x) => x.c2)), po[0][0].pc, po[0][0].bg, po[1][0].bg]);
-    const cq = await open(); const crd = await cq.pg.evaluate(async () => { document.querySelector('.lf-bar [data-v="you"]').click(); await new Promise((r) => setTimeout(r, 300)); document.querySelector('#lfSet').click(); await new Promise((r) => setTimeout(r, 500)); const e = document.querySelector('#lfCredit'), b = document.querySelector('#lfCredits'); if (!e || !b) return null; const shut = e.getBoundingClientRect().height, h = b.getBoundingClientRect().height; b.click(); return [e.getBoundingClientRect().height ? e.textContent : '', e.querySelector('a').href, shut, h, b.getAttribute('aria-expanded')]; }); await cq.c.close();
+    const cq = await open(); const crd = await cq.pg.evaluate(async () => { document.querySelector('.lf-bar [data-v="you"]').click(); await new Promise((r) => setTimeout(r, 300)); document.querySelector('#lfSet').click(); await new Promise((r) => setTimeout(r, 500)); const e = document.querySelector('#lfCredit'), b = document.querySelector('#lfCredits'); if (!e || !b) return null; const shut = e.getBoundingClientRect().height, h = b.offsetHeight; b.click(); return [e.getBoundingClientRect().height ? e.textContent : '', e.querySelector('a').href, shut, h, b.getAttribute('aria-expanded')]; }); await cq.c.close();
     ok('the makers of the body are named at the foot of Settings, behind Credits', crd && crd[2] === 0 && crd[3] >= 43.9 && crd[4] === 'true' && /BodyParts3D/.test(crd[0]) && /Database Center for Life Science/.test(crd[0]) && /by-sa\/2\.1\/jp/.test(crd[1]), crd);
 
     /* THE WEEK'S BARS are in proportion */

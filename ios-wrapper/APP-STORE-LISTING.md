@@ -25,7 +25,7 @@ Log a set at a time with last time's weight and reps right beside it. A smart su
 - Share a clean card of your workout
 - Friends: compare how often you train, never what you lifted
 
-No account, no ads, no tracking. Friends is optional and off until you turn it on.
+No ads, no tracking. Friends is optional and off until you turn it on.
 
 **App Privacy (nutrition label):**
 - Data collected: only if Friends is on or Solva Food is connected. Friends: "User Content > Other user content" (the display name) and "Usage Data > Product interaction" (training counts). Solva Food: "Health & Fitness > Fitness" (workouts, minutes and sets a day) and "Health & Fitness > Health" (latest body weight). Linked to identity: No. Used for tracking: No. Purpose: App functionality.
