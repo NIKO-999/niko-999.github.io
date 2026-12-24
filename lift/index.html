@@ -1350,10 +1350,12 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .fr-live::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--log-g, var(--log)); box-shadow: 0 0 0 0 color-mix(in srgb, var(--log) 60%, transparent); animation: fr-live 1.6s ease-out infinite; }
 @keyframes fr-live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--log) 60%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
 @media (prefers-reduced-motion: reduce) { .lf-burst i, .fr-live::before, .lf-fin-ok { animation: none; } .lf-burst i, .lf-burst u, .lf-burst s { display: none; } }
-.fr-rg { padding: 14px 16px 6px; }
+.fr-rg { display: grid; gap: 10px; }
+.fr-rg-c { padding: 14px 16px; }
 .fr-rg-w { display: grid; place-items: center; margin: 2px 0 8px; }
 .fr-rg-w > svg { width: 180px; height: 180px; display: block; overflow: visible; }
-.fr-rg-a { transition: stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1); }
+/* every ring has a slight glow in its own colour, on request; whoever is in front, or training, has the stronger one */
+.fr-rg-a { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--rc) 70%, transparent)); transition: stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1); }
 .fr-rg-cm { opacity: 0; filter: drop-shadow(0 0 4px var(--rc)); animation: fr-comet 1.1s .15s cubic-bezier(.2,.8,.2,1) forwards; }
 @keyframes fr-comet { 0% { stroke-dashoffset: var(--o0); opacity: 0; } 15% { opacity: .95; } 80% { opacity: .95; } 100% { stroke-dashoffset: var(--o1); opacity: 0; } }
 .fr-rg-a.is-shut { animation: fr-rg-shut 1s 1.05s ease-out; }
@@ -1380,27 +1382,14 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 @keyframes fr-passed { 0% { transform: translateY(calc(var(--n) * var(--rh) * -1)); opacity: .55; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .fr-lg-r.is-pass, .fr-lg-r.is-passed { animation: none; } }
 .fr-lg-r.is-lead i { box-shadow: 0 0 6px 1px var(--rc), 0 0 14px color-mix(in srgb, var(--rc) 55%, transparent); }
-.fr-lg-r.is-lead span { text-shadow: 0 0 10px color-mix(in srgb, var(--rc) 60%, transparent); }
+/* the name clips what does not fit, and it clipped its own glow into a box: the clip is wider, and nothing moves */
+.fr-lg-r.is-lead span { padding: 10px 12px; margin: -10px -12px; text-shadow: 0 0 10px color-mix(in srgb, var(--rc) 60%, transparent); }
 .fr-lg-r.is-lead b { color: var(--ink); }
 .fr-rg-a.is-lead:not(.is-live):not(.is-shut) { animation: fr-lead 3.2s ease-in-out infinite; }
 @keyframes fr-lead { 0%, 100% { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--rc) 55%, transparent)); } 50% { filter: drop-shadow(0 0 9px color-mix(in srgb, var(--rc) 85%, transparent)); } }
-#frRings #frBoard.is-compact .fr-row { padding: 9px 0; row-gap: 6px; }
-#frRings #frBoard.is-compact .fr-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; white-space: nowrap; }
-#frRings #frBoard.is-compact .fr-t b { flex: 0 1 auto; min-width: 3.5ch; max-width: 100%; }
-/* the span clips what does not fit, and it clipped the pulse ring round the Training now dot into a dark square: the clip box is 8px larger every way, the margin takes it back, so the ring has room and nothing moves */
-#frRings #frBoard.is-compact .fr-t > span { flex: 0 1 auto; min-width: 0; font-size: 11px; overflow: hidden; padding: 8px; margin: -8px; }
-/* TRAINING NOW GIVES WAY, NEVER THE NAME: on the compact list the "since" time goes, and the label shrinks, so the friend's name always shows */
-#frRings #frBoard.is-compact .fr-live-b { font-size: 10.5px; white-space: nowrap; }
-#frRings #frBoard.is-compact .fr-live-b .fr-since { display: none; }
-/* on the compact list the link count is there whole or not at all: with no room beside Training now it wraps to a line that is not shown */
-#frRings #frBoard.is-compact .fr-t > span:has(.fr-live) { display: flex; flex-wrap: wrap; align-items: center; row-gap: 20px; box-sizing: border-box; height: 32px; }
-#frRings #frBoard.is-compact .fr-strip { margin-top: 0; gap: 1.5px; }
-#frRings #frBoard.is-compact .fr-strip i { height: 4px; }
-#frRings #frBoard.is-compact .fr-wk { font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .fr-rg-a.is-lead { animation: none; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rc) 70%, transparent)); } }
-#frRings .fr-row { padding: 12px 0; }
 .fr-row.is-off { display: none !important; }
-#frSearch { margin: 4px 0 10px; }
+#frSearch { margin: 0; }
 #frRings .fr-live { color: var(--rc); }
 #frRings .fr-live::before { background: var(--rc); animation-name: fr-live-c; }
 /* on a friend's row it is THEIR colour: --good is the page's, which is yours */
@@ -1411,7 +1400,6 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
   .fr-top { gap: 10px; }
   .fr-top .fr-rg-w > svg { width: 112px; height: 112px; }
   .fr-lg-r { font-size: 13px; gap: 6px; }
-  .fr-live-b .fr-since { display: none; }
   /* badges and stickers together can be six: the name keeps its room */
   .fr-bg > :nth-child(n + 5) { display: none; }
   .lf-pgr { gap: 8px; padding: 12px; }
@@ -1450,29 +1438,26 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 /* THE DOT BREATHES, it does not throw a ring: an iPhone drew the ring's box as a dark square round the dot */
 @keyframes fr-live-c { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: .4; transform: scale(.8); } }
 .fr-bg { display: flex; gap: 2px; }
-/* the coins take their own press, over the row's open control */
-#frRings .fr-row > .fr-bg { pointer-events: auto; z-index: 1; }
-.fr-strip { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; margin-top: 6px; }
-.fr-strip i { height: 6px; border-radius: 2px; background: var(--mark-off); }
+/* A CARD A PERSON, the shape of a Quick action: their name, what they are doing, what they wear, and the week as seven bars in their colour. The thirty days are on their page. */
+#frBoard { display: grid; gap: 10px; }
+#frBoard .fr-row { position: relative; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; min-height: 66px; box-sizing: border-box; padding: 13px 18px 14px; border: 0; border-radius: 20px; background: var(--card); box-shadow: var(--card-shadow); }
+#frBoard .fr-open { border-radius: inherit; }
+/* a name is never cut for what is beside it: with no room, what they are doing goes under it */
+#frBoard .fr-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; white-space: nowrap; }
+#frBoard .fr-t > b { flex: 0 1 auto; max-width: 100%; line-height: 1.25; }
+#frBoard .fr-t > span { flex: 0 1 auto; min-width: 0; line-height: 1.25; }
+#frBoard .fr-live-b { line-height: 1.25; white-space: nowrap; }
+/* the coins take their own press, over the row's open control. Their light stays in the card: a gold one lit half the board. */
+#frBoard .fr-row > .fr-bg { pointer-events: auto; z-index: 1; margin: -4px 0; }
+#frBoard .lf-coin img { filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+#frBoard .fr-wk { display: block; font-weight: 700; font-size: 15px; line-height: 1.25; white-space: nowrap; }
+#frBoard .fr-wk s { text-decoration: none; font-weight: 600; color: var(--dim); }
+.fr-strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.fr-strip i { height: 5px; border-radius: 9px; background: var(--mark-off); }
 .fr-strip i.is-on { background: var(--rc, var(--ink)); }
-.fr-strip i.is-rest { background: none; box-shadow: inset 0 0 0 1px var(--dim); }
 /* a freeze is one of THEIR days, so it wears their profile colour like the days beside it, never the app's */
 .fr-strip i.is-fz { background: color-mix(in srgb, var(--rc, var(--log)) 40%, transparent); box-shadow: inset 0 0 0 1px var(--rc, var(--log)); }
-#frRings .fr-row { grid-template-columns: 12px minmax(0, 1fr) auto auto; align-items: center; }
-#frRings .fr-rg-k { align-self: center; }
-#frRings .fr-strip { grid-column: 2 / -1; margin-top: 2px; }
-#frRings .fr-row { row-gap: 8px; }
-/* WHAT THEY ARE DOING HAS A LINE OF ITS OWN, under the name and the badges and as wide as the row. It shared the name's column, which is whatever the badges leave: three badges on a 390 phone left "Training now \00b7 since 10:13 am" a hundred and fifty pixels, and it broke over four lines. Never wrapped now, whatever they are wearing. */
-#frRings #frBoard:not(.is-compact) .fr-t { display: contents; }
-#frRings #frBoard:not(.is-compact) .fr-t > b { grid-column: 2; grid-row: 1; min-width: 0; }
-#frRings #frBoard:not(.is-compact) .fr-row > .fr-bg { grid-column: 3; grid-row: 1; margin: -6px 0 -2px; }
-#frRings #frBoard:not(.is-compact) .fr-row > .fr-wk { grid-column: 4; grid-row: 1; }
-#frRings #frBoard:not(.is-compact) .fr-t > span { grid-column: 2 / -1; grid-row: 2; display: flex; align-items: center; min-width: 0; min-height: 16px; margin-top: -5px; white-space: nowrap; justify-self: start; pointer-events: none; }
-#frRings #frBoard:not(.is-compact) .fr-row > .fr-rg-k { grid-row: 1 / 3; }
-#frRings #frBoard:not(.is-compact) .fr-strip { grid-row: 3; }
-.fr-rg-k { width: 12px; height: 12px; border-radius: 50%; background: var(--rc); }
-#frRings .fr-row.is-me .fr-t b { color: var(--ink); }
-#frRings .fr-wk { font-weight: 700; font-size: 15px; }
+@media (max-width: 359px) { #frBoard .fr-row { padding-left: 14px; padding-right: 14px; gap: 10px 8px; } }
 /* THE SEVEN APP COLOURS, four and three, each drawn as the icon it puts on the Home Screen. The one you are on has a ring in its own colour. */
 .lf-skn { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px; margin: 2px 0 6px; }
 .lf-skn button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0; border-radius: 16px; color: var(--dim); font-size: 13px; font-weight: 500; }
@@ -2209,13 +2194,6 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-bdr circle { fill: none; stroke-width: 2; }
 .lf-bdr .bg { stroke: color-mix(in srgb, var(--ink) 9%, transparent); }
 .lf-bdr .fg { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-linecap: round; }
-#frBoard .fr-row { position: relative; }
-/* the weeks on goal together, a small link in their colour */
-.fr-duo { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 0 5px 0 4px; border-radius: 999px; font-style: normal; font-size: 10px; line-height: 16px; font-weight: 700; color: var(--rc); background: color-mix(in srgb, var(--rc) 16%, transparent); vertical-align: 1px; }
-.fr-duo .lf-ic { width: 10px; height: 10px; stroke-width: 2.4; }
-/* THE NUMBER IN THE PILL IS PILL-SIZED: it is a b inside .fr-t, which sets every b in a row to the 15px name type with a fixed width for the figure, so the weeks-in-a-row pill came out long, with the number big and a gap behind it. */
-.fr-t .fr-duo b { font-size: inherit; font-weight: inherit; min-width: 0; overflow: visible; text-overflow: clip; }
-#frRings #frBoard.is-compact .fr-t .fr-duo b { flex: none; min-width: 0; max-width: none; }
 /* IN SYNC: a pill over the rings, your dot and theirs, the live rings breathing as one */
 .fr-sync { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px auto 6px; padding: 5px 12px 5px 8px; width: max-content; max-width: 100%; border-radius: 999px; font-size: 12px; font-weight: 600;
   background: color-mix(in srgb, var(--log) 12%, var(--card2)); box-shadow: 0 0 18px color-mix(in srgb, var(--log) 22%, transparent); }
@@ -3740,7 +3718,7 @@ body:not(.lf-v-home){background:${U(C)} top calc(var(--safe-t) - 7px) right/190p
 .lf-pv-t{background:#e4ebcb!important;padding-left:22px!important;position:relative}.lf-pv-t::before{content:'';position:absolute;left:7px;top:50%;width:12px;height:12px;margin-top:-6px;background:${U(small('#5f8a3a'))} center/12px no-repeat}
 .lf-zt .rl{top:8px!important;height:8px!important;border-radius:4px!important;background:#d9d2b6!important;box-shadow:none!important}.lf-zt .zo{top:8px!important;height:8px!important;border-radius:0!important;background:#a9c07b!important;border:0!important;box-shadow:none!important}.lf-zt .fi{top:8px!important;height:8px!important;border-radius:4px 0 0 4px!important;background:#6c9440!important}.lf-zt::after{content:'';position:absolute;left:0;right:0;top:7px;height:10px;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/22 - 2px),var(--lb-sh,#fffcf4) calc(100%/22 - 2px) calc(100%/22))}.lf-zt .dt{z-index:1;top:3px!important;width:18px!important;height:18px!important;margin-left:-9px!important;box-sizing:border-box;border:3px solid #4c7430!important;border-radius:50%!important;box-shadow:none!important;background:var(--lb-sh,#fffcf4)!important}.lf-zt input{z-index:2}#lfZnRows .lf-zr{border-top:0!important;padding:9px 0!important}#lfZnRows .lf-vnt.is-green:not(:focus-visible){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden!important;clip-path:inset(50%)!important}#lfZnRows .lf-vnt.is-orange,#lfZnRows .lf-vnt.is-red,#lfZnRows .lf-vnt.is-yellow{color:#a8502f!important;font-size:11px!important}html:root{--cy:#b85a3c!important;--cy-i:#a8502f!important;--on-cy:#fffcf4!important;--cyo:#4f8f7d!important}.lf-cyring-c path{stroke-linecap:round!important;stroke-dasharray:0 4!important;stroke-dashoffset:-1!important;stroke-width:8px!important;stroke:#d9d2b6!important;animation:none!important}.lf-cyring-c path.is-m{stroke:#b85a3c!important;stroke-width:13px!important}.lf-cyring-c path.is-o{stroke:#4f8f7d!important;stroke-width:13px!important}.lf-cyring-c path.is-w{stroke:#dfae9a!important;stroke-width:10px!important}.lf-cyr-at{stroke:#b85a3c!important;stroke-width:4px!important}
 .lf-bcol>i>i,.lf-bcol i i{background:#6c9440!important}
-section:has(#frBoard) .lf-card,.lf-card:has(#frBoard){filter:saturate(.55) brightness(.99)}body:has(section:not([hidden]) #frBoard){background-image:none!important}#lfGo::after,#lfGo>:not(:first-child),#lfGo svg,#lfGo i{display:none!important}.fr-rg-w.is-fl>svg:not(.lb-fl){opacity:0!important}.lb-fl{position:absolute;inset:-8px;width:calc(100% + 16px)!important;height:calc(100% + 16px)!important;overflow:visible}.fr-lg-r:has(.lb-fi){grid-template-columns:24px minmax(0,1fr) auto!important}.fr-lg-r i.lb-fi{width:24px!important;height:24px!important;background:none!important;border-radius:0!important;box-shadow:none!important;display:block}.lb-fs{width:24px;height:24px;display:block;overflow:visible}.fr-strip{gap:2px!important}.fr-strip i{height:7px!important;border:0!important;border-radius:4px!important;box-shadow:none!important}.fr-strip i.is-rest,.fr-strip i:not(.is-on):not(.is-fz){background:#d9d2b6!important}.fr-strip i.is-fz{box-shadow:inset 0 0 0 1px var(--rc)!important}.fr-strip i.is-on+i.is-on{border-top-left-radius:1px!important;border-bottom-left-radius:1px!important}.fr-strip i.is-on:has(+ i.is-on){border-top-right-radius:1px!important;border-bottom-right-radius:1px!important}.lf-btn.is-log,.lf-btn{font-weight:400!important}
+section:has(#frBoard) .lf-card,#frBoard .fr-row{filter:saturate(.55) brightness(.99)}body:has(section:not([hidden]) #frBoard){background-image:none!important}#lfGo::after,#lfGo>:not(:first-child),#lfGo svg,#lfGo i{display:none!important}.fr-rg-w.is-fl>svg:not(.lb-fl){opacity:0!important}.lb-fl{position:absolute;inset:-8px;width:calc(100% + 16px)!important;height:calc(100% + 16px)!important;overflow:visible}.fr-lg-r:has(.lb-fi){grid-template-columns:24px minmax(0,1fr) auto!important}.fr-lg-r i.lb-fi{width:24px!important;height:24px!important;background:none!important;border-radius:0!important;box-shadow:none!important;display:block}.lb-fs{width:24px;height:24px;display:block;overflow:visible}.fr-strip i{height:6px!important;border:0!important;border-radius:4px!important;box-shadow:none!important}.fr-strip i.is-rest,.fr-strip i:not(.is-on):not(.is-fz){background:#d9d2b6!important}.fr-strip i.is-fz{box-shadow:inset 0 0 0 1px var(--rc)!important}.lf-btn.is-log,.lf-btn{font-weight:400!important}
 .lf-seg [aria-pressed=true]{font-weight:500}
 .lf-tag>svg>*,.lf-sk-h>svg>*,.lf-rd-key>svg>*{display:none}.lf-tag[data-k=streak]>svg,.lf-sk-h>svg{background:${U(wrap(sprout))} center/100% no-repeat!important}.lf-tag[data-k=dstreak]>svg{background:${U(wrap(sun))} center/100% no-repeat!important}.lf-rd-key>svg{background:${U(grey)} center/100% no-repeat!important}
 html:root #lfHome .lf-card{background:#fffcf4!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -3761,7 +3739,7 @@ function paint() {
   var k = dark() ? 'd' : 'l'; if (st && made === k) return;
   if (!st) { st = document.createElement('style'); st.id = 'lbCss'; document.head.appendChild(st); }
   made = k; var s = sheet();
-  st.textContent = k === 'd' ? night(s) + 'html:root{--cy:#d98a62!important;--cy-i:#e8a783!important;--on-cy:#1a0f08!important;--cyo:#6fae9b!important}.lf-cyring-c path.is-m,.lf-cyr-at{stroke:#d98a62!important}.lf-cyring-c path.is-o{stroke:#6fae9b!important}.lf-cyring-c path.is-w{stroke:#7a4d38!important}#lfZnRows .lf-vnt.is-orange,#lfZnRows .lf-vnt.is-red,#lfZnRows .lf-vnt.is-yellow{color:#e8a783!important}.lf-sheet{--lb-sh:#0b0b0c}.lb-fl .lb-on{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--pc) 70%,transparent))}.lb-fs .lb-on{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--pc) 70%,transparent))}.fr-rg-k{box-shadow:0 0 7px 1px color-mix(in srgb,var(--rc) 55%,transparent)}.lf-toast,.lf-toast button{color:#14150f!important}.lf-sheet{background:#0b0b0c!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html:root{--on-log:#0d150c!important}#lfGo,#lfGo *,.lf-btn.is-log{color:#0d150c!important}.lf-ss-rest .lf-rs-btn.is-log{color:#a9cc78!important}.lf-chk[aria-pressed=true] span{background-color:#5f8f35!important}' : s;
+  st.textContent = k === 'd' ? night(s) + 'html:root{--cy:#d98a62!important;--cy-i:#e8a783!important;--on-cy:#1a0f08!important;--cyo:#6fae9b!important}.lf-cyring-c path.is-m,.lf-cyr-at{stroke:#d98a62!important}.lf-cyring-c path.is-o{stroke:#6fae9b!important}.lf-cyring-c path.is-w{stroke:#7a4d38!important}#lfZnRows .lf-vnt.is-orange,#lfZnRows .lf-vnt.is-red,#lfZnRows .lf-vnt.is-yellow{color:#e8a783!important}.lf-sheet{--lb-sh:#0b0b0c}.lb-fl .lb-on{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--pc) 70%,transparent))}.lb-fs .lb-on{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--pc) 70%,transparent))}.lf-toast,.lf-toast button{color:#14150f!important}.lf-sheet{background:#0b0b0c!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html:root{--on-log:#0d150c!important}#lfGo,#lfGo *,.lf-btn.is-log{color:#0d150c!important}.lf-ss-rest .lf-rs-btn.is-log{color:#a9cc78!important}.lf-chk[aria-pressed=true] span{background-color:#5f8f35!important}' : s;
 }
 /* THE WELCOME, every time it is turned on and never on an ordinary open. The first word is warm and the button says what to do next. Built and removed, never hidden. */
 var WARM = [['There you are', 'We saved you a spot in the sun. Come in, take a slow breath, and start whenever you feel ready.'],
@@ -15072,10 +15050,18 @@ function frAgo(d) {
    tiles, the same thirty marks, the same bars - only what they send. */
 /* THE LAST THIRTY DAYS under a name, a mark a day: trained, rest, nothing.
    On the rings it is lit in that person's colour. */
-function frStrip(dstr) {
+function frStrip(w7) {
   var g = el('<div class="fr-strip" aria-hidden="true"></div>');
-  (dstr || '0'.repeat(30)).split('').forEach(function (ch) { g.appendChild(el('<i class="' + (ch === '1' ? 'is-on' : ch === 'r' ? 'is-rest' : ch === 'f' ? 'is-fz' : '') + '"></i>')); });
+  w7.split('').forEach(function (ch) { g.appendChild(el('<i class="' + (ch === '1' ? 'is-on' : ch === 'f' ? 'is-fz' : '') + '"></i>')); });
   return g;
+}
+/* THIS WEEK, MONDAY TO SUNDAY, out of the thirty days a phone sent. Those end on the day it SENT them, not on today, so the end is found from the last workout: its date is in the record and so is its place in the thirty. A record from another week has nothing in this one. */
+function frWk7(st, me) {
+  var o = '0000000'.split(''), d = (st && st.d) || '', mon = ymd(monday(today())), end = today(), i = d.lastIndexOf('1');
+  if (d.length !== 30 || (!me && st.tr && st.tr.m && st.tr.m !== mon)) return o.join('');
+  if (!me && i >= 0 && /^\d{4}-\d\d-\d\d$/.test(st.last || '')) { var e = addDays(new Date(st.last + 'T00:00:00'), 29 - i); if (ymd(e) <= ymd(addDays(end, 1))) end = e; }
+  for (var k = 0; k < 8; k++) { var t = addDays(end, -k), q = ymd(t); if (q >= mon && q <= ymd(addDays(monday(today()), 6))) o[(t.getDay() + 6) % 7] = d.charAt(29 - k); }
+  return o.join('');
 }
 /* YOUR SHOWCASE: up to three badges you have earned, the only ones friends
    see. Empty, it falls back to your three latest, as before. */
@@ -16900,7 +16886,7 @@ function frRings(rows) {
      longer run of weeks on goal. Until anyone has hit theirs it is whoever is
      closest to their own */
   var ls = rows.map(frStand).sort(frCmp);
-  var c = el('<div class="lf-card fr-rg" id="frRings"><div class="lf-hd"><span class="lf-lab">This week</span><span class="lf-lab">weekly goal</span></div><div class="fr-top"><div class="fr-rg-w"><svg viewBox="0 0 150 150" aria-hidden="true"><g fill="none" stroke-linecap="round" transform="rotate(-90 75 75)"></g></svg></div></div><div id="frBoard"></div></div>');
+  var c = el('<div class="fr-rg" id="frRings"><div class="lf-card fr-rg-c"><div class="lf-hd"><span class="lf-lab">This week</span><span class="lf-lab">weekly goal</span></div><div class="fr-top"><div class="fr-rg-w"><svg viewBox="0 0 150 150" aria-hidden="true"><g fill="none" stroke-linecap="round" transform="rotate(-90 75 75)"></g></svg></div></div></div><div id="frBoard"></div></div>');
   /* THE RING IS A PODIUM, NOT A ROLL CALL. A circle each stops being a picture at a dozen friends and is a blur at two hundred, and a friend who has not trained yet is an empty track that says nothing. So it draws the five furthest ahead this week, and you: the list under it is where everybody is. */
   var g = $('g', c), live0 = ls.filter(function (x) { return !x.f.gone; }), drawn = live0.filter(function (x) { return x.k > 0 || frLive(x.f.s); }).slice(0, 5), n;
   if (!drawn.some(function (x) { return x.f.me; })) { var mine0 = live0.filter(function (x) { return x.f.me; })[0]; if (mine0) drawn = drawn.slice(0, 4).concat([mine0]); }
@@ -16923,8 +16909,9 @@ function frRings(rows) {
     var key = x.f.me ? 'me' : String(x.f.c), was = key in frRgMem ? frRgMem[key] : (+frRgSeen[key] || 0), from = arrive ? 0 : key in cur ? cur[key] / len : was;
     frRgMem[key] = x.k; frRgSeen[key] = x.k;
     var up = x.k > was + 1e-6, shut = x.k >= 1 && was < 1, seg = Math.min(18, len * (x.k - was));
-    g.insertAdjacentHTML('beforeend', '<circle cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="var(--card3)" stroke-width="' + sw + '"/>'
-      + (x.k > 0 ? '<circle class="fr-rg-a' + (lv ? ' is-live' : '') + (shut ? ' is-shut' : '') + (x.k > 0 && frCmp(x, ls[0]) === 0 ? ' is-lead' : '') + '" data-k="' + esc(key) + '" data-to="' + (len * x.k).toFixed(1) + '" cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="' + paint + '" stroke-width="' + sw + '" stroke-dasharray="' + (len * from).toFixed(1) + ' ' + len.toFixed(1) + '" style="--rc:' + col + '"/>' : '')
+    /* the tracks go under every ring: drawn in turn, each one painted out the glow of the ring before it */
+    g.insertAdjacentHTML('afterbegin', '<circle cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="var(--card3)" stroke-width="' + sw + '"/>');
+    g.insertAdjacentHTML('beforeend', (x.k > 0 ? '<circle class="fr-rg-a' + (lv ? ' is-live' : '') + (shut ? ' is-shut' : '') + (x.k > 0 && frCmp(x, ls[0]) === 0 ? ' is-lead' : '') + '" data-k="' + esc(key) + '" data-to="' + (len * x.k).toFixed(1) + '" cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="' + paint + '" stroke-width="' + sw + '" stroke-dasharray="' + (len * from).toFixed(1) + ' ' + len.toFixed(1) + '" style="--rc:' + col + '"/>' : '')
       + (up && x.k > 0 ? '<circle class="fr-rg-cm" cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="#fff" stroke-width="' + (sw * .55).toFixed(1) + '" stroke-dasharray="' + seg.toFixed(1) + ' ' + len.toFixed(1) + '" style="--o0:' + (-len * was).toFixed(1) + 'px;--o1:' + (-(len * x.k - seg)).toFixed(1) + 'px;--rc:' + col + '"/>' : ''));
     if (up) grew.push(key);
     /* THEY FINISHED one since you last looked: confetti off the tip of their ring */
@@ -16993,17 +16980,17 @@ function frRings(rows) {
     $('span:last-child', pill).textContent = 'In sync with ' + who;
     var dots = $('.fr-sync-d', pill); var md = el('<i></i>'); md.style.setProperty('--rc', frColOf({ ac: lfAccent() })); dots.appendChild(md);
     sync.slice(0, 3).forEach(function (x) { var d = el('<i></i>'); d.style.setProperty('--rc', frColOf(x.f.s)); dots.appendChild(d); });
-    c.insertBefore(pill, $('.fr-top', c));
+    $('.fr-rg-c', c).insertBefore(pill, $('.fr-top', c));
     var sk = act.id + ':' + sync.map(function (x) { return x.f.c; }).sort().join(',');
     if (frSyncSaid !== sk) { frSyncSaid = sk; setTimeout(function () { if (view === 'fr') { lfBanner(IC_LINK, 'In sync', 'Training with ' + who + ' right now', frColOf(sync[0].f.s)); buzz([10, 50, 10]); } }, 500); }
   }
   /* the arcs move to where they stand on the next frame, so the move is drawn */
   requestAnimationFrame(function () { requestAnimationFrame(function () { $$('.fr-rg-a', c).forEach(function (a) { a.setAttribute('stroke-dasharray', a.dataset.to + ' 999'); }); }); });
   if (grew.length && !arrive) buzz(10);
-  var bd = $('#frBoard', c), CMP = ls.filter(function (x) { return !x.f.me && !x.f.gone; }).length > 4; if (CMP) bd.classList.add('is-compact');
+  var bd = $('#frBoard', c);
   ls.forEach(function (x) {
     var f = x.f, st = f.s || {};
-    var row = el('<div class="fr-row"><button type="button" class="fr-open"></button><i class="fr-rg-k"></i><div class="fr-t"><b></b><span></span></div><span class="fr-wk lf-num"></span></div>');
+    var row = el('<div class="fr-row"><button type="button" class="fr-open"></button><div class="fr-t"><b></b><span></span></div><span class="fr-wk lf-num"></span></div>');
     row.dataset.c = f.c; row.dataset.n = f.me ? (FRS.name || 'You') : (f.n || ''); row.style.setProperty('--rc', frColOf(st));
     if (f.me) row.classList.add('is-me');
     if (f.gone) row.classList.add('is-gone');
@@ -17016,27 +17003,23 @@ function frRings(rows) {
     if (f.gone) sub.textContent = 'Turned friends off';
     else if (frLive(st)) {
       row.classList.add('is-live');
-      if (f.me) { sub.textContent = 'Training now · since ' + fmtAt(new Date(st.lv)); sub.className = 'fr-live'; }
+      if (f.me) { sub.textContent = 'Training now'; sub.className = 'fr-live'; }
       else {
         /* a button of its own, over the row's: pressing it shows what they are doing */
-        var lb = el('<button type="button" class="fr-live fr-live-b"></button>'); lb.textContent = 'Training now'; lb.insertAdjacentHTML('beforeend', '<span class="fr-since"> · since ' + esc(fmtAt(new Date(st.lv))) + '</span>');
-        lb.insertAdjacentHTML('beforeend', '<svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>');
+        var lb = el('<button type="button" class="fr-live fr-live-b"></button>'); lb.textContent = 'Training now';
         lb.setAttribute('aria-label', (f.n || 'Friend') + ' is training now. See their sets');
         lb.addEventListener('click', function (ev) { ev.stopPropagation(); frLiveSheet(f); });
         sub.textContent = ''; sub.appendChild(lb);
       }
     }
     else sub.textContent = x.w.n >= x.w.g ? 'Goal closed' : (x.w.g - x.w.n) + ' to go';
-    /* the weeks you have both kept the goal, beside their name */
-    var duo = f.me || f.gone ? 0 : frDuo(st, mine);
-    if (duo > 0) { var dp = el('<em class="fr-duo"></em>'); dp.innerHTML = IC_LINK + '<b class="lf-num"></b>'; $('b', dp).textContent = duo; dp.setAttribute('aria-label', duo + (duo === 1 ? ' week' : ' weeks') + ' on goal together'); sub.appendChild(dp); }
-    $('.fr-wk', row).textContent = f.gone ? '' : x.w.n + '/' + x.w.g;
-    /* their days and their latest badges, beside the name */
+    if (!f.gone) $('.fr-wk', row).innerHTML = x.w.n + '<s>/' + x.w.g + '</s>';
+    /* their week and their latest badges */
     if (!f.gone) {
       /* the badge column is always there, so every count lines up */
-      var bg = frBadges(st), sk = frStickers(st), cw = CMP || bg.length + sk.length > 3 ? 22 : 30, ch = el('<div class="fr-bg"></div>');
+      var bg = frBadges(st), sk = frStickers(st), cw = bg.length + sk.length > 3 ? 22 : 24, ch = el('<div class="fr-bg"></div>');
       bg.forEach(function (b) { ch.appendChild(lfCoinBtn(b, cw)); }); sk.forEach(function (x) { ch.appendChild(frStkBtn(x, cw, f.me)); }); row.insertBefore(ch, $('.fr-wk', row));
-      row.appendChild(frStrip(st.d));
+      row.appendChild(frStrip(frWk7(st, f.me)));
     }
     $('.fr-open', row).setAttribute('aria-label', (f.me ? (FRS.name || 'You') : (f.n || 'Friend')) + ', ' + x.w.n + ' of ' + x.w.g + ' this week. Open their dashboard');
     $('.fr-open', row).addEventListener('click', function () { if (f.me) frSheet({ n: FRS.name || 'You', s: st, me: 1 }); else frSheet(f); });
