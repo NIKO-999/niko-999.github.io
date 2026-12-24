@@ -2151,23 +2151,36 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     console.log('\n  streak marks');
     const { c, page } = await ctx({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } });
     const plant = (n) => page.evaluate((n) => { S.log = {}; for (let i = 0; i < n; i++) S.log[ymd(addDays(today(), -i))] = { e: [{ id: 'k' + i, m: 'b', fd: fuBaseFood(BASE[0]), sn: '100 g', sm: 1, q: 1, t: 1 }], w: [] }; fuSave(); fuRender(); }, n);
-    await plant(31); await page.waitForTimeout(900);
-    const c1 = await page.evaluate(() => { const o = document.querySelector('.fu-cel'); return o && { n: o.querySelector('#fuCelN').textContent, r: o.querySelector('.fu-celr').textContent, rar: o.dataset.rar, btn: o.querySelector('#fuCelGo').className }; });
-    await page.click('#fuCelGo'); await page.waitForTimeout(400);
-    await page.evaluate(() => fuRender()); await page.waitForTimeout(900);
-    const again = await page.locator('.fu-cel').count();
+    /* DAY BY DAY, a message and not a card: out of the streak beside Today, seven days ticked, the count up by one as today lands, and gone by itself */
+    await page.evaluate(() => { window.__bz = []; window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { tap: async (a) => { window.__bz.push(a.k); } } } }; });
+    const pop = () => page.evaluate(() => { const o = document.querySelector('.fu-dbd'); if (!o) return null; const R = (e) => e.getBoundingClientRect(), r = R(o), t = R(o.querySelector('.fu-dbdt')), s = R(document.querySelector('#fuStk svg')); return { n: o.querySelector('.fu-dbdh b').textContent, say: o.querySelector('[role="status"]').textContent, w: o.querySelector('.fu-dbdw').textContent.trim(), on: [...o.querySelectorAll('.fu-dbdw u')].filter((u) => R(u).width > 30).length, l: Math.round(r.left), rt: Math.round(innerWidth - r.right), tail: Math.round(Math.abs((t.left + t.right) / 2 - (s.left + s.right) / 2)), under: r.top > s.bottom, dim: document.querySelectorAll('.fu-cel, .fu-scrim').length }; });
+    await plant(31); const p0 = await pop(); await page.waitForTimeout(3000); const c1 = await pop(), bz = await page.evaluate(() => window.__bz.join());
+    const week = await page.evaluate(() => [6, 5, 4, 3, 2, 1, 0].map((i) => DAYN[addDays(today(), -i).getDay()].slice(0, 3)).join(''));
+    await page.click('.fu-dbd'); await page.waitForTimeout(700);
+    const shut = await page.locator('.fu-dbd, .fu-dbds').count();
+    await page.evaluate(() => fuRender()); await page.waitForTimeout(500);
+    const again = await page.locator('.fu-dbd').count();
     const tag = await page.evaluate(() => document.getElementById('fuStreak').dataset.rar);
-    ok('a 31-day streak brings up the 30-day card once, Uncommon, closed by a plain Keep going', c1 && c1.n === '30' && c1.r === 'Uncommon' && c1.rar === '2' && c1.btn === 'fu-celgo' && again === 0 && tag === undefined, { c1, again, tag });
-    await plant(120); await page.waitForTimeout(900);
-    const c2 = await page.evaluate(() => { const o = document.querySelector('.fu-cel'); return o && { n: o.querySelector('#fuCelN').textContent, r: o.querySelector('.fu-celr').textContent }; });
-    /* ONE PLAIN COLOUR, NO FOIL: nothing on the card is a gradient of hues, turns or slides, and each hundred has a colour of its own that reads on white */
-    const plain = await page.evaluate(() => { const o = document.querySelector('.fu-cel'), all = [...o.querySelectorAll('*')], bg = all.flatMap((e) => ['', '::before', '::after'].map((q) => getComputedStyle(e, q || null).backgroundImage)); const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }; const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), px = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    ok('a 31-day streak is a message out of the streak beside Today: 30 turns to 31 and all seven days tick, dimming nothing', !!p0 && p0.n === '30 days in a row' && p0.on === 0 && !!c1 && c1.n === '31 days in a row' && c1.on === 7 && c1.w === week && /^31 days in a row\. A full month/.test(c1.say) && c1.under && c1.tail <= 2 && c1.l >= 16 && c1.rt >= 16 && c1.dim === 0, { p0, c1, week });
+    ok('each day that ticks is a light tap you feel, and today is the last and the strong one', bz === 'tick,tick,tick,tick,tick,tick,done', bz);
+    ok('a tap sends it away with nothing left behind, and it does not come back for the same mark', shut === 0 && again === 0 && tag === undefined, { shut, again, tag });
+    await plant(120); await page.waitForTimeout(1200); const c2 = await pop();
+    await page.evaluate(() => fuGo('cal')); const off = await page.locator('.fu-dbd, .fu-dbds').count(); await page.evaluate(() => fuGo('today')); await page.waitForTimeout(300);
+    ok('leaving Today takes it with you gone, never over the Calendar', !!c2 && off === 0, { c2, off });
+    await page.evaluate(() => { document.body.style.minHeight = '3000px'; window.scrollTo(0, 700); localStorage.setItem('fuel2.cel.v1', '0'); fuCelebrateCheck(); }); await page.waitForTimeout(1200);
+    const down = await page.evaluate(() => { const r = document.querySelector('.fu-dbd').getBoundingClientRect(), t = document.querySelector('.fu-dbdt'); const q = { y: scrollY, top: Math.round(r.top), foot: r.bottom < innerHeight, tail: getComputedStyle(t).display }; fuDbdGone(); document.body.style.minHeight = ''; window.scrollTo(0, 0); return q; });
+    ok('scrolled down, it comes in at the top of what is on screen, not up where nobody is looking', down.y > 300 && down.top >= 8 && down.top < 80 && down.foot && down.tail === 'none', down);
+    /* every colour holds its white tick, and each hundred has its own */
+    const cols = await page.evaluate(() => { const L = (h) => { const v = [1, 3, 5].map((i) => { const x = parseInt(h.slice(i, i + 2), 16) / 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }; return FU_POPC.map((q) => [q[0], +(1.05 / (L(q[1]) + .05)).toFixed(2), q[1]]); });
+    ok('a white tick reads on every one of its colours, and no two marks share one', cols.every((x) => x[1] >= 3) && new Set(cols.map((x) => x[2])).size === 9, cols);
+    /* THE CARD A FRIEND'S PAGE HOLDS UP is one plain colour with no foil: nothing turning or sliding, and each hundred readable on white */
+    const plain = await page.evaluate(() => { fuCelebrate(100, { n: 120 }); const o = document.querySelector('.fu-cel'), all = [...o.querySelectorAll('*')], bg = all.flatMap((e) => ['', '::before', '::after'].map((q) => getComputedStyle(e, q || null).backgroundImage)); const lum= (c) => { const v = c.map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }; const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), px = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3); };
       const tint = (m) => { const h = document.createElement('div'); h.className = 'fu-cel'; h.innerHTML = '<div class="fu-celc"><b>9</b></div>'; fuRarTag(h, m); document.body.appendChild(h); const c = px(getComputedStyle(h.querySelector('b')).color), k = px(getComputedStyle(h.querySelector('.fu-celc')).backgroundColor); h.remove(); const a = lum(c), b = lum(k); return { c: c.join(), r: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) }; };
       return { conic: bg.filter((x) => /conic|linear/.test(x)).length, slide: o.getAnimations({ subtree: true }).map((a) => a.animationName).filter((n) => /myth$|mythx|sheen|twinkle|nebula|aurora/.test(n)), old: o.querySelectorAll('.fu-sheen, .fu-shine, .fu-glass').length, num: getComputedStyle(o.querySelector('b')).webkitTextFillColor, tints: [30, 45, 60, 75, 100, 200, 300, 400].map(tint) }; });
     ok('a hundred days is one plain colour with no foil: no rainbow, nothing turning or sliding, a colour for each hundred, and every number readable', !!plain && plain.conic === 0 && plain.slide.length === 0 && plain.old === 0 && !/, 0\)/.test(plain.num) && new Set(plain.tints.slice(4).map((x) => x.c)).size === 4 && plain.tints.every((x) => x.r >= 3), plain);
-    await page.click('#fuCelGo'); await page.waitForTimeout(400);
+    await page.click('.fu-celx'); await page.waitForTimeout(400);
     const tier = await page.evaluate(() => document.getElementById('fuStreak').dataset.tier);
-    ok('at 120 it is the 100-day card, Mythic, and Today\'s streak card stays the plain accent', c2 && c2.n === '100' && c2.r === 'Mythic' && tier === undefined, { c2, tier });
+    ok('at 120 it is the hundred\'s message, with 120 on it, and Today\'s streak card stays the plain accent', c2 && /1(19|20) days/.test(c2.n) && /^120 days in a row\. Triple digits/.test(c2.say) && tier === undefined, { c2, tier });
     {
       /* TODAY'S STREAK CARD HAS NO LIGHT OF ITS OWN, at any run: the rim,
          glow and shimmer live on the celebration and a friend's card. The
@@ -2222,7 +2235,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       requestAnimationFrame(() => requestAnimationFrame(() => {
         const cc = o.querySelector('.fu-celc'), phone = cc.style.getPropertyValue('--ry'), b = cc.getBoundingClientRect();
         cc.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: b.right - 4, clientY: b.top + b.height / 2 }));
-        res({ n: o.querySelector('#fuCelN').textContent, go: !!o.querySelector('#fuCelGo'), x: !!o.querySelector('.fu-celx'), line: o.querySelector('.fu-celt').textContent, phone, ry: cc.style.getPropertyValue('--ry'), asked: window.__motionAsk });
+        res({ n: o.querySelector('#fuCelN').textContent, go: !!o.querySelector('.fu-celgo'), x: !!o.querySelector('.fu-celx'), line: o.querySelector('.fu-celt').textContent, phone, ry: cc.style.getPropertyValue('--ry'), asked: window.__motionAsk });
       }));
     }));
     if (zoom) await page.click('.fu-celx');
@@ -2251,15 +2264,15 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.addInitScript(() => localStorage.setItem('fuel2.frshow.v1', '1'));
     for (let i = 0; i < 31; i++) { const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - i), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); log[k] = { e: [{ id: 'k' + i, m: 'b', fd: { n: 'Oats', per: { g: 100, p: 13, c: 60, f: 7 }, sv: [{ n: '100 g', m: 1 }] }, sn: '100 g', sm: 1, q: 1, t: 1 }], w: [] }; }
     await c.addInitScript(`(() => { localStorage.setItem('fuel2.asked.v1', '1'); if (!localStorage.getItem('fuel2.cel.v1')) localStorage.setItem('fuel2.cel.v1', '0'); if (!localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 }, log }))}); })()`);
-    await c.addInitScript(() => { window.__cf = []; (function f() { const t = document.querySelector('#fuToday'); window.__cf.push({ kids: t ? t.children.length : 0, cel: !!document.querySelector('.fu-cel') }); if (window.__cf.length < 400) requestAnimationFrame(f); })(); });
+    await c.addInitScript(() => { window.__cf = []; (function f() { const t = document.querySelector('#fuToday'); window.__cf.push({ kids: t ? t.children.length : 0, cel: !!document.querySelector('.fu-dbd') }); if (window.__cf.length < 400) requestAnimationFrame(f); })(); });
     await c.route(WORKER + '/**', viaWorker);
     const page = await c.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(900);
     const cf = await page.evaluate(() => window.__cf), first = cf.findIndex((x) => x.kids > 0);
     ok('the streak card is there in the first frame Today is drawn in, not half a second after it', first >= 0 && cf[first].cel && cf.slice(first).every((x) => x.cel), { first, at: cf[first], late: cf.slice(first).filter((x) => !x.cel).length });
-    await page.click('#fuCelGo'); await page.waitForTimeout(400);
-    const away = await page.evaluate(() => { localStorage.setItem('fuel2.cel.v1', '0'); fuGo('cal'); fuCelebrateCheck(); const n = document.querySelectorAll('.fu-cel').length; fuGo('today'); return { cal: n, today: document.querySelectorAll('.fu-cel').length }; });
+    await page.click('.fu-dbd'); await page.waitForTimeout(700);
+    const away = await page.evaluate(() => { localStorage.setItem('fuel2.cel.v1', '0'); fuGo('cal'); fuCelebrateCheck(); const n = document.querySelectorAll('.fu-dbd').length; fuGo('today'); return { cal: n, today: document.querySelectorAll('.fu-dbd').length }; });
     ok('asked with the Calendar up it does nothing, and comes up on the next Today instead', away.cal === 0 && away.today === 1, away);
     await c.close();
   }

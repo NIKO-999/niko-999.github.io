@@ -366,8 +366,12 @@ Single-file apps that share a design system:
   cream), on request, after six restyles were drawn and turned down for the
   design as it is. It is colour alone, and it is where Fuel and Lift differ;
   the dark face is still Lift's.
-  The streak card is one plain colour a rarity, and each hundred its own (`FU_MYTHC`): the
-  rainbow, the turning light and the foil shine over it were taken out on request.
+  A streak mark is a message, not a card, on request (`fuDbd`), chosen off three that
+  could be played: it springs out of the streak beside Today, seven days tick one by one,
+  today lands last and the count goes up with it, then it goes back in. It dims nothing and
+  a tap sends it away. Each tick is a tap you feel (`tap` on the FuelWidgets plugin). The card
+  stays only on a friend's page, one plain colour a rarity (`FU_MYTHC`): the rainbow and the
+  foil shine were taken out on request.
   A cheat day is a mark on a date and changes no figure: the slice at the
   top of Today puts it on (`S.cheat`, a list of dates, in the backup, never
   sent), and it is pink on the button, the ring, the day's bar in the week and

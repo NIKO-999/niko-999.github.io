@@ -342,7 +342,19 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 /* A HUNDRED DAYS AND UP IS ONE PLAIN COLOUR, on request: the rainbow in the number and the rim, the light turning behind it and the foil shine that slid over the card are gone. Each hundred has its own colour (FU_MYTHC); past three hundred the glow breathes. */
 body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="3"] .fu-celc, body .fu-cel[data-myth="4"] .fu-celc { animation: fu-mythbreath 2.6s ease-in-out infinite; }
 @keyframes fu-mythbreath { 50% { box-shadow: 0 0 0 1.5px var(--rc), 0 0 56px color-mix(in srgb, var(--rc) 45%, transparent); } }
-/* THE CELEBRATION: one card in the middle of a dimmed screen, the number
+/* A STREAK IS A MESSAGE, NOT A CARD, on request, and day by day was chosen off three that could be played: it springs out of the streak beside Today, the last seven days tick off one after another, today lands last and the count goes up with it, then it goes back into the streak. It covers nothing that has to be pressed for long and dims nothing, so the app is never held up: a tap sends it away, and so does leaving Today. */
+.fu-dbd { position: absolute; z-index: 30; left: 16px; right: 16px; max-width: 398px; margin: 0 auto; padding: 20px 18px 20px; border-radius: 28px; background: var(--card); color: var(--ink); box-shadow: 0 18px 46px rgba(0, 0, 0, .26), 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent); cursor: pointer; opacity: 0; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+:root[data-mode="dark"] .fu-dbd { background: color-mix(in srgb, var(--card) 88%, #fff); }
+.fu-dbdt { position: absolute; top: -7px; width: 18px; height: 18px; margin-left: -9px; border-radius: 5px; background: inherit; transform: rotate(45deg); } .fu-dbdt[hidden] { display: none; }
+.fu-dbdh { position: relative; display: flex; align-items: center; gap: 12px; }
+.fu-dbdo { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--pc); } .fu-dbdo svg { display: block; width: 26px; fill: #fff; overflow: visible; transform-origin: 50% 90%; }
+.fu-dbdh b { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; } .fu-dbdh em { display: inline-block; font-style: normal; font-variant-numeric: tabular-nums; } .fu-dbdh span { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.3; color: var(--dim); text-wrap: balance; }
+.fu-dbdw { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 18px; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--dim); }
+.fu-dbdw i { position: relative; display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 6px; border-radius: 50%; background: var(--mark-off); } .fu-dbdw u { position: absolute; inset: 0; border-radius: 50%; background: var(--pc); }
+.fu-dbdw svg { position: relative; width: 19px; height: 19px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .fu-dbdw path { stroke-dasharray: 22; }
+.fu-dbd > p { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.fu-dbds { position: absolute; border-radius: 50%; background: var(--pc); pointer-events: none; }
+/* A CARD HELD UP TO LOOK AT, off a friend's page: one card in the middle of a dimmed screen, the number
    rising out of its own light */
 .fu-cel { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; transition: opacity .3s ease; }
 .fu-cel.is-up { opacity: 1; }
@@ -354,10 +366,6 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-celc b { position: relative; display: block; font-size: 72px; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-top: 6px; color: var(--ink); animation: fu-celin .7s var(--ease) both; }
 .fu-celu { position: relative; display: block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin-top: 6px; }
 .fu-celt { position: relative; font-size: 15px; line-height: 1.4; color: var(--ink); margin: 16px 4px 10px; }
-.fu-celgo { position: relative; display: block; margin: 0 auto; min-height: 44px; padding: 0 20px; font-size: 16px; font-weight: 600; color: var(--ink); }
-.fu-celgo:active { opacity: .6; }
-.fu-celgo:focus { outline: none; }
-.fu-celgo:focus-visible { outline: 2px solid var(--dim); outline-offset: 2px; border-radius: 10px; }
 .fu-celr { position: relative; display: block; margin-top: 4px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--rc, var(--dim)); }
 .fu-cel[data-rar] .fu-celo { background: radial-gradient(circle, color-mix(in srgb, var(--rc) 50%, transparent), transparent 65%); }
 .fu-cel[data-rar] .fu-celf { color: var(--rc); filter: drop-shadow(0 0 6px var(--rc)); }
@@ -2187,6 +2195,7 @@ var view = 'today', fuDay = tk(), fuToday = fuDay;
 function fuGo(v) {
   if (v === 'cal' && view !== 'cal') calPlay = true;
   if (v === 'fr' && view !== 'fr') { frFlipLive = false; frPull(); }
+  if (v !== 'today') fuDbdGone();
   view = v;
   /* the new pane is drawn before it comes up, so it rises already whole */
   var P = { today: '#fuToday', cal: '#fuCal', prog: '#fuProg', fr: '#fuFr', you: '#fuYou' };
@@ -2553,11 +2562,11 @@ function fuRenderToday() {
   root.appendChild(ex);
   /* THE MARK IS DECIDED IN THE SAME TASK AS THE PAINT. It ran on a blind
      500 ms timer, so Today was drawn, readable and pressable for half a
-     second before a card came over it, and if a tab was pressed in that
-     half second the card landed over the Calendar instead. Now the first
-     frame already holds it at nought opacity and its own fade is the only
+     second before the streak came up over it, and if a tab was pressed in that
+     half second it landed over the Calendar instead. Now the first
+     frame already holds it at nought opacity and its own spring is the only
      motion. */
-  if (k === tk()) fuCelebrateCheck();
+  if (k === tk()) fuCelebrateCheck(); else fuDbdGone();
 }
 /* ═══════════ STREAK AND THE WEEK, as Lift draws them ═══════════
    A day COUNTS when it has food logged; a day is ON TARGET when what you
@@ -2617,39 +2626,103 @@ function fuStreakLine(m) {
   if (m > 365) return 'More than a year without missing a day.';
   return 'Almost nobody makes it this far. You kept going.';
 }
-/* ONCE A MARK: the card comes up the first time Today is drawn at or past
+/* ONCE A MARK: the message comes up the first time Today is drawn at or past
    it, and not again. A broken streak sets the count back, so the marks
    are there to reach a second time */
 var CELK = 'fuel2.cel.v1';
 function fuCelebrateCheck() {
   /* on Today and today only, whoever asks: a mark not shown is not
      written, so it comes up on the next Today paint instead */
-  if (view !== 'today' || fuDay !== tk() || stack.length || $('.fu-cel')) return;
+  if (view !== 'today' || fuDay !== tk() || stack.length || $('.fu-cel') || $('.fu-dbd')) return;
   var st = fuStreak(), m = fuStreakMark(st), seen = 0;
   try { seen = +localStorage.getItem(CELK) || 0; } catch (e) {}
   if (st < seen) { seen = m; try { localStorage.setItem(CELK, String(m)); } catch (e) {} return; }
   if (!m || m <= seen) return;
   try { localStorage.setItem(CELK, String(m)); } catch (e) {}
-  fuCelebrate(m);
+  fuDbd(st, m);
+}
+/* a real spring: how far it has got after t seconds, past the end and back */
+function fuSpr(t, z, w) { var d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); }
+/* move an element on that spring: f says how it looks at k, where 0 is the start and 1 is home */
+function fuSprGo(e, f, ms, z, w, d) {
+  if (!e || !e.animate) return null;
+  var K = []; for (var i = 0; i <= 44; i++) K.push(f(i === 44 ? 1 : fuSpr(i / 44 * ms / 1000, z, w)));
+  return e.animate(K, { duration: ms, delay: d || 0, fill: 'both', easing: 'linear' });
+}
+/* A TAP YOU FEEL, with the thing that lands: the App Store app's own, Android's, and nothing on the website on an iPhone, which has no way to ask */
+function fuBuzz(done) {
+  var P = fuNat('FuelWidgets');
+  try { if (P && typeof P.tap === 'function') { var r = P.tap({ k: done ? 'done' : 'tick' }); if (r && r.catch) r.catch(function () {}); } else if (navigator.vibrate) navigator.vibrate(done ? 28 : 8); } catch (e) {}
+}
+/* one colour for each mark's hundred, each deep enough to hold a white tick */
+var FU_POPC = [[15, '#747b8c'], [30, '#12915a'], [45, '#2b7fd6'], [60, '#6f5cf0'], [75, '#b57600'], [100, '#8b5cf6'], [200, '#0d9468'], [300, '#e2551b'], [400, '#4f5bef']];
+var FU_FLAME = '<svg viewBox="0 0 100 108" aria-hidden="true"><path d="M50 4c6 22 34 32 34 66a34 34 0 0 1-68 0c0-14 7-24 14-31 0 13 6 20 13 20 0-22-6-35 7-55z"/></svg>';
+function fuDbdGone() { var o = $('.fu-dbd'); if (o) { clearTimeout(o._t); clearTimeout(o._l); o.remove(); } $$('.fu-dbds').forEach(function (x) { x.remove(); }); }
+/* st is the streak you are on, m the mark it has reached */
+function fuDbd(st, m) {
+  var tag = $('#fuStk'), last = fuLogged(tk()) ? today() : addDays(today(), -1), still = fuReduced(), c = FU_POPC[0][1], T = [], TICK = 520, STEP = 115, HOME = 1470;
+  FU_POPC.forEach(function (q) { if (m >= q[0]) c = q[1]; });
+  for (var i = 6; i >= 0; i--) T.push(DAYN[addDays(last, -i).getDay()].slice(0, 3));
+  var o = el('<div class="fu-dbd" id="fuDbd"><i class="fu-dbdt" aria-hidden="true"></i><p role="status"></p><div class="fu-dbdh" aria-hidden="true"><div class="fu-dbdo">' + FU_FLAME + '</div><div><b><em></em> days in a row</b><span></span></div></div><div class="fu-dbdw" aria-hidden="true">' + T.map(function (d) { return '<div><i><u></u><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></i>' + d + '</div>'; }).join('') + '</div></div>');
+  o.style.setProperty('--pc', c);
+  var em = $('em', o), orb = $('.fu-dbdo', o), line = fuStreakLine(m);
+  $('p', o).textContent = st + ' days in a row. ' + line; $('.fu-dbdh span', o).textContent = line; em.textContent = still ? st : st - 1;
+  document.body.appendChild(o);
+  /* it hangs from the flame beside Today, wherever that is on this phone */
+  var x = 60, y = 74; if (tag) { var r = tag.getBoundingClientRect(); x = r.right - 7; y = r.bottom + scrollY + 14; }
+  /* scrolled past Today's heading, it comes in at the top of what is on screen, with no tail to point at nothing */
+  if (y < scrollY + 14) { o.style.top = 'calc(' + (scrollY + 14) + 'px + var(--safe-t))'; $('.fu-dbdt', o).hidden = true; } else o.style.top = y + 'px';
+  x -= o.offsetLeft; $('.fu-dbdt', o).style.left = x + 'px'; o.style.transformOrigin = x + 'px -10px';
+  var going = false;
+  function away() {
+    if (going) return; going = true; clearTimeout(o._t); clearTimeout(o._l);
+    if (still || !o.animate) { fuDbdGone(); return; }
+    o.style.pointerEvents = 'none';
+    o.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.025)', opacity: 1, offset: .25 }, { transform: 'scale(.06)', opacity: 0 }], { duration: 380, fill: 'forwards', easing: 'cubic-bezier(.5, 0, .75, .4)' });
+    o._t = setTimeout(function () { fuDbdGone(); fuSprGo($('#fuStk svg'), function (k) { return { transform: 'scale(' + (2.1 - 1.1 * k) + ')' }; }, 600, .35, 20); }, 340);
+  }
+  o.addEventListener('click', away);
+  o._t = setTimeout(away, still ? 6000 : 6400);
+  if (still || !o.animate) { o.style.opacity = 1; em.textContent = st; return; }
+  var D = 260;
+  fuSprGo(o, function (k) { return { transform: 'scale(' + (.1 + .9 * k) + ')', opacity: Math.min(1, k * 3) }; }, 760, .55, 15, D);
+  $$('.fu-dbdw i', o).forEach(function (q, n) {
+    var end = n === 6, d = D + TICK + n * STEP + (end ? 190 : 0);
+    fuSprGo($('u', q), function (k) { return { transform: 'scale(' + Math.max(0, k) + ')' }; }, 560, .45, 20, d);
+    $('path', q).animate([{ strokeDashoffset: 22 }, { strokeDashoffset: 0 }], { duration: 230, delay: d + 70, fill: 'both', easing: 'ease-out' });
+    var g = fuSprGo(q, function (k) { return { transform: 'scale(' + (1 + (end ? .42 : .14) * (1 - k)) + ')' }; }, 560, .4, 18, d + 40); if (g && g.effect.updateTiming) g.effect.updateTiming({ fill: 'forwards' });
+    if (!end) setTimeout(function () { if (o.isConnected && !going) fuBuzz(false); }, d + 40);
+  });
+  /* TODAY LANDS: the count goes up with it, the flame jumps, and a few dots fly */
+  o._l = setTimeout(function () {
+    if (!o.isConnected || going) return;
+    em.textContent = st; fuBuzz(true);
+    fuSprGo(em, function (k) { return { transform: 'translateY(' + -10 * (1 - k) + 'px) scale(' + (1.4 - .4 * k) + ')' }; }, 620, .38, 18);
+    fuSprGo(orb, function (k) { return { transform: 'scale(' + (1.26 - .26 * k) + ')' }; }, 680, .35, 18);
+    orb.firstChild.animate([{ transform: 'none' }, { transform: 'scale(.95, 1.07) rotate(-2deg)' }, { transform: 'scale(1.04, .96) rotate(1.5deg)' }, { transform: 'scale(.97, 1.04) rotate(-1deg)' }, { transform: 'none' }], { duration: 1500, delay: 500, iterations: 3, easing: 'ease-in-out' });
+    var b = $$('.fu-dbdw i', o)[6].getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + scrollY + b.height / 2;
+    for (var j = 0; j < 12; j++) (function (j) {
+      var z = 5 + (j * 5 % 4) * 2, a = j / 12 * 6.283 + (j % 3) * .14, R = 52 * (.72 + .28 * ((j * 7 % 5) / 4)), px = Math.min(Math.cos(a) * R, innerWidth - bx - z), py = Math.sin(a) * R, s = document.createElement('i');
+      s.className = 'fu-dbds'; s.setAttribute('aria-hidden', 'true'); s.style.cssText = '--pc:' + c + ';z-index:31;left:' + (bx - z / 2) + 'px;top:' + (by - z / 2) + 'px;width:' + z + 'px;height:' + z + 'px'; document.body.appendChild(s);
+      s.animate([{ transform: 'scale(.4)' }, { transform: 'translate(' + px * .86 + 'px,' + py * .86 + 'px) scale(1)', offset: .45 }, { transform: 'translate(' + px + 'px,' + (py + 16) + 'px) scale(0)' }], { duration: 760 + (j % 4) * 70, easing: 'cubic-bezier(.12, .75, .35, 1)', fill: 'both' });
+      setTimeout(function () { s.remove(); }, 1000);
+    })(j);
+  }, D + HOME);
 }
 function fuCelebrate(m, view) {
-  var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><div class="fu-celo" aria-hidden="true"></div><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p><button type="button" class="fu-celgo" id="fuCelGo">Keep going</button></div></div>');
+  var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><div class="fu-celo" aria-hidden="true"></div><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p></div></div>');
   fuRarTag(o, m);
   $('.fu-celr', o).textContent = (fuRarity(m) || {}).n || '';
   $('.fu-celf', o).innerHTML = IC.flame;
-  $('#fuCelN', o).textContent = view ? view.n : m;
+  $('#fuCelN', o).textContent = view.n;
   $('.fu-celt', o).textContent = fuStreakLine(m);
-  if (view) {
-    /* a card held up to look at: the line it came with, and an X at the top of the screen rather than a button on the card */
-    o.classList.add('is-view'); o.setAttribute('aria-label', view.n + ' days in a row');
-    $('#fuCelGo', o).remove();
-    var x = el('<button type="button" class="fu-x fu-celx" aria-label="Close">' + IC.x + '</button>');
-    x.addEventListener('click', function () { shut(); });
-    o.appendChild(x);
-  }
+  /* the line it came with, and an X at the top of the screen rather than a button on the card */
+  o.classList.add('is-view'); o.setAttribute('aria-label', view.n + ' days in a row');
+  var x = el('<button type="button" class="fu-x fu-celx" aria-label="Close">' + IC.x + '</button>');
+  x.addEventListener('click', function () { shut(); });
+  o.appendChild(x);
   if (fuMythBand(m)) fuTilt($('.fu-celc', o));
   function shut() { o.classList.remove('is-up'); setTimeout(function () { o.remove(); }, 300); }
-  if ($('#fuCelGo', o)) $('#fuCelGo', o).addEventListener('click', shut);
   o.addEventListener('click', function (e) { if (e.target === o) shut(); });
   document.body.appendChild(o);
   /* styled at rest first, so the fade has somewhere to start: fuSheet's reason */
