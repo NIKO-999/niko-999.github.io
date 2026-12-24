@@ -253,6 +253,24 @@ Single-file apps that share a design system:
   protein bar). The brand is what follows "by" or "brand", or the front of the
   name where this phone already has that brand. `fuSayFill` fills only what
   was said, and nothing is kept until the button at the foot is pressed.
+  TAP TO TALK IS ONE PRESS FROM ANY SCREEN, on request ("as easy and as
+  understanding as it can be"): a microphone stands between the bar and the
+  plus (`#fuBarSay`, App Store only) and opens the add page already listening.
+  THE MEAL SAID IS THE MEAL IT GOES TO (`fuSayMeal`: "for breakfast", "to my
+  snacks"); with none said it is the clock's.
+  REMOVING IS SAID THE SAME WAY: a sentence that OPENS on remove, delete, clear
+  or undo never adds. `fuSayRmItems` looks for each thing said in that day's
+  entries, the meal named or this meal first and the newest first, a calorie
+  figure being the quick add of that size and "that" the last thing logged, and
+  `fuSayRmSheet` shows them ticked: nothing is taken off unseen, and one press
+  removes with an Undo. On Enter macros the same words empty a box
+  (`fuSayClear`, `fuSayWipe`): "remove calories" the energy alone, "remove
+  protein and fat" those two, "remove all" every box, each with an Undo.
+  A FOOD NOTHING HAS IS SAID OFF ITS PACKET: its row carries a microphone beside
+  the search, which opens Enter macros with the name in and listening (`o.say`),
+  and what is added there comes back as that row at the amount said. THE
+  CALORIES OFF THE BACK AND A NAME ARE ENOUGH there now: Enter macros refuses
+  only when there is neither energy nor a macro.
   A CALORIE FIGURE SAID IS A QUICK ADD, on request ("can 5000cals"):
   `fuSayParse` reads a number beside cal / cals / calories / kcal / kJ as
   `qk`, thousands said as words included, and `fuSayItems` makes the Quick
