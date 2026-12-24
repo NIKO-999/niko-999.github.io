@@ -85,8 +85,11 @@ Single-file apps that share a design system:
   calendar page and its strength graph are left out on purpose. No scene
   has a speed limit: one was built on request and taken out on request, with
   the sections cut by about 40%, so a swipe goes straight through.
-  Medals are the app's own art moving in still metal: no spin and no
-  sweep of light, both turned down. The globe's 184 million is IHRSA's count for
+  Medals and friends
+  were scenes and were replaced on request by muscle targets and by the widgets
+  with the Watch (`scenes.js`, `scenes.css`): the targets' ranges, sets and words
+  are the app's own for that split, and the widgets and Watch are drawn off
+  `ios-wrapper/native`, so a change to either is made here too. The globe's 184 million is IHRSA's count for
   2019; the 230 million often quoted was its goal for 2030, not a count.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
