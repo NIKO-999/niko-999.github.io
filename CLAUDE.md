@@ -55,6 +55,13 @@ Single-file apps that share a design system:
   Ask your coach (a question box answered by the AI) was built and taken out
   on request; the coach's own lines on a lift and on the cycle are not it. The
   period has no words box: on request, its buttons are quicker.
+  A training plan's card is a poster: its name in big letters IN FRONT, a real
+  anatomy figure behind them with what the plan trains lit in the app colour,
+  fading out into the card, the week under it. Black on the dark page, cream on
+  the light. `lift/body` is four views and a mask a plan (`tools/plan-body`);
+  the makers must stay credited, behind Credits at the foot of Settings
+  (`#lfCredit`): the licence asks for it, so it is never taken out. 3D gym
+  kit was drawn and turned down for it.
   The Solvas theme (built as Bali: `lfBali`, `lift.look.v1`) is a whole look picked in Appearance, not an
   accent: paper and rice terraces by day, black and charcoal with dark green
   hills by night, never green behind a card. Its sheet is built in the head
