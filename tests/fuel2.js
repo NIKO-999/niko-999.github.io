@@ -4133,6 +4133,31 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('what is said to the app is not part of the food: "log that", "in", "to lunch" and "can you" all leave chicken, 200 g', JSON.stringify(loose.said) === JSON.stringify(['chicken:200g', 'chicken:200g', 'chicken:200g', 'chicken:200g', 'chicken:200g', 'tuna springwater:-']), loose.said);
     ok('a food is found by its other name when its own finds nothing (yogurt, a protein shake), and a food of yours called that still comes first', /^Greek yoghurt, natural @ 200 g$/.test(loose.yog) && /^Whey protein powder @ /.test(loose.shake) && /^Wholemeal toast @ /.test(loose.own) && loose.none === 'NONE @ -', loose);
     ok('a tablespoon is the food\'s tbsp, three rashers are three of its rashers, and an orange is the fruit before the juice', loose.spoon === 'Peanut butter @ 20 g' && loose.bacon === 'Bacon, grilled @ 75 g' && /^Orange @ /.test(loose.orange) && /^Orange juice @ 250/.test(loose.oj), loose);
+    /* A CALORIE FIGURE SAID IS A QUICK ADD, on request ("can 5000cals"): the Quick add
+       tile's own entry, calories and nothing else, checked on the list before it is logged */
+    const qsay = await page.evaluate(() => { const pr = (t) => fuSayParse(t).map((x) => x.qk ? 'Q' + x.qk : x.w + ':' + (x.g != null ? x.g + 'g' : x.n != null ? x.n + (x.u || '') : '-')).join('|');
+      return ['can 5000cals', '5,000 calories', 'five thousand calories', 'two thousand five hundred calories', 'add 300 calories to lunch', 'a thousand calories', 'quick add 450 kcal', '2000 kilojoules', 'chicken 200 grams and 300 calories', '500 cal then rice 150 grams', '0 calories', 'chicken 200 grams'].map(pr); });
+    ok('a calorie figure said is a quick add: with the unit run on, with a comma, said as words in thousands, in kilojoules, beside a food, and never for nought or for grams',
+      JSON.stringify(qsay) === JSON.stringify(['Q5000', 'Q5000', 'Q5000', 'Q2500', 'Q300', 'Q1000', 'Q450', 'Q478', 'chicken:200g|Q300', 'Q500|rice:150g', '', 'chicken:200g']), qsay);
+    {
+      const before = await page.evaluate(() => ({ n: (S.log[tk()] ? S.log[tk()].e.length : 0), rec: S.recent.length, mine: S.mine.length, k: fuSum((S.log[tk()] || { e: [] }).e).k, p: fuSum((S.log[tk()] || { e: [] }).e).p }));
+      await page.evaluate(() => { fuCloseAll(); fuSaySheet('d', tk(), 'can 5000cals', {}); }); await settle(page);
+      const shown = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => r.textContent), go: document.getElementById('fuSayGo').textContent, none: document.querySelectorAll('#fuSayList .is-none').length, logged: S.log[tk()] ? S.log[tk()].e.length : 0 }));
+      ok('said, it is shown first and not logged unseen: one row reading Quick add, calories only, 5,000, and a button that says what it will log', shown.rows.length === 1 && /^Quick add/.test(shown.rows[0]) && /Calories only/.test(shown.rows[0]) && /5,000/.test(shown.rows[0]) && shown.none === 0 && /^Log 5,000 kcal$/.test(shown.go) && shown.logged === before.n, shown);
+      /* only pressed where the row is the quick add: on a build that made a food of it, a press
+         opens a search and the steps after it would crash the file instead of failing */
+      const isQ = shown.rows.length === 1 && shown.none === 0 && /^Quick add/.test(shown.rows[0]);
+      let off = null, after = null;
+      if (isQ) {
+        await page.click('#fuSayList .fu-row'); await settle(page);
+        off = await page.evaluate(() => { const g = document.getElementById('fuSayGo'); return { dis: g ? g.disabled : null, sheet: !!document.getElementById('fuSay') }; });
+        await page.click('#fuSayList .fu-row'); await settle(page);
+        await page.click('#fuSayGo'); await settle(page);
+        after = await page.evaluate(() => { const e = S.log[tk()].e, x = e[e.length - 1], t = fuSum(e); return { n: e.length, name: x.fd.n, k: x.fd.per.k, m: x.m, rec: S.recent.length, mine: S.mine.length, tk: t.k, tp: t.p, kept: S.recent.concat(S.mine).filter((f) => f.n === 'Quick add').length }; });
+      }
+      ok('its row is its own tick (it has no amount page), and logged it is 5,000 calories in the meal with no macros moved and nothing kept as a food', !!off && !!after && off.dis === true && off.sheet && after.n === before.n + 1 && after.name === 'Quick add' && after.k === 5000 && after.m === 'd' && Math.round(after.tk - before.k) === 5000 && after.tp === before.p && after.rec === before.rec && after.mine === before.mine && after.kept === 0, { off, before, after });
+      await page.evaluate((n) => { const d = S.log[tk()]; if (d && d.e.length > n) { d.e.pop(); fuSave(); } fuCloseAll(); fuRender(); }, before.n); await settle(page);
+    }
     const join = await page.evaluate(() => { const run = (a) => { const st = { kept: '', last: '' }; let o = ''; a.forEach((t) => { o = fuSayJoin(st, t); }); return o; };
       return [run(['Chicken', 'Chicken 200 g', '']), run(['Chicken 200 g and', 'chicken 200 g and rice 150 g']), run(['Chicken 200 grams', 'And', 'And rice', 'And rice 150']), run(['Two eggs', '2 eggs']), run(['', ''])]; });
     ok('the words so far: an empty answer changes nothing, a longer one replaces, and a reader that starts again after a pause is added on, not swapped in', JSON.stringify(join) === JSON.stringify(['Chicken 200 g', 'chicken 200 g and rice 150 g', 'Chicken 200 grams And rice 150', '2 eggs', '']), join);

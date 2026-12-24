@@ -210,7 +210,14 @@ Single-file apps that share a design system:
   (`SAY_AKA`, yogurt, toast, a protein shake), after your own foods. A row
   with no match searches on the one press (`o.go`), which sends that name
   to Open Food Facts; the privacy page says so.
+  A CALORIE FIGURE SAID IS A QUICK ADD, on request ("can 5000cals"):
+  `fuSayParse` reads a number beside cal / cals / calories / kcal / kJ as
+  `qk`, thousands said as words included, and `fuSayItems` makes the Quick
+  add tile's own entry of it: calories and nothing else, shown on the list
+  first, its row its own tick, and nothing kept as a food.
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
+  The four tabs run end to end, on report: they start with the search box and
+  end with the tiles, the room between shared evenly (`.fu-atabs`).
   Its privacy page is `fuel2/privacy.html` and You links it absolute,
   in a new tab: a Home Screen app has no back button, so a page opened
   inside it cannot be left. Its App Store shell is `fuel2-ios/`, Lift's
@@ -262,6 +269,11 @@ Single-file apps that share a design system:
   `.fu-ent`, since both are in the document at once). Protein, carbs and
   fat are shades of your accent; with none chosen they are coral, teal and
   gold, where they were three browns.
+  THE GAUGE AND THE MACROS UNDER IT ARE ONE SET OF THREE COLUMNS, on report:
+  eaten stands over Protein, what is left over Carbs, the goal over Fat, each
+  on its column's middle with the macro names centred too. The three figures
+  share a baseline (eaten and goal carry a strut of the ring's own figure,
+  `--rf`), and the bar and its plus end where the cards end.
   Friends is put away for now (`FR_HIDE`; `fuel2.frshow.v1` shows it on one
   phone, which is how the suite reaches it) while its layout is chosen.
   Behind that switch it is a card a person, and the card is their TODAY

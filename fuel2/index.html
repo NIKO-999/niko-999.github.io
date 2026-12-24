@@ -3192,17 +3192,20 @@ function fuSayOne(w) {
 function fuSayNums(t) {
   var w = t.split(' ').filter(Boolean), out = [], i = 0;
   while (i < w.length) {
-    var cur = 0, got = false, j = i;
+    var cur = 0, tot = 0, got = false, j = i;
     for (; j < w.length; j++) {
       var y = w[j], nx = w[j + 1];
       if (fuSayHas(SAY_ONES, y)) { cur += SAY_ONES[y]; got = true; }
+      /* "five thousand", "two thousand five hundred": calories are said in thousands */
+      else if (y === 'thousand' && (got || w[j - 1] === 'a')) { tot += (cur || 1) * 1000; cur = 0; got = true; }
+      else if (y === 'a' && nx === 'thousand' && !got) continue;
       else if (fuSayHas(SAY_TENS, y)) { cur += SAY_TENS[y]; got = true; }
       else if (y === 'hundred' && (got || w[j - 1] === 'a')) { cur = (cur || 1) * 100; got = true; }
       else if (y === 'a' && nx === 'hundred' && !got) continue;
       else if (y === 'and' && got && cur >= 100 && cur % 100 === 0 && nx != null && (fuSayHas(SAY_ONES, nx) || fuSayHas(SAY_TENS, nx))) continue;
       else break;
     }
-    if (got) { out.push(String(cur)); i = j; } else { out.push(w[i]); i++; }
+    if (got) { out.push(String(tot + cur)); i = j; } else { out.push(w[i]); i++; }
   }
   return out.join(' ')
     .replace(/\b(\d+(?:\.\d+)?) and a half\b/g, function (m, n) { return String(+n + 0.5); })
@@ -3227,6 +3230,12 @@ function fuSayParse(text) {
   var out = [];
   segs.forEach(function (sg) {
     var w = sg.s.split(' ').filter(Boolean), g = null, n = null, u = null, cut = {};
+    /* A CALORIE FIGURE SAID IS A QUICK ADD, on request: "5000 cals", "add 300 calories",
+       "2000 kilojoules". It is the Quick add tile's own entry, calories and nothing else,
+       so whatever else is in that breath is not looked up as a food */
+    var qk = null;
+    w.some(function (x, i2) { var un = w[i2 + 1] || ''; if (/^\d+(\.\d+)?$/.test(x) && /^(cal|cals|calorie|calories|kcal|kcals|kilocalories?|kj|kjs|kilojoules?)$/.test(un)) { qk = +x / (/^k(j|ilojoule)/.test(un) ? KJ : 1); return true; } return false; });
+    if (qk != null) { if (qk >= 1 && qk <= 30000) out.push({ w: 'quick add', g: null, n: null, u: null, qk: Math.round(qk), by: sg.by }); return; }
     /* a weight wins over a bare number: "2 chicken thighs 300 grams" is 300 g */
     w.forEach(function (x, i2) { if (g == null && /^\d+(\.\d+)?$/.test(x) && w[i2 + 1] && fuSayHas(SAY_W, w[i2 + 1])) { g = +x * SAY_W[w[i2 + 1]]; cut[i2] = cut[i2 + 1] = 1; } });
     if (g == null) w.some(function (x, i2) {
@@ -3301,13 +3310,18 @@ function fuSayItems(text) {
   var ps = fuSayParse(text), out = [];
   for (var i = 0; i < ps.length; i++) {
     var p = ps[i], nx = ps[i + 1];
-    if (nx && nx.by === 'and' && p.g == null && p.n == null) {
+    if (p.qk) { out.push({ said: 'quick add', quick: p.qk, cands: [] }); continue; }
+    if (nx && !nx.qk && nx.by === 'and' && p.g == null && p.n == null) {
       var both = p.w + ' and ' + nx.w, re = new RegExp('(^|[^a-z0-9])' + (p.w + ' (and|&|n) ' + nx.w).replace(/[^a-z0-9 ()|&]/g, '')), one = fuSayFind(both).filter(function (fd) { return re.test(fd.n.toLowerCase()); });
       if (one.length) { out.push({ said: both, g: nx.g, n: nx.n, u: nx.u, cands: one }); i++; continue; }
     }
     out.push({ said: p.w, g: p.g, n: p.n, u: p.u, cands: fuSayFind(p.w) });
   }
-  out.forEach(function (it) { it.fd = it.cands[0] || null; it.ent = it.fd ? fuSayEnt(it.fd, it) : null; it.on = !!it.fd; });
+  out.forEach(function (it) {
+    /* the Quick add tile's own food: calories and nothing else, with no name of its own */
+    if (it.quick) { it.fd = fuCleanFood({ id: fuId(), n: 'Quick add', per: { g: 0, p: 0, c: 0, f: 0, k: it.quick }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }); it.ent = { sn: it.fd.sv[0].n, sm: it.fd.sv[0].m, q: 1 }; it.on = true; return; }
+    it.fd = it.cands[0] || null; it.ent = it.fd ? fuSayEnt(it.fd, it) : null; it.on = !!it.fd;
+  });
   return out;
 }
 /* WHAT IT HEARD: the sentence, a row a food with its amount and figures,
@@ -3327,7 +3341,8 @@ function fuSaySheet(meal, k, text, o) {
   function paintGo() {
     var p = picked(), t = fuSum(p.map(ent));
     go.disabled = !p.length;
-    go.textContent = p.length ? 'Log ' + (p.length === 1 ? '1 food' : p.length === 2 && items.length === 2 ? 'both' : p.length + ' foods') + ' \u00b7 ' + fuE(t.k) + ' ' + fuEU() : 'Nothing to log';
+    var allQ = p.length > 0 && p.every(function (it) { return it.quick; });
+    go.textContent = allQ ? 'Log ' + fuE(t.k) + ' ' + fuEU() : p.length ? 'Log ' + (p.length === 1 ? '1 food' : p.length === 2 && items.length === 2 ? 'both' : p.length + ' foods') + ' \u00b7 ' + fuE(t.k) + ' ' + fuEU() : 'Nothing to log';
     go.setAttribute('aria-label', p.length ? 'Log ' + p.length + (p.length === 1 ? ' food' : ' foods') + ' to ' + fuMealName(meal).toLowerCase() + ', ' + fuE(t.k) + ' ' + fuEU() : 'Nothing to log');
   }
   /* another food for the same words: the add page as a picker, its search
@@ -3348,10 +3363,12 @@ function fuSaySheet(meal, k, text, o) {
       list.appendChild(w); return;
     }
     var x = ent(it), mm = fuEntMac(x);
-    w = el('<div class="fu-frw"><button type="button" class="fu-row"><div class="fu-t"><b></b>' + fuPfc(mm.p, mm.c, mm.f, (it.fd.br ? it.fd.br + ' \u00b7 ' : '') + fuAmt(x)) + '</div><div class="fu-k fu-num"></div></button><button type="button" class="fu-plus fu-saytick">' + IC.check + '</button></div>');
+    w = el('<div class="fu-frw"><button type="button" class="fu-row"><div class="fu-t"><b></b>' + (it.quick ? '<small>Calories only</small>' : fuPfc(mm.p, mm.c, mm.f, (it.fd.br ? it.fd.br + ' \u00b7 ' : '') + fuAmt(x))) + '</div><div class="fu-k fu-num"></div></button><button type="button" class="fu-plus fu-saytick">' + IC.check + '</button></div>');
     $('b', w).textContent = it.fd.n; $('.fu-k', w).textContent = fuE(mm.k);
-    $('.fu-row', w).setAttribute('aria-label', it.fd.n + ', ' + fuAmt(x) + ', ' + fuE(mm.k) + ' ' + fuEU() + '. Change');
+    $('.fu-row', w).setAttribute('aria-label', it.quick ? 'Quick add, ' + fuE(mm.k) + ' ' + fuEU() : it.fd.n + ', ' + fuAmt(x) + ', ' + fuE(mm.k) + ' ' + fuEU() + '. Change');
     $('.fu-row', w).addEventListener('click', function () {
+      /* a quick add has no amount page to open: its row is its tick */
+      if (it.quick) { it.on = !it.on; paintTick(); paintGo(); return; }
       var pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; };
       pk.into = 'say';
       fuSwap(sh, function () { return fuFoodSheet(it.fd, { pick: pk, item: it.ent, back: again, done: again, other: function () { return find(i); } }); });
@@ -3364,7 +3381,7 @@ function fuSaySheet(meal, k, text, o) {
   if (!items.length) list.appendChild(el('<p class="fu-note">No food in that. Say the food and how much, like chicken 200 grams.</p>'));
   go.addEventListener('click', function () {
     var p = picked(); if (!p.length) return;
-    var d = fuDayW(k), now = Date.now(), put = p.map(function (it, n) { var x = Object.assign({ id: fuId(), m: meal, t: now + n }, ent(it)); d.e.push(x); fuRemember(it.fd); return x; });
+    var d = fuDayW(k), now = Date.now(), put = p.map(function (it, n) { var x = Object.assign({ id: fuId(), m: meal, t: now + n }, ent(it)); d.e.push(x); if (!it.quick) fuRemember(it.fd); return x; });
     fuSave();
     if (o.done) fuSwap(sh, o.done); else sh.close();
     fuRender();
