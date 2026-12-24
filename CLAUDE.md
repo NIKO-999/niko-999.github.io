@@ -434,6 +434,14 @@ Single-file apps that share a design system:
   `tests/fixtures/fuel2-say.json` is every sentence from the rounds with how
   it reads on a phone that has logged nothing. A reading changed on purpose is
   changed there with it (`night/gen.js` wrote it; the check rebuilds the row).
+  A SECOND TAP IS DROPPED WHERE IT LANDS ON SOMETHING ELSE (`fuTapAt`), on
+  report: the plus tapped twice logged the food whose + rose under the finger,
+  Add on the water sheet took a glass off, at 80 to 400 ms. Within half a
+  second, in the same place, on a different control, a finger tap does nothing;
+  the same + twice is still two servings. A water row's X says which it is,
+  so the one that slides up is another control. And `fuSheet` hands back the
+  sheet already up when the same id is asked for within 600 ms: Copy, Restore
+  and the recipe editor stood two deep. A swap closes the old one first.
   RESTORE REFUSES WHAT IS NOT A BACKUP (`fuIsBackup`), on report: the only test
   was that the paste had a "log", so {"log":5} said Restored and the record was
   gone. The log has to be days by date; one with no days has to carry the lists.

@@ -5137,6 +5137,66 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const own = await restore(good);
       ok('M1: a genuine backup still restores: an older one that is only its days, one of an app with no days yet, and this phone\u2019s own', old === 'Restored 1/0//1/0' && emp === 'Restored 0/0//0/0' && own === 'Restored ' + s0, { old, emp, own });
     }
+    /* H1, H2, H3, M6, H5, H6: a second tap lands on what has moved under the finger. Real touches,
+       100 and 300 ms apart */
+    {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.evaluate(() => { fuCloseAll(); for (let i = 0; i < 14; i++) S.recent.push(fuCleanFood({ id: 'dt' + i, n: 'Zzqq food ' + i, br: '', per: { g: 100, p: 10, c: 20, f: 5 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' })); fuSave(); fuRender(); }); await settle(page);
+      const cnt = () => page.evaluate(() => fuDayOf(tk()).e.length), wat = () => page.evaluate(() => fuDayOf(tk()).w.join());
+      const shut = async () => { await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(700); };
+      const tap2 = async (sel, gap) => { const el2 = await page.$(sel); const b = el2 ? await el2.boundingBox() : null; if (!b) return false; const x = b.x + b.width / 2, y = b.y + b.height / 2; await page.touchscreen.tap(x, y); await page.waitForTimeout(gap); await page.touchscreen.tap(x, y); await page.waitForTimeout(900); return true; };
+      const h1 = [];
+      for (const gap of [100, 300]) { const n0 = await cnt(); const did = await tap2('#fuBarAdd', gap); h1.push([did, (await cnt()) - n0, await page.evaluate(() => [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join())].join('/')); await shut(); }
+      ok('H1: the plus tapped twice opens the add page and logs nothing: the second tap, landing on a food\u2019s + that rose under it, is dropped', JSON.stringify(h1) === JSON.stringify(['true/0/fuAdd', 'true/0/fuAdd']), h1);
+      const same = [];
+      for (const gap of [100, 300]) { await page.click('#fuBarAdd'); await page.waitForTimeout(900); const n0 = await cnt(); const did = await tap2('#fuRecent .fu-qadd', gap); same.push([did, (await cnt()) - n0].join('/')); await shut(); }
+      ok('and the same + tapped twice on purpose is still two servings', JSON.stringify(same) === JSON.stringify(['true/2', 'true/2']), same);
+      const h2 = [];
+      for (const gap of [100, 300]) {
+        await page.click('#fuBarAdd'); await page.waitForTimeout(900);
+        if (await page.$('#fuQ')) { await page.fill('#fuQ', 'zzqq food 7'); await page.waitForTimeout(900); }
+        await page.evaluate(() => { const b = [...document.querySelectorAll('#fuAddBody .fu-qadd')].filter((x) => /Zzqq food 7/.test(x.getAttribute('aria-label') || ''))[0]; if (b) b.id = 'qaH2'; });
+        const n0 = await cnt(); const did = await tap2('#qaH2', gap);
+        h2.push([did, await page.evaluate((k) => fuDayOf(tk()).e.slice(k).map((e) => e.fd.n).join('+'), n0)].join('/')); await shut();
+      }
+      ok('H2: a + tapped twice on a search result logs that food once, and not the row that came up under the finger', JSON.stringify(h2) === JSON.stringify(['true/Zzqq food 7', 'true/Zzqq food 7']), h2);
+      const h3 = [];
+      for (const gap of [100, 300]) {
+        await page.evaluate(() => { fuDayW(tk()).w = [600, 1500]; fuSave(); fuRender(); fuWaterSheet(tk()); }); await page.waitForTimeout(700);
+        if (await page.$('.fu-sheet input')) await page.fill('.fu-sheet input', '0.5');
+        const did = await tap2('.fu-sheet .fu-btn.is-log', gap); h3.push([did, await wat()].join('/')); await shut();
+      }
+      ok('H3: Add tapped twice on the water sheet adds once and takes nothing off: 0.6 + 1.5 + 0.5', JSON.stringify(h3) === JSON.stringify(['true/600,1500,500', 'true/600,1500,500']), h3);
+      const m6 = [];
+      for (const gap of [100, 300]) {
+        await page.evaluate(() => { fuDayW(tk()).w = [600, 1500, 250]; fuSave(); fuRender(); fuWaterSheet(tk()); }); await page.waitForTimeout(700);
+        await page.evaluate(() => { const xs = [...document.querySelectorAll('.fu-sheet .fu-list .fu-plus')]; window.__qaX = xs.map((x) => x.getAttribute('aria-label')).join('|'); if (xs[1]) xs[1].setAttribute('data-qa', 'x'); });
+        const did = await tap2('[data-qa="x"]', gap), after = await wat();
+        await page.evaluate(() => { const u = document.querySelector('#fuToast button'); if (u) u.click(); }); await page.waitForTimeout(400);
+        m6.push([did, after, await wat()].join('/')); await shut();
+      }
+      const xl = await page.evaluate(() => window.__qaX);
+      ok('M6: the middle X tapped twice takes one off, and Undo brings it back; each X says which it is', JSON.stringify(m6) === JSON.stringify(['true/600,250/600,1500,250', 'true/600,250/600,1500,250']) && new Set(String(xl).split('|')).size === 3 && /^Take off /.test(xl), { m6, xl });
+      await page.evaluate(() => { fuDayW(tk()).w = [600]; fuSave(); fuRender(); });
+      /* H5, H6: the same sheet asked for twice at once is one sheet */
+      const twice = await page.evaluate(() => { const o = {}, n = (id) => document.querySelectorAll('#' + id).length;
+        fuCloseAll(); fuRestoreSheet(); fuRestoreSheet(); o.rest = n('fuRest'); fuCloseAll();
+        fuRecipeSheet(fuRecipeDraft(null)); fuRecipeSheet(fuRecipeDraft(null)); o.rcp = [...document.querySelectorAll('.fu-sheet')].filter((x) => x.id === 'fuRecipe' && x.classList.contains('is-up') || x.id === 'fuRecipe').length; o.stack = stack.length; fuCloseAll();
+        fuCopyDayPick('from', tk()); fuCopyDayPick('from', tk()); o.copy = stack.length; fuCloseAll();
+        return o; });
+      await page.waitForTimeout(700);
+      const later = await page.evaluate(() => new Promise((res) => { fuCloseAll(); const a = fuRecipeSheet(fuRecipeDraft(null)); const sw = fuSwap(a, function () { return fuRecipeSheet(fuRecipeDraft(null)); }); const swapped = sw !== a && stack.length === 1 && stack[0] === sw; setTimeout(() => { fuRecipeSheet(fuRecipeDraft(null)); const n = stack.length; fuCloseAll(); res({ swapped, n }); }, 700); }));
+      ok('H5, H6: Restore, the recipe editor and Copy asked for twice at once are one sheet each; a sheet that swaps to itself still does, and the same sheet can open again later',
+        twice.rest === 1 && twice.stack === 1 && twice.copy === 1 && later.swapped && later.n === 2, { twice, later });
+      await page.waitForTimeout(500);
+      /* through the page: You, Recipes, Create a recipe tapped twice, saved: one recipe */
+      await page.evaluate(() => { fuCloseAll(); fuYouSheet('Recipes', 'fuYouRecipesSh', fuYouRecipes); }); await page.waitForTimeout(700);
+      const r0 = await page.evaluate(() => S.recipes.length), didR = await tap2('#fuYouRecipeNew', 90);
+      const eds = await page.evaluate(() => stack.filter((x) => x.id === 'fuRecipe').length);
+      ok('H6: Create a recipe tapped twice 90 ms apart opens one editor', didR && eds === 1, { didR, eds, r0 });
+      await shut();
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+    }
     ok('nothing threw in the QA faults', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();
   }
