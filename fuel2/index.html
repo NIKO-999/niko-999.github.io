@@ -555,6 +555,9 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 #fuAddBody.is-hear > .fu-atabs, #fuAddBody.is-hear > .fu-tiles, #fuAddBody.is-hear > #fuRes { opacity: .28; pointer-events: none; }
 .fu-said { font-size: 13px; color: var(--dim); margin: 16px 4px 4px; overflow-wrap: anywhere; }
 #fuSayList .fu-frw.is-out > .fu-row, #fuRmList .fu-frw.is-out > .fu-row { opacity: .45; }
+/* "Set the amount" is the one instruction on its row: the row is quiet round it, the words are not */
+#fuSayList .fu-frw.is-out.is-set > .fu-row { opacity: 1; }
+#fuSayList .fu-frw.is-out.is-set > .fu-row b, #fuSayList .fu-frw.is-out.is-set > .fu-row .fu-k, #fuSayList .fu-frw.is-out.is-set > .fu-row .fu-pfc em:not(:first-child) { opacity: .45; }
 #fuSayList .fu-saytick { color: var(--log-ink); }
 #fuSayList .fu-saytick.is-done { background: var(--log); color: var(--on-log); }
 #fuSayList .fu-saytick::before, #fuSayList .fu-sayfind::before { content: ''; position: absolute; inset: -5px; }
@@ -3761,6 +3764,8 @@ function fuSayFind(q) {
   if (!out.length) { var q3 = q.split(' ').filter(function (x) { return !SAY_SZ.test(x); }).join(' '); if (q3 && q3 !== q) out = fuSayFind(q3); }
   return out;
 }
+/* how a food comes, which does not make it another food */
+var SAY_FORM = /^(fillet|piece|slice|sliced|strip|chunk|cube|diced|mince|minced|shredded|grated|chopped|mashed|whole|half|raw|cooked|grilled|baked|roasted|roast|steamed|boiled|poached|fried|smoked|fresh|frozen|dried|canned|tinned|drained|plain|natural|original|classic|regular|lite|light|skim|skinny|trim|full|cream|fat|low|reduced|free|range|organic|wholemeal|wholegrain|brown|large|small|medium|big|mini|lean|extra|skinless|boneless|unsalted|salted|unsweetened|homemade|home|my|the|and|with|in|of|a)$/;
 var SAY_DISH = /^(roll|bowl|burger|sandwich|sanga|sambo|wrap|pizza|pie|salad|soup|curry|rice|pasta|noodle|toastie|jaffle|burrito|taco|kebab|sushi|omelette|omelet|casserole|stew|bake|stir|fry|parma|parmi|parmigiana|schnitzel|sub|bagel|muffin|quiche|lasagne|lasagna|risotto|slice|cake|smoothie|shake|platter|box|meal|dinner|lunch|breakfast|mix|dish)$/;
 function fuSayFind1(q) {
   var hit = fuSayHit(q), seen = {}, out = [], raw = /\braw\b/.test(q), said = q.split(' ').map(fuSayOne).join(' ');
@@ -3770,16 +3775,31 @@ function fuSayFind1(q) {
   S.recent.forEach(push); S.mine.forEach(push);
   /* and among your own: "2 eggs" is your Egg before it is the Egg fried rice you had after it */
   out = out.filter(function (fd) { return !plain(fd); }).concat(out.filter(plain));
-  /* A DISH OF YOURS THAT ONLY HAS THE WORD IN IT IS NOT THE FOOD SAID: with a Bacon and egg roll
-     saved, "two eggs" was two rolls, and "chicken 200" two hundred Chicken burrito bowls. A food
-     of yours named as a dish (its last word a roll, bowl, burger, rice ...) that was not said
-     goes after the built-in food that is the thing said. Your Chicken thigh fillets are still
-     the chicken, and your Lite milk the milk */
-  var sw = said.split(' '), dish = out.filter(function (fd) { var nw = fuSayPlain(fd.n).split(',')[0].replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/).map(fuSayOne), lw = nw[nw.length - 1]; return plain(fd) && nw.length > 1 && SAY_DISH.test(lw) && sw.indexOf(lw) < 0; });
-  var base = BASE.map(fuBaseFood).filter(hit);
+  /* THE PLAIN FOOD SAID COMES BEFORE A FOOD OF YOURS THAT ONLY HAS THE WORD IN IT. With a Milk
+     chocolate bar saved "milk 200 ml" was the bar, with Banana bread "a banana" the bread, with
+     a Bacon and egg roll "two eggs" two rolls. Where a built-in food IS what was said (its name
+     before the comma ends in the words said: Egg, Cheddar cheese, Rolled oats, and toast read
+     as bread), it goes first, and yours is still offered under it. Yours stays first where it
+     is that food: named exactly that, or that and only words for how it comes (Chicken thigh
+     fillets, Lite milk, Brown rice: SAY_FORM), its brand, or the built-in food's own words. With no built-in food that is the thing, yours
+     is first as before, except a dish (its last word a roll, bowl, burger ... that was not
+     said), which goes after the built-in food that starts with the words */
+  var sw = said.split(' '), q2 = q; SAY_AKA.forEach(function (a) { q2 = q2.replace(a[0], a[1]); });
+  var said2 = q2.split(' ').map(fuSayOne).join(' '), hit2 = q2 !== q ? fuSayHit(q2) : null;
+  function nws(fd) { return fuSayPlain(fd.n).split(',')[0].replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/).map(fuSayOne); }
+  function ends(fd, sd) { var w = ' ' + nws(fd).join(' '); return w.slice(-(sd.length + 1)) === ' ' + sd; }
+  function kin(fd) { var brw = fuSayPlain(fd.br || '').split(/\s+/).map(fuSayOne); return !plain(fd) || nws(fd).every(function (w) { return sw.indexOf(w) >= 0 || SAY_FORM.test(w) || brw.indexOf(w) >= 0 || isw.indexOf(w) >= 0; }); }
+  var dish = out.filter(function (fd) { var nw = nws(fd), lw = nw[nw.length - 1]; return plain(fd) && nw.length > 1 && SAY_DISH.test(lw) && sw.indexOf(lw) < 0; });
+  var all = BASE.map(fuBaseFood), base = all.filter(hit);
   if (!raw) base = base.filter(function (fd) { return !/\braw\b/i.test(fd.n); }).concat(base.filter(function (fd) { return /\braw\b/i.test(fd.n); }));
   base.sort(function (x, y) { return plain(x) - plain(y); });
-  if (dish.length && base.length) { out = out.filter(function (fd) { return dish.indexOf(fd) < 0; }); var is = base.filter(function (fd) { return !plain(fd) || fuSayPlain(fd.n).split(' ').map(fuSayOne).join(' ').replace(/[^a-z0-9 ]/g, '').indexOf(said) === 0; }); is.forEach(push); dish.forEach(function (fd) { out.push(fd); }); }
+  var is = base.filter(function (fd) { return ends(fd, said); });
+  if (!is.length && hit2) is = all.filter(function (fd) { return hit2(fd) && ends(fd, said2); });
+  /* and yours named as the built-in one is (your own Greek yoghurt) is that food too */
+  var isw = []; is.forEach(function (fd) { nws(fd).forEach(function (w) { isw.push(w); }); });
+  var far = out.filter(function (fd) { return !kin(fd); });
+  if (is.length && far.length) { out = out.filter(kin); is.forEach(function (fd) { seen[fd.id || fd.n] = 1; out.push(fd); }); far.forEach(function (fd) { out.push(fd); }); }
+  else if (dish.length && base.length) { out = out.filter(function (fd) { return dish.indexOf(fd) < 0; }); base.filter(function (fd) { return !plain(fd) || nws(fd).join(' ').indexOf(said) === 0; }).forEach(push); dish.forEach(function (fd) { out.push(fd); }); }
   base.forEach(push);
   /* a supplement only when its maker was said: "chocolate" is not a whey */
   SUPS.forEach(function (x) { var fd = fuSupFood(x), br = fd.br.toLowerCase(); if (br.split(/\s+/).every(function (w) { return said.indexOf(fuSayOne(w)) >= 0 || q.indexOf(w) >= 0; })) push(fd); });
@@ -3794,6 +3814,8 @@ function fuSayEnt(fd, it) {
   var sz = it.sz === 'big' ? 'large' : it.sz === 'little' ? 'small' : it.sz || '', n = it.n;
   /* "rice 150": a bare number that big is a weight, as the one before it was */
   if (it.g == null && it.n != null && !it.u && it.n >= 20 && fd.per.g) it = { g: it.n * (S.un.g === 'oz' ? OZ : 1), n: null, u: null };
+  /* a weight or a volume said of a food kept by the serving cannot be used: the row is left to set */
+  if (it.g != null && !fd.per.g) return { sn: a.sn, sm: a.sm, q: a.q, ask: true };
   if (it.g != null && fd.per.g) { var us = fuUnitSv(fd), q = it.g / (us.m * fd.per.g); return { sn: us.n, sm: us.m, q: q >= 10 ? Math.round(q) : Math.max(0.1, r1(q)) }; }
   /* ONE OF THEM, WHERE NO AMOUNT WAS SAID: "a large flat white" is the food's large. And a food
      you have never had, whose only other amount is a bare 100 g, is one of what it comes in:
@@ -3868,7 +3890,7 @@ function fuSayItems(text) {
   var ps = fuSayParse(text), out = [];
   out.cut = ps.cut || 0;
   function plain(p) { return p && !p.qk && !p.nf && p.g == null && p.n == null; }
-  function row(p, said, cands) { return { said: said, g: p.g, n: p.n, u: p.u, sz: p.sz, a: p.a, cands: cands }; }
+  function row(p, said, cands) { if (p.g != null) cands = cands.filter(function (fd) { return fd.per.g; }).concat(cands.filter(function (fd) { return !fd.per.g; })); return { said: said, g: p.g, n: p.n, u: p.u, sz: p.sz, a: p.a, cands: cands }; }
   for (var i = 0; i < ps.length; i++) {
     var p = ps[i], nx = ps[i + 1];
     if (p.qk) { out.push({ said: 'quick add', quick: p.qk, qm: p.mp != null || p.mc != null || p.mf != null ? { p: p.mp || 0, c: p.mc || 0, f: p.mf || 0 } : null, cands: [] }); continue; }
@@ -4207,7 +4229,7 @@ function fuSayMeals(text) {
   while ((m = re.exec(t))) { var k1 = fuSayMealK(m[1]); if (k1 && out.indexOf(k1) < 0) out.push(k1); }
   return out;
 }
-function fuSayDay(text, k) { return /\byesterday\b/.test(fuSayPlain(text).replace(/[^a-z ]/g, ' ')) ? ymd(addDays(today(), -1)) : k; }
+function fuSayDay(text, k) { return /\byesterday\b/.test(fuSayPlain(text).replace(/[\u2018\u2019']/g, '').replace(/[^a-z ]/g, ' ')) ? ymd(addDays(today(), -1)) : k; }
 function fuSayWhen(k) { return k !== tk() && k === ymd(addDays(today(), -1)) ? 'yesterday\u2019s ' : ''; }
 function fuSaySheet(meal, k, text, o) {
   o = o || {};
@@ -4301,7 +4323,7 @@ function fuSaySheet(meal, k, text, o) {
     }
     var x = ent(it), mm = fuEntMac(x);
     w = el('<div class="fu-frw"><button type="button" class="fu-row"><div class="fu-t"><b></b>' + (it.quick && !it.qm ? '<small>Calories only</small>' : it.quick ? fuPfc(mm.p, mm.c, mm.f, '') : fuPfc(mm.p, mm.c, mm.f, (it.amt ? 'Set the amount \u00b7 ' : it.near ? 'Closest match \u00b7 ' : it.nf ? 'New food \u00b7 ' : '') + (it.fd.br ? it.fd.br + ' \u00b7 ' : '') + fuAmt(x))) + '</div><div class="fu-k fu-num"></div></button><button type="button" class="fu-plus fu-saytick">' + IC.check + '</button></div>');
-    $('b', w).textContent = it.fd.n; $('.fu-k', w).textContent = fuE(mm.k);
+    $('b', w).textContent = it.fd.n; $('.fu-k', w).textContent = fuE(mm.k); if (it.amt) w.classList.add('is-set');
     $('.fu-row', w).setAttribute('aria-label', it.quick ? 'Quick add, ' + fuE(mm.k) + ' ' + fuEU() : it.fd.n + ', ' + fuAmt(x) + ', ' + fuE(mm.k) + ' ' + fuEU() + '. Change');
     $('.fu-row', w).addEventListener('click', function () {
       /* a quick add has no amount page to open: its row is its tick */
