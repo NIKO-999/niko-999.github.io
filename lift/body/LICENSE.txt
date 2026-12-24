@@ -1,0 +1,6 @@
+These pictures are made from BodyParts3D, (c) The Database Center for Life Science,
+licensed under CC Attribution-Share Alike 2.1 Japan
+https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
+
+The meshes were simplified, grouped by muscle, lit and rendered (tools/plan-body).
+The pictures in this folder are shared under the same licence. The rest of the app is not part of them.
