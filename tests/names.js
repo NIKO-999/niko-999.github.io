@@ -784,6 +784,15 @@ for (const app of APPS) {
   /* the listing quotes the camera string the build writes, word for word */
   const cw = (wf.match(/NSCameraUsageDescription -string "([^"]+)"/) || [])[1], cl = (listing.match(/\*\*Camera:\*\*[^\n]*\n"([^"]+)"/) || [])[1];
   ok('fuel2: the listing\'s camera string is the one the build writes', !!cw && cw === cl, { build: cw, listing: cl });
+  /* THE MICROPHONE NEEDS TWO STRINGS OR iOS ENDS THE APP WHERE IT ASKS: one
+     for the microphone and one for reading speech. Both written by the build,
+     both quoted by the listing, and the plugin that listens is held to the phone */
+  const mw = (wf.match(/NSMicrophoneUsageDescription -string "([^"]+)"/) || [])[1], ml = (listing.match(/\*\*Microphone:\*\*[^\n]*\n"([^"]+)"/) || [])[1];
+  const sw = (wf.match(/NSSpeechRecognitionUsageDescription -string "([^"]+)"/) || [])[1], sl = (listing.match(/\*\*Speech:\*\*[^\n]*\n"([^"]+)"/) || [])[1];
+  ok('fuel2: the build writes why it wants the microphone and speech, and the listing quotes both', !!mw && mw === ml && !!sw && sw === sl, { mw, ml, sw, sl });
+  const plug = read('fuel2-ios/capacitor-fuel-widgets/ios/Sources/FuelWidgetsPlugin/FuelWidgetsPlugin.swift').replace(/^\s*\/\/.*$/gm, '');
+  ok('fuel2: the plugin that listens reads speech on the phone or not at all, and both its methods are registered',
+    /request\.requiresOnDeviceRecognition = true/.test(plug) && /r\.supportsOnDeviceRecognition/.test(plug) && /CAPPluginMethod\(name: "hear"/.test(plug) && /CAPPluginMethod\(name: "hearStop"/.test(plug) && /@objc func hear\(/.test(plug) && /@objc func hearStop\(/.test(plug) && /^import Speech$/m.test(plug));
   /* the font's licence travels with the font, and the marketing page stays on the website */
   const bw = read('fuel2-ios/build-www.sh');
   ok('fuel2: the app ships Inter with its licence, and without the marketing page', fs.existsSync(path.join(ROOT, 'arc/fonts/OFL.txt')) && /SIL OPEN FONT LICENSE Version 1\.1/.test(read('arc/fonts/OFL.txt')) && /The Inter Project Authors/.test(read('arc/fonts/OFL.txt')) && /cp \.\.\/arc\/fonts\/\* www\/arc\/fonts\//.test(bw) && /test -f www\/arc\/fonts\/OFL\.txt/.test(bw) && /rm -rf www\/fuel2\/about/.test(bw));

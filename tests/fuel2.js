@@ -4085,6 +4085,139 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await A.c.close(); await B.c.close();
   }
 
+  /* ── SAY WHAT YOU ATE. A microphone in the search box, where the phone can
+     listen on its own: the words become a list to check, and one press logs
+     it. The phone's reader is stood in for here, so what is held is the page:
+     what it makes of the words, what it shows, and that nothing is logged
+     unseen or sent anywhere ── */
+  {
+    console.log('\n  say what you ate');
+    const seed = { v: 1, seen: true, off: true, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1, own: { p: 150, c: 200, f: 60 } } };
+    const W = await ctx(seed), e0 = errors.length;
+    await W.page.click('.fu-meal[data-meal="l"] .fu-add'); await settle(W.page);
+    ok('the website has no microphone: a browser\'s own dictation uploads it', await W.page.locator('#fuMic').count() === 0 && await W.page.locator('#fuQ').count() === 1);
+    await W.c.close();
+    const { c, page } = await ctx(seed);
+    await c.addInitScript(() => {
+      window.__ls = []; window.__hears = []; window.__stops = 0; window.__mode = 'text'; window.__said = '';
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: {
+        setSnapshot: async () => {}, caps: async () => ({ group: false }),
+        addListener: (n, f) => { const h = { n, f }; window.__ls.push(h); return Promise.resolve({ remove() { window.__ls = window.__ls.filter((x) => x !== h); } }); },
+        hear: (o) => { window.__hears.push(o); if (window.__mode !== 'text') return Promise.resolve(window.__mode === 'denied' ? { denied: true } : window.__mode === 'none' ? { unavailable: true } : { text: '' }); return new Promise((res) => { window.__res = res; }); },
+        hearStop: async () => { window.__stops++; const r = window.__res; window.__res = null; if (r) r({ text: window.__said }); } } } };
+    });
+    await page.reload(); await page.waitForTimeout(500);
+    /* foods of your own: a thigh you had today, a fish and chips with no weight, and a burger a careless match would take for an egg */
+    await page.evaluate(() => {
+      const mk = (n, per, sv, br) => fuCleanFood({ id: fuId(), n, br, per, sv, src: 'mine' });
+      const thigh = mk('Chicken thigh fillets', { g: 100, p: 19, c: 0, f: 9 }, [{ n: '100 g', m: 1 }], 'Coles'), fc = mk('Fish and chips', { g: 0, p: 30, c: 80, f: 40 }, [{ n: '1 serving', m: 1 }]), vb = mk('Veggie burger', { g: 100, p: 12, c: 14, f: 8 }, [{ n: '100 g', m: 1 }, { n: '1 patty', m: 1.1 }]), br = mk('Wholemeal toast', { g: 100, p: 9, c: 40, f: 3 }, [{ n: '100 g', m: 1 }, { n: '1 slice', m: 0.38 }]);
+      S.mine.push(thigh, fc, vb, br); S.recent = [vb, br]; window.__ids = { thigh: thigh.id, fc: fc.id }; fuSaveNow();
+    });
+    const parse = await page.evaluate(() => [
+      'chicken 200 grams and rice 150', 'Chicken 200 g and rice 150 g.', 'two hundred and fifty grams of milk', 'i had three slices of toast and a banana for breakfast', 'chicken, 200 grams',
+      'half a cup of oats', 'one and a half scoops of whey', '1 kg of chicken thighs then 2 eggs', 'a banana with 30g of whey', 'um', '', '1,5 kg rice',
+    ].map((t) => fuSayParse(t).map((x) => x.w + ':' + (x.g != null ? x.g + 'g' : x.n != null ? x.n + (x.u || '') : '-')).join('|')));
+    ok('the words become foods and amounts: a weight in any of its words, a number said as words, a count of slices or scoops, and what is not food left out',
+      JSON.stringify(parse) === JSON.stringify(['chicken:200g|rice:150', 'chicken:200g|rice:150g', 'milk:250g', 'toast:3slice|banana:-', 'chicken:200g', 'oats:0.5cup', 'whey:1.5scoop', 'chicken thighs:1000g|eggs:2', 'banana:-|whey:30g', '', '', 'rice:1500g']), parse);
+    const match = await page.evaluate(() => { const nm = (t) => fuSayItems(t).map((it) => (it.fd ? it.fd.n : 'NONE') + ' @ ' + (it.fd ? fuAmt({ fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q }) : '-')).join(' | ');
+      return { egg: nm('2 eggs'), raw: nm('chicken breast 180 g'), rawSaid: nm('raw chicken breast 180 g'), mine: nm('chicken thigh 150 grams'), bare: nm('rice 150'), slice: nm('3 slices of toast'), fc: nm('fish and chips'), two: nm('chicken and rice'), none: nm('dragonfruit sorbet 100 g'), plain: nm('banana') }; });
+    ok('a word said starts a word of the food: two eggs are eggs, never the veggie burger you had last', /^Egg/.test(match.egg) && !/Veggie/.test(match.egg) && / @ 100 g$/.test(match.egg), match.egg);
+    ok('a food said plainly is the cooked one, and raw when you say raw', match.raw === 'Chicken breast, grilled @ 180 g' && match.rawSaid === 'Chicken breast, raw @ 180 g', match);
+    ok('your own foods come before the built-in list, a bare 150 on a weighed food is grams, slices are the food\'s own slice, and nothing said is what you had last or its first serving', match.mine === 'Chicken thigh fillets @ 150 g' && match.bare === 'White rice, cooked @ 150 g' && match.slice === 'Wholemeal toast @ 114 g' && /^Banana @ /.test(match.plain), match);
+    ok('fish and chips is one food when you have one called that; chicken and rice is two; a food you have never had is not guessed at', match.fc === 'Fish and chips @ 1 serving' && /^Chicken.* \| White rice, cooked/.test(match.two) && match.none === 'NONE @ -', match);
+    /* the page */
+    const off0 = offReq.length, wk0 = workerReq.length;
+    await page.click('.fu-meal[data-meal="l"] .fu-add'); await settle(page);
+    const mic = await page.evaluate(() => { const m = document.getElementById('fuMic'), r = m.getBoundingClientRect(), sb = m.closest('.fu-search').getBoundingClientRect(); let own = 0; for (let d = -30; d <= 30; d++) if (document.elementFromPoint(r.left + r.width / 2 + d, r.top + r.height / 2) === m || m.contains(document.elementFromPoint(r.left + r.width / 2 + d, r.top + r.height / 2))) own++;
+      return { in: r.left >= sb.left && r.right <= sb.right + 1 && r.top >= sb.top && r.bottom <= sb.bottom, w: Math.round(r.width), own, label: m.getAttribute('aria-label'), pressed: m.getAttribute('aria-pressed'), sw: document.documentElement.scrollWidth <= innerWidth }; });
+    ok('in the app the microphone sits in the search box: 34 drawn, 44 to press, named, and nothing made wider', mic.in && mic.w === 34 && mic.own >= 40 && mic.label === 'Say what you ate' && mic.pressed === 'false' && mic.sw, mic);
+    await page.click('#fuMic'); await page.waitForTimeout(250);
+    await page.evaluate(() => { window.__ls.forEach((h) => h.f({ text: 'Chicken 200 g and rice' })); });
+    const live = await page.evaluate(() => { const m = document.getElementById('fuMic'), q = document.getElementById('fuQ'), t = document.querySelector('#fuAddBody > .fu-tiles'), h = document.getElementById('fuHear');
+      return { pressed: m.getAttribute('aria-pressed'), label: m.getAttribute('aria-label'), box: q.value, ro: q.readOnly, note: h ? h.textContent : '', role: h && h.getAttribute('role'), out: getComputedStyle(t).pointerEvents, dim: +getComputedStyle(t).opacity, hears: window.__hears.length, words: Array.isArray(window.__hears[0].words) && window.__hears[0].words.indexOf('Veggie burger') >= 0, ls: window.__ls.map((x) => x.n).join() }; });
+    ok('pressed, it listens: the box shows the words as they are heard, a line says so, and the page under it is put out of reach', live.pressed === 'true' && live.label === 'Stop listening' && live.box === 'Chicken 200 g and rice' && live.ro && /^Listening/.test(live.note) && live.role === 'status' && live.out === 'none' && live.dim < 0.5 && live.hears === 1 && live.words && live.ls === 'heard', live);
+    const dayBefore = await page.evaluate(() => fuDayOf(tk()).e.length);
+    await page.evaluate(() => { window.__said = 'Chicken 200 g and rice 150 g'; });
+    await page.click('#fuMic'); await page.waitForTimeout(700);
+    const heard = await page.evaluate(() => { const rows = [...document.querySelectorAll('#fuSayList .fu-frw')]; return { sheet: [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join(), said: document.getElementById('fuSaid').textContent, rows: rows.map((r) => r.querySelector('b').textContent + '/' + r.querySelector('.fu-pfc em').textContent + '/' + r.querySelector('.fu-k').textContent + '/' + r.querySelector('.fu-saytick').getAttribute('aria-pressed')), go: document.getElementById('fuSayGo').textContent, again: !!document.getElementById('fuSayAgain'), stops: window.__stops, ls: window.__ls.length, logged: fuDayOf(tk()).e.length }; });
+    ok('pressed again it stops, and what it heard is a list: the sentence, each food (your own chicken before the built-in one) at the amount said with its calories, ticked, and nothing logged yet', heard.sheet === 'fuSay' && heard.said === 'You said \u201cChicken 200 g and rice 150 g\u201d' && JSON.stringify(heard.rows) === JSON.stringify(['Chicken thigh fillets/Coles \u00b7 200 g/314/true', 'White rice, cooked/150 g/188/true']) && heard.stops === 1 && heard.ls === 0 && heard.logged === dayBefore, heard);
+    ok('one button says what it will log and how much that is', heard.go === 'Log both \u00b7 502 kcal' && heard.again, heard.go);
+    await page.click('#fuSayList .fu-frw:nth-child(2) .fu-saytick'); await page.waitForTimeout(120);
+    const out1 = await page.evaluate(() => ({ go: document.getElementById('fuSayGo').textContent, p: document.querySelector('#fuSayList .fu-frw:nth-child(2) .fu-saytick').getAttribute('aria-pressed'), l: document.querySelector('#fuSayList .fu-frw:nth-child(2) .fu-saytick').getAttribute('aria-label') }));
+    await page.click('#fuSayList .fu-frw:nth-child(2) .fu-saytick'); await page.waitForTimeout(120);
+    ok('a tick leaves a food out and the button follows; the same press puts it back', out1.go === 'Log 1 food \u00b7 314 kcal' && out1.p === 'false' && out1.l === 'Put back White rice, cooked' && await txt(page, '#fuSayGo') === 'Log both \u00b7 502 kcal', out1);
+    /* a row is that food's amount page, opened on the amount said */
+    await page.click('#fuSayList .fu-frw:nth-child(1) .fu-row'); await settle(page);
+    const amt = await page.evaluate(() => ({ name: document.getElementById('fuFoodName').textContent, q: document.getElementById('fuQty').value, sv: document.getElementById('fuSvs').selectedOptions[0].textContent, other: !!document.getElementById('fuFoodOther'), go: document.getElementById('fuFoodGo').textContent }));
+    await page.fill('#fuQty', '250'); await page.click('#fuFoodGo'); await settle(page);
+    const amt2 = await page.evaluate(() => ({ row: document.querySelector('#fuSayList .fu-frw .fu-pfc em').textContent, go: document.getElementById('fuSayGo').textContent, logged: fuDayOf(tk()).e.length }));
+    ok('a row opens the food on the amount said, and a changed amount comes back to the list, still unlogged', amt.name === 'Chicken thigh fillets' && amt.q === '200' && /g/.test(amt.sv) && amt.other && amt.go === 'Save' && amt2.row === 'Coles \u00b7 250 g' && amt2.go === 'Log both \u00b7 581 kcal' && amt2.logged === dayBefore, { amt, amt2 });
+    /* the wrong chicken: another food for the same words */
+    await page.click('#fuSayList .fu-frw:nth-child(1) .fu-row'); await settle(page);
+    await page.click('#fuFoodOther'); await settle(page);
+    const pickPg = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join(), q: document.getElementById('fuQ').value, mic: !!document.getElementById('fuMic'), names: [...document.querySelectorAll('#fuRes .fu-frw b')].map((x) => x.textContent) }));
+    await page.evaluate(() => { [...document.querySelectorAll('#fuRes .fu-frw')].filter((r) => r.querySelector('b').textContent === 'Chicken breast, grilled')[0].querySelector('.fu-qadd').click(); }); await settle(page);
+    const swapAmt = await page.evaluate(() => ({ name: document.getElementById('fuFoodName') && document.getElementById('fuFoodName').textContent, q: document.getElementById('fuQty') && document.getElementById('fuQty').value }));
+    await page.click('#fuFoodGo'); await settle(page);
+    const swapped = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join(), rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => r.querySelector('b').textContent + '/' + r.querySelector('.fu-pfc').textContent.replace(/\s+/g, ' ')), logged: fuDayOf(tk()).e.length }));
+    ok('Not the right food opens the search holding the word said, with no microphone of its own, and a food chosen there comes back at the amount said', pickPg.sheet === 'fuAdd' && pickPg.q === 'chicken' && !pickPg.mic && pickPg.names.indexOf('Chicken breast, grilled') >= 0 && swapAmt.name === 'Chicken breast, grilled' && swapAmt.q === '200' && swapped.sheet === 'fuSay' && /^Chicken breast, grilled\/200 g/.test(swapped.rows[0]) && swapped.logged === dayBefore, { pickPg, swapAmt, swapped });
+    /* log the lot */
+    const want = await page.evaluate(() => Math.round(2 * fuEntMac({ fd: fuBaseFood(BASE.filter((x) => x[1] === 'Chicken breast, grilled')[0]), sn: '100 g', sm: 1, q: 1 }).k + 150 * fuEntMac({ fd: fuBaseFood(BASE.filter((x) => x[1] === 'White rice, cooked')[0]), sn: '100 g', sm: 1, q: 1 }).k / 100));
+    await page.click('#fuSayGo'); await settle(page);
+    const done = await page.evaluate(() => { const e = fuDayOf(tk()).e; return { sheets: document.querySelectorAll('.fu-sheet').length, e: e.map((x) => x.m + ':' + x.fd.n + ':' + x.sn + ':' + x.q), k: Math.round(fuSum(e).k), toast: document.querySelector('#fuToast span').textContent, undo: !document.querySelector('#fuToast button').hidden, rec: S.recent.slice(0, 2).map((x) => x.n).sort().join() }; });
+    ok('Log files each food under the meal at its amount, to the calorie the button said, and the page goes back to the day', done.sheets === 0 && JSON.stringify(done.e) === JSON.stringify(['l:Chicken breast, grilled:1 g:200', 'l:White rice, cooked:1 g:150']) && done.k === want && done.toast === 'Added 2 foods to lunch' && done.undo && done.rec === 'Chicken breast, grilled,White rice, cooked', { done, want });
+    await page.click('#fuToast button'); await settle(page);
+    ok('and Undo takes both back', await page.evaluate(() => fuDayOf(tk()).e.length) === dayBefore);
+    ok('none of it asked anything of a server: not the words, not the foods', offReq.length === off0 && workerReq.length === wk0, { off: offReq.slice(off0), wk: workerReq.slice(wk0) });
+    /* A PAUSE IS THE END: the words stop, and so does the listening */
+    await page.click('.fu-meal[data-meal="l"] .fu-add'); await settle(page);
+    await page.evaluate(() => { window.__stops = 0; window.__said = 'dragonfruit sorbet 100 grams and a banana'; });
+    await page.click('#fuMic'); await page.waitForTimeout(200);
+    await page.evaluate(() => { window.__ls.forEach((h) => h.f({ text: 'dragonfruit sorbet' })); });
+    await page.waitForTimeout(1200); const early = await page.evaluate(() => window.__stops);
+    await page.waitForTimeout(2000);
+    const paused = await page.evaluate(() => ({ stops: window.__stops, sheet: [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join(), rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.querySelector('b').textContent + ':' + (r.querySelector('small') ? r.querySelector('small').textContent : '')), go: document.getElementById('fuSayGo') ? document.getElementById('fuSayGo').textContent : '' }));
+    ok('a couple of seconds with no new word ends it without a press', early === 0 && paused.stops === 1 && paused.sheet === 'fuSay', { early, paused });
+    ok('a thing said that is none of your foods is a row that says so and searches, and only the rest is offered to log', paused.rows.length === 2 && paused.rows[0] === 'is-none:Dragonfruit sorbet:Not one of your foods. Tap to search' && /^:Banana:/.test(paused.rows[1]) && /^Log 1 food/.test(paused.go), paused);
+    if (paused.sheet !== 'fuSay') { await page.evaluate(() => { fuCloseAll(); fuSaySheet('l', tk(), window.__said, {}); }); await settle(page); }
+    await page.click('#fuSayList .fu-frw.is-none .fu-sayfind'); await settle(page);
+    ok('its search is the add page with the words in the box', await page.evaluate(() => document.querySelector('.fu-sheet').id === 'fuAdd' && document.getElementById('fuQ').value === 'dragonfruit sorbet'));
+    await page.click('#fuAdd .fu-hbk'); await settle(page);
+    /* Try again is the page already listening */
+    await page.evaluate(() => { window.__hears = []; });
+    await page.click('#fuSayAgain'); await page.waitForTimeout(900);
+    const retry = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join(), on: document.getElementById('fuMic').getAttribute('aria-pressed'), hears: window.__hears.length }));
+    ok('Try again goes back to the add page, listening', retry.sheet === 'fuAdd' && retry.on === 'true' && retry.hears === 1, retry);
+    /* LEAVING WHILE IT LISTENS stops the microphone, and a late answer opens nothing */
+    await page.evaluate(() => { window.__stops = 0; window.__res = null; window.__late = null; const P = window.Capacitor.Plugins.FuelWidgets; P.hearStop = async () => { window.__stops++; }; });
+    await page.evaluate(() => fuCloseAll()); await settle(page);
+    const left = await page.evaluate(() => ({ stops: window.__stops, sheets: document.querySelectorAll('.fu-sheet').length, ls: window.__ls.length }));
+    ok('closing the page while it listens turns the microphone off', left.stops === 1 && left.sheets === 0 && left.ls === 0, left);
+    /* refused, unable, and silence each say what to do and leave you where you were */
+    const said = [];
+    for (const m of ['denied', 'none', 'empty']) {
+      await page.evaluate((m) => { window.__mode = m; document.querySelector('#fuToast').classList.remove('is-up'); }, m);
+      if (!await page.locator('#fuAdd').count()) { await page.click('.fu-meal[data-meal="l"] .fu-add'); await settle(page); }
+      await page.click('#fuMic'); await page.waitForTimeout(350);
+      said.push(await page.evaluate(() => document.querySelector('#fuToast span').textContent + '|' + document.getElementById('fuMic').getAttribute('aria-pressed') + '|' + [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join() + '|' + !!document.getElementById('fuHear') + '|' + document.getElementById('fuQ').readOnly));
+    }
+    ok('a microphone refused, a phone that cannot listen on its own, and nothing heard each say what to do, with the page as it was', /^Allow the microphone and Speech Recognition for Solva Food in Settings\|false\|fuAdd\|false\|false$/.test(said[0]) && /^This iPhone cannot listen on its own yet\..*\|false\|fuAdd\|false\|false$/.test(said[1]) && /^Did not catch that\..*\|false\|fuAdd\|false\|false$/.test(said[2]), said);
+    /* a recipe's ingredient is found by typing: no microphone on a picker */
+    await page.evaluate(() => { fuCloseAll(); fuAddSheet('l', tk(), { pick: function () {} }); }); await settle(page);
+    ok('finding an ingredient has no microphone', await page.locator('#fuAdd').count() === 1 && await page.locator('#fuMic').count() === 0);
+    {
+      /* the list on a small phone, with a long name and a long sentence */
+      await page.evaluate(() => { fuCloseAll(); S.mine.push(fuCleanFood({ id: fuId(), n: 'Slow cooked pulled pork shoulder with smoky barbecue sauce', br: 'A very long brand name indeed', per: { g: 100, p: 20, c: 5, f: 12 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' })); });
+      await page.setViewportSize({ width: 320, height: 568 }); await settle(page);
+      await page.evaluate(() => fuSaySheet('l', tk(), 'pulled pork 1250 grams and dragonfruit sorbet and rice 150 grams and a banana and two eggs', {})); await settle(page);
+      const fit = await page.evaluate(() => { const s = document.getElementById('fuSay'), go = document.getElementById('fuSayGo').getBoundingClientRect(); return { sw: document.documentElement.scrollWidth, out: [...s.querySelectorAll('*')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.right > innerWidth + .5 || r.left < -.5); }).length, side: s.querySelector('.fu-sh-bd').scrollWidth <= s.querySelector('.fu-sh-bd').clientWidth + 1, goIn: go.bottom <= innerHeight && go.height >= 44, goLines: Math.round(go.height), n: s.querySelectorAll('.fu-frw').length }; });
+      ok('five things said fit a small phone: nothing off the side, and the button on screen on one line', fit.sw <= 320 && fit.out === 0 && fit.side && fit.goIn && fit.goLines <= 50 && fit.n === 5, fit);
+      await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => fuCloseAll()); await settle(page);
+    }
+    ok('nothing threw on the way', errors.slice(e0).length === 0, errors.slice(e0));
+    await c.close();
+  }
+
   await browser.close();
   console.log(`\n  ${pass} passed, ${fail} failed\n`);
   process.exit(fail ? 1 : 0);

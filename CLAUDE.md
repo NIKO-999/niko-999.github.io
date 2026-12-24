@@ -159,6 +159,18 @@ Single-file apps that share a design system:
   and servings, and History logs the fixed food. Left is worked out from
   the rounded Goal, Training and Eaten it sits under; a weight is kept to
   the gram, so pounds read back as typed.
+  Say what you ate (App Store only): a microphone in the add page's search
+  box. `hear` on the FuelWidgets plugin is Apple's speech reader held to the
+  phone (`requiresOnDeviceRecognition`; a phone that cannot answers
+  unavailable, never a server), and the website has no button at all.
+  `fuSayParse` turns the words into foods and amounts, `fuSayFind` matches
+  each on the phone alone (what you had, what you typed in, the built-in
+  list, the cooked one unless raw is said; a word said has to START a word
+  of the name), and `fuSaySheet` shows it, ticked, to log in one press:
+  never logged unseen. A row opens the food's amount page, which offers
+  another food through the add page as a picker (`pk.into === 'say'`). A
+  pause of 2.4 s ends the listening, as does the mic. Chosen off pictures:
+  the mic in the box, not a round button over the list.
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   Its privacy page is `fuel2/privacy.html` and You links it absolute,
   in a new tab: a Home Screen app has no back button, so a page opened

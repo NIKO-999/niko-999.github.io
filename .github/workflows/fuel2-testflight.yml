@@ -91,6 +91,10 @@ jobs:
           # the barcode scanner. Without this line iOS refuses the camera outright,
           # and App Review rejects a build that asks for it without saying why.
           plutil -replace NSCameraUsageDescription -string "Solva Food uses the camera to read food barcodes and nutrition labels." Info.plist
+          # the microphone in the search box. Both lines, or iOS ends the app the
+          # moment it asks: one for the microphone, one for reading speech from it.
+          plutil -replace NSMicrophoneUsageDescription -string "Solva Food listens when you tap the microphone, so you can say what you ate." Info.plist
+          plutil -replace NSSpeechRecognitionUsageDescription -string "Solva Food turns what you say into the foods you ate. Your voice is read on this iPhone and is not sent anywhere." Info.plist
 
       - name: Write the App Store Connect key
         run: |
