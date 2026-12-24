@@ -565,15 +565,15 @@ const freeze = (at) => `(() => {
     await page.click('#lfGo'); await settle(page);
     ok('no exercise is linked to start with, and the old link buttons are gone', await page.locator('.lf-ex.is-ssc').count() === 0 && await page.locator('.lf-ssb').count() === 0);
     await page.locator('.lf-session .lf-ex .lf-more').first().click(); await settle(page);
-    ok('the exercise menu holds swap, superset, move up and down, and remove, with move up shut on the first', JSON.stringify(await page.$$eval('#lfExMenu .lf-xm-i', (x) => x.map((b) => b.textContent + (b.disabled ? '!' : '')))) === '["Exercise info","Swap exercise","Superset with…","Move up!","Move down","Remove exercise"]');
-    await page.locator('#lfExMenu .lf-xm-i', { hasText: 'Superset with' }).click(); await settle(page);
+    ok('the exercise menu is six icons, and none of them moves it', (await page.$$eval('#lfExMenu .lf-xm-c b', (x) => x.map((b) => b.textContent))).join() === 'Info,Swap,Different machine,Single side,Superset,Remove');
+    await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Superset' }).click(); await settle(page);
     ok('Superset with… lists the other exercises to pair it with, and Make superset waits for you', await page.locator('.lf-sspk-i').count() >= 3 && await page.locator('#lfSsMake').count() === 1);
     await page.locator('.lf-sspk-i').nth(1).click(); await page.locator('#lfSsMake').click(); await settle(page);
     const names = await page.$$eval('.lf-ex.is-ssc .lf-ssr:first-child .lf-ssr-t', (x) => x.map((e) => e.textContent));
     ok('making it joins THAT exercise to the first in one card, the pair\'s names on its first round', await page.locator('.lf-ex.is-ssc').count() === 1 && names.length === 2 && names[0] !== names[1], names);
     await page.locator('.lf-ex.is-ssc .lf-more').click(); await settle(page);
-    ok('a superset\'s menu takes it out, swaps either, moves the pair and removes it', JSON.stringify(await page.$$eval('#lfExMenu .lf-xm-i', (x) => x.map((b) => b.textContent.replace(/ [A-Z].*$/, '')))).indexOf('Take out of the superset') > 0 && await page.locator('#lfExMenu .lf-xm-i', { hasText: 'Remove superset' }).count() === 1);
-    await page.locator('#lfExMenu .lf-xm-i', { hasText: 'Take out' }).click(); await settle(page);
+    ok('a superset\'s menu ends it, swaps either and removes it', /^End superset,Swap .+,Swap .+,Remove$/.test((await page.$$eval('#lfExMenu .lf-xm-c b', (x) => x.map((b) => b.textContent))).join()));
+    await page.locator('#lfExMenu .lf-xm-c', { hasText: 'End superset' }).click(); await settle(page);
     ok('taking it out leaves two plain exercises, neither linked to nothing', await page.locator('.lf-ex.is-ssc').count() === 0 && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.every((e) => !e.ss)));
     await c.close();
   }
@@ -2232,7 +2232,7 @@ const freeze = (at) => `(() => {
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo });
     await page.click('#lfGo'); await settle(page);
     const first = () => page.locator('.lf-session .lf-ex').first();
-    const swapOpen = async () => { await first().locator('.lf-more').click(); await page.locator('#lfExMenu .lf-xm-i', { hasText: 'Swap exercise' }).click(); };
+    const swapOpen = async () => { await first().locator('.lf-more').click(); await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Swap' }).click(); };
     const orig = await first().getAttribute('data-ex');
     ok('the day starts on its own first exercise', orig === 'pendulum', orig);
     await swapOpen(); await page.waitForTimeout(500);
@@ -2808,12 +2808,13 @@ const freeze = (at) => `(() => {
     await g.page.click('#lfGo'); await settle(g.page);
     const names = () => g.page.$$eval('.lf-ex .lf-ex-n', (n) => n.map((x) => x.textContent.trim()));
     const before = await names();
-    ok('every exercise has a menu to move it by, and the grip is gone', before.length > 1 && await g.page.locator('.lf-ex .lf-more').count() === before.length && await g.page.locator('.lf-grip').count() === 0);
-    await g.page.locator('.lf-ex .lf-more').first().click(); await g.page.locator('#lfExMenu .lf-xm-i', { hasText: 'Move down' }).click(); await settle(g.page);
+    ok('every exercise has a menu, and there is no grip', before.length > 1 && await g.page.locator('.lf-ex .lf-more').count() === before.length && await g.page.locator('.lf-grip').count() === 0);
+    /* moving one is a hold and a drag now, with Alt and the arrows on a keyboard: tests/icons.js has the finger */
+    await g.page.locator('.lf-ex .lf-ex-n').first().press('Alt+ArrowDown'); await settle(g.page);
     const after = await names();
-    ok('Move down moves an exercise down one place', after[1] === before[0] && after[0] === before[1], { before, after });
-    await g.page.locator('.lf-ex .lf-more').nth(1).click(); await g.page.locator('#lfExMenu .lf-xm-i', { hasText: 'Move up' }).click(); await settle(g.page);
-    ok('and Move up puts it back', (await names()).join() === before.join());
+    ok('Alt and down moves an exercise down one place', after[1] === before[0] && after[0] === before[1], { before, after });
+    await g.page.locator('.lf-ex .lf-ex-n').nth(1).press('Alt+ArrowUp'); await settle(g.page);
+    ok('and Alt and up puts it back', (await names()).join() === before.join());
     await g.c.close();
   }
 
