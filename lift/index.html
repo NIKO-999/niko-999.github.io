@@ -1595,9 +1595,10 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cy-g { display: grid; gap: 8px; } .lf-cy-g.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lf-cy-g.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .lf-cy-g .lf-pill { min-width: 0; min-height: 44px; padding: 0 2px; border-radius: 12px; font-size: 12.5px; letter-spacing: -.01em; line-height: 1.15; text-align: center; white-space: normal; }
 .lf-cy-l { margin: 18px 0 8px; } .lf-feel { margin-top: 18px; text-align: left; } .lf-feel .lf-lab { margin: 0 0 10px; }
-.lf-feel-s { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.lf-feel-b { display: grid; justify-items: center; align-content: start; gap: 7px; min-width: 0; padding: 0; border: 0; background: none; color: var(--dim); font: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; }
-.lf-feel-b i { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--card2); transition: background .2s, color .2s; }
+.lf-feel-s { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.lf-feel-b { display: grid; justify-items: center; align-content: start; gap: 7px; min-width: 0; padding: 0; border: 0; background: none; color: var(--dim); font: inherit; font-size: 11.5px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; }
+@media (max-width: 350px) { .lf-feel-b { font-size: 10px; letter-spacing: -.02em; } .lf-feel-b i { width: 42px !important; height: 42px !important; } }
+.lf-feel-b i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--card2); transition: background .2s, color .2s; }
 .lf-feel-b svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lf-feel-b[aria-pressed="true"] { color: var(--ink); } .lf-feel-b[aria-pressed="true"] i { background: var(--log-g, var(--log)); color: var(--on-log); }
 .lf-ftl { display: inline-flex; gap: 5px; color: var(--dim); vertical-align: middle; } .lf-ftl svg, .lf-a-ft svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -4434,9 +4435,10 @@ function lfDefault() { return { v: 1, unit: 'kg', goal: 4, ex: [], rt: [], wo: [
 function num(v) { var n = +v; return isFinite(n) && n >= 0 ? n : null; }
 
 /* the symptoms a day can carry: here and not with the rest of the cycle code, because the record is cleaned the moment the file loads, before that code has run */
-/* how a session felt: strong or weak, easy or hard, and tired out early. The first two pairs are one or the other. */
-var LF_FT = [['strong', 'Strong', 'weak', '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'], ['weak', 'Weak', 'strong', '<path d="M12 5v14M6 13l6 6 6-6"/>'], ['easy', 'Easy', 'hard', '<path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l7-7"/>'],
-  ['hard', 'Hard', 'easy', '<path d="M3 19l6-11 4 7 2.500-4L21 19z"/>'], ['fast', 'Fatigued', '', '<rect x="3" y="8" width="15" height="9" rx="2.500"/><path d="M21 11v3M6.500 11v3"/>']];
+/* how a session felt: strong or weak, easy or hard, and tired out early. The first two pairs are one or the other, and STANDARD is neither of either, one press for an ordinary day: it takes those four off and they take it off (q[2] is what each one takes off). It changes nothing the coach does, because an ordinary session is what it already plans from. Find one by its name (lfFtIc), never by its place. */
+var LF_FT = [['strong', 'Strong', 'weak std', '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'], ['weak', 'Weak', 'strong std', '<path d="M12 5v14M6 13l6 6 6-6"/>'], ['std', 'Standard', 'strong weak easy hard', '<path d="M5 9.500h14M5 14.500h14"/>'], ['easy', 'Easy', 'hard std', '<path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l7-7"/>'],
+  ['hard', 'Hard', 'easy std', '<path d="M3 19l6-11 4 7 2.500-4L21 19z"/>'], ['fast', 'Fatigued', '', '<rect x="3" y="8" width="15" height="9" rx="2.500"/><path d="M21 11v3M6.500 11v3"/>']];
+function lfFtIc(k) { return LF_FT.filter(function (q) { return q[0] === k; })[0][3]; }
 var CY_SX = [['cramps', 'Cramps'], ['headache', 'Headache'], ['bloating', 'Bloating'], ['tired', 'Tired'], ['mood', 'Low mood'], ['cravings', 'Cravings'], ['back', 'Back pain'], ['energy', 'High energy']];
 /* A damaged record is REPAIRED, never thrown away: a bad set costs the
    set, a bad workout costs the workout, and nothing costs the year. */
@@ -5233,7 +5235,7 @@ function lfEzDue() {
   w = w.slice(-3);
   return w.length === 3 && t - lfCyDn(w[0].d) <= 21 && w.every(function (x) { var f = lfFelt(x); return f.indexOf('weak') >= 0 || f.indexOf('fast') >= 0; });
 }
-function lfEzRows() { return [['<path d="M5 9h14M5 15h14"/>', 'Your exercises', 'Same'], [LF_FT[1][3], 'Weights', '10% lighter'], ['<path d="M5 12h14"/>', 'Sets', '1 fewer each'], ['<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>', 'Lasts', LF_EZ_DAYS + ' days']]; }
+function lfEzRows() { return [['<path d="M5 9h14M5 15h14"/>', 'Your exercises', 'Same'], [lfFtIc('weak'), 'Weights', '10% lighter'], ['<path d="M5 12h14"/>', 'Sets', '1 fewer each'], ['<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>', 'Lasts', LF_EZ_DAYS + ' days']]; }
 function lfEzAsk() {
   lfMidCard({ id: 'lfEzAsk', t: 'Take an easier week?', p: 'Your last three sessions felt weak or fatigued.', rows: lfEzRows(), go: 'Start easier week', no: 'Not now',
     on: function () { var was = (S.ez || []).slice(); S.ez = was.concat([ymd(today())]).slice(-12); lfSave(); lfRender(); lfToast('Easier week started', function () { S.ez = was; if (!was.length) delete S.ez; lfSave(); lfRender(); }); },
@@ -5255,11 +5257,11 @@ function lfEzInfo() {
 function lfEzCard() {
   /* while one is on, Home carries the same line a workout does: how long is left, and pressed, the way to end it */
   if (lfEzOn()) {
-    var n = lfEzLeft(), z = el('<div class="lf-ezlw"><button type="button" class="lf-ezl" id="lfEzHome"><svg viewBox="0 0 24 24" aria-hidden="true">' + LF_FT[2][3] + '</svg><b>Easier week</b><small></small></button><button type="button" class="lf-ezx" id="lfEzX" aria-label="End easier week">' + IC.x + '</button></div>');
+    var n = lfEzLeft(), z = el('<div class="lf-ezlw"><button type="button" class="lf-ezl" id="lfEzHome"><svg viewBox="0 0 24 24" aria-hidden="true">' + lfFtIc('easy') + '</svg><b>Easier week</b><small></small></button><button type="button" class="lf-ezx" id="lfEzX" aria-label="End easier week">' + IC.x + '</button></div>');
     $('small', z).textContent = n === 1 ? 'Last day' : n + ' days left'; $('#lfEzHome', z).addEventListener('click', lfEzInfo); $('#lfEzX', z).addEventListener('click', function () { buzz(8); lfEzEnd(); }); return z;
   }
   if (!lfEzDue()) return null;
-  var c = el('<div class="lf-card lf-ezlw is-ask"><button type="button" class="lf-ezl" id="lfEzCard"><svg viewBox="0 0 24 24" aria-hidden="true">' + LF_FT[4][3] + '</svg><b>Need an easier week?</b><small></small><em>See it</em></button><button type="button" class="lf-ezx" id="lfEzCardX" aria-label="Hide">' + IC.x + '</button></div>');
+  var c = el('<div class="lf-card lf-ezlw is-ask"><button type="button" class="lf-ezl" id="lfEzCard"><svg viewBox="0 0 24 24" aria-hidden="true">' + lfFtIc('fast') + '</svg><b>Need an easier week?</b><small></small><em>See it</em></button><button type="button" class="lf-ezx" id="lfEzCardX" aria-label="Hide">' + IC.x + '</button></div>');
   $('#lfEzCard', c).addEventListener('click', lfEzAsk); $('#lfEzCardX', c).addEventListener('click', lfEzNo); return c;
 }
 /* once, by itself, on a first open: no workouts, no routines, never seen. It asks female or male itself, so the separate question is marked asked and a new phone gets one card, not two. */
@@ -9668,8 +9670,8 @@ function lfExSheet(id, lite) {
     cyi.forEach(function (i) { var m = el('<i class="lf-a-cy" aria-hidden="true"></i>'); m.style.left = 'clamp(6px, ' + aps[i][0] + '%, calc(100% - 6px))'; m.style.top = aps[i][1] + '%'; $('.lf-area', c).appendChild(m); });
     /* A DIP WITH ITS REASON: a session lower than the one before it that you said felt weak or fatigued is marked above the line */
     hs.forEach(function (x, i) {
-      var f = lfFelt(x.w), q = f.indexOf('weak') >= 0 ? 1 : f.indexOf('fast') >= 0 ? 4 : 0; if (!q || !i || tops[i] >= tops[i - 1]) return;
-      var m = el('<i class="lf-a-ft" aria-hidden="true"><svg viewBox="0 0 24 24">' + LF_FT[q][3] + '</svg></i>'); m.style.left = 'clamp(12px, ' + aps[i][0] + '%, calc(100% - 12px))'; m.style.top = 'max(0px, calc(' + aps[i][1] + '% - 31px))'; $('.lf-area', c).appendChild(m);
+      var f = lfFelt(x.w), q = f.indexOf('weak') >= 0 ? 'weak' : f.indexOf('fast') >= 0 ? 'fast' : ''; if (!q || !i || tops[i] >= tops[i - 1]) return;
+      var m = el('<i class="lf-a-ft" aria-hidden="true"><svg viewBox="0 0 24 24">' + lfFtIc(q) + '</svg></i>'); m.style.left = 'clamp(12px, ' + aps[i][0] + '%, calc(100% - 12px))'; m.style.top = 'max(0px, calc(' + aps[i][1] + '% - 31px))'; $('.lf-area', c).appendChild(m);
     });
     lfScrub($('.lf-area', c), aps, function (i) { return [fmtW(tops[i]) + ' ' + S.unit, fmtDay(hs[i].w.d) + (lfCyPer(hs[i].w.d) ? ' \u00b7 period day' : '') + (lfFelt(hs[i].w).length ? ' \u00b7 ' + lfWords(lfFeltLabs(hs[i].w)) : '')]; });
     /* the key sits in the chart's own title row, so the chart gains no line: rose dots are period days, and how many of your lower sessions fell there */
@@ -11691,7 +11693,7 @@ function lfCyRecapOf() {
   if (!lfCyNoPh()) {
     var st = lfCyStrength(c.a, 1), bk = '', v = 0, h = {}, hk = '', hv = 1; Object.keys(st).forEach(function (k) { if (st[k] !== null && st[k] > v) { v = st[k]; bk = k; } });
     S.wo.forEach(function (w) { var n = lfCyDn(w.d) - c.a, f = lfFelt(w); if (n < 0 || n >= c.len || !f.some(function (q) { return q === 'weak' || q === 'hard' || q === 'fast'; })) return; var b = lfCyBucket(c, n + 1); h[b] = (h[b] || 0) + 1; if (h[b] > hv) { hv = h[b]; hk = b; } });
-    if (bk) rows.push([LF_SUI.up, 'Strongest', CY_PN[bk]]); if (hk) rows.push([LF_FT[4][3], 'Hardest', CY_PN[hk]]);
+    if (bk) rows.push([LF_SUI.up, 'Strongest', CY_PN[bk]]); if (hk) rows.push([lfFtIc('fast'), 'Hardest', CY_PN[hk]]);
   }
   if (rows.length < 4) { var cnt = {}, top = ''; for (var d = 0; d < c.len; d++) (S.cy.sx[lfCyDk(c.a + d)] || []).forEach(function (q) { cnt[q] = (cnt[q] || 0) + 1; if (!top || cnt[q] > cnt[top]) top = q; }); if (top) rows.push(['<path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/>', 'Most logged', CY_SX.filter(function (q) { return q[0] === top; })[0][1]]); }
   return { c: c, rows: rows, line: !o.length ? 'Your first full cycle here' : Math.abs(df) <= 1 ? 'Same as usual for you' : Math.abs(df) + ' days ' + (df > 0 ? 'longer' : 'shorter') + ' than usual' };
@@ -11844,7 +11846,7 @@ function lfFeel(w, then) {
     var b = el('<button type="button" class="lf-feel-b"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + q[3] + '</svg></i><span></span></button>'); $('span', b).textContent = q[1]; b.dataset.q = q[0];
     b.addEventListener('click', function () {
       var a = lfFelt(w).slice(), i = a.indexOf(q[0]);
-      if (i >= 0) a.splice(i, 1); else { a = a.filter(function (x) { return x !== q[2]; }); a.push(q[0]); }
+      if (i >= 0) a.splice(i, 1); else { a = a.filter(function (x) { return q[2].split(' ').indexOf(x) < 0; }); a.push(q[0]); }
       if (!S.ft) S.ft = {}; if (a.length) S.ft[w.id] = a; else delete S.ft[w.id];
       lfSave(); buzz(6); paint(); if (then) then();
     });
@@ -11862,7 +11864,7 @@ function lfLastFelt() {
 }
 function lfWords(a) { a = a.map(function (x) { return x.toLowerCase(); }); return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || ''; }
 function lfLastLine() {
-  if (lfEzOn()) { var z = el('<button type="button" class="lf-cy-top is-ez" id="lfEzTop"><i class="lf-ftl" aria-hidden="true"><svg viewBox="0 0 24 24">' + LF_FT[2][3] + '</svg></i><span></span>' + IC.right + '</button>'); $('span', z).textContent = lfEzLine(); z.addEventListener('click', lfEzInfo); return z; }
+  if (lfEzOn()) { var z = el('<button type="button" class="lf-cy-top is-ez" id="lfEzTop"><i class="lf-ftl" aria-hidden="true"><svg viewBox="0 0 24 24">' + lfFtIc('easy') + '</svg></i><span></span>' + IC.right + '</button>'); $('span', z).textContent = lfEzLine(); z.addEventListener('click', lfEzInfo); return z; }
   var l = lfLastFelt(); if (!l) return null;
   var c = el('<div class="lf-cy-top is-last" id="lfLastFelt">' + lfFtIcons(l) + '<span></span></div>'); $('span', c).textContent = 'Last time felt ' + lfWords(lfFeltLabs(l)); return c;
 }
@@ -12066,7 +12068,8 @@ function lfCyPatterns() {
       r.tot++; r.occ[b] = (r.occ[b] || 0) + 1; (r.cy[b] || (r.cy[b] = {}))[c.a] = 1;
     });
   });
-  CY_SX.concat(LF_FT.map(function (q) { return ['s:' + q[0], { strong: 'Strong sessions', weak: 'Weak sessions', easy: 'Easy sessions', hard: 'Hard sessions', fast: 'Tiring out fast' }[q[0]]]; })).forEach(function (q) {
+  /* an ordinary session is no pattern */
+  CY_SX.concat(LF_FT.filter(function (q) { return q[0] !== 'std'; }).map(function (q) { return ['s:' + q[0], { strong: 'Strong sessions', weak: 'Weak sessions', easy: 'Easy sessions', hard: 'Hard sessions', fast: 'Tiring out fast' }[q[0]]]; })).forEach(function (q) {
     var r = by[q[0]]; if (!r) return;
     var top = Object.keys(r.occ).sort(function (x, y) { return r.occ[y] - r.occ[x]; })[0], n = Object.keys(r.cy[top]).length;
     if (top !== 'oth' && r.occ[top] / r.tot >= .6 && n >= 3) out.push({ id: q[0], label: q[1], where: top, n: n, m: cyc.length });
