@@ -111,6 +111,64 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('under Reduce Motion the badge fades in and does not turn', !!rr && rr.op === 1 && !/idle/.test(rr.an) && rr.q === 'none', rr);
     await rm.c.close();
   }
+  /* ── FESTIVE: five days a year, each a thing of its own, and one more for all five in a single season. ── */
+  {
+    const D = (d) => ({ id: 'f' + d, d, s: new Date(d + 'T10:00:00').getTime(), e: new Date(d + 'T10:50:00').getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] });
+    const FV = ['xmaseve', 'xmas', 'boxday', 'nyeve', 'nyday', 'festive'];
+    const openF = async (days, at, extra) => {
+      const c = await browser.newContext(PHONE);
+      await c.addInitScript(freeze(at || '2027-03-10T09:00:00'));
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; window.__lfNoFold = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', bseen: Object.fromEntries(['first', 'goal', 'back', 'week'].concat(FV).map((k) => [k, 1])), wo: days.map(D) }))}); } catch (e) {}`);
+      await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+      await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__fv = function (s) { return eval(s); };' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      await page.goto(`${BASE}/lift/`); await page.waitForTimeout(700);
+      return { c, page, got: () => page.evaluate((ids) => Object.fromEntries(__fv('lfBadges()').filter((x) => ids.indexOf(x.b.id) >= 0 && x.d).map((x) => [x.b.id, x.d])), FV) };
+    };
+    const all = await openF(['2025-12-24', '2025-12-25', '2025-12-26', '2025-12-31', '2026-01-01']), g1 = await all.got();
+    ok('the five days each win their own, and all five in one season win the sixth on New Year\'s Day', JSON.stringify(g1) === JSON.stringify({ xmaseve: '2025-12-24', xmas: '2025-12-25', boxday: '2025-12-26', nyeve: '2025-12-31', nyday: '2026-01-01', festive: '2026-01-01' }), g1);
+    const two = await openF(['2025-12-24', '2025-12-25', '2025-12-26', '2026-12-31', '2027-01-01']), g2 = await two.got();
+    ok('the five days spread over two seasons do not win it', !g2.festive && Object.keys(g2).length === 5, g2); await two.c.close();
+    const mix = await openF(['2026-01-01', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31']), g3 = await mix.got();
+    ok('nor does the New Year\'s Day before the Christmas: a season runs December to January', !g3.festive && Object.keys(g3).length === 5, g3); await mix.c.close();
+    /* each answers a tap by changing something, against the same moment untapped; built without a picture, so no graphics card is needed */
+    const tp = await all.page.evaluate(async (ids) => { await __fv('bdThree()');
+      const snap = (g) => { const o = []; g.traverse((m) => { o.push(m.position.toArray().map((v) => v.toFixed(3)), m.rotation.toArray().slice(0, 3).map((v) => v.toFixed(3)), m.scale.x.toFixed(3)); if (m.isPoints) o.push([...m.geometry.attributes.position.array].slice(0, 60).map((v) => v.toFixed(3))); if (m.material && m.material.emissiveIntensity !== undefined) o.push(m.material.emissiveIntensity.toFixed(3)); }); return JSON.stringify(o); }, near = (x, y) => { const p = JSON.parse(x).flat().map(Number), q = JSON.parse(y).flat().map(Number); return p.length === q.length && p.every((v, i) => Math.abs(v - q[i]) < .003); };
+      return ids.map((id) => { const x = __fv('lfBadges()').find((q) => q.b.id === id), sp = __fv('bdSpec')(x), mk = () => __fv('bdMake')(sp, 'silver', 256), a = mk(), b = mk(), c = mk(); a.userData.cr(10.4); b.userData.tap(10); b.userData.cr(10.4); c.userData.cr(10.9); const A = snap(a); b.userData.cr(30); const late = snap(b); a.userData.cr(30); return { id, tap: A !== (b.userData.tap(10), b.userData.cr(10.4), snap(b)), move: A !== snap(c), rest: near(late, snap(a)) }; }); }, FV);
+    ok('every one is a scene that moves by itself, answers a tap, and settles back to where it was', tp.length === 6 && tp.every((x) => x.tap && x.move && x.rest), tp);
+    const files = FV.map((k) => { try { return require('crypto').createHash('sha1').update(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'bd', k + '.webp'))).digest('hex'); } catch (e) { return ''; } });
+    ok('each has a picture on the shelf, and no two are the same', files.every(Boolean) && new Set(files).size === 6, files);
+    await all.c.close();
+    /* the shelf: their own heading before the hidden ones, and one not won yet does not say which day it is */
+    const sf = await openF(['2025-12-24']); await sf.page.click('.lf-bar [data-v="you"]'); await settle(sf.page); await sf.page.click('#lfBadges'); await settle(sf.page);
+    const sh = await sf.page.evaluate(() => { const c = [...document.querySelectorAll('.lf-bcol')].map((x) => x.dataset.col), g = document.getElementById('lfBgfest'); return { at: c.indexOf('hid') - c.indexOf('fest'), n: g.children.length, tx: [...g.children].map((x) => x.querySelector('b').textContent), lab: [...g.querySelectorAll('.lf-hidq')].map((x) => x.getAttribute('aria-label')).join(), col: getComputedStyle(g.querySelector('.lf-bdi[data-r="x"] b')).color, scene: !!g.querySelector('.lf-coin.is-scene.rar-x') }; });
+    ok('Festive is a section of six before Hidden; the one won is named and the other five are not', sh.at === 1 && sh.n === 6 && sh.tx[0] === 'Christmas Eve' && sh.tx.slice(1).every((x) => x === '???') && !/Day|Eve|Season/.test(sh.lab) && sh.scene, sh);
+    await sf.c.close();
+  }
+  /* a workout finished on Christmas Eve: the festive drop-in, with no question mark in front of it */
+  {
+    const D = (d) => ({ id: 'f' + d, d, s: new Date(d + 'T10:00:00').getTime(), e: new Date(d + 'T10:50:00').getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] });
+    const SEEN = Object.fromEntries(['first', 'goal', 'back', 'week', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15'].map((k) => [k, 1]));
+    /* `past` is a record kept by a build from before these badges: seen marks for the old ones, no v16 */
+    const finish = async (at, past) => { const c = await browser.newContext(PHONE); await c.addInitScript(freeze(at));
+    await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: past.map(D), prog: 'ul' }, past.length ? { bseen: SEEN } : {})))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1;`);
+    await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+    await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__fv = function (s) { return eval(s); };' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+    await page.goto(`${BASE}/lift/`); await page.waitForTimeout(700);
+    await page.evaluate(() => __fv('lfStart(null); lfAddEx(EXERCISES[0].id); act.x.forEach(function (e) { e.sets.forEach(function (q) { q.w = 50; q.r = 8; q.ok = 1; }); }); lfFinish();'));
+    await page.waitForTimeout(2800);
+    const q = await page.evaluate(() => { const v = document.querySelector('.lf-ul'); return v ? { x: v.classList.contains('is-x'), q: !!v.querySelector('.lf-ul-q'), k: v.querySelector('.lf-ul-k span').textContent, n: v.querySelector('.lf-ul-n').textContent, also: v.querySelector('.lf-ul-also').textContent, src: v.querySelector('.lf-ul-md img').getAttribute('src'), op: +getComputedStyle(v.querySelector('.lf-ul-md')).opacity } : null; });
+    const st = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).bseen); await c.close(); return { q, st }; };
+    const q = (await finish('2026-12-24T09:00:00', [])).q;
+    ok('a workout on Christmas Eve ends on the Festive badge dropping in, already drawn', !!q && q.x && !q.q && q.k === 'Festive' && q.n === 'Christmas Eve' && /xmaseve/.test(q.src) && q.op === 1, q);
+    const upd = await finish('2026-12-25T09:00:00', ['2026-12-24']);
+    ok('trained on the 24th, updated, finished one on the 25th: Christmas Day takes the card and Christmas Eve is under it', !!upd.q && upd.q.n === 'Christmas Day' && /Christmas Eve/.test(upd.q.also), upd.q);
+    const old = await finish('2026-10-30T09:00:00', ['2025-12-24', '2025-12-25', '2025-12-26', '2025-12-31', '2026-01-01']);
+    ok('last season\'s are not news in October', (!old.q || !old.q.x && !/Christmas|Boxing|Whole Season/.test(old.q.n + old.q.also)) && ['xmaseve', 'boxday', 'festive'].every((k) => old.st[k]), old);
+    const five = await finish('2027-01-01T09:00:00', ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31']);
+    ok('the fifth day of a season is The Whole Season, with New Year\'s Day under it', !!five.q && five.q.n === 'The Whole Season' && /New Year.s Day/.test(five.q.also), five.q);
+  }
   /* ── THE CYCLE QUESTION IS A CARD IN THE MIDDLE, ASKED ONCE MORE OF EVERYONE: female and male as rows with a sign and an arrow, skip a quiet line; female puts Track your cycle on Home, which opens what it does and then the dates, and stays until it is on or the X takes it away ── */
   {
     const openC = async (seed) => {
@@ -3268,8 +3326,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const oh = await open({ wo: [at('2026-06-01', 3, 30)] }), ph = oh.page;
     await ph.click('.lf-bar [data-v="you"]'); await settle(ph); await ph.click('#lfBadges'); await settle(ph);
     const hs = await ph.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(), cols = [...sh.querySelectorAll('.lf-bcol')], last = cols[cols.length - 1], g = document.getElementById('lfBg' + last.dataset.col), tiles = [...g.querySelectorAll('.lf-bdi')]; return { k: last.dataset.col, count: last.querySelector('.lf-num').textContent, names: tiles.map((q) => q.querySelector('b').textContent), hid: tiles.filter((q) => q.classList.contains('is-hid')).length, text: sh.textContent }; });
-    ok('the Hidden section is the last on the shelf and counts what is earned out of all of them', hs.k === 'hid' && hs.count === '1 / 16', hs);
-    ok('one is earned and named, and the other fifteen are slots that say ???', hs.names.indexOf('Witching Hour') >= 0 && hs.hid === 15 && hs.names.filter((n) => n === '???').length === 15, hs.names);
+    ok('the Hidden section is the last on the shelf and counts what is earned out of all of them', hs.k === 'hid' && hs.count === '1 / 13', hs);
+    ok('one is earned and named, and the other twelve are slots that say ???', hs.names.indexOf('Witching Hour') >= 0 && hs.hid === 12 && hs.names.filter((n) => n === '???').length === 12, hs.names);
     ok('and nothing on the shelf names or hints at a hidden badge that is not earned', ['Marathon Session', 'Lucky Seven', 'Clockwork', 'Five by Five', 'Pi Day', 'Mirror', 'Eleven Eleven', 'Easter Sunday', 'Halloween', 'Christmas Day', 'Lunar New Year', "Valentine's Day", "St Patrick's Day", "New Year's Day", "New Year's Eve"].every((n) => hs.text.indexOf(n) < 0), hs.text.slice(-300));
     await ph.evaluate(() => document.querySelector('.lf-coin[data-b="witching"]').click()); await ph.waitForTimeout(2500);
     const hv = await ph.evaluate(() => { const v = document.querySelector('.lf-cv'); return v ? { r: v.dataset.r, n: (v.querySelector('.lf-cv-n') || {}).textContent, tier: (v.querySelector('.lf-cv-tier') || {}).textContent, k: (v.querySelector('.lf-cv-k') || {}).textContent } : null; });
@@ -3284,12 +3342,12 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await pt.goto(`${BASE}/lift/`); await pt.waitForTimeout(700);
     const tiers = await pt.evaluate(() => {
       const l = window.__nb.lfBadges(), L = l.list || l, t = {}, bad = [], ret = [];
-      L.forEach((x) => { t[x.b.id] = x.b.r; if (['c', 'u', 'r', 'e', 'l', 'm', 'h'].indexOf(x.b.r) < 0) bad.push(x.b.id); if (window.__nb.BD_RET[x.b.id]) ret.push(x.b.id); });
+      L.forEach((x) => { t[x.b.id] = x.b.r; if (['c', 'u', 'r', 'e', 'l', 'm', 'h', 'x'].indexOf(x.b.r) < 0) bad.push(x.b.id); if (window.__nb.BD_RET[x.b.id]) ret.push(x.b.id); });
       const anim = L.filter((x) => x.b.r !== 'm' && x.b.r).map((x) => { const b = window.__nb.lfCoinBtn(Object.assign({}, x, { d: '2026-12-01' }), 76); return b.className.indexOf('is-fx') >= 0 || b.className.indexOf('is-t') >= 0; });
       const my = L.filter((x) => x.b.r === 'm').map((x) => { const b = window.__nb.lfCoinBtn(Object.assign({}, x, { d: '2026-12-01' }), 76); return b.className.indexOf('rar-m') >= 0; });
       return { t: t, bad: bad, ret: ret, n: L.length, anim: anim.some(Boolean), animN: anim.length, mythN: my.length, mythOk: my.every(Boolean), counts: ['c', 'u', 'r', 'e', 'l', 'm'].map((k) => L.filter((x) => x.b.r === k).length) };
     });
-    ok('every badge on the shelf is one of the six tiers', tiers.bad.length === 0 && tiers.n > 150, tiers.bad.slice(0, 5));
+    ok('every badge on the shelf is one of the six tiers, Festive or Hidden', tiers.bad.length === 0 && tiers.n > 150, tiers.bad.slice(0, 5));
     ok('a 4-week streak is epic, a 12-week one legendary, and a million kg moved is legendary', tiers.t.st4 === 'e' && tiers.t.st12 === 'l' && tiers.t.v1m === 'l', [tiers.t.st4, tiers.t.st12, tiers.t.v1m]);
     ok('the first workout is common, and ten workouts are nowhere near legendary', tiers.t.first === 'c' && tiers.t.wo10 !== 'l' && tiers.t.wo10 !== 'm', [tiers.t.first, tiers.t.wo10]);
     ok('the new four are rare, epic, legendary and epic', tiers.t.bestwk === 'r' && tiers.t.plateau === 'e' && tiers.t.climb === 'l' && tiers.t.formback === 'e', [tiers.t.bestwk, tiers.t.plateau, tiers.t.climb, tiers.t.formback]);
