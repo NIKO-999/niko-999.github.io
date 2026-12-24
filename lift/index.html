@@ -8423,9 +8423,11 @@ function lfCelebrate(big) {
 }
 /* THE UNLOCK MOMENT, for a workout that earned an Epic, Legendary, Mythic, Festive or Hidden badge. The rarest one plays and the rest are named under it; every badge in it is marked seen when it closes, so the viewer does not announce them a second time. */
 var LF_UL_RANK = { m: 4, x: 3.5, h: 3, l: 2, e: 1 };
-function lfUlPick() {
+/* A FESTIVE ONE LEADS ONLY ON ITS OWN DAY. One won on the 24th and never shown, because the app updated in between, goes under the badge today's workout won, never over it. Of two won today, the whole season is the harder. */
+function lfUlRank(x, d) { return x.b.r !== 'x' ? LF_UL_RANK[x.b.r] : (d && x.d !== d ? .5 : LF_UL_RANK.x) + (x.b.id === 'festive' ? .1 : 0); }
+function lfUlPick(d) {
   var fresh = lfBadges().concat(lfMedals()).filter(function (x) { return x.d && !S.bseen[x.b.id]; });
-  var big = fresh.filter(function (x) { return LF_UL_RANK[x.b.r]; }).sort(function (a, c) { return LF_UL_RANK[c.b.r] - LF_UL_RANK[a.b.r]; });
+  var big = fresh.filter(function (x) { return LF_UL_RANK[x.b.r]; }).sort(function (a, c) { return lfUlRank(c, d) - lfUlRank(a, d) || (a.b.r === 'x' && c.b.r === 'x' ? (c.d > a.d ? 1 : -1) : 0); });
   return big.length ? { x: big[0], fresh: fresh } : null;
 }
 function lfUnlock(pk, done) {
@@ -8491,7 +8493,7 @@ function lfFinish(endAt, auto) {
   clearInterval(tick);
   if (sessSheet) sessSheet.close(true); sessSheet = null;
   lfWkHold = 1; lfRender(); buzz([15, 50, 15]);
-  var ul = lfUlPick();
+  var ul = lfUlPick(w.d);
   setTimeout(function () { lfSummary(w, prs); }, 260);
   if (auto) setTimeout(function () { lfToast('Finished for you. It ended at ' + lfClockAt(w.e) + ', your last set'); }, 700);
   /* an Epic or rarer badge takes the place of the confetti, and the milestone moments wait for it to close */
@@ -21201,6 +21203,8 @@ else if (!S.bseen.v2) { var BS2 = { goal: 1, tgt1: 1, tgtall: 1, tgt4: 1, quad: 
 /* the monthly medals arrived the same way, and a month won in August is not news either */
 /* and the milestones, which a long record may already hold */
 /* the technique medals and the new rungs: whatever a long record already holds is not news */
+/* the festive ones: last season's are not news, but one won in the last month is, or training on Christmas Eve and updating on Christmas Day would lose the moment */
+if (S.bseen && !S.bseen.v16) { var BS16 = ymd(addDays(today(), -31)); lfBadges().forEach(function (x) { if (x.d && x.b.r === 'x' && x.d < BS16) S.bseen[x.b.id] = 1; }); S.bseen.v16 = 1; lfSave(); }
 if (S.bseen && !S.bseen.v15) { var BS15 = ['duo5', 'duo25', 'duo75', 'duo150', 'duo300', 'lead2', 'lead5', 'lead15', 'lead35', 'lead75']; lfBadges().forEach(function (x) { if (x.d && BS15.indexOf(x.b.id) >= 0) S.bseen[x.b.id] = 1; }); S.bseen.v15 = 1; lfSave(); }
 if (S.bseen && !S.bseen.v14) { var BS14 = ['ice1', 'ice2', 'ice3', 'ice4', 'ice5', 'lava1', 'lava2', 'lava3', 'lava4', 'lava5', 'marb1', 'marb2', 'marb3', 'marb4', 'marb5']; lfBadges().forEach(function (x) { if (x.d && BS14.indexOf(x.b.id) >= 0) S.bseen[x.b.id] = 1; }); S.bseen.v14 = 1; lfSave(); }
 if (S.bseen && !S.bseen.v13) { var BS13 = ['wo25', 'wo75', 'wo150', 'wo200', 'wo300', 'sets100', 'sets250', 'sets750', 'sets1500', 'sets3k', 'hr10', 'hr50', 'hr75', 'hr150', 'hr200', 'rp1k', 'rp5k', 'rp25k', 'rp75k', 'rp150k']; lfBadges().forEach(function (x) { if (x.d && BS13.indexOf(x.b.id) >= 0) S.bseen[x.b.id] = 1; }); S.bseen.v13 = 1; lfSave(); }

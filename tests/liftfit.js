@@ -147,17 +147,27 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
   }
   /* a workout finished on Christmas Eve: the festive drop-in, with no question mark in front of it */
   {
-    const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-12-24T09:00:00'));
-    await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1;`);
+    const D = (d) => ({ id: 'f' + d, d, s: new Date(d + 'T10:00:00').getTime(), e: new Date(d + 'T10:50:00').getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] });
+    const SEEN = Object.fromEntries(['first', 'goal', 'back', 'week', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15'].map((k) => [k, 1]));
+    /* `past` is a record kept by a build from before these badges: seen marks for the old ones, no v16 */
+    const finish = async (at, past) => { const c = await browser.newContext(PHONE); await c.addInitScript(freeze(at));
+    await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: past.map(D), prog: 'ul' }, past.length ? { bseen: SEEN } : {})))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1;`);
     await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
     const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
     await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__fv = function (s) { return eval(s); };' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
     await page.goto(`${BASE}/lift/`); await page.waitForTimeout(700);
     await page.evaluate(() => __fv('lfStart(null); lfAddEx(EXERCISES[0].id); act.x.forEach(function (e) { e.sets.forEach(function (q) { q.w = 50; q.r = 8; q.ok = 1; }); }); lfFinish();'));
     await page.waitForTimeout(2800);
-    const q = await page.evaluate(() => { const v = document.querySelector('.lf-ul'); return v ? { x: v.classList.contains('is-x'), q: !!v.querySelector('.lf-ul-q'), k: v.querySelector('.lf-ul-k span').textContent, n: v.querySelector('.lf-ul-n').textContent, src: v.querySelector('.lf-ul-md img').getAttribute('src'), op: +getComputedStyle(v.querySelector('.lf-ul-md')).opacity } : null; });
+    const q = await page.evaluate(() => { const v = document.querySelector('.lf-ul'); return v ? { x: v.classList.contains('is-x'), q: !!v.querySelector('.lf-ul-q'), k: v.querySelector('.lf-ul-k span').textContent, n: v.querySelector('.lf-ul-n').textContent, also: v.querySelector('.lf-ul-also').textContent, src: v.querySelector('.lf-ul-md img').getAttribute('src'), op: +getComputedStyle(v.querySelector('.lf-ul-md')).opacity } : null; });
+    const st = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).bseen); await c.close(); return { q, st }; };
+    const q = (await finish('2026-12-24T09:00:00', [])).q;
     ok('a workout on Christmas Eve ends on the Festive badge dropping in, already drawn', !!q && q.x && !q.q && q.k === 'Festive' && q.n === 'Christmas Eve' && /xmaseve/.test(q.src) && q.op === 1, q);
-    await c.close();
+    const upd = await finish('2026-12-25T09:00:00', ['2026-12-24']);
+    ok('trained on the 24th, updated, finished one on the 25th: Christmas Day takes the card and Christmas Eve is under it', !!upd.q && upd.q.n === 'Christmas Day' && /Christmas Eve/.test(upd.q.also), upd.q);
+    const old = await finish('2026-10-30T09:00:00', ['2025-12-24', '2025-12-25', '2025-12-26', '2025-12-31', '2026-01-01']);
+    ok('last season\'s are not news in October', (!old.q || !old.q.x && !/Christmas|Boxing|Whole Season/.test(old.q.n + old.q.also)) && ['xmaseve', 'boxday', 'festive'].every((k) => old.st[k]), old);
+    const five = await finish('2027-01-01T09:00:00', ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31']);
+    ok('the fifth day of a season is The Whole Season, with New Year\'s Day under it', !!five.q && five.q.n === 'The Whole Season' && /New Year.s Day/.test(five.q.also), five.q);
   }
   /* ── THE CYCLE QUESTION IS A CARD IN THE MIDDLE, ASKED ONCE MORE OF EVERYONE: female and male as rows with a sign and an arrow, skip a quiet line; female puts Track your cycle on Home, which opens what it does and then the dates, and stays until it is on or the X takes it away ── */
   {
