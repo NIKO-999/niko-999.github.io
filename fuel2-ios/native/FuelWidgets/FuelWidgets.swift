@@ -35,7 +35,7 @@ struct TodayView: View {
             }.frame(maxWidth: .infinity, alignment: .leading).accessoryBackground()
         case .systemMedium:
             HStack(spacing: 16) {
-                FuelRing(frac: d?.frac ?? 0, big: d?.big ?? "–", lab: d?.lab ?? emptyLine, line: 10, bigSize: 24).frame(width: 116, height: 116)
+                FuelRing(frac: d?.frac ?? 0, big: d?.big ?? "–", lab: d?.lab ?? emptyLine, line: 10, tint: d?.ink ?? .fuelLog, bigSize: 24).frame(width: 116, height: 116)
                 VStack(alignment: .leading, spacing: 9) {
                     ForEach(Array((d?.mac ?? []).enumerated()), id: \.offset) { _, m in MacRow(m: m) }
                     if d == nil { Text(emptyLine).font(.system(size: 14, weight: .bold)) }
@@ -45,7 +45,7 @@ struct TodayView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .fuelBackground()
         default:
-            FuelRing(frac: d?.frac ?? 0, big: d?.big ?? "–", lab: d?.lab ?? emptyLine)
+            FuelRing(frac: d?.frac ?? 0, big: d?.big ?? "–", lab: d?.lab ?? emptyLine, tint: d?.ink ?? .fuelLog)
                 .padding(4)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .fuelBackground()
@@ -89,7 +89,7 @@ struct MacrosView: View {
         default:
             VStack(alignment: .leading, spacing: family == .systemSmall ? 8 : 10) {
                 HStack {
-                    Text("MACROS").font(.system(size: 11, weight: .bold)).foregroundColor(.fuelLog)
+                    Text("MACROS").font(.system(size: 11, weight: .bold)).foregroundColor(d?.ink ?? .fuelLog)
                     Spacer()
                     if let d = d, family != .systemSmall { Text("\(d.big) \(d.lab)").font(.system(size: 11, weight: .semibold)).foregroundColor(.white.opacity(0.6)) }
                 }
