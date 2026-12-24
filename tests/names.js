@@ -793,6 +793,22 @@ for (const app of APPS) {
   const plug = read('fuel2-ios/capacitor-fuel-widgets/ios/Sources/FuelWidgetsPlugin/FuelWidgetsPlugin.swift').replace(/^\s*\/\/.*$/gm, '');
   ok('fuel2: the plugin that listens reads speech on the phone or not at all, and both its methods are registered',
     /request\.requiresOnDeviceRecognition = true/.test(plug) && /r\.supportsOnDeviceRecognition/.test(plug) && /CAPPluginMethod\(name: "hear"/.test(plug) && /CAPPluginMethod\(name: "hearStop"/.test(plug) && /@objc func hear\(/.test(plug) && /@objc func hearStop\(/.test(plug) && /^import Speech$/m.test(plug));
+  /* THE ICONS THE PAGE CAN ASK FOR ARE IN THE BUILD: a name the phone does not
+     have fails silently there, so the page's list is read and held against
+     the pictures, the plugin's own list, the script that names them to Xcode
+     and the step of the build that opens the archive to look */
+  {
+    const ico = (read('fuel2/index.html').match(/var FU_ICO = (\[\[[^;]*\]\]);/) || [])[1], list = ico ? JSON.parse(ico.replace(/'/g, '"')) : [];
+    const asked = list.map((q) => q[2]).filter(Boolean), wfl = read('.github/workflows/fuel2-testflight.yml'), arb = read('fuel2-ios/native/add-widgets.rb').replace(/^\s*#.*$/gm, '');
+    const png = (f) => { const p = path.join(ROOT, f); if (!fs.existsSync(p)) return [0, 0, -1]; const b = fs.readFileSync(p); return [b.readUInt32BE(16), b.readUInt32BE(20), b[25]]; };
+    const small = list.map((q) => png('fuel2/icons/' + q[0] + '.png')), big = asked.map((n) => png('fuel2-ios/assets/icons/' + n + '.png'));
+    ok('fuel2: every icon the page can ask for is in the iPhone build (1024 square, no transparency), known to the plugin, named to Xcode and looked for in the archive',
+      list.length === 8 && asked.length === 7 && list[0][2] === '' && small.every((q) => q[0] === 180 && q[1] === 180) && big.every((q) => q[0] === 1024 && q[1] === 1024 && q[2] === 2)
+      && asked.every((n) => plug.indexOf('"' + n + '"') > 0) && /CAPPluginMethod\(name: "setIcon"/.test(plug) && /@objc func setIcon\(/.test(plug) && /setAlternateIconName\(name\)/.test(plug)
+      && /ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES/.test(arb) && /'assets', 'icons', 'AppIcon-\*\.png'/.test(arb)
+      && asked.every((n) => new RegExp('for N in [^;]*\\b' + n.slice(8) + '\\b').test(wfl)) && /CFBundleIcons:CFBundleAlternateIcons:AppIcon-\$N/.test(wfl) && /FUEL2\.xcarchive\/Products\/Applications\/App\.app\/Info\.plist/.test(wfl),
+      { list, small, big });
+  }
   /* the font's licence travels with the font, and the marketing page stays on the website */
   const bw = read('fuel2-ios/build-www.sh');
   ok('fuel2: the app ships Inter with its licence, and without the marketing page', fs.existsSync(path.join(ROOT, 'arc/fonts/OFL.txt')) && /SIL OPEN FONT LICENSE Version 1\.1/.test(read('arc/fonts/OFL.txt')) && /The Inter Project Authors/.test(read('arc/fonts/OFL.txt')) && /cp \.\.\/arc\/fonts\/\* www\/arc\/fonts\//.test(bw) && /test -f www\/arc\/fonts\/OFL\.txt/.test(bw) && /rm -rf www\/fuel2\/about/.test(bw));

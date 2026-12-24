@@ -125,6 +125,14 @@ jobs:
             plutil -lint "$F"
           done
 
+      # The app can change its Home Screen icon; a build without the others would fail silently on the phone.
+      - name: The colour icons are in the app
+        run: |
+          P="$RUNNER_TEMP/FUEL2.xcarchive/Products/Applications/App.app/Info.plist"
+          for N in Gold Graphite Ember Green Teal Pink Solvas; do
+            /usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundleAlternateIcons:AppIcon-$N" "$P" || { echo "::error::The $N icon did not make it into the app"; exit 1; }
+          done
+
       # Unticked, the widgets ship and can only ever say "Open Solva Food": said as loudly as
       # a run can say it without failing, because a build made only to test the rest is
       # a fair thing to want, and one sent for review that way is not

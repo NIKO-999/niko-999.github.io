@@ -4253,6 +4253,64 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── THE HOME SCREEN ICON. Solva's eight, with Fuel's flame on them: one
+     press asks the phone for that icon and nothing else in the app moves.
+     The phone is stood in for, so what is held is which name is asked for,
+     when, and that every picture the page shows is a file that is there ── */
+  {
+    console.log('\n  the app icon');
+    const seed = { v: 1, seen: true, off: true, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1, own: { p: 150, c: 200, f: 60 } } };
+    const { c, page } = await ctx(seed), e0 = errors.length;
+    await c.addInitScript(() => {
+      window.__icons = [];
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { setSnapshot: async () => {}, caps: async () => ({ group: false }), setIcon: (o) => { window.__icons.push(o.name); return Promise.resolve({ ok: true }); } } } };
+    });
+    await page.reload(); await page.waitForTimeout(500);
+    const open = async () => { await page.evaluate(() => { fuCloseAll(); fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }); await settle(page); };
+    await open();
+    const at = () => page.evaluate(() => {
+      const g = document.getElementById('fuIco'), bs = g ? [...g.querySelectorAll('button')] : [], rs = bs.map((b) => b.getBoundingClientRect());
+      return { n: bs.length, keys: bs.map((b) => b.dataset.k).join(), names: bs.map((b) => b.textContent).join(), on: bs.filter((b) => b.getAttribute('aria-checked') === 'true').map((b) => b.dataset.k).join(),
+        loaded: bs.every((b) => { const i = b.querySelector('img'); return i && i.complete && i.naturalWidth === 180 && i.naturalHeight === 180; }),
+        rows: [...new Set(rs.map((r) => Math.round(r.top)))].length, minH: Math.min.apply(null, rs.map((r) => r.height)), minW: Math.min.apply(null, rs.map((r) => r.width)), sw: document.documentElement.scrollWidth,
+        said: (document.getElementById('fuIcoName') || {}).textContent, key: localStorage.getItem('fuel2.icon.v1'), link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'),
+        acc: localStorage.getItem('fuel2.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim(), asked: window.__icons.slice() };
+    });
+    const a0 = await at();
+    ok('Appearance offers Solva\'s eight icons, every picture there, two rows of four, each a target a thumb can hit', a0.n === 8 && a0.keys === 'violet,gold,graphite,ember,green,teal,pink,solvas' && a0.names === 'Violet,Gold,Graphite,Ember,Green,Teal,Pink,Solvas' && a0.loaded && a0.rows === 2 && a0.minH >= 44 && a0.minW >= 44 && a0.sw <= 390, a0);
+    ok('it starts on Violet, the icon the app ships with, and opening the page asks the phone for nothing', a0.on === 'violet' && a0.said === 'Violet' && a0.key === null && a0.link === 'icon-180.png' && a0.asked.length === 0, a0);
+    await page.click('#fuIco [data-k="ember"]'); await settle(page);
+    const a1 = await at();
+    ok('one press asks the phone for that icon by the name iOS knows it by, marks it, and names it', a1.asked.join() === 'AppIcon-Ember' && a1.on === 'ember' && a1.said === 'Ember' && a1.key === 'ember' && a1.link === 'icons/ember.png', a1);
+    ok('and it moves nothing else: Fuel\'s own colour is where it was', a1.acc === a0.acc && a1.log === a0.log && a1.log.length > 3, [a0.log, a1.log, a1.acc]);
+    await page.reload(); await page.waitForTimeout(500);
+    const boot = await page.evaluate(() => ({ asked: window.__icons.slice(), link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }));
+    ok('opening the app again never changes the icon by itself: iOS puts up a note each time, and that has to answer a press', boot.asked.length === 0 && boot.link === 'icons/ember.png', boot);
+    await open();
+    const a2 = await at();
+    await page.click('#fuIco [data-k="solvas"]'); await settle(page);
+    await page.click('#fuIco [data-k="violet"]'); await settle(page);
+    const a3 = await at();
+    ok('the choice is kept across a reload, Solvas has an icon of its own, and Violet goes back to the one in the build', a2.on === 'ember' && a2.said === 'Ember' && a3.asked.join('|') === 'AppIcon-Solvas|' && a3.on === 'violet' && a3.key === null && a3.link === 'icon-180.png', [a2, a3]);
+    await page.focus('#fuIco [data-k="violet"]'); await page.keyboard.press('ArrowRight'); await settle(page);
+    const a4 = await at(), foc = await page.evaluate(() => document.activeElement && document.activeElement.dataset.k);
+    ok('the arrows move the choice, as they do in any set where one is on', a4.on === 'gold' && foc === 'gold' && a4.asked.slice(-1)[0] === 'AppIcon-Gold', [a4.on, foc, a4.asked]);
+    /* a stored name this build does not have is Violet, and asks for nothing */
+    await page.evaluate(() => { localStorage.setItem('fuel2.icon.v1', 'chartreuse'); window.__icons.length = 0; }); await open();
+    const a5 = await at();
+    ok('a stored name this build does not have reads as Violet', a5.on === 'violet' && a5.said === 'Violet' && a5.asked.length === 0, a5);
+    await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); fuCloseAll(); });
+    /* the website: the same picker, and it is the icon the page names for a Home Screen */
+    const web = await ctx(seed);
+    await web.page.evaluate(() => { fuCloseAll(); fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }); await settle(web.page);
+    await web.page.click('#fuIco [data-k="teal"]'); await settle(web.page);
+    const w1 = await web.page.evaluate(() => ({ link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), on: document.querySelector('#fuIco [aria-checked="true"]').dataset.k }));
+    ok('on the website a press changes the icon the page names when it is added to a Home Screen', w1.link === 'icons/teal.png' && w1.on === 'teal', w1);
+    await web.c.close();
+    ok('nothing threw on the way', errors.slice(e0).length === 0, errors.slice(e0));
+    await c.close();
+  }
+
   await browser.close();
   console.log(`\n  ${pass} passed, ${fail} failed\n`);
   process.exit(fail ? 1 : 0);
