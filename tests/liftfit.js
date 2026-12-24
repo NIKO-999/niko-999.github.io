@@ -4218,6 +4218,23 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('Add cardio, pressed, ends with every machine and minute on the screen above the rest bar', at.pan <= at.rest && at.all, at);
     await c.close();
   }
+
+  /* ── WHAT FINISHING PROMISES IS WHAT THE NEXT SESSION ASKS FOR: the same weight, reps and number of sets, at every volume ── */
+  {
+    const said = [], S0 = (more) => Object.assign({ rt: [{ id: 'r1', n: 'Press', sp: '', ex: ['bench'], tg: { bench: [3, 5, 8] } }], pick: { d: '2026-11-02', id: 'r1' }, wo: [{ id: 'a', d: '2026-10-28', s: 1, e: 2, n: 'Press', rt: 'r1', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 6 }, { w: 60, r: 6 }, { w: 60, r: 6 }] }] }] }, more);
+    for (const [ls, reps, want] of [['', 8, 'Add a set'], ['', 6, 'Same weight, more reps'], ['v', 9, 'Same weight, more reps']]) {
+      const { c, page } = await open(S0(ls ? { ls } : {}), '2026-11-02T07:00:00'); await page.click('#lfGo'); await settle(page);
+      const rows = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)');
+      for (let i = 0, n = await rows.count(); i < n; i++) { await rows.nth(i).locator('input').nth(0).fill('60'); await rows.nth(i).locator('input').nth(1).fill(String(reps)); await rows.nth(i).locator('.lf-chk').click(); await page.waitForTimeout(120); }
+      await page.click('#lfFinHd'); await settle(page); await page.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await page.waitForSelector('#lfFinNext .lf-nx', { timeout: 8000 });
+      const fin = { kind: await page.locator('#lfFinNext .lf-nx span').first().textContent(), txt: await page.locator('#lfFinNext .lf-nx em').first().textContent() };
+      const rec = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1'))); await c.close(); rec.pick = { d: '2026-11-05', id: 'r1' };
+      const nx = await open(rec, '2026-11-05T07:00:00'); await nx.page.click('#lfGo'); await settle(nx.page);
+      const aim = await nx.page.locator('.lf-session .lf-ex').first().locator('.lf-aim').textContent(); await nx.c.close();
+      said.push([fin.kind, fin.txt, aim, fin.kind === want && aim.endsWith(fin.txt)]);
+    }
+    ok('Next time, on a finished workout, is what the next session then asks for: a set before more weight, and the range of the volume chosen', said.every((q) => q[3]), said);
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

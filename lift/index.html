@@ -8548,10 +8548,13 @@ function lfNextTime(w) {
     if (!e.sets || !e.sets.length) return;
     /* a session that felt weak and came out lighter is not the new normal, so the next one goes on from the one before it: the same step the coach takes in the workout */
     var hy = lfCyOn() || S.ft || S.ez ? historyFor(e.id) : [], base = hy.length && hy[hy.length - 1].w === w ? lfAimLast(e.id) || e.sets : e.sets;
-    var a = lfAim0({ id: e.id, tg: rt && rt.tg && rt.tg[e.id] || null }, base), sets = a.fill || a.sets;
+    /* THE SAME STEP THE NEXT SESSION WILL TAKE, from the same range: the volume you chose, and a set before more weight (lfStart), or this promises one thing and the workout asks for another */
+    var tg = rt && rt.tg && rt.tg[e.id] || null, xs = 0; if (rt && !w.cal && rt.ex.indexOf(e.id) >= 0) tg = lfLsTg(e.id, tg);
+    if (tg && !w.cal && rt.ex.indexOf(e.id) >= 0 && tg[3] !== 'rounds' && tg[2] > 0 && base.length <= tg[0] && base.every(function (q) { return q && q.r >= tg[2]; }) && !lfStalled(e.id, tg[2])) { tg = [tg[0] + 1].concat(tg.slice(1)); xs = 1; }
+    var a = lfAim0({ id: e.id, tg: tg, xs: xs }, base), sets = a.fill || a.sets;
     if (!a.note || !sets || !sets.length) return;
-    var f = sets[0], hd = lfHold({ id: e.id, tg: rt && rt.tg && rt.tg[e.id] || null }), kind = a.up ? 'Add weight' : a.stall ? 'Stalled, go lighter' : hd ? 'Hold a little longer' : f.w > 0 ? 'Same weight, more reps' : 'More reps';
-    rows.push({ id: e.id, n: exName(e.id, e.n), kind: kind, txt: (hd && !(f.w > 0) ? '' : fmtWS(f.w) + ' × ') + f.r + (hd ? ' s' : ''), rank: a.up ? 0 : a.stall ? 1 : 2 });
+    var f = sets[0], hd = lfHold({ id: e.id, tg: rt && rt.tg && rt.tg[e.id] || null }), kind = xs ? 'Add a set' : a.up ? 'Add weight' : a.stall ? 'Stalled, go lighter' : hd ? 'Hold a little longer' : f.w > 0 ? 'Same weight, more reps' : 'More reps';
+    rows.push({ id: e.id, n: exName(e.id, e.n), kind: kind, txt: (hd && !(f.w > 0) ? '' : fmtWS(f.w) + ' × ') + f.r + (hd ? ' s' : ''), rank: a.up || xs ? 0 : a.stall ? 1 : 2 });
   });
   return rows.sort(function (a, c) { return a.rank - c.rank; }).slice(0, 6);
 }
