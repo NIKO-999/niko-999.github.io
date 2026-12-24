@@ -57,6 +57,11 @@ Single-file apps that share a design system:
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
   of icons under headings was not liked. An odd one out is a full row, never a hole.
+  Manage (Your splits, `lfProgManage`) is a line a split, on request ("cleaner"):
+  a press opens the exercise menu's card of icons (`lfMenuPop`) with Share, Rename
+  and Remove, where each split had been a card with its own buttons, fourteen in
+  all. It is filled in where it stands, and for 600 ms after Remove a press on the
+  list is nothing, since a double tap's second lands on the next split.
   Describe your split (`aiPanel`, `/v1/ai/split`): Cloudflare's AI turns a
   sentence into FACTS (days, minutes, kit, what to go easy on) and `aiBuild`
   makes the split from the library, so nothing in it can be invented. The
