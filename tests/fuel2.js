@@ -65,10 +65,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const c = await browser.newContext(Object.assign({}, PHONE, opts.ctx || {}));
     if (seed) await c.addInitScript(`(() => { if (!localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify(seed))}); })()`);
     if (!opts.ask) await c.addInitScript(() => { try { if (!localStorage.getItem('fuel2.asked.v1')) localStorage.setItem('fuel2.asked.v1', '1'); } catch (e) {} });
-    /* Friends is put away in the app; the suite still reaches it through the one-phone switch.
-       It opens on its feed, and the checks written against the week's board start on that tab */
+    /* Friends is put away in the app; the suite still reaches it through the one-phone switch */
     if (!opts.frHide) await c.addInitScript(() => { try { localStorage.setItem('fuel2.frshow.v1', '1'); } catch (e) {} });
-    if (!opts.feed) await c.addInitScript(() => { try { if (!localStorage.getItem('fuel2.frtab.v1')) localStorage.setItem('fuel2.frtab.v1', 'w'); } catch (e) {} });
     await c.addInitScript(() => {
       window.__copied = null;
       try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: (x) => { window.__copied = x; return Promise.resolve(); } }, configurable: true }); } catch (e) {}
@@ -941,7 +939,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
      the keyboard, since this browser has none. ── */
   {
     const kc = await browser.newContext(PHONE);
-    await kc.addInitScript(() => (localStorage.setItem('fuel2.frshow.v1', '1'), localStorage.setItem('fuel2.frtab.v1', 'w')));
+    await kc.addInitScript(() => localStorage.setItem('fuel2.frshow.v1', '1'));
     await kc.addInitScript(() => {
       const L = {}; window.__kbL = L; window.__kbScroll = [];
       const K = { addListener: (n, f) => { L[n] = f; return { remove() {} }; }, setScroll: (o) => window.__kbScroll.push(o.isDisabled), setStyle() {} };
@@ -977,7 +975,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   {
     workerReq.length = 0;
     const lc = await browser.newContext(PHONE);
-    await lc.addInitScript(() => (localStorage.setItem('fuel2.frshow.v1', '1'), localStorage.setItem('fuel2.frtab.v1', 'w')));
+    await lc.addInitScript(() => localStorage.setItem('fuel2.frshow.v1', '1'));
     const now = Date.now(), d = new Date(), td = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const seed = { unit: 'kg', tour: true, setup: true, wo: [{ id: 'w1', d: td, s: now - 3600e3, e: now, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 100, r: 5 }, { w: 100, r: 5 }, { w: 100, r: 5 }] }] }], bw: [{ d: td, kg: 80 }] };
     await lc.addInitScript(`window.__lfNoIntro = 1; (() => { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); })();`);
@@ -1515,12 +1513,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const fa = await A.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')));
     const recA = JSON.parse(kv.get('fuelfr:' + fa.code) || 'null');
     ok('turning on claims an eight-character code and writes a record', /^[A-HJ-NP-Z2-9]{8}$/.test(fa.code) && recA && recA.n === 'Ana', fa.code);
-    ok('the record is a name, a colour, the days as states, the streaks, shared meals and the feed\'s two days, and nothing else: not the card placed or the year, which were stored and never read', recA && JSON.stringify(Object.keys(recA).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'fd', 'kh', 'ml', 'n', 'st']) && Object.values(recA.d).every((v) => v === 1 || v === 2 || v === 3), recA);
+    ok('the record is a name, a colour, the days as states, the streaks, shared meals, and the figures behind a card and a page (today and yesterday, and thirty days), and nothing else: not the card placed or the year, which were stored and never read', recA && JSON.stringify(Object.keys(recA).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'fd', 'h', 'kh', 'ml', 'n', 'st']) && Object.values(recA.d).every((v) => v === 1 || v === 2 || v === 3), recA);
     ok('no food or meal leaves until you share one: the day goes as figures', recA && !/Rolled|oats|Big|kcal/i.test(kv.get('fuelfr:' + fa.code)) && recA.ml.length === 0 && recA.fd.length === 1 && recA.fd[0].e > 0, kv.get('fuelfr:' + fa.code));
     ok('and the key never leaves the phone, only its hash', !kv.get('fuelfr:' + fa.code).includes(fa.key));
-    ok('the board shows you, with your own ring of seven days', await A.page.locator('#frBoard .fr-row.is-me').count() === 1 && await A.page.locator('#frBoard .fr-ring circle').count() === 7);
+    ok('the board shows you: one card, with your day\'s ring', await A.page.locator('#frBoard .fr-row').count() === 1 && await A.page.locator('#frBoard .fr-row.is-me .fr-rg circle').count() === 2);
     {
-      /* YOUR OWN ROW: no line under your name, and a press changes it */
+      /* YOUR OWN CARD says your day like anybody's, and a press opens your page */
       const was = await A.page.evaluate(() => FRS.name), line = await A.page.locator('#frBoard .fr-row.is-me small').count();
       /* your row opens YOUR page as a friend sees it: no you-vs, no Remove, and Edit profile */
       await A.page.click('#frBoard .fr-row.is-me'); await settle(A.page);
@@ -1556,7 +1554,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await A.page.click('#frPage .fu-x'); await settle(A.page);
       const nm = await txt(A.page, '#frBoard .fr-row.is-me b'), st = await A.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1')).name);
       await A.page.evaluate((w) => { FRS.name = w; frSave(); fuRender(); }, was); await settle(A.page);
-      ok('your own row opens your page as friends see it, and Edit profile changes your name and brings you back to it', line === 0 && asFr.vs === 0 && asFr.rm === 0 && asFr.ed === 1 && back === 'Renamed' && nm === 'Renamed' && st === 'Renamed', { line, asFr, back, nm, st });
+      ok('your own row opens your page as friends see it, and Edit profile changes your name and brings you back to it', line >= 1 && asFr.vs === 0 && asFr.rm === 0 && asFr.ed === 1 && back === 'Renamed' && nm === 'Renamed' && st === 'Renamed', { line, asFr, back, nm, st });
     }
     /* SHARING A MEAL: a switch on Your meals, and only its name and three figures go */
     await A.page.click('.fu-bar [data-v="you"]'); await settle(A.page);
@@ -1587,7 +1585,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await B.page.fill('#frIn', fa.code.slice(0, 4) + '-' + fa.code.slice(4).toLowerCase()); await B.page.click('#frAddGo'); await B.page.waitForTimeout(900);
     const bNames = await B.page.$$eval('#frBoard .fr-row .fr-t b', (x) => x.map((y) => y.textContent));
     ok('a friend joins the board, typed any old way', bNames.indexOf('Ana') >= 0 && bNames.length === 2, bNames);
-    ok('two people are two rings of seven days', await B.page.locator('#frBoard .fr-ring circle').count() === 14);
+    ok('two people are two cards, a ring each', await B.page.locator('#frBoard .fr-row').count() === 2 && await B.page.locator('#frBoard .fr-row .fr-rg').count() === 2);
     ok('adding is mutual: the server holds Ben for Ana', JSON.parse(kv.get('fuelff:' + fa.code) || '[]').some((x) => x.f === fb.code));
     await A.page.click('.fu-bar [data-v="today"]'); await settle(A.page); await A.page.click('.fu-bar [data-v="fr"]'); await A.page.waitForTimeout(900);
     {
@@ -1650,10 +1648,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         const a = { me: 1, d: Object.assign(mk(1, 5), mk(2, 3)), st: 0 }, b = { code: 'BBBBBBBB', n: 'B', d: Object.assign(mk(1, 5), mk(2, 6), mk(3, 2)), st: 0 };
         const w = frWins([a, b]);
         const t0 = today(), run = (n, skip) => { const o = {}; for (let i = 0; i < n; i++) if (i !== skip) o[ymd(addDays(t0, -i))] = 1; return o; };
-        return { last: w.last.map((p) => p.me ? 'me' : p.code).join(), top: w.top, wins: w.wins, ms: [6, 7, 29, 30, 101].map(frMs).join(), duo: frDuo({ d: run(9) }, { d: run(12, 5) }), duo35: frDuo({ d: run(35), st: 80 }, { d: run(35), st: 50 }) };
+        return { last: w.last.map((p) => p.me ? 'me' : p.code).join(), top: w.top, wins: w.wins, duo: frDuo({ d: run(9) }, { d: run(12, 5) }), duo35: frDuo({ d: run(35), st: 80 }, { d: run(35), st: 50 }) };
       });
       ok('last week\'s winner is whoever had most days on target, ties share it, and weeks won count across four weeks', r.last === 'me,BBBBBBBB' && r.top === 5 && r.wins.me === 1 && r.wins.BBBBBBBB === 3, r);
-      ok('a streak milestone is the last of 7, 14, 30, 60, 100 reached', r.ms === '0,7,14,30,100', r.ms);
       ok('both of you counts days you each tracked in a row, and past the record it is the shorter streak', r.duo === 5 && r.duo35 === 50, r);
     }
     ok('a friend\'s page draws no Remove, Report or Block of its own: one ••• in the banner', await B.page.locator('#frPage .fr-acts').count() === 0 && await B.page.locator('#frPage .fr-ban #frMore').count() === 1);
@@ -1742,9 +1739,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const pre = fl.filter((x) => x.rows === 'me,~,~'), post = fl.filter((x) => x.rows === 'me,BQBQBQBQ,CQCQCQCQ');
       ok('a friend not fetched yet is a loading row of their own height, guessed level with you and so below you, with the board marked busy', pre.length > 30 && pre.every((x) => x.busy) && pre[0].h.split(',')[1] === post[0].h.split(',')[1], { pre: pre.length, h0: pre[0] && pre[0].h, h1: post[0] && post[0].h });
       ok('and they land in place: three rows every frame, yours never moves, nothing busy after', fl.every((x) => x.rows === 'me,~,~' || x.rows === 'me,BQBQBQBQ,CQCQCQCQ') && new Set(fl.map((x) => x.me)).size === 1 && post.length > 5 && post.every((x) => !x.busy), { me: [...new Set(fl.map((x) => x.me))], rows: [...new Set(fl.map((x) => x.rows))] });
-      /* last week's winner is decided by the friends still loading: the line
-         is held at its height while they do, so it lands without a row moving */
-      ok('the crown line is held at its own height while they load, and the board is one height from the first frame to the last', pre.every((x) => x.win[0] === '~') && post.length && post[post.length - 1].win[0] === 'w' && new Set(fl.map((x) => x.win.slice(1))).size === 1 && new Set(fl.map((x) => x.bh)).size === 1, { win: [...new Set(fl.map((x) => x.win))], bh: [...new Set(fl.map((x) => x.bh))] });
+      /* nothing above the cards waits on the friends still loading: there was
+         a winner's line, held at its height; now there is no line to hold */
+      ok('no line sits over the cards to land late, and the board is one height from the first frame to the last', fl.every((x) => x.win === '-') && post.length > 0 && new Set(fl.map((x) => x.bh)).size === 1, { win: [...new Set(fl.map((x) => x.win))], bh: [...new Set(fl.map((x) => x.bh))] });
       /* A WRONG GUESS IS A SLIDE: a friend who lands above you moves your row
          and the board's foot over several frames, never a row in one */
       kv.set('fuelfr:FQFQFQFQ', JSON.stringify({ kh: 'x', n: 'Fe', ac: 120, d: wk.f, st: 5, bs: 5, ml: [], at: Date.now() }));
@@ -2230,7 +2227,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   {
     console.log('\n  streak card, from the first frame');
     const c = await browser.newContext(PHONE), log = {}, d0 = new Date();
-    await c.addInitScript(() => (localStorage.setItem('fuel2.frshow.v1', '1'), localStorage.setItem('fuel2.frtab.v1', 'w')));
+    await c.addInitScript(() => localStorage.setItem('fuel2.frshow.v1', '1'));
     for (let i = 0; i < 31; i++) { const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - i), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); log[k] = { e: [{ id: 'k' + i, m: 'b', fd: { n: 'Oats', per: { g: 100, p: 13, c: 60, f: 7 }, sv: [{ n: '100 g', m: 1 }] }, sn: '100 g', sm: 1, q: 1, t: 1 }], w: [] }; }
     await c.addInitScript(`(() => { localStorage.setItem('fuel2.asked.v1', '1'); if (!localStorage.getItem('fuel2.cel.v1')) localStorage.setItem('fuel2.cel.v1', '0'); if (!localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 }, log }))}); })()`);
     await c.addInitScript(() => { window.__cf = []; (function f() { const t = document.querySelector('#fuToday'); window.__cf.push({ kids: t ? t.children.length : 0, cel: !!document.querySelector('.fu-cel') }); if (window.__cf.length < 400) requestAnimationFrame(f); })(); });
@@ -3967,13 +3964,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('nothing threw on the way', errors.slice(e0).filter((e) => !/ERR_FAILED/.test(e)).length === 0, errors.slice(e0));
     await c.close();
   }
-  /* ── THE FEED: what happened today, a card each. Two phones through the
-     real worker: what one logs is what the other reads, as figures and
-     times and never a food ── */
+  /* ── FRIENDS IS A CARD A PERSON, AND THE CARD IS THEIR TODAY. Two phones
+     through the real worker: what one logs is what the other reads, as
+     figures and times and never a food, and a friend's page has their last
+     thirty days ── */
   {
-    console.log('\n  friends feed'); kv.clear();
+    console.log('\n  friends: a card a person, and thirty days on their page'); kv.clear();
     const seed = { v: 1, seen: true, off: true, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1, own: { p: 150, c: 200, f: 60 } } };
-    const A = await ctx(seed, { feed: true }), B = await ctx(seed, { feed: true }), e0 = errors.length;
+    const A = await ctx(seed), B = await ctx(seed), e0 = errors.length;
     const on = async (P, name) => { await P.page.click('.fu-bar [data-v="fr"]'); await settle(P.page); await P.page.fill('#frName', name); await P.page.click('#frOn'); await P.page.waitForTimeout(900); return P.page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.fr.v1'))); };
     const fa = await on(A, 'Ana'), fb = await on(B, 'Ben');
     const link = await A.page.evaluate((c) => frAddCode(c), fb.code), back = await B.page.evaluate((c) => frAddCode(c), fa.code);
@@ -3981,55 +3979,59 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const log = (P, m, q, h, mi, p) => P.page.evaluate(([m, q, h, mi, p]) => { const d = window.today(); d.setHours(h, mi, 0, 0);
       const fd = fuCleanFood({ n: 'Zebrafruit crumble', per: { g: 100, p: p, c: 20, f: 5 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' });
       fuDayW(tk()).e.push({ id: fuId(), m, fd, sn: '100 g', sm: 1, q, t: Math.min(d.getTime(), Date.now()) }); fuSaveNow(); fuRender(); return frPush(true); }, [m, q, h, mi, p]);
-    const feed = async (P) => { await P.page.evaluate(() => frPull()); await settle(P.page); return P.page.evaluate(() => [...document.querySelectorAll('#frFeed .fr-ev')].map((x) => ({ y: x.dataset.y, k: x.dataset.k, l: x.getAttribute('aria-label'), cls: x.className, t: x.querySelector('time').textContent }))); };
+    const cards = async (P) => { await P.page.evaluate(() => frPull()); await settle(P.page); return P.page.evaluate(() => [...document.querySelectorAll('#frBoard .fr-row')].map((x) => { const a = x.querySelectorAll('.fr-rg circle')[1];
+      return { k: x.dataset.k, l: x.getAttribute('aria-label'), cls: x.className.replace('fu-card fr-row', '').replace('is-me', '').trim(), lines: [...x.querySelectorAll('.fr-t small')].map((s) => s.textContent), ic: [...x.querySelectorAll('.fr-ri span')].map((s) => s.className).join(''), arc: a ? [parseFloat(a.getAttribute('stroke-dasharray')) / (2 * Math.PI * 21), a.getAttribute('stroke')] : null, h: Math.round(x.getBoundingClientRect().height) }; })); };
+    const of = (L, k) => L.filter((x) => x.k === k)[0] || {};
     const rec = () => JSON.parse(kv.get('fuelfr:' + fa.code) || 'null');
-    ok('the two add each other, and Friends opens on the feed with the week one press away', link === 'ok' && back === 'ok' && await B.page.evaluate(() => document.querySelector('#frSegF').getAttribute('aria-pressed') === 'true' && !!document.getElementById('frFeed') && !document.getElementById('frBoard')), { link, back });
-    ok('with nothing logged the feed says so, and is not blank', /Nothing logged yet today/.test(await txt(B.page, '#frNone')));
+    const shape = await B.page.evaluate(() => ({ top: document.querySelector('#frBoard .fr-top span').textContent, rows: document.querySelectorAll('#frBoard .fr-row').length, old: document.querySelectorAll('#frSegF, #frFeed, #fuFr .fr-ring, #fuFr .fr-strip, #fuFr .fr-ev').length, tabs: document.querySelectorAll('.fu-bar button[data-v]').length }));
+    ok('the two add each other, and Friends is a tab again: one list headed Today, a card each, with no feed and no week\'s ring', link === 'ok' && back === 'ok' && shape.top === 'Today' && shape.rows === 2 && shape.old === 0 && shape.tabs === 5, { link, back, shape });
+    const c0 = of(await cards(B), fa.code);
+    ok('with nothing logged a card says so: an empty ring, no glow, one line', c0.lines.join('|') === 'Nothing logged today' && c0.arc === null && c0.cls === '' && c0.ic === '' && /^Ana, Nothing logged today$/.test(c0.l), c0);
     await log(A, 'b', 2.5, 0, 1, 10);
-    const one = await feed(B), r1 = rec();
-    const kB = Math.round(2.5 * (4 * 10 + 4 * 20 + 9 * 5));
-    ok('a breakfast one phone logs is a card on the other: who, which meal, its calories and the day so far against their goal', one.length === 1 && one[0].y === 'b' && one[0].k === fa.code && new RegExp('^Ana logged breakfast, ' + kB + ' kcal . ' + kB + ' of [\\d,]+ today').test(one[0].l), one);
-    ok('what left the phone is figures and times: the food\'s name is nowhere in the record', !!r1 && Array.isArray(r1.fd) && r1.fd.length === 1 && r1.fd[0].e === kB && r1.fd[0].ev.length === 1 && !/zebra|crumble/i.test(kv.get('fuelfr:' + fa.code)), kv.get('fuelfr:' + fa.code));
-    ok('and it is on their own feed as You, in the same words', (await feed(A)).some((x) => x.k === 'me' && /^You logged breakfast/.test(x.l)));
+    const c1 = of(await cards(B), fa.code), r1 = rec();
+    ok('a breakfast one phone logs is on the other\'s card: eaten of the goal and what is left, the meal and when, and a ring that far round', /^Ana, 413 of 1,940 kcal . 1,527 left, Breakfast at 12:01 am$/.test(c1.l) && c1.lines.length === 2 && !!c1.arc && Math.abs(c1.arc[0] - 413 / 1940) < 0.01 && c1.cls === '', c1);
+    ok('what left the phone is figures and times: today, and the day in the thirty, with the food\'s name nowhere', !!r1 && r1.fd.length === 1 && r1.fd[0].e === 413 && r1.fd[0].ev.length === 1 && r1.h.length === 1 && r1.h[0].join() === r1.fd[0].k + ',413,1940,0' && !/zebra|crumble/i.test(kv.get('fuelfr:' + fa.code)), kv.get('fuelfr:' + fa.code));
+    ok('and your own card on your own phone reads the same', /, 413 of 1,940 kcal . 1,527 left, Breakfast at 12:01 am$/.test(of(await cards(A), 'me').l), of(await cards(A), 'me'));
     /* protein reached: 150 g wanted and 25 g in, so 132 g more, short of the calorie goal */
     await log(A, 'l', 2.2, 0, 2, 60);
-    const two = await feed(B);
-    ok('reaching protein is a card of its own, above the meal that did it', two.length === 3 && two[0].y === 'p' && /^Ana hit protein, 157 g of 150 g/.test(two[0].l) && two[1].y === 'l' && two[2].y === 'b' && / is-p$/.test(two[0].cls), two);
-    ok('only the latest meal carries the day so far', /today/.test(two[1].l) && !/today/.test(two[2].l), two);
+    const c2 = of(await cards(B), fa.code);
+    ok('reaching protein lights the card in the protein colour, says so, and adds its mark', c2.cls === 'is-p' && c2.lines[1] === 'Protein hit \u00b7 Lunch at 12:02 am' && c2.ic === 'p' && rec().h[0][3] === 1, c2);
     /* over the goal by more than a day's slack */
     await log(A, 'd', 9, 0, 3, 2);
-    const three = await feed(B);
-    const look = await B.page.evaluate(() => { const c = document.querySelector('#frFeed .fr-ev.is-o'), pr = document.createElement('i'); pr.style.color = 'var(--bad)'; document.body.appendChild(pr); const bad = getComputedStyle(pr).color; pr.remove();
-      const m = document.querySelector('#frFeed .fr-ev[data-y="b"]'), em = c && c.querySelector('em');
-      return c ? { name: getComputedStyle(em).color === bad, glow: getComputedStyle(em).textShadow !== 'none', ring: getComputedStyle(c).boxShadow !== getComputedStyle(m).boxShadow, ic: getComputedStyle(c.querySelector('.fr-evi')).color === bad, plain: getComputedStyle(m.querySelector('em')).color !== bad, l: c.getAttribute('aria-label') } : null; });
-    ok('going over is a red card: the name red and glowing, the icon red, an edge a meal\'s card does not have', three[0].y === 'o' && !!look && look.name && look.glow && look.ring && look.ic && look.plain && /^Ana went over, [\d,]+ over . [\d,]+ of [\d,]+ kcal/.test(look.l), { three, look });
-    {
-      /* every kind has its own picture */
-      const ics = await B.page.evaluate(() => { const p = { n: 'X', ac: 10, code: 'AAAAAAAA' }, d = { k: tk(), e: 900, g: 2000, m: [10, 100, 10, 100, 10, 100], ch: 0, ev: [] };
-        return ['b', 'l', 'd', 's', 'p', 'o', 'c', 'k', 't'].map((y) => frEvEl({ p, d, y, t: Date.now(), k: 5 }).querySelector('.fr-evi').innerHTML); });
-      ok('nine kinds of card, nine different icons', new Set(ics).size === 9 && ics.every((x) => /<svg/.test(x)), ics.length);
-    }
+    const c3 = of(await cards(B), fa.code);
+    const look = await B.page.evaluate((k) => { const c = document.querySelector('#frBoard .fr-row[data-k="' + k + '"]'), me = document.querySelector('#frBoard .fr-row.is-me'), pr = document.createElement('i'); pr.style.color = 'var(--bad)'; document.body.appendChild(pr); const bad = getComputedStyle(pr).color; pr.remove();
+      return { name: getComputedStyle(c.querySelector('.fr-t b')).color === bad, glow: getComputedStyle(c.querySelector('.fr-t b')).textShadow !== 'none', edge: getComputedStyle(c).boxShadow !== getComputedStyle(me).boxShadow, mine: getComputedStyle(me.querySelector('.fr-t b')).color !== bad, mark: !!c.querySelector('.fr-ri .o') && getComputedStyle(c.querySelector('.fr-ri .o')).color === bad }; }, fa.code);
+    ok('a day gone over is a red card: the name red and glowing, the ring and its mark red, an edge a plain card has not', c3.cls === 'is-o' && /473 over/.test(c3.lines[0]) && c3.arc[1] === 'var(--bad)' && Math.abs(c3.arc[0] - 1) < 0.01 && c3.ic === 'po' && look.name && look.glow && look.edge && look.mine && look.mark, { c3, look });
     /* a cheat day is said as one, not as a slip */
     await A.page.evaluate(() => { fuCheatSet(tk(), true); return frPush(true); });
-    const four = await feed(B);
-    ok('marked a cheat day, the red card goes and a cheat-day card comes, in the cheat colour', !four.some((x) => x.y === 'o') && four.some((x) => x.y === 'c' && /^Ana is on a cheat day, [\d,]+ kcal so far/.test(x.l) && / is-c$/.test(x.cls)) && rec().fd[0].ch === 1, four);
+    const c4 = of(await cards(B), fa.code);
+    ok('marked a cheat day, the red goes and the card is the cheat colour, with the slice and the words', c4.cls === 'is-c' && c4.arc[1] === 'var(--ch)' && c4.ic === 'pc' && /^Cheat day . Dinner at 12:03 am$/.test(c4.lines[1]) && rec().fd[0].ch === 1 && (rec().h[0][3] & 2) === 2, c4);
     await A.page.evaluate(() => { fuCheatSet(tk(), false); return frPush(true); });
-    /* a card opens that person, and their page carries their day */
-    await feed(B); await B.page.click('#frFeed .fr-ev[data-y="d"]'); await settle(B.page);
-    const pg = await B.page.evaluate(() => { const d = document.querySelector('#frPage #frDay'); return d ? { l: d.getAttribute('aria-label'), eq: d.querySelector('.fu-sum').textContent, mac: d.querySelector('.fu-mac').textContent, name: document.querySelector('#frPage .fr-bt b').textContent } : null; });
-    ok('pressing a card opens that friend, with today\'s gauge, goal, eaten and the three macros', !!pg && pg.name === 'Ana' && /^Today: [\d,]+ kcal of [\d,]+ kcal$/.test(pg.l) && /goal/.test(pg.eq) && /eaten/.test(pg.eq) && /over/.test(pg.eq) && /Protein/.test(pg.mac) && /Carbs/.test(pg.mac) && /Fat/.test(pg.mac), pg);
+    {
+      /* cards are one height at 390 whatever they say, so one that loads does not shove the rest */
+      const hs = (await cards(B)).map((x) => x.h);
+      ok('a card with one line under the name and a card with two are the same height', hs.length === 2 && new Set(hs).size === 1 && hs[0] >= 80, hs);
+    }
+    /* THIRTY DAYS: yesterday on target, the day before under, a cheat day last week */
+    await A.page.evaluate(() => { const day = (n) => ymd(addDays(window.today(), -n)), fd = (k) => fuCleanFood({ n: 'Zebrafruit stew', per: { g: 0, p: 0, c: 0, f: 0, k }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });
+      [[1, 1940], [2, 1000], [5, 3000]].forEach((x) => { fuDayW(day(x[0])).e.push({ id: fuId(), m: 'l', fd: fd(x[1]), sn: '1 serving', sm: 1, q: 1, t: 1 }); });
+      S.cheat = [day(5)]; fuSaveNow(); fuRender(); return frPush(true); });
+    await cards(B); await B.page.click('#frBoard .fr-row[data-k="' + fa.code + '"]'); await settle(B.page);
+    const pg = await B.page.evaluate(() => { const q = (x) => document.querySelector('#frPage ' + x), d = q('#frDay'), m = q('#frDays'); if (!d || !m) return null; const bars = [...m.querySelectorAll('.fr-mo i')], H = m.querySelector('.fr-mo').getBoundingClientRect().height;
+      return { name: q('.fr-bt b').textContent, day: d.getAttribute('aria-label'), sum: d.querySelector('.fu-sum').textContent, mac: d.querySelector('.fu-mac').textContent, n: bars.length, cls: bars.map((b) => b.className).join(''), on: Math.round(bars[28].getBoundingClientRect().height / H * 100), line: m.querySelector('.fr-mo').classList.contains('has-g'), stats: [...m.querySelectorAll('.fr-stats b')].map((b) => b.textContent).join('|'), lbl: m.getAttribute('aria-label'), order: d.getBoundingClientRect().bottom <= m.getBoundingClientRect().top + 1, ends: m.querySelector('.fr-mox').textContent }; });
+    ok('a card opens that friend, with today on the gauge: eaten, the goal, how far over, and the three macros', !!pg && pg.name === 'Ana' && /^Today: 2,413 kcal of 1,940 kcal$/.test(pg.day) && /eaten/.test(pg.sum) && /goal/.test(pg.sum) && /over/.test(pg.sum) && /Protein/.test(pg.mac) && /Carbs/.test(pg.mac) && /Fat/.test(pg.mac), pg);
+    ok('under it their last thirty days, a bar a day: nothing for a day not logged, quiet under the goal, theirs on it, pink on a cheat day, red over it', !!pg && pg.order && pg.n === 30 && pg.cls === 'n'.repeat(24) + 'c' + 'nn' + 'u' + 'g' + 'o' && pg.line && pg.on >= 78 && pg.on <= 82 && /Today$/.test(pg.ends), pg);
+    ok('and what the thirty come to: the average, the days on target of the days logged, and the days protein was reached', !!pg && pg.stats === '2,088|1 / 4|1' && /^Last 30 days: 4 days logged, average 2,088 kcal, 1 on target, protein reached on 1$/.test(pg.lbl), pg && [pg.stats, pg.lbl]);
     await B.page.evaluate(() => fuCloseAll()); await settle(B.page);
-    /* the week is the other tab, and which one you were on is kept */
-    await B.page.click('#frSegW'); await settle(B.page);
-    const wk = await B.page.evaluate(() => ({ board: !!document.getElementById('frBoard'), feed: !!document.getElementById('frFeed'), sw: !!document.getElementById('frCalSw'), off: !!document.getElementById('frOffRow'), key: localStorage.getItem('fuel2.frtab.v1') }));
-    await B.page.click('#frSegF'); await settle(B.page);
-    ok('Week is the board as it was, and both tabs end on the share switch and the way out', wk.board && !wk.feed && wk.sw && wk.off && wk.key === 'w' && await B.page.evaluate(() => !!document.getElementById('frFeed') && localStorage.getItem('fuel2.frtab.v1') === 'f'), wk);
     {
       const fit = [];
       for (const vp of [[390, 844], [320, 568]]) { await B.page.setViewportSize({ width: vp[0], height: vp[1] }); await settle(B.page);
-        fit.push(await B.page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: innerWidth, out: [...document.querySelectorAll('#frFeed .fr-ev > *')].filter((x) => x.getBoundingClientRect().right > innerWidth - 1 || x.getBoundingClientRect().left < 0).length }))); }
+        const a = await B.page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: innerWidth, out: [...document.querySelectorAll('#fuFr *')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.right > innerWidth + .5 || r.left < -.5); }).length }));
+        await B.page.click('#frBoard .fr-row:not(.is-me)'); await settle(B.page);
+        a.page = await B.page.evaluate(() => { const s = document.getElementById('frPage'); return [...s.querySelectorAll('#frDay *, #frDays *')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.right > innerWidth + .5 || r.left < -.5); }).length + (s.querySelector('.fu-sh-bd').scrollWidth > s.querySelector('.fu-sh-bd').clientWidth + 1 ? 100 : 0); });
+        await B.page.evaluate(() => fuCloseAll()); await settle(B.page); fit.push(a); }
       await B.page.setViewportSize({ width: 390, height: 844 });
-      ok('the feed fits a small phone: nothing runs off the side', fit.every((f) => f.sw <= f.w && f.out === 0), fit);
+      ok('the cards and a friend\'s thirty days fit a small phone: nothing runs off the side', fit.every((f) => f.sw <= f.w && f.out === 0 && f.page === 0), fit);
     }
     {
       /* a name reads on a card in every colour, on both faces */
@@ -4043,23 +4045,27 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         document.documentElement.setAttribute('data-mode', was); pr.remove(); return out; });
       ok('a name in any friend\'s colour, and the red of going over, read on a card on both faces', cr.name >= 4.5 && cr.bad >= 4.5, cr);
     }
-    /* SHARE MY CALORIES OFF: the figures are taken back, the board's states are not */
+    /* SHARE MY CALORIES OFF: the figures are taken back, the day's state is not */
     await A.page.click('#frCalSw'); await A.page.waitForTimeout(700);
-    const offRec = rec(), gone = await feed(B);
-    ok('turning Share my calories off takes the day back off the server and off the friend\'s feed, and leaves the board\'s states', offRec.fd.length === 0 && Object.keys(offRec.d).length === 1 && !gone.some((x) => x.k === fa.code) && await A.page.evaluate(() => document.getElementById('frCalSw').getAttribute('aria-checked') === 'false' && !document.querySelector('#frFeed .fr-ev[data-k="me"]')), { offRec, gone });
+    const offRec = rec(), c5 = of(await cards(B), fa.code);
+    await B.page.click('#frBoard .fr-row[data-k="' + fa.code + '"]'); await settle(B.page);
+    const offPg = await B.page.evaluate(() => document.querySelectorAll('#frPage #frDay, #frPage #frDays').length);
+    await B.page.evaluate(() => fuCloseAll()); await settle(B.page);
+    ok('turning Share my calories off takes today and the thirty days back off the server; the friend\'s card falls back to how the day stands, and their page has no figures', offRec.fd.length === 0 && offRec.h.length === 0 && Object.keys(offRec.d).length === 4 && c5.lines.join('|') === 'Over today' && c5.arc === null && c5.cls === '' && offPg === 0 && await A.page.evaluate(() => document.getElementById('frCalSw').getAttribute('aria-checked') === 'false'), { fd: offRec.fd, h: offRec.h, c5, offPg });
+    ok('your own card still shows your day, which is yours to see', /2,413 of 1,940 kcal/.test(of(await cards(A), 'me').l), of(await cards(A), 'me').l);
     /* turning it back on asks first, in full */
     await A.page.click('#frCalSw'); await settle(A.page);
     const ask = await txt(A.page, '#frCalAsk');
-    ok('turning it on says what friends will see before anything goes: calories and goal, macros, meal times, a cheat day, never a food', /calories eaten and your goal/.test(ask) && /protein, carbs and fat/.test(ask) && /when you logged each meal/.test(ask) && /cheat day/.test(ask) && /Never a food/.test(ask) && rec().fd.length === 0, ask);
+    ok('turning it on says what friends will see before anything goes: calories and goal for thirty days, macros and meal times for today and yesterday, a cheat day, never a food', /calories eaten and your goal for each of the last 30 days/.test(ask) && /protein, carbs and fat/.test(ask) && /when you logged each meal/.test(ask) && /cheat day/.test(ask) && /Never a food/.test(ask) && rec().fd.length === 0, ask);
     await A.page.click('#frCalYes'); await A.page.waitForTimeout(700);
-    ok('and Share sends it', rec().fd.length === 1 && (await feed(B)).some((x) => x.k === fa.code));
+    ok('and Share sends it', rec().fd.length >= 1 && rec().h.length === 4 && of(await cards(B), fa.code).cls === 'is-o');
     {
-      /* A PHONE THAT HAD FRIENDS ON BEFORE THE FEED never said yes to this */
+      /* A PHONE THAT HAD FRIENDS ON BEFORE ITS CARDS SHOWED CALORIES never said yes to this */
       await A.page.evaluate(() => { const o = JSON.parse(localStorage.getItem('fuel2.fr.v1')); delete o.cal; delete o.cq; localStorage.setItem('fuel2.fr.v1', JSON.stringify(o)); });
       await A.page.reload(); await A.page.waitForTimeout(2600);
       await A.page.click('.fu-bar [data-v="fr"]'); await A.page.waitForTimeout(900);
-      const old = await A.page.evaluate(() => ({ card: !!document.getElementById('frCalCard'), sw: document.getElementById('frCalSw').getAttribute('aria-checked'), body: frBody(true).fd.length }));
-      ok('a phone with Friends on from before sends no figures until it says yes, and is offered the choice once', old.card && old.sw === 'false' && old.body === 0 && rec().fd.length === 0, { old, fd: rec().fd });
+      const old = await A.page.evaluate(() => ({ card: !!document.getElementById('frCalCard'), sw: document.getElementById('frCalSw').getAttribute('aria-checked'), body: frBody(true).fd.length + frBody(true).h.length }));
+      ok('a phone with Friends on from before sends no figures until it says yes, and is offered the choice once', old.card && old.sw === 'false' && old.body === 0 && rec().fd.length === 0 && rec().h.length === 0, { old, fd: rec().fd });
       await A.page.click('#frCalNo'); await settle(A.page);
       ok('Not now puts the card away for good and sends nothing', await A.page.evaluate(() => !document.getElementById('frCalCard') && JSON.parse(localStorage.getItem('fuel2.fr.v1')).cq === true) && rec().fd.length === 0);
     }
@@ -4067,11 +4073,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       /* THE SERVER KEEPS A SHAPE, not what it was sent */
       const put = (b) => worker.fetch(new Request(WORKER + '/v1/fuelfr/' + fb.code, { method: 'PUT', headers: { Authorization: 'Bearer ' + fb.key, 'Content-Type': 'application/json' }, body: JSON.stringify(b) }), env).then((r) => r.status);
       const now = Date.now(), k = new Date(now).toISOString().slice(0, 10);
-      const st = await put({ n: 'Ben', ac: 20, d: {}, st: 0, bs: 0, ml: [], fd: [{ k, e: 9e9, g: -5, m: [1, 2, 'x'], ch: 'yes', food: 'Zebrafruit', ev: [{ y: 'b', t: now, k: 400, n: 'Zebrafruit' }, { y: 'zz', t: now, k: 1 }, { y: 'l', t: 5, k: 1 }, null] }, { k: '1999-01-01', e: 1, g: 1, m: [], ev: [] }, 'junk', { k, e: 1, g: 1, m: [], ev: [] }] });
+      const st = await put({ n: 'Ben', ac: 20, d: {}, st: 0, bs: 0, ml: [], fd: [{ k, e: 9e9, g: -5, m: [1, 2, 'x'], ch: 'yes', food: 'Zebrafruit', ev: [{ y: 'b', t: now, k: 400, n: 'Zebrafruit' }, { y: 'zz', t: now, k: 1 }, { y: 'l', t: 5, k: 1 }, null] }, { k: '1999-01-01', e: 1, g: 1, m: [], ev: [] }, 'junk', { k, e: 1, g: 1, m: [], ev: [] }],
+        h: [[k, 9e9, -1, 7, 'Zebrafruit'], ['1999-01-01', 1, 1, 0], 'junk', ['nope', 1, 1, 0], [k, 'x']] });
       const rb = JSON.parse(kv.get('fuelfr:' + fb.code));
       ok('a day is clamped, a stray field dropped, an event of no known kind or time refused, an old day and a third day left out', st === 200 && rb.fd.length === 1 && rb.fd[0].e === 20000 && rb.fd[0].g === 0 && rb.fd[0].m.join() === '1,2,0,0,0,0' && rb.fd[0].ch === 1 && rb.fd[0].ev.length === 1 && Object.keys(rb.fd[0].ev[0]).sort().join() === 'k,t,y' && !/zebra/i.test(kv.get('fuelfr:' + fb.code)), rb.fd);
+      ok('and each of the thirty is a date and three figures: clamped, a day outside the window or with no date left out', JSON.stringify(rb.h) === JSON.stringify([[k, 20000, 0, 3], [k, 0, 0, 0]]), rb.h);
       const dm = await worker.fetch(new Request(WORKER + '/v1/fuelfr/TRYFUEL2?by=' + fb.code, { headers: { Authorization: 'Bearer ' + fb.key } }), env).then((r) => r.json());
-      ok('the demo friend has a day for the feed too', Array.isArray(dm.fd) && dm.fd.length === 1 && dm.fd[0].g === 2300, dm.fd);
+      ok('the demo friend has a day and a month to show', Array.isArray(dm.fd) && dm.fd.length === 1 && dm.fd[0].g === 2300 && Array.isArray(dm.h) && dm.h.length >= 20 && dm.h.every((x) => x.length === 4 && x[2] === 2300), { fd: dm.fd, h: dm.h.length });
     }
     ok('nothing threw on the way', errors.slice(e0).filter((e) => !/ERR_FAILED/.test(e)).length === 0, errors.slice(e0));
     await A.c.close(); await B.c.close();

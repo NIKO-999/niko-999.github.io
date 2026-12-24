@@ -928,7 +928,17 @@ function fuelFrClean(b, now) {
       fd.push({ k: x.k, e: int(x.e, 20000), g: int(x.g, 20000), m, ch: x.ch ? 1 : 0, ev });
     }
   }
-  return { n, ac, d, st: int(b.st, 3650), bs: int(b.bs, 3650), ml, fd };
+  /* THIRTY DAYS for a friend's page, from the same phone and under the
+     same switch: a day, what was eaten, the goal, and two marks (1 protein
+     reached, 2 a cheat day). Four figures a day and nothing else */
+  const h = [];
+  if (Array.isArray(b.h)) {
+    for (const x of b.h.slice(0, 35)) {
+      if (!Array.isArray(x) || typeof x[0] !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(x[0]) || x[0] < lo || x[0] > hi) continue;
+      h.push([x[0], int(x[1], 20000), int(x[2], 20000), int(x[3], 3)]);
+    }
+  }
+  return { n, ac, d, st: int(b.st, 3650), bs: int(b.bs, 3650), ml, fd, h };
 }
 /* WHO IS ASKING: their own code (`by`) and the key that writes it. A
    friend record is read only by somebody who has one, so a block means
@@ -949,7 +959,9 @@ function frDemoRec(now) {
   const k0 = new Date(now).toISOString().slice(0, 10), d0 = Date.parse(k0 + 'T00:00:00Z');
   const ev = [{ y: 'b', t: d0 + 1000, k: 520 }, { y: 'l', t: d0 + 2000, k: 690 }].filter((e) => e.t <= now);
   const fd = [{ k: k0, e: 1210, g: 2300, m: [96, 170, 128, 250, 38, 70], ch: 0, ev }];
-  return { n: 'Sam (demo)', ac: 200, d, st: 6, bs: 14, at: now, fd,
+  const h = [];
+  for (let i = 0; i < pat.length && i < 30; i++) { const s = pat[pat.length - 1 - i]; if (s) h.push([new Date(now - i * 864e5).toISOString().slice(0, 10), s === 3 ? 2620 : s === 1 ? 1840 : 2290, 2300, s === 1 ? 0 : 1]); }
+  return { n: 'Sam (demo)', ac: 200, d, st: 6, bs: 14, at: now, fd, h,
     ml: [{ n: 'Overnight oats', p: 32, c: 58, f: 12 }, { n: 'Chicken rice bowl', p: 48, c: 70, f: 14 }] };
 }
 async function frWho(req, env, by, have) {
@@ -1570,7 +1582,7 @@ export default {
           hid = await frList(env, 'fuelfrhd:' + who.code);
           if (hid.indexOf(ff[1]) >= 0) return json(req, { error: 'nobody has that code' }, 404);
         }
-        const out = { n: rec.n, ac: rec.ac, d: rec.d, st: rec.st, bs: rec.bs, ml: (rec.ml || []).filter((m) => hid.indexOf(ff[1] + '|' + m.n) < 0), fd: rec.fd || [], at: rec.at };
+        const out = { n: rec.n, ac: rec.ac, d: rec.d, st: rec.st, bs: rec.bs, ml: (rec.ml || []).filter((m) => hid.indexOf(ff[1] + '|' + m.n) < 0), fd: rec.fd || [], h: rec.h || [], at: rec.at };
         /* who added you is yours alone: their codes and names go to nobody else */
         if (self) out.fo = await frList(env, 'fuelff:' + ff[1]);
         return json(req, out);

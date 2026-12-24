@@ -193,9 +193,19 @@ Single-file apps that share a design system:
   gold, where they were three browns.
   Friends is put away for now (`FR_HIDE`; `fuel2.frshow.v1` shows it on one
   phone, which is how the suite reaches it) while its layout is chosen.
-  Behind that switch it opens on a feed of the day (`frFeed`): with Share
-  my calories on (`FRS.cal`) the record carries today and yesterday as
-  figures and times (`fd`), never a food, and the board is its second tab.
+  Behind that switch it is a card a person, and the card is their TODAY
+  (`frTodayCard`): a ring for how far through their goal, eaten of the goal,
+  the last meal and when, and a glow for what the day is: protein reached,
+  a streak mark, a cheat day (pink), or red with a red name for a day gone
+  over. Asked for as today only and not a feed; a feed of events and the
+  week's ring were both built and turned down. A friend's page carries
+  their today on the gauge and their last thirty days as a bar a day
+  (`frDaysCard`). The figures go only with Share my calories on
+  (`FRS.cal`): today and yesterday (`fd`) and thirty days of eaten, goal
+  and two marks (`h`), clamped by the worker, never a food. A phone that
+  had Friends on before is asked once and sends none until it says yes.
+  The paragraph below is the board as it was: its code, its Report, Block
+  and consent all stand; only the week's ring and rows went.
   Friends is a fifth tab, off until turned on: Lift's board for days on
   target, a ring of seven days each. It sends `/v1/fuelfr/<code>` a name,
   a hue, each of the last 35 days as under / on / over, the streaks and
