@@ -2416,8 +2416,7 @@ const freeze = (at) => `(() => {
   {
     const { c, page } = await ctx({ unit: 'kg', goal: 4, wo: [] });
     await page.click('.lf-bar [data-v="you"]'); await page.waitForTimeout(300);
-    await page.click('#lfTourBtn'); await page.waitForTimeout(400);
-    ok('You has the guide, and it opens from there with no workout going', await page.locator('.lf-tr-stage').count() === 1);
+    ok('Settings has no workout guide in it, and still says how to put a program in', await page.locator('#lfTourBtn').count() === 0 && !/Workout guide|warm-ups, drop sets/.test(await page.textContent('body')) && await page.locator('#lfSetupBtn').count() === 1);
     await c.close();
   }
 
