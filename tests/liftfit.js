@@ -4342,6 +4342,13 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     }
     ok('a long name does not push their page off the side', got.every((g) => g[2] && g[1] <= g[0] && g[3] <= g[0]), got);
   }
+
+  /* ── A TITLE AND A FLAIR YOU CHOSE ARE KEPT, whatever their id is called, and so is the refusal of anything that is not one ── */
+  {
+    const keep = [];
+    for (const [ti, fl] of [['stairmaster', 'nfbxnotorious'], ['rookie', 'bolt'], ['<b>x</b>', 'A B']]) { const { c, page } = await open({ ti, fl }); keep.push(await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return [s.ti || '', s.fl || ''].join(); })); await c.close(); }
+    ok('a chosen title or flair is still there after an open, long id or short', keep.join('|') === 'stairmaster,nfbxnotorious|rookie,bolt|,', keep);
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

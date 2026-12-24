@@ -4656,7 +4656,8 @@ function lfClean(o) {
   if (typeof o.wkOver === 'string' && /^\d{4}-\d\d-\d\d$/.test(o.wkOver)) d.wkOver = o.wkOver;
   if (typeof o.moSum === 'string' && /^\d{4}-\d\d$/.test(o.moSum)) d.moSum = o.moSum;
   /* what you wear (a title, a flair, a frame) and what has been celebrated */
-  ['ti', 'fl', 'fm'].forEach(function (k) { if (typeof o[k] === 'string' && /^[a-z0-9]{2,10}$/.test(o[k])) d[k] = o[k]; });
+  /* up to twenty-four letters: at ten, twenty-five of them (stairmaster, nightcrawler) were thrown away on every open */
+  ['ti', 'fl', 'fm'].forEach(function (k) { if (typeof o[k] === 'string' && /^[a-z0-9]{2,24}$/.test(o[k])) d[k] = o[k]; });
   /* NEW MARKS: what has been looked at (or was already yours when marks began), by kind and id */
   if (o.nk && typeof o.nk === 'object') { d.nk = {}; Object.keys(o.nk).slice(0, 2000).forEach(function (k) { if (/^(b|ti|fl|fm|m|sk|th):[A-Za-z0-9_-]{1,40}$/.test(k)) d.nk[k] = 1; }); }
   if (typeof o.slay === 'string' && /^\d{4}-\d\d-\d\d$/.test(o.slay)) d.slay = o.slay;
