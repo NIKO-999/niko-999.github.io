@@ -3113,7 +3113,8 @@ const freeze = (at) => `(() => {
     ok('the light page is paper', lum(l2.bg) > .85, l2.bg);
     await page.evaluate(() => localStorage.setItem('lift.mode.v1', 'dark')); await page.reload(); await page.waitForTimeout(600); await page.click('.lf-bar [data-v="home"]'); await settle(page);
     const blD = await bloomOf();
-    ok('at night the lit petals and the dot beside a name glow', blD.paths === 12 && blD.glow && blD.dot, JSON.stringify(blD));
+    /* a friend is a card of their own now and the dot beside a name is gone from it, on request, so there is no dot left to glow */
+    ok('at night the lit petals glow, and there is no dot beside a name', blD.paths === 12 && blD.glow && !blD.dot && !/fr-rg-k/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')), JSON.stringify(blD));
     const dk = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(document.querySelector('#lfHome .lf-card')).backgroundColor }));
     const grey = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map(Number); return Math.max(...v) - Math.min(...v) <= 3; };
     ok('the dark one is black with charcoal cards, no green behind anything', lum(dk.bg) < .001 && grey(dk.card) && lum(dk.card) < .02 && !/, 0(\.\d+)?\)$/.test(dk.card.replace('rgb(', '')), JSON.stringify(dk));
