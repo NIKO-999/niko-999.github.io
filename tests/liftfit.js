@@ -4419,6 +4419,22 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const d2 = await q.page.evaluate(() => [document.querySelector('.ai-seg').hidden, !!document.querySelector('#lfAiGo'), document.querySelector('#lfAiT').value, document.querySelector('#lfPaT') ? document.querySelector('#lfPaT').disabled : 'gone']);
     ok('and in Workout for the day the other way in is left as you have it, with your words still in the box', q.n() === 2 && d1.join() === 'false,true,false' && d2.join('|') === 'false|true|chest and arms today|false', [q.n(), d1, d2]); await q.c.close();
   }
+
+  /* ── FRIENDS COUNTS DAYS, as Home does: two workouts on one day are one day toward a goal, yours and theirs ── */
+  {
+    const W = (i, d, h) => ({ id: 'w' + i, d, s: new Date(d + 'T' + h + ':00:00').getTime(), e: new Date(d + 'T' + h + ':50:00').getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }), H = { 'access-control-allow-origin': '*' };
+    const z = [0, 0, 0, 0], sam = { lv: 0, wo30: 4, goal: 4, wk: 3, streak: 1, d: '0'.repeat(30), w7: [1, 2, 1, 0, 0, 0, 0], mu: [], bg: [], ac: 215, tr: { m: '2026-10-26', w8: [z, z, z, z, z, z, z, [4, 8, 60, 900]], c30: z, p30: z, cw: z, pw: z, hv: 60 } };
+    const { c, page } = await open({ goal: 3, wo: [W(1, '2026-10-28', '07'), W(2, '2026-10-28', '17'), W(3, '2026-10-29', '07')], fx: { sy: {}, wk: { '2026-10-19': [1000, 1000, 1, 1, '2026-10-24', 1] } } });
+    await page.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ contentType: 'application/json', headers: H, body: /KLMN2345$/.test(r.request().url()) ? JSON.stringify({ n: 'Sam', at: Date.now(), rx: [], fo: [], s: sam }) : '{}' }));
+    await page.evaluate(() => localStorage.setItem('lift.fr.v1', JSON.stringify({ on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'Me', rx: [], no: [], list: [{ c: 'KLMN2345', n: 'Sam', s: null, at: 0, gone: false, rx: [] }] })));
+    await page.reload(); await page.waitForTimeout(600); const home = await page.getAttribute('#lfPgr', 'aria-label');
+    await page.click('.lf-bar [data-v="fr"]'); await page.waitForSelector('#frBoard .fr-row'); await page.waitForTimeout(1300);
+    const board = await page.$$eval('#frBoard .fr-row', (x) => x.map((e) => e.querySelector('.fr-t b').textContent + ' ' + (e.querySelector('.fr-wk') || {}).textContent + (/Goal closed/.test(e.textContent) ? ' closed' : '')).sort().join());
+    const fx = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).fx.wk);
+    ok('the board says 2 of 3 where Home does, and 3 of 4 for a friend with four workouts on three days', /2 of 3/.test(home) && board === 'Me 2/3,Sam 3/4', [home, board]);
+    ok('and a week already won stays won', JSON.stringify(fx['2026-10-19']) === '[1000,1000,1,1,"2026-10-24",1]' && fx['2026-10-26'][0] === 667, fx);
+    await c.close();
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
