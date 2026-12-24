@@ -36,8 +36,10 @@ const freeze = (at) => `(() => {
      drawn, so the checks inside them can press; a fold is held for the
      visit only, so this does it each time one appears. The one check
      about folding uses newCtx and starts them shut. */
-  const newCtx = browser.newContext.bind(browser);
-  browser.newContext = async (o) => { const c = await newCtx(o); await c.addInitScript('window.__lfNoCyAsk = 1;'); /* the workout guide opens over a first workout: a seed that says nothing about it has seen it */ await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoFold = 1; window.__lfPrMin = 1; (() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'lift.v1' && typeof v === 'string' && v.charAt(0) === '{') { try { const o = JSON.parse(v); let ch = false; if (!('tour' in o)) { o.tour = true; ch = true; } if (!('fit' in o)) { o.fit = false; ch = true; } /* these checks describe the program as written: the fit that reshapes it to the targets has its own file */ if (ch) v = JSON.stringify(o); } catch (e) {} } return set.call(this, k, v); }; })();`); await c.addInitScript('window.__lfInline = 1;'); await c.addInitScript(`new MutationObserver(() => { if (window.__keepCol) return; const d = document.getElementById('lfColDone'); if (d) d.click(); }).observe(document, { childList: true, subtree: true });`); await c.addInitScript(`(() => { const ids = ['lfSet', 'lfBadges', 'lfTheme']; new MutationObserver(() => { ids.forEach((id) => { const b = document.querySelector('#' + id + ' h3 > button[aria-expanded="false"]'); if (b && !b.dataset.auto) { b.dataset.auto = 1; b.click(); } }); }).observe(document, { childList: true, subtree: true }); })();`); return c; };
+  /* nothing here ever reaches the real worker: a check that wants one answers it itself, and a later route wins over this */
+  const rawCtx = browser.newContext.bind(browser), newCtx = async (o) => { const c = await rawCtx(o); await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' })); return c; };
+  /* THE APP STARTS ON LIGHT NOW, and what is measured here was measured on the dark face: a context starts on dark unless it says freshMode, seeded only when ABSENT so a choice made in the check is kept (liftfit does the same) */
+  browser.newContext = async (o) => { o = Object.assign({}, o); const fresh = o.freshMode; delete o.freshMode; const c = await newCtx(o); if (!fresh) await c.addInitScript(`try { if (!localStorage.getItem('lift.mode.v1')) localStorage.setItem('lift.mode.v1', 'dark'); } catch (e) {}`); await c.addInitScript('window.__lfNoCyAsk = 1;'); /* the workout guide opens over a first workout: a seed that says nothing about it has seen it */ await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoFold = 1; window.__lfPrMin = 1; (() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'lift.v1' && typeof v === 'string' && v.charAt(0) === '{') { try { const o = JSON.parse(v); let ch = false; if (!('tour' in o)) { o.tour = true; ch = true; } if (!('fit' in o)) { o.fit = false; ch = true; } /* these checks describe the program as written: the fit that reshapes it to the targets has its own file */ if (ch) v = JSON.stringify(o); } catch (e) {} } return set.call(this, k, v); }; })();`); await c.addInitScript('window.__lfInline = 1;'); await c.addInitScript(`new MutationObserver(() => { if (window.__keepCol) return; const d = document.getElementById('lfColDone'); if (d) d.click(); }).observe(document, { childList: true, subtree: true });`); await c.addInitScript(`(() => { const ids = ['lfSet', 'lfBadges', 'lfTheme']; new MutationObserver(() => { ids.forEach((id) => { const b = document.querySelector('#' + id + ' h3 > button[aria-expanded="false"]'); if (b && !b.dataset.auto) { b.dataset.auto = 1; b.click(); } }); }).observe(document, { childList: true, subtree: true }); })();`); return c; };
   const errors = [], offOrigin = [];
   async function ctx(seed, at, keepBadges) {
     const c = await browser.newContext(PHONE);
@@ -51,6 +53,8 @@ const freeze = (at) => `(() => {
     await c.addInitScript(freeze(at || '2026-10-30T18:00:00'));
     /* frames are put away in the app for now; the suite keeps them on so everything about them is still walked */
     await c.addInitScript(`try { localStorage.setItem('lift.frames.v1', '1'); } catch (e) {}`);
+    /* titles and flairs likewise */
+    await c.addInitScript('window.__lfTf = 1;');
     /* the shelf folds, shut by default; the suite opens every section unless a check says otherwise */
     await c.addInitScript(`try { if (!localStorage.getItem('lift.bcol.v1')) localStorage.setItem('lift.bcol.v1', JSON.stringify({ own: 1, ses: 1, con: 1, vol: 1, set: 1, str: 1, exr: 1, bod: 1, car: 1, tec: 1, fri: 1, pln: 1, dys: 1, more: 1 })); } catch (e) {}`);
     /* a badge earned along the way comes up over the screen; checks that
@@ -73,6 +77,8 @@ const freeze = (at) => `(() => {
   /* Customise is a fold, shut until pressed: open it before a row inside it is */
   const cuOpen = async () => {};
   const top = (page) => page.locator('.lf-sheet').last();
+  /* a badge or a milestone earned along the way is a full-screen moment of its own: a check that is not about it presses it away, the way you would */
+  const ulOk = async (page) => { for (let k = 0; k < 6; k++) { await page.waitForTimeout(500); if (await page.locator('.lf-ul-ok').count()) { await page.locator('.lf-ul-ok').first().click().catch(() => {}); continue; } if (!(await page.locator('.lf-ul, .lf-gol').count())) break; if (await page.locator('.lf-gol').count()) { await page.locator('.lf-gol').first().click().catch(() => {}); await page.waitForTimeout(700); } } };
 
   /* ── a first open ── */
   const { c, page } = await ctx();
@@ -155,7 +161,9 @@ const freeze = (at) => `(() => {
   async function makeEx(name, muscle) {
     await page.click('#lfNewEx'); await settle(page);
     await page.fill('#lfExN', name);
-    await top(page).locator('.lf-pill', { hasText: muscle }).click();
+    /* the name picks its muscles by itself now, the main one first, and a pill pressed again takes its muscle off: so the muscle meant is read, and pressed only when the name did not find it */
+    const mu = top(page).locator('#lfExM [data-m="' + muscle + '"]');
+    ok(name + ' is read as ' + muscle + ' from its name', await mu.getAttribute('aria-pressed') === 'true' && (await top(page).locator('#lfExM .is-main').textContent()) === muscle);
     await top(page).locator('button', { hasText: 'Save' }).click(); await settle(page);
   }
   await makeEx('Bench press', 'Chest');
@@ -212,14 +220,15 @@ const freeze = (at) => `(() => {
   ok('the session rises from the foot of the screen', mid > end + 150 && end < 60, { mid, end });
   ok('carrying the routine\'s two exercises', (await page.$$eval('.lf-session .lf-ex-n', (x) => x.map((e) => e.textContent))).join() === 'Bench press,Overhead press');
   ok('with three sets each when they are new', (await page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => e.querySelectorAll('.lf-set:not(.is-hd)').length))).join() === '3,3');
-  ok('its finish button is the cream one', await page.$eval('#lfFinHd', (b) => getComputedStyle(b).backgroundColor) === 'rgb(225, 212, 194)');
+  /* this phone has a record and no colour picked: it was cream, which the seven app colours carry over as Gold */
+  ok('its finish button is in the app colour', await page.$eval('#lfFinHd', (b) => getComputedStyle(b).backgroundColor) === 'rgb(211, 165, 102)', await page.$eval('#lfFinHd', (b) => getComputedStyle(b).backgroundColor));
 
   const set = (ex, i) => page.locator('.lf-session .lf-ex').nth(ex).locator('.lf-set:not(.is-hd)').nth(i);
   await set(0, 0).locator('.lf-chk').click();
   ok('a set with nothing in it cannot be logged', !(await set(0, 0).getAttribute('class')).includes('is-done') && /weight and reps/.test(await page.textContent('.lf-toast')));
   await set(0, 0).locator('input').nth(0).fill('60'); await set(0, 0).locator('input').nth(1).fill('8');
   await set(0, 0).locator('.lf-chk').click();
-  ok('logging a set turns its check cream', await set(0, 0).locator('.lf-chk span').evaluate((e) => getComputedStyle(e).backgroundColor) === 'rgb(225, 212, 194)');
+  ok('logging a set turns its check the app colour', await set(0, 0).locator('.lf-chk span').evaluate((e) => getComputedStyle(e).backgroundColor) === 'rgb(211, 165, 102)', await set(0, 0).locator('.lf-chk span').evaluate((e) => getComputedStyle(e).backgroundColor));
   ok('and starts the rest clock: the time, and how long is left beside it', /^0:0\d$/.test((await page.textContent('#lfRest .lf-rs-c')).trim()) && /Resting/.test(await page.textContent('#lfRest')) && /to go · target 2–3 min/.test(await page.textContent('#lfRest')));
   ok('the rest clock is always on screen, even scrolled to the end of the workout', await page.evaluate(() => {
     const bd = document.querySelector('.lf-session .lf-sh-bd'); bd.scrollTop = bd.scrollHeight;
@@ -248,14 +257,17 @@ const freeze = (at) => `(() => {
   ok('its red dot is a dot', Math.abs(dot[0] - dot[1]) < 1 && dot[0] < 12, dot);
   ok('the start button says resume', (await page.textContent('#lfGo')).includes('Resume'));
   await page.click('#lfLive'); await settle(page);
-  /* CARDIO IS ONE ROW: its name and the minutes typed. The machine is the one used last. */
+  /* CARDIO IS A LINE LIKE ADD EXERCISE until it is pressed: then the machine and the minutes come out under it. */
   const cd = page.locator('#lfCardio'), cdAct = () => page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).cd);
-  ok('the session ends on a cardio row: its name and a minutes field, and no picker', (await cd.locator('b').textContent()) === 'Cardio' && await cd.locator('input.lf-cdc-f').count() === 1 && await cd.locator('.lf-pill').count() === 0);
-  await cd.locator('input.lf-cdc-f').fill('15');
-  ok('typing minutes sets it', (await cdAct()).m === 15);
-  await cd.locator('input.lf-cdc-f').fill('');
+  const cp = page.locator('#lfCardioPanel'), cf = cp.locator('input.lf-cd-f');
+  ok('the session ends on a cardio line: Add cardio, with its machines and minutes put away until it is pressed', (await cd.textContent()).trim() === 'Add cardio' && await cd.getAttribute('aria-expanded') === 'false' && await cp.evaluate((e) => e.getBoundingClientRect().height < 1));
+  await cd.click(); await settle(page);
+  ok('pressed, the machines and the minutes come out under it', await cd.getAttribute('aria-expanded') === 'true' && await cp.locator('.lf-cd-k .lf-pill').count() > 1 && await cf.isVisible());
+  await cf.fill('15'); await cf.blur();
+  ok('typing minutes sets it, and the line says so', (await cdAct()).m === 15 && /^Cardio15 min /.test(await cd.textContent()), [await cdAct(), await cd.textContent()]);
+  await cp.locator('.lf-pill[data-m="15"]').click();
   ok('clearing the minutes clears it', (await cdAct()) === null);
-  await cd.locator('input.lf-cdc-f').fill('12');
+  await cp.locator('.lf-pill[data-k="stairs"]').click(); await cf.fill('12'); await cf.blur();
   await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800);
   ok('finishing sets off the celebration: one full-screen canvas that never takes a press, with rings', await page.evaluate(() => window.lfCels) === 1 && await page.evaluate(() => { const w = document.querySelector('.lf-cel-w'); return !!w && getComputedStyle(w).pointerEvents === 'none' && !!w.querySelector('canvas') && w.querySelectorAll('.lf-cel-ring').length >= 2 && w.getBoundingClientRect().width === innerWidth; }));
   s = await store(page);
@@ -313,9 +325,8 @@ const freeze = (at) => `(() => {
   ok('a trained day offers no second workout', await page.locator('#lfGo').count() === 0);
   await page.click('.lf-bar [data-v="lib"]'); await settle(page);
   await page.click('#lfSplit .lf-li >> nth=0'); await settle(page);
-  const stBtn = top(page).locator('button', { hasText: /^Start/ });
-  if (await stBtn.count()) { await stBtn.first().click(); await settle(page); }
-  ok('nor can one be started from the library', await page.locator('.lf-session').count() === 0 && !(await page.evaluate(() => localStorage.getItem('lift.active.v1'))));
+  /* a second session is allowed since, but only asked for by name: the library's button says that is what it is */
+  ok('and the library offers one only as a second session', (await top(page).locator('button', { hasText: /^Start/ }).allTextContents()).join() === 'Start as second session' && await page.locator('.lf-session').count() === 0);
   await page.keyboard.press('Escape'); await settle(page); await page.keyboard.press('Escape'); await settle(page);
   await page.click('.lf-bar [data-v="home"]'); await settle(page);
 
@@ -366,7 +377,7 @@ const freeze = (at) => `(() => {
   ok('ticking it logs it, with no record judged and no rest timer', await page.locator('.lf-session .lf-ex').first().locator('.lf-set.is-wu.is-done').count() === 1 && (await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x[0].wu[0])).ok === 1 && await page.evaluate(() => window.lfBursts) === 1);
   await page.waitForTimeout(1800);
   await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800);
-  await page.keyboard.press('Escape'); await settle(page);
+  await page.keyboard.press('Escape'); await settle(page); await ulOk(page);
   await page.click('.lf-bar [data-v="home"]'); await settle(page);
   await page.click('#lfPick'); await settle(page);
   ok('today\'s sets show the warm-up, marked W, before them', /40 × 10/.test(await top(page).locator('#lfFinSets .lf-wu-l').first().textContent()));
@@ -396,7 +407,10 @@ const freeze = (at) => `(() => {
       && bars.every((b) => getComputedStyle(b).boxShadow !== 'none') && getComputedStyle(on[on.length > 1 && on[0] === now ? 1 : 0]).backgroundColor === getComputedStyle(off).backgroundColor
       && !off.querySelector('.lf-cb') && getComputedStyle(now).boxShadow !== 'none';
   }));
-  ok('a day still ahead cannot be pressed', await page.$eval('.lf-cell[data-d="2026-10-31"]', (e) => e.disabled));
+  /* a day left in THIS week can be pressed, because the week can be frozen from it; a day in a week that has not begun cannot */
+  { const ah = await ctx({ unit: 'kg', goal: 3, wo: [] }, '2026-10-14T18:00:00'); await ah.page.click('.lf-bar [data-v="cal"]'); await settle(ah.page);
+    ok('a day in a week still ahead cannot be pressed, and one left in this week can', await ah.page.$$eval('.lf-cell.is-ahead', (x) => x.filter((e) => !e.disabled).map((e) => e.dataset.d).join() + '|' + x.filter((e) => e.disabled).length) === '2026-10-15,2026-10-16,2026-10-17,2026-10-18|13');
+    await ah.c.close(); }
   ok('later is refused on the month you are in', await page.$eval('.lf-calnav .lf-round:last-child', (e) => e.disabled));
   await page.click('.lf-calnav .lf-round:first-child');
   ok('earlier steps back a month', (await page.textContent('.lf-calnav b')) === 'September 2026');
@@ -607,7 +621,7 @@ const freeze = (at) => `(() => {
     const stL = () => page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => (e.classList.contains('is-fold') ? 'F' : 'O') + (e.classList.contains('is-lock') ? 'L' : '')).join(' '));
     await page.locator('.lf-session .lf-ex:not(.is-fold):not(.is-lock) .lf-pin').first().click(); await settle(page);
     const pinned = await stL();
-    ok('pinning locks every other card, and the pin is lit', /L/.test(pinned) && !/^\S*L/.test(pinned.split(' ').filter((s) => !/L/.test(s) || true)[0]) && await page.locator('.lf-session .lf-pin[aria-pressed="true"]').count() === 1, pinned);
+    ok('pinning locks every other card, and the pin is lit', pinned.split(' ').filter((s) => !/L/.test(s)).join() === 'O' && pinned.split(' ').length > 2 && await page.locator('.lf-session .lf-pin[aria-pressed="true"]').count() === 1, pinned);
     await page.locator('.lf-session .lf-ex.is-lock').first().click({ force: true }); await page.waitForTimeout(300);
     ok('pressing a locked card says what to do and opens nothing', (await stL()) === pinned && /unpin to switch/.test(await page.locator('.lf-toast').last().textContent()));
     await page.locator('.lf-session .lf-pin[aria-pressed="true"]').click(); await settle(page);
@@ -644,7 +658,7 @@ const freeze = (at) => `(() => {
     await top(page).locator('.lf-li', { hasText: 'Rest day' }).click(); await settle(page);
     ok('the picker takes a rest day too', (await page.textContent('#lfPick')).trim() === 'Rest day');
     await page.click('.lf-bar [data-v="cal"]'); await settle(page);
-    ok('the month marks it', await page.$eval('.lf-cell[data-d="2026-11-02"]', (e) => e.classList.contains('is-rest') && !!e.querySelector('.is-r')));
+    ok('the month marks it', await page.$eval('.lf-cell[data-d="2026-11-02"]', (e) => e.classList.contains('is-rest') && !!e.querySelector('.lf-cb.is-rest b') && e.querySelector('.lf-cb.is-rest b').getBoundingClientRect().width > 0));
     await page.click('.lf-cell[data-d="2026-11-02"]'); await settle(page);
     ok('and its day says it was taken on purpose', /Taken on purpose/.test(await top(page).textContent()));
     await page.keyboard.press('Escape'); await settle(page);
@@ -704,7 +718,7 @@ const freeze = (at) => `(() => {
   {
     const { c, page } = await ctx({ unit: 'kg', ck: 'bike', wo: [{ id: 'w9', d: '2026-10-20', s: 1, e: 2, n: 'Legs', x: [{ id: 'hack', n: 'Hack squat', sets: [{ w: 100, r: 8 }] }], cd: { k: 'bike', m: 15 } }] });
     const r = await store(page);
-    ok('cardio logged on a kind no longer offered still reads', JSON.stringify(r.wo[0].cd) === '{"k":"bike","m":15}' && r.ck === 'walk', [r.wo[0].cd, r.ck]);
+    ok('cardio on the bike reads back, and the bike, offered again, stays the kind used last', JSON.stringify(r.wo[0].cd) === '{"k":"bike","m":15}' && r.ck === 'bike', [r.wo[0].cd, r.ck]);
     await c.close();
   }
   {
@@ -716,7 +730,7 @@ const freeze = (at) => `(() => {
   }
   {
     const v2 = [['Quads', 15, 15, 1], ['Calves', 15, 15, 1], ['Abs', 12, 12, 1], ['Lower back', 9, 9, 1], ['Hamstrings', 13, 13, 0], ['Glutes', 9, 9, 0], ['Chest', 15, 15, 0], ['Back', 15, 15, 0], ['Shoulders', 20, 20, 0], ['Biceps', 9, 9, 0], ['Triceps', 12, 12, 0]].map(([m, lo, hi, p]) => ({ m, lo, hi, p }));
-    const { c, page } = await ctx({ unit: 'kg', focus: v2, wo: [{ id: 'o1', d: '2026-10-20', s: 1, e: 2, n: 'Quad dominance', rt: 'p-mon', x: [] }] });
+    const { c, page } = await ctx({ unit: 'kg', focus: v2, wo: [{ id: 'o1', d: '2026-10-20', s: 1, e: 2, n: 'Quad dominance', rt: 'p-mon', x: [{ id: 'hack', n: 'Hack squat', sets: [{ w: 60, r: 8 }] }] }] });
     const r = await store(page);
     {
       const { c: c3, page: p3 } = await ctx({ unit: 'kg', focus: 'Quads:17:17:1,Calves:12:12:1,Hamstrings:12:12:1,Glutes:5:5:1,Shoulders:16:16:0,Back:15:15:0,Chest:9:9:0,Triceps:8:8:0,Biceps:8:8:0,Abs:6:6:0,Lower back:2:2:0'.split(',').map((x) => { const q = x.split(':'); return { m: q[0], lo: +q[1], hi: +q[2], p: +q[3] }; }) });
@@ -831,7 +845,8 @@ const freeze = (at) => `(() => {
   /* ── VOLUME OPENS ON ITS OWN SHEET ── */
   {
     const wo = (id, d, w, r) => ({ id, d, s: 1, e: 2, n: 'Legs', x: [{ id: 'hack', n: 'Hack squat', sets: [{ w, r }, { w, r }] }] });
-    const { c, page } = await ctx({ unit: 'kg', wo: [wo('v1', '2026-09-20', 100, 10), wo('v2', '2026-10-20', 120, 10), wo('v3', '2026-10-28', 140, 8)] });
+    /* a change is only drawn against a month with four workouts in it, once the first workout is ninety days old */
+    const { c, page } = await ctx({ unit: 'kg', wo: [wo('v0', '2026-07-01', 20, 5), wo('va', '2026-09-08', 25, 10), wo('vb', '2026-09-10', 25, 10), wo('vc', '2026-09-15', 25, 10), wo('v1', '2026-09-20', 25, 10), wo('v2', '2026-10-20', 120, 10), wo('v3', '2026-10-28', 140, 8)] });
     await page.click('.lf-stat[data-k="vol"]'); await settle(page);
     const t = await top(page).textContent();
     ok('the volume tile opens its own sheet: the figure, how it moved, per session and the heaviest set',
@@ -848,7 +863,7 @@ const freeze = (at) => `(() => {
     const wos = []; for (let i = 1; i <= 20; i++) { if (i % 7 === 0) continue; const d = new Date(2026, 9, 30 - i); wos.push({ id: 'mv' + i, d: d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()), s: 1, e: 2, n: 'Legs', x: [{ id: 'hack', n: 'Hack squat', sets: [{ w: 80, r: 8 }] }] }); }
     const base = { unit: 'kg', goal: 3, wo: wos, wkSum: '9999-12-31', wkDone: '9999-12-31', mseen: RK_SEEN, bseen: { v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, v10: 1 } };
     const frId = { on: true, code: 'K7PQ2M4X', key: 'a'.repeat(32), name: 'Alex Morgan', list: [], rx: [], no: [] };
-    const mkCtx = async (init) => { const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.route(/workers\.dev/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: '{}' })); await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); }).observe(document, { childList: true, subtree: true });`); await c.addInitScript(init); return c; };
+    const mkCtx = async (init) => { const c = await browser.newContext(Object.assign({ freshMode: true }, PHONE)); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.route(/workers\.dev/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: '{}' })); await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); }).observe(document, { childList: true, subtree: true });`); await c.addInitScript(init); return c; };
     const wc = await mkCtx(`if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(base))}); localStorage.setItem('lift.fr.v1', ${JSON.stringify(JSON.stringify(frId))}); localStorage.setItem('lift.accent.v1', '200'); } window.__clip = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t) => { window.__clip = t; return Promise.resolve(); }, readText: () => Promise.resolve(window.__clip) }, configurable: true });`);
     const wp = await wc.newPage(); await wp.goto(URL); await wp.waitForTimeout(700);
     ok('the web version offers no banner until the App Store page is live, and the move button is under Backup', await wp.locator('#lfMoveCard, #lfMoveCardW').count() === 0 && (await (async () => { await wp.click('.lf-bar [data-v="you"]'); await wp.waitForTimeout(500); return wp.locator('.lf-mvb').count(); })()) === 1);
@@ -908,7 +923,7 @@ const freeze = (at) => `(() => {
     ok('Drop It: a set with a drop on it is a drop set, five of them', sh2.some((x) => /^Drop It:\d+ Sep$/.test(x)), sh2.filter((x) => /Drop It/.test(x)));
     ok('the next ones show how far along they are', sh2.some((x) => x === 'Primed:25 / 100') && sh2.some((x) => x === 'Double Up:5 / 25'), sh2.filter((x) => /Primed|Double/.test(x)));
     await ctx2.c.close();
-    ok('the long ones show how far along they are, and are not earned', ['Drakefire', 'Leviathan', 'Ouroboros', 'Koi Pond', 'Eclipse', 'Moonrise', 'Zodiac'].every((n) => shelf.some((x) => x.indexOf(n + ':') === 0 && /\d/.test(x) && !/[A-Z][a-z]{2}$/.test(x) || x.indexOf(n + ':') === 0 && /\//.test(x))), shelf.filter((x) => /Drakefire|Leviathan|Ouroboros|Koi|Eclipse|Moonrise|Zodiac/.test(x)));
+    ok('the long ones show how far along they are, and are not earned', /* Eclipse and Moonrise are retired */ ['Drakefire', 'Leviathan', 'Ouroboros', 'Koi Pond', 'Zodiac'].every((n) => shelf.some((x) => x.indexOf(n + ':') === 0 && /\d/.test(x) && !/[A-Z][a-z]{2}$/.test(x) || x.indexOf(n + ':') === 0 && /\//.test(x))), shelf.filter((x) => /Drakefire|Leviathan|Ouroboros|Koi|Eclipse|Moonrise|Zodiac/.test(x)));
     await c.close();
   }
   /* ── THE LADDERS: every counting medal is five rungs, and the missing ones were made ── */
@@ -936,7 +951,7 @@ const freeze = (at) => `(() => {
   /* ── SETS AND WORKOUTS OPEN THE SAME WAY, and a sheet is frosted glass ── */
   {
     const wo = (id, d, n) => ({ id, d, s: 1, e: 2, n: 'Legs', x: [{ id: 'hack', n: 'Hack squat', sets: Array(n).fill({ w: 100, r: 8 }) }] });
-    const { c, page } = await ctx({ unit: 'kg', wo: [wo('s1', '2026-09-20', 4), wo('s2', '2026-10-20', 3), wo('s3', '2026-10-28', 5)] });
+    const { c, page } = await ctx({ unit: 'kg', wo: [wo('s0', '2026-07-01', 1), wo('sa', '2026-09-08', 1), wo('sb', '2026-09-10', 1), wo('sc', '2026-09-15', 1), wo('s1', '2026-09-20', 1), wo('s2', '2026-10-20', 3), wo('s3', '2026-10-28', 5)] });
     await page.click('.lf-stat[data-k="sets"]'); await settle(page);
     const t = await top(page).textContent();
     ok('the sets tile opens its own sheet, drawn like volume', (await top(page).locator('.lf-hero').textContent()) === '8' && /sets completed/.test(t) && /\+100%/.test(t) && await top(page).locator('#lfSetsTrend .lf-vs-dot').count() === 8, t.slice(0, 160));
@@ -956,14 +971,14 @@ const freeze = (at) => `(() => {
 
   /* ── THE LIGHT FACE, and today marked done ── */
   {
-    const c = await browser.newContext(Object.assign({}, PHONE, { colorScheme: 'light' }));
+    const c = await browser.newContext(Object.assign({ freshMode: true }, PHONE));
     await c.addInitScript(freeze('2026-10-30T18:00:00'));
     await c.addInitScript(`(() => { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', wo: [{ id: 't1', d: '2026-10-30', s: 1, e: 2, n: 'Quad volume', x: [{ id: 'hack', n: 'Hack squat', sets: [{ w: 100, r: 8 }, { w: 100, r: 8 }] }] }] })); })();`);
     const page = await c.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(300);
-    const look = await page.evaluate(() => ({ m: document.documentElement.dataset.mode, bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(document.querySelector('#lfGrid')).backgroundColor, ink: getComputedStyle(document.body).color }));
-    ok('a light phone gets the light face', look.m === 'light' && look.bg === 'rgb(242, 242, 247)' && look.card === 'rgb(255, 255, 255)' && look.ink === 'rgb(80, 80, 85)', look);
+    const look = await page.evaluate(() => ({ m: document.documentElement.dataset.mode, bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(document.querySelector('#lfHome .lf-card')).backgroundColor, ink: getComputedStyle(document.body).color }));
+    ok('a phone that has chosen nothing gets the light face, whatever the phone itself is on', look.m === 'light' && look.bg === 'rgb(249, 249, 251)' && look.card === 'rgb(255, 255, 255)' && look.ink === 'rgb(80, 80, 85)', look);
     ok('a day with a workout in says Completed', await page.locator('#lfDone').count() === 1 && /Completed/.test(await page.textContent('#lfDone')));
     ok('and counts what was done, with nothing to start over it', /2 sets/.test(await page.textContent('.lf-today .lf-chips')) && /1\.6k kg/.test(await page.textContent('.lf-today .lf-chips')) && await page.locator('#lfGo').count() === 0);
     await page.click('#lfPick'); await settle(page);
@@ -971,7 +986,7 @@ const freeze = (at) => `(() => {
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     await page.click('#lfMode [data-m="dark"]'); await settle(page);
-    ok('You can choose dark on a light phone, and it is kept', await page.evaluate(() => document.documentElement.dataset.mode) === 'dark' && await page.evaluate(() => localStorage.getItem('lift.mode.v1')) === 'dark');
+    ok('You can choose dark, and it is kept', await page.evaluate(() => document.documentElement.dataset.mode) === 'dark' && await page.evaluate(() => localStorage.getItem('lift.mode.v1')) === 'dark');
     await page.reload(); await page.waitForTimeout(300);
     ok('from the first paint', await page.evaluate(() => document.documentElement.dataset.mode) === 'dark');
     await c.close();
@@ -987,7 +1002,7 @@ const freeze = (at) => `(() => {
     const w = (id, d, n, kg) => ({ id, d, s: 1, e: 2, n, x: [{ id: 'hack', n: 'Hack squat', sets: [{ w: kg, r: 8 }, { w: kg, r: 8 }] }] });
     const { c, page } = await ctx({ unit: 'kg', goal: 2, wo: [{ id: 'old', d: '2026-10-05', s: 1, e: 2, n: 'Upper', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 40, r: 8 }] }] }, w('a', '2026-10-20', 'Back', 60), w('b', '2026-10-23', 'Quad volume', 100), w('c', '2026-10-27', 'Back', 60), w('d', '2026-10-30', 'Quad volume', 110)] });
     const where = await page.$$eval('.lf-tag', (t) => t.map((x) => (x.closest('.lf-stat') ? x.closest('.lf-stat').dataset.k : x.closest('#lfPgCard') ? 'week' : '?') + ':' + x.textContent));
-    ok('each tag sits on its own tile: the PR on workouts, the volume on kg, goal and streak on the weekly card', where.join('|') === 'wo:New PR|vol:+10% today|week:Week goal hit|week:2-week streak', where);
+    ok('each tag sits on its own tile: the PR on workouts, the volume on kg, goal and streak on the weekly card', where.slice().sort().join('|') === 'vol:+10% today|week:2-week streak|week:Week goal hit|wo:New PR', where);
     ok('and none on the Today card', await page.locator('.lf-today .lf-tag').count() === 0);
     await c.close();
   }
@@ -1031,8 +1046,8 @@ const freeze = (at) => `(() => {
     ok('and counts what it had already won as seen', seen && seen.first === 1 && seen.wo10 === 1 && seen.pr === 1 && !seen.st4, seen);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const shelf = await page.$$eval('#lfBadges .lf-bdi', (x) => x.map((e) => e.querySelector('b').textContent + ':' + e.querySelector('span').textContent));
-    ok('the shelf shows every badge, with the day it was won or how far along', shelf.length === 322 && shelf.includes('First workout:5 Oct') && shelf.includes('Week goal hit:9 Oct') && shelf.includes('10 workouts:26 Oct') && shelf.includes('First PR:26 Oct') && shelf.includes('4-week streak:3 / 4') && shelf.includes('50 workouts:10 / 50'), shelf);
-    ok('and counts them', /4 of 322/.test(await page.textContent('#lfBadgesRow')));
+    ok('the shelf shows every badge, with the day it was won or how far along', shelf.length === 225 && shelf.includes('First workout:5 Oct') && shelf.includes('Week goal hit:9 Oct') && shelf.includes('10 workouts:26 Oct') && shelf.includes('First PR:26 Oct') && shelf.includes('4-week streak:3 / 4') && shelf.includes('50 workouts:10 / 50'), shelf);
+    ok('and counts them', /4 of 225/.test(await page.textContent('#lfBadges')));
     ok('a badge not yet won carries its progress ring', await page.locator('#lfBadges .lf-coin[data-b="wo50"] .lf-bdr').count() === 1 && await page.locator('#lfBadges .lf-coin[data-b="first"] .lf-bdr').count() === 0);
     await page.click('#lfBadges .lf-coin[data-b="wo10"]'); await page.waitForTimeout(60);
     ok('it opens at once, its picture holding the stage while the live award is built', await page.locator('.lf-cv .lf-cv-ph, .lf-cv canvas.is-on').count() >= 1);
@@ -1070,15 +1085,15 @@ const freeze = (at) => `(() => {
   }
   /* You is a plain list: nothing on it folds, and each row opens a screen of its own */
   {
-    const c = await newCtx(PHONE); await c.addInitScript('window.__lfNoIntro = 1;');
+    const c = await newCtx(PHONE); await c.addInitScript(freeze('2026-10-30T18:00:00')); /* Stickers join the list in December, so the day is held */ await c.addInitScript('window.__lfNoIntro = 1; window.__lfNoCyAsk = 1;');
     await c.addInitScript(`(() => { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', '{"unit":"kg","wo":[],"tour":true}'); })();`);
     const page = await c.newPage(); await page.goto(URL); await page.waitForTimeout(300);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     ok('nothing on You folds open and shut', await page.locator('#lfYou .lf-fold, #lfYou button[aria-expanded]').count() === 0);
-    ok('it is goals and one list of five rows, with no body weight on it', await page.locator('#lfBw').count() === 0 && await page.locator('#lfTargets').count() === 1 && (await page.locator('#lfMenu .lf-rowl b').allTextContents()).join() === 'Muscle targets,Appearance,Badges,Monthly medals,Settings');
-    ok('a shelf builds nothing until its row is pressed', await page.locator('.lf-coin').count() === 0 && /of 322/.test(await page.textContent('#lfBadges')));
+    ok('it is goals and one list of six, each an icon and a short word, with no body weight on it', await page.locator('#lfBw').count() === 0 && await page.locator('#lfTargets').count() === 1 && (await page.locator('#lfMenu .lf-rowl b').allTextContents()).join() === 'Targets,Appearance,Badges,Medals,Solva Food,Settings', await page.locator('#lfMenu .lf-rowl b').allTextContents());
+    ok('a shelf builds nothing until its row is pressed', await page.locator('.lf-coin').count() === 0 && /of 225/.test(await page.getAttribute('#lfBadges', 'aria-label')), await page.getAttribute('#lfBadges', 'aria-label'));
     await page.click('#lfBadges'); await settle(page);
-    ok('pressing a row opens its screen', await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count() === 322);
+    ok('pressing a row opens its screen, the hidden ones a question mark each', await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count() === 209 && await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count() === 16, [await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count(), await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count()]);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfSet'); await settle(page);
     await page.click('#lfUnit'); await settle(page);
@@ -1087,7 +1102,7 @@ const freeze = (at) => `(() => {
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="home"]'); await settle(page);
     await page.click('#lfTgEdit'); await settle(page);
-    ok('Edit targets on Home opens Zones, a track for every muscle in focus', await page.locator('.lf-sheet #lfZn .lf-zr').count() > 0 && await page.locator('.lf-sheet #lfZnSeg button').count() === 3);
+    ok('Edit targets on Home opens the targets, a track for every muscle in focus', await page.locator('.lf-sheet #lfZn .lf-zr').count() > 0 && await page.locator('.lf-sheet #lfLsSeg button').count() === 3);
     await c.close();
   }
   /* the trophy case and the monthly medals */
@@ -1129,8 +1144,8 @@ const freeze = (at) => `(() => {
     ok('ten Stairmaster sessions earn Step Up, and its hours count toward Summit', shelf.includes('Step Up:28 Oct') && shelf.includes('Summit:5 / 10 h'), shelf);
     ok('ten on the incline treadmill earn Uphill', shelf.includes('Uphill:30 Oct') && shelf.includes('Mountain Goat:5 / 10 h'), shelf);
     ok('nothing on the shelf is about your body weight', !shelf.some((t) => /Dialled In|Weigh-In|Double Bodyweight/.test(t)), shelf);
-    ok('abs in ten workouts earn Core Ready, counting toward the Six-Pack Club', shelf.includes('Core Ready:10 Oct') && shelf.includes('Six-Pack Club:20 / 50'), shelf);
-    ok('each has its own colour', await page.getAttribute('#lfBadges .lf-coin[data-b="stair10"]', 'data-m') === 'cardio' && await page.getAttribute('#lfBadges .lf-coin[data-b="abs10"]', 'data-m') === 'core');
+    ok('Core Ready and the Six-Pack Club are retired: abs count toward the hundred', !shelf.some((t) => /Core Ready|Six-Pack/.test(t)) && shelf.some((t) => /:20 \/ 100$/.test(t)), shelf);
+    ok('each has its own colour', await page.getAttribute('#lfBadges .lf-coin[data-b="stair10"]', 'data-m') === 'cardio' && await page.getAttribute('#lfBadges .lf-coin[data-b="first"]', 'data-m') === 'start');
     await c.close();
   }
   /* the target badges read the sets you log against your own weekly targets */
@@ -1223,7 +1238,7 @@ const freeze = (at) => `(() => {
     const r = await store(page);
     ok('the weekly targets move to the plan’s own', r.prog === 'ppl' && r.focus.length === 10 && r.focus.find((f) => f.m === 'Chest').lo === 16 && r.focus.find((f) => f.m === 'Calves').lo === 8, r.focus);
     await page.click('.lf-bar [data-v="home"]');
-    ok('a Sunday on this plan is not a rest day unless you take one', await page.locator('#lfRestDay').count() === 0 && (await page.textContent('#lfPick')).trim() !== 'Rest day' && !(await store(page)).rd['2026-11-01']);
+    ok('a Sunday this plan has nothing for says Rest day and offers to train, but is not one you took', await page.locator('#lfRestDay').count() === 0 && (await page.textContent('#lfPick')).trim() === 'Rest day' && /Nothing planned today/.test(await page.textContent('.lf-today .lf-sub')) && /Train anyway/.test(await page.textContent('#lfGo')) && !(await store(page)).rd['2026-11-01'], [await page.locator('#lfRestDay').count(), (await page.textContent('#lfPick')).trim(), (await store(page)).rd]);
     await page.click('#lfPick'); await settle(page);
     ok('and the picker does not mark it as rest', await top(page).locator('.lf-li', { has: page.locator('b', { hasText: /^Rest day$/ }) }).locator('svg').count() === 0);
     await top(page).locator('.lf-li', { has: page.locator('b', { hasText: /^Pull A$/ }) }).click(); await settle(page);
@@ -1542,7 +1557,7 @@ const freeze = (at) => `(() => {
     for (const mon of [-14, -7]) for (const k of [0, 2, 4]) wo.push({ id: 'g' + mon + k, d: dd(mon + k), s: 1, e: 2, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 50, r: 8 }] }] });
     for (const k of [0, 1]) wo.push({ id: 'h' + k, d: dd(k), s: 3, e: 4, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 50, r: 8 }] }] });
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo }, '2026-10-29T18:00:00');
-    const g1 = await page.evaluate(() => { const c = document.querySelector('#lfPgr'), r = c.getBoundingClientRect(), n = c.nextElementSibling.getBoundingClientRect(); return { gap: Math.round(n.top - r.bottom), dots: document.querySelectorAll('#lfPgrD').length, pages: document.querySelectorAll('.lf-pgr-p').length, arc: +c.querySelector('.fg').getAttribute('stroke-dashoffset'), len: +c.querySelector('.fg').getAttribute('stroke-dasharray'), fr: c.querySelector('.lf-num').textContent }; });
+    const g1 = await page.evaluate(() => { const c = document.querySelector('#lfPgr'), r = document.querySelector('#lfPgCard').getBoundingClientRect(), n = document.querySelector('#lfPgCard').nextElementSibling.getBoundingClientRect(); return { gap: Math.round(n.top - r.bottom), dots: document.querySelectorAll('#lfPgrD').length, pages: document.querySelectorAll('.lf-pgr-p').length, arc: +c.querySelector('.fg').getAttribute('stroke-dashoffset'), len: +c.querySelector('.fg').getAttribute('stroke-dasharray'), fr: c.querySelector('.lf-num').textContent }; });
     ok('Home has ONE progress card under Today: no pages and no dots, the flame in an open loop that is two thirds round, 2/3 beside it', g1.dots === 0 && g1.pages === 0 && g1.gap > 0 && g1.gap < 20 && Math.abs(g1.arc / g1.len - 1 / 3) < .01 && g1.fr === '2 / 3', JSON.stringify(g1));
     ok('it shows the goal, this week\'s seven days with the days trained lit, and not the weeks in a row', /Weekly goal/.test(await page.textContent('#lfPgr')) && !/in a row/.test(await page.textContent('#lfPgr')) && await page.locator('#lfPgr .lf-pgr-w div').count() === 7 && await page.locator('#lfPgr .lf-pgr-w .is-on').count() === 2 && (await page.textContent('#lfPgr .lf-num')) === '2 / 3', await page.textContent('#lfPgr .lf-num'));
     await page.click('#lfPgr'); await settle(page);
@@ -1551,12 +1566,19 @@ const freeze = (at) => `(() => {
     ok('choosing five days changes the goal for good, and the card behind follows', (await store(page)).goal === 5 && (await page.textContent('#lfPgr .lf-num')) === '2 / 5');
     await page.keyboard.press('Escape'); await settle(page);
     await page.locator('nav button').nth(1).click(); await page.waitForTimeout(500); await page.locator('#lfCal .lf-seg button[data-m="month"]').click(); await page.waitForTimeout(400);
-    ok('the weeks in a row lead the Month view and the freezes sit under the one calendar: twelve weeks above, no Streak tab, no Change goal button there', await page.locator('#lfCal .lf-seg button').count() === 2 && await page.locator('#lfMonth').count() === 1 && await page.locator('#lfSk .lf-sk-w i').count() === 12 && await page.locator('.lf-sf-g').count() === 0 && await page.locator('.lf-calz').count() === 1 && await page.locator('#lfSkGoal').count() === 0 && await page.evaluate(() => { const m = document.querySelector('#lfMonth').getBoundingClientRect(); return document.querySelector('#lfSk').getBoundingClientRect().top < m.top && document.querySelector('.lf-sf-row').getBoundingClientRect().top > m.bottom; }));
+    ok('the weeks in a row lead the Month view and the freezes sit under the one calendar: twelve weeks above, no Streak tab, no Change goal button there', await page.locator('#lfCal .lf-seg button').count() === 2 && await page.locator('#lfMonth').count() === 1 && await page.locator('#lfSk .lf-sk-w i').count() === 12 && await page.locator('.lf-sf-g').count() === 0 && await page.locator('.lf-calz').count() === 1 && await page.locator('#lfSkGoal').count() === 0 && await page.evaluate(() => { const m = document.querySelector('#lfMonth').getBoundingClientRect(); return document.querySelector('#lfSk').getBoundingClientRect().top < m.top && document.querySelector('.lf-calz').getBoundingClientRect().top > m.top; }));
     ok('the freezes are one small button in the calendar card\'s foot that opens a sheet', await page.locator('.lf-calf button.lf-calz').count() === 1 && await page.locator('#lfSfBody').count() === 0);
     await page.click('.lf-calz'); await page.waitForTimeout(500);
     ok('pressing it opens the Streak freezes sheet with how they work', await page.locator('#lfSfBody').isVisible());
-    ok('a freeze is for a day: untrained days from the last fortnight are offered, none that were trained', await page.locator('.lf-sf-d').count() >= 5 && await page.evaluate(() => [...document.querySelectorAll('.lf-sf-d')].every((b) => !/^Frozen/.test(b.getAttribute('aria-label')))));
-    ok('freezing a day adds it to the week: the week is one day closer and the record holds that day alone; undo takes it back', await (async () => { const n0 = await page.locator('.lf-sf-d:not(:disabled)').count(); await page.locator('.lf-sf-d:not(:disabled)').last().click(); await page.waitForTimeout(300); const st = await store(page); const ok1 = st.fz && st.fz.length === 1 && /^\d{4}-\d\d-\d\d$/.test(st.fz[0]); return ok1 && await page.locator('.lf-sf-d.is-fz').count() === 1 && n0 > 0; })());
+    /* a freeze covers a whole week now, and a week is judged by the goal it HAD: the goal went from three to five just now, so last week and the one before, three days each, met theirs and are not offered. A week offered and refused is a press that does nothing. */
+    const wks = await page.$$eval('.lf-sf-w', (x) => x.map((e) => e.querySelector('b').textContent + ':' + e.querySelector('span').textContent));
+    ok('a freeze is for a week: only the ones short of the goal they had are offered, newest first, none frozen yet', wks.join() === 'This week:26 Oct – 1 Nov,3 weeks ago:5 Oct – 11 Oct' && await page.locator('.lf-sf-w.is-fz').count() === 0, wks);
+    const took = []; for (let i = 0; i < wks.length; i++) {
+      if (!(await page.locator('.lf-sf-w').count())) { await page.click('.lf-calz'); await settle(page); }
+      await page.locator('.lf-sf-w').nth(i).click(); await settle(page); took.push(((await store(page)).fz || []).join());
+      await page.locator('.lf-toast button').last().click({ timeout: 1500 }).catch(() => {}); await settle(page); took.push(((await store(page)).fz || []).length);
+    }
+    ok('every week offered is frozen by its press, alone, and Undo takes it back', took.join('|') === '2026-10-26|0|2026-10-05|0', took);
     await c.close();
   }
 
@@ -1618,26 +1640,26 @@ const freeze = (at) => `(() => {
     ok('the slim row says the weekly total, and its label names the muscles and Edit targets', /sets a week/.test(await page.textContent('#lfTgCard')) && /muscles/.test(await page.getAttribute('#lfTgCard', 'aria-label')) && /Edit targets/.test(await page.getAttribute('#lfTgCard', 'aria-label')));
     await page.click('#lfTgCard'); await settle(page);
     const rowsN = await page.locator('#lfZn .lf-zr').count();
-    ok('it opens Zones: the split, what the numbers are based on, three zones and a track for every muscle', rowsN > 0 && await page.locator('#lfZn .lf-zn-d div').count() === 7 && /Build muscle/.test(await page.textContent('#lfZn .lf-zn-bs')) && await page.locator('#lfZnSeg button[aria-pressed="true"]').textContent() === 'Build');
+    ok('it opens the targets: the split, what the numbers are based on, three volumes and a track for every muscle', rowsN > 0 && await page.locator('#lfZn .lf-zn-d > *').count() === 7 && /Build muscle/.test(await page.textContent('#lfZn .lf-zn-bs')) && await page.locator('#lfLsSeg button[aria-checked="true"]').textContent() === 'Standard');
     const tot = async () => (await page.textContent('#lfZnSay')).match(/(\d+) sets a week/)[1] | 0;
-    const tb = await tot(); await page.locator('#lfZnSeg button').nth(2).click(); const tp = await tot(); await page.locator('#lfZnSeg button').nth(0).click(); const tm = await tot();
-    ok('Maintain, Build and Push are three different totals, Push the most', tm < tb && tb < tp, [tm, tb, tp]);
-    await page.locator('#lfZnSeg button').nth(1).click();
+    const tb = await tot(); await page.locator('#lfLsSeg button').nth(2).click(); const tp = await tot(); await page.locator('#lfLsSeg button').nth(0).click(); const tm = await tot();
+    ok('Low, Standard and High volume are three different totals, High the most', tm < tb && tb < tp, [tm, tb, tp]);
+    await page.locator('#lfLsSeg button').nth(1).click();
     const first = page.locator('#lfZn .lf-zr').first(), before = +(await first.locator('b').textContent());
     await first.locator('input').fill(String(before + 4)); await first.locator('input').dispatchEvent('input');
     ok('dragging one muscle changes it, marks it as yours and offers a way back', +(await first.locator('b').textContent()) === before + 4 && await first.evaluate((e) => e.classList.contains('is-ed')) && await page.locator('#lfZnBack').isVisible());
-    await page.click('#lfZnBack');
+    await page.click('#lfZnBack'); await settle(page); /* the button fades out */
     ok('back to the suggestion puts it right', +(await first.locator('b').textContent()) === before && !(await page.locator('#lfZnBack').isVisible()));
-    await page.locator('#lfZnSeg button').nth(2).click(); await page.click('#lfZnSave'); await settle(page);
+    await page.locator('#lfLsSeg button').nth(2).click(); await page.click('#lfZnSave'); await settle(page);
     const st = await store(page);
     ok('saving puts one number on every muscle, and remembers the zone', st.focus.every((f) => f.lo === f.hi) && st.zn === 2, JSON.stringify(st.focus.map((f) => f.m + f.lo)));
-    ok('the card behind follows: Push and the new total', /Push/.test(await page.getAttribute('#lfTgCard', 'aria-label')) && (await page.textContent('#lfTgCard')).includes(String(st.focus.reduce((a, f) => a + f.hi, 0))));
+    ok('the card behind follows: High volume and the new total', /High volume/.test(await page.getAttribute('#lfTgCard', 'aria-label')) && (await page.textContent('#lfTgCard')).includes(String(st.focus.reduce((a, f) => a + f.hi, 0))));
     await page.locator('.lf-toast button').last().click().catch(() => {}); await settle(page);
     ok('Undo brings the old targets and the old zone back', (await store(page)).zn === undefined && JSON.stringify((await store(page)).focus) !== JSON.stringify(st.focus));
     /* the goal changes the numbers */
     await page.click('#lfTgCard'); await settle(page); const t0 = await tot();
     await page.click('#lfZnBasis'); await settle(page); await page.locator('#lfZbG button[data-k="keep"]').click(); await page.click('#lfZbDone'); await page.waitForSelector('#lfZn', { timeout: 4000 }).catch(() => {}); await page.waitForTimeout(500);
-    ok('changing the goal to Maintain reopens Zones with fewer sets, and remembers it', await tot() < t0 && (await store(page)).gx === 'keep', [t0, await tot()]);
+    ok('changing the goal to Maintain reopens the targets with fewer sets, and remembers it', await tot() < t0 && (await store(page)).gx === 'keep', [t0, await tot()]);
     await c.close();
   }
 
@@ -1681,25 +1703,20 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     await settle(page);
     ok('the luxury colours are gone, and the neutrals have no fold of their own', await page.locator('#lfLux, #lfLuxT, #lfNeuT, .lf-lux-b').count() === 0);
-    /* the neutrals are a ring inside the hues: press the fourth segment */
-    await page.locator('#lfWheel').scrollIntoViewIfNeeded(); await page.waitForTimeout(200);
-    const pt = await page.evaluate(() => { const b = document.querySelector('#lfWheel').getBoundingClientRect(), a = (3.5 / 19) * 2 * Math.PI, r = b.width / 2 * .53; return [b.left + b.width / 2 + Math.sin(a) * r, b.top + b.height / 2 - Math.cos(a) * r]; });
-    await page.mouse.click(pt[0], pt[1]); await settle(page);
-    const dark = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim());
-    ok('a neutral is picked off the ring inside the wheel, kept and named', await page.evaluate(() => localStorage.getItem('lift.accent.v1')) === '1003' && (await page.textContent('#lfWhCap')) === 'Graphite' && await page.locator('#lfWheel.is-nk').count() === 1);
+    /* THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS NOW: one bar of hues and the earned colours under it are what friends see, and the app keeps the one of seven it was given */
+    const tk = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim()), acc = () => page.evaluate(() => localStorage.getItem('lift.accent.v1'));
+    await page.locator('#lfWheel').evaluate((e) => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(200);
+    const bw = await page.locator('#lfWheel').boundingBox(), dark = await tk(); await page.mouse.click(bw.x + 14 + (bw.width - 28) * .6, bw.y + bw.height / 2); await settle(page);
+    ok('a press on the bar picks the hue under it, kept and named, and the app keeps its own colour', Math.abs(+(await acc()) - 216) <= 1 && (await page.textContent('#lfWhCap')) === 'Blue' && (await tk()) === dark, [await acc(), await page.textContent('#lfWhCap'), await tk(), dark]);
     await page.evaluate(() => document.querySelector('#lfMode [data-m="light"]').click()); await settle(page);
-    const light = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim());
-    ok('and it is a lighter shade on the dark page, a deeper one on the light page', dark === '#636366' && light === '#2c2c2e', [dark, light]);
+    const light = await tk();
+    ok('the app colour is a lighter shade on the dark page, a deeper one on the light page', dark === '#d3a566' && light === '#93683c', [dark, light]);
     await page.evaluate(() => document.querySelector('#lfMode [data-m="dark"]').click()); await settle(page);
     await settle(page);
-    ok('ten earned colours, and no owner one on a phone that is not the owner\'s', await page.locator('#lfThemes .lf-th').count() === 10 && await page.locator('#lfThemes .lf-th[data-h="1299"]').count() === 0);
-    ok('one not yet earned is locked and says which badge opens it', await page.locator('#lfThemes .lf-th.is-lock[data-h="1205"]').count() === 1 && /Earn 100 workouts/i.test(await page.textContent('#lfThemes .lf-th[data-h="1205"]')));
-    await page.evaluate(() => document.querySelector('#lfThemes .lf-th[data-h="1205"]').click()); await settle(page);
-    ok('pressing it says so and changes nothing', await page.evaluate(() => localStorage.getItem('lift.accent.v1')) === '1003' && /Earn 100 workouts/.test(await page.textContent('.lf-toast')));
-    ok('fifty workouts have opened Jet', await page.locator('#lfThemes .lf-th[data-h="1200"]:not(.is-lock)').count() === 1);
-    await page.evaluate(() => document.querySelector('#lfThemes .lf-th[data-h="1200"]').click()); await settle(page);
-    const g = await page.evaluate(() => { const b = document.createElement('button'); b.className = 'lf-btn is-log'; document.body.appendChild(b); const bg = getComputedStyle(b).backgroundImage; b.remove(); return { bg, acc: localStorage.getItem('lift.accent.v1'), stops: document.querySelectorAll('#lfAccG stop').length }; });
-    ok('wearing it, the accent is its gradient: the buttons, and the strokes through one shared gradient', g.acc === '1200' && /linear-gradient/.test(g.bg) && g.stops === 7, g);
+    const segs = await page.$$eval('#lfThemes > i:not(.lf-wh-nk)', (x) => x.map((e) => getComputedStyle(e).backgroundImage));
+    ok('only the colours earned are on the bar under it: fifty workouts day after day have opened two of the ten, a gradient each, and there is no padlock and no owner one', segs.length === 2 && segs.every((x) => /linear-gradient/.test(x)) && await page.locator('#lfThemes .is-lock').count() === 0, segs);
+    const bt = await page.locator('#lfThemes').boundingBox(); await page.mouse.click(bt.x + bt.width / segs.length / 2, bt.y + bt.height / 2); await settle(page);
+    ok('pressing it wears it: kept, named, and nothing in the app changes colour', (await acc()) === '1200' && (await page.textContent('#lfWhCap')) === 'Jet' && (await tk()) === dark, [await acc(), await page.textContent('#lfWhCap'), await tk()]);
     ok('and nothing about it moves: no effect layer anywhere', await page.locator('.lf-luxfx').count() === 0 && await page.evaluate(() => !document.documentElement.hasAttribute('data-lux-fx')));
     /* a colour kept from the luxury days comes back as the nearest one still offered */
     await page.evaluate(() => localStorage.setItem('lift.accent.v1', '1100')); await page.reload(); await page.waitForTimeout(400);
@@ -1712,9 +1729,10 @@ const freeze = (at) => `(() => {
     await page.evaluate(() => localStorage.setItem('lift.owner.v1', '2026-11-09')); await page.reload(); await page.waitForTimeout(400);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     await settle(page);
-    ok('the owner\'s phone has Molten, one of one, first', await page.locator('#lfThemes .lf-th').first().getAttribute('data-h') === '1299' && /Molten/.test(await page.textContent('#lfThemes .lf-th.is-own')));
-    await page.evaluate(() => document.querySelector('#lfThemes .lf-th[data-h="1299"]').click()); await settle(page);
-    ok('and wearing it puts its gradient on the accent', await page.evaluate(() => localStorage.getItem('lift.accent.v1')) === '1299' && /linear-gradient/.test(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log-g'))));
+    const seg = await page.locator('#lfThemes > i:not(.lf-wh-nk)').count(), was = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim());
+    await page.locator('#lfThemes').evaluate((e) => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(200); const b2 = await page.locator('#lfThemes').boundingBox();
+    await page.mouse.click(b2.x + b2.width / seg / 2, b2.y + b2.height / 2); await settle(page);
+    ok('the owner\'s phone has Molten, one of one, first, and a press wears it on the profile alone', await page.evaluate(() => localStorage.getItem('lift.accent.v1')) === '1299' && (await page.textContent('#lfWhCap')) === 'Molten' && await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim()) === was, [seg, await page.evaluate(() => localStorage.getItem('lift.accent.v1')), await page.textContent('#lfWhCap')]);
     await c.close();
   }
 
@@ -1755,14 +1773,14 @@ const freeze = (at) => `(() => {
     await open('Sam'); const sam = await sheet(); await page.keyboard.press('Escape'); await page.waitForTimeout(600);
     ok('Sam\'s page is Sam\'s blue while you wear Molten: a flat colour, no gradient, not yours', !/gradient/.test(sam.g) && !/gradient/.test(sam.t) && !sam.attr && !sam.nameG && sam.g !== await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log-g').trim()), JSON.stringify(sam));
     await open('Ally'); const ally = await sheet(); await page.keyboard.press('Escape'); await page.waitForTimeout(600);
-    ok('Ally\'s page is Ally\'s own earned gradient, and her name wears it', /linear-gradient/.test(ally.g) && ally.attr && ally.nameG && ally.g !== await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log-g').trim()), JSON.stringify(ally));
+    /* the rarer colours are worn plain: one flat fill on the page, the gradient kept for the name */
+    ok('Ally\'s page is Ally\'s own earned colour, flat, and her name wears the gradient', ally.g === '#ff5e3a' && ally.t === ally.g && !ally.attr && ally.nameG && ally.g !== await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log-g').trim()), JSON.stringify(ally));
     await open('Niko'); const me = await sheet(); await page.keyboard.press('Escape'); await page.waitForTimeout(600);
-    ok('and your own profile, as a friend sees it, is Molten with your name in it', /linear-gradient/.test(me.g) && me.nameG, JSON.stringify(me));
-    /* the light moves: a wide gradient, and the band travels the length of it */
+    ok('and your own profile, as a friend sees it, is Molten with your name in it', me.g === '#ff6a1a' && me.t === me.g && me.nameG, JSON.stringify(me));
     const sh = await page.evaluate(() => { const e = document.createElement('button'); e.className = 'lf-btn is-log'; document.body.appendChild(e); const cs = getComputedStyle(e), o = { size: cs.backgroundSize, an: cs.animationName }; e.remove(); return o; });
     const white = await page.evaluate(() => { const mk = (cls) => { const e = document.createElement('i'); e.className = cls; document.body.appendChild(e); const cs = getComputedStyle(e), o = cs.backgroundImage; e.remove(); return o; }; return { day: mk('lf-day is-on'), bar: mk('lf-dl-bar'), }; });
     ok('what is white with any accent stays white: a lit day in the thirty days has no gradient', white.day === 'none', JSON.stringify(white));
-    ok('the shine travels: a gradient wider than what it fills, slid slowly along it', /^3\d\d(\.\d+)?% /.test(sh.size) && /lf-thsh/.test(sh.an), JSON.stringify(sh));
+    ok('and no button in the app has a shine sliding along it, whatever you wear', sh.size === 'auto' && sh.an === 'none', JSON.stringify(sh));
     await c.close();
   }
 
@@ -1774,13 +1792,15 @@ const freeze = (at) => `(() => {
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo }, '2026-10-30T18:00:00');
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const m = Object.fromEntries(await page.$$eval('#lfBadges .lf-bdi', (x) => x.map((e) => [e.querySelector('b').textContent, e.querySelector('span').textContent])));
-    ok('chest has its own run of three, and fifty chest workouts win the first', /Jul|Jun/.test(m['Chest Legend']) && m['Chest Hero'] === '50 / 100' && m['Chest Immortal'] === '50 / 200', [m['Chest Legend'], m['Chest Hero']]);
-    ok('back, shoulders and arms have theirs too', 'Back Legend' in m && 'Shoulder Immortal' in m && 'Arm Hero' in m);
+    /* the runs were cut to the one long count each: the shorter rungs are retired and not on the shelf */
+    ok('chest has its own long count, and fifty chest workouts are fifty of it', m['Chest Immortal'] === '50 / 200' && !('Chest Legend' in m) && !('Chest Hero' in m), m['Chest Immortal']);
+    ok('back, shoulders, arms and legs have theirs too', ['Back Immortal', 'Shoulder Immortal', 'Arm Immortal', 'Leg Immortal'].every((n) => n in m) && !['Back Legend', 'Arm Hero'].some((n) => n in m));
     ok('two workouts in one day is a rare one', m['Two-a-Day'] === '1 Jun', m['Two-a-Day']);
-    ok('the rare versus-friends badges are there, five of them', ['Same Wavelength', "Three's Company", 'Landslide', 'Photo Finish', 'Pack Leader'].every((n) => n in m));
-    ok('ten workouts glow softly in their own colour, fifty wear a finish', await page.evaluate(() => {
+    ok('of the rare versus-friends badges Pack Leader is kept and the four retired are off the shelf', 'Pack Leader' in m && !['Same Wavelength', "Three's Company", 'Landslide', 'Photo Finish'].some((n) => n in m));
+    /* a badge is one of six tiers now, and the tier is its whole look: a colour each, and a finish only for the Mythics */
+    ok('ten workouts are a Common and fifty a Rare, and only a Mythic has a finish of its own', await page.evaluate(() => {
       const w10 = document.querySelector('#lfBadges .lf-coin[data-b="wo10"]'), w50 = document.querySelector('#lfBadges .lf-coin[data-b="wo50"]');
-      return w10.classList.contains('is-sn') && getComputedStyle(w10, '::before').content !== 'none' && w50.classList.contains('is-fx'); }));
+      return w10.classList.contains('rar-c') && !w10.classList.contains('is-fx') && w50.classList.contains('rar-r') && !w50.classList.contains('is-fx'); }), await page.evaluate(() => ['wo10', 'wo50'].map((k) => document.querySelector('#lfBadges .lf-coin[data-b="' + k + '"]').className)));
     await c.close();
   }
 
@@ -1789,12 +1809,13 @@ const freeze = (at) => `(() => {
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo: [{ id: 'k0', d: '2026-10-05', s: 1, e: 2, n: 'Legs', x: [{ id: 'squat', n: 'Squat', sets: [{ w: 100, r: 5 }] }] }] });
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const cols = await page.$$eval('#lfBadges .lf-bcol h4', (x) => x.map((e) => e.textContent));
-    ok('the badges are in collections', cols.join('|') === 'Sessions|Consistency|Volume|Sets & reps|Strength|Exercises|Body parts|Cardio|Technique|Friends|Days tracked', cols.join('|'));
-    ok('each says how much of it is earned', /^\d+ \/ \d+$/.test(await page.textContent('#lfBadges .lf-bcol[data-col="vol"] .lf-bcol-t span')));
+    /* sorted by rarity now, not by what a badge is about, with the hidden ones last */
+    ok('the badges are shelved by rarity, the hidden ones last', cols.join('|') === 'Common|Uncommon|Rare|Epic|Legendary|Mythic|Hidden', cols.join('|'));
+    ok('each says how much of it is earned', /^\d+ \/ \d+$/.test(await page.textContent('#lfBadges .lf-bcol[data-col="c"] .lf-bcol-t span')));
     const src = require('fs').readFileSync(require('path').join(__dirname, '../lift/index.html'), 'utf8');
     const mythS = (src.match(/var BD_MYTH = \{([^}]*)\}/) || [])[1] || '', haloS = (src.match(/var BD_HALO = \{([^}]*)\}/) || [])[1] || '';
     ok('a million moved is exotic, five million and ten mythic', /\bv1m: 1/.test(haloS) && !/\bv1m: 1/.test(mythS) && /\bv5m: 1/.test(mythS) && /\bv10m: 1/.test(mythS) && /\bwo500: 1/.test(mythS) && /\bwo250: 1/.test(haloS));
-    ok('volume has its own collection with the big ones in it', await page.locator('#lfBadges .lf-bcol[data-col="vol"] + .lf-bdg .lf-coin[data-b="v5m"]').count() === 1);
+    ok('five and ten million moved are with the Mythics', await page.locator('#lfBadges .lf-bcol[data-col="m"] + .lf-bdg .lf-coin[data-b="v5m"], #lfBadges .lf-bcol[data-col="m"] + .lf-bdg .lf-coin[data-b="v10m"]').count() === 2);
     await c.close();
   }
 
@@ -1804,8 +1825,8 @@ const freeze = (at) => `(() => {
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo }, '2026-10-30T18:00:00');
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const m = Object.fromEntries(await page.$$eval('#lfBadges .lf-bdi', (x) => x.map((e) => [e.querySelector('b').textContent, e.querySelector('span').textContent])));
-    ok('365 workouts is mythic, and its date stays under it', m['365 Club'] === '30 Sep', m['365 Club']);
-    ok('a mythic badge has a glow behind it and no ring or sparks drawn round it', await page.locator('#lfBadges .lf-coin.is-t4[data-b="wo365"]').count() === 1 && await page.locator('#lfBadges .lf-coin.is-t4 .lf-myth').count() === 0);
+    ok('365 workouts is won, and its date stays under it', m['365 Club'] === '30 Sep', m['365 Club']);
+    ok('it is a Legendary, a year of fifty-two goal weeks a Mythic, and neither has a ring or sparks drawn round it', await page.locator('#lfBadges .lf-coin.rar-l[data-b="wo365"]').count() === 1 && await page.locator('#lfBadges .lf-coin.rar-m[data-b="st52"]').count() === 1 && await page.locator('#lfBadges .lf-coin .lf-myth').count() === 0, await page.$$eval('#lfBadges .lf-coin', (x) => x.filter((e) => /^(wo365|st52)$/.test(e.dataset.b)).map((e) => e.className)));
     ok('the long counts come in runs of three', 'Set Collector' in m && 'Lifer' in m && 'Hundred Thousand Reps' in m && 'Year of Iron' in m);
     await c.close();
   }
@@ -1825,7 +1846,18 @@ const freeze = (at) => `(() => {
     const rows = page.locator('.lf-session .lf-ex').nth(0).locator('.lf-set:not(.is-hd) .lf-chk');
     for (let k = 0; k < 3; k++) { await rows.nth(k).click(); await page.waitForTimeout(250); }
     await page.waitForTimeout(900);
-    ok('ticked off, the cards hold still and the next one comes up to take its place', Math.abs(await topOf(1)) <= 12 && (await page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => e.dataset.ex).join())) === 'ohp,dipmach,ohdb,bench', await topOf(1));
+    ok('ticked off, the cards hold still, in the order they were in', (await page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => e.dataset.ex).join())) === 'ohp,dipmach,ohdb,bench', await topOf(1));
+    /* where the next one lands is read on the page people have, where a finished exercise folds; this file keeps every card open, which nobody sees */
+    {
+      const { c: cf, page: pf } = await ctx({ unit: 'kg', goal: 3, wo: [] }); await cf.addInitScript('window.__lfNoFold = 0;');
+      await pf.evaluate((x) => localStorage.setItem('lift.active.v1', JSON.stringify({ s: Date.now() - 6e5, n: 'Push', rest: 0, x })), [mk('bench', 'Barbell bench press', 1), mk('ohp', 'Barbell overhead press', 0), mk('dipmach', 'Machine dips', 0), mk('ohdb', 'Overhead dumbbell extensions', 0)]);
+      await pf.reload(); await pf.waitForTimeout(400); if (!(await pf.locator('.lf-session').count())) await pf.click('#lfLive'); await pf.waitForTimeout(700);
+      for (let k = 0; k < 3; k++) { await pf.locator('.lf-session .lf-ex[data-ex="ohp"] .lf-set:not(.is-hd):not(.is-done) .lf-chk').first().click(); await pf.waitForTimeout(250); }
+      await pf.waitForTimeout(1500);
+      const at = await pf.evaluate(() => { const bd = document.querySelector('.lf-session .lf-sh-bd').getBoundingClientRect(), q = (k) => document.querySelector('.lf-session .lf-ex[data-ex="' + k + '"]'), r = q('dipmach').querySelector('.lf-set:not(.is-hd):not(.is-wu)').getBoundingClientRect(); return { shut: q('ohp').classList.contains('is-fold'), open: !q('dipmach').classList.contains('is-fold'), top: Math.round(q('dipmach').getBoundingClientRect().top - bd.top), set: r.top > bd.top && r.bottom < bd.bottom }; });
+      ok('the finished one folds and the next comes up under it, open, with its first set on the screen', at.shut && at.open && at.top >= 0 && at.top <= 120 && at.set, at);
+      await cf.close();
+    }
     /* SWIPE LEFT TO REMOVE: no Remove set button, the footer is add set, drop set and warm-up */
     const ft = await page.locator('.lf-session .lf-ex').nth(3).locator('.lf-ex-ft button').allTextContents();
     ok('the footer is + Set, + Drop and + Warm-up, with no Remove set', ft.join('|') === '+ Set|+ Drop|+ Warm-up', ft.join('|'));
@@ -1848,7 +1880,7 @@ const freeze = (at) => `(() => {
     const wo = [{ id: 'o0', d: '2026-10-05', s: 1, e: 2, n: 'Legs', x: [{ id: 'squat', n: 'Squat', sets: [{ w: 100, r: 10 }] }] }];
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo });
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    ok('without the link there is no owner badge on the shelf', await page.locator('#lfBadges .lf-coin[data-b="owner"]').count() === 0 && await page.locator('#lfBadges .lf-coin').count() === 322);
+    ok('without the link there is no owner badge on the shelf', await page.locator('#lfBadges .lf-coin[data-b="owner"]').count() === 0 && await page.locator('#lfBadges .lf-coin').count() === 209);
     await page.goto(URL + '#owner-k7q4x9lz'); await page.waitForTimeout(1500);
     ok('the link is spent: the hash leaves the address bar', await page.waitForFunction(() => location.hash === '' && /^\d{4}-\d\d-\d\d$/.test(localStorage.getItem('lift.owner.v1') || ''), null, { timeout: 10000 }).then(() => true, () => false));
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
@@ -1904,7 +1936,9 @@ const freeze = (at) => `(() => {
     await top(page).locator('#lfWsDone').click(); await settle(page);
     await page.reload(); await page.waitForTimeout(1800);
     ok('so it comes once a week, not every open', await page.locator('#lfWeekSum').count() === 0);
-    ok('but Home keeps a way back into it, named for the week', await page.locator('#lfLastWeek').count() === 1 && /2–8 Nov/.test(await page.textContent('#lfLastWeek')));
+    /* it is one of the Quick actions, on Exercises */
+    await page.click('.lf-bar [data-v="lib"]'); await settle(page);
+    ok('but Quick actions keeps a way back into it', await page.locator('#lfLastWeek').count() === 1 && /Last week/.test(await page.textContent('#lfLastWeek')));
     await page.click('#lfLastWeek'); await settle(page);
     ok('and pressing it plays that week again, whenever you like', await top(page).locator('#lfWeekSum').count() === 1 && /2–8 Nov/.test(await top(page).locator('#lfWeekSum').textContent()));
     ok('with only the one week offered: there is no list of older ones', await page.locator('#lfLastWeek').count() === 1 && (await store(page)).wkSum === '2026-11-02');
@@ -1937,7 +1971,7 @@ const freeze = (at) => `(() => {
     await page.evaluate(() => document.querySelector('#lfWeek').click()); await page.waitForTimeout(600);
     ok('opening a second trend puts the first away', await page.locator('.lf-vsh').count() === 1);
     /* and across the app: a press on the page puts away whatever sheet is up */
-    await page.evaluate(() => { const b = document.querySelector('#lfLastWeek'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); }); await page.waitForTimeout(600);
+    await page.evaluate(() => { const b = document.querySelector('#lfPgr'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); }); await page.waitForTimeout(600);
     ok('a sheet opened from the page puts away the one before it, whatever it was', await page.locator('.lf-sheet').count() === 1 && await page.locator('.lf-vsh').count() === 0);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfVol'); await page.waitForTimeout(1600);
@@ -1992,7 +2026,7 @@ const freeze = (at) => `(() => {
     ok('and a broken run of dawns is not first light yet', m['First Light'] === '6 / 7', m['First Light']);
     ok('bests three workouts running are on fire, an hour of cardio iron lungs, six muscles full body', m['On Fire'] === '24 Oct' && m['Iron Lungs'] === '27 Oct' && m['Full Body'] === '27 Oct', [m['On Fire'], m['Iron Lungs'], m['Full Body']]);
     ok('and winter waits for December', m['Winter Arc'] === 'Locked');
-    ok('a rare one wears its own finish and glow, but no halo: it was quick to win', /is-fx/.test(await page.getAttribute('#lfBadges .lf-coin[data-b="night"]', 'class')) && !/is-t3/.test(await page.getAttribute('#lfBadges .lf-coin[data-b="night"]', 'class')));
+    ok('seven midnights running is a Legendary', /rar-l/.test(await page.getAttribute('#lfBadges .lf-coin[data-b="night"]', 'class')), await page.getAttribute('#lfBadges .lf-coin[data-b="night"]', 'class'));
     await c.close();
   }
 
@@ -2003,13 +2037,13 @@ const freeze = (at) => `(() => {
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo: [big], bseen: { v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, first: 1, ton10: 1, ton15: 1, ton20: 1, rep300: 1, sets30: 1 } }, '2026-10-30T18:00:00', true);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const cls = await page.$$eval('#lfBadges .lf-coin', (b) => Object.fromEntries(b.filter((x) => /^ton/.test(x.dataset.b)).map((x) => [x.dataset.b, x.className])));
-    ok('the harder the finer: a sheen, then a finish, then a finish a level higher; the halo is for the exotic rung above', /is-sn/.test(cls.ton10) && !/is-fx/.test(cls.ton10) && /is-fx/.test(cls.ton15) && !/is-t3/.test(cls.ton15) && /is-fx/.test(cls.ton20) && !/is-t3/.test(cls.ton20), cls);
+    ok('the first three volume days are Commons, plain, and the one not reached wears no tier at all', ['ton10', 'ton15', 'ton20'].every((k) => /rar-c/.test(cls[k]) && !/is-fx|is-t\d/.test(cls[k])) && !/rar-/.test(cls.ton25), cls);
     const first = await page.getAttribute('#lfBadges .lf-coin[data-b="first"]', 'class');
     ok('and the first of anything stays plain', !/is-sn|is-fx|is-t/.test(first), first);
     const locked = await page.getAttribute('#lfBadges .lf-coin[data-b="wo100"]', 'class');
     ok('a badge not yet won wears none of it', !/is-sn|is-fx|is-t/.test(locked), locked);
     await page.click('#lfBadges .lf-coin[data-b="ton20"]'); await page.waitForTimeout(500);
-    ok('its viewer names its level', /Level 3 · Carbon finish/.test(await page.textContent('.lf-cv')));
+    ok('its viewer names its level', /Common · Level 3/.test(await page.textContent('.lf-cv')), (await page.textContent('.lf-cv')).slice(0, 160));
     await page.click('#lfShowBtn'); await page.waitForTimeout(200);
     ok('and a badge can be put in the showcase', JSON.stringify((await store(page)).show) === '["ton20"]' && /remove/.test(await page.textContent('#lfShowBtn')));
     await page.click('.lf-cv-x'); await page.waitForTimeout(400);
@@ -2021,39 +2055,36 @@ const freeze = (at) => `(() => {
     await c.close();
   }
 
-  /* ── THEME: light and dark, and the accent on a wheel ── */
+  /* ── THEME: light and dark, the seven app colours, and the profile colour on a bar ── */
   {
-    const c = await newCtx(PHONE); await c.addInitScript('window.__lfNoIntro = 1;');
+    const c = await newCtx(PHONE); await c.addInitScript('window.__lfNoIntro = 1; window.__lfNoCyAsk = 1;');
     await c.addInitScript('window.__lfInline = 1;');
     await c.addInitScript(freeze('2026-10-30T18:00:00'));
     await c.addInitScript(`(() => { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', '{"unit":"kg","wo":[],"tour":true,"bseen":{"v2":1,"v3":1}}'); })();`);
     const page = await c.newPage(); await page.goto(URL); await page.waitForTimeout(300);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    ok('appearance is a row, saying cream', /Cream/.test(await page.textContent('#lfThemeRow')));
+    /* a phone with a record and no colour kept was on cream, which the seven carry over as Gold, and nothing stored is light */
+    ok('appearance is a row, saying the app colour', /Gold/.test(await page.textContent('#lfThemeRow')), await page.textContent('#lfThemeRow'));
     ok('and appearance is not in settings any more', await page.locator('#lfSet #lfMode').count() === 0);
-    ok('it holds appearance and the wheel', await page.locator('#lfTheme #lfMode').isVisible() && await page.locator('#lfWheel').isVisible());
-    const tok = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim());
-    ok('cream to begin with', (await tok()).toLowerCase() === '#e1d4c2', await tok());
+    ok('it holds appearance, the seven colours and the profile bar', await page.locator('#lfTheme #lfMode').isVisible() && await page.locator('#lfTheme .lf-skn button').count() === 7 && await page.locator('#lfWheel').isVisible());
+    const tok = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim().toLowerCase()), acc = () => page.evaluate(() => localStorage.getItem('lift.accent.v1'));
+    ok('gold to begin with, the light one', (await tok()) === '#93683c', await tok());
+    await page.locator('.lf-skn [data-k="teal"]').click(); await settle(page);
+    ok('a press on one of the seven dresses the app, and the row names it', (await tok()) === '#147a75' && /Teal/.test(await page.textContent('#lfThemeRow')) && (await acc()) === null, [await tok(), await acc()]);
     await page.locator('#lfWheel').evaluate((e) => e.scrollIntoView({ block: 'center' })); await settle(page);
     const b = await page.locator('#lfWheel').boundingBox();
-    /* the bottom of the ring is 180 degrees: a cyan */
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height - 12); await page.mouse.down(); await page.mouse.up(); await settle(page);
-    const cy = await tok();
-    ok('a press on the ring sets the accent from that hue', cy !== '#e1d4c2' && await page.evaluate(() => localStorage.getItem('lift.accent.v1')) === '180', [cy, await page.evaluate(() => localStorage.getItem('lift.accent.v1'))]);
-    ok('and the row names it', /Cyan/.test(await page.textContent('#lfThemeRow')));
-    ok('the greens that say done follow it, a filling bar stays white', await page.evaluate(() => { const r = getComputedStyle(document.documentElement); return r.getPropertyValue('--good').trim() === r.getPropertyValue('--today-ink').trim(); }));
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.up(); await settle(page);
+    const hue = +(await acc());
+    ok('a press half way along the bar sets the profile colour from that hue, and the app stays teal', Math.abs(hue - 180) <= 1 && (await page.textContent('#lfWhCap')) === 'Cyan' && (await tok()) === '#147a75', [hue, await page.textContent('#lfWhCap'), await tok()]);
+    ok('the greens that say done follow the app colour', await page.evaluate(() => { const r = getComputedStyle(document.documentElement); return r.getPropertyValue('--good').trim() === r.getPropertyValue('--today-ink').trim(); }));
     ok('the ink on a fill is worked out to read on it', await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--on-log').trim()) !== '');
     await page.focus('#lfWheel'); await page.keyboard.press('ArrowRight');
-    ok('arrows turn it too', await page.evaluate(() => localStorage.getItem('lift.accent.v1')) === '185');
+    ok('arrows turn it too', +(await acc()) === hue + 5, await acc());
     await page.reload(); await page.waitForTimeout(300);
-    ok('it is kept across a reload', (await tok()) === (await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--today').trim())) && (await tok()) !== '#e1d4c2');
+    ok('both are kept across a reload', (await tok()) === '#147a75' && +(await acc()) === hue + 5, [await tok(), await acc()]);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    await page.click('#lfTheme #lfMode [data-m="light"]'); await settle(page);
-    ok('light and dark live here now', await page.evaluate(() => document.documentElement.dataset.mode) === 'light');
-    await page.click('#lfAccReset'); await settle(page);
-    ok('back to cream clears it', (await tok()).toLowerCase() === '#b5a084' && await page.evaluate(() => localStorage.getItem('lift.accent.v1')) === null);
-    const gg = await page.evaluate(() => { const r = getComputedStyle(document.documentElement); return [r.getPropertyValue('--good').trim().toLowerCase(), '', document.documentElement.dataset.mode]; });
-    ok('and the greens are green again', gg[0] === '#6e5b45' && gg[1] === '', gg);
+    await page.click('#lfTheme #lfMode [data-m="dark"]'); await settle(page);
+    ok('light and dark live here now, and the colour has its own shade for each', await page.evaluate(() => document.documentElement.dataset.mode) === 'dark' && (await tok()) === '#36c5b8', await tok());
     await c.close();
   }
 
@@ -2072,7 +2103,8 @@ const freeze = (at) => `(() => {
     o = await ctx({ unit: 'kg', goal: 5, wo: [W('b1', '2026-10-30', '07')] }, '2026-10-30T18:00:00');
     ok('a trained day offers a second session, by name', await o.page.locator('#lfAgain').count() === 1 && await o.page.locator('#lfGo').count() === 0);
     await o.page.click('#lfAgain'); await settle(o.page);
-    ok('it offers the routines to pick from, with an empty one last', await top(o.page).locator('.lf-li').count() >= 2 && /Empty workout/.test(await top(o.page).locator('.lf-li').last().textContent()));
+    /* cardio and a class can be a second session too, and come after the empty one */
+    ok('it offers the routines to pick from, then an empty one, cardio and a class', (await top(o.page).locator('.lf-li b').allTextContents()).slice(-3).join() === 'Empty workout,Log cardio,Log a class' && await top(o.page).locator('.lf-li').count() >= 5, await top(o.page).locator('.lf-li b').allTextContents());
     const pickN = await top(o.page).locator('.lf-li').first().locator('b').textContent();
     await top(o.page).locator('.lf-li').first().click(); await settle(o.page);
     ok('and the second session comes with that routine\'s exercises', await o.page.locator('.lf-session').count() === 1 && await o.page.locator('.lf-session .lf-ex').count() > 0 && pickN.length > 0);
@@ -2108,7 +2140,7 @@ const freeze = (at) => `(() => {
     await o.page.evaluate(() => { navigator.canShare = () => { throw new Error('boom'); }; });
     await o.page.click('#lfCardShare');
     ok('if the share itself throws, the press still does something you can see', /Saving the video|Could not open/.test(await o.page.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || '')));
-    ok('the video is not a picture file: no png, no image button', !/image\/png/.test(src2.slice(src2.indexOf('function lfShareCardSheet'), src2.indexOf('THE MONTH IN REVIEW'))) && !/Save image/.test(src2));
+    ok('the video is not a picture file: no png, no image button', !/image\/png/.test(src2.slice(src2.indexOf('function lfShareCardSheet'), src2.indexOf('STICKERS FOR A STORY'))) && !/Save image/.test(src2));
     await o.page.keyboard.press('Escape'); await settle(o.page); await o.page.click('#lfMoDone'); await settle(o.page);
     await o.page.reload(); await o.page.waitForTimeout(4500);
     ok('once: a reload does not bring it back', await o.page.locator('#lfMonthSum').count() === 0);
@@ -2122,12 +2154,15 @@ const freeze = (at) => `(() => {
     await o.c.close();
     o = await ctx({ unit: 'kg', goal: 1, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: oct }, '2026-11-05T10:00:00');
     await o.page.waitForTimeout(4200);
-    ok('after the first days it does not come up by itself, but last month is one press away on Home', await o.page.locator('#lfMonthSum').count() === 0 && await o.page.locator('#lfLastMonth').count() === 1 && /October/.test(await o.page.textContent('#lfLastMonth')));
+    const upm = await o.page.locator('#lfMonthSum').count(); await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page);
+    ok('after the first days it does not come up by itself, but last month is a Quick action', upm === 0 && await o.page.locator('#lfLastMonth').count() === 1);
     await o.page.click('#lfLastMonth'); await settle(o.page);
     ok('and pressing it plays it, with the weeks on goal and the best week', await o.page.locator('#lfMonthSum').count() === 1 && /4 of 5 weeks on goal|weeks on goal/.test(await o.page.textContent('#lfMonthSum')) && /Best week/.test(await o.page.textContent('#lfMonthSum')));
     await o.c.close();
     o = await ctx({ unit: 'kg', goal: 1, wo: [W('t1', '2026-10-30', '07')] }, '2026-10-30T18:00:00');
-    ok('a month with no workouts in it is not offered', await o.page.locator('#lfLastMonth').count() === 0);
+    await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page);
+    ok('a month with no workouts in it is not offered', await o.page.locator('#lfPrevOpen').count() === 1 && await o.page.locator('#lfLastMonth').count() === 0);
+    await o.page.click('.lf-bar [data-v="home"]'); await settle(o.page);
     await o.page.click('#lfPick'); await settle(o.page);
     ok('a finished workout offers its card, weights and all', await top(o.page).locator('#lfFinShare').count() === 1);
     await top(o.page).locator('#lfFinShare').click(); await settle(o.page); await top(o.page).locator('#lfShVid').click(); await settle(o.page);
@@ -2177,10 +2212,10 @@ const freeze = (at) => `(() => {
     await cuOpen(page);
     const rows = await page.$$eval('#lfYou .rk-set', (x) => x.map((e) => e.dataset.k + ':' + e.querySelector('span').textContent));
     ok('Settings has a row each for title, flair and frame, and the badge switch is on the Badges screen', rows.join() === 'ti:Title,fl:Flair,fm:Frame', rows);
-    await page.click('#lfYou .rk-show'); await settle(page);
-    ok('the showcase can be nothing at all: one press and no badge is shown to friends', (await store(page)).shn === true && await page.getAttribute('#lfYou .rk-show', 'aria-checked') === 'false' && /if \(S\.shn\) return \[\];/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')));
-    await page.click('#lfYou .rk-show'); await settle(page);
-    ok('and a second press puts it back', !(await store(page)).shn && await page.getAttribute('#lfYou .rk-show', 'aria-checked') === 'true');
+    await page.click('#lfYou .rk-show[aria-label="Show badges to friends"]'); await settle(page);
+    ok('the showcase can be nothing at all: one press and no badge is shown to friends', (await store(page)).shn === true && await page.getAttribute('#lfYou .rk-show[aria-label="Show badges to friends"]', 'aria-checked') === 'false' && /if \(S\.shn\) return \[\];/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')));
+    await page.click('#lfYou .rk-show[aria-label="Show badges to friends"]'); await settle(page);
+    ok('and a second press puts it back', !(await store(page)).shn && await page.getAttribute('#lfYou .rk-show[aria-label="Show badges to friends"]', 'aria-checked') === 'true');
     ok('and there is no rank sheet, level or duel anywhere', await page.locator('#frRankBtn, #frDu, .rk-lv').count() === 0);
     const openRow = async (k) => { await cuOpen(page); await page.click('#lfYou .rk-set[data-k="' + k + '"]'); await page.waitForTimeout(600); };
     const pick = async (k, id) => { await openRow(k); await page.evaluate(([k, id]) => [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.rk-o[data-k="' + k + '"][data-id="' + id + '"]').click(), [k, id]); await page.waitForTimeout(350); await page.keyboard.press('Escape'); await settle(page); };
@@ -2197,7 +2232,8 @@ const freeze = (at) => `(() => {
     ok('each row says what is worn', vals[0] === 'Mr Consistent' && vals[1] === 'Spark' && vals[2] === 'Molten', vals);
     await page.waitForTimeout(3200);
     const last = posts.filter((q) => q.s && 'ti' in q.s).pop();
-    ok('and it goes to friends as ids, nothing else', last && last.s.ti === 'regular' && last.s.fl === 'spark' && last.s.fm === 'ring' && !('xl' in last.s) && !('du' in last.s), last && last.s);
+    /* levels were built and are switched off (LV_ON): the figure is sent as nought */
+    ok('and it goes to friends as ids, nothing else', last && last.s.ti === 'regular' && last.s.fl === 'spark' && last.s.fm === 'ring' && !last.s.xl && !('du' in last.s), last && last.s);
     await cuOpen(page); await page.click('#lfYou .rk-set[data-k="fm"]'); await page.waitForTimeout(500);
     const orn = await page.evaluate(() => ({ n: document.querySelectorAll('.rk-o[data-k="fm"]').length, old: !!document.querySelector('.rk-o[data-id="inferno"]') }));
     ok('The Eye has a flair of its own, the owner\'s alone: it is not offered to anyone else', /\['eye', 'The Eye', 'One of one', function \(c\) \{ return c\.own; \}, 'M2 12s/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /kind === 'fl' && x\[0\] === 'eye' && !lfOwner\(\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && !(await page.locator('.rk-o[data-id="eye"][data-k="fl"]').count()));
@@ -2206,14 +2242,14 @@ const freeze = (at) => `(() => {
       ok("Don't Miss: every planned day, four weeks running, as a mythic medal", /\['dontmiss', "Don't Miss", 'streak', '[^']+', '#[0-9a-f]{6}'\]/.test(dm) && /BD_SCENE = \{\};/.test(dm) && /BD_MYTH = \{[^}]*dontmiss: 1,/.test(dm) && /dontmiss: 'hept'/.test(dm));
       ok('it is won on the fourth full week in a row, and a week still under way does not break the run', /fullRun\+\+; if \(fullRun === 4\) won\('dontmiss'/.test(dm) && /else if \(b < ymd\(today\(\)\)\) fullRun = 0;/.test(dm));
     }
-    ok('Unbeatable: mythic, jet black, not a crown, earned by finishing in front of friends and on goal four weeks running', /\['unbeat', 'Unbeatable', 'friends'/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /unbeat: 1, slayer: 1/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /unbeat: 'jet'/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /fx === 'jet'/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /\+\+bcRun === 4\) won\('unbeat', sun\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /wkDays\(parseYmd\(m\)\) >= S\.goal/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')));
+    ok('Unbeatable: mythic, jet black, not a crown, earned by finishing in front of friends and on goal four weeks running', /\['unbeat', 'Unbeatable', 'friends'/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /unbeat: 1, slayer: 1/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /unbeat: 'jet'/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /fx === 'jet'/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /\+\+bcRun === 4\) won\('unbeat', sun\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /wkDays\(parseYmd\(m\)\) >= lfGoalAt\(parseYmd\(m\)\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')));
     ok('the frames offered are the painted ones, and the procedural ornate set is not among them', orn.n >= 13 && !orn.old && !(await page.locator('.rk-o[data-id="creator"][data-k="fm"]').count()), orn);
     const artSrc = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8');
     const artIds = ['ring', 'neon', 'orbit', 'ember', 'sparkle', 'halo', 'frost', 'glitch', 'aurora', 'prism', 'blossom', 'angel', 'celestial', 'prestige', 'sovereign'];
     ok('every frame has its painting on disk and an entry that draws it', artIds.every((id) => require('fs').statSync(require('path').join(__dirname, '..', 'lift', 'fm', id + '.webp')).size > 20000 && new RegExp('\\b' + id + ": \\['#").test(artSrc)), artIds);
     const worn = await page.evaluate(() => { const e = document.querySelector('#lfYou .fm-em.is-art') || [...document.querySelectorAll('.fm-em.is-art')].pop(); return e ? { art: e.style.getPropertyValue('--art'), n: e.querySelectorAll('i').length, fx: /is-fx-f/.test(e.className) } : null; });
     ok('the one worn is drawn from its picture, with its effect', worn && /fm\/ring\.webp/.test(worn.art) && worn.n >= 9 && worn.fx, worn);
-    ok('frames are put away unless switched on: no row in Settings and nothing drawn, with the code kept', /if \(k === 'fm' && !LF_FM_ON\) return;/.test(artSrc) && /if \(!LF_FM_ON\) \{ st = Object\.assign\(\{\}, st\); st\.fm = ''; \}/.test(artSrc) && /localStorage\.getItem\('lift\.frames\.v1'\) === '1'/.test(artSrc));
+    ok('frames are put away unless switched on: no row in Settings and nothing drawn, with the code kept', /if \(k === 'fm' && !LF_FM_ON\) return;/.test(artSrc) && /if \(!LF_FM_ON \|\| !LF_TF_ON\) \{ st = Object\.assign\(\{\}, st\); if \(!LF_FM_ON\) st\.fm = '';/.test(artSrc) && /localStorage\.getItem\('lift\.frames\.v1'\) === '1'/.test(artSrc));
     ok('the effect goes with the colour: flames, venom, lightning or glints', /ring: \['#ff7a1a', 'f'\]/.test(artSrc) && /neon: \['#3dff5a', 'v'\]/.test(artSrc) && /orbit: \['#2f8bff', 'l'\]/.test(artSrc) && /function lfArtFx/.test(artSrc) && /fm-fx-zap/.test(artSrc) && /fm-fx-drip/.test(artSrc) && /fm-fx-burn/.test(artSrc));
     ok('there are animated titles anybody can earn, and The Eye and its line are the owner\'s alone', /\['an', 'Animated', '#22d3ee', \['hitter', 'blaze', 'lockedin', 'nodaysoff', 'ironheart'\]\]/.test(artSrc) && (artSrc.match(/tt-creator'/g) || []).length === 1 && /\['one', 'One of one', '#ff5a1f', \['creator', 'eye'\], 1\]/.test(artSrc) && !/<em>always watching you<\/em>/.test(artSrc) && /tt-eye svg \{ display: block; width: 28px/.test(artSrc) && /nmEl\.appendChild\(te\)/.test(artSrc) && /\['eye', 'The Eye', 'One of one', function \(c\) \{ return c\.own; \}\]/.test(artSrc));
     ok('out-lifting the creator for a week is kept, and pays a badge, a title and a flair', /function lfSlayCheck/.test(artSrc) && /if \(S\.slay\) won\('slayer', S\.slay\)/.test(artSrc) && /\['slayer', 'Giant Slayer', 'Beat the creator'/.test(artSrc) && /\['slayer', 'Slayer', 'Beat the creator'/.test(artSrc) && /slayer: 1, wo365/.test(artSrc) && /slayer: 'nebula'/.test(artSrc) && /function bdSpace/.test(artSrc) && /function bdSword/.test(artSrc) && /'Beat the creator\.'/.test(artSrc) && /o\.bk = \['Always', 'watching you'\]/.test(artSrc));
@@ -2247,7 +2283,8 @@ const freeze = (at) => `(() => {
     const rid = Object.keys(st.sw || {})[0];
     ok('keeping it puts it in the program, against the day, by the original', rid && st.sw[rid].pendulum === 'frontsq', st.sw);
     ok('and the swap line goes', await first().locator('.lf-rcm').count() === 0);
-    await page.click('.lf-session .lf-discard'); await page.waitForTimeout(400); await page.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await settle(page);
+    /* Discard is beside Finish, in the sheet the Finish pill opens */
+    await page.click('#lfFinHd'); await page.waitForTimeout(500); await page.locator('.lf-sheet').last().locator('.lf-btn.is-bad').click(); await page.waitForTimeout(400); await page.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await settle(page);
     await page.click('#lfGo'); await settle(page);
     ok('so the next time the day starts with it, with no asking and no swap line', await first().getAttribute('data-ex') === 'frontsq' && await first().locator('.lf-rcm').count() === 0);
     ok('a second swap of the same slot is for the workout until kept, then points at the original', await (async () => { await swapOpen(); await page.waitForTimeout(500); await page.locator('.lf-sheet').last().locator('.lf-li', { hasText: 'Goblet squat' }).first().click(); await page.waitForTimeout(500); let q = await store(page); if (q.sw[rid].pendulum !== 'frontsq') return false; await first().locator('.lf-rcm [data-k="keep"]').click(); await page.waitForTimeout(500); q = await store(page); return q.sw[rid].pendulum === 'gobletsq'; })());
@@ -2294,7 +2331,7 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     await cuOpen(page); await page.click('#lfYou .rk-set[data-k="ti"]'); await page.waitForTimeout(600);
     const heads = await page.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().querySelectorAll('.lf-bcol h4').length && [...[...document.querySelectorAll('.lf-sheet')].pop().querySelectorAll('.lf-bcol h4')].map((h) => h.textContent).join());
-    ok('titles sit in collections, as badges do', heads === 'Milestones,Consistency,Badges,Animated,Moments,Signature,Finishes,Workout count,Badge count,Weeks on goal,Versus friends,Records and volume,Muscle heroes,Streaks and targets,Time and grit,Variety and cardio,Challenges,Animated finishes,Strength,Against the creator', heads);
+    ok('titles sit in collections, as badges do', heads === 'Milestones,Consistency,Badges,Animated,Moments,Finishes,Signature,Workout count,Badge count,Weeks on goal,Versus friends,Records and volume,Muscle heroes,Streaks and targets,Time and grit,Variety and cardio,Challenges,Animated finishes,Strength,Against the creator,Holiday', heads);
     ok('and nobody else is offered Creator, not even locked', await page.locator('.rk-o[data-id="creator"]').count() === 0);
     await page.keyboard.press('Escape'); await settle(page); await cuOpen(page); await page.click('#lfYou .rk-set[data-k="fm"]'); await page.waitForTimeout(500);
     ok('or the Prestige frame', await page.locator('.rk-o[data-id="prestige"]').count() === 0 && await page.locator('.rk-o[data-id="neon"]').count() === 1);
@@ -2587,8 +2624,14 @@ const freeze = (at) => `(() => {
       const o = await ctx(seed([sess('a', '2026-10-19', [8, 8, 8]), sess('b', '2026-10-26', [7, 6, 6]), sess('c', '2026-10-30', [8, 8, 8])]), '2026-11-02T07:00:00');
       await o.page.click('#lfGo'); await settle(o.page);
       const aim = await o.page.locator('.lf-session .lf-ex').first().locator('.lf-aim').textContent();
-      ok('the top of the range is progress, so the weight goes up and nothing is flagged', aim === 'Try 62.5 × 5', aim);
+      /* sets before weight: the first time every set tops the range the same weight gets one more set; with that one at the top as well, the weight goes up */
+      ok('the top of the range is progress, so a set is added and nothing is flagged', aim === 'Add a set: 60 × 8' && await o.page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)').count() === 4, aim);
       await o.c.close();
+      const u = await ctx(seed([sess('a', '2026-10-19', [8, 8, 8]), sess('b', '2026-10-26', [7, 6, 6]), sess('c', '2026-10-30', [8, 8, 8, 8])]), '2026-11-02T07:00:00');
+      await u.page.click('#lfGo'); await settle(u.page);
+      const au = await u.page.locator('.lf-session .lf-ex').first().locator('.lf-aim').textContent();
+      ok('and with the extra set at the top as well, the weight goes up', au === 'Try 62.5 × 5', au);
+      await u.c.close();
     }
     {
       const o = await ctx(seed([sess('a', '2026-10-26', [7, 6, 6]), sess('b', '2026-10-30', [7, 6, 5])]), '2026-11-02T07:00:00');
@@ -2640,8 +2683,8 @@ const freeze = (at) => `(() => {
     await o.page.click('#lfGo'); await settle(o.page);
     const ex = o.page.locator('.lf-session .lf-ex').first();
     await ex.locator('.lf-aim').click().catch(() => {}); await settle(o.page);
-    for (let i = 0; i < 2; i++) await ex.locator('.lf-chk').nth(i).click();
-    await fin(o.page); await o.page.waitForTimeout(900);
+    for (let i = 0, n = await ex.locator('.lf-chk').count(); i < n; i++) await ex.locator('.lf-chk').nth(i).click();
+    await fin(o.page); await o.page.waitForTimeout(900); await ulOk(o.page);
     await o.page.locator('#lfFinDone').click().catch(() => {});
     await o.page.waitForSelector('#lfWeekSum', { timeout: 25000 }).catch(() => {});
     ok('the seventh day of the week brings the weekly report up by itself, on a Wednesday', await o.page.locator('#lfWeekSum').count() === 1);
@@ -2657,7 +2700,7 @@ const freeze = (at) => `(() => {
     await q.page.click('#lfGo'); await settle(q.page);
     const qe = q.page.locator('.lf-session .lf-ex').first(); await qe.locator('.lf-aim').click().catch(() => {}); await settle(q.page);
     for (let i = 0; i < 2; i++) await qe.locator('.lf-chk').nth(i).click();
-    await fin(q.page); await q.page.waitForTimeout(900); await q.page.locator('#lfFinDone').click().catch(() => {}); await q.page.waitForTimeout(6000);
+    await fin(q.page); await q.page.waitForTimeout(900); await ulOk(q.page); await q.page.locator('#lfFinDone').click().catch(() => {}); await q.page.waitForTimeout(6000);
     ok('six days is not seven: no report comes up on a Wednesday', await q.page.locator('#lfWeekSum').count() === 0);
     await q.c.close();
   }
@@ -2667,7 +2710,7 @@ const freeze = (at) => `(() => {
     const o = await ctx({ unit: 'kg', goal: 3, ti: 'rookie' }, '2026-10-30T18:00:00');
     await o.page.click('.lf-bar [data-v="you"]'); await settle(o.page);
     ok('You has one Appearance section, ahead of Settings', await o.page.locator('#lfYou #lfCustom').count() === 1 && await o.page.evaluate(() => { const a = document.querySelector('#lfCustom'), b = document.querySelector('#lfSet'); return !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); }));
-    ok('Appearance is a row, and it says the colour you are on', /Cream/.test(await o.page.textContent('#lfThemeRow')));
+    ok('Appearance is a row, and it says the colour you are on', /Violet/.test(await o.page.textContent('#lfTheme')), await o.page.textContent('#lfTheme'));
     ok('it holds your title, flair and the badges you show, and shows them as they will be seen', await o.page.locator('#lfCustom .rk-set').count() >= 3 && await o.page.locator('#lfCustom #lfCuPv b').count() === 1);
     ok('the colour, the mode and the earned colours are on the same screen as the title and flair', await o.page.locator('#lfCustom #lfWheel').count() === 1 && await o.page.locator('#lfCustom #lfMode').count() === 1 && await o.page.locator('#lfCustom #lfThemes').count() === 1);
     ok('and Settings no longer carries those rows', await o.page.locator('#lfSet .rk-set').count() === 0);
@@ -2695,7 +2738,7 @@ const freeze = (at) => `(() => {
     ok('every one of the milestone, badge and consistency titles moves', names.every((n) => eff[n] && eff[n].length > 0), eff);
     const sig = names.map((n) => eff[n].slice().sort().join('+'));
     ok('and no two do it the same way', new Set(sig).size === names.length, sig);
-    ok('Elite, Veteran, Master, Legend, Relentless and Mythic keep their names as words', await p7.evaluate(() => ['elite', 'veteran', 'master', 'legend', 'relentless', 'mythic'].map((n) => window.__tt.lfTitleEl(n).textContent.trim().toLowerCase()).join()) === 'elite,veteran,master,living legend,relentless,mythic');
+    ok('the six drawn letter by letter (Elite to Mythic, as they are named now) still read as words', await p7.evaluate(() => ['elite', 'veteran', 'master', 'legend', 'relentless', 'mythic'].map((n) => window.__tt.lfTitleEl(n).textContent.trim().toLowerCase()).join()) === 'top shelf,old guard,iron sage,living legend,no mercy,myth maker', await p7.evaluate(() => ['elite', 'veteran', 'master', 'legend', 'relentless', 'mythic'].map((n) => window.__tt.lfTitleEl(n).textContent).join()));
     await c7.close();
     const c8 = await browser.newContext(Object.assign({}, PHONE, { reducedMotion: 'reduce' }));
     await c8.addInitScript(freeze('2026-10-30T18:00:00')); await c8.addInitScript(`try { localStorage.setItem('lift.frames.v1', '1'); } catch (e) {}`);
@@ -2750,21 +2793,21 @@ const freeze = (at) => `(() => {
     await c3.route(/\/lift\/(index\.html)?(\?.*)?$/, async (r) => {
       let h = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8');
       const i = h.lastIndexOf('})();');
-      h = h.slice(0, i) + 'window.__t = {}; ["lfBadges", "bdSpec", "ymd", "today", "BD_DST"].forEach(function (k) { try { window.__t[k] = eval(k); } catch (e) {} });' + h.slice(i);
+      h = h.slice(0, i) + 'window.__t = {}; ["lfBadges", "bdSpec", "ymd", "today"].forEach(function (k) { try { window.__t[k] = eval(k); } catch (e) {} });' + h.slice(i);
       r.fulfill({ body: h, contentType: 'text/html' });
     });
     const pg3 = await c3.newPage();
     await pg3.goto(URL); await pg3.waitForTimeout(600);
+    /* A SHAPE FOR EACH RARITY took over from a picture for each badge: what is told apart now is the tier, by its silhouette and its colour; Mythic and hidden ones keep a look of their own */
     const r3 = await pg3.evaluate(() => {
-      const specs = __t.lfBadges().map((x) => { x.d = __t.ymd(__t.today()); const s = __t.bdSpec(x); return { id: x.b.id, look: [s.sh, s.fx || '', s.pt || '', s.c || ''].join('|') }; });
-      const by = {}; specs.forEach((s) => { (by[s.look] = by[s.look] || []).push(s.id); });
-      const dup = Object.keys(by).filter((k) => by[k].length > 1).map((k) => by[k]);
-      const ds = __t.BD_DST.map((r) => 'd' + r[0]), shapes = {};
-      ds.forEach((id, i) => { const s = specs.find((q) => q.id === id).look.split('|'); (shapes[Math.floor(i / 5)] = shapes[Math.floor(i / 5)] || new Set()).add(s[0] + s[3]); });
-      return { n: specs.length, dup, ladders: Object.keys(shapes).map((k) => shapes[k].size), ds: ds.length };
+      const t = {}, own = {}; __t.lfBadges().forEach((x) => { x.d = __t.ymd(__t.today()); const s = __t.bdSpec(x), r = x.b.r; if (r === 'm' || r === 'h') (own[r] = own[r] || new Set()).add([s.sh, s.fx || '', s.pt || '', s.c || '', s.gl].join('|')); else (t[r] = t[r] || new Set()).add(s.sh + ' ' + s.c); });
+      const n = {}; __t.lfBadges().forEach((x) => { n[x.b.r] = (n[x.b.r] || 0) + 1; });
+      return { n, tiers: Object.keys(t).map((k) => [...t[k]]), own: { m: own.m.size, h: own.h.size }, days: __t.lfBadges().filter((x) => /^d\d+$/.test(x.b.id)).map((x) => x.b.id + x.b.r).join() };
     });
-    ok('no two badges on the shelf share a silhouette, finish, pattern and colour', r3.n >= 247 && r3.dup.length === 0, r3.dup);
-    ok('the forty day streaks are eight ladders of five, each its own shape and colour', r3.ds === 40 && r3.ladders.length === 8 && r3.ladders.every((x) => x === 1), r3.ladders);
+    const flat = r3.tiers.map((q) => q[0].split(' '));
+    ok('each of the five tiers under Mythic is one silhouette in one colour, and no two tiers share either', r3.tiers.length === 5 && r3.tiers.every((q) => q.length === 1) && new Set(flat.map((q) => q[0])).size === 5 && new Set(flat.map((q) => q[1])).size === 5, r3.tiers);
+    ok('no two hidden badges look alike, and no two Mythics', r3.own.h === r3.n.h && r3.own.m === r3.n.m, [r3.own, r3.n]);
+    ok('the day streaks kept are thirty, a hundred and two hundred, a tier up each time', r3.days === 'd30c,d100u,d200r', r3.days);
     await c3.close();
   }
 
@@ -2838,7 +2881,7 @@ const freeze = (at) => `(() => {
   {
     const seed = JSON.stringify(JSON.stringify({ unit: 'kg', tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', mseen: RK_SEEN, wo: [] }));
     const open = async (ver, min, url, native = true) => {
-      const c = await newCtx(PHONE); await c.addInitScript('window.__lfNoIntro = 1;');
+      const c = await newCtx(PHONE); await c.addInitScript('window.__lfNoIntro = 1; window.__lfNoCyAsk = 1;');
       await c.addInitScript(`try { localStorage.setItem('lift.frames.v1', '1'); } catch (e) {} if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${seed});`);
       if (native) await c.addInitScript(`window.__minAsked = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({ addListener: () => Promise.resolve({ remove() {} }), caps: () => Promise.resolve({ health: false, group: false, version: '${ver}' }) }, { get: (t, k) => t[k] || (() => Promise.resolve({})) }) } };`);
       let asked = 0;
@@ -2852,7 +2895,8 @@ const freeze = (at) => `(() => {
     ok('and has one way on, the App Store', await old.page.locator('#lfForce a').count() === 1 && await old.page.getAttribute('#lfForceGo', 'href') === 'https://apps.apple.com/app/id123');
     await old.c.close();
     const tf = await open('1.4', '1.5', '');
-    ok('before the App Store page is live the one button opens TestFlight and says so', await tf.page.getAttribute('#lfForceGo', 'href') === 'itms-beta://' && /TestFlight/.test(await tf.page.textContent('#lfForceGo')));
+    /* the App Store page is live: with no address in the file the button still leads to it */
+    ok('with no address given the one button opens the app\'s own App Store page, and nothing says TestFlight', /^https:\/\/apps\.apple\.com\/app\/id\d+$/.test(await tf.page.getAttribute('#lfForceGo', 'href')) && !/TestFlight/.test(await tf.page.textContent('#lfForceGo')), await tf.page.getAttribute('#lfForceGo', 'href'));
     await tf.c.close();
     const cur = await open('1.3', '1.3', '');
     ok('an app at the minimum is left alone', cur.asked() >= 1 && await cur.page.locator('#lfForce').count() === 0);
@@ -2861,9 +2905,9 @@ const freeze = (at) => `(() => {
     ok('and so is one above it', await nw.page.locator('#lfForce').count() === 0);
     await nw.c.close();
     const bad = await open('1.2', '1.3', 'https://evil.example/');
-    ok('a link that is not the App Store is not followed: TestFlight is opened instead, until the App Store page is live', await bad.page.locator('#lfForce').count() === 1 && (await bad.page.getAttribute('#lfForceGo', 'href')) === 'itms-beta://');
+    ok('a link that is not the App Store is not followed: the app\'s own App Store page is opened instead', await bad.page.locator('#lfForce').count() === 1 && /^https:\/\/apps\.apple\.com\/app\/id\d+$/.test(await bad.page.getAttribute('#lfForceGo', 'href')));
     const none = await open('1.2', '1.3', '');
-    ok('and with none in the file the button still opens TestFlight', (await none.page.getAttribute('#lfForceGo', 'href')) === 'itms-beta://');
+    ok('and with none in the file the button still opens it', /^https:\/\/apps\.apple\.com\/app\/id\d+$/.test(await none.page.getAttribute('#lfForceGo', 'href')));
     await none.c.close();
     await bad.c.close();
     const web = await open('', '9.9', '', false);
@@ -2981,14 +3025,13 @@ const freeze = (at) => `(() => {
     const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(1200);
     await page.click('.lf-bar [data-v="lib"]'); await page.waitForTimeout(500);
-    ok('All exercises is a folded heading, shut until you open it', await page.getAttribute('#lfLibFold', 'aria-expanded') === 'false' && !(await page.locator('#lfLibList').isVisible()));
-    await page.click('#lfLibFold'); await page.waitForTimeout(250);
-    ok('pressing it opens the filters and the list, and a muscle inside is shut too', await page.getAttribute('#lfLibFold', 'aria-expanded') === 'true' && await page.locator('#lfLibList').isVisible() && await page.locator('#lfLibList .lf-gf').count() > 0 && !(await page.locator('#lfLibList .lf-list').first().isVisible()));
-    await page.click('#lfLibList .lf-gf >> nth=0'); await page.waitForTimeout(200);
-    ok('a muscle opens on its own press', await page.locator('#lfLibList .lf-list').first().isVisible());
-    await page.click('#lfLibFold'); await page.waitForTimeout(200);
-    ok('and the whole section puts away again', !(await page.locator('#lfLibList').isVisible()));
-    await page.click('#lfLibFold'); await page.waitForTimeout(200); await page.locator('#lfLibBody .lf-seg button, #lfLibBody [role=tab], #lfLibBody button', { hasText: /^All$/ }).first().click(); await page.waitForTimeout(300);
+    /* it is a screen of its own now, off Quick actions, in place of a fold under them */
+    ok('the exercises are not on the page itself: Quick actions has the library as a button', await page.locator('#lfLibOpen').count() === 1 && await page.locator('#lfLibList').count() === 0);
+    await page.click('#lfLibOpen'); await page.waitForTimeout(700);
+    ok('pressing it opens the filters and the list, every muscle open under its name', await page.locator('#lfLibList').isVisible() && await page.locator('#lfLibList .lf-gf').count() > 0 && await page.locator('#lfLibList .lf-list').first().isVisible() && await page.locator('#lfLibList button.lf-gf').count() === 0);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+    ok('and the whole of it puts away again', await page.locator('#lfLibList').count() === 0);
+    await page.click('#lfLibOpen'); await page.waitForTimeout(700); await page.locator('#lfLibBody .lf-seg button, #lfLibBody [role=tab], #lfLibBody button', { hasText: /^All$/ }).first().click(); await page.waitForTimeout(300);
     const all = await page.evaluate(() => { var o = []; document.querySelectorAll('#lfLibList .lf-li-t b').forEach((b) => o.push(b.textContent.toLowerCase())); return o; });
     ok('no two exercises on the list share a name', new Set(all).size === all.length, String(all.length));
     ok('the list is a long one now, with machine and dumbbell variations in it', all.length > 280 && all.some((n) => /^machine /.test(n)) && all.some((n) => /^dumbbell /.test(n)) && all.some((n) => /plate-loaded/.test(n)), String(all.length));
@@ -3006,7 +3049,9 @@ const freeze = (at) => `(() => {
     ok('Steady, three months, is on the shelf', await co.count() === 1);
     await co.scrollIntoViewIfNeeded(); await page.waitForFunction(() => { const i = [...document.querySelectorAll('#lfBadges .lf-bdi')].find((x) => /Steady/.test(x.textContent)); const im = i && i.querySelector('.lf-coin img'); return im && im.getAttribute('src'); }, null, { timeout: 60000 }).catch(() => {});
     const src = await co.locator('img').getAttribute('src');
-    ok('its picture is drawn on the phone, not the old pre-made medal', !!src && !/^bd\//.test(src), String(src).slice(0, 40));
+    /* pictures are made once with the coin art and shipped now, under the art's own version: a change of art is a new address, so an old medal can never be the one shown */
+    const appS = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8'), ver = (appS.match(/var BD_VER = '(\w+)'/) || [])[1];
+    ok('its picture is the one made for this version of the art, or drawn on the phone', !!src && (src === 'bd/mo3.webp?v=' + ver && /BD_STATIC = [^;]*"mo3"/.test(appS) || !/^bd\//.test(src)), String(src).slice(0, 40));
     await c.close();
     const two = await ctx({ unit: 'kg', goal: 3, wo }, '2026-10-30T18:00:00', true);
     for (let k = 0; k < 8 && await two.page.locator('.lf-cv').count(); k++) { await two.page.locator('.lf-cv-x').first().click(); await two.page.waitForTimeout(500); }
@@ -3022,6 +3067,8 @@ const freeze = (at) => `(() => {
   {
     const wo = [0, 1, 3].map((i) => { const d = new Date(2026, 9, 26 + i, 9, 0); return { id: 'b' + i, d: '2026-10-' + (26 + i), s: d.getTime(), e: d.getTime() + 3600e3, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }] }] }; });
     const { c, page } = await ctx({ unit: 'kg', goal: 5, wo }, '2026-10-30T18:00:00');
+    /* by day first: this file opens dark unless told */
+    await page.evaluate(() => localStorage.setItem('lift.mode.v1', 'light')); await page.reload(); await page.waitForTimeout(500);
     const look = () => page.evaluate(() => ({ on: lfBali.on, font: getComputedStyle(document.body).fontFamily, card: getComputedStyle(document.querySelector('#lfYou .lf-card')).backgroundColor, bg: getComputedStyle(document.body).backgroundColor, sheets: document.querySelectorAll('head style').length, hi: !!document.querySelector('#lbHi') }));
     const pick = async (n) => { await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfTheme'); await settle(page); const nav = page.waitForEvent('load', { timeout: 8000 }); await page.click('[data-look="' + n + '"]'); await nav; await page.waitForTimeout(500); };
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
@@ -3091,6 +3138,9 @@ const freeze = (at) => `(() => {
     await c.close();
   }
 
+  /* every page above reported into one list, and only the first had ever been read. A buzz before the first tap is the browser's own note, and a 503 is this file standing in for the worker */
+  const threw = errors.filter((e) => !/navigator\.vibrate|Failed to load resource/.test(e));
+  ok('and nothing threw on any page in this file', threw.length === 0, threw.slice(0, 5));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
