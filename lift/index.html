@@ -2292,7 +2292,9 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 @keyframes cv-eye { 0%, 40% { background-position: 100% 0; } 100% { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .lf-cv.is-eye .lf-cv-n { animation: none; } }
 .lf-cv-cap p { color: var(--dim); font-size: 14px; line-height: 1.45; margin: 0; }
-.lf-cv-h { color: var(--quiet); font-size: 12px; margin-top: 14px; }
+.lf-cv:focus, .lf-cv-stage:focus { outline: none; }
+.lf-cv-stage:focus-visible { outline: 2px solid var(--focus); outline-offset: -6px; border-radius: 24px; }
+.lf-cv-h { color: var(--dim); font-size: 12px; margin-top: 14px; }
 .lf-cv-nx { margin: 14px auto 0; width: min(240px, 80%); color: var(--quiet); font-size: 12px; }
 .lf-cv-nx b { color: var(--ink); font-weight: 650; } .lf-cv-nx span { font-variant-numeric: tabular-nums; }
 .lf-cv-bar { display: block; height: 4px; margin-top: 8px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; }
@@ -3562,7 +3564,8 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-stkt { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.2; color: var(--ink); padding: 2px 0; }
 .lf-stkt small { font-size: 11px; font-weight: 500; color: var(--dim); line-height: 1.25; text-wrap: balance; }
 .lf-stkt.is-lock { color: var(--dim); }
-.lf-stkt > .lf-nkp { position: absolute; top: 0; right: -4px; z-index: 4; }
+.lf-stkt em { font-style: normal; font-size: 11px; font-weight: 700; margin-top: -3px; font-variant-numeric: tabular-nums; }
+.lf-stkt > .lf-nkp { position: absolute; top: -6px; right: -4px; z-index: 4; }
 /* eleven of them to a shelf: each is its own colour already, and a glow behind every one was a smudge */
 .lf-coin.rar-x.is-scene.is-xm:not(.is-fx)::before { display: none; }
 .lf-coin.is-xm > img { filter: drop-shadow(0 3px 5px rgba(0,0,0,.22)) !important; }
@@ -5933,9 +5936,9 @@ var LF_STK = [
 function lfXmIn(d) { return /^\d{4}-12-(0[1-9]|1\d|2[0-5])$/.test(d || ''); }
 var lfXmMemo = null;
 function lfXmEarn() {
-  var key = S.wo.length + ':' + (S.wo.length ? S.wo[S.wo.length - 1].s : 0) + ':' + S.goal + ':' + (S.gh || []).length + ':' + (S.wo.length ? S.wo[0].s : 0);
+  var key = S.wo.length + ':' + (S.wo.length ? S.wo[S.wo.length - 1].s : 0) + ':' + S.goal + ':' + (S.gh || []).length + ':' + (S.wo.length ? S.wo[0].s : 0) + ':' + ymd(today());
   if (lfXmMemo && lfXmMemo.k === key) return lfXmMemo.v;
-  var out = {}, by = {};
+  var out = {}, by = {}, now = {};
   var give = function (id, d) { if (!out[id] || d < out[id]) out[id] = d; };
   S.wo.forEach(function (w) { if (lfXmIn(w.d)) (by[w.d.slice(0, 4)] = by[w.d.slice(0, 4)] || []).push(w); });
   Object.keys(by).forEach(function (y) {
@@ -5945,6 +5948,8 @@ function lfXmEarn() {
       if (prd.indexOf(w.d) < 0 && lfWoPrs(w).length) prd.push(w.d);
       sets += woSets(w); if (sets >= 100) give('star', w.d);
     });
+    /* how far along the counted ones are, while this December is still running */
+    if (lfXmIn(ymd(today())) && +y === today().getFullYear()) now = { bauble: [days.length, 5], gift: [days.length, 10], star: [sets, 100], snowflake: [prd.length, 3] };
     if (days.length) give('tree', days[0]);
     if (days.length >= 5) give('bauble', days[4]);
     if (days.length >= 10) give('gift', days[9]);
@@ -5956,12 +5961,12 @@ function lfXmEarn() {
     Object.keys(wk).forEach(function (m) { if (wk[m].length >= 3) give('gingerbread', wk[m][2]); var gq = lfGoalAt(parseYmd(m)); if (gq > 0 && wk[m].length >= gq) give('candycane', wk[m][gq - 1]); });
     for (i = 2; i < days.length; i++) if (Math.round((parseYmd(days[i]) - parseYmd(days[i - 2])) / 864e5) === 2 && Math.round((parseYmd(days[i - 1]) - parseYmd(days[i - 2])) / 864e5) === 1) { give('bell', days[i]); break; }
   });
-  lfXmMemo = { k: key, v: out }; return out;
+  lfXmMemo = { k: key, v: out, p: now }; return out;
 }
 function lfXmEarnKeys() { return Object.keys(lfXmEarn()); }
 function lfXmN() { return lfXmEarnKeys().length; }
 /* one of them as the shelf, the viewer and a friend's row take a badge. sk is its own id, which is what the record and a friend's phone know it by. */
-function lfXmX(id, d, fr) { var it = LF_STK.filter(function (x) { return x[0] === id; })[0]; return { b: { id: 'xm' + id, sk: id, n: it[1], d: it[2] + '.', r: 'x', k: 'feat', c: it[3], bk: [it[1]] }, d: d || '', p: null, fr: fr ? 1 : 0 }; }
+function lfXmX(id, d, fr) { if (!d && !fr) lfXmEarn(); var it = LF_STK.filter(function (x) { return x[0] === id; })[0]; return { b: { id: 'xm' + id, sk: id, n: it[1], d: it[2] + '.', r: 'x', k: 'feat', c: it[3], bk: [it[1]] }, d: d || '', p: d || fr ? null : lfXmMemo.p[id] || null, fr: fr ? 1 : 0 }; }
 function lfNkStkKeys() { return lfXmEarnKeys().filter(function (id) { return !lfNk('sk:' + id); }).map(function (id) { return 'sk:' + id; }); }
 function lfNkStkCount() { return lfNkStkKeys().length; }
 /* CHRISTMAS MEDALS ON YOUR PROFILE: only ones you have earned, three at most. They stand where your badges would, so having any means having no badges up. */
@@ -5981,10 +5986,11 @@ function lfStickerCard() {
     if (nkc) { var tb = el('<div class="lf-bopts is-one"><div class="lf-bl"></div></div>'); $('.lf-bl', tb).appendChild(nkc); bd.appendChild(tb); }
     var g = el('<div class="lf-stkg"></div>'), e = lfXmEarn();
     LF_STK.forEach(function (it) {
-      var id = it[0], on = !!e[id], t = el('<div class="lf-stkt"></div>'), c = lfCoinBtn(lfXmX(id, e[id]), 92);
+      var id = it[0], on = !!e[id], t = el('<div class="lf-stkt"></div>'), x = lfXmX(id, e[id]), c = lfCoinBtn(x, 92);
       t.dataset.id = id; t.classList.toggle('is-lock', !on); t.appendChild(c);
       var n = el('<span></span>'); n.textContent = it[1]; t.appendChild(n);
       var sm = el('<small></small>'); sm.textContent = it[2]; t.appendChild(sm);
+      if (x.p) { var pg = el('<em></em>'); pg.textContent = x.p[0] + ' of ' + x.p[1]; t.appendChild(pg); }
       if (on && !lfNk('sk:' + id)) { t.appendChild(lfNkPill()); c.addEventListener('click', function () { lfNkSet('sk:' + id); var p = $('.lf-nkp', t); if (p) p.remove(); lfNkRefresh(); }); }
       g.appendChild(t);
     });
@@ -8272,7 +8278,7 @@ function lfFinish(endAt, auto) {
   clearInterval(tick);
   if (sessSheet) sessSheet.close(true); sessSheet = null;
   lfWkHold = 1; lfRender(); buzz([15, 50, 15]);
-  var ul = lfUlPick(w.d);
+  var ul = lfUlPick(w.d); bdLiveWait = performance.now() + 2600;
   setTimeout(function () { lfSummary(w, prs); }, 260);
   if (auto) setTimeout(function () { lfToast('Finished for you. It ended at ' + lfClockAt(w.e) + ', your last set'); }, 700);
   /* an Epic or rarer badge takes the place of the confetti, and the milestone moments wait for it to close */
@@ -20382,9 +20388,11 @@ function bdLiveOff(coin) {
   if (it.cv.parentNode) it.cv.parentNode.removeChild(it.cv); var im = coin.querySelector('img'); if (im) im.style.visibility = '';
   bdDrop(it.g); setTimeout(bdLiveNext, 100);
 }
+var bdLiveWait = 0;
 function bdLiveOn(coin) { if (bdLiveMap.has(coin) || bdLiveQ.indexOf(coin) >= 0) return; bdLiveQ.push(coin); bdLiveNext(); }
 function bdLiveNext() {
-  if (bdLiveBusy || !bdLiveQ.length || bdViewOn || bdBusy) { if (bdLiveQ.length && !bdViewOn) setTimeout(bdLiveNext, 400); return; }
+  /* building one holds the page for a moment, so it never happens under the card that celebrates a badge, or in the first seconds of a finished workout: the medals on the summary held that card back by whole seconds */
+  if (bdLiveBusy || !bdLiveQ.length || bdViewOn || bdBusy || performance.now() < bdLiveWait || document.querySelector('.lf-ul')) { if (bdLiveQ.length && !bdViewOn) setTimeout(bdLiveNext, 400); return; }
   if (bdLiveMap.size >= BD_LIVEMAX) return;
   var coin = bdLiveQ.shift(); if (!coin || !coin.isConnected || !coin._lx) return bdLiveNext();
   bdLiveBusy = true;
@@ -20470,7 +20478,8 @@ function lfCoinView(x, earnedNow) {
     if (x.b.t === 5) tl.classList.add('is-owner');
     tl.textContent = x.b.t === 5 ? 'One of one' : rt.n + (x.b.lv ? ' \u00b7 Level ' + x.b.lv : '');
     tl.style.setProperty('--gl', rt.c);
-    $('.lf-cv-cap', v).insertBefore(tl, $('.lf-cv-k', v)); }
+    /* a Christmas medal says so on the next line: the tier over it was the same thing twice */
+    if (!x.b.sk) $('.lf-cv-cap', v).insertBefore(tl, $('.lf-cv-k', v)); }
   /* THE SHOWCASE: three of yours, chosen here, are what friends see */
   if (x.d && !x.fr && BADGE[x.b.id]) {
     var scb = el('<button type="button" class="lf-btn lf-cv-sc" id="lfShowBtn"></button>');
@@ -20503,11 +20512,22 @@ function lfCoinView(x, earnedNow) {
   }
   function close(instant) {
     if (done) return; done = true; if (lfCvOpen === api) lfCvOpen = null; cancelAnimationFrame(raf); document.removeEventListener('keydown', esc); v.classList.remove('is-up'); vb.classList.remove('is-up');
+    if (instant !== true && from && from.isConnected && from.focus) try { from.focus({ preventScroll: true }); } catch (e) {}
     /* the renderer is shared, so a viewer put away by another opening must be cleared NOW: its delayed clean-up would otherwise lift the canvas out of the new one */
     var fin = function () { if (aw) bdViewKeep(aw); if (r) { r.domElement.classList.remove('is-on'); if (r.domElement.parentNode) r.domElement.parentNode.removeChild(r.domElement); } bdViewOn = false; v.remove(); vb.remove(); if (!stack.length) document.body.classList.remove('lf-lock'); bdPump(); };
     if (instant === true) fin(); else setTimeout(fin, 240);
   }
-  function esc(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+  /* THE KEYBOARD AND VOICEOVER get what a finger gets: the page says what it is, holds the focus while it is up and gives it back after, Enter taps the badge and the arrows turn it */
+  var from = document.activeElement, press = null, turn = null;
+  v.setAttribute('aria-label', x.b.n); v.tabIndex = -1; stage.tabIndex = 0; stage.setAttribute('role', 'button'); stage.setAttribute('aria-label', x.b.n + '. ' + (BD_SCENE[x.b.id] ? 'Tap it' : 'Tap to flip'));
+  try { v.focus({ preventScroll: true }); } catch (e) {}
+  stage.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && press) { e.preventDefault(); press(); } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && turn) { e.preventDefault(); turn(e.key === 'ArrowLeft' ? -1 : 1); } });
+  function esc(e) {
+    if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
+    if (e.key !== 'Tab') return;
+    var f = [$('.lf-cv-x', v), stage].concat($$('.lf-cv-cap button', v)), i = f.indexOf(document.activeElement);
+    e.preventDefault(); f[i < 0 ? (e.shiftKey ? f.length - 1 : 0) : (i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+  }
   document.addEventListener('keydown', esc);
   $('.lf-cv-x', v).addEventListener('click', function () { close(); });
   /* IT OPENS AT ONCE: the shelf's own picture of it fills the stage while
@@ -20565,7 +20585,9 @@ function lfCoinView(x, earnedNow) {
       if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m += Math.abs(dx) + Math.abs(dy);
       ry += dx * .012; rx = Math.max(-.6, Math.min(.6, rx + dy * .008)); vy = dx * .012; vx = dy * .004; drag.x = e.clientX; drag.y = e.clientY;
     });
-    stage.addEventListener('pointerup', function () { if (drag && drag.m < 6) { if (aw.userData.tap) { tapAt = performance.now(); aw.userData.tap(tapAt / 1000); buzz(12); } else vy = .21 * (Math.cos(ry) > 0 ? 1 : -1); } drag = null; });
+    stage.addEventListener('pointerup', function () { if (drag && drag.m < 6) press(); drag = null; });
+    press = function () { if (aw.userData.tap) { tapAt = performance.now(); aw.userData.tap(tapAt / 1000); buzz(12); } else vy = .21 * (Math.cos(ry) > 0 ? 1 : -1); };
+    turn = function (d) { vy = d * .12; };
     stage.addEventListener('pointercancel', function () { drag = null; });
     });
   });
