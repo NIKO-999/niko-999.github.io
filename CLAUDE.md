@@ -104,6 +104,19 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  THE FESTIVE BADGES ARE THINGS, NOT PINS, on request ("rare badges for days
+  like Christmas Eve, Christmas Day and New Year's, with their own rare look"):
+  a tier of their own (`x`, Festive) in `BD_SCENE`, drawn whole in 3D. A snow
+  globe (24 Dec), an emerald present (25), a red boxing glove (26), a pocket
+  watch at a minute to twelve (31), a gold firework (1 Jan), and a snowflake
+  with five stones for all five days in one season, December to January. Each
+  moves, and a tap makes it do its own thing. Not won, the slot says ??? like a
+  hidden one: only the heading says there are six. A colour that is not metal
+  takes a third of the studio's light (`K.mat`) or it comes out a pastel, and a
+  point's size ignores the lens, so it is written 4.5 times up (`K.dots`).
+  Change one and redraw its picture: `ONLY=` on `tools/badge-stills-render.js`,
+  `MERGE=1` on `make-badge-stills.py`, and the `s1` in `bdKey` and
+  `bdStaticUrl` goes up, never `BD_VER`, which fetches every badge again.
   Its site is `solva/` (`lift/about/` only forwards there): `index.html` is a bar
   over a frame, whose icon opens the looks to pick from, on request (a row of all
   eight was there first),

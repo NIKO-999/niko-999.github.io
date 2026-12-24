@@ -1994,11 +1994,11 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-coin[data-m="lock"], .lf-cv-stage[data-m="lock"] { --ca: #5a5c63; --cb: #2c2d31; }
 .lf-coin img { position: absolute; inset: -6%; width: 112%; height: 112%; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); transition: transform .2s var(--ease); }
 .lf-coin img:not([src]) { display: none; }
-:root { --rt-h: #e879f9; --rt-c: #c9ced8; --rt-u: #5ff0a0; --rt-r: #6db4ff; --rt-e: #b99cff; --rt-l: #ffc94a; --rt-m: #ff7ab8; }
-:root[data-mode="light"] { --rt-h: #a21caf; --rt-c: #555d6b; --rt-u: #0b7a43; --rt-r: #1a62c4; --rt-e: #5b3fd6; --rt-l: #8f5b00; --rt-m: #c21c5f; }
+:root { --rt-h: #e879f9; --rt-c: #c9ced8; --rt-u: #5ff0a0; --rt-r: #6db4ff; --rt-e: #b99cff; --rt-l: #ffc94a; --rt-m: #ff7ab8; --rt-x: #ffd27a; }
+:root[data-mode="light"] { --rt-h: #a21caf; --rt-c: #555d6b; --rt-u: #0b7a43; --rt-r: #1a62c4; --rt-e: #5b3fd6; --rt-l: #8f5b00; --rt-m: #c21c5f; --rt-x: #8a5a00; }
 /* A BADGE'S NAME WEARS ITS TIER, so the title and the glow say the same thing. Earned ones only: an unearned name stays plain. */
 .lf-bdi[data-r="c"] b, .lf-cv[data-r="c"] .lf-cv-n { color: var(--rt-c); } .lf-bdi[data-r="u"] b, .lf-cv[data-r="u"] .lf-cv-n { color: var(--rt-u); } .lf-bdi[data-r="r"] b, .lf-cv[data-r="r"] .lf-cv-n { color: var(--rt-r); }
-.lf-bdi[data-r="e"] b, .lf-cv[data-r="e"] .lf-cv-n { color: var(--rt-e); } .lf-bdi[data-r="h"] b, .lf-cv[data-r="h"] .lf-cv-n { color: var(--rt-h); } .lf-bdi[data-r="l"] b, .lf-cv[data-r="l"] .lf-cv-n { color: var(--rt-l); } .lf-bdi[data-r="m"] b, .lf-cv[data-r="m"] .lf-cv-n { color: var(--rt-m); }
+.lf-bdi[data-r="e"] b, .lf-cv[data-r="e"] .lf-cv-n { color: var(--rt-e); } .lf-bdi[data-r="h"] b, .lf-cv[data-r="h"] .lf-cv-n { color: var(--rt-h); } .lf-bdi[data-r="l"] b, .lf-cv[data-r="l"] .lf-cv-n { color: var(--rt-l); } .lf-bdi[data-r="m"] b, .lf-cv[data-r="m"] .lf-cv-n { color: var(--rt-m); } .lf-bdi[data-r="x"] b, .lf-cv[data-r="x"] .lf-cv-n { color: var(--rt-x); }
 /* LEVELS: the card on Home, the emblem beside a name, and the sheet that says how XP works */
 .lf-lvc { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 2px 6px; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
 .lf-lvc-e { flex: none; display: block; position: relative; width: 30px; height: 30px; } .lf-lve { display: block; overflow: visible; }
@@ -2018,7 +2018,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-lvs-f { margin-top: 12px; padding: 0 16px; } .lf-lvs-f .lf-fold-b { padding: 0; } .lf-lvs-f .lf-cap { font-size: 15px; font-weight: 600; color: var(--ink); } .lf-lvs-how[hidden] { display: none; } .lf-lvs-how { padding-bottom: 8px; }
 .lf-lvs-s { margin: 18px 0 6px; } .lf-lvs-l > div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; font-size: 15px; } .lf-lvs-l > div + div { border-top: 1px solid var(--hair); } .lf-lvs-l span { min-width: 0; } .lf-lvs-l b { flex: none; font-weight: 700; white-space: nowrap; }
 .lf-coin.rar-c { --gc: #9aa0aa; --gr: 6px; --ga: 22%; } .lf-coin.rar-u { --gc: #2ee68a; --gr: 9px; --ga: 40%; } .lf-coin.rar-r { --gc: #3d9bff; --gr: 11px; --ga: 50%; }
-.lf-coin.rar-e { --gc: #a259ff; --gr: 13px; --ga: 58%; } .lf-coin.rar-l { --gc: #ffc02e; --gr: 15px; --ga: 62%; } .lf-coin.rar-m { --gc: #ff4f8b; }
+.lf-coin.rar-e { --gc: #a259ff; --gr: 13px; --ga: 58%; } .lf-coin.rar-l { --gc: #ffc02e; --gr: 15px; --ga: 62%; } .lf-coin.rar-m { --gc: #ff4f8b; } .lf-coin.rar-x { --gc: #f2b94a; --gr: 5px; --ga: 45%; }
 .lf-coin[class*="rar-"]:not(.is-fx) img { filter: drop-shadow(0 0 var(--gr) var(--gc)) drop-shadow(0 0 calc(var(--gr) * 2) color-mix(in srgb, var(--gc) 55%, transparent)) drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
 .lf-coin[class*="rar-"]:not(.is-fx)::before { content: ''; position: absolute; inset: -22%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) var(--ga), transparent), transparent); }
 .lf-coin .lf-bdlive { position: absolute; inset: -6%; width: 112%; height: 112%; display: block; pointer-events: none; }
@@ -2115,6 +2115,13 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 /* a scene is an object in its own weather: no ring round it */
 .lf-cv-stage.is-scene::before, .lf-coin.is-scene::before { display: none; }
 .lf-coin.is-scene .lf-myth { display: none; }
+/* FESTIVE: gold light on one side of it and ice on the other, going round slowly. Quieter than a mythic's rainbow, and nothing else on the shelf is two colours */
+.lf-coin.rar-x.is-scene:not(.is-fx)::before { display: block; inset: -26%; background: conic-gradient(from 0deg, #f2b94a, #fff3d2 20%, #8fc4ff 50%, #dcecff 70%, #f2b94a); -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 100%); mask: radial-gradient(closest-side, #000 30%, transparent 100%); filter: blur(6px); opacity: .42; animation: lf-halo 14s linear infinite; }
+:root[data-mode="light"] .lf-coin.rar-x.is-scene:not(.is-fx)::before { opacity: .6; }
+.is-fest .lf-hidq { background: linear-gradient(135deg, color-mix(in srgb, #f2b94a 26%, transparent), color-mix(in srgb, #6fb0ff 26%, transparent)); color: var(--rt-x); }
+.lf-ul.is-x .lf-ul-halo { background: radial-gradient(circle, #ffe3a1 0%, #8fc4ff 38%, transparent 66%); }
+.lf-ul.is-x .lf-ul-sp { border-radius: 50%; background: #fff; box-shadow: 0 0 6px #cfe6ff; } .lf-ul.is-x .lf-ul-sp:nth-of-type(3n) { background: #f2b94a; box-shadow: 0 0 6px #f2b94a; }
+@media (prefers-reduced-motion: reduce) { .lf-coin.rar-x.is-scene::before { animation: none; } }
 @keyframes lf-mythspin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 .lf-cv-tier.is-fx { background: var(--gl); }
 @media (prefers-reduced-motion: reduce) { .lf-coin.is-fx::before, .lf-coin.is-fx.is-t3::before, .lf-coin.is-fx.is-t4::before, .lf-coin.is-fx.is-t4 img, .lf-myth s, .lf-cv-stage.is-fx.is-t4::before { animation: none; } }
@@ -2279,7 +2286,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
   padding: calc(var(--safe-t) + 12px) 16px calc(var(--safe-b) + 24px); }
 .lf-cv.is-up { opacity: 1; }
 .lf-cv[data-r] { --rv: #9aa0aa; background: radial-gradient(80% 58% at 50% 36%, color-mix(in srgb, var(--rv) 46%, transparent), color-mix(in srgb, var(--rv) 14%, transparent) 55%, transparent 80%), var(--bg); }
-.lf-cv[data-r="u"] { --rv: #2ee68a; } .lf-cv[data-r="r"] { --rv: #3d9bff; } .lf-cv[data-r="e"] { --rv: #a259ff; } .lf-cv[data-r="l"] { --rv: #ffc02e; } .lf-cv[data-r="m"] { --rv: #ff4f8b; }
+.lf-cv[data-r="u"] { --rv: #2ee68a; } .lf-cv[data-r="r"] { --rv: #3d9bff; } .lf-cv[data-r="e"] { --rv: #a259ff; } .lf-cv[data-r="l"] { --rv: #ffc02e; } .lf-cv[data-r="m"] { --rv: #ff4f8b; } .lf-cv[data-r="x"] { --rv: #5f93e6; }
 :root[data-mode="light"] .lf-cv[data-r] { background: radial-gradient(80% 58% at 50% 36%, color-mix(in srgb, var(--rv) 34%, transparent), color-mix(in srgb, var(--rv) 10%, transparent) 55%, transparent 80%), var(--bg); }
 .lf-cvb { position: fixed; inset: 0; z-index: 69; background: var(--bg); opacity: 0; transition: opacity .22s; pointer-events: none; }
 .lf-cvb.is-up { opacity: 1; }
@@ -8443,15 +8450,15 @@ function lfCelebrate(big) {
   requestAnimationFrame(frame);
   setTimeout(function () { if (wr.isConnected) wr.remove(); }, 8000);
 }
-/* THE UNLOCK MOMENT, for a workout that earned an Epic, Legendary, Mythic or Hidden badge. The rarest one plays and the rest are named under it; every badge in it is marked seen when it closes, so the viewer does not announce them a second time. */
-var LF_UL_RANK = { m: 4, h: 3, l: 2, e: 1 };
+/* THE UNLOCK MOMENT, for a workout that earned an Epic, Legendary, Mythic, Festive or Hidden badge. The rarest one plays and the rest are named under it; every badge in it is marked seen when it closes, so the viewer does not announce them a second time. */
+var LF_UL_RANK = { m: 4, x: 3.5, h: 3, l: 2, e: 1 };
 function lfUlPick() {
   var fresh = lfBadges().concat(lfMedals()).filter(function (x) { return x.d && !S.bseen[x.b.id]; });
   var big = fresh.filter(function (x) { return LF_UL_RANK[x.b.r]; }).sort(function (a, c) { return LF_UL_RANK[c.b.r] - LF_UL_RANK[a.b.r]; });
   return big.length ? { x: big[0], fresh: fresh } : null;
 }
 function lfUnlock(pk, done) {
-  var x = pk.x, r = x.b.r, rt = BD_RT[r], f = { e: [1.25, 18], l: [1.35, 22], m: [1.55, 30], h: [1.9, 20] }[r];
+  var x = pk.x, r = x.b.r, rt = BD_RT[r], f = { e: [1.25, 18], l: [1.35, 22], m: [1.55, 30], h: [1.9, 20], x: [1.5, 36] }[r];
   var v = el('<div class="lf-ul" role="dialog" aria-modal="true"><div class="lf-ul-c"><div class="lf-ul-st"><div class="lf-ul-halo"></div><div class="lf-ul-ring"></div><div class="lf-ul-md"><img alt=""></div>' + (r === 'h' ? '<div class="lf-ul-q" aria-hidden="true">?</div>' : '') + '</div>'
     + '<div class="lf-ul-tx"><div class="lf-ul-k"><i></i><span></span></div><div class="lf-ul-n"></div><p class="lf-ul-d"></p><p class="lf-ul-also" hidden></p><div class="lf-ul-b"><button type="button" class="lf-ul-sh">See shelf</button><button type="button" class="is-go lf-ul-ok">Nice</button></div></div></div></div>');
   v.classList.add('is-' + r); v.style.setProperty('--c', rt.c); v.style.setProperty('--d1', f[0] + 's');
@@ -17340,12 +17347,14 @@ var BD_SHEEN = { ss1: 1, ds1: 1, wu1: 1, wo10: 1, st4: 1, tgtall: 1, tgt4: 1, qu
 var BD_FXGL = { tempest: '#7fb2ff', jet: '#8d93a6', magma: '#ff5a1f', prism: '#e48bff', nebula: '#a855f7', void: '#ff8a2a', inferno: '#ff4d1a', crystal: '#c7f0ff', storm: '#5ad1ff', marble: '#f5d27a', circuit: '#2bffb0', galaxy: '#8b7cff', sunrise: '#ffb347', lava: '#ff5a1f', ice: '#8fd8ff', aurora: '#3dffb0', neon: '#ff3df2', molten: '#ffc94a', opal: '#d9c8ff', carbon: '#7aa2ff', emerald: '#2ee68a', holo: '#b9e6ff', plasma: '#c25cff', obsidian: '#ffcf6b' };
 /* THE LADDERS. Every kind of medal that counts something is five rungs: a first, a second, a third, an exotic and a mythic. The rung decides the look, so it is written down once here and the tier tables are made from it: the first is a sheen, the second and third are finishes with their level, the fourth is exotic (a pattern moving through metal) and the fifth is mythic (something happening inside it). Where a kind already had medals they are the rungs; where a rung was missing it is made below. Series that are one-offs (a Friday the thirteenth) stay single. */
 /* EVERY BADGE IS ONE OF SIX TIERS, and the tier is how hard it is to earn: the weeks of steady training it takes, with a streak counted far heavier than its length because one miss starts it again. Worked out once, here, and pinned by hand where the time is a guess (the volume ones). c u r e l m = common, uncommon, rare, epic, legendary, mythic. */
-var BD_RAR = { witching: 'h', marathon: 'h', lucky7: 'h', mirror: 'h', piday: 'h', clockwork: 'h', eleven: 'h', five5: 'h', nyday: 'h', valentine: 'h', lunar: 'h', easter: 'h', halloween: 'h', xmas: 'h', stpat: 'h', nyeve: 'h', bestwk: 'r', plateau: 'e', climb: 'l', formback: 'e', owner: 'm', creator: 'm', slayer: 'm', abs100:'e',allmus:'u',allmus2:'r',allmus3:'r',allmus4:'r',arm200:'e',atlas:'l',back:'u',bk200:'e',cardio100:'e',cardio200:'l',cardio25:'r',cardio400:'l',cardio50:'r',cdh10:'u',cdh25:'r',cdh50:'e',cdh75:'e',cdwk:'u',century:'r',chest200:'e',colossus:'c',d100:'u',d200:'r',d30:'c',dawn:'l',dec31:'r',dl1:'u',dl2:'e',dl3:'l',dl4:'l',dontmiss:'l',drakefire:'l',ds1:'c',ds2:'c',ds3:'r',dsm:'e',dsx:'e',duo1:'c',duo200:'e',duo50:'r',early:'c',early75:'e',ex100:'e',ex15:'u',ex80:'r',explore:'r',fb1:'u',fb2:'e',fb3:'l',fb4:'l',first:'c',forge:'r',friday13:'r',fullbody:'r',goal:'u',hr1000:'l',hr25:'u',hr250:'e',ib1:'u',ib2:'e',ib3:'l',ib4:'l',ice1:'c',ice2:'u',ice3:'r',ice4:'e',ice5:'e',incl10:'u',inclhr:'r',ironwk:'e',koipond:'e',lead1:'c',lead10:'r',lead52:'l',leap:'l',leg200:'e',leviathan:'m',long:'u',lungs:'r',marb1:'e',marb2:'e',marb3:'e',marb4:'e',marb5:'e',mo12:'e',mo18:'e',mo24:'l',mo3:'r',mo6:'e',mon20:'e',newyear:'r',night:'l',oh1:'u',oh2:'e',oh3:'l',oh4:'l',onfire:'e',ouroboros:'m',owl:'c',owl75:'e',pack:'e',phoenix:'e',plan1:'c',plan12:'u',plan26:'r',plan4:'c',plan52:'e',plate200:'l',plate210:'l',plate3:'e',plate4:'l',post200:'e',pr:'c',pr10:'e',pr100:'e',pr25:'r',pr3:'e',pr50:'e',quad:'e',rep1k:'r',rep2k:'e',rep300:'r',rp100k:'l',rp10k:'u',rp500k:'m',run21:'r',run30:'e',run60:'e',rw1:'u',rw2:'e',rw3:'l',rw4:'l',sands:'e',sets20k:'l',sets30:'u',sets40:'r',sets500:'u',sets5k:'e',setwk100:'e',seven:'u',sh200:'e',sig100:'e',sig200:'l',sig25:'r',sig400:'l',sig50:'r',sq1:'u',sq2:'e',sq3:'e',sq4:'l',sq5:'l',squad:'e',ss1:'c',ss2:'c',ss3:'r',ssm:'e',ssx:'e',st12:'l',st26:'l',st4:'e',st52:'m',stair10:'u',stairhr:'r',stormc:'l',summit:'r',tgt1:'u',tgt12:'l',tgt26:'l',tgt4:'e',tgtall:'r',ton10:'c',ton15:'c',ton20:'c',ton25:'c',twice:'r',unbeat:'l',v100k:'r',v10m:'m',v1m:'l',v500k:'e',v5m:'m',vein:'l',wayf:'e',week:'u',winter:'r',wkend:'r',wkvol:'e',wo10:'c',wo100:'r',wo150:'e',wo200:'e',wo25:'u',wo250:'e',wo300:'e',wo365:'l',wo50:'r',wo500:'l',wo75:'r',wu1:'c',wu2:'r',wu3:'e',wum:'l',wux:'l',year:'e',zero:'r',zodiac:'e'};
+var BD_RAR = { xmaseve: 'x', xmas: 'x', boxday: 'x', nyeve: 'x', nyday: 'x', festive: 'x', witching: 'h', marathon: 'h', lucky7: 'h', mirror: 'h', piday: 'h', clockwork: 'h', eleven: 'h', five5: 'h', valentine: 'h', lunar: 'h', easter: 'h', halloween: 'h', stpat: 'h', bestwk: 'r', plateau: 'e', climb: 'l', formback: 'e', owner: 'm', creator: 'm', slayer: 'm', abs100:'e',allmus:'u',allmus2:'r',allmus3:'r',allmus4:'r',arm200:'e',atlas:'l',back:'u',bk200:'e',cardio100:'e',cardio200:'l',cardio25:'r',cardio400:'l',cardio50:'r',cdh10:'u',cdh25:'r',cdh50:'e',cdh75:'e',cdwk:'u',century:'r',chest200:'e',colossus:'c',d100:'u',d200:'r',d30:'c',dawn:'l',dec31:'r',dl1:'u',dl2:'e',dl3:'l',dl4:'l',dontmiss:'l',drakefire:'l',ds1:'c',ds2:'c',ds3:'r',dsm:'e',dsx:'e',duo1:'c',duo200:'e',duo50:'r',early:'c',early75:'e',ex100:'e',ex15:'u',ex80:'r',explore:'r',fb1:'u',fb2:'e',fb3:'l',fb4:'l',first:'c',forge:'r',friday13:'r',fullbody:'r',goal:'u',hr1000:'l',hr25:'u',hr250:'e',ib1:'u',ib2:'e',ib3:'l',ib4:'l',ice1:'c',ice2:'u',ice3:'r',ice4:'e',ice5:'e',incl10:'u',inclhr:'r',ironwk:'e',koipond:'e',lead1:'c',lead10:'r',lead52:'l',leap:'l',leg200:'e',leviathan:'m',long:'u',lungs:'r',marb1:'e',marb2:'e',marb3:'e',marb4:'e',marb5:'e',mo12:'e',mo18:'e',mo24:'l',mo3:'r',mo6:'e',mon20:'e',newyear:'r',night:'l',oh1:'u',oh2:'e',oh3:'l',oh4:'l',onfire:'e',ouroboros:'m',owl:'c',owl75:'e',pack:'e',phoenix:'e',plan1:'c',plan12:'u',plan26:'r',plan4:'c',plan52:'e',plate200:'l',plate210:'l',plate3:'e',plate4:'l',post200:'e',pr:'c',pr10:'e',pr100:'e',pr25:'r',pr3:'e',pr50:'e',quad:'e',rep1k:'r',rep2k:'e',rep300:'r',rp100k:'l',rp10k:'u',rp500k:'m',run21:'r',run30:'e',run60:'e',rw1:'u',rw2:'e',rw3:'l',rw4:'l',sands:'e',sets20k:'l',sets30:'u',sets40:'r',sets500:'u',sets5k:'e',setwk100:'e',seven:'u',sh200:'e',sig100:'e',sig200:'l',sig25:'r',sig400:'l',sig50:'r',sq1:'u',sq2:'e',sq3:'e',sq4:'l',sq5:'l',squad:'e',ss1:'c',ss2:'c',ss3:'r',ssm:'e',ssx:'e',st12:'l',st26:'l',st4:'e',st52:'m',stair10:'u',stairhr:'r',stormc:'l',summit:'r',tgt1:'u',tgt12:'l',tgt26:'l',tgt4:'e',tgtall:'r',ton10:'c',ton15:'c',ton20:'c',ton25:'c',twice:'r',unbeat:'l',v100k:'r',v10m:'m',v1m:'l',v500k:'e',v5m:'m',vein:'l',wayf:'e',week:'u',winter:'r',wkend:'r',wkvol:'e',wo10:'c',wo100:'r',wo150:'e',wo200:'e',wo25:'u',wo250:'e',wo300:'e',wo365:'l',wo50:'r',wo500:'l',wo75:'r',wu1:'c',wu2:'r',wu3:'e',wum:'l',wux:'l',year:'e',zero:'r',zodiac:'e'};
 /* RETIRED: not offered, not counted, not shown. A badge already earned under one of these stays in the record and is simply no longer drawn. */
 var BD_RET = {newyear:1,dec31:1,abs10:1,abs200:1,abs400:1,abs50:1,arm100:1,arm400:1,arm50:1,arm800:1,bk100:1,bk400:1,bk50:1,bk800:1,chest100:1,chest400:1,chest50:1,chest800:1,d10:1,d105:1,d110:1,d115:1,d120:1,d125:1,d130:1,d135:1,d140:1,d145:1,d15:1,d150:1,d155:1,d160:1,d165:1,d170:1,d175:1,d180:1,d185:1,d190:1,d195:1,d20:1,d25:1,d35:1,d40:1,d45:1,d5:1,d50:1,d55:1,d60:1,d65:1,d70:1,d75:1,d80:1,d85:1,d90:1,d95:1,duo10:1,duo100:1,duo150:1,duo25:1,duo300:1,duo5:1,duo75:1,early25:1,early50:1,eclipse:1,hr10:1,hr100:1,hr150:1,hr200:1,hr50:1,hr500:1,hr75:1,landslide:1,lava1:1,lava2:1,lava3:1,lava4:1,lava5:1,lead15:1,lead2:1,lead25:1,lead3:1,lead35:1,lead5:1,lead75:1,leg100:1,leg400:1,leg50:1,leg800:1,moonrise:1,owl25:1,owl50:1,photo:1,post100:1,post400:1,post50:1,post800:1,rp150k:1,rp1k:1,rp250k:1,rp25k:1,rp50k:1,rp5k:1,rp75k:1,sets100:1,sets10k:1,sets1500:1,sets250:1,sets2k:1,sets3k:1,sets750:1,sh100:1,sh400:1,sh50:1,sh800:1,trio:1,wave:1};
 /* THE SIX TIERS. One colour each, and it is the whole badge: the metal edge, the glow, the face and the number or icon in the middle. Only the mythic moves. c is the colour, m the metal (lighter, so the figure in the middle reads on the dark face), fx the finish the 3D engine already has. */
 var BD_RT = { c: { n: 'Common', c: '#9aa0aa', m: '#bfc5cf', fx: '', t: 1 }, u: { n: 'Uncommon', c: '#2ee68a', m: '#4fe08f', fx: 'emerald', t: 2 }, r: { n: 'Rare', c: '#4aa8ff', m: '#8cc2ff', fx: 'storm', t: 2 },
-  e: { n: 'Epic', c: '#8b7cff', m: '#b88cff', fx: 'galaxy', t: 2 }, l: { n: 'Legendary', c: '#ffc94a', m: '#f0b93a', fx: 'molten', t: 2 }, m: { n: 'Mythic', c: '#ff4f8b', m: '#ff5fa2' }, h: { n: 'Hidden', c: '#d946ef', m: '#e879f9', fx: '', t: 4 } };
+  e: { n: 'Epic', c: '#8b7cff', m: '#b88cff', fx: 'galaxy', t: 2 }, l: { n: 'Legendary', c: '#ffc94a', m: '#f0b93a', fx: 'molten', t: 2 }, m: { n: 'Mythic', c: '#ff4f8b', m: '#ff5fa2' }, h: { n: 'Hidden', c: '#d946ef', m: '#e879f9', fx: '', t: 4 },
+  /* FESTIVE: five days a year and all of them together. Not a rung either: each is an object of its own (BD_SCENE) */
+  x: { n: 'Festive', c: '#f2b94a', m: '#f2b94a', fx: '', t: 1 } };
 var BD_LAD = [
   ['wo', ['wo10', 'wo50', 'wo100', 'wo250', 'wo500']],
   ['st', ['st4', 'st12', 'st26', 'st52', 'ouroboros']],
@@ -17690,14 +17699,17 @@ var BADGES = [
   ['dec31', 'Last Rep of the Year', 'rare', 'A workout on the thirty-first of December.', '#8b7cff'],
   ['friday13', 'Friday the 13th', 'rare', 'A workout on a Friday the thirteenth.', '#ff8a2a'],
   ['leap', 'Leap Day', 'rare', 'A workout on the twenty-ninth of February.', '#d9c8ff'],
-  ['nyday', "New Year's Day", 'rare', 'A workout on the first of January.', '#f4d27a'],
   ['valentine', "Valentine's Day", 'rare', 'A workout on the fourteenth of February.', '#ff8fb1'],
   ['lunar', 'Lunar New Year', 'rare', 'A workout on Lunar New Year.', '#f6c445'],
   ['easter', 'Easter Sunday', 'rare', 'A workout on Easter Sunday.', '#b8a2ff'],
   ['halloween', 'Halloween', 'rare', 'A workout on the thirty-first of October.', '#ff7a18'],
-  ['xmas', 'Christmas Day', 'rare', 'A workout on the twenty-fifth of December.', '#0e5a34'],
+  ['xmaseve', 'Christmas Eve', 'rare', 'A workout on the twenty-fourth of December.', '#9dc4ff'],
+  ['xmas', 'Christmas Day', 'rare', 'A workout on the twenty-fifth of December.', '#f2b94a'],
+  ['boxday', 'Boxing Day', 'rare', 'A workout on the twenty-sixth of December.', '#ff6b6b'],
   ['stpat', "St Patrick's Day", 'rare', 'A workout on the seventeenth of March.', '#f4c542'],
   ['nyeve', "New Year's Eve", 'rare', 'A workout on the thirty-first of December.', '#e0b860'],
+  ['nyday', "New Year's Day", 'rare', 'A workout on the first of January.', '#f4d27a'],
+  ['festive', 'The Whole Season', 'rare', "Christmas Eve, Christmas Day, Boxing Day, New Year's Eve and New Year's Day, trained in one season.", '#bfe3ff'],
   ['witching', 'Witching Hour', 'rare', 'A workout started between 3 and 4 in the morning.', '#7c5cff'],
   ['marathon', 'Marathon Session', 'rare', 'A single workout that ran past two and a half hours.', '#d9804a'],
   ['lucky7', 'Lucky Seven', 'rare', 'Seven new bests in one workout.', '#2fbf71'],
@@ -17818,6 +17830,7 @@ function lfLadderMetrics(ws) {
   return { snaps: snaps, last: snaps.length ? snaps[snaps.length - 1][1] : c };
 }
 var BD_PREVIEW = true;
+var FV_DAYS = { '12-24': 'xmaseve', '12-25': 'xmas', '12-26': 'boxday', '12-31': 'nyeve', '01-01': 'nyday' };
 /* EASTER, by the usual computus: the Sunday after the first full moon on or after the equinox, as a date */
 function lfEaster(y) {
   var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
@@ -18001,11 +18014,13 @@ function lfBadges() {
     w.x.forEach(function (e) { var rr = 0; e.sets.forEach(function (q) { rr += +q.r || 0; }); if (rr >= 100) won('century', w.d); });
   });
   /* THE HIDDEN ONES: a day on the calendar, an hour of the clock, a number reached, a lift done a particular way. Nothing on the shelf says what they are until one is earned. */
-  var clk = {}, LUNAR = lfLunar();
+  var clk = {}, fvS = {}, LUNAR = lfLunar();
   ws.forEach(function (w, wi) {
     var md = w.d.slice(5);
-    if (md === '01-01') won('nyday', w.d); if (md === '02-14') won('valentine', w.d); if (md === '03-14') won('piday', w.d); if (md === '03-17') won('stpat', w.d);
-    if (md === '10-31') won('halloween', w.d); if (md === '11-11') won('eleven', w.d); if (md === '12-25') won('xmas', w.d); if (md === '12-31') won('nyeve', w.d);
+    if (md === '02-14') won('valentine', w.d); if (md === '03-14') won('piday', w.d); if (md === '03-17') won('stpat', w.d);
+    if (md === '10-31') won('halloween', w.d); if (md === '11-11') won('eleven', w.d);
+    /* the five days of a season, which starts in one year and ends in the next, and the badge for having done them all */
+    var fv = FV_DAYS[md]; if (fv) { won(fv, w.d); var fy = +w.d.slice(0, 4) - (md === '01-01' ? 1 : 0), fs = fvS[fy] = fvS[fy] || {}; fs[fv] = 1; if (Object.keys(fs).length === 5) won('festive', w.d); }
     if (w.d === lfEaster(+w.d.slice(0, 4))) won('easter', w.d);
     if (LUNAR[w.d]) won('lunar', w.d);
     if (wi === 110) won('mirror', w.d);
@@ -18149,7 +18164,7 @@ function lfBadges() {
   BD_LIFT.forEach(function (L) { var th = lfLiftTh(L); L.ids.forEach(function (id, i) { prog[id] = [Math.min(L.top || 0, th[i]), th[i]]; }); });
   prog.drakefire = [Math.min(ws.length, 750), 750]; prog.phoenix = [Math.min(phBest, 10), 10]; prog.leviathan = [Math.min(Math.round(vol / uk), 25e6), 25e6]; prog.ouroboros = [Math.min(stBest, 104), 104];
   prog.eclipse = [Math.min(earlyN, 100), 100]; prog.moonrise = [Math.min(owlN, 100), 100]; prog.colossus = [0, 1]; prog.atlas = [0, 1];
-  ['allmus', 'dec31', 'friday13', 'leap', 'ironwk', 'plate4', 'ton25', 'sets40'].concat(['witching', 'marathon', 'lucky7', 'mirror', 'piday', 'clockwork', 'eleven', 'five5', 'nyday', 'valentine', 'lunar', 'easter', 'halloween', 'xmas', 'stpat', 'nyeve']).forEach(function (k) { prog[k] = [0, 1]; });
+  ['allmus', 'dec31', 'friday13', 'leap', 'ironwk', 'plate4', 'ton25', 'sets40'].concat(['witching', 'marathon', 'lucky7', 'mirror', 'piday', 'clockwork', 'eleven', 'five5', 'valentine', 'lunar', 'easter', 'halloween', 'stpat', 'xmaseve', 'xmas', 'boxday', 'nyeve', 'nyday', 'festive']).forEach(function (k) { prog[k] = [0, 1]; });
   [['wo250', ws.length, 250], ['wo500', ws.length, 500], ['v500k', Math.round(vol / uk), 5e5], ['wkvol', Math.round(bestOf(wkV) / uk), 5e4], ['setwk100', bestOf(wkSt), 100],
     ['pr25', prDays.length, 25], ['pr50', prDays.length, 50], ['ex15', exNN, 15], ['ex80', exNN, 80], ['sig50', sigBest, 50], ['sig100', sigBest, 100], ['tgt12', tStreak, 12],
     ['allmus4', amBest, 4], ['zodiac', amBest, 8], ['koipond', Math.floor(cdTot / 60), 100], ['post50', postN, 50], ['cdwk', bestOf(cdWk), 5], ['cardio100', cdW, 100], ['cdh50', Math.floor(cdTot / 60), 50]]
@@ -18550,14 +18565,11 @@ var BD_HID = {
   piday: { sh: 'pieslice', pf: 'rays', m: '#e0814f', c: '#4a1c08', fx: 'opal', gl: 'π', t: 4 },
   clockwork: { sh: 'gear', pf: 'dial', m: '#ff6a1f', c: '#14161c', fx: '', gl: 'i:ring', t: 4 },
   eleven: { sh: 'display', pf: 'stripes', m: '#22d3ee', c: '#0b3a52', fx: '', gl: '11:11', t: 4 },
-  nyday: { sh: 'burst', pf: 'stars', m: '#f4d27a', c: '#0a1030', fx: 'galaxy', gl: 'i:firework', t: 4 },
   valentine: { sh: 'heart', pf: 'diamonds', m: '#ff8fb1', c: '#c2185b', fx: '', gl: 'i:heart', t: 4 },
   lunar: { sh: 'lantern', pf: 'diamonds', m: '#f6c445', c: '#c8102e', fx: '', gl: 'i:dragon', t: 4 },
   easter: { sh: 'egg', pf: 'waves', m: '#ffd1e6', c: '#9a82f0', fx: '', gl: 'i:bunny', t: 4 },
   halloween: { sh: 'ghost', pf: 'rays', m: '#ff7a18', c: '#3a1566', fx: '', gl: 'i:pumpkin', t: 4 },
-  xmas: { sh: 'bauble', pf: 'stars', m: '#f0c040', c: '#c8202b', fx: '', gl: 'i:tree', t: 4 },
   stpat: { sh: 'clover2', pf: 'rings', m: '#f4c542', c: '#12823a', fx: '', gl: 'i:rainbow', t: 4 },
-  nyeve: { sh: 'arch', pf: 'dial', m: '#e0b860', c: '#05070f', fx: 'jet', gl: 'i:clock', t: 4 },
   five5: { sh: 'tablet', pf: 'grid', m: '#ff4a1c', c: '#4a1208', fx: '', gl: '5×5', t: 4 }
 };
 Object.keys(BD_HID).forEach(function (k) { BD_PAT['h_' + k] = BD_PFAM[BD_HID[k].pf](bdSeedRnd('hid:' + k)); });
@@ -18596,7 +18608,6 @@ BD_TRO.heart = { gy: .02, gr: .5, pts: [[0, .62], [.12, .82], [.34, .94], [.6, .
 BD_TRO.lantern = { gy: 0, gr: .54, pts: [[0, .98], [.18, .98], [.22, .86], [.5, .78], [.8, .5], [.9, 0], [.8, -.5], [.5, -.78], [.22, -.86], [.18, -.98], [0, -.98]] };
 BD_TRO.egg = { gy: -.04, gr: .5, pts: (function () { var o = []; for (var a = 90; a >= -90; a -= 10) { var t = a * Math.PI / 180; o.push([.72 * Math.cos(t) * (1 - .2 * Math.sin(t)), .98 * Math.sin(t)]); } return o; })() };
 BD_TRO.ghost = { gy: .16, gr: .5, pts: (function () { var o = []; for (var a = 90; a >= 0; a -= 10) { var t = a * Math.PI / 180; o.push([.75 * Math.cos(t), .22 + .75 * Math.sin(t)]); } return o.concat([[.75, -.7], [.62, -.92], [.46, -.7], [.3, -.92], [.15, -.7], [0, -.92]]); })() };
-BD_TRO.bauble = { gy: -.12, gr: .5, pts: (function () { var o = [[0, .98], [.16, .98], [.16, .86], [.24, .74]]; for (var a = 64; a >= -90; a -= 8) { var t = a * Math.PI / 180; o.push([.78 * Math.cos(t), -.12 + .78 * Math.sin(t)]); } return o; })() };
 BD_TRO.tablet = { gy: 0, gr: .34, pts: [[0, .96], [.7, .96], [.96, .7], [.96, -.7], [.7, -.96], [0, -.96]] };
 /* THE OWNER'S DUMBBELL: plates, collars and a bar no ray from the middle
    reaches past, so it is drawn flat like the trophies — added after
@@ -19164,8 +19175,7 @@ function bdBack(b, trim) {
 function bdIcon(c, k) {
   c.save(); c.translate(BD_DF / 2, BD_DF / 2); c.fillStyle = '#fff'; c.strokeStyle = '#fff'; c.lineCap = 'round'; c.lineJoin = 'round';
   var r = function (x, y, w, h, rr) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, rr); else c.rect(x, y, w, h); c.fill(); };
-  if (k === 'firework') { c.lineWidth = 30; for (var fi = 0; fi < 12; fi++) { var fa = fi * Math.PI / 6, f0 = fi % 2 ? 80 : 70, f1 = fi % 2 ? 160 : 215; c.beginPath(); c.moveTo(Math.cos(fa) * f0, Math.sin(fa) * f0); c.lineTo(Math.cos(fa) * f1, Math.sin(fa) * f1); c.stroke(); c.beginPath(); c.arc(Math.cos(fa) * (f1 + 28), Math.sin(fa) * (f1 + 28), fi % 2 ? 9 : 15, 0, Math.PI * 2); c.fill(); } c.beginPath(); c.arc(0, 0, 34, 0, Math.PI * 2); c.fill(); }
-  else if (k === 'dragon') { c.lineWidth = 34; c.beginPath(); c.moveTo(-215, 170); c.bezierCurveTo(-225, 50, -70, 170, -40, 50); c.bezierCurveTo(-5, -60, 120, 20, 140, -70); c.stroke();
+  if (k === 'dragon') { c.lineWidth = 34; c.beginPath(); c.moveTo(-215, 170); c.bezierCurveTo(-225, 50, -70, 170, -40, 50); c.bezierCurveTo(-5, -60, 120, 20, 140, -70); c.stroke();
     c.beginPath(); c.moveTo(140, -70); c.lineTo(205, -120); c.lineTo(150, -200); c.lineTo(70, -150); c.closePath(); c.stroke();
     c.beginPath(); c.moveTo(100, -185); c.lineTo(75, -235); c.moveTo(150, -200); c.lineTo(190, -235); c.stroke();
     c.beginPath(); c.moveTo(70, -150); c.quadraticCurveTo(10, -130, -25, -170); c.stroke(); c.beginPath(); c.arc(135, -140, 11, 0, Math.PI * 2); c.fill();
@@ -19173,9 +19183,7 @@ function bdIcon(c, k) {
   else if (k === 'heart') { c.lineWidth = 44; c.beginPath(); c.moveTo(0, 190); c.bezierCurveTo(-250, 20, -200, -190, -95, -170); c.bezierCurveTo(-40, -160, -10, -120, 0, -85); c.bezierCurveTo(10, -120, 40, -160, 95, -170); c.bezierCurveTo(200, -190, 250, 20, 0, 190); c.closePath(); c.stroke(); }
   else if (k === 'bunny') { c.lineWidth = 34; c.beginPath(); c.ellipse(-70, -120, 42, 110, -.14, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.ellipse(70, -120, 42, 110, .14, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(0, 85, 105, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(-38, 70, 11, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(38, 70, 11, 0, Math.PI * 2); c.fill(); c.beginPath(); c.moveTo(-14, 112); c.lineTo(14, 112); c.lineTo(0, 128); c.closePath(); c.fill(); }
   else if (k === 'pumpkin') { c.lineWidth = 34; c.beginPath(); c.ellipse(0, 40, 190, 150, 0, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.ellipse(0, 40, 80, 150, 0, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(-10, -112); c.quadraticCurveTo(0, -190, 55, -200); c.stroke(); c.beginPath(); c.moveTo(-95, 5); c.lineTo(-55, -25); c.lineTo(-30, 25); c.closePath(); c.fill(); c.beginPath(); c.moveTo(95, 5); c.lineTo(55, -25); c.lineTo(30, 25); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-85, 95); c.quadraticCurveTo(0, 150, 85, 95); c.stroke(); }
-  else if (k === 'tree') { c.lineWidth = 32; c.beginPath(); c.moveTo(0, -200); c.lineTo(95, -75); c.lineTo(50, -75); c.lineTo(140, 55); c.lineTo(80, 55); c.lineTo(185, 175); c.lineTo(-185, 175); c.lineTo(-80, 55); c.lineTo(-140, 55); c.lineTo(-50, -75); c.lineTo(-95, -75); c.closePath(); c.stroke(); c.fillRect(-26, 175, 52, 48); c.beginPath(); c.arc(0, 0, 14, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(-60, 110, 12, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(60, 110, 12, 0, Math.PI * 2); c.fill(); }
   else if (k === 'rainbow') { c.lineWidth = 40; [200, 140, 80].forEach(function (rr) { c.beginPath(); c.arc(0, 120, rr, Math.PI, 0); c.stroke(); }); c.lineWidth = 30; c.beginPath(); c.moveTo(-230, 120); c.lineTo(230, 120); c.stroke(); }
-  else if (k === 'clock') { c.lineWidth = 36; c.beginPath(); c.arc(0, 0, 190, 0, Math.PI * 2); c.stroke(); c.lineWidth = 30; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -125); c.stroke(); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -85); c.stroke(); for (var ci = 0; ci < 12; ci++) { var ca = ci * Math.PI / 6; c.beginPath(); c.moveTo(Math.cos(ca) * 150, Math.sin(ca) * 150); c.lineTo(Math.cos(ca) * 168, Math.sin(ca) * 168); c.stroke(); } c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill(); }
   else if (k === 'dumb') { r(-210, -22, 420, 44, 10); r(-170, -110, 44, 220, 14); r(-120, -150, 50, 300, 16); r(126, -110, 44, 220, 14); r(70, -150, 50, 300, 16); }
   else if (k === 'flame') {
     c.beginPath(); c.moveTo(0, -230); c.bezierCurveTo(40, -130, 170, -90, 170, 50); c.bezierCurveTo(170, 160, 95, 230, 0, 230); c.bezierCurveTo(-95, 230, -170, 160, -170, 50);
@@ -19863,14 +19871,188 @@ function bdMotes(g, n, size, col, fn, op) {
 }
 function bdScene(b, n, build) {
   var T = BD3, g = new T.Group(), ups = [], A = { T: T, g: g, hi: n > 600, add: function (f) { ups.push(f); return f; } };
-  build(A);
+  build(A, b);
   g.userData.cr = function (t) { for (var i = 0; i < ups.length; i++) ups[i](t); };
   g.userData.cr(2);
+  /* one not earned yet is the same thing in grey */
+  if (b.lock) g.traverse(function (o) { if (o.isMesh) o.material = new T.MeshPhysicalMaterial({ color: 0x3b3c42, metalness: .4, roughness: .5, envMapIntensity: .5 }); else if (o.isPoints) o.visible = false; });
   return g;
 }
 
-/* Every medal is a coin; the one scene left is not in this table (Giant Slayer is built apart), so nothing is drawn as a statue. */
-var BD_SCENE = {};
+/* THE FESTIVE BADGES ARE THINGS, NOT PINS. Every other badge is a struck piece of metal; these six are objects you could pick up, each with something in it that moves, and each answers a tap in its own way: the globe is shaken, the present is opened, the glove throws a punch, the watch runs to midnight, the firework goes off again, the snowflake lights its five stones. The date you won it is on a gold plate at the back, where a pin carries it (not on the firework, which has no back). Drawn through bdScene, so A.add is told the time and A.g.userData.tap is the press. */
+var FV_INK = '#3a2205';
+function fvKit(A, b) {
+  var T = BD3, K = { T: T, g: A.g, hi: A.hi, seg: A.hi ? 64 : 32 };
+  K.col = function (c) { return new T.Color(c).convertSRGBToLinear(); };
+  /* the studio is lit for metal, so anything that is not metal takes a third of it, or every colour comes out as a pastel */
+  K.mat = function (c, m, r, o) { return new T.MeshPhysicalMaterial(Object.assign({ color: K.col(c), metalness: m, roughness: r, envMapIntensity: m > .5 ? 1.25 : .34 }, o || {})); };
+  K.gold = K.mat('#ffc24f', 1, .17); K.goldS = K.mat('#e9aa3c', 1, .36);
+  K.lit = function (c) { return new T.MeshBasicMaterial({ color: K.col(c), toneMapped: false }); };
+  K.add = function (geo, mat, x, y, z, to) { var m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); (to || A.g).add(m); return m; };
+  K.group = function (x, y, z, to) { var g = new T.Group(); g.position.set(x || 0, y || 0, z || 0); (to || A.g).add(g); return g; };
+  K.turn = function (pts, seg) { if (pts[0][1] > pts[pts.length - 1][1]) pts = pts.slice().reverse(); return new T.LatheGeometry(pts.map(function (p) { return new T.Vector2(p[0], p[1]); }), seg || K.seg); };
+  K.tex = function (w, h, paint) { var c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; };
+  /* a block with every edge rounded: a rounded square pushed through, its bevel doing the other eight edges */
+  K.block = function (w, h, d, r) { var x = w / 2 - r, y = h / 2 - r, s = new T.Shape(), q = r * .5; s.moveTo(-x - r + q, -y); s.lineTo(-x - r + q, y); s.quadraticCurveTo(-x - r + q, y + r - q, -x, y + r - q); s.lineTo(x, y + r - q); s.quadraticCurveTo(x + r - q, y + r - q, x + r - q, y); s.lineTo(x + r - q, -y); s.quadraticCurveTo(x + r - q, -y - r + q, x, -y - r + q); s.lineTo(-x, -y - r + q); s.quadraticCurveTo(-x - r + q, -y - r + q, -x - r + q, -y);
+    var e = new T.ExtrudeGeometry(s, { depth: d - q * 2, bevelEnabled: true, bevelThickness: q, bevelSize: q, bevelSegments: A.hi ? 5 : 3, curveSegments: 6 }); e.translate(0, 0, -(d - q * 2) / 2); return e; };
+  /* a ribbon: a line in the plane given a width, seen from both sides */
+  K.ribbon = function (pts, w) { var pos = [], idx = [], n = pts.length; pts.forEach(function (p) { var ww = (p[2] === undefined ? 1 : p[2]) * w / 2; pos.push(p[0], p[1], -ww, p[0], p[1], ww); }); for (var i = 0; i < n - 1; i++) { var a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    var e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); e.setIndex(idx); e.computeVertexNormals(); return e; };
+  /* many of one thing in one draw: at(i, o, c) puts the i-th where it goes and may give it a colour */
+  K.many = function (geo, mat, n, at, to) { var m = new T.InstancedMesh(geo, mat, n), o = new T.Object3D(), c = new T.Color(), any = 0; for (var i = 0; i < n; i++) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); if (at(i, o, c)) { m.setColorAt(i, c); any = 1; } o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.frustumCulled = false; (to || A.g).add(m); return m; };
+  K.star = function (n, r1, r2, d) { var s = new T.Shape(); for (var i = 0; i < n * 2; i++) { var a = Math.PI / 2 + i * Math.PI / n, r = i % 2 ? r2 : r1; s[i ? 'lineTo' : 'moveTo'](r * Math.cos(a), r * Math.sin(a)); } s.closePath(); var e = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: d * .8, bevelSize: d * .5, bevelSegments: 1 }); e.translate(0, 0, -d / 2); return e; };
+  /* glass that is only there at its edge and where a lamp catches it, so what is inside is never greyed by it */
+  K.glass = function (col, p, op) { return new T.ShaderMaterial({ uniforms: { c: { value: new T.Color(col) }, p: { value: p }, o: { value: op } }, transparent: true, depthWrite: false,
+    vertexShader: 'varying vec3 n; varying vec3 v; void main() { vec4 q = modelViewMatrix * vec4(position, 1.0); n = normalize(normalMatrix * normal); v = normalize(-q.xyz); gl_Position = projectionMatrix * q; }',
+    fragmentShader: 'uniform vec3 c; uniform float p; uniform float o; varying vec3 n; varying vec3 v; void main() { vec3 m = normalize(n); float f = pow(1.0 - abs(dot(m, v)), p); vec3 r = reflect(-v, m); float k = smoothstep(.93, .985, dot(r, normalize(vec3(-.62, .66, .55)))) * .85 + smoothstep(.985, .995, dot(r, normalize(vec3(.72, -.2, .66)))) * .5; gl_FragColor = vec4(mix(c, vec3(1.0), min(1.0, k + f * .35)), min(1.0, f * o + k)); }' }); };
+  /* snow and sparks that hold on a white page as well as a black one: not added light, a dot of their own colour */
+  K.dots = function (n, size, col, fn, to, op) { var pos = new Float32Array(n * 3), e = new T.BufferGeometry(); e.setAttribute('position', new T.BufferAttribute(pos, 3)); var m = new T.PointsMaterial({ size: size * 4.5, /* a point's size is worked out without the lens, which here is a long one: as written it was a pixel */ map: bdDotTex(), color: K.col(col), transparent: true, opacity: op === undefined ? 1 : op, depthWrite: false, toneMapped: false }), pt = new T.Points(e, m); pt.frustumCulled = false; pt.renderOrder = 3; (to || A.g).add(pt); A.add(function (t) { for (var i = 0; i < n; i++) fn(i, t, pos, i * 3); e.attributes.position.needsUpdate = true; }); return m; };
+  /* the plate at the back with the day on it */
+  K.plate = function (w, h, x, y, z, to, rx) { var tx = K.tex(512, Math.round(512 * h / w), function (c, W, H) { c.fillStyle = '#f0bd55'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(90,52,8,.55)'; c.lineWidth = 7; c.strokeRect(15, 15, W - 30, H - 30); c.fillStyle = FV_INK; c.textAlign = 'center'; c.textBaseline = 'middle'; var s = H * .5; c.font = '800 ' + s + 'px Inter, sans-serif'; var u = c.measureText(b.at || '').width; if (u > W * .84) s *= W * .84 / u; c.font = '800 ' + s + 'px Inter, sans-serif'; c.fillText(b.at || '', W / 2, H / 2 + s * .04); });
+    var m = K.add(new T.PlaneGeometry(w, h), new T.MeshPhysicalMaterial({ map: tx, metalness: .55, roughness: .34, envMapIntensity: 1.1 }), x, y, z, to); m.rotation.set(rx || 0, Math.PI, 0); var bk = K.add(new T.BoxGeometry(w * 1.06, h * 1.16, .03), K.gold, x, y, z + .018, to); bk.rotation.set(rx || 0, 0, 0); return m; };
+  /* one press: how long ago it was, or a long time */
+  /* everything built so far is put in one group and sized to the frame the pins are drawn in */
+  K.fit = function (k, y) { var h = new T.Group(); A.g.children.slice().forEach(function (c) { h.add(c); }); h.scale.setScalar(k); h.position.y = y || 0; A.g.add(h); return h; };
+  K.tap = function () { var at = -99; A.g.userData.tap = function (t) { at = t; }; return function (t) { return t < at ? 99 : t - at; }; };
+  return K;
+}
+function fvEase(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+function fvBack(x) { x = Math.max(0, Math.min(1, x)) - 1; return 1 + 2.4 * x * x * x + 1.4 * x * x; }
+var BD_SCENE = {
+  /* CHRISTMAS EVE: a snow globe. A lit tree and a cottage with somebody home, under a night sky that is inside the glass, on a midnight-blue stand. Shaken, the snow goes up. */
+  xmaseve: function (A, b) {
+    var K = fvKit(A, b), T = K.T, R = .75, cy = .22, hit = K.tap();
+    var sky = K.tex(1024, 512, function (c, w, h) { var gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#050a26'); gr.addColorStop(.42, '#10235e'); gr.addColorStop(.62, '#3b4b9c'); gr.addColorStop(.72, '#8a86c8'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      for (var i = 0; i < 170; i++) { c.fillStyle = 'rgba(255,255,255,' + (.35 + bdR(i) * .65) + ')'; c.beginPath(); c.arc(bdR(i + 7) * w, bdR(i + 31) * h * .55, .8 + bdR(i + 3) * 1.7, 0, 7); c.fill(); }
+      [.1, .6].forEach(function (x) { var X = x * w, Y = h * .3, g2 = c.createRadialGradient(X, Y, 10, X, Y, 90); g2.addColorStop(0, 'rgba(255,244,214,.55)'); g2.addColorStop(1, 'rgba(255,244,214,0)'); c.fillStyle = g2; c.fillRect(X - 90, Y - 90, 180, 180); c.fillStyle = '#fff3d2'; c.beginPath(); c.arc(X, Y, 25, 0, 7); c.fill(); }); });
+    K.add(new T.SphereGeometry(R - .015, K.seg, K.seg / 2), new T.MeshBasicMaterial({ map: sky, side: T.BackSide, toneMapped: false }), 0, cy);
+    var snow = K.mat('#f4f8ff', 0, .75, { emissive: K.col('#8fa6dd').multiplyScalar(.35) }), fir = K.mat('#0f6a3c', 0, .62, { emissive: K.col('#0a5a32').multiplyScalar(.35), flatShading: true });
+    /* the ground: the bottom of the ball, filled and drifted */
+    K.add(K.turn([[0, .1], [.2, .085], [.42, .03], [R * .885, -.02], [.55, -.18], [.3, -.3], [0, -.32]]), snow, 0, cy - .33);
+    var tr = K.group(.1, cy - .27, -.06), tiers = [[.36, .36, .13], [.29, .33, .31], [.22, .29, .48], [.14, .24, .64]];
+    K.add(new T.CylinderGeometry(.05, .06, .16, 10), K.mat('#5b3418', 0, .8), 0, .0, 0, tr);
+    tiers.forEach(function (q, j) {
+      var e = new T.ConeGeometry(q[0], q[1], 18, 1), p = e.attributes.position; for (var i = 0; i < p.count; i++) if (p.getY(i) < 0) { var a = Math.atan2(p.getZ(i), p.getX(i)), z = Math.round((a + Math.PI) / (Math.PI / 9)) % 2 ? 1.1 : .84; p.setX(i, p.getX(i) * z); p.setZ(i, p.getZ(i) * z); if (z > 1) p.setY(i, p.getY(i) - .035); } e.computeVertexNormals(); K.add(e, fir, 0, q[2] + .06, 0, tr);
+      K.add(new T.ConeGeometry(q[0] * .56, q[1] * .56, 14, 1), snow, 0, q[2] + .06 + q[1] * .235, 0, tr);
+    });
+    var cols = ['#ffd34d', '#ff4d5e', '#5fd0ff'], bulbs = cols.map(function (c, k) { return K.many(new T.SphereGeometry(.021, 8, 6), K.lit(c), 11, function (i, o) { var u = (i * 3 + k) / 33, q = tiers[Math.min(3, Math.floor(u * 4))], f = (u * 4) % 1, an = u * 24, rr = q[0] * (1.02 - f * .55); o.position.set(rr * Math.cos(an), q[2] + .06 - q[1] / 2 + f * q[1] * .55 - .005, rr * Math.sin(an)); }, tr).material; });
+    var top = K.add(K.star(5, .085, .038, .022), K.lit('#ffe07a'), 0, .9, 0, tr);
+    /* the cottage */
+    var ho = K.group(-.36, cy - .25, .2); ho.rotation.y = .5;
+    K.add(new T.BoxGeometry(.23, .17, .2), K.mat('#8a4b2a', 0, .7, { emissive: K.col('#5a2a12').multiplyScalar(.5) }), 0, .06, 0, ho);
+    var rf = new T.Shape(); rf.moveTo(-.16, 0); rf.lineTo(0, .15); rf.lineTo(.16, 0); rf.closePath(); var re = new T.ExtrudeGeometry(rf, { depth: .22, bevelEnabled: true, bevelThickness: .015, bevelSize: .015, bevelSegments: 2 }); re.translate(0, 0, -.11); K.add(re, snow, 0, .14, 0, ho);
+    K.add(new T.BoxGeometry(.045, .12, .045), K.mat('#6d3a22', 0, .8), .075, .25, 0, ho);
+    var win = K.lit('#ffcf66'); [[-.055, .07, .102], [.055, .07, .102]].forEach(function (q) { K.add(new T.PlaneGeometry(.055, .065), win, q[0], q[1], q[2], ho); }); var ws = K.add(new T.PlaneGeometry(.07, .065), win, -.117, .07, 0, ho); ws.rotation.y = -Math.PI / 2;
+    /* the snow, held inside the ball at every height */
+    K.dots(A.hi ? 130 : 80, .036, '#ffffff', function (i, t, p, o) { var s = hit(t), storm = Math.exp(-s * .55), f = (bdR(i) + t * (.045 + bdR(i + 5) * .05) + (s < 90 ? 1.4 * (1 - Math.exp(-s * .9)) * bdR(i + 9) : 0)) % 1, y = .62 - f * 1.0, lim = Math.sqrt(Math.max(0, (R - .06) * (R - .06) - y * y)), a = bdR(i + 2) * 6.283 + t * (.12 + storm * 2.6 * bdR(i + 4)), r = lim * Math.sqrt(bdR(i + 6)); p[o] = r * Math.cos(a); p[o + 1] = cy + y + (s < 90 ? Math.sin(s * 9 + i) * .06 * storm : 0); p[o + 2] = r * Math.sin(a); });
+    var gl = K.add(new T.SphereGeometry(R, K.seg, K.seg / 2), K.glass('#cfe4ff', 2.6, .8), 0, cy); gl.renderOrder = 5;
+    /* the stand */
+    K.add(K.turn([[0, -.36], [.53, -.33], [.57, -.36], [.59, -.5], [.61, -.64], [.7, -.8], [.75, -.88], [.75, -.97], [.72, -1], [0, -1]]), K.mat('#12205a', .35, .22, { clearcoat: 1, clearcoatRoughness: .05 }));
+    [[.565, .034, -.33], [.75, .032, -.9]].forEach(function (q) { var m = K.add(new T.TorusGeometry(q[0], q[1], 12, K.seg), K.gold, 0, q[2]); m.rotation.x = Math.PI / 2; });
+    K.many(K.star(5, .055, .024, .016), K.gold, 14, function (i, o) { var a = i / 14 * 6.283; if (Math.abs(((a + 3.1416) % 6.2832) - 1.5708) < .01) a += .001; o.position.set(.668 * Math.cos(a), -.735, .668 * Math.sin(a)); o.rotation.set(0, Math.PI / 2 - a, 0); });
+    K.plate(.5, .13, 0, -.73, -.7);
+    var g = K.fit(.9, .02); A.add(function (t) { var s = hit(t), w = Math.exp(-s * 3.2) * Math.sin(s * 34) * .1; g.children.forEach(function (c) { c.userData.x = c.userData.x === undefined ? c.position.x : c.userData.x; c.position.x = c.userData.x + w; });
+      bulbs.forEach(function (m, k) { m.color.copy(K.col(cols[k])).multiplyScalar(.62 + .5 * Math.max(0, Math.sin(t * 2.2 + k * 2.1))); }); win.color.copy(K.col('#ffcf66')).multiplyScalar(.93 + .07 * Math.sin(t * 7) * Math.sin(t * 3.1)); top.rotation.y = .5 + Math.sin(t * .7) * .5; });
+  },
+  /* CHRISTMAS DAY: the present. Emerald lacquer and gold ribbon, with something lit inside that shows at the lid every few seconds. Tapped, it opens. */
+  xmas: function (A, b) {
+    var K = fvKit(A, b), T = K.T, hit = K.tap(), W = 1.2;
+    var paper = K.tex(512, 512, function (c, w, h) { c.fillStyle = '#07633c'; c.fillRect(0, 0, w, h); c.fillStyle = '#d9a63f'; for (var y = 0; y < 5; y++) for (var x = 0; x < 5; x++) { var X = (x + (y % 2 ? .5 : 0) + .25) * w / 5, Y = (y + .5) * h / 5; c.save(); c.translate(X, Y); for (var k = 0; k < 6; k++) { c.rotate(Math.PI / 3); c.fillRect(-2.5, 0, 5, 24); c.save(); c.translate(0, 14); c.rotate(.8); c.fillRect(-2, 0, 4, 9); c.rotate(-1.6); c.fillRect(-2, 0, 4, 9); c.restore(); } c.restore(); } });
+    paper.wrapS = paper.wrapT = T.RepeatWrapping; paper.repeat.set(.85, .85); paper.offset.set(.5, .5);
+    var wrap = K.mat('#ffffff', .12, .3, { map: paper, clearcoat: 1, clearcoatRoughness: .06 }), plain = K.mat('#07633c', .12, .28, { clearcoat: 1, clearcoatRoughness: .06 }), rib = K.mat('#ffc857', 1, .24, { side: T.DoubleSide });
+    var box = K.block(W, .92, W, .07), top = K.group(0, .12, 0), bodyY = -.5;
+    K.add(box, wrap, 0, bodyY, 0);
+    K.add(new T.BoxGeometry(.24, .925, W + .012), rib, 0, bodyY, 0); K.add(new T.BoxGeometry(W + .012, .925, .24), rib, 0, bodyY, 0);
+    /* the light under the lid */
+    var glow = K.lit('#ffe9a8'); K.add(new T.BoxGeometry(W - .1, .06, W - .1), glow, 0, bodyY + .455, 0);
+    K.add(K.block(W + .1, .26, W + .1, .07), plain, 0, -.06, 0, top); K.add(new T.BoxGeometry(.24, .268, W + .115), rib, 0, -.06, 0, top); K.add(new T.BoxGeometry(W + .115, .268, .24), rib, 0, -.06, 0, top);
+    /* the bow: four loops and two tails, and a knot */
+    var loop = []; for (var i = 0; i <= 36; i++) { var u = i / 36 * Math.PI * 2, r = .5 * (1 - Math.cos(u)) / 2; loop.push([r * 1.12, Math.sin(u) * .2 * (1 - .15 * Math.cos(u)) + r * .5, .5 + .5 * Math.sin(u / 2)]); }
+    var lg = K.ribbon(loop, .27); [[.35, 1], [Math.PI + .35, 1], [Math.PI / 2 + .35, .8], [-Math.PI / 2 + .35, .8]].forEach(function (q) { var m = K.add(lg, rib, 0, .08, 0, top); m.rotation.y = q[0]; m.scale.setScalar(q[1] * 1.18); });
+    [[.95, 1], [-2.3, 1]].forEach(function (q) { var tl = []; for (var k = 0; k <= 14; k++) { var v = k / 14; tl.push([.06 + v * .5, .09 - v * .05 + Math.sin(v * 5) * .035]); } var m = K.add(K.ribbon(tl, .17), rib, 0, 0, 0, top); m.rotation.y = q[0]; });
+    var kn = K.add(new T.SphereGeometry(.115, 20, 14), rib, 0, .15, 0, top); kn.scale.set(1.1, .8, 1.1);
+    K.plate(.62, .17, 0, -.5, -W / 2 - .05);
+    /* what comes out */
+    var beam = K.add(new T.CylinderGeometry(.72, .5, .9, 40, 1, true), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { a: { value: 0 } }, vertexShader: 'varying float y; void main() { y = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float a; varying float y; void main() { gl_FragColor = vec4(1.0, .86, .42, a * pow(1.0 - y, 1.6)); }' }), 0, .4, 0); beam.renderOrder = 4;
+    var out = function (t) { var s = hit(t); return s < 4.2 ? Math.min(fvBack(s / .45), 1.12 - 1.12 * fvEase((s - 3.2) / .8)) : 0; };
+    var sp = K.dots(A.hi ? 90 : 40, .06, '#ffcf5a', function (i, t, p, o) { var s = hit(t) - .1 - bdR(i) * .5, a = bdR(i + 3) * 6.283, v = .25 + bdR(i + 8) * .75; if (s < 0 || s > 2.6) { p[o] = 0; p[o + 1] = -.4; p[o + 2] = 0; return; } p[o] = Math.cos(a) * v * s * .62; p[o + 2] = Math.sin(a) * v * s * .62; p[o + 1] = -.1 + s * (1.5 + bdR(i + 5)) - s * s * .72; });
+    K.fit(.88, .1); A.add(function (t) { var o = out(t), ph = (t % 4.6) / 4.6, peek = Math.pow(Math.max(0, Math.sin(ph * Math.PI * 2 - .4)), 6) * (o > .01 ? 0 : 1);
+      top.position.y = .12 + peek * .05 + o * .34; top.rotation.z = -o * .42 + peek * .02; top.rotation.x = -o * .16; glow.color.copy(K.col('#ffe9a8')).multiplyScalar(.9 + peek * .3); beam.material.uniforms.a.value = Math.max(0, o) * .75; sp.opacity = o > .02 || hit(t) < 3 ? 1 : 0; });
+  },
+  /* BOXING DAY: the glove, red with a white cuff. Tapped, it jabs. */
+  boxday: function (A, b) {
+    var K = fvKit(A, b), T = K.T, hit = K.tap(), g = K.group(0, -.08, 0);
+    var hide = K.mat('#c4101c', .05, .34, { clearcoat: .8, clearcoatRoughness: .2 }), dark = K.mat('#a50c17', .05, .36, { clearcoat: .7, clearcoatRoughness: .22 }), white = K.mat('#f6f1e6', 0, .6);
+    /* one ball pushed into a fist: full at the knuckles, drawn in to the wrist, flat where the palm is, and rolled over at the top */
+    var fist = new T.SphereGeometry(1, K.seg, K.seg), fp = fist.attributes.position; for (var i = 0; i < fp.count; i++) { var x = fp.getX(i), y = fp.getY(i), z = fp.getZ(i), up = fvEase((y + 1) / 1.5), wd = .74 + .3 * up, sq = 1 + .1 * Math.pow(Math.sin(Math.min(1, Math.abs(y)) * Math.PI), 2); fp.setXYZ(i, x * .6 * wd * sq, y * .66 + .14, z * (z < 0 ? .46 : .58) * wd * sq + (z > 0 ? .1 * up * z : 0) - (z > 0 ? .17 * z * Math.exp(-Math.pow((y + .12) * 6, 2)) : 0)); } fist.computeVertexNormals(); K.add(fist, hide, .04, .1, 0, g);
+    /* the thumb: a finger that thickens to its tip, laid along the side and bent across the front */
+    var tc = new T.CatmullRomCurve3([[-.14, -.2, .1], [-.42, -.12, .26], [-.42, .08, .43], [-.24, .22, .56]].map(function (p) { return new T.Vector3(p[0], p[1], p[2]); })), th = new T.TubeGeometry(tc, 40, 1, 24), tp = th.attributes.position, tn = th.attributes.normal, tv = new T.Vector3(); for (var j = 0; j < tp.count; j++) { var f = Math.floor(j / 25) / 40; tc.getPointAt(f, tv); var rr = (.15 + .05 * Math.sin(f * 2.4)) * (f > .84 ? Math.sqrt(Math.max(0, 1 - Math.pow((f - .84) / .16, 2))) : 1); tp.setXYZ(j, tv.x + tn.getX(j) * rr, tv.y + tn.getY(j) * rr, tv.z + tn.getZ(j) * rr); } th.computeVertexNormals(); K.add(th, dark, 0, .02, 0, g);
+    K.add(K.turn([[0, 0], [.42, 0], [.44, -.08], [.43, -.34], [.47, -.5], [.47, -.56], [.43, -.58], [0, -.56]]), white, 0, -.3, 0, g);
+    [[.445, -.36], [.475, -.84]].forEach(function (q) { var m = K.add(new T.TorusGeometry(q[0], .032, 12, K.seg), K.gold, 0, q[1], 0, g); m.rotation.x = Math.PI / 2; });
+    K.add(K.star(5, .17, .075, .03), K.gold, 0, -.6, .46, g);
+    K.plate(.5, .15, 0, -.6, -.49, g);
+    A.add(function (t) { var s = hit(t), j = s < .7 ? Math.sin(Math.min(1, s / .22) * Math.PI / 2) * (1 - fvEase((s - .22) / .48)) : 0; g.position.z = j * .75; g.rotation.y = .42; g.rotation.x = -j * .5 + Math.sin(t * 1.3) * .02; g.rotation.z = Math.sin(t * .9) * .05; });
+  },
+  /* NEW YEAR'S EVE: a pocket watch at one minute to twelve. Black and gold, the seconds running. Tapped, it goes to midnight. */
+  nyeve: function (A, b) {
+    var K = fvKit(A, b), T = K.T, hit = K.tap(), R = .76, g = K.group(0, -.17, 0);
+    var body = K.turn([[0, -.15], [R - .12, -.15], [R - .03, -.11], [R, -.03], [R, .05], [R - .03, .11], [R - .1, .13], [R - .115, .09], [R - .115, .05], [0, .05]]); body.rotateX(Math.PI / 2); K.add(body, K.gold, 0, 0, 0, g);
+    K.many(new T.BoxGeometry(.016, .02, .11), K.goldS, 120, function (i, o) { var a = i / 120 * 6.283; o.position.set(R * Math.cos(a), R * Math.sin(a), .01); o.rotation.z = a - Math.PI / 2; }, g);
+    var RN = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+    var dial = K.tex(1024, 1024, function (c, w) { var C = w / 2, gr = c.createRadialGradient(C, C * .7, 30, C, C, C); gr.addColorStop(0, '#22315f'); gr.addColorStop(.55, '#0b1026'); gr.addColorStop(1, '#03040b'); c.fillStyle = gr; c.fillRect(0, 0, w, w);
+      for (var i = 0; i < 150; i++) { var a0 = bdR(i) * 6.283, r0 = Math.sqrt(bdR(i + 40)) * C * .62; c.fillStyle = 'rgba(255,' + (225 + bdR(i) * 30 | 0) + ',190,' + (.25 + bdR(i + 9) * .7) + ')'; c.beginPath(); c.arc(C + r0 * Math.cos(a0), C + r0 * Math.sin(a0), 1 + bdR(i + 2) * 2.4, 0, 7); c.fill(); }
+      c.strokeStyle = '#e9b24a'; c.lineWidth = 4; c.beginPath(); c.arc(C, C, C * .93, 0, 7); c.stroke(); c.beginPath(); c.arc(C, C, C * .865, 0, 7); c.stroke();
+      for (var k = 0; k < 60; k++) { var a = k / 60 * 6.283; c.lineWidth = k % 5 ? 4 : 12; c.beginPath(); c.moveTo(C + C * .865 * Math.cos(a), C + C * .865 * Math.sin(a)); c.lineTo(C + C * .93 * Math.cos(a), C + C * .93 * Math.sin(a)); c.stroke(); }
+      c.fillStyle = '#ffd27a'; c.textAlign = 'center'; c.textBaseline = 'middle'; RN.forEach(function (n, j) { c.save(); c.translate(C, C); c.rotate(j / 12 * 6.283); c.font = '700 ' + (j ? 96 : 132) + 'px Georgia, "Times New Roman", serif'; c.translate(0, -C * (j ? .74 : .72)); c.scale(.82, 1); c.fillText(n, 0, 0); c.restore(); }); });
+    K.add(new T.CircleGeometry(R - .11, K.seg), new T.MeshPhysicalMaterial({ map: dial, metalness: .2, roughness: .4, envMapIntensity: .5, clearcoat: .6, clearcoatRoughness: .1 }), 0, 0, .056, g);
+    var hand = function (len, w, z, mat, tail) { var s = new T.Shape(); s.moveTo(-w * .5, -(tail || .06)); s.lineTo(-w, len * .55); s.lineTo(0, len); s.lineTo(w, len * .55); s.lineTo(w * .5, -(tail || .06)); s.closePath(); return K.add(new T.ExtrudeGeometry(s, { depth: .012, bevelEnabled: true, bevelThickness: .006, bevelSize: .004, bevelSegments: 1 }), mat, 0, 0, z, g); };
+    var hh = hand(.34, .034, .07, K.gold), mh = hand(.53, .026, .09, K.gold), sh = hand(.55, .007, .11, K.lit('#ff5a4d'), .14); K.add(new T.SphereGeometry(.035, 16, 12), K.gold, 0, 0, .115, g);
+    var dome = new T.SphereGeometry(1.3, K.seg, 16, 0, 6.2832, 0, Math.asin((R - .1) / 1.3)); dome.rotateX(Math.PI / 2); dome.translate(0, 0, .1 - 1.3 * Math.cos(Math.asin((R - .1) / 1.3))); var gl = K.add(dome, K.glass('#dbe8ff', 3, .3), 0, 0, .02, g); gl.renderOrder = 5;
+    /* the crown and the ring it hangs by */
+    K.add(new T.CylinderGeometry(.075, .095, .1, 20), K.gold, 0, R + .04, 0, g); K.add(new T.CylinderGeometry(.115, .115, .09, 24), K.goldS, 0, R + .13, 0, g); var bow = K.add(new T.TorusGeometry(.17, .034, 14, 40), K.gold, 0, R + .23, 0, g); bow.scale.set(1.15, .9, 1);
+    K.plate(.86, .24, 0, 0, -.17, g);
+    /* midnight */
+    var cs = ['#ffd15a', '#ff7a8c', '#8fd6ff']; cs.forEach(function (c, k) { K.dots(A.hi ? 34 : 18, .07, c, function (i, t, p, o) { var s = hit(t) - 1.25, a = (i * 3 + k) * 2.39996, v = .75 + bdR(i * 3 + k) * .7, q = 1 - Math.exp(-Math.max(0, s) * 2.4); if (s < 0 || s > 2.4) { p[o] = p[o + 1] = 0; p[o + 2] = -.05; return; } p[o] = Math.cos(a) * v * q; p[o + 1] = Math.sin(a) * v * q - s * s * .09; p[o + 2] = .15 + Math.sin(i * 1.7) * .25 * q; }, g); });
+    A.add(function (t) { var s = hit(t), f = s < 4.2 ? fvEase((s - .1) / 1.1) * (1 - fvEase((s - 3.2) / .9)) : 0, sec = Math.floor(t) + fvBack((t % 1) / .22), m1 = 59 + f, tau = Math.PI * 2;
+      mh.rotation.z = -m1 / 60 * tau; hh.rotation.z = -(11 + m1 / 60) / 12 * tau; sh.rotation.z = -(s < 4.2 ? sec * (1 - f) : sec) / 60 * tau; g.rotation.z = Math.sin(t * 1.1) * .035; });
+  },
+  /* NEW YEAR'S DAY: a firework that stayed. Gold trails bending under their own weight, a cut stone on the end of each. Tapped, it goes off again. */
+  nyday: function (A, b) {
+    var K = fvKit(A, b), T = K.T, hit = K.tap(), N = 72, S = 7, D = 5, g = K.group(0, .04, 0), rays = [], pos = [], nor = [], idx = [];
+    for (var i = 0; i < N; i++) { var y = 1 - (i + .5) / N * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996, L = [.92, .7, .5][i % 3]; rays.push({ d: new T.Vector3(r * Math.cos(a), y, r * Math.sin(a)), L: L }); }
+    var at = function (q, f, o) { return o.copy(q.d).multiplyScalar(q.L * f).setY(q.d.y * q.L * f - .13 * f * f * q.L); }, p0 = new T.Vector3(), p1 = new T.Vector3(), tn = new T.Vector3(), u = new T.Vector3(), v = new T.Vector3();
+    rays.forEach(function (q) { var base = pos.length / 3; for (var s = 0; s <= S; s++) { var f = .12 + s / S * .88; at(q, f, p0); at(q, f + .02, p1); tn.subVectors(p1, p0).normalize(); u.set(-tn.z, 0, tn.x); if (u.lengthSq() < .01) u.set(1, 0, 0); u.normalize(); v.crossVectors(tn, u); var w = .006 + .013 * f; for (var k = 0; k < D; k++) { var an = k / D * 6.283, cx = Math.cos(an), sx = Math.sin(an); pos.push(p0.x + (u.x * cx + v.x * sx) * w, p0.y + (u.y * cx + v.y * sx) * w, p0.z + (u.z * cx + v.z * sx) * w); nor.push(u.x * cx + v.x * sx, u.y * cx + v.y * sx, u.z * cx + v.z * sx); } }
+      for (var s2 = 0; s2 < S; s2++) for (var k2 = 0; k2 < D; k2++) { var A0 = base + s2 * D + k2, A1 = base + s2 * D + (k2 + 1) % D; idx.push(A0, A1, A0 + D, A1, A1 + D, A0 + D); } });
+    var e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); e.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); e.setIndex(idx); K.add(e, K.mat('#ffc24f', 1, .2, { side: T.DoubleSide }), 0, 0, 0, g);
+    var cs = ['#ffc83d', '#ff3f74', '#39a8ff'].map(function (c) { return new T.Color(c).convertSRGBToLinear(); });
+    var gems = K.many(new T.OctahedronGeometry(.058, 0), K.mat('#ffffff', .1, .08, { flatShading: true, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: .6 }), N, function (i, o, c) { at(rays[i], 1.02, o.position); o.lookAt(0, 0, 0); o.scale.set(1, 1, 1.7).multiplyScalar(i % 3 ? .85 : 1.1); c.copy(cs[i % 3]); return 1; }, g);
+    K.add(new T.IcosahedronGeometry(.15, 0), K.mat('#ffd77a', 1, .1, { flatShading: true }), 0, 0, 0, g);
+    /* the lights that run out along the trails */
+    K.dots(A.hi ? 72 : 36, .06, '#fff3c4', function (i, t, p, o) { var f = (t * .5 + bdR(i)) % 1; at(rays[(i * 2) % N], .1 + f * .95, p0); p[o] = p0.x; p[o + 1] = p0.y; p[o + 2] = p0.z; }, g);
+    var tm = new T.Object3D(); A.add(function (t) { var s = hit(t), k = s < 1.6 ? (s < .16 ? 1 - .9 * (s / .16) : .1 + .9 * fvBack((s - .16) / .8)) : 1 + Math.sin(t * 1.4) * .015; g.scale.setScalar(k); g.rotation.y = s < 1.6 ? fvEase(s / 1.6) * 1.2 : 0;
+      for (var i = 0; i < N; i++) { at(rays[i], 1.02, tm.position); tm.lookAt(0, 0, 0); var z = (i % 3 ? .85 : 1.1) * (1 + .28 * Math.max(0, Math.sin(t * 2.6 + i * 1.9))); tm.scale.set(z, z, z * 1.7); tm.updateMatrix(); gems.setMatrixAt(i, tm.matrix); } gems.instanceMatrix.needsUpdate = true; });
+  },
+  /* THE WHOLE SEASON: a snowflake cut from ice, with five stones set in gold at its heart, one for each of the days. Tapped, they light in turn. */
+  festive: function (A, b) {
+    var K = fvKit(A, b), T = K.T, hit = K.tap(), uT = { value: 0 };
+    var ice = K.mat('#7fc3f5', .55, .1, { flatShading: true, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: .95 });
+    ice.onBeforeCompile = function (sh) { sh.uniforms.uT = uT; sh.fragmentShader = 'uniform float uT;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n vec3 fvV = normalize(vViewPosition); float fvF = 1.0 - abs(dot(normal, fvV)); vec3 fvC = .5 + .5 * cos(6.283 * (fvF * 1.1 + normal.x * .35 + normal.y * .25 + uT * .06 + vec3(0.0, .33, .67))); totalEmissiveRadiance += fvC * fvC * (.06 + .55 * fvF * fvF);'); };
+    var s = new T.Shape(); [[-.5, 0], [-.4, .5], [.4, .5], [.5, 0], [.4, -.5], [-.4, -.5]].forEach(function (p, i) { s[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); s.closePath();
+    /* one splinter: a long bar with a ridge down each face; the whole flake is that, forty-eight times */
+    var bar = new T.OctahedronGeometry(.5, 0), list = [], put = function (cx, cy, a, len, w) { list.push([cx, cy, a, len, w]); };
+    for (var i = 0; i < 6; i++) { var a = Math.PI / 2 + i * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a); put(ca * .56, sa * .56, a, 1.0, .13);
+      [[.45, .36], [.65, .3], [.82, .19]].forEach(function (q) { [1, -1].forEach(function (d) { var aa = a + d * Math.PI / 3.2; put(ca * q[0] + Math.cos(aa) * q[1] * .46, sa * q[0] + Math.sin(aa) * q[1] * .46, aa, q[1], .085); }); }); }
+    K.many(bar, ice, list.length, function (i, o) { var q = list[i]; o.position.set(q[0], q[1], 0); o.rotation.z = q[2]; o.scale.set(q[3], q[4], q[4] * 1.5); });
+    var hex = K.star(6, .34, .3, .06); K.add(hex, ice);
+    [1, -1].forEach(function (d) { var m = K.add(new T.TorusGeometry(.27, .032, 12, 48), K.gold, 0, 0, d * .08); });
+    K.add(new T.CylinderGeometry(.26, .26, .19, 40).rotateX(Math.PI / 2), K.mat('#0c1a4c', .4, .25, { clearcoat: 1 }));
+    var cs = ['#3d7bff', '#ff2f45', '#12c46c', '#ffc02e', '#c25cff'], st = cs.map(function (c, i) { var a = Math.PI / 2 - i * Math.PI * 2 / 5, m = K.mat(c, .05, .08, { flatShading: true, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: .7, emissive: K.col(c), emissiveIntensity: .25 }), q = K.add(new T.IcosahedronGeometry(.074, 0), m, Math.cos(a) * .158, Math.sin(a) * .158, .115); q.scale.z = .7; return m; });
+    K.add(K.star(5, .07, .03, .02), K.gold, 0, 0, .115);
+    K.plate(.42, .12, 0, 0, -.125);
+    K.dots(A.hi ? 40 : 22, .05, '#eaf6ff', function (i, t, p, o) { var a = i / 22 * 6.283 + t * (.12 + bdR(i) * .1), r = .8 + bdR(i + 3) * .28; p[o] = Math.cos(a) * r; p[o + 1] = Math.sin(a) * r; p[o + 2] = Math.sin(t * .8 + i) * .25; });
+    A.add(function (t) { uT.value = t; var s = hit(t); st.forEach(function (m, i) { var on = s < 4 ? fvEase((s - i * .22) / .2) * (1 - fvEase((s - 3) / .8)) : 0; m.emissiveIntensity = .25 + .12 * Math.sin(t * 2 + i * 1.3) + on * 1.6; }); });
+  }
+};
 /* THE PATTERN ITSELF MOVES. An exotic or a mythic keeps its baked medal, and the pattern in it (the lava, the squiggling arcs, the foil) is drawn again every frame through a coordinate that slowly drifts, so the very lines and colours that are there slide and flow. Nothing is added: no light, no creature, no sparks. Only the regions that carry the pattern are redrawn; the bright band, the walls, the number and the picture are the baked metal. The redraw is laid over the face through a mask cut from the same medal. */
 var bdExoOrder = null;
 function bdExoIx(id) { if (!bdExoOrder) { var m = {}; Object.keys(BD_HALO).concat(Object.keys(BD_MYTH)).forEach(function (k) { m[k] = 1; }); bdExoOrder = Object.keys(m).sort(); } var i = bdExoOrder.indexOf(id); return i < 0 ? id.length : i; }
@@ -19916,7 +20098,7 @@ function bdIconFx(g, flat, zf, mp, b) {
   return function (t) { uT.value = t; };
 }
 function bdMake(b, m, n, pre) {
-  if (!b.__r && BD_SCENE[b.id] && !b.lock) return bdScene(b, n, BD_SCENE[b.id]);
+  if (BD_SCENE[b.id]) return bdScene(b, n, BD_SCENE[b.id]);
   if (b.id === 'creator' && !b.lock) return bdCreator(b, n, pre);
   if (b.st === 'medal') return bdMedal(b, n);
   if (bdIsSlab(b)) return bdSlab(b, n);
@@ -20104,6 +20286,8 @@ function bdSpec(x) {
     if (BD_LIFTID[b.id]) BD_LIFT.forEach(function (L) { var li = L.ids.indexOf(b.id); if (li >= 0) o.gl = String(S.unit === 'lb' ? L.lb[li] : L.kg[li]); }); }
   /* a hidden badge is not a rung on a tier ladder: whatever a tier gave it is taken back and its own look is put on */
   if (BD_HID[b.id]) { var H = BD_HID[b.id]; delete o.__r; o.sh = H.sh; o.pt = 'h_' + b.id; o.c = H.c; o.fx = H.fx; o.gl = H.gl; o.t = H.t; o.sn = 0; o.st = ''; o.sp = null; o.__h = 1; }
+  /* a festive one is not drawn from a shape, a pattern and a figure at all: its name stands for its look */
+  if (BD_SCENE[b.id]) { delete o.__r; o.sh = 'scene'; o.pt = b.id; o.gl = ''; o.fx = ''; }
   return o;
 }
 /* THE LIVE AWARD'S RENDERER, scene and camera, made once and kept. The
@@ -20132,7 +20316,7 @@ function bdBuildLive(x) {
   var b = bdSpec(x), trim = bdTrimOf(b), f, bk;
   bdPre[k] = bdThree().then(function (T) {
     if (!T) return null;
-    if (bdIsSlab(b) || bdIsCoin(b)) return bdFrame().then(function () { var g = bdMake(b, 'silver', BD_LIVE); g.userData.k = k; return g; });
+    if (bdIsSlab(b) || bdIsCoin(b) || BD_SCENE[b.id]) return bdFrame().then(function () { var g = bdMake(b, 'silver', BD_LIVE); g.userData.k = k; return g; });
     return bdFrame().then(function () { bdSetFace(BD_LIVE); f = bdFront(b, trim); return bdFrame(); })
       .then(function () { bdSetFace(BD_LIVE); bk = bdBack(b, trim); return bdFrame(); })
       .then(function () { var g = bdMake(b, 'silver', BD_LIVE, { f: f, b: bk }); g.userData.k = k; return g; });
@@ -20186,14 +20370,14 @@ function bdDb() {
 function bdDbGet(k) { return bdDb().then(function (db) { return db ? new Promise(function (res) { try { var q = db.transaction('s').objectStore('s').get(BD_VER + ':' + k); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { res(null); }; } catch (e) { res(null); } }) : null; }); }
 function bdDbPut(k, v) { bdDb().then(function (db) { if (db) try { db.transaction('s', 'readwrite').objectStore('s').put(v, BD_VER + ':' + k); } catch (e) {} }); }
 /* Don't Miss changed its look after phones had saved a picture of it: the suffix is its look's version, so only it is drawn again */
-function bdKey(x) { return x.b.id + (BD_LIFTID[x.b.id] ? ':' + S.unit : '') + (x.b.id === 'dontmiss' ? ':tm6' : '') + (x.b.id === 'unbeat' ? ':g2' : '') + (bdGold(x.b) ? ':g4' : '') + (x.b.r ? ':' + x.b.r : '') + (BD_SPLIT[x.b.id] ? ':md1' : '') + (x.d ? ':' + x.d : ':lock') + (x.b.gl ? ':' + x.b.gl : '') + (x.p && x.b.k === 'month' ? ':' + x.p.join('/') : ''); }
+function bdKey(x) { return x.b.id + (BD_LIFTID[x.b.id] ? ':' + S.unit : '') + (x.b.id === 'dontmiss' ? ':tm6' : '') + (x.b.id === 'unbeat' ? ':g2' : '') + (bdGold(x.b) ? ':g4' : '') + (BD_SCENE[x.b.id] ? ':s1' : '') + (x.b.r ? ':' + x.b.r : '') + (BD_SPLIT[x.b.id] ? ':md1' : '') + (x.d ? ':' + x.d : ':lock') + (x.b.gl ? ':' + x.b.gl : '') + (x.p && x.b.k === 'month' ? ':' + x.p.join('/') : ''); }
 /* THE SHELF'S PICTURES ARE FILES, made ahead of time with the same code that draws the badge when it is opened (tools/make-badge-stills.py). Drawing 247 of them on each phone, one at a time, left most of the shelf as blank discs for a while, and the blank ones all looked alike until you opened one. A badge with a file shows it at once; one without (a month's medal, which carries its progress) is still drawn live, as it was. */
-var BD_STATIC = /*BD_STATIC*/["abs100","allmus","allmus2","allmus3","allmus4","arm200","atlas","back","bestwk","bk200","cardio100","cardio200","cardio25","cardio400","cardio50","cdh10","cdh25","cdh50","cdh75","cdwk","century","chest200","climb","clockwork","colossus","d100","d200","d30","dawn","dec31","dl1","dl2","dl3","dl4","dontmiss","drakefire","ds1","ds2","ds3","dsm","dsx","duo1","duo200","duo50","early","early75","easter","eleven","ex100","ex15","ex80","explore","fb1","fb2","fb3","fb4","first","five5","forge","formback","friday13","fullbody","goal","halloween","hr1000","hr25","hr250","ib1","ib2","ib3","ib4","ice1","ice2","ice3","ice4","ice5","incl10","inclhr","ironwk","koipond","lead1","lead10","lead52","leap","leg200","leviathan","long","lucky7","lunar","lungs","marathon","marb1","marb2","marb3","marb4","marb5","mirror","mo12","mo18","mo24","mo3","mo6","mon20","newyear","night","nyday","nyeve","oh1","oh2","oh3","oh4","onfire","ouroboros","owl","owl75","pack","phoenix","piday","plan1","plan12","plan26","plan4","plan52","plate200","plate210","plate3","plate4","plateau","post200","pr","pr10","pr100","pr25","pr3","pr50","quad","rep1k","rep2k","rep300","rp100k","rp10k","rp500k","run21","run30","run60","rw1","rw2","rw3","rw4","sands","sets20k","sets30","sets40","sets500","sets5k","setwk100","seven","sh200","sig100","sig200","sig25","sig400","sig50","sq1","sq2","sq3","sq4","sq5","squad","ss1","ss2","ss3","ssm","ssx","st12","st26","st4","st52","stair10","stairhr","stormc","stpat","summit","tgt1","tgt12","tgt26","tgt4","tgtall","ton10","ton15","ton20","ton25","twice","unbeat","v100k","v10m","v1m","v500k","v5m","valentine","vein","wayf","week","winter","witching","wkend","wkvol","wo10","wo100","wo150","wo200","wo25","wo250","wo300","wo365","wo50","wo500","wo75","wu1","wu2","wu3","wum","wux","xmas","year","zero","zodiac"]/*END*/, bdStaticSet = null;
+var BD_STATIC = /*BD_STATIC*/["abs100","allmus","allmus2","allmus3","allmus4","arm200","atlas","back","bestwk","bk200","boxday","cardio100","cardio200","cardio25","cardio400","cardio50","cdh10","cdh25","cdh50","cdh75","cdwk","century","chest200","climb","clockwork","colossus","d100","d200","d30","dawn","dec31","dl1","dl2","dl3","dl4","dontmiss","drakefire","ds1","ds2","ds3","dsm","dsx","duo1","duo200","duo50","early","early75","easter","eleven","ex100","ex15","ex80","explore","fb1","fb2","fb3","fb4","festive","first","five5","forge","formback","friday13","fullbody","goal","halloween","hr1000","hr25","hr250","ib1","ib2","ib3","ib4","ice1","ice2","ice3","ice4","ice5","incl10","inclhr","ironwk","koipond","lead1","lead10","lead52","leap","leg200","leviathan","long","lucky7","lunar","lungs","marathon","marb1","marb2","marb3","marb4","marb5","mirror","mo12","mo18","mo24","mo3","mo6","mon20","newyear","night","nyday","nyeve","oh1","oh2","oh3","oh4","onfire","ouroboros","owl","owl75","pack","phoenix","piday","plan1","plan12","plan26","plan4","plan52","plate200","plate210","plate3","plate4","plateau","post200","pr","pr10","pr100","pr25","pr3","pr50","quad","rep1k","rep2k","rep300","rp100k","rp10k","rp500k","run21","run30","run60","rw1","rw2","rw3","rw4","sands","sets20k","sets30","sets40","sets500","sets5k","setwk100","seven","sh200","sig100","sig200","sig25","sig400","sig50","sq1","sq2","sq3","sq4","sq5","squad","ss1","ss2","ss3","ssm","ssx","st12","st26","st4","st52","stair10","stairhr","stormc","stpat","summit","tgt1","tgt12","tgt26","tgt4","tgtall","ton10","ton15","ton20","ton25","twice","unbeat","v100k","v10m","v1m","v500k","v5m","valentine","vein","wayf","week","winter","witching","wkend","wkvol","wo10","wo100","wo150","wo200","wo25","wo250","wo300","wo365","wo50","wo500","wo75","wu1","wu2","wu3","wum","wux","xmas","xmaseve","year","zero","zodiac"]/*END*/, bdStaticSet = null;
 function bdStaticUrl(x) {
   if (!bdStaticSet) { bdStaticSet = {}; BD_STATIC.forEach(function (k) { bdStaticSet[k] = 1; }); }
   /* the lift badges say their number in your unit, and the pictures were made in kg: a lb phone draws its own */
   if (!bdStaticSet[x.b.id] || x.b.k === 'month' || x.b.gl || (x.b.r === 'm' && (bdIsCoin(x.b) || bdIsSlab(x.b))) || (BD_LIFTID[x.b.id] && S.unit === 'lb')) return '';
-  return 'bd/' + x.b.id + (x.d ? '' : '-l') + '.webp?v=' + BD_VER;
+  return 'bd/' + x.b.id + (x.d ? '' : '-l') + '.webp?v=' + BD_VER + (BD_SCENE[x.b.id] ? 's1' : '');
 }
 function bdStill(x, img) {
   var key = bdKey(x), su = bdStaticUrl(x);
@@ -20304,7 +20488,7 @@ function lfCoinBtn(x, size) {
     im.addEventListener('load', setMask); setMask();
     b.appendChild(lv); b.appendChild(emb); b.appendChild(el('<u class="lf-spk" aria-hidden="true"><s></s><s></s><s></s><s></s></u>')); b.insertBefore(el('<u class="lf-rays" aria-hidden="true"></u>'), b.firstChild);
   }
-  if (x.d && (x.b.t === 3 || x.b.t === 4) && x.b.fx && !BD_SCENE[x.b.id]) bdLiveWatch(b, x);
+  if (x.d && (BD_SCENE[x.b.id] || ((x.b.t === 3 || x.b.t === 4) && x.b.fx))) bdLiveWatch(b, x);
   b.addEventListener('pointerdown', function () { bdBuildLive(x); }, { passive: true });
   b.addEventListener('click', function (e) { e.stopPropagation(); lfCoinView(x); });
   return b;
@@ -20333,8 +20517,8 @@ function lfCoinView(x, earnedNow) {
   if (lfCvOpen) lfCvOpen.close(true);
   var v = el('<div class="lf-cv" role="dialog" aria-modal="true"><button type="button" class="lf-cv-x" aria-label="Close">' + IC.x + '</button><div class="lf-cv-stage"></div>'
     + '<div class="lf-cv-cap"><div class="lf-cv-k"></div><div class="lf-cv-n"></div><p></p><div class="lf-cv-h">Drag to spin · tap to flip</div></div></div>');
-  var kd = $('.lf-cv-k', v); kd.textContent = earnedNow ? (x.b.k === 'month' ? 'Medal won' : 'Badge earned') : x.r ? 'Personal best' : x.d ? (x.b.r === 'h' ? (/^(nyday|valentine|lunar|easter|halloween|xmas|stpat|nyeve)$/.test(x.b.id) ? 'Holiday' : 'Secret') : BD_KIND[x.b.k].n) : x.b.k === 'month' ? 'This month' : 'Not yet earned';
-  if (x.d) kd.style.color = x.b.c || BD_KIND[x.b.k].c;
+  var kd = $('.lf-cv-k', v); kd.textContent = earnedNow ? (x.b.k === 'month' ? 'Medal won' : 'Badge earned') : x.r ? 'Personal best' : x.d ? (x.b.r === 'x' ? 'Holiday' : x.b.r === 'h' ? (/^(valentine|lunar|easter|halloween|stpat)$/.test(x.b.id) ? 'Holiday' : 'Secret') : BD_KIND[x.b.k].n) : x.b.k === 'month' ? 'This month' : 'Not yet earned';
+  if (x.d) kd.style.color = x.b.r === 'x' ? 'var(--rt-x)' : x.b.c || BD_KIND[x.b.k].c;
   $('.lf-cv-n', v).textContent = x.b.n; if (x.d && x.b.r) v.dataset.r = x.b.r; if (BD_TAG[x.b.id]) { var tg = el('<div class="lf-cv-tg"></div>'); tg.textContent = BD_TAG[x.b.id]; $('.lf-cv-n', v).after(tg); } if (x.b.id === 'creator' && x.d) v.classList.add('is-eye');
   /* THE PILL NAMES THE TIER, in its colour, and the level if the badge is one of a run */
   { var rt = BD_RT[x.b.r || 'r'], tl = el('<span class="lf-cv-tier is-fx"></span>');
@@ -20404,7 +20588,7 @@ function lfCoinView(x, earnedNow) {
     if (done) { if (g) bdViewKeep(g); return; }
     aw = g; aw.userData.k = bdKey(x); sc.add(aw); bdUpload(K, aw);
     /* it arrives turning and settles face up */
-    var ry = -Math.PI * 2 - .8, rx = .3, vy = 0, vx = 0, drag = null, t0 = performance.now();
+    var ry = -Math.PI * 2 - .8, rx = .3, vy = 0, vx = 0, drag = null, t0 = performance.now(), tapAt = -9e9;
     var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (calm) ry = 0;
     (function loop() {
@@ -20418,7 +20602,8 @@ function lfCoinView(x, earnedNow) {
       }
       var sw = calm || drag ? 0 : Math.sin((performance.now() - t0) / 1000 * .9) * .05;
       aw.rotation.set(rx + sw * .4, ry + sw, 0);
-      if (aw.userData.cr) aw.userData.cr(performance.now() / 1000);
+      /* under Reduce Motion a festive one stands still until it is tapped, and is still again after */
+      if (aw.userData.cr) aw.userData.cr(calm && BD_SCENE[x.b.id] && performance.now() - tapAt > 5000 ? 2 : performance.now() / 1000);
       if (aw.userData.flow) { var tt = performance.now() / 1000; aw.userData.flow.offset.set(Math.sin(tt * .21) * .12, -tt * .045); aw.userData.flow2.offset.set(tt * .03, Math.cos(tt * .17) * .1); aw.userData.haze.opacity = .17 + Math.sin(tt * 1.9) * .05; var phs = tt % 3.6, gp = phs / 1.1, g2 = (phs - .45) / 1.1; aw.userData.glint.forEach(function (t, i) { var q = i ? g2 : gp; t.offset.x = q > 0 && q < 1 ? (i ? -.8 + q * 1.6 : .8 - q * 1.6) : 2; });
         /* the lava surges as the light crosses it, then settles */ var sg = 1 + 1.6 * Math.exp(-Math.pow((phs - .5) / .35, 2)) + Math.sin(tt * 3.3) * .15; aw.userData.lavaM.forEach(function (m) { m.color.setScalar(sg); }); }
       r.render(sc, cam);
@@ -20430,7 +20615,7 @@ function lfCoinView(x, earnedNow) {
       if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m += Math.abs(dx) + Math.abs(dy);
       ry += dx * .012; rx = Math.max(-.6, Math.min(.6, rx + dy * .008)); vy = dx * .012; vx = dy * .004; drag.x = e.clientX; drag.y = e.clientY;
     });
-    stage.addEventListener('pointerup', function () { if (drag && drag.m < 6) { if (aw.userData.tap) aw.userData.tap(performance.now() / 1000); else vy = .21 * (Math.cos(ry) > 0 ? 1 : -1); } drag = null; });
+    stage.addEventListener('pointerup', function () { if (drag && drag.m < 6) { if (aw.userData.tap) { tapAt = performance.now(); aw.userData.tap(tapAt / 1000); buzz(12); } else vy = .21 * (Math.cos(ry) > 0 ? 1 : -1); } drag = null; });
     stage.addEventListener('pointercancel', function () { drag = null; });
     });
   });
@@ -20624,9 +20809,11 @@ function lfBadgeCard() {
     BD_COLL.forEach(function (c, ci) { c[3].forEach(function (id, ii) { if (rpos[id] === undefined) rpos[id] = ci * 1000 + ii; }); });
     var rp = function (x) { return rpos[x.b.id] === undefined ? 99999 : rpos[x.b.id]; };
     var cols = RAR.map(function (r) { return [r, BD_RT[r].n, BD_RT[r].c, all.filter(function (x) { return x.b.r === r; }).sort(function (a, b2) { return rp(a) - rp(b2); })]; });
+    /* FESTIVE, just before the hidden ones. Its heading says there are six; which day each is for is not said until you have trained on it */
+    var fvx = all.filter(function (x) { return x.b.r === 'x'; }); if (fvx.length) cols.push(['fest', BD_RT.x.n, BD_RT.x.c, fvx]);
     /* THE HIDDEN ONES SIT LAST, and until one is earned its slot says nothing: no name, no hint, no figure. */
     var hid = all.filter(function (x) { return x.b.r === 'h'; }); if (hid.length) cols.push(['hid', BD_RT.h.n, BD_RT.h.c, hid]);
-    var left = all.filter(function (x) { return RAR.indexOf(x.b.r) < 0 && x.b.r !== 'h'; }); if (left.length) cols.push(['more', 'More', '#94a3b8', left]);
+    var left = all.filter(function (x) { return RAR.indexOf(x.b.r) < 0 && x.b.r !== 'h' && x.b.r !== 'x'; }); if (left.length) cols.push(['more', 'More', '#94a3b8', left]);
     var shutMap = lfBcolShut(), only = lfOnlyGet();
     cols.forEach(function (c) {
       var xs = only ? c[3].filter(function (x) { return x.d; }) : c[3];
@@ -20645,9 +20832,11 @@ function lfBadgeCard() {
   });
 }
 function lfBadgeItem(x) {
-  if (!x.d && x.b.r === 'h') {
-    var hq = el('<div class="lf-bdi is-hid"><button type="button" class="lf-hidq" aria-label="A hidden badge, not earned yet">?</button><b>???</b><span>Hidden</span></div>');
-    $('button', hq).addEventListener('click', function () { lfToast('Hidden. Keep showing up.'); });
+  if (!x.d && (x.b.r === 'h' || x.b.r === 'x')) {
+    var fst = x.b.r === 'x';
+    var hq = el('<div class="lf-bdi is-hid"><button type="button" class="lf-hidq" aria-label="A ' + (fst ? 'festive' : 'hidden') + ' badge, not earned yet">?</button><b>???</b><span>' + (fst ? 'Festive' : 'Hidden') + '</span></div>');
+    if (fst) hq.classList.add('is-fest');
+    $('button', hq).addEventListener('click', function () { lfToast(fst ? 'Festive. Train through the holidays.' : 'Hidden. Keep showing up.'); });
     return hq;
   }
   {
