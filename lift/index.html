@@ -8590,7 +8590,7 @@ function lfShPen(cv, P) {
 function lfFinDraw(sp, prog, cv, mode) {
   var P = lfShPal(mode), o = lfShPen(cv, P), T = o.T, c = o.c, ms = Math.max(0, Math.min(1, prog)) * 8600, L = 84, R = 996, BOT = 1668;
   var cl = function (v) { return Math.max(0, Math.min(1, v)); }, ez = function (v) { return 1 - Math.pow(1 - cl(v), 4); }, at = function (t0, d) { return prog >= 1 ? 1 : ez((ms - t0) / (d || 800)); };
-  var ex = sp.ex || [], big = ex.length > 4, tiny = ex.length > 9, G = o.G, recs = sp.recs || [], mus = sp.mus || [], bg = sp.badges || [], ft = sp.foot || [];
+  var ex = sp.ex || [], big = ex.length > 4, tiny = ex.length > 9, G = o.G, recs = sp.recs || [], bg = sp.badges || [], ft = sp.foot || [];
   /* words in the accent have to be read, so a deep one is lifted (or, on the light page, taken down) until it can be */
   var hot = P.tone, hn0 = 0, lm = function (h) { return lfLum(lfRgb(h)) + .05; }; while ((Math.max(lm(hot), lm(P.page)) / Math.min(lm(hot), lm(P.page))) < 5 && hn0++ < 40) hot = lfShMix(hot, mode !== 'light' ? '#ffffff' : '#000000', .94);
   /* the week and the streak, and over them the badges: as tall as what there is to say */
@@ -8621,46 +8621,32 @@ function lfFinDraw(sp, prog, cv, mode) {
     T(isFinite(hn) ? Math.round(hn * at(700, 2400)).toLocaleString() : sp.hero, 78, y, hpx, 300, P.ink, { max: 912 - u - 40 }); T(sp.heroL, R, y - (up ? upx * 1.36 + 2 : 6), upx, 400, P.dim, { a: 'right' });
     if (up) T(up[0], R, y - 2, upx, 600, up[1] ? hot : P.dim, { a: 'right' });
   });
-  var rg = sp.rings || [], r = tiny ? 50 : big ? 68 : 80;
+  /* THE FIGURES ARE PLAIN TYPE IN A ROW. They were four rings, and with a band for the record and a bar for the muscles under them the card had five kinds of mark before the first exercise: reported as too much going on. */
+  var rg = sp.rings || [];
   if (rg.length) {
-    y += (tiny ? 34 : big ? 48 : 62) + r;
-    rg.forEach(function (q, i) { G(at(1500 + i * 180), function () { var cx = rg.length === 1 ? 540 : L + r + 2 + i * (912 - 2 * r - 4) / (rg.length - 1); o.frac(cx, y, r, q[0], q[1], at(1700 + i * 180, 1400) * q[2], tiny ? 23 : big ? 28 : 32, q[3], tiny ? 24 : big ? 26 : 28); }); });
-    y += r + (tiny ? 62 : 72);
+    var vp = tiny ? 40 : big ? 46 : 52, lp = tiny ? 24 : 27; y += (tiny ? 34 : 54) + vp;
+    rg.forEach(function (q, i) { G(at(1500 + i * 180), function () { var x = L + i * 912 / rg.length; T(q[0], x, y, vp, 500, P.ink, { max: 912 / rg.length - 24 }); T(q[3], x, y + lp * 1.45, lp, 400, P.dim); }); });
+    y += lp * 1.45 + (tiny ? 34 : 50);
   } else y += 60;
   /* THE RECORD, and by how much. One is named here; more than one are counted here and marked on their own lines. */
   if (recs.length) {
-    var rh0 = tiny ? 54 : 70, ry = y, rp = tiny ? 27 : 31; y += rh0 + (tiny ? 18 : 24);
+    var rh0 = tiny ? 54 : 70, ry = y, rp = tiny ? 27 : 31; y += rh0;
     G(at(2400), function () {
       var m = ry + rh0 / 2 + rp * .36, one1 = recs.length === 1, h1 = one1 ? 'New record' : recs.length + ' new records', gn = one1 ? recs[0].g : '', a = o.wide(h1, rp, 700), gw = gn ? o.wide(gn, rp, 700) + 24 : 0;
-      var on = P.recOn || P.on, fx = P.leaf ? rh0 * .8 : 0; o.fill(L, ry, 912, rh0, P.leaf ? rh0 / 2 : 20, P.rec || P.tone); if (fx) { c.globalAlpha = o.al; lfBali.bloom(c, L + 20 + fx / 2, ry + rh0 / 2, fx, 5, 5, P.leaf); a += fx + 8; } T(h1, L + 26 + (fx ? fx + 8 : 0), m, rp, 700, on);
-      if (one1) T(recs[0].n + '  ' + recs[0].t, L + 26 + a + 20, m, rp, 500, on, { max: 912 - 52 - a - 20 - gw }); else T('Marked below', R - 26, m, rp, 500, on, { a: 'right' });
-      if (gn) T(gn, R - 26, m, rp, 700, on, { a: 'right' });
-    });
-  }
-  /* THE MUSCLES, a length each for their sets, one accent getting quieter so the one trained most is the one you see */
-  if (mus.length) {
-    var my = y, mpx = tiny ? 25 : 28, tot0 = mus.reduce(function (a, q) { return a + q[1]; }, 0), wd = 912 - (mus.length - 1) * 7, seg = [], sx = L;
-    mus.forEach(function (q) { var w = wd * q[1] / tot0; seg.push([sx, w]); sx += w + 7; });
-    y += (tiny ? 14 : 18) + mpx + (tiny ? 26 : 34);
-    G(at(2700), function () {
-      var g = at(2800, 1300), bh = tiny ? 14 : 18, sd = [1, .64, .42, .3, .22, .16, .12];
-      seg.forEach(function (q, i) { o.fill(q[0], my, Math.max(4, q[1] * g), bh, bh / 2, lfShMix(P.tone, P.page, sd[i])); });
-      var num = function (q, i) { return q[1] + (i ? '' : q[1] === 1 ? ' set' : ' sets'); }, wide = function (q, i, px) { return o.wide(q[0], px, 600) + px * .3 + o.wide(num(q, i), px, 400); }, by = my + bh + mpx + 8, n = mus.length;
-      /* each name sits under its own length where there is room; otherwise they share the line out evenly, and shrink together until they fit */
-      var xs = mus.map(function (q, i) { return i && i === n - 1 ? R - wide(q, i, mpx) : seg[i][0]; }), ok = xs.every(function (x, i) { return !i || x >= xs[i - 1] + wide(mus[i - 1], i - 1, mpx) + 18; }), px = mpx;
-      if (!ok) { var all = function () { return mus.reduce(function (a, q, i) { return a + wide(q, i, px); }, 0); }; while (all() + (n - 1) * 18 > 912 && px > 15) px -= 1; var gap = (912 - all()) / (n - 1), x1 = L; xs = mus.map(function (q, i) { var x = x1; x1 += wide(q, i, px) + gap; return x; }); }
-      mus.forEach(function (q, i) { two2([q[0], num(q, i)], xs[i], by, px); });
+      var rc = P.rec || hot; o.hl(L, ry, 912); T(h1, L, m, rp, 600, rc);
+      if (one1) T(recs[0].n + '  ' + recs[0].t, L + a + 20, m, rp, 400, P.ink, { max: 912 - a - 20 - gw });
+      if (gn) T(gn, R, m, rp, 600, rc, { a: 'right' });
     });
   }
   /* EVERY EXERCISE, EVERY SET AND EVERY RECORD IS THERE, never "+ 1 more". Rows are the name with its sets under it, all shrinking together until they fit; when that would make them too small to read, the sets move up beside the name. Whichever way round has the sets easier to read is the one drawn. */
-  var avail = BOT - fh - y, many = recs.length > 1, two = null, sc, tgw = function (e) { return e.pr && many ? o.wide(e.tag || 'RECORD', 22, 600) + 44 : 0; };
+  var avail = BOT - fh - y, many = recs.length > 1, two = null, sc, tgw = function (e) { return e.pr && many ? o.wide(e.tag || 'RECORD', 22, 600) + 12 : 0; };
   ex.forEach(function (e) { e.tw = tgw(e); });
   for (sc = 1.24; sc > .3; sc -= .03) {
     var rows = ex.map(function (e) { var ln = o.wrap(e.t, 26 * sc, 400, 912 - (e.tw ? e.tw * sc + 30 : 0)); return { ln: ln, h: (62 + ln.length * 37) * sc }; }), tot = rows.reduce(function (a, q) { return a + q.h; }, 0);
     two = { sc: sc, rows: rows }; if (tot <= avail) break;
   }
   var rh = avail / ex.length, npx = Math.min(32, rh * .5), one = 99, fit = ex.map(function (e) { var tg = e.tw ? e.tw * npx / 29 + 16 : 0, nm = Math.max(240, 884 - tg - o.wide(e.t, npx * .74, 400)), nw = Math.min(nm, o.wide(e.n, npx, 500)) + tg, px = Math.min(npx * .84, npx * .84 * (912 - nw - 28) / Math.max(1, o.wide(e.t, npx * .84, 400))); one = Math.min(one, px); return { nw: nw, nm: nm, px: px }; });
-  var tag = function (e, xr, ym, k) { var w = e.tw * k, h = 44 * k; o.fill(xr - w, ym - h / 2, w, h, h / 2, P.rec || P.tone); T(e.tag || 'RECORD', xr - w / 2, ym + 8 * k, 22 * k, 600, P.recOn || P.on, { a: 'center' }); };
+  var tag = function (e, xr, ym, k) { T(e.tag || 'RECORD', xr, ym + 8 * k, 22 * k, 600, P.rec || hot, { a: 'right' }); };
   var step = Math.min(400, 3000 / ex.length), yy = y, tall = 26 * two.sc >= Math.min(24, one);
   ex.forEach(function (e, i) {
     var y0 = yy, h = tall ? two.rows[i].h : rh; yy += h;
