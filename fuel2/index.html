@@ -3361,6 +3361,36 @@ function fuSayItems(text) {
    also offers another food; the tick leaves one out; a thing said that is
    none of your foods is a row that searches for it. o.back is the add page,
    o.done is where a logged food goes, which is where the add page came from */
+/* A FOOD SAID THAT IS NOT ON THE PHONE IS LOOKED UP, on report ("Smiths chips" said, No
+   match shown, and a search for the same words full of them). It is the pressed search's own
+   lookup, Fuel's database matched on the phone and then Open Food Facts, run for the row
+   without a press, and ONLY ONCE SEARCHING ONLINE HAS BEEN ALLOWED: until then the row
+   waits for its tap, which is where that is asked. What comes back is taken only where it
+   carries the words said: every word, and the row is ticked; some of them, and it is shown
+   as the closest match and left unticked, because a search's first answer is not the food */
+function fuSayBest(q, list) {
+  var w = q.split(' ').map(fuSayOne).map(function (x) { return x.replace(/[^a-z0-9]/g, ''); }).filter(function (x) { return x && x !== 'and'; });
+  var best = null, bn = 0;
+  (list || []).forEach(function (fd) {
+    var n = (fd.n + ' ' + (fd.br || '')).toLowerCase().replace(/['\u2018\u2019]/g, '');
+    var c = w.filter(function (x) { return new RegExp('(^|[^a-z0-9])' + x).test(n); }).length;
+    if (c > bn) { bn = c; best = fd; }
+  });
+  return best ? { fd: best, all: bn === w.length } : null;
+}
+function fuSayLook(items) {
+  if (!S.off) return;
+  items.forEach(function (it) {
+    if (it.fd || it.quick || it.look) return;
+    it.look = 'busy';
+    fuOffSearch(it.said).then(function (l) {
+      /* a row chosen by hand while this was out is left as chosen */
+      if (it.fd) return;
+      var hit = fuSayBest(it.said, l);
+      if (hit) { it.fd = hit.fd; it.ent = fuSayEnt(hit.fd, it); it.on = hit.all; it.near = !hit.all; it.look = 'done'; } else it.look = 'none';
+    }).catch(function () { if (!it.fd) it.look = 'fail'; }).then(function () { if (items.paint) items.paint(); });
+  });
+}
 function fuSaySheet(meal, k, text, o) {
   o = o || {};
   var items = o.items || fuSayItems(text), b = el('<div id="fuSayBody"></div>'), sh;
@@ -3381,29 +3411,36 @@ function fuSaySheet(meal, k, text, o) {
      holding what was said, and whatever is chosen there comes back here at
      the amount said */
   function find(i, go) {
-    var it = items[i], pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; };
+    var it = items[i], pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; it.near = false; };
     pk.into = 'say';
     return fuAddSheet(meal, k, { pick: pk, q: it.said, go: !!go, back: again, amt: function (fd) { return fuSayEnt(fd, it); } });
   }
+  /* the rows are drawn again when a lookup lands, by whichever sheet is up: the list is
+     carried from sheet to sheet, so the answer finds the one on screen */
+  function rows() {
+  list.textContent = '';
   items.forEach(function (it, i) {
     var w;
     if (!it.fd) {
-      w = el('<div class="fu-frw is-none"><button type="button" class="fu-row"><div class="fu-t"><b></b><small>No match on your phone. Tap to search</small></div></button><button type="button" class="fu-plus fu-sayfind">' + IC.search + '</button></div>');
+      w = el('<div class="fu-frw is-none"><button type="button" class="fu-row"><div class="fu-t"><b></b><small></small></div></button><button type="button" class="fu-plus fu-sayfind">' + IC.search + '</button></div>');
+      $('small', w).textContent = it.look === 'busy' ? 'Searching\u2026' : it.look === 'none' ? 'No match found. Tap to search' : it.look === 'fail' ? 'Could not search. Tap to try again' : 'No match on your phone. Tap to search';
+      if (it.look === 'busy') w.classList.add('is-busy');
       $('b', w).textContent = it.said.charAt(0).toUpperCase() + it.said.slice(1);
       $('.fu-sayfind', w).setAttribute('aria-label', 'Search for ' + it.said);
       $$('button', w).forEach(function (bt) { bt.addEventListener('click', function () { fuSwap(sh, function () { return find(i, true); }); }); });
       list.appendChild(w); return;
     }
     var x = ent(it), mm = fuEntMac(x);
-    w = el('<div class="fu-frw"><button type="button" class="fu-row"><div class="fu-t"><b></b>' + (it.quick ? '<small>Calories only</small>' : fuPfc(mm.p, mm.c, mm.f, (it.fd.br ? it.fd.br + ' \u00b7 ' : '') + fuAmt(x))) + '</div><div class="fu-k fu-num"></div></button><button type="button" class="fu-plus fu-saytick">' + IC.check + '</button></div>');
+    w = el('<div class="fu-frw"><button type="button" class="fu-row"><div class="fu-t"><b></b>' + (it.quick ? '<small>Calories only</small>' : fuPfc(mm.p, mm.c, mm.f, (it.near ? 'Closest match \u00b7 ' : '') + (it.fd.br ? it.fd.br + ' \u00b7 ' : '') + fuAmt(x))) + '</div><div class="fu-k fu-num"></div></button><button type="button" class="fu-plus fu-saytick">' + IC.check + '</button></div>');
     $('b', w).textContent = it.fd.n; $('.fu-k', w).textContent = fuE(mm.k);
     $('.fu-row', w).setAttribute('aria-label', it.quick ? 'Quick add, ' + fuE(mm.k) + ' ' + fuEU() : it.fd.n + ', ' + fuAmt(x) + ', ' + fuE(mm.k) + ' ' + fuEU() + '. Change');
     $('.fu-row', w).addEventListener('click', function () {
       /* a quick add has no amount page to open: its row is its tick */
       if (it.quick) { it.on = !it.on; paintTick(); paintGo(); return; }
-      var pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; };
+      var pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; it.near = false; };
       pk.into = 'say';
-      fuSwap(sh, function () { return fuFoodSheet(it.fd, { pick: pk, item: it.ent, back: again, done: again, other: function () { return find(i); } }); });
+      /* one that came from the search opens its other answers already found */
+      fuSwap(sh, function () { return fuFoodSheet(it.fd, { pick: pk, item: it.ent, back: again, done: again, other: function () { return find(i, it.look === 'done'); } }); });
     });
     var tk = $('.fu-saytick', w);
     function paintTick() { tk.classList.toggle('is-done', it.on); tk.innerHTML = it.on ? IC.check : IC.plus; tk.setAttribute('aria-pressed', it.on ? 'true' : 'false'); tk.setAttribute('aria-label', (it.on ? 'Leave out ' : 'Put back ') + it.fd.n); w.classList.toggle('is-out', !it.on); }
@@ -3411,6 +3448,11 @@ function fuSaySheet(meal, k, text, o) {
     paintTick(); list.appendChild(w);
   });
   if (!items.length) list.appendChild(el('<p class="fu-note">No food in that. Say the food and how much, like chicken 200 grams.</p>'));
+  }
+  /* asked before the first draw, so a row being looked up says Searching from the start */
+  fuSayLook(items);
+  rows();
+  items.paint = function () { if (b.isConnected) { rows(); paintGo(); } };
   go.addEventListener('click', function () {
     var p = picked(); if (!p.length) return;
     var d = fuDayW(k), now = Date.now(), put = p.map(function (it, n) { var x = Object.assign({ id: fuId(), m: meal, t: now + n }, ent(it)); d.e.push(x); if (!it.quick) fuRemember(it.fd); return x; });

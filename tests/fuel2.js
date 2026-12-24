@@ -4214,11 +4214,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.waitForTimeout(2000);
     const paused = await page.evaluate(() => ({ stops: window.__stops, sheet: [...document.querySelectorAll('.fu-sheet')].map((s) => s.id).join(), rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.querySelector('b').textContent + ':' + (r.querySelector('small') ? r.querySelector('small').textContent : '')), go: document.getElementById('fuSayGo') ? document.getElementById('fuSayGo').textContent : '' }));
     ok('a couple of seconds with no new word ends it without a press', early === 0 && paused.stops === 1 && paused.sheet === 'fuSay', { early, paused });
-    ok('a thing said that is none of your foods is a row that says so and searches, and only the rest is offered to log', paused.rows.length === 2 && paused.rows[0] === 'is-none:Dragonfruit sorbet:No match on your phone. Tap to search' && /^:Banana:/.test(paused.rows[1]) && /^Log 1 food/.test(paused.go), paused);
+    /* with searching allowed it has been looked up by now, and the stand-in database has nothing called that */
+    await page.waitForFunction(() => !document.querySelector('#fuSayList .is-busy'), null, { timeout: 5000 }).catch(() => {});
+    const paused2 = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.querySelector('b').textContent + ':' + (r.querySelector('small') ? r.querySelector('small').textContent : '')), go: document.getElementById('fuSayGo') ? document.getElementById('fuSayGo').textContent : '' }));
+    ok('a thing said that no list has is a row that says so and searches, and only the rest is offered to log', paused2.rows.length === 2 && paused2.rows[0] === 'is-none:Dragonfruit sorbet:No match found. Tap to search' && /^:Banana:/.test(paused2.rows[1]) && /^Log 1 food/.test(paused2.go), { paused, paused2 });
     if (paused.sheet !== 'fuSay') { await page.evaluate(() => { fuCloseAll(); fuSaySheet('l', tk(), window.__said, {}); }); await settle(page); }
     const offN = offReq.length;
-    await page.click('#fuSayList .fu-frw.is-none .fu-sayfind'); await settle(page); await page.waitForTimeout(400);
-    const srch = await page.evaluate(() => ({ sheet: document.querySelector('.fu-sheet').id, q: document.getElementById('fuQ').value, res: document.getElementById('fuRes').textContent.length }));
+    if (await page.locator('#fuSayList .fu-frw.is-none .fu-sayfind').count()) { await page.click('#fuSayList .fu-frw.is-none .fu-sayfind'); await settle(page); await page.waitForTimeout(400); }
+    const srch = await page.evaluate(() => ({ sheet: document.querySelector('.fu-sheet').id, q: document.getElementById('fuQ') ? document.getElementById('fuQ').value : null, res: document.getElementById('fuRes') ? document.getElementById('fuRes').textContent.length : 0 }));
     ok('its search is the add page with the words in the box, already searching: the press that asked is not asked for twice', srch.sheet === 'fuAdd' && srch.q === 'dragonfruit sorbet' && offReq.length > offN && offReq.slice(offN).every((u) => /dragonfruit/.test(u)), { srch, off: offReq.slice(offN) });
     await page.click('#fuAdd .fu-hbk'); await settle(page);
     /* Try again is the page already listening */
@@ -4266,6 +4269,47 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.evaluate(() => { fuCloseAll(); fuAddSheet('l', tk(), { pick: function () {} }); }); await settle(page);
     ok('finding an ingredient has no microphone', await page.locator('#fuAdd').count() === 1 && await page.locator('#fuMic').count() === 0);
     {
+      /* A FOOD SAID THAT IS NOT ON THE PHONE IS LOOKED UP. Reported with "Smiths chips": No match
+         on the list, and a search for the same words full of them */
+      {
+        const sp = (code, name, brand, kcal) => ({ code, product_name: name, brands: brand, countries_tags: ['en:australia'], serving_size: '27 g', serving_quantity: 27, nutriments: { proteins_100g: 6.5, carbohydrates_100g: 51, fat_100g: 33, 'energy-kcal_100g': kcal } });
+        const SM = [sp('9310015240010', 'Original Smith\u2019s', "Smith's", 547), sp('9310015240027', 'Thinly Cut Potato Chips Original', "Smith's", 548), sp('9310015240034', 'Salt & Vinegar', "Smith's", 533)];
+        const S_URL = OFF + '/cgi/search.pl**';
+        await page.route(S_URL, async (r) => { const q = new globalThis.URL(r.request().url()).searchParams.get('search_terms') || ''; await new Promise((z) => setTimeout(z, 350)); try { await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ products: /smith/i.test(q) ? SM : /sorbet/i.test(q) ? [sp('9310015249999', 'Mango sorbet', 'Weis', 120)] : [] }) }); } catch (e) {} });
+        const rd = () => page.evaluate(() => ({ rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => ({ c: r.className.replace('fu-frw', '').trim(), n: r.querySelector('b').textContent, t: r.textContent, on: r.querySelector('.fu-saytick') ? r.querySelector('.fu-saytick').getAttribute('aria-pressed') : null })), go: document.getElementById('fuSayGo').textContent, dis: document.getElementById('fuSayGo').disabled }));
+        const idle = () => page.waitForFunction(() => !document.querySelector('#fuSayList .is-busy'), null, { timeout: 6000 }).catch(() => {});
+        const o0 = offReq.length, d0 = await page.evaluate(() => ({ n: fuDayOf(tk()).e.length, rec: S.recent.length }));
+        await page.evaluate(() => fuCloseAll()); await settle(page);
+        await page.evaluate(() => { fuSaySheet('d', tk(), 'Log me 150 g of Smiths chips', {}); }); await page.waitForTimeout(120);
+        const busy = await rd(); await idle(); const got = await rd();
+        const asked = offReq.slice(o0);
+        ok('said and not on the phone, it is looked up without a press: the row says Searching, then is the product that carries every word said, at the amount said, ticked and ready to log', busy.rows.length === 1 && /is-busy/.test(busy.rows[0].c) && /Searching/.test(busy.rows[0].t) && busy.dis === true && got.rows.length === 1 && got.rows[0].c === '' && got.rows[0].n === 'Thinly Cut Potato Chips Original' && /Smith's \u00b7 150 g/.test(got.rows[0].t) && !/Closest/.test(got.rows[0].t) && got.rows[0].on === 'true' && /^Log 1 food \u00b7 822 kcal$/.test(got.go), { busy, got });
+        ok('what was asked for is the food\'s name and nothing else said: not the amount, not "log me"', asked.length > 0 && asked.every((u) => /search_terms=smiths(%20|\+)chips(&|$)/.test(u)), asked);
+        /* pressed only where there is something to log: on a build that found nothing the button is
+           off, and a press on it waits out the whole file instead of failing */
+        if (!got.dis) { await page.click('#fuSayGo'); await settle(page); }
+        const lg = await page.evaluate(() => { const e = fuDayOf(tk()).e, x = e[e.length - 1]; if (!x) return { n: 0 }; return { n: e.length, name: x.fd.n, g: Math.round(x.fd.per.g * x.sm * x.q), m: x.m, rec: S.recent[0] ? S.recent[0].n : '', now: fuSayItems('smiths chips 30 grams').map((it) => it.fd ? it.fd.n : 'NONE').join() }; });
+        ok('logged, it is 150 g of it in that meal and is on the phone from then on: said again it needs no search', lg.n === d0.n + 1 && lg.name === 'Thinly Cut Potato Chips Original' && lg.g === 150 && lg.m === 'd' && lg.rec === lg.name && lg.now === lg.name, lg);
+        await page.evaluate((d) => { const dd = fuDayW(tk()); if (dd.e.length > d.n) dd.e.pop(); S.recent = S.recent.filter((f) => f.n !== 'Thinly Cut Potato Chips Original'); fuSave(); fuCloseAll(); fuRender(); }, d0); await settle(page);
+        await page.evaluate(() => { fuSaySheet('d', tk(), 'dragonfruit sorbet and zzqq 20 grams', {}); }); await page.waitForTimeout(120); await idle();
+        const near = await rd();
+        ok('a search\'s answer is not the food: one that carries only some of the words is shown as the closest match and left unticked, and one that carries none is not shown at all', near.rows.length === 2 && near.rows[0].n === 'Mango sorbet' && /Closest match/.test(near.rows[0].t) && near.rows[0].on === 'false' && /is-out/.test(near.rows[0].c) && /is-none/.test(near.rows[1].c) && /No match found\. Tap to search/.test(near.rows[1].t) && near.dis === true && /Nothing to log/.test(near.go), near);
+        if (await page.locator('#fuSayList .fu-saytick').count()) { await page.click('#fuSayList .fu-saytick'); await settle(page); }
+        const put = await rd();
+        ok('its plus takes the closest match after all', put.rows.length > 0 && put.rows[0].on === 'true' && put.dis === false && /^Log 1 food/.test(put.go), put);
+        /* the search itself is stood in for here: a request that fails is a line in the console, and this file counts those */
+        await page.evaluate(() => fuCloseAll()); await settle(page);
+        await page.evaluate(() => { window.__offS = fuOffSearch; fuOffSearch = () => new Promise((res, rej) => setTimeout(() => rej(new Error('offline')), 200)); fuSaySheet('d', tk(), 'smiths chips', {}); }); await page.waitForTimeout(120); await idle();
+        const down = await rd();
+        ok('with no signal the row says it could not search, and nothing is guessed', down.rows.length === 1 && /is-none/.test(down.rows[0].c) && /Could not search\. Tap to try again/.test(down.rows[0].t) && down.dis === true, down);
+        await page.evaluate(() => { fuOffSearch = window.__offS; fuCloseAll(); }); await settle(page);
+        const o1 = offReq.length, w1 = workerReq.length;
+        await page.evaluate(() => { S.off = false; fuSave(); fuSaySheet('d', tk(), 'smiths chips 150 grams', {}); }); await page.waitForTimeout(900);
+        const shut = await rd();
+        ok('before searching online has been allowed nothing is asked of anybody: the row waits for its tap, which is where that is asked', shut.rows.length === 1 && /No match on your phone\. Tap to search/.test(shut.rows[0].t) && !/is-busy/.test(shut.rows[0].c) && offReq.length === o1 && workerReq.length === w1, { shut, off: offReq.slice(o1), wk: workerReq.slice(w1) });
+        await page.evaluate(() => { S.off = true; fuSave(); fuCloseAll(); }); await settle(page);
+        await page.unroute(S_URL);
+      }
       /* the list on a small phone, with a long name and a long sentence */
       await page.evaluate(() => { fuCloseAll(); S.mine.push(fuCleanFood({ id: fuId(), n: 'Slow cooked pulled pork shoulder with smoky barbecue sauce', br: 'A very long brand name indeed', per: { g: 100, p: 20, c: 5, f: 12 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' })); });
       await page.setViewportSize({ width: 320, height: 568 }); await settle(page);

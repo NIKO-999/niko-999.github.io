@@ -223,7 +223,17 @@ Single-file apps that share a design system:
   lunch"). A word that finds nothing is tried under its other name
   (`SAY_AKA`, yogurt, toast, a protein shake), after your own foods. A row
   with no match searches on the one press (`o.go`), which sends that name
-  to Open Food Facts; the privacy page says so.
+  to Open Food Facts; the privacy page says so. (It is looked up by itself
+  now once searching is allowed: see below.)
+  A FOOD SAID THAT IS NOT ON THE PHONE IS LOOKED UP, on report ("Smiths
+  chips" said, No match shown, a typed search full of them): `fuSayLook` runs
+  the pressed search's own `fuOffSearch` for the row with no press, ONLY once
+  looking food up online has been allowed (`S.off`); before that the row waits
+  for its tap, where that is asked. `fuSayBest` takes an answer only where it
+  carries the words said: every word and the row is ticked, some and it is the
+  Closest match, unticked, none and the row says No match found. The list is
+  carried from sheet to sheet, so an answer repaints whichever is up
+  (`items.paint`). What is sent is the food's name, never the amount.
   A CALORIE FIGURE SAID IS A QUICK ADD, on request ("can 5000cals"):
   `fuSayParse` reads a number beside cal / cals / calories / kcal / kJ as
   `qk`, thousands said as words included, and `fuSayItems` makes the Quick
