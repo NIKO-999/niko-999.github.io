@@ -14,3 +14,5 @@ function frame(){let busy=0;const vh=innerHeight;for(const s of scenes){const r=
  run=busy?requestAnimationFrame(frame):0}
 const kick=()=>{run||(run=requestAnimationFrame(frame))};
 addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick);addEventListener('load',kick);kick();
+/* inside index.html the bar above already says Solva, and the closing icon opens the looks the bar's icon does */
+if(parent!==window){document.documentElement.classList.add('framed');addEventListener('DOMContentLoaded',()=>{const i=document.getElementById('ic');i.setAttribute('role','button');i.tabIndex=0;i.alt='Change the look';const go=()=>parent.postMessage('looks','*');i.onclick=go;i.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go()}}})}

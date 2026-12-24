@@ -74,17 +74,31 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
-  Its site is `solva/` (`lift/about/` only forwards there): `index.html` is the icon row over a frame,
+  Its site is `solva/` (`lift/about/` only forwards there): `index.html` is a bar
+  over a frame, whose icon opens the looks to pick from, on request (a row of all
+  eight was there first),
   `colour.html` the seven colours (one page, the hash says which), `site.html`
-  Solvas. The scene after the split is the month, wrapped (`story.js`), chosen after
+  Solvas. The split scene is about guesswork, on request: three
+  questions turned over to answers counted off the split drawn under them, then
+  "Guesswork, gone." The scene after the split is the month, wrapped (`story.js`), chosen after
   a calendar and then progressive overload were both turned down: four pages of
   the app's own month story, drawn by a copy of its pen (`lfWrapDraw`,
   `lfShPen`, `lfBali.page`), so a change to that drawing is made in both. Its
   calendar page and its strength graph are left out on purpose. No scene
   has a speed limit: one was built on request and taken out on request, with
   the sections cut by about 40%, so a swipe goes straight through.
-  Medals are the app's own art moving in still metal: no spin and no
-  sweep of light, both turned down. The globe's 184 million is IHRSA's count for
+  Medals and friends
+  were scenes and were replaced on request, as were muscle targets and a
+  mid-workout swap after them. What stands there now is the training plans, then
+  the month, then the widgets with the Watch (`scenes.js`, `scenes.css`). The
+  plans are four of the app's sixteen (`lfPlansSheet`), few on request, whose
+  Details turns the card over to its week: the app's own names, words and
+  drawings, with every
+  poster drawn in the picked look rather than its own colour, because a page of
+  many colours was turned down; the widgets and Watch are drawn off
+  `ios-wrapper/native`. The closing list (`extras`) is four features the owner
+  named, each with a small drawing in place of a tick: warm-ups and drop sets,
+  the cycle, the calendar as that look draws it, and friends. A change to either is made here too. The globe's 184 million is IHRSA's count for
   2019; the 230 million often quoted was its goal for 2030, not a count.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
