@@ -532,7 +532,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const kst = (pg) => pg.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
     const k1 = await openK('2026-12-21T09:00:00'), kp = k1.page;
     await kp.locator('nav button').nth(2).click(); await kp.waitForTimeout(700);
-    await kp.locator('button', { hasText: 'Training plans' }).first().click(); await kp.waitForTimeout(900);
+    await kp.click('#lfPlansOpen'); await kp.waitForTimeout(900);
     await kp.locator('.pl-fl button', { hasText: 'Bodyweight' }).click(); await kp.waitForTimeout(500);
     const dk = await kp.evaluate(() => ({ n: [...document.querySelectorAll('.pl-card h3')].map((h) => h.textContent), meta: document.querySelector('.pl-card .pl-mt').textContent, art: !!document.querySelector('.pl-card .pl-bd img') }));
     ok('the Bodyweight filter shows the Calisthenics plan alone, with its picture and three to five days', dk.n.join() === 'Calisthenics' && dk.art && /3–5 days a week/.test(dk.meta), dk);
@@ -1256,7 +1256,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('the watch can be changed later', await off.top() === 'What do you wear?' && await off.p.$eval('.lf-wcb[data-w="garmin"]', (e) => e.getAttribute('aria-current')) === 'true'); await off.c.close();
     const sm = await go({ unit: 'lb' }, { vp: { width: 320, height: 568 } }); await sm.hit('.lf-bar [data-v="you"]'); await sm.p.waitForTimeout(300); await sm.hit('#lfHealthRow'); await sm.p.waitForTimeout(450); await sm.hit('.lf-wcb[data-w="garmin"]'); await sm.p.waitForTimeout(500);
     const wide = await sm.p.evaluate(() => [...document.querySelectorAll('.lf-gs *')].filter((e) => e.getBoundingClientRect().right > 321).length); await sm.hit('#lfGsGo'); await sm.p.waitForTimeout(900);
-    const mi = (await sm.st()).wo.filter((w) => w.src).length; await sm.p.evaluate(() => [...document.querySelectorAll('.lf-sheet .lf-x')].pop().click()); await sm.p.waitForTimeout(400); await sm.hit('#lfPrevOpen'); await sm.p.waitForTimeout(450);
+    const mi = (await sm.st()).wo.filter((w) => w.src).length; await sm.p.evaluate(() => [...document.querySelectorAll('.lf-sheet .lf-x')].pop().click()); await sm.p.waitForTimeout(400); await sm.hit('.lf-bar [data-v="lib"]'); await sm.p.waitForTimeout(400); await sm.hit('#lfPrevOpen'); await sm.p.waitForTimeout(450);
     ok('at 320 the steps fit, and in pounds the distance is in miles', !wide && mi === 2 && /3\.4 mi/.test(await sm.p.$eval('.lf-sheet .lf-li', (e) => e.innerText)), [wide, mi]); await sm.c.close();
   }
 
