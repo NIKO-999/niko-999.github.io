@@ -76,7 +76,9 @@ Single-file apps that share a design system:
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
   Its site is `solva/` (`lift/about/` only forwards there): `index.html` is the icon row over a frame,
   `colour.html` the seven colours (one page, the hash says which), `site.html`
-  Solvas. The scene after the split is the month, wrapped (`story.js`), chosen after
+  Solvas. The split scene is about guesswork, on request: three
+  questions turned over to answers counted off the split drawn under them, then
+  "Guesswork, gone." The scene after the split is the month, wrapped (`story.js`), chosen after
   a calendar and then progressive overload were both turned down: four pages of
   the app's own month story, drawn by a copy of its pen (`lfWrapDraw`,
   `lfShPen`, `lfBali.page`), so a change to that drawing is made in both. Its
