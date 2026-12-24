@@ -4254,7 +4254,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   }
 
   /* ── THE HOME SCREEN ICON. Solva's eight, with Fuel's flame on them: one
-     press asks the phone for that icon and nothing else in the app moves.
+     press asks the phone for that icon and the app's colour goes with it.
      The phone is stood in for, so what is held is which name is asked for,
      when, and that every picture the page shows is a file that is there ── */
   {
@@ -4274,7 +4274,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         loaded: bs.every((b) => { const i = b.querySelector('img'); return i && i.complete && i.naturalWidth === 180 && i.naturalHeight === 180; }),
         rows: [...new Set(rs.map((r) => Math.round(r.top)))].length, minH: Math.min.apply(null, rs.map((r) => r.height)), minW: Math.min.apply(null, rs.map((r) => r.width)), sw: document.documentElement.scrollWidth,
         said: (document.getElementById('fuIcoName') || {}).textContent, key: localStorage.getItem('fuel2.icon.v1'), link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'),
-        acc: localStorage.getItem('fuel2.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim(), asked: window.__icons.slice() };
+        acc: localStorage.getItem('fuel2.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim(), asked: window.__icons.slice(),
+        col: (document.getElementById('fuAccName') || {}).textContent, bar: (document.getElementById('fuHue') || {}).value, neu: [...document.querySelectorAll('#fuNeu [aria-checked="true"]')].map((x) => x.dataset.v).join() };
     });
     const a0 = await at();
     ok('Appearance offers Solva\'s eight icons, every picture there, two rows of four, each a target a thumb can hit', a0.n === 8 && a0.keys === 'violet,gold,graphite,ember,green,teal,pink,solvas' && a0.names === 'Violet,Gold,Graphite,Ember,Green,Teal,Pink,Solvas' && a0.loaded && a0.rows === 2 && a0.minH >= 44 && a0.minW >= 44 && a0.sw <= 390, a0);
@@ -4282,7 +4283,33 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuIco [data-k="ember"]'); await settle(page);
     const a1 = await at();
     ok('one press asks the phone for that icon by the name iOS knows it by, marks it, and names it', a1.asked.join() === 'AppIcon-Ember' && a1.on === 'ember' && a1.said === 'Ember' && a1.key === 'ember' && a1.link === 'icons/ember.png', a1);
-    ok('and it moves nothing else: Fuel\'s own colour is where it was', a1.acc === a0.acc && a1.log === a0.log && a1.log.length > 3, [a0.log, a1.log, a1.acc]);
+    ok('and the app\'s colour goes with it, as Solva\'s does: the hue of that icon, named for it, with the bar moved to it', a0.acc === null && a0.col === 'Cream' && a1.acc === '16' && /^hsl\(16 /.test(a1.log) && a1.log !== a0.log && a1.col === 'Ember' && a1.bar === '16' && a1.neu === '', [a0.log, a1]);
+    {
+      /* each icon's colour, read off the page after its press, and the day behind the sheet wearing it */
+      const each = {};
+      for (const k of ['violet', 'green', 'teal', 'pink', 'graphite', 'gold']) { await page.click('#fuIco [data-k="' + k + '"]'); await settle(page); const q = await at(); each[k] = [q.acc, q.col, q.neu, q.log, q.on].join('|'); }
+      ok('every colour icon brings its own colour: a hue for five, grey for Graphite, and Gold is the cream the app starts on',
+        /^270\|Violet\|\|hsl\(270 [^|]*\|violet$/.test(each.violet) && /^133\|Green\|\|hsl\(133 /.test(each.green) && /^174\|Teal\|\|hsl\(174 /.test(each.teal) && /^334\|Pink\|\|hsl\(334 /.test(each.pink)
+        && /^grey\|Grey\|grey\|#[0-9a-f]{6}\|graphite$/.test(each.graphite) && each.gold === '|Cream|cream|' + a0.log + '|gold' && new Set(Object.keys(each).map((k) => each[k].split('|')[3])).size === 6, each);
+      await page.click('#fuIco [data-k="pink"]'); await settle(page);
+      const before = await at();
+      await page.click('#fuIco [data-k="solvas"]'); await settle(page);
+      const sol = await at();
+      ok('Solvas changes the icon and leaves the colour alone: Fuel has no Solvas look to put on', sol.on === 'solvas' && sol.asked.slice(-1)[0] === 'AppIcon-Solvas' && sol.acc === '334' && sol.log === before.log && sol.col === 'Pink', [before.log, sol]);
+      /* one way only: the bar moves the colour and never the icon */
+      const n0 = sol.asked.length;
+      await page.$eval('#fuHue', (x) => { x.value = '215'; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); }); await settle(page);
+      await page.click('#fuNeu [data-v="white"]'); await settle(page);
+      const bar = await at();
+      ok('the colour bar and the plain colours still move the colour by themselves, and never ask for an icon', bar.asked.length === n0 && bar.on === 'solvas' && bar.acc === 'white' && bar.key === 'solvas', bar);
+      /* and the day itself is in the colour, not just the sheet */
+      await page.click('#fuIco [data-k="teal"]'); await settle(page);
+      const day = await page.evaluate(() => { fuCloseAll(); const cs = getComputedStyle(document.documentElement); return { log: cs.getPropertyValue('--log').trim(), mp: cs.getPropertyValue('--mp').trim(), row: (document.querySelector('#fuRowLook') || document.body).textContent }; });
+      ok('the app is that colour when the sheet is gone, macros and all', /^hsl\(174 /.test(day.log) && /^hsl\(174 /.test(day.mp), day);
+      await page.evaluate(() => { fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }); await settle(page);
+      await page.click('#fuIco [data-k="ember"]'); await settle(page);
+      await page.evaluate(() => { window.__icons.length = 0; window.__icons.push('AppIcon-Ember'); });
+    }
     await page.reload(); await page.waitForTimeout(500);
     const boot = await page.evaluate(() => ({ asked: window.__icons.slice(), link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }));
     ok('opening the app again never changes the icon by itself: iOS puts up a note each time, and that has to answer a press', boot.asked.length === 0 && boot.link === 'icons/ember.png', boot);
@@ -4291,7 +4318,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuIco [data-k="solvas"]'); await settle(page);
     await page.click('#fuIco [data-k="violet"]'); await settle(page);
     const a3 = await at();
-    ok('the choice is kept across a reload, Solvas has an icon of its own, and Violet goes back to the one in the build', a2.on === 'ember' && a2.said === 'Ember' && a3.asked.join('|') === 'AppIcon-Solvas|' && a3.on === 'violet' && a3.key === null && a3.link === 'icon-180.png', [a2, a3]);
+    ok('the choice and its colour are kept across a reload, Solvas has an icon of its own, and Violet goes back to the one in the build', a2.on === 'ember' && a2.said === 'Ember' && a2.acc === '16' && a2.col === 'Ember' && a3.asked.join('|') === 'AppIcon-Solvas|' && a3.on === 'violet' && a3.key === null && a3.link === 'icon-180.png' && a3.acc === '270', [a2, a3]);
     await page.focus('#fuIco [data-k="violet"]'); await page.keyboard.press('ArrowRight'); await settle(page);
     const a4 = await at(), foc = await page.evaluate(() => document.activeElement && document.activeElement.dataset.k);
     ok('the arrows move the choice, as they do in any set where one is on', a4.on === 'gold' && foc === 'gold' && a4.asked.slice(-1)[0] === 'AppIcon-Gold', [a4.on, foc, a4.asked]);
@@ -4304,8 +4331,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const web = await ctx(seed);
     await web.page.evaluate(() => { fuCloseAll(); fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }); await settle(web.page);
     await web.page.click('#fuIco [data-k="teal"]'); await settle(web.page);
-    const w1 = await web.page.evaluate(() => ({ link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), on: document.querySelector('#fuIco [aria-checked="true"]').dataset.k }));
-    ok('on the website a press changes the icon the page names when it is added to a Home Screen', w1.link === 'icons/teal.png' && w1.on === 'teal', w1);
+    const w1 = await web.page.evaluate(() => ({ link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), on: document.querySelector('#fuIco [aria-checked="true"]').dataset.k, acc: localStorage.getItem('fuel2.accent.v1') }));
+    ok('on the website a press changes the icon the page names when it is added to a Home Screen, and the colour with it', w1.link === 'icons/teal.png' && w1.on === 'teal' && w1.acc === '174', w1);
     await web.c.close();
     ok('nothing threw on the way', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();

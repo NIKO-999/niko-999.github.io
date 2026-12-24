@@ -7321,7 +7321,7 @@ function fuYouLook(root) {
   FU_ICO.forEach(function (q) {
     var x = el('<button type="button" role="radio"><img alt="" width="56" height="56" /><span></span></button>');
     x.dataset.k = q[0]; $('img', x).src = 'icons/' + q[0] + '.png'; $('span', x).textContent = q[1];
-    x.addEventListener('click', function () { fuIcoSet(q[0]); imark(); });
+    x.addEventListener('click', function () { fuIcoSet(q[0]); imark(); var nh = fuAccHue(); if (nh !== null) hue.value = nh; mark(); });
     ig.appendChild(x);
   });
   /* the arrows move the choice, as they do in any set where one is on */
@@ -7334,22 +7334,34 @@ function fuYouLook(root) {
 }
 /* THE HOME SCREEN ICON IS ONE OF EIGHT, the same eight Solva has and drawn by
    the same tool (tools/make-icons.js colours fuel2): Violet is the one the
-   app ships with, and the last is the Solvas terraces. It is its own choice
-   and moves nothing in the app: Fuel's colour is the bar above it. Kept on
-   this phone under its own key, not in the backup, since the icon belongs
-   to the phone it is on. The third of each is the name iOS knows the icon
-   by, '' being the one in the build.
+   app ships with, and the last is the Solvas terraces. Kept on this phone
+   under its own key, not in the backup, since the icon belongs to the phone
+   it is on. The third of each is the name iOS knows the icon by, '' being
+   the one in the build.
+   THE APP'S COLOUR GOES WITH IT, as Solva's does, on request (it went in as
+   its own choice, moving nothing). The fourth of each is what the press
+   writes to fuel2.accent.v1: the hue of that icon's own glow, grey for
+   Graphite, and '' for Gold, which is the cream the app starts on (Lift's
+   own pairing: its cream lands on Gold). Solvas is null and leaves the
+   colour alone, since Fuel has no Solvas look to put on. ONE WAY ONLY: the
+   bar above still moves the colour by itself and never the icon, because
+   iOS puts up a note on every icon change and a drag would raise a string
+   of them.
    CHANGED ONLY BY A PRESS, never by itself: iOS puts up its own note each
    time the icon changes, and that has to answer something you did. On the
    website it is the icon the page names when it is added to a Home Screen. */
 var ICOK = 'fuel2.icon.v1';
-var FU_ICO = [['violet', 'Violet', ''], ['gold', 'Gold', 'AppIcon-Gold'], ['graphite', 'Graphite', 'AppIcon-Graphite'], ['ember', 'Ember', 'AppIcon-Ember'], ['green', 'Green', 'AppIcon-Green'], ['teal', 'Teal', 'AppIcon-Teal'], ['pink', 'Pink', 'AppIcon-Pink'], ['solvas', 'Solvas', 'AppIcon-Solvas']];
+var FU_ICO = [['violet', 'Violet', '', '270'], ['gold', 'Gold', 'AppIcon-Gold', ''], ['graphite', 'Graphite', 'AppIcon-Graphite', 'grey'], ['ember', 'Ember', 'AppIcon-Ember', '16'], ['green', 'Green', 'AppIcon-Green', '133'], ['teal', 'Teal', 'AppIcon-Teal', '174'], ['pink', 'Pink', 'AppIcon-Pink', '334'], ['solvas', 'Solvas', 'AppIcon-Solvas', null]];
 function fuIcoKey() { var k = null; try { k = localStorage.getItem(ICOK); } catch (e) {} return FU_ICO.some(function (q) { return q[0] === k; }) ? k : 'violet'; }
 function fuIcoLink() { var a = document.querySelector('link[rel="apple-touch-icon"]'), k = fuIcoKey(); if (a) a.setAttribute('href', k === 'violet' ? 'icon-180.png' : 'icons/' + k + '.png'); }
 function fuIcoSet(k) {
   var q = FU_ICO.filter(function (x) { return x[0] === k; })[0]; if (!q) return;
   try { if (k === 'violet') localStorage.removeItem(ICOK); else localStorage.setItem(ICOK, k); } catch (e) {}
   fuIcoLink();
+  if (q[3] !== null) {
+    try { if (q[3] === '') localStorage.removeItem(ACCK); else localStorage.setItem(ACCK, q[3]); } catch (e) {}
+    window.fuAccPaint(); fuRender(); fuWidgetSoon();
+  }
   var P = fuNat('FuelWidgets');
   try { if (P && typeof P.setIcon === 'function') { var r = P.setIcon({ name: q[2] }); if (r && r.catch) r.catch(function () {}); } } catch (e) {}
 }
@@ -7357,7 +7369,7 @@ fuIcoLink();
 var ACCK = 'fuel2.accent.v1';
 function fuAccHue() { var v = null; try { v = localStorage.getItem(ACCK); } catch (e) {} return v === null || v === '' || isNaN(+v) ? null : ((+v % 360) + 360) % 360; }
 function fuAccNeu() { var v = null; try { v = localStorage.getItem(ACCK); } catch (e) {} return v === 'white' || v === 'grey' || v === 'black' ? v : null; }
-function fuAccName(h) { var n = h === null && fuAccNeu(); if (n) return n[0].toUpperCase() + n.slice(1); return h === null ? 'Cream' : ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Teal', 'Cyan', 'Blue', 'Indigo', 'Violet', 'Pink', 'Rose'][Math.round(h / 30) % 12]; }
+function fuAccName(h) { var n = h === null && fuAccNeu(); if (n) return n[0].toUpperCase() + n.slice(1); var ic = h !== null && FU_ICO.filter(function (q) { return q[3] === String(h); })[0]; if (ic) return ic[1]; return h === null ? 'Cream' : ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Teal', 'Cyan', 'Blue', 'Indigo', 'Violet', 'Pink', 'Rose'][Math.round(h / 30) % 12]; }
 function fuYouData(root) {
   /* the backup: everything, so a cleared browser is not the end of a diary */
   var bk = el('<div style="display:flex;gap:10px;margin-top:10px"><button type="button" class="fu-btn" id="fuCopy">Copy a backup</button><button type="button" class="fu-btn" id="fuRestore">Restore</button></div>');

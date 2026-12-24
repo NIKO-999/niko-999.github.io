@@ -214,10 +214,14 @@ Single-file apps that share a design system:
   to every size by `tools/make-icons.js`, never edited by hand.
   The Home Screen icon is one of Solva's eight, on request, with the flame in
   the bar's place (`FU_ICO`, `fuel2.icon.v1`, drawn by `make-icons.js colours
-  fuel2`): picked in Appearance, asked of the phone by `setIcon` only ever on a
-  press, and its own choice, moving nothing in the app. Fuel's colour is still
-  the bar of hues above it. Its Solvas sun sits off to the side, because a
-  pale flame tip on a pale sun is one shape.
+  fuel2`): picked in Appearance and asked of the phone by `setIcon` only ever on
+  a press. THE APP'S COLOUR GOES WITH IT, as Solva's does, on request (it went
+  in as its own choice, moving nothing): the press writes that icon's hue to
+  `fuel2.accent.v1`, grey for Graphite, and the cream for Gold, which is
+  Lift's own pairing. Solvas leaves the colour alone, since Fuel has no Solvas
+  look. One way only: the bar of hues still moves the colour by itself and
+  never the icon, because iOS puts up a note on every icon change. Its Solvas
+  sun sits off to the side, because a pale flame tip on a pale sun is one shape.
   Its widgets (Calories, Macros, Water) are `fuel2-ios/native/FuelWidgets`,
   fed by `capacitor-fuel-widgets` through `group.<bundle id>`: the page
   sends today's totals already worded in your units, and tomorrow's empty
