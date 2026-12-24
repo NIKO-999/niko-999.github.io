@@ -8257,7 +8257,8 @@ function lfPaintSessionNow() {
     cdBtn.setAttribute('aria-expanded', lfCdOpen ? 'true' : 'false'); lfDrawer(cdPan, lfCdOpen);
   }
   cdPan.appendChild(lfCardioPick(act.cd, function (v) { act.cd = v; lfSaveAct(); cdLabel(); }));
-  cdBtn.addEventListener('click', function () { lfCdOpen = !lfCdOpen; cdLabel(); });
+  /* it opens at the foot of the list, under the rest bar: once it is out it is brought up to where it can be pressed */
+  cdBtn.addEventListener('click', function () { lfCdOpen = !lfCdOpen; cdLabel(); if (lfCdOpen) setTimeout(function () { if (lfCdOpen && cdPan.isConnected) cdPan.scrollIntoView({ block: 'nearest', behavior: lfReduced() ? 'auto' : 'smooth' }); }, 520); });
   cdLabel(); list.appendChild(cdBtn); list.appendChild(cdPan);
   if (!act.x.length) list.insertBefore(el('<div class="lf-empty"><b>Nothing in this workout yet</b>Add the first exercise and start logging sets.</div>'), add);
   if (bdK && keepTop) bdK.scrollTop = keepTop;

@@ -4208,6 +4208,16 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('moving to a tab on the right slides it in, and the page stays as wide and as tall as the screen in every frame', Object.values(got).every((g) => g[0] === '390x844' && g[1] === 1), got);
     await c.close();
   }
+
+  /* ── ADD CARDIO OPENS AT THE FOOT OF THE WORKOUT, under the rest bar, and is brought up to where it can be pressed ── */
+  {
+    const { c, page } = await open({}); await page.click('#lfGo'); await settle(page);
+    const s0 = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)').first(); await s0.locator('input').nth(0).fill('60'); await s0.locator('input').nth(1).fill('8'); await s0.locator('.lf-chk').click(); await settle(page);
+    await page.click('#lfCardio'); await page.waitForTimeout(1500);
+    const at = await page.evaluate(() => { const y = (q) => document.querySelector(q).getBoundingClientRect(); return { pan: Math.round(y('#lfCardioPanel').bottom), rest: Math.round(y('#lfRest').top), all: [...document.querySelectorAll('#lfCardioPanel button, #lfCardioPanel input')].every((e) => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }) }; });
+    ok('Add cardio, pressed, ends with every machine and minute on the screen above the rest bar', at.pan <= at.rest && at.all, at);
+    await c.close();
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
