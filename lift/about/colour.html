@@ -102,7 +102,7 @@ for(let i=0;i<N;i++)if(raw.charCodeAt(i>>3)>>(i&7)&1){let lo=(i*137.50776405)%36
 const LN=[-0.1,51.5],CA=[31.2,30],LA=[3.4,6.5],DU=[55.3,25.2],BE=[13.4,52.5],DE=[77.2,28.6],JO=[28,-26.2],MU=[72.9,19],MO=[37.6,55.7],SG=[103.8,1.35],BJ=[116.4,39.9],SE=[126.9,37.5],IS=[29,41];
 /* from, to, and how far down the scroll it sets off */
 const RT=[[LN,CA,.02],[LA,DU,.13],[BE,DE,.24],[CA,JO,.35],[MO,MU,.45],[DU,SG,.55],[IS,BJ,.66],[DE,SE,.76]].map(([a,b,at])=>{a=V(...a);b=V(...b);const w=Math.acos(a[0]*b[0]+a[1]*b[1]+a[2]*b[2]);return {a,b,at,w,s:Math.sin(w),h:.03+w*.13}});
-$('gt').innerHTML=[['<span id="gn">0</span> million|belong to a gym.','All over the world, putting in the work.'],['2 in 5|track nothing.','They guess the weight, guess the reps and miss out on gains.'],['Solva|solves that.','We take the guesswork out.']].map(s=>'<div class="cap"><h2>'+two(s[0])+'</h2><p>'+s[1]+'</p></div>').join('');
+$('gt').innerHTML=[['<span id="gn">0</span> million|go to the gym.','All over the world, putting in the work.'],['2 in 5|track nothing.','They guess the weight, guess the reps and miss out on gains.'],['Solva|solves that.','We take the guesswork out.']].map(s=>'<div class="cap"><h2>'+two(s[0])+'</h2><p>'+s[1]+'</p></div>').join('');
 const gp=[...$('gt').children],stk=$('gw').firstElementChild;let P=0,W=0,H=0;
 const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=gc.clientWidth;H=gc.clientHeight;gc.width=W*d;gc.height=H*d;cx.setTransform(d,0,0,d,0,0)};addEventListener('resize',()=>{size();paint()});addEventListener('hashchange',()=>requestAnimationFrame(paint));
 const TL=16*R3,ct=Math.cos(TL),st=Math.sin(TL);let cr=1,sr=0;const turn=v=>{const x=v[0]*cr+v[2]*sr,z=-v[0]*sr+v[2]*cr;return [x,v[1]*ct-z*st,v[1]*st+z*ct]};
