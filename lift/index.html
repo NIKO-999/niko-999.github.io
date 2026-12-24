@@ -418,10 +418,10 @@ svg { display: block; }
 .lf-pgc-tags { display: flex; flex-wrap: nowrap; gap: 14px; margin: 0 0 12px; overflow: visible; width: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .lf-ts-r { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
 .lf-ts-r + .lf-ts-r { border-top: 1px solid var(--line); }
-.lf-ts-ic { display: grid; place-items: center; width: 42px; height: 42px; flex: none; color: var(--ink); border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 0 8px color-mix(in srgb, var(--ink) 8%, transparent); animation: lf-tsHalo 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.5s); }
+/* NO HALO ON A STREAK, on request: the icons on Home and in the Earned sheet had a ring of light pulsing round them */
+.lf-ts-ic { display: grid; place-items: center; width: 42px; height: 42px; flex: none; color: var(--ink); border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .lf-ts-ic .lf-ic { width: 22px; height: 22px; }
-@keyframes lf-tsHalo { 0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 0 8px color-mix(in srgb, var(--ink) 8%, transparent); } 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent), 0 0 26px color-mix(in srgb, var(--ink) 36%, transparent); } }
-.lf-ts-r b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); text-shadow: 0 0 12px color-mix(in srgb, var(--ink) 18%, transparent); }
+.lf-ts-r b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); }
 .lf-ts-w { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); }
 .lf-pgc-tags .lf-tag { flex: none; white-space: nowrap; }
 .lf-pgc-tags.is-tight { gap: 10px; }
@@ -431,16 +431,8 @@ svg { display: block; }
 .lf-pgc .lf-pgc-tags.is-tight .lf-tag .lf-ic { width: 12px; height: 12px; flex: none; }
 .lf-pgc-tags.is-bare { gap: 8px; }
 .lf-pgc-tags.is-bare .lf-tag .lf-ic { display: none; }
-/* the glow is round the icon, so with no icon there is none: it was left behind and sat on the first letters of the words */
-.lf-pgc-tags.is-bare .lf-tag::before { display: none; }
 .lf-pgc .lf-pgc-tags .lf-tag { height: auto; padding: 0; background: none; color: var(--dim); font-size: 12px; font-weight: 600; gap: 5px; }
 .lf-pgc .lf-pgc-tags .lf-tag .lf-ic { width: 13px; height: 13px; }
-.lf-pgc-tags { --ic: 13px; }
-.lf-pgc-tags.is-tight { --ic: 12px; }
-.lf-pgc-tags .lf-tag { position: relative; isolation: isolate; }
-.lf-pgc-tags .lf-tag::before { content: ''; position: absolute; z-index: -1; left: -2px; top: 50%; width: calc(var(--ic) + 4px); height: calc(var(--ic) + 4px); margin-top: calc((var(--ic) + 4px) / -2); border-radius: 50%; animation: lf-tsPulse 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.5s); }
-@keyframes lf-tsPulse { 0%, 100% { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent), 0 0 9px color-mix(in srgb, var(--ink) 30%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .lf-ts-ic, .lf-pgc-tags .lf-tag::before { animation: none; } }
 .lf-pgc .lf-pgr { padding: 0; }
 .lf-title-box {
   display: inline-block; margin: 4px 0 4px; padding: 2px 0; border: 0; text-align: left;
@@ -5721,7 +5713,7 @@ function lfProgCard() {
   var gt = lfTagsOf(['goal', 'streak', 'dstreak', 'bestwk']), all = gt.slice();
   /* THREE AT A TIME: a fourth does not fit side by side on a phone without cutting every word. When all four are earned the week goal is the one left out, because the ring directly under it already says it. */
   if (gt.length > 3) gt = gt.filter(function (x) { return x[0] !== 'goal'; }).slice(0, 3);
-  if (gt.length) { var row = el('<button type="button" class="lf-pgc-tags" id="lfTags" aria-label="Everything you have earned"></button>'); gt.forEach(function (x, ix) { var g = lfTag(x); g.style.setProperty('--i', ix); g.dataset.full = x[1]; g.dataset.short = x[0] === 'goal' ? 'Goal hit' : x[0] === 'bestwk' ? 'Best week' : x[0] === 'streak' ? x[1].replace('-week', '-wk') : x[1]; row.appendChild(g); }); row.addEventListener('click', function () { lfTagsSheet(all); }); pc.appendChild(row); }
+  if (gt.length) { var row = el('<button type="button" class="lf-pgc-tags" id="lfTags" aria-label="Everything you have earned"></button>'); gt.forEach(function (x) { var g = lfTag(x); g.dataset.full = x[1]; g.dataset.short = x[0] === 'goal' ? 'Goal hit' : x[0] === 'bestwk' ? 'Best week' : x[0] === 'streak' ? x[1].replace('-week', '-wk') : x[1]; row.appendChild(g); }); row.addEventListener('click', function () { lfTagsSheet(all); }); pc.appendChild(row); }
   pc.appendChild(c);
   return pc;
 }
@@ -5729,8 +5721,9 @@ function lfProgCard() {
 var TAG_WHY = { goal: 'You have trained as many days this week as your goal.', streak: 'Weeks in a row that reached your goal.', dstreak: 'Days in a row without missing one your split had planned.', bestwk: 'More days this week than any week before it.' };
 function lfTagsSheet(list) {
   var b = el('<div class="lf-tagsheet"></div>');
-  list.forEach(function (x, ix) { var r = el('<div class="lf-ts-r"><span class="lf-ts-ic">' + TAG_IC[x[0]] + '</span><div><b></b><span class="lf-ts-w"></span></div></div>'); $('b', r).textContent = x[1]; $('.lf-ts-w', r).textContent = TAG_WHY[x[0]] || ''; r.style.setProperty('--i', ix); b.appendChild(r); });
-  lfSheet({ title: 'Earned', body: b });
+  list.forEach(function (x) { var r = el('<div class="lf-ts-r"><span class="lf-ts-ic">' + TAG_IC[x[0]] + '</span><div><b></b><span class="lf-ts-w"></span></div></div>'); $('b', r).textContent = x[1]; $('.lf-ts-w', r).textContent = TAG_WHY[x[0]] || ''; b.appendChild(r); });
+  /* in the middle of the screen, on request: it is a message about what you did, not a sheet you pulled up */
+  lfSheet({ title: 'Earned', body: b, cls: 'is-mid' });
 }
 /* THE CAPTION LINE NEVER WRAPS: a second line under the card's top edge reads as the card being broken. It is measured after the card is on screen: the full words if they fit side by side, else the short words at a smaller size, else the short words without their little pictures, and what still does not fit is cut with an ellipsis rather than dropped down. */
 function lfTagFit() {
