@@ -8588,6 +8588,7 @@ function lfShPen(cv, P) {
 /* A FINISHED WORKOUT. Everything sits between 250 and 1670 of 1920, the part of a story nothing covers.
    EVERYTHING THE APP KNOWS ABOUT THE WORKOUT IS ON IT: when, how much and how that compares, the record and by how much, the muscles, every set, the week and the streak, and any badge it earned. A long workout takes its room from the figures at the top, never from the list. */
 function lfFinDraw(sp, prog, cv, mode) {
+  /* NO RULES ACROSS IT. Every row had a hairline over it and it was reported as the thing that made the card look like too much: the groups are told apart by space and by weight instead. */
   var P = lfShPal(mode), o = lfShPen(cv, P), T = o.T, c = o.c, ms = Math.max(0, Math.min(1, prog)) * 8600, L = 84, R = 996, BOT = 1668;
   var cl = function (v) { return Math.max(0, Math.min(1, v)); }, ez = function (v) { return 1 - Math.pow(1 - cl(v), 4); }, at = function (t0, d) { return prog >= 1 ? 1 : ez((ms - t0) / (d || 800)); };
   var ex = sp.ex || [], big = ex.length > 4, tiny = ex.length > 9, G = o.G, recs = sp.recs || [], bg = sp.badges || [], ft = sp.foot || [];
@@ -8598,8 +8599,8 @@ function lfFinDraw(sp, prog, cv, mode) {
   var two2 = function (q, x, y, px, right) { var a = o.wide(q[0], px, 600), g = px * .3, w = a + g + o.wide(q[1], px, 400), x0 = right ? x - w : x; T(q[0], x0, y, px, 600, P.ink); T(q[1], x0 + a + g, y, px, 400, P.dim); };
   var foot = function (y) {
     var px = tiny ? 28 : 31;
-    if (bg.length) { G(at(6700), function () { o.hl(L, y, 912); var lab = bg.length > 1 ? 'Badges earned' : 'Badge earned', room = 912 - o.wide(lab, px, 400) - 30, n = bg.length, tx = function () { return bg.slice(0, n).join(', ') + (n < bg.length ? ' and ' + (bg.length - n) + ' more' : ''); }; while (n > 1 && o.wide(tx(), px * .86, 600) > room) n--; T(lab, L, y + fl * .7, px, 400, P.dim); T(tx(), R, y + fl * .7, px, 600, P.ink, { a: 'right', max: room }); }); y += fl; }
-    if (ft.length) G(at(7000), function () { o.hl(L, y, 912); two2(ft[0], L, y + fl * .7, px); if (ft[1]) two2(ft[1], R, y + fl * .7, px, true); });
+    if (bg.length) { G(at(6700), function () { var lab = bg.length > 1 ? 'Badges earned' : 'Badge earned', room = 912 - o.wide(lab, px, 400) - 30, n = bg.length, tx = function () { return bg.slice(0, n).join(', ') + (n < bg.length ? ' and ' + (bg.length - n) + ' more' : ''); }; while (n > 1 && o.wide(tx(), px * .86, 600) > room) n--; T(lab, L, y + fl * .7, px, 400, P.dim); T(tx(), R, y + fl * .7, px, 600, P.ink, { a: 'right', max: room }); }); y += fl; }
+    if (ft.length) G(at(7000), function () { two2(ft[0], L, y + fl * .7, px); if (ft[1]) two2(ft[1], R, y + fl * .7, px, true); });
   };
   o.clear(); G(at(0), function () { o.head(sp.day); });
   /* a short workout has room for its name over two lines; a long one gives that to the sets */
@@ -8607,7 +8608,7 @@ function lfFinDraw(sp, prog, cv, mode) {
   if (tl.length > 2) tl = [tl[0], tl.slice(1).join(' ')];
   G(at(250), function () { tl.forEach(function (l, i) { T(l, 80, ty + i * 122, tpx, 300, P.ink, { max: 912 }); }); });
   y = ty + (tl.length - 1) * 122 + (tiny ? 28 : big ? 46 : 62);
-  o.hl(L, y, 912, at(600, 1200));
+ 
   if (!ex.length && !(sp.rings || []).length) {
     G(at(700), function () { o.ring(540, y + 430, 320, at(900, 2200), 14); T(Math.round(parseFloat(sp.hero) * at(700, 2400)), 540, y + 478, 220, 200, P.ink, { a: 'center', max: 520 }); T(sp.heroL, 540, y + 556, 44, 400, P.dim, { a: 'center', max: 500 }); });
     /* WHAT THE CARDIO OR THE CLASS WAS: forty minutes of nothing in particular is not what you did */
@@ -8630,10 +8631,10 @@ function lfFinDraw(sp, prog, cv, mode) {
   } else y += 60;
   /* THE RECORD, and by how much. One is named here; more than one are counted here and marked on their own lines. */
   if (recs.length) {
-    var rh0 = tiny ? 54 : 70, ry = y, rp = tiny ? 27 : 31; y += rh0;
+    var rh0 = tiny ? 54 : 70, ry = y, rp = tiny ? 27 : 31; y += rh0 + (tiny ? 6 : 14);
     G(at(2400), function () {
       var m = ry + rh0 / 2 + rp * .36, one1 = recs.length === 1, h1 = one1 ? 'New record' : recs.length + ' new records', gn = one1 ? recs[0].g : '', a = o.wide(h1, rp, 700), gw = gn ? o.wide(gn, rp, 700) + 24 : 0;
-      var rc = P.rec || hot; o.hl(L, ry, 912); T(h1, L, m, rp, 600, rc);
+      var rc = P.rec || hot; T(h1, L, m, rp, 600, rc);
       if (one1) T(recs[0].n + '  ' + recs[0].t, L + a + 20, m, rp, 400, P.ink, { max: 912 - a - 20 - gw });
       if (gn) T(gn, R, m, rp, 600, rc, { a: 'right' });
     });
@@ -8651,7 +8652,7 @@ function lfFinDraw(sp, prog, cv, mode) {
   ex.forEach(function (e, i) {
     var y0 = yy, h = tall ? two.rows[i].h : rh; yy += h;
     G(at(3200 + i * step), function () {
-      o.hl(L, y0, 912);
+     
       if (tall) { var k = two.sc; T(e.n, L, y0 + 44 * k, 33 * k, 500, P.ink, { max: 912 - (e.tw ? e.tw * k + 30 : 0) }); two.rows[i].ln.forEach(function (l, j) { T(l, L, y0 + (82 + j * 37) * k, 26 * k, 400, P.dim); }); if (e.tw) tag(e, R, y0 + h / 2, k); }
       else { var m = y0 + h / 2, k2 = npx / 29; T(e.n, L, m + npx * .36, npx, 500, P.ink, { max: fit[i].nm }); if (e.tw) tag(e, L + fit[i].nw, m, k2); T(e.t, R, m + fit[i].px * .36, fit[i].px, 400, P.dim, { a: 'right' }); }
     });
