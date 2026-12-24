@@ -13473,7 +13473,7 @@ function lfThemeBody() {
   }
   $$('#lfMode button', c).forEach(function (b) {
     b.setAttribute('aria-pressed', b.dataset.m === lfMode() ? 'true' : 'false');
-    b.addEventListener('click', function () { try { localStorage.setItem('lift.mode.v1', b.dataset.m); } catch (e) {} lfApplyMode(); lfRender(); });
+    b.addEventListener('click', function () { try { localStorage.setItem('lift.mode.v1', b.dataset.m); } catch (e) {} lfApplyMode(); lfRender(); lfWidgetSoon(); });
   });
   return c;
 }
@@ -14146,7 +14146,7 @@ function lfWidgetSnap() {
   for (var g = 0; g < 1040 && lfWkOk(q); q = addDays(q, -7), g++) streak++;
   var got = lfBadgesCache().filter(function (x) { return x.d; }).sort(function (x, y) { return x.d < y.d ? 1 : x.d > y.d ? -1 : 0; })[0];
   /* look: which of the seven app colours, or solvas, so the widgets wear what the app wears (Snapshot.swift holds a palette for each name) */
-  return { v: 1, d: ymd(t), look: lfBali.on ? 'solvas' : lfSknKey(), accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2', unit: S.unit,
+  return { v: 1, d: ymd(t), look: lfBali.on ? 'solvas' : lfSknKey(), mode: lfMode(), accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2', unit: S.unit,
     today: { name: rt ? rt.n : '', sub: rt && rt.sp ? rt.sp : '', done: done, rest: !rt }, week: { n: Math.min(days.filter(function (x) { return x === 1; }).length, S.goal > 0 ? S.goal : 7), fz: days.filter(function (x) { return x === 3; }).length, goal: S.goal || 0, days: days }, streak: streak,
     badge: got ? { name: got.b.n, d: got.d } : null };
 }

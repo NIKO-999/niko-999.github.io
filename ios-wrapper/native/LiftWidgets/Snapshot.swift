@@ -6,6 +6,8 @@ struct LiftSnap: Codable {
     var d: String?
     var accent: String?
     var look: String?
+    /// light, dark or auto: only Solvas has a day and a night, every other look is a night one
+    var mode: String?
     var unit: String?
     var today: Today?
     var week: Week?
@@ -89,25 +91,9 @@ struct WeekRing: View {
     }
 }
 
-/// THE WIDGETS WEAR WHAT THE APP WEARS, on request: the app colour picked in Appearance, or Solvas when that theme is on.
-/// They were always the icon's violet, which was right while there was one icon. The icon changes with the colour now, so a violet
-/// widget beside a gold icon is two apps. A look this build does not know draws the violet.
-struct Look { let base: Color; let glow: Color; let label: Color; let white: Color }
+/// The look the app is in now. The palettes are in Looks.swift, shared with the Watch.
 enum Night {
-    static func rgb(_ h: UInt32) -> Color {
-        Color(red: Double((h >> 16) & 255) / 255, green: Double((h >> 8) & 255) / 255, blue: Double(h & 255) / 255)
-    }
-    static let looks: [String: Look] = [
-        "violet": Look(base: rgb(0x08040D), glow: rgb(0x8F47DD), label: rgb(0xC9A2F7), white: rgb(0xFBF6FF)),
-        "gold": Look(base: rgb(0x080502), glow: rgb(0x93683C), label: rgb(0xE6C89B), white: rgb(0xFFF9EF)),
-        "graphite": Look(base: rgb(0x040405), glow: rgb(0x71747E), label: rgb(0xC9CCD4), white: rgb(0xF7F8FA)),
-        "ember": Look(base: rgb(0x0A0302), glow: rgb(0xC43A1A), label: rgb(0xFFB08F), white: rgb(0xFFF6F1)),
-        "green": Look(base: rgb(0x020602), glow: rgb(0x1F8A3F), label: rgb(0x9BE5AB), white: rgb(0xF3FFF6)),
-        "teal": Look(base: rgb(0x010607), glow: rgb(0x178781), label: rgb(0x93E0D8), white: rgb(0xF2FFFD)),
-        "pink": Look(base: rgb(0x0A0207), glow: rgb(0xC93A7C), label: rgb(0xFFB5D5), white: rgb(0xFFF4F9)),
-        "solvas": Look(base: rgb(0x040604), glow: rgb(0x3F6A2C), label: rgb(0xB5D58A), white: rgb(0xF5F5F2))
-    ]
-    static var now: Look { looks[LiftSnap.load()?.look ?? ""] ?? looks["violet"]! }
+    static var now: Look { Looks.named(LiftSnap.load()?.look) }
     static var base: Color { now.base }
     static var glow: Color { now.glow }
     static var label: Color { now.label }
@@ -153,6 +139,13 @@ struct WeekDays: View {
 }
 
 extension View {
+    /// The Solvas page: paper by day, black by night, with the widget's own picture on it.
+    func solvasBackground(_ page: SvPage) -> some View {
+        if #available(iOS 17.0, *) {
+            return AnyView(self.containerBackground(for: .widget) { page })
+        }
+        return AnyView(self.padding().background(page))
+    }
     func liftBackground() -> some View {
         if #available(iOS 17.0, *) {
             return AnyView(self.containerBackground(for: .widget) { NightGlow() })
