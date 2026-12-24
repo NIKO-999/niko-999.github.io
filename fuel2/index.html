@@ -2006,6 +2006,12 @@ function fuToast(msg, undo, brief) {
 var stack = [];
 var sheetY = 0;
 function fuSheet(o) {
+  /* THE SAME SHEET IS NOT OPENED TWICE BY ONE DOUBLE TAP: Copy from, Restore and the recipe editor
+     each stood two deep, and the one behind copied the day, or saved the recipe, a second time.
+     A sheet asked for again while the same one has been up for under 600 ms is that one. A
+     swap closes the old one first, so a sheet that reopens itself is not caught */
+  var top = stack[stack.length - 1];
+  if (o.id && top && top.id === o.id && Date.now() - top.born < 600) return top;
   var scrim = el('<div class="fu-scrim"></div>');
   var sh = el('<div class="fu-sheet" role="dialog" aria-modal="true"><div class="fu-grab" aria-hidden="true"></div><div class="fu-sh-hd"><h2></h2></div><div class="fu-sh-bd"></div></div>');
   if (o.full) sh.classList.add('is-full');
@@ -2043,7 +2049,7 @@ function fuSheet(o) {
   if (swap) { scrim.classList.add('is-up', 'is-now'); sh.classList.add('is-up', 'is-now', 'is-swap'); }
   document.body.appendChild(scrim); document.body.appendChild(sh);
   var gone = false;
-  var api = { el: sh, body: bd, foot: ft, over: !!o.over,
+  var api = { el: sh, body: bd, foot: ft, over: !!o.over, id: o.id || '', born: Date.now(),
     close: function (quiet) {
       if (gone) return; gone = true;
       var i = stack.indexOf(api); if (i >= 0) stack.splice(i, 1);
@@ -2291,6 +2297,23 @@ function fuRenderNow(back) {
 $$('.fu-bar button[data-v]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.v === 'today' && view === 'today') fuDay = tk(); fuGo(b.dataset.v); }); });
 /* THE + GOES STRAIGHT TO THE ADD PAGE, as other trackers' does: one press
    from anywhere to the search, the tabs and the four ways in */
+/* A SECOND TAP LANDS ON WHAT IS UNDER THE FINGER NOW, which after the first tap is often
+   something else: the plus opened the add page and the second tap of a double tap logged the
+   food whose + had risen under it; Add on the water sheet grew a row and the second tap took
+   one off. Reported at 80 to 400 ms. A tap within half a second of the last, in the same
+   place, on a DIFFERENT control from the one the last tap pressed, is dropped. The same
+   control twice is two presses: a + tapped twice is still two servings. Only a finger: a
+   mouse does not double tap by accident, and a key press or a click made in code has no
+   place to compare */
+var fuTapAt = { t: 0, x: 0, y: 0, c: null, k: '' }, fuTouchT = 0;
+document.addEventListener('touchstart', function () { fuTouchT = Date.now(); }, { capture: true, passive: true });
+document.addEventListener('click', function (ev) {
+  if (!ev.isTrusted || ev.detail === 0 || Date.now() - fuTouchT > 800) return;
+  var c = ev.target && ev.target.closest ? ev.target.closest('button, a, input, select, textarea, label, [role="button"], [role="switch"], .fu-row') : null;
+  var k = c ? (c.id || '') + '|' + (c.getAttribute('aria-label') || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80) : '', now = Date.now();
+  if (c && fuTapAt.c && now - fuTapAt.t < 500 && Math.abs(ev.clientX - fuTapAt.x) < 26 && Math.abs(ev.clientY - fuTapAt.y) < 26 && c !== fuTapAt.c && k !== fuTapAt.k) { ev.stopPropagation(); ev.preventDefault(); return; }
+  fuTapAt = { t: now, x: ev.clientX, y: ev.clientY, c: c, k: k };
+}, true);
 $('#fuBarAdd').addEventListener('click', function () { fuAddSheet(fuMealNow(), view === 'today' ? fuDay : tk()); });
 /* the meal is the clock's until one is said: "for breakfast" files it there */
 /* one page for one press: a second tap as it opens is not a second page listening */
@@ -3063,7 +3086,8 @@ function fuWaterBody(k, o) {
     if (!w.length) l.appendChild(el('<p class="fu-note">No water on this day yet</p>'));
     w.forEach(function (v, i) {
       var r = el('<div class="fu-row"><div class="fu-t"><b class="fu-num"></b></div><button type="button" class="fu-plus" aria-label="Take it off">' + IC.x + '</button></div>');
-      $('b', r).textContent = fuW(v);
+      /* which one, and where in the list: the row that slides under a second tap is a different control */
+      $('b', r).textContent = fuW(v); $('button', r).setAttribute('aria-label', 'Take off ' + fuW(v) + ', ' + (i + 1) + ' of ' + w.length);
       $('button', r).addEventListener('click', function () {
         var d = fuDayW(k), was = d.w.slice(); d.w.splice(i, 1); fuTidy(k); fuSave(); fuRender(); paint();
         fuToast('Took off ' + fuW(v), function () { fuDayW(k).w = was; fuSave(); fuRender(); paint(); });
