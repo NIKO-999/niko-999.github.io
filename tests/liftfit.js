@@ -4453,6 +4453,24 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('an old backup, one damaged in places and one with no workouts yet still restore, and Undo gives the forty back', yes.join() === 'Restored 1,Restored 2,Restored 7,Restored 0' && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo.length) === 40, yes);
     await c.close();
   }
+
+  /* ── A DOUBLE TAP ON REMOVE takes one split, not the next one as well ── */
+  {
+    const { c, page } = await open({});
+    const list = () => page.evaluate(() => [...[...document.querySelectorAll('.lf-sheet')].pop().querySelectorAll('[data-p]')].filter((e) => e.querySelector('[data-a="rm"]')).map((e) => e.dataset.p));
+    await page.click('.lf-bar [data-v="lib"]'); await settle(page); await page.click('#lfProgMg'); await settle(page); await page.waitForTimeout(400);
+    const a = await list(), b = await page.locator('.lf-sheet [data-p] [data-a="rm"]').first().boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await page.mouse.click(x, y); await page.waitForTimeout(350); await page.mouse.click(x, y); await page.waitForTimeout(600); const l1 = await list();
+    await page.waitForTimeout(300); await page.mouse.click(x, y); await page.waitForTimeout(600); const l2 = await list();
+    ok('one split goes, and a press a moment later in the same place takes the next as it should', l1.join() === a.slice(1).join() && l2.join() === a.slice(2).join(), [a, l1, l2]);
+    await c.close();
+    const o = await open({ prog: 'ugood1', pg: [{ id: 'ugood1', n: 'Mine', d: [{ id: 'ugood1-1', w: 1, n: 'Mon', sp: '', x: [['bench', 3, 8, 10]], ss: [] }] }] });
+    await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page); await o.page.click('#lfProgMg'); await settle(o.page);
+    await o.page.evaluate(async () => { const p = () => [...document.querySelectorAll('.lf-sheet')].pop(); p().querySelector('.lf-card[data-p="ugood1"] [data-a="rm"]').click(); await new Promise((r) => setTimeout(r, 350)); p().querySelector('[data-a="rm"]').click(); }); await settle(o.page);
+    await o.page.click('.lf-toast button'); await settle(o.page); const back = await o.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return [s.pg && s.pg.length, s.prog, (s.hp || []).length].join(); });
+    ok('and Undo after a double tap brings your own split back', back === '1,ugood1,0', back);
+    await o.c.close();
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

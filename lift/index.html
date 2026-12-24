@@ -11431,6 +11431,9 @@ function lfProgRemove(k) {
   });
 }
 var lfMgRe = null;
+/* the list closes up under the finger, so the second tap of a double tap lands on the next split's button: it is not a press on that one */
+var lfMgAt = -1e4, lfMgX = 0, lfMgY = 0;
+function lfMgTwice(ev) { var t = performance.now(), two = t - lfMgAt < 600 && Math.abs(ev.clientX - lfMgX) < 24 && Math.abs(ev.clientY - lfMgY) < 24; if (!two) { lfMgAt = t; lfMgX = ev.clientX; lfMgY = ev.clientY; } return two; }
 function lfProgManage() {
   var b = el('<div></div>'), s = null;
   function again() { if (s) s.close(true); lfProgManage(); }
@@ -11459,7 +11462,7 @@ function lfProgManage() {
       });
     }
     var rm = $('[data-a="rm"]', c); rm.disabled = vis.length < 2;
-    rm.addEventListener('click', function () { lfProgRemove(k); again(); });
+    rm.addEventListener('click', function (ev) { if (lfMgTwice(ev)) return; lfProgRemove(k); again(); });
     b.appendChild(c);
   });
   var gone = BUILTIN_PROGS.filter(function (k) { return (S.hp || []).indexOf(k) >= 0 && (S.hx || []).indexOf(k) < 0; });
@@ -11468,8 +11471,8 @@ function lfProgManage() {
     gone.forEach(function (k) {
       var c = el('<div class="lf-card" style="padding:14px 16px;margin-bottom:10px" data-p="' + esc(k) + '"><div class="lf-li-t"><b></b></div><div style="display:flex;gap:10px;margin-top:14px"><button type="button" class="lf-btn" data-a="restore" style="flex:1">Restore</button><button type="button" class="lf-btn is-bad" data-a="purge" style="flex:1">Delete</button></div></div>');
       $('b', c).textContent = PROGRAMS[k].n;
-      $('[data-a="restore"]', c).addEventListener('click', function () { S.hp = (S.hp || []).filter(function (x) { return x !== k; }); if (!S.hp.length) { delete S.hp; delete S.hx; } else if (S.hx) S.hx = S.hx.filter(function (x) { return S.hp.indexOf(x) >= 0; }); lfProgSync(); lfSave(); lfRender(); again(); });
-      $('[data-a="purge"]', c).addEventListener('click', function () { S.hx = (S.hx || []).concat([k]); lfSave(); lfToast(PROGRAMS[k].n + ' deleted', function () { S.hx = (S.hx || []).filter(function (x) { return x !== k; }); if (!S.hx.length) delete S.hx; lfSave(); lfRender(); }); again(); });
+      $('[data-a="restore"]', c).addEventListener('click', function (ev) { if (lfMgTwice(ev)) return; S.hp = (S.hp || []).filter(function (x) { return x !== k; }); if (!S.hp.length) { delete S.hp; delete S.hx; } else if (S.hx) S.hx = S.hx.filter(function (x) { return S.hp.indexOf(x) >= 0; }); lfProgSync(); lfSave(); lfRender(); again(); });
+      $('[data-a="purge"]', c).addEventListener('click', function (ev) { if (lfMgTwice(ev)) return; S.hx = (S.hx || []).concat([k]); lfSave(); lfToast(PROGRAMS[k].n + ' deleted', function () { S.hx = (S.hx || []).filter(function (x) { return x !== k; }); if (!S.hx.length) delete S.hx; lfSave(); lfRender(); }); again(); });
       b.appendChild(c);
     });
   }
