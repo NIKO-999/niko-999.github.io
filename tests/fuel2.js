@@ -4384,6 +4384,44 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('R6: two meals said in one breath go to one, and the list says which, in words; one meal said has no such line', JSON.stringify(Q.meals) === JSON.stringify(['bl', 'b', 'b']) && /More than one meal/.test(two) && /goes to breakfast/.test(two) && !one, { meals: Q.meals, two, one });
       await page.evaluate(() => fuCloseAll()); await settle(page);
     }
+    /* THE PLAIN FOOD SAID BEFORE A FOOD OF YOURS THAT ONLY HAS THE WORD IN IT. One food of yours
+       saved at a time (kept by the serving, or by weight where its name ends :g; a brand after |),
+       one sentence, and what is listed: tests/fixtures/fuel2-say-own.json */
+    {
+      const own = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'fixtures', 'fuel2-say-own.json'), 'utf8'));
+      const got = await page.evaluate((P) => { const r0 = S.recent, m0 = S.mine, l0 = S.log, o = [];
+        P.forEach(([nm, t]) => { let v; try { const g = /:g$/.test(nm), parts = nm.replace(/:g$/, '').split('|'), fd = fuCleanFood({ id: fuId(), n: parts[0], br: parts[1] || '', per: { g: g ? 100 : 0, p: 10, c: 20, f: 5 }, sv: [{ n: g ? '100 g' : '1 serving', m: 1 }], src: 'mine' });
+          S.recent = [fd]; S.mine = [fd]; S.log = {}; fuVer++;
+          v = fuSayItems(t).map((x) => (x.fd ? x.fd.n + ' @ ' + fuAmt({ fd: x.fd, sn: x.ent.sn, sm: x.ent.sm, q: x.ent.q }) + (x.on ? '' : ' off') + (x.amt ? ' SET' : '') : 'NONE(' + x.said + ')')).join(' | '); } catch (e) { v = 'THROW ' + e.message; } o.push(v); });
+        S.recent = r0; S.mine = m0; S.log = l0; fuVer++; return o; }, own);
+      const off = own.filter((x, i) => got[i] !== x[2]).map((x) => x[0] + ' / ' + x[1] + ' => ' + got[own.indexOf(x)] + ' (held: ' + x[2] + ')');
+      ok('the plain food said comes before a food of yours that only has the word in it, and yours is still found by its own name: ' + own.length + ' pairs', own.length >= 60 && off.length === 0, off.slice(0, 8));
+      const weighed = own.map((x, i) => [x, got[i]]).filter((y) => /\d ?(?:grams?|g|ml)\b/.test(y[0][1]) && !/:g$/.test(y[0][0]));
+      ok('and a weight said is never thrown away unseen: with a food of yours kept by the serving, the row is a food that can be weighed, or is unticked with the amount to set', weighed.length >= 15 && weighed.every((y) => / @ [\d,.]+ (?:g|ml)$/.test(y[1]) || / off SET$/.test(y[1])), weighed.filter((y) => !(/ @ [\d,.]+ (?:g|ml)$/.test(y[1]) || / off SET$/.test(y[1]))).map((y) => y[0][1] + ' => ' + y[1]));
+      const yd = await page.evaluate(() => [fuSayDay('Two eggs and yesterday\u2019s leftover rice', tk()) === tk(), fuSayDay("two eggs and yesterday's rice", tk()) === tk(), fuSayDay('two eggs yesterday', tk()) !== tk()]);
+      ok('"yesterday\u2019s leftover rice" is a food, not a day', JSON.stringify(yd) === JSON.stringify([true, true, true]), yd);
+      /* "Set the amount" on its dimmed row, on composited pixels, both faces */
+      const con = [];
+      for (const scheme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme: scheme }); await page.evaluate((m) => { if (!window.__m0) window.__m0 = document.documentElement.getAttribute('data-mode') || 'light'; document.documentElement.setAttribute('data-mode', m); }, scheme);
+        await page.evaluate(() => { fuCloseAll(); const r0 = S.recent, l0 = S.log; S.recent = []; S.log = {}; fuVer++; fuSaySheet('d', tk(), 'a cup of almonds', {}); S.recent = r0; S.log = l0; fuVer++; }); await settle(page); await page.waitForTimeout(300);
+        const box = await page.evaluate(() => { const e = document.querySelector('#fuSayList .fu-frw.is-set .fu-pfc em'); if (!e) return null; const rg = document.createRange(); rg.selectNodeContents(e); const r = rg.getBoundingClientRect(); return { x: r.left, y: r.top, width: Math.min(r.width, 92), height: r.height, t: e.textContent, face: getComputedStyle(document.body).backgroundColor }; });
+        if (!box) { con.push(scheme + ':no row'); continue; }
+        /* the PNG is read here, in Node: 8-bit RGB or RGBA, inflated and unfiltered */
+        const buf = await page.screenshot({ clip: { x: Math.floor(box.x), y: Math.floor(box.y), width: Math.ceil(box.width), height: Math.ceil(box.height) } });
+        const r = (() => { const zlib = require('zlib'); let p = 8, w = 0, h = 0, ch = 3; const idat = [];
+          while (p < buf.length) { const len = buf.readUInt32BE(p), ty = buf.toString('ascii', p + 4, p + 8); if (ty === 'IHDR') { w = buf.readUInt32BE(p + 8); h = buf.readUInt32BE(p + 12); ch = buf[p + 17] === 6 ? 4 : 3; } if (ty === 'IDAT') idat.push(buf.slice(p + 8, p + 8 + len)); p += 12 + len; }
+          const raw = zlib.inflateSync(Buffer.concat(idat)), st = w * ch, px = Buffer.alloc(st * h);
+          for (let y = 0; y < h; y++) { const f = raw[y * (st + 1)]; for (let x = 0; x < st; x++) { const v = raw[y * (st + 1) + 1 + x], a = x >= ch ? px[y * st + x - ch] : 0, b = y ? px[(y - 1) * st + x] : 0, c = x >= ch && y ? px[(y - 1) * st + x - ch] : 0; let o = v;
+            if (f === 1) o = v + a; else if (f === 2) o = v + b; else if (f === 3) o = v + ((a + b) >> 1); else if (f === 4) { const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); o = v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); } px[y * st + x] = o & 255; } }
+          const n = {}; let top = '', tn = 0; for (let i = 0; i < px.length; i += ch) { const k = px[i] + ',' + px[i + 1] + ',' + px[i + 2]; n[k] = (n[k] || 0) + 1; if (n[k] > tn) { tn = n[k]; top = k; } }
+          const lum = (k) => { const f = k.split(',').map((v) => { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+          const g = lum(top); let best = 1; Object.keys(n).forEach((k) => { const l = lum(k), q = (Math.max(l, g) + 0.05) / (Math.min(l, g) + 0.05); if (q > best) best = q; }); return Math.round(best * 100) / 100; })();
+        con.push(scheme + ':' + (/^Set the amount/.test(box.t) ? r : 'no words'));
+      }
+      await page.emulateMedia({ colorScheme: 'light' }); await page.evaluate(() => { document.documentElement.setAttribute('data-mode', window.__m0 || 'light'); fuCloseAll(); }); await settle(page);
+      ok('"Set the amount" is read at 4.5:1 or better on its dimmed row, light and dark, on composited pixels', con.length === 2 && con.every((x) => +x.split(':')[1] >= 4.5), con);
+    }
     /* THE STANDING TABLE: every sentence tried in the rounds, with how it reads on a phone that has
        logged nothing, so a later fix cannot quietly undo an earlier one. A reading changed on
        purpose is changed in tests/fixtures/fuel2-say.json with it */

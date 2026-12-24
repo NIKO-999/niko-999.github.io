@@ -418,11 +418,22 @@ Single-file apps that share a design system:
   kept as a Quick add of 0, live to log.
   Two, or half, of a food you weigh and have logged is that many of what you
   logged; five or more, and a food never had, are not multiplied (the prawns).
-  A DISH OF YOURS THAT ONLY HAS THE WORD IN IT IS NOT THE FOOD SAID
-  (`SAY_DISH`): with a Bacon and egg roll saved "two eggs" was two rolls. A
-  food of yours whose last word is a dish that was not said goes after the
-  built-in food that is the thing. Your Chicken thigh fillets are still the
-  chicken.
+  THE PLAIN FOOD SAID COMES BEFORE A FOOD OF YOURS THAT ONLY HAS THE WORD IN
+  IT, which narrows "your own foods first" to a real match: with a Milk
+  chocolate bar saved "milk 200 ml" was the bar, with Banana bread "a banana"
+  the bread. Where a built-in food IS what was said (its name before the comma
+  ends in those words; toast read as bread), it goes first and yours is
+  offered under it. Yours is still first where it is that food: named exactly
+  that, or that plus only words for how it comes (`SAY_FORM`: Chicken thigh
+  fillets, Lite milk), its brand, or the built-in food's own words. With no
+  built-in food that is the thing, yours is first as before, except a dish
+  (`SAY_DISH`). A weight said of a food kept by the serving is never thrown
+  away unseen: a food that can be weighed is taken first, else the row is
+  unticked with the amount to set. `tests/fixtures/fuel2-say-own.json` holds
+  71 pairs. Known: a brand written into the name ("Coles lite milk") is not
+  read as that milk, and "almond milk" saved is not "milk".
+  "Set the amount" stays at full strength on its dimmed row. "Yesterday's
+  leftover rice" is a food, not a day.
   "Yesterday" said files to yesterday, and the title and the toast name it
   (`fuSayDay`). Two meals in one breath still go to one, and the list says so
   (`fuSayTwo`): each item to its own meal is not built. More than twelve said
