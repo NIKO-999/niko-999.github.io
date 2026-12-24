@@ -8622,16 +8622,19 @@ function fuUnzip(buf) {
   }));
 }
 function fuMfpParse(files) {
-  var meals = { breakfast: 'b', lunch: 'l', dinner: 'd', snacks: 's', snack: 's' }, food = [], wts = {};
+  var meals = { breakfast: 'b', lunch: 'l', dinner: 'd', snacks: 's', snack: 's' }, all = {}, wts = {};
   files.forEach(function (f) {
-    var rows = fuCsv(f.text || ''); if (!rows.length) return;
+    var rows = fuCsv(f.text || ''), one = {}; if (!rows.length) return;
+    /* two rows of one meal on one day are that meal, added; a day in two files is the later one's */
     if ('Meal' in rows[0] && 'Protein (g)' in rows[0]) rows.forEach(function (r) {
       var d = r.Date, m = meals[(r.Meal || '').toLowerCase()], pp = +r['Protein (g)'] || 0, cc = +r['Carbohydrates (g)'] || 0, ff = +r['Fat (g)'] || 0;
-      if (/^\d{4}-\d\d-\d\d$/.test(d) && m && pp + cc + ff > 0) food.push({ d: d, m: m, p: pp, c: cc, f: ff });
+      if (!(/^\d{4}-\d\d-\d\d$/.test(d) && m && pp + cc + ff > 0)) return;
+      var o = one[d + m] || (one[d + m] = { d: d, m: m, p: 0, c: 0, f: 0 }); o.p += pp; o.c += cc; o.f += ff;
     });
     else if ('Weight' in rows[0]) rows.forEach(function (r) { var w = +r.Weight; if (/^\d{4}-\d\d-\d\d$/.test(r.Date) && w >= 20 && w <= 400) wts[r.Date] = w; });
+    Object.keys(one).forEach(function (k) { all[k] = one[k]; });
   });
-  return { food: food, wts: wts };
+  return { food: Object.keys(all).map(function (k) { return all[k]; }), wts: wts };
 }
 function fuMfpRead(file) {
   var nm = (file.name || '').toLowerCase();
