@@ -36,7 +36,9 @@ Single-file apps that share a design system:
   only while it is on, from one light palette that `NIGHT` swaps. Changing the
   look fades to black and reloads; turning it ON sets a one-shot flag and
   the next open is a welcome (`lbHi`), never an ordinary open. Badges stay the
-  app's own on request. Share cards, widgets and the Watch do not follow it.
+  app's own on request. The stories (a finished workout, the week,
+  the month) follow it through `lfShPal` and `lfShPen`; stickers, widgets and
+  the Watch do not.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One
