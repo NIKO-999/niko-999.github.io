@@ -1004,6 +1004,8 @@ const freeze = (at) => `(() => {
     const onHome = await glow('#lfTags .lf-tag');
     await page.click('#lfTags'); await page.waitForTimeout(500);
     const inSheet = await glow('.lf-ts-ic');
+    const mid = await page.$eval('.lf-sheet.is-up', (e) => { const r = e.getBoundingClientRect(); return [r.top, innerHeight - r.bottom, r.left, innerWidth - r.right].map(Math.round); });
+    ok('what you have earned comes up in the middle of the screen, clear of every edge', Math.abs(mid[0] - mid[1]) <= 1 && mid[0] > 60 && mid[2] === mid[3] && mid[2] >= 16, mid);
     ok('a streak has no halo: nothing glows or pulses round it on Home or in the Earned sheet', onHome.length === 6 && inSheet.length === 6 && onHome.concat(inSheet).every((x) => x === 'none none'), onHome.concat(inSheet));
     await c.close();
   }

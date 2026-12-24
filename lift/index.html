@@ -5693,7 +5693,8 @@ var TAG_WHY = { goal: 'You have trained as many days this week as your goal.', s
 function lfTagsSheet(list) {
   var b = el('<div class="lf-tagsheet"></div>');
   list.forEach(function (x) { var r = el('<div class="lf-ts-r"><span class="lf-ts-ic">' + TAG_IC[x[0]] + '</span><div><b></b><span class="lf-ts-w"></span></div></div>'); $('b', r).textContent = x[1]; $('.lf-ts-w', r).textContent = TAG_WHY[x[0]] || ''; b.appendChild(r); });
-  lfSheet({ title: 'Earned', body: b });
+  /* in the middle of the screen, on request: it is a message about what you did, not a sheet you pulled up */
+  lfSheet({ title: 'Earned', body: b, cls: 'is-mid' });
 }
 /* THE CAPTION LINE NEVER WRAPS: a second line under the card's top edge reads as the card being broken. It is measured after the card is on screen: the full words if they fit side by side, else the short words at a smaller size, else the short words without their little pictures, and what still does not fit is cut with an ellipsis rather than dropped down. */
 function lfTagFit() {
