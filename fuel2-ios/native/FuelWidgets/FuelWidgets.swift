@@ -6,10 +6,73 @@ import WidgetKit
 
 private let emptyLine = "Open Solva Food"
 
+// MARK: Solvas
+
+/// SOLVAS HAS WIDGETS OF ITS OWN, on request, as Solva's do: calories are a wreath of leaves, a macro is a row of little
+/// blocks and water is waves that rise with the day's. Paper by day, black by night, in Lexend. The drawings are Solva's
+/// own files (ios-wrapper/native/Solvas), copied in by add-widgets.rb.
+struct SvWreath: View {
+    let day: FuelSnap.Day?
+    let dark: Bool
+    var body: some View {
+        let p = SvPal(dark: dark)
+        ZStack {
+            SvPicture(scene: SolvasArt.wreath(frac: day?.frac ?? 0, dark: dark), fill: false)
+            VStack(spacing: 1) {
+                Text(day?.big ?? "\u{2013}").font(.solvas(23)).foregroundColor(p.ink).lineLimit(1).minimumScaleFactor(0.5)
+                Text(day?.lab ?? emptyLine).font(.solvas(10)).foregroundColor(p.dim).lineLimit(1).minimumScaleFactor(0.6)
+            }
+            .frame(width: 74)
+        }
+        .aspectRatio(1, contentMode: .fit)
+    }
+}
+
+struct SvMacs: View {
+    let day: FuelSnap.Day?
+    let dark: Bool
+    let wide: Bool
+    var body: some View {
+        let p = SvPal(dark: dark)
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array((day?.mac ?? []).enumerated()), id: \.offset) { i, m in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 4) {
+                        Text(m.n).font(.solvas(11.5)).foregroundColor(p.ink)
+                        Spacer(minLength: 4)
+                        Text(wide && m.t > 0 ? "\(m.v) / \(m.t) g" : "\(m.v) g").font(.solvas(11.5, .medium)).foregroundColor(p.ink)
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    SvBlocks(frac: m.t > 0 ? Double(m.v) / Double(m.t) : 0, tint: p.macs[min(i, 2)], off: p.off)
+                }
+            }
+            if day == nil { Text(emptyLine).font(.solvas(15)).foregroundColor(p.ink) }
+        }
+    }
+}
+
+struct SvWater: View {
+    let day: FuelSnap.Day?
+    let dark: Bool
+    var body: some View {
+        let p = SvPal(dark: dark), w = day?.wa
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Water").font(.solvas(12.5, .medium)).foregroundColor(p.water)
+            Text(w?.v ?? emptyLine).font(.solvas(w == nil ? 16 : 25)).foregroundColor(p.ink).lineLimit(w == nil ? 2 : 1).minimumScaleFactor(0.6)
+            if let w = w { Text("of \(w.g)").font(.solvas(12)).foregroundColor(p.dim).lineLimit(1) }
+        }
+        // clear of the sun, which stands top right
+        .padding(.trailing, 34)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .fuelBackground(SvPage(dark: dark, scene: SolvasArt.waves(w: 158, h: 158, dark: dark, frac: w?.frac ?? 0)))
+    }
+}
+
 // MARK: Today: calories left
 
 struct TodayView: View {
     @Environment(\.widgetFamily) var family
+    @Environment(\.colorScheme) var scheme
     var entry: FuelEntry
 
     var body: some View {
@@ -33,6 +96,19 @@ struct TodayView: View {
                     Text(emptyLine).font(.system(size: 14, weight: .bold))
                 }
             }.frame(maxWidth: .infinity, alignment: .leading).accessoryBackground()
+        case .systemMedium where entry.skin?.solvas == true:
+            let dark = svDark(entry.skin?.mode, scheme)
+            HStack(spacing: 16) {
+                SvWreath(day: d, dark: dark)
+                SvMacs(day: d, dark: dark, wide: true)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .fuelBackground(SvPage(dark: dark))
+        case .systemSmall where entry.skin?.solvas == true:
+            let dark = svDark(entry.skin?.mode, scheme)
+            SvWreath(day: d, dark: dark)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .fuelBackground(SvPage(dark: dark))
         case .systemMedium:
             HStack(spacing: 16) {
                 FuelRing(frac: d?.frac ?? 0, big: d?.big ?? "–", lab: d?.lab ?? emptyLine, line: 10, tint: d?.ink ?? .fuelLog, bigSize: 24).frame(width: 116, height: 116)
@@ -43,12 +119,12 @@ struct TodayView: View {
             }
             .foregroundColor(.white)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .fuelBackground()
+            .fuelBackground(FuelPage(skin: entry.skin))
         default:
             FuelRing(frac: d?.frac ?? 0, big: d?.big ?? "–", lab: d?.lab ?? emptyLine, tint: d?.ink ?? .fuelLog)
                 .padding(4)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .fuelBackground()
+                .fuelBackground(FuelPage(skin: entry.skin))
         }
     }
 }
@@ -66,6 +142,7 @@ struct TodayWidget: Widget {
 
 struct MacrosView: View {
     @Environment(\.widgetFamily) var family
+    @Environment(\.colorScheme) var scheme
     var entry: FuelEntry
 
     var body: some View {
@@ -86,10 +163,23 @@ struct MacrosView: View {
                     Text(emptyLine).font(.system(size: 14, weight: .bold))
                 }
             }.frame(maxWidth: .infinity, alignment: .leading).accessoryBackground()
+        case .systemSmall where entry.skin?.solvas == true, .systemMedium where entry.skin?.solvas == true:
+            let dark = svDark(entry.skin?.mode, scheme)
+            VStack(alignment: .leading, spacing: 7) {
+                HStack {
+                    Text("Macros").font(.solvas(12.5, .medium)).foregroundColor(SvPal(dark: dark).label)
+                    Spacer()
+                    if let d = d, family != .systemSmall { Text("\(d.big) \(d.lab)").font(.solvas(11.5)).foregroundColor(SvPal(dark: dark).dim) }
+                }
+                SvMacs(day: d, dark: dark, wide: family != .systemSmall)
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .fuelBackground(SvPage(dark: dark))
         default:
             VStack(alignment: .leading, spacing: family == .systemSmall ? 8 : 10) {
                 HStack {
-                    Text("MACROS").font(.system(size: 11, weight: .bold)).foregroundColor(d?.ink ?? .fuelLog)
+                    Text("MACROS").font(.system(size: 11, weight: .bold)).foregroundColor(entry.skin?.l == nil ? (d?.ink ?? .fuelLog) : entry.skin!.label)
                     Spacer()
                     if let d = d, family != .systemSmall { Text("\(d.big) \(d.lab)").font(.system(size: 11, weight: .semibold)).foregroundColor(.white.opacity(0.6)) }
                 }
@@ -103,7 +193,7 @@ struct MacrosView: View {
             }
             .foregroundColor(.white)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .fuelBackground()
+            .fuelBackground(FuelPage(skin: entry.skin))
         }
     }
 }
@@ -121,6 +211,7 @@ struct MacrosWidget: Widget {
 
 struct WaterView: View {
     @Environment(\.widgetFamily) var family
+    @Environment(\.colorScheme) var scheme
     var entry: FuelEntry
 
     var body: some View {
@@ -134,11 +225,13 @@ struct WaterView: View {
             }
             .gaugeStyle(.accessoryCircular)
             .accessoryBackground()
+        case .systemSmall where entry.skin?.solvas == true:
+            SvWater(day: entry.day, dark: svDark(entry.skin?.mode, scheme))
         default:
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 5) {
-                    Image(systemName: "drop.fill").font(.system(size: 12, weight: .bold)).foregroundColor(.fuelWater)
-                    Text("WATER").font(.system(size: 11, weight: .bold)).foregroundColor(.fuelWater)
+                    Image(systemName: "drop.fill").font(.system(size: 12, weight: .bold)).foregroundColor((entry.skin?.water ?? .fuelWater))
+                    Text("WATER").font(.system(size: 11, weight: .bold)).foregroundColor((entry.skin?.water ?? .fuelWater))
                 }
                 Spacer(minLength: 0)
                 Text(w?.v ?? emptyLine).font(.system(size: w == nil ? 16 : 30, weight: .heavy, design: .rounded)).minimumScaleFactor(0.6).lineLimit(1)
@@ -146,13 +239,13 @@ struct WaterView: View {
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.fuelTrack)
-                        Capsule().fill(Color.fuelWater).frame(width: max(0, g.size.width * CGFloat(min(1, w?.frac ?? 0))))
+                        Capsule().fill((entry.skin?.water ?? .fuelWater)).frame(width: max(0, g.size.width * CGFloat(min(1, w?.frac ?? 0))))
                     }
                 }.frame(height: 6)
             }
             .foregroundColor(.white)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .fuelBackground()
+            .fuelBackground(FuelPage(skin: entry.skin))
         }
     }
 }

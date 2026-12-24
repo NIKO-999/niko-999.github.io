@@ -20,6 +20,12 @@ FileUtils.rm_rf(dest)
 FileUtils.cp_r(File.join(root, 'native', name), dest)
 FileUtils.cp(File.join(root, 'capacitor-widget-bridge', 'ios', 'Sources', 'LiftWidgetsPlugin', 'LiftRestAttributes.swift'), dest)
 
+# THE SOLVAS LOOK: its drawings, its palettes and its face. One copy, in ios-wrapper/native/Solvas, handed to every target that draws it, so the two apps cannot drift apart.
+solvas = File.join(root, 'native', 'Solvas')
+sfiles = Dir[File.join(solvas, '*.{swift,ttf}')].sort + [File.join(solvas, 'Lexend-OFL.txt')]
+abort 'the Solvas drawings or fonts are missing' unless sfiles.count { |f| f.end_with?('.swift') } == 3 && sfiles.count { |f| f.end_with?('.ttf') } == 3
+sfiles.each { |f| FileUtils.cp(f, dest) }
+
 entitlements = <<~PLIST
   <?xml version="1.0" encoding="UTF-8"?>
   <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -41,6 +47,7 @@ grp = proj.main_group.new_group(name, name)
 Dir[File.join(dest, '*.swift')].sort.each { |f| ext.add_file_references([grp.new_reference(File.basename(f))]) }
 grp.new_reference('Info.plist')
 grp.new_reference("#{name}.entitlements")
+Dir[File.join(dest, '*.ttf')].sort.push(File.join(dest, 'Lexend-OFL.txt')).each { |f| ext.resources_build_phase.add_file_reference(grp.new_reference(File.basename(f)), true) }
 
 ext.build_configurations.each do |c|
   s = c.build_settings
@@ -92,6 +99,7 @@ wname = 'LiftWatch'
 wdest = File.join(ios, wname)
 FileUtils.rm_rf(wdest)
 FileUtils.cp_r(File.join(root, 'native', wname), wdest)
+sfiles.each { |f| FileUtils.cp(f, wdest) }
 icons = File.join(wdest, 'Assets.xcassets', 'AppIcon.appiconset')
 FileUtils.mkdir_p(icons)
 FileUtils.cp(File.join(root, 'assets', 'icon-only.png'), File.join(icons, 'icon.png'))
@@ -103,6 +111,7 @@ wgrp = proj.main_group.new_group(wname, wname)
 Dir[File.join(wdest, '*.swift')].sort.each { |f| watch.add_file_references([wgrp.new_reference(File.basename(f))]) }
 assets = wgrp.new_reference('Assets.xcassets')
 watch.resources_build_phase.add_file_reference(assets)
+Dir[File.join(wdest, '*.ttf')].sort.push(File.join(wdest, 'Lexend-OFL.txt')).each { |f| watch.resources_build_phase.add_file_reference(wgrp.new_reference(File.basename(f)), true) }
 watch.build_configurations.each do |c|
   s = c.build_settings
   s['PRODUCT_BUNDLE_IDENTIFIER'] = "#{bundle}.watchkitapp"

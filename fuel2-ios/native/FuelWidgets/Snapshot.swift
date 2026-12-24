@@ -10,6 +10,23 @@ struct FuelSnap: Codable {
     var u: String?
     var today: Day
     var next: Next?
+    /// The page the app is on, from its icon or its Solvas look. Absent in a snapshot written before this, and with no
+    /// colour chosen, which draw the plain black they always did.
+    var skin: Skin?
+
+    /// base, the glow up from the foot, headings, and the water's own colour. `sv` is the Solvas look, which has pictures
+    /// rather than a glow, and `mode` (light, dark or auto) says which of its two faces.
+    struct Skin: Codable {
+        var b: String?
+        var g: String?
+        var l: String?
+        var w: String?
+        var sv: Bool?
+        var mode: String?
+        var solvas: Bool { sv == true }
+        var label: Color { Color(hex: l) }
+        var water: Color { w == nil ? .fuelWater : Color(hex: w) }
+    }
 
     struct Next: Codable { var d: String; var day: Day }
     struct Mac: Codable { var n: String; var v: Int; var t: Int; var c: String }
@@ -59,6 +76,8 @@ struct FuelSnap: Codable {
 struct FuelEntry: TimelineEntry {
     let date: Date
     let day: FuelSnap.Day?
+    /// kept beside the day, so a widget nobody has fed since yesterday still wears the app's colour
+    var skin: FuelSnap.Skin? = nil
 }
 
 struct FuelProvider: TimelineProvider {
@@ -66,16 +85,17 @@ struct FuelProvider: TimelineProvider {
     func getSnapshot(in context: Context, completion: @escaping (FuelEntry) -> Void) {
         let now = Date()
         // the widget gallery shows a filled-in example rather than an empty ring
-        let day = FuelSnap.load()?.day(at: now) ?? (context.isPreview ? FuelProvider.sample : nil)
-        completion(FuelEntry(date: now, day: day))
+        let snap = FuelSnap.load()
+        let day = snap?.day(at: now) ?? (context.isPreview ? FuelProvider.sample : nil)
+        completion(FuelEntry(date: now, day: day, skin: snap?.skin))
     }
     /// Now, and the stroke of midnight, so the widget turns over to an empty day by itself.
     func getTimeline(in context: Context, completion: @escaping (Timeline<FuelEntry>) -> Void) {
         let now = Date(), snap = FuelSnap.load()
-        var entries = [FuelEntry(date: now, day: snap?.day(at: now))]
+        var entries = [FuelEntry(date: now, day: snap?.day(at: now), skin: snap?.skin)]
         let cal = Calendar.current
         if let mid = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) {
-            entries.append(FuelEntry(date: mid, day: snap?.day(at: mid)))
+            entries.append(FuelEntry(date: mid, day: snap?.day(at: mid), skin: snap?.skin))
         }
         let later = now.addingTimeInterval(3600)
         completion(Timeline(entries: entries, policy: .after(later)))
@@ -102,13 +122,35 @@ extension Color {
     static let fuelTrack = Color.white.opacity(0.12)
 }
 
-extension View {
-    /// The app's own black, so a widget reads as part of FUEL2 and of Lift's family.
-    func fuelBackground() -> some View {
-        if #available(iOS 17.0, *) {
-            return AnyView(self.containerBackground(for: .widget) { Color(red: 0.05, green: 0.05, blue: 0.06) })
+/// The app's own black, with the icon's colour coming up from the foot as it does on Solva's widgets. No colour
+/// chosen is the plain black alone.
+struct FuelPage: View {
+    let skin: FuelSnap.Skin?
+    var body: some View {
+        GeometryReader { g in
+            ZStack {
+                if let k = skin, let glow = k.g {
+                    Color(hex: k.b)
+                    Ellipse().fill(Color(hex: glow)).opacity(0.85)
+                        .frame(width: g.size.width * 1.4, height: g.size.height * 0.88)
+                        .blur(radius: 34)
+                        .position(x: g.size.width / 2, y: g.size.height * 1.02)
+                } else {
+                    Color(red: 0.05, green: 0.05, blue: 0.06)
+                }
+            }
         }
-        return AnyView(self.padding().background(Color(red: 0.05, green: 0.05, blue: 0.06)))
+        .clipped()
+    }
+}
+
+extension View {
+    /// Any page behind a Home Screen widget: the glow, or a Solvas picture.
+    func fuelBackground<P: View>(_ page: P) -> some View {
+        if #available(iOS 17.0, *) {
+            return AnyView(self.containerBackground(for: .widget) { page })
+        }
+        return AnyView(self.padding().background(page))
     }
 }
 

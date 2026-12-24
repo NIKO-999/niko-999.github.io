@@ -8903,18 +8903,30 @@ function fuHslHex(h, s, l) {
   var a = s * Math.min(l, 1 - l), f = function (n) { var k = (n + h / 30) % 12, c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return ('0' + Math.round(c * 255).toString(16)).slice(-2); };
   return '#' + f(0) + f(8) + f(4);
 }
+/* EACH ICON'S PAGE, on request: Solva's own (ios-wrapper/native/Solvas/Looks.swift, held equal by
+   the suite), so the same icon on the two apps is the same widget. base, the glow up from the
+   foot, headings, and the ring. A colour off the bar is worked out the same way from its hue.
+   Water goes with it; with no colour chosen it stays blue and the page stays plain black. */
+var FU_WL = { violet: ['#08040d', '#8f47dd', '#c9a2f7', '#a35aed'], gold: ['#080502', '#93683c', '#e6c89b', '#d3a566'], graphite: ['#040405', '#71747e', '#c9ccd4', '#b3b7c1'], ember: ['#0a0302', '#c43a1a', '#ffb08f', '#ff6b35'], green: ['#020602', '#1f8a3f', '#9be5ab', '#4fd06b'], teal: ['#010607', '#178781', '#93e0d8', '#36c5b8'], pink: ['#0a0207', '#c93a7c', '#ffb5d5', '#ff7eb6'] };
+/* half way to white, for the third of the three macro bars */
+function fuHexUp(x) { return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round((parseInt(x.slice(i, i + 2), 16) + 255) / 2).toString(16)).slice(-2); }).join(''); }
 function fuWidgetLook() {
-  if (window.fuSolvasOn()) return { tint: '#7ba649', mac: ['#e08a5f', '#8fbf5c', '#e0b95a'] };
-  var n = fuAccNeu(), h = fuAccHue();
-  if (n) return { tint: n === 'grey' ? '#c7c7cc' : '#f5f5f7', mac: ['#6e6e76', '#a8a8b0', '#ebebf0'] };
-  if (h === null) return { tint: '', mac: ['#f0795a', '#35b9a6', '#e8b04b'] };
-  return { tint: fuHslHex(h, 62, 72), mac: [fuHslHex(h, 62, 46), fuHslHex(h, 62, 66), fuHslHex(h, 70, 87)] };
+  if (window.fuSolvasOn()) return { tint: '#7ba649', mac: ['#e08a5f', '#8fbf5c', '#e0b95a'], skin: { sv: true, mode: fuWMode() } };
+  var n = fuAccNeu(), h = fuAccHue(), v = n || (h === null ? '' : String(h));
+  var ic = FU_ICO.filter(function (q) { return q[3] === v && (v !== '' || fuIcoKey() === q[0]); })[0], L = ic && FU_WL[ic[0]];
+  if (n && !L) L = [FU_WL.graphite[0], FU_WL.graphite[1], '#ebebf0', '#f5f5f7'];
+  if (!L && h === null) return { tint: '', mac: ['#f0795a', '#35b9a6', '#e8b04b'] };
+  if (!L) L = [fuHslHex(h, 70, 3), fuHslHex(h, 55, 40), fuHslHex(h, 75, 82), fuHslHex(h, 72, 66)];
+  return { tint: L[3], mac: [L[3], L[2], fuHexUp(L[2])], skin: { b: L[0], g: L[1], l: L[2], w: L[3] } };
 }
+function fuWMode() { var m = ''; try { m = localStorage.getItem(MODEK) || ''; } catch (e) {} return m === 'dark' || m === 'auto' ? m : 'light'; }
 function fuWidgetSnap() {
   var k = tk(), nk = ymd(addDays(today(), 1));
   /* tomorrow, empty, so the widget can turn over at midnight without the app
      being opened: a widget left saying 400 kcal left the next morning is wrong */
-  return { v: 1, d: k, u: fuEU(), today: fuWidgetDay(k, fuDayTot(k)), next: { d: nk, day: fuWidgetDay(nk, { p: 0, c: 0, f: 0, k: 0 }) } };
+  var o = { v: 1, d: k, u: fuEU(), today: fuWidgetDay(k, fuDayTot(k)), next: { d: nk, day: fuWidgetDay(nk, { p: 0, c: 0, f: 0, k: 0 }) } }, lk = fuWidgetLook();
+  if (lk.skin) o.skin = lk.skin;
+  return o;
 }
 function fuWidgetPush() {
   if (!FU_WGT || !FU_WGT.setSnapshot) return;
@@ -9001,7 +9013,8 @@ fuKbStyle(); fuBarStyle();
    checked from the first frame rather than as final and then corrected */
 fuLiftSync();
 /* the face, again, whenever anything decides it: You, and the phone under Auto */
-function fuModeSet() { window.fuModeApply(); fuSolvas.paint(); window.fuAccPaint(); fuKbStyle(); fuBarStyle(); fuRender(); }
+/* light or dark is the widgets' business as well: Solvas has a day and a night there too */
+function fuModeSet() { window.fuModeApply(); fuSolvas.paint(); window.fuAccPaint(); fuKbStyle(); fuBarStyle(); fuRender(); fuWidgetSoon(); }
 if (window.matchMedia) { var fuMq = matchMedia('(prefers-color-scheme: light)'); if (fuMq.addEventListener) fuMq.addEventListener('change', function () { var m = ''; try { m = localStorage.getItem(MODEK) || ''; } catch (e) {} if (m === 'auto') fuModeSet(); }); }
 fuGo('today');
 fuFirstAsk();

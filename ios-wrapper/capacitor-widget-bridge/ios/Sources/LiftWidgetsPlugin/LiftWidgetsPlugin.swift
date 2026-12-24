@@ -269,6 +269,10 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         #if canImport(WidgetKit)
         if #available(iOS 14.0, *) { WidgetCenter.shared.reloadAllTimelines() }
         #endif
+        // a rest timer already on the Lock Screen is only drawn again when it is updated, so a change of icon or theme is handed to it too
+        #if canImport(ActivityKit)
+        if #available(iOS 16.2, *) { Task { for a in Activity<LiftRestAttributes>.activities { await a.update(a.content) } } }
+        #endif
         call.resolve()
     }
 
