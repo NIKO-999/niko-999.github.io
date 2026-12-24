@@ -3994,6 +3994,22 @@ and report what it measured, never to argue. A verifier that must
 produce a number either confirms it or reports that it could not, and
 both of those are worth having.
 
+## The design skills
+
+Four, added on request for Solva and Fuel, each with its licence beside it:
+`impeccable` (pbakaus/impeccable dfc1d23), `ui-ux-pro-max`
+(nextlevelbuilder/ui-ux-pro-max-skill 26c1ca9), `no-ai-design-slop`
+(mengto/skills e822e1e) and `animate` (emilkowalski/skills 82d613b).
+
+- **This file wins.** Where a skill would undo something recorded here as
+  asked for or chosen, the choice stays and the clash is raised.
+- Before-and-after pictures of the real screens come before a design change.
+- `impeccable/scripts` is left out on purpose: its launcher downloads a
+  program and runs it unsandboxed. Use the skill's own "Launcher unavailable"
+  path and take pictures with Playwright. Its hooks stay off.
+- `animate` stands in for the `animate-expo` that was asked for: that one is
+  React Native only, and both apps are web pages in a Capacitor shell.
+
 ## The review skill
 
 `.claude/skills/review/` writes the weekly review into the Obsidian
