@@ -229,6 +229,27 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-sum.is-solo { grid-template-columns: auto; justify-content: center; }
 .fu-gtr { text-align: center; font-size: 12.5px; color: var(--lift-ink); margin-top: 2px; }
 .fu-gtr b { font-weight: 600; }
+/* TODAY'S SUMMARY IS THE RING BESIDE ITS MACROS, chosen off four drawn over the real
+   screen: what is left in a whole ring on the left, a line a macro down the right with
+   its figures at the line's end, and under a rule the sum read across (eaten, what
+   training added, the goal). It was a gauge with a figure either side over three
+   columns, which put six small figures round one big one. The rules are #fuSum's own:
+   a friend's day and the target card keep the gauge and the three columns as they were */
+.fu-sum2 { --rw: clamp(104px, 36vw, 142px); --rf: clamp(24px, 7.6vw, 30px); display: flex; align-items: center; gap: clamp(14px, 5vw, 20px); }
+.fu-sum2 .fu-ring { width: var(--rw); flex: none; aspect-ratio: 1; overflow: visible; }
+.fu-sum2 .fu-ring .fu-mid { inset: 0; top: 0; display: grid; place-content: center; text-align: center; }
+#fuSum .fu-mac { flex: 1; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 13px; margin-top: 0; text-align: left; }
+#fuSum .fu-mac > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 8px; }
+#fuSum .fu-mac .fu-mv { margin: 0; }
+#fuSum .fu-mac .fu-trk { grid-column: 1 / -1; height: 5px; border-radius: 3px; margin-top: 6px; }
+.fu-tot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
+.fu-tot b { font-weight: 600; }
+.fu-tot small { font-size: 12px; color: var(--dim); }
+.fu-tot .fu-gtr { margin-top: 0; }
+/* the streak stands beside Today, where the week card's own heading was */
+.fu-h1 .fu-sttag { margin-left: 10px; font-weight: 500; letter-spacing: 0; vertical-align: middle; white-space: nowrap; }
+@media (max-width: 384px) { .fu-stw { display: none; } .fu-h1 .fu-sttag { margin-left: 8px; } }
+@media (max-width: 359px) { .fu-gfr { display: none; } .fu-tot { gap: 6px; font-size: 12.5px; } }
 /* a macro is its name, how much of how much, and a line in its colour */
 .fu-mac { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; text-align: center; }
 .fu-mac .fu-mn { font-size: 13px; font-weight: 600; }
@@ -309,7 +330,7 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-pfc .p { color: color-mix(in srgb, var(--mp) 55%, var(--ink)); } .fu-pfc .c { color: color-mix(in srgb, var(--mc) 55%, var(--ink)); } .fu-pfc .f { color: color-mix(in srgb, var(--mf) 45%, var(--ink)); }
 :root[data-mode="light"] .fu-pfc .p { color: color-mix(in srgb, var(--mp) 75%, #1c1c1e); } :root[data-mode="light"] .fu-pfc .c { color: color-mix(in srgb, var(--mc) 46%, #1c1c1e); } :root[data-mode="light"] .fu-pfc .f { color: color-mix(in srgb, var(--mf) 40%, #1c1c1e); }
 /* the streak card, Lift's own */
-.fu-stc { padding: 12px 16px 10px; position: relative; }
+.fu-stc { padding: 8px 10px 6px; position: relative; }
 /* the streak's light, tier by tier */
 @property --myth { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 /* THE MYTHIC BANDS, a colourway each hundred days: the first the prism,
@@ -2364,7 +2385,7 @@ function fuRingPaint(sum, v, lbl) {
   var arc = $('.fu-arc', sum), fig = $('.fu-mid b', sum);
   arc.style.strokeDashoffset = v.off.toFixed(2);
   /* an arc of nought is a round cap drawn as a dot, so it is not drawn */
-  arc.setAttribute('stroke-opacity', v.off < FU_ARC - .1 ? '1' : '0');
+  arc.setAttribute('stroke-opacity', v.off < FU_CIRC - .1 ? '1' : '0');
   fig.textContent = fuE(v.n);
   /* a long figure steps down so it stays inside the ring */
   var bl = fig.textContent.length; fig.style.fontSize = bl > 5 ? (bl > 6 ? 21 : 25) + 'px' : '';
@@ -2408,6 +2429,9 @@ function fuRenderToday() {
      Wednesday 23 September took a second line */
   $('#fuDate', hd).textContent = DAYN[d.getDay()] + ' ' + d.getDate() + ' ' + (isT ? MON[d.getMonth()] : MON[d.getMonth()].slice(0, 3));
   $('h1', hd).textContent = isT ? 'Today' : k === ymd(addDays(today(), -1)) ? 'Yesterday' : DAYN[d.getDay()];
+  /* the streak is a fact about now, and beside Today is the one heading with room for it:
+     another day's has a longer name and a way back beside it */
+  if (isT) { var stg = fuStreakTag(); if (stg) $('h1', hd).appendChild(stg); }
   var arr = $('.fu-arr', hd);
   if (!isT) { var bk = el('<button type="button" class="fu-back">Today</button>'); bk.addEventListener('click', function () { fuDay = tk(); fuRender(); }); arr.appendChild(bk); }
   var pv = el('<button type="button" class="fu-rb" aria-label="Day before">' + IC.left + '</button>');
@@ -2424,7 +2448,7 @@ function fuRenderToday() {
 
   /* the summary: what is left, and what made the goal */
   var t = fuDayTot(k), tg = fuTarget(k);
-  var sum = el('<div class="fu-card" id="fuSum"><div class="fu-sum"><div class="fu-gs" id="fuEaten"><b class="fu-num"></b><small>eaten</small></div><div class="fu-ring"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--mark-off)" stroke-width="8" stroke-linecap="round" stroke-dasharray="292.17 389.56" transform="rotate(135 75 75)"/><circle class="fu-arc" cx="75" cy="75" r="62" fill="none" stroke="var(--log)" stroke-width="8" stroke-linecap="round" stroke-dasharray="292.17 389.56" transform="rotate(135 75 75)"/></svg><div class="fu-mid"><b class="fu-num"></b><small></small></div></div><div class="fu-gs" id="fuGoal"><b class="fu-num"></b><small>goal</small></div></div></div>');
+  var sum = el('<div class="fu-card" id="fuSum"><div class="fu-sum2"><div class="fu-ring"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--mark-off)" stroke-width="11"/><circle class="fu-arc" cx="75" cy="75" r="62" fill="none" stroke="var(--log)" stroke-width="11" stroke-linecap="round" stroke-dasharray="389.56 389.56" transform="rotate(-90 75 75)"/></svg><div class="fu-mid"><b class="fu-num"></b><small></small></div></div></div><div class="fu-tot fu-num"><span id="fuEaten"><b></b> <small>eaten</small></span><span id="fuGoal"><b></b> <small>goal</small></span></div></div>');
   if (ch) sum.classList.add('is-ch');
   /* LEFT IS GOAL LESS EATEN, AS PRINTED. Each figure is rounded in the unit
      you read it in, so the goal is its two parts rounded and added, and
@@ -2437,19 +2461,19 @@ function fuRenderToday() {
   if (tg) {
     $('#fuEaten b', sum).textContent = fuE(t.k);
     $('#fuGoal b', sum).textContent = fuE(fuGoalS(tg));
-    /* what training added is in the goal, and says so under it */
-    if (tg.burn) sum.appendChild(el('<div class="fu-gtr fu-num" id="fuLiftLine">includes <b>+' + fuE(tg.burn) + '</b> from training</div>'));
+    /* what training added is in the goal, and says so between what was eaten and the goal */
+    if (tg.burn) { var gl = el('<span class="fu-gtr" id="fuLiftLine"><b>+' + fuE(tg.burn) + '</b> <span class="fu-gfr">from </span>training</span>'); gl.setAttribute('aria-label', 'The goal includes ' + fuE(tg.burn) + ' ' + fuEU() + ' from training'); $('.fu-tot', sum).insertBefore(gl, $('#fuGoal', sum)); }
   } else {
-    /* with no target the gauge is the whole of it: it already says what was
+    /* with no target the ring is the whole of the sum: it already says what was
        eaten, adding food is the big plus at the foot, and the target is set
        on You */
-    $('#fuEaten', sum).remove(); $('#fuGoal', sum).remove();
-    $('.fu-sum', sum).classList.add('is-solo');
+    $('.fu-tot', sum).remove();
+    $('.fu-sum2', sum).classList.add('is-solo');
   }
-  sum.appendChild(fuMacBars(t, tg));
+  $('.fu-sum2', sum).appendChild(fuMacBars(t, tg));
   /* the arc, the figure in it and the three lines are drawn by fuRingTo:
      at what is on screen now, moving to what the day says */
-  fuRingTo(sum, k, { off: FU_ARC * (1 - frac), n: tg ? Math.abs(leftS) : t.k, lbl: tg ? over ? 'o' : 'l' : 'e', b: ['p', 'c', 'f'].map(function (m) { return tg && tg[m] ? Math.min(100, Math.round(t[m]) / Math.round(tg[m]) * 100) : 0; }) });
+  fuRingTo(sum, k, { off: FU_CIRC * (1 - frac), n: tg ? Math.abs(leftS) : t.k, lbl: tg ? over ? 'o' : 'l' : 'e', b: ['p', 'c', 'f'].map(function (m) { return tg && tg[m] ? Math.min(100, Math.round(t[m]) / Math.round(tg[m]) * 100) : 0; }) });
   /* WHILE LIFT IS BEING ASKED, THE SUMMARY SAYS SO: a training line already
      here may still move, and the figure beside it with it */
   if (fuLiftBusy && isT) { sum.setAttribute('aria-busy', 'true'); var ll = $('#fuLiftLine b', sum); if (ll) ll.insertBefore(el('<span class="fu-spin" aria-hidden="true"></span>'), ll.firstChild); }
@@ -2674,6 +2698,15 @@ function fuCelebrate(m, view) {
   /* styled at rest first, so the fade has somewhere to start: fuSheet's reason */
   getComputedStyle(o).opacity; o.classList.add('is-up');
 }
+/* the streak, or the best there has been, as the mark beside Today */
+function fuStreakTag() {
+  var st = fuStreak(), best = fuStreakBest();
+  if (st < 1 && best < 2) return null;
+  /* on a narrow phone the number and its flame say it: the words go (.fu-stw) */
+  var t = el('<span class="fu-sttag" id="fuStk"><b class="fu-num">' + (st >= 1 ? st + '<span class="fu-stw">-day streak</span>' : 'Best ' + best + '<span class="fu-stw"> days</span>') + '</b>' + (st >= 1 ? IC.flame : '') + '</span>');
+  t.setAttribute('aria-label', st >= 1 ? st + '-day streak' : 'Best streak ' + best + ' days');
+  return t;
+}
 function fuStreakCard(k) {
   /* THE WEEK IS ITS DATES, A RING EACH: full when the day landed on
      target, part of the way round for how far a day short of it got, and a
@@ -2681,13 +2714,12 @@ function fuStreakCard(k) {
      that day; one still to come cannot be pressed. They were seven bars
      under letters, which said which days landed and not which days they
      were */
-  var mon = fuMonday(parseYmd(k)), hasT = !!fuTarget(k), hit = 0, st = fuStreak(), best = fuStreakBest(), days = [];
+  var mon = fuMonday(parseYmd(k)), hasT = !!fuTarget(k), hit = 0, st = fuStreak(), days = [];
   for (var j = 0; j < 7; j++) { var dk = ymd(addDays(mon, j)), on = fuOnTarget(dk); if (on) hit++; days.push([dk, on, fuLogged(dk)]); }
-  var c = el('<div class="fu-card fu-stc" id="fuStreak"><div class="fu-sth"><span class="fu-stt"><b class="fu-num"></b><i></i></span></div><div class="fu-std"></div></div>');
-  $('.fu-stt b', c).textContent = hit + ' / 7';
-  $('.fu-stt i', c).textContent = hasT ? 'on target' : 'days logged';
-  var tag = st >= 1 ? st + '-day streak' : best >= 2 ? 'Best ' + best + ' days' : '';
-  if (tag) { var t = el('<span class="fu-sttag"><b class="fu-num"></b>' + (st >= 1 ? IC.flame : '') + '</span>'); $('b', t).textContent = tag; $('.fu-sth', c).appendChild(t); }
+  /* THE CARD IS ITS SEVEN DATES AND NOTHING OVER THEM. It had a heading of its own, how many
+     of the seven landed and the streak: the rings already show which landed, the count is
+     still said to a screen reader, and the streak stands beside Today (fuStreakTag) */
+  var c = el('<div class="fu-card fu-stc" id="fuStreak"><div class="fu-std"></div></div>');
   var CR = 2 * Math.PI * 15, tK = tk();
   days.forEach(function (d) {
     var dk = d[0], dt = parseYmd(dk), tg = fuTarget(dk), chd = fuCheat(dk);
