@@ -4906,7 +4906,7 @@ function lfOkCount() {
   return n;
 }
 function lfLastTick() { return act ? Math.max(act.s, act.la || 0) : 0; }
-function lfClockAt(ms) { try { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+function lfClockAt(ms) { return fmtAt(new Date(ms)); }
 function lfIdleSync() {
   var sig = (act && S.af !== false && lfOkCount() > 0) ? String(lfLastTick()) : '';
   if (sig === lfIdleSig) return; lfIdleSig = sig;
@@ -9336,7 +9336,7 @@ function lfWrapData(m) {
   if (tmv.length >= 3) {
     var tj = 0; tmb.forEach(function (c0, j) { if (c0 > tmb[tj]) tj = j; });
     var inb = tmv.filter(function (mn) { return mn >= TM[tj][2] && mn < TM[tj][3]; }).sort(function (x, y) { return x - y; }), med = inb[Math.floor(inb.length / 2)], r5 = Math.round(med / 5) * 5, dd = new Date(2000, 0, 1, Math.floor(r5 / 60) % 24, r5 % 60);
-    tm = { mn: r5, name: TM[tj][0], note: TM[tj][1], at: dd.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) };
+    tm = { mn: r5, name: TM[tj][0], note: TM[tj][1], at: fmtAt(dd) };
   }
   var w = { tm: tm, d: d, cardio: cardio, name: MON[m.getMonth()], year: m.getFullYear(), nDays: d.l.getDate(), off: (d.f.getDay() + 6) % 7, days: dys, trained: Object.keys(dys).length, avg: n ? tot / n : 0, tot: tot, lng: lng, up: up, mu: mu, heavy: heavy };
   /* THE PROGRESS SCENE: the lift that went up most, drawn as its best set in each session this month; and if nothing went up, the month's weeks of volume. Either needs two points to be a line, or the scene is not made. */
@@ -9588,7 +9588,7 @@ function lfWeekSheet(m) {
   /* EVERY WORKOUT OF THE WEEK, with the day and the hour it was started */
   var wl = el('<div class="lf-fin-l lf-ws-wos" id="lfWsWos"><div class="lf-cap">Workouts</div></div>');
   ws.slice().sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : (x.s || 0) - (y.s || 0); }).forEach(function (w) {
-    var at = w.s > 1e11 ? new Date(w.s).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '', du = w.s > 1e11 && w.e > w.s ? fmtDur(w.e - w.s) : '';
+    var at = w.s > 1e11 ? fmtAt(new Date(w.s)) : '', du = w.s > 1e11 && w.e > w.s ? fmtDur(w.e - w.s) : '';
     var row = el('<div class="lf-ws-wo"><div><b></b><span></span></div><em class="lf-num"></em></div>');
     $('b', row).textContent = w.n || 'Workout'; $('span', row).textContent = [fmtDay(w.d), at, du].filter(Boolean).join(' · ');
     $('em', row).textContent = lfNoSets(w) ? lfOnlyMin(w) + ' min' : fmtBig(toDisp(woVol(w))) + ' ' + S.unit; wl.appendChild(row);

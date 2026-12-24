@@ -4292,6 +4292,19 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('eight more opens of Previous workouts leave nothing behind', n === 200 && b - a < 1200, [n, a, b]);
     await c.close();
   }
+
+  /* ── A TIME IS WRITTEN ONE WAY: a phone set to the 24-hour clock read 17:00 in the week and the month, and 5:00 pm for the same workout everywhere else ── */
+  {
+    const W = (i, d) => ({ id: 'w' + i, d, s: new Date(d + 'T17:00:00').getTime(), e: new Date(d + 'T17:50:00').getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] });
+    const { c, page } = await open({ goal: 2, wo: [W(1, '2026-10-19'), W(2, '2026-10-21')] }, '2026-10-30T18:00:00', { locale: 'en-GB' });
+    await page.click('.lf-bar [data-v="lib"]'); await settle(page); await page.click('#lfLastWeek'); await page.waitForTimeout(1500);
+    const wk = await page.locator('.lf-sheet').last().textContent(); await page.keyboard.press('Escape'); await settle(page);
+    await page.click('#lfPrevOpen'); await settle(page); await page.locator('.lf-sheet').last().locator('.lf-li').first().click(); await settle(page);
+    const one = await page.locator('.lf-sheet').last().textContent();
+    ok('the week in review gives a workout the same time its own page does', /5:00 pm/.test(one) && (wk.match(/5:00 pm/g) || []).length === 2 && !/17:00/.test(wk), [one.slice(0, 40), wk.match(/.{12}\d+:\d\d.{4}/g)]);
+    ok('and no time in the app is left to the phone to write', (require('fs').readFileSync(__dirname + '/../lift/index.html', 'utf8').match(/toLocaleTimeString/g) || []).length <= 1);
+    await c.close();
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
