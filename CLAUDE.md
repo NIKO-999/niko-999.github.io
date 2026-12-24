@@ -76,7 +76,9 @@ Single-file apps that share a design system:
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
   Its site is `solva/` (`lift/about/` only forwards there): `index.html` is the icon row over a frame,
   `colour.html` the seven colours (one page, the hash says which), `site.html`
-  Solvas. Medals are the app's own art moving in still metal: no spin and no
+  Solvas. The scene after the split is progressive overload, on request, in place of a
+  calendar: the app's own Last 3 sessions chart, sliding as each one lands.
+  Medals are the app's own art moving in still metal: no spin and no
   sweep of light, both turned down. The globe's 184 million is IHRSA's count for
   2019; the 230 million often quoted was its goal for 2030, not a count.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
