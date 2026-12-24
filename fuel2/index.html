@@ -8630,16 +8630,26 @@ function fuMfpAsk(r, ks, nw) {
   var sh = fuSheet({ title: 'From MyFitnessPal', body: b, foot: [go], id: 'fuMfpSheet' });
   go.addEventListener('click', function () {
     var was = JSON.stringify(S), names = { b: 'Breakfast', l: 'Lunch', d: 'Dinner', s: 'Snacks' };
-    /* what an earlier import put in goes first, so a second read is not a second copy */
-    Object.keys(S.log).forEach(function (k) { var d = S.log[k]; d.e = d.e.filter(function (x) { return !/^mfp:/.test(x.id); }); fuTidy(k); });
+    /* A SECOND FILE REPLACES ONLY WHAT IT COVERS. Every earlier import used to be taken out
+       first, so a file with the next 26 days left 26 of 116, and a weights-only file (the
+       other half of the same export) left none, under a sheet saying what you logged stays.
+       Now: a meal the file has is added, or changed where its figures changed; one already
+       here with the same figures is left exactly as you left it, amount and all; and only on
+       the days this file has food for are imported meals it no longer has taken out */
+    var fresh = {}, fdays = {};
     r.food.forEach(function (x) {
       var mx = Math.max(x.p, x.c, x.f), sm = mx > 900 ? Math.ceil(mx / 900) : 1;
-      var fd = fuCleanFood({ id: 'mfp-' + x.d + '-' + x.m, n: 'Imported · ' + names[x.m], per: { g: 0, p: x.p / sm, c: x.c / sm, f: x.f / sm }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });
-      if (fd) fuDayW(x.d).e.push({ id: 'mfp:' + x.d + ':' + x.m, m: x.m, fd: fd, sn: '1 serving', sm: 1, q: sm, t: parseYmd(x.d).getTime() + 1 });
+      var fd = fuCleanFood({ id: 'mfp-' + x.d + '-' + x.m, n: 'Imported \u00b7 ' + names[x.m], per: { g: 0, p: x.p / sm, c: x.c / sm, f: x.f / sm }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });
+      if (!fd) return;
+      var id = 'mfp:' + x.d + ':' + x.m, dd = fuDayW(x.d), old = dd.e.filter(function (e) { return e.id === id; })[0];
+      fresh[id] = 1; fdays[x.d] = 1;
+      if (old) { if (!['p', 'c', 'f'].every(function (y) { return Math.abs((old.fd.per[y] || 0) - (fd.per[y] || 0)) < 0.05; })) { old.fd = fd; old.q = sm; } return; }
+      dd.e.push({ id: id, m: x.m, fd: fd, sn: '1 serving', sm: 1, q: sm, t: parseYmd(x.d).getTime() + 1 });
     });
+    Object.keys(fdays).forEach(function (k) { var d = S.log[k]; if (!d) return; d.e = d.e.filter(function (x) { return !/^mfp:/.test(x.id) || fresh[x.id]; }); fuTidy(k); });
     Object.keys(r.wts).forEach(function (k) { if (S.wlog[k] === undefined) S.wlog[k] = fuKg(r.wts[k]); });
     fuWMemo = undefined; fuSaveNow(); sh.close(); fuRender();
-    fuToast('Imported ' + fmtN(ks.length) + (ks.length === 1 ? ' day' : ' days'), function () { S = fuClean(JSON.parse(was)); fuSaveNow(); fuRender(); });
+    fuToast('Imported ' + (ks.length || !nw ? fmtN(ks.length) + (ks.length === 1 ? ' day' : ' days') : fmtN(nw) + (nw === 1 ? ' weigh-in' : ' weigh-ins')), function () { S = fuClean(JSON.parse(was)); fuSaveNow(); fuRender(); });
   });
 }
 /* A BACKUP IS TOLD FROM ANYTHING ELSE BEFORE IT REPLACES THE RECORD. The only test was that it

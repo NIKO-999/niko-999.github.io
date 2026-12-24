@@ -5175,6 +5175,25 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const own = await restore(good);
       ok('M1: a genuine backup still restores: an older one that is only its days, one of an app with no days yet, and this phone\u2019s own', old === 'Restored 1/0//1/0' && emp === 'Restored 0/0//0/0' && own === 'Restored ' + s0, { old, emp, own });
     }
+    /* C1: a second MyFitnessPal file replaces only what it covers */
+    {
+      const imp = async (food, wts) => { await page.evaluate(([food, wts]) => { fuCloseAll(); const ks = [...new Set(food.map((x) => x.d))].sort(); fuMfpAsk({ food, wts }, ks, Object.keys(wts).length); }, [food, wts]); await settle(page);
+        if (!(await page.$('#fuMfpGo'))) return 'no sheet'; await page.evaluate(() => document.getElementById('fuMfpGo').click()); await settle(page);
+        return page.evaluate(() => { const st = JSON.parse(localStorage['fuel2.v1']).log, m = (L) => [].concat(...Object.keys(L).map((k) => L[k].e.filter((x) => /^mfp:/.test(x.id)))); return [m(S.log).length, m(st).length, document.getElementById('fuToast').textContent.replace(/Undo$/, ''), Object.keys(S.log).filter((k) => S.log[k].e.some((x) => x.id === 'q1')).length].join('/'); }); };
+      const dk = (i) => '2026-01-' + String(i + 1).padStart(2, '0');
+      const A1 = [], B1 = []; for (let i = 0; i < 20; i++) A1.push({ d: dk(i), m: 'b', p: 20, c: 40, f: 10 }); for (let i = 20; i < 28; i++) B1.push({ d: dk(i), m: 'l', p: 30, c: 50, f: 15 });
+      const r1 = await imp(A1, {});
+      await page.evaluate((d) => { S.log[d].e.filter((x) => /^mfp:/.test(x.id))[0].q = 2; fuSave(); }, dk(3));
+      const r2 = await imp(B1, {}), r3 = await imp([], { '2026-01-02': 80 }), r4 = await imp(A1, {});
+      const kept = await page.evaluate((d) => S.log[d] ? S.log[d].e.filter((x) => /^mfp:/.test(x.id)).map((x) => x.q).join() : 'gone', dk(3));
+      const r5 = await imp([{ d: dk(0), m: 'd', p: 5, c: 5, f: 5 }, { d: dk(3), m: 'b', p: 25, c: 40, f: 10 }], {});
+      const after = await page.evaluate(([a, b]) => [S.log[a].e.filter((x) => /^mfp:/.test(x.id)).map((x) => x.m).join(), S.log[b].e.filter((x) => /^mfp:/.test(x.id)).map((x) => x.q + '@' + x.fd.per.p).join()], [dk(0), dk(3)]);
+      ok('C1: a second MyFitnessPal file adds to the first: 20 days then the next 8 is 28, on the disk too, and what you logged yourself is still there', r1 === '20/20/Imported 20 days/2' && r2 === '28/28/Imported 8 days/2', { r1, r2 });
+      ok('C1: a file with no food in it (the weigh-ins) removes no food, and says what it brought', r3 === '28/28/Imported 1 weigh-in/2', r3);
+      ok('C1: the same file twice is not a second copy, and an amount you changed on an imported meal is kept', r4 === '28/28/Imported 20 days/2' && kept === '2', { r4, kept });
+      ok('C1: on a day the new file has food for, an imported meal it no longer has goes and one whose figures changed is the new figures; other days are untouched', r5.indexOf('28/28/') === 0 && JSON.stringify(after) === JSON.stringify(['d', '1@25']), { r5, after });
+      await page.evaluate(() => { Object.keys(S.log).forEach((k) => { S.log[k].e = S.log[k].e.filter((x) => !/^mfp:/.test(x.id)); fuTidy(k); }); fuSave(); fuCloseAll(); fuRender(); }); await settle(page);
+    }
     ok('nothing threw in the QA faults', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();
   }

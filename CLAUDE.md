@@ -445,6 +445,11 @@ Single-file apps that share a design system:
   `tests/fixtures/fuel2-say.json` is every sentence from the rounds with how
   it reads on a phone that has logged nothing. A reading changed on purpose is
   changed there with it (`night/gen.js` wrote it; the check rebuilds the row).
+  A SECOND MYFITNESSPAL FILE REPLACES ONLY WHAT IT COVERS, on report: every
+  earlier import was taken out first, so the next 26 days left 26 of 116 and
+  the weigh-ins file left none. A meal already here with the same figures is
+  left as you left it, amount and all; only on days the file has food for are
+  imported meals it lacks removed. A weights-only file says its weigh-ins.
   RESTORE REFUSES WHAT IS NOT A BACKUP (`fuIsBackup`), on report: the only test
   was that the paste had a "log", so {"log":5} said Restored and the record was
   gone. The log has to be days by date; one with no days has to carry the lists.
