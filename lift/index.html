@@ -425,6 +425,8 @@ svg { display: block; }
 .lf-pgc .lf-pgc-tags.is-tight .lf-tag .lf-ic { width: 12px; height: 12px; flex: none; }
 .lf-pgc-tags.is-bare { gap: 8px; }
 .lf-pgc-tags.is-bare .lf-tag .lf-ic { display: none; }
+/* the glow is round the icon, so with no icon there is none: it was left behind and sat on the first letters of the words */
+.lf-pgc-tags.is-bare .lf-tag::before { display: none; }
 .lf-pgc .lf-pgc-tags .lf-tag { height: auto; padding: 0; background: none; color: var(--dim); font-size: 12px; font-weight: 600; gap: 5px; }
 .lf-pgc .lf-pgc-tags .lf-tag .lf-ic { width: 13px; height: 13px; }
 .lf-pgc-tags { --ic: 13px; }
@@ -496,7 +498,7 @@ svg { display: block; }
 
 /* ── charts ── */
 .lf-big { font-size: 17px; font-weight: 700; margin-top: 6px; }
-.lf-big small { font-size: 11px; color: var(--dim); font-weight: 500; margin-left: 2px; }
+.lf-big small { white-space: nowrap; font-size: 11px; color: var(--dim); font-weight: 500; margin-left: 2px; }
 .lf-area { margin: 10px -14px -14px; height: 70px; border-radius: 0 0 var(--r) var(--r); overflow: hidden; position: relative; }
 .lf-area svg { width: 100%; height: 100%; }
 .lf-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: end; height: 70px; margin-top: 10px; }
@@ -1098,6 +1100,8 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-ac-own .lf-field { width: 110px; }
 .lf-ac-own span { color: var(--dim); }
 .lf-fz-use { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; color: #9fd8ff; }
+/* ice blue is for a dark page: on a light one it was close to invisible */
+:root[data-mode="light"] .lf-fz-use { color: #1f659c; }
 .lf-fz-use .lf-fzi { width: 18px; height: 18px; }
 .lf-fz-use small { color: var(--dim); font-weight: 500; font-size: 13px; }
 .lf-fz-why { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; min-height: 44px; color: var(--dim); font-size: 13px; }
@@ -1261,7 +1265,7 @@ button.lf-su-r { cursor: pointer; }
 .lf-fin h3 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
 .lf-fin-d { color: var(--dim); font-size: 14px; margin: 4px 0 18px; }
 .lf-fin-vol { font-size: 54px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-.lf-fin-vol small { font-size: 18px; font-weight: 600; color: var(--dim); margin-left: 4px; letter-spacing: 0; }
+.lf-fin-vol small { white-space: nowrap; font-size: 18px; font-weight: 600; color: var(--dim); margin-left: 4px; letter-spacing: 0; }
 .lf-fin-u { color: var(--dim); font-size: 13px; margin: 6px 0 18px; }
 .lf-fin-u.is-up { color: var(--good); font-weight: 600; }
 .lf-fin .lf-sum { text-align: left; }
@@ -1304,6 +1308,8 @@ button.lf-su-r { cursor: pointer; }
 .lf-ws-in span { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-top: 4px; }
 .lf-ws-ring.is-hit .lf-ws-in span { color: var(--today-ink); }
 .lf-ws-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 4px 0 16px; }
+/* straight under the figure, its comma touched the squares */
+#lfWeekSum .lf-fin-vol + .lf-ws-days { margin-top: 16px; }
 .lf-ws-days > div { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; color: var(--quiet); font-weight: 600; }
 .lf-ws-days i { width: 100%; max-width: 34px; height: 34px; border-radius: 11px; background: var(--card2); }
 .lf-ws-days .is-on i { background: var(--log-g, var(--log)); box-shadow: 0 0 14px color-mix(in srgb, var(--log) 45%, transparent); animation: lf-light .55s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(var(--i) * 90ms + 500ms); }
@@ -1423,10 +1429,30 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
   .lf-pv-s svg { width: 44px; }
   .lf-sk-h u { display: none; }
   .lf-title-box { font-size: 23px; }
+  /* the two small cards side by side: seven columns 12 wide cannot carry a three-figure count each, and it is one press away on the big one */
+  .lf-row .lf-bars em { display: none; }
+  .lf-row .lf-big { font-size: 15.5px; }
+  .lf-row .lf-big small { font-size: 10px; }
+  .lf-sk-h .lf-sk-w { gap: 3px; }
+  #lfWeekSum .lf-fin-vol { font-size: 38px; }
+  #lfWeekSum .lf-fin-vol small { font-size: 13px; margin-left: 3px; }
+  /* one line each: a chip alone on a second row, and three labels that broke in two */
+  .lf-sf-body .lf-sf-ms { gap: 4px; flex-wrap: nowrap; }
+  .lf-sf-body .lf-sf-ms em { flex: 1 1 0; min-width: 0; padding-left: 2px; padding-right: 2px; font-size: 11.5px; text-align: center; white-space: nowrap; }
+  .lf-sf-body .lf-sf-ms em b { display: block; }
+  .fr-me .fr-me-t span { white-space: nowrap; }
+  .fr-me .fr-me-t .fr-code { letter-spacing: .04em; }
+  .fr-wo-h .fr-wo-b { gap: 8px; padding: 0 14px 0 10px; } .fr-wo-h .fr-wo-b span { font-size: 13px; white-space: nowrap; }
+  #lfCopy, #lfRestore { padding-left: 8px; padding-right: 8px; font-size: 14px; white-space: nowrap; }
+  /* the one you are on: its sets are listed right under it, so the dots go before its name is cut */
+  .lf-ex:not(.is-fold) .lf-ex-dots { display: none; }
+  /* 102.5 ran to the edges of its box: last time's column gives it the room */
+  .lf-set { grid-template-columns: 22px minmax(0, .8fr) minmax(0, 1.2fr) minmax(0, 1fr) 44px; gap: 6px; }
+  .lf-sheet .lf-btn.is-bad { padding-left: 8px; padding-right: 8px; font-size: 14px; white-space: nowrap; }
 }
 /* THE GOAL LINE LOSES A WORD, NOT ITS END: on a 375 phone "workouts this week" was cut to "workouts this..." */
 .lf-pgr-t u, .lf-sk-h u { text-decoration: none; }
-@media (max-width: 389px) { .lf-pgr-t u { display: none; } }
+@media (max-width: 389px) { .lf-pgr-t u, .lf-sk-h u { display: none; } .lf-row .lf-bars em { font-size: 9.5px; letter-spacing: -.05em; } }
 .fr-row .fr-live::before { background: var(--rc); animation-name: fr-live-c; }
 /* THE DOT BREATHES, it does not throw a ring: an iPhone drew the ring's box as a dark square round the dot */
 @keyframes fr-live-c { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: .4; transform: scale(.8); } }
@@ -1948,6 +1974,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-vs-v.is-l { transform: translate(0, -150%); }
 .lf-vs-v.is-r { transform: translate(-100%, -150%); }
 .lf-vs-x { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); font-size: 10px; color: var(--quiet); }
+.lf-vs-x span { white-space: nowrap; }
 .lf-vs-x span:first-child { text-align: left; }
 .lf-coin { position: relative; width: var(--cs); height: var(--cs); padding: 0; border-radius: 50%; flex: none; -webkit-tap-highlight-color: transparent;
   /* a flat coin that stands in until the 3D still is struck, and stays where there is no WebGL */
@@ -3446,6 +3473,8 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-hi-b { height: 6px; border-radius: 99px; background: var(--dash); overflow: hidden; }
 .lf-hi-b i { display: block; height: 100%; border-radius: 99px; background: var(--log); }
 .lf-hi-c { font-size: 12px; color: var(--dim); min-height: 15px; }
+/* the snowflake, the words and the +1 had no space between them */
+.lf-toast span:has(> .lf-fzi) { display: inline-flex; align-items: center; gap: 7px; padding: 0; }
 .lf-toast .lf-fzi { display: inline-block; width: 15px; height: 15px; flex: none; margin: 0; }
 .lf-tgn { position: fixed; left: 14px; right: 14px; top: calc(var(--safe-t) + 76px); z-index: 62; display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 22px; text-align: left; color: #fff; background: color-mix(in srgb, var(--log) 14%, #17171a); box-shadow: 0 0 0 1px color-mix(in srgb, var(--log) 40%, transparent), 0 18px 40px rgba(0,0,0,.55), 0 0 36px color-mix(in srgb, var(--log) 28%, transparent); opacity: 0; transform: translateY(-18px) scale(.96); transition: opacity .3s ease, transform .45s cubic-bezier(.2, .9, .25, 1.1); }
 .lf-tgn.is-up { opacity: 1; transform: none; }
@@ -3673,7 +3702,8 @@ html:root:root .lf-sheet.lf-wsh .lf-ws-k{background:none!important;color:#6d6f57
 .lf-ws-ring::after,.lf-ws-ring::before{display:none!important}.lf-ws-in b{font-weight:300}html:root .lf-ws-in span{color:#6d6f57!important}
 .lf-ws-days i{border-radius:0!important;box-shadow:none!important;background:${U(small('#ddd6c0'))} center/contain no-repeat!important}.lf-ws-days .is-on i{background-image:${U(small('#6c9440'))}!important}
 .lf-ws-miss .lf-ws-mr{background:#f6e2cd}.lf-ws-mr b{color:#9c4f2b}.lf-ws-mr>i{background:#fffcf4}.lf-ws-mr>i i{background:#c8743f}
-#lfColFold,.lf-colh,#lfColBody{display:none!important}`;
+#lfColFold,.lf-colh,#lfColBody{display:none!important}
+@media (max-width:359px){#lfTags{gap:5px!important}#lfTags.is-bare .lf-tag{padding:0 8px!important;height:28px!important}#lfTags.is-bare .lf-tag>span{font-size:10.5px!important}.lf-sk-h .lf-sk-w{gap:0!important}.lf-sk-h .lf-sk-w i{width:12.5px!important;background-size:12.5px!important}}`;
 }
 var made = '', st = null;
 function paint() {
@@ -5624,6 +5654,8 @@ function lfTagFit() {
   if (over()) row.classList.add('is-bare');
 }
 window.addEventListener('resize', lfTagFit);
+/* and once the face is in: measured in the stand-in, which is wider, the icons were dropped on a phone they fit on */
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lfTagFit(); });
 /* the snowflake that marks a frozen day wherever a day is drawn */
 function lfFzI() { return FZ_ICE.replace('<svg ', '<svg class="lf-fzi" '); }
 var FZ_MILES = [[4, 1], [12, 1], [26, 1], [52, 2], [104, 2]];
@@ -6169,11 +6201,11 @@ function lfStickerCard() {
     bd.appendChild(g);
   });
 }
-/* the snow, over the summary, for a few seconds */
+/* the snow, over the summary, for a few seconds. The speeds and starts run off fractions: off whole numbers only six pairs existed, so forty flakes fell in six straight rows */
 function lfXmSnow() {
   if (!lfXmasWindow() || lfReduced() || $('.lf-xm-snow')) return;
   var sn = el('<div class="lf-xm-snow" aria-hidden="true"></div>'), i, f;
-  for (i = 0; i < 40; i++) { f = el('<i></i>'); f.style.cssText = '--x:' + ((i * 37 + 5) % 100) + '%;--s:' + (2 + (i % 4)) + 'px;--o:' + (.45 + (i % 4) * .13).toFixed(2) + ';--d:' + (7 + (i * 5) % 6) + 's;--e:-' + ((i * 3) % 9) + 's'; sn.appendChild(f); }
+  for (i = 0; i < 40; i++) { f = el('<i></i>'); f.style.cssText = '--x:' + ((i * 37 + 5) % 100) + '%;--s:' + (2 + (i % 4)) + 'px;--o:' + (.45 + (i % 4) * .13).toFixed(2) + ';--d:' + (7 + (i * 1.37) % 5).toFixed(2) + 's;--e:-' + ((i * 4.63) % 11).toFixed(2) + 's'; sn.appendChild(f); }
   document.body.appendChild(sn);
   setTimeout(function () { sn.style.opacity = '0'; }, 7000); setTimeout(function () { sn.remove(); }, 8400);
 }
