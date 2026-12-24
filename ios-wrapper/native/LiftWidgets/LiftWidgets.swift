@@ -4,6 +4,20 @@ import WidgetKit
 import ActivityKit
 #endif
 
+/// One figure in the middle with a word under it: the week and the streak are the same drawing.
+struct NightFigure: View {
+    var figure: String
+    var word: String
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(figure).font(.system(size: 76, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5)
+            Text(word).font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.9)).multilineTextAlignment(.center).lineLimit(2)
+        }
+        .foregroundColor(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
 // MARK: Today
 
 struct TodayView: View {
@@ -12,25 +26,22 @@ struct TodayView: View {
 
     var body: some View {
         let snap = entry.snap
-        let accent = Color(hex: snap?.accent)
         let t = snap?.isToday == true ? snap?.today : nil
         switch family {
         case .accessoryInline:
-            Text(t == nil ? "Open Lift" : (t!.rest == true ? "Rest day" : (t!.done ? "Trained today" : t!.name)))
+            Text(t == nil ? "Open Solva" : (t!.rest == true ? "Rest day" : (t!.done ? "Trained today" : t!.name)))
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
                 Text(t?.done == true ? "TRAINED" : "TODAY").font(.system(size: 10, weight: .bold))
-                Text(t == nil ? "Open Lift" : (t!.rest == true ? "Rest day" : t!.name)).font(.system(size: 14, weight: .bold)).lineLimit(2)
+                Text(t == nil ? "Open Solva" : (t!.rest == true ? "Rest day" : t!.name)).font(.system(size: 14, weight: .bold)).lineLimit(2)
             }.frame(maxWidth: .infinity, alignment: .leading)
         default:
-            VStack(alignment: .leading, spacing: 6) {
-                Text(t?.done == true ? "TRAINED" : "TODAY").font(.system(size: 11, weight: .bold)).foregroundColor(accent)
-                Text(t == nil ? "Open Lift" : (t!.rest == true ? "Rest day" : t!.name)).font(.system(size: family == .systemSmall ? 20 : 26, weight: .heavy)).lineLimit(2).minimumScaleFactor(0.7)
-                if let sub = t?.sub, !sub.isEmpty, t?.rest != true {
-                    Text(sub).font(.system(size: 12)).foregroundColor(.white.opacity(0.6)).lineLimit(2)
-                }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(t?.done == true ? "Trained" : "Today").font(.system(size: 13, weight: .bold)).foregroundColor(Night.label)
+                Text(t == nil ? "Open Solva" : (t!.rest == true ? "Rest day" : t!.name)).font(.system(size: family == .systemSmall ? 28 : 30, weight: .heavy)).lineLimit(family == .systemSmall ? 3 : 1).minimumScaleFactor(0.6).padding(.top, 2)
                 Spacer(minLength: 0)
-                if let w = snap?.week, family != .systemSmall { WeekDays(days: w.days, accent: accent) }
+                if let w = snap?.week, family != .systemSmall { WeekDays(days: w.days) }
+                else if let sub = t?.sub, !sub.isEmpty, t?.rest != true { Text(sub).font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.9)).lineLimit(2) }
             }
             .foregroundColor(.white)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -55,7 +66,6 @@ struct WeekView: View {
     var entry: LiftEntry
 
     var body: some View {
-        let accent = Color(hex: entry.snap?.accent)
         let w = entry.snap?.week
         let n = w?.n ?? 0, goal = w?.goal ?? 0, fz = w?.fz ?? 0
         switch family {
@@ -77,21 +87,21 @@ struct WeekView: View {
                 }
             }.frame(maxWidth: .infinity, alignment: .leading)
         case .systemMedium:
-            HStack(spacing: 16) {
-                WeekRing(n: n, goal: goal, accent: accent, line: 10, fz: fz).frame(width: 110, height: 110)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("THIS WEEK").font(.system(size: 11, weight: .bold)).foregroundColor(accent)
-                    WeekDays(days: w?.days ?? [], accent: accent)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("This week").font(.system(size: 13, weight: .bold)).foregroundColor(Night.label)
+                    Spacer()
+                    if fz > 0 { Text("\(fz) frozen").font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.85)) }
+                    Text(goal > 0 ? "\(n) of \(goal)" : "\(n)").font(.system(size: 17, weight: .heavy))
                 }
+                Spacer(minLength: 0)
+                WeekDays(days: w?.days ?? [])
             }
             .foregroundColor(.white)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .liftBackground()
         default:
-            WeekRing(n: n, goal: goal, accent: accent, fz: fz)
-                .padding(4)
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            NightFigure(figure: "\(n)", word: (goal > 0 ? "of \(goal) this week" : "this week") + (fz > 0 ? "\n\(fz) frozen" : ""))
                 .liftBackground()
         }
     }
@@ -101,7 +111,7 @@ struct WeekWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "LiftWeek", provider: LiftProvider()) { entry in WeekView(entry: entry) }
             .configurationDisplayName("Week")
-            .description("The weekly goal ring and the days you trained.")
+            .description("Your weekly goal and the days you trained.")
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
     }
 }
@@ -113,7 +123,6 @@ struct StreakView: View {
     var entry: LiftEntry
 
     var body: some View {
-        let accent = Color(hex: entry.snap?.accent)
         let streak = entry.snap?.streak ?? 0
         let badge = entry.snap?.badge
         switch family {
@@ -123,20 +132,16 @@ struct StreakView: View {
                 if let b = badge { Text(b.name).font(.system(size: 11)).lineLimit(1) }
             }.frame(maxWidth: .infinity, alignment: .leading)
         default:
-            VStack(alignment: .leading, spacing: 6) {
-                Text("STREAK").font(.system(size: 11, weight: .bold)).foregroundColor(accent)
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(streak)").font(.system(size: 44, weight: .heavy, design: .rounded))
-                    Text(streak == 1 ? "week on goal" : "weeks on goal").font(.system(size: 12, weight: .semibold)).foregroundColor(.white.opacity(0.6))
-                }
-                Spacer(minLength: 0)
-                if let b = badge {
-                    Text("LATEST BADGE").font(.system(size: 9, weight: .bold)).foregroundColor(.white.opacity(0.5))
-                    Text(b.name).font(.system(size: 15, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+            HStack(spacing: 14) {
+                NightFigure(figure: "\(streak)", word: "week streak")
+                if family != .systemSmall, let b = badge {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Latest badge").font(.system(size: 13, weight: .bold)).foregroundColor(Night.label)
+                        Text(b.name).font(.system(size: 20, weight: .heavy)).foregroundColor(.white).lineLimit(3).minimumScaleFactor(0.7)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .foregroundColor(.white)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .liftBackground()
         }
     }
@@ -179,7 +184,6 @@ struct RestView: View {
 
     var body: some View {
         let r = entry.rest
-        let accent = Color(hex: r?.accent)
         let live = r != nil && r!.endDate > entry.date
         let over = r != nil && !live
         let label = live ? "REST" : (over ? "READY" : "REST")
@@ -199,19 +203,18 @@ struct RestView: View {
             }.frame(maxWidth: .infinity, alignment: .leading)
         default:
             VStack(alignment: .leading, spacing: 4) {
-                Text(label).font(.system(size: 11, weight: .bold)).foregroundColor(accent)
+                Text(over ? "Ready" : "Rest").font(.system(size: 13, weight: .bold)).foregroundColor(Night.label)
                 Spacer(minLength: 0)
                 if live, let r = r {
                     Text(timerInterval: entry.date...r.endDate, countsDown: true)
-                        .font(.system(size: family == .systemSmall ? 44 : 56, weight: .heavy, design: .rounded)).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
+                        .font(.system(size: family == .systemSmall ? 48 : 60, weight: .heavy)).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
                 } else if over {
-                    Text("Go").font(.system(size: family == .systemSmall ? 44 : 56, weight: .heavy, design: .rounded)).foregroundColor(accent)
+                    Text("Go").font(.system(size: family == .systemSmall ? 48 : 60, weight: .heavy))
                 } else {
-                    Text("Rest timer").font(.system(size: family == .systemSmall ? 20 : 26, weight: .heavy))
-                    Text("Counts down here between sets").font(.system(size: 12)).foregroundColor(.white.opacity(0.6)).lineLimit(2)
+                    Text("Rest timer").font(.system(size: family == .systemSmall ? 22 : 28, weight: .heavy)).lineLimit(2).minimumScaleFactor(0.7)
+                    Text("Counts down here between sets").font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.9)).lineLimit(2)
                 }
-                Spacer(minLength: 0)
-                if let n = r?.next, !n.isEmpty { Text(n).font(.system(size: 12)).foregroundColor(.white.opacity(0.65)).lineLimit(2) }
+                if let n = r?.next, !n.isEmpty { Text(n).font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.9)).lineLimit(2) }
             }
             .foregroundColor(.white)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -236,13 +239,13 @@ struct RestWidget: Widget {
 struct RestLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: LiftRestAttributes.self) { context in
-            let accent = Color(hex: context.attributes.accent)
+            let accent = Night.label
             let st = context.state
             let span = st.start...max(st.start.addingTimeInterval(1), st.end)
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(context.isStale ? "READY" : "REST TIMER").font(.system(size: 11, weight: .bold)).foregroundColor(accent)
+                        Text(context.isStale ? "Ready" : "Rest timer").font(.system(size: 13, weight: .bold)).foregroundColor(accent)
                     }
                     Spacer()
                     if context.isStale {
@@ -260,9 +263,10 @@ struct RestLiveActivity: Widget {
                 }
             }
             .padding(16)
-            .activityBackgroundTint(Color(red: 0.05, green: 0.05, blue: 0.06))
+            .background(NightGlow())
+            .activityBackgroundTint(Night.base)
         } dynamicIsland: { context in
-            let accent = Color(hex: context.attributes.accent)
+            let accent = Night.label
             let st = context.state
             let span = st.start...max(st.start.addingTimeInterval(1), st.end)
             return DynamicIsland {

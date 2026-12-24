@@ -105,7 +105,7 @@ watch.build_configurations.each do |c|
   s['MARKETING_VERSION'] = version
   s['CURRENT_PROJECT_VERSION'] = build
   s['GENERATE_INFOPLIST_FILE'] = 'YES'
-  s['INFOPLIST_KEY_CFBundleDisplayName'] = 'Lift'
+  s['INFOPLIST_KEY_CFBundleDisplayName'] = 'Solva'
   s['INFOPLIST_KEY_WKApplication'] = 'YES'
   s['INFOPLIST_KEY_WKCompanionAppBundleIdentifier'] = bundle
   s['ASSETCATALOG_COMPILER_APPICON_NAME'] = 'AppIcon'

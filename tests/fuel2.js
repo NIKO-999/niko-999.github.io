@@ -1,13 +1,13 @@
 /* ════════════════════════════════════════════════════════════════
-   FUEL2 (fuel2/) — Lift's twin for food. Every check drives the real
+   FUEL2 (fuel2/) — Solva's twin for food. Every check drives the real
    app: types macros and reads the calories back, switches a unit and
    reads the record unchanged, searches and scans against a stand-in
    Open Food Facts, decodes barcodes drawn in the page, and pairs with
-   the real Lift through the real worker run in this process.
+   the real Solva through the real worker run in this process.
 
    The things that fail SILENTLY are the point: a search that leaves the
    phone on a keystroke, a product from another country let in, a
-   calorie figure that disagrees with its own macros, a Lift summary
+   calorie figure that disagrees with its own macros, a Solva summary
    carrying an exercise name.
    ════════════════════════════════════════════════════════════════ */
 const path = require('path');
@@ -971,7 +971,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await kc.close();
   }
 
-  /* ── Lift, through the worker ── */
+  /* ── Solva, through the worker ── */
   {
     workerReq.length = 0;
     const lc = await browser.newContext(PHONE);
@@ -984,14 +984,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const lp = await lc.newPage();
     lp.on('pageerror', (e) => errors.push('lift: ' + String(e)));
     await lp.goto(`${BASE}/lift/`); await lp.waitForTimeout(1200);
-    ok('Lift sends nothing to FUEL2 until you connect', workerReq.filter((u) => /\/v1\/fuel\//.test(u)).length === 0);
+    ok('Solva sends nothing to FUEL2 until you connect', workerReq.filter((u) => /\/v1\/fuel\//.test(u)).length === 0);
     await lp.click('.lf-bar button:nth-child(5)'); await lp.waitForTimeout(500);
     await lp.click('#lfFuelRow'); await lp.waitForTimeout(500);
-    ok('Lift asks first, and says exactly what goes', /how many workouts, how many minutes and how many sets/.test(await txt(lp, '.lf-sheet')) && /No exercise names, weights or notes/.test(await txt(lp, '.lf-sheet')));
+    ok('Solva asks first, and says exactly what goes', /how many workouts, how many minutes and how many sets/.test(await txt(lp, '.lf-sheet')) && /No exercise names, weights or notes/.test(await txt(lp, '.lf-sheet')));
     await lp.click('#lfFuelGo'); await lp.waitForTimeout(1200);
     const shown = await txt(lp, '#lfFuelCode');
-    ok('Lift shows the pairing code', /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(shown), shown);
-    ok('what Lift posts is counts and a bodyweight, never an exercise or a weight lifted', lputs.length >= 1 && !/bench|Barbell|Push|"w"/i.test(lputs.join('')) && /"m":60/.test(lputs[0]) && /"kg":80/.test(lputs[0]), lputs);
+    ok('Solva shows the pairing code', /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(shown), shown);
+    ok('what Solva posts is counts and a bodyweight, never an exercise or a weight lifted', lputs.length >= 1 && !/bench|Barbell|Push|"w"/i.test(lputs.join('')) && /"m":60/.test(lputs[0]) && /"kg":80/.test(lputs[0]), lputs);
     ok('the worker holds the summary under the code', kv.has('fuel:' + shown.replace('-', '')));
 
     workerReq.length = 0;
@@ -1012,14 +1012,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const m2 = { msg: await txt(page, '#fuLiftMsg'), dis: await page.$eval('#fuLiftLink', (b) => b.disabled) };
       for (const r of stuck) await r.abort().catch(() => {});
       await page.unroute(WORKER + '/v1/fuel/**');
-      ok('a Lift code the worker never answers stops Checking after ten seconds and says why, with Connect back', m1.msg === 'Checking…' && m1.dis && /^Could not reach the server/.test(m2.msg) && !m2.dis, { m1, m2 });
+      ok('a Solva code the worker never answers stops Checking after ten seconds and says why, with Connect back', m1.msg === 'Checking…' && m1.dis && /^Could not reach the server/.test(m2.msg) && !m2.dis, { m1, m2 });
     }
     await page.fill('#fuLiftIn', shown.toLowerCase()); await page.click('#fuLiftLink'); await page.waitForTimeout(700);
-    ok('the code from Lift connects, typed in any case', await txt(page, '#fuLiftT') === 'Connected to Lift');
+    ok('the code from Solva connects, typed in any case', await txt(page, '#fuLiftT') === 'Connected to Solva');
     while (await page.locator('.fu-sheet').count()) { await page.keyboard.press('Escape'); await settle(page); }
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
-    /* THE LOW END: light lifting less what you would burn anyway, 2.5 MET × 80 kg × 1 h = 200, and 80 kg is Lift's bodyweight */
-    ok('today\'s target carries the hour Lift trained at the low end: 2.5 × 80 kg × 1 h = 200', await txt(page, '#fuLiftLine b') === '+200', await page.locator('#fuLiftLine').count() ? await txt(page, '#fuLiftLine b') : 'no line');
+    /* THE LOW END: light lifting less what you would burn anyway, 2.5 MET × 80 kg × 1 h = 200, and 80 kg is Solva's bodyweight */
+    ok('today\'s target carries the hour Solva trained at the low end: 2.5 × 80 kg × 1 h = 200', await txt(page, '#fuLiftLine b') === '+200', await page.locator('#fuLiftLine').count() ? await txt(page, '#fuLiftLine b') : 'no line');
     const ring = await page.evaluate(() => { const r = document.querySelector('#fuSum .fu-trs'), l = document.querySelector('#fuLiftLine'); return { op: r && r.getAttribute('opacity'), da: r && r.getAttribute('stroke-dasharray'), col: l && getComputedStyle(l).color, lift: getComputedStyle(document.documentElement).getPropertyValue('--lift-ink').trim() }; });
     ok('the session is its own purple stretch of the ring, and its line is purple', ring.op === '.55' && parseFloat(ring.da) > 5 && ring.col === 'rgb(' + [1, 3, 5].map((i) => parseInt(ring.lift.slice(i, i + 2), 16)).join(', ') + ')', ring);
     /* and it is on the calendar and on Progress */
@@ -1032,12 +1032,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const miss = await page.evaluate(() => ['#fuPE .fu-cols > i.is-none', '#fuPM .fu-stk > i.is-none'].map((q) => { const x = document.querySelector(q); if (!x) return null; const r = x.getBoundingClientRect(), bg = getComputedStyle(x).backgroundColor; return { h: Math.round(r.height), w: Math.round(r.width), bg }; }));
     ok('a missed day is the same bar, thin and grey, on Energy and on Macros', miss.every((m) => m && m.h === 4 && m.w > 6 && m.bg !== 'rgba(0, 0, 0, 0)'), miss);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
-    ok('the base is worked out from Lift\'s bodyweight: 10 × 80 + 6.25 × 180 − 150 + 5 = 1,780 × 1.375', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,448');
+    ok('the base is worked out from Solva\'s bodyweight: 10 × 80 + 6.25 × 180 − 150 + 5 = 1,780 × 1.375', await txt(page, '#fuSum .fu-eq div:first-child b') === '2,448');
     ok('the extra goes to carbs: 200 kcal is 50 g on top of 299', /\/ 349 g/.test(await txt(page, '#fuMac [data-m="c"] .fu-mv')), await txt(page, '#fuMac [data-m="c"] .fu-mv'));
     {
       /* A STALE RECORD IS CHECKED OUT LOUD, AND WHAT COMES BACK MOVES. On
          every return to the app the record could be hours old, and for the
-         second the pull took Today said "Nothing from Lift today" as if it
+         second the pull took Today said "Nothing from Solva today" as if it
          were final, then the ring, the training line and the carbs changed
          in one frame. Every frame is read across a slow answer */
       const slow = async (r) => { await new Promise((z) => setTimeout(z, 1200)); return viaWorker(r); };
@@ -1051,7 +1051,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.waitForFunction(() => !fuLiftBusy, null, { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(100); await ringRest(page); await page.waitForTimeout(60);
       const lf = await page.evaluate(() => { const r = window.__lf; window.__lf = null; return r; });
       const wait = lf.filter((x) => x.busy), after = lf.slice(lf.findIndex((x) => !x.busy && x.ex && /workout/.test(x.ex)));
-      ok('while a stale Lift record is checked, Exercise says Checking with a spinner, never "Nothing from Lift"', wait.length > 20 && wait.every((x) => /^Checking Lift/.test(x.ex) && x.spin && x.ab) && !lf.some((x) => /Nothing from Lift/.test(x.ex)), { wait: wait.length, first: wait[0], bad: lf.filter((x) => /Nothing/.test(x.ex) || (x.busy && !x.spin)).slice(0, 2) });
+      ok('while a stale Solva record is checked, Exercise says Checking with a spinner, never "Nothing from Solva"', wait.length > 20 && wait.every((x) => /^Checking Solva/.test(x.ex) && x.spin && x.ab) && !lf.some((x) => /Nothing from Solva/.test(x.ex)), { wait: wait.length, first: wait[0], bad: lf.filter((x) => /Nothing/.test(x.ex) || (x.busy && !x.spin)).slice(0, 2) });
       const end = after[after.length - 1] || {};
       ok('when the answer lands the checking goes, and the ring\'s figure, its arc and the macro bars move to the new day one way through many values', after.length > 10 && /1 workout · 60 min/.test(end.ex) && !end.spin && !end.ab && between(after, 'n') >= 5 && oneWay(after, 'n') && between(after, 'off') >= 5 && oneWay(after, 'off') && barsMove(after), { len: after.length, first: after[0], end, mid: [between(after, 'n'), between(after, 'off')] });
       /* a record just pulled is not checked again out loud, and Today is drawn once for an answer that changed nothing */
@@ -1066,7 +1066,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await p2.addInitScript(() => { window.__bf = []; (function f() { const s = document.querySelector('#fuExercise small'); if (s) window.__bf.push(s.textContent); if (window.__bf.length < 200) requestAnimationFrame(f); })(); });
       await p2.goto(URL); await p2.waitForTimeout(2200);
       const bf = await p2.evaluate(() => window.__bf);
-      ok('on a cold open with a stale record the first frame of Today says Checking Lift, then the session, and never Nothing', bf.length > 5 && /^Checking Lift/.test(bf[0]) && /workout/.test(bf[bf.length - 1]) && !bf.some((x) => /Nothing/.test(x)), { first: bf[0], last: bf[bf.length - 1], nothing: bf.filter((x) => /Nothing/.test(x)).length });
+      ok('on a cold open with a stale record the first frame of Today says Checking Solva, then the session, and never Nothing', bf.length > 5 && /^Checking Solva/.test(bf[0]) && /workout/.test(bf[bf.length - 1]) && !bf.some((x) => /Nothing/.test(x)), { first: bf[0], last: bf[bf.length - 1], nothing: bf.filter((x) => /Nothing/.test(x)).length });
       await p2.close();
       await page.unroute(WORKER + '/v1/fuel/**', slow);
     }
@@ -1804,12 +1804,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const L3 = frLog(D.page, 1500, () => () => { const b = document.getElementById('frBoard'), l = document.getElementById('frLift'), pt = document.getElementById('fuFr').getBoundingClientRect().top; return { b: b ? Math.round(b.getBoundingClientRect().top - pt) : null, bb: b ? Math.round(b.getBoundingClientRect().bottom - pt) : null, l: l ? Math.round(l.getBoundingClientRect().top - pt) : null }; });
       await D.page.click('.fu-bar [data-v="fr"]'); const lf = (await L3).filter((x) => x.b !== null);
       const came = lf.filter((x) => x.l !== null);
-      ok('the Lift friends card arrives below the board and the board never moves for it', came.length > 5 && lf.some((x) => x.l === null) && new Set(lf.map((x) => x.b)).size === 1 && came.every((x) => x.l >= x.bb), { board: [...new Set(lf.map((x) => x.b))], first: came[0] });
+      ok('the Solva friends card arrives below the board and the board never moves for it', came.length > 5 && lf.some((x) => x.l === null) && new Set(lf.map((x) => x.b)).size === 1 && came.every((x) => x.l >= x.bb), { board: [...new Set(lf.map((x) => x.b))], first: came[0] });
       /* past ten minutes it asks again and goes on drawing the card meanwhile */
       const L4 = frLog(D.page, 1300, () => () => ({ l: !!document.getElementById('frLift') }));
       await D.page.evaluate(() => { frLiftAt = 0; fuRender(); });
       const gone = (await L4).filter((x) => !x.l).length;
-      ok('checking the Lift friends again keeps the card up the whole time', gone === 0, gone);
+      ok('checking the Solva friends again keeps the card up the whole time', gone === 0, gone);
       workerReq.length = 0; await pressMark(D.page, '#frLift');
       const rest = await D.page.evaluate(() => { const l = document.getElementById('frLift'), r = (e) => Math.round(e.getBoundingClientRect().height) + 'x' + Math.round(e.getBoundingClientRect().width); return r(l) + '|' + r(l.querySelector('small')) + '|' + r(l.querySelector('.fr-lift-n')); });
       const L5 = frLog(D.page, 2600, () => () => { const l = document.getElementById('frLift'), bd = document.getElementById('frBoard'), r = (e) => Math.round(e.getBoundingClientRect().height) + 'x' + Math.round(e.getBoundingClientRect().width), w = l && l.querySelector('.fr-lift-w');
@@ -1819,7 +1819,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const run = (await L5).filter((x) => x.pr), during = run.filter((x) => x.l !== '-');
       await D.page.waitForTimeout(600); await D.page.unroute(WORKER + '/**');
       const gets = workerReq.filter((u) => /fuelfr\/[BC]Q[BC]Q[BC]Q[BC]Q(\?|$)/.test(u)).length, toast = await txt(D.page, '#fuToast');
-      ok('Add your Lift friends is busy, a ring in the pill and named Adding, every frame of the run, even as each one lands', during.length > 30 && during.every((x) => x.l === 'dis+spin' && /^Adding/.test(x.name)) && run[run.length - 1].l === '-', { bad: during.filter((x) => !(x.l === 'dis+spin' && /^Adding/.test(x.name))).slice(0, 3), last: run[run.length - 1] });
+      ok('Add your Solva friends is busy, a ring in the pill and named Adding, every frame of the run, even as each one lands', during.length > 30 && during.every((x) => x.l === 'dis+spin' && /^Adding/.test(x.name)) && run[run.length - 1].l === '-', { bad: during.filter((x) => !(x.l === 'dis+spin' && /^Adding/.test(x.name))).slice(0, 3), last: run[run.length - 1] });
       /* the busy pill is the word's box: 'Adding…' in it wrapped the caption
          and the card under the finger grew 17 px on the press */
       ok('and busy, the card, its caption and the pill are the size they were before the press, every frame', during.length > 30 && during.every((x) => x.box === rest), { rest, bad: [...new Set(during.map((x) => x.box))] });
@@ -1828,10 +1828,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
            friend who lands fades up rather than drawing over the row sliding off */
         const bs = run.slice(1).map((x, i) => Math.abs(x.bh - run[i].bh)), ls = run.filter((x) => x.lt !== null), lstep = ls.slice(1).map((x, i) => Math.abs(x.lt - ls[i].lt));
         const first = {}; run.forEach((x) => x.nw.split(',').filter(Boolean).forEach((q) => { const [k, o] = q.split(':'); if (!(k in first)) first[k] = +o; }));
-        ok('a friend added from Lift grows the board over several frames and the Lift card under it goes with it, never a row in one frame', run[run.length - 1].bh - run[0].bh > 120 && Math.max(...bs) < 45 && bs.filter((d) => d > 0.5).length >= 6 && Math.max(0, ...lstep) < 45, { grew: run[run.length - 1].bh - run[0].bh, step: Math.max(...bs), lstep: Math.max(0, ...lstep) });
+        ok('a friend added from Solva grows the board over several frames and the Solva card under it goes with it, never a row in one frame', run[run.length - 1].bh - run[0].bh > 120 && Math.max(...bs) < 45 && bs.filter((d) => d > 0.5).length >= 6 && Math.max(0, ...lstep) < 45, { grew: run[run.length - 1].bh - run[0].bh, step: Math.max(...bs), lstep: Math.max(0, ...lstep) });
         ok('and each friend\'s row arrives faded out, not at full strength over the row sliding away', Object.keys(first).length === 2 && Object.values(first).every((o) => o < 20), first);
       }
-      ok('a second press mid-run adds nobody twice, and the toast counts the whole run', gets === 2 && /Added 2 friends from Lift/.test(toast) && (await D.page.evaluate(() => FRS.list.length)) === 2, { gets, toast });
+      ok('a second press mid-run adds nobody twice, and the toast counts the whole run', gets === 2 && /Added 2 friends from Solva/.test(toast) && (await D.page.evaluate(() => FRS.list.length)) === 2, { gets, toast });
       await D.c.close();
     }
   }
@@ -2243,7 +2243,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
-  /* ── THE ACCENT, as Lift has it: a hue, kept across a reload, the cream to
+  /* ── THE ACCENT, as Solva has it: a hue, kept across a reload, the cream to
      go back to, and near-black type readable on it at every hue in both faces. */
   {
     console.log('\n  accent');
@@ -3194,7 +3194,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('on History typing searches everything as before, with the button that asks the food database', fh.go && fh.local && fh.on === 0, fh);
     await page.fill('#fuQ', ''); await page.waitForTimeout(250);
     /* NO BAR AT THE FOOT: the page is the search, its tabs and its list. Water is
-       a tile on History, weight is on You, and Lift's exercise is on Today */
+       a tile on History, weight is on You, and Solva's exercise is on Today */
     ok('the add page has no Water / Weight / Exercise bar at its foot', await page.evaluate(() => !document.querySelector('#fuAdd .fu-abar') && !document.getElementById('fuAbWater')));
     /* NO MY FOODS, AND NO CREATE A FOOD: a food you type in is kept from Enter macros,
        and found again by searching on History */

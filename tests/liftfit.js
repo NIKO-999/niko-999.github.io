@@ -205,7 +205,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     for (const vp of [null, { width: 320, height: 568 }]) {
       const f = await first(vp ? { viewport: vp } : null), p = f.p, q = await walk(p);
       await p.click('[data-h="paste"]'); await p.waitForTimeout(2300); q.push(await at(p));
-      ok('a first open is met by one card in the middle, not a sheet: welcome, about you, your split, tick your sets' + (vp ? ', at 320 too' : ''), q.every((x) => x && x.n === 1 && x.mid && !x.sheet) && q.map((x) => x.t).join() === 'Welcome to Lift,About you,Your split,Tick your sets', q.map((x) => x && x.t));
+      ok('a first open is met by one card in the middle, not a sheet: welcome, about you, your split, tick your sets' + (vp ? ', at 320 too' : ''), q.every((x) => x && x.n === 1 && x.mid && !x.sheet) && q.map((x) => x.t).join() === 'Welcome to Solva,About you,Your split,Tick your sets', q.map((x) => x && x.t));
       ok('every page is the same card in the same place, everything stays inside it and is at least 44 to press' + (vp ? ', at 320 too' : ''), new Set(q.map((x) => x.box)).size === 1 && q.every((x) => x.inside && x.tap && x.sw <= (vp ? 320 : 390)), q.map((x) => [x.box, x.inside, x.tap, x.sw].join('|')));
       if (!vp) {
         const s1 = await st(p);
@@ -307,10 +307,17 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const xs = async (seed, ids) => { const q = await openEz(seed), look = () => q.pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return [['lfCySet', 'lfEzCard', 'lfEzHome'].filter((i) => document.getElementById(i)).join('+'), (s.ez || []).join(), s.ezn || ''].join('|'); }), out = [await look()]; for (const x of ids) { const h = await q.pg.evaluate((i) => { const e = document.querySelector(i), r = e && e.getBoundingClientRect(); if (e) e.click(); return r ? Math.min(r.width, r.height) : 0; }, x); await q.pg.waitForTimeout(400); out.push((h >= 43.9 || x === '.lf-toast button' ? '' : 'small ') + await look()); } await q.c.close(); return out; };
     const [x1, x2, x3] = await Promise.all([xs({ sex: 'f' }, ['#lfCySetX', '#lfEzCardX']), xs({ sex: 'f', ez: ['2026-12-20'], ft: {} }, ['#lfCySetX', '#lfEzX', '.lf-toast button']), xs({ sex: 'f', cy: { on: 1, pl: 5, cl: 28, d: { '2026-12-01': 2 }, sx: {} } }, [])]);
     ok('one at a time and the cycle first: its set-up card is there alone, closed it gives way to the offer, and the X on that turns it down', x1.join(' > ') === 'lfCySet|| > lfEzCard|| > ||w3', x1);
-    ok('with a week on it is the same, and the X on the line ends it, with an Undo that puts it back', x2.join(' > ') === 'lfCySet|2026-12-20| > lfEzHome|2026-12-20| > |2026-12-20:2| > lfEzHome|2026-12-20|', x2);
+    ok('with a week on it is the same, and the X on the line ends it, with an Undo that puts it back', x2.join(' > ') === 'lfCySet|2026-12-20| > lfEzHome|2026-12-20| > |2026-12-20:2|w3 > lfEzHome|2026-12-20|', x2);
     ok('with cycle tracking already on, the offer is there', x3.join() === 'lfEzCard||', x3);
-    const du = await openEz({ sex: 'f', cy: { on: 1, pl: 5, cl: 28, d: { '2026-12-01': 2 }, sx: {} } }), d1 = await du.pg.evaluate(() => { const d = document.querySelector('#lfDuo'), r = (q) => { const e = document.querySelector(q); return e && e.getBoundingClientRect(); }, n = r('#lfCyNote'), e = r('#lfEzCard'), x = r('#lfEzCardX'); return { tall: d ? Math.round(d.getBoundingClientRect().height) : 0, one: !!d && d.contains(document.querySelector('#lfCyNote')) && d.contains(document.querySelector('#lfEzCard')), first: !!n && !!e && n.bottom <= e.top + 1, kids: document.querySelectorAll('#lfHome > .lf-cy-note, #lfHome > .lf-ezlw').length, apart: !!x && !!e && x.left >= e.right - 1 }; }); await du.c.close();
-    ok('and it shares one small card with the cycle, a line each and the cycle on top', d1.tall > 80 && d1.tall <= 104 && d1.one && d1.first && d1.kids === 0 && d1.apart, d1);
+    const duo = async (seed) => { const du = await openEz(Object.assign({ sex: 'f', cy: { on: 1, pl: 5, cl: 28, d: { '2026-12-01': 2 }, sx: {} } }, seed)), o = await du.pg.evaluate(() => { const d = document.querySelector('#lfDuo'), r = (e) => e && e.getBoundingClientRect(), n = r(document.querySelector('#lfCyNote')), b = document.querySelector('#lfEzCard, #lfEzHome'), e = r(b), x = r(document.querySelector('#lfEzCardX, #lfEzX')), pills = [...b.querySelectorAll('em, small')].filter((q) => q.getBoundingClientRect().width > 0); return { tall: d ? Math.round(r(d).height) : 0, line: !!n && !!e && !!x && Math.abs((n.top + n.bottom) / 2 - (e.top + e.bottom) / 2) < 2 && n.right <= e.left + 1 && e.right <= x.left + 1, press: Math.min(n.height, e.height, x.height, x.width), kids: document.querySelectorAll('#lfHome > .lf-cy-note, #lfHome > .lf-ezlw').length, say: document.querySelector('#lfCyNote p').textContent, pill: pills.map((q) => q.textContent).join('|') }; }); await du.c.close(); return o; };
+    const d1 = await duo({}), d2 = await duo({ ez: ['2026-12-20'] });
+    ok('with the cycle on Home the easier week is part of its line, not a second row: one short card that recommends it, with one press for it and one to put it away', d1.tall > 0 && d1.tall <= 66 && d1.line && d1.press >= 44 && d1.kids === 0 && d1.say === 'Try an easier week' && d1.pill === 'See it', d1);
+    ok('and once it is on the same line says how long is left', d2.tall <= 66 && d2.line && d2.press >= 44 && d2.say === 'Easier week' && /^(Last day|\d days left)$/.test(d2.pill), d2);
+    /* added weight is a weight: it drops by the same tenth, and the coach says it rather than BW */
+    const pu = async (w, ez) => { const q = await openEz(Object.assign({ rt: [{ id: 'rp', n: 'Pull', ex: ['pullup'], tg: { pullup: [3, 6, 10] } }], wo: ['2026-12-10', '2026-12-17'].map((d, i) => ({ id: 'u' + i, d, n: 'Pull', rt: 'rp', s: Date.parse(d + 'T07:00:00'), e: Date.parse(d + 'T08:00:00'), x: [{ id: 'pullup', n: 'Pull-ups', sets: [0, 1, 2].map(() => ({ w, r: 8 })) }] })), ft: {} }, ez ? { ez: ['2026-12-20'] } : {})), o = await q.pg.evaluate(() => { const T = window.__ez, a = T.lfAim({ id: 'pullup', tg: [3, 6, 10], sets: [] }); return a.note + '|' + (a.fill || []).map((x) => x && x.w).join('/'); }); await q.c.close(); return o; };
+    const [p1, p2, p3, p4] = await Promise.all([pu(50, 1), pu(0, 1), pu(50, 0), pu(1.25, 1)]);
+    ok('a weighted pull-up drops its added weight by a tenth in an easier week and the coach says the figure; with nothing added it stays body weight', /^Easy 45 × 8\|45\/45/.test(p1) && /^Easy BW × 8\|0\/0/.test(p2) && /^Easy BW × 8\|0\/0/.test(p4), { p1, p2, p4 });
+    ok('and on any other day the coach names the added weight too', /50|52\.5/.test(p3.split('|')[0]) && !/BW/.test(p3), p3);
     /* one off turned down is gone until three more */
     const no = await openEz(); await no.pg.click('#lfEzCard'); await no.pg.waitForTimeout(400); await no.pg.click('#lfEzAsk .lf-su-no'); await no.pg.waitForTimeout(400);
     const nn = await no.pg.evaluate(() => ({ c: !!document.querySelector('#lfEzCard'), s: JSON.parse(localStorage.getItem('lift.v1')) })); await no.c.close();
@@ -345,7 +352,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const r0 = await last(p), v0 = await p.evaluate(() => { const t = document.querySelector('#lfCyRm'); return [t.getAttribute('aria-checked'), !!document.querySelector('#lfCyRn'), Math.round(t.closest('.lf-cy-row').getBoundingClientRect().height)].join(); });
     ok('in the app it is off until turned on, and nothing is booked', v0 === 'false,false,44' && r0.items.length === 0, { v0, r0 });
     await tap(p, '#lfCyRm'); const r1 = await last(p), at = r1.items.map((q) => new Date(q.at)).map((q) => q.getFullYear() + '-' + (q.getMonth() + 1) + '-' + q.getDate() + ' ' + q.getHours());
-    ok('turned on, it books nine in the morning two days before the next two, asks the phone, and says nothing about a period', r1.ask === true && at.join() === '2026-12-26 9,2027-1-23 9' && r1.items.every((q) => q.title === 'Lift' && q.body === 'You have a reminder.'), { r1, at });
+    ok('turned on, it books nine in the morning two days before the next two, asks the phone, and says nothing about a period', r1.ask === true && at.join() === '2026-12-26 9,2027-1-23 9' && r1.items.every((q) => q.title === 'Solva' && q.body === 'You have a reminder.'), { r1, at });
     await tap(p, '#lfCyRn'); const r2 = await last(p); await tap(p, '#lfCyRm'); const r3 = await last(p); await a.c.close();
     ok('the open wording is a choice and names the day, and off takes them all back', r2.items[0].body === 'Your period may start on Monday.' && r2.ask === false && r3.items.length === 0, { r2, r3 });
     const ir = await openRm(Object.assign({}, CY, { ir: 1, rm: 1, rn: 1 }), plug('true'), '2026-12-12'), r4 = await last(ir.pg); await ir.c.close();
@@ -697,6 +704,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await page.evaluate(() => { document.querySelectorAll('.lf-cv, .lf-ul').forEach((x) => x.parentNode && x.parentNode.removeChild(x)); });
     await page.click('button[data-v="cal"]'); await page.waitForTimeout(600);
     await page.locator('button[aria-label*=" 17 Dec"]').first().click(); await page.waitForTimeout(800);
+    /* the week can be frozen here, so the day is a list and the workout is a press in it */
+    await page.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(), b = sh && [...sh.querySelectorAll('.lf-list button')].find((x) => /2 sets/.test(x.textContent)); if (b) b.click(); }); await page.waitForTimeout(800);
     const hist = await page.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(); return sh ? sh.textContent : ''; });
     ok('the day in history reads each side, 10 × 12/11', /10 × 12\/11/.test(hist) && /10 × 9\/9/.test(hist), hist.slice(0, 200));
     await c.close();
@@ -719,7 +728,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.click('#lfFood'); await p.waitForTimeout(250);
     const op = await p.evaluate(() => window.__opened);
     const after = await geo();
-    ok('the second press opens FUEL2 (its web app in a browser, where there is no other app to hand over to) and the flame folds back', op.length === 1 && /\/fuel2\/$/.test(op[0]) && after.fw <= 48, { op, after: after.fw });
+    ok('the second press opens FUEL2 (its page on the web in a browser, where there is no other app to hand over to) and the flame folds back', op.length === 1 && /\/fuel2\/about\/$/.test(op[0]) && after.fw <= 48, { op, after: after.fw });
     await p.click('#lfFood'); await p.waitForTimeout(3900);
     const back = await geo();
     ok('left alone the word folds back by itself', back.word === 0 && back.fw <= 48, back);
@@ -732,11 +741,11 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await n.page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
     await n.page.click('#lfFood'); await n.page.waitForTimeout(450); await n.page.click('#lfFood'); await n.page.waitForTimeout(300);
     const going = await n.page.evaluate(() => { const f = document.querySelector('#lfFood'); return { going: f.classList.contains('is-going'), txt: f.querySelector('span').textContent, anim: getComputedStyle(f.querySelector('svg')).animationName, opened: window.__opened.length }; });
-    await n.page.click('#lfFood'); await n.page.waitForTimeout(1400);
+    await n.page.click('#lfFood'); await n.page.waitForFunction(() => window.__opened.length > 0, null, { timeout: 5000 }).catch(() => {});
     const fell = await n.page.evaluate(() => window.__opened.slice());
     await n.page.waitForTimeout(800);
     const rest = await n.page.evaluate(() => { const f = document.querySelector('#lfFood'); return { going: f.classList.contains('is-going'), open: f.classList.contains('is-open'), txt: f.querySelector('span').textContent }; });
-    ok('in the app the second press says Opening with the flame breathing while it waits, a third press mid-wait does nothing more, no app found falls back once, and it folds back to the flame', going.going && going.txt === 'Opening\u2026' && going.anim === 'lfFoodPulse' && going.opened === 0 && fell.length === 1 && /\/fuel2\/$/.test(fell[0]) && !rest.going && !rest.open && rest.txt === 'Food', { going, fell, rest });
+    ok('in the app the second press says Opening with the flame breathing while it waits, a third press mid-wait does nothing more, no app found falls back once, and it folds back to the flame', going.going && going.txt === 'Opening\u2026' && going.anim === 'lfFoodPulse' && going.opened === 0 && fell.length === 1 && /\/fuel2\/about\/$/.test(fell[0]) && !rest.going && !rest.open && rest.txt === 'Food', { going, fell, rest });
     await n.c.close();
   }
 
@@ -838,7 +847,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const o = await open({});
       const p = o.page;
       await p.click('.lf-bar [data-v="lib"]'); await settle(p);
-      await p.click('#lfNewSplit'); await settle(p);
+      await p.click('#lfNewSplit'); await settle(p); await p.locator('.ai-seg [data-t="paste"]').last().click();
       await p.locator('.lf-sheet').last().locator('#lfSpPaste').fill(text); await p.waitForTimeout(800);
       return o;
     };
@@ -882,7 +891,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const o = await open({ goal: 4, hp: ['ul'] });
     const p = o.page;
     await p.click('.lf-bar [data-v="lib"]'); await settle(p);
-    await p.click('#lfNewSplit'); await settle(p);
+    await p.click('#lfNewSplit'); await settle(p); await p.locator('.ai-seg [data-t="paste"]').last().click();
     await p.locator('.lf-sheet').last().locator('#lfSpPaste').fill('Mon Push\nBench press 4x8\nTue Pull\nBarbell row 4x8\nWed Legs\nBack squat 4x6\nThu Upper\nOverhead press 3x8\nFri Lower\nLeg press 3x10'); await p.waitForTimeout(900);
     const days = await p.locator('.lf-sheet').last().locator('.lf-sp-day').count();
     await p.locator('.lf-sheet').last().locator('#lfSpN').fill('Five days'); await p.locator('.lf-sheet').last().locator('#lfSpSave').click(); await p.waitForTimeout(900);
@@ -1009,7 +1018,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.accent.v1', '210'); localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo }))}); } } catch (e) {} window.__lfNoIntro = 1;`);
       const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
       await p.goto(`${BASE}/lift/`); await p.waitForTimeout(700);
-      await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p);
+      await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p); await p.click('#lfShVid'); await settle(p);
       return { c, p };
     };
     const px = (p, x, y) => p.evaluate(([x, y]) => [...document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(x, y, 1, 1).data].slice(0, 3).join(), [x, y]);
@@ -1021,17 +1030,17 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const { c, p } = await big;
       const seg = () => p.evaluate(() => [...document.querySelectorAll('.lf-sh-md button')].map((q) => q.textContent + ':' + q.getAttribute('aria-pressed') + ':' + (q.offsetHeight >= 38)).join());
       ok('the story offers Light and Dark, and starts on the one the app is in', await seg() === 'Light:false:true,Dark:true:true' && await px(p, 20, 20) === '12,12,14', [await seg(), await px(p, 20, 20)]);
-      await p.waitForTimeout(1500); const mid = () => p.evaluate(() => window.__tx.some((q) => /moved/.test(q.t))), m0 = await mid(); await p.click('.lf-sh-md [data-m="light"]'); await p.waitForTimeout(150); const m1 = await mid();
+      const mid = () => p.evaluate(() => window.__tx.some((q) => /moved/.test(q.t))), m0 = await p.waitForFunction(() => window.__tx.some((q) => /moved/.test(q.t)), null, { timeout: 7000 }).then(() => true, () => false); await p.click('.lf-sh-md [data-m="light"]'); await p.waitForTimeout(150); const m1 = await mid();
       ok('pressing Light starts the story again on a light page, and nothing can be sent until it is made', await seg() === 'Light:true:true,Dark:false:true' && m0 && !m1 && await px(p, 20, 20) === '250,249,247' && await p.locator('#lfCardShare').isDisabled(), [m0, m1, await seg(), await px(p, 20, 20)]);
       ok('and the video is made on the new page', await made(p) && await p.evaluate(() => window.lfStoryBytes > 2000) && await px(p, 20, 20) === '250,249,247');
       const tx = await p.evaluate(() => window.__tx), all = tx.map((q) => q.t).join('|');
-      ok('twelve exercises are all there with every set, never "+ 1 more"', names.every((n, i) => all.includes(n) && all.includes((30 + i) + ' × 12') && all.includes((30.5 + i) + ' × 9')) && !/more/.test(all), all.slice(0, 400));
+      ok('twelve exercises are all there with every set, never "+ 1 more"', names.every((n, i) => all.includes(n) && all.includes((30 + i) + ' × 12') && all.includes((30.5 + i) + ' × 9')) && !/\+ ?\d+ more/.test(all), all.slice(0, 400));
       ok('nothing is cut off: every word is inside the part of a story that nothing covers', tx.length > 30 && tx.every((q) => q.l >= 60 && q.r <= 1020 && q.y >= 250 && q.y <= 1670), tx.filter((q) => q.l < 60 || q.r > 1020 || q.y < 250 || q.y > 1670));
       ok('and it can still be read', tx.every((q) => q.px >= 15), tx.filter((q) => q.px < 15));
-      ok('the rings read this time over last time', /\|9k\|6\.5k\|Weight\|24\|24\|Sets\|/.test(all) && /Rings show this time over last time/.test(all), all.slice(0, 300));
+      ok('the rings read this time over last time', /\|9k\|6\.5k\|Weight\|24\|24\|Sets\|/.test(all) && /\+39% on last time/.test(all), all.slice(0, 300));
       const l = await lit(p);
       ok('the rings are in your accent', l > 2000, l);
-      await p.reload(); await p.waitForTimeout(700); await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p);
+      await p.reload(); await p.waitForTimeout(700); await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p); await p.click('#lfShVid'); await settle(p);
       ok('the choice is remembered for the next one', await seg() === 'Light:true:true,Dark:false:true', await seg());
       await c.close();
     }
@@ -1040,9 +1049,27 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const tx = await p.evaluate(() => window.__tx.map((q) => q.t).join('|'));
       ok('the first time you do a workout the rings hold the figure alone, with nothing about last time', /\|6\|/.test(tx) && /Sets/.test(tx) && !/last time/.test(tx), tx.slice(0, 300));
       const l = await lit(p); ok('the accent is yours on the dark one too', l > 2000, l);
-      const sent = await p.evaluate(async () => { let f = null; navigator.canShare = () => true; navigator.share = (q) => { f = q.files[0]; return Promise.resolve(); }; document.querySelector('#lfCardShare').click(); await new Promise((r) => setTimeout(r, 200)); return f && [f.size > 2000, /^lift-2026-10-30\.(mp4|webm)$/.test(f.name)].join(); });
+      const sent = await p.evaluate(async () => { let f = null; navigator.canShare = () => true; navigator.share = (q) => { f = q.files[0]; return Promise.resolve(); }; document.querySelector('#lfCardShare').click(); await new Promise((r) => setTimeout(r, 200)); return f && [f.size > 2000, /^solva-2026-10-30\.(mp4|webm)$/.test(f.name)].join(); });
       ok('Share video hands over the video that was made', sent === 'true,true', sent);
       await c.close();
+    }
+    /* EVERYTHING THE APP KNOWS ABOUT THE WORKOUT IS ON THE VIDEO */
+    {
+      const E = (id, n, w, r, k) => ({ id, n, sets: Array.from({ length: k || 3 }, () => ({ w, r })) }), D = (id, d, h, n, x, o) => { const t = new Date(`${d}T${h}:00:00`).getTime(); return Object.assign({ id, d, s: t, e: t + 50 * 60000, n, x }, o || {}); };
+      const push = (b, inc) => [E('bench', 'Barbell bench press', b, 5, 4), E('inclbb', 'Incline barbell bench press', inc, 8), E('latraise', 'Lateral raises', 14, 14), E('tripush', 'Triceps pushdowns', 35, 12, 2)];
+      const past = ['2026-10-05', '2026-10-12', '2026-10-19'].map((d, i) => D('p' + i, d, '07', 'Push A', push(95, 60)));
+      const fill = ['2026-10-14', '2026-10-16', '2026-10-21', '2026-10-23', '2026-10-26', '2026-10-28'].map((d, i) => D('f' + i, d, '07', 'Legs', [E('legp', 'Leg press', 100, 10)]));
+      const words = async (last, extra) => { const q = await run([...past, ...fill, ...(extra || []), last]); const ok1 = await made(q.p), tx = await q.p.evaluate(() => window.__tx); await q.c.close(); return { ok1, tx, all: tx.map((z) => z.t).join('|') }; };
+      const inside = (tx) => tx.every((q) => q.l >= 60 && q.r <= 1020 && q.y >= 250 && q.y <= 1670);
+      const [one1, two2, run1, down] = await Promise.all([words(D('z', '2026-10-30', '07', 'Push A', push(97.5, 60))), words(D('z', '2026-10-30', '07', 'Push A', push(97.5, 65))), words(D('z', '2026-10-30', '07', 'Cardio', [], { cd: { k: 'row', m: 25 } })), words(D('z', '2026-10-30', '07', 'Push A', push(80, 50)))]);
+      ok('the video says when you trained, and how it compares with last time', one1.ok1 && /Fri 30 Oct, 7:00 am/.test(one1.all) && /\+\d+% on last time/.test(one1.all), one1.all.slice(0, 200));
+      ok('it names the record and by how much', /New record\|Barbell bench press  97\.5 kg × 5\|\+2\.5 kg/.test(one1.all) && !/RECORD/.test(one1.all), one1.all);
+      ok('and the muscles, most sets first', /Chest\|7 sets\|Shoulders\|3\|Triceps\|2\|/.test(one1.all), one1.all);
+      ok('and the week, the weeks in a row and the badges', /3 of 3\|workouts this week\|3 weeks\|in a row/.test(one1.all) && /Badges? earned/.test(one1.all), one1.all.slice(-300));
+      ok('two records are counted, and each is marked on its own line with what it gained', /2 new records\|Marked below/.test(two2.all) && /RECORD \+2\.5 kg/.test(two2.all) && /RECORD \+5 kg/.test(two2.all), two2.all);
+      ok('cardio on its own says what it was', /\|minutes\|Rower\|/.test(run1.all) && /workouts this week/.test(run1.all), run1.all);
+      ok('a lighter day says so plainly and claims no record', /-\d+% on last time/.test(down.all) && !/ecord/.test(down.all), down.all.slice(0, 200));
+      ok('none of it runs outside the part of a story you can see', [one1, two2, run1, down].every((q) => q.tx.length > 8 && inside(q.tx)), [one1, two2, run1, down].map((q) => q.tx.filter((z) => z.l < 60 || z.r > 1020 || z.y < 250 || z.y > 1670)));
     }
     {
       const days = [1, 5, 8, 12, 15, 19, 22, 26], wo = days.map((n, i) => { const s = new Date(2026, 9, n, 18).getTime(); return { id: 'w' + i, d: '2026-10-' + String(n).padStart(2, '0'), s, e: s + 36e5, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60 + i * 2, r: 8 }] }] }; });
@@ -1055,6 +1082,321 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       ok('and sharing it carries the choice over', await p.evaluate(() => { const c = document.querySelector('.lf-card-st canvas'); return c.getContext('2d').getImageData(20, 20, 1, 1).data[0] > 240 && document.querySelector('.lf-card-pv [data-m="light"]').getAttribute('aria-pressed') === 'true'; }));
       await o.c.close();
     }
+  }
+
+  /* ── STICKERS: a finished workout as a see-through picture for your own story ── */
+  {
+    const E = (id, n, w, k) => ({ id, n, sets: Array.from({ length: k }, () => ({ w, r: 5 })) }), D = (id, d, n, x, o) => { const t = new Date(`${d}T07:00:00`).getTime(); return Object.assign({ id, d, s: t, e: t + 58 * 60000, n, x }, o || {}); };
+    const push = (a, b, c) => [E('bench', 'Barbell bench press', a, 6), E('inclbb', 'Incline barbell bench press', b, 6), E('latraise', 'Lateral raises', c, 6)], past = ['2026-10-05', '2026-10-12', '2026-10-19'].map((d, i) => D('p' + i, d, 'Push A', push(95, 60, 14)));
+    /* what the big preview says: its letters in order, with the spaces out, because the tight type is drawn a letter at a time */
+    const spy = `(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText, cr = C.clearRect, di = C.drawImage; C.drawImage = function () { this.canvas.__m = (this.canvas.__m || 0) + 1; return di.apply(this, arguments); }; C.clearRect = function () { this.canvas.__t = ''; this.canvas.__m = 0; return cr.apply(this, arguments); }; C.fillText = function (t) { this.canvas.__t = (this.canvas.__t || '') + String(t).replace(/\\s/g, ''); return ft.apply(this, arguments); }; })();`;
+    const app = `window.__calls = []; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({}, { get: (t, k) => (a) => { window.__calls.push([k, a]); return Promise.resolve(k === 'shareSticker' ? { ok: true, via: a.kind } : {}); } }) } };`;
+    const go = async (last, o) => {
+      o = o || {}; const c = await browser.newContext(o.ctx ? Object.assign({}, PHONE, o.ctx) : PHONE); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.addInitScript(spy); if (o.app) await c.addInitScript(app);
+      await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [...past, last] }))}); } catch (e) {} window.__lfNoIntro = 1;`);
+      const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e))); await p.goto(`${BASE}/lift/`); await p.waitForTimeout(700);
+      await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p);
+      await p.waitForFunction(() => { const q = document.querySelector('#lfTkPv canvas'); return q && q.__t; }, null, { timeout: 8000 }).catch(() => {}); return { c, p };
+    };
+    const every = (p) => p.evaluate(() => [...document.querySelectorAll('.lf-tk-g button')].map((q) => { q.click(); const v = document.querySelector('#lfTkPv canvas'); return [q.dataset.n, v.__t.toLowerCase(), v.width, v.height, v.__m]; }));
+    const [A, B, C0, R1, M0, S3] = await Promise.all([go(D('z', '2026-10-30', 'Push A', push(100, 60, 14)), { app: 1 }), go(D('z', '2026-10-30', 'Push A', push(100, 65, 16))), go(D('z', '2026-10-30', 'Push A', push(95, 60, 14))), go(D('z', '2026-10-30', 'Cardio', [], { cd: { k: 'row', m: 25 } })), go(D('z', '2026-10-30', 'Push A', push(95, 60, 14), { s: 0, e: 0 })), go(D('z', '2026-10-30', 'Upper body strength and conditioning', push(100, 60, 14)), { ctx: { viewport: { width: 320, height: 568 } } })]);
+    {
+      const p = A.p, st = await p.evaluate(() => ({ tabs: ['#lfShStk', '#lfShVid'].map((q) => document.querySelector(q).getAttribute('aria-pressed')).join(), n: document.querySelectorAll('.lf-tk-g button').length, vid: document.querySelectorAll('#lfCardShare').length, foot: [...document.querySelectorAll('.lf-sheet:last-of-type .lf-sh-ft button')].map((q) => q.textContent).join('|') }));
+      ok('Share to story opens on the stickers, fifteen of them, and no video is being made', st.tabs === 'true,false' && st.n === 15 && st.vid === 0 && st.foot === 'Copy|Add to story', st);
+      const all = await every(p), bad = all.filter(([n, t]) => !(t.includes('pusha') && t.includes('58') && t.includes('18') && t.includes('fri') && t.includes('30') && t.includes('oct') && t.includes('barbellbenchpress') && t.includes('100kg')));
+      ok('every one has the name, the minutes, the sets, the day, and the record with its weight', all.length === 15 && !bad.length, bad);
+      ok('every one carries the app\'s icon, once', all.length === 15 && all.every((q) => q[4] === 1), all.filter((q) => q[4] !== 1).map((q) => [q[0], q[4]]));
+      ok('and nothing else: no reps, volume or streak', all.every(([, t]) => !/reps|moved|streak|badge|×/.test(t)), all.filter(([, t]) => /reps|moved|streak|badge|×/.test(t)));
+      await p.click('.lf-tk-g [data-n="Receipt"]'); await p.click('#lfTkCopy'); await p.waitForFunction(() => window.__calls.some((q) => q[0] === 'shareSticker')); await p.waitForTimeout(200);
+      const said = await p.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || ''); await p.click('#lfTkAdd'); await p.waitForFunction(() => window.__calls.filter((q) => q[0] === 'shareSticker').length === 2);
+      const sent = await p.evaluate(async () => { const q = window.__calls.filter((x) => x[0] === 'shareSticker').map((x) => x[1]), i = new Image(); i.src = 'data:image/png;base64,' + q[1].data; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const a = (x, y) => g.getImageData(x, y, 1, 1).data[3]; return { kinds: q.map((x) => x.kind).join(), w: i.width, clear: [a(2, 2), a(i.width - 3, i.height - 3)].join(), mid: a(i.width / 2 | 0, i.height / 2 | 0) }; });
+      ok('in the app Copy and Add to story hand over the sticker as a sharp picture with nothing behind it', /Copied/.test(said) && sent.kinds === 'copy,instagram' && sent.w > 900 && sent.clear === '0,0' && sent.mid === 255, [said, sent]);
+      await p.click('#lfShVid'); await p.waitForTimeout(600); const v = await p.evaluate(() => [document.querySelectorAll('#lfCardShare').length, document.querySelectorAll('.lf-tk-g').length].join());
+      await p.click('#lfShStk'); await p.waitForTimeout(11500); const w = await p.evaluate(() => [document.querySelectorAll('#lfCardShare').length, document.querySelectorAll('.lf-tk-g button').length, window.lfStoryBytes || 0, document.querySelector('.lf-tk-g [data-n="Receipt"]').getAttribute('aria-pressed')].join());
+      ok('Video is one tab away, and going back to the stickers stops it', v === '1,0' && w === '0,15,0,true', [v, w]);
+      await p.reload(); await p.waitForTimeout(700); await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p); await p.waitForTimeout(400);
+      ok('the one you picked is picked next time', await p.evaluate(() => document.querySelector('.lf-tk-g [aria-pressed="true"]').dataset.n) === 'Receipt');
+    }
+    {
+      const all = await every(B.p), bad = all.filter(([n, t]) => !(/prs/.test(t) && /3/.test(t)) || /barbell|100kg/.test(t)); ok('three records are counted, not listed', !bad.length, bad);
+      const no = (await every(C0.p)).filter(([, t]) => /pr[s:!]|newpr|pr$/.test(t.replace(/press/g, ''))); ok('with no record there is no line about one', !no.length, no);
+      const s = await B.p.evaluate(async () => { let f = null; navigator.share = (q) => { f = q.files[0]; return Promise.resolve(); }; document.querySelector('#lfTkAdd').click(); await new Promise((r) => setTimeout(r, 700)); return f && [f.name, f.type, f.size > 2000].join(); });
+      ok('in a browser Add to story shares the picture as a file', s === 'solva-2026-10-30.png,image/png,true', s);
+    }
+    {
+      const all = await every(R1.p); ok('cardio on its own says its minutes, never "0 sets", and is not offered the one that counts them', all.length === 14 && !all.some(([n]) => n === 'Combo') && all.every(([, t]) => t.includes('25') && !/set/.test(t)), all.filter(([, t]) => !t.includes('25') || /set/.test(t)));
+      const m = await every(M0.p); ok('a workout with no times on it has no clock stickers and claims no minutes', m.length === 13 && !m.some(([n, t]) => n === 'Alarm' || n === 'Lock screen' || /min|time/.test(t)), m.map((q) => q[0]));
+      const all3 = await every(S3.p), g = await S3.p.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(), pv = document.querySelector('#lfTkPv').getBoundingClientRect(), cv = document.querySelector('#lfTkPv canvas').getBoundingClientRect(); return { small: [...sh.querySelectorAll('button')].filter((q) => { const r = q.getBoundingClientRect(); return r.width < 44 || r.height < 38; }).length, side: sh.scrollWidth > sh.clientWidth || document.documentElement.scrollWidth > innerWidth, fits: cv.width <= pv.width + 1 && cv.height <= pv.height + 1 }; });
+      ok('a long name is whole on every one, never cut with dots', all3.every(([, t]) => !t.includes('\u2026') && t.includes('upperbodystrength') && t.includes('conditioning')), all3.filter(([, t]) => t.includes('\u2026') || !t.includes('conditioning')));
+      ok('on the smallest phone every button can be pressed and nothing runs off the side', g.small === 0 && !g.side && g.fits, g);
+    }
+    const sw = require('fs').readFileSync(require('path').join(__dirname, '..', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/LiftWidgetsPlugin.swift'), 'utf8');
+    ok('the iPhone side is registered, and what goes to Instagram can be pasted too', /CAPPluginMethod\(name: "shareSticker"/.test(sw) && /@objc func shareSticker/.test(sw) && /sharedSticker\.stickerImage/.test(sw) && /"public\.png": data/.test(sw));
+    ok('the loud two say your own workout: Fire is its name and Combo its number of sets, and K.O. has gone', await S3.p.evaluate(() => { const say = (n) => { document.querySelector(`.lf-tk-g [data-n="${n}"]`).click(); return document.querySelector('#lfTkPv canvas').__t; }; return /^UPPERBODY/.test(say('Fire')) && /^(18)+/.test(say('Combo')) && /SET/.test(say('Combo')) && !document.querySelector('.lf-tk-g [data-n="Knock-out"]'); }));
+    await Promise.all([A, B, C0, R1, M0, S3].map((q) => q.c.close()));
+  }
+
+  /* ── FOUND BY TESTING THE WHOLE APP: a day logged is the day it is, a week keeps the goal it had, and the figures say what happened ── */
+  {
+    const base = { unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' };
+    const go = async (seed, now, o) => { o = o || {}; const c = await browser.newContext(PHONE); await c.addInitScript(freeze(now || '2026-12-23T18:00:00')); if (o.init) await c.addInitScript(o.init);
+      await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({}, base, seed)))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoCyAsk = 1;`);
+      const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(String(e))); await p.goto(`${BASE}/lift/`); await p.waitForTimeout(700);
+      const hit = async (q) => { await p.waitForSelector(q, { state: 'attached', timeout: 6000 }).catch(() => {}); return p.evaluate((q) => { const l = [...document.querySelectorAll(q)], e = l.find((x) => x.offsetParent) || l[0]; if (e) e.click(); return !!e; }, q); };
+      const st = () => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1'))), later = (h, tell) => p.evaluate(([h, tell]) => { const N = window.Date, off = h * 36e5; window.Date = class extends N { constructor(...a) { a.length ? super(...a) : super(N.now() + off); } static now() { return N.now() + off; } }; if (tell) document.dispatchEvent(new Event('visibilitychange')); }, [h, tell]);
+      const cyc = async () => { await hit('.lf-bar [data-v="cal"]'); await p.waitForTimeout(250); await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && x.textContent.trim() === 'Cycle'); if (b) b.click(); }); await p.waitForTimeout(450); };
+      const ring = () => p.evaluate(() => { const r = document.querySelector('#lfCyCard'); return r ? [r.querySelector('small').textContent, r.querySelector('.lf-cy-h').textContent, r.querySelector('.lf-cy-s').textContent, r.querySelector('.lf-cy-act button').textContent].join('|') : 'none'; });
+      return { c, p, errs, hit, st, later, cyc, ring }; };
+    const D = (a, n, f) => { const o = {}, t = Date.parse(a + 'T00:00Z'); for (let i = 0; i < n; i++) o[new Date(t + i * 864e5).toISOString().slice(0, 10)] = f || 2; return o; }, F = (o) => ({ sex: 'f', cy: Object.assign({ on: 1, pl: 5, cl: 28, d: {}, sx: {} }, o) }), days = (s) => Object.keys(s.cy.d).sort().map((k) => k.slice(5)).join(' '), span = (a, n) => Object.keys(D(a, n)).map((k) => k.slice(5)).join(' ');
+    const W = (id, d, n, x, o) => { const s = new Date(d + 'T07:00:00').getTime(); return Object.assign({ id, d, s, e: s + 50 * 6e4, n, x }, o || {}); }, E = (id, n, w, r) => ({ id, n, sets: Array.from({ length: 3 }, () => ({ w, r })) });
+    const hist = (weeks) => { const o = []; for (let w = weeks; w >= 1; w--) for (let i = 0; i < 3; i++) o.push(W('h' + w + i, new Date(Date.UTC(2026, 11, 21) - w * 6048e5 + i * 1728e5).toISOString().slice(0, 10), 'Push', [E('bench', 'Bench press', 60, 8)])); return o; };
+    const two = { ...D('2026-10-28', 5), ...D('2026-11-25', 5) };
+    /* three at a time: more, and a check that waits is measuring the machine */
+    const run = async (fs) => { const out = []; for (let i = 0; i < fs.length; i += 3) out.push(...await Promise.all(fs.slice(i, i + 3).map(async (f) => { let x; try { x = await f(); return x.r; } catch (e) { return ['THREW', String(e).slice(0, 140)]; } finally { if (x && x.c) await x.c.close(); } }))); return out; };
+    const [night, press, west, westIr, kept, stale, list, late, off, own, gap] = await run([
+      async () => { const x = await go(F({ d: two }), '2026-12-23T22:30:00'); await x.cyc(); await x.later(9.5, 1); await x.p.waitForTimeout(250); const a = await x.ring(); await x.hit('.lf-cy-act button'); await x.p.waitForTimeout(250); const s = await x.st(); return { c: x.c, r: [a, s.cy.op, days(s)] }; },
+      async () => { const x = await go(F({ d: two }), '2026-12-23T22:30:00'); await x.cyc(); await x.later(9.5); await x.hit('.lf-cy-act button'); await x.p.waitForTimeout(250); const s = await x.st(); return { c: x.c, r: [s.cy.op, !!s.cy.d['2026-12-23']] }; },
+      async () => { const x = await go(F({ d: D('2026-12-24', 1), op: '2026-12-24' })); await x.cyc(); return { c: x.c, r: [await x.ring(), x.errs.length] }; },
+      async () => { const x = await go(F({ ir: 1, d: D('2026-12-24', 1) })); return { c: x.c, r: [await x.p.evaluate(() => document.body.innerText.length > 200), x.errs.length] }; },
+      async () => { const x = await go(F({ d: { ...D('2026-12-01', 10), ...D('2026-12-17', 5, 3) }, op: '2026-12-01' }), '2027-01-07T12:00:00'); await x.cyc(); return { c: x.c, r: days(await x.st()) }; },
+      async () => { const x = await go(F({ d: D('2026-11-26', 5), op: '2026-06-01' })); await x.cyc(); return { c: x.c, r: days(await x.st()) }; },
+      async () => { const x = await go(F({ d: D('2026-12-07', 1), op: '2026-12-07' })); await x.cyc(); await x.hit('.lf-cy-act button'); await x.p.waitForTimeout(400); return { c: x.c, r: await x.p.$$eval('.lf-cy-end .lf-li', (l) => l[l.length - 1].dataset.d) }; },
+      async () => { const x = await go(F({ d: D('2026-12-08', 1), op: '2026-12-08' })); await x.cyc(); await x.hit('.lf-cy-act button'); await x.p.waitForTimeout(400); await x.hit('.lf-cy-end [data-d="2026-12-22"]'); await x.p.waitForTimeout(350); return { c: x.c, r: [days(await x.st()), await x.ring()] }; },
+      async () => { const x = await go(F({ d: D('2026-12-03', 1), op: '2026-12-03' })); await x.cyc(); return { c: x.c, r: [days(await x.st()), await x.ring()] }; },
+      async () => { const x = await go(F({ d: { ...D('2026-08-20', 7), ...D('2026-09-17', 7), ...D('2026-10-15', 7), ...D('2026-11-12', 1) }, op: '2026-11-12' })); await x.cyc(); return { c: x.c, r: days(await x.st()) }; },
+      async () => { const x = await go(F({ d: { ...D('2026-02-01', 5), ...D('2026-09-01', 5), ...D('2026-09-29', 5), ...D('2026-10-27', 5), ...D('2026-11-24', 5) }, sx: { '2026-09-02': ['cramps'], '2026-09-30': ['cramps'], '2026-10-28': ['cramps'] } })); await x.cyc(); return { c: x.c, r: await x.p.evaluate(() => (document.querySelector('#lfCyPat em') || {}).textContent) }; },
+    ]);
+    ok('left open overnight, the cycle is redrawn for the new day and logs onto it', /Period late\|1 day/.test(night[0]) && night[1] === '2026-12-24' && !/12-23/.test(night[2]), night);
+    ok('and a press before it has redrawn still logs the day it is pressed on', press[0] === '2026-12-24' && press[1] === false, press);
+    ok('flying west on day one leaves the cycle standing: day one, not a blank page', /Day 1/.test(west[0]) && west[1] === 0, west);
+    ok('and Home too, with irregular cycles', westIr[0] === true && westIr[1] === 0, westIr);
+    ok('a forgotten period closes by taking back its guesses and never a day she logged', kept === span('2026-12-01', 5) + ' ' + span('2026-12-17', 5), kept);
+    ok('an old one left open cannot take the days of a later period', stale === span('2026-11-26', 5), stale);
+    ok('asked when it ended, the first day is still there to choose', list === '2026-12-07', list);
+    ok('a late end keeps every day up to it, and the cycle is not started again', late[0] === span('2026-12-08', 15) && /cycle day 16/i.test(late[1]), late);
+    ok('unanswered for a week it closes, so the next one can be logged', off[0] === span('2026-12-03', 5) && /Log period/.test(off[1]), off);
+    ok('and it closes at her own usual length', own.endsWith(span('2026-11-12', 7)), own);
+    ok('a gap with a period missing is not counted as a cycle in the patterns', gap === '3 of 3 cycles', gap);
+    const [goal, long, cardio, bw, untimed, quick, empty, rest, bad, none] = await run([
+      async () => { const x = await go({ wo: hist(10) }), tag = () => x.p.evaluate(() => (document.body.innerText.match(/\d+-week streak/) || ['none'])[0]); const a = await tag(); await x.p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((q) => /goal/i.test(q.getAttribute('aria-label') || '')); if (b) b.click(); }); await x.p.waitForTimeout(400); await x.hit('#lfGsDays [data-g="5"]'); await x.p.waitForTimeout(250); await x.p.reload(); await x.p.waitForTimeout(800); const s = await x.st(); return { c: x.c, r: [a, await tag(), s.goal, JSON.stringify(s.gh)] }; },
+      async () => { const x = await go({ wo: hist(130) }); return { c: x.c, r: await x.p.evaluate(() => (document.body.innerText.match(/\d+-week streak/) || ['none'])[0]) }; },
+      async () => { const x = await go({ wo: [W('a', '2026-12-16', 'Push A', [E('bench', 'Bench press', 60, 8)]), W('b', '2026-12-23', 'Push A', [], { cd: { k: 'run', m: 20 } })] }); await x.hit('#lfPick'); await x.p.waitForTimeout(400); return { c: x.c, r: await x.p.textContent('#lfFin .lf-fin-u') }; },
+      async () => { const q = (r) => [E('pullup', 'Pull-ups', 0, r)], x = await go({ wo: [W('a', '2026-12-09', 'Calis', q(5)), W('c', '2026-12-16', 'Calis', q(8)), W('b', '2026-12-23', 'Calis', q(10))] }); await x.hit('#lfPick'); await x.p.waitForTimeout(1500); return { c: x.c, r: [await x.p.textContent('#lfFin .lf-fin-vol'), await x.p.textContent('#lfFin .lf-fin-u')].join('|') }; },
+      async () => { const q = (w) => [E('bench', 'Bench press', w, 8)], x = await go({ wo: [W('a', '2026-12-04', 'Push A', q(70)), W('c', '2026-12-18', 'Push A', q(100), { s: 0, e: 0 }), W('b', '2026-12-23', 'Push A', q(95))] }); await x.hit('#lfPick'); await x.p.waitForTimeout(400); return { c: x.c, r: await x.p.textContent('#lfFin .lf-fin-u') }; },
+      async () => { const s = new Date('2026-12-23T07:00:00').getTime(), x = await go({ wo: [W('b', '2026-12-23', 'Push', [E('bench', 'Bench press', 60, 8)], { s, e: s + 24000 })] }); await x.hit('#lfPick'); await x.p.waitForTimeout(400); return { c: x.c, r: await x.p.$eval('#lfFin .lf-sum', (e) => e.innerText.replace(/\s+/g, ' ')) }; },
+      async () => { const x = await go({ wo: [W('a', '2026-12-14', 'Push', [E('bench', 'Bench press', 60, 5)]), W('b', '2026-12-21', 'Push', [E('bench', 'Bench press', 60, 14)])] }, '2026-12-28T09:00:00'); return { c: x.c, r: await x.p.$eval('#lfWeek .lf-hd', (e) => e.innerText.replace(/\s+/g, ' ').trim()) }; },
+      async () => { const x = await go({ prog: 'gf' }, '2026-12-26T09:00:00'); const a = [await x.p.textContent('#lfPick'), await x.p.textContent('#lfGo span:last-child'), await x.p.evaluate(() => /~0 min|0 exercises/.test(document.body.innerText))]; await x.hit('#lfGo'); await x.p.waitForTimeout(400); a.push(await x.p.locator('.lf-sheet').count()); return { c: x.c, r: a }; },
+      async () => { const x = await go({}, '', { init: `if (!localStorage.getItem('zz')) { localStorage.setItem('zz', 1); localStorage.setItem('lift.v1', '{"v":1,"wo":[{"id":"a","d":"2026-12-01"BROKEN'); }` }); return { c: x.c, r: await x.p.evaluate(() => /BROKEN/.test(localStorage.getItem('lift.v1.bad') || '')) }; },
+      async () => { const x = await go({ wo: [W('a', '2026-12-21', 'Push', []), W('b', '2026-12-22', 'Push', [E('bench', 'Bench press', 60, 8)])] }, '', { init: `localStorage.setItem('lift.active.v1', JSON.stringify({ id: 'q', n: 'Push', s: Date.now() - 6e5, x: [{ id: 'bench', n: 'Bench press', sets: [null, { w: '60', r: '8', ok: true }] }] }))` }); return { c: x.c, r: [x.errs.length, (await x.st()).wo.length] }; },
+    ]);
+    ok('a week keeps the goal it had: asking more of yourself does not take the streak', goal[0] === '10-week streak' && goal[1] === '10-week streak' && goal[2] === 5 && /"g":3/.test(goal[3] || ''), goal);
+    ok('a streak goes on counting past two years', long === '130-week streak', long);
+    ok('cardio on a lifting day is not 100% down on last time, nor the first of its name', cardio === '', cardio);
+    ok('a session with no weight in it is counted in reps, against the last one', bw === '30reps|+25% on last time', bw);
+    ok('last time is the last day, whether or not it had a clock on it', untimed === '-5% on last time', untimed);
+    ok('under a minute is a minute, as it is everywhere else', /^1 min time/.test(quick), quick);
+    ok('an empty week claims no change', empty === '0reps', empty);
+    ok('a day the split has off says rest day and offers a workout to choose', rest[0] === 'Rest day' && rest[1] === 'Train anyway' && !rest[2] && rest[3] === 1, rest);
+    ok('a record that cannot be read is put aside before a new one is written', bad === true, bad);
+    ok('an empty set in a workout does not stop the app, and a workout with nothing in it is not one', none[0] === 0 && none[1] === 1, none);
+    /* the same names on the stickers, and a video that was interrupted */
+    {
+      const x = await go({ wo: [W('b', '2026-12-23', 'Leg day \u{1F4AA}\u{1F3FD}\u{1F1E6}\u{1F1FA}', [E('bench', 'Bench press', 60, 8)])] }, '', { init: `(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText; window.__g = []; C.fillText = function (t) { window.__g.push(String(t)); return ft.apply(this, arguments); }; const ra = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => ra((n) => { if (window.__hold) { const w = () => window.__hold ? setTimeout(w, 50) : ra(f); w(); } else f(n); }); })();` });
+      await x.hit('#lfPick'); await x.p.waitForTimeout(400); await x.p.evaluate(() => document.querySelector('#lfFinShare').click()); await x.p.waitForTimeout(1200); await x.p.evaluate(() => { window.__g = []; document.querySelector('[data-n="Chrome"]').click(); });
+      const g = await x.p.evaluate(() => window.__g); ok('an emoji is one letter on a sticker, skin tone, flag and all', g.includes('\u{1F4AA}\u{1F3FD}') && g.includes('\u{1F1E6}\u{1F1FA}') && !g.includes('\u{1F3FD}'), g.slice(0, 20));
+      ok('a sticker says when you trained, beside how long it took', g.includes('Wed 23 Dec, 7:00 am') && g.includes('50 min'), g.slice(-12));
+      { const y = await go({ wo: [W('b', '2026-12-23', 'Push', [E('bench', 'Bench press', 60, 8)], { s: 0, e: 0 })] }, '', { init: `(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText; window.__g = []; C.fillText = function (t) { window.__g.push(String(t)); return ft.apply(this, arguments); }; })();` });
+        await y.hit('#lfPick'); await y.p.waitForTimeout(400); await y.p.evaluate(() => document.querySelector('#lfFinShare').click()); await y.p.waitForTimeout(1200); const q = await y.p.evaluate(() => window.__g);
+        ok('and one with no clock on it says the day alone', q.includes('Wed 23 Dec') && !q.some((t) => /undefined|, *$|\d:\d\d (am|pm)/.test(t)), [...new Set(q)].slice(0, 30)); await y.c.close(); }
+      await x.hit('#lfShVid'); await x.p.waitForTimeout(2500); await x.p.evaluate(() => { window.__hold = 1; Object.defineProperty(document, 'hidden', { get: () => !!window.__hold, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await x.p.waitForTimeout(13500);
+      const half = await x.p.evaluate(() => [window.lfStoryBytes || 0, document.querySelector('#lfCardShare').disabled].join()); await x.p.evaluate(() => { window.__hold = 0; document.dispatchEvent(new Event('visibilitychange')); });
+      const whole = await x.p.waitForFunction(() => !document.querySelector('#lfCardShare').disabled, null, { timeout: 25000 }).then(() => true, () => false);
+      ok('a video the phone was put away on is never offered half made: it is made again', half === '0,true' && whole, [half, whole]); errors.push(...x.errs); await x.c.close();
+    }
+  }
+
+  /* ── GARMIN: which watch, three steps, and the runs and rides it put into Health land on their days ── */
+  {
+    const T = (d, h) => new Date(`${d}T${h}:00`).getTime(), RUNS = [{ t: 'running', s: T('2026-12-22', '06:40'), e: T('2026-12-22', '07:12'), m: 32, km: 5.42 }, { t: 'cycling', s: T('2026-12-20', '09:00'), e: T('2026-12-20', '10:30'), m: 90, km: 38 },
+      { t: 'running', s: T('2026-12-19', '07:00'), e: T('2026-12-19', '07:31'), m: 31, km: 5 }, { t: 'strength', s: T('2026-12-18', '07:00'), e: T('2026-12-18', '08:00'), m: 60 }, { t: 'running', s: T('2026-12-17', '07:00'), e: T('2026-12-17', '07:03'), m: 3 }];
+    const lift1 = { id: 'l1', d: '2026-12-21', s: T('2026-12-21', '07:00'), e: T('2026-12-21', '08:00'), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }, hand = { id: 'h1', d: '2026-12-19', s: T('2026-12-19', '18:00'), e: T('2026-12-19', '18:30'), n: 'Run', rt: null, x: [], cd: { k: 'run', m: 30 } };
+    const go = async (seed, o) => { o = o || {}; const c = await browser.newContext(Object.assign({}, PHONE, o.vp ? { viewport: o.vp } : {})); await c.addInitScript(freeze('2026-12-23T18:00:00'));
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__runs = ${JSON.stringify(o.runs || RUNS)}; window.__calls = []; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: true, group: false, version: '9.9' }), setSnapshot: () => Promise.resolve({}), healthAuth: () => Promise.resolve({ ok: true }), healthReadAuth: (a) => { window.__calls.push(['auth', a]); return Promise.resolve({ ok: true }); }, healthDay: () => Promise.resolve({ ok: true, steps: 9240, stepsAvg: 7900, energy: 610, energyAvg: 520, exercise: 0, exerciseAvg: 0, distance: 6.8, distanceAvg: 5.6, sleep: { total: 441, deep: 78, rem: 96, awake: 18 }${o.nog ? '' : ', garmin: ' + T('2026-12-23', '16:52')} }), healthWorkouts: (a) => { window.__calls.push(['runs', a]); return Promise.resolve({ list: window.__runs }); } } } };
+        try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo: [hand, lift1] }, seed)))}); } catch (e) {}`);
+      const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e))); await p.goto(`${BASE}/lift/`); await p.waitForTimeout(700);
+      const hit = async (q) => { await p.waitForSelector(q, { state: 'attached', timeout: 5000 }).catch(() => {}); return p.evaluate((q) => { const l = [...document.querySelectorAll(q)], e = l.find((x) => x.offsetParent) || l[0]; if (e) e.click(); return !!e; }, q); };
+      return { c, p, hit, st: () => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1'))), top: () => p.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet')].pop(); return s ? s.getAttribute('aria-label') : ''; }), seen: () => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))) }; };
+    const x = await go({});
+    ok('nothing is read from a Garmin until it is set up', !(await x.p.evaluate(() => window.__calls.length)), await x.p.evaluate(() => window.__calls));
+    await x.hit('.lf-bar [data-v="lib"]'); await x.p.waitForTimeout(350); await x.hit('#lfHealthQa'); await x.p.waitForTimeout(500);
+    const pick = await x.p.$$eval('.lf-wcp .lf-wcb', (l) => l.map((e) => e.textContent + ':' + (e.getBoundingClientRect().height >= 44)));
+    ok('Apple Health asks which watch you wear', pick.join() === 'Apple Watch:true,Garmin:true,Just my phone:true', pick);
+    await x.hit('.lf-wcb[data-w="garmin"]'); await x.p.waitForTimeout(500);
+    const setu = await x.p.evaluate(() => ({ n: document.querySelectorAll('.lf-gs-r').length, on: document.querySelector('#lfGsRuns').getAttribute('aria-checked'), fr: !!document.querySelector('#lfGsFr') }));
+    ok('Garmin gets three steps and a switch for runs and rides, on; no word about friends while Friends is off', await x.top() === 'Set up Garmin' && setu.n === 3 && setu.on === 'true' && !setu.fr, setu);
+    await x.hit('#lfGsGo'); await x.p.waitForTimeout(1100);
+    const s1 = await x.st(), got = s1.wo.filter((w) => w.src === 'garmin').map((w) => [w.d, w.cd.k, w.cd.m, w.cd.km].join(' ')), src = await x.p.textContent('#lfHiSrc');
+    ok('Allow asks Health for workouts, and the insights say how far Garmin goes', (await x.p.evaluate(() => window.__calls[0])).join !== undefined && (await x.p.evaluate(() => window.__calls[0][1].workouts)) === true && src === 'Garmin, up to 4:52 pm', src);
+    ok('the run and the ride land on their days, in order, with how far', got.join('|') === '2026-12-20 bike 90 38|2026-12-22 run 32 5.42' && s1.wo.map((w) => w.d).join() === '2026-12-19,2026-12-20,2026-12-21,2026-12-22', [got, s1.wo.map((w) => w.d)]);
+    ok('one you logged by hand is not added twice, lifting is left out, and neither is three minutes', s1.wo.length === 4, s1.wo.map((w) => w.n + w.d));
+    await x.p.evaluate(() => [...document.querySelectorAll('.lf-sheet .lf-x')].pop().click()); await x.p.waitForTimeout(450);
+    await x.hit('.lf-bar [data-v="cal"]'); await x.p.waitForTimeout(300); await x.hit('.lf-bar [data-v="lib"]'); await x.p.waitForTimeout(300); await x.hit('#lfPrevOpen'); await x.p.waitForTimeout(500);
+    const row = await x.p.$eval('.lf-sheet .lf-li', (e) => e.innerText.replace(/\n+/g, '|')); ok('it reads as cardio from Garmin', /Run\|Tue 22 Dec · 32 min · 5\.4 km\|From Garmin/.test(row), row);
+    await x.p.evaluate(() => { const S = JSON.parse(localStorage.getItem('lift.v1')); window.__n = S.wo.length; }); await x.seen(); await x.p.waitForTimeout(350);
+    ok('coming back adds nothing twice', (await x.st()).wo.length === 4);
+    await x.hit('.lf-sheet .lf-li'); await x.p.waitForTimeout(450); const line = await x.p.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().innerText); ok('and its own page says so', /6:40 am · From Garmin/.test(line) && /32 min run, 5\.4 km/i.test(line), line.slice(0, 200));
+    await x.c.close();
+    /* deleted stays deleted, written again by Garmin or not */
+    const dl = await go({ hkr: true, hkw: 'garmin', hkg: T('2026-12-21', '12:00'), hki: { [String(Math.round(T('2026-12-22', '06:40') / 6e4))]: 1 } }, { runs: [Object.assign({}, RUNS[0], { s: RUNS[0].s + 5e4 })] }); await dl.p.waitForTimeout(700);
+    ok('a session you deleted is not brought back, even when Garmin writes it again', (await dl.st()).wo.length === 2); await dl.c.close();
+    const off = await go({ hkr: true, hkw: 'garmin' }, { nog: 1 }); await off.p.waitForTimeout(500); await off.hit('.lf-bar [data-v="lib"]'); await off.p.waitForTimeout(300); await off.hit('#lfHealthQa'); await off.p.waitForTimeout(700);
+    ok('with the switch off nothing is asked for, and with nothing sent it says what to do', !(await off.p.evaluate(() => window.__calls.some((q) => q[0] === 'runs'))) && /Nothing from Garmin yet/.test(await off.p.textContent('#lfHiSrc'))); await off.hit('#lfHiW'); await off.p.waitForTimeout(450);
+    ok('the watch can be changed later', await off.top() === 'What do you wear?' && await off.p.$eval('.lf-wcb[data-w="garmin"]', (e) => e.getAttribute('aria-current')) === 'true'); await off.c.close();
+    const sm = await go({ unit: 'lb' }, { vp: { width: 320, height: 568 } }); await sm.hit('.lf-bar [data-v="lib"]'); await sm.p.waitForTimeout(300); await sm.hit('#lfHealthQa'); await sm.p.waitForTimeout(450); await sm.hit('.lf-wcb[data-w="garmin"]'); await sm.p.waitForTimeout(500);
+    const wide = await sm.p.evaluate(() => [...document.querySelectorAll('.lf-gs *')].filter((e) => e.getBoundingClientRect().right > 321).length); await sm.hit('#lfGsGo'); await sm.p.waitForTimeout(900);
+    const mi = (await sm.st()).wo.filter((w) => w.src).length; await sm.p.evaluate(() => [...document.querySelectorAll('.lf-sheet .lf-x')].pop().click()); await sm.p.waitForTimeout(400); await sm.hit('#lfPrevOpen'); await sm.p.waitForTimeout(450);
+    ok('at 320 the steps fit, and in pounds the distance is in miles', !wide && mi === 2 && /3\.4 mi/.test(await sm.p.$eval('.lf-sheet .lf-li', (e) => e.innerText)), [wide, mi]); await sm.c.close();
+  }
+
+  /* ── THE CYCLE FROM HOME: started and ended in one press, spotting that moves nothing, mild and strong, and a word the day before ── */
+  {
+    const run5 = (a, n, f) => { const o = {}; for (let i = 0; i < (n || 5); i++) o[new Date(Date.parse(a + 'T00:00Z') + i * 864e5).toISOString().slice(0, 10)] = f || 2; return o; };
+    const SIX = Object.assign({}, ...['2026-07-08', '2026-08-05', '2026-09-02', '2026-09-30', '2026-10-28', '2026-11-25'].map((a) => run5(a)));   /* every 28 days, so the next is due on 23 December */
+    const go = async (cy, now, o) => { o = o || {}; const c = await browser.newContext(Object.assign({}, PHONE, o.vp ? { viewport: o.vp } : {}, o.mode ? { colorScheme: o.mode } : {})); await c.addInitScript(freeze(now || '2026-12-23T18:00:00'));
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; ${o.mode ? `localStorage.setItem('lift.mode.v1', '${o.mode}');` : ''} try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo: [], sex: 'f', cy: Object.assign({ on: 1, pl: 5, cl: 28, d: SIX, sx: {} }, cy) }, o.seed)))}); } catch (e) {}`);
+      const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e))); await p.goto(`${BASE}/lift/`); await p.waitForTimeout(650);
+      const hit = async (q) => { const r = await p.evaluate((q) => { const l = [...document.querySelectorAll(q)], e = l.find((x) => x.offsetParent) || l[0]; if (e) e.click(); return !!e; }, q); await p.waitForTimeout(280); return r; };
+      const home = () => p.evaluate(() => { const n = document.querySelector('#lfCyNote'); return n ? [n.querySelector('b').textContent, n.querySelector('p').textContent].concat([...n.querySelectorAll('.lf-cyask-b button')].map((b) => b.textContent)).join('|') : 'none'; });
+      return { c, p, hit, home, st: () => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).cy), log: async () => { await hit('.lf-bar [data-v="cal"]'); await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && x.textContent.trim() === 'Cycle'); if (b) b.click(); }); await p.waitForTimeout(400); await hit('.lf-cy-act .is-cys'); await p.waitForTimeout(350); } }; };
+    const pool = async (fs) => { const out = []; for (let i = 0; i < fs.length; i += 3) out.push(...await Promise.all(fs.slice(i, i + 3).map(async (f) => { try { return await f(); } catch (e) { return ['THREW ' + String(e).slice(0, 160)]; } }))); return out; };
+    const one = async (cy, now, f, o) => { const x = await go(cy, now, o); try { return await f(x); } finally { await x.c.close(); } };
+    const [due, no, late, off14, vary, end, still, bc, mid, sm] = await pool([
+      () => one({}, '', async (x) => { const a = await x.home(); await x.hit('#lfCyDid'); const b = await x.home(), s = await x.st(); await x.hit('.lf-toast button'); return [a, b, s.op, s.d['2026-12-23'], await x.home(), (await x.st()).op || '']; }),
+      () => one({}, '', async (x) => { await x.hit('#lfCyNot'); const a = await x.home(); await x.p.reload(); await x.p.waitForTimeout(600); return [a, await x.home(), (await x.st()).ny]; }),
+      () => one({ ny: '2026-12-25' }, '2026-12-26T09:00:00', async (x) => [await x.home()]),
+      () => one({}, '2027-01-07T09:00:00', async (x) => [await x.home()]),
+      () => one({ ir: 1 }, '2026-12-18T09:00:00', async (x) => [await x.home()]),
+      () => one({ d: Object.assign({}, SIX, run5('2026-12-18')), op: '2026-12-18' }, '', async (x) => { const a = await x.home(); await x.hit('#lfCyDid'); await x.p.waitForTimeout(300); const list = await x.p.$$eval('.lf-cy-end .lf-li', (l) => l.length); await x.hit('.lf-cy-end [data-d="2026-12-22"]'); await x.p.waitForTimeout(300); return [a, list, (await x.st()).op || '', await x.home()]; }),
+      () => one({ d: Object.assign({}, SIX, run5('2026-12-18')), op: '2026-12-18' }, '', async (x) => { await x.hit('#lfCyNot'); return [await x.home(), (await x.st()).op, (await x.st()).oc]; }),
+      () => one({ bc: 1 }, '2026-12-25T09:00:00', async (x) => [await x.home()]),
+      () => one({ d: Object.assign({}, SIX, run5('2026-12-21', 3)), op: '2026-12-21' }, '', async (x) => [await x.home()]),
+      () => one({}, '', async (x) => x.p.evaluate(() => { const b = [...document.querySelectorAll('.lf-cyask button')].map((e) => e.getBoundingClientRect()); return [document.documentElement.scrollWidth, Math.min(...b.map((r) => r.height)), Math.max(...b.map((r) => r.right)), document.querySelectorAll('#lfHome > .lf-cy-note, #lfHome > .lf-duo, #lfHome > .lf-ezlw').length]; }), { vp: { width: 320, height: 568 } }),
+    ]);
+    ok('due today, Home asks, one press starts it, and Undo asks again', due[0] === 'Period due today|Cycle day 29|Not yet|Started' && /^Period day 1\|/.test(due[1]) && !/Started$/.test(due[1]) && due[2] === '2026-12-23' && due[3] === 2 && due[4] === due[0] && due[5] === '', due);
+    ok('Not yet puts it away for today, across a reload', !/Started/.test(no[0]) && !/Started/.test(no[1]) && no[2] === '2026-12-23', no);
+    ok('and it asks again the day after, saying how late', late[0] === '3 days late|Period due 23 Dec|Not yet|Started', late);
+    ok('after two weeks of that it stops asking', !/Started/.test(off14[0]), off14);
+    ok('when cycles vary it asks once it could start any day', /^Period any day\|Cycle day 24\|Not yet\|Started$/.test(vary[0]), vary);
+    ok('past the usual length it asks if it ended, and Ended asks for the last day', end[0] === 'Period day 6|Usually 5 days|Still going|Ended' && end[1] === 6 && end[2] === '' && !/Ended/.test(end[3]), end);
+    ok('Still going keeps it going and does not ask again today', /^Period day 6\|/.test(still[0]) && !/Ended/.test(still[0]) && still[1] === '2026-12-18' && still[2] === '2026-12-23', still);
+    ok('on birth control it asks about bleeding, not about being late', bc[0] === 'Cycle day 31|Any bleeding?|Not yet|Started', bc);
+    ok('in the middle of a period it asks nothing', /^Period day 3\|/.test(mid[0]) && !/Ended/.test(mid[0]), mid);
+    ok('at 320 both buttons are on the screen and 44 high, and it is the only card of its kind', sm[0] <= 320 && sm[1] >= 44 && sm[2] <= 320 && sm[3] === 0, sm);
+    const FLOW = (x, f) => x.hit(`.lf-cy-fl [data-f="${f}"]`), SY = (x, id) => x.p.$eval(`.lf-cy-sx [data-x="${id}"]`, (e) => e.innerText.replace(/\s+/g, ' ') + '|' + e.getAttribute('aria-pressed'));
+    const [spot, tail, sev, coach, old, ahead, first, bef, none, mildr, bad, con] = await pool([
+      () => one({}, '2026-12-14T09:00:00', async (x) => { await x.log(); await FLOW(x, 's'); const a = await x.st(); await x.hit('#lfCyDone'); await x.p.waitForTimeout(500); const day = await x.p.textContent('#lfCyDay .lf-cyday-c'), ring = await x.p.textContent('#lfCyCard'); await x.p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((q) => q.offsetParent && q.textContent.trim() === 'Month'); if (b) b.click(); }); await x.p.waitForTimeout(500); const dots = await x.p.$$eval('.lf-cell .lf-cysp', (l) => l.length), key = await x.p.textContent('.lf-cy-key'); await x.p.reload(); await x.p.waitForTimeout(500); return [JSON.stringify(a.sp), Object.keys(a.d).length, a.op || '', day, /Period in9 days/.test(ring), dots, /Spotting/.test(key), JSON.stringify((await x.st()).sp)]; }),
+      () => one({ d: Object.assign({}, SIX, run5('2026-12-20', 4)), op: '2026-12-20' }, '', async (x) => { await x.log(); await FLOW(x, 's'); const t = await x.p.textContent('.lf-toast'), a = await x.st(); await x.hit('.lf-toast button'); const b = await x.st(); return [t, a.op || '', !!a.d['2026-12-23'], !!(a.sp || {})['2026-12-23'], b.op, !!b.d['2026-12-23'], !!(b.sp || {})['2026-12-23']]; }),
+      () => one({}, '2026-12-14T09:00:00', async (x) => { await x.log(); const o = []; for (let i = 0; i < 4; i++) { o.push(await SY(x, 'cramps')); await x.hit('.lf-cy-sx [data-x="cramps"]'); } await x.hit('.lf-cy-sx [data-x="energy"]'); o.push(await SY(x, 'energy')); const h = await x.p.$$eval('.lf-cy-sx .lf-pill', (l) => [new Set(l.map((e) => Math.round(e.getBoundingClientRect().height))).size, l.every((e) => e.scrollWidth <= e.clientWidth + 1)]); return [o.join(' / '), h.join(), JSON.stringify((await x.st()).sv)]; }),
+      () => one({}, '2026-12-14T09:00:00', async (x) => { await x.log(); const re = () => x.p.$eval('#lfCyRe', (e) => e.querySelector('b').textContent + '. ' + e.querySelector('p').textContent), o = []; await x.hit('.lf-cy-sx [data-x="cramps"]'); o.push(await re()); await x.hit('.lf-cy-sx [data-x="cramps"]'); o.push(await re()); await x.hit('.lf-cy-sx [data-x="headache"]'); o.push(await re()); return o; }),
+      () => one({ sx: { '2026-12-14': ['cramps'] } }, '2026-12-14T09:00:00', async (x) => { const h = await x.home(); await x.log(); return [h, await SY(x, 'cramps')]; }),
+      () => one({ sx: { '2026-08-05': ['cramps'], '2026-09-02': ['cramps'], '2026-09-30': ['cramps'], '2026-10-28': ['cramps'] } }, '2026-12-22T09:00:00', async (x) => { const a = await x.home(); await x.log(); await x.hit('.lf-cy-sx [data-x="tired"]'); await x.hit('#lfCyDone'); await x.p.waitForTimeout(400); await x.hit('.lf-bar [data-v="home"]'); return [a, await x.home()]; }),
+      () => one({ d: Object.assign({}, SIX, run5('2026-12-23', 1)), op: '2026-12-23', sx: { '2026-07-09': ['tired'], '2026-09-03': ['tired'], '2026-10-01': ['tired'], '2026-10-29': ['tired'] } }, '', async (x) => [await x.home()]),
+      () => one({ sx: { '2026-08-03': ['bloating'], '2026-08-31': ['bloating'], '2026-09-01': ['bloating'], '2026-09-28': ['bloating'], '2026-10-26': ['bloating'], '2026-11-23': ['bloating'] } }, '2026-12-20T09:00:00', async (x) => [await x.home()]),
+      () => one({ sx: { '2026-08-05': ['cramps'], '2026-09-02': ['cramps'] } }, '2026-12-22T09:00:00', async (x) => [await x.home()]),
+      () => one({ d: Object.assign({}, SIX, run5('2026-12-22', 2, 3)), op: '2026-12-22', sx: { '2026-12-23': ['cramps'] }, sv: { '2026-12-23': { cramps: 1 } } }, '', async (x) => [await x.home()]),
+      () => one({ sp: { '2026-12-01': 1, '2026-11-25': 1, nope: 1, '2026-02-31': 1 }, sv: { '2026-12-02': { cramps: 9 }, '2026-12-03': { cramps: 2 } }, sx: { '2026-12-02': ['cramps'] }, ny: 'soon' }, '', async (x) => { const s = await x.st(); return [JSON.stringify(s.sp), JSON.stringify(s.sv), s.ny || '']; }),
+      () => Promise.all(['light', 'dark'].map((m) => one({}, '', async (x) => { const L = () => x.p.evaluate(() => { const lum = (c) => { const k = document.createElement('canvas').getContext('2d'); k.fillStyle = '#000'; k.fillStyle = c; k.fillRect(0, 0, 1, 1); const q = k.getImageData(0, 0, 1, 1).data; return [q[0], q[1], q[2], q[3] / 255]; }, mix = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])), g = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }, Y = (c) => .2126 * g(c[0]) + .7152 * g(c[1]) + .0722 * g(c[2]);
+        return [...document.querySelectorAll('.lf-cyask-b button, .lf-cy-sx [aria-pressed="true"]')].filter((e) => e.offsetParent).map((e) => { let bg = document.documentElement.classList.contains('x') ? [0, 0, 0] : null, st = [], n = e; while (n) { const c = lum(getComputedStyle(n).backgroundColor); if (c[3] > 0) st.push(c); if (c[3] === 1) break; n = n.parentElement; } let b = [255, 255, 255]; st.reverse().forEach((c) => { b = mix(c, b); }); const f = mix(lum(getComputedStyle(e).color), b), a = Y(f), d = Y(b); return Math.round((Math.max(a, d) + .05) / (Math.min(a, d) + .05) * 100) / 100; }); }); const a = await L(); await x.log(); await x.hit('.lf-cy-sx [data-x="cramps"]'); await x.hit('.lf-cy-sx [data-x="tired"]'); await x.hit('.lf-cy-sx [data-x="tired"]'); await x.p.waitForTimeout(250); return a.concat(await L()); }, { mode: m }))),
+    ]);
+    ok('spotting is logged, shown and kept, and moves nothing: no period, no new day, the next one still in nine days', spot[0] === '{"2026-12-14":1}' && spot[1] === 30 && spot[2] === '' && spot[3] === 'Spotting' && spot[4] && spot[5] === 1 && spot[6] && spot[7] === spot[0], spot);
+    ok('spotting on the last day of a period ends it the day before, says so, and Undo puts it all back', /^Spotting\. Period ended/.test(tail[0]) && tail.slice(1).join() === ',false,true,2026-12-20,true,false', tail);
+    ok('once is mild, again is strong, again takes it off; high energy is on or off; every box stays the same and nothing is cut', sev[0] === 'Cramps|false / Cramps Mild|true / Cramps Strong|true / Cramps|false / High energy|true' && sev[1] === '1,true', sev);
+    ok('mild changes nothing about the weights, strong holds them, and a mild one beside it does not double it up', /^Train as planned\. Mild cramps\./.test(coach[0]) && /^Match last time\./.test(coach[1]) && /^Match last time\./.test(coach[2]), coach);
+    ok('one logged before there was a strength is read as it always was, and never called mild', /cramps\|Match last time\./.test(old[0]) && old[1] === 'Cramps|true', old);
+    ok('the day before a symptom that keeps coming back, Home says so and how often, until something is logged', ahead[0] === 'Cramps likely tomorrow|On day 1 of your period in 4 of your last 6 cycles.' && !/likely/.test(ahead[1]), ahead);
+    ok('from the day it starts it counts from there', first[0] === 'Tiredness likely tomorrow|On day 2 of your period in 4 of your last 6 cycles.', first);
+    ok('and it can come before one, said from the first such day', bef[0] === 'Bloating likely tomorrow|2 days before your period in 5 of your last 6 cycles.', bef);
+    ok('twice is not a pattern', !/likely/.test(none[0]), none);
+    ok('heavy flow with only mild cramps is not a day to be sent to rest', !/rest day/i.test(mildr[0]) && /Keep it shorter/.test(mildr[0]), mildr);
+    ok('damaged entries cost themselves', bad.join('|') === '{"2026-12-01":1}||' || bad.join('|') === '{"2026-12-01":1}|{}|', bad);
+    ok('every word on those buttons reads at 4.5 or better, light and dark', con.length === 2 && con.every((l) => l.length === 4 && l.every((v) => v >= 4.5)), con);
+  }
+
+  /* ── DESCRIBE YOUR SPLIT: a sentence is read by the AI into facts, the split is built here, and it can always be picked by hand */
+  {
+    const aiOpen = async (reply, o = {}) => {
+      const cx = await browser.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'en-GB' }), sent = [];
+      await cx.route((u) => !/^http:\/\/127\.0\.0\.1/.test(u.href) && !/^(data|blob):/.test(u.href), (r) => r.abort());
+      await cx.route('**/v1/ai/split', async (r) => { const b = JSON.parse(r.request().postData()); sent.push(b); const v = reply(b); await r.fulfill({ status: v.s || 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(v.s ? { error: v.e } : { f: v }) }); });
+      await cx.addInitScript(() => { window.__lfNoIntro = 1; if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' })); });
+      const p = await cx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => errs.push(String(e))); await p.goto(BASE + '/lift/'); await p.waitForTimeout(700);
+      await p.click('.lf-bar [data-v="lib"]'); await p.waitForTimeout(300); await p.click('#lfNewSplit'); await p.waitForTimeout(500);
+      const days = () => p.evaluate(async () => { const o = []; const n = document.querySelectorAll('.ai-dh').length; for (let i = 0; i < n; i++) { const h = () => document.querySelectorAll('.ai-dh')[i]; if (h().getAttribute('aria-expanded') !== 'true') h().click(); o.push([h().textContent, [...document.querySelectorAll('.ai-r span')].map((x) => x.textContent)]); } return o; });
+      return { cx, p, sent, days, say: async (t) => { await p.fill('#lfAiT', t); await p.click('#lfAiGo'); await p.waitForTimeout(500); }, ch: async (t) => { await p.fill('#lfAiC', t); await p.press('#lfAiC', 'Enter'); await p.waitForTimeout(500); }, txt: () => p.evaluate(() => document.querySelector('#lfAi').innerText) };
+    };
+    const base = { days: 3, minutes: 45, kit: 'dumbbells', avoid: ['knee'] }; let next = base;
+    const a = await aiOpen(() => next);
+    ok('Create split opens on Describe, with Paste and By hand beside it', await a.p.evaluate(() => [...document.querySelectorAll('.ai-seg button')].map((x) => x.textContent + x.getAttribute('aria-pressed')).join()) === 'Describetrue,Pastefalse,By handfalse' && await a.p.isDisabled('#lfAiGo'));
+    await a.say('3 days, dumbbells, 45 minutes, my knee hurts');
+    ok('it asks before anything typed leaves, and sends nothing until you say yes', await a.p.isVisible('#lfAiAsk') && a.sent.length === 0);
+    await a.p.click('#lfAiAsk .lf-su-no'); await a.p.waitForTimeout(400);
+    ok('Not now sends nothing and offers the list instead', a.sent.length === 0 && await a.p.isVisible('[aria-label="What you have"]'));
+    await a.p.click('text=Describe it in words'); ok('and what you typed is still there', /my knee hurts/.test(await a.p.inputValue('#lfAiT')));
+    await a.p.click('#lfAiGo'); await a.p.waitForTimeout(300); await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(400);
+    ok('Escape puts away the card and leaves the sheet and your words', !(await a.p.$('#lfAiAsk')) && await a.p.isVisible('#lfAi')); await a.p.click('text=Describe it in words');
+    await a.p.click('#lfAiGo'); await a.p.click('#lfAiAsk .lf-su-go'); await a.p.waitForTimeout(600);
+    let d = await a.days(), all = d.map((x) => x[1]).flat(), t = await a.txt();
+    ok('yes sends the words and nothing else', a.sent.length === 1 && Object.keys(a.sent[0]).join() === 't', JSON.stringify(a.sent));
+    ok('three days come back, five exercises each, about the time asked for', d.length === 3 && d.every((x) => x[1].length === 5 && /about 45 min/.test(x[0])), JSON.stringify(d));
+    ok('every one is dumbbells, and none is hard on the knee', all.every((x) => /dumbbell|raise|curl|push-up/i.test(x)) && !all.some((x) => /squat|lunge|step-up|leg ext/i.test(x)), all.join());
+    ok('it says what it understood and what it left out', /3 days/.test(t) && /45 min/.test(t) && /Easy on the knee/.test(t) && /Left out for your knee: squats, lunges and step-ups/.test(t), t);
+    ok('nothing is saved yet', !(await a.p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).pg)));
+    next = Object.assign({}, base, { short: ['fri'] }); await a.ch('Make Friday shorter');
+    const d2 = await a.days(), t2 = await a.txt();
+    ok('a change sends the facts so far, and only the day you named changes', a.sent[1].was.minutes === 45 && a.sent[1].now.length === 3 && JSON.stringify(d2.slice(0, 2)) === JSON.stringify(d.slice(0, 2)) && d2[2][1].length < 5, JSON.stringify(d2[2]));
+    ok('it says what came out, by name', /Friday: .*came out/.test(t2) && d[2][1].filter((x) => d2[2][1].indexOf(x) < 0).every((x) => t2.toLowerCase().indexOf(x.toLowerCase()) >= 0), t2);
+    await a.p.click('.ai-n button'); await a.p.waitForTimeout(200); ok('and Undo puts it back', JSON.stringify(await a.days()) === JSON.stringify(d));
+    next = Object.assign({}, base); await a.ch('hmm'); ok('a change that changes nothing says so, with no Undo', /Nothing changed/.test(await a.txt()) && !(await a.p.$('.ai-n button')));
+    next = Object.assign({}, base, { swap: [{ from: 'One-arm dumbbell rows', to: 'Hammer curls' }] }); await a.ch('swap rows for hammer curls');
+    ok('a swap puts in the one you named', /Hammer curls/.test(JSON.stringify((await a.days())[0])) && !/One-arm dumbbell rows/.test(JSON.stringify(await a.days())));
+    await a.p.click('text=Edit by hand'); await a.p.waitForTimeout(300);
+    ok('By hand opens the same days with a name filled in', await a.p.locator('.lf-sp-day').count() === 3 && await a.p.inputValue('#lfSpN') === '3-day full body' && await a.p.isHidden('#lfSpPaste'));
+    await a.p.click('.ai-seg [data-t="say"]'); await a.p.waitForTimeout(200); await a.p.click('#lfSpSave'); await a.p.waitForTimeout(900);
+    const pg = await a.p.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return [s.prog, s.pg]; });
+    ok('Save split saves it and turns it on', pg[1] && pg[1].length === 1 && pg[1][0].id === pg[0] && pg[1][0].d.length === 3 && pg[1][0].d.map((x) => x.w).join() === '1,3,5', JSON.stringify(pg));
+    await a.cx.close();
+    const why = {}; for (const [k, r] of [['day', { s: 429, e: 'day' }], ['busy', { s: 502, e: 'busy' }], ['lost', {}]]) { const b = await aiOpen(() => r); await b.p.evaluate(() => localStorage.setItem('lift.ai.v1', '1')); await b.say('blah blah'); why[k] = await b.txt(); if (k === 'day') { await b.p.click('[data-k="bodyweight"]'); await b.p.click('[aria-label="Days a week"] [data-k="4"]'); await b.p.click('[data-k="wrist"]'); await b.p.click('#lfAiGo'); await b.p.waitForTimeout(300); why.built = await b.days(); } await b.cx.close(); }
+    for (const w of [390, 320]) {
+      const g = await aiOpen(() => ({ s: 429, e: 'day' }), { w }), rows = () => g.p.evaluate(() => [...document.querySelectorAll('.ai-ch')].map((x) => { const b = [...x.children], r = b.map((y) => y.getBoundingClientRect()); return { n: b.length, even: Math.max(...r.map((q) => q.width)) - Math.min(...r.map((q) => q.width)) < 1, h: Math.min(...r.map((q) => q.height)), l: Math.round(r[0].left), r: Math.round(innerWidth - Math.max(...r.map((q) => q.right))), cut: b.some((y) => y.scrollWidth > y.clientWidth + 1) }; }));
+      const one = await rows(); await g.p.click('#lfAiPick'); await g.p.waitForTimeout(300); const two = await rows(), all = one.concat(two);
+      ok('the buttons to pick from are even and fill the row, like the rest of the app, at ' + w, one.length === 1 && two.length === 4 && all.every((x) => x.even && x.h >= 44 && x.l === x.r && !x.cut), all);
+      await (g.cx || g.p.context()).close();
+    }
+    ok('used up, busy and not understood each say which, and hand you the list', /used up for today/.test(why.day) && /didn.t answer/.test(why.busy) && /didn.t say enough/.test(why.lost) && [why.day, why.busy, why.lost].every((x) => /What you have/.test(x)), why);
+    ok('and the list builds one with no AI at all', why.built.length === 4 && !/push-up|dumbbell|barbell/i.test(JSON.stringify(why.built)), why.built);
+    const s = await aiOpen(() => Object.assign({}, base, { doctor: true, use: ['Underwater basket weaving'] }), { w: 320, h: 568 }); await s.p.evaluate(() => localStorage.setItem('lift.ai.v1', '1'));
+    const small = () => s.p.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(), o = []; sh.querySelectorAll('button, input, textarea').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > innerWidth + 1 || (r.height < 43.5 && !e.closest('.lf-seg')))) o.push((e.textContent || e.id).slice(0, 20) + ' ' + Math.round(r.height)); }); return o; });
+    const s1 = await small(); await s.say('three days'); const s2 = await small(), st = await s.txt(); ok('on the smallest phone everything fits and can be pressed', !s1.length && !s2.length, [s1, s2]);
+    ok('a health worry gets a doctor line first, and an exercise it does not know is said', /Check with your doctor or physio/.test(st) && /Underwater basket weaving isn.t in the library/.test(st), st); await s.cx.close();
+  }
+
+  /* ── THE MAKER'S PAGE: six totals, on one phone ── */
+  {
+    const O = { people: 502, newDay: 11, newWeek: 92, wo: 12840, wo30: 3000, woWeek: 438, kg: 38450000, kg30: 9e6, kgWeek: 1315000, pr30: 77, today: 61, week: 219, live: 1 };
+    const go = async (code, st, o) => { o = o || {}; const c = await browser.newContext(Object.assign({}, PHONE, o.vp ? { viewport: o.vp } : {})); await c.addInitScript(freeze('2026-12-23T18:00:00')); const seen = [];
+      await c.route(/workers\.dev/, (r) => { const u = r.request().url(); if (/\/v1\/owner/.test(u)) { seen.push([u, r.request().headers().authorization]); return r.fulfill({ status: st, contentType: 'application/json', body: JSON.stringify(st === 200 ? O : { error: 'x' }) }); } return r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }); });
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo: [] })); ${code ? `localStorage.setItem('lift.fr.v1', JSON.stringify({ on: true, code: '${code}', key: '${'a'.repeat(32)}', name: 'Maker', list: [] }));` : ''} } } catch (e) {}`);
+      const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e))); await p.goto(`${BASE}/lift/`); await p.waitForTimeout(600); await p.evaluate(() => document.querySelector('.lf-bar [data-v="you"]').click()); await p.waitForTimeout(400);
+      const row = await p.evaluate(() => { const r = document.querySelector('#lfDevRow'); if (r) (r.querySelector('button') || r).click(); return !!r; }); await p.waitForTimeout(600); return { c, p, row, seen }; };
+    const a = await go('4ADG5X5C', 200), t = await a.p.$$eval('.lf-dev-t', (l) => l.map((e) => [...e.children].map((x) => x.textContent).join('|')));
+    ok('the maker sees six totals', a.row && t.join(' / ') === 'People|502|+92 this week · +11 today / Workouts|12,840|438 this week / Weight lifted|38.5M kg|1.32M kg this week / Lifters|219|trained this week · 61 today / Training now|1|person live / Records|77|in the last 30 days', t);
+    const mid = await a.p.evaluate(() => { const c = document.querySelector('.lf-devm .lf-gq-c').getBoundingClientRect(); return [Math.abs((c.top + c.bottom) / 2 - innerHeight / 2), Math.abs((c.left + c.right) / 2 - innerWidth / 2), c.top, innerHeight - c.bottom, document.querySelectorAll('.lf-sheet.is-up').length]; });
+    ok('it opens in the middle of the screen', mid[0] < 2 && mid[1] < 2 && mid[2] > 20 && mid[3] > 20 && !mid[4], mid);
+    await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(350); const g1 = await a.p.$('.lf-devm'); ok('and Escape takes it away', !g1);
+    ok('it asks once, with the key, for the days where the maker is', a.seen.length === 1 && a.seen[0][1] === 'Bearer ' + 'a'.repeat(32) && /d=2026-12-23&m=2026-12-21&d0=\d{13}&m0=\d{13}$/.test(a.seen[0][0]), a.seen); await a.c.close();
+    const b = await go('ABCD2345', 200), n = await go('', 200); ok('nobody else has the row, with Friends on or off, and nothing is asked', !b.row && !n.row && !b.seen.length && !n.seen.length); await b.c.close(); await n.c.close();
+    const d = await go('4ADG5X5C', 403, { vp: { width: 320, height: 568 } }), w = await d.p.evaluate(() => [document.querySelector('.lf-dev-p').textContent, [...document.querySelectorAll('.lf-dev-t')].every((e) => e.getBoundingClientRect().right <= 320)]);
+    ok('refused, it says why in place of the figures, and it fits at 320', /not the one/.test(w[0]) && w[1], w); await d.c.close();
   }
 
   /* ── THE WEEK SHARED: the weekly review in the same look, light or dark ── */
@@ -1071,17 +1413,20 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.goto(`${BASE}/lift/`); await p.waitForSelector('#lfWeekSum', { timeout: 20000 }).catch(() => {}); await settle(p);
     await p.evaluate(() => document.querySelector('#lfWsShare').click()); await settle(p);
     ok('the weekly review offers Light and Dark too', await p.locator('.lf-sh-md button').count() === 2);
-    await p.evaluate(() => document.querySelector('.lf-sh-md [data-m="light"]').click());
+    /* when each thing is first drawn, counted from the title of the take that is playing */
+    await p.evaluate(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText; window.__at = {}; C.fillText = function (t) { if (this.canvas.width === 1080 && this.globalAlpha > .1) { const k = String(t).replace(/\u00a0/g, ' ').replace(/^[\d,]+ kg$/, 'KG'); if (!(k in window.__at)) window.__at[k] = performance.now(); } return ft.apply(this, arguments); }; document.querySelector('.lf-sh-md [data-m="light"]').click(); });
     const made = await p.waitForFunction(() => { const b = document.querySelector('#lfCardShare'); return b && !b.disabled; }, null, { timeout: 25000 }).then(() => true, () => false);
-    const got = await p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(0, 0, 1080, 1920).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 90) < 14 && Math.abs(d[i + 1] - 163) < 14 && Math.abs(d[i + 2] - 237) < 14) n++; return { n, page: d[0], tx: window.__tx, by: window.lfStoryBytes }; });
+    const got = await p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(0, 0, 1080, 1920).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] - d[i] > 90) n++; return { n, at: window.__at, page: d[0], tx: window.__tx, by: window.lfStoryBytes }; });
     /* THE LOGO IS THE BAR, NOT ITS TILE: the icon's violet glow is not black, so a loose cut-off draws a box behind the bar */
     const logo = await p.evaluate(() => { const d = document.querySelector('.lf-card-st canvas').getContext('2d').getImageData(74, 263, 74, 74).data; let ink = 0, box = 0; for (let y = 0; y < 74; y++) for (let x = 0; x < 74; x++) { const v = d[(y * 74 + x) * 4]; if (v < 90) ink++; if ((y < 14 || y > 62) && v < 240) box++; } return { ink, box }; });
     ok('the logo on it is the bar alone, with no box behind it', logo.ink > 400 && logo.ink < 2600 && logo.box === 0, logo);
-    const all = got.tx.map((q) => q.t).join('|');
-    ok('its video is made on the page you chose, in your accent', made && got.page === 250 && got.n > 2000 && got.by > 2000, [made, got.page, got.n, got.by]);
-    ok('it says which week, how the goal went and what moved', /19–25 Oct/.test(all) && /Perfect\|week/.test(all) && /\|7\|5\|/.test(all) && /\|8,400\|/.test(all) && /kg this week/.test(all), all);
-    ok('the rings are this week over last week', /8\.4k\|2k\|Weight\|14\|4\|Sets\|140\|40\|Reps/.test(all) && /Rings show this week over last week/.test(all), all);
-    ok('every session is there with its day and the hour it began, a class by its minutes', names.every((n) => all.includes('|' + n + '|')) && /Mon 19 Oct\s+6:15/.test(all) && /Wed 21 Oct\s+(6|18):15.*50 min/.test(all) && !/more/.test(all), all);
+    const all = '|' + got.tx.map((q) => q.t).join('|') + '|';
+    ok('its video is made on the page you chose, in your accent', made && got.page === 250 && got.n > 8000 && got.by > 2000, [made, got.page, got.n, got.by]);
+    ok('it says which week, what you lifted and the muscle you trained most', /19–25 Oct/.test(all) && /\|Weekly recap\|/.test(all) && /\|8,400 kg\|/.test(all) && /\|lifted\|/.test(all) && /\|Chest\|most trained/.test(all), all);
+    ok('and nothing else: no rings, goal, sets, minutes or notes', !/Rings|Weight|Sets|Reps|review|Perfect|target|in a row|\d min/.test(all), all);
+    ok('every workout is there with its day and the hour you went, two on one day included', names.every((n) => all.includes('|' + n + '|')) && all.includes('|Pilates|') && (all.match(/\|6:15 am\|/g) || []).length === 7 && /6:15 pm\|Wed\|/.test(all) && ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].every((q) => all.includes('|' + q + '|')) && !/more/.test(all), all);
+    const seq = ['Weekly recap', 'KG', 'most trained', 'Push', 'Pull', 'Pilates', 'Full body'].map((q) => got.at[q]);
+    ok('it comes in one thing at a time: the title, the weight, the muscle, then the workouts down the page', seq.every((q, i) => q > 0 && (!i || q > seq[i - 1])) && seq[1] - seq[0] > 400 && seq[3] - seq[1] > 2200, seq.map((q) => Math.round(q - seq[0])));
     ok('and none of it is cut off or too small to read', got.tx.length > 30 && got.tx.every((q) => q.l >= 60 && q.r <= 1020 && q.y >= 250 && q.y <= 1670 && q.px >= 15), got.tx.filter((q) => q.l < 60 || q.r > 1020 || q.y < 250 || q.y > 1670 || q.px < 15));
     await c.close();
   }
@@ -1308,7 +1653,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={lfRkSt:lfRkSt,lfAddEx:lfAddEx,lfPaintSession:lfPaintSession,lfRkAll:lfRkAll,lfRkCtx:lfRkCtx,lfAppearance:lfAppearance,lfTick:lfTick,S:S,lfTgWatch:lfTgWatch,lfMuscleSets:lfMuscleSets,lfEffM:lfEffM,exById:exById,monday:monday,today:today,addDays:addDays,lfLockStop:lfLockStop,lfStart:lfStart,lfSaveAct:lfSaveAct,lfIdleCheck:lfIdleCheck,lfOkCount:lfOkCount,lfFinish:lfFinish,frSyncNow:frSyncNow,frJoin:frJoin,FRS:FRS,EXERCISES:EXERCISES,get act(){return act},set act(v){act=v}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
     await p.goto(`${BASE}/lift/`); await p.waitForTimeout(3200);
     ok('a phone opened with no workout clears whatever rest alert it was left holding', await p.evaluate(() => window.__ends) >= 1);
-    const r = await p.evaluate(() => {
+    const r = await p.evaluate(async () => {
       const T = window.__ft, o = {}, now = Date.now();
       /* the page was reloaded mid-rest, so it no longer knows it started one: ending the workout must still cancel the phone's alert */
       T.lfStart(null); T.act = null; window.__ends = 0; T.lfLockStop(); o.endedAfterWorkout = window.__ends;
@@ -1318,7 +1663,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const say = () => [...document.querySelectorAll('.lf-wkdone')].map((x) => x.textContent);
       T.frSyncNow(); o.idle = say().length;
       T.lfStart(null); T.frSyncNow(); o.first = say(); T.frSyncNow(); o.again = say().length;
-      T.FRS.list[1].s = { lv: now - 1000, lx: now + 80000 }; T.frSyncNow(); o.second = say();
+      T.FRS.list[1].s = { lv: now - 1000, lx: now + 80000 }; T.frSyncNow(); o.secondNow = say().length; await new Promise((res) => setTimeout(res, 2100)); o.second = say();
       T.act = null; T.frSyncNow();
       /* not training: a friend who starts is announced, one already going is not, and pressing it is the way in */
       document.querySelectorAll('.lf-wkdone').forEach((x) => x.remove());
@@ -1333,7 +1678,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('ending a workout cancels the phone\'s rest alert even if the page forgot it started one', r.endedAfterWorkout >= 1, r);
     ok('and a workout still going is not interrupted by it', r.notWhileTraining === 0, r);
     ok('a friend already training is announced when you start, and nothing is said while you are not training', r.idle === 0 && r.first.length === 1 && /Sam is training too/.test(r.first[0]), r);
-    ok('the same friend is not announced twice, a second one who starts is', r.again === 1 && r.second.length === 2 && /Alex is training too/.test(r.second[1]), r);
+    ok('the same friend is not announced twice, a second one who starts is, once the first has been read', r.again === 1 && r.secondNow === 1 && r.second.length === 1 && /Alex is training too/.test(r.second[0]), r);
     ok('a friend who starts while you are not training is announced once, and the banner can be pressed; one already going is not', r.quiet === 0 && r.started.length === 1 && /Casey just started training/.test(r.started[0]) && r.startedOnce === 1 && r.pressable, r);
     ok('joining starts a workout with ALL their exercises and set counts (one you do not have is made), and none of their weights', r.joined && r.joined.n === 'Push day' && JSON.stringify(r.joined.x) === '["Barbell bench press:3","Not a real exercise:3"]' && /^(\/\/0,){5}\/\/0$/.test(r.joined.w), r.joined);
     /* A WEEKLY SET TARGET MET DURING A WORKOUT SAYS SO ONCE */
@@ -1500,12 +1845,12 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       o.n = read().length;
       o.plain = read();
       T.lfAccentSet(1200, true); T.lfRender(); await wait(600);
-      o.earned = read(); o.attr = document.documentElement.hasAttribute('data-acc-g');
+      o.earned = read(); o.worn = getComputedStyle(document.documentElement).getPropertyValue('--log').trim();
       T.lfAccentSet(null, true); T.lfRender();
       return o;
     });
     const same = (a) => a.length === 1 && a[0].fill === a[0].color && a[0].bg === 'none' && a[0].anim === 'none';
-    ok('a friend\'s Training now is drawn in their own colour, and wearing an earned colour of your own leaves it alone', fl.n === 1 && fl.attr && same(fl.plain) && same(fl.earned) && fl.earned[0].color === fl.plain[0].color, fl);
+    ok('a friend\'s Training now is drawn in their own colour, and wearing an earned colour of your own leaves it alone', fl.n === 1 && fl.worn === '#5a5a66' && same(fl.plain) && same(fl.earned) && fl.earned[0].color === fl.plain[0].color, fl);
     await c.close();
   }
 
@@ -1674,17 +2019,19 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
     await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__re={get S(){return S},get act(){return act},lfWoSheet:lfWoSheet,lfFinish:lfFinish,lfRenderHome:lfRenderHome,closeAll:function(){while(stack.length)stack[stack.length-1].close(true);}};' + tx.slice(i); r.fulfill({ status: 200, contentType: 'text/html', body: tx }); });
     await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1000);
-    const card = () => page.evaluate(() => { const r = document.getElementById('lfHmResume'), g = document.getElementById('lfAgain'), b = r || g;
-      const look = b ? (() => { const cs = getComputedStyle(b), sp = b.querySelector('span'), af = sp ? getComputedStyle(sp, '::after').content : ''; return { bg: cs.backgroundColor, line: /inset/.test(cs.boxShadow), arrow: /\u2192/.test(af), top: Math.round(b.getBoundingClientRect().top - document.querySelector('.lf-today .lf-chips').getBoundingClientRect().bottom) }; })() : null;
+    const card = () => page.evaluate(() => { const r = document.getElementById('lfHmResume'), g = document.getElementById('lfAgain'), b = r || g || document.getElementById('lfGo');
+      const look = b ? (() => { const cs = getComputedStyle(b), sp = b.querySelector('span'), af = (sp ? getComputedStyle(sp, '::after').content : '') + getComputedStyle(b, '::after').content, pr = document.createElement('i'); pr.style.cssText = 'background:var(--card3);color:var(--ink)'; document.body.appendChild(pr); const pc = getComputedStyle(pr), grey = pc.backgroundColor === cs.backgroundColor && pc.color === cs.color; document.body.removeChild(pr); return { grey, bg: cs.backgroundColor, round: parseFloat(cs.borderTopLeftRadius) >= b.offsetHeight / 2, h: b.offsetHeight, fits: b.scrollWidth <= b.clientWidth, mid: cs.justifyContent === 'center', arrow: /\u2192/.test(af), top: Math.round(b.getBoundingClientRect().top - document.querySelector('.lf-today .lf-chips').getBoundingClientRect().bottom) }; })() : null;
       return { re: r ? r.textContent : '', again: !!g, h: r ? r.getBoundingClientRect().height : 0, look }; });
     const h1 = await card();
-    ok('five minutes after finishing, Home\'s card offers Resume workout with how long the workout ran, in Second session\'s place', /Resume workout/.test(h1.re) && /50 min/.test(h1.re) && !/left/.test(h1.re) && !h1.again && h1.h >= 44, h1);
+    ok('five minutes after finishing, Home\'s card offers Resume Workout and no figure that could read as time left, in Second session\'s place', h1.re.trim() === 'Resume Workout' && !h1.again && h1.h >= 44, h1);
     await page.evaluate(() => { const T = window.__re; T.lfWoSheet(T.S.wo.filter((w) => w.id === 'fresh')[0], true); }); await page.waitForTimeout(500);
     ok('the workout opened from the record no longer carries Resume: it lives on Home', await page.evaluate(() => { const n = document.querySelectorAll('#lfWoResume, .lf-sheet .lf-hm-re').length; window.__re.closeAll(); return n === 0; }));
     await page.waitForTimeout(400);
     await page.click('#lfHmResume'); await page.waitForTimeout(1200);
     const on = await page.evaluate(() => { const T = window.__re; return { inLog: T.S.wo.some((w) => w.id === 'fresh'), act: T.act && T.act.id, start: T.act && T.act.s, sets: T.act && T.act.x[0].sets.map((q) => q.w + 'x' + q.r + (q.ok ? 'ok' : '')).join(','), open: !!document.querySelector('#lfExList .lf-ex') }; });
     ok('Resume takes it off the record and puts it back on the bench: same workout, same start, every logged set ticked, the session open', !on.inLog && on.act === 'fresh' && on.start === at - 55 * 60000 && on.sets === '60x8ok,60x7ok' && on.open, on);
+    await page.evaluate(() => { window.__re.closeAll(); window.__re.lfRenderHome(); }); await page.waitForTimeout(400);
+    const h0 = await card();
     await page.evaluate(() => { const T = window.__re; T.act.x[0].sets.push({ w: 60, r: 6, ok: 1 }); T.closeAll(); T.lfFinish(); });
     await page.waitForTimeout(1200);
     const after = await page.evaluate(() => { const T = window.__re, w = T.S.wo.filter((x) => x.id === 'fresh'); return { n: w.length, all: T.S.wo.length, sets: w[0] && w[0].x[0].sets.length, act: !!T.act }; });
@@ -1693,9 +2040,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await page.evaluate(() => { const T = window.__re; T.closeAll(); T.S.wo[0].e = Date.now() - 31 * 60000; T.lfRenderHome(); }); await page.waitForTimeout(400);
     const h2 = await card();
     ok('thirty minutes after finishing, Resume is gone and Second session is back in its place', h2.re === '' && h2.again, h2);
-    /* START, RESUME AND SECOND SESSION ARE ONE KIND OF BUTTON: a line of type with an arrow and a hairline under it, no fill, in the same place on the card */
-    const flat = (l) => !!l && /rgba\(0, 0, 0, 0\)|transparent/.test(l.bg) && l.line && l.arrow;
-    ok('Resume and Second session are both words, an arrow and a hairline, no fill, at the same place under the chips', flat(h1.look) && flat(h2.look) && h1.look.top === h2.look.top, { r: h1.look, a: h2.look });
+    /* RESUME MID-WORKOUT, RESUME AFTER AND SECOND SESSION ARE ONE KIND OF BUTTON: the grey pill, words and an arrow in the ink, in the same place on the card. Resume wore the accent once, so the colours are read off the tokens */
+    const pill = (l) => !!l && l.grey && l.round && l.h >= 44 && l.fits && l.mid && l.arrow;
+    ok('Resume and Second session are the same grey pill, centred words and an arrow, at the same place under the chips, and a workout in progress is not in the accent', pill(h0.look) && pill(h1.look) && pill(h2.look) && h1.look.top === h2.look.top && h0.look.top === h2.look.top, { live: h0.look, r: h1.look, a: h2.look });
     await c.close();
   }
 
@@ -2114,7 +2461,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const a = o.querySelector('#lfForceGo'), h = o.querySelector('.lf-force-h'), cs = getComputedStyle(a), hs = getComputedStyle(h), R = (e) => e.getBoundingClientRect();
       return { title: o.querySelector('#lfForceT').textContent, body: o.querySelector('p').textContent, label: o.querySelector('.lf-force-u').textContent.trim(), note: a.querySelector('small').textContent, href: a.getAttribute('href'), links: o.querySelectorAll('a').length, bg: cs.backgroundColor, under: cs.textDecorationLine, radius: cs.borderTopLeftRadius, h: R(a).height, flame: !!h.querySelector('svg'), round: hs.borderTopLeftRadius === '50%' && Math.round(R(h).width) === Math.round(R(h).height), anim: hs.animationName !== 'none', ring: hs.boxShadow !== 'none', covers: !!document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('#lfForce'), chev: !!a.querySelector('svg') };
     });
-    ok('an app below the minimum shows the update screen: the flame in a round halo that breathes, the title and one sentence, covering the app', !!fs1 && fs1.title === 'Update Lift' && /newer version is out/.test(fs1.body) && fs1.flame && fs1.round && fs1.anim && fs1.ring && fs1.covers, fs1);
+    ok('an app below the minimum shows the update screen: the flame in a round halo that breathes, the title and one sentence, covering the app', !!fs1 && fs1.title === 'Update Solva' && /newer version is out/.test(fs1.body) && fs1.flame && fs1.round && fs1.anim && fs1.ring && fs1.covers, fs1);
     ok('with one way on and no pill: a plain Update link with an arrow, no fill, no rounding, no underline, tall enough to press, and where it goes written small under it', !!fs1 && fs1.links === 1 && fs1.label === 'Update' && fs1.note === 'Opens the App Store' && fs1.href === 'https://apps.apple.com/app/id123' && fs1.bg === 'rgba(0, 0, 0, 0)' && fs1.under === 'none' && fs1.radius === '0px' && fs1.h >= 44 && fs1.chev, fs1);
     await fo.c.close();
     const ft = await mkF('1.58', '');
@@ -2128,7 +2475,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await ok1.c.close();
   }
 
-  /* ── THE WEBSITE COPY IS ONE SCREEN: Get Lift, and a way to bring workouts over ── */
+  /* ── THE WEBSITE COPY IS ONE SCREEN: Get Solva, and a way to bring workouts over ── */
   {
     const gate = async (seed, clip, w, hash) => {
       const c = await browser.newContext(Object.assign({}, PHONE, { viewport: { width: w || 390, height: 844 } }));
@@ -2146,7 +2493,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
         covers: R(o).width === innerWidth && R(o).height === innerHeight, wide: document.documentElement.scrollWidth <= innerWidth, behind: [...document.body.querySelectorAll('button,a,input')].filter((e) => !o.contains(e) && R(e).height > 0).length, inn: [...o.querySelectorAll('a,button,p,b,small')].every((e) => R(e).left >= 0 && R(e).right <= innerWidth) };
     });
     const g1 = await gate({ goal: 3, tour: true, wo: gwo }, true), a1 = await look(g1.page);
-    ok('the website shows one screen: Get Lift goes to the App Store, it covers the page, and nothing behind it is drawn or can be reached', !!a1 && a1.href === 'https://apps.apple.com/app/id6833453418' && a1.goH >= 44 && a1.covers && a1.behind === 0, a1);
+    ok('the website shows one screen: Get Solva goes to the App Store, it covers the page, and nothing behind it is drawn or can be reached', !!a1 && a1.href === 'https://apps.apple.com/app/id6833453418' && a1.goH >= 44 && a1.covers && a1.behind === 0, a1);
     ok('anyone who logged there is offered their workouts, in a target tall enough to press', !!a1 && /^Copy my workouts/.test(a1.mv) && a1.mvH >= 44, a1);
     if (a1 && a1.mv) { await g1.page.click('#lfWebMv'); await g1.page.waitForTimeout(300); }
     const a2 = await look(g1.page), cp = await g1.page.evaluate(() => window.__cp || '');
@@ -2347,6 +2694,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* THEY ADD ONE between the second and the third: it lands at their place on yours */
     rec.cur.x.splice(2, 0, ex(L[3], [], 4));
     await waitList([L[0], L[1], L[3], L[2]]);
+    /* it waits its turn behind whatever is up */
+    await page.waitForFunction(() => /Sam added/.test((document.querySelector('.lf-wkdone b') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => {});
     const a1 = await page.evaluate(() => { const T = window.__tw, e = T.act.x[2]; return { list: T.act.x.map((q) => q.n), sets: e ? e.sets.length : 0, ban: [...document.querySelectorAll('.lf-wkdone b')].map((b) => b.textContent).join('|') }; });
     ok('an exercise they add arrives on yours, at their place, with their number of sets, and it says who added it', JSON.stringify(a1.list) === JSON.stringify([L[0], L[1], L[3], L[2]]) && a1.sets === 4 && new RegExp('Sam added').test(a1.ban), a1);
     /* THEY SWAP the second for another: yours is swapped in place */
@@ -2452,7 +2801,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await tab(g.pg, 'you'); const gb = await g.pg.evaluate(() => ({ row: document.querySelectorAll('#lfRowCycle').length, sexSeg: document.querySelectorAll('#lfSex').length || document.querySelectorAll('#lfSet').length }));
       gt.push({ sx, ga, gb, gh }); await g.c.close();
     }
-    ok('a profile that is not Female sees none of the cycle (no card, marks, key, folds, Home line or Settings row) and what was logged is kept', gt.every((q) => !q.ga.on && q.ga.card === 0 && q.ga.marks === 0 && q.ga.key === 0 && q.ga.folds === 0 && q.ga.kept === 14 && q.gh === 0 && q.gb.row === 0), gt);
+    ok('a profile that is not Female sees none of the cycle (no card, marks, key, folds or Home line), what was logged is kept, and the Settings row stays only while there is something to delete', gt.every((q) => !q.ga.on && q.ga.card === 0 && q.ga.marks === 0 && q.ga.key === 0 && q.ga.folds === 0 && q.ga.kept === 14 && q.gh === 0 && q.gb.row === 1), gt);
     const gf = await openCy({ on: 1, pl: 5, cl: 28, d: THREE, sx: {} }, { sex: '' });
     await tab(gf.pg, 'you'); await gf.pg.click('#lfSet'); await gf.pg.waitForTimeout(600);
     const g0 = await gf.pg.evaluate(() => ({ seg: [...document.querySelectorAll('#lfSex button')].map((b) => b.textContent + '=' + b.getAttribute('aria-pressed')).join() }));
@@ -2491,7 +2840,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const card = await m.pg.evaluate(() => { const c = document.querySelector('#lfCyCard'), seg = [...document.querySelectorAll('#lfCal .lf-seg button')], segs = [...c.querySelectorAll('.lf-cyring-c svg path')], top = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect().top : -1; }; return { small: c.querySelector('small').textContent, h: c.querySelector('.lf-cy-h').textContent, foot: c.querySelector('.lf-cy-s').textContent, log: c.querySelector('#lfCyLog').textContent, sx: c.querySelector('#lfCySx').textContent, segs: seg.map((b) => b.textContent + '=' + b.getAttribute('aria-pressed')).join(), ring: segs.length, rm: segs.filter((p) => p.classList.contains('is-m')).length, ro: segs.filter((p) => p.classList.contains('is-o')).length, at: !!c.querySelector('.lf-cyr-at'), lab: c.querySelector('.lf-cyring-c').getAttribute('aria-label'), week: document.querySelectorAll('#lfCyWeek .lf-cywk-b').length, today: (document.querySelector('#lfCyWeek .lf-cywk-b.is-t') || {}).getAttribute && document.querySelector('#lfCyWeek .lf-cywk-b.is-t').getAttribute('aria-pressed'), day: document.querySelector('#lfCyDay .lf-lab').textContent, chips: document.querySelectorAll('#lfCyDay .lf-cyday-i').length, none: (document.querySelector('#lfCyDay .lf-cyday-n') || {}).textContent, tr: (document.querySelector('#lfCyTr b') || {}).textContent, trp: (document.querySelector('#lfCyTr p') || {}).textContent, tips: document.querySelectorAll('#lfCal .lf-cy-tip').length, phShut: (document.querySelector('#lfCyPh .lf-lab') || {}).textContent, row: document.querySelector('#lfCyHistRow').textContent, order: top('#lfCyCard') < top('#lfCyWeek') && top('#lfCyWeek') < top('#lfCyDay') && top('#lfCyDay') < top('#lfCyTr') && top('#lfCyTr') < top('#lfCyHistRow') && top('#lfCyHistRow') < top('#lfCyPh') }; });
     await cyBack(m.pg);
     ok('the cycle is one line under the month name, in the arrows row: Day 22 and when the period is due, with no card on the calendar, and on Home only the one-line note, never the card', hm === 0 && sub.t === 'Day 22 · period in 6 days' && sub.inNav && sub.within && sub.above && sub.card === 0 && sub.navH <= 70, { hm, sub });
-    ok('pressing the line opens the Cycle view, the third one beside Week and Month, in Flo\'s order: a ring of the whole cycle (a segment a day, the period and the days around ovulation marked, today pinned) saying what you came to see, Log period and Log symptoms, the week, the day with only what was logged, what today means for training, the history, and the four phases folded away', card.small === 'Period in' && card.h === '6 days' && /cycle day 22/.test(card.foot) && card.segs === 'Week=false,Month=false,Cycle=true' && card.ring === 27 && card.rm === 5 && card.ro === 5 && card.at && /Period in 6 days/.test(card.lab) && card.log === 'Log period' && card.sx === 'Log symptoms' && card.week === 7 && card.today === 'true' && card.day === 'Today' && card.chips === 0 && card.none === 'Nothing logged' && card.tr === 'Steady' && /Nothing to change/.test(card.trp) && card.tips === 0 && card.phShut === 'Phases and training' && card.row === 'Cycle history3 cycles \u00b7 usually 27 days' && card.order, card);
+    ok('pressing the line opens the Cycle view, the third one beside Week and Month, in Flo\'s order: a ring of the whole cycle (a segment a day, the period and the days around ovulation marked, today pinned) saying what you came to see, Log period and Log symptoms, the week, the day with only what was logged, what today means for training, the history, and the four phases folded away', card.small === 'Period in' && card.h === '6 days' && /cycle day 22/.test(card.foot) && card.segs === 'Week=false,Month=false,Cycle=true' && card.ring === 27 && card.rm === 5 && card.ro === 3 && card.at && /Period in 6 days/.test(card.lab) && card.log === 'Log period' && card.sx === 'Log symptoms' && card.week === 7 && card.today === 'true' && card.day === 'Today' && card.chips === 0 && card.none === 'Nothing logged' && card.tr === 'Steady' && /Nothing to change/.test(card.trp) && card.tips === 0 && card.phShut === 'Phases and training' && card.row === 'Cycle history3 cycles \u00b7 usually 27 days' && card.order, card);
     /* THE GRID: December has the predicted period and the estimated ovulation; November has the logged one, tinted, and a workout day keeps its own fill and takes the dot */
     const dec = await m.pg.evaluate(() => ({ pr: document.querySelectorAll('.lf-cell .lf-cym.is-pr').length, join: ['2026-12-21', '2026-12-22', '2026-12-25'].map((d) => { const c = document.querySelector('.lf-cell[data-d="' + d + '"]'); return (c.classList.contains('is-cyl') ? 'l' : '-') + (c.classList.contains('is-cyr') ? 'r' : '-'); }).join(), open: document.querySelector('.lf-cell[data-d="2026-12-22"]').disabled, dot: document.querySelectorAll('.lf-cell .lf-cym.is-o').length, p: document.querySelectorAll('.lf-cell .lf-cym.is-p').length, key: !!document.querySelector('.lf-cy-key'), lab: (document.querySelector('.lf-cell[data-d="2026-12-22"]') || { getAttribute: () => '' }).getAttribute('aria-label') }));
     await m.pg.evaluate(() => document.querySelector('.lf-calnav button').click()); await m.pg.waitForTimeout(1800);
@@ -2515,21 +2864,21 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* EVERYTHING ABOUT THE CYCLE IS LOGGED THERE */
     await goDay(m.pg, '2026-11-25');
     const d1 = await m.pg.evaluate(() => { const c = [...document.querySelectorAll('.lf-sheet')].pop(); return { day: c.querySelector('h2').textContent, ph: c.querySelector('.lf-cy-ph').textContent, fl: c.querySelectorAll('.lf-cy-fl .lf-pill').length, sx: c.querySelectorAll('.lf-cy-sx .lf-pill').length, tip: !!c.querySelector('.lf-cy-tip') }; });
-    ok('a day is logged in its own sheet: the phase and cycle day, the Period day switch, how heavy and eight ways you might have felt, with the phase advice left to the Training card', d1.day === 'Wed 25 Nov' && /Menstrual phase · cycle day 2/.test(d1.ph) && d1.fl === 3 && d1.sx === 8 && !d1.tip, d1);
-    await m.pg.click('.lf-cy-fl .lf-pill:nth-child(3)'); await m.pg.click('.lf-cy-sx .lf-pill:nth-child(2)'); await m.pg.waitForTimeout(200);
+    ok('a day is logged in its own sheet: the phase and cycle day, bleeding in one row with spotting first, and eight ways you might have felt, with the phase advice left to the Training card', d1.day === 'Wed 25 Nov' && /Menstrual phase · cycle day 2/.test(d1.ph) && d1.fl === 4 && d1.sx === 8 && !d1.tip, d1);
+    await m.pg.click('.lf-cy-fl [data-f="3"]'); await m.pg.waitForTimeout(150); await m.pg.click('.lf-cy-sx .lf-pill:nth-child(2)'); await m.pg.waitForTimeout(200);
     const d2 = await m.pg.evaluate(() => { const c = window.__cy.S.cy; return { flow: c.d['2026-11-25'], sx: (c.sx['2026-11-25'] || []).join() }; });
-    await m.pg.click('.lf-cy-sx .lf-pill:nth-child(2)'); await m.pg.waitForTimeout(200);
+    await m.pg.click('.lf-cy-sx .lf-pill:nth-child(2)'); await m.pg.click('.lf-cy-sx .lf-pill:nth-child(2)'); await m.pg.waitForTimeout(200);
     const d3 = await m.pg.evaluate(() => (window.__cy.S.cy.sx['2026-11-25'] || []).length);
-    ok('a flow level and a symptom are saved on that day, and pressing the symptom again takes it off', d2.flow === 3 && d2.sx === 'headache' && d3 === 0, { d2, d3 });
+    ok('a flow level and a symptom are saved on that day, and pressing the symptom past strong takes it off', d2.flow === 3 && d2.sx === 'headache' && d3 === 0, { d2, d3 });
     await m.pg.evaluate(() => window.scrollTo(0, 300)); const sy0 = await m.pg.evaluate(() => Math.round(window.pageYOffset));
-    await m.pg.click('.lf-cy-row .lf-tgl'); await m.pg.waitForTimeout(700);
-    const d4 = await m.pg.evaluate(() => ({ has: window.__cy.S.cy.d['2026-11-25'] != null, fl: document.querySelectorAll('.lf-cy-fl').length, y: Math.round(window.pageYOffset), still: [...document.querySelectorAll('.lf-sheet')].pop().querySelector('h2').textContent }));
+    await m.pg.click('.lf-cy-fl [aria-pressed="true"]'); await m.pg.waitForTimeout(700);
+    const d4 = await m.pg.evaluate(() => ({ has: window.__cy.S.cy.d['2026-11-25'] != null, fl: document.querySelectorAll('.lf-cy-fl [aria-pressed="true"]').length, y: Math.round(window.pageYOffset), still: [...document.querySelectorAll('.lf-sheet')].pop().querySelector('h2').textContent }));
     await cyBack(m.pg); await m.pg.evaluate(() => document.querySelector('.lf-calnav button').click()); await m.pg.waitForTimeout(900); const d4m = await m.pg.evaluate(() => document.querySelectorAll('.lf-cell .lf-cym.is-p').length);
     await goDay(m.pg, '2026-11-25');
-    await m.pg.click('.lf-cy-row .lf-tgl'); await m.pg.waitForTimeout(700);
-    const d5 = await m.pg.evaluate(() => ({ has: window.__cy.S.cy.d['2026-11-25'] != null, fl: document.querySelectorAll('.lf-cy-fl').length }));
+    await m.pg.click('.lf-cy-fl [data-f="2"]'); await m.pg.waitForTimeout(700);
+    const d5 = await m.pg.evaluate(() => ({ has: window.__cy.S.cy.d['2026-11-25'] != null, fl: document.querySelectorAll('.lf-cy-fl [aria-pressed="true"]').length }));
     await cyBack(m.pg); await m.pg.evaluate(() => document.querySelector('.lf-calnav button').click()); await m.pg.waitForTimeout(900); const d5m = await m.pg.evaluate(() => document.querySelectorAll('.lf-cell .lf-cym.is-p').length);
-    ok('the Period day switch takes the day out of the log and puts it back, the flow row goes and returns with it, the sheet stays on that day with the view held where it was under it, and the grid follows', !d4.has && d4.fl === 0 && d4.still === 'Wed 25 Nov' && Math.abs(d4.y - sy0) <= 40 && d4m === 5 && d5.has && d5.fl === 1 && d5m === 6, { d4, d4m, d5, d5m, sy0 });
+    ok('pressing how heavy it was again takes the day out of the log and pressing one puts it back, the sheet stays on that day with the view held where it was under it, and the grid follows', !d4.has && d4.fl === 0 && d4.still === 'Wed 25 Nov' && Math.abs(d4.y - sy0) <= 40 && d4m === 5 && d5.has && d5.fl === 1 && d5m === 6, { d4, d4m, d5, d5m, sy0 });
     /* THE HISTORY: summary lines, one graph with four tabs, the cycles as rows, one cycle on its own page */
     await cyOpen(m.pg);
     const hpS = await m.pg.evaluate(() => document.querySelectorAll('#lfCyPhB').length); await m.pg.click('#lfCyPh .lf-hd'); await m.pg.waitForTimeout(500);
@@ -2605,7 +2954,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const pr = await pt.pg.evaluate(() => { const c = document.querySelector('#lfCyPat'), top = (s) => document.querySelector(s).getBoundingClientRect().top; return { rows: c ? [...c.querySelectorAll('.lf-cyq')].map((q) => q.querySelector('b').textContent + '|' + q.querySelector('span').textContent + '|' + q.querySelector('em').textContent) : [], order: !!c && top('#lfCyDay') < top('#lfCyPat') && top('#lfCyPat') < top('#lfCyPh'), sw: document.documentElement.scrollWidth }; });
     ok('a symptom that has come up in three cycles is read back as a pattern, and nothing weaker: cramps in all four cycles, high energy around ovulation and tired before the period in three, while headache (two cycles) and bloating (scattered) are left out', pr.rows.join('/') === 'Cramps|Usually during your period|4 of 4 cycles/High energy|Usually around ovulation|3 of 4 cycles/Tired|Usually in the five days before your period|3 of 4 cycles' && pr.order && pr.sw <= 390, pr);
     await pt.c.close();
-    const NT = [[['tired'], 'Period in 6 days · tired', /^Same weight, fewer sets\./], [['tired', 'cramps'], 'Period in 6 days · cramps, tired', /^Keep it simple\. Every lift stays at last time/], [['energy'], 'Period in 6 days · high energy', /^Take your next step\./], [['cravings', 'bloating'], 'Period in 6 days · bloating, cravings', /^Ease the middle\./], [['cravings'], 'Period in 6 days · cravings', /^Eat, then train\./], [['mood'], 'Period in 6 days · low mood', /^Just start small\./], [['headache'], 'Period in 6 days · headache', /^Keep effort easy\./], [['back'], 'Period in 6 days · back pain', /^Easy on your back\./], [[], 'Period in 6 days', /^Steady\./]], nt = [];
+    const NT = [[['tired'], 'Period in 6 days · tired', /^Same weight, fewer sets\./], [['tired', 'cramps'], 'Period in 6 days · cramps, tired', /^Keep it simple\. Every lift stays at last time/], [['energy'], 'Period in 6 days · high energy', /^Take your next step\./], [['cravings', 'bloating'], 'Period in 6 days · bloating, cravings', /^Easy on your core\./], [['cravings'], 'Period in 6 days · cravings', /^Eat, then train\./], [['mood'], 'Period in 6 days · low mood', /^Just start small\./], [['headache'], 'Period in 6 days · headache', /^Keep effort easy\./], [['back'], 'Period in 6 days · back pain', /^Easy on your back\./], [[], 'Period in 6 days', /^Steady\./]], nt = [];
     for (const [ids, ttl, re] of NT) {
       const h = await openCy({ on: 1, pl: 5, cl: 28, d: THREE, sx: { '2026-12-15': ids } });
       await tab(h.pg, 'home'); await h.pg.waitForTimeout(500);
@@ -2759,9 +3108,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
         await pg.click('#lfCyEnd'); await pg.waitForTimeout(600); await pg.click('#lfCyStill'); await pg.waitForTimeout(600); const c = await rd(pg);
         return { ask, a: a.d.length + a.op, b: b.d.length + b.op, c: c.d.length + c.op, chk: await pg.evaluate(() => (document.querySelector('#lfCyHk b') || {}).textContent) }; });
       ok('past ten days it asks if it ended: a day already gone can be the last, Undo brings it back, and Still going carries it on and says a long one is worth telling a doctor', end.ask === 'Ended?' && end.a === '5' && end.b === '102026-12-03' && end.c === '132026-12-03' && end.chk === 'This period is 13 days long', end);
-      const past = await one(C(cyDays('2026-11-24', 5)), async (pg) => { await tab(pg, 'cal'); await goDay(pg, '2026-10-27'); await pg.click('.lf-cy-row .lf-tgl'); await pg.waitForTimeout(500); const a = await rd(pg); const tr = await pg.evaluate(() => { const r = document.querySelector('.lf-toast').getBoundingClientRect(), b = document.querySelector('.lf-toast button').getBoundingClientRect(); return b.right <= r.right && r.right <= innerWidth; }); await pg.click('.lf-toast button'); await pg.waitForTimeout(400); const b = await rd(pg); return { a: a.d.slice(0, 5).join(), n: a.d.length, b: b.d.length, tr }; });
+      const past = await one(C(cyDays('2026-11-24', 5)), async (pg) => { await tab(pg, 'cal'); await goDay(pg, '2026-10-27'); await pg.click('.lf-cy-fl [data-f="2"]'); await pg.waitForTimeout(500); const a = await rd(pg); const tr = await pg.evaluate(() => { const r = document.querySelector('.lf-toast').getBoundingClientRect(), b = document.querySelector('.lf-toast button').getBoundingClientRect(); return b.right <= r.right && r.right <= innerWidth; }); await pg.click('.lf-toast button'); await pg.waitForTimeout(400); const b = await rd(pg); return { a: a.d.slice(0, 5).join(), n: a.d.length, b: b.d.length, tr }; });
       ok('a forgotten period, before any other, fills its usual length from one press, with an Undo that is on the screen', past.a === '2026-10-27,2026-10-28,2026-10-29,2026-10-30,2026-10-31' && past.n === 10 && past.b === 5 && past.tr, past);
-      const mid = await one(C(cyDays('2026-12-12', 4), { op: '2026-12-12' }), async (pg) => { await tab(pg, 'cal'); await goDay(pg, '2026-12-13'); await pg.click('.lf-cy-row .lf-tgl'); await pg.waitForTimeout(500); return rd(pg); });
+      const mid = await one(C(cyDays('2026-12-12', 4), { op: '2026-12-12' }), async (pg) => { await tab(pg, 'cal'); await goDay(pg, '2026-12-13'); await pg.click('.lf-cy-fl [aria-pressed="true"]'); await pg.waitForTimeout(500); return rd(pg); });
       ok('taking a day out of the middle leaves the period going, and the day stays out', mid.op === '2026-12-12' && mid.d.join() === '2026-12-12,2026-12-14,2026-12-15' && mid.pd === 4, mid);
       const now = await one(null, async (pg) => { await pg.evaluate(() => window.__cy.lfCyAskOn(1)); await pg.waitForTimeout(500); await pg.click('[data-w="now"]'); await pg.fill('#lfCymStart', '2026-12-08'); await pg.click('#lfCymOn'); await pg.waitForTimeout(1000); return rd(pg); });
       ok('On it now, started a week ago, is a period still going today however long the usual one is', now.op === '2026-12-08' && now.pd === 8 && now.h === 'Period day 8' && now.pl === 5, now);
@@ -2773,7 +3122,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       /* pages leave and arrive, and never make the page wider than the phone */
       const tn = await one(C(THREE), async (pg) => { await view(pg); await pg.evaluate(() => window.scrollTo(0, 240));
         const rec = (sel) => pg.evaluate((q) => new Promise((done) => { const o = [], t0 = performance.now(); document.querySelector(q).click(); (function f() { const b = document.querySelector('#lfCyBody'), c = getComputedStyle(b); o.push({ p: (b.querySelector('h2') || {}).textContent || 'cycle', o: +c.opacity, x: new DOMMatrix(c.transform).e, w: innerWidth }); /* until the new page has come to rest, not for a fixed time: a busy machine is not a broken page */ const l = o[o.length - 1]; (l.p === o[0].p || l.o < 1 || l.x !== 0) && performance.now() - t0 < 4000 ? requestAnimationFrame(f) : done(o); })(); }), sel);
-        const y = await pg.evaluate(() => Math.round(pageYOffset)), a = await rec('#lfCyHistRow'), b = await rec('.lf-cyv-t button'); const sum = (q, from, to) => { const u = q.filter((z) => z.p === from), v = q.filter((z) => z.p === to); return { out: Math.min(...u.map((z) => z.o)) < .7, outX: Math.sign(u[u.length - 1].x), inX: Math.sign(v[0].x), rest: v[v.length - 1].o === 1 && v[v.length - 1].x === 0, w: Math.max(...q.map((z) => z.w)) }; };
+        const y = await pg.evaluate(() => Math.round(pageYOffset)), a = await rec('#lfCyHistRow'), b = await rec('.lf-cyv-t button'); const sum = (q, from, to) => { const u = q.filter((z) => z.p === from), v = q.filter((z) => z.p === to); /* leaving takes 170ms, and a slow machine draws three frames of it: it has begun to fade, rather than how far it got */ return { out: Math.min(...u.map((z) => z.o)) < .99, outX: Math.sign(u[u.length - 1].x), inX: Math.sign(v[0].x), rest: v[v.length - 1].o === 1 && v[v.length - 1].x === 0, w: Math.max(...q.map((z) => z.w)) }; };
         return { a: sum(a, 'cycle', 'Cycle history'), b: sum(b, 'Cycle history', 'cycle'), y, y2: await pg.evaluate(() => Math.round(pageYOffset)) }; });
       ok('Cycle history fades and slides in from the right as the cycle leaves to the left, Back is the other way round and lands where you were, and the page never gets wider than the phone', !tn.crash && tn.a.out && tn.a.outX === -1 && tn.a.inX === 1 && tn.a.rest && tn.b.out && tn.b.outX === 1 && tn.b.inX === -1 && tn.b.rest && tn.a.w === 390 && tn.b.w === 390 && Math.abs(tn.y - tn.y2) <= 2 && tn.y > 100, tn);
       /* THE COACH: one answer per symptom, only on the lifts it is about */
@@ -2788,7 +3137,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
         await pg.evaluate(() => { const T = window.__cy, rt = T.lfProg().days.filter((d) => d.tg && d.ex.length > 3)[0]; T.S.wo.push({ id: 'z', d: '2026-12-08', s: 1, e: 2, n: 'A', x: rt.ex.map((id) => ({ id, n: id, sets: [1, 2, 3].map(() => ({ w: 60, r: rt.tg[id] ? rt.tg[id][2] : 8 })) })) }); T.lfStart(rt); }); await pg.waitForTimeout(2600);
         const q = () => pg.evaluate(() => { const c = document.querySelector('.lf-ex:not(.is-fold)'), t = document.querySelector('#lfCyTop'), r = t.getBoundingClientRect(), bd = t.closest('.lf-sh-bd').getBoundingClientRect(); return { top: t.textContent, seen: r.top >= bd.top - 1 && r.height >= 44, note: (c.querySelector('.lf-aim') || {}).textContent, of: /go lighter|as usual|one set fewer/i.test(document.querySelector('.lf-session, .lf-sheet').textContent), aimH: Math.round((c.querySelector('.lf-aim') || c).getBoundingClientRect().height), w: [...c.querySelectorAll('.lf-set:not(.is-hd) input')].filter((x, i) => i % 2 === 0).map((x) => x.value).join() }; });
         const a = await q();
-        await pg.click('#lfCyTop'); await pg.waitForTimeout(700); const l0 = await pg.evaluate(() => document.querySelector('#lfCyRe b').textContent); await pg.click('.lf-cy-sx [data-x="cramps"]'); await pg.click('.lf-cy-sx [data-x="energy"]'); await pg.waitForTimeout(200); const l1 = await pg.evaluate(() => document.querySelector('#lfCyRe b').textContent); await pg.click('#lfCyDone'); await pg.waitForTimeout(800); const c = await q();
+        await pg.click('#lfCyTop'); await pg.waitForTimeout(700); const l0 = await pg.evaluate(() => document.querySelector('#lfCyRe b').textContent); for (let i = 0; i < 3; i++) await pg.click('.lf-cy-sx [data-x="cramps"]'); await pg.click('.lf-cy-sx [data-x="energy"]'); await pg.waitForTimeout(200); const l1 = await pg.evaluate(() => document.querySelector('#lfCyRe b').textContent); await pg.click('#lfCyDone'); await pg.waitForTimeout(800); const c = await q();
         return { a, l0, l1, c, leak: await pg.evaluate(() => /cramps|energy/.test(localStorage.getItem('lift.act.v1') || '')) }; });
       ok('in a workout: how you feel is the first line, in view; the lift holds, with no Go lighter or As usual under it and its line no taller held than not; and changing how you feel from there changes the coach in the sheet and on the lift there and then, with none of it written on the workout', !se.crash && /^Cramps · Match last time/.test(se.a.top) && se.a.seen && /^Hold 60 .*cramps/.test(se.a.note) && !se.a.of && !se.c.of && se.a.aimH === se.c.aimH && se.l0 === 'Match last time' && se.l1 === 'Take your next step' && /^High energy/.test(se.c.top) && /^Try 62/.test(se.c.note) && !se.leak, se);
       /* HOW THE SESSION FELT: asked when it is logged, one tap each, kept beside the cycle and never on the workout */
@@ -3138,6 +3487,431 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const prof = await mF.pg.evaluate(() => { const r = document.querySelector('.fr-prof .fr-lvr'); return r ? { t: r.querySelector('b').textContent, w: r.querySelector('.fr-lvb i').style.width } : null; });
     ok('a friend\'s page shows their level and how far they are to the next', !!prof && prof.t === 'Level 34' && prof.w === '84%', prof);
     await mF.c.close();
+  }
+  /* ── THE FRIENDS ROWS ON A SMALL PHONE: "Training now" shared a column with the badges and broke over four lines */
+  {
+    const NOWF = Date.now(), day = '110111011101110111011101111110';
+    const rowsAt = async (W, n) => {
+      const c = await browser.newContext({ ...PHONE, viewport: { width: W, height: 844 }, colorScheme: 'dark', serviceWorkers: 'block' });
+      await c.addInitScript(`try { window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__lfNoXmas = 1; localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
+      await c.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname), (r) => r.fulfill({ status: 503, body: '{}' }));
+      const p = await c.newPage(); p.on('pageerror', (e) => errors.push('friends rows: ' + e.message));
+      await p.route((u) => /^(localhost|127\.0\.0\.1)$/.test(u.hostname) && /\/lift\/(index\.html)?$/.test(u.pathname), async (r) => { const q = await r.fetch(); let b = await q.text(); const i = b.lastIndexOf('})();'); b = b.slice(0, i) + 'window.__rw = { S, FRS, lfGo, lfRender, BADGE, LF_STK };' + b.slice(i); r.fulfill({ response: q, body: b }); });
+      await p.goto(BASE + '/lift/'); await p.waitForTimeout(900);
+      const out = await p.evaluate(async ([n, now, d]) => {
+        const T = __rw, B = Object.keys(T.BADGE).slice(3, 6), K = T.LF_STK.slice(0, 3).map((x) => x[0]), live = { lv: now - 18e4, lx: now + 6e5 };
+        T.S.bseen = T.S.bseen || {}; Object.keys(T.BADGE).forEach((i) => { T.S.bseen[i] = 1; });
+        const mk = (name, s) => ({ c: 'ROW' + name, n: name, s: Object.assign({ goal: 4, wk: 1, d, ac: 200 }, s), at: now, gone: false, rx: [] });
+        const badge = B.map((i) => [i, '2026-12-01']), stk = K.map((i) => [i, '2026-12-10']);
+        /* Home and the calendar first: every word on them whole */
+        const cut = [], look = (v) => { document.querySelectorAll('.lf-title-box, .lf-pgr-t, .lf-sk-h .lf-lab').forEach((e) => { const g = document.createRange(); g.selectNodeContents(e); const ys = [...g.getClientRects()].filter((q) => q.width > 2).map((q) => (q.top + q.bottom) / 2); if (ys.length && (e.scrollWidth > e.clientWidth + 1 || Math.max(...ys) - Math.min(...ys) > 8)) cut.push(v + ' ' + e.textContent); seen.push(e.className); }); }, seen = [];
+        T.S.goal = 6; T.lfGo('home'); await new Promise((r) => setTimeout(r, 300)); look('home'); T.lfGo('cal'); await new Promise((r) => setTimeout(r, 300)); look('cal');
+        T.FRS.on = true; T.FRS.list = [mk('Sam', { bg: badge, ...live }), mk('Christopher', { bg: badge, sk: stk, ...live }), mk('Maya', { sk: stk.slice(0, 1) }), mk('Alex', { bg: badge.slice(0, 2), ...live }), mk('Riley', {}), mk('Jo', {})].slice(0, n);
+        T.lfGo('fr'); T.lfRender(); await new Promise((r) => setTimeout(r, 900));
+        const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+        return [...document.querySelectorAll('#frBoard .fr-row:not(.is-me)')].map((r) => {
+          const b = r.querySelector('.fr-t > b'), lb = r.querySelector('.fr-live-b'), g = document.createRange(), bg = r.querySelector('.fr-bg').getBoundingClientRect(), wk = r.querySelector('.fr-wk').getBoundingClientRect();
+          let lines = 0, over = false;
+          if (lb) { g.selectNodeContents(lb); const q = [...g.getClientRects()].filter((x) => x.width > 3); const mid = q.map((x) => (x.top + x.bottom) / 2); lines = Math.max(...mid) - Math.min(...mid) < 6 ? 1 : 2; g.selectNodeContents(lb.firstChild); over = hit(g.getBoundingClientRect(), bg); }
+          const nr = document.createRange(); nr.selectNodeContents(b);
+          return { n: r.dataset.n, h: Math.round(r.getBoundingClientRect().height), lines, over, name: b.clientWidth >= b.scrollWidth, nameOver: hit(b.getBoundingClientRect(), bg), wkIn: wk.right <= innerWidth, anim: lb ? getComputedStyle(lb, '::before').animationName : '' };
+        }).concat([{ n: 'PAGE', cut, seen: new Set(seen).size, sw: document.documentElement.scrollWidth <= innerWidth, ring: [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((x) => x.name === 'fr-live-c').some((x) => /box-shadow/.test(x.cssText)) }]);
+      }, [n, NOWF, day]);
+      await c.close(); return out;
+    };
+    const at = await Promise.all([[320, 4], [375, 4], [390, 4], [320, 6], [390, 6]].map((a) => rowsAt(a[0], a[1])));
+    const all = [].concat(...at), rows = all.filter((x) => x.n !== 'PAGE'), liv = rows.filter((x) => x.lines), pg = all.filter((x) => x.n === 'PAGE');
+    ok('Training now is one line at 320, 375 and 390 wide, whatever badges they wear', liv.length === 15 && liv.every((x) => x.lines === 1), liv);
+    ok('and it never runs into the badges, nor does the name', rows.length === 24 && rows.every((x) => !x.over && !x.nameOver), rows.filter((x) => x.over || x.nameOver));
+    ok('a name as long as Christopher is never cut, even beside six badges and stickers', rows.filter((x) => x.n === 'Christopher').length === 5 && rows.every((x) => x.name && x.wkIn), rows.filter((x) => !x.name || !x.wkIn));
+    ok('a row where somebody is training is as tall as one where nobody is, and nothing runs off the side', at.slice(0, 3).every((a) => { const h = a.filter((x) => x.h).map((x) => x.h); return Math.max(...h) - Math.min(...h) <= 8; }) && pg.every((x) => x.sw), at.map((a) => a.map((x) => x.h)));
+    ok('on Home and the calendar the workout name, the goal line and the streak are each one whole line', pg.every((x) => x.seen === 3 && !x.cut.length), pg);
+    ok('the dot breathes and throws no ring, which an iPhone drew as a dark square', liv.every((x) => x.anim === 'fr-live-c') && pg.every((x) => !x.ring), [liv[0], pg[0]]);
+  }
+  /* ── ONE MESSAGE AT A TIME from the top: training with a friend says several things close together, and they lay on top of each other */
+  {
+    const run = async (W) => {
+      const c = await browser.newContext({ ...PHONE, viewport: { width: W, height: 844 }, serviceWorkers: 'block' });
+      await c.addInitScript(`try { window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__lfNoXmas = 1; localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
+      await c.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname), (r) => r.fulfill({ status: 503, body: '{}' }));
+      const p = await c.newPage(); p.on('pageerror', (e) => errors.push('banners: ' + e.message));
+      await p.route((u) => /^(localhost|127\.0\.0\.1)$/.test(u.hostname) && /\/lift\/(index\.html)?$/.test(u.pathname), async (r) => { const q = await r.fetch(); let b = await q.text(); const i = b.lastIndexOf('})();'); b = b.slice(0, i) + 'window.__bn = { lfBanner, lfTwCall, IC_LINK, lfStart };' + b.slice(i); r.fulfill({ response: q, body: b }); });
+      await p.goto(BASE + '/lift/'); await p.waitForTimeout(900);
+      const out = await p.evaluate(async () => {
+        const T = __bn, wait = (n) => new Promise((r) => setTimeout(r, n)), seen = []; let most = 0, on = true;
+        const now = () => [...document.querySelectorAll('.lf-wkdone')];
+        (function f() { const n = now(); most = Math.max(most, n.length); const t = n.map((x) => x.querySelector('b').textContent).join(' + '); if (t !== seen[seen.length - 1]) seen.push(t); if (on) requestAnimationFrame(f); })();
+        T.lfStart(null); await wait(400); now().forEach((x) => x.remove()); await wait(50); seen.length = 0; most = 0;
+        const long = 'Sam added Captain\u2019s chair knee raises', O = {};
+        T.lfBanner(T.IC_LINK, long, 'Your workout follows'); await wait(500);
+        const b = now()[0].getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(now()[0].querySelector('b')); O.long = { l: b.left, r: innerWidth - b.right, lines: new Set([...g.getClientRects()].map((q) => Math.round(q.top))).size, w: b.width };
+        T.lfTwCall({ n: 'Sam' }, 1); await wait(80);
+        const y = now(); O.set = y.map((x) => x.textContent).join(' + '); O.setSeen = y.length === 1 && getComputedStyle(y[0]).opacity === '1';
+        await wait(2700); O.back = now().map((x) => x.querySelector('b').textContent).join(' + ');
+        await wait(3900); O.clear = now().length; O.order = seen.slice(); O.most = most; seen.length = 0; most = 0;
+        /* three ordinary ones at once: each has its turn, in order */
+        ['One', 'Two', 'Three'].forEach((q) => T.lfBanner(T.IC_LINK, q, 'x')); await wait(5200); O.three = seen.filter(Boolean); O.threeMost = most;
+        /* two sets of theirs close together: the newer one, once */
+        await wait(2200); seen.length = 0; most = 0; T.lfTwCall({ n: 'Sam' }, 1); await wait(300); T.lfTwCall({ n: 'Sam' }, 2); await wait(100); O.two = now().map((x) => x.querySelector('.lf-wkd-s').textContent).join(' + '); await wait(3900); O.twoEnd = now().length; O.twoMost = most;
+        document.documentElement.style.setProperty('--log-g', 'linear-gradient(90deg, #003399, #00aaff)'); T.lfBanner(T.IC_LINK, 'x', 'y', '#3fae6a'); const ic = getComputedStyle(document.querySelector('.lf-wkd-ic')); O.ic = [ic.backgroundImage, ic.backgroundColor].join();
+        on = false; return O;
+      });
+      await c.close(); return out;
+    };
+    const bs = await Promise.all([320, 390, 430].map(run));
+    ok('Your set takes the place of a message that is up, never on top of it, and can be seen at once', bs.every((b) => /^Your setSam just finished a set$/.test(b.set) && b.setSeen && b.most === 1), bs.map((b) => [b.set, b.setSeen, b.most]));
+    ok('the message it cut short comes back after it, and then the top of the screen is clear', bs.every((b) => /^Sam added/.test(b.back) && b.clear === 0), bs.map((b) => [b.back, b.clear, b.order]));
+    ok('three at once each have their turn, in order, one at a time', bs.every((b) => b.three.join() === 'One,Two,Three' && b.threeMost === 1), bs.map((b) => [b.three, b.threeMost]));
+    ok('two sets of theirs close together read as the newer one, not as two pills', bs.every((b) => b.two === 'Sam did 2 sets' && b.twoMost === 1 && b.twoEnd === 0), bs.map((b) => [b.two, b.twoMost, b.twoEnd]));
+    ok('the mark in it is their colour, whatever accent you wear', bs.every((b) => b.ic === 'none,rgb(63, 174, 106)'), bs.map((b) => b.ic));
+    ok('a long exercise name uses the width of the phone and stays inside it', bs.every((b) => b.long.l >= 15 && b.long.r >= 15 && b.long.lines <= 2 && b.long.w > 260) && bs[2].long.lines === 1, bs.map((b) => b.long));
+  }
+  /* ── AN EARNED COLOUR IS PLAIN: its blend was painted over every button and pressed choice, with a grey streak through the middle. It is on the swatch and the name, and nowhere else */
+  {
+    const run = async (mode) => {
+      const c = await browser.newContext({ ...PHONE, colorScheme: mode, serviceWorkers: 'block' });
+      await c.addInitScript(`try { window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__lfNoXmas = 1; localStorage.setItem('lift.mode.v1', '${mode}'); localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }))}); } catch (e) {}`);
+      await c.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname), (r) => r.fulfill({ status: 503, body: '{}' }));
+      const p = await c.newPage(); p.on('pageerror', (e) => errors.push('plain colours: ' + e.message));
+      await p.route((u) => /^(localhost|127\.0\.0\.1)$/.test(u.hostname) && /\/lift\/(index\.html)?$/.test(u.pathname), async (r) => { const q = await r.fetch(); let b = await q.text(); const i = b.lastIndexOf('})();'); b = b.slice(0, i) + 'window.__pc = { THEMES, OWNER_TH, lfAccentSet, lfRender, lfAccOn, lfNameOn, lfStart, lfLum, lfRgb, lfPaintSession, get act() { return act; } };' + b.slice(i); r.fulfill({ response: q, body: b }); });
+      await p.goto(BASE + '/lift/'); await p.waitForTimeout(900);
+      const out = await p.evaluate(async () => {
+        const T = __pc, wait = (n) => new Promise((r) => setTimeout(r, n)), bad = [], low = []; let n = 0, seen = 0;
+        T.lfStart(null); await wait(300); T.lfRender();
+        /* a pressed choice fades to its colour: read where it lands */
+        const still = document.createElement('style'); still.textContent = '* { transition: none !important; }'; document.head.appendChild(still);
+        const box = document.createElement('div'); document.body.appendChild(box);
+        box.innerHTML = '<button class="lf-feel-b" aria-pressed="true"><i></i></button><button class="lf-btn is-log">Save</button><div class="lf-set is-done"><button class="lf-chk"><span></span></button></div><div class="lf-glow"></div><div class="lf-vr is-met"><i><b></b></i></div><span class="lf-wh-cap">x</span><div class="lf-cell is-now">1</div><div class="lf-ss-rest is-ready"><b class="lf-rs-c">1</b></div>';
+        const sheet = document.createElement('div'); sheet.innerHTML = '<button class="lf-feel-b" aria-pressed="true"><i></i></button>'; document.body.appendChild(sheet);
+        for (let i = 0; i < T.THEMES.length; i++) {
+          T.lfAccentSet(1200 + i, true); T.lfAccOn(sheet, 1200 + i); n++;
+          const th = T.THEMES[i], root = getComputedStyle(document.documentElement), rgb = 'rgb(' + T.lfRgb(th.c).join(', ') + ')';
+          if (root.getPropertyValue('--log').trim() !== th.c) bad.push(th.n + ' not worn');
+          [...document.querySelectorAll('body *')].forEach((e) => { if (e.closest('.lf-ng, #lfThemes, .lf-em, canvas')) return; const g = getComputedStyle(e).backgroundImage; seen++; if (e.closest('div') && (box.contains(e) || sheet.contains(e)) && /gradient/.test(g) && !e.matches('.lf-glow')) bad.push(th.n + ' ' + e.className); });
+          [box, sheet].forEach((b) => { const bg = getComputedStyle(b.querySelector('.lf-feel-b i')); if (bg.backgroundColor !== rgb || bg.backgroundImage !== 'none') bad.push(th.n + ' choice ' + bg.backgroundColor); });
+          const on = root.getPropertyValue('--on-log').trim(), a = T.lfLum(T.lfRgb(th.c)), b = T.lfLum(T.lfRgb(on)), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); if (k < 4.4) low.push(th.n + ' ' + k.toFixed(2));
+        }
+        const nm = document.createElement('b'); nm.textContent = 'Sam'; document.body.appendChild(nm); T.lfNameOn(nm, { ac: 1203 });
+        return { n, seen, bad: bad.slice(0, 8), nb: bad.length, low, name: /gradient/.test(getComputedStyle(nm).backgroundImage), svg: document.querySelectorAll('#lfAccG, #lfAccGF').length };
+      });
+      await c.close(); return out;
+    };
+    const pc = await Promise.all(['dark', 'light'].map(run));
+    ok('every earned colour is one plain colour on the buttons, the ticks, the bars and the pressed choices, on your pages and on a friend\'s, light and dark', pc.every((x) => x.n >= 20 && x.seen > 500 && !x.nb && !x.svg), pc);
+    ok('what is written on it reads: at least 4.4 to 1 on every one of them', pc.every((x) => !x.low.length), pc.map((x) => x.low));
+    ok('and the blend is still on a name', pc.every((x) => x.name), pc.map((x) => x.name));
+  }
+  /* ── A WORKOUT KEEPS WHAT YOU DID: found by running whole workouts by hand. Every one of these lost something, or put it back wrong. */
+  {
+    const AT = Date.parse('2026-12-15T09:00:00'), st = (w, r, ok, o) => Object.assign({ w, r, ok: ok ? 1 : 0 }, o || {});
+    const X3 = () => [
+      { id: 'bench', n: 'Bench press', sets: [st(60, 8), st(60, 8), st(60, 8)] },
+      { id: 'dbrow', n: 'Dumbbell row', sets: [st(30, 8, 0, { rl: 8, rr: 8 }), st(30, 8, 0, { rl: 8, rr: 8 })] },
+      { id: 'squat', n: 'Squat', sets: [st(100, 5), st(100, 5)] }];
+    const wo1 = (id, d, n) => ({ id, d, n, s: Date.parse(d + 'T07:00:00'), e: Date.parse(d + 'T08:00:00'), x: [{ id: 'dbrow', n: 'Dumbbell row', sets: [{ w: 30, r: 10, rl: 10, rr: 12 }, { w: 30, r: 9, rl: 9, rr: 9 }] }] });
+    const open = async (o) => {
+      const c = await browser.newContext(Object.assign({}, PHONE, o.w ? { viewport: { width: o.w, height: 667 } } : {}, { colorScheme: o.mode || 'dark' }));
+      const seed = { unit: o.unit || 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: o.wo || [], prog: 'ul', sex: 'm' };
+      await c.addInitScript(freeze('2026-12-15T09:00:00'));
+      await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); ${o.x ? "localStorage.setItem('lift.active.v1', " + JSON.stringify(JSON.stringify({ id: 'live', n: 'Test day', d: '2026-12-15', s: AT - 6e5, x: o.x, rest: 0, restEx: '', rang: 0 })) + ');' : ''} } localStorage.setItem('lift.mode.v1', '${o.mode || 'dark'}'); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__lfNoXmas = 1;`);
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
+      const pg = await c.newPage(); pg.setDefaultTimeout(4000); pg.on('pageerror', (e) => errors.push(String(e)));
+      await pg.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__q={get act(){return act},S:S,lfPaintSession:lfPaintSession,lfFinish:lfFinish,lfResume:lfResume,lfAim0:lfAim0,lfNextTime:lfNextTime,lfToast:lfToast,lfAsk:lfAsk,lfPrevSheet:lfPrevSheet,lfWoSheet:lfWoSheet,lfWoEdit:lfWoEdit,lfOpenAt:lfOpenAt,lfPicker:lfPicker,lfExRemove:lfExRemove,lfGo:lfGo,lfSum:lfSum,lfAddEx:lfAddEx};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(700);
+      if (o.x) { await pg.evaluate(() => { __q.lfGo('session'); __q.lfPaintSession(); }); await pg.waitForTimeout(400); }
+      return { c, pg, names: () => pg.evaluate(() => __q.act.x.map((e) => e.id).join()), cards: () => pg.evaluate(() => [...document.querySelectorAll('.lf-ex .lf-ex-n')].map((b) => b.textContent).join('|')),
+        openEx: async (i) => { await pg.evaluate((k) => __q.lfOpenAt(__q.act.x[k]), i); await pg.waitForTimeout(450); },
+        toast: () => pg.evaluate(() => { const t = document.querySelector('.lf-toast'); return t ? t.textContent : ''; }),
+        undo: async () => { await pg.evaluate(() => { const b = [...document.querySelectorAll('.lf-toast button')].find((x) => /Undo/.test(x.textContent)); if (b) b.click(); }); await pg.waitForTimeout(350); },
+        swipe: async (sel, n) => { await pg.evaluate(async ([q, k]) => { const rd = document.querySelectorAll(q)[k]; if (!rd) return; const r = rd.getBoundingClientRect(), y = r.top + r.height / 2, ev = (t, x) => rd.dispatchEvent(new PointerEvent(t, { pointerId: 7, clientX: x, clientY: y, button: 0, bubbles: true })); ev('pointerdown', r.right - 40); [-30, -80, -160, -240].forEach((d) => ev('pointermove', r.right - 40 + d)); ev('pointerup', r.right - 280); await new Promise((z) => setTimeout(z, 700)); }, [sel, n || 0]); } };
+    };
+    const SET = '.lf-ex:not(.is-fold) .lf-set.is-sw:not(.is-wu):not(.is-drop)';
+
+    /* UNDO PUTS BACK ONE SET: the exercises stay in their order, and a set ticked in between stays ticked */
+    const a = await open({ x: X3() }); await a.openEx(0);
+    const c0 = await a.cards(); await a.swipe(SET, 2); const took = await a.pg.evaluate(() => __q.act.x[0].sets.length);
+    await a.pg.evaluate((q) => document.querySelectorAll(q)[0].querySelector('.lf-chk').click(), SET); await a.pg.waitForTimeout(350); await a.undo();
+    const un = await a.pg.evaluate(() => ({ n: __q.act.x[0].sets.length, ok: __q.act.x[0].sets[0].ok, k: JSON.parse(localStorage.getItem('lift.active.v1')).x[0].sets.length })), c1 = await a.cards();
+    ok('Undo on a swiped set puts that set back, leaves the exercises in order and keeps a set ticked in between', took === 2 && un.n === 3 && un.ok === 1 && un.k === 3 && c0 === c1 && c0.split('|').length === 3, { took, un, c0, c1 });
+    /* and pressed after the workout has gone it does nothing, rather than throwing */
+    const e0 = errors.length; await a.openEx(0); await a.swipe(SET, 2); await a.pg.evaluate(() => { const b = [...document.querySelectorAll('.lf-toast button')].find((x) => /Undo/.test(x.textContent)); window.__late = b; __q.lfFinish(); if (b) b.click(); }); await a.pg.waitForTimeout(500);
+    ok('an Undo pressed after the workout is finished does nothing', errors.length === e0 && await a.pg.evaluate(() => !!window.__late && !__q.act), errors.slice(e0));
+    /* FINISHED BY MISTAKE, RESUMED WHOLE: the exercises not started come back with it */
+    const saved = await a.pg.evaluate(() => { const w = __q.S.wo[__q.S.wo.length - 1]; return { n: w.x.length, id: w.id }; });
+    const back = await a.pg.evaluate(() => { const w = __q.S.wo[__q.S.wo.length - 1]; __q.lfResume(w); return __q.act ? __q.act.x.map((e) => e.id + ':' + e.sets.length + ':' + e.sets.filter((s) => s.ok).length).join() : ''; });
+    ok('a workout finished by mistake comes back whole: the exercises still to do and the sets not ticked with it', saved.n === 1 && back === 'bench:2:1,dbrow:2:0,squat:2:0', { saved, back });
+    await a.c.close();
+    /* …unless the record was changed since, which then wins */
+    const a2 = await open({ x: X3() });
+    const ed = await a2.pg.evaluate(() => { __q.act.x[0].sets[0].ok = 1; __q.lfFinish(); const w = __q.S.wo[__q.S.wo.length - 1]; w.x[0].sets[0].r = 11; __q.lfResume(w); return __q.act.x.map((e) => e.id + ':' + e.sets.map((s) => s.r).join('/')).join(); });
+    ok('one edited since it was finished comes back as it was edited', /^bench:11/.test(ed), ed); await a2.c.close();
+
+    /* REMOVE EXERCISE can be undone, in its own place */
+    const r1 = await open({ x: X3() }), r0 = await r1.cards();
+    await r1.pg.evaluate(() => __q.lfExRemove(__q.act.x[1])); await r1.pg.waitForTimeout(400); const rq = await r1.names(), rt = await r1.toast(); await r1.undo();
+    ok('an exercise removed from the workout can be put back where it was', rq === 'bench,squat' && /Dumbbell row removed/.test(rt) && await r1.names() === 'bench,dbrow,squat' && await r1.cards() === r0, { rq, rt });
+    /* ADDING ONE YOU ALREADY HAVE says so and opens it */
+    await r1.pg.click('#lfAddEx'); await r1.pg.waitForTimeout(600); await r1.pg.fill('.lf-sheet input[type=search]', 'squat'); await r1.pg.waitForTimeout(500);
+    const pk = await r1.pg.evaluate(() => { const b = [...document.querySelectorAll('.lf-sheet .lf-list button')].find((x) => /^(Barbell )?squat/i.test(x.textContent.trim())); if (b) b.click(); return b ? b.textContent.trim().slice(0, 30) : ''; }); await r1.pg.waitForTimeout(700);
+    const pk2 = { ids: await r1.names(), t: await r1.toast(), open: await r1.pg.evaluate(() => [...document.querySelectorAll('.lf-ex:not(.is-fold) .lf-ex-n')].map((e) => e.textContent).join('|')) };
+    ok('adding an exercise that is already there says so and opens the one you have, instead of a second card nothing can open', pk2.ids === 'bench,dbrow,squat' && /already in this workout/.test(pk2.t) && /squat/i.test(pk2.open), { pk, pk2 });
+    /* A COMMA IS A DECIMAL POINT */
+    await r1.openEx(0); await r1.pg.locator(SET).first().locator('input').first().fill('62,5'); const cm = await r1.pg.evaluate(() => __q.act.x[0].sets[0].w);
+    ok('62,5 typed on a phone that uses a comma is 62.5', cm === 62.5, cm);
+    /* FINISH is 44 to press though it is drawn small */
+    const fin = await r1.pg.evaluate(() => { const b = document.querySelector('#lfFinHd'); window.scrollTo(0, 0); const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; let u = 0, d = 0; const own = (yy) => { const h = document.elementFromPoint(x, yy); return h === b || h && b.contains(h); }; while (u < 60 && own(y - u - 1)) u++; while (d < 60 && own(y + d + 1)) d++; return { h: Math.round(r.height), own: u + d + 1 }; });
+    ok('Finish is drawn small and is at least 44px to press', fin.h <= 30 && fin.own >= 44, fin);
+    /* A LONG MESSAGE WRAPS, and it is gone when a question comes up */
+    await r1.c.close();
+    const n1 = await open({ x: X3(), w: 320 });
+    const tl = await n1.pg.evaluate(async () => { __q.lfToast('That exercise is already in this superset with another one'); await new Promise((z) => setTimeout(z, 400)); const t = document.querySelector('.lf-toast'), s = t.querySelector('span'), rg = document.createRange(); rg.selectNodeContents(s); const r = rg.getBoundingClientRect(), b = t.getBoundingClientRect(); const o = { l: r.left, r: r.right, bl: b.left, br: b.right, W: innerWidth }; __q.lfAsk('Discard?', 'The sets you logged go.', 'Discard', () => {}); await new Promise((z) => setTimeout(z, 300)); o.left = document.querySelectorAll('.lf-toast').length; o.ask = !!document.querySelector('.lf-sheet'); return o; });
+    ok('a long message wraps inside a small phone, and never lies over a question', tl.l >= 0 && tl.r <= tl.W && tl.bl >= 0 && tl.br <= tl.W && tl.l >= tl.bl && tl.r <= tl.br && tl.left === 0 && tl.ask, tl); await n1.c.close();
+
+    /* SUPERSETS: the one reps box is both sides; a round added by mistake comes out, and an ordinary one does not */
+    const sx = X3().slice(0, 2); sx.forEach((e) => { e.ss = 'aa'; e.sets.forEach((s) => { if (s.rl) { s.rl = 8; s.rr = 8; } }); }); sx[0].sets.length = 2;
+    const s1 = await open({ x: sx }); await s1.openEx(0);
+    const bx = await s1.pg.evaluate(() => { const rows = [...document.querySelectorAll('.lf-ssr')][0].querySelectorAll('.lf-ssr-r'), i = rows[1].querySelectorAll('input')[1]; i.value = '11'; i.dispatchEvent(new Event('input', { bubbles: true })); const s = __q.act.x[1].sets[0]; return { r: s.r, rl: s.rl, rr: s.rr, sw: document.querySelectorAll('.lf-ssr.is-sw').length }; });
+    ok('reps typed in a superset count for both sides of a single-side lift', bx.r === 11 && bx.rl === 11 && bx.rr === 11, bx);
+    await s1.pg.evaluate(() => { [...document.querySelectorAll('button')].find((b) => /^\+ Round$/.test(b.textContent.trim())).click(); }); await s1.pg.waitForTimeout(400);
+    const rn = await s1.pg.evaluate(() => ({ n: __q.act.x.map((e) => e.sets.length).join(), sw: [...document.querySelectorAll('.lf-ssr')].map((r) => +r.classList.contains('is-sw')).join() }));
+    await s1.swipe('.lf-ssr.is-sw', 0); const rm = await s1.pg.evaluate(() => __q.act.x.map((e) => e.sets.length).join()); await s1.undo(); const ru = await s1.pg.evaluate(() => __q.act.x.map((e) => e.sets.length).join());
+    ok('a round added with + Round can be swiped away again and put back, and the rounds of the plan cannot', bx.sw === 0 && rn.n === '3,3' && rn.sw === '0,0,1' && rm === '2,2' && ru === '3,3', { rn, rm, ru }); await s1.c.close();
+
+    /* A DROP IN POUNDS is a weight there is a plate for */
+    const LBK = 0.45359237, l1 = await open({ unit: 'lb', x: [{ id: 'bench', n: 'Bench press', sets: [st(Math.round(185 * LBK * 1e4) / 1e4, 8, 1), st('', '')] }] }); await l1.openEx(0);
+    await l1.pg.evaluate(() => document.querySelector('.lf-ex:not(.is-fold) .lf-drop-add').click()); await l1.pg.waitForTimeout(400);
+    const dp = await l1.pg.evaluate(() => { const i = document.querySelector('.lf-set.is-drop input'); return i ? i.value : ''; });
+    ok('a drop set in pounds suggests a weight in fives', dp === '150', dp); await l1.c.close();
+
+    /* EDITING A FINISHED WORKOUT keeps the left and the right, and the list under it follows */
+    const h1 = await open({ wo: [wo1('w1', '2026-12-10', 'First'), wo1('w2', '2026-12-12', 'Second')] });
+    const hs = await h1.pg.evaluate(async () => {
+      const wait = (n) => new Promise((r) => setTimeout(r, n)), o = {}, btn = (t) => [...document.querySelectorAll('.lf-sheet button')].reverse().find((b) => b.textContent.trim() === t), rows = () => [...document.querySelectorAll('.lf-sheet .lf-list')][0].textContent;
+      __q.lfPrevSheet(); await wait(500); o.n0 = rows();
+      __q.lfWoEdit(__q.S.wo[0]); await wait(500);
+      const nm = [...document.querySelectorAll('#lfEdN')].pop(); nm.value = 'Renamed'; nm.dispatchEvent(new Event('input', { bubbles: true })); btn('+ Add set').click(); await wait(100);
+      const sv = [...document.querySelectorAll('.lf-sheet button')].reverse().find((b) => /^Save/.test(b.textContent.trim())); o.sv = !!sv; if (sv) sv.click(); await wait(600);
+      o.sets = __q.S.wo[0].x[0].sets.map((q) => [q.r, q.rl, q.rr].join('/')).join(); o.n1 = rows(); return o;
+    });
+    ok('saving an edited workout keeps the reps of each side, and an added set has both', hs.sv && hs.sets === '10/10/12,9/9/9,9/9/9', hs);
+    ok('the list of workouts behind it shows the change straight away', /First/.test(hs.n0) && /Renamed/.test(hs.n1) && !/First/.test(hs.n1), hs);
+    const dl = await h1.pg.evaluate(async () => {
+      const wait = (n) => new Promise((r) => setTimeout(r, n)), rows = () => [...document.querySelectorAll('.lf-sheet .lf-list')][0].textContent, o = {};
+      __q.lfWoEdit(__q.S.wo[1]); await wait(500); const d = [...document.querySelectorAll('#lfEdDel')].pop(); if (d) d.click(); await wait(500);
+      const y = [...document.querySelectorAll('button')].filter((b) => b.textContent.trim() === 'Delete' && b.id !== 'lfEdDel').pop(); if (y) y.click(); await wait(700); o.n = __q.S.wo.length; o.gone = !/Second/.test(rows());
+      const u = [...document.querySelectorAll('.lf-toast button')].find((x) => /Undo/.test(x.textContent)); if (u) u.click(); await wait(300); o.back = /Second/.test(rows()) && __q.S.wo.length === 2; return o;
+    });
+    ok('a workout deleted leaves the list it was opened from, and Undo brings it back there', dl.n === 1 && dl.gone && dl.back, dl); await h1.c.close();
+
+    /* WORDS: a hold is seconds, a bodyweight lift is not told to find a weight, and one set is a set */
+    const z1 = await open({ x: X3() });
+    const wd = await z1.pg.evaluate(() => { const f = (id, tg) => __q.lfAim0({ id, n: id, tg, sets: [] }, null).note, sm = __q.lfSum([[1, 'sets'], [2, 'sets'], [1, 'workouts']]); return { plank: f('plank', [3, 30, 45, 'seconds']), pull: f('pullup', [3, 8, 12]), bench: f('bench', [3, 8, 12]), sum: sm ? [...sm.querySelectorAll('span')].map((x) => x.textContent).join() : '' }; });
+    ok('first times read right: a hold in seconds, a bodyweight lift by its reps, a weight to find for the rest', /Hold for 30\D+45 seconds/.test(wd.plank) && /^First time\. Aim for/.test(wd.pull) && /Find a weight/.test(wd.bench), wd);
+    ok('one set is a set and one workout is a workout', wd.sum === 'set,sets,workout', wd.sum); await z1.c.close();
+    /* THE GREYED FIGURES can be read, light and dark */
+    const lum = (c) => { const f = c.map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, rat = (x, y) => (Math.max(x, y) + .05) / (Math.min(x, y) + .05), out = {};
+    for (const mode of ['dark', 'light']) { const g = await open({ x: X3(), mode }); out[mode] = await g.pg.evaluate(() => { const d = document.createElement('i'); document.body.appendChild(d); const v = (n) => { d.style.color = 'var(' + n + ')'; const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d'); x.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg'); x.fillRect(0, 0, 1, 1); x.fillStyle = getComputedStyle(d).color; if (n !== '--bg') x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); }; return { ph: v('--ph'), card: v('--card') }; }); await g.c.close(); out[mode] = rat(lum(out[mode].ph), lum(out[mode].card)); }
+    ok('a suggested figure in an empty box is at least 4 to 1 on its card, light and dark', out.dark >= 4 && out.light >= 4, out);
+  }
+  /* ── THE CYCLE SCREENS AGREE: one record, read the same way on every screen of it. The predictions were right; the history, the ring and the words beside them were not always. */
+  {
+    const ds = (...runs) => { const o = {}; runs.forEach(([a, n]) => { const d0 = Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10)); for (let i = 0; i < n; i++) o[new Date(d0 + i * 864e5).toISOString().slice(0, 10)] = 2; }); return o; };
+    const every = (last, len, k, n) => { const o = [], d0 = Date.UTC(+last.slice(0, 4), +last.slice(5, 7) - 1, +last.slice(8, 10)); for (let i = 0; i < k; i++) o.push([new Date(d0 - i * len * 864e5).toISOString().slice(0, 10), n || 5]); return ds(...o); };
+    const open = async (cy, o) => {
+      o = o || {}; const c = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, PHONE, o.w ? { viewport: { width: o.w, height: 667 } } : {}));
+      const seed = Object.assign({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul', sex: 'f', cy: Object.assign({ on: 1, pl: 5, cl: 28, d: {}, sx: {} }, cy) }, o.seed || {});
+      await c.addInitScript(`(() => { const F = new Date(localStorage.getItem('__at') || '${o.at || '2026-12-15'}T09:00:00').getTime(), R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [F])); } static now() { return F; } }; })()`);
+      await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1;`);
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
+      const pg = await c.newPage(); pg.setDefaultTimeout(4000); pg.on('pageerror', (e) => errors.push(String(e)));
+      await pg.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__c={S:S,lfCyOpen:lfCyOpen,lfCyStats:lfCyStats,lfCyPhases:lfCyPhases,lfCyTrainLine:lfCyTrainLine,lfCyFill:lfCyFill,lfEzOn:lfEzOn,ymd:ymd,today:today,set page(v){calCyPage=v},set mode(v){calMode=v},lfRenderCal:lfRenderCal};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      const load = async () => { await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(600); await pg.evaluate(() => document.querySelector('.lf-bar [data-v="cal"]').click()); await pg.waitForTimeout(300); await pg.evaluate(() => { __c.mode = 'cycle'; __c.lfRenderCal(); }); await pg.waitForTimeout(500); };
+      await load();
+      return { c, pg, load, hist: async () => { await pg.evaluate(() => __c.lfCyOpen('hist')); await pg.waitForTimeout(500); return pg.evaluate(() => { const t = (q) => { const e = document.querySelector('#lfCal ' + q); return e ? e.textContent : ''; }; return { sum: t('#lfCySum'), cap: t('.lf-cyc-c'), note: t('.lf-cyc-note'), lock: t('#lfCyLock p') }; }); },
+        at: async (d) => { await pg.evaluate((k) => localStorage.setItem('__at', k), d); await load(); } };
+    };
+    const ring = (pg) => pg.evaluate(() => { const p = [...document.querySelectorAll('#lfCyCard path')], on = (c) => p.map((x, i) => x.classList.contains(c) ? i + 1 : 0).filter(Boolean).join(); return { m: on('is-m'), o: on('is-o'), t: document.querySelector('#lfCyCard .lf-cyring-c').getAttribute('aria-label') }; });
+
+    /* A GAP WHERE A PERIOD WAS NOT LOGGED is left out everywhere, and its own page says so */
+    const g = await open({ d: ds(['2026-04-01', 5], ['2026-04-29', 5], ['2026-05-27', 5], ['2026-11-10', 5], ['2026-12-08', 5]) });
+    const gr = await g.pg.evaluate(() => document.querySelector('#lfCyHistRow').textContent), gh = await g.hist();
+    await g.pg.evaluate(() => { const r = [...document.querySelectorAll('.lf-cyr')].find((x) => /167 days/.test(x.textContent)); if (r) r.click(); }); await g.pg.waitForTimeout(500);
+    const gd = await g.pg.evaluate(() => { const c = document.querySelector('#lfCyOne'), k = c.getBoundingClientRect(), i = [...c.querySelectorAll('.lf-cys-s i')].map((x) => x.getBoundingClientRect()); return { t: c.textContent, n: i.length, out: i.filter((r) => r.right > k.right || r.left < k.left || r.bottom > k.bottom).length }; });
+    ok('months with nothing logged are not a cycle: the row, the card and the graph all say 28 days, and that gap has no ovulation day', /usually 28 days/.test(gr) && /28 days/.test(gh.sum) && !/167|Varies/.test(gh.sum) && /28 days/.test(gh.cap) && !/Ovulation/.test(gd.t) && /period may be missing/.test(gd.t), { gr, gh, gd: gd.t });
+    ok('and every one of its days is drawn inside the card', gd.n === 167 && gd.out === 0, gd); await g.c.close();
+    const g3 = await open({ d: ds(['2026-08-04', 5], ['2026-09-01', 5], ['2026-10-27', 5], ['2026-11-24', 5]) }, { w: 320 }), g3h = await g3.hist();
+    const g3p = await g3.pg.evaluate(() => { const l = document.querySelector('#lfCyList').getBoundingClientRect(); return { dots: [...document.querySelectorAll('.lf-cys-s i')].filter((x) => x.getBoundingClientRect().right > l.right - 1).length, pills: [...document.querySelectorAll('.lf-cyc .lf-pill')].filter((b) => { const rg = document.createRange(); rg.selectNodeContents(b); const t = rg.getBoundingClientRect(), k = b.getBoundingClientRect(); return t.left < k.left || t.right > k.right; }).length }; });
+    ok('one forgotten period does not make the cycle vary, and at 320 its dots and the graph\'s buttons stay inside', !/56|Varies/.test(g3h.sum) && g3p.dots === 0 && g3p.pills === 0, { g3h, g3p }); await g3.c.close();
+
+    /* LONGER THAN USUAL is against her own */
+    const l38 = await open({ d: every('2026-12-01', 38, 5) }), h38 = await l38.hist(); await l38.c.close();
+    const l45 = await open({ d: ds(['2026-08-04', 5], ['2026-09-01', 5], ['2026-09-29', 5], ['2026-10-27', 5], ['2026-12-08', 5]) }), h45 = await l45.hist(); await l45.c.close();
+    ok('38 days every time is not called longer than usual, and one that is unlike her others still is', h38.note === '' && /Steady/.test(h38.sum) && h45.note === 'Longer than usual' && /Last was long/.test(h45.sum), { h38, h45 });
+
+    /* THE RING IS WHAT WAS LOGGED, and the same three days as everywhere else */
+    const r1 = await open({ d: every('2026-12-03', 28, 4) }), q1 = await ring(r1.pg); await r1.c.close();
+    const r2 = await open({ d: Object.assign(every('2026-11-01', 28, 3), ds(['2026-11-29', 11])) }, { at: '2026-12-14' }), q2 = await ring(r2.pg); await r2.c.close();
+    ok('the ring shows three days around ovulation, and a period as long as it was logged', q1.o === '14,15,16' && q1.m === '1,2,3,4,5' && q2.m === '1,2,3,4,5,6,7,8,9,10,11', { q1, q2 });
+    /* NO DAY IN TWO PHASES */
+    const sh = await open({ cl: 21, pl: 7, d: every('2026-12-08', 21, 4, 7) }), pl = await sh.pg.evaluate(() => [...__c.lfCyPhases().querySelectorAll('.lf-cyp')].map((r) => r.querySelector('b').textContent + ' ' + r.querySelector('.lf-num').textContent)); await sh.c.close();
+    ok('in a short cycle no day is in two phases and no phase is listed without days', pl.join() === 'Period Days 1–7,Ovulation Days 8–9,Luteal Days 10–21', pl);
+
+    /* FLYING WEST does not end a period */
+    const fw = await open({ op: '2026-12-16', d: Object.assign(every('2026-11-18', 28, 3), { '2026-12-16': 2 }) }, { at: '2026-12-16' });
+    await fw.at('2026-12-15'); const f1 = await fw.pg.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).cy.op); await fw.at('2026-12-17'); const f2 = await fw.pg.evaluate(() => ({ op: __c.S.cy.op, t: document.querySelector('#lfCyCard .lf-cyring-c').getAttribute('aria-label') })); await fw.c.close();
+    ok('a period started before flying west is still going when the date catches up', f1 === '2026-12-16' && f2.op === '2026-12-16' && /Period, ongoing Day 2/.test(f2.t), { f1, f2 });
+
+    /* THE DAY'S LINE NEVER ARGUES WITH THE WEIGHTS */
+    const ez = await open({ d: every('2026-12-03', 28, 4), sx: { '2026-12-15': ['energy'] } }, { seed: { ez: ['2026-12-14'] } }), e1 = await ez.pg.evaluate(() => ({ on: __c.lfEzOn(), l: __c.lfCyTrainLine('2026-12-15') })); await ez.c.close();
+    const cb = await open({ d: every('2026-12-03', 28, 4), sx: { '2026-12-15': ['cramps', 'back'] } }), e2 = await cb.pg.evaluate(() => __c.lfCyTrainLine('2026-12-15')); await cb.c.close();
+    ok('in an easier week the line says the weights are lighter, never to take the next step; and holding everything allows for lighter', e1.on && e1.l.t === 'Easier week' && /already lighter/.test(e1.l.s) && /or lighter/.test(e2.s), { e1, e2 });
+
+    /* TURNED OFF IS NOT DELETED, so it can be deleted from there */
+    const del = async (seed) => { const p = await open({ on: 0, d: every('2026-12-03', 28, 2) }, { seed }); const o = await p.pg.evaluate(async () => { document.querySelector('.lf-bar [data-v="you"]').click(); const w = (n) => new Promise((r) => setTimeout(r, n)); await w(300); const r = document.querySelector('#lfRowCycle'), o = { row: !!r }; const b = document.createElement('div'); document.body.appendChild(b); __c.lfCyFill(b); const d = b.querySelector('#lfCyDel'); o.btn = !!d; if (d) d.click(); await w(400); const y = [...document.querySelectorAll('button')].filter((x) => x.textContent.trim() === 'Delete').pop(); if (y) y.click(); await w(400); o.left = !!__c.S.cy && Object.keys(__c.S.cy.d || {}).length; o.after = !!document.querySelector('#lfRowCycle'); return o; }); await p.c.close(); return o; };
+    const d1 = await del({}), d2 = await del({ sex: 'm' });
+    ok('what was logged can be deleted with tracking off, whatever sex is chosen, and the row goes once there is nothing to delete', d1.row && d1.btn && !d1.left && d2.row && d2.btn && !d2.left && !d2.after, { d1, d2 });
+
+    /* THE WHOLE CARD OF A FOLD IS THE PRESS; and logging just after a period ended says it was added to it */
+    const fo = await open({ d: ds(['2026-10-13', 5], ['2026-11-10', 5], ['2026-12-08', 5]) });
+    const fp = await fo.pg.evaluate(() => { const c = document.querySelector('#lfCyPh'), b = c.querySelector('button'); c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(), x = r.left + r.width / 2, own = (y) => { const h = document.elementFromPoint(x, y); return h === b || !!h && b.contains(h); }; return { h: r.height, top: own(r.top + 3), bot: own(r.bottom - 3) }; });
+    ok('pressing anywhere on the shut Phases and training card opens it', fp.h > 44 && fp.top && fp.bot, fp);
+    await fo.pg.evaluate(() => { const b = document.querySelector('#lfCyLog'); if (b) b.click(); }); await fo.pg.waitForTimeout(500);
+    const ft = await fo.pg.evaluate(() => { const t = document.querySelector('.lf-toast'); return t ? t.textContent : ''; });
+    ok('a day logged just after a period ended is said to be part of it', /Added to this period, day 8/.test(ft), ft); await fo.c.close();
+  }
+  /* ── AROUND A WORKOUT: splits, the library, the plans and the week, found by going through them by hand */
+  {
+    const open = async (o) => {
+      o = o || {}; const c = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, PHONE, o.vp ? { viewport: o.vp } : {}));
+      const seed = Object.assign({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul', sex: 'm' }, o.seed || {});
+      await c.addInitScript(freeze('2026-12-16T09:00:00'));
+      await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__lfNoXmas = 1;`);
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
+      const pg = await c.newPage(); pg.setDefaultTimeout(4000); pg.on('pageerror', (e) => errors.push(String(e)));
+      await pg.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__a={get act(){return act},get S(){return S},RESTORE:lfApplyBackup,PROGRAMS:PROGRAMS,lfProg:lfProg,lfExForm:lfExForm,exById:exById,lfEzDue:lfEzDue,lfEzEnd:lfEzEnd,lfSplitForm:lfSplitForm,lfStart:lfStart,lfDaySpec:lfDaySpec,lfSecondPicker:lfSecondPicker,lfLibSheet:lfLibSheet,lfProgManage:lfProgManage,lfPlansSheet:lfPlansSheet,lfRender:lfRender,lfRenderHome:lfRenderHome,lfWeekSheet:lfWeekSheet,frJoin:frJoin,lfLs:lfLs,allRt:allRt};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      const load = async () => { await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(700); }; await load();
+      return { c, pg, load, undo: async () => { await pg.evaluate(() => { const b = [...document.querySelectorAll('.lf-toast button')].find((x) => /Undo/.test(x.textContent)); if (b) b.click(); }); await pg.waitForTimeout(500); }, toast: () => pg.evaluate(() => { const t = document.querySelector('.lf-toast'); return t ? t.textContent : ''; }) };
+    };
+    const PG = [{ id: 'umine1', n: 'Mine', ic: 'trophy', d: [{ id: 'umine1a', w: 3, n: 'Legs day', sp: 'Quads', x: [['squat', 4, 6, 10], ['xmine', 3, 8, 12]], ss: [] }, { id: 'umine1b', w: 5, n: 'Only mine', sp: '', x: [['xmine', 3, 8, 12]], ss: [] }] }];
+    const EX = [{ id: 'xmine', n: 'My machine', m: 'Quads', t: 'w', c: 0 }];
+    const L = (id, d, o) => Object.assign({ id, d, n: 'Push', s: Date.parse(d + 'T07:00:00'), e: Date.parse(d + 'T08:00:00'), x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }, o || {});
+
+    /* AN EXERCISE DELETED comes off your splits, and Undo puts it back in them */
+    const a = await open({ seed: { pg: PG, ex: EX, prog: 'umine1' } });
+    await a.pg.evaluate(() => __a.lfExForm(__a.exById('xmine'))); await a.pg.waitForTimeout(500);
+    await a.pg.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)); [...document.querySelectorAll('.lf-sheet button')].find((b) => /^Delete/.test(b.textContent.trim())).click(); await w(400); [...document.querySelectorAll('button')].filter((b) => b.textContent.trim() === 'Delete').pop().click(); await w(600); });
+    const pgOf = () => a.pg.evaluate(() => ({ s: (__a.S.pg || []).map((g) => g.ic + ':' + g.d.map((d) => d.n + '=' + d.x.map((x) => x[0]).join('+')).join('/')).join(), p: __a.lfProg().days.filter((r) => !r.choice && r.ex.length).map((r) => r.n + '=' + r.ex.join('+')).join('/') }));
+    const g1 = await pgOf(); await a.undo(); const g2 = await pgOf();
+    ok('an exercise you delete comes off your own splits, a day with nothing left goes with it, and Undo puts both back', g1.s === 'trophy:Legs day=squat' && g1.p === 'Legs day=squat' && /Legs day=squat\+xmine\/Only mine=xmine/.test(g2.s) && /Only mine=xmine/.test(g2.p), { g1, g2 });
+    ok('the icon chosen for a split is still there the next time the app opens', /^trophy:/.test(g1.s), g1.s);
+    /* THE LIST OF SPLITS follows an Undo over it */
+    const m = await a.pg.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)), t = () => [...document.querySelectorAll('.lf-sheet')].pop().textContent; __a.lfProgManage(); await w(500); [...document.querySelectorAll('[data-p="umine1"] [data-a="rm"]')].pop().click(); await w(700); const o = { gone: !/Mine/.test(t()) }; [...document.querySelectorAll('.lf-toast button')].find((x) => /Undo/.test(x.textContent)).click(); await w(700); o.back = /Mine/.test(t()); o.ttl = /Your splits/.test(t()); return o; });
+    ok('a split removed and put back is back in the list it was removed from', m.gone && m.back && m.ttl, m); await a.c.close();
+
+    /* A BACKUP RESTORED is on your split at once */
+    const b = await open(), bk = JSON.stringify({ v: 1, unit: 'kg', goal: 3, tour: true, wo: [], ex: EX, pg: PG, prog: 'umine1' });
+    await b.pg.evaluate((t) => { window.__bk = t; }, bk);
+    const r0 = await b.pg.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)); __a.RESTORE(window.__bk, null); await w(300); document.querySelector('.lf-bar [data-v="home"]').click(); await w(300); return { p: __a.lfProg().n || '', home: document.querySelector('#lfPick').textContent, days: __a.lfProg().days.length }; });
+    await b.undo(); const r1 = await b.pg.evaluate(() => ({ prog: __a.S.prog, mine: Object.keys(__a.PROGRAMS).indexOf('umine1') >= 0 }));
+    ok('a restored backup is on its own split straight away, and Undo takes that split away again', r0.home === 'Legs day' && r1.prog === 'ul' && !r1.mine, { r0, r1 }); await b.c.close();
+
+    /* AN EASIER WEEK is not offered again for the sessions that brought the last one on */
+    const wk = ['2026-12-01', '2026-12-03', '2026-12-05'].map((d, i) => L('w' + i, d)), after = ['2026-12-13', '2026-12-14', '2026-12-15'].map((d, i) => L('n' + i, d)), ft = (l, k) => l.reduce((o, w) => { o[w.id] = [k]; return o; }, {});
+    const due = async (seed) => { const p = await open({ seed }); const o = await p.pg.evaluate(() => __a.lfEzDue()); await p.c.close(); return o; };
+    const e1 = await due({ wo: wk, ft: ft(wk, 'weak') }), e2 = await due({ wo: wk, ft: ft(wk, 'weak'), ez: ['2026-12-06'] }), e3 = await due({ wo: wk.concat(after), ft: Object.assign(ft(wk, 'weak'), ft(after, 'weak')), ez: ['2026-12-06'] });
+    const ee = await open({ seed: { wo: wk, ft: ft(wk, 'weak'), ez: ['2026-12-16'] } }), e4 = await ee.pg.evaluate(() => { __a.lfEzEnd(); return __a.lfEzDue(); }); await ee.c.close();
+    ok('an easier week is offered after three rough sessions, not again when it ends or is ended early, and again after three new ones', e1 === true && e2 === false && e3 === true && e4 === false, { e1, e2, e3, e4 });
+
+    /* MAKING A SPLIT loses nothing without saying so */
+    const s = await open(), day = (w, n, ids) => ({ w, n, ex: ids.map((i) => ({ id: i[0], raw: i[1] || '', sets: 3, lo: 8, hi: 12 })) });
+    await s.pg.evaluate((d) => __a.lfSplitForm(d, 'Test'), [day(1, 'Push', [['bench'], ['', 'Gribble raises']]), day(3, 'Pull', [['dbrow']])]); await s.pg.waitForTimeout(500);
+    const wds = () => s.pg.evaluate(() => [...document.querySelectorAll('.lf-sp-day')].map((x) => x.querySelector('select').selectedOptions[0].textContent + ' ' + x.querySelector('.lf-sp-n').value).join());
+    await s.pg.locator('.lf-sp-w').first().selectOption('3'); await s.pg.waitForTimeout(200); const w1 = await wds();
+    ok('choosing a weekday another day has swaps the two', w1 === 'Wed Push,Mon Pull', w1);
+    await s.pg.fill('#lfSpPaste', 'Friday\nBench press 4x8\nOverhead press 3x10'); await s.pg.waitForTimeout(700); const w2 = await wds(), t2 = await s.toast(); await s.undo(); const w3 = await wds();
+    ok('pasting over days you built says so and can be undone', /^Fri/.test(w2) && /replaced/.test(t2) && w3 === w1, { w2, t2, w3 });
+    await s.pg.click('#lfSpSave'); await s.pg.waitForTimeout(500);
+    const q1 = await s.pg.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)), o = { t: document.body.textContent.indexOf('1 exercise is not matched') >= 0 && document.body.textContent.indexOf('Gribble raises is left out') >= 0, n: (__a.S.pg || []).length }; const gb = [...document.querySelectorAll('button')].filter((b) => b.textContent.trim() === 'Go back').pop(); if (gb) gb.click(); await w(400); o.still = !!document.querySelector('#lfSpSave'); return o; });
+    await s.pg.evaluate(() => { const x = [...document.querySelectorAll('.lf-sheet')].pop().querySelector('[aria-label="Close"]'); if (x) x.click(); else document.querySelector('.lf-scrim').click(); }); await s.pg.waitForTimeout(600);
+    const t4 = await s.toast(), cl = await s.pg.evaluate(() => !document.querySelector('#lfSpSave')); await s.undo(); const w4 = await wds();
+    ok('an exercise that was not matched is named before it is left out, and Go back keeps the form', q1.t && q1.n === 0 && q1.still, q1);
+    ok('a split closed half made can be opened again as it was', cl && /Split not saved/.test(t4) && w4 === w1, { t4, w4 });
+    await s.pg.evaluate(() => { const b = document.querySelector('#lfSpSave'); if (b) b.click(); }); await s.pg.waitForTimeout(400); await s.pg.evaluate(() => { const sw = [...document.querySelectorAll('button')].filter((b) => b.textContent.trim() === 'Save without').pop(); if (sw) sw.click(); }); await s.pg.waitForTimeout(700);
+    const sv = await s.pg.evaluate(() => (__a.S.pg || []).map((g) => g.n + ':' + g.d.map((d) => d.w + d.x.map((x) => x[0]).join('+')).sort().join('/')).join()); ok('and saved without it, the rest is all there', sv === 'Test:1dbrow/3bench', sv); await s.c.close();
+
+    /* CARDIO IS NOT THE WEIGHTS: after a run and a class the day can still be lifted; after one lift the button says it is a second session, after two it says why not */
+    const now = '2026-12-16', T0 = Date.parse(now + 'T06:00:00'), run = { id: 'r', d: now, n: 'Run', s: T0, e: T0 + 18e5, x: [], cd: { k: 'run', m: 30 } }, cls = { id: 'k', d: now, n: 'Yoga', s: T0 + 2e6, e: T0 + 4e6, x: [], ac: { k: 'yoga', m: 30 } }, lift = (i) => L('l' + i, now, { s: T0 - 2e7 + i, e: T0 - 1e7 + i });
+    const spec = async (wo) => { const p = await open({ seed: { wo } }); const o = await p.pg.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)), o = { n: __a.S.wo.length, home: !!document.querySelector('#lfAgain') }; __a.lfDaySpec(__a.lfProg().days.find((r) => !r.choice && r.ex.length)); await w(400); const b = [...document.querySelectorAll('.lf-sheet .lf-btn.is-log')].pop(); o.t = b.textContent; o.dis = b.disabled; if (!b.disabled) b.click(); await w(400); o.on = !!__a.act; return o; }); await p.c.close(); return o; };
+    const c1 = await spec([run, cls]), c2 = await spec([lift(1)]), c3 = await spec([lift(1), lift(2)]);
+    ok('after cardio and a class the day\'s weights still start, from Home and from the split', c1.n === 2 && c1.home && /^Start /.test(c1.t) && !/second/.test(c1.t) && c1.on, c1);
+    ok('the start button in a split says a second session is one and starts it, and after two says that is the limit', c2.t === 'Start as second session' && c2.on && c3.t === 'Two sessions today is the limit' && c3.dis, { c2, c3 });
+    const fj = await open({ seed: { wo: [lift(1)] } }), fj1 = await fj.pg.evaluate(async () => { __a.frJoin({ c: 'ABCD2345', n: 'Sam' }, { cur: { n: 'Leg day', x: [{ n: 'Squat', d: [], l: 3 }] } }); await new Promise((r) => setTimeout(r, 500)); const n = document.querySelector('.lf-ss-name'); return { on: !!__a.act, n: n ? n.value : '' }; }); await fj.c.close();
+    ok('training with a friend starts though you have trained today, and the title is the workout\'s name', fj1.on && fj1.n === 'Leg day', fj1);
+    /* TODAY'S OWN WORKOUT is there for a second session */
+    const td = await open({ seed: { wo: [lift(1)], tdy: { d: now, rt: { id: 'tdy', n: 'Arms and shoulders', sp: '2 exercises', ex: ['bench', 'dbrow'], tg: { bench: [3, 8, 12], dbrow: [3, 8, 12] } } } } });
+    const td1 = await td.pg.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)); __a.lfSecondPicker(__a.S.wo[0]); await w(400); const b = document.querySelector('.lf-sheet .lf-li'), t = b.textContent; b.click(); await w(400); return { t, n: __a.act && __a.act.n }; }); await td.c.close();
+    ok('a workout set for today is first in the list for a second session', /Arms and shoulders/.test(td1.t) && td1.n === 'Arms and shoulders', td1);
+
+    /* THE LIBRARY: a search is of every group, and the list follows what is made over it */
+    const l = await open(); await l.pg.evaluate(() => __a.lfLibSheet()); await l.pg.waitForTimeout(500);
+    await l.pg.fill('.lf-sheet input[type=search]', 'squat'); await l.pg.waitForTimeout(300); const l1 = await l.pg.evaluate(() => document.querySelectorAll('#lfLibList .lf-li').length);
+    await l.pg.fill('.lf-sheet input[type=search]', 'zz my new'); await l.pg.click('#lfNewEx'); await l.pg.waitForTimeout(500);
+    const l2 = await l.pg.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)), sh = [...document.querySelectorAll('.lf-sheet')].pop(), i = sh.querySelector('input'); i.value = 'Zz my new lift'; i.dispatchEvent(new Event('input', { bubbles: true })); const b = [...sh.querySelectorAll('button')].filter((x) => /^(Save|Create|Add)/.test(x.textContent.trim())).pop(); b.click(); await w(600); return { made: __a.S.ex.map((e) => e.n).join(), list: document.querySelector('#lfLibList').textContent }; });
+    ok('the library finds a squat whichever group is open, and a new exercise is in it straight away', l1 > 2 && /Zz my new lift/.test(l2.made) && /Zz my new lift/.test(l2.list), { l1, l2 }); await l.c.close();
+
+    /* THE DAY SHEET says what the workout starts with, whatever volume you train at */
+    const v = await open({ seed: { ls: 'h' } }), v1 = await v.pg.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)), rt = __a.lfProg().days.find((r) => !r.choice && r.ex.length), o = { ls: __a.lfLs() }; __a.lfDaySpec(rt); await w(400); o.sheet = [...document.querySelectorAll('.lf-sheet .lf-li')].map((x) => x.querySelector('b').textContent + ' ' + x.querySelector('.lf-li-r').textContent).join('|'); [...document.querySelectorAll('.lf-sheet .lf-btn.is-log')].pop().click(); await w(400); o.act = __a.act.x.map((e) => e.n + ' ' + e.tg[0] + ' × ' + e.tg[1] + '–' + e.tg[2] + (e.tg[3] ? ' ' + e.tg[3] : '')).join('|'); return o; }); await v.c.close();
+    ok('a day\'s sheet lists the sets and reps the workout will start with at every volume', v1.ls === 'h' && /2 × 5–8/.test(v1.sheet) && v1.sheet === v1.act, v1);
+
+    /* EVERY PLAN CAN BE OPENED on the smallest phone */
+    const p = await open({ vp: { width: 320, height: 568 } }); await p.pg.evaluate(() => __a.lfPlansSheet()); await p.pg.waitForTimeout(600);
+    const pl = await p.pg.evaluate(async () => { const out = []; for (const c of document.querySelectorAll('.pl-card')) { c.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' }); await new Promise((r) => setTimeout(r, 60)); const b = c.querySelector('.pl-go'); if (!b) continue; const k = c.getBoundingClientRect(), r = b.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); out.push(r.bottom <= k.bottom && r.height >= 40 && (h === b || b.contains(h)) && c.querySelector('.pl-art').getBoundingClientRect().height >= 50); } return out; }); await p.c.close();
+    ok('on a 320 by 568 phone every plan\'s Details button is on its card and can be pressed', pl.length >= 12 && pl.every(Boolean), pl);
+
+    /* THE WEEK'S BARS are in proportion */
+    const h = await open({ seed: { wo: [L('b1', '2026-12-14', { x: [{ id: 'bench', n: 'B', sets: [{ w: 60, r: 50 }] }] }), L('b2', '2026-12-15', { x: [{ id: 'bench', n: 'B', sets: [{ w: 60, r: 30 }] }] })] } });
+    const br = await h.pg.evaluate(() => { const i = [...document.querySelector('.lf-bars').querySelectorAll('i')].map((x) => x.getBoundingClientRect().height), c = document.querySelector('.lf-bars').getBoundingClientRect(), e = document.querySelector('.lf-bars em').getBoundingClientRect(); return { a: i[0], b: i[1], k: i[1] / i[0], fits: e.top >= c.top - .5 }; }); await h.c.close();
+    ok('30 reps draws at six tenths of 50', Math.abs(br.k - .6) < .03 && br.a > 30 && br.fits, br);
+    /* LAST WEEK is not this week, and a run has minutes */
+    const y = await open({ seed: { wo: [L('y1', '2026-12-08'), Object.assign({}, run, { id: 'y2', d: '2026-12-09' })] } }), y1 = await y.pg.evaluate(async () => { __a.lfWeekSheet(new Date(2026, 11, 7)); await new Promise((r) => setTimeout(r, 900)); return [...document.querySelectorAll('.lf-sheet')].pop().textContent; }); await y.c.close();
+    ok('last week\'s review says that week, and a run is in minutes', /kg that week/.test(y1) && !/kg this week/.test(y1) && /30 min/.test(y1) && !/\b0 kg/.test(y1), y1.slice(0, 400));
+  }
+  /* ── A DAY TO REST ON: heavy flow with something else rough is a day the coach says to rest, and says as plainly that you can still train. Offered, never taken. */
+  {
+    const T = '2026-12-16', per = {}; ['2026-10-21', '2026-11-18'].forEach((a) => { for (let i = 0; i < 5; i++) per[new Date(Date.parse(a + 'T12:00:00Z') + i * 864e5).toISOString().slice(0, 10)] = 2; });
+    const open = async (f, sx, o) => {
+      o = o || {}; const c = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, PHONE, o.w ? { viewport: { width: o.w, height: 568 } } : {}));
+      const seed = Object.assign({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul', sex: 'f', cy: { on: 1, pl: 5, cl: 28, d: Object.assign({}, per, f ? { [T]: f } : {}), sx: sx.length ? { [T]: sx } : {} } }, o.seed || {});
+      await c.addInitScript(freeze(T + 'T09:00:00'));
+      await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoXmas = 1;`);
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
+      const pg = await c.newPage(); pg.setDefaultTimeout(4000); pg.on('pageerror', (e) => errors.push(String(e)));
+      await pg.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__r={get S(){return S},get act(){return act},lfCyLogSheet:lfCyLogSheet,lfCyTrainLine:lfCyTrainLine,lfStart:lfStart,lfProg:lfProg,lfDayStreakNow:lfDayStreakNow};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      const load = async () => { await pg.goto(`${BASE}/lift/`, { timeout: 30000 }); await pg.waitForTimeout(700); }; await load();
+      const tap = async (t) => { const ok2 = await pg.evaluate((x) => { const b = [...document.querySelectorAll('button')].filter((e) => e.textContent.trim() === x && e.getBoundingClientRect().width > 0).pop(); if (b) b.click(); return !!b; }, t); await pg.waitForTimeout(500); return ok2; };
+      return { c, pg, load, tap, line: () => pg.evaluate((k) => (window.__r.lfCyTrainLine(k) || {}).t, T), home: () => pg.evaluate(() => { const n = document.querySelector('#lfCyNote p'), w = document.querySelector('#lfPick'); return { n: n ? n.textContent : '', w: w ? w.textContent : '', ask: !!document.querySelector('#lfRdCard'), rest: !!window.__r.S.rd['2026-12-16'] }; }) };
+    };
+    const only = async (f, sx, o) => { const q = await open(f, sx, o), l = await q.line(), h = await q.home(); await q.c.close(); return { l, a: h.ask }; };
+    const [n1, n2, n3, y1, y2, y3, y4, tr, off] = await (async (l) => { const o = []; for (let i = 0; i < l.length; i += 3) o.push(...await Promise.all(l.slice(i, i + 3).map((a) => only(...a)))); return o; })([[3, []], [2, ['cramps', 'tired']], [3, ['bloating']], [3, ['cramps']], [3, ['headache']], [3, ['back']], [3, ['tired']], [3, ['cramps'], { seed: { wo: [{ id: 'a', d: T, n: 'Push', s: 1, e: 2, x: [{ id: 'bench', n: 'Bench', sets: [{ w: 60, r: 8 }] }] }] } }], [3, ['cramps'], { seed: { sex: 'm' } }]]);
+    ok('heavy flow with cramps, a headache, back pain or tiredness is a day the coach says to rest', [y1, y2, y3, y4].every((q) => q.l === 'Take a rest day' && q.a), { y1, y2, y3, y4 });
+    ok('heavy flow alone, a lighter flow, or bloating is not; nor is a day you have already trained, or with no cycle to go by', [n1, n2, n3, tr].every((q) => q.l && q.l !== 'Take a rest day' && !q.a) && !off.a, { n1, n2, n3, tr, off });
+
+    /* in the log sheet: the words appear as it is logged, and one press rests and one goes back */
+    const a = await open(2, []); await a.pg.evaluate((k) => window.__r.lfCyLogSheet(k), T); await a.pg.waitForTimeout(600);
+    const re = () => a.pg.evaluate(() => { const e = document.querySelector('#lfCyRe'), b = document.querySelector('#lfCyRd'), r = b.getBoundingClientRect(); return { t: e.querySelector('b').textContent, p: e.querySelector('p').textContent, b: r.width ? b.textContent : '', h: r.height, rest: window.__r.S.rd['2026-12-16'] || 0, toast: document.querySelectorAll('.lf-toast').length }; });
+    const a0 = await re(); await a.tap('Heavy'); await a.pg.click('.lf-cy-sx [data-x="cramps"]'); await a.pg.click('.lf-cy-sx [data-x="cramps"]'); await a.pg.waitForTimeout(150); const a1 = await re(); await a.tap('Rest today'); const a2 = await re(); await a.tap('Train anyway'); const a3 = await re(); await a.c.close();
+    ok('logging it brings the coach\'s words up there and then, saying you can still train, with one button', a0.b === '' && a1.t === 'Take a rest day' && /You can still train/.test(a1.p) && a1.b === 'Rest today' && a1.h >= 44 && a1.rest === 0, { a0, a1 });
+    ok('Rest today makes it a rest day, says so in place with nothing popping up over it, and Train anyway takes it back', a2.rest === 1 && a2.t === 'Resting today' && a2.b === 'Train anyway' && a2.toast === 0 && a3.rest === 0 && a3.t === 'Take a rest day', { a2, a3 });
+
+    /* on Home it is the cycle's line, before the easier week */
+    const wk = ['2026-12-11', '2026-12-13', '2026-12-15'].map((d, i) => ({ id: 'w' + i, d, n: 'Push', s: Date.parse(d + 'T07:00:00'), e: Date.parse(d + 'T08:00:00'), x: [{ id: 'bench', n: 'Bench', sets: [{ w: 60, r: 8 }] }] }));
+    const h = await open(3, ['cramps'], { w: 320, seed: { wo: wk, ft: { w0: ['weak'], w1: ['weak'], w2: ['fast'] } } }), h0 = await h.home(), both = await h.pg.evaluate(() => document.querySelectorAll('#lfEzCard').length), s0 = await h.pg.evaluate(() => window.__r.lfDayStreakNow());
+    await h.pg.evaluate(() => { const b = document.querySelector('#lfRdCard'); if (b) b.click(); }); await h.pg.waitForTimeout(500); const card = await h.pg.evaluate(() => { const c = document.querySelector('#lfRdAsk .lf-gq-c') || document.body, r = c.getBoundingClientRect(); return { t: c.textContent, in: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
+    await h.tap('Rest today'); const h1 = await h.home(), s1 = await h.pg.evaluate(() => window.__r.lfDayStreakNow()); await h.tap('Undo'); const h2 = await h.home();
+    ok('Home asks in the cycle\'s own line, before the easier week, and the card says what a rest day costs and that you can still train', h0.ask && h0.n === 'Take a rest day' && both === 0 && /Heavy flow and cramps today/.test(card.t) && /Your streakSafe/.test(card.t) && /You can still train/.test(card.t) && card.in, { h0, both, card });
+    ok('resting turns the day into a rest day and does keep the streak, and Undo brings the workout back', h1.rest && h1.w === 'Rest day' && s1 >= s0 && s1 > 0 && !h2.rest && h2.w === h0.w, { h0, h1, h2, s0, s1 });
+    await h.pg.evaluate(() => { const b = document.querySelector('#lfRdCard'); if (b) b.click(); }); await h.pg.waitForTimeout(500); await h.tap('Train anyway'); const h3 = await h.home(); await h.load(); const h4 = await h.home(); await h.c.close();
+    ok('Train anyway puts it away for the day, the next time the app opens too, and nothing about the workout changes', !h3.ask && !h3.rest && h3.w === h0.w && !/rest day/i.test(h3.n) && !h4.ask && !h4.rest, { h3, h4 });
   }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();

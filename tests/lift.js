@@ -174,7 +174,7 @@ const freeze = (at) => `(() => {
   ok('the filter narrows to one group', legsOnly.join() === 'legs', legsOnly);
   await page.locator('.lf-ppl button', { hasText: 'All' }).click();
 
-  await page.click('#lfNewSplit'); await settle(page);
+  await page.click('#lfNewSplit'); await settle(page); await page.locator('.ai-seg [data-t="paste"]').last().click();
   await page.fill('#lfSpN', 'Push'); await page.click('#lfSpAddDay'); await settle(page);
   await top(page).locator('.lf-sp-w').selectOption('5'); await top(page).locator('.lf-sp-n').fill('Push');
   for (const n of ['Bench press', 'Overhead press']) {
@@ -1569,6 +1569,8 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfSet'); await settle(page);
     ok('Apple Health has a Health insights button beside Save workouts', await page.locator('#lfHkIns').count() === 1);
     await page.click('#lfHkIns'); await settle(page);
+    ok('not connected, it asks which watch you wear first', await page.locator('.lf-wcp .lf-wcb').count() === 3 && await page.locator('#lfHiAllow').count() === 0);
+    await page.click('.lf-wcb[data-w="apple"]'); await settle(page);
     ok('the first time it asks once, in a sentence, before reading anything', await page.locator('#lfHiAllow').count() === 1 && !(await store(page)).hkr);
     await page.click('#lfHiAllow'); await settle(page);
     const tiles = await page.$$eval('#lfHi .lf-hi-t', (x) => x.map((e) => e.querySelector('.lf-lab').textContent + ':' + e.querySelector('b').textContent));
@@ -2130,10 +2132,10 @@ const freeze = (at) => `(() => {
     ok('a month with no workouts in it is not offered', await o.page.locator('#lfLastMonth').count() === 0);
     await o.page.click('#lfPick'); await settle(o.page);
     ok('a finished workout offers its card, weights and all', await top(o.page).locator('#lfFinShare').count() === 1);
-    await top(o.page).locator('#lfFinShare').click(); await settle(o.page);
+    await top(o.page).locator('#lfFinShare').click(); await settle(o.page); await top(o.page).locator('#lfShVid').click(); await settle(o.page);
     ok('and the card is made at story size', await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
     await o.c.close();
-    ok('the card carries no footer line', !/Logged in Lift/.test(src2));
+    ok('the card carries no footer line', !/Logged in Solva/.test(src2));
     ok('the card keeps to the middle of a story and shows every set: the weights are on it', /BOT = 1668/.test(src2) && /function lfCardWorkout/.test(src2) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src2) && /fmtWS\(q\.w\)/.test(src2));
   }
   /* ── RANK: a level, a title, a flair, a frame and a backdrop, worn and seen by friends ── */
@@ -2423,11 +2425,11 @@ const freeze = (at) => `(() => {
   {
     const o = await ctx({ unit: 'kg', goal: 3 }, '2026-10-30T18:00:00');
     await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page);
-    await o.page.click('#lfNewSplit'); await settle(o.page);
+    await o.page.click('#lfNewSplit'); await settle(o.page); await o.page.locator('.ai-seg [data-t="paste"]').last().click();
     await top(o.page).locator('#lfSpPaste').fill('Push Day\nExercise Sets Reps\nFlat DB Press 3 8-10\nSquat - 5 sets of 5'); await o.page.waitForTimeout(700);
     const tbl = await top(o.page).locator('.lf-li b').allTextContents(), tblN = await top(o.page).locator('.lf-sp-n').evaluateAll((x) => x.map((e) => e.value));
     ok('a table header is not a day, a Flat DB press is the dumbbell bench and a bare Squat is the barbell squat', tblN.join() === 'Push Day' && /dumbbell bench/i.test(tbl[0]) && /^barbell squat$/i.test(tbl[1]), [tblN, tbl]);
-    await o.page.keyboard.press('Escape'); await settle(o.page); await o.page.click('#lfNewSplit'); await settle(o.page);
+    await o.page.keyboard.press('Escape'); await settle(o.page); await o.page.click('#lfNewSplit'); await settle(o.page); await o.page.locator('.ai-seg [data-t="paste"]').last().click();
     ok('the form opens with a place to paste the whole programme', await top(o.page).locator('#lfSpPaste').count() === 1);
     ok('and offers no photo or PDF button on the web, where nothing can read one', await top(o.page).locator('#lfSpRead').count() === 0);
     await top(o.page).locator('#lfSpPaste').fill('PUSH DAY\nBench press 4x8-10\nOverhead press - 3 sets of 8-12\nTricep pushdown 3 12-15\nPULL DAY\n1. Pull-ups 4x6\nBarbell row 3x8\nMade up lift 3x5');
@@ -2440,7 +2442,7 @@ const freeze = (at) => `(() => {
     ok('each line is matched to the library', rows.length === 6 && /bench/i.test(rows[0]) && /overhead|press/i.test(rows[1]) && /pull/i.test(rows[3]), rows);
     ok('and a line it cannot place says so and waits for a choice', rows[5] === 'Made up lift' && /Create · Other/.test(await top(o.page).locator('.lf-sp-day .lf-li').nth(5).textContent()));
     ok('the sets and reps are kept', /4 × 8–10/.test(await top(o.page).locator('.lf-sp-day .lf-li').first().textContent()));
-    await o.page.keyboard.press('Escape'); await settle(o.page); await o.page.click('#lfNewSplit'); await settle(o.page);
+    await o.page.keyboard.press('Escape'); await settle(o.page); await o.page.click('#lfNewSplit'); await settle(o.page); await o.page.locator('.ai-seg [data-t="paste"]').last().click();
     await top(o.page).locator('#lfSpPaste').fill('Monday - Push\nBench press 4x8\nOverhead press 3x10\nWednesday\nBarbell row 3x8\nPull-ups 4x6\nFriday: Legs\nSquat 4x6');
     await o.page.waitForTimeout(700);
     const wk = await top(o.page).locator('.lf-sp-w').evaluateAll((x) => x.map((e) => e.value)), wn = await top(o.page).locator('.lf-sp-n').evaluateAll((x) => x.map((e) => e.value));
@@ -2451,7 +2453,7 @@ const freeze = (at) => `(() => {
     ok('each day carries a line of what is in it, like the built-in ones', pg2.d[0].sp === 'Barbell bench press' && pg2.d.length === 3, pg2.d.map((d) => d.sp));
     await o.page.click('#lfProgMg'); await settle(o.page); await o.page.keyboard.press('Escape'); await settle(o.page);
     const sx = await store(o.page); sx.pg = []; sx.prog = 'ul'; await o.page.evaluate((v) => localStorage.setItem('lift.v1', JSON.stringify(v)), sx); await o.page.reload(); await settle(o.page);
-    await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page); await o.page.click('#lfNewSplit'); await settle(o.page);
+    await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page); await o.page.click('#lfNewSplit'); await settle(o.page); await o.page.locator('.ai-seg [data-t="paste"]').last().click();
     await top(o.page).locator('#lfSpPaste').fill('PUSH DAY\nBench press 4x8-10\nOverhead press - 3 sets of 8-12\nTricep pushdown 3 12-15\nPULL DAY\n1. Pull-ups 4x6\nBarbell row 3x8\nMade up lift 3x5');
     await o.page.waitForTimeout(700);
     await top(o.page).locator('#lfSpSave').click(); await keepTargets(o.page); await settle(o.page);
@@ -2463,7 +2465,7 @@ const freeze = (at) => `(() => {
     ok('and it is on, in the strip beside the others', st.prog === st.pg[0].id && (await o.page.locator('#lfProg button').count()) === 8);
     await o.page.reload(); await settle(o.page);
     ok('and it survives a reload, targets and all', (await store(o.page)).pg[0].d[0].x[0].slice(1).join() === '4,8,10');
-    await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page); await o.page.click('#lfNewSplit'); await settle(o.page);
+    await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page); await o.page.click('#lfNewSplit'); await settle(o.page); await o.page.locator('.ai-seg [data-t="paste"]').last().click();
     await top(o.page).locator('#lfSpPaste').fill('Monday\nQuad strength\nHack squat 4x6-10\nBench 3x8\nTuesday\nPush\nPress 4x6');
     await o.page.waitForTimeout(700);
     const wk2 = await top(o.page).locator('.lf-sp-w').evaluateAll((x) => x.map((e) => e.value)), nm2 = await top(o.page).locator('.lf-sp-n').evaluateAll((x) => x.map((e) => e.value)), rw2 = await top(o.page).locator('.lf-sp-day .lf-li b').allTextContents();
@@ -2615,7 +2617,7 @@ const freeze = (at) => `(() => {
     await pg6.click('.lf-bar [data-v="you"]'); await settle(pg6);
     ok('Health is offered once the build says it has the capability', await pg6.locator('#lfHealth').count() === 1);
     await pg6.click('.lf-bar [data-v="lib"]'); await settle(pg6);
-    await pg6.click('#lfNewSplit'); await settle(pg6); await top(pg6).locator('#lfSpRead').click(); await settle(pg6);
+    await pg6.click('#lfNewSplit'); await settle(pg6); await pg6.locator('.ai-seg [data-t="paste"]').last().click(); await top(pg6).locator('#lfSpRead').click(); await settle(pg6);
     ok('Read a split offers a photo and a PDF as well as pasted text', await top(pg6).locator('.lf-pln-src button').count() === 2, await top(pg6).locator('.lf-pln-src button').allTextContents());
     await pg6.locator('.lf-pln-src button').first().click(); await pg6.waitForTimeout(300);
     ok('and pressing one asks the phone to read it', await pg6.evaluate(() => window.__calls.filter((x) => x[0] === 'readPlan').length) === 1);
@@ -2771,7 +2773,7 @@ const freeze = (at) => `(() => {
     pg5.on('pageerror', (e) => errors.push(String(e)));
     await pg5.goto(URL); await pg5.waitForTimeout(500);
     await pg5.click('#lfPick'); await settle(pg5);
-    await top(pg5).locator('#lfFinShare').click(); await settle(pg5);
+    await top(pg5).locator('#lfFinShare').click(); await settle(pg5); await top(pg5).locator('#lfShVid').click(); await settle(pg5);
     ok('in the app the story has one button, Share video, and none for Instagram, Facebook or TikTok', await pg5.locator('#lfCardShare').count() === 1 && await pg5.locator('#lfCardIg, #lfCardFb, #lfCardTt, #lfCardSave').count() === 0);
     ok('and it cannot be pressed until there is a video to send', await pg5.locator('#lfCardShare').isDisabled());
     await pg5.waitForFunction(() => window.lfStoryBytes > 2000, null, { timeout: 40000 }).catch(() => {});
@@ -2917,7 +2919,7 @@ const freeze = (at) => `(() => {
     const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(2400);
     const suT = () => page.evaluate(() => { const q = [...document.querySelectorAll('.lf-su-p')].filter((x) => !x.inert)[0]; return q ? q.querySelector('h2').textContent : ''; });
-    ok('a first open with nothing in it is met by the set-up card', await suT() === 'Welcome to Lift' && await page.locator('.lf-su-p').count() === 4);
+    ok('a first open with nothing in it is met by the set-up card', await suT() === 'Welcome to Solva' && await page.locator('.lf-su-p').count() === 4);
     ok('and it is marked seen', JSON.parse(await page.evaluate(() => localStorage.getItem('lift.v1'))).setup === true);
     await page.reload(); await page.waitForTimeout(2400);
     ok('it does not come back', await suT() === '');
@@ -2944,7 +2946,7 @@ const freeze = (at) => `(() => {
     ok('Exercises shows no built-in split, only Create split at the top', await page.locator('#lfSplit').count() === 0 && await page.locator('#lfProg').count() === 0 && await page.locator('#lfNewSplit').count() === 1);
     ok('and there is no way round it: no ready-made split link here either', await page.locator('#lfSplitLink').count() === 0);
     await page.click('.lf-bar [data-v="home"]'); await page.waitForTimeout(300);
-    await page.click('#lfCreateSplit'); await page.waitForTimeout(500);
+    await page.click('#lfCreateSplit'); await page.waitForTimeout(500); await page.locator('.ai-seg [data-t="paste"]').last().click();
     ok('and Create split opens the new split form, with the paste box in it', await page.locator('#lfSpPaste').count() === 1 && await page.locator('#lfSpN').count() === 1);
     await page.waitForTimeout(100);
     await page.fill('#lfSpPaste', 'Monday - Push\nBench press 4x8\nOverhead press 3x10\nTuesday - Pull\nBarbell row 4x8\nPull-ups 3x8'); await page.waitForTimeout(700);

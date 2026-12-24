@@ -36,7 +36,7 @@ const KEY = 'a'.repeat(32);
    bytes; a missing key is null rather than a throw, which is the one
    behaviour the worker actually leans on. */
 const kv = () => {
-  const m = new Map();
+  const m = new Map(), md = new Map();
   return {
     m,
     async get(k, type) {
@@ -45,9 +45,9 @@ const kv = () => {
       if (type === 'arrayBuffer') return v;
       return typeof v === 'string' ? v : new TextDecoder().decode(new Uint8Array(v));
     },
-    async put(k, v) { m.set(k, v); },
+    async put(k, v, o) { m.set(k, v); if (o && o.metadata) md.set(k, o.metadata); else md.delete(k); },
     async delete(k) { m.delete(k); },
-    async list({ prefix, limit }) { return { keys: [...m.keys()].filter((k) => k.startsWith(prefix)).slice(0, limit || 1000).map((name) => ({ name })), list_complete: true }; },
+    async list({ prefix, limit }) { return { keys: [...m.keys()].filter((k) => k.startsWith(prefix)).slice(0, limit || 1000).map((name) => (md.has(name) ? { name, metadata: md.get(name) } : { name })), list_complete: true }; },
   };
 };
 
@@ -553,6 +553,36 @@ const kv = () => {
     q = await hit('PUT', '/v1/lift/' + C, { key: KEY, body: { n: 'Niko', s: { lx: 1800000090000 } } });
     lq = await (await hit('GET', '/v1/live?c=' + C)).json();
     ok('an expiry with no start is dropped', lq[C].lx === 0, JSON.stringify(lq));
+    /* DESCRIBE YOUR SPLIT: a sentence in, facts out, never past the free day, and nothing typed is written down */
+    {
+      const { LiveHub } = await import('file://' + path.resolve(__dirname, '..', 'worker', 'index.js'));
+      const hubs = new Map(), ns = { idFromName: (n) => n, get: (id) => { if (!hubs.has(id)) { const m = new Map(), h = new LiveHub({ storage: { get: async (k) => m.get(k), put: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } } }); h.m = m; hubs.set(id, h); } return { fetch: (u, init) => hubs.get(id).fetch(new Request(u, init)) }; } };
+      const saved = env; let calls = [], reply = () => ({ response: { days: 3, minutes: 45, kit: 'dumbbells', avoid: ['knee', 'tail'], use: ['Hammer curls <b>'], doctor: 'yes', junk: 1 }, usage: { prompt_tokens: 1000, completion_tokens: 50 } });
+      env = { SCHED: kv(), LIVE: ns, AI: { run: async (m, q) => { calls.push([m, q]); return reply(); } } };
+      const ask = (b) => hit('POST', '/v1/ai/split', { body: b });
+      let a = await ask({ t: '3 days, dumbbells, SECRETWORD knee' }), j = await a.json();
+      ok('the AI answers with facts, and only ones the app knows', a.status === 200 && j.f.days === 3 && j.f.kit === 'dumbbells' && j.f.avoid.join() === 'knee' && j.f.use[0] === 'Hammer curls b' && j.f.doctor === false && !('junk' in j.f), JSON.stringify(j));
+      const n1 = hubs.get('~ai').m.get('ai').n;
+      ok('what it used is counted from its own tokens', n1 === Math.ceil(1000 * 26668 / 1e6 + 50 * 204805 / 1e6), String(n1));
+      ok('and nothing typed is kept anywhere', !/SECRETWORD/.test(JSON.stringify([...env.SCHED.m]) + JSON.stringify([...hubs.get('~ai').m])) && env.SCHED.m.size === 0);
+      calls = []; await ask({ t: 'shorter', was: { days: 3, kit: 'nonsense', minutes: 45 }, now: ['Monday: Bench'] });
+      const sys = calls[0][1].messages.filter((x) => x.role === 'system').map((x) => x.content).join(' ');
+      ok('a change carries the facts so far, cleaned, and the split', /"minutes":45/.test(sys) && !/nonsense/.test(sys) && /Monday: Bench/.test(sys) && calls[0][1].messages.slice(-1)[0].content === 'shorter');
+      reply = () => ({ response: 'Sure! {"days": 4}' }); j = await (await ask({ t: 'four days' })).json();
+      ok('facts wrapped in talk are still read', j.f && j.f.days === 4, JSON.stringify(j));
+      reply = () => { throw new Error('3036: you have used up your daily free allocation'); }; a = await ask({ t: 'four days' }); j = await a.json();
+      ok('Cloudflare saying the free day is gone is passed on as that', a.status === 429 && j.error === 'day', JSON.stringify(j));
+      reply = () => { throw new Error('3040: capacity'); }; a = await ask({ t: 'four days' });
+      ok('and being busy is said as busy', a.status === 502 && (await a.json()).error === 'busy');
+      a = await ask({ t: ' ' }); ok('nothing typed asks nothing', a.status === 400);
+      calls = []; reply = () => ({ response: { days: 4 }, usage: { prompt_tokens: 1, completion_tokens: 1 } }); let last; for (let i = 0; i < 20; i++) last = await ask({ t: 'again' }); j = await last.json();
+      ok('one person has twenty goes a day', last.status === 429 && j.error === 'you' && calls.length < 20, JSON.stringify([j, calls.length]));
+      const st = hubs.get('~ai').m.get('ai'); st.p = {}; st.n = 8950; calls = []; a = await ask({ t: 'more' }); j = await a.json();
+      ok('it stops before the free day runs out, without asking the AI', a.status === 429 && j.error === 'day' && calls.length === 0, JSON.stringify(j));
+      st.d = '2020-01-01'; a = await ask({ t: 'more' }); ok('and starts again the next day', a.status === 200 && hubs.get('~ai').m.get('ai').n < 100);
+      env = { SCHED: kv(), LIVE: ns }; a = await ask({ t: 'more' }); ok('with no AI on the server it says so', a.status === 503);
+      env = saved;
+    }
     /* THE LIVE OBJECT: the real class, behind a stand-in namespace, one instance a code */
     {
       const { LiveHub } = await import('file://' + path.resolve(__dirname, '..', 'worker', 'index.js'));
@@ -690,7 +720,7 @@ const kv = () => {
   }
 
   /* ── FUEL2 ← LIFT ─────────────────────────────────────────────
-     Lift posts a day-by-day summary under a pairing code; FUEL2 reads it.
+     Solva posts a day-by-day summary under a pairing code; FUEL2 reads it.
      Every check here fails SILENTLY in production: a write without the
      key, a stranger overwriting a claimed code, an exercise name riding
      along in a field that was meant to be a count. */
@@ -728,7 +758,7 @@ const kv = () => {
     q = await hit('DELETE', '/v1/fuel/' + FC, { key: 'c'.repeat(32) });
     ok('fuel: only the key that claimed it can delete it', q.status === 403, q.status);
     q = await hit('DELETE', '/v1/fuel/' + FC, { key: FK });
-    ok('fuel: Lift can take the record away', q.status === 200 && !env.SCHED.m.has('fuel:' + FC));
+    ok('fuel: Solva can take the record away', q.status === 200 && !env.SCHED.m.has('fuel:' + FC));
   }
 
   /* ── FUEL2 FRIENDS ─────────────────────────────────────────────
@@ -886,9 +916,9 @@ const kv = () => {
     }
   }
 
-  /* LIFT FRIENDS REACH FUEL2: Lift sends its own friend code and its
-     friends' codes with the pairing record; FUEL2 proves which Lift account
-     it is with the pairing code, and a list of Lift codes comes back as the
+  /* LIFT FRIENDS REACH FUEL2: Solva sends its own friend code and its
+     friends' codes with the pairing record; FUEL2 proves which Solva account
+     it is with the pairing code, and a list of Solva codes comes back as the
      FUEL2 codes of those who have it. A claim with no pairing is dropped. */
   {
     env = { SCHED: kv() };
@@ -896,20 +926,20 @@ const kv = () => {
     const FA = 'A2B3C4D5', FAK = 'd'.repeat(32), FB = 'B2C3D4E5', FBK = 'e'.repeat(32);
     let q = await hit('PUT', '/v1/fuel/' + PC, { key: PK, body: { days: {}, me: LME, fr: [LFR, LX, LME, 'nope', LFR] } });
     let g = await (await hit('GET', '/v1/fuel/' + PC)).json();
-    ok('fuel: the pairing carries your Lift code and your friends codes, cleaned', q.status === 200 && g.me === LME && JSON.stringify(g.fr) === JSON.stringify([LFR, LX]), g);
+    ok('fuel: the pairing carries your Solva code and your friends codes, cleaned', q.status === 200 && g.me === LME && JSON.stringify(g.fr) === JSON.stringify([LFR, LX]), g);
     await hit('PUT', '/v1/fuelfr/' + FA, { key: FAK, body: { n: 'Friend', pc: PC } });
-    ok('fuelfr: a pairing code ties the FUEL2 record to its Lift account', env.SCHED.m.get('fuellc:' + LME) === FA && JSON.parse(env.SCHED.m.get('fuelfr:' + FA)).lc === LME);
+    ok('fuelfr: a pairing code ties the FUEL2 record to its Solva account', env.SCHED.m.get('fuellc:' + LME) === FA && JSON.parse(env.SCHED.m.get('fuelfr:' + FA)).lc === LME);
     await hit('PUT', '/v1/fuelfr/' + FB, { key: FBK, body: { n: 'Spoof', pc: 'Q2Q2Q2Q2' } });
     ok('fuelfr: a pairing code that names nobody ties nothing', !JSON.parse(env.SCHED.m.get('fuelfr:' + FB)).lc && env.SCHED.m.get('fuellc:' + LME) === FA);
     const kv0 = JSON.stringify([...env.SCHED.m.entries()]);
     q = await hit('POST', '/v1/fuellc', { body: { l: [LME, LX, 'bad'] } });
     g = await q.json();
-    ok('fuellc: the list of Lift friends asked about is not kept: the store is byte for byte what it was', JSON.stringify([...env.SCHED.m.entries()]) === kv0);
-    ok('fuellc: Lift codes come back as the FUEL2 codes of those who have it, nothing more', q.status === 200 && JSON.stringify(g.m) === JSON.stringify({ [LME]: FA }), g);
+    ok('fuellc: the list of Solva friends asked about is not kept: the store is byte for byte what it was', JSON.stringify([...env.SCHED.m.entries()]) === kv0);
+    ok('fuellc: Solva codes come back as the FUEL2 codes of those who have it, nothing more', q.status === 200 && JSON.stringify(g.m) === JSON.stringify({ [LME]: FA }), g);
     q = await hit('POST', '/v1/fuellc', { body: { l: 'x' } });
     ok('fuellc: a list that is not one is refused', q.status === 400, q.status);
     await hit('DELETE', '/v1/fuelfr/' + FA, { key: FAK });
-    ok('fuelfr: turning friends off takes the Lift link with it', !env.SCHED.m.has('fuellc:' + LME));
+    ok('fuelfr: turning friends off takes the Solva link with it', !env.SCHED.m.has('fuellc:' + LME));
   }
 
   /* ── SHARED PRODUCTS BY NAME: the list the app searches on the phone ── */
@@ -928,6 +958,31 @@ const kv = () => {
     /* two phones writing at once can lose a row; a day later it is built again */
     env.SCHED.m.set('foodix', JSON.stringify({ at: Date.now() - 90000e3, f: [] }));
     ok('foods: a day old, it is built again from the products themselves', await names() === '9300000000011 Fixed whey,9300000000035 New whey', await names());
+  }
+
+  /* ── THE MAKER'S PAGE: totals, for one key, and nobody by name ── */
+  {
+    env = { SCHED: kv() };
+    const OW = '4ADG5X5C', OK = 'a'.repeat(32), A = 'AAAA2222', B = 'BBBB3333', C = 'CCCC4444', now = Date.now(), day = (n) => new Date(now + n * 864e5).toISOString().slice(0, 10), mon = '2026-12-21';
+    const tr = (w, kg) => ({ m: mon, w8: [...Array(7).fill([0, 0, 0, 0]), [w, 10, 80, kg]], c30: [0, 0, 0, 0], p30: [0, 0, 0, 0], cw: [0, 0, 0, 0], pw: [0, 0, 0, 0], hv: 100 });
+    const put = (c, k, s, n) => hit('PUT', '/v1/lift/' + c, { key: k, body: { n: n || 'Zebra', s } });
+    const at = '/v1/owner?d=' + day(0) + '&m=' + mon + '&d0=' + (now - 1000) + '&m0=' + (now - 1000);
+    let q = await hit('GET', at, { key: OK }); ok('owner: with no maker on the server nobody gets in', q.status === 403, q.status);
+    await put(OW, OK, { tot: 40, vt: 200000, wo30: 12, vol30: 60000, pr30: 3, last: day(0), tr: tr(2, 9000), lv: now - 6e5, lx: now + 6e5 }, 'Maker');
+    await put(A, 'b'.repeat(32), { tot: 900, vt: 6000000, wo30: 10, vol30: 50000, pr30: 1, last: '2026-12-22', tr: tr(3, 11000) });
+    await put(B, 'c'.repeat(32), { wo30: 5, vol30: 20000, last: '2026-11-01', tr: { ...tr(4, 5000), m: '2026-10-26' } });
+    /* one from before any of this: no figures on the key, no first day */
+    env.SCHED.m.set('lift:' + C, JSON.stringify({ kh: 'x', n: 'Oldest', at: 5, s: { wo30: 7, vol30: 10000, last: '2026-12-21' } })); env.SCHED.m.set('liftf:' + C, '[]');
+    for (const [k, st] of [['', 401], ['b'.repeat(32), 403], ['zz', 401]]) { q = await hit('GET', at, k ? { key: k } : {}); ok('owner: refused to ' + (k ? k.slice(0, 2) : 'no key'), q.status === st, q.status); }
+    q = await hit('GET', at, { key: OK }); const o = await q.json();
+    ok('owner: people, and the new ones; one from before it was counted is a person and never a new one', o.people === 4 && o.newDay === 3 && o.newWeek === 3, o);
+    ok('owner: workouts and weight, all time where the phone has said, the last thirty days where it has not', o.wo === 40 + 900 + 5 + 7 && o.kg === 200000 + 6000000 + 20000 + 10000 && o.wo30 === 34 && o.kg30 === 140000, o);
+    ok('owner: this week is only from phones that are on this week', o.woWeek === 5 && o.kgWeek === 20000, o);
+    ok('owner: who trained, and who is training now', o.today === 1 && o.week === 3 && o.live === 1 && o.pr30 === 4, o);
+    ok('owner: no name and no code comes back', !/Zebra|Maker|Oldest|AAAA|4ADG/.test(JSON.stringify(o)));
+    const c0 = JSON.parse(env.SCHED.m.get('lift:' + A)).c; await put(A, 'b'.repeat(32), { tot: 901 }); await put(C, 'd'.repeat(32), {});
+    ok('owner: a second write does not make somebody new', c0 > 0 && JSON.parse(env.SCHED.m.get('lift:' + A)).c === c0);
+    q = await (await hit('GET', '/v1/lift/' + A)).json(); ok('owner: when they joined is not on what a friend reads', !('c' in q), Object.keys(q));
   }
 
   console.log('\n  ' + pass + ' passed, ' + fail + ' failed\n');

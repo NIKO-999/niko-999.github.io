@@ -113,7 +113,7 @@ struct TodayView: View {
                 if let s = t.sub, !s.isEmpty, t.rest != true { Text(s).font(.footnote).foregroundStyle(.secondary).lineLimit(2) }
                 if t.done { Label("Done", systemImage: "checkmark.circle.fill").font(.footnote).foregroundStyle(accent) }
                 else if t.rest != true { Button("Start", action: start).tint(accent).buttonStyle(.borderedProminent) }
-            } else { Text("Open Lift on your iPhone").font(.footnote).foregroundStyle(.secondary) }
+            } else { Text("Open Solva on your iPhone").font(.footnote).foregroundStyle(.secondary) }
             Spacer(minLength: 0)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
