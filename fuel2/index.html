@@ -8387,13 +8387,23 @@ function fuMfpAsk(r, ks, nw) {
     fuToast('Imported ' + fmtN(ks.length) + (ks.length === 1 ? ' day' : ' days'), function () { S = fuClean(JSON.parse(was)); fuSaveNow(); fuRender(); });
   });
 }
+/* A BACKUP IS TOLD FROM ANYTHING ELSE BEFORE IT REPLACES THE RECORD. The only test was that it
+   had a "log" at all, so {"log":5} said Restored and every day, food and target was gone, on
+   the disk too. Its log has to be days: an object keyed by dates, each a day. One with no
+   days in it has to carry the lists a backup does, or there is nothing in it to restore */
+function fuIsBackup(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o) || !o.log || typeof o.log !== 'object' || Array.isArray(o.log)) return false;
+  var ks = Object.keys(o.log);
+  if (!ks.every(function (k) { var d = o.log[k]; return /^\d{4}-\d\d-\d\d$/.test(k) && d && typeof d === 'object' && !Array.isArray(d); })) return false;
+  return ks.length > 0 || Array.isArray(o.mine) || Array.isArray(o.recent);
+}
 function fuRestoreSheet() {
   var b = el('<div><p class="fu-p">Restoring replaces everything in Solva Food on this phone with the backup: every day, your foods and your target.</p><textarea class="fu-in" id="fuRestTa" rows="6" style="font-weight:500;font-size:16px;resize:vertical" placeholder="Paste the backup here"></textarea></div>');
   var go = el('<button type="button" class="fu-btn is-log" id="fuRestGo">Restore</button>');
   var s = fuSheet({ title: 'Restore a backup', body: b, foot: [go], id: 'fuRest' });
   go.addEventListener('click', function () {
     var o = null; try { o = JSON.parse($('textarea', b).value); } catch (e) { o = null; }
-    if (!o || typeof o !== 'object' || !o.log) { fuToast('That is not a Solva Food backup'); return; }
+    if (!fuIsBackup(o)) { fuToast('That is not a Solva Food backup'); return; }
     S = fuClean(o); fuSave(); s.close(); fuRender(); fuToast('Restored');
   });
 }

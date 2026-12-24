@@ -4973,6 +4973,37 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     }
   }
 
+  /* ── FROM THE QA SESSION. Faults reported from another session, each reproduced before it
+     was changed: what is held is the record, or the page as measured ── */
+  {
+    console.log('\n  from the QA session');
+    const day = { e: [{ id: 'q1', m: 'b', fd: { n: 'Zzqq oats', per: { g: 100, p: 10, c: 60, f: 7 }, sv: [{ n: '100 g', m: 1 }] }, sn: '100 g', sm: 1, q: 1 }], w: [600] };
+    const seed = { v: 1, seen: true, off: true, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1, own: { p: 150, c: 200, f: 60 } }, log: { '2026-11-02': day, '2026-11-03': day }, mine: [{ id: 'qm', n: 'Zzqq bar', per: { g: 100, p: 20, c: 30, f: 10 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' }] };
+    const { c, page } = await ctx(seed, { frHide: true }), e0 = errors.length;
+    /* M1: a backup that is not one is refused with the record untouched */
+    {
+      const state = () => page.evaluate(() => { const d = JSON.parse(localStorage['fuel2.v1'] || '{}'); return [Object.keys(S.log).length, S.mine.length, S.tg ? S.tg.cm : 0, Object.keys(d.log || {}).length, (d.mine || []).length].join('/'); });
+      const restore = async (txt) => {
+        await page.evaluate(() => { fuCloseAll(); fuRestoreSheet(); }); await settle(page);
+        if (!(await page.$('#fuRestTa')) || !(await page.$('#fuRestGo'))) return 'no sheet';
+        await page.fill('#fuRestTa', txt); await page.evaluate(() => document.getElementById('fuRestGo').click()); await settle(page);
+        return (await page.evaluate(() => document.getElementById('fuToast').textContent.replace(/Undo$/, ''))) + ' ' + (await state());
+      };
+      const s0 = await state(), good = await page.evaluate(() => JSON.stringify(S));
+      const bad = []; for (const t of ['{"log":5}', '{"log":"x"}', '{"log":[1]}', '{"log":true}', '{"log":{"foo":1}}', '{"log":{"2026-11-02":7}}', '{"log":{}}', '[{"log":{}}]', 'null', 'not json']) bad.push(await restore(t));
+      ok('M1: a paste that is no backup ({"log":5}, {"log":"x"}, {"log":[1]}, a log of no days) is refused, and every day, food and the target are still there, on the disk too',
+        s0 === '2/1/180/2/1' && bad.length === 10 && bad.every((x) => x === 'That is not a Solva Food backup ' + s0), { s0, bad });
+      await page.reload(); await settle(page);
+      ok('M1: and after a reload', (await state()) === s0, await state());
+      const old = await restore(JSON.stringify({ log: { '2026-10-01': { e: day.e } } }));
+      const emp = await restore(JSON.stringify({ v: 1, log: {}, mine: [], recent: [] }));
+      const own = await restore(good);
+      ok('M1: a genuine backup still restores: an older one that is only its days, one of an app with no days yet, and this phone\u2019s own', old === 'Restored 1/0//1/0' && emp === 'Restored 0/0//0/0' && own === 'Restored ' + s0, { old, emp, own });
+    }
+    ok('nothing threw in the QA faults', errors.slice(e0).length === 0, errors.slice(e0));
+    await c.close();
+  }
+
   await browser.close();
   console.log(`\n  ${pass} passed, ${fail} failed\n`);
   process.exit(fail ? 1 : 0);

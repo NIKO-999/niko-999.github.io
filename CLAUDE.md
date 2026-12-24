@@ -373,6 +373,9 @@ Single-file apps that share a design system:
   the bacon beside it, ticked.
   ON ENTER MACROS "per pie", "each", "a slice" after the figures is what they
   are for, never the name: it replaced the name already typed.
+  RESTORE REFUSES WHAT IS NOT A BACKUP (`fuIsBackup`), on report: the only test
+  was that the paste had a "log", so {"log":5} said Restored and the record was
+  gone. The log has to be days by date; one with no days has to carry the lists.
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   The four tabs run end to end, on report: they start with the search box and
   end with the tiles, the room between shared evenly (`.fu-atabs`).
