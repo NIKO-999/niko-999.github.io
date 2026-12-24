@@ -3907,7 +3907,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* THE GAUGE: eaten, what is left, the goal, read across; the arc is the share eaten */
     const g = await page.evaluate(() => { const q = (x) => document.querySelector(x), r = (x) => q(x).getBoundingClientRect(), t = fuDayTot(tk()), tg = fuTarget(tk()), a = q('#fuSum .fu-arc');
       return { eaten: q('#fuEaten b').textContent, goal: q('#fuGoal b').textContent, mid: q('#fuSum .fu-mid b').textContent, lbl: q('#fuSum .fu-mid small').textContent, off: parseFloat(a.style.strokeDashoffset), want: FU_ARC * (1 - Math.min(1, t.k / tg.k)), arc: FU_ARC, circ: FU_CIRC, da: a.getAttribute('stroke-dasharray'),
-        order: r('#fuEaten').right <= r('#fuSum .fu-ring').left + 1 && r('#fuSum .fu-ring').right <= r('#fuGoal').left + 1, inRing: r('#fuSum .fu-mid b').left >= r('#fuSum .fu-ring').left && r('#fuSum .fu-mid b').right <= r('#fuSum .fu-ring').right, eq: document.querySelectorAll('#fuSum .fu-eq, #fuSum .fu-trs').length }; });
+        order: (() => { const tx = (q) => { const g = document.createRange(); g.selectNodeContents(document.querySelector(q)); return g.getBoundingClientRect(); }, rg = r('#fuSum .fu-ring'); return tx('#fuEaten b').right <= rg.left + rg.width * .06 && tx('#fuGoal b').left >= rg.right - rg.width * .06 && tx('#fuEaten b').right < tx('#fuSum .fu-mid b').left && tx('#fuGoal b').left > tx('#fuSum .fu-mid b').right; })(), inRing: r('#fuSum .fu-mid b').left >= r('#fuSum .fu-ring').left && r('#fuSum .fu-mid b').right <= r('#fuSum .fu-ring').right, eq: document.querySelectorAll('#fuSum .fu-eq, #fuSum .fu-trs').length }; });
     ok('the gauge reads across: eaten on its left, the goal on its right, and in it what is left, which is their difference', g.order && g.inRing && g.eq === 0 && /left$/.test(g.lbl) && num(g.goal) - num(g.eaten) === num(g.mid) && num(g.mid) > 0, g);
     ok('its arc is three quarters of a circle, and as much of it is drawn as was eaten of the goal', Math.abs(g.arc - 0.75 * 2 * Math.PI * 62) < 0.05 && Math.abs(g.circ - 2 * Math.PI * 62) < 0.05 && g.da === '292.17 389.56' && Math.abs(g.off - g.want) < 0.6 && g.off > 1 && g.off < g.arc - 1, g);
     await page.evaluate(() => { fuDayW(tk()).e.push({ id: 'big', m: 'd', fd: fuCleanFood({ n: 'Feast', per: { g: 0, p: 0, c: 0, f: 0, k: 4000 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }), sn: '1 serving', sm: 1, q: 1, t: 3 }); fuSaveNow(); fuRender(); });
@@ -4448,6 +4448,39 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); localStorage.removeItem('fuel2.accent.v1'); fuCloseAll(); });
     ok('nothing threw on the way', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();
+  }
+
+  /* ── STRAIGHT LINES. Reported off the phone as something out of line on Today and
+     the add page's tabs stopping short. What is held is the geometry itself: one
+     set of three columns for the gauge and the macros, one baseline for the three
+     figures, tabs and the bar ending where the cards and tiles end ── */
+  {
+    console.log('\n  straight lines');
+    const seed = { v: 1, seen: true, off: true, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1, own: { p: 150, c: 200, f: 60 } } };
+    for (const W of [390, 430, 320]) {
+      const { c, page } = await ctx(seed, { ctx: { viewport: { width: W, height: W === 320 ? 568 : 844 } }, frHide: true }), e0 = errors.length;
+      const g = await page.evaluate(() => {
+        const tx = (e) => { const rg = document.createRange(); rg.selectNodeContents(e); const r = rg.getBoundingClientRect(); return { l: r.left, r: r.right, c: (r.left + r.right) / 2, t: r.top }; };
+        const bx = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, c: (r.left + r.right) / 2 }; };
+        const base = (e) => { const s = document.createElement('span'); s.style.cssText = 'display:inline-block;width:0;height:0'; e.appendChild(s); const y = s.getBoundingClientRect().bottom; s.remove(); return y; };
+        const S = document.querySelector('#fuSum'), figs = [S.querySelector('#fuEaten b'), S.querySelector('.fu-mid b'), S.querySelector('#fuGoal b')];
+        const ring = S.querySelector('.fu-ring').getBoundingClientRect();
+        return { figs: figs.map((e) => tx(e).c), bases: figs.map(base), labs: [S.querySelector('#fuEaten small'), S.querySelector('.fu-mid small'), S.querySelector('#fuGoal small')].map((e) => tx(e)),
+          cols: [...document.querySelectorAll('#fuMac > *')].map((e) => bx(e).c), names: [...document.querySelectorAll('#fuMac > *')].map((e) => tx(e.firstElementChild).c),
+          clear: [tx(figs[0]).r < ring.left + ring.width * .06, tx(figs[2]).l > ring.right - ring.width * .06],
+          card: bx(document.querySelector('#fuToday > .fu-card')), dock: [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).map(bx), sw: document.documentElement.scrollWidth };
+      });
+      const eq = (a, b, t) => Math.abs(a - b) <= (t || .6);
+      ok('at ' + W + ' eaten, what is left and the goal each stand on the middle of the macro under them, names and bars alike', g.figs.length === 3 && g.cols.length === 3 && g.figs.every((x, i) => eq(x, g.cols[i]) && eq(g.names[i], g.cols[i])) && g.labs.every((l, i) => eq(l.c, g.cols[i])), { figs: g.figs, cols: g.cols, names: g.names });
+      ok('at ' + W + ' the three figures share one baseline and their three labels one line, and neither side figure touches the ring', eq(g.bases[0], g.bases[1], .5) && eq(g.bases[2], g.bases[1], .5) && eq(g.labs[0].t, g.labs[1].t, .5) && eq(g.labs[2].t, g.labs[1].t, .5) && g.clear[0] && g.clear[1], { bases: g.bases, labs: g.labs.map((l) => l.t), clear: g.clear });
+      ok('at ' + W + ' the bar and its plus end where the cards end, and nothing runs off the side', g.dock.length === 2 && eq(g.dock[0].l, g.card.l) && eq(g.dock[1].r, g.card.r) && g.sw <= W, { dock: g.dock, card: g.card, sw: g.sw });
+      await page.click('#fuBarAdd'); await page.waitForTimeout(600);
+      const t = await page.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.right]; }; const row = document.querySelector('.fu-atabs'); return { tabs: [...document.querySelectorAll('.fu-atab')].map(r), tiles: r(document.querySelector('#fuAddBody .fu-tiles')), q: r(document.querySelector('.fu-search')), sw: row.scrollWidth, cw: row.clientWidth }; });
+      const gaps = t.tabs.slice(1).map((x, i) => x[0] - t.tabs[i][1]);
+      ok('at ' + W + ' the four tabs run end to end: the first starts with the search box and the tiles, the last ends with them, the gaps between are equal, and none is cut', t.tabs.length === 4 && eq(t.tabs[0][0], t.tiles[0]) && eq(t.tabs[3][1], t.tiles[1]) && eq(t.tiles[0], t.q[0]) && eq(t.tiles[1], t.q[1]) && gaps.every((x) => x >= 11 && eq(x, gaps[0], .7)) && t.sw <= t.cw + 1, { t, gaps });
+      ok('nothing threw at ' + W, errors.slice(e0).length === 0, errors.slice(e0));
+      await c.close();
+    }
   }
 
   await browser.close();
