@@ -3055,6 +3055,24 @@ const freeze = (at) => `(() => {
     await c.close();
   }
 
+  /* WHAT YOU SHARE wears the theme: the finished workout, read off the canvas that is recorded */
+  {
+    const d = new Date(2026, 9, 30, 9, 0), wo = [{ id: 'sh1', d: '2026-10-30', s: d.getTime(), e: d.getTime() + 3600e3, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }] }] }];
+    const { c, page } = await ctx({ unit: 'kg', goal: 5, wo }, '2026-10-30T18:00:00');
+    const card = async (look, mode) => {
+      await page.evaluate(([l, m]) => { l ? localStorage.setItem('lift.look.v1', l) : localStorage.removeItem('lift.look.v1'); localStorage.setItem('lift.share.v1', m); }, [look, mode]); await page.reload(); await page.waitForTimeout(600);
+      await page.click('.lf-bar [data-v="home"]'); await settle(page); await page.click('#lfPick'); await settle(page); await page.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(page); await page.click('#lfShVid'); await page.waitForTimeout(1500);
+      return page.evaluate(() => { const c2 = document.querySelector('.lf-card-st canvas'), x = c2.getContext('2d'), px = (a, b) => [...x.getImageData(a, b, 1, 1).data].slice(0, 3); const f0 = (q) => { x.save(); if ('letterSpacing' in x) x.letterSpacing = '0px'; x.font = q; const n = x.measureText('Weekly recap').width; x.restore(); return n; }, lx = f0('600 100px Lexend, monospace') !== f0('600 100px monospace'); return { lx, w: c2.width, h: c2.height, foot: px(540, 1860), side: px(30, 1000), top: px(1060, 700) }; });
+    };
+    const green = (q) => q[1] > q[0] + 4 && q[1] > q[2] + 4, plain = (q) => Math.max(...q) - Math.min(...q) <= 4;
+    const own = await card('', 'dark'), dk = await card('bali', 'dark'), li = await card('bali', 'light');
+    ok('a story in Classic has no hills on it', own.w === 1080 && own.h === 1920 && plain(own.foot), JSON.stringify(own));
+    ok('in Solvas the dark story is black with green hills at its foot', green(dk.foot) && Math.max(...dk.side) <= 4 && Math.max(...dk.top) <= 4, JSON.stringify(dk));
+    ok('and the canvas can find the theme\'s lettering', dk.lx && li.lx, JSON.stringify([dk.lx, li.lx]));
+    ok('and the light one is paper with lighter ones', green(li.foot) && Math.min(...li.side) > 215 && li.foot[1] > dk.foot[1] + 30, JSON.stringify(li));
+    await c.close();
+  }
+
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

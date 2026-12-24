@@ -1005,7 +1005,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await o.c.close();
   }
 
-  /* ── THE SHARE LOOK: thin rings and hairlines, light or dark, always your accent ── */
+  /* ── THE SHARE LOOK: a centred poster with no rings and no rules, light or dark, and your accent only where something went up ── */
   {
     const names = ['Lat pulldown', 'Seated cable row', 'Chest supported dumbbell row', 'Face pull', 'Hammer curl', 'Incline dumbbell curl', 'Straight arm pulldown', 'Reverse pec deck', 'Preacher curl', 'Shrug', 'Back extension', 'Pullover'];
     const W = (id, d, n, k, w) => { const s = new Date(d + 'T10:00:00').getTime(); return { id, d, s, e: s + 50 * 60000, n, x: names.slice(0, k).map((q, i) => ({ id: 'zz' + i, n: q, sets: [{ w: w + i, r: 12 }, { w: w + i + .5, r: 9 }] })) }; };
@@ -1030,16 +1030,15 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const { c, p } = await big;
       const seg = () => p.evaluate(() => [...document.querySelectorAll('.lf-sh-md button')].map((q) => q.textContent + ':' + q.getAttribute('aria-pressed') + ':' + (q.offsetHeight >= 38)).join());
       ok('the story offers Light and Dark, and starts on the one the app is in', await seg() === 'Light:false:true,Dark:true:true' && await px(p, 20, 20) === '12,12,14', [await seg(), await px(p, 20, 20)]);
-      const mid = () => p.evaluate(() => window.__tx.some((q) => /moved/.test(q.t))), m0 = await p.waitForFunction(() => window.__tx.some((q) => /moved/.test(q.t)), null, { timeout: 7000 }).then(() => true, () => false); await p.click('.lf-sh-md [data-m="light"]'); await p.waitForTimeout(150); const m1 = await mid();
+      /* the line under the figure comes in a second after the start, so it is there mid-story and gone again the moment the story restarts */
+      const mid = () => p.evaluate(() => window.__tx.some((q) => /on last time/.test(q.t))), m0 = await p.waitForFunction(() => window.__tx.some((q) => /on last time/.test(q.t)), null, { timeout: 7000 }).then(() => true, () => false); await p.click('.lf-sh-md [data-m="light"]'); await p.waitForTimeout(150); const m1 = await mid();
       ok('pressing Light starts the story again on a light page, and nothing can be sent until it is made', await seg() === 'Light:true:true,Dark:false:true' && m0 && !m1 && await px(p, 20, 20) === '250,249,247' && await p.locator('#lfCardShare').isDisabled(), [m0, m1, await seg(), await px(p, 20, 20)]);
       ok('and the video is made on the new page', await made(p) && await p.evaluate(() => window.lfStoryBytes > 2000) && await px(p, 20, 20) === '250,249,247');
       const tx = await p.evaluate(() => window.__tx), all = tx.map((q) => q.t).join('|');
       ok('twelve exercises are all there with every set, never "+ 1 more"', names.every((n, i) => all.includes(n) && all.includes((30 + i) + ' × 12') && all.includes((30.5 + i) + ' × 9')) && !/\+ ?\d+ more/.test(all), all.slice(0, 400));
       ok('nothing is cut off: every word is inside the part of a story that nothing covers', tx.length > 30 && tx.every((q) => q.l >= 60 && q.r <= 1020 && q.y >= 250 && q.y <= 1670), tx.filter((q) => q.l < 60 || q.r > 1020 || q.y < 250 || q.y > 1670));
       ok('and it can still be read', tx.every((q) => q.px >= 15), tx.filter((q) => q.px < 15));
-      ok('the rings read this time over last time', /\|9k\|6\.5k\|Weight\|24\|24\|Sets\|/.test(all) && /\+39% on last time/.test(all), all.slice(0, 300));
-      const l = await lit(p);
-      ok('the rings are in your accent', l > 2000, l);
+      ok('one figure with how it compares under it, then the others in a row, and the weight is not said twice', /\|9,000\|kg\|\+39% on last time\|24\|Sets\|252\|Reps\|50\|Minutes\|Lat pulldown\|/.test(all) && !/Weight|moved/.test(all), all.slice(0, 300));
       await p.reload(); await p.waitForTimeout(700); await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p); await p.click('#lfShVid'); await settle(p);
       ok('the choice is remembered for the next one', await seg() === 'Light:true:true,Dark:false:true', await seg());
       await c.close();
@@ -1047,8 +1046,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     {
       const { c, p } = await one; await made(p);
       const tx = await p.evaluate(() => window.__tx.map((q) => q.t).join('|'));
-      ok('the first time you do a workout the rings hold the figure alone, with nothing about last time', /\|6\|/.test(tx) && /Sets/.test(tx) && !/last time/.test(tx), tx.slice(0, 300));
-      const l = await lit(p); ok('the accent is yours on the dark one too', l > 2000, l);
+      ok('the first time you do a workout it says so, with nothing about last time', /\|1,337\|kg\|First time\|6\|Sets\|/.test(tx) && !/last time/.test(tx), tx.slice(0, 300));
+      const l = await lit(p); ok('and nothing on it is in the accent, because nothing went up', l < 40, l);
       const sent = await p.evaluate(async () => { let f = null; navigator.canShare = () => true; navigator.share = (q) => { f = q.files[0]; return Promise.resolve(); }; document.querySelector('#lfCardShare').click(); await new Promise((r) => setTimeout(r, 200)); return f && [f.size > 2000, /^solva-2026-10-30\.(mp4|webm)$/.test(f.name)].join(); });
       ok('Share video hands over the video that was made', sent === 'true,true', sent);
       await c.close();
@@ -1059,14 +1058,16 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const push = (b, inc) => [E('bench', 'Barbell bench press', b, 5, 4), E('inclbb', 'Incline barbell bench press', inc, 8), E('latraise', 'Lateral raises', 14, 14), E('tripush', 'Triceps pushdowns', 35, 12, 2)];
       const past = ['2026-10-05', '2026-10-12', '2026-10-19'].map((d, i) => D('p' + i, d, '07', 'Push A', push(95, 60)));
       const fill = ['2026-10-14', '2026-10-16', '2026-10-21', '2026-10-23', '2026-10-26', '2026-10-28'].map((d, i) => D('f' + i, d, '07', 'Legs', [E('legp', 'Leg press', 100, 10)]));
-      const words = async (last, extra) => { const q = await run([...past, ...fill, ...(extra || []), last]); const ok1 = await made(q.p), tx = await q.p.evaluate(() => window.__tx); await q.c.close(); return { ok1, tx, all: tx.map((z) => z.t).join('|') }; };
+      const words = async (last, extra) => { const q = await run([...past, ...fill, ...(extra || []), last]); const ok1 = await made(q.p), tx = await q.p.evaluate(() => window.__tx), acc = await lit(q.p); await q.c.close(); return { ok1, tx, acc, all: tx.map((z) => z.t).join('|') }; };
       const inside = (tx) => tx.every((q) => q.l >= 60 && q.r <= 1020 && q.y >= 250 && q.y <= 1670);
       const [one1, two2, run1, down] = await Promise.all([words(D('z', '2026-10-30', '07', 'Push A', push(97.5, 60))), words(D('z', '2026-10-30', '07', 'Push A', push(97.5, 65))), words(D('z', '2026-10-30', '07', 'Cardio', [], { cd: { k: 'row', m: 25 } })), words(D('z', '2026-10-30', '07', 'Push A', push(80, 50)))]);
       ok('the video says when you trained, and how it compares with last time', one1.ok1 && /Fri 30 Oct, 7:00 am/.test(one1.all) && /\+\d+% on last time/.test(one1.all), one1.all.slice(0, 200));
-      ok('it names the record and by how much', /New record\|Barbell bench press  97\.5 kg × 5\|\+2\.5 kg/.test(one1.all) && !/RECORD/.test(one1.all), one1.all);
-      ok('and the muscles, most sets first', /Chest\|7 sets\|Shoulders\|3\|Triceps\|2\|/.test(one1.all), one1.all);
-      ok('and the week, the weeks in a row and the badges', /3 of 3\|workouts this week\|3 weeks\|in a row/.test(one1.all) && /Badges? earned/.test(one1.all), one1.all.slice(-300));
-      ok('two records are counted, and each is marked on its own line with what it gained', /2 new records\|Marked below/.test(two2.all) && /RECORD \+2\.5 kg/.test(two2.all) && /RECORD \+5 kg/.test(two2.all), two2.all);
+      ok('a record is marked beside its own exercise with what it gained, and on no other', /\|Barbell bench press\|\+2\.5 kg\|97\.5 × 5 /.test(one1.all) && /\|Incline barbell bench press\|60 × 8 /.test(one1.all) && !/RECORD|New record/.test(one1.all), one1.all);
+      ok('every exercise has its sets under it and nothing else: no muscle bar', /Lateral raises\|14 × 14    14 × 14    14 × 14\|Triceps pushdowns\|35 × 12    35 × 12\|/.test(one1.all) && !/Chest|Shoulders|Triceps\|\d/.test(one1.all), one1.all);
+      ok('it ends on the badges, the week and the weeks in a row', /\|10 workouts, First PR\|badges earned\|3 of 3\|workouts this week\|3 weeks\|in a row$/.test(one1.all), one1.all.slice(-300));
+      ok('two records are each marked on their own exercise', /\|Barbell bench press\|\+2\.5 kg\|/.test(two2.all) && /\|Incline barbell bench press\|\+5 kg\|65 × 8 /.test(two2.all), two2.all);
+      /* THE ACCENT IS SPENT ON WHAT WENT UP AND ON NOTHING ELSE: the line under the figure and a record's star. A second record is a second star, and a lighter day has none of it. */
+      ok('the accent marks what went up, more of it for two records than one, and none on a lighter day', one1.acc > 300 && two2.acc > one1.acc + 100 && down.acc < 40, [one1.acc, two2.acc, down.acc]);
       ok('cardio on its own says what it was', /\|minutes\|Rower\|/.test(run1.all) && /workouts this week/.test(run1.all), run1.all);
       ok('a lighter day says so plainly and claims no record', /-\d+% on last time/.test(down.all) && !/ecord/.test(down.all), down.all.slice(0, 200));
       ok('none of it runs outside the part of a story you can see', [one1, two2, run1, down].every((q) => q.tx.length > 8 && inside(q.tx)), [one1, two2, run1, down].map((q) => q.tx.filter((z) => z.l < 60 || z.r > 1020 || z.y < 250 || z.y > 1670)));
