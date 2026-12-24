@@ -94,6 +94,11 @@ Single-file apps that share a design system:
   app's own on request. The stories (a finished workout, the week,
   the month) follow it through `lfShPal` and `lfShPen`; stickers, widgets and
   the Watch do not.
+  The Friends tab is the ring in a card of its own (kept as it was, on request)
+  and under it a card a person: name, what they wear, days over goal, and this
+  week as seven bars in their colour. The thirty days and the weeks you have both
+  kept are on their page. `frWk7` finds where a friend's thirty days end from
+  their last workout, because they end on the day their phone sent them.
   How a workout felt (`LF_FT`): Standard is one button for neither strong nor weak,
   neither easy nor hard, on request; the coach plans from it as from nothing said.
   THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
