@@ -47,6 +47,8 @@ Single-file apps that share a design system:
   app's own on request. The stories (a finished workout, the week,
   the month) follow it through `lfShPal` and `lfShPen`; stickers, widgets and
   the Watch do not.
+  How a workout felt (`LF_FT`): Standard is one button for neither strong nor weak,
+  neither easy nor hard, on request; the coach plans from it as from nothing said.
   THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
   is one of seven (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink); it
   dresses the app, share cards and widgets, changes the Home Screen icon
