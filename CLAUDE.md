@@ -366,6 +366,8 @@ Single-file apps that share a design system:
   cream), on request, after six restyles were drawn and turned down for the
   design as it is. It is colour alone, and it is where Fuel and Lift differ;
   the dark face is still Lift's.
+  The streak card is one plain colour a rarity, and each hundred its own (`FU_MYTHC`): the
+  rainbow, the turning light and the foil shine over it were taken out on request.
   A cheat day is a mark on a date and changes no figure: the slice at the
   top of Today puts it on (`S.cheat`, a list of dates, in the backup, never
   sent), and it is pink on the button, the ring, the day's bar in the week and

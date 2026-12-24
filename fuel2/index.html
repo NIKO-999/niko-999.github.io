@@ -339,23 +339,9 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 /* the streak card, Lift's own */
 .fu-stc { padding: 8px 10px 6px; position: relative; }
 /* the streak's light, tier by tier */
-@property --myth { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-/* THE MYTHIC BANDS, a colourway each hundred days: the first the prism,
-   then an aurora, then a solar flare in gold and crimson, and past four
-   hundred the deep blue of space with starlight in it. Every rule for a
-   mythic thing reads these four, so a band is four colours and nothing else */
-:root { --m1: #b388ff; --m2: #ff6ec7; --m3: #ffd36e; --m4: #6ee7ff; }
-[data-myth="2"] { --m1: #34d399; --m2: #22d3ee; --m3: #a78bfa; --m4: #bef264; }
-[data-myth="3"] { --m1: #ffb300; --m2: #ff5722; --m3: #ff1744; --m4: #fff1a8; }
-[data-myth="4"] { --m1: #5b6cff; --m2: #e0e7ff; --m3: #c026d3; --m4: #38bdf8; }
-/* the solar and cosmic bands are rarer, and look it: a second ring of
-   light outside the first, sparks, and a stronger breath */
-body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="3"] .fu-celc, body .fu-cel[data-myth="4"] .fu-celc { box-shadow: 0 0 0 4px color-mix(in srgb, var(--m1) 18%, transparent), 0 0 38px color-mix(in srgb, var(--m2) 45%, transparent), 0 0 70px color-mix(in srgb, var(--m1) 25%, transparent); animation: fu-mythbreath 2.6s ease-in-out infinite; }
-.fr-cd[data-myth="3"]::after, .fr-cd[data-myth="4"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 12% 18%, #fff 0 1.6px, transparent 2.6px), radial-gradient(circle at 86% 14%, var(--m4) 0 2px, transparent 3px), radial-gradient(circle at 78% 52%, var(--m1) 0 1.4px, transparent 2.4px), radial-gradient(circle at 18% 64%, var(--m2) 0 1.8px, transparent 2.8px), radial-gradient(circle at 52% 8%, #fff 0 1.3px, transparent 2.3px), radial-gradient(circle at 92% 82%, #fff 0 1.2px, transparent 2.2px), radial-gradient(circle at 6% 88%, var(--m4) 0 1.4px, transparent 2.4px); animation: fu-twinkle 1.6s ease-in-out infinite; }
-@keyframes fu-mythbreath { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--m1) 26%, transparent), 0 0 52px color-mix(in srgb, var(--m2) 60%, transparent), 0 0 96px color-mix(in srgb, var(--m1) 35%, transparent); } }
-@keyframes fu-twinkle { 0%, 100% { opacity: .35; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.1); } }
-@keyframes fu-myth { to { --myth: 360deg; } }
-@keyframes fu-mythx { to { background-position: -200% 0; } }
+/* A HUNDRED DAYS AND UP IS ONE PLAIN COLOUR, on request: the rainbow in the number and the rim, the light turning behind it and the foil shine that slid over the card are gone. Each hundred has its own colour (FU_MYTHC); past three hundred the glow breathes. */
+body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="3"] .fu-celc, body .fu-cel[data-myth="4"] .fu-celc { animation: fu-mythbreath 2.6s ease-in-out infinite; }
+@keyframes fu-mythbreath { 50% { box-shadow: 0 0 0 1.5px var(--rc), 0 0 56px color-mix(in srgb, var(--rc) 45%, transparent); } }
 /* THE CELEBRATION: one card in the middle of a dimmed screen, the number
    rising out of its own light */
 .fu-cel { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; transition: opacity .3s ease; }
@@ -367,26 +353,19 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-celf .fu-ic { width: 30px; height: 30px; }
 .fu-celc b { position: relative; display: block; font-size: 72px; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-top: 6px; color: var(--ink); animation: fu-celin .7s var(--ease) both; }
 .fu-celu { position: relative; display: block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin-top: 6px; }
-.fu-cel[data-tier="4"] .fu-celu, .fu-cel[data-tier="5"] .fu-celu, .fu-cel[data-tier="6"] .fu-celu { color: var(--ink); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
-.fu-cel[data-tier="5"] .fu-celc::after, .fu-cel[data-tier="6"] .fu-celc::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 12% 18%, #fff 0 1.6px, transparent 2.6px), radial-gradient(circle at 86% 14%, var(--m3) 0 2px, transparent 3px), radial-gradient(circle at 78% 46%, var(--m4) 0 1.4px, transparent 2.4px), radial-gradient(circle at 18% 58%, var(--m2) 0 1.8px, transparent 2.8px), radial-gradient(circle at 52% 8%, var(--m1) 0 1.3px, transparent 2.3px), radial-gradient(circle at 92% 70%, #fff 0 1.2px, transparent 2.2px), radial-gradient(circle at 6% 82%, var(--m3) 0 1.4px, transparent 2.4px); animation: fu-twinkle 1.6s ease-in-out infinite; }
 .fu-celt { position: relative; font-size: 15px; line-height: 1.4; color: var(--ink); margin: 16px 4px 10px; }
 .fu-celgo { position: relative; display: block; margin: 0 auto; min-height: 44px; padding: 0 20px; font-size: 16px; font-weight: 600; color: var(--ink); }
 .fu-celgo:active { opacity: .6; }
 .fu-celgo:focus { outline: none; }
 .fu-celgo:focus-visible { outline: 2px solid var(--dim); outline-offset: 2px; border-radius: 10px; }
 .fu-celr { position: relative; display: block; margin-top: 4px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--rc, var(--dim)); }
-.fu-cel[data-rar="6"] .fu-celr { background: linear-gradient(90deg, color-mix(in srgb, var(--m1) 45%, #fff), color-mix(in srgb, var(--m2) 45%, #fff), color-mix(in srgb, var(--m3) 45%, #fff), color-mix(in srgb, var(--m4) 45%, #fff), color-mix(in srgb, var(--m1) 45%, #fff)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fu-mythx 4s linear infinite; }
-.fu-cel[data-rar]:not([data-rar="6"]) .fu-celo { background: radial-gradient(circle, color-mix(in srgb, var(--rc) 50%, transparent), transparent 65%); }
-.fu-cel[data-rar]:not([data-rar="6"]) .fu-celf { color: var(--rc); filter: drop-shadow(0 0 6px var(--rc)); }
-.fu-cel[data-rar]:not([data-rar="6"]) .fu-celc b { color: color-mix(in srgb, var(--rc) 55%, #fff); text-shadow: 0 0 22px color-mix(in srgb, var(--rc) 55%, transparent); }
-.fu-cel[data-rar]:not([data-rar="6"]) .fu-celc { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 70%, transparent), 0 0 40px color-mix(in srgb, var(--rc) 25%, transparent); }
-.fu-cel[data-tier="4"] .fu-celo, .fu-cel[data-tier="5"] .fu-celo, .fu-cel[data-tier="6"] .fu-celo { width: 300px; height: 300px; margin-left: -150px; top: 10px; background: conic-gradient(from var(--myth), var(--m1), var(--m2), var(--m3), var(--m4), var(--m1)); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); filter: blur(14px); opacity: .75; animation: fu-myth 5s linear infinite, fu-celpulse 2.4s ease-in-out infinite; }
-.fu-cel[data-tier="4"] .fu-celc b, .fu-cel[data-tier="5"] .fu-celc b, .fu-cel[data-tier="6"] .fu-celc b { background: linear-gradient(90deg, color-mix(in srgb, var(--m1) 45%, #fff), color-mix(in srgb, var(--m2) 45%, #fff), color-mix(in srgb, var(--m3) 45%, #fff), color-mix(in srgb, var(--m4) 45%, #fff), color-mix(in srgb, var(--m1) 45%, #fff)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fu-celin .7s var(--ease) both, fu-mythx 4s linear infinite; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--m2) 45%, transparent)); }
-.fu-cel[data-tier="4"] .fu-celf, .fu-cel[data-tier="5"] .fu-celf, .fu-cel[data-tier="6"] .fu-celf { color: #ffb35c; filter: drop-shadow(0 0 8px #ff9b4a); }
-.fu-cel[data-tier="4"] .fu-celc::before, .fu-cel[data-tier="5"] .fu-celc::before, .fu-cel[data-tier="6"] .fu-celc::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--myth), var(--m1), var(--m2), var(--m3), var(--m4), var(--m1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: fu-myth 5s linear infinite; pointer-events: none; }
+.fu-cel[data-rar] .fu-celo { background: radial-gradient(circle, color-mix(in srgb, var(--rc) 50%, transparent), transparent 65%); }
+.fu-cel[data-rar] .fu-celf { color: var(--rc); filter: drop-shadow(0 0 6px var(--rc)); }
+.fu-cel[data-rar] .fu-celc b { color: color-mix(in srgb, var(--rc) 55%, #fff); text-shadow: 0 0 22px color-mix(in srgb, var(--rc) 55%, transparent); }
+.fu-cel[data-rar] .fu-celc { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 70%, transparent), 0 0 40px color-mix(in srgb, var(--rc) 25%, transparent); }
 @keyframes fu-celin { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.08); } 100% { transform: none; } }
 @keyframes fu-celpulse { 50% { transform: scale(1.08); opacity: .9; } }
-@media (prefers-reduced-motion: reduce) { .fu-stc, .fu-stc::before, .fu-stc::after, .fu-stc .fu-sttag b, .fu-stc .fu-sttag::after, .fu-celo, .fu-celc b, .fu-celc::before, .fu-celc::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fu-stc, .fu-stc::before, .fu-stc::after, .fu-stc .fu-sttag b, .fu-stc .fu-sttag::after, .fu-celo, .fu-celc b { animation: none !important; } }
 .fu-sth { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .fu-stt { min-width: 0; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fu-stt b { font-size: 16px; color: var(--ink); margin-right: 6px; letter-spacing: -.02em; }
@@ -1107,63 +1086,29 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 /* half size on a page: the card says the streak, the page says the rest; pressed, it comes up full size */
 .fr-cd.is-one { width: 354px; max-width: 200%; zoom: .5; margin: 32px auto 0; }
 .fr-cd.is-pick { outline: 2px solid var(--ink); outline-offset: 4px; }
-/* FROM EPIC UP THE CARD IS ALIVE: the light behind the number breathes,
-   and a band of the rarity's light passes slowly through the card */
-.fu-sheen { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; display: none; background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--rc) 22%, transparent) 47%, color-mix(in srgb, #fff 10%, transparent) 50%, color-mix(in srgb, var(--rc) 22%, transparent) 53%, transparent 65%) -150% 0 / 250% 100% no-repeat; animation: fu-sheen 4.5s ease-in-out infinite; }
-[data-rar="4"] > .fu-sheen, [data-rar="5"] > .fu-sheen, [data-rar="6"] > .fu-sheen, [data-rar="4"] .fu-celc > .fu-sheen, [data-rar="5"] .fu-celc > .fu-sheen, [data-rar="6"] .fu-celc > .fu-sheen { display: block; }
-[data-rar="6"] > .fu-sheen, [data-rar="6"] .fu-celc > .fu-sheen { background-image: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--m1) 22%, transparent) 45%, rgba(255, 255, 255, .16) 50%, color-mix(in srgb, var(--m3) 22%, transparent) 55%, transparent 65%); animation-duration: 3.5s; }
-.fr-cd[data-rar="4"] .fr-cdo, .fr-cd[data-rar="5"] .fr-cdo { animation: fu-celpulse 2.6s ease-in-out infinite; }
-.fr-cd[data-rar="6"] .fr-cdo { animation: fu-myth 5s linear infinite, fu-celpulse 2.4s ease-in-out infinite; }
-.fr-cd[data-rar="4"], .fr-cd[data-rar="5"] { animation: fu-cdglow 3s ease-in-out infinite; }
-/* SPACE, INSIDE A MYTHIC CARD: stars crossing it, and each band its own
-   weather. The hundreds a galaxy, the two hundreds an aurora, the three
-   hundreds meteors burning through, past four hundred shooting stars in
-   deep space. All of it clipped to the card and none of it behind the
-   words, where it would cost them their contrast */
+/* from Epic up the light behind the number breathes */
+.fr-cd[data-rar="4"] .fr-cdo, .fr-cd[data-rar="5"] .fr-cdo, .fr-cd[data-rar="6"] .fr-cdo { animation: fu-celpulse 2.6s ease-in-out infinite; }
+.fr-cd[data-rar="4"], .fr-cd[data-rar="5"], .fr-cd[data-rar="6"] { animation: fu-cdglow 3s ease-in-out infinite; }
+/* STARS on the dark face of a mythic card, and shooting stars past three hundred: white, and nothing coloured. On the light face they are not drawn, because a white star on a white card is dirt. */
 .fu-space { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; display: none; }
-[data-myth] .fu-space { display: block; }
+:root[data-mode="dark"] [data-myth] .fu-space { display: block; }
 .fu-space::before { content: ''; position: absolute; inset: 0 -100% 0 0;
-  background: radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,.8), transparent), radial-gradient(1.5px 1.5px at 55% 35%, #fff, transparent), radial-gradient(1px 1px at 75% 85%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 88% 12%, #fff, transparent), radial-gradient(1.2px 1.2px at 42% 92%, var(--m4), transparent), radial-gradient(1px 1px at 65% 55%, var(--m1), transparent), radial-gradient(1px 1px at 20% 48%, rgba(255,255,255,.6), transparent);
-  background-size: 140px 120px; opacity: .8; animation: fu-stars 38s linear infinite; }
-.fu-space::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 50% at 28% 70%, color-mix(in srgb, var(--m1) 22%, transparent), transparent 70%), radial-gradient(50% 40% at 78% 25%, color-mix(in srgb, var(--m2) 18%, transparent), transparent 70%); animation: fu-nebula 12s ease-in-out infinite alternate; }
+  background: radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,.8), transparent), radial-gradient(1.5px 1.5px at 55% 35%, #fff, transparent), radial-gradient(1px 1px at 75% 85%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 88% 12%, #fff, transparent), radial-gradient(1px 1px at 20% 48%, rgba(255,255,255,.6), transparent);
+  background-size: 140px 120px; opacity: .7; animation: fu-stars 38s linear infinite; }
 .fu-space i { position: absolute; display: none; }
-/* AURORA: a curtain of light swaying across the top */
-[data-myth="2"] .fu-space i:first-child { display: block; left: -20%; right: -20%; top: -10%; height: 70%; background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--m1) 35%, transparent) 30%, color-mix(in srgb, var(--m2) 30%, transparent) 50%, color-mix(in srgb, var(--m3) 28%, transparent) 70%, transparent 90%); filter: blur(14px); border-radius: 50%; animation: fu-aurora 7s ease-in-out infinite alternate; }
-/* SOLAR: two meteors burning through on their own clocks */
-[data-myth="3"] .fu-space i, [data-myth="4"] .fu-space i { display: block; top: -4%; left: 82%; width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--m2) 70%, transparent), #fff); filter: drop-shadow(0 0 6px var(--m1)); transform-origin: center; opacity: 0; animation: fu-meteor 3.4s ease-in infinite; }
-[data-myth="3"] .fu-space i::after { content: ''; position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 4px var(--m1), 0 0 18px 8px color-mix(in srgb, var(--m2) 60%, transparent); }
+[data-myth="3"] .fu-space i, [data-myth="4"] .fu-space i { display: block; top: -4%; left: 82%; width: 90px; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff); transform-origin: center; opacity: 0; animation: fu-meteor 3.4s ease-in infinite; }
 [data-myth="3"] .fu-space i:last-child, [data-myth="4"] .fu-space i:last-child { left: 108%; top: 30%; animation-delay: 1.9s; animation-duration: 4.1s; }
-/* COSMIC: thinner, faster, white shooting stars, and twice the stars */
-[data-myth="4"] .fu-space i { width: 90px; height: 1.5px; background: linear-gradient(90deg, transparent, #fff); filter: drop-shadow(0 0 4px var(--m4)); animation-duration: 2.6s; }
-[data-myth="4"] .fu-space::before { background-size: 90px 80px; opacity: 1; animation-duration: 26s; }
 @keyframes fu-stars { to { transform: translateX(-50%); } }
-@keyframes fu-nebula { to { transform: scale(1.15) translate(4%, -3%); opacity: .7; } }
-@keyframes fu-aurora { 0% { transform: translateX(-10%) skewX(-8deg); opacity: .7; } 100% { transform: translateX(10%) skewX(8deg); opacity: 1; } }
 @keyframes fu-meteor { 0% { transform: translate(0, 0) rotate(152deg); opacity: 0; } 8% { opacity: 1; } 45% { opacity: 1; } 55%, 100% { transform: translate(-340px, 180px) rotate(152deg); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .fu-space::before, .fu-space::after, .fu-space i { animation: none !important; } .fu-space i { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fu-space::before, .fu-space i { animation: none !important; } .fu-space i { display: none !important; } }
 .is-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ease); touch-action: pan-y; }
 .is-tilt.is-live { transition: transform .08s linear; }
 .fu-celx { position: absolute; top: calc(var(--safe-t) + 14px); right: 18px; z-index: 2; }
 #frCard { cursor: pointer; }
 .fu-cel.is-up .fu-celc.is-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-.fu-shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; display: none; z-index: 2; mix-blend-mode: screen;
-  background: radial-gradient(60% 80% at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, .22), transparent 60%), linear-gradient(115deg, transparent calc(var(--sx, 50%) - 30%), color-mix(in srgb, var(--m1) 35%, transparent) calc(var(--sx, 50%) - 12%), rgba(255, 255, 255, .28) var(--sx, 50%), color-mix(in srgb, var(--m3) 35%, transparent) calc(var(--sx, 50%) + 12%), transparent calc(var(--sx, 50%) + 30%)); opacity: .55; transition: opacity .3s ease; }
-[data-myth] .fu-shine, [data-myth] .fu-celc .fu-shine { display: block; }
-.is-tilt.is-live .fu-shine { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .is-tilt { transform: none !important; } }
-/* GLASS: the rim catches light. A gradient edge, bright where the light
-   falls and the rarity's colour where it turns, a lit top edge and a dark
-   bottom one, and a soft reflection over the top of the face */
-.fu-glass { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
-  background: linear-gradient(170deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03) 28%, transparent 46%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 -1px 0 rgba(0, 0, 0, .45), inset 1px 0 0 rgba(255, 255, 255, .08), inset 0 0 22px color-mix(in srgb, var(--rc, #fff) 12%, transparent); }
-.fu-glass::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
-  background: linear-gradient(140deg, rgba(255, 255, 255, .85), color-mix(in srgb, var(--rc, #fff) 75%, transparent) 22%, rgba(255, 255, 255, .06) 50%, color-mix(in srgb, var(--rc, #fff) 70%, transparent) 78%, rgba(255, 255, 255, .55));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-[data-rar="6"] .fu-glass::before { background: linear-gradient(140deg, rgba(255, 255, 255, .8), transparent 26%, transparent 74%, rgba(255, 255, 255, .5)); }
-@keyframes fu-sheen { 0% { background-position: 150% 0; } 60%, 100% { background-position: -150% 0; } }
 @keyframes fu-cdglow { 50% { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 90%, transparent), 0 0 44px color-mix(in srgb, var(--rc) 40%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .fu-sheen, .fr-cd { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fr-cd, .fu-cel .fu-celc { animation: none !important; } }
 /* EACH CARD IS THE CELEBRATION, kept: the same number, light and rarity,
    at the size it came up at, one after another to swipe through */
 .fr-cd { position: relative; flex: none; width: min(78%, 290px); padding: 26px 18px 22px; border-radius: 26px; background: var(--card); text-align: center; overflow: hidden; scroll-snap-align: start; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 70%, transparent), 0 0 30px color-mix(in srgb, var(--rc) 22%, transparent); }
@@ -1184,14 +1129,9 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-cd[data-rar="1"] b, .fr-cd[data-rar="2"] b, .fr-cd[data-rar="3"] b { text-shadow: none; }
 .fu-cel.fu-cel.fu-cel[data-rar="1"] .fu-celc, .fu-cel.fu-cel.fu-cel[data-rar="2"] .fu-celc, .fu-cel.fu-cel.fu-cel[data-rar="3"] .fu-celc,
 .fr-cd[data-rar="1"], .fr-cd[data-rar="2"], .fr-cd[data-rar="3"] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc) 45%, transparent); }
-.fr-cd[data-rar="6"] { box-shadow: 0 0 30px color-mix(in srgb, var(--m1) 35%, transparent); }
-.fr-cd[data-rar="6"]::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--myth), var(--m1), var(--m2), var(--m3), var(--m4), var(--m1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: fu-myth 6s linear infinite; pointer-events: none; }
-.fr-cd[data-rar="6"] .fr-cdo { width: 260px; height: 260px; margin-left: -130px; top: -6px; background: conic-gradient(from var(--myth), var(--m1), var(--m2), var(--m3), var(--m4), var(--m1)); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); filter: blur(14px); opacity: .7; animation: fu-myth 5s linear infinite; }
-.fr-cd[data-rar="6"] b, .fr-cd[data-rar="6"] small { background: linear-gradient(90deg, color-mix(in srgb, var(--m1) 45%, #fff), color-mix(in srgb, var(--m2) 45%, #fff), color-mix(in srgb, var(--m3) 45%, #fff), color-mix(in srgb, var(--m4) 45%, #fff), color-mix(in srgb, var(--m1) 45%, #fff)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; animation: fu-mythx 4s linear infinite; }
-.fr-cd[data-rar="6"] b { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--m2) 45%, transparent)); }
-.fr-cd[data-rar="6"] .fr-cdu { color: var(--ink); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
-.fr-cd[data-rar="6"] .fr-cdf { color: #ffb35c; filter: drop-shadow(0 0 8px #ff9b4a); }
-@media (prefers-reduced-motion: reduce) { .fr-cd::before, .fr-cdo, .fr-cd b, .fr-cd small, .fu-celr { animation: none !important; } }
+/* on the light face the number is written in its colour, not a pale mix of it, or it cannot be read */
+:root[data-mode="light"] .fu-cel[data-rar] .fu-celc b, :root[data-mode="light"] .fr-cd[data-rar] b, :root[data-mode="light"] .fu-cel[data-rar] .fu-celr, :root[data-mode="light"] .fr-cd[data-rar] small { color: color-mix(in srgb, var(--rc) 66%, #1c1c1e); text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .fr-cdo { animation: none !important; } }
 /* A PERSON IS A CARD, AND THE CARD IS THEIR TODAY: a ring for how far
    through their goal they are with their initial in it, their name in
    their colour, what they have eaten of what, and the last thing logged.
@@ -2655,13 +2595,13 @@ function fuStreakBest() {
 }
 /* THE RARITIES, Lift's badge colours: a mark is as rare as the run it
    takes. Common at 15, then Uncommon, Rare, Epic, Legendary at 75, and
-   from 100 days the Mythic, which is not a colour but all of them */
+   from 100 days the Mythic, a colour each hundred */
 var FU_RAR = [[15, 'Common', '#9aa0aa'], [30, 'Uncommon', '#2ee68a'], [45, 'Rare', '#4aa8ff'], [60, 'Epic', '#8b7cff'], [75, 'Legendary', '#ffc94a'], [100, 'Mythic', '#ff4f8b']];
-function fuRarity(m) { var r = null; FU_RAR.forEach(function (x) { if (m >= x[0]) r = x; }); return r ? { n: r[0] >= 100 ? FU_MYTHN[Math.min(4, Math.floor(m / 100))] : r[1], c: r[2], i: FU_RAR.indexOf(r) + 1, myth: r[0] >= 100 } : null; }
+function fuRarity(m) { var r = null; FU_RAR.forEach(function (x) { if (m >= x[0]) r = x; }); return r ? { n: r[0] >= 100 ? FU_MYTHN[Math.min(4, Math.floor(m / 100))] : r[1], c: FU_MYTHC[fuMythBand(m)] || r[2], i: FU_RAR.indexOf(r) + 1, myth: r[0] >= 100 } : null; }
 function fuMythBand(m) { return m >= 100 ? Math.min(4, Math.floor(m / 100)) : 0; }
+var FU_MYTHC = ['', '#b388ff', '#34d399', '#ffb300', '#6f7dff'];
 var FU_MYTHN = ['', 'Mythic', 'Mythic · Aurora', 'Mythic · Solar', 'Mythic · Cosmic'];
 function fuRarTag(el0, m) { var r = fuRarity(m); if (!r) return; el0.setAttribute('data-rar', String(r.i)); el0.style.setProperty('--rc', r.c); var b = fuMythBand(m); if (b) el0.setAttribute('data-myth', String(b)); else el0.removeAttribute('data-myth'); }
-function fuStreakTier(st) { return st >= 300 ? 6 : st >= 200 ? 5 : st >= 100 ? 4 : st >= 75 ? 3 : st >= 30 ? 2 : st >= 15 ? 1 : 0; }
 /* THE MARKS A STREAK IS CELEBRATED AT: every fifteen days to 75, then
    100, every fifty to 350, a year, and every hundred after that */
 function fuStreakMarks(st) { var a = [15, 30, 45, 60, 75, 100, 150, 200, 250, 300, 350, 365]; for (var n = 400; n <= Math.max(400, st); n += 100) a.push(n); return a; }
@@ -2693,9 +2633,8 @@ function fuCelebrateCheck() {
   fuCelebrate(m);
 }
 function fuCelebrate(m, view) {
-  var tier = fuStreakTier(m);
-  var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><div class="fu-celo" aria-hidden="true"></div><span class="fu-sheen" aria-hidden="true"></span><span class="fu-glass" aria-hidden="true"></span><span class="fu-shine" aria-hidden="true"></span><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p><button type="button" class="fu-celgo" id="fuCelGo">Keep going</button></div></div>');
-  o.setAttribute('data-tier', String(tier)); fuRarTag(o, m);
+  var o = el('<div class="fu-cel" role="dialog" aria-modal="true" aria-labelledby="fuCelN"><div class="fu-celc"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><div class="fu-celo" aria-hidden="true"></div><div class="fu-celf" aria-hidden="true"></div><b class="fu-num" id="fuCelN"></b><span class="fu-celu">days in a row</span><span class="fu-celr"></span><p class="fu-celt"></p><button type="button" class="fu-celgo" id="fuCelGo">Keep going</button></div></div>');
+  fuRarTag(o, m);
   $('.fu-celr', o).textContent = (fuRarity(m) || {}).n || '';
   $('.fu-celf', o).innerHTML = IC.flame;
   $('#fuCelN', o).textContent = view ? view.n : m;
@@ -8897,14 +8836,12 @@ function frYearEl(p) {
   return p.yr ? c : null;
 }
 /* THE MARK SHOWN: the one placed if it was earned, otherwise the highest */
-/* TILT A MYTHIC CARD: drag a finger across it and it leans towards you
-   with a holographic shine sliding over it the way light moves on foil.
+/* TILT A MYTHIC CARD: drag a finger across it and it leans towards you.
    Only the finger. The phone's own tilt moved the card held up close for
    a while, and it cost a motion permission prompt for something that
    only ever decorated: a finger does the same and asks nothing */
 function fuTiltSet(c, x, y) {
   c.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg'); c.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg');
-  c.style.setProperty('--sx', (50 + x * 60).toFixed(1) + '%'); c.style.setProperty('--sy', (50 + y * 60).toFixed(1) + '%');
 }
 function fuTilt(c) {
   c.classList.add('is-tilt');
@@ -8920,7 +8857,7 @@ function fuTilt(c) {
    is in, at the size the celebration came up at */
 function frCardEl(x, n) {
   n = n || x;
-  var cd = el('<div class="fr-cd"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><span class="fr-cdo" aria-hidden="true"></span><span class="fu-sheen" aria-hidden="true"></span><span class="fu-glass" aria-hidden="true"></span><span class="fu-shine" aria-hidden="true"></span><span class="fr-cdf"></span><b class="fu-num"></b><span class="fr-cdu">days in a row</span><small></small></div>');
+  var cd = el('<div class="fr-cd"><span class="fu-space" aria-hidden="true"><i></i><i></i></span><span class="fr-cdo" aria-hidden="true"></span><span class="fr-cdf"></span><b class="fu-num"></b><span class="fr-cdu">days in a row</span><small></small></div>');
   fuRarTag(cd, x); $('.fr-cdf', cd).innerHTML = IC.flame; $('b', cd).textContent = n; $('small', cd).textContent = fuRarity(x).n;
   cd.setAttribute('aria-label', n + ' days in a row, ' + fuRarity(x).n);
   if (fuMythBand(x)) fuTilt(cd);
