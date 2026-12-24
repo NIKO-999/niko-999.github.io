@@ -13380,9 +13380,7 @@ function lfRenderYou() {
     + '<span class="lf-flab">Rest on lock screen</span><div class="lf-seg" id="lfRl"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
     + '<span class="lf-flab">Reaction alerts</span><button type="button" class="lf-btn is-full" id="lfPush"></button>'
     + '<span class="lf-flab">Friend starts training</span><div class="lf-seg" id="lfFa"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
-    + '<span class="lf-flab">Add your routine</span><button type="button" class="lf-btn is-full" id="lfSetupBtn">How to put your program in</button>'
     + '</div>');
-  $('#lfSetupBtn', c).addEventListener('click', function () { lfSetupCard(1); });
   /* ON SHOWS AS ON, and the same press turns it off. */
   $('#lfPush', c).textContent = LPU ? 'On · turn off' : 'Turn on';
   $('#lfPush', c).classList.toggle('is-ink', !LPU);
