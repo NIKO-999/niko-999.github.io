@@ -367,10 +367,6 @@ svg { display: block; }
 .ai-r.is-no span, .ai-r.is-no i { color: var(--dim); font-style: italic; } .ai-fl .ai-r:first-child { border-top: 0; } .ai-fl .ai-r b { font-weight: 600; } .ai-r i { text-align: right; } .ai-fl .ai-r b { flex: 1 1 42%; min-width: 0; } .ai-fl .ai-r i { flex: 0 1 auto; max-width: 58%; } .ai-fl .ai-r em { display: block; font-style: normal; white-space: nowrap; } .rd-q { margin: 0 0 12px; padding: 12px 15px; border-radius: 18px; background: var(--card2); color: var(--dim); font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
 .rd-q ~ .ai-d > .ai-r:first-child { border-top: 0; }
 .ai-p .rd-d { position: relative; min-height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px 0 11px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-size: 12px; font-weight: 600; } .ai-p .rd-d span { min-height: 0; padding: 0; background: none; } .rd-d .lf-chev { width: 12px; height: 12px; transform: rotate(90deg); color: inherit; } .rd-d input { position: absolute; left: 0; top: -8px; width: 100%; height: 44px; opacity: 0; -webkit-appearance: none; appearance: none; border: 0; padding: 0; margin: 0; font-size: 16px; } .rd-d input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; } .rd-d:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
-.co-l { border-radius: 18px; background: var(--card2); padding: 0 16px; } .co-l button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; text-align: left; font-size: 15px; border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); } .co-l button:first-child { border-top: 0; } .co-l .lf-chev { flex: none; }
-.co-me { width: max-content; max-width: 82%; margin: 4px 0 16px auto; padding: 11px 15px; border-radius: 20px 20px 6px 20px; background: var(--ink); color: var(--on-ink); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; } .co-a { margin: 0 2px 14px; font-size: 16px; line-height: 1.5; } .co-a.is-2, .co-w { color: var(--dim); font-size: 15px; line-height: 1.5; } .co-w { margin: 0 2px 14px; } .co-t > .co-me:not(:first-child) { margin-top: 22px; }
-.co-c { margin: 0 0 14px; padding: 0 14px; border-radius: 18px; background: var(--card2); } .co-r { display: flex; align-items: center; gap: 12px; min-height: 50px; font-size: 14px; border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); } .co-r:first-child { border-top: 0; } .co-r span { flex: 1; min-width: 0; color: var(--dim); } .co-r b { flex: none; font-weight: 600; } .co-b { display: flex; align-items: flex-end; gap: 4px; height: 22px; } .co-b i { width: 7px; border-radius: 2.5px; background: var(--ink); opacity: .3; } .co-b i:last-child { opacity: 1; }
-.ai-f.co-f { margin: 0; }
 #lfAi.is-busy .ai-d, #lfAi.is-busy .ai-p { opacity: .5; }
 .lf-sp-day { margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: var(--card2, rgba(255,255,255,.05)); }
 .lf-sp-h { display: flex; gap: 8px; align-items: center; }
@@ -9828,7 +9824,7 @@ function lfRoutinePicker() {
     item(r.n, (r.fixed ? DOW_LONG[r.dow] + ' · ' : '') + (r.sp || lfExN(r.ex.length)), cur && cur.id === r.id, function () { S.pick = { d: ymd(today()), id: r.id }; lfSetRest(false); s.close(true); lfRender(); });
   });
   if (S.tdy && S.tdy.d === ymd(today())) item(S.tdy.rt.n, S.tdy.rt.sp, cur && cur.id === 'tdy', function () { S.pick = { d: ymd(today()), id: 'tdy' }; lfSetRest(false); s.close(true); lfRender(); });
-  item('Workout for the day', 'Paste one in. Your program stays where it is', false, function () { s.close(true); lfPasteSheet(); });
+  item('Workout for the day', 'Describe it or paste it. Your program stays where it is', false, function () { s.close(true); lfPasteSheet(); });
   item('Log cardio', 'A run, a ride, the stairs. Counts as a workout', false, function () { s.close(true); lfActSheet(true); });
   item('Log a class', 'Pilates, HIIT, yoga and more. Logged, not tracked', false, function () { s.close(true); lfActSheet(); });
   item('Empty workout', 'Add exercises as you go', false, function () { s.close(true); lfStart(null); });
@@ -9836,14 +9832,23 @@ function lfRoutinePicker() {
 }
 /* PASTE A WORKOUT: a session that is not in your program, for today only. It is read the way a pasted split is, becomes today's workout and stays today's all day, and nothing about the program moves: tomorrow is the day after the last program day you trained, as always. */
 function lfPasteSheet() {
-  var b = el('<div><label class="lf-flab" for="lfPaT">Your workout</label><textarea class="lf-field" id="lfPaT" rows="7" placeholder="Arms and shoulders&#10;Lateral raise 4x12&#10;Cable curl 3x10&#10;Rope pushdown 3x12" style="resize:none;height:170px"></textarea><p class="ai-l" id="lfPaWhy" role="status" hidden></p></div>');
-  var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfPaGo">Use for today</button>'), ta = $('#lfPaT', b), why = $('#lfPaWhy', b), busy = 0, seq = 0, ask = false;
+  /* TWO WAYS IN, the way Create split has them: say what you want and it is built from the library, or paste one you were given */
+  var b = el('<div></div>'), tabs = el('<div class="lf-seg ai-seg" style="--n:2" role="group" aria-label="How to make it"><button type="button" data-t="say">Describe</button><button type="button" data-t="paste">Paste</button></div>'), aiH = el('<div id="lfDayAi"></div>'), made = [];
+  var bx = el('<div id="lfPaBox"><textarea class="lf-field" id="lfPaT" rows="7" aria-label="Your workout" placeholder="Arms and shoulders&#10;Lateral raise 4x12&#10;Cable curl 3x10&#10;Rope pushdown 3x12" style="resize:none;height:170px"></textarea><p class="ai-l" id="lfPaWhy" role="status" hidden></p></div>'); b.appendChild(tabs); b.appendChild(aiH); b.appendChild(bx);
+  var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfPaGo">Use for today</button>'), save = el('<button type="button" class="lf-btn is-ink is-full" id="lfDayGo">Use for today</button>'), ta = $('#lfPaT', b), why = $('#lfPaWhy', b), busy = 0, seq = 0, ask = false;
   var sh = lfSheet({ title: 'Workout for the day', body: b, foot: [go], onClose: function () { seq++; } });
+  function feet(l) { sh.foot.textContent = ''; sh.foot.classList.toggle('ai-ft', l.length > 1); l.forEach(function (n) { sh.foot.appendChild(n === 'save' ? save : n); }); }
+  function ttl(t, got) { $('.lf-sh-hd h2', sh.el).textContent = t; sh.el.setAttribute('aria-label', t); tabs.hidden = !!got; }
+  save.addEventListener('click', function () { use(made); });
+  var ai = aiPanel({ day: 1, host: aiH, foot: feet, days: made, name: function () {}, hand: function () {}, title: ttl });
+  function tab(t) { $$('button', tabs).forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.t === t)); }); aiH.hidden = t !== 'say'; bx.hidden = t === 'say'; if (t === 'say') ai.paint(); else { ttl('Workout for the day'); feet([go]); } }
+  $$('button', tabs).forEach(function (x) { x.addEventListener('click', function () { buzz(6); tab(x.dataset.t); }); });
   if (navigator.clipboard && navigator.clipboard.readText) {
     var pb = el('<button type="button" class="lf-btn is-full" id="lfPaClip" style="margin-top:10px">Paste from clipboard</button>');
     pb.addEventListener('click', function () { navigator.clipboard.readText().then(function (t) { ta.value = t || ''; look(); }, function () {}); });
-    b.appendChild(pb);
+    bx.appendChild(pb);
   }
+  tab('say');
   /* a plain list is used as it is; a message, or a session already done, is read first */
   function look() { ask = rdNeed(ta.value) || rdDone(ta.value); go.textContent = busy ? 'Reading it\u2026' : ask ? 'Read it' : 'Use for today'; }
   ta.addEventListener('input', look);
@@ -9879,7 +9884,7 @@ function lfPasteSheet() {
     if (days && days.length > 1) days.some(function (d, i) { if (d.w === t) { pick = i; return true; } });
     if (done && !q.x.length) { done = false; days = rdPlan(f); }
     function paint() {
-      b.textContent = ''; var sq = el('<p class="rd-q"></p>'), p = el('<div class="ai-p"></div>'); sq.textContent = said; b.appendChild(sq); b.appendChild(p);
+      bx.textContent = ''; tabs.hidden = true; var sq = el('<p class="rd-q"></p>'), p = el('<div class="ai-p"></div>'); sq.textContent = said; bx.appendChild(sq); bx.appendChild(p);
       var alt = el('<button type="button" class="ai-tx"></button>');
       if (done) {
         var dl = el('<label class="rd-d"><span></span>' + IC.chev + '<input type="date" aria-label="The day you did it" /></label>'), di = $('input', dl); $('span', dl).textContent = lfCap(rdDayName(q.d)); di.value = q.d; di.max = ymd(today());
@@ -9887,13 +9892,13 @@ function lfPasteSheet() {
         var ns = q.x.reduce(function (a, e) { return a + e.sets.length; }, 0); rdPill(p, q.n); rdPill(p, ns + (ns === 1 ? ' set' : ' sets'));
         var c = el('<div class="ai-d"></div>');
         q.x.forEach(function (e) { var r = el('<button type="button" class="ai-r"><span></span><i class="lf-num"></i></button>'), nm = e.id ? exName(e.id) : e.raw; $('span', r).textContent = nm; $('i', r).textContent = rdSetTxt(e.sets); r.setAttribute('aria-label', nm + ', ' + rdSetTxt(e.sets) + ', change the exercise'); r.addEventListener('click', function () { lfPicker(function (id) { if (q.x.some(function (y) { return y.id === id; })) return; e.id = id; paint(); }); }); c.appendChild(r); });
-        b.appendChild(c); go.textContent = 'Add to ' + rdDayName(q.d); alt.textContent = 'Use it for today instead';
+        bx.appendChild(c); go.textContent = 'Add to ' + rdDayName(q.d); alt.textContent = 'Use it for today instead';
         alt.addEventListener('click', function () { done = false; days = [{ w: t, n: q.n, ex: q.x.map(function (e) { var rs = e.sets.map(function (y) { return y.r; }); return { id: e.id, raw: e.raw, said: e.raw, sets: Math.min(12, e.sets.length), lo: Math.min.apply(null, rs), hi: Math.max.apply(null, rs) }; }) }]; paint(); });
       } else {
-        var d = days[pick]; rdPill(p, d.n); rdPill(p, lfExN(d.ex.length)); aiDays(b, [{ w: t, n: d.n, ex: d.ex }], open, function (i) { open = i; paint(); }, paint); rdFilled(b, [d], paint);
+        var d = days[pick]; rdPill(p, d.n); rdPill(p, lfExN(d.ex.length)); aiDays(bx, [{ w: t, today: 1, n: d.n, ex: d.ex }], open, function (i) { open = i; paint(); }, paint); rdFilled(bx, [d], paint);
         go.textContent = 'Use for today'; if (days.length > 1) { alt.textContent = 'It has ' + days.length + ' days. Make it a split'; alt.addEventListener('click', function () { sh.close(true); lfSplitForm(days, days.length + '-day split', 'hand'); }); }
       }
-      if (alt.textContent) b.appendChild(alt);
+      if (alt.textContent) bx.appendChild(alt);
     }
     var ng = go.cloneNode(true); go.parentNode.replaceChild(ng, go); go = ng;
     go.addEventListener('click', function () { if (done) { sh.close(true); rdLog(q); } else use([days[pick]]); });
@@ -10088,13 +10093,32 @@ function aiPlan(f) {
   if (by === 'pqg' && (d === 4 || d === 5 || d === 7)) return d === 4 ? 'pqgf' : d === 5 ? 'pqgul' : 'pqgpqgf';
   while (o.length < d) o += by; return o.slice(0, d);
 }
+/* ONE WORKOUT FOR TODAY, from the muscles asked for. A push, a pull, legs, upper or arms day is the same day a split is made of; anything else takes turns between its muscles, the big ones first. */
+var AI_DW = { push: ['chest', 'shoulders', 'triceps'], pull: ['back', 'biceps'], legs: ['quads', 'hamstrings', 'glutes', 'calves'], upper: ['chest', 'back', 'shoulders', 'biceps', 'triceps'], arms: ['biceps', 'triceps'] };
+var AI_TURN = { chest: 'press fly press', back: 'pull row rear row', quads: 'quad quad quad', hamstrings: 'hinge hinge hinge', glutes: 'glute glute hinge', shoulders: 'shp lat rear', triceps: 'tri tri tri', biceps: 'bi bi bi', calves: 'calf', abs: 'abs abs' };
+function aiDayOf(mus) {
+  mus = Object.keys(AI_TURN).filter(function (m) { return mus.indexOf(m) >= 0; }); if (!mus.length) return [AI_DAYS.f[0], AI_DAYS.f[1][0]];
+  var main = mus.filter(function (m) { return m !== 'calves' && m !== 'abs'; }).sort().join(), hit = [['push', 'p'], ['pull', 'q'], ['legs', 'g'], ['upper', 'u'], ['arms', 'a']].filter(function (q) { return AI_DW[q[0]].filter(function (m) { return m !== 'calves'; }).sort().join() === main; })[0];
+  if (hit) { var D = AI_DAYS[hit[1]], sl = D[1][0]; if (mus.indexOf('abs') >= 0 && sl.indexOf('abs') < 0) sl = sl.split(' ').slice(0, 6).concat('abs').join(' '); return [D[0], sl]; }
+  var T = mus.map(function (m) { return AI_TURN[m].split(' '); }), o = []; for (var i = 0; i < 4; i++) T.forEach(function (l) { if (l[i] && o.length < 7) o.push(l[i]); });
+  return [aiUp(aiAnd(mus)), o.join(' ')];
+}
+/* the muscles somebody means, read here too: "push day" is a day and not a muscle, so the AI can leave it out. A sore back is not a back day */
+function aiDayMus(t) {
+  t = ' ' + String(t).toLowerCase().replace(/[^a-z ]+/g, ' ') + ' '; if (/ full ?body | whole body /.test(t)) return [];
+  t = t.replace(/ (?:leg|chest|shoulder|calf) (?:press|ext\w*|curls?|fly|flys|flies|raises?) /g, ' ').replace(/ (?:sore|bad|stiff|tight|injured|hurt|tired|my|lower|dodgy) (?:lower )?(?:back|shoulders?|legs?|arms?|chest) /g, ' ').replace(/ (?:back|shoulders?|legs?|arms?|chest) (?:is|are|s|hurts?|plays|aches?|pain|feels?) /g, ' ');
+  var o = [], add = function (l) { l.forEach(function (m) { if (o.indexOf(m) < 0) o.push(m); }); };
+  Object.keys(AI_DW).forEach(function (k) { if (t.indexOf(' ' + k + ' ') >= 0) add(AI_DW[k]); }); if (/ (?:leg|lower(?: body)?) (?:day|workout|session)? ?/.test(t) || / lower body /.test(t)) add(AI_DW.legs);
+  [['chest', /chest|pecs?/], ['back', /back|lats?/], ['shoulders', /shoulders?|delts?/], ['biceps', /biceps?|bis/], ['triceps', /triceps?|tris/], ['quads', /quads?/], ['hamstrings', /hamstrings?|hammies/], ['glutes', /glutes?|bum|booty/], ['calves', /calf|calves/], ['abs', /abs|core/]].forEach(function (q) { if (new RegExp(' (?:' + q[1].source + ') ').test(t)) add([q[0]]); });
+  return o;
+}
 function aiBig(id) { var e = exById(id); return !!e && (!!e.c || AI_BW.indexOf(' ' + id + ' ') >= 0); }
 function aiMin(ex) { return Math.round(5 + ex.reduce(function (a, x) { if (!x.id) return a + x.sets * 120; var r = lfRestOf(x.id); return a + x.sets * ((r.lo + r.hi) / 2 + 40); }, 0) / 60); }
 /* the exercise a name means: the library's own reading of a pasted list, first as a common name */
 function aiEx(n, kit) { if (kit && kit !== 'gym') { var hit = '', P = AI_POOL[kit]; Object.keys(P).forEach(function (k) { P[k].split(' ').forEach(function (id) { if (!hit && id && aiHas(id, n)) hit = id; }); }); if (hit) return hit; } var m = planBare(n) || planMatch(n); return m && m.id || ''; }
 function aiHas(id, w) { var a = planToks(w), b = planToks(exName(id)); if (a.length === 1 && a[0] === 'curl' && b.indexOf('leg') + b.indexOf('lying') > -2) return false; return !!a.length && a.every(function (t) { return b.indexOf(t) >= 0; }); }
 function aiBuild(f) {
-  var kit = f.kit || 'gym', pool = AI_POOL[kit], plan = aiPlan(f), n = plan.length, used = {}, seen = {}, cnt = {};
+  var kit = f.kit || 'gym', pool = AI_POOL[kit], plan = f.today ? 'z' : aiPlan(f), n = plan.length, used = {}, seen = {}, cnt = {};
   var when = f.on.length ? f.on.map(function (q) { return AI_DOW.indexOf(q); }).sort(function (a, b) { return (a || 7) - (b || 7); }) : AI_WHEN[n]; if (when.length < n) when = AI_WHEN[n]; when = when.slice(0, n);
   var bad = f.avoid.map(function (k) { return AI_AVOID[k][0]; }), no = f.no.concat([]);
   function fits(id, soft) { var nm = ' ' + id + ' ', x = exName(id);
@@ -10116,7 +10140,7 @@ function aiBuild(f) {
   }
   plan.split('').forEach(function (c) { cnt[c] = (cnt[c] || 0) + 1; });
   var out = plan.split('').map(function (c, di) {
-    var D = AI_DAYS[c], k = seen[c] = (seen[c] || 0) + 1, w = when[di], tgt = f.minutes || 60, slots = D[1][(k - 1) % D[1].length].split(' '), day = {}, ex = [];
+    var D = c === 'z' ? [f.today[0], [f.today[1]]] : AI_DAYS[c], k = seen[c] = (seen[c] || 0) + 1, w = when[di], tgt = f.minutes || 60, slots = D[1][(k - 1) % D[1].length].split(' '), day = {}, ex = [];
     if (f.short.indexOf(AI_DOW[w]) >= 0) tgt = Math.max(15, Math.round(tgt * .67));
     /* more of a muscle is one more exercise for it near the front, on every day that already trains it */
     f.focus.slice().reverse().forEach(function (m) { var sl = AI_SLOT[m]; if (c === 'f' || slots.indexOf(sl) >= 0) slots.splice(Math.min(2, slots.length), 0, m === 'shoulders' && slots.indexOf('shp') > 2 ? 'shp' : sl); });
@@ -10166,7 +10190,7 @@ function aiNotes(f, days) {
   var o = [], all = {}; days.forEach(function (d) { d.ex.forEach(function (x) { all[x.id] = 1; }); }); var ids = Object.keys(all), has = function (l) { return ids.some(function (i) { return l.indexOf(' ' + i + ' ') >= 0; }); };
   if (f.doctor) o.push('Check with your doctor or physio before you start this.');
   f.avoid.forEach(function (k) { var w = AI_AVOID[k][1]; o.push('Left out for your ' + k + ': ' + (w[f.kit || 'gym'] || w['']) + '.'); });
-  f.use.forEach(function (n) { var id = aiEx(n, f.kit); if (!id) o.push(aiUp(n) + ' isn\u2019t in the library. You can add it by hand.'); else if (!all[id]) o.push(aiUp(n) + ' doesn\u2019t fit what you have, so it isn\u2019t in there.'); });
+  f.use.forEach(function (n) { var id = aiEx(n, f.kit); if (!id) o.push(aiUp(n) + (f.today ? ' isn\u2019t in the library.' : ' isn\u2019t in the library. You can add it by hand.')); else if (!all[id]) o.push(aiUp(n) + ' doesn\u2019t fit what you have, so it isn\u2019t in there.'); });
   if (f.kit && f.kit !== 'gym') { var bn = !f.noBench && has(AI_BENCH), br = !f.noBar && has(AI_BAR); if (bn || br) o.push('Uses ' + (bn && br ? 'a bench and a pull-up bar' : bn ? 'a bench' : 'a pull-up bar') + '. If you don\u2019t have ' + (bn && br ? 'them' : 'one') + ', say so below.'); }
   return o;
 }
@@ -10182,34 +10206,35 @@ function aiDiff(a, b) {
   });
   return o.length > 2 ? o.length + ' days changed.' : o.join(' ');
 }
-/* what was agreed to: '1' is the words and the training, 'c' adds the cycle, which is only ever asked of somebody tracking one */
-function aiOk(cy) { try { var v = localStorage.getItem('lift.ai.v2') || ''; return v === 'c' || v === '1' && !cy; } catch (e) { return false; } }
-/* THE ONE MOMENT IT SAYS WHAT LEAVES, before anything does. One card for all of it, asked once; No is not remembered, so the next press asks again. The coach is told where you are in your cycle, so with tracking on it says that too. */
-function aiConsent(yes, no, coach) {
-  var cy = !!coach && lfCyOn(); if (aiOk(cy)) { yes(); return; }
-  var rows = [['<path d="M5 6h14M5 11h14M5 16h8"/>', 'What you type or paste', 'Sent'], ['<path d="M3 9v6M6.500 6.500v11M17.500 6.500v11M21 9v6M6.500 12h11"/>', 'Your split, lifts and sets', 'Sent']];
-  if (lfCyOn()) rows.push(['<path d="M12 3.500c3.500 4 5.500 7 5.500 10a5.500 5.500 0 0 1-11 0c0-3 2-6 5.500-10z"/>', 'Where you are in your cycle', 'Sent']);
-  rows.push(['<circle cx="12" cy="8.500" r="3.500"/><path d="M5 19.500c1-3.600 3.700-5.200 7-5.200s6 1.600 7 5.200"/>', 'Your name', 'Never']);
+/* agreed to once. An older 'c' said yes to the cycle going too, for a coach that is gone, and still counts as yes */
+function aiOk() { try { return !!localStorage.getItem('lift.ai.v2'); } catch (e) { return false; } }
+/* THE ONE MOMENT IT SAYS WHAT LEAVES, before anything does. One card for all of it, asked once; No is not remembered, so the next press asks again. */
+function aiConsent(yes, no) {
+  if (aiOk()) { yes(); return; }
+  var rows = [['<path d="M5 6h14M5 11h14M5 16h8"/>', 'What you type or paste', 'Sent'], ['<path d="M3 9v6M6.500 6.500v11M17.500 6.500v11M21 9v6M6.500 12h11"/>', 'The split or workout on screen', 'Sent'], ['<circle cx="12" cy="8.500" r="3.500"/><path d="M5 19.500c1-3.600 3.700-5.200 7-5.200s6 1.600 7 5.200"/>', 'Your name', 'Never']];
   lfMidCard({ id: 'lfAiAsk', t: 'Let AI read this?', p: 'It goes to our server, where an AI run by Cloudflare reads it. It isn\u2019t kept or used for training.', rows: rows,
-    go: 'Use AI', no: 'Not now', on: function () { try { localStorage.setItem('lift.ai.v2', lfCyOn() ? 'c' : '1'); localStorage.removeItem('lift.ai.v1'); } catch (e) {} yes(); }, off: no || undefined });
+    go: 'Use AI', no: 'Not now', on: function () { try { localStorage.setItem('lift.ai.v2', '1'); localStorage.removeItem('lift.ai.v1'); } catch (e) {} yes(); }, off: no || undefined });
 }
 /* one way out to the AI: cb gets { f } or { e: why not } */
 function aiPost(path, b, cb) {
   var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
   fetch(FR_URL + '/v1/ai/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return r.ok && j.f ? { f: j.f } : { e: j.error || 'busy' }; }); }, function () { return { e: 'net' }; }).then(function (r) { clearTimeout(tm); cb(r); });
 }
-function aiSend(t, was, days, cb) {
-  var b = { t: t };
-  if (was) { b.was = {}; Object.keys(was).forEach(function (k) { var v = was[k]; if (k !== 'swap' && (Array.isArray(v) ? v.length : v)) b.was[k] = v; }); b.now = days.map(function (d) { return DOW_LONG[d.w] + ': ' + d.ex.map(function (x) { return exName(x.id); }).join(', '); }); }
+function aiSend(t, was, days, cb, day) {
+  var b = { t: t }; if (day) b.day = 1;
+  if (was) { b.was = {}; Object.keys(was).forEach(function (k) { var v = was[k]; if (k !== 'swap' && k !== 'mus' && k !== 'today' && (Array.isArray(v) ? v.length : v)) b.was[k] = v; }); if (day && was.mus.length) b.was.focus = was.mus; b.now = days.map(function (d) { return DOW_LONG[d.w] + ': ' + d.ex.map(function (x) { return exName(x.id); }).join(', '); }); }
   aiPost('split', b, function (r) { cb(r.f ? { f: aiClean(r.f) } : r); });
 }
 var AI_WHY = { day: 'The free AI is used up for today. Pick here instead.', you: 'You\u2019ve used today\u2019s AI goes. Pick here instead.', net: 'No connection to the AI. Pick here instead.', busy: 'The AI didn\u2019t answer. Pick here instead.', no: 'Pick what you want.', lost: 'That didn\u2019t say enough to go on. Pick here instead.' };
-/* the Describe tab: asks, then shows what it built. api: { host, foot(list), title(t), days, name(v), hand() } */
+/* the Describe tab: asks, then shows what it built. api: { host, foot(list), title(t), days, name(v), hand() }, and day for one workout today instead of a split */
 function aiPanel(api) {
   var f = null, text = '', pick = '', busy = 0, open = 0, note = null, seq = 0;
   function mk(t, cls) { var x = el('<button type="button" class="' + cls + '"></button>'); x.textContent = t; return x; }
-  function set(v, say) { var was = api.days.slice(), wf = f, wt = text; f = v; if (!wf && was.some(function (d) { return d.ex.length; })) lfToast('Your days were replaced', function () { f = null; text = wt; api.days.length = 0; was.forEach(function (d) { api.days.push(d); }); api.hand(); }); var nd = aiBuild(f); api.days.length = 0; nd.forEach(function (d) { api.days.push(d); });
-    if (say) { var df = aiDiff(was, nd); note = { d: df || 'Nothing changed. Try saying it another way.', undo: df ? function () { f = wf; api.days.length = 0; was.forEach(function (d) { api.days.push(d); }); note = null; paint(); } : null }; if (df && was.length === nd.length) nd.some(function (d, i) { if (JSON.stringify(d.ex) !== JSON.stringify(was[i].ex)) { open = i; return true; } }); }
+  /* one workout: what the AI calls focus is what the day is for */
+  function today1(v, t) { var m = v.focus.length ? v.focus : aiDayMus(t || ''); v.mus = m.length ? m : f && f.mus || []; v.focus = []; v.days = 1; v.on = [AI_DOW[today().getDay()]]; v.short = []; v.today = aiDayOf(v.mus); return v; }
+  function set(v, say) { if (api.day && !v.today) today1(v, say || ''); var was = api.days.slice(), wf = f, wt = text; f = v; if (!wf && was.some(function (d) { return d.ex.length; })) lfToast('Your days were replaced', function () { f = null; text = wt; api.days.length = 0; was.forEach(function (d) { api.days.push(d); }); api.hand(); }); var nd = aiBuild(f); if (api.day) nd.forEach(function (d) { d.today = 1; }); api.days.length = 0; nd.forEach(function (d) { api.days.push(d); });
+    if (say) { var df = aiDiff(was, nd); if (api.day) df = lfCap(df.replace(/^[A-Z][a-z]+day: /, '')); note = { d: df || 'Nothing changed. Try saying it another way.', undo: df ? function () { f = wf; api.days.length = 0; was.forEach(function (d) { api.days.push(d); }); note = null; paint(); } : null }; if (df && was.length === nd.length) nd.some(function (d, i) { if (JSON.stringify(d.ex) !== JSON.stringify(was[i].ex)) { open = i; return true; } }); }
+    else if (api.day) { note = null; open = 0; }
     else { note = null; open = 0; var kinds = {}; aiPlan(f).split('').forEach(function (c) { kinds[c] = 1; }); kinds = Object.keys(kinds).join(''); api.name(nd.length + '-day ' + (kinds === 'f' ? 'full body' : kinds === 'ul' ? 'upper lower' : kinds === 'pqg' ? 'push pull legs' : 'split')); }
     buzz(8); paint(); }
   function ask(t, chg) {
@@ -10218,42 +10243,42 @@ function aiPanel(api) {
       aiSend(t, chg ? f : null, api.days, function (r) {
         if (my !== seq || !document.contains(api.host)) return; busy = 0;
         if (r.f && chg) { r.f.swap = f.swap.concat(r.f.swap.map(function (q) { return { from: q.from, to: q.to }; })); set(r.f, t); return; }
-        if (r.f && aiSaid(r.f)) { set(r.f); return; }
+        if (r.f && api.day) { if (aiSaid(r.f) || aiDayMus(t).length || / full ?body /i.test(' ' + t + ' ')) { set(today1(r.f, t)); return; } } else if (r.f && aiSaid(r.f)) { set(r.f); return; }
         if (chg) { note = { d: (AI_WHY[r.e] || AI_WHY.busy).replace(/ Pick.*/, ' You can still change it by hand.') }; paint(); return; }
         pick = r.f ? 'lost' : r.e; paint();
-      });
+      }, api.day);
     }, function () { if (!chg) { pick = 'no'; paint(); } });
   }
   function askView(h) {
-    var ta = el('<textarea class="lf-field ai-ta" id="lfAiT" maxlength="400" rows="4" aria-label="Describe the split you want" placeholder="3 days a week with just dumbbells at home. About 45 minutes. My knee plays up."></textarea>'); ta.value = text;
-    var go = mk(busy ? 'Reading it\u2026' : 'Build my split', 'lf-btn is-ink is-full'); go.id = 'lfAiGo'; go.disabled = !!busy || text.trim().length < 3; ta.disabled = !!busy;
+    var ta = el('<textarea class="lf-field ai-ta" id="lfAiT" maxlength="400" rows="4" aria-label="Describe the split you want" placeholder="3 days a week with just dumbbells at home. About 45 minutes. My knee plays up."></textarea>'); ta.value = text; if (api.day) { ta.placeholder = 'Chest and triceps, 45 minutes, just dumbbells. My shoulder is a bit sore.'; ta.setAttribute('aria-label', 'Describe the workout you want'); }
+    var go = mk(busy ? 'Reading it\u2026' : api.day ? 'Build my workout' : 'Build my split', 'lf-btn is-ink is-full'); go.id = 'lfAiGo'; go.disabled = !!busy || text.trim().length < 3; ta.disabled = !!busy;
     ta.addEventListener('input', function () { text = ta.value; go.disabled = text.trim().length < 3; });
     go.addEventListener('click', function () { ta.blur(); ask(text.trim()); });
     h.appendChild(ta); var p = mk('Pick from a list instead', 'ai-tx'); p.id = 'lfAiPick'; p.addEventListener('click', function () { pick = 'no'; paint(); }); if (!busy) h.appendChild(p); api.foot([go]);
   }
   function pickView(h) {
-    var v = aiClean({ days: 3, minutes: 60, kit: 'gym' }), why = el('<p class="ai-l" role="status"></p>'); why.textContent = AI_WHY[pick] || AI_WHY.busy; h.appendChild(why);
-    [['Days a week', 'days', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']]], ['Minutes', 'minutes', [[30, '30'], [45, '45'], [60, '60'], [75, '75']]], ['What you have', 'kit', [['gym', 'Gym'], ['dumbbells', 'Dumbbells'], ['barbell', 'Barbell'], ['bodyweight', 'Bodyweight']]], ['Go easy on', 'avoid', [['knee', 'Knee'], ['shoulder', 'Shoulder'], ['back', 'Back'], ['wrist', 'Wrist']]]].forEach(function (g) {
-      var l = el('<span class="lf-flab"></span>'), c = el('<div class="ai-ch" role="group"></div>'); l.textContent = g[0]; c.setAttribute('aria-label', g[0]); c.style.setProperty('--n', g[2].length); if (g[1] === 'kit') c.classList.add('is-w');
+    var v = aiClean({ days: 3, minutes: 60, kit: 'gym' }), why = el('<p class="ai-l" role="status"></p>'); why.textContent = AI_WHY[pick] || AI_WHY.busy; h.appendChild(why); if (api.day) v.train = '';
+    [api.day ? ['What to train', 'train', [['', 'Full body'], ['push', 'Push'], ['pull', 'Pull'], ['legs', 'Legs'], ['upper', 'Upper'], ['arms', 'Arms']]] : ['Days a week', 'days', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']]], ['Minutes', 'minutes', [[30, '30'], [45, '45'], [60, '60'], [75, '75']]], ['What you have', 'kit', [['gym', 'Gym'], ['dumbbells', 'Dumbbells'], ['barbell', 'Barbell'], ['bodyweight', 'Bodyweight']]], ['Go easy on', 'avoid', [['knee', 'Knee'], ['shoulder', 'Shoulder'], ['back', 'Back'], ['wrist', 'Wrist']]]].forEach(function (g) {
+      var l = el('<span class="lf-flab"></span>'), c = el('<div class="ai-ch" role="group"></div>'); l.textContent = g[0]; c.setAttribute('aria-label', g[0]); c.style.setProperty('--n', g[2].length); if (g[1] === 'kit') c.classList.add('is-w'); if (g[1] === 'train') c.style.setProperty('--n', 3);
       g[2].forEach(function (o) { var b = mk(o[1], ''), many = g[1] === 'avoid', on = function () { return many ? v.avoid.indexOf(o[0]) >= 0 : v[g[1]] === o[0]; }; b.dataset.k = o[0]; b.setAttribute('aria-pressed', String(on()));
         b.addEventListener('click', function () { if (many) { var i = v.avoid.indexOf(o[0]); if (i < 0) v.avoid.push(o[0]); else v.avoid.splice(i, 1); b.setAttribute('aria-pressed', String(on())); } else { v[g[1]] = o[0]; $$('button', c).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); } buzz(6); }); c.appendChild(b); });
       h.appendChild(l); h.appendChild(c);
     });
     var bk = mk('Describe it in words', 'ai-tx'); bk.addEventListener('click', function () { pick = ''; paint(); }); h.appendChild(bk);
-    var go = mk('Build my split', 'lf-btn is-ink is-full'); go.id = 'lfAiGo'; go.addEventListener('click', function () { set(v); }); api.foot([go]);
+    var go = mk(api.day ? 'Build my workout' : 'Build my split', 'lf-btn is-ink is-full'); go.id = 'lfAiGo'; go.addEventListener('click', function () { if (api.day) { v.focus = (AI_DW[v.train] || []).slice(); f = null; } set(v); }); api.foot([go]);
   }
   function gotView(h) {
-    var p = el('<div class="ai-p"></div>'); aiPills(f, api.days).forEach(function (t) { var x = el('<span></span>'); x.textContent = t; p.appendChild(x); }); h.appendChild(p);
+    var p = el('<div class="ai-p"></div>'); var pl = aiPills(f, api.days); if (api.day) pl[0] = lfExN(api.days[0] ? api.days[0].ex.length : 0); pl.forEach(function (t) { var x = el('<span></span>'); x.textContent = t; p.appendChild(x); }); h.appendChild(p);
     aiDays(h, api.days, open, function (i) { open = i; paint(1); }, function (d, x, was, id) { f.swap.push({ from: was, to: id, w: d.w }); note = null; paint(1); });
     if (note) { var nt = el('<div class="ai-n" role="status"><p></p></div>'); $('p', nt).textContent = note.d; if (note.undo) { var u = mk('Undo', ''); u.addEventListener('click', note.undo); nt.appendChild(u); } h.appendChild(nt); }
     aiNotes(f, api.days).forEach(function (t) { var x = el('<p class="ai-l"></p>'); x.textContent = t; h.appendChild(x); });
-    var ln = el('<div class="ai-ln"></div>'), again = mk('Start again', 'ai-tx'), hand = mk('Edit by hand', 'ai-tx'); again.addEventListener('click', function () { seq++; busy = 0; f = null; pick = ''; note = null; api.days.length = 0; api.name(''); paint(); }); hand.addEventListener('click', api.hand); ln.appendChild(again); ln.appendChild(hand); h.appendChild(ln);
+    var ln = el('<div class="ai-ln"></div>'), again = mk('Start again', 'ai-tx'), hand = mk('Edit by hand', 'ai-tx'); again.addEventListener('click', function () { seq++; busy = 0; f = null; pick = ''; note = null; api.days.length = 0; api.name(''); paint(); }); ln.appendChild(again); if (!api.day) { hand.addEventListener('click', api.hand); ln.appendChild(hand); } h.appendChild(ln);
     var fd = el('<div class="ai-f"><input class="lf-field" id="lfAiC" maxlength="200" enterkeyhint="send" autocomplete="off" aria-label="Change something" placeholder="Change something" /><button type="button" aria-label="Send"><svg class="lf-ic" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>'), inp = $('input', fd), sb = $('button', fd);
     if (busy) { inp.placeholder = 'Changing it\u2026'; inp.disabled = sb.disabled = true; }
     function send() { var t = inp.value.trim(); if (t.length < 2 || busy) return; inp.blur(); ask(t, 1); }
     sb.addEventListener('click', send); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } }); api.foot([fd, 'save']);
   }
-  function paint(keep) { var h = api.host, bd = h.closest('.lf-sh-bd'), top = bd ? bd.scrollTop : 0; h.textContent = ''; h.classList.toggle('is-busy', !!busy); api.title(f ? 'Your split' : 'Create split', !!f); if (f) gotView(h); else if (pick) pickView(h); else askView(h); if (bd) bd.scrollTop = keep || f && busy ? top : 0; }
+  function paint(keep) { var h = api.host, bd = h.closest('.lf-sh-bd'), top = bd ? bd.scrollTop : 0; h.textContent = ''; h.classList.toggle('is-busy', !!busy); api.title(api.day ? f ? 'Your workout' : 'Workout for the day' : f ? 'Your split' : 'Create split', !!f); if (f) gotView(h); else if (pick) pickView(h); else askView(h); if (bd) bd.scrollTop = keep || f && busy ? top : 0; }
   return { paint: paint, built: function () { return !!f; } };
 }
 /* ── PASTE ANYTHING ─────────────────────────────────────────────────────
@@ -10308,7 +10333,7 @@ function rdPill(h, t) { var x = el('<span></span>'); x.textContent = t; h.append
 /* THE DAYS, one open at a time: Describe and Paste show what they made the same way. A row opens the picker, so a wrong match is one press to put right. */
 function aiDays(h, days, open, tog, chg) {
   days.forEach(function (d, i) {
-    var c = el('<div class="ai-d"><button type="button" class="ai-dh"><span><b></b><em></em></span>' + IC.chev + '</button></div>'), t = $('.ai-dh', c); $('b', t).textContent = DOW_LONG[d.w] + ' \u00b7 ' + d.n; $('em', t).textContent = lfExN(d.ex.length) + ' \u00b7 about ' + Math.round(aiMin(d.ex) / 5) * 5 + ' min'; t.setAttribute('aria-expanded', String(open === i));
+    var c = el('<div class="ai-d"><button type="button" class="ai-dh"><span><b></b><em></em></span>' + IC.chev + '</button></div>'), t = $('.ai-dh', c); $('b', t).textContent = (d.today ? 'Today' : DOW_LONG[d.w]) + ' \u00b7 ' + d.n; $('em', t).textContent = lfExN(d.ex.length) + ' \u00b7 about ' + Math.round(aiMin(d.ex) / 5) * 5 + ' min'; t.setAttribute('aria-expanded', String(open === i));
     t.addEventListener('click', function () { tog(open === i ? -1 : i); });
     if (open === i) d.ex.forEach(function (x) { var nm = x.id ? exName(x.id) : x.raw, r = el('<button type="button" class="ai-r"><span></span><i class="lf-num"></i></button>'); $('span', r).textContent = nm; $('i', r).textContent = x.id ? rdFig(x) : 'Choose'; if (!x.id) r.classList.add('is-no'); r.setAttribute('aria-label', nm + (x.id ? ', change' : ', not in the library, choose one')); r.addEventListener('click', function () { rdPick(d, x, chg); }); c.appendChild(r); });
     h.appendChild(c);
@@ -10344,108 +10369,6 @@ function rdDayName(k) { return k === ymd(today()) ? 'today' : k === ymd(addDays(
 /* the way it is written in a gym: one weight, then its reps */
 function rdSetTxt(sets) { var o = []; sets.forEach(function (q) { var l = o[o.length - 1]; if (l && l.w === q.w) l.r.push(q.r); else o.push({ w: q.w, r: [q.r] }); }); return o.map(function (q) { return fmtWS(q.w) + ' \u00d7 ' + q.r.join(', '); }).join(' \u00b7 '); }
 
-/* ── ASK YOUR COACH ─────────────────────────────────────────────────────
-   Every figure is worked out here, from the log. They go with the question,
-   the AI says it in words, and names which of them to show; the drawing is
-   done here from the same figures. Two things are checked on the way back: a
-   sentence with a figure in it that was never sent is dropped, and so is one
-   that tells you to change an exercise. Nothing asked is kept. */
-function coLifts(q) {
-  var from = ymd(addDays(today(), -56)), c = {}; S.wo.forEach(function (w) { if (w.d >= from) w.x.forEach(function (e) { c[e.id] = (c[e.id] || 0) + 1; }); });
-  var qt = planToks(q || ''), all = Object.keys(c).filter(function (id) { return exById(id); }), hit = function (id) { return planToks(exName(id)).filter(function (t) { return qt.indexOf(t) >= 0; }).length; };
-  return all.sort(function (a, b) { return hit(b) - hit(a) || c[b] - c[a]; }).slice(0, 10);
-}
-function coTg(id) { var o = null; lfProg().days.forEach(function (r) { if (!o && r.tg && r.tg[id]) o = r.tg[id]; }); return o; }
-function coLift(id) {
-  var h = historyFor(id).filter(function (x) { return x.sets.some(function (q) { return q.r > 0; }); }).slice(-5); if (!h.length) return null;
-  var best = h.map(function (x) { return x.sets.reduce(function (a, q) { return !a || (q.w ? e1rm(q.w, q.r) : q.r) > (a.w ? e1rm(a.w, a.r) : a.r) ? q : a; }, null); });
-  return { id: id, n: exName(id), best: best, d: h.map(function (x) { return x.w.d; }), v: best.map(function (q) { return q.w ? e1rm(q.w, q.r) : q.r; }), st: lfPvOf(id) };
-}
-/* weekly sets for a muscle over the last four whole weeks, or as many as there have been, beside its target */
-function coSets() {
-  var m = monday(today()), first = S.wo.reduce(function (a, w) { return !a || w.d < a ? w.d : a; }, ''), wk = 0; for (var i = 1; i <= 4; i++) if (first && first <= ymd(addDays(m, -7 * i + 6))) wk = i;
-  var got = lfMuscleSets(wk ? addDays(m, -7 * wk) : m, wk ? addDays(m, -1) : today());
-  return lfTargets().map(function (t) { return { m: t[0], n: Math.round((got[t[0]] || 0) / Math.max(1, wk)), t: t[2] }; });
-}
-function coWeeks() { var m = monday(today()), o = []; for (var i = 4; i >= 0; i--) o.push(windowStats(addDays(m, -7 * i), addDays(m, -7 * i + 6)).wo); return o; }
-function coFacts(q) {
-  var L = [], t = today(), figs = {}, wk = coWeeks(), rt = lfToday(), l30 = windowStats(addDays(t, -29), t), p30 = windowStats(addDays(t, -59), addDays(t, -30)), short = function (k) { var x = parseYmd(k); return x.getDate() + ' ' + MON[x.getMonth()].slice(0, 3); };
-  L.push('Weights are in ' + S.unit + '. Goal: ' + zg()[0].toLowerCase() + '. Trained for: ' + zx()[1].toLowerCase() + '.');
-  L.push('Workouts this week so far: ' + wk[4] + (S.goal ? ', their goal is ' + S.goal + ' a week' : '') + '. The four weeks before, oldest first: ' + wk.slice(0, 4).join(', ') + '.');
-  L.push('Last 30 days: ' + l30.wo + ' workouts, ' + l30.sets + ' sets, ' + lfPrsIn(ymd(addDays(t, -29)), ymd(t)).length + ' records. The 30 days before: ' + p30.wo + ' workouts, ' + p30.sets + ' sets.');
-  figs['workouts a week'] = { k: 'wk', v: wk.slice(0, 4), n: S.goal ? wk[4] + ' of ' + S.goal : String(wk[4]) };
-  L.push('Today: ' + (lfIsRest() ? 'a rest day' : woOn(ymd(t)).length ? 'already trained' : rt ? rt.n + ' is planned' : 'nothing planned') + '.');
-  var lw = woSorted().slice(-1)[0]; if (lw) { var ago = Math.round((new Date(ymd(t) + 'T12:00') - new Date(lw.d + 'T12:00')) / 864e5); L.push('Last workout: ' + lw.n + ', ' + (ago ? ago + (ago === 1 ? ' day ago' : ' days ago') : 'today') + '.'); }
-  var s = coSets(); if (s.length) L.push('Sets a week for each muscle, average of the last weeks, then the target: ' + s.map(function (x) { figs[(x.m + ' sets').toLowerCase()] = { k: 'set', m: x.m, n: x.n + ' of ' + x.t }; return x.m + ' ' + x.n + ' of ' + x.t; }).join('; ') + '.');
-  L.push('Their lifts, best set of each of the last sessions, oldest first:');
-  coLifts(q).forEach(function (id) {
-    var c = coLift(id); if (!c) return; var a = lfAim({ id: id, tg: coTg(id) }), st = c.st && c.st.st;
-    figs[c.n.toLowerCase()] = { k: 'lift', c: c };
-    L.push('- ' + c.n + ', last ' + c.best.length + (c.best.length === 1 ? ' session: ' : ' sessions: ') + c.best.map(function (b, i) { return fmtWS(b.w) + ' x ' + b.r + ' on ' + short(c.d[i]); }).join(', ') + '. ' + (lfStalled(id, (coTg(id) || [])[2] || 12) || st === 'stall' ? 'Stuck. ' : st === 'up' ? 'Going up. ' : st === 'new' ? 'New, too soon to say. ' : 'Holding steady. ') + (a && a.note ? 'next: ' + a.note + '.' : ''));
-  });
-  var ft = S.wo.slice(-6).filter(function (w) { return lfFelt(w).length; }).slice(-3); if (ft.length) L.push('How they said it felt: ' + ft.map(function (w) { return w.n + ' on ' + short(w.d) + ', ' + lfFeltLabs(w).join(' and ').toLowerCase(); }).join('; ') + '.');
-  if (lfEzOn()) L.push('They are in an easier week on purpose, with lighter weights.');
-  if (lfCyOn()) { var ln = lfCyTrainLine(ymd(t)); if (ln) L.push('Today in their cycle: ' + ln.t + '. ' + ln.s); }
-  L.push('can show: ' + Object.keys(figs).slice(0, 26).join(' | '));
-  return { t: L.join('\n').slice(0, 5000), figs: figs };
-}
-var CO_SWAP = /\b(?:swap|replac|switch(?:ing)?\s+(?:to|out|it|your|the)|substitut|drop\s+(?:the|your)\s+\w+\s*(?:press|curl|raise|row|squat|deadlift|extension|exercise)|add\s+(?:an?|another|more)\s+(?:new\s+)?exercise|different exercise|instead of (?:the |your )?\w+ (?:press|curl|raise|row|squat))/i;
-/* A FIGURE COUNTS AS SENT ONLY AS WHAT IT WAS SENT AS. Any 14 in the facts used to let "14 reps" through, which had been 14 workouts, so reps are held to the reps, weights to the weights and sets to the sets; anything else has to be in there somewhere, or in what you asked. */
-function coGuard(tx, facts, q) {
-  var day = /\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, days = facts.match(day) || [], f = facts.replace(day, ' ') + ' ' + q, N = function (n) { return parseFloat(String(n).replace(',', '.')); };
-  var set = function (re, t) { var o = {}, m; re.lastIndex = 0; while ((m = re.exec(t))) o[N(m[1])] = 1; return o; }, num = '(\\d+(?:[.,]\\d+)?)';
-  var any = set(new RegExp(num, 'g'), f), has = { r: set(/(?:[x\u00d7]\s*|\bfor )(\d+)/g, f), w: set(new RegExp(num + '\\s*(?:[x\u00d7]|kg|lb)', 'g'), f), s: set(/(\d+)(?= of \d| sets?)/g, f) }, of = set(/ of (\d+)/g, f);
-  (q.match(/\d+(?=\s*reps?)/g) || []).forEach(function (n) { has.r[N(n)] = 1; });
-  return String(tx || '').replace(/(\d)\.(\d)/g, '$1\u0001$2').replace(/([.!?])\s+/g, '$1\u0002').split('\u0002').map(function (x) { return x.replace(/\u0001/g, '.').trim(); }).filter(function (x) {
-    if (!x || CO_SWAP.test(x)) return false; var t = x.replace(day, function (d) { return days.indexOf(d) >= 0 ? ' ' : d; }), all = Object.keys(set(new RegExp(num, 'g'), t)), only = function (re, a, b) { return Object.keys(set(re, t)).every(function (n) { return a[n] || b && b[n]; }); };
-    return all.every(function (n) { return any[n]; }) && only(/(\d+)\s*(?:more |extra |clean |good )?reps?\b/g, has.r) && only(new RegExp(num + '\\s*(?:kg|kgs|kilos?|lbs?|pounds?)\\b', 'gi'), has.w) && only(/(\d+)\s*(?:\w+ )?sets?\b/g, has.s, of);
-  }).join(' ');
-}
-/* the figure it meant: by its name, or by the exercise that name is */
-function coPick(figs, k) {
-  k = String(k).toLowerCase().trim(); if (figs[k]) return figs[k]; var m = planBare(k) || planMatch(k), n = m ? exName(m.id).toLowerCase() : ''; if (n && figs[n]) return figs[n];
-  return Object.keys(figs).filter(function (x) { return k.length > 3 && (x.indexOf(k) >= 0 || k.indexOf(x) >= 0); }).map(function (x) { return figs[x]; })[0];
-}
-function coFig(f) {
-  var r = el('<div class="co-r"><span></span><div class="co-b" aria-hidden="true"></div><b class="lf-num"></b></div>'), v = null;
-  if (f.k === 'lift') { v = f.c.v; var l = f.c.best[f.c.best.length - 1]; $('span', r).textContent = f.c.n; $('b', r).textContent = fmtWS(l.w) + ' \u00d7 ' + l.r; }
-  else { $('span', r).textContent = f.k === 'wk' ? 'Workouts this week' : f.m + ' sets a week'; $('b', r).textContent = f.n; if (f.k === 'wk') v = f.v; }
-  var bx = $('.co-b', r), top = v ? Math.max.apply(null, v) : 0; if (v && v.length > 1 && top > 0) v.forEach(function (x) { var i = el('<i></i>'); i.style.height = Math.max(3, Math.round(22 * x / top)) + 'px'; bx.appendChild(i); }); else bx.remove();
-  return r;
-}
-var CO_WHY = { day: 'The free AI is used up for today. Ask again tomorrow.', you: 'That\u2019s your 5 questions for today. Ask again tomorrow.', net: 'No connection. Try again when you\u2019re online.', busy: 'The coach didn\u2019t answer. Try again in a moment.', lost: 'I can\u2019t tell that from your log. Try asking about a lift, a muscle or your week.' };
-function coAsks() {
-  var o = [], low = function (n) { n = n.replace(/^Barbell /, ''); return n.charAt(0).toLowerCase() + n.slice(1); }, L = coLifts(''), st = L.filter(function (id) { var p = lfPvOf(id); return p && p.st === 'stall' || lfStalled(id, (coTg(id) || [])[2] || 12); })[0], s = coSets().filter(function (x) { return x.t > 0; }).sort(function (a, b) { return a.n / a.t - b.n / b.t; })[0];
-  o.push(st ? 'Why is my ' + low(exName(st)) + ' stuck?' : L[0] ? 'How is my ' + low(exName(L[0])) + ' going?' : 'What should I work on?');
-  o.push(s && s.n < s.t ? 'Am I doing enough for my ' + low(s.m) + '?' : 'Am I doing enough each week?'); o.push('Is it a good day to go heavy?'); o.push('How was my last month?');
-  return o;
-}
-function lfCoachSheet() {
-  var b = el('<div><div class="co-l"></div><div class="co-t" role="log" aria-live="polite"></div></div>'), th = $('.co-t', b), was = null, busy = 0, seq = 0;
-  coAsks().forEach(function (q) { var x = el('<button type="button"><span></span>' + IC.chev + '</button>'); $('span', x).textContent = q; x.addEventListener('click', function () { ask(q); }); $('.co-l', b).appendChild(x); });
-  var fd = el('<div class="ai-f co-f"><input class="lf-field" id="lfCoQ" maxlength="200" enterkeyhint="send" autocomplete="off" aria-label="Ask your coach" placeholder="Ask about your training" /><button type="button" id="lfCoGo" aria-label="Ask"><svg class="lf-ic" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>'), inp = $('input', fd), go = $('button', fd);
-  var s = lfSheet({ title: 'Ask your coach', body: b, foot: [fd], key: 'coach', onClose: function () { seq++; } }); s.foot.classList.add('ai-ft'); s.el.classList.add('is-co');
-  function send() { var t = inp.value.trim(); if (t.length > 2) ask(t); }
-  go.addEventListener('click', send); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
-  function ask(t) {
-    if (busy) return; inp.blur();
-    aiConsent(function () {
-      var my = ++seq, f = coFacts(t), me = el('<div class="co-me"></div>'), w = el('<p class="co-w" role="status">Looking at your log\u2026</p>'); busy = 1; go.disabled = inp.disabled = true; inp.value = ''; buzz(6);
-      $('.co-l', b).hidden = true; me.textContent = t; th.appendChild(me); th.appendChild(w); show(me);
-      aiPost('coach', { t: t, facts: f.t, was: was }, function (r) {
-        if (my !== seq) return; busy = 0; go.disabled = inp.disabled = false; inp.placeholder = 'Ask something else'; w.remove();
-        var a = r.f ? coGuard(r.f.a, f.t, t) : '', n = r.f ? coGuard(r.f.n, f.t, t) : '', p = el('<p class="co-a"></p>');
-        if (!a) { p.className = 'co-a is-2'; p.textContent = CO_WHY[r.f ? 'lost' : r.e] || CO_WHY.busy; th.appendChild(p); if (!r.f) inp.value = t; show(me); return; }
-        p.textContent = a; th.appendChild(p); was = { t: t, a: (a + ' ' + n).trim() };
-        var pick = (r.f.show || []).map(function (k) { return coPick(f.figs, k); }).filter(function (x, i, l) { return x && l.indexOf(x) === i; }).slice(0, 2);
-        if (pick.length) { var c = el('<div class="co-c"></div>'); pick.forEach(function (x) { c.appendChild(coFig(x)); }); th.appendChild(c); }
-        if (n) { var q = el('<p class="co-a is-2"></p>'); q.textContent = n; th.appendChild(q); }
-        buzz(8); show(me);
-      });
-    }, null, 1);
-  }
-  function show(x) { s.body.scrollTop = Math.max(0, x.offsetTop - s.body.offsetTop - 8); }
-}
 function lfSplitForm(days, name, tab) {
   tab = tab || 'paste'; days = days || []; if (spMade.length) S.ex = S.ex.filter(function (q) { return spMade.indexOf(q.id) < 0; }); spMade = [];
   var b = el('<div><label class="lf-flab" for="lfSpN">Name</label><input class="lf-field" id="lfSpN" maxlength="30" placeholder="My split" autocomplete="off" /><label class="lf-flab" for="lfSpPaste">Paste your whole program</label><textarea class="lf-field" id="lfSpPaste" rows="4" placeholder="Monday&#10;Bench press 4x8&#10;Overhead press 3x10&#10;Tuesday&#10;Barbell row 4x8" autocomplete="off" autocapitalize="off" spellcheck="false" style="resize:none;font-family:inherit;min-height:104px;margin-bottom:8px"></textarea><div id="lfSpDays"></div><button type="button" class="lf-add" id="lfSpAddDay">' + IC.plus + 'Add a day</button></div>');
@@ -11459,7 +11382,7 @@ function lfRenderLib() {
     ['lfNewSplit', 'Create split', '#7ff0b4', '<path d="M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18 14l.8 2.200L21 17l-2.200.8L18 20l-.8-2.200L15 17l2.200-.8z"/>', function () { lfSplitForm(null, '', 'say'); }]];
   if (!newU && !window.__lfInline && lfProgVisible().length) QA.unshift(['lfSplitOpen', 'Your split', '#9ad0ff', lfPgIc(lfProg().ic), lfSplitSheet, lfProg().n]);
   /* LOG A CLASS sits with the other things you do: Pilates, HIIT, yoga are logged here, not tracked */
-  if (S.wo.length > 2) QA.push(['lfCoachOpen', 'Ask your coach', '#ffd28a', '<path d="M6 5h12a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 17h-6l-4.500 3.500V17H6a2.5 2.5 0 0 1-2.500-2.500v-7A2.5 2.5 0 0 1 6 5z"/><path d="M8.500 11h.01M12 11h.01M15.500 11h.01"/>', lfCoachSheet]);
+
   QA.push(['lfPasteOpen', 'Workout for the day', '#ffd28a', '<rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5V3.5h5v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/>', function () { lfPasteSheet(); }]);
   QA.push(['lfActOpen', 'Log a class', '#ff9ec4', '<path d="M12 5.5a2 2 0 1 0 0-.01M6 21l3-6 3 2 3-2 3 6M8 11l4-2.5 4 2.5"/>', function () { lfActSheet(); }]);
   if (!newU) QA.push(['lfProgMg', 'Manage splits', '#f08ad6', '<rect x="5" y="4" width="14" height="16" rx="2.500"/><path d="M9 9h6M9 13h6M9 17h3"/>', lfProgManage]);
@@ -11470,7 +11393,7 @@ function lfRenderLib() {
   if (lwk) QA.push(['lfLastWeek', 'Last week', '#ffb38a', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8 14h2M12 14h2M8 17h2"/>', function () { var mm = lfLastWeekOf(); if (mm) lfWeekSheet(mm); }]);
   if (lfMonthHas(lmo)) QA.push(['lfLastMonth', 'Last month', '#b8e986', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01"/>', function () { var mm = lfLastMonth(); if (lfMonthHas(mm)) lfMonthSheet(mm); }]);
   QA.push(prevQ);
-  var QG = [['Split', ['lfSplitOpen', 'lfNewSplit', 'lfProgMg']], ['Train', ['lfCoachOpen', 'lfPasteOpen', 'lfActOpen', 'lfPlansOpen', 'lfLibOpen']], ['Look back', ['lfTrendOpen', 'lfHealthQa', 'lfLastWeek', 'lfLastMonth', 'lfPrevOpen']]];
+  var QG = [['Split', ['lfSplitOpen', 'lfNewSplit', 'lfProgMg']], ['Train', ['lfPasteOpen', 'lfActOpen', 'lfPlansOpen', 'lfLibOpen']], ['Look back', ['lfTrendOpen', 'lfHealthQa', 'lfLastWeek', 'lfLastMonth', 'lfPrevOpen']]];
   var qg = el('<div class="lf-qa"></div>');
   QG.forEach(function (g) {
     var rows = g[1].map(function (id) { return QA.filter(function (q) { return q[0] === id; })[0]; }).filter(Boolean);

@@ -40,13 +40,15 @@ Single-file apps that share a design system:
   worker counts neurons in one `LIVE` object and stops under the free 10,000
   a day; the same facts can be picked by hand when it is used up. Asked once
   (`lift.ai.v2`, `c` when the cycle is part of it) before anything typed leaves.
+  Workout for the day has the same two ways in (`lfPasteSheet`): Describe sends
+  `day: 1` to the same route and `aiDayOf` turns the muscles into one day,
+  built by `aiBuild` like a split's; Paste is what follows.
   Paste anything: a plain list is still read by `planParse`; a message
   (`rdNeed`) or a session already done (`rdDone`) goes to `/v1/ai/read`,
   which returns names and figures as written, and the app fills gaps and
   says so. Done ones land in the history on their day (`rdLog`).
-  Ask your coach (`lfCoachSheet`, `/v1/ai/coach`, five a day): the app works
-  out every figure (`coFacts`) and draws them; `coGuard` drops a sentence
-  with a figure it was not sent, or one that changes an exercise. The
+  Ask your coach (a question box answered by the AI) was built and taken out
+  on request; the coach's own lines on a lift and on the cycle are not it. The
   period has no words box: on request, its buttons are quicker.
   The Solvas theme (built as Bali: `lfBali`, `lift.look.v1`) is a whole look picked in Appearance, not an
   accent: paper and rice terraces by day, black and charcoal with dark green
