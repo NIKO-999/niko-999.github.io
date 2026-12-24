@@ -1014,20 +1014,8 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-lift.is-busy .fr-lift-w { visibility: hidden; }
 .fr-addb { position: relative; width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); margin-right: -8px; }
 .fr-addb svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.fr-card { padding: 14px 16px 4px; margin-top: 6px; }
-.fr-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); }
-.fr-win { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
-.fr-win .fr-crown { width: 18px; height: 18px; }
-/* a winner not known yet: the line held at its own height while the
-   friends who decide it load, so the rows do not slide down when it lands */
-.fr-win.is-skel .fr-crown { color: var(--mark-off); fill: none; }
-.fr-crown { width: 15px; height: 15px; color: #e8b04b; fill: color-mix(in srgb, #e8b04b 30%, transparent); vertical-align: -2px; margin-left: 6px; }
-.fr-msb { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 2px 6px 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--log-ink); vertical-align: 2px; letter-spacing: 0; }
-.fr-msb .fu-ic { width: 13px; height: 13px; display: block; }
-.fr-msb[data-rar] { color: color-mix(in srgb, var(--rc) 55%, #fff); background: color-mix(in srgb, var(--rc) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rc) 45%, transparent), 0 0 10px color-mix(in srgb, var(--rc) 25%, transparent); }
-.fr-msb[data-rar] > span { color: var(--rc); }
-.fr-msb[data-myth] { color: #fff; background: linear-gradient(90deg, color-mix(in srgb, var(--m1) 30%, transparent), color-mix(in srgb, var(--m2) 30%, transparent), color-mix(in srgb, var(--m3) 30%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m1) 55%, transparent), 0 0 12px color-mix(in srgb, var(--m2) 40%, transparent); }
-.fr-msb[data-myth] > span { color: var(--m3); }
+.fr-list { margin-top: 6px; }
+.fr-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); margin: 0 4px 2px; }
 .fr-duo { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); }
 .fr-duo .fu-ic { width: 15px; height: 15px; color: var(--log-ink); flex: none; }
 .fr-lg { background: color-mix(in srgb, var(--log) 22%, var(--card)); color: var(--log-ink); }
@@ -1106,7 +1094,6 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 /* COMMON, UNCOMMON AND RARE ARE A COLOUR, NOT A LIGHT: the flame and the
    figure wear the rarity and nothing glows. Glow is earned at Epic, and
    it goes round the border */
-.fr-msb[data-rar="1"], .fr-msb[data-rar="2"], .fr-msb[data-rar="3"] { box-shadow: none; background: color-mix(in srgb, var(--rc) 12%, transparent); }
 .fu-cel.fu-cel.fu-cel[data-rar="1"] .fu-celo, .fu-cel.fu-cel.fu-cel[data-rar="2"] .fu-celo, .fu-cel.fu-cel.fu-cel[data-rar="3"] .fu-celo,
 .fr-cd[data-rar="1"] .fr-cdo, .fr-cd[data-rar="2"] .fr-cdo, .fr-cd[data-rar="3"] .fr-cdo { display: none; }
 .fu-cel.fu-cel.fu-cel[data-rar="1"] .fu-celf, .fu-cel.fu-cel.fu-cel[data-rar="2"] .fu-celf, .fu-cel.fu-cel.fu-cel[data-rar="3"] .fu-celf,
@@ -1123,27 +1110,37 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-cd[data-rar="6"] .fr-cdu { color: var(--ink); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
 .fr-cd[data-rar="6"] .fr-cdf { color: #ffb35c; filter: drop-shadow(0 0 8px #ff9b4a); }
 @media (prefers-reduced-motion: reduce) { .fr-cd::before, .fr-cdo, .fr-cd b, .fr-cd small, .fu-celr { animation: none !important; } }
-.fr-rw { display: flex; align-items: center; gap: 18px; margin: 10px 0 12px; }
-.fr-ring { width: 136px; height: 136px; flex: none; }
-.fr-ring .is-on { filter: drop-shadow(0 0 3px var(--c)); }
-.fr-leg { flex: 1; min-width: 0; display: grid; gap: 10px; }
-.fr-leg div { display: flex; align-items: center; gap: 9px; font-size: 15px; min-width: 0; }
-.fr-leg i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
-.fr-leg span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fr-leg b { font-weight: 600; }
-.fr-row { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; width: 100%; text-align: left; padding: 12px 0; border-top: 1px solid var(--line); }
-.fr-dot { width: 12px; height: 12px; border-radius: 50%; }
-.fr-t b { display: block; font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A PERSON IS A CARD, AND THE CARD IS THEIR TODAY: a ring for how far
+   through their goal they are with their initial in it, their name in
+   their colour, what they have eaten of what, and the last thing logged.
+   A card glows in what the day is: protein reached, a streak mark, a cheat
+   day, or red for a day gone over, when the name is red too. --g is that
+   colour. One height whether there are two lines under the name or three,
+   so a card that loads is the size of the one that held its place */
+.fr-row { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 86px; text-align: left; padding: 12px 14px; margin-top: 8px; --g: var(--mark-off); }
+.fr-rg { position: relative; width: 50px; height: 50px; display: grid; place-items: center; font-size: 15px; font-weight: 800; }
+.fr-rg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fr-t { min-width: 0; }
+.fr-t b { display: block; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fr-t small { display: block; font-size: 13px; color: var(--dim); margin-top: 2px; }
-.fr-sc { font-size: 17px; font-weight: 700; }
-.fr-strip { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; align-items: end; height: 7px; }
-.fr-strip i { height: 7px; border-radius: 3px; background: var(--mark-off); }
-.fr-strip i.s2 { background: var(--c); box-shadow: 0 0 6px color-mix(in srgb, var(--c) 60%, transparent); }
-.fr-strip i.s3 { background: color-mix(in srgb, var(--c) 32%, transparent); }
-.fr-strip i.s1 { height: 3px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
-/* A FRIEND NOT FETCHED YET is the shape of their row: the same lines, so
-   the row that lands is exactly the size of the one it replaces */
-.fr-row.is-skel .fr-dot { background: var(--mark-off); }
+.fr-ri { display: flex; align-items: center; gap: 8px; }
+.fr-ri span { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700; }
+.fr-ri .fu-ic { width: 18px; height: 18px; }
+.fr-ri .p { color: var(--mp); }
+.fr-ri .o { color: var(--bad); }
+.fr-ri .c { color: var(--ch); }
+.fr-ri .k { color: #e8b04b; }
+:root[data-mode="light"] .fr-ri .k { color: #9a6400; }
+.fr-row.is-p { --g: var(--mp); }
+.fr-row.is-o { --g: var(--bad); }
+.fr-row.is-c { --g: var(--ch); }
+.fr-row.is-k { --g: #e8b04b; }
+.fr-row.is-p, .fr-row.is-c, .fr-row.is-k { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 38%, transparent), 0 0 16px color-mix(in srgb, var(--g) 20%, transparent); }
+.fr-row.is-o { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 70%, transparent), 0 0 22px color-mix(in srgb, var(--g) 42%, transparent); }
+.fr-row.is-o .fr-t b { color: var(--bad); text-shadow: 0 0 12px color-mix(in srgb, var(--bad) 70%, transparent); }
+/* A FRIEND NOT FETCHED YET is the shape of their card: the same lines, so
+   the card that lands is exactly the size of the one it replaces */
+.fr-row.is-skel .fr-rg { border-radius: 50%; box-shadow: inset 0 0 0 5px var(--mark-off); }
 .fr-sk { display: inline-block; height: .75em; border-radius: 6px; background: var(--mark-off); vertical-align: middle; animation: fr-sk 1s ease-in-out infinite alternate; }
 @keyframes fr-sk { from { opacity: .5; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .fr-sk { animation: none; } }
@@ -1160,31 +1157,23 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 .fr-ib svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fr-nin { flex: 1; min-width: 0; background: none; border: 0; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); text-align: right; outline: none; padding: 8px 0; }
 .fr-offb { display: block; margin: 22px auto 0; min-height: 44px; padding: 0 12px; font-size: 14px; color: var(--dim); }
-/* the feed: a card an event, and the ones that are more than a meal glow
-   in what they are. --g is the event's colour; a meal has none */
-.fr-seg { margin: 10px 0 4px; }
-.fr-ev { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 12px 14px; margin-top: 8px; --g: var(--log-ink); }
-.fr-evi { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); color: var(--g); }
-.fr-evi .fu-ic { width: 22px; height: 22px; }
-.fr-evt b { display: block; font-size: 15px; font-weight: 600; }
-.fr-evt em { font-style: normal; }
-.fr-evt small { display: block; font-size: 13px; color: var(--dim); margin-top: 2px; }
-.fr-ev time { font-size: 12px; color: var(--dim); align-self: start; margin-top: 3px; white-space: nowrap; }
-.fr-ev.is-p { --g: var(--mp); }
-.fr-ev.is-o { --g: var(--bad); }
-.fr-ev.is-c { --g: var(--ch); }
-.fr-ev.is-k { --g: #e8b04b; }
-:root[data-mode="light"] .fr-ev.is-k { --g: #9a6400; }
-.fr-ev.is-t { --g: var(--log-ink); }
-.fr-ev.is-p, .fr-ev.is-c, .fr-ev.is-k, .fr-ev.is-t { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 38%, transparent), 0 0 16px color-mix(in srgb, var(--g) 20%, transparent); }
-.fr-ev.is-o { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 70%, transparent), 0 0 22px color-mix(in srgb, var(--g) 42%, transparent); }
-.fr-ev[class*=" is-"] .fr-evi { background: color-mix(in srgb, var(--g) 20%, var(--card2)); }
-.fr-ev.is-o .fr-evt em { color: var(--bad); text-shadow: 0 0 12px color-mix(in srgb, var(--bad) 70%, transparent); }
-.fr-evh { font-size: 13px; font-weight: 600; color: var(--dim); margin: 20px 4px 2px; }
-.fr-none { text-align: center; color: var(--dim); font-size: 14px; padding: 44px 0 30px; }
 .fr-calc { padding: 4px 16px; margin-top: 22px; font-size: 15px; }
 .fr-day { margin-top: 12px; }
-.fr-day .fr-top { margin-bottom: 12px; }
+.fr-day .fr-top { margin: 0 0 12px; }
+/* the last thirty days: a bar a day against the goal, which is the dashed line */
+.fr-mo { position: relative; display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; align-items: end; height: 74px; }
+.fr-mo.has-g::after { content: ''; position: absolute; left: 0; right: 0; bottom: 80%; border-top: 1px dashed color-mix(in srgb, var(--ink) 32%, transparent); }
+.fr-mo i { display: block; border-radius: 2px; background: var(--c); }
+.fr-mo i.u { background: color-mix(in srgb, var(--c) 38%, transparent); }
+.fr-mo i.o { background: var(--bad); }
+.fr-mo i.c { background: var(--ch); }
+.fr-mo i.n { height: 4px; background: var(--mark-off); }
+.fr-mox { display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); margin-top: 6px; }
+.fr-mok { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: 12px; color: var(--dim); margin-top: 12px; }
+.fr-mok i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+.fr-mok i.u { background: color-mix(in srgb, var(--c) 38%, transparent); }
+.fr-mok i.o { background: var(--bad); }
+.fr-mok i.c { background: var(--ch); }
 .fr-ban { position: relative; display: flex; align-items: center; gap: 14px; padding: 6px 0 16px; }
 .fr-ban::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 45%, transparent), transparent); }
 .fr-av { width: 54px; height: 54px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 800; color: #0b0b0d; background: var(--c); box-shadow: 0 0 22px color-mix(in srgb, var(--c) 40%, transparent); }
@@ -7262,8 +7251,8 @@ function frBody(wire) {
   var ml = S.meals.filter(function (m) { return FRS.sh.indexOf(m.id) >= 0 && !frBad(m.n); }).slice(0, 12).map(function (m) { var x = fuSum(m.items); return { n: m.n, p: Math.round(x.p), c: Math.round(x.c), f: Math.round(x.f) }; });
   var st0 = fuStreak(), bs0 = fuStreakBest();
   /* the pairing code proves which Lift account this is, so your Lift friends can find you here */
-  if (wire) return { n: FRS.name, ac: h === null ? -1 : Math.round(h) % 360, d: d, st: st0, bs: bs0, ml: ml, fd: frFeedOut(), pc: S.lift && S.lift.me ? S.lift.code : '' };
-  return { n: FRS.name, ac: h === null ? -1 : Math.round(h) % 360, d: d, st: st0, bs: bs0, ml: ml, fd: frFeedOut(), sc: fuStreakMark(st0), yr: frYearBits(), yv: FRS.yv };
+  if (wire) return { n: FRS.name, ac: h === null ? -1 : Math.round(h) % 360, d: d, st: st0, bs: bs0, ml: ml, fd: frFeedOut(), h: frHistOut(), pc: S.lift && S.lift.me ? S.lift.code : '' };
+  return { n: FRS.name, ac: h === null ? -1 : Math.round(h) % 360, d: d, st: st0, bs: bs0, ml: ml, fd: frFeedOut(), h: frHistOut(), sc: fuStreakMark(st0), yr: frYearBits(), yv: FRS.yv };
 }
 /* every call carries your key, a read too: it says who is asking, which
    is what lets somebody who blocked you refuse you */
@@ -7302,7 +7291,7 @@ function frPull(again) {
         FRS.req = fo.slice(0, 50).map(function (x) { return { f: x.f, n: String(x.n || '').slice(0, 24) }; });
         return;
       }
-      FRS.cache[c] = { n: String(r.n || '').slice(0, 24), ac: r.ac, d: r.d || {}, st: r.st | 0, bs: r.bs | 0, ml: Array.isArray(r.ml) ? r.ml.slice(0, 12) : [], fd: frFeedIn(r.fd), sc: r.sc | 0, yr: typeof r.yr === 'string' ? r.yr.slice(0, 72) : '', yv: r.yv === 'm' ? 'm' : 'y', at: r.at || 0 };
+      FRS.cache[c] = { n: String(r.n || '').slice(0, 24), ac: r.ac, d: r.d || {}, st: r.st | 0, bs: r.bs | 0, ml: Array.isArray(r.ml) ? r.ml.slice(0, 12) : [], fd: frFeedIn(r.fd), h: frHistIn(r.h), sc: r.sc | 0, yr: typeof r.yr === 'string' ? r.yr.slice(0, 72) : '', yv: r.yv === 'm' ? 'm' : 'y', at: r.at || 0 };
     });
     frSave(); frBusy = false;
     frPullFail = codes.some(function (c, i) { return c !== FRS.code && !rs[i] && !FRS.cache[c]; });
@@ -7390,33 +7379,9 @@ function frMe() { var b = frBody(); b.me = 1; b.at = Date.now(); return b; }
 /* the week, Monday first, as states, and how many of them were on target */
 function frWeek(d) { var mon = fuMonday(today()), out = []; for (var j = 0; j < 7; j++) out.push(d[ymd(addDays(mon, j))] || 0); return out; }
 function frPeople() {
-  var ps = [frMe()].concat(FRS.list.filter(function (c) { return FRS.cache[c]; }).map(function (c) { var x = FRS.cache[c]; return { code: c, n: x.n, ac: x.ac, d: x.d, st: x.st, bs: x.bs, ml: (x.ml || []).filter(function (m) { return FRS.hm.indexOf(c + '|' + m.n) < 0; }), sc: x.sc, yr: x.yr, yv: x.yv, at: x.at, fd: frFeedIn(x.fd) }; }));
+  var ps = [frMe()].concat(FRS.list.filter(function (c) { return FRS.cache[c]; }).map(function (c) { var x = FRS.cache[c]; return { code: c, n: x.n, ac: x.ac, d: x.d, st: x.st, bs: x.bs, ml: (x.ml || []).filter(function (m) { return FRS.hm.indexOf(c + '|' + m.n) < 0; }), sc: x.sc, yr: x.yr, yv: x.yv, at: x.at, fd: frFeedIn(x.fd), h: frHistIn(x.h) }; }));
   ps.forEach(function (p) { p.w = frWeek(p.d); p.score = p.w.filter(function (s) { return s === 2; }).length; p.logged = p.w.filter(Boolean).length; });
   return ps.sort(function (a, b) { return b.score - a.score || b.st - a.st || (a.me ? -1 : b.me ? 1 : a.n.localeCompare(b.n)); });
-}
-function frLine(p) {
-  if (p.st >= 2) return p.st + '-day streak';
-  var td = p.w[(today().getDay() + 6) % 7];
-  if (td === 2) return 'On target today';
-  return p.logged ? 'Logged ' + p.logged + (p.logged === 1 ? ' day' : ' days') : 'Not logged this week';
-}
-/* THE RING: one each, cut into the week's seven days, and a day lights in
-   that person's colour when it was on target. Over is a quiet trace of
-   their colour, under is the track, as the calendar draws them */
-function frRing(ps) {
-  var C = 74, s = '', show = ps.slice(0, 5);
-  show.forEach(function (p, i) {
-    var r = 64 - i * 12, L = 2 * Math.PI * r, seg = L / 7, gap = 3.2, col = frCol(p.ac);
-    p.w.forEach(function (st, j) {
-      var stroke = st === 2 ? col : st === 3 ? 'color-mix(in srgb, ' + col + ' 32%, transparent)' : 'var(--mark-off)';
-      s += '<circle cx="' + C + '" cy="' + C + '" r="' + r + '" fill="none" stroke="' + stroke + '" stroke-width="8" stroke-dasharray="' + (seg - gap).toFixed(2) + ' ' + (L - seg + gap).toFixed(2) + '" stroke-dashoffset="' + (-j * seg).toFixed(2) + '" transform="rotate(-90 ' + C + ' ' + C + ')"' + (st === 2 ? ' class="is-on" style="--c:' + col + '"' : '') + '/>';
-    });
-  });
-  return '<svg class="fr-ring" viewBox="0 0 148 148" aria-hidden="true">' + s + '</svg>';
-}
-function frStrip(p) {
-  var col = frCol(p.ac);
-  return '<span class="fr-strip" aria-hidden="true">' + p.w.map(function (st) { return '<i class="s' + st + '"' + (st ? ' style="--c:' + col + '"' : '') + '></i>'; }).join('') + '</span>';
 }
 /* LAST WEEK'S WINNER: most days on target, Monday to Sunday, ties share
    it. Worked out from the days each record already carries, so it needs
@@ -7434,7 +7399,6 @@ function frWins(ps) {
 }
 /* A STREAK MILESTONE: days tracked in a row, at the marks worth a word */
 var FR_MS = [7, 14, 30, 60, 100, 200, 365];
-function frMs(st) { var m = 0; FR_MS.forEach(function (x) { if (st >= x) m = x; }); return m; }
 /* BOTH OF YOU: days in a row you each tracked, ending today, or yesterday
    while today is not yet both. Past what a record holds it is the shorter
    of the two streaks, which is the same thing said from the other end */
@@ -7444,7 +7408,6 @@ function frDuo(me, p) {
   while (n < 35 && a[ymd(d)] && b[ymd(d)]) { n++; d = addDays(d, -1); }
   return n >= 35 ? Math.max(n, Math.min(me.st || 0, p.st || 0)) : n;
 }
-var IC_CROWN = '<svg class="fu-ic fr-crown" viewBox="0 0 24 24"><path d="M3.5 8l4.2 3.6L12 5l4.3 6.6L20.5 8l-1.8 10H5.3z"/></svg>';
 /* BUILT ASIDE, SWAPPED ONLY IF IT DIFFERS. The board is drawn again on
    every pull, a minute apart, and nearly every pull changes nothing: swapped
    regardless, the row a keyboard or VoiceOver had reached was thrown away
@@ -7462,14 +7425,12 @@ function fuRenderFr() {
   if (FRS.on) frFlip(root, was);
   var nf = fk && $(fk, root); if (nf) nf.focus({ preventScroll: true });
 }
-/* ── THE FEED ── what happened today and yesterday, a card each: a meal
-   logged and its calories, protein reached, the goal passed, a cheat day,
-   a streak mark, a day finished on target. Figures and times, never a
-   food. Sent only with Share my calories on (FRS.cal), which is its own
-   yes: the board's under / on / over was all Friends sent before it.
-   The week's board is the second tab, as it was */
-var FR_TAB_K = 'fuel2.frtab.v1';
-function frTab() { var v = null; try { v = localStorage.getItem(FR_TAB_K); } catch (e) {} return v === 'w' ? 'w' : 'f'; }
+/* ── A DAY AS FRIENDS SEE IT ── the figures behind each person's card and
+   page: today and yesterday as calories against the goal, the three
+   macros, a cheat day and what happened when, and thirty days of calories
+   against the goal. Figures and times, never a food. Sent only with Share
+   my calories on (FRS.cal), which is its own yes: under / on / over for
+   each day was all Friends sent before it */
 var IC_DRUM = '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M20.5 8.2C20.5 4.4 16.6 2.4 13.4 3.7 10 5.1 8.4 8.8 9.5 12.6L11.4 14.500C15.2 15.6 20.5 12.7 20.5 8.2Z"/><path d="M10.3 13.7L7.3 16.7"/><path d="M7.3 16.7C6.3 15.3 4 16 4.3 17.7 3 18 3 20 4.5 20.3 5 21.5 7 21.3 7.100 19.800 8.6 19.6 8.7 17.3 7.3 16.7Z"/></svg>';
 var IC_OVER = '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/></svg>';
 /* a day as the feed tells it. An event's time is the entry's own, held
@@ -7506,74 +7467,76 @@ function frFeedIn(a) {
       ev: (Array.isArray(d.ev) ? d.ev : []).slice(0, 12).filter(function (e) { return e && /^[bldspoctk]$/.test(e.y) && +e.t > 0; }).map(function (e) { return { y: e.y, t: Math.round(+e.t), k: n(e.k, 20000) }; }) };
   });
 }
-/* newest first, today and yesterday by this phone's clock. Each person's
-   latest meal today carries the day's running figure. Of yesterday only
-   how the day ended is kept (on target, over, a cheat day): its meals are
-   old news, and a feed twice the length says half as much. What a meal
-   set off sits above the meal */
-function frFeedList(ps) {
-  var t0 = addDays(today(), -1).getTime(), t1 = today().getTime(), now = Date.now(), out = [];
-  ps.forEach(function (p) {
-    var last = null;
-    (p.fd || []).forEach(function (d) { d.ev.forEach(function (e) {
-      if (e.t < t0 || e.t > now + 6e4 || (e.t < t1 && 'toc'.indexOf(e.y) < 0)) return;
-      var x = { p: p, d: d, y: e.y, t: e.t, k: e.k }; out.push(x);
-      if ('blds'.indexOf(e.y) >= 0 && e.t >= t1 && (!last || e.t > last.t)) last = x;
-    }); });
-    if (last) last.run = 1;
-  });
-  var w = function (y) { return 'blds'.indexOf(y) >= 0 ? 1 : 0; };
-  return out.sort(function (a, b) { return b.t - a.t || w(a.y) - w(b.y) || (a.y < b.y ? -1 : a.y > b.y ? 1 : 0); });
+/* THIRTY DAYS for a friend's page: a day, what was eaten, the goal, and two
+   marks (1 protein reached, 2 a cheat day). Only days with something logged */
+function frHistOut() {
+  if (!FRS.cal) return [];
+  var out = [], t = today();
+  for (var i = 0; i < 30; i++) {
+    var k = ymd(addDays(t, -i)); if (!fuLogged(k)) continue;
+    var tg = fuTarget(k), tot = fuDayTot(k);
+    out.push([k, Math.round(tot.k), tg ? Math.round(tg.k) : 0, (tg && tg.p > 0 && Math.round(tot.p) >= Math.round(tg.p) ? 1 : 0) + (fuCheat(k) ? 2 : 0)]);
+  }
+  return out;
+}
+function frHistIn(a) {
+  var n = function (v, hi) { return Math.max(0, Math.min(hi, Math.round(+v) || 0)); };
+  return (Array.isArray(a) ? a : []).slice(0, 35).filter(function (x) { return Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]); }).map(function (x) { return [x[0], n(x[1], 20000), n(x[2], 20000), n(x[3], 3)]; });
 }
 /* no time for a moment held at either end of its day: that is the edge, not when it happened */
 function frClockAt(t) { var d = new Date(t), h = d.getHours(), m = d.getMinutes(); if ((!h && !m) || (h === 23 && m === 59)) return ''; return (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' am' : ' pm'); }
 /* a name in their colour, deep enough to read on a light card */
 function frNameCol(ac) { var c = frCol(ac); return document.documentElement.getAttribute('data-mode') === 'light' ? 'color-mix(in srgb, ' + c + ' 48%, var(--ink))' : c; }
-function frEvEl(x) {
-  var p = x.p, d = x.d, y = x.y, now = x.t >= today().getTime(), me = !!p.me, be = me ? 'are' : 'is';
-  var meal = { b: 'breakfast', l: 'lunch', d: 'dinner', s: 'a snack' }[y], line, sub, ic, cls = '';
-  if (meal) { line = 'logged ' + meal; ic = y === 'b' ? IC.cup : y === 'l' ? IC.burger : y === 'd' ? IC.dish : IC.cookie;
-    sub = fuEFull(x.k) + (x.run ? ' \u00b7 ' + fuE(d.e) + (d.g ? ' of ' + fuE(d.g) : '') + ' today' : ''); }
-  else if (y === 'p') { line = 'hit protein'; sub = d.m[0] + ' g of ' + d.m[1] + ' g'; ic = IC_DRUM; cls = 'is-p'; }
-  else if (y === 'o') { line = 'went over'; sub = fuE(x.k) + ' over \u00b7 ' + fuE(d.e) + ' of ' + fuEFull(d.g); ic = IC_OVER; cls = 'is-o'; }
-  else if (y === 'c') { line = now ? be + ' on a cheat day' : 'had a cheat day'; sub = fuEFull(d.e) + (now ? ' so far' : ''); ic = IC.slice; cls = 'is-c'; }
-  else if (y === 'k') { line = be + ' on a ' + x.k + '-day streak'; sub = 'Logged every day'; ic = IC.flame; cls = 'is-k'; }
-  else { line = 'finished on target'; sub = fuE(d.e) + ' of ' + fuEFull(d.g); ic = IC.target; cls = 'is-t'; }
-  var who = me ? 'You' : p.n, r = el('<button type="button" class="fu-card fr-ev"><span class="fr-evi" aria-hidden="true">' + ic + '</span><span class="fr-evt"><b><em></em> </b><small class="fu-num"></small></span><time class="fu-num"></time></button>');
-  if (cls) r.classList.add(cls);
-  var em = $('em', r); em.textContent = who; if (y !== 'o') em.style.color = frNameCol(p.ac);
-  $('b', r).appendChild(document.createTextNode(line)); $('small', r).textContent = sub;
-  var ck = frClockAt(x.t); $('time', r).textContent = ck;
-  r.dataset.y = y; r.dataset.k = me ? 'me' : p.code;
-  r.setAttribute('aria-label', who + ' ' + line + ', ' + sub + (ck ? ', ' + ck : ''));
-  r.addEventListener('click', function () { var k = r.dataset.k; frPage(frPeople().filter(function (q) { return (q.me ? 'me' : q.code) === k; })[0] || p); });
+/* a person's today: the day their record carries, and for you the day itself, shared or not */
+function frTodayOf(p) {
+  var k = ymd(today()), d = (p.fd || []).filter(function (x) { return x.k === k; })[0];
+  return d || (p.me ? frFeedDay(k) : null);
+}
+function frTodayCard(p) {
+  var d = frTodayOf(p), has = function (y) { return !!d && d.ev.some(function (e) { return e.y === y; }); };
+  var ov = has('o'), ch = !!d && !!d.ch, pr = has('p'), mk = has('k'), who = p.me ? FRS.name || 'You' : p.n;
+  var r = el('<button type="button" class="fu-card fr-row"><span class="fr-rg fu-num" aria-hidden="true"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="21" fill="none" stroke="var(--mark-off)" stroke-width="5"/></svg><i></i></span><span class="fr-t"><b></b><small class="fu-num"></small></span><span class="fr-ri fu-num" aria-hidden="true"></span></button>');
+  if (p.me) r.classList.add('is-me');
+  var cls = ov ? 'is-o' : ch ? 'is-c' : pr ? 'is-p' : mk ? 'is-k' : ''; if (cls) r.classList.add(cls);
+  $('.fr-rg i', r).textContent = ((who || '').trim()[0] || '?').toUpperCase(); $('.fr-rg i', r).style.fontStyle = 'normal';
+  var nm = $('.fr-t b', r); nm.textContent = who; if (!ov) nm.style.color = frNameCol(p.ac);
+  var l1, l2 = '';
+  if (d) {
+    var C = 2 * Math.PI * 21, fr = d.g ? Math.min(1, d.e / d.g) : 1;
+    if (fr > 0) { var a = el('<svg><circle cx="25" cy="25" r="21" fill="none" stroke-width="5" stroke-linecap="round" transform="rotate(-90 25 25)"/></svg>').firstChild; a.setAttribute('stroke', ov ? 'var(--bad)' : ch ? 'var(--ch)' : frCol(p.ac)); a.setAttribute('stroke-dasharray', (C * fr).toFixed(1) + ' ' + C.toFixed(1)); $('.fr-rg svg', r).appendChild(a); }
+    l1 = d.g ? fuE(d.e) + ' of ' + fuEFull(d.g) + ' \u00b7 ' + (d.e > d.g ? fuE(d.e - d.g) + ' over' : fuE(d.g - d.e) + ' left') : fuEFull(d.e);
+    var last = d.ev.filter(function (e) { return 'blds'.indexOf(e.y) >= 0; }).sort(function (x, y) { return y.t - x.t; })[0];
+    if (last) { var ck = frClockAt(last.t); l2 = { b: 'Breakfast', l: 'Lunch', d: 'Dinner', s: 'Snack' }[last.y] + (ck ? ' at ' + ck : ''); }
+    l2 = [ch ? 'Cheat day' : pr ? 'Protein hit' : '', l2].filter(Boolean).join(' \u00b7 ');
+  } else {
+    /* nothing shared, or nothing logged: how today stands on the board's own states */
+    var td = p.w[(today().getDay() + 6) % 7];
+    l1 = td === 2 ? 'On target today' : td === 3 ? 'Over today' : td === 1 ? 'Logged today' : 'Nothing logged today';
+  }
+  $('.fr-t small', r).textContent = l1;
+  if (l2) { var s2 = el('<small></small>'); s2.textContent = l2; $('.fr-t', r).appendChild(s2); }
+  var ri = $('.fr-ri', r);
+  if (pr) ri.appendChild(el('<span class="p">' + IC_DRUM + '</span>'));
+  if (ov) ri.appendChild(el('<span class="o">' + IC_OVER + '</span>'));
+  if (ch) ri.appendChild(el('<span class="c">' + IC.slice + '</span>'));
+  if (p.st >= 2) { var sk = el('<span class="k">' + IC.flame + '</span>'); sk.appendChild(document.createTextNode(String(p.st))); ri.appendChild(sk); }
+  r.setAttribute('aria-label', (p.me ? 'You' : p.n) + ', ' + l1 + (l2 ? ', ' + l2 : '') + (p.st >= 2 ? ', ' + p.st + '-day streak' : ''));
+  /* read at the press: a board left in place keeps the listeners of the
+     draw that made it, and a friend's day can change without the card */
+  r.addEventListener('click', function () { var k = p.me ? 'me' : p.code; frPage(frPeople().filter(function (x) { return (x.me ? 'me' : x.code) === k; })[0] || p); });
+  r.dataset.k = p.me ? 'me' : p.code;
   return r;
 }
 /* THE YES TO SHARING CALORIES, said in full and only here */
 function frCalAsk() {
-  var b = el('<p class="fu-p">Friends you have added will see, for today and yesterday: your calories eaten and your goal, your protein, carbs and fat, when you logged each meal and its calories, your streak, and a cheat day. Never a food. You can stop under the feed, and what was sent is taken back.</p>');
+  var b = el('<p class="fu-p">Friends you have added will see your calories eaten and your goal for each of the last 30 days, with protein reached and a cheat day marked, and for today and yesterday your protein, carbs and fat and when you logged each meal with its calories. Never a food. You can stop under the list, and what was sent is taken back.</p>');
   var no = el('<button type="button" class="fu-btn">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="frCalYes">Share</button>');
   var s = fuSheet({ title: 'Share your calories?', body: b, foot: [no, go], id: 'frCalAsk' });
   no.addEventListener('click', function () { s.close(); });
   go.addEventListener('click', function () { FRS.cal = true; frSave(); frPush(true); s.close(); fuRender(); });
   return s;
 }
-function frFeed(root, ps) {
-  if (!FRS.cal && !FRS.cq) {
-    var q = el('<div class="fu-card fr-req" id="frCalCard"><b>Your friends cannot see your day yet</b><small>The feed shows what each of you has eaten today.</small><div class="fr-acts"><button type="button" class="fr-act is-go" id="frCalGo">Share my calories</button><button type="button" class="fr-act" id="frCalNo">Not now</button></div></div>');
-    $('#frCalGo', q).addEventListener('click', frCalAsk);
-    $('#frCalNo', q).addEventListener('click', function () { FRS.cq = true; frSave(); fuRender(); });
-    root.appendChild(q);
-  }
-  var ev = frFeedList(ps), box = el('<div class="fr-feed" id="frFeed"></div>'), t1 = today().getTime(), said = false;
-  ev.forEach(function (x) {
-    if (x.t < t1 && !said) { said = true; box.appendChild(el('<h2 class="fr-evh">Yesterday</h2>')); }
-    box.appendChild(frEvEl(x));
-  });
-  if (!ev.length) { var none = el('<p class="fr-none" id="frNone"></p>'); none.textContent = FRS.list.length ? 'Nothing logged yet today' : 'Add a friend to see their day here'; box.appendChild(none); }
-  root.appendChild(box);
-}
-/* under either tab: Lift's friends, the one switch for what the feed sends, and the way out */
+/* under the list: Lift's friends, the one switch for what your card and page send, and the way out */
 function frFoot(root) {
   /* Lift's row below the list, never above it: it is known only after a
      round trip, and arriving over the board shoved every row 74px under
@@ -7591,6 +7554,30 @@ function frFoot(root) {
   var off = el('<button type="button" class="fr-offb" id="frOffRow">Turn off Friends and delete my data</button>');
   off.addEventListener('click', function () { frOffAsk(null); });
   root.appendChild(off);
+}
+/* THEIR LAST THIRTY DAYS, on their page: a bar a day against the goal, in
+   their colour when it was on target, quieter under it, red over it and
+   pink on a cheat day, then the average, the days on target and the days
+   protein was reached */
+function frDaysCard(p) {
+  var H = {}; (p.h || []).forEach(function (x) { H[x[0]] = x; });
+  if (!(p.h || []).length) return null;
+  var t = today(), bars = '', n = 0, sum = 0, on = 0, pr = 0, goal = false;
+  for (var i = 29; i >= 0; i--) {
+    var k = ymd(addDays(t, -i)), x = H[k], st = (p.d || {})[k];
+    if (!x) { bars += '<i class="n"></i>'; continue; }
+    n++; sum += x[1]; if (st === 2) on++; if (x[3] & 1) pr++; if (x[2]) goal = true;
+    bars += '<i class="' + (x[3] & 2 ? 'c' : st === 3 ? 'o' : st === 2 ? 'g' : 'u') + '" style="height:' + Math.max(6, x[2] ? Math.min(100, x[1] / x[2] * 80) : 60).toFixed(1) + '%"></i>';
+  }
+  if (!n) return null;
+  var d0 = addDays(t, -29);
+  var c = el('<div class="fu-card fr-day" id="frDays"><div class="fr-top"><span>Last 30 days</span><span>calories against goal</span></div><div class="fr-mo" aria-hidden="true">' + bars + '</div><div class="fr-mox" aria-hidden="true"><span></span><span>Today</span></div><div class="fr-stats fu-num"><div><b></b><small></small></div><div><b></b><small>on target</small></div><div><b></b><small>protein days</small></div></div><div class="fr-mok" aria-hidden="true"><span><i></i>On target</span><span><i class="u"></i>Under</span><span><i class="o"></i>Over</span><span><i class="c"></i>Cheat day</span></div></div>');
+  if (goal) $('.fr-mo', c).classList.add('has-g');
+  $('.fr-mox span', c).textContent = d0.getDate() + ' ' + MON[d0.getMonth()].slice(0, 3);
+  var bs = $$('.fr-stats b', c); bs[0].textContent = fuE(sum / n); $('.fr-stats small', c).textContent = 'avg ' + fuEU(); bs[1].textContent = on + ' / ' + n; bs[2].textContent = pr;
+  c.setAttribute('role', 'group');
+  c.setAttribute('aria-label', 'Last 30 days: ' + n + (n === 1 ? ' day' : ' days') + ' logged, average ' + fuEFull(sum / n) + ', ' + on + ' on target, protein reached on ' + pr);
+  return c;
 }
 /* THEIR TODAY, on their page: Today's own ring and figures, in their colour */
 function frDayCard(p) {
@@ -7630,78 +7617,37 @@ function frBoard(root) {
     bs[2].addEventListener('click', function () { frBlockAsk({ code: x.f, n: x.n || 'them' }); });
     root.appendChild(rq);
   });
-  var ps = frPeople(), tab = frTab();
-  var seg = el('<div class="fu-seg fr-seg" role="group" aria-label="Show"><button type="button" id="frSegF" data-t="f">Feed</button><button type="button" id="frSegW" data-t="w">Week</button></div>');
-  $$('button', seg).forEach(function (sb) {
-    sb.setAttribute('aria-pressed', String(sb.dataset.t === tab));
-    sb.addEventListener('click', function () { try { localStorage.setItem(FR_TAB_K, sb.dataset.t); } catch (e) {} fuRender(); });
-  });
-  root.appendChild(seg);
-  if (tab === 'f') { frFeed(root, ps); frFoot(root); return; }
-  /* FRIENDS NOT FETCHED YET: a placeholder row each while the pull is out,
-     ABOVE yours, so what lands replaces it rather than pushing in over you.
-     The ring and the legend carry them too, so neither changes size */
+  var ps = frPeople();
+  /* a phone that had Friends on before its cards showed calories never said yes to that */
+  if (!FRS.cal && !FRS.cq) {
+    var cq = el('<div class="fu-card fr-req" id="frCalCard"><b>Your friends cannot see your day yet</b><small>Each card here is what that friend has eaten today.</small><div class="fr-acts"><button type="button" class="fr-act is-go" id="frCalGo">Share my calories</button><button type="button" class="fr-act" id="frCalNo">Not now</button></div></div>');
+    $('#frCalGo', cq).addEventListener('click', frCalAsk);
+    $('#frCalNo', cq).addEventListener('click', function () { FRS.cq = true; frSave(); fuRender(); });
+    root.appendChild(cq);
+  }
+  /* FRIENDS NOT FETCHED YET: a placeholder card each while the pull is out,
+     so what lands replaces it rather than pushing in over you */
   var sk = frBusy ? FRS.list.filter(function (c) { return !FRS.cache[c] && !frNoRec[c]; }) : [];
   var skp = sk.map(function (c) { return { code: c, skel: 1, ac: -1, n: '', w: [0, 0, 0, 0, 0, 0, 0] }; });
   /* WHERE THEY ARE GUESSED TO LAND: at the median of everybody already on
      the board, after anyone level with it, which is the guess wrong by the
-     fewest rows. With only you known it is level with you, and a tie is
-     yours, so they wait below you. Always above, your row slid 162 px up
-     every time they came in behind you; a wrong guess is now that slide the
-     other way, and a right one moves nothing */
+     fewest cards. With only you known it is level with you, and a tie is
+     yours, so they wait below you */
   var at = 0;
   if (sk.length) { var mid = ps.map(function (p) { return p.score; }).sort(function (a, b) { return a - b; })[(ps.length - 1) >> 1]; at = ps.filter(function (p) { return p.score >= mid; }).length; }
   var all = ps.slice(0, at).concat(skp, ps.slice(at));
-  var wins = frWins(ps), winSet = wins.last.map(function (p) { return p.me ? 'me' : p.code; });
-  var card = el('<div class="fu-card fr-card" id="frBoard"><div class="fr-top"><span>This week</span><span>days on target</span></div><div class="fr-rw"></div></div>');
+  /* TODAY, AND ONLY TODAY: asked for as a card a person and not a feed.
+     The days behind it are on each person's page */
+  var card = el('<div class="fr-list" id="frBoard"><div class="fr-top"><span>Today</span><span></span></div></div>');
   if (sk.length) card.setAttribute('aria-busy', 'true');
   /* a pull that could not reach somebody this phone has never seen */
   else if (frPullFail && FRS.list.some(function (c) { return !FRS.cache[c] && !frNoRec[c]; })) $('.fr-top span:last-child', card).textContent = 'Could not reach the server';
-  if (wins.last.length && ps.length > 1) {
-    var wl = el('<div class="fr-win" id="frWin">' + IC_CROWN + '<span></span></div>');
-    var names = wins.last.map(function (p) { return p.me ? 'You' : p.n; });
-    $('span', wl).textContent = (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' tied' : names[0] + ' won') + ' last week · ' + wins.top + '/7';
-    card.insertBefore(wl, card.firstChild);
-  } else if (sk.length) {
-    /* held for them: one day on target last week between everybody makes a
-       winner, so the line nearly always lands; drawn only on arrival it
-       pushed every row 42 px down. If nobody did, it goes, and that is the
-       one way this guess is wrong */
-    card.insertBefore(el('<div class="fr-win is-skel" aria-hidden="true">' + IC_CROWN + '<span><i class="fr-sk" style="width:150px"></i></span></div>'), card.firstChild);
-  }
-  var rw = $('.fr-rw', card);
-  rw.appendChild(el(frRing(all)));
-  var leg = el('<div class="fr-leg"></div>');
-  all.slice(0, 5).forEach(function (p) {
-    var x = el('<div><i></i><span></span><b class="fu-num"></b></div>');
-    if (p.skel) { $('i', x).style.background = 'var(--mark-off)'; $('span', x).innerHTML = '<i class="fr-sk" style="width:56px"></i>'; $('b', x).innerHTML = '<i class="fr-sk" style="width:22px"></i>'; leg.appendChild(x); return; }
-    $('i', x).style.background = frCol(p.ac); $('span', x).textContent = p.me ? FRS.name || 'You' : p.n; $('b', x).textContent = p.score + '/7'; leg.appendChild(x);
-  });
-  rw.appendChild(leg);
   all.forEach(function (p) {
     if (p.skel) {
-      var q = el('<div class="fr-row is-skel" aria-hidden="true"><span class="fr-dot"></span><span class="fr-t"><b><i class="fr-sk" style="width:46%"></i></b><small><i class="fr-sk" style="width:32%"></i></small></span><span class="fr-sc fu-num"><i class="fr-sk" style="width:24px"></i></span></div>');
-      q.dataset.k = p.code; q.appendChild(el(frStrip(p))); card.appendChild(q); return;
+      var q = el('<div class="fu-card fr-row is-skel" aria-hidden="true"><span class="fr-rg"></span><span class="fr-t"><b><i class="fr-sk" style="width:46%"></i></b><small><i class="fr-sk" style="width:70%"></i></small><small><i class="fr-sk" style="width:44%"></i></small></span></div>');
+      q.dataset.k = p.code; card.appendChild(q); return;
     }
-    var r = el('<button type="button" class="fr-row"><span class="fr-dot"></span><span class="fr-t"><b></b><small></small></span><span class="fr-sc fu-num"></span></button>');
-    if (p.me) r.classList.add('is-me');
-    $('.fr-dot', r).style.background = frCol(p.ac);
-    $('b', r).textContent = p.me ? FRS.name || 'You' : p.n;
-    /* with a milestone badge on the name, the line says how today went
-       rather than the streak a second time */
-    if (!p.me) $('small', r).textContent = frMs(p.st) ? frLine({ st: 0, w: p.w, logged: p.logged }) : frLine(p); else $('small', r).remove();
-    if (winSet.indexOf(p.me ? 'me' : p.code) >= 0) $('b', r).insertAdjacentHTML('beforeend', IC_CROWN);
-    /* THE STREAK ON THE BOARD: the mark it has reached, in that mark's rarity */
-    var mst = fuStreakMark(p.st) || frMs(p.st);
-    if (mst) { var bd = el('<span class="fr-msb fu-num"></span>'); bd.appendChild(document.createTextNode(String(p.st))); var fl = el('<span></span>'); fl.innerHTML = IC.flame; bd.appendChild(fl); fuRarTag(bd, mst); bd.setAttribute('aria-label', p.st + '-day streak'); $('b', r).appendChild(bd); }
-    $('.fr-sc', r).textContent = p.score + '/7';
-    r.appendChild(el(frStrip(p)));
-    r.setAttribute('aria-label', (p.me ? 'You' : p.n) + ', ' + p.score + ' of 7 days on target this week, ' + frLine(p));
-    /* read at the press: a board left in place keeps the listeners of the
-       draw that made it, and a friend's meals can change without the row */
-    r.addEventListener('click', function () { var k = p.me ? 'me' : p.code; frPage(frPeople().filter(function (x) { return (x.me ? 'me' : x.code) === k; })[0] || p); });
-    r.dataset.k = p.me ? 'me' : p.code;
-    card.appendChild(r);
+    card.appendChild(frTodayCard(p));
   });
   root.appendChild(card);
   frFoot(root);
@@ -7831,7 +7777,7 @@ function frOffScreen(root) {
   /* THE MOMENT OF CONSENT, so said in full and only here: what leaves,
      who can see it, how old you must be, and the two documents that
      govern it, each opening in a new tab a Home Screen app can close */
-  var c = el('<div class="fu-card fr-off" id="frOff"><p class="fr-what">See what your friends eat today, and who stays on target this week.</p><p class="fr-cons" id="frCons">Turning this on sends our server the name below, your colour, whether each of your last 35 days was under, on or over target, your streaks, the calories, protein, carbs and fat you ate today and yesterday with your goal, when you logged each meal and its calories, a cheat day, and only the meals you choose to share<span class="fr-lc"></span>. Anyone you give your friend code to can see them, until you block them. You must be 13 or older, and by turning it on you agree to the <a target="_blank" rel="noopener">Terms of use</a>. See the <a target="_blank" rel="noopener">Privacy policy</a>.</p><label class="fu-flab" for="frName">Your name</label><input class="fu-in" id="frName" type="text" maxlength="24" autocomplete="nickname" spellcheck="false"><button type="button" class="fu-btn is-log" id="frOn">Turn on Friends</button><p class="fr-msg" id="frMsg" role="status"></p></div>');
+  var c = el('<div class="fu-card fr-off" id="frOff"><p class="fr-what">See how your friends\' day is going, and how their last month went.</p><p class="fr-cons" id="frCons">Turning this on sends our server the name below, your colour, whether each of your last 35 days was under, on or over target, your streaks, the calories, protein, carbs and fat you ate today and yesterday with your goal, when you logged each meal and its calories, your calories and goal for each of the last 30 days, a cheat day, and only the meals you choose to share<span class="fr-lc"></span>. Anyone you give your friend code to can see them, until you block them. You must be 13 or older, and by turning it on you agree to the <a target="_blank" rel="noopener">Terms of use</a>. See the <a target="_blank" rel="noopener">Privacy policy</a>.</p><label class="fu-flab" for="frName">Your name</label><input class="fu-in" id="frName" type="text" maxlength="24" autocomplete="nickname" spellcheck="false"><button type="button" class="fu-btn is-log" id="frOn">Turn on Friends</button><p class="fr-msg" id="frMsg" role="status"></p></div>');
   $('#frName', c).value = FRS.name;
   var la = $$('#frCons a', c); la[0].href = TERMS_URL; la[1].href = PRIV_URL;
   if (S.lift && S.lift.me) $('.fr-lc', c).textContent = ', and which Solva account is yours, so your Solva friends can find you';
@@ -8072,6 +8018,7 @@ function frPage(p) {
     one.addEventListener('click', function () { if (!moved) zoom(); });
     one.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoom(); } }); one.classList.add('is-one'); b.insertBefore(one, $('.fr-stats', b)); }
   var yrc = frYearEl(p); if (yrc) b.insertBefore(yrc, $('.fr-stats', b).nextSibling);
+  var moc = frDaysCard(p); if (moc) b.insertBefore(moc, $('.fr-stats', b).nextSibling);
   var dyc = frDayCard(p); if (dyc) b.insertBefore(dyc, $('.fr-stats', b).nextSibling);
   if ((p.ml && p.ml.length) || p.me) {
     /* THEIR MEALS ARE A BAR, NOT A LIST ON THE PAGE: one row with its own
