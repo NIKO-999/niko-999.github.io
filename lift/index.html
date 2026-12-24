@@ -1067,12 +1067,6 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 @keyframes lf-xout { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px) scale(.94); } }
 @media (prefers-reduced-motion: reduce) { .lf-xmenu, .lf-xmenu.is-out { animation-duration: .01s; } }
 .lf-xmenu { animation: lf-xin .22s cubic-bezier(.2, .9, .25, 1) both; transform-origin: top right; position: fixed; z-index: 95; min-width: 236px; max-width: calc(100vw - 16px); padding: 6px; border-radius: 20px; background: var(--card3, #232327); box-shadow: 0 18px 50px rgba(0,0,0,.55); }
-.lf-xm-i { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; border-radius: 12px; text-align: left; font-size: 15px; font-weight: 600; color: var(--ink); }
-.lf-xm-i svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; opacity: .8; }
-.lf-xm-i span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lf-xm-i:disabled { opacity: .35; }
-.lf-xm-i.is-bad { color: var(--bad); }
-.lf-xm-sep { height: 1px; margin: 4px 8px; background: var(--line, rgba(255,255,255,.08)); }
 .lf-sspk-n { color: var(--dim); font-size: 13px; margin: 0 0 12px; }
 .lf-sspk-i { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 0 16px; margin-bottom: 8px; border-radius: 18px; background: var(--card); text-align: left; }
 .lf-sspk-i span { flex: 1; display: grid; gap: 1px; }
@@ -1081,9 +1075,6 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-sspk-i i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--quiet); flex: none; }
 .lf-sspk-i.is-on { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .lf-sspk-i.is-on i { background: var(--ink); box-shadow: none; }
-.lf-grip { appearance: none; border: 0; background: none; width: 26px; height: 44px; margin: 0 -4px 0 -8px; display: grid; place-items: center; color: var(--quiet); cursor: grab; touch-action: none; flex: none; position: relative; }
-.lf-grip svg { width: 16px; height: 16px; fill: currentColor; }
-.lf-grip:active { cursor: grabbing; color: var(--ink); }
 .lf-ex.is-lift { position: relative; z-index: 6; box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.14); transition: none; }
 .lf-ex.is-shift { transition: transform .18s ease; }
 .lf-swp { width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; color: var(--dim); flex: none; margin-right: -8px; }
@@ -1099,10 +1090,10 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-lrh { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; margin: 2px 0 -2px; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
 .lf-lrh > span:nth-child(4) { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; text-align: center; }
 .lf-lrh i { font-style: normal; }
-.lf-ac-m { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.lf-ac-m .lf-pill { width: 100%; min-height: 44px; justify-content: center; }
-.lf-ac-own { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.lf-ac-own .lf-field { width: 110px; }
+.lf-ac-m { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.lf-ac-m .lf-pill { width: 100%; min-height: 48px; padding: 0; border-radius: 16px; font-size: 15px; font-weight: 600; color: var(--ink); } .lf-ac-m .lf-pill[aria-pressed="true"] { background: var(--log); color: var(--on-log); }
+.lf-ac-own[hidden] { display: none; } .lf-ac-own { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.lf-ac-own .lf-field { width: 130px; }
 .lf-ac-own span { color: var(--dim); }
 .lf-fz-use { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; color: #9fd8ff; }
 /* ice blue is for a dark page: on a light one it was close to invisible */
@@ -1821,8 +1812,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-tr-stage .lf-set { transition: transform .5s ease, opacity .4s; }
 .lf-tr-stage .lf-ex-n { transition: opacity .25s; }
 .lf-tr-stage .lf-ex { position: relative; }
-.lf-tr-stage .tr-menu { position: absolute; right: 8px; top: 44px; z-index: 2; min-width: 200px; padding: 4px; }
-.lf-tr-stage .tr-menu .lf-xm-i { min-height: 38px; font-size: 14px; }
+.lf-tr-stage .tr-menu { position: absolute; inset: 0 8px; margin: auto; z-index: 2; }
 .lf-tr-stage .tr-pk { position: absolute; inset: 0; z-index: 2; padding: 12px 12px 0; background: var(--card3, #232327); border-radius: 20px; }
 .lf-tr-stage .tr-pk .lf-sspk-i { min-height: 54px; margin-bottom: 6px; }
 .lf-tr-stage .tr-pk .lf-sspk-n { margin: 0 0 8px; }
@@ -2156,6 +2146,65 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-bq-x::before { content: ''; position: absolute; inset: -9px; }
 .lf-bq-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .lf-bnone { margin: 18px 2px; font-size: 13px; color: var(--dim); }
+/* Settings: three icons across, each the size of the app's own icons in Appearance */
+.st-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 6px; padding: 6px 0 10px; }
+.st-t { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 0; border-radius: 18px; text-align: center; }
+.st-t i { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 19px; background: var(--card2); color: var(--dim); transition: background .2s, color .2s; }
+.st-t .lf-ic { width: 26px; height: 26px; }
+.st-t[aria-checked="true"] i { background: var(--log); color: var(--on-log); }
+.st-t:not([role]) i { color: var(--ink); }
+.st-t b { margin-top: 9px; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.st-t em { margin-top: 2px; font-style: normal; font-size: 12px; line-height: 1.2; color: var(--dim); }
+.st-t:active i { transform: scale(.95); } .st-t:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.st-m { padding: 2px 0 10px; }
+/* four across, for the lists that are longer than nine */
+.st-g.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 2px; } .st-g.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.st-g.is-4 .st-t i, .st-g.is-4 .st-i { width: 56px; height: 56px; border-radius: 18px; } .st-g.is-4 .st-t b { margin-top: 8px; font-size: 12px; }
+.st-t { overflow-wrap: anywhere; }
+/* one of a set, lit while it is picked */
+.st-t.is-pk { background: none; color: var(--ink); } .st-t.is-pk[aria-pressed="true"] i { background: var(--log); color: var(--on-log); }
+.st-t small { min-height: 13px; margin-top: 2px; font-size: 11px; font-weight: 600; line-height: 13px; color: var(--cy-i); }
+.lf-cy-fl [aria-pressed="true"] i, .lf-cy-sx [aria-pressed="true"].is-hi i { background: var(--cy) !important; color: var(--on-cy) !important; }
+.lf-cy-sx [aria-pressed="true"]:not(.is-hi) i { background: color-mix(in srgb, var(--cy) 24%, transparent) !important; color: var(--cy-i) !important; }
+/* Quick actions: your split with its week, then two columns of one button */
+.lf-qa { display: grid; gap: 10px; } .lf-tgc + .lf-qa { margin-top: -12px; }
+.lf-qsp, .lf-q2b { background: var(--card); box-shadow: var(--card-shadow); border: 0; color: var(--ink); font: inherit; text-align: left; }
+.lf-qsp { display: block; width: 100%; padding: 16px 18px; border-radius: 24px; } .lf-qsp small { display: block; font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--dim); }
+.lf-qsp > b { display: block; margin: 4px 0 14px; font-size: 24px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.lf-qwk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 11px; font-weight: 600; line-height: 1.2; color: var(--dim); }
+.lf-qwk i { display: block; height: 6px; margin-bottom: 7px; border-radius: 9px; background: var(--mark-off); } .lf-qwk .is-on { color: var(--ink); } .lf-qwk .is-on i { background: var(--log); }
+.lf-q2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lf-q2b { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 60px; padding: 0 16px; border-radius: 20px; } .lf-q2b.is-wide { grid-column: 1 / -1; }
+.lf-q2b .lf-ic { width: 24px; height: 24px; flex: none; color: var(--log); } .lf-q2b b { min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.2; }
+.lf-qsp:active, .lf-q2b:active { transform: scale(.98); } .lf-qsp:focus-visible, .lf-q2b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 359px) { .lf-q2b { gap: 9px; padding: 0 12px; } .lf-q2b b { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .lf-qsp:active, .lf-q2b:active { transform: none; } }
+/* You: the rows as icons. It keeps the row's own parts, so what redraws a row still can */
+.lf-menu.is-ic { display: grid; padding: 16px 8px 12px; } .lf-menu.is-ic .lf-rowl { position: relative; flex-direction: column; gap: 0; min-height: 0; padding: 2px 0; border: 0; text-align: center; border-radius: 18px; }
+.lf-menu.is-ic .st-i { display: grid; place-items: center; background: var(--card2); color: var(--ink); } .st-i .lf-ic { width: 26px; height: 26px; }
+.lf-menu.is-ic .lf-li-t { flex: none; width: 100%; } .lf-menu.is-ic .lf-li-t b { margin-top: 8px; font-size: 12px; line-height: 1.2; overflow: visible; } .lf-menu.is-ic em { margin-top: 2px; font-size: 11px; line-height: 1.2; } .lf-menu.is-ic .lf-chev { display: none; }
+.lf-menu.is-ic .lf-nkp.is-row { position: absolute; top: -4px; left: calc(50% + 6px); margin: 0; box-shadow: 0 0 0 2px var(--card); }
+.lf-menu.is-ic .lf-rowl:active .st-i { transform: scale(.95); }
+/* the exercise menu, in the middle */
+.lf-xscr { position: fixed; inset: 0; z-index: 94; background: rgba(0,0,0,.55); animation: lf-dim .2s ease both; } @keyframes lf-dim { from { opacity: 0; } } body:has(.lf-xmenu.is-card) .lf-toast { z-index: 96; } .lf-xscr.is-out { opacity: 0; animation: none; transition: opacity .17s; }
+.lf-xmenu.is-card { left: 16px; right: 16px; top: 0; bottom: 0; margin: auto; width: auto; max-width: 400px; height: fit-content; padding: 18px 8px 16px; border-radius: 30px; background: var(--sheet); transform-origin: 50% 50%; box-shadow: 0 24px 70px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.1); }
+.lf-xmenu.is-card h2 { margin: 0 14px 12px; font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.lf-xm-c i { color: var(--ink) !important; } .lf-xmenu .lf-xm-c b { font-size: 12px; } .lf-xm-c svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lf-xm-c.is-bad i, .lf-xm-c.is-bad b { color: var(--bad) !important; } .lf-xm-c:disabled { opacity: .35; } .lf-xmenu .st-g { gap: 14px 4px; padding: 0; }
+/* one in the air, and the rest shut to their names */
+.lf-session .lf-ex-hd, .lf-session .lf-ex.is-fold { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#lfExList.is-dg > .lf-ex > :not(.lf-ex-hd) { display: none !important; } #lfExList.is-dg .lf-ex { cursor: grabbing; }
+/* SETTINGS COMES UP IN THE MIDDLE, on request, and so does the small screen over it. Centred by its margins, so the transform is left for the way in. */
+.lf-sheet.is-mid { left: 16px; right: 16px; top: 0; bottom: 0; margin: auto; width: auto; max-width: 400px; height: fit-content; max-height: calc(100dvh - var(--safe-t) - 48px); padding-bottom: 0; border-radius: 30px; opacity: 0; transform: scale(.93); transition: transform .24s var(--ease), opacity .2s var(--ease); box-shadow: 0 24px 70px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.1) !important; }
+.lf-sheet.is-mid.is-up { opacity: 1; transform: none; transition: transform .38s cubic-bezier(.26, 1.16, .44, 1), opacity .2s var(--ease); }
+/* solid, where a sheet is glass: a card in the middle has the list right behind it. And one card at a time: the icons step back while a small screen is over them, and come back as it goes. */
+.lf-sheet.is-mid { background: var(--sheet) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lf-sheet.is-mid.is-up:has(~ .lf-sheet.is-mid.is-up) { opacity: 0; transform: scale(.96); }
+.lf-sheet.is-mid.is-drag { transition: none; } .lf-sheet.is-mid::after { display: none; }
+.lf-sheet.is-mid .lf-grab { height: 12px; visibility: hidden; } .lf-sheet.is-mid .lf-sh-bd { padding-bottom: 16px; }
+@media (prefers-reduced-motion: reduce) { .lf-sheet.is-mid, .lf-sheet.is-mid.is-up { transform: none; transition: opacity .2s; } }
+@media (prefers-reduced-motion: reduce) { .st-t i { transition: none; } .st-t:active i { transform: none; } }
+.icl-r.lf-bshow { min-height: 44px; margin: 0; font-size: 15px; color: var(--ink); } .icl-s { margin: 0 2px 10px; font-size: 13px; line-height: 1.35; color: var(--dim); } .icl-2 { display: flex; gap: 10px; margin: 0 0 12px; } .icl-2 .lf-btn { flex: 1; } .icl-b p { margin: 0 0 6px; font-size: 16px; line-height: 1.4; color: var(--dim); }
 .lf-bshow.lf-fit-sw { justify-content: space-between; margin: 0 0 12px; padding: 0 2px; font-size: 13px; }
 .lf-bdg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 8px; margin-top: 14px; }
 .lf-bdi { display: grid; justify-items: center; gap: 6px; text-align: center; min-width: 0; }
@@ -3407,16 +3456,6 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-sp { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .lf-sp button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--dim); font: inherit; font-size: 13px; font-weight: 600; }
 .lf-sp button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
-/* QUICK ACTIONS ARE THREE HEADED LISTS, not a wall of tiles: Split, Train and Look back, each a card of rows with one quiet icon colour, a hairline between rows that starts under the label, and a chevron. A row can say what is behind it (your split's name) on the right. */
-.lf-qh { font-size: 11px; font-weight: 700; line-height: 1.2; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin: 18px 4px 7px; }
-.lf-qh:first-of-type { margin-top: 14px; }
-.lf-qg { background: var(--card); border-radius: 18px; overflow: hidden; }
-.lf-qr { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 50px; padding: 0 14px; background: none; color: var(--ink); font: inherit; text-align: left; position: relative; }
-.lf-qr + .lf-qr::before { content: ''; position: absolute; left: 47px; right: 0; top: 0; height: 1px; background: var(--line); }
-.lf-qr svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--dim); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.lf-qr .lf-qt { flex: 1; min-width: 0; font-size: 15px; line-height: 1.2; font-weight: 600; }
-.lf-qr .lf-qv { font-size: 13px; color: var(--dim); max-width: 46%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lf-qr .lf-chev { width: 14px; height: 14px; stroke: var(--quiet); stroke-width: 2; }
 .lf-pvc .lf-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .lf-pvc .lf-hd .lf-ic { width: 16px; height: 16px; color: var(--dim); flex: none; }
 .lf-pvc-s { margin: 10px 0 0; font-size: 13px; font-weight: 400; line-height: 1.3; color: var(--dim); text-align: left; }
@@ -4761,20 +4800,25 @@ function lfCleanAc(a) {
 /* CARDIO ON ITS OWN IS A WORKOUT TOO: a run on a day with nothing planned is logged from the same sheet as a class, as a kind and minutes, and counts for the week, the streak and every cardio badge. It is stored as cardio (w.cd) with no sets, so everything that already counts cardio counts it. */
 function lfNoSets(w) { return !w.x.length && !!(w.ac || w.cd); }
 function lfOnlyMin(w) { return (w.ac ? w.ac.m : 0) + (w.cd ? w.cd.m : 0); }
+/* the drawing for each, where it is not the kind's own name, and a shorter word where the full one breaks in two */
+var LF_ACI = { walk: 'tread', stairs: 'stair', ellip: 'ell', outwalk: 'tree', assault: 'fan', skierg: 'ski', hotpil: 'hotmat', pilates: 'mat', reformer: 'reform', hotyoga: 'hoty', spin: 'bike', boxing: 'box', 'class': 'other' };
+var LF_ACS = { walk: 'Treadmill', outwalk: 'Walk', assault: 'Air bike', hotpil: 'Hot Pilates', pilates: 'Mat Pilates', reformer: 'Reformer' };
 function lfActSheet(cdo) {
   cdo = cdo === true;
   var LST = cdo ? CARDIO : ACTS, cur = { k: cdo ? (CARDIO_N[S.ck] ? S.ck : 'run') : S.ak && ACTS_N[S.ak] ? S.ak : 'hotpil', m: 0 };
-  var b = el('<div><span class="lf-flab" style="margin-top:0">What was it</span><div class="lf-cd"><div class="lf-pills lf-cd-k" id="lfAcK"></div></div><div id="lfAcOw" hidden><label class="lf-flab" for="lfAcN">Name</label><input class="lf-field" id="lfAcN" maxlength="40" autocomplete="off" placeholder="Class name" /></div>'
-    + '<span class="lf-flab">How long</span><div class="lf-pills lf-ac-m" id="lfAcM"></div><div class="lf-ac-own"><input class="lf-field lf-num" id="lfAcMin" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Other" /><span>min</span></div></div>');
+  var b = el('<div><div class="st-g is-4" id="lfAcK" role="group" aria-label="What was it"></div><div id="lfAcOw" hidden><label class="lf-flab" for="lfAcN">Name</label><input class="lf-field" id="lfAcN" maxlength="40" autocomplete="off" placeholder="Class name" /></div>'
+    + '<span class="lf-flab">How long</span><div class="lf-pills lf-ac-m" id="lfAcM"></div><div class="lf-ac-own" id="lfAcOwn" hidden><input class="lf-field lf-num" id="lfAcMin" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Minutes" aria-label="Minutes" /><span>min</span></div></div>');
   var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfAcGo">Log it</button>');
   function paint() {
     var kb = $('#lfAcK', b), mb = $('#lfAcM', b); kb.textContent = ''; mb.textContent = '';
-    LST.forEach(function (a) { var p = el('<button type="button" class="lf-pill"></button>'); p.textContent = a[1]; p.dataset.k = a[0]; p.setAttribute('aria-pressed', cur.k === a[0] ? 'true' : 'false'); if (cur.k === a[0]) p.classList.add('is-on'); p.addEventListener('click', function () { cur.k = a[0]; paint(); }); kb.appendChild(p); });
-    [20, 30, 45, 50, 60, 75, 90].forEach(function (m) { var p = el('<button type="button" class="lf-pill lf-num"></button>'); p.textContent = m; p.dataset.m = m; p.setAttribute('aria-pressed', cur.m === m ? 'true' : 'false'); if (cur.m === m) p.classList.add('is-on'); p.addEventListener('click', function () { cur.m = cur.m === m ? 0 : m; $('#lfAcMin', b).value = ''; paint(); }); mb.appendChild(p); });
+    LST.forEach(function (a) { var p = lfIiPick(LF_ACI[a[0]] || a[0], LF_ACS[a[0]] || a[1], a[1]); p.dataset.k = a[0]; p.setAttribute('aria-pressed', cur.k === a[0] ? 'true' : 'false'); p.addEventListener('click', function () { cur.k = a[0]; paint(); }); kb.appendChild(p); });
+    /* HOW LONG IS ONE ROW, on request: the four most sessions are, and Other for the rest, whose box is only there once it is asked for */
+    [20, 30, 45, 60, 0].forEach(function (m) { var on = m ? cur.m === m && !cur.own : !!cur.own, p = el('<button type="button" class="lf-pill lf-num"></button>'); p.textContent = m || 'Other'; p.dataset.m = m || 'own'; if (m) p.setAttribute('aria-label', m + ' minutes'); p.setAttribute('aria-pressed', on ? 'true' : 'false'); p.addEventListener('click', function () { if (m) { cur.m = on ? 0 : m; cur.own = 0; $('#lfAcMin', b).value = ''; paint(); return; } cur.own = on ? 0 : 1; cur.m = 0; $('#lfAcMin', b).value = ''; paint(); if (cur.own) $('#lfAcMin', b).focus(); }); mb.appendChild(p); });
+    $('#lfAcOwn', b).hidden = !cur.own;
     $('#lfAcOw', b).hidden = cur.k !== 'class';
     go.disabled = !(cur.m > 0);
   }
-  $('#lfAcMin', b).addEventListener('input', function () { var v = Math.round(+this.value); cur.m = v > 0 && v <= 600 ? v : 0; $$('#lfAcM .lf-pill', b).forEach(function (q) { var on = +q.dataset.m === cur.m; q.classList.toggle('is-on', on); q.setAttribute('aria-pressed', on ? 'true' : 'false'); }); go.disabled = !(cur.m > 0); });
+  $('#lfAcMin', b).addEventListener('input', function () { var v = Math.round(+this.value); cur.m = v > 0 && v <= 600 ? v : 0; go.disabled = !(cur.m > 0); });
   var sh = lfSheet({ title: cdo ? 'Log cardio' : 'Log a class', body: b, foot: [go] });
   go.addEventListener('click', function () {
     if (!(cur.m > 0)) return;
@@ -4814,6 +4858,7 @@ function lfSave() {
   if (typeof frQueue === 'function') frQueue();
   if (typeof fuQueue === 'function') fuQueue();
   if (typeof lfWidgetSoon === 'function') lfWidgetSoon();
+  if (typeof iclSoon === 'function') iclSoon();
 }
 function lfLoadAct() {
   try {
@@ -5115,11 +5160,11 @@ function lfAsk(title, text, yes, onYes, noLabel, onNo) {
 
 /* THE WORKOUT GUIDE. Supersets, warm-ups, drop sets, taking a set out, swapping an exercise: none of it is written on the screen, so a film of it is. Five short scenes, each the real card and the real rows with a finger doing the press, one after another, and any can be jumped to. It opens once, over your first workout, and always from You. */
 var TOUR = [
-  ['Superset', 'Open the sliders menu on an exercise and choose Superset with. Pick the one to pair it with and press Make superset. You get one card with a tick for each round.', 10000],
+  ['Superset', 'Open the sliders menu on an exercise and choose Superset. Pick the one to pair it with and press Make superset. You get one card with a tick for each round.', 10000],
   ['Warm-up', '+ Warm-up puts a lighter set above your first. It is not counted as a set and does not start the rest timer.', 5600],
   ['Drop set', '+ Drop goes right after a set. Lower the weight and keep going straight away.', 6000],
   ['Remove a set', 'Swipe a set to the left to take it out. Warm-ups and drop sets go the same way.', 5000],
-  ['Swap or remove', 'The sliders menu swaps an exercise for a different one you pick from the list, or takes it out of the workout.', 9200],
+  ['Swap or remove', 'The sliders menu swaps an exercise for a different one you pick from the list, or takes it out of the workout. To move one, hold it and drag.', 9200],
   ['Coach', 'Each exercise says what to try, worked out from your last sets of it: one more rep, or a little more weight once you reach the top of the range. Tap it to fill the sets. Three sessions with no gain and it asks for a lighter week.', 6600]
 ];
 var TR_LINK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg>';
@@ -5129,7 +5174,7 @@ function trRow(kind, n, prev, w, r, done) {
   var lead = kind === 'wu' ? '<span class="lf-sn lf-wu-n">W</span>' : kind === 'dr' ? '<span class="lf-sn lf-dr-n">' + TR_DROP + '</span>' : '<span class="lf-sn">' + n + '</span>';
   return '<div class="lf-set' + (kind === 'wu' ? ' is-wu' : kind === 'dr' ? ' is-drop' : '') + (done ? ' is-done' : '') + '" data-k="' + (kind || 's') + '">' + lead + '<span class="lf-prev lf-num">' + prev + '</span><input readonly tabindex="-1" value="' + w + '" /><input readonly tabindex="-1" value="' + r + '" /><span class="lf-chk"><span>' + IC.check + '</span></span></div>';
 }
-var TR_MENU = [['sw', 'Swap exercise'], ['ss', 'Superset with…'], ['up', 'Move up'], ['dn', 'Move down'], ['rm', 'Remove exercise']];
+var TR_MENU = [['in', 'Info', 'M12 11v5M12 8h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'], ['sw', 'Swap', 'M7 7h11l-3-3M17 17H6l3 3'], ['mc', 'Different machine', 'M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12'], ['un', 'Single side', 'M12 4v16M5 8l-3 4 3 4M19 8l3 4-3 4'], ['ss', 'Superset', 'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1'], ['rm', 'Remove', 'M6 6l12 12M18 6L6 18']];
 function trCard(id, name, rows, foot) {
   var n = (rows.match(/data-k="s"/g) || []).length, dots = '';
   for (var i = 0; i < n; i++) dots += '<i></i>';
@@ -5153,10 +5198,10 @@ function lfTour() {
   function clear() { timers.forEach(clearTimeout); timers = []; }
   function T(ms, fn) { timers.push(setTimeout(fn, ms)); }
   function q(sel) { return $(sel, stage); }
-  function aim(sel, dx) { var n = q(sel); if (!n) return; var a = stage.getBoundingClientRect(), r = n.getBoundingClientRect(); /* a finger on a label hides the label it points at, so a press on words lands at the right-hand end of the row, where there are none */ var dy = 0; if (dx == null) { if (n.matches('.lf-xm-i, .lf-ex-n')) dx = Math.min(r.width / 2 - 24, 120); else if (n.matches('.lf-sspk-i, #trMake, .tr-pk .lf-li')) dx = r.width / 2 - 36; else if (n.matches('.lf-ex-ft button, .lf-aim')) { dx = r.width / 2 - 6; dy = r.height / 2 - 4; } } f.style.transform = 'translate(' + (r.left - a.left + r.width / 2 - 17 + (dx || 0)) + 'px,' + (r.top - a.top + r.height / 2 - 17 + dy) + 'px)'; }
+  function aim(sel, dx) { var n = q(sel); if (!n) return; var a = stage.getBoundingClientRect(), r = n.getBoundingClientRect(); /* a finger on a label hides the label it points at, so a press on words lands at the right-hand end of the row, where there are none */ var dy = 0; if (dx == null) { if (n.matches('.lf-xm-c')) { dx = 16; dy = -4; } else if (n.matches('.lf-ex-n')) dx = Math.min(r.width / 2 - 24, 120); else if (n.matches('.lf-sspk-i, #trMake, .tr-pk .lf-li')) dx = r.width / 2 - 36; else if (n.matches('.lf-ex-ft button, .lf-aim')) { dx = r.width / 2 - 6; dy = r.height / 2 - 4; } } f.style.transform = 'translate(' + (r.left - a.left + r.width / 2 - 17 + (dx || 0)) + 'px,' + (r.top - a.top + r.height / 2 - 17 + dy) + 'px)'; }
   function press(sel, ms, fn) { T(ms, function () { aim(sel); }); T(ms + 650, function () { f.classList.add('is-tap'); }); T(ms + 760, function () { if (fn) fn(); }); T(ms + 930, function () { f.classList.remove('is-tap'); }); }
   function tick(row) { if (row) { row.classList.add('is-done', 'is-pop'); var cd = row.closest('.lf-ex'), dd = cd ? $$('.lf-ex-dots i', cd).filter(function (x) { return !x.classList.contains('on'); })[0] : null; if (dd && row.getAttribute('data-k') === 's') dd.classList.add('on'); } }
-  function menu(card) { gone(); var m = el('<div class="lf-xmenu tr-menu">' + TR_MENU.map(function (r) { return '<button type="button" class="lf-xm-i' + (r[0] === 'rm' ? ' is-bad' : '') + '" data-i="' + r[0] + '" tabindex="-1"><span>' + r[1] + '</span></button>'; }).join('') + '</div>'); m.style.top = (card.offsetTop + 38) + 'px'; stage.appendChild(m); }
+  function menu(card) { gone(); var m = el('<div class="lf-xmenu is-card tr-menu"><h2></h2><div class="st-g">' + TR_MENU.map(function (r) { return '<button type="button" class="st-t lf-xm-c' + (r[0] === 'rm' ? ' is-bad' : '') + '" data-i="' + r[0] + '" tabindex="-1"><i><svg viewBox="0 0 24 24">' + '<path d="' + r[2] + '"/></svg></i><b>' + r[1] + '</b></button>'; }).join('') + '</div></div>'); $('h2', m).textContent = $('.lf-ex-n', card).textContent; stage.appendChild(m); }
   function gone() { $$('.tr-menu', stage).forEach(function (m) { m.remove(); }); }
   function play(i) {
     clear(); at = i; stage.textContent = '';
@@ -5415,7 +5460,7 @@ function lfShowTo(el, show, instant) {
   a.onfinish = function () { el._sd = null; if (!show) { el.style.display = 'none'; try { a.cancel(); } catch (e) {} } };
 }
 /* a menu goes the way it came: it is let go of with a short fade and lift, and it stops answering the moment it starts to go so the next one can open */
-function lfPopOut(m) { if (m._out) return; m._out = 1; m.removeAttribute('id'); m.classList.add('is-out'); setTimeout(function () { m.remove(); }, 170); }
+function lfPopOut(m) { if (m._out) return; m._out = 1; if (m._sc) { m._sc.classList.add('is-out'); setTimeout(function () { m._sc.remove(); }, 170); } m.removeAttribute('id'); m.classList.add('is-out'); setTimeout(function () { m.remove(); }, 170); }
 function lfToast(msg, undo, label, ms) {
   var old = $('.lf-toast'); if (old) old.remove();
   clearTimeout(toastT);
@@ -7661,13 +7706,62 @@ function lfSwap(e) {
     lfSwapTo(e, id);
   }, 'Swap ' + e.n, e.from);
 }
-/* MOVING AN EXERCISE. The workout is as long as it is and nobody does it in the order a program wrote it down: pick an exercise up by its grip and put it where you will do it. The workout's own order follows, so it is saved, and logged, the way you set it. */
-function lfMoveEx(e, to) {
-  var from = lfOrd ? lfOrd.indexOf(e) : -1; if (from < 0 || to < 0 || to >= lfOrd.length || to === from) return false;
-  lfOrd.splice(from, 1); lfOrd.splice(to, 0, e);
-  act.x.sort(function (a, b) { return lfOrd.indexOf(a) - lfOrd.indexOf(b); });
-  lfSaveAct(); return true;
+/* MOVING AN EXERCISE. The workout is as long as it is and nobody does it in the order a program wrote it down: HOLD ONE AND DRAG IT to where you will do it. Move up and Move down were taken off its menu on request, and this is the way that took their place. The workout's own order follows, so it is saved, and logged, the way you set it. */
+/* The finger is down for a third of a second without moving, and the card lifts: anything sooner is a scroll. Every card shuts to its name while one is in the air, so the list is short enough to see where it is going, and the page is scrolled by the difference so the card stays under the finger. A superset is one card and moves as one. */
+var lfDg = null;
+function lfDragOn(list) {
+  if (act.cal) return;
+  $$('.lf-ex', list).forEach(function (card) {
+    if (!card._es) return;
+    card.addEventListener('pointerdown', function (ev) {
+      if (lfDg || ev.button || !ev.isPrimary || ev.target.closest('input, .lf-more, .lf-pin') || !(ev.target.closest('.lf-ex-hd') || card.classList.contains('is-fold'))) return;
+      var x = ev.clientX, y = ev.clientY, tm = setTimeout(function () { stop(); lfDragLift(list, card, y); }, 340);
+      var mv = function (e2) { if (Math.abs(e2.clientX - x) > 8 || Math.abs(e2.clientY - y) > 8) stop(); };
+      function stop() { clearTimeout(tm); ['pointermove', 'pointerup', 'pointercancel'].forEach(function (n) { document.removeEventListener(n, n === 'pointermove' ? mv : stop, true); }); }
+      document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', stop, true); document.addEventListener('pointercancel', stop, true);
+    });
+    /* once it is up the page must hold still, and only a listener that is not passive can say so */
+    card.addEventListener('touchmove', function (ev) { if (lfDg) ev.preventDefault(); }, { passive: false });
+    card.addEventListener('contextmenu', function (ev) { if (lfDg) ev.preventDefault(); });
+    var nm = $('.lf-ex-n', card); if (nm) nm.addEventListener('keydown', function (ev) { if (!ev.altKey || ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return; ev.preventDefault(); var cs = lfDragCards(list), f = cs.indexOf(card), to = f + (ev.key === 'ArrowUp' ? -1 : 1); if (to < 0 || to >= cs.length) return; lfDragDrop(cs, f, to); var nw = lfDragCards(list)[to], nb = nw && $('.lf-ex-n', nw); if (nb) nb.focus(); });
+  });
 }
+function lfDragCards(list) { return $$('.lf-ex', list).filter(function (c) { return c._es && c.parentNode === list; }); }
+function lfDragDrop(cs, from, to) {
+  cs.splice(to, 0, cs.splice(from, 1)[0]);
+  lfOrd = cs.reduce(function (o, c) { return o.concat(c._es); }, []);
+  act.x.sort(function (a, b) { return lfOrd.indexOf(a) - lfOrd.indexOf(b); });
+  lfSaveAct(); lfPaintSession();
+}
+function lfDragLift(list, card, y0) {
+  if (!card.isConnected || !act) return;
+  var bd = list.closest('.lf-sh-bd'), cs = lfDragCards(list), from = cs.indexOf(card); if (!bd || from < 0 || cs.length < 2) return;
+  var was = card.getBoundingClientRect().top; list.classList.add('is-dg'); bd.scrollTop += card.getBoundingClientRect().top - was;
+  var tops = cs.map(function (c) { return c.offsetTop; }), h = card.offsetHeight, gap = Math.max(0, from + 1 < cs.length ? tops[from + 1] - tops[from] - h : tops[from] - tops[from - 1] - cs[from - 1].offsetHeight), s0 = bd.scrollTop, y = y0, base = Math.max(-40, Math.min(40, y0 - (card.getBoundingClientRect().top + h / 2))), raf = 0;
+  lfDg = { to: from }; card.classList.add('is-lift'); buzz(14);
+  function lay() {
+    var dy = y - y0 + bd.scrollTop - s0 + base, mid = tops[from] + h / 2 + dy, to = 0;
+    dy = Math.max(tops[0] - tops[from] - 24, Math.min(tops[cs.length - 1] + cs[cs.length - 1].offsetHeight - tops[from] - h + 24, dy));
+    cs.forEach(function (c, i) { if (i !== from && tops[i] + c.offsetHeight / 2 < mid) to++; });
+    if (to !== lfDg.to) { lfDg.to = to; buzz(6); }
+    card.style.transform = 'translate3d(0,' + dy + 'px,0) scale(1.02)';
+    cs.forEach(function (c, i) { if (i === from) return; c.classList.add('is-shift'); c.style.transform = i > from && i <= to ? 'translate3d(0,' + -(h + gap) + 'px,0)' : i < from && i >= to ? 'translate3d(0,' + (h + gap) + 'px,0)' : ''; });
+  }
+  /* held near an edge, the list runs under it */
+  function run() { var r = bd.getBoundingClientRect(), v = y < r.top + 56 ? -7 : y > r.bottom - 56 ? 7 : 0; if (v) { bd.scrollTop += v; lay(); } raf = requestAnimationFrame(run); }
+  function mv(e) { y = e.clientY; lay(); }
+  function end(e) {
+    cancelAnimationFrame(raf); document.removeEventListener('pointermove', mv, true); document.removeEventListener('pointerup', end, true); document.removeEventListener('pointercancel', end, true);
+    /* the press that ends it is not a press on the card it is over */
+    var no = function (c) { c.stopPropagation(); c.preventDefault(); }; document.addEventListener('click', no, true); setTimeout(function () { document.removeEventListener('click', no, true); }, 60);
+    var to = lfDg.to; lfDg = null; buzz(8); if (act) lfDragDrop(cs, from, e.type === 'pointercancel' ? from : to);
+    list.classList.remove('is-dg');
+  }
+  document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+  lay(); raf = requestAnimationFrame(run);
+}
+/* said once, the first time the menu that used to move it is opened: nothing on a card can say it can be held */
+function lfHoldSay() { try { if (localStorage.getItem('lift.hold.v1')) return; localStorage.setItem('lift.hold.v1', '1'); } catch (e) { return; } if (act && act.x.length > 1) lfToast('To move an exercise, hold it and drag'); }
 /* THREE DOTS AND A TICK, drawn here so the card template stays one line */
 var LF_MORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg>';
 var LF_TICK = '<svg class="lf-ex-tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
@@ -7727,62 +7821,46 @@ function lfExRemove(e) {
   if (e.sets.some(function (s) { return s.ok; })) lfAsk('Remove ' + e.n + '?', 'The sets you logged for it in this workout go with it.', 'Remove', go); else go();
 }
 /* THE THREE DOTS: what you can do to the exercise itself. The three ways to add a set stay on the card, because those are the ones you reach for mid-workout. */
-function lfMenuPop(key, btn, rows) {
+/* IT IS A CARD OF ICONS IN THE MIDDLE, on request, like Settings: a list hanging off the button covered the sets it was opened from. A row is [the full name, its drawing, what it does, shut, a class, the short word]. */
+function lfMenuPop(key, btn, rows, title) {
   var old = $('#lfExMenu'); if (old) { var was = old.dataset.for; lfPopOut(old); if (was === key) return; }
-  var m = el('<div class="lf-xmenu" id="lfExMenu" role="menu"></div>'); m.dataset.for = key;
+  var m = el('<div class="lf-xmenu is-card" id="lfExMenu" role="menu"><h2></h2><div class="st-g"></div></div>'), g = $('.st-g', m), sc = el('<div class="lf-xscr"></div>'); m.dataset.for = key; m._sc = sc;
+  $('h2', m).textContent = title; m.setAttribute('aria-label', title);
+  if (rows.length === 4) g.classList.add('is-2');
   rows.forEach(function (r) {
-    if (!r) { m.appendChild(el('<div class="lf-xm-sep"></div>')); return; }
-    var b = el('<button type="button" class="lf-xm-i" role="menuitem">' + r[1] + '<span></span></button>'); $('span', b).textContent = r[0];
+    var b = el('<button type="button" class="st-t lf-xm-c" role="menuitem"><i aria-hidden="true">' + r[1] + '</i><b></b></button>'); $('b', b).textContent = r[5] || r[0]; b.setAttribute('aria-label', r[0]);
     if (r[4]) b.classList.add(r[4]); b.disabled = !!r[3];
     b.addEventListener('click', function () { lfPopOut(m); r[2](); });
-    m.appendChild(b);
+    g.appendChild(b);
   });
-  document.body.appendChild(m);
-  var rc = btn.getBoundingClientRect(), mh = m.offsetHeight, top = rc.bottom + 4;
-  if (top + mh > window.innerHeight - 12) top = Math.max(12, rc.top - mh - 4);
-  m.style.top = top + 'px'; m.style.right = Math.max(8, window.innerWidth - rc.right) + 'px';
+  document.body.appendChild(sc); document.body.appendChild(m);
+  lfHoldSay();
   var off = function (ev) { if (ev && ev.type === 'keydown' && ev.key !== 'Escape') return; if (ev && ev.type === 'pointerdown' && m.contains(ev.target)) return; if (ev && ev.type === 'keydown') { ev.stopPropagation(); ev.preventDefault(); } lfPopOut(m); document.removeEventListener('pointerdown', off, true); document.removeEventListener('keydown', off, true); };
   setTimeout(function () { document.addEventListener('pointerdown', off, true); document.addEventListener('keydown', off, true); }, 0);
 }
 var LF_MI = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
 function lfExMenu(e, btn) {
-  var ss = e.ss && lfSsGroup(e).length > 1, o = lfOrd || act.x, ix = o.indexOf(e), I = LF_MI;
+  var ss = e.ss && lfSsGroup(e).length > 1, I = LF_MI;
   lfMenuPop(e.id, btn, [
-    ['Exercise info', I('M12 11v5M12 8h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'), function () { lfExSheet(e.id); }],
-    ['Swap exercise', I('M7 7h11l-3-3M17 17H6l3 3'), function () { lfSwap(e); }],
+    ['Exercise info', I('M12 11v5M12 8h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'), function () { lfExSheet(e.id); }, false, '', 'Info'],
+    ['Swap exercise', I('M7 7h11l-3-3M17 17H6l3 3'), function () { lfSwap(e); }, false, '', 'Swap'],
     ['Different machine', I('M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12'), function () { lfMachineSheet(e); }],
-    [lfUni(e.id) ? 'Both sides together' : 'Single side', I('M12 4v16M5 8l-3 4 3 4M19 8l3 4-3 4'), function () { var on = !lfUni(e.id); S.uni = S.uni || {}; S.uni[e.id] = on ? 1 : 0; lfSave(); buzz(8); lfPaintSession(); lfToast(on ? 'Left and right logged separately' : 'Both sides logged together'); }],
-    [ss ? 'Take out of the superset' : 'Superset with…', I(ss ? 'M9 15l-3 3a3 3 0 0 1-4-4l3-3M15 9l3-3a3 3 0 0 1 4 4l-3 3M4 4l16 16' : 'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1'), function () { if (ss) lfSsToggle(e); else lfSsPick(e); }],
-    null,
-    ['Move up', I('M12 19V5M6 11l6-6 6 6'), function () { if (lfMoveEx(e, ix - 1)) { buzz(8); lfPaintSession(); } }, ix <= 0],
-    ['Move down', I('M12 5v14M6 13l6 6 6-6'), function () { if (lfMoveEx(e, ix + 1)) { buzz(8); lfPaintSession(); } }, ix >= o.length - 1],
-    null,
-    ['Remove exercise', I('M6 6l12 12M18 6L6 18'), function () { lfExRemove(e); }, false, 'is-bad']
-  ]);
+    [lfUni(e.id) ? 'Both sides together' : 'Single side', I('M12 4v16M5 8l-3 4 3 4M19 8l3 4-3 4'), function () { var on = !lfUni(e.id); S.uni = S.uni || {}; S.uni[e.id] = on ? 1 : 0; lfSave(); buzz(8); lfPaintSession(); lfToast(on ? 'Left and right logged separately' : 'Both sides logged together'); }, false, '', lfUni(e.id) ? 'Both sides' : 'Single side'],
+    [ss ? 'Take out of the superset' : 'Superset with…', I(ss ? 'M9 15l-3 3a3 3 0 0 1-4-4l3-3M15 9l3-3a3 3 0 0 1 4 4l-3 3M4 4l16 16' : 'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1'), function () { if (ss) lfSsToggle(e); else lfSsPick(e); }, false, '', ss ? 'End superset' : 'Superset'],
+    ['Remove exercise', I('M6 6l12 12M18 6L6 18'), function () { lfExRemove(e); }, false, 'is-bad', 'Remove']
+  ], e.n);
 }
-/* A SUPERSET'S OWN MENU: take it apart, swap either exercise, move the pair, or remove both */
+/* A SUPERSET'S OWN MENU: take it apart, swap either exercise, or remove both */
 function lfSsUnlink(g) { var id = g[0].ss; act.x.forEach(function (q) { if (q.ss === id) delete q.ss; }); lfSaveAct(); lfPaintSession(); }
-function lfMoveGroup(g, d) {
-  var o = lfOrd || act.x, ix = g.map(function (m) { return o.indexOf(m); }), first = Math.min.apply(null, ix), last = Math.max.apply(null, ix), nb;
-  if (d < 0) { if (first <= 0) return false; nb = o[first - 1]; o.splice(first - 1, 1); o.splice(last, 0, nb); }
-  else { if (last >= o.length - 1) return false; nb = o[last + 1]; o.splice(last + 1, 1); o.splice(first, 0, nb); }
-  if (lfOrd) act.x.sort(function (a, b) { return lfOrd.indexOf(a) - lfOrd.indexOf(b); });
-  lfSaveAct(); return true;
-}
 function lfSsRemove(g) {
   var go = function () { act.x = act.x.filter(function (q) { return g.indexOf(q) < 0; }); lfSaveAct(); lfPaintSession(); };
   if (g.some(function (m) { return m.sets.some(function (q) { return q.ok; }); })) lfAsk('Remove this superset?', 'Every set logged in it goes with it.', 'Remove', go); else go();
 }
 function lfSsMenu(g, btn) {
-  var o = lfOrd || act.x, ix = g.map(function (m) { return o.indexOf(m); }), I = LF_MI;
-  var rows = [['Take out of the superset', I('M9 15l-3 3a3 3 0 0 1-4-4l3-3M15 9l3-3a3 3 0 0 1 4 4l-3 3M4 4l16 16'), function () { lfSsUnlink(g); }]];
+  var I = LF_MI, rows = [['Take out of the superset', I('M9 15l-3 3a3 3 0 0 1-4-4l3-3M15 9l3-3a3 3 0 0 1 4 4l-3 3M4 4l16 16'), function () { lfSsUnlink(g); }, false, '', 'End superset']];
   g.forEach(function (m) { rows.push(['Swap ' + m.n, I('M7 7h11l-3-3M17 17H6l3 3'), function () { lfSwap(m); }]); });
-  rows.push(null,
-    ['Move superset up', I('M12 19V5M6 11l6-6 6 6'), function () { if (lfMoveGroup(g, -1)) { buzz(8); lfPaintSession(); } }, Math.min.apply(null, ix) <= 0],
-    ['Move superset down', I('M12 5v14M6 13l6 6 6-6'), function () { if (lfMoveGroup(g, 1)) { buzz(8); lfPaintSession(); } }, Math.max.apply(null, ix) >= o.length - 1],
-    null,
-    ['Remove superset', I('M6 6l12 12M18 6L6 18'), function () { lfSsRemove(g); }, false, 'is-bad']);
-  lfMenuPop('ss' + g[0].ss, btn, rows);
+  rows.push(['Remove superset', I('M6 6l12 12M18 6L6 18'), function () { lfSsRemove(g); }, false, 'is-bad', 'Remove']);
+  lfMenuPop('ss' + g[0].ss, btn, rows, 'Superset');
 }
 /* SUPERSET WITH…: pick the partner from a list, then make it. The pairing itself is the same two steps the link button always did. */
 function lfSsPick(e) {
@@ -7942,6 +8020,8 @@ function lfMorph(fn) {
   });
 }
 function lfPaintSession() {
+  /* one is in the air: drawn again as it lands */
+  if (lfDg) return;
   var mo = lfCurGo === 1 || lfMorphNext; lfMorphNext = 0;
   if (mo) lfMorph(lfPaintSessionNow); else lfPaintSessionNow();
 }
@@ -7968,12 +8048,12 @@ function lfPaintSessionNow() {
   var cyt = lfCySess() || lfLastLine(); if (cyt) list.appendChild(cyt);
   var ssSeen = {};
   ord.forEach(function (e) {
-    if (e.ss && lfSsGroup(e).length > 1) { if (!ssSeen[e.ss]) { ssSeen[e.ss] = 1; list.appendChild(lfSsCard(lfSsGroup(e), openG)); } return; }
+    if (e.ss && lfSsGroup(e).length > 1) { if (!ssSeen[e.ss]) { ssSeen[e.ss] = 1; var sc = lfSsCard(lfSsGroup(e), openG); sc._es = lfSsGroup(e); list.appendChild(sc); } return; }
     var ei = act.x.indexOf(e);
     var prev = lastFor(e.id) || (lfCarry(e.id) || {}).sets || [];
     var aim = act.cal ? calAim(e) : lfAim(e);
     var card = el('<div class="lf-ex"><div class="lf-ex-hd"><button type="button" class="lf-ex-n"></button><span class="lf-ex-dots" aria-hidden="true"></span><button type="button" class="lf-more" aria-haspopup="menu">' + LF_MORE + '</button></div><div class="lf-ex-sum"></div><div class="lf-tg"></div><button type="button" class="lf-aim"></button></div>');
-    card.dataset.ex = e.id;
+    card.dataset.ex = e.id; card._es = [e];
     /* ONE MENU instead of four icons: swap, superset, move and remove all live behind the three dots */
     var ssg = e.ss ? lfSsGroup(e) : [];
     if (lfSsPend && act.x.indexOf(lfSsPend) < 0) lfSsPend = null;
@@ -8163,6 +8243,7 @@ function lfPaintSessionNow() {
     }
     list.appendChild(card);
   });
+  lfDragOn(list);
   var add = el('<button type="button" class="lf-add" id="lfAddEx">' + IC.plus + 'Add exercise</button>');
   add.addEventListener('click', function () { lfPicker(function (id) { /* a second card of the same exercise could never be opened, since a card is opened by its exercise */ if (act.x.some(function (q) { return q.id === id; })) { lfToast('That one is already in this workout'); lfOpenAt(act.x.filter(function (q) { return q.id === id; })[0]); return; } lfAddEx(id); lfSaveAct(); lfCurGo = 3; lfPaintSession(); }); });
   list.appendChild(add);
@@ -11388,27 +11469,32 @@ function lfRenderLib() {
   QA.push(['lfPasteOpen', 'Workout for the day', '#ffd28a', '<rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5V3.5h5v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/>', function () { lfPasteSheet(); }]);
   QA.push(['lfActOpen', 'Log a class', '#ff9ec4', '<path d="M12 5.5a2 2 0 1 0 0-.01M6 21l3-6 3 2 3-2 3 6M8 11l4-2.5 4 2.5"/>', function () { lfActSheet(); }]);
   if (!newU) QA.push(['lfProgMg', 'Manage splits', '#f08ad6', '<rect x="5" y="4" width="14" height="16" rx="2.500"/><path d="M9 9h6M9 13h6M9 17h3"/>', lfProgManage]);
-  if (LF_WGT && LF_WGT.healthReadAuth && lfCaps.health) QA.push(['lfHealthQa', 'Apple Health', '#ff7a8a', HK_IC.heart, lfHealthSheet]);
-  /* LOOK BACK, in the order you reach for it: Progress, Apple Health where it is signed in, the two reviews (only a week or a month with something in it), and Previous workouts at the very bottom. */
+  /* LOOK BACK, in the order you reach for it: Progress, the two reviews (only a week or a month with something in it), and Previous workouts at the very bottom. */
   var prevQ = ['lfPrevOpen', 'Previous workouts', '#c9b6ff', '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', lfPrevSheet];
   var lwk = lfLastWeekOf(), lmo = lfLastMonth();
   if (lwk) QA.push(['lfLastWeek', 'Last week', '#ffb38a', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8 14h2M12 14h2M8 17h2"/>', function () { var mm = lfLastWeekOf(); if (mm) lfWeekSheet(mm); }]);
   if (lfMonthHas(lmo)) QA.push(['lfLastMonth', 'Last month', '#b8e986', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01"/>', function () { var mm = lfLastMonth(); if (lfMonthHas(mm)) lfMonthSheet(mm); }]);
   QA.push(prevQ);
-  var QG = [['Split', ['lfSplitOpen', 'lfNewSplit', 'lfProgMg']], ['Train', ['lfPasteOpen', 'lfActOpen', 'lfPlansOpen', 'lfLibOpen']], ['Look back', ['lfTrendOpen', 'lfHealthQa', 'lfLastWeek', 'lfLastMonth', 'lfPrevOpen']]];
-  var qg = el('<div class="lf-qa"></div>');
-  QG.forEach(function (g) {
-    var rows = g[1].map(function (id) { return QA.filter(function (q) { return q[0] === id; })[0]; }).filter(Boolean);
-    if (!rows.length) return;
-    qg.appendChild(el('<div class="lf-qh"></div>')).textContent = g[0];
-    var card = el('<div class="lf-qg"></div>');
-    rows.forEach(function (q) {
-      var b = el('<button type="button" class="lf-qr" id="' + q[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + q[3] + '</svg><span class="lf-qt"></span>' + (q[5] ? '<span class="lf-qv"></span>' : '') + IC.chev + '</button>');
-      $('.lf-qt', b).textContent = q[1]; if (q[5]) $('.lf-qv', b).textContent = q[5];
-      b.addEventListener('click', q[4]); card.appendChild(b);
-    });
-    qg.appendChild(card);
+  /* YOUR SPLIT, THEN TWO COLUMNS OF THE SAME BUTTON, on request and chosen off pictures after a grid of icons under three headings was not liked. Apple Health is not one of them: it is on You already. */
+  var QO = ['lfNewSplit', 'lfProgMg', 'lfPasteOpen', 'lfPlansOpen', 'lfActOpen', 'lfLibOpen', 'lfTrendOpen', 'lfPrevOpen', 'lfLastWeek', 'lfLastMonth'];
+  var QS = { lfNewSplit: 'Create', lfProgMg: 'Manage', lfPasteOpen: 'Day workout', lfPlansOpen: 'Plans', lfLibOpen: 'Library', lfPrevOpen: 'History' };
+  var qBy = function (id) { return QA.filter(function (q) { return q[0] === id; })[0]; };
+  var qg = el('<div class="lf-qa"></div>'), qs = qBy('lfSplitOpen');
+  if (qs) {
+    var qd = lfProg().days, sb = el('<button type="button" class="lf-qsp" id="lfSplitOpen"><small>Your split</small><b></b><span class="lf-qwk" aria-hidden="true"></span></button>'), qn = 0;
+    $('b', sb).textContent = qs[5];
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (w, i) { var on = qd.some(function (x) { return x.dow === w && !x.choice; }), dv = el('<span><i></i></span>'); if (on) { dv.className = 'is-on'; qn++; } dv.appendChild(document.createTextNode('MTWTFSS'[i])); $('.lf-qwk', sb).appendChild(dv); });
+    sb.setAttribute('aria-label', 'Your split, ' + qs[5] + ', ' + qn + (qn === 1 ? ' day' : ' days') + ' a week'); sb.addEventListener('click', qs[4]); qg.appendChild(sb);
+  }
+  var q2 = el('<div class="lf-q2"></div>');
+  QO.map(qBy).filter(Boolean).forEach(function (q) {
+    var b = el('<button type="button" class="lf-q2b" id="' + q[0] + '"><svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true">' + q[3] + '</svg><b></b></button>');
+    $('b', b).textContent = QS[q[0]] || q[1]; b.setAttribute('aria-label', q[1]);
+    b.addEventListener('click', q[4]); q2.appendChild(b);
   });
+  /* an odd one out is a full row, never a hole: Create when there is no split yet to manage, else the last */
+  if (q2.children.length % 2) (newU ? q2.firstChild : q2.lastChild).classList.add('is-wide');
+  qg.appendChild(q2);
   root.appendChild(qg);
   /* YOUR SPLIT IS A BLOCK, wide, with the running program's name on it: the picker and the seven days are one press away in a sheet instead of taking the first screen. The suite's in-place mode keeps them on the page. */
   if (!newU) {
@@ -12598,7 +12684,7 @@ function lfCyDaySec(k) {
   if (!past) return w;
   /* BLEEDING IS ONE ROW: how much, and spotting is one of the answers. The switch above the three made a day two decisions, and gave spotting nowhere to go but a period day, which moved every date after it. Pressed again it comes off, and anything that starts, ends or takes a day back can be undone. */
   w.appendChild(el('<div class="lf-lab lf-cy-l">Bleeding</div>'));
-  var cur = lfCySpot(k) ? 's' : S.cy.d[k] != null ? String(S.cy.d[k]) : '', fl = el('<div class="lf-cy-g is-4 lf-cy-fl" role="group" aria-label="Bleeding"></div>');
+  var cur = lfCySpot(k) ? 's' : S.cy.d[k] != null ? String(S.cy.d[k]) : '', fl = el('<div class="st-g is-4 lf-cy-fl" role="group" aria-label="Bleeding"></div>');
   var off = function () {
     var c = S.cy, t = ymd(today()); if (c.d[k] == null) return;
     /* the last day of one that is waiting to be ended, turned off, is the answer: it ended the day before */
@@ -12608,7 +12694,7 @@ function lfCyDaySec(k) {
     if (c.op && k === t) { delete c.op; delete c.oc; } else if (c.op === k) { var nx = Object.keys(c.d).filter(function (q) { return q > k && q <= t; }).sort()[0]; if (nx) c.op = nx; else { delete c.op; delete c.oc; } }
   };
   [['s', 'Spotting'], ['1', CY_FLOW[1]], ['2', CY_FLOW[2]], ['3', CY_FLOW[3]]].forEach(function (q) {
-    var b = el('<button type="button" class="lf-pill"></button>'), f = q[0]; b.textContent = q[1]; b.dataset.f = f; b.setAttribute('aria-pressed', cur === f ? 'true' : 'false');
+    var f = q[0], b = lfIiPick('d' + (f === 's' ? 1 : +f + 1), q[1]); b.dataset.f = f; b.setAttribute('aria-pressed', cur === f ? 'true' : 'false');
     b.addEventListener('click', function () {
       var c = S.cy, back = lfCySnap(), had = c.d[k] != null, op = !!c.op, say2 = '', ad = null;
       if (f === 's') { if (cur === 's') delete c.sp[k]; else { off(); (c.sp || (c.sp = {}))[k] = 1; if (had) say2 = op && !c.op ? 'Spotting. Period ended' : 'Changed to spotting'; } }
@@ -12621,14 +12707,14 @@ function lfCyDaySec(k) {
     fl.appendChild(b);
   });
   w.appendChild(fl);
-  /* ONE GRID, EVERY BOX THE SAME, instead of pills of eight widths breaking where they fall */
+  /* a picture each, on request. Mild is a tint and strong is the full colour, and the word under says which */
   w.appendChild(el('<div class="lf-lab lf-cy-l is-sx">Symptoms<span>Tap again for strong</span></div>'));
-  var sx = el('<div class="lf-cy-g is-4 lf-cy-sx" role="group" aria-label="How you felt"></div>');
+  var sx = el('<div class="st-g is-4 lf-cy-sx" role="group" aria-label="How you felt"></div>');
   /* ONCE FOR MILD, AGAIN FOR STRONG, AGAIN TO TAKE IT OFF. High energy is only ever there or not */
   CY_SX.forEach(function (q) {
-    var id = q[0], b = el('<button type="button" class="lf-pill"></button>'); b.dataset.x = id;
+    var id = q[0], b = lfIiPick({ cramps: 'cramps', headache: 'head', bloating: 'bloat', tired: 'tired', mood: 'low', cravings: 'crave', back: 'back', energy: 'zap' }[id], q[1]), sm = el('<small></small>'); b.appendChild(sm); b.dataset.x = id;
     var paint = function () {
-      var p = (S.cy.sx[k] || []).indexOf(id) >= 0, v = p ? lfCySev(k, id) : 0; b.textContent = q[1]; if (v) { var sm = el('<small></small>'); sm.textContent = v === 2 ? 'Strong' : 'Mild'; b.appendChild(sm); }
+      var p = (S.cy.sx[k] || []).indexOf(id) >= 0, v = p ? lfCySev(k, id) : 0; sm.textContent = v ? v === 2 ? 'Strong' : 'Mild' : '';
       b.classList.toggle('is-hi', v === 2 || p && id === 'energy'); b.setAttribute('aria-pressed', p ? 'true' : 'false'); if (v) b.setAttribute('aria-label', q[1] + (v === 2 ? ', strong' : ', mild')); else b.removeAttribute('aria-label');
     };
     b.addEventListener('click', function () {
@@ -13351,46 +13437,6 @@ function lfRenderYou() {
   root.appendChild(el('<h2 class="lf-h1">You</h2>'));
   /* GOALS: what you are aiming at, in one place, open when you arrive. The workouts a week. */
   var gb = el('<div><span class="lf-flab">Workouts a week</span><div class="lf-seg" id="lfGoal" style="--n:7"></div></div>');
-  var c = el('<div><span class="lf-flab">Units</span><div class="lf-seg" id="lfUnit"><button type="button" data-u="kg">kg</button><button type="button" data-u="lb">lb</button></div>'
-    + '<span class="lf-flab">Sex</span><div class="lf-seg" id="lfSex" style="--n:3"><button type="button" data-s="f">Female</button><button type="button" data-s="m">Male</button><button type="button" data-s="">Skip</button></div>'
-    + '<span class="lf-flab">Rest alert</span><div class="lf-seg" id="lfRa"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
-    + '<span class="lf-flab">Finish a forgotten workout</span><div class="lf-seg" id="lfAf"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
-    + '<span class="lf-flab">Rest on lock screen</span><div class="lf-seg" id="lfRl"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
-    + '<span class="lf-flab">Reaction alerts</span><button type="button" class="lf-btn is-full" id="lfPush"></button>'
-    + '<span class="lf-flab">Friend starts training</span><div class="lf-seg" id="lfFa"><button type="button" data-a="1">On</button><button type="button" data-a="0">Off</button></div>'
-    + '<span class="lf-flab">Add your routine</span><button type="button" class="lf-btn is-full" id="lfSetupBtn">How to put your program in</button>'
-    + '<span class="lf-flab">Workout guide</span><button type="button" class="lf-btn is-full" id="lfTourBtn">Supersets, warm-ups, drop sets and more</button>'
-    + '</div>');
-  $('#lfSetupBtn', c).addEventListener('click', function () { lfSetupCard(1); });
-  $('#lfTourBtn', c).addEventListener('click', function () { lfTour(); });
-  /* ON SHOWS AS ON, and the same press turns it off. */
-  $('#lfPush', c).textContent = LPU ? 'On · turn off' : 'Turn on';
-  $('#lfPush', c).classList.toggle('is-ink', !LPU);
-  $('#lfPush', c).addEventListener('click', function () { if (LPU) lfPushOff(); else lfPushOn(this); });
-  $$('#lfRl button', c).forEach(function (b) {
-    b.setAttribute('aria-pressed', (b.dataset.a === '1') === S.rl ? 'true' : 'false');
-    b.addEventListener('click', function () { S.rl = b.dataset.a === '1'; if (!S.rl) lfLockStop(); lfSave(); lfRender(); });
-  });
-  $$('#lfFa button', c).forEach(function (b) {
-    b.setAttribute('aria-pressed', (b.dataset.a === '1') === (S.fa !== false) ? 'true' : 'false');
-    b.addEventListener('click', function () { S.fa = b.dataset.a === '1'; lfSave(); frPushNow(); lfRender(); });
-  });
-  $$('#lfAf button', c).forEach(function (b) {
-    b.setAttribute('aria-pressed', (b.dataset.a === '1') === (S.af !== false) ? 'true' : 'false');
-    b.addEventListener('click', function () { S.af = b.dataset.a === '1'; lfSave(); lfIdleSync(); lfRender(); });
-  });
-  $$('#lfRa button', c).forEach(function (b) {
-    b.setAttribute('aria-pressed', (b.dataset.a === '1') === S.ra ? 'true' : 'false');
-    b.addEventListener('click', function () { S.ra = b.dataset.a === '1'; lfSave(); lfRender(); });
-  });
-  $$('#lfSex button', c).forEach(function (b) {
-    b.setAttribute('aria-pressed', (b.dataset.s || '') === (S.sex || '') ? 'true' : 'false');
-    b.addEventListener('click', function () { if (b.dataset.s) S.sex = b.dataset.s; else delete S.sex; lfCyMemo = null; lfSave(); lfRender(); });
-  });
-  $$('#lfUnit button', c).forEach(function (b) {
-    b.setAttribute('aria-pressed', b.dataset.u === S.unit ? 'true' : 'false');
-    b.addEventListener('click', function () { S.unit = b.dataset.u; lfSave(); lfRender(); });
-  });
   for (var i = 1; i <= 7; i++) {
     var g = el('<button type="button"></button>'); g.textContent = i; g.dataset.g = i;
     g.setAttribute('aria-pressed', i === S.goal ? 'true' : 'false'); g.setAttribute('aria-label', i + ' a week');
@@ -13420,24 +13466,138 @@ function lfRenderYou() {
   var t = el('<div class="lf-card"><div class="lf-lab">All time</div></div>');
   t.appendChild(lfSum([[all.wo, 'workouts'], [all.sets, 'sets'], [fmtBig(toDisp(all.vol)), S.unit]]));
   root.appendChild(t);
-  var bk = el('<div><span class="lf-flab">Backup</span><div style="display:flex;gap:10px"><button type="button" class="lf-btn" style="flex:1" id="lfCopy">Copy a backup</button><button type="button" class="lf-btn" style="flex:1" id="lfRestore">Restore</button></div></div>');
-  $('#lfCopy', bk).addEventListener('click', lfCopy);
-  $('#lfRestore', bk).addEventListener('click', lfRestore);
+  menu.appendChild(lfRow('lfSet', 'Settings', '', lfSetFill, null, 'is-mid'));
+  if (!window.__lfInline) lfMenuIcons(menu);
+}
+/* YOU IS ICONS TOO, on request. The rows are the same rows, with the same screens behind them and the same "New" mark: this only gives each its picture and a shorter word, and sets the order, what you train by first and Settings last. */
+var LF_MNI = [['lfRowFocus', 'target', 'Targets'], ['lfRowCycle', 'drop', 'Cycle'], ['lfTheme', 'pal', 'Appearance'], ['lfBadges', 'badge', 'Badges'], ['lfStk', 'stick', 'Stickers'], ['lfMedals', 'cup', 'Medals'], ['lfRecords', 'cup', 'Trophies'], ['lfHealthRow', 'heart', 'Health'], ['lfFuelRow', 'food', 'Solva Food'], ['lfDevRow', 'dev', 'Developer'], ['lfSet', 'gear', 'Settings']];
+function lfMenuIcons(menu) {
+  menu.classList.add('is-ic', 'st-g', 'is-4');
+  LF_MNI.forEach(function (q) {
+    var r = $('#' + q[0], menu); if (!r) return;
+    var b = $('.lf-li-t b', r), side = $('em', r).textContent; r.setAttribute('aria-label', b.firstChild.nodeValue + (side ? ', ' + side : ''));
+    b.firstChild.nodeValue = q[2]; r.insertBefore(el('<i class="st-i" aria-hidden="true">' + lfIi(q[1]) + '</i>'), r.firstChild); menu.appendChild(r);
+  });
+}
+/* SETTINGS IS A GRID OF ICONS, on request: it was ten headings over ten full-width controls and read as a form. A press turns a thing on or off and its icon lights up in the app's colour; the word under it says which, so it is never colour alone. The two that need more than a press (sex, backup) open a small screen of their own. The labels are short, so what each one does is said in a line when it is pressed. */
+/* THE ICONS THE GRIDS ARE MADE OF, on request: Settings went first, then every list and wall of words that read better as pictures. One drawing a thing, 24 units, one stroke; the word under it always says which, so none has to be learnt. */
+var LF_II = {
+  hotmat: '<path d="M3 19.500h18M5 16c4 0 6-1 8-4l4-6M13 12l5 4M8 4c1 1 1 2 0 3s-1 2 0 3"/><circle cx="18.500" cy="4.500" r="1.700"/>',
+  mat: '<path d="M3 19.500h18M4.500 16c4.500 0 6.500-1 8.500-4l5-5M13 12l5.500 4"/><circle cx="19.500" cy="5" r="1.700"/>',
+  reform: '<path d="M3 15h18M5 15v4M19 15v4M8 15v-3h7v3M15 12l4-6M3 12V9"/>',
+  hiit: '<circle cx="12" cy="13.500" r="7"/><path d="M10 3h4M12 3v3.500M13 10l-2.500 4h3L11 17.500"/>',
+  yoga: '<circle cx="12" cy="5" r="2"/><path d="M12 8v6M12 10l-6 4M12 10l6 4M4 19.500c3 0 5-2 8-5.500 3 3.500 5 5.500 8 5.500z"/>',
+  hoty: '<circle cx="12" cy="5" r="2"/><path d="M12 8v6M12 10l-5 4M12 10l5 4M5 19.500c2.500 0 4.500-2 7-5.500 2.500 3.500 4.500 5.500 7 5.500zM3.500 5c1 1 1 2 0 3s-1 2 0 3M20.500 5c-1 1-1 2 0 3s1 2 0 3"/>',
+  barre: '<path d="M3 9h18M6 9v11M18 9v11M12 12v4l-3 4.500M12 16l4 1"/><circle cx="12" cy="5" r="1.800"/>',
+  box: '<path d="M7 13V8.500A3.500 3.500 0 0110.500 5H15a3.500 3.500 0 013.500 3.500V13a4 4 0 01-2 3.500H9A3 3 0 017 13zM7 12H5.500a2 2 0 010-4H8M9 16.500V20h7.500v-3.500"/>',
+  dance: '<path d="M9 17.500V5l10-2v12.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/>',
+  sport: '<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17M3.500 12h17M6 6c3 3.500 3 8.500 0 12M18 6c-3 3.500-3 8.500 0 12"/>',
+  other: '<path d="M12 5v14M5 12h14"/>',
+  food: '<path d="M12 21c-4 0-6.500-2.700-6.500-6.200C5.500 10.500 10 9 11 3c4 2.500 7.500 6.500 7.500 11.500C18.500 18.300 16 21 12 21z"/><path d="M12 21c-1.700 0-2.800-1.200-2.800-2.800 0-2 1.800-2.700 2.800-4.700 1 2 2.800 2.700 2.800 4.700 0 1.600-1.100 2.800-2.800 2.800z"/>',
+  heart: '<path d="M12 19.500S4.500 15 4.500 9.700A3.900 3.900 0 0112 8a3.900 3.900 0 017.500 1.700C19.500 15 12 19.500 12 19.500z"/>',
+  target: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".8"/>',
+  drop: '<path d="M12 3.500c3.500 4.300 5.500 7.200 5.500 10a5.500 5.500 0 01-11 0c0-2.800 2-5.700 5.500-10z"/>',
+  pal: '<path d="M12 3.500a8.500 8.500 0 100 17c1.500 0 2-1 1.500-2.200-.6-1.500.3-2.800 2-2.800H18c1.500 0 2.500-1.200 2.500-3 0-5-3.800-9-8.500-9z"/><path d="M8 9.500v.01M12 7.500v.01M16 9.500v.01M7.500 13.500v.01"/>',
+  badge: '<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21l5-2.500L17 21l-1.500-7.500"/>',
+  cup: '<path d="M7.500 4h9v5.500a4.500 4.500 0 01-9 0zM7.500 6H4.500c0 3 1 4.500 3.200 4.800M16.500 6h3c0 3-1 4.500-3.200 4.800M12 14v3.500M8.500 20h7"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.500v2.500M12 18v2.500M3.500 12H6M18 12h2.500M6 6l1.800 1.800M16.200 16.200L18 18M18 6l-1.800 1.800M7.800 16.200L6 18"/>',
+  tread: '<path d="M3.500 19L17 15M17 15l1.500-9H21M7 18l0 2.500M16 15.500v5"/>',
+  stair: '<path d="M3.500 19.500h4.200v-4.200h4.200v-4.200h4.200V6.900h4.400"/>',
+  run: '<path d="M3 17c0-3.500.6-6.500 1.500-9l4.500 3c2 2.200 4.500 3 8 3.600 2.300.4 4 1.300 4 3.400H3zM10.500 12l1.500-1.700M13 13.300l1.300-1.500"/>',
+  bike: '<circle cx="6" cy="16" r="3.700"/><circle cx="18" cy="16" r="3.700"/><path d="M6 16l4-7.500h5L18 16M10 8.500l3 7.500M8.500 6h3M15 8.500L14 5.500h3"/>',
+  row: '<path d="M5 4l9 9M12.500 14.500l3-3 3.500 5-1.500 1.500zM3 20c2-1.300 4-1.300 6 0s4 1.300 6 0 4-1.300 6 0"/>',
+  ell: '<ellipse cx="12" cy="16.500" rx="8.500" ry="3.500"/><path d="M9 15L7 4.500M15 15l2-10.500"/>',
+  swim: '<circle cx="17" cy="8" r="2"/><path d="M4 12.500L10 8l4.500 4.500M3 16.500c2-1.300 4-1.300 6 0s4 1.300 6 0 4-1.300 6 0M3 20.500c2-1.300 4-1.300 6 0s4 1.300 6 0 4-1.300 6 0"/>',
+  tree: '<path d="M12 21v-7M12 16l3-2.500M12 3.500c3.700 0 6 2.500 6 5.500s-2.300 5-6 5-6-2-6-5 2.300-5.500 6-5.500z"/>',
+  hike: '<path d="M3 19l6-11 4 7 2.500-4L21 19z"/>',
+  fan: '<circle cx="12" cy="12" r="8.500"/><path d="M12 12V5.500M12 12l5.600 3.300M12 12l-5.600 3.300"/><circle cx="12" cy="12" r="1.500"/>',
+  ski: '<path d="M8 4L6.500 18M16 4l1.500 14M4.500 17.500h4M15.500 17.500h4M5 21h14"/>',
+  rope: '<path d="M6 4v5M18 4v5M6 9c0 15 12 15 12 0"/>',
+  cramps: '<path d="M3 12h3l2-6 3.500 12L15 7l2 5h4"/>',
+  head: '<circle cx="12" cy="13" r="6.500"/><path d="M12 3v1.500M4.500 5.500l1.200 1.200M19.500 5.500l-1.200 1.200M9.500 12l1.500 1M14.500 12l-1.500 1M10 16.500h4"/>',
+  bloat: '<circle cx="12" cy="12" r="4"/><path d="M12 5V2.500M12 21.500V19M5 12H2.500M21.500 12H19M7 7L5.300 5.300M17 17l1.700 1.700M17 7l1.700-1.700M7 17l-1.700 1.700"/>',
+  tired: '<path d="M20 14.500A8 8 0 019.500 4 8 8 0 1020 14.500zM15 4h4l-4 4.500h4"/>',
+  low: '<circle cx="12" cy="12" r="8.500"/><path d="M8.700 16c.8-1.300 1.900-2 3.300-2s2.500.7 3.300 2M9.200 9.700v.6M14.800 9.700v.6"/>',
+  crave: '<path d="M12 3.500a8.500 8.500 0 108.500 8.500c-2 .5-3.500-.5-3.500-2.500-2.200.2-3.500-1-3.200-3C12 6.300 11.500 5 12 3.500z"/><path d="M9 10v.01M8.500 15v.01M13 14v.01M15.500 16.500v.01"/>',
+  back: '<path d="M12 3.500v17M8.500 6h7M8 10h8M8 14h8M8.500 18h7"/>',
+  zap: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  d1: '<circle cx="12" cy="14" r="2" fill="currentColor"/>',
+  d2: '<path d="M12 7c2.300 2.900 3.600 4.700 3.600 6.500a3.600 3.600 0 01-7.200 0C8.400 11.700 9.700 9.900 12 7z"/>',
+  d3: '<path d="M12 3.500c3.500 4.300 5.500 7.200 5.500 10a5.500 5.500 0 01-11 0c0-2.800 2-5.700 5.500-10z"/><path d="M6.500 13.500a5.500 5.500 0 0011 0z" fill="currentColor"/>',
+  d4: '<path d="M12 3.500c3.500 4.300 5.500 7.200 5.500 10a5.500 5.500 0 01-11 0c0-2.800 2-5.700 5.500-10z" fill="currentColor"/>',
+  stick: '<path d="M5 4h14v9l-6 7H5zM19 13h-6v7"/>',
+  dev: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/>'
+};
+function lfIi(k) { return '<svg class="lf-ic" viewBox="0 0 24 24">' + LF_II[k] + '</svg>'; }
+/* a thing you pick: its picture, its name, and lit while it is the one */
+function lfIiPick(ic, name, full) { var b = el('<button type="button" class="st-t is-pk"><i aria-hidden="true">' + lfIi(ic) + '</i><b></b></button>'); $('b', b).textContent = name; if (full && full !== name) b.setAttribute('aria-label', full); return b; }
+var lfSetSub = null, LF_SETI = {
+  sex: '<circle cx="12" cy="8" r="3.700"/><path d="M5 20c.6-4 3.300-6 7-6s6.400 2 7 6"/>',
+  bell: '<path d="M6.500 16.500V11a5.500 5.500 0 0111 0v5.500l1.500 1.500H5z"/><path d="M10.200 20.500h3.600"/>',
+  lock: '<rect x="5.500" y="10.500" width="13" height="9.500" rx="2.600"/><path d="M8.500 10.500V7.700a3.500 3.500 0 017 0v2.800"/>',
+  flag: '<path d="M6 21V4M6 5h11l-2.500 3.500L17 12H6"/>',
+  smile: '<circle cx="12" cy="12" r="8.500"/><path d="M8.700 14.200c.8 1.400 1.900 2.100 3.300 2.100s2.500-.7 3.300-2.100M9.200 9.700v.6M14.800 9.700v.6"/>',
+  pals: '<circle cx="9" cy="8.500" r="3.200"/><path d="M3 19c.5-3.400 2.800-5.200 6-5.200s5.500 1.800 6 5.200M15.500 5.600a3.100 3.100 0 010 5.800M17.500 14.300c2 .6 3.200 2.200 3.500 4.700"/>',
+  cloud: '<path d="M7.500 18.500a4.300 4.300 0 01-.5-8.570 5.500 5.500 0 0110.600 1.100 3.750 3.750 0 01-.6 7.470z"/><path d="M12 16v-4.500M10 13.300l2-2 2 2"/>',
+  heart: '<path d="M12 19.500S4.500 15 4.500 9.700A3.900 3.900 0 0112 8a3.900 3.900 0 017.500 1.700C19.500 15 12 19.500 12 19.500z"/>'
+};
+function lfSetTile(id, ic, name, full, state, on, press) {
+  var b = el('<button type="button" class="st-t"><i aria-hidden="true">' + (IC[ic] || '<svg class="lf-ic" viewBox="0 0 24 24">' + LF_SETI[ic] + '</svg>') + '</i><b></b><em></em></button>');
+  b.id = id; $('b', b).textContent = name; $('em', b).textContent = state; b.setAttribute('aria-label', full + (on === null ? ': ' + state : ''));
+  if (on !== null) { b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on ? 'true' : 'false'); }
+  b.addEventListener('click', function () { buzz(8); press(b); });
+  return b;
+}
+function lfSetFill(bd) {
+  var g = el('<div class="st-g"></div>'); bd.appendChild(g);
+  function redo(id) { lfSave(); lfRender(); var q = document.getElementById(id); if (q) q.focus({ preventScroll: true }); }
+  function sw(id, ic, name, full, on, flip, said) { g.appendChild(lfSetTile(id, ic, name, full, on ? 'On' : 'Off', on, function () { flip(!on); redo(id); if (!on && said) lfToast(said); })); }
+  /* a small screen over this one. The suite draws it in place, as it does a row's */
+  function more(id, ic, name, full, state, title, fill) {
+    if (window.__lfInline) { var w0 = el('<div></div>'); fill(w0, function () {}); bd.appendChild(w0); }
+    g.appendChild(lfSetTile(id, ic, name, full, state, null, function () { var w = el('<div class="st-m"></div>'), sh; function draw() { w.textContent = ''; fill(w, function () { if (sh) sh.close(); }); } draw(); lfSetSub = { w: w, draw: draw }; sh = lfSheet({ title: title, body: w, key: 'set2', cls: 'is-mid', onClose: function () { lfSetSub = null; setTimeout(lfRowRefresh, 0); } }); }));
+  }
+  g.appendChild(lfSetTile('lfUnit', 'weight', 'Units', 'Units', S.unit, null, function () { S.unit = S.unit === 'kg' ? 'lb' : 'kg'; redo('lfUnit'); }));
+  more('lfSexT', 'sex', 'Sex', 'Sex', S.sex === 'f' ? 'Female' : S.sex === 'm' ? 'Male' : 'Not set', 'Sex', function (w, shut) {
+    w.appendChild(el('<div class="lf-seg" id="lfSex" role="group" aria-label="Sex" style="--n:3"><button type="button" data-s="f">Female</button><button type="button" data-s="m">Male</button><button type="button" data-s="">Skip</button></div>'));
+    $$('#lfSex button', w).forEach(function (b) {
+      b.setAttribute('aria-pressed', (b.dataset.s || '') === (S.sex || '') ? 'true' : 'false');
+      b.addEventListener('click', function () { if (b.dataset.s) S.sex = b.dataset.s; else delete S.sex; lfCyMemo = null; lfSave(); lfRender(); shut(); });
+    });
+  });
+  sw('lfRa', 'bell', 'Rest alert', 'Rest alert', S.ra, function (v) { S.ra = v; }, 'Tells you when your rest is up');
+  sw('lfRl', 'lock', 'Lock screen', 'Rest on lock screen', S.rl, function (v) { S.rl = v; if (!v) lfLockStop(); }, 'Your rest counts down on the lock screen');
+  sw('lfAf', 'flag', 'Auto finish', 'Finish a forgotten workout', S.af !== false, function (v) { S.af = v; lfIdleSync(); }, 'A workout you forget about finishes itself');
+  /* the phone is asked inside this press, and only a yes lights it */
+  g.appendChild(lfSetTile('lfPush', 'smile', 'Reactions', 'Reaction alerts', LPU ? 'On' : 'Off', !!LPU, function (b) { if (LPU) lfPushOff(); else lfPushOn(b); }));
+  sw('lfFa', 'pals', 'Friend alerts', 'Friend starts training', S.fa !== false, function (v) { S.fa = v; frPushNow(); }, 'Tells you when a friend starts training');
+  /* BACKUP IS ONE ICON: iCloud, a copy by hand, and moving over from the web are all the same worry, and none is an everyday press */
+  more('lfBkT', 'cloud', 'Backup', 'Backup', !iclCan() ? 'By hand' : iclS.off ? 'Off' : iclHeld ? 'Choose' : 'iCloud', 'Backup', lfBackupFill);
+  if (LF_WGT && LF_WGT.healthAuth && lfCaps.health) g.appendChild(lfSetTile('lfHealth', 'heart', 'Save to Health', 'Save workouts to Apple Health', S.hk ? 'On' : 'Off', !!S.hk, function () {
+    if (S.hk) { S.hk = false; redo('lfHealth'); return; }
+    LF_WGT.healthAuth({}).then(function (r) {
+      if (!r || !r.ok) { lfToast('Allow Health in Settings to turn this on'); return; }
+      S.hk = true; redo('lfHealth'); lfToast('Workouts will be saved to Health');
+    }, function () { lfToast('Health is not available here'); });
+  }));
+  /* the makers of the body on the training plans ask to be named, and for the pictures made from it to be shared the same way. One quiet word at the very end, and the line under it when it is pressed */
+  var cr = el('<div class="lf-crd"><button type="button" id="lfCredits" aria-expanded="false" aria-controls="lfCredit">Credits</button><p id="lfCredit" hidden>Body pictures made from BodyParts3D, \u00a9 The Database Center for Life Science. Both are shared under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en" target="_blank" rel="noopener">CC Attribution-Share Alike 2.1 Japan</a>.</p></div>');
+  $('#lfCredits', cr).addEventListener('click', function (e) { var p = $('#lfCredit', cr), on = p.hidden; p.hidden = !on; e.currentTarget.setAttribute('aria-expanded', String(on)); if (on) p.scrollIntoView({ block: 'nearest' }); });
+  bd.appendChild(cr);
+}
+function lfBackupFill(w, shut) {
+  var icl = iclCard(); if (icl) w.appendChild(icl);
+  w.appendChild(el('<div style="display:flex;gap:10px"><button type="button" class="lf-btn" style="flex:1" id="lfCopy">Copy a backup</button><button type="button" class="lf-btn" style="flex:1" id="lfRestore">Restore</button></div>'));
+  $('#lfCopy', w).addEventListener('click', lfCopy);
+  $('#lfRestore', w).addEventListener('click', lfRestore);
   /* in the app: bring it over; on the web: send it. A copy that has moved says so, and can be taken back */
   var mvb = LF_NATIVE ? el('<button type="button" class="lf-btn is-full lf-mvb" style="margin-top:10px">Move from the web version</button>')
     : lfMoved() ? el('<div id="lfMoved" style="margin-top:12px"><p class="lf-lab" style="margin:0 0 8px;text-transform:none;letter-spacing:0;font-size:13px">Moved to the app. This copy has stopped sharing with friends, so it does not clash with the app.</p><button type="button" class="lf-btn is-full" id="lfMoveBack">Keep using this copy</button></div>')
     : el('<button type="button" class="lf-btn is-full lf-mvb" style="margin-top:10px">Move to the iPhone app</button>');
-  bk.appendChild(mvb);
+  w.appendChild(mvb);
   if (LF_NATIVE) mvb.addEventListener('click', lfMoveIn);
-  else if (lfMoved()) $('#lfMoveBack', bk).addEventListener('click', function () { try { localStorage.removeItem(LF_MV); } catch (e) {} lfRender(); if (typeof frPushNow === 'function') frPushNow(); });
+  else if (lfMoved()) $('#lfMoveBack', w).addEventListener('click', function () { try { localStorage.removeItem(LF_MV); } catch (e) {} lfRender(); if (typeof frPushNow === 'function') frPushNow(); shut(); });
   else mvb.addEventListener('click', lfMoveOut);
-  c.appendChild(bk);
-  var hk = lfHealthCard(); if (hk) { hk.classList.remove('lf-card'); hk.style.marginTop = '4px'; $('.lf-lab', hk).className = 'lf-flab'; c.appendChild(hk); }
-  /* the makers of the body on the training plans ask to be named, and for the pictures made from it to be shared the same way. One quiet word at the very end, and the line under it when it is pressed */
-  var cr = el('<div class="lf-crd"><button type="button" id="lfCredits" aria-expanded="false" aria-controls="lfCredit">Credits</button><p id="lfCredit" hidden>Body pictures made from BodyParts3D, \u00a9 The Database Center for Life Science. Both are shared under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en" target="_blank" rel="noopener">CC Attribution-Share Alike 2.1 Japan</a>.</p></div>');
-  $('#lfCredits', cr).addEventListener('click', function (e) { var p = $('#lfCredit', cr), on = p.hidden; p.hidden = !on; e.currentTarget.setAttribute('aria-expanded', String(on)); if (on) p.scrollIntoView({ block: 'nearest' }); });
-  c.appendChild(cr);
-  menu.appendChild(lfRow('lfSet', 'Settings', '', function (bd) { bd.appendChild(c); }));
 }
 /* A CARD THAT FOLDS: its title is a button inside the heading, it says
    whether it is open, and it remembers per card. Shut until opened — a
@@ -13593,7 +13753,7 @@ function lfColourSheet() {
   return s;
 }
 /* A ROW THAT OPENS A SCREEN: the one way a list on You leads anywhere. It names the thing, says in a word what is in it, and a press opens it on a sheet of its own, built the first time it is asked for. */
-function lfRow(id, title, side, fill, open) {
+function lfRow(id, title, side, fill, open, cls) {
   var b = el('<button type="button" class="lf-li lf-rowl"><div class="lf-li-t"><b></b></div><em class="lf-num"></em>' + IC.chev + '</button>');
   b.id = id; b._fill = fill; $('b', b).textContent = title; $('em', b).textContent = side || '';
   /* THE SUITE DRAWS A ROW'S SCREEN IN PLACE, UNDER ITS ROW, so a check can reach what is on it without a sheet over the page; it sets this before the page runs. Nobody else does. */
@@ -13602,13 +13762,14 @@ function lfRow(id, title, side, fill, open) {
     if (open) { open(); return; }
     var w = el('<div class="lf-rowbody"></div>'); w.id = id + 'Body'; fill(w);
     lfRowShown = { id: id, w: w };
-    lfSheet({ title: title, body: w, onClose: function () { if (lfRowShown && lfRowShown.w === w) lfRowShown = null; lfNkRefresh(); } });
+    lfSheet({ title: title, body: w, cls: cls, onClose: function () { if (lfRowShown && lfRowShown.w === w) lfRowShown = null; lfNkRefresh(); } });
   });
   return b;
 }
 /* A SCREEN OPENED FROM A ROW IS REDRAWN WHEN THE PAGE IS: a press inside it saves and redraws the page, and the controls on the screen must show the new state, not the one they were built with. */
 var lfRowShown = null;
 function lfRowRefresh() {
+  if (lfSetSub && lfSetSub.w.parentNode) lfSetSub.draw();
   if (!lfRowShown) return;
   var r = document.getElementById(lfRowShown.id), w = lfRowShown.w; if (!r || !r._fill || !w.parentNode) return;
   var sc = w.parentNode.scrollTop; w.textContent = ''; r._fill(w); w.parentNode.scrollTop = sc;
@@ -13748,6 +13909,7 @@ function lfMoveBundle() {
     mv.skin = lfSknKey();
     var md = localStorage.getItem('lift.mode.v1'); if (md) mv.mode = md;
     var ow = localStorage.getItem('lift.owner.v1'); if (ow) mv.ow = ow;
+    if (lfBali.on) mv.look = 'bali';
   } catch (e) {}
   o.mv = mv; return JSON.stringify(o);
 }
@@ -13760,6 +13922,7 @@ function lfApplyMv(mv) {
   /* a copy made before the seven colours carries only the wheel's: it is given the nearest, as this phone would have been */
   if (typeof mv.skin === 'string' && LF_SKN.hasOwnProperty(mv.skin)) put('lift.skin.v1', mv.skin); else if (typeof mv.accent === 'string' && /^\d{1,4}$/.test(mv.accent)) put('lift.skin.v1', lfSknNear(+mv.accent));
   if (typeof mv.mode === 'string' && /^(auto|light|dark)$/.test(mv.mode)) put('lift.mode.v1', mv.mode);
+  if (mv.look === 'bali') put('lift.look.v1', 'bali');
   if (typeof mv.ow === 'string' && /^\d{4}-\d\d-\d\d$/.test(mv.ow)) put('lift.owner.v1', mv.ow);
   return did;
 }
@@ -13890,7 +14053,7 @@ function lfPlugin() {
 }
 var LF_WGT = lfPlugin(), lfWgLast = '', lfWgT = 0, lfWRest = 0;
 /* WHAT THIS BUILD CAN DO. Health needs a capability the build is signed with, and a Health call without it crashes the app, so Health is offered only once the build says it has it. Until the answer arrives, or if there is none, nothing is offered. */
-var lfCaps = { health: false, group: false, version: '' };
+var lfCaps = { health: false, group: false, cloud: false, version: '' };
 /* AN OUT-OF-DATE APP CAN BE MADE TO UPDATE. The installed app asks for the lowest version it may run as, on opening and on coming back to it; below that it shows one screen and nothing else works. The number is a file in this folder (min.json), so raising it is a one-line change and not a release. The web copy is always current and never asked; with no signal nothing is blocked. */
 var LF_MIN_URL = 'https://niko-999.github.io/lift/min.json';
 function lfVerCmp(a, b) { var x = String(a).split('.'), y = String(b).split('.'); for (var i = 0; i < 4; i++) { var p = parseInt(x[i] || 0, 10) || 0, q = parseInt(y[i] || 0, 10) || 0; if (p !== q) return p < q ? -1 : 1; } return 0; }
@@ -13939,9 +14102,117 @@ function lfVersionCheck() {
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { lfVersionCheck(); lfIdleCheck(); lfGarminIn(); } });
 setTimeout(lfIdleCheck, 1200);
-if (LF_WGT && LF_WGT.caps) { try { LF_WGT.caps().then(function (r) { if (r) { lfCaps = { health: !!r.health, group: !!r.group, version: typeof r.version === 'string' ? r.version : '' }; lfVersionCheck(); setTimeout(lfGarminIn, 900); if (typeof view !== 'undefined' && (view === 'you' || view === 'home') && typeof lfRender === 'function') lfRender(); } }, function () {}); } catch (e) {} }
+if (LF_WGT && LF_WGT.caps) { try { LF_WGT.caps().then(function (r) { if (r) { lfCaps = { health: !!r.health, group: !!r.group, cloud: !!r.cloud, version: typeof r.version === 'string' ? r.version : '' }; lfVersionCheck(); iclLook(); setTimeout(lfGarminIn, 900); if (typeof view !== 'undefined' && (view === 'you' || view === 'home') && typeof lfRender === 'function') lfRender(); } }, function () {}); } catch (e) {} }
 /* what the Watch sends back is heard from here, once the plugin is known */
 if (LF_WGT && LF_WGT.addListener) { try { LF_WGT.addListener('watchMsg', function (m) { lfWatchMsg(m); }); } catch (e) {} }
+/* ── ICLOUD BACKUP, on request and in place of any account: the record goes to the person's own iCloud by itself and is offered back on a new iPhone. On unless it is switched off, and only in a build signed for it (lfCaps.cloud).
+   WHAT NEVER GOES: APPLE DOES NOT ALLOW HEALTH DATA IN ICLOUD (App Review 5.1.3), so the cycle, body weight, the day's log and everything read from Apple Health are left out by name (ICL_NO). They still go in Copy a backup, which is the person's own copy.
+   IT NEVER WRITES OVER WORKOUTS IT DID NOT PUT THERE. A deleted app comes back as a new phone with nothing in it, and saving that would wipe the very copy it needs. So each install has an id, and a copy from another one, or one with twice what is here, HOLDS the backup until Restore or Replace is pressed. The plugin checks the id again as it writes, because the copy can arrive after this page last looked.
+   iCloud says when it was handed something, never when it landed, so the words are "Sent to iCloud". */
+var ICK = 'lift.ic.v1', ICL_NO = ['cy', 'cyAsk', 'cyQ', 'cyNo', 'sex', 'bw', 'bwGoal', 'dl', 'dg', 'hk', 'hkr', 'hkd', 'hki', 'hkw', 'hkg'];
+var iclS = (function () { var o; try { o = JSON.parse(localStorage.getItem(ICK)); } catch (e) {} if (!o || typeof o !== 'object') o = {}; /* typeof first: a pattern reads undefined as the word, and every phone would have been the same one */ if (typeof o.dev !== 'string' || !/^[a-z0-9]{8,}$/.test(o.dev)) o.dev = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); return o; })();
+var iclM = null, iclHeld = false, iclBig = false, iclT = 0, iclUp = false;
+function iclKeep() { try { localStorage.setItem(ICK, JSON.stringify(iclS)); } catch (e) {} }
+function iclCan() { return !!(LF_NATIVE && LF_WGT && LF_WGT.cloudPut && lfCaps.cloud); }
+function iclMine() { return S.wo.filter(function (w) { return w.src !== 'garmin'; }); }
+function iclPack() {
+  var o = JSON.parse(lfMoveBundle());
+  ICL_NO.forEach(function (k) { delete o[k]; });
+  o.wo = o.wo.filter(function (w) { return w.src !== 'garmin'; });
+  return o;
+}
+function iclSoon() { if (!iclS || iclT || !iclCan() || iclS.off) return; iclT = setTimeout(function () { iclPut(); }, 15000); }
+/* take: the copy that is there is to be replaced, because somebody pressed for it */
+function iclPut(take) {
+  clearTimeout(iclT); iclT = 0;
+  if (!iclCan() || iclS.off || (iclHeld && !take)) return Promise.resolve(false);
+  var o = iclPack(); if (!o.wo.length) return Promise.resolve(false);
+  var js = JSON.stringify(o), h = 0; for (var i = 0; i < js.length; i++) h = (h * 31 + js.charCodeAt(i)) | 0;
+  var sig = js.length + ':' + h; if (sig === iclS.sig && iclM && !take) return Promise.resolve(true);
+  var last = o.wo.reduce(function (a, w) { return w.d > a ? w.d : a; }, ''), m = { v: 1, dev: iclS.dev, at: Date.now(), n: o.wo.length, last: last };
+  return LF_WGT.cloudPut({ json: js, meta: JSON.stringify(m), dev: iclS.dev, take: !!take }).then(function (r) {
+    iclBig = !!(r && r.why === 'big');
+    if (r && r.why === 'held') { iclJudge(r.meta); return false; }
+    if (!r || !r.ok) { iclPaint(); return false; }
+    var first = !iclS.at; iclM = m; iclHeld = false; iclS.at = m.at; iclS.sig = sig; delete iclS.take; iclKeep(); iclPaint();
+    if (first) lfToast('Your workouts now back up to iCloud');
+    return true;
+  }, function () { return false; });
+}
+function iclRead(t) { var m; try { m = JSON.parse(t); } catch (e) {} return m && typeof m === 'object' && typeof m.dev === 'string' && m.n > 0 && m.at > 0 ? { v: 1, dev: m.dev, at: +m.at, n: Math.round(+m.n), last: /^\d{4}-\d\d-\d\d$/.test(m.last) ? m.last : '' } : null; }
+function iclJudge(t) {
+  iclM = iclRead(t);
+  iclHeld = !!iclM && !iclS.take && (iclM.dev !== iclS.dev || (iclM.n >= 10 && iclMine().length * 2 < iclM.n));
+  iclPaint();
+  if (iclS.off) return;
+  if (!iclHeld) { iclPut(!!iclS.take); return; }
+  if (iclS.no !== iclM.at && iclM.n > iclMine().length) iclOffer(0);
+}
+function iclLook() { if (iclCan()) LF_WGT.cloudGet({}).then(function (r) { if (r && r.ok) iclJudge(r.meta); }, function () {}); }
+function iclWhat() { return iclM.n + (iclM.n === 1 ? ' workout' : ' workouts'); }
+/* OFFERED ONCE A COPY, and never over something else that is open: on a new phone the questions about how you train wait for it, since the answers are in the copy */
+function iclOffer(i) {
+  if (!iclHeld || iclUp || i > 40) return;
+  if (act || stack.length || document.querySelector('.lf-cv, #lfForce, .lf-gq')) { setTimeout(function () { iclOffer(i + 1); }, 1500); return; }
+  iclUp = true; if (!S.setup) { S.setup = true; lfSave(); }
+  var b = el('<div class="icl-b"><p></p></div>'), go = el('<button type="button" class="lf-btn is-log is-full" id="iclGo">Restore</button>'), no = el('<button type="button" class="lf-btn is-full" id="iclNo">Not now</button>');
+  $('p', b).textContent = iclWhat() + (iclM.last ? ', up to ' + iclDay(iclM.last) : '') + '.';
+  var s = lfSheet({ title: 'Your workouts are in iCloud', body: b, foot: [no, go], onClose: function () { iclUp = false; iclS.no = iclM ? iclM.at : 0; iclKeep(); } });
+  go.addEventListener('click', function () { iclBack(go, s); });
+  no.addEventListener('click', function () { s.close(); });
+}
+function iclDay(k) { var d = new Date(k + 'T12:00:00'); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + (d.getFullYear() !== today().getFullYear() ? ' ' + d.getFullYear() : ''); }
+/* RESTORE ADDS, IT DOES NOT SWAP: anything logged here before the copy arrived stays, and so does everything iCloud was never given */
+function iclBack(btn, s) {
+  btn.disabled = true;
+  LF_WGT.cloudGet({ all: true }).then(function (r) {
+    var o; try { o = JSON.parse(r.json); } catch (e) {}
+    if (!o || !Array.isArray(o.wo) || !o.wo.length) { btn.disabled = false; lfToast('iCloud is not ready. Try again in a minute.'); return; }
+    var mv = o.mv && typeof o.mv === 'object' ? o.mv : {}, add = function (k) { var has = {}; o[k] = Array.isArray(o[k]) ? o[k] : []; o[k].forEach(function (x) { if (x) has[x.id] = 1; }); (S[k] || []).forEach(function (x) { if (!has[x.id]) o[k].push(x); }); };
+    ['wo', 'ex', 'rt'].forEach(add);
+    o.wo.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.s || 0) - (b.s || 0); });
+    ICL_NO.forEach(function (k) { if (S[k] !== undefined) o[k] = S[k]; else delete o[k]; });
+    o.setup = true; delete o.mv;
+    S = lfClean(o); lfProgSync(); lfSave(); lfApplyMv(mv);
+    iclS.take = 1; delete iclS.no; delete iclS.off; iclKeep();
+    lfHomeIcon(mv.look === 'bali' ? 'AppIcon-Solvas' : LF_SKN[lfSknKey()].ic);
+    s.close(true); lfToast('Your workouts are back');
+    /* friends, the colour and the look are read once at the start */
+    setTimeout(function () { location.reload(); }, 900);
+  }, function () { btn.disabled = false; lfToast('iCloud is not ready. Try again in a minute.'); });
+}
+/* the two that cannot be undone say what goes */
+function iclAsk(title, say, yes, fn) {
+  var b = el('<div class="icl-b"><p></p></div>'), go = el('<button type="button" class="lf-btn is-log is-full" id="iclYes"></button>'), no = el('<button type="button" class="lf-btn is-full">Cancel</button>');
+  $('p', b).textContent = say; go.textContent = yes;
+  var s = lfSheet({ title: title, body: b, foot: [no, go] });
+  no.addEventListener('click', function () { s.close(); }); go.addEventListener('click', function () { s.close(true); fn(); });
+}
+function iclCard() {
+  if (!iclCan()) return null;
+  var c = el('<div id="lfIcl"></div>'); iclFill(c); return c;
+}
+function iclPaint() { var c = document.getElementById('lfIcl'); if (c) iclFill(c); }
+function iclFill(c) {
+  c.textContent = '';
+  var row = el('<div class="lf-bshow lf-fit-sw icl-r"><span>iCloud backup</span><button type="button" class="lf-tgl" role="switch" id="iclTg" aria-label="iCloud backup"><i></i></button></div>'), say = el('<p class="icl-s"></p>'), t = $('button', row), n = iclMine().length;
+  t.setAttribute('aria-checked', iclS.off ? 'false' : 'true');
+  t.addEventListener('click', function () { buzz(8); if (iclS.off) { delete iclS.off; iclKeep(); iclFill(c); iclLook(); } else { iclS.off = 1; iclKeep(); iclFill(c); } var q = $('#iclTg', c); if (q) q.focus({ preventScroll: true }); });
+  say.textContent = iclS.off ? 'Off' : iclHeld ? iclWhat() + ' in iCloud from before. Nothing is backed up until you choose.' : iclBig ? 'Too big for iCloud. Use Copy a backup.' : !n ? 'Starts with your first workout'
+    : iclS.at ? 'Sent to iCloud ' + (ymd(new Date(iclS.at)) === ymd(today()) ? 'today' : iclDay(ymd(new Date(iclS.at)))) + ' at ' + new Date(iclS.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Waiting for iCloud';
+  c.appendChild(row); c.appendChild(say);
+  var kept = [S.cy ? 'cycle' : '', S.bw && S.bw.length ? 'body weight' : ''].filter(Boolean);
+  if (!iclS.off && kept.length) { var k = el('<p class="icl-s"></p>'); k.textContent = 'Your ' + kept.join(' and ') + (kept.length > 1 ? ' stay' : ' stays') + ' on this iPhone only.'; c.appendChild(k); }
+  var two = el('<div class="icl-2"></div>'), bt = function (tx, id, fn) { var b = el('<button type="button" class="lf-btn"></button>'); b.id = id; b.textContent = tx; b.addEventListener('click', fn); two.appendChild(b); return b; };
+  if (!iclS.off && iclHeld) {
+    /* not Restore: the button for a pasted backup is right under it and is called that */
+    var rs = bt('Get them back', 'iclRs', function () { iclBack(rs, { close: function () {} }); });
+    if (n) bt('Replace', 'iclRp', function () { iclAsk('Replace the backup?', 'The ' + iclWhat() + ' in iCloud will be replaced by the ' + n + ' on this iPhone.', 'Replace', function () { iclPut(true).then(function (ok) { lfToast(ok ? 'Backup replaced' : 'iCloud is not ready. Try again in a minute.'); }); }); });
+  } else if (iclS.off && iclM) bt('Delete the iCloud copy', 'iclDl', function () { iclAsk('Delete the iCloud copy?', 'The ' + iclWhat() + ' in iCloud will be deleted. The ones on this iPhone stay.', 'Delete', function () { LF_WGT.cloudDrop({}).then(function () { iclM = null; iclHeld = false; delete iclS.at; delete iclS.sig; iclKeep(); iclPaint(); lfToast('Deleted from iCloud'); }, function () {}); }); });
+  if (two.firstChild) c.appendChild(two);
+}
+if (LF_WGT && LF_WGT.addListener) { try { LF_WGT.addListener('cloudChange', function (m) { if (m && m.why === 'full') { iclBig = true; iclPaint(); return; } iclLook(); }); } catch (e) {} }
+document.addEventListener('visibilitychange', function () { if (document.hidden && iclT) iclPut(); });
 /* ── APPLE HEALTH, in the iPhone app only: a finished workout is saved to Health as a strength session (its start, its end and its name, never a set or a weight), and your latest body weight can be read back. Both are switched on by you, here, and the first press is when iPhone asks. */
 function lfHealthSave(w) {
   if (!LF_WGT || !lfCaps.health || !S.hk || !w || (S.hkd && S.hkd[w.id])) return;
@@ -14072,23 +14343,6 @@ function lfHealthSheet() {
     LF_WGT.healthReadAuth({}).then(function (r) { if (!r || !r.ok) { lfToast('Allow Health in Settings to turn this on'); return; } S.hkr = true; lfSave(); load(); }, function () { lfToast('Health is not available here'); });
   });
   b.appendChild(ask);
-}
-function lfHealthCard() {
-  if (!LF_WGT || !LF_WGT.healthAuth || !lfCaps.health) return null;
-  var c = el('<div class="lf-card" id="lfHealth"><div class="lf-lab" style="margin-bottom:10px">Apple Health</div><div style="display:flex;gap:10px"><button type="button" class="lf-btn" style="flex:1" id="lfHkSave"></button></div></div>');
-  var ins = el('<button type="button" class="lf-btn" style="flex:1" id="lfHkIns">Health insights</button>');
-  ins.addEventListener('click', lfHealthSheet); $('#lfHkSave', c).parentNode.appendChild(ins);
-  var sv = $('#lfHkSave', c);
-  function paint() { sv.textContent = S.hk ? 'Saving workouts · on' : 'Save workouts'; sv.classList.toggle('is-ink', !!S.hk); sv.setAttribute('aria-pressed', S.hk ? 'true' : 'false'); }
-  paint();
-  sv.addEventListener('click', function () {
-    if (S.hk) { S.hk = false; lfSave(); paint(); return; }
-    LF_WGT.healthAuth({}).then(function (r) {
-      if (!r || !r.ok) { lfToast('Allow Health in Settings to turn this on'); return; }
-      S.hk = true; lfSave(); paint(); lfToast('Workouts will be saved to Health');
-    }, function () { lfToast('Health is not available here'); });
-  });
-  return c;
 }
 function lfWidgetSnap() {
   var t = today(), m = monday(t), days = [], i, done = false, rt = lfToday();
