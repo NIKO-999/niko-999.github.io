@@ -29,7 +29,15 @@ Single-file apps that share a design system:
   makes the split from the library, so nothing in it can be invented. The
   worker counts neurons in one `LIVE` object and stops under the free 10,000
   a day; the same facts can be picked by hand when it is used up. Asked once
-  (`lift.ai.v1`) before anything typed leaves.
+  (`lift.ai.v2`, `c` when the cycle is part of it) before anything typed leaves.
+  Paste anything: a plain list is still read by `planParse`; a message
+  (`rdNeed`) or a session already done (`rdDone`) goes to `/v1/ai/read`,
+  which returns names and figures as written, and the app fills gaps and
+  says so. Done ones land in the history on their day (`rdLog`).
+  Ask your coach (`lfCoachSheet`, `/v1/ai/coach`, five a day): the app works
+  out every figure (`coFacts`) and draws them; `coGuard` drops a sentence
+  with a figure it was not sent, or one that changes an exercise. The
+  period has no words box: on request, its buttons are quicker.
   The Solvas theme (built as Bali: `lfBali`, `lift.look.v1`) is a whole look picked in Appearance, not an
   accent: paper and rice terraces by day, black and charcoal with dark green
   hills by night, never green behind a card. Its sheet is built in the head
@@ -39,6 +47,14 @@ Single-file apps that share a design system:
   app's own on request. The stories (a finished workout, the week,
   the month) follow it through `lfShPal` and `lfShPen`; stickers, widgets and
   the Watch do not.
+  THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
+  is one of seven (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink); it
+  dresses the app, share cards and widgets, changes the Home Screen icon
+  (`setIcon` on the plugin, only ever on a press) and is never sent.
+  `lift.accent.v1` is the one bar of hues, plus earned colours: your name's dot,
+  ring and row to friends, and nothing in the app. An old wheel colour moves to
+  the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
+  none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One

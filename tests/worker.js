@@ -580,6 +580,20 @@ const kv = () => {
       const st = hubs.get('~ai').m.get('ai'); st.p = {}; st.n = 8950; calls = []; a = await ask({ t: 'more' }); j = await a.json();
       ok('it stops before the free day runs out, without asking the AI', a.status === 429 && j.error === 'day' && calls.length === 0, JSON.stringify(j));
       st.d = '2020-01-01'; a = await ask({ t: 'more' }); ok('and starts again the next day', a.status === 200 && hubs.get('~ai').m.get('ai').n < 100);
+      /* PASTE ANYTHING and ASK YOUR COACH share the same door and the same day */
+      { const st2 = hubs.get('~ai').m.get('ai'); st2.p = {}; st2.n = 0; }
+      const rd = (b) => hit('POST', '/v1/ai/read', { body: b }), co = (b) => hit('POST', '/v1/ai/coach', { body: b });
+      calls = []; reply = () => ({ response: { kind: 'plan', when: 'never', unit: 'stone', days: [{ day: 'mon', name: '<b>Push', ex: [{ name: 'Bench press', said: 'bench', sets: 4, lo: 8, hi: 6 }, { name: 'Cable fly', said: 'some flys', sets: 99 }, { name: '' }] }, { day: 'x', ex: [] }] }, usage: { prompt_tokens: 900, completion_tokens: 200 } });
+      a = await rd({ t: 'mon bench 4x6-8\nSECRETWORD some flys' }); j = await a.json();
+      ok('a pasted message comes back as days and exercises, cleaned, with what was not written left empty', a.status === 200 && j.f.kind === 'plan' && j.f.when === '' && j.f.unit === '' && j.f.days.length === 1 && j.f.days[0].name === 'b Push' && j.f.days[0].ex.length === 2 && j.f.days[0].ex[0].lo === 6 && j.f.days[0].ex[0].hi === 8 && j.f.days[0].ex[1].sets === 0, JSON.stringify(j));
+      ok('its line breaks reach the AI and nothing pasted is kept', /\n/.test(calls[0][1].messages.slice(-1)[0].content) && !/SECRETWORD/.test(JSON.stringify([...env.SCHED.m]) + JSON.stringify([...hubs.get('~ai').m])));
+      reply = () => ({ response: { kind: 'done', when: 'yesterday', unit: 'lb', days: [{ ex: [{ name: 'Bench', said: 'bench', did: [{ w: 80, r: 8, n: 2 }, { w: -5, r: 0, n: 1 }] }, { name: 'Squat', said: 'squat', did: [] }] }] } }); j = await (await rd({ t: 'yday bench 80 8 8' })).json();
+      ok('a finished one keeps its sets, and an exercise with none is left out', j.f.kind === 'done' && j.f.days[0].ex.length === 1 && j.f.days[0].ex[0].did.length === 1 && j.f.days[0].ex[0].did[0].n === 2, JSON.stringify(j));
+      calls = []; reply = () => ({ response: { answer: 'You did <b>80 kg</b>.', next: 'Rest.', show: ['Bench press', 5, 'a', 'b'] }, usage: { prompt_tokens: 10, completion_tokens: 10 } }); a = await co({ t: 'why?', facts: 'Bench: 80 x 6', was: { t: 'before', a: 'then' } }); j = await a.json();
+      ok('the coach is given the figures and the last answer, and its words come back plain', a.status === 200 && j.f.a === 'You did b80 kg/b.' && j.f.show.length === 2 && calls[0][1].messages.some((x) => x.role === 'system' && /80 x 6/.test(x.content)) && calls[0][1].messages.some((x) => x.role === 'assistant' && x.content === 'then'), JSON.stringify(j));
+      ok('a question with no figures asks nothing', (await co({ t: 'why?' })).status === 400);
+      for (let i = 0; i < 4; i++) await co({ t: 'why?', facts: 'x' }); calls = []; a = await co({ t: 'why?', facts: 'x' }); j = await a.json();
+      ok('five questions a day each, and pasting still works after', a.status === 429 && j.error === 'you' && calls.length === 0 && (await rd({ t: 'bench 4x8' })).status !== 429, JSON.stringify(j));
       env = { SCHED: kv(), LIVE: ns }; a = await ask({ t: 'more' }); ok('with no AI on the server it says so', a.status === 503);
       env = saved;
     }
