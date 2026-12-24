@@ -242,8 +242,12 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
                 // an answer for a listen that has since been replaced is nobody's
                 guard let self = self, self.hearRequest === request else { return }
                 if let r = result {
-                    self.hearText = r.bestTranscription.formattedString
-                    self.notifyListeners("heard", data: ["text": self.hearText])
+                    // the last answer after the microphone stops can be empty: the words already heard stand
+                    let said = r.bestTranscription.formattedString
+                    if !said.isEmpty {
+                        self.hearText = said
+                        self.notifyListeners("heard", data: ["text": said])
+                    }
                     if r.isFinal { self.hearEnd(); return }
                 }
                 if error != nil { self.hearEnd() }
@@ -259,7 +263,7 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
             if let request = self.hearRequest {
                 self.hearMicOff()
                 request.endAudio()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                     if self.hearRequest === request { self.hearEnd() }
                 }
             }

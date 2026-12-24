@@ -171,6 +171,16 @@ Single-file apps that share a design system:
   another food through the add page as a picker (`pk.into === 'say'`). A
   pause of 2.4 s ends the listening, as does the mic. Chosen off pictures:
   the mic in the box, not a round button over the list.
+  Reported as said, shown, the mic pressed and "no match", and it was three
+  faults. THE WORDS IN THE BOX ARE THE WORDS USED (`fuSayJoin`): the phone's
+  last answer after a stop can be empty, and after a pause its reader can
+  start again from nothing, so an empty answer changes nothing and a restart
+  is added on; a stop says Got it at once and waits 900 ms at most. Words
+  said TO the app are not the food (`SAY_NOT`: "log that", "in", "to
+  lunch"). A word that finds nothing is tried under its other name
+  (`SAY_AKA`, yogurt, toast, a protein shake), after your own foods. A row
+  with no match searches on the one press (`o.go`), which sends that name
+  to Open Food Facts; the privacy page says so.
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   Its privacy page is `fuel2/privacy.html` and You links it absolute,
   in a new tab: a Home Screen app has no back button, so a page opened

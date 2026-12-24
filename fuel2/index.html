@@ -1488,7 +1488,13 @@ var BASE = [
   ['hum', 'Hummus', 8, 14, 10, '1 tbsp:20'],
   ['choc', 'Dark chocolate, 70%', 8, 46, 43, '1 row:10'],
   ['oj', 'Orange juice', 0.7, 10, 0.2, '1 glass:250'],
-  ['flatw', 'Flat white, full cream milk', 2.4, 3.6, 2.4, '1 regular:250|1 large:350']
+  ['flatw', 'Flat white, full cream milk', 2.4, 3.6, 2.4, '1 regular:250|1 large:350'],
+  ['bacon', 'Bacon, grilled', 25, 1, 17, '1 rasher:25'],
+  ['snag', 'Beef sausage, grilled', 14.5, 5.5, 17.5, '1 sausage:70'],
+  ['orange', 'Orange', 1, 8, 0.1, '1 medium:130'],
+  ['carrot', 'Carrot', 0.8, 5, 0.1, '1 medium:120'],
+  ['tomato', 'Tomato', 1, 2.4, 0.1, '1 medium:120'],
+  ['coffee', 'Black coffee', 0.1, 0.3, 0, '1 cup:250']
 ];
 function fuBaseFood(b) {
   var sv = [{ n: '100 g', m: 1 }];
@@ -3052,10 +3058,33 @@ var SAY_ONES = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, se
 var SAY_TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 /* grams in one of each. A millilitre is counted as a gram: the food's own
    unit decides which word is drawn */
-var SAY_W = { g: 1, gram: 1, grams: 1, gm: 1, gms: 1, kg: 1000, kgs: 1000, kilo: 1000, kilos: 1000, kilogram: 1000, kilograms: 1000, oz: OZ, ounce: OZ, ounces: OZ, lb: 453.6, lbs: 453.6, pound: 453.6, pounds: 453.6,
+var SAY_W = { g: 1, gram: 1, grams: 1, gramme: 1, grammes: 1, gm: 1, gms: 1, kg: 1000, kgs: 1000, kilo: 1000, kilos: 1000, kilogram: 1000, kilograms: 1000, oz: OZ, ounce: OZ, ounces: OZ, lb: 453.6, lbs: 453.6, pound: 453.6, pounds: 453.6,
   ml: 1, mls: 1, mil: 1, mils: 1, millilitre: 1, millilitres: 1, milliliter: 1, milliliters: 1, l: 1000, litre: 1000, litres: 1000, liter: 1000, liters: 1000 };
 /* a count of something: looked for among the food's own servings */
-var SAY_U = { slice: 1, piece: 1, cup: 1, scoop: 1, tablespoon: 1, tbsp: 1, teaspoon: 1, tsp: 1, serve: 1, serving: 1, bowl: 1, glass: 1, can: 1, tin: 1, bottle: 1, bar: 1, packet: 1, pack: 1, handful: 1, tub: 1, sachet: 1, shot: 1 };
+var SAY_U = { slice: 1, piece: 1, cup: 1, scoop: 1, tablespoon: 1, tbsp: 1, teaspoon: 1, tsp: 1, serve: 1, serving: 1, bowl: 1, glass: 1, can: 1, tin: 1, bottle: 1, bar: 1, packet: 1, pack: 1, handful: 1, tub: 1, sachet: 1, shot: 1, rasher: 1 };
+/* the same count under its other name: a spoon is written tbsp on a food */
+var SAY_US = { tablespoon: 'tablespoon|tbsp', tbsp: 'tablespoon|tbsp', teaspoon: 'teaspoon|tsp', tsp: 'teaspoon|tsp', can: 'can|tin', tin: 'can|tin', serve: 'serve|serving', serving: 'serve|serving', pack: 'pack|packet', packet: 'pack|packet' };
+/* WHAT PEOPLE CALL IT, for when the word said finds nothing: tried second,
+   so a food of your own called Yogurt or Toast is still found first */
+var SAY_AKA = [[/\byogurts?\b/g, 'yoghurt'], [/\btoast\b/g, 'bread'], [/\bprotein shakes?\b/g, 'whey protein'], [/\b(?:weet ?bix|wheat ?bix|weetabix)\b/g, 'wheat biscuits'], [/\bvegemite\b/g, 'yeast extract'],
+  [/\bspuds?\b/g, 'potato'], [/\bchook\b/g, 'chicken'], [/\b(?:jasmine|basmati|steamed|boiled) rice\b/g, 'white rice'], [/\b(?:lattes?|cappuccinos?)\b/g, 'flat white'], [/\bkumara\b/g, 'sweet potato'], [/\boatmeal\b/g, 'oats'], [/\bsnags?\b/g, 'sausage']];
+/* THE WORDS IN THE BOX ARE THE WORDS THAT ARE USED. The phone's reader
+   sends what it has so far, over and over, and two things it does lost
+   them: its last answer, after the microphone is stopped, can come back
+   empty; and after a pause it can start again from nothing, sending only
+   what was said since. So an empty answer changes nothing, and one that is
+   suddenly much shorter and starts differently is a new stretch, kept
+   after the one before it. st is { kept, last }; what comes back is the
+   sentence so far */
+function fuSayJoin(st, t) {
+  t = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+  if (t) {
+    var a = st.last || '';
+    if (a && t.length < a.length / 2 && a.toLowerCase().indexOf(t.toLowerCase().split(' ')[0]) !== 0) st.kept = ((st.kept || '') + ' ' + a).trim();
+    st.last = t;
+  }
+  return ((st.kept || '') + ' ' + (st.last || '')).trim();
+}
 function fuSayHas(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 function fuSayOne(w) {
   var s = w.replace(/ies$/, 'y').replace(/(ch|sh|x|z|o|ss)es$/, '$1').replace(/([^s])s$/, '$1');
@@ -3083,6 +3112,10 @@ function fuSayNums(t) {
     .replace(/\b(?:a )?half (?:a |an |of )?/g, '0.5 ').replace(/\b(?:a )?quarter (?:of )?(?:a |an )?/g, '0.25 ')
     .replace(/\ba couple (?:of )?/g, '2 ').replace(/\ba few /g, '3 ');
 }
+/* WORDS SAID TO THE APP AND NOT ABOUT THE FOOD. "Chicken 200 grams log
+   that" and "chicken 200 grams in" are how it is said out loud, and left in
+   they made a food called "chicken that" which matched nothing */
+var SAY_NOT = /^(i|id|im|ive|had|ate|eat|eaten|eating|have|having|got|was|is|just|log|logged|logging|add|added|adding|put|enter|record|track|down|in|into|to|for|me|that|thats|this|it|its|those|them|please|thanks|thank|you|can|could|hey|okay|ok|so|like|now|done|um|uh|of|some|about|around|roughly|approximately|a|an|the|my|worth|and)$/;
 /* the words, as said, to a list of { w: the food's words, g: grams said,
    n: a count said, u: the count's word }. Nothing here knows a food */
 function fuSayParse(text) {
@@ -3090,7 +3123,7 @@ function fuSayParse(text) {
     .replace(/&/g, ' and ').replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2').replace(/-/g, ' ')
     .replace(/\.(?!\d)/g, ' , ').replace(/[;:!?\n]/g, ' , ').replace(/,/g, ' , ').replace(/(\d)([a-z])/g, '$1 $2').replace(/[^a-z0-9., %]/g, ' ').replace(/\s+/g, ' ').trim();
   t = fuSayNums(t)
-    .replace(/\bfor (?:my )?(?:breakfast|brekkie|lunch|dinner|tea|a snack|snacks?)\b/g, ' ').replace(/\b(?:this morning|this arvo|this afternoon|tonight|today|yesterday|just now)\b/g, ' ');
+    .replace(/\bfor (?:my )?(?:breakfast|brekkie|lunch|dinner|tea|a snack|snacks?)\b/g, ' ').replace(/\b(?:to|at|in|into|on|as) (?:my |the )?(?:breakfast|brekkie|lunch|dinner|snacks?)\b/g, ' ').replace(/\b(?:this morning|this arvo|this afternoon|tonight|today|yesterday|just now)\b/g, ' ');
   var parts = t.split(/\s*(,|\band then\b|\bthen\b|\band also\b|\balso\b|\band\b|\bplus\b|\bwith\b)\s*/), segs = [];
   for (var i = 0; i < parts.length; i += 2) segs.push({ s: parts[i], by: i ? parts[i - 1] : '' });
   var out = [];
@@ -3107,7 +3140,7 @@ function fuSayParse(text) {
     });
     /* "a cup of rice", "a slice of toast": one of them, with no number said */
     if (g == null && n == null) w.some(function (x, i2) { var one = fuSayOne(x); if (fuSayHas(SAY_U, one) && w[i2 + 1] === 'of') { n = 1; u = one; cut[i2] = 1; return true; } return false; });
-    var name = w.filter(function (x, i2) { return !cut[i2] && !/^(i|ive|had|ate|have|having|just|log|add|please|um|uh|of|some|about|around|roughly|approximately|a|an|the|my|worth|and)$/.test(x); }).join(' ');
+    var name = w.filter(function (x, i2) { return !cut[i2] && !SAY_NOT.test(x); }).join(' ');
     if (!name) {
       /* "chicken, 200 grams": an amount on its own belongs to the food before it */
       var last = out[out.length - 1];
@@ -3129,11 +3162,19 @@ function fuSayHit(q) {
    built-in list, where a food said plainly is the cooked one: people say
    what was on the plate */
 function fuSayFind(q) {
-  var hit = fuSayHit(q), seen = {}, out = [], raw = /\braw\b/.test(q);
+  var out = fuSayFind1(q), q2 = q;
+  if (!out.length) { SAY_AKA.forEach(function (a) { q2 = q2.replace(a[0], a[1]); }); if (q2 !== q) out = fuSayFind1(q2); }
+  return out;
+}
+function fuSayFind1(q) {
+  var hit = fuSayHit(q), seen = {}, out = [], raw = /\braw\b/.test(q), said = q.split(' ').map(fuSayOne).join(' ');
+  /* "orange" is the Orange before it is the Orange juice: a built-in food named exactly what was said goes first */
+  function plain(fd) { return fd.n.toLowerCase().split(',')[0].split(' ').map(fuSayOne).join(' ') === said ? 0 : 1; }
   function push(fd) { var id = fd.id || fd.bc || fd.n; if (!seen[id] && fd.n !== 'Quick add' && hit(fd)) { seen[id] = 1; out.push(fd); } }
   S.recent.forEach(push); S.mine.forEach(push);
   var base = BASE.map(fuBaseFood).filter(hit);
   if (!raw) base = base.filter(function (fd) { return !/\braw\b/i.test(fd.n); }).concat(base.filter(function (fd) { return /\braw\b/i.test(fd.n); }));
+  base.sort(function (x, y) { return plain(x) - plain(y); });
   base.forEach(push);
   return out.slice(0, 12);
 }
@@ -3148,7 +3189,7 @@ function fuSayEnt(fd, it) {
   if (it.g != null && fd.per.g) { var us = fuUnitSv(fd), q = it.g / (us.m * fd.per.g); return { sn: us.n, sm: us.m, q: q >= 10 ? Math.round(q) : Math.max(0.1, r1(q)) }; }
   if (it.n != null) {
     var sv = fd.sv, i = -1, j;
-    if (it.u) { var re = new RegExp('\\b' + it.u); for (j = 0; j < sv.length && i < 0; j++) if (re.test(String(sv[j].n).toLowerCase())) i = j; }
+    if (it.u) { var re = new RegExp('\\b(?:' + (SAY_US[it.u] || it.u) + ')'); for (j = 0; j < sv.length && i < 0; j++) if (re.test(String(sv[j].n).toLowerCase())) i = j; }
     else for (j = 0; j < sv.length && i < 0; j++) if (!sv[j].u && !/^(100|1) ?(g|ml|oz|fl oz)$/.test(sv[j].n)) i = j;
     if (i >= 0) return { sn: sv[i].n, sm: sv[i].m, q: it.n };
     if (!it.u) return { sn: a.sn, sm: a.sm, q: Math.max(0.1, r1(a.q * it.n)) };
@@ -3194,18 +3235,18 @@ function fuSaySheet(meal, k, text, o) {
   /* another food for the same words: the add page as a picker, its search
      holding what was said, and whatever is chosen there comes back here at
      the amount said */
-  function find(i) {
+  function find(i, go) {
     var it = items[i], pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; };
     pk.into = 'say';
-    return fuAddSheet(meal, k, { pick: pk, q: it.said, back: again, amt: function (fd) { return fuSayEnt(fd, it); } });
+    return fuAddSheet(meal, k, { pick: pk, q: it.said, go: !!go, back: again, amt: function (fd) { return fuSayEnt(fd, it); } });
   }
   items.forEach(function (it, i) {
     var w;
     if (!it.fd) {
-      w = el('<div class="fu-frw is-none"><button type="button" class="fu-row"><div class="fu-t"><b></b><small>Not one of your foods. Tap to search</small></div></button><button type="button" class="fu-plus fu-sayfind">' + IC.search + '</button></div>');
+      w = el('<div class="fu-frw is-none"><button type="button" class="fu-row"><div class="fu-t"><b></b><small>No match on your phone. Tap to search</small></div></button><button type="button" class="fu-plus fu-sayfind">' + IC.search + '</button></div>');
       $('b', w).textContent = it.said.charAt(0).toUpperCase() + it.said.slice(1);
       $('.fu-sayfind', w).setAttribute('aria-label', 'Search for ' + it.said);
-      $$('button', w).forEach(function (bt) { bt.addEventListener('click', function () { fuSwap(sh, function () { return find(i); }); }); });
+      $$('button', w).forEach(function (bt) { bt.addEventListener('click', function () { fuSwap(sh, function () { return find(i, true); }); }); });
       list.appendChild(w); return;
     }
     var x = ent(it), mm = fuEntMac(x);
@@ -3257,7 +3298,7 @@ function fuAddSheet(meal, k, o) {
   var pk = o.pick || null, pw = fuPickW(pk);
   var b = el('<div id="fuAddBody"></div>'), sh, offRes = null, offQ = '', offState = '', offN = 0, offSlow = false;
   /* back here from a food, with what was typed still in the box */
-  function again() { return fuAddSheet(meal, k, Object.assign({}, o, { q: inp.value, tab: tab })); }
+  function again() { return fuAddSheet(meal, k, Object.assign({}, o, { q: inp.value, tab: tab, go: false })); }
   var sb = el('<label class="fu-search">' + IC.search + '<input type="search" enterkeyhint="search" autocomplete="off" placeholder="Search foods" aria-label="Search foods" id="fuQ"></label>');
   b.appendChild(sb);
   /* THE MICROPHONE IS IN THE SEARCH BOX, which is where a phone puts one,
@@ -3266,39 +3307,59 @@ function fuAddSheet(meal, k, o) {
      pressed again, or after a pause of a couple of seconds, what was heard
      becomes a list to check. A button inside the label, which a press on
      does not hand to the field */
-  var mic = null, hearing = false, hearH = null, hearT = 0, hearCap = 0, hearNote = el('<div class="fu-hear" id="fuHear" role="status"><span class="fu-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Listening\u2026 tap the mic when you are done</span></div>');
-  function hearStop() { var P = fuNat('FuelWidgets'); clearTimeout(hearT); clearTimeout(hearCap); if (P && typeof P.hearStop === 'function') { try { var pr = P.hearStop(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} } }
+  var mic = null, hearing = false, hearH = null, hearT = 0, hearCap = 0, hearId = 0, hearSt = null, hearWait = 0, hearNote = el('<div class="fu-hear" id="fuHear" role="status"><span class="fu-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span></span></div>');
+  /* STOPPING IS ANSWERED AT ONCE AND NEVER WAITS ON THE PHONE. The line says
+     Got it the moment the mic is pressed; the phone's last word is given
+     most of a second to arrive, and with or without it the words in the box
+     become the list. It used to wait for the phone alone, whose last answer
+     can be empty: the words were there, the mic was pressed, and it said it
+     had not caught anything */
+  function hearStop() {
+    var P = fuNat('FuelWidgets'); clearTimeout(hearT); clearTimeout(hearCap);
+    if (P && typeof P.hearStop === 'function') { try { var pr = P.hearStop(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+    if (hearing && !hearWait) { var id = hearId; hearNote.lastChild.textContent = 'Got it\u2026'; hearWait = setTimeout(function () { hearDone(id, {}); }, 900); }
+  }
   function hearUi(on) {
     hearing = on; b.classList.toggle('is-hear', on);
     mic.classList.toggle('is-on', on); mic.setAttribute('aria-pressed', on ? 'true' : 'false'); mic.setAttribute('aria-label', on ? 'Stop listening' : 'Say what you ate');
-    inp.readOnly = on;
-    if (on) { inp.value = ''; sb.after(hearNote); } else { hearNote.remove(); inp.value = ''; clearTimeout(hearT); clearTimeout(hearCap); if (hearH && hearH.remove) { try { hearH.remove(); } catch (e) {} } hearH = null; }
+    inp.readOnly = on; clearTimeout(hearWait); hearWait = 0;
+    if (on) { inp.value = ''; hearNote.lastChild.textContent = 'Listening\u2026 tap the mic when you are done'; sb.after(hearNote); } else { hearNote.remove(); inp.value = ''; clearTimeout(hearT); clearTimeout(hearCap); if (hearH && hearH.remove) { try { hearH.remove(); } catch (e) {} } hearH = null; }
     if (b.isConnected) paint();
+  }
+  /* one listen is answered once: by the phone, or by the wait above */
+  function hearDone(id, r) {
+    if (id !== hearId) return;
+    hearId++; r = r || {};
+    var text = fuSayJoin(hearSt || {}, r.text), was = hearing;
+    if (b.isConnected) hearUi(false);
+    if (!was || !b.isConnected) return;
+    if (r.denied) { fuToast('Allow the microphone and Speech Recognition for Solva Food in Settings'); return; }
+    if (r.unavailable) { fuToast('This iPhone cannot listen on its own yet. Turn on Dictation in Settings, under General, Keyboard'); return; }
+    if (!text) { fuToast('Did not catch that. Tap the mic and say it again'); return; }
+    if (!fuSayParse(text).length) { fuToast('No food in \u201c' + text.slice(0, 60) + '\u201d. Say the food and how much'); return; }
+    fuSwap(sh, function () { return fuSaySheet(meal, k, text, { back: again, done: o.back }); });
   }
   function hearGo() {
     var P = fuNat('FuelWidgets'); if (!P || hearing) return;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    var id = ++hearId, st = hearSt = { kept: '', last: '' };
     hearUi(true);
     /* the words as they come: shown in the box, and a pause after the last of them is the end */
     try { Promise.resolve(P.addListener('heard', function (ev) {
-      if (!hearing || !ev || typeof ev.text !== 'string') return;
-      inp.value = ev.text; inp.scrollLeft = inp.scrollWidth;
-      clearTimeout(hearT); if (ev.text.trim()) hearT = setTimeout(hearStop, 2400);
-    })).then(function (h) { if (hearing) hearH = h; else if (h && h.remove) h.remove(); }, function () {}); } catch (e) {}
+      if (!hearing || id !== hearId || !ev || typeof ev.text !== 'string') return;
+      var t = fuSayJoin(st, ev.text);
+      inp.value = t; inp.scrollLeft = inp.scrollWidth;
+      clearTimeout(hearT); if (t && !hearWait) hearT = setTimeout(hearStop, 2400);
+    })).then(function (h) { if (hearing && id === hearId) hearH = h; else if (h && h.remove) h.remove(); }, function () {}); } catch (e) {}
     hearCap = setTimeout(hearStop, 40000);
     /* names you have logged help the reader hear a brand; they are handed to the phone's own reader and go no further */
     var words = S.recent.concat(S.mine).slice(0, 80).map(function (fd) { return fd.n; });
-    Promise.resolve().then(function () { return P.hear({ words: words }); }).then(function (r) {
-      r = r || {};
-      var was = hearing; if (b.isConnected) hearUi(false);
-      if (!was || !b.isConnected) return;
-      if (r.denied) { fuToast('Allow the microphone and Speech Recognition for Solva Food in Settings'); return; }
-      if (r.unavailable) { fuToast('This iPhone cannot listen on its own yet. Turn on Dictation in Settings, under General, Keyboard'); return; }
-      var text = String(r.text || '').trim();
-      if (!text) { fuToast('Did not catch that. Tap the mic and say it again'); return; }
-      if (!fuSayParse(text).length) { fuToast('No food in \u201c' + text.slice(0, 60) + '\u201d. Say the food and how much'); return; }
-      fuSwap(sh, function () { return fuSaySheet(meal, k, text, { back: again, done: o.back }); });
-    }, function () { if (b.isConnected) { hearUi(false); fuToast('Could not listen just now'); } });
+    Promise.resolve().then(function () { return P.hear({ words: words }); }).then(function (r) { hearDone(id, r); }, function () {
+      if (id !== hearId) return;
+      /* a reader that fell over after words were heard has still heard them */
+      if (fuSayJoin(st, '')) { hearDone(id, {}); return; }
+      hearId++; if (b.isConnected) { hearUi(false); fuToast('Could not listen just now'); }
+    });
   }
   if (!pk && fuSayCan()) {
     mic = el('<button type="button" class="fu-mic" id="fuMic" aria-pressed="false" aria-label="Say what you ate">' + IC.mic + '</button>');
@@ -3668,6 +3729,9 @@ function fuAddSheet(meal, k, o) {
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = inp.value.trim(); if (tab === 'h' && q.length >= 2) fuOffAllowed(function () { runOff(q); }); } });
   paint();
   sh = fuSheet({ title: pk ? 'Add ' + pw.one : 'Add to ' + fuMealName(meal).toLowerCase(), body: b, page: true, id: 'fuAdd', back: o.back, onClose: function () { if (hearing) { hearing = false; hearStop(); if (hearH && hearH.remove) { try { hearH.remove(); } catch (e) {} } hearH = null; } } });
+  /* o.go: opened by a press that MEANT search (a thing said that is on no
+     list here), so the search runs and the press is not asked for twice */
+  if (o.go && o.q && tab === 'h' && String(o.q).trim().length >= 2) fuOffAllowed(function () { if (b.isConnected) runOff(String(o.q).trim()); });
   /* Try again, from the list of what was heard, is the page already listening */
   if (o.hear && mic) setTimeout(function () { if (b.isConnected && !hearing) hearGo(); }, 320);
   /* THE WAY BACK IS TOP LEFT, an arrow, opened from anywhere */
