@@ -7,6 +7,8 @@ import WatchKit
 /// week, the streak) and the end time of the rest between sets. Nothing is stored here but the last copy.
 struct WSnap: Codable {
     var accent: String?
+    /// which of the app's looks, by name: the palettes are the widgets' own (Looks.swift)
+    var look: String?
     var today: Today?
     var week: Week?
     var streak: Int?
@@ -106,24 +108,32 @@ struct RestView: View {
 struct TodayView: View {
     let snap: WSnap?; let accent: Color; let start: () -> Void
     var body: some View {
+        let on = snap?.look == "solvas"
         VStack(alignment: .leading, spacing: 6) {
             Text("TODAY").font(.caption2).foregroundStyle(.secondary)
             if let t = snap?.today {
-                Text(t.rest == true ? "Rest day" : t.name).font(.title3.weight(.bold)).lineLimit(2)
+                Text(t.rest == true ? "Rest day" : t.name).font(on ? .solvas(22) : .title3.weight(.bold)).lineLimit(2)
                 if let s = t.sub, !s.isEmpty, t.rest != true { Text(s).font(.footnote).foregroundStyle(.secondary).lineLimit(2) }
                 if t.done { Label("Done", systemImage: "checkmark.circle.fill").font(.footnote).foregroundStyle(accent) }
                 else if t.rest != true { Button("Start", action: start).tint(accent).buttonStyle(.borderedProminent) }
             } else { Text("Open Solva on your iPhone").font(.footnote).foregroundStyle(.secondary) }
             Spacer(minLength: 0)
         }.frame(maxWidth: .infinity, alignment: .leading)
+            // the hills under Today, as the widgets have them. The Watch is always on black, so it is always the night picture
+            .background { if on { SvPicture(scene: SolvasArt.todayWide(true)).ignoresSafeArea() } }
     }
 }
 
 struct WeekView: View {
     let snap: WSnap?; let accent: Color
     var body: some View {
-        let n = snap?.week?.n ?? 0, goal = max(snap?.week?.goal ?? 0, 1)
+        let n = snap?.week?.n ?? 0, goal = max(snap?.week?.goal ?? 0, 1), on = snap?.look == "solvas"
         VStack(spacing: 8) {
+            if on {
+                SvFlower(n: goal, on: n, dark: true).frame(width: 78, height: 78)
+                Text("\(n) of \(snap?.week?.goal ?? 0)").font(.solvas(20))
+                SvWeek(days: snap?.week?.days ?? [], dark: true, size: 16, letters: false).frame(width: 136)
+            } else {
             ZStack {
                 Circle().stroke(Color.white.opacity(0.15), lineWidth: 10)
                 Circle().trim(from: 0, to: min(1, Double(n) / Double(goal))).stroke(accent, style: StrokeStyle(lineWidth: 10, lineCap: .round)).rotationEffect(.degrees(-90))
@@ -133,6 +143,7 @@ struct WeekView: View {
                 ForEach(Array((snap?.week?.days ?? []).enumerated()), id: \.offset) { _, d in
                     Circle().fill(d == 1 ? accent : Color.white.opacity(d == 2 ? 0.35 : 0.15)).frame(width: 9, height: 9)
                 }
+            }
             }
             if let s = snap?.streak, s > 0 { Text("\(s)-week streak").font(.footnote).foregroundStyle(.secondary) }
         }
@@ -183,7 +194,8 @@ struct WorkoutView: View {
 struct RootView: View {
     @StateObject var link = Link()
     var body: some View {
-        let accent = Color(hex: link.snap?.accent)
+        // the look's own colour at full strength: the page's accent is darkened for its light face, and this screen is always black
+        let accent = link.snap?.look == nil ? Color(hex: link.snap?.accent) : Looks.named(link.snap?.look).ring
         if let e = link.restEnd, e > Date() {
             RestView(end: e, next: link.next, accent: accent)
         } else {
@@ -199,5 +211,6 @@ struct RootView: View {
 
 @main
 struct LiftWatchApp: App {
+    init() { svRegisterFonts() }
     var body: some Scene { WindowGroup { RootView() } }
 }

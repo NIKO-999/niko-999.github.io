@@ -5013,7 +5013,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { setSnapshot: (o) => { window.__snaps.push(o.json); return Promise.resolve(); }, caps: async () => ({ group: false }), setIcon: (o) => { window.__icons.push(o.name); return Promise.resolve({ ok: true }); } } } };
     });
     await page.reload(); await page.waitForTimeout(500);
-    const wgt = async () => { await page.waitForTimeout(900); return page.evaluate(() => { const j = window.__snaps[window.__snaps.length - 1]; if (!j) return null; const s = JSON.parse(j); return { tint: s.today.tint || '', next: s.next.day.tint || '', mac: s.today.mac.map((m) => m.c).join() }; }); };
+    const wgt = async () => { await page.waitForTimeout(900); return page.evaluate(() => { const j = window.__snaps[window.__snaps.length - 1]; if (!j) return null; const s = JSON.parse(j); return { tint: s.today.tint || '', next: s.next.day.tint || '', mac: s.today.mac.map((m) => m.c).join(), skin: s.skin || null }; }); };
     /* a day with food on it, a cheat day behind it and an empty one, so the calendar has all three to draw */
     await page.evaluate(() => {
       const put = (i) => { const k = ymd(addDays(today(), -i)); const fd = fuCleanFood({ id: fuId(), n: 'Quick add', per: { g: 0, p: 20, c: 90, f: 10, k: 600 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }); fuDayW(k).e.push({ id: fuId(), m: 'l', fd: fd, sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1, t: Date.now() }); return k; };
@@ -5047,6 +5047,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* the widgets go with it: the look's green ring and its three macros, tomorrow's empty day too */
     const wOn = await wgt();
     ok('the widgets wear the look too: its green for the ring and its clay, leaf and ochre for the macros, today and tomorrow', !!wOn && wOn.tint === '#7ba649' && wOn.next === '#7ba649' && wOn.mac === '#e08a5f,#8fbf5c,#e0b95a', wOn);
+    ok('and are told it is Solvas, by day or by night, so they draw its wreath, blocks and waves rather than a glow', !!wOn && !!wOn.skin && wOn.skin.sv === true && /^(light|dark|auto)$/.test(wOn.skin.mode) && !wOn.skin.g, wOn && wOn.skin);
     const C = (o) => o.cr && Math.min(o.cr.inkBg, o.cr.dimBg, o.cr.dimCard2, o.cr.quietBg, o.cr.quietCard2, o.cr.logInkBg, o.cr.logInkCard2, o.cr.onLog, o.cr.liftInkCard, o.cr.leaf, o.cr.leaf2, o.cr.onCh) >= 4.5 && Math.min(o.cr.mp, o.cr.mc, o.cr.mf, o.cr.logCard) >= 3;
     ok('by day every word in it reads (4.5 to 1) and every bar shows (3 to 1)', C(on1), on1.cr);
     /* the pictures: terraces on Today, a frond everywhere else, and Today moved down to clear them */
@@ -5096,19 +5097,25 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuIco [data-k="ember"]'); await settle(page);
     const off1 = await read(), back = await page.evaluate(() => ({ bar: document.querySelector('.fu-accc').getBoundingClientRect().height, acc: localStorage.getItem('fuel2.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim() }));
     ok('another icon takes the look off whole: no sheet left, the app\'s own paper and face, that icon\'s colour, and the colour bar back', hid === 0 && off1.look === null && !off1.sheet && off1.bg === '246,243,238' && off1.font === 'Inter' && off1.meta === '#f6f3ee' && back.bar > 40 && back.acc === '16' && /^hsl\(16 /.test(back.log), [hid, off1, back]);
-    /* THE WIDGETS MATCH EVERY ICON, not just Solvas: the ring is the app's own night ring and the macros its three night shades */
+    /* THE WIDGETS MATCH EVERY ICON, not just Solvas: the page, its glow, the headings, the ring, the macros and the water, in the colours Solva's own widgets have for that icon */
     const hueOf = (x) => { const r = parseInt(x.slice(1, 3), 16) / 255, g = parseInt(x.slice(3, 5), 16) / 255, b = parseInt(x.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return -1; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round(((h * 60) + 360) % 360); };
     const near = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b)) <= 2;
     const wEm = await wgt();
-    const appDark = await page.evaluate(() => { const R = document.documentElement, m0 = R.getAttribute('data-mode'); R.setAttribute('data-mode', 'dark'); window.fuAccPaint(); const pr = document.createElement('i'); document.body.appendChild(pr); const hx = (k) => { pr.style.color = getComputedStyle(R).getPropertyValue(k).trim(); return '#' + getComputedStyle(pr).color.match(/[\d.]+/g).slice(0, 3).map((v) => ('0' + Math.round(+v).toString(16)).slice(-2)).join(''); }; const o = { log: hx('--log'), mac: [hx('--mp'), hx('--mc'), hx('--mf')].join() }; pr.remove(); R.setAttribute('data-mode', m0); window.fuAccPaint(); return o; });
-    ok('on another icon the widgets are that icon\'s colour: the app\'s own night ring and its three night macros, today and tomorrow', !!wEm && wEm.tint === appDark.log && wEm.next === wEm.tint && wEm.mac === appDark.mac && near(hueOf(wEm.tint), 16) && wEm.mac.split(',').every((x) => near(hueOf(x), 16)) && new Set(wEm.mac.split(',')).size === 3, [wEm, appDark]);
+    ok('on another icon the widgets are that icon\'s colour: the ring, three macros told apart, the water and the glow, today and tomorrow', !!wEm && wEm.tint === '#ff6b35' && wEm.next === wEm.tint && !!wEm.skin && !wEm.skin.sv && wEm.skin.b === '#0a0302' && wEm.skin.g === '#c43a1a' && wEm.skin.l === '#ffb08f' && wEm.skin.w === '#ff6b35' && wEm.mac.split(',')[0] === '#ff6b35' && wEm.mac.split(',').every((x) => near(hueOf(x), 17)) && new Set(wEm.mac.split(',')).size === 3, wEm);
     const wIcons = {};
-    for (const k of ['pink', 'graphite', 'gold']) { await page.click('#fuIco [data-k="' + k + '"]'); await settle(page); wIcons[k] = await wgt(); }
-    ok('and every icon moves them: Pink is pink, Graphite a grey with grey macros, and Gold the cream, which is the widget\'s own so no colour is sent', near(hueOf(wIcons.pink.tint), 334) && wIcons.graphite.tint === '#c7c7cc' && wIcons.graphite.mac === '#6e6e76,#a8a8b0,#ebebf0' && wIcons.gold.tint === '' && wIcons.gold.next === '' && wIcons.gold.mac === '#f0795a,#35b9a6,#e8b04b', wIcons);
+    for (const k of ['pink', 'graphite', 'gold', 'green', 'teal', 'violet']) { await page.click('#fuIco [data-k="' + k + '"]'); await settle(page); wIcons[k] = await wgt(); }
+    ok('and every icon moves all of it: no two icons share a ring, a glow, a heading or a water colour', ['tint'].every((q) => new Set(Object.values(wIcons).map((x) => x[q])).size === 6) && ['g', 'l', 'w', 'b'].every((q) => new Set(Object.values(wIcons).map((x) => x.skin && x.skin[q])).size === 6) && Object.values(wIcons).every((x) => x.tint === x.next && x.skin.w === x.tint), wIcons);
     /* and the bar, which moves the app without the icon, moves them too: they match the app */
     await page.$eval('#fuHue', (x) => { x.value = '215'; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); });
     const wBar = await wgt();
-    ok('the colour bar moves the widgets with the app as well', !!wBar && near(hueOf(wBar.tint), 215) && wBar.mac.split(',').every((x) => near(hueOf(x), 215)), wBar);
+    ok('the colour bar moves the widgets with the app as well', !!wBar && near(hueOf(wBar.tint), 215) && wBar.mac.split(',').every((x) => near(hueOf(x), 215)) && [wBar.skin.g, wBar.skin.l, wBar.skin.w].every((x) => near(hueOf(x), 215)), wBar);
+    /* light and dark move the Solvas widgets, which have a face for each */
+    await page.click('#fuIco [data-k="solvas"]'); await settle(page);
+    const wMode = {}; for (const m of ['Dark', 'Auto', 'Light']) { await page.evaluate((m) => { [...document.querySelectorAll('.fu-seg button')].filter((b) => b.textContent.trim() === m)[0].click(); }, m); await settle(page); const q = await wgt(); wMode[m] = q && q.skin && q.skin.mode; }
+    ok('switching the app to dark, auto or light tells the widgets', wMode.Dark === 'dark' && wMode.Auto === 'auto' && wMode.Light === 'light', wMode);
+    await page.evaluate(() => fuIcoSet('violet')); await page.evaluate(() => { localStorage.setItem('fuel2.accent.v1', ''); window.fuAccPaint(); fuRender(); fuWidgetSoon(); });
+    const wNone = await wgt();
+    ok('with no colour chosen they stay the plain black, the cream and the blue water they start on', !!wNone && wNone.skin === null && wNone.tint === '' && wNone.mac === '#f0795a,#35b9a6,#e8b04b', wNone);
     await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); localStorage.removeItem('fuel2.accent.v1'); fuCloseAll(); });
     ok('nothing threw on the way', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();

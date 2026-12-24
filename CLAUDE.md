@@ -97,8 +97,18 @@ Single-file apps that share a design system:
   look fades to black and reloads; turning it ON sets a one-shot flag and
   the next open is a welcome (`lbHi`), never an ordinary open. Badges stay the
   app's own on request. The stories (a finished workout, the week,
-  the month) follow it through `lfShPal` and `lfShPen`; stickers, widgets and
-  the Watch do not.
+  the month) follow it through `lfShPal` and `lfShPen`; stickers do not.
+  ITS WIDGETS ARE ITS OWN, on request, and both apps' and the Watch's come from one
+  folder, `ios-wrapper/native/Solvas`, copied into every target by the two
+  `add-widgets.rb`: `SolvasArt.swift` is the app's terraces, frond, petals and leaf said
+  again in numbers (no SwiftUI, so it compiles on Linux and can be drawn and compared),
+  `SolvasViews.swift` draws them, `Looks.swift` is the palette for every icon, and Lexend
+  is cut to three weights because a widget cannot load a web font. Paper or black goes by
+  the app's own light, dark or auto (`mode` in the snapshot), and auto by the phone. What
+  is not done is a tint, never a colour, so it stays faint when iOS draws the Home Screen
+  in one colour. The Watch takes the look's own ring, never the page's accent: that is
+  darkened for the light face and its screen is always black. The small Lock Screen
+  widgets are iOS's own one colour and are left alone.
   The Friends tab is the ring in a card of its own (kept as it was, on request)
   and under it a card a person: name, what they wear, days over goal, and this
   week as seven bars in their colour. The thirty days and the weeks you have both
@@ -503,10 +513,13 @@ Single-file apps that share a design system:
   hides the colour bar, and a tracked day on the calendar is a leaf. Another
   icon's press takes it off whole. THE WIDGETS WEAR WHAT THE APP WEARS, on
   request, as Solva's do (`fuWidgetLook`): the snapshot carries `tint` for the
-  ring and three macro colours, the app's own NIGHT figures as hex since a
-  widget is always on black, for an icon's colour, the bar's or the Solvas
-  look. With no colour chosen no `tint` is sent and the widget draws its cream;
-  `tint` is optional in `FuelSnap.Day`. One way only: the bar of hues still moves the colour by itself and
+  ring, three macro colours, and `skin`: the page, the glow from its foot, the
+  headings and the water, which goes with the icon too. `FU_WL` is Solva's own
+  palette for each icon, held equal to `Looks.swift` by the suite; a hue off the
+  bar is worked out the same way. Solvas sends `sv` and its light or dark, and
+  draws a wreath, blocks and waves that rise with the day's water. With no
+  colour chosen none of it is sent and the widget is its cream on plain black;
+  all of it is optional in `FuelSnap`. One way only: the bar of hues still moves the colour by itself and
   never the icon, because iOS puts up a note on every icon change. Its Solvas
   sun sits off to the side, because a pale flame tip on a pale sun is one shape.
   Its widgets (Calories, Macros, Water) are `fuel2-ios/native/FuelWidgets`,
