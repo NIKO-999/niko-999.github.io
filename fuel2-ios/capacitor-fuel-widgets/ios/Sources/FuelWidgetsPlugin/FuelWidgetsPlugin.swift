@@ -3,6 +3,7 @@ import Capacitor
 import UIKit
 import Vision
 import AVFoundation
+import Speech
 #if canImport(VisionKit)
 import VisionKit
 #endif
@@ -24,14 +25,28 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "FuelWidgets"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "setSnapshot", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setIcon", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "tap", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scanLabel", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "scanBarcode", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "hear", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "hearStop", returnType: CAPPluginReturnPromise)
     ]
 
     /// The scanner on screen, held so its delegate lives as long as it does.
     private var scanHost: AnyObject?
+
+    /// One listen at a time: the engine feeding the microphone to the reader,
+    /// the request it feeds, the task reading it, the call waiting on the
+    /// last word, and the words so far.
+    private var hearEngine: AVAudioEngine?
+    private var hearRequest: SFSpeechAudioBufferRecognitionRequest?
+    private var hearTask: SFSpeechRecognitionTask?
+    private var hearCall: CAPPluginCall?
+    private var hearText = ""
+    private var hearTapped = false
 
     private var groupId: String { "group." + (Bundle.main.bundleIdentifier ?? "") }
 
@@ -40,6 +55,18 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func caps(_ call: CAPPluginCall) {
         let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupId) != nil
         call.resolve(["group": group])
+    }
+
+    /// A tap you feel, for the streak: a light one as each day ticks off, and
+    /// the phone's own success as today lands. iOS plays nothing where the
+    /// person has haptics off, so there is nothing to ask first.
+    @objc func tap(_ call: CAPPluginCall) {
+        let done = call.getString("k") == "done"
+        DispatchQueue.main.async {
+            if done { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+            else { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+            call.resolve()
+        }
     }
 
     /// A JPEG as base64, already upright (the page draws it through a canvas).
@@ -153,6 +180,145 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         #endif
         call.reject("unavailable")
+    }
+
+    /// SAY WHAT YOU ATE. The phone's own speech reader, and only on the
+    /// phone: requiresOnDeviceRecognition is set, and a phone that cannot
+    /// read speech by itself answers { unavailable: true } rather than send
+    /// the microphone to a server. The words so far go to the page as
+    /// "heard" events while it listens; the call itself answers once, with
+    /// { text } when the listening ends (hearStop, or the reader's own end),
+    /// { denied: true } when the microphone or speech reading is refused.
+    /// words are names the page already holds, handed to the reader so a
+    /// brand is heard as that brand.
+    @objc func hear(_ call: CAPPluginCall) {
+        SFSpeechRecognizer.requestAuthorization { status in
+            guard status == .authorized else { call.resolve(["denied": true]); return }
+            AVAudioSession.sharedInstance().requestRecordPermission { granted in
+                DispatchQueue.main.async {
+                    guard granted else { call.resolve(["denied": true]); return }
+                    self.hearStart(call)
+                }
+            }
+        }
+    }
+
+    private func hearStart(_ call: CAPPluginCall) {
+        hearEnd()
+        var found: SFSpeechRecognizer?
+        for id in [Locale.current.identifier, "en-AU", "en-US", "en-GB"] {
+            if let r = SFSpeechRecognizer(locale: Locale(identifier: id)), r.isAvailable, r.supportsOnDeviceRecognition {
+                found = r
+                break
+            }
+        }
+        guard let recognizer = found else { call.resolve(["unavailable": true]); return }
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.record, mode: .measurement, options: .duckOthers)
+            try session.setActive(true, options: .notifyOthersOnDeactivation)
+        } catch {
+            call.resolve(["unavailable": true])
+            return
+        }
+        let engine = AVAudioEngine()
+        let request = SFSpeechAudioBufferRecognitionRequest()
+        request.shouldReportPartialResults = true
+        request.requiresOnDeviceRecognition = true
+        let words = (call.getArray("words") ?? []).compactMap { $0 as? String }
+        if !words.isEmpty { request.contextualStrings = Array(words.prefix(100)) }
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else {
+            try? session.setActive(false, options: .notifyOthersOnDeactivation)
+            call.resolve(["unavailable": true])
+            return
+        }
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+            request.append(buffer)
+        }
+        engine.prepare()
+        do {
+            try engine.start()
+        } catch {
+            input.removeTap(onBus: 0)
+            try? session.setActive(false, options: .notifyOthersOnDeactivation)
+            call.resolve(["unavailable": true])
+            return
+        }
+        hearEngine = engine
+        hearRequest = request
+        hearCall = call
+        hearText = ""
+        hearTapped = true
+        hearTask = recognizer.recognitionTask(with: request) { [weak self] result, error in
+            DispatchQueue.main.async {
+                // an answer for a listen that has since been replaced is nobody's
+                guard let self = self, self.hearRequest === request else { return }
+                if let r = result {
+                    // the last answer after the microphone stops can be empty: the words already heard stand
+                    let said = r.bestTranscription.formattedString
+                    if !said.isEmpty {
+                        self.hearText = said
+                        self.notifyListeners("heard", data: ["text": said])
+                    }
+                    if r.isFinal { self.hearEnd(); return }
+                }
+                if error != nil { self.hearEnd() }
+            }
+        }
+    }
+
+    /// The microphone stops and the reader is told there is no more to come;
+    /// its last word ends the listen. If it never answers, the words so far
+    /// are the answer.
+    @objc func hearStop(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if let request = self.hearRequest {
+                self.hearMicOff()
+                request.endAudio()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    if self.hearRequest === request { self.hearEnd() }
+                }
+            }
+            call.resolve()
+        }
+    }
+
+    private func hearMicOff() {
+        guard let engine = hearEngine else { return }
+        if engine.isRunning { engine.stop() }
+        if hearTapped { engine.inputNode.removeTap(onBus: 0); hearTapped = false }
+    }
+
+    /// Everything put away, and the waiting call answered with what was heard.
+    private func hearEnd() {
+        hearMicOff()
+        hearRequest?.endAudio()
+        hearTask?.cancel()
+        let had = hearEngine != nil
+        hearEngine = nil
+        hearRequest = nil
+        hearTask = nil
+        if had { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+        if let waiting = hearCall {
+            hearCall = nil
+            waiting.resolve(["text": hearText])
+        }
+    }
+
+    /// The Home Screen icon, one of the eight Solva has (FU_ICO in the page).
+    /// An empty name is the one the app ships with. iOS shows its own note
+    /// each time it changes, so it is only asked when it would really change.
+    @objc func setIcon(_ call: CAPPluginCall) {
+        let asked = call.getString("name") ?? ""
+        let known = ["AppIcon-Gold", "AppIcon-Graphite", "AppIcon-Ember", "AppIcon-Green", "AppIcon-Teal", "AppIcon-Pink", "AppIcon-Solvas"]
+        let name: String? = known.contains(asked) ? asked : nil
+        DispatchQueue.main.async {
+            guard UIApplication.shared.supportsAlternateIcons else { call.resolve(["ok": false]); return }
+            if UIApplication.shared.alternateIconName == name { call.resolve(["ok": true]); return }
+            UIApplication.shared.setAlternateIconName(name) { err in call.resolve(["ok": err == nil]) }
+        }
     }
 
     @objc func setSnapshot(_ call: CAPPluginCall) {

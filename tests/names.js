@@ -57,7 +57,7 @@ const APPS = [
   /* cadence/about/ is the app's site: a static page, its own :root. */
   ['cadence/about/index.html'],
   ['fuel2/about/index.html'],
-  ['lift/about/index.html'],
+  ['solva/index.html'],
   /* natal/ joined the day it shipped: the birth-chart PWA. Standalone,
      not a shell consumer; its tokens live in natal/css/style.css. */
   ['natal/index.html', 'natal/css/style.css', 'natal/js/app.js', 'natal/js/engine.js', 'natal/js/wheel.js', 'natal/js/sky.js'],
@@ -784,6 +784,45 @@ for (const app of APPS) {
   /* the listing quotes the camera string the build writes, word for word */
   const cw = (wf.match(/NSCameraUsageDescription -string "([^"]+)"/) || [])[1], cl = (listing.match(/\*\*Camera:\*\*[^\n]*\n"([^"]+)"/) || [])[1];
   ok('fuel2: the listing\'s camera string is the one the build writes', !!cw && cw === cl, { build: cw, listing: cl });
+  /* THE MICROPHONE NEEDS TWO STRINGS OR iOS ENDS THE APP WHERE IT ASKS: one
+     for the microphone and one for reading speech. Both written by the build,
+     both quoted by the listing, and the plugin that listens is held to the phone */
+  const mw = (wf.match(/NSMicrophoneUsageDescription -string "([^"]+)"/) || [])[1], ml = (listing.match(/\*\*Microphone:\*\*[^\n]*\n"([^"]+)"/) || [])[1];
+  const sw = (wf.match(/NSSpeechRecognitionUsageDescription -string "([^"]+)"/) || [])[1], sl = (listing.match(/\*\*Speech:\*\*[^\n]*\n"([^"]+)"/) || [])[1];
+  ok('fuel2: the build writes why it wants the microphone and speech, and the listing quotes both', !!mw && mw === ml && !!sw && sw === sl, { mw, ml, sw, sl });
+  const plug = read('fuel2-ios/capacitor-fuel-widgets/ios/Sources/FuelWidgetsPlugin/FuelWidgetsPlugin.swift').replace(/^\s*\/\/.*$/gm, '');
+  ok('fuel2: the plugin that listens reads speech on the phone or not at all, and both its methods are registered',
+    /request\.requiresOnDeviceRecognition = true/.test(plug) && /r\.supportsOnDeviceRecognition/.test(plug) && /CAPPluginMethod\(name: "hear"/.test(plug) && /CAPPluginMethod\(name: "hearStop"/.test(plug) && /@objc func hear\(/.test(plug) && /@objc func hearStop\(/.test(plug) && /^import Speech$/m.test(plug));
+  /* THE ICONS THE PAGE CAN ASK FOR ARE IN THE BUILD: a name the phone does not
+     have fails silently there, so the page's list is read and held against
+     the pictures, the plugin's own list, the script that names them to Xcode
+     and the step of the build that opens the archive to look */
+  {
+    const ico = (read('fuel2/index.html').match(/var FU_ICO = (\[\[[^;]*\]\]);/) || [])[1], list = ico ? JSON.parse(ico.replace(/'/g, '"')) : [];
+    const asked = list.map((q) => q[2]).filter(Boolean), wfl = read('.github/workflows/fuel2-testflight.yml'), arb = read('fuel2-ios/native/add-widgets.rb').replace(/^\s*#.*$/gm, '');
+    const png = (f) => { const p = path.join(ROOT, f); if (!fs.existsSync(p)) return [0, 0, -1]; const b = fs.readFileSync(p); return [b.readUInt32BE(16), b.readUInt32BE(20), b[25]]; };
+    const small = list.map((q) => png('fuel2/icons/' + q[0] + '.png')), big = asked.map((n) => png('fuel2-ios/assets/icons/' + n + '.png'));
+    ok('fuel2: every icon the page can ask for is in the iPhone build (1024 square, no transparency), known to the plugin, named to Xcode and looked for in the archive',
+      list.length === 8 && asked.length === 7 && list[0][2] === '' && small.every((q) => q[0] === 180 && q[1] === 180) && big.every((q) => q[0] === 1024 && q[1] === 1024 && q[2] === 2)
+      && asked.every((n) => plug.indexOf('"' + n + '"') > 0) && /CAPPluginMethod\(name: "setIcon"/.test(plug) && /@objc func setIcon\(/.test(plug) && /setAlternateIconName\(name\)/.test(plug)
+      && /ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES/.test(arb) && /'assets', 'icons', 'AppIcon-\*\.png'/.test(arb)
+      && asked.every((n) => new RegExp('for N in [^;]*\\b' + n.slice(8) + '\\b').test(wfl)) && /CFBundleIcons:CFBundleAlternateIcons:AppIcon-\$N/.test(wfl) && /FUEL2\.xcarchive\/Products\/Applications\/App\.app\/Info\.plist/.test(wfl),
+      { list, small, big });
+  }
+  /* the Solvas look's face is in the app's own folder, so the iPhone build carries it, and its licence travels with it */
+  ok('fuel2: the Solvas look ships its face with its licence, in the folder the build copies', fs.existsSync(path.join(ROOT, 'fuel2/lexend.woff2')) && fs.readFileSync(path.join(ROOT, 'fuel2/lexend.woff2')).equals(fs.readFileSync(path.join(ROOT, 'lift/lexend.woff2'))) && /SIL OPEN FONT LICENSE/i.test(read('fuel2/lexend-OFL.txt')) && /url\(lexend\.woff2\)/.test(read('fuel2/index.html')) && /cp -R \.\.\/fuel2\/\. www\/fuel2\//.test(read('fuel2-ios/build-www.sh')));
+  /* the two apps draw one picture: Fuel's terraces and frond are Lift's own, character for character */
+  {
+    const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); return i < 0 || j < 0 ? '' : s.slice(i, j).trim(); };
+    const lf = read('lift/index.html'), fu = read('fuel2/index.html');
+    const t1 = cut(lf, 'function terraces(w,h,o={})', '/* a palm frond'), f1 = cut(lf, 'function frond(L,n,on,c,off,sw=1)', '/* a frangipani'), n1 = cut(lf, 'var NIGHT = {', 'var night = ');
+    ok('fuel2: the Solvas art is Lift\'s own terraces, frond and night map, not a copy that has drifted', t1.length > 400 && f1.length > 300 && n1.length > 400 && fu.indexOf(t1) > 0 && fu.indexOf(f1) > 0 && fu.indexOf(n1) > 0, [t1.length, f1.length, n1.length, fu.indexOf(t1), fu.indexOf(f1), fu.indexOf(n1)]);
+  }
+  /* the widget's ring colour is an OPTIONAL field, so a snapshot written before it still decodes, and both Home Screen rings and the Macros heading read it */
+  {
+    const sn = read('fuel2-ios/native/FuelWidgets/Snapshot.swift'), fw = read('fuel2-ios/native/FuelWidgets/FuelWidgets.swift');
+    ok('fuel2: the widgets take the look\'s colour from the snapshot, as an optional field, and fall back to the cream', /var tint: String\?/.test(sn) && /var ink: Color \{ Color\(hex: tint\) \}/.test(sn) && (fw.match(/d\?\.ink \?\? \.fuelLog/g) || []).length === 3 && /if \(lk\.tint\) o\.tint = lk\.tint;/.test(read('fuel2/index.html')), (fw.match(/d\?\.ink \?\? \.fuelLog/g) || []).length);
+  }
   /* the font's licence travels with the font, and the marketing page stays on the website */
   const bw = read('fuel2-ios/build-www.sh');
   ok('fuel2: the app ships Inter with its licence, and without the marketing page', fs.existsSync(path.join(ROOT, 'arc/fonts/OFL.txt')) && /SIL OPEN FONT LICENSE Version 1\.1/.test(read('arc/fonts/OFL.txt')) && /The Inter Project Authors/.test(read('arc/fonts/OFL.txt')) && /cp \.\.\/arc\/fonts\/\* www\/arc\/fonts\//.test(bw) && /test -f www\/arc\/fonts\/OFL\.txt/.test(bw) && /rm -rf www\/fuel2\/about/.test(bw));

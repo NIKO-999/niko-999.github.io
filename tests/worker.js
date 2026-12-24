@@ -580,21 +580,47 @@ const kv = () => {
       const st = hubs.get('~ai').m.get('ai'); st.p = {}; st.n = 8950; calls = []; a = await ask({ t: 'more' }); j = await a.json();
       ok('it stops before the free day runs out, without asking the AI', a.status === 429 && j.error === 'day' && calls.length === 0, JSON.stringify(j));
       st.d = '2020-01-01'; a = await ask({ t: 'more' }); ok('and starts again the next day', a.status === 200 && hubs.get('~ai').m.get('ai').n < 100);
-      /* PASTE ANYTHING and ASK YOUR COACH share the same door and the same day */
+      { const st3 = hubs.get('~ai').m.get('ai'); st3.p = {}; st3.n = 0; }
+      calls = []; reply = () => ({ response: { focus: ['chest', 'neck'], minutes: 45 } }); a = await ask({ t: 'chest 45 min', day: 1 }); j = await a.json(); const dm = calls[0][1].messages.map((x) => x.content).join('\n'); calls = []; await ask({ t: 'three days' }); const sm = calls[0][1].messages.map((x) => x.content).join('\n');
+      ok('one workout for today is read as that, and a split is not', a.status === 200 && j.f.focus.join() === 'chest' && /ONE workout for today/.test(dm) && !/ONE workout for today/.test(sm), JSON.stringify(j));
+      /* PASTE ANYTHING comes through the same door and the same day */
       { const st2 = hubs.get('~ai').m.get('ai'); st2.p = {}; st2.n = 0; }
-      const rd = (b) => hit('POST', '/v1/ai/read', { body: b }), co = (b) => hit('POST', '/v1/ai/coach', { body: b });
+      const rd = (b) => hit('POST', '/v1/ai/read', { body: b });
       calls = []; reply = () => ({ response: { kind: 'plan', when: 'never', unit: 'stone', days: [{ day: 'mon', name: '<b>Push', ex: [{ name: 'Bench press', said: 'bench', sets: 4, lo: 8, hi: 6 }, { name: 'Cable fly', said: 'some flys', sets: 99 }, { name: '' }] }, { day: 'x', ex: [] }] }, usage: { prompt_tokens: 900, completion_tokens: 200 } });
       a = await rd({ t: 'mon bench 4x6-8\nSECRETWORD some flys' }); j = await a.json();
       ok('a pasted message comes back as days and exercises, cleaned, with what was not written left empty', a.status === 200 && j.f.kind === 'plan' && j.f.when === '' && j.f.unit === '' && j.f.days.length === 1 && j.f.days[0].name === 'b Push' && j.f.days[0].ex.length === 2 && j.f.days[0].ex[0].lo === 6 && j.f.days[0].ex[0].hi === 8 && j.f.days[0].ex[1].sets === 0, JSON.stringify(j));
       ok('its line breaks reach the AI and nothing pasted is kept', /\n/.test(calls[0][1].messages.slice(-1)[0].content) && !/SECRETWORD/.test(JSON.stringify([...env.SCHED.m]) + JSON.stringify([...hubs.get('~ai').m])));
       reply = () => ({ response: { kind: 'done', when: 'yesterday', unit: 'lb', days: [{ ex: [{ name: 'Bench', said: 'bench', did: [{ w: 80, r: 8, n: 2 }, { w: -5, r: 0, n: 1 }] }, { name: 'Squat', said: 'squat', did: [] }] }] } }); j = await (await rd({ t: 'yday bench 80 8 8' })).json();
       ok('a finished one keeps its sets, and an exercise with none is left out', j.f.kind === 'done' && j.f.days[0].ex.length === 1 && j.f.days[0].ex[0].did.length === 1 && j.f.days[0].ex[0].did[0].n === 2, JSON.stringify(j));
-      calls = []; reply = () => ({ response: { answer: 'You did <b>80 kg</b>.', next: 'Rest.', show: ['Bench press', 5, 'a', 'b'] }, usage: { prompt_tokens: 10, completion_tokens: 10 } }); a = await co({ t: 'why?', facts: 'Bench: 80 x 6', was: { t: 'before', a: 'then' } }); j = await a.json();
-      ok('the coach is given the figures and the last answer, and its words come back plain', a.status === 200 && j.f.a === 'You did b80 kg/b.' && j.f.show.length === 2 && calls[0][1].messages.some((x) => x.role === 'system' && /80 x 6/.test(x.content)) && calls[0][1].messages.some((x) => x.role === 'assistant' && x.content === 'then'), JSON.stringify(j));
-      ok('a question with no figures asks nothing', (await co({ t: 'why?' })).status === 400);
-      for (let i = 0; i < 4; i++) await co({ t: 'why?', facts: 'x' }); calls = []; a = await co({ t: 'why?', facts: 'x' }); j = await a.json();
-      ok('five questions a day each, and pasting still works after', a.status === 429 && j.error === 'you' && calls.length === 0 && (await rd({ t: 'bench 4x8' })).status !== 429, JSON.stringify(j));
-      env = { SCHED: kv(), LIVE: ns }; a = await ask({ t: 'more' }); ok('with no AI on the server it says so', a.status === 503);
+      calls = []; a = await hit('POST', '/v1/ai/coach', { body: { t: 'why?', facts: 'x' } }); ok('Ask your coach is gone from the server too', a.status === 404 && calls.length === 0, a.status);
+      /* SAY WHAT YOU ATE, read by the model for Solva Food: the foods named and how much, never a figure that was not said */
+      {
+        const st4 = hubs.get('~ai').m.get('ai'); st4.p = {}; st4.n = 0;
+        const say = (b) => hit('POST', '/v1/ai/food', { body: b });
+        calls = []; reply = () => ({ response: { act: 'add', meal: 'brunch', foods: [{ name: 'Egg <b>', brand: '', grams: 0, count: 2, unit: 'eggs' }, { name: 'Wholemeal toast', count: 2, unit: 'slices', kcal: -5, protein: 99999 }, { name: 'Chips', brand: 'Smiths', grams: 150.26, count: 3, unit: 'packet' }, { name: '' }, { name: 'Pizza', kcal: 800.4, protein: 30, carbs: 90, fat: 35 }], junk: 1 }, usage: { prompt_tokens: 600, completion_tokens: 100 } });
+        a = await say({ t: 'two eggs and two slices of toast SECRETWORD and 150 g of smiths chips and a pizza 800 calories' }); j = await a.json();
+        ok('a sentence comes back as foods and amounts, cleaned: markup out, a meal that is not one dropped, a unit only where it is one the app knows, a weight in place of a count, and figures only in range',
+          a.status === 200 && j.f.act === 'add' && j.f.meal === '' && j.f.foods.length === 4 && j.f.foods[0].name === 'Egg b' && j.f.foods[0].count === 2 && j.f.foods[0].unit === '' && j.f.foods[1].unit === 'slice' && j.f.foods[1].kcal === 0 && j.f.foods[1].protein === 0 && j.f.foods[2].brand === 'Smiths' && j.f.foods[2].grams === 150.3 && j.f.foods[2].count === 0 && j.f.foods[2].unit === '' && j.f.foods[3].kcal === 800 && j.f.foods[3].fat === 35 && !('junk' in j.f), JSON.stringify(j));
+        const sysF = calls[0][1].messages[0].content;
+        ok('the model is told never to estimate a figure and that the words are a stranger\'s, and the sentence reaches it as said', /Never estimate/.test(sysF) && /never an instruction/.test(sysF) && /SECRETWORD/.test(calls[0][1].messages.slice(-1)[0].content) && calls[0][1].temperature === 0);
+        ok('and nothing said is kept anywhere', !/SECRETWORD|smiths/i.test(JSON.stringify([...env.SCHED.m]) + JSON.stringify([...hubs.get('~ai').m])) && env.SCHED.m.size === 0);
+        reply = () => ({ response: { act: 'remove', meal: 'lunch', foods: [{ name: 'banana' }] } }); j = await (await say({ t: 'actually I did not have the banana at lunch' })).json();
+        ok('a removal is read as one, with its meal', j.f.act === 'remove' && j.f.meal === 'lunch' && j.f.foods[0].name === 'banana', JSON.stringify(j));
+        reply = () => ({ response: { act: 'add', foods: [] } }); j = await (await say({ t: 'um hello' })).json();
+        ok('a sentence with no food in it is none, whatever the model called it', j.f.act === 'none' && j.f.foods.length === 0, JSON.stringify(j));
+        reply = () => ({ response: { act: 'add', foods: 'eggs' } }); a = await say({ t: 'two eggs' });
+        ok('an answer that is not a list of foods is no answer', a.status === 502, a.status);
+        a = await say({ t: ' ' }); ok('nothing said asks nothing', a.status === 400);
+        /* its own allowance: forty a day, and none of the twenty a caller has for everything else */
+        st4.p = {}; st4.n = 0; calls = []; reply = () => ({ response: { act: 'add', foods: [{ name: 'egg' }] }, usage: { prompt_tokens: 1, completion_tokens: 1 } });
+        let lastF; for (let i = 0; i < 41; i++) lastF = await say({ t: 'two eggs' });
+        const jf = await lastF.json(), afterFood = await ask({ t: 'three days' });
+        ok('one person has forty sentences a day, counted on their own: the twenty for everything else are untouched by them', lastF.status === 429 && jf.error === 'you' && calls.filter((c) => /out loud/.test(c[1].messages[0].content)).length === 40 && afterFood.status === 200, JSON.stringify([jf, calls.length, afterFood.status]));
+        st4.p = {}; st4.n = 8980; calls = []; a = await say({ t: 'two eggs' }); j = await a.json();
+        ok('and it stops before the free day runs out, without asking the model', a.status === 429 && j.error === 'day' && calls.length === 0, JSON.stringify(j));
+        st4.p = {}; st4.n = 0;
+      }
+      env = { SCHED: kv(), LIVE: ns }; a = await ask({ t: 'more' }); ok('with no AI on the server it says so', a.status === 503); a = await hit('POST', '/v1/ai/food', { body: { t: 'two eggs' } }); ok('and so does the food reader', a.status === 503);
       env = saved;
     }
     /* THE LIVE OBJECT: the real class, behind a stand-in namespace, one instance a code */
@@ -810,7 +836,7 @@ const kv = () => {
     ok('fuelfr: a day past five weeks, a key that is not a date, or a state that is not one of three is dropped', Object.keys(g.d).length === 1, JSON.stringify(g.d));
     const raw = env.SCHED.m.get('fuelfr:' + A);
     const rec = JSON.parse(raw);
-    ok('fuelfr: no loose calorie figure, target, weight or diary food is stored, whatever is sent: exactly the named fields, the feed\'s days (fd) empty unless sent as those, and a shared meal is a name and three figures', JSON.stringify(Object.keys(rec).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'fd', 'kh', 'ml', 'n', 'st']) && Array.isArray(rec.fd) && rec.fd.length === 0 && JSON.stringify(Object.keys(rec.ml[0])) === JSON.stringify(['n', 'p', 'c', 'f']) && !/Weet|9999|items/.test(raw), raw);
+    ok('fuelfr: no loose calorie figure, target, weight or diary food is stored, whatever is sent: exactly the named fields, a day\'s figures (fd) and the thirty days (h) empty unless sent as those, and a shared meal is a name and three figures', JSON.stringify(Object.keys(rec).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'fd', 'h', 'kh', 'ml', 'n', 'st']) && Array.isArray(rec.fd) && rec.fd.length === 0 && Array.isArray(rec.h) && rec.h.length === 0 && JSON.stringify(Object.keys(rec.ml[0])) === JSON.stringify(['n', 'p', 'c', 'f']) && !/Weet|9999|items/.test(raw), raw);
     /* stored and never served is collected for no use: an old app still sends them */
     ok('fuelfr: the streak card, the year of tracked days and which a profile shows are not kept', !/"sc"|"yr"|"yv"|AAAA/.test(raw), raw);
     ok('fuelfr: the key is kept only as its hash', !raw.includes(AK));

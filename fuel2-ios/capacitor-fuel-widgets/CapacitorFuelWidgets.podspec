@@ -11,6 +11,6 @@ Pod::Spec.new do |s|
   s.source_files = 'ios/Sources/FuelWidgetsPlugin/**/*.{swift,h,m}'
   s.ios.deployment_target = '14.0'
   s.dependency 'Capacitor'
-  s.frameworks = 'Vision', 'UIKit'
+  s.frameworks = 'Vision', 'UIKit', 'Speech'
   s.swift_version = '5.1'
 end

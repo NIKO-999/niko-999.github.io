@@ -24,20 +24,67 @@ Single-file apps that share a design system:
   lifting never. A week is judged by the goal it HAD (`S.gh`, `lfGoalAt`).
   Cycle: spotting is its own map (`S.cy.sp`) that nothing counting periods
   can see; `S.cy.sv` is mild 1 / strong 2, and mild never holds a weight.
+  Its advice (`lfCySay`) is put together from what was logged, so no two logs
+  read the same: `CY_ONE` one symptom, `CY_FL` bleeding with one, `CY_TWO` a
+  pair, and `CY_ADD` a line for each thing left over. What happens to the
+  weights is worked out (`lfCyWt`) and never written into those sentences. A
+  day off uses `CY_OFF`, a day with nothing logged `CY_CALM`. No phase names.
+  On request it never mentions pads, tampons or seeing a doctor. Home logs in
+  one press (`#lfCyPlus`), the Cycle view says the next 7 days (`lfCyNext`:
+  days, never a workout), and past periods are pressed in by their first day
+  (`lfCyPastSheet`). A Flo file or Apple Health is not built: neither has been
+  tried on real data.
+  iCloud backup (`icl*`, tested by `tests/icloud.js`): on request, in place of any
+  sign-up; nothing in the app or on its site talks about accounts, and the site
+  says only "No ads". It saves by itself to the person's own iCloud key-value
+  store, and a new install is offered it back. Never written over a copy another
+  install made: that waits for Restore or Replace. Apple forbids health data in
+  iCloud, so the cycle, body weight, the day's log and anything from Apple Health
+  are left out by name (`ICL_NO`). In a build only with the `icloud` box ticked,
+  which needs iCloud ticked once for the App ID (`ios-wrapper/SETUP-CLOUD.md`).
+  Settings is a card of icons in the middle of the screen (`lfSetFill`, `.is-mid`),
+  on request: a press turns a thing on and its icon lights in the app colour, with
+  On or Off under it so it is never colour alone. Sex and Backup open a small card of
+  their own over it, one card on screen at a time. The how-to videos and the guide to
+  putting a program in were taken out of it on request.
+  You, the exercise menu, Log cardio, Log a class and the cycle log are
+  icons too (`LF_II`, `.st-g`, `lfIiPick`, `lfMenuIcons`), on request, chosen off
+  before-and-after pictures: a drawing, a short word, and lit while it is picked. The
+  words are short, so the full name is the `aria-label`. Numbers stay numbers: Home
+  and the sets are not icons. Move up and Move down were taken off the exercise menu,
+  so an exercise is HELD AND DRAGGED (`lfDragOn`), Alt and the arrows on a keyboard.
+  How long is one row: 20, 30, 45, 60 and Other.
+  Quick actions is your split with its seven days on a card, then two columns of one
+  button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
+  of icons under headings was not liked. An odd one out is a full row, never a hole.
   Describe your split (`aiPanel`, `/v1/ai/split`): Cloudflare's AI turns a
   sentence into FACTS (days, minutes, kit, what to go easy on) and `aiBuild`
   makes the split from the library, so nothing in it can be invented. The
   worker counts neurons in one `LIVE` object and stops under the free 10,000
   a day; the same facts can be picked by hand when it is used up. Asked once
   (`lift.ai.v2`, `c` when the cycle is part of it) before anything typed leaves.
+  Workout for the day has the same two ways in (`lfPasteSheet`): Describe sends
+  `day: 1` to the same route and `aiDayOf` turns the muscles into one day,
+  built by `aiBuild` like a split's; Paste is what follows.
+  What either makes is drawn as the website draws it, on request (`aiDays`): a
+  bar in the app colour (a leaf in Solvas), the day over what it trains, the
+  weekday on the right, days off quiet, every day shut at first. A list that is
+  PASTED opens there too; typed, it keeps the box. Placeholders are a few plain
+  words ("Type something", "Paste it here"), never a worked example.
   Paste anything: a plain list is still read by `planParse`; a message
   (`rdNeed`) or a session already done (`rdDone`) goes to `/v1/ai/read`,
   which returns names and figures as written, and the app fills gaps and
   says so. Done ones land in the history on their day (`rdLog`).
-  Ask your coach (`lfCoachSheet`, `/v1/ai/coach`, five a day): the app works
-  out every figure (`coFacts`) and draws them; `coGuard` drops a sentence
-  with a figure it was not sent, or one that changes an exercise. The
+  Ask your coach (a question box answered by the AI) was built and taken out
+  on request; the coach's own lines on a lift and on the cycle are not it. The
   period has no words box: on request, its buttons are quicker.
+  A training plan's card is a poster: its name in big letters IN FRONT, a real
+  anatomy figure behind them with what the plan trains lit in the app colour,
+  fading out into the card, the week under it. Black on the dark page, cream on
+  the light. `lift/body` is four views and a mask a plan (`tools/plan-body`);
+  the makers must stay credited, behind Credits at the foot of Settings
+  (`#lfCredit`): the licence asks for it, so it is never taken out. 3D gym
+  kit was drawn and turned down for it.
   The Solvas theme (built as Bali: `lfBali`, `lift.look.v1`) is a whole look picked in Appearance, not an
   accent: paper and rice terraces by day, black and charcoal with dark green
   hills by night, never green behind a card. Its sheet is built in the head
@@ -47,6 +94,11 @@ Single-file apps that share a design system:
   app's own on request. The stories (a finished workout, the week,
   the month) follow it through `lfShPal` and `lfShPen`; stickers, widgets and
   the Watch do not.
+  The Friends tab is the ring in a card of its own (kept as it was, on request)
+  and under it a card a person: name, what they wear, days over goal, and this
+  week as seven bars in their colour. The thirty days and the weeks you have both
+  kept are on their page. `frWk7` finds where a friend's thirty days end from
+  their last workout, because they end on the day their phone sent them.
   How a workout felt (`LF_FT`): Standard is one button for neither strong nor weak,
   neither easy nor hard, on request; the coach plans from it as from nothing said.
   THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
@@ -57,6 +109,52 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  THE FESTIVE BADGES ARE THINGS, NOT PINS, on request ("rare badges for days
+  like Christmas Eve, Christmas Day and New Year's, with their own rare look"):
+  a tier of their own (`x`, Festive) in `BD_SCENE`, drawn whole in 3D. A snow
+  globe (24 Dec), an emerald present (25), a red boxing glove (26), a pocket
+  watch at a minute to twelve (31), a gold firework (1 Jan), and a snowflake
+  with five stones for all five days in one season, December to January. Each
+  moves, and a tap makes it do its own thing. Not won, the slot says ??? like a
+  hidden one: only the heading says there are six. A colour that is not metal
+  takes a third of the studio's light (`K.mat`) or it comes out a pastel, and a
+  point's size ignores the lens, so it is written 4.5 times up (`K.dots`).
+  Change one and redraw its picture: `ONLY=` on `tools/badge-stills-render.js`,
+  `MERGE=1` on `make-badge-stills.py`, and the `s1` in `bdKey` and
+  `bdStaticUrl` goes up, never `BD_VER`, which fetches every badge again.
+  Its site is `solva/` (`lift/about/` only forwards there): `index.html` is a bar
+  over a frame, whose icon opens the looks to pick from, on request (a row of all
+  eight was there first),
+  `colour.html` the seven colours (one page, the hash says which), `site.html`
+  Solvas. The split scene is about guesswork, on request: three
+  questions turned over to answers counted off the split drawn under them, then
+  "Guesswork, gone." The scene after the split is the month, wrapped (`story.js`), chosen after
+  a calendar and then progressive overload were both turned down: four pages of
+  the app's own month story, drawn by a copy of its pen (`lfWrapDraw`,
+  `lfShPen`, `lfBali.page`), so a change to that drawing is made in both. Its
+  calendar page and its strength graph are left out on purpose. No scene
+  has a speed limit: one was built on request and taken out on request, with
+  the sections cut by about 40%, so a swipe goes straight through.
+  Medals and friends
+  were scenes and were replaced on request, as were muscle targets and a
+  mid-workout swap after them. What stands there now is the training plans, then
+  the month, then the widgets with the Watch (`scenes.js`, `scenes.css`). The
+  plans are four of the app's sixteen (`lfPlansSheet`), few on request, no two
+  lighting the same muscle (chest, quads, back, glutes), whose
+  Details turns the card over to its week: the app's own names, words and
+  posters (2.28: the name in big letters over the body, what it trains lit in
+  the picked look), painted into one canvas a card because three layers and a
+  blend are too much to redo as it turns. `solva/body/` is a copy of the four
+  plans' share of `lift/body`, and its licence asks for the Credits link at the
+  foot of both pages, so that is never taken out. The page ends on the icon
+  stepping aside and Solva sliding out from behind it, lit softly in the look's
+  colour (`signoff`), on request; the widgets and Watch are drawn off
+  `ios-wrapper/native`. Solva is ON the App Store (since
+  November 2026), so nothing on the site says coming soon: Get Solva sits in the
+  bar and again at the foot, and the bar's goes while the foot's is up. The closing list (`extras`) is four features the owner
+  named, each with a small drawing in place of a tick: warm-ups and drop sets,
+  the cycle, the calendar as that look draws it, and friends. A change to either is made here too. The globe's 184 million is IHRSA's count for
+  2019; the 230 million often quoted was its goal for 2030, not a count.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One
@@ -159,7 +257,104 @@ Single-file apps that share a design system:
   and servings, and History logs the fixed food. Left is worked out from
   the rounded Goal, Training and Eaten it sits under; a weight is kept to
   the gram, so pounds read back as typed.
+  Say what you ate (App Store only): a microphone in the add page's search
+  box. `hear` on the FuelWidgets plugin is Apple's speech reader held to the
+  phone (`requiresOnDeviceRecognition`; a phone that cannot answers
+  unavailable, never a server), and the website has no button at all.
+  `fuSayParse` turns the words into foods and amounts, `fuSayFind` matches
+  each on the phone alone (what you had, what you typed in, the built-in
+  list, the cooked one unless raw is said; a word said has to START a word
+  of the name), and `fuSaySheet` shows it, ticked, to log in one press:
+  never logged unseen. A row opens the food's amount page, which offers
+  another food through the add page as a picker (`pk.into === 'say'`). A
+  pause of 2.4 s ends the listening, as does the mic. Chosen off pictures:
+  the mic in the box, not a round button over the list.
+  Reported as said, shown, the mic pressed and "no match", and it was three
+  faults. THE WORDS IN THE BOX ARE THE WORDS USED (`fuSayJoin`): the phone's
+  last answer after a stop can be empty, and after a pause its reader can
+  start again from nothing, so an empty answer changes nothing and a restart
+  is added on; a stop says Got it at once and waits 900 ms at most. Words
+  said TO the app are not the food (`SAY_NOT`: "log that", "in", "to
+  lunch"). A word that finds nothing is tried under its other name
+  (`SAY_AKA`, yogurt, toast, a protein shake), after your own foods. A row
+  with no match searches on the one press (`o.go`), which sends that name
+  to Open Food Facts; the privacy page says so. (It is looked up by itself
+  now once searching is allowed: see below.)
+  A FOOD SAID THAT IS NOT ON THE PHONE IS LOOKED UP, on report ("Smiths
+  chips" said, No match shown, a typed search full of them): `fuSayLook` runs
+  the pressed search's own `fuOffSearch` for the row with no press, ONLY once
+  looking food up online has been allowed (`S.off`); before that the row waits
+  for its tap, where that is asked. `fuSayBest` takes an answer only where it
+  carries the words said: every word and the row is ticked, some and it is the
+  Closest match, unticked, none and the row says No match found. The list is
+  carried from sheet to sheet, so an answer repaints whichever is up
+  (`items.paint`). What is sent is the food's name, never the amount.
+  A NEW FOOD CAN BE SAID WHOLE, on request, as the quick way to add one no
+  database has: Enter macros has a microphone third in the row with the two
+  cameras (`#fuOwnSay`, App Store only), `fuHearOnce` is one listen for a page
+  that is not the add page (a 3.2 s pause, since figures are read off a
+  packet), and `fuSayFood` turns "original chips by Smiths, 148 calories, 2
+  protein, 14 carbs, 9 fat, 27 grams" into the boxes. WHICH SIDE THE FIGURES
+  ARE ON IS DECIDED ONCE FOR THE SENTENCE: it is read both ways and the reading
+  that gives more of the four a figure is kept, a tie going to the number
+  first; a macro's word with no figure beside it is part of the name (a
+  protein bar). The brand is what follows "by" or "brand", or the front of the
+  name where this phone already has that brand. `fuSayFill` fills only what
+  was said, and nothing is kept until the button at the foot is pressed.
+  TAP TO TALK IS ONE PRESS FROM ANY SCREEN, on request ("as easy and as
+  understanding as it can be"): a microphone stands between the bar and the
+  plus (`#fuBarSay`, App Store only) and opens the add page already listening.
+  THE MEAL SAID IS THE MEAL IT GOES TO (`fuSayMeal`: "for breakfast", "to my
+  snacks"); with none said it is the clock's.
+  REMOVING IS SAID THE SAME WAY: a sentence that OPENS on remove, delete, clear
+  or undo never adds. `fuSayRmItems` looks for each thing said in that day's
+  entries, the meal named or this meal first and the newest first, a calorie
+  figure being the quick add of that size and "that" the last thing logged, and
+  `fuSayRmSheet` shows them ticked: nothing is taken off unseen, and one press
+  removes with an Undo. On Enter macros the same words empty a box
+  (`fuSayClear`, `fuSayWipe`): "remove calories" the energy alone, "remove
+  protein and fat" those two, "remove all" every box, each with an Undo.
+  A FOOD NOTHING HAS IS SAID OFF ITS PACKET: its row carries a microphone beside
+  the search, which opens Enter macros with the name in and listening (`o.say`),
+  and what is added there comes back as that row at the amount said. THE
+  CALORIES OFF THE BACK AND A NAME ARE ENOUGH there now: Enter macros refuses
+  only when there is neither energy nor a macro.
+  THE AI IS THE FALLBACK AND NEVER THE READER, on request, to make the voice
+  the strongest thing here. The rules read every sentence first, on the phone.
+  Where they are left with a food they cannot place, or with nothing, the same
+  words can go to `/v1/ai/food` (`fuAiFood`, the worker's `aiSay`, Llama on
+  Cloudflare through `aiGo`, forty a day a caller under its own letter so a
+  day of logging does not spend Solva's twenty). ONLY ONCE ALLOWED (`S.ai`,
+  `fuAiAllowed`): until then the list offers one line, Have an AI read this,
+  and that press is the consent, TWO SHORT LINES on request (it went in as two
+  paragraphs). What leaves is the words on the screen and nothing else. IT
+  NEVER SAYS A FIGURE THAT WAS NOT SAID: it returns names, amounts, the meal and
+  add-or-remove; calories and macros come from the phone and the databases
+  (`fuAiItems` finds each by `fuSayFind`). Its reading replaces the rules' only
+  where it places at least as many foods, never a list changed by hand
+  (`items.touched`), and the line under the list says which happened: read by
+  the AI, the same way, no food, spent, or unreachable. A removal it reads
+  opens the remove page with the names handed over whole (`o.names`), never as
+  a sentence to split again. The switch is on You, Your data.
+  A NAME SAID WITH ITS CALORIES IS A FOOD, NOT A QUICK ADD, by the rules alone:
+  "pizza 800 calories 30 protein" was logged as 800 with the pizza thrown away.
+  It is a new food with exactly the figures said (`fuSayNewFood`), kept as one
+  of yours when logged; with no name it is the quick add it always was.
+  A CALORIE FIGURE SAID IS A QUICK ADD, on request ("can 5000cals"):
+  `fuSayParse` reads a number beside cal / cals / calories / kcal / kJ as
+  `qk`, thousands said as words included, and `fuSayItems` makes the Quick
+  add tile's own entry of it: calories and nothing else, shown on the list
+  first, its row its own tick, and nothing kept as a food.
+  SUPPLEMENTS ARE BUILT IN (`SUPS`), asked for off Supplement Mart's page and
+  told "they need to be right". Their own site is not the source: its terms
+  forbid copying it. The products come from Open Food Facts and EVERY FIGURE
+  WAS READ OFF THE PHOTO OF ITS LABEL, because listings were wrong by half.
+  No readable label, no row; add one the same way, never from a listing. A
+  scan takes the built-in one before Open Food Facts and after what a Fuel
+  user shared; said aloud, one needs its maker's name.
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
+  The four tabs run end to end, on report: they start with the search box and
+  end with the tiles, the room between shared evenly (`.fu-atabs`).
   Its privacy page is `fuel2/privacy.html` and You links it absolute,
   in a new tab: a Home Screen app has no back button, so a page opened
   inside it cannot be left. Its App Store shell is `fuel2-ios/`, Lift's
@@ -168,6 +363,26 @@ Single-file apps that share a design system:
   icon is a flame with Lift's own heavy bar cut out of it, on the same
   violet glow as Lift's, so the two read as siblings: both are written
   to every size by `tools/make-icons.js`, never edited by hand.
+  The Home Screen icon is one of Solva's eight, on request, with the flame in
+  the bar's place (`FU_ICO`, `fuel2.icon.v1`, drawn by `make-icons.js colours
+  fuel2`): picked in Appearance and asked of the phone by `setIcon` only ever on
+  a press. THE APP'S COLOUR GOES WITH IT, as Solva's does, on request (it went
+  in as its own choice, moving nothing): the press writes that icon's hue to
+  `fuel2.accent.v1`, grey for Graphite, and the cream for Gold, which is
+  Lift's own pairing. Solvas writes no colour: it is the whole Solvas LOOK
+  (`fuSolvas`, built in the head while `fuel2.icon.v1` is `solvas`, so there is
+  one choice and no second key), Lift's own terraces, frond and night map
+  character for character, cream paper by day and black with green hills by
+  night, Lexend from the app's own folder. It owns every colour while it is on,
+  hides the colour bar, and a tracked day on the calendar is a leaf. Another
+  icon's press takes it off whole. THE WIDGETS WEAR WHAT THE APP WEARS, on
+  request, as Solva's do (`fuWidgetLook`): the snapshot carries `tint` for the
+  ring and three macro colours, the app's own NIGHT figures as hex since a
+  widget is always on black, for an icon's colour, the bar's or the Solvas
+  look. With no colour chosen no `tint` is sent and the widget draws its cream;
+  `tint` is optional in `FuelSnap.Day`. One way only: the bar of hues still moves the colour by itself and
+  never the icon, because iOS puts up a note on every icon change. Its Solvas
+  sun sits off to the side, because a pale flame tip on a pale sun is one shape.
   Its widgets (Calories, Macros, Water) are `fuel2-ios/native/FuelWidgets`,
   fed by `capacitor-fuel-widgets` through `group.<bundle id>`: the page
   sends today's totals already worded in your units, and tomorrow's empty
@@ -176,6 +391,12 @@ Single-file apps that share a design system:
   cream), on request, after six restyles were drawn and turned down for the
   design as it is. It is colour alone, and it is where Fuel and Lift differ;
   the dark face is still Lift's.
+  A streak mark is a message, not a card, on request (`fuDbd`), chosen off three that
+  could be played: it springs out of the streak beside Today, seven days tick one by one,
+  today lands last and the count goes up with it, then it goes back in. It dims nothing and
+  a tap sends it away. Pressing the streak plays it on any day, on request (`fuStreakSay`). Each tick is a tap you feel (`tap` on the FuelWidgets plugin). The card
+  stays only on a friend's page, one plain colour a rarity (`FU_MYTHC`): the rainbow and the
+  foil shine were taken out on request.
   A cheat day is a mark on a date and changes no figure: the slice at the
   top of Today puts it on (`S.cheat`, a list of dates, in the backup, never
   sent), and it is pink on the button, the ring, the day's bar in the week and
@@ -191,11 +412,34 @@ Single-file apps that share a design system:
   `.fu-ent`, since both are in the document at once). Protein, carbs and
   fat are shades of your accent; with none chosen they are coral, teal and
   gold, where they were three browns.
+  TODAY'S SUMMARY IS THE RING BESIDE ITS MACROS (`.fu-sum2`), chosen off four
+  layouts drawn over the real screen (a number and a bar, a big ring, this,
+  and a ring a macro): what is left in a WHOLE ring on the left, a line a
+  macro down the right with its figures at the line's end, and under a rule
+  the sum read across, eaten, what training added, the goal (`.fu-tot`). It
+  replaced the open gauge with a figure either side over three columns, and
+  the alignment pass made on that the same day. The week card is its seven
+  dates alone: its heading went, the count of days on target is still said to
+  a screen reader, and the streak stands beside Today (`fuStreakTag`, today's
+  page only, the number and flame alone under 385px). It follows the accent
+  as before. A friend's day and the target card keep the gauge and the three
+  columns (`.fu-sum`, `.fu-mac`): the new rules are `#fuSum`'s own. The bar
+  and its plus end where the cards end.
   Friends is put away for now (`FR_HIDE`; `fuel2.frshow.v1` shows it on one
   phone, which is how the suite reaches it) while its layout is chosen.
-  Behind that switch it opens on a feed of the day (`frFeed`): with Share
-  my calories on (`FRS.cal`) the record carries today and yesterday as
-  figures and times (`fd`), never a food, and the board is its second tab.
+  Behind that switch it is a card a person, and the card is their TODAY
+  (`frTodayCard`): a ring for how far through their goal, eaten of the goal,
+  the last meal and when, and a glow for what the day is: protein reached,
+  a streak mark, a cheat day (pink), or red with a red name for a day gone
+  over. Asked for as today only and not a feed; a feed of events and the
+  week's ring were both built and turned down. A friend's page carries
+  their today on the gauge and their last thirty days as a bar a day
+  (`frDaysCard`). The figures go only with Share my calories on
+  (`FRS.cal`): today and yesterday (`fd`) and thirty days of eaten, goal
+  and two marks (`h`), clamped by the worker, never a food. A phone that
+  had Friends on before is asked once and sends none until it says yes.
+  The paragraph below is the board as it was: its code, its Report, Block
+  and consent all stand; only the week's ring and rows went.
   Friends is a fifth tab, off until turned on: Lift's board for days on
   target, a ring of seven days each. It sends `/v1/fuelfr/<code>` a name,
   a hue, each of the last 35 days as under / on / over, the streaks and

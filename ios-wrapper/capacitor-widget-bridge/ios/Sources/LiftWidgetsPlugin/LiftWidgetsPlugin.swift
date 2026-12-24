@@ -46,9 +46,13 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setIcon", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ground", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "watchAct", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareStory", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareSticker", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cloudGet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cloudPut", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cloudDrop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise)
     ]
 
@@ -57,7 +61,9 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     override public func load() {
         // THE REST TONES MUST NOT STOP THE MUSIC: the page's sounds play on top of whatever is playing.
         mixAudio()
+        if let last = UserDefaults.standard.string(forKey: "lift.ground") { DispatchQueue.main.async { [weak self] in self?.paintGround(last) } }
         NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.mixAudio() }
+        cloudStart()
         #if canImport(WatchConnectivity)
         if WCSession.isSupported() { WCSession.default.delegate = self; WCSession.default.activate() }
         #endif
@@ -111,6 +117,23 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         let on = call.getBool("on") ?? false
         DispatchQueue.main.async { UIApplication.shared.isIdleTimerDisabled = on }
         call.resolve()
+    }
+
+    // ── The colour behind the page, which is what shows around the keyboard. Capacitor paints it once from its config, the same in every look; the page says which look is on, and it is kept so the next open starts in it.
+    @objc func ground(_ call: CAPPluginCall) {
+        let hex = call.getString("color") ?? ""
+        guard hex.count == 7, hex.hasPrefix("#"), UInt32(hex.dropFirst(), radix: 16) != nil else { call.resolve(["ok": false]); return }
+        UserDefaults.standard.set(hex, forKey: "lift.ground")
+        DispatchQueue.main.async { [weak self] in self?.paintGround(hex); call.resolve(["ok": true]) }
+    }
+    private func paintGround(_ hex: String) {
+        guard let v = UInt32(hex.dropFirst(), radix: 16) else { return }
+        let c = UIColor(red: CGFloat((v >> 16) & 255) / 255, green: CGFloat((v >> 8) & 255) / 255, blue: CGFloat(v & 255) / 255, alpha: 1)
+        bridge?.webView?.backgroundColor = c
+        bridge?.webView?.scrollView.backgroundColor = c
+        if #available(iOS 15.0, *) { bridge?.webView?.underPageBackgroundColor = c }
+        bridge?.viewController?.view.backgroundColor = c
+        bridge?.viewController?.view.window?.backgroundColor = c
     }
 
     // ── The Home Screen icon follows the app's colour. An empty name is the one the app ships with. iOS shows its own note each time it changes, so it is only asked when it would really change.
@@ -240,7 +263,54 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         let health = (Bundle.main.object(forInfoDictionaryKey: "LiftCaps") as? Bool) ?? false
         let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupId) != nil
         let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? ""
-        call.resolve(["health": health, "group": group, "version": version])
+        call.resolve(["health": health, "group": group, "cloud": cloudOn, "version": version])
+    }
+
+    // ── iCloud backup: one entry in the person's own iCloud key-value store, which outlives the app being deleted. The page decides what goes (never health data); here it is only packed small and kept.
+    // Only in a build signed for it: the build says so (LiftCloud in its Info.plist), as it does for Health.
+    private var cloudOn: Bool { (Bundle.main.object(forInfoDictionaryKey: "LiftCloud") as? Bool) ?? false }
+    private let cloudKey = "lift.backup"
+    private func cloudStart() {
+        guard cloudOn else { return }
+        let store = NSUbiquitousKeyValueStore.default
+        NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: store, queue: .main) { [weak self] note in
+            let why = (note.userInfo?[NSUbiquitousKeyValueStoreChangeReasonKey] as? Int) ?? -1
+            self?.notifyListeners("cloudChange", data: ["why": why == NSUbiquitousKeyValueStoreQuotaViolationChange ? "full" : "new"], retainUntilConsumed: true)
+        }
+        NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { _ in NSUbiquitousKeyValueStore.default.synchronize() }
+        store.synchronize()
+    }
+
+    /// What the copy says about itself, and with all: true the copy too.
+    @objc func cloudGet(_ call: CAPPluginCall) {
+        guard cloudOn else { call.resolve(["ok": false]); return }
+        let kept = NSUbiquitousKeyValueStore.default.dictionary(forKey: cloudKey)
+        var out: [String: Any] = ["ok": true, "meta": (kept?["meta"] as? String) ?? ""]
+        if call.getBool("all") ?? false, let packed = kept?["z"] as? Data,
+           let raw = try? (packed as NSData).decompressed(using: .lzma), let json = String(data: raw as Data, encoding: .utf8) {
+            out["json"] = json
+        }
+        call.resolve(out)
+    }
+
+    /// Keeps the copy, unless the one there came from another install and nobody has said to replace it. iCloud gives an app 1 MB in all, so anything near it is refused here rather than dropped there.
+    @objc func cloudPut(_ call: CAPPluginCall) {
+        guard cloudOn, let json = call.getString("json"), let meta = call.getString("meta"), let dev = call.getString("dev") else { call.resolve(["ok": false, "why": "off"]); return }
+        let store = NSUbiquitousKeyValueStore.default
+        if !(call.getBool("take") ?? false), let kept = store.dictionary(forKey: cloudKey), let owner = kept["dev"] as? String, owner != dev {
+            call.resolve(["ok": false, "why": "held", "meta": (kept["meta"] as? String) ?? ""]); return
+        }
+        guard let packed = try? (Data(json.utf8) as NSData).compressed(using: .lzma) else { call.resolve(["ok": false, "why": "pack"]); return }
+        guard packed.length < 900_000 else { call.resolve(["ok": false, "why": "big"]); return }
+        store.set(["dev": dev, "meta": meta, "z": packed as Data] as [String: Any], forKey: cloudKey)
+        call.resolve(["ok": store.synchronize(), "size": packed.length])
+    }
+
+    @objc func cloudDrop(_ call: CAPPluginCall) {
+        guard cloudOn else { call.resolve(["ok": false]); return }
+        NSUbiquitousKeyValueStore.default.removeObject(forKey: cloudKey)
+        NSUbiquitousKeyValueStore.default.synchronize()
+        call.resolve(["ok": true])
     }
 
     @objc func setSnapshot(_ call: CAPPluginCall) {

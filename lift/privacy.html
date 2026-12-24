@@ -23,10 +23,10 @@
 <p class="dim">Last updated 24 December 2026</p>
 
 <h2>The short version</h2>
-<p>Solva keeps your workouts on your phone. We do not have accounts, we do not collect your email, and there are no ads or trackers. Nothing leaves your phone unless you turn on Friends, connect Fuel or use the AI.</p>
+<p>Solva saves your workouts on your phone. We do not collect your email, and there are no ads or trackers. Information is sent to our server when you turn on Friends, connect Solva Food or use the AI, and each one is set out below.</p>
 
-<h2>What stays on your phone</h2>
-<p>Your workouts, exercises, weights, reps, body weight, notes, photos, goals, settings, badges and anything you log about your cycle are stored on your device. We cannot see them unless you turn on Friends or use the AI, and then only what is listed below. If you delete the app, they are deleted.</p>
+<h2>What is saved on your phone</h2>
+<p>Your workouts, exercises, weights, reps, body weight, notes, photos, goals, settings, badges and anything you log about your cycle are stored on your device. We cannot see them unless you turn on Friends or use the AI, and then only what is listed below. If you delete the app, they are deleted from your phone.</p>
 
 <h2>Friends (optional, off by default)</h2>
 <p>If you turn on Friends, Solva sends a small summary to our server so your friends can see it. This is:</p>
@@ -47,25 +47,24 @@
 <p>If you choose to add your runs and rides, Solva saves each one as a cardio workout: what it was, when, how long and how far. With Friends on, a cardio workout counts in the totals and the days friends see, like one you log yourself.</p>
 <p>You are identified by a random code and a random secret key made on your phone. There is no email or phone number tied to it. Your friend list is kept on your phone, not on our server.</p>
 
-<h2>AI: describing a split, pasting a workout and asking your coach (optional, asks first)</h2>
+<h2>AI: describing a split or a workout, and pasting one (optional, asks first)</h2>
 <p>These use an AI model run by Cloudflare. The first time, Solva shows you what is sent and asks. If you say yes:</p>
 <ul>
-  <li><strong>Describe your split:</strong> what you typed is sent, and when you ask for a change, the split on your screen</li>
+  <li><strong>Describe a split or a workout:</strong> what you typed is sent, and when you ask for a change, the split or workout on your screen</li>
   <li><strong>Paste a workout or a split:</strong> the text you pasted is sent, but only when it is not a plain list the app can read by itself</li>
-  <li><strong>Ask your coach:</strong> your question is sent with a summary of your training: your goal, how often you train, your weekly sets, your recent lifts with their weights and reps, and how you said workouts felt. If cycle tracking is on, one line about where you are in your cycle and today's symptoms is sent too</li>
 </ul>
-<p>It is used to answer you and then dropped: neither we nor Cloudflare keep it or use it to train AI. Your name and friend code are never sent with it. The coach can be wrong, and it is not medical advice.</p>
+<p>It is used to answer you and then dropped: neither we nor Cloudflare keep it or use it to train AI. Your name and friend code are never sent with it. What it reads can be wrong, so check it before you save.</p>
 <p>To keep it free for everyone we count how many times it is used each day. That count uses a scrambled form of your internet address and is thrown away the next day.</p>
 
-<h2>Fuel (optional, off until you connect it)</h2>
-<p>Fuel is our food tracker. If you connect it in Solva, Solva sends our server a summary that Fuel reads to add your training to your calorie target. For each of the last 45 days it is how many workouts you did, how many minutes they took and how many sets, plus your latest body weight.</p>
+<h2>Solva Food (optional, off until you connect it)</h2>
+<p>Solva Food is our food tracker. If you connect it in Solva, Solva sends our server a summary that Solva Food reads to add your training to your calorie target. For each of the last 45 days it is how many workouts you did, how many minutes they took and how many sets, plus your latest body weight.</p>
 <p>It never includes which exercises you did, the weights you lifted, your notes or anything else. It is stored under a random pairing code, and only your phone holds the key that can change it.</p>
 
 <h2>Where it is stored and for how long</h2>
-<p>Friends and Fuel data are stored with Cloudflare (a Workers key value store). Each is deleted automatically after 60 days without an update.</p>
+<p>Friends and Solva Food data are stored with Cloudflare (a Workers key value store). Each is deleted automatically after 60 days without an update.</p>
 
 <h2>Deleting your data</h2>
-<p>In Solva, open Friends and tap <strong>Turn off friends</strong>. This deletes your data from our server straight away. To delete the Fuel summary, open You, then Fuel, and tap <strong>Disconnect</strong>. Deleting the app removes everything on your phone.</p>
+<p>In Solva, open Friends and tap <strong>Turn off friends</strong>. This deletes your data from our server straight away. To delete the Solva Food summary, open You, then Solva Food, and tap <strong>Disconnect</strong>. Deleting the app removes everything on your phone.</p>
 
 <h2>Other things</h2>
 <ul>

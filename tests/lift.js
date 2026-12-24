@@ -69,7 +69,7 @@ const freeze = (at) => `(() => {
   /* Finish is the row at the end of the workout, or the Finish workout bar once every set is ticked: press whichever is on screen */
   const keepTargets = async (pg) => { await pg.waitForTimeout(600); const b = pg.getByRole('button', { name: 'Keep my targets', exact: true }); if (await b.isVisible().catch(() => false)) { await b.click(); await pg.waitForTimeout(300); } };
   const confirmFin = async (pg) => { await pg.waitForTimeout(450); const b = pg.locator('.lf-sheet').last().getByRole('button', { name: 'Finish', exact: true }); if (await b.isVisible().catch(() => false)) await b.click(); };
-  const fin = async (pg) => { const b = (await pg.locator('#lfFinish').isVisible()) ? '#lfFinish' : '#lfFinishBar'; await pg.click(b); await confirmFin(pg); };
+  const fin = async (pg) => { const b = (await pg.locator('#lfFinHd').isVisible()) ? '#lfFinHd' : '#lfFinishBar'; await pg.click(b); await confirmFin(pg); };
   /* Customise is a fold, shut until pressed: open it before a row inside it is */
   const cuOpen = async () => {};
   const top = (page) => page.locator('.lf-sheet').last();
@@ -175,7 +175,7 @@ const freeze = (at) => `(() => {
   await page.locator('.lf-ppl button', { hasText: 'All' }).click();
 
   await page.click('#lfNewSplit'); await settle(page); await page.locator('.ai-seg [data-t="paste"]').last().click();
-  await page.fill('#lfSpN', 'Push'); await page.click('#lfSpAddDay'); await settle(page);
+  await page.locator('.ai-seg [data-t="hand"]').last().click(); await page.fill('#lfSpN', 'Push'); await page.click('#lfSpAddDay'); await settle(page);
   await top(page).locator('.lf-sp-w').selectOption('5'); await top(page).locator('.lf-sp-n').fill('Push');
   for (const n of ['Bench press', 'Overhead press']) {
     await top(page).locator('.lf-sp-ax').click(); await settle(page);
@@ -212,7 +212,7 @@ const freeze = (at) => `(() => {
   ok('the session rises from the foot of the screen', mid > end + 150 && end < 60, { mid, end });
   ok('carrying the routine\'s two exercises', (await page.$$eval('.lf-session .lf-ex-n', (x) => x.map((e) => e.textContent))).join() === 'Bench press,Overhead press');
   ok('with three sets each when they are new', (await page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => e.querySelectorAll('.lf-set:not(.is-hd)').length))).join() === '3,3');
-  ok('its finish button is the cream one', await page.$eval('#lfFinish', (b) => getComputedStyle(b).backgroundColor) === 'rgb(225, 212, 194)');
+  ok('its finish button is the cream one', await page.$eval('#lfFinHd', (b) => getComputedStyle(b).backgroundColor) === 'rgb(225, 212, 194)');
 
   const set = (ex, i) => page.locator('.lf-session .lf-ex').nth(ex).locator('.lf-set:not(.is-hd)').nth(i);
   await set(0, 0).locator('.lf-chk').click();
@@ -227,7 +227,7 @@ const freeze = (at) => `(() => {
     return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && !bd.contains(document.querySelector('#lfRest'));
   }));
   ok('while a rest runs the bar has one button, End', (await page.textContent('#lfRestBtn')).trim() === 'End' && await page.locator('#lfRest .lf-rs-ring').count() === 0);
-  ok('Discard and Finish are at the very end of the workout, after the cardio, and not in the footer', await page.evaluate(() => { const bd = document.querySelector('.lf-session .lf-sh-bd'), ft = document.querySelector('.lf-session .lf-sh-ft'), f = document.querySelector('#lfFinish'), c = document.querySelector('#lfCardio'); return !!(bd.contains(f) && !ft.contains(f) && (c.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING) && [...bd.querySelectorAll('button')].filter((b) => /^(Discard workout|Finish)$/.test(b.textContent.trim())).length === 2); }));
+  ok('Finish is in the header, where the rest clock is not, and the list ends with neither it nor Discard', await page.evaluate(() => { const bd = document.querySelector('.lf-session .lf-sh-bd'), f = document.querySelector('#lfFinHd'); return !!f && !bd.contains(f) && !!f.closest('.lf-ss-hd') && [...bd.querySelectorAll('button')].filter((b) => /^(Discard workout|Finish)$/.test(b.textContent.trim())).length === 0; }));
   await page.click('#lfRestBtn'); await page.waitForTimeout(300);
   ok('End stops the rest and the button reads Start', await page.evaluate(() => document.querySelector('#lfRest').classList.contains('is-idle')) && (await page.textContent('#lfRestBtn')).trim() === 'Start');
   await page.click('#lfRestBtn'); await page.waitForTimeout(1300);
@@ -248,15 +248,18 @@ const freeze = (at) => `(() => {
   ok('its red dot is a dot', Math.abs(dot[0] - dot[1]) < 1 && dot[0] < 12, dot);
   ok('the start button says resume', (await page.textContent('#lfGo')).includes('Resume'));
   await page.click('#lfLive'); await settle(page);
-  /* CARDIO IS ONE ROW: its name and the minutes typed. The machine is the one used last. */
-  const cd = page.locator('#lfCardio'), cdAct = () => page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).cd);
-  ok('the session ends on a cardio row: its name and a minutes field, and no picker', (await cd.locator('b').textContent()) === 'Cardio' && await cd.locator('input.lf-cdc-f').count() === 1 && await cd.locator('.lf-pill').count() === 0);
-  await cd.locator('input.lf-cdc-f').fill('15');
-  ok('typing minutes sets it', (await cdAct()).m === 15);
-  await cd.locator('input.lf-cdc-f').fill('');
+  /* CARDIO IS A LINE LIKE ADD EXERCISE: one plain row until it is pressed, then the machine and the minutes under it. */
+  const cd = page.locator('#lfCardio'), cdF = page.locator('#lfCardioPanel input.lf-cd-f'), cdAct = () => page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).cd);
+  const cdMin = async (v) => { await cdF.fill(v); await cdF.dispatchEvent('change'); };
+  ok('the session ends on a cardio row: Add cardio, shut until it is pressed', (await cd.textContent()) === 'Add cardio' && await cd.getAttribute('aria-expanded') === 'false');
+  await cd.click(); await settle(page);
+  ok('pressing it brings out the machines and the minutes', await cd.getAttribute('aria-expanded') === 'true' && await page.locator('#lfCardioPanel .lf-cd-k .lf-pill').count() > 1 && await cdF.isVisible());
+  await cdMin('15');
+  ok('typing minutes sets it, and the row says so', (await cdAct()).m === 15 && /^Cardio15 min /.test(await cd.textContent()), await cd.textContent());
+  await cdMin('');
   ok('clearing the minutes clears it', (await cdAct()) === null);
-  await cd.locator('input.lf-cdc-f').fill('12');
-  await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800);
+  await cdMin('12');
+  await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800);
   ok('finishing sets off the celebration: one full-screen canvas that never takes a press, with rings', await page.evaluate(() => window.lfCels) === 1 && await page.evaluate(() => { const w = document.querySelector('.lf-cel-w'); return !!w && getComputedStyle(w).pointerEvents === 'none' && !!w.querySelector('canvas') && w.querySelectorAll('.lf-cel-ring').length >= 2 && w.getBoundingClientRect().width === innerWidth; }));
   s = await store(page);
   ok('the workout carries its cardio', !!s.wo[0].cd && s.wo[0].cd.m === 12 && typeof s.wo[0].cd.k === 'string', s.wo[0].cd);
@@ -365,7 +368,7 @@ const freeze = (at) => `(() => {
   await wu.locator('input').nth(0).fill('40'); await wu.locator('input').nth(1).fill('10'); await wu.locator('.lf-chk').click(); await settle(page);
   ok('ticking it logs it, with no record judged and no rest timer', await page.locator('.lf-session .lf-ex').first().locator('.lf-set.is-wu.is-done').count() === 1 && (await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x[0].wu[0])).ok === 1 && await page.evaluate(() => window.lfBursts) === 1);
   await page.waitForTimeout(1800);
-  await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800);
+  await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800);
   await page.keyboard.press('Escape'); await settle(page);
   await page.click('.lf-bar [data-v="home"]'); await settle(page);
   await page.click('#lfPick'); await settle(page);
@@ -440,7 +443,7 @@ const freeze = (at) => `(() => {
 
   /* ── units ── */
   await page.click('.lf-bar [data-v="you"]');
-  await page.click('#lfUnit [data-u="lb"]');
+  await page.click('#lfUnit');
   await page.click('.lf-bar [data-v="home"]');
   ok('pounds is a display, the record stays in kilos', (await page.$$eval('.lf-stat span', (x) => x.map((e) => e.textContent)))[2] === 'lb' && (await store(page)).wo.find((w) => !/^old/.test(w.id)).x[0].sets[0].w === 60);
 
@@ -565,15 +568,15 @@ const freeze = (at) => `(() => {
     await page.click('#lfGo'); await settle(page);
     ok('no exercise is linked to start with, and the old link buttons are gone', await page.locator('.lf-ex.is-ssc').count() === 0 && await page.locator('.lf-ssb').count() === 0);
     await page.locator('.lf-session .lf-ex .lf-more').first().click(); await settle(page);
-    ok('the exercise menu holds swap, superset, move up and down, and remove, with move up shut on the first', JSON.stringify(await page.$$eval('#lfExMenu .lf-xm-i', (x) => x.map((b) => b.textContent + (b.disabled ? '!' : '')))) === '["Exercise info","Swap exercise","Superset with…","Move up!","Move down","Remove exercise"]');
-    await page.locator('#lfExMenu .lf-xm-i', { hasText: 'Superset with' }).click(); await settle(page);
+    ok('the exercise menu is six icons, and none of them moves it', (await page.$$eval('#lfExMenu .lf-xm-c b', (x) => x.map((b) => b.textContent))).join() === 'Info,Swap,Different machine,Single side,Superset,Remove');
+    await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Superset' }).click(); await settle(page);
     ok('Superset with… lists the other exercises to pair it with, and Make superset waits for you', await page.locator('.lf-sspk-i').count() >= 3 && await page.locator('#lfSsMake').count() === 1);
     await page.locator('.lf-sspk-i').nth(1).click(); await page.locator('#lfSsMake').click(); await settle(page);
     const names = await page.$$eval('.lf-ex.is-ssc .lf-ssr:first-child .lf-ssr-t', (x) => x.map((e) => e.textContent));
     ok('making it joins THAT exercise to the first in one card, the pair\'s names on its first round', await page.locator('.lf-ex.is-ssc').count() === 1 && names.length === 2 && names[0] !== names[1], names);
     await page.locator('.lf-ex.is-ssc .lf-more').click(); await settle(page);
-    ok('a superset\'s menu takes it out, swaps either, moves the pair and removes it', JSON.stringify(await page.$$eval('#lfExMenu .lf-xm-i', (x) => x.map((b) => b.textContent.replace(/ [A-Z].*$/, '')))).indexOf('Take out of the superset') > 0 && await page.locator('#lfExMenu .lf-xm-i', { hasText: 'Remove superset' }).count() === 1);
-    await page.locator('#lfExMenu .lf-xm-i', { hasText: 'Take out' }).click(); await settle(page);
+    ok('a superset\'s menu ends it, swaps either and removes it', /^End superset,Swap .+,Swap .+,Remove$/.test((await page.$$eval('#lfExMenu .lf-xm-c b', (x) => x.map((b) => b.textContent))).join()));
+    await page.locator('#lfExMenu .lf-xm-c', { hasText: 'End superset' }).click(); await settle(page);
     ok('taking it out leaves two plain exercises, neither linked to nothing', await page.locator('.lf-ex.is-ssc').count() === 0 && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.every((e) => !e.ss)));
     await c.close();
   }
@@ -623,12 +626,12 @@ const freeze = (at) => `(() => {
     await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('lift.active.v1')); a.rest = Date.now() - 125000; localStorage.setItem('lift.active.v1', JSON.stringify(a)); });
     await page.reload(); await page.waitForTimeout(400); if (!(await page.locator('.lf-session').count())) await page.click('#lfLive'); await page.waitForTimeout(2300);
     ok('with the alert off, the rest stays silent', !(await page.evaluate(() => window.lfRests || 0)));
-    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800); await page.keyboard.press('Escape'); await settle(page);
+    await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800); await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     /* THE PAGE NEVER TAKES THE AUDIO SESSION: a sound here stopped the
        music you train to. No Test sound, no media element, no 'playback'. */
     ok('there is no sound to test', !(await page.locator('#lfRaTest').count()));
-    ok('the rest alert is On or Off, never a sound', (await page.locator('#lfRa button').allTextContents()).join('|') === 'On|Off');
+    ok('the rest alert is On or Off, never a sound', /^(On|Off)$/.test(await page.textContent('#lfRa em')) && await page.getAttribute('#lfRa', 'role') === 'switch');
     ok('nothing in the page claims the audio session or plays a media element, except the silent one behind the lock-screen rest; the rest tones are Web Audio, made inside a tap, with the music ducked natively', !/type = 'playback'|new Audio\(|\.play\(\)/.test((await page.content()).replace(/var lfLockAu[\s\S]*?function lfRestPushClear/, '').replace(/v\.currentTime = 0; v\.play\(\);/, '')));
     await c.close();
   }
@@ -822,7 +825,7 @@ const freeze = (at) => `(() => {
     const q = puts.filter((x) => /\/v1\/push\//.test(x.u));
     const due = q.length && q[0].b.q[0].t - new Date('2026-11-02T07:00:00').getTime();
     ok('a rest queues no alert for the moment it is up: nothing is sent to go off when it ends', q.length === 0, [q.length, due]);
-    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800);
+    await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800);
     const q2 = puts.filter((x) => /\/v1\/push\//.test(x.u));
     ok('and finishing the workout sends nothing either', q2.length === 0, q2.length);
     await c.close();
@@ -996,6 +999,14 @@ const freeze = (at) => `(() => {
     const { c, page } = await ctx({ unit: 'kg', goal: 1, wo: [w('a', '2026-10-14', 100), w('b', '2026-10-21', 100), w('c', '2026-10-28', 90)] });
     const tags = await page.locator('.lf-tag').allTextContents();
     ok('weeks in a row on goal is a streak tag; a lighter day earns no PR', tags.join('|') === 'Week goal hit|3-week streak', tags);
+    /* on request: read off what is drawn, the ::before included, because that is where the ring of light was */
+    const glow = (sel) => page.$$eval(sel, (n) => n.flatMap((x) => [null, '::before', '::after'].map((p) => { const c = getComputedStyle(x, p); return p && (c.content === 'none' || c.content === 'normal') ? 'none none' : c.boxShadow + ' ' + c.animationName; })));
+    const onHome = await glow('#lfTags .lf-tag');
+    await page.click('#lfTags'); await page.waitForTimeout(500);
+    const inSheet = await glow('.lf-ts-ic');
+    const mid = await page.$eval('.lf-sheet.is-up', (e) => { const r = e.getBoundingClientRect(); return [r.top, innerHeight - r.bottom, r.left, innerWidth - r.right].map(Math.round); });
+    ok('what you have earned comes up in the middle of the screen, clear of every edge', Math.abs(mid[0] - mid[1]) <= 1 && mid[0] > 60 && mid[2] === mid[3] && mid[2] >= 16, mid);
+    ok('a streak has no halo: nothing glows or pulses round it on Home or in the Earned sheet', onHome.length === 6 && inSheet.length === 6 && onHome.concat(inSheet).every((x) => x === 'none none'), onHome.concat(inSheet));
     await c.close();
   }
   {
@@ -1081,9 +1092,9 @@ const freeze = (at) => `(() => {
     ok('pressing a row opens its screen', await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count() === 322);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfSet'); await settle(page);
-    await page.click('#lfUnit [data-u="lb"]'); await settle(page);
-    ok('a press on that screen shows its new state at once', await page.getAttribute('#lfUnit [data-u="lb"]', 'aria-pressed') === 'true' && await page.getAttribute('#lfUnit [data-u="kg"]', 'aria-pressed') === 'false');
-    await page.click('#lfUnit [data-u="kg"]'); await settle(page);
+    await page.click('#lfUnit'); await settle(page);
+    ok('a press on that screen shows its new state at once', await page.textContent('#lfUnit em') === 'lb' && (await store(page)).unit === 'lb');
+    await page.click('#lfUnit'); await settle(page);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="home"]'); await settle(page);
     await page.click('#lfTgEdit'); await settle(page);
@@ -1161,7 +1172,7 @@ const freeze = (at) => `(() => {
     const set0 = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)').first();
     await set0.locator('input').nth(0).fill('80'); await set0.locator('input').nth(1).fill('8');
     await set0.locator('.lf-chk').click();
-    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(800);
+    await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800);
     await top(page).locator('button', { hasText: 'Done' }).click(); await page.waitForTimeout(1000);
     ok('the tenth workout earns its badge, announced when the summary is put away', await page.locator('.lf-cv').count() === 1 && /Badge earned/.test(await page.textContent('.lf-cv')) && /10 workouts/.test(await page.textContent('.lf-cv')));
     ok('and is marked seen, so it comes up once', (await store(page)).bseen.wo10 === 1);
@@ -1346,7 +1357,7 @@ const freeze = (at) => `(() => {
     /* Sam picked a colour on their wheel */
     { const rec = JSON.parse(m.get('lift:' + codeB)); rec.s.ac = 215; rec.s.lv = (await A.page.evaluate(() => Date.now())) - 20 * 60e3; m.set('lift:' + codeB, JSON.stringify(rec)); }
     await A.page.fill('#frCode', codeB.toLowerCase()); await top(A.page).locator('button', { hasText: /^Add$/ }).click(); await settle(A.page);
-    ok('a friend mid-workout shows as training now', /Training now · since/.test(await A.page.textContent('#frBoard .fr-row:not(.is-me)')), await A.page.textContent('#frBoard'));
+    ok('a friend mid-workout shows as training now', /Training now/.test(await A.page.textContent('#frBoard .fr-row:not(.is-me)')), await A.page.textContent('#frBoard'));
     ok('and you are not', !/Training now/.test(await A.page.textContent('#frBoard .fr-row.is-me')));
     /* LIVE, WITHOUT LEAVING THE TAB: she ends her workout and it says so within seconds; both start and it says so again */
     { const rec = JSON.parse(m.get('lift:' + codeB)); rec.s.lv = 0; rec.s.lx = 0; m.set('lift:' + codeB, JSON.stringify(rec)); }
@@ -1379,7 +1390,7 @@ const freeze = (at) => `(() => {
     ok('the middle of the ring is empty, and the legend beside it glows on whoever is in front', await A.page.locator('#frRgLead, #frRings .fr-rg-cr').count() === 0 && await A.page.locator('#frRings .fr-lg-r.is-lead').count() >= 1 && /Niko/.test(await A.page.textContent('#frRings .fr-lg-r.is-lead')), await A.page.textContent('#frRings'));
     ok('an overtake is played: the one who moved up and the one they passed are marked, and it is spent once seen', await A.page.evaluate(() => { try { return localStorage.getItem('lift.lgrk.v1') !== null; } catch (e) { return false; } }));
     ok('and a ring is drawn in the colour they chose', await A.page.$$eval('#frRings .fr-rg-a', (r) => r.map((x) => x.getAttribute('stroke'))).then((c) => c.length >= 1));
-    ok('there is no leaderboard card, and each name carries its thirty days', await A.page.locator('#frLb').count() === 0 && await A.page.locator('#frRings .fr-row .fr-strip').count() === 2);
+    ok('there is no leaderboard card, and each name carries its week', await A.page.locator('#frLb').count() === 0 && await A.page.locator('#frRings .fr-row .fr-strip').count() === 2);
     ok('nothing is put on your row that you did not choose: no badge shows until it is in your showcase', await A.page.locator('#frRings .fr-row.is-me .fr-bg button').count() === 0);
     const cvx = await A.page.$('.lf-cv-x'); if (cvx) { await cvx.click(); await A.page.waitForTimeout(400); }
     ok('a typed code adds them, lower case and all', (await A.page.$$eval('#frBoard .fr-row .fr-t b', (b) => b.map((x) => x.textContent))).join() === 'Niko,Sam');
@@ -1496,8 +1507,8 @@ const freeze = (at) => `(() => {
     ok('it is off until asked for, and stops with the workout; nothing announces that the rest is up', /rl: false/.test(fsx) && /d\.rl = o\.rl === true/.test(fsx) && !/title: 'Rest is up'/.test(fsx) && !/lfRestPush\(\)/.test(fsx) && (fsx.match(/act = null; lfLockStop\(\)/g) || []).length === 3);
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo: [] }, '2026-11-02T07:00:00');
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    ok('Settings has a Rest on lock screen switch, off to begin with', await page.locator('#lfRl button[data-a="0"][aria-pressed="true"]').count() === 1);
-    await page.click('#lfRl button[data-a="1"]'); await settle(page);
+    ok('Settings has a Rest on lock screen switch, off to begin with', await page.getAttribute('#lfRl', 'aria-checked') === 'false');
+    await page.click('#lfRl'); await settle(page);
     ok('and turning it on is kept', (await store(page)).rl === true);
     await c.close();
   }
@@ -1563,12 +1574,10 @@ const freeze = (at) => `(() => {
   /* ── HEALTH INSIGHTS: today against your own thirty days, read on a phone that has Health, shown and never kept ── */
   {
     const c = await newCtx(PHONE);
-    await c.addInitScript(`window.__lfNoIntro = 1; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: true, group: false, version: '1.6' }), setSnapshot: () => Promise.resolve({}), healthAuth: () => Promise.resolve({ ok: true }), healthReadAuth: () => Promise.resolve({ ok: true }), healthDay: () => Promise.resolve({ ok: true, steps: 15111, stepsAvg: 9800, energy: 568, energyAvg: 420, exercise: 0, exerciseAvg: 22, distance: 11.1, distanceAvg: 7.4, rhr: 56, rhrAvg: 58, hrv: 61, hrvAvg: 54, sleep: { total: 421, deep: 68, rem: 92, core: 240, awake: 31 } }), keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } }; if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 4, tour: true, setup: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [] }));`);
+    await c.addInitScript(`window.__lfNoIntro = 1; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: true, group: false, version: '9.9' }), setSnapshot: () => Promise.resolve({}), healthAuth: () => Promise.resolve({ ok: true }), healthReadAuth: () => Promise.resolve({ ok: true }), healthDay: () => Promise.resolve({ ok: true, steps: 15111, stepsAvg: 9800, energy: 568, energyAvg: 420, exercise: 0, exerciseAvg: 22, distance: 11.1, distanceAvg: 7.4, rhr: 56, rhrAvg: 58, hrv: 61, hrvAvg: 54, sleep: { total: 421, deep: 68, rem: 92, core: 240, awake: 31 } }), keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), startRest: () => Promise.resolve({}), endRest: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } }; if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 4, tour: true, setup: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [] }));`);
     const page = await c.newPage(); const pe = []; page.on('pageerror', (e) => pe.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(500);
-    await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfSet'); await settle(page);
-    ok('Apple Health has a Health insights button beside Save workouts', await page.locator('#lfHkIns').count() === 1);
-    await page.click('#lfHkIns'); await settle(page);
+    await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfHealthRow'); await settle(page);
     ok('not connected, it asks which watch you wear first', await page.locator('.lf-wcp .lf-wcb').count() === 3 && await page.locator('#lfHiAllow').count() === 0);
     await page.click('.lf-wcb[data-w="apple"]'); await settle(page);
     ok('the first time it asks once, in a sentence, before reading anything', await page.locator('#lfHiAllow').count() === 1 && !(await store(page)).hkr);
@@ -1616,7 +1625,7 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="lib"]'); await settle(page);
     const ord = await page.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return [y('#lfTgCard'), y('#lfNewSplit'), y('#lfProgMg'), y('#lfSplit')]; });
     ok('Exercises runs: the targets card, Create split, Manage and share splits, then your split', ord[0] < ord[1] && ord[1] <= ord[2] && ord[2] < ord[3], JSON.stringify(ord));
-    ok('Create split is a Quick-actions tile with its icon', await page.evaluate(() => { const b = document.querySelector('#lfNewSplit'); return /Create split/.test(b.textContent) && !!b.querySelector('svg'); }));
+    ok('Create split is a Quick-actions tile with its icon', await page.evaluate(() => { const b = document.querySelector('#lfNewSplit'); return b.getAttribute('aria-label') === 'Create split' && !!b.querySelector('svg'); }));
     ok('the slim row says the weekly total, and its label names the muscles and Edit targets', /sets a week/.test(await page.textContent('#lfTgCard')) && /muscles/.test(await page.getAttribute('#lfTgCard', 'aria-label')) && /Edit targets/.test(await page.getAttribute('#lfTgCard', 'aria-label')));
     await page.click('#lfTgCard'); await settle(page);
     const rowsN = await page.locator('#lfZn .lf-zr').count();
@@ -2234,7 +2243,7 @@ const freeze = (at) => `(() => {
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo });
     await page.click('#lfGo'); await settle(page);
     const first = () => page.locator('.lf-session .lf-ex').first();
-    const swapOpen = async () => { await first().locator('.lf-more').click(); await page.locator('#lfExMenu .lf-xm-i', { hasText: 'Swap exercise' }).click(); };
+    const swapOpen = async () => { await first().locator('.lf-more').click(); await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Swap' }).click(); };
     const orig = await first().getAttribute('data-ex');
     ok('the day starts on its own first exercise', orig === 'pendulum', orig);
     await swapOpen(); await page.waitForTimeout(500);
@@ -2338,7 +2347,7 @@ const freeze = (at) => `(() => {
     await page.click('#lfGo'); await settle(page);
     const set0 = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)').first();
     await set0.locator('input').nth(0).fill('100'); await set0.locator('input').nth(1).fill('8'); await set0.locator('.lf-chk').click();
-    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(2600);
+    await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(2600);
     const mo = await page.evaluate(() => { const g = document.querySelector('.lf-gol'); return g ? { k: g.querySelector('.lf-gol-k').textContent, h: g.querySelector('h2').textContent, n: g.querySelector('.lf-num').textContent, al: g.getAttribute('aria-label') } : null; });
     ok('the first workout is a moment of its own', mo && mo.h === 'First workout' && mo.k === 'Milestone' && mo.n === '1', mo);
     await page.mouse.click(190, 400); await page.waitForTimeout(900);
@@ -2352,7 +2361,7 @@ const freeze = (at) => `(() => {
     await page.click('#lfGo'); await settle(page);
     const set0 = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)').first();
     await set0.locator('input').nth(0).fill('100'); await set0.locator('input').nth(1).fill('8'); await set0.locator('.lf-chk').click();
-    await page.click('#lfFinish'); await confirmFin(page); await page.waitForTimeout(2600);
+    await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(2600);
     const seq = []; for (let i = 0; i < 4; i++) { const h = await page.evaluate(() => { const g = document.querySelector('.lf-gol'); return g ? g.querySelector('h2').textContent : null; }); if (!h) break; seq.push(h); await page.mouse.click(190, 400); await page.waitForTimeout(1000); }
     ok('the first workout is followed by what it unlocked', seq[0] === '2 workouts' || /workout/i.test(seq[0]) || seq.length >= 1, seq);
     ok('no more than three in a row', seq.length <= 3, seq);
@@ -2416,8 +2425,7 @@ const freeze = (at) => `(() => {
   {
     const { c, page } = await ctx({ unit: 'kg', goal: 4, wo: [] });
     await page.click('.lf-bar [data-v="you"]'); await page.waitForTimeout(300);
-    await page.click('#lfTourBtn'); await page.waitForTimeout(400);
-    ok('You has the guide, and it opens from there with no workout going', await page.locator('.lf-tr-stage').count() === 1);
+    ok('Settings has no how-to in it: not the workout guide, not how to put a program in', await page.locator('#lfTourBtn, #lfSetupBtn').count() === 0);
     await c.close();
   }
 
@@ -2458,7 +2466,7 @@ const freeze = (at) => `(() => {
     await o.page.waitForTimeout(700);
     await top(o.page).locator('#lfSpSave').click(); await keepTargets(o.page); await settle(o.page);
     ok('saving without a name asks for one', /Name your split/.test(await o.page.textContent('.lf-toast')));
-    await top(o.page).locator('#lfSpN').fill('My week'); await top(o.page).locator('#lfSpSave').click(); await keepTargets(o.page); await settle(o.page);
+    await top(o.page).locator('#lfSpN').fill('My week'); await top(o.page).locator('#lfSpSave').click(); await o.page.waitForTimeout(500); await o.page.getByRole('button', { name: 'Save without', exact: true }).click(); await keepTargets(o.page); await settle(o.page);
     const st = await store(o.page);
     ok('saving makes ONE split with both days, and leaves out what was not matched', st.rt.length === 0 && st.pg.length === 1 && st.pg[0].n === 'My week' && st.pg[0].d.length === 2 && st.pg[0].d[1].x.length === 2, st.pg);
     ok('with its targets', st.pg[0].d[0].x[0].slice(1).join() === '4,8,10', st.pg[0]);
@@ -2612,7 +2620,17 @@ const freeze = (at) => `(() => {
     pg6.on('pageerror', (e) => errors.push(String(e)));
     await pg6.goto(URL); await pg6.waitForTimeout(2600);
     ok('the page asks Capacitor for the plugin by name', await pg6.evaluate(() => window.__reg.join()) === 'LiftWidgets');
+    /* what shows round the keyboard is the shell's own colour, and it was light grey under a black app */
+    { const grd = () => pg6.evaluate(() => { const g = window.__calls.filter((x) => x[0] === 'ground').map((x) => x[1].color); return { last: g[g.length - 1], bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), dark: document.documentElement.getAttribute('data-mode') }; });
+      const was = await pg6.evaluate(() => { const m = localStorage.getItem('lift.mode.v1'); localStorage.setItem('lift.mode.v1', 'auto'); return m; });
+      await pg6.emulateMedia({ colorScheme: 'dark' }); await pg6.emulateMedia({ colorScheme: 'light' }); await pg6.waitForTimeout(200); const lg = await grd(); await pg6.emulateMedia({ colorScheme: 'dark' }); await pg6.waitForTimeout(200); const dk = await grd();
+      ok('the iPhone shell is painted the same ground as the page, in the light and in the dark', lg.dark === 'light' && lg.last === lg.bg && dk.dark === 'dark' && dk.last === dk.bg && lg.last !== dk.last, [lg, dk]);
+      const swf = require('fs').readFileSync(require('path').join(__dirname, '..', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/LiftWidgetsPlugin.swift'), 'utf8');
+      ok('and the shell has the call the page makes', /CAPPluginMethod\(name: "ground"/.test(swf) && /@objc func ground\(/.test(swf)); await pg6.emulateMedia({ colorScheme: 'light' }); await pg6.evaluate((m) => { if (m) localStorage.setItem('lift.mode.v1', m); else localStorage.removeItem('lift.mode.v1'); }, was); await pg6.waitForTimeout(200); }
     const snap = await pg6.evaluate(() => window.__calls.filter((x) => x[0] === 'setSnapshot').map((x) => JSON.parse(x[1].json)));
+    { const sw = require("fs").readFileSync(require("path").join(__dirname, "..", "ios-wrapper/native/LiftWidgets/Snapshot.swift"), "utf8");
+      const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift/index.html'), 'utf8'), skn = (/var LF_SKN = \{([\s\S]*?)\n\};/.exec(src) || [])[1] || '', names = [...skn.matchAll(/^\s+(\w+): \{ n:/gm)].map((q) => q[1]).concat('solvas');
+      ok('the widgets are told which look the app is in, and the widget code has a palette for every one of them', snap.length >= 1 && names.slice(0, 7).includes(snap[0].look) && names.length === 8 && names.every((k) => sw.includes('"' + k + '": Look(')) && /var look: String\?/.test(sw), [snap[0] && snap[0].look, names.filter((k) => !sw.includes('"' + k + '": Look('))]); }
     ok('and the widgets are handed this week, with the workout that was logged', snap.length >= 1 && snap[0].week.n === 1 && snap[0].week.days[1] === 1 && snap[0].week.goal === 3, snap);
     await pg6.click('.lf-bar [data-v="you"]'); await settle(pg6);
     ok('Health is offered once the build says it has the capability', await pg6.locator('#lfHealth').count() === 1);
@@ -2801,12 +2819,13 @@ const freeze = (at) => `(() => {
     await g.page.click('#lfGo'); await settle(g.page);
     const names = () => g.page.$$eval('.lf-ex .lf-ex-n', (n) => n.map((x) => x.textContent.trim()));
     const before = await names();
-    ok('every exercise has a menu to move it by, and the grip is gone', before.length > 1 && await g.page.locator('.lf-ex .lf-more').count() === before.length && await g.page.locator('.lf-grip').count() === 0);
-    await g.page.locator('.lf-ex .lf-more').first().click(); await g.page.locator('#lfExMenu .lf-xm-i', { hasText: 'Move down' }).click(); await settle(g.page);
+    ok('every exercise has a menu, and there is no grip', before.length > 1 && await g.page.locator('.lf-ex .lf-more').count() === before.length && await g.page.locator('.lf-grip').count() === 0);
+    /* moving one is a hold and a drag now, with Alt and the arrows on a keyboard: tests/icons.js has the finger */
+    await g.page.locator('.lf-ex .lf-ex-n').first().press('Alt+ArrowDown'); await settle(g.page);
     const after = await names();
-    ok('Move down moves an exercise down one place', after[1] === before[0] && after[0] === before[1], { before, after });
-    await g.page.locator('.lf-ex .lf-more').nth(1).click(); await g.page.locator('#lfExMenu .lf-xm-i', { hasText: 'Move up' }).click(); await settle(g.page);
-    ok('and Move up puts it back', (await names()).join() === before.join());
+    ok('Alt and down moves an exercise down one place', after[1] === before[0] && after[0] === before[1], { before, after });
+    await g.page.locator('.lf-ex .lf-ex-n').nth(1).press('Alt+ArrowUp'); await settle(g.page);
+    ok('and Alt and up puts it back', (await names()).join() === before.join());
     await g.c.close();
   }
 
@@ -3035,12 +3054,22 @@ const freeze = (at) => `(() => {
     const l2 = await look();
     ok('an ordinary open stays in Bali with no welcome', l2.on && !l2.hi, JSON.stringify(l2));
     await page.click('.lf-bar [data-v="home"]'); await settle(page);
-    const fl = await page.evaluate(() => { const ps = document.querySelectorAll('.lf-pgr-ring svg'); return { svgs: ps.length, petals: ps[0].querySelectorAll('path').length, n: [...document.querySelectorAll('#lfHome .lf-vr')].map((r) => +r.style.getPropertyValue('--n')) }; });
+    const fl = await page.evaluate(() => { const ps = document.querySelectorAll('.lf-pgr-ring svg'); return { svgs: ps.length, petals: ps[0].querySelectorAll('path').length, n: [...document.querySelectorAll('#lfHome .lf-vr')].map((r) => +r.style.getPropertyValue('--n')), bar: [...document.querySelectorAll('#lfHome .lf-vr i')].map((i) => Math.round(i.getBoundingClientRect().height) + ':' + getComputedStyle(i, '::before').content + ':' + /repeat/.test(getComputedStyle(i).webkitMaskImage + getComputedStyle(i).webkitMaskRepeat + getComputedStyle(i).maskRepeat)) }; });
     ok('the week is a flower: a petal for each workout in the goal and a heart in each one done', fl.svgs === 1 && fl.petals === 5 + 3, JSON.stringify(fl));
-    ok('a target has as many leaves as it has sets', fl.n.length > 5 && fl.n.every((x) => x > 0), JSON.stringify(fl.n));
+    /* BAMBOO, on report: a leaf a set was thirteen leaves a muscle. One thin stalk cut into its sets, and no leaf drawn over it. */
+    ok('a target is one thin stalk cut into as many pieces as it has sets, with no row of leaves', fl.n.length > 5 && fl.n.every((x) => x > 0) && fl.bar.every((b) => /^7:(none|normal):true$/.test(b)), JSON.stringify([fl.n, fl.bar.slice(0, 3)]));
+    /* THE FRIENDS RING IS A BLOOM in Solvas: a ring of petals a person, a petal a workout in their goal, the done ones in their colour. The glow is night's alone. */
+    const bloomOf = () => page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = lfBali.flower([{ c: '#ff0000', n: 2, g: 5 }, { c: '#00ff00', n: 0, g: 3 }, { c: '#0000ff', n: 9, g: 4 }]); const on = [...d.querySelectorAll('.lb-on')]; return { paths: d.querySelectorAll('path').length, on: on.map((g) => g.getAttribute('fill') + ':' + g.querySelectorAll('path').length), glow: /\.lb-fl \.lb-on\{filter/.test(document.querySelector('#lbCss').textContent), dot: /\.fr-rg-k\{box-shadow/.test(document.querySelector('#lbCss').textContent) }; });
+    /* NO LEAF ON A SLIDER, on report: Set targets is the bamboo stalk with a plain round bead, and the cycle is clay and sage beads, never the pink ring. */
+    const calm = await page.evaluate(() => { const d = document.createElement('div'); d.className = 'lf-zt'; d.innerHTML = '<i class="dt"></i><i class="fi"></i>'; const c = document.createElement('div'); c.className = 'lf-cyring-c'; c.innerHTML = '<svg><path class="is-m" pathLength="2" d="M0 0h9"/></svg>'; document.body.append(d, c); const k = getComputedStyle(d.querySelector('.dt')), p = getComputedStyle(c.querySelector('path')), o = { img: k.backgroundImage, rad: k.borderTopLeftRadius, w: k.width, fi: getComputedStyle(d.querySelector('.fi')).height, slit: getComputedStyle(d, '::after').content, dash: p.strokeDasharray, cap: p.strokeLinecap, cy: getComputedStyle(document.documentElement).getPropertyValue('--cy').trim() }; d.remove(); c.remove(); return o; });
+    ok('a target slider is a stalk with a round bead and no leaf, and the cycle ring is beads in clay', calm.img === 'none' && calm.rad === '50%' && calm.w === '18px' && calm.fi === '8px' && calm.slit !== 'none' && /^0(px)?,? 4/.test(calm.dash) && calm.cap === 'round' && calm.cy.toLowerCase() === '#b85a3c', JSON.stringify(calm));
+    const blL = await bloomOf();
+    ok('the friends ring is a bloom: a petal a workout in each goal, lit in their colour, and flat by day', blL.paths === 12 && blL.on.join() === '#ff0000:2,#0000ff:4' && !blL.glow && !blL.dot, JSON.stringify(blL));
     const lum = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
     ok('the light page is paper', lum(l2.bg) > .85, l2.bg);
     await page.evaluate(() => localStorage.setItem('lift.mode.v1', 'dark')); await page.reload(); await page.waitForTimeout(600); await page.click('.lf-bar [data-v="home"]'); await settle(page);
+    const blD = await bloomOf();
+    ok('at night the lit petals and the dot beside a name glow', blD.paths === 12 && blD.glow && blD.dot, JSON.stringify(blD));
     const dk = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(document.querySelector('#lfHome .lf-card')).backgroundColor }));
     const grey = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map(Number); return Math.max(...v) - Math.min(...v) <= 3; };
     ok('the dark one is black with charcoal cards, no green behind anything', lum(dk.bg) < .001 && grey(dk.card) && lum(dk.card) < .02 && !/, 0(\.\d+)?\)$/.test(dk.card.replace('rgb(', '')), JSON.stringify(dk));

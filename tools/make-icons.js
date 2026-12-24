@@ -1,5 +1,5 @@
 /* The two app icons, drawn once and written to every size.
-     node tools/make-icons.js            (add: colours, for Solva's seven and Solvas) (NODE_PATH=$(npm root -g) if playwright is global)
+     node tools/make-icons.js            (add: colours, for Solva's seven and Solvas; colours fuel2, for the same eight with Fuel's flame) (NODE_PATH=$(npm root -g) if playwright is global)
    Lift is a heavy bar; Fuel is a flame with that same bar cut out of it, on
    the same violet glow, so the two read as a pair. Every PNG is square: the
    phone rounds the corners itself, and Apple refuses transparency. */
@@ -34,12 +34,13 @@ const COLOURS = {
   pink: ['#3a0d24', '#8a1f52', '#0a0207', '#ff7eb6', '#c93a7c', '#1c0611']
 };
 /* SOLVAS HAS AN ICON OF ITS OWN: the mark over its rice terraces, drawn by the app's own terraces() so the two are one picture. The sky is deeper than the app's, because a white bar has to stand on it. */
-function solvas() {
+function solvas(app) {
   const src = fs.readFileSync(path.join(ROOT, 'lift', 'index.html'), 'utf8'), a = src.indexOf('function terraces('), z = src.indexOf('/* a palm frond');
   const terraces = new Function('var sd = 7, R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;' + src.slice(a, z) + ';return terraces;')();
-  let t = terraces(320, 320, { id: 'ic', n: 7, top: 150, sx: 160, sy: 78, sr: 34, seed: 9, sky: '#e8935a', sun: '#fff0c9' });
+  /* Fuel's flame stands where Lift's sun is, and a pale tip on a pale sun is one shape, so its sun is off to the side */
+  let t = terraces(320, 320, { id: 'ic', n: 7, top: 150, sx: app === 'fuel2' ? 248 : 160, sy: app === 'fuel2' ? 66 : 78, sr: app === 'fuel2' ? 28 : 34, seed: 9, sky: '#e8935a', sun: '#fff0c9' });
   for (const [from, to] of [['#f6edd6', '#f3c98f'], ['#d6ddb9', '#a9bd80'], ['#c9d6a0', '#9cb56c']]) t = t.split(from).join(to);
-  const s = svg('lift', 0, 1), i = s.indexOf('<g transform="translate(0 4)'), mark = s.slice(i, s.lastIndexOf('</svg>')), defs = s.match(/<defs>[\s\S]*?<\/defs>/)[0];
+  const s = svg(app || 'lift', 0, 1), i = s.indexOf('<g transform="translate(0 4)'), mark = s.slice(i, s.lastIndexOf('</svg>')), defs = s.match(/<defs>[\s\S]*?<\/defs>/)[0];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-160 -160 320 320">${defs}<g transform="translate(-160 -160)">${t.replace('<svg ', '<svg x="0" y="0" ')}</g><g opacity=".38" style="filter:blur(7px)" transform="translate(0 7)">${mark.split(INK).join('#0c2108')}</g>${mark}</svg>`;
 }
 (async () => {
@@ -58,13 +59,15 @@ function solvas() {
     await p.close(); return Buffer.from(out, 'base64');
   };
   if (process.argv[2] === 'colours') {
-    const small = path.join(ROOT, 'lift', 'icons'), big = path.join(ROOT, 'ios-wrapper', 'assets', 'icons');
+    /* FUEL HAS THE SAME EIGHT, its flame in place of the bar: colours fuel2. Asked for apart, so drawing one app's never rewrites the other's files. */
+    const app = process.argv[3] === 'fuel2' ? 'fuel2' : 'lift';
+    const small = path.join(ROOT, app, 'icons'), big = path.join(ROOT, app === 'lift' ? 'ios-wrapper' : 'fuel2-ios', 'assets', 'icons');
     fs.mkdirSync(small, { recursive: true }); fs.mkdirSync(big, { recursive: true });
     for (const k in COLOURS) {
-      fs.writeFileSync(path.join(small, k + '.png'), await draw(svg('lift', 0, 1, COLOURS[k]), 180));
-      if (k !== 'violet') fs.writeFileSync(path.join(big, 'AppIcon-' + k[0].toUpperCase() + k.slice(1) + '.png'), await draw(svg('lift', 0, 1, COLOURS[k]), 1024));
+      fs.writeFileSync(path.join(small, k + '.png'), await draw(svg(app, 0, 1, COLOURS[k]), 180));
+      if (k !== 'violet') fs.writeFileSync(path.join(big, 'AppIcon-' + k[0].toUpperCase() + k.slice(1) + '.png'), await draw(svg(app, 0, 1, COLOURS[k]), 1024));
     }
-    fs.writeFileSync(path.join(small, 'solvas.png'), await draw(solvas(), 180)); fs.writeFileSync(path.join(big, 'AppIcon-Solvas.png'), await draw(solvas(), 1024));
+    fs.writeFileSync(path.join(small, 'solvas.png'), await draw(solvas(app), 180)); fs.writeFileSync(path.join(big, 'AppIcon-Solvas.png'), await draw(solvas(app), 1024));
     await b.close(); return;
   }
   for (const app of ['lift', 'fuel2']) {

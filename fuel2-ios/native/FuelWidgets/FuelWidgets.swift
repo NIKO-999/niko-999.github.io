@@ -4,7 +4,7 @@ import WidgetKit
 /// Three widgets, each one question: how much is left today, where the
 /// three macros stand, and how much water. Pressing any of them opens the app.
 
-private let emptyLine = "Open Fuel"
+private let emptyLine = "Open Solva Food"
 
 // MARK: Today: calories left
 
@@ -29,13 +29,13 @@ struct TodayView: View {
                     }
                     Text(d.mac.map { "\($0.n.prefix(1)) \($0.v)" }.joined(separator: "  ")).font(.system(size: 11, weight: .semibold, design: .rounded)).monospacedDigit().lineLimit(1)
                 } else {
-                    Text("Fuel").font(.system(size: 10, weight: .bold))
+                    Text("Solva Food").font(.system(size: 10, weight: .bold))
                     Text(emptyLine).font(.system(size: 14, weight: .bold))
                 }
             }.frame(maxWidth: .infinity, alignment: .leading).accessoryBackground()
         case .systemMedium:
             HStack(spacing: 16) {
-                FuelRing(frac: d?.frac ?? 0, big: d?.big ?? "–", lab: d?.lab ?? emptyLine, line: 10, bigSize: 24).frame(width: 116, height: 116)
+                FuelRing(frac: d?.frac ?? 0, big: d?.big ?? "–", lab: d?.lab ?? emptyLine, line: 10, tint: d?.ink ?? .fuelLog, bigSize: 24).frame(width: 116, height: 116)
                 VStack(alignment: .leading, spacing: 9) {
                     ForEach(Array((d?.mac ?? []).enumerated()), id: \.offset) { _, m in MacRow(m: m) }
                     if d == nil { Text(emptyLine).font(.system(size: 14, weight: .bold)) }
@@ -45,7 +45,7 @@ struct TodayView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .fuelBackground()
         default:
-            FuelRing(frac: d?.frac ?? 0, big: d?.big ?? "–", lab: d?.lab ?? emptyLine)
+            FuelRing(frac: d?.frac ?? 0, big: d?.big ?? "–", lab: d?.lab ?? emptyLine, tint: d?.ink ?? .fuelLog)
                 .padding(4)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .fuelBackground()
@@ -89,7 +89,7 @@ struct MacrosView: View {
         default:
             VStack(alignment: .leading, spacing: family == .systemSmall ? 8 : 10) {
                 HStack {
-                    Text("MACROS").font(.system(size: 11, weight: .bold)).foregroundColor(.fuelLog)
+                    Text("MACROS").font(.system(size: 11, weight: .bold)).foregroundColor(d?.ink ?? .fuelLog)
                     Spacer()
                     if let d = d, family != .systemSmall { Text("\(d.big) \(d.lab)").font(.system(size: 11, weight: .semibold)).foregroundColor(.white.opacity(0.6)) }
                 }

@@ -23,8 +23,8 @@ to TestFlight.
 Then in Xcode: the **App** target, **Signing & Capabilities**, pick your
 **Team**, set the **Bundle Identifier** to your own (it must match `appId`
 in `capacitor.config.json`). Under **Info**, add **Privacy - Camera Usage
-Description** with: *FUEL2 uses the camera to read food barcodes. The
-picture never leaves your phone.* Plug in your iPhone and press **Run**.
+Description** with: *Solva Food uses the camera to read food barcodes and
+nutrition labels.* Plug in your iPhone and press **Run**.
 
 Every time the app changes: `sh build-www.sh && npx cap sync ios`, then Run.
 
