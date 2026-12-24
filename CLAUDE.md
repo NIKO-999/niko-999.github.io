@@ -74,6 +74,11 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  Its site is `lift/about/`: `index.html` is the icon row over a frame,
+  `colour.html` the seven colours (one page, the hash says which), `site.html`
+  Solvas. Medals are the app's own art moving in still metal: no spin and no
+  sweep of light, both turned down. The globe's 184 million is IHRSA's count for
+  2019; the 230 million often quoted was its goal for 2030, not a count.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One
