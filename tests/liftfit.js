@@ -691,7 +691,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const s2 = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x[0].sets[1]);
     ok('one side typed and the other left empty logs both, the empty one as the plan or the side given', s2.ok === 1 && s2.rl === 9 && s2.rr === 9 && s2.r === 9, s2);
     await ex1.locator('.lf-more').click(); await page.waitForTimeout(400);
-    ok('the menu now offers to log both sides together', await page.locator('text=Both sides together').count() > 0);
+    ok('the menu now offers to log both sides together', await page.locator('#lfExMenu [aria-label="Both sides together"]').count() === 1);
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     /* FINISHED, it keeps both sides: the record, the history line and the reps total */
     await page.click('#lfFinHd'); await page.waitForTimeout(500);
@@ -767,7 +767,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await o.c.close();
     const tg = await open({});
     await tg.page.click('.lf-bar [data-v="you"]'); await settle(tg.page);
-    await tg.page.getByText('Muscle targets', { exact: true }).first().click(); await tg.page.waitForTimeout(700);
+    await tg.page.locator('#lfRowFocus').click(); await tg.page.waitForTimeout(700);
     ok('the muscle targets have no switch to fit your workouts to them', await tg.page.evaluate(() => !/Fit my workouts/.test([...document.querySelectorAll('.lf-sheet')].pop().textContent) && !document.querySelector('button[aria-label^="Fit my workouts"]')));
     await tg.c.close();
   }
