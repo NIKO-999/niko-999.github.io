@@ -4118,6 +4118,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const W = await ctx(seed), e0 = errors.length;
     await W.page.click('.fu-meal[data-meal="l"] .fu-add'); await settle(W.page);
     ok('the website has no microphone: a browser\'s own dictation uploads it', await W.page.locator('#fuMic').count() === 0 && await W.page.locator('#fuQ').count() === 1);
+    await W.page.evaluate(() => { fuCloseAll(); fuOwnSheet('l', tk(), '', {}); }); await settle(W.page);
+    ok('nor has its Enter macros page one', await W.page.locator('#fuOwnSay').count() === 0 && await W.page.locator('#fuOwnN').count() === 1);
     await W.c.close();
     const { c, page } = await ctx(seed);
     await c.addInitScript(() => {
@@ -4331,6 +4333,54 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         ok('before searching online has been allowed nothing is asked of anybody: the row waits for its tap, which is where that is asked', shut.rows.length === 1 && /No match on your phone\. Tap to search/.test(shut.rows[0].t) && !/is-busy/.test(shut.rows[0].c) && offReq.length === o1 && workerReq.length === w1, { shut, off: offReq.slice(o1), wk: workerReq.slice(w1) });
         await page.evaluate(() => { S.off = true; fuSave(); fuCloseAll(); }); await settle(page);
         await page.unroute(S_URL);
+      }
+      /* A FOOD SAID WHOLE, on the Enter macros page: asked for as the quick way to add one no
+         database has. The name, the brand, the calories and the macros in one breath */
+      {
+        const sf = await page.evaluate(() => { S.mine.push(fuCleanFood({ id: 'mus1', n: 'Protein cookie', br: 'Musashi', per: { g: 100, p: 30, c: 20, f: 8 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' }));
+          const f = (t) => { const r = fuSayFood(t); return [r.br, r.n, r.e === null ? '-' : r.e + r.eu, r.p, r.c, r.f, r.w].join('|'); };
+          const out = ['Original chips by Smiths 148 calories 2 protein 14 carbs 9 fat 27 grams', 'brand Smiths original chips calories 148 protein 2 carbs 14 fat 9', 'Smiths original chips, 148 cals, 2g protein, 14g carbs, 9g of fat per 27 g serving',
+            'add Musashi high protein bar two hundred and ten calories twenty grams of protein fifteen carbs seven fat sixty gram bar', 'Coke Zero 2 calories 0 protein 0 carbs 0 fat 375 ml', '148 calories 2 protein 14 carbs 9 fat called original chips brand Smiths',
+            '1,250 kilojoules chicken wrap 30 protein 35 carbs 9 fat 220 grams', 'whey protein 24 protein 3 carbs 1 fat 120 calories 30 grams', 'low fat milk 8 grams of protein 12 grams of carbs 2 grams of fat 100 calories 250 ml',
+            'protein is 20 grams carbs are 30 grams fat is 5 grams chicken sandwich 300 calories', 'yoghurt 5.5 protein 7.2 carbs 3.1 fat 97 calories per 100 grams', 'protein 25', 'um'].map(f);
+          S.mine = S.mine.filter((x) => x.id !== 'mus1'); return out; });
+        ok('a food said whole is its brand, name, energy, three macros and weight: figures either side of their word, a brand after "by" or "brand" or one this phone knows, a name that holds a macro\'s word, and nothing made of nothing',
+          JSON.stringify(sf) === JSON.stringify(['Smiths|Original chips|148kcal|2|14|9|27', 'Smiths|Original chips|148kcal|2|14|9|0', '|Smiths original chips|148kcal|2|14|9|27', 'Musashi|High protein bar|210kcal|20|15|7|60', '|Coke zero|2kcal|0|0|0|375', 'Smiths|Original chips|148kcal|2|14|9|0',
+            '|Chicken wrap|1250kJ|30|35|9|220', '|Whey protein|120kcal|24|3|1|30', '|Low fat milk|100kcal|8|12|2|250', '|Chicken sandwich|300kcal|20|30|5|0', '|Yoghurt|97kcal|5.5|7.2|3.1|100', '||-|25|||0', '||-||||0']), sf);
+        const st0 = await page.evaluate(() => { window.__mode = 'text'; window.__stops = 0; window.__ls = []; window.__said = ''; window.Capacitor.Plugins.FuelWidgets.readText = async () => ({ lines: [] }); fuCloseAll(); return { mine: S.mine.length, n: fuDayOf(tk()).e.length }; }); await settle(page);
+        await page.evaluate(() => fuOwnSheet('d', tk(), '', {})); await settle(page);
+        const box = () => page.evaluate(() => { const v = (i) => document.getElementById(i).value, sb = document.getElementById('fuOwnSay'), sd = document.getElementById('fuLabelSaid'); return { n: v('fuOwnN'), br: v('fuOwnBr'), e: v('fuOwnE'), p: v('fuOwnp'), c: v('fuOwnc'), f: v('fuOwnf'), w: v('fuOwnW'), on: sb.getAttribute('aria-pressed'), name: sb.getAttribute('aria-label'), said: sd.textContent, shown: sd.getClientRects().length > 0 && !sd.hidden, k: document.getElementById('fuOwnK').textContent }; });
+        const row = await page.evaluate(() => { const two = document.querySelector('#fuOwnBody .fu-lbl2'), k = [...two.children].map((e) => { const r = e.getBoundingClientRect(); return [e.id, Math.round(r.width), Math.round(r.height), Math.round(r.top), e.scrollWidth <= e.clientWidth + 1]; }); return { k, sw: document.documentElement.scrollWidth, in: k.every((x) => true) && two.getBoundingClientRect().right <= innerWidth - 16 }; });
+        ok('on Enter macros the microphone is the third in the row with the two cameras: a 48px square, named, on their line, and neither camera loses its words', row.k.length === 3 && row.k[2][0] === 'fuOwnSay' && row.k[2][1] === 48 && row.k[2][2] >= 44 && row.k.every((x) => x[3] === row.k[0][3] && x[4]) && row.sw <= 390 && row.in && /^Say it/.test((await box()).name), row);
+        await page.click('#fuOwnSay'); await page.waitForTimeout(250);
+        const l1 = await box();
+        const T = 'Original chips by Smiths 148 calories 2 protein 14 carbs 9 fat 27 grams';
+        await page.evaluate((t) => { window.__said = t; window.__ls.forEach((h) => h.f({ text: 'Original chips by Smiths' })); }, T); await page.waitForTimeout(200);
+        const l2 = await box();
+        ok('pressed, it listens and says how to say it; the words show as they are heard, and no box is touched yet', l1.on === 'true' && /^Stop/.test(l1.name) && /^Listening/.test(l1.said) && l1.shown && l2.said === 'Original chips by Smiths' && l2.n === '' && l2.p === '', { l1, l2 });
+        await page.click('#fuOwnSay'); await page.waitForTimeout(700);
+        const l3 = await box(), st1 = await page.evaluate(() => ({ mine: S.mine.length, n: fuDayOf(tk()).e.length, stops: window.__stops }));
+        ok('pressed again, what was said fills the name, the brand, the energy, the three macros and the weight, the line says what was said, and nothing is kept or logged', l3.on === 'false' && l3.n === 'Original chips' && l3.br === 'Smiths' && l3.e === '148' && l3.p === '2' && l3.c === '14' && l3.f === '9' && l3.w === '27' && l3.k === '148' && l3.said === 'You said \u201c' + T + '\u201d' && st1.mine === st0.mine && st1.n === st0.n && st1.stops === 1, { l3, st0, st1 });
+        await page.click('#fuOwnSay'); await page.waitForTimeout(200);
+        await page.evaluate(() => { window.__said = 'protein 5'; }); await page.click('#fuOwnSay'); await page.waitForTimeout(700);
+        const l4 = await box();
+        ok('a second go that says only the protein changes the protein and leaves every other box as it was', l4.p === '5' && l4.n === 'Original chips' && l4.br === 'Smiths' && l4.e === '148' && l4.c === '14' && l4.f === '9' && l4.w === '27', l4);
+        await page.evaluate(() => { window.__mode = 'denied'; }); await page.click('#fuOwnSay'); await page.waitForTimeout(500);
+        const l5 = await box(), toast = await page.evaluate(() => { const t = document.getElementById('fuToast'); return t ? t.textContent : ''; });
+        ok('refused the microphone, it says where to allow it and fills nothing', /Allow the microphone/.test(toast) && l5.on === 'false' && l5.p === '5' && l5.n === 'Original chips', { l5, toast });
+        await page.evaluate(() => { window.__mode = 'text'; window.__stops = 0; }); await page.waitForTimeout(300);
+        await page.click('#fuOwn .fu-sh-ft .fu-btn.is-log'); await settle(page);
+        const kept = await page.evaluate(() => { const e = fuDayOf(tk()).e, x = e[e.length - 1], m = S.mine.filter((f) => f.n === 'Original chips')[0]; return { n: e.length, name: x && x.fd.n, br: x && x.fd.br, meal: x && x.m, mine: !!m, p: m && m.per.p, said: fuSayItems('original chips 54 grams').map((it) => it.fd ? it.fd.n + '@' + Math.round(it.fd.per.g * it.ent.sm * it.ent.q) : 'NONE').join() }; });
+        ok('added, it is logged to the meal and kept as a food of yours with its brand, so saying it next time finds it on the phone', kept.n === st0.n + 1 && kept.name === 'Original chips' && kept.br === 'Smiths' && kept.meal === 'd' && kept.mine && kept.said === 'Original chips@54', kept);
+        /* leaving while it listens stops the microphone, and a late answer fills nothing */
+        await page.evaluate(() => { const d = fuDayW(tk()); d.e.pop(); S.mine = S.mine.filter((f) => f.n !== 'Original chips'); S.recent = S.recent.filter((f) => f.n !== 'Original chips'); fuSave(); fuCloseAll(); fuRender(); }); await settle(page);
+        await page.evaluate(() => { window.__stops = 0; fuOwnSheet('d', tk(), '', {}); }); await settle(page);
+        await page.click('#fuOwnSay'); await page.waitForTimeout(200);
+        const eL = errors.length;
+        await page.evaluate(() => { window.__late = window.__res; fuCloseAll(); }); await settle(page);
+        await page.evaluate(() => { if (window.__late) window.__late({ text: 'late words 100 calories' }); window.__ls.forEach((h) => h.f({ text: 'late' })); }); await page.waitForTimeout(300);
+        const gone = await page.evaluate(() => ({ stops: window.__stops, sheets: document.querySelectorAll('.fu-sheet').length, ls: window.__ls.length }));
+        ok('leaving the page while it listens stops the microphone, and a late answer opens and breaks nothing', gone.stops >= 1 && gone.sheets === 0 && gone.ls === 0 && errors.length === eL, { gone, errs: errors.slice(eL) });
       }
       /* the list on a small phone, with a long name and a long sentence */
       await page.evaluate(() => { fuCloseAll(); S.mine.push(fuCleanFood({ id: fuId(), n: 'Slow cooked pulled pork shoulder with smoky barbecue sauce', br: 'A very long brand name indeed', per: { g: 100, p: 20, c: 5, f: 12 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' })); });

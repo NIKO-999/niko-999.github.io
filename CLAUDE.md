@@ -234,6 +234,18 @@ Single-file apps that share a design system:
   Closest match, unticked, none and the row says No match found. The list is
   carried from sheet to sheet, so an answer repaints whichever is up
   (`items.paint`). What is sent is the food's name, never the amount.
+  A NEW FOOD CAN BE SAID WHOLE, on request, as the quick way to add one no
+  database has: Enter macros has a microphone third in the row with the two
+  cameras (`#fuOwnSay`, App Store only), `fuHearOnce` is one listen for a page
+  that is not the add page (a 3.2 s pause, since figures are read off a
+  packet), and `fuSayFood` turns "original chips by Smiths, 148 calories, 2
+  protein, 14 carbs, 9 fat, 27 grams" into the boxes. WHICH SIDE THE FIGURES
+  ARE ON IS DECIDED ONCE FOR THE SENTENCE: it is read both ways and the reading
+  that gives more of the four a figure is kept, a tie going to the number
+  first; a macro's word with no figure beside it is part of the name (a
+  protein bar). The brand is what follows "by" or "brand", or the front of the
+  name where this phone already has that brand. `fuSayFill` fills only what
+  was said, and nothing is kept until the button at the foot is pressed.
   A CALORIE FIGURE SAID IS A QUICK ADD, on request ("can 5000cals"):
   `fuSayParse` reads a number beside cal / cals / calories / kcal / kJ as
   `qk`, thousands said as words included, and `fuSayItems` makes the Quick
