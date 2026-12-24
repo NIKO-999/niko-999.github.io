@@ -4851,12 +4851,14 @@ function lfLoad() {
 }
 function lfSave() {
   lfTwoTabs();
-  try { var now = JSON.stringify(S); localStorage.setItem(KEY, now); lfSeen = now; }
+  var kept = false;
+  try { var now = JSON.stringify(S); localStorage.setItem(KEY, now); lfSeen = now; kept = true; }
   catch (e) { lfToast('Could not save — this phone is out of room'); }
   if (typeof frQueue === 'function') frQueue();
   if (typeof fuQueue === 'function') fuQueue();
   if (typeof lfWidgetSoon === 'function') lfWidgetSoon();
   if (typeof iclSoon === 'function') iclSoon();
+  return kept;
 }
 /* TWO TABS, ONE RECORD. A save writes the whole of it, so a tab left open wrote its old copy over a workout logged in another. What this tab last read or wrote is kept (lfSeen), and when what is stored is no longer that, somebody else has saved: their changes are taken in first. A workout they added is added, one they deleted goes unless it was changed here, and one deleted here stays deleted. Everything else is taken setting by setting, and a thing changed in both is as this tab has it. */
 var lfSeen = '';
@@ -4923,7 +4925,7 @@ function lfIdleCheck() {
     lfToast('Forgotten your workout? It finishes itself in ' + Math.max(1, Math.ceil((LF_IDLE_END - idle) / 60000)) + ' min unless you tick a set');
   }
 }
-var lfLvSent = -1;
+var lfLvSent = -1, lfActFull = 0, lfFinFull = 0;
 var lfAwakeOn = false, lfWakeSent = null, lfWatchT = 0, lfWatchLast = '';
 function lfAwakeSync() {
   var on = !!act; if (on === lfAwakeOn) return; lfAwakeOn = on;
@@ -4972,7 +4974,8 @@ function lfSaveAct() {
   /* THE LAST TICK IS KEPT ON THE WORKOUT: every set ticked or un-ticked goes through here, so the count of ticked sets changing IS a tick. It is what a forgotten workout is finished at. */
   if (act) { var okn = lfOkCount(); if (okn !== act.on) { act.la = Date.now(); act.on = okn; } }
   lfAwakeSync(); lfWatchSoon();
-  try { if (act) localStorage.setItem(ACTK, JSON.stringify(act)); else localStorage.removeItem(ACTK); } catch (e) {}
+  /* no room for it is said, though not on every key pressed: a tick that is only on the screen goes with the app */
+  try { if (act) localStorage.setItem(ACTK, JSON.stringify(act)); else localStorage.removeItem(ACTK); lfActFull = 0; } catch (e) { if (Date.now() - lfActFull > 20000) { lfActFull = Date.now(); lfToast('This phone is out of room, so your last sets are not saved'); } }
   /* starting and ending a workout tell friends; a set ticked does not */
   var lv = act ? act.s : 0;
   if (typeof frLiveQueue === 'function') frLiveQueue(lv !== lfLvSent);
@@ -8507,6 +8510,7 @@ function lfUnlock(pk, done) {
 }
 function lfFinish(endAt, auto) {
   if (typeof endAt !== 'number') { endAt = Date.now(); auto = false; }
+  if (auto && Date.now() - lfFinFull < 60000) return;
   var x = act.x.map(function (e) {
     var o = { id: e.id, n: e.n, sets: e.sets.filter(function (s) { return s.ok && s.r > 0; }).map(function (s) {
       var q = { w: +s.w || 0, r: +s.r }, ds = (s.ds || []).filter(function (d) { return d.ok && d.r > 0; }).map(function (d) { return { w: +d.w || 0, r: +d.r }; });
@@ -8530,12 +8534,24 @@ function lfFinish(endAt, auto) {
   /* THE WHOLE OF IT IS KEPT FOR RESUME: the record holds only what was ticked, so a workout finished by mistake came back without the exercises still to do */
   try { localStorage.setItem('lift.fin.v1', JSON.stringify({ id: act.id, sig: JSON.stringify(x), x: act.x })); } catch (e0) {}
   var w = { id: act.id, d: ymd(new Date(act.s)), s: act.s, e: Math.max(act.s, endAt), n: act.n || 'Workout', rt: act.rt, x: x, cd: cd };
+  var calWas = S.cal ? JSON.stringify(S.cal) : '';
   if (act.cal) { w.cal = act.cal; if (!act.re) calAdvance(act.x); }
   var skBefore = lfXmEarnKeys();
   /* the same workout, already finished in another tab: one of it is kept, the one with more sets in it */
-  lfTwoTabs(); var had = S.wo.filter(function (q) { return q.id === w.id; })[0];
+  lfTwoTabs(); var woWas = S.wo.slice(), had = S.wo.filter(function (q) { return q.id === w.id; })[0];
   if (had && woSets(had) > woSets(w)) w = had; else { if (had) S.wo.splice(S.wo.indexOf(had), 1); S.wo.push(w); }
-  lfSave(); lfHealthSave(w);
+  /* NO ROOM ON THE PHONE: the workout is not let go of until it is on the record. Its own copy and the one kept for Resume are most of the room it needs, so they are given up first; if it still does not fit, both are as they were and the workout stays open. */
+  if (!lfSave()) {
+    var actWas = null; try { localStorage.removeItem('lift.fin.v1'); actWas = localStorage.getItem(ACTK); localStorage.removeItem(ACTK); } catch (e1) {}
+    if (lfSave()) { var tf = $('.lf-toast'); if (tf) tf.remove(); }
+    else {
+      S.wo = woWas; if (calWas) S.cal = JSON.parse(calWas); else delete S.cal;
+      lfFinFull = Date.now(); if (actWas) try { localStorage.setItem(ACTK, actWas); } catch (e2) {}
+      lfSaveAct(); lfToast('No room on this phone to save it. Your workout is still here');
+      return;
+    }
+  }
+  lfHealthSave(w);
   lfXmFresh = lfXmEarnKeys().filter(function (k) { return skBefore.indexOf(k) < 0; });
   act = null; lfLockStop(); lfSaveAct();
   clearInterval(tick);

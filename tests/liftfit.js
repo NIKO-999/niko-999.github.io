@@ -4371,6 +4371,29 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const s = await run('sets'), w = await run('wu');
     ok('swiping row two and then row three takes 20 and 30, not 40, and Undo puts the last back in its place', s === '10,40,50,60 / 10,30,40,50,60' && w === s, [s, w]);
   }
+
+  /* ── A PHONE WITH NO ROOM LEFT never costs a workout: Finish lets go of it only once it is on the record ── */
+  {
+    /* the storage is given a size, and refuses past it the way a full phone does */
+    const full = `(() => { const real = Storage.prototype.setItem; window.__cap = Infinity; const size = () => { let n = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + localStorage.getItem(k).length; } return n; }; window.__size = size; Storage.prototype.setItem = function (k, v) { if (this === localStorage && (window.__shut && k === 'lift.v1' || size() - (localStorage.getItem(k) || '').length + String(v).length > window.__cap)) throw new DOMException('full', 'QuotaExceededError'); return real.call(this, k, v); }; })();`;
+    const go = async (room) => {
+      const { c, page } = await open({}); await c.addInitScript(full); await page.reload(); await page.waitForTimeout(500);
+      await page.click('#lfGo'); await settle(page);
+      const tick = async () => { const s = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd):not(.is-done)').first(); await s.locator('input').nth(0).fill('60'); await s.locator('input').nth(1).fill('8'); await s.locator('.lf-chk').click(); await page.waitForTimeout(250); };
+      await tick(); await tick();
+      /* full to the brim, or not even that much for the record */
+      await page.evaluate((room) => { if (room) window.__cap = window.__size() + 20; else window.__shut = 1; }, room);
+      await page.click('#lfFinHd'); await settle(page); await page.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await page.waitForTimeout(900);
+      const said = await page.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || '');
+      const now = await page.evaluate(() => ({ wo: JSON.parse(localStorage.getItem('lift.v1')).wo.length, up: document.querySelectorAll('.lf-session').length }));
+      await page.reload(); await page.waitForTimeout(700);
+      const after = await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('lift.active.v1') || 'null'), s = JSON.parse(localStorage.getItem('lift.v1')); return { act: a ? a.x[0].sets.filter((q) => q.ok).length : 0, wo: s.wo.map((w) => w.x[0].sets.length).join() }; });
+      await c.close(); return { said, now, after };
+    };
+    const none = await go(false), some = await go(true);
+    ok('with no room at all, Finish says so and the workout stays open, both ticked sets still there after a reopen', none.after.act === 2 && none.after.wo === '' && none.now.up === 1 && /still here/.test(none.said), none);
+    ok('with only the room the workout itself was taking, it is saved', some.after.wo === '2' && some.after.act === 0, some);
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
