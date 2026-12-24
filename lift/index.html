@@ -8588,76 +8588,61 @@ function lfShPen(cv, P) {
 /* A FINISHED WORKOUT. Everything sits between 250 and 1670 of 1920, the part of a story nothing covers.
    EVERYTHING THE APP KNOWS ABOUT THE WORKOUT IS ON IT: when, how much and how that compares, the record and by how much, the muscles, every set, the week and the streak, and any badge it earned. A long workout takes its room from the figures at the top, never from the list. */
 function lfFinDraw(sp, prog, cv, mode) {
-  /* NO RULES ACROSS IT. Every row had a hairline over it and it was reported as the thing that made the card look like too much: the groups are told apart by space and by weight instead. */
-  var P = lfShPal(mode), o = lfShPen(cv, P), T = o.T, c = o.c, ms = Math.max(0, Math.min(1, prog)) * 8600, L = 84, R = 996, BOT = 1668;
+  /* CENTRED, LIKE A POSTER, chosen from three that were drawn after the old card was turned down twice as too much going on (four rings, a band for the record, a bar for the muscles, a rule over every row). The name, one huge figure, the other figures in a row, then every exercise with its sets under it. No boxes, no rules, no rings; a record is a star beside its exercise. */
+  var P = lfShPal(mode), o = lfShPen(cv, P), T = o.T, c = o.c, ms = Math.max(0, Math.min(1, prog)) * 8600, BOT = 1668, C = { a: 'center', max: 912 };
   var cl = function (v) { return Math.max(0, Math.min(1, v)); }, ez = function (v) { return 1 - Math.pow(1 - cl(v), 4); }, at = function (t0, d) { return prog >= 1 ? 1 : ez((ms - t0) / (d || 800)); };
-  var ex = sp.ex || [], big = ex.length > 4, tiny = ex.length > 9, G = o.G, recs = sp.recs || [], bg = sp.badges || [], ft = sp.foot || [];
+  var ex = sp.ex || [], n = ex.length, G = o.G, bg = sp.badges || [], ft = sp.foot || [], up = sp.up || null, y;
   /* words in the accent have to be read, so a deep one is lifted (or, on the light page, taken down) until it can be */
   var hot = P.tone, hn0 = 0, lm = function (h) { return lfLum(lfRgb(h)) + .05; }; while ((Math.max(lm(hot), lm(P.page)) / Math.min(lm(hot), lm(P.page))) < 5 && hn0++ < 40) hot = lfShMix(hot, mode !== 'light' ? '#ffffff' : '#000000', .94);
-  /* the week and the streak, and over them the badges: as tall as what there is to say */
-  var fl = tiny ? 48 : 60, fh = (bg.length ? fl : 0) + (ft.length ? fl : 0);
-  var two2 = function (q, x, y, px, right) { var a = o.wide(q[0], px, 600), g = px * .3, w = a + g + o.wide(q[1], px, 400), x0 = right ? x - w : x; T(q[0], x0, y, px, 600, P.ink); T(q[1], x0 + a + g, y, px, 400, P.dim); };
-  var foot = function (y) {
-    var px = tiny ? 28 : 31;
-    if (bg.length) { G(at(6700), function () { var lab = bg.length > 1 ? 'Badges earned' : 'Badge earned', room = 912 - o.wide(lab, px, 400) - 30, n = bg.length, tx = function () { return bg.slice(0, n).join(', ') + (n < bg.length ? ' and ' + (bg.length - n) + ' more' : ''); }; while (n > 1 && o.wide(tx(), px * .86, 600) > room) n--; T(lab, L, y + fl * .7, px, 400, P.dim); T(tx(), R, y + fl * .7, px, 600, P.ink, { a: 'right', max: room }); }); y += fl; }
-    if (ft.length) G(at(7000), function () { two2(ft[0], L, y + fl * .7, px); if (ft[1]) two2(ft[1], R, y + fl * .7, px, true); });
+  var rc = P.rec || hot, fl = n > 9 ? 46 : 56, fp = n > 9 ? 27 : 30, fh = (bg.length ? fl : 0) + (ft.length ? fl : 0);
+  /* a bold part and a quiet part, pairs side by side, the whole line on the middle */
+  var line = function (qs, yy) { var g = fp * .3, gap = 56, ws = qs.map(function (q) { return o.wide(q[0], fp, 600) + g + o.wide(q[1], fp, 400); }), x = 540 - (ws.reduce(function (p, w) { return p + w; }, 0) + gap * (qs.length - 1)) / 2; qs.forEach(function (q, i) { T(q[0], x, yy, fp, 600, P.ink); T(q[1], x + o.wide(q[0], fp, 600) + g, yy, fp, 400, P.dim); x += ws[i] + gap; }); };
+  var foot = function (yy) {
+    if (bg.length) { G(at(6700), function () { var k = bg.length, tx = function () { return bg.slice(0, k).join(', ') + (k < bg.length ? ' and ' + (bg.length - k) + ' more' : ''); }; while (k > 1 && o.wide(tx(), fp, 600) > 600) k--; line([[tx(), bg.length > 1 ? 'badges earned' : 'badge earned']], yy + fl * .7); }); yy += fl; }
+    if (ft.length) G(at(7000), function () { line(ft.slice(0, 2), yy + fl * .7); });
   };
+  var star = function (x, yy, r) { c.globalAlpha = o.al; c.fillStyle = rc; c.beginPath(); for (var i = 0; i < 10; i++) { var a = -1.5708 + i * .62832, q = i % 2 ? r * .42 : r; c.lineTo(x + Math.cos(a) * q, yy + Math.sin(a) * q); } c.closePath(); c.fill(); };
   o.clear(); G(at(0), function () { o.head(sp.day); });
-  /* a short workout has room for its name over two lines; a long one gives that to the sets */
-  var tl = big ? [sp.title] : o.wrap(sp.title, 120, 300, 912), y, tpx = tiny ? 78 : big ? 100 : 120, ty = tiny ? 410 : big ? 440 : 466;
-  if (tl.length > 2) tl = [tl[0], tl.slice(1).join(' ')];
-  G(at(250), function () { tl.forEach(function (l, i) { T(l, 80, ty + i * 122, tpx, 300, P.ink, { max: 912 }); }); });
-  y = ty + (tl.length - 1) * 122 + (tiny ? 28 : big ? 46 : 62);
- 
-  if (!ex.length && !(sp.rings || []).length) {
+  G(at(250), function () { T(sp.title, 540, 470, n > 9 ? 44 : 54, 400, P.ink, C); });
+  if (!n && !(sp.rings || []).length) {
+    y = 520;
     G(at(700), function () { o.ring(540, y + 430, 320, at(900, 2200), 14); T(Math.round(parseFloat(sp.hero) * at(700, 2400)), 540, y + 478, 220, 200, P.ink, { a: 'center', max: 520 }); T(sp.heroL, 540, y + 556, 44, 400, P.dim, { a: 'center', max: 500 }); });
     /* WHAT THE CARDIO OR THE CLASS WAS: forty minutes of nothing in particular is not what you did */
-    G(at(2300), function () { (sp.kind || []).forEach(function (q, i) { T(q, 540, y + 850 + i * 66, 52, 500, P.ink, { a: 'center', max: 912 }); }); });
+    G(at(2300), function () { (sp.kind || []).forEach(function (q, i) { T(q, 540, y + 850 + i * 66, 52, 500, P.ink, C); }); });
     if (fh) foot(BOT - fh);
     c.globalAlpha = 1; return cv;
   }
-  var hpx = tiny ? 104 : big ? 140 : 180, up = sp.up || null; y += hpx * .98;
-  G(at(700), function () {
-    var hn = parseFloat(String(sp.hero).replace(/,/g, '')), upx = tiny ? 32 : 38, u = Math.max(o.wide(sp.heroL, upx, 400), up ? o.wide(up[0], upx, 600) : 0);
-    T(isFinite(hn) ? Math.round(hn * at(700, 2400)).toLocaleString() : sp.hero, 78, y, hpx, 300, P.ink, { max: 912 - u - 40 }); T(sp.heroL, R, y - (up ? upx * 1.36 + 2 : 6), upx, 400, P.dim, { a: 'right' });
-    if (up) T(up[0], R, y - 2, upx, 600, up[1] ? hot : P.dim, { a: 'right' });
-  });
-  /* THE FIGURES ARE PLAIN TYPE IN A ROW. They were four rings, and with a band for the record and a bar for the muscles under them the card had five kinds of mark before the first exercise: reported as too much going on. */
-  var rg = sp.rings || [];
+  /* THE ONE FIGURE, with its unit small beside it and how it compares under it. A long workout takes its room from this, never from the list. */
+  var hpx = n <= 4 ? 300 : n <= 6 ? 240 : n <= 9 ? 170 : 120, hn = parseFloat(String(sp.hero).replace(/,/g, '')), unit = String(sp.heroL).replace(/ moved$/, ''), ux = Math.max(34, hpx * .2), wn = o.wide(sp.hero, hpx, 200), wu = o.wide(unit, ux, 300) + ux * .3;
+  if (wn + wu > 912) { hpx *= 912 / (wn + wu); ux = Math.max(30, hpx * .2); wn = o.wide(sp.hero, hpx, 200); wu = o.wide(unit, ux, 300) + ux * .3; }
+  y = 470 + (n > 9 ? 16 : 36) + hpx * .8;
+  G(at(700), function () { var x = 540 - (wn + wu) / 2; T(isFinite(hn) ? Math.round(hn * at(700, 2400)).toLocaleString() : sp.hero, x + wn, y, hpx, 200, P.ink, { a: 'right' }); T(unit, x + wn + ux * .3, y, ux, 300, P.dim); });
+  if (up) { var upx = n > 9 ? 28 : 36; y += upx * 1.7; G(at(1100), function () { T(up[0], 540, y, upx, 500, up[1] ? hot : P.dim, C); }); }
+  /* the weight is the figure above when the figure is weight, so it is not said twice */
+  var rg = (sp.rings || []).filter(function (q) { return !(q[3] === 'Weight' && / moved$/.test(sp.heroL)); });
   if (rg.length) {
-    var vp = tiny ? 40 : big ? 46 : 52, lp = tiny ? 24 : 27; y += (tiny ? 34 : 54) + vp;
-    rg.forEach(function (q, i) { G(at(1500 + i * 180), function () { var x = L + i * 912 / rg.length; T(q[0], x, y, vp, 500, P.ink, { max: 912 / rg.length - 24 }); T(q[3], x, y + lp * 1.45, lp, 400, P.dim); }); });
-    y += lp * 1.45 + (tiny ? 34 : 50);
-  } else y += 60;
-  /* THE RECORD, and by how much. One is named here; more than one are counted here and marked on their own lines. */
-  if (recs.length) {
-    var rh0 = tiny ? 54 : 70, ry = y, rp = tiny ? 27 : 31; y += rh0 + (tiny ? 6 : 14);
-    G(at(2400), function () {
-      var m = ry + rh0 / 2 + rp * .36, one1 = recs.length === 1, h1 = one1 ? 'New record' : recs.length + ' new records', gn = one1 ? recs[0].g : '', a = o.wide(h1, rp, 700), gw = gn ? o.wide(gn, rp, 700) + 24 : 0;
-      var rc = P.rec || hot; T(h1, L, m, rp, 600, rc);
-      if (one1) T(recs[0].n + '  ' + recs[0].t, L + a + 20, m, rp, 400, P.ink, { max: 912 - a - 20 - gw });
-      if (gn) T(gn, R, m, rp, 600, rc, { a: 'right' });
-    });
+    var vp = n <= 4 ? 76 : n <= 6 ? 62 : n <= 9 ? 50 : 40, lp = Math.max(24, vp * .4), cw = Math.min(250, 912 / rg.length); y += (n <= 4 ? 64 : n <= 9 ? 44 : 30) + vp;
+    rg.forEach(function (q, i) { G(at(1500 + i * 180), function () { var x = 540 + (i - (rg.length - 1) / 2) * cw; T(q[0], x, y, vp, 500, P.ink, { a: 'center', max: cw - 20 }); T(q[3], x, y + lp * 1.5, lp, 400, P.dim, { a: 'center' }); }); });
+    y += lp * 1.5;
   }
-  /* EVERY EXERCISE, EVERY SET AND EVERY RECORD IS THERE, never "+ 1 more". Rows are the name with its sets under it, all shrinking together until they fit; when that would make them too small to read, the sets move up beside the name. Whichever way round has the sets easier to read is the one drawn. */
-  var avail = BOT - fh - y, many = recs.length > 1, two = null, sc, tgw = function (e) { return e.pr && many ? o.wide(e.tag || 'RECORD', 22, 600) + 12 : 0; };
-  ex.forEach(function (e) { e.tw = tgw(e); });
-  for (sc = 1.24; sc > .3; sc -= .03) {
-    var rows = ex.map(function (e) { var ln = o.wrap(e.t, 26 * sc, 400, 912 - (e.tw ? e.tw * sc + 30 : 0)); return { ln: ln, h: (62 + ln.length * 37) * sc }; }), tot = rows.reduce(function (a, q) { return a + q.h; }, 0);
-    two = { sc: sc, rows: rows }; if (tot <= avail) break;
+  /* EVERY EXERCISE, EVERY SET AND EVERY RECORD IS THERE, never "+ 1 more": the name with its sets under it, all shrinking together until they fit */
+  y += n <= 4 ? 70 : n <= 9 ? 48 : 30;
+  var avail = BOT - fh - (fh ? 26 : 0) - y, sc, rows, gain = function (e) { return e.pr ? String(e.tag || '').replace(/^RECORD ?/, '') : ''; };
+  for (sc = 1; sc > .3; sc -= .02) {
+    rows = ex.map(function (e) { var ln = o.wrap(e.t, 30 * sc, 400, 912); return { ln: ln, h: (48 + ln.length * 38 + 26) * sc }; });
+    if (rows.reduce(function (p, q) { return p + q.h; }, 0) <= avail) break;
   }
-  var rh = avail / ex.length, npx = Math.min(32, rh * .5), one = 99, fit = ex.map(function (e) { var tg = e.tw ? e.tw * npx / 29 + 16 : 0, nm = Math.max(240, 884 - tg - o.wide(e.t, npx * .74, 400)), nw = Math.min(nm, o.wide(e.n, npx, 500)) + tg, px = Math.min(npx * .84, npx * .84 * (912 - nw - 28) / Math.max(1, o.wide(e.t, npx * .84, 400))); one = Math.min(one, px); return { nw: nw, nm: nm, px: px }; });
-  var tag = function (e, xr, ym, k) { T(e.tag || 'RECORD', xr, ym + 8 * k, 22 * k, 600, P.rec || hot, { a: 'right' }); };
-  var step = Math.min(400, 3000 / ex.length), yy = y, tall = 26 * two.sc >= Math.min(24, one);
+  var step = Math.min(400, 3000 / Math.max(1, n)), yy = y;
   ex.forEach(function (e, i) {
-    var y0 = yy, h = tall ? two.rows[i].h : rh; yy += h;
+    var y0 = yy; yy += rows[i].h;
     G(at(3200 + i * step), function () {
-     
-      if (tall) { var k = two.sc; T(e.n, L, y0 + 44 * k, 33 * k, 500, P.ink, { max: 912 - (e.tw ? e.tw * k + 30 : 0) }); two.rows[i].ln.forEach(function (l, j) { T(l, L, y0 + (82 + j * 37) * k, 26 * k, 400, P.dim); }); if (e.tw) tag(e, R, y0 + h / 2, k); }
-      else { var m = y0 + h / 2, k2 = npx / 29; T(e.n, L, m + npx * .36, npx, 500, P.ink, { max: fit[i].nm }); if (e.tw) tag(e, L + fit[i].nw, m, k2); T(e.t, R, m + fit[i].px * .36, fit[i].px, 400, P.dim, { a: 'right' }); }
+      var np = 40 * sc, g = gain(e), sw = e.pr ? np * .95 + (g ? o.wide(g, np * .7, 500) + np * .2 : 0) : 0, nw = Math.min(912 - sw, o.wide(e.n, np, 500)), x = 540 - (nw + sw) / 2;
+      T(e.n, x, y0 + 40 * sc, np, 500, P.ink, { max: 912 - sw });
+      if (e.pr) { star(x + nw + np * .6, y0 + 26 * sc, np * .36); if (g) T(g, x + nw + np * 1.05, y0 + 38 * sc, np * .7, 500, rc); }
+      rows[i].ln.forEach(function (l, j) { T(l, 540, y0 + (84 + j * 38) * sc, 30 * sc, 400, P.dim, { a: 'center' }); });
     });
   });
-  if (fh) foot(yy);
+  if (fh) foot(yy + 6);
   c.globalAlpha = 1; return cv;
 }
 /* THE WEEK, ONE THING AT A TIME: what you lifted, the muscle you trained most, and every workout with the day and hour you went, and nothing else on it, on request (the rings, the goal and the notes all came off). The title comes in, the weight slides out from underneath it, the two lock together and go up as one, the muscle slides out to the right, and then the workouts open from underneath like the slats of a shutter. Everything sits between 250 and 1670. No canvas filter: an iPhone has none, so the light is gradients. */
