@@ -4200,6 +4200,14 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('the freezes sheet offers only weeks that missed the goal they had, and each one offered is taken by its press', of.join() === 'This week' && took.join() === '1', [of, took]);
     await c.close();
   }
+
+  /* ── A TAB SLIDING IN NEVER MAKES THE PAGE WIDER: read every frame of the change, on every tab to the right ── */
+  {
+    const { c, page } = await open({}), got = {};
+    for (const t of ['cal', 'lib', 'fr', 'you']) got[t] = await page.evaluate(async (t) => { const o = new Set(), t0 = performance.now(); let slid = 0; document.querySelector(`.lf-bar [data-v="${t}"]`).click(); while (performance.now() - t0 < 500) { await new Promise((r) => requestAnimationFrame(r)); o.add(document.documentElement.scrollWidth + 'x' + innerHeight); const s = document.querySelector('#lfMain > section:not([hidden])'); if (s.classList.contains('lf-in-r')) slid = 1; } return [[...o].join(), slid]; }, t);
+    ok('moving to a tab on the right slides it in, and the page stays as wide and as tall as the screen in every frame', Object.values(got).every((g) => g[0] === '390x844' && g[1] === 1), got);
+    await c.close();
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);
