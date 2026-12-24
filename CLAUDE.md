@@ -79,8 +79,9 @@ Single-file apps that share a design system:
   Solvas. The scene after the split is progressive overload, on request, in place of a
   calendar: the app's own Last 3 sessions chart, sliding as each one lands.
   Fifteen weeks with two stalls and a deload after each, never a straight climb;
-  the coach's words and figures were run through `lfAim0`. `scene`'s fourth
-  argument is a speed limit, on request; the globe has none.
+  the coach's words and figures were run through `lfAim0`. No scene
+  has a speed limit: one was built on request and taken out on request, with
+  the sections cut by about 40%, so a swipe goes straight through.
   Medals are the app's own art moving in still metal: no spin and no
   sweep of light, both turned down. The globe's 184 million is IHRSA's count for
   2019; the 230 million often quoted was its goal for 2030, not a count.
