@@ -4435,6 +4435,24 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and a week already won stays won', JSON.stringify(fx['2026-10-19']) === '[1000,1000,1,1,"2026-10-24",1]' && fx['2026-10-26'][0] === 667, fx);
     await c.close();
   }
+
+  /* ── RESTORE TAKES A SOLVA BACKUP AND NOTHING ELSE, however old it is or damaged in places ── */
+  {
+    const W = (i, d) => ({ id: 'w' + i, d, s: new Date(d + 'T18:00:00').getTime(), e: new Date(d + 'T19:00:00').getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] });
+    const wo = Array.from({ length: 40 }, (_, i) => { const d = new Date(2026, 9, 29 - i, 12); return W(i, d.toISOString().slice(0, 10)); });
+    const { c, page } = await open({ wo }); await page.addStyleTag({ content: '.lf-gol, .lf-ul { display: none !important; }' });
+    const put = async (txt) => { await page.evaluate(() => { document.querySelector('.lf-bar [data-v="you"]').click(); }); await settle(page); if (!(await page.locator('#lfRestore').isVisible().catch(() => false))) { await page.evaluate(() => document.querySelector('#lfSet').click()); await settle(page); }
+      await page.evaluate(() => { const b = document.querySelector('#lfRestore'); if (b) b.click(); else [...document.querySelectorAll('.lf-sheet button')].find((x) => /Backup/.test(x.textContent)).click(); }); await settle(page); if (!(await page.locator('.lf-sheet textarea').count())) { await page.evaluate(() => document.querySelector('#lfRestore').click()); await settle(page); }
+      await page.locator('.lf-sheet textarea').last().fill(typeof txt === 'string' ? txt : JSON.stringify(txt)); await page.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await page.waitForTimeout(500);
+      const r = await page.evaluate(() => [(document.querySelector('.lf-toast span') || {}).textContent, JSON.parse(localStorage.getItem('lift.v1')).wo.length].join(' ')); if (/^Restored/.test(r)) { await page.click('.lf-toast button'); await page.waitForTimeout(300); }
+      for (let k = 0; k < 4 && await page.locator('.lf-sheet').count(); k++) { await page.keyboard.press('Escape'); await settle(page); } return r; };
+    const no = []; for (const t of [{ wo: [5] }, { wo: [] }, { wo: [{ date: '2026-10-01', name: 'Leg day' }] }, { wo: [null, 'x'], unit: 'kg' }, { items: [] }, 'hello']) no.push(await put(t));
+    ok('a file that is not a Solva backup is refused and the forty workouts stay', no.every((r) => r === 'That is not a backup 40'), no);
+    /* the first shape there was, one with rows that cannot be read, a later one with everything in it, and a new phone's with no workouts yet */
+    const yes = []; for (const t of [{ wo: [{ d: '2026-10-01', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }] }, { unit: 'lb', wo: [5, null, { d: 'nope' }, W(1, '2026-10-02'), { d: '2026-10-03', x: 'broken' }, W(2, '2026-10-04')], rt: 'broken', bw: 7 }, { v: 1, unit: 'kg', goal: 4, prog: 'ppl', wo: wo.slice(0, 7), rd: { '2026-10-05': 1 }, later: { x: 1 } }, { v: 1, unit: 'kg', goal: 3, wo: [] }]) yes.push(await put(t));
+    ok('an old backup, one damaged in places and one with no workouts yet still restore, and Undo gives the forty back', yes.join() === 'Restored 1,Restored 2,Restored 7,Restored 0' && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo.length) === 40, yes);
+    await c.close();
+  }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

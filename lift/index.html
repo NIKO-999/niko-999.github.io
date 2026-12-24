@@ -13989,6 +13989,8 @@ function lfApplyBackup(txt, sh) {
   }
   var o; try { o = JSON.parse(txt); } catch (e) { lfToast('That is not a backup'); return false; }
   if (!o || typeof o !== 'object' || !Array.isArray(o.wo)) { lfToast('That is not a backup'); return false; }
+  /* A LIST CALLED wo IS NOT ENOUGH: another app's file has one too, and it put forty workouts aside for none. One with workouts in it has to give at least one this app can read, and an empty one has to be a record of this app's, which always says its unit or its goal. A backup damaged in places still comes back with everything that can be read. */
+  if (o.wo.length ? !lfClean(o).wo.length : !(o.unit === 'kg' || o.unit === 'lb' || typeof o.goal === 'number')) { lfToast('That is not a backup'); return false; }
   var snap = JSON.stringify(S), mv = o.mv && typeof o.mv === 'object' ? o.mv : null;
   S = lfClean(o); /* the splits are a list of their own built from it: left as they were, Home and Start used the wrong one until the app was opened again */ lfProgSync(); lfSave();
   if (mv && lfApplyMv(mv)) {
