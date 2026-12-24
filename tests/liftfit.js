@@ -32,7 +32,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
 (async () => {
   const browser = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox'] });
   /* THE APP STARTS ON LIGHT NOW and every figure in this file was measured on the dark face, so a context starts on dark unless it says freshMode: the one place that asks what a phone with nothing stored gets. Seeded only when ABSENT, so a context that stores a choice of its own keeps it. */
-  { const nc = browser.newContext.bind(browser); browser.newContext = async (o) => { o = Object.assign({}, o); const fresh = o.freshMode; delete o.freshMode; const c = await nc(o); await c.addInitScript('window.__lfNoCyAsk = 1;'); if (!fresh) await c.addInitScript(`try { if (!localStorage.getItem('lift.mode.v1')) localStorage.setItem('lift.mode.v1', 'dark'); } catch (e) {}`); return c; }; }
+  { const nc = browser.newContext.bind(browser); browser.newContext = async (o) => { o = Object.assign({}, o); const fresh = o.freshMode; delete o.freshMode; const c = await nc(o); /* nothing in this file ever reaches the live worker: a block that answers for it adds a route of its own, and the later route wins */ await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' })); await c.addInitScript('window.__lfNoCyAsk = 1;'); if (!fresh) await c.addInitScript(`try { if (!localStorage.getItem('lift.mode.v1')) localStorage.setItem('lift.mode.v1', 'dark'); } catch (e) {}`); return c; }; }
   const errors = [];
 
   async function open(seed, at, ctxo) {
@@ -1046,9 +1046,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const mkT = (h, mi, n) => Array.from({ length: n }, (_, i) => ({ id: 't' + h + i, d: '2026-10-' + String(2 + i * 3).padStart(2, '0'), s: new Date(2026, 9, 2 + i * 3, h, mi).getTime(), e: new Date(2026, 9, 2 + i * 3, h, mi + 50).getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8, ok: true }] }] }));
     const read = async (wo) => { const o = await open({ goal: 3, wo }, '2026-11-01T10:00:00'); await o.page.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {}); const t = await o.page.evaluate(() => (document.querySelector('#lfMonthSum .lf-mw-sr') || {}).textContent || ''); await o.c.close(); return t; };
     const early = await read(mkT(4, 50, 6)), owl = await read(mkT(19, 35, 6)), aft = await read(mkT(14, 10, 6)), few = await read(mkT(7, 0, 2));
-    ok('an early riser is told so, with the time most sessions started at', /Early bird: most sessions started around 0?4:50\. You loved your sunrises\./.test(early), early.slice(0, 300));
-    ok('a night owl is told so', /Night owl: most sessions started around (7|19):35\. You trained when the day was done\./.test(owl), owl.slice(0, 300));
-    ok('and so is an afternoon trainer', /Afternoon: most sessions started around (2|14):10\. You took the heart of the day\./.test(aft), aft.slice(0, 300));
+    ok('an early riser is told so, with the time most sessions started at', /Early bird: most sessions started around 4:50 am\. You loved your sunrises\./.test(early), early.slice(0, 300));
+    ok('a night owl is told so', /Night owl: most sessions started around 7:35 pm\. You trained when the day was done\./.test(owl), owl.slice(0, 300));
+    ok('and so is an afternoon trainer', /Afternoon: most sessions started around 2:10 pm\. You took the heart of the day\./.test(aft), aft.slice(0, 300));
     ok('two sessions are not enough to say anything about when you train', !/Early bird|Night owl|Afternoon|Late morning/.test(few), few.slice(0, 200));
   }
   {
@@ -2417,14 +2417,15 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await o4.page.click('#lfTags'); await settle(o4.page);
     const sh4 = await o4.page.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(); return sh ? { title: sh.querySelector('h2').textContent, rows: [...sh.querySelectorAll('.lf-ts-r b')].map((x) => x.textContent), why: [...sh.querySelectorAll('.lf-ts-w')].every((x) => x.textContent.length > 10), icons: sh.querySelectorAll('.lf-ts-r svg').length } : null; });
     ok('pressing the tags opens a sheet with all four, week goal included, in full words and each with what it means', !!sh4 && sh4.rows.length === 4 && /Week goal hit/.test(sh4.rows.join('|')) && /2-week streak/.test(sh4.rows.join('|')) && /New best week/.test(sh4.rows.join('|')) && sh4.why && sh4.icons === 4, sh4);
-    const hl = await o4.page.evaluate(() => { const ic = [...document.querySelectorAll('.lf-sheet .lf-ts-r .lf-ts-ic')]; return { n: ic.length, round: ic.every((x) => getComputedStyle(x).borderTopLeftRadius === '50%' && x.tagName === 'SPAN' && x.querySelector('svg') && getComputedStyle(x.querySelector('svg')).animationName === 'none'), name: new Set(ic.map((x) => getComputedStyle(x).animationName)).size === 1 && getComputedStyle(ic[0]).animationName !== 'none', stagger: new Set(ic.map((x) => getComputedStyle(x).animationDelay)).size === ic.length }; });
-    ok('in the sheet each icon sits in a round tile that breathes a halo, one row after the next', hl.n === 4 && hl.round && hl.name && hl.stagger, hl);
+    const hl = await o4.page.evaluate(() => { const ic = [...document.querySelectorAll('.lf-sheet .lf-ts-r .lf-ts-ic')]; return { n: ic.length, round: ic.every((x) => getComputedStyle(x).borderTopLeftRadius === '50%' && x.tagName === 'SPAN' && x.querySelector('svg') && getComputedStyle(x.querySelector('svg')).animationName === 'none'), name: new Set(ic.map((x) => getComputedStyle(x).animationName)).size === 1 && getComputedStyle(ic[0]).animationName === 'none', flat: ic.every((x) => getComputedStyle(x).boxShadow === 'none') }; });
+    /* no halo on a streak, on request */
+    ok('in the sheet each icon sits in a round tile, and nothing glows or moves round it', hl.n === 4 && hl.round && hl.name && hl.flat, hl);
     await o4.page.keyboard.press('Escape'); await settle(o4.page);
     await o4.c.close();
-    /* THE CARD BREATHES TOO, in the same small way, and takes no more room for it */
+    /* and nor does the card, on request */
     const pc = await open({ goal: 1, wo: [mk(28, 0), mk(29, 1), mk(30, 2)] }, '2026-10-30T18:00:00');
-    const cd = await pc.page.evaluate(() => { const ic = [...document.querySelectorAll('#lfTags .lf-ic')]; const tg = [...document.querySelectorAll('#lfTags .lf-tag')]; const pe = tg.map((x) => getComputedStyle(x, '::before')); return { n: ic.length, anim: pe.every((x) => x.animationName !== 'none') && ic.every((x) => getComputedStyle(x).animationName === 'none'), round: pe.every((x) => x.borderTopLeftRadius === '50%' && x.width === x.height && x.position === 'absolute'), slot: tg.map((x) => Math.round(x.getBoundingClientRect().height)), clipped: getComputedStyle(document.querySelector('#lfTags')).overflow === 'visible' }; });
-    ok('the earned tags on the card pulse a round halo each, drawn behind the icon rather than on its own box so it is a circle on a phone too, with room to show it, and the row is no taller for it', cd.n >= 2 && cd.anim && cd.round && cd.clipped && cd.slot.every((h) => h <= 18), cd);
+    const cd = await pc.page.evaluate(() => { const ic = [...document.querySelectorAll('#lfTags .lf-ic')]; const tg = [...document.querySelectorAll('#lfTags .lf-tag')]; const pe = tg.map((x) => getComputedStyle(x, '::before')); return { n: ic.length, still: pe.every((x) => x.content === 'none' || x.animationName === 'none' && x.boxShadow === 'none') && ic.concat(tg).every((x) => getComputedStyle(x).animationName === 'none' && getComputedStyle(x).boxShadow === 'none'), slot: tg.map((x) => Math.round(x.getBoundingClientRect().height)), clipped: getComputedStyle(document.querySelector('#lfTags')).overflow === 'visible' }; });
+    ok('the earned tags on the card have no halo either, and the row is one line of text high', cd.n >= 2 && cd.still && cd.clipped && cd.slot.every((h) => h <= 18), cd);
     await pc.c.close();
     /* and none of it moves for anyone who has asked for less motion */
     const rm = await open({ goal: 1, wo: [mk(28, 0), mk(29, 1), mk(30, 2)] }, '2026-10-30T18:00:00', { reducedMotion: 'reduce' });
@@ -3230,6 +3231,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
   {
     const gl = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const c = await gl.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+    await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
     const F = new Date('2026-12-15T09:00:00').getTime();
     const wo = []; for (let i = 0; i < 60; i++) { const d = new Date(F - i * 2 * 864e5); wo.push({ id: 'w' + i, d: d.toISOString().slice(0, 10), s: i + 1, e: i + 2, n: ['Push', 'Pull', 'Legs'][i % 3], x: [{ id: 'bench', n: 'Bench', sets: [{ w: 60 + i % 7 * 2.5, r: 8 }, { w: 60, r: 8 }] }] }); }
     await c.addInitScript(`(() => { const F = ${F}; const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [F])); } static now() { return F; } }; })();`);
@@ -3697,9 +3699,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await p.goto(`${BASE}/lift/`); await p.waitForTimeout(1200);
       await p.evaluate(() => { document.querySelectorAll('.lf-cv, .lf-gol, .lf-xm-snow').forEach((e) => e.remove()); });
       const home = await p.evaluate(() => { const T = document.querySelector('.lf-pgc-tags'), t = T.querySelector('.lf-tag'), W = document.querySelector('#lfWeek'), em = [...W.querySelectorAll('.lf-bars em')].filter((e) => e.textContent && e.getClientRects().length).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }).sort((a, b) => a.left - b.left);
-        return { tx: T.textContent, bare: T.classList.contains('is-bare'), ic: t.querySelector('.lf-ic').getClientRects().length, ring: getComputedStyle(t, '::before').display, n: em.length, sets: [...W.querySelectorAll('.lf-bars em')].filter((e) => e.textContent.length > 2).length, clash: em.some((r, i) => i && em[i - 1].right > r.left - .5 && Math.abs(em[i - 1].bottom - r.bottom) < 9), vol: __ln(document.querySelector('#lfVol .lf-big')) }; });
+        return { tx: T.textContent, bare: T.classList.contains('is-bare'), ic: t.querySelector('.lf-ic').getClientRects().length, ring: (function (q) { return q.content === 'none' || q.content === 'normal' || q.display === 'none' ? 'none' : q.boxShadow + q.animationName; })(getComputedStyle(t, '::before')), n: em.length, sets: [...W.querySelectorAll('.lf-bars em')].filter((e) => e.textContent.length > 2).length, clash: em.some((r, i) => i && em[i - 1].right > r.left - .5 && Math.abs(em[i - 1].bottom - r.bottom) < 9), vol: __ln(document.querySelector('#lfVol .lf-big')) }; });
       /* longer words than fit, so the icons have to go, then the real ones back */
-      home.long = await p.evaluate(() => { const g = document.querySelector('.lf-pgc-tags .lf-tag'), T = g.parentNode, s = g.dataset.short, f = g.dataset.full, was = T.className; g.dataset.full = g.dataset.short = 'The most days in any week so far, and then a few more than that'; dispatchEvent(new Event('resize')); const o = { bare: T.classList.contains('is-bare'), ic: g.querySelector('.lf-ic').getClientRects().length, ring: getComputedStyle(g, '::before').display }; g.dataset.short = s; g.dataset.full = f; dispatchEvent(new Event('resize')); o.back = T.className === was; return o; });
+      home.long = await p.evaluate(() => { const g = document.querySelector('.lf-pgc-tags .lf-tag'), T = g.parentNode, s = g.dataset.short, f = g.dataset.full, was = T.className; g.dataset.full = g.dataset.short = 'The most days in any week so far, and then a few more than that'; dispatchEvent(new Event('resize')); const o = { bare: T.classList.contains('is-bare'), ic: g.querySelector('.lf-ic').getClientRects().length, ring: (function (q) { return q.content === 'none' || q.content === 'normal' || q.display === 'none' ? 'none' : q.boxShadow + q.animationName; })(getComputedStyle(g, '::before')) }; g.dataset.short = s; g.dataset.full = f; dispatchEvent(new Event('resize')); o.back = T.className === was; return o; });
       await p.click('.lf-bar [data-v="cal"]'); await p.waitForTimeout(400);
       const cal = await p.evaluate(() => { const r = document.querySelector('.lf-sk-h .lf-sk-w'), b = r.closest('.lf-card').getBoundingClientRect(), d = [...r.children].map((e) => e.getBoundingClientRect()); return { n: d.length, right: b.right - Math.max(...d.map((q) => q.right)), lab: __ln(document.querySelector('.lf-sk-h .lf-lab')) }; });
       const tst = await p.evaluate(() => { document.querySelectorAll('.lf-toast').forEach((e) => e.remove()); __sz.lfToast('Streak freeze earned'); const o = document.querySelector('.lf-toast span'); o.innerHTML = __sz.lfFzI() + '<span>Streak freeze earned</span><b class="lf-fzg">+2</b>'; const b = [...o.children].map((e) => { const k = document.createRange(); k.selectNodeContents(e); return (e.tagName === 'svg' ? e : k).getBoundingClientRect(); }), r = [b[1].left - b[0].right, b[2].left - b[1].right].map(Math.round); document.querySelectorAll('.lf-toast').forEach((e) => e.remove()); return r; });
@@ -3724,7 +3726,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const Z = await Promise.all([[320, 568], [375, 812], [390, 844], [440, 956]].map((q, i) => openZ(q[0], q[1], 0, i === 2)).concat([openZ(320, 568, 1, 1)])), Sv = Z.pop(), show = (k) => Z.map((z) => [z.w, z[k]]);
     ok('Solvas on the smallest phone: no Home tag is cut, and the leaves of the streak stay inside their card', Sv.cut.length === 3 && Sv.cut.every((t) => t[1] <= 1) && Sv.cal.n === 12 && Sv.cal.right >= 8, [Sv.cut, Sv.cal]);
     ok('Freeze this day reads on its button by day and by night', Z.concat([Sv]).every((z) => z.ice >= 4.5) && Sv.light && Z.some((z) => z.light) && Z.some((z) => !z.light), show('ice').concat([['solvas', Sv.ice]]));
-    ok('the glow behind a Home tag goes with its icon: no ring is left on the words where the icons are dropped, and it is still there where they are not', Z.every((z) => !z.home.bare && z.home.ic === 1 && z.home.ring !== 'none' && z.home.long.bare && !z.home.long.ic && z.home.long.ring === 'none' && z.home.long.back), show('home'));
+    /* no halo on a streak, on request: with its icon or without there is nothing drawn behind a tag */
+    ok('a Home tag has no ring behind it, with its icon or where there is no room for one', Z.every((z) => !z.home.bare && z.home.ic === 1 && z.home.ring === 'none' && z.home.long.bare && !z.home.long.ic && z.home.long.ring === 'none' && z.home.long.back), show('home'));
     ok('the counts over the week\'s bars never run into one another, and are there on every phone wide enough', Z.every((z) => z.home.sets === 4 && !z.home.clash) && Z[0].home.n === 0 && Z.slice(1).every((z) => z.home.n === 4), show('home'));
     ok('a small card\'s figure and its unit are one line', Z.every((z) => z.home.vol === 1), show('home'));
     ok('the twelve weeks of the streak stay inside their card, beside a one-line label', Z.every((z) => z.cal.n === 12 && z.cal.right >= 8 && z.cal.lab === 1), show('cal'));
@@ -4264,6 +4267,290 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const gone = await y.p.evaluate(() => [document.querySelectorAll('#lfPasteOpen').length, document.querySelectorAll('#lfCoachOpen').length, /ask your coach/i.test(document.body.textContent)].join());
     await y.p.click('#lfNewSplit'); await y.p.waitForTimeout(400); await y.p.click('.ai-seg [data-t="paste"]'); await y.p.fill('#lfSpPaste', MSG); await y.p.waitForTimeout(500); await y.p.click('#lfRdGo'); await y.p.waitForTimeout(400); const yr = await y.txt('#lfAiAsk .lf-su-r'); await y.p.click('#lfAiAsk .lf-su-go'); await y.p.waitForSelector('#lfRd .ai-dh');
     ok('Ask your coach is gone, and with a cycle tracked nothing about it is sent or asked for', gone === '1,0,false' && yr.length === 3 && !yr.some((x) => /cycle/i.test(x)) && !/cycle|cramps/i.test(JSON.stringify(y.sent)), { gone, yr }); await y.cx.close();
+  }
+
+  /* ── A WEEK IS JUDGED BY THE GOAL IT HAD, everywhere it is drawn: three weeks of three days on a goal of three, and then the goal goes to five ── */
+  {
+    const wo = []; for (const mon of ['2026-10-05', '2026-10-12', '2026-10-19']) for (const k of [0, 2, 4]) { const d = new Date(mon + 'T12:00:00'); d.setDate(d.getDate() + k); const ds = d.toISOString().slice(0, 10); wo.push({ id: 'g' + ds, d: ds, s: 1, e: 2, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 50, r: 8 }] }] }); }
+    const { c, page } = await open({ goal: 3, wo }, '2026-10-29T18:00:00');
+    await page.click('#lfPgr'); await settle(page); await page.locator('#lfGsDays button').nth(4).click(); await page.keyboard.press('Escape'); await settle(page);
+    await page.click('.lf-bar [data-v="cal"]'); await settle(page);
+    const sk = await page.evaluate(() => [document.querySelector('#lfSk b').textContent, [...document.querySelectorAll('#lfSk .lf-sk-w i')].map((e) => e.className).join()]);
+    ok('raising the goal keeps the weeks in a row and the squares that show them', sk[0] === '3' && sk[1] === ',,,,,,,,is-on,is-on,is-on,is-now', sk);
+    await page.click('.lf-calz'); await settle(page);
+    const of = await page.$$eval('.lf-sf-w b', (x) => x.map((e) => e.textContent)), took = [];
+    for (let i = 0; i < of.length; i++) { if (!(await page.locator('.lf-sf-w').count())) { await page.click('.lf-calz'); await settle(page); } await page.locator('.lf-sf-w').nth(i).click(); await settle(page); took.push(await page.evaluate(() => (JSON.parse(localStorage.getItem('lift.v1')).fz || []).length)); await page.locator('.lf-toast button').last().click({ timeout: 1500 }).catch(() => {}); await settle(page); }
+    ok('the freezes sheet offers only weeks that missed the goal they had, and each one offered is taken by its press', of.join() === 'This week' && took.join() === '1', [of, took]);
+    await c.close();
+  }
+
+  /* ── A TAB SLIDING IN NEVER MAKES THE PAGE WIDER: read every frame of the change, on every tab to the right ── */
+  {
+    const { c, page } = await open({}), got = {};
+    for (const t of ['cal', 'lib', 'fr', 'you']) got[t] = await page.evaluate(async (t) => { const o = new Set(), t0 = performance.now(); let slid = 0; document.querySelector(`.lf-bar [data-v="${t}"]`).click(); while (performance.now() - t0 < 500) { await new Promise((r) => requestAnimationFrame(r)); o.add(document.documentElement.scrollWidth + 'x' + innerHeight); const s = document.querySelector('#lfMain > section:not([hidden])'); if (s.classList.contains('lf-in-r')) slid = 1; } return [[...o].join(), slid]; }, t);
+    ok('moving to a tab on the right slides it in, and the page stays as wide and as tall as the screen in every frame', Object.values(got).every((g) => g[0] === '390x844' && g[1] === 1), got);
+    await c.close();
+  }
+
+  /* ── ADD CARDIO OPENS AT THE FOOT OF THE WORKOUT, under the rest bar, and is brought up to where it can be pressed ── */
+  {
+    const { c, page } = await open({}); await page.click('#lfGo'); await settle(page);
+    const s0 = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)').first(); await s0.locator('input').nth(0).fill('60'); await s0.locator('input').nth(1).fill('8'); await s0.locator('.lf-chk').click(); await settle(page);
+    await page.click('#lfCardio'); await page.waitForTimeout(1500);
+    const at = await page.evaluate(() => { const y = (q) => document.querySelector(q).getBoundingClientRect(); return { pan: Math.round(y('#lfCardioPanel').bottom), rest: Math.round(y('#lfRest').top), all: [...document.querySelectorAll('#lfCardioPanel button, #lfCardioPanel input')].every((e) => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }) }; });
+    ok('Add cardio, pressed, ends with every machine and minute on the screen above the rest bar', at.pan <= at.rest && at.all, at);
+    await c.close();
+  }
+
+  /* ── WHAT FINISHING PROMISES IS WHAT THE NEXT SESSION ASKS FOR: the same weight, reps and number of sets, at every volume ── */
+  {
+    const said = [], S0 = (more) => Object.assign({ rt: [{ id: 'r1', n: 'Press', sp: '', ex: ['bench'], tg: { bench: [3, 5, 8] } }], pick: { d: '2026-11-02', id: 'r1' }, wo: [{ id: 'a', d: '2026-10-28', s: 1, e: 2, n: 'Press', rt: 'r1', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 6 }, { w: 60, r: 6 }, { w: 60, r: 6 }] }] }] }, more);
+    for (const [ls, reps, want] of [['', 8, 'Add a set'], ['', 6, 'Same weight, more reps'], ['v', 9, 'Same weight, more reps']]) {
+      const { c, page } = await open(S0(ls ? { ls } : {}), '2026-11-02T07:00:00'); await page.click('#lfGo'); await settle(page);
+      const rows = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd)');
+      for (let i = 0, n = await rows.count(); i < n; i++) { await rows.nth(i).locator('input').nth(0).fill('60'); await rows.nth(i).locator('input').nth(1).fill(String(reps)); await rows.nth(i).locator('.lf-chk').click(); await page.waitForTimeout(120); }
+      await page.click('#lfFinHd'); await settle(page); await page.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await page.waitForSelector('#lfFinNext .lf-nx', { timeout: 8000 });
+      const fin = { kind: await page.locator('#lfFinNext .lf-nx span').first().textContent(), txt: await page.locator('#lfFinNext .lf-nx em').first().textContent() };
+      const rec = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1'))); await c.close(); rec.pick = { d: '2026-11-05', id: 'r1' };
+      const nx = await open(rec, '2026-11-05T07:00:00'); await nx.page.click('#lfGo'); await settle(nx.page);
+      const aim = await nx.page.locator('.lf-session .lf-ex').first().locator('.lf-aim').textContent(); await nx.c.close();
+      said.push([fin.kind, fin.txt, aim, fin.kind === want && aim.endsWith(fin.txt)]);
+    }
+    ok('Next time, on a finished workout, is what the next session then asks for: a set before more weight, and the range of the volume chosen', said.every((q) => q[3]), said);
+  }
+
+  /* ── TWO TABS, ONE RECORD: a save in one never writes its old copy over what the other logged, changed or deleted ── */
+  {
+    const W = (i, d) => ({ id: 'w' + i, d, s: new Date(d + 'T18:00:00').getTime(), e: new Date(d + 'T19:00:00').getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] });
+    const { c, page: A } = await open({ wo: ['2026-10-06', '2026-10-08', '2026-10-13', '2026-10-15', '2026-10-20'].map((d, i) => W(i, d)) });
+    const B = await c.newPage(); B.on('pageerror', (e) => errors.push(String(e))); await B.goto(`${BASE}/lift/`); await B.waitForTimeout(600);
+    const rec = () => A.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return { ids: s.wo.map((w) => w.id), goal: s.goal, unit: s.unit }; });
+    const goalIn = async (p, g) => { await p.bringToFront(); await p.click('.lf-bar [data-v="you"]'); await settle(p); await p.evaluate((g) => document.querySelector(`#lfGoal [data-g="${g}"]`).click(), g); await settle(p); };
+    /* a class logged in one tab, only the weekly goal changed in the other */
+    await A.bringToFront(); await A.click('.lf-bar [data-v="lib"]'); await settle(A); await A.click('#lfActOpen'); await settle(A);
+    await A.locator('.lf-sheet button', { hasText: /^Yoga$/ }).click(); await A.locator('.lf-sheet button', { hasText: /^20$/ }).click(); await A.click('#lfAcGo'); await settle(A);
+    const r0 = await rec(); await B.waitForTimeout(300); const seen = await B.evaluate(() => { const c = document.querySelectorAll('#lfCal .lf-cell.is-on').length; document.querySelector('.lf-bar [data-v="cal"]').click(); return new Promise((r) => setTimeout(() => r(document.querySelector('.lf-cell.is-now').classList.contains('is-on')), 500)); });
+    await goalIn(B, 5); const r1 = await rec();
+    ok('a workout logged in one tab is still there after the other tab saves, and the tab behind already shows it', r0.ids.length === 6 && r1.ids.length === 6 && r1.goal === 5 && seen, [r0, r1, seen]);
+    /* the other way round: the first tab saves next, and the goal set in the second stands */
+    await A.bringToFront(); await A.click('.lf-bar [data-v="cal"]'); await settle(A); await A.click('.lf-cell[data-d="2026-10-20"]'); await settle(A);
+    if (!(await A.locator('#lfWoEdit').count())) { await A.locator('.lf-sheet').last().locator('.lf-list button').first().click(); await settle(A); } await A.click('#lfWoEdit'); await settle(A); await A.click('#lfEdDel'); await settle(A); await A.locator('.lf-sheet').last().locator('.lf-btn', { hasText: /^Delete$/ }).first().click(); await settle(A);
+    const r2 = await rec();
+    ok('and a change made in the second is kept when the first saves', r2.goal === 5 && r2.ids.length === 5 && !r2.ids.includes('w4'), r2);
+    await goalIn(B, 4); const r3 = await rec();
+    ok('a workout deleted in one tab is not brought back by the other', r3.goal === 4 && r3.ids.length === 5 && !r3.ids.includes('w4'), r3);
+    /* a tab that never heard (frozen in the background) still takes it all in before it writes */
+    const C = await c.newPage(); C.on('pageerror', (e) => errors.push(String(e))); await C.addInitScript(`window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true);`); await C.goto(`${BASE}/lift/`); await C.waitForTimeout(600);
+    await A.bringToFront(); for (let k = 0; k < 3 && await A.locator('.lf-sheet').count(); k++) { await A.keyboard.press('Escape'); await settle(A); }
+    await A.click('.lf-bar [data-v="lib"]'); await settle(A); await A.click('#lfActOpen'); await settle(A); await A.locator('.lf-sheet button', { hasText: /^Boxing$/ }).click(); await A.locator('.lf-sheet button', { hasText: /^20$/ }).click(); await A.click('#lfAcGo'); await settle(A);
+    const heard = await C.evaluate(() => document.querySelectorAll('#lfHome').length); await goalIn(C, 2); const r4 = await rec();
+    ok('and one that slept through it takes it all in before it saves', heard === 1 && r4.goal === 2 && r4.ids.length === 6 && !r4.ids.includes('w4'), r4);
+    await c.close();
+  }
+
+  /* ── THE SAME WORKOUT, UP IN TWO TABS and finished in both, is one workout: the fuller of the two ── */
+  {
+    const { c, page: A } = await open({}); await A.click('#lfGo'); await settle(A);
+    const tick = async (p, n) => { for (let i = 0; i < n; i++) { const s = p.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd):not(.is-done)').first(); await s.locator('input').nth(0).fill('60'); await s.locator('input').nth(1).fill('8'); await s.locator('.lf-chk').click(); await p.waitForTimeout(200); } };
+    const end = async (p) => { await p.click('#lfFinHd'); await settle(p); await p.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await p.waitForTimeout(900); };
+    await tick(A, 1);
+    const B = await c.newPage(); B.on('pageerror', (e) => errors.push(String(e))); await B.goto(`${BASE}/lift/`); await B.waitForTimeout(900);
+    await A.bringToFront(); await tick(A, 2); await end(A);
+    await B.bringToFront(); if (!(await B.locator('.lf-session').count())) await B.click('#lfLive'); await settle(B);
+    const mid = await B.locator('.lf-session').count(); await end(B);
+    const wo = await A.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo.map((w) => w.x.reduce((a, e) => a + e.sets.length, 0)));
+    ok('a workout open in two tabs is left alone in the second when the first finishes it, and finished in both it is saved once, with every set', mid === 1 && wo.join() === '3', [mid, wo]);
+    await c.close();
+  }
+
+  /* ── PREVIOUS WORKOUTS, opened and closed again and again, lets each list go ── */
+  {
+    const wo = Array.from({ length: 200 }, (_, i) => { const d = new Date(2026, 9, 29 - i, 12), k = d.toISOString().slice(0, 10); return { id: 'w' + i, d: k, s: d.getTime(), e: d.getTime() + 36e5, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }; });
+    const { c, page } = await open({ wo, wkOver: '9999-12-31' }); await page.addStyleTag({ content: '.lf-gol, .lf-ul { display: none !important; }' });
+    const cd = await c.newCDPSession(page); await cd.send('Performance.enable');
+    const nodes = async () => { for (let i = 0; i < 2; i++) { await cd.send('HeapProfiler.collectGarbage'); await page.waitForTimeout(150); } return (await cd.send('Performance.getMetrics')).metrics.find((x) => x.name === 'Nodes').value; };
+    const oc = async () => { await page.evaluate(() => document.querySelector('#lfPrevOpen').click()); await page.waitForTimeout(500); const n = await page.locator('.lf-sheet .lf-li').count(); await page.keyboard.press('Escape'); await page.waitForTimeout(600); return n; };
+    await page.evaluate(() => document.querySelector('.lf-bar [data-v="lib"]').click()); await settle(page);
+    const n = await oc(), a = await nodes(); for (let i = 0; i < 8; i++) await oc(); const b = await nodes();
+    ok('eight more opens of Previous workouts leave nothing behind', n === 200 && b - a < 1200, [n, a, b]);
+    await c.close();
+  }
+
+  /* ── A TIME IS WRITTEN ONE WAY: a phone set to the 24-hour clock read 17:00 in the week and the month, and 5:00 pm for the same workout everywhere else ── */
+  {
+    const W = (i, d) => ({ id: 'w' + i, d, s: new Date(d + 'T17:00:00').getTime(), e: new Date(d + 'T17:50:00').getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] });
+    const { c, page } = await open({ goal: 2, wo: [W(1, '2026-10-19'), W(2, '2026-10-21')] }, '2026-10-30T18:00:00', { locale: 'en-GB' });
+    await page.click('.lf-bar [data-v="lib"]'); await settle(page); await page.click('#lfLastWeek'); await page.waitForTimeout(1500);
+    const wk = await page.locator('.lf-sheet').last().textContent(); await page.keyboard.press('Escape'); await settle(page);
+    await page.click('#lfPrevOpen'); await settle(page); await page.locator('.lf-sheet').last().locator('.lf-li').first().click(); await settle(page);
+    const one = await page.locator('.lf-sheet').last().textContent();
+    ok('the week in review gives a workout the same time its own page does', /5:00 pm/.test(one) && (wk.match(/5:00 pm/g) || []).length === 2 && !/17:00/.test(wk), [one.slice(0, 40), wk.match(/.{12}\d+:\d\d.{4}/g)]);
+    ok('and no time in the app is left to the phone to write', (require('fs').readFileSync(__dirname + '/../lift/index.html', 'utf8').match(/toLocaleTimeString/g) || []).length <= 1);
+    await c.close();
+  }
+
+  /* ── LAST TIME IS READ WHOLE on the narrowest phone: its weight and its reps ── */
+  {
+    const got = [];
+    for (const w of [82.5, 182.5]) {
+      const { c, page } = await open({ rt: [{ id: 'r1', n: 'Press', sp: '', ex: ['bench'], tg: { bench: [2, 8, 12] } }], pick: { d: '2026-10-30', id: 'r1' }, wo: [{ id: 'a', d: '2026-10-26', s: 1, e: 2, n: 'Press', rt: 'r1', x: [{ id: 'bench', n: 'Bench press', sets: [{ w, r: 10 }, { w, r: 12 }] }] }] }, null, { viewport: { width: 320, height: 640 } });
+      await page.click('#lfGo'); await settle(page); await page.click('.lf-session .lf-aim'); await settle(page);
+      got.push(...await page.evaluate(() => { const fits = (e, t, pad) => { const s = document.createElement('span'); s.style.cssText = 'position:absolute;white-space:nowrap;font:' + getComputedStyle(e).font + ';letter-spacing:' + getComputedStyle(e).letterSpacing; s.textContent = t; document.body.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return [t, Math.round(w), e.clientWidth, w <= e.clientWidth - pad]; }; return [...document.querySelectorAll('.lf-session .lf-prev')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); const w = r.getBoundingClientRect().width; return [e.textContent, Math.round(w), e.clientWidth, w <= e.clientWidth + .5]; }).concat([...document.querySelectorAll('.lf-session .lf-set input')].map((e) => fits(e, e.value, 6))); }));
+      await c.close();
+    }
+    ok('82.5×10 and 182.5×12 are not cut in the last-time column at 320, and what you type still has room beside them', got.length === 12 && got.every((g) => g[3]), got);
+  }
+
+  /* ── A NAME TYPED IN EDIT WORKOUT is the name after the next open: the box stops where the record does ── */
+  {
+    const { c, page } = await open({ wo: [{ id: 'a', d: '2026-10-28', s: 1, e: 2, n: 'Press', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }] });
+    await page.click('.lf-bar [data-v="lib"]'); await settle(page); await page.click('#lfPrevOpen'); await settle(page); await page.locator('.lf-sheet').last().locator('.lf-li').first().click(); await settle(page);
+    await page.click('#lfWoEdit'); await settle(page); await page.fill('#lfEdN', ''); await page.locator('#lfEdN').pressSequentially('A long name for a workout that runs to sixty letters all told'); await page.click('#lfEdSave'); await settle(page);
+    const n = () => page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo[0].n), was = await n(); await page.reload(); await page.waitForTimeout(500); await page.click('.lf-bar [data-v="cal"]'); await settle(page); const now = await n();
+    ok('the name saved is the name kept', was === now && was === 'A long name for a workout that runs to s', [was, now]);
+    await c.close();
+  }
+
+  /* ── A FRIEND WITH A LONG NAME: their page is as wide as the screen, and the name ends in an ellipsis ── */
+  {
+    const got = [];
+    for (const vw of [320, 390]) {
+      const { c, page } = await open({}, null, { viewport: { width: vw, height: 844 } }), nm = 'Alexandria Featherstone', h = { 'access-control-allow-origin': '*' };
+      await page.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ contentType: 'application/json', headers: h, body: /KLMN2345$/.test(r.request().url()) ? JSON.stringify({ n: nm, at: Date.now(), rx: [], fo: [], s: { lv: 0, wo30: 8, goal: 4, wk: 2, d: '1'.repeat(30), w7: [1, 0, 2, 0, 1, 0, 0], mu: [], bg: [], mw: '2026-10-26', ac: 215 } }) : '{}' }));
+      await page.evaluate((nm) => localStorage.setItem('lift.fr.v1', JSON.stringify({ on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'Sam', rx: [], no: [], list: [{ c: 'KLMN2345', n: nm, s: null, at: 0, gone: false, rx: [] }] })), nm);
+      await page.reload(); await page.waitForTimeout(500); await page.click('.lf-bar [data-v="fr"]'); await page.waitForSelector('#frBoard .fr-row'); await page.waitForTimeout(1200);
+      await page.locator('#frBoard .fr-row', { hasText: 'Alexandria' }).first().click(); await page.waitForTimeout(900);
+      got.push(await page.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet')].pop(), b = s.querySelector('.lf-sh-bd'); return [innerWidth, b.scrollWidth, !!s.querySelector('.fr-ban'), Math.round(Math.max(...[...s.querySelectorAll('.lf-card, .fr-ban, .fr-ban-t b')].map((e) => e.getBoundingClientRect().right)))]; }));
+      await c.close();
+    }
+    ok('a long name does not push their page off the side', got.every((g) => g[2] && g[1] <= g[0] && g[3] <= g[0]), got);
+  }
+
+  /* ── A TITLE AND A FLAIR YOU CHOSE ARE KEPT, whatever their id is called, and so is the refusal of anything that is not one ── */
+  {
+    const keep = [];
+    for (const [ti, fl] of [['stairmaster', 'nfbxnotorious'], ['rookie', 'bolt'], ['<b>x</b>', 'A B']]) { const { c, page } = await open({ ti, fl }); keep.push(await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return [s.ti || '', s.fl || ''].join(); })); await c.close(); }
+    ok('a chosen title or flair is still there after an open, long id or short', keep.join('|') === 'stairmaster,nfbxnotorious|rookie,bolt|,', keep);
+  }
+
+  /* ── TWO SETS SWIPED AWAY ONE AFTER THE OTHER: the two that were swiped go, whatever the first did to the places of the rest ── */
+  {
+    const run = async (kind) => {
+      const { c, page } = await open({ rt: [{ id: 'r1', n: 'Press', sp: '', ex: ['bench'], tg: { bench: [6, 8, 12] } }], pick: { d: '2026-10-30', id: 'r1' } });
+      const sets = [10, 20, 30, 40, 50, 60].map((w) => ({ w, r: 8, ok: 0 }));
+      await page.evaluate(([sets, kind]) => localStorage.setItem('lift.active.v1', JSON.stringify({ id: 'a1', s: Date.now() - 6e4, n: 'Press', rt: 'r1', rest: 0, x: [kind === 'wu' ? { id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8, ok: 0 }], wu: sets } : { id: 'bench', n: 'Bench press', sets, tg: [6, 8, 12] }] })), [sets, kind]);
+      await page.reload(); await page.waitForTimeout(600); if (!(await page.locator('.lf-session').count())) await page.click('#lfLive'); await page.waitForTimeout(700);
+      /* the list has stopped moving under the finger */
+      await page.waitForFunction(() => { const r = document.querySelector('.lf-session .lf-ex').getBoundingClientRect(), k = r.top + '|' + r.height, same = window.__at === k; window.__at = k; return same; }, null, { polling: 250 });
+      const rows = page.locator(kind === 'wu' ? '.lf-session .lf-set.is-wu' : '.lf-session .lf-ex .lf-set:not(.is-hd):not(.is-wu)');
+      const b = await rows.evaluateAll((n) => n.map((e) => { const r = e.getBoundingClientRect(); return [r.right, r.top + r.height / 2]; }));
+      for (const i of [1, 2]) { await page.mouse.move(b[i][0] - 30, b[i][1]); await page.mouse.down(); await page.mouse.move(b[i][0] - 250, b[i][1] + 2, { steps: 4 }); await page.mouse.up(); }
+      await page.waitForTimeout(1300);
+      const left = await page.evaluate((k) => JSON.parse(localStorage.getItem('lift.active.v1')).x[0][k].map((s) => s.w).join(), kind); await page.click('.lf-toast button'); await settle(page);
+      const back = await page.evaluate((k) => JSON.parse(localStorage.getItem('lift.active.v1')).x[0][k].map((s) => s.w).join(), kind); await c.close(); return left + ' / ' + back;
+    };
+    const s = await run('sets'), w = await run('wu');
+    ok('swiping row two and then row three takes 20 and 30, not 40, and Undo puts the last back in its place', s === '10,40,50,60 / 10,30,40,50,60' && w === s, [s, w]);
+  }
+
+  /* ── A PHONE WITH NO ROOM LEFT never costs a workout: Finish lets go of it only once it is on the record ── */
+  {
+    /* the storage is given a size, and refuses past it the way a full phone does */
+    const full = `(() => { const real = Storage.prototype.setItem; window.__cap = Infinity; const size = () => { let n = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + localStorage.getItem(k).length; } return n; }; window.__size = size; Storage.prototype.setItem = function (k, v) { if (this === localStorage && (window.__shut && k === 'lift.v1' || size() - (localStorage.getItem(k) || '').length + String(v).length > window.__cap)) throw new DOMException('full', 'QuotaExceededError'); return real.call(this, k, v); }; })();`;
+    const go = async (room) => {
+      const { c, page } = await open({}); await c.addInitScript(full); await page.reload(); await page.waitForTimeout(500);
+      await page.click('#lfGo'); await settle(page);
+      const tick = async () => { const s = page.locator('.lf-session .lf-ex').first().locator('.lf-set:not(.is-hd):not(.is-done)').first(); await s.locator('input').nth(0).fill('60'); await s.locator('input').nth(1).fill('8'); await s.locator('.lf-chk').click(); await page.waitForTimeout(250); };
+      await tick(); await tick();
+      /* full to the brim, or not even that much for the record */
+      await page.evaluate((room) => { if (room) window.__cap = window.__size() + 20; else window.__shut = 1; }, room);
+      await page.click('#lfFinHd'); await settle(page); await page.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await page.waitForTimeout(900);
+      const said = await page.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || '');
+      const now = await page.evaluate(() => ({ wo: JSON.parse(localStorage.getItem('lift.v1')).wo.length, up: document.querySelectorAll('.lf-session').length }));
+      await page.reload(); await page.waitForTimeout(700);
+      const after = await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('lift.active.v1') || 'null'), s = JSON.parse(localStorage.getItem('lift.v1')); return { act: a ? a.x[0].sets.filter((q) => q.ok).length : 0, wo: s.wo.map((w) => w.x[0].sets.length).join() }; });
+      await c.close(); return { said, now, after };
+    };
+    const none = await go(false), some = await go(true);
+    ok('with no room at all, Finish says so and the workout stays open, both ticked sets still there after a reopen', none.after.act === 2 && none.after.wo === '' && none.now.up === 1 && /still here/.test(none.said), none);
+    ok('with only the room the workout itself was taking, it is saved', some.after.wo === '2' && some.after.act === 0, some);
+  }
+
+  /* ── LEAVING WHILE IT READS: an answer that comes after you went to make it another way changes nothing ── */
+  {
+    const slow = async () => {
+      const { c, page } = await open({ prog: 'ul' }); await page.evaluate(() => localStorage.setItem('lift.ai.v2', '1')); let n = 0; const go = [];
+      const late = (body) => async (r) => { n++; await new Promise((f) => go.push(f)); await r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ f: body }) }).catch(() => {}); };
+      await page.route('**/v1/ai/split', late({ days: 3, minutes: 45, kit: 'gym' })); await page.route('**/v1/ai/read', late({ kind: 'plan', days: [{ name: 'Theirs', x: [{ n: 'Squat', sets: 3, lo: 5, hi: 5 }] }] }));
+      await page.click('.lf-bar [data-v="lib"]'); await settle(page);
+      return { c, page, n: () => n, answer: async () => { go.splice(0).forEach((f) => f()); await page.waitForTimeout(700); } };
+    };
+    /* Create split: described, then by hand before the answer */
+    let q = await slow(); await q.page.click('#lfNewSplit'); await settle(q.page); await q.page.fill('#lfAiT', 'three days in the gym'); await q.page.click('#lfAiGo'); await q.page.waitForTimeout(400);
+    await q.page.click('.ai-seg [data-t="hand"]'); await q.page.waitForTimeout(300); await q.page.fill('#lfSpN', 'Mine'); await q.page.click('#lfSpAddDay'); await q.page.waitForTimeout(200); await q.page.fill('.lf-sp-n', 'My own day');
+    await q.page.click('.lf-sp-ax'); await settle(q.page); await q.page.locator('.lf-sheet').last().locator('.lf-li').first().click(); await settle(q.page);
+    await q.answer(); const seen = await q.page.evaluate(() => [document.querySelector('#lfSpN').value, [...document.querySelectorAll('.lf-sp-n')].map((x) => x.value).join()]);
+    await q.page.click('#lfSpSave'); await q.page.waitForTimeout(700); const kept = await q.page.evaluate(() => { const p = JSON.parse(localStorage.getItem('lift.v1')).pg || []; return p.length ? [p[p.length - 1].n, p[p.length - 1].d.map((d) => d.n).join(), p[p.length - 1].d[0].x.length] : []; });
+    ok('Save split keeps the day made by hand, not an answer that came in behind it', q.n() === 1 && seen.join('|') === 'Mine|My own day' && kept.join('|') === 'Mine|My own day|1', [q.n(), seen, kept]); await q.c.close();
+    /* Workout for the day, both ways round */
+    q = await slow(); await q.page.click('#lfPasteOpen'); await settle(q.page); await q.page.fill('#lfAiT', 'chest and arms today'); await q.page.click('#lfAiGo'); await q.page.waitForTimeout(400); await q.page.click('.ai-seg [data-t="paste"]'); await q.page.waitForTimeout(200); await q.answer();
+    const d1 = await q.page.evaluate(() => [document.querySelector('.ai-seg').hidden, !!document.querySelector('#lfPaGo'), !!document.querySelector('#lfDayGo')]);
+    await q.page.fill('#lfPaT', 'did some squats then a few rows after and finished on the bench for a while'); await q.page.click('#lfPaGo'); await q.page.waitForTimeout(400); await q.page.click('.ai-seg [data-t="say"]'); await q.page.waitForTimeout(200); await q.answer();
+    const d2 = await q.page.evaluate(() => [document.querySelector('.ai-seg').hidden, !!document.querySelector('#lfAiGo'), document.querySelector('#lfAiT').value, document.querySelector('#lfPaT') ? document.querySelector('#lfPaT').disabled : 'gone']);
+    ok('and in Workout for the day the other way in is left as you have it, with your words still in the box', q.n() === 2 && d1.join() === 'false,true,false' && d2.join('|') === 'false|true|chest and arms today|false', [q.n(), d1, d2]); await q.c.close();
+  }
+
+  /* ── FRIENDS COUNTS DAYS, as Home does: two workouts on one day are one day toward a goal, yours and theirs ── */
+  {
+    const W = (i, d, h) => ({ id: 'w' + i, d, s: new Date(d + 'T' + h + ':00:00').getTime(), e: new Date(d + 'T' + h + ':50:00').getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }), H = { 'access-control-allow-origin': '*' };
+    const z = [0, 0, 0, 0], sam = { lv: 0, wo30: 4, goal: 4, wk: 3, streak: 1, d: '0'.repeat(30), w7: [1, 2, 1, 0, 0, 0, 0], mu: [], bg: [], ac: 215, tr: { m: '2026-10-26', w8: [z, z, z, z, z, z, z, [4, 8, 60, 900]], c30: z, p30: z, cw: z, pw: z, hv: 60 } };
+    const { c, page } = await open({ goal: 3, wo: [W(1, '2026-10-28', '07'), W(2, '2026-10-28', '17'), W(3, '2026-10-29', '07')], fx: { sy: {}, wk: { '2026-10-19': [1000, 1000, 1, 1, '2026-10-24', 1] } } });
+    await page.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ contentType: 'application/json', headers: H, body: /KLMN2345$/.test(r.request().url()) ? JSON.stringify({ n: 'Sam', at: Date.now(), rx: [], fo: [], s: sam }) : '{}' }));
+    await page.evaluate(() => localStorage.setItem('lift.fr.v1', JSON.stringify({ on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'Me', rx: [], no: [], list: [{ c: 'KLMN2345', n: 'Sam', s: null, at: 0, gone: false, rx: [] }] })));
+    await page.reload(); await page.waitForTimeout(600); const home = await page.getAttribute('#lfPgr', 'aria-label');
+    await page.click('.lf-bar [data-v="fr"]'); await page.waitForSelector('#frBoard .fr-row'); await page.waitForTimeout(1300);
+    const board = await page.$$eval('#frBoard .fr-row', (x) => x.map((e) => e.querySelector('.fr-t b').textContent + ' ' + (e.querySelector('.fr-wk') || {}).textContent + (/Goal closed/.test(e.textContent) ? ' closed' : '')).sort().join());
+    const fx = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).fx.wk);
+    ok('the board says 2 of 3 where Home does, and 3 of 4 for a friend with four workouts on three days', /2 of 3/.test(home) && board === 'Me 2/3,Sam 3/4', [home, board]);
+    ok('and a week already won stays won', JSON.stringify(fx['2026-10-19']) === '[1000,1000,1,1,"2026-10-24",1]' && fx['2026-10-26'][0] === 667, fx);
+    await c.close();
+  }
+
+  /* ── RESTORE TAKES A SOLVA BACKUP AND NOTHING ELSE, however old it is or damaged in places ── */
+  {
+    const W = (i, d) => ({ id: 'w' + i, d, s: new Date(d + 'T18:00:00').getTime(), e: new Date(d + 'T19:00:00').getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] });
+    const wo = Array.from({ length: 40 }, (_, i) => { const d = new Date(2026, 9, 29 - i, 12); return W(i, d.toISOString().slice(0, 10)); });
+    const { c, page } = await open({ wo }); await page.addStyleTag({ content: '.lf-gol, .lf-ul { display: none !important; }' });
+    const put = async (txt) => { await page.evaluate(() => { document.querySelector('.lf-bar [data-v="you"]').click(); }); await settle(page); if (!(await page.locator('#lfRestore').isVisible().catch(() => false))) { await page.evaluate(() => document.querySelector('#lfSet').click()); await settle(page); }
+      await page.evaluate(() => { const b = document.querySelector('#lfRestore'); if (b) b.click(); else [...document.querySelectorAll('.lf-sheet button')].find((x) => /Backup/.test(x.textContent)).click(); }); await settle(page); if (!(await page.locator('.lf-sheet textarea').count())) { await page.evaluate(() => document.querySelector('#lfRestore').click()); await settle(page); }
+      await page.locator('.lf-sheet textarea').last().fill(typeof txt === 'string' ? txt : JSON.stringify(txt)); await page.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await page.waitForTimeout(500);
+      const r = await page.evaluate(() => [(document.querySelector('.lf-toast span') || {}).textContent, JSON.parse(localStorage.getItem('lift.v1')).wo.length].join(' ')); if (/^Restored/.test(r)) { await page.click('.lf-toast button'); await page.waitForTimeout(300); }
+      for (let k = 0; k < 4 && await page.locator('.lf-sheet').count(); k++) { await page.keyboard.press('Escape'); await settle(page); } return r; };
+    const no = []; for (const t of [{ wo: [5] }, { wo: [] }, { wo: [{ date: '2026-10-01', name: 'Leg day' }] }, { wo: [null, 'x'], unit: 'kg' }, { items: [] }, 'hello']) no.push(await put(t));
+    ok('a file that is not a Solva backup is refused and the forty workouts stay', no.every((r) => r === 'That is not a backup 40'), no);
+    /* the first shape there was, one with rows that cannot be read, a later one with everything in it, and a new phone's with no workouts yet */
+    const yes = []; for (const t of [{ wo: [{ d: '2026-10-01', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }] }, { unit: 'lb', wo: [5, null, { d: 'nope' }, W(1, '2026-10-02'), { d: '2026-10-03', x: 'broken' }, W(2, '2026-10-04')], rt: 'broken', bw: 7 }, { v: 1, unit: 'kg', goal: 4, prog: 'ppl', wo: wo.slice(0, 7), rd: { '2026-10-05': 1 }, later: { x: 1 } }, { v: 1, unit: 'kg', goal: 3, wo: [] }]) yes.push(await put(t));
+    ok('an old backup, one damaged in places and one with no workouts yet still restore, and Undo gives the forty back', yes.join() === 'Restored 1,Restored 2,Restored 7,Restored 0' && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo.length) === 40, yes);
+    await c.close();
+  }
+
+  /* ── A DOUBLE TAP ON REMOVE takes one split, not the next one as well ── */
+  {
+    const { c, page } = await open({});
+    const list = () => page.evaluate(() => [...document.querySelectorAll('.lf-pgl .lf-card:not(.is-gone) .lf-li')].map((e) => e.dataset.p));
+    const rmAt = async () => { await page.locator('.lf-pgl .lf-li').first().click(); await page.waitForTimeout(400); const q = await page.locator('#lfExMenu [data-a="rm"]').boundingBox(); return [q.x + q.width / 2, q.y + q.height / 2]; };
+    await page.click('.lf-bar [data-v="lib"]'); await settle(page); await page.click('#lfProgMg'); await settle(page); await page.waitForTimeout(400);
+    const a = await list(), [x, y] = await rmAt();
+    await page.mouse.click(x, y); await page.waitForTimeout(350); await page.mouse.click(x, y); await page.waitForTimeout(600); const l1 = await list(), shut = await page.locator('#lfExMenu:not(.is-out)').count();
+    await page.waitForTimeout(300); const [x2, y2] = await rmAt(); await page.mouse.click(x2, y2); await page.waitForTimeout(600); const l2 = await list();
+    ok('one split goes and no menu opens under the second tap, and the next one can be removed a moment later', shut === 0 && l1.join() === a.slice(1).join() && l2.join() === a.slice(2).join(), [a, l1, l2]);
+    await c.close();
+    const o = await open({ prog: 'ugood1', pg: [{ id: 'ugood1', n: 'Mine', d: [{ id: 'ugood1-1', w: 1, n: 'Mon', sp: '', x: [['bench', 3, 8, 10]], ss: [] }] }] });
+    await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page); await o.page.click('#lfProgMg'); await settle(o.page);
+    await o.page.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)); document.querySelector('.lf-pgl [data-p="ugood1"]').click(); await w(400); document.querySelector('#lfExMenu [data-a="rm"]').click(); await w(350); document.querySelector('.lf-pgl .lf-li').click(); }); await settle(o.page);
+    await o.page.click('.lf-toast button'); await settle(o.page); const back = await o.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return [s.pg && s.pg.length, s.prog, (s.hp || []).length].join(); });
+    ok('and Undo after a double tap brings your own split back', back === '1,ugood1,0', back);
+    await o.c.close();
   }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
