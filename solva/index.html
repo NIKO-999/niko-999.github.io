@@ -67,7 +67,7 @@ iframe { flex: 1; min-height: 0; width: 100%; border: 0; transition: opacity .3s
   /* Solvas is another page with the same scenes, so going there or back lands on
      the scene you were at, as far through it. The globe is the colours' own. */
   function keep() {
-    var IDS = ['p', 'gw', 'sp', 'wr', 'sx', 'ev', 'rise'], at = null;
+    var IDS = ['p', 'gw', 'sp', 'pl', 'wr', 'ev', 'rise'], at = null;
     function each(fn) { var d = view.contentDocument, h = view.contentWindow.innerHeight; IDS.forEach(function (id) { var e = d.getElementById(id); if (e) fn(id, e.getBoundingClientRect(), h); }); }
     try { each(function (id, r, h) { if (r.top <= h * .5) at = { id: id, k: Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - h))) }; }); } catch (e) { return; }
     if (!at) return;

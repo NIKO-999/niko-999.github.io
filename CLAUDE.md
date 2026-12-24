@@ -88,12 +88,13 @@ Single-file apps that share a design system:
   has a speed limit: one was built on request and taken out on request, with
   the sections cut by about 40%, so a swipe goes straight through.
   Medals and friends
-  were scenes and were replaced on request, by a swap in the middle of a workout
-  and by the widgets with the Watch (`scenes.js`, `scenes.css`); muscle targets
-  stood in the first of those and was turned down too. The swap is the
-  app's own menu, list and card without the coach's line, and the widgets and
-  Watch are drawn off `ios-wrapper/native`, so a change to either is made here
-  too. The globe's 184 million is IHRSA's count for
+  were scenes and were replaced on request, as were muscle targets and a
+  mid-workout swap after them. What stands there now is the training plans, then
+  the month, then the widgets with the Watch (`scenes.js`, `scenes.css`). The
+  plans are the app's own (`lfPlansSheet`), names, words and drawings, with every
+  poster drawn in the picked look rather than its own colour, because a page of
+  many colours was turned down; the widgets and Watch are drawn off
+  `ios-wrapper/native`. A change to either is made here too. The globe's 184 million is IHRSA's count for
   2019; the 230 million often quoted was its goal for 2030, not a count.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
