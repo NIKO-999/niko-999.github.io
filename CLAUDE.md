@@ -376,7 +376,7 @@ Single-file apps that share a design system:
   A streak mark is a message, not a card, on request (`fuDbd`), chosen off three that
   could be played: it springs out of the streak beside Today, seven days tick one by one,
   today lands last and the count goes up with it, then it goes back in. It dims nothing and
-  a tap sends it away. Each tick is a tap you feel (`tap` on the FuelWidgets plugin). The card
+  a tap sends it away. Pressing the streak plays it on any day, on request (`fuStreakSay`). Each tick is a tap you feel (`tap` on the FuelWidgets plugin). The card
   stays only on a friend's page, one plain colour a rarity (`FU_MYTHC`): the rainbow and the
   foil shine were taken out on request.
   A cheat day is a mark on a date and changes no figure: the slice at the

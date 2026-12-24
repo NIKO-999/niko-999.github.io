@@ -348,7 +348,7 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-dbdt { position: absolute; top: -7px; width: 18px; height: 18px; margin-left: -9px; border-radius: 5px; background: inherit; transform: rotate(45deg); } .fu-dbdt[hidden] { display: none; }
 .fu-dbdh { position: relative; display: flex; align-items: center; gap: 12px; }
 .fu-dbdo { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--pc); } .fu-dbdo svg { display: block; width: 26px; fill: #fff; overflow: visible; transform-origin: 50% 90%; }
-.fu-dbdh b { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; } .fu-dbdh em { display: inline-block; font-style: normal; font-variant-numeric: tabular-nums; } .fu-dbdh span { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.3; color: var(--dim); text-wrap: balance; }
+.fu-dbdh b { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; } .fu-dbdh small { font: inherit; letter-spacing: inherit; } .fu-dbdh em { display: inline-block; font-style: normal; font-variant-numeric: tabular-nums; } .fu-dbdh span { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.3; color: var(--dim); text-wrap: balance; }
 .fu-dbdw { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 18px; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--dim); }
 .fu-dbdw i { position: relative; display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 6px; border-radius: 50%; background: var(--mark-off); } .fu-dbdw u { position: absolute; inset: 0; border-radius: 50%; background: var(--pc); }
 .fu-dbdw svg { position: relative; width: 19px; height: 19px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .fu-dbdw path { stroke-dasharray: 22; }
@@ -378,6 +378,8 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-stt { min-width: 0; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fu-stt b { font-size: 16px; color: var(--ink); margin-right: 6px; letter-spacing: -.02em; }
 .fu-stt i { font-style: normal; font-weight: 700; font-size: 9.5px; letter-spacing: .03em; text-transform: uppercase; }
+/* the press reaches past the words, up into the room over them and no lower than the week's own card */
+button.fu-sttag { position: relative; padding: 0; border: 0; background: none; font-family: inherit; line-height: inherit; cursor: pointer; touch-action: manipulation; } button.fu-sttag::before { content: ''; position: absolute; inset: -20px -8px -8px; } button.fu-sttag:active { opacity: .6; } button.fu-sttag:focus-visible { outline: 2px solid var(--dim); outline-offset: 4px; border-radius: 6px; }
 .fu-sttag { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 12.5px; color: var(--log-ink); }
 .fu-sttag .fu-ic { width: 14px; height: 14px; color: var(--log-ink); }
 .fu-sttag b { font-weight: 600; }
@@ -2759,6 +2761,12 @@ function fuStreakLine(m) {
   if (m > 365) return 'More than a year without missing a day.';
   return 'Almost nobody makes it this far. You kept going.';
 }
+/* what it says when you press it: a mark's own line on the mark, and between marks how far the next one is, which is true on any day */
+function fuStreakSay(st) {
+  if (fuStreakMark(st) === st) return fuStreakLine(st);
+  var nx = fuStreakMarks(st + 100).filter(function (x) { return x > st; })[0], g = nx - st;
+  return (st === 1 ? 'Day one. ' : st === 7 ? 'A full week. ' : '') + g + (g === 1 ? ' more day' : ' more days') + ' to reach ' + nx + '.';
+}
 /* ONCE A MARK: the message comes up the first time Today is drawn at or past
    it, and not again. A broken streak sets the count back, so the marks
    are there to reach a second time */
@@ -2792,14 +2800,15 @@ var FU_POPC = [[15, '#747b8c'], [30, '#12915a'], [45, '#2b7fd6'], [60, '#6f5cf0'
 var FU_FLAME = '<svg viewBox="0 0 100 108" aria-hidden="true"><path d="M50 4c6 22 34 32 34 66a34 34 0 0 1-68 0c0-14 7-24 14-31 0 13 6 20 13 20 0-22-6-35 7-55z"/></svg>';
 function fuDbdGone() { var o = $('.fu-dbd'); if (o) { clearTimeout(o._t); clearTimeout(o._l); o.remove(); } $$('.fu-dbds').forEach(function (x) { x.remove(); }); }
 /* st is the streak you are on, m the mark it has reached */
-function fuDbd(st, m) {
-  var tag = $('#fuStk'), last = fuLogged(tk()) ? today() : addDays(today(), -1), still = fuReduced(), c = FU_POPC[0][1], T = [], TICK = 520, STEP = 115, HOME = 1470;
+function fuDbd(st, m, line) {
+  var ON = Math.min(7, st), F0 = 7 - ON, one = function (n) { return n === 1 ? ' day in a row' : ' days in a row'; };
+  var tag = $('#fuStk'), last = fuLogged(tk()) ? today() : addDays(today(), -1), still = fuReduced(), c = FU_POPC[0][1], T = [], TICK = 520, STEP = 115, LAND = ON > 1 ? 190 : 0, HOME = TICK + (ON - 1) * STEP + LAND + 70;
   FU_POPC.forEach(function (q) { if (m >= q[0]) c = q[1]; });
   for (var i = 6; i >= 0; i--) T.push(DAYN[addDays(last, -i).getDay()].slice(0, 3));
-  var o = el('<div class="fu-dbd" id="fuDbd"><i class="fu-dbdt" aria-hidden="true"></i><p role="status"></p><div class="fu-dbdh" aria-hidden="true"><div class="fu-dbdo">' + FU_FLAME + '</div><div><b><em></em> days in a row</b><span></span></div></div><div class="fu-dbdw" aria-hidden="true">' + T.map(function (d) { return '<div><i><u></u><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg></i>' + d + '</div>'; }).join('') + '</div></div>');
+  var o = el('<div class="fu-dbd" id="fuDbd"><i class="fu-dbdt" aria-hidden="true"></i><p role="status"></p><div class="fu-dbdh" aria-hidden="true"><div class="fu-dbdo">' + FU_FLAME + '</div><div><b><em></em><small></small></b><span></span></div></div><div class="fu-dbdw" aria-hidden="true">' + T.map(function (d, n) { return '<div><i>' + (n < F0 ? '' : '<u></u><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg>') + '</i>' + d + '</div>'; }).join('') + '</div></div>');
   o.style.setProperty('--pc', c);
-  var em = $('em', o), orb = $('.fu-dbdo', o), line = fuStreakLine(m);
-  $('p', o).textContent = st + ' days in a row. ' + line; $('.fu-dbdh span', o).textContent = line; em.textContent = still ? st : st - 1;
+  var em = $('em', o), orb = $('.fu-dbdo', o), unit = $('b small', o), from = still || st < 2 ? st : st - 1; line = line || fuStreakLine(m);
+  $('p', o).textContent = st + one(st) + '. ' + line; $('.fu-dbdh span', o).textContent = line; em.textContent = from; unit.textContent = one(from);
   document.body.appendChild(o);
   /* it hangs from the flame beside Today, wherever that is on this phone */
   var x = 60, y = 74; if (tag) { var r = tag.getBoundingClientRect(); x = r.right - 7; y = r.bottom + scrollY + 14; }
@@ -2814,13 +2823,14 @@ function fuDbd(st, m) {
     o.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.025)', opacity: 1, offset: .25 }, { transform: 'scale(.06)', opacity: 0 }], { duration: 380, fill: 'forwards', easing: 'cubic-bezier(.5, 0, .75, .4)' });
     o._t = setTimeout(function () { fuDbdGone(); fuSprGo($('#fuStk svg'), function (k) { return { transform: 'scale(' + (2.1 - 1.1 * k) + ')' }; }, 600, .35, 20); }, 340);
   }
-  o.addEventListener('click', away);
+  o.addEventListener('click', away); o._away = away;
   o._t = setTimeout(away, still ? 6000 : 6400);
-  if (still || !o.animate) { o.style.opacity = 1; em.textContent = st; return; }
+  if (still || !o.animate) { o.style.opacity = 1; em.textContent = st; unit.textContent = one(st); return; }
   var D = 260;
   fuSprGo(o, function (k) { return { transform: 'scale(' + (.1 + .9 * k) + ')', opacity: Math.min(1, k * 3) }; }, 760, .55, 15, D);
   $$('.fu-dbdw i', o).forEach(function (q, n) {
-    var end = n === 6, d = D + TICK + n * STEP + (end ? 190 : 0);
+    if (n < F0) return;
+    var end = n === 6, d = D + TICK + (n - F0) * STEP + (end ? LAND : 0);
     fuSprGo($('u', q), function (k) { return { transform: 'scale(' + Math.max(0, k) + ')' }; }, 560, .45, 20, d);
     $('path', q).animate([{ strokeDashoffset: 22 }, { strokeDashoffset: 0 }], { duration: 230, delay: d + 70, fill: 'both', easing: 'ease-out' });
     var g = fuSprGo(q, function (k) { return { transform: 'scale(' + (1 + (end ? .42 : .14) * (1 - k)) + ')' }; }, 560, .4, 18, d + 40); if (g && g.effect.updateTiming) g.effect.updateTiming({ fill: 'forwards' });
@@ -2829,7 +2839,7 @@ function fuDbd(st, m) {
   /* TODAY LANDS: the count goes up with it, the flame jumps, and a few dots fly */
   o._l = setTimeout(function () {
     if (!o.isConnected || going) return;
-    em.textContent = st; fuBuzz(true);
+    em.textContent = st; unit.textContent = one(st); fuBuzz(true);
     fuSprGo(em, function (k) { return { transform: 'translateY(' + -10 * (1 - k) + 'px) scale(' + (1.4 - .4 * k) + ')' }; }, 620, .38, 18);
     fuSprGo(orb, function (k) { return { transform: 'scale(' + (1.26 - .26 * k) + ')' }; }, 680, .35, 18);
     orb.firstChild.animate([{ transform: 'none' }, { transform: 'scale(.95, 1.07) rotate(-2deg)' }, { transform: 'scale(1.04, .96) rotate(1.5deg)' }, { transform: 'scale(.97, 1.04) rotate(-1deg)' }, { transform: 'none' }], { duration: 1500, delay: 500, iterations: 3, easing: 'ease-in-out' });
@@ -2866,7 +2876,10 @@ function fuStreakTag() {
   var st = fuStreak(), best = fuStreakBest();
   if (st < 1 && best < 2) return null;
   /* on a narrow phone the number and its flame say it: the words go (.fu-stw) */
-  var t = el('<span class="fu-sttag" id="fuStk"><b class="fu-num">' + (st >= 1 ? st + '<span class="fu-stw">-day streak</span>' : 'Best ' + best + '<span class="fu-stw"> days</span>') + '</b>' + (st >= 1 ? IC.flame : '') + '</span>');
+  var tg = st >= 1 ? 'button' : 'span';
+  var t = el('<' + tg + (st >= 1 ? ' type="button"' : '') + ' class="fu-sttag" id="fuStk"><b class="fu-num">' + (st >= 1 ? st + '<span class="fu-stw">-day streak</span>' : 'Best ' + best + '<span class="fu-stw"> days</span>') + '</b>' + (st >= 1 ? IC.flame : '') + '</' + tg + '>');
+  /* PRESSED, IT PLAYS, any day and not only at a mark, on request; pressed again it goes away. It writes nothing, so the mark still comes up by itself. With no streak there is nothing to play, so it is not a button. */
+  if (st >= 1) t.addEventListener('click', function () { var up = $('.fu-dbd'); if (up) { if (up._away) up._away(); return; } var n = fuStreak(); fuDbd(n, fuStreakMark(n), fuStreakSay(n)); });
   t.setAttribute('aria-label', st >= 1 ? st + '-day streak' : 'Best streak ' + best + ' days');
   return t;
 }
