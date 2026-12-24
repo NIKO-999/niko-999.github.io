@@ -16,10 +16,10 @@ box.innerHTML='<div class="evm"><div class="evp"><i class="is"></i><div class="s
 +'<div class="wg m" style="'+pos(26,72)+'"><div class="hd"><b>This week</b><strong>4 of 5</strong></div><div class="ds">'+[1,1,0,1,1,0,0].map((d,i)=>'<span><i class="'+(d?'y':i==2?'r':'')+'"></i>'+'MTWTFSS'[i]+'</span>').join('')+'</div></div>'
 +'<div class="wg" style="'+pos(26,252)+'"><b>Today</b><strong style="font-size:'+u(28)+'">Pull</strong><span style="position:absolute;bottom:'+u(16)+'">Back, biceps</span></div>'
 +'<div class="wg f" style="'+pos(206,252)+'"><strong>12</strong>week streak</div>'
-+'<div class="evi" style="'+pos(30,440)+'"><img alt="">Solva</div></div></div>'
++'</div></div>'
 +'<div class="eww"><i class="bn t"></i><i class="bn b"></i><i class="cr"></i><i class="sb"></i><div class="ewf"><small>10:09</small><div><b>Chest-supported rows</b><span>Set 2 of 3</span><div class="rw"><i>&minus;</i><div><strong>60</strong><span>kg</span></div><i>+</i></div><div class="rw"><i>&minus;</i><div><strong>10</strong><span>reps</span></div><i>+</i></div><div class="dn">Done<u></u></div></div><div style="opacity:0"><span>REST</span><strong class="bg">1:30</strong></div></div></div>';
-const q=s=>box.querySelector(s),P=q('.evp'),W=q('.eww'),wg=[...box.querySelectorAll('.wg,.evi')],ds=[...box.querySelectorAll('.ds .y')],[s1,s2]=box.querySelectorAll('.ewf>div'),T=q('.dn u'),B=q('.dn'),bg=q('.bg'),[h1,h2]=heads;
-const dress=()=>{const k=look(),l=LOOKS[k];['--base','--glow','--lab','--wht'].forEach((v,i)=>box.style.setProperty(v,l[i]));q('.evi img').src='img/icon-'+k+'.webp'};dress();addEventListener('hashchange',dress);
+const q=s=>box.querySelector(s),P=q('.evp'),W=q('.eww'),wg=[...box.querySelectorAll('.wg')],ds=[...box.querySelectorAll('.ds .y')],[s1,s2]=box.querySelectorAll('.ewf>div'),T=q('.dn u'),B=q('.dn'),bg=q('.bg'),[h1,h2]=heads;
+const dress=()=>{const k=look(),l=LOOKS[k];['--base','--glow','--lab','--wht'].forEach((v,i)=>box.style.setProperty(v,l[i]))};dress();addEventListener('hashchange',dress);
 return p=>{const n=calm?(p<.5?0:1):0;wg.forEach((e,i)=>{const t=calm?1:seg(p,.02+i*.07,.2+i*.07),k=1-Math.pow(1-t,3);e.style.opacity=Math.min(1,t*2.5);e.style.transform='translate3d(0,'+(1-k)*-40+'px,0) scale('+(1.55-.55*k)+') rotateX('+(1-k)*28+'deg)'});
 ds.forEach((e,i)=>e.style.setProperty('--o',calm?1:seg(p,.17+i*.05,.23+i*.05)));
 const c=calm?n:seg(p,.5,.68),e=c*c*(3-2*c),wide=innerWidth>=900;P.style.transform=calm?'':'translate3d('+e*(wide?-34:-24)+'%,'+e*4+'%,0) rotateY('+(10-seg(p,0,.45)*20-e*-34)+'deg) rotateX('+(8-seg(p,0,.4)*6)+'deg) scale('+(1-e*.14)+')';P.style.opacity=1-e*(calm?1:.45);
