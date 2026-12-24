@@ -293,11 +293,19 @@ Single-file apps that share a design system:
   `.fu-ent`, since both are in the document at once). Protein, carbs and
   fat are shades of your accent; with none chosen they are coral, teal and
   gold, where they were three browns.
-  THE GAUGE AND THE MACROS UNDER IT ARE ONE SET OF THREE COLUMNS, on report:
-  eaten stands over Protein, what is left over Carbs, the goal over Fat, each
-  on its column's middle with the macro names centred too. The three figures
-  share a baseline (eaten and goal carry a strut of the ring's own figure,
-  `--rf`), and the bar and its plus end where the cards end.
+  TODAY'S SUMMARY IS THE RING BESIDE ITS MACROS (`.fu-sum2`), chosen off four
+  layouts drawn over the real screen (a number and a bar, a big ring, this,
+  and a ring a macro): what is left in a WHOLE ring on the left, a line a
+  macro down the right with its figures at the line's end, and under a rule
+  the sum read across, eaten, what training added, the goal (`.fu-tot`). It
+  replaced the open gauge with a figure either side over three columns, and
+  the alignment pass made on that the same day. The week card is its seven
+  dates alone: its heading went, the count of days on target is still said to
+  a screen reader, and the streak stands beside Today (`fuStreakTag`, today's
+  page only, the number and flame alone under 385px). It follows the accent
+  as before. A friend's day and the target card keep the gauge and the three
+  columns (`.fu-sum`, `.fu-mac`): the new rules are `#fuSum`'s own. The bar
+  and its plus end where the cards end.
   Friends is put away for now (`FR_HIDE`; `fuel2.frshow.v1` shows it on one
   phone, which is how the suite reaches it) while its layout is chosen.
   Behind that switch it is a card a person, and the card is their TODAY
