@@ -1054,8 +1054,8 @@ const freeze = (at) => `(() => {
     ok('and counts what it had already won as seen', seen && seen.first === 1 && seen.wo10 === 1 && seen.pr === 1 && !seen.st4, seen);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const shelf = await page.$$eval('#lfBadges .lf-bdi', (x) => x.map((e) => e.querySelector('b').textContent + ':' + e.querySelector('span').textContent));
-    ok('the shelf shows every badge, with the day it was won or how far along', shelf.length === 225 && shelf.includes('First workout:5 Oct') && shelf.includes('Week goal hit:9 Oct') && shelf.includes('10 workouts:26 Oct') && shelf.includes('First PR:26 Oct') && shelf.includes('4-week streak:3 / 4') && shelf.includes('50 workouts:10 / 50'), shelf);
-    ok('and counts them', /4 of 225/.test(await page.textContent('#lfBadges')));
+    ok('the shelf shows every badge, with the day it was won or how far along', shelf.length === 228 && shelf.includes('First workout:5 Oct') && shelf.includes('Week goal hit:9 Oct') && shelf.includes('10 workouts:26 Oct') && shelf.includes('First PR:26 Oct') && shelf.includes('4-week streak:3 / 4') && shelf.includes('50 workouts:10 / 50'), shelf);
+    ok('and counts them', /4 of 228/.test(await page.textContent('#lfBadges')));
     ok('a badge not yet won carries its progress ring', await page.locator('#lfBadges .lf-coin[data-b="wo50"] .lf-bdr').count() === 1 && await page.locator('#lfBadges .lf-coin[data-b="first"] .lf-bdr').count() === 0);
     await page.click('#lfBadges .lf-coin[data-b="wo10"]'); await page.waitForTimeout(60);
     ok('it opens at once, its picture holding the stage while the live award is built', await page.locator('.lf-cv .lf-cv-ph, .lf-cv canvas.is-on').count() >= 1);
@@ -1099,9 +1099,9 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     ok('nothing on You folds open and shut', await page.locator('#lfYou .lf-fold, #lfYou button[aria-expanded]').count() === 0);
     ok('it is goals and one list of six, each an icon and a short word, with no body weight on it', await page.locator('#lfBw').count() === 0 && await page.locator('#lfTargets').count() === 1 && (await page.locator('#lfMenu .lf-rowl b').allTextContents()).join() === 'Targets,Appearance,Badges,Medals,Solva Food,Settings', await page.locator('#lfMenu .lf-rowl b').allTextContents());
-    ok('a shelf builds nothing until its row is pressed', await page.locator('.lf-coin').count() === 0 && /of 225/.test(await page.getAttribute('#lfBadges', 'aria-label')), await page.getAttribute('#lfBadges', 'aria-label'));
+    ok('a shelf builds nothing until its row is pressed', await page.locator('.lf-coin').count() === 0 && /of 228/.test(await page.getAttribute('#lfBadges', 'aria-label')), await page.getAttribute('#lfBadges', 'aria-label'));
     await page.click('#lfBadges'); await settle(page);
-    ok('pressing a row opens its screen, the hidden ones a question mark each', await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count() === 209 && await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count() === 16, [await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count(), await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count()]);
+    ok('pressing a row opens its screen, the hidden ones a question mark each', await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count() === 209 && await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count() === 19, [await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count(), await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count()]);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfSet'); await settle(page);
     await page.click('#lfUnit'); await settle(page);
@@ -1818,7 +1818,7 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const cols = await page.$$eval('#lfBadges .lf-bcol h4', (x) => x.map((e) => e.textContent));
     /* sorted by rarity now, not by what a badge is about, with the hidden ones last */
-    ok('the badges are shelved by rarity, the hidden ones last', cols.join('|') === 'Common|Uncommon|Rare|Epic|Legendary|Mythic|Hidden', cols.join('|'));
+    ok('the badges are shelved by rarity, the hidden ones last', cols.join('|') === 'Common|Uncommon|Rare|Epic|Legendary|Mythic|Festive|Hidden', cols.join('|'));
     ok('each says how much of it is earned', /^\d+ \/ \d+$/.test(await page.textContent('#lfBadges .lf-bcol[data-col="c"] .lf-bcol-t span')));
     const src = require('fs').readFileSync(require('path').join(__dirname, '../lift/index.html'), 'utf8');
     const mythS = (src.match(/var BD_MYTH = \{([^}]*)\}/) || [])[1] || '', haloS = (src.match(/var BD_HALO = \{([^}]*)\}/) || [])[1] || '';
@@ -2247,7 +2247,7 @@ const freeze = (at) => `(() => {
     ok('The Eye has a flair of its own, the owner\'s alone: it is not offered to anyone else', /\['eye', 'The Eye', 'One of one', function \(c\) \{ return c\.own; \}, 'M2 12s/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /kind === 'fl' && x\[0\] === 'eye' && !lfOwner\(\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && !(await page.locator('.rk-o[data-id="eye"][data-k="fl"]').count()));
     {
       const dm = require('fs').readFileSync(__dirname + '/../lift/index.html', 'utf8');
-      ok("Don't Miss: every planned day, four weeks running, as a mythic medal", /\['dontmiss', "Don't Miss", 'streak', '[^']+', '#[0-9a-f]{6}'\]/.test(dm) && /BD_SCENE = \{\};/.test(dm) && /BD_MYTH = \{[^}]*dontmiss: 1,/.test(dm) && /dontmiss: 'hept'/.test(dm));
+      ok("Don't Miss: every planned day, four weeks running, as a mythic medal", /\['dontmiss', "Don't Miss", 'streak', '[^']+', '#[0-9a-f]{6}'\]/.test(dm) && /var BD_SCENE = \{/.test(dm) && !/\n  dontmiss: function \(/.test(dm) && /BD_MYTH = \{[^}]*dontmiss: 1,/.test(dm) && /dontmiss: 'hept'/.test(dm));
       ok('it is won on the fourth full week in a row, and a week still under way does not break the run', /fullRun\+\+; if \(fullRun === 4\) won\('dontmiss'/.test(dm) && /else if \(b < ymd\(today\(\)\)\) fullRun = 0;/.test(dm));
     }
     ok('Unbeatable: mythic, jet black, not a crown, earned by finishing in front of friends and on goal four weeks running', /\['unbeat', 'Unbeatable', 'friends'/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /unbeat: 1, slayer: 1/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /unbeat: 'jet'/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /fx === 'jet'/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /\+\+bcRun === 4\) won\('unbeat', sun\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /wkDays\(parseYmd\(m\)\) >= lfGoalAt\(parseYmd\(m\)\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')));
@@ -2808,7 +2808,7 @@ const freeze = (at) => `(() => {
     await pg3.goto(URL); await pg3.waitForTimeout(600);
     /* A SHAPE FOR EACH RARITY took over from a picture for each badge: what is told apart now is the tier, by its silhouette and its colour; Mythic and hidden ones keep a look of their own */
     const r3 = await pg3.evaluate(() => {
-      const t = {}, own = {}; __t.lfBadges().forEach((x) => { x.d = __t.ymd(__t.today()); const s = __t.bdSpec(x), r = x.b.r; if (r === 'm' || r === 'h') (own[r] = own[r] || new Set()).add([s.sh, s.fx || '', s.pt || '', s.c || '', s.gl].join('|')); else (t[r] = t[r] || new Set()).add(s.sh + ' ' + s.c); });
+      const t = {}, own = {}; __t.lfBadges().forEach((x) => { x.d = __t.ymd(__t.today()); const s = __t.bdSpec(x), r = x.b.r; if (r === 'm' || r === 'h' || r === 'x') (own[r] = own[r] || new Set()).add([s.sh, s.fx || '', s.pt || '', s.c || '', s.gl].join('|')); else (t[r] = t[r] || new Set()).add(s.sh + ' ' + s.c); });
       const n = {}; __t.lfBadges().forEach((x) => { n[x.b.r] = (n[x.b.r] || 0) + 1; });
       return { n, tiers: Object.keys(t).map((k) => [...t[k]]), own: { m: own.m.size, h: own.h.size }, days: __t.lfBadges().filter((x) => /^d\d+$/.test(x.b.id)).map((x) => x.b.id + x.b.r).join() };
     });
@@ -3089,7 +3089,8 @@ const freeze = (at) => `(() => {
     await pick('bali');
     const h1 = await page.evaluate(() => { const d = document.querySelector('#lbHi'), b = d && d.querySelector('button'); return d ? { t: d.querySelector('h2').textContent, p: d.querySelector('p').textContent.length, all: d.offsetWidth === innerWidth && d.offsetHeight === innerHeight, bh: b.offsetHeight } : null; });
     ok('choosing Bali restarts the app onto a welcome that fills the screen', !!h1 && h1.all && h1.p > 20 && h1.bh >= 44, JSON.stringify(h1));
-    await page.click('#lbHi button'); await page.waitForTimeout(600);
+    /* it fades for four tenths of a second: waited for, since a busy machine took longer than the 600 ms this gave it */
+    await page.click('#lbHi button'); await page.waitForSelector('#lbHi', { state: 'detached', timeout: 5000 }).catch(() => {});
     const l1 = await look();
     ok('Begin takes the welcome away and the app is in Bali', l1.on && !l1.hi && /Lexend/.test(l1.font) && l1.sheets === l0.sheets + 1, JSON.stringify(l1));
     ok('the Appearance row says Solvas and the badges are left alone', await page.evaluate(() => /Solvas/.test(document.querySelector('#lfTheme').textContent) && !/lf-coin/.test(document.querySelector('#lbCss').textContent)));
