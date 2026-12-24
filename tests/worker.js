@@ -766,7 +766,7 @@ const kv = () => {
     ok('fuelfr: a day past five weeks, a key that is not a date, or a state that is not one of three is dropped', Object.keys(g.d).length === 1, JSON.stringify(g.d));
     const raw = env.SCHED.m.get('fuelfr:' + A);
     const rec = JSON.parse(raw);
-    ok('fuelfr: no calorie figure, target, weight or diary food is stored, whatever is sent: exactly the named fields, and a shared meal is a name and three figures', JSON.stringify(Object.keys(rec).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'kh', 'ml', 'n', 'st']) && JSON.stringify(Object.keys(rec.ml[0])) === JSON.stringify(['n', 'p', 'c', 'f']) && !/Weet|9999|items/.test(raw), raw);
+    ok('fuelfr: no loose calorie figure, target, weight or diary food is stored, whatever is sent: exactly the named fields, the feed\'s days (fd) empty unless sent as those, and a shared meal is a name and three figures', JSON.stringify(Object.keys(rec).sort()) === JSON.stringify(['ac', 'at', 'bs', 'd', 'fd', 'kh', 'ml', 'n', 'st']) && Array.isArray(rec.fd) && rec.fd.length === 0 && JSON.stringify(Object.keys(rec.ml[0])) === JSON.stringify(['n', 'p', 'c', 'f']) && !/Weet|9999|items/.test(raw), raw);
     /* stored and never served is collected for no use: an old app still sends them */
     ok('fuelfr: the streak card, the year of tracked days and which a profile shows are not kept', !/"sc"|"yr"|"yv"|AAAA/.test(raw), raw);
     ok('fuelfr: the key is kept only as its hash', !raw.includes(AK));

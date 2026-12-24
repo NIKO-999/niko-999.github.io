@@ -54,7 +54,8 @@
     st.removeProperty('--on-log'); st.removeProperty('--lift'); st.removeProperty('--lift-ink'); st.removeProperty('--ch');
     /* THE MACROS ARE YOUR COLOUR: protein the darkest shade of it, carbs the
        middle, fat the lightest, spread far enough apart to tell at a
-       glance. Training keeps its own purple, and goes blue when your colour
+       glance. With no colour chosen there is no hue to shade, so they are
+       three of their own: coral, teal and gold. Training keeps its own purple, and goes blue when your colour
        is near it, so the two never meet */
     var mac = function (a, b, c) { st.setProperty('--mp', a); st.setProperty('--mc', b); st.setProperty('--mf', c); };
     /* THE NEUTRALS: white, grey and black, each worked out for the page it
@@ -63,7 +64,7 @@
                grey: light ? ['#6e6e73', '#55555b', '#ffffff'] : ['#8e8e93', '#c7c7cc', '#111114'],
                black: light ? ['#1c1c1e', '#1c1c1e', '#ffffff'] : ['#3a3a40', '#f5f5f7', '#ffffff'] };
     if (v && NU[v]) { st.setProperty('--log', NU[v][0]); st.setProperty('--log-ink', NU[v][1]); st.setProperty('--on-log', NU[v][2]); if (light) mac('#3a3a40', '#7c7c84', '#c7c7cc'); else mac('#6e6e76', '#a8a8b0', '#ebebf0'); return; }
-    if (h === null) { st.removeProperty('--log'); st.removeProperty('--log-ink'); if (light) mac('#503d28', '#a5814f', '#dcc194'); else mac('#8f7a5c', '#c6b08f', '#f3eadc'); return; }
+    if (h === null) { st.removeProperty('--log'); st.removeProperty('--log-ink'); if (light) mac('#cf5235', '#0f8a78', '#b07a0c'); else mac('#f0795a', '#35b9a6', '#e8b04b'); return; }
     if (light) mac('hsl(' + h + ' 60% 32%)', 'hsl(' + h + ' 55% 52%)', 'hsl(' + h + ' 60% 74%)'); else mac('hsl(' + h + ' 62% 46%)', 'hsl(' + h + ' 62% 66%)', 'hsl(' + h + ' 70% 87%)');
     /* bright enough for near-black type on it, and a deeper twin for words on the page */
     if (h >= 235 && h <= 300) { st.setProperty('--lift', light ? '#2f80d8' : '#4aa8ff'); st.setProperty('--lift-ink', light ? '#1f6cc2' : '#8cc8ff'); }
@@ -197,24 +198,27 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-chr { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; border-top: 1px solid var(--line); font-size: 15px; text-align: left; }
 .fu-chr small { font-size: 15px; color: var(--dim); }
 .fu-back { font-size: 13px; font-weight: 600; color: var(--log-ink); background: var(--card); border-radius: 16px; padding: 0 12px; min-height: 40px; box-shadow: var(--card-shadow); }
-.fu-sum { display: flex; gap: 16px; align-items: center; }
-.fu-ring { width: 104px; height: 104px; position: relative; flex: none; }
-.fu-ring svg { width: 104px; height: 104px; display: block; }
-.fu-ring .fu-mid { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
-.fu-ring b { font-size: 19px; font-weight: 700; display: block; letter-spacing: -.02em; }
-.fu-ring small { font-size: 11px; color: var(--dim); }
-.fu-eq { flex: 1; display: grid; gap: 7px; font-size: 13px; min-width: 0; }
-.fu-eq div { display: flex; justify-content: space-between; color: var(--dim); gap: 8px; }
-.fu-eq div b { color: var(--ink); font-weight: 600; }
-.fu-eq .is-lift, .fu-eq .is-lift b { color: var(--lift-ink); }
-.fu-eq .is-left { border-top: 1px solid var(--line); padding-top: 7px; }
-.fu-mac { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
-.fu-mac .fu-mn { font-size: 12px; color: var(--dim); display: flex; align-items: center; gap: 6px; }
-.fu-mac .fu-mv { font-size: 15px; font-weight: 600; margin: 5px 0 7px; }
-.fu-mac .fu-mv small { color: var(--dim); font-weight: 500; font-size: 12px; }
-.fu-trk { height: 4px; border-radius: 2px; background: var(--mark-off); overflow: hidden; }
+/* THE GAUGE: what is left in the middle of an open arc, what was eaten on
+   its left and the goal on its right, so the sum is read across. The arc
+   is three quarters of a circle, open at the foot */
+.fu-sum { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; text-align: center; }
+.fu-gs b { display: block; font-size: clamp(15px, 4.7vw, 19px); font-weight: 600; letter-spacing: -.01em; }
+.fu-gs small { font-size: 12px; color: var(--dim); }
+.fu-ring { width: clamp(118px, 38vw, 150px); aspect-ratio: 150 / 128; position: relative; overflow: hidden; }
+.fu-ring svg { width: 100%; display: block; }
+.fu-ring .fu-mid { position: absolute; left: 0; right: 0; top: 34%; }
+.fu-ring b { font-size: clamp(24px, 7.6vw, 30px); font-weight: 600; display: block; letter-spacing: -.03em; line-height: 1.05; }
+.fu-ring small { font-size: 12px; color: var(--dim); }
+.fu-sum.is-solo { grid-template-columns: auto; justify-content: center; }
+.fu-gtr { text-align: center; font-size: 12.5px; color: var(--lift-ink); margin-top: 2px; }
+.fu-gtr b { font-weight: 600; }
+/* a macro is its name, how much of how much, and a line in its colour */
+.fu-mac { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; text-align: left; }
+.fu-mac .fu-mn { font-size: 13px; font-weight: 600; }
+.fu-mac .fu-mv { font-size: 12px; color: var(--dim); margin: 2px 0 8px; white-space: nowrap; }
+.fu-mac .fu-mv small { font-size: 12px; }
+.fu-trk { height: 3px; border-radius: 2px; background: var(--mark-off); overflow: hidden; }
 .fu-trk i { display: block; height: 100%; border-radius: 2px; max-width: 100%; }
-.fu-sum.is-solo { justify-content: center; }
 .fu-pips { display: flex; gap: 3px; margin-top: 6px; }
 .fu-pips i { width: 10px; height: 5px; border-radius: 3px; background: var(--mark-off); }
 .fu-pips i.is-on { background: var(--mw); }
@@ -222,25 +226,29 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-chip { position: relative; background: var(--card2); border-radius: 13px; padding: 0 10px; min-height: 26px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .fu-meal { padding: 14px 16px 2px; }
 .fu-mh { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; position: relative; z-index: 1; }
-.fu-mh h2 { font-size: 15px; font-weight: 700; }
-.fu-mmac .fu-mk { font-weight: 700; color: var(--ink); }
-.fu-mmac { display: flex; flex-wrap: wrap; white-space: nowrap; gap: 2px 7px; margin-top: 3px; font-size: 12.5px; color: var(--dim); }
-.fu-mmac:empty { display: none; }
-.fu-mmac b { font-weight: 700; margin-right: 3px; }
-/* a hairline under the head, then the foods with nothing between them */
-.fu-mfd { display: block; width: calc(100% - 36px); margin: -4px 0 12px 36px; text-align: left; font: inherit; color: inherit; position: relative; }
-/* 37 drawn, so it reaches DOWN into the 12px under it, and the meal's head
-   is stacked above it: positioned after the head, the line painted over the
-   reach of Log and its dots, and a press just under them opened the day */
-.fu-mfd::before { content: ''; position: absolute; inset: 0 0 -8px; }
-.fu-mh > div:first-child { flex: 1; min-width: 0; }
+.fu-mh h2 { font-size: 16px; font-weight: 600; }
+/* A MEAL IS ITS FOODS, LISTED: the plus that adds to it where the eye
+   starts, its name with the energy and the three macros under it, then
+   each food with how much and its energy. The line under the name opens
+   the meal's own page */
+.fu-meal[data-meal] .fu-mh { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; }
+.fu-mnm { min-width: 0; }
+.fu-meal[data-meal] .fu-add { width: 34px; height: 34px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.fu-meal[data-meal] .fu-add::before { inset: -5px; }
+.fu-meal[data-meal] .fu-add .fu-ic { width: 18px; height: 18px; }
+.fu-mfd { display: block; max-width: 100%; text-align: left; font: inherit; font-size: 12.5px; color: var(--dim); margin-top: 1px; position: relative; }
+/* the name above it is in its reach, so the pair is one press target of 44 */
+.fu-mfd::before { content: ''; position: absolute; inset: -28px 0 -6px; }
+.fu-mrows { margin: 8px 0 0 46px; }
+.fu-trow { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 7px 0; border-top: 1px solid var(--line); text-align: left; }
+.fu-trow > span:first-child { min-width: 0; }
+.fu-trow b { display: block; font-size: 14.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fu-trow small { display: block; font-size: 12px; color: var(--dim); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fu-trow .fu-k { font-size: 14px; color: var(--dim); flex: none; }
 .fu-mlist .fu-row.fu-ent .fu-t b { font-size: 14px; color: var(--ink); }
 .fu-mlist .fu-row.fu-ent .fu-t small { font-size: 12.5px; }
 .fu-mlist .fu-row.fu-ent .fu-k { font-size: 14px; color: var(--ink); }
 .fu-mlist .fu-row.fu-ent { min-height: 52px; padding: 8px 0; }
-.fu-mfd .fu-mfoods { font-size: 13.5px; color: var(--dim); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.fu-mfd .fu-mmac { margin: 2px 0 0; }
-.fu-mfd .fu-mk { font-weight: 500; color: var(--dim); }
 .fu-mlt { color: var(--dim); font-size: 13px; margin: 0 4px 10px; }
 .fu-mlist { padding: 2px 14px; }
 .fu-mlist .fu-row.fu-ent { border-top: 1px solid var(--line); }
@@ -341,14 +349,18 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-sttag { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 12.5px; color: var(--log-ink); }
 .fu-sttag .fu-ic { width: 14px; height: 14px; color: var(--log-ink); }
 .fu-sttag b { font-weight: 600; }
-.fu-std { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.fu-std span { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 700; color: var(--quiet); }
-.fu-std i { display: block; width: 100%; height: 6px; border-radius: 3px; background: var(--mark-off); }
-.fu-std .is-on i { background: var(--log); }
-.fu-std .is-half i { background: color-mix(in srgb, var(--log) 38%, var(--mark-off)); }
-/* after the two above, or a day off target keeps its quiet fill */
-.fu-std .is-ch i { background: var(--ch); }
-.fu-std .is-now { color: var(--ink); }
+.fu-std { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.fu-std button { display: grid; justify-items: center; gap: 6px; padding: 8px 0 6px; border-radius: 16px; font-size: 11px; color: var(--dim); min-height: 44px; }
+.fu-wkr { position: relative; width: 32px; height: 32px; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ink); }
+.fu-wkr svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fu-wkr circle { fill: none; stroke-width: 2.5; stroke: var(--mark-off); }
+.fu-wkr .a { stroke: var(--log); stroke-linecap: round; }
+.fu-std .is-half .a { stroke: color-mix(in srgb, var(--log) 62%, var(--mark-off)); }
+/* after the one above, or a cheat day off target keeps the quiet ring */
+.fu-std .is-ch .a { stroke: var(--ch); }
+.fu-std .is-now .fu-wkr b { font-weight: 800; }
+.fu-std .is-sel { background: var(--card2); color: var(--ink); font-weight: 600; }
+.fu-std button:disabled .fu-wkr { color: var(--quiet); }
 /* the week as bars */
 .fu-wkg { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--quiet); pointer-events: none; }
 .fu-sec { font-size: 17px; font-weight: 700; margin: 22px 4px 10px; }
@@ -420,7 +432,9 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
    figure on one line, the bottle where Log is */
 .fu-wrow { padding-bottom: 6px; }
 .fu-wrow .fu-mh { margin-bottom: 0; }
-.fu-wrow .fu-wbody { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; min-height: 30px; font: inherit; color: inherit; position: relative; }
+/* the drop sits in the column the meals' plus has, so the five names start on one line */
+.fu-wrow .fu-mi { width: 34px; place-items: center; }
+.fu-wrow .fu-wbody { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; min-height: 34px; font: inherit; color: inherit; position: relative; }
 .fu-wrow .fu-wbody::before { content: ''; position: absolute; inset: -7px 0; }
 .fu-wrow .fu-big { font-size: 13px; color: var(--dim); font-weight: 500; }
 .fu-wrow .fu-big small { font-size: 13px; color: var(--dim); font-weight: 500; }
@@ -933,7 +947,6 @@ body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="
 .fu-mh h2 { display: flex; align-items: center; gap: 12px; }
 .fu-mi { display: grid; color: var(--log-ink); }
 .fu-mi .fu-ic { width: 24px; height: 24px; }
-.fu-mmac { margin-left: 36px; }
 .fu-yrow .fu-yv { color: var(--dim); }
 .fu-yrow > .fu-ic { width: 16px; height: 16px; color: var(--quiet); }
 .fu-lr { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--line); font-size: 14px; }
@@ -2213,7 +2226,7 @@ function fuMacBars(t, tg) {
   var g = el('<div class="fu-mac fu-num" id="fuMac"></div>');
   [['p', 'Protein', 'mp'], ['c', 'Carbs', 'mc'], ['f', 'Fat', 'mf']].forEach(function (m) {
     var v = Math.round(t[m[0]]), aim = tg ? Math.round(tg[m[0]]) : null;
-    var d = el('<div data-m="' + m[0] + '"><div class="fu-mn"><i class="fu-dot" style="background:var(--' + m[2] + ')"></i>' + m[1] + '</div><div class="fu-mv"></div><div class="fu-trk"><i style="background:var(--' + m[2] + ')"></i></div></div>');
+    var d = el('<div data-m="' + m[0] + '"><div class="fu-mn">' + m[1] + '</div><div class="fu-mv"></div><div class="fu-trk"><i style="background:var(--' + m[2] + ')"></i></div></div>');
     $('.fu-mv', d).innerHTML = v + ' <small>' + (aim !== null ? '/ ' + aim + ' g' : 'g') + '</small>';
     g.appendChild(d);
   });
@@ -2228,16 +2241,18 @@ function fuMacBars(t, tg) {
    carries on rather than starting again.
    UNDER A SHEET IT WAITS: logging is mostly done in one, and a fill played
    out under a sheet is a fill nobody saw. It runs as the last one goes. */
+/* the gauge's arc: three quarters of a circle of radius 62 */
+var FU_CIRC = 389.56, FU_ARC = 292.17;
 var fuRing = null, fuRingF = 0;
 function fuRingSame(a, b) { return a.off === b.off && a.n === b.n && a.lbl === b.lbl && a.b.join() === b.b.join(); }
 function fuRingPaint(sum, v, lbl) {
   var arc = $('.fu-arc', sum), fig = $('.fu-mid b', sum);
   arc.style.strokeDashoffset = v.off.toFixed(2);
   /* an arc of nought is a round cap drawn as a dot, so it is not drawn */
-  arc.setAttribute('stroke-opacity', v.off < 301.5 ? '1' : '0');
+  arc.setAttribute('stroke-opacity', v.off < FU_ARC - .1 ? '1' : '0');
   fig.textContent = fuE(v.n);
   /* a long figure steps down so it stays inside the ring */
-  var bl = fig.textContent.length; fig.style.fontSize = bl > 5 ? (bl > 6 ? 15 : 17) + 'px' : '';
+  var bl = fig.textContent.length; fig.style.fontSize = bl > 5 ? (bl > 6 ? 21 : 25) + 'px' : '';
   $$('.fu-trk i', sum).forEach(function (x, i) { x.style.width = v.b[i].toFixed(2) + '%'; });
 }
 function fuRingTo(sum, k, to) {
@@ -2294,42 +2309,32 @@ function fuRenderToday() {
 
   /* the summary: what is left, and what made the goal */
   var t = fuDayTot(k), tg = fuTarget(k);
-  var sum = el('<div class="fu-card" id="fuSum"><div class="fu-sum"><div class="fu-ring"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" fill="none" stroke="var(--mark-off)" stroke-width="9"/><circle class="fu-trs" cx="56" cy="56" r="48" fill="none" stroke="var(--lift)" stroke-width="9" stroke-dasharray="0 301.6" transform="rotate(-90 56 56)" opacity="0"/><circle class="fu-arc" cx="56" cy="56" r="48" fill="none" stroke="var(--log)" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" transform="rotate(-90 56 56)"/></svg><div class="fu-mid"><div><b class="fu-num"></b><small></small></div></div></div><div class="fu-eq fu-num"></div></div></div>');
+  var sum = el('<div class="fu-card" id="fuSum"><div class="fu-sum"><div class="fu-gs" id="fuEaten"><b class="fu-num"></b><small>eaten</small></div><div class="fu-ring"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--mark-off)" stroke-width="8" stroke-linecap="round" stroke-dasharray="292.17 389.56" transform="rotate(135 75 75)"/><circle class="fu-arc" cx="75" cy="75" r="62" fill="none" stroke="var(--log)" stroke-width="8" stroke-linecap="round" stroke-dasharray="292.17 389.56" transform="rotate(135 75 75)"/></svg><div class="fu-mid"><b class="fu-num"></b><small></small></div></div><div class="fu-gs" id="fuGoal"><b class="fu-num"></b><small>goal</small></div></div></div>');
   if (ch) sum.classList.add('is-ch');
-  var left = tg ? tg.k - t.k : null;
-  /* LEFT IS THE SUM OF WHAT IS PRINTED ABOVE IT. Goal, Training and Eaten
-     are each rounded in the unit you read them in, so Left is worked out
-     from those three rounded figures rather than rounded on its own: in
-     kJ, rounding all four separately read Goal - Eaten one off Left on
-     about two days in five. leftS is in kcal so fuE prints exactly that */
-  var leftS = fuLeftS(tg, t), frac = tg ? Math.min(1, t.k / Math.max(1, tg.k)) : 0;
-  /* THE SESSION ON THE RING: what training added is the last stretch of the
-     ring in the training colour, so eating into it is the cream running
-     over the purple */
-  if (tg && tg.burn) { var sg = 301.6 * Math.min(1, tg.burn / Math.max(1, tg.k)), tr = $('.fu-trs', sum); tr.setAttribute('stroke-dasharray', sg.toFixed(1) + ' 301.6'); tr.setAttribute('stroke-dashoffset', (-(301.6 - sg)).toFixed(1)); tr.setAttribute('opacity', '.55'); }
+  /* LEFT IS GOAL LESS EATEN, AS PRINTED. Each figure is rounded in the unit
+     you read it in, so the goal is its two parts rounded and added, and
+     Left is worked out from the printed figures and never rounded on its
+     own: in kJ, rounding each separately read one off on about two days in
+     five. leftS and goalS are in kcal so fuE prints exactly that */
+  var leftS = fuLeftS(tg, t), frac = tg ? Math.min(1, t.k / Math.max(1, tg.k)) : 0, over = !!tg && leftS < 0;
   /* over is a fact about the day, not a verdict: no red, the word says it */
-  /* past the goal the ring says what you ate, not by how much: the
-     line beside it already says over */
-  /* the word goes with the printed figure: Left 1 over a sum that is 1 over read as a slip */
-  if (tg) left = leftS;
-  $('.fu-mid small', sum).textContent = tg && left >= 0 ? fuEU() + ' left' : fuEU() + ' eaten';
-  var eq = $('.fu-eq', sum);
+  $('.fu-mid small', sum).textContent = fuEU() + (tg ? over ? ' over' : ' left' : ' eaten');
   if (tg) {
-    eq.appendChild(el('<div><span>Goal</span><b>' + fuE(tg.k - tg.burn) + '</b></div>'));
-    if (tg.burn) eq.appendChild(el('<div class="is-lift" id="fuLiftLine"><span>Training</span><b>+' + fuE(tg.burn) + '</b></div>'));
-    eq.appendChild(el('<div><span>Eaten</span><b>' + fuE(t.k) + '</b></div>'));
-    eq.appendChild(el('<div class="is-left"><span>' + (left >= 0 ? 'Left' : 'Over') + '</span><b>' + fuE(Math.abs(leftS)) + '</b></div>'));
+    $('#fuEaten b', sum).textContent = fuE(t.k);
+    $('#fuGoal b', sum).textContent = fuE(fuGoalS(tg));
+    /* what training added is in the goal, and says so under it */
+    if (tg.burn) sum.appendChild(el('<div class="fu-gtr fu-num" id="fuLiftLine">includes <b>+' + fuE(tg.burn) + '</b> from training</div>'));
   } else {
-    /* with no target the ring is the whole of it: it already says what was
+    /* with no target the gauge is the whole of it: it already says what was
        eaten, adding food is the big plus at the foot, and the target is set
-       on You. The ring takes the middle of the card. */
-    eq.remove();
+       on You */
+    $('#fuEaten', sum).remove(); $('#fuGoal', sum).remove();
     $('.fu-sum', sum).classList.add('is-solo');
   }
   sum.appendChild(fuMacBars(t, tg));
-  /* the ring, the figure in it and the three bars are drawn by fuRingTo:
+  /* the arc, the figure in it and the three lines are drawn by fuRingTo:
      at what is on screen now, moving to what the day says */
-  fuRingTo(sum, k, { off: 301.6 * (1 - frac), n: tg && left >= 0 ? Math.max(0, leftS) : t.k, lbl: tg && left >= 0 ? 'l' : 'e', b: ['p', 'c', 'f'].map(function (m) { return tg && tg[m] ? Math.min(100, Math.round(t[m]) / Math.round(tg[m]) * 100) : 0; }) });
+  fuRingTo(sum, k, { off: FU_ARC * (1 - frac), n: tg ? Math.abs(leftS) : t.k, lbl: tg ? over ? 'o' : 'l' : 'e', b: ['p', 'c', 'f'].map(function (m) { return tg && tg[m] ? Math.min(100, Math.round(t[m]) / Math.round(tg[m]) * 100) : 0; }) });
   /* WHILE LIFT IS BEING ASKED, THE SUMMARY SAYS SO: a training line already
      here may still move, and the figure beside it with it */
   if (fuLiftBusy && isT) { sum.setAttribute('aria-busy', 'true'); var ll = $('#fuLiftLine b', sum); if (ll) ll.insertBefore(el('<span class="fu-spin" aria-hidden="true"></span>'), ll.firstChild); }
@@ -2353,28 +2358,29 @@ function fuRenderToday() {
   root.appendChild(mh);
   MEALS.forEach(function (m) {
     var list = fuDayOf(k).e.filter(function (x) { return x.m === m[0]; });
-    /* THE MEAL'S OWN TOTALS SIT IN ITS HEAD: the energy where the eye
-       ends the line, the three macros under the name. Each food below is
-       then only a name, who makes it and how much, and its energy: its
-       macros are a press away, and four coloured figures a row was what
-       made a full day read as a table. */
-    var c = el('<div class="fu-card fu-meal" data-meal="' + m[0] + '"><div class="fu-mh"><div><h2><span class="fu-mi" aria-hidden="true">' + (m[0] === 'b' ? IC.cup : m[0] === 'l' ? IC.burger : m[0] === 'd' ? IC.dish : IC.cookie) + '</span><span class="fu-mn"></span></h2><div class="fu-mmac fu-num"></div></div><div class="fu-mr"><button type="button" class="fu-mdot" aria-haspopup="menu">' + IC.dots + '</button><button type="button" class="fu-add">Log</button></div></div></div>');
+    /* THE MEAL'S OWN TOTALS SIT UNDER ITS NAME: the energy, then the three
+       macros. Each food below is then only a name, how much and who makes
+       it, and its energy: its macros are a press away, and four coloured
+       figures a row was what made a full day read as a table. */
+    var c = el('<div class="fu-card fu-meal" data-meal="' + m[0] + '"><div class="fu-mh"><button type="button" class="fu-add">' + IC.plus + '</button><div class="fu-mnm"><h2><span class="fu-mn"></span></h2></div><div class="fu-mr"><button type="button" class="fu-mdot" aria-haspopup="menu">' + IC.dots + '</button></div></div></div>');
     $('.fu-mn', c).textContent = m[1];
     c.setAttribute('data-n', String(list.length));
     if (list.length) {
-      /* A LOGGED MEAL IS ITS FOODS IN ONE LINE AND ITS ENERGY UNDER IT: the
-         first food by name, how many more, then the calories. The foods
-         themselves are a press away, so a full day reads as four cards
-         rather than a table of rows */
+      /* THE FOODS ARE ON THE CARD, each a press from its own page. They
+         were one line, the first by name and a count of the rest, and the
+         day read as four cards; asked for listed, so what you ate is read
+         without opening anything. The line under the name still opens the
+         meal whole */
       var ms = fuSum(list);
-      var sum = el('<button type="button" class="fu-mfd"><span class="fu-mfoods"></span><span class="fu-mmac fu-num"><span class="fu-mk"></span></span></button>');
-      $('.fu-mfoods', sum).textContent = list[0].fd.n + (list.length > 1 ? ' and ' + (list.length - 1) + ' more' : '');
+      var sum = el('<button type="button" class="fu-mfd fu-num"><span class="fu-mk"></span><span></span></button>');
       $('.fu-mk', sum).textContent = fuEFull(ms.k);
+      sum.lastChild.textContent = ' \u00b7 ' + Math.round(ms.p) + ' g P \u00b7 ' + Math.round(ms.c) + ' g C \u00b7 ' + Math.round(ms.f) + ' g F';
       sum.setAttribute('aria-label', m[1] + ': ' + list.length + (list.length > 1 ? ' foods, ' : ' food, ') + fuEFull(ms.k) + '. Show the foods');
       sum.addEventListener('click', function () { fuMealList(m, k); });
-      /* under the head rather than in it, so the foods have the card's
-         whole width and not what the two controls leave */
-      $('.fu-mmac', c).remove(); c.appendChild(sum);
+      $('.fu-mnm', c).appendChild(sum);
+      var rows = el('<div class="fu-mrows"></div>');
+      list.forEach(function (x) { rows.appendChild(fuTodayRow(x, k)); });
+      c.appendChild(rows);
       c.classList.add('has-e');
     }
     /* AN EMPTY MEAL IS JUST ITS NAME: a line saying so was a second way of
@@ -2383,9 +2389,8 @@ function fuRenderToday() {
     var dot = $('.fu-mdot', c);
     if (!list.length) dot.remove();
     else { dot.setAttribute('aria-label', 'More for ' + m[1].toLowerCase()); dot.addEventListener('click', function (ev) { ev.stopPropagation(); fuMealMenu(dot, m, k); }); }
-    /* LOG sits in the meal's own head, so the card's first line is how you
-       add to it; saving the meal is the quiet line at its foot, once there
-       is something to save */
+    /* THE PLUS LEADS THE MEAL'S HEAD, so the card's first mark is how you
+       add to it */
     var add = $('.fu-add', c);
     add.setAttribute('aria-label', 'Log ' + m[1].toLowerCase());
     add.addEventListener('click', function () { fuAddSheet(m[0], k); });
@@ -2555,22 +2560,35 @@ function fuCelebrate(m, view) {
   getComputedStyle(o).opacity; o.classList.add('is-up');
 }
 function fuStreakCard(k) {
-  /* a bar a day, filled when the day landed on target: the week reads at a
-     glance without a third set of circles under the ring above it. A day
-     logged but off target is a quieter fill, never a red one. */
+  /* THE WEEK IS ITS DATES, A RING EACH: full when the day landed on
+     target, part of the way round for how far a day short of it got, and a
+     quieter ring for a day off target, never a red one. A date takes you to
+     that day; one still to come cannot be pressed. They were seven bars
+     under letters, which said which days landed and not which days they
+     were */
   var mon = fuMonday(parseYmd(k)), hasT = !!fuTarget(k), hit = 0, st = fuStreak(), best = fuStreakBest(), days = [];
   for (var j = 0; j < 7; j++) { var dk = ymd(addDays(mon, j)), on = fuOnTarget(dk); if (on) hit++; days.push([dk, on, fuLogged(dk)]); }
-  var c = el('<div class="fu-card fu-stc" id="fuStreak"><div class="fu-sth"><span class="fu-stt"><b class="fu-num"></b><i></i></span></div><div class="fu-std" aria-hidden="true"></div></div>');
+  var c = el('<div class="fu-card fu-stc" id="fuStreak"><div class="fu-sth"><span class="fu-stt"><b class="fu-num"></b><i></i></span></div><div class="fu-std"></div></div>');
   $('.fu-stt b', c).textContent = hit + ' / 7';
   $('.fu-stt i', c).textContent = hasT ? 'on target' : 'days logged';
   var tag = st >= 1 ? st + '-day streak' : best >= 2 ? 'Best ' + best + ' days' : '';
   if (tag) { var t = el('<span class="fu-sttag"><b class="fu-num"></b>' + (st >= 1 ? IC.flame : '') + '</span>'); $('b', t).textContent = tag; $('.fu-sth', c).appendChild(t); }
-  days.forEach(function (d, j) {
-    var x = el('<span><i></i>' + 'MTWTFSS'[j] + '</span>');
+  var CR = 2 * Math.PI * 15, tK = tk();
+  days.forEach(function (d) {
+    var dk = d[0], dt = parseYmd(dk), tg = fuTarget(dk), chd = fuCheat(dk);
+    var fr = !d[2] ? 0 : d[1] || !tg ? 1 : Math.min(1, fuDayTot(dk).k / Math.max(1, tg.k));
+    var x = el('<button type="button"><span></span><span class="fu-wkr fu-num"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15"/></svg><b></b></span></button>');
+    x.firstChild.textContent = DAYN[dt.getDay()].slice(0, 3); $('b', x).textContent = dt.getDate();
+    if (fr > 0) { var a = el('<svg><circle class="a" cx="17" cy="17" r="15" transform="rotate(-90 17 17)"/></svg>').firstChild; a.setAttribute('stroke-dasharray', (CR * fr).toFixed(1) + ' ' + CR.toFixed(1)); $('svg', x).appendChild(a); }
     if (d[1]) x.classList.add('is-on');
     else if (d[2]) x.classList.add('is-half');
-    if (fuCheat(d[0])) x.classList.add('is-ch');
-    if (d[0] === tk()) x.classList.add('is-now');
+    if (chd) x.classList.add('is-ch');
+    if (dk === tK) x.classList.add('is-now');
+    if (dk === k) x.classList.add('is-sel');
+    x.dataset.k = dk; x.disabled = dk > tK;
+    x.setAttribute('aria-pressed', String(dk === k));
+    x.setAttribute('aria-label', DAYN[dt.getDay()] + ' ' + dt.getDate() + ' ' + MON[dt.getMonth()] + (chd ? ', cheat day' : '') + ', ' + (d[1] ? 'on target' : d[2] ? 'logged' : 'nothing logged'));
+    x.addEventListener('click', function () { fuDay = dk; fuRender(); var nb = $('#fuStreak .fu-std [data-k="' + dk + '"]'); if (nb) nb.focus({ preventScroll: true }); });
     $('.fu-std', c).appendChild(x);
   });
   /* THE CARD IS THE ACCENT AND NOTHING ELSE: the bars and the flame in
@@ -2816,6 +2834,18 @@ function fuSwipe(row, take) {
   }
   row.addEventListener('pointerup', end); row.addEventListener('pointercancel', end);
   row.addEventListener('click', function (ev) { if (mv > 8) { ev.stopImmediatePropagation(); ev.preventDefault(); dx = 0; mv = 0; } }, true);
+}
+/* a food on Today's card. Its own class, not the meal page's row: both are
+   in the document while that page is up, and one selector meaning two rows
+   is how a press lands on the wrong one */
+function fuTodayRow(x, k) {
+  var r = el('<button type="button" class="fu-trow"><span><b></b><small class="fu-num"></small></span><span class="fu-k fu-num"></span></button>');
+  r.dataset.id = x.id;
+  $('b', r).textContent = x.fd.n;
+  $('small', r).textContent = [fuAmt(x), x.fd.br].filter(Boolean).join(' \u00b7 ');
+  $('.fu-k', r).textContent = fuE(fuEntMac(x).k);
+  r.addEventListener('click', function () { fuFoodSheet(x.fd, { meal: x.m, day: k, entry: x }); });
+  return r;
 }
 function fuEntRow(x, k, onPick) {
   var m = fuEntMac(x);
@@ -7201,6 +7231,14 @@ function frBad(t) {
 }
 var FR_BADMSG = 'That has a word friends cannot be shown';
 var FRS = frLoad(), frPushT = 0, frLast = '', frBusy = false;
+/* FRIENDS IS PUT AWAY FOR NOW. The tab is not drawn and nothing is sent
+   or fetched: FRS.on reads false for the session, so the push, the pull,
+   the share switches and the invite all stand down without being touched.
+   What is stored is left as it was, so turning it back on is this one line.
+   fuel2.frshow.v1 brings it back on one phone, which is how the suite
+   still reaches it */
+var FR_HIDE = localStorage.getItem('fuel2.frshow.v1') !== '1';
+if (FR_HIDE) { FRS.on = false; var frTab = document.querySelector('.fu-bar [data-v="fr"]'); if (frTab) frTab.remove(); }
 /* frPullFail: the last pull could not reach a friend this phone has no copy
    of, so the board says so rather than drawing their row as loading for
    ever. frNoRec: codes the server answered nobody for, never a placeholder */
@@ -7557,17 +7595,17 @@ function frFoot(root) {
 /* THEIR TODAY, on their page: Today's own ring and figures, in their colour */
 function frDayCard(p) {
   var d = (p.fd || []).filter(function (x) { return x.k === ymd(today()); })[0]; if (!d) return null;
-  var C = 301.6, fr = d.g ? Math.min(1, d.e / d.g) : 1, left = d.g - d.e;
-  var c = el('<div class="fu-card fr-day" id="frDay"><div class="fr-top"><span>Today</span><span></span></div><div class="fu-sum"><div class="fu-ring"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" fill="none" stroke="var(--mark-off)" stroke-width="9"/><circle cx="56" cy="56" r="48" fill="none" stroke="var(--c)" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" transform="rotate(-90 56 56)"/></svg><div class="fu-mid"><div><b class="fu-num"></b><small></small></div></div></div><div class="fu-eq fu-num"></div></div><div class="fu-mac fu-num"></div></div>');
+  var fr = d.g ? Math.min(1, d.e / d.g) : 1, left = d.g - d.e;
+  var c = el('<div class="fu-card fr-day" id="frDay"><div class="fr-top"><span>Today</span><span></span></div><div class="fu-sum"><div class="fu-gs"><b class="fu-num"></b><small>eaten</small></div><div class="fu-ring"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--mark-off)" stroke-width="8" stroke-linecap="round" stroke-dasharray="292.17 389.56" transform="rotate(135 75 75)"/><circle cx="75" cy="75" r="62" fill="none" stroke="var(--c)" stroke-width="8" stroke-linecap="round" stroke-dasharray="292.17 389.56" transform="rotate(135 75 75)"/></svg><div class="fu-mid"><b class="fu-num"></b><small></small></div></div><div class="fu-gs"><b class="fu-num"></b><small>goal</small></div></div><div class="fu-mac fu-num"></div></div>');
   if (d.ch) $('.fr-top span:last-child', c).textContent = 'Cheat day';
-  $$('circle', c)[1].style.strokeDashoffset = (C * (1 - fr)).toFixed(1);
+  $$('circle', c)[1].style.strokeDashoffset = (FU_ARC * (1 - fr)).toFixed(1);
   $('.fu-mid b', c).textContent = d.g ? fuE(Math.abs(left)) : fuE(d.e);
-  $('.fu-mid small', c).textContent = fuEU() + (d.g ? left < 0 ? ' over' : ' left' : '');
-  var eq = $('.fu-eq', c), row = function (a, b, cls) { var x = el('<div><span></span><b></b></div>'); if (cls) x.className = cls; $('span', x).textContent = a; $('b', x).textContent = b; eq.appendChild(x); };
-  if (d.g) row('Goal', fuE(d.g)); row('Eaten', fuE(d.e)); if (d.g) row(left < 0 ? 'Over' : 'Left', fuE(Math.abs(left)), 'is-left');
+  $('.fu-mid small', c).textContent = fuEU() + (d.g ? left < 0 ? ' over' : ' left' : ' eaten');
+  var gs = $$('.fu-gs', c);
+  if (d.g) { $('b', gs[0]).textContent = fuE(d.e); $('b', gs[1]).textContent = fuE(d.g); } else { gs[0].remove(); gs[1].remove(); $('.fu-sum', c).classList.add('is-solo'); }
   [['Protein', 'p', 0], ['Carbs', 'c', 2], ['Fat', 'f', 4]].forEach(function (q) {
-    var x = el('<div><div class="fu-mn"><i class="fu-dot"></i></div><div class="fu-mv"></div><div class="fu-trk"><i></i></div></div>');
-    $('.fu-dot', x).style.background = 'var(--m' + q[1] + ')'; $('.fu-mn', x).appendChild(document.createTextNode(q[0]));
+    var x = el('<div><div class="fu-mn"></div><div class="fu-mv"></div><div class="fu-trk"><i></i></div></div>');
+    $('.fu-mn', x).textContent = q[0];
     var a = d.m[q[2]], g = d.m[q[2] + 1]; $('.fu-mv', x).textContent = a + ' '; var sm = el('<small></small>'); sm.textContent = g ? '/ ' + g + ' g' : 'g'; $('.fu-mv', x).appendChild(sm);
     var bar = $('.fu-trk i', x); bar.style.background = 'var(--m' + q[1] + ')'; bar.style.width = (g ? Math.min(100, a / g * 100) : 0).toFixed(1) + '%';
     $('.fu-mac', c).appendChild(x);
@@ -8132,6 +8170,11 @@ var FU_WGT = fuPlugin(), fuWgLast = '', fuWgT = 0;
    rounding all four separately read Goal - Eaten one off Left on about two
    days in five. In kcal, so fuE prints exactly it; Today and the widget
    both read it, so they cannot say left and eaten about one day */
+/* the goal as it is printed: its own figure and what training added, each rounded in your unit */
+function fuGoalS(tg) {
+  var eu = S.un.e === 'kJ' ? KJ : 1, rU = function (x) { return Math.round(x * eu); };
+  return (rU(tg.k - (tg.burn || 0)) + rU(tg.burn || 0)) / eu;
+}
 function fuLeftS(tg, t) {
   if (!tg) return null;
   var eu = S.un.e === 'kJ' ? KJ : 1, rU = function (x) { return Math.round(x * eu); };
