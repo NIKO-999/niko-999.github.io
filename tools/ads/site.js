@@ -17,8 +17,8 @@ const WORDS = [['Notes app.', 1.31, -.031], ['Paper logs.', -1, .037], ['Guesswo
 const OFFERS = ['Log the set. Beat last time.', 'Last time, beside every set.', 'Tick a set. Rest begins.', 'See which lifts are growing.'], IMG = b64('ios-wrapper/assets/' + ICON, 'image/png');
 const HTML = (SOLVES || PLANS ? '<div class="nm"><span>Solva</span></div><img class="em" src="' + IMG + '">' : '<div class="logo"><img src="' + IMG + '"><b>Solva</b></div><p class="kind" data-line>WORKOUT LOG</p>') + '<div class="words">'
   + WORDS.map(([w, tilt, bow]) => '<p class="x" data-tilt="' + tilt + '" data-bow="' + bow + '"><span data-line><b>' + w + '</b><b class="out">' + w + '</b><svg><path pathLength="1"/></svg></span></p>').join('')
-  + '<p class="ans"><em data-line>' + (SOLVES ? '<i>Solva</i> solves that.' : 'Just Solva.') + '</em></p></div><p class="sub">' + (SOLVES ? OFFERS.map((o) => '<span>' + o + '</span>').join('') : 'One tap logs the set, with last time’s <br>weight right beside it.') + '</p><div class="btn">Get Solva</div>'
-  + (PLANS ? '<div class="nm ask"><span>Still don’t know?</span></div><p class="got"><em data-line>Solva’s got you.</em></p><p class="sub more">10+ plans on Solva.</p><div class="btn get2">Get Solva</div>' : '');
+  + '<p class="ans"><em data-line>' + (SOLVES ? '<i>Solva</i> solves that.' : 'Just Solva.') + '</em></p></div><p class="sub">' + (SOLVES ? OFFERS.map((o) => '<span>' + o + '</span>').join('') : 'One tap logs the set, with last time’s <br>weight right beside it.') + '</p>' + (PLANS ? '' : '<div class="btn">Get Solva</div>')
+  + (PLANS ? '<div class="nm ask"><span>Still don’t know?</span></div><p class="got"><em data-line>Solva’s got you.</em></p><p class="sub more">10+ plans on Solva.</p><div class="end"><img src="' + IMG + '"><p>Completely free</p><p>on iPhone.</p><div class="btn">Download today</div></div>' : '');
 const CSS = '@font-face{font-family:Inter;src:url(' + b64('solva/inter-dark.woff2', 'font/woff2') + `);font-weight:100 900}
 :root{--a:${ACCENT}}*{box-sizing:border-box}html,body{margin:0;overflow:hidden;background:transparent}p{margin:0}body{position:relative;color:#f5f5f7;font-family:Inter;-webkit-font-smoothing:antialiased}
 .logo{position:absolute;left:92px;display:flex;align-items:center;gap:16px}.logo img{border-radius:23.5%;display:block}.logo b{font-weight:650;letter-spacing:-.02em}
@@ -39,10 +39,10 @@ const LIKE = { ...AT }; if (SOLVES) Object.assign(AT, {
   post: '.em{top:54px;width:68px}.nm{left:178px;top:62px;font-size:52px}.words{top:147px;font-size:130px;line-height:125px}.ans{font-size:104px;line-height:114px}.sub{top:654px;left:91px;font-size:31px;line-height:42px}.btn{top:852px;font-size:32px;line-height:39px;padding:23px 42px}'
 });
 /* room round each line, so the soft edge it leaves and arrives with never trims a letter or its light */
-const ROOM = PLANS ? '.words{display:grid;justify-items:start}.words p,.got{padding:.3em;margin:-.3em}' : '';
+const ROOM = PLANS ? '.words{display:grid;justify-items:start}.words p,.got{padding:.3em;margin:-.3em}.end{position:absolute;left:0;right:0;top:600px;text-align:center;font-size:122px;font-weight:700;letter-spacing:-.045em;line-height:1.05}.end img{display:block;width:210px;margin:0 auto 58px;border-radius:23.5%}.end p+p{color:var(--a)}.end .btn{position:static;display:inline-block;margin-top:62px;font-size:42px;line-height:50px;padding:30px 58px}' : '';
 if (PLANS) Object.assign(AT, {
-  story: LIKE.story + '.em{top:248px;width:88px}.nm{left:200px;top:258px;font-size:68px}.nm.ask{top:248px;font-size:88px}.got{top:362px;font-size:127px}.more{top:508px;left:91px}.get2{top:584px}',
-  post: LIKE.post + '.em{top:58px;width:84px}.nm{left:194px;top:68px;font-size:64px}.nm.ask{top:58px;font-size:84px}.got{top:160px;font-size:118px}.more{top:290px;left:91px;width:auto}.get2{top:352px}'
+  story: LIKE.story + '.em{top:248px;width:88px}.nm{left:200px;top:258px;font-size:68px}.nm.ask{top:248px;font-size:88px}.got{top:362px;font-size:127px}.more{top:508px;left:91px}',
+  post: LIKE.post + '.em{top:58px;width:84px}.nm{left:194px;top:68px;font-size:64px}.nm.ask{top:58px;font-size:84px}.got{top:160px;font-size:118px}.more{top:290px;left:91px;width:auto}'
 });
 /* runs in the page */
 function movement(T) {
@@ -71,13 +71,16 @@ function movement(T) {
       svg.firstElementChild.style.strokeDashoffset = 1 - c; svg.style.visibility = c > .002 ? 'visible' : 'hidden'; lit.style.clipPath = c > 0 ? 'inset(-20% -10% -20% ' + x + 'px)' : 'none'; gone.style.clipPath = 'inset(-20% ' + (p.w - x) + 'px -20% -20px)'; gone.style.visibility = c > 0 ? 'visible' : 'hidden';
     });
     const w = io(part(t, T.ans, T.ans + T.wr)), e = $('.ans em'); e.style.clipPath = 'inset(-.3em ' + (100 - w * 112) + '% -.3em -.2em)'; e.style.opacity = t > T.ans ? 1 : 0;
-    const s = $$('.sub span'); if (s.length) s.forEach((l, i) => rise(l, part(t, T.sub + .16 * i, T.sub + .16 * i + .55), 24)); else rise($('.sub'), part(t, T.sub, T.sub + .55), 34); rise($('.btn'), part(t, T.get, T.get + .55), 30);
+    const s = $$('.sub span'); if (s.length) s.forEach((l, i) => rise(l, part(t, T.sub + .16 * i, T.sub + .16 * i + .55), 24)); else rise($('.sub'), part(t, T.sub, T.sub + .55), 34); if (!got) rise($('.btn'), part(t, T.get, T.get + .55), 30);
     if (!got) return;
     /* everything goes back the way it came, the last line first. The emblem never moves: the question comes out of it where the name was, and the answer is written under it as Just Solva was. Nothing stands above the emblem, on request */
     $$('.words p').forEach((p, i, a) => { const at = T.back + .07 * (a.length - 1 - i), u = io(part(t, at, at + .5)); wipe(p, u > 0 ? 1 - u : 2); });
-    ['.sub', '.btn'].forEach((q) => { const u = part(t, T.back, T.back + .3); if (u > 0) $(q).style.opacity = 1 - u; });
+    { const u = part(t, T.back, T.back + .3); if (u > 0) $('.sub').style.opacity = 1 - u; }
     comeOut($('.ask'), part(t, T.ask, T.ask + .7), t - T.ask); wipe($('.got'), io(part(t, T.got, T.got + T.wr)));
-    rise($('.more'), part(t, T.more, T.more + .55), 24); rise($('.get2'), part(t, T.get2, T.get2 + .55), 24);
+    rise($('.more'), part(t, T.more, T.more + .55), 24);
+    /* the end, on request: all of it fades out, the emblem comes back up on its own in the middle, and under it what it costs. The button is here and nowhere before */
+    const off = 1 - slow(part(t, T.end, T.end + .55)), [im, p1, p2, dl] = $('.end').children; E.style.opacity = off; if (off < 1) ['.ask', '.got', '.more'].forEach((q) => { $(q).style.opacity = off; });
+    rise(im, part(t, T.icon, T.icon + .8), 110); rise(p1, part(t, T.free, T.free + .6), 44); rise(p2, part(t, T.free + .14, T.free + .74), 44); rise(dl, part(t, T.dl, T.dl + .6), 34);
   };
 }
 async function open(shape) {
@@ -86,7 +89,7 @@ async function open(shape) {
   return { p, seek: (t) => p.evaluate((t) => window.SEEK(t), t), shot: (f) => p.screenshot({ path: f, omitBackground: true }), close: () => b.close() };
 }
 if (require.main === module) (async () => {
-  const [, , , what, every = 1, first = 0, ...only] = process.argv, W = 'w/' + NAME + COLOUR, last = Math.ceil(((PLANS ? TIME.got + 1.8 : TIME.get) + .6) * 30);
+  const [, , , what, every = 1, first = 0, ...only] = process.argv, W = 'w/' + NAME + COLOUR, last = Math.ceil(((PLANS ? TIME.dl + .6 : TIME.get) + .6) * 30);
   if (what === 'film') { /* node site.js <colour> film <every> <offset> [frame ...] : w/site-<colour>/000.png ..., until nothing moves */
     fs.mkdirSync(W, { recursive: true }); const o = await open('story'), pick = only.map(Number);
     for (let i = +first; i <= last; i += +every) { if (pick.length && !pick.includes(i)) continue; await o.seek(i / 30); await o.shot(W + '/' + String(i).padStart(3, '0') + '.png'); }
@@ -94,5 +97,5 @@ if (require.main === module) (async () => {
   }
   /* node site.js <colour> : w/site-<colour>-story.png and -post.png */
   fs.mkdirSync('w', { recursive: true });
-  for (const s of Object.keys(SHAPES)) { const q = await open(s); await q.seek(99); await q.shot(W + '-' + s + '.png'); await q.close(); }
+  for (const s of Object.keys(SHAPES)) { const q = await open(s); await q.seek(PLANS ? TIME.end - .2 : 99); await q.shot(W + '-' + s + '.png'); await q.close(); }
 })();
