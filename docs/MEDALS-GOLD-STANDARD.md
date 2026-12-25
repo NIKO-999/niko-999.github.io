@@ -100,10 +100,11 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 - **`K.squatter`** works the knees out from where the hips are. **`K.lifter`** adds the body they share, the belt (`K.girdle`) and the sleeves (`K.cuff`), both felt round the body so they never float.
 - **`K.pm`** is the plates' colour: the third thing given to `sqKit`. Match the belt and sleeves.
 - **Stone and fire:** the golem's fire is painted by how far it is from the nearest stone, dark at the edge and hot between. One flat orange looked like cut paper.
+- **Big flat faces of metal go white side on.** A plate's gold or steel is duller than `K.gold`: check it at a turn of -1.35.
 - **`K.word`** cuts letters out in gold; **`K.block`** is a box with soft edges in 44 triangles.
 - **Leave out what cannot be seen.** Plates between two others are only a rim. That and the boxes were three quarters of the weight.
 - **There is a second set of pictures in pounds.** Render and make them again with `UNIT=lb`.
-- A figure from the front should have nothing hanging between its legs. Nor from behind: a tail that points straight back points at whoever is looking when it turns. Tails go to one side, and thin to a point.
+- A figure from the front should have nothing hanging between its legs. Nor from behind: a tail that points straight back points at whoever is looking when it turns. Tails go to one side, and thin to a point (`K.tail`, a tube: anything that thin comes out of `K.sculpt` torn). Nothing glows below the belt.
 
 ## Keeping it smooth
 
