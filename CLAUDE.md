@@ -292,6 +292,10 @@ Single-file apps that share a design system:
   itself), so it goes from one to the other. It has no Get
   Solva, on request: it fades out, the emblem comes back up, and it ends on
   "Completely free.", Download today and a small, thin, grey "Only for iPhone".
+  The App Store photos are ten in gold (`tools/appstore/make.sh`, its README has the
+  choices): the violet set's layout with gold glass in place of the pills, no badges on
+  request, one of stickers, one of the Watch. The 3D Watch is `tools/watch/watch.py`,
+  silver on request.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One
