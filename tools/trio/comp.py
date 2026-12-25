@@ -6,28 +6,29 @@ lin=lambda c: np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4).astype(F); enc=l
 EM=F([.0343,.1470,1.])                    # the Ember, b g r, as light
 if len(sys.argv)>1:                       # python comp.py screens: the app's pictures with the iPhone's own top line on them, cut to its shape
     bar=cv2.imread(D+'/raw/bar-dark.png',-1).astype(F)/255
-    for n in('plan-in','plan','lift','up','up-one'):
-        s=cv2.imread(D+'/raw/'+n+'.png')[:,:,:3].astype(F)/255; h,w=s.shape[:2]; s[:int(w/402*98)]*=n!='plan'; b=cv2.resize(bar,(w,h),interpolation=cv2.INTER_CUBIC); a=np.clip(b[:,:,3:],0,1); s=s*(1-a)+np.clip(b[:,:,:3],0,1)*a; cv2.imwrite(D+'/screens/'+n+'.png',(np.clip(s,0,1)*255+.5).astype(np.uint8)[:round(w*2.163)])
+    for n in [f[:-4] for f in os.listdir(D+'/raw') if f.endswith('.png') and not f.startswith('bar')]:
+        s=cv2.imread(D+'/raw/'+n+'.png')[:,:,:3].astype(F)/255; h,w=s.shape[:2]; s[:int(w/402*99)]*=n not in('plan','up','goals');     # the page behind the sheet, which only reads as a slip here
+        b=cv2.resize(bar,(w,h),interpolation=cv2.INTER_CUBIC); a=np.clip(b[:,:,3:],0,1); s=s*(1-a)+np.clip(b[:,:,:3],0,1)*a; cv2.imwrite(D+'/screens/'+n+'.png',(np.clip(s,0,1)*255+.5).astype(np.uint8)[:round(w*2.163)])
     sys.exit()
-A=json.load(open(D+'/at.json')); L=A['L']; W,H=L['W']*3*Q,L['H']*Q; PW=L['W']*Q
+A=json.load(open(D+'/at.json')); L=A['L']; OUT=D+'/out/'+(L['out']+'-' if L.get('out') else ''); W,H=L['W']*3*Q,L['H']*Q; PW=L['W']*Q
 def blur(v,s): k=max(1,int(s/6)); h,w=v.shape[:2]; o=cv2.GaussianBlur(cv2.resize(v,(w//k,h//k),interpolation=cv2.INTER_AREA),(0,0),s/k); return cv2.resize(o,(w,h),interpolation=cv2.INTER_LINEAR)
 def box(h,w,R,o=0): y,x=np.mgrid[0:h,0:w].astype(F); X=np.abs(x-(w-1)/2)-(w/2-R); Y=np.abs(y-(h-1)/2)-(h/2-R); return np.clip(R-(np.hypot(np.maximum(X,0),np.maximum(Y,0))+np.minimum(np.maximum(X,Y),0))+.5+o,0,1)
 # the ground: black, and the Ember low behind the phones, one light across all three
 y,x=np.mgrid[0:H//4,0:W//4].astype(F); X,Y=x/W*4*3240,y/H*4*1440
-g=np.zeros_like(X)
-for cx,k in((540,.8),(1620,1.),(2700,.9)): d=np.clip(1-np.hypot((X-cx)/760,(Y-1010)/560),0,1); g+=k*d*d*(3-2*d)
-im=cv2.resize(g,(W,H),interpolation=cv2.INTER_LINEAR)[...,None]*EM*F([.7,.95,1])*.17+F([.0021,.002,.0021]); del x,y,X,Y,g
+g=np.zeros_like(X); GY,GK=L.get('glow',[1010,1])
+for cx,k in((540,.8),(1620,1.),(2700,.9)): d=np.clip(1-np.hypot((X-cx)/760,(Y-GY)/560),0,1); g+=k*d*d*(3-2*d)
+im=cv2.resize(g,(W,H),interpolation=cv2.INTER_LINEAR)[...,None]*EM*F([.7,.95,1])*.17*GK+F([.0021,.002,.0021]); del x,y,X,Y,g
 # THE LINE: one lift climbing from the first post to the last
 t=np.linspace(-40,3280,1400); s=t/3240; yy=1265-690*(np.clip(s,0,None)**1.35)-26*np.sin(s*np.pi*4)*(1-s*.4); P=(np.stack([t,yy],1)*Q*16).round().astype(np.int32)
-line=np.zeros((H,W),np.uint8); cv2.polylines(line,[P],False,255,int(9*Q),cv2.LINE_AA,4); line=line.astype(F)/255
+line=np.zeros((H,W),np.uint8); L.get('line',1) and cv2.polylines(line,[P],False,255,int(9*Q),cv2.LINE_AA,4); line=line.astype(F)/255
 im+=EM*(blur(line,9*Q)*.9+blur(line,34*Q)*.8+blur(line,110*Q)*.7)[...,None]; im=im*(1-line[...,None])+(EM*.9+F([.12,.16,.2]))*line[...,None]; del line
 ph=np.concatenate([cv2.imread(D+f'/ph-{i}.png',-1) for i in range(3)],1).astype(F)/255; a=ph[:,:,3:]
 im*=1-.55*blur(a[...,0],40*Q)[...,None]*(1-a); im=im*(1-a)+lin(ph[:,:,:3])*a; PA=a[...,0].copy(); del ph,a      # a soft shadow of itself on the light behind
-fade=np.clip((np.arange(H)/Q-1110)/190,0,1); im*=(1-.988*fade*fade*(3-2*fade))[:,None,None].astype(F)      # it all falls into the dark under the name
+fade=L.get('fade',1)*np.clip((np.arange(H)/Q-1110)/190,0,1); im*=(1-.988*fade*fade*(3-2*fade))[:,None,None].astype(F)      # it all falls into the dark under the name
 S={}
-for i,(p,at) in enumerate(zip(L['list'],A['at'])):
-    q=F(at)*Q
+for i,p in enumerate(L['list']):
     for f in p['up']:
+        q=F(A['at'][f.get('p',i)])*Q
         s=S.setdefault(f['s'],lin(cv2.imread(D+'/screens/'+f['s']+'.png').astype(F)/255)); h0,w0=s.shape[:2]; k=w0/402; m=cv2.getPerspectiveTransform(F([[0,0],[w0,0],[w0,h0],[0,h0]]),q).astype(np.float64)
         x,y,w,h=[int(round(v*k)) for v in f['r']]; c=s[y:y+h,x:x+w]; R=f['q']*k; G=int(8*k); big=cv2.copyMakeBorder(c,G,G,G,G,cv2.BORDER_REPLICATE); al=np.zeros(big.shape[:2],F); al[G:-G,G:-G]=box(h,w,R); z=f['z']; ring=np.zeros_like(al); ring[G:-G,G:-G]=al[G:-G,G:-G]-box(h,w,R,-1.15*k/z)
         # at the phone's own angle, then moved so its middle is where the list says
@@ -42,5 +43,5 @@ for i,(p,at) in enumerate(zip(L['list'],A['at'])):
         np.maximum(PA[y0:y1,x0:x1],a2,out=PA[y0:y1,x0:x1])
 im=np.where(im>.75,.75+.25*(1-np.exp(-(im-.75)/.25)),im); v=enc(np.clip(im,0,1)); del im; v+=np.random.default_rng(3).normal(0,.0042,(H,W,1)).astype(F)
 for i,p in enumerate(L['list']):
-    c=v[:,i*PW:(i+1)*PW]; w=cv2.imread(D+f'/words-{i}.png',-1).astype(F)/255; c[:]=c*(1-w[:,:,3:])+w[:,:,:3]*w[:,:,3:]; cv2.imwrite(D+'/out/'+p['n']+'.png',(np.clip(c,0,1)*255+.5).astype(np.uint8))
-cv2.imwrite(D+'/out/all.png',(np.clip(cv2.resize(v,(3240,1440),interpolation=cv2.INTER_AREA),0,1)*255+.5).astype(np.uint8)); print('done')
+    c=v[:,i*PW:(i+1)*PW]; w=cv2.imread(D+f'/words-{i}.png',-1).astype(F)/255; c[:]=c*(1-w[:,:,3:])+w[:,:,:3]*w[:,:,3:]; cv2.imwrite(OUT+p['n']+'.png',(np.clip(c,0,1)*255+.5).astype(np.uint8))
+cv2.imwrite(OUT+'all.png',(np.clip(cv2.resize(v,(3240,1440),interpolation=cv2.INTER_AREA),0,1)*255+.5).astype(np.uint8)); print('done')

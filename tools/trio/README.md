@@ -13,3 +13,10 @@ Asked for on 26 December 2026: the biggest features, three Instagram posts that 
 - 3:4, the shape of Instagram's profile grid, so nothing is cut off there. Post them last to first (See it, Lift it, Say it) and they stand in order.
 - Close up is right here because it was asked for here. The guide's "not zoomed in" still stands elsewhere.
 - `list.js` is every word, phone and card. A card's light hardly falls on the phone (`PA` in `comp.py`): with it, the metal looked like glass.
+
+## The second three: a feature's name on each (`names.js`)
+
+The owner sent a page of another app's posts, "More like this but our version": **Solva Splits**, **Solva Coach**, **Solva Progress**, one grey line, and a row of whole iPhones that runs through all three. `LIST=names` on `stage.js`; the finished ones are `work/out/names-*.png`. More screens for it: `OUT=work/raw node tools/appstore/screens.js home,plans,goals,cal`.
+
+- Theirs lean right and are pale blue. Ours lean left, so the line in Progress climbs, on black with the Ember behind. No boxed tag over the name.
+- To name another feature, change a post's `h`, its phone and its card.
