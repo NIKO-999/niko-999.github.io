@@ -164,6 +164,11 @@ Single-file apps that share a design system:
   gold standard one, on request ("make this the golden standard"): READ
   `docs/IPHONE-GOLD-STANDARD.md` FIRST. `tools/iphone/phone3d.js` is the phone and
   `tools/iphone/shot.js` makes stills and video frames of it. Never draw another.
+  ANY WEBSITE, SCROLL PAGE OR VIDEO for Solva or Solva Food is held to the live site and
+  the running track, on request ("create a golden standard for the websites and the
+  frameworks you use ... applied to videos as well"): READ `docs/WEBSITES-GOLD-STANDARD.md`
+  FIRST. `tools/scroll` is the engine, the rendered track and the page filmer. The track is
+  a mock-up: the live site is not replaced unless the owner says so.
   ANY NEW MEDAL OR BADGE, festive or not, is held to the festive ones, on request
   ("those will be a gold standard"): READ `docs/MEDALS-GOLD-STANDARD.md` FIRST,
   and judge it beside them with `tools/badge-compare.js`.
