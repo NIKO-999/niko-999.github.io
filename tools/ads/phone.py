@@ -1,5 +1,5 @@
 """A real 3D iPhone, lit like a studio picture, with its glass left black. The app's screen is laid on afterwards (comp.py), so its words stay sharp.
-   python phone.py '<json>'   json: out, w, h, scale, samples, cam{dist,lens,z,sx,sy}, phones[{x,y,z,yaw,pitch,roll}], floor, look"""
+   python phone.py '<json>'   json: out, w, h, scale, samples, cam{dist,lens,z,sx,sy}, phones[{x,y,z,yaw,pitch,roll}], floor, look, lights[{n,at,size,rot,k,col}]"""
 import bpy, math, sys, json, os, time
 import numpy as np
 from mathutils import Vector, Matrix, Euler
@@ -27,7 +27,7 @@ def mat(name,**k):
     for a,v in k.items(): b.inputs[a.replace('_',' ')].default_value=v
     return m
 def build(look):
-    metal={'silver':(.80,.795,.785,1),'natural':(.60,.565,.52,1),'black':(.055,.055,.06,1)}[look]
+    metal={'silver':(.80,.795,.785,1),'natural':(.60,.565,.52,1),'black':(.055,.055,.06,1),'graphite':(.235,.235,.25,1)}[look]
     M=dict(frame=mat('frame',Base_Color=metal,Metallic=1,Roughness=.24),gap=mat('gap',Base_Color=(.01,.01,.01,1),Roughness=.9),
       glass=mat('glass',Base_Color=(.002,.002,.0025,1),Roughness=.035,IOR=1.5),band=mat('band',Base_Color=tuple(c*.72 for c in metal[:3])+(1,),Metallic=.2,Roughness=.45),back=mat('back',Base_Color=tuple(c*.9 for c in metal[:3])+(1,),Metallic=.3,Roughness=.45))
     R=1.15; q=[(R-R*math.sin(t),HD-.08-R+R*math.cos(t)) for t in np.linspace(0,math.pi/2,14)]
@@ -83,7 +83,7 @@ def scene(J):
     S.render.use_persistent_data=True; S.render.resolution_x=J['w']; S.render.resolution_y=J['h']; S.render.resolution_percentage=int(round(100*J.get('scale',1))); S.render.film_transparent=True
     S.view_settings.view_transform='Raw'; S.render.image_settings.file_format='OPEN_EXR'; S.render.image_settings.color_mode='RGBA'; S.render.image_settings.color_depth='16'
     W=bpy.data.worlds.new('w'); S.world=W; W.use_nodes=True; bg=W.node_tree.nodes['Background']; bg.inputs[0].default_value=(*J.get('world',(.82,.83,.86)),1); bg.inputs[1].default_value=J.get('worldk',.55)
-    for L in J.get('lights',[]): emit(L['n'],L['at'],L['size'],[math.radians(a) for a in L['rot']],L['k'])
+    for L in J.get('lights',[]): emit(L['n'],L['at'],L['size'],[math.radians(a) for a in L['rot']],L['k'],L.get('col',(1,1,1)))
     roots=[build(P.get('look',J.get('look','silver'))) for P in J['phones']]
     for o,P in zip(roots,J['phones']): pose(o,P,J.get('order')=='rz')
     if J.get('floor') is not None:

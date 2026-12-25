@@ -13,3 +13,8 @@ json.dump(dict(tb,scale=1.13,samples=64,least=6,noise=.075,threads=2,phones=rise
 print(len(F),int(1.25*30))
 json.dump(dict(tb,out='3d/ta',scale=1.3,samples=40,phones=rise(9)),open('3d/ta.j','w'))
 json.dump({"out":"3d/flat","w":700,"h":1400,"lights":L,"cam":{"dist":150,"lens":335},"phones":[{}],"scale":1.2,"samples":40},open('3d/flat.j','w'))
+# the website's own ad: the same phone and the same swing, in grey metal on black, with the site's violet coming up behind it
+V=[.366,.102,.847]; lamp=lambda n,at,size,ry,k,**c: dict(n=n,at=at,size=size,rot=[0,ry,0],k=k,**c)
+site=dict(tb,look='graphite',world=[.02,.02,.025],worldk=1,lights=[lamp('L',[-24,6,16],[4,44],-56,17),lamp('R',[30,6,-2],[6,44],95,17),dict(n='T',at=[0,32,4],size=[46,8],rot=[82,0,0],k=11),lamp('VR',[26,-12,-10],[16,34],112,15,col=V),lamp('VL',[-28,-10,-10],[16,34],-112,15,col=V)])
+json.dump(dict(site,out='3d/site',scale=1.3,samples=48,phones=rise(9)),open('3d/site.j','w'))
+json.dump(dict(site,scale=1.13,samples=64,least=6,noise=.075,threads=2,phones=rise(9),frames=seq(1.25,rise),border=[0,.42,1,1],outdir='3d/site-rise'),open('3d/site-rise.j','w'))

@@ -208,6 +208,15 @@ Single-file apps that share a design system:
   stays clear of a Reel's own buttons, 92 in from the sides and nothing below
   1620. The colours and Solvas in them came after the App Store's 1.21 (23
   December 2026), so they run once the next update is out.
+  The first was the favourite "by far" and was asked for again off the website
+  ("match our theme, different writing", "in our font and our language"): SOLVA
+  SOLVES THAT (`site.js`, `site.py`, `site.json`, in the same folder). So an ad
+  for Solva looks and talks like `solva/`: black with the violet light, Inter at
+  the site's own sizes, its own lines ("They guess the weight, guess the reps and
+  miss out on gains" is the three that get crossed out), and its last scene, run
+  from its own `signoff`. A change to those on the site means making it again. No
+  globe and no gym figures in it, since the line that sources them is kept out of
+  advertising. Its timing stands on a beat of 0.7 s, 16 to the film.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One
