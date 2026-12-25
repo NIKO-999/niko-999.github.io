@@ -14,13 +14,12 @@ Two packages, on request: **Solva** and **Solva Food**, which ends on **Coming s
     DIR=work node tools/stories/all-app.js             the screens, and where the card on each one is
     for i in 0 1 2 3; do DIR=work node tools/stories/all.js 4 $i & done; wait
 
-**The cycle film** is one of its own, on request, "to get to understand how it works". It was made three times. The first lifted a few flat cards off the phone: "surely there's better animation we can do", "the accent colour a little bit more", "there's more we can add". The second built the days and bars as solid blocks and stopped looking like Solva: "make sure it's still looking like the app ... we just really want to showcase all of the features". So in the third everything that moves is a piece of the real app: the ring, the press on Log period, the icons, the coach, the next 7 days, patterns, when you lift most, the month, every cycle, adding past periods and the recap, one after another. The page stays black with an orange glow behind the phone, on request; flooding it Ember was tried and turned down ("I don't like that orange background. It's terrible"). No Download today in it, on request: it ends on the name.
+**The cycle film** is one of its own, on request, and is every cycle feature: 19 of them in just under a minute. It was made four times. The first lifted a few flat cards off the phone ("surely there's better animation we can do", "there's more we can add"). The second drew days and bars as solid blocks and stopped looking like Solva. The third had pieces of the app flying and the phone spinning: "there's just too much animations going on". This one was asked for as "every feature for the cycle with animations", and "keep the animation clean". So the app does the moving: each feature is the app being used, and one card eases forward, still running, to be read. The phone stays where it is and sways once every quarter of a minute. The page stays black with an orange glow behind the phone; flooding it Ember was "terrible". No Download today: it ends on the name.
 
-Nothing in it is redrawn by hand. `cycle-app.js` films the app being used and `cycle-pages.js` photographs the other pages; both write down where each card is, and `cycle-scene.js` cuts them out from that. The person is invented.
+Nothing in it is redrawn by hand. `cycle-takes.js` films a short take a feature, with the app's clock held and moved a frame at a time. What the app shows at once (rows, bars, a graph) arrives in its own order there, and that is the only thing added. `cycle-scene.js` is the words, the order and the stage. The person is invented. `cycle-app.js` is an older take the film of the whole app still uses.
 
-    DIR=work node tools/stories/cycle-pages.js         the other pages, and where each card on them is
-    DIR=work node tools/stories/cycle-app.js            # the app, filmed
-    DIR=work node tools/stories/cycle.js 4 0            # a quarter of the frames, in work/film/cycle
+    DIR=work node tools/stories/cycle-takes.js          every take, or name the ones to film again; LOOK=12 keeps one frame in twelve
+    for i in 0 1 2 3; do DIR=work node tools/stories/cycle.js 4 $i & done; wait
 
 `list.js` is every line and screen. `stage.html` is the studio: `pose` stands the phones up and draws them again upside down for the floor.
 

@@ -41,6 +41,7 @@ async function openApp(o = {}) {
     document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = ':root{--safe-t:59px!important;--safe-b:34px!important}'; document.head.appendChild(st); });
     new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); }).observe(document, { childList: true, subtree: true });
   }, { mode, skin, sd: JSON.stringify(sd) });
+  if (o.init) await c.addInitScript(o.init);
   await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   const p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => console.log('pageerror', e.message));
   await p.goto(B + '/lift/'); await p.waitForTimeout(1000);
