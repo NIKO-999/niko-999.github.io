@@ -198,7 +198,8 @@ Single-file apps that share a design system:
   swim round each other, wind like two strands of a rope and lock, AND NEVER GO THROUGH EACH
   OTHER: the suite measures the gap between the two bodies all the way round, so change
   their thickness (`rad`) or their path (`lay`) and it has to pass again. Thick skin, big
-  fins and the darker gold were each asked for.
+  fins and the darker gold were each asked for. It is the one one of one that is green and
+  not orange (`bdTone` 'g').
   THE THIRTEEN HIDDEN ONES ARE GYM KIT THAT SAYS HOW IT WAS WON, on request ("it can't
   just be random objects"; a slot machine and a wishing lamp were turned down): `HD_SCENE`,
   `hdKit`. A tap holds off a second one (`K.hold`) and the winning card waits for it.
@@ -219,6 +220,12 @@ Single-file apps that share a design system:
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
   low in its tier's colour (`.lf-cv-d`; a one of one's is orange). The gold plates
   are gone and the backs are finished instead. Every other badge is as it was.
+  ONE MEDAL, ONE COLOUR, on request ("it should just match the rarity"): the pill, the line
+  over the name, the name, the day, the light behind it and the bar under it all take the
+  tier's (`bdTone`, `bdGlow`). Never the colour of its finish or of what it is about. A one
+  of one is orange, and is its name and its day and nothing else; its day is the day Solva
+  was made (`LF_BORN`). Every medal on the friends board and the shelf has its tier's light
+  behind it, the 3D ones too; only the eleven Christmas ones on the shelf have none.
   A WON MEDAL COMES IN AS ITSELF, on report ("it looks like a still picture"): every
   medal has one card (`lfUnlock`) and one entrance (`bdArrive`): rare ones as the workout
   ends, Christmas, monthly and commoner ones when the summary closes. The live medal out of the dark, lights up as it lands, 3D foil
