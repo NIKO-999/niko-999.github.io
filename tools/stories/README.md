@@ -9,8 +9,11 @@ Two packages, on request: **Solva** and **Solva Food**, which ends on **Coming s
     DIR=work node tools/stories/film.js food            # the frames, in work/film
     ffmpeg -framerate 30 -i work/film/food/%04d.png -vf tpad=stop_mode=clone:stop_duration=1 -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p -movflags +faststart food.mp4
 
-**The cycle film** is one of its own, on request, "to get to understand how it works", 25 seconds: the ring counts a cycle round a day at a time and goes into the phone, one press on Log period lifts it off and starts it again at day 1, what is tapped comes off the glass and then flies into the coach's advice, and the next seven days come up a line at a time. Everything on the phone is the real app being used (`cycle-app.js`), and everything that lifts off is cut out of that same take, so none of it can say what the app does not.
+**The cycle film** is one of its own, on request, "to get to understand how it works". It was made three times. The first lifted a few flat cards off the phone: "surely there's better animation we can do", "the accent colour a little bit more", "there's more we can add". The second built the days and bars as solid blocks and stopped looking like Solva: "make sure it's still looking like the app ... we just really want to showcase all of the features". So in the third everything that moves is a piece of the real app: the ring, the press on Log period, the icons, the coach, the next 7 days, patterns, when you lift most, the month, every cycle, adding past periods and the recap, one after another, the page going from black to Ember and back between them. No Download today in it, on request: it ends on the name.
 
+Nothing in it is redrawn by hand. `cycle-app.js` films the app being used and `cycle-pages.js` photographs the other pages; both write down where each card is, and `cycle-scene.js` cuts them out from that. The person is invented.
+
+    DIR=work node tools/stories/cycle-pages.js         the other pages, and where each card on them is
     DIR=work node tools/stories/cycle-app.js            # the app, filmed
     DIR=work node tools/stories/cycle.js 4 0            # a quarter of the frames, in work/film/cycle
 

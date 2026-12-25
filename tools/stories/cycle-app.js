@@ -20,6 +20,8 @@ const PRESS = { 4.7: '#lfCyLog', 7.5: '#lfCySx', 8.75: 'Heavy', 9.75: 'Cramps', 
   for (let i = 0; i < N; i++) {
     const t = T0 + i / FPS;
     if (todo.length && t >= todo[0] - 1e-6) { const at = todo.shift(), what = PRESS[at]; const r = await p.evaluate((w) => { const b = w[0] === '#' ? document.querySelector(w) : [...document.querySelectorAll('.lf-sheet.is-up button.st-t')].find((x) => (x.getAttribute('aria-label') || x.textContent.trim()).startsWith(w)); const r = b.getBoundingClientRect(); const q = (b.querySelector('i') || b).getBoundingClientRect(); b.click(); return [r.x, r.y, r.width, r.height, q.x, q.y, q.width, q.height]; }, what); J.taps.push({ t: at, w: what, r }); }
+    /* every icon on the sheet, before one is picked */
+    if (t > 8.55 && !J.tiles) J.tiles = await p.evaluate(() => [...document.querySelectorAll('.lf-sheet.is-up button.st-t')].map((b) => { const q = b.querySelector('i') || b, r = q.getBoundingClientRect(); return [r.x, r.y, r.width, r.height, (b.getAttribute('aria-label') || b.textContent).trim()]; }));
     /* the sheet grows as things are picked, so where an icon is is read again once it has settled */
     for (const q of J.taps) if (!q.up && q.w[0] !== '#' && t > q.t + .75) q.up = await p.evaluate((w) => { const b = [...document.querySelectorAll('.lf-sheet.is-up button.st-t')].find((x) => (x.getAttribute('aria-label') || x.textContent.trim()).startsWith(w)), r = b.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }, q.w);
     if (t > 11.6 && !J.coach) { J.coach = await box('#lfCyRe'); J.coachT = await p.evaluate(() => { const r = document.querySelector('#lfCyRe'); return [r.querySelector('b').textContent, ...[...r.querySelectorAll('p')].map((x) => x.textContent)]; }); }
@@ -29,5 +31,9 @@ const PRESS = { 4.7: '#lfCyLog', 7.5: '#lfCySx', 8.75: 'Heavy', 9.75: 'Cramps', 
     if (t > 17 && !J.next) { J.next = await box('#lfCyWk7'); J.rows = await p.evaluate(() => [...document.querySelectorAll('#lfCyWk7 .lf-cyq')].map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height, e.textContent]; })); }
     await p.screenshot({ path: OUT + '/' + String(i).padStart(3, '0') + '.jpg', type: 'jpeg', quality: 96 });
   }
-  fs.writeFileSync(OUT + '/cyc.json', JSON.stringify(J)); console.log(N, JSON.stringify(J.taps), JSON.stringify(J.coach), JSON.stringify(J.coachT), JSON.stringify(J.rows), JSON.stringify(J.ring.words), JSON.stringify(J.ring.at), J.ring.card); await p.end();
+  /* when this person lifts most, as the app works it out: Cycle history, Training */
+  const step = async (n) => { for (let i = 0; i < n; i++) await p.evaluate(() => window.STEP(33)); };
+  await p.evaluate(() => { scrollTo(0, 0); document.querySelector('#lfCyHistRow').click(); }); await step(30); await p.evaluate(() => document.querySelector('.lf-pill[data-t="tr"]').click()); await step(30);
+  J.bars = await p.evaluate(() => [...document.querySelectorAll('.lf-cyk-r')].map((e) => [e.querySelector('span').textContent, e.querySelector('em').textContent]));
+  fs.writeFileSync(OUT + '/cyc.json', JSON.stringify(J)); console.log(N, JSON.stringify(J.tiles), JSON.stringify(J.bars), JSON.stringify(J.taps), JSON.stringify(J.coach), JSON.stringify(J.coachT), JSON.stringify(J.rows), JSON.stringify(J.ring.words), JSON.stringify(J.ring.at), J.ring.card); await p.end();
 })();
