@@ -9019,7 +9019,7 @@ function lfTkNames(d) { return LF_TK.filter(function (n) { return (d.m > 0 || (n
 /* EVERY ICON'S OWN DARKS, from the ones tools/make-icons.js draws it with: its ground, its middle, its second light and its darkest. A new colour in LF_SKN needs a row here */
 var LF_TKG = {
   violet: ['#2a1245', '#4a2080', '#6a32b0', '#12071f'], gold: ['#2a1c0d', '#66472a', '#93683c', '#191007'], graphite: ['#1c1d21', '#43454d', '#71747e', '#0d0e10'], ember: ['#390e08', '#86220f', '#c43a1a', '#1c0704'],
-  green: ['#0b2612', '#1a5a2b', '#1f8a3f', '#06170a'], teal: ['#06262a', '#0c5056', '#178781', '#031315'], pink: ['#3a0d24', '#8a1f52', '#c93a7c', '#1c0611'], solvas: ['#1a2f12', '#3a5f27', '#5c8a38', '#0d1a09'] };
+  green: ['#0b2612', '#1a5a2b', '#1f8a3f', '#06170a'], teal: ['#06262a', '#0c5056', '#178781', '#031315'], pink: ['#3a0d24', '#8a1f52', '#c93a7c', '#1c0611'], chocolate: ['#21110c', '#4c281d', '#5d3426', '#110806'], solvas: ['#1a2f12', '#3a5f27', '#5c8a38', '#0d1a09'] };
 /* the colours a sticker is drawn with: the app's, hot being it light enough to read as type on a dark card, and ic the icon this phone wears */
 function lfTkPal() {
   var P = lfShPal('dark'), k = lfBali.on ? 'solvas' : lfSknKey(), g = LF_TKG[k] || LF_TKG.violet, ic = new Image(), n = 0; ic.src = 'icons/' + k + '.png';
@@ -14033,7 +14033,7 @@ function lfApplyMv(mv) {
   function put(k, v) { try { localStorage.setItem(k, v); did = true; } catch (e) {} }
   if (typeof mv.fr === 'string') { var f; try { f = JSON.parse(mv.fr); } catch (e) {} if (f && f.on === true && /^[A-HJ-NP-Z2-9]{8}$/.test(f.code) && /^[0-9a-f]{32}$/.test(f.key)) put('lift.fr.v1', mv.fr); }
   if (typeof mv.accent === 'string' && /^\d{1,4}$/.test(mv.accent)) put('lift.accent.v1', mv.accent);
-  /* a copy made before the seven colours carries only the wheel's: it is given the nearest, as this phone would have been */
+  /* a copy made before the app's own colours carries only the wheel's: it is given the nearest, as this phone would have been */
   if (typeof mv.skin === 'string' && LF_SKN.hasOwnProperty(mv.skin)) put('lift.skin.v1', mv.skin); else if (typeof mv.accent === 'string' && /^\d{1,4}$/.test(mv.accent)) put('lift.skin.v1', lfSknNear(+mv.accent));
   if (typeof mv.mode === 'string' && /^(auto|light|dark)$/.test(mv.mode)) put('lift.mode.v1', mv.mode);
   if (mv.look === 'bali') put('lift.look.v1', 'bali');
@@ -14473,7 +14473,7 @@ function lfWidgetSnap() {
   var streak = 0, q = lfWkOk(m) ? m : addDays(m, -7);
   for (var g = 0; g < 1040 && lfWkOk(q); q = addDays(q, -7), g++) streak++;
   var got = lfBadgesCache().filter(function (x) { return x.d; }).sort(function (x, y) { return x.d < y.d ? 1 : x.d > y.d ? -1 : 0; })[0];
-  /* look: which of the seven app colours, or solvas, so the widgets wear what the app wears (Snapshot.swift holds a palette for each name) */
+  /* look: which of the eight app colours, or solvas, so the widgets wear what the app wears (Snapshot.swift holds a palette for each name) */
   return { v: 1, d: ymd(t), look: lfBali.on ? 'solvas' : lfSknKey(), mode: lfMode(), accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2', unit: S.unit,
     today: { name: rt ? rt.n : '', sub: rt && rt.sp ? rt.sp : '', done: done, rest: !rt, min: rt ? lfEstMin(rt, rt.ex.length) : 0, ex: rt ? rt.ex.length : 0 }, fin: lfWidgetFin(), week: { n: Math.min(days.filter(function (x) { return x === 1; }).length, S.goal > 0 ? S.goal : 7), fz: days.filter(function (x) { return x === 3; }).length, goal: S.goal || 0, days: days }, streak: streak,
     badge: got ? { name: got.b.n, d: got.d } : null };
@@ -22194,9 +22194,10 @@ function lfNeu(h) {
   if (h >= 1000 && h < 1000 + NEUTRALS.length) return NEUTRALS[h - 1000];
   return null;
 }
-/* THE APP'S COLOUR IS ONE OF SEVEN, and it is the icon's colour too: Violet, Gold, Graphite, Ember, Green, Teal, Pink. It dresses the app on this phone and is never sent.
+/* THE APP'S COLOUR IS ONE OF EIGHT, and it is the icon's colour too: Violet, Gold, Graphite, Ember, Green, Teal, Pink, Chocolate. It dresses the app on this phone and is never sent.
    The colour bar under it is a different thing on purpose: that is your PROFILE (lift.accent.v1), what your name and your row look like to friends, and it touches nothing else.
-   d / l are the fill on the dark / light page, di / li the colour as type; every pair is measured to read (4.6 to 1 or better). ic is the name iOS knows the icon by, '' being the one the app ships with. */
+   d / l are the fill on the dark / light page, di / li the colour as type; every pair is measured to read (4.6 to 1 or better). ic is the name iOS knows the icon by, '' being the one the app ships with.
+   CHOCOLATE, on request, had to look like none of the others: a lighter brown is Gold or Ember, so its fill is as dark as still stands off the card (3 to 1) and its words are paler, never brighter. */
 var LF_SKN = {
   violet: { n: 'Violet', ic: 'AppIcon-Violet', d: '#a35aed', l: '#7a3cc4', di: '#b57df2', li: '#6a32b0' },
   gold: { n: 'Gold', ic: 'AppIcon-Gold', d: '#d3a566', l: '#93683c', di: '#d3a566', li: '#7d5730' },
@@ -22204,9 +22205,10 @@ var LF_SKN = {
   ember: { n: 'Ember', ic: '', d: '#ff6b35', l: '#cf4419', di: '#ff7a48', li: '#b53a15' },
   green: { n: 'Green', ic: 'AppIcon-Green', d: '#4fd06b', l: '#1c7f3a', di: '#4fd06b', li: '#17692f' },
   teal: { n: 'Teal', ic: 'AppIcon-Teal', d: '#36c5b8', l: '#147a75', di: '#36c5b8', li: '#106964' },
-  pink: { n: 'Pink', ic: 'AppIcon-Pink', d: '#ff7eb6', l: '#cc3d7e', di: '#ff8abd', li: '#ad2b67' }
+  pink: { n: 'Pink', ic: 'AppIcon-Pink', d: '#ff7eb6', l: '#cc3d7e', di: '#ff8abd', li: '#ad2b67' },
+  chocolate: { n: 'Chocolate', ic: 'AppIcon-Chocolate', d: '#985c46', l: '#7a4a38', di: '#b58a7b', li: '#5f3829' }
 };
-/* SOMEBODY WHO HAD PICKED A COLOUR ON THE WHEEL is moved to the nearest of the seven, once, and it is written down, so moving the profile bar later never moves the app. Cream was a warm sand, so it lands on Gold. */
+/* SOMEBODY WHO HAD PICKED A COLOUR ON THE WHEEL is moved to the nearest of the first seven, once, and it is written down, so moving the profile bar later never moves the app. Cream was a warm sand, so it lands on Gold. */
 function lfSknNear(h) {
   if (h === null || h === undefined) return 'gold';
   var t = lfTheme(h), n = lfNeu(h), hu = h, pale = false;
@@ -22268,11 +22270,12 @@ function lfApplyAccent() {
   lfCyTok(LF_SKN[lfSknKey()], st);
 }
 /* THE CYCLE IS IN THE APP'S OWN COLOUR, on request, where it was a rose and a teal of its own: the period is the colour gone darker, coming off it gets lighter, and the days around ovulation are the lightest. Only Friends has colours that are really different.
-   Dark as far as it still reads on the card (3.4 to 1), and Graphite, which has no hue to tell it from the plain days, stops sooner. Both faces are written at once, so turning the page over needs nothing done. */
+   Dark as far as it still reads on the card (3.4 to 1), and Graphite, which has no hue to tell it from the plain days, stops sooner. Chocolate is dark to begin with, so its period hardly darkens at all. Both faces are written at once, so turning the page over needs nothing done. */
 function lfCyTok(k, st) {
   var R = function (a, b) { var x = lfLum(lfRgb(a)) + .05, y = lfLum(lfRgb(b)) + .05; return Math.max(x, y) / Math.min(x, y); }, D = '#141417', W = '#ffffff', on = function (c) { return R(W, c) >= R('#111114', c) ? W : '#111114'; };
   var least = k === LF_SKN.graphite ? 5.6 : 3.4, t = .86, d = lfShMix(k.d, '#000000', t), u = .9, o = lfShMix(k.l, W, u);
   while (t > .6 && R(lfShMix(k.d, '#000000', t - .02), D) >= least) d = lfShMix(k.d, '#000000', t -= .02);
+  while (t < 1 && R(d, D) < 3.1) d = lfShMix(k.d, '#000000', t += .02);
   while (u > .5 && R(lfShMix(k.l, W, u - .02), W) >= 3.3) o = lfShMix(k.l, W, u -= .02);
   var l = lfShMix(k.l, '#000000', .72), q = { '--cyd': d, '--cyd-i': k.di, '--cyd-on': on(d), '--cyd-o': lfShMix(k.d, W, .52), '--cyl': l, '--cyl-i': k.li, '--cyl-on': on(l), '--cyl-o': o };
   for (var n in q) st.setProperty(n, q[n]);
