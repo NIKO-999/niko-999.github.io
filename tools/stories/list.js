@@ -2,7 +2,7 @@
 const L = -31, R = 31, PAIR = (a, b) => [{ s: a, x: -236, r: L, k: 372 }, { s: b, x: 236, r: R, k: 372 }];
 const ONE = (s, r = -24, x = 0) => [{ s, r, x, k: 368 }];
 module.exports = {
-  solva: { name: 'Solva', icon: 'lift/icon-512.png', cta: 'Download today', last: ['Your next set', 'starts here.', 'Free for iPhone. No ads.'], list: [
+  solva: { name: 'Solva', icon: 'lift/icon-512.png', floor: 1540, cta: 'Download today', last: ['Your next set', 'starts here.', 'Free for iPhone.'], list: [
     { n: '1-know', h: ['Know what to train.', 'Every day.', 'No guessing when you walk in.'], p: PAIR('home', 'coach') },
     { n: '2-describe', h: ['Describe your split.', 'Solva builds it.', 'One sentence in. A full week out.'], p: PAIR('split-type', 'split') },
     { n: '3-plans', h: ['Or pick a plan,', 'ready to go.', '16 of them, free.'], p: ONE('plans', 25) },

@@ -5,7 +5,6 @@ Two packages, on request: **Solva** and **Solva Food**, which ends on **Coming s
     DIR=work node tools/stories/food.js                 # Solva Food's screens, off the real app
     OUT=work/raw node tools/appstore/screens.js home,coach,split,plans,trend
     # and into work/raw: bar-dark.png (tools/ads/bar.js), watch-front.png and watch-back.png (tools/watch/watch.py)
-    DIR=work node tools/stories/ring.js                 # the website's ending
     DIR=work node tools/stories/stills.js               # the twelve pictures, in work/out
     DIR=work node tools/stories/film.js food            # the frames, in work/film
     ffmpeg -framerate 30 -i work/film/food/%04d.png -vf tpad=stop_mode=clone:stop_duration=1 -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p -movflags +faststart food.mp4
@@ -16,6 +15,7 @@ Two packages, on request: **Solva** and **Solva Food**, which ends on **Coming s
 - The name comes out to the right from behind its icon, as everywhere.
 - The screens change while a phone has its back to you.
 - The type is the website's to the letter, on request ("That's the text I want", of its last screen): Inter at 700, flat colour, one grey line under it. The first set had a heavy gradient with a glow, an outlined Coming soon tag, orange pills and a thick button: "it looks cheap and tacky". A step lighter was tried after that, and this was asked for.
+- Download today is only on the last one, under the name, on request.
 - "Coming soon" is only on the last one, under the headline, on request, and never on the way through.
-- It ends on the website's own last screen in Ember (`ring.js` takes the ring of light and the stars off it).
-- What may be said: free, only for iPhone, no ads. Nothing about accounts. The Ember look needs the update after 1.21 to be out.
+- It ends on a headline, its grey line, and the icon with the name coming out from behind it, on plain black. The website's ring of light was tried there and taken out: "it doesn't need to be in the eclipse, I just like that text".
+- What may be said: free, for iPhone. Not "No ads", which was taken off the website on request. Nothing about accounts. The Ember look needs the update after 1.21 to be out.
