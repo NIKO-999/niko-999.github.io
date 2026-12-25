@@ -243,6 +243,17 @@ Single-file apps that share a design system:
   THE MONTH STILL PLAYS IN THE APP (`lfWrapDraw`, `lfShPen`): that is a recap, not a share.
   THE ACCENT HAS TO BE EARNED, on request: on the words it is the kg and a record,
   never a name or an hour. A glow on names, rings, stars and rows was "way too much".
+  ITS SITE IS THE EARTH AT NIGHT (`solva/world.html`), on request: one page scrolled
+  through, where the phone comes apart and goes back together, turns into a shooting star,
+  and the app's parts come out of it one by one; it ends on the icon in a ring of light with
+  Solva sliding out. It opens in gold. `stage.js` holds the scenes and `world.html` this
+  page's words and moves; `star.js` the 3D phone and star, `world.js` and `arcs.js` the
+  Earth. `recap.js` is the app's own month, made by `tools/site/recap.py`, so a change to
+  `lfWrapDraw` or `lfShPen` means running that again; there the name sits in the corner from
+  the start, on request, because it is too small for its entrance. With no 3D the page still
+  runs. Privacy and Credits stay at its foot: two licences ask for it. `colour.html` was the
+  site before and nothing links to it; `tools/instagram` still films from it. What follows
+  is about that page and `site.html`, except the bar over them.
   Its site is `solva/` (`lift/about/` only forwards there): `index.html` is a bar
   over a frame, whose icon opens the looks to pick from, on request (a row of all
   eight was there first),

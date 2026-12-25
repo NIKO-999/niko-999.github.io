@@ -16,8 +16,8 @@
 <style>
 /* SOLVA's SITE. The app looks different for each icon, so the icon is the
    switch: tap it and it comes up with every look to pick from. Seven colours
-   are one page (colour.html) lit another way, and Solvas is a page of its own
-   (site.html). Colour to colour changes only the hash, so your place on the
+   are one page (world.html, the Earth at night) lit another way, and Solvas is
+   a page of its own (site.html). Colour to colour changes only the hash, so your place on the
    page is kept. Every screen on it is the real app over an invented record,
    because this repository is public. */
 * { box-sizing: border-box; }
@@ -69,19 +69,25 @@ iframe { flex: 1; min-height: 0; width: 100%; border: 0; transition: opacity .3s
   var tint = document.querySelector('meta[name="theme-color"]'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function name(k) { return LOOKS.filter(function (n) { return n.toLowerCase() === k; })[0]; }
   function icon(k) { return 'img/icon-' + k + '.webp'; }
-  function page(k) { return k === 'solvas' ? 'site.html' : 'colour.html#' + k; }
-  /* Solvas is another page with the same scenes, so going there or back lands on
-     the scene you were at, as far through it. The globe is the colours' own. */
+  function page(k) { return k === 'solvas' ? 'site.html' : 'world.html#' + k; }
+  /* Solvas is another page with the same scenes told in its own order, so going
+     there or back lands on the scene that shows what you were looking at. */
+  var SC = ['p', 'p', 'p', 'sp', 'sp', 'sp', 'pl', 'wr', 'ev', 'ev', 'rise'];
   function keep() {
-    var IDS = ['p', 'gw', 'sp', 'pl', 'wr', 'ev', 'rise'], at = null;
-    function each(fn) { var d = view.contentDocument, h = view.contentWindow.innerHeight; IDS.forEach(function (id) { var e = d.getElementById(id); if (e) fn(id, e.getBoundingClientRect(), h); }); }
-    try { each(function (id, r, h) { if (r.top <= h * .5) at = { id: id, k: Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - h))) }; }); } catch (e) { return; }
-    if (!at) return;
-    if (at.id === 'gw') at = { id: 'sp', k: 0 };
+    var id = '', w = view.contentWindow;
+    try {
+      if (w.SCENES) id = SC[w.SCENES.at()];
+      else SC.forEach(function (s) { var e = w.document.getElementById(s); if (e && e.getBoundingClientRect().top <= w.innerHeight * .5) id = s; });
+    } catch (e) { return; }
+    if (!id) return;
     view.style.opacity = 0;
     view.addEventListener('load', function f() {
       view.removeEventListener('load', f);
-      try { var w = view.contentWindow; each(function (id, r, h) { if (id === at.id) w.scrollTo({ top: r.top + w.scrollY + at.k * (r.height - h), behavior: 'instant' }); }); } catch (e) {}
+      try {
+        var n = view.contentWindow, e = n.document.getElementById(id);
+        if (n.SCENES) { if (id !== 'p') n.SCENES.to(SC.lastIndexOf(id) - (id === 'ev' ? 1 : 0)); }
+        else if (e) n.scrollTo({ top: e.getBoundingClientRect().top + n.scrollY, behavior: 'instant' });
+      } catch (e) {}
       view.style.opacity = 1;
     });
   }
@@ -156,7 +162,7 @@ iframe { flex: 1; min-height: 0; width: 100%; border: 0; transition: opacity .3s
     if (e.data === 'foot' || e.data === 'body') document.body.classList.toggle('is-foot', e.data === 'foot'); });
   /* a link can open on a look of its own: solva/#ember */
   var h = location.hash.slice(1);
-  wear(name(h) ? h : 'violet');
+  wear(name(h) ? h : 'gold');
 })();
 </script>
 </body>

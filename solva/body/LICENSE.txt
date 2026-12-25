@@ -4,3 +4,6 @@ https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
 
 The meshes were simplified, grouped by muscle, lit and rendered (tools/plan-body).
 The pictures in this folder are shared under the same licence. The rest of the app is not part of them.
+
+The night Earth (earth.webp) is made from city data by GeoNames, CC BY 4.0,
+https://www.geonames.org, and land shapes by Natural Earth, public domain.
