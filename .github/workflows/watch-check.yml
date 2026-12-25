@@ -1,10 +1,10 @@
 name: Solva Watch app compiles
 
-# The Watch app is Swift, and nothing off a Mac can read it. This asks Apple's own compiler, and nothing else: no signing, no upload.
+# The Watch app is Swift, and nothing off a Mac can read it. This asks Apple's own compiler, then takes a picture of each screen. No signing, no upload to Apple.
 on:
   workflow_dispatch:
   push:
-    paths: ['ios-wrapper/native/LiftWatch/**', 'ios-wrapper/native/Solvas/**', '.github/workflows/watch-check.yml']
+    paths: ['ios-wrapper/native/LiftWatch/**', 'ios-wrapper/native/Solvas/**', 'ios-wrapper/native/watch-shots.sh', '.github/workflows/watch-check.yml']
 
 permissions:
   contents: read
@@ -12,7 +12,7 @@ permissions:
 jobs:
   check:
     runs-on: macos-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Read it as watchOS 9
@@ -20,3 +20,10 @@ jobs:
           xcrun --sdk watchos swiftc -typecheck -swift-version 5 -parse-as-library \
             -sdk "$(xcrun --sdk watchos --show-sdk-path)" -target arm64_32-apple-watchos9.0 \
             ios-wrapper/native/LiftWatch/*.swift ios-wrapper/native/Solvas/*.swift
+      - name: Every screen, in the simulator
+        run: bash ios-wrapper/native/watch-shots.sh "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watch-screens
+          path: ${{ runner.temp }}/shots

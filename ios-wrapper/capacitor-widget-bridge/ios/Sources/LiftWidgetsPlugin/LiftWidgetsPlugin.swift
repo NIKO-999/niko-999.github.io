@@ -348,7 +348,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
             let accent = call.getString("accent") ?? "#a3e635"
             let startMs = call.getDouble("start") ?? 0
             let start = startMs > 0 && startMs < ms ? Date(timeIntervalSince1970: startMs / 1000) : Date()
-            toWatch("next", next); toWatch("restEnd", ms)
+            toWatch("next", next); toWatch("restStart", start.timeIntervalSince1970 * 1000); toWatch("restEnd", ms)
             cancelRestNote()
             Task {
                 for a in Activity<LiftRestAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }

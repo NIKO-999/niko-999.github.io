@@ -4908,7 +4908,9 @@ function lfWatchAct() {
     if (cur) {
       var ag = lfAim(cur.e), g = ag.sets[cur.i] || ag.sets[ag.sets.length - 1], s0 = cur.e.sets[cur.i], prevS = cur.i ? cur.e.sets[cur.i - 1] : null;
       var w = s0.w !== '' && s0.w != null ? +s0.w : prevS && prevS.ok ? +prevS.w : g ? +g.w : 0, r = s0.r !== '' && s0.r != null ? +s0.r : prevS && prevS.ok ? +prevS.r : g ? +g.r : (cur.e.tg ? cur.e.tg[1] : 8);
-      o = { n: act.n, ex: cur.e.n, id: cur.e.id, i: cur.i, of: cur.e.sets.length, w: toDisp(w), r: r, h: lfHold(cur.e) ? 1 : 0, mx: lfMx(cur.e), u: S.unit, st: S.unit === 'lb' ? 5 : 2.5, bw: !!(exById(cur.e.id) && exById(cur.e.id).t === 'bw') };
+      /* the same set last time, as the row on the screen has it */
+      var lwS = (lastFor(cur.e.id) || [])[cur.i], lw = lwS && lwS.r > 0 ? fmtWS(lwS.w) + ' \u00d7 ' + lwS.r : '';
+      o = { n: act.n, ex: cur.e.n, id: cur.e.id, i: cur.i, of: cur.e.sets.length, ok: cur.e.sets.map(function (z) { return z.ok ? 1 : 0; }), last: lw, w: toDisp(w), r: r, h: lfHold(cur.e) ? 1 : 0, mx: lfMx(cur.e), u: S.unit, st: S.unit === 'lb' ? 5 : 2.5, bw: !!(exById(cur.e.id) && exById(cur.e.id).t === 'bw') };
     } else o = { n: act.n, done: 1 };
   }
   var j = JSON.stringify(o); if (j === lfWatchLast) return; lfWatchLast = j;
@@ -4926,6 +4928,8 @@ function lfWatchMsg(m) {
     if (m.t === 'more') { lfRestMore(); return; }
     act.rest = 0; act.rang = 0; lfSaveAct(); if ($('#lfExList')) lfPaintSession(); lfTick(); return;
   }
+  /* FINISHED FROM THE WRIST: only with every set ticked, which is the only time the Watch offers it, so it never has anything to ask */
+  if (m.t === 'fin') { if (act && act.x.length && act.x.every(function (e) { return e.sets.every(function (z) { return z.ok; }); })) lfFinish(); return; }
   if (m.t !== 'set' || !act) return;
   var e = act.x.filter(function (x) { return x.id === m.id; })[0];
   if (!e || !e.sets[m.i] || e.sets[m.i].ok) return;
@@ -14268,6 +14272,12 @@ function lfHealthSheet() {
   });
   b.appendChild(ask);
 }
+/* the last workout of today, for the Watch's Finished screen: its name and four figures, never an exercise */
+function lfWidgetFin() {
+  var d = ymd(today()), w = S.wo.filter(function (q) { return q.d === d && !lfNoSets(q) && q.s > 1e11 && q.e > q.s; }).sort(function (a, b) { return a.e - b.e; }).pop(); if (!w) return null;
+  var v = woVol(w);
+  return { id: w.id, e: w.e, n: w.n, min: Math.max(1, Math.round((w.e - w.s) / 60000)), sets: woSets(w), vol: Math.round(v > 0 ? toDisp(v) : woReps(w)), u: v > 0 ? S.unit : 'reps', pr: lfWoPrs(w).length };
+}
 function lfWidgetSnap() {
   var t = today(), m = monday(t), days = [], i, done = false, rt = lfToday();
   for (i = 0; i < 7; i++) { var dk = ymd(addDays(m, i)); days.push(S.wo.some(function (w) { return w.d === dk; }) ? 1 : lfFz(dk) ? 3 : S.rd && S.rd[dk] ? 2 : 0); }
@@ -14277,7 +14287,7 @@ function lfWidgetSnap() {
   var got = lfBadgesCache().filter(function (x) { return x.d; }).sort(function (x, y) { return x.d < y.d ? 1 : x.d > y.d ? -1 : 0; })[0];
   /* look: which of the seven app colours, or solvas, so the widgets wear what the app wears (Snapshot.swift holds a palette for each name) */
   return { v: 1, d: ymd(t), look: lfBali.on ? 'solvas' : lfSknKey(), mode: lfMode(), accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2', unit: S.unit,
-    today: { name: rt ? rt.n : '', sub: rt && rt.sp ? rt.sp : '', done: done, rest: !rt }, week: { n: Math.min(days.filter(function (x) { return x === 1; }).length, S.goal > 0 ? S.goal : 7), fz: days.filter(function (x) { return x === 3; }).length, goal: S.goal || 0, days: days }, streak: streak,
+    today: { name: rt ? rt.n : '', sub: rt && rt.sp ? rt.sp : '', done: done, rest: !rt, min: rt ? lfEstMin(rt, rt.ex.length) : 0, ex: rt ? rt.ex.length : 0 }, fin: lfWidgetFin(), week: { n: Math.min(days.filter(function (x) { return x === 1; }).length, S.goal > 0 ? S.goal : 7), fz: days.filter(function (x) { return x === 3; }).length, goal: S.goal || 0, days: days }, streak: streak,
     badge: got ? { name: got.b.n, d: got.d } : null };
 }
 function lfWidgetPush() {
@@ -14287,7 +14297,7 @@ function lfWidgetPush() {
 function lfWidgetSoon() { if (!LF_WGT) return; clearTimeout(lfWgT); lfWgT = setTimeout(lfWidgetPush, 900); }
 function lfWidgetRestStart(end, nx) {
   if (!LF_WGT || !act) return; lfWRest = 1;
-  try { LF_WGT.startRest({ end: end, start: Date.now(), title: 'Rest', next: '', accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2' }); } catch (e) {}
+  try { LF_WGT.startRest({ end: end, start: act.rest || Date.now(), title: 'Rest', next: '', accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2' }); } catch (e) {}
 }
 /* force: the rest alert is scheduled by the phone, so it outlives the page. A reload mid-rest forgets lfWRest, and a workout that then ends would leave "Next: ..." to go off after it was over. Ending a workout asks it to clear whatever the phone is holding whether or not this page started it. */
 function lfWidgetRestEnd(force) { if (!LF_WGT || !(lfWRest || force)) return; lfWRest = 0; try { LF_WGT.endRest({}); } catch (e) {} }
