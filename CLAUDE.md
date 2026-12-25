@@ -80,6 +80,12 @@ Single-file apps that share a design system:
   worker counts neurons in one `LIVE` object and stops under the free 10,000
   a day; the same facts can be picked by hand when it is used up. Asked once
   (`lift.ai.v2`, `c` when the cycle is part of it) before anything typed leaves.
+  THE AI DROPS AND INVENTS FACTS, found by trying the real one: "4 days, definitely
+  Monday, gym, an hour" came back as four days, "no legs today" as a sore back. So
+  `aiWords` reads the plain facts off the words too, fills in what is missing and takes
+  out what nobody said; `aiKeep` holds the old facts through a change; `aiDayMus` reads
+  the muscles of a day, "no legs" and "back at the gym" included. The worker's schema
+  makes every field required, since left to choose it stopped after the first.
   Workout for the day has the same two ways in (`lfPasteSheet`): Describe sends
   `day: 1` to the same route and `aiDayOf` turns the muscles into one day,
   built by `aiBuild` like a split's; Paste is what follows.
@@ -636,8 +642,13 @@ Single-file apps that share a design system:
   wrapper without the widgets, built by `fuel2-testflight.yml` under its
   own `FUEL2_BUNDLE_ID`; the listing, icon and screenshots live there. The
   icon is a flame with Lift's own heavy bar cut out of it, on the same
-  violet glow as Lift's, so the two read as siblings: both are written
+  glow as Lift's in gold where Lift's is violet, so the two read as siblings: both are written
   to every size by `tools/make-icons.js`, never edited by hand.
+  GOLD IS THE ONE IT STARTS ON AND THE ONE THE APP STORE SHOWS, on request
+  (Solva stays violet): the built-in iPhone icon, the website's icons, the
+  picker and the widgets of a phone that has chosen nothing. Violet has a name
+  of its own (`AppIcon-Violet`), and `AppIcon-Gold` stays in the build for
+  anybody who had picked it.
   The Home Screen icon is one of Solva's eight, on request, with the flame in
   the bar's place (`FU_ICO`, `fuel2.icon.v1`, drawn by `make-icons.js colours
   fuel2`): picked in Appearance and asked of the phone by `setIcon` only ever on

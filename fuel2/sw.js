@@ -5,7 +5,7 @@
    always asked first and the cache only answers when it cannot be
    reached. Same origin and GET only: a stale answer from the food
    database or the worker is a wrong answer, so those are never cached. */
-var CACHE = 'fuel2-v2';
+var CACHE = 'fuel2-v3';
 var SHELL = ['./', 'index.html', 'manifest.json', 'icon.svg', 'icon-180.png', 'icon-192.png', '../arc/fonts/Inter.woff2'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
