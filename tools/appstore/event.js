@@ -7,7 +7,7 @@ const LOOK = { light: { bg: '#f4eee5', n: '#e4d9c9', ln: '#cdbfab', ac: '#e8501c
 const AT = { cal: '3,15,-8', home: '2,-11,1' };
 /* The App Store shows the card about 1.6 wide to 1 tall, so 96 a side can be cut off: nothing that matters is out there. x, y: the middle of the phone. h: its picture's height. fade: where it starts to go and has gone */
 const SIZE = {
-  card: { w: 1920, h: 1080, n: [34, 60, 900], ring: [1064, 520, 432], cal: [1020, 690, 1110], home: [1522, 668, 1200], fade: [690, 890] },
+  card: { w: 1920, h: 1080, n: [34, 60, 900], ring: [1064, 520, 432], cal: [1020, 690, 1110], home: [1522, 668, 1200], fade: [610, 815] },
   details: { w: 1080, h: 1920, n: [-46, 96, 1120], ring: [560, 800, 490], cal: [398, 1010, 1130], home: [800, 860, 1200], fade: [1060, 1400] }
 };
 const page = (mode, s) => { const L = LOOK[mode], S = SIZE[s], [cx, cy, r] = S.ring, pt = (a, R = r) => [cx + R * Math.cos(a * Math.PI / 180), cy + R * Math.sin(a * Math.PI / 180)], a = pt(152), b = pt(216), d = pt(184, r + 46);
