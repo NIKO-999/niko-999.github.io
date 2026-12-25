@@ -1,0 +1,62 @@
+<!DOCTYPE html><meta charset="utf-8"><style>
+@font-face{font-family:Inter;src:url(/arc/fonts/Inter.woff2) format('woff2');font-weight:100 900}
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#070607}
+body{font-family:Inter,sans-serif;color:#fff;position:relative;--a:#ff6b35;--hi:#ffc09f;--lo:#e04a1c;-webkit-font-smoothing:antialiased}
+body>*{position:absolute}
+/* one light low behind the phones, as the site has it: the page is black and the Ember comes up off the floor */
+#wall{inset:0;background:radial-gradient(760px 620px at 50% 1180px,rgba(255,107,53,.42),rgba(224,74,28,.17) 45%,transparent 74%),linear-gradient(#070607,#0a0706 45%,#120906 76%)}
+#floor{left:0;right:0;top:0;bottom:0;background:linear-gradient(rgba(6,4,4,0),rgba(6,4,4,.9) 90px,#060404 420px);-webkit-mask:none}
+#pool{left:90px;right:90px;height:190px;background:radial-gradient(closest-side,rgba(255,107,53,.30),rgba(255,107,53,.10) 55%,transparent);filter:blur(10px)}
+canvas{left:0;top:0;width:1080px;height:1920px}
+#rf{filter:blur(5px)}
+.say{left:0;right:0;top:264px;text-align:center}
+h1{font-weight:740;letter-spacing:-.047em;line-height:1.03;font-size:104px;text-wrap:balance}
+h1 b{display:block;font-weight:740;padding:0 .1em .14em;margin-bottom:-.14em;background:linear-gradient(var(--hi) 8%,var(--a) 46%,var(--lo));-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 6px 34px rgba(255,107,53,.42))}
+.say p{margin-top:26px;font-size:31px;letter-spacing:.035em;font-weight:400;color:#a9a3a0}.say p b{font-weight:700;color:#fff}
+.cta{left:50%;transform:translateX(-50%);top:1558px;height:112px;padding:0 62px;border-radius:60px;display:flex;align-items:center;font-size:42px;font-weight:680;letter-spacing:-.02em;white-space:nowrap}
+.go{background:linear-gradient(#ff8652,var(--a) 55%,#f05a26);color:#1c0704;box-shadow:0 16px 60px rgba(255,107,53,.38)}
+.soon{border:2px solid rgba(255,140,96,.55);color:#ffd9c7;background:rgba(255,107,53,.10)}
+#im,#tx,#ct{left:0;top:0;width:1080px;height:0}
+/* a little grain, so the dark does not come out in rings once Instagram squeezes it */
+#gr{inset:0;opacity:.028;mix-blend-mode:screen}
+#end{inset:0;visibility:hidden}#end>*{position:absolute}
+/* the name stands to the right of the icon and comes out from behind it, the one way it is drawn everywhere */
+#ic{width:212px;height:212px;border-radius:49px;top:716px;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 24px 110px rgba(255,107,53,.42)}
+#nm{top:762px;font-weight:650;letter-spacing:-.05em;font-size:110px;line-height:1.1;white-space:nowrap;text-shadow:0 0 58px rgba(255,107,53,.7)}
+#big{left:0;right:0;text-align:center;top:1010px;font-weight:740;letter-spacing:-.047em;font-size:96px;line-height:1.1}
+#big.c{background:linear-gradient(var(--hi) 8%,var(--a) 46%,var(--lo));-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 6px 34px rgba(255,107,53,.42))}
+/* the flat pills of the App Store set: something off the screen, said larger */
+.pill{position:absolute;height:92px;padding:0 40px 0 34px;border-radius:50px;display:flex;align-items:center;gap:20px;font-size:37px;font-weight:690;letter-spacing:-.025em;white-space:nowrap;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.pill i{width:20px;height:20px;border-radius:50%;background:#1c0704}.pill.f{background:linear-gradient(#ff9466,var(--a) 55%,#ee5522);color:#1c0704}.pill.o{background:#180d09;border:2px solid #96401f}.pill.o i{background:var(--a)}
+.said{position:absolute;padding:30px 38px;border-radius:40px 40px 40px 10px;background:linear-gradient(#ff9466,var(--a) 60%,#ee5522);color:#1c0704;font-size:40px;font-weight:680;letter-spacing:-.025em;line-height:1.2;box-shadow:0 18px 60px rgba(0,0,0,.55)}
+#only{left:0;right:0;text-align:center;font-weight:300;font-size:30px;color:#8d8784;letter-spacing:.01em}
+.w{left:0;top:0}
+</style><div id="wall"></div><div id="floor"></div><div id="pool"></div><svg id="gr" width="1080" height="1920"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1080" height="1920" filter="url(#n)"/></svg><canvas id="rf" width="1080" height="1920"></canvas><canvas id="ph" width="1080" height="1920"></canvas><div id="im"></div><div id="tx"></div><div id="ct"></div><div id="end"><img id="ic"><div id="nm"></div><div id="big"></div><div id="only"></div></div>
+<script src="/lift/three.min.js"></script><script src="/tools/iphone/phone3d.js"></script><script>
+/* THE STUDIO: the standard iPhones standing on a floor, one frame at a time. shape(list) puts them up; pose moves them.
+   A phone is { s: screen, x, y: how far its foot is off the floor, z, t: tilt, r: turn, l: lean, k: size (the screen's width in px) } */
+const $ = (i) => document.getElementById(i), Q = window.Q || 1, FL = 1478, R3 = Math.PI / 180;
+const cv = document.createElement('canvas'), R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(Q); R.setSize(1080, 1920, false); R.setClearColor(0, 0); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
+const Z = 3400, cam = new THREE.PerspectiveCamera(2 * Math.atan(960 / Z) / R3, 1080 / 1920, 200, 9000); cam.position.z = Z;
+const scene = new THREE.Scene(), root = new THREE.Group(); scene.add(root);
+const P = [], TX = {}; const LIFT = 1.128;   /* from the middle of the phone to its foot, in screen widths */
+async function tex(n) { if (TX[n]) return TX[n]; const im = new Image(); im.src = '/__s/' + n + '.png'; await im.decode(); const t = new THREE.Texture(im); t.encoding = THREE.sRGBEncoding; t.anisotropy = R.capabilities.getMaxAnisotropy(); t.needsUpdate = true; return TX[n] = t; }
+function phone(i) { if (!P[i]) { const p = P[i] = PHONE3D(R); p.setAccent('#ff6b35'); p.group.rotation.order = 'ZXY'; root.add(p.group); } return P[i]; }
+function pose(list, floor) {
+  P.forEach((p, i) => { p.group.visible = !!list[i]; });
+  list.forEach((q, i) => { const p = phone(i), k = q.k; p.group.visible = q.a !== 0; p.screen.material.map = TX[q.s]; p.screen.material.needsUpdate = true;
+    p.group.scale.setScalar(k); p.group.rotation.set(-(q.t || 0) * R3, (q.r || 0) * R3, -(q.l || 0) * R3); p.group.position.set(q.x || 0, 960 - FL + LIFT * k + (q.y || 0), q.z || 0); });
+  const put = (c) => { const g = $(c).getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 1080, 1920); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, 1080, 1920); return g; };
+  if (floor) { root.scale.y = -1; root.position.y = 2 * (960 - FL); R.render(scene, cam);
+    const g = put('rf'), f = g.createLinearGradient(0, FL - 20, 0, FL + 300); f.addColorStop(0, 'rgba(0,0,0,' + .42 * floor + ')'); f.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = f; g.fillRect(0, 0, 1080, 1920); root.scale.y = 1; root.position.y = 0; }
+  else $('rf').getContext('2d').clearRect(0, 0, 1080, 1920);
+  R.render(scene, cam); put('ph');
+  $('floor').style.top = FL - 40 + 'px'; $('pool').style.top = FL - 95 + 'px'; $('pool').style.opacity = $('floor').style.opacity = floor || 0;
+}
+/* the icon and the name as one, in the middle; v is how far the name has come out from behind the icon */
+function lock(A, v = 1, up = 0, o = 1) { const nm = $('nm'), ic = $('ic'); nm.textContent = A.name; const w = nm.offsetWidth, g = 30, x1 = 540 - (212 + g + w) / 2, x = 434 + (x1 - 434) * v; ic.style.left = x + 'px'; ic.style.transform = nm.style.transform = 'translateY(' + up + 'px)'; ic.style.opacity = o; nm.style.opacity = v > .01 ? 1 : 0;
+  const l = x + 212 + g - (1 - v) * (w + g + 60); nm.style.left = l + 'px'; const c = Math.max(-90, x + 160 - l); nm.style.clipPath = v > .995 ? 'none' : 'inset(-90px -90px -90px ' + c + 'px)'; ic.style.zIndex = 2; }
+function ending(A) { const b = $('big'); b.textContent = A.big; b.className = A.soon ? 'c' : ''; $('only').textContent = A.only; if (!A.soon) $('ct').innerHTML = '<div class="cta go" style="position:absolute;top:1178px">' + A.cta[1] + '</div>'; $('only').style.top = (A.soon ? 1150 : 1326) + 'px'; }
+const say = (h, o = {}) => { $('tx').innerHTML = '<div class="say" style="position:absolute;width:1080px;' + (o.top ? 'top:' + o.top + 'px' : '') + '"><h1 style="' + (o.fs ? 'font-size:' + o.fs + 'px' : '') + '">' + h[0] + '<b>' + h[1] + '</b></h1>' + (h[2] ? '<p>' + h[2] + '</p>' : '') + '</div>'; };
+</script>
