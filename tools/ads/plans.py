@@ -42,9 +42,9 @@ class Plans:
         if u <= e: return v * u
         w, c, d = u - e, 56., 1.3; x = min(w, d); return v * e + (v * x - (v - c) * (x ** 3 / d ** 2 - x ** 4 / (2 * d ** 3)) if w < d else (v + c) / 2 * d + c * (w - d))
     def _tex(s, n, step):
-        """a poster leaving: its button goes and it closes up over the space it left. A hairline of light runs round it, so black stands off black"""
-        u = step / 8; a = s.cards[n] * (1 - u) + s.posters[n] * u; h, w = a.shape[:2]; H2 = int(round(h - 46 * s.k * u)); m = slab(w, H2, 26 * s.k); i = int(round(1.5 * s.k)); inner = np.zeros_like(m); inner[i:H2 - i, i:w - i] = slab(w - 2 * i, H2 - 2 * i, 26 * s.k - i)
-        rim = (m - inner)[..., None] * np.linspace(.46, .20, H2, dtype=np.float32)[:, None, None] * u; a = a[:H2] * (1 - rim) + rim; return np.concatenate([lin(a) * m[..., None], m[..., None]], 2)
+        """a poster leaving: its button goes first, and then it closes up over the space it left. A hairline of light runs round it, so black stands off black"""
+        p, u = lim(step / 4), smooth((step - 3) / 9); a = s.cards[n] * (1 - p) + s.posters[n] * p; h, w = a.shape[:2]; H2 = int(round(h - 46 * s.k * u)); m = slab(w, H2, 26 * s.k); i = int(round(1.5 * s.k)); inner = np.zeros_like(m); inner[i:H2 - i, i:w - i] = slab(w - 2 * i, H2 - 2 * i, 26 * s.k - i)
+        rim = (m - inner)[..., None] * np.linspace(.46, .20, H2, dtype=np.float32)[:, None, None] * lim(step / 12); a = a[:H2] * (1 - rim) + rim; return np.concatenate([lin(a) * m[..., None], m[..., None]], 2)
     def cam(s, t): e = swing((t - s.t0) / 1.35); return [s.place1[j] * (1 - e) + s.mid[j] * e for j in (0, 1)], s.size1 * (1 - e) + s.size * e, e
     def pose_at(s, t):
         f = (t - s.t0) * FPS; a, b = s.near(f); pa, pb = s.meta(a)['P'], s.meta(b)['P']; u = 0 if a == b else (f - a) / (b - a); return {k: pa[k] * (1 - u) + pb[k] * u for k in pa}
@@ -62,7 +62,7 @@ class Plans:
         def mid(q): c = s.place(n, q)[0]; pl, sz, _ = s.cam(q); d = s.pose_at(q)['dist']; g = sz * U * d / (d - c[2]); return pl[0] + c[0] * g, pl[1] - c[1] * g
         a, b = mid(max(s.T['out'][n], t - shutter / 2 / FPS)), mid(t + shutter / 2 / FPS); soft = int(np.clip(np.ceil(np.hypot(a[0] - b[0], a[1] - b[1]) / 1.6), 1, 15)); out = 0; hit = [(k + .5) / soft - .5 for k in range(soft)]; z = 0
         for d in hit:
-            q = max(s.T['out'][n], t + d * shutter / FPS); c, M, w, u, th = s.place(n, q); place, size, _ = s.cam(q); dist = s.pose_at(q)['dist']; tex = s.tex(n, int(round(8 * smooth(u / .45)))); h = w * tex.shape[0] / tex.shape[1]; c = c + M[:, 1] * (w * CARD[1] / CARD[0] - h) / 2
+            q = max(s.T['out'][n], t + d * shutter / FPS); c, M, w, u, th = s.place(n, q); place, size, _ = s.cam(q); dist = s.pose_at(q)['dist']; tex = s.tex(n, int(round(12 * lim(u / .5)))); h = w * tex.shape[0] / tex.shape[1]; c = c + M[:, 1] * (w * CARD[1] / CARD[0] - h) / 2
             far = lim(-c[2] / R); k = (1 - .62 * far) * (1 - .16 * abs(np.sin(th)) * u); face = warp(tex, s.quad(c, M, w, h, dist, place, size), W, H, 2)
             if u > .02:   # the thin side of it, catching the colour behind
                 side = np.zeros((H, W), np.float32)
