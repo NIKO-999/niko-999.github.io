@@ -2174,7 +2174,8 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-sheet.is-mid { background: var(--sheet) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .lf-sheet.is-mid.is-up:has(~ .lf-sheet.is-mid.is-up) { opacity: 0; transform: scale(.96); }
 .lf-sheet.is-mid.is-drag { transition: none; } .lf-sheet.is-mid::after { display: none; }
-.lf-sheet.is-mid .lf-grab { height: 12px; visibility: hidden; } .lf-sheet.is-mid .lf-sh-bd { padding-bottom: 16px; }
+/* the body is as tall as what is in it, never a share of the card (the sheets' flex: 1): this card is held top and bottom, and an iPhone up to iOS 26.0 reads that share as nothing, so Settings opened as its title */
+.lf-sheet.is-mid .lf-grab { height: 12px; visibility: hidden; } .lf-sheet.is-mid .lf-sh-bd { flex: 0 1 auto; padding-bottom: 16px; }
 @media (prefers-reduced-motion: reduce) { .lf-sheet.is-mid, .lf-sheet.is-mid.is-up { transform: none; transition: opacity .2s; } }
 @media (prefers-reduced-motion: reduce) { .st-t i { transition: none; } .st-t:active i { transform: none; } }
 .icl-r.lf-bshow { min-height: 44px; margin: 0; font-size: 15px; color: var(--ink); } .icl-s { margin: 0 2px 10px; font-size: 13px; line-height: 1.35; color: var(--dim); } .icl-2 { display: flex; gap: 10px; margin: 0 0 12px; } .icl-2 .lf-btn { flex: 1; } .icl-b p { margin: 0 0 6px; font-size: 16px; line-height: 1.4; color: var(--dim); }

@@ -828,7 +828,7 @@ Single-file apps that share a design system:
   iOS 26.0 reads that share as nothing (80 px, where 184 was meant); 26.5 and Chromium do not, so
   nothing here showed it. Found by running the page in Playwright's WebKit, old versions
   included, from a throwaway workflow on GitHub's machines: the way to ask an iPhone from here.
-  Solva's `.lf-sheet.is-mid` has the same rule and the same fault.
+  Solva's `.lf-sheet.is-mid` had the same rule and the same fault (build 300, on the App Store, has it) and takes the same line.
   PROGRESS IS ONE BIG CHART AND THE ICONS CHANGE IT, on request, chosen off three drawn over
   the real page (icons that open pop-ups, this, and six small charts). It was six cards of
   charts down two screens. `fuProgAll` works the six out for the range, `fuProgHero` draws the
