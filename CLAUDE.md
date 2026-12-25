@@ -257,9 +257,9 @@ Single-file apps that share a design system:
   is about that page and `site.html`, except the bar over them.
   Its site is `solva/` (`lift/about/` only forwards there): `index.html` is a bar
   over a frame, whose icon opens the looks to pick from, on request (a row of all
-  eight was there first),
+  of them was there first; Solvas was one of them and was taken out on request),
   `colour.html` the seven colours (one page, the hash says which), `site.html`
-  Solvas. The split scene is about guesswork, on request: three
+  Solvas, which nothing links to now. The split scene is about guesswork, on request: three
   questions turned over to answers counted off the split drawn under them, then
   "Guesswork, gone." The scene after the split is the month, wrapped (`story.js`), chosen after
   a calendar and then progressive overload were both turned down: four pages of
