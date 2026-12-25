@@ -785,6 +785,20 @@ Single-file apps that share a design system:
   as before. A friend's day and the target card keep the gauge and the three
   columns (`.fu-sum`, `.fu-mac`): the new rules are `#fuSum`'s own. The bar
   and its plus end where the cards end.
+  TODAY IS ONE RING NOW, AND WHAT EXPLAINS IT IS FOLDED AWAY, on report ("it's
+  just a lot going on, especially that with the cheat meal thing at the top"),
+  chosen off five drawn over the real screen (one number, this, a solid colour
+  card, a slim bar, the week as bars). It replaces the summary card and the
+  week card above, and the meals under it were left alone on request. What is
+  left in a wide thin ring on the page itself, no card; the macros as three
+  figures under it with no bars (`fuMacFigs`; the target card keeps
+  `fuMacBars`); then an arrow (`#fuMore`, kept in `fuel2.sum.v1`, shut by
+  default) over Eaten, Food goal, Training and the cheat day's switch, which
+  left the head. The week is seven letters with a mark each, a dash under the
+  day shown, and the day's own name (`#fuDates`) turns them into their dates
+  with the weeks before behind an arrow; the day arrows went. The streak is a
+  flame and its number at the end of that line. An arrow here is ONLY the
+  arrow, on request: no circle, box or shadow round it.
   Friends is put away for now (`FR_HIDE`; `fuel2.frshow.v1` shows it on one
   phone, which is how the suite reaches it) while its layout is chosen.
   Behind that switch it is a card a person, and the card is their TODAY
