@@ -142,6 +142,10 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  ANY IPHONE SHOWN, in a video, an ad, the site, a mock-up or a store picture, is the
+  gold standard one, on request ("make this the golden standard"): READ
+  `docs/IPHONE-GOLD-STANDARD.md` FIRST. `tools/iphone/phone3d.js` is the phone and
+  `tools/iphone/shot.js` makes stills and video frames of it. Never draw another.
   ANY NEW MEDAL OR BADGE, festive or not, is held to the festive ones, on request
   ("those will be a gold standard"): READ `docs/MEDALS-GOLD-STANDARD.md` FIRST,
   and judge it beside them with `tools/badge-compare.js`.
