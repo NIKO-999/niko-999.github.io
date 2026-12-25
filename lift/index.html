@@ -964,6 +964,8 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-session .is-live .is-next input::placeholder { color: var(--dim); }
 .lf-session .is-live .is-next > .lf-sn { color: var(--log-i); }
 .lf-session .is-live .is-next > .lf-ssr-n { color: var(--log-i); box-shadow: inset 0 0 0 1.5px var(--log); }
+.lf-sso-p { display: grid; justify-items: center; gap: 8px; padding: 14px 12px; border-radius: 18px; background: var(--card2); text-align: center; font-size: 16px; }
+.lf-sso-p svg { width: 20px; height: 20px; fill: none; stroke: var(--log-i); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .lf-ex.is-lit { animation: lf-lit .6s ease-out; }
 @keyframes lf-lit { from { box-shadow: 0 0 0 1px transparent, 0 0 26px transparent; } }
 @media (prefers-reduced-motion: reduce) { .lf-ex.is-lit { animation: none; } }
@@ -7527,8 +7529,22 @@ function lfGoLive(e, work) {
   if (act.cal || e.ss || sq.length < 3 || sq[0] !== k || sq[1] === k || !lfUndone(e.id)) return null;
   var o = act.x.filter(function (q) { return q.id === sq[1] && !q.ss && act.co.indexOf(q.id) >= 0; })[0], pk = [k, sq[1]].sort().join('|');
   if (!o || (act.sso || []).indexOf(pk) >= 0) return null;
-  act.sso = (act.sso || []).concat(pk);
-  return function () { lfToast('Going back and forth?', function () { if (!act || act.x.indexOf(e) < 0 || act.x.indexOf(o) < 0 || e.ss || o.ss) return; var a = act.x.indexOf(o) < act.x.indexOf(e) ? o : e; lfSsPend = a; lfSsToggle(a === e ? o : e); lfToast('Superset made'); }, 'Make superset', 7000); };
+  return function () { lfSsOffer(e, o, pk); };
+}
+/* DO YOU WANT TO SUPERSET THESE TWO: a pop-up in the middle, on request, where it was a line at the foot. A moment after the tick, so a record's burst is seen and the next press cannot land on it; asked once a pair, and No is the end of it. */
+function lfSsOffer(e, o, pk) {
+  var a = act, ok = function () { return act === a && a.x.indexOf(e) >= 0 && a.x.indexOf(o) >= 0 && !e.ss && !o.ss && !!lfUndone(e.id) && !!lfUndone(o.id); };
+  setTimeout(function () {
+    if (!ok() || !sessSheet || stack[stack.length - 1] !== sessSheet || lfDg) return;
+    a.sso = (a.sso || []).concat(pk); lfSaveAct();
+    var f = a.x.indexOf(o) < a.x.indexOf(e) ? o : e, l = f === e ? o : e;
+    var b = el('<div class="lf-sso"><div class="lf-sso-p"><b></b>' + TR_LINK + '<b></b></div></div>');
+    $$('b', b)[0].textContent = f.n; $$('b', b)[1].textContent = l.n;
+    var no = el('<button type="button" class="lf-btn">No thanks</button>'), go = el('<button type="button" class="lf-btn is-log">Superset</button>');
+    var s = lfSheet({ title: 'Superset these two?', body: b, foot: [no, go], cls: 'is-mid', key: 'sso', x: false });
+    no.addEventListener('click', function () { s.close(); });
+    go.addEventListener('click', function () { s.close(); if (!ok()) return; lfSsPend = f; lfSsToggle(l); });
+  }, 700);
 }
 /* the last set of one hands over to the next */
 function lfHandOn(nx) { act.cur = nx.id; act.co = (act.co || []).filter(function (id) { return id !== nx.id; }); }

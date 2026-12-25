@@ -650,10 +650,19 @@ const freeze = (at) => `(() => {
     await tick(B); await tick(A);
     ok('ticking lights them again', await lit() === want(A, B), await lit());
     await tick(B);
-    const offer = page.locator('.lf-toast button');
-    ok('going back and forth offers a superset, and makes none by itself', await offer.count() === 1 && await offer.textContent() === 'Make superset' && await page.locator('.lf-ex.is-ssc').count() === 0);
-    await offer.click(); await settle(page);
-    ok('pressing it joins the two in one card, lit once, with every set kept', await page.locator('.lf-ex.is-ssc.is-live').count() === 1 && await page.locator('.lf-session .lf-ex.is-live').count() === 1 && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.filter((e) => e.ss).reduce((n, e) => n + e.sets.filter((q) => q.ok).length, 0)) >= 4);
+    await page.waitForTimeout(900);
+    const pop = page.locator('.lf-sheet.is-mid.is-up'), bx = await pop.count() === 1 ? await pop.boundingBox() : null;
+    ok('going back and forth asks, in a pop-up in the middle, whether to superset the two, and makes none by itself', !!bx && Math.abs(bx.x + bx.width / 2 - 195) < 2 && Math.abs(bx.y + bx.height / 2 - 422) < 24 && /Superset these two\?/.test(await pop.textContent()) && await page.locator('.lf-ex.is-ssc').count() === 0, bx);
+    if (bx) await pop.getByRole('button', { name: 'No thanks' }).click(); await page.waitForTimeout(500);
+    await tick(A); await page.waitForTimeout(900);
+    ok('No thanks leaves them apart, and the same two are not asked about again', await pop.count() === 0 && await page.locator('.lf-ex.is-ssc').count() === 0);
+    const back = JSON.parse(await page.evaluate(() => localStorage.getItem('lift.active.v1'))); back.sso = []; back.x.forEach((e) => { e.sets.push({ w: '', r: '', ok: 0 }, { w: '', r: '', ok: 0 }); });
+    await c.addInitScript((v) => { if (!sessionStorage.getItem('sso')) { sessionStorage.setItem('sso', '1'); localStorage.setItem('lift.active.v1', v); } }, JSON.stringify(back));
+    await page.reload(); await page.waitForTimeout(500);
+    await page.evaluate(() => { if (!document.querySelector('.lf-session')) document.querySelector('#lfGo').click(); }); await page.waitForTimeout(900);
+    await tick(B); await page.waitForTimeout(900);
+    if (await pop.count()) await pop.getByRole('button', { name: 'Superset', exact: true }).click(); await page.waitForTimeout(700);
+    ok('Superset joins the two in one card, lit once, with every set kept', await page.locator('.lf-ex.is-ssc.is-live').count() === 1 && await page.locator('.lf-session .lf-ex.is-live').count() === 1 && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.filter((e) => e.ss).reduce((n, e) => n + e.sets.filter((q) => q.ok).length, 0)) >= 4);
     await c.close();
   }
   {

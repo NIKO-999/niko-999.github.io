@@ -57,8 +57,8 @@ Single-file apps that share a design system:
   THE EXERCISE YOU ARE ON HAS A SOFT GLOW, on request, in place of the pin that
   locked the others (`lfLive`, `act.cur`, `act.co`). Ticking a set makes it current
   until it is finished; opening another to look moves nothing. Sets in a second one
-  while the first is part way light both, and going back and forth offers a superset
-  once (`lfGoLive`), never makes one. The ring icon where the pin was switches to
+  while the first is part way light both, and going back and forth asks in a
+  pop-up in the middle, once a pair (`lfSsOffer`), and never makes one itself. The ring icon where the pin was switches to
   that one alone, or lets it go. Nothing is locked. Soft, still, picked over a
   stronger one. A finished exercise slides to the bottom a beat later (`lfSinkSoon`),
   never while you type or drag. The Watch and the lock screen follow the current one.
