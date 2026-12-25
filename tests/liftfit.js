@@ -1246,10 +1246,11 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const [A, B, C0, R1, M0, S3] = await Promise.all([go(D('z', '2026-10-30', 'Push A', push(100, 60, 14)), { app: 1 }), go(D('z', '2026-10-30', 'Push A', push(100, 65, 16))), go(D('z', '2026-10-30', 'Push A', push(95, 60, 14))), go(D('z', '2026-10-30', 'Cardio', [], { cd: { k: 'row', m: 25 } })), go(D('z', '2026-10-30', 'Push A', push(95, 60, 14), { s: 0, e: 0 })), go(D('z', '2026-10-30', 'Upper body strength and conditioning', push(100, 60, 14)), { ctx: { viewport: { width: 320, height: 568 } } })]);
     {
       const p = A.p, st = await p.evaluate(() => ({ tabs: ['#lfShStk', '#lfShPh'].map((q) => document.querySelector(q).getAttribute('aria-pressed')).join(), n: document.querySelectorAll('.lf-tk-g button').length, vid: document.querySelectorAll('#lfPhShare').length, foot: [...document.querySelectorAll('.lf-sheet:last-of-type .lf-sh-ft button')].map((q) => q.textContent).join('|') }));
-      ok('Share to story opens on the stickers, fifteen of them', st.tabs === 'true,false' && st.n === 15 && st.vid === 0 && st.foot === 'Copy|Add to story', st);
+      ok('Share to story opens on the stickers, eighteen of them', st.tabs === 'true,false' && st.n === 18 && st.vid === 0 && st.foot === 'Copy|Add to story', st);
       const all = await every(p), bad = all.filter(([n, t]) => !(t.includes('pusha') && t.includes('58') && t.includes('18') && t.includes('fri') && t.includes('30') && t.includes('oct') && t.includes('barbellbenchpress') && t.includes('100kg')));
-      ok('every one has the name, the minutes, the sets, the day, and the record with its weight', all.length === 15 && !bad.length, bad);
-      ok('every one carries the app\'s icon, once', all.length === 15 && all.every((q) => q[4] === 1), all.filter((q) => q[4] !== 1).map((q) => [q[0], q[4]]));
+      ok('every one has the name, the minutes, the sets, the day, and the record with its weight', all.length === 18 && !bad.length, bad);
+      const pics = all.filter((q) => q[4]).map((q) => q[0] + q[4]).join();
+      ok('the app\'s icon is on the three a phone would show it on, its bar is printed on two, and no other has either', pics === 'Notification1,Live activity1,AirDrop1,Receipt1,Boarding pass1', pics);
       ok('and nothing else: no reps, volume or streak', all.every(([, t]) => !/reps|moved|streak|badge|×/.test(t)), all.filter(([, t]) => /reps|moved|streak|badge|×/.test(t)));
       await p.click('.lf-tk-g [data-n="Receipt"]'); await p.click('#lfTkCopy'); await p.waitForFunction(() => window.__calls.some((q) => q[0] === 'shareSticker')); await p.waitForTimeout(200);
       const said = await p.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || ''); await p.click('#lfTkAdd'); await p.waitForFunction(() => window.__calls.filter((q) => q[0] === 'shareSticker').length === 2);
@@ -1257,7 +1258,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       ok('in the app Copy and Add to story hand over the sticker as a sharp picture with nothing behind it', /Copied/.test(said) && sent.kinds === 'copy,instagram' && sent.w > 900 && sent.clear === '0,0' && sent.mid === 255, [said, sent]);
       await p.click('#lfShPh'); await p.waitForTimeout(900); const v = await p.evaluate(() => [document.querySelectorAll('.lf-ph-g button').length, document.querySelectorAll('.lf-tk-g').length].join());
       await p.click('#lfShStk'); await p.waitForTimeout(900); const w = await p.evaluate(() => [document.querySelectorAll('.lf-ph-g').length, document.querySelectorAll('.lf-tk-g button').length, document.querySelector('.lf-tk-g [data-n="Receipt"]').getAttribute('aria-pressed')].join());
-      ok('Photos is one tab away, and the stickers are as they were when you come back', v === '14,0' && w === '0,15,true', [v, w]);
+      ok('Photos is one tab away, and the stickers are as they were when you come back', v === '14,0' && w === '0,18,true', [v, w]);
       await p.reload(); await p.waitForTimeout(700); await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p); await p.waitForTimeout(400);
       ok('the one you picked is picked next time', await p.evaluate(() => document.querySelector('.lf-tk-g [aria-pressed="true"]').dataset.n) === 'Receipt');
     }
@@ -1268,8 +1269,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       ok('in a browser Add to story shares the picture as a file', s === 'solva-2026-10-30.png,image/png,true', s);
     }
     {
-      const all = await every(R1.p); ok('cardio on its own says its minutes, never "0 sets", and is not offered the one that counts them', all.length === 14 && !all.some(([n]) => n === 'Combo') && all.every(([, t]) => t.includes('25') && !/set/.test(t)), all.filter(([, t]) => !t.includes('25') || /set/.test(t)));
-      const m = await every(M0.p); ok('a workout with no times on it has no clock stickers and claims no minutes', m.length === 13 && !m.some(([n, t]) => n === 'Alarm' || n === 'Lock screen' || /min|time/.test(t)), m.map((q) => q[0]));
+      const all = await every(R1.p); ok('cardio on its own says its minutes, never "0 sets", and is not offered the one that counts them', all.length === 17 && !all.some(([n]) => n === 'Combo') && all.every(([, t]) => t.includes('25') && !/set/.test(t)), all.filter(([, t]) => !t.includes('25') || /set/.test(t)));
+      const m = await every(M0.p); ok('a workout with no times on it has no clock stickers and claims no minutes', m.length === 15 && !m.some(([n, t]) => n === 'Alarm' || n === 'Lock screen' || n === 'Live activity' || /min|time/.test(t)), m.map((q) => q[0]));
       const all3 = await every(S3.p), g = await S3.p.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(), pv = document.querySelector('#lfTkPv').getBoundingClientRect(), cv = document.querySelector('#lfTkPv canvas').getBoundingClientRect(); return { small: [...sh.querySelectorAll('button')].filter((q) => { const r = q.getBoundingClientRect(); return r.width < 44 || r.height < 38; }).length, side: sh.scrollWidth > sh.clientWidth || document.documentElement.scrollWidth > innerWidth, fits: cv.width <= pv.width + 1 && cv.height <= pv.height + 1 }; });
       ok('a long name is whole on every one, never cut with dots', all3.every(([, t]) => !t.includes('\u2026') && t.includes('upperbodystrength') && t.includes('conditioning')), all3.filter(([, t]) => t.includes('\u2026') || !t.includes('conditioning')));
       ok('on the smallest phone every button can be pressed and nothing runs off the side', g.small === 0 && !g.side && g.fits, g);
