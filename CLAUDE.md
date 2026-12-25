@@ -134,6 +134,9 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  ANY NEW MEDAL OR BADGE, festive or not, is held to the festive ones, on request
+  ("those will be a gold standard"): READ `docs/MEDALS-GOLD-STANDARD.md` FIRST,
+  and judge it beside them with `tools/badge-compare.js`.
   THE FESTIVE BADGES ARE THINGS, NOT PINS, on request ("rare badges for days
   like Christmas Eve, Christmas Day and New Year's, with their own rare look"):
   a tier of their own (`x`, Festive) in `BD_SCENE`, drawn whole in 3D. A snow
@@ -184,7 +187,9 @@ Single-file apps that share a design system:
   colour (`signoff`), on request; the widgets and Watch are drawn off
   `ios-wrapper/native`. Solva is ON the App Store (since
   November 2026), so nothing on the site says coming soon: Get Solva sits in the
-  bar and again at the foot, and the bar's goes while the foot's is up. The closing list (`extras`) is four features the owner
+  bar, and at the foot it is a faint Get now under the word Solva that slides out
+  from behind the icon with it, on request, in place of a white button. The bar's
+  goes while that one is up. The closing list (`extras`) is four features the owner
   named, each with a small drawing in place of a tick: warm-ups and drop sets,
   the cycle, the calendar as that look draws it, and friends. A change to either is made here too. The globe's 184 million is IHRSA's count for
   2019; the 230 million often quoted was its goal for 2030, not a count.
