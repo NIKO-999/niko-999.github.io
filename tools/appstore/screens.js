@@ -1,8 +1,8 @@
-/* THE APP'S OWN SCREENS FOR THE APP STORE PHOTOS, in the gold look, over an invented record.
+/* THE APP'S OWN SCREENS FOR THE APP STORE PHOTOS, in one look (SKIN=ember, or gold), over an invented record.
      OUT=raw node screens.js home,coach,trend ...     DPR=3 by default */
 const fs = require('fs'), { openApp, seed } = require('../ads/app.js');
 const NAME = 'Strength & Conditioning';
-const WHAT = process.argv[2].split(','), OUT = process.env.OUT || 'raw', DPR = +process.env.DPR || 3, SKIN = process.env.SKIN || 'gold';
+const WHAT = process.argv[2].split(','), OUT = process.env.OUT || 'raw', DPR = +process.env.DPR || 3, SKIN = process.env.SKIN || 'ember';
 /* ONE DAY FOR EVERY PHOTO, on request ("make it so it matches up"): a Wednesday, Legs A, so today, the workout, the Watch, progress and the stickers all tell of the same session */
 const DATE = [2026, 9, 28, 18, 40], NOW = new Date(...DATE).getTime(), CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ'.replace(/[IO]/g, '');
 /* a strong, invented year and a half: the website's own week with the three big lifts put in, every lift still climbing */

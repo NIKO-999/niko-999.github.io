@@ -1,8 +1,8 @@
-/* THE APP'S OWN STORY STICKERS, each on nothing, in the gold look, off one invented workout.
+/* THE APP'S OWN STORY STICKERS, each on nothing, in one look (SKIN=ember, or gold), off one invented workout.
      OUT=raw node stickers.js [index.html to read them from; the app in this folder when left out] */
 const fs = require('fs'), path = require('path'), { openApp } = require('../ads/app.js'), OUT = process.env.OUT || 'raw', SRC = process.argv[2] || path.join(__dirname, '../../lift/index.html');
 (async () => {
-  const p = await openApp({ mode: 'dark', skin: process.env.SKIN || 'gold', dpr: 2 }); let t = fs.readFileSync(SRC, 'utf8'); const i = t.lastIndexOf('})();');
+  const p = await openApp({ mode: 'dark', skin: process.env.SKIN || 'ember', dpr: 2 }); let t = fs.readFileSync(SRC, 'utf8'); const i = t.lastIndexOf('})();');
   t = t.slice(0, i) + 'window.__tk = { S, lfCardWorkout, lfTkData, lfTkPal, lfTkFonts, lfTkNames, lfTkDraw };' + t.slice(i);
   await p.route(/\/lift\/(index\.html)?(\?.*)?$/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: t })); await p.evaluate(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); }); await p.goto(p.url().split('?')[0] + '?tk'); await p.waitForTimeout(1500);
   const L = await p.evaluate(async () => {
