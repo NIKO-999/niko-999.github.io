@@ -22187,9 +22187,9 @@ function lfNeu(h) {
    d / l are the fill on the dark / light page, di / li the colour as type; every pair is measured to read (4.6 to 1 or better). ic is the name iOS knows the icon by, '' being the one the app ships with. */
 var LF_SKN = {
   violet: { n: 'Violet', ic: 'AppIcon-Violet', d: '#a35aed', l: '#7a3cc4', di: '#b57df2', li: '#6a32b0' },
-  gold: { n: 'Gold', ic: '', d: '#d3a566', l: '#93683c', di: '#d3a566', li: '#7d5730' },
+  gold: { n: 'Gold', ic: 'AppIcon-Gold', d: '#d3a566', l: '#93683c', di: '#d3a566', li: '#7d5730' },
   graphite: { n: 'Graphite', ic: 'AppIcon-Graphite', d: '#b3b7c1', l: '#6a6d77', di: '#b3b7c1', li: '#585b64' },
-  ember: { n: 'Ember', ic: 'AppIcon-Ember', d: '#ff6b35', l: '#cf4419', di: '#ff7a48', li: '#b53a15' },
+  ember: { n: 'Ember', ic: '', d: '#ff6b35', l: '#cf4419', di: '#ff7a48', li: '#b53a15' },
   green: { n: 'Green', ic: 'AppIcon-Green', d: '#4fd06b', l: '#1c7f3a', di: '#4fd06b', li: '#17692f' },
   teal: { n: 'Teal', ic: 'AppIcon-Teal', d: '#36c5b8', l: '#147a75', di: '#36c5b8', li: '#106964' },
   pink: { n: 'Pink', ic: 'AppIcon-Pink', d: '#ff7eb6', l: '#cc3d7e', di: '#ff8abd', li: '#ad2b67' }
@@ -22208,8 +22208,8 @@ function lfSknNear(h) {
 function lfSknKey() {
   var k = null; try { k = localStorage.getItem('lift.skin.v1'); } catch (e) {}
   if (k && LF_SKN.hasOwnProperty(k)) return k;
-  /* nothing saved at all is somebody new: they start on Gold, the icon they just installed (it was Violet), and their profile on the sand that goes with it */
-  if (LF_FIRST && lfAccent() === null) k = 'gold'; else k = lfSknNear(lfAccent());
+  /* nothing saved at all is somebody new: they start on Ember, the icon they just installed, and their profile on the same orange */
+  if (LF_FIRST && lfAccent() === null) { k = 'ember'; try { localStorage.setItem('lift.accent.v1', '16'); } catch (e) {} } else k = lfSknNear(lfAccent());
   try { localStorage.setItem('lift.skin.v1', k); } catch (e) {}
   return k;
 }
@@ -22221,7 +22221,7 @@ function lfSknSet(k) {
 /* the icon is changed only by a press, never by itself: iOS puts up its own note when it changes, and that must answer something you did */
 function lfHomeIcon(name) { try { if (LF_WGT && LF_WGT.setIcon) { var r = LF_WGT.setIcon({ name: name }); if (r && r.catch) r.catch(function () {}); } } catch (e) {} }
 /* on the website the icon is whatever the page names when it is added to the Home Screen. Solvas has its own, whatever the colour under it is. */
-function lfSknLink() { lfAppIcon(); var a = document.querySelector('link[rel="apple-touch-icon"]'), k = lfBali.on ? 'solvas' : lfSknKey(); if (a) a.setAttribute('href', k === 'gold' ? 'icon-180.png' : 'icons/' + k + '.png'); }
+function lfSknLink() { lfAppIcon(); var a = document.querySelector('link[rel="apple-touch-icon"]'), k = lfBali.on ? 'solvas' : lfSknKey(); if (a) a.setAttribute('href', k === 'ember' ? 'icon-180.png' : 'icons/' + k + '.png'); }
 function lfAccName(h) { var n = lfNeu(h) || lfTheme(h); return h === null || h === undefined ? 'Cream' : n ? n.n : lfHueName(h); }
 function lfRgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); }); }
 /* the PROFILE colour: kept and sent to friends. The app's own colour does not move with it. */

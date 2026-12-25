@@ -147,8 +147,8 @@ Single-file apps that share a design system:
   is one of seven (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink); it
   dresses the app, share cards and widgets, changes the Home Screen icon
   (`setIcon` on the plugin, only ever on a press) and is never sent.
-  GOLD IS THE ICON IN THE BUILD AND WHAT SOMEBODY NEW STARTS ON, on request (it was
-  violet, now `AppIcon-Violet`); `AppIcon-Gold` stays for whoever had picked it, and
+  EMBER IS THE ICON IN THE BUILD AND WHAT SOMEBODY NEW STARTS ON, on request (it was
+  violet, then gold for an hour); `AppIcon-Ember` stays for whoever had picked it, and
   nobody's own app colour moves.
   `lift.accent.v1` is the one bar of hues, plus earned colours: your name's dot,
   ring and row to friends, and nothing in the app. An old wheel colour moves to
@@ -328,7 +328,7 @@ Single-file apps that share a design system:
   itself), so it goes from one to the other. It has no Get
   Solva, on request: it fades out, the emblem comes back up, and it ends on
   "Completely free.", Download today and a small, thin, grey "Only for iPhone".
-  The App Store photos are ten in gold (`tools/appstore/make.sh`, its README has the
+  The App Store photos are ten in ember, or gold with `SKIN=gold` (`tools/appstore/make.sh`, its README has the
   choices): the violet set's layout, its flat pills in gold (never glass) and no badges, on request, one of stickers, one of the Watch. The 3D Watch is `tools/watch/watch.py`,
   silver on request.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
@@ -672,7 +672,7 @@ Single-file apps that share a design system:
   glow as Lift's in gold where Lift's is violet, so the two read as siblings: both are written
   to every size by `tools/make-icons.js`, never edited by hand.
   GOLD IS THE ONE IT STARTS ON AND THE ONE THE APP STORE SHOWS, on request
-  (Solva has followed): the built-in iPhone icon, the website's icons, the
+  (Solva is ember): the built-in iPhone icon, the website's icons, the
   picker and the widgets of a phone that has chosen nothing. Violet has a name
   of its own (`AppIcon-Violet`), and `AppIcon-Gold` stays in the build for
   anybody who had picked it.

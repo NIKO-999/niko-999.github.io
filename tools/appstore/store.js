@@ -1,11 +1,17 @@
-/* THE TEN APP STORE PHOTOS, in gold. One long strip, cut into ten, so the glowing line and the pills run off one photo onto the next.
+/* THE TEN APP STORE PHOTOS, in one look (SKIN=ember, the default, or gold). One long strip, cut into ten, so the glowing line and the pills run off one photo onto the next.
      node store.js phones   the gold standard iPhone (tools/iphone) with each screen on it, at its angle
      node store.js          the photos, at every size in SIZES
    It wants raw/ from screens.js and faces.js, bar-dark.png from ../ads/bar.js, and watch-front.png and watch-back.png from ../watch/watch.py: see make.sh */
 const fs = require('fs'), path = require('path'), { execFile } = require('child_process'), { chromium } = require('playwright');
 const DIR = process.env.DIR || '.', RAW = DIR + '/raw', PH = DIR + '/phones', OUT = DIR + '/out', ROOT = path.join(__dirname, '../..');
 const W = 393, H = 854, SIZES = { '6.9': [1320, 2868], '6.3': [1179, 2556] };
-/* white, gold, the screen, and how the phone stands: tilt, turn, lean */
+/* THE LOOK: light, the colour, deep, what is written on it, a flat pill's ground and edge, and the page from top to foot. The colours are LF_SKN's own */
+const LOOKS = {
+  ember: { hi: '#ffc09f', ac: '#ff6b35', lo: '#e04a1c', p1: '#ff9466', p3: '#ee5522', on: '#1c0704', pg: '#180d09', pe: '#96401f', bg: '#08080a,#0b0807 50%,#190c07' },
+  gold: { hi: '#f3d6a2', ac: '#d3a566', lo: '#b98645', p1: '#efcd94', p3: '#c79550', on: '#1a1207', pg: '#17130e', pe: '#8a6636', bg: '#08080a,#0a0908 50%,#15100a' }
+};
+const C = LOOKS[process.env.SKIN || 'ember'], A = (o) => 'rgba(' + [1, 3, 5].map((i) => parseInt(C.ac.slice(i, i + 2), 16)) + ',' + o + ')';
+/* white, the colour, the screen, and how the phone stands: tilt, turn, lean */
 const SHOTS = [
   { n: '01-today', a: 'Know exactly<br>what to train.', b: 'Every day.', s: 'home', at: '4,-18,6' },
   { n: '02-coach', a: 'A coach during', b: 'your workout', s: 'coach', at: '3,16,-2' },
@@ -31,7 +37,7 @@ async function phones() {
   const L = SHOTS.filter((s) => s.s);
   for (const s of L) { await p.setContent(`<style>body{margin:0;background:#000;width:402px;height:870px;overflow:hidden;position:relative}img{position:absolute;left:0;top:0;width:402px}</style><img src="${uri(RAW + '/' + s.s + '.png')}"><img src="${uri(RAW + '/bar-dark.png')}">`); await p.waitForTimeout(60); await p.screenshot({ path: PH + '/' + s.s + '-screen.png' }); }
   await b.close();
-  const one = (s) => new Promise((ok, no) => execFile('node', [ROOT + '/tools/iphone/shot.js', PH + '/' + s.s + '-screen.png', PH + '/' + s.s, s.at], { env: { ...process.env, SIZE: '1500x2400', PH: '.9', ACCENT: '#d3a566' } }, (e, o, r) => (e ? no(new Error(r)) : ok())));
+  const one = (s) => new Promise((ok, no) => execFile('node', [ROOT + '/tools/iphone/shot.js', PH + '/' + s.s + '-screen.png', PH + '/' + s.s, s.at], { env: { ...process.env, SIZE: '1500x2400', PH: '.9', ACCENT: C.ac } }, (e, o, r) => (e ? no(new Error(r)) : ok())));
   for (let i = 0; i < L.length; i += 3) await Promise.all(L.slice(i, i + 3).map(one)); console.log('phones', L.length);
 }
 function strip() {
@@ -46,21 +52,21 @@ function strip() {
   @font-face{font-family:Inter;src:url(${font});font-weight:100 900}
   *{margin:0;box-sizing:border-box}
   html{overflow:hidden;background:#08080a}body{width:${N * W}px;height:${H}px;overflow:hidden;background:#08080a;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
-  .bg{position:absolute;inset:0;background:linear-gradient(#08080a,#0a0908 50%,#15100a)}
+  .bg{position:absolute;inset:0;background:linear-gradient(${C.bg})}
   section{position:absolute;top:0;width:${W}px;height:${H}px}
-  section::before{content:'';position:absolute;inset:0;background:radial-gradient(75% 46% at 50% 62%,rgba(211,165,102,.17),transparent 72%)}
+  section::before{content:'';position:absolute;inset:0;background:radial-gradient(75% 46% at 50% 62%,${A(.17)},transparent 72%)}
   h1{position:absolute;z-index:3;top:62px;left:0;right:0;text-align:center;color:#fff;font-size:46px;line-height:.98;font-weight:800;letter-spacing:-2px;white-space:nowrap}
-  h1 em{font-style:normal;display:inline-block;padding:0 .06em .14em;margin-bottom:-.14em;background:linear-gradient(#f3d6a2,#d3a566 48%,#b98645);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(211,165,102,.42))}
+  h1 em{font-style:normal;display:inline-block;padding:0 .06em .14em;margin-bottom:-.14em;background:linear-gradient(${C.hi},${C.ac} 48%,${C.lo});-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px ${A(.42)})}
   .ph{position:absolute;left:50%;height:712px;transform:translateX(-50%);filter:drop-shadow(0 26px 40px rgba(0,0,0,.6))}
   .w1,.w2{position:absolute;filter:drop-shadow(0 24px 34px rgba(0,0,0,.65))}
   .w1{width:430px;left:28px;top:120px}.w2{width:540px;left:-98px;top:330px}.st{position:absolute;z-index:2}
   svg.line{position:absolute;left:0;top:0}
-  .pill{position:absolute;z-index:6;display:flex;align-items:center;gap:8px;white-space:nowrap;height:34px;padding:0 17px 0 14px;border-radius:17px;color:#fff;font-size:15px;font-weight:800;letter-spacing:-.3px;background:#17130e;border:1px solid #8a6636;box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 22px rgba(211,165,102,.12)}
-  .pill i{width:7px;height:7px;border-radius:50%;background:#d3a566;box-shadow:0 0 7px #d3a566}
-  .pill.on{color:#1a1207;border:0;background:linear-gradient(100deg,#efcd94,#d3a566 60%,#c79550);box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 26px rgba(211,165,102,.42)}
-  .pill.on i{width:12px;height:12px;background:#1a1207;box-shadow:none}
+  .pill{position:absolute;z-index:6;display:flex;align-items:center;gap:8px;white-space:nowrap;height:34px;padding:0 17px 0 14px;border-radius:17px;color:#fff;font-size:15px;font-weight:800;letter-spacing:-.3px;background:${C.pg};border:1px solid ${C.pe};box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 22px ${A(.12)}}
+  .pill i{width:7px;height:7px;border-radius:50%;background:${C.ac};box-shadow:0 0 7px ${C.ac}}
+  .pill.on{color:${C.on};border:0;background:linear-gradient(100deg,${C.p1},${C.ac} 60%,${C.p3});box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 26px ${A(.42)}}
+  .pill.on i{width:12px;height:12px;background:${C.on};box-shadow:none}
   </style></head><body><div class="bg"></div>
-  <svg class="line" width="${N * W}" height="${H}"><defs><filter id="b" x="-5%" y="-200%" width="110%" height="500%"><feGaussianBlur stdDeviation="9"/></filter></defs><path d="${d}" fill="none" stroke="#d3a566" stroke-width="12" opacity=".6" filter="url(#b)"/><path d="${d}" fill="none" stroke="#f3d6a2" stroke-width="2.600"/></svg>
+  <svg class="line" width="${N * W}" height="${H}"><defs><filter id="b" x="-5%" y="-200%" width="110%" height="500%"><feGaussianBlur stdDeviation="9"/></filter></defs><path d="${d}" fill="none" stroke="${C.ac}" stroke-width="12" opacity=".6" filter="url(#b)"/><path d="${d}" fill="none" stroke="${C.hi}" stroke-width="2.600"/></svg>
   ${slides}${pills}</body></html>`;
 }
 (async () => {
