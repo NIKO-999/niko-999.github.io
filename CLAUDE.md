@@ -144,7 +144,7 @@ Single-file apps that share a design system:
   How a workout felt (`LF_FT`): Standard is one button for neither strong nor weak,
   neither easy nor hard, on request; the coach plans from it as from nothing said.
   THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
-  is one of seven (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink); it
+  is one of eight (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink, Chocolate); it
   dresses the app, share cards and widgets, changes the Home Screen icon
   (`setIcon` on the plugin, only ever on a press) and is never sent.
   EMBER IS THE ICON IN THE BUILD AND WHAT SOMEBODY NEW STARTS ON, on request (it was
@@ -152,7 +152,7 @@ Single-file apps that share a design system:
   nobody's own app colour moves.
   `lift.accent.v1` is the one bar of hues, plus earned colours: your name's dot,
   ring and row to friends, and nothing in the app. An old wheel colour moves to
-  the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
+  the nearest of the first seven once (`lfSknNear`). Solvas hides them all, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
   THE NAME IS DRAWN ONE WAY, on request ("that's the font standard that I want for our
   app"): Solva, one capital, Inter at 650 and tight, a soft light in the app's colour behind
@@ -269,7 +269,12 @@ Single-file apps that share a design system:
   over a frame, whose icon opens the looks to pick from, on request (a row of all
   of them was there first; Solvas was one of them and was taken out on request),
   `colour.html` the seven colours (one page, the hash says which), `site.html`
-  Solvas, which nothing links to now. The split scene is about guesswork, on request: three
+  Solvas, which nothing links to now and which sends a visitor to the site (`#film` is
+  how `tools/instagram` still opens it). CHOCOLATE is a dark brown on purpose, on request ("I don't want it
+  to look like anything else"): lighter browns were drawn and read as Gold or Ember. In the app its
+  words are a paler brown than its fill, and on the site they are lifted (`WORDS`, `LIFT` in
+  `kit.js`); its phone screens are Gold's, recoloured by `tools/site/chocolate.py`. Solva Food
+  does not have it. The split scene is about guesswork, on request: three
   questions turned over to answers counted off the split drawn under them, then
   "Guesswork, gone." The scene after the split is the month, wrapped (`story.js`), chosen after
   a calendar and then progressive overload were both turned down: four pages of

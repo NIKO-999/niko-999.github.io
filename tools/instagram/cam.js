@@ -59,7 +59,7 @@ async function open(b,port,o){const {dpr=1,look='violet',css='',wr=0}=o,c=await 
  /* the page's clock is taken in hand: a frame happens when it is asked for */
  if(wr)await p.addInitScript(k=>{window.KK=k},wr*dpr/1080);
  await p.addInitScript(()=>{const q=[];let n=0,t=0;window.requestAnimationFrame=f=>{q.push([++n,f]);return n};window.cancelAnimationFrame=i=>{const k=q.findIndex(x=>x[0]==i);if(k>=0)q.splice(k,1)};window.TICK=(k=1)=>{for(;k--;){t+=1000/60;q.splice(0).forEach(x=>x[1](t))}}});
- await p.goto('http://localhost:'+port+'/solva/'+(look==='solvas'?'site.html':'colour.html#'+look),{waitUntil:'load'});
+ await p.goto('http://localhost:'+port+'/solva/'+(look==='solvas'?'site.html#film':'colour.html#'+look),{waitUntil:'load'});
  await p.addStyleTag({content:css});
  await p.evaluate(async look=>{
   const by={},solvas=look==='solvas',$=i=>document.getElementById(i),lim=x=>Math.max(0,Math.min(1,x));
