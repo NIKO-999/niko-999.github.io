@@ -213,11 +213,13 @@ Single-file apps that share a design system:
   nights) and a bent gold plate on the front says it in words (`K.plaque`). One family by its
   stand, black with gold stars, but the user found nineteen on one stand too alike, so THREE HAVE
   GROUND OF THEIR OWN AND NO PLATE, on request: Stormcaller, the 365 Club and 1M Moved, where
-  the figure is in the scene (cut in the cliff, on the calendar, down the side of the engine).
+  the figure is in the scene (cut in the cliff, on the calendar, down the side of the ship).
   The other sixteen keep the stand, on request too. A flat training board for Don't Miss was
   "trash" and became a lynx archer, and a pile of plates in the clouds for two million kilos was
   "way too big of a reward for it to look like just a bunch of plates" and became a storm giant
-  with a mountain over his head: nothing that is only a sign, a chart or a stack. `plate210` is still a flat badge on
+  with a mountain over his head. A steam engine for one million was asked to be "better" and not to
+  look like the two million one: it is a lion hauling a loaded ship up a beach. Nothing that is only a
+  sign, a chart or a stack. `plate210` is still a flat badge on
   purpose: its lifter's face came out a caricature and is not to be shown until it is redone.
   THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing

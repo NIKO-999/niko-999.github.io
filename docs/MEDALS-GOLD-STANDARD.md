@@ -185,7 +185,7 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 - [ ] It is about training, and somebody who was not told can guess how it is won
 - [ ] It starts from how it is won and not from its name. A storm cloud over a bar for two million kilos got "I don't get what the point is of that"
 - [ ] It is as big as what was done to win it. A tall pile of plates for two million kilos got "way too big of a reward for it to look like just a bunch of plates"; it is a giant holding up a mountain now
-- [ ] The number is in the scene where it can be (on the calendar, down the side of the engine), and it does not lean on a stand that others have
+- [ ] The number is in the scene where it can be (on the calendar, down the side of the ship), and it does not lean on a stand that others have
 - [ ] It is not only a sign, a chart or a board. That got "trash"; the ones that are loved have somebody or something alive in them
 - [ ] You can tell what it is at 76 px
 - [ ] It belongs beside the snow globe, on black and on white
