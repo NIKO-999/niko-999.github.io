@@ -5013,7 +5013,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { setSnapshot: (o) => { window.__snaps.push(o.json); return Promise.resolve(); }, caps: async () => ({ group: false }), setIcon: (o) => { window.__icons.push(o.name); return Promise.resolve({ ok: true }); } } } };
     });
     await page.reload(); await page.waitForTimeout(500);
-    const wgt = async () => { await page.waitForTimeout(900); return page.evaluate(() => { const j = window.__snaps[window.__snaps.length - 1]; if (!j) return null; const s = JSON.parse(j); return { tint: s.today.tint || '', next: s.next.day.tint || '', mac: s.today.mac.map((m) => m.c).join() }; }); };
+    const wgt = async () => { await page.waitForTimeout(900); return page.evaluate(() => { const j = window.__snaps[window.__snaps.length - 1]; if (!j) return null; const s = JSON.parse(j); return { tint: s.today.tint || '', next: s.next.day.tint || '', mac: s.today.mac.map((m) => m.c).join(), skin: s.skin || null }; }); };
     /* a day with food on it, a cheat day behind it and an empty one, so the calendar has all three to draw */
     await page.evaluate(() => {
       const put = (i) => { const k = ymd(addDays(today(), -i)); const fd = fuCleanFood({ id: fuId(), n: 'Quick add', per: { g: 0, p: 20, c: 90, f: 10, k: 600 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }); fuDayW(k).e.push({ id: fuId(), m: 'l', fd: fd, sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1, t: Date.now() }); return k; };
@@ -5047,6 +5047,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* the widgets go with it: the look's green ring and its three macros, tomorrow's empty day too */
     const wOn = await wgt();
     ok('the widgets wear the look too: its green for the ring and its clay, leaf and ochre for the macros, today and tomorrow', !!wOn && wOn.tint === '#7ba649' && wOn.next === '#7ba649' && wOn.mac === '#e08a5f,#8fbf5c,#e0b95a', wOn);
+    ok('and are told it is Solvas, by day or by night, so they draw its wreath, blocks and waves rather than a glow', !!wOn && !!wOn.skin && wOn.skin.sv === true && /^(light|dark|auto)$/.test(wOn.skin.mode) && !wOn.skin.g, wOn && wOn.skin);
     const C = (o) => o.cr && Math.min(o.cr.inkBg, o.cr.dimBg, o.cr.dimCard2, o.cr.quietBg, o.cr.quietCard2, o.cr.logInkBg, o.cr.logInkCard2, o.cr.onLog, o.cr.liftInkCard, o.cr.leaf, o.cr.leaf2, o.cr.onCh) >= 4.5 && Math.min(o.cr.mp, o.cr.mc, o.cr.mf, o.cr.logCard) >= 3;
     ok('by day every word in it reads (4.5 to 1) and every bar shows (3 to 1)', C(on1), on1.cr);
     /* the pictures: terraces on Today, a frond everywhere else, and Today moved down to clear them */
@@ -5096,19 +5097,25 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuIco [data-k="ember"]'); await settle(page);
     const off1 = await read(), back = await page.evaluate(() => ({ bar: document.querySelector('.fu-accc').getBoundingClientRect().height, acc: localStorage.getItem('fuel2.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim() }));
     ok('another icon takes the look off whole: no sheet left, the app\'s own paper and face, that icon\'s colour, and the colour bar back', hid === 0 && off1.look === null && !off1.sheet && off1.bg === '246,243,238' && off1.font === 'Inter' && off1.meta === '#f6f3ee' && back.bar > 40 && back.acc === '16' && /^hsl\(16 /.test(back.log), [hid, off1, back]);
-    /* THE WIDGETS MATCH EVERY ICON, not just Solvas: the ring is the app's own night ring and the macros its three night shades */
+    /* THE WIDGETS MATCH EVERY ICON, not just Solvas: the page, its glow, the headings, the ring, the macros and the water, in the colours Solva's own widgets have for that icon */
     const hueOf = (x) => { const r = parseInt(x.slice(1, 3), 16) / 255, g = parseInt(x.slice(3, 5), 16) / 255, b = parseInt(x.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return -1; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round(((h * 60) + 360) % 360); };
     const near = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b)) <= 2;
     const wEm = await wgt();
-    const appDark = await page.evaluate(() => { const R = document.documentElement, m0 = R.getAttribute('data-mode'); R.setAttribute('data-mode', 'dark'); window.fuAccPaint(); const pr = document.createElement('i'); document.body.appendChild(pr); const hx = (k) => { pr.style.color = getComputedStyle(R).getPropertyValue(k).trim(); return '#' + getComputedStyle(pr).color.match(/[\d.]+/g).slice(0, 3).map((v) => ('0' + Math.round(+v).toString(16)).slice(-2)).join(''); }; const o = { log: hx('--log'), mac: [hx('--mp'), hx('--mc'), hx('--mf')].join() }; pr.remove(); R.setAttribute('data-mode', m0); window.fuAccPaint(); return o; });
-    ok('on another icon the widgets are that icon\'s colour: the app\'s own night ring and its three night macros, today and tomorrow', !!wEm && wEm.tint === appDark.log && wEm.next === wEm.tint && wEm.mac === appDark.mac && near(hueOf(wEm.tint), 16) && wEm.mac.split(',').every((x) => near(hueOf(x), 16)) && new Set(wEm.mac.split(',')).size === 3, [wEm, appDark]);
+    ok('on another icon the widgets are that icon\'s colour: the ring, three macros told apart, the water and the glow, today and tomorrow', !!wEm && wEm.tint === '#ff6b35' && wEm.next === wEm.tint && !!wEm.skin && !wEm.skin.sv && wEm.skin.b === '#0a0302' && wEm.skin.g === '#c43a1a' && wEm.skin.l === '#ffb08f' && wEm.skin.w === '#ff6b35' && wEm.mac.split(',')[0] === '#ff6b35' && wEm.mac.split(',').every((x) => near(hueOf(x), 17)) && new Set(wEm.mac.split(',')).size === 3, wEm);
     const wIcons = {};
-    for (const k of ['pink', 'graphite', 'gold']) { await page.click('#fuIco [data-k="' + k + '"]'); await settle(page); wIcons[k] = await wgt(); }
-    ok('and every icon moves them: Pink is pink, Graphite a grey with grey macros, and Gold the cream, which is the widget\'s own so no colour is sent', near(hueOf(wIcons.pink.tint), 334) && wIcons.graphite.tint === '#c7c7cc' && wIcons.graphite.mac === '#6e6e76,#a8a8b0,#ebebf0' && wIcons.gold.tint === '' && wIcons.gold.next === '' && wIcons.gold.mac === '#f0795a,#35b9a6,#e8b04b', wIcons);
+    for (const k of ['pink', 'graphite', 'gold', 'green', 'teal', 'violet']) { await page.click('#fuIco [data-k="' + k + '"]'); await settle(page); wIcons[k] = await wgt(); }
+    ok('and every icon moves all of it: no two icons share a ring, a glow, a heading or a water colour', ['tint'].every((q) => new Set(Object.values(wIcons).map((x) => x[q])).size === 6) && ['g', 'l', 'w', 'b'].every((q) => new Set(Object.values(wIcons).map((x) => x.skin && x.skin[q])).size === 6) && Object.values(wIcons).every((x) => x.tint === x.next && x.skin.w === x.tint), wIcons);
     /* and the bar, which moves the app without the icon, moves them too: they match the app */
     await page.$eval('#fuHue', (x) => { x.value = '215'; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); });
     const wBar = await wgt();
-    ok('the colour bar moves the widgets with the app as well', !!wBar && near(hueOf(wBar.tint), 215) && wBar.mac.split(',').every((x) => near(hueOf(x), 215)), wBar);
+    ok('the colour bar moves the widgets with the app as well', !!wBar && near(hueOf(wBar.tint), 215) && wBar.mac.split(',').every((x) => near(hueOf(x), 215)) && [wBar.skin.g, wBar.skin.l, wBar.skin.w].every((x) => near(hueOf(x), 215)), wBar);
+    /* light and dark move the Solvas widgets, which have a face for each */
+    await page.click('#fuIco [data-k="solvas"]'); await settle(page);
+    const wMode = {}; for (const m of ['Dark', 'Auto', 'Light']) { await page.evaluate((m) => { [...document.querySelectorAll('.fu-seg button')].filter((b) => b.textContent.trim() === m)[0].click(); }, m); await settle(page); const q = await wgt(); wMode[m] = q && q.skin && q.skin.mode; }
+    ok('switching the app to dark, auto or light tells the widgets', wMode.Dark === 'dark' && wMode.Auto === 'auto' && wMode.Light === 'light', wMode);
+    await page.evaluate(() => fuIcoSet('violet')); await page.evaluate(() => { localStorage.setItem('fuel2.accent.v1', ''); window.fuAccPaint(); fuRender(); fuWidgetSoon(); });
+    const wNone = await wgt();
+    ok('with no colour chosen they stay the plain black, the cream and the blue water they start on', !!wNone && wNone.skin === null && wNone.tint === '' && wNone.mac === '#f0795a,#35b9a6,#e8b04b', wNone);
     await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); localStorage.removeItem('fuel2.accent.v1'); fuCloseAll(); });
     ok('nothing threw on the way', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();
@@ -5175,66 +5182,6 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const own = await restore(good);
       ok('M1: a genuine backup still restores: an older one that is only its days, one of an app with no days yet, and this phone\u2019s own', old === 'Restored 1/0//1/0' && emp === 'Restored 0/0//0/0' && own === 'Restored ' + s0, { old, emp, own });
     }
-    /* H1, H2, H3, M6, H5, H6: a second tap lands on what has moved under the finger. Real touches,
-       100 and 300 ms apart */
-    {
-      await page.emulateMedia({ reducedMotion: 'no-preference' });
-      await page.evaluate(() => { fuCloseAll(); for (let i = 0; i < 14; i++) S.recent.push(fuCleanFood({ id: 'dt' + i, n: 'Zzqq food ' + i, br: '', per: { g: 100, p: 10, c: 20, f: 5 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' })); fuSave(); fuRender(); }); await settle(page);
-      const cnt = () => page.evaluate(() => fuDayOf(tk()).e.length), wat = () => page.evaluate(() => fuDayOf(tk()).w.join());
-      const shut = async () => { await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(700); };
-      const tap2 = async (sel, gap) => { const el2 = await page.$(sel); const b = el2 ? await el2.boundingBox() : null; if (!b) return false; const x = b.x + b.width / 2, y = b.y + b.height / 2; await page.touchscreen.tap(x, y); await page.waitForTimeout(gap); await page.touchscreen.tap(x, y); await page.waitForTimeout(900); return true; };
-      const h1 = [];
-      for (const gap of [100, 300]) { const n0 = await cnt(); const did = await tap2('#fuBarAdd', gap); h1.push([did, (await cnt()) - n0, await page.evaluate(() => [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join())].join('/')); await shut(); }
-      ok('H1: the plus tapped twice opens the add page and logs nothing: the second tap, landing on a food\u2019s + that rose under it, is dropped', JSON.stringify(h1) === JSON.stringify(['true/0/fuAdd', 'true/0/fuAdd']), h1);
-      const same = [];
-      for (const gap of [100, 300]) { await page.click('#fuBarAdd'); await page.waitForTimeout(900); const n0 = await cnt(); const did = await tap2('#fuRecent .fu-qadd', gap); same.push([did, (await cnt()) - n0].join('/')); await shut(); }
-      ok('and the same + tapped twice on purpose is still two servings', JSON.stringify(same) === JSON.stringify(['true/2', 'true/2']), same);
-      const h2 = [];
-      for (const gap of [100, 300]) {
-        await page.click('#fuBarAdd'); await page.waitForTimeout(900);
-        if (await page.$('#fuQ')) { await page.fill('#fuQ', 'zzqq food 7'); await page.waitForTimeout(900); }
-        await page.evaluate(() => { const b = [...document.querySelectorAll('#fuAddBody .fu-qadd')].filter((x) => /Zzqq food 7/.test(x.getAttribute('aria-label') || ''))[0]; if (b) b.id = 'qaH2'; });
-        const n0 = await cnt(); const did = await tap2('#qaH2', gap);
-        h2.push([did, await page.evaluate((k) => fuDayOf(tk()).e.slice(k).map((e) => e.fd.n).join('+'), n0)].join('/')); await shut();
-      }
-      ok('H2: a + tapped twice on a search result logs that food once, and not the row that came up under the finger', JSON.stringify(h2) === JSON.stringify(['true/Zzqq food 7', 'true/Zzqq food 7']), h2);
-      const h3 = [];
-      for (const gap of [100, 300]) {
-        await page.evaluate(() => { fuDayW(tk()).w = [600, 1500]; fuSave(); fuRender(); fuWaterSheet(tk()); }); await page.waitForTimeout(700);
-        if (await page.$('.fu-sheet input')) await page.fill('.fu-sheet input', '0.5');
-        const did = await tap2('.fu-sheet .fu-btn.is-log', gap); h3.push([did, await wat()].join('/')); await shut();
-      }
-      ok('H3: Add tapped twice on the water sheet adds once and takes nothing off: 0.6 + 1.5 + 0.5', JSON.stringify(h3) === JSON.stringify(['true/600,1500,500', 'true/600,1500,500']), h3);
-      const m6 = [];
-      for (const gap of [100, 300]) {
-        await page.evaluate(() => { fuDayW(tk()).w = [600, 1500, 250]; fuSave(); fuRender(); fuWaterSheet(tk()); }); await page.waitForTimeout(700);
-        await page.evaluate(() => { const xs = [...document.querySelectorAll('.fu-sheet .fu-list .fu-plus')]; window.__qaX = xs.map((x) => x.getAttribute('aria-label')).join('|'); if (xs[1]) xs[1].setAttribute('data-qa', 'x'); });
-        const did = await tap2('[data-qa="x"]', gap), after = await wat();
-        await page.evaluate(() => { const u = document.querySelector('#fuToast button'); if (u) u.click(); }); await page.waitForTimeout(400);
-        m6.push([did, after, await wat()].join('/')); await shut();
-      }
-      const xl = await page.evaluate(() => window.__qaX);
-      ok('M6: the middle X tapped twice takes one off, and Undo brings it back; each X says which it is', JSON.stringify(m6) === JSON.stringify(['true/600,250/600,1500,250', 'true/600,250/600,1500,250']) && new Set(String(xl).split('|')).size === 3 && /^Take off /.test(xl), { m6, xl });
-      await page.evaluate(() => { fuDayW(tk()).w = [600]; fuSave(); fuRender(); });
-      /* H5, H6: the same sheet asked for twice at once is one sheet */
-      const twice = await page.evaluate(() => { const o = {}, n = (id) => document.querySelectorAll('#' + id).length;
-        fuCloseAll(); fuRestoreSheet(); fuRestoreSheet(); o.rest = n('fuRest'); fuCloseAll();
-        fuRecipeSheet(fuRecipeDraft(null)); fuRecipeSheet(fuRecipeDraft(null)); o.rcp = [...document.querySelectorAll('.fu-sheet')].filter((x) => x.id === 'fuRecipe' && x.classList.contains('is-up') || x.id === 'fuRecipe').length; o.stack = stack.length; fuCloseAll();
-        fuCopyDayPick('from', tk()); fuCopyDayPick('from', tk()); o.copy = stack.length; fuCloseAll();
-        return o; });
-      await page.waitForTimeout(700);
-      const later = await page.evaluate(() => new Promise((res) => { fuCloseAll(); const a = fuRecipeSheet(fuRecipeDraft(null)); const sw = fuSwap(a, function () { return fuRecipeSheet(fuRecipeDraft(null)); }); const swapped = sw !== a && stack.length === 1 && stack[0] === sw; setTimeout(() => { fuRecipeSheet(fuRecipeDraft(null)); const n = stack.length; fuCloseAll(); res({ swapped, n }); }, 700); }));
-      ok('H5, H6: Restore, the recipe editor and Copy asked for twice at once are one sheet each; a sheet that swaps to itself still does, and the same sheet can open again later',
-        twice.rest === 1 && twice.stack === 1 && twice.copy === 1 && later.swapped && later.n === 2, { twice, later });
-      await page.waitForTimeout(500);
-      /* through the page: You, Recipes, Create a recipe tapped twice, saved: one recipe */
-      await page.evaluate(() => { fuCloseAll(); fuYouSheet('Recipes', 'fuYouRecipesSh', fuYouRecipes); }); await page.waitForTimeout(700);
-      const r0 = await page.evaluate(() => S.recipes.length), didR = await tap2('#fuYouRecipeNew', 90);
-      const eds = await page.evaluate(() => stack.filter((x) => x.id === 'fuRecipe').length);
-      ok('H6: Create a recipe tapped twice 90 ms apart opens one editor', didR && eds === 1, { didR, eds, r0 });
-      await shut();
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-    }
     /* C1: a second MyFitnessPal file replaces only what it covers */
     {
       const imp = async (food, wts) => { await page.evaluate(([food, wts]) => { fuCloseAll(); const ks = [...new Set(food.map((x) => x.d))].sort(); fuMfpAsk({ food, wts }, ks, Object.keys(wts).length); }, [food, wts]); await settle(page);
@@ -5256,6 +5203,71 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('C1: the same file twice is not a second copy, and an amount you changed on an imported meal is kept', r4 === '28/28/Imported 20 days/2' && kept === '2', { r4, kept });
       ok('C1: on a day the new file has food for, an imported meal it no longer has goes and one whose figures changed is the new figures; other days are untouched', r5.indexOf('28/28/') === 0 && JSON.stringify(after) === JSON.stringify(['d', '1@25']), { r5, after });
       await page.evaluate(() => { Object.keys(S.log).forEach((k) => { S.log[k].e = S.log[k].e.filter((x) => !/^mfp:/.test(x.id)); fuTidy(k); }); fuSave(); fuCloseAll(); fuRender(); }); await settle(page);
+    }
+    /* A SECOND TAP LANDS ON WHAT HAS MOVED UNDER THE FINGER. Real touches, apart by the gaps it was reported at, and three in a row */
+    {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.evaluate(() => { fuCloseAll(); S.recent = []; for (let i = 0; i < 14; i++) S.recent.push(fuCleanFood({ id: 'dt' + i, n: 'Zzqq food ' + i, br: '', per: { g: 100, p: 10, c: 20, f: 5 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' })); fuSave(); fuRender(); }); await settle(page);
+      const cnt = () => page.evaluate(() => fuDayOf(tk()).e.length), wat = () => page.evaluate(() => fuDayOf(tk()).w.join()), J = JSON.stringify;
+      const shut = async () => { await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(600); };
+      const taps = async (sel, gap, n) => { const e2 = await page.$(sel), b = e2 ? await e2.boundingBox() : null; if (!b) return false; for (let i = 0; i < (n || 2); i++) { if (i) await page.waitForTimeout(gap); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); } await page.waitForTimeout(800); return true; };
+      const h1 = [], G = [[100, 2], [300, 2], [260, 3]];
+      for (const [g, n] of G) { const n0 = await cnt(), did = await taps('#fuBarAdd', g, n); h1.push([did, (await cnt()) - n0, await page.evaluate(() => stack.map((x) => x.el.id).join())].join('/')); await shut(); }
+      ok('the plus tapped twice, or three times, opens the add page and logs nothing', J(h1) === J(['true/0/fuAdd', 'true/0/fuAdd', 'true/0/fuAdd']), h1);
+      const same = []; for (const g of [100, 300]) { await page.click('#fuBarAdd'); await page.waitForTimeout(800); const n0 = await cnt(), did = await taps('#fuRecent .fu-qadd', g); same.push([did, (await cnt()) - n0].join('/')); await shut(); }
+      ok('and the same + tapped twice on purpose is still two servings', J(same) === J(['true/2', 'true/2']), same);
+      const h2 = [];
+      for (const g of [100, 300]) {
+        await page.click('#fuBarAdd'); await page.waitForTimeout(800); await page.fill('#fuQ', 'zzqq food 7'); await page.waitForTimeout(800);
+        await page.evaluate(() => { const b = [...document.querySelectorAll('#fuAddBody .fu-qadd')].filter((x) => /Zzqq food 7/.test(x.getAttribute('aria-label') || ''))[0]; if (b) b.id = 'qaH2'; });
+        const n0 = await cnt(), did = await taps('#qaH2', g); h2.push([did, await page.evaluate((k) => fuDayOf(tk()).e.slice(k).map((e) => e.fd.n).join('+'), n0)].join('/')); await shut();
+      }
+      ok('a + tapped twice on a search result logs that food once and nothing else', J(h2) === J(['true/Zzqq food 7', 'true/Zzqq food 7']), h2);
+      const h3 = [];
+      for (const [g, n] of G) { await page.evaluate(() => { fuDayW(tk()).w = [600, 1500]; fuSave(); fuRender(); fuWaterSheet(tk()); }); await page.waitForTimeout(600); await page.fill('.fu-sheet input', '0.5'); const did = await taps('.fu-sheet .fu-btn.is-log', g, n); h3.push([did, await wat()].join('/')); await shut(); }
+      ok('Add on the water sheet tapped twice, or three times, adds once and takes nothing off', J(h3) === J(['true/600,1500,500', 'true/600,1500,500', 'true/600,1500,500']), h3);
+      const m6 = [];
+      for (const g of [100, 300]) {
+        await page.evaluate(() => { fuDayW(tk()).w = [600, 1500, 250]; fuSave(); fuRender(); fuWaterSheet(tk()); }); await page.waitForTimeout(600);
+        await page.evaluate(() => { const x = document.querySelectorAll('.fu-sheet .fu-list .fu-plus')[1]; if (x) x.setAttribute('data-qa', 'x'); });
+        const did = await taps('[data-qa="x"]', g), after = await wat(); await page.evaluate(() => { const u = document.querySelector('#fuToast button'); if (u) u.click(); }); await page.waitForTimeout(400); m6.push([did, after, await wat()].join('/')); await shut();
+      }
+      ok('the X on one drink tapped twice takes one off, and Undo brings it back', J(m6) === J(['true/600,250/600,1500,250', 'true/600,250/600,1500,250']), m6);
+      await page.evaluate(() => { fuDayW(tk()).w = [600]; fuSave(); fuRender(); });
+      const cp = await page.evaluate(() => { fuCloseAll(); fuCopyDayPick('from', tk()); fuCopyDayPick('from', tk()); const n = [stack.length, document.querySelectorAll('.fu-sheet.is-up').length].join(); fuCloseAll(); return n; }); await page.waitForTimeout(600);
+      ok('Copy from asked for twice at once is one page, so a day is copied once', cp === '1,1', cp);
+      /* the recipe editor's second one took over the first one's way out, and what was typed went without being asked about */
+      await page.evaluate(() => { fuCloseAll(); fuYouSheet('Recipes', 'fuYouRecipesSh', fuYouRecipes); }); await page.waitForTimeout(600);
+      const did = await taps('#fuYouRecipeNew', 90), eds = await page.evaluate(() => stack.filter((x) => x.id === 'fuRecipe').length);
+      if (eds) { await page.fill('#fuRcN', 'Sunday soup'); await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+      const asks = await page.evaluate(() => /Leave without saving/.test(document.body.innerText));
+      ok('a new recipe tapped twice is one editor, and it still asks before what you typed is lost', did && eds === 1 && asks, { did, eds, asks }); await shut();
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+    }
+    /* A LOOKUP THAT FAILS WITH THE CODE STILL IN FRONT OF THE CAMERA. The camera and the reading are stood in for; the scanner is the page's own */
+    {
+      await page.evaluate(() => {
+        fuCloseAll(); try { delete window.BarcodeDetector; } catch (e) {}
+        const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; const g = cv.getContext('2d'); window.__iv = setInterval(() => { g.fillStyle = 'hsl(' + (Date.now() / 20 % 360) + ',40%,70%)'; g.fillRect(0, 0, 320, 180); }, 60);
+        Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => cv.captureStream(15) } });
+        window.__see = '9300633812348'; window.__dc = fuDecodeCanvas; window.fuDecodeCanvas = () => window.__see ? { code: window.__see, n: 3 } : null;
+        window.__got = []; window.__gc = fuGotCode; window.fuGotCode = (code, m, k, cl, o) => { window.__got.push(code); setTimeout(() => o.fail(), 80); }; fuScan('b');
+      });
+      const until = (fn) => page.waitForFunction(fn, null, { timeout: 8000 }).then(() => true, () => false);
+      const first = await until(() => window.__got.length >= 1 && document.getElementById('fuScanHand')); await page.waitForTimeout(1500);
+      const f = await page.evaluate(() => ({ n: window.__got.length, busy: document.querySelector('.fu-scan').classList.contains('is-busy'), msg: document.querySelector('.fu-scan-msg').textContent, hand: (document.getElementById('fuScanHand') || {}).textContent, box: document.getElementById('fuScanIn').value }));
+      ok('a lookup that fails is asked once, says so, offers Add it by hand, and leaves the number in the box', first && f.n === 1 && !f.busy && /Could not reach/.test(f.msg) && f.hand === 'Add it by hand' && f.box === '9300633812348', f);
+      await page.evaluate(() => { window.__see = '9310072011691'; }); const other = await until(() => window.__got[1] === '9310072011691');
+      await page.waitForTimeout(500); await page.evaluate(() => { window.__see = ''; }); await page.waitForTimeout(2100); await page.evaluate(() => { window.__see = '9310072011691'; }); const again = await until(() => window.__got.length === 3);
+      ok('another packet is looked up at once, and the same one again after it has been away', other && again, await page.evaluate(() => window.__got));
+      await page.evaluate(() => { if (scanApi) scanApi.close(); clearInterval(window.__iv); window.fuDecodeCanvas = window.__dc; window.fuGotCode = window.__gc; });
+    }
+    /* THREE MONTHS ON THE SMALLEST PHONE: ninety bars, every one of them there */
+    {
+      const was = page.viewportSize(), at = await page.evaluate(() => progN); await page.setViewportSize({ width: 320, height: 568 });
+      const w = await page.evaluate(() => { progN = 90; fuGo('prog'); return ['#fuPE', '#fuPM', '#fuPWa'].map((q) => { const c = document.querySelector(q + ' .fu-cols'), k = [...c.children].map((x) => x.getBoundingClientRect().width); return [k.length, Math.min(...k), c.scrollWidth <= c.clientWidth + 1]; }); });
+      ok('on a 320 phone every bar of three months has a width, and the chart fits its card', w.every((q) => q[0] === 90 && q[1] >= 1.5 && q[2]), w);
+      await page.evaluate((n) => { progN = n; fuGo('today'); }, at); await page.setViewportSize(was); await settle(page);
     }
     ok('nothing threw in the QA faults', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();

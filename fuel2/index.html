@@ -445,6 +445,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-qmc .fu-ic { width: 18px; height: 18px; color: var(--log-ink); }
 .fu-cols i.is-tr { position: relative; }
 .fu-cols i.is-tr::after { content: ''; position: absolute; left: 50%; top: -9px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--lift); }
+.is-q .fu-cols i.is-tr::after { width: 3px; height: 3px; margin-left: -1.5px; top: -6px; }
 .fu-msum .fu-mtr b { color: var(--lift-ink); }
 .fu-trkey { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); margin-top: 8px; }
 .fu-trkey i { width: 6px; height: 6px; border-radius: 50%; background: var(--lift); }
@@ -930,6 +931,8 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-fig small { font-size: 12px; color: var(--dim); font-weight: 500; }
 .fu-chart { position: relative; height: 120px; margin-top: 12px; }
 .fu-cols { position: absolute; left: 0; right: 0; top: 0; bottom: 16px; display: flex; gap: 3px; align-items: flex-end; }
+/* THREE MONTHS IS NINETY BARS: at 3px apart the gaps alone were wider than a small phone's card, and every bar came out at nothing */
+.is-q .fu-cols { gap: 1px; } .is-q .fu-cols > i, .is-q .fu-stk { border-radius: 1px; }
 .fu-cols > i { flex: 1; border-radius: 3px 3px 1px 1px; background: var(--card3); min-width: 0; }
 .fu-cols > i.is-today { background: var(--ink); }
 /* A MISSED DAY IS THE SAME BAR, THIN AND GREY: there, so the week keeps its
@@ -2094,10 +2097,12 @@ var sheetY = 0;
 function fuSheet(o) {
   /* THE SAME SHEET IS NOT OPENED TWICE BY ONE DOUBLE TAP: Copy from, Restore and the recipe editor
      each stood two deep, and the one behind copied the day, or saved the recipe, a second time.
-     A sheet asked for again while the same one has been up for under 600 ms is that one. A
-     swap closes the old one first, so a sheet that reopens itself is not caught */
-  var top = stack[stack.length - 1];
-  if (o.id && top && top.id === o.id && Date.now() - top.born < 600) return top;
+     Asked for again while the same one has been up for under 600 ms, a sheet is built and never
+     put on the page, so what its opener goes on to set on it cannot reach the one that is: handed
+     the first one back, a second recipe editor took over its way out, and leaving stopped asking
+     about changes not saved. A swap closes the old one first, so a sheet that reopens itself is
+     not caught */
+  var top = stack[stack.length - 1], dup = !!(o.id && top && top.id === o.id && Date.now() - top.born < 600);
   var scrim = el('<div class="fu-scrim"></div>');
   var sh = el('<div class="fu-sheet" role="dialog" aria-modal="true"><div class="fu-grab" aria-hidden="true"></div><div class="fu-sh-hd"><h2></h2></div><div class="fu-sh-bd"></div></div>');
   if (o.full) sh.classList.add('is-full');
@@ -2131,6 +2136,7 @@ function fuSheet(o) {
      and only what is in it fades in. Without that a food chosen from the
      list was one sheet sliding down while the next slid up through it */
   var swap = fuSwapNext; fuSwapNext = false;
+  if (dup) return { el: sh, body: bd, foot: ft, over: !!o.over, close: function () {} };
   if (!stack.length && !swap) sheetY = window.scrollY;
   if (swap) { scrim.classList.add('is-up', 'is-now'); sh.classList.add('is-up', 'is-now', 'is-swap'); }
   document.body.appendChild(scrim); document.body.appendChild(sh);
@@ -2387,19 +2393,26 @@ $$('.fu-bar button[data-v]').forEach(function (b) { b.addEventListener('click', 
 /* A SECOND TAP LANDS ON WHAT IS UNDER THE FINGER NOW, which after the first tap is often
    something else: the plus opened the add page and the second tap of a double tap logged the
    food whose + had risen under it; Add on the water sheet grew a row and the second tap took
-   one off. Reported at 80 to 400 ms. A tap within half a second of the last, in the same
-   place, on a DIFFERENT control from the one the last tap pressed, is dropped. The same
-   control twice is two presses: a + tapped twice is still two servings. Only a finger: a
-   mouse does not double tap by accident, and a key press or a click made in code has no
-   place to compare */
-var fuTapAt = { t: 0, x: 0, y: 0, c: null, k: '' }, fuTouchT = 0;
+   one off; a Log that closed its page put the second tap on the shade, which opened the page
+   before it again. Reported at 80 to 400 ms. A tap within half a second of the last, in the
+   same place, on a DIFFERENT control from the one the last tap pressed, is dropped. The same
+   control twice is two presses: a + tapped twice is still two servings. A third tap counts from
+   the second, dropped or not, for a second and a bit, so a run of them is one press. Only a
+   finger: a mouse does not double tap by accident, and a key press or a click made in code has
+   no place to compare */
+var fuTapAt = { t: 0, t0: 0, x: 0, y: 0, c: null, k: '' }, fuTouchT = 0;
 document.addEventListener('touchstart', function () { fuTouchT = Date.now(); }, { capture: true, passive: true });
 document.addEventListener('click', function (ev) {
   if (!ev.isTrusted || ev.detail === 0 || Date.now() - fuTouchT > 800) return;
-  var c = ev.target && ev.target.closest ? ev.target.closest('button, a, input, select, textarea, label, [role="button"], [role="switch"], .fu-row') : null;
-  var k = c ? (c.id || '') + '|' + (c.getAttribute('aria-label') || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80) : '', now = Date.now();
-  if (c && fuTapAt.c && now - fuTapAt.t < 500 && Math.abs(ev.clientX - fuTapAt.x) < 26 && Math.abs(ev.clientY - fuTapAt.y) < 26 && c !== fuTapAt.c && k !== fuTapAt.k) { ev.stopPropagation(); ev.preventDefault(); return; }
-  fuTapAt = { t: now, x: ev.clientX, y: ev.clientY, c: c, k: k };
+  var c = ev.target && ev.target.closest ? ev.target.closest('button, a, input, select, textarea, label, [role="button"], [role="switch"], .fu-row, .fu-scrim') : null;
+  var k = c ? (c.id || '') + '|' + (c.getAttribute('aria-label') || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80) : '', now = Date.now(), p = fuTapAt;
+  if (p.c && now - p.t < 500 && now - p.t0 < 1200 && Math.abs(ev.clientX - p.x) < 26 && Math.abs(ev.clientY - p.y) < 26) {
+    /* a label's own press goes on to its field, which is one tap and not two */
+    if (c && c.labels && [].indexOf.call(c.labels, p.c) >= 0) return;
+    if (!c) { p.t = now; return; }
+    if (c !== p.c && k !== p.k) { p.t = now; ev.stopPropagation(); ev.preventDefault(); return; }
+  }
+  fuTapAt = { t: now, t0: now, x: ev.clientX, y: ev.clientY, c: c, k: k };
 }, true);
 $('#fuBarAdd').addEventListener('click', function () { fuAddSheet(fuMealNow(), view === 'today' ? fuDay : tk()); });
 /* the meal is the clock's until one is said: "for breakfast" files it there */
@@ -7683,6 +7696,8 @@ function fuScan(meal, k, so) {
   var ov = el('<div class="fu-scan" id="fuScan" role="dialog" aria-modal="true" aria-label="Scan a barcode"><video playsinline muted autoplay></video><div class="fu-ret" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="fu-scan-busy" role="status" aria-live="polite"><span class="fu-spin" aria-hidden="true"></span>Scanning…</div><div class="fu-scan-top"><button type="button" class="fu-x" aria-label="Back">' + IC.left + '</button><h2>Scan a barcode</h2><button type="button" class="fu-x fu-torch" id="fuTorch" aria-label="Light" aria-pressed="false" hidden>' + IC.bolt + '</button></div><div class="fu-scan-msg" role="status"></div><form class="fu-scan-ft"><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" placeholder="Enter barcode number" aria-label="Barcode number" id="fuScanIn"><button type="submit">Look up</button></form></div>');
   document.body.appendChild(ov);
   var video = $('video', ov), msg = $('.fu-scan-msg', ov), stream = null, live = true, timer = null, last = null, cv = document.createElement('canvas');
+  /* the code a lookup has just failed on, and when it was last in front of the camera */
+  var off = null, offT = 0;
   var det = null, gone = false, stop = null;
   try { if ('BarcodeDetector' in window) det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }); } catch (e) { det = null; }
   /* A CODE THAT WILL NOT READ IS STILL A PRODUCT IN YOUR HAND. Round a tub,
@@ -7726,23 +7741,38 @@ function fuScan(meal, k, so) {
       fail: function () {
         ov.classList.remove('is-busy'); msg.textContent = 'Could not reach Open Food Facts. Try again with a signal'; bad = true;
         offer(code);
-        live = true; if (stream) { var pl = video.play(); if (pl && pl.catch) pl.catch(function () {}); tick(); }
+        /* AND IT IS NOT LOOKED UP AGAIN WHILE THE CAMERA IS STILL ON IT. The frame it was read off
+           was read again at once, so with no signal it said Scanning for ever, asked the server six
+           times a second, and this message and Add it by hand were never seen. The number goes in
+           the box for Look up; the same packet scans again once it has been away from the camera
+           for a second and a half */
+        off = code; offT = Date.now();
+        var fi = $('#fuScanIn', ov); if (fi && !fi.value) fi.value = code;
+        live = true; if (stream) { last = null; var pl = video.play(); if (pl && pl.catch) pl.catch(function () {}); clearTimeout(timer); timer = setTimeout(tick, 300); }
       }
     });
+  }
+  function skip(c) {
+    if (c && c.length === 12) c = '0' + c;
+    if (!off) return false;
+    if (c === off) { offT = Date.now(); return true; }
+    if (Date.now() - offT > 1500) off = null;
+    return false;
   }
   function tick() {
     if (!live) return;
     if (video.readyState >= 2 && video.videoWidth) {
       if (api.dark) api.dark(video);
       if (det) {
-        det.detect(video).then(function (r) { var c = r && r[0] && r[0].rawValue; if (c && /^\d{8,13}$/.test(c)) done(c); }).catch(function () {});
+        det.detect(video).then(function (r) { var c = r && r[0] && r[0].rawValue; if (!skip(c) && c && /^\d{8,13}$/.test(c)) done(c); }).catch(function () {});
       } else {
         /* the whole width of the frame: scaling an iPhone's 1280 down to 720 would halve every bar */
         var sc = Math.min(1, 1280 / video.videoWidth);
         cv.width = Math.round(video.videoWidth * sc); cv.height = Math.round(video.videoHeight * sc);
         cv.getContext('2d', { willReadFrequently: true }).drawImage(video, 0, 0, cv.width, cv.height);
         var r = fuDecodeCanvas(cv);
-        if (r) { if (r.n >= 2 || (last && last === r.code)) { done(r.code); return; } last = r.code; } else last = null;
+        if (skip(r && r.code)) last = null;
+        else if (r) { if (r.n >= 2 || (last && last === r.code)) { done(r.code); return; } last = r.code; } else last = null;
       }
     }
     timer = setTimeout(tick, 120);
@@ -7942,7 +7972,7 @@ function fuTrainCard(days) {
 var progN = 30;
 function fuRange(n) { var out = [], t = today(); for (var i = n - 1; i >= 0; i--) out.push(ymd(addDays(t, -i))); return out; }
 function fuRenderProg() {
-  var root = $('#fuProg'); root.textContent = '';
+  var root = $('#fuProg'); root.textContent = ''; root.classList.toggle('is-q', progN === 90);
   root.appendChild(el('<h1 class="fu-h1">Progress</h1>'));
   root.appendChild(fuSeg([['7', 'Week'], ['30', 'Month'], ['90', '3 months']], String(progN), function (v) { progN = +v; fuRender(); }));
   var days = fuRange(progN), tots = days.map(fuDayTot), logged = days.filter(fuHasLog);
@@ -9774,18 +9804,30 @@ function fuHslHex(h, s, l) {
   var a = s * Math.min(l, 1 - l), f = function (n) { var k = (n + h / 30) % 12, c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return ('0' + Math.round(c * 255).toString(16)).slice(-2); };
   return '#' + f(0) + f(8) + f(4);
 }
+/* EACH ICON'S PAGE, on request: Solva's own (ios-wrapper/native/Solvas/Looks.swift, held equal by
+   the suite), so the same icon on the two apps is the same widget. base, the glow up from the
+   foot, headings, and the ring. A colour off the bar is worked out the same way from its hue.
+   Water goes with it; with no colour chosen it stays blue and the page stays plain black. */
+var FU_WL = { violet: ['#08040d', '#8f47dd', '#c9a2f7', '#a35aed'], gold: ['#080502', '#93683c', '#e6c89b', '#d3a566'], graphite: ['#040405', '#71747e', '#c9ccd4', '#b3b7c1'], ember: ['#0a0302', '#c43a1a', '#ffb08f', '#ff6b35'], green: ['#020602', '#1f8a3f', '#9be5ab', '#4fd06b'], teal: ['#010607', '#178781', '#93e0d8', '#36c5b8'], pink: ['#0a0207', '#c93a7c', '#ffb5d5', '#ff7eb6'] };
+/* half way to white, for the third of the three macro bars */
+function fuHexUp(x) { return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round((parseInt(x.slice(i, i + 2), 16) + 255) / 2).toString(16)).slice(-2); }).join(''); }
 function fuWidgetLook() {
-  if (window.fuSolvasOn()) return { tint: '#7ba649', mac: ['#e08a5f', '#8fbf5c', '#e0b95a'] };
-  var n = fuAccNeu(), h = fuAccHue();
-  if (n) return { tint: n === 'grey' ? '#c7c7cc' : '#f5f5f7', mac: ['#6e6e76', '#a8a8b0', '#ebebf0'] };
-  if (h === null) return { tint: '', mac: ['#f0795a', '#35b9a6', '#e8b04b'] };
-  return { tint: fuHslHex(h, 62, 72), mac: [fuHslHex(h, 62, 46), fuHslHex(h, 62, 66), fuHslHex(h, 70, 87)] };
+  if (window.fuSolvasOn()) return { tint: '#7ba649', mac: ['#e08a5f', '#8fbf5c', '#e0b95a'], skin: { sv: true, mode: fuWMode() } };
+  var n = fuAccNeu(), h = fuAccHue(), v = n || (h === null ? '' : String(h));
+  var ic = FU_ICO.filter(function (q) { return q[3] === v && (v !== '' || fuIcoKey() === q[0]); })[0], L = ic && FU_WL[ic[0]];
+  if (n && !L) L = [FU_WL.graphite[0], FU_WL.graphite[1], '#ebebf0', '#f5f5f7'];
+  if (!L && h === null) return { tint: '', mac: ['#f0795a', '#35b9a6', '#e8b04b'] };
+  if (!L) L = [fuHslHex(h, 70, 3), fuHslHex(h, 55, 40), fuHslHex(h, 75, 82), fuHslHex(h, 72, 66)];
+  return { tint: L[3], mac: [L[3], L[2], fuHexUp(L[2])], skin: { b: L[0], g: L[1], l: L[2], w: L[3] } };
 }
+function fuWMode() { var m = ''; try { m = localStorage.getItem(MODEK) || ''; } catch (e) {} return m === 'dark' || m === 'auto' ? m : 'light'; }
 function fuWidgetSnap() {
   var k = tk(), nk = ymd(addDays(today(), 1));
   /* tomorrow, empty, so the widget can turn over at midnight without the app
      being opened: a widget left saying 400 kcal left the next morning is wrong */
-  return { v: 1, d: k, u: fuEU(), today: fuWidgetDay(k, fuDayTot(k)), next: { d: nk, day: fuWidgetDay(nk, { p: 0, c: 0, f: 0, k: 0 }) } };
+  var o = { v: 1, d: k, u: fuEU(), today: fuWidgetDay(k, fuDayTot(k)), next: { d: nk, day: fuWidgetDay(nk, { p: 0, c: 0, f: 0, k: 0 }) } }, lk = fuWidgetLook();
+  if (lk.skin) o.skin = lk.skin;
+  return o;
 }
 function fuWidgetPush() {
   if (!FU_WGT || !FU_WGT.setSnapshot) return;
@@ -9872,7 +9914,8 @@ fuKbStyle(); fuBarStyle();
    checked from the first frame rather than as final and then corrected */
 fuLiftSync();
 /* the face, again, whenever anything decides it: You, and the phone under Auto */
-function fuModeSet() { window.fuModeApply(); fuSolvas.paint(); window.fuAccPaint(); fuKbStyle(); fuBarStyle(); fuRender(); }
+/* light or dark is the widgets' business as well: Solvas has a day and a night there too */
+function fuModeSet() { window.fuModeApply(); fuSolvas.paint(); window.fuAccPaint(); fuKbStyle(); fuBarStyle(); fuRender(); fuWidgetSoon(); }
 if (window.matchMedia) { var fuMq = matchMedia('(prefers-color-scheme: light)'); if (fuMq.addEventListener) fuMq.addEventListener('change', function () { var m = ''; try { m = localStorage.getItem(MODEK) || ''; } catch (e) {} if (m === 'auto') fuModeSet(); }); }
 fuGo('today');
 fuFirstAsk();

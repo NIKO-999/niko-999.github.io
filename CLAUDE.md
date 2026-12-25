@@ -57,6 +57,11 @@ Single-file apps that share a design system:
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
   of icons under headings was not liked. An odd one out is a full row, never a hole.
+  Manage (Your splits, `lfProgManage`) is a line a split, on request ("cleaner"):
+  a press opens the exercise menu's card of icons (`lfMenuPop`) with Share, Rename
+  and Remove, where each split had been a card with its own buttons, fourteen in
+  all. It is filled in where it stands, and for 600 ms after Remove a press on the
+  list is nothing, since a double tap's second lands on the next split.
   Describe your split (`aiPanel`, `/v1/ai/split`): Cloudflare's AI turns a
   sentence into FACTS (days, minutes, kit, what to go easy on) and `aiBuild`
   makes the split from the library, so nothing in it can be invented. The
@@ -92,13 +97,32 @@ Single-file apps that share a design system:
   look fades to black and reloads; turning it ON sets a one-shot flag and
   the next open is a welcome (`lbHi`), never an ordinary open. Badges stay the
   app's own on request. The stories (a finished workout, the week,
-  the month) follow it through `lfShPal` and `lfShPen`; stickers, widgets and
-  the Watch do not.
+  the month) follow it through `lfShPal` and `lfShPen`; stickers do not.
+  ITS WIDGETS ARE ITS OWN, on request, and both apps' and the Watch's come from one
+  folder, `ios-wrapper/native/Solvas`, copied into every target by the two
+  `add-widgets.rb`: `SolvasArt.swift` is the app's terraces, frond, petals and leaf said
+  again in numbers (no SwiftUI, so it compiles on Linux and can be drawn and compared),
+  `SolvasViews.swift` draws them, `Looks.swift` is the palette for every icon, and Lexend
+  is cut to three weights because a widget cannot load a web font. Paper or black goes by
+  the app's own light, dark or auto (`mode` in the snapshot), and auto by the phone. What
+  is not done is a tint, never a colour, so it stays faint when iOS draws the Home Screen
+  in one colour. The Watch takes the look's own ring, never the page's accent: that is
+  darkened for the light face and its screen is always black. The small Lock Screen
+  widgets are iOS's own one colour and are left alone.
   The Friends tab is the ring in a card of its own (kept as it was, on request)
   and under it a card a person: name, what they wear, days over goal, and this
   week as seven bars in their colour. The thirty days and the weeks you have both
   kept are on their page. `frWk7` finds where a friend's thirty days end from
   their last workout, because they end on the day their phone sent them.
+  A HOLD, AN ASSISTED LIFT AND A BADGE'S UNIT, on report. Reps stop at 50 and a
+  hold's seconds at 600 (`lfRepMax`, by id or by name, since a stored set says
+  nothing else); past 50 they add nothing to reps or volume. On an assisted lift
+  (`lfAst`, by name) the figure is HELP, so less is better: `lfScore` and
+  `lfTopOf` rank it, the coach takes it away (`lfAimAst`), and it is never volume,
+  a record or a plaque. Anything new that reads a set's weight has to ask. Badge
+  goals are kilos for everybody, with the pounds said beside them (`BD_KG`); a lift
+  badge has a round number in each unit, so a set is held to the one it was loaded
+  in (`lfLiftOn`) and changing the unit changes nothing.
   How a workout felt (`LF_FT`): Standard is one button for neither strong nor weak,
   neither easy nor hard, on request; the coach plans from it as from nothing said.
   THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
@@ -122,6 +146,14 @@ Single-file apps that share a design system:
   Change one and redraw its picture: `ONLY=` on `tools/badge-stills-render.js`,
   `MERGE=1` on `make-badge-stills.py`, and the `s1` in `bdKey` and
   `bdStaticUrl` goes up, never `BD_VER`, which fetches every badge again.
+  THE CHRISTMAS MEDALS WERE STICKERS, on request rebuilt "like the globe", in 3D:
+  eleven solid things (`XM_SCENE`, scene ids `xm` + the old sticker id) in the
+  Festive section of Badges, on request, after the six (`lfXmAll`; no row of their own on You), earned from the log on 1 to 25 December (`lfXmEarn`).
+  Medallions on ribbons were drawn first and turned down. The ids, `S.showSk`, the
+  `sk` friends are sent and the `sk:` New marks keep their sticker names, or people
+  lose what they hold and older phones stop reading it. Their pictures are made by
+  the same two tools as the badges'. The stickers for a story are something else
+  and still stickers.
   Its site is `solva/` (`lift/about/` only forwards there): `index.html` is a bar
   over a frame, whose icon opens the looks to pick from, on request (a row of all
   eight was there first),
@@ -458,14 +490,6 @@ Single-file apps that share a design system:
   `tests/fixtures/fuel2-say.json` is every sentence from the rounds with how
   it reads on a phone that has logged nothing. A reading changed on purpose is
   changed there with it (`night/gen.js` wrote it; the check rebuilds the row).
-  A SECOND TAP IS DROPPED WHERE IT LANDS ON SOMETHING ELSE (`fuTapAt`), on
-  report: the plus tapped twice logged the food whose + rose under the finger,
-  Add on the water sheet took a glass off, at 80 to 400 ms. Within half a
-  second, in the same place, on a different control, a finger tap does nothing;
-  the same + twice is still two servings. A water row's X says which it is,
-  so the one that slides up is another control. And `fuSheet` hands back the
-  sheet already up when the same id is asked for within 600 ms: Copy, Restore
-  and the recipe editor stood two deep. A swap closes the old one first.
   A SECOND MYFITNESSPAL FILE REPLACES ONLY WHAT IT COVERS, on report: every
   earlier import was taken out first, so the next 26 days left 26 of 116 and
   the weigh-ins file left none. A meal already here with the same figures is
@@ -474,6 +498,15 @@ Single-file apps that share a design system:
   RESTORE REFUSES WHAT IS NOT A BACKUP (`fuIsBackup`), on report: the only test
   was that the paste had a "log", so {"log":5} said Restored and the record was
   gone. The log has to be days by date; one with no days has to carry the lists.
+  A SECOND TAP IS DROPPED WHERE IT LANDS ON SOMETHING ELSE (`fuTapAt`), on report:
+  the plus tapped twice logged the food whose + rose under the finger, and Add on
+  the water sheet took a glass off. Within half a second, in the same place, on a
+  different control, a finger tap does nothing; the same + twice is still two
+  servings. And `fuSheet` asked for the same id within 600 ms builds one that never
+  goes on the page: handed the first one back, a second recipe editor took over its
+  way out and leaving stopped asking about changes.
+  A FAILED SCAN IS ASKED ONCE: the same code is skipped until it has been away from
+  the camera for a second and a half, or the message was never seen.
   SUPPLEMENTS ARE BUILT IN (`SUPS`), asked for off Supplement Mart's page and
   told "they need to be right". Their own site is not the source: its terms
   forbid copying it. The products come from Open Food Facts and EVERY FIGURE
@@ -506,10 +539,13 @@ Single-file apps that share a design system:
   hides the colour bar, and a tracked day on the calendar is a leaf. Another
   icon's press takes it off whole. THE WIDGETS WEAR WHAT THE APP WEARS, on
   request, as Solva's do (`fuWidgetLook`): the snapshot carries `tint` for the
-  ring and three macro colours, the app's own NIGHT figures as hex since a
-  widget is always on black, for an icon's colour, the bar's or the Solvas
-  look. With no colour chosen no `tint` is sent and the widget draws its cream;
-  `tint` is optional in `FuelSnap.Day`. One way only: the bar of hues still moves the colour by itself and
+  ring, three macro colours, and `skin`: the page, the glow from its foot, the
+  headings and the water, which goes with the icon too. `FU_WL` is Solva's own
+  palette for each icon, held equal to `Looks.swift` by the suite; a hue off the
+  bar is worked out the same way. Solvas sends `sv` and its light or dark, and
+  draws a wreath, blocks and waves that rise with the day's water. With no
+  colour chosen none of it is sent and the widget is its cream on plain black;
+  all of it is optional in `FuelSnap`. One way only: the bar of hues still moves the colour by itself and
   never the icon, because iOS puts up a note on every icon change. Its Solvas
   sun sits off to the side, because a pale flame tip on a pale sun is one shape.
   Its widgets (Calories, Macros, Water) are `fuel2-ios/native/FuelWidgets`,
