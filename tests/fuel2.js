@@ -4149,7 +4149,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the website has no microphone: a browser\'s own dictation uploads it', await W.page.locator('#fuMic').count() === 0 && await W.page.locator('#fuQ').count() === 1);
     await W.page.evaluate(() => { fuCloseAll(); fuOwnSheet('l', tk(), '', {}); }); await settle(W.page);
     ok('nor has its Enter macros page one', await W.page.locator('#fuOwnSay').count() === 0 && await W.page.locator('#fuOwnN').count() === 1);
-    ok('nor is there one beside the plus', await W.page.evaluate(() => { const b = document.getElementById('fuBarSay'); return !!b && b.hidden && b.getClientRects().length === 0 && [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).length === 2; }));
+    ok('nor is there one beside the plus', await W.page.evaluate(() => { const b = document.getElementById('fuBarSay'); return !b && [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).length === 2; }));
     await W.c.close();
     const { c, page } = await ctx(seed);
     await c.addInitScript(() => {
@@ -4328,8 +4328,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.evaluate(() => fuCloseAll()); await settle(page);
       const y0 = await page.evaluate(() => { const y = ymd(addDays(today(), -1)); return { y: (S.log[y] ? S.log[y].e.length : 0), t: fuDayOf(tk()).e.length }; });
       let yd = null;
-      if (await page.$('#fuBarSay')) {
-        await page.click('#fuBarSay'); await page.waitForTimeout(800);
+      {
+        await page.evaluate(() => { fuAddSheet(fuMealNow(), tk(), { hear: true }); }); await page.waitForTimeout(800);
         await page.evaluate(() => { window.__said = 'two eggs yesterday'; window.__ls.forEach((h) => h.f({ text: window.__said })); });
         if (await page.$('#fuMic')) { await page.click('#fuMic'); await page.waitForTimeout(900); }
         const title = await page.evaluate(() => { const h = document.querySelector('#fuSay .fu-sh-hd, #fuSay h2'); return h ? h.textContent : ''; });
@@ -4658,25 +4658,25 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         const gone = await page.evaluate(() => ({ stops: window.__stops, sheets: document.querySelectorAll('.fu-sheet').length, ls: window.__ls.length }));
         ok('leaving the page while it listens stops the microphone, and a late answer opens and breaks nothing', gone.stops >= 1 && gone.sheets === 0 && gone.ls === 0 && errors.length === eL, { gone, errs: errors.slice(eL) });
       }
-      /* THE MICROPHONE ON EVERY SCREEN, THE MEAL SAID, REMOVING BY VOICE, and a food nothing has
+      /* NO MICROPHONE ON THE MAIN SCREEN, THE MEAL SAID, REMOVING BY VOICE, and a food nothing has
          said off its packet. Asked for as making tap to talk as easy and as understanding as it
          can be */
       {
         await page.evaluate(() => { window.__mode = 'text'; window.__stops = 0; window.__said = ''; S.off = true; fuCloseAll(); fuDay = tk(); fuRender(); }); await settle(page);
-        const dock = await page.evaluate(() => { const k = [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className, Math.round(r.left), Math.round(r.right), Math.round(r.width), Math.round(r.height), Math.round((r.top + r.bottom) / 2)]; }), sb = document.getElementById('fuBarSay');
-          return { k, name: sb.getAttribute('aria-label'), tabs: [...document.querySelectorAll('.fu-bar button')].filter((b) => b.getClientRects().length).map((b) => [Math.round(b.getBoundingClientRect().width), b.scrollWidth <= b.clientWidth + 1]), card: (() => { const r = document.querySelector('#fuToday > .fu-card').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; })(), sw: document.documentElement.scrollWidth }; });
-        ok('in the app a microphone stands between the bar and the plus on the main screen: 48 across, named, level with them, the row still ending where the cards end and no tab cut', dock.k.length === 3 && dock.k[1][0] === 'fuBarSay' && dock.k[1][3] === 48 && dock.k[1][4] === 48 && /^Say what you ate/.test(dock.name) && dock.k[0][2] < dock.k[1][1] && dock.k[1][2] < dock.k[2][1] && Math.abs(dock.k[1][5] - dock.k[2][5]) <= 1 && dock.k[0][1] === dock.card[0] && dock.k[2][2] === dock.card[1] && dock.tabs.every((t) => t[0] >= 44 && t[1]) && dock.sw <= 390, dock);
-        await page.click('#fuBarSay'); await page.waitForTimeout(800);
+        const dock = await page.evaluate(() => { const k = [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className, Math.round(r.left), Math.round(r.right)]; });
+          return { k, can: fuSayCan(), tabs: [...document.querySelectorAll('.fu-bar button')].filter((b) => b.getClientRects().length).map((b) => [Math.round(b.getBoundingClientRect().width), b.scrollWidth <= b.clientWidth + 1]), card: (() => { const r = document.querySelector('#fuToday > .fu-card').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; })(), sw: document.documentElement.scrollWidth }; });
+        ok('in the app too the main screen has the bar and the plus and no microphone between them, the row still ending where the cards end and no tab cut', dock.can && dock.k.length === 2 && dock.k[1][0] === 'fuBarAdd' && dock.k[0][2] < dock.k[1][1] && dock.k[0][1] === dock.card[0] && dock.k[1][2] === dock.card[1] && dock.tabs.every((t) => t[0] >= 44 && t[1]) && dock.sw <= 390, dock);
+        await page.evaluate(() => { fuAddSheet(fuMealNow(), tk(), { hear: true }); }); await page.waitForTimeout(800);
         const one = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), mic: document.getElementById('fuMic') ? document.getElementById('fuMic').getAttribute('aria-pressed') : null, hears: window.__hears.length }));
-        ok('one press and it is listening: the add page is up with its microphone on', one.sheet === 'fuAdd' && one.mic === 'true' && one.hears >= 1, one);
-        /* PRESSED TWICE: the second tap of a double tap came 120 ms after the first, while the page was up and not yet listening, and landed on a food in the list */
+        ok('opened to listen, the add page is up with its microphone on', one.sheet === 'fuAdd' && one.mic === 'true' && one.hears >= 1, one);
+        /* the second tap of a double tap on Try again came 120 ms after the first, while the page was up and not yet listening, and landed on a food in the list */
         {
           await page.evaluate(() => { fuCloseAll(); }); await settle(page);
           const h0 = await page.evaluate(() => window.__hears.length);
-          const at0 = await page.evaluate(() => { const b = document.getElementById('fuBarSay'); b.click(); const body = document.getElementById('fuAddBody'), res = document.getElementById('fuRes'); const o = { hear: !!body && body.classList.contains('is-hear'), res: res ? getComputedStyle(res).pointerEvents : 'none?', tiles: body && body.querySelector('.fu-tiles') ? getComputedStyle(body.querySelector('.fu-tiles')).pointerEvents : '' }; b.click(); return o; });
+          const at0 = await page.evaluate(() => { fuAddSheet(fuMealNow(), tk(), { hear: true }); const body = document.getElementById('fuAddBody'), res = document.getElementById('fuRes'); const o = { hear: !!body && body.classList.contains('is-hear'), res: res ? getComputedStyle(res).pointerEvents : 'none?', tiles: body && body.querySelector('.fu-tiles') ? getComputedStyle(body.querySelector('.fu-tiles')).pointerEvents : '' }; return o; });
           await page.waitForTimeout(800);
           const two = await page.evaluate((h) => ({ sheets: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), hears: window.__hears.length - h, ls: window.__ls.length, mic: document.getElementById('fuMic') ? document.getElementById('fuMic').getAttribute('aria-pressed') : null }), h0);
-          ok('opened to listen, the list and the tiles under it are out of reach from the first frame, and a second press of the microphone is not a second page: one page, listening once', at0.hear && at0.res === 'none' && at0.tiles === 'none' && two.sheets === 'fuAdd' && two.hears === 1 && two.ls === 1 && two.mic === 'true', { at0, two });
+          ok('opened to listen, the list and the tiles under it are out of reach from the first frame: one page, listening once', at0.hear && at0.res === 'none' && at0.tiles === 'none' && two.sheets === 'fuAdd' && two.hears === 1 && two.ls === 1 && two.mic === 'true', { at0, two });
           await page.evaluate(() => fuCloseAll()); await settle(page);
           const nA = await page.evaluate(() => fuDayOf(tk()).e.length);
           await page.evaluate(() => { fuSaySheet('l', tk(), 'a banana and two eggs', {}); }); await settle(page);
@@ -4694,7 +4694,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
           const rC = await page.evaluate(() => fuDayOf(tk()).e.filter((x) => x.id === 'dbl').length);
           ok('Remove pressed twice removes once, and its Undo still puts the food back', hadDbl === 1 && rB === 0 && rC === 1, { hadDbl, rB, rC });
           await page.evaluate(() => { const d = fuDayW(tk()); d.e = d.e.filter((x) => x.id !== 'dbl'); fuSave(); fuCloseAll(); fuRender(); }); await settle(page);
-          await page.click('#fuBarSay'); await page.waitForTimeout(800);
+          await page.evaluate(() => { fuAddSheet(fuMealNow(), tk(), { hear: true }); }); await page.waitForTimeout(800);
         }
         const meals = await page.evaluate(() => ['two eggs for breakfast', 'add a banana to my snacks', 'chicken 200 grams', 'Lunch chicken and rice', 'had a protein bar as a snack', 'toast with dinner'].map((t) => fuSayMeal(t) + ':' + fuSayParse(t).map((x) => x.w).join('+')));
         ok('a meal said is the meal it goes to, and its words are no part of the food', JSON.stringify(meals) === JSON.stringify(['b:eggs', 's:banana', ':chicken', 'l:chicken+rice', 's:protein bar', 'd:toast']), meals);
@@ -4732,7 +4732,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
           await page.evaluate(() => fuCloseAll()); await settle(page);
         }
         const r0 = await page.evaluate(() => fuDayOf(tk()).e.map((x) => x.id).join());
-        await page.click('#fuBarSay'); await page.waitForTimeout(700);
+        await page.evaluate(() => { fuAddSheet(fuMealNow(), tk(), { hear: true }); }); await page.waitForTimeout(700);
         await page.evaluate(() => { window.__said = 'Remove the 5000 calories and the pizza'; window.__ls.forEach((h) => h.f({ text: window.__said })); }); await page.waitForTimeout(150);
         await page.click('#fuMic'); await page.waitForTimeout(1400);
         const rs = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), rows: [...document.querySelectorAll('#fuRmList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.textContent), go: document.getElementById('fuRmGo') ? document.getElementById('fuRmGo').textContent : '', ids: fuDayOf(tk()).e.map((x) => x.id).join() }));

@@ -333,9 +333,11 @@ Single-file apps that share a design system:
   protein bar). The brand is what follows "by" or "brand", or the front of the
   name where this phone already has that brand. `fuSayFill` fills only what
   was said, and nothing is kept until the button at the foot is pressed.
-  TAP TO TALK IS ONE PRESS FROM ANY SCREEN, on request ("as easy and as
-  understanding as it can be"): a microphone stands between the bar and the
-  plus (`#fuBarSay`, App Store only) and opens the add page already listening.
+  THE MICROPHONE IS IN THE ADD PAGE'S SEARCH BOX AND NOT ON THE MAIN SCREEN. One
+  stood between the bar and the plus on every screen, on request, and was taken
+  off on request ("for now"), after five other places were drawn: top of Today, on
+  each meal, above the plus, the middle of the bar, a line under the ring. Try
+  again still opens the add page listening (`o.hear`).
   THE MEAL SAID IS THE MEAL IT GOES TO (`fuSayMeal`: "for breakfast", "to my
   snacks"); with none said it is the clock's.
   REMOVING IS SAID THE SAME WAY: a sentence that OPENS on remove, delete, clear
