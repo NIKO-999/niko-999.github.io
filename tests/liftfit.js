@@ -2158,7 +2158,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
 
   /* THE CHRISTMAS MEDALS (stickers until they were rebuilt in 3D), THE HOLIDAY TITLE AND THE COLOURS: earned from the log in December (the first to the twenty-fifth, any year), kept after, and each one reacts to a tap in a way of its own. */
   {
-    const hooks = 'window.__xt={get S(){return S},lfXmEarn:lfXmEarn,lfXmEarnKeys:lfXmEarnKeys,lfThemeOk:lfThemeOk,THEMES:THEMES,lfRkCtx:lfRkCtx,lfRkOk:lfRkOk,lfStart:lfStart,lfAddEx:lfAddEx,lfFinish:lfFinish,ev:function(q){return eval(q)},frStats:frStats,lfShowSk:lfShowSk,lfSkToggle:lfSkToggle,frStickers:frStickers,lfShow:lfShow,lfBadges:lfBadges,lfWidgetRestStart:lfWidgetRestStart,lfTitleEl:lfTitleEl,RK_TC:RK_TC,RK:RK,LF_NX:LF_NX,LF_TX:LF_TX,lfRkFc:lfRkFc,LF_STK:LF_STK,lfNkStkCount:lfNkStkCount,EXERCISES:EXERCISES,get act(){return act}};';
+    const hooks = 'window.__xt={get S(){return S},lfXmEarn:lfXmEarn,lfXmEarnKeys:lfXmEarnKeys,lfThemeOk:lfThemeOk,THEMES:THEMES,lfRkCtx:lfRkCtx,lfRkOk:lfRkOk,lfStart:lfStart,lfAddEx:lfAddEx,lfFinish:lfFinish,ev:function(q){return eval(q)},frStats:frStats,lfShowSk:lfShowSk,lfSkToggle:lfSkToggle,frStickers:frStickers,lfShow:lfShow,lfBadges:lfBadges,lfWidgetRestStart:lfWidgetRestStart,lfTitleEl:lfTitleEl,RK_TC:RK_TC,RK:RK,LF_NX:LF_NX,LF_TX:LF_TX,lfRkFc:lfRkFc,LF_STK:LF_STK,EXERCISES:EXERCISES,get act(){return act}};';
     async function openX(seed, at, ctxo) {
       const xinit = ctxo && ctxo.init, cx = Object.assign({}, ctxo || {}); delete cx.init;
       const c = await browser.newContext(Object.assign({}, PHONE, cx));
