@@ -16,6 +16,7 @@ They look different on purpose. What they share is below, and that is the standa
 1. **One big thing.** Each site is built round one object anybody knows at once: the Earth, a running track. Everything comes out of it.
 2. **One pain, said early.** The first headline is something a lifter has said or thought. Solva answers it by the middle.
 3. **One thing becomes the next.** Nothing slides in from nowhere and nothing is just cut. The phone turns into a shooting star. The track, seen from above, already is the ring in the app. A page folds into a phone. If a scene needs the phone, find what turns into it.
+   Into the app it has to be **the cleanest change there can be, "like it's Nike"**: the world goes to pure black, only the shape the two share stays lit and does not move, there is one beat of nothing else, and then the app comes in round it in a single pull back. No wipe, no glow, no app text showing through the picture before it.
 4. **Real, not cartoon.** Real light, real materials, real shadows, a lens with some blur. The first track had shiny toy balls and flat grass and was turned down as "so animated and fake looking". It was made again in Blender with bumper plates on rubber.
 5. **Leave room.** The camera stays back. "Too zoomed in" has been said of the phone and of the track.
 6. **The app is the app.** Screens are filmed from the real app, never redrawn. Colours, order and amounts match it: the track's lanes are the ring's own.
@@ -69,7 +70,7 @@ Render it. Three.js is for the phone, points of light and simple shapes; rubber,
 
 1. Make stills first, four or five moments, and look at them.
 2. Film it upright (576 x 1248) and wide (1040 x 616). Do not crop one into the other.
-3. Grade the frames: deeper and richer, never chalky (`film.py`).
+3. Grade the frames: deep blacks, rich colour, hard shadows, never chalky. The owner loves the contrast in the track, so the figures in `film.py` stay as they are.
 4. The page holds the frames as numbered pictures and shows the nearest one that has arrived, coarse first, so it never waits.
 5. Leave clear sky for the words, in both shapes, for as long as they are up. Keep the lens soft behind them until they have gone.
 6. Where film meets phone, line them up by arithmetic, not by eye. The last frame looks straight down, and the phone lies under it with its ring exactly under the track's.
