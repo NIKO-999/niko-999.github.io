@@ -21,6 +21,7 @@ This is a standard for **quality**, not a theme. A summer medal should not have 
 | Turned down | In their words | What it means |
 |---|---|---|
 | Flat medallions hanging on ribbons | "No I want it to be like the ice globe", "Like 3D" | A medal is a **thing**, not a disc with a picture on it |
+| Things of the day with no gym in them: a slot machine, a wishing lamp, a cat on the moon | "It can't just be random objects" | A medal is **about training**, and shows **how it is won** |
 | The right shapes in pale, matte colour | "I meant like the quality of [the] real badge" | Good modelling is not enough. The **finish** makes it precious instead of a toy |
 
 Of the Mythics they asked for "cleaner and not laggy". Clean means the object is the show: nothing is laid over it, and one soft light stands behind it. The lava, embers, rainbow rings and sparks that used to be drawn on top of the Mythics were all taken away.
@@ -99,7 +100,7 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 
 ## Making a new one
 
-1. **Pick the object and its tap** before writing any code. One idea, one outline, one reaction that nothing else has.
+1. **Pick the object and its tap** before writing any code. One idea, one outline, one reaction that nothing else has. Start from a piece of gym kit and let the way it is won bend it: a workout of over two and a half hours is a dumbbell on its end with an hourglass for a grip, 11 November is four dumbbells on end that read 11:11. The owner asked for this of the Hidden medals ("to do with fitness and the way to unlock it"). The festive ones came before it and stay as they are. Then show it to somebody who has not been told what it is for, and ask them.
 2. **Build it with the kit**, starting from the closest one that already exists.
 3. **Put it beside the standard.** With `python3 -m http.server 8977` running in the repo root:
 
@@ -124,6 +125,7 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 
 ## Ready to show?
 
+- [ ] It is about training, and somebody who was not told can guess how it is won
 - [ ] You can tell what it is at 76 px
 - [ ] It belongs beside the snow globe, on black and on white
 - [ ] Deep colour, real gold, dark shadows
