@@ -10295,6 +10295,9 @@ function aiWords(v, t, was, day) {
   var one = was && wd.length;
   if (mins.length === 1 && !one && !(was && has(/ (?:longer|shorter|more|less|extra|add|cut) /)) && !(v.short.length && !v.minutes)) v.minutes = mins[0]; else if (mins.length > 1 && !v.minutes) v.minutes = / to \d{2,3} ?m/.test(q) ? Math.max.apply(null, mins) : mins[0];
   if (!was && v.minutes && !has(/\d|hour|quick|short|long|fast|time|brief/)) v.minutes = 0;
+  if (!was && !v.minutes && has(/ (?:quick|quickie|short|brief)(?= )(?! (?:rest|break|of|on))/) && !wd.length) v.minutes = 30;
+  /* one day made shorter is not all of them */
+  if (one && !mins.length && was.minutes && has(/ (?:short\w*|quick\w*|long\w*) /)) v.minutes = was.minutes;
   if (!day) {
     m = / (\d|one|two|three|four|five|six|seven) (?:to (\d) )?(?:(?:gym |training |workout |lifting )?days?(?! (?:ago|off|rest|of rest|break))|(?:times|sessions?|workouts?|x)(?= (?:a|per|each|every) week| weekly))(?= )/.exec(l) || / (once|twice) (?:a|per) week /.exec(l); var n = m ? +(m[2] || AI_NUM[m[1]] || m[1]) : has(/ (?:every ?day|7 days|daily) /) ? 7 : 0;
     if (n >= 1 && n <= 7 && !(was && has(/ (?:more|less|fewer|extra|add|another|drop) /))) v.days = n; else if (!was && v.days && !wd.length && !has(/\d|one|two|three|four|five|six|seven|once|twice|every|daily|few|couple|week|day/)) v.days = 0;
