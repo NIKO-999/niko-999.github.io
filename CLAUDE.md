@@ -177,10 +177,12 @@ Single-file apps that share a design system:
   the same two tools as the badges'. The stickers for a story are something else
   and still stickers.
   THE SHARE VIDEOS (a workout, the week, the month) share one pen (`lfShPen`): the
-  icon is pressed up the middle like a rep, goes to its corner and SOLVA slides out
-  (`o.head`; it slid in from the right before), and the page starts at `LF_IN`. On the
-  workout and the week the kg builds from nought in one go (`o.build`) while the rows
-  land; weights flying up into it as "+1,400" were turned down. The month still rolls.
+  real app icon (`lfAppIcon`) opens every one alone in the middle, slides left, SOLVA
+  comes out from behind it and the two go to the corner (`o.head`), chosen from four that
+  were played; then at `LF_IN` the workout or week fades in as one still page and ONLY the
+  kg moves, from nought (`o.build`). Turned down on the way: the plain mark sliding in or
+  pressed up like a rep, lines each with their own entrance, "+1,400" flying into the
+  total, tiles from the accent to silver, and "moved" in a heading. The month still rolls.
   THE ACCENT HAS TO BE EARNED, on request: on the words it is the kg and a record,
   never a name or an hour. A glow on names, rings, stars and rows was built and was
   "way too much": one faint light behind the kg is all there is, and it never pulses.

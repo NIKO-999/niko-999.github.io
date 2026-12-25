@@ -8361,8 +8361,8 @@ function lfSummary(w, prs, review) {
    and 1670 of 1920: the top and the foot of a story belong to the app. */
 /* THE APP'S ICON is on every page of a story: it is what makes somebody watching ask which app it is. The bar is near white on a dark violet, so its own brightness becomes its opacity in whatever colour is asked for. A same-origin file, so the canvas is never tainted and the video can still be recorded. Drawn once per colour and size, not once a frame. */
 var LF_ICT = {};
-function lfIconTint(col, sz, src) {
-  var ic = src || lfIcon(); if (!ic) return null;
+function lfIconTint(col, sz) {
+  var ic = lfIcon(); if (!ic) return null;
   var k = col + '|' + sz; if (LF_ICT[k]) return LF_ICT[k];
   var c = document.createElement('canvas'); c.width = c.height = sz; var g = c.getContext('2d');
   var rgb = /^#[0-9a-f]{6}$/i.test(col) ? [parseInt(col.slice(1, 3), 16), parseInt(col.slice(3, 5), 16), parseInt(col.slice(5, 7), 16)] : null;
@@ -8379,11 +8379,12 @@ function lfIconTint(col, sz, src) {
   } catch (e) { g.drawImage(ic, 0, 0, sz, sz); }
   return (LF_ICT[k] = c);
 }
-var LF_ICON = null, LF_ICONB = null;
-/* the large one, for the moment on a story when the mark is a third of the page wide; until it is here the small one stands in */
-function lfIconBig(col) {
-  if (!LF_ICONB) { LF_ICONB = new Image(); LF_ICONB.onerror = function () { LF_ICONB = null; }; LF_ICONB.src = 'icon-512.png'; }
-  return LF_ICONB && LF_ICONB.complete && LF_ICONB.naturalWidth ? lfIconTint(col, 512, LF_ICONB) : null;
+var LF_ICON = null, LF_APPI = {};
+/* THE REAL ICON, the one on the Home Screen, in the colour the app is wearing (or the look's own). Asked for as the app opens and whenever the colour changes (`lfSknLink`), or a story's first frames have no icon to show; the plain mark stands in only when it could not be had */
+function lfAppIcon() {
+  var k = lfBali.on ? 'solvas' : lfSknKey(), i = LF_APPI[k];
+  if (!i) { i = LF_APPI[k] = new Image(); i.onerror = function () { i.bad = true; }; i.src = 'icons/' + k + '.png'; }
+  return i.complete && i.naturalWidth ? i : null;
 }
 function lfIcon() {
   /* one that failed is asked for again the next time it is wanted */
@@ -8412,7 +8413,9 @@ function lfShPal(mode) {
   out.hot = lfShHot(out, dark); return out;
 }
 /* the blurred words behind the lit ones, one small canvas a place, drawn again only when what it says changes */
-var LF_LIT = {}, LF_IN = 1950;
+/* the page after the opening, all of it together */
+function lfShIn(ms) { var v = Math.max(0, Math.min(1, (ms - LF_IN) / 600)); return v * v * (3 - 2 * v); }
+var LF_LIT = {}, LF_IN = 2650;
 /* how far a building figure has got: away at once, then easing in to land */
 function lfShUp(v) { v = Math.max(0, Math.min(1, v)); return (v * v * (3 - 2 * v) + v * (2 - v)) / 2; }
 function lfShPen(cv, P) {
@@ -8487,14 +8490,17 @@ function lfShPen(cv, P) {
     });
   };
   /* the mark and the name, top left of every page, and what the page is about top right */
-  /* THE ICON IS PRESSED UP LIKE A REP, on request (chosen from three that were played): it comes up the middle, sticks, locks out, goes over to its corner, and SOLVA slides out from behind it. What the page is about follows. t is how far into the story it is; with none given it has already arrived. A page starts its own words at LF_IN, once the mark is out of the way */
+  /* THE OPENING, on request, chosen from four that were played and the only thing on a story with an entrance: the real app icon on its own in the middle, it slides left, SOLVA comes out from behind it, and the two go up to the corner as one. The plain mark sliding in from the right, being pressed up like a rep, and a run of tiles from the accent to silver were all drawn first and turned down. t is how far into the story it is; with none given it has already arrived. A page starts its own words at LF_IN */
   o.head = function (right, t) {
-    var u = function (t0, d) { return t === undefined ? 1 : Math.max(0, Math.min(1, (t - t0) / d)); }, go = function (t0, d) { return 1 - Math.pow(1 - u(t0, d), 4); }, io = function (t0, d) { var v = u(t0, d); return v < .5 ? 4 * v * v * v : 1 - Math.pow(2 - 2 * v, 3) / 2; };
-    var m = io(1380, 750), z = Math.exp(Math.log(330) + (Math.log(74) - Math.log(330)) * m), up = 1980 - 970 * go(0, 700) + 10 * Math.sin(u(700, 200) * Math.PI) - 210 * io(900, 420), x = 375 + (74 - 375) * m, y = up + (263 - up) * m, nm = go(1950, 700);
-    var ic = (m < 1 ? lfIconBig(P.ink) : null) || lfIconTint(P.ink, 148);
-    c.globalAlpha = o.al; if (ic) c.drawImage(ic, x, y, z, z);
-    if (nm > 0) { c.save(); c.beginPath(); c.rect(x + z + 2, y - 13, 500, 100); c.clip(); c.globalAlpha = o.al * nm; c.font = '600 30' + FF; if (trk) c.letterSpacing = '0px'; c.textAlign = 'left'; c.fillStyle = P.ink; var X = x + z + 6 - (1 - nm) * 170; 'SOLVA'.split('').forEach(function (l) { c.fillText(l, X, y + 48); X += c.measureText(l).width + 9; }); c.restore(); }
-    o.T(right, 996, 311, 30, 400, P.dim, { a: 'right', max: 620, al: go(2000, 800) });
+    var u = function (t0, d) { return t === undefined ? 1 : Math.max(0, Math.min(1, (t - t0) / d)); }, io = function (t0, d) { var v = u(t0, d); return v < .5 ? 4 * v * v * v : 1 - Math.pow(2 - 2 * v, 3) / 2; };
+    var ls = 'SOLVA'.split(''), S0 = 228, GP = 34, set = function (px) { c.font = '700 ' + px + FF; if (trk) c.letterSpacing = '0px'; }, x = 0, ax;
+    set(200); ax = ls.map(function (l) { var q = x; x += c.measureText(l).width / 200 - .045; return q; }); x += .045;
+    var PX = (888 - S0 - GP) / x, sl = io(500, 950), m = io(2000, 750), k = 1 + (62 / S0 - 1) * m, X = ((540 - S0 / 2) * (1 - sl) + 96 * sl) * (1 - m) + 84 * m, Y = 846 + (269 - 846) * m, s = S0 * k, px = PX * k, al = o.al * u(0, 400);
+    if (t === undefined || t > 700) { c.save(); c.beginPath(); c.rect(X + s * .5, Y - s, 1080, s * 3); c.clip(); set(px); c.textAlign = 'left'; c.fillStyle = P.ink; c.globalAlpha = al; ls.forEach(function (l, i) { var p = 1 - Math.pow(1 - u(700 + (4 - i) * 70, 950), 4), at = (X + s + GP * k + ax[i] * px); if (p > 0) c.fillText(l, Math.max(X + s * .4, at - (1 - p) * (ax[i] * px + 300)), Y + s / 2 + px * .365); }); c.restore(); }
+    var ic = lfAppIcon();
+    if (ic && al > .004) { c.save(); c.globalAlpha = al; o.rr(X, Y, s, s, s * .225); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(ic, X, Y, s, s); c.restore(); if (P.dark) { c.globalAlpha = al * .14; c.strokeStyle = '#ffffff'; c.lineWidth = 2; o.rr(X + 1, Y + 1, s - 2, s - 2, s * .225); c.stroke(); } }
+    else if (!ic && LF_APPI[lfBali.on ? 'solvas' : lfSknKey()].bad) { ic = lfIconTint(P.ink, 148); c.globalAlpha = al; if (ic) c.drawImage(ic, X, Y, s, s); }
+    o.T(right, 996, 311, 30, 400, P.dim, { a: 'right', max: 600, al: u(LF_IN, 600) });
   };
   /* A FIGURE BUILDS FROM NOUGHT to what it is, f of the way there. It keeps the figure's own commas, stands in even cells while it moves so it does not shake, and a new digit at the front fades in as the rest make room for it. Right on its line at x: a is center or left. Gives back where its right edge is */
   o.build = function (s, x, y, px, wt, col, f, a, xtra) {
@@ -8514,29 +8520,28 @@ function lfShPen(cv, P) {
 function lfFinDraw(sp, prog, cv, mode) {
   /* CENTRED, LIKE A POSTER, chosen from three that were drawn after the old card was turned down twice as too much going on (four rings, a band for the record, a bar for the muscles, a rule over every row). The name, one huge figure, the other figures in a row, then every exercise with its sets under it. No boxes, no rules, no rings; a record is a star beside its exercise. */
   var P = lfShPal(mode), o = lfShPen(cv, P), T = o.T, c = o.c, ms = Math.max(0, Math.min(1, prog)) * 8600, BOT = 1668, C = { a: 'center', max: 912 };
-  var cl = function (v) { return Math.max(0, Math.min(1, v)); }, ez = function (v) { return 1 - Math.pow(1 - cl(v), 4); }, at = function (t0, d) { return prog >= 1 ? 1 : ez((ms - t0) / (d || 800)); };
-  var ex = sp.ex || [], n = ex.length, G = o.G, bg = sp.badges || [], ft = sp.foot || [], up = sp.up || null, y;
+  var ex = sp.ex || [], n = ex.length, bg = sp.badges || [], ft = sp.foot || [], up = sp.up || null, y;
   /* THE ACCENT HAS TO BE EARNED, on request: it is on the one major thing, what you moved (the minutes, when that is what there was), and on a record. The name and everything else stay white or grey. */
   var hot = P.hot, end = prog >= 1;
-  /* THE WORKOUT BUILDS UP AGAIN, on request: once the mark is home the figure starts at nought and climbs in one go, sets, reps and minutes with it, while the exercises land under it one by one. Each one's own weight flying up as "+1,400" was drawn first and turned down */
-  var GO = LF_IN + 150, step = Math.min(780, 3700 / Math.max(1, n)), t1 = function (i) { return GO + 100 + i * step; }, LAND = GO + Math.max(2200, 100 + (n - 1) * step + 750), up1 = end ? 1 : lfShUp((ms - GO) / (LAND - GO));
+  /* ONE THING MOVES, on request: after the opening the page fades in as one piece and stays still, and only the figure climbs, from nought. Lines that each came in on their own, weights flying up into the total, and counting everything at once were all built and turned down as too much */
+  var up1 = end ? 1 : lfShUp((ms - LF_IN - 150) / 2600), lit = end ? 1 : Math.max(0, Math.min(1, (ms - LF_IN - 2650) / 700));
   var rc = P.rec || hot, fl = n > 9 ? 46 : 56, fp = n > 9 ? 27 : 30, fh = (bg.length ? fl : 0) + (ft.length ? fl : 0);
   /* a bold part and a quiet part, pairs side by side, the whole line on the middle */
   var line = function (qs, yy) { var g = fp * .3, gap = 56, ws = qs.map(function (q) { return o.wide(q[0], fp, 600) + g + o.wide(q[1], fp, 400); }), x = 540 - (ws.reduce(function (p, w) { return p + w; }, 0) + gap * (qs.length - 1)) / 2; qs.forEach(function (q, i) { T(q[0], x, yy, fp, 600, P.ink); T(q[1], x + o.wide(q[0], fp, 600) + g, yy, fp, 400, P.dim); x += ws[i] + gap; }); };
   var foot = function (yy) {
-    if (bg.length) { G(at(6750), function () { var k = bg.length, tx = function () { return bg.slice(0, k).join(', ') + (k < bg.length ? ' and ' + (bg.length - k) + ' more' : ''); }; while (k > 1 && o.wide(tx(), fp, 600) > 600) k--; line([[tx(), bg.length > 1 ? 'badges earned' : 'badge earned']], yy + fl * .7); }); yy += fl; }
-    if (ft.length) G(at(6950), function () { line(ft.slice(0, 2), yy + fl * .7); });
+    if (bg.length) { var k = bg.length, tx = function () { return bg.slice(0, k).join(', ') + (k < bg.length ? ' and ' + (bg.length - k) + ' more' : ''); }; while (k > 1 && o.wide(tx(), fp, 600) > 600) k--; line([[tx(), bg.length > 1 ? 'badges earned' : 'badge earned']], yy + fl * .7); yy += fl; }
+    if (ft.length) { line(ft.slice(0, 2), yy + fl * .7); }
   };
   var star = function (x, yy, r) { c.globalAlpha = o.al; c.fillStyle = rc; c.beginPath(); for (var i = 0; i < 10; i++) { var a = -1.5708 + i * .62832, q = i % 2 ? r * .42 : r; c.lineTo(x + Math.cos(a) * q, yy + Math.sin(a) * q); } c.closePath(); c.fill(); };
   var solo = !n && !(sp.rings || []).length;
   o.clear(false, end ? undefined : ms);
-  o.head(sp.day, end ? undefined : ms);
-  G(at(LF_IN), function () { T(sp.title, 540, 470, n > 9 ? 44 : 54, 400, P.ink, C); });
+  o.head(sp.day, end ? undefined : ms); o.al = end ? 1 : lfShIn(ms);
+  T(sp.title, 540, 470, n > 9 ? 44 : 54, 400, P.ink, C);
   if (solo) {
     y = 520;
-    G(at(LF_IN + 50), function () { o.ring(540, y + 430, 320, up1, 14); var hp = o.fit(sp.hero, 220, 200, 520); o.glow('d-hero', sp.hero, 540, y + 478, hp, 200, hot, 'center', at(LAND - 300, 900)); o.build(sp.hero, 540, y + 478, hp, 200, hot, up1, 'center'); T(sp.heroL, 540, y + 556, 44, 400, P.dim, { a: 'center', max: 500 }); });
+    o.ring(540, y + 430, 320, up1, 14); var hp = o.fit(sp.hero, 220, 200, 520); o.glow('d-hero', sp.hero, 540, y + 478, hp, 200, hot, 'center', lit); o.build(sp.hero, 540, y + 478, hp, 200, hot, up1, 'center'); T(sp.heroL, 540, y + 556, 44, 400, P.dim, { a: 'center', max: 500 });
     /* WHAT THE CARDIO OR THE CLASS WAS: forty minutes of nothing in particular is not what you did */
-    G(at(LAND), function () { (sp.kind || []).forEach(function (q, i) { T(q, 540, y + 850 + i * 66, 52, 500, P.ink, C); }); });
+    (sp.kind || []).forEach(function (q, i) { T(q, 540, y + 850 + i * 66, 52, 500, P.ink, C); });
     if (fh) foot(BOT - fh);
     c.globalAlpha = 1; return cv;
   }
@@ -8544,13 +8549,13 @@ function lfFinDraw(sp, prog, cv, mode) {
   var hpx = n <= 4 ? 300 : n <= 6 ? 240 : n <= 9 ? 170 : 120, unit = String(sp.heroL).replace(/ moved$/, ''), ux = Math.max(34, hpx * .2), wn = o.wide(sp.hero, hpx, 200), wu = o.wide(unit, ux, 400) + ux * .3;
   if (wn + wu > 912) { hpx *= 912 / (wn + wu); ux = Math.max(30, hpx * .2); wn = o.wide(sp.hero, hpx, 200); wu = o.wide(unit, ux, 400) + ux * .3; }
   y = 470 + (n > 9 ? 16 : 36) + hpx * .8;
-  G(at(LF_IN + 50), function () { if (up1 >= 1) o.glow('d-hero', sp.hero, 540 - (wn + wu) / 2 + wn, y, hpx, 200, hot, 'right', at(LAND - 300, 900)); var hx = o.build(sp.hero, 540, y, hpx, 200, hot, up1, 'center', wu); T(unit, hx + ux * .3, y, ux, 400, hot); });
-  if (up) { var upx = n > 9 ? 28 : 36; y += upx * 1.7; G(at(LAND), function () { T(up[0], 540, y, upx, 500, up[1] ? P.ink : P.dim, C); }); }
+  if (up1 >= 1) o.glow('d-hero', sp.hero, 540 - (wn + wu) / 2 + wn, y, hpx, 200, hot, 'right', lit); var hx = o.build(sp.hero, 540, y, hpx, 200, hot, up1, 'center', wu); T(unit, hx + ux * .3, y, ux, 400, hot);
+  if (up) { var upx = n > 9 ? 28 : 36; y += upx * 1.7; T(up[0], 540, y, upx, 500, up[1] ? P.ink : P.dim, C); }
   /* the weight is the figure above when the figure is weight, so it is not said twice */
   var rg = (sp.rings || []).filter(function (q) { return !(q[3] === 'Weight' && / moved$/.test(sp.heroL)); });
   if (rg.length) {
     var vp = n <= 4 ? 76 : n <= 6 ? 62 : n <= 9 ? 50 : 40, lp = Math.max(24, vp * .4), cw = Math.min(250, 912 / rg.length); y += (n <= 4 ? 64 : n <= 9 ? 44 : 30) + vp;
-    rg.forEach(function (q, i) { G(at(LF_IN + 150 + i * 90), function () { var x = 540 + (i - (rg.length - 1) / 2) * cw; o.build(q[0], x, y, o.fit(q[0], vp, 500, cw - 20), 500, P.ink, up1, 'center'); T(q[3], x, y + lp * 1.5, lp, 400, P.dim, { a: 'center' }); }); });
+    rg.forEach(function (q, i) { var x = 540 + (i - (rg.length - 1) / 2) * cw; T(q[0], x, y, o.fit(q[0], vp, 500, cw - 20), 500, P.ink, { a: 'center' }); T(q[3], x, y + lp * 1.5, lp, 400, P.dim, { a: 'center' }); });
     y += lp * 1.5;
   }
   /* EVERY EXERCISE, EVERY SET AND EVERY RECORD IS THERE, never "+ 1 more": the name with its sets under it, all shrinking together until they fit */
@@ -8562,56 +8567,45 @@ function lfFinDraw(sp, prog, cv, mode) {
   }
   var yy = y;
   ex.forEach(function (e, i) {
-    var y0 = yy, t0 = t1(i); yy += rows[i].h; if (!end && ms <= t0) return;
-    /* its sets come in one after another, the way they were done */
-    G(at(t0, 650), function (q0) { c.translate(0, 80 * (1 - q0));
-      var np = 40 * sc, g = gain(e), sw = e.pr ? np * .95 + (g ? o.wide(g, np * .7, 500) + np * .2 : 0) : 0, nw = Math.min(912 - sw, o.wide(e.n, np, 500)), x = 540 - (nw + sw) / 2;
-      T(e.n, x, y0 + 40 * sc, np, 500, P.ink, { max: 912 - sw });
-      if (e.pr) { var sv = end ? 1 : cl((ms - t0 - 350) / 700), sk = sv <= 0 ? 0 : 1 + 2.7 * Math.pow(sv - 1, 3) + 1.7 * Math.pow(sv - 1, 2), X = x + nw + np * .6, Y = y0 + 26 * sc;
-        if (sk > .01) { c.save(); c.translate(X, Y); c.rotate((1 - sk) * -2.2); star(0, 0, np * .36 * sk); c.restore(); if (g) { var gx = x + nw + np * 1.05, gy = y0 + 38 * sc, was = o.al; o.al *= sv; T(g, gx, gy, np * .7, 500, rc); o.al = was; } }
-      }
-      var k = 0; rows[i].ln.forEach(function (l, j) {
-        var lp = 30 * sc, ly = y0 + (84 + j * 38) * sc; if (end || ms > t0 + 1900) { T(l, 540, ly, lp, 400, P.dim, { a: 'center' }); return; }
-        var x0 = 540 - o.wide(l, lp, 400) / 2, off = 0; l.split(/( {2,})/).forEach(function (b) { if (b.trim()) { var p = at(t0 + 220 + Math.min(k++, 14) * 75, 550); T(b, x0 + o.wide(l.slice(0, off), lp, 400), ly + (1 - p) * 16, lp, 400, P.dim, { al: p }); } off += b.length; });
-      });
-    });
+    var y0 = yy; yy += rows[i].h;
+    var np = 40 * sc, g = gain(e), sw = e.pr ? np * .95 + (g ? o.wide(g, np * .7, 500) + np * .2 : 0) : 0, nw = Math.min(912 - sw, o.wide(e.n, np, 500)), x = 540 - (nw + sw) / 2;
+    T(e.n, x, y0 + 40 * sc, np, 500, P.ink, { max: 912 - sw });
+    if (e.pr) { star(x + nw + np * .6, y0 + 26 * sc, np * .36); if (g) T(g, x + nw + np * 1.05, y0 + 38 * sc, np * .7, 500, rc); }
+    rows[i].ln.forEach(function (l, j) { T(l, 540, y0 + (84 + j * 38) * sc, 30 * sc, 400, P.dim, { a: 'center' }); });
   });
   if (fh) foot(yy + 6);
   c.globalAlpha = 1; return cv;
 }
 /* THE WEEK: what you lifted, the muscle you trained most, and every workout with the day and hour you went, and nothing else on it, on request (the rings, the goal and the notes all came off). Everything sits between 250 and 1670. No canvas filter: an iPhone has none, so the light is gradients. */
 function lfWeekDraw(sp, prog, cv, mode) {
-  var P = lfShPal(mode), dark = mode !== 'light', o, T, G, c, ms = Math.max(0, Math.min(1, prog)) * 8600, end = prog >= 1, L = 84, R = 996, E = 790, BOT = 1668;
+  var P = lfShPal(mode), dark = mode !== 'light', o, T, c, ms = Math.max(0, Math.min(1, prog)) * 8600, end = prog >= 1, L = 84, R = 996, E = 790, BOT = 1668;
   /* the page and the greys are plain, so the only colour on it is the accent of whoever made it */
   if (!P.leaf) P.page = dark ? '#08080a' : '#fafafb';
   /* what you moved is the one thing in the accent, as on a finished workout; the muscle, the names and the times are white */
   var hot = P.hot;
-  o = lfShPen(cv, P); T = o.T; G = o.G; c = o.c;
-  var cl = function (v) { return Math.max(0, Math.min(1, v)); }, at = function (t0, d) { return end ? 1 : 1 - Math.pow(1 - cl((ms - t0) / (d || 800)), 4); }, go = function (t0, d) { var v = end ? 1 : cl((ms - t0) / d); return v * v * (3 - 2 * v); }, to = function (a, b, t) { return a + (b - a) * t; };
-  /* THE WEEK ADDS UP, on request: once the mark is home the weight starts at nought and climbs while the workouts come in under it, one by one; at its full size it steps down to its place and the muscle slides out beside it */
-  var ws = sp.rows || [], GO = LF_IN + 200, step = Math.min(700, 2900 / Math.max(1, ws.length)), END = GO + Math.max(2200, 100 + (ws.length - 1) * step + 800), f = end ? 1 : lfShUp((ms - GO) / (END - GO)), dn = go(END + 200, 850);
+  o = lfShPen(cv, P); T = o.T; c = o.c;
+  /* as on a finished workout: the page is one piece, and only the weight moves, from nought */
+  var ws = sp.rows || [], up1 = end ? 1 : lfShUp((ms - LF_IN - 150) / 2600), lit = end ? 1 : Math.max(0, Math.min(1, (ms - LF_IN - 2650) / 700));
   o.clear(false, end ? undefined : ms);
-  o.light(540, 560, 860, 460, (dark ? .1 : .07) * go(LF_IN, 2600));
-  o.head(sp.range, end ? undefined : ms);
+  o.light(540, 560, 860, 460, (dark ? .1 : .07) * (end ? 1 : lfShIn(ms)));
+  o.head(sp.range, end ? undefined : ms); o.al = end ? 1 : lfShIn(ms);
   /* THE TWO FIGURES SHARE A ROW, so they share a size: whatever lets the longer pair fit with a gap between them */
   var full = Math.round(sp.hero).toLocaleString() + (sp.unit ? ' ' + sp.unit : ''), most = sp.most || '', fig = 104, wid = function (px) { return o.wide(full, px, 650) + (most ? o.wide(most, px, 650) + 64 : 0); };
   if (wid(fig) > 912) fig = fig * 912 / wid(fig) * .99;
-  var kp = to(o.fit(full, 190, 650, 900), fig, dn), ky = to(690, 648, dn);
-  G(at(LF_IN + 50), function () { T('Weekly recap', L, 470, 88, 600, P.ink); });
-  G(at(GO - 50), function () { if (f >= 1) o.glow('w-hero', full, L - 3, ky, kp, 650, hot, 'left', go(END - 300, 700)); o.build(full, L - 3, ky, kp, 650, hot, f, 'left'); });
-  T(sp.heroL, L, 708, 38, 450, P.dim, { al: go(END + 800, 600) });
-  var s1 = go(END + 700, 850); if (most && s1 > 0) { var ed = L + o.wide(full, kp, 650) + 20, x = R - (1 - s1) * (R - ed); c.save(); c.beginPath(); c.rect(ed, 380, 1080, 400); c.clip(); T(most, x, 648, fig, 650, P.ink, { a: 'right', al: s1 }); T('most trained', x, 708, 38, 450, P.dim, { a: 'right', al: s1 }); c.restore(); }
+  T('Weekly recap', L, 470, 88, 600, P.ink);
+  if (up1 >= 1) o.glow('w-hero', full, L - 3, 648, fig, 650, hot, 'left', lit); o.build(full, L - 3, 648, fig, 650, hot, up1, 'left');
+  T(sp.heroL, L, 708, 38, 450, P.dim);
+  if (most) { T(most, R, 648, fig, 650, P.ink, { a: 'right' }); T('most trained', R, 708, 38, 450, P.dim, { a: 'right' }); }
   /* EVERY WORKOUT, never "+ more". Up to four have the room they want; past that the rows close up, and once they are too short for two lines the day moves in beside the hour. */
   var h = Math.min(200, (BOT - E) / Math.max(1, ws.length)), two = h > 142, z = two ? h / 200 : 1;
   var npx = two ? 78 * z : Math.min(56, h * .46), rpx = two ? 48 * z : npx * .78;
   /* a long name shrinks to the room beside its time, and stays on the middle of the row as it does */
-  var name = function (s, ym, room, a) { var f = Math.min(npx, npx * room / Math.max(1, o.wide(s, npx, 600)) * .995); T(s, L, ym + f * .36, f, 600, P.ink, { al: a }); };
+  var name = function (s, ym, room) { var f = Math.min(npx, npx * room / Math.max(1, o.wide(s, npx, 600)) * .995); T(s, L, ym + f * .36, f, 600, P.ink); };
   ws.forEach(function (w, i) {
-    var p = at(GO + 100 + i * step, 750), y = E + i * h, a = cl(p * 1.3), rw; if (p <= 0) return;
-    c.save(); c.translate((1 - p) * 560, 0);
-    if (two) { rw = Math.max(o.wide(w[2], rpx, 550), o.wide(w[1], 36 * z, 450)); T(w[2], R, y + (w[2] ? 86 : 0) * z, rpx, 550, P.ink, { a: 'right', al: a }); T(w[1], R, y + (w[2] ? 136 : 114) * z, 36 * z, 450, P.dim, { a: 'right', al: a }); name(w[0], y + 88 * z, 872 - rw, a); }
-    else { var m = y + h / 2 + rpx * .36, d = w[1].slice(0, 3), tw = w[2] ? o.wide(w[2], rpx, 550) + rpx * .5 : 0; T(w[2], R, m, rpx, 550, P.ink, { a: 'right', al: a }); T(d, R - tw, m, rpx, 450, P.dim, { a: 'right', al: a }); rw = tw + o.wide(d, rpx, 450); name(w[0], y + h / 2, 872 - rw, a); }
-    c.restore(); o.hl(L, y, 912, p);
+    var y = E + i * h, rw;
+    if (two) { rw = Math.max(o.wide(w[2], rpx, 550), o.wide(w[1], 36 * z, 450)); T(w[2], R, y + (w[2] ? 86 : 0) * z, rpx, 550, P.ink, { a: 'right' }); T(w[1], R, y + (w[2] ? 136 : 114) * z, 36 * z, 450, P.dim, { a: 'right' }); name(w[0], y + 88 * z, 872 - rw); }
+    else { var m = y + h / 2 + rpx * .36, d = w[1].slice(0, 3), tw = w[2] ? o.wide(w[2], rpx, 550) + rpx * .5 : 0; T(w[2], R, m, rpx, 550, P.ink, { a: 'right' }); T(d, R - tw, m, rpx, 450, P.dim, { a: 'right' }); rw = tw + o.wide(d, rpx, 450); name(w[0], y + h / 2, 872 - rw); }
+    o.hl(L, y, 912);
   });
   c.globalAlpha = 1; return cv;
 }
@@ -21190,7 +21184,7 @@ function lfSknSet(k) {
 /* the icon is changed only by a press, never by itself: iOS puts up its own note when it changes, and that must answer something you did */
 function lfHomeIcon(name) { try { if (LF_WGT && LF_WGT.setIcon) { var r = LF_WGT.setIcon({ name: name }); if (r && r.catch) r.catch(function () {}); } } catch (e) {} }
 /* on the website the icon is whatever the page names when it is added to the Home Screen. Solvas has its own, whatever the colour under it is. */
-function lfSknLink() { var a = document.querySelector('link[rel="apple-touch-icon"]'), k = lfBali.on ? 'solvas' : lfSknKey(); if (a) a.setAttribute('href', k === 'violet' ? 'icon-180.png' : 'icons/' + k + '.png'); }
+function lfSknLink() { lfAppIcon(); var a = document.querySelector('link[rel="apple-touch-icon"]'), k = lfBali.on ? 'solvas' : lfSknKey(); if (a) a.setAttribute('href', k === 'violet' ? 'icon-180.png' : 'icons/' + k + '.png'); }
 function lfAccName(h) { var n = lfNeu(h) || lfTheme(h); return h === null || h === undefined ? 'Cream' : n ? n.n : lfHueName(h); }
 function lfRgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); }); }
 /* the PROFILE colour: kept and sent to friends. The app's own colour does not move with it. */
