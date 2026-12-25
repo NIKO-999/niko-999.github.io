@@ -5201,7 +5201,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
          as the content and WebKit read as nothing. So the basis itself is what is held, with a card too tall for the phone still scrolling */
       const mid = await page.evaluate(async () => { const w = (t) => new Promise((r) => setTimeout(r, t)), out = [];
         const one = async (n, go) => { fuCloseAll(); await w(400); go(); await w(60); const s = document.querySelector('.fu-sheet.is-mid.is-up'), b = s.querySelector('.fu-sh-bd'), c = getComputedStyle(b); out.push([n, c.flexBasis, c.flexShrink, b.clientHeight >= b.scrollHeight - 1, s.offsetHeight <= innerHeight - 48, c.overflowY]); };
-        await one('calories', () => fuCalSheet(tk())); await one('menu', () => fuPopMenu(null, 'zzMenu', [['One', '', () => {}], ['Two', '', () => {}]], 'Menu'));
+        await one('calories', () => fuCalSheet(tk())); await one('units', () => fuYouSheet('Units', 'fuYouUnits', fuYouUnits, null, true));
         await one('tall', () => { const d = document.createElement('div'); d.style.height = '2000px'; fuSheet({ mid: true, title: 'Tall', body: d }); });
         await one('settings', () => fuYouSheet('Settings', 'fuYouSet', fuYouSet, null, true)); await w(400); return out; });
       ok('at ' + W + ' every card in the middle is as tall as what is in it, not a share of a height an iPhone reads as nothing, and one too tall scrolls', mid.length === 4 && mid.every((x) => x[1] === 'auto' && x[2] === '1' && x[4] && x[5] === 'auto' && x[3] === (x[0] !== 'tall')), mid);

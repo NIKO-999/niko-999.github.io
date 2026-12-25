@@ -822,6 +822,13 @@ Single-file apps that share a design system:
   laid over the select that still holds the answer), the goal, the activity
   level, light/dark/auto, water's bottles in its sheet, and the backup. Numbers
   stay numbers, and Body, Units and the serving size stay words.
+  A CARD IN THE MIDDLE IS SIZED BY WHAT IS IN IT (`.is-mid .fu-sh-bd { flex: 0 1 auto }`),
+  on report: Calories came up on the iPhone as its title and the tops of three icons. With
+  `flex: 1` the body is a share of the card, the card is held top and bottom, and WebKit up to
+  iOS 26.0 reads that share as nothing (80 px, where 184 was meant); 26.5 and Chromium do not, so
+  nothing here showed it. Found by running the page in Playwright's WebKit, old versions
+  included, from a throwaway workflow on GitHub's machines: the way to ask an iPhone from here.
+  Solva's `.lf-sheet.is-mid` has the same rule and the same fault.
   PROGRESS IS ONE BIG CHART AND THE ICONS CHANGE IT, on request, chosen off three drawn over
   the real page (icons that open pop-ups, this, and six small charts). It was six cards of
   charts down two screens. `fuProgAll` works the six out for the range, `fuProgHero` draws the
