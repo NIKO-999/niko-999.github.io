@@ -71,7 +71,8 @@ Render it. Three.js is for the phone, points of light and simple shapes; rubber,
 2. Film it upright (576 x 1248) and wide (1040 x 616). Do not crop one into the other.
 3. Grade the frames: deeper and richer, never chalky (`film.py`).
 4. The page holds the frames as numbered pictures and shows the nearest one that has arrived, coarse first, so it never waits.
-5. Where film meets phone, line them up by arithmetic, not by eye. The last frame looks straight down, and the phone lies under it with its ring exactly under the track's.
+5. Leave clear sky for the words, in both shapes, for as long as they are up. Keep the lens soft behind them until they have gone.
+6. Where film meets phone, line them up by arithmetic, not by eye. The last frame looks straight down, and the phone lies under it with its ring exactly under the track's.
 
 ## Videos
 

@@ -181,12 +181,13 @@ def frame(X):
         m=Matrix.Identity(3); ax=rad; ay=-tan; m.col[0]=ax; m.col[1]=ay; m.col[2]=ax.cross(ay); e.rotation_quaternion=(Matrix.Rotation(lean,3,tan)@m).to_quaternion()@Quaternion((1,0,0),(a*R/BR+.5+i)*(1 if m.col[2].z>0 else -1))
         EV[i].outputs[0].default_value=max(.0001,a)
         if a>.03: live.append(ring('chalk',R-1.25,R+1.25,CH[i],.007+.0008*i,-1.2/R,a+1.2/R,max(12,int(a*60)),6))
-    k=KEY([[0,[1.15,8.2,.3,.95,0,3.6]],[.85,[.95,6.8,.3,.9,0,3.2]],[1.7,[.9,6.4,.3,.9,0,3.0]],[2.45,[2.6,14.5,.6,.45,2.3,3.4]],[2.95,[2.8,15,.6,.45,2.3,3.4]],[3.5,[5.6,18,1.4,.2,2.4,2.4]],[4.0,[12,19,1.4,0,1.4,1]]],X)
-    a=go(ME,X)*math.tau; r0=C0[ME][1]+k[4]; p=Vector((math.sin(a)*r0,math.cos(a)*r0,0)); tan=Vector((math.cos(a),-math.sin(a),0)); eye=p-tan*k[1]*mix(1,1.15,port)+Vector((math.sin(a),math.cos(a),0))*k[5]; eye.z=k[0]; aim=p+tan*k[2]; aim.z=k[3]+mix(.55,1.5,port)
+    k=KEY([[0,[1.15,8.2,.3,.95,0,3.6]],[.85,[.95,6.8,.3,.9,0,3.2]],[1.7,[.9,6.4,.3,.9,0,3.0]],[2.45,[2.6,14.5,.6,.45,2.3,3.4]],[2.95,[2.8,15,.6,.45,2.3,3.4]],[3.5,[5.6,18,1.4,2.0,2.4,2.4]],[4.0,[12,19,1.4,0,1.4,1]]],X)
+    a=go(ME,X)*math.tau; r0=C0[ME][1]+k[4]; p=Vector((math.sin(a)*r0,math.cos(a)*r0,0)); tan=Vector((math.cos(a),-math.sin(a),0)); eye=p-tan*k[1]*mix(1,1.15,port)+Vector((math.sin(a),math.cos(a),0))*k[5]; eye.z=k[0]; aim=p+tan*k[2]; aim.z=k[3]+mix(.55+k[1]*.20*seg(X,1.7,2.4)*(1-seg(X,3.55,4.0)),1.5,port)
     qa=look(eye,aim); f=seg(X,3.58,4.3); fov=mix(mix(34,44,port),30,seg(X,3.58,4.3)); tn=math.tan(math.radians(15)); vis=mix(31,29/(W/H),1 if W<H else 0); hB=vis/(2*tn); pb=Vector((0,vis*.05,hB)); qb=Quaternion((1,0,0,0))
-    cam.location=eye.lerp(pb,f**1.25); q=qa.copy(); 
-    if q.dot(qb)<0: qb=-qb
-    cam.rotation_quaternion=q.slerp(qb,seg(X,3.55,4.22)); cam_.lens=12/math.tan(math.radians(fov)/2); foc=(PL[ME].location-cam.location).length; cam_.dof.focus_distance=mix(foc-.3,cam.location.z,f); cam_.dof.aperture_fstop=mix(.085,3,seg(X,3.1,3.9))*(cam_.lens/40); 
+    # up and over: it keeps looking at the track the whole way, and rolls level as it goes
+    g=seg(X,3.52,4.24); at=aim.lerp(Vector((0,vis*.05,0)),g); cam.location=eye.lerp(pb,f**1.25); d=(at-cam.location).normalized(); u=(Vector((0,0,1))*(1-g)+Vector((0,1,0))*g).normalized(); rx=d.cross(u).normalized(); uy=rx.cross(d); m=Matrix((rx,uy,-d)).transposed()
+    if X>=4.299: m=Matrix.Identity(3)
+    cam.rotation_quaternion=m.to_quaternion(); cam_.lens=12/math.tan(math.radians(fov)/2); foc=(PL[ME].location-cam.location).length; cam_.dof.focus_distance=mix(foc-.3,cam.location.z,f); cam_.dof.aperture_fstop=mix(.085,3,seg(X,3.5,4.05))*(cam_.lens/40); 
 if __name__=='__main__':
     import time
     for X in XS:
