@@ -31,6 +31,7 @@ async function openApp(o = {}) {
     window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [base + V])); } static now() { return base + V; } };
   }, date);
   const sd = Object.assign({ wkSum: '9999-12-31', wkDone: '9999-12-31', mseen: RK, tour: true, sex: 'm', cyQ: 2, cyAsk: 1, bseen: { v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, v10: 1 } }, seed(), rec);
+  const SAFE = (process.env.SAFE || '59,34').split(',');   /* what the phone keeps for itself, top and foot: 59,34 an iPhone, 50,20 the Samsung */
   await c.addInitScript((a) => {
     window.__lfNoIntro = 1;
     try {
@@ -38,9 +39,9 @@ async function openApp(o = {}) {
       if (a.skin === 'solvas') localStorage.setItem('lift.look.v1', 'bali');
       if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', a.sd);
     } catch (e) {}
-    document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = ':root{--safe-t:59px!important;--safe-b:34px!important}'; document.head.appendChild(st); });
+    document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = ':root{--safe-t:' + a.safe[0] + 'px!important;--safe-b:' + a.safe[1] + 'px!important}'; document.head.appendChild(st); });
     new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); }).observe(document, { childList: true, subtree: true });
-  }, { mode, skin, sd: JSON.stringify(sd) });
+  }, { mode, skin, safe: SAFE, sd: JSON.stringify(sd) });
   await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   const p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => console.log('pageerror', e.message));
   await p.goto(B + '/lift/'); await p.waitForTimeout(1000);

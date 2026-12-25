@@ -32,7 +32,7 @@ const Z = 3400, cam = new THREE.PerspectiveCamera(2 * Math.atan(960 / Z) / R3, 1
 const scene = new THREE.Scene(), root = new THREE.Group(); scene.add(root);
 const P = [], TX = {}; const LIFT = 1.128;   /* from the middle of the phone to its foot, in screen widths */
 async function tex(n) { if (TX[n]) return TX[n]; const im = new Image(); im.src = '/__s/' + n + '.png'; await im.decode(); const t = new THREE.Texture(im); t.encoding = THREE.sRGBEncoding; t.anisotropy = R.capabilities.getMaxAnisotropy(); t.needsUpdate = true; return TX[n] = t; }
-function phone(i) { if (!P[i]) { const p = P[i] = PHONE3D(R); p.setAccent('#ff6b35'); p.group.rotation.order = 'ZXY'; root.add(p.group); } return P[i]; }
+function phone(i) { if (!P[i]) { const p = P[i] = (window.SAMSUNG3D || PHONE3D)(R); p.setAccent('#ff6b35'); p.group.rotation.order = 'ZXY'; root.add(p.group); } return P[i]; }
 function pose(list, floor) {
   P.forEach((p, i) => { p.group.visible = !!list[i]; });
   list.forEach((q, i) => { const p = phone(i), k = q.k; p.group.visible = q.a !== 0; p.screen.material.map = TX[q.s]; p.screen.material.needsUpdate = true;
@@ -45,7 +45,7 @@ function pose(list, floor) {
   $('floor').style.top = FL - 40 + 'px'; $('pool').style.top = FL - 95 + 'px'; $('pool').style.opacity = $('floor').style.opacity = floor || 0;
 }
 /* the icon and the name as one, in the middle; v is how far the name has come out from behind the icon */
-function lock(A, v = 1, up = 0, o = 1) { const nm = $('nm'), ic = $('ic'); nm.textContent = A.name; const z = A.z || 1, S = 280 * z, Y = 1010; ic.style.width = ic.style.height = S + 'px'; ic.style.borderRadius = 65 * z + 'px'; ic.style.top = Y - S / 2 + 'px'; nm.style.fontSize = 152 * z + 'px'; nm.style.top = Y - 70 * z + 'px';
+function lock(A, v = 1, up = 0, o = 1) { const nm = $('nm'), ic = $('ic'); nm.textContent = A.name; const z = A.z || 1, S = 280 * z, Y = A.Y || 1010; ic.style.width = ic.style.height = S + 'px'; ic.style.borderRadius = 65 * z + 'px'; ic.style.top = Y - S / 2 + 'px'; nm.style.fontSize = 152 * z + 'px'; nm.style.top = Y - 70 * z + 'px';
   const w = nm.offsetWidth, g = 40 * z, x0 = 540 - S / 2, x1 = 540 - (S + g + w) / 2, x = x0 + (x1 - x0) * v; ic.style.left = x + 'px'; ic.style.transform = nm.style.transform = 'translateY(' + up + 'px)'; ic.style.opacity = o; nm.style.opacity = v > .01 ? 1 : 0;
   const l = x + S + g - (1 - v) * (w + g + 60); nm.style.left = l + 'px'; const c = Math.max(-90, x + S * .75 - l); nm.style.clipPath = v > .995 ? 'none' : 'inset(-90px -90px -90px ' + c + 'px)'; ic.style.zIndex = 2; }
 function ending(A) { say(A.last); $('es').innerHTML = $('tx').innerHTML; $('tx').innerHTML = ''; $('es').firstChild.style.top = '236px'; $('ct').innerHTML = A.cta ? '<div class="cta go" style="top:1252px">' + A.cta + '</div>' : ''; }

@@ -164,6 +164,8 @@ Single-file apps that share a design system:
   gold standard one, on request ("make this the golden standard"): READ
   `docs/IPHONE-GOLD-STANDARD.md` FIRST. `tools/iphone/phone3d.js` is the phone and
   `tools/iphone/shot.js` makes stills and video frames of it. Never draw another.
+  A SAMSUNG IS `tools/samsung/samsung3d.js`, on request, the iPhone's twin and used the same way
+  (its README has the five "Coming soon to Samsung" ads). There is no Android app yet.
   ANY NEW MEDAL OR BADGE, festive or not, is held to the festive ones, on request
   ("those will be a gold standard"): READ `docs/MEDALS-GOLD-STANDARD.md` FIRST,
   and judge it beside them with `tools/badge-compare.js`.
