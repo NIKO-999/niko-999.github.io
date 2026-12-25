@@ -49,7 +49,8 @@ Single-file apps that share a design system:
   putting a program in were taken out of it on request.
   You, the exercise menu, Log cardio, Log a class and the cycle log are
   icons too (`LF_II`, `.st-g`, `lfIiPick`, `lfMenuIcons`), on request, chosen off
-  before-and-after pictures: a drawing, a short word, and lit while it is picked. The
+  before-and-after pictures: a drawing, a short word, and lit while it is picked.
+  You's icons are in the app colour, as Quick actions' are, on request. The
   words are short, so the full name is the `aria-label`. Numbers stay numbers: Home
   and the sets are not icons. Move up and Move down were taken off the exercise menu,
   so an exercise is HELD AND DRAGGED (`lfDragOn`), Alt and the arrows on a keyboard.

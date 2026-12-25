@@ -3757,6 +3757,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('pressing a colour dresses the app and asks the phone for its icon, and what friends see stays', t1.skin === 'teal' && t1.log === '#36c5b8' && t1.sent === 330 && t1.icon.join() === 'AppIcon-Teal', t1);
     const say = await pink.p.evaluate(() => ({ row: document.querySelector('#lfTheme em').textContent, on: [...document.querySelectorAll('.lf-skn [aria-checked="true"]')].map((b) => b.dataset.k).join(), link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }));
     ok('the page and the row say so', say.row === 'Teal' && say.on === 'teal' && say.link === 'icons/teal.png', say);
+    const yi = await pink.p.evaluate(() => [...document.querySelectorAll('.lf-menu.is-ic .st-i')].map((e) => getComputedStyle(e.querySelector('svg')).stroke));
+    ok('and every icon on You wears the colour just picked, the way Quick actions does', yi.length >= 5 && yi.every((c) => c === 'rgb(54, 197, 184)'), yi);
     await pink.p.locator('#lfWheel').scrollIntoViewIfNeeded(); const wb = await pink.p.locator('#lfWheel').boundingBox();
     /* a violet: were the two still one, the app would leave teal for it */ await pink.p.mouse.click(wb.x + 14 + (wb.width - 28) * .75, wb.y + 20); await pink.p.waitForTimeout(400); const t2 = await pink.at();
     const dot = await pink.p.evaluate(() => getComputedStyle(document.querySelector('.lf-cu-d')).backgroundColor);

@@ -6,7 +6,7 @@
    answers when it cannot be reached — so with a signal this is the app
    with no service worker at all, and in a gym basement with none it is
    the last copy that loaded. Same origin and GET only. */
-var CACHE = 'lift-v563';
+var CACHE = 'lift-v564';
 var SHELL = ['./', 'index.html', 'manifest.json', 'icon.svg', 'icon-180.png', 'icon-192.png', '../arc/fonts/Inter.woff2', 'three.min.js', 'icons/violet.png', 'icons/gold.png', 'icons/graphite.png', 'icons/ember.png', 'icons/green.png', 'icons/teal.png', 'icons/solvas.png', 'icons/pink.png', 'body/back-lit.webp', 'body/back.webp', 'body/front-lit.webp', 'body/front.webp', 'body/legb-lit.webp', 'body/legb.webp', 'body/legf-lit.webp', 'body/legf.webp', 'body/m-as6.webp', 'body/m-bs5.webp', 'body/m-cal.webp', 'body/m-cd5.webp', 'body/m-dl7.webp', 'body/m-gb6.webp', 'body/m-gf5.webp', 'body/m-la4.webp', 'body/m-pp6.webp', 'body/m-pu5.webp', 'body/m-qd5.webp', 'body/m-qp6.webp', 'body/m-sb4.webp', 'body/m-sd7.webp', 'body/m-ul4.webp', 'body/m-wb5.webp'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
