@@ -4010,6 +4010,15 @@ Four, added on request for Solva and Fuel, each with its licence beside it:
 - `animate` stands in for the `animate-expo` that was asked for: that one is
   React Native only, and both apps are web pages in a Capacitor shell.
 
+## The plush characters, put away
+
+Eight plush characters in the manner of the Mallow app, and a look for Solva and
+Fuel taken off the cream one (wool, plum, gold, Gabarito headings), were drawn on
+request and turned down on both apps' own screens: "I don't like it but save it
+in the back". A brighter set before it was "too cute". Neither app was changed.
+Everything is in `tools/mascots/`, loaded by nothing. Bring it back only when it
+is asked for.
+
 ## The review skill
 
 `.claude/skills/review/` writes the weekly review into the Obsidian
