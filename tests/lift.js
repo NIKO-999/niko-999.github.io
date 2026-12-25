@@ -2197,35 +2197,17 @@ const freeze = (at) => `(() => {
     ok('on the first the month just gone comes up by itself, named, with what you moved', await o.page.locator('#lfMonthSum').count() === 1 && /October/.test(await o.page.textContent('#lfMonthSum')) && /4 sessions/.test(await o.page.textContent('#lfMonthSum')) && (await store(o.page)).moSum === '2026-10');
     ok('and it never says red: a month is not graded', await o.page.evaluate(() => !document.querySelector('.lf-wsh.is-miss')));
     await o.page.click('#lfMoShare'); await settle(o.page);
-    ok('the card is a 1080 by 1920 story that plays, with one Share video button, and no still picture', await o.page.locator('.lf-card-pv img').count() === 0 && await o.page.locator('.lf-card-st').count() === 1 && await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920) && await o.page.locator('#lfCardShare').count() === 1 && await o.page.locator('#lfCardSave').count() === 0 && /Share video/.test(await o.page.locator('#lfCardShare').textContent()));
-    /* THE BUTTON IS NOT READY, AND SAYS SO: it was bright blue for the ten seconds the video takes and ignored every press, which reads as a broken button */
-    ok('the story starts blank and builds on the canvas you are looking at: the finished card is never drawn first, and nothing is drawn off screen', (() => { const sc = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8'), q = sc.slice(sc.indexOf('function lfShareCardSheet'), sc.indexOf("var sh = lfSheet({ title: 'Share'")); const early = q.slice(0, q.indexOf('var begin = function')); return /dr\(0, cv\)/.test(early) && !/dr\(1, cv\)/.test(early) && !/left:-9999px/.test(q) && /cv\.captureStream\(30\)/.test(q); })());
-    const prep = await o.page.evaluate(() => { const b = document.querySelector('#lfCardShare'), cs = getComputedStyle(b); return { dim: +cs.opacity, pe: cs.pointerEvents, busy: b.getAttribute('aria-busy'), disabled: b.disabled, bar: !!b.querySelector('i') }; });
-    ok('until the video exists the Share video button is dim, busy and inert', prep.disabled && prep.dim < 0.9 && prep.pe === 'none' && prep.busy === 'true' && prep.bar, prep);
-    await o.page.waitForTimeout(3000);
-    ok('and a bar along its foot is filling', parseFloat(await o.page.$eval('#lfCardShare i', (e) => e.style.width)) > 5);
-    const bb = await o.page.locator('#lfCardShare').boundingBox();
-    await o.page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
-    ok('pressing it says what is going on instead of nothing', /Making your video/.test(await o.page.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || '')));
-    await o.page.waitForFunction(() => window.lfStoryBytes > 2000, null, { timeout: 40000 }).catch(() => {});
-    ok('it records itself as it plays, and what it recorded is the recording of that one canvas, which stays on the finished card: no video swapped in', await o.page.evaluate(() => window.lfStoryBytes > 2000) && await o.page.locator('.lf-card-st video').count() === 0 && await o.page.locator('.lf-card-st canvas').count() === 1 && await o.page.locator('#lfCardShare').isEnabled());
-    const rdy = await o.page.evaluate(() => { const b = document.querySelector('#lfCardShare'), cs = getComputedStyle(b); return { dim: +cs.opacity, busy: b.getAttribute('aria-busy'), bar: !!b.querySelector('i') }; });
-    ok('once it exists the button is full strength and the bar is gone', rdy.dim === 1 && rdy.busy === null && !rdy.bar, rdy);
-    /* a throw in the page's own share used to be swallowed by the event handler: now it goes the long way round, and shows */
+    await o.page.waitForFunction(() => { const b = document.querySelector('#lfPhShare'); return b && !b.disabled; }, null, { timeout: 9000 }).catch(() => {});
+    ok('sharing it is fourteen photos the size of a story, one picked, and one button', await o.page.locator('.lf-ph-g button').count() === 14 && await o.page.locator('.lf-ph-g [aria-pressed="true"]').count() === 1 && /^Share photo$/.test((await o.page.textContent('#lfPhShare')).trim()) && await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
+    /* a throw in the page's own share goes the long way round, and shows */
     await o.page.evaluate(() => { navigator.canShare = () => { throw new Error('boom'); }; });
-    await o.page.click('#lfCardShare');
-    ok('if the share itself throws, the press still does something you can see', /Saving the video|Could not open/.test(await o.page.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || '')));
-    ok('the video is not a picture file: no png, no image button', !/image\/png/.test(src2.slice(src2.indexOf('function lfShareCardSheet'), src2.indexOf('STICKERS FOR A STORY'))) && !/Save image/.test(src2));
+    await o.page.click('#lfPhShare');
+    const say9 = await o.page.waitForFunction(() => { const t = (document.querySelector('.lf-toast') || {}).textContent || ''; return /Saving the photo|Could not open/.test(t) && t; }, null, { timeout: 6000 }).then((q) => q.jsonValue(), () => '');
+    ok('if the share itself throws, the press still does something you can see', !!say9, say9);
+    ok('and nothing in the app records a video any more', !/MediaRecorder|captureStream|Share video|Making your video/.test(src2));
     await o.page.keyboard.press('Escape'); await settle(o.page); await o.page.click('#lfMoDone'); await settle(o.page);
     await o.page.reload(); await o.page.waitForTimeout(4500);
     ok('once: a reload does not bring it back', await o.page.locator('#lfMonthSum').count() === 0);
-    await o.c.close();
-    /* a phone with no recorder says so, rather than leaving a button that never wakes */
-    o = await ctx({ unit: 'kg', goal: 1, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: oct }, '2026-11-01T10:00:00');
-    await o.page.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {});
-    await o.page.evaluate(() => { window.MediaRecorder = undefined; });
-    await o.page.click('#lfMoShare'); await settle(o.page);
-    ok('with no recorder it says the phone cannot make the video, and the button stays off', /cannot make the video/.test(await o.page.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || '')) && await o.page.locator('#lfCardShare').isDisabled());
     await o.c.close();
     o = await ctx({ unit: 'kg', goal: 1, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: oct }, '2026-11-05T10:00:00');
     await o.page.waitForTimeout(4200);
@@ -2240,11 +2222,15 @@ const freeze = (at) => `(() => {
     await o.page.click('.lf-bar [data-v="home"]'); await settle(o.page);
     await o.page.click('#lfPick'); await settle(o.page);
     ok('a finished workout offers its card, weights and all', await top(o.page).locator('#lfFinShare').count() === 1);
-    await top(o.page).locator('#lfFinShare').click(); await settle(o.page); await top(o.page).locator('#lfShVid').click(); await settle(o.page);
-    ok('and the card is made at story size', await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
+    await top(o.page).locator('#lfFinShare').click(); await settle(o.page); await top(o.page).locator('#lfShPh').click(); await settle(o.page);
+    ok('and the photo is made at story size', await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
     await o.c.close();
+    /* the accent has to be earned: on the month that plays, the only glow is a faint one behind the kg */
+    { const mon = src2.slice(src2.indexOf('function lfWrapDraw'), src2.indexOf('function lfWrapText'));
+      ok('on the month only the weight glows, faintly', [...new Set([...mon.matchAll(/o\.glow\('([\w-]+)/g)].map((m) => m[1]))].join() === 'm-up' && /\* \(P\.dark \? \.16 : \.1\)/.test(src2));
+      ok('and it opens on the real app icon', /o\.head\(/.test(mon) && /ic = lfAppIcon\(\)/.test(src2) && /i\.src = 'icons\/' \+ k \+ '\.png'/.test(src2)); }
     ok('the card carries no footer line', !/Logged in Solva/.test(src2));
-    ok('the card keeps to the middle of a story and shows every set: the weights are on it', /BOT = 1668/.test(src2) && /function lfCardWorkout/.test(src2) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src2) && /fmtWS\(q\.w\)/.test(src2));
+    ok('a shared workout is made from its sets, with the weights on it', /function lfCardWorkout/.test(src2) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src2) && /fmtWS\(q\.w\)/.test(src2));
   }
   /* ── RANK: a level, a title, a flair, a frame and a backdrop, worn and seen by friends ── */
   {
@@ -2906,7 +2892,7 @@ const freeze = (at) => `(() => {
     await c3.close();
   }
 
-  /* ── A STORY IN THE iPHONE APP goes straight to Instagram or Facebook as the video, or to the phone's share sheet. The plugin is a recorder. ── */
+  /* ── A STORY IN THE iPHONE APP goes to the phone's share sheet as a photo. The plugin is a recorder. ── */
   {
     const W = (id, d, h) => ({ id, d, s: new Date(d + 'T' + h + ':00:00').getTime(), e: new Date(d + 'T' + h + ':50:00').getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] });
     const c5 = await browser.newContext(PHONE);
@@ -2918,13 +2904,12 @@ const freeze = (at) => `(() => {
     pg5.on('pageerror', (e) => errors.push(String(e)));
     await pg5.goto(URL); await pg5.waitForTimeout(500);
     await pg5.click('#lfPick'); await settle(pg5);
-    await top(pg5).locator('#lfFinShare').click(); await settle(pg5); await top(pg5).locator('#lfShVid').click(); await settle(pg5);
-    ok('in the app the story has one button, Share video, and none for Instagram, Facebook or TikTok', await pg5.locator('#lfCardShare').count() === 1 && await pg5.locator('#lfCardIg, #lfCardFb, #lfCardTt, #lfCardSave').count() === 0);
-    ok('and it cannot be pressed until there is a video to send', await pg5.locator('#lfCardShare').isDisabled());
-    await pg5.waitForFunction(() => window.lfStoryBytes > 2000, null, { timeout: 40000 }).catch(() => {});
-    await pg5.click('#lfCardShare'); await pg5.waitForTimeout(700);
+    await top(pg5).locator('#lfFinShare').click(); await settle(pg5); await top(pg5).locator('#lfShPh').click(); await settle(pg5);
+    ok('in the app the photos have one button, Share photo, and none for Instagram, Facebook or TikTok', await pg5.locator('#lfPhShare').count() === 1 && await pg5.locator('#lfCardIg, #lfCardFb, #lfCardTt, #lfCardSave').count() === 0);
+    await pg5.waitForFunction(() => !document.querySelector('#lfPhShare').disabled, null, { timeout: 9000 }).catch(() => {});
+    await pg5.evaluate(() => { navigator.canShare = undefined; }); await pg5.click('#lfPhShare'); await pg5.waitForFunction(() => window.__calls.some((x) => x[0] === 'shareStory'), null, { timeout: 9000 }).catch(() => {}); await pg5.waitForTimeout(400);
     const sh = await pg5.evaluate(() => window.__calls.filter((x) => x[0] === 'shareStory').map((x) => x[1]));
-    ok('the phone\'s own share sheet is sent the recorded video', sh.length === 1 && sh[0].kind === 'sheet' && typeof sh[0].data === 'string' && sh[0].data.length > 1000 && /^(mp4|webm)$/.test(sh[0].ext), sh.map((x) => [x.kind, x.ext, (x.data || '').length]));
+    ok('the phone\'s own share sheet is sent the photo', sh.length === 1 && sh[0].kind === 'sheet' && typeof sh[0].data === 'string' && sh[0].data.startsWith('iVBOR') && sh[0].data.length > 20000 && sh[0].ext === 'png', sh.map((x) => [x.kind, x.ext, (x.data || '').length]));
     ok('and when the sheet does not open it says so instead of doing nothing', /Could not open the share sheet/.test(await pg5.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || '')));
     await c5.close();
   }
@@ -3221,17 +3206,14 @@ const freeze = (at) => `(() => {
   {
     const d = new Date(2026, 9, 30, 9, 0), wo = [{ id: 'sh1', d: '2026-10-30', s: d.getTime(), e: d.getTime() + 3600e3, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }] }] }];
     const { c, page } = await ctx({ unit: 'kg', goal: 5, wo }, '2026-10-30T18:00:00');
-    const card = async (look, mode) => {
-      await page.evaluate(([l, m]) => { l ? localStorage.setItem('lift.look.v1', l) : localStorage.removeItem('lift.look.v1'); localStorage.setItem('lift.share.v1', m); }, [look, mode]); await page.reload(); await page.waitForTimeout(600);
-      await page.click('.lf-bar [data-v="home"]'); await settle(page); await page.click('#lfPick'); await settle(page); await page.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(page); await page.click('#lfShVid'); await page.waitForTimeout(1500);
-      return page.evaluate(() => { const c2 = document.querySelector('.lf-card-st canvas'), x = c2.getContext('2d'), px = (a, b) => [...x.getImageData(a, b, 1, 1).data].slice(0, 3); const f0 = (q) => { x.save(); if ('letterSpacing' in x) x.letterSpacing = '0px'; x.font = q; const n = x.measureText('Weekly recap').width; x.restore(); return n; }, lx = f0('600 100px Lexend, monospace') !== f0('600 100px monospace'); return { lx, w: c2.width, h: c2.height, foot: px(540, 1860), side: px(30, 1000), top: px(1060, 700) }; });
+    const card = async (look) => {
+      await page.evaluate((l) => { l ? localStorage.setItem('lift.look.v1', l) : localStorage.removeItem('lift.look.v1'); localStorage.setItem('lift.photo.v1', 'Half'); localStorage.setItem('lift.skin.v1', 'violet'); }, look); await page.reload(); await page.waitForTimeout(600);
+      await page.click('.lf-bar [data-v="home"]'); await settle(page); await page.click('#lfPick'); await settle(page); await page.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(page); await page.click('#lfShPh'); await page.waitForTimeout(1500);
+      return page.evaluate(() => { const c2 = document.querySelector('#lfPhPv canvas'), d = c2.getContext('2d').getImageData(c2.width * .1 | 0, c2.height * .42 | 0, 1, 1).data; return { px: [...d].slice(0, 3), lx: document.fonts.check('600 100px Lexend') }; });
     };
-    const green = (q) => q[1] > q[0] + 4 && q[1] > q[2] + 4, plain = (q) => Math.max(...q) - Math.min(...q) <= 4;
-    const own = await card('', 'dark'), dk = await card('bali', 'dark'), li = await card('bali', 'light');
-    ok('a story in Classic has no hills on it', own.w === 1080 && own.h === 1920 && plain(own.foot), JSON.stringify(own));
-    ok('in Solvas the dark story is black with green hills at its foot', green(dk.foot) && Math.max(...dk.side) <= 4 && Math.max(...dk.top) <= 4, JSON.stringify(dk));
-    ok('and the canvas can find the theme\'s lettering', dk.lx && li.lx, JSON.stringify([dk.lx, li.lx]));
-    ok('and the light one is paper with lighter ones', green(li.foot) && Math.min(...li.side) > 215 && li.foot[1] > dk.foot[1] + 30, JSON.stringify(li));
+    const own = await card(''), sv = await card('bali');
+    ok('a photo\'s light is in the app colour in Classic, and green in Solvas', own.px[2] > own.px[1] + 30 && sv.px[1] > sv.px[2] + 30 && sv.px[1] > sv.px[0], JSON.stringify([own, sv]));
+    ok('and in Solvas it has the theme\'s lettering', sv.lx && /P\.leaf \? 'Lexend, '/.test(await page.content()), JSON.stringify(sv));
     await c.close();
   }
 
