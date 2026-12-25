@@ -49,9 +49,9 @@
   };
   window.fuModeApply();
   document.head.appendChild(st);
-  /* and the accent, Lift's way: a hue, or nothing for the cream */
+  /* and the accent, Lift's way: a hue. Nothing stored is Ember (16), on request; '' is the cream, which is picked */
   window.fuAccPaint = function () {
-    var h = null, v = null; try { v = localStorage.getItem('fuel2.accent.v1'); h = v === null || v === '' || isNaN(+v) ? null : ((+v % 360) + 360) % 360; } catch (e) {}
+    var h = null, v = null; try { v = localStorage.getItem('fuel2.accent.v1'); if (v === null) v = '16'; h = v === '' || isNaN(+v) ? null : ((+v % 360) + 360) % 360; } catch (e) {}
     var st = document.documentElement.style, light = document.documentElement.getAttribute('data-mode') === 'light';
     st.removeProperty('--on-log'); st.removeProperty('--lift'); st.removeProperty('--lift-ink'); st.removeProperty('--ch');
     /* SOLVAS IS MOVED BY NO COLOUR, as in Solva: the look owns every one of these, so they are taken off and left off */
@@ -77,6 +77,8 @@
     if (h >= 280 || h <= 20) st.setProperty('--ch', light ? '#0b7d6e' : '#45d0b6');
     st.setProperty('--log', light ? 'hsl(' + h + ' 55% 68%)' : 'hsl(' + h + ' 62% 72%)');
     st.setProperty('--log-ink', light ? 'hsl(' + h + ' 55% 27%)' : 'hsl(' + h + ' 62% 74%)');
+    /* EMBER IS SOLVA'S EMBER, the icon's own orange and not a pale one off the bar: it is what both apps start on, and side by side they are one colour. The macros are the widgets' three; on the light page a deep ember, ember and clay, since each has to show as a thin line on white */
+    if (h === 16) { st.setProperty('--log', '#ff6b35'); st.setProperty('--log-ink', light ? '#a8360f' : '#ff8a5c'); if (light) mac('#8f2a0a', '#ee5522', '#c98258'); else mac('#ff6b35', '#ffb08f', '#ffe0d2'); }
   };
   window.fuAccPaint();
 })();
@@ -8492,14 +8494,13 @@ function fuYouLook(root) {
   var hue = $('#fuHue', cc);
   hue.value = h === null ? 30 : h;
   $('#fuAccName', cc).textContent = fuAccName(h);
-  /* a row of plain colours under the bar: the cream it started on, and
-     white, grey and black. The one in use is ringed */
+  /* a row of plain colours under the bar: cream, white, grey and black. The one in use is ringed */
   var neu = $('#fuNeu', cc);
   var mark = function () { var cur = fuAccHue() === null ? (fuAccNeu() || 'cream') : ''; $$('button', neu).forEach(function (x) { x.setAttribute('aria-checked', x.dataset.v === cur ? 'true' : 'false'); }); $('#fuAccName', cc).textContent = fuAccName(fuAccHue()); };
   [['cream', 'Cream'], ['white', 'White'], ['grey', 'Grey'], ['black', 'Black']].forEach(function (o) {
     var x = el('<button type="button" role="radio"><i></i></button>'); x.dataset.v = o[0]; x.setAttribute('aria-label', o[1]);
     x.addEventListener('click', function () {
-      try { if (o[0] === 'cream') localStorage.removeItem(ACCK); else localStorage.setItem(ACCK, o[0]); } catch (e) {}
+      try { localStorage.setItem(ACCK, o[0] === 'cream' ? '' : o[0]); } catch (e) {}
       window.fuAccPaint(); mark(); fuRender(); fuWidgetSoon();
     });
     neu.appendChild(x);
@@ -8532,7 +8533,7 @@ function fuYouLook(root) {
   root.appendChild(ic);
 }
 /* THE HOME SCREEN ICON IS ONE OF EIGHT, the same eight Solva has and drawn by
-   the same tool (tools/make-icons.js colours fuel2): Violet is the one the
+   the same tool (tools/make-icons.js colours fuel2): Ember is the one the
    app ships with, and the last is the Solvas terraces. Kept on this phone
    under its own key, not in the backup, since the icon belongs to the phone
    it is on. The third of each is the name iOS knows the icon by, '' being
@@ -8540,8 +8541,8 @@ function fuYouLook(root) {
    THE APP'S COLOUR GOES WITH IT, as Solva's does, on request (it went in as
    its own choice, moving nothing). The fourth of each is what the press
    writes to fuel2.accent.v1: the hue of that icon's own glow, grey for
-   Graphite, and '' for Gold, which is the cream the app starts on (Lift's
-   own pairing: its cream lands on Gold). Solvas is null: it writes no
+   Graphite, and '' for Gold, which is the cream (Lift's own pairing: its
+   cream lands on Gold). Solvas is null: it writes no
    colour, because it is the whole Solvas LOOK (fuSolvas, in the head), which
    owns every colour while it is on and gives yours back when you leave it
    for another icon's. ONE WAY ONLY: the
@@ -8551,17 +8552,18 @@ function fuYouLook(root) {
    CHANGED ONLY BY A PRESS, never by itself: iOS puts up its own note each
    time the icon changes, and that has to answer something you did. On the
    website it is the icon the page names when it is added to a Home Screen. */
-/* GOLD IS THE ONE IT STARTS ON, on request, and the one the App Store shows: no name to ask for,
-   because it is the build's own. Violet was, until then, and has a name of its own now. */
+/* EMBER IS THE ONE IT STARTS ON, on request (the same as Solva), and the one the App Store shows: no
+   name to ask for, because it is the build's own. Gold was, and violet before it; each has a name now.
+   Nothing stored is Ember, so a Gold or a Cream that is picked is written down. */
 var ICOK = 'fuel2.icon.v1';
-var FU_ICO = [['gold', 'Gold', '', ''], ['violet', 'Violet', 'AppIcon-Violet', '270'], ['graphite', 'Graphite', 'AppIcon-Graphite', 'grey'], ['ember', 'Ember', 'AppIcon-Ember', '16'], ['green', 'Green', 'AppIcon-Green', '133'], ['teal', 'Teal', 'AppIcon-Teal', '174'], ['pink', 'Pink', 'AppIcon-Pink', '334'], ['solvas', 'Solvas', 'AppIcon-Solvas', null]];
-function fuIcoKey() { var k = null; try { k = localStorage.getItem(ICOK); } catch (e) {} return FU_ICO.some(function (q) { return q[0] === k; }) ? k : 'gold'; }
-function fuIcoLink() { var a = document.querySelector('link[rel="apple-touch-icon"]'), k = fuIcoKey(); if (a) a.setAttribute('href', k === 'gold' ? 'icon-180.png' : 'icons/' + k + '.png'); }
+var FU_ICO = [['gold', 'Gold', 'AppIcon-Gold', ''], ['violet', 'Violet', 'AppIcon-Violet', '270'], ['graphite', 'Graphite', 'AppIcon-Graphite', 'grey'], ['ember', 'Ember', '', '16'], ['green', 'Green', 'AppIcon-Green', '133'], ['teal', 'Teal', 'AppIcon-Teal', '174'], ['pink', 'Pink', 'AppIcon-Pink', '334'], ['solvas', 'Solvas', 'AppIcon-Solvas', null]];
+function fuIcoKey() { var k = null; try { k = localStorage.getItem(ICOK); } catch (e) {} return FU_ICO.some(function (q) { return q[0] === k; }) ? k : 'ember'; }
+function fuIcoLink() { var a = document.querySelector('link[rel="apple-touch-icon"]'), k = fuIcoKey(); if (a) a.setAttribute('href', k === 'ember' ? 'icon-180.png' : 'icons/' + k + '.png'); }
 function fuIcoSet(k) {
   var q = FU_ICO.filter(function (x) { return x[0] === k; })[0]; if (!q) return;
-  try { if (k === 'gold') localStorage.removeItem(ICOK); else localStorage.setItem(ICOK, k); } catch (e) {}
+  try { if (k === 'ember') localStorage.removeItem(ICOK); else localStorage.setItem(ICOK, k); } catch (e) {}
   fuIcoLink();
-  if (q[3] !== null) { try { if (q[3] === '') localStorage.removeItem(ACCK); else localStorage.setItem(ACCK, q[3]); } catch (e) {} }
+  if (q[3] !== null) { try { localStorage.setItem(ACCK, q[3]); } catch (e) {} }
   /* the look first, then the colours it does or does not own, then the page */
   fuSolvas.paint(); window.fuModeApply(); window.fuAccPaint(); fuRender(); fuWidgetSoon();
   var P = fuNat('FuelWidgets');
@@ -8569,7 +8571,7 @@ function fuIcoSet(k) {
 }
 fuIcoLink();
 var ACCK = 'fuel2.accent.v1';
-function fuAccHue() { var v = null; try { v = localStorage.getItem(ACCK); } catch (e) {} return v === null || v === '' || isNaN(+v) ? null : ((+v % 360) + 360) % 360; }
+function fuAccHue() { var v = null; try { v = localStorage.getItem(ACCK); } catch (e) {} if (v === null) v = '16'; return v === '' || isNaN(+v) ? null : ((+v % 360) + 360) % 360; }
 function fuAccNeu() { var v = null; try { v = localStorage.getItem(ACCK); } catch (e) {} return v === 'white' || v === 'grey' || v === 'black' ? v : null; }
 function fuAccName(h) { var n = h === null && fuAccNeu(); if (n) return n[0].toUpperCase() + n.slice(1); var ic = h !== null && FU_ICO.filter(function (q) { return q[3] === String(h); })[0]; if (ic) return ic[1]; return h === null ? 'Cream' : ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Teal', 'Cyan', 'Blue', 'Indigo', 'Violet', 'Pink', 'Rose'][Math.round(h / 30) % 12]; }
 function fuYouData(root) {

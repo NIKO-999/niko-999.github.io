@@ -144,7 +144,7 @@ Single-file apps that share a design system:
   How a workout felt (`LF_FT`): Standard is one button for neither strong nor weak,
   neither easy nor hard, on request; the coach plans from it as from nothing said.
   THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
-  is one of seven (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink); it
+  is one of eight (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink, Chocolate); it
   dresses the app, share cards and widgets, changes the Home Screen icon
   (`setIcon` on the plugin, only ever on a press) and is never sent.
   EMBER IS THE ICON IN THE BUILD AND WHAT SOMEBODY NEW STARTS ON, on request (it was
@@ -152,7 +152,7 @@ Single-file apps that share a design system:
   nobody's own app colour moves.
   `lift.accent.v1` is the one bar of hues, plus earned colours: your name's dot,
   ring and row to friends, and nothing in the app. An old wheel colour moves to
-  the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
+  the nearest of the first seven once (`lfSknNear`). Solvas hides them all, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
   THE NAME IS DRAWN ONE WAY, on request ("that's the font standard that I want for our
   app"): Solva, one capital, Inter at 650 and tight, a soft light in the app's colour behind
@@ -187,6 +187,10 @@ Single-file apps that share a design system:
   (`bdScrolling`). The lava, embers and rainbow rings that were laid over them are
   gone; each stands in one soft light of its own (`MY_GLOW`). Owner and The Eye
   have shelf pictures too, made by the same tools, and no grey one.
+  GIANT SLAYER IS A MYTHIC SCENE TOO, on request: a sword driven through the creator's own
+  medal, the exact same Eye (`myEye` makes both, so change it once), with the galaxy it always
+  had let into the steel and turning round the hilt. A barbell for its crossguard was drawn and
+  turned down ("It's not a kiddie's toy"): no weights on it.
   THE THIRTEEN HIDDEN ONES ARE GYM KIT THAT SAYS HOW IT WAS WON, on request ("it can't
   just be random objects"; a slot machine and a wishing lamp were turned down): `HD_SCENE`,
   `hdKit`. A tap holds off a second one (`K.hold`) and the winning card waits for it.
@@ -203,10 +207,30 @@ Single-file apps that share a design system:
   THE RARITY OF A LIFT GOES BY ITS WEIGHT, on request: a squat is Legendary at 120 and Mythic
   past it, a bench Legendary at 100 and Mythic past it, a press Mythic from 100. The deadlift,
   incline bench and row are still flat badges.
+  THE LEGENDARIES ARE BEING REBUILT THE SAME WAY, on request, in batches the user sees first:
+  `LG_SCENE`, `lgKit`, nineteen of them so far. The rule is theirs: "they need to make sense to ...
+  how to obtain it". So each starts from how it is won (an owl and seven lanterns for seven
+  nights) and a bent gold plate on the front says it in words (`K.plaque`). One family by its
+  stand, black with gold stars, but the user found nineteen on one stand too alike, so THREE HAVE
+  GROUND OF THEIR OWN AND NO PLATE, on request: Stormcaller, the 365 Club and 1M Moved, where
+  the figure is in the scene (cut in the cliff, on the calendar, down the side of the ship).
+  The other sixteen keep the stand, on request too. A flat training board for Don't Miss was
+  "trash" and became a lynx archer, and a pile of plates in the clouds for two million kilos was
+  "way too big of a reward for it to look like just a bunch of plates" and became a storm giant
+  with a mountain over his head. A steam engine for one million was asked to be "better" and not to
+  look like the two million one: it is a lion hauling a loaded ship up a beach. Nothing that is only a
+  sign, a chart or a stack. `plate210` is still a flat badge on
+  purpose: its lifter's face came out a caricature and is not to be shown until it is redone.
   THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
   low in its tier's colour (`.lf-cv-d`; a one of one's is orange). The gold plates
   are gone and the backs are finished instead. Every other badge is as it was.
+  ONE MEDAL, ONE COLOUR, on request ("it should just match the rarity"): the pill, the line
+  over the name, the name, the day, the light behind it and the bar under it all take the
+  tier's (`bdTone`, `bdGlow`). Never the colour of its finish or of what it is about. A one
+  of one is orange, and is its name and its day and nothing else; its day is the day Solva
+  was made (`LF_BORN`). Every medal on the friends board and the shelf has its tier's light
+  behind it, the 3D ones too; only the eleven Christmas ones on the shelf have none.
   A WON MEDAL COMES IN AS ITSELF, on report ("it looks like a still picture"): every
   medal has one card (`lfUnlock`) and one entrance (`bdArrive`): rare ones as the workout
   ends, Christmas, monthly and commoner ones when the summary closes. The live medal out of the dark, lights up as it lands, 3D foil
@@ -259,7 +283,12 @@ Single-file apps that share a design system:
   over a frame, whose icon opens the looks to pick from, on request (a row of all
   of them was there first; Solvas was one of them and was taken out on request),
   `colour.html` the seven colours (one page, the hash says which), `site.html`
-  Solvas, which nothing links to now. The split scene is about guesswork, on request: three
+  Solvas, which nothing links to now and which sends a visitor to the site (`#film` is
+  how `tools/instagram` still opens it). CHOCOLATE is a dark brown on purpose, on request ("I don't want it
+  to look like anything else"): lighter browns were drawn and read as Gold or Ember. In the app its
+  words are a paler brown than its fill, and on the site they are lifted (`WORDS`, `LIFT` in
+  `kit.js`); its phone screens are Gold's, recoloured by `tools/site/chocolate.py`. Solva Food
+  does not have it. The split scene is about guesswork, on request: three
   questions turned over to answers counted off the split drawn under them, then
   "Guesswork, gone." The scene after the split is the month, wrapped (`story.js`), chosen after
   a calendar and then progressive overload were both turned down: four pages of
@@ -328,6 +357,12 @@ Single-file apps that share a design system:
   itself), so it goes from one to the other. It has no Get
   Solva, on request: it fades out, the emblem comes back up, and it ends on
   "Completely free.", Download today and a small, thin, grey "Only for iPhone".
+  THE STORIES ARE TWO PACKAGES, on request, Solva's and Solva Food's (`tools/stories`):
+  six pictures and a 14 second film each, 1080 by 1920, in Ember, with an ad of two phones
+  standing on a studio floor as the inspiration and not the copy. The phone is the gold
+  standard one. THE TYPE IS THE WEBSITE'S, on request, never a gradient, a tag
+  or a thick button. "Coming soon" and
+  Download today are ONLY ON THE LAST ONE, never on the way through.
   The App Store photos are ten in ember, or gold with `SKIN=gold` (`tools/appstore/make.sh`, its README has the
   choices): the violet set's layout, its flat pills in gold (never glass) and no badges, on request, one of stickers, one of the Watch. The 3D Watch is `tools/watch/watch.py`,
   silver on request.
@@ -669,13 +704,13 @@ Single-file apps that share a design system:
   wrapper without the widgets, built by `fuel2-testflight.yml` under its
   own `FUEL2_BUNDLE_ID`; the listing, icon and screenshots live there. The
   icon is a flame with Lift's own heavy bar cut out of it, on the same
-  glow as Lift's in gold where Lift's is violet, so the two read as siblings: both are written
+  ember glow as Lift's, so the two read as siblings: both are written
   to every size by `tools/make-icons.js`, never edited by hand.
-  GOLD IS THE ONE IT STARTS ON AND THE ONE THE APP STORE SHOWS, on request
-  (Solva is ember): the built-in iPhone icon, the website's icons, the
-  picker and the widgets of a phone that has chosen nothing. Violet has a name
-  of its own (`AppIcon-Violet`), and `AppIcon-Gold` stays in the build for
-  anybody who had picked it.
+  EMBER IS THE ONE IT STARTS ON AND THE ONE THE APP STORE SHOWS, on request
+  (the same as Solva; it was violet, then gold): the built-in iPhone icon, the
+  website's icons, the picker, the app's colour and the widgets of a phone
+  that has chosen nothing. So nothing stored is Ember, and Gold (`gold`) and
+  Cream (`''`) are written down when picked.
   The Home Screen icon is one of Solva's eight, on request, with the flame in
   the bar's place (`FU_ICO`, `fuel2.icon.v1`, drawn by `make-icons.js colours
   fuel2`): picked in Appearance and asked of the phone by `setIcon` only ever on

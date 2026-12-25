@@ -1,5 +1,5 @@
 /* The two app icons, drawn once and written to every size.
-     node tools/make-icons.js            (add: colours, for Solva's seven and Solvas; colours fuel2, for the same eight with Fuel's flame) (NODE_PATH=$(npm root -g) if playwright is global)
+     node tools/make-icons.js            (add: colours, for Solva's eight and Solvas; colours fuel2, for the same with Fuel's flame, bar chocolate, which is Solva's alone) (NODE_PATH=$(npm root -g) if playwright is global)
    Lift is a heavy bar; Fuel is a flame with that same bar cut out of it, on
    the same violet glow, so the two read as a pair. Every PNG is square: the
    phone rounds the corners itself, and Apple refuses transparency. */
@@ -23,7 +23,7 @@ function svg(app, rx, k, glow) {
     `<g clip-path="url(#c)"><rect x="-160" y="-160" width="320" height="320" fill="${c[0]}"/><g filter="url(#b)">${oval(80, -60, 150, 80, c[1], -14)}${oval(30, -180, 130, 44, c[5])}${oval(-165, -115, 105, 150, c[2])}${oval(-90, 125, 180, 66, c[3], -8)}${oval(135, 150, 150, 62, c[4])}</g><rect x="-160" y="-160" width="320" height="320" filter="url(#n)" opacity=".2"/></g>` +
     `<g transform="translate(0 4) scale(${k})" fill="${INK}"><g filter="url(#g)"><g mask="url(#m)">${m.body}</g></g></g></svg>\n`;
 }
-/* SOLVA'S SEVEN COLOURS, the same mark on the same glow in each: node tools/make-icons.js colours. The names match LF_SKN in lift/index.html; the big ones are the iPhone's other icons (Solva ships ember and Solva Food gold, on request). */
+/* SOLVA'S EIGHT COLOURS, the same mark on the same glow in each: node tools/make-icons.js colours. The names match LF_SKN in lift/index.html; the big ones are the iPhone's other icons (both apps ship ember, on request). */
 const COLOURS = {
   violet: GLOW,
   gold: ['#2a1c0d', '#66472a', '#080502', '#d3a566', '#93683c', '#191007'],
@@ -31,7 +31,8 @@ const COLOURS = {
   ember: ['#390e08', '#86220f', '#0a0302', '#ff6b35', '#c43a1a', '#1c0704'],
   green: ['#0b2612', '#1a5a2b', '#020602', '#4fd06b', '#1f8a3f', '#06170a'],
   teal: ['#06262a', '#0c5056', '#010607', '#36c5b8', '#178781', '#031315'],
-  pink: ['#3a0d24', '#8a1f52', '#0a0207', '#ff7eb6', '#c93a7c', '#1c0611']
+  pink: ['#3a0d24', '#8a1f52', '#0a0207', '#ff7eb6', '#c93a7c', '#1c0611'],
+  chocolate: ['#21110c', '#4c281d', '#060403', '#814e3b', '#5d3426', '#110806']
 };
 /* SOLVAS HAS AN ICON OF ITS OWN: the mark over its rice terraces, drawn by the app's own terraces() so the two are one picture. The sky is deeper than the app's, because a white bar has to stand on it. */
 function solvas(app) {
@@ -59,20 +60,21 @@ function solvas(app) {
     await p.close(); return Buffer.from(out, 'base64');
   };
   if (process.argv[2] === 'colours') {
-    /* FUEL HAS THE SAME EIGHT, its flame in place of the bar: colours fuel2. Asked for apart, so drawing one app's never rewrites the other's files. */
+    /* FUEL HAS THE SAME, all but chocolate, its flame in place of the bar: colours fuel2. Asked for apart, so drawing one app's never rewrites the other's files. */
     const app = process.argv[3] === 'fuel2' ? 'fuel2' : 'lift';
     const small = path.join(ROOT, app, 'icons'), big = path.join(ROOT, app === 'lift' ? 'ios-wrapper' : 'fuel2-ios', 'assets', 'icons');
     fs.mkdirSync(small, { recursive: true }); fs.mkdirSync(big, { recursive: true });
     for (const k in COLOURS) {
+      if (app === 'fuel2' && k === 'chocolate') continue;
       fs.writeFileSync(path.join(small, k + '.png'), await draw(svg(app, 0, 1, COLOURS[k]), 180));
-      /* the one an app ships with (ember for Solva, gold for Solva Food, on request) is kept there too, for anybody who had picked it. */
+      /* the one an app ships with (ember, on request) is kept there too, for anybody who had picked it. */
       fs.writeFileSync(path.join(big, 'AppIcon-' + k[0].toUpperCase() + k.slice(1) + '.png'), await draw(svg(app, 0, 1, COLOURS[k]), 1024));
     }
     fs.writeFileSync(path.join(small, 'solvas.png'), await draw(solvas(app), 180)); fs.writeFileSync(path.join(big, 'AppIcon-Solvas.png'), await draw(solvas(app), 1024));
     await b.close(); return;
   }
   for (const app of ['lift', 'fuel2']) {
-    const glow = app === 'fuel2' ? COLOURS.gold : COLOURS.ember;   /* on request */
+    const glow = COLOURS.ember;   /* on request, both apps */
     fs.writeFileSync(path.join(ROOT, app, 'icon.svg'), svg(app, 72, 1, glow));
     const ios = path.join(ROOT, app === 'lift' ? 'ios-wrapper' : 'fuel2-ios', 'assets', 'icon-only.png');
     for (const [f, sz, k] of [['icon-180.png', 180, 1], ['icon-192.png', 192, 1], ['icon-512.png', 512, 1], ['icon-maskable-512.png', 512, MARK[app].mask], [ios, 1024, 1]]) {
