@@ -2131,7 +2131,7 @@ const freeze = (at) => `(() => {
     ok('and it never says red: a month is not graded', await o.page.evaluate(() => !document.querySelector('.lf-wsh.is-miss')));
     await o.page.click('#lfMoShare'); await settle(o.page);
     await o.page.waitForFunction(() => { const b = document.querySelector('#lfPhShare'); return b && !b.disabled; }, null, { timeout: 9000 }).catch(() => {});
-    ok('sharing it is eight photos the size of a story, one picked, and one button', await o.page.locator('.lf-ph-g button').count() === 8 && await o.page.locator('.lf-ph-g [aria-pressed="true"]').count() === 1 && /^Share photo$/.test((await o.page.textContent('#lfPhShare')).trim()) && await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
+    ok('sharing it is fourteen photos the size of a story, one picked, and one button', await o.page.locator('.lf-ph-g button').count() === 14 && await o.page.locator('.lf-ph-g [aria-pressed="true"]').count() === 1 && /^Share photo$/.test((await o.page.textContent('#lfPhShare')).trim()) && await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
     /* a throw in the page's own share goes the long way round, and shows */
     await o.page.evaluate(() => { navigator.canShare = () => { throw new Error('boom'); }; });
     await o.page.click('#lfPhShare');
@@ -2163,7 +2163,7 @@ const freeze = (at) => `(() => {
       ok('on the month only the weight glows, faintly', [...new Set([...mon.matchAll(/o\.glow\('([\w-]+)/g)].map((m) => m[1]))].join() === 'm-up' && /\* \(P\.dark \? \.16 : \.1\)/.test(src2));
       ok('and it opens on the real app icon', /o\.head\(/.test(mon) && /ic = lfAppIcon\(\)/.test(src2) && /i\.src = 'icons\/' \+ k \+ '\.png'/.test(src2)); }
     ok('the card carries no footer line', !/Logged in Solva/.test(src2));
-    ok('the card keeps to the middle of a story and shows every set: the weights are on it', /BOT = 1668/.test(src2) && /function lfCardWorkout/.test(src2) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src2) && /fmtWS\(q\.w\)/.test(src2));
+    ok('a shared workout is made from its sets, with the weights on it', /function lfCardWorkout/.test(src2) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src2) && /fmtWS\(q\.w\)/.test(src2));
   }
   /* ── RANK: a level, a title, a flair, a frame and a backdrop, worn and seen by friends ── */
   {
@@ -3140,7 +3140,7 @@ const freeze = (at) => `(() => {
     const d = new Date(2026, 9, 30, 9, 0), wo = [{ id: 'sh1', d: '2026-10-30', s: d.getTime(), e: d.getTime() + 3600e3, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }] }] }];
     const { c, page } = await ctx({ unit: 'kg', goal: 5, wo }, '2026-10-30T18:00:00');
     const card = async (look) => {
-      await page.evaluate((l) => { l ? localStorage.setItem('lift.look.v1', l) : localStorage.removeItem('lift.look.v1'); localStorage.setItem('lift.photo.v1', 'Half'); }, look); await page.reload(); await page.waitForTimeout(600);
+      await page.evaluate((l) => { l ? localStorage.setItem('lift.look.v1', l) : localStorage.removeItem('lift.look.v1'); localStorage.setItem('lift.photo.v1', 'Half'); localStorage.setItem('lift.skin.v1', 'violet'); }, look); await page.reload(); await page.waitForTimeout(600);
       await page.click('.lf-bar [data-v="home"]'); await settle(page); await page.click('#lfPick'); await settle(page); await page.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(page); await page.click('#lfShPh'); await page.waitForTimeout(1500);
       return page.evaluate(() => { const c2 = document.querySelector('#lfPhPv canvas'), d = c2.getContext('2d').getImageData(c2.width * .1 | 0, c2.height * .42 | 0, 1, 1).data; return { px: [...d].slice(0, 3), lx: document.fonts.check('600 100px Lexend') }; });
     };

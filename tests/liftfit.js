@@ -1087,7 +1087,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.waitForTimeout(6600);
     ok('left alone it plays on by itself', await idx() >= 1, await idx());
     await p.click('#lfMoShare'); await settle(p);
-    ok('Share photo opens the same eight looks for the month', await p.locator('.lf-ph-g button').count() === 8 && await p.locator('#lfPhShare').count() === 1);
+    ok('Share photo opens the same looks for the month', await p.locator('.lf-ph-g button').count() === 14 && await p.locator('#lfPhShare').count() === 1);
     await p.keyboard.press('Escape'); await settle(p);
     await p.click('#lfMoDone'); await settle(p);
     ok('Done puts it away: it is built and removed, not hidden', await p.locator('#lfMonthSum').count() === 0);
@@ -1137,10 +1137,10 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await o.c.close();
   }
 
-  /* ── THE PHOTOS: a finished workout as a still picture for a story, in eight looks that all say the same things ── */
+  /* ── THE PHOTOS: a finished workout as a still picture for a story, in fourteen looks that all say the same things ── */
   {
     const spy = `(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText, fr = C.fillRect; window.__tx = []; C.fillRect = function (x, y, w, h) { if (w === 1080 && h === 1920 && this.globalAlpha === 1) window.__tx = []; return fr.apply(this, arguments); };
-      C.fillText = function (t, x, y) { if (this.canvas.width === 1080) { const w = this.measureText(t).width, m = this.getTransform(), a = this.textAlign, l = a === 'right' ? x - w : a === 'center' ? x - w / 2 : x; window.__tx.push({ t: String(t).replace(/\u00a0/g, ' ').trim(), l, r: l + w, y: y + m.f, px: parseFloat(/([\\d.]+)px/.exec(this.font)[1]), col: typeof this.fillStyle === 'string' ? this.fillStyle : 'light' }); } return ft.apply(this, arguments); }; })();`;
+      C.fillText = function (t, x, y) { if (this.canvas.width === 1080) { const w = this.measureText(t).width, m = this.getTransform(), a = this.textAlign, l = m.a * (a === 'right' ? x - w : a === 'center' ? x - w / 2 : x) + m.c * y + m.e; window.__tx.push({ t: String(t).replace(/\u00a0/g, ' ').trim(), l, r: l + w, y: m.b * x + m.d * y + m.f, px: parseFloat(/([\\d.]+)px/.exec(this.font)[1]), col: typeof this.fillStyle === 'string' ? this.fillStyle : 'light' }); } return ft.apply(this, arguments); }; })();`;
     /* every look, by pressing it: what each one says, where, how large and in what colour */
     const looks = async (p) => { await p.waitForFunction(() => { const b = document.querySelector('#lfPhShare'); return b && !b.disabled; }, null, { timeout: 9000 }).catch(() => {}); await p.waitForTimeout(500); return p.evaluate(() => [...document.querySelectorAll('.lf-ph-g button')].map((b) => { window.__tx = []; b.click(); return { n: b.dataset.n, on: b.getAttribute('aria-pressed'), tx: window.__tx, all: '|' + window.__tx.map((q) => q.t).join('|') + '|' }; })); };
     const outside = (q) => q.l < 40 || q.r > 1040 || q.y < 236 || q.y > 1690, violet = (c) => { const m = /^#(..)(..)(..)/.exec(c); if (!m) return c === 'light'; const [r, g, b] = m.slice(1).map((v) => parseInt(v, 16)); return b > g + 60 && r > g + 20; };
@@ -1162,9 +1162,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const [big, rec, less, cardio] = await Promise.all([
       run([W('a', '2026-10-23', 'Upper body strength and conditioning', 12, 20), W('b', '2026-10-30', 'Upper body strength and conditioning', 12, 30)]).then(two),
       run([...past, D('z', '2026-10-30', '07', 'Push A', push(97.5, 60))]).then(two), run([...past, D('z', '2026-10-30', '07', 'Push A', push(80, 50))]).then(two), run([...past, D('z', '2026-10-30', '07', 'Cardio', [], { cd: { k: 'row', m: 25 } })]).then(two)]);
-    ok('there are eight looks, and pressing one picks it', big.map((q) => q.n).join() === 'Poster,Table,Glow,Half,Sheet,Bars,Cards,Huge' && big.every((q) => q.on === 'true' && q.tx.length > 20), big.map((q) => [q.n, q.on, q.tx.length]));
+    ok('there are fourteen looks, and pressing one picks it', big.map((q) => q.n).join() === 'Poster,Table,Glow,Half,Sheet,Bars,Cards,Huge,Light,Thin,Pen,Notebook,Sticky,Receipt' && big.every((q) => q.on === 'true' && q.tx.length > 20), big.map((q) => [q.n, q.on, q.tx.length]));
     const miss = big.filter((q) => !names.every((n, i) => q.all.includes('|' + n + '|') && q.all.includes((30 + i) + ' × 12') && q.all.includes((30.5 + i) + ' × 9')) || /more/.test(q.all)); ok('twelve exercises are on every one with every set', !miss.length, miss.map((q) => [q.n, q.all.slice(0, 300)]));
-    const facts = rec.filter((q) => !(/Push A/.test(q.all) && /Fri 30 Oct, 7:00 am/.test(q.all) && /5,3\d\d|\d,\d{3}/.test(q.all) && /12\D{0,3}sets/i.test(q.all) && /reps/i.test(q.all) && /50\D{0,3}min/i.test(q.all) && /\|SOLVA\|/.test(q.all))); ok('and each has the name, the day and time, the weight, the sets, the reps and the minutes', !facts.length, facts.map((q) => [q.n, q.all.slice(0, 300)]));
+    const facts = rec.filter((q) => !(/Push A/i.test(q.all) && /Fri 30 Oct[,|] ?7:00 am/.test(q.all) && /5,3\d\d|\d,\d{3}/.test(q.all) && /12\D{0,3}sets|\|12\|Sets/i.test(q.all) && /reps/i.test(q.all) && /50\D{0,3}min|\|50\|Min/i.test(q.all) && /\|SOLVA\|/i.test(q.all))); ok('and each has the name, the day and time, the weight, the sets, the reps and the minutes', !facts.length, facts.map((q) => [q.n, q.all.slice(0, 300)]));
     for (const [w, l] of [['twelve exercises', big], ['a record', rec], ['cardio', cardio]]) { const bad = l.flatMap((q) => q.tx.filter((z) => outside(z) || z.px < 15).map((z) => [q.n, z])); ok(w + ': nothing is cut off, under Instagram\'s own buttons or too small to read', !bad.length, bad.slice(0, 6)); }
     const lap = big.concat(rec).flatMap((q) => q.tx.filter((a, i) => q.tx.some((b, j) => j > i && Math.abs(a.y - b.y) < 6 && a.l < b.r - 3 && b.l < a.r - 3)).map((a) => [q.n, a.t])); ok('and no two words are on top of each other', !lap.length, lap.slice(0, 8));
     const plus = rec.filter((q) => (q.all.match(/\+2\.5 kg/g) || []).length !== 1); ok('a record says once what it went up by', !plus.length, plus.map((q) => [q.n, q.all]));
@@ -1172,12 +1172,12 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* THE ACCENT HAS TO BE EARNED: the weight and a record, never the workout's name or an exercise */
     const acc = less.flatMap((q) => q.tx.filter((z) => violet(z.col) && !/^(\d,\d{3}|kg)$/.test(z.t)).map((z) => [q.n, z.t])), acr = rec.flatMap((q) => q.tx.filter((z) => violet(z.col) && !/^(\d,\d{3}|kg|(Record, )?\+2\.5 kg|97\.5 × 5)$/.test(z.t)).map((z) => [q.n, z.t]));
     ok('only the weight and a record are ever in the app colour', !acc.length && !acr.length && rec.some((q) => q.tx.some((z) => violet(z.col))), [acc, acr]);
-    ok('cardio on its own says its minutes and what it was', cardio.every((q) => /\|25\|/.test(q.all) && /minutes/.test(q.all) && /\|Rower\|/.test(q.all) && !/ 0 |undefined|NaN/.test(q.all)), cardio.map((q) => q.all));
+    ok('cardio on its own says its minutes and what it was', cardio.every((q) => /\|25( minutes)?\|/.test(q.all) && /minutes/i.test(q.all) && /\|Rower\|/.test(q.all) && !/ 0 |undefined|NaN/.test(q.all)), cardio.map((q) => q.all));
     /* SMALL, AND NOT CROWDED: the size of a sticker, all inside the sheet */
     for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
       const { c, p, open1 } = await run([W('b', '2026-10-30', 'Pull', 3, 30)], vp); await looks(p);
       const g = await p.evaluate(() => { const r = [...document.querySelectorAll('.lf-ph-g button')].map((q) => q.getBoundingClientRect()); return { n: r.length, w: Math.max(...r.map((q) => q.width)), min: Math.min(...r.map((q) => Math.min(q.width, q.height))), l: Math.min(...r.map((q) => q.left)), rt: Math.max(...r.map((q) => q.right)), rows: new Set(r.map((q) => Math.round(q.top))).size, over: document.documentElement.scrollWidth - innerWidth }; });
-      ok(`at ${vp.width} the eight are small pictures, four to a line, with room at the sides`, g.n === 8 && g.rows === 2 && g.w <= 80 && g.min >= 44 && g.l >= 12 && g.rt <= vp.width - 12 && g.over <= 0, g);
+      ok(`at ${vp.width} they are small pictures, five to a line, with room at the sides`, g.n === 14 && g.rows === 3 && g.w <= 62 && g.min >= 44 && g.l >= 12 && g.rt <= vp.width - 12 && g.over <= 0, g);
       if (vp.width === 390) {
         await p.click('.lf-ph-g [data-n="Cards"]'); const sent = await p.evaluate(async () => { let f = null; navigator.canShare = () => true; navigator.share = (q) => { f = q.files[0]; return Promise.resolve(); }; document.querySelector('#lfPhShare').click(); for (let i = 0; i < 40 && !f; i++) await new Promise((r) => setTimeout(r, 100)); if (!f) return null; const b = await createImageBitmap(f); return [f.name, f.type, b.width, b.height, f.size > 20000].join(); });
         ok('Share photo hands over a sharp picture the size of a story', sent === 'solva-2026-10-30.png,image/png,1080,1920,true', sent);
@@ -1226,7 +1226,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       ok('in the app Copy and Add to story hand over the sticker as a sharp picture with nothing behind it', /Copied/.test(said) && sent.kinds === 'copy,instagram' && sent.w > 900 && sent.clear === '0,0' && sent.mid === 255, [said, sent]);
       await p.click('#lfShPh'); await p.waitForTimeout(900); const v = await p.evaluate(() => [document.querySelectorAll('.lf-ph-g button').length, document.querySelectorAll('.lf-tk-g').length].join());
       await p.click('#lfShStk'); await p.waitForTimeout(900); const w = await p.evaluate(() => [document.querySelectorAll('.lf-ph-g').length, document.querySelectorAll('.lf-tk-g button').length, document.querySelector('.lf-tk-g [data-n="Receipt"]').getAttribute('aria-pressed')].join());
-      ok('Photos is one tab away, and the stickers are as they were when you come back', v === '8,0' && w === '0,15,true', [v, w]);
+      ok('Photos is one tab away, and the stickers are as they were when you come back', v === '14,0' && w === '0,15,true', [v, w]);
       await p.reload(); await p.waitForTimeout(700); await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p); await p.waitForTimeout(400);
       ok('the one you picked is picked next time', await p.evaluate(() => document.querySelector('.lf-tk-g [aria-pressed="true"]').dataset.n) === 'Receipt');
     }
@@ -1514,7 +1514,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
   /* ── THE WEEK SHARED: the weekly review as the same eight photos ── */
   {
     const spy = `(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText, fr = C.fillRect; window.__tx = []; C.fillRect = function (x, y, w, h) { if (w === 1080 && h === 1920 && this.globalAlpha === 1) window.__tx = []; return fr.apply(this, arguments); };
-      C.fillText = function (t, x, y) { if (this.canvas.width === 1080) { const w = this.measureText(t).width, m = this.getTransform(), a = this.textAlign, l = a === 'right' ? x - w : a === 'center' ? x - w / 2 : x; window.__tx.push({ t: String(t).replace(/\u00a0/g, ' ').trim(), l, r: l + w, y: y + m.f, px: parseFloat(/([\\d.]+)px/.exec(this.font)[1]), col: typeof this.fillStyle === 'string' ? this.fillStyle : 'light' }); } return ft.apply(this, arguments); }; })();`;
+      C.fillText = function (t, x, y) { if (this.canvas.width === 1080) { const w = this.measureText(t).width, m = this.getTransform(), a = this.textAlign, l = m.a * (a === 'right' ? x - w : a === 'center' ? x - w / 2 : x) + m.c * y + m.e; window.__tx.push({ t: String(t).replace(/\u00a0/g, ' ').trim(), l, r: l + w, y: m.b * x + m.d * y + m.f, px: parseFloat(/([\\d.]+)px/.exec(this.font)[1]), col: typeof this.fillStyle === 'string' ? this.fillStyle : 'light' }); } return ft.apply(this, arguments); }; })();`;
     /* every look, by pressing it: what each one says, where, how large and in what colour */
     const looks = async (p) => { await p.waitForFunction(() => { const b = document.querySelector('#lfPhShare'); return b && !b.disabled; }, null, { timeout: 9000 }).catch(() => {}); await p.waitForTimeout(500); return p.evaluate(() => [...document.querySelectorAll('.lf-ph-g button')].map((b) => { window.__tx = []; b.click(); return { n: b.dataset.n, on: b.getAttribute('aria-pressed'), tx: window.__tx, all: '|' + window.__tx.map((q) => q.t).join('|') + '|' }; })); };
     const outside = (q) => q.l < 40 || q.r > 1040 || q.y < 236 || q.y > 1690, violet = (c) => { const m = /^#(..)(..)(..)/.exec(c); if (!m) return c === 'light'; const [r, g, b] = m.slice(1).map((v) => parseInt(v, 16)); return b > g + 60 && r > g + 20; };
@@ -1528,8 +1528,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.goto(`${BASE}/lift/`); await p.waitForSelector('#lfWeekSum', { timeout: 20000 }).catch(() => {}); await settle(p);
     await p.evaluate(() => document.querySelector('#lfWsShare').click()); await settle(p);
     const l = await looks(p); await c.close();
-    ok('the weekly review is shared as the same eight photos', l.length === 8);
-    const bad = l.filter((q) => !(/19–25 Oct/.test(q.all) && /\|Weekly recap\.?\|/.test(q.all) && /\|8,400\|/.test(q.all) && names.every((n) => q.all.includes('|' + n + '|')) && q.all.includes('|Pilates|') && (q.all.match(/\|6:15 am\|/g) || []).length === 7 && /\|6:15 pm\|/.test(q.all) && ['Mon', 'Tues', 'Wednes', 'Thurs', 'Fri', 'Satur', 'Sun'].every((d) => q.all.includes('|' + d + 'day|')) && !/undefined|NaN/.test(q.all)));
+    ok('the weekly review is shared as the same photos', l.length === 14);
+    const bad = l.filter((q) => !(/19–25 Oct/.test(q.all) && /\|Weekly[ |]recap\.?\|/i.test(q.all) && /\|8,400( kg)?\|/.test(q.all) && names.every((n) => q.all.includes('|' + n + '|')) && q.all.includes('|Pilates|') && (q.all.match(/\|6:15 am\|/g) || []).length === 7 && /\|6:15 pm\|/.test(q.all) && ['Mon', 'Tues', 'Wednes', 'Thurs', 'Fri', 'Satur', 'Sun'].every((d) => q.all.includes('|' + d + 'day|')) && !/undefined|NaN/.test(q.all)));
     ok('each says which week, what you lifted, and every workout with its day and the hour you went', !bad.length, bad.map((q) => [q.n, q.all]));
     const off = l.flatMap((q) => q.tx.filter((z) => outside(z) || z.px < 15).map((z) => [q.n, z])); ok('and none of it is cut off or too small to read', !off.length, off.slice(0, 6));
   }

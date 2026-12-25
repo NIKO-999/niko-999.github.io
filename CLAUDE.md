@@ -187,12 +187,13 @@ Single-file apps that share a design system:
   the same two tools as the badges'. The stickers for a story are something else
   and still stickers.
   SHARING IS PHOTOS, NOT VIDEOS, on request ("remove the videos and just do photos"):
-  a workout, the week and the month are each a still picture the size of a story in EIGHT
-  LOOKS (`LF_PH`, `lfPhDraw`), asked for as professional and modern. All eight draw one
+  a workout, the week and the month are each a still picture the size of a story in FOURTEEN
+  LOOKS (`LF_PH`, `lfPhDraw`): eight asked for as professional and modern, then six picked
+  from an earlier set (light, thin, pen, notebook, sticky notes, a receipt). All draw one
   list of facts (`lfPhWorkout`, `lfPhWeek`, `lfPhMonth`), so none can leave anything out:
   the split, the day and hour, the figures, and every exercise with every set. Past six
   exercises the list goes into two columns when that makes the letters larger. The picker
-  is laid out as the stickers are, small pictures four to a line, on request, and the look
+  is laid out as the stickers are, small pictures five to a line, on request, and the look
   is remembered (`lift.photo.v1`). Before that: icons sliding in, a press like a rep,
   "+1,400" flying into the total, tiles from the accent to silver, all turned down.
   THE MONTH STILL PLAYS IN THE APP (`lfWrapDraw`, `lfShPen`): that is a recap, not a share.
