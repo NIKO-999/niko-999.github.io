@@ -39,7 +39,7 @@ Single-file apps that share a design system:
   tried on real data.
   iCloud backup (`icl*`, tested by `tests/icloud.js`): on request, in place of any
   sign-up; nothing in the app or on its site talks about accounts, and the site
-  says only "No ads". It saves by itself to the person's own iCloud key-value
+  no longer says "No ads" either, on request, only "Free for iPhone". It saves by itself to the person's own iCloud key-value
   store, and a new install is offered it back. Never written over a copy another
   install made: that waits for Restore or Replace. Apple forbids health data in
   iCloud, so the cycle, body weight, the day's log and anything from Apple Health
