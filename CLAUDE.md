@@ -183,7 +183,9 @@ Single-file apps that share a design system:
   colour (`signoff`), on request; the widgets and Watch are drawn off
   `ios-wrapper/native`. Solva is ON the App Store (since
   November 2026), so nothing on the site says coming soon: Get Solva sits in the
-  bar and again at the foot, and the bar's goes while the foot's is up. The closing list (`extras`) is four features the owner
+  bar, and at the foot it is a faint Get now that comes up under the icon and the
+  name once Solva has slid out, on request, in place of a white button. The bar's
+  goes while that one is up. The closing list (`extras`) is four features the owner
   named, each with a small drawing in place of a tick: warm-ups and drop sets,
   the cycle, the calendar as that look draws it, and friends. A change to either is made here too. The globe's 184 million is IHRSA's count for
   2019; the 230 million often quoted was its goal for 2030, not a count.
