@@ -89,6 +89,7 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 ## Mistakes already made, so they are not made again
 
 - **Big flat glossy faces flash white as they turn.** The gingerbread man went chalky all at once because his whole front faces one way. Give wide flat faces a nearly matte finish and keep the shine for curves and small parts.
+- **A flat badge mirrors the studio.** On the winning card the ordinary ones faced the wide front light square on and landed washed out. They are lit there by `bdEnv(r, .3)` or `.5` instead. Solid medals keep the full studio.
 - **A rainbow is not a jewel.** Every colour at once made the 5M a beach ball. Three deep ones that belong together made it pearl.
 - **Colours come out pastel** if a non-metal takes the full studio light. `K.mat` already allows for it, so don't build materials by hand.
 - **A flat picture spun like a card.** That is how a won medal used to come in after a workout, and the owner called it cheap: "it looks like a still picture". Anywhere a medal is celebrated, show the real one.

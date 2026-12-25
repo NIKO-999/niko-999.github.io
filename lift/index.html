@@ -18978,17 +18978,18 @@ function bdNorm(h, k) {
   c.putImageData(out, 0, 0); return bdTex(n);
 }
 /* THE ROOM IS A MID GREY, NOT BLACK: polished metal shows what is around it, so a near-black room made every rim, number and wall reflect nothing and read as black on a phone. A grey room with a big soft key and a cool fill gives metal something to catch, and the narrow strips below still make it glint. */
-function bdEnv(renderer) {
-  var s = new BD3.Scene();
+/* q is how much of the wide light in front is left, for a badge that is flat: it faces that light square on, and gave the whole of it back as a grey wash over its colours. The narrow ones stay, so it still flashes as it turns. */
+function bdEnv(renderer, q) {
+  var s = new BD3.Scene(), fk = q || 1;
   s.add(new BD3.Mesh(new BD3.BoxGeometry(14, 14, 14), new BD3.MeshBasicMaterial({ color: 0x3a3f49, side: BD3.BackSide })));
   var gc = document.createElement('canvas'); gc.width = 8; gc.height = 256; var gx = gc.getContext('2d'), gr = gx.createLinearGradient(0, 0, 0, 256);
   gr.addColorStop(0, '#fff'); gr.addColorStop(.3, '#9a9a9a'); gr.addColorStop(.55, '#222'); gr.addColorStop(.8, '#8a8a8a'); gr.addColorStop(1, '#fff'); gx.fillStyle = gr; gx.fillRect(0, 0, 8, 256);
-  var fr = new BD3.Mesh(new BD3.PlaneGeometry(9, 7), new BD3.MeshBasicMaterial({ map: new BD3.CanvasTexture(gc), color: new BD3.Color(1.5, 1.5, 1.5), side: BD3.DoubleSide })); fr.position.set(.6, .4, 5.5); fr.lookAt(0, 0, 0); s.add(fr);
+  var fr = new BD3.Mesh(new BD3.PlaneGeometry(9, 7), new BD3.MeshBasicMaterial({ map: new BD3.CanvasTexture(gc), color: new BD3.Color(1.5 * fk, 1.5 * fk, 1.5 * fk), side: BD3.DoubleSide })); fr.position.set(.6, .4, 5.5); fr.lookAt(0, 0, 0); s.add(fr);
   var soft = (function () { var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 6, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.55, '#ddd'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new BD3.CanvasTexture(c); })();
   function panel(w, h, x, y, z, i, col) { var m = new BD3.Mesh(new BD3.PlaneGeometry(w, h), new BD3.MeshBasicMaterial({ map: soft, color: new BD3.Color(col || 0xffffff).multiplyScalar(i), side: BD3.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); }
   /* narrow strip bdLights, which is what makes polished metal read as metal: a streak that slides as it turns */
   panel(.5, 9, -3.2, 0, 4.5, 10); panel(.35, 9, 3.6, 0, 3.5, 7); panel(8, 1.6, 0, 5.5, 1.5, 6); panel(1, 8, -6, 0, -2, 5); panel(1, 8, 6, 0, -3, 4);
-  panel(6, 1.2, 0, -5, 2.5, 1.4, 0xffe2c2); panel(12, 9, -3, 2.5, 5, 1.7); panel(10, 7, 4, -2, 4.5, 1.0, 0xe8eeff);
+  panel(6, 1.2, 0, -5, 2.5, 1.4, 0xffe2c2); panel(12, 9, -3, 2.5, 5, 1.7 * fk); panel(10, 7, 4, -2, 4.5, fk, 0xe8eeff);
   return new BD3.PMREMGenerator(renderer).fromScene(s, .02).texture;
 }
 /* a key light from the top left and a soft fill: they light the enamel and put a glint on every wall */
@@ -20629,7 +20630,9 @@ var BD_ARR = { xmaseve: ['#ffffff', '#bfe0ff', '#ffcf5a'], xmas: ['#ffcf5a', '#e
 function bdArrive(K, aw, x) {
   var T = BD3, H = new T.Group(), scn = !!BD_SCENE[x.b.id], LAND = .96, heavy = x.b.r === 'm';
   var cols = BD_ARR[x.b.id] || (x.b.sk ? BD_ARR.xmas : [MY_GLOW[x.b.id] || (x.b.r ? BD_RT[x.b.r].c : x.b.c || BD_RT.r.c), '#ffcf5a', '#ffffff']), much = { c: .4, u: .55, r: .75 }[x.b.r] || 1; /* the rarer it is, the more goes off round it */
-  H.add(aw); K.sc.add(H);
+  H.add(aw); K.sc.add(H); var room = K.sc.environment; if (!scn) { K.quiet = K.quiet || {}; /* a pale face wants its number dark and a deep one wants it bright */ var dim = /^[cl]$/.test(x.b.r) ? .3 : .5; K.sc.environment = K.quiet[dim] || (K.quiet[dim] = bdEnv(K.r, dim)); }
+  /* what makes its own light (a lamp's smoke, the glass of a mirror) takes no notice of the room, and gave a hidden one away before it landed: until then, the clear ones are not there and the solid ones are black */
+  var own = [], blk = null, hush = function (on) { if (!on === !blk) return; if (on) { blk = new T.MeshBasicMaterial({ color: 0, side: T.DoubleSide }); aw.traverse(function (m) { var q = m.material; if (!q || q.length || !(q.isShaderMaterial || q.toneMapped === false || q.transparent)) return; own.push([m, q, m.visible]); if (q.transparent) m.visible = false; else m.material = blk; }); } else { own.forEach(function (o) { o[0].material = o[1]; o[0].visible = o[2]; }); own = []; blk.dispose(); blk = null; } };
   /* foil and cut stones, lit by the same room as the medal, so each one flashes as it turns over */
   var sets = [[new T.BoxGeometry(.1, .055, .005), 84, .22], [new T.OctahedronGeometry(.04), 34, .1]].map(function (q, j) {
     var m = new T.InstancedMesh(q[0], new T.MeshStandardMaterial({ metalness: 1, roughness: q[2], envMapIntensity: 1.7 }), q[1] = Math.round(q[1] * much)), c = new T.Color(), p = [];
@@ -20650,6 +20653,7 @@ function bdArrive(K, aw, x) {
     step: function (t) {
       var d = Math.exp(-2.6 * t), u = t - LAND, k = Math.max(0, u);
       H.position.set(0, -1.5 * Math.exp(-4.2 * t) - (u > 0 ? .05 * Math.exp(-5 * k) * Math.sin(k * 16) : 0), t > 3.2 ? 0 : -40 * d * Math.cos(2.2 * t));
+      hush(u < 0 && x.b.r === 'h');
       K.r.toneMappingExposure = u < 0 ? (x.b.r === 'h' ? .004 /* a hidden one is a shape and a question until it lands */ : .1 + .2 * Math.pow(t / LAND, 3)) : .95 + .5 * Math.exp(-4.5 * k) - .62 * Math.exp(-k * 38);
       var sh = u > 0 ? (heavy ? .1 : .03) * Math.exp(-6 * k) : 0; K.cam.position.x = Math.sin(k * 47) * sh; K.cam.position.y = Math.cos(k * 39) * sh;
       foil(u);
@@ -20657,7 +20661,7 @@ function bdArrive(K, aw, x) {
       return { ry: rest - 6 * Math.PI * Math.pow(1 - e, 3) + 2 * Math.PI * (w < .5 ? 4 * w * w * w : 1 - Math.pow(2 - 2 * w, 3) / 2) + 1.428 * h * h /* and out of it into the slow spin without a stop */, rx: .14 + .16 * (1 - e) + (u > 0 ? .1 * Math.exp(-4 * k) * Math.sin(k * 9) : 0) };
     },
     /* the medal goes back to being an ordinary one: the viewer keeps it */
-    stop: function () { H.remove(aw); K.sc.remove(H); sets.forEach(function (q) { K.sc.remove(q.m); q.m.geometry.dispose(); q.m.material.dispose(); q.m.dispose(); }); K.r.toneMappingExposure = .95; K.cam.position.x = K.cam.position.y = 0; K.cam.clearViewOffset(); } };
+    stop: function () { hush(false); K.sc.environment = room; H.remove(aw); K.sc.remove(H); sets.forEach(function (q) { K.sc.remove(q.m); q.m.geometry.dispose(); q.m.material.dispose(); q.m.dispose(); }); K.r.toneMappingExposure = .95; K.cam.position.x = K.cam.position.y = 0; K.cam.clearViewOffset(); } };
   return A;
 }
 /* the camera for a canvas over the whole of `box`, with the medal standing in the middle of `stage` at the size the viewer gives it */
