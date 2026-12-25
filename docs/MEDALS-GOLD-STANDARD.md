@@ -37,7 +37,7 @@ They also asked for time to be taken over it, and for a second agent to check th
 6. **Fine detail that rewards a close look.** Beads along a band, stars round a stand, icing, stitching.
 7. **A few strong colours.** Usually one deep colour, gold and one accent.
 8. **A stand, when the thing would stand on something.** The globe's kind: lacquer between two gold rings, with gold stars round it. Things that hang or float have none.
-9. **The day it was won, on a gold plate at the back.** Always readable, with nothing crossing it.
+9. **No date on the medal itself.** The day it was won stands under its name when you open it, softly glowing in the colour of its tier. That happens by itself for anything in `BD_SCENE`. So the back is part of the medal: finish it as well as the front, with its own star, stone or pattern.
 
 ## How it behaves
 
@@ -58,8 +58,7 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 | `K.enam(colour)` | deep lacquer under a clear coat |
 | `K.gold`, `K.goldS`, `K.silver` | polished gold, satin gold, silver |
 | `K.stone(colour)` | a cut stone |
-| `K.stand(colour, radius, y)` | the globe's kind of stand, with the date plate on it |
-| `K.plate(...)` | the date plate alone |
+| `K.stand(colour, radius, y, tag)` | the globe's kind of stand, stars all the way round; `tag` is the width of a name plate in front, so no star sits behind it |
 | `K.mat(colour, metal, rough, extra)` | anything else, already balanced for the studio light |
 | `K.many(...)` | hundreds of one thing in a single draw |
 | `K.sweep`, `K.cut`, `K.turn`, `K.block`, `K.tube` | the shapes most things are made from |
@@ -90,6 +89,7 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 - **Big flat glossy faces flash white as they turn.** The gingerbread man went chalky all at once because his whole front faces one way. Give wide flat faces a nearly matte finish and keep the shine for curves and small parts.
 - **A rainbow is not a jewel.** Every colour at once made the 5M a beach ball. Three deep ones that belong together made it pearl.
 - **Colours come out pastel** if a non-metal takes the full studio light. `K.mat` already allows for it, so don't build materials by hand.
+- **The date was on a gold plate at the back.** The owner asked for it to go under the name instead, with a low glow. Don't put it back on the medal.
 - **Glow hides the shadows.** Keep `emissive` very low except on real lights, such as a flame.
 - **Judging the shape alone.** The first set was approved on its shapes and still looked like toys. Always judge next to the real badges.
 - **Building behind the unlock card.** It held the card up by four seconds after a workout. `bdLiveWait` prevents that, so leave it in.
@@ -125,7 +125,7 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 - [ ] You can tell what it is at 76 px
 - [ ] It belongs beside the snow globe, on black and on white
 - [ ] Deep colour, real gold, dark shadows
-- [ ] Good from the side and the back, and the date can be read
+- [ ] Good from the side, and the back is as finished as the front
 - [ ] No white flash anywhere in a full turn
 - [ ] Nothing pokes through, has a hole in it or is cut off by the frame, at rest or tapped
 - [ ] It has its own tap, and it settles back

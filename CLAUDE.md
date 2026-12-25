@@ -157,6 +157,10 @@ Single-file apps that share a design system:
   (`bdScrolling`). The lava, embers and rainbow rings that were laid over them are
   gone; each stands in one soft light of its own (`MY_GLOW`). Owner and The Eye
   have shelf pictures too, made by the same tools, and no grey one.
+  THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
+  medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
+  low in its tier's colour (`.lf-cv-d`; a one of one's is orange). The gold plates
+  are gone and the backs are finished instead. Every other badge is as it was.
   THE CHRISTMAS MEDALS WERE STICKERS, on request rebuilt "like the globe", in 3D:
   eleven solid things (`XM_SCENE`, scene ids `xm` + the old sticker id) in the
   Festive section of Badges, on request, after the six (`lfXmAll`; no row of their own on You), earned from the log on 1 to 25 December (`lfXmEarn`).
