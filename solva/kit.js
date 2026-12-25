@@ -39,4 +39,3 @@ x.strokeStyle=o.line||tint(.7);x.lineWidth=Math.max(1.4,r/150);x.globalAlpha=.95
 [[A.a,1],[A.b,q>.95?1:0]].forEach(([c,k])=>{const v=turn(c);if(!k||v[2]<0)return;x.fillStyle='#fff';x.globalAlpha=1;x.beginPath();x.arc(X+v[0]*r,Y-v[1]*r,Math.max(2,r/90),0,7);x.fill()})});x.globalAlpha=1}})();
 function fitCanvas(c){const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!=Math.round(w*d)||c.height!=Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]}
 const LINE=(k,n=9)=>{const a=[];for(let i=0;i<n;i++)a.push([i/(n-1)*100,34-30*(i/(n-1))*(.8+.2*Math.sin(i*2.1+k*1.7))-Math.sin(i*1.9+k)*2*(i<n-1?1:0)]);return'M'+a.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')};
-const GET='https://apps.apple.com/app/id6833453418';

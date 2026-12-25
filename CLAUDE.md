@@ -282,10 +282,9 @@ Single-file apps that share a design system:
   stepping aside and Solva sliding out from behind it, lit softly in the look's
   colour (`signoff`), on request; the widgets and Watch are drawn off
   `ios-wrapper/native`. Solva is ON the App Store (since
-  November 2026), so nothing on the site says coming soon: Get Solva sits in the
-  bar, and at the foot it is a faint Get now under the word Solva that slides out
-  from behind the icon with it, on request, in place of a white button. The bar's
-  goes while that one is up. The closing list (`extras`) is four features the owner
+  November 2026), so nothing on the site says coming soon: Download sits in the
+  bar from top to bottom and is the only one, on request; the foot had its own
+  under the word Solva and it was taken out. The closing list (`extras`) is four features the owner
   named, each with a small drawing in place of a tick: warm-ups and drop sets,
   the cycle, the calendar as that look draws it, and friends. A change to either is made here too.
   The Instagram package is this site filmed, never drawn again, on request ("exactly
