@@ -2294,11 +2294,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     console.log('\n  accent');
     const { c, page } = await ctx({ v: 1 });
     const logOf = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim());
-    const cream = await logOf();
+    const start = await logOf();
+    ok('it starts on Ember, as Solva does: nothing stored, and the ring is Solva\'s own Ember', /^#ff6b35$/.test(start) && await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === null && await page.evaluate(() => fuAccName(fuAccHue())) === 'Ember', start);
+    const cream = await page.evaluate(() => { localStorage.setItem('fuel2.accent.v1', ''); window.fuAccPaint(); const v = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(); localStorage.removeItem('fuel2.accent.v1'); window.fuAccPaint(); return v; });
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowLook'); await settle(page);
     await page.$eval('#fuHue', (x) => { x.value = '215'; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); });
     await settle(page);
-    ok('a hue on the bar becomes the accent, named', (await logOf()) !== cream && /Blue/.test(await txt(page, '#fuAccName')), await logOf());
+    ok('a hue on the bar becomes the accent, named', (await logOf()) !== start && /Blue/.test(await txt(page, '#fuAccName')), await logOf());
     await page.reload(); await page.waitForTimeout(500);
     ok('and it is there before anything paints after a reload', /hsl\(215/.test(await logOf()), await logOf());
     const worst = await page.evaluate(() => {
@@ -2337,7 +2339,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuNeu [data-v="black"]'); await settle(page);
     ok('a plain colour is one press, and its name shows', await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === 'black' && (await txt(page, '#fuAccName')) === 'Black' && await page.locator('#fuNeu [aria-checked="true"]').getAttribute('data-v') === 'black');
     await page.click('#fuNeu [data-v="cream"]'); await settle(page);
-    ok('Cream takes it off', (await logOf()) === cream && await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === null);
+    ok('Cream is a colour you pick, and it is kept', (await logOf()) === cream && cream !== start && await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === '' && (await txt(page, '#fuAccName')) === 'Cream');
     {
       /* THE CHROME WEARS THE FACE YOU CHOSE: theme-color was the light grey
          whatever you picked, and the Home Screen status bar was translucent
@@ -3597,7 +3599,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       /* how far apart two colours are to the eye, and whether a line of one shows on a card */
       const lab = (x) => { const l = x.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }), f = (t) => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, X = f((0.4124 * l[0] + 0.3576 * l[1] + 0.1805 * l[2]) / 0.95047), Y = f(0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]), Z = f((0.0193 * l[0] + 0.1192 * l[1] + 0.9505 * l[2]) / 1.08883); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; };
       const dE = (x, y) => { const a = lab(col(x)), b = lab(col(y)); return Math.round(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])); };
-      const o = { read: {}, ink: rat('ink', 'bg'), pc: dE('mp', 'mc'), cf: dE('mc', 'mf'), pf: dE('mp', 'mf'), mline: Math.min(rat('mp', 'card'), rat('mc', 'card'), rat('mf', 'card')), bg: col('bg'), fr: frCol(-1), log: getComputedStyle(R).getPropertyValue('--log').trim(), page: getComputedStyle(R).getPropertyValue('--bg').trim() };
+      const o = { read: {}, ink: rat('ink', 'bg'), pc: dE('mp', 'mc'), cf: dE('mc', 'mf'), pf: dE('mp', 'mf'), mline: Math.min(rat('mp', 'card'), rat('mc', 'card'), rat('mf', 'card')), bg: col('bg'), fr: frCol(-1), log: (() => { const n = localStorage.getItem('fuel2.accent.v1'); localStorage.setItem('fuel2.accent.v1', ''); window.fuAccPaint(); const v = getComputedStyle(R).getPropertyValue('--log').trim(); if (n === null) localStorage.removeItem('fuel2.accent.v1'); else localStorage.setItem('fuel2.accent.v1', n); window.fuAccPaint(); return v; })(), start: getComputedStyle(R).getPropertyValue('--log').trim(), page: getComputedStyle(R).getPropertyValue('--bg').trim() };
       ['dim', 'quiet', 'log-ink', 'lift-ink'].forEach((t) => ['bg', 'card', 'card2'].forEach((g) => { o.read[t + '/' + g] = rat(t, g); }));
       /* the diary's shares, on a white card, in cream and at every hue */
       const pr = document.createElement('div'); pr.className = 'fu-dsm'; pr.innerHTML = '<em class="p"></em><em class="c"></em><em class="f"></em>'; document.body.appendChild(pr);
@@ -4943,18 +4945,18 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     });
     const a0 = await at();
     ok('Appearance offers Solva\'s eight icons, every picture there, two rows of four, each a target a thumb can hit', a0.n === 8 && a0.keys === 'gold,violet,graphite,ember,green,teal,pink,solvas' && a0.names === 'Gold,Violet,Graphite,Ember,Green,Teal,Pink,Solvas' && a0.loaded && a0.rows === 2 && a0.minH >= 44 && a0.minW >= 44 && a0.sw <= 390, a0);
-    ok('it starts on Gold, the icon the app ships with, and opening the page asks the phone for nothing', a0.on === 'gold' && a0.said === 'Gold' && a0.key === null && a0.link === 'icon-180.png' && a0.asked.length === 0, a0);
-    await page.click('#fuIco [data-k="ember"]'); await settle(page);
+    ok('it starts on Ember, the icon the app ships with, in Ember\'s colour, and opening the page asks the phone for nothing', a0.on === 'ember' && a0.said === 'Ember' && a0.acc === null && a0.col === 'Ember' && a0.key === null && a0.link === 'icon-180.png' && a0.asked.length === 0, a0);
+    await page.click('#fuIco [data-k="teal"]'); await settle(page);
     const a1 = await at();
-    ok('one press asks the phone for that icon by the name iOS knows it by, marks it, and names it', a1.asked.join() === 'AppIcon-Ember' && a1.on === 'ember' && a1.said === 'Ember' && a1.key === 'ember' && a1.link === 'icons/ember.png', a1);
-    ok('and the app\'s colour goes with it, as Solva\'s does: the hue of that icon, named for it, with the bar moved to it', a0.acc === null && a0.col === 'Cream' && a1.acc === '16' && /^hsl\(16 /.test(a1.log) && a1.log !== a0.log && a1.col === 'Ember' && a1.bar === '16' && a1.neu === '', [a0.log, a1]);
+    ok('one press asks the phone for that icon by the name iOS knows it by, marks it, and names it', a1.asked.join() === 'AppIcon-Teal' && a1.on === 'teal' && a1.said === 'Teal' && a1.key === 'teal' && a1.link === 'icons/teal.png', a1);
+    ok('and the app\'s colour goes with it, as Solva\'s does: the hue of that icon, named for it, with the bar moved to it', a1.acc === '174' && /^hsl\(174 /.test(a1.log) && a1.log !== a0.log && a1.col === 'Teal' && a1.bar === '174' && a1.neu === '', [a0.log, a1]);
     {
       /* each icon's colour, read off the page after its press, and the day behind the sheet wearing it */
       const each = {};
       for (const k of ['violet', 'green', 'teal', 'pink', 'graphite', 'gold']) { await page.click('#fuIco [data-k="' + k + '"]'); await settle(page); const q = await at(); each[k] = [q.acc, q.col, q.neu, q.log, q.on].join('|'); }
-      ok('every colour icon brings its own colour: a hue for five, grey for Graphite, and Gold is the cream the app starts on',
+      ok('every colour icon brings its own colour: a hue for five, grey for Graphite, and Gold is the cream',
         /^270\|Violet\|\|hsl\(270 [^|]*\|violet$/.test(each.violet) && /^133\|Green\|\|hsl\(133 /.test(each.green) && /^174\|Teal\|\|hsl\(174 /.test(each.teal) && /^334\|Pink\|\|hsl\(334 /.test(each.pink)
-        && /^grey\|Grey\|grey\|#[0-9a-f]{6}\|graphite$/.test(each.graphite) && each.gold === '|Cream|cream|' + a0.log + '|gold' && new Set(Object.keys(each).map((k) => each[k].split('|')[3])).size === 6, each);
+        && /^grey\|Grey\|grey\|#[0-9a-f]{6}\|graphite$/.test(each.graphite) && /^\|Cream\|cream\|#[0-9a-f]{6}\|gold$/.test(each.gold) && new Set(Object.keys(each).map((k) => each[k].split('|')[3])).size === 6, each);
       await page.click('#fuIco [data-k="pink"]'); await settle(page);
       const before = await at();
       /* one way only: the bar moves the colour and never the icon */
@@ -4968,27 +4970,29 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const day = await page.evaluate(() => { fuCloseAll(); const cs = getComputedStyle(document.documentElement); return { log: cs.getPropertyValue('--log').trim(), mp: cs.getPropertyValue('--mp').trim(), row: (document.querySelector('#fuRowLook') || document.body).textContent }; });
       ok('the app is that colour when the sheet is gone, macros and all', /^hsl\(174 /.test(day.log) && /^hsl\(174 /.test(day.mp), day);
       await page.evaluate(() => { fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }); await settle(page);
-      await page.click('#fuIco [data-k="ember"]'); await settle(page);
-      await page.evaluate(() => { window.__icons.length = 0; window.__icons.push('AppIcon-Ember'); });
+      await page.click('#fuIco [data-k="gold"]'); await settle(page);
     }
     await page.reload(); await page.waitForTimeout(500);
     const boot = await page.evaluate(() => ({ asked: window.__icons.slice(), link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }));
-    ok('opening the app again never changes the icon by itself: iOS puts up a note each time, and that has to answer a press', boot.asked.length === 0 && boot.link === 'icons/ember.png', boot);
+    ok('opening the app again never changes the icon by itself: iOS puts up a note each time, and that has to answer a press', boot.asked.length === 0 && boot.link === 'icons/gold.png', boot);
     await open();
     const a2 = await at();
     await page.click('#fuIco [data-k="solvas"]'); await settle(page);
     await page.click('#fuIco [data-k="violet"]'); await settle(page);
     const a3 = await at();
-    ok('the choice and its colour are kept across a reload, Solvas has an icon of its own, and Violet is asked for by its own name, since the build ships Gold', a2.on === 'ember' && a2.said === 'Ember' && a2.acc === '16' && a2.col === 'Ember' && a3.asked.join('|') === 'AppIcon-Solvas|AppIcon-Violet' && a3.on === 'violet' && a3.key === 'violet' && a3.link === 'icons/violet.png' && a3.acc === '270', [a2, a3]);
-    { const fs = require('fs'), rd = (f) => fs.readFileSync(require('path').join(__dirname, '..', 'fuel2-ios', 'assets', f)), g = rd('icons/AppIcon-Gold.png');
-      ok('the icon the App Store shows is the gold one, and violet is still there to pick', rd('icon-only.png').equals(g) && !rd('icons/AppIcon-Violet.png').equals(g)); }
+    ok('the choice and its colour are kept across a reload, Solvas has an icon of its own, and Gold is remembered though it was once what nothing stored meant', a2.on === 'gold' && a2.said === 'Gold' && a2.key === 'gold' && a2.acc === '' && a2.col === 'Cream' && a3.asked.join('|') === 'AppIcon-Solvas|AppIcon-Violet' && a3.on === 'violet' && a3.key === 'violet' && a3.link === 'icons/violet.png' && a3.acc === '270', [a2, a3]);
+    { const fs = require('fs'), rd = (f) => fs.readFileSync(require('path').join(__dirname, '..', 'fuel2-ios', 'assets', f)), g = rd('icons/AppIcon-Ember.png');
+      ok('the icon the App Store shows is the ember one, and gold is still there to pick', rd('icon-only.png').equals(g) && !rd('icons/AppIcon-Gold.png').equals(g)); }
     await page.focus('#fuIco [data-k="violet"]'); await page.keyboard.press('ArrowLeft'); await settle(page);
     const a4 = await at(), foc = await page.evaluate(() => document.activeElement && document.activeElement.dataset.k);
-    ok('the arrows move the choice, as they do in any set where one is on', a4.on === 'gold' && foc === 'gold' && a4.asked.slice(-1)[0] === '' && a4.key === null && a4.link === 'icon-180.png', [a4.on, foc, a4.asked]);
-    /* a stored name this build does not have is Gold, and asks for nothing */
+    ok('the arrows move the choice, as they do in any set where one is on', a4.on === 'gold' && foc === 'gold' && a4.asked.slice(-1)[0] === 'AppIcon-Gold' && a4.key === 'gold' && a4.link === 'icons/gold.png', [a4.on, foc, a4.asked]);
+    await page.click('#fuIco [data-k="ember"]'); await settle(page);
+    const a6 = await at();
+    ok('Ember is the build\'s own icon, so it is asked for with no name and nothing is stored for it', a6.asked.slice(-1)[0] === '' && a6.on === 'ember' && a6.key === null && a6.link === 'icon-180.png' && a6.acc === '16', a6);
+    /* a stored name this build does not have is Ember, and asks for nothing */
     await page.evaluate(() => { localStorage.setItem('fuel2.icon.v1', 'chartreuse'); window.__icons.length = 0; }); await open();
     const a5 = await at();
-    ok('a stored name this build does not have reads as Gold', a5.on === 'gold' && a5.said === 'Gold' && a5.asked.length === 0, a5);
+    ok('a stored name this build does not have reads as Ember', a5.on === 'ember' && a5.said === 'Ember' && a5.asked.length === 0, a5);
     await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); fuCloseAll(); });
     /* the website: the same picker, and it is the icon the page names for a Home Screen */
     const web = await ctx(seed);
@@ -5098,7 +5102,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const hid = await page.evaluate(() => document.querySelector('.fu-accc').getBoundingClientRect().height);
     await page.click('#fuIco [data-k="ember"]'); await settle(page);
     const off1 = await read(), back = await page.evaluate(() => ({ bar: document.querySelector('.fu-accc').getBoundingClientRect().height, acc: localStorage.getItem('fuel2.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim() }));
-    ok('another icon takes the look off whole: no sheet left, the app\'s own paper and face, that icon\'s colour, and the colour bar back', hid === 0 && off1.look === null && !off1.sheet && off1.bg === '246,243,238' && off1.font === 'Inter' && off1.meta === '#f6f3ee' && back.bar > 40 && back.acc === '16' && /^hsl\(16 /.test(back.log), [hid, off1, back]);
+    ok('another icon takes the look off whole: no sheet left, the app\'s own paper and face, that icon\'s colour, and the colour bar back', hid === 0 && off1.look === null && !off1.sheet && off1.bg === '246,243,238' && off1.font === 'Inter' && off1.meta === '#f6f3ee' && back.bar > 40 && back.acc === '16' && /^#ff6b35$/.test(back.log), [hid, off1, back]);
     /* THE WIDGETS MATCH EVERY ICON, not just Solvas: the page, its glow, the headings, the ring, the macros and the water, in the colours Solva's own widgets have for that icon */
     const hueOf = (x) => { const r = parseInt(x.slice(1, 3), 16) / 255, g = parseInt(x.slice(3, 5), 16) / 255, b = parseInt(x.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return -1; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round(((h * 60) + 360) % 360); };
     const near = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b)) <= 2;
@@ -5117,11 +5121,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('switching the app to dark, auto or light tells the widgets', wMode.Dark === 'dark' && wMode.Auto === 'auto' && wMode.Light === 'light', wMode);
     await page.evaluate(() => fuIcoSet('violet')); await page.evaluate(() => { localStorage.setItem('fuel2.accent.v1', ''); window.fuAccPaint(); fuRender(); fuWidgetSoon(); });
     const wNone = await wgt();
-    ok('with no colour chosen they stay the plain black, the cream and the blue water they start on', !!wNone && wNone.skin === null && wNone.tint === '' && wNone.mac === '#f0795a,#35b9a6,#e8b04b', wNone);
-    /* a phone that has chosen nothing is on Gold, the icon in the build, and its widgets are Gold's */
+    ok('with cream picked they are the plain black, the cream and the blue water', !!wNone && wNone.skin === null && wNone.tint === '' && wNone.mac === '#f0795a,#35b9a6,#e8b04b', wNone);
+    /* a phone that has chosen nothing is on Ember, the icon in the build, and its widgets are Ember's */
     await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); localStorage.removeItem('fuel2.accent.v1'); window.fuAccPaint(); fuRender(); fuWidgetSoon(); });
     const wNew = await wgt();
-    ok('and a new phone starts on Gold there too: the ring, the page and the glow are the gold icon\'s', !!wNew && wNew.tint === '#d3a566' && !!wNew.skin && wNew.skin.b === '#080502' && wNew.skin.g === '#93683c', wNew);
+    ok('and a new phone starts on Ember there too: the ring, the page and the glow are the ember icon\'s', !!wNew && wNew.tint === '#ff6b35' && !!wNew.skin && wNew.skin.b === '#0a0302' && wNew.skin.g === '#c43a1a', wNew);
     await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); localStorage.removeItem('fuel2.accent.v1'); fuCloseAll(); });
     ok('nothing threw on the way', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();

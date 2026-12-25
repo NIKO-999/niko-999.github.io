@@ -187,6 +187,10 @@ Single-file apps that share a design system:
   (`bdScrolling`). The lava, embers and rainbow rings that were laid over them are
   gone; each stands in one soft light of its own (`MY_GLOW`). Owner and The Eye
   have shelf pictures too, made by the same tools, and no grey one.
+  GIANT SLAYER IS A MYTHIC SCENE TOO, on request: a sword driven through the creator's own
+  medal, the exact same Eye (`myEye` makes both, so change it once), with the galaxy it always
+  had let into the steel and turning round the hilt. A barbell for its crossguard was drawn and
+  turned down ("It's not a kiddie's toy"): no weights on it.
   THE THIRTEEN HIDDEN ONES ARE GYM KIT THAT SAYS HOW IT WAS WON, on request ("it can't
   just be random objects"; a slot machine and a wishing lamp were turned down): `HD_SCENE`,
   `hdKit`. A tap holds off a second one (`K.hold`) and the winning card waits for it.
@@ -334,6 +338,12 @@ Single-file apps that share a design system:
   itself), so it goes from one to the other. It has no Get
   Solva, on request: it fades out, the emblem comes back up, and it ends on
   "Completely free.", Download today and a small, thin, grey "Only for iPhone".
+  THE STORIES ARE TWO PACKAGES, on request, Solva's and Solva Food's (`tools/stories`):
+  six pictures and a 14 second film each, 1080 by 1920, in Ember, with an ad of two phones
+  standing on a studio floor as the inspiration and not the copy. The phone is the gold
+  standard one. THE TYPE IS THE WEBSITE'S, on request, never a gradient, a tag
+  or a thick button. "Coming soon" and
+  Download today are ONLY ON THE LAST ONE, never on the way through.
   The App Store photos are ten in ember, or gold with `SKIN=gold` (`tools/appstore/make.sh`, its README has the
   choices): the violet set's layout, its flat pills in gold (never glass) and no badges, on request, one of stickers, one of the Watch. The 3D Watch is `tools/watch/watch.py`,
   silver on request.
@@ -675,13 +685,13 @@ Single-file apps that share a design system:
   wrapper without the widgets, built by `fuel2-testflight.yml` under its
   own `FUEL2_BUNDLE_ID`; the listing, icon and screenshots live there. The
   icon is a flame with Lift's own heavy bar cut out of it, on the same
-  glow as Lift's in gold where Lift's is violet, so the two read as siblings: both are written
+  ember glow as Lift's, so the two read as siblings: both are written
   to every size by `tools/make-icons.js`, never edited by hand.
-  GOLD IS THE ONE IT STARTS ON AND THE ONE THE APP STORE SHOWS, on request
-  (Solva is ember): the built-in iPhone icon, the website's icons, the
-  picker and the widgets of a phone that has chosen nothing. Violet has a name
-  of its own (`AppIcon-Violet`), and `AppIcon-Gold` stays in the build for
-  anybody who had picked it.
+  EMBER IS THE ONE IT STARTS ON AND THE ONE THE APP STORE SHOWS, on request
+  (the same as Solva; it was violet, then gold): the built-in iPhone icon, the
+  website's icons, the picker, the app's colour and the widgets of a phone
+  that has chosen nothing. So nothing stored is Ember, and Gold (`gold`) and
+  Cream (`''`) are written down when picked.
   The Home Screen icon is one of Solva's eight, on request, with the flame in
   the bar's place (`FU_ICO`, `fuel2.icon.v1`, drawn by `make-icons.js colours
   fuel2`): picked in Appearance and asked of the phone by `setIcon` only ever on

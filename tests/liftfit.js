@@ -155,17 +155,20 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const files = FV.map((k) => { try { return require('crypto').createHash('sha1').update(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'bd', k + '.webp'))).digest('hex'); } catch (e) { return ''; } });
     ok('each has a picture on the shelf, and no two are the same', files.every(Boolean) && new Set(files).size === 6, files);
     /* THE EIGHT MYTHICS are things too, and light enough to keep four moving on a phone: everything that never moves is one piece, whatever it is made of */
-    const MY = ['owner', 'creator', 'v5m', 'v10m', 'st52', 'leviathan', 'ouroboros', 'rp500k'];
+    const MY = ['owner', 'creator', 'slayer', 'v5m', 'v10m', 'st52', 'leviathan', 'ouroboros', 'rp500k'];
     const solid = (list) => all.page.evaluate((ids) => {
       const T3 = __fv('BD3'), read = (g) => { const o = []; g.traverse((m) => { if (m.parent) o.push(...m.position.toArray(), ...m.rotation.toArray().slice(0, 3), ...m.scale.toArray()); if (m.isPoints) o.push(...[...m.geometry.attributes.position.array].slice(0, 60)); if (m.isInstancedMesh) o.push(...m.instanceMatrix.array); const q = m.material; /* a light that comes and goes is moving too */ if (q && q.emissive) o.push(...q.emissive.toArray(), q.emissiveIntensity); if (q && q.uniforms) Object.values(q.uniforms).forEach((u) => { if (typeof u.value === 'number') o.push(u.value); }); }); return o; }, off = (p, q) => p.length !== q.length ? 1e6 : p.reduce((n, v, i) => n + (Math.abs(v - q[i]) > .003 ? 1 : 0), 0);
       return ids.map((id) => { const sp = __fv('bdSpec')({ b: __fv('BADGES').find((q) => q.id === id), d: '2026-11-10' }), mk = (n) => __fv('bdMake')(sp, 'silver', n), a = mk(256), b = mk(256), big = mk(768), n = (g) => { let c = 0, t = 0; g.traverse((m) => { if (m.isPoints) c++; if (m.isMesh) { c++; const e = m.geometry; t += (e.index ? e.index.count : e.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); } }); return [c, Math.round(t)]; };
         a.userData.cr(10.6); const A = read(a); b.userData.tap(10); b.userData.cr(10.6); const tap = off(A, read(b)); a.userData.cr(31); b.userData.cr(31); const rest = off(read(a), read(b)); let move = 0; const was = read(b); [31.4, 31.8, 32.3, 33.1, 34.2].forEach((t) => { a.userData.cr(t); move = Math.max(move, off(read(a), was)); }); a.updateMatrixWorld(true); const bx = new T3.Box3(); a.traverse((m) => { if (m.isMesh && !m.isInstancedMesh) bx.union(new T3.Box3().setFromObject(m)); }); /* the sparks are kept far off until they are wanted */ const z = bx.getSize(new T3.Vector3());
         let gone = true; try { [a, b, big].forEach((g) => __fv('bdDrop')(g)); } catch (e) { gone = e.message; } /* one bad material and putting it away breaks the page */
         return { id, gone, tap, rest, move, deep: +(z.z / Math.max(z.x, z.y)).toFixed(2), small: n(a), big: n(big) }; }); }, list), my = await solid(MY);
-    ok('each of the eight Mythics is a solid thing that moves, answers a tap and settles back to where it was', my.length === 8 && my.every((x) => x.gone === true && x.tap > 3 && x.move > 0 && x.rest === 0 && x.deep > .15 /* a flat badge is .10 */), my.map((x) => [x.id, x.tap, x.move, x.rest, x.deep]));
+    ok('each of the nine Mythics is a solid thing that moves, answers a tap and settles back to where it was', my.length === 9 && my.every((x) => x.gone === true && x.tap > 3 && x.move > 0 && x.rest === 0 && x.deep > .15 /* a flat badge is .10 */), my.map((x) => [x.id, x.tap, x.move, x.rest, x.deep]));
     ok('and is light to draw: at most twenty-two parts, sixteen thousand triangles on the shelf and sixty thousand opened', my.every((x) => x.small[0] <= 22 && x.small[1] <= 16000 && x.big[1] <= 60000), my.map((x) => [x.id, ...x.small, ...x.big]));
+    /* THE SWORD GOES THROUGH THE CREATOR'S OWN EYE, on request: the same one, made by the same hand, and no plates on the sword */
+    const eye = await all.page.evaluate(() => { const src = __fv('String(MY_SCENE.slayer)'), cr = __fv('String(MY_SCENE.creator)'); return { both: /myEye\(K, A, H\)/.test(src) && /myEye\(K, A, H\)/.test(cr), plates: /K\.(plate|load|hex)\(/.test(src) }; });
+    ok('Giant Slayer holds the very Eye the creator wears, and has no weights on it', eye.both && !eye.plates, eye);
     const myf = MY.map((k) => { try { return require('crypto').createHash('sha1').update(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'bd', k + '.webp'))).digest('hex'); } catch (e) { return ''; } });
-    ok('each has its own picture on the shelf, asked for at a new address', myf.every(Boolean) && new Set(myf).size === 8 && await all.page.evaluate((ids) => ids.every((id) => /^bd\/\w+\.webp\?v=\w+s4$/.test(__fv('bdStaticUrl')({ b: __fv('BADGES').find((q) => q.id === id), d: '2026-11-10' }))), MY), myf);
+    ok('each has its own picture on the shelf, asked for at a new address', myf.every(Boolean) && new Set(myf).size === 9 && await all.page.evaluate((ids) => ids.every((id) => /^bd\/\w+\.webp\?v=\w+s4$/.test(__fv('bdStaticUrl')({ b: __fv('BADGES').find((q) => q.id === id), d: '2026-11-10' }))), MY), myf);
     /* THE THIRTEEN HIDDEN ONES are pieces of the gym that say how they were won, and are held to the same */
     const HI = ['valentine', 'lunar', 'easter', 'halloween', 'stpat', 'witching', 'marathon', 'lucky7', 'mirror', 'piday', 'clockwork', 'eleven', 'five5'], hi = await solid(HI);
     ok('each of the thirteen Hidden ones is a solid thing that moves, answers a tap and settles back to where it was', hi.length === 13 && hi.every((x) => x.tap > 2 && x.move > 0 && x.rest === 0 && x.deep > .15), hi.map((x) => [x.id, x.tap, x.move, x.rest, x.deep]));
@@ -2849,7 +2852,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.close();
   }
 
-  /* ── THE GIANT SLAYER'S SKY HAS NO CORNERS. Its galaxy was an opaque black square that turns slowly to face the camera, so on the light theme a tilted black box stood behind the sword (on the dark theme it only hid because the page is dark too). Measured on the LIGHT page, on real pixels: a ring of points just outside the galaxy must be the page, not black, at any moment of the turn, and the galaxy itself must still be there. It needs WebGL, so it runs on a browser of its own. */
+  /* ── GIANT SLAYER ON THE LIGHT PAGE. It once had a galaxy painted on a black square behind it, whose corners showed here. It is all solid now, and this holds it to that on real pixels: the page is clean all round it, at any moment of the turn, and the medal is there in the middle. It needs WebGL, so it runs on a browser of its own. */
   {
     const { PNG } = require('pngjs');
     const gl = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -2873,8 +2876,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const inner = []; [.12, .2, .28].forEach((f) => { for (let a = 0; a < 8; a++) inner.push(lum(img, cx + box.w * f * Math.cos(a * Math.PI / 4 + f), cy + box.w * f * Math.sin(a * Math.PI / 4 + f))); });
       rounds.push({ ringMin: Math.round(Math.min.apply(null, ring)), innerMin: Math.round(Math.min.apply(null, inner)) });
     }
-    ok('on the light page, just outside the galaxy is the page and not a black corner, at every moment of the turn', rounds.length === 3 && rounds.every((r) => r.ringMin > 120), rounds);
-    ok('and the galaxy itself is still drawn: dark space and its dust inside (the page is about 240)', rounds.every((r) => r.innerMin < 160), rounds);
+    ok('on the light page, just outside the Giant Slayer is the page and not a black corner, at every moment of the turn', rounds.length === 3 && rounds.every((r) => r.ringMin > 120), rounds);
+    ok('and the medal itself is drawn, in deep colour (the page is about 240)', rounds.every((r) => r.innerMin < 160), rounds);
     await c.close(); await gl.close();
   }
 
