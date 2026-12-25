@@ -2,7 +2,7 @@
      node tools/iphone/shot.js screen.png out-dir "6,-28,2" "42,0,-28"      one still an angle (tilt, turn, lean, in degrees)
      TURN=90 node tools/iphone/shot.js screen.png out-dir "7,28,-2"         90 frames of one full turn, for a video
    SIZE=1080x1920  the picture; PH=.62  how much of its height the phone takes; ACCENT=#a35aed  its one tinted reflection;
-   BG=#000  the ground, or leave it out for a clear one; ISLAND=0  if the screen already has its own; PHONE=samsung  the Samsung in its place.
+   BG=#000  the ground, or leave it out for a clear one; ISLAND=0  if the screen already has its own; PHONE=samsung  the Samsung in its place, PEN=1 with its pen.
    The screen is 1 wide to 2.163 tall (1206 x 2609 is sharp) and must not be see-through. */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const [, , screen, out, ...angles] = process.argv, E = process.env;
@@ -24,10 +24,10 @@ const ext = path.extname(screen).slice(1).replace('jpg', 'jpeg');
     const im = new Image(); im.src = o.src; await im.decode();
     const t = new THREE.Texture(im); t.encoding = THREE.sRGBEncoding; t.anisotropy = R.capabilities.getMaxAnisotropy(); t.needsUpdate = true;
     const ph = (window.SAMSUNG3D || window.PHONE3D)(R), s = new THREE.Scene(), w = o.H * o.PH / 2.25, z = w * 7.9;
-    ph.screen.material.map = t; ph.screen.material.needsUpdate = true; ph.island.visible = o.island; ph.setAccent(o.accent); ph.group.scale.setScalar(w); s.add(ph.group);
+    ph.screen.material.map = t; ph.screen.material.needsUpdate = true; ph.island.visible = o.island; if (ph.pen) ph.pen.visible = o.pen; ph.setAccent(o.accent); ph.group.scale.setScalar(w); s.add(ph.group);
     const cam = new THREE.PerspectiveCamera(2 * Math.atan(o.H / 2 / z) * 180 / Math.PI, o.W / o.H, z / 20, z * 4); cam.position.z = z;
     window.pose = (x, y, r) => { const k = Math.PI / 180; ph.group.rotation.set(-x * k, y * k, -r * k); R.render(s, cam); };
-  }, { W, H, PH: +(E.PH || .62), island: E.ISLAND !== '0', accent: E.ACCENT || '#a35aed', src: 'data:image/' + ext + ';base64,' + fs.readFileSync(screen).toString('base64') });
+  }, { W, H, PH: +(E.PH || .62), island: E.ISLAND !== '0', pen: E.PEN === '1', accent: E.ACCENT || '#a35aed', src: 'data:image/' + ext + ';base64,' + fs.readFileSync(screen).toString('base64') });
   const save = (a, n) => p.evaluate(a => pose(...a), a).then(() => p.screenshot({ path: path.join(out, n + '.png'), omitBackground: true }));
   for (const [i, a] of angles.entries()) {
     const [x, y, r] = a.split(',').map(Number);

@@ -35,7 +35,7 @@ async function tex(n) { if (TX[n]) return TX[n]; const im = new Image(); im.src 
 function phone(i) { if (!P[i]) { const p = P[i] = (window.SAMSUNG3D || PHONE3D)(R); p.setAccent('#ff6b35'); p.group.rotation.order = 'ZXY'; root.add(p.group); } return P[i]; }
 function pose(list, floor) {
   P.forEach((p, i) => { p.group.visible = !!list[i]; });
-  list.forEach((q, i) => { const p = phone(i), k = q.k; p.group.visible = q.a !== 0; p.screen.material.map = TX[q.s]; p.screen.material.needsUpdate = true;
+  list.forEach((q, i) => { const p = phone(i), k = q.k; p.group.visible = q.a !== 0; if (p.pen) p.pen.visible = !!q.pen; p.screen.material.map = TX[q.s]; p.screen.material.needsUpdate = true;
     p.group.scale.setScalar(k); p.group.rotation.set(-(q.t || 0) * R3, (q.r || 0) * R3, -(q.l || 0) * R3); p.group.position.set(q.x || 0, 960 - FL + LIFT * k + (q.y || 0), q.z || 0); });
   const put = (c) => { const g = $(c).getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 1080, 1920); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, 1080, 1920); return g; };
   if (floor) { root.scale.y = -1; root.position.y = 2 * (960 - FL); R.render(scene, cam);

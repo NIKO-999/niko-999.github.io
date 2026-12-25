@@ -1,15 +1,15 @@
-/* The Samsung: a Galaxy-style phone (flat sides, tight corners, a punch-hole camera, five separate rings on a glass back), made from tools/iphone/phone3d.js
-   and used the same way. No logo and no brand text, on purpose. README.md beside this has how to show it.
-   SAMSUNG3D(renderer) -> { group, screen, island, glass, setAccent, dispose }
+/* The Samsung: a Galaxy-style phone (crisp flat sides, tight corners, a punch-hole camera, three black lenses on one raised pill and two beside it, a pen), matched to a picture the owner sent,, made from tools/iphone/phone3d.js
+   and used the same way. README.md beside this has how to show it.
+   SAMSUNG3D(renderer, brand) -> pen, word and { group, screen, island, glass, setAccent, dispose }
    Units: the lit screen is exactly 1 x 2.163 at z = 0, centred. y up, z to the viewer; the body goes back from z = 0. */
-window.SAMSUNG3D = function (renderer) {
+window.SAMSUNG3D = function (renderer, brand) {
   'use strict';
   const T = THREE, PI = Math.PI;
-  const SW = 1, SH = 2.163, SR = .062;         // lit screen
-  const BZ = .014, OUT = .026, D = .15;         // bezel, outer edge (both past the screen), thickness
-  const FR = .022, BR = .034, F0 = -.003;      // front and back edge rounding, where the metal starts
+  const SW = 1, SH = 2.163, SR = .046;         // lit screen
+  const BZ = .012, OUT = .021, D = .125;        // bezel, outer edge (both past the screen), thickness
+  const FR = .010, BR = .013, F0 = -.003;      // front and back edge rounding, where the metal starts
   const ZA = F0 - FR, ZB = -D + BR, ZC = (ZA + ZB) / 2, WH = (ZA - ZB) / 2;   // the flat of the side
-  const BOW = .05, CROWN = .22;                // shading only: a hair of curve, so a flat side carries a gradient
+  const BOW = .05, CROWN = .10;                // shading only: a hair of curve, so a flat side carries a gradient
 
 
   /* ---------- light: painted by direction, on black ---------- */
@@ -52,17 +52,20 @@ window.SAMSUNG3D = function (renderer) {
           float a = max(0., dot(rr, normalize(vec3(-.80,-.52,-.12)))); totalEmissiveRadiance += uAcc * .34 * pow(a, 20.); }`); };
     return m; };
   const M = {
-    metal: accent(std({ color: '#6d6f75', metalness: 1, roughness: .27 })),
+    metal: accent(std({ color: '#54555a', metalness: 1, roughness: .34 })),
     edge: std({ color: '#b4b5bb', metalness: 1, roughness: .3, emissive: 0x26272b }),
     shine: std({ color: '#6a6b71', metalness: 1, roughness: .18 }),
-    ant: std({ color: '#1a1b1d', metalness: 0, roughness: .6, envMapIntensity: .6 }),
+    ant: std({ color: '#2c2d30', metalness: 0, roughness: .6, envMapIntensity: .6 }),
     front: std({ color: '#020203', metalness: 0, roughness: .09, envMapIntensity: .3 }),
-    back: std({ color: '#3b3d43', metalness: .5, roughness: .46, envMapIntensity: 1 }),
+    back: std({ color: '#484746', metalness: .55, roughness: .5, envMapIntensity: 1 }),
     dark: std({ color: '#030304', metalness: 0, roughness: .7, envMapIntensity: .12 }),
     barrel: std({ color: '#101013', metalness: .2, roughness: .42, envMapIntensity: .55 }),
-    coat: std({ color: '#2a2850', metalness: 1, roughness: .07, envMapIntensity: .6 }),
-    lamp: std({ color: '#a9a291', metalness: .25, roughness: .3, envMapIntensity: .8 }),
-    phos: std({ color: '#8d7a3a', metalness: 0, roughness: .6, envMapIntensity: .8 }),
+    coat: std({ color: '#14265c', metalness: 1, roughness: .16, envMapIntensity: .5 }),
+    lens: std({ color: '#050507', metalness: 0, roughness: .16, envMapIntensity: 1.1 }),
+    deep: std({ color: '#060608', metalness: .1, roughness: .45, envMapIntensity: .3 }),
+    edge2: std({ color: '#5c5d63', metalness: 1, roughness: .28 }),
+    lamp: std({ color: '#e8dcc4', metalness: .1, roughness: .3, envMapIntensity: .8 }),
+    phos: std({ color: '#f0dba6', metalness: 0, roughness: .6, envMapIntensity: .8 }),
     cover: std({ color: '#000', metalness: 0, roughness: .03, envMapIntensity: .34, transparent: true, blending: T.AdditiveBlending, depthWrite: false }),
     sheen: std({ color: '#000', metalness: 0, roughness: .12, envMapIntensity: .12, transparent: true, blending: T.AdditiveBlending, depthWrite: false })
   };
@@ -133,7 +136,7 @@ window.SAMSUNG3D = function (renderer) {
   // first a polished chamfer, the thin bright line round the glass, then the satin shoulder
   const CH = .0026; sweep('edge', body, [[BZ + .0012, F0, .25, .97], [BZ + .0012 + CH, F0 - .0011, .6, .8]], null);
   const cr = CROWN, fs = round(BZ + .0012 + CH, F0 - .0011, OUT, ZA, 9, .5, cr), bsN = [];
-  for (let i = 0; i <= 11; i++) { const a = PI / 2 * i / 11, p = Math.atan(cr) + (PI / 2 - Math.atan(cr)) * i / 11; bsN.push([OUT - .036 * (1 - Math.cos(a)), ZB - BR * Math.sin(a), Math.cos(p), -Math.sin(p)]); }
+  for (let i = 0; i <= 11; i++) { const a = PI / 2 * i / 11, p = Math.atan(cr) + (PI / 2 - Math.atan(cr)) * i / 11; bsN.push([OUT - .013 * (1 - Math.cos(a)), ZB - BR * Math.sin(a), Math.cos(p), -Math.sin(p)]); }
   const prof = fs.concat(bsN), WK = fs.length - 1;
   sweep('metal', body, prof, null, false, (t, k) => t === 'a' ? 'ant' : t === 'w' && k === WK ? null : 'metal');
 
@@ -168,28 +171,33 @@ window.SAMSUNG3D = function (renderer) {
 
   /* ---------- back: one sheet of matt glass, and each camera in a ring of its own ---------- */
   const zb = -D, bk = fK(0, 0, zb), shell = rrect(HW, HH, SR, SEG), pcy = 0;
-  const panel = rrect(XO - .037, YO - .037, SR - .012, 14);
-  const LR = .1, X1 = -.335, X2 = -.105, lens = [[X1, .905, .80], [X1, .635, .80], [X1, .365, .80], [X2, .50, .52]], holes = [], c48 = circle(56), c24 = circle(24);
-  lens.forEach(q => { holes.push(move(ring(c48, LR * q[2]), q[0], q[1])); const m = fK(-q[0], q[1], zb - .012).scale(V(q[2], q[2], q[2])), r = LR;
-    sweep('shine', c48, round(r + .021, .024, r + .028, .017, 5).concat([[r + .028, -.022, 1, 0]]), m);
-    sweep('shine', c48, [[r + .021, .024, 0, 1], [r + .008, .024, 0, 1], [r + .0045, .0225, .7, .7], [r + .003, .014, 1, 0]], m, true);
-    sweep('barrel', c48, [[r + .003, .0165, 0, 1], [.078, .0165, 0, 1]].map(z => [z[0], z[1] - .002, z[2], z[3]]), m, true);
+  const panel = rrect(XO - .0145, YO - .0145, SR + OUT - .0145, 14);
+  const LR = .1, X1 = -.318, X2 = -.052, PY = .640, PW = .152, GAPY = .262, PT = .014;     // the pill: middle, half width, lens spacing, height
+  // [x, y, how big its inside is, outer radius, what it stands on]
+  const lens = [[X1, PY + GAPY, .74, .121, PT], [X1, PY, .74, .121, PT], [X1, PY - GAPY, .74, .121, PT], [X2, .918, .40, .074, 0], [X2, .640, .40, .074, 0]], holes = [], c48 = circle(72), c24 = circle(24);
+  { const pill = rrect(PW, GAPY + PW, PW - .0005, 30), m = fK(-X1, PY, zb), fil = []; for (let i = 0; i <= 5; i++) { const a = PI / 2 * i / 5; fil.push([.004 * (1 - Math.cos(a)), .004 * (1 - Math.sin(a)) + .001, Math.cos(a), Math.sin(a)]); }
+    sweep('edge2', pill, round(-.005, PT, 0, PT - .005, 6).concat(fil), m);
+    lid('back', ring(pill, -.005), [GAPY, 0, -GAPY].map(y => move(ring(c48, LR * .74), 0, y)), PT, m, .3, .15); }
+  lens.forEach(q => { holes.push(move(ring(c48, LR * q[2]), q[0], q[1])); const k = q[2], m = fK(-q[0], q[1], zb - q[4]).scale(V(k, k, k)), r = q[3] / k, h = (q[4] ? .017 : .015) / k, e = .007 / k;
+    // a thin dark collar, then one black glass, rounded over at its edge
+    sweep('edge2', c48, [[r + .004 / k, .0015 / k, .3, 1], [r + .0062 / k, 0, .8, .6]], m); sweep('edge2', c48, [[r, .0015 / k, 0, 1], [r + .004 / k, .0015 / k, 0, 1]].reverse(), m, true);
+    sweep('lens', c48, round(r - e, h, r, h - e, 7).concat([[r, -.004 / k, 1, 0]]), m);
+    sweep('lens', c48, [[.080, h, 0, 1], [r - e, h, 0, 1]].reverse(), m, true);
     // the barrel steps down inside
-    const st = (r0, z0, r1, z1) => { const w = r0 - r1, h = z0 - z1, l = Math.hypot(w, h); sweep('barrel', c48, [[r0, z0, h / l, w / l], [r1, z1, h / l, w / l]], m, true); };
-    st(.078, .0145, .074, .004); st(.074, .004, .066, .003); st(.066, .003, .060, -.010); st(.060, -.010, .052, -.011); st(.052, -.011, .047, -.022);
-    sweep('shine', c48, [[.0765, .0160, 0, 1], [.0752, .0160, 0, 1]], m, true);
-    const dome = []; for (let i = 0; i <= 7; i++) { const a = .75 * (1 - i / 7) ; dome.push([.047 * Math.sin(a) / Math.sin(.75), -.022 + .047 / Math.sin(.75) * (Math.cos(a) - Math.cos(.75)), Math.sin(a), Math.cos(a)]); }
+    const st = (r0, z0, r1, z1) => { const w = r0 - r1, g = z0 - z1, l = Math.hypot(w, g); sweep('deep', c48, [[r0, z0, g / l, w / l], [r1, z1, g / l, w / l]], m, true); };
+    st(.080, h, .078, .006); st(.078, .006, .066, .003); st(.066, .003, .060, -.010); st(.060, -.010, .052, -.011); st(.052, -.011, .047, -.022);
+    const dome = []; for (let i = 0; i <= 7; i++) { const a = .75 * (1 - i / 7); dome.push([.047 * Math.sin(a) / Math.sin(.75), -.022 + .047 / Math.sin(.75) * (Math.cos(a) - Math.cos(.75)), Math.sin(a), Math.cos(a)]); }
     dome.reverse(); sweep('coat', c48, dome, m);
-    const cov = []; for (let i = 0; i <= 5; i++) { const q2 = i / 5; cov.push([(r + .003) * q2, .0185 + .0025 * (1 - q2 * q2), .42 * q2, 1]); } sweep('cover', c48, cov, m); });
+    sweep('cover', c48, [[0, h + .001, 0, 1], [.05, h + .0008, .12, 1], [.081, h + .0002, .3, 1]], m); });
   // flash, LiDAR, microphone
   const fx = X2;
-  [[fx, .855, .044, 'lamp'], [fx, .685, .034, 'front']].forEach(q => { holes.push(move(ring(c24, q[2]), q[0], q[1])); const m = fK(-q[0], q[1], zb - .002);
+  [[fx, .779, .044, 'lamp']].forEach(q => { holes.push(move(ring(c24, q[2] * .72), q[0], q[1])); const m = fK(-q[0], q[1], zb - .002).scale(V(.72, .72, .72));
     sweep('shine', c24, [[q[2], 0, .6, .8], [q[2] - .003, -.002, .8, .6]], m, true); sweep('dark', c24, [[q[2] - .003, -.002, 1, 0], [q[2] - .003, -.006, 1, 0]], m, true);
     if (q[3] === 'lamp') { sweep('lamp', c24, [[.017, -.0048, -.5, .86], [.021, -.0040, 0, 1], [.027, -.0046, .45, .9], [.029, -.0046, -.3, .95], [.036, -.0040, .1, 1], [.0408, -.0056, .7, .7]], m);
       const sq = rrect(.0135, .0135, .004, 4); sweep('barrel', c24, [[0, -.0056, 0, 1], [.0175, -.0052, 0, 1]], m); lid('phos', ring(sq, 0), [], -.0045, m);
       sweep('cover', c24, [[0, -.0015, 0, 1], [.018, -.0018, .3, 1], [.0408, -.0030, .8, 1]], m); }
     else lid('front', ring(c24, q[2] - .003), [], -.004, m, .8, .8); });
-  lid('metal', ring(shell, OUT - .036), holes, 0, bk, .26, .13);
+  lid('metal', ring(shell, OUT - .013), holes, 0, bk, .26, .13);
   sweep('dark', panel, [[.0016, .0003, 0, 1], [-.001, .0003, 0, 1]], bk);
   sweep('back', panel, round(-.004, .0014, 0, .0003, 3), bk); lid('back', ring(panel, -.004), holes, .0014, bk, .34, .17);
 
@@ -208,7 +216,17 @@ window.SAMSUNG3D = function (renderer) {
   group.add(island);
   const glass = new T.Mesh(flat(HW + BZ - .005, HH + BZ - .005, SR + BZ - .005, SEG), M.sheen); glass.position.z = .002; glass.renderOrder = 2; glass.name = 'glass'; group.add(glass);
 
-  return { group, screen, island, glass, triangles: tris,
+  // the word on the back, a shade off the glass, as theirs is: brand = false leaves it off
+  const wc = document.createElement('canvas'), wx = wc.getContext('2d'); wc.width = 1024; wc.height = 160; wx.font = '700 128px Inter, Arial, sans-serif'; wx.textAlign = 'center'; wx.textBaseline = 'middle'; wx.fillStyle = '#fff'; if ('letterSpacing' in wx) wx.letterSpacing = '10px'; wx.fillText('SAMSUNG', 512, 84);
+  const wt = new T.CanvasTexture(wc); wt.anisotropy = 8; const wm = std({ color: '#0c0c0e', metalness: .6, roughness: .25 }); wm.alphaMap = wt; wm.transparent = true; wm.depthWrite = false;
+  const word = new T.Mesh(new T.PlaneGeometry(.42, .0656), wm); word.rotation.y = PI; word.position.set(0, -.735, zb - .0022); word.visible = brand !== false; group.add(word); geos.push(word.geometry);
+  // the pen, standing beside the back and leaning on it; hidden until asked for
+  const pen = new T.Group(), penM = std({ color: '#77787e', metalness: .85, roughness: .4 }), pl = (pts, sq) => { const g = new T.LatheGeometry(pts.map(q => new T.Vector2(q[0], q[1])), 40), o = new T.Mesh(g, penM); o.scale.z = sq; geos.push(g); pen.add(o); };
+  pl([[0, 0], [.004, .002], [.006, .035], [.0125, .04], [.030, .15], [.034, .19], [.034, 1.27], [.031, 1.275], [.0, 1.276]], .78); pl([[.0, 1.27], [.022, 1.27], [.022, 1.335], [.034, 1.337], [.035, 1.352], [.030, 1.357], [0, 1.357]], .78);
+  { const c = rrect(.0125, .05, .0124, 8), g = new T.ExtrudeGeometry(new T.Shape(ring(c, 0)), { depth: .003, bevelEnabled: true, bevelSize: .002, bevelThickness: .002, bevelSegments: 3 }), o = new T.Mesh(g, penM); o.position.set(0, .42, -.0265); o.rotation.y = PI; geos.push(g); pen.add(o); }
+  pen.position.set(.80, -YO, -D / 2); pen.rotation.z = Math.atan2(.225, 1.33); pen.visible = false; group.add(pen);
+
+  return { group, screen, island, glass, pen, word, triangles: tris,
     setAccent(hex) { uAcc.value.set(hex).convertSRGBToLinear(); },
-    dispose() { geos.forEach(g => g.dispose()); Object.keys(M).forEach(k => M[k].dispose()); screen.material.dispose(); island.material.dispose(); eyeM.dispose(); rimM.dispose(); dotM.dispose(); envRT.dispose(); } };
+    dispose() { geos.forEach(g => g.dispose()); Object.keys(M).forEach(k => M[k].dispose()); screen.material.dispose(); island.material.dispose(); eyeM.dispose(); rimM.dispose(); wt.dispose(); wm.dispose(); penM.dispose(); dotM.dispose(); envRT.dispose(); } };
 };
