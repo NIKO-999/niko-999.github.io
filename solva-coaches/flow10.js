@@ -1,0 +1,14 @@
+const src=require('fs').readFileSync(process.argv[2]+'/logic.js','utf8');const {Component,STARTS}=new Function('DCLogic',src+';return {Component,STARTS}')(class{constructor(p){this.props=p}setState(o){Object.assign(this.state,o)}});
+let c;const mk=(s,st)=>{c=new Component({start:s});if(st)c.state=st},R=()=>c.renderVals(),P=f=>{f({target:{value:'x'}});clearTimeout(c.tm)},ok=(n,b)=>console.log(b?'ok ':'FAIL',n);
+const back=(o)=>c.setState(Object.assign({role:'coach',tab:'clients',view:'client',cid:'maya',ctab:'over',day:null},o||{})),cl=(o)=>c.setState(Object.assign({role:'client',tab:'clients',view:'list',day:null,cp:'',draft:''},o||{}));
+const st=()=>R().shares.map(x=>x.w).join(),go=()=>{mk('code');c.setState({draft:'K7PQ 2M4X'});P(R().useCode)};
+go();ok('five on, Photos off',st()==='On,On,On,On,On,Off'&&R().shares[5].n==='Photos');P(R().join);ok('joined without photos',c.state.share.ph===0&&c.state.share.tr===1);cl();ok('the icon says private',R().hubC[2].w==='Only you');ok('5 of 6',R().moreC[2].w==='5 of 6');
+back();ok('coach: photos not shared',R().ph.lock&&R().ph.w==='Not shared');P(R().ph.open);ok('can ask',R().phoOpen&&R().ph.lock);P(R().ph.ask);ok('the ask says how',/turn on Photos/.test(R().draft));P(R().th.send);cl({view:'thread'});ok('she gets it',/turn on Photos/.test(R().th.ms.at(-1).t));
+cl({view:'photos'});P(R().ph.on);ok('it asks her first',!!R().ask.open&&!c.state.share.ph);P(R().ask.yes);back();ok('now the coach sees them',!R().ph.lock&&R().ph.has);
+go();P(R().shares[5].go);ok('she can turn it on as she joins',st()==='On,On,On,On,On,On');P(R().shares[2].go);ok('or food off',st()==='On,On,Off,On,On,On');P(R().join);ok('and that is what is shared',c.state.share.ph===1&&c.state.share.fo===0);
+mk('invite');P(R().seeInvite);ok('the coach sees the same page',R().v.accept&&st()==='On,On,On,On,On,Off');P(R().decline);back();ok('looking changes nothing',!R().ph.lock&&R().ph.has);
+mk('accept');ok('the page as drawn',st()==='On,On,On,On,On,Off');mk('share');ok('somebody who turned it on keeps it',st()==='On,On,On,On,On,On');P(R().stop);P(R().ask.yes);P(R().roles?R().roles[1].go:()=>{});c.setState({view:'code',draft:'K7PQ2M4X'});P(R().useCode);ok('coming back starts off again',st().endsWith('Off'));
+mk('share');P(R().stop);ok('leaving says the payments end',/\$200 a month ends/.test(R().ask.w));P(R().ask.yes);ok('and they end',c.state.pst.maya==='stopped');
+const find=(o,n)=>{let r;const w=(v)=>{if(r||!v||typeof v!=='object')return;if(v.n===n&&typeof v.go==='function'){r=v;return}for(const k in v)w(v[k])};w(o);return r};
+mk('tray');P(find(R(),'Ask for photos').go);ok('plus: asks for new ones when they are shared',/new photos this week/.test(R().draft));
+mk('tray');c.setState({share:{tr:1,ca:1,fo:1,sl:1,bw:1,ph:0}});P(find(R(),'Ask for photos').go);ok('plus: asks to turn Photos on when they are not',/turn on Photos/.test(R().draft));

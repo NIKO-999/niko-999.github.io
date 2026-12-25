@@ -1,0 +1,7 @@
+const src=require('fs').readFileSync(process.argv[2]+'/logic.js','utf8');const {Component}=new Function('DCLogic',src+';return {Component}')(class{constructor(p){this.props=p}setState(o){Object.assign(this.state,o)}});
+let c;const mk=s=>{c=new Component({start:s})},R=()=>c.renderVals(),P=f=>{f({target:{value:'x'}});clearTimeout(c.tm)},ok=(n,b)=>console.log(b?'ok ':'FAIL',n);
+mk('first');P(R().roles[0].go);ok('sign in first',R().v.signin);P(R().si.quick);ok('then questions',R().v.setup);P(R().endSetup);ok('then moving over',R().v.move);P(R().goImport);P(R().imp.pick);P(R().imp.inn);ok('files in',R().imp.done);P(R().endMove);ok('then clients',R().v.list);
+P(R().hub[3].go);P(R().biz.a[0].go);P(R().lib.l[0].go);P(R().lib.who.find(w=>w.n==='Tom').go);ok('a plan given waits as changes',R().v.client&&R().onPlan&&R().cl.name==='Tom');
+mk('lib');P(R().lib.l[1].go);P(R().lib.who.find(w=>w.n==='Tom').go);ok('Tom, Upper Lower: '+R().barN,R().bar);P(R().sendPlan);P(R().seePage);ok('on his page',R().mine.has&&R().mine.week[0].n==='Upper');
+mk('offers');P(R().offers.add);c.setState({nof:{...c.state.nof,n:'Shred'}});P(R().offers.price[0].up);P(R().offers.save);ok('offer saved and in the shop',R().offers.shop.some(o=>o.n==='Shred'&&o.s==='$55 a month'));
+mk('auto');P(R().autos.open);P(R().autos.kinds[3].go);ok('step added',R().autos.s.length===5&&R().autos.s[4].v==='1 day');P(R().autos.s[4].rm);ok('and out',R().autos.s.length===4);P(R().autos.turn);ok('off',!R().autos.on);

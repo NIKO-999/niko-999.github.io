@@ -1,0 +1,37 @@
+// TWO PHONES, ONE COACHING. Each side has its own screen; what is sent, logged or changed is shared, as it would be through a server.
+// node phone.js new                          start again
+// node phone.js <client|coach> look          what is on the screen now
+// node phone.js <client|coach> press "Label" [2]     press the thing with that label (2 = the second one)
+// node phone.js <client|coach> type "Field" "words"  type in a field, or set a slider
+const fs=require('fs'),path=require('path'),D=__dirname,S=D+'/..';
+const {Component}=new Function('DCLogic',fs.readFileSync(S+'/logic.js','utf8')+';return {Component}')(class{constructor(p){this.props=p}setState(o){Object.assign(this.state,o)}});
+const W=D+'/world.json',SHARED=['threads','seen','read','share','live','log','sent','sentCi','slp','ev','by','sug','delPh','newPh','pst','own','gone','blk','offers','notes','away','one'];
+const fresh=()=>({shared:{gone:true},client:{role:'none',view:'list',tab:'clients',me:'maya'},coach:{role:'none',view:'signin',tab:'clients',me:'maya'},pending:null,log:[]});
+const w=process.argv[2]==='new'||!fs.existsSync(W)?fresh():JSON.parse(fs.readFileSync(W,'utf8'));
+if(process.argv[2]==='new'){fs.writeFileSync(W,JSON.stringify(w));console.log('New: the client has not joined, the coach has not signed in.');process.exit(0)}
+const [who,cmd,label,extra]=process.argv.slice(2);if(!['client','coach'].includes(who)){console.log('client or coach first');process.exit(1)}
+const c=new Component({start:'clients',mode:'light'});c.state=Object.assign({},w.shared,w[who]);
+const tree=(h)=>{const re=/<(\/?)sc-(if|for)([^>]*)>/g;const root={k:[]};const st=[root];let i=0,m;while((m=re.exec(h))){st[st.length-1].k.push(h.slice(i,m.index));i=re.lastIndex;if(m[1])st.pop();else{const a=m[3],n={t:m[2],v:(a.match(/(?:value|list)="\{\{ ([^}]+) \}\}"/)||[])[1],as:(a.match(/as="(\w+)"/)||[])[1],k:[]};st[st.length-1].k.push(n);st.push(n)}}root.k.push(h.slice(i));return root};
+const get=(s,p)=>p.trim().split('.').reduce((a,k)=>a==null?a:a[k],s),esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const T=tree(fs.readFileSync(S+'/canvas/project/Main.dc.html','utf8').split('</helmet>')[1].split('</x-dc>')[0]);let H=[];
+const run=(n,s)=>n.k.map(x=>typeof x==='string'?x.replace(/ on(?:Click|Input)="\{\{ ([^}]+) \}\}"/g,(q,p)=>{H.push(get(s,p));return ' data-h="'+(H.length-1)+'"'}).replace(/ disabled="\{\{ ([^}]+) \}\}"/g,(q,p)=>get(s,p)?' disabled':'').replace(/\{\{ ([^}]+) \}\}/g,(q,p)=>{const v=get(s,p);return typeof v==='function'||v==null?'':esc(v)}):x.t==='if'?(get(s,x.v)?run(x,s):''):(get(s,x.v)||[]).map(q=>run(x,Object.assign({},s,{[x.as]:q}))).join('')).join('');
+const html=()=>{H=[];return run(T,c.renderVals())};
+const act=(h,v)=>{html();const f=H[h];if(typeof f!=='function')return 'That does nothing';c.state.toast='';f({target:{value:v}});clearTimeout(c.tm)};
+if(w.pending&&w.pending.who===who)act(w.pending.h); // a question that is still open
+const save=(p)=>{const cl=JSON.parse(JSON.stringify(c.state,(k,v)=>k==='ask'?null:v)),o={},sh={};for(const k in cl)(SHARED.includes(k)?sh:o)[k]=cl[k];w.shared=Object.assign(w.shared,sh);w[who]=o;w.pending=p||null;fs.writeFileSync(W,JSON.stringify(w))};
+(async()=>{const {chromium}=require('playwright');const b=await chromium.launch(),pg=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+const font=fs.readFileSync(__dirname+'/../../schedule/fonts/Inter.woff2').toString('base64');
+const show=async()=>{await pg.setContent('<style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,'+font+') format("woff2");font-weight:100 900}body{margin:0}</style>'+html());await pg.evaluate(()=>{document.querySelectorAll('textarea[value]').forEach(x=>{x.value=x.getAttribute('value')});return document.fonts.ready})};
+const list=()=>pg.evaluate(()=>[...document.querySelectorAll('[data-h]')].map(e=>{const r0=e.getBoundingClientRect();if(!r0.width||!r0.height)return null;e.scrollIntoView({block:'center',inline:'center'});const r=e.getBoundingClientRect();const own=[[.5,.5],[.03,.03],[.97,.03],[.5,.02],[.5,.98]].some(([a,b])=>{const x=Math.min(389,Math.max(0,r.x+r.width*a)),y=Math.min(843,Math.max(0,r.y+r.height*b)),t=document.elementFromPoint(x,y);return t&&(t===e||e.contains(t))});const wrap=e.closest('label');return{h:+e.dataset.h,k:e.tagName==='TEXTAREA'?'field':e.tagName==='INPUT'?(e.type==='range'?'slider':'field'):'button',l:(e.getAttribute('aria-label')||e.placeholder||(e.innerText||'').replace(/\s+/g,' ').trim()||(wrap&&wrap.innerText.trim())||'').trim(),w:wrap?wrap.innerText.trim():'',v:e.value||'',on:e.getAttribute('aria-pressed')||e.getAttribute('aria-checked')||'',off:e.disabled,cov:!own,below:r0.y>770}}).filter(Boolean));
+await show();let L=await list(),said='';
+const find=(kinds)=>{const q=String(label).toLowerCase(),P=L.filter(e=>kinds.includes(e.k)&&!e.cov);let m=P.filter(e=>e.l.toLowerCase()===q||e.w.toLowerCase()===q);if(!m.length)m=P.filter(e=>e.l.toLowerCase().includes(q));return m[(+(cmd==='press'?extra:0)||1)-1]};
+if(cmd==='press'||cmd==='type'){const e=find(cmd==='press'?['button']:['field','slider']);if(!e){const c0=L.find(x=>x.l.toLowerCase().includes(String(label).toLowerCase()));said='COULD NOT: '+(c0?'"'+c0.l+'" is there but something is over it':'nothing here is called "'+label+'"')}else if(e.off)said='COULD NOT: "'+e.l+'" is greyed out';else{const r=act(e.h,cmd==='type'?extra:undefined);said=r||(cmd==='press'?'Pressed "'+e.l+'"':'Typed in "'+(e.w||e.l)+'"');w.log.push([who,cmd,e.l,cmd==='type'?extra:'',c.state.toast||'']);save(c.state.ask?{who,h:e.h}:null);await show();L=await list()}}
+await show();const f1=D+'/'+who+'.png';const sc=await pg.evaluate(()=>{const e=document.querySelector('body > div > div');return e?e.scrollHeight-e.clientHeight:0});
+const p1=await pg.screenshot();let imgs=[p1];const deep=await pg.evaluate(()=>{const a=[...document.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+4&&/auto|scroll/.test(getComputedStyle(e).overflowY));const e=a[a.length-1];if(!e)return 0;e.dataset.sc=1;return e.scrollHeight-e.clientHeight});
+if(deep>8){const rev=await pg.evaluate(()=>getComputedStyle(document.querySelector('[data-sc]')).flexDirection==='column-reverse');imgs=[];for(let y=0;y<deep+560&&imgs.length<9;y+=560){await pg.evaluate(([v,m])=>{document.querySelector('[data-sc]').scrollTop=m+v},[Math.min(y,deep),rev?-deep:0]);imgs.push(await pg.screenshot());if(y>=deep)break}}
+await pg.setViewportSize({width:imgs.length*400-10,height:844});await pg.setContent('<body style="margin:0;display:flex;gap:10px;background:#c33">'+imgs.map(i=>'<img src="data:image/png;base64,'+i.toString('base64')+'">').join(''));await pg.waitForTimeout(80);await pg.screenshot({path:f1});await b.close();
+if(said)console.log(said);if(c.state.toast)console.log('A note on screen said: '+c.state.toast);
+console.log('Picture: '+f1+(imgs.length>1?' (left to right: the top of the screen, then further down it)':''));
+console.log('You can press or type in:\n'+L.filter(e=>!e.cov&&e.l).map(e=>'  '+(e.k==='button'?'':'['+e.k+'] ')+(e.w&&e.k!=='button'?e.w:e.l)+(e.v&&e.k!=='button'?' = "'+e.v+'"':'')+(e.on==='true'?' (on)':'')+(e.off?' (greyed out)':'')).filter((x,i,a)=>a.indexOf(x)===i||1).join('\n'));
+const nl=L.filter(e=>!e.l);if(nl.length)console.log('  and '+nl.length+' with no name');
+if(cmd==='look')save(w.pending&&w.pending.who===who?w.pending:null)})();

@@ -1,0 +1,16 @@
+const src=require('fs').readFileSync(process.argv[2]+'/logic.js','utf8');const {Component}=new Function('DCLogic',src+';return {Component}')(class{constructor(p){this.props=p}setState(o){Object.assign(this.state,o)}});
+const c=new Component({});const R=()=>c.renderVals();const ok=(n,b)=>{console.log(b?'ok ':'FAIL',n);if(!b)process.exitCode=1};
+const press=f=>{f();clearTimeout(c.tm)};
+press(R().table.find(r=>r.name==='Elle').go);press(R().ctabs[4].go);press(R().plan[0].go);
+ok('Monday editor',R().v.editday&&R().ed.x.length===4);const was=R().ed.x[0].s;
+press(R().ed.x[0].go);press(R().ed.x[0].st[0].up);press(R().ed.x[0].st[2].up);const now=R().ed.x[0].s;
+ok('weight and sets moved: '+was+' -> '+now,was!==now&&R().bar);
+press(R().ed.add);press(R().ed.lib[0].go);ok('exercise added',R().ed.x.length===5);press(R().ed.x[4].rm);ok('and taken out',R().ed.x.length===4);
+press(R().ed.back);press(R().targets[0].up);press(R().others[0].dn);
+ok('changes wait: '+R().barN,R().barN==='3 changes');
+press(R().seePage);ok('not on her page before sending',!R().v.mycoach&&/Send your changes/.test(R().toast));
+press(R().sendPlan);ok('bar gone after sending',!R().bar);press(R().seePage);
+ok('on her page',R().mine.has&&R().mine.log.length===4&&R().mine.log[0].b===now);console.log(R().mine.log.map(l=>l.n+': '+l.b+' was '+l.a),R().mine.t.map(t=>t.v).join());
+press(R().mine.week[0].go);ok('her Monday says it',R().dy.px[0].s===now&&R().dy.px[0].ch&&!R().dy.canEdit);press(R().shut);
+press(R().openThread);c.setState({draft:'Thanks Sam'});press(R().th.send);press(R().th.back);press(R().endPeek);press(R().goList);
+ok('her message reaches the coach unread',R().inbox.find(m=>m.name==='Elle').u&&R().inbox.find(m=>m.name==='Elle').last==='Thanks Sam');

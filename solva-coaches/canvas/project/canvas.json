@@ -1,0 +1,1283 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-25T00:00:00Z"
+ },
+ "title": "Solva for coaches",
+ "launch": {
+  "view": "canvas",
+  "page": "client"
+ },
+ "pages": [
+  {
+   "id": "coach",
+   "name": "The coach"
+  },
+  {
+   "id": "biz",
+   "name": "The business"
+  },
+  {
+   "id": "client",
+   "name": "The client"
+  },
+  {
+   "id": "desk",
+   "name": "On a computer"
+  },
+  {
+   "id": "dark",
+   "name": "Dark theme"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Clients",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Overview.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A client at a glance",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Training.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Their training",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Food.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Their food",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Month.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Their calendar: the month",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Week.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Their calendar: the week",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Quarter.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Their calendar: 3 months",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Day.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A day that has been",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "PopK.dc.html": {
+   "x": 0,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Calories, this month",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "PopW.dc.html": {
+   "x": 470,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Weight, 3 months",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "PopWo.dc.html": {
+   "x": 940,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Workouts, 3 months",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "PopS.dc.html": {
+   "x": 1410,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Strength, 3 months",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "PopM.dc.html": {
+   "x": 1880,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Sets by muscle, this month",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "PopSl.dc.html": {
+   "x": 2350,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Sleep, this month",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "PopHu.dc.html": {
+   "x": 2820,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Hunger, 3 months",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Away.dc.html": {
+   "x": 0,
+   "y": 3720,
+   "w": 390,
+   "h": 844,
+   "title": "A client can’t train: move it",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Notes.dc.html": {
+   "x": 3290,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Notes only the coach sees",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Over3.dc.html": {
+   "x": 3760,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Overview, 3 months",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Plan.dc.html": {
+   "x": 470,
+   "y": 3720,
+   "w": 390,
+   "h": 844,
+   "title": "Change anything in their plan",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "EditDay.dc.html": {
+   "x": 940,
+   "y": 3720,
+   "w": 390,
+   "h": 844,
+   "title": "Change a workout",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Ahead.dc.html": {
+   "x": 1410,
+   "y": 3720,
+   "w": 390,
+   "h": 844,
+   "title": "A day still to come",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "ClientNew.dc.html": {
+   "x": 1880,
+   "y": 3720,
+   "w": 390,
+   "h": 844,
+   "title": "It shows on the client’s page",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Biz.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Business",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Lib.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Plans to use again",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Tpl.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Give a plan to a client",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Offers.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Offers",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Offer.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Making an offer",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Autos.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Automations",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Auto.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "When this, then that",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Setup.dc.html": {
+   "x": 0,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "A few questions",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Move.dc.html": {
+   "x": 470,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Two ways to move",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Import.dc.html": {
+   "x": 940,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Bringing in files",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Help.dc.html": {
+   "x": 1410,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Let us set it up",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Notifs.dc.html": {
+   "x": 0,
+   "y": 6200,
+   "w": 390,
+   "h": 844,
+   "title": "What a coach is told",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "NotSet.dc.html": {
+   "x": 470,
+   "y": 6200,
+   "w": 390,
+   "h": 844,
+   "title": "Choosing what to be told",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Lock.dc.html": {
+   "x": 940,
+   "y": 6200,
+   "w": 390,
+   "h": 844,
+   "title": "On the coach’s lock screen",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Swap.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Jump to another client",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Inbox.dc.html": {
+   "x": 1410,
+   "y": 6200,
+   "w": 390,
+   "h": 844,
+   "title": "Messages",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Thread.dc.html": {
+   "x": 1880,
+   "y": 6200,
+   "w": 390,
+   "h": 844,
+   "title": "A conversation",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "CheckIns.dc.html": {
+   "x": 2350,
+   "y": 6200,
+   "w": 390,
+   "h": 844,
+   "title": "Check-ins",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Review.dc.html": {
+   "x": 2820,
+   "y": 6200,
+   "w": 390,
+   "h": 844,
+   "title": "Reading a check-in",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Everyone.dc.html": {
+   "x": 3290,
+   "y": 6200,
+   "w": 390,
+   "h": 844,
+   "title": "Calendar: everyone at once",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "HomeCoach.dc.html": {
+   "x": 3760,
+   "y": 6200,
+   "w": 390,
+   "h": 844,
+   "title": "Home for a coach",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Invite.dc.html": {
+   "x": 4230,
+   "y": 6200,
+   "w": 390,
+   "h": 844,
+   "title": "Add a client",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Photos.dc.html": {
+   "x": 0,
+   "y": 2480,
+   "w": 390,
+   "h": 844,
+   "title": "Photos, side by side",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "DayPhoto.dc.html": {
+   "x": 470,
+   "y": 2480,
+   "w": 390,
+   "h": 844,
+   "title": "Photos on the day they were sent",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "PhotoBig.dc.html": {
+   "x": 940,
+   "y": 2480,
+   "w": 390,
+   "h": 844,
+   "title": "One photo, full screen",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Fix.dc.html": {
+   "x": 0,
+   "y": 4960,
+   "w": 390,
+   "h": 844,
+   "title": "The coach suggests a fix",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "LogFor.dc.html": {
+   "x": 470,
+   "y": 4960,
+   "w": 390,
+   "h": 844,
+   "title": "Logging it for someone you train in person",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Tray.dc.html": {
+   "x": 4700,
+   "y": 6200,
+   "w": 390,
+   "h": 844,
+   "title": "Sending a workout or a photo",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "Menu.dc.html": {
+   "x": 5170,
+   "y": 6200,
+   "w": 390,
+   "h": 844,
+   "title": "Mute, report or block",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "coach"
+  },
+  "SignIn.dc.html": {
+   "x": 0,
+   "y": 2480,
+   "w": 390,
+   "h": 844,
+   "title": "A coach signs in",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Account.dc.html": {
+   "x": 470,
+   "y": 2480,
+   "w": 390,
+   "h": 844,
+   "title": "Their account",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Pays.dc.html": {
+   "x": 940,
+   "y": 2480,
+   "w": 390,
+   "h": 844,
+   "title": "Who has paid",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Pay1.dc.html": {
+   "x": 1410,
+   "y": 2480,
+   "w": 390,
+   "h": 844,
+   "title": "One client’s payments",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "PaySet.dc.html": {
+   "x": 1880,
+   "y": 2480,
+   "w": 390,
+   "h": 844,
+   "title": "Getting paid",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "Sure.dc.html": {
+   "x": 2350,
+   "y": 2480,
+   "w": 390,
+   "h": 844,
+   "title": "Asking before anything big",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "biz"
+  },
+  "MyCoach.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "The Coach tab, all on one screen",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "ClientToday.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Press Today: the day so far",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "ClientSleep.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Press Sleep: last night",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "CantGo.dc.html": {
+   "x": 0,
+   "y": 3720,
+   "w": 390,
+   "h": 844,
+   "title": "A day they can’t train",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "CiSent.dc.html": {
+   "x": 470,
+   "y": 3720,
+   "w": 390,
+   "h": 844,
+   "title": "Their check-in, to read again",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "FixAsk.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Press Plan: a fix to answer",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "Form.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Check-in: press an icon",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "Yours.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Their calendar",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "ClientDay.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Press a day",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "ClientThread.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Talking to the coach",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "ClientHome.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Home, with today off the plan",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "ClientMore.dc.html": {
+   "x": 0,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Press the top corner: the rest",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "Share.dc.html": {
+   "x": 470,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "What the coach sees",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "MyPay.dc.html": {
+   "x": 940,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "What they pay",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "Shop.dc.html": {
+   "x": 1410,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "What they can buy",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "BuyIn.dc.html": {
+   "x": 1880,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Paying for training in person",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "Buy.dc.html": {
+   "x": 2350,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "Paying for online coaching",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "YourPhotos.dc.html": {
+   "x": 0,
+   "y": 2480,
+   "w": 390,
+   "h": 844,
+   "title": "Their photos",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "Camera.dc.html": {
+   "x": 470,
+   "y": 2480,
+   "w": 390,
+   "h": 844,
+   "title": "Line up with last time",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "CamDone.dc.html": {
+   "x": 940,
+   "y": 2480,
+   "w": 390,
+   "h": 844,
+   "title": "Keep them or take one again",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "First.dc.html": {
+   "x": 940,
+   "y": 3720,
+   "w": 390,
+   "h": 844,
+   "title": "The tab before you pick",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "Code.dc.html": {
+   "x": 1410,
+   "y": 3720,
+   "w": 390,
+   "h": 844,
+   "title": "Typing the code",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "Accept.dc.html": {
+   "x": 1880,
+   "y": 3720,
+   "w": 390,
+   "h": 844,
+   "title": "Choosing what to share",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "client"
+  },
+  "DarkCoachTab.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "The client’s Coach tab",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "dark"
+  },
+  "DarkClients.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Clients",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "dark"
+  },
+  "DarkOverview.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A client at a glance",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "dark"
+  },
+  "DarkFood.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Their food",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "dark"
+  },
+  "DarkMonth.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Their calendar",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "dark"
+  },
+  "DarkThread.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A conversation",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "dark"
+  },
+  "DarkPhotos.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Photos",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "dark"
+  },
+  "DarkPays.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Payments",
+   "is_interactive": true,
+   "radius": 36,
+   "page": "dark"
+  },
+  "Desk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1376,
+   "h": 950,
+   "title": "The coach on a computer",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  },
+  "DeskSign.dc.html": {
+   "x": 1456,
+   "y": 0,
+   "w": 1376,
+   "h": 950,
+   "title": "Signing in on a computer",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  },
+  "DeskClient.dc.html": {
+   "x": 0,
+   "y": 1070,
+   "w": 1376,
+   "h": 950,
+   "title": "Everything about one client",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  },
+  "DeskMessages.dc.html": {
+   "x": 1456,
+   "y": 1070,
+   "w": 1376,
+   "h": 950,
+   "title": "Messages on a computer",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  },
+  "DeskPay.dc.html": {
+   "x": 0,
+   "y": 2140,
+   "w": 1376,
+   "h": 950,
+   "title": "Payments on a computer",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  },
+  "DeskCalendar.dc.html": {
+   "x": 1456,
+   "y": 2140,
+   "w": 1376,
+   "h": 950,
+   "title": "Everyone’s week on a computer",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  },
+  "DeskPlan.dc.html": {
+   "x": 0,
+   "y": 3210,
+   "w": 1376,
+   "h": 950,
+   "title": "Changing a plan on a computer",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  },
+  "DeskCheckIns.dc.html": {
+   "x": 1456,
+   "y": 3210,
+   "w": 1376,
+   "h": 950,
+   "title": "Check-ins on a computer",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  },
+  "DeskNotifs.dc.html": {
+   "x": 0,
+   "y": 4280,
+   "w": 1376,
+   "h": 950,
+   "title": "Notifications on a computer",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  },
+  "DeskLib.dc.html": {
+   "x": 1456,
+   "y": 4280,
+   "w": 1376,
+   "h": 950,
+   "title": "Plans on a computer",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  },
+  "DeskAutos.dc.html": {
+   "x": 0,
+   "y": 5350,
+   "w": 1376,
+   "h": 950,
+   "title": "Automations on a computer",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  },
+  "DeskOffers.dc.html": {
+   "x": 1456,
+   "y": 5350,
+   "w": 1376,
+   "h": 950,
+   "title": "Offers on a computer",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  },
+  "DeskMove.dc.html": {
+   "x": 0,
+   "y": 6420,
+   "w": 1376,
+   "h": 950,
+   "title": "Bringing in files on a computer",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  },
+  "DarkDesk.dc.html": {
+   "x": 1456,
+   "y": 6420,
+   "w": 1376,
+   "h": 950,
+   "title": "One client, dark theme",
+   "is_interactive": true,
+   "radius": 16,
+   "page": "desk"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Desk.dc.html",
+  "DeskSign.dc.html",
+  "DeskClient.dc.html",
+  "DeskMessages.dc.html",
+  "DeskPay.dc.html",
+  "DeskCalendar.dc.html",
+  "DeskPlan.dc.html",
+  "DeskCheckIns.dc.html",
+  "DeskNotifs.dc.html",
+  "DeskLib.dc.html",
+  "DeskAutos.dc.html",
+  "DeskOffers.dc.html",
+  "DeskMove.dc.html",
+  "Overview.dc.html",
+  "Training.dc.html",
+  "Food.dc.html",
+  "Month.dc.html",
+  "Week.dc.html",
+  "Quarter.dc.html",
+  "Day.dc.html",
+  "PopK.dc.html",
+  "PopW.dc.html",
+  "PopWo.dc.html",
+  "PopS.dc.html",
+  "PopM.dc.html",
+  "PopSl.dc.html",
+  "PopHu.dc.html",
+  "Away.dc.html",
+  "Notes.dc.html",
+  "Over3.dc.html",
+  "Plan.dc.html",
+  "EditDay.dc.html",
+  "Ahead.dc.html",
+  "ClientNew.dc.html",
+  "Biz.dc.html",
+  "Lib.dc.html",
+  "Tpl.dc.html",
+  "Offers.dc.html",
+  "Offer.dc.html",
+  "Autos.dc.html",
+  "Auto.dc.html",
+  "Setup.dc.html",
+  "Move.dc.html",
+  "Import.dc.html",
+  "Help.dc.html",
+  "Notifs.dc.html",
+  "NotSet.dc.html",
+  "Lock.dc.html",
+  "Swap.dc.html",
+  "Inbox.dc.html",
+  "Thread.dc.html",
+  "CheckIns.dc.html",
+  "Review.dc.html",
+  "Everyone.dc.html",
+  "HomeCoach.dc.html",
+  "Invite.dc.html",
+  "Photos.dc.html",
+  "DayPhoto.dc.html",
+  "PhotoBig.dc.html",
+  "Fix.dc.html",
+  "LogFor.dc.html",
+  "Tray.dc.html",
+  "Menu.dc.html",
+  "SignIn.dc.html",
+  "Account.dc.html",
+  "Pays.dc.html",
+  "Pay1.dc.html",
+  "PaySet.dc.html",
+  "Sure.dc.html",
+  "MyCoach.dc.html",
+  "ClientToday.dc.html",
+  "ClientSleep.dc.html",
+  "CantGo.dc.html",
+  "CiSent.dc.html",
+  "FixAsk.dc.html",
+  "Form.dc.html",
+  "Yours.dc.html",
+  "ClientDay.dc.html",
+  "ClientThread.dc.html",
+  "ClientHome.dc.html",
+  "ClientMore.dc.html",
+  "Share.dc.html",
+  "MyPay.dc.html",
+  "Shop.dc.html",
+  "BuyIn.dc.html",
+  "Buy.dc.html",
+  "YourPhotos.dc.html",
+  "Camera.dc.html",
+  "CamDone.dc.html",
+  "First.dc.html",
+  "Code.dc.html",
+  "Accept.dc.html",
+  "DarkCoachTab.dc.html",
+  "DarkClients.dc.html",
+  "DarkOverview.dc.html",
+  "DarkFood.dc.html",
+  "DarkMonth.dc.html",
+  "DarkThread.dc.html",
+  "DarkPhotos.dc.html",
+  "DarkPays.dc.html",
+  "DarkDesk.dc.html"
+ ],
+ "notes": {
+  "t0": {
+   "x": 0,
+   "y": -250,
+   "text": "The coach, looking at a client",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "coach"
+  },
+  "t1": {
+   "x": 0,
+   "y": 5950,
+   "text": "The coach, day to day",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "coach"
+  },
+  "t2": {
+   "x": 0,
+   "y": -250,
+   "text": "The client, day to day",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "client"
+  },
+  "t3": {
+   "x": 0,
+   "y": -250,
+   "text": "On a computer",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "desk"
+  },
+  "t4": {
+   "x": 0,
+   "y": -250,
+   "text": "On the dark theme",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "dark"
+  },
+  "t5": {
+   "x": 0,
+   "y": 3470,
+   "text": "Changing a client’s plan",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "coach"
+  },
+  "t6": {
+   "x": 0,
+   "y": -250,
+   "text": "The business: plans, offers, automations",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "biz"
+  },
+  "t7": {
+   "x": 0,
+   "y": 990,
+   "text": "Moving over from another app",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "biz"
+  },
+  "t8": {
+   "x": 0,
+   "y": 990,
+   "text": "Press a figure: the month and 3 months pop up",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "coach"
+  },
+  "t9": {
+   "x": 0,
+   "y": 2230,
+   "text": "Progress photos",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "coach"
+  },
+  "t10": {
+   "x": 0,
+   "y": 4710,
+   "text": "When something was logged wrong, or not at all",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "coach"
+  },
+  "t11": {
+   "x": 0,
+   "y": 2230,
+   "text": "Signing in and getting paid",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "biz"
+  },
+  "t12": {
+   "x": 0,
+   "y": 990,
+   "text": "The client: once in a while",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "client"
+  },
+  "t13": {
+   "x": 0,
+   "y": 2230,
+   "text": "The client: photos",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "client"
+  },
+  "t14": {
+   "x": 0,
+   "y": 3470,
+   "text": "The client: joining a coach",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "client"
+  }
+ },
+ "designSystems": []
+}
