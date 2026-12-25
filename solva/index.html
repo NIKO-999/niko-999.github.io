@@ -8,16 +8,16 @@
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="Solva">
 <meta property="og:description" content="A workout log. Log a set, beat last time.">
-<link rel="canonical" href="https://niko-999.github.io/solva/">
-<meta property="og:url" content="https://niko-999.github.io/solva/">
-<meta property="og:image" content="https://niko-999.github.io/solva/img/icon-512.png">
+<link rel="canonical" href="https://solvas.app/">
+<meta property="og:url" content="https://solvas.app/">
+<meta property="og:image" content="https://solvas.app/img/icon-512.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <style>
 /* SOLVA's SITE. The app looks different for each icon, so the icon is the
    switch: tap it and it comes up with every look to pick from. Seven colours
-   are one page (colour.html) lit another way, and Solvas is a page of its own
-   (site.html). Colour to colour changes only the hash, so your place on the
+   are one page (world.html, the Earth at night) lit another way, and Solvas is
+   a page of its own (site.html). Colour to colour changes only the hash, so your place on the
    page is kept. Every screen on it is the real app over an invented record,
    because this repository is public. */
 * { box-sizing: border-box; }
@@ -27,12 +27,13 @@ body.is-solvas { --bar: #f8f3e7; --on: #2b3a22; --card: #fffcf4; --line: #e3dac3
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
 button:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; }
 header { display: flex; align-items: center; justify-content: space-between; padding: 5px 12px; }
-/* THE WAY TO GET IT, always in reach. 36 drawn and 44 pressed. It goes while the
-   foot of the page is showing its own, or one screen would say it twice. */
-#get { position: relative; margin-right: 4px; padding: 0 16px; border-radius: 99px; font-size: 15px; font-weight: 650; line-height: 36px; text-decoration: none; white-space: nowrap; background: var(--on); color: var(--bar); transition: opacity .25s, visibility .25s; }
+/* THE WAY TO GET IT, always in reach, and the only one on the site: the
+   ending had its own and it was taken out on request. 36 drawn, 44 pressed. Glass
+   with an edge and a soft light in the look's own colour, on request, chosen
+   off four; a white one was the loudest thing on the page. */
+#get { position: relative; margin-right: 4px; padding: 0 16px; border-radius: 99px; font-size: 15px; font-weight: 650; line-height: 36px; text-decoration: none; white-space: nowrap; --l: var(--k, #d3a566); background: color-mix(in srgb, var(--l) 13%, transparent); color: color-mix(in srgb, var(--l) 58%, var(--on)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l) 48%, transparent), 0 0 22px -4px color-mix(in srgb, var(--l) 55%, transparent); transition: opacity .25s, visibility .25s, color .3s, background-color .3s, box-shadow .3s; }
 #get::before { content: ''; position: absolute; inset: -4px 0; }
 #get:focus-visible { outline: 2px solid var(--on); outline-offset: 3px; }
-.is-foot #get { opacity: 0; visibility: hidden; }
 #look { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 10px 4px 6px; border-radius: 16px; font-size: 18px; font-weight: 650; }
 #look img { display: block; width: 38px; border-radius: 23%; }
 #look svg { width: 16px; height: 16px; opacity: .6; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
@@ -58,7 +59,7 @@ iframe { flex: 1; min-height: 0; width: 100%; border: 0; transition: opacity .3s
 </style>
 </head>
 <body>
-<header><button type="button" id="look" aria-haspopup="dialog" aria-expanded="false"><img alt=""><span>Solva</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a id="get" href="https://apps.apple.com/app/id6833453418" target="_blank" rel="noopener">Get Solva</a></header>
+<header><button type="button" id="look" aria-haspopup="dialog" aria-expanded="false"><img alt=""><span>Solva</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a id="get" href="https://apps.apple.com/app/id6833453418" target="_blank" rel="noopener" aria-label="Download Solva on the App Store">Download</a></header>
 <iframe id="view" title="Solva"></iframe>
 <noscript><p style="color:#fff;font:17px system-ui;padding:24px">Solva is a workout log for iPhone. <a href="https://apps.apple.com/app/id6833453418" style="color:#fff">Get Solva</a> <a href="https://niko-999.github.io/lift/privacy.html" style="color:#fff">Privacy</a></p></noscript>
 <script>
@@ -69,19 +70,25 @@ iframe { flex: 1; min-height: 0; width: 100%; border: 0; transition: opacity .3s
   var tint = document.querySelector('meta[name="theme-color"]'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function name(k) { return LOOKS.filter(function (n) { return n.toLowerCase() === k; })[0]; }
   function icon(k) { return 'img/icon-' + k + '.webp'; }
-  function page(k) { return k === 'solvas' ? 'site.html' : 'colour.html#' + k; }
-  /* Solvas is another page with the same scenes, so going there or back lands on
-     the scene you were at, as far through it. The globe is the colours' own. */
+  function page(k) { return k === 'solvas' ? 'site.html' : 'world.html#' + k; }
+  /* Solvas is another page with the same scenes told in its own order, so going
+     there or back lands on the scene that shows what you were looking at. */
+  var SC = ['p', 'p', 'p', 'sp', 'sp', 'sp', 'pl', 'wr', 'ev', 'ev', 'rise'];
   function keep() {
-    var IDS = ['p', 'gw', 'sp', 'pl', 'wr', 'ev', 'rise'], at = null;
-    function each(fn) { var d = view.contentDocument, h = view.contentWindow.innerHeight; IDS.forEach(function (id) { var e = d.getElementById(id); if (e) fn(id, e.getBoundingClientRect(), h); }); }
-    try { each(function (id, r, h) { if (r.top <= h * .5) at = { id: id, k: Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - h))) }; }); } catch (e) { return; }
-    if (!at) return;
-    if (at.id === 'gw') at = { id: 'sp', k: 0 };
+    var id = '', w = view.contentWindow;
+    try {
+      if (w.SCENES) id = SC[w.SCENES.at()];
+      else SC.forEach(function (s) { var e = w.document.getElementById(s); if (e && e.getBoundingClientRect().top <= w.innerHeight * .5) id = s; });
+    } catch (e) { return; }
+    if (!id) return;
     view.style.opacity = 0;
     view.addEventListener('load', function f() {
       view.removeEventListener('load', f);
-      try { var w = view.contentWindow; each(function (id, r, h) { if (id === at.id) w.scrollTo({ top: r.top + w.scrollY + at.k * (r.height - h), behavior: 'instant' }); }); } catch (e) {}
+      try {
+        var n = view.contentWindow, e = n.document.getElementById(id);
+        if (n.SCENES) { if (id !== 'p') n.SCENES.to(SC.lastIndexOf(id) - (id === 'ev' ? 1 : 0)); }
+        else if (e) n.scrollTo({ top: e.getBoundingClientRect().top + n.scrollY, behavior: 'instant' });
+      } catch (e) {}
       view.style.opacity = 1;
     });
   }
@@ -97,6 +104,7 @@ iframe { flex: 1; min-height: 0; width: 100%; border: 0; transition: opacity .3s
     }
     document.body.classList.toggle('is-solvas', k === 'solvas');
     tint.content = k === 'solvas' ? '#f8f3e7' : '#000000';
+    document.body.style.setProperty('--k', k === 'solvas' ? '#4f7a35' : GLOW[k]);
     btn.firstChild.src = icon(k);
     btn.setAttribute('aria-label', 'Solva. Change the look, ' + name(k) + ' now');
   }
@@ -152,11 +160,10 @@ iframe { flex: 1; min-height: 0; width: 100%; border: 0; transition: opacity .3s
   btn.onclick = open;
   /* the big icon at the foot of the page opens it too */
   addEventListener('message', function (e) { if (e.source !== view.contentWindow) return;
-    if (e.data === 'looks') open();
-    if (e.data === 'foot' || e.data === 'body') document.body.classList.toggle('is-foot', e.data === 'foot'); });
+    if (e.data === 'looks') open(); });
   /* a link can open on a look of its own: solva/#ember */
   var h = location.hash.slice(1);
-  wear(name(h) ? h : 'violet');
+  wear(name(h) ? h : 'gold');
 })();
 </script>
 </body>

@@ -58,6 +58,7 @@ const APPS = [
   ['cadence/about/index.html'],
   ['fuel2/about/index.html'],
   ['solva/index.html'],
+  ['solva/world.html', 'solva/kit.js', 'solva/kit.css', 'solva/stage.css'],
   /* natal/ joined the day it shipped: the birth-chart PWA. Standalone,
      not a shell consumer; its tokens live in natal/css/style.css. */
   ['natal/index.html', 'natal/css/style.css', 'natal/js/app.js', 'natal/js/engine.js', 'natal/js/wheel.js', 'natal/js/sky.js'],
@@ -840,6 +841,18 @@ for (const app of APPS) {
     const views = read('ios-wrapper/native/Solvas/SolvasViews.swift');
     ok('every face the widgets ask for is a font in the folder and named to iOS by both widget extensions', faces.every((n) => { const b = fs.readFileSync(path.join(ROOT, 'ios-wrapper/native/Solvas/Lexend-' + n + '.ttf')); return b.readUInt32BE(0) === 0x00010000 && b.includes(Buffer.from('Lexend-' + n)) && views.includes('"Lexend-' + n + '"') && ['ios-wrapper/native/LiftWidgets/Info.plist', 'fuel2-ios/native/FuelWidgets/Info.plist'].every((f) => new RegExp('UIAppFonts</key>\\s*<array>[^\\n]*Lexend-' + n + '\\.ttf').test(read(f))); }));
     ok('a change of light and dark is handed to the widgets by both apps', /lfApplyMode\(\); lfRender\(\); lfWidgetSoon\(\);/.test(lf) && /function fuModeSet\(\) \{[^}]*fuWidgetSoon\(\); \}/.test(fu));
+  }
+  /* THE NAME IS DRAWN ONE WAY, on request: lfName and lfNameSet are the only place it is given a face */
+  {
+    const lf = read('lift/index.html'), st = read('solva/story.js');
+    ok('Solva is written one way wherever it is drawn: one capital, one face, one light', !/['"]SOLVA['"]/.test(lf + st) && !/\bT\('Solva'/.test(lf) && (lf.match(/fillText\('Solva'/g) || []).length === 3 && /'650 ' \+ px \+ 'px Inter/.test(lf), (lf.match(/fillText\('Solva'/g) || []).length);
+  }
+  /* THE NEW SITE'S COPIES ARE COPIES: its recap is the app's own drawing (tools/site/recap.py) and its phone is the gold standard one */
+  {
+    const lf = read('lift/index.html'), rc = read('solva/recap.js'), nm = (lf.match(/function lfName\(c[\s\S]*?\n\}/) || ['?'])[0];
+    const used = [...new Set([...rc.matchAll(/\b((?:lf|LF_)\w+)/g)].map((q) => q[1]))].filter((n) => !new RegExp('(?:function |[,\\s]|var |const )' + n + '\\s*(?:\\(|=)').test(rc.replace(new RegExp('return ' + n + '\\(', 'g'), '')));
+    ok('nothing the site\'s recap leans on was left behind in the app', used.length === 0, used);
+    ok('the site\'s recap draws the name with the app\'s own code, and its iPhone is the gold standard one', rc.includes(nm) && read('solva/phone3d.js') === read('tools/iphone/phone3d.js') && /GeoNames/.test(read('solva/body/LICENSE.txt')) && /BodyParts3D/.test(read('solva/body/LICENSE.txt')) && /body\/LICENSE\.txt/.test(read('solva/stage.js')));
   }
   /* the font's licence travels with the font, and the marketing page stays on the website */
   const bw = read('fuel2-ios/build-www.sh');

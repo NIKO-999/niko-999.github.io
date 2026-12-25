@@ -478,7 +478,9 @@ Warm-ups, rest times, cardio and chat are left out.
 Example: "Hi mate, monday squats 4x6-8 then some leg curls, friday bench 5x5" is kind "plan" with two days: mon with Squat, sets 4, lo 6, hi 8, and Leg curl with no figures; fri with Bench press, sets 5, lo 5, hi 5.`;
 function aiRead(v) {
   if (!v || typeof v !== 'object' || !Array.isArray(v.days)) return null;
-  const n = (x, lo, hi) => { x = Math.round(+x); return x >= lo && x <= hi ? x : 0; }, nm = (x, c) => typeof x === 'string' ? x.replace(/[^\p{L}\p{N} ()/&'+.,\-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, c) : '', kind = ['plan', 'done'].includes(v.kind) ? v.kind : 'none';
+  const n = (x, lo, hi) => { x = Math.round(+x); return x >= lo && x <= hi ? x : 0; }, nm = (x, c) => typeof x === 'string' ? x.replace(/[^\p{L}\p{N} ()/&'+.,\-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, c) : '', 
+    /* CALLED DONE WITH NOT ONE SET DONE IN IT is a plan. Read as done, every exercise was dropped for having no sets, and a coach's message came back as nothing */
+    any = v.days.some((d) => d && Array.isArray(d.ex) && d.ex.some((e) => e && Array.isArray(e.did) && e.did.some((q) => q && +q.r > 0))), kind = v.kind === 'done' && any ? 'done' : ['plan', 'done'].includes(v.kind) ? 'plan' : 'none';
   const days = v.days.slice(0, 7).map((d) => ({ day: AI_DOW.includes(d && d.day) ? d.day : '', name: nm(d && d.name, 40), ex: (Array.isArray(d && d.ex) ? d.ex : []).slice(0, 20).map((e) => {
     const o = { name: nm(e && e.name, 60), said: nm(e && e.said, 40), sets: n(e && e.sets, 1, 12), lo: n(e && e.lo, 1, 200), hi: n(e && e.hi, 1, 200) };
     if (o.lo && !o.hi) o.hi = o.lo; if (o.hi && !o.lo) o.lo = o.hi; if (o.hi < o.lo) { const q = o.lo; o.lo = o.hi; o.hi = q; }
