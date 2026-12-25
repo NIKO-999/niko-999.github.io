@@ -38,6 +38,8 @@ const LIKE = { ...AT }; if (SOLVES) Object.assign(AT, {
   story: '.em{top:230px;width:80px}.nm{left:192px;top:239px;font-size:62px}.words{top:334px;font-size:152px;line-height:148px}.ans{font-size:112px;line-height:124px}.sub{top:918px;left:91px;font-size:33px;line-height:45px}.btn{top:1131px;font-size:35px;line-height:42px;padding:25px 46px}',
   post: '.em{top:54px;width:68px}.nm{left:178px;top:62px;font-size:52px}.words{top:147px;font-size:130px;line-height:125px}.ans{font-size:104px;line-height:114px}.sub{top:654px;left:91px;font-size:31px;line-height:42px}.btn{top:852px;font-size:32px;line-height:39px;padding:23px 42px}'
 });
+/* room round each line, so the soft edge it leaves and arrives with never trims a letter or its light */
+const ROOM = PLANS ? '.words{display:grid;justify-items:start}.words p,.got{padding:.3em;margin:-.3em}' : '';
 if (PLANS) Object.assign(AT, {
   story: LIKE.story + '.em{top:248px;width:88px}.nm{left:200px;top:258px;font-size:68px}.nm.ask{top:248px;font-size:88px}.got{top:362px;font-size:127px}.more{top:508px;left:91px}.get2{top:584px}',
   post: LIKE.post + '.em{top:58px;width:84px}.nm{left:194px;top:68px;font-size:64px}.nm.ask{top:58px;font-size:84px}.got{top:160px;font-size:118px}.more{top:290px;left:91px;width:auto}.get2{top:352px}'
@@ -60,6 +62,8 @@ function movement(T) {
     nm.style.visibility = q > 0 ? 'visible' : 'hidden'; nm.style.opacity = Math.min(1, q * 3); nm.style.transform = 'translateX(' + (X - NX) + 'px)'; nm.style.webkitMaskImage = 'linear-gradient(90deg,transparent ' + (e * .2 - X + P) + 'px,#000 ' + (e - X + P - 4) + 'px)';
     nm.style.textShadow = '0 0 .22em color-mix(in srgb,var(--a) ' + 60 * g + '%,transparent),0 0 .7em color-mix(in srgb,var(--a) ' + 65 * g + '%,transparent)';
   };
+  /* v of a line shown, from the left, its edge soft */
+  const wipe = (e, v) => { const x = -4 + v * 122; e.style.webkitMaskImage = v > 1.5 ? 'none' : 'linear-gradient(90deg,#000 ' + (x - 16) + '%,transparent ' + x + '%)'; if (v <= 1) e.style.opacity = v > 0 ? 1 : 0; };
   window.SEEK = (t) => {
     if (nm) comeOut(nm, part(t, T.name, T.name + .7) - (got ? part(t, T.back, T.back + .5) : 0), t - T.name);
     $$('.x').forEach((p, i) => {
@@ -70,15 +74,15 @@ function movement(T) {
     const s = $$('.sub span'); if (s.length) s.forEach((l, i) => rise(l, part(t, T.sub + .16 * i, T.sub + .16 * i + .55), 24)); else rise($('.sub'), part(t, T.sub, T.sub + .55), 34); rise($('.btn'), part(t, T.get, T.get + .55), 30);
     if (!got) return;
     /* everything goes back the way it came, the last line first. The emblem never moves: the question comes out of it where the name was, and the answer is written under it as Just Solva was. Nothing stands above the emblem, on request */
-    $$('.words p').forEach((p, i, a) => { const at = T.back + .07 * (a.length - 1 - i), u = io(part(t, at, at + .5)); p.style.clipPath = u > 0 ? 'inset(-30% ' + (u * 118 - 14) + '% -30% -12%)' : 'none'; if (u > 0) p.style.opacity = 1 - part(u, .75, 1); });
+    $$('.words p').forEach((p, i, a) => { const at = T.back + .07 * (a.length - 1 - i), u = io(part(t, at, at + .5)); wipe(p, u > 0 ? 1 - u : 2); });
     ['.sub', '.btn'].forEach((q) => { const u = part(t, T.back, T.back + .3); if (u > 0) $(q).style.opacity = 1 - u; });
-    comeOut($('.ask'), part(t, T.ask, T.ask + .7), t - T.ask); const g = $('.got em'), v = io(part(t, T.got, T.got + T.wr)); g.style.clipPath = 'inset(-.3em ' + (100 - v * 112) + '% -.3em -.2em)'; g.style.opacity = t > T.got ? 1 : 0;
+    comeOut($('.ask'), part(t, T.ask, T.ask + .7), t - T.ask); wipe($('.got'), io(part(t, T.got, T.got + T.wr)));
     rise($('.more'), part(t, T.more, T.more + .55), 24); rise($('.get2'), part(t, T.get2, T.get2 + .55), 24);
   };
 }
 async function open(shape) {
   const [w, h] = SHAPES[shape], b = await chromium.launch(), p = await b.newPage({ viewport: { width: w, height: h } }); p.on('pageerror', (e) => console.log('PAGE ERROR', e.message));
-  await p.setContent('<!doctype html><style>' + CSS + 'html,body{width:' + w + 'px;height:' + h + 'px}' + AT[shape] + '</style>' + HTML); await p.evaluate(() => document.fonts.ready); await p.evaluate(() => document.fonts.load('700 100px Inter')); await p.waitForTimeout(100); await p.evaluate(movement, TIME);
+  await p.setContent('<!doctype html><style>' + CSS + 'html,body{width:' + w + 'px;height:' + h + 'px}' + AT[shape] + ROOM + '</style>' + HTML); await p.evaluate(() => document.fonts.ready); await p.evaluate(() => document.fonts.load('700 100px Inter')); await p.waitForTimeout(100); await p.evaluate(movement, TIME);
   return { p, seek: (t) => p.evaluate((t) => window.SEEK(t), t), shot: (f) => p.screenshot({ path: f, omitBackground: true }), close: () => b.close() };
 }
 if (require.main === module) (async () => {

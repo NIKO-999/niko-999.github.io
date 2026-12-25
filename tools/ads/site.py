@@ -82,7 +82,8 @@ _p = []
 def second():
     if not _p: import plans; _p.append(plans.Plans(COLOUR, T, None, SIZE, PLACE, '3d/plans', lambda f: clips(f - round(T['clip'] * FPS)), A)); _p[0].load = npy; _p[0].smear = smear
     return _p[0]
-def frame(f): bg = glow(f / FPS); l = second().draw(f / FPS, f) if PLANS and f >= round(T['back'] * FPS) else phone_at(f); return lay(bg if l is None else over(bg, l), words_at(f))
+def frame(f): bg = glow(f / FPS); k = f - round(T['back'] * FPS); l = phone_at(f) if not PLANS or k < 0 else second().draw(f / FPS, f); l = l if not PLANS or not 0 <= k < 4 else fade(phone_at(f), l, (k + 1) / 5);   # it has hardly moved yet: one render gives way to the other unseen
+    return lay(bg if l is None else over(bg, l), words_at(f))
 def still(shape):
     """the moment everything is there, the phone where it was in the first ad's pictures"""
     import film
