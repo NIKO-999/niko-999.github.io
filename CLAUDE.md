@@ -150,6 +150,13 @@ Single-file apps that share a design system:
   Change one and redraw its picture: `ONLY=` on `tools/badge-stills-render.js`,
   `MERGE=1` on `make-badge-stills.py`, and the `s1` in `bdKey` and
   `bdStaticUrl` goes up, never `BD_VER`, which fetches every badge again.
+  THE EIGHT MYTHICS ARE THINGS TOO, on request (`MY_SCENE`, `myKit`), made to be
+  "cleaner and not laggy": parts that never move are welded into one (`bdWeld`),
+  so anything that does move has to be marked with `K.mv` or it stands still. The
+  shelf draws two badges a frame turn about, and none while it is scrolled
+  (`bdScrolling`). The lava, embers and rainbow rings that were laid over them are
+  gone; each stands in one soft light of its own (`MY_GLOW`). Owner and The Eye
+  have shelf pictures too, made by the same tools, and no grey one.
   THE CHRISTMAS MEDALS WERE STICKERS, on request rebuilt "like the globe", in 3D:
   eleven solid things (`XM_SCENE`, scene ids `xm` + the old sticker id) in the
   Festive section of Badges, on request, after the six (`lfXmAll`; no row of their own on You), earned from the log on 1 to 25 December (`lfXmEarn`).

@@ -8,7 +8,11 @@ The six holiday badges and the eleven Christmas medals, made in December 2026, a
 
 ![All seventeen](medals-standard.webp)
 
-A new medal is done when it can be put in that picture and nobody would pick it out as the newer or cheaper one.
+The eight Mythic badges were rebuilt to it the same month, and the owner's words were "I LOVE THEM":
+
+![The eight Mythics](mythics-standard.webp)
+
+A new medal is done when it can be put in these pictures and nobody would pick it out as the newer or cheaper one.
 
 This is a standard for **quality**, not a theme. A summer medal should not have snow on it. It should be as solid, as rich and as alive as these.
 
@@ -18,6 +22,8 @@ This is a standard for **quality**, not a theme. A summer medal should not have 
 |---|---|---|
 | Flat medallions hanging on ribbons | "No I want it to be like the ice globe", "Like 3D" | A medal is a **thing**, not a disc with a picture on it |
 | The right shapes in pale, matte colour | "I meant like the quality of [the] real badge" | Good modelling is not enough. The **finish** makes it precious instead of a toy |
+
+Of the Mythics they asked for "cleaner and not laggy". Clean means the object is the show: nothing is laid over it, and one soft light stands behind it. The lava, embers, rainbow rings and sparks that used to be drawn on top of the Mythics were all taken away.
 
 They also asked for time to be taken over it, and for a second agent to check the quality. Do both.
 
@@ -44,7 +50,8 @@ They also asked for time to be taken over it, and for a second agent to check th
 Everything is in `lift/index.html`, in three.js, with no model files and no downloads.
 
 - `BD_SCENE` holds the six holiday badges, `XM_SCENE` the eleven medals. **Start by reading `xmaseve` (the globe) and `XM_SCENE.tree`.**
-- `fvKit` is the shared kit and `xmKit` adds to it. Use them, so a new medal has the same materials:
+- `MY_SCENE` holds the eight Mythics, and `MY_GLOW` the colour of the light behind each.
+- `fvKit` is the shared kit, `xmKit` adds to it and `myKit` adds to that. Use them, so a new medal has the same materials:
 
 | Helper | Gives you |
 |---|---|
@@ -58,12 +65,30 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 | `K.sweep`, `K.cut`, `K.turn`, `K.block`, `K.tube` | the shapes most things are made from |
 | `K.hit`, `K.wob`, `K.spin`, `K.up`, `K.burst` | what happens on a tap |
 | `K.fit(scale, y)` | sizes the finished thing to the frame |
+| `K.body(points, radius, colour)` | anything long and bending: a snake, a horn, a wire |
+| `K.fire([...])` | real moving fire |
+| `K.pearl(colour)` | lacquer whose colour slides as it turns |
+| `K.tag(words, ...)` | a small name plate in gold on black |
+| `K.mv(part)` | marks a part that moves (see below) |
 
 `A.hi` is true for the big version you open and false for the small moving one on the shelf. Use fewer parts when it is false.
+
+## Keeping it smooth
+
+A phone pays for every separate part it draws, over and over. Up to four badges move on the shelf at once.
+
+- **Mark what moves, weld the rest.** Wrap each part that turns or lifts in `K.mv(...)` and finish with `bdWeld(A.g)`, as `MY_SCENE` does. It melts everything else of one material into a single piece. The sea serpent went from 51 parts to 21 and looks the same. **A part that moves but isn't marked will stand still**, so check it moves.
+- **Aim for 22 parts or fewer**, 16,000 triangles on the shelf and 60,000 opened. A test holds the Mythics to this.
+- **Let the graphics card do the moving** where it can: the fire and the pearl live in the shader and cost the page nothing.
+- **No blur, glow or filter in the page that changes every frame.** That was most of the old lag.
+- **Nothing on the shelf is built or drawn while it is being scrolled** (`bdScrolling`), and two are drawn a frame, turn about. Leave that in.
+
+On the same test, a shelf of all eight went from 4 frames a second to 40 standing still and 60 scrolling. That was on a machine with no graphics chip, so it shows the difference, not what a phone gets.
 
 ## Mistakes already made, so they are not made again
 
 - **Big flat glossy faces flash white as they turn.** The gingerbread man went chalky all at once because his whole front faces one way. Give wide flat faces a nearly matte finish and keep the shine for curves and small parts.
+- **A rainbow is not a jewel.** Every colour at once made the 5M a beach ball. Three deep ones that belong together made it pearl.
 - **Colours come out pastel** if a non-metal takes the full studio light. `K.mat` already allows for it, so don't build materials by hand.
 - **Glow hides the shadows.** Keep `emissive` very low except on real lights, such as a flame.
 - **Judging the shape alone.** The first set was approved on its shapes and still looked like toys. Always judge next to the real badges.
@@ -105,7 +130,7 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 - [ ] Nothing pokes through, has a hole in it or is cut off by the frame, at rest or tapped
 - [ ] It has its own tap, and it settles back
 - [ ] The not-yet-won picture is fully grey
-- [ ] Up to about 87,000 triangles when opened and 24,000 on the shelf, the most any medal uses now
+- [ ] 22 parts or fewer, about 60,000 triangles opened and 16,000 on the shelf (some Christmas medals use more; new ones shouldn't)
 - [ ] Another agent has scored it 8 or more
 
 ## Don't break these
