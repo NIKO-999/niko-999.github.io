@@ -9,6 +9,11 @@ Two packages, on request: **Solva** and **Solva Food**, which ends on **Coming s
     DIR=work node tools/stories/film.js food            # the frames, in work/film
     ffmpeg -framerate 30 -i work/film/food/%04d.png -vf tpad=stop_mode=clone:stop_duration=1 -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p -movflags +faststart food.mp4
 
+**The cycle film** is one of its own, on request, "to get to understand how it works", 25 seconds: the ring counts a cycle round a day at a time and goes into the phone, one press on Log period lifts it off and starts it again at day 1, what is tapped comes off the glass and then flies into the coach's advice, and the next seven days come up a line at a time. Everything on the phone is the real app being used (`cycle-app.js`), and everything that lifts off is cut out of that same take, so none of it can say what the app does not.
+
+    DIR=work node tools/stories/cycle-app.js            # the app, filmed
+    DIR=work node tools/stories/cycle.js 4 0            # a quarter of the frames, in work/film/cycle
+
 `list.js` is every line and screen. `stage.html` is the studio: `pose` stands the phones up and draws them again upside down for the floor.
 
 - Nothing that matters is above 250 or below 1680, where Instagram puts its own things. The button is where a link sticker goes over it.

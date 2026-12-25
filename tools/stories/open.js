@@ -1,7 +1,7 @@
 /* opens the studio (stage.html) with every screen on hand */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), http = require('http');
 const root = path.join(__dirname, '../..'), DIR = path.resolve(process.env.DIR || '.'), RAW = DIR + '/raw', SCR = DIR + '/screens', LIST = require('./list.js');
-const T = { html: 'text/html', js: 'text/javascript', png: 'image/png', woff2: 'font/woff2' };
+const T = { html: 'text/html', js: 'text/javascript', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2' };
 async function open(Q) {
   fs.mkdirSync(SCR, { recursive: true });
   const s = http.createServer((q, r) => { const u = q.url.split('?')[0], f = u.startsWith('/__s/') ? SCR + u.slice(4) : u.startsWith('/__r/') ? RAW + u.slice(4) : root + u; if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
