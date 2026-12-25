@@ -183,7 +183,9 @@ Single-file apps that share a design system:
   colour (`signoff`), on request; the widgets and Watch are drawn off
   `ios-wrapper/native`. Solva is ON the App Store (since
   November 2026), so nothing on the site says coming soon: Get Solva sits in the
-  bar and again at the foot, and the bar's goes while the foot's is up. The closing list (`extras`) is four features the owner
+  bar, and at the foot it is a faint Get now under the word Solva that slides out
+  from behind the icon with it, on request, in place of a white button. The bar's
+  goes while that one is up. The closing list (`extras`) is four features the owner
   named, each with a small drawing in place of a tick: warm-ups and drop sets,
   the cycle, the calendar as that look draws it, and friends. A change to either is made here too. The globe's 184 million is IHRSA's count for
   2019; the 230 million often quoted was its goal for 2030, not a count.
@@ -333,9 +335,11 @@ Single-file apps that share a design system:
   protein bar). The brand is what follows "by" or "brand", or the front of the
   name where this phone already has that brand. `fuSayFill` fills only what
   was said, and nothing is kept until the button at the foot is pressed.
-  TAP TO TALK IS ONE PRESS FROM ANY SCREEN, on request ("as easy and as
-  understanding as it can be"): a microphone stands between the bar and the
-  plus (`#fuBarSay`, App Store only) and opens the add page already listening.
+  THE MICROPHONE IS IN THE ADD PAGE'S SEARCH BOX AND NOT ON THE MAIN SCREEN. One
+  stood between the bar and the plus on every screen, on request, and was taken
+  off on request ("for now"), after five other places were drawn: top of Today, on
+  each meal, above the plus, the middle of the bar, a line under the ring. Try
+  again still opens the add page listening (`o.hear`).
   THE MEAL SAID IS THE MEAL IT GOES TO (`fuSayMeal`: "for breakfast", "to my
   snacks"); with none said it is the clock's.
   REMOVING IS SAID THE SAME WAY: a sentence that OPENS on remove, delete, clear

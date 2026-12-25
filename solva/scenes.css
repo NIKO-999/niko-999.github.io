@@ -51,10 +51,10 @@
 @media(max-width:350px){.xs4 li{padding-left:15px;gap:9px}.xs4 h3{font-size:17.5px}}
 
 /* the last thing on the page is the way to get it */
-.go{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);z-index:6;min-width:200px;padding:0 30px;border-radius:99px;font-size:18px;font-weight:650;line-height:54px;text-align:center;text-decoration:none;white-space:nowrap;background:#fff;color:#000}
-.dawn .go{background:#fffcf4;color:#2b3a22}
-.go:active{opacity:.85}
-@media(max-height:560px){.go{bottom:56px;line-height:46px}}
+.go{position:absolute;left:50%;visibility:hidden;z-index:4;padding-right:28px;font-size:19px;font-weight:500;line-height:48px;text-decoration:none;white-space:nowrap;color:rgba(255,255,255,.85);will-change:transform}
+.dawn .go{color:rgba(43,58,34,.88)}
+.go:active{color:#fff}.dawn .go:active{color:#000}
+@media(max-height:560px){.go{font-size:16px;line-height:44px}}
 @media(max-height:460px){.fin img,.dawn .ic{width:96px;margin-left:-48px}.fin .tx p,.dawn .tx p{margin-top:6px;font-size:15px}}
 
 /* the name beside the icon, and its light */
