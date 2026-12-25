@@ -1,0 +1,134 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Solva on the Watch: the app's own card</title>
+<style>
+@font-face{font-family:Lexend;font-weight:300;src:url('../../ios-wrapper/native/Solvas/Lexend-Light.ttf')}
+@font-face{font-family:Lexend;font-weight:400;src:url('../../ios-wrapper/native/Solvas/Lexend-Regular.ttf')}
+@font-face{font-family:Lexend;font-weight:500 700;src:url('../../ios-wrapper/native/Solvas/Lexend-Medium.ttf')}
+@font-face{font-family:InterV;font-weight:100 900;src:url('../../arc/fonts/Inter.woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#2a2a2d;font-family:InterV,Inter,system-ui;-webkit-font-smoothing:antialiased;color:var(--ink)}
+/* sizes: 46mm, then what 41mm changes */
+:root{--W:208px;--H:248px;--R:54px;--pad:14px;--in:6px;--nm:18px;--big:34px;--bt:46px;--count:62px;--top:32px;--gap:6px}
+.s41{--W:176px;--H:215px;--R:45px;--pad:11px;--in:5px;--nm:16px;--big:30px;--bt:42px;--count:52px;--top:29px;--gap:5px}
+.gold{--ink:#f7f7f8;--dim:#a3a3a9;--card:#141416;--box:#222226;--tint:#322a20;--ac:#d3a566;--on:#14100a;--off:#6a6a70;--warm:#d3a566;--nw:700;--nb:700;--line:#26262a}
+.gold.ember{--tint:#351a10;--ac:#ff6b35;--on:#1c0704;--warm:#ff6b35}
+.solvas{--ink:#f5f5f2;--dim:#b2b2b6;--card:#141415;--box:#242426;--tint:#24301c;--ac:#7ba649;--on:#0d150c;--off:#6c6c70;--warm:#f0a771;--nw:400;--nb:400;--line:#262628;font-family:Lexend}
+.row{display:flex;gap:22px;padding:22px;width:max-content}
+.bez{background:#0a0a0b;padding:9px;border-radius:calc(var(--R) + 9px);box-shadow:0 0 0 1px #3c3c40}
+.scr{position:relative;width:var(--W);height:var(--H);border-radius:var(--R);background:#000;overflow:hidden}
+.clk{position:absolute;top:9px;right:27px;font:600 15px/18px InterV,system-ui;color:#fff;font-variant-numeric:tabular-nums}
+.ttl{position:absolute;top:9px;left:27px;font-size:14px;line-height:18px;font-weight:500;color:var(--dim)}
+.s41 .clk,.s41 .ttl{top:8px}.s41 .clk{right:23px}.s41 .ttl{left:23px}
+.art{position:absolute;left:0;top:0;width:100%;display:block}
+/* the card. Its foot follows the screen's own corner, so card and case are one curve */
+.card{position:absolute;left:var(--in);right:var(--in);background:var(--card);border:1px solid var(--line);padding:0 var(--pad)}
+.foot{bottom:var(--in);border-radius:24px 24px calc(var(--R) - var(--in)) calc(var(--R) - var(--in))}
+.live{border-color:color-mix(in srgb,var(--ac) 55%,transparent);box-shadow:0 0 9px color-mix(in srgb,var(--ac) 34%,transparent)}
+.nm{font-weight:600;font-size:var(--nm);line-height:22px;white-space:nowrap}
+.solvas .nm{font-weight:400}
+.sub{font-size:13px;line-height:17px;color:var(--dim);white-space:nowrap}
+.btn{height:var(--bt);border-radius:99px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:17px;background:var(--ac);color:var(--on);white-space:nowrap}
+.solvas .btn{font-weight:500}
+.btn.q{background:var(--box);color:var(--ink);font-size:16px}
+.solvas .wet .btn.q{background:#000;color:#a9cc78}
+.at{position:absolute;left:14px;right:14px;bottom:10px}
+.s41 .at{left:11px;right:11px;bottom:8px}
+.dots{display:flex;gap:5px;align-items:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--off)}.dots i.on{background:var(--ac)}
+.dots svg{width:12px;height:12px;display:block}.solvas .dots{gap:3px}.s41.solvas #set .nm{font-size:15px}.s41.solvas .dots svg{width:11px;height:11px}.s41.solvas .dots{gap:2px}
+.hd{display:flex;justify-content:space-between;align-items:center}
+.num{font-variant-numeric:tabular-nums;font-weight:var(--nb);letter-spacing:-.02em}
+.ic{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* set */
+.bx{display:grid;grid-template-columns:1.62fr 1fr;gap:var(--gap)}
+.b{background:var(--box);border-radius:14px;text-align:center;border:1.5px solid transparent}
+.b.sel{background:var(--tint);border-color:var(--ac)}
+.b .num{font-size:var(--big);line-height:1.1;display:block;font-weight:600}.solvas .b .num{font-weight:400}
+.b.sel .num{color:var(--ac)}.solvas .b.sel .num{color:#a9cc78}
+.b em{font-style:normal;font-size:13px;line-height:15px;color:var(--dim);display:block}
+/* rest */
+.count{position:absolute;left:0;right:0;text-align:center;font-size:var(--count);line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;font-weight:700}
+.solvas .count{font-weight:300}
+.bar{position:absolute;left:20px;right:20px;height:4px;border-radius:4px;background:#5a5a60}.bar b{display:block;height:100%;border-radius:4px;background:var(--ac)}
+.solvas .wet .bar{background:rgba(255,255,255,.4)}.solvas .wet .bar b{background:#f3efd8}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.next{height:46px;border-radius:20px;top:var(--top);display:flex;align-items:center;justify-content:space-between}
+.next .nm{font-size:15px;line-height:19px}
+/* week */
+.wk{display:flex;justify-content:space-between}
+.wk div{width:18px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;line-height:14px;color:var(--dim);font-weight:600}
+.wk u{width:14px;height:14px;border-radius:50%;border:2px solid var(--off);display:block}.wk .on u{background:var(--ac);border-color:var(--ac)}.wk .now u{border-color:#c9c9ce}
+.wk .on,.wk .now{color:var(--ink)}.wk svg{width:18px;height:18px;display:block;margin:-2px 0}
+.stk{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:18px;font-weight:500}
+.stk .ic{color:var(--warm)}.solvas .stk .ic{color:#7ba649}
+/* finished */
+.tick{width:34px;height:34px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;flex:none}
+.gold .tick{box-shadow:0 0 9px color-mix(in srgb,var(--ac) 40%,transparent)}
+.tiles{position:absolute;left:var(--in);right:var(--in);bottom:var(--in);display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.t{background:var(--card);border:1px solid var(--line);border-radius:18px;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.s41 .t{height:67px}
+.t:nth-child(3){border-bottom-left-radius:calc(var(--R) - var(--in))}.t:nth-child(4){border-bottom-right-radius:calc(var(--R) - var(--in))}
+.t .num{font-size:24px;line-height:28px;font-weight:600}.solvas .t .num{font-weight:400}.s41 .t .num{font-size:21px;line-height:25px}
+.t span{font-size:13px;line-height:16px;color:var(--dim)}
+.t.rec{background:var(--tint);border-color:color-mix(in srgb,var(--warm) 45%,transparent)}.t.rec .num,.t.rec span{color:var(--warm)}
+.solvas .t.rec{background:#2b1d13}
+</style></head><body><script>
+const Q=new URLSearchParams(location.search),big=Q.get('size')!=='41',sv=Q.get('look')==='solvas';
+document.body.className=(big?'s46 ':'s41 ')+(sv?'solvas':'gold'+(Q.get('look')==='ember'?' ember':''));
+const W=big?208:176,H=big?248:215,v=(a,b)=>big?a:b;
+const hx=n=>'#'+n.toString(16).padStart(6,'0');
+/* SolvasArt.swift, the night picture, number for number */
+const G=[0x1d3a22,0x214226,0x254a29,0x234626,0x1f3f22,0x1b381e,0x172f19];
+function terraces(w,h,top,sun,seed,k,n=6,ph=0){let sd=seed;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;let o=`<circle cx="${sun[0]}" cy="${sun[1]}" r="${sun[2]}" fill="#f3efd8"/>`;
+ const c1=[w*.32,top-k],m=[w*.46,top-k*.4];
+ o+=`<path fill="#16261a" d="M-10 ${top-4}C${w*.2} ${top-k*.9} ${c1} ${m}C${m[0]*2-c1[0]} ${m[1]*2-c1[1]} ${w*.8} ${top-k*.8} ${w+10} ${top-k*.3}V${h}H-10Z"/>`;
+ for(let i=0;i<n;i++){const t=i/(n-1),y=top+(h-top)*Math.pow(t,1.25)*.93,a=10+t*26,p=i*.95+ph,lean=i%2?14:-22;
+  const e=x=>{const u=x/w;return y+Math.sin(u*3.6+p)*a+Math.sin(u*8+p*1.7)*a*.22-(u-.5)*lean*t};
+  let l='';for(let x=-10;x<=w+10;x+=10)l+=(l?'L':'M')+x+' '+e(x).toFixed(1);
+  o+=`<path fill="${hx(G[i])}" d="${l}L${w+10} ${h+10}L-10 ${h+10}Z"/><path fill="none" stroke="#7fae6a" stroke-width="${1+t*1.6}" opacity="${.55-.25*t}" d="${l}"/>`;}
+ return o}
+function frond(){const L=118,n=22,at=t=>[t*L,-Math.sin(t*2.1)*L*.16];let o='';for(let i=0;i<n;i++){const t=.1+.86*(i>>1)/(n/2-1),p=at(t),s=i%2?1:-1,ll=L*.3*Math.sin(Math.PI*(.2+t*.72)),g=(s*(58-26*t)-10+t*14)*Math.PI/180,e=[p[0]+Math.cos(g)*ll,p[1]+Math.sin(g)*ll],nx=-Math.sin(g)*ll*.12,ny=Math.cos(g)*ll*.12,mx=(p[0]+e[0])/2,my=(p[1]+e[1])/2;o+=`<path fill="${i%4<2?'#6c9440':'#7ba045'}" d="M${p}Q${mx+nx} ${my+ny} ${e}Q${mx-nx} ${my-ny} ${p}Z"/>`}
+ let r='M0 0';for(let i=1;i<=20;i++)r+='L'+at(i*.05);return o+`<path d="${r}" fill="none" stroke="#6c9440" stroke-width="2.2"/>`}
+const LP='M5 35C2 16 14 4 36 4C38 26 24 39 5 35Z';
+const leaf=(on,i=1)=>`<svg viewBox="0 0 44 44"><path d="${LP}" fill="${on==1?(i%3?'#7ba649':'#5f9340'):on==2?'none':'#6c6c70'}" ${on==2?'stroke="#f0a771" stroke-width="4"':''}/></svg>`;
+const flower=(n,on,s)=>{let o='';for(let i=0;i<n;i++)o+=`<g transform="rotate(${i*360/n} 26 26)"><path d="M26 25C17 20 16 7 24 2.5C34 3 36 15 26 25Z" fill="${i<on?'#f0a771':'#6c6c70'}"/>${i<on?'<path d="M26 25C22 21 21.5 15 24 11C29 13 30 20 26 25Z" fill="#fbe3ae"/>':''}</g>`;return `<svg viewBox="0 0 52 52" width="${s}" height="${s}" style="flex:none">${o}</svg>`};
+const I={clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bar:'<path d="M3 10v4M6.5 7v10M17.5 7v10M21 10v4M6.5 12h11"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',flame:'<path fill="currentColor" stroke="none" d="M12.6 2c.6 3.6-1.3 5-2.7 6.900C8.600 10.600 7 12.200 7 15a5.500 5.500 0 0 0 11 0c0-2.300-1-4-1.900-5.300-.4 1.200-1 1.900-1.900 2.300.6-3.600-.3-7.200-1.600-10z"/>',sprout:'<path fill="currentColor" stroke="none" d="M11 21v-8C6 13 3 10 3 5c5 0 8 2 9 6 1-3 4-5 9-5 0 5-3 8-8 8v7z"/>',medal:'<path fill="currentColor" d="M7.500 4h9v5.500a4.500 4.500 0 0 1-9 0z"/><path d="M7.500 5.500H4c0 3.500 1.200 5 3.800 5.500M16.500 5.500H20c0 3.500-1.200 5-3.800 5.500M12 14v5M8.500 20h7"/>'};
+const ic=(k,s=15,w=2)=>`<svg class="ic" viewBox="0 0 24 24" style="width:${s}px;height:${s}px;stroke-width:${w}">${I[k]}</svg>`;
+const dots='<span class="dots">'+(sv?leaf(1,1)+leaf(1,2)+leaf(0):'<i class="on"></i><i class="on"></i><i></i>')+'</span>';
+const scr=(id,h,c='')=>`<div class="bez"><div class="scr ${c}" id="${id}">${h}<span class="clk">10:09</span></div></div>`;
+const hills=(h,top,sun,seed,fr)=>`<svg class="art" viewBox="0 0 ${W} ${h}" height="${h}">${terraces(W,h,top,sun,seed,14)}<defs><linearGradient id="fd" x2="0" y2="1"><stop offset=".58" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient></defs><rect width="${W}" height="${h}" fill="url(#fd)"/>${fr?`<g transform="translate(-6 ${v(44,38)}) rotate(-14) scale(.78)">${frond()}</g>`:''}</svg>`;
+/* the app's own three waves behind a rest */
+const waves=top=>`<svg class="art" style="top:${top}px" width="${W}" height="${H-top}" viewBox="0 0 390 170" preserveAspectRatio="none"><path d="M0 34C70 4 130 6 195 28S330 56 390 22V170H0Z" fill="#35602c"/><path d="M0 54C80 26 150 32 215 46S340 64 390 44V170H0Z" fill="#264a21"/><path d="M0 74C90 50 160 58 240 68S350 80 390 64V170H0Z" fill="#173215"/></svg>`;
+const next=live=>`<div class="card next ${live?'live':''}" data-f><div><div class="nm">Hack squat</div><div class="sub">Set 3 · 152.5 × 6</div></div>${dots}</div>`;
+
+const today=scr('today',(sv?hills(v(126,112),v(56,50),[v(112,96),v(43,38),v(13,11)],9,1):'<span class="ttl">Today</span>')+
+`<div class="card foot" data-f style="top:${sv?v(80,72):v(32,29)}px;display:flex;flex-direction:column;padding-top:${sv?v(9,6):v(15,12)}px">
+<div class="num" style="font-size:${sv?v(29,25):v(34,30)}px;line-height:1.15;padding-left:3px">Legs A</div>
+<div class="sub" style="padding-left:3px;margin-top:${sv?1:3}px;font-size:14px">Quads, calves, abs</div>
+<div class="sub" style="padding-left:3px;margin-top:${sv?v(6,4):v(16,11)}px;display:flex;gap:4px;align-items:center;color:var(--ink);letter-spacing:-.01em">${v(ic('clock',14),'')}<span>~55 min</span>${v('<i style="width:5px"></i>','')}${v(ic('bar',15),'·')}<span>7 exercises</span></div>
+<div class="btn" data-t data-f style="position:absolute;left:${v(8,7)}px;right:${v(8,7)}px;bottom:${v(8,7)}px">Start</div></div>`);
+
+const D=['M','T','W','T','F','S','S'];
+const week=scr('week',`<span class="ttl">This week</span><div class="card foot" data-f style="top:${v(32,29)}px">
+<div style="display:flex;align-items:center;justify-content:center;gap:${v(14,11)}px;margin-top:${v(22,16)}px">${sv?flower(5,2,v(74,64)):`<svg width="${v(70,60)}" height="${v(70,60)}" viewBox="0 0 70 70"><g fill="none" stroke-width="7"><circle cx="35" cy="35" r="30" stroke="#6a6a70"/><circle cx="35" cy="35" r="30" stroke="#d6d6da" stroke-linecap="round" stroke-dasharray="75.400 188.500" transform="rotate(-90 35 35)"/></g><g transform="translate(20.500 19) scale(1.200)" fill="#f7f7f8">${I.flame.replace('currentColor','#f7f7f8')}</g></svg>`}
+<div><div class="num" style="font-size:${v(38,33)}px;line-height:1.05;white-space:nowrap">2<span style="color:var(--dim)">${v(" / ","/")}5</span></div><div class="sub">workouts</div></div></div>
+<div class="wk" style="margin-top:${v(20,16)}px">${D.map((d,i)=>`<div class="${i<2?'on':i==2?'now':''}">${sv?leaf(i<2?1:i==2?2:0,i+1):'<u></u>'}${d}</div>`).join('')}</div>
+<div class="stk" style="margin-top:${v(19,14)}px">${ic(sv?'sprout':'flame',16)}<span>7-week streak</span></div></div>`);
+
+const set=scr('set',`<span class="ttl">Set 3 of 3</span><div class="card live" data-f style="top:${v(33,30)}px;bottom:${v(63,56)}px;border-radius:26px;padding:${v(11,8)}px ${v(9,8)}px 0;left:8px;right:8px">
+<div class="hd" style="padding:0 ${v(6,5)}px"><span class="nm">Hack squat</span>${dots}</div><div class="sub" style="padding:0 ${v(6,5)}px;margin-top:1px">Last 150 × 10</div>
+<div class="bx" style="position:absolute;left:${v(8,7)}px;right:${v(8,7)}px;bottom:${v(8,7)}px;"><div class="b sel" data-t style="padding:${v(12,8)}px 0 ${v(10,6)}px"><span class="num">152.5</span><em>kg</em></div><div class="b" data-t style="padding:${v(12,8)}px 0 ${v(10,6)}px"><span class="num">6</span><em>reps</em></div></div></div>
+<div class="at"><div class="btn" data-t data-f>${sv?`<svg width="17" height="17" viewBox="0 0 44 44"><path d="${LP}" fill="#0d150c"/><path d="M8 37L27 15" stroke="#7ba649" stroke-width="3"/></svg>`:ic('check',18,2.800)}Done</div></div>`);
+
+const rest=scr('rest',(sv?waves(v(72,64)):'')+`<span class="ttl">Rest</span>${next(0)}
+<div class="count" style="top:${v(100,86)}px">1:24</div><div class="bar" data-f style="top:${v(174,148)}px"><b style="width:70%"></b></div>
+<div class="at two"><div class="btn q" data-t data-f>+15s</div><div class="btn q" data-t data-f>Skip</div></div>`,'wet');
+const ready=scr('ready',(sv?waves(v(72,64)):'')+`<span class="ttl">Rest over</span>${next(1)}
+<div class="count" style="top:${v(106,91)}px;font-size:${v(50,43)}px">Ready</div><div class="bar" data-f style="top:${v(174,148)}px"><b style="width:100%"></b></div>
+<div class="at"><div class="btn" data-t data-f>Start set 3</div></div>`,'wet');
+
+const T=[['52','min'],['21','sets'],['9,840','kg'],['1','record']];
+const done=scr('done',(sv&&big?`<svg class="art" viewBox="0 0 ${W} ${v(78,72)}" height="${v(78,72)}"><g transform="translate(${W+4} ${v(42,38)}) rotate(158) scale(.58)">${frond()}</g></svg>`:'')+'<span class="ttl">Finished</span>'+
+`<div style="position:absolute;left:${v(14,12)}px;top:${v(38,34)}px;display:flex;align-items:center;gap:10px"><span class="tick">${sv?`<svg width="20" height="20" viewBox="0 0 44 44"><path d="${LP}" fill="#fff"/><path d="M8 37L27 15" stroke="#5f9340" stroke-width="3"/></svg>`:ic('check',20,3)}</span><span class="num" style="font-size:${v(26,23)}px;line-height:32px">Legs A</span></div>
+<div class="tiles">${T.map((t,i)=>`<div class="t ${i==3?'rec':''}" data-f><span class="num" style="display:flex;align-items:center;gap:5px;color:${i==3?'var(--warm)':'var(--ink)'}">${i==3?(sv?flower(5,5,22):ic('medal',19,2.200)):''}${t[0]}</span><span>${t[1]}</span></div>`).join('')}</div>`);
+document.body.innerHTML='<div class="row">'+today+week+set+rest+ready+done+'</div>';
+</script></body></html>

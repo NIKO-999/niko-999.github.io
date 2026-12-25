@@ -139,7 +139,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     // ── The Home Screen icon follows the app's colour. An empty name is the one the app ships with. iOS shows its own note each time it changes, so it is only asked when it would really change.
     @objc func setIcon(_ call: CAPPluginCall) {
         let asked = call.getString("name") ?? ""
-        let known = ["AppIcon-Gold", "AppIcon-Graphite", "AppIcon-Ember", "AppIcon-Green", "AppIcon-Teal", "AppIcon-Pink", "AppIcon-Solvas"]
+        let known = ["AppIcon-Violet", "AppIcon-Gold", "AppIcon-Graphite", "AppIcon-Ember", "AppIcon-Green", "AppIcon-Teal", "AppIcon-Pink", "AppIcon-Solvas"]
         let name: String? = known.contains(asked) ? asked : nil
         DispatchQueue.main.async {
             guard UIApplication.shared.supportsAlternateIcons else { call.resolve(["ok": false]); return }
@@ -348,7 +348,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
             let accent = call.getString("accent") ?? "#a3e635"
             let startMs = call.getDouble("start") ?? 0
             let start = startMs > 0 && startMs < ms ? Date(timeIntervalSince1970: startMs / 1000) : Date()
-            toWatch("next", next); toWatch("restEnd", ms)
+            toWatch("next", next); toWatch("restStart", start.timeIntervalSince1970 * 1000); toWatch("restEnd", ms)
             cancelRestNote()
             Task {
                 for a in Activity<LiftRestAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }

@@ -36,7 +36,7 @@
 @font-face { font-family: 'LfCond'; src: url('st/cond.woff2') format('woff2'); font-weight: 800; font-display: block; }
 
 :root {
-  --cy: #e0527a; --cy-i: #ff8fae; --on-cy: #1b0710; --cyo: #35b9a6;
+  --cy: var(--cyd, #8a4cc9); --cy-i: var(--cyd-i, #b57df2); --on-cy: var(--cyd-on, #ffffff); --cyo: var(--cyd-o, #cca4f5);
   --bg: #000000;
   --card: #141417;
   --card2: #1e1e22;
@@ -89,7 +89,7 @@
    the phone unless You says otherwise; the attribute is set before the
    first paint by the script in the head, so nothing flashes. */
 :root[data-mode="light"] {
-  --cy: #d6336a; --cy-i: #b01f52; --on-cy: #ffffff; --cyo: #138a78;
+  --cy: var(--cyl, #582b8d); --cy-i: var(--cyl-i, #6a32b0); --on-cy: var(--cyl-on, #ffffff); --cyo: var(--cyl-o, #a376d6);
   --cal: #0f8a5c; --cal-t: #0b6a47; --on-cal: #ffffff; --cl-red: #d93036;
   --lsh: #b4561c; --lsl: #0f8a5c;
   --bg: #f2f2f7;
@@ -1130,7 +1130,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-gq-b > span { flex: 1; }
 .lf-gq-b .lf-ic { width: 18px; height: 18px; color: var(--quiet); }
 .lf-gq-b.is-s { justify-content: center; border-bottom: 0; min-height: 48px; color: var(--quiet); font-size: 14px; padding: 0; }
-/* THE CYCLE CARD, in the middle like the question: rows with a pink sign, a pink pill, two pages. */
+/* THE CYCLE CARD, in the middle like the question: rows with a sign and a pill in the cycle's colour, two pages. */
 .lf-cyon .lf-gq-c { padding: 22px 0 6px; }
 .lf-cyon .lf-cya-w { margin: 0; padding: 0; }
 .lf-cyon .lf-cya-p { padding: 0; position: relative; display: flex; flex-direction: column; }
@@ -1547,7 +1547,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-twb span { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 0 8px; transition: color .25s; } .lf-twb b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lf-twb .on { color: var(--ink); } .lf-twb i { display: flex; flex: none; gap: 4px; font-style: normal; font-variant-numeric: tabular-nums; } .lf-twb s { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, currentColor 30%, transparent); } .lf-twb s.d { background: currentColor; }
 .lf-twb u { position: absolute; z-index: 1; left: 0; bottom: 4px; width: 50%; height: 2px; border-radius: 2px; background: var(--log-g, var(--log)); opacity: 0; transition: transform .32s var(--ease), opacity .2s; } .lf-twb.is-me u { opacity: 1; } .lf-twb.is-th u { opacity: 1; transform: translateX(100%); } @media (prefers-reduced-motion: reduce) { .lf-twb u { transition: none; } }
 
-/* CYCLE: opt-in, in its own rose and teal and never the accent. A period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is teal. */
+/* CYCLE: opt-in, in the app's own colour, dark for the period and light for ovulation (lfCyTok). A period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is a light dot. */
 .lf-cy-h { display: block; margin-top: 10px; font-size: 22px; line-height: 1.15; font-weight: 750; letter-spacing: -.01em; color: var(--ink); }
 .lf-cy-s { display: block; margin-top: 4px; font-size: 13px; color: var(--dim); }
 .lf-cy-wo { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0 0 12px; padding: 0 12px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); text-align: left; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; } .lf-cy-wo span { flex: 1; min-width: 0; } .lf-cy-wo .lf-ic { flex: none; color: var(--dim); } .lf-cy-wo.is-p { background: color-mix(in srgb, var(--cy) 16%, transparent); } .lf-cy-wo .lf-cym { position: static; flex: none; background: var(--cy); }
@@ -1564,7 +1564,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cyring-c { position: relative; width: 236px; height: 236px; max-width: 100%; }
 .lf-cyring-c svg { display: block; width: 100%; height: 100%; }
 .lf-cyring-c path { fill: none; stroke-width: 12; stroke: color-mix(in srgb, var(--ink) 22%, transparent); }
-.lf-cyring-c path.is-m { stroke: var(--cy); } .lf-cyring-c path.is-o { stroke: var(--cyo); } .lf-cyring-c path.is-w { stroke: color-mix(in srgb, var(--cy) 42%, transparent); }
+.lf-cyring-c path.is-m { stroke: color-mix(in srgb, var(--cyo) var(--f, 0%), var(--cy)); } .lf-cyring-c path.is-o { stroke: var(--cyo); } .lf-cyring-c path.is-w { stroke: color-mix(in srgb, var(--cy) 42%, transparent); }
 .lf-cyr-at { fill: var(--card); stroke: var(--ink); stroke-width: 3.5; }
 .lf-cyring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 40px; }
 .lf-cyring-in small { font-size: 13px; font-weight: 600; color: var(--dim); }
@@ -1604,7 +1604,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cy-act { display: flex; gap: 10px; padding: 12px 16px 16px; }
 .lf-cy-act .lf-btn { flex: 1; white-space: nowrap; padding-left: 10px; padding-right: 10px; }
 .lf-cy-act .lf-btn.is-cyl, .lf-cy-act .lf-btn.is-cys { background: none; min-height: 44px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 22%, transparent); font-size: 14px; }
-.lf-cy-act .lf-btn.is-cyl { box-shadow: inset 0 0 0 1.5px var(--cy); color: var(--cy); }
+.lf-cy-act .lf-btn.is-cyl { box-shadow: inset 0 0 0 1.5px var(--cy); color: var(--cy-i); }
 .lf-cyb-i { width: 17px; height: 17px; flex: none; fill: currentColor; }
 .lf-cyb-i.is-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .lf-cell.is-cyp { color: var(--ink); } .lf-cell.is-cypr { color: var(--dim); }
@@ -1677,7 +1677,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cyc-g svg { display: block; overflow: visible; }
 .lf-cyc-band { fill: var(--ink); opacity: .08; } .lf-cyc-line { fill: none; stroke: var(--dim); stroke-width: 2; stroke-linecap: round; }
 .lf-cyc-dot { fill: var(--ink); } .lf-cyc-ring { fill: var(--cy); opacity: .22; } .lf-cyc-hot { fill: var(--cy); }
-.lf-cyc-note { font-size: 10.5px; font-weight: 700; fill: var(--cy); } .lf-cyc-x { font-size: 10px; fill: var(--dim); }
+.lf-cyc-note { font-size: 10.5px; font-weight: 700; fill: var(--cy-i); } .lf-cyc-x { font-size: 10px; fill: var(--dim); }
 .lf-cyc-c { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: var(--dim); } .lf-cyc-h { margin: 14px 0 4px; }
 .lf-cyk { padding: 2px 0 0; } .lf-cyk-r { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
 .lf-cyk-r > span { width: 128px; flex: none; font-size: 14px; } .lf-cyk-r em { width: 40px; flex: none; text-align: right; font-style: normal; font-size: 13px; color: var(--dim); }
@@ -4908,16 +4908,28 @@ function lfWatchAct() {
     if (cur) {
       var ag = lfAim(cur.e), g = ag.sets[cur.i] || ag.sets[ag.sets.length - 1], s0 = cur.e.sets[cur.i], prevS = cur.i ? cur.e.sets[cur.i - 1] : null;
       var w = s0.w !== '' && s0.w != null ? +s0.w : prevS && prevS.ok ? +prevS.w : g ? +g.w : 0, r = s0.r !== '' && s0.r != null ? +s0.r : prevS && prevS.ok ? +prevS.r : g ? +g.r : (cur.e.tg ? cur.e.tg[1] : 8);
-      o = { n: act.n, ex: cur.e.n, id: cur.e.id, i: cur.i, of: cur.e.sets.length, w: toDisp(w), r: r, u: S.unit, st: S.unit === 'lb' ? 5 : 2.5, bw: !!(exById(cur.e.id) && exById(cur.e.id).t === 'bw') };
+      /* the same set last time, as the row on the screen has it */
+      var lwS = (lastFor(cur.e.id) || [])[cur.i], lw = lwS && lwS.r > 0 ? fmtWS(lwS.w) + ' \u00d7 ' + lwS.r : '';
+      o = { n: act.n, ex: cur.e.n, id: cur.e.id, i: cur.i, of: cur.e.sets.length, ok: cur.e.sets.map(function (z) { return z.ok ? 1 : 0; }), last: lw, w: toDisp(w), r: r, h: lfHold(cur.e) ? 1 : 0, mx: lfMx(cur.e), u: S.unit, st: S.unit === 'lb' ? 5 : 2.5, bw: !!(exById(cur.e.id) && exById(cur.e.id).t === 'bw') };
     } else o = { n: act.n, done: 1 };
   }
   var j = JSON.stringify(o); if (j === lfWatchLast) return; lfWatchLast = j;
   LF_WGT.watchAct({ json: o ? j : '' }).catch(function () {});
 }
-/* WHAT THE WATCH SENDS BACK: a set done (with the weight and reps it was set to), or a workout started. A set is logged by pressing the very check the screen has, so every rule of the app applies to it: records, the rest timer, the Live Activity. */
+/* MORE REST: fifteen seconds, never more than the whole rest again. The Lock Screen and the Watch count to an end they were given, so they are given the new one. */
+function lfRestMore() { if (!act || !act.rest) return; act.rest = Math.min(Date.now(), act.rest + 15000); act.rang = 0; lfLockStart(); lfSaveAct(); lfTick(); }
+/* WHAT THE WATCH SENDS BACK: a set done (with the weight and reps it was set to), a rest skipped or made longer, or a workout started. A set is logged by pressing the very check the screen has, so every rule of the app applies to it: records, the rest timer, the Live Activity. */
 function lfWatchMsg(m) {
   if (!m) return;
   if (m.t === 'start') { if (!act && !woOn(ymd(today())).length) { var rt = lfToday(); if (rt && !lfIsRest()) lfStart(rt); } return; }
+  /* it says WHICH rest, by when that one ends: a message can arrive late, and must not end the rest after it */
+  if (m.t === 'skip' || m.t === 'more') {
+    if (!act || !act.rest || !act.restEx || Math.abs(act.rest + lfRestOf(act.restEx).lo * 1000 - m.end) > 2000) return;
+    if (m.t === 'more') { lfRestMore(); return; }
+    act.rest = 0; act.rang = 0; lfSaveAct(); if ($('#lfExList')) lfPaintSession(); lfTick(); return;
+  }
+  /* FINISHED FROM THE WRIST: only with every set ticked, which is the only time the Watch offers it, so it never has anything to ask */
+  if (m.t === 'fin') { if (act && act.x.length && act.x.every(function (e) { return e.sets.every(function (z) { return z.ok; }); })) lfFinish(); return; }
   if (m.t !== 'set' || !act) return;
   var e = act.x.filter(function (x) { return x.id === m.id; })[0];
   if (!e || !e.sets[m.i] || e.sets[m.i].ok) return;
@@ -6299,7 +6311,7 @@ function lfTrendSheet(k, src) {
       plot.appendChild(lb);
     }
     var x = el('<span></span>'); x.textContent = i % 2 ? '' : MON[w.d.getMonth()].slice(0, 3) + ' ' + w.d.getDate(); $('.lf-vs-x', ch).appendChild(x);
-    /* A WEEK WITH YOUR PERIOD IN IT takes a rose mark under its point, yours only */
+    /* A WEEK WITH YOUR PERIOD IN IT takes the cycle's mark under its point, yours only */
     if (src.mine && lfCyPerIn(w.d, addDays(w.d, 6))) { var cm = el('<i class="lf-vs-cy" aria-hidden="true"></i>'); cm.style.left = pts[i][0] + '%'; plot.appendChild(cm); }
   });
   /* the same key in the chart's title row, and the reason for a dip is the end of the line under the figure rather than a card of its own */
@@ -8531,6 +8543,19 @@ function lfShPal(mode) {
 }
 /* the blurred words behind the lit ones, one small canvas a place, drawn again only when what it says changes */
 var LF_LIT = {}, LF_IN = 2650;
+/* THE NAME, ONE WAY EVERYWHERE, on request ("that's the font standard that I want for our app"): Solva with one capital, Inter at 650, tight, a little over half as tall as the icon beside it, and a soft light in the app's colour behind it. The end of Solva's site is where it comes from, and its figures are LF_NM. Never SOLVA, never another face, Solvas included. The light is made once a colour and laid down as a picture, because a shadow this wide is too much to work out every frame. x is its left edge and y the line it stands on; it answers with how wide it is */
+var LF_NM = { px: 58 / 112, gap: 16 / 112, trk: -.05 }, LF_NMG = {};
+function lfNameSet(c, px) { c.font = '650 ' + px + 'px Inter, -apple-system, system-ui, sans-serif'; if ('letterSpacing' in c) c.letterSpacing = LF_NM.trk * px + 'px'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; }
+function lfNameW(c, px) { c.save(); lfNameSet(c, px); var w = c.measureText('Solva').width; c.restore(); return w; }
+function lfName(c, x, y, px, ink, col, al) {
+  if (al === undefined) al = 1; c.save(); lfNameSet(c, px); var w = c.measureText('Solva').width; if (al < .004) { c.restore(); return w; }
+  if (col) {
+    var B = 64, m = 96, ok = !document.fonts || !document.fonts.check || document.fonts.check('650 20px Inter'), k = col + (ok ? '' : '?'), g = LF_NMG[k];
+    if (!g) { g = LF_NMG[k] = document.createElement('canvas'); var q = g.getContext('2d'), H = B + m * 2; g.width = Math.ceil(B * w / px) + m * 2; g.height = H; lfNameSet(q, B); q.fillStyle = q.shadowColor = col; q.shadowBlur = B * 34 / 58; q.shadowOffsetY = H * 2; q.fillText('Solva', m, m + B - H * 2); }
+    c.globalAlpha = al * (lfLum(lfRgb(ink)) > .4 ? .55 : .22); c.drawImage(g, x - m * px / B, y - (m + B) * px / B, g.width * px / B, g.height * px / B);
+  }
+  c.globalAlpha = al; c.fillStyle = ink; c.fillText('Solva', x, y); c.restore(); return w;
+}
 function lfShPen(cv, P) {
   var W = 1080, H = 1920; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   var c = cv.getContext('2d'), o = { c: c, P: P, al: 1 };
@@ -8598,13 +8623,12 @@ function lfShPen(cv, P) {
     });
   };
   /* the mark and the name, top left of every page, and what the page is about top right */
-  /* THE OPENING, on request, chosen from four that were played and the only thing on a story with an entrance: the real app icon on its own in the middle, it slides left, SOLVA comes out from behind it, and the two go up to the corner as one. The plain mark sliding in from the right, being pressed up like a rep, and a run of tiles from the accent to silver were all drawn first and turned down. t is how far into the story it is; with none given it has already arrived. A page starts its own words at LF_IN */
+  /* THE OPENING, on request, and the only thing on a story with an entrance: the real app icon on its own in the middle, it steps to the left and Solva slides out from behind it in one piece, lit softly, exactly as the site ends (lfName), and the two go up to the corner as one. The letters coming out one by one as SOLVA were the one before it. t is how far into the story it is; with none given it has already arrived. A page starts its own words at LF_IN */
   o.head = function (right, t) {
     var u = function (t0, d) { return t === undefined ? 1 : Math.max(0, Math.min(1, (t - t0) / d)); }, io = function (t0, d) { var v = u(t0, d); return v < .5 ? 4 * v * v * v : 1 - Math.pow(2 - 2 * v, 3) / 2; };
-    var ls = 'SOLVA'.split(''), S0 = 228, GP = 34, set = function (px) { c.font = '700 ' + px + FF; if (trk) c.letterSpacing = '0px'; }, x = 0, ax;
-    set(200); ax = ls.map(function (l) { var q = x; x += c.measureText(l).width / 200 - .045; return q; }); x += .045;
-    var PX = (888 - S0 - GP) / x, sl = io(500, 950), m = io(2000, 750), k = 1 + (62 / S0 - 1) * m, X = ((540 - S0 / 2) * (1 - sl) + 96 * sl) * (1 - m) + 84 * m, Y = 846 + (269 - 846) * m, s = S0 * k, px = PX * k, al = o.al * u(0, 400);
-    if (t === undefined || t > 700) { c.save(); c.beginPath(); c.rect(X + s * .5, Y - s, 1080, s * 3); c.clip(); set(px); c.textAlign = 'left'; c.fillStyle = P.ink; c.globalAlpha = al; ls.forEach(function (l, i) { var p = 1 - Math.pow(1 - u(700 + (4 - i) * 70, 950), 4), at = (X + s + GP * k + ax[i] * px); if (p > 0) c.fillText(l, Math.max(X + s * .4, at - (1 - p) * (ax[i] * px + 300)), Y + s / 2 + px * .365); }); c.restore(); }
+    var S0 = 300, S1 = 78, v = io(500, 1250), m = io(2050, 700), s = S0 + (S1 - S0) * m, px = s * LF_NM.px, nw = lfNameW(c, 100) * px / 100, out = nw + s * LF_NM.gap;
+    var X = (540 - (s + out * v) / 2) * (1 - m) + 84 * m, Y = 780 + (261 - 780) * m, al = o.al * u(0, 400);
+    if (v > .001) { c.save(); c.beginPath(); c.rect(X + s / 2, Y - s, 1080, s * 3); c.clip(); lfName(c, X + s + s * LF_NM.gap - (1 - v) * out, Y + s / 2 + px * .365, px, P.ink, P.tone, al * Math.min(1, v * 3)); c.restore(); }
     var ic = lfAppIcon();
     if (ic && al > .004) { c.save(); c.globalAlpha = al; o.rr(X, Y, s, s, s * .225); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(ic, X, Y, s, s); c.restore(); if (P.dark) { c.globalAlpha = al * .14; c.strokeStyle = '#ffffff'; c.lineWidth = 2; o.rr(X + 1, Y + 1, s - 2, s - 2, s * .225); c.stroke(); } }
     else if (!ic && LF_APPI[lfBali.on ? 'solvas' : lfSknKey()].bad) { ic = lfIconTint(P.ink, 148); c.globalAlpha = al; if (ic) c.drawImage(ic, X, Y, s, s); }
@@ -8698,9 +8722,9 @@ function lfPhDraw(look, D, cv) {
   var pool = function (cx, cy, rx, ry, col, a) { c.save(); c.translate(cx, cy); c.scale(1, ry / rx); var g = c.createRadialGradient(0, 0, 0, 0, 0, rx); for (var i = 0; i <= 8; i++) g.addColorStop(i / 8, rgba(col, a * Math.pow(1 - i / 8, 1.35))); c.fillStyle = g; c.fillRect(-W * 2, -H * 2 * rx / ry, W * 4, H * 4 * rx / ry); c.restore(); };
   var light = function (x, y, w, h, r) { c.save(); rr(x, y, w, h, r); c.clip(); c.fillStyle = lfShMix(P.top, '#08080a', .1); c.fillRect(x, y, w, h); pool(x + w, y + h * .55, w * .95, h * .95, P.mid, 1); pool(x + w * .1, y + h * 1.08, w * 1.1, h * .95, P.top, 1); pool(x + w * .1, y + h * 1.08, w * .7, h * .7, P.top, 1); c.restore(); };
   var head = function (ink, dim, s, x0, x1, y) {
-    s = s || 62; x0 = x0 || L; x1 = x1 || R; y = y || 246; var ic = lfAppIcon();
+    s = s || 78; x0 = x0 || L; x1 = x1 || R; y = y || 238; var ic = lfAppIcon();
     if (ic) { c.save(); rr(x0, y, s, s, s * .225); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(ic, x0, y, s, s); c.restore(); } else { ic = lfIconTint(ink, 148); if (ic) c.drawImage(ic, x0, y, s, s); }
-    T('SOLVA', x0 + s * 1.28, y + s * .77, s * .74, 700, ink, 'left', 0, -.045); T(D.when, x1, y + s / 2 + 12, 34, 400, dim, 'right', 560);
+    lfName(c, x0 + s * (1 + LF_NM.gap), y + s / 2 + s * LF_NM.px * .365, s * LF_NM.px, ink, lfLum(lfRgb(ink)) > .4 ? P.a : P.v); T(D.when, x1, y + s / 2 + 12, 34, 400, dim, 'right', 560);
   };
   /* the figure, with its unit small beside it, as large as it can be */
   var hero = function (x, y, px, col, mx, wt) { var k = .27, u = D.unit ? ' ' + D.unit : '', w = function (q) { return wide(D.hero, q, wt || 600, -.06) + (u ? wide(u, q * k, wt || 600, -.03) : 0); }, n = 0; while (w(px) > mx && n++ < 5) px *= mx / w(px) * .995; var a = wide(D.hero, px, wt || 600, -.06); T(D.hero, x - px * .05, y, px, wt || 600, col, 'left', 0, -.06); if (u) T(u, x - px * .05 + a, y, px * k, wt || 600, col, 'left', 0, -.03); return px; };
@@ -8762,7 +8786,7 @@ function lfPhDraw(look, D, cv) {
     c.save(); c.translate(x + s / 2, y + s / 2); if (!print) c.rotate(-.05); c.imageSmoothingQuality = 'high'; c.drawImage(o, -s * .62, -s * .62, s * 1.24, s * 1.24); c.restore();
   };
   /* the icon and the name together, sitting on the line y, from the left or up to the right */
-  var signed = function (x, y, px, col, right) { var i = px * 1.65, w = wide('Solva', px, 400), l = right ? x - w - i * 1.18 : x; sign(l, y - i * .81, i, col); T('Solva', l + i * 1.18, y, px, 400, col, 'left'); };
+  var signed = function (x, y, px, col, right) { var i = px * 1.65, w = lfNameW(c, px), l = right ? x - w - i * 1.18 : x; sign(l, y - i * .81, i, col); lfName(c, l + i * 1.18, y, px, col); };
   if (look === 'Light') {
     page('#08080a'); pool(W * .88, H * .2, 900, 700, P.mid, .55); pool(W, H * .98, 1200, 900, P.mid, 1); pool(W * .22, H * 1.06, 1300, 900, P.top, 1); head('#ffffff', '#d2d0d8'); T(D.title, L, 468, 60, 500, '#ffffff', 'left', 912); hero(L, 712, 262, '#ffffff', 912); T(say(), L, 800, 40, 500, '#ffffff', 'left', 912);
     rows(866, 1640, { ink: '#ffffff', dim: '#dedce4', acc: '#ffffff' });
@@ -8794,13 +8818,13 @@ function lfPhDraw(look, D, cv) {
       page(P.mid); pool(W / 2, H * .4, 1100, 1150, P.top, 1); c.save(); c.translate(W / 2, 950); c.rotate(.02); c.translate(-W / 2, -950); FAM = 'LfMono';
       var xa = 140, xb = 940, a1 = 190, b1 = 890, y = 262, ink = '#222225', dim = '#58585e'; if (yb) { c.save(); c.shadowColor = 'rgba(20,0,50,.55)'; c.shadowBlur = 60; c.shadowOffsetY = 36; c.beginPath(); c.moveTo(xa, y); c.lineTo(xb, y); c.lineTo(xb, yb); for (var i = 0; i < 25; i++) { c.lineTo(xb - (i + .5) * 32, yb + 18); c.lineTo(xb - (i + 1) * 32, yb); } c.closePath(); c.fillStyle = '#fbfafc'; c.fill(); c.restore(); }
       var dash = function (yy) { c.fillStyle = '#a3a3a8'; for (var x = a1; x < b1; x += 20) c.fillRect(x, yy, 11, 3); }, two = function (l, r2, yy, px, wt) { var w = wide(r2, px, wt); T(r2, b1, yy, px, wt, ink, 'right'); T(l, a1, yy, px, wt, ink, 'left', b1 - a1 - w - 24); };
-      var sw = wide('SOLVA', 62, 700); sign(W / 2 - (sw + 86) / 2, y + 40, 66, ink, 1); T('SOLVA', W / 2 - (sw + 86) / 2 + 86, y + 96, 62, 700, ink); T(D.when, W / 2, y + 148, 32, 500, ink, 'center', 660); two(D.title.toUpperCase(), D.hasKg ? D.unit : '', y + 218, 36, 700); dash(y + 242);
+      var sw = lfNameW(c, 66); sign(W / 2 - (sw + 86) / 2, y + 40, 66, ink, 1); lfName(c, W / 2 - (sw + 86) / 2 + 86, y + 96, 66, ink); T(D.when, W / 2, y + 148, 32, 500, ink, 'center', 660); two(D.title.toUpperCase(), D.hasKg ? D.unit : '', y + 218, 36, 700); dash(y + 242);
       var many = D.rows.length > 6, e = rows(y + 262, y + (many ? 1050 : 900), { x0: a1, x1: b1, ink: ink, dim: dim, acc: P.v, kg: D.hasKg, z: .86, one: 1 }); dash(e + 18); y = e + 66; st.forEach(function (q) { two(q[1].charAt(0).toUpperCase() + q[1].slice(1), q[0], y, 32, 500); y += 42; });
       y += 30; two('TOTAL', (D.hero + ' ' + D.unit).trim(), y, 58, 700); T('No refunds.', W / 2, y + 62, 28, 500, dim, 'center'); c.restore(); return y + 100;
     };
     slip(slip(0));
   } else if (look === 'Poster') {
-    page('#e7e6e2'); head('#2b2b2d', '#6d6c70', 74, L, R, 238); T(D.title + '.', L - 8, 500, 168, 700, '#2b2b2d', 'left', 912, -.055); hero(L, 662, 172, P.vd, 912, 700);
+    page('#e7e6e2'); head('#2b2b2d', '#6d6c70', 88, L, R, 231); T(D.title + '.', L - 8, 500, 168, 700, '#2b2b2d', 'left', 912, -.055); hero(L, 662, 172, P.vd, 912, 700);
     T(say('   ').toUpperCase(), L, 752, 29, 700, '#2b2b2d', 'left', 912, .01); rows(806, 1560, { ink: '#2b2b2d', dim: '#5a595d', acc: P.vd });
     (D.foot || []).forEach(function (q, i) { if (q) T(q, i < 2 ? L : R, i % 2 ? 1660 : 1624, 28, 700, '#2b2b2d', i < 2 ? 'left' : 'right', 440, -.015); });
   } else if (look === 'Table') {
@@ -9796,7 +9820,7 @@ function lfExSheet(id, lite) {
     var c = el('<div class="lf-card lf-sec"><div class="lf-lab">' + (nm ? 'Best set' : 'Est. 1RM') + ', last ' + tops.length + ' sessions</div><div class="lf-area" style="height:90px"></div></div>');
     var hs = h.slice(-12);
     $('.lf-area', c).innerHTML = lfAreaSvg(tops);
-    /* A SESSION ON A PERIOD DAY is marked on the line in rose, and when your lower sessions here fell on those days the chart says so: a dip with its reason beside it is not lost progress */
+    /* A SESSION ON A PERIOD DAY is marked on the line in the cycle's colour, and when your lower sessions here fell on those days the chart says so: a dip with its reason beside it is not lost progress */
     var aps = lfAreaPts(tops), cyi = []; hs.forEach(function (x, i) { if (lfCyPer(x.w.d)) cyi.push(i); });
     cyi.forEach(function (i) { var m = el('<i class="lf-a-cy" aria-hidden="true"></i>'); m.style.left = 'clamp(6px, ' + aps[i][0] + '%, calc(100% - 6px))'; m.style.top = aps[i][1] + '%'; $('.lf-area', c).appendChild(m); });
     /* A DIP WITH ITS REASON: a session lower than the one before it that you said felt weak or fatigued is marked above the line */
@@ -9805,7 +9829,7 @@ function lfExSheet(id, lite) {
       var m = el('<i class="lf-a-ft" aria-hidden="true"><svg viewBox="0 0 24 24">' + lfFtIc(q) + '</svg></i>'); m.style.left = 'clamp(12px, ' + aps[i][0] + '%, calc(100% - 12px))'; m.style.top = 'max(0px, calc(' + aps[i][1] + '% - 31px))'; $('.lf-area', c).appendChild(m);
     });
     lfScrub($('.lf-area', c), aps, function (i) { return [nm ? (function (q) { return fmtWS(q.w) + ' \u00d7 ' + lfRepTxt(q); })(hs[i].sets.reduce(function (a, s) { return lfScore(id, s, name) > lfScore(id, a, name) ? s : a; })) : fmtW(tops[i]) + ' ' + S.unit, fmtDay(hs[i].w.d) + (lfCyPer(hs[i].w.d) ? ' \u00b7 period day' : '') + (lfFelt(hs[i].w).length ? ' \u00b7 ' + lfWords(lfFeltLabs(hs[i].w)) : '')]; });
-    /* the key sits in the chart's own title row, so the chart gains no line: rose dots are period days, and how many of your lower sessions fell there */
+    /* the key sits in the chart's own title row, so the chart gains no line: the dots are period days, and how many of your lower sessions fell there */
     if (cyi.length) {
       var srt = tops.slice().sort(function (x, y) { return x - y; }), med = srt[Math.floor((srt.length - 1) / 2)], low = cyi.filter(function (i) { return tops[i] < med; }).length, lb0 = $('.lf-lab', c);
       lb0.classList.add('lf-lab-k'); var kk = el('<span class="lf-cy-k2" id="lfExCy"><i class="lf-cym" aria-hidden="true"></i><span></span></span>');
@@ -10004,7 +10028,7 @@ function planMatch(name) {
   return bs >= .6 ? { id: best.id, score: bs } : null;
 }
 /* A BARE NAME MEANS THE COMMON LIFT. "Bench", "Press" and "Row" fit a dozen exercises each and the closest word match picks whichever is shortest (Bench became Bench dips, Press became Leg press), so the ones people write on their own are decided here. */
-var PLAN_BARE = { 'db press': 'dbbench', 'dumbbell press': 'dbbench', bench: 'bench', 'bench press': 'bench', press: 'ohp', 'overhead press': 'ohp', 'military press': 'ohp', ohp: 'ohp', squat: 'squat', squats: 'squat', 'back squat': 'squat', deadlift: 'deadlift', deadlifts: 'deadlift', row: 'bbrow', rows: 'bbrow', 'barbell row': 'bbrow', 'bent over row': 'bbrow', pulldown: 'latpd', pulldowns: 'latpd', 'lat pulldown': 'latpd', 'lat pulldowns': 'latpd', 'pull up': 'pullupbw', 'pull ups': 'pullupbw', pullups: 'pullupbw', 'chin up': 'chinup', 'chin ups': 'chinup', curl: 'curl', curls: 'curl', 'bicep curl': 'curl', 'bicep curls': 'curl', 'biceps curl': 'curl', 'biceps curls': 'curl', 'leg press': 'legpress', 'leg curl': 'seatcurl', 'leg curls': 'seatcurl', 'leg extension': 'legext', 'leg extensions': 'legext', rdl: 'rdl', dips: 'dips', dip: 'dips', 'lateral raise': 'latraise', 'lateral raises': 'latraise', 'face pull': 'facepull', 'face pulls': 'facepull', shrug: 'shrug', shrugs: 'shrug', 'calf raise': 'calfstand', 'calf raises': 'calfstand', 'hip thrust': 'hipthrust', 'hip thrusts': 'hipthrust', lunge: 'lunge', lunges: 'lunge', 'tricep pushdown': 'tripush', 'triceps pushdown': 'tripush', 'tricep pushdowns': 'tripush', 'triceps pushdowns': 'tripush', 'push up': 'pushup', 'push ups': 'pushup', pushups: 'pushup' };
+var PLAN_BARE = { 'db press': 'dbbench', 'dumbbell press': 'dbbench', bench: 'bench', 'bench press': 'bench', press: 'ohp', 'overhead press': 'ohp', 'military press': 'ohp', ohp: 'ohp', squat: 'squat', squats: 'squat', 'back squat': 'squat', deadlift: 'deadlift', deadlifts: 'deadlift', row: 'bbrow', rows: 'bbrow', 'barbell row': 'bbrow', 'bent over row': 'bbrow', pulldown: 'latpd', pulldowns: 'latpd', 'lat pulldown': 'latpd', 'lat pulldowns': 'latpd', 'pull up': 'pullupbw', 'pull ups': 'pullupbw', pullups: 'pullupbw', 'chin up': 'chinup', 'chin ups': 'chinup', curl: 'curl', curls: 'curl', 'bicep curl': 'curl', 'bicep curls': 'curl', 'biceps curl': 'curl', 'biceps curls': 'curl', 'leg press': 'legpress', 'leg curl': 'seatcurl', 'leg curls': 'seatcurl', 'leg extension': 'legext', 'leg extensions': 'legext', rdl: 'rdl', dips: 'dips', dip: 'dips', 'lateral raise': 'latraise', 'lat raise': 'latraise', 'lat raises': 'latraise', 'lateral raises': 'latraise', 'face pull': 'facepull', 'face pulls': 'facepull', shrug: 'shrug', shrugs: 'shrug', 'calf raise': 'calfstand', 'calf raises': 'calfstand', 'hip thrust': 'hipthrust', 'hip thrusts': 'hipthrust', lunge: 'lunge', lunges: 'lunge', 'tricep pushdown': 'tripush', 'triceps pushdown': 'tripush', 'tricep pushdowns': 'tripush', 'triceps pushdowns': 'tripush', 'push up': 'pushup', 'push ups': 'pushup', pushups: 'pushup' };
 function planBare(name) { var k = String(name).toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(); var id = PLAN_BARE[k]; return id && exById(id) ? { id: id, score: 1 } : null; }
 /* A LINE THAT OFFERS TWO EXERCISES is read as a choice, not as one odd name. "Lying hamstring curl or seated hamstring curl", "(or ...)", a slash, and "Lying / seated hamstring curls" with the noun said once. It only counts when both halves are exercises the app knows and they are not the same one: a name that happens to contain a slash stays a name. */
 function planAlts(name) {
@@ -10295,6 +10319,9 @@ function aiWords(v, t, was, day) {
   var one = was && wd.length;
   if (mins.length === 1 && !one && !(was && has(/ (?:longer|shorter|more|less|extra|add|cut) /)) && !(v.short.length && !v.minutes)) v.minutes = mins[0]; else if (mins.length > 1 && !v.minutes) v.minutes = / to \d{2,3} ?m/.test(q) ? Math.max.apply(null, mins) : mins[0];
   if (!was && v.minutes && !has(/\d|hour|quick|short|long|fast|time|brief/)) v.minutes = 0;
+  if (!was && !v.minutes && has(/ (?:quick|quickie|short|brief)(?= )(?! (?:rest|break|of|on))/) && !wd.length) v.minutes = 30;
+  /* one day made shorter is not all of them */
+  if (one && !mins.length && was.minutes && has(/ (?:short\w*|quick\w*|long\w*) /)) v.minutes = was.minutes;
   if (!day) {
     m = / (\d|one|two|three|four|five|six|seven) (?:to (\d) )?(?:(?:gym |training |workout |lifting )?days?(?! (?:ago|off|rest|of rest|break))|(?:times|sessions?|workouts?|x)(?= (?:a|per|each|every) week| weekly))(?= )/.exec(l) || / (once|twice) (?:a|per) week /.exec(l); var n = m ? +(m[2] || AI_NUM[m[1]] || m[1]) : has(/ (?:every ?day|7 days|daily) /) ? 7 : 0;
     if (n >= 1 && n <= 7 && !(was && has(/ (?:more|less|fewer|extra|add|another|drop) /))) v.days = n; else if (!was && v.days && !wd.length && !has(/\d|one|two|three|four|five|six|seven|once|twice|every|daily|few|couple|week|day/)) v.days = 0;
@@ -10457,7 +10484,19 @@ function rdNeed(t) {
 /* does it read like something already lifted: a day gone by, or a weight with its reps after it */
 function rdDone(t) { return /\b(?:yday|yesterday|last night|this morning|i did|just did|did today)\b/i.test(t) || /[a-z]\s+\d{2,3}(?:\.\d+)?\s*(?:kgs?|lbs?)?\s*[x×@:]?\s*\d{1,2}(?:\s*[ ,/]\s*\d{1,2}){1,}\b/i.test(t) || /\b(?:1[3-9]|[2-9]\d|\d{3})(?:\.\d+)?\s*(?:kgs?|lbs?)?\s*[x×]\s*\d{1,2}\b/i.test(t); }
 var RD_WHY = { day: 'The free AI is used up for today. Put each exercise on its own line, like Bench press 4x8, and it still works.', you: 'That\u2019s today\u2019s AI goes used. Put each exercise on its own line, like Bench press 4x8, and it still works.', net: 'No connection, so only a plain list can be read. Put each exercise on its own line, like Bench press 4x8.', busy: 'The AI didn\u2019t answer. Try again, or put each exercise on its own line, like Bench press 4x8.', none: 'No exercises found in that.' };
-function rdPost(t, cb) { aiPost('read', { t: String(t).slice(0, 3000) }, function (r) { cb(r.f && (!r.f.days || !r.f.days.length || r.f.kind === 'none') ? { e: 'none' } : r); }); }
+/* A PLAN IN SENTENCES THE AI CALLED NOTHING, read here: a weekday starts a day, commas and "then" part the exercises, and only a name the library knows counts. What was not written is left for rdPlan to fill and mark */
+function rdSelf(t) {
+  if (rdDone(t)) return null; var days = [], cur = null;
+  String(t).replace(/\b(?:(mon|tue|wed|thu|fri)(?:day|s|sday|nesday|rs|rsday|r)?|(sat|sun)(?:(?:ur)?day|(?=\s*[:\-\u2013])))\b/gi, function (a, x, y) { return '\n~' + (x || y) + ' '; }).split(/[\n;,:]|\.(?!\d)|\bthen\b|\band\b|\bplus\b/i).forEach(function (l) {
+    var m = /^\s*~(\w{3})\b/.exec(l); if (m) { cur = { day: m[1].toLowerCase(), name: '', ex: [] }; days.push(cur); l = l.replace(m[0], ' '); }
+    var q = /(\d{1,2})\s*(?:sets?\s*(?:of)?|[x\u00d7*])\s*(\d{1,3})(?:\s*(?:[-\u2013]|to)\s*(\d{1,3}))?(?:\s*reps?)?/i.exec(l), n = (q ? l.replace(q[0], ' ') : l).replace(/\b(?:till|until|to failure|for|each|per|with|as many)\b.*$/i, ' ').replace(/^[\s:\-\u2013]*(?:(?:do|did|hit|some|a few|start|finish|on|the|please|lets|go|is|its|your)\b[\s:]*)+/i, ' ').replace(/[^a-z \-]/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (n.length < 3 || n.split(' ').length > 5) return; var b = planBare(n) || planMatch(n); if (!b || !q && b.score < .75) return;
+    if (!cur) { cur = { day: '', name: '', ex: [] }; days.push(cur); }
+    cur.ex.push({ name: n, said: n, sets: q ? Math.min(12, +q[1]) : 0, lo: q ? +q[2] : 0, hi: q ? +(q[3] || q[2]) : 0 });
+  });
+  days = days.filter(function (d) { return d.ex.length; }); return days.length ? { kind: 'plan', when: '', unit: '', days: days } : null;
+}
+function rdPost(t, cb) { aiPost('read', { t: String(t).slice(0, 3000) }, function (r) { var me = r.f && (!r.f.days || !r.f.days.length || r.f.kind === 'none') ? rdSelf(t) : null; cb(me ? { f: me } : r.f && (!r.f.days || !r.f.days.length || r.f.kind === 'none') ? { e: 'none' } : r); }); }
 function rdId(x) { return x.name ? aiEx(x.name, 'gym') || (x.said ? aiEx(x.said, 'gym') : '') : ''; }
 /* the AI's days as the form's own: matched, given a weekday, and every gap filled and marked */
 function rdPlan(f) {
@@ -11185,7 +11224,7 @@ function calCard(card, e, aim) {
     var go = el('<span class="cl-go" aria-hidden="true">Go</span>'); nm.insertAdjacentElement('afterend', go);
     tgEl.insertAdjacentHTML('beforeend', calIc('rest')); tgEl.appendChild(el('<span class="cl-ch-t"></span>')); tgEl.dataset.t = 'Resting · ' + lfRestTxt(rt0) + ' target'; $('.cl-ch-t', tgEl).textContent = tgEl.dataset.t;
     var acts = el('<div class="cl-racts"><button type="button" class="cl-rt-b" id="clRestAdd">+15 s</button><button type="button" class="cl-rt-b" id="clRestSkip">Skip</button></div>');
-    $('#clRestAdd', acts).addEventListener('click', function (ev) { ev.stopPropagation(); if (!act || !act.rest) return; act.rest = Math.min(Date.now(), act.rest + 15000); act.rang = 0; lfSaveAct(); lfTick(); });
+    $('#clRestAdd', acts).addEventListener('click', function (ev) { ev.stopPropagation(); lfRestMore(); });
     $('#clRestSkip', acts).addEventListener('click', function (ev) { ev.stopPropagation(); if (!act) return; act.rest = 0; act.rang = 0; lfSaveAct(); lfPaintSession(); lfTick(); });
     tgEl.insertAdjacentElement('afterend', acts);
     return;
@@ -11869,7 +11908,7 @@ function lfCyRecapSoon() {
     on: function () { lfGo('cal'); lfCyGo(); lfCyOpen('c:' + r.c.a); } });
 }
 /* THE CYCLE CARD, under the grid: where you are, what the phase can mean for training, and the two things you do most. The grid above already shows the week, so there is no strip here. */
-/* ON THE GRID, beside the workouts: a period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is a teal dot. A workout day keeps its own fill and only takes the dot. */
+/* ON THE GRID, beside the workouts: a period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is a light dot. A workout day keeps its own fill and only takes the dot. */
 function lfCyMark(node, k) {
   if (node && lfCySpot(k)) { node.appendChild(el('<i class="lf-cysp" aria-hidden="true"></i>')); var sl = node.getAttribute('aria-label'); if (sl !== null) node.setAttribute('aria-label', sl + ', spotting'); }
   var inf = lfCyInfo(k); if (!inf || !node) return;
@@ -12198,7 +12237,7 @@ function lfCyBest() {
   Object.keys(res).forEach(function (k) { if (res[k] !== null && res[k] > v) { v = res[k]; best = k; } });
   return best ? { k: best, v: v } : null;
 }
-/* THE RING: the whole cycle as one circle, a segment a day, the period in rose and the days around ovulation in teal, and a mark on today. What it says in the middle is the one thing you came to see. */
+/* THE RING: the whole cycle as one circle, a segment a day, the period dark and getting lighter as it ends, the days around ovulation lightest, and a mark on today. What it says in the middle is the one thing you came to see. */
 function lfCyRing() {
   var st = lfCyStats(), hd = lfCyHead(), t = ymd(today()), inf = lfCyInfo(t), n = Math.max(21, st.vary ? st.hi : st.cl), unsure = lfCyUnsure(), logged = S.cy.d[t] != null;
   var big = '', small = '', foot = hd.s;
@@ -12217,8 +12256,8 @@ function lfCyRing() {
   var cx = 118, r = 104, seg = [];
   for (var i = 0; i < n; i++) {
     var a0 = (i / n) * 2 * Math.PI - Math.PI / 2 + .022, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2 - .022, d = i + 1, ov = st.cl - 13;
-    var cls = st.last && !st.stale ? (d <= (unsure || !logged || !S.cy.op ? st.last.en - st.last.sn + 1 : Math.max(st.pl, inf.pd)) ? 'is-m' : st.vary ? (d > st.lo ? 'is-w' : '') : !S.cy.bc && Math.abs(d - ov) <= 1 ? 'is-o' : '') : '';
-    seg.push('<path' + (lfBali.on ? ' pathLength="2"' : '') + ' style="--i:' + i + '" class="' + cls + '" d="M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cx + r * Math.sin(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cx + r * Math.sin(a1)).toFixed(1) + '"/>');
+    var pe = st.last && !st.stale ? (unsure || !logged || !S.cy.op ? st.last.en - st.last.sn + 1 : Math.max(st.pl, inf.pd)) : 0, cls = pe ? (d <= pe ? 'is-m' : st.vary ? (d > st.lo ? 'is-w' : '') : !S.cy.bc && Math.abs(d - ov) <= 1 ? 'is-o' : '') : '';
+    seg.push('<path' + (lfBali.on ? ' pathLength="2"' : '') + ' style="--i:' + i + (cls === 'is-m' && pe > 1 ? ';--f:' + Math.round((d - 1) / (pe - 1) * 50) + '%' : '') + '" class="' + cls + '" d="M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cx + r * Math.sin(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cx + r * Math.sin(a1)).toFixed(1) + '"/>');
   }
   if (inf && st.last && !st.stale) { var at = ((Math.min(inf.day, n) - .5) / n) * 2 * Math.PI - Math.PI / 2; seg.push('<circle class="lf-cyr-at" cx="' + (cx + r * Math.cos(at)).toFixed(1) + '" cy="' + (cx + r * Math.sin(at)).toFixed(1) + '" r="10"/>'); }
   var c = el('<div class="lf-card lf-cyring" id="lfCyCard"><div class="lf-cyring-c"><svg viewBox="0 0 236 236" aria-hidden="true">' + seg.join('') + '</svg><div class="lf-cyring-in"><small></small><b class="lf-cy-h"></b><span class="lf-cy-s"></span></div></div><div class="lf-cy-act"><button type="button" class="lf-btn is-log"></button><button type="button" class="lf-btn"></button></div></div>');
@@ -12227,7 +12266,7 @@ function lfCyRing() {
   /* THE TWO BUTTONS NEVER SWAP: the period on the left, how you feel on the right, whatever day it is */
   var bs = $$('.lf-cy-act button', c), lg = bs[0], sx = bs[1], going = lfCyGoing(), end = going || unsure;
   lg.id = end ? 'lfCyEnd' : 'lfCyLog'; sx.id = 'lfCySx';
-  /* OUTLINED, WITH A MARK EACH: the period one in the cycle pink, symptoms in the plain line, so the ring stays the loudest thing on the card */
+  /* OUTLINED, WITH A MARK EACH: the period one in the cycle's colour, symptoms in the plain line, so the ring stays the loudest thing on the card */
   lg.innerHTML = CY_DROP + '<span></span>'; sx.innerHTML = CY_SPARK + '<span></span>';
   $('span', lg).textContent = end ? 'End period' : logged ? 'Edit period' : 'Log period'; $('span', sx).textContent = 'Log symptoms';
   lg.classList.add('is-cyl'); sx.classList.add('is-cys'); lg.classList.remove('is-log');
@@ -12243,7 +12282,7 @@ function lfCyRing() {
   sx.addEventListener('click', function () { now(); lfCyLogSheet(t); });
   return c;
 }
-/* what the two colours are, where they are drawn: nothing said that the green days were ovulation */
+/* what the two colours are, where they are drawn: nothing said that the other days were ovulation */
 function lfCyKey() { return lfCyNoPh() ? null : el('<div class="lf-cykey"><span><i class="is-m"></i>Period</span><span><i class="is-o"></i>Ovulation, estimated</span></div>'); }
 /* LOGGING A DAY is a sheet, so the view itself only shows what was logged: the day's switch, how heavy and how you felt sit together there, and today's says back what your coach will do with it as you press */
 function lfCyLogSheet(k, after) {
@@ -14424,6 +14463,12 @@ function lfHealthSheet() {
   });
   b.appendChild(ask);
 }
+/* the last workout of today, for the Watch's Finished screen: its name and four figures, never an exercise */
+function lfWidgetFin() {
+  var d = ymd(today()), w = S.wo.filter(function (q) { return q.d === d && !lfNoSets(q) && q.s > 1e11 && q.e > q.s; }).sort(function (a, b) { return a.e - b.e; }).pop(); if (!w) return null;
+  var v = woVol(w);
+  return { id: w.id, e: w.e, n: w.n, min: Math.max(1, Math.round((w.e - w.s) / 60000)), sets: woSets(w), vol: Math.round(v > 0 ? toDisp(v) : woReps(w)), u: v > 0 ? S.unit : 'reps', pr: lfWoPrs(w).length };
+}
 function lfWidgetSnap() {
   var t = today(), m = monday(t), days = [], i, done = false, rt = lfToday();
   for (i = 0; i < 7; i++) { var dk = ymd(addDays(m, i)); days.push(S.wo.some(function (w) { return w.d === dk; }) ? 1 : lfFz(dk) ? 3 : S.rd && S.rd[dk] ? 2 : 0); }
@@ -14433,7 +14478,7 @@ function lfWidgetSnap() {
   var got = lfBadgesCache().filter(function (x) { return x.d; }).sort(function (x, y) { return x.d < y.d ? 1 : x.d > y.d ? -1 : 0; })[0];
   /* look: which of the seven app colours, or solvas, so the widgets wear what the app wears (Snapshot.swift holds a palette for each name) */
   return { v: 1, d: ymd(t), look: lfBali.on ? 'solvas' : lfSknKey(), mode: lfMode(), accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2', unit: S.unit,
-    today: { name: rt ? rt.n : '', sub: rt && rt.sp ? rt.sp : '', done: done, rest: !rt }, week: { n: Math.min(days.filter(function (x) { return x === 1; }).length, S.goal > 0 ? S.goal : 7), fz: days.filter(function (x) { return x === 3; }).length, goal: S.goal || 0, days: days }, streak: streak,
+    today: { name: rt ? rt.n : '', sub: rt && rt.sp ? rt.sp : '', done: done, rest: !rt, min: rt ? lfEstMin(rt, rt.ex.length) : 0, ex: rt ? rt.ex.length : 0 }, fin: lfWidgetFin(), week: { n: Math.min(days.filter(function (x) { return x === 1; }).length, S.goal > 0 ? S.goal : 7), fz: days.filter(function (x) { return x === 3; }).length, goal: S.goal || 0, days: days }, streak: streak,
     badge: got ? { name: got.b.n, d: got.d } : null };
 }
 function lfWidgetPush() {
@@ -14443,7 +14488,7 @@ function lfWidgetPush() {
 function lfWidgetSoon() { if (!LF_WGT) return; clearTimeout(lfWgT); lfWgT = setTimeout(lfWidgetPush, 900); }
 function lfWidgetRestStart(end, nx) {
   if (!LF_WGT || !act) return; lfWRest = 1;
-  try { LF_WGT.startRest({ end: end, start: Date.now(), title: 'Rest', next: '', accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2' }); } catch (e) {}
+  try { LF_WGT.startRest({ end: end, start: act.rest || Date.now(), title: 'Rest', next: '', accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2' }); } catch (e) {}
 }
 /* force: the rest alert is scheduled by the phone, so it outlives the page. A reload mid-rest forgets lfWRest, and a workout that then ends would leave "Next: ..." to go off after it was over. Ending a workout asks it to clear whatever the phone is holding whether or not this page started it. */
 function lfWidgetRestEnd(force) { if (!LF_WGT || !(lfWRest || force)) return; lfWRest = 0; try { LF_WGT.endRest({}); } catch (e) {} }
@@ -19252,7 +19297,7 @@ function bdBack(b, trim) {
   if (b.bk) { var bl0 = cy - (b.bk.length - 1) * 40 * fs - 20 * fs; b.bk.forEach(function (t, bi) { x.font = (bi ? '500 ' : '700 ') + Math.round((t.length > 18 ? 46 : 60) * fs) + 'px Inter, Arial, sans-serif'; x.fillText(t.toUpperCase(), BD_DF / 2, bl0 + bi * 80 * fs); }); x.font = '500 66px Inter, Arial, sans-serif'; }
   else if (lock) { x.fillText('NOT YET', BD_DF / 2, BD_DF / 2 - 60); x.fillText('EARNED', BD_DF / 2, BD_DF / 2 + 20); }
   else { x.fillText('EARNED ON', BD_DF / 2, BD_DF / 2 - 60); x.fillText(b.at.toUpperCase(), BD_DF / 2, BD_DF / 2 + 20); }
-  x.font = '800 ' + Math.round(44 * fs) + 'px Inter, Arial, sans-serif'; x.fillText('SOLVA', BD_DF / 2, cy + 150 * fs);
+  lfNameSet(x, Math.round(58 * fs)); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Solva', BD_DF / 2, cy + 150 * fs); if ('letterSpacing' in x) x.letterSpacing = '0px';
   var E = bdAlpha(e), col = bdCv(), orm = bdCv(), hgt = bdCv();
   var cc = col.getContext('2d'), oc = orm.getContext('2d'), hc = hgt.getContext('2d');
   var CI = cc.createImageData(BD_FACE, BD_FACE), OI = oc.createImageData(BD_FACE, BD_FACE), HI = hc.createImageData(BD_FACE, BD_FACE), C = CI.data, O = OI.data, H = HI.data;
@@ -19755,7 +19800,7 @@ function bdSlab(b, n) {
     });
   }
   function press(x, txt, cy, px, gap, fill, hl) {
-    x.font = '900 ' + px + 'px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.font = txt === 'Solva' ? '650 ' + px + 'px Inter, Arial, sans-serif' : '900 ' + px + 'px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
     var ws = txt.split('').map(function (c) { return x.measureText(c).width; }), tw = ws.reduce(function (a, c) { return a + c; }, 0) + gap * (txt.length - 1), cx = (cw - tw) / 2;
     [[0, 1.6 * s * 2, hl], [0, 0, fill]].forEach(function (L) { var xx = cx; x.fillStyle = L[2]; txt.split('').forEach(function (c, k) { x.fillText(c, xx + L[0], cy + L[1]); xx += ws[k] + gap; }); });
   }
@@ -19769,7 +19814,7 @@ function bdSlab(b, n) {
   }
   var col = cvs(), cx0 = col.getContext('2d'); base(cx0);
   if (lift) pressIcon(cx0, ch * .19, 'rgba(4,4,5,.97)', 'rgba(255,255,255,.14)'); else press(cx0, HEAD, ch * .19, ch * (hrs ? .07 : .085), ch * .018, 'rgba(4,4,5,.97)', 'rgba(255,255,255,.14)');
-  press(cx0, lift ? '' : 'SOLVA', ch * .875, ch * .03, ch * .01, 'rgba(255,255,255,.05)', 'rgba(0,0,0,.4)');
+  press(cx0, lift ? '' : 'Solva', ch * .875, ch * .038, ch * -.0019, 'rgba(255,255,255,.05)', 'rgba(0,0,0,.4)');
   /* roughness (green) and metal (blue): scuffs are shinier than the plate */
   var orm = cvs(), ox = orm.getContext('2d'); ox.fillStyle = 'rgb(255,150,170)'; ox.fillRect(0, 0, cw, ch);
   SC.forEach(function (c) { ox.beginPath(); ox.moveTo(c.x, c.y); ox.lineTo(c.x + Math.cos(c.a) * c.l, c.y + Math.sin(c.a) * c.l); ox.lineWidth = c.w * 1.4; ox.strokeStyle = 'rgba(255,' + (70 + c.k * 40 | 0) + ',215,.9)'; ox.stroke(); });
@@ -22141,10 +22186,10 @@ function lfNeu(h) {
    The colour bar under it is a different thing on purpose: that is your PROFILE (lift.accent.v1), what your name and your row look like to friends, and it touches nothing else.
    d / l are the fill on the dark / light page, di / li the colour as type; every pair is measured to read (4.6 to 1 or better). ic is the name iOS knows the icon by, '' being the one the app ships with. */
 var LF_SKN = {
-  violet: { n: 'Violet', ic: '', d: '#a35aed', l: '#7a3cc4', di: '#b57df2', li: '#6a32b0' },
+  violet: { n: 'Violet', ic: 'AppIcon-Violet', d: '#a35aed', l: '#7a3cc4', di: '#b57df2', li: '#6a32b0' },
   gold: { n: 'Gold', ic: 'AppIcon-Gold', d: '#d3a566', l: '#93683c', di: '#d3a566', li: '#7d5730' },
   graphite: { n: 'Graphite', ic: 'AppIcon-Graphite', d: '#b3b7c1', l: '#6a6d77', di: '#b3b7c1', li: '#585b64' },
-  ember: { n: 'Ember', ic: 'AppIcon-Ember', d: '#ff6b35', l: '#cf4419', di: '#ff7a48', li: '#b53a15' },
+  ember: { n: 'Ember', ic: '', d: '#ff6b35', l: '#cf4419', di: '#ff7a48', li: '#b53a15' },
   green: { n: 'Green', ic: 'AppIcon-Green', d: '#4fd06b', l: '#1c7f3a', di: '#4fd06b', li: '#17692f' },
   teal: { n: 'Teal', ic: 'AppIcon-Teal', d: '#36c5b8', l: '#147a75', di: '#36c5b8', li: '#106964' },
   pink: { n: 'Pink', ic: 'AppIcon-Pink', d: '#ff7eb6', l: '#cc3d7e', di: '#ff8abd', li: '#ad2b67' }
@@ -22163,8 +22208,8 @@ function lfSknNear(h) {
 function lfSknKey() {
   var k = null; try { k = localStorage.getItem('lift.skin.v1'); } catch (e) {}
   if (k && LF_SKN.hasOwnProperty(k)) return k;
-  /* nothing saved at all is somebody new: they start on Violet, the icon they just installed, and so does their profile */
-  if (LF_FIRST && lfAccent() === null) { k = 'violet'; try { localStorage.setItem('lift.accent.v1', '270'); } catch (e) {} } else k = lfSknNear(lfAccent());
+  /* nothing saved at all is somebody new: they start on Ember, the icon they just installed, and their profile on the same orange */
+  if (LF_FIRST && lfAccent() === null) { k = 'ember'; try { localStorage.setItem('lift.accent.v1', '16'); } catch (e) {} } else k = lfSknNear(lfAccent());
   try { localStorage.setItem('lift.skin.v1', k); } catch (e) {}
   return k;
 }
@@ -22176,7 +22221,7 @@ function lfSknSet(k) {
 /* the icon is changed only by a press, never by itself: iOS puts up its own note when it changes, and that must answer something you did */
 function lfHomeIcon(name) { try { if (LF_WGT && LF_WGT.setIcon) { var r = LF_WGT.setIcon({ name: name }); if (r && r.catch) r.catch(function () {}); } } catch (e) {} }
 /* on the website the icon is whatever the page names when it is added to the Home Screen. Solvas has its own, whatever the colour under it is. */
-function lfSknLink() { lfAppIcon(); var a = document.querySelector('link[rel="apple-touch-icon"]'), k = lfBali.on ? 'solvas' : lfSknKey(); if (a) a.setAttribute('href', k === 'violet' ? 'icon-180.png' : 'icons/' + k + '.png'); }
+function lfSknLink() { lfAppIcon(); var a = document.querySelector('link[rel="apple-touch-icon"]'), k = lfBali.on ? 'solvas' : lfSknKey(); if (a) a.setAttribute('href', k === 'ember' ? 'icon-180.png' : 'icons/' + k + '.png'); }
 function lfAccName(h) { var n = lfNeu(h) || lfTheme(h); return h === null || h === undefined ? 'Cream' : n ? n.n : lfHueName(h); }
 function lfRgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); }); }
 /* the PROFILE colour: kept and sent to friends. The app's own colour does not move with it. */
@@ -22208,6 +22253,17 @@ function lfApplyAccent() {
   /* Bali is its own palette: the colour you chose is kept for when it is turned off */
   if (lfBali.on) { ACC_KEYS.forEach(function (k) { st.removeProperty(k); }); return; }
   lfAccTok(LF_SKN[lfSknKey()], document.documentElement.getAttribute('data-mode') !== 'light', st);
+  lfCyTok(LF_SKN[lfSknKey()], st);
+}
+/* THE CYCLE IS IN THE APP'S OWN COLOUR, on request, where it was a rose and a teal of its own: the period is the colour gone darker, coming off it gets lighter, and the days around ovulation are the lightest. Only Friends has colours that are really different.
+   Dark as far as it still reads on the card (3.4 to 1), and Graphite, which has no hue to tell it from the plain days, stops sooner. Both faces are written at once, so turning the page over needs nothing done. */
+function lfCyTok(k, st) {
+  var R = function (a, b) { var x = lfLum(lfRgb(a)) + .05, y = lfLum(lfRgb(b)) + .05; return Math.max(x, y) / Math.min(x, y); }, D = '#141417', W = '#ffffff', on = function (c) { return R(W, c) >= R('#111114', c) ? W : '#111114'; };
+  var least = k === LF_SKN.graphite ? 5.6 : 3.4, t = .86, d = lfShMix(k.d, '#000000', t), u = .9, o = lfShMix(k.l, W, u);
+  while (t > .6 && R(lfShMix(k.d, '#000000', t - .02), D) >= least) d = lfShMix(k.d, '#000000', t -= .02);
+  while (u > .5 && R(lfShMix(k.l, W, u - .02), W) >= 3.3) o = lfShMix(k.l, W, u -= .02);
+  var l = lfShMix(k.l, '#000000', .72), q = { '--cyd': d, '--cyd-i': k.di, '--cyd-on': on(d), '--cyd-o': lfShMix(k.d, W, .52), '--cyl': l, '--cyl-i': k.li, '--cyl-on': on(l), '--cyl-o': o };
+  for (var n in q) st.setProperty(n, q[n]);
 }
 /* the page's own accent is the root's; a friend's sheet is a node under it, and
    a custom property inherits, so a sheet that does not SAY its colour

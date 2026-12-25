@@ -592,6 +592,8 @@ const kv = () => {
       ok('its line breaks reach the AI and nothing pasted is kept', /\n/.test(calls[0][1].messages.slice(-1)[0].content) && !/SECRETWORD/.test(JSON.stringify([...env.SCHED.m]) + JSON.stringify([...hubs.get('~ai').m])));
       reply = () => ({ response: { kind: 'done', when: 'yesterday', unit: 'lb', days: [{ ex: [{ name: 'Bench', said: 'bench', did: [{ w: 80, r: 8, n: 2 }, { w: -5, r: 0, n: 1 }] }, { name: 'Squat', said: 'squat', did: [] }] }] } }); j = await (await rd({ t: 'yday bench 80 8 8' })).json();
       ok('a finished one keeps its sets, and an exercise with none is left out', j.f.kind === 'done' && j.f.days[0].ex.length === 1 && j.f.days[0].ex[0].did.length === 1 && j.f.days[0].ex[0].did[0].n === 2, JSON.stringify(j));
+      reply = () => ({ response: { kind: 'done', when: '', unit: '', days: [{ day: 'mon', name: '', ex: [{ name: 'Squat', said: 'squats', sets: 4, lo: 6, hi: 8 }] }] } }); j = await (await rd({ t: 'monday squats 4x6-8' })).json();
+      ok('called done with no set in it, it is a plan and keeps its exercises', j.f.kind === 'plan' && j.f.days.length === 1 && j.f.days[0].ex[0].name === 'Squat' && j.f.days[0].ex[0].lo === 6, JSON.stringify(j));
       calls = []; a = await hit('POST', '/v1/ai/coach', { body: { t: 'why?', facts: 'x' } }); ok('Ask your coach is gone from the server too', a.status === 404 && calls.length === 0, a.status);
       /* SAY WHAT YOU ATE, read by the model for Solva Food: the foods named and how much, never a figure that was not said */
       {
