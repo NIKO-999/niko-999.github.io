@@ -8543,6 +8543,19 @@ function lfShPal(mode) {
 }
 /* the blurred words behind the lit ones, one small canvas a place, drawn again only when what it says changes */
 var LF_LIT = {}, LF_IN = 2650;
+/* THE NAME, ONE WAY EVERYWHERE, on request ("that's the font standard that I want for our app"): Solva with one capital, Inter at 650, tight, a little over half as tall as the icon beside it, and a soft light in the app's colour behind it. The end of Solva's site is where it comes from, and its figures are LF_NM. Never SOLVA, never another face, Solvas included. The light is made once a colour and laid down as a picture, because a shadow this wide is too much to work out every frame. x is its left edge and y the line it stands on; it answers with how wide it is */
+var LF_NM = { px: 58 / 112, gap: 16 / 112, trk: -.05 }, LF_NMG = {};
+function lfNameSet(c, px) { c.font = '650 ' + px + 'px Inter, -apple-system, system-ui, sans-serif'; if ('letterSpacing' in c) c.letterSpacing = LF_NM.trk * px + 'px'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; }
+function lfNameW(c, px) { c.save(); lfNameSet(c, px); var w = c.measureText('Solva').width; c.restore(); return w; }
+function lfName(c, x, y, px, ink, col, al) {
+  if (al === undefined) al = 1; c.save(); lfNameSet(c, px); var w = c.measureText('Solva').width; if (al < .004) { c.restore(); return w; }
+  if (col) {
+    var B = 64, m = 96, ok = !document.fonts || !document.fonts.check || document.fonts.check('650 20px Inter'), k = col + (ok ? '' : '?'), g = LF_NMG[k];
+    if (!g) { g = LF_NMG[k] = document.createElement('canvas'); var q = g.getContext('2d'), H = B + m * 2; g.width = Math.ceil(B * w / px) + m * 2; g.height = H; lfNameSet(q, B); q.fillStyle = q.shadowColor = col; q.shadowBlur = B * 34 / 58; q.shadowOffsetY = H * 2; q.fillText('Solva', m, m + B - H * 2); }
+    c.globalAlpha = al * (lfLum(lfRgb(ink)) > .4 ? .55 : .22); c.drawImage(g, x - m * px / B, y - (m + B) * px / B, g.width * px / B, g.height * px / B);
+  }
+  c.globalAlpha = al; c.fillStyle = ink; c.fillText('Solva', x, y); c.restore(); return w;
+}
 function lfShPen(cv, P) {
   var W = 1080, H = 1920; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   var c = cv.getContext('2d'), o = { c: c, P: P, al: 1 };
@@ -8610,13 +8623,12 @@ function lfShPen(cv, P) {
     });
   };
   /* the mark and the name, top left of every page, and what the page is about top right */
-  /* THE OPENING, on request, chosen from four that were played and the only thing on a story with an entrance: the real app icon on its own in the middle, it slides left, SOLVA comes out from behind it, and the two go up to the corner as one. The plain mark sliding in from the right, being pressed up like a rep, and a run of tiles from the accent to silver were all drawn first and turned down. t is how far into the story it is; with none given it has already arrived. A page starts its own words at LF_IN */
+  /* THE OPENING, on request, and the only thing on a story with an entrance: the real app icon on its own in the middle, it steps to the left and Solva slides out from behind it in one piece, lit softly, exactly as the site ends (lfName), and the two go up to the corner as one. The letters coming out one by one as SOLVA were the one before it. t is how far into the story it is; with none given it has already arrived. A page starts its own words at LF_IN */
   o.head = function (right, t) {
     var u = function (t0, d) { return t === undefined ? 1 : Math.max(0, Math.min(1, (t - t0) / d)); }, io = function (t0, d) { var v = u(t0, d); return v < .5 ? 4 * v * v * v : 1 - Math.pow(2 - 2 * v, 3) / 2; };
-    var ls = 'SOLVA'.split(''), S0 = 228, GP = 34, set = function (px) { c.font = '700 ' + px + FF; if (trk) c.letterSpacing = '0px'; }, x = 0, ax;
-    set(200); ax = ls.map(function (l) { var q = x; x += c.measureText(l).width / 200 - .045; return q; }); x += .045;
-    var PX = (888 - S0 - GP) / x, sl = io(500, 950), m = io(2000, 750), k = 1 + (62 / S0 - 1) * m, X = ((540 - S0 / 2) * (1 - sl) + 96 * sl) * (1 - m) + 84 * m, Y = 846 + (269 - 846) * m, s = S0 * k, px = PX * k, al = o.al * u(0, 400);
-    if (t === undefined || t > 700) { c.save(); c.beginPath(); c.rect(X + s * .5, Y - s, 1080, s * 3); c.clip(); set(px); c.textAlign = 'left'; c.fillStyle = P.ink; c.globalAlpha = al; ls.forEach(function (l, i) { var p = 1 - Math.pow(1 - u(700 + (4 - i) * 70, 950), 4), at = (X + s + GP * k + ax[i] * px); if (p > 0) c.fillText(l, Math.max(X + s * .4, at - (1 - p) * (ax[i] * px + 300)), Y + s / 2 + px * .365); }); c.restore(); }
+    var S0 = 300, S1 = 78, v = io(500, 1250), m = io(2050, 700), s = S0 + (S1 - S0) * m, px = s * LF_NM.px, nw = lfNameW(c, 100) * px / 100, out = nw + s * LF_NM.gap;
+    var X = (540 - (s + out * v) / 2) * (1 - m) + 84 * m, Y = 780 + (261 - 780) * m, al = o.al * u(0, 400);
+    if (v > .001) { c.save(); c.beginPath(); c.rect(X + s / 2, Y - s, 1080, s * 3); c.clip(); lfName(c, X + s + s * LF_NM.gap - (1 - v) * out, Y + s / 2 + px * .365, px, P.ink, P.tone, al * Math.min(1, v * 3)); c.restore(); }
     var ic = lfAppIcon();
     if (ic && al > .004) { c.save(); c.globalAlpha = al; o.rr(X, Y, s, s, s * .225); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(ic, X, Y, s, s); c.restore(); if (P.dark) { c.globalAlpha = al * .14; c.strokeStyle = '#ffffff'; c.lineWidth = 2; o.rr(X + 1, Y + 1, s - 2, s - 2, s * .225); c.stroke(); } }
     else if (!ic && LF_APPI[lfBali.on ? 'solvas' : lfSknKey()].bad) { ic = lfIconTint(P.ink, 148); c.globalAlpha = al; if (ic) c.drawImage(ic, X, Y, s, s); }
@@ -8710,9 +8722,9 @@ function lfPhDraw(look, D, cv) {
   var pool = function (cx, cy, rx, ry, col, a) { c.save(); c.translate(cx, cy); c.scale(1, ry / rx); var g = c.createRadialGradient(0, 0, 0, 0, 0, rx); for (var i = 0; i <= 8; i++) g.addColorStop(i / 8, rgba(col, a * Math.pow(1 - i / 8, 1.35))); c.fillStyle = g; c.fillRect(-W * 2, -H * 2 * rx / ry, W * 4, H * 4 * rx / ry); c.restore(); };
   var light = function (x, y, w, h, r) { c.save(); rr(x, y, w, h, r); c.clip(); c.fillStyle = lfShMix(P.top, '#08080a', .1); c.fillRect(x, y, w, h); pool(x + w, y + h * .55, w * .95, h * .95, P.mid, 1); pool(x + w * .1, y + h * 1.08, w * 1.1, h * .95, P.top, 1); pool(x + w * .1, y + h * 1.08, w * .7, h * .7, P.top, 1); c.restore(); };
   var head = function (ink, dim, s, x0, x1, y) {
-    s = s || 62; x0 = x0 || L; x1 = x1 || R; y = y || 246; var ic = lfAppIcon();
+    s = s || 78; x0 = x0 || L; x1 = x1 || R; y = y || 238; var ic = lfAppIcon();
     if (ic) { c.save(); rr(x0, y, s, s, s * .225); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(ic, x0, y, s, s); c.restore(); } else { ic = lfIconTint(ink, 148); if (ic) c.drawImage(ic, x0, y, s, s); }
-    T('SOLVA', x0 + s * 1.28, y + s * .77, s * .74, 700, ink, 'left', 0, -.045); T(D.when, x1, y + s / 2 + 12, 34, 400, dim, 'right', 560);
+    lfName(c, x0 + s * (1 + LF_NM.gap), y + s / 2 + s * LF_NM.px * .365, s * LF_NM.px, ink, lfLum(lfRgb(ink)) > .4 ? P.a : P.v); T(D.when, x1, y + s / 2 + 12, 34, 400, dim, 'right', 560);
   };
   /* the figure, with its unit small beside it, as large as it can be */
   var hero = function (x, y, px, col, mx, wt) { var k = .27, u = D.unit ? ' ' + D.unit : '', w = function (q) { return wide(D.hero, q, wt || 600, -.06) + (u ? wide(u, q * k, wt || 600, -.03) : 0); }, n = 0; while (w(px) > mx && n++ < 5) px *= mx / w(px) * .995; var a = wide(D.hero, px, wt || 600, -.06); T(D.hero, x - px * .05, y, px, wt || 600, col, 'left', 0, -.06); if (u) T(u, x - px * .05 + a, y, px * k, wt || 600, col, 'left', 0, -.03); return px; };
@@ -8774,7 +8786,7 @@ function lfPhDraw(look, D, cv) {
     c.save(); c.translate(x + s / 2, y + s / 2); if (!print) c.rotate(-.05); c.imageSmoothingQuality = 'high'; c.drawImage(o, -s * .62, -s * .62, s * 1.24, s * 1.24); c.restore();
   };
   /* the icon and the name together, sitting on the line y, from the left or up to the right */
-  var signed = function (x, y, px, col, right) { var i = px * 1.65, w = wide('Solva', px, 400), l = right ? x - w - i * 1.18 : x; sign(l, y - i * .81, i, col); T('Solva', l + i * 1.18, y, px, 400, col, 'left'); };
+  var signed = function (x, y, px, col, right) { var i = px * 1.65, w = lfNameW(c, px), l = right ? x - w - i * 1.18 : x; sign(l, y - i * .81, i, col); lfName(c, l + i * 1.18, y, px, col); };
   if (look === 'Light') {
     page('#08080a'); pool(W * .88, H * .2, 900, 700, P.mid, .55); pool(W, H * .98, 1200, 900, P.mid, 1); pool(W * .22, H * 1.06, 1300, 900, P.top, 1); head('#ffffff', '#d2d0d8'); T(D.title, L, 468, 60, 500, '#ffffff', 'left', 912); hero(L, 712, 262, '#ffffff', 912); T(say(), L, 800, 40, 500, '#ffffff', 'left', 912);
     rows(866, 1640, { ink: '#ffffff', dim: '#dedce4', acc: '#ffffff' });
@@ -8806,13 +8818,13 @@ function lfPhDraw(look, D, cv) {
       page(P.mid); pool(W / 2, H * .4, 1100, 1150, P.top, 1); c.save(); c.translate(W / 2, 950); c.rotate(.02); c.translate(-W / 2, -950); FAM = 'LfMono';
       var xa = 140, xb = 940, a1 = 190, b1 = 890, y = 262, ink = '#222225', dim = '#58585e'; if (yb) { c.save(); c.shadowColor = 'rgba(20,0,50,.55)'; c.shadowBlur = 60; c.shadowOffsetY = 36; c.beginPath(); c.moveTo(xa, y); c.lineTo(xb, y); c.lineTo(xb, yb); for (var i = 0; i < 25; i++) { c.lineTo(xb - (i + .5) * 32, yb + 18); c.lineTo(xb - (i + 1) * 32, yb); } c.closePath(); c.fillStyle = '#fbfafc'; c.fill(); c.restore(); }
       var dash = function (yy) { c.fillStyle = '#a3a3a8'; for (var x = a1; x < b1; x += 20) c.fillRect(x, yy, 11, 3); }, two = function (l, r2, yy, px, wt) { var w = wide(r2, px, wt); T(r2, b1, yy, px, wt, ink, 'right'); T(l, a1, yy, px, wt, ink, 'left', b1 - a1 - w - 24); };
-      var sw = wide('SOLVA', 62, 700); sign(W / 2 - (sw + 86) / 2, y + 40, 66, ink, 1); T('SOLVA', W / 2 - (sw + 86) / 2 + 86, y + 96, 62, 700, ink); T(D.when, W / 2, y + 148, 32, 500, ink, 'center', 660); two(D.title.toUpperCase(), D.hasKg ? D.unit : '', y + 218, 36, 700); dash(y + 242);
+      var sw = lfNameW(c, 66); sign(W / 2 - (sw + 86) / 2, y + 40, 66, ink, 1); lfName(c, W / 2 - (sw + 86) / 2 + 86, y + 96, 66, ink); T(D.when, W / 2, y + 148, 32, 500, ink, 'center', 660); two(D.title.toUpperCase(), D.hasKg ? D.unit : '', y + 218, 36, 700); dash(y + 242);
       var many = D.rows.length > 6, e = rows(y + 262, y + (many ? 1050 : 900), { x0: a1, x1: b1, ink: ink, dim: dim, acc: P.v, kg: D.hasKg, z: .86, one: 1 }); dash(e + 18); y = e + 66; st.forEach(function (q) { two(q[1].charAt(0).toUpperCase() + q[1].slice(1), q[0], y, 32, 500); y += 42; });
       y += 30; two('TOTAL', (D.hero + ' ' + D.unit).trim(), y, 58, 700); T('No refunds.', W / 2, y + 62, 28, 500, dim, 'center'); c.restore(); return y + 100;
     };
     slip(slip(0));
   } else if (look === 'Poster') {
-    page('#e7e6e2'); head('#2b2b2d', '#6d6c70', 74, L, R, 238); T(D.title + '.', L - 8, 500, 168, 700, '#2b2b2d', 'left', 912, -.055); hero(L, 662, 172, P.vd, 912, 700);
+    page('#e7e6e2'); head('#2b2b2d', '#6d6c70', 88, L, R, 231); T(D.title + '.', L - 8, 500, 168, 700, '#2b2b2d', 'left', 912, -.055); hero(L, 662, 172, P.vd, 912, 700);
     T(say('   ').toUpperCase(), L, 752, 29, 700, '#2b2b2d', 'left', 912, .01); rows(806, 1560, { ink: '#2b2b2d', dim: '#5a595d', acc: P.vd });
     (D.foot || []).forEach(function (q, i) { if (q) T(q, i < 2 ? L : R, i % 2 ? 1660 : 1624, 28, 700, '#2b2b2d', i < 2 ? 'left' : 'right', 440, -.015); });
   } else if (look === 'Table') {
@@ -19273,7 +19285,7 @@ function bdBack(b, trim) {
   if (b.bk) { var bl0 = cy - (b.bk.length - 1) * 40 * fs - 20 * fs; b.bk.forEach(function (t, bi) { x.font = (bi ? '500 ' : '700 ') + Math.round((t.length > 18 ? 46 : 60) * fs) + 'px Inter, Arial, sans-serif'; x.fillText(t.toUpperCase(), BD_DF / 2, bl0 + bi * 80 * fs); }); x.font = '500 66px Inter, Arial, sans-serif'; }
   else if (lock) { x.fillText('NOT YET', BD_DF / 2, BD_DF / 2 - 60); x.fillText('EARNED', BD_DF / 2, BD_DF / 2 + 20); }
   else { x.fillText('EARNED ON', BD_DF / 2, BD_DF / 2 - 60); x.fillText(b.at.toUpperCase(), BD_DF / 2, BD_DF / 2 + 20); }
-  x.font = '800 ' + Math.round(44 * fs) + 'px Inter, Arial, sans-serif'; x.fillText('SOLVA', BD_DF / 2, cy + 150 * fs);
+  lfNameSet(x, Math.round(58 * fs)); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Solva', BD_DF / 2, cy + 150 * fs); if ('letterSpacing' in x) x.letterSpacing = '0px';
   var E = bdAlpha(e), col = bdCv(), orm = bdCv(), hgt = bdCv();
   var cc = col.getContext('2d'), oc = orm.getContext('2d'), hc = hgt.getContext('2d');
   var CI = cc.createImageData(BD_FACE, BD_FACE), OI = oc.createImageData(BD_FACE, BD_FACE), HI = hc.createImageData(BD_FACE, BD_FACE), C = CI.data, O = OI.data, H = HI.data;
@@ -19776,7 +19788,7 @@ function bdSlab(b, n) {
     });
   }
   function press(x, txt, cy, px, gap, fill, hl) {
-    x.font = '900 ' + px + 'px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.font = txt === 'Solva' ? '650 ' + px + 'px Inter, Arial, sans-serif' : '900 ' + px + 'px "Avenir Next", "Helvetica Neue", Arial, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
     var ws = txt.split('').map(function (c) { return x.measureText(c).width; }), tw = ws.reduce(function (a, c) { return a + c; }, 0) + gap * (txt.length - 1), cx = (cw - tw) / 2;
     [[0, 1.6 * s * 2, hl], [0, 0, fill]].forEach(function (L) { var xx = cx; x.fillStyle = L[2]; txt.split('').forEach(function (c, k) { x.fillText(c, xx + L[0], cy + L[1]); xx += ws[k] + gap; }); });
   }
@@ -19790,7 +19802,7 @@ function bdSlab(b, n) {
   }
   var col = cvs(), cx0 = col.getContext('2d'); base(cx0);
   if (lift) pressIcon(cx0, ch * .19, 'rgba(4,4,5,.97)', 'rgba(255,255,255,.14)'); else press(cx0, HEAD, ch * .19, ch * (hrs ? .07 : .085), ch * .018, 'rgba(4,4,5,.97)', 'rgba(255,255,255,.14)');
-  press(cx0, lift ? '' : 'SOLVA', ch * .875, ch * .03, ch * .01, 'rgba(255,255,255,.05)', 'rgba(0,0,0,.4)');
+  press(cx0, lift ? '' : 'Solva', ch * .875, ch * .038, ch * -.0019, 'rgba(255,255,255,.05)', 'rgba(0,0,0,.4)');
   /* roughness (green) and metal (blue): scuffs are shinier than the plate */
   var orm = cvs(), ox = orm.getContext('2d'); ox.fillStyle = 'rgb(255,150,170)'; ox.fillRect(0, 0, cw, ch);
   SC.forEach(function (c) { ox.beginPath(); ox.moveTo(c.x, c.y); ox.lineTo(c.x + Math.cos(c.a) * c.l, c.y + Math.sin(c.a) * c.l); ox.lineWidth = c.w * 1.4; ox.strokeStyle = 'rgba(255,' + (70 + c.k * 40 | 0) + ',215,.9)'; ox.stroke(); });

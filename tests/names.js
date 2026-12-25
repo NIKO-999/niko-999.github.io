@@ -841,6 +841,11 @@ for (const app of APPS) {
     ok('every face the widgets ask for is a font in the folder and named to iOS by both widget extensions', faces.every((n) => { const b = fs.readFileSync(path.join(ROOT, 'ios-wrapper/native/Solvas/Lexend-' + n + '.ttf')); return b.readUInt32BE(0) === 0x00010000 && b.includes(Buffer.from('Lexend-' + n)) && views.includes('"Lexend-' + n + '"') && ['ios-wrapper/native/LiftWidgets/Info.plist', 'fuel2-ios/native/FuelWidgets/Info.plist'].every((f) => new RegExp('UIAppFonts</key>\\s*<array>[^\\n]*Lexend-' + n + '\\.ttf').test(read(f))); }));
     ok('a change of light and dark is handed to the widgets by both apps', /lfApplyMode\(\); lfRender\(\); lfWidgetSoon\(\);/.test(lf) && /function fuModeSet\(\) \{[^}]*fuWidgetSoon\(\); \}/.test(fu));
   }
+  /* THE NAME IS DRAWN ONE WAY, on request: lfName and lfNameSet are the only place it is given a face */
+  {
+    const lf = read('lift/index.html'), st = read('solva/story.js');
+    ok('Solva is written one way wherever it is drawn: one capital, one face, one light', !/['"]SOLVA['"]/.test(lf + st) && !/\bT\('Solva'/.test(lf) && (lf.match(/fillText\('Solva'/g) || []).length === 3 && /'650 ' \+ px \+ 'px Inter/.test(lf), (lf.match(/fillText\('Solva'/g) || []).length);
+  }
   /* the font's licence travels with the font, and the marketing page stays on the website */
   const bw = read('fuel2-ios/build-www.sh');
   ok('fuel2: the app ships Inter with its licence, and without the marketing page', fs.existsSync(path.join(ROOT, 'arc/fonts/OFL.txt')) && /SIL OPEN FONT LICENSE Version 1\.1/.test(read('arc/fonts/OFL.txt')) && /The Inter Project Authors/.test(read('arc/fonts/OFL.txt')) && /cp \.\.\/arc\/fonts\/\* www\/arc\/fonts\//.test(bw) && /test -f www\/arc\/fonts\/OFL\.txt/.test(bw) && /rm -rf www\/fuel2\/about/.test(bw));

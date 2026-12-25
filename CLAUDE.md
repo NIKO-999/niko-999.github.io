@@ -154,6 +154,12 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  THE NAME IS DRAWN ONE WAY, on request ("that's the font standard that I want for our
+  app"): Solva, one capital, Inter at 650 and tight, a soft light in the app's colour behind
+  it, sliding out from behind the icon in one piece where it has an entrance, as the site's
+  new scroll ends. `lfName` in `lift/` is the only place it is given a face (`LF_NM` the
+  figures); the photos, the month and the backs of the medals all ask it. Printed or
+  engraved it has no light. Never SOLVA, and Inter in the Solvas look too.
   ANY IPHONE SHOWN, in a video, an ad, the site, a mock-up or a store picture, is the
   gold standard one, on request ("make this the golden standard"): READ
   `docs/IPHONE-GOLD-STANDARD.md` FIRST. `tools/iphone/phone3d.js` is the phone and
