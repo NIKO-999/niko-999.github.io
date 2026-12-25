@@ -14,29 +14,32 @@ const sheet = async (p) => { await cyc(p); await press(p, '#lfCySx'); await w(p,
 const hist = async (p) => { await cyc(p); await press(p, '#lfCyHistRow'); await w(p, 700); };
 /* s: seconds. go: how to get there. card: what comes forward; several things are one card. act: [when, what is pressed]. back: when the card goes home, if before the end. now: what arrives in its own order, [what, from when, how far apart, how] */
 const seg = (p, m) => p.evaluate((m) => [...document.querySelectorAll('.lf-seg button')].find((x) => x.dataset.m === m).click(), m), home = async (p) => { await p.go('home'); await w(p, 700); };
-const LINE = [['.lf-cyc-band', 0, 0, 'fade'], ['.lf-cyc-line', .05, 0, 'draw'], ['.lf-cyc-dot', .12, .11, 'fade'], ['.lf-cyc-x', .05, .08, 'fade']];
+/* the ring as the app draws it: its days, their colours, and the words in the middle */
+const RING = () => { const c = document.querySelector('.lf-cyring-c'), r = c.querySelector('svg').getBoundingClientRect(), q = c.querySelector('circle'), z = getComputedStyle(q); return { at: [r.x, r.y, r.width, r.height], card: getComputedStyle(document.querySelector('#lfCyCard')).backgroundColor, seg: [...c.querySelectorAll('path')].map((p) => { const s = getComputedStyle(p); return { d: p.getAttribute('d'), c: s.stroke, w: parseFloat(s.strokeWidth), k: p.className.baseVal }; }), dot: { r: +q.getAttribute('r'), f: z.fill, c: z.stroke, w: parseFloat(z.strokeWidth) }, words: [...c.querySelectorAll('.lf-cyring-in > *')].map((e) => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); return { t: e.textContent, y: b.y + b.height / 2 - r.y, f: s.fontWeight + ' ' + s.fontSize + ' Inter', ls: s.letterSpacing, c: s.color }; }) }; };
 const T = {
-  ring: { s: 3.2, go: cyc, card: '.lf-cyring', now: [['.lf-cyring-c path', .1, .045, 'seg'], ['.lf-cyring-c circle', 1.45, 0, 'fade'], ['.lf-cyring-in > *', 1.2, .12, 'rise']] },
-  start: { s: 2.6, cy: () => Object.assign(CY(), { sx: {}, sv: {} }), go: home, card: '^#lfCyNote', act: [[1.2, '#lfCyDid']] },
-  log: { s: 2.8, go: cyc, card: '.lf-cyring', act: [[1.1, '#lfCyLog']] },
-  feel: { s: 3.6, cy: () => CY(0, { f: 1 }), go: sheet, card: ['.lf-sheet.is-up .lf-cy-l', '.lf-cy-sx'], act: [[.95, 'Heavy'], [1.45, 'Cramps'], [1.85, 'Cramps'], [2.3, 'Tired'], [2.65, 'Tired']] },
-  coach: { s: 3.2, cy: () => CY(0, { f: 3 }), go: async (p) => { await sheet(p); await p.evaluate(() => { document.querySelector('.lf-sheet.is-up .lf-sh-bd').scrollTop = 9999; }); await w(p, 400); }, card: ['.lf-cy-l.is-sx', '#lfCyRe'], act: [[1.0, 'Headache'], [2.0, 'Tired']] },
-  rest: { s: 3.0, cy: () => CY(0, BAD), go: async (p) => { await home(p); await press(p, '#lfRdCard'); await w(p, 900); }, card: '#lfRdAsk .lf-gq-c', now: [['#lfRdAsk .lf-su-r', .5, .16, 'rise']], act: [[2.2, 'Rest today']], back: 2.15 },
-  hold: { s: 2.6, cy: () => CY(0, BAD), go: async (p) => { await home(p); await p.click('#lfGo'); await w(p, 1300); }, card: ['#lfCyTop', '.lf-ex'] },
-  soon: { s: 2.4, cy: () => CY(-1), go: home, card: '^#lfCyNote' },
-  next: { s: 2.8, cy: () => CY(-3), go: async (p) => { await cyc(p); await to(p, '#lfCyWk7', 300); await w(p, 300); }, card: '#lfCyWk7', now: [['#lfCyWk7 .lf-cyq', .5, .18, 'rise']] },
-  pattern: { s: 2.6, go: async (p) => { await cyc(p); await to(p, '#lfCyPat', 300); await w(p, 300); }, card: '#lfCyPat', now: [['#lfCyPat .lf-cyq', .5, .16, 'rise']] },
-  month: { s: 2.7, go: async (p) => { await p.go('cal'); await w(p, 400); await seg(p, 'month'); await w(p, 1500); }, card: 'MONTH', now: [['.lf-cell > .lf-cym', .7, .12, 'wipe']] },
-  week: { s: 2.9, go: async (p) => { await cyc(p); await to(p, '#lfCyWeek', 270); await w(p, 300); }, card: ['#lfCyWeek', '#lfCyDay'], act: [[.95, 'Week before'], [1.75, '#lfCyWeek .is-x']] },
-  strong: { s: 3.0, go: async (p) => { await hist(p); await press(p, '.lf-pill[data-t="tr"]'); await w(p, 400); await to(p, '.lf-cyc-h', 330); await w(p, 300); }, card: ['.lf-cyc-h', '.lf-cyc-h ~ .lf-cyc-c'], now: [['.lf-cyk-b s', .7, .16, 'grow'], ['.lf-cyk-r em', .85, .16, 'fade']] },
-  graph: { s: 3.3, go: hist, card: '#lfCyTrends', now: LINE.map((q) => [q[0], q[1] + .5, q[2], q[3]]), after: LINE, act: [[1.4, '.lf-pill[data-t="sx"]'], [2.15, '.lf-pill[data-t="per"]']] },
-  list: { s: 2.9, go: async (p) => { await hist(p); await to(p, '#lfCyList', 140); await w(p, 300); }, card: '#lfCyList', now: [['.lf-cys-s', .45, .1, 'wipe']], back: 1.75, act: [[2.05, '#lfCyList .lf-cyr:nth-child(2)']] },
-  recap: { s: 2.8, cy: () => { const c = CY(0, { f: 2 }); delete c.rc; return c; }, go: async (p) => { await p.evaluate(() => { window.__lfRecap = 1; }); if (!await p.$('#lfCyRecap')) { await p.go('home'); await w(p, 5000); } }, card: '#lfCyRecap .lf-gq-c', now: [['#lfCyRecap .lf-su-r', .5, .15, 'rise']] },
-  past: { s: 3.2, go: async (p) => { await hist(p); await press(p, '#lfCyPast'); await w(p, 900); }, card: '.lf-cybk', act: [[.95, '13 Apr'], [1.65, 'Month before'], [2.35, '16 Mar']] },
-  end: { s: 2.6, cy: () => { const c = CY(-24); c.op = new Date(Date.UTC(2026, 9, 24)).toISOString().slice(0, 10); return c; }, go: async (p) => { await cyc(p); await press(p, '#lfCyEnd'); await w(p, 900); }, card: '.lf-cy-end', back: 1.45, act: [[1.6, '.lf-cy-end button:nth-child(2)']] },
-  yours: { s: 3.1, native: 1, go: async (p) => { await p.go('you'); await w(p, 500); await press(p, '[aria-label^="Cycle"]'); await w(p, 900); }, card: ['.lf-sheet.is-up .lf-cy-lab', '#lfCyBcRow', '#lfCyIrRow', '#lfCyRm', '#lfCyRn'], foot: 10, act: [[1.0, '#lfCyIr'], [1.6, '#lfCyBc'], [2.2, '#lfCyRm']] }
+  ring: { s: 4.2, go: cyc, card: '.lf-cyring', info: RING },
+  start: { s: 2.4, cy: () => Object.assign(CY(), { sx: {}, sv: {} }), go: home, card: '^#lfCyNote', act: [[1.2, '#lfCyDid']] },
+  log: { s: 2.9, go: cyc, card: '.lf-cyring', act: [[.75, '#lfCyLog']], info: RING },
+  feel: { s: 3.6, cy: () => CY(0, { f: 1 }), go: sheet, card: ['.lf-sheet.is-up .lf-cy-l', '.lf-cy-sx'], parts: ['.lf-cy-fl [data-f="3"]', '.lf-cy-sx [data-x="cramps"]', '.lf-cy-sx [data-x="tired"]'], act: [[.95, 'Heavy'], [1.45, 'Cramps'], [1.85, 'Cramps'], [2.3, 'Tired'], [2.65, 'Tired']] },
+  coach: { s: 3.0, cy: () => CY(0, { f: 3 }), go: async (p) => { await sheet(p); await p.evaluate(() => { document.querySelector('.lf-sheet.is-up .lf-sh-bd').scrollTop = 9999; }); await w(p, 400); }, card: ['.lf-cy-l.is-sx', '#lfCyRe'], act: [[1.0, 'Headache'], [2.0, 'Tired']] },
+  rest: { s: 2.9, cy: () => CY(0, BAD), go: async (p) => { await home(p); await press(p, '#lfRdCard'); await w(p, 900); }, card: '#lfRdAsk .lf-gq-c', now: [['#lfRdAsk .lf-su-r', .5, .16, 'rise']], act: [[2.2, 'Rest today']], back: 2.15 },
+  hold: { s: 2.3, cy: () => CY(0, BAD), go: async (p) => { await home(p); await p.click('#lfGo'); await w(p, 1300); }, card: ['#lfCyTop', '.lf-ex'] },
+  soon: { s: 2.3, cy: () => CY(-1), go: home, card: '^#lfCyNote' },
+  next: { s: 2.7, cy: () => CY(-3), go: async (p) => { await cyc(p); await to(p, '#lfCyWk7', 300); await w(p, 300); }, card: '#lfCyWk7', parts: [1, 2, 3].map((i) => '#lfCyWk7 .lf-cyq:nth-of-type(' + (i + 1) + ')') },
+  pattern: { s: 3.3, go: async (p) => { await cyc(p); await to(p, '#lfCyPat', 300); await w(p, 300); }, card: '#lfCyPat', parts: [1, 2, 3, 4].map((i) => '#lfCyPat .lf-cyq:nth-of-type(' + (i + 1) + ')') },
+  month: { s: 2.6, go: async (p) => { await p.go('cal'); await w(p, 400); await seg(p, 'month'); await w(p, 1500); }, card: 'MONTH', now: [['.lf-cell > .lf-cym', .7, .12, 'wipe']] },
+  week: { s: 2.8, go: async (p) => { await cyc(p); await to(p, '#lfCyWeek', 270); await w(p, 300); }, card: ['#lfCyWeek', '#lfCyDay'], act: [[.95, 'Week before'], [1.75, '#lfCyWeek .is-x']] },
+  strong: { s: 2.9, go: async (p) => { await hist(p); await press(p, '.lf-pill[data-t="tr"]'); await w(p, 400); await to(p, '.lf-cyc-h', 330); await w(p, 300); }, card: ['.lf-cyc-h', '.lf-cyc-h ~ .lf-cyc-c'], info: () => [...document.querySelectorAll('.lf-cyk-r')].map((e) => ({ n: e.querySelector('span').textContent, v: e.querySelector('em').textContent, c: getComputedStyle(e.querySelector('i')).backgroundColor })) },
+  graph: { s: 3.5, go: hist, card: '#lfCyTrends', act: [[1.55, '.lf-pill[data-t="sx"]'], [2.3, '.lf-pill[data-t="per"]']], parts: ['#lfCyTrends .lf-pills'], info: async () => { const o = {}; for (const k of ['sx', 'per', 'len']) { document.querySelector('.lf-pill[data-t="' + k + '"]').click(); const s = document.querySelector('.lf-cyc-g svg'); o[k] = [...s.querySelectorAll('circle.lf-cyc-dot')].map((c) => [+c.getAttribute('cx'), +c.getAttribute('cy')]); o.x = [...s.querySelectorAll('.lf-cyc-x')].map((e) => e.textContent); o[k + 'c'] = document.querySelector('.lf-cyc-c').textContent; } return o; } },
+  list: { s: 2.7, go: async (p) => { await hist(p); await to(p, '#lfCyList', 140); await w(p, 300); }, card: '#lfCyList', now: [['.lf-cys-s', .45, .1, 'wipe']], back: 1.75, act: [[2.05, '#lfCyList .lf-cyr:nth-child(2)']] },
+  recap: { s: 2.6, cy: () => { const c = CY(0, { f: 2 }); delete c.rc; return c; }, go: async (p) => { await p.evaluate(() => { window.__lfRecap = 1; }); if (!await p.$('#lfCyRecap')) { await p.go('home'); await w(p, 5000); } }, card: '#lfCyRecap .lf-gq-c', now: [['#lfCyRecap .lf-su-r', 1.0, .14, 'rise']], count: ['#lfCyRecap .lf-mid-b b', .3, 1.2] },
+  past: { s: 3.0, go: async (p) => { await hist(p); await press(p, '#lfCyPast'); await w(p, 900); }, card: '.lf-cybk', act: [[.95, '13 Apr'], [1.65, 'Month before'], [2.35, '16 Mar']] },
+  end: { s: 2.9, cy: () => { const c = CY(-24); c.op = new Date(Date.UTC(2026, 9, 24)).toISOString().slice(0, 10); return c; }, go: async (p) => { await cyc(p); await press(p, '#lfCyEnd'); await w(p, 900); }, card: '.lf-cy-end', act: [[.95, '.lf-cy-end button:nth-child(2)']] },
+  yours: { s: 3.1, native: 1, go: async (p) => { await p.go('you'); await w(p, 500); await press(p, '[aria-label^="Cycle"]'); await w(p, 900); }, card: ['.lf-sheet.is-up .lf-cy-lab', '#lfCyBcRow', '#lfCyIrRow', '#lfCyRm', '#lfCyRn'], foot: 10, parts: ['#lfCyIrRow', '#lfCyBcRow', '~#lfCyRm', '~#lfCyRn'], act: [[1.0, '#lfCyIr'], [1.6, '#lfCyBc'], [2.2, '#lfCyRm']] }
 };
-module.exports = { T, CY };
+/* every cycle as a row of days, for the patterns: how long, how long the period, and the days each thing was logged */
+const DAYS = () => { const c = CY(), k = Object.keys(c.d).sort(), n = (x) => Math.round(Date.parse(x) / 864e5), st = k.filter((x, i) => !i || n(x) - n(k[i - 1]) > 3); return st.slice(0, -1).map((a, i) => ({ len: n(st[i + 1]) - n(a), pl: k.filter((x) => n(x) >= n(a) && n(x) < n(st[i + 1])).length, sx: Object.keys(c.sx).filter((x) => n(x) >= n(a) && n(x) < n(st[i + 1])).map((x) => [n(x) - n(a), c.sx[x]]) })); };
+module.exports = { T, CY, DAYS };
 /* in the page: finds a thing by its mark or its words, and moves every animation and the clock on by one frame */
 const IN = () => {
   window.__lfNoCyAsk = 1;
@@ -57,17 +60,20 @@ const IN = () => {
 };
 if (require.main === module) (async () => {
   const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(T), every = +process.env.LOOK || 1; fs.mkdirSync(OUT, { recursive: true });
-  for (const n of names) { const q = T[n], J = { s: q.s, back: q.back, foot: q.foot || 0, rect: [], taps: [] }; let p, at = 'open'; try {
+  for (const n of names) { const q = T[n], J = { parts: [], s: q.s, back: q.back, foot: q.foot || 0, rect: [], taps: [] }; let p, at = 'open'; try {
     p = await openApp({ mode: 'dark', skin: 'ember', dpr: 3, clock: true, init: q.native && (() => { const f = () => Promise.resolve({ ok: true }); window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', platform: 'ios', Plugins: { LiftWidgets: new Proxy({}, { get: (_, k) => k === 'then' ? undefined : f }) } }; }), rec: { sex: 'f', cy: (q.cy || CY)() } });
     await p.addStyleTag({ content: '.lf-toast{display:none!important}html{scroll-behavior:auto!important}*{scrollbar-width:none!important}' });
     await p.evaluate(IN); await q.go(p); await w(p, 300); await p.evaluate(() => { HOLD(); for (let i = 0; i < 40; i++) { STEP(33); } HOLD(); });
-    const dir = OUT + '/' + n; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir); const act = (q.act || []).slice(); let after = false; if (q.now) await p.evaluate((l) => NEW(l, 0), q.now);
+    const dir = OUT + '/' + n; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir); const act = (q.act || []).slice(); let after = false; if (q.info) J.info = await p.evaluate(q.info); if (q.now) await p.evaluate((l) => NEW(l, 0), q.now);
     for (let i = 0; i < Math.round((q.s + .5) * FPS); i++) { const t = i / FPS; at = t.toFixed(2);
       if (act.length && t >= act[0][0] - 1e-6) { const [when, what] = act.shift(); J.taps.push({ t: when, w: what, r: await p.evaluate((s) => { const b = window.FIND(s), z = b.querySelector('i') && b.classList.contains('st-t') ? b.querySelector('i') : b, r = z.getBoundingClientRect(); b.click(); return [r.x, r.y, r.width, r.height]; }, what) }); if (q.after) await p.evaluate(([l, t]) => NEW(l, 0), [q.after, t]); }
       await p.evaluate((ms) => STEP(ms), 1000 / FPS);
       /* a page that grows as it is pressed takes the button with it, and the light on the button too */
-      const k = J.taps[J.taps.length - 1]; if (k && !k.moved && t >= k.t) { k.moved = 1; k.r0 = k.r; const z = await p.evaluate((s) => { const b = window.FIND(s); if (!b) return null; const r = (b.querySelector('i') && b.classList.contains('st-t') ? b.querySelector('i') : b).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }, k.w); if (z && Math.hypot(z[0] - k.r[0], z[1] - k.r[1]) < 60) k.r = z; } J.rect.push(await p.evaluate((c) => RECT(c), q.card));
+      const k = J.taps[J.taps.length - 1]; if (k && !k.moved && t >= k.t) { k.moved = 1; k.r0 = k.r; const z = await p.evaluate((s) => { const b = window.FIND(s); if (!b) return null; const r = (b.querySelector('i') && b.classList.contains('st-t') ? b.querySelector('i') : b).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }, k.w); if (z && Math.hypot(z[0] - k.r[0], z[1] - k.r[1]) < 60) k.r = z; } J.rect.push(await p.evaluate((c) => RECT(c), q.card)); if (q.parts) J.parts.push(await p.evaluate((l) => l.map((s) => { let e = document.querySelector(s.replace('~', '')); if (!e) return null; if (s[0] === '~') e = e.parentElement; const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }), q.parts));
+      if (q.count) await p.evaluate(([s, a, b, t]) => { const e = document.querySelector(s); if (!e) return; window.TOP = window.TOP || +e.textContent; const u = Math.max(0, Math.min(1, (t - a) / (b - a))); e.textContent = Math.max(1, Math.round(window.TOP * (1 - Math.pow(1 - u, 3)))); }, [...q.count, t]);
       if (i % every === 0) await p.screenshot({ path: dir + '/' + String(i).padStart(3, '0') + '.jpg', type: 'jpeg', quality: 95 }); }
+    if (n === 'end') J.info = await p.evaluate(RING);
+    if (n === 'log') J.info.after = await p.evaluate(() => [...document.querySelectorAll('.lf-cyring-in > *')].map((e) => e.textContent));
     fs.writeFileSync(OUT + '/' + n + '.json', JSON.stringify(J)); console.log('ok', n, J.rect.length, JSON.stringify(J.rect[0]), JSON.stringify(J.rect[J.rect.length - 15]), J.taps.length);
   } catch (e) { console.log('MISS', n, at, e.message.split('\n')[0]); if (p) await p.screenshot({ path: OUT + '/miss-' + n + '.png' }).catch(() => {}); } if (p) await p.end(); }
 })();
