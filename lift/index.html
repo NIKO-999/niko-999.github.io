@@ -2059,6 +2059,13 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { .lf-cv-own > b { animation: none; } }
 .lf-cv-tier.is-fx.is-owner { color: #1a0600; background: linear-gradient(90deg, #ff2a00, #ffb347, #ff2a00); background-size: 200% 100%; animation: lf-ws-shine 2s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .lf-cv-tier.is-owner { animation: none; } }
+/* the koi's one of one is green, and its light is a pool of it with no rays: they are in water */
+.lf-cv.is-koi .lf-cv-tier.is-owner { color: #00200f; background-image: linear-gradient(90deg, #0fbf6a, #c9ffdf, #0fbf6a); }
+.lf-cv.is-koi .lf-cv-d.is-one { --dc: #4dffa0 !important; } :root[data-mode="light"] .lf-cv.is-koi .lf-cv-d.is-one { --dc: #006b38 !important; }
+.lf-cv.is-koi .lf-cv-own, .lf-cv.is-koi .lf-cv-k { display: none; }
+.lf-cv.is-koi[data-r="m"] { --rv: #12c46c; --rt-m: #7dffb4; } :root[data-mode="light"] .lf-cv.is-koi[data-r="m"] { --rt-m: #006b38; } .lf-bdi.is-koi { --rt-m: #4fe39a; } :root[data-mode="light"] .lf-bdi.is-koi { --rt-m: #006b38; }
+.lf-code { text-align: center; padding: 18px 0 4px; }
+.lf-code button { min-height: 44px; padding: 0 16px; background: none; border: 0; font: inherit; font-size: 14px; color: var(--dim); }
 /* MYTHIC: a prism ring turning round it, sparks in orbit the other way,
    and the badge itself breathing through the colours of its finish */
 .lf-coin.is-fx.is-t4::before { inset: -34%; background: conic-gradient(from 0deg, #ff4f8b, #ffb347, #fff36b, #3dffb0, #4fc3ff, #a26bff, #ff4f8b);
@@ -4614,6 +4621,7 @@ function lfClean(o) {
   /* NEW MARKS: what has been looked at (or was already yours when marks began), by kind and id */
   if (o.nk && typeof o.nk === 'object') { d.nk = {}; Object.keys(o.nk).slice(0, 2000).forEach(function (k) { if (/^(b|ti|fl|fm|m|sk|th):[A-Za-z0-9_-]{1,40}$/.test(k)) d.nk[k] = 1; }); }
   if (typeof o.slay === 'string' && /^\d{4}-\d\d-\d\d$/.test(o.slay)) d.slay = o.slay;
+  if (typeof o.koi === 'string' && /^\d{4}-\d\d-\d\d$/.test(o.koi)) d.koi = o.koi;
   if (o.tgd && typeof o.tgd === 'object' && /^\d{4}-\d\d-\d\d$/.test(String(o.tgd.w))) {
     var tgm = {}; Object.keys(o.tgd.m && typeof o.tgd.m === 'object' ? o.tgd.m : {}).slice(0, 40).forEach(function (k) { if (/^[A-Za-z ]{2,24}$/.test(k)) tgm[k] = 1; });
     d.tgd = { w: String(o.tgd.w), m: tgm };
@@ -8277,10 +8285,10 @@ function lfUlPick(d) {
   return big.length ? { x: big[0], fresh: fresh } : null;
 }
 function lfUnlock(pk, done) {
-  var x = pk.x, r = x.b.r || 'r', rt = BD_RT[r], mon = x.b.k === 'month', what = x.b.sk ? 'Christmas medal' : mon ? 'Medal won' : rt.n;
+  var x = pk.x, r = x.b.r || 'r', rt = BD_RT[r], mon = x.b.k === 'month', what = x.b.id === 'koi' ? 'One of one' : x.b.sk ? 'Christmas medal' : mon ? 'Medal won' : rt.n;
   var v = el('<div class="lf-ul" role="dialog" aria-modal="true"><div class="lf-ul-st"><div class="lf-ul-rays"></div><div class="lf-ul-halo"></div><div class="lf-ul-ring"></div><div class="lf-ul-md"><img alt=""></div>' + (r === 'h' ? '<div class="lf-ul-q" aria-hidden="true">?</div>' : '') + '</div>'
     + '<div class="lf-ul-tx"><div class="lf-ul-k"><i></i><span></span></div><div class="lf-ul-n"></div><p class="lf-ul-d"></p><p class="lf-ul-also" hidden></p><div class="lf-ul-b"><button type="button" class="lf-ul-sh">See shelf</button><button type="button" class="is-go lf-ul-ok">Nice</button></div></div></div>');
-  v.classList.add('is-' + r); v.style.setProperty('--c', mon ? x.b.c : rt.c);
+  v.classList.add('is-' + r); v.style.setProperty('--c', mon || x.b.id === 'koi' ? x.b.c : rt.c);
   v.setAttribute('aria-label', (x.b.sk || mon ? what : rt.n + ' badge earned') + ': ' + x.b.n);
   $('.lf-ul-k span', v).textContent = what; $('.lf-ul-n', v).textContent = x.b.n; $('.lf-ul-d', v).textContent = x.b.d || '';
   /* the rest are named, and a long list says how many more there were: a record brought in from elsewhere can win thirty at once */
@@ -17447,7 +17455,7 @@ var BD_FX = { unbeat: 'jet', slayer: 'nebula', night: 'galaxy', dawn: 'sunrise',
   zero: 'neon', newyear: 'galaxy', century: 'carbon', twice: 'emerald',
   sets2k: 'carbon', sets5k: 'circuit', hr100: 'sunrise', hr250: 'inferno', rp50k: 'neon', rp100k: 'storm', mo6: 'emerald', mo12: 'marble',
   /* MYTHIC, the hardest there are, in the exotic finishes */
-  wo365: 'prism', st52: 'void', v10m: 'nebula', owner: 'magma', creator: 'magma',
+  koi: 'emerald', wo365: 'prism', st52: 'void', v10m: 'nebula', owner: 'magma', creator: 'magma',
   /* the newest: the three new finishes, holo, plasma and obsidian, on the long ones */
   wo250: 'crystal', wo500: 'plasma', ton25: 'plasma', wkvol: 'obsidian', v500k: 'molten', setwk100: 'holo', pr50: 'plasma', sig50: 'obsidian', sig100: 'holo',
   ex80: 'plasma', tgt12: 'holo', allmus4: 'obsidian', cardio100: 'plasma', cdh50: 'holo',
@@ -17465,7 +17473,7 @@ var BD_SHEEN = { ss1: 1, ds1: 1, wu1: 1, wo10: 1, st4: 1, tgtall: 1, tgt4: 1, qu
 var BD_FXGL = { tempest: '#7fb2ff', jet: '#8d93a6', magma: '#ff5a1f', prism: '#e48bff', nebula: '#a855f7', void: '#ff8a2a', inferno: '#ff4d1a', crystal: '#c7f0ff', storm: '#5ad1ff', marble: '#f5d27a', circuit: '#2bffb0', galaxy: '#8b7cff', sunrise: '#ffb347', lava: '#ff5a1f', ice: '#8fd8ff', aurora: '#3dffb0', neon: '#ff3df2', molten: '#ffc94a', opal: '#d9c8ff', carbon: '#7aa2ff', emerald: '#2ee68a', holo: '#b9e6ff', plasma: '#c25cff', obsidian: '#ffcf6b' };
 /* THE LADDERS. Every kind of medal that counts something is five rungs: a first, a second, a third, an exotic and a mythic. The rung decides the look, so it is written down once here and the tier tables are made from it: the first is a sheen, the second and third are finishes with their level, the fourth is exotic (a pattern moving through metal) and the fifth is mythic (something happening inside it). Where a kind already had medals they are the rungs; where a rung was missing it is made below. Series that are one-offs (a Friday the thirteenth) stay single. */
 /* EVERY BADGE IS ONE OF SIX TIERS, and the tier is how hard it is to earn: the weeks of steady training it takes, with a streak counted far heavier than its length because one miss starts it again. Worked out once, here, and pinned by hand where the time is a guess (the volume ones). c u r e l m = common, uncommon, rare, epic, legendary, mythic. */
-var BD_RAR = { xmaseve: 'x', xmas: 'x', boxday: 'x', nyeve: 'x', nyday: 'x', festive: 'x', witching: 'h', marathon: 'h', lucky7: 'h', mirror: 'h', piday: 'h', clockwork: 'h', eleven: 'h', five5: 'h', valentine: 'h', lunar: 'h', easter: 'h', halloween: 'h', stpat: 'h', bestwk: 'r', plateau: 'e', climb: 'l', formback: 'e', owner: 'm', creator: 'm', slayer: 'm', abs100:'e',allmus:'u',allmus2:'r',allmus3:'r',allmus4:'r',arm200:'e',atlas:'l',back:'u',bk200:'e',cardio100:'e',cardio200:'l',cardio25:'r',cardio400:'l',cardio50:'r',cdh10:'u',cdh25:'r',cdh50:'e',cdh75:'e',cdwk:'u',century:'r',chest200:'e',colossus:'c',d100:'u',d200:'r',d30:'c',dawn:'l',dec31:'r',dl1:'u',dl2:'e',dl3:'l',dl4:'l',dontmiss:'l',drakefire:'l',ds1:'c',ds2:'c',ds3:'r',dsm:'e',dsx:'e',duo1:'c',duo200:'e',duo50:'r',early:'c',early75:'e',ex100:'e',ex15:'u',ex80:'r',explore:'r',fb1:'r',fb2:'l',fb3:'m',fb4:'m',fb5:'m',fb6:'m',fb7:'m',first:'c',forge:'r',friday13:'r',fullbody:'r',goal:'u',hr1000:'l',hr25:'u',hr250:'e',ib1:'u',ib2:'e',ib3:'l',ib4:'l',ice1:'c',ice2:'u',ice3:'r',ice4:'e',ice5:'e',incl10:'u',inclhr:'r',ironwk:'e',koipond:'e',lead1:'c',lead10:'r',lead52:'l',leap:'l',leg200:'e',leviathan:'m',long:'u',lungs:'r',marb1:'e',marb2:'e',marb3:'e',marb4:'e',marb5:'e',mo12:'e',mo18:'e',mo24:'l',mo3:'r',mo6:'e',mon20:'e',newyear:'r',night:'l',oh1:'u',oh2:'e',oh3:'l',oh4:'m',oh5:'m',oh6:'m',oh7:'m',onfire:'e',ouroboros:'m',owl:'c',owl75:'e',pack:'e',phoenix:'e',plan1:'c',plan12:'u',plan26:'r',plan4:'c',plan52:'e',plate200:'l',plate210:'l',plate3:'e',plate4:'l',post200:'e',pr:'c',pr10:'e',pr100:'e',pr25:'r',pr3:'e',pr50:'e',quad:'e',rep1k:'r',rep2k:'e',rep300:'r',rp100k:'l',rp10k:'u',rp500k:'m',run21:'r',run30:'e',run60:'e',rw1:'u',rw2:'e',rw3:'l',rw4:'l',sands:'e',sets20k:'l',sets30:'u',sets40:'r',sets500:'u',sets5k:'e',setwk100:'e',seven:'u',sh200:'e',sig100:'e',sig200:'l',sig25:'r',sig400:'l',sig50:'r',sq1:'u',sq2:'l',sq3:'m',sq4:'m',sq5:'m',sq6:'m',sq7:'m',sq8:'m',sq9:'m',sq10:'m',sq11:'m',squad:'e',ss1:'c',ss2:'c',ss3:'r',ssm:'e',ssx:'e',st12:'l',st26:'l',st4:'e',st52:'m',stair10:'u',stairhr:'r',stormc:'l',summit:'r',tgt1:'u',tgt12:'l',tgt26:'l',tgt4:'e',tgtall:'r',ton10:'c',ton15:'c',ton20:'c',ton25:'c',twice:'r',unbeat:'l',v100k:'r',v10m:'m',v1m:'l',v500k:'e',v5m:'m',vein:'l',wayf:'e',week:'u',winter:'r',wkend:'r',wkvol:'e',wo10:'c',wo100:'r',wo150:'e',wo200:'e',wo25:'u',wo250:'e',wo300:'e',wo365:'l',wo50:'r',wo500:'l',wo75:'r',wu1:'c',wu2:'r',wu3:'e',wum:'l',wux:'l',year:'e',zero:'r',zodiac:'e'};
+var BD_RAR = { xmaseve: 'x', xmas: 'x', boxday: 'x', nyeve: 'x', nyday: 'x', festive: 'x', witching: 'h', marathon: 'h', lucky7: 'h', mirror: 'h', piday: 'h', clockwork: 'h', eleven: 'h', five5: 'h', valentine: 'h', lunar: 'h', easter: 'h', halloween: 'h', stpat: 'h', bestwk: 'r', plateau: 'e', climb: 'l', formback: 'e', owner: 'm', creator: 'm', slayer: 'm', koi: 'm', abs100:'e',allmus:'u',allmus2:'r',allmus3:'r',allmus4:'r',arm200:'e',atlas:'l',back:'u',bk200:'e',cardio100:'e',cardio200:'l',cardio25:'r',cardio400:'l',cardio50:'r',cdh10:'u',cdh25:'r',cdh50:'e',cdh75:'e',cdwk:'u',century:'r',chest200:'e',colossus:'c',d100:'u',d200:'r',d30:'c',dawn:'l',dec31:'r',dl1:'u',dl2:'e',dl3:'l',dl4:'l',dontmiss:'l',drakefire:'l',ds1:'c',ds2:'c',ds3:'r',dsm:'e',dsx:'e',duo1:'c',duo200:'e',duo50:'r',early:'c',early75:'e',ex100:'e',ex15:'u',ex80:'r',explore:'r',fb1:'r',fb2:'l',fb3:'m',fb4:'m',fb5:'m',fb6:'m',fb7:'m',first:'c',forge:'r',friday13:'r',fullbody:'r',goal:'u',hr1000:'l',hr25:'u',hr250:'e',ib1:'u',ib2:'e',ib3:'l',ib4:'l',ice1:'c',ice2:'u',ice3:'r',ice4:'e',ice5:'e',incl10:'u',inclhr:'r',ironwk:'e',koipond:'e',lead1:'c',lead10:'r',lead52:'l',leap:'l',leg200:'e',leviathan:'m',long:'u',lungs:'r',marb1:'e',marb2:'e',marb3:'e',marb4:'e',marb5:'e',mo12:'e',mo18:'e',mo24:'l',mo3:'r',mo6:'e',mon20:'e',newyear:'r',night:'l',oh1:'u',oh2:'e',oh3:'l',oh4:'m',oh5:'m',oh6:'m',oh7:'m',onfire:'e',ouroboros:'m',owl:'c',owl75:'e',pack:'e',phoenix:'e',plan1:'c',plan12:'u',plan26:'r',plan4:'c',plan52:'e',plate200:'l',plate210:'l',plate3:'e',plate4:'l',post200:'e',pr:'c',pr10:'e',pr100:'e',pr25:'r',pr3:'e',pr50:'e',quad:'e',rep1k:'r',rep2k:'e',rep300:'r',rp100k:'l',rp10k:'u',rp500k:'m',run21:'r',run30:'e',run60:'e',rw1:'u',rw2:'e',rw3:'l',rw4:'l',sands:'e',sets20k:'l',sets30:'u',sets40:'r',sets500:'u',sets5k:'e',setwk100:'e',seven:'u',sh200:'e',sig100:'e',sig200:'l',sig25:'r',sig400:'l',sig50:'r',sq1:'u',sq2:'l',sq3:'m',sq4:'m',sq5:'m',sq6:'m',sq7:'m',sq8:'m',sq9:'m',sq10:'m',sq11:'m',squad:'e',ss1:'c',ss2:'c',ss3:'r',ssm:'e',ssx:'e',st12:'l',st26:'l',st4:'e',st52:'m',stair10:'u',stairhr:'r',stormc:'l',summit:'r',tgt1:'u',tgt12:'l',tgt26:'l',tgt4:'e',tgtall:'r',ton10:'c',ton15:'c',ton20:'c',ton25:'c',twice:'r',unbeat:'l',v100k:'r',v10m:'m',v1m:'l',v500k:'e',v5m:'m',vein:'l',wayf:'e',week:'u',winter:'r',wkend:'r',wkvol:'e',wo10:'c',wo100:'r',wo150:'e',wo200:'e',wo25:'u',wo250:'e',wo300:'e',wo365:'l',wo50:'r',wo500:'l',wo75:'r',wu1:'c',wu2:'r',wu3:'e',wum:'l',wux:'l',year:'e',zero:'r',zodiac:'e'};
 /* RETIRED: not offered, not counted, not shown. A badge already earned under one of these stays in the record and is simply no longer drawn. */
 var BD_RET = {newyear:1,dec31:1,abs10:1,abs200:1,abs400:1,abs50:1,arm100:1,arm400:1,arm50:1,arm800:1,bk100:1,bk400:1,bk50:1,bk800:1,chest100:1,chest400:1,chest50:1,chest800:1,d10:1,d105:1,d110:1,d115:1,d120:1,d125:1,d130:1,d135:1,d140:1,d145:1,d15:1,d150:1,d155:1,d160:1,d165:1,d170:1,d175:1,d180:1,d185:1,d190:1,d195:1,d20:1,d25:1,d35:1,d40:1,d45:1,d5:1,d50:1,d55:1,d60:1,d65:1,d70:1,d75:1,d80:1,d85:1,d90:1,d95:1,duo10:1,duo100:1,duo150:1,duo25:1,duo300:1,duo5:1,duo75:1,early25:1,early50:1,eclipse:1,hr10:1,hr100:1,hr150:1,hr200:1,hr50:1,hr500:1,hr75:1,landslide:1,lava1:1,lava2:1,lava3:1,lava4:1,lava5:1,lead15:1,lead2:1,lead25:1,lead3:1,lead35:1,lead5:1,lead75:1,leg100:1,leg400:1,leg50:1,leg800:1,moonrise:1,owl25:1,owl50:1,photo:1,post100:1,post400:1,post50:1,post800:1,rp150k:1,rp1k:1,rp250k:1,rp25k:1,rp50k:1,rp5k:1,rp75k:1,sets100:1,sets10k:1,sets1500:1,sets250:1,sets2k:1,sets3k:1,sets750:1,sh100:1,sh400:1,sh50:1,sh800:1,trio:1,wave:1};
 /* THE SIX TIERS. One colour each, and it is the whole badge: the metal edge, the glow, the face and the number or icon in the middle. Only the mythic moves. c is the colour, m the metal (lighter, so the figure in the middle reads on the dark face), fx the finish the 3D engine already has. */
@@ -17920,10 +17928,11 @@ var BADGES = [
   ['zodiac', 'Zodiac', 'body', 'Every muscle, every week, eight weeks running.', '#d86aff'],
   /* THE OWNER: one of a kind, on one phone, and the only badge that moves */
   ['owner', 'Owner', 'rare', 'The one who built this.', '#ff5a1f'],
+  ['koi', 'Intertwined', 'rare', '', '#19c878'],
   /* THE CREATOR: orange glass and chrome, an eye with a star in it. One of one. */
   ['creator', 'The Eye', 'rare', '', '#ff6a00']
 ].concat(BD_NEW.map(function (r) { return [r[0], r[1], r[2], r[3], r[4]]; })).map(function (a) { var o = { id: a[0], n: a[1], k: a[2], d: a[3] }; if (a[4]) o.c = a[4]; if (a[0] === 'creator') o.bk = ['Always', 'watching you']; if (BD_TIER[a[0]]) o.lv = BD_TIER[a[0]];
-  if (BD_FX[a[0]]) { o.fx = BD_FX[a[0]]; o.t = a[0] === 'owner' || a[0] === 'creator' ? 5 : BD_MYTH[a[0]] ? 4 : BD_HALO[a[0]] ? 3 : 2; } else if (BD_SHEEN[a[0]]) o.sn = 1;
+  if (BD_FX[a[0]]) { o.fx = BD_FX[a[0]]; o.t = a[0] === 'owner' || a[0] === 'creator' || a[0] === 'koi' ? 5 : BD_MYTH[a[0]] ? 4 : BD_HALO[a[0]] ? 3 : 2; } else if (BD_SHEEN[a[0]]) o.sn = 1;
   o.r = BD_RAR[a[0]] || 'r'; if (o.r !== 'm') { delete o.fx; o.sn = 0; o.t = 1; } else if (o.t < 4) o.t = 4;
   return o; });
 var BADGE = {}; BADGES.forEach(function (b) { BADGE[b.id] = b; });
@@ -18246,6 +18255,7 @@ function lfBadges() {
   });
   var own = lfOwner(); if (own) { won('owner', own); won('creator', own); }
   if (S.slay) won('slayer', S.slay);
+  if (S.koi && /^\d{4}-\d\d-\d\d$/.test(S.koi)) won('koi', S.koi);
   if (vol >= 1e7) { var vv = 0; ws.some(function (w) { vv += woVol(w); if (vv >= 1e7) { won('v10m', w.d); return true; } return false; }); }
   var stBest = 0, stRun = 0;
   if (ws.length && S.goal > 0) for (var mq = monday(parseYmd(ws[0].d)); mq <= today(); mq = addDays(mq, 7)) {
@@ -18308,7 +18318,7 @@ function lfBadges() {
   /* A LOOK AT THE SIX SCENES: on the owner's phone only, and put away by setting this to false */
   if (BD_PREVIEW && lfOwner()) ['dontmiss'].forEach(function (id) { won(id, ymd(today())); });
   /* the owner badge is not a thing anyone else can see they lack */
-  return BADGES.filter(function (b) { return !BD_RET[b.id] && ((b.id !== 'owner' && b.id !== 'creator' && b.id !== 'slayer') || out[b.id]); }).map(function (b) { return { b: b, d: out[b.id] ? out[b.id].d : '', p: prog[b.id] }; });
+  return BADGES.filter(function (b) { return !BD_RET[b.id] && ((b.id !== 'owner' && b.id !== 'creator' && b.id !== 'slayer' && b.id !== 'koi') || out[b.id]); }).map(function (b) { return { b: b, d: out[b.id] ? out[b.id].d : '', p: prog[b.id] }; });
 }
 function lfBadgeProg(x) {
   var p = x.p; if (!p || p[1] === 1) return 'Locked';
@@ -20427,6 +20437,62 @@ var MY_SCENE = {
       var q = t % 5.2, bl = q < .22 ? Math.sin(q / .22 * Math.PI) : 0, wide = on && s < L ? fvEase((s - .1) / .4) : 0, shut = on && s >= L ? 1 - fvEase((s - L - .5) / 1) : 0; bl = Math.max(bl * (1 - wide), shut); e.up.rotation.x = -.62 - .2 * wide + .72 * bl; e.lo.rotation.x = .66 + .16 * wide - .56 * bl;
       var c = (1 - wide) * (1 - shut); e.Y.rotation.set(Math.sin(t * .43) * .1 * c - .3 * wide * (1 - shut), Math.sin(t * .7) * .22 * c, 0); e.pu.scale.set(1 - .4 * wide, 1 - .4 * wide, 1); e.R.rotation.z = t * .1 % 6.28319 + (on && s > L ? .7854 * fvEase((s - L) / 1.6) : 0);
       Q.rotation.y = -t * .22 - (on ? 6.28319 * fvEase(s / 2.9) : 0); }); },
+  /* INTERTWINED: a gift for one person, opened by a code. Two koi that swim round one another, then come in and close into two rings that go through each other like links of a chain: over at one crossing and under at the other, so neither can be lifted off. Emerald and jade, with a light of their own.
+     HOW THEY SWIM: each is modelled once, laid out straight along x, and the graphics card bends it along the water behind its nose. The page only works out forty-odd points of that line a frame (path), and both use the same ones, the second turned half round, so they are always across from each other. They follow one closed track that ends in the knot, so nothing is ever faked or swapped. */
+  koi: function (A, b) { var K = hdKit(A, b), T = K.T, hi = A.hi, O = K.mv(K.group(0, 0, 0)), NP = 44, U0 = -.17, U1 = 1.03, i, V = function (x, y, z) { return new T.Vector3(x, y, z || 0); };
+    /* ── the track ── once round outside, in over the top, round the ring */
+    var cx = .41, cy = .12, R = .5, P = [], pt = function (x, y, z) { P.push(V(x, y, z)); }, arc = function (a, z) { a *= Math.PI / 180; pt(cx + R * Math.cos(a), cy + R * Math.sin(a), z); };
+    [[208, -.05], [229, -.085], [252, -.06], [280, -.01], [310, .01], [340, .01], [370, .01], [400, .02], [426, .035], [450, .05], [475, .06]].forEach(function (q) { arc(q[0], q[1]); }); var kEnd = P.length - 1;
+    pt(-.03, .74, .08); pt(-.32, .86, .05); for (i = 150; i <= 440; i += 29) pt(.92 * Math.cos(i / 57.2958), .92 * Math.sin(i / 57.2958), 0);
+    pt(-.14, .92, .06); pt(-.36, .93, .11); pt(-.5, .82, .15); pt(-.47, .66, .17); pt(-.34, .53, .15); pt(-.19, .41, .11); arc(164, .085); arc(185, .05);
+    var cv = new T.CatmullRomCurve3(P, true, 'centripetal'); cv.arcLengthDivisions = 700; var C = cv.getLength(), NT = 900, tr = [], L = 3.26, pose = 0, bd = 9; for (i = 0; i < NT; i++) tr.push(cv.getPointAt(i / NT)); /* a fish has no corners: the track is eased along its length */ for (var pz = 0; pz < 3; pz++) tr = tr.map(function (p, m) { var o = V(0, 0, 0); for (var w = -13; w <= 13; w++) o.add(tr[(m + w + NT) % NT]); return o.multiplyScalar(1 / 27); }); for (i = 0; i < NT; i++) { var dq = tr[i].distanceTo(P[kEnd]); if (dq < bd) { bd = dq; pose = i / NT * C; } }
+    var on = function (s, o) { s = ((s / C) % 1 + 1) % 1 * NT; var i = Math.floor(s), f = s - i, p = tr[i % NT], q = tr[(i + 1) % NT]; o.set(p.x + (q.x - p.x) * f, p.y + (q.y - p.y) * f, p.z + (q.z - p.z) * f); return o; };
+    var pa = [], U = { p: { value: pa }, l: { value: -1 }, g: { value: 0 }, t: { value: 0 } }; for (i = 0; i < NP; i++) pa.push(V(0, 0, 0)); var q0 = V(0, 0), q1 = V(0, 0), dir = V(0, 0);
+    /* d: how far from the knot. ph: where the beat of the tail is. */
+    var lay = function (s, d, ph) { var m = fvEase(d / .55), far = fvEase(d / 1.3), i, u; for (i = 0; i < NP; i++) { u = U0 + (U1 - U0) * i / (NP - 1); on(s - L * (1 - Math.max(0, u)), pa[i]); pa[i].z = pa[i].z * (1 + 1.3 * m) + (u - .5) * .3 * far; }
+      for (i = 0; i < NP; i++) { u = U0 + (U1 - U0) * i / (NP - 1); if (u < 0) continue; var a = pa[Math.max(0, i - 1)], c = pa[Math.min(NP - 1, i + 1)], x = c.x - a.x, y = c.y - a.y, l = Math.sqrt(x * x + y * y) || 1, w = Math.pow(1 - Math.min(1, u), 1.7) * (.026 + .06 * far) * Math.sin(u * 9 - ph); lay.w = lay.w || []; lay.w[i] = [-y / l * w, x / l * w]; } for (i = 0; i < NP; i++) if (lay.w[i]) { pa[i].x += lay.w[i][0]; pa[i].y += lay.w[i][1]; }
+      /* behind the tail's root the water is straight: a fan bent round a tight turn folds over itself */
+      var k = 0; while (U0 + (U1 - U0) * k / (NP - 1) < 0) k++; dir.copy(pa[k]).sub(pa[k + 2]).multiplyScalar(.5); var sd = Math.sin(u * 9 - ph - 1.2) * (.12 + .3 * far); for (i = k - 1; i >= 0; i--) { var n = k - i, bx = dir.x - dir.y * sd * n * .12, by = dir.y + dir.x * sd * n * .12; pa[i].set(pa[i + 1].x + bx, pa[i + 1].y + by, pa[i + 1].z + dir.z); } };
+    /* one shader for all of it, told apart by numbers and never by text: two of one text share a program */
+    var bend = function (m, c, rim, flap) { var uc = { value: K.col(c || '#000000') }, ur = { value: rim || 0 }, uf = { value: flap || 0 }; m.onBeforeCompile = function (s) { s.uniforms.kP = U.p; s.uniforms.kL = U.l; s.uniforms.kG = U.g; s.uniforms.kT = U.t; s.uniforms.kC = uc; s.uniforms.kR = ur; s.uniforms.kF = uf;
+        s.vertexShader = 'uniform vec3 kP[44]; uniform float kT; uniform float kF; varying float vAl;\nvec3 kTa, kNo, kUp, kAt;\nvoid kBend(float u) { float f = clamp((u + .17) / 1.2, 0.0, 1.0) * 43.0; float i = clamp(floor(f), 1.0, 41.0); f -= i; int k = int(i); vec3 a = kP[k - 1], b = kP[k], c = kP[k + 1], d = kP[k + 2]; kAt = b + .5 * f * (c - a + f * (2.0 * a - 5.0 * b + 4.0 * c - d + f * (3.0 * (b - c) + d - a))); kTa = normalize(c - a + f * (2.0 * (2.0 * a - 5.0 * b + 4.0 * c - d) + f * 3.0 * (3.0 * (b - c) + d - a))); kNo = normalize(vec3(-kTa.y, kTa.x, 0.0)); kUp = cross(kTa, kNo); }\n' + s.vertexShader.replace('#include <beginnormal_vertex>', 'kBend(position.x / 3.26); vAl = position.x / 3.26; vec3 objectNormal = kTa * normal.x + kNo * normal.y + kUp * normal.z;').replace('#include <begin_vertex>', 'vec3 transformed = kAt + kNo * position.y + kUp * (position.z + kF * max(0.0, abs(position.y) - .1) * .34 * sin(kT * 2.3 + position.x * 5.0));');
+        s.fragmentShader = 'uniform float kL; uniform float kG; uniform float kR; uniform vec3 kC; varying float vAl;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float kE = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.6); totalEmissiveRadiance += kC * (kE * (kR + kG * .6) + .8 * step(.001, kR) * exp(-pow((vAl - kL) * 8.0, 2.0)));'); }; return m; };
+    var put = function (e, m, g) { var q = K.add(e, m, 0, 0, 0, g); q.frustumCulled = false; return q; }, sheet = function (nu, nv, at) { var pos = [], uv = [], ix = [], i, j; for (i = 0; i <= nu; i++) for (j = 0; j <= nv; j++) { var p = at(i / nu, j / nv * 2 - 1); pos.push(p[0], p[1], p[2]); uv.push(j / nv, i / nu); if (i < nu && j < nv) { var w = i * (nv + 1) + j; ix.push(w, w + nv + 1, w + 1, w + 1, w + nv + 1, w + nv + 2); } } var e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); e.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); e.setIndex(ix); e.computeVertexNormals(); return e; };
+    var rad = function (u) { var k = [[0, .032], [.06, .037], [.17, .054], [.34, .098], [.5, .136], [.66, .158], [.78, .16], [.86, .15], [.915, .13], [.955, .102], [.985, .066], [1, .002]], j = 1; while (j < k.length - 1 && k[j][0] < u) j++; var p = k[j - 1], q = k[j], f = Math.max(0, Math.min(1, (u - p[0]) / (q[0] - p[0]))); return p[1] + (q[1] - p[1]) * (j === k.length - 1 ? 1 - Math.sqrt(1 - f) : f); }, hh = function (u, up) { return (up ? .92 : .74) * (u > .86 ? 1 - (u - .86) * 1.3 : 1); };
+    var gold = bend(K.mat('#ffc24f', 1, .17), '#ffc24f', 0, 0);
+    /* THE EYE of a real one: a round black pupil, a thin bright ring, an iris flecked in gold and darker at its edge, all under one wet dome */
+    var et = K.tex(256, 256, function (x, w) { x.fillStyle = '#0a0906'; x.fillRect(0, 0, w, w); var g = x.createLinearGradient(0, 0, 0, w * .5); [[0, '#020202'], [.4, '#020202'], [.415, '#fff0b8'], [.47, '#ffc94e'], [.6, '#c9862a'], [.78, '#6e4212'], [.92, '#1a0f05'], [1, '#0a0906']].forEach(function (q) { g.addColorStop(q[0], q[1]); }); x.fillStyle = g; x.fillRect(0, 0, w, w * .5); for (var i = 0; i < 150; i++) { x.fillStyle = i % 2 ? 'rgba(255,226,140,.4)' : 'rgba(50,26,4,.45)'; x.fillRect(bdR(i) * w, w * (.225 + bdR(i + 4) * .06), 1.2, w * (.05 + bdR(i + 8) * .12)); } }), eyeM = bend(K.mat('#ffffff', 0, .06, { map: et, clearcoat: 1, clearcoatRoughness: .01, envMapIntensity: .55 }), '#000000', 0, 0);
+    var fish = function (g, c) { var i, j;
+      var tx = K.tex(hi ? 512 : 256, hi ? 2048 : 1024, function (x, w, h) { var k = w / 512, r, i; x.fillStyle = c.b; x.fillRect(0, 0, w, h); var patch = [[.12, .25, .03, .16], [.27, .2, .045, .2], [.43, .31, .055, .2], [.6, .2, .06, .2], [.735, .3, .045, .16]], inP = function (u, v) { return patch.some(function (q, m) { return Math.pow((u - q[0]) / q[2] / c.s, 2) + Math.pow((v - q[1]) / q[3] / c.s, 2) + .28 * Math.sin(v * 40 + m * 2) * Math.sin(u * 90 + m) < 1; }); };
+        var s = w / 14; for (r = Math.ceil(h * .86 / (s * .62)); r >= -1; r--) for (i = -1; i < 15; i++) { var X = i * s + (r % 2 ? s / 2 : 0), Y = h - r * s * .62, u = 1 - Y / h, v = X / w; if (u > .845) continue; var belly = Math.abs(v - .75) < .2, a = belly ? c.y : inP(u, v) ? c.p : [c.b, c.l], q = x.createRadialGradient(X, Y - s * .1, 1, X, Y, s * .66); q.addColorStop(0, a[0]); q.addColorStop(.8, a[1]); q.addColorStop(1, a[0]); x.beginPath(); x.arc(X, Y, s * .6, 0, 7); x.fillStyle = q; x.fill(); x.lineWidth = 2.6 * k; x.strokeStyle = belly ? 'rgba(217,170,70,.55)' : c.k; x.stroke(); }
+        /* a bare head, and on it a crown of the other one's colour: each carries some of the other */
+        var hy = h * .152, hg = x.createLinearGradient(0, 0, 0, hy); hg.addColorStop(0, c.l); hg.addColorStop(1, c.b); x.fillStyle = hg; x.fillRect(0, 0, w, hy); x.fillStyle = c.y[1]; x.fillRect(w * .6, 0, w * .3, hy); x.beginPath(); x.ellipse(w * .25, h * .094, w * .085, h * .028, 0, 0, 7); x.fillStyle = c.o; x.fill(); x.lineWidth = 9 * k; x.strokeStyle = '#ffc857'; x.stroke();
+        /* nostrils */ [.185, .315].forEach(function (v) { x.beginPath(); x.ellipse(w * v, h * .026, w * .012, h * .0035, 0, 0, 7); x.fillStyle = 'rgba(0,20,10,.8)'; x.fill(); }); });
+      var skin = bend(K.mat('#ffffff', .32, .22, { map: tx, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .6 }), c.g, c.r, 0), N = hi ? 170 : 72, M = hi ? 30 : 14, pos = [], uv = [], nor = [], ix = [];
+      for (i = 0; i <= N; i++) { var u = i / N; u = u > .85 ? .85 + .15 * (1 - Math.pow(Math.max(0, 1 - (u - .85) / .15), 1.5)) : u; var r = rad(u), sl = (rad(Math.min(1, u + .004)) - rad(Math.max(0, u - .004))) / (.008 * L); if (u > .996) sl = -6; for (j = 0; j <= M; j++) { var q = j / M * 6.28319, cs = Math.cos(q), sn = Math.sin(q), h = hh(u, sn > 0), nv = V(-sl, cs, sn / h).normalize(); pos.push(u * L, cs * r, sn * r * h); nor.push(nv.x, nv.y, nv.z); uv.push(j / M, u); if (i < N && j < M) { var w = i * (M + 1) + j; ix.push(w, w + 1, w + M + 1, w + 1, w + M + 2, w + M + 1); } } }
+      var e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); e.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); e.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); e.setIndex(ix); put(e, skin, g);
+      /* fins like silk, ribbed and edged in gold */
+      var ft = K.tex(256, 256, function (x, w) { var gr = x.createLinearGradient(0, w, 0, 0); gr.addColorStop(0, c.f[0]); gr.addColorStop(.55, c.f[1]); gr.addColorStop(1, c.f[2]); x.fillStyle = gr; x.fillRect(0, 0, w, w); for (var i = 0; i <= 18; i++) { x.strokeStyle = i % 3 ? 'rgba(255,255,255,.22)' : 'rgba(250,196,80,.95)'; x.lineWidth = i % 3 ? 1.5 : 4; x.beginPath(); x.moveTo(w / 2 + (i / 18 - .5) * w * .9, w); x.lineTo(i / 18 * w, 0); x.stroke(); } x.fillStyle = '#ffcf5a'; x.fillRect(0, 0, w, 14); });
+      var fin = bend(K.mat('#ffffff', .1, .34, { map: ft, clearcoat: .6, clearcoatRoughness: .2, envMapIntensity: .4, emissiveMap: ft, emissive: K.col('#ffffff'), emissiveIntensity: .22, side: T.DoubleSide }), c.g, c.r, 1), sm = hi ? 1 : .5;
+      put(sheet(24 * sm, 24 * sm, function (s, v) { var av = Math.abs(v), len = .46 * (.46 + .54 * Math.pow(av, .8)) * (1 - .22 * Math.pow(av, 6)); return [.03 - s * len, v * (.03 + .27 * Math.pow(s, .85)), .04 * Math.sin(v * 5 + s * 3) * s]; }), fin, g);
+      [[.765, 1, .32, .15, .75, -.02], [.765, -1, .32, .15, .75, -.02], [.5, 1, .17, .085, 1, -.03], [.5, -1, .17, .085, 1, -.03]].forEach(function (q) { var l = Math.sqrt(1 + q[4] * q[4]), dx = -q[4] / l, dy = q[1] / l, lift = q[0] > .6 ? 1 : .5; put(sheet(12 * sm, 12 * sm, function (s, v) { var len = q[2] * (1 - .32 * v * v) * (1 + .12 * v), wd = q[3] * (.28 + .9 * Math.pow(s, .7)) * v; return [q[0] * L + dx * s * len + dy * q[1] * wd, q[1] * rad(q[0]) * .86 + dy * s * len - dx * q[1] * wd, q[5] + lift * (.07 * Math.sin(s * 2.6) + .014 * Math.sin(v * 7) * s)]; }), fin, g); });
+      var sail = function (s, v) { var k = (v + 1) / 2, u = .73 - .26 * k, H = .13 * Math.pow(Math.sin(Math.min(1, k * 1.12 + .02) * 1.5708), .5) * (1 - .55 * k) * (k > .97 ? .6 : 1); return [u * L - s * .07, .05 * s + .022 * s * Math.sin(k * 7), rad(u) * .88 + s * H]; }; put(sheet(6, hi ? 30 : 12, sail), fin, g);
+      /* real gold: along the top of the sail, and a collar where the scales stop */
+      var top = [], cl = []; for (i = 0; i <= 14; i++) top.push(sail(1, i / 7 - 1)); var tube = function (p, f, n, m) { var q = K.body(p, f, gold, g, n, m); q.frustumCulled = false; }; tube(top, function (u) { return .0085 * (1 - u * .55); }, 60, 7);
+      for (i = 0; i <= 24; i++) { var qa = i / 24 * 6.28319, rc = rad(.848); cl.push([.848 * L - .022 * Math.cos((qa - 1.5708) * 2), Math.cos(qa) * rc, Math.sin(qa) * rc * hh(.848, Math.sin(qa) > 0)]); } tube(cl, function () { return .0125; }, 64, 8);
+      /* the eyes, set into the sides of the head and looking out and a little up, each in a lid of skin */
+      [1, -1].forEach(function (s) { var u = .932, r = rad(u), an = .52, D = V(.12, s * Math.cos(an), Math.sin(an)).normalize(), at = V(u * L, s * Math.cos(an) * r, Math.sin(an) * r * hh(u, 1)).addScaledVector(D, -.013), Q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), D), M4 = new T.Matrix4().compose(at, Q, V(1, 1, 1)), ey = new T.SphereGeometry(.038, hi ? 32 : 14, hi ? 24 : 10); ey.applyMatrix4(M4); put(ey, eyeM, g);
+        var ld = new T.TorusGeometry(.034, .0095, hi ? 10 : 5, hi ? 28 : 14); ld.rotateX(Math.PI / 2); ld.translate(0, .014, 0); ld.applyMatrix4(M4); var lu = ld.attributes.uv; for (i = 0; i < lu.count; i++) lu.setXY(i, .02, .875); put(ld, skin, g);
+        [[.978, .15, .5], [.958, .1, .9]].forEach(function (w) { var x = w[0] * L, rb = rad(w[0]); tube([[x, s * rb * .75, -.01], [x + .03, s * (rb + w[1] * .35), 0], [x, s * (rb + w[1] * .75), .02], [x - .07 * w[2] - .02, s * (rb + w[1] * .95), .035]], function (u) { return .0095 * (1 - u * .8); }, 20, 7); }); });
+      var lp = new T.TorusGeometry(.03, .0105, hi ? 8 : 5, hi ? 22 : 12); lp.scale(1.15, .8, 1); lp.rotateX(0); lp.rotateY(Math.PI / 2); lp.translate(.992 * L, 0, 0); put(lp, gold, g); };
+    var a = K.mv(K.group(0, 0, 0, O)), c = K.mv(K.group(0, 0, 0, O)); c.rotation.z = Math.PI;
+    fish(a, { r: .5, s: .62, b: '#012614', l: '#035c2e', p: ['#2fa866', '#9df2ba'], y: ['#02381f', '#0c7040'], o: '#8ff0b4', k: 'rgba(240,186,70,.95)', g: '#00e87a', f: ['#01301a', '#05693a', '#1fb868'] });
+    fish(c, { r: .22, s: .6, b: '#3fa870', l: '#9ce9b8', p: ['#013a20', '#07713c'], y: ['#57b583', '#a0e4ba'], o: '#035c30', k: 'rgba(226,168,52,1)', g: '#3dffa0', f: ['#3fae74', '#8fe6b2', '#d6ffe2'] });
+    K.dots(hi ? 54 : 24, .04, '#4dffa0', function (i, t, p, q) { var h = (bdR(i) + t * (.03 + bdR(i + 9) * .03)) % 1, a = bdR(i + 3) * 6.283 + t * .12, r = .55 + bdR(i + 5) * .6; p[q] = Math.cos(a) * r; p[q + 1] = -1.1 + h * 2.2; p[q + 2] = Math.sin(a) * r * .6; }, null, .85);
+    /* held for ten seconds, then once round and back into the knot; a tap sends them off at once */
+    var SW = 9, lap = function (x) { x = Math.max(0, Math.min(1, x)); var e = .22, v = 1 / (1 - e); return x < e ? v * x * x / (2 * e) : x > 1 - e ? 1 - v * (1 - x) * (1 - x) / (2 * e) : v * (x - e / 2); };
+    K.hold(SW + .3); K.fit(.81, 0);
+    var once = 0; A.add(function (t) { if (!once) { once = 1; O.traverse(function (m) { m.frustumCulled = false; }); /* what is bent is never where its straight self says it is */ } var s = K.hit(t), on = s < SW + .3, z = lap((t % 20 - 10.5) / SW) + (on ? lap(s / SW) : 0), f = (z % 1) * C, d = Math.min(f, C - f); lay(pose + f, d, t * 1.6 + f * 3.1); U.t.value = t; /* as they lock, a light goes through both */ var k = on ? s - SW * .9 : t % 20 - 10.5 - SW * .9; U.l.value = k > 0 && k < 1.6 ? -.2 + k * .95 : -1; U.g.value = .12 * Math.sin(t * 1.3) + .5 * fvEase(d / 1.5); O.rotation.z = .05 * Math.sin(t * .5); O.position.y = .015 * Math.sin(t * .8); }); },
   creator: function (A, b) { var K = myKit(A, b), H = K.group(0, 0, 0), e = myEye(K, A, H), R = e.R, Y = e.Y, pu = e.pu, up = e.up, lo = e.lo; K.burst(22, .05, ['#ffb52e', '#fff0c0'], 0); K.fit(.86, 0);
     A.add(function (t) { var s = K.hit(t), k = t % 5.2, bl = k < .22 ? Math.sin(k / .22 * Math.PI) : 0; if (s < 1.5) bl = Math.max(bl, Math.pow(Math.sin(s / 1.5 * Math.PI * 2), 2) * (s < 1.5 ? 1 : 0)); up.rotation.x = -.62 + .72 * bl; lo.rotation.x = .66 - .56 * bl; var lk = Math.sin(t * .7) * .22; Y.rotation.y = lk * (Math.abs(Math.sin(t * .35)) > .4 ? 1 : .3); Y.rotation.x = Math.sin(t * .43) * .1; R.rotation.z = t * .1 % 6.28319 + K.spin(t, 1, 2.4); pu.rotation.z = K.spin(t, 1, 1.8); }); },
   /* FIVE MILLION: a kettlebell made like a crown jewel, and so heavy the ground has cracked under it. Pearl lacquer in a gold lattice, a diamond where the wires cross, the figure in solid gold on the front. */
@@ -20497,7 +20563,7 @@ var MY_SCENE = {
     A.add(function (t) { var s = K.hit(t), d = [5, 0, 0, 0, 0, 0]; bt.position.y = .05 - (s < .4 ? Math.sin(s / .4 * Math.PI) * .07 : 0); wh.forEach(function (g, i) { var f = s < 9 ? 1 - Math.pow(1 - Math.min(1, s / (1.2 + (5 - i) * .22)), 3) : 1; g.rotation.x = .314159 + d[i] * .628319 - (1 - f) * 6.28319 * (2 + i); }); G.rotation.z = Math.sin(t * .8) * .04 + K.wob(t, .05, 18, 3); }); }
 };
 /* the light each stands in */
-var MY_GLOW = { owner: '#ff6a1a', slayer: '#7c4bff', creator: '#ff7a14', v5m: '#7a5cff', v10m: '#a14bff', st52: '#ff8a1f', leviathan: '#19c3c6', ouroboros: '#2fd070', rp500k: '#8a4bff' };
+var MY_GLOW = { owner: '#ff6a1a', slayer: '#7c4bff', koi: '#19e07c', creator: '#ff7a14', v5m: '#7a5cff', v10m: '#a14bff', st52: '#ff8a1f', leviathan: '#19c3c6', ouroboros: '#2fd070', rp500k: '#8a4bff' };
 Object.keys(MY_SCENE).forEach(function (k) { BD_SCENE[k] = function (A, b) { MY_SCENE[k](A, b); bdWeld(A.g); }; });
 /* ═══ THE HIDDEN ONES, TO THE GOLD STANDARD (docs/MEDALS-GOLD-STANDARD.md) ═══ thirteen badges nobody is told about until they are won. A first set was things of the day (a slot machine, a wishing lamp) and was turned down: "it can't just be random objects". So each of these is a piece of the gym first, and the way it is won is the shape it takes. */
 function hdKit(A, b) {
@@ -21503,7 +21569,7 @@ function lfCoinView(x) {
     + '<div class="lf-cv-cap"><div class="lf-cv-k"></div><div class="lf-cv-n"></div><p></p><div class="lf-cv-h">Drag to spin · tap to flip</div></div></div>');
   var kd = $('.lf-cv-k', v); kd.textContent = x.r ? 'Personal best' : x.d ? (x.b.sk ? 'Christmas medal' : x.b.r === 'x' ? 'Holiday' : x.b.r === 'h' ? (/^(valentine|lunar|easter|halloween|stpat)$/.test(x.b.id) ? 'Holiday' : 'Secret') : BD_KIND[x.b.k].n) : x.b.k === 'month' ? 'This month' : 'Not yet earned';
   if (x.d) kd.style.color = x.b.r === 'x' ? 'var(--rt-x)' : x.b.c || BD_KIND[x.b.k].c;
-  $('.lf-cv-n', v).textContent = x.b.n; if (x.d && x.b.r) v.dataset.r = x.b.r; if (BD_TAG[x.b.id]) { var tg = el('<div class="lf-cv-tg"></div>'); tg.textContent = BD_TAG[x.b.id]; $('.lf-cv-n', v).after(tg); } if (x.b.id === 'creator' && x.d) v.classList.add('is-eye');
+  $('.lf-cv-n', v).textContent = x.b.n; if (x.d && x.b.r) v.dataset.r = x.b.r; if (BD_TAG[x.b.id]) { var tg = el('<div class="lf-cv-tg"></div>'); tg.textContent = BD_TAG[x.b.id]; $('.lf-cv-n', v).after(tg); } if (x.b.id === 'creator' && x.d) v.classList.add('is-eye'); if (x.b.id === 'koi') v.classList.add('is-koi');
   /* THE PILL NAMES THE TIER, in its colour, and the level if the badge is one of a run */
   { var rt = BD_RT[x.b.r || 'r'], tl = el('<span class="lf-cv-tier is-fx"></span>');
     if (x.b.t === 5) tl.classList.add('is-owner');
@@ -21530,7 +21596,7 @@ function lfCoinView(x) {
   }
   /* THE DAY YOU WON IT, on request, is a line of its own on the special ones (festive, the Christmas medals, the Mythics), softly lit in the colour of its tier; a one of one's is its own orange. Every other badge says it in the sentence, and carries it on its back. */
   var own1 = x.d && BD_SCENE[x.b.id];
-  if (own1) { var dl = el('<div class="lf-cv-d"></div>'), dd = parseYmd(x.d); dl.textContent = 'Earned ' + dd.getDate() + ' ' + MON[dd.getMonth()] + ' ' + dd.getFullYear(); dl.style.setProperty('--dc', 'var(--rt-' + (x.b.r || 'x') + ')'); if (x.b.t === 5) dl.classList.add('is-one'); $('p', v).after(dl); }
+  if (own1) { var dl = el('<div class="lf-cv-d"></div>'), dd = parseYmd(x.d); dl.textContent = (x.b.id === 'koi' ? 'Given ' : 'Earned ') + dd.getDate() + ' ' + MON[dd.getMonth()] + ' ' + dd.getFullYear(); dl.style.setProperty('--dc', 'var(--rt-' + (x.b.r || 'x') + ')'); if (x.b.t === 5) dl.classList.add('is-one'); $('p', v).after(dl); }
   $('p', v).textContent = x.b.id === 'creator' && x.d ? '' : x.b.d + (own1 ? '' : x.d ? (x.r ? ' Set ' : ' Earned ') + fmtDay(x.d) + '.' : x.b.k === 'month' && x.p ? ' ' + x.p[0] + ' of ' + x.p[1] + ' weeks so far.' : x.p && x.p[1] > 1 ? ' ' + lfBadgeProg(x) + ' so far.' : '');
   var vb = el('<div class="lf-cvb" aria-hidden="true"></div>'); document.body.appendChild(vb);
   document.body.appendChild(v); document.body.classList.add('lf-lock');
@@ -21662,7 +21728,7 @@ function lfNkMark(row, n) {
   return row;
 }
 /* ── A MEDAL ARRIVES ── the entrance a won one makes, on request: the medal itself, at the size and finish it has when it is opened, and no picture of it at any point. It comes up out of the dark as a turning shape, passes a little too close and settles; as it faces you the lights come up, foil goes off all round it, in front and behind, and it does its own thing (a present opens, a fire leaps). Then one whole turn, and the slow spin it keeps. */
-var BD_ARR = { xmaseve: ['#ffffff', '#bfe0ff', '#ffcf5a'], xmas: ['#ffcf5a', '#e0122c', '#0b9a50'], boxday: ['#e0122c', '#ffffff', '#ffcf5a'], nyeve: ['#ffcf5a', '#dfe6f2', '#5a76ff'], nyday: ['#ffcf5a', '#ff5fa2', '#58c4ff'], festive: ['#bfe9ff', '#ffffff', '#ffcf5a'], owner: ['#ff6a1a', '#ffcf5a', '#26262c'], creator: ['#ff8a2a', '#ffcf5a', '#c8102e'], slayer: ['#8a4bff', '#ffcf5a', '#ff5fc0'],
+var BD_ARR = { xmaseve: ['#ffffff', '#bfe0ff', '#ffcf5a'], xmas: ['#ffcf5a', '#e0122c', '#0b9a50'], boxday: ['#e0122c', '#ffffff', '#ffcf5a'], nyeve: ['#ffcf5a', '#dfe6f2', '#5a76ff'], nyday: ['#ffcf5a', '#ff5fa2', '#58c4ff'], festive: ['#bfe9ff', '#ffffff', '#ffcf5a'], owner: ['#ff6a1a', '#ffcf5a', '#26262c'], creator: ['#ff8a2a', '#ffcf5a', '#c8102e'], slayer: ['#8a4bff', '#ffcf5a', '#ff5fc0'], koi: ['#19e07c', '#c9ffdf', '#ffcf5a'],
   valentine: ['#e0122c', '#ff9ac0', '#ffcf5a'], lunar: ['#e0122c', '#ffcf5a', '#ffcf5a'], easter: ['#5a35e0', '#ff9ac0', '#ffcf5a'], halloween: ['#ff7a10', '#5a20c0', '#ffcf5a'], stpat: ['#12b050', '#ffcf5a', '#ffcf5a'], witching: ['#6a35e0', '#ffcf5a', '#9aff5a'], marathon: ['#ffcf5a', '#2a5ae0', '#ffffff'],
   lucky7: ['#e0122c', '#ffcf5a', '#ffffff'], mirror: ['#58a4ff', '#dfe6f2', '#ffcf5a'], piday: ['#c8102e', '#ffcf5a', '#ffe0a8'], clockwork: ['#12a090', '#ffcf5a', '#e0122c'], eleven: ['#d9772e', '#ffcf5a', '#ffffff'], five5: ['#e0122c', '#0a90c0', '#12b050', '#ffcf5a', '#ffffff'],
   sq2: ['#12a848', '#ffcf5a', '#d6e6a0'], sq3: ['#b8541c', '#2a6ae0', '#ffcf5a'], sq4: ['#8a1a14', '#ffcf5a', '#ffffff'], sq6: ['#ffffff', '#3a7ae8', '#ffcf5a'], sq5: ['#6a35e0', '#c8ced8', '#ffcf5a'], sq7: ['#9aa8b8', '#12a090', '#ffcf5a'], sq8: ['#2a6ae0', '#8a35d0', '#ffcf5a'], sq9: ['#ff5a14', '#ffb03a', '#3a3c44'], sq10: ['#d00c22', '#ffcf5a', '#ffb0c8'], sq11: ['#d00c22', '#ffcf5a', '#e8a04a'] ,
@@ -21793,7 +21859,7 @@ function lfRecordCard() {
     if (!all.length) { bd.appendChild(el('<p class="lf-lab" style="margin:10px 0 4px">Log a weighted set and its plaque goes here.</p>')); return; }
     var g = el('<div class="lf-bdg"></div>'); bd.appendChild(g);
     all.forEach(function (x) {
-      var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = x.b.r;
+      var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = x.b.r; if (x.b.id === 'koi') it.classList.add('is-koi');
       it.insertBefore(btn, it.firstChild);
       $('b', it).textContent = x.b.n; $('span', it).textContent = x.b.gl + ' ' + S.unit + ' \u00d7 ' + x.r.r;
       g.appendChild(it);
@@ -21844,7 +21910,7 @@ function lfMedalCard() {
     if (!all.length) { bd.appendChild(el('<p class="lf-lab" style="margin:10px 0 4px">Hit your goal every week of a month to win its medal.</p>')); return; }
     var g = el('<div class="lf-bdg"></div>'); bd.appendChild(g);
     all.forEach(function (x) {
-      var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = x.b.r;
+      var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = x.b.r; if (x.b.id === 'koi') it.classList.add('is-koi');
       if (!x.d) { var f = Math.min(1, x.p[0] / Math.max(1, x.p[1])), C = 2 * Math.PI * 45; btn.insertAdjacentHTML('beforeend', '<svg class="lf-bdr" viewBox="0 0 94 94" aria-hidden="true"><circle class="bg" cx="47" cy="47" r="45"/><circle class="fg" cx="47" cy="47" r="45" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - f)) + '"/></svg>'); }
       it.insertBefore(btn, it.firstChild);
       $('b', it).textContent = x.b.n; $('span', it).textContent = x.d ? x.b.bk[0] : x.p[0] + ' / ' + x.p[1] + ' weeks';
@@ -21857,7 +21923,7 @@ function lfMedalCard() {
 /* THE COLLECTIONS: the shelf in sections, by what the badge is for. A
    badge left out of every list still shows, in the last */
 var BD_COLL = [
-  ['own', 'One of one', '#ff5a1f', ['owner', 'creator']],
+  ['own', 'One of one', '#ff5a1f', ['owner', 'creator', 'koi']],
   ['ses', 'Sessions', '#2f7bff', ['first', 'wo10', 'wo25', 'wo50', 'wo75', 'wo100', 'wo150', 'wo200', 'wo250', 'wo300', 'wo365', 'wo500', 'hr10', 'hr50', 'hr75', 'hr150', 'hr200', 'marb1', 'marb2', 'marb3', 'marb4', 'marb5', 'mon20', 'mo3', 'mo6', 'mo12', 'year', 'hr25', 'hr100', 'hr250', 'sands', 'long', 'ironwk', 'twice', 'drakefire']],
   ['con', 'Consistency', '#8b5cf6', ['goal', 'st4', 'st12', 'st26', 'st52', 'week', 'dontmiss', 'seven', 'zero', 'wkend', 'back', 'early', 'owl', 'night', 'dawn', 'winter', 'newyear', 'dec31', 'friday13', 'leap', 'phoenix', 'ouroboros', 'eclipse', 'moonrise']],
   ['vol', 'Volume', '#ff8a1c', ['v100k', 'v500k', 'v1m', 'v5m', 'v10m', 'stormc', 'ton10', 'ton15', 'ton20', 'ton25', 'wkvol', 'leviathan', 'colossus']],
@@ -21934,7 +22000,23 @@ function lfBadgeCard() {
       xs.forEach(function (x) { g.appendChild(lfBadgeItem(x)); });
     });
     if (only && !got) bd.appendChild(el('<p class="lf-bnone">Nothing unlocked yet.</p>'));
+    if (!S.koi) { var cd = el('<div class="lf-code"><button type="button" id="lfCode">Have a code?</button></div>'); $('button', cd).addEventListener('click', lfCodeSheet); bd.appendChild(cd); }
   });
+}
+/* A GIFT, OPENED BY A CODE: one medal made for one person. The code is not in here to be found (the server knows only its hash), and the first phone to use it has it for good: the server remembers that phone by a number made up for this and nothing else, so the same phone may ask again and nobody after it can. The day is in the record, so it moves to a new phone with everything else. */
+function lfCodeSheet() {
+  var b = el('<div><input type="text" class="lf-field" id="lfCodeIn" aria-label="Code" placeholder="KOI-" autocomplete="off" autocapitalize="characters" spellcheck="false" /></div>'), go = el('<button type="button" class="lf-btn is-log is-full">Open it</button>'), inp = $('input', b), busy = false;
+  var s = lfSheet({ title: 'Your code', body: b, foot: [go] });
+  var send = function () {
+    var c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (busy || !c) return; busy = true; go.disabled = true;
+    var k = ''; try { k = localStorage.getItem('lift.gift.v1') || ''; } catch (e) {} if (!/^[0-9a-f]{32}$/.test(k)) { k = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (q) { return ('0' + q.toString(16)).slice(-2); }).join(''); try { localStorage.setItem('lift.gift.v1', k); } catch (e) {} }
+    var end = function (m) { busy = false; go.disabled = false; lfToast(m); };
+    fetch(FR_URL + '/v1/gift', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k }, body: JSON.stringify({ c: c }) }).then(function (r) {
+      if (r.status === 409) { end('That code has already been used'); return; } if (r.status === 403) { end('That is not a code'); return; } if (!r.ok) throw 0;
+      if (!S.koi) S.koi = ymd(today()); lfBCk = ''; lfSave(); s.close(true); lfRender(); lfUnlock({ x: { b: BADGE.koi, d: S.koi }, fresh: [] });
+    }).catch(function () { end('Could not reach the server. Try again'); });
+  };
+  go.addEventListener('click', send); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
 }
 /* a medal's New mark is kept under the name it had as a sticker */
 function lfNkOf(x) { return x.b.sk ? 'sk:' + x.b.sk : 'b:' + x.b.id; }
@@ -21947,7 +22029,7 @@ function lfBadgeItem(x) {
     return hq;
   }
   {
-      var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = x.b.r;
+      var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = x.b.r; if (x.b.id === 'koi') it.classList.add('is-koi');
       if (!x.d && x.p && x.p[1] > 1) {
         var f = Math.min(1, x.p[0] / x.p[1]), C = 2 * Math.PI * 45;
         btn.insertAdjacentHTML('beforeend', '<svg class="lf-bdr" viewBox="0 0 94 94" aria-hidden="true"><circle class="bg" cx="47" cy="47" r="45"/><circle class="fg" cx="47" cy="47" r="45" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - f)) + '"/></svg>');

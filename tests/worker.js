@@ -1027,6 +1027,16 @@ const kv = () => {
     q = await (await hit('GET', '/v1/lift/' + A)).json(); ok('owner: when they joined is not on what a friend reads', !('c' in q), Object.keys(q));
   }
 
+  /* ── THE GIFT: one code, one phone, for good ── */
+  {
+    env = { SCHED: kv(), GIFT_KOI: require('crypto').createHash('sha256').update('KOITESTTESTTEST').digest('hex') };
+    const gift = async (c, k) => (await hit('POST', '/v1/gift', { key: k, body: { c } })).status;
+    ok('gift: a wrong code, an empty one and one with no key are refused, and nothing is kept', await gift('KOI-NOPE', KEY) === 403 && await gift('', KEY) === 403 && await gift('KOI-TEST-TEST-TEST', '') === 401 && env.SCHED.m.size === 0);
+    ok('gift: the right one opens it however it is typed, and the same phone may ask again', await gift('koi test-test TEST', KEY) === 200 && await gift('KOI-TEST-TEST-TEST', KEY) === 200);
+    ok('gift: and nobody after it can', await gift('KOI-TEST-TEST-TEST', 'c'.repeat(32)) === 409);
+    ok('gift: what is kept is a hash and not the phone\'s own number', [...env.SCHED.m.values()].every((v) => /^[0-9a-f]{64}$/.test(v)) && ![...env.SCHED.m.values()].includes(KEY));
+  }
+
   console.log('\n  ' + pass + ' passed, ' + fail + ' failed\n');
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
