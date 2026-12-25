@@ -36,7 +36,7 @@
 @font-face { font-family: 'LfCond'; src: url('st/cond.woff2') format('woff2'); font-weight: 800; font-display: block; }
 
 :root {
-  --cy: #e0527a; --cy-i: #ff8fae; --on-cy: #1b0710; --cyo: #35b9a6;
+  --cy: var(--cyd, #8a4cc9); --cy-i: var(--cyd-i, #b57df2); --on-cy: var(--cyd-on, #ffffff); --cyo: var(--cyd-o, #cca4f5);
   --bg: #000000;
   --card: #141417;
   --card2: #1e1e22;
@@ -89,7 +89,7 @@
    the phone unless You says otherwise; the attribute is set before the
    first paint by the script in the head, so nothing flashes. */
 :root[data-mode="light"] {
-  --cy: #d6336a; --cy-i: #b01f52; --on-cy: #ffffff; --cyo: #138a78;
+  --cy: var(--cyl, #582b8d); --cy-i: var(--cyl-i, #6a32b0); --on-cy: var(--cyl-on, #ffffff); --cyo: var(--cyl-o, #a376d6);
   --cal: #0f8a5c; --cal-t: #0b6a47; --on-cal: #ffffff; --cl-red: #d93036;
   --lsh: #b4561c; --lsl: #0f8a5c;
   --bg: #f2f2f7;
@@ -1130,7 +1130,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-gq-b > span { flex: 1; }
 .lf-gq-b .lf-ic { width: 18px; height: 18px; color: var(--quiet); }
 .lf-gq-b.is-s { justify-content: center; border-bottom: 0; min-height: 48px; color: var(--quiet); font-size: 14px; padding: 0; }
-/* THE CYCLE CARD, in the middle like the question: rows with a pink sign, a pink pill, two pages. */
+/* THE CYCLE CARD, in the middle like the question: rows with a sign and a pill in the cycle's colour, two pages. */
 .lf-cyon .lf-gq-c { padding: 22px 0 6px; }
 .lf-cyon .lf-cya-w { margin: 0; padding: 0; }
 .lf-cyon .lf-cya-p { padding: 0; position: relative; display: flex; flex-direction: column; }
@@ -1547,7 +1547,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-twb span { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 0 8px; transition: color .25s; } .lf-twb b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lf-twb .on { color: var(--ink); } .lf-twb i { display: flex; flex: none; gap: 4px; font-style: normal; font-variant-numeric: tabular-nums; } .lf-twb s { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, currentColor 30%, transparent); } .lf-twb s.d { background: currentColor; }
 .lf-twb u { position: absolute; z-index: 1; left: 0; bottom: 4px; width: 50%; height: 2px; border-radius: 2px; background: var(--log-g, var(--log)); opacity: 0; transition: transform .32s var(--ease), opacity .2s; } .lf-twb.is-me u { opacity: 1; } .lf-twb.is-th u { opacity: 1; transform: translateX(100%); } @media (prefers-reduced-motion: reduce) { .lf-twb u { transition: none; } }
 
-/* CYCLE: opt-in, in its own rose and teal and never the accent. A period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is teal. */
+/* CYCLE: opt-in, in the app's own colour, dark for the period and light for ovulation (lfCyTok). A period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is a light dot. */
 .lf-cy-h { display: block; margin-top: 10px; font-size: 22px; line-height: 1.15; font-weight: 750; letter-spacing: -.01em; color: var(--ink); }
 .lf-cy-s { display: block; margin-top: 4px; font-size: 13px; color: var(--dim); }
 .lf-cy-wo { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0 0 12px; padding: 0 12px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); text-align: left; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; } .lf-cy-wo span { flex: 1; min-width: 0; } .lf-cy-wo .lf-ic { flex: none; color: var(--dim); } .lf-cy-wo.is-p { background: color-mix(in srgb, var(--cy) 16%, transparent); } .lf-cy-wo .lf-cym { position: static; flex: none; background: var(--cy); }
@@ -1564,7 +1564,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cyring-c { position: relative; width: 236px; height: 236px; max-width: 100%; }
 .lf-cyring-c svg { display: block; width: 100%; height: 100%; }
 .lf-cyring-c path { fill: none; stroke-width: 12; stroke: color-mix(in srgb, var(--ink) 22%, transparent); }
-.lf-cyring-c path.is-m { stroke: var(--cy); } .lf-cyring-c path.is-o { stroke: var(--cyo); } .lf-cyring-c path.is-w { stroke: color-mix(in srgb, var(--cy) 42%, transparent); }
+.lf-cyring-c path.is-m { stroke: color-mix(in srgb, var(--cyo) var(--f, 0%), var(--cy)); } .lf-cyring-c path.is-o { stroke: var(--cyo); } .lf-cyring-c path.is-w { stroke: color-mix(in srgb, var(--cy) 42%, transparent); }
 .lf-cyr-at { fill: var(--card); stroke: var(--ink); stroke-width: 3.5; }
 .lf-cyring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 40px; }
 .lf-cyring-in small { font-size: 13px; font-weight: 600; color: var(--dim); }
@@ -1604,7 +1604,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cy-act { display: flex; gap: 10px; padding: 12px 16px 16px; }
 .lf-cy-act .lf-btn { flex: 1; white-space: nowrap; padding-left: 10px; padding-right: 10px; }
 .lf-cy-act .lf-btn.is-cyl, .lf-cy-act .lf-btn.is-cys { background: none; min-height: 44px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 22%, transparent); font-size: 14px; }
-.lf-cy-act .lf-btn.is-cyl { box-shadow: inset 0 0 0 1.5px var(--cy); color: var(--cy); }
+.lf-cy-act .lf-btn.is-cyl { box-shadow: inset 0 0 0 1.5px var(--cy); color: var(--cy-i); }
 .lf-cyb-i { width: 17px; height: 17px; flex: none; fill: currentColor; }
 .lf-cyb-i.is-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .lf-cell.is-cyp { color: var(--ink); } .lf-cell.is-cypr { color: var(--dim); }
@@ -1677,7 +1677,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cyc-g svg { display: block; overflow: visible; }
 .lf-cyc-band { fill: var(--ink); opacity: .08; } .lf-cyc-line { fill: none; stroke: var(--dim); stroke-width: 2; stroke-linecap: round; }
 .lf-cyc-dot { fill: var(--ink); } .lf-cyc-ring { fill: var(--cy); opacity: .22; } .lf-cyc-hot { fill: var(--cy); }
-.lf-cyc-note { font-size: 10.5px; font-weight: 700; fill: var(--cy); } .lf-cyc-x { font-size: 10px; fill: var(--dim); }
+.lf-cyc-note { font-size: 10.5px; font-weight: 700; fill: var(--cy-i); } .lf-cyc-x { font-size: 10px; fill: var(--dim); }
 .lf-cyc-c { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: var(--dim); } .lf-cyc-h { margin: 14px 0 4px; }
 .lf-cyk { padding: 2px 0 0; } .lf-cyk-r { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
 .lf-cyk-r > span { width: 128px; flex: none; font-size: 14px; } .lf-cyk-r em { width: 40px; flex: none; text-align: right; font-style: normal; font-size: 13px; color: var(--dim); }
@@ -6311,7 +6311,7 @@ function lfTrendSheet(k, src) {
       plot.appendChild(lb);
     }
     var x = el('<span></span>'); x.textContent = i % 2 ? '' : MON[w.d.getMonth()].slice(0, 3) + ' ' + w.d.getDate(); $('.lf-vs-x', ch).appendChild(x);
-    /* A WEEK WITH YOUR PERIOD IN IT takes a rose mark under its point, yours only */
+    /* A WEEK WITH YOUR PERIOD IN IT takes the cycle's mark under its point, yours only */
     if (src.mine && lfCyPerIn(w.d, addDays(w.d, 6))) { var cm = el('<i class="lf-vs-cy" aria-hidden="true"></i>'); cm.style.left = pts[i][0] + '%'; plot.appendChild(cm); }
   });
   /* the same key in the chart's title row, and the reason for a dip is the end of the line under the figure rather than a card of its own */
@@ -8899,11 +8899,16 @@ function lfPhotoSheet(D, name, host) {
    A finished workout as a small picture with nothing behind it, to put on a
    story of your own: the name, the minutes, the sets and the day, and the
    records when there were any. One record says which lift and what weight;
-   more than one says how many. Fifteen looks, picked out of a hundred and more.
+   more than one says how many. Eighteen looks, picked out of a hundred and more.
+   THE APP'S COLOUR IS AN ACCENT ON THEM, on request: each keeps colours of its
+   own (a yellow note, a black terminal) and one part of it, the record above
+   all, is in the app's. Fire and Chrome are the two lettered in it whole. A set
+   recoloured from end to end was drawn first and turned down, and so were six
+   in 3D.
    Each is drawn on a canvas, because a phone will not make a picture out of
    a piece of the page, from boxes that know their own size: a box is
    { w, h, d(c, x, y) }, and rows, columns and cards are boxes of boxes. */
-var LF_TK = ['Chrome', 'Corners', 'Glass', 'Lock screen', 'Notification', 'Alarm', 'Tear-off day', 'Checklist', 'Terminal', 'Toggles', 'Sticky note', 'Receipt', 'Boarding pass', 'Fire', 'Combo'];
+var LF_TK = ['Chrome', 'Corners', 'Glass', 'Lock screen', 'Notification', 'Live activity', 'AirDrop', 'Low battery', 'Alarm', 'Tear-off day', 'Checklist', 'Terminal', 'Toggles', 'Sticky note', 'Receipt', 'Boarding pass', 'Fire', 'Combo'];
 /* the faces, and where a line of each sits in its own height */
 var LF_TKF = { i: ['Inter', .864], m: ['LfMono', .875], h: ['LfHand', .83], w: ['LfWide', .776], c: ['LfCond', .9], s: ['LfSlant', .864] }, lfTkM = null, lfTkK = 1;
 function lfTkFont(c, o, s) { c.font = (o.w || 500) + ' ' + s + 'px ' + LF_TKF[o.f || 'i'][0] + ', -apple-system, sans-serif'; }
@@ -8987,7 +8992,7 @@ function lfTkBox(q, o) {
 /* the same outline as a Path2D, for cutting a hole in a shadow */
 function lfTkP(path, x, y, w, h) { var p = new Path2D(); p.save = p.restore = function () {}; p.beginPath = function () {}; path(p, x, y, w, h); return p; }
 function lfTkSvg(w, h, d, o) { return { w: w, h: h, d: function (c, x, y) { c.save(); c.translate(x, y); if (o.k) c.scale(o.k, o.k); var p = new Path2D(d); lfTkShade(c, o.sh); if (o.f) { c.fillStyle = o.f; c.fill(p); } if (o.s) { c.strokeStyle = o.s; c.lineWidth = o.lw; c.lineCap = c.lineJoin = 'round'; c.stroke(p); } c.restore(); } }; }
-/* the app's own bar, cut out of its icon. It is on every sticker, in that sticker's own ink and where a maker's mark would be, because it is what makes somebody watching ask which app it is */
+/* the app's own bar, cut out of its icon: printed on the receipt and the boarding pass, as a shop's or an airline's would be. It was on every sticker, and is not now, on request */
 var LF_TKB = null;
 function lfTkMark(h, col, sh) {
   var t = lfIconTint(col, 192); if (!t) return { w: h * 1.86, h: h, d: function () {} };
@@ -9000,85 +9005,151 @@ function lfTkData(w, card) {
   var t = parseYmd(w.d), min = lfNoSets(w) ? lfOnlyMin(w) : w.s > 1e11 && w.e > w.s ? Math.max(1, Math.round((w.e - w.s) / 60000)) : 0;
   return { n: w.n, m: min, s: lfNoSets(w) ? 0 : woSets(w), wd: DOW[(t.getDay() + 6) % 7], dd: t.getDate(), mon: MON[t.getMonth()].slice(0, 3), at: w.s > 1e11 && w.e > w.s ? fmtAt(new Date(w.s)) : '', pr: card.recs.map(function (q) { return [q.n, q.t.split(' × ')[0]]; }) };
 }
-/* a workout with no minutes on it (typed in afterwards) has nothing for the two that are a clock, and cardio on its own has no sets to count */
-function lfTkNames(d) { return LF_TK.filter(function (n) { return (d.m > 0 || (n !== 'Lock screen' && n !== 'Alarm')) && (d.s > 0 || n !== 'Combo'); }); }
+/* a workout with no minutes on it (typed in afterwards) has nothing for the three that are a clock, and cardio on its own has no sets to count */
+function lfTkNames(d) { return LF_TK.filter(function (n) { return (d.m > 0 || (n !== 'Lock screen' && n !== 'Alarm' && n !== 'Live activity')) && (d.s > 0 || n !== 'Combo'); }); }
+/* EVERY ICON'S OWN DARKS, from the ones tools/make-icons.js draws it with: its ground, its middle, its second light and its darkest. A new colour in LF_SKN needs a row here */
+var LF_TKG = {
+  violet: ['#2a1245', '#4a2080', '#6a32b0', '#12071f'], gold: ['#2a1c0d', '#66472a', '#93683c', '#191007'], graphite: ['#1c1d21', '#43454d', '#71747e', '#0d0e10'], ember: ['#390e08', '#86220f', '#c43a1a', '#1c0704'],
+  green: ['#0b2612', '#1a5a2b', '#1f8a3f', '#06170a'], teal: ['#06262a', '#0c5056', '#178781', '#031315'], pink: ['#3a0d24', '#8a1f52', '#c93a7c', '#1c0611'], solvas: ['#1a2f12', '#3a5f27', '#5c8a38', '#0d1a09'] };
+/* the colours a sticker is drawn with: the app's, hot being it light enough to read as type on a dark card, and ic the icon this phone wears */
+function lfTkPal() {
+  var P = lfShPal('dark'), k = lfBali.on ? 'solvas' : lfSknKey(), g = LF_TKG[k] || LF_TKG.violet, ic = new Image(), n = 0; ic.src = 'icons/' + k + '.png';
+  P.hot = P.tone; while ((lfLum(lfRgb(P.hot)) + .05) / (lfLum(lfRgb('#1b1b1f')) + .05) < 6 && n++ < 30) P.hot = lfShMix(P.hot, '#ffffff', .92);
+  P.dk = g[0]; P.md = g[1]; P.lo = g[2]; P.lw = g[3]; P.ic = ic; return P;
+}
+var lfTkA = function (h, a) { var q = lfRgb(h); return 'rgba(' + q[0] + ',' + q[1] + ',' + q[2] + ',' + a + ')'; };
+/* THE REAL ICON, the one this phone wears, and only where a phone would show it: a notification, a live activity, AirDrop. It was on every one for a day and taken off on request. Not loaded, it is the bar on the app's colour */
+function lfTkIco(P, s, sh) { return { w: s, h: s, d: function (c, x, y) { var r = s * .225; c.save(); if (sh !== 0) { lfTkShade(c, sh || [s * .06, s * .16, 'rgba(0,0,0,.45)']); c.fillStyle = P.dk; lfTkRr(c, x, y, s, s, r); c.fill(); lfTkShade(c); }
+  lfTkRr(c, x, y, s, s, r); c.clip(); c.imageSmoothingQuality = 'high'; if (P.ic.complete && P.ic.naturalWidth) c.drawImage(P.ic, x, y, s, s); else { c.fillStyle = P.tone; c.fillRect(x, y, s, s); var m = lfTkMark(s * .4, P.on); m.d(c, x + (s - m.w) / 2, y + s * .3); } var g = c.createLinearGradient(x, y, x + s * .3, y + s); g.addColorStop(0, 'rgba(255,255,255,.6)'); g.addColorStop(.35, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,.25)'); c.strokeStyle = g; c.lineWidth = Math.max(1.5, s * .028); lfTkRr(c, x, y, s, s, r); c.stroke(); c.restore(); } }; }
+function lfTkVg(a) { return function (c, x, y, w, h) { return lfTkGrad(a)(c, y, h); }; }
+/* a lit rim laid over a box */
+function lfTkRim(q, r, a, b, lw) { return { w: q.w, h: q.h, d: function (c, x, y) { q.d(c, x, y); lfTkShade(c); lw = lw || 2.5; var g = c.createLinearGradient(x, y, x + q.w * .5, y + q.h); g.addColorStop(0, a); g.addColorStop(.45, b); g.addColorStop(.75, b); g.addColorStop(1, a); c.strokeStyle = g; c.lineWidth = lw; lfTkRr(c, x + lw / 2, y + lw / 2, q.w - lw, q.h - lw, r - lw / 2); c.stroke(); } }; }
+/* a record is a small gold star, polished: the medals' own gold */
+function lfTkGold(c, x, y, w, h) { var g = c.createLinearGradient(x, y, x + w * .35, y + h); [[0, '#fff3c4'], [.22, '#f6c757'], [.45, '#a86a14'], [.56, '#ffe9a3'], [.78, '#d8952b'], [1, '#fbe08c']].forEach(function (q) { g.addColorStop(q[0], q[1]); }); return g; }
+function lfTkStar(s) { return { w: s, h: s, d: function (c, x, y) { c.save(); c.translate(x + s / 2, y + s * .53); c.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * .25 : s * .5; c.lineTo(r * Math.cos(a), r * Math.sin(a)); } c.closePath(); c.lineJoin = 'round'; lfTkShade(c, [2, 5, 'rgba(0,0,0,.35)']); c.fillStyle = lfTkGold(c, -s / 2, -s / 2, s, s); c.strokeStyle = c.fillStyle; c.lineWidth = s * .08; c.stroke(); c.fill(); lfTkShade(c);
+  for (i = 0; i < 5; i++) { var b = -Math.PI / 2 + i * Math.PI * .4, e = b + Math.PI / 5; c.beginPath(); c.moveTo(0, 0); c.lineTo(s * .5 * Math.cos(b), s * .5 * Math.sin(b)); c.lineTo(s * .25 * Math.cos(e), s * .25 * Math.sin(e)); c.closePath(); c.fillStyle = 'rgba(90,45,0,.28)'; c.fill(); } c.restore(); } }; }
+/* the app's colour as type: moved toward black or white until it reads on what is behind it */
+function lfTkOn(A, bg) { var L = function (h) { return lfLum(lfRgb(h)) + .05; }, b = L(bg), c = A, n = 0, to = b > .25 ? '#000000' : '#ffffff'; while (Math.max(L(c), b) / Math.min(L(c), b) < 4.8 && n++ < 60) c = lfShMix(c, to, .95); return c; }
 function lfTk(name, d, P) {
-  var T = d.m > 0 ? d.m + ' min' : '', ST = d.s > 0 ? d.s + (d.s === 1 ? ' set' : ' sets') : '', D = d.wd + ' ' + d.dd + ' ' + d.mon, C = d.at || '', DT = D + (C ? ', ' + C : ''), N = d.n, U = N.toUpperCase(), p = d.pr, has = p.length > 0, one = p.length === 1;
-  var PR = one ? p[0][0] + ' ' + p[0][1] : p.length + ' new PRs', lab = one ? 'PR' : 'PRs', val = one ? PR : String(p.length), all = [T, ST, DT].filter(Boolean), A = P.tone, sh = [3, 14, 'rgba(0,0,0,.6)'], bx = [14, 30, 'rgba(0,0,0,.5)'];
-  var hot = A, n = 0, lb = lfLum(lfRgb('#1b1b1f')); while ((lfLum(lfRgb(hot)) + .05) / (lb + .05) < 5 && n++ < 30) hot = lfShMix(hot, '#ffffff', .92);
+  var A = P.tone, hot = P.hot, T = d.m > 0 ? d.m + ' min' : '', ST = d.s > 0 ? d.s + (d.s === 1 ? ' set' : ' sets') : '', D = d.wd + ' ' + d.dd + ' ' + d.mon, C = d.at || '', DT = D + (C ? ', ' + C : ''), N = d.n, U = N.toUpperCase(), p = d.pr, has = p.length > 0, one = p.length === 1;
+  var PR = one ? p[0][0] + ' ' + p[0][1] : p.length + ' new PRs', all = [T, ST, DT].filter(Boolean), sh = [3, 14, 'rgba(0,0,0,.6)'], bx = [16, 38, 'rgba(0,0,0,.5)'];
   var tx = function (t, s, w, o) { o = o || {}; o.s = s; o.w = w; return lfTkT(t, o); }, row = function (s, w, gap, o) { return lfTkRow(all.map(function (q) { var z = {}; for (var k in o) z[k] = o[k]; return tx(q, s, w, z); }), { gap: gap }); };
-  var pr = function (lead, s, w, max, o) { o = o || {}; o.max = max; o.wrap = one; return tx((one ? lead : '') + PR, s, w, o); }, wash = 'rgba(255,255,255,.22)';
+  var mx = lfShMix;
+  /* a pill in the app's colour, lit from above */
+  var pill = function (q, r, pad) { return lfTkRim(lfTkBox(q, { p: pad, r: r, bg: lfTkVg([[0, mx(A, '#ffffff', .82)], [.5, A], [1, mx(A, '#000000', .86)]]), sh: [8, 20, 'rgba(28,28,32,.55)'] }), r, 'rgba(255,255,255,.65)', 'rgba(255,255,255,.08)'); };
+  var gls = function (q, r, pad, w) { return lfTkRim(lfTkBox(q, { w: w, a: 'c', p: pad, r: r, bg: lfTkVg([[0, 'rgba(255,255,255,.3)'], [1, 'rgba(255,255,255,.18)']]), sh: [8, 22, 'rgba(0,0,0,.28)'] }), r, 'rgba(255,255,255,.7)', 'rgba(255,255,255,.1)'); };
+  /* the record: its weight is the one thing in the app's colour (ac), the rest is plain */
+  var prw = function (s, col, o) {
+    o = o || {}; var m = o.max || 420, nm = one ? 'PR ' + p[0][0] : PR, w = lfTkWide(one ? 'PR ' + PR : PR, { w: o.w || 700, f: o.f, ls: -.02 }, s), two = one && w > m * 1.3;
+    if (two) s *= .9; else if (w > m) s *= m / w; var mk = function (t, c) { return tx(t, s, o.w || 700, { ls: -.02, c: c, f: o.f, max: two ? m : 0, wrap: two, lh: two ? 1.14 : 1 }); };
+    /* a long lift's name has a line of its own, and its weight goes under it */
+    var a = mk(nm, one ? col : o.ac || col), b = one ? mk(p[0][1], o.ac || col) : null; return lfTkRow([lfTkStar(s * 1.15), two ? lfTkCol([a, 4, b]) : lfTkRow([a, b], { gap: s * .25 })], { gap: s * .32 }); };
+
   if (name === 'Chrome') {
-    var ct = tx(U, 160, 400, { f: 's', ls: -.05, max: 604, two: 1, a: 'c', c: lfTkGrad([[.06, '#f8fbff'], [.3, '#a9bcd6'], [.49, '#2d3a52'], [.53, '#ffffff'], [.66, '#c7d2e4'], [.88, '#66748d'], [1, '#eef3fb']]), under: [2, '#1b2333', [8, 14, 'rgba(0,0,0,.67)']] }), z = ct.s / 160, sk = Math.max(.6, z);
-    var star = lfTkSvg(74 * sk, 74 * sk, 'M37 0Q39 35 74 37Q39 39 37 74Q35 39 0 37Q35 35 37 0Z', { f: '#ffffff', k: sk, sh: [0, 14, '#bfe0ff'] });
-    var top = { w: ct.w + 60, h: ct.h, d: function (c, x, y) { ct.d(c, x + 30, y); star.d(c, x + 30 + ct.w - 5 + (1 - z) * 26 - star.w / 2, y + 11 * z - (1 - z) * 10 - star.h / 2); } };
-    return lfTkCol([4, lfTkMark(34, '#e6edf9', sh), 22, top, 20, row(27, 400, 34, { f: 'w', c: '#e6edf9', sh: sh })].concat(has ? [26, lfTkBox(pr('PR ', 33, 800, 520, { ls: -.02, c: '#18202f', a: 'c' }), { p: [15, 28, 15, 28], r: 40, sh: [8, 16, 'rgba(0,0,0,.45)'], bg: function (c, x, y, w, h) { return lfTkGrad([[0, '#ffffff'], [.55, '#b9c6da'], [1, '#eef3fb']])(c, y, h); } })] : []), 'c');
+    var lo = mx(P.lo, P.md, .6), cg = lfTkGrad([[.03, '#ffffff'], [.17, mx(A, '#ffffff', .4)], [.33, A], [.46, lo], [.5, mx(P.md, '#000000', .7)], [.535, '#ffffff'], [.62, mx(A, '#ffffff', .45)], [.78, A], [.9, lo], [1, mx(A, '#ffffff', .35)]]);
+    var ct = tx(U, 160, 400, { f: 's', ls: -.05, max: 604, two: 1, a: 'c', c: cg, st: [[17, P.lw], [7, lfTkGrad([[0, '#ffffff'], [.45, mx(A, '#ffffff', .4)], [.55, lo], [1, mx(A, '#ffffff', .5)]])]], ex: [P.lw, 11] }), z = ct.s / 160;
+    var fl = function (s) { return lfTkSvg(100 * s, 100 * s, 'M50 0Q52 48 100 50Q52 52 50 100Q48 52 0 50Q48 48 50 0Z', { f: '#ffffff', k: s, sh: [0, 14, mx(A, '#ffffff', .4)] }); };
+    var top = { w: ct.w + 60, h: ct.h + 14, d: function (c, x, y) { ct.d(c, x + 30, y); fl(.95).d(c, x + 30 + ct.w - 58, y - 32); fl(.42).d(c, x + 26, y + ct.h * .72); } };
+    return lfTkCol([34, top, 20, row(27, 400, 34, { f: 'w', c: '#ffffff', sh: sh })].concat(has ? [24, pill(prw(33, P.on, { w: 800 }), 40, [15, 28, 15, 24])] : []), 'c');
   }
   if (name === 'Corners') {
-    var H = has ? 420 : 380, F = { sh: sh }, mid = lfTkCol([tx(N, 118, 800, { ls: -.05, max: 480, two: 1, a: 'c', sh: sh })].concat(has ? [16, pr('PR: ', 37, 700, 480, { ls: -.02, c: hot, a: 'c', sh: sh })] : []), 'c');
-    H = Math.max(H, mid.h + 196);
-    return { w: 560, h: H, d: function (c, x, y) {
-      lfTkSvg(560, H, 'M6 76V6H76M484 6H554V76M554 ' + (H - 76) + 'V' + (H - 6) + 'H484M76 ' + (H - 6) + 'H6V' + (H - 76), { s: '#ffffff', lw: 7, sh: [2, 8, 'rgba(0,0,0,.4)'] }).d(c, x, y); mid.d(c, x + (560 - mid.w) / 2, y + (H - mid.h) / 2);
-      tx(DT, 34, 600, { sh: sh, max: 410 }).d(c, x + 36, y + 36); var mk = lfTkMark(30, '#ffffff', sh); mk.d(c, x + 524 - mk.w, y + 38); if (T) tx(T, 34, 600, { sh: sh }).d(c, x + 36, y + H - 70); if (ST) { var q = tx(ST, 34, 600, { sh: sh }); q.d(c, x + 524 - q.w, y + H - 70); }
-    } };
+    var mid = lfTkCol([tx(N, 118, 800, { ls: -.05, max: 480, two: 1, a: 'c', sh: sh })].concat(has ? [20, prw(37, '#ffffff', { ac: hot, max: 420 })] : []), 'c'), H = mid.h + 206;
+    return { w: 560, h: H, d: function (c, x, y) { var q = 'M7 78V24Q7 7 24 7H78M482 7H536Q553 7 553 24V78M553 ' + (H - 78) + 'V' + (H - 24) + 'Q553 ' + (H - 7) + ' 536 ' + (H - 7) + 'H482M78 ' + (H - 7) + 'H24Q7 ' + (H - 7) + ' 7 ' + (H - 24) + 'V' + (H - 78);
+      lfTkSvg(560, H, q, { s: '#ffffff', lw: 8, sh: [2, 8, 'rgba(0,0,0,.4)'] }).d(c, x, y); mid.d(c, x + (560 - mid.w) / 2, y + (H - mid.h) / 2 + 4);
+      tx(DT, 34, 600, { sh: sh, max: 400 }).d(c, x + 36, y + 38); if (T) tx(T, 34, 600, { sh: sh }).d(c, x + 36, y + H - 70); if (ST) { var q2 = tx(ST, 34, 600, { sh: sh }); q2.d(c, x + 524 - q2.w, y + H - 70); } } };
   }
   if (name === 'Glass') {
-    var gm = lfTkMark(34, '#ffffff'), gn = tx(N, 96, 700, { ls: -.05, max: 440, two: 1 }), gi = [null, 24, row(33, 500, 30)], gw = Math.max(gn.w + 34 + gm.w, gi[2].w);
-    if (has) { var chip = one ? lfTkBox(tx('PR', 35, 800, { ls: -.02, c: '#222222' }), { p: [5, 14, 5, 14], r: 9, bg: '#ffffff' }) : null, gp = tx(PR, 35, 700, { ls: -.02, lh: 1.1, max: 370, wrap: one }), gr = lfTkRow([chip, gp], { gap: 15 }); gw = Math.max(gw, gr.w); gi.push(26, lfTkBox(gr, { w: gw, p: [24, 0, 0, 0], rule: [2, 'rgba(255,255,255,.33)'] })); }
-    gi[0] = lfTkRow([gn, gm], { w: gw });
-    return lfTkBox(lfTkCol(gi), { p: [36, 44, 38, 44], r: 44, line: [2, 'rgba(255,255,255,.44)'], sh: [18, 40, 'rgba(0,0,0,.4)'], bg: function (c, x, y, w, h) { var g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, 'rgba(255,255,255,.32)'); g.addColorStop(1, 'rgba(255,255,255,.11)'); return g; } });
+    var gn = tx(N, 96, 700, { ls: -.05, max: 480, two: 1 }), ro = row(33, 500, 30), gw = Math.max(gn.w, ro.w), gi = [gn, 22, ro];
+    if (has) gi.push(26, lfTkBox(prw(36, '#ffffff', { ac: mx(hot, '#ffffff', .8) }), { w: gw, p: [24, 0, 0, 0], rule: [2, 'rgba(255,255,255,.3)'] }));
+    var gb = lfTkBox(lfTkCol(gi), { p: [36, 40, 38, 44], r: 52, sh: [20, 44, 'rgba(5,5,6,.5)'], bg: function (c, x, y, w, h) { c.save(); lfTkRr(c, x, y, w, h, 52); c.clip(); c.fillStyle = 'rgba(120,124,136,.42)'; c.fillRect(x, y, w, h); var q = c.createLinearGradient(x, y, x, y + h * .5); q.addColorStop(0, 'rgba(255,255,255,.34)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.beginPath(); c.ellipse(x + w * .4, y - h * .1, w * .8, h * .5, 0, 0, 7); c.fill(); c.restore(); return 'rgba(0,0,0,0)'; } });
+    return lfTkRim(gb, 52, 'rgba(255,255,255,.9)', 'rgba(255,255,255,.2)', 3);
   }
   if (name === 'Lock screen') {
-    var lk = lfTkRow([tx(String(d.m), 200, 600, { ls: -.06, lh: 1.05, sh: sh }), lfTkCol([tx('min', 88, 600, { ls: -.03, sh: sh }), 32])], { gap: 12, foot: 1 });
-    return lfTkCol([lfTkMark(34, '#ffffff', sh), 20, tx(DT, 41, 600, { sh: sh }), lk, 6, tx((LF_TKJ.test(N) ? '\u2068' + N + '\u2069' : N) + (ST ? ', ' + ST : ''), 41, 600, { max: 560, two: 1, a: 'c', sh: sh })].concat(has ? [26, lfTkBox(pr('PR: ', 35, 700, 480, { ls: -.02, a: 'c' }), { p: [20, 32, 20, 32], r: 44, bg: wash })] : []), 'c');
+    var lk = lfTkRow([tx(String(d.m), 220, 700, { ls: -.06, lh: 1.02, sh: [4, 22, 'rgba(5,5,6,.7)'] }), lfTkCol([tx('min', 88, 700, { ls: -.03, sh: sh }), 34])], { gap: 12, foot: 1 });
+    return lfTkCol([tx(DT, 41, 600, { sh: sh }), lk, 4, tx((LF_TKJ.test(N) ? '\u2068' + N + '\u2069' : N) + (ST ? ', ' + ST : ''), 41, 600, { max: 560, two: 1, a: 'c', sh: sh })].concat(has ? [24, pill(prw(35, P.on), 44, [18, 32, 18, 28])] : []), 'c');
   }
   if (name === 'Notification') {
-    var bar = lfTkMark(33.6, P.on), ic = lfTkBox(bar, { w: 84, h: 84, r: 20, bg: A, a: 'c', v: 1 });
-    var nd = tx(D, 25, 500, { c: 'rgba(255,255,255,.6)' });
-    return lfTkBox(lfTkRow([ic, lfTkCol([lfTkRow([tx(N, 31, 700, { lh: 1.3, two: 1, max: 432 - nd.w - 14 }), nd], { w: 432 }), tx((ST && T ? ST + (C ? ' in ' : ' done in ') + T : (ST || T) + (C ? '' : ' done')) + (C ? ', from ' + C : ''), 31, 500, { lh: 1.3, max: 432 })].concat(has ? [pr('New PR: ', 31, 700, 430, { lh: 1.3, c: hot })] : []))], { gap: 22 }), { p: [24, 26, 24, 26], r: 34, bg: '#1b1b1f', sh: bx });
+    var nd = tx(D, 25, 500, { c: 'rgba(255,255,255,.6)' }), base = '#1c1c20';
+    var nb = lfTkBox(lfTkRow([lfTkIco(P, 96), lfTkCol([lfTkRow([tx(N, 32, 700, { lh: 1.3, two: 1, max: 432 - nd.w - 14 }), nd], { w: 432 }), tx((ST && T ? ST + ' in ' + T : ST || T) + (C ? ', from ' + C : ''), 31, 500, { lh: 1.3, max: 432 })].concat(has ? [tx((one ? 'New PR: ' : '') + PR, 31, 700, { lh: 1.3, c: hot, max: 432, wrap: one })] : []))], { gap: 22 }), { p: [24, 26, 24, 24], r: 44, bg: lfTkVg([[0, mx(base, '#ffffff', .93)], [1, base]]), sh: bx }), nr = lfTkRim(nb, 44, 'rgba(255,255,255,.34)', 'rgba(255,255,255,.07)', 2);
+    /* more of them stacked behind, as a phone stacks them */
+    return { w: nr.w, h: nr.h + 32, d: function (c, x, y) { [[52, 32, .5], [26, 16, .75]].forEach(function (q) { lfTkShade(c, [8, 20, 'rgba(0,0,0,.35)']); c.fillStyle = mx(base, '#000000', q[2]); lfTkRr(c, x + q[0], y + q[1] + 40, nr.w - q[0] * 2, nr.h - 40, 40); c.fill(); lfTkShade(c); c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 2; c.stroke(); }); nr.d(c, x, y); } };
   }
   if (name === 'Alarm') {
-    var pill = function (t, bg, col) { return lfTkBox(tx(t, 33, 700, { c: col }), { p: [26, 38, 26, 38], r: 60, bg: bg }); }, pls = lfTkRow([ST ? pill(ST, '#ff9f0a', '#111111') : null, pill(D, wash, '#ffffff')], { gap: 16 }), big = tx(d.m + ':00', 190, 200, { ls: -.05, sh: sh });
-    return lfTkCol([lfTkMark(34, '#ffffff', sh), 6, big, tx(N + (C ? ', ' + C : ''), 38, 500, { lh: 1.4, max: 560, two: 1, a: 'c', sh: sh }), 22, pls].concat(has ? [16, lfTkBox(pr('PR: ', 33, 700, 420, { ls: -.01, a: 'c' }), { w: Math.max(pls.w, big.w), a: 'c', p: [25, 30, 25, 30], r: 60, bg: wash })] : []), 'c');
+    var a1 = ST ? pill(tx(ST, 34, 700, { c: P.on }), 60, [26, 40, 26, 40]) : null, a2 = gls(tx(D, 34, 700, {}), 60, [26, 40, 26, 40]), pls = lfTkRow([a1, a2], { gap: 16 }), big = tx(d.m + ':00', 196, 200, { ls: -.05, sh: sh });
+    return lfTkCol([big, tx(N + (C ? ', ' + C : ''), 38, 600, { lh: 1.4, max: 560, two: 1, a: 'c', sh: sh }), 22, pls].concat(has ? [16, gls(prw(34, '#ffffff'), 60, [24, 30, 24, 30], Math.max(pls.w, big.w))] : []), 'c');
   }
-  if (name === 'Tear-off day') return lfTkBox(lfTkCol([lfTkBox(lfTkRow([tx(d.wd + ', ' + d.mon, 38, 700), lfTkMark(27, '#ffffff')], { w: 304 }), { w: 360, a: 'c', p: [22, 0, 22, 0], bg: '#ff453a' }), tx(String(d.dd), 190, 800, { lh: 1.05, ls: -.07, c: '#111111' }), tx(N, 44, 700, { ls: -.03, max: 310, two: 1, a: 'c', c: '#111111' }), 14, tx([C, T, ST].filter(Boolean).join(', '), 30, 500, { max: 324, c: '#666666' }), has ? 24 : 30].concat(has ? [lfTkBox(pr('PR: ', 30, 700, 320, { ls: -.02, a: 'c' }), { w: 360, a: 'c', p: [22, 16, 22, 16], bg: '#111111' })] : []), 'c'), { r: 34, bg: '#ffffff', clip: 1, sh: bx });
-  if (name === 'Checklist') return lfTkBox(lfTkCol([lfTkRow([tx(N, 56, 800, { ls: -.05, max: 324, two: 1, c: '#111111' }), lfTkMark(32, '#111111')], { w: 412 })].concat(all.map(function (t) { return [t]; }).concat(has ? [[(one ? 'PR: ' : '') + PR, 1]] : []).map(function (q, i) {
-    var dot = lfTkBox(q[1] ? lfTkSvg(28, 28, 'M14 2l3.6 7.8 8.4 1-6.2 5.8 1.6 8.4L14 20.8 6.6 25l1.6-8.4L2 10.8l8.4-1z', { f: '#ffffff' }) : lfTkSvg(28, 28, 'M5 15l7 7L24 7', { s: '#ffffff', lw: 4 }), { w: 44, h: 44, r: 22, bg: q[1] ? '#ff9f0a' : '#30b957', p: [8, 8, 8, 8] });
-    return lfTkBox(lfTkRow([dot, tx(q[0], 37, q[1] ? 700 : 500, { max: 346, wrap: q[1] && one, c: '#111111' })], { gap: 20 }), { w: 412, p: [21, 0, 21, 0], rule: i ? [2, 'rgba(0,0,0,.07)'] : null });
-  }))), { w: 480, p: [32, 34, 18, 34], r: 34, bg: '#ffffff', sh: bx });
+  if (name === 'Tear-off day') {
+    var hd = lfTkBox(tx(d.wd + ', ' + d.mon, 42, 800, { c: P.on }), { w: 380, a: 'c', p: [40, 0, 20, 0], bg: lfTkVg([[0, mx(A, '#ffffff', .9)], [1, A]]) });
+    var pg = lfTkBox(lfTkCol([hd, tx(String(d.dd), 204, 800, { lh: 1.02, ls: -.07, c: '#111111' }), tx(N, 46, 800, { ls: -.03, max: 330, two: 1, a: 'c', c: '#111111' }), 12, tx([T, ST, C].filter(Boolean).join(', '), 30, 500, { max: 340, c: '#5c5c62' }), has ? 24 : 30].concat(has ? [lfTkBox(prw(30, '#ffffff', { max: 290, ac: hot }), { w: 380, a: 'c', p: [22, 16, 24, 16], bg: '#1c1c20' })] : []), 'c'), { r: 36, bg: '#ffffff', clip: 1 });
+    return { w: pg.w, h: pg.h + 52, d: function (c, x, y) { y += 26; [[18, .55], [9, .78]].forEach(function (q, i) { lfTkShade(c, i ? null : bx); c.fillStyle = mx('#ffffff', '#80848f', q[1]); lfTkRr(c, x + q[0] * .5, y + q[0] + 40, pg.w - q[0], pg.h - 40, 34); c.fill(); }); lfTkShade(c, [3, 10, 'rgba(0,0,0,.4)']); c.fillStyle = '#ffffff'; lfTkRr(c, x, y, pg.w, pg.h, 36); c.fill(); lfTkShade(c); pg.d(c, x, y);
+      /* two polished rings it hangs from */
+      [.24, .76].forEach(function (q) { var X = x + pg.w * q; c.fillStyle = '#0d0d10'; c.beginPath(); c.arc(X, y + 22, 13, 0, 7); c.fill(); lfTkShade(c, [4, 8, 'rgba(0,0,0,.45)']); c.fillStyle = lfTkGold(c, X - 9, y - 24, 18, 52); lfTkRr(c, X - 9, y - 26, 18, 54, 9); c.fill(); lfTkShade(c); }); } };
+  }
+  if (name === 'Checklist') return lfTkBox(lfTkCol([lfTkBox(tx(N, 62, 800, { ls: -.05, max: 412, two: 1, c: '#111111' }), { p: [0, 0, 10, 0] })].concat(all.map(function (t) { return [t]; }).concat(has ? [[(one ? 'PR ' : '') + PR, 1]] : []).map(function (q, i) {
+    var dot = q[1] ? lfTkBox(lfTkStar(48), { w: 50 }) : lfTkRim(lfTkBox(lfTkSvg(30, 30, 'M5 16l7 7L25 8', { s: P.on, lw: 4.6 }), { w: 50, h: 50, r: 25, bg: lfTkVg([[0, mx(A, '#ffffff', .8)], [1, A]]), p: [10, 10, 10, 10] }), 25, 'rgba(255,255,255,.8)', 'rgba(255,255,255,.1)');
+    return lfTkBox(lfTkRow([dot, tx(q[0], 38, q[1] ? 800 : 600, { ls: -.02, max: 340, wrap: q[1] && one, c: '#111111' })], { gap: 20 }), { w: 412, p: [18, 0, 18, 0], rule: i ? [2, 'rgba(0,0,0,.08)'] : null });
+  }))), { w: 480, p: [32, 34, 16, 34], r: 44, bg: '#ffffff', sh: bx });
   if (name === 'Terminal') {
-    var ln = function (a, b, col, ca) { return lfTkRow([lfTkBox(tx(a, 33, 500, { f: 'm', lh: 1.55, c: ca || '#c9d1d9' }), { w: 99 }), tx(b, 33, 500, { f: 'm', lh: 1.55, c: col, max: 400, wrap: a === 'pr' })]); }, dots = lfTkRow(['#ff5f57', '#febc2e', '#28c840'].map(function (q) { return lfTkBox({ w: 19, h: 19, d: function () {} }, { r: 10, bg: q }); }), { gap: 12 });
-    return lfTkBox(lfTkCol([lfTkBox(lfTkRow([dots, lfTkMark(21, '#c9d1d9')], { w: 520 }), { w: 560, p: [16, 20, 16, 20], bg: '#21262d' }), lfTkBox(lfTkCol([lfTkRow([lfTkBox(tx('$', 33, 500, { f: 'm', lh: 1.55, c: '#7ee787' }), { w: 40 }), tx(N, 33, 500, { f: 'm', lh: 1.55, c: '#c9d1d9', max: 450, two: 1 })]), T ? ln('time', T, '#79c0ff') : null, ST ? ln('sets', String(d.s), '#79c0ff') : null, ln('day', DT, '#79c0ff'), has ? ln(one ? 'pr' : 'prs', val, '#ffd479', '#ffd479') : null]), { w: 560, p: [26, 30, 32, 30] })]), { r: 20, bg: '#0d1117', clip: 1, sh: bx });
+    var ln = function (a, b, col, ca) { return lfTkRow([lfTkBox(tx(a, 33, 500, { f: 'm', lh: 1.55, c: ca || 'rgba(255,255,255,.62)' }), { w: 99 }), tx(b, 33, 500, { f: 'm', lh: 1.55, c: col, max: 400, wrap: a === 'pr' })]); }, dots = lfTkRow(['#ff5f57', '#febc2e', '#28c840'].map(function (q) { return lfTkBox({ w: 20, h: 20, d: function () {} }, { r: 10, bg: q }); }), { gap: 12 });
+    var cur = lfTkRow([lfTkBox(tx('$', 33, 500, { f: 'm', lh: 1.55, c: '#7ee787' }), { w: 40 }), lfTkBox({ w: 19, h: 36, d: function () {} }, { bg: '#c9d1d9' })]);
+    var tb = lfTkBox(lfTkCol([lfTkBox(dots, { w: 560, p: [18, 20, 18, 22], bg: '#21262d' }), lfTkBox(lfTkCol([lfTkRow([lfTkBox(tx('$', 33, 500, { f: 'm', lh: 1.55, c: '#7ee787' }), { w: 40 }), tx(N, 33, 700, { f: 'm', lh: 1.55, max: 450, two: 1 })]), T ? ln('time', T, '#e6edf3') : null, ST ? ln('sets', String(d.s), '#e6edf3') : null, ln('day', DT, '#e6edf3'), has ? ln(one ? 'pr' : 'prs', one ? PR : String(p.length), hot, hot) : null, cur]), { w: 560, p: [24, 30, 28, 30] })]), { r: 30, bg: '#0d1117', clip: 1, sh: bx });
+    return lfTkRim(tb, 30, 'rgba(255,255,255,.3)', 'rgba(255,255,255,.07)', 2);
   }
-  if (name === 'Toggles') return lfTkBox(lfTkCol([[N, 0]].concat(all.map(function (t) { return [t, 1]; }), has ? [[(one ? 'PR: ' : '') + PR, 2]] : []).map(function (q, i) {
-    var sw = lfTkBox({ w: 47, h: 47, d: function (c, x, y) { lfTkRr(c, x, y, 47, 47, 24); c.fillStyle = '#ffffff'; c.fill(); } }, { w: 92, h: 55, p: [4, 4, 4, 41], r: 28, bg: q[1] === 2 ? A : '#34c759' });
-    var tl = tx(q[0], 37, q[1] === 1 ? 500 : 800, { max: q[1] ? 318 : 248, wrap: q[1] === 2 && one, two: !q[1] });
-    return lfTkBox(lfTkRow([q[1] ? tl : lfTkRow([lfTkMark(28, '#ffffff'), tl], { gap: 18 }), sw], { w: 436 }), { w: 436, p: [23, 0, 23, 0], rule: i ? [2, 'rgba(255,255,255,.09)'] : null });
-  })), { w: 500, p: [14, 32, 14, 32], r: 34, bg: '#1b1b1f', sh: bx });
+  if (name === 'Toggles') { var tg = lfTkBox(lfTkCol([[N, 0]].concat(all.map(function (t) { return [t, 1]; }), has ? [[(one ? 'PR ' : '') + PR, 2]] : []).map(function (q, i) {
+    var knob = { w: 48, h: 48, d: function (c, x, y) { lfTkShade(c, [3, 8, 'rgba(0,0,0,.4)']); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x + 24, y + 24, 24, 0, 7); c.fill(); lfTkShade(c); } };
+    var sw = lfTkBox(knob, { w: 94, h: 56, p: [4, 4, 4, 42], r: 28, bg: q[1] === 2 ? lfTkGold : A });
+    var tl = tx(q[0], 37, q[1] === 1 ? 500 : 800, { max: 318, two: !q[1], wrap: q[1] === 2 && one });
+    return lfTkBox(lfTkRow([tl, sw], { w: 440 }), { w: 440, p: [i ? 21 : 16, 0, i ? 21 : 16, 0], rule: i ? [2, 'rgba(255,255,255,.09)'] : null });
+  })), { w: 504, p: [12, 32, 12, 32], r: 44, bg: lfTkVg([[0, '#202025'], [1, '#18181c']]), sh: bx }); return lfTkRim(tg, 44, 'rgba(255,255,255,.3)', 'rgba(255,255,255,.06)', 2); }
   if (name === 'Sticky note') {
-    var hd = function (t, o) { o = o || {}; o.f = 'h'; o.lh = 1.14; o.c = o.c || '#2b2410'; return tx(t, o.s2 || 68, 700, o); };
-    var note = lfTkBox(lfTkCol([lfTkRow([hd(N, { max: 264, two: 1, u: 1 }), lfTkMark(32, '#2b2410')], { w: 344 })].concat(all.map(function (q) { return hd(q, { max: 344 }); }), has ? [6, one ? pr('PR! ', 52, 700, 344, { f: 'h', lh: 1.14, c: '#c22a1c' }) : hd(PR + '!', { s2: 52, max: 344, c: '#c22a1c' }), 8] : [])), { w: 420, h: 400, p: [34, 38, 34, 38], sh: [18, 22, 'rgba(0,0,0,.5)'], bg: function (c, x, y, w, h) { return lfTkGrad([[0, '#ffe97a'], [1, '#ffd94a']])(c, y, h); }, path: function (c, x, y, w, h) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h - 14); c.quadraticCurveTo(x + w - 4, y + h, x + w - 60, y + h); c.lineTo(x, y + h); c.closePath(); } });
-    return { w: note.w + 26, h: note.h + 24, d: function (c, x, y) { c.save(); c.translate(x + note.w / 2 + 13, y + note.h / 2 + 12); c.rotate(-.05236); note.d(c, -note.w / 2, -note.h / 2); c.restore(); } };
+    var pa = '#ffdf5c', ik = '#2b2410', hdr = function (t, o) { o = o || {}; o.f = 'h'; o.lh = 1.14; o.c = o.c || ik; return tx(t, o.s2 || 68, 700, o); };
+    var note = lfTkBox(lfTkCol([hdr(N, { max: 354, two: 1, u: 1 })].concat(all.map(function (q) { return hdr(q, { max: 354 }); }), has ? [10, lfTkRow([lfTkStar(46), hdr((one ? 'PR ' : '') + PR, { s2: 52, max: 262, wrap: one, c: lfTkOn(A, pa) })], { gap: 10 }), 8] : [])), { w: 430, h: 420, p: [52, 38, 34, 38], sh: [22, 28, 'rgba(0,0,0,.5)'], bg: function (c, x, y, w, h) { var q = c.createLinearGradient(x, y, x + w * .2, y + h); q.addColorStop(0, mx(pa, '#ffffff', .72)); q.addColorStop(.6, pa); q.addColorStop(1, '#ffd13f'); return q; }, path: function (c, x, y, w, h) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h - 56); c.lineTo(x + w - 56, y + h); c.lineTo(x, y + h); c.closePath(); } });
+    return { w: note.w + 26, h: note.h + 34, d: function (c, x, y) { c.save(); c.translate(x + note.w / 2 + 13, y + note.h / 2 + 22); c.rotate(-.05236); var X = -note.w / 2, Y = -note.h / 2; note.d(c, X, Y); var W = X + note.w, B = Y + note.h;
+      c.beginPath(); c.moveTo(W, B - 56); c.quadraticCurveTo(W - 34, B - 52, W - 50, B - 44); c.quadraticCurveTo(W - 50, B - 24, W - 56, B); c.closePath(); lfTkShade(c, [-3, 9, 'rgba(0,0,0,.3)']); var q = c.createLinearGradient(W - 56, B - 50, W - 26, B - 26); q.addColorStop(0, mx(pa, '#ffffff', .4)); q.addColorStop(1, '#e8b52c'); c.fillStyle = q; c.fill(); lfTkShade(c);
+      c.save(); c.rotate(.03); lfTkShade(c, [3, 7, 'rgba(0,0,0,.2)']); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(-74, Y - 22, 148, 46); lfTkShade(c); c.fillStyle = 'rgba(255,255,255,.22)'; for (var i = 0; i < 9; i++) c.fillRect(-74 + i * 17, Y - 22, 6, 46); c.restore(); c.restore(); } };
   }
   if (name === 'Receipt') {
-    var rl = [[T ? 'Time' : '', T], [ST ? 'Sets' : '', String(d.s)], ['Day', D], [C ? 'Start' : '', C], [has ? lab : '', val]].filter(function (q) { return q[0]; }).map(function (q) { return lfTkBox(lfTkRow([tx(q[0], 32, 500, { f: 'm', lh: 1.75, c: '#1a1a1a' }), tx(q[1], 32, 700, { f: 'm', lh: 1.75, c: '#1a1a1a', a: 'r', max: 290, wrap: q[0] === 'PR' })], { w: 368 }), { w: 368, p: [3, 0, 3, 0], rule: [3, 'rgba(153,153,153,.33)', 1] }); });
-    var code = { w: 368, h: 70, d: function (c, x, y) { c.fillStyle = '#1a1a1a'; for (var k = 0, i = 0; k < 362; i++) { var q = [2, 5, 2, 3, 6, 2, 4, 2, 3, 7, 2, 2][(i * 5 + 5 * (i % 4) + (i >> 2)) % 12]; if (i % 2 === 0) c.fillRect(x + k, y, Math.min(q, 368 - k), 70); k += q; } } };
-    return lfTkBox(lfTkCol([lfTkMark(42, '#1a1a1a'), 20, tx(U, 54, 700, { f: 'm', lh: 1.1, max: 366, two: 1, a: 'c', c: '#1a1a1a' }), 18].concat(rl, [22, code]), 'c'), { w: 440, p: [44, 36, 40, 36], bg: '#fbfaf5', path: function (c, x, y, w, h) { var i; c.beginPath(); for (i = 0; i < 29; i++) c[i ? 'lineTo' : 'moveTo'](x + i / 28 * w, y + (i % 2 ? 14 : 0)); for (i = 0; i < 29; i++) c.lineTo(x + w - i / 28 * w, y + h - (i % 2 ? 14 : 0)); c.closePath(); } });
+    var ri = '#1a1a1a', rl = [[T ? 'Time' : '', T], [ST ? 'Sets' : '', String(d.s)], ['Day', D], [C ? 'Start' : '', C]].filter(function (q) { return q[0]; }).map(function (q) { return lfTkBox(lfTkRow([tx(q[0], 32, 500, { f: 'm', lh: 1.75, c: '#4a4a4e' }), tx(q[1], 32, 700, { f: 'm', lh: 1.75, c: ri, a: 'r', max: 290 })], { w: 380 }), { w: 380, p: [3, 0, 3, 0], rule: [3, 'rgba(120,120,120,.35)', 1] }); });
+    if (has) rl.push(lfTkBox(lfTkRow([lfTkStar(38), tx((one ? 'PR ' : '') + PR, 32, 700, { f: 'm', lh: 1.75, c: ri, a: 'r', max: 330, wrap: one })], { w: 380 }), { w: 380, p: [6, 0, 6, 0], bg: function (c, x, y, w, h) { c.save(); c.fillStyle = lfTkA(A, .5); c.beginPath(); c.moveTo(x - 12, y + 10); c.lineTo(x + w + 8, y + 4); c.lineTo(x + w + 14, y + h - 8); c.lineTo(x - 8, y + h - 2); c.closePath(); c.fill(); c.restore(); return 'rgba(0,0,0,0)'; } }));
+    var code = { w: 380, h: 74, d: function (c, x, y) { c.fillStyle = '#1c1c20'; for (var k = 0, i = 0; k < 374; i++) { var q = [2, 5, 2, 3, 6, 2, 4, 2, 3, 7, 2, 2][(i * 5 + 5 * (i % 4) + (i >> 2)) % 12]; if (i % 2 === 0) c.fillRect(x + k, y, Math.min(q, 380 - k), 74); k += q; } } };
+    return lfTkBox(lfTkCol([lfTkMark(44, '#1a1a1a'), 20, tx(U, 58, 700, { f: 'm', lh: 1.1, max: 380, two: 1, a: 'c', c: ri }), 18].concat(rl, [24, code]), 'c'), { w: 456, p: [48, 38, 44, 38], sh: bx, bg: function (c, x, y, w, h) { var q = c.createLinearGradient(x, y, x + w, y); [[0, '#eeece6'], [.12, '#ffffff'], [.5, '#fbfaf6'], [.9, '#ffffff'], [1, '#e6e3db']].forEach(function (z) { q.addColorStop(z[0], z[1]); }); return q; }, path: function (c, x, y, w, h) { var i; c.beginPath(); for (i = 0; i < 29; i++) c[i ? 'lineTo' : 'moveTo'](x + i / 28 * w, y + (i % 2 ? 14 : 0)); for (i = 0; i < 29; i++) c.lineTo(x + w - i / 28 * w, y + h - (i % 2 ? 14 : 0)); c.closePath(); } });
   }
   if (name === 'Boarding pass') {
-    var cells = [[T ? 'Time' : '', T, 170], [ST ? 'Sets' : '', String(d.s), 90], [has ? (one ? 'PR, ' + p[0][0] : lab) : '', one ? p[0][1] : val, 200]].filter(function (q) { return q[0]; }).map(function (q) { return lfTkCol([tx(q[0], 28, 500, { lh: 1.2, c: '#666666', max: q[2], wrap: /^PR,/.test(q[0]) }), tx(q[1], 50, 800, { lh: 1.1, ls: -.04, c: '#111111', max: 220 })]); });
-    return lfTkBox(lfTkCol([lfTkBox(lfTkRow([tx(DT, 32, 700, { c: P.on }), lfTkMark(32, P.on)], { w: 536 }), { w: 600, p: [20, 32, 20, 32], bg: A }), 30, lfTkBox(tx(N, 100, 800, { ls: -.06, max: 536, two: 1, c: '#111111' }), { w: 600, p: [0, 32, 0, 32] }), 26, lfTkBox(lfTkRow(cells, { gap: 44, foot: 1 }), { w: 600, p: [24, 32, 34, 32], rule: [4, 'rgba(0,0,0,.13)', 1, 32] })]), { r: 34, bg: '#ffffff', clip: 1, sh: bx });
+    var cells = [[T ? 'Time' : '', T], [ST ? 'Sets' : '', String(d.s)], [C ? 'Boarded' : '', C]].filter(function (q) { return q[0]; }).map(function (q) { return lfTkCol([tx(q[0], 28, 500, { lh: 1.2, c: '#66666c' }), tx(q[1], 50, 800, { lh: 1.1, ls: -.04, c: '#111111', max: 230 })]); });
+    var hh = 104, top2 = lfTkBox(lfTkRow([tx(D, 36, 700, { c: P.on }), lfTkMark(34, P.on)], { w: 532 }), { w: 600, h: hh, p: [32, 32, 32, 36], bg: lfTkVg([[0, mx(A, '#ffffff', .9)], [1, A]]) });
+    var bnm = lfTkBox(tx(N, 104, 800, { ls: -.06, max: 536, two: 1, c: '#111111' }), { w: 600, p: [26, 32, 22, 32] }), foot2 = lfTkBox(lfTkRow(cells, { w: 530 }), { w: 600, p: [26, 32, 26, 36], rule: [4, 'rgba(58,59,66,.3)', 1, 36] }), st2 = has ? lfTkBox(prw(36, '#ffffff', { max: 470, ac: hot }), { w: 600, a: 'c', p: [20, 0, 22, 0], bg: '#141417' }) : null, q3 = lfTkCol([top2, bnm, foot2, st2].filter(Boolean)), ny = hh + bnm.h;
+    var path = function (c, x, y, w, h) { var r = 38, n = 17, Y = y + ny; c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.lineTo(x + w, Y - n); c.arc(x + w, Y, n, -Math.PI / 2, Math.PI / 2, true); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.lineTo(x, Y + n); c.arc(x, Y, n, Math.PI / 2, -Math.PI / 2, true); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+    var bp = lfTkBox(q3, { bg: '#ffffff', clip: 1, path: path, sh: bx }); return { w: bp.w, h: bp.h, d: function (c, x, y) { bp.d(c, x, y); c.save(); c.globalCompositeOperation = 'destination-out'; [x - 1, x + 601].forEach(function (X) { c.beginPath(); c.arc(X, y + ny, 17, 0, 7); c.fill(); }); c.restore(); } };
   }
-  /* the last two are loud: the workout's own name, or the number of sets, in the lettering of a game */
-  var tag = function (bg, col) { if (!has) return null; var q = lfTkBox(pr('PR ', 36, 400, 480, { f: 's', ls: -.02, a: 'c', c: col }), { p: [15, 26, 15, 26], bg: bg }); return { w: q.w + 16, h: q.h, d: function (c, x, y) { c.save(); c.translate(x + 8 + q.w / 2, y + q.h / 2); c.transform(1, 0, -.1763, 1, 0, 0); q.d(c, -q.w / 2, -q.h / 2); c.restore(); } }; };
-  var foot = function (bg, col) { return [row(38, 800, 30, { f: 'c', sh: sh })].concat(has ? [22, tag(bg, col)] : []); };
+  var ftr = function () { return lfTkCol([row(38, 800, 26, { f: 'c', sh: sh })].concat(has ? [14, (function () { var q = lfTkBox(prw(32, P.on, { f: 's', w: 400, max: 400 }), { p: [11, 26, 11, 20], bg: lfTkVg([[0, mx(A, '#ffffff', .8)], [1, A]]), sh: [6, 14, 'rgba(0,0,0,.4)'] }); return { w: q.w + 16, h: q.h, d: function (c, x, y) { c.save(); c.translate(x + 8 + q.w / 2, y + q.h / 2); c.transform(1, 0, -.1763, 1, 0, 0); q.d(c, -q.w / 2, -q.h / 2); c.restore(); } }; })()] : []), 'c'); };
   if (name === 'Fire') {
-    var fn = tx(U, 200, 400, { f: 's', ls: -.05, max: 620, two: 1, a: 'c', c: lfTkGrad([[0, '#fff36b'], [.55, '#ff8a1f'], [1, '#e01e1e']]), st: [[26, '#4a0505'], [12, '#ffffff']], ex: ['#4a0505', 10] }), rise = fn.w * .0698;
-    /* leaning up to the right by four degrees, in a box that holds all of it */
-    return lfTkCol([lfTkMark(36, '#ffffff', sh), 12, { w: fn.w + 44, h: fn.h * .86 + rise + 30, d: function (c, x, y) { c.save(); c.translate(x + (fn.w + 44) / 2, y + (fn.h * .86 + rise + 30) / 2 - 4); c.rotate(-.0698); fn.d(c, -fn.w / 2, -fn.h / 2); c.restore(); } }, 16].concat(foot('#ffe14d', '#3a0a05')), 'c');
+    var fn = tx(U, 200, 400, { f: 's', ls: -.05, max: 600, two: 1, a: 'c', c: lfTkGrad([[0, '#ffffff'], [.24, mx(A, '#ffffff', .38)], [.58, A], [1, mx(P.lo, P.md, .72)]]), st: [[28, P.lw], [12, '#ffffff']], ex: [P.lw, 13] });
+    /* leaning up to the right by four degrees; flames behind it were drawn and turned down */
+    return lfTkCol([{ w: fn.w + 60, h: fn.h + 44, d: function (c, x, y) { c.save(); c.translate(x + fn.w / 2 + 30, y + 14 + fn.h / 2); c.rotate(-.0698); fn.d(c, -fn.w / 2, 6 - fn.h / 2); c.restore(); } }, 14, ftr()], 'c');
   }
-  var cb = '#1b0a52', big2 = tx(String(d.s), 300, 400, { f: 's', ls: -.07, c: lfTkGrad([[0, '#ffffff'], [.5, '#ffe24a'], [1, '#ff7a00']]), st: [[26, cb], [11, '#ff2e88']], ex: [cb, 9] }), set2 = tx('SET', 112, 400, { f: 's', ls: -.04, c: '#ffffff', st: [[20, cb]], ex: [cb, 6] }), com2 = tx('COMBO', 112, 400, { f: 's', ls: -.04, c: '#ffe24a', st: [[20, cb]], ex: [cb, 6] });
-  return lfTkCol([lfTkMark(36, '#ffffff', sh), 12, { w: big2.w + com2.w + 24, h: 262, d: function (c, x, y) { var by = y + 240; big2.d(c, x + 14, by - .864 * 300); set2.d(c, x + 14 + big2.w + 16, by - 116 - .864 * 112); com2.d(c, x + 14 + big2.w - 8, by - 6 - .864 * 112); } }, 12, tx(U, 74, 400, { f: 's', ls: -.03, max: 560, two: 1, a: 'c', sh: sh }), 18].concat(foot('#ff2e88', '#ffffff')), 'c');
+  if (name === 'Combo') {
+    var cb = '#1b0a52', big2 = tx(String(d.s), 310, 400, { f: 's', ls: -.07, c: lfTkGrad([[.05, '#ffffff'], [.5, '#ffe24a'], [1, '#ff7a00']]), st: [[34, cb], [13, '#ff2e88']], ex: [cb, 14] }), s3 = tx('SET', 112, 400, { f: 's', ls: -.04, c: '#ffffff', st: [[22, cb]], ex: [cb, 9] }), c3 = tx('COMBO', 112, 400, { f: 's', ls: -.04, c: '#ffe24a', st: [[22, cb]], ex: [cb, 9] });
+    var BW = big2.w + c3.w + 24, burst = function (c, X, Y, R, r2, n, f) { c.beginPath(); for (var i = 0; i < n * 2; i++) { var a = i * Math.PI / n - .1, r = i % 2 ? r2 : R * (.86 + .14 * Math.sin(i * 2.7)); c.lineTo(X + r * 1.42 * Math.cos(a), Y + r * .82 * Math.sin(a)); } c.closePath(); c.fillStyle = f; c.fill(); };
+    return lfTkCol([{ w: BW + 60, h: 360, d: function (c, x, y) { var X = x + BW / 2 + 30, Y = y + 186; lfTkShade(c, bx); burst(c, X, Y, 236, 164, 18, cb); lfTkShade(c); burst(c, X, Y, 208, 146, 18, '#3d1fa8'); c.save(); burst(c, X, Y, 208, 146, 18, 'rgba(0,0,0,0)'); c.clip(); c.fillStyle = 'rgba(122,92,255,.7)'; for (var i = -26; i < 27; i++) for (var j = -14; j < 15; j++) { var r = 6.4 * (1 - (j + 14) / 34); c.beginPath(); c.arc(X + i * 15 + (j & 1 ? 7.5 : 0), Y + j * 13, r, 0, 7); c.fill(); } c.restore();
+      var by = y + 296, bxx = x + 30; big2.d(c, bxx + 8, by - .864 * 310); s3.d(c, bxx + 8 + big2.w + 16, by - 118 - .864 * 112); c3.d(c, bxx + 8 + big2.w - 8, by - 6 - .864 * 112); } }, 8, tx(U, 78, 400, { f: 's', ls: -.03, max: 560, two: 1, a: 'c', c: '#ffffff', st: [[18, cb]], ex: [cb, 7] }), 24, ftr()], 'c');
+  }
+  if (name === 'Live activity') {
+    var rg = !ST ? null : { w: 124, h: 124, d: function (c, x, y) { var f = Math.min(1, d.m / 60); c.lineWidth = 15; c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.arc(x + 62, y + 62, 54, 0, 7); c.stroke(); c.strokeStyle = A; c.beginPath(); c.arc(x + 62, y + 62, 54, -Math.PI / 2, -Math.PI / 2 + 6.283 * f); c.stroke(); lfTkShade(c); var t = tx(String(d.s), 50, 800, { ls: -.04 }); t.d(c, x + 62 - t.w / 2, y + 26); var u = tx(d.s === 1 ? 'set' : 'sets', 22, 600, { c: 'rgba(255,255,255,.65)' }); u.d(c, x + 62 - u.w / 2, y + 74); } };
+    var li = lfTkBox(lfTkCol([lfTkRow([lfTkRow([lfTkIco(P, 104, 0), lfTkCol([tx(N, 40, 700, { ls: -.03, max: 270, two: 1 }), 6, tx(DT, 25, 500, { c: 'rgba(255,255,255,.62)' })])], { gap: 22 }), rg], { w: 540 }), 18, lfTkRow([tx(d.m + ':00', 96, 600, { ls: -.05, lh: 1.05 }), lfTkBox(tx('Done', 34, 700), { p: [20, 38, 20, 38], r: 40, bg: 'rgba(255,255,255,.2)' })], { w: 540 })].concat(has ? [18, lfTkBox(prw(32, '#ffffff', { ac: hot }), { w: 540, p: [22, 0, 0, 0], rule: [2, 'rgba(255,255,255,.14)'] })] : [])), { p: [34, 36, 34, 36], r: 84, bg: '#000000', sh: bx });
+    return lfTkRim(li, 84, 'rgba(255,255,255,.28)', 'rgba(255,255,255,.08)', 2.5);
+  }
+  if (name === 'AirDrop') {
+    var pv = lfTkBox(lfTkCol([tx(one ? p[0][1] : has ? p.length + ' PRs' : T || ST || N, 118, 400, { f: 's', ls: -.05, max: 400, c: hot }), 2, tx(one ? p[0][0] : N, 38, 700, { max: 400, wrap: 1, a: 'c', c: '#ffffff', sh: sh })], 'c'), { w: 460, h: 250, a: 'c', v: 1, r: 26, bg: lfTkVg([[0, '#26262b'], [1, '#0c0c0e']]) }), W2 = 520;
+    var btn = function (t, w) { return lfTkBox(tx(t, 36, w, { c: '#ffffff' }), { w: W2 / 2, a: 'c', p: [26, 0, 26, 0] }); }, br = lfTkRow([btn('Decline', 500), btn('Accept', 700)]);
+    var ad = lfTkBox(lfTkCol([34, lfTkRow([lfTkIco(P, 64), tx('AirDrop', 40, 700, { ls: -.02 })], { gap: 16 }), 14, tx(N + ' would like to share', 30, 500, { max: 440, wrap: 1, a: 'c', lh: 1.25 }), tx(has ? (one ? 'a new PR' : p.length + ' new PRs') : 'a workout', 30, 500, { lh: 1.25 }), 24, pv, 20, tx([T, ST, D].filter(Boolean).join(', '), 27, 500, { c: 'rgba(255,255,255,.65)' }), 22, { w: W2, h: br.h, d: function (c, x, y) { c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(x, y, W2, 2); c.fillRect(x + W2 / 2 - 1, y, 2, br.h); br.d(c, x, y); } }], 'c'), { w: W2, r: 48, clip: 1, bg: lfTkVg([[0, '#25252a'], [1, '#1c1c20']]), sh: bx });
+    return lfTkRim(ad, 48, 'rgba(255,255,255,.32)', 'rgba(255,255,255,.06)', 2);
+  }
+  if (name === 'Low battery') {
+    var W3 = 500, bat = { w: 196, h: 88, d: function (c, x, y) { c.lineWidth = 7; c.strokeStyle = 'rgba(255,255,255,.85)'; lfTkRr(c, x + 3.5, y + 3.5, 176, 81, 25); c.stroke(); c.fillStyle = 'rgba(255,255,255,.85)'; lfTkRr(c, x + 185, y + 29, 10, 30, 5); c.fill(); c.fillStyle = '#ff453a'; lfTkRr(c, x + 14, y + 14, 22, 60, 9); c.fill(); lfTkShade(c); } };
+    var okb = pill(lfTkBox(tx('Worth it', 38, 700, { c: P.on }), { w: W3 - 72, a: 'c' }), 44, [22, 0, 22, 0]);
+    var lb = lfTkBox(lfTkCol([bat, 30, tx('Battery low', 56, 800, { ls: -.04 }), 12, tx(N + ' used 99%', 36, 600, { max: W3 - 72, wrap: 1 }), 6, tx([T, ST, D].filter(Boolean).join(', '), 30, 500, { c: 'rgba(255,255,255,.68)', max: W3 - 72 }), 28].concat(has ? [prw(32, '#ffffff', { max: 370 }), 28] : [], [okb])), { w: W3, p: [36, 36, 34, 36], r: 56, bg: lfTkVg([[0, '#25252b'], [1, '#1a1a1e']]), sh: bx });
+    return lfTkRim(lb, 56, 'rgba(255,255,255,.34)', 'rgba(255,255,255,.07)', 2);
+  }
 }
 /* one sticker on a see-through canvas, k times its own size, with room round it for its shadow */
 function lfTkDraw(name, d, P, k, cv, room) {
@@ -9086,14 +9157,15 @@ function lfTkDraw(name, d, P, k, cv, room) {
   var c = cv.getContext('2d'); lfTkK = k; c.clearRect(0, 0, cv.width, cv.height); c.setTransform(k, 0, 0, k, 0, 0); q.d(c, m, m); c.setTransform(1, 0, 0, 1, 0, 0); return cv;
 }
 /* the faces come with the app and are only fetched the first time this opens; a canvas asked for one it has not got draws another */
-function lfTkFonts() {
+function lfTkFonts(P) {
   var a = ['400 40px LfSlant', '400 40px LfWide', '700 40px LfHand', '500 40px LfMono', '700 40px LfMono', '800 40px LfCond', '800 40px Inter', '200 40px Inter'].map(function (f) { try { return document.fonts.load(f); } catch (e) { return null; } });
   if (!lfIcon()) { var im = LF_ICON; a.push(new Promise(function (r) { im.addEventListener('load', r); im.addEventListener('error', r); })); }
+  if (!P.ic.complete) a.push(new Promise(function (r) { P.ic.addEventListener('load', r); P.ic.addEventListener('error', r); }));
   return Promise.race([Promise.all(a), new Promise(function (r) { setTimeout(r, 2500); })]).catch(function () {});
 }
 /* SHARING A WORKOUT: the stickers and the photos, one tab each. The sheet stays and what is in it changes. */
 function lfShareSheet(w, prs) {
-  var card = lfCardWorkout(w, prs), d = lfTkData(w, card), P = lfShPal('dark'), list = lfTkNames(d), pick = '', vid = null, dead = false, ready = false;
+  var card = lfCardWorkout(w, prs), d = lfTkData(w, card), P = lfTkPal(), list = lfTkNames(d), pick = '', vid = null, dead = false, ready = false;
   try { pick = localStorage.getItem('lift.sticker.v1') || ''; } catch (e) {} if (list.indexOf(pick) < 0) pick = 'Glass';
   var head = el('<div class="lf-tk-hd"><div class="lf-seg" role="group" aria-label="What to share"><button type="button" id="lfShStk">Stickers</button><button type="button" id="lfShPh">Photos</button></div><button type="button" class="lf-x" aria-label="Close">' + IC.x + '</button></div>');
   var body = el('<div></div>'), pane = el('<div class="lf-tk"><div class="lf-tk-pv" id="lfTkPv" role="img"><canvas></canvas></div><div class="lf-tk-g" role="group" aria-label="Stickers"></div></div>'), pv = $('.lf-tk-pv', pane), g = $('.lf-tk-g', pane);
@@ -9132,7 +9204,7 @@ function lfShareSheet(w, prs) {
   $('#lfShStk', head).addEventListener('click', function () { if (vid) tab(false); }); $('#lfShPh', head).addEventListener('click', function () { if (!vid) tab(true); });
   /* dim until there is a sticker to send */
   cp.disabled = add.disabled = true;
-  tab(false); lfTkFonts().then(function () { ready = true; cp.disabled = add.disabled = false; paint(); });
+  tab(false); lfTkFonts(P).then(function () { ready = true; cp.disabled = add.disabled = false; paint(); });
   return sh;
 }
 
@@ -9736,7 +9808,7 @@ function lfExSheet(id, lite) {
     var c = el('<div class="lf-card lf-sec"><div class="lf-lab">' + (nm ? 'Best set' : 'Est. 1RM') + ', last ' + tops.length + ' sessions</div><div class="lf-area" style="height:90px"></div></div>');
     var hs = h.slice(-12);
     $('.lf-area', c).innerHTML = lfAreaSvg(tops);
-    /* A SESSION ON A PERIOD DAY is marked on the line in rose, and when your lower sessions here fell on those days the chart says so: a dip with its reason beside it is not lost progress */
+    /* A SESSION ON A PERIOD DAY is marked on the line in the cycle's colour, and when your lower sessions here fell on those days the chart says so: a dip with its reason beside it is not lost progress */
     var aps = lfAreaPts(tops), cyi = []; hs.forEach(function (x, i) { if (lfCyPer(x.w.d)) cyi.push(i); });
     cyi.forEach(function (i) { var m = el('<i class="lf-a-cy" aria-hidden="true"></i>'); m.style.left = 'clamp(6px, ' + aps[i][0] + '%, calc(100% - 6px))'; m.style.top = aps[i][1] + '%'; $('.lf-area', c).appendChild(m); });
     /* A DIP WITH ITS REASON: a session lower than the one before it that you said felt weak or fatigued is marked above the line */
@@ -9745,7 +9817,7 @@ function lfExSheet(id, lite) {
       var m = el('<i class="lf-a-ft" aria-hidden="true"><svg viewBox="0 0 24 24">' + lfFtIc(q) + '</svg></i>'); m.style.left = 'clamp(12px, ' + aps[i][0] + '%, calc(100% - 12px))'; m.style.top = 'max(0px, calc(' + aps[i][1] + '% - 31px))'; $('.lf-area', c).appendChild(m);
     });
     lfScrub($('.lf-area', c), aps, function (i) { return [nm ? (function (q) { return fmtWS(q.w) + ' \u00d7 ' + lfRepTxt(q); })(hs[i].sets.reduce(function (a, s) { return lfScore(id, s, name) > lfScore(id, a, name) ? s : a; })) : fmtW(tops[i]) + ' ' + S.unit, fmtDay(hs[i].w.d) + (lfCyPer(hs[i].w.d) ? ' \u00b7 period day' : '') + (lfFelt(hs[i].w).length ? ' \u00b7 ' + lfWords(lfFeltLabs(hs[i].w)) : '')]; });
-    /* the key sits in the chart's own title row, so the chart gains no line: rose dots are period days, and how many of your lower sessions fell there */
+    /* the key sits in the chart's own title row, so the chart gains no line: the dots are period days, and how many of your lower sessions fell there */
     if (cyi.length) {
       var srt = tops.slice().sort(function (x, y) { return x - y; }), med = srt[Math.floor((srt.length - 1) / 2)], low = cyi.filter(function (i) { return tops[i] < med; }).length, lb0 = $('.lf-lab', c);
       lb0.classList.add('lf-lab-k'); var kk = el('<span class="lf-cy-k2" id="lfExCy"><i class="lf-cym" aria-hidden="true"></i><span></span></span>');
@@ -9926,9 +9998,9 @@ function lfSecondPicker(last) {
 
 /* ═══════════ READ A ROUTINE ═══════════
    A photo, a screenshot, a PDF or some pasted text of a plan becomes routines you can save. On the iPhone the reading is done on the phone itself (Apple's text recognition and PDFKit): the picture and the text never leave it. Here only the lines are worked out. A line with a count in it (4x8, 3 sets of 10-12) is an exercise; a short line without one is a day. Every exercise is matched to the library and the preview says what it understood, so a wrong guess is one press to fix and nothing is saved until you say so. */
-var PLAN_SYN = { flat: 'bench', db: 'dumbbell', dbs: 'dumbbell', bb: 'barbell', ez: 'ez', kb: 'kettlebell', rdl: 'romanian deadlift', ohp: 'overhead press', bp: 'bench press', lat: 'lat', pulldown: 'pulldown', 'pull-up': 'pullup', 'chin-up': 'chinup', tri: 'triceps', bi: 'biceps', ext: 'extension', extensions: 'extension', curls: 'curl', raises: 'raise', rows: 'row', presses: 'press', flyes: 'fly', flies: 'fly', squats: 'squat', lunges: 'lunge', dips: 'dip', crunches: 'crunch', shrugs: 'shrug' };
+var PLAN_SYN = { flat: 'bench', db: 'dumbbell', dbs: 'dumbbell', bb: 'barbell', ez: 'ez', kb: 'kettlebell', rdl: 'romanian deadlift', ohp: 'overhead press', bp: 'bench press', lat: 'lat', pulldown: 'pulldown', 'pull-up': 'pullup', 'chin-up': 'chinup', tri: 'triceps', bi: 'biceps', ext: 'extension', extensions: 'extension', curls: 'curl', raises: 'raise', rows: 'row', presses: 'press', flyes: 'fly', flies: 'fly', squats: 'squat', lunges: 'lunge', dips: 'dip', crunches: 'crunch', shrugs: 'shrug', skullcrusher: 'skull crusher', skullcrushers: 'skull crusher', bulgarians: 'bulgarian split squat' };
 function planToks(s) {
-  return String(s).toLowerCase().replace(/[^a-z0-9 \-]/g, ' ').replace(/-/g, ' ').split(/\s+/).filter(Boolean).map(function (w) { return PLAN_SYN[w] || w; }).join(' ').split(/\s+/).map(function (w) { return w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w; }).filter(function (w) { return w && w !== 'the' && w !== 'a' && w !== 'with' && w !== 'and'; });
+  return String(s).toLowerCase().replace(/[^a-z0-9 \-]/g, ' ').replace(/-/g, ' ').split(/\s+/).filter(Boolean).map(function (w) { return PLAN_SYN[w] || PLAN_SYN[w.replace(/s$/, '')] || w; }).join(' ').split(/\s+/).map(function (w) { return w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w; }).filter(function (w) { return w && w !== 'the' && w !== 'a' && w !== 'with' && w !== 'and'; });
 }
 function planMatch(name) {
   var q = planToks(name); if (!q.length) return null;
@@ -9944,7 +10016,7 @@ function planMatch(name) {
   return bs >= .6 ? { id: best.id, score: bs } : null;
 }
 /* A BARE NAME MEANS THE COMMON LIFT. "Bench", "Press" and "Row" fit a dozen exercises each and the closest word match picks whichever is shortest (Bench became Bench dips, Press became Leg press), so the ones people write on their own are decided here. */
-var PLAN_BARE = { bench: 'bench', 'bench press': 'bench', press: 'ohp', 'overhead press': 'ohp', 'military press': 'ohp', ohp: 'ohp', squat: 'squat', squats: 'squat', 'back squat': 'squat', deadlift: 'deadlift', deadlifts: 'deadlift', row: 'bbrow', rows: 'bbrow', 'barbell row': 'bbrow', 'bent over row': 'bbrow', pulldown: 'latpd', pulldowns: 'latpd', 'lat pulldown': 'latpd', 'lat pulldowns': 'latpd', 'pull up': 'pullupbw', 'pull ups': 'pullupbw', pullups: 'pullupbw', 'chin up': 'chinup', 'chin ups': 'chinup', curl: 'curl', curls: 'curl', 'bicep curl': 'curl', 'bicep curls': 'curl', 'biceps curl': 'curl', 'biceps curls': 'curl', 'leg press': 'legpress', 'leg curl': 'seatcurl', 'leg curls': 'seatcurl', 'leg extension': 'legext', 'leg extensions': 'legext', rdl: 'rdl', dips: 'dips', dip: 'dips', 'lateral raise': 'latraise', 'lateral raises': 'latraise', 'face pull': 'facepull', 'face pulls': 'facepull', shrug: 'shrug', shrugs: 'shrug', 'calf raise': 'calfstand', 'calf raises': 'calfstand', 'hip thrust': 'hipthrust', 'hip thrusts': 'hipthrust', lunge: 'lunge', lunges: 'lunge', 'tricep pushdown': 'tripush', 'triceps pushdown': 'tripush', 'tricep pushdowns': 'tripush', 'triceps pushdowns': 'tripush', 'push up': 'pushup', 'push ups': 'pushup', pushups: 'pushup' };
+var PLAN_BARE = { 'db press': 'dbbench', 'dumbbell press': 'dbbench', bench: 'bench', 'bench press': 'bench', press: 'ohp', 'overhead press': 'ohp', 'military press': 'ohp', ohp: 'ohp', squat: 'squat', squats: 'squat', 'back squat': 'squat', deadlift: 'deadlift', deadlifts: 'deadlift', row: 'bbrow', rows: 'bbrow', 'barbell row': 'bbrow', 'bent over row': 'bbrow', pulldown: 'latpd', pulldowns: 'latpd', 'lat pulldown': 'latpd', 'lat pulldowns': 'latpd', 'pull up': 'pullupbw', 'pull ups': 'pullupbw', pullups: 'pullupbw', 'chin up': 'chinup', 'chin ups': 'chinup', curl: 'curl', curls: 'curl', 'bicep curl': 'curl', 'bicep curls': 'curl', 'biceps curl': 'curl', 'biceps curls': 'curl', 'leg press': 'legpress', 'leg curl': 'seatcurl', 'leg curls': 'seatcurl', 'leg extension': 'legext', 'leg extensions': 'legext', rdl: 'rdl', dips: 'dips', dip: 'dips', 'lateral raise': 'latraise', 'lateral raises': 'latraise', 'face pull': 'facepull', 'face pulls': 'facepull', shrug: 'shrug', shrugs: 'shrug', 'calf raise': 'calfstand', 'calf raises': 'calfstand', 'hip thrust': 'hipthrust', 'hip thrusts': 'hipthrust', lunge: 'lunge', lunges: 'lunge', 'tricep pushdown': 'tripush', 'triceps pushdown': 'tripush', 'tricep pushdowns': 'tripush', 'triceps pushdowns': 'tripush', 'push up': 'pushup', 'push ups': 'pushup', pushups: 'pushup' };
 function planBare(name) { var k = String(name).toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(); var id = PLAN_BARE[k]; return id && exById(id) ? { id: id, score: 1 } : null; }
 /* A LINE THAT OFFERS TWO EXERCISES is read as a choice, not as one odd name. "Lying hamstring curl or seated hamstring curl", "(or ...)", a slash, and "Lying / seated hamstring curls" with the noun said once. It only counts when both halves are exercises the app knows and they are not the same one: a name that happens to contain a slash stays a name. */
 function planAlts(name) {
@@ -10063,7 +10135,7 @@ var AI_POOL = {
   barbell: { quad: 'squat frontsq pausesq', hinge: 'rdl deadlift goodam', glute: 'hipthrust glutebr', press: 'bench inclbb pushup', fly: '', row: 'bbrow pendlay', pull: 'pullupbw chinup', shp: 'ohp pushpress', lat: 'plateraise', rear: 'kelso', bi: 'bbcurl dragcurl', tri: 'skull cgbench', calf: 'slcalf', abs: 'plank hlr legraise' },
   bodyweight: { quad: 'bwsquat splitsq bulgbw', hinge: 'slbridge bwbridge', glute: 'slbridge frogpump bwbridge', press: 'pushup decpush incpush kneepush', fly: '', row: 'invrow invrowft', pull: 'pullupbw chinup nupull', shp: 'pikepush elpike', lat: '', rear: '', bi: '', tri: 'diampush bnchdip', calf: 'slcalf calfbw', abs: 'plank legraise hollow sideplank' }
 };
-var AI_ALT = { quad: 'glute hinge', hinge: 'glute', glute: 'hinge', pull: 'row', row: 'pull', shp: 'lat rear', lat: 'rear shp', rear: 'row', fly: 'press', press: 'fly' };
+var AI_ALT = { quad: 'glute hinge', hinge: 'glute', glute: 'hinge', pull: 'row', row: 'pull', shp: 'lat rear', lat: 'rear shp', rear: 'row', fly: 'press', press: 'fly', bi: 'pull', tri: 'press' };
 var AI_BW = ' pushup decpush incpush kneepush invrow invrowft pikepush elpike bwsquat splitsq bulgbw ';
 var AI_BENCH = ' dbbench incdb dbshp csdbrow dbthrust pullover incurl dbseatcurl dbfly dbiy dbskull arnold bench inclbb hipthrust skull cgbench bulgbw bnchdip ', AI_BAR = ' pullupbw chinup nupull invrow invrowft hlr hkr ', AI_HARD = ' deadlift pendlay goodam skull pullupbw chinup nupull ohp pushpress frontsq pausesq decpush elpike dbsldlr bulgbw hack hollow ';
 /* what each sore spot leaves out, read off the exercise's name, and the same thing in words */
@@ -10085,31 +10157,52 @@ var AI_DAYS = {
   c: ['Chest', ['press press fly press fly tri tri']], b: ['Back', ['pull row row pull rear row bi']], s: ['Shoulders', ['shp lat rear shp lat rear']], a: ['Arms', ['bi tri bi tri bi tri']]
 };
 var AI_DOW = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], AI_WHEN = [[], [1], [1, 4], [1, 3, 5], [1, 2, 4, 5], [1, 2, 3, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6, 0]];
+/* A KIND OF KIT SOMEBODY WILL NOT USE, by what it is and not only by its name: "no machines" left the leg press in, and "no barbell" the deadlift */
+var AI_KIND = [[/^(?:gym )?machines?$/i, /machine|leg press|hack squat|leg ext|leg curl|pec deck|(?:standing|seated) calf/i], [/^cables?(?: machines?)?$/i, /cable|pulldown|pushdown|face pull/i], [/^barbells?$/i, /barbell|deadlift|^hip thrusts|skull|preacher|good morning/i]];
+function aiKind(id, w) { var n = exName(id); return AI_KIND.some(function (k) { return k[0].test(String(w).trim()) && k[1].test(n) && !(k[0] === AI_KIND[2][0] && /dumbbell|kettlebell/i.test(n)); }); }
+/* HOW MANY DAYS IS THE FIGURE SAID, and the weekdays named are some of them: "4 days, Monday for sure" was one day a week */
 function aiPlan(f) {
-  var d = f.on.length || f.days || 3; if (f.days && f.on.length > f.days) d = f.days; d = Math.max(1, Math.min(7, d));
+  var d = Math.max(1, Math.min(7, f.days || f.on.length || 3));
   var by = { 'full body': 'f', 'upper lower': 'ul', 'push pull legs': 'pqg', 'one muscle a day': 'cbgsa' }[f.style], o = '';
+  /* a split with more parts than there are days would leave half of you out of the week */
+  if (by && d === 1) by = 'f'; if (by === 'pqg' && d === 2) by = 'ul';
   if (!by) return ['', 'f', 'ff', 'fff', 'ulul', 'pqgul', 'pqgpqg', 'pqgpqgf'][d];
   if (by === 'pqg' && (d === 4 || d === 5 || d === 7)) return d === 4 ? 'pqgf' : d === 5 ? 'pqgul' : 'pqgpqgf';
   while (o.length < d) o += by; return o.slice(0, d);
+}
+/* the weekdays: the ones named, and where more are needed, each as far from the others as it can be */
+function aiWhen(on, n) {
+  var o = on.map(function (q) { return AI_DOW.indexOf(q); }).sort(function (a, b) { return (a || 7) - (b || 7); }).slice(0, n); if (!o.length) return AI_WHEN[n].slice();
+  while (o.length < n) { var best = -1, bd = 0; [1, 2, 3, 4, 5, 6, 0].forEach(function (w) { var m = Math.min.apply(null, o.map(function (q) { var x = Math.abs(q - w); return Math.min(x, 7 - x); })); if (m > bd) { bd = m; best = w; } }); o.push(best); }
+  return o.sort(function (a, b) { return (a || 7) - (b || 7); });
 }
 /* ONE WORKOUT FOR TODAY, from the muscles asked for. A push, a pull, legs, upper or arms day is the same day a split is made of; anything else takes turns between its muscles, the big ones first. */
 var AI_DW = { push: ['chest', 'shoulders', 'triceps'], pull: ['back', 'biceps'], legs: ['quads', 'hamstrings', 'glutes', 'calves'], upper: ['chest', 'back', 'shoulders', 'biceps', 'triceps'], arms: ['biceps', 'triceps'] };
 var AI_TURN = { chest: 'press fly press', back: 'pull row rear row', quads: 'quad quad quad', hamstrings: 'hinge hinge hinge', glutes: 'glute glute hinge', shoulders: 'shp lat rear', triceps: 'tri tri tri', biceps: 'bi bi bi', calves: 'calf', abs: 'abs abs' };
 function aiDayOf(mus) {
   mus = Object.keys(AI_TURN).filter(function (m) { return mus.indexOf(m) >= 0; }); if (!mus.length) return [AI_DAYS.f[0], AI_DAYS.f[1][0]];
+  /* most of the body is the full body day, less whatever was left out, not a name ten muscles long */
+  if (mus.filter(function (m) { return m !== 'calves' && m !== 'abs'; }).length > 5) { var FM = { pull: 'back', shp: 'shoulders' }; Object.keys(AI_SLOT).forEach(function (m) { FM[AI_SLOT[m]] = m; }); return [AI_DAYS.f[0], AI_DAYS.f[1][0].split(' ').filter(function (q) { return mus.indexOf(FM[q]) >= 0; }).join(' ')]; }
   var main = mus.filter(function (m) { return m !== 'calves' && m !== 'abs'; }).sort().join(), hit = [['push', 'p'], ['pull', 'q'], ['legs', 'g'], ['upper', 'u'], ['arms', 'a']].filter(function (q) { return AI_DW[q[0]].filter(function (m) { return m !== 'calves'; }).sort().join() === main; })[0];
-  if (hit) { var D = AI_DAYS[hit[1]], sl = D[1][0]; if (mus.indexOf('abs') >= 0 && sl.indexOf('abs') < 0) sl = sl.split(' ').slice(0, 6).concat('abs').join(' '); return [D[0], sl]; }
+  if (hit) { var D = AI_DAYS[hit[1]], sl = D[1][0]; if (mus.indexOf('abs') >= 0 && sl.indexOf('abs') < 0) { /* third, or a short day drops it */ sl = sl.split(' ').slice(0, 6); sl.splice(2, 0, 'abs'); return [D[0] + ' and abs', sl.join(' ')]; } return [D[0], sl]; }
   var T = mus.map(function (m) { return AI_TURN[m].split(' '); }), o = []; for (var i = 0; i < 4; i++) T.forEach(function (l) { if (l[i] && o.length < 7) o.push(l[i]); });
   return [aiUp(aiAnd(mus)), o.join(' ')];
 }
-/* the muscles somebody means, read here too: "push day" is a day and not a muscle, so the AI can leave it out. A sore back is not a back day */
-function aiDayMus(t) {
-  t = ' ' + String(t).toLowerCase().replace(/[^a-z ]+/g, ' ') + ' '; if (/ full ?body | whole body /.test(t)) return [];
-  t = t.replace(/ (?:leg|chest|shoulder|calf) (?:press|ext\w*|curls?|fly|flys|flies|raises?) /g, ' ').replace(/ (?:sore|bad|stiff|tight|injured|hurt|tired|my|lower|dodgy) (?:lower )?(?:back|shoulders?|legs?|arms?|chest) /g, ' ').replace(/ (?:back|shoulders?|legs?|arms?|chest) (?:is|are|s|hurts?|plays|aches?|pain|feels?) /g, ' ');
+/* the muscles somebody means, read here too: "push day" is a day and not a muscle, so the AI can leave it out. A sore back is not a back day, being back at the gym is not one either, and "no legs" is everything but legs: from is what it is taken off, the whole body when there is nothing yet */
+function aiFull(t) { return / (?:full|whole|total) ?body /.test(' ' + String(t).toLowerCase().replace(/[^a-z ]+/g, ' ') + ' '); }
+function aiMusIn(t) {
   var o = [], add = function (l) { l.forEach(function (m) { if (o.indexOf(m) < 0) o.push(m); }); };
-  Object.keys(AI_DW).forEach(function (k) { if (t.indexOf(' ' + k + ' ') >= 0) add(AI_DW[k]); }); if (/ (?:leg|lower(?: body)?) (?:day|workout|session)? ?/.test(t) || / lower body /.test(t)) add(AI_DW.legs);
-  [['chest', /chest|pecs?/], ['back', /back|lats?/], ['shoulders', /shoulders?|delts?/], ['biceps', /biceps?|bis/], ['triceps', /triceps?|tris/], ['quads', /quads?/], ['hamstrings', /hamstrings?|hammies/], ['glutes', /glutes?|bum|booty/], ['calves', /calf|calves/], ['abs', /abs|core/]].forEach(function (q) { if (new RegExp(' (?:' + q[1].source + ') ').test(t)) add([q[0]]); });
+  Object.keys(AI_DW).forEach(function (k) { if (t.indexOf(' ' + k + ' ') >= 0) add(AI_DW[k]); }); if (/ leg | lower (?!back |reps? |weights? |volume |intensity |abs |chest )/.test(t)) add(AI_DW.legs);
+  [['chest', /chest|pecs?/], ['back', /back|lats?/], ['shoulders', /shoulders?|delts?/], ['biceps', /biceps?|bis?/], ['triceps', /triceps?|tris?/], ['quads', /quads?/], ['hamstrings', /hamstrings?|hammies/], ['glutes', /glutes?|bum|booty/], ['calves', /calf|calves/], ['abs', /abs|core/]].forEach(function (q) { if (new RegExp(' (?:' + q[1].source + ') ').test(t)) add([q[0]]); });
   return o;
+}
+function aiDayMus(t, from) {
+  t = ' ' + String(t).toLowerCase().replace(/[\u2019']/g, '').replace(/[^a-z ]+/g, ' . ').replace(/ +/g, ' ') + ' '; if (aiFull(t)) return [];
+  t = t.replace(/ easy on (?:the |my )?[a-z]+ /g, ' ').replace(/ (train|hit|work|do|smash|for|target|build|grow) my /g, ' $1 ').replace(/ (?:leg|chest|shoulder|calf) (?:press|ext\w*|curls?|fly|flys|flies|raises?) /g, ' ').replace(/ (?:sore|bad|stiff|tight|injured|hurt|tired|my|lower|dodgy) (?:lower )?(?:back|shoulders?|legs?|arms?|chest) /g, ' ').replace(/ (?:back|shoulders?|legs?|arms?|chest) (?:is|are|s|hurts?|plays|aches?|pain|issues?|injury|feels?) /g, ' ')
+    .replace(/ (?:get|getting|go|going|come|coming|im|am|day|week|session|workout) back (?!day |workout |session |and )/g, ' ').replace(/ back (?:at|to|in|into|from|after) /g, ' ').replace(/ push (?:me|myself|it|hard|harder|through|too) /g, ' ').replace(/ pull (?:ups?|it|out|something) /g, ' ').replace(/ upper (chest|back|abs|arms) /g, ' $1 ');
+  var no = []; t = t.replace(/ (?:no|not|without|except|excluding|but not|anything but|everything but|all but|skip|skipping|avoid|avoiding|minus|instead of|dont (?:do|want|train|include))(?: (?:for|any|my|the|do|train))* ((?:[a-z]+ (?:and|or) )*[a-z]+)(?= )/g, function (m, w) { var l = aiMusIn(' ' + w + ' '); if (!l.length) return m; no = no.concat(l); return ' '; });
+  var o = aiMusIn(t); if (!o.length && no.length) o = from && from.length ? from : Object.keys(AI_TURN);
+  return o.filter(function (m) { return no.indexOf(m) < 0; });
 }
 function aiBig(id) { var e = exById(id); return !!e && (!!e.c || AI_BW.indexOf(' ' + id + ' ') >= 0); }
 function aiMin(ex) { return Math.round(5 + ex.reduce(function (a, x) { if (!x.id) return a + x.sets * 120; var r = lfRestOf(x.id); return a + x.sets * ((r.lo + r.hi) / 2 + 40); }, 0) / 60); }
@@ -10118,10 +10211,10 @@ function aiEx(n, kit) { if (kit && kit !== 'gym') { var hit = '', P = AI_POOL[ki
 function aiHas(id, w) { var a = planToks(w), b = planToks(exName(id)); if (a.length === 1 && a[0] === 'curl' && b.indexOf('leg') + b.indexOf('lying') > -2) return false; return !!a.length && a.every(function (t) { return b.indexOf(t) >= 0; }); }
 function aiBuild(f) {
   var kit = f.kit || 'gym', pool = AI_POOL[kit], plan = f.today ? 'z' : aiPlan(f), n = plan.length, used = {}, seen = {}, cnt = {};
-  var when = f.on.length ? f.on.map(function (q) { return AI_DOW.indexOf(q); }).sort(function (a, b) { return (a || 7) - (b || 7); }) : AI_WHEN[n]; if (when.length < n) when = AI_WHEN[n]; when = when.slice(0, n);
+  var when = aiWhen(f.on, n);
   var bad = f.avoid.map(function (k) { return AI_AVOID[k][0]; }), no = f.no.concat([]);
   function fits(id, soft) { var nm = ' ' + id + ' ', x = exName(id);
-    if (!exById(id) || bad.some(function (r) { return r.test(x); }) || no.some(function (w) { return aiHas(id, w); })) return false;
+    if (!exById(id) || bad.some(function (r) { return r.test(x); }) || no.some(function (w) { return aiHas(id, w) || aiKind(id, w); })) return false;
     if ((f.noBench && AI_BENCH.indexOf(nm) >= 0) || (f.noBar && AI_BAR.indexOf(nm) >= 0)) return false;
     return !(soft && f.level === 'beginner' && AI_HARD.indexOf(nm) >= 0); }
   function from(slot, day, near) {
@@ -10146,6 +10239,8 @@ function aiBuild(f) {
     var add = function (near) { return function (sl) { if (ex.length >= 9) return; var id = from(sl, day, near); if (id) { day[id] = 1; ex.push(row(id, ex.length)); } }; };
     /* a muscle with nothing left to do it with hands its place to a neighbour, unless the day already trains that one; a day left with almost nothing takes what there is */
     slots.forEach(add(slots)); if (ex.length < 3) slots.forEach(function (sl) { if (ex.length < 4) add(null)(sl); }); if (ex.length < 3) 'lat abs calf glute'.split(' ').forEach(function (sl) { if (ex.length < 3) add(null)(sl); });
+    /* TOO SHORT FOR THE TIME SAID: more for the same muscles, then more sets. 90 minutes was built as 60 and still said 90 */
+    if (f.minutes && aiMin(ex) < tgt - 8) { for (var z = 0; z < 3; z++) slots.forEach(function (sl) { if (ex.length >= 9 || aiMin(ex) >= tgt - 6) return; var id = (pool[sl] || '').split(' ').filter(function (q) { return q && !day[q] && fits(q, 1); })[0]; if (id) { day[id] = 1; ex.push(row(id, ex.length)); } }); [3, 4].forEach(function (to) { ex.forEach(function (x) { if (x.sets < to && aiMin(ex) < tgt - 4) x.sets++; }); }); }
     /* TOO LONG LOSES SETS BEFORE EXERCISES: from the bottom up to two each, the first two last, and never fewer than three things to do */
     var trim = function (from, to) { for (var i = ex.length - 1; i >= from && aiMin(ex) > tgt + 2; i--) if (ex[i].sets > to) ex[i].sets--; };
     while (ex.length > 7 && aiMin(ex) > tgt + 2) ex.pop();
@@ -10153,10 +10248,12 @@ function aiBuild(f) {
     ex.forEach(function (x) { used[x.id] = (used[x.id] || 0) + 1; });
     return { w: w, n: D[0] + (cnt[c] > 1 ? ' ' + 'ABCDEFG'.charAt(k - 1) : ''), ex: ex };
   }).filter(function (d) { return d.ex.length; });
-  /* asked for by name, it goes in: on the day that trains it, in the place of the last one for the same muscle */
-  f.use.forEach(function (nm) {
-    var id = aiEx(nm, kit); if (!id || (kit !== 'gym' && !fits(id, 0)) || (kit !== 'gym' && !Object.keys(pool).some(function (k) { return (' ' + pool[k] + ' ').indexOf(' ' + id + ' ') >= 0; }) && planToks(exName(id)).join(' ') !== planToks(nm).join(' ')) || out.some(function (d) { return d.ex.some(function (x) { return x.id === id; }); })) return;
-    var m = exById(id).m, at = -1, best = out[0]; out.forEach(function (d) { d.ex.forEach(function (x, i) { if (at < 0 && exById(x.id).m === m) { best = d; at = i; } }); });
+  /* asked for by name, it goes in: on the day that trains it, in the place of the nearest thing to it, and never in the place of another one asked for. What hurts, or was turned down, still stays out */
+  var asked = f.use.map(function (nm) { return aiEx(nm, kit); }), slotOf = function (id) { return Object.keys(pool).filter(function (k) { return (' ' + pool[k] + ' ').indexOf(' ' + id + ' ') >= 0; })[0]; };
+  f.use.forEach(function (nm, u) {
+    var id = asked[u]; if (!id || !fits(id, 0) || (kit !== 'gym' && !slotOf(id) && planToks(exName(id)).join(' ') !== planToks(nm).join(' ')) || out.some(function (d) { return d.ex.some(function (x) { return x.id === id; }); })) return;
+    var m = exById(id).m, sl = slotOf(id), at = -1, best = out[0], look = function (ok) { out.forEach(function (d) { d.ex.forEach(function (x, i) { if (at < 0 && asked.indexOf(x.id) < 0 && ok(x.id)) { best = d; at = i; } }); }); };
+    if (sl) look(function (q) { return slotOf(q) === sl; }); look(function (q) { return exById(q).m === m; });
     if (!best) return; if (at >= 0) best.ex[at] = row(id, at); else best.ex.splice(Math.min(1, best.ex.length), 0, row(id, 1));
   });
   f.swap.forEach(function (q) {
@@ -10189,9 +10286,79 @@ function aiNotes(f, days) {
   var o = [], all = {}; days.forEach(function (d) { d.ex.forEach(function (x) { all[x.id] = 1; }); }); var ids = Object.keys(all), has = function (l) { return ids.some(function (i) { return l.indexOf(' ' + i + ' ') >= 0; }); };
   if (f.doctor) o.push('Check with your doctor or physio before you start this.');
   f.avoid.forEach(function (k) { var w = AI_AVOID[k][1]; o.push('Left out for your ' + k + ': ' + (w[f.kit || 'gym'] || w['']) + '.'); });
-  f.use.forEach(function (n) { var id = aiEx(n, f.kit); if (!id) o.push(aiUp(n) + (f.today ? ' isn\u2019t in the library.' : ' isn\u2019t in the library. You can add it by hand.')); else if (!all[id]) o.push(aiUp(n) + ' doesn\u2019t fit what you have, so it isn\u2019t in there.'); });
+  f.use.forEach(function (n) { var id = aiEx(n, f.kit); if (!id) o.push(aiUp(n) + (f.today ? ' isn\u2019t in the library.' : ' isn\u2019t in the library. You can add it by hand.')); else if (!all[id]) { var hurt = f.avoid.filter(function (k) { return AI_AVOID[k][0].test(exName(id)); })[0]; if (hurt) o.push(aiUp(n) + ' is left out for your ' + hurt + '. You can still add it by hand.'); else if (!f.no.some(function (w) { return aiHas(id, w) || aiKind(id, w); }) && !f.swap.length) o.push(aiUp(n) + ' doesn\u2019t fit what you have, so it isn\u2019t in there.'); } });
+  if (!f.today && f.style) { var pn = aiPlan(f); if (f.style === 'push pull legs' && pn === 'ul') o.push('Push pull legs needs three days, so two is upper and lower.'); else if (f.style !== 'full body' && pn === 'f') o.push('It\u2019s one day a week, so it trains everything.'); }
+  /* a day called for a muscle that nothing here can train says so, rather than passing planks off as a pull day */
+  var MU = { Pull: 'Back', Back: 'Back', Biceps: 'Biceps', Chest: 'Chest', Push: 'Chest', Legs: 'Quads' }, gone = {}; days.forEach(function (d) { var k = d.n.replace(/ [A-G]$/, ''), m = MU[k]; if (m && !gone[k] && !d.ex.some(function (x) { var e = x.id && exById(x.id); return !e || e.m === m; })) { gone[k] = 1; o.push('Nothing for your ' + m.toLowerCase() + ' fits what you said, so ' + (f.today ? 'this' : k) + ' is made of what does.'); } });
+  if (f.minutes > 60 && days.length) { var mx = Math.max.apply(null, days.map(function (d) { return aiMin(d.ex); })); if (mx < f.minutes - 12) o.push('The longest it needs is about ' + Math.round(mx / 5) * 5 + ' min.'); }
   if (f.kit && f.kit !== 'gym') { var bn = !f.noBench && has(AI_BENCH), br = !f.noBar && has(AI_BAR); if (bn || br) o.push('Uses ' + (bn && br ? 'a bench and a pull-up bar' : bn ? 'a bench' : 'a pull-up bar') + '. If you don\u2019t have ' + (bn && br ? 'them' : 'one') + ', say so below.'); }
   return o;
+}
+/* THE PLAIN FACTS ARE READ HERE TOO. Tried on the real AI, "4 days, definitely Monday, gym, an hour, bigger chest" came back as four days and nothing else, and "no legs today" as a sore back. So what is written in so many words is put in where the AI missed it, and what nobody said is taken out. The AI is still what reads the rest */
+var AI_PART = { knee: 'knees?|acl|mcl|meniscus|patell\\w*', shoulder: 'shoulders?|rotators?|cuff', back: 'back|spine|spinal|discs?|sciatica|lumbar', wrist: 'wrists?|carpal|hands?', elbow: 'elbows?|tendonitis', hip: 'hips?|groin', ankle: 'ankles?|achilles|foot|feet|plantar|shins?', neck: 'neck|whiplash' };
+var AI_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, once: 1, twice: 2 };
+function aiWords(v, t, was, day) {
+  var l = ' ' + String(t).toLowerCase().replace(/[\u2019']/g, '').replace(/[^a-z0-9.\- ]+/g, ' , ').replace(/\.(?!\d)/g, ' , ').replace(/(\d)\s*-\s*(\d)/g, '$1 to $2').replace(/-/g, ' ').replace(/(^| )(\d)x(?= )/g, '$1$2 x').replace(/ +/g, ' ') + ' ', m, has = function (r) { return r.test(l); }, tk = planToks(t);
+  /* minutes: one length said is the length; rest, cardio and a single day's length are not it */
+  var mins = [], q = l.replace(/ (?:an? )?hour and (?:a )?half /g, ' 90 min ').replace(/ half (?:an? )?hour /g, ' 30 min ').replace(/ (\d(?:\.\d+)?) ?(?:hours?|hrs?|h) /g, function (a, n) { return ' ' + Math.round(n * 60) + ' min '; }).replace(/ (?:(?:an|one|1) hour|hour long) /g, ' 60 min ').replace(/ two hours /g, ' 120 min ');
+  q.replace(/ (\d{2,3}) ?(?:minutes?|mins?|m)(?= )(?! (?:of |on the )?(?:rest|cardio|run|walk|warm|treadmill|bike|stretch))/g, function (a, n) { if (n >= 10 && n <= 180 && mins.indexOf(+n) < 0) mins.push(+n); return a; });
+  var wd = AI_DOW.filter(function (w) { return new RegExp(' ' + w + '(?:s|day|days|sday|sdays|nesday|nesdays|r|rs|rsday|rsdays|urday|urdays)? ').test(l); }); if (has(/ weekends? /)) ['sat', 'sun'].forEach(function (w) { if (wd.indexOf(w) < 0) wd.push(w); });
+  /* a change that names a weekday with its minutes is about that day */
+  var one = was && wd.length;
+  if (mins.length === 1 && !one && !(was && has(/ (?:longer|shorter|more|less|extra|add|cut) /)) && !(v.short.length && !v.minutes)) v.minutes = mins[0]; else if (mins.length > 1 && !v.minutes) v.minutes = / to \d{2,3} ?m/.test(q) ? Math.max.apply(null, mins) : mins[0];
+  if (!was && v.minutes && !has(/\d|hour|quick|short|long|fast|time|brief/)) v.minutes = 0;
+  if (!was && !v.minutes && has(/ (?:quick|quickie|short|brief)(?= )(?! (?:rest|break|of|on))/) && !wd.length) v.minutes = 30;
+  /* one day made shorter is not all of them */
+  if (one && !mins.length && was.minutes && has(/ (?:short\w*|quick\w*|long\w*) /)) v.minutes = was.minutes;
+  if (!day) {
+    m = / (\d|one|two|three|four|five|six|seven) (?:to (\d) )?(?:(?:gym |training |workout |lifting )?days?(?! (?:ago|off|rest|of rest|break))|(?:times|sessions?|workouts?|x)(?= (?:a|per|each|every) week| weekly))(?= )/.exec(l) || / (once|twice) (?:a|per) week /.exec(l); var n = m ? +(m[2] || AI_NUM[m[1]] || m[1]) : has(/ (?:every ?day|7 days|daily) /) ? 7 : 0;
+    if (n >= 1 && n <= 7 && !(was && has(/ (?:more|less|fewer|extra|add|another|drop) /))) v.days = n; else if (!was && v.days && !wd.length && !has(/\d|one|two|three|four|five|six|seven|once|twice|every|daily|few|couple|week|day/)) v.days = 0;
+    if (!v.on.length && wd.length && !(was && (wd.length < 2 || mins.length)) && !has(/ (?:no|not|except|cant|cannot|dont|never|off|rest|busy|but|short\w*|long\w*|quick\w*|swap|move|instead) | to (?:mon|tue|wed|thu|fri|sat|sun)/)) v.on = wd;
+    v.on = v.on.filter(function (w) { return wd.indexOf(w) >= 0 || was && was.on.indexOf(w) >= 0 || has(/ weekdays? | weekends? | (?:every|any|other) | to | (?:odd|even) | rest | off | except | not | cant /); });
+    if (!v.style) v.style = has(/ full ?body | whole ?body /) ? 'full body' : has(/ push (?:pull|, pull) (?:and |, )?legs? | ppl /) ? 'push pull legs' : has(/ upper (?:and |, )?lower /) ? 'upper lower' : has(/ bro split | (?:one|1) (?:muscle|body ?part) (?:a|per) (?:day|session) /) ? 'one muscle a day' : '';
+    /* more of a muscle, said outright */
+    l.replace(/ (?:more|bigger|grow|growing|focus|focusing|focused|bring|weak|lagging|build|extra|prioriti[sz]e|emphasis|wider|big|skinny|small)((?: (?:up|on|my|the|a|an|and|for|for my|of|big|bigger|wide|wider))* (?:[a-z]+ (?:and |, )(?:big |bigger |wider |my )?)*[a-z]+)(?= )/g, function (a, w) { aiMusIn(' ' + w.trim() + ' ').forEach(function (k) { if (v.focus.length < 8 && v.focus.indexOf(k) < 0 && !(k === 'calves' && !/cal[fv]/.test(w))) v.focus.push(k); }); return a; });
+  }
+  if (!was) { if (!has(/gym|home|dumbb| dbs? |barbell|rack|plates|weight|equipment|machine|cable|calis|park|hotel|kettle|garage|nothing| bar /)) v.kit = ''; if (!has(/beginner|new|start|experience|advanced|years|intermediate|never|first|noob|back /)) v.level = ''; }
+  if (!v.kit) { var g = l.replace(/ (?:no|not|without|dont have|hate) (?:a |an |any |the )?(?:gym|barbells?|dumbbells?|machines?) /g, ' nokit ');
+    v.kit = has(/ (?:bodyweight|body weight|calisthenics|no (?:equipment|weights|kit|gear)|without (?:equipment|weights)|nothing but myself) /) ? 'bodyweight' : / (?:only|just|with|have|got|home) (?:\w+ ){0,3}(?:dumbbells?|dbs?) /.test(g) || / (?:dumbbells?|dbs?) (?:only|at home) /.test(g) ? 'dumbbells' : / (?:only|just|have|got|home) (?:\w+ ){0,3}barbell | (?:barbell|rack|plates) (?:and \w+ )?at home /.test(g) ? 'barbell' : / gym /.test(g) && !/ (?:home|garage) gym /.test(g) ? 'gym' : / (?:dumbbells?|dbs?) , | , (?:dumbbells?|dbs?) /.test(g) && !/ barbell/.test(g) ? 'dumbbells' : ''; }
+  if (has(/ (?:no|without|without a|havent got a|dont have a|dont have) bench (?!press)/)) v.noBench = true; if (has(/ (?:no|without|without a|havent got a|dont have a|dont have) (?:pull ?up |chin ?up )?bar /)) v.noBar = true;
+  /* what hurts: added when it is said, and dropped when that part of you was never mentioned */
+  Object.keys(AI_PART).forEach(function (k) { var p = '(?:' + AI_PART[k] + ')', b = '(?:sore|bad|dodgy|hurt|injured|injury|painful|stiff|torn|broken|sprained|strained|weak|tweaked|busted)', at = v.avoid.indexOf(k), had = was && was.avoid.indexOf(k) >= 0;
+    var said = new RegExp(' ' + b + ' (?:my |the |lower |upper |left |right )*' + p + ' | ' + p + ' (?:is |are |has been |kinda |a bit |really |still |s )*(?:' + b + '|hurts?|hurting|aches?|aching|pain|pains|problems?|issues?|killing|plays? up|playing up) | (?:easy on|careful with|protect|hurt|tweaked|injured) (?:my |the |lower |left |right )*' + p + ' ').test(l) && !new RegExp(' (?:no|not|no more|without) (?:any )?(?:' + b + ' )?(?:my |lower )?' + p + ' (?:pain|issues?|problems?|injury) ').test(l) && !(k === 'back' && / weak back /.test(l));
+    if (said && at < 0) v.avoid.push(k); else if (at >= 0 && !had && !new RegExp(' ' + p + ' ').test(l)) v.avoid.splice(at, 1); });
+  if (v.goal && !(was && was.goal === v.goal) && !has(/strong|strength|power|heavy|big|muscle|size|mass|bulk|hypertroph|grow|gain|fit|ton|lean|fat|weight|lose|cut|condition|cardio|health|shape|sweat|jacked|hench|physique/)) v.goal = '';
+  if (!v.goal) v.goal = has(/ (?:stronger|strength|powerlifting) /) ? 'strength' : has(/ (?:build muscle|gain muscle|muscle mass|bulk\w*|hypertrophy|get big|bigger all over|put on size|size) /) ? 'size' : has(/ (?:tone|toned|lose weight|lose fat|get fit|fitter|get lean) /) ? 'fitness' : '';
+  if (!v.level) v.level = has(/ (?:beginner|newbie|noob|new to (?:the )?(?:gym|lifting|this|training)|never (?:lifted|trained|been)|just starting|first time) /) ? 'beginner' : '';
+  if (has(/ (?:pregnan\w+|postpartum|postnatal|heart (?:condition|problems?|attack|disease|surgery)|chest pains?|faint\w*|(?:recent|had|after|my) (?:\w+ )?(?:surgery|operation)) /)) v.doctor = true;
+  var real = function (n) { return planToks(n).some(function (w) { return w.length > 2 && tk.some(function (x) { return x === w || x.length > 4 && w.length > 4 && (x.indexOf(w.slice(0, 5)) === 0); }); }) || was && was.use.concat(was.no).some(function (x) { return planToks(x).join() === planToks(n).join(); }); };
+  v.use = v.use.filter(real); v.no = v.no.filter(real);
+  l.replace(/ (?:no|hate|hates|without|dont like|dont want|dont do|cant do|skip|avoid|nothing with|not a fan of|take out|remove|lose the|except)(?: (?:any|the|doing|to do|my))? ((?:(?:squats?|lunges?|deadlifts?|pull ?ups?|push ?ups?|dips?|burpees?|cables?|machines?|barbells?|leg press|crunches|planks?)(?: and | or | , (?:or |and )?)?)+)(?= )/g, function (a, w) { w.split(/ and | or | , /).forEach(function (x) { x = x.trim(); if (x && v.no.length < 8 && !v.no.some(function (y) { return planToks(y).join() === planToks(x).join(); })) v.no.push(x); }); return a; });
+  v.use = v.use.filter(function (n) { return !v.no.some(function (x) { return planToks(x).join() === planToks(n).join(); }); });
+  /* a change in two parts came back with neither: the swap and the shorter day are read here as well */
+  if (was) {
+    if (!v.swap.length) l.replace(/ (?:swap|replace|switch|change)(?: out)? (?:the |my |any )?([a-z ]+?) (?:for|with|to) (?:the |some |a |an )?([a-z ]+?)(?= (?:and|then|on|,)|\s*$)/g, function (a, x, y) { if (aiEx(x, 'gym')) v.swap.push({ from: x, to: aiEx(y, 'gym') && !/something|anything|another|easier|else/.test(y) ? y : '', w: undefined }); return a; });
+    if (!v.short.length && !day) AI_DOW.forEach(function (w) { if (new RegExp(' ' + w + '[a-z]* (?:a bit |much |a little |is |to be |needs to be )*(?:short|shorter|quick|quicker)(?= )| (?:shorter|quicker|short|quick) (?:on )?' + w + '[a-z]* ').test(l)) v.short = was.short.concat(was.short.indexOf(w) < 0 ? [w] : []); });
+  }
+  return v;
+}
+/* A CHANGE KEEPS WHAT IT DID NOT MENTION. The AI is asked to hand every fact back and can drop one, and a sore knee that quietly goes missing puts the squats back. So a fact that is gone stays unless the words were about it */
+function aiKeep(was, v, t, day) {
+  var l = ' ' + String(t).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/ +/g, ' ') + ' ', wk = / (?:mon|tue|wed|thu|fri|sat|sun)[a-z]* | weekdays? | weekends? | any day /.test(l), tk = planToks(t), about = function (w) { return planToks(w).some(function (q) { return tk.indexOf(q) >= 0; }); };
+  ['kit', 'goal', 'level', 'style'].forEach(function (k) { if (!v[k]) v[k] = was[k]; });
+  if (!v.minutes && !/ time limit | however long | as long as /.test(l)) v.minutes = was.minutes;
+  if (!v.noBench && !/ bench/.test(l)) v.noBench = was.noBench; if (!v.noBar && !/ bar | pull ?ups? /.test(l)) v.noBar = was.noBar; v.doctor = v.doctor || was.doctor;
+  var well = / (?:healed|better now|fine now|nothing hurts|all good|no injur\w+|no pain) /.test(l);
+  if (!well) was.avoid.forEach(function (k) { if (v.avoid.indexOf(k) < 0 && !new RegExp(' ' + k + 's? ').test(l)) v.avoid.push(k); });
+  ['use', 'no'].forEach(function (k) { was[k].forEach(function (n) { if (v[k].length < 8 && !about(n) && !v[k].some(function (q) { return planToks(q).join() === planToks(n).join(); })) v[k].push(n); }); });
+  if (day) return v;
+  if (!/ (?:even|evenly|balanced|same|less) /.test(l)) { var said = aiMusIn(l); was.focus.forEach(function (m) { if (v.focus.indexOf(m) < 0 && said.indexOf(m) < 0) v.focus.push(m); }); }
+  if (!v.days && !(v.on.length && wk)) v.days = was.days;
+  /* one more weekday named is one more day */
+  if (v.days && v.days === was.days && v.on.length > v.days && v.on.length > was.on.length && wk) v.days = v.on.length;
+  if (!v.on.length && !wk && v.days === was.days) v.on = was.on.slice();
+  if (!v.short.length && !wk && !/ (?:short\w*|long\w*|same) /.test(l)) v.short = was.short.slice();
+  return v;
 }
 /* what a change did, worked out from the two splits rather than taken from the AI's word */
 function aiDiff(a, b) {
@@ -10221,8 +10388,8 @@ function aiPost(path, b, cb) {
 }
 function aiSend(t, was, days, cb, day) {
   var b = { t: t }; if (day) b.day = 1;
-  if (was) { b.was = {}; Object.keys(was).forEach(function (k) { var v = was[k]; if (k !== 'swap' && k !== 'mus' && k !== 'today' && (Array.isArray(v) ? v.length : v)) b.was[k] = v; }); if (day && was.mus.length) b.was.focus = was.mus; b.now = days.map(function (d) { return DOW_LONG[d.w] + ': ' + d.ex.map(function (x) { return exName(x.id); }).join(', '); }); }
-  aiPost('split', b, function (r) { cb(r.f ? { f: aiClean(r.f) } : r); });
+  if (was) { b.was = {}; Object.keys(was).forEach(function (k) { var v = was[k]; if (k !== 'swap' && k !== 'mus' && k !== 'today' && k !== 'full' && (Array.isArray(v) ? v.length : v)) b.was[k] = v; }); if (day && was.mus.length) b.was.focus = was.mus; b.now = days.map(function (d) { return DOW_LONG[d.w] + ': ' + d.ex.map(function (x) { return exName(x.id); }).join(', '); }); }
+  aiPost('split', b, function (r) { cb(r.f ? { f: aiWords(aiClean(r.f), t, was, day) } : r); });
 }
 var AI_WHY = { day: 'The free AI is used up for today. Pick here instead.', you: 'You\u2019ve used today\u2019s AI goes. Pick here instead.', net: 'No connection to the AI. Pick here instead.', busy: 'The AI didn\u2019t answer. Pick here instead.', no: 'Pick what you want.', lost: 'That didn\u2019t say enough to go on. Pick here instead.' };
 /* the Describe tab: asks, then shows what it built. api: { host, foot(list), title(t), days, name(v), hand() }, and day for one workout today instead of a split */
@@ -10230,7 +10397,7 @@ function aiPanel(api) {
   var f = null, text = '', pick = '', busy = 0, open = 0, note = null, seq = 0;
   function mk(t, cls) { var x = el('<button type="button" class="' + cls + '"></button>'); x.textContent = t; return x; }
   /* one workout: what the AI calls focus is what the day is for */
-  function today1(v, t) { var m = v.focus.length ? v.focus : aiDayMus(t || ''); v.mus = m.length ? m : f && f.mus || []; v.focus = []; v.days = 1; v.on = [AI_DOW[today().getDay()]]; v.short = []; v.today = aiDayOf(v.mus); return v; }
+  function today1(v, t) { var had = f && f.mus || [], mine = aiDayMus(t || '', had), full = aiFull(t || '') || !!(f && f.full && !mine.length), ai = v.focus, sure = / (?:push|pull|upper|lower|legs?|arms|no|not|without|except|but|skip) /i.test(' ' + t + ' '), m = !mine.length ? ai : ai.length && !sure && (f || ai.length <= mine.length + 2 && mine.every(function (q) { return ai.indexOf(q) >= 0; })) ? ai : mine; if (m === mine && mine.length && / (?:add|also|plus|too|include|as well) /i.test(' ' + t + ' ')) m = had.concat(mine.filter(function (q) { return had.indexOf(q) < 0; })); v.full = full; v.mus = full ? [] : m.length ? m : had; v.focus = full && v.focus.length < 3 ? v.focus : []; v.days = 1; v.on = [AI_DOW[today().getDay()]]; v.short = []; v.today = aiDayOf(v.mus); return v; }
   function set(v, say) { if (api.day && !v.today) today1(v, say || ''); var was = api.days.slice(), wf = f, wt = text; f = v; if (!wf && was.some(function (d) { return d.ex.length; })) lfToast('Your days were replaced', function () { f = null; text = wt; api.days.length = 0; was.forEach(function (d) { api.days.push(d); }); api.hand(); }); var nd = aiBuild(f); if (api.day) nd.forEach(function (d) { d.today = 1; }); api.days.length = 0; nd.forEach(function (d) { api.days.push(d); });
     if (say) { var df = aiDiff(was, nd); if (api.day) df = lfCap(df.replace(/^[A-Z][a-z]+day: /, '')); note = { d: df || 'Nothing changed. Try saying it another way.', undo: df ? function () { f = wf; api.days.length = 0; was.forEach(function (d) { api.days.push(d); }); note = null; paint(); } : null }; if (df && was.length === nd.length) nd.some(function (d, i) { if (JSON.stringify(d.ex) !== JSON.stringify(was[i].ex)) { open = i; return true; } }); }
     else if (api.day) { note = null; open = 0; }
@@ -10241,7 +10408,7 @@ function aiPanel(api) {
       var my = ++seq; busy = 1; paint();
       aiSend(t, chg ? f : null, api.days, function (r) {
         if (my !== seq || !document.contains(api.host)) return; busy = 0;
-        if (r.f && chg) { r.f.swap = f.swap.concat(r.f.swap.map(function (q) { return { from: q.from, to: q.to }; })); set(r.f, t); return; }
+        if (r.f && chg) { aiKeep(f, r.f, t, api.day); r.f.swap = f.swap.concat(r.f.swap.map(function (q) { return { from: q.from, to: q.to }; })); set(r.f, t); return; }
         if (r.f && api.day) { if (aiSaid(r.f) || aiDayMus(t).length || / full ?body /i.test(' ' + t + ' ')) { set(today1(r.f, t)); return; } } else if (r.f && aiSaid(r.f)) { set(r.f); return; }
         if (chg) { note = { d: (AI_WHY[r.e] || AI_WHY.busy).replace(/ Pick.*/, ' You can still change it by hand.') }; paint(); return; }
         pick = r.f ? 'lost' : r.e; paint();
@@ -11717,7 +11884,7 @@ function lfCyRecapSoon() {
     on: function () { lfGo('cal'); lfCyGo(); lfCyOpen('c:' + r.c.a); } });
 }
 /* THE CYCLE CARD, under the grid: where you are, what the phase can mean for training, and the two things you do most. The grid above already shows the week, so there is no strip here. */
-/* ON THE GRID, beside the workouts: a period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is a teal dot. A workout day keeps its own fill and only takes the dot. */
+/* ON THE GRID, beside the workouts: a period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is a light dot. A workout day keeps its own fill and only takes the dot. */
 function lfCyMark(node, k) {
   if (node && lfCySpot(k)) { node.appendChild(el('<i class="lf-cysp" aria-hidden="true"></i>')); var sl = node.getAttribute('aria-label'); if (sl !== null) node.setAttribute('aria-label', sl + ', spotting'); }
   var inf = lfCyInfo(k); if (!inf || !node) return;
@@ -12046,7 +12213,7 @@ function lfCyBest() {
   Object.keys(res).forEach(function (k) { if (res[k] !== null && res[k] > v) { v = res[k]; best = k; } });
   return best ? { k: best, v: v } : null;
 }
-/* THE RING: the whole cycle as one circle, a segment a day, the period in rose and the days around ovulation in teal, and a mark on today. What it says in the middle is the one thing you came to see. */
+/* THE RING: the whole cycle as one circle, a segment a day, the period dark and getting lighter as it ends, the days around ovulation lightest, and a mark on today. What it says in the middle is the one thing you came to see. */
 function lfCyRing() {
   var st = lfCyStats(), hd = lfCyHead(), t = ymd(today()), inf = lfCyInfo(t), n = Math.max(21, st.vary ? st.hi : st.cl), unsure = lfCyUnsure(), logged = S.cy.d[t] != null;
   var big = '', small = '', foot = hd.s;
@@ -12065,8 +12232,8 @@ function lfCyRing() {
   var cx = 118, r = 104, seg = [];
   for (var i = 0; i < n; i++) {
     var a0 = (i / n) * 2 * Math.PI - Math.PI / 2 + .022, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2 - .022, d = i + 1, ov = st.cl - 13;
-    var cls = st.last && !st.stale ? (d <= (unsure || !logged || !S.cy.op ? st.last.en - st.last.sn + 1 : Math.max(st.pl, inf.pd)) ? 'is-m' : st.vary ? (d > st.lo ? 'is-w' : '') : !S.cy.bc && Math.abs(d - ov) <= 1 ? 'is-o' : '') : '';
-    seg.push('<path' + (lfBali.on ? ' pathLength="2"' : '') + ' style="--i:' + i + '" class="' + cls + '" d="M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cx + r * Math.sin(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cx + r * Math.sin(a1)).toFixed(1) + '"/>');
+    var pe = st.last && !st.stale ? (unsure || !logged || !S.cy.op ? st.last.en - st.last.sn + 1 : Math.max(st.pl, inf.pd)) : 0, cls = pe ? (d <= pe ? 'is-m' : st.vary ? (d > st.lo ? 'is-w' : '') : !S.cy.bc && Math.abs(d - ov) <= 1 ? 'is-o' : '') : '';
+    seg.push('<path' + (lfBali.on ? ' pathLength="2"' : '') + ' style="--i:' + i + (cls === 'is-m' && pe > 1 ? ';--f:' + Math.round((d - 1) / (pe - 1) * 50) + '%' : '') + '" class="' + cls + '" d="M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cx + r * Math.sin(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cx + r * Math.sin(a1)).toFixed(1) + '"/>');
   }
   if (inf && st.last && !st.stale) { var at = ((Math.min(inf.day, n) - .5) / n) * 2 * Math.PI - Math.PI / 2; seg.push('<circle class="lf-cyr-at" cx="' + (cx + r * Math.cos(at)).toFixed(1) + '" cy="' + (cx + r * Math.sin(at)).toFixed(1) + '" r="10"/>'); }
   var c = el('<div class="lf-card lf-cyring" id="lfCyCard"><div class="lf-cyring-c"><svg viewBox="0 0 236 236" aria-hidden="true">' + seg.join('') + '</svg><div class="lf-cyring-in"><small></small><b class="lf-cy-h"></b><span class="lf-cy-s"></span></div></div><div class="lf-cy-act"><button type="button" class="lf-btn is-log"></button><button type="button" class="lf-btn"></button></div></div>');
@@ -12075,7 +12242,7 @@ function lfCyRing() {
   /* THE TWO BUTTONS NEVER SWAP: the period on the left, how you feel on the right, whatever day it is */
   var bs = $$('.lf-cy-act button', c), lg = bs[0], sx = bs[1], going = lfCyGoing(), end = going || unsure;
   lg.id = end ? 'lfCyEnd' : 'lfCyLog'; sx.id = 'lfCySx';
-  /* OUTLINED, WITH A MARK EACH: the period one in the cycle pink, symptoms in the plain line, so the ring stays the loudest thing on the card */
+  /* OUTLINED, WITH A MARK EACH: the period one in the cycle's colour, symptoms in the plain line, so the ring stays the loudest thing on the card */
   lg.innerHTML = CY_DROP + '<span></span>'; sx.innerHTML = CY_SPARK + '<span></span>';
   $('span', lg).textContent = end ? 'End period' : logged ? 'Edit period' : 'Log period'; $('span', sx).textContent = 'Log symptoms';
   lg.classList.add('is-cyl'); sx.classList.add('is-cys'); lg.classList.remove('is-log');
@@ -12091,7 +12258,7 @@ function lfCyRing() {
   sx.addEventListener('click', function () { now(); lfCyLogSheet(t); });
   return c;
 }
-/* what the two colours are, where they are drawn: nothing said that the green days were ovulation */
+/* what the two colours are, where they are drawn: nothing said that the other days were ovulation */
 function lfCyKey() { return lfCyNoPh() ? null : el('<div class="lf-cykey"><span><i class="is-m"></i>Period</span><span><i class="is-o"></i>Ovulation, estimated</span></div>'); }
 /* LOGGING A DAY is a sheet, so the view itself only shows what was logged: the day's switch, how heavy and how you felt sit together there, and today's says back what your coach will do with it as you press */
 function lfCyLogSheet(k, after) {
@@ -21995,8 +22162,8 @@ function lfNeu(h) {
    The colour bar under it is a different thing on purpose: that is your PROFILE (lift.accent.v1), what your name and your row look like to friends, and it touches nothing else.
    d / l are the fill on the dark / light page, di / li the colour as type; every pair is measured to read (4.6 to 1 or better). ic is the name iOS knows the icon by, '' being the one the app ships with. */
 var LF_SKN = {
-  violet: { n: 'Violet', ic: '', d: '#a35aed', l: '#7a3cc4', di: '#b57df2', li: '#6a32b0' },
-  gold: { n: 'Gold', ic: 'AppIcon-Gold', d: '#d3a566', l: '#93683c', di: '#d3a566', li: '#7d5730' },
+  violet: { n: 'Violet', ic: 'AppIcon-Violet', d: '#a35aed', l: '#7a3cc4', di: '#b57df2', li: '#6a32b0' },
+  gold: { n: 'Gold', ic: '', d: '#d3a566', l: '#93683c', di: '#d3a566', li: '#7d5730' },
   graphite: { n: 'Graphite', ic: 'AppIcon-Graphite', d: '#b3b7c1', l: '#6a6d77', di: '#b3b7c1', li: '#585b64' },
   ember: { n: 'Ember', ic: 'AppIcon-Ember', d: '#ff6b35', l: '#cf4419', di: '#ff7a48', li: '#b53a15' },
   green: { n: 'Green', ic: 'AppIcon-Green', d: '#4fd06b', l: '#1c7f3a', di: '#4fd06b', li: '#17692f' },
@@ -22017,8 +22184,8 @@ function lfSknNear(h) {
 function lfSknKey() {
   var k = null; try { k = localStorage.getItem('lift.skin.v1'); } catch (e) {}
   if (k && LF_SKN.hasOwnProperty(k)) return k;
-  /* nothing saved at all is somebody new: they start on Violet, the icon they just installed, and so does their profile */
-  if (LF_FIRST && lfAccent() === null) { k = 'violet'; try { localStorage.setItem('lift.accent.v1', '270'); } catch (e) {} } else k = lfSknNear(lfAccent());
+  /* nothing saved at all is somebody new: they start on Gold, the icon they just installed (it was Violet), and their profile on the sand that goes with it */
+  if (LF_FIRST && lfAccent() === null) k = 'gold'; else k = lfSknNear(lfAccent());
   try { localStorage.setItem('lift.skin.v1', k); } catch (e) {}
   return k;
 }
@@ -22030,7 +22197,7 @@ function lfSknSet(k) {
 /* the icon is changed only by a press, never by itself: iOS puts up its own note when it changes, and that must answer something you did */
 function lfHomeIcon(name) { try { if (LF_WGT && LF_WGT.setIcon) { var r = LF_WGT.setIcon({ name: name }); if (r && r.catch) r.catch(function () {}); } } catch (e) {} }
 /* on the website the icon is whatever the page names when it is added to the Home Screen. Solvas has its own, whatever the colour under it is. */
-function lfSknLink() { lfAppIcon(); var a = document.querySelector('link[rel="apple-touch-icon"]'), k = lfBali.on ? 'solvas' : lfSknKey(); if (a) a.setAttribute('href', k === 'violet' ? 'icon-180.png' : 'icons/' + k + '.png'); }
+function lfSknLink() { lfAppIcon(); var a = document.querySelector('link[rel="apple-touch-icon"]'), k = lfBali.on ? 'solvas' : lfSknKey(); if (a) a.setAttribute('href', k === 'gold' ? 'icon-180.png' : 'icons/' + k + '.png'); }
 function lfAccName(h) { var n = lfNeu(h) || lfTheme(h); return h === null || h === undefined ? 'Cream' : n ? n.n : lfHueName(h); }
 function lfRgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); }); }
 /* the PROFILE colour: kept and sent to friends. The app's own colour does not move with it. */
@@ -22062,6 +22229,17 @@ function lfApplyAccent() {
   /* Bali is its own palette: the colour you chose is kept for when it is turned off */
   if (lfBali.on) { ACC_KEYS.forEach(function (k) { st.removeProperty(k); }); return; }
   lfAccTok(LF_SKN[lfSknKey()], document.documentElement.getAttribute('data-mode') !== 'light', st);
+  lfCyTok(LF_SKN[lfSknKey()], st);
+}
+/* THE CYCLE IS IN THE APP'S OWN COLOUR, on request, where it was a rose and a teal of its own: the period is the colour gone darker, coming off it gets lighter, and the days around ovulation are the lightest. Only Friends has colours that are really different.
+   Dark as far as it still reads on the card (3.4 to 1), and Graphite, which has no hue to tell it from the plain days, stops sooner. Both faces are written at once, so turning the page over needs nothing done. */
+function lfCyTok(k, st) {
+  var R = function (a, b) { var x = lfLum(lfRgb(a)) + .05, y = lfLum(lfRgb(b)) + .05; return Math.max(x, y) / Math.min(x, y); }, D = '#141417', W = '#ffffff', on = function (c) { return R(W, c) >= R('#111114', c) ? W : '#111114'; };
+  var least = k === LF_SKN.graphite ? 5.6 : 3.4, t = .86, d = lfShMix(k.d, '#000000', t), u = .9, o = lfShMix(k.l, W, u);
+  while (t > .6 && R(lfShMix(k.d, '#000000', t - .02), D) >= least) d = lfShMix(k.d, '#000000', t -= .02);
+  while (u > .5 && R(lfShMix(k.l, W, u - .02), W) >= 3.3) o = lfShMix(k.l, W, u -= .02);
+  var l = lfShMix(k.l, '#000000', .72), q = { '--cyd': d, '--cyd-i': k.di, '--cyd-on': on(d), '--cyd-o': lfShMix(k.d, W, .52), '--cyl': l, '--cyl-i': k.li, '--cyl-on': on(l), '--cyl-o': o };
+  for (var n in q) st.setProperty(n, q[n]);
 }
 /* the page's own accent is the root's; a friend's sheet is a node under it, and
    a custom property inherits, so a sheet that does not SAY its colour

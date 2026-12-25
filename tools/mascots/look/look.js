@@ -1,0 +1,18 @@
+// look.js out scenes.js [names] : photograph the real apps with a look laid over them. Nothing in the repository is written.
+const fs=require('fs'),http=require('http'),path=require('path');const {chromium}=require('playwright');const root=path.join(__dirname,'../../..'),S=__dirname;
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.webp':'image/webp','.jpg':'image/jpeg'};
+const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);const f=p.startsWith('/__m/')?path.join(S,p.slice(5)):path.join(root,p.endsWith('/')?p+'index.html':p);fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':T[path.extname(f)]||'application/octet-stream'});r.end(e?'':b)})});
+const NOW=new Date('2026-11-12T18:10:00');const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const day=n=>{const d=new Date(NOW);d.setDate(d.getDate()-n);return d};
+function wo(first){const o=[];[first,...[1,3,5,8,10,12,15,17,19,22,24,26,29,31]].filter(x=>x!==null).forEach((n,i)=>{const d=day(n);d.setHours(16,0,0,0);const s=+d,k=(i+(first===null?1:0))%3;const x=k===1?[['bench','Barbell bench press',80,8],['ohp','Barbell overhead press',45,8]]:k===2?[['row','Barbell row',70,10]]:[['hack','Hack squat',120,8]];o.push({id:'w'+i,d:iso(d),s,e:s+58*6e4,n:k===1?'Push':k===2?'Pull':'Legs',x:x.map(a=>({id:a[0],n:a[1],sets:[1,2,3].map(()=>({w:a[2]-i,r:a[3]}))}))})});return o.reverse()}
+const lift=(o={})=>Object.assign({unit:'kg',goal:4,tour:true,setup:true,wkSum:'9999-12-31',wkDone:'9999-12-31',mseen:{wo:1e9,vol:1e12,pr:1e9,lv:99,u:[]},bseen:{v2:1,v3:1,first:1,goal:1},bw:[{d:iso(day(2)),kg:80}],wo:wo(null)},o);
+const food=JSON.parse(fs.readFileSync(S+'/food.json','utf8').replace(/D(\d+)D/g,(m,n)=>iso(day(+n))));
+const freeze=`(()=>{const F=${+NOW},t0=performance.now(),R=Date;window.Date=class extends R{constructor(...a){super(...(a.length?a:[F+performance.now()-t0]))}static now(){return Math.round(F+performance.now()-t0)}}})();`;
+module.exports={lift,food,wo,iso,day,NOW};
+if(require.main===module)(async()=>{const [,,out,file,only]=process.argv;fs.mkdirSync(out,{recursive:true});const scenes=require(path.resolve(file));await new Promise(r=>srv.listen(0,r));const B='http://127.0.0.1:'+srv.address().port;const b=await chromium.launch({args:['--no-sandbox']});
+ const names=Object.keys(scenes).filter(n=>!only||only.split(',').includes(n));
+ await Promise.all(names.map(async n=>{const s=scenes[n],c=await b.newContext({viewport:{width:s.w||390,height:s.h||844},deviceScaleFactor:s.dpr||2,isMobile:true,hasTouch:true,locale:'en-AU',colorScheme:s.mode||'light'});await c.route(u=>!u.href.startsWith(B),r=>r.abort());
+  await c.addInitScript(freeze+`window.__lfNoIntro=1;window.__lfNoCyAsk=1;try{const s=${JSON.stringify(s.store||{})};for(const k in s)if(localStorage.getItem(k)===null)localStorage.setItem(k,typeof s[k]==='string'?s[k]:JSON.stringify(s[k]))}catch(e){}
+  new MutationObserver(()=>{const v=document.querySelector('.lf-cv');if(v)v.querySelector('.lf-cv-x').click()}).observe(document,{childList:true,subtree:true});`);
+  const p=await c.newPage();p.on('pageerror',x=>console.log(n,'ERR',x.message));await p.goto(B+'/'+s.app+'/');await p.waitForTimeout(1300);
+  for(const step of s.steps||[])try{if(typeof step==='function')await step(p);else await p.evaluate(step);await p.waitForTimeout(500)}catch(e){console.log(n,'STEP',e.message.slice(0,160))}
+  await p.waitForTimeout(s.wait||400);await p.screenshot({path:`${out}/${n}.png`});if(s.probe)console.log(n,JSON.stringify(await p.evaluate(s.probe)));await c.close()}));await b.close();srv.close()})();

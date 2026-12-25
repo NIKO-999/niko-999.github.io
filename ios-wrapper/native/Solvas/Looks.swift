@@ -2,7 +2,7 @@ import SwiftUI
 
 /// THE WIDGETS WEAR WHAT THE APP WEARS, on request: the app colour picked in Appearance, or Solvas when that theme is on.
 /// They were always the icon's violet, which was right while there was one icon. The icon changes with the colour now, so a violet
-/// widget beside a gold icon is two apps. A look this build does not know draws the violet.
+/// widget beside a gold icon is two apps. A look this build does not know draws the gold, the icon it ships with.
 /// `ring` is the colour at full strength, for anything drawn rather than read. Shared by the widgets and the Watch.
 struct Look { let base: Color; let glow: Color; let label: Color; let white: Color; let ring: Color }
 
@@ -20,5 +20,5 @@ enum Looks {
         "pink": Look(base: rgb(0x0A0207), glow: rgb(0xC93A7C), label: rgb(0xFFB5D5), white: rgb(0xFFF4F9), ring: rgb(0xFF7EB6)),
         "solvas": Look(base: rgb(0x000000), glow: rgb(0x3F6A2C), label: rgb(0xA9CC78), white: rgb(0xF5F5F2), ring: rgb(0x7BA649))
     ]
-    static func named(_ k: String?) -> Look { all[k ?? ""] ?? all["violet"]! }
+    static func named(_ k: String?) -> Look { all[k ?? ""] ?? all["gold"]! }
 }

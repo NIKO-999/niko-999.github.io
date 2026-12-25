@@ -29,6 +29,9 @@ Single-file apps that share a design system:
   pair, and `CY_ADD` a line for each thing left over. What happens to the
   weights is worked out (`lfCyWt`) and never written into those sentences. A
   day off uses `CY_OFF`, a day with nothing logged `CY_CALM`. No phase names.
+  ITS COLOUR IS THE APP'S, on request (`lfCyTok`), where it was a rose and a teal: the
+  period is the app colour gone darker, lighter as it ends, ovulation the lightest. Only
+  Friends has colours that are really different. Solvas keeps its own clay and leaf.
   On request it never mentions pads, tampons or seeing a doctor. Home logs in
   one press (`#lfCyPlus`), the Cycle view says the next 7 days (`lfCyNext`:
   days, never a workout), and past periods are pressed in by their first day
@@ -77,6 +80,12 @@ Single-file apps that share a design system:
   worker counts neurons in one `LIVE` object and stops under the free 10,000
   a day; the same facts can be picked by hand when it is used up. Asked once
   (`lift.ai.v2`, `c` when the cycle is part of it) before anything typed leaves.
+  THE AI DROPS AND INVENTS FACTS, found by trying the real one: "4 days, definitely
+  Monday, gym, an hour" came back as four days, "no legs today" as a sore back. So
+  `aiWords` reads the plain facts off the words too, fills in what is missing and takes
+  out what nobody said; `aiKeep` holds the old facts through a change; `aiDayMus` reads
+  the muscles of a day, "no legs" and "back at the gym" included. The worker's schema
+  makes every field required, since left to choose it stopped after the first.
   Workout for the day has the same two ways in (`lfPasteSheet`): Describe sends
   `day: 1` to the same route and `aiDayOf` turns the muscles into one day,
   built by `aiBuild` like a split's; Paste is what follows.
@@ -138,6 +147,9 @@ Single-file apps that share a design system:
   is one of seven (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink); it
   dresses the app, share cards and widgets, changes the Home Screen icon
   (`setIcon` on the plugin, only ever on a press) and is never sent.
+  GOLD IS THE ICON IN THE BUILD AND WHAT SOMEBODY NEW STARTS ON, on request (it was
+  violet, now `AppIcon-Violet`); `AppIcon-Gold` stays for whoever had picked it, and
+  nobody's own app colour moves.
   `lift.accent.v1` is the one bar of hues, plus earned colours: your name's dot,
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
@@ -196,6 +208,13 @@ Single-file apps that share a design system:
   flat one has a dimmer room there (`bdEnv(r, q)`), or it gives the wide light back and lands pale. The still is
   shown only where 3D fails, and whatever fails, it must LAND: an iPhone has no Escape. A Hidden one is black until it lands. Under Reduce Motion it stands
   still, and its words must not wait on an animation: the page stops them all.
+  THE EIGHTEEN STORY STICKERS (`LF_TK`, `lfTk`) take the app colour as an ACCENT, on
+  request: each keeps colours of its own and the record above all is in the app's; only
+  Fire and Chrome are lettered in it whole. The real icon is on the three a phone would
+  show it on (Notification, Live activity, AirDrop), the bar is printed on Receipt and
+  Boarding pass, and the rest have no mark. A set recoloured whole with the icon on every
+  one, six in 3D, and flames behind Fire were all drawn and turned down. `LF_TKG` needs a
+  row for a new app colour.
   THE CHRISTMAS MEDALS WERE STICKERS, on request rebuilt "like the globe", in 3D:
   eleven solid things (`XM_SCENE`, scene ids `xm` + the old sticker id) in the
   Festive section of Badges, on request, after the six (`lfXmAll`; no row of their own on You), earned from the log on 1 to 25 December (`lfXmEarn`).
@@ -251,8 +270,50 @@ Single-file apps that share a design system:
   from behind the icon with it, on request, in place of a white button. The bar's
   goes while that one is up. The closing list (`extras`) is four features the owner
   named, each with a small drawing in place of a tick: warm-ups and drop sets,
-  the cycle, the calendar as that look draws it, and friends. A change to either is made here too. The globe's 184 million is IHRSA's count for
+  the cycle, the calendar as that look draws it, and friends. A change to either is made here too.
+  The Instagram package is this site filmed, never drawn again, on request ("exactly
+  like that"): `tools/instagram/make.sh` makes ten pictures to swipe, seven single
+  posts, a 38 second Reel and eight stories out of its own scenes, so a change here
+  means making it again. The small line under the globe that says where the gym
+  numbers come from is left off the package and its captions, on request, and stays
+  on the site. The globe's 184 million is IHRSA's count for
   2019; the 230 million often quoted was its goal for 2030, not a count.
+  Three ads are a package of their own (`tools/ads/make.sh`), asked for with
+  three other companies' ads as the layouts to follow: words crossed out down
+  to "Just Solva." over a tilted phone, five phones on a page that takes each
+  look's colour, and two phones standing on a studio floor. The words, screens
+  and phone are Solva's own: the screens are the app itself, filmed being used
+  and laid on a 3D phone. The only claims are free and no ads. What matters
+  stays clear of a Reel's own buttons, 92 in from the sides and nothing below
+  1620. The colours and Solvas in them came after the App Store's 1.21 (23
+  December 2026), so they run once the next update is out.
+  The first ("Just Solva.") was the favourite "by far", and stands again in the
+  website's look and the app's seven colours (`site.js`, `site.py`, `site.json`,
+  in the same folder): "exact same thing, we're just changing the language",
+  which is the LOOK and never the words. "Notes app. Paper logs. Guesswork." and
+  "Just Solva.", every place, the tilt of the lines and the phone's angle are the
+  first ad's; the page is `solva/`'s black, light and Inter, and each word is
+  crossed out slowly, on request. The site's own lines in it ("Guess the weight."
+  and so on) were made and turned down. Everything down the left stands on one
+  line, the Get Solva button included. A Solva ad looks like the site.
+  A second one is told the same way, on request (`SAYS=solves` in front of the
+  same two): no WORKOUT LOG, only the emblem, and the name comes out to its right
+  as it does at the foot of the site. The three words crossed out stay "the big
+  standout part", "Solva solves that." goes under them, and four of the site's
+  headings under that, small and grey. Ticked in beside boxes, with the words
+  shrunk to make room and pieces lifting off the phone, it was turned down: "I
+  didn't ask for that".
+  The one asked for after it is the favourite with a second half (`SAYS=plans`,
+  `plans.py`): the name goes back into the emblem and comes out as "Still don't
+  know? Solvas got you." (no apostrophe, on request), and four of the app's own plan posters leave the phone
+  and go round it, as in the website's "Taken apart" mock-up. Before
+  that the split is described to it as on the website (`describe.js`, the app
+  itself), so it goes from one to the other. It has no Get
+  Solva, on request: it fades out, the emblem comes back up, and it ends on
+  "Completely free.", Download today and a small, thin, grey "Only for iPhone".
+  The App Store photos are ten in gold (`tools/appstore/make.sh`, its README has the
+  choices): the violet set's layout, its flat pills in gold (never glass) and no badges, on request, one of stickers, one of the Watch. The 3D Watch is `tools/watch/watch.py`,
+  silver on request.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One
@@ -591,8 +652,13 @@ Single-file apps that share a design system:
   wrapper without the widgets, built by `fuel2-testflight.yml` under its
   own `FUEL2_BUNDLE_ID`; the listing, icon and screenshots live there. The
   icon is a flame with Lift's own heavy bar cut out of it, on the same
-  violet glow as Lift's, so the two read as siblings: both are written
+  glow as Lift's in gold where Lift's is violet, so the two read as siblings: both are written
   to every size by `tools/make-icons.js`, never edited by hand.
+  GOLD IS THE ONE IT STARTS ON AND THE ONE THE APP STORE SHOWS, on request
+  (Solva has followed): the built-in iPhone icon, the website's icons, the
+  picker and the widgets of a phone that has chosen nothing. Violet has a name
+  of its own (`AppIcon-Violet`), and `AppIcon-Gold` stays in the build for
+  anybody who had picked it.
   The Home Screen icon is one of Solva's eight, on request, with the flame in
   the bar's place (`FU_ICO`, `fuel2.icon.v1`, drawn by `make-icons.js colours
   fuel2`): picked in Appearance and asked of the phone by `setIcon` only ever on
@@ -4100,6 +4166,31 @@ If a verify stage is ever wanted back, it must be told to REPRODUCE
 and report what it measured, never to argue. A verifier that must
 produce a number either confirms it or reports that it could not, and
 both of those are worth having.
+
+## The design skills
+
+Four, added on request for Solva and Fuel, each with its licence beside it:
+`impeccable` (pbakaus/impeccable dfc1d23), `ui-ux-pro-max`
+(nextlevelbuilder/ui-ux-pro-max-skill 26c1ca9), `no-ai-design-slop`
+(mengto/skills e822e1e) and `animate` (emilkowalski/skills 82d613b).
+
+- **This file wins.** Where a skill would undo something recorded here as
+  asked for or chosen, the choice stays and the clash is raised.
+- Before-and-after pictures of the real screens come before a design change.
+- `impeccable/scripts` is left out on purpose: its launcher downloads a
+  program and runs it unsandboxed. Use the skill's own "Launcher unavailable"
+  path and take pictures with Playwright. Its hooks stay off.
+- `animate` stands in for the `animate-expo` that was asked for: that one is
+  React Native only, and both apps are web pages in a Capacitor shell.
+
+## The plush characters, put away
+
+Eight plush characters in the manner of the Mallow app, and a look for Solva and
+Fuel taken off the cream one (wool, plum, gold, Gabarito headings), were drawn on
+request and turned down on both apps' own screens: "I don't like it but save it
+in the back". A brighter set before it was "too cute". Neither app was changed.
+Everything is in `tools/mascots/`, loaded by nothing. Bring it back only when it
+is asked for.
 
 ## The review skill
 

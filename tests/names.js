@@ -803,7 +803,7 @@ for (const app of APPS) {
     const png = (f) => { const p = path.join(ROOT, f); if (!fs.existsSync(p)) return [0, 0, -1]; const b = fs.readFileSync(p); return [b.readUInt32BE(16), b.readUInt32BE(20), b[25]]; };
     const small = list.map((q) => png('fuel2/icons/' + q[0] + '.png')), big = asked.map((n) => png('fuel2-ios/assets/icons/' + n + '.png'));
     ok('fuel2: every icon the page can ask for is in the iPhone build (1024 square, no transparency), known to the plugin, named to Xcode and looked for in the archive',
-      list.length === 8 && asked.length === 7 && list[0][2] === '' && small.every((q) => q[0] === 180 && q[1] === 180) && big.every((q) => q[0] === 1024 && q[1] === 1024 && q[2] === 2)
+      list.length === 8 && asked.length === 7 && list[0][0] === 'gold' && list[0][2] === '' && list[1][2] === 'AppIcon-Violet' && small.every((q) => q[0] === 180 && q[1] === 180) && big.every((q) => q[0] === 1024 && q[1] === 1024 && q[2] === 2)
       && asked.every((n) => plug.indexOf('"' + n + '"') > 0) && /CAPPluginMethod\(name: "setIcon"/.test(plug) && /@objc func setIcon\(/.test(plug) && /setAlternateIconName\(name\)/.test(plug)
       && /ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES/.test(arb) && /'assets', 'icons', 'AppIcon-\*\.png'/.test(arb)
       && asked.every((n) => new RegExp('for N in [^;]*\\b' + n.slice(8) + '\\b').test(wfl)) && /CFBundleIcons:CFBundleAlternateIcons:AppIcon-\$N/.test(wfl) && /FUEL2\.xcarchive\/Products\/Applications\/App\.app\/Info\.plist/.test(wfl),

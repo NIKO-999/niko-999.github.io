@@ -23,6 +23,8 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isM
 const freeze = (at) => `(() => { const F = new Date('${at}').getTime(); const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [F])); } static now() { return F; } }; })();`;
 const focus = (rows) => rows.map((r) => ({ m: r[0], lo: r[1], hi: r[2] === undefined ? r[1] : r[2], p: 0 }));
 /* the program's own: every figure the day shows with the switch off */
+/* one at a time: several phones at once ran out of time */
+const few = async (l) => { const o = []; for (const f of l) o.push(await f()); return o; };
 /* the program's own, in EFFECTIVE sets, the way the bars count them: each muscle's direct sets plus half of what other exercises give it (presses for triceps, rows for biceps, squats for glutes) */
 const BASE_TG = [['Quads', 17], ['Hamstrings', 16], ['Calves', 15], ['Glutes', 11], ['Chest', 16], ['Back', 16], ['Shoulders', 7], ['Triceps', 14], ['Biceps', 17], ['Abs', 11], ['Rear delts', 9]];
 /* which exercises of the seeded program are which muscle, by the names the days print */
@@ -295,12 +297,12 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('Female puts a Track your cycle card on Home and opens nothing over it', !(await modal(fp)) && (await sheetT(fp)) === '' && !!c1 && /Track your cycle/.test(c1.t) && /Set up/.test(c1.t), c1);
     ok('the card has an X in its top left corner, 44 square, and its drop is white', !!c1 && c1.left && c1.x[0] >= 44 && c1.x[1] >= 44 && c1.drop === 'rgb(255, 255, 255)', c1);
     await fp.click('#lfCySetGo'); await fp.waitForTimeout(800);
-    const pgOf = () => fp.evaluate(() => { const s = document.querySelector('.lf-gq.lf-cyon'), tr = s && s.querySelector('.lf-cya-tr'), ps = s ? [...s.querySelectorAll('.lf-cya-p')] : [], c = s && s.querySelector('.lf-gq-c').getBoundingClientRect(); return s ? { t: s.querySelector('h2').textContent, li: ps[0].querySelectorAll('.lf-cyon-r > div').length, tf: tr.style.transform || '', inert: ps.map((x) => !!x.inert), next: !!s.querySelector('#lfCyNext'), date: !!s.querySelector('#lfCymStart'), on: !!s.querySelector('#lfCymOn'), pink: getComputedStyle(s.querySelector('#lfCymOn')).backgroundColor, mid: Math.abs(c.top + c.height / 2 - innerHeight / 2), sheet: document.querySelectorAll('.lf-sheet').length, sw: document.documentElement.scrollWidth } : null; });
+    const pgOf = () => fp.evaluate(() => { const s = document.querySelector('.lf-gq.lf-cyon'), tr = s && s.querySelector('.lf-cya-tr'), ps = s ? [...s.querySelectorAll('.lf-cya-p')] : [], c = s && s.querySelector('.lf-gq-c').getBoundingClientRect(); return s ? { t: s.querySelector('h2').textContent, li: ps[0].querySelectorAll('.lf-cyon-r > div').length, tf: tr.style.transform || '', inert: ps.map((x) => !!x.inert), next: !!s.querySelector('#lfCyNext'), date: !!s.querySelector('#lfCymStart'), on: !!s.querySelector('#lfCymOn'), pink: getComputedStyle(s.querySelector('#lfCymOn')).backgroundColor, own: (() => { const e = document.createElement('i'); e.style.color = 'var(--cy)'; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c; })(), mid: Math.abs(c.top + c.height / 2 - innerHeight / 2), sheet: document.querySelectorAll('.lf-sheet').length, sw: document.documentElement.scrollWidth } : null; });
     const q2 = await pgOf();
     ok('the card opens a card in the middle, not a sheet: four things it does and Next, with the dates page put away', !!q2 && q2.t === 'Track your cycle' && q2.li === 4 && q2.next && q2.inert.join() === 'false,true' && q2.mid < 60 && q2.sheet === 0 && q2.sw <= 390, q2);
     await fp.click('#lfCyNext'); await fp.waitForTimeout(500);
     const q3 = await pgOf();
-    ok('Next slides to the dates page, with the last period and a pink Start tracking, and the first page put away', q3 && /-50%/.test(q3.tf) && q3.inert.join() === 'true,false' && q3.date && q3.on && q3.pink === 'rgb(224, 82, 122)', q3);
+    ok('Next slides to the dates page, with the last period and a Start tracking in the cycle\'s colour, and the first page put away', q3 && /-50%/.test(q3.tf) && q3.inert.join() === 'true,false' && q3.date && q3.on && q3.pink === q3.own && q3.pink !== 'rgb(224, 82, 122)', q3);
     /* from the title, because a swipe that starts on a button is that button */
     const hy = await fp.evaluate(() => { const r = document.querySelectorAll('.lf-cyon h2')[1].getBoundingClientRect(); return r.top + r.height / 2; });
     await fp.mouse.move(120, hy); await fp.mouse.down(); await fp.mouse.move(320, hy + 5, { steps: 8 }); await fp.mouse.up(); await fp.waitForTimeout(500);
@@ -1244,10 +1246,11 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const [A, B, C0, R1, M0, S3] = await Promise.all([go(D('z', '2026-10-30', 'Push A', push(100, 60, 14)), { app: 1 }), go(D('z', '2026-10-30', 'Push A', push(100, 65, 16))), go(D('z', '2026-10-30', 'Push A', push(95, 60, 14))), go(D('z', '2026-10-30', 'Cardio', [], { cd: { k: 'row', m: 25 } })), go(D('z', '2026-10-30', 'Push A', push(95, 60, 14), { s: 0, e: 0 })), go(D('z', '2026-10-30', 'Upper body strength and conditioning', push(100, 60, 14)), { ctx: { viewport: { width: 320, height: 568 } } })]);
     {
       const p = A.p, st = await p.evaluate(() => ({ tabs: ['#lfShStk', '#lfShPh'].map((q) => document.querySelector(q).getAttribute('aria-pressed')).join(), n: document.querySelectorAll('.lf-tk-g button').length, vid: document.querySelectorAll('#lfPhShare').length, foot: [...document.querySelectorAll('.lf-sheet:last-of-type .lf-sh-ft button')].map((q) => q.textContent).join('|') }));
-      ok('Share to story opens on the stickers, fifteen of them', st.tabs === 'true,false' && st.n === 15 && st.vid === 0 && st.foot === 'Copy|Add to story', st);
+      ok('Share to story opens on the stickers, eighteen of them', st.tabs === 'true,false' && st.n === 18 && st.vid === 0 && st.foot === 'Copy|Add to story', st);
       const all = await every(p), bad = all.filter(([n, t]) => !(t.includes('pusha') && t.includes('58') && t.includes('18') && t.includes('fri') && t.includes('30') && t.includes('oct') && t.includes('barbellbenchpress') && t.includes('100kg')));
-      ok('every one has the name, the minutes, the sets, the day, and the record with its weight', all.length === 15 && !bad.length, bad);
-      ok('every one carries the app\'s icon, once', all.length === 15 && all.every((q) => q[4] === 1), all.filter((q) => q[4] !== 1).map((q) => [q[0], q[4]]));
+      ok('every one has the name, the minutes, the sets, the day, and the record with its weight', all.length === 18 && !bad.length, bad);
+      const pics = all.filter((q) => q[4]).map((q) => q[0] + q[4]).join();
+      ok('the app\'s icon is on the three a phone would show it on, its bar is printed on two, and no other has either', pics === 'Notification1,Live activity1,AirDrop1,Receipt1,Boarding pass1', pics);
       ok('and nothing else: no reps, volume or streak', all.every(([, t]) => !/reps|moved|streak|badge|×/.test(t)), all.filter(([, t]) => /reps|moved|streak|badge|×/.test(t)));
       await p.click('.lf-tk-g [data-n="Receipt"]'); await p.click('#lfTkCopy'); await p.waitForFunction(() => window.__calls.some((q) => q[0] === 'shareSticker')); await p.waitForTimeout(200);
       const said = await p.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || ''); await p.click('#lfTkAdd'); await p.waitForFunction(() => window.__calls.filter((q) => q[0] === 'shareSticker').length === 2);
@@ -1255,7 +1258,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       ok('in the app Copy and Add to story hand over the sticker as a sharp picture with nothing behind it', /Copied/.test(said) && sent.kinds === 'copy,instagram' && sent.w > 900 && sent.clear === '0,0' && sent.mid === 255, [said, sent]);
       await p.click('#lfShPh'); await p.waitForTimeout(900); const v = await p.evaluate(() => [document.querySelectorAll('.lf-ph-g button').length, document.querySelectorAll('.lf-tk-g').length].join());
       await p.click('#lfShStk'); await p.waitForTimeout(900); const w = await p.evaluate(() => [document.querySelectorAll('.lf-ph-g').length, document.querySelectorAll('.lf-tk-g button').length, document.querySelector('.lf-tk-g [data-n="Receipt"]').getAttribute('aria-pressed')].join());
-      ok('Photos is one tab away, and the stickers are as they were when you come back', v === '14,0' && w === '0,15,true', [v, w]);
+      ok('Photos is one tab away, and the stickers are as they were when you come back', v === '14,0' && w === '0,18,true', [v, w]);
       await p.reload(); await p.waitForTimeout(700); await p.click('#lfPick'); await settle(p); await p.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(p); await p.waitForTimeout(400);
       ok('the one you picked is picked next time', await p.evaluate(() => document.querySelector('.lf-tk-g [aria-pressed="true"]').dataset.n) === 'Receipt');
     }
@@ -1266,8 +1269,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       ok('in a browser Add to story shares the picture as a file', s === 'solva-2026-10-30.png,image/png,true', s);
     }
     {
-      const all = await every(R1.p); ok('cardio on its own says its minutes, never "0 sets", and is not offered the one that counts them', all.length === 14 && !all.some(([n]) => n === 'Combo') && all.every(([, t]) => t.includes('25') && !/set/.test(t)), all.filter(([, t]) => !t.includes('25') || /set/.test(t)));
-      const m = await every(M0.p); ok('a workout with no times on it has no clock stickers and claims no minutes', m.length === 13 && !m.some(([n, t]) => n === 'Alarm' || n === 'Lock screen' || /min|time/.test(t)), m.map((q) => q[0]));
+      const all = await every(R1.p); ok('cardio on its own says its minutes, never "0 sets", and is not offered the one that counts them', all.length === 17 && !all.some(([n]) => n === 'Combo') && all.every(([, t]) => t.includes('25') && !/set/.test(t)), all.filter(([, t]) => !t.includes('25') || /set/.test(t)));
+      const m = await every(M0.p); ok('a workout with no times on it has no clock stickers and claims no minutes', m.length === 15 && !m.some(([n, t]) => n === 'Alarm' || n === 'Lock screen' || n === 'Live activity' || /min|time/.test(t)), m.map((q) => q[0]));
       const all3 = await every(S3.p), g = await S3.p.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(), pv = document.querySelector('#lfTkPv').getBoundingClientRect(), cv = document.querySelector('#lfTkPv canvas').getBoundingClientRect(); return { small: [...sh.querySelectorAll('button')].filter((q) => { const r = q.getBoundingClientRect(); return r.width < 44 || r.height < 38; }).length, side: sh.scrollWidth > sh.clientWidth || document.documentElement.scrollWidth > innerWidth, fits: cv.width <= pv.width + 1 && cv.height <= pv.height + 1 }; });
       ok('a long name is whole on every one, never cut with dots', all3.every(([, t]) => !t.includes('\u2026') && t.includes('upperbodystrength') && t.includes('conditioning')), all3.filter(([, t]) => t.includes('\u2026') || !t.includes('conditioning')));
       ok('on the smallest phone every button can be pressed and nothing runs off the side', g.small === 0 && !g.side && g.fits, g);
@@ -1468,7 +1471,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await cx.route((u) => !/^http:\/\/127\.0\.0\.1/.test(u.href) && !/^(data|blob):/.test(u.href), (r) => r.abort());
       await cx.route('**/v1/ai/split', async (r) => { const b = JSON.parse(r.request().postData()); sent.push(b); const v = reply(b); await r.fulfill({ status: v.s || 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(v.s ? { error: v.e } : { f: v }) }); });
       await cx.addInitScript(() => { window.__lfNoIntro = 1; if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' })); });
-      const p = await cx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => errs.push(String(e))); await p.goto(BASE + '/lift/'); await p.waitForTimeout(700);
+      const p = await cx.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', (e) => errs.push(String(e))); await p.goto(BASE + '/lift/'); await p.waitForTimeout(700);
       await p.click('.lf-bar [data-v="lib"]'); await p.waitForTimeout(300); await p.click('#lfNewSplit'); await p.waitForTimeout(500);
       const days = () => p.evaluate(async () => { const o = []; const n = document.querySelectorAll('button.ai-dh').length; for (let i = 0; i < n; i++) { const h = () => document.querySelectorAll('button.ai-dh')[i]; if (h().getAttribute('aria-expanded') !== 'true') h().click(); o.push([h().getAttribute('aria-label'), [...document.querySelectorAll('.ai-r span')].map((x) => x.textContent)]); } return o; });
       return { cx, p, sent, days, say: async (t) => { await p.fill('#lfAiT', t); await p.click('#lfAiGo'); await p.waitForTimeout(500); }, ch: async (t) => { await p.fill('#lfAiC', t); await p.press('#lfAiC', 'Enter'); await p.waitForTimeout(500); }, txt: () => p.evaluate(() => document.querySelector('#lfAi').innerText) };
@@ -1505,6 +1508,27 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const pg = await a.p.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return [s.prog, s.pg]; });
     ok('Save split saves it and turns it on', pg[1] && pg[1].length === 1 && pg[1][0].id === pg[0] && pg[1][0].d.length === 3 && pg[1][0].d.map((x) => x.w).join() === '1,3,5', JSON.stringify(pg));
     await a.cx.close();
+    /* THE SAME FOR A SPLIT: the first two are what the real AI sent back */
+    const spl = async (words, back, chg) => { let nx = back; const z = await aiOpen(() => nx); await z.p.evaluate(() => localStorage.setItem('lift.ai.v2', '1')); await z.say(words); if (chg) { nx = chg[1]; await z.ch(chg[0]); } const o = { d: await z.days(), t: await z.txt(), sent: z.sent }; o.all = o.d.map((x) => x[1]).flat(); o.w = o.d.map((x) => x[0].slice(0, 3)).join(); await z.cx.close(); return o; };
+    const [x1, x2, x3, x4, x5, x6, x7] = await few([
+      () => spl('4 days a week, definitely Monday, gym, about an hour, want a bigger chest', { days: 4 }),
+      () => spl('3 days home dumbbells no bench 45 mins my knee hurts and i hate lunges', { days: 3, kit: 'dumbbells', noBench: true, avoid: ['knee'], no: ['lunges'] }),
+      () => spl('3 days, want bench press and incline dumbbell press in there', { days: 3, use: ['Incline dumbbell press', 'Bench press', 'Dips'] }),
+      () => spl('3 days, squats, my knee hurts', { days: 3, use: ['Squat'], avoid: ['knee'] }),
+      () => spl('3 days, no machines, 90 minutes', { days: 3, minutes: 90, no: ['machines'] }),
+      () => spl('3 days dumbbells sore knee', { days: 3, kit: 'dumbbells', avoid: ['knee'] }, ['make it 5 days', { days: 5 }]),
+      () => spl('push pull legs, 2 days', { days: 2, style: 'push pull legs' })]);
+    ok('four days with Monday named is four days, one of them Monday, with the hour and the chest the AI dropped', x1.d.length === 4 && /^Mon/.test(x1.w) && /60 min/.test(x1.t) && /More chest/.test(x1.t), [x1.w, x1.t]);
+    ok('45 minutes the AI dropped is still 45 minutes', /45 min/.test(x2.t) && x2.d.every((x) => /about (?:40|45) min/.test(x[0])) && !x2.all.some((x) => /lunge|squat/i.test(x)), x2.t);
+    ok('two asked for by name both go in, and one nobody asked for does not', x3.all.includes('Barbell bench press') && x3.all.includes('Incline dumbbell press') && !x3.all.includes('Dips'), x3.all);
+    ok('what hurts stays out even when it is asked for, and it says so', !x4.all.some((x) => /squat/i.test(x)) && /Squat is left out for your knee/.test(x4.t), x4.t);
+    ok('no machines leaves out the leg press too, and 90 minutes is about 90', !x5.all.some((x) => /machine|leg press|hack squat|leg ext|leg curl|pec deck/i.test(x)) && x5.d.every((x) => +/about (\d+) min/.exec(x[0])[1] >= 75), x5.d);
+    ok('a change keeps the sore knee and the dumbbells when the AI forgets them', x6.d.length === 5 && /Easy on the knee/.test(x6.t) && /Dumbbells/.test(x6.t) && !x6.all.some((x) => /squat|lunge|barbell/i.test(x)), x6.t);
+    const x8 = await spl('3 days dumbbells, 45 min', { days: 3, minutes: 45, kit: 'dumbbells' }, ['swap goblet squats for lunges and make friday shorter', {}]);
+    ok('a change in two parts the AI handed back empty still does both', !x8.all.includes('Goblet squat') && x8.all.some((x) => /lunge/i.test(x)) && x8.d[2][1].length < x8.d[0][1].length, x8.d);
+    const x9 = await spl('3 days dumbbells, 45 min', { days: 3, minutes: 45, kit: 'dumbbells' }, ['make friday shorter', { days: 3, minutes: 30, kit: 'dumbbells', short: ['fri'] }]);
+    ok('one day made shorter leaves the others at their length', /45 min/.test(x9.t) && x9.d[0][1].length > x9.d[2][1].length, x9.d);
+    ok('push pull legs in two days still trains legs, and says why', x7.all.some((x) => /squat|leg/i.test(x)) && /needs three days/.test(x7.t), x7.t);
     const why = {}; for (const [k, r] of [['day', { s: 429, e: 'day' }], ['busy', { s: 502, e: 'busy' }], ['lost', {}]]) { const b = await aiOpen(() => r); await b.p.evaluate(() => localStorage.setItem('lift.ai.v2', '1')); await b.say('blah blah'); why[k] = await b.txt(); if (k === 'day') { await b.p.click('[data-k="bodyweight"]'); await b.p.click('[aria-label="Days a week"] [data-k="4"]'); await b.p.click('[data-k="wrist"]'); await b.p.click('#lfAiGo'); await b.p.waitForTimeout(300); why.built = await b.days(); } await b.cx.close(); }
     for (const w of [390, 320]) {
       const g = await aiOpen(() => ({ s: 429, e: 'day' }), { w }), rows = () => g.p.evaluate(() => [...document.querySelectorAll('.ai-ch')].map((x) => { const b = [...x.children], r = b.map((y) => y.getBoundingClientRect()); return { n: b.length, even: Math.max(...r.map((q) => q.width)) - Math.min(...r.map((q) => q.width)) < 1, h: Math.min(...r.map((q) => q.height)), l: Math.round(r[0].left), r: Math.round(innerWidth - Math.max(...r.map((q) => q.right))), cut: b.some((y) => y.scrollWidth > y.clientWidth + 1) }; }));
@@ -1517,7 +1541,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and the list builds one with no AI at all', why.built.length === 4 && !/push-up|dumbbell|barbell/i.test(JSON.stringify(why.built)), why.built);
     const s = await aiOpen(() => Object.assign({}, base, { doctor: true, use: ['Underwater basket weaving'] }), { w: 320, h: 568 }); await s.p.evaluate(() => localStorage.setItem('lift.ai.v2', '1'));
     const small = () => s.p.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(), o = []; sh.querySelectorAll('button, input, textarea').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > innerWidth + 1 || (r.height < 43.5 && !e.closest('.lf-seg')))) o.push((e.textContent || e.id).slice(0, 20) + ' ' + Math.round(r.height)); }); return o; });
-    const s1 = await small(); await s.say('three days'); const s2 = await small(), st = await s.txt(); ok('on the smallest phone everything fits and can be pressed', !s1.length && !s2.length, [s1, s2]);
+    const s1 = await small(); await s.say('three days, dumbbells and underwater basket weaving'); const s2 = await small(), st = await s.txt(); ok('on the smallest phone everything fits and can be pressed', !s1.length && !s2.length, [s1, s2]);
     ok('a health worry gets a doctor line first, and an exercise it does not know is said', /Check with your doctor or physio/.test(st) && /Underwater basket weaving isn.t in the library/.test(st), st); await s.cx.close();
   }
 
@@ -3142,7 +3166,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await gn.pg.evaluate(() => window.__cy.lfVolSheet()); await gn.pg.waitForTimeout(1200);
       const gn2 = await gn.pg.evaluate(() => document.querySelectorAll('.lf-vs-cy, #lfVsCy').length);
       await gn.c.close();
-      ok('a lift\'s chart marks its sessions on period days in rose, its title row keeps a quiet key saying how many dips fell on period days, and the sessions below carry the same dot', gx.dots >= 2 && gx.inside && /^\d+ dips on period days$/.test(gx.cap) && gx.above && gx.rows >= 2, gx);
+      ok('a lift\'s chart marks its sessions on period days in the cycle\'s colour, its title row keeps a quiet key saying how many dips fell on period days, and the sessions below carry the same dot', gx.dots >= 2 && gx.inside && /^\d+ dips on period days$/.test(gx.cap) && gx.above && gx.rows >= 2, gx);
       ok('the volume trend marks the weeks with your period, with a Period key in its title row', gv.marks >= 1 && gv.cap === 'Period', gv);
       ok('with cycle tracking off neither graph marks anything', gn1 === 0 && gn2 === 0, { gn1, gn2 });
       ok('with three cycles of sessions the Training card reads back your strongest phase against yourself (here after your period), and with fewer it says nothing', /^You lift strongestafter your period · \+\d+%$/.test(best) && !best2, { best, best2 });
@@ -3155,7 +3179,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await bc.pg.click('#lfCyBc'); await bc.pg.waitForTimeout(500);
       const b3 = await bc.pg.evaluate(() => ({ bc: window.__cy.S.cy.bc, on: document.querySelector('#lfCyBc').getAttribute('aria-checked'), ph: window.__cy.lfCyInfo('2026-12-15').phase, stored: JSON.parse(localStorage.getItem('lift.v1')).cy.bc }));
       await bc.c.close();
-      ok('on hormonal birth control a bleed is still a period, but no other day has a phase: no ovulation, no teal on the ring, no phase guide, and the Training card speaks about the day', b1.ph === '' && b1.ovu && b1.mens === 'mens' && b1.ro === 0 && b1.rm > 0 && b1.phases === 0 && ['Train as planned', 'Snack and water first', 'Go by the warm-up', 'After a bad night'].includes(b1.tr) && !/ovulation|before your|after your/i.test(b1.foot), b1);
+      ok('on hormonal birth control a bleed is still a period, but no other day has a phase: no ovulation, no lighter days on the ring, no phase guide, and the Training card speaks about the day', b1.ph === '' && b1.ovu && b1.mens === 'mens' && b1.ro === 0 && b1.rm > 0 && b1.phases === 0 && ['Train as planned', 'Snack and water first', 'Go by the warm-up', 'After a bad night'].includes(b1.tr) && !/ovulation|before your|after your/i.test(b1.foot), b1);
       ok('Settings has a Hormonal birth control switch, 44 high, on when set, and turning it off brings the phases back and is kept', b2.has && b2.on === 'true' && b2.h >= 44 && b3.bc === 0 && b3.on === 'false' && b3.ph === 'lut' && b3.stored === 0, { b2, b3 });
     }
     /* WHEN IT IS NOT TIDY: a dry day, a forgotten end, a forgotten start, late, irregular, and a period that is going now */
@@ -3282,7 +3306,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await cyBack(nr.pg);
     const ctM = await nr.pg.evaluate(ctFn, 'month');
     const ct = { dark: Object.assign({}, ctC.dark, ctM.dark), light: Object.assign({}, ctC.light, ctM.light) };
-    ok('on both faces the ring\'s words, the week\'s days (today\'s inside its ring), the training card and the line under the month are at least 4.5:1 and the date on a period day too; the rose and teal of the ring and the mark on today are 3:1 against the card and the plain days of the ring still visible, all measured on the real colours behind them', ['dark', 'light'].every((f) => ct[f].big >= 4.5 && ct[f].small >= 4.5 && ct[f].sub >= 4.5 && ct[f].today >= 4.5 && ct[f].day >= 4.5 && ct[f].trt >= 4.5 && ct[f].trp >= 4.5 && ct[f].line >= 4.5 && ct[f].num >= 4.5 && ct[f].dot >= 3 && ct[f].ovu >= 3 && ct[f].bm >= 3 && ct[f].bo >= 3 && ct[f].mk >= 3 && ct[f].neu >= 1.3), ct);
+    ok('on both faces the ring\'s words, the week\'s days (today\'s inside its ring), the training card and the line under the month are at least 4.5:1 and the date on a period day too; the dark and light of the ring and the mark on today are 3:1 against the card and the plain days of the ring still visible, all measured on the real colours behind them', ['dark', 'light'].every((f) => ct[f].big >= 4.5 && ct[f].small >= 4.5 && ct[f].sub >= 4.5 && ct[f].today >= 4.5 && ct[f].day >= 4.5 && ct[f].trt >= 4.5 && ct[f].trp >= 4.5 && ct[f].line >= 4.5 && ct[f].num >= 4.5 && ct[f].dot >= 3 && ct[f].ovu >= 3 && ct[f].bm >= 3 && ct[f].bo >= 3 && ct[f].mk >= 3 && ct[f].neu >= 1.3), ct);
     await nr.c.close();
   }
 
@@ -3815,11 +3839,18 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     };
     const [nw, old, pink, junk] = await Promise.all([openC({ fresh: true, native: true }), openC({ native: true }), openC({ native: true, ls: [['lift.accent.v1', '330']] }), openC({ ls: [['lift.accent.v1', '205'], ['lift.skin.v1', 'constructor']] })]);
     const s = { nw: await nw.at(), old: await old.at(), pink: await pink.at(), junk: await junk.at() };
-    ok('somebody new starts on Violet, and so does their profile', s.nw.skin === 'violet' && s.nw.pro === '270' && s.nw.log === '#a35aed', s.nw);
+    ok('somebody new starts on Gold, the icon they installed, and their profile on the sand', s.nw.skin === 'gold' && s.nw.pro === null && s.nw.log === '#d3a566', s.nw);
+    { const ph = await old.p.evaluate(() => { localStorage.setItem('lift.skin.v1', 'violet'); const k = __co.LF_SKN[localStorage.getItem('lift.skin.v1')].ic; localStorage.setItem('lift.skin.v1', 'gold'); return k; }), rd = (f) => fs.readFileSync(path.join(root, 'ios-wrapper/assets', f));
+      ok('the icon in the build is the gold one, and Violet has a name of its own', ph === 'AppIcon-Violet' && rd('icon-only.png').equals(rd('icons/AppIcon-Gold.png')) && !rd('icons/AppIcon-Violet.png').equals(rd('icon-only.png')), ph); }
     ok('somebody on cream lands on Gold, on pink on Pink, and their profile is left exactly as friends see it', s.old.skin === 'gold' && s.old.pro === null && s.old.sent === null && s.pink.skin === 'pink' && s.pink.sent === 330, s);
     ok('a stored colour the app does not know is replaced by the nearest, not worn', s.junk.skin === 'teal' && s.junk.log === '#36c5b8', s.junk);
     ok('nobody\'s icon is changed for them: the phone is not asked until a colour is pressed', !s.nw.icon.length && !s.old.icon.length && !s.pink.icon.length, s);
     const near = await old.p.evaluate(() => { const f = __co.lfSknNear, n = (nm) => 1000 + __co.NEUTRALS.findIndex((q) => q.n === nm); return { red: f(0), orange: f(25), yellow: f(55), lime: f(83), green: f(140), blue: f(210), indigo: f(245), violet: f(270), pink: f(325), silver: f(n('Silver')), blush: f(n('Blush')), champagne: f(n('Champagne')), navy: f(n('Navy')) }; });
+    /* THE CYCLE WEARS THE APP'S COLOUR, on request: dark for the period, light for ovulation, in all seven and on both faces, and readable in every one */
+    const cyc = await old.p.evaluate(() => { const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, rgb = (n) => { const e = document.createElement('i'); e.style.color = 'var(' + n + ')'; document.body.appendChild(e); const c = getComputedStyle(e).color.match(/[\d.]+/g).slice(0, 3).map(Number); e.remove(); return c; }, R = (x, y) => (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+      const root = document.documentElement, was = root.getAttribute('data-mode'), sk = localStorage.getItem('lift.skin.v1'), out = []; for (const f of ['dark', 'light']) for (const k of ['violet', 'gold', 'graphite', 'ember', 'green', 'teal', 'pink']) { root.setAttribute('data-mode', f); __co.lfSknSet(k); const cy = lum(rgb('--cy')), ov = lum(rgb('--cyo')), ac = lum(rgb('--log')), on = lum(rgb('--on-cy')), ink = lum(rgb('--cy-i')), cd = f === 'dark' ? .0075 : 1; out.push({ k: f + ' ' + k, dark: cy < ac + .002, light: ov > cy && R(ov, cy) >= 1.5, cy: +R(cy, cd).toFixed(2), ov: +R(ov, cd).toFixed(2), on: +R(on, cy).toFixed(2), ink: +R(ink, cd).toFixed(2) }); }
+      __co.lfSknSet(sk || 'violet'); root.setAttribute('data-mode', was || 'dark'); return out; });
+    ok('the cycle is in the app\'s own colour in all seven, on both faces: the period darker than it, ovulation lighter, both 3:1 on the card, and the words on and in it 4.5:1', cyc.length === 14 && cyc.every((q) => q.dark && q.light && q.cy >= 3 && q.ov >= 3 && q.on >= 4.5 && q.ink >= 4.5), cyc.filter((q) => !(q.dark && q.light && q.cy >= 3 && q.ov >= 3 && q.on >= 4.5 && q.ink >= 4.5)));
     ok('each old colour goes to the nearest of the seven', near.red === 'ember' && near.orange === 'ember' && near.yellow === 'gold' && near.lime === 'green' && near.green === 'green' && near.blue === 'teal' && near.indigo === 'violet' && near.violet === 'violet' && near.pink === 'pink' && near.silver === 'graphite' && near.blush === 'pink' && near.champagne === 'gold' && near.navy === 'teal', near);
     /* the two do not touch: pressed on the page, both ways */
     await pink.page();
@@ -3836,7 +3867,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await pink.p.focus('#lfWheel'); await pink.p.keyboard.press('ArrowRight'); await pink.p.waitForTimeout(200);
     ok('the arrows move it too', (await pink.at()).sent === t2.sent + 5);
     await pink.p.evaluate(() => document.querySelector('.lf-skn [data-k="violet"]').click()); await pink.p.waitForTimeout(300);
-    ok('Violet puts the shipped icon back', (await pink.at()).icon.join() === 'AppIcon-Teal,');
+    ok('Violet is asked for by its own name, since the build ships Gold', (await pink.at()).icon.join() === 'AppIcon-Teal,AppIcon-Violet');
     await pink.p.reload(); await pink.p.waitForTimeout(600); const t3 = await pink.at();
     ok('both are kept across a reload', t3.skin === 'violet' && t3.sent === t2.sent + 5, t3);
     /* what is on the page */
@@ -4327,6 +4358,19 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('a change is asked for with what the day is for still in it, says what it did without a weekday, and Undo puts it back', l2.length < l1.length && wasF.focus.join() === 'chest,triceps' && !('today' in wasF) && !('mus' in wasF) && / came out\.$/.test(nt) && !/day:/i.test(nt) && l3.join() === l1.join(), { l2, nt, wasF });
     const prog0 = (await dy.st()).prog; await q.click('#lfDayGo'); await q.waitForTimeout(500); const sd = await dy.st();
     ok('Use for today makes it today\u2019s workout and leaves the split alone', sd.tdy && sd.tdy.d === '2026-10-28' && sd.tdy.rt.n === 'Chest and triceps' && sd.tdy.rt.ex.length === l1.length && sd.tdy.rt.ex.every((x) => sd.tdy.rt.tg[x]) && sd.pick.id === 'tdy' && sd.prog === prog0, sd.tdy); await dy.cx.close();
+    /* WHAT THE REAL AI SENT BACK FOR THESE WORDS, tried on it: facts dropped, muscles added, a sore back nobody has. The day still has to be the one asked for */
+    const dayFor = async (words, back, chg) => { let nx = back; const z = await go(() => nx, { ok: '1' }); await z.p.click('#lfPasteOpen'); await z.p.waitForTimeout(400); await z.p.fill('#lfAiT', words); await z.p.click('#lfAiGo'); await z.p.waitForSelector('#lfDayAi .ai-r'); const read = async () => ({ n: (await z.txt('#lfDayAi .ai-dh b')).join(), ex: await z.txt('#lfDayAi .ai-r span'), pl: await z.txt('#lfDayAi .ai-p span') }); let o = await read(); if (chg) { nx = chg[1]; await z.p.fill('#lfAiC', chg[0]); await z.p.press('#lfAiC', 'Enter'); await z.p.waitForSelector('#lfDayAi .ai-n'); o = await read(); } await z.cx.close(); return o; };
+    const LEG = /squat|leg |lunge|deadlift|hip thrust|calf/i, all9 = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'quads', 'hamstrings', 'glutes', 'calves'];
+    const [nl, bk2, pj, xl, fuB, fb, ab] = await few([() => dayFor('no legs today, 40 min', { minutes: 40, goal: 'fitness', avoid: ['back'] }), () => dayFor('first day back at the gym, take it easy, 30 min', { minutes: 30 }), () => dayFor('push day', { focus: ['chest', 'hamstrings', 'triceps', 'shoulders', 'biceps', 'back'] }), () => dayFor('everything except legs', { focus: ['chest', 'hamstrings', 'glutes', 'calves', 'back', 'shoulders', 'biceps', 'triceps'] }), () => dayFor('full body but more chest', { focus: ['chest'] }), () => dayFor('chest and triceps, 45 min', { focus: ['chest', 'triceps'], minutes: 45 }, ['make it full body', { days: 1, minutes: 45, kit: 'gym', focus: all9 }]), () => dayFor('chest and triceps, 45 min', { focus: ['chest', 'triceps'], minutes: 45 }, ['add abs', { days: 1, minutes: 45 }])]);
+    ok('no legs is a day without legs, with no sore back made up', nl.ex.length > 3 && !nl.ex.some((x) => LEG.test(x)) && !nl.pl.some((x) => /Easy on|Fitness/.test(x)) && nl.pl.includes('40 min'), nl);
+    ok('and so is everything except legs', xl.ex.length > 3 && !xl.ex.some((x) => LEG.test(x)), xl);
+    ok('being back at the gym is not a back day', bk2.n === 'Full body', bk2);
+    ok('a push day is a push day whatever muscles the AI adds to it', pj.n === 'Push' && !pj.ex.some((x) => LEG.test(x) || /row|pull-?up|pulldown|(?<!leg )curl/i.test(x)), pj);
+    ok('full body with more chest is a full body day, and so is one changed to it, by a short name', fuB.n === 'Full body' && fuB.ex.some((x) => LEG.test(x)) && fb.n === 'Full body' && fb.ex.some((x) => LEG.test(x)), [fuB, fb]);
+    const qa = await dayFor('quick arms and abs at home with dumbbells, dodgy elbow', { minutes: 30, kit: 'dumbbells', avoid: ['elbow'], focus: ['abs', 'biceps', 'triceps'] });
+    ok('a short arms and abs day still has the abs', qa.n === 'Arms and abs' && qa.ex.some((x) => /plank|crunch|leg raise|dead bug/i.test(x)), qa);
+    const qk = await dayFor('quick arms and abs at home with dumbbells', { kit: 'dumbbells', focus: ['abs', 'biceps', 'triceps'] }); ok('quick is half an hour when the AI gives no time', qk.pl.includes('30 min'), qk);
+    ok('add abs keeps the chest and triceps', /Chest/.test(ab.n) && /triceps/i.test(ab.n) && /abs/i.test(ab.n), ab);
     df = {}; const pu = await go(() => df, { ok: '1', w: 320 }); await pu.p.click('#lfPasteOpen'); await pu.p.waitForTimeout(400); await pu.p.fill('#lfAiT', 'push day please'); await pu.p.click('#lfAiGo'); await pu.p.waitForSelector('#lfDayAi .ai-r'); const pd = await pu.txt('#lfDayAi .ai-dh b'), wide = await pu.p.evaluate(() => [...document.querySelectorAll('.lf-sheet *')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).length); await pu.cx.close();
     ok('push day is a push day even when the AI leaves it out, and it all fits a small phone', pd.join() === 'Push' && wide === 0, { pd, wide });
     const pk = await go(() => ({ s: 429, e: 'day' }), { ok: '1' }); await pk.p.click('#lfPasteOpen'); await pk.p.waitForTimeout(400); await pk.p.fill('#lfAiT', 'legs'); await pk.p.click('#lfAiGo'); await pk.p.waitForSelector('.ai-ch'); const pw = (await pk.txt('#lfDayAi .ai-l'))[0], pg2 = await pk.txt('#lfDayAi .lf-flab'); await pk.p.click('.ai-ch [data-k="legs"]'); await pk.p.click('.ai-ch [data-k="bodyweight"]'); await pk.p.click('#lfAiGo'); await pk.p.waitForSelector('#lfDayAi .ai-r'); const lg = await pk.txt('#lfDayAi .ai-dh b'), lr = await pk.txt('#lfDayAi .ai-r span'); await pk.cx.close();
