@@ -3,19 +3,22 @@
    Everything is a function of time, SEEK(seconds). site.json is the whole film's timing, and the app's seven colours as the site has them.
    SAYS=solves is a second ad told the same way, on request: no WORKOUT LOG, only the emblem, and the name comes out to its right as it does at the foot of the website. The three words
    crossed out stay the big thing. Under them is the website's "Solva solves that.", then what Solva offers in the website's own lines, small and grey. Ticked in beside boxes, with the three
-   words shrunk to one line to make room, it was turned down. Its files are named solves-<colour> in place of site-<colour>. */
+   words shrunk to one line to make room, it was turned down. Its files are named solves-<colour> in place of site-<colour>.
+   SAYS=plans is the favourite again with a second half, on request: no WORKOUT LOG, the name comes out of the emblem and "Just Solva." goes under the three words. Then the words go back, the name goes back into
+   the emblem, and it comes out again as "Solva's got you." to "Still don't know?", while the plans leave the phone and go round it (plans.py). Both lines and the small one under them are the website mock-up's. */
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..', '..'), b64 = (f, t) => 'data:' + t + ';base64,' + fs.readFileSync(path.join(ROOT, f)).toString('base64');
 const SHAPES = { story: [1080, 1920], post: [1080, 1350] }, TIME = JSON.parse(fs.readFileSync(path.join(__dirname, 'site.json'), 'utf8'));
-const SOLVES = process.env.SAYS === 'solves', NAME = SOLVES ? 'solves-' : 'site-'; if (SOLVES) Object.assign(TIME, TIME.solves);
+const SOLVES = process.env.SAYS === 'solves', PLANS = process.env.SAYS === 'plans', NAME = SOLVES ? 'solves-' : PLANS ? 'plans-' : 'site-'; if (SOLVES || PLANS) Object.assign(TIME, TIME[process.env.SAYS]);
 const COLOUR = process.argv[2] || 'violet', ACCENT = TIME.colours[COLOUR]; if (!ACCENT) throw new Error('no colour ' + COLOUR);
 const ICON = COLOUR === 'violet' ? 'icon-only.png' : 'icons/AppIcon-' + COLOUR[0].toUpperCase() + COLOUR.slice(1) + '.png';
 /* each word, how far its line tilts (degrees, up to the right) and how much it bows, as in the first ad */
 const WORDS = [['Notes app.', 1.31, -.031], ['Paper logs.', -1, .037], ['Guesswork.', 1.06, -.025]];
 const OFFERS = ['Log the set. Beat last time.', 'Last time, beside every set.', 'Tick a set. Rest begins.', 'See which lifts are growing.'], IMG = b64('ios-wrapper/assets/' + ICON, 'image/png');
-const HTML = (SOLVES ? '<div class="nm"><span>Solva</span></div><img class="em" src="' + IMG + '">' : '<div class="logo"><img src="' + IMG + '"><b>Solva</b></div><p class="kind" data-line>WORKOUT LOG</p>') + '<div class="words">'
+const HTML = (SOLVES || PLANS ? '<div class="nm"><span>Solva</span></div><img class="em" src="' + IMG + '">' : '<div class="logo"><img src="' + IMG + '"><b>Solva</b></div><p class="kind" data-line>WORKOUT LOG</p>') + '<div class="words">'
   + WORDS.map(([w, tilt, bow]) => '<p class="x" data-tilt="' + tilt + '" data-bow="' + bow + '"><span data-line><b>' + w + '</b><b class="out">' + w + '</b><svg><path pathLength="1"/></svg></span></p>').join('')
-  + '<p class="ans"><em data-line>' + (SOLVES ? '<i>Solva</i> solves that.' : 'Just Solva.') + '</em></p></div><p class="sub">' + (SOLVES ? OFFERS.map((o) => '<span>' + o + '</span>').join('') : 'One tap logs the set, with last time’s <br>weight right beside it.') + '</p><div class="btn">Get Solva</div>';
+  + '<p class="ans"><em data-line>' + (SOLVES ? '<i>Solva</i> solves that.' : 'Just Solva.') + '</em></p></div><p class="sub">' + (SOLVES ? OFFERS.map((o) => '<span>' + o + '</span>').join('') : 'One tap logs the set, with last time’s <br>weight right beside it.') + '</p><div class="btn">Get Solva</div>'
+  + (PLANS ? '<p class="ask" data-line>Still don’t know?</p><div class="nm got"><span>Solva’s got you.</span></div><p class="sub more">10+ plans on Solva.</p><div class="btn get2">Get Solva</div>' : '');
 const CSS = '@font-face{font-family:Inter;src:url(' + b64('solva/inter-dark.woff2', 'font/woff2') + `);font-weight:100 900}
 :root{--a:${ACCENT}}*{box-sizing:border-box}html,body{margin:0;overflow:hidden;background:transparent}p{margin:0}body{position:relative;color:#f5f5f7;font-family:Inter;-webkit-font-smoothing:antialiased}
 .logo{position:absolute;left:92px;display:flex;align-items:center;gap:16px}.logo img{border-radius:23.5%;display:block}.logo b{font-weight:650;letter-spacing:-.02em}
@@ -24,15 +27,20 @@ const CSS = '@font-face{font-family:Inter;src:url(' + b64('solva/inter-dark.woff
 .words svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 11px color-mix(in srgb,var(--a) 85%,transparent))}.words path{fill:none;stroke:var(--a);stroke-width:13px;stroke-linecap:round;stroke-dasharray:1 1.2}
 .words em{color:var(--a);padding-right:.1em}.words i{font-style:normal;color:#f5f5f7}.sub span{display:block}
 .em{position:absolute;left:92px;border-radius:23.5%}.nm{position:absolute;padding:1em;margin:-1em;font-weight:700;letter-spacing:-.045em;line-height:1;white-space:nowrap}.nm span{display:block}
+.em{z-index:2}.ask{position:absolute;left:92px;font-weight:700;letter-spacing:-.045em;line-height:1;white-space:nowrap}.got{color:var(--a)}
 .sub{position:absolute;left:90px;font-weight:400;line-height:1.36;color:#a1a1a8}
 .btn{position:absolute;left:92px;background:#fff;color:#000;font-weight:650;letter-spacing:-.015em;border-radius:99px;box-shadow:0 0 84px rgba(255,255,255,.2)}`;
 const AT = {
   story: '.logo{top:232px;font-size:46px}.logo img{width:66px}.kind{top:332px;font-size:23px}.words{top:392px;font-size:152px;line-height:148px}.sub{top:994px;font-size:35px}.btn{top:1125px;font-size:35px;line-height:42px;padding:25px 46px}',
   post: '.logo{top:66px;font-size:40px}.logo img{width:58px}.kind{top:148px;font-size:21px}.words{top:198px;font-size:130px;line-height:125px}.sub{top:718px;font-size:32px;width:390px}.sub br{display:none}.btn{top:886px;font-size:32px;line-height:39px;padding:23px 42px}'
 };
-if (SOLVES) Object.assign(AT, {
+const LIKE = { ...AT }; if (SOLVES) Object.assign(AT, {
   story: '.em{top:230px;width:80px}.nm{left:192px;top:239px;font-size:62px}.words{top:334px;font-size:152px;line-height:148px}.ans{font-size:112px;line-height:124px}.sub{top:918px;left:91px;font-size:33px;line-height:45px}.btn{top:1131px;font-size:35px;line-height:42px;padding:25px 46px}',
   post: '.em{top:54px;width:68px}.nm{left:178px;top:62px;font-size:52px}.words{top:147px;font-size:130px;line-height:125px}.ans{font-size:104px;line-height:114px}.sub{top:654px;left:91px;font-size:31px;line-height:42px}.btn{top:852px;font-size:32px;line-height:39px;padding:23px 42px}'
+});
+if (PLANS) Object.assign(AT, {
+  story: LIKE.story + '.em{top:248px;width:88px}.nm{left:200px;top:258px;font-size:68px}.ask{top:236px;font-size:110px}.nm.got{left:232px;top:367px;font-size:106px}.more{top:508px;left:91px}.get2{top:584px}',
+  post: LIKE.post + '.em{top:78px;width:80px}.nm{left:190px;top:87px;font-size:62px}.ask{top:52px;font-size:96px}.nm.got{left:216px;top:168px;font-size:92px}.more{top:290px;left:91px;width:auto}.get2{top:352px}'
 });
 /* runs in the page */
 function movement(T) {
@@ -45,21 +53,28 @@ function movement(T) {
     s.querySelector('path').setAttribute('d', 'M' + a + ' ' + (mid + up) + ' C' + (a + (b - a) * .3) + ' ' + (mid + up + bow) + ' ' + (a + (b - a) * .7) + ' ' + (mid - up - bow) + ' ' + b + ' ' + (mid - up)); p.from = a; p.to = b; p.w = w;
   });
   const rise = (e, v, d) => { e.style.opacity = out(v); e.style.transform = 'translateY(' + (1 - out(v)) * d + 'px)'; };
-  const E = $('.em'), nm = $('.nm'), P = nm && parseFloat(getComputedStyle(nm).fontSize), NX = nm && nm.offsetLeft + P - E.offsetLeft, N = nm && nm.firstElementChild.offsetWidth;
+  const E = $('.em'), nm = $('.nm'), got = $('.got'), home = E && [E.offsetTop, E.offsetWidth];
   /* the website's last scene (signoff in solva/scenes.js): the name comes out from behind the emblem, to the right, and lights up. It is hidden from the emblem's edge back, softly, so its light is never seen cut */
-  const comeOut = (t) => {
-    const x = part(t, T.name, T.name + .7), q = x * x * (3 - 2 * x), e = E.offsetWidth, X = NX - (1 - q) * (N + NX - e), k = part(q, .45, 1), g = k * k * (3 - 2 * k) * (1 - .6 * part(t, T.name + .9, T.name + 2.2));
+  const comeOut = (nm, x, since) => {
+    const P = parseFloat(getComputedStyle(nm).fontSize), NX = nm.offsetLeft + P - E.offsetLeft, N = nm.firstElementChild.offsetWidth, q = x * x * (3 - 2 * x), e = E.offsetWidth, X = NX - (1 - q) * (N + NX - e), k = part(q, .45, 1), g = k * k * (3 - 2 * k) * (1 - .6 * part(since, .9, 2.2));
     nm.style.visibility = q > 0 ? 'visible' : 'hidden'; nm.style.opacity = Math.min(1, q * 3); nm.style.transform = 'translateX(' + (X - NX) + 'px)'; nm.style.webkitMaskImage = 'linear-gradient(90deg,transparent ' + (e * .2 - X + P) + 'px,#000 ' + (e - X + P - 4) + 'px)';
     nm.style.textShadow = '0 0 .22em color-mix(in srgb,var(--a) ' + 60 * g + '%,transparent),0 0 .7em color-mix(in srgb,var(--a) ' + 65 * g + '%,transparent)';
   };
   window.SEEK = (t) => {
-    if (nm) comeOut(t);
+    if (nm) comeOut(nm, part(t, T.name, T.name + .7) - (got ? part(t, T.back, T.back + .5) : 0), t - T.name);
     $$('.x').forEach((p, i) => {
       const [lit, gone, svg] = p.firstElementChild.children, c = slow(part(t, T.cut[i], T.cut[i] + T.cl)), x = p.from + (p.to - p.from) * c; rise(p, part(t, T.in[i], T.in[i] + .38), 40);
       svg.firstElementChild.style.strokeDashoffset = 1 - c; svg.style.visibility = c > .002 ? 'visible' : 'hidden'; lit.style.clipPath = c > 0 ? 'inset(-20% -10% -20% ' + x + 'px)' : 'none'; gone.style.clipPath = 'inset(-20% ' + (p.w - x) + 'px -20% -20px)'; gone.style.visibility = c > 0 ? 'visible' : 'hidden';
     });
     const w = io(part(t, T.ans, T.ans + T.wr)), e = $('.ans em'); e.style.clipPath = 'inset(-.3em ' + (100 - w * 112) + '% -.3em -.2em)'; e.style.opacity = t > T.ans ? 1 : 0;
     const s = $$('.sub span'); if (s.length) s.forEach((l, i) => rise(l, part(t, T.sub + .16 * i, T.sub + .16 * i + .55), 24)); else rise($('.sub'), part(t, T.sub, T.sub + .55), 34); rise($('.btn'), part(t, T.get, T.get + .55), 30);
+    if (!got) return;
+    /* everything goes back the way it came, the last line first. Then the emblem steps down a line to let the question in, and answers it */
+    $$('.words p').forEach((p, i, a) => { const at = T.back + .07 * (a.length - 1 - i), u = io(part(t, at, at + .5)); p.style.clipPath = u > 0 ? 'inset(-30% ' + (u * 118 - 14) + '% -30% -12%)' : 'none'; if (u > 0) p.style.opacity = 1 - part(u, .75, 1); });
+    ['.sub', '.btn'].forEach((q) => { const u = part(t, T.back, T.back + .3); if (u > 0) $(q).style.opacity = 1 - u; });
+    const m = io(part(t, T.back + .3, T.back + .85)), F = parseFloat(getComputedStyle(got).fontSize), S = F * 112 / 106, y = got.offsetTop + F * 1.5 - S / 2; E.style.top = home[0] + (y - home[0]) * m + 'px'; E.style.width = home[1] + (S - home[1]) * m + 'px';
+    rise($('.ask'), part(t, T.ask, T.ask + .5), -46); comeOut(got, part(t, T.got, T.got + .75), t - T.got);
+    rise($('.more'), part(t, T.more, T.more + .55), 24); rise($('.get2'), part(t, T.get2, T.get2 + .55), 24);
   };
 }
 async function open(shape) {
@@ -68,7 +83,7 @@ async function open(shape) {
   return { p, seek: (t) => p.evaluate((t) => window.SEEK(t), t), shot: (f) => p.screenshot({ path: f, omitBackground: true }), close: () => b.close() };
 }
 if (require.main === module) (async () => {
-  const [, , , what, every = 1, first = 0, ...only] = process.argv, W = 'w/' + NAME + COLOUR, last = Math.ceil((TIME.get + .6) * 30);
+  const [, , , what, every = 1, first = 0, ...only] = process.argv, W = 'w/' + NAME + COLOUR, last = Math.ceil(((PLANS ? TIME.got + 1.8 : TIME.get) + .6) * 30);
   if (what === 'film') { /* node site.js <colour> film <every> <offset> [frame ...] : w/site-<colour>/000.png ..., until nothing moves */
     fs.mkdirSync(W, { recursive: true }); const o = await open('story'), pick = only.map(Number);
     for (let i = +first; i <= last; i += +every) { if (pick.length && !pick.includes(i)) continue; await o.seek(i / 30); await o.shot(W + '/' + String(i).padStart(3, '0') + '.png'); }

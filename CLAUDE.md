@@ -224,6 +224,10 @@ Single-file apps that share a design system:
   headings under that, small and grey. Ticked in beside boxes, with the words
   shrunk to make room and pieces lifting off the phone, it was turned down: "I
   didn't ask for that".
+  The one asked for after it is the favourite with a second half (`SAYS=plans`,
+  `plans.py`): the name goes back into the emblem and comes out as "Still don't
+  know? Solva's got you.", and four of the app's own plan posters leave the phone
+  and go round it, as in the website's "Taken apart" mock-up.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One

@@ -1,12 +1,13 @@
 """THE FIRST AD IN THE WEBSITE'S LOOK, on the move: the same words, the same places and the same swing of the phone as crossed_at in film.py, on the site's black with its light, in any of the app's seven colours.
    python site.py <colour> <every> <offset> [frame ...]   frames go to cut/site-<colour>/      python site.py <colour> stills <folder>   the two finished pictures
    The words come from site.js, the phone from phone.py and turn.py in the site's light, its screen is the real app in that colour, filmed by reel.js.
-   SAYS=solves in front of it makes the second ad told this way, "Solva solves that." (see site.js). Its folders say solves in place of site. site.json is the timing. The words are crossed out slowly, on request, a second each. It stands on a beat of 0.7 s, 16 to the film."""
+   SAYS=solves in front of it makes the second ad told this way, "Solva solves that." (see site.js). Its folders say solves in place of site. site.json is the timing. The words are crossed out slowly, on request, a second each.
+   SAYS=plans makes the favourite with a second half: the plans come out of the phone and go round it (plans.py). It stands on a beat of 0.7 s, 16 to the film."""
 import sys, os
 import light
 from light import *
 from film import compose, ease, io, lim, fade, cached, dab
-HERE = os.path.dirname(os.path.abspath(__file__)); T = json.load(open(os.path.join(HERE, 'site.json'))); SOLVES = os.environ.get('SAYS') == 'solves'; NAME = 'solves' if SOLVES else 'site'; T.update(T['solves'] if SOLVES else {})
+HERE = os.path.dirname(os.path.abspath(__file__)); T = json.load(open(os.path.join(HERE, 'site.json'))); SAYS = os.environ.get('SAYS'); SOLVES, PLANS = SAYS == 'solves', SAYS == 'plans'; NAME = SAYS if SOLVES or PLANS else 'site'; T.update(T[NAME] if SOLVES or PLANS else {})
 FPS = 30; W, H = 1080, 1920; PLACE = (.612 * W, 1798); SIZE = 1.13; COLOUR = sys.argv[1]; hexs = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255; A = hexs(T['colours'][COLOUR]); V = hexs(T['colours']['violet'])
 # the light's sums done once and looked up, so seven films take minutes: ordinary to linear, and linear back to what is shown
 _L = lin(np.arange(16384, dtype=np.float32) / 16383); light.lin = fast = lambda a: _L[(np.clip(a, 0, 1) * 16383 + .5).astype(np.uint16)]
@@ -30,6 +31,8 @@ def spots(t):
     """it comes up a little with each word crossed out, and swells as the answer is written and the phone rides up in it"""
     low = .24 + .10 * sum(soft(t, c + .1, c + T['cl']) for c in T['cut']); k = low + (1 - low) * soft(t, T['ans'] + .1, T['ans'] + .95) + .26 * hit(t, T['ans'] + .55, .7, .35)
     k += .30 * hit(t, T['tap'][0] + .05, .5) + .16 * hit(t, T['tap'][1] + .05, .4); w = np.sin(t * .55)
+    if PLANS and t > T['back']:   # the light goes to the middle with the phone, and swells once as each plan leaves
+        e = soft(t, T['back'], T['back'] + 1.4); k += .10 * sum(hit(t, a, .5) for a in T['out']); return [((.64 + .02 * w) * (1 - e) + .5 * e, .815 * (1 - e) + .66 * e, -20 * (1 - e) + 5 * w, 1240 - 260 * e, 740 + 60 * e, k), (.03 - .02 * w, .70, 26 - 6 * w, 800, 470, k * .42 * (1 - e))]
     return [(.64 + .02 * w, .815, -20 + 5 * w, 1240, 740, k), (.03 - .02 * w, .70, 26 - 6 * w, 800, 470, k * .42)]
 def glow(t, h=H):
     main = spots(t)
@@ -75,17 +78,24 @@ def words_at(f):
     while not os.path.exists(f'w/{NAME}-{COLOUR}/{f:03d}.png'): f -= 1
     return words(f'w/{NAME}-{COLOUR}/{f:03d}.png')
 def lay(x, t): return show(x) * (1 - t[..., 3:]) + t[..., :3]   # words go on in ordinary light
-def frame(f): bg = glow(f / FPS); l = phone_at(f); return lay(bg if l is None else over(bg, l), words_at(f))
+_p = []
+def second():
+    if not _p: import plans; _p.append(plans.Plans(COLOUR, T, None, SIZE, PLACE, '3d/plans', lambda f: clips(f - round(T['clip'] * FPS)), A)); _p[0].load = npy; _p[0].smear = smear
+    return _p[0]
+def frame(f): bg = glow(f / FPS); l = second().draw(f / FPS, f) if PLANS and f >= round(T['back'] * FPS) else phone_at(f); return lay(bg if l is None else over(bg, l), words_at(f))
 def still(shape):
     """the moment everything is there, the phone where it was in the first ad's pictures"""
     import film
-    h = film.H = 1920 if shape == 'story' else 1350; place, size = {'story': (PLACE, SIZE), 'post': ((.725 * W, .955 * 1350), .96)}[shape]
+    h = film.H = 1920 if shape == 'story' else 1350
+    if PLANS:   # the plans in mid round, one full in front and one at each side
+        import plans; p = second(); plans.H = h; t = 15.6; p.open = 0; p.mid, p.size = ((540., 1236.), .84) if h == 1920 else ((540., 925.), .74); l = p.draw(t, round(t * FPS)); film.H = plans.H = H; return lay(over(glow(t, h), l), png(f'w/{NAME}-{COLOUR}-{shape}.png'))
+    place, size = {'story': (PLACE, SIZE), 'post': ((.725 * W, .955 * 1350), .96)}[shape]
     l = held([screen(f'raw3/{COLOUR}-dark-rest.png', 'bar-dark.png')], 3, place, size); film.H = H; return lay(over(glow(T['len'] - .4, h), l), png(f'w/{NAME}-{COLOUR}-{shape}.png'))
 if __name__ == '__main__':
     if sys.argv[2] == 'stills':
         from PIL import Image
         for s in ('story', 'post'):
-            p = f'{sys.argv[3]}/{s}/{"solves-that" if SOLVES else "just-solva"}-{COLOUR}.jpg'; os.makedirs(os.path.dirname(p), exist_ok=True)
+            p = f'{sys.argv[3]}/{s}/{"solves-that" if SOLVES else "solvas-got-you" if PLANS else "just-solva"}-{COLOUR}.jpg'; os.makedirs(os.path.dirname(p), exist_ok=True)
             Image.fromarray((np.clip(fine(still(s)), 0, 1) * 255 + .5).astype(np.uint8)).save(p, quality=94, subsampling=0, optimize=True, progressive=True); print(p)
     else:
         n, k = int(sys.argv[2]), int(sys.argv[3]); os.makedirs(f'cut/{NAME}-{COLOUR}', exist_ok=True)

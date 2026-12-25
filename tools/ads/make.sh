@@ -32,3 +32,11 @@ export SAYS=solves
 four 0 'node "$T/site.js" $0'; four "0 1" 'node "$T/site.js" $0 film 2 $1'; four 0 '"$PY" "$T/site.py" $0 stills done'
 four "0 1 2 3" '"$PY" "$T/site.py" $0 4 $1'
 for c in $ALL; do "$T/encode.sh" solves-$c done/video/solves-that-$c.mp4 dark; done
+
+# the favourite with a second half: the plans come out of the phone and go round it
+export SAYS=plans
+for c in $ALL; do echo $c; done | xargs -P3 -L1 node "$T/plans.js"
+"$PY" "$T/swing.py" 3d/plans.j 2 0 & "$PY" "$T/swing.py" 3d/plans.j 2 1 & wait
+four 0 'node "$T/site.js" $0'; four "0 1" 'node "$T/site.js" $0 film 2 $1'; four 0 '"$PY" "$T/site.py" $0 stills done'
+four "0 1 2 3" '"$PY" "$T/site.py" $0 4 $1'
+for c in $ALL; do "$T/encode.sh" plans-$c done/video/solvas-got-you-$c.mp4 dark; done
