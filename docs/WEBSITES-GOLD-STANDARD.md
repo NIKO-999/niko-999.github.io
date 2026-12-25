@@ -25,6 +25,16 @@ They look different on purpose. What they share is below, and that is the standa
 ## Words
 
 - Inter, 680 to 700, tight (-.045em), two short lines: the first plain, the second in the app's colour. One small grey line under it, or none.
+- **Read down the page, the headlines are one short story**: the excuse, the pain, the turn, the push, the app, the reason to stay. The track's, chosen by the owner:
+
+  > "I'll go tomorrow."  
+  > Easy to skip on your own.  
+  > Then your friends showed up.  
+  > They just trained. Your move.  
+  > Everyone's week, in one ring.  
+  > Miss a day? They'll notice.  
+
+  Each line says what is happening in the picture at that moment. "So give your friends a lane" was turned down: it explained the picture instead of telling the story.
 - At the top, centred, with nothing busy behind. Dark words on a light picture, white on black.
 - Written "Solva" and "Solvas got you", with no apostrophe.
 - Download stands in the bar and nowhere else on the page.
