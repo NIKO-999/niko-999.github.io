@@ -964,7 +964,9 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-session .is-live .is-next input::placeholder { color: var(--dim); }
 .lf-session .is-live .is-next > .lf-sn { color: var(--log-i); }
 .lf-session .is-live .is-next > .lf-ssr-n { color: var(--log-i); box-shadow: inset 0 0 0 1.5px var(--log); }
-.lf-sso-p { display: grid; justify-items: center; gap: 8px; padding: 14px 12px; border-radius: 18px; background: var(--card2); text-align: center; font-size: 16px; }
+.lf-scrim.lf-sso-s { z-index: 41; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lf-sso-p b { max-width: 100%; overflow-wrap: anywhere; }
+.lf-sso-p { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; padding: 14px 12px; border-radius: 18px; background: var(--card2); text-align: center; font-size: 16px; }
 .lf-sso-p svg { width: 20px; height: 20px; fill: none; stroke: var(--log-i); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .lf-ex.is-lit { animation: lf-lit .6s ease-out; }
 @keyframes lf-lit { from { box-shadow: 0 0 0 1px transparent, 0 0 26px transparent; } }
@@ -1908,7 +1910,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-ssr::before { content: ''; position: absolute; left: 10px; top: 14px; bottom: 14px; width: 2px; background: var(--mark-off); }
 .lf-ssr-n { position: absolute; left: 0; top: 50%; margin-top: -11px; width: 22px; height: 22px; border-radius: 50%; background: var(--card2); color: var(--dim); display: grid; place-items: center; font-size: 12px; font-weight: 700; z-index: 1; }
 .lf-ssr.is-done .lf-ssr-n { background: var(--ink); color: var(--on-ink); }
-.lf-ssr-rows { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.lf-ssr-rows { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .lf-ssr-x { margin-top: -2px; font-size: 11px; color: var(--dim); }
 .lf-ssr-x span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lf-ssr-r { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
@@ -7279,22 +7281,34 @@ function lfTick() {
    take its place, so the set you are about to do is never down by the
    rest timer at the foot */
 var lfCurGo = 0, lfOrd = null, lfCurExId = '', lfOpenEx = '', lfKeep = [], lfShut = [];
-/* A FINISHED EXERCISE GOES TO THE BOTTOM, on request, and one unticked comes back above the finished. Never under your thumb: a beat after the tick, and never while you are typing, dragging or in its menu. A superset goes down only when every exercise in it is done. */
-var lfSinkT = 0;
+/* A FINISHED EXERCISE GOES TO THE BOTTOM, on request, and one unticked comes back above the finished. Ticking its last set does it in that same movement (lfPaintSession); anything else that finishes or reopens one (a set taken out, the Watch, an untick) waits a beat, and never while you are typing, dragging or in its menu. A superset goes down only when every exercise in it is done. */
+var lfSinkT = 0, lfHandAt = 0, lfHandDn = 0;
+/* A CARD THAT MOVES UNDER A THUMB LOGS THE WRONG SET: the next exercise comes up by a row and a half, and a tap meant for its first set landed on its second. So nothing slides while a finger is down, nor for a beat after the last touch or scroll, and a tap during the slide itself is not taken. */
+document.addEventListener('pointerdown', function () { lfHandDn = lfHandAt = performance.now(); }, true);
+['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { lfHandDn = 0; lfHandAt = performance.now(); }, true); });
+document.addEventListener('scroll', function () { lfHandAt = performance.now(); }, { capture: true, passive: true });
+/* the finished ones sit in the order they were finished, so the latest is the very bottom: act.dn keeps it */
 function lfSunk() {
   var done = lfOrd.filter(function (e) { return lfSsGroup(e).every(function (q) { return q.sets.length && q.sets.every(function (z) { return z.ok; }); }); });
-  return done.length === lfOrd.length ? lfOrd.slice() : lfOrd.filter(function (e) { return done.indexOf(e) < 0; }).concat(done);
+  var ids = done.map(function (e) { return e.id; }), dn = (act.dn || []).filter(function (id) { return ids.indexOf(id) >= 0; });
+  ids.forEach(function (id) { if (dn.indexOf(id) < 0) dn.push(id); }); act.dn = dn;
+  if (done.length === lfOrd.length) return lfOrd.slice();
+  done.sort(function (a, b) { return dn.indexOf(a.id) - dn.indexOf(b.id); });
+  return lfOrd.filter(function (e) { return done.indexOf(e) < 0; }).concat(done);
 }
 function lfSinkSoon() {
   clearTimeout(lfSinkT);
-  if (window.__lfNoFold || lfSunk().every(function (e, i) { return e === lfOrd[i]; })) return;
-  lfSinkT = setTimeout(function () {
+  var was0 = (act.dn || []).join(), ord = lfSunk(); if (act.dn.join() !== was0) lfSaveAct();
+  if (window.__lfNoFold || ord.every(function (e, i) { return e === lfOrd[i]; })) return;
+  lfSinkT = setTimeout(function go() {
     var list = $('#lfExList'); if (!act || !lfOrd || !list) return;
     var f = document.activeElement;
     if (lfDg || $('#lfExMenu') || f && f.tagName === 'INPUT' && list.contains(f)) { lfSinkSoon(); return; }
+    var now = performance.now(), hold = lfHandDn && now - lfHandDn < 8000 ? 250 : 850 - (now - lfHandAt); if (hold > 0) { lfSinkT = setTimeout(go, Math.max(60, hold)); return; }
     var bd = list.closest('.lf-sh-bd'), top = function (c) { return c.getBoundingClientRect().top; }, was = {};
     $$('.lf-ex[data-ex]', list).forEach(function (c) { was[c.dataset.ex] = top(c); });
     lfOrd = lfSunk(); lfPaintSession();
+    list.style.pointerEvents = 'none'; setTimeout(function () { list.style.pointerEvents = ''; }, lfReduced() ? 250 : 560);
     var cs = $$('.lf-ex[data-ex]', list), on = $('.lf-ex.is-live', list);
     /* the one you are on stays where it is on the screen as far as the scroll allows; the rest slide */
     if (bd && on && was[on.dataset.ex] != null) bd.scrollTop += top(on) - was[on.dataset.ex];
@@ -7304,7 +7318,7 @@ function lfSinkSoon() {
 }
 /* THE ORDER CARDS ARE DRAWN IN. Set when the workout opens: what is not
    finished first, in its order, so the exercise you are on leads, and
-   what is done after it. While you work only a finished one moves (lfSinkSoon); an exercise added goes to the top, being
+   what is done after it. While you work only a finished one moves (lfSunk); an exercise added goes to the top, being
    the one you are about to do. The workout itself keeps its own order */
 function lfSessOrder(fresh) {
   if (fresh || !lfOrd) { lfOrd = act.x.slice(); lfOrd = lfSunk(); return lfOrd; }
@@ -7381,10 +7395,18 @@ function lfSsToggle(e) {
   lfSaveAct(); lfPaintSession();
 }
 /* SWAP: put another exercise in this one's place. Said once, kept: next time the day starts with it, and the original is one press away. */
+/* an exercise changed for another keeps its place as the current one, and stays open */
+function lfReId(was, id) {
+  if (act.cur === was) act.cur = id;
+  ['co', 'sq', 'dn'].forEach(function (k) { if (act[k]) act[k] = act[k].map(function (q) { return q === was ? id : q; }); });
+  if (lfOpenEx === was) lfOpenEx = id; if (lfCurExId === was) lfCurExId = id;
+  lfKeep = lfKeep.map(function (q) { return q === was ? id : q; });
+}
 function lfSwapTo(e, id, quiet) {
   var orig = e.from || e.id, was = e.id, wasN = e.n, n = e.sets.length;
   var go = function () {
-    e.id = id; e.n = exName(id); e.sets = []; delete e.wu;
+    if (!act.cur && !act.noc && lfIsLive([e])) act.cur = e.id;
+    lfReId(e.id, id); e.id = id; e.n = exName(id); e.sets = []; delete e.wu;
     for (var i = 0; i < n; i++) e.sets.push({ w: '', r: '', ok: 0 });
     if (id === orig) delete e.from; else e.from = orig;
     /* A SWAP IS FOR THIS WORKOUT. It becomes part of the program only when you keep it; swapping back by hand to the original takes a kept swap out again. */
@@ -7452,7 +7474,9 @@ function lfDragCards(list) { return $$('.lf-ex', list).filter(function (c) { ret
 function lfDragDrop(cs, from, to) {
   cs.splice(to, 0, cs.splice(from, 1)[0]);
   lfOrd = cs.reduce(function (o, c) { return o.concat(c._es); }, []);
-  act.x.sort(function (a, b) { return lfOrd.indexOf(a) - lfOrd.indexOf(b); });
+  /* finished ones are drawn at the bottom but were done first, so the workout keeps them first, in their own order, and only what is left takes the new one */
+  var fin = act.x.filter(function (e) { return !lfUndone(e.id); });
+  act.x = fin.concat(lfOrd.filter(function (e) { return act.x.indexOf(e) >= 0 && fin.indexOf(e) < 0; }));
   lfSaveAct(); lfPaintSession();
 }
 function lfDragLift(list, card, y0) {
@@ -7534,14 +7558,21 @@ function lfGoLive(e, work) {
 /* DO YOU WANT TO SUPERSET THESE TWO: a pop-up in the middle, on request, where it was a line at the foot. A moment after the tick, so a record's burst is seen and the next press cannot land on it; asked once a pair, and No is the end of it. */
 function lfSsOffer(e, o, pk) {
   var a = act, ok = function () { return act === a && a.x.indexOf(e) >= 0 && a.x.indexOf(o) >= 0 && !e.ss && !o.ss && !!lfUndone(e.id) && !!lfUndone(o.id); };
-  setTimeout(function () {
-    if (!ok() || !sessSheet || stack[stack.length - 1] !== sessSheet || lfDg) return;
+  var n = 0;
+  setTimeout(function ask() {
+    if (!ok() || !sessSheet || stack[stack.length - 1] !== sessSheet) return;
+    /* never over a menu, a drag, or a box you are typing in: it waits, and past a while it lets it go */
+    var f0 = document.activeElement;
+    if (lfDg || lfHandDn || $('#lfExMenu') || f0 && f0.tagName === 'INPUT') { if (++n < 40) setTimeout(ask, 400); return; }
     a.sso = (a.sso || []).concat(pk); lfSaveAct();
     var f = a.x.indexOf(o) < a.x.indexOf(e) ? o : e, l = f === e ? o : e;
     var b = el('<div class="lf-sso"><div class="lf-sso-p"><b></b>' + TR_LINK + '<b></b></div></div>');
     $$('b', b)[0].textContent = f.n; $$('b', b)[1].textContent = l.n;
     var no = el('<button type="button" class="lf-btn">No thanks</button>'), go = el('<button type="button" class="lf-btn is-log">Superset</button>');
     var s = lfSheet({ title: 'Superset these two?', body: b, foot: [no, go], cls: 'is-mid', key: 'sso', x: false });
+    /* it comes up unasked while a thumb is working, so nothing behind it can be pressed: a press outside is No, but not in the first moment */
+    var sc = s.el.previousElementSibling, t0 = performance.now(); sc.classList.add('lf-sso-s');
+    sc.addEventListener('click', function (ev) { if (performance.now() - t0 < 600) ev.stopImmediatePropagation(); }, true);
     no.addEventListener('click', function () { s.close(); });
     go.addEventListener('click', function () { s.close(); if (!ok()) return; lfSsPend = f; lfSsToggle(l); });
   }, 700);
@@ -7777,10 +7808,10 @@ function lfTgWatch() {
 }
 /* AN EXERCISE OPENS AND FOLDS ON THE SAME SHUTTER. The list is rebuilt on every change, so a card that grows or shrinks would jump; what moved is measured before and after the rebuild and each card whose height changed runs from the old height to the new one, clipped while it goes. Only a change of which exercise you are on, or an exercise folded by hand, does this: a tick, which changes nothing about the heights, paints plainly. */
 var lfMorphNext = 0;
-function lfMorph(fn) {
+function lfMorph(fn, sank) {
   var list = $('#lfExList'), was = {};
   if (!list || lfReduced() || !list.animate) { fn(); return; }
-  $$('.lf-ex[data-ex]', list).forEach(function (c) { was[c.dataset.ex] = c.offsetHeight; });
+  var tops = {}, k0 = $$('.lf-ex[data-ex]', list).map(function (c) { was[c.dataset.ex] = c.offsetHeight; tops[c.dataset.ex] = c.getBoundingClientRect().top; return c.dataset.ex; }).join();
   fn();
   $$('.lf-ex[data-ex]', list).forEach(function (c) {
     var h0 = was[c.dataset.ex], h1 = c.offsetHeight; if (!h0 || Math.abs(h0 - h1) < 8) return;
@@ -7788,12 +7819,22 @@ function lfMorph(fn) {
     var a = c.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 500, easing: 'cubic-bezier(.45, .05, .25, 1)' });
     a.onfinish = a.oncancel = function () { c.style.overflow = ''; };
   });
+  /* one went to the bottom in the same paint: every card runs from where it was, on the same curve as the heights */
+  var cs = $$('.lf-ex[data-ex]', list); if (!sank || cs.map(function (c) { return c.dataset.ex; }).join() === k0) return;
+  var ds = cs.map(function (c) { return tops[c.dataset.ex] == null ? 0 : tops[c.dataset.ex] - c.getBoundingClientRect().top; });
+  cs.forEach(function (c, i) { if (Math.abs(ds[i]) > 1) c.animate([{ transform: 'translateY(' + ds[i] + 'px)' }, { transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.45, .05, .25, 1)' }); });
 }
 function lfPaintSession() {
   /* one is in the air: drawn again as it lands */
   if (lfDg) return;
   var mo = lfCurGo === 1 || lfMorphNext; lfMorphNext = 0;
-  if (mo) lfMorph(lfPaintSessionNow); else lfPaintSessionNow();
+  /* FINISHING ONE IS ONE MOVEMENT: it folds and drops to the bottom as the next comes up. Sent down a beat later it was a second one, just as the thumb arrived at the next set, and the wrong set was logged. Nothing is pressed while it runs. */
+  var list = $('#lfExList'), sank = false;
+  if (mo && act && lfOrd && list && !window.__lfNoFold) {
+    var ord = lfSunk(); sank = ord.some(function (e, i) { return e !== lfOrd[i]; });
+    if (sank) { lfOrd = ord; list.style.pointerEvents = 'none'; setTimeout(function () { list.style.pointerEvents = ''; }, 480); }
+  }
+  if (mo) lfMorph(lfPaintSessionNow, sank); else lfPaintSessionNow();
 }
 function lfPaintSessionNow() {
   var list = $('#lfExList'); if (!list) return;
@@ -10876,7 +10917,7 @@ function calMoveUp(f) {
   var l = calLv(f); if (l >= CAL_LAD[f].length - 1) return;
   var c = calState(); c.lv[f] = l + 1; c.st[f] = 0;
   var to = CAL_LAD[f][l + 1];
-  if (act) act.x.forEach(function (e) { if (CAL_FAM[e.id] === f && !e.sets.some(function (q) { return q.ok; })) { e.id = to; e.n = exName(to); } });
+  if (act) act.x.forEach(function (e) { if (CAL_FAM[e.id] === f && !e.sets.some(function (q) { return q.ok; })) { lfReId(e.id, to); e.id = to; e.n = exName(to); } });
   lfSave(); if (act) { lfSaveAct(); lfPaintSession(); }
   lfToast('Moved up to ' + exName(to).toLowerCase());
 }
@@ -14609,7 +14650,7 @@ function lfTwSync(tw, x) {
     if (!inK || fresh.indexOf(inK) < 0 || swapped[inK]) return;
     var mine = lfTwMineOf(k); if (!mine || lfTwStarted(mine) || lfTwMineOf(inK)) return;
     var x2 = lfExByName(names[inK].n) || (made++, lfExMake(names[inK].n)); if (!x2) return;
-    var n = mine.sets.length; mine.id = x2.id; mine.n = exName(x2.id); mine.sets = []; delete mine.wu; delete mine.from; delete mine.tg;
+    var n = mine.sets.length; lfReId(mine.id, x2.id); mine.id = x2.id; mine.n = exName(x2.id); mine.sets = []; delete mine.wu; delete mine.from; delete mine.tg;
     for (var i = 0; i < n; i++) mine.sets.push({ w: '', r: '', ok: 0 });
     swapped[inK] = 1; gone.splice(gone.indexOf(k), 1); changed = true; said.push('swapped to ' + names[inK].n);
   });

@@ -60,8 +60,8 @@ Single-file apps that share a design system:
   while the first is part way light both, and going back and forth asks in a
   pop-up in the middle, once a pair (`lfSsOffer`), and never makes one itself. The ring icon where the pin was switches to
   that one alone, or lets it go. Nothing is locked. Soft, still, picked over a
-  stronger one. A finished exercise slides to the bottom a beat later (`lfSinkSoon`),
-  never while you type or drag. The Watch and the lock screen follow the current one.
+  stronger one. A finished exercise goes to the bottom in the same movement that
+  brings the next one up: a second movement later logged the wrong set. The Watch and the lock screen follow the current one.
   How long is one row: 20, 30, 45, 60 and Other.
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
