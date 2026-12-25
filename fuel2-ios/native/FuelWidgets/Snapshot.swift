@@ -103,8 +103,8 @@ struct FuelProvider: TimelineProvider {
 
     static let sample = FuelSnap.Day(
         big: "1,240", lab: "kcal left", frac: 0.52, eaten: "1,360", goal: "2,600",
-        mac: [.init(n: "Protein", v: 118, t: 180, c: "#f0795a"), .init(n: "Carbs", v: 140, t: 290, c: "#35b9a6"), .init(n: "Fat", v: 41, t: 72, c: "#e8b04b")],
-        wa: .init(v: "1.5 L", g: "3 L", frac: 0.5))
+        mac: [.init(n: "Protein", v: 118, t: 180, c: "#ff6b35"), .init(n: "Carbs", v: 140, t: 290, c: "#ffb08f"), .init(n: "Fat", v: 41, t: 72, c: "#ffd8c7")],
+        wa: .init(v: "1.5 L", g: "3 L", frac: 0.5), tint: "#ff6b35")
 }
 
 extension Color {
