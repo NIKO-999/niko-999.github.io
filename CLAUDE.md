@@ -54,6 +54,14 @@ Single-file apps that share a design system:
   words are short, so the full name is the `aria-label`. Numbers stay numbers: Home
   and the sets are not icons. Move up and Move down were taken off the exercise menu,
   so an exercise is HELD AND DRAGGED (`lfDragOn`), Alt and the arrows on a keyboard.
+  THE EXERCISE YOU ARE ON HAS A SOFT GLOW, on request, in place of the pin that
+  locked the others (`lfLive`, `act.cur`, `act.co`). Ticking a set makes it current
+  until it is finished; opening another to look moves nothing. Sets in a second one
+  while the first is part way light both, and going back and forth asks in a
+  pop-up in the middle, once a pair (`lfSsOffer`), and never makes one itself. The ring icon where the pin was switches to
+  that one alone, or lets it go. Nothing is locked. Soft, still, picked over a
+  stronger one. A finished exercise goes to the bottom in the same movement that
+  brings the next one up: a second movement later logged the wrong set. The Watch and the lock screen follow the current one.
   How long is one row: 20, 30, 45, 60 and Other.
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
