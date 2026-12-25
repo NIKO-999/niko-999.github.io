@@ -199,6 +199,15 @@ Single-file apps that share a design system:
   numbers come from is left off the package and its captions, on request, and stays
   on the site. The globe's 184 million is IHRSA's count for
   2019; the 230 million often quoted was its goal for 2030, not a count.
+  Three ads are a package of their own (`tools/ads/make.sh`), asked for with
+  three other companies' ads as the layouts to follow: words crossed out down
+  to "Just Solva." over a tilted phone, five phones on a page that takes each
+  look's colour, and two phones standing on a studio floor. The words, screens
+  and phone are Solva's own: the screens are the app itself, filmed being used
+  and laid on a 3D phone. The only claims are free and no ads. What matters
+  stays clear of a Reel's own buttons, 92 in from the sides and nothing below
+  1620. The colours and Solvas in them came after the App Store's 1.21 (23
+  December 2026), so they run once the next update is out.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One
