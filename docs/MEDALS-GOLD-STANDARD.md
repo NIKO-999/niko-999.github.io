@@ -121,6 +121,7 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 - **Cloth is matte, skin is not.** Shorts in the same gloss as the skin read as paint on a bare body. `K.wear` marks what is cloth.
 - **Armour is made, not painted.** A grey patch on a chest is a grey patch. A breastplate goes from the collar to the belt with a rim you can see, and a shoulder cap is a whole ball, so no edge gapes when the arm goes up.
 - **The bar goes in front of every face** and only comes back over the head once it is above it. A beak, a beard, a feeler and a wing all had a bar through them once; a test now measures it through the whole rep.
+- **Cloth is felt for, not guessed at.** `K.skirt` and `K.cloak` are given the body (`on`) and stay a finger off it all the way round. An oval skirt let two patches of hip through that only showed from behind.
 - **Hold the top and the bottom of a rep** (`K.sets`). A lift that never stops is a machine, and nobody can see it was a full one.
 - **In grey, not all one grey** (`bpGrey`), or the shorts vanish and it is a bare clay figure.
 - **Something that comes and goes is never built at no size**: its pieces are joined together as they stand, so at nothing they join into nothing and never appear.
