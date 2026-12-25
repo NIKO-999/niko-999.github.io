@@ -32,7 +32,7 @@ for n in sys.argv[1:]:
         s=screen(x['s']); h,w=s.shape[:2]; Z=3; q=np.float32(x['q']); m=cv2.getPerspectiveTransform(np.float32([[0,0],[w,0],[w,h],[0,h]]),q)
         x0,y0=np.floor(q.min(0)).astype(int)-2; x1,y1=np.ceil(q.max(0)).astype(int)+2; T=np.float64([[Z,0,-x0*Z],[0,Z,-y0*Z],[0,0,1]]); sh=np.float64([[1,0,.5],[0,1,.5],[0,0,1]]); m=np.linalg.inv(sh)@T@m@sh
         o=cv2.resize(cv2.warpPerspective(s,m,((x1-x0)*Z,(y1-y0)*Z),flags=cv2.INTER_CUBIC),(x1-x0,y1-y0),interpolation=cv2.INTER_AREA); im[y0:y1,x0:x1]+=np.clip(o[:,:,:3],0,None)*(.26 if l.get('f') else 1)
-        if l.get('f'): F.append((s,cv2.getPerspectiveTransform(np.float32([[0,0],[w,0],[w,h],[0,h]]),q),l['f']))
+        if l.get('f'): F+=[(s,cv2.getPerspectiveTransform(np.float32([[0,0],[w,0],[w,h],[0,h]]),q),f) for f in (l['f'] if isinstance(l['f'],list) else [l['f']])]
     for v in F: forward(im,*v)
     v=enc(np.clip(im,0,1)); v+=np.random.default_rng(3).normal(0,.0045,(H,W,1))                  # a little grain, so the dark does not come out in rings
     t=cv2.imread(D+'/words/'+n+'.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/255; t=cv2.resize(t,(W,H),interpolation=cv2.INTER_AREA) if t.shape[1]!=W else t; v=v*(1-t[:,:,3:])+t[:,:,:3]*t[:,:,3:]
