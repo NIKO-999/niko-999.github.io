@@ -2326,7 +2326,7 @@ const freeze = (at) => `(() => {
   /* ── THE CREATOR BADGE is the owner's alone: not on anyone else's shelf, and never sent to friends ── */
   {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8');
-    ok('The Eye can be showcased like any other, is a scene of its own, and keeps its line on its back', !/id !== 'creator'; \}\)\.slice\(0, 3\)/.test(src) && /\n  creator: function \(A, b\) \{ var K = myKit/.test(src) && /K\.tag\('ALWAYS WATCHING YOU'/.test(src));
+    ok('The Eye can be showcased like any other, is a scene of its own, and keeps its line on its back', !/id !== 'creator'; \}\)\.slice\(0, 3\)/.test(src) && /\n  creator: function \(A, b\) \{ var K = myKit/.test(src) && /K\.tag\('ALWAYS'.*K\.tag\('WATCHING YOU'/.test(src));
     const { c, page } = await ctx({ unit: 'kg', goal: 3 });
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     ok('and without the owner link it is not on the shelf, not even locked', await page.locator('#lfBadges .lf-coin[data-b="creator"]').count() === 0);
