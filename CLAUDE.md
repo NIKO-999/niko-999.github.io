@@ -187,6 +187,10 @@ Single-file apps that share a design system:
   (`bdScrolling`). The lava, embers and rainbow rings that were laid over them are
   gone; each stands in one soft light of its own (`MY_GLOW`). Owner and The Eye
   have shelf pictures too, made by the same tools, and no grey one.
+  GIANT SLAYER IS A MYTHIC SCENE TOO, on request: a sword driven through the creator's own
+  medal, the exact same Eye (`myEye` makes both, so change it once), with the galaxy it always
+  had let into the steel and turning round the hilt. A barbell for its crossguard was drawn and
+  turned down ("It's not a kiddie's toy"): no weights on it.
   THE THIRTEEN HIDDEN ONES ARE GYM KIT THAT SAYS HOW IT WAS WON, on request ("it can't
   just be random objects"; a slot machine and a wishing lamp were turned down): `HD_SCENE`,
   `hdKit`. A tap holds off a second one (`K.hold`) and the winning card waits for it.
