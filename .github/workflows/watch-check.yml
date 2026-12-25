@@ -1,0 +1,39 @@
+name: Solva Watch app compiles
+
+# The Watch app is Swift, and nothing off a Mac can read it. This asks Apple's own compiler, then takes a picture of each screen. No signing, no upload to Apple.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ios-wrapper/native/LiftWatch/**', 'ios-wrapper/native/Solvas/**', 'ios-wrapper/native/watch-shots.sh', '.github/workflows/watch-check.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # two kinds of Mac: GitHub runs out of one or the other, and drops a job it cannot place
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read it as watchOS 9
+        run: |
+          xcrun --sdk watchos swiftc -typecheck -swift-version 5 -parse-as-library \
+            -sdk "$(xcrun --sdk watchos --show-sdk-path)" -target arm64_32-apple-watchos9.0 \
+            ios-wrapper/native/LiftWatch/*.swift ios-wrapper/native/Solvas/*.swift
+      - name: Every screen, in the simulator
+        run: bash ios-wrapper/native/watch-shots.sh "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watch-screens-${{ matrix.os }}
+          path: ${{ runner.temp }}/shots
+      # small copies in the log as well, for reading them where the artifact's own host cannot be reached
+      - name: The pictures, in the log
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/shots" && for f in *.png; do sips -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" >/dev/null; echo "IMG ${f%.png}"; base64 -b 1000 -i "${f%.png}.jpg"; echo "END"; done
