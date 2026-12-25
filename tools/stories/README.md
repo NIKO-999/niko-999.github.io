@@ -14,12 +14,12 @@ Two packages, on request: **Solva** and **Solva Food**, which ends on **Coming s
     DIR=work node tools/stories/all-app.js             the screens, and where the card on each one is
     for i in 0 1 2 3; do DIR=work node tools/stories/all.js 4 $i & done; wait
 
-**The cycle film** is one of its own, on request, and is every cycle feature: 19 of them in just under a minute. It was made five times. A few flat cards off the phone were "pretty boring". Pieces flying and the phone spinning was "too much animations going on". One card zooming forward for every feature was clean and all the same: "I don't want zoom in on all of them. I want all of its own animations". So it opens on the ring by itself, with no card round it, and each feature then has one animation of its own (the list is at the top of `cycle-scene.js`); only four zoom in. Clean means one thing moving at a time, eased, nothing bouncing or spinning. The page stays black with an orange glow behind the phone; flooding it Ember was "terrible". No Download today: it ends on the name.
+**The cycle film** is one of its own, on request, and is every cycle feature: 19 of them, in two stories of just under a minute, and the two joined for a Reel. It was made six times. A few flat cards off the phone were "pretty boring". Pieces flying and the phone spinning was "too much animations going on". One card zooming forward for every feature was all the same: "I want all of its own animations". All 19 in one minute was "going through all of the things so fast ... you can't even see the features". So each feature now has five to eight seconds and an animation of its own (the list is at the top of `cycle-scene.js`), and it opens on the ring by itself. Clean means one thing moving at a time, eased, nothing bouncing or spinning. Where words or figures stand on their own, the phone goes right out from behind them. The page stays black with an orange glow; flooding it Ember was "terrible". No Download today: it ends on the name.
 
 `cycle-takes.js` films a short take a feature, with the app's clock held and moved a frame at a time. `cycle-scene.js` is the words, the order and the animations. The ring, dots, bars and graph that leave the phone are drawn from what the app itself drew there: its days, colours and figures. The person is invented. `cycle-app.js` is an older take the film of the whole app still uses.
 
     DIR=work node tools/stories/cycle-takes.js          every take, or name the ones to film again; LOOK=12 keeps one frame in twelve
-    for i in 0 1 2 3; do DIR=work node tools/stories/cycle.js 4 $i & done; wait
+    for P in 1 2; do for i in 0 1; do PART=$P DIR=work node tools/stories/cycle.js 2 $i & done; done; wait     # work/film/cycle1 and cycle2
 
 `list.js` is every line and screen. `stage.html` is the studio: `pose` stands the phones up and draws them again upside down for the floor.
 
