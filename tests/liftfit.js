@@ -679,8 +679,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     if (await kp.$('#clRestSkip')) { await kp.click('#clRestSkip'); await kp.waitForTimeout(400); }
     ok('Skip ends the rest: the level circle is back and nothing is red', await kp.evaluate(() => !document.querySelector('#clRest') && !!document.querySelector('#lfExList .lf-ex .cl-lv') && !document.querySelector('.lf-sheet.is-over') && !document.querySelector('.lf-ex.is-over')));
     for (let i = 1; i < 4; i++) { await first.locator('.lf-set').nth(i).locator('input').nth(1).fill('12'); await first.locator('.lf-set').nth(i).locator('.lf-chk').click(); await kp.waitForTimeout(450); }
-    const fo = await kp.evaluate(() => { const cs = [...document.querySelectorAll('#lfExList .lf-ex')]; return { done: cs[0].classList.contains('is-alldone'), fold: cs[0].classList.contains('is-fold'), next: !cs[1].classList.contains('is-fold') }; });
-    ok('with every set ticked the move turns done and folds, and the next one opens', fo.done && fo.fold && fo.next, fo);
+    const fo = await kp.evaluate(() => { const cs = [...document.querySelectorAll('#lfExList .lf-ex')]; const l = cs[cs.length - 1]; return { done: l.classList.contains('is-alldone'), fold: l.classList.contains('is-fold'), next: !cs[0].classList.contains('is-fold') && !cs[0].classList.contains('is-alldone') }; });
+    ok('with every set ticked the move turns done, folds and goes to the bottom, and the next one opens in its place', fo.done && fo.fold && fo.next, fo);
     await kp.click('#lfFinHd'); await kp.waitForTimeout(500);
     await kp.locator('.lf-sheet .lf-btn.is-log', { hasText: 'Finish' }).last().click(); await kp.waitForTimeout(2200);
     const s2 = await kst(kp), w = s2.wo[0] || {};
