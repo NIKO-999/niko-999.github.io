@@ -155,20 +155,20 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const files = FV.map((k) => { try { return require('crypto').createHash('sha1').update(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'bd', k + '.webp'))).digest('hex'); } catch (e) { return ''; } });
     ok('each has a picture on the shelf, and no two are the same', files.every(Boolean) && new Set(files).size === 6, files);
     /* THE EIGHT MYTHICS are things too, and light enough to keep four moving on a phone: everything that never moves is one piece, whatever it is made of */
-    const MY = ['owner', 'creator', 'slayer', 'v5m', 'v10m', 'st52', 'leviathan', 'ouroboros', 'rp500k'];
+    const MY = ['owner', 'creator', 'slayer', 'koi', 'v5m', 'v10m', 'st52', 'leviathan', 'ouroboros', 'rp500k'];
     const solid = (list) => all.page.evaluate((ids) => {
       const T3 = __fv('BD3'), read = (g) => { const o = []; g.traverse((m) => { if (m.parent) o.push(...m.position.toArray(), ...m.rotation.toArray().slice(0, 3), ...m.scale.toArray()); if (m.isPoints) o.push(...[...m.geometry.attributes.position.array].slice(0, 60)); if (m.isInstancedMesh) o.push(...m.instanceMatrix.array); const q = m.material; /* a light that comes and goes is moving too */ if (q && q.emissive) o.push(...q.emissive.toArray(), q.emissiveIntensity); if (q && q.uniforms) Object.values(q.uniforms).forEach((u) => { if (typeof u.value === 'number') o.push(u.value); }); }); return o; }, off = (p, q) => p.length !== q.length ? 1e6 : p.reduce((n, v, i) => n + (Math.abs(v - q[i]) > .003 ? 1 : 0), 0);
       return ids.map((id) => { const sp = __fv('bdSpec')({ b: __fv('BADGES').find((q) => q.id === id), d: '2026-11-10' }), mk = (n) => __fv('bdMake')(sp, 'silver', n), a = mk(256), b = mk(256), big = mk(768), n = (g) => { let c = 0, t = 0; g.traverse((m) => { if (m.isPoints) c++; if (m.isMesh) { c++; const e = m.geometry; t += (e.index ? e.index.count : e.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); } }); return [c, Math.round(t)]; };
         a.userData.cr(10.6); const A = read(a); b.userData.tap(10); b.userData.cr(10.6); const tap = off(A, read(b)); a.userData.cr(31); b.userData.cr(31); const rest = off(read(a), read(b)); let move = 0; const was = read(b); [31.4, 31.8, 32.3, 33.1, 34.2].forEach((t) => { a.userData.cr(t); move = Math.max(move, off(read(a), was)); }); a.updateMatrixWorld(true); const bx = new T3.Box3(); a.traverse((m) => { if (m.isMesh && !m.isInstancedMesh) bx.union(new T3.Box3().setFromObject(m)); }); /* the sparks are kept far off until they are wanted */ const z = bx.getSize(new T3.Vector3());
         let gone = true; try { [a, b, big].forEach((g) => __fv('bdDrop')(g)); } catch (e) { gone = e.message; } /* one bad material and putting it away breaks the page */
         return { id, gone, tap, rest, move, deep: +(z.z / Math.max(z.x, z.y)).toFixed(2), small: n(a), big: n(big) }; }); }, list), my = await solid(MY);
-    ok('each of the nine Mythics is a solid thing that moves, answers a tap and settles back to where it was', my.length === 9 && my.every((x) => x.gone === true && x.tap > 3 && x.move > 0 && x.rest === 0 && x.deep > .15 /* a flat badge is .10 */), my.map((x) => [x.id, x.tap, x.move, x.rest, x.deep]));
+    ok('each of the ten Mythics is a solid thing that moves, answers a tap and settles back to where it was', my.length === 10 && my.every((x) => x.gone === true && x.tap > 3 && x.move > 0 && x.rest === 0 && x.deep > .15 /* a flat badge is .10 */), my.map((x) => [x.id, x.tap, x.move, x.rest, x.deep]));
     ok('and is light to draw: at most twenty-two parts, sixteen thousand triangles on the shelf and sixty thousand opened', my.every((x) => x.small[0] <= 22 && x.small[1] <= 16000 && x.big[1] <= 60000), my.map((x) => [x.id, ...x.small, ...x.big]));
     /* THE SWORD GOES THROUGH THE CREATOR'S OWN EYE, on request: the same one, made by the same hand, and no plates on the sword */
     const eye = await all.page.evaluate(() => { const src = __fv('String(MY_SCENE.slayer)'), cr = __fv('String(MY_SCENE.creator)'); return { both: /myEye\(K, A, H\)/.test(src) && /myEye\(K, A, H\)/.test(cr), plates: /K\.(plate|load|hex)\(/.test(src) }; });
     ok('Giant Slayer holds the very Eye the creator wears, and has no weights on it', eye.both && !eye.plates, eye);
     const myf = MY.map((k) => { try { return require('crypto').createHash('sha1').update(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'bd', k + '.webp'))).digest('hex'); } catch (e) { return ''; } });
-    ok('each has its own picture on the shelf, asked for at a new address', myf.every(Boolean) && new Set(myf).size === 9 && await all.page.evaluate((ids) => ids.every((id) => /^bd\/\w+\.webp\?v=\w+s4$/.test(__fv('bdStaticUrl')({ b: __fv('BADGES').find((q) => q.id === id), d: '2026-11-10' }))), MY), myf);
+    ok('each has its own picture on the shelf, asked for at a new address', myf.every(Boolean) && new Set(myf).size === 10 && await all.page.evaluate((ids) => ids.every((id) => /^bd\/\w+\.webp\?v=\w+s4$/.test(__fv('bdStaticUrl')({ b: __fv('BADGES').find((q) => q.id === id), d: '2026-11-10' }))), MY), myf);
     /* THE THIRTEEN HIDDEN ONES are pieces of the gym that say how they were won, and are held to the same */
     const HI = ['valentine', 'lunar', 'easter', 'halloween', 'stpat', 'witching', 'marathon', 'lucky7', 'mirror', 'piday', 'clockwork', 'eleven', 'five5'], hi = await solid(HI);
     ok('each of the thirteen Hidden ones is a solid thing that moves, answers a tap and settles back to where it was', hi.length === 13 && hi.every((x) => x.tap > 2 && x.move > 0 && x.rest === 0 && x.deep > .15), hi.map((x) => [x.id, x.tap, x.move, x.rest, x.deep]));
@@ -4710,6 +4710,38 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const got = {}; for (const u of ['kg', 'lb']) { const t = await app(heavy, u); got[u] = await t.X(() => { const w = () => lfBadges().filter((x) => x.d).map((x) => x.b.id).join(), f = (id) => lfBadges().find((x) => x.b.id === id); const one = w(), d = f('ton10').b.d, p = lfBadgeProg(f('v100k')), dl = lfBadgeProg(f('dl2')); S.unit = S.unit === 'lb' ? 'kg' : 'lb'; return { one, two: w(), d, p, dl }; }); await t.c.close(); }
     ok('the same workouts win the same badges in kilos and in pounds, and changing the unit takes none away', got.kg.one === got.lb.one && got.kg.two === got.kg.one && got.lb.two === got.lb.one && /fb1/.test(got.kg.one) && /oh1/.test(got.kg.one) && !/ton10|dl2/.test(got.kg.one), got);
     ok('a phone in pounds is told the goal in pounds beside the kilos, and one in kilos reads as it did', got.lb.d === '10,000 kg moved in one workout. That is 22,046 lb.' && got.kg.d === '10,000 kg moved in one workout.' && /\/ 220\.5k$/.test(got.lb.p) && /\/ 100k$/.test(got.kg.p) && got.lb.dl === '310 / 315 lb' && got.kg.dl === '310 / 315 lb', got);
+  }
+
+  /* ── INTERTWINED ── a one of one, opened by a code: on no shelf until it is won, given to the first phone that uses it, and two koi that wind round each other without ever going through one another */
+  {
+    const f = await open({ setup: true, cyQ: 2 });
+    let say = 403; const sent = [];
+    await f.c.route('**/v1/gift', (r) => { const q = r.request(); if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }); sent.push([q.headers().authorization || '', q.postData()]); return r.fulfill({ status: say, headers: { 'access-control-allow-origin': '*' }, body: '{}' }); });
+    const badges = async () => { await f.page.click('.lf-bar [data-v="you"]'); await settle(f.page); if (!await f.page.locator('#lfBadgesBody .lf-coin').count()) await f.page.evaluate(() => { const r = document.querySelector('#lfBadges'); (r.matches('button') ? r : r.querySelector('button')).click(); }); await f.page.waitForTimeout(900); };
+    const got = () => f.page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).koi || ''), seen = () => f.page.evaluate(() => [document.querySelectorAll('#lfBadgesBody [data-b="koi"]').length, document.querySelectorAll('#lfCode').length, /Intertwined/.test(document.body.innerText)]);
+    await badges(); const hid = await seen();
+    ok('Intertwined is not on the shelf or named anywhere until it is won; there is only a way to put a code in', hid[0] === 0 && hid[1] === 1 && !hid[2], hid);
+    await f.page.evaluate(() => document.querySelector('#lfCode').click()); await settle(f.page);
+    const send = async (c) => { await f.page.fill('#lfCodeIn', c); await f.page.locator('.lf-sheet').last().locator('.lf-btn.is-log').click(); await f.page.waitForTimeout(400); return [await got(), await f.page.evaluate(() => document.body.innerText)]; };
+    const no = await send('koi-wrong'); say = 409; const used = await send('koi-used'); say = 503; const down = await send('koi-down');
+    ok('a wrong code, a used one and no signal each say so and give nothing', !no[0] && /not a code/.test(no[1]) && !used[0] && /already been used/.test(used[1]) && !down[0] && /Could not reach/.test(down[1]), [no[0], used[0], down[0]]);
+    say = 200; const yes = await send('koi-right');
+    ok('the right one gives it, dated today, and all that is sent is the code and a number made up for it', yes[0] === '2026-10-30' && sent.length === 4 && new Set(sent.map((q) => q[0])).size === 1 && /^Bearer [0-9a-f]{32}$/.test(sent[0][0]) && sent[3][1] === '{"c":"KOIRIGHT"}', [yes[0], sent]);
+    await f.page.reload(); await f.page.waitForTimeout(700); await badges(); const kept = await seen();
+    ok('it is kept, it is on the shelf, and the way in has gone', await got() === '2026-10-30' && kept[0] === 1 && kept[1] === 0, kept);
+    await f.c.close();
+    /* the two bodies, measured against each other all the way round their swim */
+    const g = await browser.newContext(Object.assign({}, PHONE, { serviceWorkers: 'block' })), p = await g.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
+    await p.route('**/lift/', async (r) => { const h = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8'), i = h.lastIndexOf('})();'); await r.fulfill({ body: h.slice(0, i) + 'window.__kv=function(s){return eval(s)};' + h.slice(i), contentType: 'text/html' }); });
+    await p.goto(`${BASE}/lift/`); await p.waitForTimeout(500);
+    const gap = await p.evaluate(async () => { await __kv('bdThree()'); const m = __kv('bdMake')(__kv('bdSpec')({ b: __kv('BADGE').koi, d: '2026-12-25', p: null }), 'silver', 256), k = m.userData.koi, N = k.pa.length; let worst = 9, at = 0, n = 0, far = 0;
+      for (let t = 2; t < 24; t += .1) { m.userData.cr(t); const q = []; for (let i = 0; i < N - 1; i++) for (let j = 0; j < 3; j++) { const e = j / 3, a = k.pa[i], c = k.pa[i + 1], u = k.u0 + (k.u1 - k.u0) * (i + e) / (N - 1); if (u >= 0 && u <= 1) q.push([a.x + (c.x - a.x) * e, a.y + (c.y - a.y) * e, a.z + (c.z - a.z) * e, k.rad(u)]); }
+        let near = 9; for (const a of q) for (const c of q) near = Math.min(near, Math.hypot(a[0] + c[0], a[1] + c[1], (a[2] - c[2]) * 1.1) - a[3] - c[3]); /* the second is the first turned half way round */ if (near < worst) { worst = near; at = t; } far = Math.max(far, near); n++; }
+      return { worst: +worst.toFixed(4), at: +at.toFixed(1), n, far: +far.toFixed(2) }; });
+    ok('the two koi never go through each other, and do swim apart', gap.n >= 220 && gap.worst > -.004 && gap.far > .1, gap);
+    const gb = await p.evaluate(() => { const b = __kv('BADGE').koi; return [b.d || b.w || '', b.n]; });
+    ok('and it has no description', gb[0] === '' && gb[1] === 'Intertwined', gb);
+    await g.close();
   }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();

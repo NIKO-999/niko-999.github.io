@@ -191,6 +191,14 @@ Single-file apps that share a design system:
   medal, the exact same Eye (`myEye` makes both, so change it once), with the galaxy it always
   had let into the steel and turning round the hilt. A barbell for its crossguard was drawn and
   turned down ("It's not a kiddie's toy"): no weights on it.
+  INTERTWINED IS A ONE OF ONE, on request: two koi, emerald and jade, for one person, opened
+  by a code (`lfCodeSheet`, at the foot of Badges, to the worker's `/v1/gift`). The code is
+  nowhere in here: the worker holds its hash (`GIFT_KOI`), and the first phone to use it has
+  it for good. It is on no shelf until it is won, and has no description, on request. They
+  swim round each other, wind like two strands of a rope and lock, AND NEVER GO THROUGH EACH
+  OTHER: the suite measures the gap between the two bodies all the way round, so change
+  their thickness (`rad`) or their path (`lay`) and it has to pass again. Thick skin, big
+  fins and the darker gold were each asked for.
   THE THIRTEEN HIDDEN ONES ARE GYM KIT THAT SAYS HOW IT WAS WON, on request ("it can't
   just be random objects"; a slot machine and a wishing lamp were turned down): `HD_SCENE`,
   `hdKit`. A tap holds off a second one (`K.hold`) and the winning card waits for it.
