@@ -465,7 +465,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('Home says how long is left on a line you can press; Keep going leaves it on, End it now ends it there and then', h0.t === 'Easier week 5 days left' && h0.h >= 44 && !h0.off && h1.t === h0.t && h1.ez === '2026-12-20' && h2.t === null && h2.ez === '2026-12-20:2' && hz === 'Last day', { h0, h1, h2, hz });
     /* the X on each, and never beside the cycle set-up card, which comes first */
     const xs = async (seed, ids) => { const q = await openEz(seed), look = () => q.pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return [['lfCySet', 'lfEzCard', 'lfEzHome'].filter((i) => document.getElementById(i)).join('+'), (s.ez || []).join(), s.ezn || ''].join('|'); }), out = [await look()]; for (const x of ids) { const h = await q.pg.evaluate((i) => { const e = document.querySelector(i), r = e && e.getBoundingClientRect(); if (e) e.click(); return r ? Math.min(r.width, r.height) : 0; }, x); await q.pg.waitForTimeout(400); out.push((h >= 43.9 || x === '.lf-toast button' ? '' : 'small ') + await look()); } await q.c.close(); return out; };
-    const [x1, x2, x3] = await few([xs({ sex: 'f' }, ['#lfCySetX', '#lfEzCardX']), xs({ sex: 'f', ez: ['2026-12-20'], ft: {} }, ['#lfCySetX', '#lfEzX', '.lf-toast button']), xs({ sex: 'f', cy: { on: 1, pl: 5, cl: 28, d: { '2026-12-01': 2 }, sx: {} } }, [])]);
+    const [x1, x2, x3] = await Promise.all([xs({ sex: 'f' }, ['#lfCySetX', '#lfEzCardX']), xs({ sex: 'f', ez: ['2026-12-20'], ft: {} }, ['#lfCySetX', '#lfEzX', '.lf-toast button']), xs({ sex: 'f', cy: { on: 1, pl: 5, cl: 28, d: { '2026-12-01': 2 }, sx: {} } }, [])]);
     ok('one at a time and the cycle first: its set-up card is there alone, closed it gives way to the offer, and the X on that turns it down', x1.join(' > ') === 'lfCySet|| > lfEzCard|| > ||w3', x1);
     ok('with a week on it is the same, and the X on the line ends it, with an Undo that puts it back', x2.join(' > ') === 'lfCySet|2026-12-20| > lfEzHome|2026-12-20| > |2026-12-20:2|w3 > lfEzHome|2026-12-20|', x2);
     ok('with cycle tracking already on, the offer is there', x3.join() === 'lfEzCard||', x3);
@@ -1509,14 +1509,14 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await a.cx.close();
     /* THE SAME FOR A SPLIT: the first two are what the real AI sent back */
     const spl = async (words, back, chg) => { let nx = back; const z = await aiOpen(() => nx); await z.p.evaluate(() => localStorage.setItem('lift.ai.v2', '1')); await z.say(words); if (chg) { nx = chg[1]; await z.ch(chg[0]); } const o = { d: await z.days(), t: await z.txt(), sent: z.sent }; o.all = o.d.map((x) => x[1]).flat(); o.w = o.d.map((x) => x[0].slice(0, 3)).join(); await z.cx.close(); return o; };
-    const [x1, x2, x3, x4, x5, x6, x7] = await Promise.all([
-      spl('4 days a week, definitely Monday, gym, about an hour, want a bigger chest', { days: 4 }),
-      spl('3 days home dumbbells no bench 45 mins my knee hurts and i hate lunges', { days: 3, kit: 'dumbbells', noBench: true, avoid: ['knee'], no: ['lunges'] }),
-      spl('3 days, want bench press and incline dumbbell press in there', { days: 3, use: ['Incline dumbbell press', 'Bench press', 'Dips'] }),
-      spl('3 days, squats, my knee hurts', { days: 3, use: ['Squat'], avoid: ['knee'] }),
-      spl('3 days, no machines, 90 minutes', { days: 3, minutes: 90, no: ['machines'] }),
-      spl('3 days dumbbells sore knee', { days: 3, kit: 'dumbbells', avoid: ['knee'] }, ['make it 5 days', { days: 5 }]),
-      spl('push pull legs, 2 days', { days: 2, style: 'push pull legs' })]);
+    const [x1, x2, x3, x4, x5, x6, x7] = await few([
+      () => spl('4 days a week, definitely Monday, gym, about an hour, want a bigger chest', { days: 4 }),
+      () => spl('3 days home dumbbells no bench 45 mins my knee hurts and i hate lunges', { days: 3, kit: 'dumbbells', noBench: true, avoid: ['knee'], no: ['lunges'] }),
+      () => spl('3 days, want bench press and incline dumbbell press in there', { days: 3, use: ['Incline dumbbell press', 'Bench press', 'Dips'] }),
+      () => spl('3 days, squats, my knee hurts', { days: 3, use: ['Squat'], avoid: ['knee'] }),
+      () => spl('3 days, no machines, 90 minutes', { days: 3, minutes: 90, no: ['machines'] }),
+      () => spl('3 days dumbbells sore knee', { days: 3, kit: 'dumbbells', avoid: ['knee'] }, ['make it 5 days', { days: 5 }]),
+      () => spl('push pull legs, 2 days', { days: 2, style: 'push pull legs' })]);
     ok('four days with Monday named is four days, one of them Monday, with the hour and the chest the AI dropped', x1.d.length === 4 && /^Mon/.test(x1.w) && /60 min/.test(x1.t) && /More chest/.test(x1.t), [x1.w, x1.t]);
     ok('45 minutes the AI dropped is still 45 minutes', /45 min/.test(x2.t) && x2.d.every((x) => /about (?:40|45) min/.test(x[0])) && !x2.all.some((x) => /lunge|squat/i.test(x)), x2.t);
     ok('two asked for by name both go in, and one nobody asked for does not', x3.all.includes('Barbell bench press') && x3.all.includes('Incline dumbbell press') && !x3.all.includes('Dips'), x3.all);
