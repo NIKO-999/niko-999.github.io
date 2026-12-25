@@ -35,7 +35,7 @@ struct Fit {
     /// THE TIME IS NOT AT ONE HEIGHT, and nothing in watchOS says where it is, so its middle was read off a picture of each: 40, 44, 41, 42, 45, 46mm and the Ultras.
     /// The safe area is no guide: on the 40mm it keeps twelve points more than the time needs.
     let clock: CGFloat
-    static let clocks: [(CGFloat, CGFloat)] = [(197, 16), (224, 17), (215, 21), (223, 22), (242, 23.5), (248, 25.5), (251, 28.5), (257, 28.5)]
+    static let clocks: [(CGFloat, CGFloat)] = [(197, 16), (224, 19.5), (215, 21), (223, 22), (242, 23.5), (248, 25.5), (251, 28.5), (257, 28.5)]
     init(_ s: CGSize) {
         size = s; u = max(-0.6, min(1.3, (s.height - 215) / 33))
         clock = Fit.clocks.min { abs($0.0 - s.height) < abs($1.0 - s.height) }!.1
