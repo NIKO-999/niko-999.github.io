@@ -169,6 +169,12 @@ Single-file apps that share a design system:
   just be random objects"; a slot machine and a wishing lamp were turned down): `HD_SCENE`,
   `hdKit`. A tap holds off a second one (`K.hold`) and the winning card waits for it.
   Never give one a grey picture: its slot says ??? and that would tell.
+  THE BARBELL SQUAT HAS A BADGE EVERY 20 KG FROM 120 TO 300, on request: `SQ_SCENE`, a
+  figure in a full squat (frog, kangaroo, bull, polar bear, gorilla, rhino, elephant, golem,
+  samurai, Spartan) under a bar loaded with exactly that, sculpted in the page by `sqKit`.
+  The plates match each lifter's belt and sleeves, on request: they were a gym's own red.
+  Pounds have their own plates and pictures (`-lb`). The ids are out of order (180 is `sq6`)
+  because an id never changes; 143 became 140. The other lifts are to be done the same way.
   THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
   low in its tier's colour (`.lf-cv-d`; a one of one's is orange). The gold plates
