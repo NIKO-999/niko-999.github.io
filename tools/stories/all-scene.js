@@ -6,7 +6,7 @@ const X = 370, ALL = [
   [['Describe your split.', 'Solva builds it.', 'One sentence in. A full week out.'], ['/split-type', 1.7, [16, 556, X, 136], 860], ['/split', 2.0, [16, 220, X, 468], 760]],
   [['Or pick a plan,', 'ready to go.', '16 training plans.'], ['/plans', 2.1]],
   [['Just need today?', 'Describe that too.', 'Or paste one in.'], ['day0', 1.5, [16, 553, X, 140], 860], ['day1', 1.8, [16, 398, X, 224], 860]],
-  [['Every exercise,', 'in one library.', 'Search it, or build your own split.'], ['lib', 2.0, [16, 340, X, 213], 860]],
+  [['Every exercise,', 'in one library.', 'Search it, or build your own split.'], ['lib', 2.0, [16, 340, X, 166], 860]],
   [['Log every set', 'in one tap.', 'Last time is right beside it.'], ['log0', 1.1, 'log0', 860], ['log1', 1.4, 'log1', 860]],
   [['Warm-ups and', 'drop sets.', 'Each one added in one press.'], ['drop', 2.0, 'drop', 800]],
   [['Swap it, superset it,', 'or go one side.', 'If the machine is taken, use another.'], ['menu', 2.0, 'menu', 860]],
@@ -16,7 +16,7 @@ const X = 370, ALL = [
   [['Progressive overload,', 'tracked.', 'See which lifts are going up and which are stuck.'], ['trend', 1.8, [16, 296, X, 216], 860], ['chart', 1.8, 'chart', 860]],
   [['A target for', 'every muscle.', 'Sets a week, counted for you.'], ['sets', 2.2, 'sets', 660]],
   [['Your month,', 'at a glance.', ''], ['cal', 2.1, 'CAL', 780]],
-  [['Keep your streak,', 'even on a week off.', ''], ['freeze', 2.0, [10, 474, 382, 212], 860]],
+  [['Keep your streak,', 'even on a week off.', ''], ['freeze', 2.0, [10, 487, 382, 199], 860]],
   [['Every month,', 'wrapped.', ''], ['recap7', 1.6, 'STORY', 600], ['recap13', 1.7, 'STORY', 600]],
   [['Share it as a sticker', 'or a photo.', ''], ['stick', 1.6, [20, 183, 362, 302], 860], ['photo', 1.7, [20, 183, 362, 312], 860]],
   [['Train with', 'your friends.', ''], ['friends', 1.8, 'friends', 860], ['versus', 1.8, 'versus', 860]],
@@ -27,7 +27,7 @@ const X = 370, ALL = [
   [['Seven colours,', 'or a whole new look.', ''], ['theme', 1.7, [10, 412, 382, 234], 860], ['solvas', 1.9]]
 ];
 /* under a minute, which is what one story holds */
-const PACE = .895; let LEN = 0; { let t = 0; ALL.forEach((f) => { f.a = t; f.slice(1).forEach((q) => { q.a = t; t += q[1] * PACE; q.b = t; q.first = q === f[1]; q.last = q === f[f.length - 1]; }); f.b = t; }); LEN = t; }
+const PACE = .895; let LEN = 0; { let t = 0; ALL.forEach((f) => { f.a = t; f.slice(1).forEach((q) => { q.a = t; t += q[1] * PACE; q.b = t; q.first = q === f[1]; }); f.slice(1).forEach((q, i, l) => { q.last = !l[i + 1] || !l[i + 1][2]; /* a card goes home before a screen that has none */ }); f.b = t; }); LEN = t; }
 const AFTER = 4.4;
 async function allSetup(A, D, CY, BAR) {
   const cl = (x) => Math.max(0, Math.min(1, x)), sg = (t, a, b) => cl((t - a) / (b - a)), io = (x) => { x = cl(x); return x * x * x * (x * (x * 6 - 15) + 10); }, out = (x) => 1 - Math.pow(1 - x, 3), mix = (a, b, u) => a + (b - a) * u;
@@ -38,9 +38,9 @@ async function allSetup(A, D, CY, BAR) {
   const sc = document.createElement('canvas'); sc.width = 1206; sc.height = 2609; const g = sc.getContext('2d'), st = new THREE.CanvasTexture(sc); st.encoding = THREE.sRGBEncoding; st.anisotropy = 8; ph.screen.material.map = st; ph.screen.material.needsUpdate = true;
   const bar = await load('/__r/bar-dark.png'), loc = (x, y, z) => new THREE.Vector3(x / 402 - .5, 2.163 / 2 - y / 402, z || .004);
   const plane = (cv) => { const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, transparent: true, depthTest: false, depthWrite: false })); m.visible = false; root.add(m); return m; };
-  const shc = document.createElement('canvas'); shc.width = shc.height = 256; { const q = shc.getContext('2d'); q.filter = 'blur(22px)'; q.fillStyle = '#000'; q.fillRect(56, 56, 144, 144); } const sh = plane(shc);
+  const shc = document.createElement('canvas'); shc.width = shc.height = 256; { const q = shc.getContext('2d'); q.filter = 'blur(22px)'; q.fillStyle = '#000'; q.fillRect(56, 56, 144, 144); }
   const cut = async (n, r) => { const c = document.createElement('canvas'), K = 3; c.width = Math.round(r[2] * K); c.height = Math.round(r[3] * K); const q = c.getContext('2d'); q.beginPath(); q.roundRect(0, 0, c.width, c.height, 24 * K); q.clip(); q.fillStyle = '#121215'; q.fillRect(0, 0, c.width, c.height); q.drawImage(await load(src(n)), -r[0] * K, -r[1] * K); q.strokeStyle = 'rgba(255,255,255,.17)'; q.lineWidth = 3; q.beginPath(); q.roundRect(1.5, 1.5, c.width - 3, c.height - 3, 24 * K - 1.5); q.stroke(); const m = plane(c); m.r = r; return m; };
-  const SH = ALL.flatMap((f) => f.slice(1)); for (const q of SH) if (q[2]) q.m = await cut(q[0], Array.isArray(q[2]) ? q[2] : NAMED[q[2]] || D[q[2]]);
+  const SH = ALL.flatMap((f) => f.slice(1)); for (const q of SH) if (q[2]) q.m = await cut(q[0], Array.isArray(q[2]) ? q[2] : NAMED[q[2]] || D[q[2]]), q.m.sh = plane(shc);
   const wim = await load('/__r/watch-front.png'), wc = document.createElement('canvas'); wc.width = wc.height = 1300; wc.getContext('2d').drawImage(wim, 0, 0); const watch = plane(wc), wt = SH.find((q) => q[0] === 'WATCH');
 
   $('ic').src = '/' + A.icon; await $('ic').decode(); ending(Object.assign({}, A, { cta: '' })); const endW = $('es').firstChild;
@@ -64,10 +64,10 @@ async function allSetup(A, D, CY, BAR) {
     /* nothing runs under the clock, and the paper look has its own dark clock */
     const lite = (k) => pic(k) === 'solvas' ? 1 : 0, L = early > 0 ? mix(lite(q), lite(nx), early) : u < 1 ? mix(lite(pv), lite(q), u) : lite(q); g.globalAlpha = 1 - L; g.drawImage(bar, 0, 0, 1206, 1206 * bar.naturalHeight / bar.naturalWidth); if (L > 0) { g.globalAlpha = L; g.drawImage(BARL, 0, 0, 1206, 1206 * BARL.naturalHeight / BARL.naturalWidth); } g.globalAlpha = 1; st.needsUpdate = true;
     /* the card: it eases off the glass to be read, and goes back */
-    let dim = 1; sh.visible = false; SH.forEach((k) => { if (!k.m) return; const a = k.a + (k.first ? .24 : 0), up = k.first ? io(sg(t, a, a + .7)) : 1, dn = k.last ? io(sg(t, k.b - .5, k.b - .04)) : 0, v = up * (1 - dn), o = Math.min(k.first ? 1 : io(sg(t, k.a, k.a + .34)), k.last ? 1 : 1 - io(sg(t, k.b + .08, k.b + .4))); k.m.visible = v > .001 && o > .003 && t >= a && t < k.b + (k.last ? 0 : .42) && bye < 1; if (!k.m.visible) return; dim = Math.min(dim, mix(1, .34, v));
+    let dim = 1; SH.forEach((k) => { if (!k.m) return; const sh = k.m.sh; sh.visible = false; const a = k.a + (k.first ? .24 : 0), up = k.first ? io(sg(t, a, a + .7)) : 1, dn = k.last ? io(sg(t, k.b - .5, k.b - .04)) : 0, v = up * (1 - dn), o = Math.min(k.first ? 1 : io(sg(t, k.a, k.a + .34)), k.last ? 1 : 1 - io(sg(t, k.b + .08, k.b + .4))); k.m.visible = v > .001 && o > .003 && t >= a && t < k.b + (k.last ? 0 : .42) && bye < 1; if (!k.m.visible) return; dim = Math.min(dim, mix(1, .34, v));
       const r = k.m.r, on = new THREE.Matrix4().multiplyMatrices(ph.group.matrixWorld, new THREE.Matrix4().compose(loc(r[0] + r[2] / 2, r[1] + r[3] / 2), new THREE.Quaternion(), new THREE.Vector3(r[2] / 402, r[3] / 402, 1))), p = new THREE.Vector3(), qt = new THREE.Quaternion(), s = new THREE.Vector3(); on.decompose(p, qt, s);
       const fq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw * .3 * R3, 0)), w = k[3] || 860, m = k.m; m.position.set(mix(p.x, 0, v), mix(p.y, -190, v), mix(p.z, 420, v)); m.quaternion.copy(qt).slerp(fq, v); m.scale.set(mix(s.x, w, v), mix(s.y, w * r[3] / r[2], v), 1); m.material.opacity = o; m.renderOrder = k.first ? 20 : 21;
-      sh.visible = true; sh.material.opacity = .7 * v; sh.renderOrder = 19; sh.position.set(m.position.x, m.position.y - 26 * v, m.position.z - 30); sh.quaternion.copy(m.quaternion); sh.scale.set(m.scale.x * 1.42, m.scale.y * 1.5 + 60, 1); });
+      sh.visible = true; sh.material.opacity = .7 * v * o; sh.renderOrder = m.renderOrder - .5; sh.position.set(m.position.x, m.position.y - 26 * v, m.position.z - 30); sh.quaternion.copy(m.quaternion); sh.scale.set(m.scale.x * 1.42, m.scale.y * 1.5 + 60, 1); });
     ph.screen.material.color.setScalar(dim);
     watch.visible = off > 0 && off <= 1 && t > wt.a - .4 && t < wt.b + .6; if (watch.visible) { watch.position.set(0, -180 - (1 - off) * 90 + Math.sin(t * 1.1) * 5, 200); watch.material.opacity = sg(off, .5, 1); watch.scale.set(900, 900, 1); watch.renderOrder = 12; }
 
