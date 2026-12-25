@@ -6,19 +6,21 @@ const mode = process.argv[2] || 'earned'; // earned | locked
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const c = await b.newContext({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
-  await c.addInitScript(`localStorage.setItem('lift.v1', JSON.stringify({unit:'kg',goal:3,wkSum:'9999-12-31',wkDone:'9999-12-31',tour:true,mseen:{wo:1e9,vol:1e12,pr:1e9,lv:99,u:[]}}));`);
+  await c.addInitScript(`localStorage.setItem('lift.v1', JSON.stringify({unit:'${process.env.UNIT === 'lb' ? 'lb' : 'kg'}',goal:3,wkSum:'9999-12-31',wkDone:'9999-12-31',tour:true,mseen:{wo:1e9,vol:1e12,pr:1e9,lv:99,u:[]}}));`);
   const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/lift/index.html', async (r) => {
     let t = fs.readFileSync('/home/user/niko-999.github.io/lift/index.html', 'utf8');
     /* draw every badge afresh: with its shipped picture on the list the shelf would load that file and the run would collect the old art back */
     t = t.replace(/\/\*BD_STATIC\*\/\[[^\]]*\]\/\*END\*\//, '/*BD_STATIC*/[]/*END*/');
     const i = t.lastIndexOf('})();');
-    t = t.slice(0, i) + 'window.__t={};["lfBadges","bdStill","bdStills","bdKey","bdQ","bdSpec","ymd","today","LF_STK","lfXmX"].forEach(function(k){try{window.__t[k]=eval(k)}catch(e){window.__t[k]=null}});window.__t.bdQlen=function(){return bdQ.length};window.__t.bdBusy=function(){return bdBusy};' + t.slice(i);
+    t = t.slice(0, i) + 'window.__t={};["lfBadges","BADGES","bdStill","bdStills","bdKey","bdQ","bdSpec","ymd","today","LF_STK","lfXmX"].forEach(function(k){try{window.__t[k]=eval(k)}catch(e){window.__t[k]=null}});window.__t.bdQlen=function(){return bdQ.length};window.__t.bdBusy=function(){return bdBusy};' + t.slice(i);
     r.fulfill({ body: t, contentType: 'text/html' });
   });
   await p.goto('http://localhost:8977/lift/index.html'); await p.waitForTimeout(1500);
   const ids = await p.evaluate(([mode, ONLY]) => {
-    const all = __t.lfBadges().concat(__t.LF_STK.map((x) => __t.lfXmX(x[0], ''))).filter((x) => !ONLY || new RegExp(ONLY).test(x.b.id));
+    /* the maker's own two are on nobody else's shelf, so they are asked for by name; and never not yet won */
+    const mine = mode === 'earned' ? __t.BADGES.filter((q) => q.id === 'owner' || q.id === 'creator').map((q) => ({ b: q, d: '', p: null })) : [];
+    const all = __t.lfBadges().filter((x) => !mine.some((m) => m.b.id === x.b.id)).concat(mine, __t.LF_STK.map((x) => __t.lfXmX(x[0], ''))).filter((x) => !ONLY || new RegExp(ONLY).test(x.b.id));
     window.__imgs = {};
     all.forEach((x) => { if (mode === 'earned') x.d = __t.ymd(__t.today()); else x.d = ''; const im = new Image(); im.alt = x.b.id; window.__imgs[x.b.id] = { im, x }; __t.bdStill(x, im); });
     return all.map((x) => x.b.id);

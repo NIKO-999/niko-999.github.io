@@ -10,6 +10,9 @@ look, bump BD_VER and the ?v= below, and commit lift/bd/.
   1. start a static server on :8977 in the repo root
   2. node tools/badge-stills-render.js earned ; node tools/badge-stills-render.js locked   (writes sweep/*.json)
   3. python3 tools/make-badge-stills.py <dir holding earned.json and locked.json>
+
+A lift figure (BD_LIFTID in BD_SCENE) says its weight on it, so there is one in pounds as well: render again with
+UNIT=lb and run this with UNIT=lb, which writes <id>-lb.webp and <id>-lb-l.webp and leaves the list alone.
 """
 import base64, io, json, os, re, sys
 from PIL import Image
@@ -19,14 +22,18 @@ root = os.path.join(os.path.dirname(__file__), '..', 'lift')
 out = os.path.join(root, 'bd')
 os.makedirs(out, exist_ok=True)
 ids = []
+lb = '-lb' if os.environ.get('UNIT') == 'lb' else ''
 for mode, suffix in (('earned', ''), ('locked', '-l')):
     for k, u, *_ in json.load(open(os.path.join(src, mode + '.json'))):
         if not u:
             continue
         im = Image.open(io.BytesIO(base64.b64decode(u.split(',', 1)[1]))).convert('RGBA').resize((300, 300), Image.LANCZOS)
-        im.save(os.path.join(out, k + suffix + '.webp'), 'WEBP', quality=82, method=6)
+        im.save(os.path.join(out, k + lb + suffix + '.webp'), 'WEBP', quality=82, method=6)
         if suffix == '':
             ids.append(k)
+if lb:
+    print(len(ids), 'in pounds')
+    sys.exit()
 p = os.path.join(root, 'index.html')
 s = open(p).read()
 # MERGE=1 keeps the ids already on the list, for a run over a few new badges (ONLY=<regex> on the render)

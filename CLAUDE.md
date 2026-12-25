@@ -54,6 +54,14 @@ Single-file apps that share a design system:
   words are short, so the full name is the `aria-label`. Numbers stay numbers: Home
   and the sets are not icons. Move up and Move down were taken off the exercise menu,
   so an exercise is HELD AND DRAGGED (`lfDragOn`), Alt and the arrows on a keyboard.
+  THE EXERCISE YOU ARE ON HAS A SOFT GLOW, on request, in place of the pin that
+  locked the others (`lfLive`, `act.cur`, `act.co`). Ticking a set makes it current
+  until it is finished; opening another to look moves nothing. Sets in a second one
+  while the first is part way light both, and going back and forth asks in a
+  pop-up in the middle, once a pair (`lfSsOffer`), and never makes one itself. The ring icon where the pin was switches to
+  that one alone, or lets it go. Nothing is locked. Soft, still, picked over a
+  stronger one. A finished exercise goes to the bottom in the same movement that
+  brings the next one up: a second movement later logged the wrong set. The Watch and the lock screen follow the current one.
   How long is one row: 20, 30, 45, 60 and Other.
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
@@ -98,7 +106,7 @@ Single-file apps that share a design system:
   look fades to black and reloads; turning it ON sets a one-shot flag and
   the next open is a welcome (`lbHi`), never an ordinary open. Badges stay the
   app's own on request. The stories (a finished workout, the week,
-  the month) follow it through `lfShPal` and `lfShPen`; stickers do not.
+  the month) follow it through `lfShPal`; stickers do not.
   ITS WIDGETS ARE ITS OWN, on request, and both apps' and the Watch's come from one
   folder, `ios-wrapper/native/Solvas`, copied into every target by the two
   `add-widgets.rb`: `SolvasArt.swift` is the app's terraces, frond, petals and leaf said
@@ -134,6 +142,10 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  ANY IPHONE SHOWN, in a video, an ad, the site, a mock-up or a store picture, is the
+  gold standard one, on request ("make this the golden standard"): READ
+  `docs/IPHONE-GOLD-STANDARD.md` FIRST. `tools/iphone/phone3d.js` is the phone and
+  `tools/iphone/shot.js` makes stills and video frames of it. Never draw another.
   ANY NEW MEDAL OR BADGE, festive or not, is held to the festive ones, on request
   ("those will be a gold standard"): READ `docs/MEDALS-GOLD-STANDARD.md` FIRST,
   and judge it beside them with `tools/badge-compare.js`.
@@ -150,6 +162,40 @@ Single-file apps that share a design system:
   Change one and redraw its picture: `ONLY=` on `tools/badge-stills-render.js`,
   `MERGE=1` on `make-badge-stills.py`, and the `s1` in `bdKey` and
   `bdStaticUrl` goes up, never `BD_VER`, which fetches every badge again.
+  THE EIGHT MYTHICS ARE THINGS TOO, on request (`MY_SCENE`, `myKit`), made to be
+  "cleaner and not laggy": parts that never move are welded into one (`bdWeld`),
+  so anything that does move has to be marked with `K.mv` or it stands still. The
+  shelf draws two badges a frame turn about, and none while it is scrolled
+  (`bdScrolling`). The lava, embers and rainbow rings that were laid over them are
+  gone; each stands in one soft light of its own (`MY_GLOW`). Owner and The Eye
+  have shelf pictures too, made by the same tools, and no grey one.
+  THE THIRTEEN HIDDEN ONES ARE GYM KIT THAT SAYS HOW IT WAS WON, on request ("it can't
+  just be random objects"; a slot machine and a wishing lamp were turned down): `HD_SCENE`,
+  `hdKit`. A tap holds off a second one (`K.hold`) and the winning card waits for it.
+  Never give one a grey picture: its slot says ??? and that would tell.
+  THE BARBELL SQUAT HAS A BADGE EVERY 20 KG FROM 120 TO 300, on request: `SQ_SCENE`, a
+  figure in a full squat (frog, kangaroo, bull, polar bear, gorilla, rhino, elephant, golem,
+  samurai, Spartan) under a bar loaded with exactly that, sculpted in the page by `sqKit`.
+  The plates match each lifter's belt and sleeves, on request: they were a gym's own red.
+  Pounds have their own plates and pictures (`-lb`). The ids are out of order (180 is `sq6`)
+  because an id never changes; 143 became 140.
+  THE BENCH AND THE SHOULDER PRESS ARE FIGURES TOO, on request: `BP_SCENE`, the bench at 120
+  to 200 every 20 (bulldog, shark, tiger, Viking, machine), the press at 100, 120, 140 and 150
+  (bee, eagle, Valkyrie, Zeus). The bench always leans to whoever is looking (`K.lean`).
+  THE RARITY OF A LIFT GOES BY ITS WEIGHT, on request: a squat is Legendary at 120 and Mythic
+  past it, a bench Legendary at 100 and Mythic past it, a press Mythic from 100. The deadlift,
+  incline bench and row are still flat badges.
+  THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
+  medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
+  low in its tier's colour (`.lf-cv-d`; a one of one's is orange). The gold plates
+  are gone and the backs are finished instead. Every other badge is as it was.
+  A WON MEDAL COMES IN AS ITSELF, on report ("it looks like a still picture"): every
+  medal has one card (`lfUnlock`) and one entrance (`bdArrive`): rare ones as the workout
+  ends, Christmas, monthly and commoner ones when the summary closes. The live medal out of the dark, lights up as it lands, 3D foil
+  (`BD_ARR` has its colours), its own tap, one whole turn. Commoner ones throw less foil, and a
+  flat one has a dimmer room there (`bdEnv(r, q)`), or it gives the wide light back and lands pale. The still is
+  shown only where 3D fails, and whatever fails, it must LAND: an iPhone has no Escape. A Hidden one is black until it lands. Under Reduce Motion it stands
+  still, and its words must not wait on an animation: the page stops them all.
   THE CHRISTMAS MEDALS WERE STICKERS, on request rebuilt "like the globe", in 3D:
   eleven solid things (`XM_SCENE`, scene ids `xm` + the old sticker id) in the
   Festive section of Badges, on request, after the six (`lfXmAll`; no row of their own on You), earned from the log on 1 to 25 December (`lfXmEarn`).
@@ -158,6 +204,20 @@ Single-file apps that share a design system:
   lose what they hold and older phones stop reading it. Their pictures are made by
   the same two tools as the badges'. The stickers for a story are something else
   and still stickers.
+  SHARING IS PHOTOS, NOT VIDEOS, on request ("remove the videos and just do photos"):
+  a workout, the week and the month are each a still picture the size of a story in FOURTEEN
+  LOOKS (`LF_PH`, `lfPhDraw`): eight asked for as professional and modern, then six picked
+  from an earlier set (light, thin, pen, notebook, sticky notes, a receipt). The written ones
+  carry the icon in their own pen and the receipt has it printed (`sign`), on request. All draw one
+  list of facts (`lfPhWorkout`, `lfPhWeek`, `lfPhMonth`), so none can leave anything out:
+  the split, the day and hour, the figures, and every exercise with every set. Past six
+  exercises the list goes into two columns when that makes the letters larger. The picker
+  is laid out as the stickers are, small pictures five to a line, on request, and the look
+  is remembered (`lift.photo.v1`). Before that: icons sliding in, a press like a rep,
+  "+1,400" flying into the total, tiles from the accent to silver, all turned down.
+  THE MONTH STILL PLAYS IN THE APP (`lfWrapDraw`, `lfShPen`): that is a recap, not a share.
+  THE ACCENT HAS TO BE EARNED, on request: on the words it is the kg and a record,
+  never a name or an hour. A glow on names, rings, stars and rows was "way too much".
   Its site is `solva/` (`lift/about/` only forwards there): `index.html` is a bar
   over a frame, whose icon opens the looks to pick from, on request (a row of all
   eight was there first),
