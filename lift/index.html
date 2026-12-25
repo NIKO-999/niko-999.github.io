@@ -1476,7 +1476,9 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 #frBoard .fr-live-b { line-height: 1.25; white-space: nowrap; }
 /* the coins take their own press, over the row's open control. Their light stays in the card: a gold one lit half the board. */
 #frBoard .fr-row > .fr-bg { pointer-events: auto; z-index: 1; margin: -4px 0; }
-#frBoard .lf-coin img { filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+#frBoard .lf-coin img { filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)) !important; }
+/* EVERY MEDAL HERE IS LIT, and in its tier's colour, on report: the 3D ones and the Christmas ones had no light at all beside a flat one that did. One still light each, the same size for all of them, small enough to stay in the card. */
+#frBoard .lf-coin[class*="rar-"]::before { content: ''; display: block; position: absolute; inset: -34%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 78%, transparent), color-mix(in srgb, var(--gc) 34%, transparent) 55%, transparent); -webkit-mask: none; mask: none; filter: none; opacity: 1; animation: none; }
 #frBoard .fr-wk { display: block; font-weight: 700; font-size: 15px; line-height: 1.25; white-space: nowrap; }
 #frBoard .fr-wk s { text-decoration: none; font-weight: 600; color: var(--dim); }
 .fr-strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
@@ -2001,11 +2003,11 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-coin[data-m="lock"], .lf-cv-stage[data-m="lock"] { --ca: #5a5c63; --cb: #2c2d31; }
 .lf-coin img { position: absolute; inset: -6%; width: 112%; height: 112%; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); transition: transform .2s var(--ease); }
 .lf-coin img:not([src]) { display: none; }
-:root { --rt-h: #e879f9; --rt-c: #c9ced8; --rt-u: #5ff0a0; --rt-r: #6db4ff; --rt-e: #b99cff; --rt-l: #ffc94a; --rt-m: #ff7ab8; --rt-x: #ffd27a; }
-:root[data-mode="light"] { --rt-h: #a21caf; --rt-c: #555d6b; --rt-u: #0b7a43; --rt-r: #1a62c4; --rt-e: #5b3fd6; --rt-l: #8f5b00; --rt-m: #c21c5f; --rt-x: #8a5a00; }
+:root { --rt-h: #e879f9; --rt-c: #c9ced8; --rt-u: #5ff0a0; --rt-r: #6db4ff; --rt-e: #b99cff; --rt-l: #ffc94a; --rt-m: #ff7ab8; --rt-x: #ffd27a; --rt-o: #ff9a4a; }
+:root[data-mode="light"] { --rt-h: #a21caf; --rt-c: #555d6b; --rt-u: #0b7a43; --rt-r: #1a62c4; --rt-e: #5b3fd6; --rt-l: #8f5b00; --rt-m: #c21c5f; --rt-x: #8a5a00; --rt-o: #a84300; }
 /* A BADGE'S NAME WEARS ITS TIER, so the title and the glow say the same thing. Earned ones only: an unearned name stays plain. */
 .lf-bdi[data-r="c"] b, .lf-cv[data-r="c"] .lf-cv-n { color: var(--rt-c); } .lf-bdi[data-r="u"] b, .lf-cv[data-r="u"] .lf-cv-n { color: var(--rt-u); } .lf-bdi[data-r="r"] b, .lf-cv[data-r="r"] .lf-cv-n { color: var(--rt-r); }
-.lf-bdi[data-r="e"] b, .lf-cv[data-r="e"] .lf-cv-n { color: var(--rt-e); } .lf-bdi[data-r="h"] b, .lf-cv[data-r="h"] .lf-cv-n { color: var(--rt-h); } .lf-bdi[data-r="l"] b, .lf-cv[data-r="l"] .lf-cv-n { color: var(--rt-l); } .lf-bdi[data-r="m"] b, .lf-cv[data-r="m"] .lf-cv-n { color: var(--rt-m); } .lf-bdi[data-r="x"] b, .lf-cv[data-r="x"] .lf-cv-n { color: var(--rt-x); }
+.lf-bdi[data-r="e"] b, .lf-cv[data-r="e"] .lf-cv-n { color: var(--rt-e); } .lf-bdi[data-r="h"] b, .lf-cv[data-r="h"] .lf-cv-n { color: var(--rt-h); } .lf-bdi[data-r="l"] b, .lf-cv[data-r="l"] .lf-cv-n { color: var(--rt-l); } .lf-bdi[data-r="m"] b, .lf-cv[data-r="m"] .lf-cv-n { color: var(--rt-m); } .lf-bdi[data-r="x"] b, .lf-cv[data-r="x"] .lf-cv-n { color: var(--rt-x); } .lf-bdi[data-r="o"] b, .lf-cv[data-r="o"] .lf-cv-n { color: var(--rt-o); }
 /* LEVELS: the card on Home, the emblem beside a name, and the sheet that says how XP works */
 .lf-lvc { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 2px 6px; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
 .lf-lvc-e { flex: none; display: block; position: relative; width: 30px; height: 30px; } .lf-lve { display: block; overflow: visible; }
@@ -2025,7 +2027,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-lvs-f { margin-top: 12px; padding: 0 16px; } .lf-lvs-f .lf-fold-b { padding: 0; } .lf-lvs-f .lf-cap { font-size: 15px; font-weight: 600; color: var(--ink); } .lf-lvs-how[hidden] { display: none; } .lf-lvs-how { padding-bottom: 8px; }
 .lf-lvs-s { margin: 18px 0 6px; } .lf-lvs-l > div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; font-size: 15px; } .lf-lvs-l > div + div { border-top: 1px solid var(--hair); } .lf-lvs-l span { min-width: 0; } .lf-lvs-l b { flex: none; font-weight: 700; white-space: nowrap; }
 .lf-coin.rar-c { --gc: #9aa0aa; --gr: 6px; --ga: 22%; } .lf-coin.rar-u { --gc: #2ee68a; --gr: 9px; --ga: 40%; } .lf-coin.rar-r { --gc: #3d9bff; --gr: 11px; --ga: 50%; }
-.lf-coin.rar-e { --gc: #a259ff; --gr: 13px; --ga: 58%; } .lf-coin.rar-l { --gc: #ffc02e; --gr: 15px; --ga: 62%; } .lf-coin.rar-m { --gc: #ff4f8b; } .lf-coin.rar-x { --gc: #f2b94a; --gr: 5px; --ga: 45%; }
+.lf-coin.rar-e { --gc: #a259ff; --gr: 13px; --ga: 58%; } .lf-coin.rar-l { --gc: #ffc02e; --gr: 15px; --ga: 62%; } .lf-coin.rar-m { --gc: #ff4f8b; } .lf-coin.rar-x { --gc: #f2b94a; --gr: 5px; --ga: 45%; } .lf-coin.rar-h { --gc: #d946ef; --gr: 13px; --ga: 55%; } .lf-coin.rar-o { --gc: #ff7a1a; }
 .lf-coin[class*="rar-"]:not(.is-fx) img { filter: drop-shadow(0 0 var(--gr) var(--gc)) drop-shadow(0 0 calc(var(--gr) * 2) color-mix(in srgb, var(--gc) 55%, transparent)) drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
 .lf-coin[class*="rar-"]:not(.is-fx)::before { content: ''; position: absolute; inset: -22%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) var(--ga), transparent), transparent); }
 .lf-coin .lf-bdlive { position: absolute; inset: -6%; width: 112%; height: 112%; display: block; pointer-events: none; }
@@ -2039,7 +2041,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-coin.is-fx img { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gl) 70%, transparent)) drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
 @keyframes lf-breathe { 0%, 100% { opacity: .5; transform: scale(.94); } 50% { opacity: .95; transform: scale(1.04); } }
 .lf-cv-stage.is-fx { background: radial-gradient(closest-side, color-mix(in srgb, var(--gl) 40%, transparent), transparent 75%); }
-.lf-cv-tier.is-fx { color: #0d0a14; background: var(--gl); }
+.lf-cv-tier.is-fx { color: #0d0a14; background: var(--tn); } :root[data-mode="light"] .lf-cv-tier.is-fx { color: #fff; }
 .lf-coin.is-fx.is-t3::before { inset: -26%; filter: blur(8px); opacity: .9; }
 .lf-coin.is-fx.is-t3 img { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--gl) 85%, transparent)) drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
 .lf-cv-stage.is-fx.is-t3 { background: radial-gradient(closest-side, color-mix(in srgb, var(--gl) 58%, transparent), color-mix(in srgb, var(--gl) 18%, transparent) 55%, transparent 80%); }
@@ -2051,14 +2053,12 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 /* THE TWO THAT ARE ONE OF ONE: rays of light turning behind them, and nothing else. There were a shockwave, twenty-two embers and three sparks in orbit over it as well, all drawn by the page while the badge was being drawn, and they hid what they were for. */
 .lf-cv-own { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .lf-cv-own > b { position: absolute; left: 50%; top: 50%; width: min(150%, 150vh); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
-  background: repeating-conic-gradient(from 0deg, rgba(255,150,60,.34) 0deg 4deg, transparent 4deg 15deg);
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--gl) 26%, transparent) 0deg 4deg, transparent 4deg 15deg);
   -webkit-mask: radial-gradient(closest-side, #000 18%, rgba(0,0,0,.5) 45%, transparent 72%); mask: radial-gradient(closest-side, #000 18%, rgba(0,0,0,.5) 45%, transparent 72%); animation: lf-rays 26s linear infinite; }
-.lf-cv-own > b + b { background: repeating-conic-gradient(from 7deg, rgba(255,214,120,.22) 0deg 2deg, transparent 2deg 23deg); animation: lf-rays 18s linear infinite reverse, lf-raypulse 3.6s ease-in-out infinite; }
+.lf-cv-own > b + b { background: repeating-conic-gradient(from 7deg, color-mix(in srgb, var(--gl) 16%, transparent) 0deg 2deg, transparent 2deg 23deg); animation: lf-rays 18s linear infinite reverse, lf-raypulse 3.6s ease-in-out infinite; }
 @keyframes lf-rays { to { transform: translate(-50%, -50%) rotate(360deg); } }
 @keyframes lf-raypulse { 0%, 100% { opacity: .5; } 18% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .lf-cv-own > b { animation: none; } }
-.lf-cv-tier.is-fx.is-owner { color: #1a0600; background: linear-gradient(90deg, #ff2a00, #ffb347, #ff2a00); background-size: 200% 100%; animation: lf-ws-shine 2s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .lf-cv-tier.is-owner { animation: none; } }
 /* MYTHIC: a prism ring turning round it, sparks in orbit the other way,
    and the badge itself breathing through the colours of its finish */
 .lf-coin.is-fx.is-t4::before { inset: -34%; background: conic-gradient(from 0deg, #ff4f8b, #ffb347, #fff36b, #3dffb0, #4fc3ff, #a26bff, #ff4f8b);
@@ -2074,21 +2074,18 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-cv-stage.is-fx.is-t4::before { content: ''; position: absolute; left: 50%; top: 50%; width: min(120%, 120vh); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
   background: conic-gradient(from 0deg, #ff4f8b, #ffb347, #fff36b, #3dffb0, #4fc3ff, #a26bff, #ff4f8b); -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 100%); mask: radial-gradient(closest-side, #000 30%, transparent 100%);
   filter: blur(16px) saturate(1.3); opacity: .6; animation: lf-mythspin 10s linear infinite; }
-/* a scene is an object in its own weather: no ring round it */
-.lf-cv-stage.is-scene::before, .lf-coin.is-scene::before { display: none; }
+/* a scene is an object in its own weather: no ring round it. On the shelf it keeps its tier's light, as a flat one does */
+.lf-cv-stage.is-scene::before { display: none; }
 .lf-coin.is-scene .lf-myth { display: none; }
-/* A MYTHIC IS LIT IN ITS OWN COLOUR: one soft still light behind it. The rainbow ring, its blur and a glow that was worked out afresh for every frame were most of what made the shelf heavy, and they were brighter than the badge. */
+/* A MYTHIC IS LIT IN ITS TIER'S COLOUR: one soft still light behind it. The rainbow ring, its blur and a glow that was worked out afresh for every frame were most of what made the shelf heavy, and they were brighter than the badge. */
 .lf-coin.is-my.is-fx::before { display: block; inset: -26%; background: radial-gradient(closest-side, color-mix(in srgb, var(--mg) 52%, transparent), color-mix(in srgb, var(--mg) 18%, transparent) 58%, transparent); -webkit-mask: none; mask: none; filter: none; opacity: .85; animation: none; }
 .lf-coin.is-my.is-fx img { filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); animation: none; }
 .lf-cv-stage.is-my.is-fx { background: radial-gradient(closest-side, color-mix(in srgb, var(--mg) 36%, transparent), color-mix(in srgb, var(--mg) 10%, transparent) 60%, transparent 82%); }
-.lf-cv-stage.is-my .lf-cv-own > b { background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--mg) 26%, transparent) 0deg 4deg, transparent 4deg 15deg); } .lf-cv-stage.is-my .lf-cv-own > b + b { background: repeating-conic-gradient(from 7deg, rgba(255,214,120,.16) 0deg 2deg, transparent 2deg 23deg); }
-/* FESTIVE: gold light on one side of it and ice on the other, going round slowly. Quieter than a mythic's rainbow, and nothing else on the shelf is two colours */
-.lf-coin.rar-x.is-scene:not(.is-fx)::before { display: block; inset: -26%; background: conic-gradient(from 0deg, #f2b94a, #fff3d2 20%, #8fc4ff 50%, #dcecff 70%, #f2b94a); -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 100%); mask: radial-gradient(closest-side, #000 30%, transparent 100%); filter: blur(6px); opacity: .42; animation: lf-halo 14s linear infinite; }
-:root[data-mode="light"] .lf-coin.rar-x.is-scene:not(.is-fx)::before { opacity: .6; }
-.is-fest .lf-hidq { background: linear-gradient(135deg, color-mix(in srgb, #f2b94a 26%, transparent), color-mix(in srgb, #6fb0ff 26%, transparent)); color: var(--rt-x); }
-@media (prefers-reduced-motion: reduce) { .lf-coin.rar-x.is-scene::before { animation: none; } }
+
+/* FESTIVE: one soft gold light, the tier's own colour, as every other tier has. */
+.lf-coin.rar-x.is-scene:not(.is-fx)::before { display: block; inset: -26%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 45%, transparent), transparent); }
+.is-fest .lf-hidq { background: color-mix(in srgb, #f2b94a 22%, transparent); color: var(--rt-x); }
 @keyframes lf-mythspin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-.lf-cv-tier.is-fx { background: var(--gl); }
 @media (prefers-reduced-motion: reduce) { .lf-coin.is-fx::before, .lf-coin.is-fx.is-t3::before, .lf-coin.is-fx.is-t4::before, .lf-coin.is-fx.is-t4 img, .lf-myth s, .lf-cv-stage.is-fx.is-t4::before { animation: none; } }
 .lf-coin:has(img[src]) { background: none; box-shadow: none; }
 .lf-coin:active img { transform: scale(.94); }
@@ -2244,7 +2241,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
   padding: calc(var(--safe-t) + 12px) 16px calc(var(--safe-b) + 24px); }
 .lf-cv.is-up { opacity: 1; }
 .lf-cv[data-r] { --rv: #9aa0aa; background: radial-gradient(80% 58% at 50% 36%, color-mix(in srgb, var(--rv) 46%, transparent), color-mix(in srgb, var(--rv) 14%, transparent) 55%, transparent 80%), var(--bg); }
-.lf-cv[data-r="u"] { --rv: #2ee68a; } .lf-cv[data-r="r"] { --rv: #3d9bff; } .lf-cv[data-r="e"] { --rv: #a259ff; } .lf-cv[data-r="l"] { --rv: #ffc02e; } .lf-cv[data-r="m"] { --rv: #ff4f8b; } .lf-cv[data-r="x"] { --rv: #5f93e6; }
+.lf-cv[data-r="u"] { --rv: #2ee68a; } .lf-cv[data-r="r"] { --rv: #3d9bff; } .lf-cv[data-r="e"] { --rv: #a259ff; } .lf-cv[data-r="l"] { --rv: #ffc02e; } .lf-cv[data-r="m"] { --rv: #ff4f8b; } .lf-cv[data-r="x"] { --rv: #f2b94a; } .lf-cv[data-r="h"] { --rv: #d946ef; } .lf-cv[data-r="o"] { --rv: #ff7a1a; }
 :root[data-mode="light"] .lf-cv[data-r] { background: radial-gradient(80% 58% at 50% 36%, color-mix(in srgb, var(--rv) 34%, transparent), color-mix(in srgb, var(--rv) 10%, transparent) 55%, transparent 80%), var(--bg); }
 .lf-cvb { position: fixed; inset: 0; z-index: 69; background: var(--bg); opacity: 0; transition: opacity .22s; pointer-events: none; }
 .lf-cvb.is-up { opacity: 1; }
@@ -2258,20 +2255,15 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-cv-ph { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
 .lf-cv-stage canvas.lf-cv-gl { opacity: 0; transition: opacity .25s; } .lf-cv-stage canvas.lf-cv-gl.is-on { opacity: 1; }
 .lf-cv-cap { text-align: center; max-width: 360px; margin: 0 auto; }
-.lf-cv-k { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--good); }
+.lf-cv-k { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); } .lf-cv[data-r] .lf-cv-k { color: var(--tn); }
 .lf-cv-n { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 4px; }
 .lf-cv-tg { font-size: 15px; font-weight: 600; color: var(--dim); margin: 0 0 8px; }
-/* THE EYE names itself in its own colour, and says what it does under it. */
-.lf-cv.is-eye .lf-cv-n { font-size: 30px; background: linear-gradient(100deg, #ff3a00, #ffb23a 45%, #fff1c9 50%, #ffb23a 55%, #ff3a00) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(255,90,0,.55)); animation: cv-eye 5s ease-in-out infinite; }
-.lf-cv.is-eye .lf-cv-cap p { color: #ffb37a; letter-spacing: .1em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
-@keyframes cv-eye { 0%, 40% { background-position: 100% 0; } 100% { background-position: 0 0; } }
-@media (prefers-reduced-motion: reduce) { .lf-cv.is-eye .lf-cv-n { animation: none; } }
 .lf-cv-cap p { color: var(--dim); font-size: 14px; line-height: 1.45; margin: 0; } .lf-cv-cap p:empty { display: none; }
 /* the day a special one was won: its tier's colour, with a light behind it that breathes. Only the light's opacity moves, so it costs nothing to draw */
-.lf-cv-d { position: relative; display: block; width: fit-content; margin: 8px auto 0; font-size: 14px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--dc) 82%, #fff); text-shadow: 0 0 14px color-mix(in srgb, var(--dc) 55%, transparent); }
+.lf-cv-d { position: relative; display: block; white-space: nowrap; width: fit-content; margin: 8px auto 0; font-size: 14px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--dc) 82%, #fff); text-shadow: 0 0 14px color-mix(in srgb, var(--dc) 55%, transparent); }
 .lf-cv-d::before { content: ''; position: absolute; inset: -14px -34px; z-index: -1; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--dc) 34%, transparent), transparent); animation: lf-dayglow 4.4s ease-in-out infinite; }
 @keyframes lf-dayglow { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
-.lf-cv-d.is-one { --dc: #ff9a4a !important; } :root[data-mode="light"] .lf-cv-d.is-one { --dc: #a84300 !important; } :root[data-mode="light"] .lf-cv-d { color: color-mix(in srgb, var(--dc) 62%, #000); text-shadow: 0 0 12px color-mix(in srgb, var(--dc) 30%, transparent); }
+:root[data-mode="light"] .lf-cv-d { color: color-mix(in srgb, var(--dc) 62%, #000); text-shadow: 0 0 12px color-mix(in srgb, var(--dc) 30%, transparent); }
 @media (prefers-reduced-motion: reduce) { .lf-cv-d::before { animation: none; opacity: .75; } }
 .lf-cv:focus, .lf-cv-stage:focus { outline: none; }
 .lf-cv-stage:focus-visible { outline: 2px solid var(--focus); outline-offset: -6px; border-radius: 24px; }
@@ -8280,7 +8272,7 @@ function lfUnlock(pk, done) {
   var x = pk.x, r = x.b.r || 'r', rt = BD_RT[r], mon = x.b.k === 'month', what = x.b.sk ? 'Christmas medal' : mon ? 'Medal won' : rt.n;
   var v = el('<div class="lf-ul" role="dialog" aria-modal="true"><div class="lf-ul-st"><div class="lf-ul-rays"></div><div class="lf-ul-halo"></div><div class="lf-ul-ring"></div><div class="lf-ul-md"><img alt=""></div>' + (r === 'h' ? '<div class="lf-ul-q" aria-hidden="true">?</div>' : '') + '</div>'
     + '<div class="lf-ul-tx"><div class="lf-ul-k"><i></i><span></span></div><div class="lf-ul-n"></div><p class="lf-ul-d"></p><p class="lf-ul-also" hidden></p><div class="lf-ul-b"><button type="button" class="lf-ul-sh">See shelf</button><button type="button" class="is-go lf-ul-ok">Nice</button></div></div></div>');
-  v.classList.add('is-' + r); v.style.setProperty('--c', mon ? x.b.c : rt.c);
+  v.classList.add('is-' + r); v.style.setProperty('--c', rt.c);
   v.setAttribute('aria-label', (x.b.sk || mon ? what : rt.n + ' badge earned') + ': ' + x.b.n);
   $('.lf-ul-k span', v).textContent = what; $('.lf-ul-n', v).textContent = x.b.n; $('.lf-ul-d', v).textContent = x.b.d || '';
   /* the rest are named, and a long list says how many more there were: a record brought in from elsewhere can win thirty at once */
@@ -9596,7 +9588,7 @@ function lfWeekSheet(m) {
   });
   if (met && prs.length) { var pl = el('<div class="lf-fin-l" id="lfWsPr"><div class="lf-cap">Records this week</div><div class="lf-tags"></div></div>'); prs.forEach(function (n) { $('.lf-tags', pl).appendChild(lfTag(['pr', n])); }); b.appendChild(pl); }
   var got = lfBadges().concat(lfMedals()).filter(function (x) { return x.d && x.d >= a && x.d <= z; });
-  if (met && got.length) { var bl = el('<div class="lf-fin-l" id="lfWsBg"><div class="lf-cap">Badges this week</div><div class="lf-ws-coins"></div></div>'); got.forEach(function (x) { var it = el('<div class="lf-bdi"><b></b></div>'); if (x.d && x.b.r) it.dataset.r = x.b.r; it.insertBefore(lfCoinBtn(x, 56), it.firstChild); $('b', it).textContent = x.b.n; $('.lf-ws-coins', bl).appendChild(it); }); b.appendChild(bl); }
+  if (met && got.length) { var bl = el('<div class="lf-fin-l" id="lfWsBg"><div class="lf-cap">Badges this week</div><div class="lf-ws-coins"></div></div>'); got.forEach(function (x) { var it = el('<div class="lf-bdi"><b></b></div>'); if (x.d && x.b.r) it.dataset.r = bdTone(x.b); it.insertBefore(lfCoinBtn(x, 56), it.firstChild); $('b', it).textContent = x.b.n; $('.lf-ws-coins', bl).appendChild(it); }); b.appendChild(bl); }
   var done = el('<button type="button" class="lf-btn is-log is-full" id="lfWsDone">' + (met ? 'On to next week' : 'Done') + '</button>');
   var shr = el('<button type="button" class="lf-btn is-full" id="lfWsShare">Share to story</button>');
   var s = lfSheet({ title: '', body: b, foot: [shr, done], full: true, cls: 'lf-wsh' }); s.el.classList.add(met ? 'is-met' : 'is-miss');
@@ -17272,6 +17264,8 @@ function lfRenderFr() {
 }
 /* THE OWNER BADGE is unlocked by one link, opened once on the owner's
    phone: the day it was opened is kept, and the link leaves the bar. */
+/* THE DAY SOLVA WAS MADE, which is the day the two one of ones say they were won, on request: they said the day the owner's link was opened */
+var LF_BORN = '2026-11-01';
 function lfOwner() { try { var v = localStorage.getItem('lift.owner.v1'); return v && /^\d{4}-\d\d-\d\d$/.test(v) ? v : ''; } catch (e) { return ''; } }
 function lfOwnerLink() {
   if (location.hash !== '#owner-k7q4x9lz') return false;
@@ -17473,6 +17467,9 @@ var BD_RT = { c: { n: 'Common', c: '#9aa0aa', m: '#bfc5cf', fx: '', t: 1 }, u: {
   e: { n: 'Epic', c: '#8b7cff', m: '#b88cff', fx: 'galaxy', t: 2 }, l: { n: 'Legendary', c: '#ffc94a', m: '#f0b93a', fx: 'molten', t: 2 }, m: { n: 'Mythic', c: '#ff4f8b', m: '#ff5fa2' }, h: { n: 'Hidden', c: '#d946ef', m: '#e879f9', fx: '', t: 4 },
   /* FESTIVE: five days a year and all of them together. Not a rung either: each is an object of its own (BD_SCENE) */
   x: { n: 'Festive', c: '#f2b94a', m: '#f2b94a', fx: '', t: 1 } };
+/* ONE MEDAL, ONE COLOUR, on request: its tier's, in the pill, the line over the name, the name, the day, the light behind it and the bar under it. A one of one is a tier of its own here ('o', orange), though the record keeps it as a Mythic. */
+function bdTone(b) { return b.t === 5 ? 'o' : b.r || 'r'; }
+function bdGlow(b) { return b.t === 5 ? '#ff7a1a' : BD_RT[b.r || 'r'].c; }
 var BD_LAD = [
   ['wo', ['wo10', 'wo50', 'wo100', 'wo250', 'wo500']],
   ['st', ['st4', 'st12', 'st26', 'st52', 'ouroboros']],
@@ -18244,7 +18241,7 @@ function lfBadges() {
     }); });
     L.top = top;
   });
-  var own = lfOwner(); if (own) { won('owner', own); won('creator', own); }
+  var own = lfOwner(); if (own) { won('owner', LF_BORN); won('creator', LF_BORN); }
   if (S.slay) won('slayer', S.slay);
   if (vol >= 1e7) { var vv = 0; ws.some(function (w) { vv += woVol(w); if (vv >= 1e7) { won('v10m', w.d); return true; } return false; }); }
   var stBest = 0, stRun = 0;
@@ -20496,8 +20493,6 @@ var MY_SCENE = {
     var BT = K.group(.0, .74, 0, G); K.add(K.turn([[0, -.08], [.12, -.08], [.12, .06], [.0, .06]]), K.goldS, 0, 0, 0, BT); var bt = K.mv(K.group(0, .05, 0, BT)); K.add(K.turn([[0, 0], [.17, 0], [.19, .03], [.19, .09], [.15, .13], [0, .145]]), K.gold, 0, 0, 0, bt); K.add(K.turn([[0, 0], [.1, 0], [.07, .045], [0, .05]], 8), K.stone('#ff2fa0'), 0, .14, 0, bt); K.many(new T.OctahedronGeometry(.045), K.stone('#ff3aa8'), 14, function (i, o) { var a = (i + .5) / 14 * 6.28319; o.position.set(.742 * Math.cos(a), .742 * Math.sin(a), .01); if (Math.sin(a) > .93 || Math.sin(a) < -.93) o.scale.setScalar(0); }, G); K.hoop(.13, .032, K.gold, 0, -.87, 0, G); var bp = K.add(new T.CircleGeometry(.6, K.seg), K.mat('#2c0a72', .1, .6), 0, 0, -.206, G); bp.rotation.y = Math.PI; K.hoop(.5, .012, K.gold, 0, 0, -.21, G); K.hoop(.36, .012, K.gold, 0, 0, -.21, G); K.many(new T.OctahedronGeometry(.026), K.stone('#ff3aa8'), 16, function (i, o) { var a = i / 16 * 6.28319; o.position.set(.43 * Math.cos(a), .43 * Math.sin(a), -.212); }, G); K.add(K.star(5, .25, .105, .04), K.gold, 0, 0, -.23, G); var bs = K.add(new T.OctahedronGeometry(.07), K.stone('#ff3aa8'), 0, 0, -.27, G); bs.scale.z = .6; K.burst(26, .05, ['#ffd86b', '#ff7ad0', '#a890ff'], 0); K.fit(.92, -.02);
     A.add(function (t) { var s = K.hit(t), d = [5, 0, 0, 0, 0, 0]; bt.position.y = .05 - (s < .4 ? Math.sin(s / .4 * Math.PI) * .07 : 0); wh.forEach(function (g, i) { var f = s < 9 ? 1 - Math.pow(1 - Math.min(1, s / (1.2 + (5 - i) * .22)), 3) : 1; g.rotation.x = .314159 + d[i] * .628319 - (1 - f) * 6.28319 * (2 + i); }); G.rotation.z = Math.sin(t * .8) * .04 + K.wob(t, .05, 18, 3); }); }
 };
-/* the light each stands in */
-var MY_GLOW = { owner: '#ff6a1a', slayer: '#7c4bff', creator: '#ff7a14', v5m: '#7a5cff', v10m: '#a14bff', st52: '#ff8a1f', leviathan: '#19c3c6', ouroboros: '#2fd070', rp500k: '#8a4bff' };
 Object.keys(MY_SCENE).forEach(function (k) { BD_SCENE[k] = function (A, b) { MY_SCENE[k](A, b); bdWeld(A.g); }; });
 /* ═══ THE HIDDEN ONES, TO THE GOLD STANDARD (docs/MEDALS-GOLD-STANDARD.md) ═══ thirteen badges nobody is told about until they are won. A first set was things of the day (a slot machine, a wishing lamp) and was turned down: "it can't just be random objects". So each of these is a piece of the gym first, and the way it is won is the shape it takes. */
 function hdKit(A, b) {
@@ -21464,11 +21459,11 @@ function lfCoinBtn(x, size) {
   b.style.setProperty('--cs', size + 'px'); b.dataset.b = x.b.id; b.dataset.m = x.d ? x.b.k : 'lock';
   if (x.d && x.b.t > 1) b.classList.add('is-t' + x.b.t);
   if (x.d && BD_SCENE[x.b.id]) b.classList.add('is-scene');
-  if (x.d && MY_SCENE[x.b.id]) { b.classList.add('is-my'); b.style.setProperty('--mg', MY_GLOW[x.b.id]); }
+  if (x.d && MY_SCENE[x.b.id]) { b.classList.add('is-my'); b.style.setProperty('--mg', bdGlow(x.b)); }
   if (x.b.sk) b.classList.add('is-xm');
-  if (x.d) b.classList.add('rar-' + (x.b.r || 'r'));
-  if (x.d && x.b.fx) { b.classList.add('is-fx'); b.style.setProperty('--gl', x.b.r === 'm' ? BD_RT.m.c : BD_FXGL[x.b.fx]); }
-  else if (x.d && x.b.sn) { b.classList.add('is-sn'); b.style.setProperty('--gl', x.b.c || BD_KIND[x.b.k].c); }
+  if (x.d) b.classList.add('rar-' + bdTone(x.b));
+  if (x.d && x.b.fx) { b.classList.add('is-fx'); b.style.setProperty('--gl', bdGlow(x.b)); }
+  else if (x.d && x.b.sn) { b.classList.add('is-sn'); b.style.setProperty('--gl', bdGlow(x.b)); }
   if (x.d && !x.fr && lfShow().indexOf(x.b.id) >= 0) b.classList.add('is-sc');
   b.setAttribute('aria-label', x.b.n + (x.b.lv ? ', level ' + x.b.lv : '') + (x.d ? ', earned ' + fmtDay(x.d) : ', not yet earned') + '. Open');
   bdStill(x, $('img', b));
@@ -21488,7 +21483,7 @@ function lfBdNextLine(x) {
   var f = Math.max(0, Math.min(1, tgt.p[0] / tgt.p[1])), r = el('<div class="lf-cv-nx"><div></div><i class="lf-cv-bar" aria-hidden="true"><u></u></i></div>');
   $('div', r).innerHTML = (sole ? '' : 'Next: <b></b> \u00b7 ') + '<span></span>';
   if (!sole) $('b', r).textContent = tgt.b.n; $('span', r).textContent = lfBadgeProg(tgt);
-  $('u', r).style.width = Math.round(f * 100) + '%'; $('u', r).style.background = tgt.b.c || BD_KIND[tgt.b.k].c;
+  $('u', r).style.width = Math.round(f * 100) + '%'; $('u', r).style.background = 'var(--rt-' + bdTone(x.b) + ')';
   r.setAttribute('aria-label', (sole ? '' : 'Next: ' + tgt.b.n + ', ') + lfBadgeProg(tgt));
   return r;
 }
@@ -21502,15 +21497,13 @@ function lfCoinView(x) {
   var v = el('<div class="lf-cv" role="dialog" aria-modal="true"><button type="button" class="lf-cv-x" aria-label="Close">' + IC.x + '</button><div class="lf-cv-stage"></div>'
     + '<div class="lf-cv-cap"><div class="lf-cv-k"></div><div class="lf-cv-n"></div><p></p><div class="lf-cv-h">Drag to spin · tap to flip</div></div></div>');
   var kd = $('.lf-cv-k', v); kd.textContent = x.r ? 'Personal best' : x.d ? (x.b.sk ? 'Christmas medal' : x.b.r === 'x' ? 'Holiday' : x.b.r === 'h' ? (/^(valentine|lunar|easter|halloween|stpat)$/.test(x.b.id) ? 'Holiday' : 'Secret') : BD_KIND[x.b.k].n) : x.b.k === 'month' ? 'This month' : 'Not yet earned';
-  if (x.d) kd.style.color = x.b.r === 'x' ? 'var(--rt-x)' : x.b.c || BD_KIND[x.b.k].c;
-  $('.lf-cv-n', v).textContent = x.b.n; if (x.d && x.b.r) v.dataset.r = x.b.r; if (BD_TAG[x.b.id]) { var tg = el('<div class="lf-cv-tg"></div>'); tg.textContent = BD_TAG[x.b.id]; $('.lf-cv-n', v).after(tg); } if (x.b.id === 'creator' && x.d) v.classList.add('is-eye');
+  v.style.setProperty('--tn', 'var(--rt-' + bdTone(x.b) + ')');
+  $('.lf-cv-n', v).textContent = x.b.n; if (x.d) v.dataset.r = bdTone(x.b); if (BD_TAG[x.b.id]) { var tg = el('<div class="lf-cv-tg"></div>'); tg.textContent = BD_TAG[x.b.id]; $('.lf-cv-n', v).after(tg); }
   /* THE PILL NAMES THE TIER, in its colour, and the level if the badge is one of a run */
   { var rt = BD_RT[x.b.r || 'r'], tl = el('<span class="lf-cv-tier is-fx"></span>');
-    if (x.b.t === 5) tl.classList.add('is-owner');
-    tl.textContent = x.b.t === 5 ? 'One of one' : rt.n + (x.b.lv ? ' \u00b7 Level ' + x.b.lv : '');
-    tl.style.setProperty('--gl', rt.c);
-    /* a Christmas medal says so on the next line: the tier over it was the same thing twice */
-    if (!x.b.sk) $('.lf-cv-cap', v).insertBefore(tl, $('.lf-cv-k', v)); }
+    tl.textContent = rt.n + (x.b.lv ? ' \u00b7 Level ' + x.b.lv : '');
+    /* a Christmas medal says so on the next line: the tier over it was the same thing twice. A ONE OF ONE, on request, is its name and its day and nothing else */
+    if (x.b.t === 5) kd.remove(); else if (!x.b.sk) $('.lf-cv-cap', v).insertBefore(tl, kd); }
   /* THE SHOWCASE: three of yours, chosen here, are what friends see */
   if (x.d && !x.fr && BADGE[x.b.id]) {
     var scb = el('<button type="button" class="lf-btn lf-cv-sc" id="lfShowBtn"></button>');
@@ -21528,18 +21521,18 @@ function lfCoinView(x) {
     var eb = el('<button type="button" class="lf-btn lf-cv-sc" id="lfSkEq"></button>'), paintEq = function () { var on = lfShowSk().indexOf(x.b.sk) >= 0; eb.textContent = on ? 'On your profile \u00b7 take off' : 'Put on your profile'; eb.classList.toggle('is-ink', !on); eb.setAttribute('aria-pressed', on ? 'true' : 'false'); };
     eb.addEventListener('click', function () { lfSkToggle(x.b.sk); paintEq(); }); paintEq(); $('.lf-cv-cap', v).insertBefore(eb, $('.lf-cv-h', v));
   }
-  /* THE DAY YOU WON IT, on request, is a line of its own on the special ones (festive, the Christmas medals, the Mythics), softly lit in the colour of its tier; a one of one's is its own orange. Every other badge says it in the sentence, and carries it on its back. */
+  /* THE DAY YOU WON IT, on request, is a line of its own on the special ones (festive, the Christmas medals, the Mythics), softly lit in the colour of its tier; a one of one's is orange. Every other badge says it in the sentence, and carries it on its back. */
   var own1 = x.d && BD_SCENE[x.b.id];
-  if (own1) { var dl = el('<div class="lf-cv-d"></div>'), dd = parseYmd(x.d); dl.textContent = 'Earned ' + dd.getDate() + ' ' + MON[dd.getMonth()] + ' ' + dd.getFullYear(); dl.style.setProperty('--dc', 'var(--rt-' + (x.b.r || 'x') + ')'); if (x.b.t === 5) dl.classList.add('is-one'); $('p', v).after(dl); }
-  $('p', v).textContent = x.b.id === 'creator' && x.d ? '' : x.b.d + (own1 ? '' : x.d ? (x.r ? ' Set ' : ' Earned ') + fmtDay(x.d) + '.' : x.b.k === 'month' && x.p ? ' ' + x.p[0] + ' of ' + x.p[1] + ' weeks so far.' : x.p && x.p[1] > 1 ? ' ' + lfBadgeProg(x) + ' so far.' : '');
+  if (own1) { var dl = el('<div class="lf-cv-d"></div>'), dd = parseYmd(x.d); dl.textContent = 'Earned ' + dd.getDate() + ' ' + MON[dd.getMonth()] + ' ' + dd.getFullYear(); dl.style.setProperty('--dc', 'var(--tn)'); $('p', v).after(dl); }
+  $('p', v).textContent = x.b.t === 5 ? '' : x.b.d + (own1 ? '' : x.d ? (x.r ? ' Set ' : ' Earned ') + fmtDay(x.d) + '.' : x.b.k === 'month' && x.p ? ' ' + x.p[0] + ' of ' + x.p[1] + ' weeks so far.' : x.p && x.p[1] > 1 ? ' ' + lfBadgeProg(x) + ' so far.' : '');
   var vb = el('<div class="lf-cvb" aria-hidden="true"></div>'); document.body.appendChild(vb);
   document.body.appendChild(v); document.body.classList.add('lf-lock');
   requestAnimationFrame(function () { v.classList.add('is-up'); vb.classList.add('is-up'); });
   var stage = $('.lf-cv-stage', v), raf = 0, r = null, aw = null, done = false;
   if (x.d && x.b.t > 1) stage.classList.add('is-t' + x.b.t);
   if (x.d && BD_SCENE[x.b.id]) stage.classList.add('is-scene');
-  if (x.d && MY_SCENE[x.b.id]) { stage.classList.add('is-my'); stage.style.setProperty('--mg', MY_GLOW[x.b.id]); }
-  if (x.d && x.b.fx) { stage.classList.add('is-fx'); stage.style.setProperty('--gl', BD_FXGL[x.b.fx]); }
+  if (x.d && MY_SCENE[x.b.id]) { stage.classList.add('is-my'); stage.style.setProperty('--mg', bdGlow(x.b)); }
+  if (x.d && x.b.fx) { stage.classList.add('is-fx'); stage.style.setProperty('--gl', bdGlow(x.b)); }
   if (x.d && x.b.t === 5) {
     var own = el('<div class="lf-cv-own" aria-hidden="true"><b></b><b></b></div>');
     stage.insertBefore(own, stage.firstChild);
@@ -21662,14 +21655,14 @@ function lfNkMark(row, n) {
   return row;
 }
 /* ── A MEDAL ARRIVES ── the entrance a won one makes, on request: the medal itself, at the size and finish it has when it is opened, and no picture of it at any point. It comes up out of the dark as a turning shape, passes a little too close and settles; as it faces you the lights come up, foil goes off all round it, in front and behind, and it does its own thing (a present opens, a fire leaps). Then one whole turn, and the slow spin it keeps. */
-var BD_ARR = { xmaseve: ['#ffffff', '#bfe0ff', '#ffcf5a'], xmas: ['#ffcf5a', '#e0122c', '#0b9a50'], boxday: ['#e0122c', '#ffffff', '#ffcf5a'], nyeve: ['#ffcf5a', '#dfe6f2', '#5a76ff'], nyday: ['#ffcf5a', '#ff5fa2', '#58c4ff'], festive: ['#bfe9ff', '#ffffff', '#ffcf5a'], owner: ['#ff6a1a', '#ffcf5a', '#26262c'], creator: ['#ff8a2a', '#ffcf5a', '#c8102e'], slayer: ['#8a4bff', '#ffcf5a', '#ff5fc0'],
+var BD_ARR = { xmaseve: ['#ffffff', '#bfe0ff', '#ffcf5a'], xmas: ['#ffcf5a', '#e0122c', '#0b9a50'], boxday: ['#e0122c', '#ffffff', '#ffcf5a'], nyeve: ['#ffcf5a', '#dfe6f2', '#5a76ff'], nyday: ['#ffcf5a', '#ff5fa2', '#58c4ff'], festive: ['#bfe9ff', '#ffffff', '#ffcf5a'], slayer: ['#8a4bff', '#ffcf5a', '#ff5fc0'],
   valentine: ['#e0122c', '#ff9ac0', '#ffcf5a'], lunar: ['#e0122c', '#ffcf5a', '#ffcf5a'], easter: ['#5a35e0', '#ff9ac0', '#ffcf5a'], halloween: ['#ff7a10', '#5a20c0', '#ffcf5a'], stpat: ['#12b050', '#ffcf5a', '#ffcf5a'], witching: ['#6a35e0', '#ffcf5a', '#9aff5a'], marathon: ['#ffcf5a', '#2a5ae0', '#ffffff'],
   lucky7: ['#e0122c', '#ffcf5a', '#ffffff'], mirror: ['#58a4ff', '#dfe6f2', '#ffcf5a'], piday: ['#c8102e', '#ffcf5a', '#ffe0a8'], clockwork: ['#12a090', '#ffcf5a', '#e0122c'], eleven: ['#d9772e', '#ffcf5a', '#ffffff'], five5: ['#e0122c', '#0a90c0', '#12b050', '#ffcf5a', '#ffffff'],
   sq2: ['#12a848', '#ffcf5a', '#d6e6a0'], sq3: ['#b8541c', '#2a6ae0', '#ffcf5a'], sq4: ['#8a1a14', '#ffcf5a', '#ffffff'], sq6: ['#ffffff', '#3a7ae8', '#ffcf5a'], sq5: ['#6a35e0', '#c8ced8', '#ffcf5a'], sq7: ['#9aa8b8', '#12a090', '#ffcf5a'], sq8: ['#2a6ae0', '#8a35d0', '#ffcf5a'], sq9: ['#ff5a14', '#ffb03a', '#3a3c44'], sq10: ['#d00c22', '#ffcf5a', '#ffb0c8'], sq11: ['#d00c22', '#ffcf5a', '#e8a04a'] ,
   fb3: ['#b9763a', '#2a5ad8', '#ffcf5a'], fb4: ['#3a8ab0', '#ffffff', '#12a090'], fb5: ['#ff8a1a', '#16110a', '#12a848'], fb6: ['#d08a1c', '#aab4c2', '#ffffff'], fb7: ['#38e0ff', '#ffcf5a', '#e6ecf3'], oh4: ['#ffc21a', '#16110a', '#fff0b0'], oh5: ['#8f5a28', '#ffffff', '#12a090'], oh6: ['#2a6ae0', '#e6ecf3', '#ffcf5a'], oh7: ['#fff08a', '#ffffff', '#ffcf5a'] };
 function bdArrive(K, aw, x) {
   var T = BD3, H = new T.Group(), scn = !!BD_SCENE[x.b.id], LAND = .96, heavy = x.b.r === 'm';
-  var cols = BD_ARR[x.b.id] || (x.b.sk ? BD_ARR.xmas : [MY_GLOW[x.b.id] || (x.b.r ? BD_RT[x.b.r].c : x.b.c || BD_RT.r.c), '#ffcf5a', '#ffffff']), much = { c: .4, u: .55, r: .75 }[x.b.r] || 1; /* the rarer it is, the more goes off round it */
+  var cols = BD_ARR[x.b.id] || (x.b.sk ? BD_ARR.xmas : [bdGlow(x.b), bdMixHex(bdGlow(x.b), .5), '#ffffff']), much = { c: .4, u: .55, r: .75 }[x.b.r] || 1; /* the rarer it is, the more goes off round it */
   H.add(aw); K.sc.add(H); var room = K.sc.environment; if (!scn) { K.quiet = K.quiet || {}; /* a pale face wants its number dark and a deep one wants it bright */ var dim = /^[cl]$/.test(x.b.r) || x.b.k === 'month' ? .3 : .5; K.sc.environment = K.quiet[dim] || (K.quiet[dim] = bdEnv(K.r, dim)); }
   /* what makes its own light (a lamp's smoke, the glass of a mirror) takes no notice of the room, and gave a hidden one away before it landed: until then, the clear ones are not there and the solid ones are black */
   var own = [], blk = null, hush = function (on) { if (!on === !blk) return; if (on) { blk = new T.MeshBasicMaterial({ color: 0, side: T.DoubleSide }); aw.traverse(function (m) { var q = m.material; if (!q || q.length || !(q.isShaderMaterial || q.toneMapped === false || q.transparent)) return; own.push([m, q, m.visible]); if (q.transparent) m.visible = false; else m.material = blk; }); } else { own.forEach(function (o) { o[0].material = o[1]; o[0].visible = o[2]; }); own = []; blk.dispose(); blk = null; } };
@@ -21793,7 +21786,7 @@ function lfRecordCard() {
     if (!all.length) { bd.appendChild(el('<p class="lf-lab" style="margin:10px 0 4px">Log a weighted set and its plaque goes here.</p>')); return; }
     var g = el('<div class="lf-bdg"></div>'); bd.appendChild(g);
     all.forEach(function (x) {
-      var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = x.b.r;
+      var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = bdTone(x.b);
       it.insertBefore(btn, it.firstChild);
       $('b', it).textContent = x.b.n; $('span', it).textContent = x.b.gl + ' ' + S.unit + ' \u00d7 ' + x.r.r;
       g.appendChild(it);
@@ -21844,7 +21837,7 @@ function lfMedalCard() {
     if (!all.length) { bd.appendChild(el('<p class="lf-lab" style="margin:10px 0 4px">Hit your goal every week of a month to win its medal.</p>')); return; }
     var g = el('<div class="lf-bdg"></div>'); bd.appendChild(g);
     all.forEach(function (x) {
-      var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = x.b.r;
+      var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = bdTone(x.b);
       if (!x.d) { var f = Math.min(1, x.p[0] / Math.max(1, x.p[1])), C = 2 * Math.PI * 45; btn.insertAdjacentHTML('beforeend', '<svg class="lf-bdr" viewBox="0 0 94 94" aria-hidden="true"><circle class="bg" cx="47" cy="47" r="45"/><circle class="fg" cx="47" cy="47" r="45" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - f)) + '"/></svg>'); }
       it.insertBefore(btn, it.firstChild);
       $('b', it).textContent = x.b.n; $('span', it).textContent = x.d ? x.b.bk[0] : x.p[0] + ' / ' + x.p[1] + ' weeks';
@@ -21947,7 +21940,7 @@ function lfBadgeItem(x) {
     return hq;
   }
   {
-      var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = x.b.r;
+      var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = bdTone(x.b);
       if (!x.d && x.p && x.p[1] > 1) {
         var f = Math.min(1, x.p[0] / x.p[1]), C = 2 * Math.PI * 45;
         btn.insertAdjacentHTML('beforeend', '<svg class="lf-bdr" viewBox="0 0 94 94" aria-hidden="true"><circle class="bg" cx="47" cy="47" r="45"/><circle class="fg" cx="47" cy="47" r="45" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - f)) + '"/></svg>');
