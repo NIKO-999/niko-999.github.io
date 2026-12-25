@@ -154,6 +154,12 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  THE NAME IS DRAWN ONE WAY, on request ("that's the font standard that I want for our
+  app"): Solva, one capital, Inter at 650 and tight, a soft light in the app's colour behind
+  it, sliding out from behind the icon in one piece where it has an entrance, as the site's
+  new scroll ends. `lfName` in `lift/` is the only place it is given a face (`LF_NM` the
+  figures); the photos, the month and the backs of the medals all ask it. Printed or
+  engraved it has no light. Never SOLVA, and Inter in the Solvas look too.
   ANY IPHONE SHOWN, in a video, an ad, the site, a mock-up or a store picture, is the
   gold standard one, on request ("make this the golden standard"): READ
   `docs/IPHONE-GOLD-STANDARD.md` FIRST. `tools/iphone/phone3d.js` is the phone and
@@ -237,6 +243,17 @@ Single-file apps that share a design system:
   THE MONTH STILL PLAYS IN THE APP (`lfWrapDraw`, `lfShPen`): that is a recap, not a share.
   THE ACCENT HAS TO BE EARNED, on request: on the words it is the kg and a record,
   never a name or an hour. A glow on names, rings, stars and rows was "way too much".
+  ITS SITE IS THE EARTH AT NIGHT (`solva/world.html`), on request: one page scrolled
+  through, where the phone comes apart and goes back together, turns into a shooting star,
+  and the app's parts come out of it one by one; it ends on the icon in a ring of light with
+  Solva sliding out. It opens in gold. `stage.js` holds the scenes and `world.html` this
+  page's words and moves; `star.js` the 3D phone and star, `world.js` and `arcs.js` the
+  Earth. `recap.js` is the app's own month, made by `tools/site/recap.py`, so a change to
+  `lfWrapDraw` or `lfShPen` means running that again; there the name sits in the corner from
+  the start, on request, because it is too small for its entrance. With no 3D the page still
+  runs. Privacy and Credits stay at its foot: two licences ask for it. `colour.html` was the
+  site before and nothing links to it; `tools/instagram` still films from it. What follows
+  is about that page and `site.html`, except the bar over them.
   Its site is `solva/` (`lift/about/` only forwards there): `index.html` is a bar
   over a frame, whose icon opens the looks to pick from, on request (a row of all
   eight was there first),
