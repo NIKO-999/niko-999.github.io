@@ -32,12 +32,14 @@ struct Fit {
     let u: CGFloat
     /// where the page starts, under the time
     let top: CGFloat
-    /// THE TIME IS NOT AT ONE HEIGHT: the Series 10 and 11 (187x223, 208x248) write it nine points lower than every Watch before them.
-    let low: Bool
-    init(_ s: CGSize, safe: CGFloat = 0) {
+    /// THE TIME IS NOT AT ONE HEIGHT, and nothing in watchOS says where it is, so its middle was read off a picture of each: 40, 44, 41, 42, 45, 46mm and the Ultras.
+    /// The safe area is no guide: on the 40mm it keeps twelve points more than the time needs.
+    let clock: CGFloat
+    static let clocks: [(CGFloat, CGFloat)] = [(197, 16), (224, 17), (215, 21), (223, 22), (242, 23.5), (248, 25.5), (251, 28.5), (257, 28.5)]
+    init(_ s: CGSize) {
         size = s; u = max(-0.6, min(1.3, (s.height - 215) / 33))
-        low = abs(s.height - 248) < 1 || abs(s.height - 223) < 1
-        top = max(29 + 3 * u, low ? 38 : 0, min(safe, 42))
+        clock = Fit.clocks.min { abs($0.0 - s.height) < abs($1.0 - s.height) }!.1
+        top = clock + 12.5
     }
     func callAsFunction(_ small: CGFloat, _ big: CGFloat) -> CGFloat { small + (big - small) * u }
     /// the screen's own corner
@@ -52,13 +54,13 @@ struct Screen<C: View>: View {
     @ViewBuilder let content: (Fit) -> C
     var body: some View {
         GeometryReader { g in
-            let i = g.safeAreaInsets, f = Fit(CGSize(width: g.size.width + i.leading + i.trailing, height: g.size.height + i.top + i.bottom), safe: i.top)
+            let i = g.safeAreaInsets, f = Fit(CGSize(width: g.size.width + i.leading + i.trailing, height: g.size.height + i.top + i.bottom))
             ZStack(alignment: .topLeading) {
                 Color.black
                 content(f)
                 if !title.isEmpty {
                     Text(title).font(sk.font(14, .medium)).foregroundColor(tint ?? sk.dim).lineLimit(1)
-                        .frame(height: 18).offset(x: f(23, 27), y: f.low ? 17 : f(8, 9))
+                        .frame(height: 18).offset(x: f(23, 27), y: f.clock - 8.5)
                 }
             }.frame(width: f.size.width, height: f.size.height).offset(x: -i.leading, y: -i.top)
         }.background(Color.black.ignoresSafeArea())
@@ -317,8 +319,11 @@ struct SetScreen: View {
                         last
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(act.ex ?? "").font(sk.font(15, .medium)).foregroundColor(sk.ink).lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity, alignment: .leading)
-                        HStack(spacing: 6) { last; Spacer(minLength: 0); Dots(sk: sk, act: act) }
+                        Text(act.ex ?? "").font(sk.font(15, .medium)).foregroundColor(sk.ink).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading)
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 6) { last.fixedSize(); Spacer(minLength: 0); Dots(sk: sk, act: act) }
+                            HStack(spacing: 6) { Text(act.last ?? "").font(sk.font(13)).foregroundColor(sk.dim).lineLimit(1); Spacer(minLength: 0); Dots(sk: sk, act: act) }
+                        }
                     }
                 }.padding(.horizontal, f(13, 15)).padding(.top, f(8, 11))
                 HStack(spacing: gap) {
