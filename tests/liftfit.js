@@ -1787,7 +1787,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await slide(q, '#lfZnRows .lf-vnt'); await q.waitForTimeout(150);
     await slide(q, '#lfZnRows .lf-vnt'); await q.waitForTimeout(150);
     ok('a detailed explanation is behind a slide, and only then: range, direct, indirect and effective', await q.locator('#lfZnRows .lf-vnd').count() === 1 && /Range \d+.\d+\. The exercises give it .* effective\./.test(await q.textContent('#lfZnRows .lf-vnd')));
-    await slide(q, '#lfZnRows .lf-vnt'); await q.waitForTimeout(800); /* it shuts on the shutter before it is taken out */
+    await slide(q, '#lfZnRows .lf-vnt'); await q.waitForSelector('#lfZnRows .lf-vnd', { state: 'detached', timeout: 8000 }).catch(() => {}); /* it shuts on the shutter before it is taken out, which a busy machine takes longer over */
     ok('and a second slide puts it away', await q.locator('#lfZnRows .lf-vnd').count() === 0);
     ok('a preset alone is not Custom', await q.isHidden('#lfZnCus'));
     await move('Chest', 12); await q.waitForTimeout(150);
