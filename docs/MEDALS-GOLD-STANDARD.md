@@ -12,9 +12,17 @@ The eight Mythic badges were rebuilt to it the same month, and the owner's words
 
 ![The eight Mythics](mythics-standard.webp)
 
+The thirteen Hidden ones are the pattern for a medal that is about training and shows how it is won:
+
+![The thirteen Hidden medals](hidden-standard.webp)
+
 A new medal is done when it can be put in these pictures and nobody would pick it out as the newer or cheaper one.
 
 This is a standard for **quality**, not a theme. A summer medal should not have snow on it. It should be as solid, as rich and as alive as these.
+
+The ten squat badges are the pattern for a lift: a figure doing the lift, under exactly the weight it is for. "Absolutely love these":
+
+![The squat ladder](squat-standard.webp)
 
 ## What the owner turned down, and why
 
@@ -22,6 +30,7 @@ This is a standard for **quality**, not a theme. A summer medal should not have 
 |---|---|---|
 | Flat medallions hanging on ribbons | "No I want it to be like the ice globe", "Like 3D" | A medal is a **thing**, not a disc with a picture on it |
 | Things of the day with no gym in them: a slot machine, a wishing lamp, a cat on the moon | "It can't just be random objects" | A medal is **about training**, and shows **how it is won** |
+| The same red plates on all ten squat badges, though a gym's 25 kg plates are red | "I don't like that color" | Don't let one loud colour run through a whole set, even a true one. Each badge has its own, matched to its lifter |
 | The right shapes in pale, matte colour | "I meant like the quality of [the] real badge" | Good modelling is not enough. The **finish** makes it precious instead of a toy |
 
 Of the Mythics they asked for "cleaner and not laggy". Clean means the object is the show: nothing is laid over it, and one soft light stands behind it. The lava, embers, rainbow rings and sparks that used to be drawn on top of the Mythics were all taken away.
@@ -53,7 +62,8 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 
 - `BD_SCENE` holds the six holiday badges, `XM_SCENE` the eleven medals. **Start by reading `xmaseve` (the globe) and `XM_SCENE.tree`.**
 - `MY_SCENE` holds the eight Mythics, and `MY_GLOW` the colour of the light behind each.
-- `fvKit` is the shared kit, `xmKit` adds to it and `myKit` adds to that. Use them, so a new medal has the same materials:
+- `HD_SCENE` holds the thirteen Hidden ones. **For anything with gym kit in it, start here.**
+- `fvKit` is the shared kit, `xmKit` adds to it, `myKit` to that and `hdKit` to that. Use them, so a new medal has the same materials:
 
 | Helper | Gives you |
 |---|---|
@@ -71,15 +81,58 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 | `K.pearl(colour)` | lacquer whose colour slides as it turns |
 | `K.tag(words, ...)` | a small name plate in gold on black |
 | `K.mv(part)` | marks a part that moves (see below) |
+| `K.rod`, `K.grip`, `K.plate`, `K.collar`, `K.hex`, `K.rest` | a bar, its grip, weight plates, collars, a six-sided weight, a post to rest a bar on |
+| `K.foot(colour, radius, y, { geo })` | a stand with the medal's own emblem round it instead of stars |
+| `K.floor(w, d, y, wood)` | a lifting platform, for what is put down and not stood up |
+| `K.reps(t, n, seconds)` | so many lifts on a tap |
+| `K.hold(seconds)` | how long the tap lasts: a second one inside it is let go by, and the winning card waits for it before turning the medal round |
+| `K.flat(colour)` | nearly matte, for wide flat faces |
 
 `A.hi` is true for the big version you open and false for the small moving one on the shelf. Use fewer parts when it is false.
+
+## A lift badge: a figure under the bar
+
+`SQ_SCENE` holds the squat ladder, a rung every 20 kg from 120 to 300, and `sqKit` everything it is made with. The other lifts should be built on it.
+
+- **Who is under the bar gets mightier as the weight does**, and the lift itself is done properly: the hip goes below the knee, and tapped it stands all the way up, or a lifter calls it half a rep. A test checks both.
+- **The bar is loaded with exactly what the badge says**, in kilos and in pounds (`K.load`), and hangs a little lower at the ends the heavier it is.
+- **`K.sculpt([...])` is clay.** `K.E` is a lump and `K.C` a limb; they melt into one another and are skinned once, with shadow where they meet and paint where you say. Use it for anything alive.
+- **`K.squatter`** works the knees out from where the hips are. **`K.lifter`** adds the body they share, the belt (`K.girdle`) and the sleeves (`K.cuff`), both felt round the body so they never float.
+- **`K.pm`** is the plates' colour: the third thing given to `sqKit`. Match the belt and sleeves.
+- **Stone and fire:** the golem's fire is painted by how far it is from the nearest stone, dark at the edge and hot between. One flat orange looked like cut paper.
+- **Big flat faces of metal go white side on.** A plate's gold or steel is duller than `K.gold`: check it at a turn of -1.35.
+- **`K.word`** cuts letters out in gold; **`K.block`** is a box with soft edges in 44 triangles.
+- **Leave out what cannot be seen.** Plates between two others are only a rim. That and the boxes were three quarters of the weight.
+- **There is a second set of pictures in pounds.** Render and make them again with `UNIT=lb`.
+- A figure from the front should have nothing hanging between its legs. Nor from behind: a tail that points straight back points at whoever is looking when it turns. Tails go to one side, and thin to a point (`K.tail`, a tube: anything that thin comes out of `K.sculpt` torn). Nothing glows below the belt.
+
+### Lying down and overhead
+
+`BP_SCENE` holds the bench (120 to 200) and the shoulder press (100, 120, 140, 150), and `bpKit` what they are made with, on top of `sqKit`:
+
+![The bench and the press](bench-press-standard.webp)
+
+- **`K.two`** bends any two bones between two places, and **`K.arms`** is a pair of arms holding a bar. The elbow is worked out, so a rep is a rep: a test checks that it bends past square and locks out.
+- **`K.bencher`** and **`K.presser`** are the whole lifter, given a width, a colour and feet. Then make the head, which is what makes it somebody.
+- **`K.lean`** tips the bench towards whoever is looking, whichever way it has been turned. From straight on, a bench press is the soles of two feet.
+- **Everybody wears shorts, a skirt or armour**, in their own colour with a gold hem (`K.hem`, `K.skirt`).
+- **A gold line is a thing, not paint** (`K.edge`, `K.sash`): thin painted lines smudge on anything sculpted.
+- **The third thing given to `K.paw` is a material**, not a colour. Two of these broke the page as they were put away.
+- **Cloth is matte, skin is not.** Shorts in the same gloss as the skin read as paint on a bare body. `K.wear` marks what is cloth.
+- **Armour is made, not painted.** A grey patch on a chest is a grey patch. A breastplate goes from the collar to the belt with a rim you can see, and a shoulder cap is a whole ball, so no edge gapes when the arm goes up.
+- **The bar goes in front of every face** and only comes back over the head once it is above it. A beak, a beard, a feeler and a wing all had a bar through them once; a test now measures it through the whole rep.
+- **Cloth is felt for, not guessed at.** `K.skirt` and `K.cloak` are given the body (`on`) and stay a finger off it all the way round. An oval skirt let two patches of hip through that only showed from behind.
+- **Hold the top and the bottom of a rep** (`K.sets`). A lift that never stops is a machine, and nobody can see it was a full one.
+- **In grey, not all one grey** (`bpGrey`), or the shorts vanish and it is a bare clay figure.
+- **Something that comes and goes is never built at no size**: its pieces are joined together as they stand, so at nothing they join into nothing and never appear.
+- **Rarity goes by the weight**, the owner's own rule: a squat is Legendary at 120 and Mythic past it, a bench Legendary at 100 and Mythic past it, a press Mythic from 100. A Mythic is never a flat badge, so give it a figure.
 
 ## Keeping it smooth
 
 A phone pays for every separate part it draws, over and over. Up to four badges move on the shelf at once.
 
 - **Mark what moves, weld the rest.** Wrap each part that turns or lifts in `K.mv(...)` and finish with `bdWeld(A.g)`, as `MY_SCENE` does. It melts everything else of one material into a single piece. The sea serpent went from 51 parts to 21 and looks the same. **A part that moves but isn't marked will stand still**, so check it moves.
-- **Aim for 22 parts or fewer**, 16,000 triangles on the shelf and 60,000 opened. A test holds the Mythics to this.
+- **Aim for 22 parts or fewer**, 16,000 triangles on the shelf and 60,000 opened. A test holds the Mythics and the Hidden ones to this.
 - **Let the graphics card do the moving** where it can: the fire and the pearl live in the shader and cost the page nothing.
 - **No blur, glow or filter in the page that changes every frame.** That was most of the old lag.
 - **Nothing on the shelf is built or drawn while it is being scrolled** (`bdScrolling`), and two are drawn a frame, turn about. Leave that in.
@@ -89,6 +142,9 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 ## Mistakes already made, so they are not made again
 
 - **Big flat glossy faces flash white as they turn.** The gingerbread man went chalky all at once because his whole front faces one way. Give wide flat faces a nearly matte finish and keep the shine for curves and small parts.
+- **Copper came out as orange plastic**, because its flat faces had hard edges and too bright a colour. Dark, polished and with rounded edges, it is metal.
+- **Look inside anything that opens.** Two gold studs in the Easter egg's lid stood right behind the chick and read as ears.
+- **What makes its own light shows before it should.** A Hidden medal is black until it lands; `hush` in `bdArrive` sees to it for anything see-through or lit.
 - **A flat badge mirrors the studio.** On the winning card the ordinary ones faced the wide front light square on and landed washed out. They are lit there by `bdEnv(r, .3)` or `.5` instead. Solid medals keep the full studio.
 - **A rainbow is not a jewel.** Every colour at once made the 5M a beach ball. Three deep ones that belong together made it pearl.
 - **Colours come out pastel** if a non-metal takes the full studio light. `K.mat` already allows for it, so don't build materials by hand.
@@ -112,7 +168,7 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
    Look at the picture. Then do it again from the side (`--turn 1.57`), the back (`--turn 3.4`), on white (`--bg '#ffffff'`), during a tap (`--tap 0.5`) and at every tenth of a turn or so, for white flashes.
 4. **Fix it and look again** until it belongs. Expect several rounds.
 5. **Have another agent review it** against this file. Ask it to score each medal with the snow globe as a 9. Anything under 8 goes back.
-6. **Make its shelf pictures**, won and not yet won. This makes them for that one badge only:
+6. **Make its shelf pictures**, won and not yet won. A Hidden or a holiday one has **no** not-yet-won picture: its slot says ???, and a picture would give it away (put `[]` in `locked.json`). This makes them for that one badge only:
 
    ```
    OUT_DIR=/tmp/stills ONLY='^YOUR_ID$' node tools/badge-stills-render.js earned
@@ -141,5 +197,5 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 ## Don't break these
 
 - **Nobody loses a medal they have won.** Ids never change once they have shipped. The Christmas medals still use their old sticker names for this reason.
-- **The holiday badges say ??? until they are won**, so the day stays a surprise. The Christmas medals say how to win them.
+- **The holiday and Hidden badges say ??? until they are won**, so they stay a surprise. The Christmas medals say how to win them.
 - **Say nothing is live until it is.** iPhones only get new medals in a new TestFlight or App Store build.
