@@ -1,7 +1,7 @@
 """THE PLANS COME OUT OF THE PHONE AND GO ROUND IT, on request: the second half of the favourite ad (SAYS=plans, see site.js), as the website mock-up has it.
    The phone swings upright into the middle (swing.py), the app's own Training plans screen slides up on it, and four posters leave its deck, one a beat, each from where it stood on the glass. They are the four the website shows, no two lighting the same muscle.
    The posters are cut out of the app (plans.js) and are placed in the phone's own space with the phone's own camera, so they pass in front of it and behind it. site.py lays the light and the words round this."""
-import os
+import os, json
 from light import *
 from film import compose, ease, lim, fade, cached
 W, H = 1080, 1920; FPS = 30; U = 75.   # pixels to a unit (a centimetre) where the phone stands, before it is sized
@@ -17,6 +17,7 @@ def slab(w, h, r):
 class Plans:
     def __init__(s, colour, T, first, size1, place1, poses, session, accent, said):
         s.T, s.D, s.place1, s.size1, s.poses, s.session, s.A = T, f'raw3/plans-{colour}/', place1, size1, poses, session, accent; s.t0 = T['back']; s.t1 = T['back2']; s.said = said; s.saids = len([f for f in os.listdir(f'film/describe-{colour}') if f.endswith('.png')]); s.mid = (540., 1236.); s.size = .84; s.open = .36   # how much of a frame's time the poster's picture is taken over
+        global AT; AT = tuple(json.load(open(s.D + 'at.json'))['card'][:2])   # where the app has its deck today
         s.sheets = [load(s.D + f'sheet-{i}.png') for i in range(1, 6)]; s.cards = [load(s.D + f'card-{i}.png')[..., :3] for i in range(1, 6)]; s.posters = [load(s.D + f'poster-{i}.png')[..., :3] for i in range(1, 6)]
         s.k = s.cards[0].shape[1] / CARD[0]; h, w = s.cards[0].shape[:2]; s.shape = slab(w, h, 26 * s.k); s.tex = cached(s._tex, 48); s.keys = sorted(int(f[:-5]) for f in os.listdir('3d/plans') if f.endswith('.json')); s.meta = cached(lambda f: json.load(open(f'3d/plans/{f:03d}.json')), 8)
     # the phone's screen
