@@ -147,8 +147,8 @@ Single-file apps that share a design system:
   `MERGE=1` on `make-badge-stills.py`, and the `s1` in `bdKey` and
   `bdStaticUrl` goes up, never `BD_VER`, which fetches every badge again.
   THE CHRISTMAS MEDALS WERE STICKERS, on request rebuilt "like the globe", in 3D:
-  eleven solid things (`XM_SCENE`, scene ids `xm` + the old sticker id) on their own
-  shelf (`lfStickerCard`), earned from the log on 1 to 25 December (`lfXmEarn`).
+  eleven solid things (`XM_SCENE`, scene ids `xm` + the old sticker id) in the
+  Festive section of Badges, on request, after the six (`lfXmAll`; no row of their own on You), earned from the log on 1 to 25 December (`lfXmEarn`).
   Medallions on ribbons were drawn first and turned down. The ids, `S.showSk`, the
   `sk` friends are sent and the `sk:` New marks keep their sticker names, or people
   lose what they hold and older phones stop reading it. Their pictures are made by

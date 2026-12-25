@@ -2138,7 +2138,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 #frWoList { margin-top: 8px; }
 #frWoList[hidden] { display: none; }
 .lf-bq { margin-top: 4px; }
-.lf-bq-g .lf-bdi { position: relative; }
+.lf-bq-g .lf-bdi { position: relative; } .lf-bq-g .lf-nkp { display: none; }
 .lf-bq-x { position: absolute; top: -6px; right: calc(50% - 46px); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--card3); color: var(--ink); border: 1px solid var(--hair); }
 .lf-bq-x::before { content: ''; position: absolute; inset: -9px; }
 .lf-bq-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
@@ -3560,12 +3560,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-xm-fl i { position: absolute; top: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: var(--o); animation: lf-xm-fall var(--d) linear infinite; animation-delay: var(--e); will-change: transform; }
 @keyframes lf-xm-fall { 0% { transform: translate3d(0, 0, 0); } 33% { transform: translate3d(16px, 34vh, 0); } 66% { transform: translate3d(-14px, 68vh, 0); } 100% { transform: translate3d(8px, 108vh, 0); } }
 /* THE CHRISTMAS MEDALS' SHELF: three across, the ones you hold in colour and the rest in grey with how to earn them. */
-.lf-stkg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; margin-top: 8px; }
-.lf-stkt { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.2; color: var(--ink); padding: 2px 0; }
-.lf-stkt small { font-size: 11px; font-weight: 500; color: var(--dim); line-height: 1.25; text-wrap: balance; }
-.lf-stkt.is-lock { color: var(--dim); }
-.lf-stkt em { font-style: normal; font-size: 11px; font-weight: 700; margin-top: -3px; font-variant-numeric: tabular-nums; }
-.lf-stkt > .lf-nkp { position: absolute; top: -6px; right: -4px; z-index: 4; }
+.lf-bdi.is-xm { align-content: start; } .lf-bdi.is-xm span { line-height: 1.25; text-wrap: balance; } .lf-bdi.is-xm em { font-style: normal; font-size: 11px; font-weight: 700; margin-top: -3px; color: var(--dim); font-variant-numeric: tabular-nums; }
 /* eleven of them to a shelf: each is its own colour already, and a glow behind every one was a smudge */
 .lf-coin.rar-x.is-scene.is-xm:not(.is-fx)::before { display: none; }
 .lf-coin.is-xm > img { filter: drop-shadow(0 3px 5px rgba(0,0,0,.22)) !important; }
@@ -5919,7 +5914,7 @@ function lfXmasMount() {
 }
 function lfXmasWindow() { if (window.__lfNoXmas) return false; var t = today(); return t.getMonth() === 11 && t.getDate() <= 25; }
 
-/* THE CHRISTMAS MEDALS (stickers until December 2026, which is why the ids, the record's names and `lfStk` still say so). EARNED FROM THE LOG, never stored: December, the first to the twenty-fifth, any year, and once earned they stay. What is kept is only which ones you have opened (the New mark). */
+/* THE CHRISTMAS MEDALS (stickers until December 2026, which is why the ids, the record's names and `LF_STK` still say so). EARNED FROM THE LOG, never stored: December, the first to the twenty-fifth, any year, and once earned they stay. What is kept is only which ones you have opened (the New mark). */
 var LF_STK = [
   ['tree', 'Christmas Tree', 'Finish a workout in December', '#6fe39a'],
   ['stocking', 'Stocking Stuffer', 'Set a personal record in December', '#ffb454'],
@@ -5968,7 +5963,6 @@ function lfXmN() { return lfXmEarnKeys().length; }
 /* one of them as the shelf, the viewer and a friend's row take a badge. sk is its own id, which is what the record and a friend's phone know it by. */
 function lfXmX(id, d, fr) { if (!d && !fr) lfXmEarn(); var it = LF_STK.filter(function (x) { return x[0] === id; })[0]; return { b: { id: 'xm' + id, sk: id, n: it[1], d: it[2] + '.', r: 'x', k: 'feat', c: it[3], bk: [it[1]] }, d: d || '', p: d || fr ? null : lfXmMemo.p[id] || null, fr: fr ? 1 : 0 }; }
 function lfNkStkKeys() { return lfXmEarnKeys().filter(function (id) { return !lfNk('sk:' + id); }).map(function (id) { return 'sk:' + id; }); }
-function lfNkStkCount() { return lfNkStkKeys().length; }
 /* CHRISTMAS MEDALS ON YOUR PROFILE: only ones you have earned, three at most. They stand where your badges would, so having any means having no badges up. */
 function lfShowSk() { var got = lfXmEarn(); return (S.showSk || []).filter(function (id) { return got[id]; }).slice(0, 3); }
 function lfSkSet(list, msg) { if (list.length) S.showSk = list; else delete S.showSk; delete S.shn; lfSave(); frPushNow(); if (msg) lfToast(msg); lfRender(); }
@@ -5979,24 +5973,8 @@ function lfSkToggle(id) {
   cur.push(id); var had = lfShow().length; if (had) S.show = [];
   lfSkSet(cur, had ? 'Your badges came down for your Christmas medals' : '');
 }
-function lfStickerCard() {
-  var got = lfXmN(); if (!got && !lfXmasWindow()) return null;
-  return lfRow('lfStk', 'Christmas medals', got + ' of ' + LF_STK.length, function (bd) {
-    var nkc = lfNkClearBtn(lfNkStkKeys, function () { $$('.lf-stkt > .lf-nkp', bd).forEach(function (n) { n.hidden = true; }); lfNkRefresh(); });
-    if (nkc) { var tb = el('<div class="lf-bopts is-one"><div class="lf-bl"></div></div>'); $('.lf-bl', tb).appendChild(nkc); bd.appendChild(tb); }
-    var g = el('<div class="lf-stkg"></div>'), e = lfXmEarn();
-    LF_STK.forEach(function (it) {
-      var id = it[0], on = !!e[id], t = el('<div class="lf-stkt"></div>'), x = lfXmX(id, e[id]), c = lfCoinBtn(x, 92);
-      t.dataset.id = id; t.classList.toggle('is-lock', !on); t.appendChild(c);
-      var n = el('<span></span>'); n.textContent = it[1]; t.appendChild(n);
-      var sm = el('<small></small>'); sm.textContent = it[2]; t.appendChild(sm);
-      if (x.p) { var pg = el('<em></em>'); pg.textContent = x.p[0] + ' of ' + x.p[1]; t.appendChild(pg); }
-      if (on && !lfNk('sk:' + id)) { t.appendChild(lfNkPill()); c.addEventListener('click', function () { lfNkSet('sk:' + id); var p = $('.lf-nkp', t); if (p) p.remove(); lfNkRefresh(); }); }
-      g.appendChild(t);
-    });
-    bd.appendChild(g);
-  });
-}
+/* ALL ELEVEN, for the Festive section of Badges. They had a row of their own on You; on request they stand with the holiday badges. */
+function lfXmAll() { var e = lfXmEarn(); return LF_STK.map(function (it) { return lfXmX(it[0], e[it[0]]); }); }
 /* the snow, over the summary, for a few seconds. The speeds and starts run off fractions: off whole numbers only six pairs existed, so forty flakes fell in six straight rows */
 function lfXmSnow() {
   if (!lfXmasWindow() || lfReduced() || $('.lf-xm-snow')) return;
@@ -13249,7 +13227,6 @@ function lfRenderYou() {
   if (S.sex === 'f' || lfCyKept()) menu.appendChild(lfRow('lfRowCycle', 'Cycle tracking', lfCyOn() ? 'On' : 'Off', function (bd) { lfCyFill(bd); }));
   menu.appendChild(lfNkMark(lfAppearance(), lfNkCosCount()));
   menu.appendChild(lfNkMark(lfBadgeCard(), lfNkBadgeCount()));
-  var stkc = lfStickerCard(); if (stkc) menu.appendChild(lfNkMark(stkc, lfNkStkCount()));
   menu.appendChild(lfMedalCard());
   if (TROPHY_CASE) menu.appendChild(lfRecordCard());
   /* SETTINGS IS THE LAST ROW, and holds the rest in order: how it behaves, then your data, then Health */
@@ -13262,7 +13239,7 @@ function lfRenderYou() {
   if (!window.__lfInline) lfMenuIcons(menu);
 }
 /* YOU IS ICONS TOO, on request. The rows are the same rows, with the same screens behind them and the same "New" mark: this only gives each its picture and a shorter word, and sets the order, what you train by first and Settings last. */
-var LF_MNI = [['lfRowFocus', 'target', 'Targets'], ['lfRowCycle', 'drop', 'Cycle'], ['lfTheme', 'pal', 'Appearance'], ['lfBadges', 'badge', 'Badges'], ['lfStk', 'stick', 'Christmas'], ['lfMedals', 'cup', 'Medals'], ['lfRecords', 'cup', 'Trophies'], ['lfHealthRow', 'heart', 'Health'], ['lfFuelRow', 'food', 'Solva Food'], ['lfDevRow', 'dev', 'Developer'], ['lfSet', 'gear', 'Settings']];
+var LF_MNI = [['lfRowFocus', 'target', 'Targets'], ['lfRowCycle', 'drop', 'Cycle'], ['lfTheme', 'pal', 'Appearance'], ['lfBadges', 'badge', 'Badges'], ['lfMedals', 'cup', 'Medals'], ['lfRecords', 'cup', 'Trophies'], ['lfHealthRow', 'heart', 'Health'], ['lfFuelRow', 'food', 'Solva Food'], ['lfDevRow', 'dev', 'Developer'], ['lfSet', 'gear', 'Settings']];
 function lfMenuIcons(menu) {
   menu.classList.add('is-ic', 'st-g', 'is-4');
   LF_MNI.forEach(function (q) {
@@ -13317,7 +13294,6 @@ var LF_II = {
   d2: '<path d="M12 7c2.300 2.900 3.600 4.700 3.600 6.500a3.600 3.600 0 01-7.200 0C8.400 11.700 9.700 9.900 12 7z"/>',
   d3: '<path d="M12 3.500c3.500 4.300 5.500 7.200 5.500 10a5.500 5.500 0 01-11 0c0-2.800 2-5.700 5.500-10z"/><path d="M6.500 13.500a5.500 5.500 0 0011 0z" fill="currentColor"/>',
   d4: '<path d="M12 3.500c3.500 4.300 5.500 7.200 5.500 10a5.500 5.500 0 01-11 0c0-2.800 2-5.700 5.500-10z" fill="currentColor"/>',
-  stick: '<circle cx="12" cy="14" r="7"/><path d="M10 7V4.500h4V7M5.500 11.500q6.500 3.500 13 0M5.500 16.500q6.500 3.500 13 0"/>',
   dev: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/>'
 };
 function lfIi(k) { return '<svg class="lf-ic" viewBox="0 0 24 24">' + LF_II[k] + '</svg>'; }
@@ -20610,7 +20586,7 @@ function lfNkPill() { var i = el('<i class="lf-nkp" aria-hidden="true">New</i>')
 /* A NEW COLOUR is an earned one you have not looked at yet: it is marked New on its segment, on the Earned tab, on the Colour heading and on the Appearance row, and the mark goes the moment you press it. */
 function lfNkColKeys() { var out = []; THEMES.forEach(function (t, i) { if (lfThemeOk(1200 + i)) out.push('th:' + (1200 + i)); }); if (lfOwner() && lfThemeOk(1299)) out.push('th:1299'); return out; }
 function lfNkCosKeys() { return lfRkAll(lfRkCtx()).filter(function (x) { return LF_FM_ON || x.indexOf('fm:') !== 0; }).concat(lfNkColKeys()); }
-function lfNkBadgeCount() { return lfBadges().filter(function (x) { return x.d && !lfNk('b:' + x.b.id); }).length; }
+function lfNkBadgeCount() { return lfBadges().filter(function (x) { return x.d && !lfNk('b:' + x.b.id); }).length + lfNkStkKeys().length; }
 /* CLEAR NEW: one press takes the mark off every new one on THIS page (badges, or titles, or flairs, or frames), and only this page. Drawn only while there is something new. */
 function lfNkClearBtn(keys, after) {
   var ks = keys(); if (!ks.length) return null;
@@ -20622,7 +20598,7 @@ function lfNkClearBtn(keys, after) {
 function lfNkCosCount() { return lfNkCosKeys().filter(function (k) { return !lfNk(k); }).length; }
 /* the two rows of the You tab that carry a mark are counted again when a screen opened from one of them is left, so a mark pressed away inside does not stay on the row */
 function lfNkRefresh() {
-  [['lfTheme', lfNkCosCount], ['lfBadges', lfNkBadgeCount], ['lfStk', lfNkStkCount]].forEach(function (r) {
+  [['lfTheme', lfNkCosCount], ['lfBadges', lfNkBadgeCount]].forEach(function (r) {
     var row = document.getElementById(r[0]); if (!row || !row.classList.contains('lf-rowl')) return;
     $$('.lf-nkp.is-row', row).forEach(function (q) { q.remove(); });
     lfNkMark(row, r[1]());
@@ -20765,14 +20741,14 @@ function lfOnlyBtn() {
   return row;
 }
 function lfBadgeCard() {
-  var all = lfBadges(), got = all.filter(function (x) { return x.d; }).length;
+  var all = lfBadges().concat(lfXmAll()), got = all.filter(function (x) { return x.d; }).length;
   return lfRow('lfBadges', 'Badges', got + ' of ' + all.length, function (bd) {
     var opts = el('<div class="lf-bopts is-one"></div>');
-    var nkc = lfNkClearBtn(function () { return all.filter(function (x) { return x.d && !lfNk('b:' + x.b.id); }).map(function (x) { return 'b:' + x.b.id; }); }, function () { $$('.lf-bdi > .lf-nkp', bd).forEach(function (n) { n.hidden = true; }); });
+    var nkc = lfNkClearBtn(function () { return all.filter(function (x) { return x.d && !lfNk(lfNkOf(x)); }).map(lfNkOf); }, function () { $$('.lf-bdi > .lf-nkp', bd).forEach(function (n) { n.hidden = true; }); });
     var lft = el('<div class="lf-bl"></div>'); if (nkc) lft.appendChild(nkc); lft.appendChild(lfOnlyBtn()); opts.appendChild(lft); opts.appendChild(lfShowBtn()); bd.appendChild(opts);
     var byId = {}, used = {}; all.forEach(function (x) { byId[x.b.id] = x; });
     /* EQUIPPED: the badges your friends see, at the very top, each with a button that takes it off */
-    var eq = lfShow().map(function (id) { return byId[id]; }).filter(Boolean);
+    var eq = lfShow().map(function (id) { return byId[id]; }).filter(Boolean); if (!eq.length) eq = lfShowSk().map(function (id) { return byId['xm' + id]; });
     if (eq.length) {
       var eh = el('<div class="lf-bcol lf-bq" style="--cc:var(--log)"><div class="lf-bcol-t"><h4>Equipped</h4><span class="lf-num"></span></div></div>');
       $('.lf-num', eh).textContent = eq.length + ' of 3'; bd.appendChild(eh);
@@ -20780,7 +20756,7 @@ function lfBadgeCard() {
       eq.forEach(function (x) {
         var it = lfBadgeItem(x), rm = el('<button type="button" class="lf-bq-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>');
         rm.setAttribute('aria-label', 'Unequip ' + x.b.n);
-        rm.addEventListener('click', function (ev) { ev.stopPropagation(); S.show = lfShow().filter(function (id) { return id !== x.b.id; }); delete S.shn; lfSave(); frPushNow(); lfRender(); });
+        rm.addEventListener('click', function (ev) { ev.stopPropagation(); if (x.b.sk) { lfSkToggle(x.b.sk); return; } S.show = lfShow().filter(function (id) { return id !== x.b.id; }); delete S.shn; lfSave(); frPushNow(); lfRender(); });
         it.appendChild(rm); eg.appendChild(it);
       });
     }
@@ -20789,7 +20765,7 @@ function lfBadgeCard() {
     BD_COLL.forEach(function (c, ci) { c[3].forEach(function (id, ii) { if (rpos[id] === undefined) rpos[id] = ci * 1000 + ii; }); });
     var rp = function (x) { return rpos[x.b.id] === undefined ? 99999 : rpos[x.b.id]; };
     var cols = RAR.map(function (r) { return [r, BD_RT[r].n, BD_RT[r].c, all.filter(function (x) { return x.b.r === r; }).sort(function (a, b2) { return rp(a) - rp(b2); })]; });
-    /* FESTIVE, just before the hidden ones. Its heading says there are six; which day each is for is not said until you have trained on it */
+    /* FESTIVE, just before the hidden ones: the six holiday badges, whose day is not said until you have trained on it, then the eleven Christmas medals, which do say how they are won */
     var fvx = all.filter(function (x) { return x.b.r === 'x'; }); if (fvx.length) cols.push(['fest', BD_RT.x.n, BD_RT.x.c, fvx]);
     /* THE HIDDEN ONES SIT LAST, and until one is earned its slot says nothing: no name, no hint, no figure. */
     var hid = all.filter(function (x) { return x.b.r === 'h'; }); if (hid.length) cols.push(['hid', BD_RT.h.n, BD_RT.h.c, hid]);
@@ -20811,8 +20787,10 @@ function lfBadgeCard() {
     if (only && !got) bd.appendChild(el('<p class="lf-bnone">Nothing unlocked yet.</p>'));
   });
 }
+/* a medal's New mark is kept under the name it had as a sticker */
+function lfNkOf(x) { return x.b.sk ? 'sk:' + x.b.sk : 'b:' + x.b.id; }
 function lfBadgeItem(x) {
-  if (!x.d && (x.b.r === 'h' || x.b.r === 'x')) {
+  if (!x.d && !x.b.sk && (x.b.r === 'h' || x.b.r === 'x')) {
     var fst = x.b.r === 'x';
     var hq = el('<div class="lf-bdi is-hid"><button type="button" class="lf-hidq" aria-label="A ' + (fst ? 'festive' : 'hidden') + ' badge, not earned yet">?</button><b>???</b><span>' + (fst ? 'Festive' : 'Hidden') + '</span></div>');
     if (fst) hq.classList.add('is-fest');
@@ -20826,11 +20804,12 @@ function lfBadgeItem(x) {
         btn.insertAdjacentHTML('beforeend', '<svg class="lf-bdr" viewBox="0 0 94 94" aria-hidden="true"><circle class="bg" cx="47" cy="47" r="45"/><circle class="fg" cx="47" cy="47" r="45" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - f)) + '"/></svg>');
       }
       it.insertBefore(btn, it.firstChild);
-      if (x.d && !x.fr && !lfNk('b:' + x.b.id)) {
+      if (x.d && !x.fr && !lfNk(lfNkOf(x))) {
         var nkp = lfNkPill(); it.appendChild(nkp);
-        btn.addEventListener('click', function () { lfNkSet('b:' + x.b.id); nkp.remove(); });
+        btn.addEventListener('click', function () { lfNkSet(lfNkOf(x)); nkp.remove(); });
       }
-      $('b', it).textContent = x.b.n; $('span', it).textContent = x.d ? fmtDay(x.d).replace(/^\w+ /, '') : lfBadgeProg(x);
+      $('b', it).textContent = x.b.n; $('span', it).textContent = x.d ? fmtDay(x.d).replace(/^\w+ /, '') : x.b.sk ? x.b.d.replace(/\.$/, '') : lfBadgeProg(x);
+      if (x.b.sk) { it.classList.add('is-xm'); it.dataset.id = x.b.sk; if (x.p) { var xp = el('<em></em>'); xp.textContent = x.p[0] + ' of ' + x.p[1]; it.appendChild(xp); } }
       return it;
   }
 }
