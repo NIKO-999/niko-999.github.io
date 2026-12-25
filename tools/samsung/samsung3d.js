@@ -212,7 +212,7 @@ window.SAMSUNG3D = function (renderer) {
   const island = new T.Mesh(flat(.0225, .0225, .0224, 14), new T.MeshBasicMaterial({ color: 0, toneMapped: false })); island.position.set(0, HH - .062, .0008); island.name = 'island';
   const eyeM = std({ color: '#101026', metalness: .6, roughness: .3, envMapIntensity: .25 }), eye = new T.Mesh(new T.CircleGeometry(.011, 24), eyeM); eye.position.set(0, 0, .0004); island.add(eye); tris += 24; geos.push(eye.geometry);
   // a faint rim and a glint, or the hole is lost on a black screen
-  const rimM = new T.MeshBasicMaterial({ color: 0x34363f, toneMapped: false }), rim = new T.Mesh(new T.RingGeometry(.0205, .0245, 40), rimM), dotM = new T.MeshBasicMaterial({ color: 0x5a6390, toneMapped: false }), glint = new T.Mesh(new T.CircleGeometry(.0042, 16), dotM);
+  const rimM = new T.MeshBasicMaterial({ color: 0x1b1c21, toneMapped: false }), rim = new T.Mesh(new T.RingGeometry(.0205, .0245, 40), rimM), dotM = new T.MeshBasicMaterial({ color: 0x252a42, toneMapped: false }), glint = new T.Mesh(new T.CircleGeometry(.0042, 16), dotM);
   rim.position.z = .0005; glint.position.set(-.004, .005, .0008); island.add(rim, glint); geos.push(rim.geometry, glint.geometry);
   group.add(island);
   const glass = new T.Mesh(flat(HW + BZ - .005, HH + BZ - .005, SR + BZ - .005, SEG), M.sheen); glass.position.z = .002; glass.renderOrder = 2; glass.name = 'glass'; group.add(glass);

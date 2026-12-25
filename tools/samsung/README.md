@@ -12,7 +12,12 @@ The ads, 1080 x 1920, off the real app:
 
     node tools/samsung/bar.js work/raw                                                   # the Samsung's own top line
     SAFE=50,20 OUT=work/raw node tools/appstore/screens.js home,coach,split,plans,trend  # the screens, laid out for it
-    DIR=work PHONE=samsung node tools/stories/stills.js samsung                          # five pictures, in work/out/samsung
+    DIR=work PHONE=samsung node tools/stories/stills.js samsung                          # quick drafts, in work/out/samsung
+    node tools/samsung/dump.js work/phone.json; DIR=work PHONE=samsung node tools/samsung/words.js   # the phone and the words, for the real ones
+    DIR=work python tools/samsung/render.py; DIR=work python tools/samsung/comp.py 1-coming 2-know 3-describe 4-plans 5-lifts   # 2160 x 3840, ray traced in Blender; SCALE=.5 to look first
+
+- The drafts were "make the quality better". The real ones are ray traced: soft lamps, a lit frame, a polished black floor, the lens glass catching the light. The app's screens and the words go on afterwards, so they stay sharp.
+- Black with the Ember behind the phones, never a page of orange.
 
 - `list.js` is every line and screen. The letters are the website's, as the stories' are.
 - "Coming soon" is a plain grey line under the headline, never a tag. Each ad stands alone, so each has it, and the name at its foot.
