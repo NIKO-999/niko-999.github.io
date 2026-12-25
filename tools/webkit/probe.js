@@ -30,11 +30,12 @@ const say = (t, o) => console.log('::notice title=' + t + '::' + JSON.stringify(
     await one('filledFirst', () => p.evaluate("(() => { const d = document.createElement('div'); d.style.height = '105px'; fuSheet({ mid: true, title: 'x', body: d }); })()"));
     await p.context().close(); return out;
   };
-  const L = async () => {
+  const L = async (css) => {
     const p = await page('/lift/', { 'lift.v1': JSON.stringify({ unit: 'kg', goal: 3, tour: true, setup: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }) }, 'window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1;');
+    if (css) await p.addStyleTag({ content: css });
     try { await p.evaluate("document.querySelector('.lf-bar [data-v=\"you\"], [data-v=\"you\"]').click()"); await p.waitForTimeout(500); await p.evaluate("document.querySelector('#lfSet').click()"); await p.waitForTimeout(700); const r = await p.evaluate(read); return r && [r.card, r.hd, r.body, r.content, r.top].join('/'); } catch (e) { return String(e.message).slice(0, 160); }
   };
-  const [a, n, o, l] = await Promise.all([F('old.html'), F(''), F('old.html', '.fu-sheet.is-mid { bottom: auto; height: auto; top: 30%; margin: 0 auto; }'), L()]);
-  say('card/title/body/content/top on ' + b.version(), { shipped: a, fixed: n, oneEdge: o, solva: l });
+  const [a, n, l2, l] = await Promise.all([F('old.html'), F(''), L('.lf-sheet.is-mid .lf-sh-bd { flex: 0 1 auto; }'), L()]);
+  say('card/title/body/content/top on ' + b.version(), { shipped: a, fixed: n, solvaFixed: l2, solva: l });
   await b.close(); srv.close();
 })().catch((e) => { say('crashed', { e: String(e.stack || e).slice(0, 400) }); process.exit(1); });

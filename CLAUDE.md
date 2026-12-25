@@ -723,30 +723,31 @@ Single-file apps that share a design system:
   EMBER IS THE ONE IT STARTS ON AND THE ONE THE APP STORE SHOWS, on request
   (the same as Solva; it was violet, then gold): the built-in iPhone icon, the
   website's icons, the picker, the app's colour and the widgets of a phone
-  that has chosen nothing. So nothing stored is Ember, and Gold (`gold`) and
-  Cream (`''`) are written down when picked.
+  that has chosen nothing. So nothing stored is Ember, and Gold (`gold`) is
+  written down when picked.
   The Home Screen icon is one of Solva's eight, on request, with the flame in
   the bar's place (`FU_ICO`, `fuel2.icon.v1`, drawn by `make-icons.js colours
   fuel2`): picked in Appearance and asked of the phone by `setIcon` only ever on
-  a press. THE APP'S COLOUR GOES WITH IT, as Solva's does, on request (it went
-  in as its own choice, moving nothing): the press writes that icon's hue to
-  `fuel2.accent.v1`, grey for Graphite, and the cream for Gold, which is
-  Lift's own pairing. Solvas writes no colour: it is the whole Solvas LOOK
+  a press. THE APP'S COLOUR IS THE ICON'S AND THERE IS NO OTHER WAY TO PICK ONE,
+  on request ("the colors should just be used with the icons now"): `fuIcoCol`
+  in the head works it out from the icon, a hue for five, grey for Graphite, the
+  cream for Gold, which is Lift's own pairing. The bar of hues and the four plain
+  colours were taken out of Appearance "for now", so a colour somebody had off
+  the bar is still on their phone under `fuel2.accent.v1` and nothing reads it.
+  Solvas is the whole Solvas LOOK
   (`fuSolvas`, built in the head while `fuel2.icon.v1` is `solvas`, so there is
   one choice and no second key), Lift's own terraces, frond and night map
   character for character, cream paper by day and black with green hills by
   night, Lexend from the app's own folder. It owns every colour while it is on,
-  hides the colour bar, and a tracked day on the calendar is a leaf. Another
+  and a tracked day on the calendar is a leaf. Another
   icon's press takes it off whole. THE WIDGETS WEAR WHAT THE APP WEARS, on
   request, as Solva's do (`fuWidgetLook`): the snapshot carries `tint` for the
   ring, three macro colours, and `skin`: the page, the glow from its foot, the
   headings and the water, which goes with the icon too. `FU_WL` is Solva's own
-  palette for each icon, held equal to `Looks.swift` by the suite; a hue off the
-  bar is worked out the same way. Solvas sends `sv` and its light or dark, and
-  draws a wreath, blocks and waves that rise with the day's water. With no
-  colour chosen none of it is sent and the widget is its cream on plain black;
-  all of it is optional in `FuelSnap`. One way only: the bar of hues still moves the colour by itself and
-  never the icon, because iOS puts up a note on every icon change. Its Solvas
+  palette for each icon, held equal to `Looks.swift` by the suite.
+  Solvas sends `sv` and its light or dark, and
+  draws a wreath, blocks and waves that rise with the day's water.
+  All of it is optional in `FuelSnap`. Its Solvas
   sun sits off to the side, because a pale flame tip on a pale sun is one shape.
   Its widgets (Calories, Macros, Water) are `fuel2-ios/native/FuelWidgets`,
   fed by `capacitor-fuel-widgets` through `group.<bundle id>`: the page

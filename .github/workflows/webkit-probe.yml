@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pw: ['1.34.3', '1.40.1', '1.44.1', '1.48.2', '1.51.1', '1.55.1', '1.62.1']
+        pw: ['1.40.1', '1.55.1', '1.62.1']
     steps:
       - uses: actions/checkout@v4
       - run: git fetch --depth=1 origin a6ccadc33751e6dbe85cb53b9ea6f845f10dc9fa && git show FETCH_HEAD:fuel2/index.html > fuel2/old.html

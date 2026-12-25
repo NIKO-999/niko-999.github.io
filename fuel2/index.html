@@ -514,6 +514,9 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-sheet.is-mid { left: 16px; right: 16px; top: 0; bottom: 0; margin: auto; max-width: 400px; height: fit-content; max-height: calc(100% - var(--safe-t) - 48px - var(--kb, 0px)); border-radius: 30px; opacity: 0; transform: scale(.93); transition: transform .34s var(--ease), opacity .2s; }
 .fu-sheet.is-mid.is-up { opacity: 1; transform: translateY(calc(var(--kb, 0px) / -2)); }
 .fu-sheet.is-mid.is-up:has(~ .fu-sheet.is-mid.is-up) { opacity: 0; transform: scale(.96); }
+/* ITS BODY IS AS TALL AS WHAT IS IN IT, never a share of the card (flex: 1), on report: the card is held top and
+   bottom, so up to iOS 26.0 WebKit takes its height as already known, makes that share nothing, and Calories and
+   Settings came up as a title with the tops of three icons under it. 26.5 does not. Too much still scrolls */
 .fu-scrim.is-clear { background: none; } .fu-sheet.is-mid .fu-grab { display: none; } .fu-sheet.is-mid .fu-sh-hd { align-items: center; padding: 14px 14px 4px 20px; } .fu-sheet.is-mid .fu-sh-bd { flex: 0 1 auto; padding: 6px 16px 16px; }
 .fu-sheet.is-mid .fu-sh-bd .fu-card { background: none; box-shadow: none; padding: 0 4px !important; margin: 0; border-radius: 0; }
 /* THE ICONS A LIST OF WORDS BECAME, Solva's own: a drawing, a short word, and under it what it is
