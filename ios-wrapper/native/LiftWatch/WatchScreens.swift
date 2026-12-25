@@ -30,7 +30,15 @@ struct Skin {
 struct Fit {
     let size: CGSize
     let u: CGFloat
-    init(_ s: CGSize) { size = s; u = max(-0.6, min(1.3, (s.height - 215) / 33)) }
+    /// where the page starts, under the time
+    let top: CGFloat
+    /// THE TIME IS NOT AT ONE HEIGHT: the Series 10 and 11 (187x223, 208x248) write it nine points lower than every Watch before them.
+    let low: Bool
+    init(_ s: CGSize, safe: CGFloat = 0) {
+        size = s; u = max(-0.6, min(1.3, (s.height - 215) / 33))
+        low = abs(s.height - 248) < 1 || abs(s.height - 223) < 1
+        top = max(29 + 3 * u, low ? 38 : 0, min(safe, 42))
+    }
     func callAsFunction(_ small: CGFloat, _ big: CGFloat) -> CGFloat { small + (big - small) * u }
     /// the screen's own corner
     var corner: CGFloat { size.width * 0.258 }
@@ -44,16 +52,16 @@ struct Screen<C: View>: View {
     @ViewBuilder let content: (Fit) -> C
     var body: some View {
         GeometryReader { g in
-            let f = Fit(g.size)
+            let i = g.safeAreaInsets, f = Fit(CGSize(width: g.size.width + i.leading + i.trailing, height: g.size.height + i.top + i.bottom), safe: i.top)
             ZStack(alignment: .topLeading) {
                 Color.black
                 content(f)
                 if !title.isEmpty {
                     Text(title).font(sk.font(14, .medium)).foregroundColor(tint ?? sk.dim).lineLimit(1)
-                        .frame(height: 18).offset(x: f(23, 27), y: f(8, 9))
+                        .frame(height: 18).offset(x: f(23, 27), y: f.low ? 17 : f(8, 9))
                 }
-            }.frame(width: g.size.width, height: g.size.height)
-        }.ignoresSafeArea()
+            }.frame(width: f.size.width, height: f.size.height).offset(x: -i.leading, y: -i.top)
+        }.background(Color.black.ignoresSafeArea())
     }
 }
 
@@ -174,7 +182,7 @@ struct TodayScreen: View {
     let sk: Skin; let snap: WSnap?; let start: () -> Void
     var body: some View {
         Screen(sk: sk, title: sk.solvas ? "" : "Today") { f in
-            let W = f.size.width, H = f.size.height, e = f(5, 6), top = sk.solvas ? f(72, 80) : f(29, 32), b = f(7, 8), bh = f(42, 46)
+            let W = f.size.width, H = f.size.height, e = f(5, 6), top = sk.solvas ? max(f(72, 80), f.top) : f.top, b = f(7, 8), bh = f(42, 46)
             if sk.solvas {
                 let h = Double(f(112, 126))
                 SvPicture(scene: SolvasArt.terraces(w: Double(W), h: h, dark: true, top: Double(f(50, 56)), sun: (Double(f(96, 112)), Double(f(38, 43)), Double(f(11, 13))), seed: 9, ph: 1, hill: 14))
@@ -184,9 +192,15 @@ struct TodayScreen: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 if let t = snap?.today {
-                    Text(t.rest == true ? "Rest day" : t.name).font(sk.font(sk.solvas ? f(25, 29) : f(30, 34), .bold)).foregroundColor(sk.ink).lineLimit(sk.solvas ? 1 : 2).minimumScaleFactor(0.6)
+                    let nm = t.rest == true ? "Rest day" : t.name, big = sk.solvas ? f(25, 29) : f(30, 34)
+                    // a short name is big; a long one is two lines, and gives up the line under it
+                    ViewThatFits(in: .horizontal) {
+                        Text(nm).font(sk.font(big, .bold)).lineLimit(1).fixedSize()
+                        Text(nm).font(sk.font(big * 0.78, .bold)).lineLimit(1).fixedSize()
+                        Text(nm).font(sk.font(sk.solvas ? f(17, 20) : f(20, 23), .bold)).lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
+                    }.foregroundColor(sk.ink)
                     if t.rest != true {
-                        if let s = t.sub, !s.isEmpty { Text(s).font(sk.font(14)).foregroundColor(sk.dim).lineLimit(1).padding(.top, 2) }
+                        if let s = t.sub, !s.isEmpty, nm.count < 16 { Text(s).font(sk.font(14)).foregroundColor(sk.dim).lineLimit(1).padding(.top, 2) }
                         if let m = t.min, let n = t.ex, n > 0, !t.done {
                             Text("~\(m) min · \(n) exercise\(n == 1 ? "" : "s")").font(sk.font(13)).foregroundColor(sk.ink).lineLimit(1).minimumScaleFactor(0.8).padding(.top, sk.solvas ? 5 : f(9, 13))
                         }
@@ -227,7 +241,7 @@ struct WeekScreen: View {
     var body: some View {
         let n = snap?.week?.n ?? 0, goal = snap?.week?.goal ?? 0, days = snap?.week?.days ?? []
         Screen(sk: sk, title: "This week") { f in
-            let W = f.size.width, H = f.size.height, e = f(5, 6), top = f(29, 32), g = f(60, 70)
+            let W = f.size.width, H = f.size.height, e = f(5, 6), top = f.top, g = f(60, 70)
             VStack(spacing: 0) {
                 HStack(spacing: f(11, 14)) {
                     if sk.solvas { SvFlower(n: max(goal, 1), on: n, dark: true).frame(width: g + 4, height: g + 4) } else {
@@ -294,15 +308,18 @@ struct SetScreen: View {
 
     var body: some View {
         Screen(sk: sk, title: "Set \(act.no) of \(act.of ?? act.no)") { f in
-            let W = f.size.width, H = f.size.height, top = f(30, 33), foot = f(56, 63), p = f(7, 8), gap = f(5, 6), bw = W - 16 - p * 2 - gap, bh = f(58, 72)
+            let W = f.size.width, H = f.size.height, top = f.top + 1, foot = f(56, 63), p = f(7, 8), gap = f(5, 6), bw = W - 16 - p * 2 - gap, bh = max(58, f(58, 72))
             ZStack(alignment: .topLeading) {
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 6) {
-                        Text(act.ex ?? "").font(sk.font(f(16, 18), .medium)).foregroundColor(sk.ink).lineLimit(1).minimumScaleFactor(0.65)
-                        Spacer(minLength: 0)
-                        Dots(sk: sk, act: act)
+                // a long name takes the whole line, and the dots go down beside last time's figures
+                ViewThatFits(in: .horizontal) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        HStack(spacing: 6) { name(f).fixedSize(); Spacer(minLength: 0); Dots(sk: sk, act: act) }
+                        last
                     }
-                    if let l = act.last, !l.isEmpty { Text("Last \(l)" + (hold ? "s" : "")).font(sk.font(13)).foregroundColor(sk.dim).lineLimit(1) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(act.ex ?? "").font(sk.font(15, .medium)).foregroundColor(sk.ink).lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity, alignment: .leading)
+                        HStack(spacing: 6) { last; Spacer(minLength: 0); Dots(sk: sk, act: act) }
+                    }
                 }.padding(.horizontal, f(13, 15)).padding(.top, f(8, 11))
                 HStack(spacing: gap) {
                     box(act.weight(w), act.u ?? "kg", .w, f).frame(width: bw * 0.62)
@@ -329,6 +346,11 @@ struct SetScreen: View {
         .onAppear { reset(); on = .w }
     }
 
+    private func name(_ f: Fit) -> some View { Text(act.ex ?? "").font(sk.font(f(16, 18), .medium)).foregroundColor(sk.ink).lineLimit(1) }
+    @ViewBuilder private var last: some View {
+        if let l = act.last, !l.isEmpty { Text("Last \(l)" + (hold ? "s" : "")).font(sk.font(13)).foregroundColor(sk.dim).lineLimit(1).minimumScaleFactor(0.8) }
+    }
+
     private func box(_ v: String, _ unit: String, _ b: Box, _ f: Fit) -> some View {
         let s = on == b
         return VStack(spacing: 0) {
@@ -353,9 +375,9 @@ struct RestScreen: View {
         Screen(sk: sk, title: "Rest") { f in
             let W = f.size.width, H = f.size.height, wt = f(64, 72), bw = (W - f(22, 28) - 8) / 2
             if sk.solvas { Waves().at(0, wt, W, H - wt) }
-            NextCard(sk: sk, act: act).at(6, f(29, 32), W - 12, 46)
+            NextCard(sk: sk, act: act).at(6, f.top, W - 12, 46)
             Text(timerInterval: min(Date(), end)...end, countsDown: true).font(sk.font(f(52, 62), sk.solvas ? .light : .bold)).monospacedDigit()
-                .foregroundColor(sk.ink).multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.6).at(8, f(78, 91), W - 16, f(66, 78), .center)
+                .foregroundColor(sk.ink).multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.6).at(8, f.top + 46, W - 16, f(148, 174) - f.top - 46, .center)
             TimelineView(.periodic(from: Date(), by: 1)) { t in
                 let k = min(1, max(0, t.date.timeIntervalSince(start) / max(1, end.timeIntervalSince(start))))
                 ZStack(alignment: .leading) {
@@ -376,11 +398,11 @@ struct ReadyScreen: View {
     let sk: Skin; let act: WAct; let go: () -> Void
     var body: some View {
         Screen(sk: sk, title: "Rest over", tint: sk.ink) { f in
-            let W = f.size.width, H = f.size.height, top = f(29, 32)
+            let W = f.size.width, H = f.size.height, top = f.top
             // black under the time, which watchOS writes in white
             if sk.solvas { Waves(tones: [0x2F5A2A, 0x4F7D32, 0x7BA649]).at(0, top - 12, W, H - top + 12) } else { sk.ac.at(0, top, W, H - top) }
             NextCard(sk: sk, act: act).at(6, top + f(10, 12), W - 12, 46)
-            Text("Ready").font(sk.font(f(43, 50), sk.solvas ? .plain : .bold)).foregroundColor(sk.on).lineLimit(1).minimumScaleFactor(0.7).at(8, f(90, 104), W - 16, f(62, 72), .center)
+            Text("Ready").font(sk.font(f(43, 50), sk.solvas ? .plain : .bold)).foregroundColor(sk.on).lineLimit(1).minimumScaleFactor(0.7).at(8, top + f(56, 58), W - 16, H - f(50, 56) - top - f(56, 58), .center)
             Button("Start set \(act.no)", action: go).buttonStyle(Pill(fill: .black, ink: sk.lit, font: sk.font(17, .medium))).at(f(11, 14), H - f(50, 56), W - f(22, 28), f(42, 46))
         }
     }
@@ -406,11 +428,11 @@ struct FinishedScreen: View {
     let sk: Skin; let fin: WSnap.Fin; let close: () -> Void
     var body: some View {
         Screen(sk: sk, title: "Finished") { f in
-            let W = f.size.width, H = f.size.height, e = f(5, 6), g = f(5, 6), th = f(67, 78), tw = (W - e * 2 - g) / 2, y = H - e - th * 2 - g, c = f.corner - e
+            let W = f.size.width, H = f.size.height, e = f(5, 6), g = f(5, 6), th = min(f(67, 78), (H - f.top - 42 - f(10, 12)) / 2), tw = (W - e * 2 - g) / 2, y = H - e - th * 2 - g, c = f.corner - e
             HStack(spacing: 10) {
                 Mark(sk: sk, size: 34)
                 Text(fin.n).font(sk.font(f(23, 26), .bold)).foregroundColor(sk.ink).lineLimit(1).minimumScaleFactor(0.55)
-            }.at(f(12, 14), f(32, 36), W - f(24, 28), y - f(32, 36), .leading)
+            }.at(f(12, 14), f.top, W - f(24, 28), y - f.top, .leading)
             tile("\(fin.min)", "min", 18, 18).at(e, y, tw, th)
             tile("\(fin.sets)", fin.sets == 1 ? "set" : "sets", 18, 18).at(e + tw + g, y, tw, th)
             tile(fin.vol.formatted(), fin.u, c, 18).at(e, y + th + g, tw, th)

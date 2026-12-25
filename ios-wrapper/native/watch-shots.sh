@@ -17,7 +17,7 @@ shoot() { # device type, short name, then the screens
   local D; D=$(xcrun simctl create "solva-$N" "$T"); xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b >/dev/null; xcrun simctl install "$D" "$APP"
   for L in $LOOKS; do for S in "$@"; do
     SIMCTL_CHILD_DEMO="${S%-long}" SIMCTL_CHILD_LOOK="$L" $( [ "$S" != "${S%-long}" ] && echo env SIMCTL_CHILD_LONG=1 ) xcrun simctl launch --terminate-running-process "$D" $ID >/dev/null
-    sleep 3; xcrun simctl io "$D" screenshot "$OUT/$N-$L-$S.png" 2>/dev/null
+    sleep 7; xcrun simctl io "$D" screenshot "$OUT/$N-$L-$S.png" 2>/dev/null
   done; done
   xcrun simctl delete "$D"
 }
@@ -29,4 +29,9 @@ ALL="today week set rest ready all done set-long today-long"
 A=$!
 (LOOKS="gold solvas" shoot "$(pick '\(40mm\)')" small $ALL) &
 B=$!
+(LOOKS="gold" shoot "$(pick 'Series 11 \(42mm\)')" s42 set rest ready) &
+C=$!
+wait $A; wait $B; wait $C
+(LOOKS="gold" shoot "$(pick 'Series 9 \(45mm\)')" s45 set rest ready) & A=$!
+(LOOKS="gold" shoot "$(pick 'Ultra 3')" ultra set rest ready) & B=$!
 wait $A; wait $B; ls "$OUT"
