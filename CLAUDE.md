@@ -597,8 +597,13 @@ Single-file apps that share a design system:
   wrapper without the widgets, built by `fuel2-testflight.yml` under its
   own `FUEL2_BUNDLE_ID`; the listing, icon and screenshots live there. The
   icon is a flame with Lift's own heavy bar cut out of it, on the same
-  violet glow as Lift's, so the two read as siblings: both are written
+  glow as Lift's in gold where Lift's is violet, so the two read as siblings: both are written
   to every size by `tools/make-icons.js`, never edited by hand.
+  GOLD IS THE ONE IT STARTS ON AND THE ONE THE APP STORE SHOWS, on request
+  (Solva stays violet): the built-in iPhone icon, the website's icons, the
+  picker and the widgets of a phone that has chosen nothing. Violet has a name
+  of its own (`AppIcon-Violet`), and `AppIcon-Gold` stays in the build for
+  anybody who had picked it.
   The Home Screen icon is one of Solva's eight, on request, with the flame in
   the bar's place (`FU_ICO`, `fuel2.icon.v1`, drawn by `make-icons.js colours
   fuel2`): picked in Appearance and asked of the phone by `setIcon` only ever on

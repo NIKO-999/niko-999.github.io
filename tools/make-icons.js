@@ -65,16 +65,18 @@ function solvas(app) {
     fs.mkdirSync(small, { recursive: true }); fs.mkdirSync(big, { recursive: true });
     for (const k in COLOURS) {
       fs.writeFileSync(path.join(small, k + '.png'), await draw(svg(app, 0, 1, COLOURS[k]), 180));
-      if (k !== 'violet') fs.writeFileSync(path.join(big, 'AppIcon-' + k[0].toUpperCase() + k.slice(1) + '.png'), await draw(svg(app, 0, 1, COLOURS[k]), 1024));
+      /* each app's own shipped icon is already in the build: violet for Solva. Solva Food ships gold, on request, so its violet is one of the others; its gold is kept there too, for anybody who had picked it. */
+      if (app === 'fuel2' || k !== 'violet') fs.writeFileSync(path.join(big, 'AppIcon-' + k[0].toUpperCase() + k.slice(1) + '.png'), await draw(svg(app, 0, 1, COLOURS[k]), 1024));
     }
     fs.writeFileSync(path.join(small, 'solvas.png'), await draw(solvas(app), 180)); fs.writeFileSync(path.join(big, 'AppIcon-Solvas.png'), await draw(solvas(app), 1024));
     await b.close(); return;
   }
   for (const app of ['lift', 'fuel2']) {
-    fs.writeFileSync(path.join(ROOT, app, 'icon.svg'), svg(app, 72, 1));
+    const glow = app === 'fuel2' ? COLOURS.gold : GLOW;   /* Solva is violet, Solva Food is gold, on request */
+    fs.writeFileSync(path.join(ROOT, app, 'icon.svg'), svg(app, 72, 1, glow));
     const ios = path.join(ROOT, app === 'lift' ? 'ios-wrapper' : 'fuel2-ios', 'assets', 'icon-only.png');
     for (const [f, sz, k] of [['icon-180.png', 180, 1], ['icon-192.png', 192, 1], ['icon-512.png', 512, 1], ['icon-maskable-512.png', 512, MARK[app].mask], [ios, 1024, 1]]) {
-      fs.writeFileSync(path.isAbsolute(f) ? f : path.join(ROOT, app, f), await draw(svg(app, 0, k), sz));
+      fs.writeFileSync(path.isAbsolute(f) ? f : path.join(ROOT, app, f), await draw(svg(app, 0, k, glow), sz));
     }
   }
   await b.close();
