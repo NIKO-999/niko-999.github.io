@@ -1,8 +1,10 @@
 # The ads
 
-**Solva solves that** is the one that counts. The first of the three below was the favourite, and it was asked for again "to match our theme, different writing... in our font and our language", off the website. So it keeps that ad's bones (words crossed out one by one, the answer, the phone swinging up and being used) and takes everything else from the site: black page and violet light (`solva/colour.html`), Inter in its own sizes, "They guess the weight, guess the reps and miss out on gains" turned into the three lines, "Solva solves that.", "We take the guesswork out.", and the site's last scene, run from its own `signoff`. The line that crosses the words out is the globe's line of light, and the words go dark behind it as its dots do. No globe and no gym figures: the line that says where those come from was asked to be left out of advertising.
+**Just Solva, in black** is the one that counts. The first of the three below was the favourite, and it was asked for again in the website's look: "exact same thing, we're just changing the language", the language being the look and not the words. So the words, the places, the tilt of each line, the phone's swing and its angle are the first ad's, and only the page is the site's: black, its light (`solva/colour.html`) and Inter. Each word is crossed out slowly, a second instead of four tenths, on request. It comes in the app's seven colours, also on request, and each has its own icon, light, app screens and glow on the phone.
 
-`site.js` is its words, `site.py` its light and film, `site.json` its timing. The timing stands on a beat of 0.7 s, 16 to the film, so it sits under a song and loops: move one thing and move it by a beat.
+A version with the site's own lines in it ("Guess the weight. Guess the reps. Miss out on gains. Solva solves that.") and the site's last scene was made first and turned down. It is in the history of `site.js` and `site.py`.
+
+`site.js` is its words, `site.py` its light and film, `site.json` its timing and the colours. The timing stands on a beat of 0.7 s, 16 to the film. The phone is lit once, in violet: everything about it but that light is grey, so `site.py` takes the violet out and puts each colour in. Everything down the left stands on one line at 92, measured from the ink of each first letter.
 
 Before it, three ads for Solva, asked for with three other companies' ads as the layouts to follow. The layouts are followed; the words, screens, colours and phone are Solva's own.
 
@@ -24,7 +26,7 @@ Things that cost a retake:
 
 - A Reel on a tall iPhone is cropped by about 55 pixels a side, and the account name covers the bottom sixth. Words stay 92 clear of the sides and nothing that matters is below 1620.
 - Quick renders fizz at the phone's edge. `least` and a high `samples` spend the effort on the edges only.
-- A soft shadow in a photographed page shows square joins unless each layer is drawn in one piece. The switches in `site.js` do that.
+- A soft shadow in a photographed page shows square joins unless each layer is drawn in one piece. The switches in `tools/instagram/cam.js` do that.
 - A line through the middle of a word covers the bar of every e. It sits at 61.5%, just under it, so the words can still be read.
 - Two colours blended straight across go through mud. `blend` goes round the wheel.
 - The app asks things on a first open. `app.js` answers them in the record, so nothing comes up over a screen being photographed.
