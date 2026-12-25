@@ -6,6 +6,8 @@ A version with the site's own lines in it ("Guess the weight. Guess the reps. Mi
 
 `site.js` is its words, `site.py` its light and film, `site.json` its timing and the colours. The timing stands on a beat of 0.7 s, 16 to the film. The phone is lit once, in violet: everything about it but that light is grey, so `site.py` takes the violet out and puts each colour in. Everything down the left stands on one line at 92, measured from the ink of each first letter.
 
+**Solva solves that** is a second ad told the same way, on request. `SAYS=solves` in front of `site.js` or `site.py` makes it. There is no WORKOUT LOG: only the emblem stands at the top, and once the three words are crossed out the name comes out to its right, as it does at the foot of the website. The three words stay the big thing. "Solva solves that." goes under them, white and then the colour as the site sets it, and four of the site's own headings under that, small and grey. The phone does what it did before. A first cut shrank the three words into one line and ticked the headings in beside boxes, with pieces of the app lifting off the phone: "I didn't ask for that". So nothing is ticked in, and nothing is added to it that was not asked for.
+
 Before it, three ads for Solva, asked for with three other companies' ads as the layouts to follow. The layouts are followed; the words, screens, colours and phone are Solva's own.
 
     tools/ads/make.sh <folder>

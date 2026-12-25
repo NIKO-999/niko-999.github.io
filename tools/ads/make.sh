@@ -26,3 +26,9 @@ for ad in crossed colours pair; do for k in 0 1 2 3; do "$PY" "$T/film.py" $ad 4
 four "0 1 2 3" '"$PY" "$T/site.py" $0 4 $1'
 "$T/encode.sh" crossed done/video/1-just-solva.mp4 & "$T/encode.sh" colours done/video/2-beat-last-time.mp4 & "$T/encode.sh" pair done/video/3-what-to-lift.mp4 & wait
 for c in $ALL; do "$T/encode.sh" site-$c done/video/just-solva-$c.mp4 dark; done
+
+# the second ad told that way, over the same phone and the same films of the app
+export SAYS=solves
+four 0 'node "$T/site.js" $0'; four "0 1" 'node "$T/site.js" $0 film 2 $1'; four 0 '"$PY" "$T/site.py" $0 stills done'
+four "0 1 2 3" '"$PY" "$T/site.py" $0 4 $1'
+for c in $ALL; do "$T/encode.sh" solves-$c done/video/solves-that-$c.mp4 dark; done

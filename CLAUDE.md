@@ -217,6 +217,13 @@ Single-file apps that share a design system:
   crossed out slowly, on request. The site's own lines in it ("Guess the weight."
   and so on) were made and turned down. Everything down the left stands on one
   line, the Get Solva button included. A Solva ad looks like the site.
+  A second one is told the same way, on request (`SAYS=solves` in front of the
+  same two): no WORKOUT LOG, only the emblem, and the name comes out to its right
+  as it does at the foot of the site. The three words crossed out stay "the big
+  standout part", "Solva solves that." goes under them, and four of the site's
+  headings under that, small and grey. Ticked in beside boxes, with the words
+  shrunk to make room and pieces lifting off the phone, it was turned down: "I
+  didn't ask for that".
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One

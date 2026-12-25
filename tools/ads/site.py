@@ -1,12 +1,12 @@
 """THE FIRST AD IN THE WEBSITE'S LOOK, on the move: the same words, the same places and the same swing of the phone as crossed_at in film.py, on the site's black with its light, in any of the app's seven colours.
    python site.py <colour> <every> <offset> [frame ...]   frames go to cut/site-<colour>/      python site.py <colour> stills <folder>   the two finished pictures
    The words come from site.js, the phone from phone.py and turn.py in the site's light, its screen is the real app in that colour, filmed by reel.js.
-   site.json is the timing. The words are crossed out slowly, on request, a second each. It stands on a beat of 0.7 s, 16 to the film."""
+   SAYS=solves in front of it makes the second ad told this way, "Solva solves that." (see site.js). Its folders say solves in place of site. site.json is the timing. The words are crossed out slowly, on request, a second each. It stands on a beat of 0.7 s, 16 to the film."""
 import sys, os
 import light
 from light import *
 from film import compose, ease, io, lim, fade, cached, dab
-HERE = os.path.dirname(os.path.abspath(__file__)); T = json.load(open(os.path.join(HERE, 'site.json')))
+HERE = os.path.dirname(os.path.abspath(__file__)); T = json.load(open(os.path.join(HERE, 'site.json'))); SOLVES = os.environ.get('SAYS') == 'solves'; NAME = 'solves' if SOLVES else 'site'; T.update(T['solves'] if SOLVES else {})
 FPS = 30; W, H = 1080, 1920; PLACE = (.612 * W, 1798); SIZE = 1.13; COLOUR = sys.argv[1]; hexs = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255; A = hexs(T['colours'][COLOUR]); V = hexs(T['colours']['violet'])
 # the light's sums done once and looked up, so seven films take minutes: ordinary to linear, and linear back to what is shown
 _L = lin(np.arange(16384, dtype=np.float32) / 16383); light.lin = fast = lambda a: _L[(np.clip(a, 0, 1) * 16383 + .5).astype(np.uint16)]
@@ -72,22 +72,22 @@ def phone_at(f):
     l = compose(r, Q, scr, SIZE * 1000 / r.shape[1], *PLACE, shift=sh, ss=1 if len(sh) > 9 else 2); return fade(l, held(scr), (i - 31) / 6) if i > 31 else l
 words = cached(png, 2)
 def words_at(f):
-    while not os.path.exists(f'w/site-{COLOUR}/{f:03d}.png'): f -= 1
-    return words(f'w/site-{COLOUR}/{f:03d}.png')
+    while not os.path.exists(f'w/{NAME}-{COLOUR}/{f:03d}.png'): f -= 1
+    return words(f'w/{NAME}-{COLOUR}/{f:03d}.png')
 def lay(x, t): return show(x) * (1 - t[..., 3:]) + t[..., :3]   # words go on in ordinary light
 def frame(f): bg = glow(f / FPS); l = phone_at(f); return lay(bg if l is None else over(bg, l), words_at(f))
 def still(shape):
     """the moment everything is there, the phone where it was in the first ad's pictures"""
     import film
     h = film.H = 1920 if shape == 'story' else 1350; place, size = {'story': (PLACE, SIZE), 'post': ((.725 * W, .955 * 1350), .96)}[shape]
-    l = held([screen(f'raw3/{COLOUR}-dark-rest.png', 'bar-dark.png')], 3, place, size); film.H = H; return lay(over(glow(T['len'] - .4, h), l), png(f'w/site-{COLOUR}-{shape}.png'))
+    l = held([screen(f'raw3/{COLOUR}-dark-rest.png', 'bar-dark.png')], 3, place, size); film.H = H; return lay(over(glow(T['len'] - .4, h), l), png(f'w/{NAME}-{COLOUR}-{shape}.png'))
 if __name__ == '__main__':
     if sys.argv[2] == 'stills':
         from PIL import Image
         for s in ('story', 'post'):
-            p = f'{sys.argv[3]}/{s}/just-solva-{COLOUR}.jpg'; os.makedirs(os.path.dirname(p), exist_ok=True)
+            p = f'{sys.argv[3]}/{s}/{"solves-that" if SOLVES else "just-solva"}-{COLOUR}.jpg'; os.makedirs(os.path.dirname(p), exist_ok=True)
             Image.fromarray((np.clip(fine(still(s)), 0, 1) * 255 + .5).astype(np.uint8)).save(p, quality=94, subsampling=0, optimize=True, progressive=True); print(p)
     else:
-        n, k = int(sys.argv[2]), int(sys.argv[3]); os.makedirs(f'cut/site-{COLOUR}', exist_ok=True)
+        n, k = int(sys.argv[2]), int(sys.argv[3]); os.makedirs(f'cut/{NAME}-{COLOUR}', exist_ok=True)
         for f in ([int(x) for x in sys.argv[4:]] or range(k, int(round(T['len'] * FPS)), n)):
-            cv2.imwrite(f'cut/site-{COLOUR}/{f:04d}.png', cv2.cvtColor((np.clip(fine(frame(f)), 0, 1) * 255 + .5).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_PNG_COMPRESSION, 1])
+            cv2.imwrite(f'cut/{NAME}-{COLOUR}/{f:04d}.png', cv2.cvtColor((np.clip(fine(frame(f)), 0, 1) * 255 + .5).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_PNG_COMPRESSION, 1])
