@@ -22,7 +22,7 @@ const SRC = arg('src', path.join(__dirname, '..', 'lift', 'index.html'));
     const T = __e('BD3'), r = __e('bdRenderer')(sz, sz, true), sc = new T.Scene(), cam = new T.PerspectiveCamera(22, 1, .1, 50), miss = [];
     sc.environment = __e('bdEnv')(r); __e('bdLights')(sc); cam.position.set(0, 0, 6.1);
     const c = document.createElement('canvas'); c.width = sz * cols; c.height = sz * Math.ceil(ids.length / cols); const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
-    const all = __e('lfBadges()').concat(__e('lfXmAll()')); ['owner', 'creator'].forEach((id) => { if (!all.some((q) => q.b.id === id)) all.push({ b: __e('BADGES').find((q) => q.id === id), d: '', p: null }); });
+    const all = __e('lfBadges()').concat(__e('lfXmAll()')); ['owner', 'creator', 'slayer'].forEach((id) => { if (!all.some((q) => q.b.id === id)) all.push({ b: __e('BADGES').find((q) => q.id === id), d: '', p: null }); });
     ids.forEach((id, i) => { try {
       const x = all.find((q) => q.b.id === id); if (!x) throw new Error('no badge with that id'); x.d = '2026-12-24';
       const m = __e('bdMake')(__e('bdSpec')(x), 'silver', 768); if (tap !== null && m.userData.tap) m.userData.tap(5 - tap); if (m.userData.cr) m.userData.cr(5);

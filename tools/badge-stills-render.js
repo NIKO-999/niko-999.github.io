@@ -18,8 +18,8 @@ const mode = process.argv[2] || 'earned'; // earned | locked
   });
   await p.goto('http://localhost:8977/lift/index.html'); await p.waitForTimeout(1500);
   const ids = await p.evaluate(([mode, ONLY]) => {
-    /* the maker's own two are on nobody else's shelf, so they are asked for by name; and never not yet won */
-    const mine = mode === 'earned' ? __t.BADGES.filter((q) => q.id === 'owner' || q.id === 'creator').map((q) => ({ b: q, d: '', p: null })) : [];
+    /* the maker's own two, and the one for beating them, are on nobody's shelf until they are won, so they are asked for by name; and never not yet won */
+    const mine = mode === 'earned' ? __t.BADGES.filter((q) => q.id === 'owner' || q.id === 'creator' || q.id === 'slayer').map((q) => ({ b: q, d: '', p: null })) : [];
     const all = __t.lfBadges().filter((x) => !mine.some((m) => m.b.id === x.b.id)).concat(mine, __t.LF_STK.map((x) => __t.lfXmX(x[0], ''))).filter((x) => !ONLY || new RegExp(ONLY).test(x.b.id));
     window.__imgs = {};
     all.forEach((x) => { if (mode === 'earned') x.d = __t.ymd(__t.today()); else x.d = ''; const im = new Image(); im.alt = x.b.id; window.__imgs[x.b.id] = { im, x }; __t.bdStill(x, im); });
