@@ -12,22 +12,29 @@ const say = (t, o) => console.log('::notice title=' + t + '::' + JSON.stringify(
   const B = 'http://127.0.0.1:' + srv.address().port, b = await webkit.launch();
   say('engine', { v: b.version() });
   const read = `(() => { const s = [...document.querySelectorAll('.is-mid')].pop(); if (!s) return null; const h = s.querySelector('.fu-sh-hd, .lf-sh-hd'), d = s.querySelector('.fu-sh-bd, .lf-sh-bd'), r = (e) => Math.round(e.getBoundingClientRect().height * 10) / 10; return { card: r(s), top: Math.round(s.getBoundingClientRect().top), hd: r(h), body: r(d), content: d.scrollHeight, basis: getComputedStyle(d).flexBasis }; })()`;
-  const page = async (u, seed) => {
+  const page = async (u, seed, js) => {
     const c = await b.newContext({ ...devices['iPhone 14 Pro Max'] });
     await c.addInitScript((s) => { for (const k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]); }, seed);
+    if (js) await c.addInitScript(js);
     const p = await c.newPage(); p.on('pageerror', (e) => say('pageerror', { u, m: String(e.message).slice(0, 200) }));
     await p.goto(B + u); await p.waitForTimeout(900); return p;
   };
   const S = { v: 1, seen: true, off: true, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1, own: { p: 150, c: 200, f: 60 } } };
-  for (const f of ['old.html', '']) {
-    const p = await page('/fuel2/' + f, { 'fuel2.v1': JSON.stringify(S), 'fuel2.asked.v1': '1', 'fuel2.cel.v1': '100000', 'fuel2.mode.v1': 'dark' });
-    const out = {};
-    for (const [n, js] of [['calories', 'fuCalSheet(tk())'], ['settings', "fuYouSheet('Settings', 'fuYouSet', fuYouSet, null, true)"]]) {
-      try { await p.evaluate(js + ', 0'); await p.waitForTimeout(700); out[n] = await p.evaluate(read); await p.screenshot({ path: path.join(R, 'wk-' + (f ? 'old' : 'new') + '-' + n + '.png') }); await p.evaluate('fuCloseAll(), 0'); await p.waitForTimeout(500); } catch (e) { out[n] = String(e.message).slice(0, 160); }
-    }
-    say(f ? 'food as shipped' : 'food fixed', out);
-  }
-  const l = await page('/lift/', {});
-  try { await l.evaluate("(() => { const w = document.createElement('div'); w.className = 'lf-rowbody'; lfSetFill(w); lfSheet({ title: 'Settings', body: w, cls: 'is-mid' }); })()"); await l.waitForTimeout(700); say('solva settings', await l.evaluate(read)); } catch (e) { say('solva settings', { e: String(e.message).slice(0, 200) }); }
+  const F = async (f, css) => {
+    const p = await page('/fuel2/' + f, { 'fuel2.v1': JSON.stringify(S), 'fuel2.asked.v1': '1', 'fuel2.cel.v1': '100000', 'fuel2.mode.v1': 'dark' }), out = {};
+    if (css) await p.addStyleTag({ content: css });
+    const one = async (n, go) => { try { await go(); await p.waitForTimeout(600); const r = await p.evaluate(read); out[n] = r && [r.card, r.hd, r.body, r.content, r.top].join('/'); await p.evaluate('fuCloseAll(), 0'); await p.waitForTimeout(450); } catch (e) { out[n] = String(e.message).slice(0, 90); } };
+    await one('ring', () => p.tap('#fuCalOpen'));
+    await one('ringAgain', () => p.tap('#fuCalOpen'));
+    await one('settings', () => p.evaluate("fuYouSheet('Settings', 'fuYouSet', fuYouSet, null, true), 0"));
+    await one('filledFirst', () => p.evaluate("(() => { const d = document.createElement('div'); d.style.height = '105px'; fuSheet({ mid: true, title: 'x', body: d }); })()"));
+    await p.context().close(); return out;
+  };
+  const L = async () => {
+    const p = await page('/lift/', { 'lift.v1': JSON.stringify({ unit: 'kg', goal: 3, tour: true, setup: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [], prog: 'ul' }) }, 'window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1;');
+    try { await p.evaluate("document.querySelector('.lf-bar [data-v=\"you\"], [data-v=\"you\"]').click()"); await p.waitForTimeout(500); await p.evaluate("document.querySelector('#lfSet').click()"); await p.waitForTimeout(700); const r = await p.evaluate(read); return r && [r.card, r.hd, r.body, r.content, r.top].join('/'); } catch (e) { return String(e.message).slice(0, 160); }
+  };
+  const [a, n, o, l] = await Promise.all([F('old.html'), F(''), F('old.html', '.fu-sheet.is-mid { bottom: auto; height: auto; top: 30%; margin: 0 auto; }'), L()]);
+  say('card/title/body/content/top on ' + b.version(), { shipped: a, fixed: n, oneEdge: o, solva: l });
   await b.close(); srv.close();
 })().catch((e) => { say('crashed', { e: String(e.stack || e).slice(0, 400) }); process.exit(1); });
