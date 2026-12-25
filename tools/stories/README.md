@@ -9,6 +9,11 @@ Two packages, on request: **Solva** and **Solva Food**, which ends on **Coming s
     DIR=work node tools/stories/film.js food            # the frames, in work/film
     ffmpeg -framerate 30 -i work/film/food/%04d.png -vf tpad=stop_mode=clone:stop_duration=1 -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p -movflags +faststart food.mp4
 
+**The film of the whole app** is every feature in one minute, on request, and calm. Of the cycle film with everything flying: "there's just too much animations going on. I liked that first one ... where it was really just showcasing everything, but I want to showcase more ... every single feature that we have on this app". So one phone stays where it is, one screen fades into the next and one card eases forward to be read; nothing spins, bursts or springs. 23 features, under 60 seconds because that is what one story holds. The screens are the real app over an invented record. The page is black with the orange glow behind, and there is no Download today.
+
+    DIR=work node tools/stories/all-app.js             the screens, and where the card on each one is
+    for i in 0 1 2 3; do DIR=work node tools/stories/all.js 4 $i & done; wait
+
 **The cycle film** is one of its own, on request, "to get to understand how it works". It was made three times. The first lifted a few flat cards off the phone: "surely there's better animation we can do", "the accent colour a little bit more", "there's more we can add". The second built the days and bars as solid blocks and stopped looking like Solva: "make sure it's still looking like the app ... we just really want to showcase all of the features". So in the third everything that moves is a piece of the real app: the ring, the press on Log period, the icons, the coach, the next 7 days, patterns, when you lift most, the month, every cycle, adding past periods and the recap, one after another. The page stays black with an orange glow behind the phone, on request; flooding it Ember was tried and turned down ("I don't like that orange background. It's terrible"). No Download today in it, on request: it ends on the name.
 
 Nothing in it is redrawn by hand. `cycle-app.js` films the app being used and `cycle-pages.js` photographs the other pages; both write down where each card is, and `cycle-scene.js` cuts them out from that. The person is invented.
