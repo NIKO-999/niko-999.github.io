@@ -4942,8 +4942,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         col: (document.getElementById('fuAccName') || {}).textContent, bar: (document.getElementById('fuHue') || {}).value, neu: [...document.querySelectorAll('#fuNeu [aria-checked="true"]')].map((x) => x.dataset.v).join() };
     });
     const a0 = await at();
-    ok('Appearance offers Solva\'s eight icons, every picture there, two rows of four, each a target a thumb can hit', a0.n === 8 && a0.keys === 'violet,gold,graphite,ember,green,teal,pink,solvas' && a0.names === 'Violet,Gold,Graphite,Ember,Green,Teal,Pink,Solvas' && a0.loaded && a0.rows === 2 && a0.minH >= 44 && a0.minW >= 44 && a0.sw <= 390, a0);
-    ok('it starts on Violet, the icon the app ships with, and opening the page asks the phone for nothing', a0.on === 'violet' && a0.said === 'Violet' && a0.key === null && a0.link === 'icon-180.png' && a0.asked.length === 0, a0);
+    ok('Appearance offers Solva\'s eight icons, every picture there, two rows of four, each a target a thumb can hit', a0.n === 8 && a0.keys === 'gold,violet,graphite,ember,green,teal,pink,solvas' && a0.names === 'Gold,Violet,Graphite,Ember,Green,Teal,Pink,Solvas' && a0.loaded && a0.rows === 2 && a0.minH >= 44 && a0.minW >= 44 && a0.sw <= 390, a0);
+    ok('it starts on Gold, the icon the app ships with, and opening the page asks the phone for nothing', a0.on === 'gold' && a0.said === 'Gold' && a0.key === null && a0.link === 'icon-180.png' && a0.asked.length === 0, a0);
     await page.click('#fuIco [data-k="ember"]'); await settle(page);
     const a1 = await at();
     ok('one press asks the phone for that icon by the name iOS knows it by, marks it, and names it', a1.asked.join() === 'AppIcon-Ember' && a1.on === 'ember' && a1.said === 'Ember' && a1.key === 'ember' && a1.link === 'icons/ember.png', a1);
@@ -4979,14 +4979,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuIco [data-k="solvas"]'); await settle(page);
     await page.click('#fuIco [data-k="violet"]'); await settle(page);
     const a3 = await at();
-    ok('the choice and its colour are kept across a reload, Solvas has an icon of its own, and Violet goes back to the one in the build', a2.on === 'ember' && a2.said === 'Ember' && a2.acc === '16' && a2.col === 'Ember' && a3.asked.join('|') === 'AppIcon-Solvas|' && a3.on === 'violet' && a3.key === null && a3.link === 'icon-180.png' && a3.acc === '270', [a2, a3]);
-    await page.focus('#fuIco [data-k="violet"]'); await page.keyboard.press('ArrowRight'); await settle(page);
+    ok('the choice and its colour are kept across a reload, Solvas has an icon of its own, and Violet is asked for by its own name, since the build ships Gold', a2.on === 'ember' && a2.said === 'Ember' && a2.acc === '16' && a2.col === 'Ember' && a3.asked.join('|') === 'AppIcon-Solvas|AppIcon-Violet' && a3.on === 'violet' && a3.key === 'violet' && a3.link === 'icons/violet.png' && a3.acc === '270', [a2, a3]);
+    { const fs = require('fs'), rd = (f) => fs.readFileSync(require('path').join(__dirname, '..', 'fuel2-ios', 'assets', f)), g = rd('icons/AppIcon-Gold.png');
+      ok('the icon the App Store shows is the gold one, and violet is still there to pick', rd('icon-only.png').equals(g) && !rd('icons/AppIcon-Violet.png').equals(g)); }
+    await page.focus('#fuIco [data-k="violet"]'); await page.keyboard.press('ArrowLeft'); await settle(page);
     const a4 = await at(), foc = await page.evaluate(() => document.activeElement && document.activeElement.dataset.k);
-    ok('the arrows move the choice, as they do in any set where one is on', a4.on === 'gold' && foc === 'gold' && a4.asked.slice(-1)[0] === 'AppIcon-Gold', [a4.on, foc, a4.asked]);
-    /* a stored name this build does not have is Violet, and asks for nothing */
+    ok('the arrows move the choice, as they do in any set where one is on', a4.on === 'gold' && foc === 'gold' && a4.asked.slice(-1)[0] === '' && a4.key === null && a4.link === 'icon-180.png', [a4.on, foc, a4.asked]);
+    /* a stored name this build does not have is Gold, and asks for nothing */
     await page.evaluate(() => { localStorage.setItem('fuel2.icon.v1', 'chartreuse'); window.__icons.length = 0; }); await open();
     const a5 = await at();
-    ok('a stored name this build does not have reads as Violet', a5.on === 'violet' && a5.said === 'Violet' && a5.asked.length === 0, a5);
+    ok('a stored name this build does not have reads as Gold', a5.on === 'gold' && a5.said === 'Gold' && a5.asked.length === 0, a5);
     await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); fuCloseAll(); });
     /* the website: the same picker, and it is the icon the page names for a Home Screen */
     const web = await ctx(seed);
@@ -5116,6 +5118,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.evaluate(() => fuIcoSet('violet')); await page.evaluate(() => { localStorage.setItem('fuel2.accent.v1', ''); window.fuAccPaint(); fuRender(); fuWidgetSoon(); });
     const wNone = await wgt();
     ok('with no colour chosen they stay the plain black, the cream and the blue water they start on', !!wNone && wNone.skin === null && wNone.tint === '' && wNone.mac === '#f0795a,#35b9a6,#e8b04b', wNone);
+    /* a phone that has chosen nothing is on Gold, the icon in the build, and its widgets are Gold's */
+    await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); localStorage.removeItem('fuel2.accent.v1'); window.fuAccPaint(); fuRender(); fuWidgetSoon(); });
+    const wNew = await wgt();
+    ok('and a new phone starts on Gold there too: the ring, the page and the glow are the gold icon\'s', !!wNew && wNew.tint === '#d3a566' && !!wNew.skin && wNew.skin.b === '#080502' && wNew.skin.g === '#93683c', wNew);
     await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); localStorage.removeItem('fuel2.accent.v1'); fuCloseAll(); });
     ok('nothing threw on the way', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();
