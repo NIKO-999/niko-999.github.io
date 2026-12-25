@@ -133,6 +133,9 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  ANY NEW MEDAL OR BADGE, festive or not, is held to the festive ones, on request
+  ("those will be a gold standard"): READ `docs/MEDALS-GOLD-STANDARD.md` FIRST,
+  and judge it beside them with `tools/badge-compare.js`.
   THE FESTIVE BADGES ARE THINGS, NOT PINS, on request ("rare badges for days
   like Christmas Eve, Christmas Day and New Year's, with their own rare look"):
   a tier of their own (`x`, Festive) in `BD_SCENE`, drawn whole in 3D. A snow
