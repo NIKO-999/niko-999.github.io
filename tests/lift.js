@@ -2130,7 +2130,7 @@ const freeze = (at) => `(() => {
     await c.close();
   }
 
-  /* ── THEME: light and dark, the seven app colours, and the profile colour on a bar ── */
+  /* ── THEME: light and dark, the eight app colours, and the profile colour on a bar ── */
   {
     const c = await newCtx(PHONE); await c.addInitScript('window.__lfNoIntro = 1; window.__lfNoCyAsk = 1;');
     await c.addInitScript('window.__lfInline = 1;');
@@ -2141,7 +2141,7 @@ const freeze = (at) => `(() => {
     /* a phone with a record and no colour kept was on cream, which the seven carry over as Gold, and nothing stored is light */
     ok('appearance is a row, saying the app colour', /Gold/.test(await page.textContent('#lfThemeRow')), await page.textContent('#lfThemeRow'));
     ok('and appearance is not in settings any more', await page.locator('#lfSet #lfMode').count() === 0);
-    ok('it holds appearance, the seven colours and the profile bar', await page.locator('#lfTheme #lfMode').isVisible() && await page.locator('#lfTheme .lf-skn button').count() === 7 && await page.locator('#lfWheel').isVisible());
+    ok('it holds appearance, the eight colours and the profile bar', await page.locator('#lfTheme #lfMode').isVisible() && await page.locator('#lfTheme .lf-skn button').count() === 8 && await page.locator('#lfWheel').isVisible());
     const tok = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim().toLowerCase()), acc = () => page.evaluate(() => localStorage.getItem('lift.accent.v1'));
     ok('gold to begin with, the light one', (await tok()) === '#93683c', await tok());
     await page.locator('.lf-skn [data-k="teal"]').click(); await settle(page);
@@ -2741,7 +2741,7 @@ const freeze = (at) => `(() => {
     const snap = await pg6.evaluate(() => window.__calls.filter((x) => x[0] === 'setSnapshot').map((x) => JSON.parse(x[1].json)));
     { const sw = require("fs").readFileSync(require("path").join(__dirname, "..", "ios-wrapper/native/LiftWidgets/Snapshot.swift"), "utf8"), lks = require("fs").readFileSync(require("path").join(__dirname, "..", "ios-wrapper/native/Solvas/Looks.swift"), "utf8");
       const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift/index.html'), 'utf8'), skn = (/var LF_SKN = \{([\s\S]*?)\n\};/.exec(src) || [])[1] || '', names = [...skn.matchAll(/^\s+(\w+): \{ n:/gm)].map((q) => q[1]).concat('solvas');
-      ok('the widgets are told which look the app is in, and the widget code has a palette for every one of them', snap.length >= 1 && names.slice(0, 7).includes(snap[0].look) && names.length === 8 && names.every((k) => lks.includes('"' + k + '": Look(')) && /var look: String\?/.test(sw), [snap[0] && snap[0].look, names.filter((k) => !lks.includes('"' + k + '": Look('))]);
+      ok('the widgets are told which look the app is in, and the widget code has a palette for every one of them', snap.length >= 1 && names.slice(0, 8).includes(snap[0].look) && names.length === 9 && names.every((k) => lks.includes('"' + k + '": Look(')) && /var look: String\?/.test(sw), [snap[0] && snap[0].look, names.filter((k) => !lks.includes('"' + k + '": Look('))]);
       ok('and whether the app is light, dark or auto, which Solvas draws a day and a night for', snap.length >= 1 && ['light', 'dark', 'auto'].includes(snap[0].mode) && /var mode: String\?/.test(sw), snap[0] && snap[0].mode); }
     ok('and the widgets are handed this week, with the workout that was logged', snap.length >= 1 && snap[0].week.n === 1 && snap[0].week.days[1] === 1 && snap[0].week.goal === 3, snap);
     await pg6.click('.lf-bar [data-v="you"]'); await settle(pg6);

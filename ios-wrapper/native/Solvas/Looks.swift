@@ -18,6 +18,7 @@ enum Looks {
         "green": Look(base: rgb(0x020602), glow: rgb(0x1F8A3F), label: rgb(0x9BE5AB), white: rgb(0xF3FFF6), ring: rgb(0x4FD06B)),
         "teal": Look(base: rgb(0x010607), glow: rgb(0x178781), label: rgb(0x93E0D8), white: rgb(0xF2FFFD), ring: rgb(0x36C5B8)),
         "pink": Look(base: rgb(0x0A0207), glow: rgb(0xC93A7C), label: rgb(0xFFB5D5), white: rgb(0xFFF4F9), ring: rgb(0xFF7EB6)),
+        "chocolate": Look(base: rgb(0x060403), glow: rgb(0x7A4A38), label: rgb(0xD9B5A6), white: rgb(0xFCF6F3), ring: rgb(0x985C46)),
         "solvas": Look(base: rgb(0x000000), glow: rgb(0x3F6A2C), label: rgb(0xA9CC78), white: rgb(0xF5F5F2), ring: rgb(0x7BA649))
     ]
     static func named(_ k: String?) -> Look { all[k ?? ""] ?? all["ember"]! }
