@@ -7,6 +7,7 @@ const today=()=>new Date(2026,9,1),lfMonths3=()=>true,toDisp=k=>k,lfSknKey=()=>'
 var LF_TKJ = /[\u0590-\u08ff\u0900-\u0dff\ufb1d-\ufdff\ufe70-\ufefc]/, lfTkSeg = null;
 var LF_NM = { px: 58 / 112, gap: 16 / 112, trk: -.05 }, LF_NMG = {};
 function lfRgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); }); }
+function lfHex(c) { return '#' + c.map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
 function lfLum(c) { var v = c.map(function (x) { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }
 function lfShMix(a, b, t) { var p = lfRgb(a), q = lfRgb(b); return lfHex(p.map(function (v, i) { return Math.round(v * t + q[i] * (1 - t)); })); }
 function lfShHot(P, dark) { var h = P.tone, n = 0, l = function (x) { return lfLum(lfRgb(x)) + .05; }; while (Math.max(l(h), l(P.page)) / Math.min(l(h), l(P.page)) < 5 && n++ < 40) h = lfShMix(h, dark ? '#ffffff' : '#000000', .94); return h; }

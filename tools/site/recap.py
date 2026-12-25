@@ -9,7 +9,7 @@ def fn(n):
     return '\n'.join(o)
 def var(n):
     return next(l for l in L if re.match(r'(var|const|let) .*\b%s *='%n,l))
-body='\n'.join(fn(n) for n in ('lfRgb','lfLum','lfShMix','lfShHot','lfTkCh','lfSetsN','fmtBig','lfNameSet','lfNameW','lfName','lfShPen','lfWrapDraw'))
+body='\n'.join(fn(n) for n in ('lfRgb','lfHex','lfLum','lfShMix','lfShHot','lfTkCh','lfSetsN','fmtBig','lfNameSet','lfNameW','lfName','lfShPen','lfWrapDraw'))
 body=re.sub(r'^\s*/\*.*?\*/\n','',body,flags=re.M)
 # on request the site's first card has the name in the corner from the start: the entrance is too small to see there
 a="today().getFullYear() ? ' ' + w.year : ''), calm || i ? undefined : raw)";assert body.count(a)==1

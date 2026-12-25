@@ -850,6 +850,8 @@ for (const app of APPS) {
   /* THE NEW SITE'S COPIES ARE COPIES: its recap is the app's own drawing (tools/site/recap.py) and its phone is the gold standard one */
   {
     const lf = read('lift/index.html'), rc = read('solva/recap.js'), nm = (lf.match(/function lfName\(c[\s\S]*?\n\}/) || ['?'])[0];
+    const used = [...new Set([...rc.matchAll(/\b((?:lf|LF_)\w+)/g)].map((q) => q[1]))].filter((n) => !new RegExp('(?:function |[,\\s]|var |const )' + n + '\\s*(?:\\(|=)').test(rc.replace(new RegExp('return ' + n + '\\(', 'g'), '')));
+    ok('nothing the site\'s recap leans on was left behind in the app', used.length === 0, used);
     ok('the site\'s recap draws the name with the app\'s own code, and its iPhone is the gold standard one', rc.includes(nm) && read('solva/phone3d.js') === read('tools/iphone/phone3d.js') && /GeoNames/.test(read('solva/body/LICENSE.txt')) && /BodyParts3D/.test(read('solva/body/LICENSE.txt')) && /body\/LICENSE\.txt/.test(read('solva/stage.js')));
   }
   /* the font's licence travels with the font, and the marketing page stays on the website */
