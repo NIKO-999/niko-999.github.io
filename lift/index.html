@@ -953,10 +953,20 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-pin::before { content: ''; position: absolute; inset: -8px -3px -8px -8px; }
 .lf-pin svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lf-pin[aria-pressed="true"] { color: var(--log-i); background: color-mix(in srgb, var(--log) 18%, transparent); }
-.lf-pin[aria-pressed="true"] svg { fill: currentColor; }
+.lf-pin[aria-pressed="true"] svg circle + circle { fill: currentColor; }
 .lf-ex.is-fold .lf-pin { display: none; }
-.lf-ex.is-lock { opacity: .4; }
-.lf-ex.is-lock > * { pointer-events: none; }
+/* THE EXERCISE YOU ARE ON HAS A SOFT LIGHT BEHIND IT, in the app colour, on request in place of the pin that locked the rest. Still, never pulsing, and drawn under the cards that follow it, so it never lies over another exercise. The set you are up to has its number and boxes tinted. */
+:root { --lvg: 26%; --lvr: 30%; }
+:root[data-mode="light"] { --lvg: 36%; --lvr: 42%; }
+.lf-sheet.lf-session .lf-ex.is-live:not(.is-lift) { margin-bottom: 14px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--log) var(--lvr), transparent), 0 0 26px color-mix(in srgb, var(--log) var(--lvg), transparent) !important; }
+.lf-sheet.lf-session #lfExList.is-cal .lf-ex.is-live { --log: var(--cal); --log-i: var(--cal); margin-bottom: 0; box-shadow: none !important; }
+.lf-sheet.lf-session .lf-ex.is-live .is-next input { background: color-mix(in srgb, var(--log) 15%, var(--card)) !important; }
+.lf-session .is-live .is-next input::placeholder { color: var(--dim); }
+.lf-session .is-live .is-next > .lf-sn { color: var(--log-i); }
+.lf-session .is-live .is-next > .lf-ssr-n { color: var(--log-i); box-shadow: inset 0 0 0 1.5px var(--log); }
+.lf-ex.is-lit { animation: lf-lit .6s ease-out; }
+@keyframes lf-lit { from { box-shadow: 0 0 0 1px transparent, 0 0 26px transparent; } }
+@media (prefers-reduced-motion: reduce) { .lf-ex.is-lit { animation: none; } }
 .lf-ex-dots { display: flex; align-items: center; gap: 5px; flex: none; }
 .lf-ex-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--mark-off); }
 .lf-ex-dots i.on { background: var(--log); box-shadow: 0 0 6px color-mix(in srgb, var(--log) 50%, transparent); }
@@ -3650,7 +3660,7 @@ const C=`<svg viewBox="0 0 190 120" width="190" height="120"><g transform="trans
 const LF=c=>`<svg viewBox="0 0 40 40" width="40" height="40"><path d="M5 35C2 16 14 4 36 4 38 26 24 39 5 35Z" fill="${c}"/></svg>`;
 const HL=`<svg width="390" height="170" viewBox="0 0 390 170" preserveAspectRatio="none"><path d="M0 34C70 4 130 6 195 28S330 56 390 22V170H0Z" fill="#a9c07b"/><path d="M0 54C80 26 150 32 215 46S340 64 390 44V170H0Z" fill="#7fa04c"/><path d="M0 74C90 50 160 58 240 68S350 80 390 64V170H0Z" fill="#4c7431"/></svg>`;
 return `@font-face{font-family:Lexend;src:url(lexend.woff2) format('woff2');font-weight:100 900;font-display:swap}
-html:root{--bg:#f8f3e7!important;--card:#fffcf4!important;--card2:#eceed6!important;--card3:#e2e6c8!important;--line:#ece3cd!important;--ink:#2b3a22!important;--dim:#5f654c!important;--quiet:#6d6f57!important;--mark-off:#e3dcc6!important;--mark-on:#6c9440!important;--bar:#e3dcc6!important;--sheet:#f8f3e7!important;--pill:rgba(255,252,244,.95)!important;--edge:#ece3cd!important;--ph:#8d9474!important;--ahead:#a9a58c!important;--plot:#f3eedd!important;--log:#4c7430!important;--on-log:#fff!important;--today:#6c9440!important;--today-ink:#3f6a2c!important;--good:#3f6a2c!important;--log-i:#4c7430!important;--live-bg:#eceed6!important;--live-ink:#3f6a2c!important;--done-bg:#e1e8c6!important;--toast:#2b3a22!important;--card-shadow:0 0 0 1px #ece3cd!important;--r:26px!important}
+html:root{--bg:#f8f3e7!important;--lvg:40%!important;--lvr:46%!important;--card:#fffcf4!important;--card2:#eceed6!important;--card3:#e2e6c8!important;--line:#ece3cd!important;--ink:#2b3a22!important;--dim:#5f654c!important;--quiet:#6d6f57!important;--mark-off:#e3dcc6!important;--mark-on:#6c9440!important;--bar:#e3dcc6!important;--sheet:#f8f3e7!important;--pill:rgba(255,252,244,.95)!important;--edge:#ece3cd!important;--ph:#8d9474!important;--ahead:#a9a58c!important;--plot:#f3eedd!important;--log:#4c7430!important;--on-log:#fff!important;--today:#6c9440!important;--today-ink:#3f6a2c!important;--good:#3f6a2c!important;--log-i:#4c7430!important;--live-bg:#eceed6!important;--live-ink:#3f6a2c!important;--done-bg:#e1e8c6!important;--toast:#2b3a22!important;--card-shadow:0 0 0 1px #ece3cd!important;--r:26px!important}
 body,button,input,select{font-family:Lexend,'Inter',-apple-system,sans-serif!important;font-weight:350}
 html,body,html:root:has(body.lf-v-home),html:root body.lf-v-home{background-color:#f8f3e7!important}
 .lf-h1,.lf-title-box,.lf-ss-name,.lf-sheet h2{font-weight:300!important;letter-spacing:-.02em!important}.lf-h1{font-size:32px!important}
@@ -4893,7 +4903,7 @@ function lfWatchAct() {
   var o = null;
   if (act) {
     var cur = null;
-    (lfOrd || act.x).forEach(function (e) { if (cur) return; for (var i = 0; i < e.sets.length; i++) if (!e.sets[i].ok) { cur = { e: e, i: i }; return; } });
+    var lvW = lfLive()[0]; (lvW ? lfSsGroup(lvW) : []).concat(lfOrd || act.x).forEach(function (e) { if (cur) return; for (var i = 0; i < e.sets.length; i++) if (!e.sets[i].ok) { cur = { e: e, i: i }; return; } });
     if (cur) {
       var ag = lfAim(cur.e), g = ag.sets[cur.i] || ag.sets[ag.sets.length - 1], s0 = cur.e.sets[cur.i], prevS = cur.i ? cur.e.sets[cur.i - 1] : null;
       var w = s0.w !== '' && s0.w != null ? +s0.w : prevS && prevS.ok ? +prevS.w : g ? +g.w : 0, r = s0.r !== '' && s0.r != null ? +s0.r : prevS && prevS.ok ? +prevS.r : g ? +g.r : (cur.e.tg ? cur.e.tg[1] : 8);
@@ -7267,14 +7277,35 @@ function lfTick() {
    take its place, so the set you are about to do is never down by the
    rest timer at the foot */
 var lfCurGo = 0, lfOrd = null, lfCurExId = '', lfOpenEx = '', lfKeep = [], lfShut = [];
+/* A FINISHED EXERCISE GOES TO THE BOTTOM, on request, and one unticked comes back above the finished. Never under your thumb: a beat after the tick, and never while you are typing, dragging or in its menu. A superset goes down only when every exercise in it is done. */
+var lfSinkT = 0;
+function lfSunk() {
+  var done = lfOrd.filter(function (e) { return lfSsGroup(e).every(function (q) { return q.sets.length && q.sets.every(function (z) { return z.ok; }); }); });
+  return done.length === lfOrd.length ? lfOrd.slice() : lfOrd.filter(function (e) { return done.indexOf(e) < 0; }).concat(done);
+}
+function lfSinkSoon() {
+  clearTimeout(lfSinkT);
+  if (window.__lfNoFold || lfSunk().every(function (e, i) { return e === lfOrd[i]; })) return;
+  lfSinkT = setTimeout(function () {
+    var list = $('#lfExList'); if (!act || !lfOrd || !list) return;
+    var f = document.activeElement;
+    if (lfDg || $('#lfExMenu') || f && f.tagName === 'INPUT' && list.contains(f)) { lfSinkSoon(); return; }
+    var bd = list.closest('.lf-sh-bd'), top = function (c) { return c.getBoundingClientRect().top; }, was = {};
+    $$('.lf-ex[data-ex]', list).forEach(function (c) { was[c.dataset.ex] = top(c); });
+    lfOrd = lfSunk(); lfPaintSession();
+    var cs = $$('.lf-ex[data-ex]', list), on = $('.lf-ex.is-live', list);
+    /* the one you are on stays where it is on the screen as far as the scroll allows; the rest slide */
+    if (bd && on && was[on.dataset.ex] != null) bd.scrollTop += top(on) - was[on.dataset.ex];
+    if (lfReduced() || !list.animate) return;
+    cs.forEach(function (c) { var d = was[c.dataset.ex] == null ? 0 : was[c.dataset.ex] - top(c); if (Math.abs(d) > 1) c.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.45, .05, .25, 1)' }); });
+  }, 900);
+}
 /* THE ORDER CARDS ARE DRAWN IN. Set when the workout opens: what is not
    finished first, in its order, so the exercise you are on leads, and
-   what is done after it. It holds still while you work, so a card never
-   jumps out from under a tick; an exercise added goes to the top, being
+   what is done after it. While you work only a finished one moves (lfSinkSoon); an exercise added goes to the top, being
    the one you are about to do. The workout itself keeps its own order */
 function lfSessOrder(fresh) {
-  var done = function (e) { return e.sets.length && e.sets.every(function (q) { return q.ok; }); };
-  if (fresh || !lfOrd) { lfOrd = act.x.filter(function (e) { return !done(e); }).concat(act.x.filter(done)); return lfOrd; }
+  if (fresh || !lfOrd) { lfOrd = act.x.slice(); lfOrd = lfSunk(); return lfOrd; }
   lfOrd = lfOrd.filter(function (e) { return act.x.indexOf(e) >= 0; });
   act.x.forEach(function (e) { if (lfOrd.indexOf(e) < 0) lfOrd.unshift(e); });
   return lfOrd;
@@ -7296,10 +7327,7 @@ function lfScrollCur(smooth) {
   var cards = $$('.lf-ex', list), cur = null;
   var openSet = function (c) { return $('.lf-set:not(.is-hd):not(.is-wu):not(.is-drop):not(.is-done)', c) || $('.lf-ssr:not(.is-done)', c); };
   /* the exercise you were just on keeps you while it has a set left, and on coming back it is the one the work says */
-  var pin = act && act.cur && cards.some(function (c) { return c.dataset.ex === act.cur && openSet(c); }) ? act.cur : '';
-  /* in a superset the partner that owes its set still takes you across, pinned or not */
-  if (pin && lfCurExId && lfCurExId !== pin) { var pe = act.x.filter(function (q) { return q.id === pin; })[0], ce = act.x.filter(function (q) { return q.id === lfCurExId; })[0]; if (pe && ce && pe.ss && pe.ss === ce.ss) pin = lfCurExId; }
-  var want = pin || lfCurExId || (act ? lfResumeEx() : '');
+  var want = lfCurExId || (act ? act.cur || lfResumeEx() : '');
   for (var j = 0; j < cards.length && want; j++) if (cards[j].dataset.ex === want && openSet(cards[j])) { cur = cards[j]; break; }
   for (var i = 0; i < cards.length && !cur; i++) if (openSet(cards[i])) cur = cards[i];
   if (!cur) return;
@@ -7457,7 +7485,7 @@ function lfHoldSay() { try { if (localStorage.getItem('lift.hold.v1')) return; l
 /* THREE DOTS AND A TICK, drawn here so the card template stays one line */
 var LF_MORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg>';
 var LF_TICK = '<svg class="lf-ex-tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
-/* WHICH EXERCISE IS OPEN: the one you chose, else the one you pinned, else the one the work says, else the first with a set left. A finished workout has none open. */
+/* WHICH EXERCISE IS OPEN: the one you chose, else the current one, else the one the work says, else the first with a set left. A finished workout has none open. */
 function lfOpenId() {
   var und = function (q) { return q.sets.some(function (z) { return !z.ok; }); };
   if (lfOpenEx && act.x.some(function (q) { return q.id === lfOpenEx; })) return lfOpenEx;
@@ -7469,6 +7497,8 @@ function lfOpenId() {
 }
 function lfNextOpen(e) {
   var o = lfOrd || act.x, und = function (q) { return q !== e && q.sets.some(function (z) { return !z.ok; }); }, i = o.indexOf(e);
+  /* another one you have on the go comes before one you have not started */
+  var co = o.filter(function (q) { return (act.co || []).indexOf(q.id) >= 0 && und(q); })[0]; if (co) return co;
   return o.slice(i + 1).filter(und)[0] || o.filter(und)[0] || null;
 }
 /* STARTED means a set ticked or a figure typed in it, on a working set, a warm-up or a drop. An exercise you have started stays open when you open another; one you have not started folds, so the page stays short. */
@@ -7476,32 +7506,63 @@ function lfStarted(e) {
   var typed = function (q) { return (q.w !== '' && q.w != null) || (q.r !== '' && q.r != null); };
   return e.sets.some(function (q) { return q.ok || typed(q) || (q.ds || []).some(function (d) { return d.ok || typed(d); }); }) || (e.wu || []).some(function (q) { return q.ok || typed(q); });
 }
-/* THE PIN: press it on the exercise you are on and every other card is locked until you finish that one or press it again. It lives in act.cur, so it survives a reload, and a finished exercise lets go of it in the paint. Pinning is never carried to the next exercise: it locks only when you ask. */
-var LF_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/></svg>';
-function lfPinned() { return act && act.cur ? act.x.filter(function (q) { return q.id === act.cur; })[0] || null : null; }
-function lfPinBtn(card, lead) {
-  var pe = lfPinned(), on = !!pe && lfSsGroup(pe).indexOf(lead) >= 0;
-  var b = el('<button type="button" class="lf-pin">' + LF_PIN + '</button>');
-  b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Unpin this exercise' : 'Pin this exercise, locking the others');
-  b.addEventListener('click', function (ev) { ev.stopPropagation(); act.cur = on ? '' : lead.id; lfSaveAct(); buzz(8); lfCurGo = 0; lfPaintSession(); });
-  var m = $('.lf-more', card); m.parentNode.insertBefore(b, m);
+/* THE EXERCISE YOU ARE ON. It is worked out, not chosen: ticking a set makes that exercise the current one and it stays so until it is finished, when the next takes over. Opening another to look at it changes nothing. Tick a set in a SECOND one while the first is part way and both are lit, since you are doing both; go back and forth between them and the app offers to make them a superset, never makes one by itself, because a taken machine looks the same for one set. The icon is for saying so before a set is ticked: pressed on another it switches to that one alone, and pressed on a lit one it lets it go. Nothing is ever locked, and nothing logged is touched. `act.cur` is the last one ticked or pressed, `act.co` the others on the go, `act.noc` is let go of by hand until the next tick. */
+var LF_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3"/></svg>';
+var lfLitWas = '';
+function lfUndone(id) { var e = act.x.filter(function (q) { return q.id === id; })[0]; return e && lfSsGroup(e).some(function (m) { return m.sets.some(function (z) { return !z.ok; }); }) ? e : null; }
+function lfLive() {
+  var a = [act.cur].concat(act.co || []).map(function (id) { return id ? lfUndone(id) : null; }).filter(Boolean);
+  if (a.length || act.noc) return a;
+  var f = lfUndone(lfResumeEx()) || (lfOrd || act.x).filter(function (e) { return lfUndone(e.id); })[0];
+  return f ? [f] : [];
 }
-function lfLockCard(card, group) {
-  var pe = lfPinned(); if (!pe || group.indexOf(pe) >= 0) return;
-  card.classList.add('is-lock');
-  card.addEventListener('click', function (ev) { ev.stopPropagation(); ev.preventDefault(); lfToast('Finish ' + pe.n + ' or unpin to switch'); }, true);
+function lfIsLive(g) { return lfLive().some(function (e) { return g.indexOf(e) >= 0; }); }
+/* a set was ticked in e: it is the current one, beside any other part way through that was already lit */
+function lfGoLive(e, work) {
+  var g = lfSsGroup(e), k = e.ss || e.id, sq = act.sq || [];
+  act.co = lfLive().filter(function (q) { return g.indexOf(q) < 0 && lfSsGroup(q).some(function (m) { return m.sets.some(function (z) { return z.ok; }); }); }).map(function (q) { return q.id; });
+  act.cur = e.id; act.noc = 0;
+  if (!work) return null;
+  sq = act.sq = sq.concat(k).slice(-3);
+  if (act.cal || e.ss || sq.length < 3 || sq[0] !== k || sq[1] === k || !lfUndone(e.id)) return null;
+  var o = act.x.filter(function (q) { return q.id === sq[1] && !q.ss && act.co.indexOf(q.id) >= 0; })[0], pk = [k, sq[1]].sort().join('|');
+  if (!o || (act.sso || []).indexOf(pk) >= 0) return null;
+  act.sso = (act.sso || []).concat(pk);
+  return function () { lfToast('Going back and forth?', function () { if (!act || act.x.indexOf(e) < 0 || act.x.indexOf(o) < 0 || e.ss || o.ss) return; var a = act.x.indexOf(o) < act.x.indexOf(e) ? o : e; lfSsPend = a; lfSsToggle(a === e ? o : e); lfToast('Superset made'); }, 'Make superset', 7000); };
+}
+/* the last set of one hands over to the next */
+function lfHandOn(nx) { act.cur = nx.id; act.co = (act.co || []).filter(function (id) { return id !== nx.id; }); }
+function lfPinBtn(card, g) {
+  var on = lfIsLive(g), b = el('<button type="button" class="lf-pin">' + LF_PIN + '</button>');
+  b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Current exercise, press to let it go' : 'Make this the current exercise');
+  b.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    if (on) { var left = lfLive().filter(function (e) { return g.indexOf(e) < 0; }).map(function (e) { return e.id; }); act.cur = left[0] || ''; act.co = left.slice(1); act.noc = left.length ? 0 : 1; }
+    else { act.cur = g[0].id; act.co = []; act.noc = 0; }
+    lfSaveAct(); buzz(8); lfCurGo = 0; lfPaintSession();
+  });
+  var m = $('.lf-more', card); m.parentNode.insertBefore(b, m);
+  if (!g.some(function (m2) { return m2.sets.some(function (z) { return !z.ok; }); })) b.hidden = true;
+}
+/* the light goes on after the list is drawn, and fades in only on a card that was not lit a moment ago */
+function lfLight(list) {
+  var lit = [];
+  $$('.lf-ex', list).forEach(function (c) {
+    if (!c._es || !lfIsLive(c._es)) return;
+    c.classList.add('is-live'); lit.push(c.dataset.ex); if (lfLitWas.split('|').indexOf(c.dataset.ex) < 0) c.classList.add('is-lit');
+    var r = $('.lf-set:not(.is-hd):not(.is-wu):not(.is-drop):not(.is-done), .lf-ssr:not(.is-done)', c); if (r) r.classList.add('is-next');
+  });
+  lfLitWas = lit.join('|');
 }
 /* AN EXERCISE ONLY FOLDS WHEN IT IS FINISHED, or when you press its name again. Opening another never closes the one you are on, so a mis-tap costs nothing: the one you left stays open, unfinished, until you finish it or fold it yourself. */
 function lfUnshut(e) { lfSsGroup(e).forEach(function (m) { lfShut = lfShut.filter(function (id) { return id !== m.id; }); }); }
 function lfOpenAt(e) {
-  var pe0 = lfPinned(); if (pe0 && lfSsGroup(pe0).indexOf(e) < 0) { lfToast('Finish ' + pe0.n + ' or unpin to switch'); return; }
   var cur = lfOpenId(), curE = act.x.filter(function (q) { return q.id === cur; })[0];
   if (curE && lfSsGroup(curE).indexOf(e) < 0 && lfShut.indexOf(curE.id) < 0) lfSsGroup(curE).forEach(function (q) { if (lfKeep.indexOf(q.id) < 0) lfKeep.push(q.id); });
   lfKeep = lfKeep.filter(function (id) { return id !== e.id; });
   lfUnshut(e); lfOpenEx = e.id; lfCurExId = e.id; lfCurGo = 1; lfPaintSession();
 }
 function lfFoldAt(e) {
-  var pe1 = lfPinned(); if (pe1 && lfSsGroup(e).indexOf(pe1) >= 0) { act.cur = ''; lfSaveAct(); }
   lfSsGroup(e).forEach(function (q) { lfKeep = lfKeep.filter(function (id) { return id !== q.id; }); if (lfShut.indexOf(q.id) < 0) lfShut.push(q.id); });
   lfCurGo = 0; lfMorphNext = 1; lfPaintSession();
 }
@@ -7579,6 +7640,7 @@ function lfSsPick(e) {
 /* A SUPERSET IS ONE CARD: rounds down it, a row per exercise in each, and ONE tick a round that logs both. The rest after a round is the longest of the exercises' own, so the heavier lift is never cut short. */
 function lfSsNextOut(g) {
   var o = lfOrd || act.x, und = function (q) { return g.indexOf(q) < 0 && q.sets.some(function (z) { return !z.ok; }); };
+  var co = o.filter(function (q) { return (act.co || []).indexOf(q.id) >= 0 && und(q); })[0]; if (co) return co;
   return o.slice(o.indexOf(g[g.length - 1]) + 1).filter(und)[0] || o.filter(und)[0] || null;
 }
 function lfSsCard(g, openG) {
@@ -7589,7 +7651,7 @@ function lfSsCard(g, openG) {
   var longest = g.slice().sort(function (a, b) { return lfRestOf(b.id).lo - lfRestOf(a.id).lo; })[0];
   var card = el('<div class="lf-ex is-ssc"><div class="lf-ex-hd"><svg class="lf-ssc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg><button type="button" class="lf-ex-n"></button><span class="lf-ex-dots" aria-hidden="true"></span><button type="button" class="lf-more" aria-haspopup="menu">' + LF_MORE + '</button></div><div class="lf-ex-sum"></div><div class="lf-tg"></div></div>');
   card.dataset.ex = g[0].id; card.dataset.ss = g[0].ss; card.setAttribute('data-done', nDone + '/' + n);
-  lfPinBtn(card, g[0]); lfLockCard(card, g);
+  lfPinBtn(card, g);
   $('.lf-ex-n', card).textContent = 'Superset'; var ssNames = g.map(function (m) { return m.n; }).join(' + ');
   var dEl = $('.lf-ex-dots', card);
   if (nDone === n) dEl.insertAdjacentHTML('beforeend', LF_TICK);
@@ -7650,7 +7712,7 @@ function lfSsCard(g, openG) {
       act.rest = Date.now(); act.restEx = longest.id; act.rang = 0; lfLockStart();
       var all = g.every(function (m) { return m.sets.every(function (q) { return q.ok; }); }), nx = all ? lfSsNextOut(g) : null;
       lfKeep = lfKeep.filter(function (id) { return !g.some(function (m) { return m.id === id; }); });
-      lfOpenEx = nx ? nx.id : g[0].id; lfCurExId = lfOpenEx; if (nx) lfUnshut(nx); lfCurGo = 1; lfPopAt = 'ss:' + g[0].id + ':' + i; lfSaveAct(); if (!cheer) buzz(14);
+      lfGoLive(g[0], 1); if (nx) lfHandOn(nx); lfOpenEx = nx ? nx.id : g[0].id; lfCurExId = lfOpenEx; if (nx) lfUnshut(nx); lfCurGo = 1; lfPopAt = 'ss:' + g[0].id + ':' + i; lfSaveAct(); if (!cheer) buzz(14);
       lfPaintSession(); lfTick(); if (cheer) lfCheer(cheer, at);
     });
     rounds.appendChild(rd);
@@ -7731,8 +7793,9 @@ function lfPaintSessionNow() {
     /* on opening, the sheet is still sliding up a frame later: placed again once it has arrived */
     if (cg === 2) [180, 420].forEach(function (t) { setTimeout(function () { lfScrollCur(false); }, t); }); }
   list.textContent = '';
-  /* a pinned exercise lets go of the pin when it has nothing left to do */
-  if (act.cur && !act.x.some(function (e) { return e.id === act.cur && e.sets.some(function (q) { return !q.ok; }); })) { act.cur = ''; lfSaveAct(); }
+  /* a finished exercise is no longer the current one; another on the go stays open, on coming back too */
+  if (act.cur && !lfUndone(act.cur)) { act.cur = (act.co || []).filter(lfUndone)[0] || ''; act.co = (act.co || []).filter(function (id) { return id !== act.cur && lfUndone(id); }); lfSaveAct(); }
+  (act.co || []).forEach(function (id) { if (lfKeep.indexOf(id) < 0) lfKeep.push(id); });
   var openId = lfOpenId(), openE = act.x.filter(function (q) { return q.id === openId; })[0], openG = openE ? lfSsGroup(openE).slice() : [];
   lfKeep = lfKeep.filter(function (id) { return act.x.some(function (q) { return q.id === id && q.sets.some(function (z) { return !z.ok; }); }); });
   lfKeep.forEach(function (id) { var k = act.x.filter(function (q) { return q.id === id; })[0]; if (k) lfSsGroup(k).forEach(function (m) { if (openG.indexOf(m) < 0) openG.push(m); }); });
@@ -7762,7 +7825,7 @@ function lfPaintSessionNow() {
     if (allOk) dEl.insertAdjacentHTML('beforeend', LF_TICK);
     e.sets.forEach(function (q, qi) { var d = document.createElement('i'); if (q.ok) d.className = lfPopAt === ei + ':' + qi ? 'on pop' : 'on'; dEl.appendChild(d); });
     card.setAttribute('data-done', nOk + '/' + e.sets.length);
-    lfPinBtn(card, e); lfLockCard(card, [e]);
+    lfPinBtn(card, [e]);
     var rs = lfRestOf(e.id);
     /* The plan's target where the day has one, the recommended dose
        for what the exercise is everywhere else. */
@@ -7807,7 +7870,7 @@ function lfPaintSessionNow() {
         if (s.ok) { s.ok = 0; lfSaveAct(); lfPaintSession(); return; }
         if (s.w === '' || s.w == null) s.w = exById(e.id) && exById(e.id).t === 'bw' ? 0 : '';
         if (s.w === '' || s.r === '' || s.r == null || !(s.r > 0)) { lfToast('Put in the weight and reps first'); (s.w === '' ? wi : ri).focus(); return; }
-        s.ok = 1; buzz(10); lfSaveAct(); lfPaintSession();
+        s.ok = 1; buzz(10); lfGoLive(e); lfSaveAct(); lfPaintSession();
       });
       card.appendChild(row);
     });
@@ -7883,9 +7946,9 @@ function lfPaintSessionNow() {
         var ssn = e.ss ? lfSsNext(e, si) : null;
         if (ssn) { act.rest = 0; act.rang = 0; } else { act.rest = Date.now(); act.restEx = e.id; act.rang = 0; lfLockStart(); }
         var at = s.pr || s.rp ? $('.lf-sn', row).getBoundingClientRect() : null;
-        lfPopAt = ei + ':' + si; lfSaveAct(); if (!at) buzz(14); var nxE = !ssn && e.sets.every(function (q) { return q.ok; }) ? lfNextOpen(e) : null;
+        lfPopAt = ei + ':' + si; if (!at) buzz(14); var offer = lfGoLive(e, 1), nxE = !ssn && e.sets.every(function (q) { return q.ok; }) ? lfNextOpen(e) : null; if (nxE) lfHandOn(nxE); lfSaveAct();
         lfKeep = lfKeep.filter(function (id) { return id !== e.id; }); lfOpenEx = nxE ? nxE.id : e.id; if (nxE) lfUnshut(nxE); lfCurExId = ssn ? ssn.id : nxE ? nxE.id : e.id; lfCurGo = 1; lfPaintSession(); lfTick();
-        if (at) lfCheer(s, at);
+        if (at) lfCheer(s, at); if (offer) offer();
       });
       lfSwipe(row, function () { return lfCutRow(e, e.sets, s); }, 'Set removed');
       card.appendChild(row);
@@ -7906,7 +7969,7 @@ function lfPaintSessionNow() {
         dk.addEventListener('click', function () {
           if (d.ok) { d.ok = 0; lfSaveAct(); lfPaintSession(); return; }
           if (d.w === '' || d.w == null || d.r === '' || d.r == null || !(d.r > 0)) { lfToast('Put in the weight and reps first'); (d.w === '' || d.w == null ? dw : drp).focus(); return; }
-          d.ok = 1; buzz(12); act.rest = Date.now(); act.restEx = e.id; act.rang = 0; lfLockStart(); lfSaveAct(); lfPaintSession(); lfTick();
+          d.ok = 1; buzz(12); if (lfUndone(e.id)) lfGoLive(e); act.rest = Date.now(); act.restEx = e.id; act.rang = 0; lfLockStart(); lfSaveAct(); lfPaintSession(); lfTick();
         });
         card.appendChild(dr);
       });
@@ -7935,7 +7998,7 @@ function lfPaintSessionNow() {
     }
     list.appendChild(card);
   });
-  lfDragOn(list);
+  lfDragOn(list); lfLight(list); lfSinkSoon();
   var add = el('<button type="button" class="lf-add" id="lfAddEx">' + IC.plus + 'Add exercise</button>');
   add.addEventListener('click', function () { lfPicker(function (id) { /* a second card of the same exercise could never be opened, since a card is opened by its exercise */ if (act.x.some(function (q) { return q.id === id; })) { lfToast('That one is already in this workout'); lfOpenAt(act.x.filter(function (q) { return q.id === id; })[0]); return; } lfAddEx(id); lfSaveAct(); lfCurGo = 3; lfPaintSession(); }); });
   list.appendChild(add);
@@ -16970,7 +17033,7 @@ function lfLockStart() {
   if (LF_WGT && act && act.rest && act.restEx) { var wrs = lfRestOf(act.restEx); lfWidgetRestStart(act.rest + wrs.lo * 1000, ''); return; }
   if (!S.rl || !act || !act.rest || !('mediaSession' in navigator)) return;
   try {
-    var rs = lfRestOf(act.restEx), nx = act.x.filter(function (e) { return e.sets.some(function (q) { return !q.ok; }); })[0];
+    var rs = lfRestOf(act.restEx), lvN = lfLive()[0], nx = (lvN ? lfSsGroup(lvN) : []).concat(act.x).filter(function (e) { return e.sets.some(function (q) { return !q.ok; }); })[0];
     if (!lfLockAu) { lfLockUrl = URL.createObjectURL(new Blob([lfLockWav()], { type: 'audio/wav' })); lfLockAu = new Audio(lfLockUrl); lfLockAu.loop = true; }
     var pl = lfLockAu.play(); if (pl && pl.catch) pl.catch(function () {});
     var ms = navigator.mediaSession;

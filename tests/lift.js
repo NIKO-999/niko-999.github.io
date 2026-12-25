@@ -617,15 +617,43 @@ const freeze = (at) => `(() => {
     ok('the menu opens from a folded row too', await page.locator('#lfExMenu').count() === 1);
     await page.keyboard.press('Escape'); await settle(page);
     ok('and Escape puts it away', await page.locator('#lfExMenu').count() === 0);
-    /* THE PIN: locks every other card until the pinned one is finished or unpinned */
-    const stL = () => page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => (e.classList.contains('is-fold') ? 'F' : 'O') + (e.classList.contains('is-lock') ? 'L' : '')).join(' '));
-    await page.locator('.lf-session .lf-ex:not(.is-fold):not(.is-lock) .lf-pin').first().click(); await settle(page);
-    const pinned = await stL();
-    ok('pinning locks every other card, and the pin is lit', pinned.split(' ').filter((s) => !/L/.test(s)).join() === 'O' && pinned.split(' ').length > 2 && await page.locator('.lf-session .lf-pin[aria-pressed="true"]').count() === 1, pinned);
-    await page.locator('.lf-session .lf-ex.is-lock').first().click({ force: true }); await page.waitForTimeout(300);
-    ok('pressing a locked card says what to do and opens nothing', (await stL()) === pinned && /unpin to switch/.test(await page.locator('.lf-toast').last().textContent()));
-    await page.locator('.lf-session .lf-pin[aria-pressed="true"]').click(); await settle(page);
-    ok('pressing the pin again unlocks everything', !/L/.test(await stL()) && await page.evaluate(() => !JSON.parse(localStorage.getItem('lift.active.v1')).cur));
+    ok('a finished exercise goes to the bottom of the list by itself, a beat after its last tick', await (async () => { await page.waitForTimeout(1700); return page.$$eval('.lf-session .lf-ex', (x) => { const d = x.map((e) => { const [a, b] = e.dataset.done.split('/'); return a === b; }); return d[d.length - 1] && !d[0]; }); })());
+    await c.close();
+  }
+  /* ── THE EXERCISE YOU ARE ON: lit by ticking, two lit when two are on the go, one switched to by its icon, nothing locked ── */
+  {
+    const { c, page } = await ctx(null, '2026-11-02T07:00:00');
+    await page.evaluate(() => { window.__lfNoFold = 0; });
+    await page.click('#lfGo'); await settle(page);
+    const ids = await page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => e.dataset.ex));
+    const [A, B, C] = ids, card = (id) => page.locator(`.lf-session .lf-ex[data-ex="${id}"]`);
+    const lit = () => page.$$eval('.lf-session .lf-ex.is-live', (x) => x.map((e) => e.dataset.ex).sort().join());
+    const want = (...x) => x.sort().join();
+    const open = async (id) => { if (await card(id).evaluate((e) => e.classList.contains('is-fold'))) { await card(id).locator('.lf-ex-n').click(); await page.waitForTimeout(700); } };
+    const tick = async (id) => { await open(id); const r = card(id).locator('.lf-set:not(.is-wu):not(.is-drop):not(.is-done)').first(); await r.locator('input').nth(0).fill('40'); await r.locator('input').nth(1).fill('10'); await r.locator('.lf-chk').click(); await page.waitForTimeout(650); };
+    ok('one exercise is lit before anything is ticked, with one set marked as next, and its light is drawn', await lit() === A && await page.locator('.lf-session .is-next').count() === 1 && /26px/.test(await card(A).evaluate((e) => getComputedStyle(e).boxShadow)));
+    await open(B);
+    ok('opening another to look at it moves nothing', await lit() === A);
+    await tick(B);
+    ok('ticking a set in it makes it the current one, and the first, never started, goes dark', await lit() === B, await lit());
+    await tick(A);
+    ok('a set in another while the first is part way lights both', await lit() === want(A, B), await lit());
+    ok('and no superset is offered for that alone', await page.locator('.lf-toast button').count() === 0);
+    await page.reload(); await page.waitForTimeout(500);
+    await page.evaluate(() => { if (!document.querySelector('.lf-session')) document.querySelector('#lfGo').click(); }); await page.waitForTimeout(900);
+    ok('both are still lit, and open, after the app is closed and opened', await lit() === want(A, B) && await card(A).evaluate((e) => !e.classList.contains('is-fold')) && await card(B).evaluate((e) => !e.classList.contains('is-fold')), await lit());
+    await open(C); await card(C).locator('.lf-pin').click(); await settle(page);
+    ok('the icon on a third switches to that one alone, and what was logged stays', await lit() === C && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.filter((e) => e.sets.some((q) => q.ok)).length) === 2, await lit());
+    await card(C).locator('.lf-pin').click(); await settle(page);
+    ok('pressing it again lets it go', await lit() === '' && await page.locator('.lf-session .lf-pin[aria-pressed="true"]').count() === 0);
+    ok('no exercise is ever locked', await page.locator('.lf-session .is-lock').count() === 0);
+    await tick(B); await tick(A);
+    ok('ticking lights them again', await lit() === want(A, B), await lit());
+    await tick(B);
+    const offer = page.locator('.lf-toast button');
+    ok('going back and forth offers a superset, and makes none by itself', await offer.count() === 1 && await offer.textContent() === 'Make superset' && await page.locator('.lf-ex.is-ssc').count() === 0);
+    await offer.click(); await settle(page);
+    ok('pressing it joins the two in one card, lit once, with every set kept', await page.locator('.lf-ex.is-ssc.is-live').count() === 1 && await page.locator('.lf-session .lf-ex.is-live').count() === 1 && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.filter((e) => e.ss).reduce((n, e) => n + e.sets.filter((q) => q.ok).length, 0)) >= 4);
     await c.close();
   }
   {
