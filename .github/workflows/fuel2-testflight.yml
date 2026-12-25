@@ -129,7 +129,7 @@ jobs:
       - name: The colour icons are in the app
         run: |
           P="$RUNNER_TEMP/FUEL2.xcarchive/Products/Applications/App.app/Info.plist"
-          for N in Gold Graphite Ember Green Teal Pink Solvas; do
+          for N in Violet Gold Graphite Ember Green Teal Pink Solvas; do
             /usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundleAlternateIcons:AppIcon-$N" "$P" || { echo "::error::The $N icon did not make it into the app"; exit 1; }
           done
 

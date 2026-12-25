@@ -54,4 +54,5 @@ ul.innerHTML=[['Warm-ups and drop sets','Added to a set in one tap.',set],['Log 
 /* THE LAST THING IS THE NAME. The icon comes up, then steps aside and Solva slides out from behind it, with a soft light of the look's own colour round it, on request. The word is clipped at the icon's edge rather than faded, so it reads as coming out of its side; the clip is left open on the other three sides or it would cut the light. */
 function signoff(ic){const w=document.createElement('b');w.className='wd';w.innerHTML='<span>Solva</span>';ic.before(w);
 return q=>{const I=ic.offsetWidth,k=1-.5*q,T=w.offsetWidth,gap=I*.09,x=-(T+gap)/2*q,edge=x+I*k/2;w.style.visibility=q?'visible':'hidden';w.style.top=ic.offsetTop+ic.offsetHeight/2+'px';w.style.opacity=calm?q:Math.min(1,q*3);
-const at=edge+gap*q-(calm?0:(1-q)*T);w.style.transform='translate3d('+at+'px,-50%,0)';w.style.clipPath='inset(-1.2em -1.2em -1.2em '+Math.max(-9,edge-at)+'px)';w.style.setProperty('--g',seg(q,.45,1));return[x,k]}}
+const at=edge+gap*q-(calm?0:(1-q)*T),cut=(e,X)=>{e.style.clipPath='inset(-1.2em -1.2em -1.2em '+Math.max(-9,edge-X)+'px)'};
+w.style.transform='translate3d('+at+'px,-50%,0)';cut(w,at);w.style.setProperty('--g',seg(q,.45,1));return[x,k]}}

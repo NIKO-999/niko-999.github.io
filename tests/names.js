@@ -58,6 +58,7 @@ const APPS = [
   ['cadence/about/index.html'],
   ['fuel2/about/index.html'],
   ['solva/index.html'],
+  ['solva/world.html', 'solva/kit.js', 'solva/kit.css', 'solva/stage.css'],
   /* natal/ joined the day it shipped: the birth-chart PWA. Standalone,
      not a shell consumer; its tokens live in natal/css/style.css. */
   ['natal/index.html', 'natal/css/style.css', 'natal/js/app.js', 'natal/js/engine.js', 'natal/js/wheel.js', 'natal/js/sky.js'],
@@ -803,7 +804,7 @@ for (const app of APPS) {
     const png = (f) => { const p = path.join(ROOT, f); if (!fs.existsSync(p)) return [0, 0, -1]; const b = fs.readFileSync(p); return [b.readUInt32BE(16), b.readUInt32BE(20), b[25]]; };
     const small = list.map((q) => png('fuel2/icons/' + q[0] + '.png')), big = asked.map((n) => png('fuel2-ios/assets/icons/' + n + '.png'));
     ok('fuel2: every icon the page can ask for is in the iPhone build (1024 square, no transparency), known to the plugin, named to Xcode and looked for in the archive',
-      list.length === 8 && asked.length === 7 && list[0][2] === '' && small.every((q) => q[0] === 180 && q[1] === 180) && big.every((q) => q[0] === 1024 && q[1] === 1024 && q[2] === 2)
+      list.length === 8 && asked.length === 7 && list[3][0] === 'ember' && list[3][2] === '' && list[0][2] === 'AppIcon-Gold' && list[1][2] === 'AppIcon-Violet' && small.every((q) => q[0] === 180 && q[1] === 180) && big.every((q) => q[0] === 1024 && q[1] === 1024 && q[2] === 2)
       && asked.every((n) => plug.indexOf('"' + n + '"') > 0) && /CAPPluginMethod\(name: "setIcon"/.test(plug) && /@objc func setIcon\(/.test(plug) && /setAlternateIconName\(name\)/.test(plug)
       && /ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES/.test(arb) && /'assets', 'icons', 'AppIcon-\*\.png'/.test(arb)
       && asked.every((n) => new RegExp('for N in [^;]*\\b' + n.slice(8) + '\\b').test(wfl)) && /CFBundleIcons:CFBundleAlternateIcons:AppIcon-\$N/.test(wfl) && /FUEL2\.xcarchive\/Products\/Applications\/App\.app\/Info\.plist/.test(wfl),
@@ -818,10 +819,41 @@ for (const app of APPS) {
     const t1 = cut(lf, 'function terraces(w,h,o={})', '/* a palm frond'), f1 = cut(lf, 'function frond(L,n,on,c,off,sw=1)', '/* a frangipani'), n1 = cut(lf, 'var NIGHT = {', 'var night = ');
     ok('fuel2: the Solvas art is Lift\'s own terraces, frond and night map, not a copy that has drifted', t1.length > 400 && f1.length > 300 && n1.length > 400 && fu.indexOf(t1) > 0 && fu.indexOf(f1) > 0 && fu.indexOf(n1) > 0, [t1.length, f1.length, n1.length, fu.indexOf(t1), fu.indexOf(f1), fu.indexOf(n1)]);
   }
-  /* the widget's ring colour is an OPTIONAL field, so a snapshot written before it still decodes, and both Home Screen rings and the Macros heading read it */
+  /* the colours are OPTIONAL fields, so a snapshot written before them still decodes and draws as it did */
   {
     const sn = read('fuel2-ios/native/FuelWidgets/Snapshot.swift'), fw = read('fuel2-ios/native/FuelWidgets/FuelWidgets.swift');
-    ok('fuel2: the widgets take the look\'s colour from the snapshot, as an optional field, and fall back to the cream', /var tint: String\?/.test(sn) && /var ink: Color \{ Color\(hex: tint\) \}/.test(sn) && (fw.match(/d\?\.ink \?\? \.fuelLog/g) || []).length === 3 && /if \(lk\.tint\) o\.tint = lk\.tint;/.test(read('fuel2/index.html')), (fw.match(/d\?\.ink \?\? \.fuelLog/g) || []).length);
+    ok('fuel2: the widgets take their colours from the snapshot, as optional fields, and fall back to the cream', /var tint: String\?/.test(sn) && /var skin: Skin\?/.test(sn) && ['b', 'g', 'l', 'w', 'mode'].every((k) => new RegExp('var ' + k + ': String\\?').test(sn)) && /var sv: Bool\?/.test(sn) && /var ink: Color \{ Color\(hex: tint\) \}/.test(sn) && (fw.match(/d\?\.ink \?\? \.fuelLog/g) || []).length === 3 && /if \(lk\.tint\) o\.tint = lk\.tint;/.test(read('fuel2/index.html')) && /if \(lk\.skin\) o\.skin = lk\.skin;/.test(read('fuel2/index.html')));
+  }
+  /* SOLVAS HAS WIDGETS OF ITS OWN, and both apps and the Watch draw them from one folder. The drawings are the app's
+     said again in Swift, so what can be held equal is: the night colours, the greens, and each icon's palette, which is
+     written once for Solva (Looks.swift) and once for Solva Food (FU_WL) */
+  {
+    const lf = read('lift/index.html'), fu = read('fuel2/index.html'), art = read('ios-wrapper/native/Solvas/SolvasArt.swift'), lk = read('ios-wrapper/native/Solvas/Looks.swift');
+    const nt = Object.fromEntries([...(lf.match(/var NIGHT = \{([^}]*)\}/) || [])[1].matchAll(/'?([0-9a-f]{6})'?:'([0-9a-f]{6})'/g)].map((q) => [q[1], q[2]]));
+    const sn = [...(art.match(/static let night: [^=]*= \[([\s\S]*?)\n    \]/) || [])[1].matchAll(/0x([0-9a-f]{6}): 0x([0-9a-f]{6})/g)].map((q) => [q[1], q[2]]);
+    const gr = [...(art.match(/static let greens: [^=]*= \[([^\]]*)\]/) || [])[1].matchAll(/0x([0-9a-f]{6})/g)].map((q) => q[1]).join(), gj = [...(lf.match(/const g=\[([^\]]*)\]/) || [])[1].matchAll(/#([0-9a-f]{6})/g)].map((q) => q[1]).join();
+    ok('the Solvas widgets are drawn in the app\'s own greens and its own night', sn.length === 12 && sn.every((q) => nt[q[0]] === q[1]) && gr === gj && gr.split(',').length === 9, sn.filter((q) => nt[q[0]] !== q[1]));
+    const LK = Object.fromEntries([...lk.matchAll(/"(\w+)": Look\(base: rgb\(0x(\w{6})\), glow: rgb\(0x(\w{6})\), label: rgb\(0x(\w{6})\), white: rgb\(0x\w{6}\), ring: rgb\(0x(\w{6})\)\)/g)].map((q) => [q[1], q.slice(2, 6).map((x) => '#' + x.toLowerCase())]));
+    const WL = eval('(' + ((fu.match(/var FU_WL = (\{[^}]*\});/) || [])[1] || '{}') + ')'), SK = [...(lf.match(/var LF_SKN = \{([\s\S]*?)\n\};/) || [])[1].matchAll(/^\s+(\w+): \{[^}]*\bd: '(#[0-9a-f]{6})'/gm)].map((q) => [q[1], q[2]]);
+    /* chocolate is Solva's alone: Solva Food has no icon in it */
+    ok('one icon is one colour on both apps\' widgets and on the Watch: the two palettes are equal, and the ring is the app\'s own', SK.length === 8 && SK.every((q) => LK[q[0]] && LK[q[0]][3] === q[1] && (q[0] === 'chocolate' ? !WL[q[0]] : WL[q[0]] && LK[q[0]].join() === WL[q[0]].join())) && !!LK.solvas, [LK, WL, SK]);
+    const rbs = ['ios-wrapper/native/add-widgets.rb', 'fuel2-ios/native/add-widgets.rb'].map((f) => read(f).replace(/^\s*#.*$/gm, '')), faces = ['Light', 'Regular', 'Medium'];
+    ok('both builds copy the one Solvas folder in, with its face and the face\'s licence, and the Watch gets it too', rbs.every((t) => /'native', 'Solvas'\)/.test(t) && /sfiles\.each \{ \|f\| FileUtils\.cp\(f, dest\) \}/.test(t) && /ext\.resources_build_phase\.add_file_reference\(grp\.new_reference\(File\.basename\(f\)\), true\)/.test(t)) && /FileUtils\.cp\(f, wdest\)/.test(rbs[0]) && /watch\.resources_build_phase\.add_file_reference\(wgrp/.test(rbs[0]) && /SIL OPEN FONT LICENSE/i.test(read('ios-wrapper/native/Solvas/Lexend-OFL.txt')));
+    const views = read('ios-wrapper/native/Solvas/SolvasViews.swift');
+    ok('every face the widgets ask for is a font in the folder and named to iOS by both widget extensions', faces.every((n) => { const b = fs.readFileSync(path.join(ROOT, 'ios-wrapper/native/Solvas/Lexend-' + n + '.ttf')); return b.readUInt32BE(0) === 0x00010000 && b.includes(Buffer.from('Lexend-' + n)) && views.includes('"Lexend-' + n + '"') && ['ios-wrapper/native/LiftWidgets/Info.plist', 'fuel2-ios/native/FuelWidgets/Info.plist'].every((f) => new RegExp('UIAppFonts</key>\\s*<array>[^\\n]*Lexend-' + n + '\\.ttf').test(read(f))); }));
+    ok('a change of light and dark is handed to the widgets by both apps', /lfApplyMode\(\); lfRender\(\); lfWidgetSoon\(\);/.test(lf) && /function fuModeSet\(\) \{[^}]*fuWidgetSoon\(\); \}/.test(fu));
+  }
+  /* THE NAME IS DRAWN ONE WAY, on request: lfName and lfNameSet are the only place it is given a face */
+  {
+    const lf = read('lift/index.html'), st = read('solva/story.js');
+    ok('Solva is written one way wherever it is drawn: one capital, one face, one light', !/['"]SOLVA['"]/.test(lf + st) && !/\bT\('Solva'/.test(lf) && (lf.match(/fillText\('Solva'/g) || []).length === 3 && /'650 ' \+ px \+ 'px Inter/.test(lf), (lf.match(/fillText\('Solva'/g) || []).length);
+  }
+  /* THE NEW SITE'S COPIES ARE COPIES: its recap is the app's own drawing (tools/site/recap.py) and its phone is the gold standard one */
+  {
+    const lf = read('lift/index.html'), rc = read('solva/recap.js'), nm = (lf.match(/function lfName\(c[\s\S]*?\n\}/) || ['?'])[0];
+    const used = [...new Set([...rc.matchAll(/\b((?:lf|LF_)\w+)/g)].map((q) => q[1]))].filter((n) => !new RegExp('(?:function |[,\\s]|var |const )' + n + '\\s*(?:\\(|=)').test(rc.replace(new RegExp('return ' + n + '\\(', 'g'), '')));
+    ok('nothing the site\'s recap leans on was left behind in the app', used.length === 0, used);
+    ok('the site\'s recap draws the name with the app\'s own code, and its iPhone is the gold standard one', rc.includes(nm) && read('solva/phone3d.js') === read('tools/iphone/phone3d.js') && /GeoNames/.test(read('solva/body/LICENSE.txt')) && /BodyParts3D/.test(read('solva/body/LICENSE.txt')) && /body\/LICENSE\.txt/.test(read('solva/stage.js')));
   }
   /* the font's licence travels with the font, and the marketing page stays on the website */
   const bw = read('fuel2-ios/build-www.sh');

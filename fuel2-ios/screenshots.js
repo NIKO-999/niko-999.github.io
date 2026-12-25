@@ -80,9 +80,9 @@ function seed() {
       await p.click('#fuTargetCard'); await shot('6-goals');
       await p.keyboard.press('Escape'); await p.waitForTimeout(350);
       await p.click('.fu-bar [data-v="cal"]'); await shot('8-calendar');
-      /* how it connects to Lift: the Training card on Progress, trained days in purple */
+      /* how it connects to Lift: the Training chart on Progress, trained days in purple */
       await p.click('.fu-bar [data-v="prog"]'); await p.waitForTimeout(400);
-      await p.evaluate(() => { const e = document.querySelector('#fuPT'); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 330); });
+      await p.click('#fuPgK [data-v="t"]'); await p.waitForTimeout(400);
       await shot('9-training');
     }
     await c.close();

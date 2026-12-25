@@ -1,22 +1,40 @@
-/* The Reel, a frame at a time: 30 a second, H.264, with a silent sound track so
-   music can go under it in Instagram.
-     node tools/ads/reel.js <dir> [lift|food] [look-substring] */
-const fs = require('fs'), path = require('path'), http = require('http'), { spawn } = require('child_process'), { chromium } = require('playwright');
-const { LOOKS } = require('./looks.js'), A = require('./ads.js');
-const [DIR, only, like] = process.argv.slice(2), ROOT = path.join(__dirname, '..', '..'), FPS = 30;
+/* Films the real app being used, 30 frames a second, with its clock taken in hand: every timer, frame and animation moves only when asked.
+   node reel.js <what> <out folder>   what: session | trend */
+const fs = require('fs'), { openApp } = require('./app.js');
+const [, , WHAT = 'session', OUT = 'film/' + WHAT] = process.argv, FPS = 30, DPR = +process.env.DPR || 3;
+/* seconds into the clip: what is pressed */
+const PLAY = {
+  session: { len: 6.4, at: [[0.9, 'Log set 1'], [3.0, 'Log set 2']], go: [3.6, 5.2, 67] },
+  trend: { len: 3.2, at: [[0.5, 'Going up']], go: [] }
+}[WHAT];
 (async () => {
-  const jobs = []; for (const app of ['lift', 'food']) if (!only || only === app) for (const L of LOOKS[app]) if (!like || L.id.includes(like)) jobs.push([app, L]);
-  const sv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') { r.setHeader('content-type', 'text/html'); return r.end('<p>'); } fs.readFile(u.startsWith('/repo/') ? path.join(ROOT, u.slice(6)) : path.join(DIR, u), (e, d) => { if (e) { console.log('missing', u); r.statusCode = 404; } r.end(d); }); }).listen(0);
-  const base = 'http://127.0.0.1:' + sv.address().port, b = await chromium.launch();
-  await Promise.all([0, 1, 2, 3].slice(0, +process.env.N || 4).map(async () => {
-    const p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); let j;
-    while ((j = jobs.shift())) {
-      const [app, L] = j, R = A.reel(app, L, LOOKS), out = path.join(DIR, 'out', app, L.id), t0 = Date.now(); fs.mkdirSync(out, { recursive: true });
-      await p.goto(base + '/'); await p.setContent(R.html, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
-      const f = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-shortest', '-c:v', 'libx264', '-preset', 'fast', '-crf', '20', '-pix_fmt', 'yuv420p', '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', path.join(out, 'reel.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
-      for (let i = 0; i < R.ms / 1000 * FPS; i++) { await p.evaluate((ms) => window.seek(ms), i * 1000 / FPS); const s = await p.screenshot({ type: 'jpeg', quality: 93 }); if (!f.stdin.write(s)) await new Promise((r) => f.stdin.once('drain', r)); }
-      f.stdin.end(); await new Promise((r) => f.on('close', r)); console.log('reel', app, L.id, ((Date.now() - t0) / 1000).toFixed(0) + 's', (fs.statSync(path.join(out, 'reel.mp4')).size / 1e6).toFixed(1) + 'MB');
-    }
-  }));
-  await b.close(); sv.close();
+  fs.mkdirSync(OUT, { recursive: true });
+  const p = await openApp({ mode: 'dark', skin: process.env.SKIN || 'violet', dpr: DPR, clock: true });
+  if (WHAT === 'session') { await p.go('home'); await p.click('#lfGo'); }
+  if (WHAT === 'trend') { await p.go('lib'); await p.evaluate(() => document.querySelectorAll('#lfLib h1,#lfLib h2').forEach((e) => { e.style.visibility = 'hidden'; })); await p.click('#lfTrendOpen'); }
+  await p.waitForTimeout(1500);
+  /* from here the page has no time of its own */
+  await p.evaluate(() => {
+    const seen = new Map(); let t = 0; window.__t = () => t;
+    window.STEP = (ms, more) => {
+      window.__run(ms + (more || 0)); t += ms;
+      document.getAnimations().forEach((a) => {
+        if (!seen.has(a)) { seen.set(a, t - ms * .5); a.pause(); }
+        const e = a.effect && a.effect.getComputedTiming(), at = t - seen.get(a);
+        if (e && e.endTime !== Infinity && at >= e.endTime) { a.finish(); } else a.currentTime = at;
+      });
+    };
+  });
+  const press = (n) => p.evaluate((n) => {
+    const b = document.querySelector('[aria-label="' + n + '"]') || [...document.querySelectorAll('.lf-sheet button')].find((x) => x.textContent.trim().startsWith(n));
+    const r = b.getBoundingClientRect(); b.click(); return [r.left + r.width / 2, r.top + r.height / 2];
+  }, n);
+  const taps = [], N = Math.round(PLAY.len * FPS), todo = PLAY.at.slice();
+  for (let i = 0; i < N; i++) {
+    const t = i / FPS;
+    while (todo.length && t >= todo[0][0] - 1e-6) { const [, n] = todo.shift(); const xy = await press(n); taps.push({ f: i, x: xy[0], y: xy[1] }); }
+    const g = PLAY.go, more = g.length && t >= g[0] && t < g[1] ? g[2] * 1000 / ((g[1] - g[0]) * FPS) : 0; await p.evaluate(([ms, m]) => window.STEP(ms, m), [1000 / FPS, more]);
+    await p.screenshot({ path: OUT + '/' + String(i).padStart(3, '0') + '.png' });
+  }
+  fs.writeFileSync(OUT + '/taps.json', JSON.stringify(taps)); console.log(WHAT, N, JSON.stringify(taps)); await p.end();
 })();

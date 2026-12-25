@@ -21,6 +21,12 @@ dest = File.join(ios, name)
 FileUtils.rm_rf(dest)
 FileUtils.cp_r(File.join(root, 'native', name), dest)
 
+# THE SOLVAS LOOK: its drawings, its palettes and its face. One copy, in ios-wrapper/native/Solvas, handed to every target that draws it, so the two apps cannot drift apart.
+solvas = File.join(root, '..', 'ios-wrapper', 'native', 'Solvas')
+sfiles = Dir[File.join(solvas, '*.{swift,ttf}')].sort + [File.join(solvas, 'Lexend-OFL.txt')]
+abort 'the Solvas drawings or fonts are missing' unless sfiles.count { |f| f.end_with?('.swift') } == 3 && sfiles.count { |f| f.end_with?('.ttf') } == 3
+sfiles.each { |f| FileUtils.cp(f, dest) }
+
 entitlements = <<~PLIST
   <?xml version="1.0" encoding="UTF-8"?>
   <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -40,6 +46,7 @@ grp = proj.main_group.new_group(name, name)
 Dir[File.join(dest, '*.swift')].sort.each { |f| ext.add_file_references([grp.new_reference(File.basename(f))]) }
 grp.new_reference('Info.plist')
 grp.new_reference("#{name}.entitlements")
+Dir[File.join(dest, '*.ttf')].sort.push(File.join(dest, 'Lexend-OFL.txt')).each { |f| ext.resources_build_phase.add_file_reference(grp.new_reference(File.basename(f)), true) }
 # the extension's privacy manifest is a resource of the extension, or Apple
 # reads the binary's UserDefaults call as undeclared
 pv = grp.new_reference('PrivacyInfo.xcprivacy'); pv.last_known_file_type = 'text.xml'

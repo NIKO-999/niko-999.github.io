@@ -592,6 +592,8 @@ const kv = () => {
       ok('its line breaks reach the AI and nothing pasted is kept', /\n/.test(calls[0][1].messages.slice(-1)[0].content) && !/SECRETWORD/.test(JSON.stringify([...env.SCHED.m]) + JSON.stringify([...hubs.get('~ai').m])));
       reply = () => ({ response: { kind: 'done', when: 'yesterday', unit: 'lb', days: [{ ex: [{ name: 'Bench', said: 'bench', did: [{ w: 80, r: 8, n: 2 }, { w: -5, r: 0, n: 1 }] }, { name: 'Squat', said: 'squat', did: [] }] }] } }); j = await (await rd({ t: 'yday bench 80 8 8' })).json();
       ok('a finished one keeps its sets, and an exercise with none is left out', j.f.kind === 'done' && j.f.days[0].ex.length === 1 && j.f.days[0].ex[0].did.length === 1 && j.f.days[0].ex[0].did[0].n === 2, JSON.stringify(j));
+      reply = () => ({ response: { kind: 'done', when: '', unit: '', days: [{ day: 'mon', name: '', ex: [{ name: 'Squat', said: 'squats', sets: 4, lo: 6, hi: 8 }] }] } }); j = await (await rd({ t: 'monday squats 4x6-8' })).json();
+      ok('called done with no set in it, it is a plan and keeps its exercises', j.f.kind === 'plan' && j.f.days.length === 1 && j.f.days[0].ex[0].name === 'Squat' && j.f.days[0].ex[0].lo === 6, JSON.stringify(j));
       calls = []; a = await hit('POST', '/v1/ai/coach', { body: { t: 'why?', facts: 'x' } }); ok('Ask your coach is gone from the server too', a.status === 404 && calls.length === 0, a.status);
       /* SAY WHAT YOU ATE, read by the model for Solva Food: the foods named and how much, never a figure that was not said */
       {
@@ -1023,6 +1025,16 @@ const kv = () => {
     const c0 = JSON.parse(env.SCHED.m.get('lift:' + A)).c; await put(A, 'b'.repeat(32), { tot: 901 }); await put(C, 'd'.repeat(32), {});
     ok('owner: a second write does not make somebody new', c0 > 0 && JSON.parse(env.SCHED.m.get('lift:' + A)).c === c0);
     q = await (await hit('GET', '/v1/lift/' + A)).json(); ok('owner: when they joined is not on what a friend reads', !('c' in q), Object.keys(q));
+  }
+
+  /* ── THE GIFT: one code, one phone, for good ── */
+  {
+    env = { SCHED: kv(), GIFT_KOI: require('crypto').createHash('sha256').update('KOITESTTESTTEST').digest('hex') };
+    const gift = async (c, k) => (await hit('POST', '/v1/gift', { key: k, body: { c } })).status;
+    ok('gift: a wrong code, an empty one and one with no key are refused, and nothing is kept', await gift('KOI-NOPE', KEY) === 403 && await gift('', KEY) === 403 && await gift('KOI-TEST-TEST-TEST', '') === 401 && env.SCHED.m.size === 0);
+    ok('gift: the right one opens it however it is typed, and the same phone may ask again', await gift('koi test-test TEST', KEY) === 200 && await gift('KOI-TEST-TEST-TEST', KEY) === 200);
+    ok('gift: and nobody after it can', await gift('KOI-TEST-TEST-TEST', 'c'.repeat(32)) === 409);
+    ok('gift: what is kept is a hash and not the phone\'s own number', [...env.SCHED.m.values()].every((v) => /^[0-9a-f]{64}$/.test(v)) && ![...env.SCHED.m.values()].includes(KEY));
   }
 
   console.log('\n  ' + pass + ' passed, ' + fail + ' failed\n');

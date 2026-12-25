@@ -59,7 +59,7 @@ const freeze = (at) => `(() => {
     await c.addInitScript(`try { if (!localStorage.getItem('lift.bcol.v1')) localStorage.setItem('lift.bcol.v1', JSON.stringify({ own: 1, ses: 1, con: 1, vol: 1, set: 1, str: 1, exr: 1, bod: 1, car: 1, tec: 1, fri: 1, pln: 1, dys: 1, more: 1 })); } catch (e) {}`);
     /* a badge earned along the way comes up over the screen; checks that
        are not about badges put it away the moment it appears */
-    if (!keepBadges) await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); }).observe(document, { childList: true, subtree: true });`);
+    if (!keepBadges) await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); const u = document.querySelector('.lf-ul:not(.is-out)'); if (u) u.querySelector('.lf-ul-ok').click(); }).observe(document, { childList: true, subtree: true });`);
     if (seed) await c.addInitScript(`(() => { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); })();`);
     const page = await c.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
@@ -617,15 +617,82 @@ const freeze = (at) => `(() => {
     ok('the menu opens from a folded row too', await page.locator('#lfExMenu').count() === 1);
     await page.keyboard.press('Escape'); await settle(page);
     ok('and Escape puts it away', await page.locator('#lfExMenu').count() === 0);
-    /* THE PIN: locks every other card until the pinned one is finished or unpinned */
-    const stL = () => page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => (e.classList.contains('is-fold') ? 'F' : 'O') + (e.classList.contains('is-lock') ? 'L' : '')).join(' '));
-    await page.locator('.lf-session .lf-ex:not(.is-fold):not(.is-lock) .lf-pin').first().click(); await settle(page);
-    const pinned = await stL();
-    ok('pinning locks every other card, and the pin is lit', pinned.split(' ').filter((s) => !/L/.test(s)).join() === 'O' && pinned.split(' ').length > 2 && await page.locator('.lf-session .lf-pin[aria-pressed="true"]').count() === 1, pinned);
-    await page.locator('.lf-session .lf-ex.is-lock').first().click({ force: true }); await page.waitForTimeout(300);
-    ok('pressing a locked card says what to do and opens nothing', (await stL()) === pinned && /unpin to switch/.test(await page.locator('.lf-toast').last().textContent()));
-    await page.locator('.lf-session .lf-pin[aria-pressed="true"]').click(); await settle(page);
-    ok('pressing the pin again unlocks everything', !/L/.test(await stL()) && await page.evaluate(() => !JSON.parse(localStorage.getItem('lift.active.v1')).cur));
+    ok('a finished exercise goes to the bottom of the list by itself', await (async () => { await page.waitForTimeout(1700); return page.$$eval('.lf-session .lf-ex', (x) => { const d = x.map((e) => { const [a, b] = e.dataset.done.split('/'); return a === b; }); return d[d.length - 1] && !d[0]; }); })());
+    await c.close();
+  }
+  /* ── THE EXERCISE YOU ARE ON: lit by ticking, two lit when two are on the go, one switched to by its icon, nothing locked ── */
+  {
+    const { c, page } = await ctx(null, '2026-11-02T07:00:00');
+    await page.evaluate(() => { window.__lfNoFold = 0; });
+    await page.click('#lfGo'); await settle(page);
+    const ids = await page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => e.dataset.ex));
+    const [A, B, C] = ids, card = (id) => page.locator(`.lf-session .lf-ex[data-ex="${id}"]`);
+    const lit = () => page.$$eval('.lf-session .lf-ex.is-live', (x) => x.map((e) => e.dataset.ex).sort().join());
+    const want = (...x) => x.sort().join();
+    const open = async (id) => { if (await card(id).evaluate((e) => e.classList.contains('is-fold'))) { await card(id).locator('.lf-ex-n').click(); await page.waitForTimeout(700); } };
+    const tick = async (id) => { await open(id); const r = card(id).locator('.lf-set:not(.is-wu):not(.is-drop):not(.is-done)').first(); await r.locator('input').nth(0).fill('40'); await r.locator('input').nth(1).fill('10'); await r.locator('.lf-chk').click(); await page.waitForTimeout(650); };
+    ok('one exercise is lit before anything is ticked, with one set marked as next, and its light is drawn', await lit() === A && await page.locator('.lf-session .is-next').count() === 1 && /26px/.test(await card(A).evaluate((e) => getComputedStyle(e).boxShadow)));
+    await open(B);
+    ok('opening another to look at it moves nothing', await lit() === A);
+    await tick(B);
+    ok('ticking a set in it makes it the current one, and the first, never started, goes dark', await lit() === B, await lit());
+    await tick(A);
+    ok('a set in another while the first is part way lights both', await lit() === want(A, B), await lit());
+    ok('and no superset is offered for that alone', await page.locator('.lf-toast button').count() === 0);
+    await page.reload(); await page.waitForTimeout(500);
+    await page.evaluate(() => { if (!document.querySelector('.lf-session')) document.querySelector('#lfGo').click(); }); await page.waitForTimeout(900);
+    ok('both are still lit, and open, after the app is closed and opened', await lit() === want(A, B) && await card(A).evaluate((e) => !e.classList.contains('is-fold')) && await card(B).evaluate((e) => !e.classList.contains('is-fold')), await lit());
+    await open(C); await card(C).locator('.lf-pin').click(); await settle(page);
+    ok('the icon on a third switches to that one alone, and what was logged stays', await lit() === C && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.filter((e) => e.sets.some((q) => q.ok)).length) === 2, await lit());
+    await card(C).locator('.lf-pin').click(); await settle(page);
+    ok('pressing it again lets it go', await lit() === '' && await page.locator('.lf-session .lf-pin[aria-pressed="true"]').count() === 0);
+    ok('no exercise is ever locked', await page.locator('.lf-session .is-lock').count() === 0);
+    await tick(B); await tick(A);
+    ok('ticking lights them again', await lit() === want(A, B), await lit());
+    await page.waitForTimeout(900);
+    const pop = page.locator('.lf-sheet.is-mid.is-up'), bx = await pop.count() === 1 ? await pop.boundingBox() : null;
+    ok('going back and forth asks, in a pop-up in the middle, whether to superset the two, and makes none by itself', !!bx && Math.abs(bx.x + bx.width / 2 - 195) < 2 && Math.abs(bx.y + bx.height / 2 - 422) < 24 && /Superset these two\?/.test(await pop.textContent()) && await page.locator('.lf-ex.is-ssc').count() === 0, bx);
+    if (bx) await pop.getByRole('button', { name: 'No thanks' }).click(); await page.waitForTimeout(500);
+    await tick(B); await page.waitForTimeout(900);
+    ok('No thanks leaves them apart, and the same two are not asked about again', await pop.count() === 0 && await page.locator('.lf-ex.is-ssc').count() === 0);
+    const back = JSON.parse(await page.evaluate(() => localStorage.getItem('lift.active.v1'))); back.sso = []; back.x.forEach((e) => { e.sets.push({ w: '', r: '', ok: 0 }, { w: '', r: '', ok: 0 }); });
+    await c.addInitScript((v) => { if (!sessionStorage.getItem('sso')) { sessionStorage.setItem('sso', '1'); localStorage.setItem('lift.active.v1', v); } }, JSON.stringify(back));
+    await page.reload(); await page.waitForTimeout(500);
+    await page.evaluate(() => { if (!document.querySelector('.lf-session')) document.querySelector('#lfGo').click(); }); await page.waitForTimeout(900);
+    await tick(A); await page.waitForTimeout(900);
+    if (await pop.count()) await pop.getByRole('button', { name: 'Superset', exact: true }).click(); await page.waitForTimeout(700);
+    ok('Superset joins the two in one card, lit once, with every set kept', await page.locator('.lf-ex.is-ssc.is-live').count() === 1 && await page.locator('.lf-session .lf-ex.is-live').count() === 1 && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.filter((e) => e.ss).reduce((n, e) => n + e.sets.filter((q) => q.ok).length, 0)) >= 4);
+    await c.close();
+  }
+  /* ── what a day of trying to break it found ── */
+  {
+    const { c, page } = await ctx(null, '2026-11-02T07:00:00');
+    await page.evaluate(() => { window.__lfNoFold = 0; });
+    await page.click('#lfGo'); await settle(page);
+    const [A, B, C, D] = await page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => e.dataset.ex));
+    const card = (id) => page.locator(`.lf-session .lf-ex[data-ex="${id}"]`), sv = () => page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')));
+    const tick = async (id) => { if (await card(id).evaluate((e) => e.classList.contains('is-fold'))) { await card(id).locator('.lf-ex-n').click(); await page.waitForTimeout(700); } const r = card(id).locator('.lf-set:not(.is-done)').first(); await r.locator('input').nth(0).fill('40'); await r.locator('input').nth(1).fill('10'); await r.locator('.lf-chk').click(); };
+    const nA = (await sv()).x[0].sets.length; for (let i = 0; i < nA; i++) { await tick(A); await page.waitForTimeout(i < nA - 1 ? 300 : 650); }
+    const first = () => card(B).locator('.lf-set').first().evaluate((e) => Math.round(e.getBoundingClientRect().top));
+    const y0 = await first(); await page.waitForTimeout(1900); const y1 = await first();
+    ok('finishing one is one movement: once the next is up it never moves again under the thumb, and the finished one is already at the bottom', Math.abs(y0 - y1) <= 1 && await page.$$eval('.lf-session .lf-ex', (x) => x[x.length - 1].dataset.ex) === A, [y0, y1]);
+    await card(D).locator('.lf-ex-n').focus(); await page.keyboard.press('Alt+ArrowUp'); await settle(page);
+    ok('moving one of the rest leaves the finished one first in the workout itself', (await sv()).x.map((e) => e.id).slice(0, 4).join() === [A, B, D, C].join(), (await sv()).x.map((e) => e.id));
+    await tick(B); await page.waitForTimeout(400); await tick(D); await page.waitForTimeout(400); await tick(B); await page.waitForTimeout(100);
+    await card(D).locator('.lf-more').click(); await page.waitForTimeout(1400);
+    ok('the superset question waits for an open menu', await page.locator('.lf-sheet.is-mid').count() === 0 && await page.locator('#lfExMenu').count() === 1);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(1300);
+    ok('and comes once it is shut', await page.locator('.lf-sheet.is-mid.is-up').count() === 1);
+    const was = JSON.stringify((await sv()).x), fb = await page.locator('#lfFinHd').boundingBox();
+    await page.touchscreen.tap(fb.x + fb.width / 2, fb.y + fb.height / 2); await page.waitForTimeout(600);
+    ok('a press behind it only puts it away', await page.locator('.lf-sheet.is-up').count() === 1 && JSON.stringify((await sv()).x) === was);
+    const nid = await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('lift.active.v1')); return a.cur; });
+    ok('the last one ticked is the one kept as current', nid === B, nid);
+    await card(B).locator('.lf-more').click(); await settle(page); await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Swap' }).click(); await page.waitForTimeout(700);
+    await page.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(); [...sh.querySelectorAll('.lf-sh-bd button')].filter((b) => b.offsetParent && /lf-li|sw|pk/.test(b.className) && b.textContent.trim().length > 5)[0].click(); }); await page.waitForTimeout(600);
+    const go = page.locator('.lf-sheet.is-up .lf-sh-ft').getByRole('button', { name: 'Swap', exact: true }); if (await go.count()) await go.last().click(); await page.waitForTimeout(900);
+    const a2 = await sv(), to = a2.x[1].id;
+    ok('an exercise swapped for another keeps the light', to !== B && a2.cur === to && await card(to).evaluate((e) => e.classList.contains('is-live') && !e.classList.contains('is-fold')), [to, a2.cur]);
     await c.close();
   }
   {
@@ -863,7 +930,7 @@ const freeze = (at) => `(() => {
     const wos = []; for (let i = 1; i <= 20; i++) { if (i % 7 === 0) continue; const d = new Date(2026, 9, 30 - i); wos.push({ id: 'mv' + i, d: d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()), s: 1, e: 2, n: 'Legs', x: [{ id: 'hack', n: 'Hack squat', sets: [{ w: 80, r: 8 }] }] }); }
     const base = { unit: 'kg', goal: 3, wo: wos, wkSum: '9999-12-31', wkDone: '9999-12-31', mseen: RK_SEEN, bseen: { v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, v10: 1 } };
     const frId = { on: true, code: 'K7PQ2M4X', key: 'a'.repeat(32), name: 'Alex Morgan', list: [], rx: [], no: [] };
-    const mkCtx = async (init) => { const c = await browser.newContext(Object.assign({ freshMode: true }, PHONE)); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.route(/workers\.dev/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: '{}' })); await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); }).observe(document, { childList: true, subtree: true });`); await c.addInitScript(init); return c; };
+    const mkCtx = async (init) => { const c = await browser.newContext(Object.assign({ freshMode: true }, PHONE)); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.route(/workers\.dev/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: '{}' })); await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); const u = document.querySelector('.lf-ul:not(.is-out)'); if (u) u.querySelector('.lf-ul-ok').click(); }).observe(document, { childList: true, subtree: true });`); await c.addInitScript(init); return c; };
     const wc = await mkCtx(`if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(base))}); localStorage.setItem('lift.fr.v1', ${JSON.stringify(JSON.stringify(frId))}); localStorage.setItem('lift.accent.v1', '200'); } window.__clip = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t) => { window.__clip = t; return Promise.resolve(); }, readText: () => Promise.resolve(window.__clip) }, configurable: true });`);
     const wp = await wc.newPage(); await wp.goto(URL); await wp.waitForTimeout(700);
     ok('the web version offers no banner until the App Store page is live, and the move button is under Backup', await wp.locator('#lfMoveCard, #lfMoveCardW').count() === 0 && (await (async () => { await wp.click('.lf-bar [data-v="you"]'); await wp.waitForTimeout(500); return wp.locator('.lf-mvb').count(); })()) === 1);
@@ -1054,8 +1121,8 @@ const freeze = (at) => `(() => {
     ok('and counts what it had already won as seen', seen && seen.first === 1 && seen.wo10 === 1 && seen.pr === 1 && !seen.st4, seen);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const shelf = await page.$$eval('#lfBadges .lf-bdi', (x) => x.map((e) => e.querySelector('b').textContent + ':' + e.querySelector('span').textContent));
-    ok('the shelf shows every badge, with the day it was won or how far along', shelf.length === 228 && shelf.includes('First workout:5 Oct') && shelf.includes('Week goal hit:9 Oct') && shelf.includes('10 workouts:26 Oct') && shelf.includes('First PR:26 Oct') && shelf.includes('4-week streak:3 / 4') && shelf.includes('50 workouts:10 / 50'), shelf);
-    ok('and counts them', /4 of 228/.test(await page.textContent('#lfBadges')));
+    ok('the shelf shows every badge, with the day it was won or how far along', shelf.length === 251 && shelf.includes('First workout:5 Oct') && shelf.includes('Week goal hit:9 Oct') && shelf.includes('10 workouts:26 Oct') && shelf.includes('First PR:26 Oct') && shelf.includes('4-week streak:3 / 4') && shelf.includes('50 workouts:10 / 50'), shelf);
+    ok('and counts them', /4 of 251/.test(await page.textContent('#lfBadges')));
     ok('a badge not yet won carries its progress ring', await page.locator('#lfBadges .lf-coin[data-b="wo50"] .lf-bdr').count() === 1 && await page.locator('#lfBadges .lf-coin[data-b="first"] .lf-bdr').count() === 0);
     await page.click('#lfBadges .lf-coin[data-b="wo10"]'); await page.waitForTimeout(60);
     ok('it opens at once, its picture holding the stage while the live award is built', await page.locator('.lf-cv .lf-cv-ph, .lf-cv canvas.is-on').count() >= 1);
@@ -1099,9 +1166,9 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     ok('nothing on You folds open and shut', await page.locator('#lfYou .lf-fold, #lfYou button[aria-expanded]').count() === 0);
     ok('it is goals and one list of six, each an icon and a short word, with no body weight on it', await page.locator('#lfBw').count() === 0 && await page.locator('#lfTargets').count() === 1 && (await page.locator('#lfMenu .lf-rowl b').allTextContents()).join() === 'Targets,Appearance,Badges,Medals,Solva Food,Settings', await page.locator('#lfMenu .lf-rowl b').allTextContents());
-    ok('a shelf builds nothing until its row is pressed', await page.locator('.lf-coin').count() === 0 && /of 228/.test(await page.getAttribute('#lfBadges', 'aria-label')), await page.getAttribute('#lfBadges', 'aria-label'));
+    ok('a shelf builds nothing until its row is pressed', await page.locator('.lf-coin').count() === 0 && /of 251/.test(await page.getAttribute('#lfBadges', 'aria-label')), await page.getAttribute('#lfBadges', 'aria-label'));
     await page.click('#lfBadges'); await settle(page);
-    ok('pressing a row opens its screen, the hidden ones a question mark each', await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count() === 209 && await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count() === 19, [await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count(), await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count()]);
+    ok('pressing a row opens its screen, the hidden ones a question mark each', await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count() === 232 && await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count() === 19, [await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count(), await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count()]);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfSet'); await settle(page);
     await page.click('#lfUnit'); await settle(page);
@@ -1186,7 +1253,7 @@ const freeze = (at) => `(() => {
     await set0.locator('.lf-chk').click();
     await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800);
     await top(page).locator('button', { hasText: 'Done' }).click(); await page.waitForTimeout(1000);
-    ok('the tenth workout earns its badge, announced when the summary is put away', await page.locator('.lf-cv').count() === 1 && /Badge earned/.test(await page.textContent('.lf-cv')) && /10 workouts/.test(await page.textContent('.lf-cv')));
+    ok('the tenth workout earns its badge, announced when the summary is put away', await page.locator('.lf-ul').count() === 1 && await page.locator('.lf-cv').count() === 0 && /Common/.test(await page.textContent('.lf-ul')) && /10 workouts/.test(await page.textContent('.lf-ul')));
     ok('and is marked seen, so it comes up once', (await store(page)).bseen.wo10 === 1);
     ok('a badge a later build added, already won before it arrived, is counted as seen rather than announced', (await store(page)).bseen.goal === 1);
     await c.close();
@@ -1476,7 +1543,7 @@ const freeze = (at) => `(() => {
     const c = await browser.newContext(PHONE);
     await c.addInitScript(freeze('2026-10-30T18:00:00'));
     await c.route(/workers\.dev/, (r) => r.abort());
-    await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); }).observe(document, { childList: true, subtree: true });`);
+    await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); const u = document.querySelector('.lf-ul:not(.is-out)'); if (u) u.querySelector('.lf-ul-ok').click(); }).observe(document, { childList: true, subtree: true });`);
     await c.addInitScript(`(() => { if (localStorage.getItem('lift.v1')) return;
       localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, bseen: { v2: 1, v3: 1, first: 1, goal: 1 },
         fx: { sy: { 'old|ZZZZZZZZ': '2026-09-01', 'bad key': 'x' }, wk: { '2026-10-05': [800, 300, 1, 0, ''], '2026-10-12': [700, 600, 2, 1, '2026-10-17'], '2026-10-19': [900, 400, 1, 0, ''], 'nope': [1] } },
@@ -1888,11 +1955,11 @@ const freeze = (at) => `(() => {
     const wo = [{ id: 'o0', d: '2026-10-05', s: 1, e: 2, n: 'Legs', x: [{ id: 'squat', n: 'Squat', sets: [{ w: 100, r: 10 }] }] }];
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo });
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    ok('without the link there is no owner badge on the shelf', await page.locator('#lfBadges .lf-coin[data-b="owner"]').count() === 0 && await page.locator('#lfBadges .lf-coin').count() === 209);
+    ok('without the link there is no owner badge on the shelf', await page.locator('#lfBadges .lf-coin[data-b="owner"]').count() === 0 && await page.locator('#lfBadges .lf-coin').count() === 232);
     await page.goto(URL + '#owner-k7q4x9lz'); await page.waitForTimeout(1500);
     ok('the link is spent: the hash leaves the address bar', await page.waitForFunction(() => location.hash === '' && /^\d{4}-\d\d-\d\d$/.test(localStorage.getItem('lift.owner.v1') || ''), null, { timeout: 10000 }).then(() => true, () => false));
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    ok('and the owner badge is on the shelf, its own tier, with lava running through it', await page.locator('#lfBadges .lf-coin.is-t5[data-b="owner"] .lf-lava').count() === 1 && /owner: 'dumbbell'/.test(require('fs').readFileSync(require('path').join(__dirname, '../lift/index.html'), 'utf8')) && await page.locator('#lfBadges .lf-coin[data-b="owner"] .lf-embers s').count() === 6);
+    ok('and the owner badge is on the shelf, its own tier, a thing in its own light with nothing laid over it', await page.locator('#lfBadges .lf-coin.is-t5.is-my.is-scene[data-b="owner"]').count() === 1 && await page.locator('#lfBadges .lf-coin[data-b="owner"] > :not(img):not(canvas)').count() === 0 && /bd\/owner\.webp/.test(await page.getAttribute('#lfBadges .lf-coin[data-b="owner"] img', 'src')), await page.$eval('#lfBadges .lf-coin[data-b="owner"]', (e) => e.outerHTML.slice(0, 300)));
     /* on the Home Screen the link never arrives: the code pasted into Restore does the same */
     const h = await ctx({ unit: 'kg', goal: 3, wo });
     await h.page.click('.lf-bar [data-v="you"]'); await settle(h.page);
@@ -2063,7 +2130,7 @@ const freeze = (at) => `(() => {
     await c.close();
   }
 
-  /* ── THEME: light and dark, the seven app colours, and the profile colour on a bar ── */
+  /* ── THEME: light and dark, the eight app colours, and the profile colour on a bar ── */
   {
     const c = await newCtx(PHONE); await c.addInitScript('window.__lfNoIntro = 1; window.__lfNoCyAsk = 1;');
     await c.addInitScript('window.__lfInline = 1;');
@@ -2074,7 +2141,7 @@ const freeze = (at) => `(() => {
     /* a phone with a record and no colour kept was on cream, which the seven carry over as Gold, and nothing stored is light */
     ok('appearance is a row, saying the app colour', /Gold/.test(await page.textContent('#lfThemeRow')), await page.textContent('#lfThemeRow'));
     ok('and appearance is not in settings any more', await page.locator('#lfSet #lfMode').count() === 0);
-    ok('it holds appearance, the seven colours and the profile bar', await page.locator('#lfTheme #lfMode').isVisible() && await page.locator('#lfTheme .lf-skn button').count() === 7 && await page.locator('#lfWheel').isVisible());
+    ok('it holds appearance, the eight colours and the profile bar', await page.locator('#lfTheme #lfMode').isVisible() && await page.locator('#lfTheme .lf-skn button').count() === 8 && await page.locator('#lfWheel').isVisible());
     const tok = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim().toLowerCase()), acc = () => page.evaluate(() => localStorage.getItem('lift.accent.v1'));
     ok('gold to begin with, the light one', (await tok()) === '#93683c', await tok());
     await page.locator('.lf-skn [data-k="teal"]').click(); await settle(page);
@@ -2130,35 +2197,17 @@ const freeze = (at) => `(() => {
     ok('on the first the month just gone comes up by itself, named, with what you moved', await o.page.locator('#lfMonthSum').count() === 1 && /October/.test(await o.page.textContent('#lfMonthSum')) && /4 sessions/.test(await o.page.textContent('#lfMonthSum')) && (await store(o.page)).moSum === '2026-10');
     ok('and it never says red: a month is not graded', await o.page.evaluate(() => !document.querySelector('.lf-wsh.is-miss')));
     await o.page.click('#lfMoShare'); await settle(o.page);
-    ok('the card is a 1080 by 1920 story that plays, with one Share video button, and no still picture', await o.page.locator('.lf-card-pv img').count() === 0 && await o.page.locator('.lf-card-st').count() === 1 && await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920) && await o.page.locator('#lfCardShare').count() === 1 && await o.page.locator('#lfCardSave').count() === 0 && /Share video/.test(await o.page.locator('#lfCardShare').textContent()));
-    /* THE BUTTON IS NOT READY, AND SAYS SO: it was bright blue for the ten seconds the video takes and ignored every press, which reads as a broken button */
-    ok('the story starts blank and builds on the canvas you are looking at: the finished card is never drawn first, and nothing is drawn off screen', (() => { const sc = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8'), q = sc.slice(sc.indexOf('function lfShareCardSheet'), sc.indexOf("var sh = lfSheet({ title: 'Share'")); const early = q.slice(0, q.indexOf('var begin = function')); return /dr\(0, cv\)/.test(early) && !/dr\(1, cv\)/.test(early) && !/left:-9999px/.test(q) && /cv\.captureStream\(30\)/.test(q); })());
-    const prep = await o.page.evaluate(() => { const b = document.querySelector('#lfCardShare'), cs = getComputedStyle(b); return { dim: +cs.opacity, pe: cs.pointerEvents, busy: b.getAttribute('aria-busy'), disabled: b.disabled, bar: !!b.querySelector('i') }; });
-    ok('until the video exists the Share video button is dim, busy and inert', prep.disabled && prep.dim < 0.9 && prep.pe === 'none' && prep.busy === 'true' && prep.bar, prep);
-    await o.page.waitForTimeout(3000);
-    ok('and a bar along its foot is filling', parseFloat(await o.page.$eval('#lfCardShare i', (e) => e.style.width)) > 5);
-    const bb = await o.page.locator('#lfCardShare').boundingBox();
-    await o.page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
-    ok('pressing it says what is going on instead of nothing', /Making your video/.test(await o.page.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || '')));
-    await o.page.waitForFunction(() => window.lfStoryBytes > 2000, null, { timeout: 40000 }).catch(() => {});
-    ok('it records itself as it plays, and what it recorded is the recording of that one canvas, which stays on the finished card: no video swapped in', await o.page.evaluate(() => window.lfStoryBytes > 2000) && await o.page.locator('.lf-card-st video').count() === 0 && await o.page.locator('.lf-card-st canvas').count() === 1 && await o.page.locator('#lfCardShare').isEnabled());
-    const rdy = await o.page.evaluate(() => { const b = document.querySelector('#lfCardShare'), cs = getComputedStyle(b); return { dim: +cs.opacity, busy: b.getAttribute('aria-busy'), bar: !!b.querySelector('i') }; });
-    ok('once it exists the button is full strength and the bar is gone', rdy.dim === 1 && rdy.busy === null && !rdy.bar, rdy);
-    /* a throw in the page's own share used to be swallowed by the event handler: now it goes the long way round, and shows */
+    await o.page.waitForFunction(() => { const b = document.querySelector('#lfPhShare'); return b && !b.disabled; }, null, { timeout: 9000 }).catch(() => {});
+    ok('sharing it is fourteen photos the size of a story, one picked, and one button', await o.page.locator('.lf-ph-g button').count() === 14 && await o.page.locator('.lf-ph-g [aria-pressed="true"]').count() === 1 && /^Share photo$/.test((await o.page.textContent('#lfPhShare')).trim()) && await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
+    /* a throw in the page's own share goes the long way round, and shows */
     await o.page.evaluate(() => { navigator.canShare = () => { throw new Error('boom'); }; });
-    await o.page.click('#lfCardShare');
-    ok('if the share itself throws, the press still does something you can see', /Saving the video|Could not open/.test(await o.page.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || '')));
-    ok('the video is not a picture file: no png, no image button', !/image\/png/.test(src2.slice(src2.indexOf('function lfShareCardSheet'), src2.indexOf('STICKERS FOR A STORY'))) && !/Save image/.test(src2));
+    await o.page.click('#lfPhShare');
+    const say9 = await o.page.waitForFunction(() => { const t = (document.querySelector('.lf-toast') || {}).textContent || ''; return /Saving the photo|Could not open/.test(t) && t; }, null, { timeout: 6000 }).then((q) => q.jsonValue(), () => '');
+    ok('if the share itself throws, the press still does something you can see', !!say9, say9);
+    ok('and nothing in the app records a video any more', !/MediaRecorder|captureStream|Share video|Making your video/.test(src2));
     await o.page.keyboard.press('Escape'); await settle(o.page); await o.page.click('#lfMoDone'); await settle(o.page);
     await o.page.reload(); await o.page.waitForTimeout(4500);
     ok('once: a reload does not bring it back', await o.page.locator('#lfMonthSum').count() === 0);
-    await o.c.close();
-    /* a phone with no recorder says so, rather than leaving a button that never wakes */
-    o = await ctx({ unit: 'kg', goal: 1, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: oct }, '2026-11-01T10:00:00');
-    await o.page.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {});
-    await o.page.evaluate(() => { window.MediaRecorder = undefined; });
-    await o.page.click('#lfMoShare'); await settle(o.page);
-    ok('with no recorder it says the phone cannot make the video, and the button stays off', /cannot make the video/.test(await o.page.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || '')) && await o.page.locator('#lfCardShare').isDisabled());
     await o.c.close();
     o = await ctx({ unit: 'kg', goal: 1, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: oct }, '2026-11-05T10:00:00');
     await o.page.waitForTimeout(4200);
@@ -2173,11 +2222,15 @@ const freeze = (at) => `(() => {
     await o.page.click('.lf-bar [data-v="home"]'); await settle(o.page);
     await o.page.click('#lfPick'); await settle(o.page);
     ok('a finished workout offers its card, weights and all', await top(o.page).locator('#lfFinShare').count() === 1);
-    await top(o.page).locator('#lfFinShare').click(); await settle(o.page); await top(o.page).locator('#lfShVid').click(); await settle(o.page);
-    ok('and the card is made at story size', await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
+    await top(o.page).locator('#lfFinShare').click(); await settle(o.page); await top(o.page).locator('#lfShPh').click(); await settle(o.page);
+    ok('and the photo is made at story size', await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
     await o.c.close();
+    /* the accent has to be earned: on the month that plays, the only glow is a faint one behind the kg */
+    { const mon = src2.slice(src2.indexOf('function lfWrapDraw'), src2.indexOf('function lfWrapText'));
+      ok('on the month only the weight glows, faintly', [...new Set([...mon.matchAll(/o\.glow\('([\w-]+)/g)].map((m) => m[1]))].join() === 'm-up' && /\* \(P\.dark \? \.16 : \.1\)/.test(src2));
+      ok('and it opens on the real app icon', /o\.head\(/.test(mon) && /ic = lfAppIcon\(\)/.test(src2) && /i\.src = 'icons\/' \+ k \+ '\.png'/.test(src2)); }
     ok('the card carries no footer line', !/Logged in Solva/.test(src2));
-    ok('the card keeps to the middle of a story and shows every set: the weights are on it', /BOT = 1668/.test(src2) && /function lfCardWorkout/.test(src2) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src2) && /fmtWS\(q\.w\)/.test(src2));
+    ok('a shared workout is made from its sets, with the weights on it', /function lfCardWorkout/.test(src2) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src2) && /fmtWS\(q\.w\)/.test(src2));
   }
   /* ── RANK: a level, a title, a flair, a frame and a backdrop, worn and seen by friends ── */
   {
@@ -2260,7 +2313,7 @@ const freeze = (at) => `(() => {
     ok('frames are put away unless switched on: no row in Settings and nothing drawn, with the code kept', /if \(k === 'fm' && !LF_FM_ON\) return;/.test(artSrc) && /if \(!LF_FM_ON \|\| !LF_TF_ON\) \{ st = Object\.assign\(\{\}, st\); if \(!LF_FM_ON\) st\.fm = '';/.test(artSrc) && /localStorage\.getItem\('lift\.frames\.v1'\) === '1'/.test(artSrc));
     ok('the effect goes with the colour: flames, venom, lightning or glints', /ring: \['#ff7a1a', 'f'\]/.test(artSrc) && /neon: \['#3dff5a', 'v'\]/.test(artSrc) && /orbit: \['#2f8bff', 'l'\]/.test(artSrc) && /function lfArtFx/.test(artSrc) && /fm-fx-zap/.test(artSrc) && /fm-fx-drip/.test(artSrc) && /fm-fx-burn/.test(artSrc));
     ok('there are animated titles anybody can earn, and The Eye and its line are the owner\'s alone', /\['an', 'Animated', '#22d3ee', \['hitter', 'blaze', 'lockedin', 'nodaysoff', 'ironheart'\]\]/.test(artSrc) && (artSrc.match(/tt-creator'/g) || []).length === 1 && /\['one', 'One of one', '#ff5a1f', \['creator', 'eye'\], 1\]/.test(artSrc) && !/<em>always watching you<\/em>/.test(artSrc) && /tt-eye svg \{ display: block; width: 28px/.test(artSrc) && /nmEl\.appendChild\(te\)/.test(artSrc) && /\['eye', 'The Eye', 'One of one', function \(c\) \{ return c\.own; \}\]/.test(artSrc));
-    ok('out-lifting the creator for a week is kept, and pays a badge, a title and a flair', /function lfSlayCheck/.test(artSrc) && /if \(S\.slay\) won\('slayer', S\.slay\)/.test(artSrc) && /\['slayer', 'Giant Slayer', 'Beat the creator'/.test(artSrc) && /\['slayer', 'Slayer', 'Beat the creator'/.test(artSrc) && /slayer: 1, wo365/.test(artSrc) && /slayer: 'nebula'/.test(artSrc) && /function bdSpace/.test(artSrc) && /function bdSword/.test(artSrc) && /'Beat the creator\.'/.test(artSrc) && /o\.bk = \['Always', 'watching you'\]/.test(artSrc));
+    ok('out-lifting the creator for a week is kept, and pays a badge, a title and a flair', /function lfSlayCheck/.test(artSrc) && /if \(S\.slay\) won\('slayer', S\.slay\)/.test(artSrc) && /\['slayer', 'Giant Slayer', 'Beat the creator'/.test(artSrc) && /\['slayer', 'Slayer', 'Beat the creator'/.test(artSrc) && /slayer: 1, wo365/.test(artSrc) && /slayer: 'nebula'/.test(artSrc) && /\n  slayer: function \(A, b\)/.test(artSrc) && !/function bdSword/.test(artSrc) && /'Beat the creator\.'/.test(artSrc) && /o\.bk = \['Always', 'watching you'\]/.test(artSrc));
     ok('and none of them carries any text: they are made of metal, gems and light', !/<text/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8').slice(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8').indexOf('var RK_ORN'), require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8').indexOf('function lfEmStop'))));
     await page.keyboard.press('Escape'); await settle(page);
     await pick('fm', 'blossom'); st = await store(page);
@@ -2326,7 +2379,7 @@ const freeze = (at) => `(() => {
   /* ── THE CREATOR BADGE is the owner's alone: not on anyone else's shelf, and never sent to friends ── */
   {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8');
-    ok('The Eye can be showcased like any other, has an engraved back and a dished face, and its glow stays behind it', !/id !== 'creator'; \}\)\.slice\(0, 3\)/.test(src) && /function bdCreator\(b, n, pre\)/.test(src) && /bdBack\(b, '#c4c9d4'\)/.test(src) && /bdPolar\(hex\(\.92\), \.06\), glass/.test(src) && /haze\.quaternion\.copy\(wq\)/.test(src));
+    ok('The Eye can be showcased like any other, is a scene of its own, and keeps its line on its back', !/id !== 'creator'; \}\)\.slice\(0, 3\)/.test(src) && /\n  creator: function \(A, b\) \{ var K = myKit/.test(src) && /K\.tag\('ALWAYS'.*K\.tag\('WATCHING YOU'/.test(src));
     const { c, page } = await ctx({ unit: 'kg', goal: 3 });
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     ok('and without the owner link it is not on the shelf, not even locked', await page.locator('#lfBadges .lf-coin[data-b="creator"]').count() === 0);
@@ -2680,14 +2733,16 @@ const freeze = (at) => `(() => {
     /* what shows round the keyboard is the shell's own colour, and it was light grey under a black app */
     { const grd = () => pg6.evaluate(() => { const g = window.__calls.filter((x) => x[0] === 'ground').map((x) => x[1].color); return { last: g[g.length - 1], bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), dark: document.documentElement.getAttribute('data-mode') }; });
       const was = await pg6.evaluate(() => { const m = localStorage.getItem('lift.mode.v1'); localStorage.setItem('lift.mode.v1', 'auto'); return m; });
-      await pg6.emulateMedia({ colorScheme: 'dark' }); await pg6.emulateMedia({ colorScheme: 'light' }); await pg6.waitForTimeout(200); const lg = await grd(); await pg6.emulateMedia({ colorScheme: 'dark' }); await pg6.waitForTimeout(200); const dk = await grd();
+      const turn = async (m) => { await pg6.emulateMedia({ colorScheme: m }); await pg6.waitForFunction((v) => document.documentElement.getAttribute('data-mode') === v, m, { timeout: 5000 }).catch(() => {}); await pg6.waitForTimeout(100); return grd(); }; /* waited for, not timed: a busy machine took longer than the fifth of a second this used to allow */
+      await turn('dark'); const lg = await turn('light'), dk = await turn('dark');
       ok('the iPhone shell is painted the same ground as the page, in the light and in the dark', lg.dark === 'light' && lg.last === lg.bg && dk.dark === 'dark' && dk.last === dk.bg && lg.last !== dk.last, [lg, dk]);
       const swf = require('fs').readFileSync(require('path').join(__dirname, '..', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/LiftWidgetsPlugin.swift'), 'utf8');
       ok('and the shell has the call the page makes', /CAPPluginMethod\(name: "ground"/.test(swf) && /@objc func ground\(/.test(swf)); await pg6.emulateMedia({ colorScheme: 'light' }); await pg6.evaluate((m) => { if (m) localStorage.setItem('lift.mode.v1', m); else localStorage.removeItem('lift.mode.v1'); }, was); await pg6.waitForTimeout(200); }
     const snap = await pg6.evaluate(() => window.__calls.filter((x) => x[0] === 'setSnapshot').map((x) => JSON.parse(x[1].json)));
-    { const sw = require("fs").readFileSync(require("path").join(__dirname, "..", "ios-wrapper/native/LiftWidgets/Snapshot.swift"), "utf8");
+    { const sw = require("fs").readFileSync(require("path").join(__dirname, "..", "ios-wrapper/native/LiftWidgets/Snapshot.swift"), "utf8"), lks = require("fs").readFileSync(require("path").join(__dirname, "..", "ios-wrapper/native/Solvas/Looks.swift"), "utf8");
       const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift/index.html'), 'utf8'), skn = (/var LF_SKN = \{([\s\S]*?)\n\};/.exec(src) || [])[1] || '', names = [...skn.matchAll(/^\s+(\w+): \{ n:/gm)].map((q) => q[1]).concat('solvas');
-      ok('the widgets are told which look the app is in, and the widget code has a palette for every one of them', snap.length >= 1 && names.slice(0, 7).includes(snap[0].look) && names.length === 8 && names.every((k) => sw.includes('"' + k + '": Look(')) && /var look: String\?/.test(sw), [snap[0] && snap[0].look, names.filter((k) => !sw.includes('"' + k + '": Look('))]); }
+      ok('the widgets are told which look the app is in, and the widget code has a palette for every one of them', snap.length >= 1 && names.slice(0, 8).includes(snap[0].look) && names.length === 9 && names.every((k) => lks.includes('"' + k + '": Look(')) && /var look: String\?/.test(sw), [snap[0] && snap[0].look, names.filter((k) => !lks.includes('"' + k + '": Look('))]);
+      ok('and whether the app is light, dark or auto, which Solvas draws a day and a night for', snap.length >= 1 && ['light', 'dark', 'auto'].includes(snap[0].mode) && /var mode: String\?/.test(sw), snap[0] && snap[0].mode); }
     ok('and the widgets are handed this week, with the workout that was logged', snap.length >= 1 && snap[0].week.n === 1 && snap[0].week.days[1] === 1 && snap[0].week.goal === 3, snap);
     await pg6.click('.lf-bar [data-v="you"]'); await settle(pg6);
     ok('Health is offered once the build says it has the capability', await pg6.locator('#lfHealth').count() === 1);
@@ -2783,6 +2838,7 @@ const freeze = (at) => `(() => {
     await c2.addInitScript(`window.__calls = []; window.__fire = {};
       window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({ addListener: (n, f) => { window.__fire[n] = f; return Promise.resolve({ remove() {} }); } }, { get: (t, k) => t[k] || ((a) => { window.__calls.push([k, a]); return Promise.resolve({}); }) }) } };`);
     const pg = await c2.newPage();
+    await pg.route(/\/lift\/(index\.html)?$/, async (r) => { let tx = require('fs').readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__wa = { act: function () { return act; }, lo: function () { return lfRestOf(act.restEx).lo * 1000; }, save: lfSaveAct };' + tx.slice(i); await r.fulfill({ contentType: 'text/html', body: tx }); });
     pg.on('pageerror', (e) => errors.push(String(e)));
     await pg.goto(URL); await pg.waitForTimeout(500);
     await pg.click('#lfGo'); await settle(pg);
@@ -2803,9 +2859,27 @@ const freeze = (at) => `(() => {
     const ex0 = act.x.find((x) => x.id === wj.id);
     ok('a set logged from the watch is ticked with the weight and reps it sent', ex0.sets[1].ok === 1 && ex0.sets[1].w === 105 && ex0.sets[1].r === 6, ex0.sets[1]);
     ok('and it starts the rest like any other tick', !!act.rest);
+    /* the Watch can make that rest longer or skip it, and says which one by when it ends */
+    const rs0 = await pg.evaluate(() => { const a = window.__wa.act(); a.rest -= 60000; window.__wa.save(); return { at: a.rest, lo: window.__wa.lo() }; });
+    const restNow = () => pg.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).rest);
+    await pg.evaluate((m) => window.__fire.watchMsg(m), { t: 'skip', end: rs0.at + rs0.lo - 90000 }); await pg.waitForTimeout(200);
+    ok('a skip that arrives late, about a rest already gone, leaves this one alone', (await restNow()) === rs0.at);
+    await pg.evaluate((m) => window.__fire.watchMsg(m), { t: 'more', end: rs0.at + rs0.lo }); await pg.waitForTimeout(200);
+    const sent = await pg.evaluate(() => window.__calls.filter((x) => x[0] === 'startRest').map((x) => x[1].end).pop());
+    ok('fifteen more seconds from the Watch is fifteen here, and the new end goes to the Lock Screen and the Watch', (await restNow()) === rs0.at + 15000 && sent === rs0.at + 15000 + rs0.lo, [await restNow(), sent, rs0]);
+    await pg.evaluate((m) => window.__fire.watchMsg(m), { t: 'skip', end: rs0.at + 15000 + rs0.lo }); await pg.waitForTimeout(200);
+    ok('and a skip ends it', !(await restNow()));
+    ok('a set of reps is sent as reps, with the most it takes', wj.h === 0 && wj.mx === 50, wj);
+    ok('and which sets are ticked goes with it, for the dots', wj.ok.length === wj.of && wj.ok[0] === 1 && wj.ok.slice(1).every((o) => o === 0) && typeof wj.last === 'string', wj);
+    await pg.evaluate(() => window.__fire.watchMsg({ t: 'fin' })); await pg.waitForTimeout(200);
+    ok('Finish from the Watch does nothing while a set is not ticked', !!(await pg.evaluate(() => localStorage.getItem('lift.active.v1'))) && await pg.evaluate(() => !!window.__wa.act()));
     await pg.evaluate((m) => window.__fire.watchMsg(m), { t: 'set', id: wj.id, i: 1, w: 999, r: 99 }); await pg.waitForTimeout(300);
     ok('the same set sent twice is not logged twice', (await pg.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')))).x.find((x) => x.id === wj.id).sets[1].w === 105);
-    await fin(pg); await pg.waitForTimeout(900);
+    /* every set ticked, and the Watch may finish it: nothing is asked, and the summary goes over with its figures */
+    await pg.evaluate(() => { const a = window.__wa.act(); a.s = Date.now() - 52 * 60000; a.x.forEach((e) => e.sets.forEach((z) => { if (!z.ok) { z.w = 50; z.r = 10; z.ok = 1; } })); window.__wa.save(); window.__fire.watchMsg({ t: 'fin' }); }); await pg.waitForTimeout(1800);
+    const fw = await pg.evaluate(() => ({ s: JSON.parse(window.__calls.filter((x) => x[0] === 'setSnapshot').pop()[1].json), w: JSON.parse(localStorage.getItem('lift.v1')).wo.pop() }));
+    const vol = fw.w && fw.w.x.reduce((n, e) => n + e.sets.reduce((m, z) => m + z.w * z.r, 0), 0);
+    ok('with every set ticked the Watch can finish it, and is sent the name and its four figures, never an exercise', !!fw.w && !!fw.s.fin && fw.s.fin.id === fw.w.id && fw.s.fin.min === 52 && fw.s.fin.vol === Math.round(vol) && Object.keys(fw.s.fin).join() === 'id,e,n,min,sets,vol,u,pr', fw.s.fin);
     ok('and finishing lets the screen sleep again and tells the watch there is no workout', (await calls()).some((x) => /^keepAwake:\{"on":false\}/.test(x)) && (await calls()).filter((x) => /^watchAct:/.test(x)).pop() === 'watchAct:{"json":""}', (await calls()).slice(-4));
     await c2.close();
     }
@@ -2823,20 +2897,21 @@ const freeze = (at) => `(() => {
     });
     const pg3 = await c3.newPage();
     await pg3.goto(URL); await pg3.waitForTimeout(600);
-    /* A SHAPE FOR EACH RARITY took over from a picture for each badge: what is told apart now is the tier, by its silhouette and its colour; Mythic and hidden ones keep a look of their own */
+    /* A SHAPE FOR EACH RARITY took over from a picture for each badge: what is told apart now is the tier, by its silhouette and its colour; Mythic and hidden ones keep a look of their own, and so do the lifts that are a figure under a bar */
     const r3 = await pg3.evaluate(() => {
-      const t = {}, own = {}; __t.lfBadges().forEach((x) => { x.d = __t.ymd(__t.today()); const s = __t.bdSpec(x), r = x.b.r; if (r === 'm' || r === 'h' || r === 'x') (own[r] = own[r] || new Set()).add([s.sh, s.fx || '', s.pt || '', s.c || '', s.gl].join('|')); else (t[r] = t[r] || new Set()).add(s.sh + ' ' + s.c); });
+      const t = {}, own = {}, fig = []; __t.lfBadges().forEach((x) => { x.d = __t.ymd(__t.today()); const s = __t.bdSpec(x), r = x.b.r; if (r === 'm' || r === 'h' || r === 'x') (own[r] = own[r] || new Set()).add([s.sh, s.fx || '', s.pt || '', s.c || '', s.gl].join('|')); else if (s.sh === 'scene') fig.push(x.b.id); else (t[r] = t[r] || new Set()).add(s.sh + ' ' + s.c); });
       const n = {}; __t.lfBadges().forEach((x) => { n[x.b.r] = (n[x.b.r] || 0) + 1; });
-      return { n, tiers: Object.keys(t).map((k) => [...t[k]]), own: { m: own.m.size, h: own.h.size }, days: __t.lfBadges().filter((x) => /^d\d+$/.test(x.b.id)).map((x) => x.b.id + x.b.r).join() };
+      return { n, fig: fig.sort().join(), tiers: Object.keys(t).map((k) => [...t[k]]), own: { m: own.m.size, h: own.h.size }, days: __t.lfBadges().filter((x) => /^d\d+$/.test(x.b.id)).map((x) => x.b.id + x.b.r).join() };
     });
     const flat = r3.tiers.map((q) => q[0].split(' '));
     ok('each of the five tiers under Mythic is one silhouette in one colour, and no two tiers share either', r3.tiers.length === 5 && r3.tiers.every((q) => q.length === 1) && new Set(flat.map((q) => q[0])).size === 5 && new Set(flat.map((q) => q[1])).size === 5, r3.tiers);
+    ok('and the only things of their own among them are the first squat and the Legendaries rebuilt so far', r3.fig === 'atlas,climb,dawn,dontmiss,drakefire,hr1000,mo24,night,plate200,plate4,rp100k,sets20k,sq2,st12,st26,stormc,v1m,vein,wo365,wo500', r3.fig);
     ok('no two hidden badges look alike, and no two Mythics', r3.own.h === r3.n.h && r3.own.m === r3.n.m, [r3.own, r3.n]);
     ok('the day streaks kept are thirty, a hundred and two hundred, a tier up each time', r3.days === 'd30c,d100u,d200r', r3.days);
     await c3.close();
   }
 
-  /* ── A STORY IN THE iPHONE APP goes straight to Instagram or Facebook as the video, or to the phone's share sheet. The plugin is a recorder. ── */
+  /* ── A STORY IN THE iPHONE APP goes to the phone's share sheet as a photo. The plugin is a recorder. ── */
   {
     const W = (id, d, h) => ({ id, d, s: new Date(d + 'T' + h + ':00:00').getTime(), e: new Date(d + 'T' + h + ':50:00').getTime(), n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] });
     const c5 = await browser.newContext(PHONE);
@@ -2848,13 +2923,12 @@ const freeze = (at) => `(() => {
     pg5.on('pageerror', (e) => errors.push(String(e)));
     await pg5.goto(URL); await pg5.waitForTimeout(500);
     await pg5.click('#lfPick'); await settle(pg5);
-    await top(pg5).locator('#lfFinShare').click(); await settle(pg5); await top(pg5).locator('#lfShVid').click(); await settle(pg5);
-    ok('in the app the story has one button, Share video, and none for Instagram, Facebook or TikTok', await pg5.locator('#lfCardShare').count() === 1 && await pg5.locator('#lfCardIg, #lfCardFb, #lfCardTt, #lfCardSave').count() === 0);
-    ok('and it cannot be pressed until there is a video to send', await pg5.locator('#lfCardShare').isDisabled());
-    await pg5.waitForFunction(() => window.lfStoryBytes > 2000, null, { timeout: 40000 }).catch(() => {});
-    await pg5.click('#lfCardShare'); await pg5.waitForTimeout(700);
+    await top(pg5).locator('#lfFinShare').click(); await settle(pg5); await top(pg5).locator('#lfShPh').click(); await settle(pg5);
+    ok('in the app the photos have one button, Share photo, and none for Instagram, Facebook or TikTok', await pg5.locator('#lfPhShare').count() === 1 && await pg5.locator('#lfCardIg, #lfCardFb, #lfCardTt, #lfCardSave').count() === 0);
+    await pg5.waitForFunction(() => !document.querySelector('#lfPhShare').disabled, null, { timeout: 9000 }).catch(() => {});
+    await pg5.evaluate(() => { navigator.canShare = undefined; }); await pg5.click('#lfPhShare'); await pg5.waitForFunction(() => window.__calls.some((x) => x[0] === 'shareStory'), null, { timeout: 9000 }).catch(() => {}); await pg5.waitForTimeout(400);
     const sh = await pg5.evaluate(() => window.__calls.filter((x) => x[0] === 'shareStory').map((x) => x[1]));
-    ok('the phone\'s own share sheet is sent the recorded video', sh.length === 1 && sh[0].kind === 'sheet' && typeof sh[0].data === 'string' && sh[0].data.length > 1000 && /^(mp4|webm)$/.test(sh[0].ext), sh.map((x) => [x.kind, x.ext, (x.data || '').length]));
+    ok('the phone\'s own share sheet is sent the photo', sh.length === 1 && sh[0].kind === 'sheet' && typeof sh[0].data === 'string' && sh[0].data.startsWith('iVBOR') && sh[0].data.length > 20000 && sh[0].ext === 'png', sh.map((x) => [x.kind, x.ext, (x.data || '').length]));
     ok('and when the sheet does not open it says so instead of doing nothing', /Could not open the share sheet/.test(await pg5.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent || '')));
     await c5.close();
   }
@@ -3151,17 +3225,14 @@ const freeze = (at) => `(() => {
   {
     const d = new Date(2026, 9, 30, 9, 0), wo = [{ id: 'sh1', d: '2026-10-30', s: d.getTime(), e: d.getTime() + 3600e3, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }] }] }];
     const { c, page } = await ctx({ unit: 'kg', goal: 5, wo }, '2026-10-30T18:00:00');
-    const card = async (look, mode) => {
-      await page.evaluate(([l, m]) => { l ? localStorage.setItem('lift.look.v1', l) : localStorage.removeItem('lift.look.v1'); localStorage.setItem('lift.share.v1', m); }, [look, mode]); await page.reload(); await page.waitForTimeout(600);
-      await page.click('.lf-bar [data-v="home"]'); await settle(page); await page.click('#lfPick'); await settle(page); await page.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(page); await page.click('#lfShVid'); await page.waitForTimeout(1500);
-      return page.evaluate(() => { const c2 = document.querySelector('.lf-card-st canvas'), x = c2.getContext('2d'), px = (a, b) => [...x.getImageData(a, b, 1, 1).data].slice(0, 3); const f0 = (q) => { x.save(); if ('letterSpacing' in x) x.letterSpacing = '0px'; x.font = q; const n = x.measureText('Weekly recap').width; x.restore(); return n; }, lx = f0('600 100px Lexend, monospace') !== f0('600 100px monospace'); return { lx, w: c2.width, h: c2.height, foot: px(540, 1860), side: px(30, 1000), top: px(1060, 700) }; });
+    const card = async (look) => {
+      await page.evaluate((l) => { l ? localStorage.setItem('lift.look.v1', l) : localStorage.removeItem('lift.look.v1'); localStorage.setItem('lift.photo.v1', 'Half'); localStorage.setItem('lift.skin.v1', 'violet'); }, look); await page.reload(); await page.waitForTimeout(600);
+      await page.click('.lf-bar [data-v="home"]'); await settle(page); await page.click('#lfPick'); await settle(page); await page.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(page); await page.click('#lfShPh'); await page.waitForTimeout(1500);
+      return page.evaluate(() => { const c2 = document.querySelector('#lfPhPv canvas'), d = c2.getContext('2d').getImageData(c2.width * .1 | 0, c2.height * .42 | 0, 1, 1).data; return { px: [...d].slice(0, 3), lx: document.fonts.check('600 100px Lexend') }; });
     };
-    const green = (q) => q[1] > q[0] + 4 && q[1] > q[2] + 4, plain = (q) => Math.max(...q) - Math.min(...q) <= 4;
-    const own = await card('', 'dark'), dk = await card('bali', 'dark'), li = await card('bali', 'light');
-    ok('a story in Classic has no hills on it', own.w === 1080 && own.h === 1920 && plain(own.foot), JSON.stringify(own));
-    ok('in Solvas the dark story is black with green hills at its foot', green(dk.foot) && Math.max(...dk.side) <= 4 && Math.max(...dk.top) <= 4, JSON.stringify(dk));
-    ok('and the canvas can find the theme\'s lettering', dk.lx && li.lx, JSON.stringify([dk.lx, li.lx]));
-    ok('and the light one is paper with lighter ones', green(li.foot) && Math.min(...li.side) > 215 && li.foot[1] > dk.foot[1] + 30, JSON.stringify(li));
+    const own = await card(''), sv = await card('bali');
+    ok('a photo\'s light is in the app colour in Classic, and green in Solvas', own.px[2] > own.px[1] + 30 && sv.px[1] > sv.px[2] + 30 && sv.px[1] > sv.px[0], JSON.stringify([own, sv]));
+    ok('and in Solvas it has the theme\'s lettering', sv.lx && /P\.leaf \? 'Lexend, '/.test(await page.content()), JSON.stringify(sv));
     await c.close();
   }
 
