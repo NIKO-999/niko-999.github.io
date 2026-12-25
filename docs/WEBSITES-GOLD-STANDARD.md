@@ -32,7 +32,7 @@ They look different on purpose. What they share is below, and that is the standa
   > Easy to skip on your own.  
   > Then your friends showed up.  
   > They just trained. Your move.  
-  > Everyone's week, in one ring.  
+  > Compete with your friends.  
   > Miss a day? They'll notice.  
 
   Each line says what is happening in the picture at that moment. "So give your friends a lane" was turned down: it explained the picture instead of telling the story.
