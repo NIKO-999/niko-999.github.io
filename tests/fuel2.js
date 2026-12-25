@@ -1047,10 +1047,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const calT = { dot: await page.locator('#fuGrid button.is-tr').count(), sum: await txt(page, '.fu-msum .fu-mtr') };
     ok('the calendar marks the day trained and counts it', calT.dot === 1 && /Trained 1/.test(calT.sum), calT);
     await page.click('.fu-bar [data-v="prog"]'); await settle(page);
-    const prT = { card: await page.locator('#fuPT').count(), s: await txt(page, '#fuPT .fu-trf'), dot: await page.locator('#fuPE .fu-cols i.is-tr').count(), key: await page.locator('#fuPE .fu-trkey').count() };
-    ok('Progress has a Training card and the trained day marked on Energy', prT.card === 1 && /1\s*sessions?/.test(prT.s) && /60\s*minutes/.test(prT.s) && prT.dot === 1 && prT.key === 1, prT);
-    const miss = await page.evaluate(() => ['#fuPE .fu-cols > i.is-none', '#fuPM .fu-stk > i.is-none'].map((q) => { const x = document.querySelector(q); if (!x) return null; const r = x.getBoundingClientRect(), bg = getComputedStyle(x).backgroundColor; return { h: Math.round(r.height), w: Math.round(r.width), bg }; }));
-    ok('a missed day is the same bar, thin and grey, on Energy and on Macros', miss.every((m) => m && m.h === 4 && m.w > 6 && m.bg !== 'rgba(0, 0, 0, 0)'), miss);
+    await page.click('#fuPgK [data-v="t"]'); await settle(page);
+    const prT = await page.evaluate(() => ({ fig: document.querySelector('.fu-pgh').textContent, sub: document.querySelector('.fu-pgs').textContent, bars: document.querySelectorAll('#fuPg .fu-cols > i:not(.is-none)').length, last: document.querySelector('#fuPg .fu-cols > i:last-child').className, st: document.querySelector('#fuPgK [data-v="t"] em').textContent }));
+    ok('Progress has the session on its Training chart, on the day it was, with its minutes', prT.fig === '1session' && /^60 minutes/.test(prT.sub) && prT.bars === 1 && prT.last === 'is-lit' && prT.st === '1', prT);
+    const miss = []; for (const v of ['k', 'm']) { await page.click('#fuPgK [data-v="' + v + '"]'); await settle(page); miss.push(await page.evaluate(() => { const x = document.querySelector('#fuPg .fu-cols i.is-none'); if (!x) return null; const r = x.getBoundingClientRect(), bg = getComputedStyle(x).backgroundColor; return { h: Math.round(r.height), w: Math.round(r.width), bg }; })); }
+    ok('a missed day is the same bar, thin and grey, on Calories and on Macros', miss.every((m) => m && m.h === 4 && m.w > 6 && m.bg !== 'rgba(0, 0, 0, 0)'), miss);
+    await page.click('#fuPgK [data-v="k"]');
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('the base is worked out from Solva\'s bodyweight: 10 × 80 + 6.25 × 180 − 150 + 5 = 1,780 × 1.375 = 2,448, and the session\'s 200 is a figure of its own, not in it', (await calF(page)).fuGoal === '2,448' && (await calF(page)).fuLiftLine === '+200', await calF(page));
     ok('the extra goes to carbs: 200 kcal is 50 g on top of 299', /\/ 349 g/.test(await txt(page, '#fuMac [data-m="c"] .fu-mv')), await txt(page, '#fuMac [data-m="c"] .fu-mv'));
@@ -5275,6 +5277,69 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     }
   }
 
+  /* ── PROGRESS IS ONE BIG CHART AND THE ICONS CHANGE IT, chosen off three drawn over the real
+     page. It was six cards of charts down two screens. Every figure below is worked out by hand
+     from the five days planted, never read back off the page ── */
+  {
+    console.log('\n  progress is one chart');
+    const T0 = { v: 1, seen: true, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1, own: { p: 150, c: 215, f: 60 } } };
+    /* five days of food: kcal 1,600 to 2,400, protein 100 140 150 200 160; two of them trained,
+       which put 200 and 300 on those days' goals: 2,000 and 500 over the thirty is 2,017 */
+    const plant = (page) => page.evaluate(() => {
+      const D = (n) => ymd(addDays(today(), -n)), e = (k, p, c, f) => ({ id: 'x' + k + p, m: 'l', fd: { n: 'Lunch', per: { g: 0, k, p, c, f }, sv: [{ n: '1 serving', m: 1 }] }, sn: '1 serving', sm: 1, q: 1 });
+      [[4, 1600, 100, 210, 40], [3, 2000, 140, 210, 66], [2, 2400, 150, 285, 73], [1, 2200, 200, 200, 66], [0, 1800, 160, 200, 40]].forEach((d) => { const day = fuDayW(D(d[0])); day.e = [e(d[1], d[2], d[3], d[4])]; });
+      S.wlog = { [D(20)]: 82, [D(6)]: 81, [D(0)]: 80 }; [[2, 3000], [1, 2000], [0, 1000]].forEach((w) => { fuDayW(D(w[0])).w = [w[1]]; });
+      S.lift = { at: Date.now(), days: { [D(3)]: { n: 1, m: 60 }, [D(1)]: { n: 2, m: 90 } }, bw: null }; fuSave(); fuRender();
+    });
+    const at = (page) => page.evaluate(() => { const g = document.querySelector('#fuPg'), f = (q) => (g.querySelector(q) || {}).textContent, k = document.querySelector('#fuPgK').getBoundingClientRect(), in0 = (x) => { const r = x.getBoundingClientRect(); return r.left >= 15.5 && r.right <= innerWidth - 15.5; }, L = [...g.querySelectorAll('.fu-pgh > *, .fu-pgw, .fu-pgs')]; return { big: f('.fu-pgh b'), u: f('.fu-pgh span'), sub: [...g.querySelector('.fu-pgs').childNodes].map((x) => x.textContent).join('|'), said: g.getAttribute('aria-label'), top: Math.round(k.top + scrollY), lit: [...document.querySelectorAll('#fuPgK [aria-pressed="true"]')].map((b) => b.dataset.v).join(), n: g.querySelectorAll('.fu-cols > *').length, H: [...g.querySelectorAll('.fu-cols > i')].slice(-5).map((i) => Math.round(i.getBoundingClientRect().height * 10) / 10), on: [...g.querySelectorAll('.fu-cols > i')].slice(-5).map((i) => +i.classList.contains('is-lit')).join(''), fits: L.every(in0) && g.querySelector('.fu-pgs').scrollWidth <= g.querySelector('.fu-pgs').clientWidth && document.documentElement.scrollWidth <= innerWidth, apart: !g.querySelector('.fu-pgw') || g.querySelector('.fu-pgh').lastElementChild.getBoundingClientRect().right + 6 <= g.querySelector('.fu-pgw').getBoundingClientRect().left }; });
+    for (const W of [390, 320]) {
+      const { c, page } = await ctx(T0, { ctx: { viewport: { width: W, height: W === 320 ? 568 : 844 } }, frHide: true }), e0 = errors.length;
+      await plant(page); await page.click('.fu-bar [data-v="prog"]'); await settle(page);
+      const ico = await page.evaluate(() => [...document.querySelectorAll('#fuPgK .fu-it')].map((b) => b.querySelector('b').textContent + ' ' + b.querySelector('em').textContent).join());
+      ok('at ' + W + ' Progress is one chart and six icons, each with its figure for the range on it', ico === 'Calories 2,000,Macros P 150 g,Protein 3 of 5,Training 3,Weight 80 kg,Water 2 L' && await page.locator('#fuProg .fu-chart').count() === 1, ico);
+      const R = {}; for (const v of ['k', 'm', 'p', 't', 'w', 'a']) { await page.evaluate((v) => document.querySelector('#fuPgK [data-v="' + v + '"]').click(), v); await page.waitForTimeout(420); R[v] = await at(page); }
+      ok('at ' + W + ' an icon turns the chart to its own: the figure, what it is and a line under it, right for the days planted', R.k.big + R.k.u + '/' + R.k.sub === '2,000kcal a day/Goal 2,017 \u00b7 5 days logged' && R.m.big + R.m.u + '/' + R.m.sub === '150g protein a day/Protein 150 g|Carbs 221 g|Fat 57 g' && R.p.big + R.p.u + '/' + R.p.sub === '3of 5 days/Protein goal reached \u00b7 150 g a day' && R.t.big + R.t.u === '3sessions' && R.t.sub === '150 minutes \u00b7 500 kcal burned' && R.w.big + R.w.u + '/' + R.w.sub === '80kg/\u22122 kg in this range' && R.a.big + R.a.u + '/' + R.a.sub === '2L a day/Goal 3 L', R);
+      ok('at ' + W + ' only the one pressed is lit, the icons never move, and nothing is cut or runs off the side', Object.keys(R).every((v) => R[v].lit === v && R[v].top === R.k.top && R[v].fits && R[v].apart), R);
+      const near = (a, b) => Math.abs(a / b - 1) < .02, h = R.k.H;
+      ok('at ' + W + ' the bars are as tall as their days, today lit on Calories and the days that reached it on Protein', near(h[0] / h[2], 1600 / 2400) && near(h[1] / h[2], 2000 / 2400) && near(h[4] / h[2], 1800 / 2400) && R.k.on === '00001' && near(R.p.H[0] / R.p.H[3], .5) && R.p.on === '00111' && near(R.a.H[4] / R.a.H[2], 1 / 3) && near(R.t.H[1] / R.t.H[3], 60 / 90) && R.t.H[0] === 4, { k: R.k, p: R.p, a: R.a.H, t: R.t.H });
+      /* training's own card goes under the icons, and only there */
+      await page.evaluate(() => document.querySelector('#fuPgK [data-v="t"]').click()); await settle(page);
+      const vs = await page.evaluate(() => ({ t: [...document.querySelectorAll('#fuPgT .fu-trvs b')].map((x) => x.textContent).join(), under: document.querySelector('#fuPgT').getBoundingClientRect().top > document.querySelector('#fuPgK').getBoundingClientRect().bottom }));
+      await page.evaluate(() => document.querySelector('#fuPgK [data-v="k"]').click()); await settle(page);
+      ok('at ' + W + ' Training days against Rest days is under the icons, and goes with it', vs.t === '2,100,1,933' && vs.under && await page.locator('#fuPgT').count() === 0, vs);
+      /* the widest units there are */
+      const wide = await page.evaluate(() => { S.un.e = 'kJ'; S.un.b = 'st'; S.un.w = 'floz'; const out = []; ['k', 'm', 'p', 't', 'w', 'a'].forEach((v) => { progV = v; fuRenderNow(); const g = document.querySelector('#fuPg'), w = g.querySelector('.fu-pgw'), e = g.querySelector('.fu-pgh').lastElementChild.textContent ? g.querySelector('.fu-pgh').lastElementChild : g.querySelector('.fu-pgh b'), s = g.querySelector('.fu-pgs'); out.push([v, g.querySelector('.fu-pgh').textContent, e.getBoundingClientRect().right <= (w ? w.getBoundingClientRect().left - 4 : innerWidth - 15.5), s.scrollWidth <= s.clientWidth, [...document.querySelectorAll('#fuPgK em')].every((x) => x.scrollWidth <= x.clientWidth + 1 && x.getClientRects().length === 1)]); }); S.un.e = 'kcal'; S.un.b = 'kg'; S.un.w = 'L'; progV = 'k'; fuRenderNow(); return out; });
+      ok('at ' + W + ' and it holds in kilojoules, stones and fluid ounces', wide.every((x) => x[2] && x[3] && x[4]), wide);
+      /* a range turns the chart and leaves the icon picked */
+      await page.evaluate(() => document.querySelector('#fuPgK [data-v="a"]').click()); const n = []; for (const i of [0, 2, 1]) { await page.click('#fuProg .fu-seg button >> nth=' + i); await settle(page); const a = await at(page); n.push(a.n + a.lit); }
+      ok('at ' + W + ' Week, Month and 3 months are that many days, on the icon already picked', n.join() === '7a,90a,30a', n);
+      ok('nothing threw at ' + W, errors.slice(e0).length === 0, errors.slice(e0));
+      if (W === 390) {
+        /* IT FADES, on the same page: the icon pressed is the same node and keeps the keyboard */
+        await page.evaluate(() => document.querySelector('#fuPgK [data-v="k"]').click()); await settle(page);
+        const fade = await page.evaluate(() => new Promise((res) => { const b = document.querySelector('#fuPgK [data-v="w"]'); b.focus(); b.click(); const L = []; const t0 = performance.now(); (function f() { const g = document.querySelector('#fuPg .fu-pgo'), x = document.querySelector('#fuPg > .fu-pgh'); L.push([g ? +getComputedStyle(g).opacity : null, +getComputedStyle(x).opacity]); if (performance.now() - t0 < 600) requestAnimationFrame(f); else res({ start: L[0], mid: L.some((q) => q[1] > .1 && q[1] < .9), out: L.some((q) => q[0] !== null && q[0] > .1 && q[0] < .9), end: L[L.length - 1], same: document.activeElement === b && b.isConnected, ids: document.querySelectorAll('#fuPg').length }); })(); }));
+        ok('the old chart fades out as the new one fades in, and the icon keeps the keyboard', fade.mid && fade.out && fade.start[1] < .2 && fade.end[0] === null && fade.end[1] === 1 && fade.same && fade.ids === 1, fade);
+        await page.click('#fuLogW'); await settle(page); await page.fill('#fuWIn', '79'); await page.click('#fuWGo'); await settle(page); const lw = await at(page);
+        ok('Log weight is on the weight chart, and the figure, its line and its icon follow', lw.big === '79' && lw.sub === '\u22123 kg in this range' && await txt(page, '#fuPgK [data-v="w"] em') === '79 kg' && lw.lit === 'w', lw);
+        const few = await page.evaluate(() => { const k = Object.keys(S.wlog), keep = JSON.stringify(S.wlog), o = []; S.wlog = { [tk()]: 79 }; fuRenderNow(); o.push([document.querySelector('.fu-pgs').textContent, document.querySelectorAll('.fu-pgl i').length, document.querySelector('.fu-pgl polyline').getAttribute('points').split(' ').length]); S.wlog = { '2020-01-01': 79 }; fuRenderNow(); o.push([document.querySelector('.fu-pgs').textContent, document.querySelector('.fu-pgn').textContent, document.querySelectorAll('.fu-pgl').length]); S.wlog = JSON.parse(keep); fuRenderNow(); return o; });
+        ok('one weigh-in is a dot, and none in the range says so instead of a line', few[0].join('|') === 'One weigh-in in this range|1|1' && few[1].join('|') === 'No weigh-ins in this range|No weigh-ins to draw yet|0', few);
+      }
+      await c.close();
+    }
+    {
+      /* a phone with nothing on it yet, and one that asks for less motion */
+      const { c, page } = await ctx({ v: 1, seen: true }, { ctx: { reducedMotion: 'reduce' }, frHide: true }), e0 = errors.length;
+      await page.click('.fu-bar [data-v="prog"]'); await settle(page);
+      const E = []; for (const v of ['k', 'm', 'p', 'w', 'a']) { E.push(await page.evaluate((v) => { const b = document.querySelector('#fuPgK [data-v="' + v + '"]'); b.click(); return [b.querySelector('em').textContent, document.querySelector('.fu-pgh').textContent, document.querySelector('.fu-pgs').textContent, document.querySelectorAll('.fu-pgo').length, /NaN|undefined|Infinity/.test(document.querySelector('#fuProg').innerHTML)]; }, v)); }
+      ok('with nothing logged every chart says so in words, no figure made up, and with less motion asked for it changes at once', E.every((x) => /^\u2013/.test(x[1]) && /Nothing logged|No water|Not logged/.test(x[2]) && x[3] === 0 && !x[4]) && E[3][0] === 'Log it' && E[0][0] === 'None yet', E);
+      await page.click('#fuPgK [data-v="t"]'); await settle(page);
+      const cn = await page.evaluate(() => ({ id: stack.map((x) => x.id).join(), st: document.querySelector('#fuPgK [data-v="t"] em').textContent, lit: document.querySelector('#fuPgK [aria-pressed="true"]').dataset.v }));
+      ok('Training with no Solva connected is the way to connect it', cn.id === 'fuYouLift' && cn.st === 'Connect' && cn.lit === 'a', cn);
+      ok('nothing threw on an empty phone', errors.slice(e0).length === 0, errors.slice(e0));
+      await c.close();
+    }
+  }
+
   /* ── FROM THE QA SESSION. Faults reported from another session, each reproduced before it
      was changed: what is held is the record, or the page as measured ── */
   {
@@ -5385,9 +5450,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* THREE MONTHS ON THE SMALLEST PHONE: ninety bars, every one of them there */
     {
       const was = page.viewportSize(), at = await page.evaluate(() => progN); await page.setViewportSize({ width: 320, height: 568 });
-      const w = await page.evaluate(() => { progN = 90; fuGo('prog'); return ['#fuPE', '#fuPM', '#fuPWa'].map((q) => { const c = document.querySelector(q + ' .fu-cols'), k = [...c.children].map((x) => x.getBoundingClientRect().width); return [k.length, Math.min(...k), c.scrollWidth <= c.clientWidth + 1]; }); });
+      const w = await page.evaluate(() => { progN = 90; fuGo('prog'); return ['k', 'm', 'p', 't', 'a'].map((q) => { progV = q; fuRenderNow(); const c = document.querySelector('#fuPg .fu-cols'), k = [...c.children].map((x) => x.getBoundingClientRect().width); return [k.length, Math.min(...k), c.scrollWidth <= c.clientWidth + 1]; }); });
       ok('on a 320 phone every bar of three months has a width, and the chart fits its card', w.every((q) => q[0] === 90 && q[1] >= 1.5 && q[2]), w);
-      await page.evaluate((n) => { progN = n; fuGo('today'); }, at); await page.setViewportSize(was); await settle(page);
+      await page.evaluate((n) => { progN = n; progV = 'k'; fuGo('today'); }, at); await page.setViewportSize(was); await settle(page);
     }
     ok('nothing threw in the QA faults', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();

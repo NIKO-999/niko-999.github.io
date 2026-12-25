@@ -816,6 +816,13 @@ Single-file apps that share a design system:
   laid over the select that still holds the answer), the goal, the activity
   level, light/dark/auto, water's bottles in its sheet, and the backup. Numbers
   stay numbers, and Body, Units and the serving size stay words.
+  PROGRESS IS ONE BIG CHART AND THE ICONS CHANGE IT, on request, chosen off three drawn over
+  the real page (icons that open pop-ups, this, and six small charts). It was six cards of
+  charts down two screens. `fuProgAll` works the six out for the range, `fuProgHero` draws the
+  one picked (`progV`), and an icon or a range changes the chart in place with a fade, never
+  the page. The figure, its line and the chart keep one height, so the icons do not move under
+  the finger. Protein's lit bars are the days that reached it. Training against rest days
+  (`fuTrainVs`) goes under the icons while Training is up; with no Solva its icon connects it.
   Friends is put away for now (`FR_HIDE`; `fuel2.frshow.v1` shows it on one
   phone, which is how the suite reaches it) while its layout is chosen.
   Behind that switch it is a card a person, and the card is their TODAY
