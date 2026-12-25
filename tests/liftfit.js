@@ -3839,7 +3839,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     };
     const [nw, old, pink, junk] = await Promise.all([openC({ fresh: true, native: true }), openC({ native: true }), openC({ native: true, ls: [['lift.accent.v1', '330']] }), openC({ ls: [['lift.accent.v1', '205'], ['lift.skin.v1', 'constructor']] })]);
     const s = { nw: await nw.at(), old: await old.at(), pink: await pink.at(), junk: await junk.at() };
-    ok('somebody new starts on Violet, and so does their profile', s.nw.skin === 'violet' && s.nw.pro === '270' && s.nw.log === '#a35aed', s.nw);
+    ok('somebody new starts on Gold, the icon they installed, and their profile on the sand', s.nw.skin === 'gold' && s.nw.pro === null && s.nw.log === '#d3a566', s.nw);
+    { const ph = await old.p.evaluate(() => { localStorage.setItem('lift.skin.v1', 'violet'); const k = __co.LF_SKN[localStorage.getItem('lift.skin.v1')].ic; localStorage.setItem('lift.skin.v1', 'gold'); return k; }), rd = (f) => fs.readFileSync(path.join(root, 'ios-wrapper/assets', f));
+      ok('the icon in the build is the gold one, and Violet has a name of its own', ph === 'AppIcon-Violet' && rd('icon-only.png').equals(rd('icons/AppIcon-Gold.png')) && !rd('icons/AppIcon-Violet.png').equals(rd('icon-only.png')), ph); }
     ok('somebody on cream lands on Gold, on pink on Pink, and their profile is left exactly as friends see it', s.old.skin === 'gold' && s.old.pro === null && s.old.sent === null && s.pink.skin === 'pink' && s.pink.sent === 330, s);
     ok('a stored colour the app does not know is replaced by the nearest, not worn', s.junk.skin === 'teal' && s.junk.log === '#36c5b8', s.junk);
     ok('nobody\'s icon is changed for them: the phone is not asked until a colour is pressed', !s.nw.icon.length && !s.old.icon.length && !s.pink.icon.length, s);
@@ -3865,7 +3867,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await pink.p.focus('#lfWheel'); await pink.p.keyboard.press('ArrowRight'); await pink.p.waitForTimeout(200);
     ok('the arrows move it too', (await pink.at()).sent === t2.sent + 5);
     await pink.p.evaluate(() => document.querySelector('.lf-skn [data-k="violet"]').click()); await pink.p.waitForTimeout(300);
-    ok('Violet puts the shipped icon back', (await pink.at()).icon.join() === 'AppIcon-Teal,');
+    ok('Violet is asked for by its own name, since the build ships Gold', (await pink.at()).icon.join() === 'AppIcon-Teal,AppIcon-Violet');
     await pink.p.reload(); await pink.p.waitForTimeout(600); const t3 = await pink.at();
     ok('both are kept across a reload', t3.skin === 'violet' && t3.sent === t2.sent + 5, t3);
     /* what is on the page */
