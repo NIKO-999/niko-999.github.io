@@ -2030,40 +2030,8 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 /* A WON BADGE THAT TOOK SOME DOING GLOWS in its own colour: a soft, still
    light, quieter than a finish's breathing one, which stays for the rare */
 .lf-coin.is-sn::before { content: ''; position: absolute; inset: -10%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--gl) 38%, transparent), transparent); }
-/* THE OWNER: lava. A ring of fire licks round it, embers lift off it, and
-   molten light flows through the badge itself, masked to its picture */
-.lf-coin.is-fx.is-t5::before { inset: -24%; background: conic-gradient(from 0deg, #ff2a00, #ff8a00, #ffd04a, #ff5a1f, #b30000, #ff8a00, #ff2a00);
-  -webkit-mask: radial-gradient(closest-side, transparent 58%, #000 68%, #000 82%, transparent 98%); mask: radial-gradient(closest-side, transparent 58%, #000 68%, #000 82%, transparent 98%);
-  filter: blur(4px) saturate(1.4); opacity: 1; animation: lf-halo 3s linear infinite, lf-flick .18s steps(2) infinite alternate; }
-@keyframes lf-flick { from { opacity: .82; } to { opacity: 1; } }
-.lf-coin.is-fx.is-t5 img { animation: lf-heat 2.2s ease-in-out infinite alternate; }
-@keyframes lf-heat { from { filter: drop-shadow(0 0 10px #ff5a1f) drop-shadow(0 0 22px rgba(255,90,20,.6)) drop-shadow(0 2px 4px rgba(0,0,0,.5)); } to { filter: drop-shadow(0 0 16px #ffb347) drop-shadow(0 0 34px rgba(255,60,0,.8)) drop-shadow(0 2px 4px rgba(0,0,0,.5)) brightness(1.08); } }
 /* the mythic halo is a rainbow; a storm is blue and white */
-.lf-lava { position: absolute; inset: 0; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; mix-blend-mode: screen; overflow: hidden; border-radius: 50%; }
-.lf-lava s { position: absolute; inset: -60%; opacity: .8;
-  background: radial-gradient(18% 9% at 30% 40%, #ffe08a, transparent 70%), radial-gradient(14% 22% at 70% 30%, #ff8a1f, transparent 70%), radial-gradient(20% 12% at 55% 75%, #ffd04a, transparent 72%),
-    repeating-linear-gradient(115deg, transparent 0 9%, rgba(255,90,10,.85) 11%, rgba(255,214,110,.95) 12%, rgba(255,90,10,.85) 13%, transparent 15% 24%);
-  animation: lf-flow 6s linear infinite; }
-.lf-lava i { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgba(255,214,160,.5) 46%, #fff 50%, rgba(255,214,160,.5) 54%, transparent 62%) no-repeat; background-size: 300% 100%; animation: lf-glint 3.6s ease-in-out infinite; }
-@keyframes lf-glint { 0% { background-position: 120% 0; } 36%, 100% { background-position: -20% 0; } }
-.lf-coin.is-t5 .lf-spk { position: absolute; inset: 0; pointer-events: none; }
-.lf-spk s { position: absolute; width: 14px; height: 14px; margin: -7px; background: radial-gradient(circle, #fff 0 8%, transparent 30%), linear-gradient(transparent 46%, rgba(255,240,210,.95) 50%, transparent 54%), linear-gradient(90deg, transparent 46%, rgba(255,240,210,.95) 50%, transparent 54%); opacity: 0; transform: scale(.2) rotate(0deg); animation: lf-spark 3.6s ease-in-out infinite; }
-.lf-spk s:nth-child(1) { left: 26%; top: 30%; animation-delay: .25s; } .lf-spk s:nth-child(2) { left: 74%; top: 34%; animation-delay: .55s; } .lf-spk s:nth-child(3) { left: 66%; top: 70%; animation-delay: 1.9s; } .lf-spk s:nth-child(4) { left: 30%; top: 68%; animation-delay: 2.5s; }
-@keyframes lf-spark { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 12% { opacity: 1; transform: scale(1) rotate(45deg); } 26% { opacity: 0; transform: scale(.3) rotate(90deg); } }
-@keyframes lf-flow { from { transform: translate(-12%, 18%) rotate(0deg); } to { transform: translate(12%, -18%) rotate(8deg); } }
-.lf-embers { position: absolute; inset: -30% -10% 0; pointer-events: none; }
-.lf-embers s { position: absolute; bottom: 30%; width: 4px; height: 4px; border-radius: 50%; background: radial-gradient(circle, #fff3c4, #ff7a1a 60%, transparent 70%); box-shadow: 0 0 6px #ff5a1f; opacity: 0; animation: lf-ember 2.6s ease-out infinite; }
-.lf-embers s:nth-child(1) { left: 22%; animation-delay: 0s; } .lf-embers s:nth-child(2) { left: 38%; animation-delay: .5s; width: 3px; height: 3px; } .lf-embers s:nth-child(3) { left: 52%; animation-delay: 1.1s; }
-.lf-embers s:nth-child(4) { left: 64%; animation-delay: 1.6s; width: 3px; height: 3px; } .lf-embers s:nth-child(5) { left: 76%; animation-delay: .8s; } .lf-embers s:nth-child(6) { left: 46%; animation-delay: 2s; width: 2px; height: 2px; }
-@keyframes lf-ember { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 6px), -90px) scale(.4); } }
-.lf-embers s:nth-child(even) { --dx: -8px; }
-.lf-cv-stage.is-fx.is-t5 { background: radial-gradient(closest-side, rgba(255,90,20,.55), rgba(180,20,0,.25) 55%, transparent 78%); }
-.lf-cv-stage.is-fx.is-t5::before { content: ''; position: absolute; left: 50%; top: 50%; width: min(94%, 94vh); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
-  background: conic-gradient(from 0deg, #ff2a00, #ff8a00, #ffd04a, #ff5a1f, #b30000, #ff8a00, #ff2a00); -webkit-mask: radial-gradient(closest-side, transparent 78%, #000 85%, #000 92%, transparent 100%); mask: radial-gradient(closest-side, transparent 78%, #000 85%, #000 92%, transparent 100%);
-  filter: blur(5px) saturate(1.4); animation: lf-mythspin 3.5s linear infinite; }
-/* THE OWNER'S STAGE: rays of light turning behind it, a shockwave each
-   time the glint crosses the glass, a storm of embers rising and three
-   sparks in orbit. Built only for the one badge that is one of one */
+/* THE TWO THAT ARE ONE OF ONE: rays of light turning behind them, and nothing else. There were a shockwave, twenty-two embers and three sparks in orbit over it as well, all drawn by the page while the badge was being drawn, and they hid what they were for. */
 .lf-cv-own { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .lf-cv-own > b { position: absolute; left: 50%; top: 50%; width: min(150%, 150vh); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
   background: repeating-conic-gradient(from 0deg, rgba(255,150,60,.34) 0deg 4deg, transparent 4deg 15deg);
@@ -2071,22 +2039,9 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-cv-own > b + b { background: repeating-conic-gradient(from 7deg, rgba(255,214,120,.22) 0deg 2deg, transparent 2deg 23deg); animation: lf-rays 18s linear infinite reverse, lf-raypulse 3.6s ease-in-out infinite; }
 @keyframes lf-rays { to { transform: translate(-50%, -50%) rotate(360deg); } }
 @keyframes lf-raypulse { 0%, 100% { opacity: .5; } 18% { opacity: 1; } }
-.lf-cv-own > i { position: absolute; left: 50%; top: 50%; width: min(60%, 60vh); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%) scale(.6); border: 3px solid rgba(255,200,120,.9); box-shadow: 0 0 24px #ff6a1a, inset 0 0 24px #ff6a1a; opacity: 0; animation: lf-shock 3.6s ease-out infinite; }
-@keyframes lf-shock { 0%, 8% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 12% { opacity: 1; } 40%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); } }
-.lf-cv-own > s { position: absolute; bottom: -10px; width: var(--z, 4px); height: var(--z, 4px); border-radius: 50%; background: radial-gradient(circle, #fff6d0, #ff8a1f 55%, transparent 70%); box-shadow: 0 0 8px #ff5a1f, 0 0 16px rgba(255,90,20,.6); opacity: 0; animation: lf-rise var(--d, 4s) linear infinite; animation-delay: var(--w, 0s); }
-@keyframes lf-rise { 0% { opacity: 0; transform: translate(0, 0); } 10% { opacity: 1; } 60% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--x, 20px), -92vh); } }
-.lf-cv-own > u { position: absolute; left: 50%; top: 50%; width: 0; height: 0; animation: lf-orb 4.2s linear infinite; }
-.lf-cv-own > u::before { content: ''; position: absolute; left: min(36vw, 150px); top: -5px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #fff, #ffb347 45%, transparent 70%); box-shadow: 0 0 14px #ffb347, 0 0 28px #ff5a1f; }
-.lf-cv-own > u:nth-of-type(2) { animation-duration: 5.6s; animation-direction: reverse; } .lf-cv-own > u:nth-of-type(2)::before { left: min(30vw, 124px); }
-.lf-cv-own > u:nth-of-type(3) { animation-duration: 7s; animation-delay: -2s; } .lf-cv-own > u:nth-of-type(3)::before { left: min(41vw, 172px); width: 6px; height: 6px; }
-@keyframes lf-orb { from { transform: scaleY(.42) rotate(0deg); } to { transform: scaleY(.42) rotate(360deg); } }
-/* and on the shelf, rays turning behind the coin */
-.lf-coin.is-t5 .lf-rays { position: absolute; inset: -42%; pointer-events: none; z-index: -1; border-radius: 50%; background: repeating-conic-gradient(rgba(255,160,70,.5) 0deg 5deg, transparent 5deg 20deg);
-  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 72%); mask: radial-gradient(closest-side, #000 30%, transparent 72%); animation: lf-rays2 14s linear infinite; }
-@keyframes lf-rays2 { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .lf-cv-own *, .lf-cv-own *::before, .lf-coin.is-t5 .lf-rays { animation: none !important; } .lf-cv-own > i, .lf-cv-own > s { display: none; } }
+@media (prefers-reduced-motion: reduce) { .lf-cv-own > b { animation: none; } }
 .lf-cv-tier.is-fx.is-owner { color: #1a0600; background: linear-gradient(90deg, #ff2a00, #ffb347, #ff2a00); background-size: 200% 100%; animation: lf-ws-shine 2s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .lf-coin.is-fx.is-t5::before, .lf-coin.is-fx.is-t5 img, .lf-lava s, .lf-lava i, .lf-spk s, .lf-embers s, .lf-cv-stage.is-fx.is-t5::before, .lf-cv-tier.is-owner { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lf-cv-tier.is-owner { animation: none; } }
 /* MYTHIC: a prism ring turning round it, sparks in orbit the other way,
    and the badge itself breathing through the colours of its finish */
 .lf-coin.is-fx.is-t4::before { inset: -34%; background: conic-gradient(from 0deg, #ff4f8b, #ffb347, #fff36b, #3dffb0, #4fc3ff, #a26bff, #ff4f8b);
@@ -2105,6 +2060,11 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 /* a scene is an object in its own weather: no ring round it */
 .lf-cv-stage.is-scene::before, .lf-coin.is-scene::before { display: none; }
 .lf-coin.is-scene .lf-myth { display: none; }
+/* A MYTHIC IS LIT IN ITS OWN COLOUR: one soft still light behind it. The rainbow ring, its blur and a glow that was worked out afresh for every frame were most of what made the shelf heavy, and they were brighter than the badge. */
+.lf-coin.is-my.is-fx::before { display: block; inset: -26%; background: radial-gradient(closest-side, color-mix(in srgb, var(--mg) 52%, transparent), color-mix(in srgb, var(--mg) 18%, transparent) 58%, transparent); -webkit-mask: none; mask: none; filter: none; opacity: .85; animation: none; }
+.lf-coin.is-my.is-fx img { filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); animation: none; }
+.lf-cv-stage.is-my.is-fx { background: radial-gradient(closest-side, color-mix(in srgb, var(--mg) 36%, transparent), color-mix(in srgb, var(--mg) 10%, transparent) 60%, transparent 82%); }
+.lf-cv-stage.is-my .lf-cv-own > b { background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--mg) 26%, transparent) 0deg 4deg, transparent 4deg 15deg); } .lf-cv-stage.is-my .lf-cv-own > b + b { background: repeating-conic-gradient(from 7deg, rgba(255,214,120,.16) 0deg 2deg, transparent 2deg 23deg); }
 /* FESTIVE: gold light on one side of it and ice on the other, going round slowly. Quieter than a mythic's rainbow, and nothing else on the shelf is two colours */
 .lf-coin.rar-x.is-scene:not(.is-fx)::before { display: block; inset: -26%; background: conic-gradient(from 0deg, #f2b94a, #fff3d2 20%, #8fc4ff 50%, #dcecff 70%, #f2b94a); -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 100%); mask: radial-gradient(closest-side, #000 30%, transparent 100%); filter: blur(6px); opacity: .42; animation: lf-halo 14s linear infinite; }
 :root[data-mode="light"] .lf-coin.rar-x.is-scene:not(.is-fx)::before { opacity: .6; }
@@ -19034,7 +18994,7 @@ function bdDrop(g) {
     if (o.geometry) o.geometry.dispose();
     /* many of one thing keeps a buffer of its own for where each stands */
     if (o.isInstancedMesh) o.dispose();
-    [].concat(o.material || []).forEach(function (m) { ['map', 'metalnessMap', 'roughnessMap', 'bdNorm', 'normalMap', 'clearcoatMap', 'alphaMap'].forEach(function (k) { if (m[k]) m[k].dispose(); }); m.dispose(); });
+    [].concat(o.material || []).forEach(function (m) { ['map', 'emissiveMap', 'metalnessMap', 'roughnessMap', 'bdNorm', 'normalMap', 'clearcoatMap', 'alphaMap'].forEach(function (k) { if (m[k]) m[k].dispose(); }); m.dispose(); });
   });
 }
 /* a face as rings from the centre to the bdOutline, so the back can dish inwards */
@@ -19051,86 +19011,6 @@ function bdPolar(shp, dish, mirror) {
   for (var j = 0; j < N; j++) idx.push(0, 1 + j, 1 + (j + 1) % N);
   for (var r = 1; r < K; r++) for (var m = 0; m < N; m++) { var a = 1 + (r - 1) * N + m, b2 = 1 + (r - 1) * N + (m + 1) % N, c = a + N, d = b2 + N; idx.push(a, c, d, a, d, b2); }
   var g = new BD3.BufferGeometry(); g.setAttribute('position', new BD3.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new BD3.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
-}
-/* THE CREATOR, built whole: a hexagon of orange glass in a chrome rim, chrome bands sweeping round an eye, an orange iris, a four-point star for a pupil.
-   Nothing here is a picture. The glass has a candy gloss, the chrome reflects, and four things move: a light sweeping across, light crawling through the glass, the star breathing, and sparks circling the rim. */
-function bdCreator(b, n, pre) {
-  var T = BD3, g = new T.Group(), hi = n > 600, D = Math.PI / 180;
-  var hex = function (R) { var sh = new T.Shape(); for (var i = 0; i < 6; i++) { var a = (90 + i * 60) * D; if (i) sh.lineTo(R * Math.cos(a), R * Math.sin(a)); else sh.moveTo(R * Math.cos(a), R * Math.sin(a)); } sh.closePath(); return sh; };
-  var ext = function (sh, depth, bv, seg) { return new T.ExtrudeGeometry(sh, { depth: depth, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: hi ? 6 : 3, curveSegments: seg || (hi ? 40 : 20) }); };
-  var chrome = new T.MeshPhysicalMaterial({ color: 0xaeb4c2, metalness: 1, roughness: .16, envMapIntensity: 1.05 });
-  var gc = document.createElement('canvas'); gc.width = 4; gc.height = 256; var gx = gc.getContext('2d'), gr = gx.createLinearGradient(0, 0, 0, 256);
-  gr.addColorStop(0, '#ff8c00'); gr.addColorStop(.45, '#ff5a00'); gr.addColorStop(1, '#e02a00'); gx.fillStyle = gr; gx.fillRect(0, 0, 4, 256);
-  var gtx = new T.CanvasTexture(gc); gtx.encoding = T.sRGBEncoding;
-  var glass = new T.MeshPhysicalMaterial({ color: 0xc8560e, map: gtx, metalness: 0, roughness: .16, clearcoat: .8, clearcoatRoughness: .04, emissive: 0xd42400, emissiveIntensity: .3, envMapIntensity: .38 });
-  var rimS = hex(1); rimS.holes.push(new T.Path(hex(.9).getPoints().reverse()));
-  var rim = new T.Mesh(ext(rimS, .1, .04), chrome); rim.position.z = -.05; g.add(rim);
-  /* THE FACE DISHES, as every badge's does: the glass sinks toward the middle and the eye stands proud of it.
-     AND THE BACK IS ENGRAVED like the rest, in the rim's own chrome: the day it was earned. */
-  var plate = new T.Mesh(bdPolar(hex(.92), .06), glass); plate.position.z = .05; g.add(plate);
-  var bm = (pre && pre.b) || (bdSetFace(n), bdBack(b, '#c4c9d4'));
-  var back = new T.Mesh(bdPolar(hex(.92), .06, true), new T.MeshPhysicalMaterial({ color: 0xffffff, map: bm.col, metalness: 1, roughness: 1, metalnessMap: bm.orm, roughnessMap: bm.orm, bdNorm: bm.n, envMapIntensity: 1.15, reflectivity: .2 }));
-  back.rotation.y = Math.PI; back.position.z = -.05; g.add(back);
-  /* a ribbon along a curve, for the bands */
-  var ribbon = function (pts, w0, w1) {
-    var cu = new T.CatmullRomCurve3(pts.map(function (q) { return new T.Vector3(q[0], q[1], 0); })), N = 70, L = [], R = [];
-    for (var i = 0; i <= N; i++) { var u = i / N, p = cu.getPoint(u), tg = cu.getTangent(u), nx = -tg.y, ny = tg.x, w = (w0 + (w1 - w0) * u) / 2; L.push(new T.Vector2(p.x + nx * w, p.y + ny * w)); R.push(new T.Vector2(p.x - nx * w, p.y - ny * w)); }
-    var sh = new T.Shape(L.concat(R.reverse())); var m = new T.Mesh(ext(sh, .03, .012, 4), chrome); m.position.z = .052; g.add(m);
-  };
-  ribbon([[.1, .3], [.36, .42], [.62, .5], [.86, .5]], .09, .05);
-  ribbon([[-.1, -.32], [-.36, -.44], [-.62, -.52], [-.86, -.5]], .09, .05);
-  ribbon([[-.58, .04], [-.72, .13], [-.87, .15]], .07, .045); ribbon([[-.58, -.04], [-.72, -.13], [-.87, -.16]], .07, .045);
-  ribbon([[.62, .04], [.75, .12], [.87, .15]], .07, .045); ribbon([[.62, -.04], [.75, -.12], [.87, -.16]], .07, .045);
-  /* the eye */
-  var eye = new T.Shape(); eye.moveTo(-.66, 0); eye.bezierCurveTo(-.4, .31, .28, .43, .7, 0); eye.bezierCurveTo(.3, -.41, -.35, -.41, -.66, 0);
-  var em = new T.Mesh(ext(eye, .05, .03), chrome); em.position.z = .062; g.add(em);
-  var ring = new T.Mesh(new T.TorusGeometry(.325, .034, 18, hi ? 96 : 48), chrome); ring.position.z = .135; g.add(ring);
-  var irisC = document.createElement('canvas'); irisC.width = irisC.height = 128; var ix = irisC.getContext('2d'), ig = ix.createRadialGradient(64, 56, 4, 64, 64, 64);
-  ig.addColorStop(0, '#ffb23a'); ig.addColorStop(.55, '#ff6a00'); ig.addColorStop(1, '#e83000'); ix.fillStyle = ig; ix.fillRect(0, 0, 128, 128);
-  var itx = new T.CanvasTexture(irisC); itx.encoding = T.sRGBEncoding;
-  var irisM = new T.MeshPhysicalMaterial({ color: 0xffffff, map: itx, roughness: .08, clearcoat: 1, clearcoatRoughness: .02, emissive: 0xff3a00, emissiveIntensity: .4, envMapIntensity: .8 });
-  var iris = new T.Mesh(new T.SphereGeometry(.3, hi ? 48 : 24, hi ? 24 : 12, 0, Math.PI * 2, 0, Math.PI / 2), irisM); iris.rotation.x = Math.PI / 2; iris.scale.set(1, .3, 1); iris.position.z = .1; g.add(iris);
-  var star = new T.Shape(); for (var i = 0; i < 8; i++) { var a = (90 + i * 45) * D, rr = i % 2 ? .05 : .19; if (i) star.lineTo(rr * Math.cos(a), rr * Math.sin(a)); else star.moveTo(rr * Math.cos(a), rr * Math.sin(a)); } star.closePath();
-  var sm = new T.Mesh(ext(star, .03, .012), chrome); sm.position.z = .17; g.add(sm);
-  /* a haze of orange light behind it, which is the glow */
-  var hc = document.createElement('canvas'); hc.width = hc.height = 256; var hx = hc.getContext('2d'), hg = hx.createRadialGradient(128, 128, 20, 128, 128, 128);
-  hg.addColorStop(0, 'rgba(255,120,20,.9)'); hg.addColorStop(.5, 'rgba(255,70,0,.35)'); hg.addColorStop(1, 'rgba(255,60,0,0)'); hx.fillStyle = hg; hx.fillRect(0, 0, 256, 256);
-  var haze = new T.Mesh(new T.PlaneGeometry(3, 3), new T.MeshBasicMaterial({ map: new T.CanvasTexture(hc), transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); haze.position.z = -.25; haze.renderOrder = 1; g.add(haze);
-  /* rays turning slowly behind it: the mark of the rarest thing on the shelf */
-  var rc = document.createElement('canvas'); rc.width = rc.height = 512; var rx = rc.getContext('2d'); rx.translate(256, 256);
-  for (var ri = 0; ri < 16; ri++) { rx.rotate(Math.PI / 8); var rg = rx.createLinearGradient(0, 0, 0, -256); rg.addColorStop(0, 'rgba(255,150,40,.55)'); rg.addColorStop(1, 'rgba(255,90,0,0)'); rx.fillStyle = rg; rx.beginPath(); rx.moveTo(0, 0); rx.lineTo(ri % 2 ? -14 : -26, -256); rx.lineTo(ri % 2 ? 14 : 26, -256); rx.closePath(); rx.fill(); }
-  var rays = new T.Mesh(new T.PlaneGeometry(3.1, 3.1), new T.MeshBasicMaterial({ map: new T.CanvasTexture(rc), transparent: true, opacity: .5, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); rays.position.z = -.3; rays.renderOrder = 0; g.add(rays);
-  /* light crawling through the glass */
-  var flow = bdFlowTex(); flow.repeat.set(1.1, 1.1);
-  var crawl = new T.Mesh(new T.ShapeGeometry(hex(.89)), new T.MeshBasicMaterial({ map: flow, color: 0xff6a10, transparent: true, opacity: .15, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); crawl.position.z = .0865; crawl.renderOrder = 2; g.add(crawl);
-  /* a glint that sweeps across the whole face every few seconds */
-  var gl = bdGlintTex(), gm = new T.Mesh(new T.ShapeGeometry(hex(.99)), new T.MeshBasicMaterial({ map: gl, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); gm.position.z = .19; gm.renderOrder = 5; g.add(gm);
-  /* sparks circling the rim */
-  var NS = 18, sp = new Float32Array(NS * 3), spg = new T.BufferGeometry(); spg.setAttribute('position', new T.BufferAttribute(sp, 3));
-  var spk = new T.Points(spg, new T.PointsMaterial({ size: .06, color: 0xffb060, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false })); g.add(spk);
-  var pl = new T.PointLight(0xff6a1a, 1.4, 4); pl.position.set(0, 0, 1.3); g.add(pl);
-  var wq = new T.Quaternion(), rz = new T.Quaternion(), zAx = new T.Vector3(0, 0, 1), bh = new T.Vector3();
-  g.userData.cr = function (t) {
-    flow.offset.set(Math.sin(t * .23) * .14, -t * .05);
-    var ph = (t % 4.6) / 4.6; gl.offset.set(2 - ph * 3.6, 0);
-    var br = 1 + Math.sin(t * 1.9) * .07; star_s(br, t);
-    /* IT WATCHES: the iris drifts, holds, and comes back, as an eye does */
-    var lk = t % 9, lx = lk < 2 ? 0 : lk < 2.6 ? -(lk - 2) / .6 : lk < 4.4 ? -1 : lk < 5.4 ? -1 + (lk - 4.4) * 2 : lk < 7.2 ? 1 : lk < 7.8 ? 1 - (lk - 7.2) / .6 : 0;
-    lx = lx * .11; iris.position.x = ring.position.x = sm.position.x = lx;
-    /* THE GLOW STAYS BEHIND IT WHICHEVER WAY IT IS TURNED. As children of the
-       badge the two planes spun with it, so a flip put the haze in front of
-       the back and an edge-on turn showed them as slivers. */
-    g.getWorldQuaternion(wq); wq.invert(); bh.set(0, 0, -.3).applyQuaternion(wq);
-    haze.quaternion.copy(wq); haze.position.copy(bh); rays.quaternion.copy(wq).multiply(rz.setFromAxisAngle(zAx, t * .12)); rays.position.copy(bh);
-    rays.material.opacity = .42 + Math.sin(t * 1.3) * .14;
-    irisM.emissiveIntensity = .5 + Math.sin(t * 1.6) * .2; glass.emissiveIntensity = .32 + Math.sin(t * .9 + 1) * .08;
-    haze.material.opacity = .75 + Math.sin(t * 1.4) * .22; pl.intensity = 1.4 + Math.sin(t * 1.9) * .3;
-    for (var k = 0; k < NS; k++) { var a = t * .35 + k * (Math.PI * 2 / NS), r0 = 1.06 + Math.sin(t * 1.1 + k * 2.3) * .05; sp[k * 3] = r0 * Math.cos(a); sp[k * 3 + 1] = r0 * Math.sin(a) * 1.04; sp[k * 3 + 2] = .1 + Math.sin(t * 2 + k) * .04; }
-    spg.attributes.position.needsUpdate = true;
-  };
-  function star_s(k, t) { sm.scale.set(k, k, 1); sm.rotation.z = Math.sin(t * .8) * .12; }
-  g.userData.cr(1.3);
-  return g;
 }
 /* THE SLAB: the day-streak badge, copied from a different school of badge. Not an enamelled medal but a dark scratched plate: a tall pill of gunmetal with a recessed rim, DAY pressed into it in black, and the number in glowing gold standing proud of it, stacked in layers so it has a thickness as the plate turns. Nothing is a picture of a badge: the plate has a scuffed normal map and its own roughness, the number is a stack of gold planes in front of a bloom, and a light moves across it every few seconds. */
 /* ── the month coins, from SVC ── */
@@ -20031,9 +19911,163 @@ var XM_SCENE = {
     A.add(function (t) { var s = K.hit(t), on = s < 9 ? Math.exp(-s * .9) : 0; S.position.y = .28 + Math.sin(t * 1.3) * .025 + K.up(t, 2) * .1; S.rotation.z = Math.sin(t * .5) * .08 + K.spin(t, 1, 2.6); S.rotation.y = Math.sin(t * .4) * .25; gms.forEach(function (m, i) { m.emissive.copy(K.col('#1f7bff')).multiplyScalar(.12 + .1 * Math.sin(t * 2 - i) + (on > .02 && Math.floor(s * 8) % 6 === i ? on * 1.6 : 0)); }); blu.emissive.copy(K.col('#1f6cff')).multiplyScalar(.08 + .05 * Math.sin(t * 1.5) + on * .7 * Math.min(1, s * 5)); }); }
 };
 Object.keys(XM_SCENE).forEach(function (k) { BD_SCENE['xm' + k] = XM_SCENE[k]; });
+/* ═══ THE MYTHICS, TO THE GOLD STANDARD (docs/MEDALS-GOLD-STANDARD.md) ═══ */
+/* ONE PIECE WHERE IT CAN BE. A phone pays for every separate part it is asked to draw, forty times a second for each badge moving on the shelf, and these are made of fifty. Everything of one material that never moves against its neighbours is melted into a single mesh, the many-of-one-things included. What does move is marked with K.mv and keeps its own. */
+function bdWeld(g) {
+  var T = BD3, bins = [], M = new T.Matrix4(), I = new T.Matrix4(), N = new T.Matrix3(), v = new T.Vector3();
+  g.updateMatrixWorld(true);
+  (function walk(o, home) { o.children.forEach(function (c) { var own = c.userData.mv ? c : home;
+    if (c.isMesh && !c.userData.mv) { var q = bins.filter(function (x) { return x.home === home && x.mat === c.material; })[0]; if (!q) bins.push(q = { home: home, mat: c.material, of: [], nv: 0, ni: 0 }); q.of.push(c); var k = c.isInstancedMesh ? c.count : 1, e = c.geometry; q.nv += k * e.attributes.position.count; q.ni += k * (e.index ? e.index.count : e.attributes.position.count); }
+    walk(c, own); }); })(g, g);
+  bins.forEach(function (q) {
+    if (q.of.length < 2 && !q.of[0].isInstancedMesh) return;
+    var pos = new Float32Array(q.nv * 3), nor = new Float32Array(q.nv * 3), uv = new Float32Array(q.nv * 2), idx = q.nv > 65535 ? new Uint32Array(q.ni) : new Uint16Array(q.ni), vo = 0, io = 0, inv = new T.Matrix4().copy(q.home.matrixWorld).invert();
+    q.of.forEach(function (m) { var e = m.geometry, P = e.attributes.position, R = e.attributes.normal, U = e.attributes.uv, X = e.index, n = P.count, k, i;
+      for (k = 0; k < (m.isInstancedMesh ? m.count : 1); k++) {
+        M.multiplyMatrices(inv, m.matrixWorld); if (m.isInstancedMesh) { m.getMatrixAt(k, I); M.multiply(I); }
+        /* one that was scaled away is not carried along */
+        if (Math.abs(M.determinant()) < 1e-12) continue;
+        N.getNormalMatrix(M);
+        for (i = 0; i < n; i++) { var a = (vo + i) * 3; v.fromBufferAttribute(P, i).applyMatrix4(M); pos[a] = v.x; pos[a + 1] = v.y; pos[a + 2] = v.z; v.fromBufferAttribute(R, i).applyMatrix3(N).normalize(); nor[a] = v.x; nor[a + 1] = v.y; nor[a + 2] = v.z; if (U) { uv[(vo + i) * 2] = U.getX(i); uv[(vo + i) * 2 + 1] = U.getY(i); } }
+        for (i = 0; i < (X ? X.count : n); i++) idx[io++] = vo + (X ? X.getX(i) : i);
+        vo += n;
+      } });
+    var w = new T.BufferGeometry(); w.setAttribute('position', new T.BufferAttribute(pos.subarray(0, vo * 3), 3)); w.setAttribute('normal', new T.BufferAttribute(nor.subarray(0, vo * 3), 3)); w.setAttribute('uv', new T.BufferAttribute(uv.subarray(0, vo * 2), 2)); w.setIndex(new T.BufferAttribute(idx.subarray(0, io), 1));
+    q.of.forEach(function (m) { m.parent.remove(m); m.geometry.dispose(); if (m.isInstancedMesh) m.dispose(); });
+    q.home.add(new T.Mesh(w, q.mat));
+  });
+}
+function myKit(A, b) {
+  var K = xmKit(A, b), T = K.T;
+  K.smooth = function (p, n) { return new T.CatmullRomCurve3(p.map(function (q) { return new T.Vector3(q[0], q[1], 0); }), false, 'centripetal').getPoints(A.hi ? n || 60 : 22).map(function (q) { return [Math.max(0, q.x), q.y]; }); };
+  /* what turns or lifts by itself is marked, and bdWeld leaves it free */
+  K.mv = function (o) { o.userData.mv = 1; return o; };
+  /* a hoop facing you */
+  K.hoop = function (r, w, mat, x, y, z, to) { return K.add(new T.TorusGeometry(r, w, A.hi ? 12 : 6, A.hi ? 64 : 28), mat, x, y, z, to); };
+  /* PEARL: the colour is not painted on, it comes from the angle you see it at, so it slides over the lacquer as the thing turns */
+  K.pearl = function (c) { var m = K.mat(c, .62, .17, { clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: .95 }); m.onBeforeCompile = function (sh) { sh.vertexShader = 'varying vec3 vPl;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPl = position;'); sh.fragmentShader = 'varying vec3 vPl;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n float plF = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);\n float plH = plF * 1.15 + .13 * sin(vPl.y * 4.6 + vPl.x * 2.2) + .1 * sin(vPl.z * 5.0 - vPl.y * 3.0) + .04;\n float w = fract(plH * 1.5); vec3 a = vec3(.05, .02, .3), b = vec3(.32, .01, .34), d = vec3(.0, .2, .36), g = vec3(.5, .16, .02); vec3 plC = mix(a, b, smoothstep(0.0, .28, w)); plC = mix(plC, d, smoothstep(.28, .58, w)); plC = mix(plC, a, smoothstep(.7, 1.0, w)); diffuseColor.rgb = plC * (.7 + .8 * plF);'); }; return m; };
+  /* FIRE: tongues in one mesh, white hot where you look into them and red at the edge, licking in the shader so the page does no work. Each is [x, z, height, width, lean]. */
+  K.fire = function (list, to) { var pos = [], uv = [], ph = [], idx = [], N = A.hi ? 26 : 12, M = A.hi ? 18 : 9, u = { t: { value: 0 }, s: { value: 0 } }; list.forEach(function (q, k) { var o = pos.length / 3, p = k * 2.4; for (var i = 0; i <= N; i++) { var h = i / N, w = q[3] * 2.7 * Math.sqrt(h) * Math.pow(1 - h, 1.12), x = q[0] + q[4] * h * h + q[3] * .42 * Math.sin(h * 4.4 + p) * h, z = q[1] + q[3] * .25 * Math.cos(h * 4 + p) * h; for (var j = 0; j <= M; j++) { var a = j / M * 6.28319; pos.push(x + Math.cos(a) * w, h * q[2], z + Math.sin(a) * w); uv.push(j / M, h); ph.push(p); if (i < N && j < M) { var c = o + i * (M + 1) + j; idx.push(c, c + M + 1, c + 1, c + 1, c + M + 1, c + M + 2); } } } });
+    var e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); e.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); e.setAttribute('ph', new T.Float32BufferAttribute(ph, 1)); e.setIndex(idx); e.computeVertexNormals();
+    var m = K.mv(K.add(e, new T.ShaderMaterial({ uniforms: u, transparent: true,
+      vertexShader: 'attribute float ph; uniform float t; uniform float s; varying vec3 n; varying vec3 v; varying float h; void main() { h = uv.y; float a = h * h; vec3 p = position; p.x += (sin(h * 5.0 - t * 4.4 + ph) * .055 + sin(h * 10.0 - t * 7.1 + ph * 2.0) * .022) * a; p.z += cos(h * 6.0 - t * 3.9 + ph) * .05 * a; p.y *= 1.0 + .06 * sin(t * 5.2 + ph * 1.7) * h + s * .3; vec4 q = modelViewMatrix * vec4(p, 1.0); n = normalize(normalMatrix * normal); v = normalize(-q.xyz); gl_Position = projectionMatrix * q; }',
+      fragmentShader: 'uniform float s; varying vec3 n; varying vec3 v; varying float h; void main() { float f = abs(dot(normalize(n), v)), k = f * 1.2 - h * .5 + s * .12; vec3 c = mix(vec3(.62, .02, 0.0), vec3(1.0, .2, 0.0), smoothstep(.02, .38, k)); c = mix(c, vec3(1.0, .56, .03), smoothstep(.36, .66, k)); c = mix(c, vec3(1.0, .93, .62), smoothstep(.72, 1.08, k)); gl_FragColor = vec4(c, smoothstep(0.0, .34, f + (1.0 - h) * .12)); }' }), 0, 0, 0, to)); m.userData.u = u; return m; };
+  K.black = function () { return K.mat('#07070b', .4, .16, { clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: .7 }); };
+  K.wrap = function (t, x, y) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(x || 1, y || 1); return t; };
+  /* a name on the front: gold on black lacquer in a gold frame */
+  K.tag = function (s, w, h, x, y, z, to) { var tx = K.tex(512, Math.round(512 * h / w), function (c, W, H) { c.fillStyle = '#0a0a10'; c.fillRect(0, 0, W, H); c.fillStyle = '#ffd77a'; c.textAlign = 'center'; c.textBaseline = 'middle'; var f = H * .66; c.font = '800 ' + f + 'px Inter, sans-serif'; f *= Math.min(1, W * .88 / c.measureText(s).width); c.font = '800 ' + f + 'px Inter, sans-serif'; c.fillText(s, W / 2, H * .53); }); K.add(K.block(w + .05, h + .05, .05, .025), K.gold, x, y, z, to); return K.add(new T.PlaneGeometry(w, h), K.mat('#ffffff', 0, .7, { map: tx }), x, y, z + .027, to); };
+  /* a body along a line in space, as thick at each point as rf says */
+  K.body = function (pts, rf, mat, to, n, m2) { var c = new T.CatmullRomCurve3(pts.map(function (p) { return new T.Vector3(p[0], p[1], p[2] || 0); }), false, 'centripetal'), N = A.hi ? n || 160 : Math.ceil((n || 160) / 3), M = m2 ? (A.hi ? m2 : 4) : A.hi ? 24 : 10, f = c.computeFrenetFrames(N, false), pos = [], uv = [], idx = [];
+    for (var i = 0; i <= N; i++) { var u = i / N, p = c.getPointAt(u), r = rf(u), a = f.normals[i], d = f.binormals[i]; for (var j = 0; j <= M; j++) { var q = j / M * 6.28319, cs = Math.cos(q) * r, sn = Math.sin(q) * r; pos.push(p.x + a.x * cs + d.x * sn, p.y + a.y * cs + d.y * sn, p.z + a.z * cs + d.z * sn); uv.push(j / M, u); if (i < N && j < M) { var k = i * (M + 1) + j; idx.push(k, k + 1, k + M + 1, k + 1, k + M + 2, k + M + 1); } } }
+    var e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); e.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); e.setIndex(idx); e.computeVertexNormals(); var m = K.add(e, mat, 0, 0, 0, to); m.userData.c = c; return m; };
+  /* overlapping scales, each deep at its root, lighter at its edge and lined in gold */
+  K.scales = function (dk, lt, x, y) { return K.wrap(K.tex(256, 256, function (c, w) { c.fillStyle = dk; c.fillRect(0, 0, w, w); var s = w / 4; for (var r = 9; r >= -1; r--) for (var i = -1; i < 5; i++) { var X = i * s + (r % 2 ? s / 2 : 0) + s / 2, Y = r * s / 2, g = c.createRadialGradient(X, Y, 2, X, Y, s * .62); g.addColorStop(0, dk); g.addColorStop(.62, lt); g.addColorStop(.9, dk); c.beginPath(); c.arc(X, Y, s * .56, 0, 7); c.fillStyle = g; c.fill(); c.lineWidth = 3; c.strokeStyle = '#d9a23a'; c.stroke(); } }), x, y); };
+  /* a serpent's head looking along +x: skull, snout, a jaw that opens, horns, teeth and stones for eyes */
+  K.head = function (mat, eye, k, to) { var H = K.group(0, 0, 0, to), J, i, ivory = K.mat('#fff6e2', 0, .25); H.scale.setScalar(k); var ov = function (x, y, z, a, d, e, m, t) { var q = K.add(new T.SphereGeometry(1, A.hi ? 28 : 12, A.hi ? 20 : 8), m, x, y, z, t || H); q.scale.set(a, d, e); return q; };
+    ov(0, .02, 0, .3, .23, .24, mat); ov(.3, .03, 0, .34, .13, .165, mat); ov(.55, .06, .07, .07, .05, .055, mat); ov(.55, .06, -.07, .07, .05, .055, mat); J = K.mv(K.group(.02, -.1, 0, H)); ov(.27, -.03, 0, .33, .07, .14, mat, J); ov(.22, .012, 0, .3, .045, .11, K.enam('#c00a28'), J);
+    [1, -1].forEach(function (s) { K.ball(.07, eye, .14, .14, s * .175, H); var r = K.add(new T.TorusGeometry(.075, .02, 8, 24), K.gold, .14, .14, s * .19, H); r.rotation.y = s * .25; var br = ov(.13, .22, s * .15, .17, .035, .06, K.gold); br.rotation.z = -.25;
+      K.body([[-.08, .16, s * .13], [-.28, .3, s * .19], [-.5, .34, s * .24], [-.68, .28, s * .27]], function (u) { return .06 * (1 - u * .94); }, K.gold, H, 30); K.body([[-.14, .02, s * .2], [-.32, .04, s * .3], [-.48, -.02, s * .36]], function (u) { return .045 * (1 - u * .94); }, K.gold, H, 24);
+      for (i = 0; i < 5; i++) { var t = K.add(new T.ConeGeometry(.016, i ? .06 : .13, 6), ivory, .56 - i * .085, i ? -.075 : -.09, s * (.07 + i * .017), H); t.rotation.x = Math.PI; } K.add(new T.ConeGeometry(.014, .08, 6), ivory, .52, .04, s * .07, J); });
+    H.userData.j = J; return H; };
+  /* molten rock: dark plates with light in the cracks between them */
+  K.lava = function (n, seed) { var N = A.hi ? 256 : 128, P = []; for (var i = 0; i < n; i++) P.push([bdR(i + seed), bdR(i + seed + 50)]); return K.wrap(K.tex(N, N, function (c) { var im = c.createImageData(N, N); for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) { var a = 9, d = 9; for (var i = 0; i < n; i++) { var dx = Math.abs(x / N - P[i][0]), dy = Math.abs(y / N - P[i][1]); dx = Math.min(dx, 1 - dx); dy = Math.min(dy, 1 - dy); var q = Math.sqrt(dx * dx + dy * dy); if (q < a) { d = a; a = q; } else if (q < d) d = q; } var v = Math.max(0, 1 - (d - a) * 24), k = (y * N + x) * 4; im.data[k] = 255 * Math.min(1, v * 1.7); im.data[k + 1] = 190 * v * v; im.data[k + 2] = 70 * v * v * v * v; im.data[k + 3] = 255; } c.putImageData(im, 0, 0); })); };
+  return K;
+}
+var MY_SCENE = {
+  /* THE OWNER: a barbell of black rock with fire in it, on its rack, and the crown over it */
+  owner: function (A, b) { var K = myKit(A, b), T = K.T, B = K.mv(K.group(0, -.2, 0)), lv = K.lava(22, 3), fire = K.mat('#0c0808', .3, .3, { emissiveMap: lv, emissive: new T.Color(1.5, 1.5, 1.5), clearcoat: .8, clearcoatRoughness: .1 }), lathe = function (p, m, x, to) { var q = K.add(K.turn(p), m, x, 0, 0, to); q.rotation.z = -Math.PI / 2; return q; };
+    lathe([[.001, -1.0], [.06, -1.0], [.06, 1.0], [.001, 1.0]], K.goldS, 0, B); K.many(new T.TorusGeometry(.061, .008, A.hi ? 6 : 3, A.hi ? 24 : 9), K.gold, A.hi ? 34 : 17, function (i, o) { o.position.x = (i / (A.hi ? 33 : 16) - .5) * .561; o.rotation.y = Math.PI / 2; }, B);
+    [1, -1].forEach(function (s) { [[.38, .47, .13], [.555, .39, .115], [.71, .3, .1]].forEach(function (q) { var g = K.group(s * q[0], 0, 0, B), h = q[2] / 2, r = q[1], me = lathe([[.05, -h], [r - .06, -h], [r - .012, -h + .014], [r, -h + .035], [r, h - .035], [r - .012, h - .014], [r - .06, h], [.05, h]], fire, 0, g), pp = me.geometry.attributes.position, uu = me.geometry.attributes.uv; for (var i = 0; i < pp.count; i++) uu.setXY(i, pp.getX(i) * 1.05 + pp.getY(i) * .8 + r, pp.getZ(i) * 1.05 + pp.getY(i) * .5 + s * .3); [-1, 1].forEach(function (z) { var m = K.hoop(r - .03, .019, K.gold, z * h, 0, 0, g); m.rotation.y = Math.PI / 2; }); });
+      lathe([[.04, -.05], [.105, -.05], [.115, -.03], [.115, .03], [.105, .05], [.04, .05]], K.gold, s * .82, B); var e = K.add(new T.IcosahedronGeometry(.075, 0), K.stone('#d8061c'), s * .93, 0, 0, B); });
+    /* the rack */
+    [1, -1].forEach(function (s) { K.add(K.block(.07, .5, .16, .03), K.gold, s * .2, -.52, 0); var c = K.add(new T.TorusGeometry(.1, .032, 10, 24, Math.PI), K.gold, s * .2, -.2, 0); c.rotation.set(0, Math.PI / 2, Math.PI); }); K.stand('#08080c', .56, -.76);
+    var C = K.mv(K.group(0, .52, 0)), cr = K.mat('#ffc24f', 1, .15, { side: T.DoubleSide }), wall = new T.CylinderGeometry(.36, .29, .34, A.hi ? 80 : 48, A.hi ? 6 : 3, true), p = wall.attributes.position; for (var i = 0; i < p.count; i++) { var a = Math.atan2(p.getZ(i), p.getX(i)), u = (p.getY(i) + .17) / .34, w = Math.pow(Math.abs(Math.cos(a * 4)), 1.1); p.setY(i, -.17 + u * (.13 + .34 * w)); } wall.computeVertexNormals(); K.add(wall, cr, 0, 0, 0, C);
+    K.ring(.295, .032, K.gold, 0, -.17, 0, C); K.ring(.3, .016, K.gold, 0, -.09, 0, C); K.add(new T.SphereGeometry(.275, A.hi ? 32 : 14, A.hi ? 16 : 7, 0, 6.28319, 0, 1.4), K.mat('#7a0616', .05, .5, { clearcoat: .3 }), 0, -.16, 0, C); K.many(K.bead(.045), K.gold, 8, function (i, o) { var a = i * .785398; o.position.set(.365 * Math.cos(a), .335, .365 * Math.sin(a)); }, C); [['#d8061c', 0], ['#0a4be0', 1]].forEach(function (q) { K.many(new T.OctahedronGeometry(.044), K.stone(q[0]), 8, function (i, o) { var a = (i * 2 + q[1]) * .3927; o.position.set(.31 * Math.cos(a), -.13, .31 * Math.sin(a)); }, C); });
+    K.dots(A.hi ? 40 : 20, .035, '#ffae3a', function (i, t, p, q) { var u = (t * (.12 + bdR(i) * .12) + bdR(i + 5)) % 1; p[q] = (bdR(i + 2) - .5) * 1.8; p[q + 1] = -.3 + u * 1.2; p[q + 2] = (bdR(i + 8) - .5) * .9; }); K.burst(24, .05, ['#ff7a1a', '#ffd86b'], .1); K.fit(.9, .03);
+    A.add(function (t) { var s = K.hit(t), on = s < 9 ? Math.exp(-s * 1.1) * Math.min(1, s * 5) : 0; lv.offset.set(t * .012 % 1, t * .02 % 1); fire.emissive.setScalar(1.5 + .3 * Math.sin(t * 1.7) + on * 2.2); C.rotation.y = t * .35 % 6.28319 + K.spin(t, 2, 2.4); C.position.y = .52 + Math.sin(t * 1.3) * .02 + K.up(t, 1.6) * .16; B.rotation.x = K.spin(t, 1, 2.2); }); },
+  /* THE EYE: it looks about, and it blinks */
+  creator: function (A, b) { var K = myKit(A, b), T = K.T, E = K.group(0, 0, .04), al = function (w, h) { var p = [], n = A.hi ? 40 : 16, i, x; for (i = 0; i < n; i++) { x = Math.cos(i / n * Math.PI); p.push(new T.Vector3(x * w, h * Math.pow(1 - x * x, .92), 0)); } for (i = 0; i < n; i++) { x = -Math.cos(i / n * Math.PI); p.push(new T.Vector3(x * w, -h * Math.pow(1 - x * x, .92), 0)); } return p; };
+    var R = K.mv(K.group(0, 0, -.1)); K.many(new T.ConeGeometry(.062, 1, 4), K.gold, 16, function (i, o) { var a = i * .392699, l = i % 2 ? .36 : .52, r = .58 + l / 2; o.position.set(r * Math.cos(a), r * Math.sin(a), 0); o.rotation.z = a - Math.PI / 2; o.scale.set(1, l, .7); }, R); K.many(new T.OctahedronGeometry(.05), K.stone('#ff5a08'), 8, function (i, o) { var a = i * .785398; o.position.set(1.13 * Math.cos(a), 1.13 * Math.sin(a), 0); }, R);
+    /* a hollow of dark ember behind it: matte, or the whole of it went grey as it turned */
+    var d = K.add(K.turn([[0, -.17], [.66, -.17], [.7, -.14], [.68, -.04], [.6, -.045], [.45, -.075], [0, -.1]]), K.mat('#2a0703', .15, .6), 0, 0, 0); d.rotation.x = Math.PI / 2; K.hoop(.675, .034, K.gold, 0, 0, -.03); K.hoop(.575, .012, K.gold, 0, 0, -.022); K.many(K.bead(.019), K.gold, 48, function (i, o) { var a = i / 48 * 6.28319; o.position.set(.625 * Math.cos(a), .625 * Math.sin(a), -.018); });
+    var iris = K.tex(1024, 512, function (c, w, h) { c.fillStyle = '#f7ecd8'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(190,30,10,.35)'; c.lineWidth = 2; for (var i = 0; i < 46; i++) { var x = bdR(i) * w, y = h * (.35 + bdR(i + 9) * .65); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 24, y - 24, x + 8, y - 60); c.stroke(); } for (var y = 0; y < h * .27; y++) { var u = y / (h * .27), g = u > .9 ? '#2a0a02' : u > .72 ? '#8a2400' : u > .4 ? '#e85a00' : '#ffb21e'; c.fillStyle = g; c.fillRect(0, y, w, 1.5); } for (i = 0; i < 190; i++) { c.fillStyle = i % 2 ? 'rgba(255,224,120,.6)' : 'rgba(110,20,0,.5)'; c.fillRect(i / 190 * w, h * (.05 + bdR(i) * .05), 2.4, h * (.1 + bdR(i + 3) * .08)); } });
+    var Y = K.mv(K.group(0, 0, .02, E)), ball = K.add(new T.SphereGeometry(.4, A.hi ? 64 : 28, A.hi ? 48 : 20), K.mat('#ffffff', 0, .12, { map: iris, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: .4 }), 0, 0, 0, Y); ball.rotation.x = Math.PI / 2; var pu = K.mv(K.cut((function () { var s = new T.Shape(); for (var i = 0; i < 8; i++) { var a = i * .785398 + Math.PI / 2, r = i % 2 ? .035 : .16; s[i ? 'lineTo' : 'moveTo'](r * Math.cos(a), r * Math.sin(a)); } s.closePath(); return s; })(), .03, .008, K.black(), .385, Y));
+    /* the lids: two shells that turn over the ball */
+    var lm = K.mat('#8a1c06', .3, .22, { clearcoat: 1, clearcoatRoughness: .05, side: T.DoubleSide, envMapIntensity: .5 }), lid = function (s) { var g = K.mv(K.group(0, 0, .02, E)), m = K.add(new T.SphereGeometry(.428, A.hi ? 48 : 24, A.hi ? 24 : 10, 0, 6.28319, 0, Math.PI / 2), lm, 0, 0, 0, g); if (s < 0) m.rotation.x = Math.PI; K.ring(.43, .02, K.gold, 0, 0, 0, g); return g; }, up = lid(1), lo = lid(-1);
+    var ec = al(.84, .475); K.add(new T.TubeGeometry(new T.CatmullRomCurve3(ec, true), A.hi ? 160 : 56, .042, A.hi ? 12 : 6, true), K.gold, 0, 0, .1, E); [1, -1].forEach(function (s) { K.add(new T.OctahedronGeometry(.1), K.stone('#d8061c'), s * .86, 0, .12, E); });
+    /* the ball sits in a gold cup, with the day on the flat of it */
+    var bk = K.add(K.turn([[0, -.47], [.3, -.47], [.37, -.44], [.45, -.34], [.5, -.2], [.56, -.15], [.6, -.1], [0, -.1]]), K.goldS, 0, 0, 0); bk.rotation.x = Math.PI / 2; K.hoop(.335, .018, K.gold, 0, 0, -.455); K.plate(.46, .135, 0, .045, -.51); var bw = K.group(0, -.095, -.475); bw.rotation.y = Math.PI; K.tag('ALWAYS WATCHING YOU', .4, .058, 0, 0, 0, bw); K.burst(22, .05, ['#ffb52e', '#fff0c0'], 0); K.fit(.86, 0);
+    A.add(function (t) { var s = K.hit(t), k = t % 5.2, bl = k < .22 ? Math.sin(k / .22 * Math.PI) : 0; if (s < 1.5) bl = Math.max(bl, Math.pow(Math.sin(s / 1.5 * Math.PI * 2), 2) * (s < 1.5 ? 1 : 0)); up.rotation.x = -.62 + .72 * bl; lo.rotation.x = .66 - .56 * bl; var lk = Math.sin(t * .7) * .22; Y.rotation.y = lk * (Math.abs(Math.sin(t * .35)) > .4 ? 1 : .3); Y.rotation.x = Math.sin(t * .43) * .1; R.rotation.z = t * .1 % 6.28319 + K.spin(t, 1, 2.4); pu.rotation.z = K.spin(t, 1, 1.8); }); },
+  /* FIVE MILLION: a kettlebell made like a crown jewel, and so heavy the ground has cracked under it. Pearl lacquer in a gold lattice, a diamond where the wires cross, the figure in solid gold on the front. */
+  v5m: function (A, b) { var K = myKit(A, b), T = K.T, G = K.mv(K.group(0, 0, 0)), D = K.group(0, -.12, 0, G), pearl = K.pearl('#0a0836'), dia = K.stone('#f4f8ff', { envMapIntensity: 1.5 }), prof = K.smooth([[0, -.6], [.3, -.6], [.4, -.575], [.53, -.44], [.61, -.24], [.635, 0], [.6, .2], [.49, .38], [.33, .5], [.2, .545], [0, .555]], 90), rad = function (y) { for (var i = 1; i < prof.length; i++) if (prof[i][1] >= y) { var p = prof[i - 1], q = prof[i], f = (y - p[1]) / Math.max(1e-6, q[1] - p[1]); return p[0] + (q[0] - p[0]) * f; } return 0; };
+    K.add(K.turn(prof), pearl, 0, 0, 0, D); K.ring(.4, .036, K.gold, 0, -.575, 0, D); K.ring(rad(.43) + .004, .02, K.gold, 0, .43, 0, D);
+    /* the lattice: eight wires each way. They cross every .2067 up it, forty-five degrees round */
+    [1, -1].forEach(function (d) { for (var k = 0; k < 8; k++) { var w = []; for (var i = 0; i <= 14; i++) { var y = -.55 + i * .07, a = k * .785398 + d * 1.9 * y, R = rad(y) + .004; w.push([R * Math.cos(a), y, R * Math.sin(a)]); } K.body(w, function () { return .0115; }, K.gold, D, A.hi ? 42 : 48, 6); } });
+    var at = []; [-2, -1, 0, 1].forEach(function (j) { for (var k = 0; k < 8; k++) { var y = j * .20668, a = k * .785398 + 1.9 * y, R = rad(y); if (Math.sin(a) > .5 && Math.pow(R * Math.cos(a), 2) + y * y < .15) continue; at.push([R, y, a, (rad(y + .02) - rad(y - .02)) / .04]); } });
+    [[.034, K.gold, 0, .5], [.029, dia, .012, 1]].forEach(function (q, j) { K.many(j ? new T.OctahedronGeometry(1) : K.bead(1), q[1], at.length, function (i, o) { var p = at[i], r = p[0] + q[2]; o.position.set(r * Math.cos(p[2]), p[1], r * Math.sin(p[2])); o.rotation.set(0, -p[2], Math.atan(-p[3]), 'YXZ'); o.scale.set(q[0] * q[3], q[0], q[0]); }, D); });
+    /* the figure, struck solid, on its own medallion */
+    var M = K.group(0, 0, .628, D), face = K.add(K.turn([[0, -.19], [.3, -.19], [.325, 0], [.31, .03], [.27, .034], [0, .034]]), K.mat('#0b0a2e', 0, .8, { envMapIntensity: .2 }), 0, 0, 0, M); face.rotation.x = Math.PI / 2; K.hoop(.315, .034, K.gold, 0, 0, .025, M); K.many(K.bead(.0125), K.gold, 40, function (i, o) { var a = i / 40 * 6.28319; o.position.set(.262 * Math.cos(a), .262 * Math.sin(a), .038); }, M);
+    var five = new T.Shape(); five.moveTo(.6, 1); five.lineTo(.1, 1); five.lineTo(.05, .47); five.lineTo(.225, .44); five.absarc(.29, .325, .135, 2.09, -2.44, true); five.absarc(.29, .325, .325, -2.53, 1.69, false); five.lineTo(.272, .82); five.lineTo(.6, .82); five.closePath(); var em = new T.Shape(); [[0, 0], [0, 1], [.2, 1], [.41, .47], [.62, 1], [.82, 1], [.82, 0], [.64, 0], [.64, .6], [.48, .2], [.34, .2], [.18, .6], [.18, 0]].forEach(function (p, i) { em[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); em.closePath();
+    [[five, -.79], [em, -.04]].forEach(function (q) { var g = K.group(q[1] * .262, -.131, .036, M); g.scale.setScalar(.262); K.cut(q[0], .16, .045, K.gold, .1, g); });
+    /* the handle: gold, ribbed where a hand would go */
+    var hp = [[-.24, .4, 0], [-.4, .55, 0], [-.43, .78, 0], [-.3, .96, 0], [0, 1.0, 0], [.3, .96, 0], [.43, .78, 0], [.4, .55, 0], [.24, .4, 0]], hc = K.body(hp, function (u) { return .088 + .045 * Math.pow(Math.abs(u * 2 - 1), 3); }, K.gold, D, 80).userData.c; K.many(new T.TorusGeometry(.0885, .0085, A.hi ? 6 : 3, A.hi ? 28 : 12), K.goldS, A.hi ? 19 : 11, function (i, o) { var u = .385 + i / (A.hi ? 18 : 10) * .23, p = hc.getPointAt(u), t = hc.getTangentAt(u); o.position.copy(p); o.rotation.set(0, Math.PI / 2, 0); o.rotation.z = 0; o.lookAt(p.x + t.x, p.y + t.y, p.z + t.z); }, D); [-1, 1].forEach(function (s) { var h = K.hoop(.115, .022, K.gold, s * .404, .565, 0, D); h.rotation.set(Math.PI / 2, s * .25, 0); });
+    /* the ground it stands on, split, with gold run into the cracks */
+    K.stand('#120a3e', .62, -.76); var vein = K.mat('#ffb63a', 1, .25, { emissive: K.col('#ff9a1a').multiplyScalar(.25) }); for (var k = 0; k < 11; k++) { var a = k * .5712 + .15, p0 = null; for (var i = 0; i < 4; i++) { var q = a + (i % 2 ? .1 : -.06) * (.7 + bdR(k * 5 + i) * .8), r = .385 + i * (.045 + .012 * bdR(k)), p1 = [r * Math.cos(q), r * Math.sin(q)]; if (p0) { var dx = p1[0] - p0[0], dz = p1[1] - p0[1], l = Math.sqrt(dx * dx + dz * dz), c = K.add(new T.CylinderGeometry(.0035 + .0035 * (3 - i), .0035 + .0035 * (4 - i), l * 1.06, 4), vein, (p0[0] + p1[0]) / 2, -.759, (p0[1] + p1[1]) / 2); c.rotation.set(Math.PI / 2, 0, -Math.atan2(dx, dz)); } p0 = p1; } }
+    K.burst(26, .05, ['#ffd86b', '#b9a0ff', '#8fe9ff'], -.6); K.fit(.86, .02);
+    A.add(function (t) { var s = K.hit(t), up = s < .7 ? Math.sin(s / .7 * Math.PI) * .15 : 0, on = s > .7 && s < 6 ? Math.exp(-(s - .7) * 1.6) : 0; G.position.y = up; G.rotation.z = on * Math.sin((s - .7) * 17) * .045 + Math.sin(t * .8) * .008; G.rotation.y = K.spin(t, 1, .7); vein.emissive.copy(K.col('#ff9a1a')).multiplyScalar(.25 + on * 2.6); }); },
+  /* TEN MILLION: a world of its own, held up in gold */
+  v10m: function (A, b) { var K = myKit(A, b), T = K.T, W = K.mv(K.group(0, .2, 0)), P = K.mv(K.group(0, 0, 0, W)), sky = K.wrap(K.tex(A.hi ? 1024 : 512, 512, function (c, w, h) { var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a0434'); g.addColorStop(.5, '#3a0b78'); g.addColorStop(1, '#04113f'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'lighter'; for (var i = 0; i < 150; i++) { var x = bdR(i) * w, u = bdR(i + 60), y = h * (.5 + Math.sin(x / w * 12.566) * .16 + (u - .5) * .5), r = 30 + bdR(i + 90) * 90, cl = ['255,60,170', '90,70,255', '30,170,255', '170,60,255'][i % 4]; [-w, 0, w].forEach(function (o) { var q = c.createRadialGradient(x + o, y, 0, x + o, y, r); q.addColorStop(0, 'rgba(' + cl + ',.2)'); q.addColorStop(1, 'rgba(' + cl + ',0)'); c.fillStyle = q; c.fillRect(x + o - r, y - r, r * 2, r * 2); }); } c.globalCompositeOperation = 'source-over'; for (i = 0; i < 420; i++) { c.fillStyle = 'rgba(255,255,255,' + (.3 + bdR(i) * .7) + ')'; c.beginPath(); c.arc(bdR(i + 200) * w, bdR(i + 400) * h, .6 + Math.pow(bdR(i + 5), 6) * 3, 0, 7); c.fill(); } })), pm = K.mat('#ffffff', .1, .14, { map: sky, emissiveMap: sky, emissive: new T.Color(.2, .2, .2), clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: .4 });
+    K.add(new T.SphereGeometry(.52, K.seg, K.seg / 2), pm, 0, 0, 0, P); var I = K.mv(K.group(0, 0, 0, W)); I.rotation.set(.3, 0, .34); var ring = K.mv(K.group(0, 0, 0, I));
+    [[.68, .75, K.gold], [.775, .9, K.enam('#4a0c9a')], [.925, .975, K.gold]].forEach(function (q) { K.add(K.turn([[q[0], -.014], [q[1], -.014], [q[1] + .006, 0], [q[1], .014], [q[0], .014], [q[0] - .006, 0], [q[0], -.0141]], A.hi ? 128 : 56), q[2], 0, 0, 0, ring); }); K.many(new T.OctahedronGeometry(.026), K.stone('#eaf4ff'), 40, function (i, o) { var a = i / 40 * 6.28319; o.position.set(.838 * Math.cos(a), 0, .838 * Math.sin(a)); o.scale.y = 1.2; }, ring);
+    var M = K.group(0, 0, 0, W), mn = K.mv(K.group(0, 0, 0, M)); M.rotation.set(-.5, 0, -.5); K.ball(.075, K.gold, .8, 0, 0, mn); K.ball(.045, K.stone('#ff3ea8'), -.72, 0, .2, mn);
+    /* three arms hold it */
+    for (var i = 0; i < 3; i++) { var a = i * 2.0944 + 1.5708, c = Math.cos(a), s = Math.sin(a); K.body([[.1 * c, -.82, .1 * s], [.16 * c, -.6, .16 * s], [.36 * c, -.36, .36 * s], [.47 * c, -.14, .47 * s], [.545 * c, .06, .545 * s]], function (u) { return .042 * (1 - u * .45); }, K.gold, null, 40); K.ball(.042, K.gold, .55 * c, .09, .55 * s); } K.stand('#14063c', .52, -.82); K.tag('10M', .36, .13, 0, -.955, .585); K.burst(26, .05, ['#ffd86b', '#ff7ad0', '#8fc8ff'], .2); K.fit(.88, .06);
+    A.add(function (t) { P.rotation.set(.2, t * .22 % 6.28319 + K.spin(t, 1, 2.6), 0); ring.rotation.y = -t * .16 % 6.28319 - K.spin(t, 2, 2.6); I.rotation.x = .3 + K.up(t, 2.4) * .5; mn.rotation.y = t * .6 % 6.28319 + K.spin(t, 2, 2.6); W.position.y = .2 + Math.sin(t * 1.1) * .012; }); },
+  /* UNBROKEN: fifty-two links, one a week, closed round a fire that has not gone out */
+  st52: function (A, b) { var K = myKit(A, b), T = K.T, C = K.group(0, .16, 0), R = .8, L = K.mv(K.group(0, 0, 0, C)), ln = new T.TorusGeometry(.05, .0165, A.hi ? 10 : 5, A.hi ? 22 : 10); ln.scale(1.5, 1, 1);
+    [K.gold, K.mat('#23252d', 1, .2, { envMapIntensity: 1.6 })].forEach(function (m, d) { K.many(ln, m, 26, function (i, o) { var a = -(i * 2 + d) / 52 * 6.28319 + Math.PI / 2; o.position.set(R * Math.cos(a), R * Math.sin(a), 0); o.rotation.set(0, 0, a + Math.PI / 2); o.rotateX(d ? Math.PI / 4 : -Math.PI / 4); }, L); });
+    /* the bowl, a ring of stones on it, and the fire */
+    K.add(K.turn(K.smooth([[0, -.66], [.13, -.655], [.16, -.63], [.08, -.585], [.06, -.55], [.16, -.52], [.31, -.45], [.39, -.35], [.4, -.325], [.375, -.325], [.33, -.37], [.2, -.42], [0, -.43]], 48)), K.gold, 0, .02, 0, C); K.many(new T.OctahedronGeometry(.03), K.stone('#e00a1c'), 14, function (i, o) { var a = i / 14 * 6.28319; o.position.set(.372 * Math.cos(a), -.385, .372 * Math.sin(a)); }, C);
+    var F = K.fire([[0, 0, .98, .215, .03], [-.17, .05, .62, .14, -.07], [.17, .03, .68, .14, .07], [-.05, .17, .5, .125, -.04], [.08, -.16, .58, .13, .05], [-.13, -.13, .46, .12, -.05], [.14, .14, .38, .1, .06], [-.25, -.02, .34, .085, -.06], [.26, -.04, .32, .08, .06]], C); F.position.y = -.43;
+    K.stand('#1c0c0a', .56, -.68); K.tag('52', .28, .13, 0, -.815, .625); K.dots(A.hi ? 30 : 14, .03, '#ffb03a', function (i, t, p, q) { var u = (t * (.2 + bdR(i) * .2) + bdR(i + 5)) % 1; p[q] = (bdR(i + 2) - .5) * .55 * (1 - u * .4) + Math.sin(u * 9 + i) * .03; p[q + 1] = 0 + u * .85; p[q + 2] = (bdR(i + 8) - .5) * .3; }, null, .9); K.burst(26, .05, ['#ff7a1a', '#ffd86b'], .16); K.fit(.92, .05);
+    A.add(function (t) { var s = K.hit(t), on = s < 9 ? Math.exp(-s * 1.2) * Math.min(1, s * 6) : 0; L.rotation.z = -t * .08 % 6.28319 - K.spin(t, 1, 2.6); F.userData.u.t.value = t % 628.319; F.userData.u.s.value = on; }); },
+  /* LEVIATHAN: up out of the sea */
+  leviathan: function (A, b) { var K = myKit(A, b), T = K.T, sc = K.scales('#022c36', '#0a8d92', 3, 13), skin = function (y) { var t = sc.clone(); t.needsUpdate = true; t.repeat.set(3, y); return K.mat('#ffffff', .4, .2, { map: t, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .7 }); }, hd = K.mat('#065a63', .4, .2, { clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .7 }), sea = -.62;
+    /* the sea, in deep glass, with its crests */
+    var rg = new T.RingGeometry(.001, .84, A.hi ? 72 : 32, A.hi ? 18 : 8); rg.rotateX(-Math.PI / 2); var wp = rg.attributes.position, wn = rg.attributes.normal, base = wp.array.slice(), wm = K.mat('#02305c', .25, .08, { clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: .9 }), wv = K.mv(K.add(rg, wm, 0, sea, 0)); K.add(K.turn([[0, -.2], [.84, -.2], [.84, .0]]), wm, 0, sea, 0);
+    var S = K.mv(K.group(0, 0, 0)), nk = [[-.1, -.95, .1], [-.2, -.5, .14], [-.34, -.08, .1], [-.26, .3, .02], [.02, .52, 0], [.2, .7, 0], [.12, .92, 0], [.18, 1.02, 0]], ne = K.body(nk.slice(0, 7), function (u) { return .19 - .075 * u; }, skin(9), S, 130), H = K.head(hd, K.stone('#ff1a2a'), .62, S); H.position.set(.16, .93, 0); H.rotation.z = -.12;
+    var fin = function (c, a, z, n, k, to, up) { K.many(new T.ConeGeometry(.045, .2, 4), K.gold, n, function (i, o) { var u = a + (z - a) * i / (n - 1), p = c.getPointAt(u), d = c.getTangentAt(u), nx = -d.y * up, ny = d.x * up, s = k * (1 - Math.abs(i / (n - 1) - .45) * .8); o.position.set(p.x + nx * s * .16, p.y + ny * s * .16, p.z); o.rotation.z = Math.atan2(ny, nx) - Math.PI / 2; o.scale.set(s, s, s * .45); }, to); };
+    fin(ne.userData.c, .28, .95, 15, .98, S, 1);
+    var h1 = K.mv(K.group(0, 0, 0)), a1 = K.body([[.12, -.95, -.16], [.2, -.55, -.16], [.36, -.26, -.14], [.54, -.5, -.1], [.6, -.95, -.08]], function (u) { return .13 - .03 * Math.abs(u - .4); }, skin(6), h1, 80); fin(a1.userData.c, .28, .72, 8, .8, h1, 1);
+    var tl = K.mv(K.group(0, 0, 0)), a2 = K.body([[-.52, -.95, -.22], [-.6, -.55, -.24], [-.7, -.3, -.24], [-.66, -.06, -.22], [-.78, .1, -.2]], function (u) { return .085 * (1 - u * .8); }, skin(5), tl, 60); [-1, 1].forEach(function (s) { var f = K.cut((function () { var q = new T.Shape(); q.moveTo(0, 0); q.quadraticCurveTo(s * .2, .02, s * .24, .24); q.quadraticCurveTo(s * .08, .2, 0, .08); return q; })(), .02, .01, K.gold, 0, tl); f.position.set(-.78, .07, -.2); f.rotation.z = .3; });
+    /* foam where it breaks the surface */
+    [[-.17, .13, .2], [.2, -.16, .15], [.545, -.1, .15], [-.57, -.23, .1]].forEach(function (q, j) { K.many(new T.SphereGeometry(1, A.hi ? 8 : 5, A.hi ? 6 : 4), K.snow, A.hi ? 34 : 14, function (i, o) { var a = i * 2.39996, r = q[2] * (1 + bdR(i + j * 9) * .3); o.position.set(q[0] + r * Math.cos(a), sea + .02 + bdR(i + 5) * .05, q[1] + r * Math.sin(a)); o.scale.setScalar(.014 + bdR(i + j) * .026); }); });
+    K.stand('#02263a', .84, sea - .16); K.tag('LEVIATHAN', .56, .1, 0, sea - .3, .905); K.burst(30, .055, ['#e8fbff', '#7fe8f0'], -.3); K.fit(.8, .035);
+    A.add(function (t) { var a = wp.array, s = K.hit(t), on = s < 9 ? Math.exp(-s * 1.3) * Math.min(1, s * 5) : 0; /* the swell and the way each point of it faces, worked out together: finding the facing from the finished surface took five times as long */
+      for (var i = 0; i < a.length; i += 3) { var x = base[i], z = base[i + 2], r = Math.sqrt(x * x + z * z) + 1e-5, q = Math.pow(r / .84, 5), e = 1 - q * r / .84, p1 = x * 9 + t * 1.6, p2 = z * 11 - t * 1.3 + x * 4, p3 = r * 16 - s * 9, f = .03 * Math.sin(p1) + .022 * Math.sin(p2) + (on ? on * .06 * Math.sin(p3) : 0), c2 = .022 * Math.cos(p2), c3 = on ? on * .96 * Math.cos(p3) / r : 0, d = -7.143 * q * f / r, nx = -(e * (.27 * Math.cos(p1) + 4 * c2 + c3 * x) + d * x), nz = -(e * (11 * c2 + c3 * z) + d * z), l = 1 / Math.sqrt(nx * nx + nz * nz + 1); a[i + 1] = e * f; wn.array[i] = nx * l; wn.array[i + 1] = l; wn.array[i + 2] = nz * l; } wp.needsUpdate = wn.needsUpdate = true; S.rotation.z = Math.sin(t * .8) * .035 - K.up(t, 1.8) * .1; S.position.y = Math.sin(t * .9) * .015 + K.up(t, 1.8) * .1; H.userData.j.rotation.z = -.22 - .06 * Math.sin(t * 1.4) - K.up(t, 1.6) * .42; h1.position.y = Math.sin(t * 1.1 + 1) * .04; tl.rotation.z = Math.sin(t * 1.5) * .05 + K.wob(t, .16, 9, 1.4); }); },
+  /* OUROBOROS: it has no end */
+  ouroboros: function (A, b) { var K = myKit(A, b), T = K.T, O = K.mv(K.group(0, 0, 0)), R = .74, tx = K.scales('#04331a', '#12a052', 3, 26), sk = K.mat('#ffffff', .4, .2, { map: tx, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .75 }), hd = K.mat('#07632f', .4, .2, { clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .7 }), pts = [], a0 = 1.72, i; for (i = 0; i <= 40; i++) { var a = a0 + i / 40 * 5.93; pts.push([R * Math.cos(a), R * Math.sin(a), .02 * Math.sin(a * 4)]); }
+    var bd = K.body(pts, function (u) { return u < .62 ? .165 : Math.max(.03, .165 * (1 - Math.pow((u - .62) / .38, 1.5) * .8)); }, sk, O, 260), c = bd.userData.c; K.many(new T.ConeGeometry(.036, .13, 4), K.gold, 54, function (i, o) { var u = .02 + i / 54 * .84, p = c.getPointAt(u), l = Math.sqrt(p.x * p.x + p.y * p.y), r = (u < .62 ? .165 : .165 * (1 - Math.pow((u - .62) / .38, 1.5) * .8)), s = .35 + r * 4; o.position.set(p.x * (1 + (r + .035 * s) / l), p.y * (1 + (r + .035 * s) / l), p.z); o.rotation.z = Math.atan2(p.y, p.x) - Math.PI / 2; o.scale.set(s, s, s * .5); }, O);
+    /* the head is at the start of it, looking back along the way it goes, and the tail's end is between its jaws */
+    var H = K.head(hd, K.stone('#ff1a2a'), .7, O); H.position.set((R + .015) * Math.cos(a0 - .02), (R + .015) * Math.sin(a0 - .02), 0); H.rotation.z = -.02; H.userData.j.rotation.z = -.5;
+    /* two years: two stones, one each side, in a gold setting */
+    var J = K.mv(K.group(0, 0, 0)), em = K.stone('#035226', { emissive: K.col('#00a84a').multiplyScalar(.12) }), cut = K.turn([[0, -.02], [.27, 0], [.27, .03], [.21, .1], [.13, .135], [0, .137]], 8); [1, -1].forEach(function (z) { var g = K.group(0, 0, z * .03, J); g.rotation.y = z > 0 ? 0 : Math.PI; if (z > 0) { var m = K.add(cut, em, 0, 0, 0, g); m.rotation.x = Math.PI / 2; m.rotation.y = 0; } else { var q = K.add(new T.CylinderGeometry(.27, .27, .07, 48), K.goldS, 0, 0, .04, g); q.rotation.x = Math.PI / 2; } K.hoop(.285, .032, K.gold, 0, 0, .02, g); }); K.many(K.bead(.022), K.gold, 30, function (i, o) { var a = i / 30 * 6.28319; o.position.set(.335 * Math.cos(a), .335 * Math.sin(a), 0); }, J); K.many(new T.OctahedronGeometry(.034), K.stone('#eefff4'), 8, function (i, o) { var a = i * .785398 + .3927; o.position.set(.385 * Math.cos(a), .385 * Math.sin(a), 0); }, J); K.plate(.4, .12, 0, 0, -.12, J);
+    K.burst(24, .05, ['#7dffa8', '#ffd86b'], 0); K.fit(.95, 0);
+    A.add(function (t) { var s = K.hit(t), on = s < 9 ? Math.exp(-s * 1.2) * Math.min(1, s * 6) : 0; O.rotation.z = -t * .12 % 6.28319 - K.spin(t, 1, 2.5); H.userData.j.rotation.z = -.5 - .06 * Math.sin(t * 2); J.rotation.y = Math.sin(t * .7) * .25; J.scale.setScalar(1 + on * .12); em.emissive.copy(K.col('#00c257')).multiplyScalar(.1 + .05 * Math.sin(t * 1.6) + on * .7); }); },
+  /* HALF A MILLION REPS: the counter that counted them */
+  rp500k: function (A, b) { var K = myKit(A, b), T = K.T, G = K.mv(K.group(0, -.06, 0)), lac = K.enam('#5a12b8'), dk = K.black(), face = K.tex(A.hi ? 1024 : 512, A.hi ? 1024 : 512, function (c, w) { c.scale(w / 1024, w / 1024); w = 1024; var g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, '#6a1cd6'); g.addColorStop(1, '#22065e'); c.fillStyle = g; c.fillRect(0, 0, w, w); c.strokeStyle = 'rgba(240,186,90,.5)'; c.lineWidth = 2; for (var i = 0; i < 72; i++) { c.beginPath(); for (var j = 0; j <= 40; j++) { var r = 60 + j / 40 * 440, a = i / 72 * 6.28319 + Math.sin(j / 40 * 6.28319) * .09; c[j ? 'lineTo' : 'moveTo'](w / 2 + r * Math.cos(a), w / 2 + r * Math.sin(a)); } c.stroke(); } c.fillStyle = '#ffd87c'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 92px Inter, sans-serif'; c.fillText('REPS', w / 2, w * .765); });
+    var cs = K.add(K.turn([[0, -.2], [.6, -.2], [.7, -.15], [.735, -.04], [.735, .06], [.7, .16], [.64, .2], [0, .2]]), lac, 0, 0, 0, G); cs.rotation.x = Math.PI / 2; var fc = K.add(new T.CircleGeometry(.62, K.seg), K.mat('#ffffff', .1, .62, { map: face, envMapIntensity: .34 }), 0, 0, .203, G); [[.64, .034, .2], [.735, .022, .01], [.64, .03, -.19]].forEach(function (q) { K.hoop(q[0], q[1], K.gold, 0, 0, q[2], G); }); K.many(K.bead(.019), K.gold, 60, function (i, o) { var a = i / 60 * 6.28319; o.position.set(.585 * Math.cos(a), .585 * Math.sin(a), .21); }, G);
+    /* the window and its six wheels */
+    var W = K.group(0, .04, .2, G); K.add(K.block(1.06, .36, .1, .06), K.gold, 0, 0, .0, W); K.add(K.block(.98, .28, .1, .04), dk, 0, 0, .012, W); var dg = K.tex(1280, 128, function (c, w, h) { c.fillStyle = '#0a0912'; c.fillRect(0, 0, w, h); for (var i = 0; i < 10; i++) { c.save(); c.translate(i * 128 + 64, 64); c.rotate(Math.PI / 2); c.fillStyle = '#fff3d6'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 112px Inter, sans-serif'; c.fillText(i, 0, 6); c.restore(); } }), dm = K.mat('#ffffff', .1, .4, { map: dg, emissiveMap: dg, emissive: new T.Color(.5, .5, .5) }), wh = []; for (var i = 0; i < 6; i++) { var g = K.mv(K.group(-.39 + i * .15 + (i > 2 ? .03 : 0), 0, -.082, W)), m = K.add(new T.CylinderGeometry(.172, .172, .14, A.hi ? 60 : 30, 1, true), dm, 0, 0, 0, g); m.rotation.z = Math.PI / 2; wh.push(g); } K.ball(.02, K.gold, .015, -.1, .085, W);
+    /* the button on top, the ring for a finger under it, and stones round the case */
+    var BT = K.group(.0, .74, 0, G); K.add(K.turn([[0, -.08], [.12, -.08], [.12, .06], [.0, .06]]), K.goldS, 0, 0, 0, BT); var bt = K.mv(K.group(0, .05, 0, BT)); K.add(K.turn([[0, 0], [.17, 0], [.19, .03], [.19, .09], [.15, .13], [0, .145]]), K.gold, 0, 0, 0, bt); K.add(K.turn([[0, 0], [.1, 0], [.07, .045], [0, .05]], 8), K.stone('#ff2fa0'), 0, .14, 0, bt); K.many(new T.OctahedronGeometry(.045), K.stone('#ff3aa8'), 14, function (i, o) { var a = (i + .5) / 14 * 6.28319; o.position.set(.742 * Math.cos(a), .742 * Math.sin(a), .01); if (Math.sin(a) > .93 || Math.sin(a) < -.93) o.scale.setScalar(0); }, G); K.hoop(.13, .032, K.gold, 0, -.87, 0, G); var bp = K.add(new T.CircleGeometry(.6, K.seg), K.mat('#2c0a72', .1, .6), 0, 0, -.206, G); bp.rotation.y = Math.PI; K.plate(.5, .145, 0, 0, -.235, G); K.burst(26, .05, ['#ffd86b', '#ff7ad0', '#a890ff'], 0); K.fit(.92, -.02);
+    A.add(function (t) { var s = K.hit(t), d = [5, 0, 0, 0, 0, 0]; bt.position.y = .05 - (s < .4 ? Math.sin(s / .4 * Math.PI) * .07 : 0); wh.forEach(function (g, i) { var f = s < 9 ? 1 - Math.pow(1 - Math.min(1, s / (1.2 + (5 - i) * .22)), 3) : 1; g.rotation.x = .314159 + d[i] * .628319 - (1 - f) * 6.28319 * (2 + i); }); G.rotation.z = Math.sin(t * .8) * .04 + K.wob(t, .05, 18, 3); }); }
+};
+/* the light each stands in */
+var MY_GLOW = { owner: '#ff6a1a', creator: '#ff7a14', v5m: '#7a5cff', v10m: '#a14bff', st52: '#ff8a1f', leviathan: '#19c3c6', ouroboros: '#2fd070', rp500k: '#8a4bff' };
+Object.keys(MY_SCENE).forEach(function (k) { BD_SCENE[k] = function (A, b) { MY_SCENE[k](A, b); bdWeld(A.g); }; });
 function bdMake(b, m, n, pre) {
   if (BD_SCENE[b.id]) return bdScene(b, n, BD_SCENE[b.id]);
-  if (b.id === 'creator' && !b.lock) return bdCreator(b, n, pre);
   if (b.st === 'medal') return bdMedal(b, n);
   if (bdIsSlab(b)) return bdSlab(b, n);
   if (bdIsCoin(b)) return bdCoin(b, n);
@@ -20061,28 +20095,6 @@ function bdMake(b, m, n, pre) {
     /* TWO THINGS MOVE: the pattern's own flowing warp, and the light inside the icon (bdIconFx), which acts out what the icon is. Nothing is laid over the pattern: a shine across it made every mythic move alike. */
     var paintMove = bdMoveFace(g, flat, zf, mp, b), iconMove = mp.f.ico ? bdIconFx(g, flat, zf, mp, b) : null, last = -9;
     g.userData.cr = function (t) { paintMove(t); if (iconMove) iconMove(t); };
-  }
-  /* THE OWNER'S IS GLASS, the only badge that is: a clear body that
-     catches the light at every edge, with the lava suspended inside it in
-     two veins at two depths, each flowing its own way so the molten rock
-     moves past itself. Additive, so the black between the veins is clear */
-  if (b.id === 'owner' && !lock) {
-    var glass = function (op, rim) { var m = new BD3.MeshPhysicalMaterial({ color: 0xd83200, metalness: 0, roughness: .02, transparent: true, opacity: op, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 1.3, depthWrite: false, side: BD3.DoubleSide });
-      if (rim) { m.emissive = new BD3.Color(0xc42400); m.emissiveIntensity = rim; } return m; };
-    [f, bk].forEach(function (mh) { var om = mh.material; if (!pre) ['map', 'metalnessMap', 'roughnessMap', 'bdNorm', 'clearcoatMap'].forEach(function (k) { if (om[k]) om[k].dispose(); }); om.dispose(); mh.material = glass(.5, .22); mh.renderOrder = 3; });
-    var bodyM = g.children[0]; side.dispose(); bodyM.material[1] = glass(.6, .4); bodyM.renderOrder = 4;
-    var flow = bdFlowTex(), flow2 = bdFlowTex(); flow2.repeat.set(-1.05, 1.05);
-    var core = function (mat, z, sc) { var gg = flat(); gg.scale(sc, sc, 1); var mh = new BD3.Mesh(gg, mat); mh.position.z = z; mh.renderOrder = 2; g.add(mh); return mat; };
-    var lava = function (tx) { return new BD3.MeshBasicMaterial({ map: tx, transparent: true, blending: BD3.AdditiveBlending, depthWrite: false, side: BD3.DoubleSide, toneMapped: false }); };
-    /* a faint ember haze through the whole body, so the glass is warm, not empty */
-    var haze = core(new BD3.MeshBasicMaterial({ color: 0xff3c00, transparent: true, opacity: .2, depthWrite: false, side: BD3.DoubleSide }), 0, .94);
-    var lm1 = core(lava(flow), .03, .9), lm2 = core(lava(flow2), -.03, .84);
-    /* AND IT SHINES: a bright glint that sweeps across both faces of the
-       glass every few seconds, as if the badge were turned under a light */
-    var gl = [];
-    [[zf + .004, 0], [-zf - .004, Math.PI]].forEach(function (zr) { var tx = bdGlintTex(), gg = flat(), mh = new BD3.Mesh(gg, new BD3.MeshBasicMaterial({ map: tx, transparent: true, blending: BD3.AdditiveBlending, depthWrite: false, toneMapped: false }));
-      mh.position.z = zr[0]; mh.rotation.y = zr[1]; mh.renderOrder = 5; g.add(mh); gl.push(tx); });
-    g.userData.flow = flow; g.userData.flow2 = flow2; g.userData.haze = haze; g.userData.glint = gl; g.userData.lavaM = [lm1, lm2];
   }
   return g;
 }
@@ -20189,22 +20201,6 @@ function bdGlintTex() {
   }
   var tx = new BD3.CanvasTexture(bdGlintC); tx.center.set(.5, .5); tx.rotation = .7; tx.encoding = BD3.sRGBEncoding; tx.offset.set(2, 0); return tx;
 }
-var bdFlowC = null;
-function bdFlowTex() {
-  if (!bdFlowC) {
-    var N = 256, c = document.createElement('canvas'); c.width = c.height = N;
-    var x = c.getContext('2d'), im = x.createImageData(N, N), d = im.data, T = Math.PI * 2;
-    for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
-      var u = i / N, v = j / N;
-      /* sums of whole periods, so the map tiles and the flow has no seam */
-      var a = Math.sin(T * (2 * u + Math.sin(T * v) * .35)) + .6 * Math.sin(T * (3 * v + Math.sin(T * 2 * u) * .3)) + .4 * Math.sin(T * (5 * u + 4 * v));
-      var cr = Math.abs(a), hot = cr < .22 ? Math.pow(1 - cr / .22, 2) : 0, glow = cr < .55 ? (1 - cr / .55) * .18 : 0, k = (j * N + i) * 4, t = Math.min(1, hot + glow);
-      d[k] = 255 * t; d[k + 1] = 255 * Math.min(1, hot * hot * .9 + glow * .45 + hot * .25); d[k + 2] = 255 * hot * hot * hot * .55; d[k + 3] = 255;
-    }
-    x.putImageData(im, 0, 0); bdFlowC = c;
-  }
-  var tx = new BD3.CanvasTexture(bdFlowC); tx.wrapS = tx.wrapT = BD3.RepeatWrapping; tx.repeat.set(1.4, 1.4); tx.encoding = BD3.sRGBEncoding; return tx;
-}
 
 /* what the drawing needs to know about one badge, earned or not */
 /* A SHAPE FOR EACH RARITY, so the tier reads from the silhouette before the colour does. Mythic badges keep the shape they were drawn with. */
@@ -20261,7 +20257,7 @@ function bdBuildLive(x) {
 /* every texture the award uses is sent to the GPU, and its shaders made,
    before it is shown — the first frame on screen is then an ordinary one */
 function bdUpload(K, g) {
-  g.traverse(function (o) { [].concat(o.material || []).forEach(function (m) { ['map', 'metalnessMap', 'roughnessMap', 'bdNorm', 'clearcoatMap'].forEach(function (t) { if (m[t] && K.r.initTexture) K.r.initTexture(m[t]); }); }); });
+  g.traverse(function (o) { [].concat(o.material || []).forEach(function (m) { ['map', 'emissiveMap', 'metalnessMap', 'roughnessMap', 'bdNorm', 'clearcoatMap'].forEach(function (t) { if (m[t] && K.r.initTexture) K.r.initTexture(m[t]); }); }); });
   try { K.r.compile(K.sc, K.cam); } catch (e) {}
 }
 function bdViewKeep(aw) { if (bdV) bdV.sc.remove(aw); bdKept = bdKept.filter(function (g) { return g !== aw; }); bdKept.unshift(aw); while (bdKept.length > 2) bdDrop(bdKept.pop()); }
@@ -20306,11 +20302,11 @@ function bdDbPut(k, v) { bdDb().then(function (db) { if (db) try { db.transactio
 /* Don't Miss changed its look after phones had saved a picture of it: the suffix is its look's version, so only it is drawn again */
 function bdKey(x) { return x.b.id + (BD_LIFTID[x.b.id] ? ':' + S.unit : '') + (x.b.id === 'dontmiss' ? ':tm6' : '') + (x.b.id === 'unbeat' ? ':g2' : '') + (bdGold(x.b) ? ':g4' : '') + (x.b.sk ? ':s2' : BD_SCENE[x.b.id] ? ':s1' : '') + (x.b.r ? ':' + x.b.r : '') + (BD_SPLIT[x.b.id] ? ':md1' : '') + (x.d ? ':' + x.d : ':lock') + (x.b.gl ? ':' + x.b.gl : '') + (x.p && x.b.k === 'month' ? ':' + x.p.join('/') : ''); }
 /* THE SHELF'S PICTURES ARE FILES, made ahead of time with the same code that draws the badge when it is opened (tools/make-badge-stills.py). Drawing 247 of them on each phone, one at a time, left most of the shelf as blank discs for a while, and the blank ones all looked alike until you opened one. A badge with a file shows it at once; one without (a month's medal, which carries its progress) is still drawn live, as it was. */
-var BD_STATIC = /*BD_STATIC*/["abs100","allmus","allmus2","allmus3","allmus4","arm200","atlas","back","bestwk","bk200","boxday","cardio100","cardio200","cardio25","cardio400","cardio50","cdh10","cdh25","cdh50","cdh75","cdwk","century","chest200","climb","clockwork","colossus","d100","d200","d30","dawn","dec31","dl1","dl2","dl3","dl4","dontmiss","drakefire","ds1","ds2","ds3","dsm","dsx","duo1","duo200","duo50","early","early75","easter","eleven","ex100","ex15","ex80","explore","fb1","fb2","fb3","fb4","festive","first","five5","forge","formback","friday13","fullbody","goal","halloween","hr1000","hr25","hr250","ib1","ib2","ib3","ib4","ice1","ice2","ice3","ice4","ice5","incl10","inclhr","ironwk","koipond","lead1","lead10","lead52","leap","leg200","leviathan","long","lucky7","lunar","lungs","marathon","marb1","marb2","marb3","marb4","marb5","mirror","mo12","mo18","mo24","mo3","mo6","mon20","newyear","night","nyday","nyeve","oh1","oh2","oh3","oh4","onfire","ouroboros","owl","owl75","pack","phoenix","piday","plan1","plan12","plan26","plan4","plan52","plate200","plate210","plate3","plate4","plateau","post200","pr","pr10","pr100","pr25","pr3","pr50","quad","rep1k","rep2k","rep300","rp100k","rp10k","rp500k","run21","run30","run60","rw1","rw2","rw3","rw4","sands","sets20k","sets30","sets40","sets500","sets5k","setwk100","seven","sh200","sig100","sig200","sig25","sig400","sig50","sq1","sq2","sq3","sq4","sq5","squad","ss1","ss2","ss3","ssm","ssx","st12","st26","st4","st52","stair10","stairhr","stormc","stpat","summit","tgt1","tgt12","tgt26","tgt4","tgtall","ton10","ton15","ton20","ton25","twice","unbeat","v100k","v10m","v1m","v500k","v5m","valentine","vein","wayf","week","winter","witching","wkend","wkvol","wo10","wo100","wo150","wo200","wo25","wo250","wo300","wo365","wo50","wo500","wo75","wu1","wu2","wu3","wum","wux","xmas","xmaseve","xmbauble","xmbell","xmcandycane","xmgift","xmgingerbread","xmhat","xmsnowflake","xmstar","xmstocking","xmtree","xmwreath","year","zero","zodiac"]/*END*/, bdStaticSet = null;
+var BD_STATIC = /*BD_STATIC*/["abs100","allmus","allmus2","allmus3","allmus4","arm200","atlas","back","bestwk","bk200","boxday","cardio100","cardio200","cardio25","cardio400","cardio50","cdh10","cdh25","cdh50","cdh75","cdwk","century","chest200","climb","clockwork","colossus","creator","d100","d200","d30","dawn","dec31","dl1","dl2","dl3","dl4","dontmiss","drakefire","ds1","ds2","ds3","dsm","dsx","duo1","duo200","duo50","early","early75","easter","eleven","ex100","ex15","ex80","explore","fb1","fb2","fb3","fb4","festive","first","five5","forge","formback","friday13","fullbody","goal","halloween","hr1000","hr25","hr250","ib1","ib2","ib3","ib4","ice1","ice2","ice3","ice4","ice5","incl10","inclhr","ironwk","koipond","lead1","lead10","lead52","leap","leg200","leviathan","long","lucky7","lunar","lungs","marathon","marb1","marb2","marb3","marb4","marb5","mirror","mo12","mo18","mo24","mo3","mo6","mon20","newyear","night","nyday","nyeve","oh1","oh2","oh3","oh4","onfire","ouroboros","owl","owl75","owner","pack","phoenix","piday","plan1","plan12","plan26","plan4","plan52","plate200","plate210","plate3","plate4","plateau","post200","pr","pr10","pr100","pr25","pr3","pr50","quad","rep1k","rep2k","rep300","rp100k","rp10k","rp500k","run21","run30","run60","rw1","rw2","rw3","rw4","sands","sets20k","sets30","sets40","sets500","sets5k","setwk100","seven","sh200","sig100","sig200","sig25","sig400","sig50","sq1","sq2","sq3","sq4","sq5","squad","ss1","ss2","ss3","ssm","ssx","st12","st26","st4","st52","stair10","stairhr","stormc","stpat","summit","tgt1","tgt12","tgt26","tgt4","tgtall","ton10","ton15","ton20","ton25","twice","unbeat","v100k","v10m","v1m","v500k","v5m","valentine","vein","wayf","week","winter","witching","wkend","wkvol","wo10","wo100","wo150","wo200","wo25","wo250","wo300","wo365","wo50","wo500","wo75","wu1","wu2","wu3","wum","wux","xmas","xmaseve","xmbauble","xmbell","xmcandycane","xmgift","xmgingerbread","xmhat","xmsnowflake","xmstar","xmstocking","xmtree","xmwreath","year","zero","zodiac"]/*END*/, bdStaticSet = null;
 function bdStaticUrl(x) {
   if (!bdStaticSet) { bdStaticSet = {}; BD_STATIC.forEach(function (k) { bdStaticSet[k] = 1; }); }
   /* the lift badges say their number in your unit, and the pictures were made in kg: a lb phone draws its own */
-  if (!bdStaticSet[x.b.id] || x.b.k === 'month' || x.b.gl || (x.b.r === 'm' && (bdIsCoin(x.b) || bdIsSlab(x.b))) || (BD_LIFTID[x.b.id] && S.unit === 'lb')) return '';
+  if (!bdStaticSet[x.b.id] || x.b.k === 'month' || x.b.gl || (x.b.r === 'm' && !BD_SCENE[x.b.id] && (bdIsCoin(x.b) || bdIsSlab(x.b))) || (BD_LIFTID[x.b.id] && S.unit === 'lb')) return '';
   return 'bd/' + x.b.id + (x.d ? '' : '-l') + '.webp?v=' + BD_VER + (x.b.sk ? 's2' : BD_SCENE[x.b.id] ? 's1' : '');
 }
 function bdStill(x, img) {
@@ -20372,12 +20368,16 @@ function bdLiveOff(coin) {
   if (it.cv.parentNode) it.cv.parentNode.removeChild(it.cv); var im = coin.querySelector('img'); if (im) im.style.visibility = '';
   bdDrop(it.g); setTimeout(bdLiveNext, 100);
 }
-var bdLiveWait = 0;
+/* NEVER WHILE THE PAGE IS MOVING. Building one takes a few hundredths of a second and drawing four a good part of every frame, and a finger on the shelf is when that is felt. So nothing is built or drawn until the scroll has been still for a moment: the badges hold their last frame, which nobody can see while they go by. */
+var bdLiveWait = 0, bdScrollAt = -9e9;
+document.addEventListener('scroll', function () { bdScrollAt = performance.now(); }, { capture: true, passive: true });
+function bdScrolling() { return performance.now() - bdScrollAt < 160; }
 function bdLiveOn(coin) { if (bdLiveMap.has(coin) || bdLiveQ.indexOf(coin) >= 0) return; bdLiveQ.push(coin); bdLiveNext(); }
 function bdLiveNext() {
   /* building one holds the page for a moment, so it never happens under the card that celebrates a badge, or in the first seconds of a finished workout: the medals on the summary held that card back by whole seconds */
   if (bdLiveBusy || !bdLiveQ.length || bdViewOn || bdBusy || performance.now() < bdLiveWait || document.querySelector('.lf-ul')) { if (bdLiveQ.length && !bdViewOn) setTimeout(bdLiveNext, 400); return; }
   if (bdLiveMap.size >= BD_LIVEMAX) return;
+  if (bdScrolling()) { setTimeout(bdLiveNext, 180); return; }
   var coin = bdLiveQ.shift(); if (!coin || !coin.isConnected || !coin._lx) return bdLiveNext();
   bdLiveBusy = true;
   bdThree().then(function (T) {
@@ -20394,16 +20394,19 @@ function bdLiveNext() {
 function bdLiveFrame(now) {
   bdLiveRaf = 0; if (!bdLiveMap.size) return;
   bdLiveRaf = requestAnimationFrame(bdLiveFrame);
-  if (bdViewOn || document.hidden) return;
-  if (now - (bdLiveFrame.l || 0) < 40) return; bdLiveFrame.l = now;
-  var t = now / 1000, St = bdLiveSt;
-  bdLiveMap.forEach(function (it, coin) {
-    if (!coin.isConnected) { bdLiveOff(coin); return; }
+  if (bdViewOn || document.hidden || bdScrolling()) { bdLiveFrame.l = 0; return; }
+  /* TWO A FRAME, TURN ABOUT, and one a frame on a phone that is falling behind. All four in the same frame, twenty-five times a second, was four frames' work landing at once and nothing in between. */
+  var F = bdLiveFrame, gap = F.l ? now - F.l : 16; F.l = now; F.slow = (F.slow || 16) * .95 + Math.min(gap, 100) * .05;
+  F.odd = !F.odd; if (F.slow > 24 && F.odd) return;
+  var t = now / 1000, St = bdLiveSt, all = Array.from(bdLiveMap.keys()), n = Math.min(all.length, F.slow > 24 ? 1 : 2);
+  for (var i = 0; i < n; i++) {
+    var coin = all[F.at = ((F.at || 0) + 1) % all.length], it = bdLiveMap.get(coin);
+    if (!it) continue; if (!coin.isConnected) { bdLiveOff(coin); continue; }
     var g = it.g; g.rotation.set(.32, -.5 + Math.sin(t * .5 + it.ph) * .1, .04); if (g.userData.cr) g.userData.cr(t + it.ph);
     St.sc.add(g); St.r.render(St.sc, St.cam); St.sc.remove(g);
     it.ctx.clearRect(0, 0, it.cv.width, it.cv.height); it.ctx.drawImage(St.r.domElement, 0, 0, 256, 256, 0, 0, it.cv.width, it.cv.height);
     var im = coin.querySelector('img'); if (im && im.style.visibility !== 'hidden') im.style.visibility = 'hidden';
-  });
+  }
 }
 /* a badge as a button: the still over a flat drawing that stands in until it is ready */
 function lfCoinBtn(x, size) {
@@ -20411,6 +20414,7 @@ function lfCoinBtn(x, size) {
   b.style.setProperty('--cs', size + 'px'); b.dataset.b = x.b.id; b.dataset.m = x.d ? x.b.k : 'lock';
   if (x.d && x.b.t > 1) b.classList.add('is-t' + x.b.t);
   if (x.d && BD_SCENE[x.b.id]) b.classList.add('is-scene');
+  if (x.d && MY_SCENE[x.b.id]) { b.classList.add('is-my'); b.style.setProperty('--mg', MY_GLOW[x.b.id]); }
   if (x.b.sk) b.classList.add('is-xm');
   if (x.d) b.classList.add('rar-' + (x.b.r || 'r'));
   if (x.d && x.b.fx) { b.classList.add('is-fx'); b.style.setProperty('--gl', x.b.r === 'm' ? BD_RT.m.c : BD_FXGL[x.b.fx]); }
@@ -20418,13 +20422,6 @@ function lfCoinBtn(x, size) {
   if (x.d && !x.fr && lfShow().indexOf(x.b.id) >= 0) b.classList.add('is-sc');
   b.setAttribute('aria-label', x.b.n + (x.b.lv ? ', level ' + x.b.lv : '') + (x.d ? ', earned ' + fmtDay(x.d) : ', not yet earned') + '. Open');
   bdStill(x, $('img', b));
-  if (x.d && x.b.t === 5 && x.b.id !== 'creator') {
-    /* the molten light is masked to the badge's own picture, so it flows through the badge and nowhere else */
-    var lv = el('<u class="lf-lava" aria-hidden="true"><s></s><i></i></u>'), emb = el('<u class="lf-embers" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s><s></s></u>'), im = $('img', b);
-    var setMask = function () { if (im.src) { var u = 'url("' + im.src + '")'; lv.style.webkitMaskImage = u; lv.style.maskImage = u; } };
-    im.addEventListener('load', setMask); setMask();
-    b.appendChild(lv); b.appendChild(emb); b.appendChild(el('<u class="lf-spk" aria-hidden="true"><s></s><s></s><s></s><s></s></u>')); b.insertBefore(el('<u class="lf-rays" aria-hidden="true"></u>'), b.firstChild);
-  }
   if (x.d && (BD_SCENE[x.b.id] || ((x.b.t === 3 || x.b.t === 4) && x.b.fx))) bdLiveWatch(b, x);
   b.addEventListener('pointerdown', function () { bdBuildLive(x); }, { passive: true });
   b.addEventListener('click', function (e) { e.stopPropagation(); lfCoinView(x); });
@@ -20488,10 +20485,10 @@ function lfCoinView(x, earnedNow) {
   var stage = $('.lf-cv-stage', v), raf = 0, r = null, aw = null, done = false;
   if (x.d && x.b.t > 1) stage.classList.add('is-t' + x.b.t);
   if (x.d && BD_SCENE[x.b.id]) stage.classList.add('is-scene');
+  if (x.d && MY_SCENE[x.b.id]) { stage.classList.add('is-my'); stage.style.setProperty('--mg', MY_GLOW[x.b.id]); }
   if (x.d && x.b.fx) { stage.classList.add('is-fx'); stage.style.setProperty('--gl', BD_FXGL[x.b.fx]); }
   if (x.d && x.b.t === 5) {
-    var own = el('<div class="lf-cv-own" aria-hidden="true"><b></b><b></b><i></i><u></u><u></u><u></u></div>');
-    for (var ei = 0; ei < 22; ei++) { var sp = document.createElement('s'); sp.style.left = (4 + Math.random() * 92) + '%'; sp.style.setProperty('--d', (3 + Math.random() * 3.5).toFixed(2) + 's'); sp.style.setProperty('--w', (-Math.random() * 6).toFixed(2) + 's'); sp.style.setProperty('--x', Math.round(Math.random() * 80 - 40) + 'px'); sp.style.setProperty('--z', (2 + Math.random() * 4).toFixed(1) + 'px'); own.appendChild(sp); }
+    var own = el('<div class="lf-cv-own" aria-hidden="true"><b></b><b></b></div>');
     stage.insertBefore(own, stage.firstChild);
   }
   function close(instant) {
@@ -20531,7 +20528,7 @@ function lfCoinView(x, earnedNow) {
     /* ONE RENDERER FOR EVERY OPEN. Making a new one each time also made new
        lighting and compiled every shader again, which was most of the
        pause; this one is kept, and warmed up while the app sits idle. */
-    var K = bdViewKit(); bdViewOn = true; r = K.r; r.setSize(w, h, false); stage.appendChild(r.domElement);
+    var K = bdViewKit(); bdViewOn = true; r = K.r; r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setSize(w, h, false); stage.appendChild(r.domElement);
     var sc = K.sc, cam = K.cam; cam.aspect = w / h; cam.updateProjectionMatrix();
     /* the award, 2 across, takes three quarters of whichever side is shorter */
     var half = Math.tan(14 * Math.PI / 180), fitH = 2 / .75 / 2 / half, fitW = 2 / .75 / 2 / (half * (w / h));
@@ -20543,10 +20540,12 @@ function lfCoinView(x, earnedNow) {
     aw = g; aw.userData.k = bdKey(x); sc.add(aw); bdUpload(K, aw);
     /* it arrives turning and settles face up */
     var ry = -Math.PI * 2 - .8, rx = .3, vy = 0, vx = 0, drag = null, t0 = performance.now(), tapAt = -9e9;
-    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, lag = 0, seen = 0, was = 0;
     if (calm) ry = 0;
-    (function loop() {
+    (function loop(now) {
       raf = requestAnimationFrame(loop);
+      /* A PHONE THAT CANNOT KEEP UP IS GIVEN FEWER PIXELS: if the first second and a half averages under forty frames a second, it is drawn at a pixel and a half from there on */
+      if (now && was && seen < 90) { lag += Math.min(200, now - was); if (++seen === 90 && lag / 90 > 25 && r.getPixelRatio() > 1.5) { r.setPixelRatio(1.5); r.setSize(w, h, false); } } was = now;
       /* it settles a little off square, the way a held award does, so the light is on the metal at rest too */
       /* EVERY BADGE KEEPS TURNING: let go and it eases to a slow spin that never stops, so the light crosses the metal all the time. Reduced motion keeps the old rest: settle a little off square. */
       if (!drag) {
@@ -20558,8 +20557,6 @@ function lfCoinView(x, earnedNow) {
       aw.rotation.set(rx + sw * .4, ry + sw, 0);
       /* under Reduce Motion a festive one stands still until it is tapped, and is still again after */
       if (aw.userData.cr) aw.userData.cr(calm && BD_SCENE[x.b.id] && performance.now() - tapAt > 5000 ? 2 : performance.now() / 1000);
-      if (aw.userData.flow) { var tt = performance.now() / 1000; aw.userData.flow.offset.set(Math.sin(tt * .21) * .12, -tt * .045); aw.userData.flow2.offset.set(tt * .03, Math.cos(tt * .17) * .1); aw.userData.haze.opacity = .17 + Math.sin(tt * 1.9) * .05; var phs = tt % 3.6, gp = phs / 1.1, g2 = (phs - .45) / 1.1; aw.userData.glint.forEach(function (t, i) { var q = i ? g2 : gp; t.offset.x = q > 0 && q < 1 ? (i ? -.8 + q * 1.6 : .8 - q * 1.6) : 2; });
-        /* the lava surges as the light crosses it, then settles */ var sg = 1 + 1.6 * Math.exp(-Math.pow((phs - .5) / .35, 2)) + Math.sin(tt * 3.3) * .15; aw.userData.lavaM.forEach(function (m) { m.color.setScalar(sg); }); }
       r.render(sc, cam);
       /* the live badge replaces the still in one frame: a fade left both on screen, a little different in size, which read as a second badge opening over the first */
       if (ph.parentNode) { r.domElement.style.transition = 'none'; r.domElement.classList.add('is-on'); ph.remove(); }

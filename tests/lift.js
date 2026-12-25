@@ -1892,7 +1892,7 @@ const freeze = (at) => `(() => {
     await page.goto(URL + '#owner-k7q4x9lz'); await page.waitForTimeout(1500);
     ok('the link is spent: the hash leaves the address bar', await page.waitForFunction(() => location.hash === '' && /^\d{4}-\d\d-\d\d$/.test(localStorage.getItem('lift.owner.v1') || ''), null, { timeout: 10000 }).then(() => true, () => false));
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    ok('and the owner badge is on the shelf, its own tier, with lava running through it', await page.locator('#lfBadges .lf-coin.is-t5[data-b="owner"] .lf-lava').count() === 1 && /owner: 'dumbbell'/.test(require('fs').readFileSync(require('path').join(__dirname, '../lift/index.html'), 'utf8')) && await page.locator('#lfBadges .lf-coin[data-b="owner"] .lf-embers s').count() === 6);
+    ok('and the owner badge is on the shelf, its own tier, a thing in its own light with nothing laid over it', await page.locator('#lfBadges .lf-coin.is-t5.is-my.is-scene[data-b="owner"]').count() === 1 && await page.locator('#lfBadges .lf-coin[data-b="owner"] > :not(img):not(canvas)').count() === 0 && /bd\/owner\.webp/.test(await page.getAttribute('#lfBadges .lf-coin[data-b="owner"] img', 'src')), await page.$eval('#lfBadges .lf-coin[data-b="owner"]', (e) => e.outerHTML.slice(0, 300)));
     /* on the Home Screen the link never arrives: the code pasted into Restore does the same */
     const h = await ctx({ unit: 'kg', goal: 3, wo });
     await h.page.click('.lf-bar [data-v="you"]'); await settle(h.page);
@@ -2326,7 +2326,7 @@ const freeze = (at) => `(() => {
   /* ── THE CREATOR BADGE is the owner's alone: not on anyone else's shelf, and never sent to friends ── */
   {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8');
-    ok('The Eye can be showcased like any other, has an engraved back and a dished face, and its glow stays behind it', !/id !== 'creator'; \}\)\.slice\(0, 3\)/.test(src) && /function bdCreator\(b, n, pre\)/.test(src) && /bdBack\(b, '#c4c9d4'\)/.test(src) && /bdPolar\(hex\(\.92\), \.06\), glass/.test(src) && /haze\.quaternion\.copy\(wq\)/.test(src));
+    ok('The Eye can be showcased like any other, is a scene of its own, and keeps its line on its back', !/id !== 'creator'; \}\)\.slice\(0, 3\)/.test(src) && /\n  creator: function \(A, b\) \{ var K = myKit/.test(src) && /K\.tag\('ALWAYS WATCHING YOU'/.test(src));
     const { c, page } = await ctx({ unit: 'kg', goal: 3 });
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     ok('and without the owner link it is not on the shelf, not even locked', await page.locator('#lfBadges .lf-coin[data-b="creator"]').count() === 0);
