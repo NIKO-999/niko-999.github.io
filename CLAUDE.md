@@ -197,6 +197,13 @@ Single-file apps that share a design system:
   THE RARITY OF A LIFT GOES BY ITS WEIGHT, on request: a squat is Legendary at 120 and Mythic
   past it, a bench Legendary at 100 and Mythic past it, a press Mythic from 100. The deadlift,
   incline bench and row are still flat badges.
+  THE LEGENDARIES ARE BEING REBUILT THE SAME WAY, on request, in batches the user sees first:
+  `LG_SCENE`, `lgKit`, nineteen of them so far. The rule is theirs: "they need to make sense to ...
+  how to obtain it". So each starts from how it is won (an owl and seven lanterns for seven
+  nights) and a bent gold plate on the front says it in words (`K.plaque`). One family by its
+  stand, black with gold stars. A flat training board for Don't Miss was "trash" and became a
+  lynx archer: nothing that is only a sign or a chart. `plate210` is still a flat badge on
+  purpose: its lifter's face came out a caricature and is not to be shown until it is redone.
   THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
   low in its tier's colour (`.lf-cv-d`; a one of one's is orange). The gold plates

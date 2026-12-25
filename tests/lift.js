@@ -2905,7 +2905,7 @@ const freeze = (at) => `(() => {
     });
     const flat = r3.tiers.map((q) => q[0].split(' '));
     ok('each of the five tiers under Mythic is one silhouette in one colour, and no two tiers share either', r3.tiers.length === 5 && r3.tiers.every((q) => q.length === 1) && new Set(flat.map((q) => q[0])).size === 5 && new Set(flat.map((q) => q[1])).size === 5, r3.tiers);
-    ok('and the only figure among them is the first squat, the one lift figure that is not Mythic', r3.fig === 'sq2', r3.fig);
+    ok('and the only things of their own among them are the first squat and the Legendaries rebuilt so far', r3.fig === 'atlas,climb,dawn,dontmiss,drakefire,hr1000,mo24,night,plate200,plate4,rp100k,sets20k,sq2,st12,st26,stormc,v1m,vein,wo365,wo500', r3.fig);
     ok('no two hidden badges look alike, and no two Mythics', r3.own.h === r3.n.h && r3.own.m === r3.n.m, [r3.own, r3.n]);
     ok('the day streaks kept are thirty, a hundred and two hundred, a tier up each time', r3.days === 'd30c,d100u,d200r', r3.days);
     await c3.close();
