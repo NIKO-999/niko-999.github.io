@@ -207,8 +207,13 @@ Single-file apps that share a design system:
   `LG_SCENE`, `lgKit`, nineteen of them so far. The rule is theirs: "they need to make sense to ...
   how to obtain it". So each starts from how it is won (an owl and seven lanterns for seven
   nights) and a bent gold plate on the front says it in words (`K.plaque`). One family by its
-  stand, black with gold stars. A flat training board for Don't Miss was "trash" and became a
-  lynx archer: nothing that is only a sign or a chart. `plate210` is still a flat badge on
+  stand, black with gold stars, but the user found nineteen on one stand too alike, so THREE HAVE
+  GROUND OF THEIR OWN AND NO PLATE, on request: Stormcaller, the 365 Club and 1M Moved, where
+  the figure is in the scene (cut in the cliff, on the calendar, down the side of the engine).
+  The other sixteen keep the stand, on request too. A flat training board for Don't Miss was
+  "trash" and became a lynx archer, and a pile of plates in the clouds for two million kilos was
+  "way too big of a reward for it to look like just a bunch of plates" and became a storm giant
+  with a mountain over his head: nothing that is only a sign, a chart or a stack. `plate210` is still a flat badge on
   purpose: its lifter's face came out a caricature and is not to be shown until it is redone.
   THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
