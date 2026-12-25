@@ -1044,8 +1044,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.keyboard.press('Escape'); await settle(page);
     /* and it is on the calendar and on Progress */
     await page.click('.fu-bar [data-v="cal"]'); await settle(page);
-    const calT = { dot: await page.locator('#fuGrid button.is-tr').count(), sum: await txt(page, '.fu-msum .fu-mtr') };
-    ok('the calendar marks the day trained and counts it', calT.dot === 1 && /Trained 1/.test(calT.sum), calT);
+    const calT = { dot: await page.locator('#fuGrid button.is-tr').count(), sum: await txt(page, '#fuCalK [data-v="t"]') };
+    ok('the calendar marks the day trained and counts it', calT.dot === 1 && calT.sum === 'Training1', calT);
     await page.click('.fu-bar [data-v="prog"]'); await settle(page);
     await page.click('#fuPgK [data-v="t"]'); await settle(page);
     const prT = await page.evaluate(() => ({ fig: document.querySelector('.fu-pgh').textContent, sub: document.querySelector('.fu-pgs').textContent, bars: document.querySelectorAll('#fuPg .fu-cols > i:not(.is-none)').length, last: document.querySelector('#fuPg .fu-cols > i:last-child').className, st: document.querySelector('#fuPgK [data-v="t"] em').textContent }));
@@ -1881,27 +1881,22 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     }
   }
 
-  /* ── THE MONTH LIGHTS UP: a day on target is a lit tile, stronger along a
-     run, and arriving at the month lights them one after another. Which
-     days are on target is stubbed: the arithmetic of that is tested above;
-     this is about what the grid does with the answer. ── */
+  /* ── THE MONTH FILLS IN: a day you tracked has its bar, and arriving at the
+     month fills them one after another. Which days are on target is stubbed
+     for the rule under it: the arithmetic of that is tested above. ── */
   {
     console.log('\n  lit days');
     const { c, page } = await ctx({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } });
     await page.evaluate(() => { const t = today(); window.__on = [0, 1, 2, 3, 5].map((n) => ymd(addDays(t, -n))); window.__real = { g: fuGlow, o: fuOnTarget }; window.__on.forEach((k, j) => { S.log[k] = { e: [{ id: 'lt' + j, m: 'b', fd: fuBaseFood(BASE[0]), sn: '100 g', sm: 1, q: 1 + j * 9, t: 1 }], w: [] }; }); fuSave(); });
     await page.click('.fu-bar [data-v="cal"]'); await page.waitForTimeout(150);
-    const lit = await page.evaluate(() => ({ play: document.getElementById('fuGrid').classList.contains('is-play'), days: [...document.querySelectorAll('#fuGrid button.is-lit')].map((b) => [b.dataset.day, +b.style.getPropertyValue('--l'), (() => { const i = b.querySelector('i'), g = getComputedStyle(i, '::after'); return g.content !== 'none' && g.backgroundImage.indexOf('radial-gradient') >= 0 && g.bottom === '2px'; })(), getComputedStyle(b.querySelector('i'), '::after').animationName, getComputedStyle(b.querySelector('i b')).animationName, getComputedStyle(b.querySelector('i'), '::after').animationDelay]) }));
+    const lit = await page.evaluate(() => ({ play: document.getElementById('fuGrid').classList.contains('is-play'), days: [...document.querySelectorAll('#fuGrid button.is-lit')].map((b) => { const i = b.querySelector('i'), f = getComputedStyle(i.firstChild); return [b.dataset.day, getComputedStyle(i, '::after').content === 'none' && getComputedStyle(b, '::after').content === 'none' && f.boxShadow === 'none' && getComputedStyle(i).overflow === 'hidden', f.animationName, f.animationDelay]; }) }));
     const want = await page.evaluate(() => window.__on.filter((k) => k.slice(0, 7) === tk().slice(0, 7)).length);
-    const byDay = Object.fromEntries(lit.days.map((d) => [d[0], d[1]]));
-    const t0 = await page.evaluate(() => [0, 1, 2, 3, 5].map((n) => ymd(addDays(today(), -n))));
-    const grows = [t0[3], t0[2], t0[1], t0[0]].filter((k) => k in byDay).map((k) => byDay[k]);
-    const okGrow = grows.every((v, i) => i === 0 || v > grows[i - 1]);
-    ok('a day you tracked glows up off its own bar, whatever it came to against the target, and the light grows along a run', lit.days.length === want && lit.days.every((d) => d[2] === true) && okGrow && (!(t0[4] in byDay) || byDay[t0[4]] === 0), { lit, grows });
-    const delays = lit.days.map((d) => parseFloat(d[5]));
-    ok('arriving at the month lights the days one after another: the bar flashes and the light jumps off it, a beat a day', lit.play && lit.days.every((d) => d[3] === 'fu-litin' && d[4] === 'fu-barin') && delays.every((v, i) => i === 0 || v > delays[i - 1]), { delays });
+    ok('a day you tracked has its thin bar and nothing else: no glow off it, no dot beside it', lit.days.length === want && want > 0 && lit.days.every((d) => d[1]), lit);
+    const delays = lit.days.map((d) => parseFloat(d[3]));
+    ok('arriving at the month fills the bars one after another', lit.play && lit.days.every((d) => d[2] === 'fu-barin') && delays.every((v, i) => i === 0 || v > delays[i - 1]), { delays });
     await page.evaluate(() => fuRender()); await page.waitForTimeout(100);
     const replay = await page.evaluate(() => document.getElementById('fuGrid').classList.contains('is-play'));
-    ok('a repaint for anything else draws it already lit, with no second light-up', !replay);
+    ok('a repaint for anything else draws them already full, with no second run', !replay);
     /* THE RULE: short of the target is unlit, reaching it up to 150 over is
        fully lit, and past that it fades, gone by 500 over. Planted on a
        target of 2,000 with what was eaten set directly. */
@@ -3954,25 +3949,24 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => fuRender());
     await page.reload(); await page.waitForTimeout(500);
     /* the calendar, in the month of today: yesterday may be the month before */
-    const cal = async () => { await page.click('.fu-bar [data-v="cal"]'); await settle(page); return page.evaluate(() => { const g = [...document.querySelectorAll('#fuGrid .is-ch')], x = document.querySelector('#fuCheats');
+    const cal = async (v) => { await page.click('.fu-bar [data-v="cal"]'); await page.click('#fuCalK [data-v="' + (v || 'k') + '"]'); await settle(page); return page.evaluate(() => { const g = [...document.querySelectorAll('#fuGrid .is-ch')];
       const pr = document.createElement('i'); pr.style.color = 'var(--ch)'; document.body.appendChild(pr); const ch = getComputedStyle(pr).color; pr.remove();
-      const pink = (b) => { const i = b.querySelector('i'), f = i.querySelector('b'); return (i.classList.contains('is-none') ? getComputedStyle(i) : getComputedStyle(f)).backgroundColor === ch; };
-      const glow = (b) => { const v = getComputedStyle(b).getPropertyValue('--log').trim(); return b.classList.contains('is-lit') && v === getComputedStyle(b).getPropertyValue('--ch').trim(); };
-      const all = [...document.querySelectorAll('#fuGrid button')], nw = document.querySelector('#fuGrid .is-now');
-      return { days: g.map((b) => b.dataset.day), bars: all.filter(pink).map((b) => b.dataset.day), glow: g.filter(glow).length, lit: all.filter((b) => b.classList.contains('is-lit')).length, edge: getComputedStyle(nw).boxShadow.startsWith(ch), wide: g.map((b) => { const i = b.querySelector('i').getBoundingClientRect(); return Math.round(i.width); }), said: g.every((b) => /, cheat day$/.test(b.getAttribute('aria-label'))),
-        list: x && [...x.querySelectorAll('button')].map((b) => b.textContent), n: x && x.querySelector('b').textContent, h: x && Math.min(...[...x.querySelectorAll('button')].map((b) => b.getBoundingClientRect().height)), sum: document.querySelector('.fu-msum').textContent }; }); };
+      const full = (b) => b.querySelector('i b').getBoundingClientRect().width > 0, pink = (b) => full(b) && getComputedStyle(b.querySelector('i b')).backgroundColor === ch;
+      const all = [...document.querySelectorAll('#fuGrid button')], tl = document.querySelector('#fuCalK [data-v="c"]');
+      return { days: g.map((b) => b.dataset.day), bars: all.filter(pink).map((b) => b.dataset.day), any: all.filter(full).length, lit: all.filter((b) => b.classList.contains('is-lit')).length, said: g.every((b) => /, cheat day$/.test(b.getAttribute('aria-label'))), n: tl.querySelector('em').textContent, tile: getComputedStyle(tl.querySelector('i')).backgroundColor === ch, k: document.querySelector('#fuCalK [data-v="k"] em').textContent }; }); };
     const c1 = await cal(), want = b.rec.concat(y1.rec).filter((k, i, l) => l.indexOf(k) === i && k.slice(0, 7) === t.slice(0, 7)).sort();
-    ok('it is kept across a reload, and each marked day, and only those, has its bar, its light and today\'s outline in the cheat colour', c1.days.join() === want.join() && c1.bars.join() === want.join() && want.length > 0 && c1.glow === want.length && c1.edge && c1.said, { c1, want });
-    ok('the month lists them under it, newest first, with what was eaten', c1.n === String(want.length) && c1.list.length === want.length && c1.list[0].includes(' ' + (+t.slice(8)) + ' ') && c1.list.every((x) => /kcal$/.test(x)) && c1.h >= 44, c1);
-    await page.evaluate(() => { fuWkO = true; }); await page.click('#fuCheats button'); await settle(page);
+    ok('it is kept across a reload, and each marked day, and only those, has its bar in the cheat colour', c1.days.join() === want.join() && c1.bars.join() === want.join() && want.length > 0 && c1.said && !c1.tile, { c1, want });
+    const cc = await cal('c');
+    ok('the Cheat days icon counts them, and pressed it lights in their colour and only their bars are filled', cc.n === String(want.length) && cc.tile && cc.bars.join() === want.join() && cc.any === want.length && await page.locator('#fuCheats').count() === 0, { cc, want });
+    await page.evaluate(() => { fuWkO = true; }); await page.click('#fuGrid button[data-day="' + t + '"]'); await settle(page);
     ok('a press on one opens that day', (await see()).on === 'true' && !(await page.isHidden('#fuToday')));
     const so = await slice(), off = await see();
     ok('a second press takes the mark off', so.ck === 'false' && !so.lit && /^Off/.test(so.t) && off.on === 'false' && !off.ring && !off.rec.includes(t), off);
     await page.evaluate(() => { S.cheat = []; fuSaveNow(); }); const c2 = await cal();
-    ok('a month without one draws no list, and its totals are the same', c2.list === null && !c2.days.length && !c2.bars.length && !c2.edge && c2.lit === c1.lit && c2.sum === c1.sum, { c1: c1.sum, c2: c2.sum });
+    ok('a month without one says none, and nothing else on it moves', c2.n === '0' && !c2.days.length && !c2.bars.length && c2.lit === c1.lit && c2.any === c1.any && c2.k === c1.k, { c1, c2 });
     /* marked with nothing eaten: no light, but the mark still shows */
-    const bare = await page.evaluate(() => { const k = tk(), was = S.log[k]; delete S.log[k]; S.cheat = [k]; fuRender(); const b = document.querySelector('#fuGrid .is-ch'), i = getComputedStyle(b.querySelector('i')), o = { lit: b.classList.contains('is-lit'), bg: i.backgroundColor, w: i.width, row: document.querySelector('#fuCheats button').textContent }; S.log[k] = was; S.cheat = []; fuRender(); return o; });
-    ok('a marked day with nothing logged still shows its mark, and says so', !bare.lit && bare.bg === b.ch && bare.w === '22px' && /Nothing logged$/.test(bare.row), bare);
+    const bare = await page.evaluate(() => { const k = tk(), was = S.log[k]; delete S.log[k]; S.cheat = [k]; fuRender(); const b = document.querySelector('#fuGrid .is-ch'), o = { lit: b.classList.contains('is-lit'), bg: getComputedStyle(b.querySelector('i b')).backgroundColor, w: b.querySelector('i b').getBoundingClientRect().width, said: b.getAttribute('aria-label') }; S.log[k] = was; S.cheat = []; fuRender(); return o; });
+    ok('a marked day with nothing logged still shows its mark, and says so', !bare.lit && bare.bg === b.ch && bare.w === 22 && /nothing logged, cheat day$/.test(bare.said), bare);
     /* the friends' board is sent nothing about it */
     const sent = await page.evaluate(() => { const was = FRS; const k = tk(), f = () => { try { return JSON.stringify(frBody()); } catch (e) { return 'threw ' + e.message; } }; S.cheat = []; const x = f(); S.cheat = [k]; const y = f(); S.cheat = []; return { same: x === y, x: x.slice(0, 80) }; });
     ok('what Friends sends is the same with a cheat day and without', sent.same && sent.x[0] === '{', sent);
@@ -5124,14 +5118,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const cs = getComputedStyle(document.documentElement), pr = document.createElement('i'); document.body.appendChild(pr);
       const rgb = (v) => { pr.style.color = ''; pr.style.color = v; return getComputedStyle(pr).color; };
       const one = (b) => { if (!b) return null; const sp = b.querySelector('span'), be = getComputedStyle(sp, '::before'), gl = getComputedStyle(b.querySelector('i'), '::after');
-        return { leaf: be.content !== 'none' && be.content !== 'normal', bg: be.backgroundColor, mask: (be.webkitMaskImage || be.maskImage || '').slice(0, 20), w: parseFloat(be.width), num: getComputedStyle(sp).color, glow: gl.display, lit: b.classList.contains('is-lit'), ch: b.classList.contains('is-ch') }; };
+        return { leaf: be.content !== 'none' && be.content !== 'normal' && be.opacity === '1', bg: be.backgroundColor, mask: (be.webkitMaskImage || be.maskImage || '').slice(0, 20), w: parseFloat(be.width), num: getComputedStyle(sp).color, glow: gl.content, lit: b.classList.contains('is-lit'), ch: b.classList.contains('is-ch') }; };
       const t = tk(), y = ymd(addDays(today(), -1)), e = ymd(addDays(today(), -2));
       const q = (k) => document.querySelector('#fuGrid button[data-day="' + k + '"]');
-      const out = { today: one(q(t)), cheat: one(q(y)), empty: one(q(e)), leafTok: rgb(cs.getPropertyValue('--sv-leaf').trim()), leaf2Tok: rgb(cs.getPropertyValue('--sv-leaf2').trim()), chTok: rgb(cs.getPropertyValue('--ch').trim()), onCh: rgb(cs.getPropertyValue('--on-ch').trim()) };
+      /* the frond is 95px tall from the top right, which is where the month's arrows are */
+      const hb = document.querySelector('#fuCal .fu-calh .fu-ic').getBoundingClientRect();
+      const out = { under: hb.top >= 89, today: one(q(t)), cheat: one(q(y)), empty: one(q(e)), leafTok: rgb(cs.getPropertyValue('--sv-leaf').trim()), leaf2Tok: rgb(cs.getPropertyValue('--sv-leaf2').trim()), chTok: rgb(cs.getPropertyValue('--ch').trim()), onCh: rgb(cs.getPropertyValue('--on-ch').trim()) };
       pr.remove(); return out;
     });
     const sameMonth = leaves.today && leaves.cheat && leaves.empty;
-    ok('on the calendar a day you tracked is a leaf with its number in white, and the light it had is put out', !!leaves.today && leaves.today.lit && leaves.today.leaf && /^url\("data:image/.test(leaves.today.mask) && leaves.today.w >= 30 && (leaves.today.bg === leaves.leafTok || leaves.today.bg === leaves.leaf2Tok) && leaves.today.num === 'rgb(255, 255, 255)' && leaves.today.glow === 'none', leaves);
+    ok('on the calendar a day you tracked is a leaf with its number in white, and no light behind it', !!leaves.today && leaves.today.lit && leaves.today.leaf && /^url\("data:image/.test(leaves.today.mask) && leaves.today.w >= 30 && (leaves.today.bg === leaves.leafTok || leaves.today.bg === leaves.leaf2Tok) && leaves.today.num === 'rgb(255, 255, 255)' && leaves.today.glow === 'none' && leaves.under, leaves);
     ok('a cheat day\'s leaf is its own pink, and a day with nothing on it has no leaf at all', !sameMonth || (leaves.cheat.ch && leaves.cheat.leaf && leaves.cheat.bg === leaves.chTok && leaves.cheat.num === leaves.onCh && !leaves.empty.lit && !leaves.empty.leaf), leaves);
     /* by night: the same look on black, built again for the face */
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
@@ -5275,6 +5271,63 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('nothing threw at ' + W, errors.slice(e0).length === 0, errors.slice(e0));
       await c.close();
     }
+  }
+
+  /* ── THE CALENDAR IS ONE THIN BAR A DAY, AND THE ICONS CHANGE WHAT THE BARS SHOW, picked with the
+     old bars kept. The month is planted on a day that is not the 1st and a week that has a day with
+     nothing on it, so a bar, an empty track and no bar at all are each on screen ── */
+  {
+    console.log('\n  the calendar');
+    const T1 = { v: 1, tg: { goal: 'own', own: { p: 160, c: 200, f: 60 }, cm: 180, age: 30, sex: 'm', act: 1 } };
+    const at15 = () => { const n = new Date(2026, 9, 15, 12, 0).getTime(), R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [n])); } static now() { return n; } }; };
+    const plant = (page) => page.evaluate(() => {
+      const D = (d) => '2026-10-' + ('0' + d).slice(-2), e = (id, k, p) => ({ id, m: 'l', fd: { id: 'x' + id, n: 'Planted', per: { g: 100, k, p, c: 10, f: 5 }, sv: [] }, sn: '100 g', sm: 1, q: 1, t: 1 });
+      const E = (d, k, p) => { fuDayW(D(d)); S.log[D(d)].e = [e('q' + d, k, p)]; };
+      const gk = fuTarget(D(1)).k; E(10, gk, 160); E(11, gk / 2, 80); E(12, gk, 155); E(14, gk, 40); E(15, gk / 4, 160);
+      S.lift = { at: Date.now(), days: { [D(11)]: { n: 1, m: 60 }, [D(13)]: { n: 1, m: 45 } }, bw: null }; S.un.e = 'kcal'; S.cheat = [D(12)]; fuSave(); fuRender();
+    });
+    const see = (page) => page.evaluate(() => { const q = (v) => { const p = document.createElement('i'); p.style.color = 'var(' + v + ')'; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; }, C = { [q('--log')]: 'log', [q('--lift')]: 'lift', [q('--ch')]: 'ch' };
+      const o = {}; document.querySelectorAll('#fuGrid button').forEach((b) => { const i = b.querySelector('i'), f = i.querySelector('b'), w = Math.round(f.getBoundingClientRect().width); if (!i.classList.contains('is-none')) o[+b.dataset.day.slice(-2)] = w ? w + C[getComputedStyle(f).backgroundColor] : '0'; });
+      const K = [...document.querySelectorAll('#fuCalK .fu-it')], on = K.filter((b) => b.getAttribute('aria-pressed') === 'true');
+      return { bars: JSON.stringify(o), ico: K.map((b) => b.querySelector('b').textContent + ' ' + b.querySelector('em').textContent).join(), on: on.map((b) => b.dataset.v).join(), tint: on.map((b) => C[getComputedStyle(b.querySelector('i')).backgroundColor]).join(), top: Math.round(document.querySelector('#fuCalK').getBoundingClientRect().top + scrollY), over: document.documentElement.scrollWidth - innerWidth, h: document.querySelector('#fuCal h1').textContent, focus: document.activeElement.dataset.v || document.activeElement.getAttribute('aria-label') || '' }; });
+    const open = async (x) => { const o = await ctx(T1, { ctx: x || {} }); await o.c.addInitScript(at15); await o.page.reload(); await o.page.waitForTimeout(500); return o; };
+    for (const W of [390, 320]) {
+      const e0 = errors.length, { c, page } = await open({ viewport: { width: W, height: 844 } });
+      await plant(page); await page.click('.fu-bar [data-v="cal"]'); await page.waitForTimeout(1600);
+      const R = {}; for (const v of ['k', 'p', 't', 'c']) { await page.click('#fuCalK [data-v="' + v + '"]'); await settle(page); R[v] = await see(page); }
+      ok('at ' + W + ' the heading is the month and four icons carry its figures', R.k.h === 'October 2026' && R.k.ico === 'Calories 1,485,Protein 3 of 5,Training 2,Cheat days 1' && R.k.over <= 0, R.k);
+      ok('at ' + W + ' Calories: how far each day got towards its goal, the cheat day in its own colour, and no bar on a day with no food', R.k.bars === '{"10":"22log","11":"11log","12":"22ch","14":"22log","15":"6log"}' && R.k.on === 'k', R.k.bars);
+      ok('at ' + W + ' Protein: how far each day got towards its protein', R.p.bars === '{"10":"22log","11":"11log","12":"21log","14":"6log","15":"22log"}' && R.p.on === 'p' && R.p.tint === 'log', R.p.bars);
+      ok('at ' + W + ' Training: the days you trained, food or none, and an empty track on the others', R.t.bars === '{"10":"0","11":"22lift","12":"0","13":"22lift","14":"0","15":"0"}' && R.t.on === 't' && R.t.tint === 'lift', R.t.bars);
+      ok('at ' + W + ' Cheat days: that day alone', R.c.bars === '{"10":"0","11":"0","12":"22ch","14":"0","15":"0"}' && R.c.on === 'c' && R.c.tint === 'ch', R.c.bars);
+      /* a month with six weeks in it and one with five: the icons stay under the finger */
+      await page.click('#fuCalK [data-v="k"]'); const tops = [R.k.top];
+      for (let i = 0; i < 2; i++) { await page.click('#fuCal [aria-label="Month before"]'); await settle(page); const q = await see(page); tops.push(q.top); if (i === 1) R.aug = q; }
+      const six = await page.evaluate(() => { const b = [...document.querySelectorAll('#fuGrid button')].pop().getBoundingClientRect(), k = document.querySelector('#fuCalK').getBoundingClientRect(); return { rows: Math.ceil(document.querySelectorAll('#fuGrid > *').length / 7), clear: k.top - b.bottom }; });
+      ok('at ' + W + ' the icons never move, whichever is picked and however many weeks the month has', new Set([...tops, R.p.top, R.t.top, R.c.top]).size === 1 && six.rows === 6 && six.clear >= 0, { tops, six });
+      ok('at ' + W + ' an empty month says so and draws no bars', R.aug.h === 'August 2026' && R.aug.bars === '{}' && R.aug.ico === 'Calories None yet,Protein None yet,Training 0,Cheat days 0', R.aug);
+      ok('nothing threw on the calendar at ' + W, errors.slice(e0).length === 0, errors.slice(e0)); await c.close();
+    }
+    { const { c, page } = await open(); await plant(page); await page.click('.fu-bar [data-v="cal"]'); await page.waitForTimeout(1600);
+      const look = await page.evaluate(() => { const a = [...document.querySelectorAll('#fuCal .fu-calh .fu-rb')], n = document.querySelector('#fuGrid .is-now'), i = n.querySelector('i').getBoundingClientRect(); return { bare: a.map((b) => { const s = getComputedStyle(b), r = b.getBoundingClientRect(); return s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.boxShadow === 'none' && s.borderTopWidth === '0px' && r.width >= 44 && r.height >= 44; }), bar: [i.width, i.height], now: getComputedStyle(n).boxShadow, sq: Math.round(parseFloat(getComputedStyle(n, '::before').width)), cur: n.getAttribute('aria-current'), said: n.getAttribute('aria-label'), day: n.getBoundingClientRect().height, card: document.querySelectorAll('#fuCal .fu-card').length, nxt: a[1].disabled }; });
+      ok('the arrows are only arrows, today is a soft square and not an outline, and the bar is the old one', look.bare.every(Boolean) && look.bar.join() === '22,4' && look.now === 'none' && look.sq === 44 && look.cur === 'date' && look.day >= 44 && look.card === 1 && look.nxt, look);
+      /* in place: the page and the days are the same ones, and the bars move rather than jump */
+      const mv = await page.evaluate(async () => { const g = document.querySelector('#fuGrid'), b = document.querySelector('#fuCalK [data-v="t"]'), w = () => g.querySelector('[data-day="2026-10-10"] i b').getBoundingClientRect().width, w0 = w(); b.focus(); b.click(); await new Promise((r) => setTimeout(r, 120)); const mid = w(); await new Promise((r) => setTimeout(r, 400)); return { same: g === document.querySelector('#fuGrid'), w0, mid, end: w(), focus: document.activeElement === b, said: g.querySelector('[data-day="2026-10-11"]').getAttribute('aria-label') }; });
+      ok('an icon changes the bars in place and they move there, with the focus kept', mv.same && mv.w0 === 22 && mv.mid > 0.5 && mv.mid < 21.5 && mv.end === 0 && mv.focus && /, trained$/.test(mv.said), mv);
+      const fade = await page.evaluate(async () => { document.querySelector('#fuCal [aria-label="Month before"]').click(); await new Promise((r) => setTimeout(r, 90)); const o = document.querySelector('.fu-calb .fu-pgo'), n = document.querySelector('#fuGrid'), x = { two: document.querySelectorAll('.fu-calb .fu-grid').length, out: o && +getComputedStyle(o).opacity, in0: +getComputedStyle(n).opacity, inert: o && o.inert && !o.id }; await new Promise((r) => setTimeout(r, 500)); return { ...x, left: document.querySelectorAll('.fu-calb .fu-grid').length, end: getComputedStyle(n).opacity, h: document.querySelector('#fuCal h1').textContent }; });
+      ok('an arrow lets one month fade into the next', fade.two === 2 && fade.out > 0 && fade.out < 1 && fade.in0 < 1 && fade.inert && fade.left === 1 && fade.end === '1' && fade.h === 'September 2026', fade);
+      await page.click('#fuCal [aria-label="Month after"]'); await settle(page);
+      const back = await see(page); ok('back at this month the arrow on goes quiet and the focus goes to the other', back.h === 'October 2026' && back.focus === 'Month before' && back.on === 't', back);
+      await page.click('#fuCalK [data-v="p"]'); const sp = await page.getAttribute('#fuGrid [data-day="2026-10-11"]', 'aria-label');
+      ok('on Protein a day is read out with its protein', sp === '11 October, 80 g protein, trained', sp);
+      /* no goal, and nothing from Solva: the icons say what to do and the bars claim nothing */
+      const none = await page.evaluate(() => { S.lift = null; S.tg = { goal: '', cm: 0, age: 0, sex: '', act: 0 }; fuRender(); return [...document.querySelectorAll('#fuCalK .fu-it em')].map((x) => x.textContent).join() + '|' + [...document.querySelectorAll('#fuGrid i b')].filter((x) => x.style.width !== '0%' && x.style.width).length; });
+      await page.click('#fuCalK [data-v="t"]'); await settle(page);
+      ok('with no goal Protein asks for one, and with no Solva Training is the way to connect it', /^1,485,Set a goal,Connect,1\|0$/.test(none) && await page.evaluate(() => stack.map((x) => x.id).join() === 'fuYouLift' && document.querySelector('#fuCalK [aria-pressed="true"]').dataset.v === 'p'), none);
+      await c.close(); }
+    { const { c, page } = await open({ reducedMotion: 'reduce' }); await plant(page); await page.click('.fu-bar [data-v="cal"]'); await page.waitForTimeout(60);
+      const rm = await page.evaluate(() => { const f = document.querySelector('#fuGrid [data-day="2026-10-10"] i b'), a = f.getBoundingClientRect().width; document.querySelector('#fuCalK [data-v="t"]').click(); const z = f.getBoundingClientRect().width; document.querySelector('#fuCal [aria-label="Month before"]').click(); return { a, z, n: document.querySelectorAll('.fu-calb .fu-grid').length }; });
+      ok('under Reduce Motion nothing slides and nothing fades', rm.a === 22 && rm.z === 0 && rm.n === 1, rm); await c.close(); }
   }
 
   /* ── PROGRESS IS ONE BIG CHART AND THE ICONS CHANGE IT, chosen off three drawn over the real

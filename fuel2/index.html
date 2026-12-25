@@ -191,20 +191,9 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-rb::before { content: ''; position: absolute; inset: -2px; }
 .fu-rb:disabled { opacity: .35; }
 /* A CHEAT DAY, said in one colour everywhere it shows: the button, the
-   ring, the day's bar in the week, the slice on the calendar */
+   ring, the day's bar in the week and on the calendar */
 /* four in the row on another day, and the longest day's name beside them */
 #fuSum.is-ch .fu-arc { stroke: var(--ch); }
-/* on the calendar the day keeps its bar and its light and both change
-   colour, today's outline with them. A slice in the bar's place was built
-   and turned down: it hid how much was eaten. A marked day with nothing
-   logged has no light, only a full bar, or the mark would not show */
-.fu-grid button.is-ch { --log: var(--ch); }
-.fu-grid button.is-ch i.is-none { background: var(--ch); }
-.fu-chd { margin-top: 12px; padding-bottom: 6px; }
-.fu-chh { display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; margin-bottom: 8px; }
-.fu-chh b { color: var(--ch); }
-.fu-chr { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; border-top: 1px solid var(--line); font-size: 15px; text-align: left; }
-.fu-chr small { font-size: 15px; color: var(--dim); }
 .fu-back { font-size: 13px; font-weight: 600; color: var(--log-ink); background: var(--card); border-radius: 16px; padding: 0 12px; min-height: 40px; box-shadow: var(--card-shadow); }
 /* THE GAUGE: what is left in the middle of an open arc, what was eaten on
    its left and the goal on its right, so the sum is read across. The arc
@@ -448,7 +437,6 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-qmn { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fu-qmk { font-size: 13px; color: var(--dim); }
 .fu-qmc .fu-ic { width: 18px; height: 18px; color: var(--log-ink); }
-.fu-msum .fu-mtr b { color: var(--lift-ink); }
 .fu-trvs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fu-trvs > div { background: var(--card2); border-radius: 16px; padding: 10px 12px; }
 .fu-trvs small { display: block; font-size: 11.5px; color: var(--dim); }
@@ -456,7 +444,6 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-trvs .is-tr small { color: var(--lift-ink); }
 .fu-trvs span { display: block; font-size: 12px; color: var(--dim); margin-top: 2px; }
 .fu-trn { font-size: 13px; color: var(--dim); margin-top: 10px; line-height: 1.35; }
-.fu-grid button.is-tr::after { content: ''; position: absolute; top: 6px; right: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--lift); z-index: 1; }
 .fu-exc { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 44px; margin-top: 2px; }
 .fu-exc small { color: var(--dim); font-size: 13px; }
 .fu-exc > .fu-ic { width: 14px; height: 14px; color: var(--quiet); }
@@ -908,43 +895,36 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 /* sent by the keyboard's Go; kept for a keyboard with none */
 .fu-scan-ft button { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* ── calendar ── */
-.fu-mhd { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
-.fu-mhd b { font-size: 15px; font-weight: 700; }
+/* ── calendar ──
+   ONE THIN BAR UNDER A DATE AND NOTHING ELSE, and the icons under the month change what the bars
+   show, as Progress's do its chart. The bars are the old ones, kept on request; the glow that rose
+   off them, the training dot, the outline round today and the list of cheat days all went. Six
+   rows of room whatever the month, so the icons never move under the finger. */
+.fu-calh { display: flex; align-items: center; } .fu-calh .fu-h1 { flex: 1; min-width: 0; white-space: nowrap; }
+.fu-calh small { margin-left: 7px; font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--dim); }
+.fu-calh .fu-rb { width: 44px; height: 44px; margin: -8px 0; background: none; box-shadow: none; color: var(--ink); } .fu-calh .fu-rb:last-child { margin-right: -10px; }
+.fu-calb { position: relative; }
 .fu-dows, .fu-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.fu-dows { margin-top: 10px; }
-.fu-dows span { text-align: center; font-size: 11px; color: var(--quiet); padding: 4px 0; }
-.fu-grid button, .fu-grid span { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border-radius: 14px; font-size: 15px; }
-.fu-grid button.is-now { box-shadow: inset 0 0 0 1.5px var(--log); }
-.fu-grid button.is-ahead { color: var(--quiet); }
-.fu-grid i { width: 22px; height: 4px; border-radius: 2px; background: var(--mark-off); overflow: hidden; display: block; }
-.fu-grid i b { display: block; height: 100%; width: 0; background: var(--log); }
-.fu-grid i.is-none { background: transparent; }
-/* THE LIGHT COMES OFF THE BAR. A day you tracked is lit by a soft glow
-   that rises from the thin bar under its date and fades upward into the
-   day, stronger along a run (--l, 0 to 1), with the bar itself softly
-   lit. No square of colour: the day's tile stays the page, and the light
-   is the only thing that says it was tracked. Behind the date and its
-   bar, never over them. */
-.fu-grid button { position: relative; }
+.fu-dows { margin-top: 18px; }
+.fu-dows span { text-align: center; font-size: 12px; color: var(--quiet); padding: 4px 0; }
+.fu-grid { --cr: 51px; --bc: var(--log); grid-auto-rows: var(--cr); align-content: start; row-gap: 8px; margin-top: 6px; min-height: calc(var(--cr) * 6 + 40px); }
+.fu-grid button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; font-size: 15px; font-weight: 500; line-height: 18px; }
 .fu-grid button > * { position: relative; z-index: 1; }
-.fu-grid button.is-lit i { overflow: visible; position: relative; }
-.fu-grid button.is-lit i::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 46px; height: 36px; margin-left: -23px; pointer-events: none; opacity: var(--g, 1); transform-origin: 50% 100%;
-  background: radial-gradient(ellipse 50% 100% at 50% 100%, color-mix(in srgb, var(--log) calc(26% + var(--l, 0) * 22%), transparent), transparent 78%); }
-.fu-grid button.is-lit i b { border-radius: 2px; box-shadow: 0 0 calc(5px + var(--l, 0) * 5px) color-mix(in srgb, var(--log) calc(40% + var(--l, 0) * 30%), transparent); }
-/* ARRIVING AT THE MONTH THE DAYS LIGHT ONE AFTER ANOTHER, UP TO TODAY.
-   Each is a beat rather than a fade: the bar flashes and the light
-   jumps off it past where it settles, then drops back - so a run of
-   days reads as boom, boom, boom rather than one wash coming up. The
-   beats are spaced so the whole month lands in about a second and a
-   half however many days are lit. */
-.fu-grid.is-play button.is-lit i::after { animation: fu-litin .5s cubic-bezier(.2, .7, .3, 1) both; animation-delay: calc(var(--i, 0) * var(--st, 90ms)); }
-.fu-grid.is-play button.is-lit i b { animation: fu-barin .5s ease-out both; animation-delay: calc(var(--i, 0) * var(--st, 90ms)); }
-@keyframes fu-litin { 0% { opacity: 0; transform: scaleY(.1); } 35% { opacity: 1; transform: scaleY(1.25); } 100% { opacity: var(--g, 1); transform: none; } }
-@keyframes fu-barin { 0% { opacity: .25; filter: brightness(1); } 30% { opacity: 1; filter: brightness(1.9); } 100% { opacity: 1; filter: none; } }
-@media (prefers-reduced-motion: reduce) { .fu-grid.is-play button.is-lit i::after, .fu-grid.is-play button.is-lit i b { animation: none; } }
-.fu-msum { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 12px; font-size: 13px; color: var(--dim); }
-.fu-msum b { color: var(--ink); }
+.fu-grid button.is-ahead { color: var(--quiet); font-weight: 400; }
+.fu-grid button.is-now { font-weight: 700; }
+.fu-grid button.is-now::before { content: ''; position: absolute; inset: 0 max(0px, calc(50% - 22px)); border-radius: 14px; background: var(--card2); }
+/* on the light page that grey is all but the page itself, so today is a white card there */
+:root[data-mode="light"]:not([data-look="solvas"]) .fu-grid button.is-now::before { background: var(--card); box-shadow: var(--card-shadow); }
+.fu-grid i { width: 22px; height: 4px; border-radius: 2px; background: var(--mark-off); overflow: hidden; display: block; transition: background .3s; }
+.fu-grid i b { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--bc); transition: width .35s var(--ease), background .3s; }
+.fu-grid i.is-none { background: transparent; }
+.fu-grid[data-v="t"] { --bc: var(--lift); } .fu-grid[data-v="c"], .fu-grid[data-v="k"] button.is-ch { --bc: var(--ch); }
+/* arriving at a month its bars fill one after another, up to today */
+.fu-grid.is-play button.is-lit i b { animation: fu-barin .45s var(--ease) both; animation-delay: calc(var(--i, 0) * var(--st, 60ms)); }
+@keyframes fu-barin { from { width: 0; } }
+@media (prefers-reduced-motion: reduce) { .fu-grid.is-play button.is-lit i b { animation: none; } .fu-grid i, .fu-grid i b { transition: none; } }
+#fuCalK { padding: 16px 8px; margin-top: 8px; }
+#fuCalK [data-v="t"][aria-pressed="true"] i { background: var(--lift); color: var(--bg); } #fuCalK [data-v="c"][aria-pressed="true"] i { background: var(--ch); color: var(--on-ch); }
 
 /* ── progress ── */
 .fu-fig { font-size: 19px; font-weight: 700; margin-top: 4px; }
@@ -1361,13 +1341,15 @@ function css(dark) {
     + '[data-look="solvas"] body{background:' + art(C) + ' top calc(var(--safe-t) - 6px) right/150px 95px no-repeat var(--bg)}'
     + '[data-look="solvas"] body:has(#fuToday:not([hidden])){background:' + art(T) + ' top center/100% calc(206px + var(--safe-t)) no-repeat var(--bg)}'
     + '[data-look="solvas"] #fuToday{padding-top:112px}'
-    /* A DAY YOU TRACKED IS A LEAF, where it is a light in the app's own look: Lift's leaf for a day trained, cut as a mask so a cheat day's is its own pink. How close to the target it came is still the bar under it. */
-    + '[data-look="solvas"] .fu-grid button{min-height:58px;gap:9px}'
-    + '[data-look="solvas"] .fu-grid button.is-lit>span::before{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:-1;background:var(--sv-leaf);-webkit-mask:' + LEAF + ' center/contain no-repeat;mask:' + LEAF + ' center/contain no-repeat}'
-    + '[data-look="solvas"] .fu-grid button.is-lit:nth-child(3n)>span::before{background:var(--sv-leaf2)}'
-    + '[data-look="solvas"] .fu-grid button.is-lit.is-ch>span::before{background:var(--ch)}'
-    + '[data-look="solvas"] .fu-grid button.is-lit>span{color:#fff;font-weight:500}[data-look="solvas"] .fu-grid button.is-lit.is-ch>span{color:var(--on-ch)}'
-    + '[data-look="solvas"] .fu-grid button.is-lit i::after{display:none}[data-look="solvas"] .fu-grid button.is-lit i b{box-shadow:none}'
+    /* the calendar's arrows are at the right of its heading, which is where the frond is: it starts under it */
+    + '[data-look="solvas"] #fuCal{padding-top:62px}[data-look="solvas"] .fu-calh small{font-weight:400}'
+    /* A DAY WITH SOMETHING ON IT IS A LEAF AS WELL: Lift's leaf for a day trained, cut as a mask so a cheat day's is its own pink. It goes with whichever icon is picked, as the bar under it does. */
+    + '[data-look="solvas"] .fu-grid{--cr:58px}[data-look="solvas"] .fu-grid button{gap:9px}'
+    + '[data-look="solvas"] .fu-grid button>span::before{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:-1;opacity:0;transition:opacity .3s,background .3s;background:var(--sv-leaf);-webkit-mask:' + LEAF + ' center/contain no-repeat;mask:' + LEAF + ' center/contain no-repeat}'
+    + '[data-look="solvas"] .fu-grid button:nth-child(3n)>span::before{background:var(--sv-leaf2)}'
+    + '[data-look="solvas"] .fu-grid button.is-lit>span::before{opacity:1}[data-look="solvas"] .fu-grid button>span{transition:color .3s}'
+    + '[data-look="solvas"] .fu-grid button.is-lit>span{color:#fff;font-weight:500}'
+    + '[data-look="solvas"] .fu-grid:is([data-v="k"],[data-v="c"]) button.is-ch>span::before{background:var(--ch)}[data-look="solvas"] .fu-grid:is([data-v="k"],[data-v="c"]) button.is-lit.is-ch>span{color:var(--on-ch)}'
     + '[data-look="solvas"] .fu-sbar{background:var(--sv-sky)}';
 }
 var svEl = null;
@@ -7962,69 +7944,80 @@ function fuTorchWire(s, ov, api) {
 }
 
 /* ═══════════ CALENDAR ═══════════ */
-var calM = null, calPlay = false;
+var calM = null, calPlay = false, calV = 'k';
+/* THE CALENDAR IS THE DAYS AND NOTHING ELSE. A Review stop beside it
+   averaged a week or a month against the goal, and every figure on it
+   was already on Progress, which has the week, the month and three
+   months; it was taken out on report as a second copy of that screen. */
 function fuRenderCal() {
-  var root = $('#fuCal'); root.textContent = '';
-  root.appendChild(el('<h1 class="fu-h1">Calendar</h1>'));
-  /* THE CALENDAR IS THE DAYS AND NOTHING ELSE. A Review stop beside it
-     averaged a week or a month against the goal, and every figure on it
-     was already on Progress, which has the week, the month and three
-     months; it was taken out on report as a second copy of that screen. */
-  var t = today(); if (!calM) calM = new Date(t.getFullYear(), t.getMonth(), 1);
-  var c = el('<div class="fu-card"><div class="fu-mhd" style="margin:0"><button type="button" class="fu-rb" aria-label="Month before">' + IC.left + '</button><b></b><button type="button" class="fu-rb" aria-label="Month after">' + IC.right + '</button></div><div class="fu-dows"></div><div class="fu-grid" id="fuGrid"></div><div class="fu-msum"></div></div>');
-  $('b', c).textContent = MON[calM.getMonth()] + ' ' + calM.getFullYear();
-  var nxt = $$('.fu-rb', c)[1];
-  nxt.disabled = calM.getFullYear() === t.getFullYear() && calM.getMonth() === t.getMonth();
-  $$('.fu-rb', c)[0].addEventListener('click', function () { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1); calPlay = true; fuRender(); });
-  nxt.addEventListener('click', function () { if (!nxt.disabled) { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1); calPlay = true; fuRender(); } });
-  DOW.forEach(function (d) { $('.fu-dows', c).appendChild(el('<span>' + d[0] + '</span>')); });
-  var g = $('#fuGrid', c), lead = (calM.getDay() + 6) % 7, n = new Date(calM.getFullYear(), calM.getMonth() + 1, 0).getDate(), logged = 0, ksum = 0, lit = 0, trn = 0, chd = [];
-  /* the month lights up day after day when you arrive at it, once: a
-     repaint for anything else draws it already lit */
-  if (calPlay) { g.classList.add('is-play'); calPlay = false; }
-  for (var i = 0; i < lead; i++) g.appendChild(el('<span aria-hidden="true"></span>'));
-  for (var dd = 1; dd <= n; dd++) {
-    var date = new Date(calM.getFullYear(), calM.getMonth(), dd), k = ymd(date), ahead = date > t;
-    var b = el('<button type="button" class="fu-num"><span></span><i class="is-none"><b></b></i></button>');
-    $('span', b).textContent = dd; b.dataset.day = k;
-    var tot = fuDayTot(k), tg = fuTarget(k), has = fuHasLog(k);
-    if (has) {
-      logged++; ksum += tot.k;
-      /* how much of the target the day reached, as a length; a colour here would be the screen grading you */
-      $('i', b).classList.remove('is-none');
-      $('i b', b).style.width = (tg ? Math.min(100, tot.k / tg.k * 100) : 100) + '%';
-    }
-    if (k === tk()) b.classList.add('is-now');
-    if (ahead) { b.classList.add('is-ahead'); b.disabled = true; }
-    if (!ahead && fuTrained(k)) { b.classList.add('is-tr'); trn++; }
-    /* A DAY YOU TRACKED IS LIT, and the light grows with the run: the
-       first day of a run is faint, each one back to back a little
-       stronger, full by a week. Counted back across the month's edge, so
-       the 1st of a month inside a run is lit as the day it is. How close
-       to the target it came is the bar under the date, never the light */
-    if (!ahead && has) {
-      var run = 1; while (run < 7 && fuLogged(ymd(addDays(date, -run)))) run++;
-      b.classList.add('is-lit'); b.style.setProperty('--l', ((run - 1) / 6).toFixed(2)); b.style.setProperty('--i', lit++);
-    }
-    if (!ahead && fuCheat(k)) { b.classList.add('is-ch'); chd.unshift(k); }
-    b.setAttribute('aria-label', date.getDate() + ' ' + MON[date.getMonth()] + (has ? ', ' + fuEFull(tot.k) + ' eaten' : ', nothing logged') + (b.classList.contains('is-tr') ? ', trained' : '') + (b.classList.contains('is-ch') ? ', cheat day' : ''));
-    b.addEventListener('click', function (e) { fuDay = e.currentTarget.dataset.day; fuGo('today'); });
-    g.appendChild(b);
-  }
-  g.style.setProperty('--st', Math.min(90, Math.round(1500 / Math.max(1, lit))) + 'ms');
-  $('.fu-msum', c).innerHTML = '<span>Days logged <b class="fu-num">' + logged + '</b></span><span>Average <b class="fu-num">' + (logged ? esc(fuEFull(ksum / logged)) : '—') + '</b></span>' + (S.lift ? '<span class="fu-mtr">Trained <b class="fu-num">' + trn + '</b></span>' : '');
-  root.appendChild(c);
-  /* THE MONTH'S CHEAT DAYS, newest first, and nothing at all in a month without one */
-  if (chd.length) {
-    var cl = el('<div class="fu-card fu-chd" id="fuCheats"><h2 class="fu-chh">Cheat days<b class="fu-num">' + chd.length + '</b></h2></div>');
-    chd.forEach(function (dk) {
-      var dt = parseYmd(dk), rw = el('<button type="button" class="fu-chr"><span></span><small class="fu-num"></small></button>');
-      $('span', rw).textContent = DAYN[dt.getDay()].slice(0, 3) + ' ' + dt.getDate() + ' ' + MON[dt.getMonth()].slice(0, 3);
-      $('small', rw).textContent = fuHasLog(dk) ? fuEFull(fuDayTot(dk).k) : 'Nothing logged';
-      rw.addEventListener('click', function () { fuDay = dk; fuGo('today'); });
-      cl.appendChild(rw);
+  var root = $('#fuCal'), t = today(), D = [], g; root.textContent = '';
+  if (!calM) calM = new Date(t.getFullYear(), t.getMonth(), 1);
+  var hd = el('<div class="fu-calh"><h1 class="fu-h1" aria-live="polite"></h1><button type="button" class="fu-rb" aria-label="Month before">' + IC.left + '</button><button type="button" class="fu-rb" aria-label="Month after">' + IC.right + '</button></div>'), ar = $$('.fu-rb', hd);
+  ar.forEach(function (b, i) { b.addEventListener('click', function () { calM = new Date(calM.getFullYear(), calM.getMonth() + (i ? 1 : -1), 1); calPlay = true; turn(); if (b.disabled) ar[0].focus(); }); });
+  var dw = el('<div class="fu-dows" aria-hidden="true"></div>'), bd = el('<div class="fu-calb"></div>');
+  DOW.forEach(function (d) { dw.appendChild(el('<span>' + d[0] + '</span>')); });
+  var card = el('<div class="fu-card" id="fuCalK"><div class="fu-ig" role="group" aria-label="What the bars show"></div></div>'), ig = $('.fu-ig', card);
+  [['k', IC.flame, 'Calories'], ['p', IC.bolt, 'Protein'], ['t', IC.dumb, 'Training'], ['c', IC.slice, 'Cheat days']].forEach(function (o) {
+    var b = fuTile('', o[1], o[2], o[2], '0', null, function () {
+      /* as on Progress: with nothing connected the icon is the way to connect it */
+      if (o[0] === 't' && !S.lift) { fuYouSheet('Solva', 'fuYouLift', function (q) { q.appendChild(fuLiftCard()); }); return; }
+      if (calV === o[0]) return; calV = o[0];
+      /* the arriving is put away and drawn once first, or the bars jump on the first press instead of moving */
+      g.classList.remove('is-play'); void g.offsetWidth; say();
     });
-    root.appendChild(cl);
+    b.dataset.v = o[0]; ig.appendChild(b);
+  });
+  month(); [hd, dw, bd, card].forEach(function (x) { root.appendChild(x); });
+  if (youOpen) youOpen();
+  function month() {
+    var y = calM.getFullYear(), m = calM.getMonth(), lead = (calM.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+    var h = $('h1', hd); h.textContent = MON[m] + ' '; h.appendChild(el('<small>' + y + '</small>'));
+    ar[1].disabled = y === t.getFullYear() && m === t.getMonth();
+    g = el('<div class="fu-grid" id="fuGrid"></div>'); D = [];
+    for (var i = 0; i < lead; i++) g.appendChild(el('<span aria-hidden="true"></span>'));
+    for (var dd = 1; dd <= n; dd++) {
+      var date = new Date(y, m, dd), k = ymd(date), b = el('<button type="button" class="fu-num"><span></span><i class="is-none"><b></b></i></button>');
+      $('span', b).textContent = dd; b.dataset.day = k; g.appendChild(b);
+      if (k === tk()) { b.classList.add('is-now'); b.setAttribute('aria-current', 'date'); }
+      if (date > t) { b.classList.add('is-ahead'); b.disabled = true; b.setAttribute('aria-label', dd + ' ' + MON[m] + ', still to come'); continue; }
+      var x = { b: b, d: dd + ' ' + MON[m], has: fuHasLog(k), tr: fuTrained(k), ch: fuCheat(k), t: fuDayTot(k), g: fuTarget(k) };
+      if (x.tr) b.classList.add('is-tr'); if (x.ch) b.classList.add('is-ch'); D.push(x);
+      b.addEventListener('click', function (e) { fuDay = e.currentTarget.dataset.day; fuGo('today'); });
+    }
+    if (calPlay) { g.classList.add('is-play'); calPlay = false; }
+    bd.appendChild(g); say();
+  }
+  /* HOW FULL A DAY'S BAR IS, 0 to 1, or null for no bar at all. How much of the goal it reached is
+     a length and never a colour, which would be the screen grading you. A cheat day with nothing
+     logged is a full one, or its mark would not show; a day with nothing on it draws none */
+  function share(x) {
+    if (calV === 't') return x.tr ? 1 : x.has ? 0 : null;
+    if (calV === 'c') return x.ch ? 1 : x.has ? 0 : null;
+    if (calV === 'p') return x.has ? x.g && x.g.p ? Math.min(1, x.t.p / x.g.p) : 0 : null;
+    return x.has ? x.g ? Math.min(1, x.t.k / x.g.k) : 1 : x.ch ? 1 : null;
+  }
+  function say() {
+    var lit = 0, has = D.filter(function (x) { return x.has; }), of = has.filter(function (x) { return x.g; }), nl = has.length, ct = function (f) { return D.filter(f).length; };
+    g.dataset.v = calV;
+    D.forEach(function (x) {
+      var v = share(x), on = calV === 'k' ? x.has : v > 0;
+      $('i', x.b).classList.toggle('is-none', v === null); $('i b', x.b).style.width = Math.round((v || 0) * 100) + '%';
+      x.b.classList.toggle('is-lit', on); if (on) x.b.style.setProperty('--i', lit++);
+      x.b.setAttribute('aria-label', x.d + (x.has ? ', ' + (calV === 'p' ? Math.round(x.t.p) + ' g protein' : fuEFull(x.t.k) + ' eaten') : ', nothing logged') + (x.tr ? ', trained' : '') + (x.ch ? ', cheat day' : ''));
+    });
+    g.style.setProperty('--st', Math.min(60, Math.round(1000 / Math.max(1, lit))) + 'ms');
+    var av = nl ? fuE(has.reduce(function (a, x) { return a + x.t.k; }, 0) / nl) : '', hit = of.filter(function (x) { return x.t.p >= x.g.p * 0.95; }).length, tr = ct(function (x) { return x.tr; }), ch = ct(function (x) { return x.ch; });
+    var O = { k: [av || 'None yet', av ? av + ' ' + fuEU() + ' a day' : 'none yet'], p: of.length ? [hit + ' of ' + of.length, 'reached on ' + hit + ' of ' + of.length + ' days'] : nl ? ['Set a goal', 'set a goal'] : ['None yet', 'none yet'], t: S.lift ? [tr, tr + (tr === 1 ? ' day' : ' days')] : ['Connect', 'connect Solva'], c: [ch, String(ch)] };
+    $$('.fu-it', ig).forEach(function (b) { var v = b.dataset.v; $('em', b).textContent = O[v][0]; b.setAttribute('aria-label', $('b', b).textContent + ', ' + O[v][1]); b.setAttribute('aria-pressed', String(v === calV)); });
+  }
+  /* an arrow lets one month fade into the next; the page is not built again */
+  function turn() {
+    $$('.fu-pgo', bd).forEach(function (q) { q.remove(); });
+    var o = g; month();
+    if (fuReduced() || !g.animate) { o.remove(); return; }
+    o.removeAttribute('id'); o.classList.remove('is-play'); o.classList.add('fu-pgo'); o.inert = true; o.setAttribute('aria-hidden', 'true');
+    g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 60, fill: 'backwards', easing: 'ease' });
+    o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards', easing: 'ease' }).onfinish = function () { o.remove(); };
   }
 }
 

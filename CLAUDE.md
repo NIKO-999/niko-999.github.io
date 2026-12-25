@@ -765,7 +765,7 @@ Single-file apps that share a design system:
   A cheat day is a mark on a date and changes no figure: the slice at the
   top of Today puts it on (`S.cheat`, a list of dates, in the backup, never
   sent), and it is pink on the button, the ring, the day's bar in the week and
-  the calendar's bar and glow, whose month lists them under it (a slice in the
+  the calendar's bar, whose Cheat days icon shows them alone (a slice in the
   bar's place was turned down). `--ch` goes teal when your
   accent is near the pink, the way training goes blue near its purple.
   Today is the week's dates, a gauge and open meals, chosen off pictures of
@@ -828,6 +828,14 @@ Single-file apps that share a design system:
   the page. The figure, its line and the chart keep one height, so the icons do not move under
   the finger. Protein's lit bars are the days that reached it. Training against rest days
   (`fuTrainVs`) goes under the icons while Training is up; with no Solva its icon connects it.
+  THE CALENDAR IS ONE THIN BAR A DAY AND FOUR ICONS THAT CHANGE WHAT THE BARS SHOW, on request.
+  Rings, filled days and one dot were drawn first and the answer was "keep the thin bars": 22 by 4,
+  as they were. The glow off them, the training dot, the outline round today, the totals and the
+  list of cheat days all went. The month is the heading, its arrows are only arrows, today is a
+  soft square. Calories and Protein fill towards that day's goal, Training and Cheat days light
+  only their days (`calV`, `share` in `fuRenderCal`). A day with nothing on it has no bar, a day
+  with food that is not what is shown has an empty one. There is always room for six weeks, so
+  the icons do not move. In Solvas the page starts under the frond, or the arrows are lost in it.
   Friends is put away for now (`FR_HIDE`; `fuel2.frshow.v1` shows it on one
   phone, which is how the suite reaches it) while its layout is chosen.
   Behind that switch it is a card a person, and the card is their TODAY
