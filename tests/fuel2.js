@@ -111,21 +111,29 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   const handFaults = (L) => L.filter((x) => x.bare || x.sh.some((s) => Math.abs(s.y) > 1));
   const sheetIds = (L) => [...new Set([].concat(...L.map((x) => x.sh.map((s) => s.id))))];
   const txt = async (page, sel) => ((await page.textContent(sel)) || '').trim();
-  /* THE RING, EVERY FRAME: the figure in it, the arc's drawn length and the
-     carbs bar, read from whichever #fuSum is current. A ring that moves is
+  /* THE RING, EVERY FRAME: the figure in it and the arc's drawn length, read from whichever #fuSum is current. A ring that moves is
      a figure that is not yet the day's for half a second, so anything that
      reads it waits for the movement to end rather than for a number of
      milliseconds */
-  const ringFr = (page) => page.evaluate(() => { window.__rf = []; (function f() { if (!window.__rf) return; const b = document.querySelector('#fuSum .fu-mid b'), a = document.querySelector('#fuSum .fu-arc'), w = [...document.querySelectorAll('#fuMac .fu-trk i')].map((i) => Math.round(parseFloat(i.style.width) * 10) / 10);
-    if (b) window.__rf.push({ n: +b.textContent.replace(/[^\d.]/g, ''), off: a ? Math.round(parseFloat(getComputedStyle(a).strokeDashoffset) * 10) / 10 : null, w0: w[0], w1: w[1], w2: w[2], sh: document.querySelectorAll('.fu-sheet').length });
+  const ringFr = (page) => page.evaluate(() => { window.__rf = []; (function f() { if (!window.__rf) return; const b = document.querySelector('#fuSum .fu-mid b'), a = document.querySelector('#fuSum .fu-arc');
+    if (b) window.__rf.push({ n: +b.textContent.replace(/[^\d.]/g, ''), off: a ? Math.round(parseFloat(getComputedStyle(a).strokeDashoffset) * 10) / 10 : null, sh: document.querySelectorAll('.fu-sheet').length });
     requestAnimationFrame(f); })(); });
   const ringRest = (page) => page.waitForFunction(() => !window.fuRingF, null, { timeout: 5000 }).catch(() => {});
   const ringFrEnd = async (page) => { await page.waitForTimeout(80); await ringRest(page); await page.waitForTimeout(60); return page.evaluate(() => { const r = window.__rf; window.__rf = null; return r || []; }); };
   /* how many different values a series took strictly between where it began and where it ended, and whether it only ever went one way */
   const between = (L, k) => { if (!L.length) return 0; const a = L[0][k], b = L[L.length - 1][k], lo = Math.min(a, b), hi = Math.max(a, b); return new Set(L.map((x) => x[k]).filter((v) => v > lo && v < hi)).size; };
   const oneWay = (L, k) => { if (!L.length) return false; const up = L[L.length - 1][k] >= L[0][k]; return L.every((x, i) => !i || (up ? x[k] >= L[i - 1][k] : x[k] <= L[i - 1][k])); };
-  /* every one of the three bars that changed at all moved there through many values, and at least one did */
-  const barsMove = (L) => { const ch = ['w0', 'w1', 'w2'].filter((k) => L.length && L[0][k] !== L[L.length - 1][k]); return ch.length >= 1 && ch.every((k) => between(L, k) >= 5 && oneWay(L, k)); };
+  /* THE DAY BEFORE, the way a person goes there: its letter in the week, or on a Monday the
+     dates, the week before and then the day */
+  const dayBefore = async (page) => {
+    if (await page.evaluate(() => { const b = document.querySelector('.fu-std [data-k="' + ymd(addDays(parseYmd(fuDay), -1)) + '"]'); if (b) b.click(); return !b; })) {
+      await page.click('#fuDates'); await page.click('[aria-label="Week before"]'); await page.click('.fu-std button:nth-child(7)'); await page.click('#fuDates');
+    }
+    await page.waitForTimeout(400);
+  };
+  /* WHAT IS IN THE RING, as the card it opens prints it: { fuEaten, fuGoal, fuLiftLine } */
+  const calF = (page) => page.evaluate(() => Object.fromEntries(fuCalFigs(fuDay).map((x) => [x.id, x.v])));
+  const calOpen = async (page) => { await page.click('#fuCalOpen'); await page.waitForTimeout(450); };
   /* SHUTTERS, EVERY FRAME: one property of one element, read every frame
      from just before the press for ms, as a number, 'H' while it is
      hidden and 'X' once it is gone. A thing that moves reads as many
@@ -213,7 +221,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       ok('no tab press shows a blank frame: the new pane is readable in its first frame on every tab, with and without Reduce Motion', pnM.concat(pnR).every((x) => x.frames > 5 && x.blank === 0 && x.first >= 0.8) && pnR.every((x) => x.first === 1), { pnM, pnR });
     }
-    ok('with no target yet the card draws no goal of nought', await page.locator('#fuGoal').count() === 0 && await page.locator('#fuEaten').count() === 0);
+    ok('with no target yet the card draws no goal of nought', Object.keys(await calF(page)).join() === 'fuEaten' && /eaten/.test(await txt(page, '#fuSum small')));
     ok('the bar is five places and one big Add', JSON.stringify(await page.$$eval('.fu-bar button', (b) => b.map((x) => x.getAttribute('aria-label')))) === JSON.stringify(['Today', 'Calendar', 'Progress', 'Friends', 'You']) && await page.locator('#fuBarAdd').count() === 1);
     ok('the default unit is kcal', /kcal/.test(await txt(page, '.fu-ring small')));
     ok('nothing leaves the phone on a first open', offReq.length === 0 && workerReq.length === 0, [offReq, workerReq]);
@@ -235,17 +243,17 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('it lands on today\'s lunch with the grams typed', e0 && e0.m === 'l' && e0.fd.per.p === 42 && e0.fd.per.c === 68 && e0.fd.per.f === 21 && e0.fd.n === 'Post-gym burrito', e0);
     ok('the calories are not stored, so they can never disagree with the macros', e0 && !('k' in e0) && !('k' in e0.fd.per));
     ok('the lunch card and the summary both say 629', /629 kcal/.test(await txt(page, '[data-meal="l"] .fu-mk')) && await txt(page, '.fu-ring b') === '629');
-    ok('the macro bars read the grams', /42/.test(await txt(page, '#fuMac [data-m="p"] .fu-mv')) && /68/.test(await txt(page, '#fuMac [data-m="c"] .fu-mv')) && /21/.test(await txt(page, '#fuMac [data-m="f"] .fu-mv')));
+    ok('the macros read the grams', /42/.test(await txt(page, '#fuMac [data-m="p"] .fu-mv')) && /68/.test(await txt(page, '#fuMac [data-m="c"] .fu-mv')) && /21/.test(await txt(page, '#fuMac [data-m="f"] .fu-mv')));
 
     /* ── kJ: what is seen changes, what is stored does not ── */
-    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowSet'); await settle(page); await page.click('#fuRowUnits'); await settle(page);
     const before = JSON.stringify((await store(page)).log);
     await page.click('#fuUnits [data-u="e"] button[data-v="kJ"]'); await settle(page);
-    await page.keyboard.press('Escape'); await settle(page);
+    await page.keyboard.press('Escape'); await settle(page); await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     ok('switched to kJ the day reads 2,632 kJ', await txt(page, '.fu-ring b') === '2,632' && /kJ/.test(await txt(page, '.fu-ring small')));
     ok('and the record is byte for byte what it was', JSON.stringify((await store(page)).log) === before);
-    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page); await page.click('#fuUnits [data-u="e"] button[data-v="kcal"]'); await page.keyboard.press('Escape'); await settle(page); await page.click('.fu-bar [data-v="today"]'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowSet'); await settle(page); await page.click('#fuRowUnits'); await settle(page); await page.click('#fuUnits [data-u="e"] button[data-v="kcal"]'); await page.keyboard.press('Escape'); await settle(page); await page.keyboard.press('Escape'); await settle(page); await page.click('.fu-bar [data-v="today"]'); await settle(page);
 
     /* ── delete with a way back ── */
     await openEnt(page, 'l'); await settle(page);
@@ -294,7 +302,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const f = path.join(os.tmpdir(), 'fuel2-mfp-test.zip');
     fs.writeFileSync(f, zip([['Nutrition-Summary.csv', '\uFEFF' + rows.join('\r\n') + '\r\n'], ['Measurement-Summary.csv', 'Date,Weight\n' + (await day(-3)) + ',82.5\n'], ['Exercise-Summary.csv', 'Date,Exercise\n']]));
     await page.evaluate((k) => { fuDayW(k).e.push({ id: 'mine1', m: 'l', fd: fuBaseFood(BASE[0]), sn: '100 g', sm: 1, q: 1, t: 1 }); fuSave(); }, await day(-2));
-    await page.evaluate(() => fuYouSheet('Your data', 'fuYouData', fuYouData)); await settle(page);
+    await page.evaluate(() => fuYouSheet('Settings', 'fuYouSet', fuYouSet, null, true)); await settle(page);
     await page.setInputFiles('#fuMfpF', f); await page.waitForSelector('#fuMfpGo'); await settle(page);
     ok('a MyFitnessPal export says what it holds before anything moves', /^12 days of food, .+, and 1 weigh-in\.$/.test(await txt(page, '#fuMfpN')), await txt(page, '#fuMfpN'));
     await page.click('#fuMfpGo'); await settle(page);
@@ -304,7 +312,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('each meal comes in as one entry of its totals, and the weigh-in as a weigh-in', i1.days === 12 && i1.mfp === 24 && i1.dinner === '50,60,20' && i1.w === 82.5, i1);
     ok('the twelve days carry the streak over, and what you logged here stays', i1.streak === 12 && i1.mine, i1);
     await page.evaluate(() => fuCloseAll()); await settle(page);
-    await page.evaluate(() => fuYouSheet('Your data', 'fuYouData', fuYouData)); await settle(page);
+    await page.evaluate(() => fuYouSheet('Settings', 'fuYouSet', fuYouSet, null, true)); await settle(page);
     await page.setInputFiles('#fuMfpF', f); await page.waitForSelector('#fuMfpGo'); await settle(page);
     await page.click('#fuMfpGo'); await settle(page);
     const i2 = await im();
@@ -314,7 +322,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
        says Fuel is not affiliated with it */
     const inames = await page.evaluate(() => { const n = []; Object.keys(S.log).forEach((k) => S.log[k].e.forEach((x) => { if (/^mfp:/.test(x.id)) n.push(x.fd.n); })); return n; });
     await page.evaluate(() => fuCloseAll()); await settle(page);
-    await page.evaluate(() => fuYouSheet('Your data', 'fuYouData', fuYouData)); await settle(page);
+    await page.evaluate(() => fuYouSheet('Settings', 'fuYouSet', fuYouSet, null, true)); await settle(page);
     await page.setInputFiles('#fuMfpF', f); await page.waitForSelector('#fuMfpTm'); await settle(page);
     const tm = await txt(page, '#fuMfpTm');
     ok('an imported meal is named Imported, never with the other app\'s mark, and the import says Fuel is not affiliated with it', inames.length === 24 && inames.every((n) => /^Imported · (Breakfast|Lunch|Dinner|Snacks)$/.test(n)) && /^MyFitnessPal is a trademark of MyFitnessPal, Inc\. Solva Food is not affiliated with it\.$/.test(tm), { n: inames.slice(0, 4), tm });
@@ -356,7 +364,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
            still holding the caret and empty for the next one, and the sheet
            grows to the new row a few pixels a frame rather than all at once */
         const w0 = await page.evaluate(() => fuDayOf(fuDay).w.length);
-        await page.click('#fuWaterSheet input'); await page.keyboard.type('0.25');
+        await page.click('#fuWaterSheet .is-cu'); await page.waitForTimeout(400); await page.keyboard.type('0.25');
         await page.evaluate(() => { window.__wa = { box: document.querySelector('#fuWaterSheet input'), h: [], ae: [] }; (function f() { const s = document.querySelector('#fuWaterSheet'); if (!s || window.__wa.h.length > 40) return; window.__wa.h.push(s.getBoundingClientRect().height); window.__wa.ae.push(document.activeElement === window.__wa.box); requestAnimationFrame(f); })(); });
         await page.click('#fuWaterSheet .fu-btn'); await page.waitForTimeout(700);
         const wa = await page.evaluate((w0) => { const b = window.__wa, h = b.h, steps = h.slice(1).map((x, i) => Math.abs(x - h[i])); return { same: document.querySelector('#fuWaterSheet input') === b.box, focus: document.activeElement === b.box, lost: b.ae.filter((x) => !x).length, val: b.box.value, added: fuDayOf(fuDay).w.length - w0, grew: h[h.length - 1] - h[0], step: Math.max(...steps), moving: steps.filter((x) => x > 0.5).length }; }, w0);
@@ -391,10 +399,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.click('#fuAddCopy'); await settle(page); const copy = await page.locator('#fuCopy').count();
       ok('logging food opens on four tiles where MyFitnessPal has them: barcode first, copy meal, photo, quick add last, each going where it says', tiles === 'Barcode scan|Copy meal|Photo|Quick add' && photo === 1 && water === 1 && copy === 1, { tiles, photo, water, copy });
       await page.evaluate(() => { fuCloseAll(); fuOwnSheet('s'); }); await settle(page); const own = await full('fuOwn');
-      await page.evaluate(() => { fuCloseAll(); fuYouSheet('Your data', 'fuYouData', fuYouData); }); await settle(page); const you = await full('fuYouData');
+      await page.evaluate(() => { fuCloseAll(); fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }); await settle(page); const you = await full('fuYouLook');
       await page.evaluate(() => { fuCloseAll(); fuAsk('Sure?', 'x', 'Yes', () => {}); }); await settle(page);
       const ask = await page.evaluate(() => !document.querySelector('.fu-sheet.is-up.is-page'));
-      ok('logging food, macros and the You screens open as whole pages, and a question stays a sheet', add && own && you && ask, { add, own, you, ask });
+      ok('logging food, macros and Appearance open as whole pages, and a question stays a sheet', add && own && you && ask, { add, own, you, ask });
       await page.evaluate(() => fuCloseAll()); await settle(page);
       await page.click('[data-meal="d"] .fu-add'); await settle(page);
     }
@@ -455,14 +463,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.keyboard.press('Escape'); await settle(page);
     ok('Escape on a food opened from the day page goes back to the day page', await page.locator('#fuMealList').count() === 1 && await page.locator('#fuFood').count() === 0);
     await page.keyboard.press('Escape'); await settle(page);
-    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowSet'); await settle(page); await page.click('#fuRowUnits'); await settle(page);
     await page.click('#fuUnits [data-u="g"] button[data-v="oz"]'); await settle(page);
-    await page.keyboard.press('Escape'); await settle(page);
+    await page.keyboard.press('Escape'); await settle(page); await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     await openEnt(page, 'd'); await settle(page);
     ok('in ounces the same food offers 1 oz, and 250 g opens as 8.8', await page.$eval('#fuSvs', (x) => x.options[x.selectedIndex].text) === '1 oz' && await page.inputValue('#fuQty') === '8.8');
     await page.evaluate(() => fuCloseAll()); await settle(page);
-    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowUnits'); await settle(page); await page.click('#fuUnits [data-u="g"] button[data-v="g"]'); await page.keyboard.press('Escape'); await settle(page); await page.click('.fu-bar [data-v="today"]'); await settle(page);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowSet'); await settle(page); await page.click('#fuRowUnits'); await settle(page); await page.click('#fuUnits [data-u="g"] button[data-v="g"]'); await page.keyboard.press('Escape'); await settle(page); await page.keyboard.press('Escape'); await settle(page); await page.click('.fu-bar [data-v="today"]'); await settle(page);
 
     /* your own food, with a serving weight, is weighable next time */
     await page.evaluate(() => fuOwnSheet('b', tk())); await settle(page);
@@ -543,7 +551,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuBarAdd'); await settle(page);
     ok('the + goes straight to the add page, as MyFitnessPal\'s does', await page.evaluate(() => stack.length === 1 && stack[0].el.id === 'fuAdd'));
     await page.keyboard.press('Escape'); await settle(page);
-    await page.click('#fuToday .fu-rb[aria-label="Day before"]'); await settle(page);
+    await dayBefore(page);
     ok('an empty breakfast offers the saved meal, lunch does not', /Usual breakfast/.test(await txt(page, '[data-meal="b"] .fu-qm')) && await page.locator('[data-meal="l"] .fu-qmc').count() === 0);
     await page.click('[data-meal="b"] .fu-qmc'); await settle(page);
     ok('one press logs it there', await nOf(page, 'b') === 1);
@@ -561,7 +569,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   {
     const { c, page } = await ctx({ v: 1, wlog: { '2026-01-01': 80 }, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 } });
     /* Mifflin-St Jeor: 10 × 80 + 6.25 × 180 − 5 × 30 + 5 = 1,780; × 1.375 = 2,447.5 */
-    ok('maintenance is Mifflin-St Jeor times how much you move', await txt(page, '#fuGoal b') === '2,448', await txt(page, '#fuGoal b'));
+    ok('maintenance is Mifflin-St Jeor times how much you move', (await calF(page)).fuGoal === '2,448', (await calF(page)).fuGoal);
     ok('protein is 2 g a kilo', /\/ 160 g/.test(await txt(page, '#fuMac [data-m="p"] .fu-mv')));
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
     {
@@ -585,10 +593,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.click('#fuYouTarget .fu-gsum'); await page.waitForTimeout(300);
       ok('and put back, it reads 2,448 again', await txt(page, '#fuYouTarget .fu-gk b') === '2,448' && (await store(page)).tg.cm === 180 && (await store(page)).tg.age === 30);
     }
-    await page.click('#fuYouTarget .fu-seg button[data-v="lose"]'); await settle(page);
+    await page.click('#fuYouTarget .fu-gpk button[data-v="lose"]'); await settle(page);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
-    ok('losing takes 500 off', await txt(page, '#fuGoal b') === '1,948');
+    ok('losing takes 500 off', (await calF(page)).fuGoal === '1,948');
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
     await page.$eval('#fuYouTarget .fu-sh-bd', (x) => { x.scrollTop = 123; });
     await page.fill('#fuTgp', '200');
@@ -617,7 +625,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('leaving the boxes redraws the sheet to its new shape: your own grams, no body figures', !(await page.locator('#fuYouTarget #fuBody').isVisible()) && await page.getAttribute('#fuRecTg', 'aria-checked') === 'false');
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
-    ok('your own grams set the target, and calories follow them: 200 × 4 + 200 × 4 + 50 × 9 = 2,050', await txt(page, '#fuGoal b') === '2,050', await txt(page, '#fuGoal b'));
+    ok('your own grams set the target, and calories follow them: 200 × 4 + 200 × 4 + 50 × 9 = 2,050', (await calF(page)).fuGoal === '2,050', (await calF(page)).fuGoal);
     /* a new energy keeps the split and moves the grams with it */
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
     await page.fill('#fuTgk', '2460'); await page.press('#fuTgk', 'Tab'); await settle(page);
@@ -1019,9 +1027,21 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     while (await page.locator('.fu-sheet').count()) { await page.keyboard.press('Escape'); await settle(page); }
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     /* THE LOW END: light lifting less what you would burn anyway, 2.5 MET × 80 kg × 1 h = 200, and 80 kg is Solva's bodyweight */
-    ok('today\'s target carries the hour Solva trained at the low end: 2.5 × 80 kg × 1 h = 200', await txt(page, '#fuLiftLine b') === '+200', await page.locator('#fuLiftLine').count() ? await txt(page, '#fuLiftLine b') : 'no line');
-    const ring = await page.evaluate(() => { const l = document.querySelector('#fuLiftLine'), g = document.querySelector('#fuSum .fu-ring').getBoundingClientRect(), ea = document.querySelector('#fuEaten').getBoundingClientRect(), go = document.querySelector('#fuGoal').getBoundingClientRect(), lr = l.getBoundingClientRect(); return { t: l.textContent, said: l.getAttribute('aria-label'), under: lr.top >= g.bottom - 2 && lr.left >= ea.right && lr.right <= go.left && Math.abs(lr.top - ea.top) < 3, col: getComputedStyle(l).color, lift: getComputedStyle(document.documentElement).getPropertyValue('--lift-ink').trim() }; });
-    ok('what the session added is a purple figure under the ring, between what was eaten and the goal it is part of, and it is said to be in the goal', ring.t === '+200 from training' && /^The goal includes 200 /.test(ring.said) && ring.under && ring.col === 'rgb(' + [1, 3, 5].map((i) => parseInt(ring.lift.slice(i, i + 2), 16)).join(', ') + ')', ring);
+    ok('today\'s target carries the hour Solva trained at the low end: 2.5 × 80 kg × 1 h = 200', (await calF(page)).fuLiftLine === '+200', await calF(page));
+    /* THE RING IS A PRESS, on request, where an arrow under it dropped four lines down the page: a card in the middle with what made the figure, an icon each, and the three come to the ring */
+    const cd0 = await page.evaluate(() => { const b = document.querySelector('#fuCalOpen'), r = b.getBoundingClientRect(); return { tag: b.tagName, w: Math.round(r.width), said: b.getAttribute('aria-label'), left: +b.querySelector('b').textContent.replace(/[^\d]/g, ''), loose: document.querySelectorAll('#fuEaten, #fuCheat, #fuFold').length }; });
+    await calOpen(page);
+    const cd1 = await page.evaluate(() => { const c = document.querySelector('#fuDayCal'), R = c.getBoundingClientRect(); return { mid: Math.abs((R.top + R.bottom) / 2 - innerHeight / 2) < 2 && Math.abs((R.left + R.right) / 2 - innerWidth / 2) < 1, t: [...c.querySelectorAll('.fu-it')].map((x) => x.querySelector('em').textContent + ' ' + x.querySelector('b').textContent), v: [...c.querySelectorAll('.fu-it b')].map((x) => +x.textContent.replace(/[^\d]/g, '')), tops: new Set([...c.querySelectorAll('.fu-it i')].map((x) => Math.round(x.getBoundingClientRect().top))).size, said: [...c.querySelectorAll('.fu-it')].map((x) => x.getAttribute('aria-label')), sw: c.querySelector('#fuCheat').getAttribute('role') }; });
+    ok('the ring is a button that says what is left, and nothing of what made it is loose on Today', cd0.tag === 'BUTTON' && cd0.w >= 150 && /^2,\d\d\d kcal left\. Details$/.test(cd0.said) && cd0.loose === 0, cd0);
+    ok('pressed, a card in the middle has eaten, the food goal, training and the cheat day, an icon each, and goal and training less eaten is the figure in the ring', cd1.mid && cd1.tops === 1 && cd1.t.join() === 'Eaten 0,Food goal 2,448,Training +200,Cheat day Off' && cd1.v[1] + cd1.v[2] - cd1.v[0] === cd0.left && cd1.said[2] === 'Training, +200 kcal' && cd1.sw === 'switch', { cd0, cd1 });
+    /* each figure goes to where it is made, and coming back the card has the new one */
+    await page.click('#fuGoal'); await settle(page);
+    const gp = await page.evaluate(() => stack.map((x) => x.id).join()); await page.click('#fuYouTarget [data-v="gain"]'); await settle(page); await page.keyboard.press('Escape'); await settle(page);
+    const g1 = await page.evaluate(() => ({ top: stack.map((x) => x.id).join(), g: document.querySelector('#fuGoal b').textContent, f: fuCalFigs(tk())[1].v }));
+    await page.evaluate(() => { S.tg.goal = 'keep'; fuSave(); fuRender(); }); await settle(page);
+    const g2 = await page.evaluate(() => document.querySelector('#fuGoal b').textContent);
+    ok('the goal opens the goals, and back from them the card has the goal just picked', gp === 'fuDayCal,fuYouTarget' && g1.top === 'fuDayCal' && g1.g === g1.f && g1.g !== '2,448' && g2 === '2,448', { gp, g1, g2 });
+    await page.keyboard.press('Escape'); await settle(page);
     /* and it is on the calendar and on Progress */
     await page.click('.fu-bar [data-v="cal"]'); await settle(page);
     const calT = { dot: await page.locator('#fuGrid button.is-tr').count(), sum: await txt(page, '.fu-msum .fu-mtr') };
@@ -1032,7 +1052,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const miss = await page.evaluate(() => ['#fuPE .fu-cols > i.is-none', '#fuPM .fu-stk > i.is-none'].map((q) => { const x = document.querySelector(q); if (!x) return null; const r = x.getBoundingClientRect(), bg = getComputedStyle(x).backgroundColor; return { h: Math.round(r.height), w: Math.round(r.width), bg }; }));
     ok('a missed day is the same bar, thin and grey, on Energy and on Macros', miss.every((m) => m && m.h === 4 && m.w > 6 && m.bg !== 'rgba(0, 0, 0, 0)'), miss);
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
-    ok('the base is worked out from Solva\'s bodyweight: 10 × 80 + 6.25 × 180 − 150 + 5 = 1,780 × 1.375 = 2,448, and the goal is that with the session\'s 200 on it', await txt(page, '#fuGoal b') === '2,648', await txt(page, '#fuGoal b'));
+    ok('the base is worked out from Solva\'s bodyweight: 10 × 80 + 6.25 × 180 − 150 + 5 = 1,780 × 1.375 = 2,448, and the session\'s 200 is a figure of its own, not in it', (await calF(page)).fuGoal === '2,448' && (await calF(page)).fuLiftLine === '+200', await calF(page));
     ok('the extra goes to carbs: 200 kcal is 50 g on top of 299', /\/ 349 g/.test(await txt(page, '#fuMac [data-m="c"] .fu-mv')), await txt(page, '#fuMac [data-m="c"] .fu-mv'));
     {
       /* A STALE RECORD IS CHECKED OUT LOUD, AND WHAT COMES BACK MOVES. On
@@ -1046,14 +1066,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.evaluate(() => { S.lift.at = Date.now() - 3 * 3600e3; delete S.lift.days[tk()]; fuDayW(tk()).e.push({ id: 'lf1', m: 'l', fd: { n: 'Rice', per: { g: 0, p: 20, c: 150, f: 10 }, sv: [{ n: '1 serving', m: 1 }] }, sn: '1 serving', sm: 1, q: 1 }); fuSave(); fuRender(); });
       await ringRest(page);
       /* the press first, then the reading: what was drawn before it is not what it answers */
-      await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); window.__lf = []; (function f() { if (!window.__lf) return; const s = document.querySelector('#fuExercise small'), b = document.querySelector('#fuSum .fu-mid b'), a = document.querySelector('#fuSum .fu-arc'), w = [...document.querySelectorAll('#fuMac .fu-trk i')].map((i) => Math.round(parseFloat(i.style.width) * 10) / 10);
-        window.__lf.push({ busy: fuLiftBusy, ex: s ? s.textContent : '', spin: !!(s && s.querySelector('.fu-spin')), ab: !!document.querySelector('#fuToday [aria-busy="true"]'), n: b ? +b.textContent.replace(/[^\d]/g, '') : null, off: a ? Math.round(parseFloat(getComputedStyle(a).strokeDashoffset) * 10) / 10 : null, w0: w[0], w1: w[1], w2: w[2] }); requestAnimationFrame(f); })(); });
+      await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); window.__lf = []; (function f() { if (!window.__lf) return; const s = document.querySelector('#fuExercise small'), b = document.querySelector('#fuSum .fu-mid b'), a = document.querySelector('#fuSum .fu-arc');
+        window.__lf.push({ busy: fuLiftBusy, ex: s ? s.textContent : '', spin: !!(s && s.querySelector('.fu-spin')), ab: !!document.querySelector('#fuToday [aria-busy="true"]'), n: b ? +b.textContent.replace(/[^\d]/g, '') : null, off: a ? Math.round(parseFloat(getComputedStyle(a).strokeDashoffset) * 10) / 10 : null }); requestAnimationFrame(f); })(); });
       await page.waitForFunction(() => !fuLiftBusy, null, { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(100); await ringRest(page); await page.waitForTimeout(60);
       const lf = await page.evaluate(() => { const r = window.__lf; window.__lf = null; return r; });
       const wait = lf.filter((x) => x.busy), after = lf.slice(lf.findIndex((x) => !x.busy && x.ex && /workout/.test(x.ex)));
       ok('while a stale Solva record is checked, Exercise says Checking with a spinner, never "Nothing from Solva"', wait.length > 20 && wait.every((x) => /^Checking Solva/.test(x.ex) && x.spin && x.ab) && !lf.some((x) => /Nothing from Solva/.test(x.ex)), { wait: wait.length, first: wait[0], bad: lf.filter((x) => /Nothing/.test(x.ex) || (x.busy && !x.spin)).slice(0, 2) });
       const end = after[after.length - 1] || {};
-      ok('when the answer lands the checking goes, and the ring\'s figure, its arc and the macro bars move to the new day one way through many values', after.length > 10 && /1 workout · 60 min/.test(end.ex) && !end.spin && !end.ab && between(after, 'n') >= 5 && oneWay(after, 'n') && between(after, 'off') >= 5 && oneWay(after, 'off') && barsMove(after), { len: after.length, first: after[0], end, mid: [between(after, 'n'), between(after, 'off')] });
+      ok('when the answer lands the checking goes, and the ring\'s figure and its arc move to the new day one way through many values', after.length > 10 && /1 workout · 60 min/.test(end.ex) && !end.spin && !end.ab && between(after, 'n') >= 5 && oneWay(after, 'n') && between(after, 'off') >= 5 && oneWay(after, 'off'), { len: after.length, first: after[0], end, mid: [between(after, 'n'), between(after, 'off')] });
       /* a record just pulled is not checked again out loud, and Today is drawn once for an answer that changed nothing */
       const fresh = await page.evaluate(() => new Promise((res) => { let n = 0, seen = false; const o = window.fuRenderNow; window.fuRenderNow = function () { n++; if (fuLiftBusy) seen = true; return o.apply(this, arguments); };
         document.dispatchEvent(new Event('visibilitychange')); setTimeout(() => { window.fuRenderNow = o; res({ n, seen, ex: document.querySelector('#fuExercise small').textContent }); }, 2000); }));
@@ -1102,12 +1122,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
        listing. It is absolute and opens a new tab, because a Home Screen app
        has no back button to leave a page opened inside it. */
     await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    await page.click('#fuRowSet'); await settle(page);
     const priv = await page.evaluate(() => { const a = document.querySelector('#fuPriv'); if (!a) return null; const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), t: a.target, h: r.height }; });
-    ok('You links the privacy policy, absolute and in a new tab, at a 44px target', !!priv && priv.href === 'https://niko-999.github.io/fuel2/privacy.html' && priv.t === '_blank' && priv.h >= 44, priv);
+    ok('Settings on You links the privacy policy, absolute and in a new tab, at a 44px target', !!priv && priv.href === 'https://niko-999.github.io/fuel2/privacy.html' && priv.t === '_blank' && priv.h >= 44, priv);
     {
       /* A WAY TO REACH US in the app itself, the one address the policy and the terms name */
       const mail = await page.evaluate(() => { const a = document.querySelector('#fuMail'); if (!a) return null; const r = a.getBoundingClientRect(); return { href: a.getAttribute('href'), h: r.height, t: a.textContent.trim() }; });
-      ok('You carries Contact us, an email to the one support address, at a 44px target', !!mail && /^mailto:fuel2support@gmail\.com\b/.test(mail.href) && /Contact us/.test(mail.t) && mail.h >= 44, mail);
+      ok('and carries Contact us, an email to the one support address, at a 44px target', !!mail && /^mailto:fuel2support@gmail\.com\b/.test(mail.href) && /Contact us/.test(mail.t) && mail.h >= 44, mail);
     }
     {
       /* ACKNOWLEDGEMENTS: each licence that asks for a credit gets one, linked out */
@@ -1117,7 +1138,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('You > Acknowledgements credits Open Food Facts (ODbL), fatsecret, the Australian Food Composition Database (FSANZ, CC BY 4.0) and Inter (SIL OFL 1.1), each linked out at a 44px target', ack.length === 4 && by('Powered by fatsecret').href === 'https://www.fatsecret.com' && /Open Database Licence \(ODbL\)/.test(by('Open Food Facts').s) && by('Open Food Facts').href === 'https://world.openfoodfacts.org' && /Food Standards Australia New Zealand, CC BY 4\.0/.test(by('Australian Food Composition Database').s) && /^https:\/\/www\.foodstandards\.gov\.au\//.test(by('Australian Food Composition Database').href) && /SIL Open Font License 1\.1/.test(by('Inter').s) && by('Inter').href === 'https://niko-999.github.io/arc/fonts/OFL.txt' && ack.every((a) => a.t === '_blank' && a.h >= 44), ack);
       const ofl = await page.evaluate(() => fetch('/arc/fonts/OFL.txt').then((r) => r.ok ? r.text() : ''));
       ok('and the licence it links is the one that ships beside the font', /The Inter Project Authors/.test(ofl) && /SIL OPEN FONT LICENSE Version 1\.1/.test(ofl));
-      await page.keyboard.press('Escape'); await settle(page);
+      await page.keyboard.press('Escape'); await settle(page); await page.keyboard.press('Escape'); await settle(page);
     }
     const pp = await c.newPage();
     await pp.goto(`${BASE}/fuel2/privacy.html`);
@@ -1292,12 +1313,34 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.evaluate(() => { delete S.log[ymd(addDays(today(), -1))]; fuCloseAll(); fuSave(); fuRender(); }); await page.waitForTimeout(450);
       /* the + on a food in the add sheet logs it at once, at the amount
          last logged, and leaves the sheet up for the next one */
-      /* THE WEEK ON TARGET IS A BAR A DAY, never more circles under the ring:
-         seven dates, a ring each, the day shown picked out */
+      /* THE WEEK IS SEVEN LETTERS WITH A MARK EACH, and the day's name turns them into their
+         dates, a ring each; both ways it is the same seven days and the same presses */
       {
-        const st = await page.evaluate(() => { const c = document.getElementById('fuStreak'); const bs = [...c.querySelectorAll('.fu-std button')], mon = fuMonday(parseYmd(fuDay)); const bars = bs.map((b, j) => { const r = b.querySelector('.fu-wkr').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), +b.querySelector('.fu-wkr b').textContent === addDays(mon, j).getDate() && b.dataset.k === ymd(addDays(mon, j)), b.querySelectorAll('svg circle').length, Math.round(b.getBoundingClientRect().height)]; });
-          return { bars, sel: bs.filter((b) => b.classList.contains('is-sel')).map((b) => b.dataset.k).join(), day: fuDay, now: bs.filter((b) => b.classList.contains('is-now')).length, ahead: bs.filter((b) => b.disabled).every((b) => b.dataset.k > tk()) && bs.filter((b) => !b.disabled).every((b) => b.dataset.k <= tk()), named: bs.every((b) => /^\w+day \d+ \w+, /.test(b.getAttribute('aria-label'))), label: c.getAttribute('aria-label'), head: c.querySelectorAll('.fu-sth, .fu-stt').length, kids: c.children.length }; });
-        ok('the week is its seven dates, a ring each and a real press target, the day shown picked out and the days ahead not pressable', st.bars.length === 7 && st.bars.every((b) => b[0] === 32 && b[1] === 32 && b[2] && b[3] >= 1 && b[4] >= 44) && st.sel === st.day && st.now <= 1 && st.ahead && st.named && / of 7 /.test(st.label) && st.head === 0 && st.kids === 1, st);
+        const wkNow = () => page.evaluate(() => { const c = document.getElementById('fuStreak'); const bs = [...c.querySelectorAll('.fu-std button')], mon = fuMonday(parseYmd(fuDay)); const bars = bs.map((b, j) => { const q = b.querySelector('.fu-wkr'), i = b.querySelector('i'), r = q && q.getBoundingClientRect(); return [q ? Math.round(r.width) : 0, q ? Math.round(r.height) : 0, b.dataset.k === ymd(addDays(mon, j)) && (!q || +q.querySelector('b').textContent === addDays(mon, j).getDate()), b.querySelectorAll('svg circle').length, Math.round(b.getBoundingClientRect().height), i ? Math.round(i.getBoundingClientRect().width) : 0]; });
+          return { bars, t: bs.map((b) => b.firstChild.textContent).join(), sel: bs.filter((b) => b.classList.contains('is-sel')).map((b) => b.dataset.k).join(), day: fuDay, now: bs.filter((b) => b.classList.contains('is-now')).length, ahead: bs.filter((b) => b.disabled).every((b) => b.dataset.k > tk()) && bs.filter((b) => !b.disabled).every((b) => b.dataset.k <= tk()), named: bs.every((b) => /^\w+day \d+ \w+, /.test(b.getAttribute('aria-label'))), label: c.getAttribute('aria-label'), exp: document.querySelector('#fuDates').getAttribute('aria-expanded'), nav: c.querySelectorAll('.fu-wkh .fu-rb').length, card: c.classList.contains('fu-card') }; });
+        const same = (s) => s.sel === s.day && s.now <= 1 && s.ahead && s.named && / of 7 /.test(s.label) && s.bars.length === 7 && s.bars.every((b) => b[2] && b[4] >= 44) && !s.card;
+        const s0 = await wkNow(); await page.click('#fuDates'); await settle(page); const s1 = await wkNow();
+        ok('the week is seven letters with a mark each, a dash under the day shown, a real press target each, and the days ahead not pressable', same(s0) && s0.t === 'M,T,W,T,F,S,S' && s0.exp === 'false' && s0.nav === 0 && s0.bars.every((b, j) => b[0] === 0 && b[5] === (s0.bars.indexOf(b) === [...s0.bars.keys()].find((q) => s0.bars[q][5] === 18) ? 18 : 6)) && s0.bars.filter((b) => b[5] === 18).length === 1, s0);
+        ok('the day\'s name turns them into their dates, a ring each, with the weeks either side behind an arrow', same(s1) && s1.exp === 'true' && s1.t === 'Mon,Tue,Wed,Thu,Fri,Sat,Sun' && s1.nav === 2 && s1.bars.every((b) => b[0] === 32 && b[1] === 32 && b[3] >= 1), s1);
+        const wv = await page.evaluate(() => { const q = () => [...document.querySelectorAll('#fuStreak > .fu-std button')].map((b) => b.dataset.k), nx = () => document.querySelector('[aria-label="Week after"]'), a = q(), d0 = fuDay, dis = nx().disabled; document.querySelector('[aria-label="Week before"]').click(); const b = q(), foc = document.activeElement.getAttribute('aria-label'), d1 = fuDay, dis2 = nx().disabled; nx().click(); return { back: b[0] === ymd(addDays(parseYmd(a[0]), -7)) && b[6] === ymd(addDays(parseYmd(a[0]), -1)), held: d0 === d1, dis, dis2, foc, home: q().join() === a.join() }; });
+        /* THE DATES FADE, IN AND OUT, on request: read every frame, their height and how solid they
+           are take many values between shut and open, both ways, and nothing of
+           what faded out is left behind. With less motion asked for, both are there at once */
+        const fade = (btn, box, inner) => page.evaluate(([btn, box, inner]) => new Promise((res) => { const L = [], t0 = performance.now(); document.querySelector(btn).click(); (function f() { const e = document.querySelector(box); L.push([e.getBoundingClientRect().height, +getComputedStyle(e.querySelector(inner)).opacity]); if (performance.now() - t0 < 700) requestAnimationFrame(f); else { const mid = (i) => { const v = L.map((x) => x[i]), a = Math.min(...v), b = Math.max(...v); return new Set(v.filter((x) => x > a + .02 && x < b - .02)).size; }; res({ h: mid(0), o: mid(1), end: L[L.length - 1], left: document.querySelectorAll('.fu-wkold').length, days: document.querySelectorAll('.fu-std button').length }); } })(); }), [btn, box, inner]);
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        const fo = [await fade('#fuDates', '#fuStreak', '.fu-std'), await fade('#fuDates', '#fuStreak', '.fu-std')];
+        ok('the dates fade and slide, open and shut, and leave nothing behind', fo.every((x) => x.h >= 4 && x.o >= 4 && x.left === 0 && x.days === 7) && fo[0].end[1] === 1 && fo[1].end[1] === 1 && fo[0].end[0] !== fo[1].end[0], fo);
+        /* and the card the ring opens fades in and out the same way */
+        const pin = await moveFr(page, '#fuDayCal', 'opacity', 500, () => page.click('#fuCalOpen')), pout = await moveFr(page, '#fuDayCal', 'opacity', 600, () => page.keyboard.press('Escape'));
+        ok('the card the ring opens fades in and fades out, and is gone after', midN(pin, .02, .98) >= 3 && lastNum(pin) === 1 && midN(pout, .02, .98) >= 3 && pout[pout.length - 1] === 'X', { pin: pin.length, pout: pout.slice(-3) });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        const fs = [await fade('#fuDates', '#fuStreak', '.fu-std'), await fade('#fuDates', '#fuStreak', '.fu-std')];
+        ok('and with less motion asked for it is there at once', fs.every((x) => x.h === 0 && x.o === 0 && x.left === 0), fs);
+        await page.emulateMedia({ reducedMotion: null });
+        const bare = await page.evaluate(() => ['#fuDates', '[aria-label="Week before"]', '[aria-label="Week after"]'].map((q) => { const e = document.querySelector(q), c = getComputedStyle(e), r = e.getBoundingClientRect(); return [c.backgroundColor, c.boxShadow, c.borderTopWidth, !!e.querySelector('svg'), q === '#fuDates' || Math.min(r.width, r.height) >= 44].join(); }));
+        ok('every arrow on Today is only the arrow: no box, circle or shadow round it, and still a real press', new Set(bare).size === 1 && bare[0] === 'rgba(0, 0, 0, 0),none,0px,true,true', bare);
+        ok('an arrow turns the week and leaves the day alone, and there is no week after this one', wv.back && wv.held && wv.dis && !wv.dis2 && wv.foc === 'Week before' && wv.home, wv);
+        await page.click('#fuDates'); await settle(page);
       }
       /* a Recent long enough to reach the foot of the sheet, or the message
          check below is true of any layout at all */
@@ -1423,7 +1466,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.click('[data-meal="b"] .fu-add'); await page.waitForTimeout(450);
       await page.click('#fuRecent .fu-qadd >> nth=0'); await page.waitForTimeout(350);
       const hd = await page.evaluate(() => { const T = document.getElementById('fuToast'), t = T.getBoundingClientRect();
-        return { up: T.classList.contains('is-up'), t: [t.left, t.top, t.right, t.bottom].map(Math.round), ctl: [...document.querySelectorAll('#fuAdd .fu-sh-hd button')].map((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && b.contains(e)); }),
+        return { up: T.classList.contains('is-up'), t: [t.left, t.top, t.right, t.bottom].map(Math.round), ctl: [...document.querySelectorAll('#fuAdd .fu-sh-hd button:not(.fu-mealtap)')].map((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && b.contains(e)); }),
           rows: [...document.querySelectorAll('#fuAddBody .fu-frw, #fuAddBody .fu-row, #fuAddBody input')].filter((r) => { const b = r.getBoundingClientRect(); return b.height && b.top < t.bottom && b.bottom > t.top; }).length,
           sp: (() => { const p = T.querySelector('span'), h = (document.querySelector('#fuAddMeal') || document.querySelector('#fuAdd h2')).getBoundingClientRect(); return { msg: p.textContent, cut: p.scrollWidth > p.clientWidth + 1, peek: Math.round(Math.max(t.left - h.left, h.right - t.right)) }; })() }; });
       /* AND IT SAYS WHAT IT IS ABOUT. "Added Woolworths chicken br..." hid
@@ -1456,7 +1499,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const held = await page.$eval('#fuSum .fu-mid b', (b) => b.textContent);
       await ringFr(page); await page.keyboard.press('Escape'); const rf = await ringFrEnd(page);
       const want = await page.evaluate(() => { const t = fuDayTot(tk()), g = fuTarget(tk()); return { n: Math.round(g.k - t.k) }; });
-      ok('under a sheet the ring holds what it showed, and as the sheet goes the figure, the arc and the macro bars each move there one way through many values', held === r0 && rf.length > 10 && rf[rf.length - 1].n === want.n && between(rf, 'n') >= 5 && oneWay(rf, 'n') && between(rf, 'off') >= 5 && oneWay(rf, 'off') && barsMove(rf), { r0, held, len: rf.length, first: rf[0], last: rf[rf.length - 1], want, mid: [between(rf, 'n'), between(rf, 'off')] });
+      ok('under a sheet the ring holds what it showed, and as the sheet goes the figure and the arc each move there one way through many values', held === r0 && rf.length > 10 && rf[rf.length - 1].n === want.n && between(rf, 'n') >= 5 && oneWay(rf, 'n') && between(rf, 'off') >= 5 && oneWay(rf, 'off'), { r0, held, len: rf.length, first: rf[0], last: rf[rf.length - 1], want, mid: [between(rf, 'n'), between(rf, 'off')] });
       await page.evaluate(() => { const d = fuDayW(tk()); d.e.pop(); fuSave(); fuRender(); document.getElementById('fuToast').classList.remove('is-up'); }); await ringRest(page);
     }
     /* the Calendar is the days alone: no Review stop beside them */
@@ -1944,7 +1987,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await bar(); await page.waitForTimeout(400);
     await page.click('#fuTrueNo'); await page.waitForTimeout(250);
     const mn = await page.evaluate(() => [...document.querySelectorAll('#fuTrueMenu .fu-popi')].map((x) => x.textContent));
-    ok('No asks what is wrong: macros, name or serving size', mn.join('|') === 'Wrong macros|Wrong name|Wrong serving size', mn);
+    ok('No asks what is wrong: macros, name or serving size', mn.join('|') === 'Macros|Name|Serving size', mn);
     await page.click('#fuTrueMac'); await page.waitForTimeout(450);
     const pre = await page.evaluate(() => ({ t: document.querySelector('#fuOwn h2').textContent, p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, w: fuOwnW.value, n: fuOwnN.value, at: document.activeElement && document.activeElement.id, go: fuOwnGo.textContent, ok: S.okbc.length, share: (document.getElementById('fuOwnShare') ? 'true' : 'none') }));
     ok('a fix of a product that was found does not offer to add it to the database', await page.locator('#fuOwnShare').count() === 0);
@@ -2191,28 +2234,26 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a hundred days is one plain colour with no foil: no rainbow, nothing turning or sliding, a colour for each hundred, and every number readable', !!plain && plain.conic === 0 && plain.slide.length === 0 && plain.old === 0 && !/, 0\)/.test(plain.num) && new Set(plain.tints.slice(4).map((x) => x.c)).size === 4 && plain.tints.every((x) => x.r >= 3), plain);
     await page.click('.fu-celx'); await page.waitForTimeout(400);
     const tier = await page.evaluate(() => document.getElementById('fuStreak').dataset.tier);
-    ok('at 120 it is the hundred\'s message, with 120 on it, and Today\'s streak card stays the plain accent', c2 && /1(19|20) days/.test(c2.n) && /^120 days in a row\. Triple digits/.test(c2.say) && tier === undefined, { c2, tier });
+    ok('at 120 it is the hundred\'s message, with 120 on it, and Today\'s week stays the plain accent', c2 && /1(19|20) days/.test(c2.n) && /^120 days in a row\. Triple digits/.test(c2.say) && tier === undefined, { c2, tier });
     {
       /* TODAY'S STREAK CARD HAS NO LIGHT OF ITS OWN, at any run: the rim,
          glow and shimmer live on the celebration and a friend's card. The
          card is the accent and nothing else, so nothing on it animates */
-      const st = await page.evaluate(() => { const c = document.getElementById('fuStreak'); return { anim: c.getAnimations({ subtree: true }).map((a) => a.animationName), shadow: getComputedStyle(c).boxShadow, card: getComputedStyle(document.getElementById('fuSum')).boxShadow }; });
-      ok('at a mythic run Today\'s streak card still has no animation and no glow', st.anim.length === 0 && st.shadow === st.card, st);
-      /* THE STREAK STANDS BESIDE TODAY, where the week card's own heading was: the number, its
-         words and the flame, in the accent, clear of the buttons. On another day it is not drawn,
-         and on a narrow phone its words go and the number and flame say it */
-      const stk = async () => page.evaluate(() => { const s = document.getElementById('fuStk'); if (!s) return null; const r = s.getBoundingClientRect(), h = document.querySelector('.fu-dayhd .fu-h1'), a = document.querySelector('.fu-dayhd .fu-arr').getBoundingClientRect(), w = s.querySelector('.fu-stw');
-        const pr = document.createElement('i'); pr.style.color = 'var(--log-ink)'; document.body.appendChild(pr); const li = getComputedStyle(pr).color; pr.remove();
-        return { t: s.textContent, said: s.getAttribute('aria-label'), in: h.contains(s), words: !!w && w.getClientRects().length > 0, flame: s.querySelectorAll('svg').length, clear: r.right <= a.left - 4, level: Math.abs((r.top + r.bottom) / 2 - (h.getBoundingClientRect().top + h.getBoundingClientRect().bottom) / 2) < 6, col: getComputedStyle(s).color === li, anim: s.getAnimations({ subtree: true }).length, n: fuStreak(), sw: document.documentElement.scrollWidth }; });
-      const s390 = await stk();
-      ok('the streak stands beside Today: its number, its words and a flame in the accent, level with the name and clear of the buttons, with nothing on it moving', !!s390 && s390.in && s390.t === s390.n + '-day streak' && s390.said === s390.n + '-day streak' && s390.words && s390.flame === 1 && s390.clear && s390.level && s390.col && s390.anim === 0 && s390.n >= 100, s390);
-      await page.setViewportSize({ width: 320, height: 568 }); await settle(page);
-      const s320 = await stk();
-      ok('on a narrow phone its words go and the number and flame say it, still named in full, and nothing runs off the side', !!s320 && !s320.words && s320.said === s320.n + '-day streak' && s320.flame === 1 && s320.clear && s320.sw <= 320, s320);
-      await page.setViewportSize({ width: 390, height: 844 }); await settle(page);
-      await page.click('.fu-dayhd [aria-label="Day before"]'); await settle(page);
-      const sY = await page.evaluate(() => ({ stk: !!document.getElementById('fuStk'), h1: document.querySelector('.fu-dayhd .fu-h1').textContent }));
-      ok('another day has no streak beside its name: it is a fact about now, and that heading has a way back beside it', sY.stk === false && sY.h1 === 'Yesterday', sY);
+      const st = await page.evaluate(() => { const c = document.getElementById('fuStreak'); return { anim: c.getAnimations({ subtree: true }).map((a) => a.animationName), shadow: getComputedStyle(c).boxShadow }; });
+      ok('at a mythic run Today\'s week still has no animation and no glow', st.anim.length === 0 && st.shadow === 'none', st);
+      /* THE STREAK STANDS AT THE END OF TODAY'S LINE: a flame in the accent and its number, said in
+         full to a screen reader. On another day it is not drawn: the way back stands there */
+      const stk = async () => page.evaluate(() => { const s = document.getElementById('fuStk'); if (!s) return null; const r = s.getBoundingClientRect(), h = document.querySelector('.fu-dayhd .fu-h1').getBoundingClientRect(), k = document.getElementById('fuSum').getBoundingClientRect();
+        const pr = document.createElement('i'); pr.style.color = 'var(--log-ink)'; document.body.appendChild(pr); const li = getComputedStyle(pr).color; pr.remove(); const f = s.querySelector('svg');
+        return { t: s.textContent, said: s.getAttribute('aria-label'), flame: s.querySelectorAll('svg').length, clear: r.left >= h.right + 8, end: Math.abs(r.right - k.right) < 1, level: Math.abs((r.top + r.bottom) / 2 - (h.top + h.bottom) / 2) < 6, col: !!f && getComputedStyle(f).color === li, anim: s.getAnimations({ subtree: true }).length, n: fuStreak(), sw: document.documentElement.scrollWidth }; });
+      for (const w of [390, 320]) {
+        await page.setViewportSize({ width: w, height: w === 320 ? 568 : 844 }); await settle(page);
+        const q = await stk();
+        ok('at ' + w + ' the streak is a flame and its number at the end of Today\'s line, level with the name, said in full, with nothing on it moving', !!q && q.t === String(q.n) && q.said === q.n + '-day streak' && q.flame === 1 && q.clear && q.end && q.level && q.col && q.anim === 0 && q.n >= 100 && q.sw <= w, q);
+      }
+      await dayBefore(page);
+      const sY = await page.evaluate(() => ({ stk: !!document.getElementById('fuStk'), back: !!document.querySelector('.fu-dayhd .fu-back'), h1: document.querySelector('.fu-dayhd .fu-h1').textContent }));
+      ok('another day has no streak beside its name: it is a fact about now, and that heading has a way back beside it', sY.stk === false && sY.back && sY.h1 === 'Yesterday', sY);
       await page.evaluate(() => { fuDay = tk(); fuRender(); }); await settle(page);
     }
     const marks = await page.evaluate(() => [14, 15, 44, 60, 99, 100, 349, 365, 401].map((n) => fuStreakMark(n) + ':' + ((fuRarity(fuStreakMark(n)) || {}).n || '')).join());
@@ -2348,17 +2389,17 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
          phone changes */
       const chrome = () => page.evaluate(() => ({ mode: document.documentElement.getAttribute('data-mode'), tc: document.querySelector('meta[name="theme-color"]').getAttribute('content'), sb: [...document.querySelectorAll('meta[name="apple-mobile-web-app-status-bar-style"]')].map((m) => m.getAttribute('content')).join() }));
       const light = await chrome();
-      await page.click('.fu-sheet .fu-seg button[data-v="dark"]'); await settle(page);
+      await page.click('#fuModeC button[data-v="dark"]'); await settle(page);
       const dark = await chrome();
       await page.reload(); await page.waitForTimeout(500);
       const reload = await chrome();
       await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowLook'); await settle(page);
       await page.emulateMedia({ colorScheme: 'light' });
-      await page.click('.fu-sheet .fu-seg button[data-v="auto"]'); await settle(page);
+      await page.click('#fuModeC button[data-v="auto"]'); await settle(page);
       const autoL = await chrome();
       await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(200);
       const autoD = await chrome();
-      await page.click('.fu-sheet .fu-seg button[data-v="light"]'); await settle(page); await page.emulateMedia({ colorScheme: 'light' });
+      await page.click('#fuModeC button[data-v="light"]'); await settle(page); await page.emulateMedia({ colorScheme: 'light' });
       ok('theme-color and the status bar follow the face: on a press, before anything paints after a reload, and under Auto as the phone changes', light.mode === 'light' && light.tc === '#f6f3ee' && light.sb === 'default' && dark.mode === 'dark' && dark.tc === '#000000' && reload.tc === '#000000' && reload.sb === 'black-translucent' && autoL.mode === 'light' && autoL.tc === '#f6f3ee' && autoD.mode === 'dark' && autoD.tc === '#000000', { light, dark, reload, autoL, autoD });
       await page.keyboard.press('Escape'); await settle(page);
     }
@@ -2380,6 +2421,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     });
     await page.reload(); await settle(page);
     await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    await page.click('#fuRowSet'); await settle(page);
     const row0 = await txt(page, '#fuRowRemind');
     await page.click('#fuRowRemind'); await settle(page);
     await page.click('#fuRmTg'); await page.waitForTimeout(400);
@@ -2409,6 +2451,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       /* YOU > WATER: Daily goal committed by tapping First quick add leaves
          that box focused, the same element, every frame, and the 0.45 typed
          next lands in it */
+      await page.keyboard.press('Escape'); await settle(page);
       await page.click('#fuRowWater'); await settle(page);
       const ins = await page.$$('#fuWaterSet input');
       const was = await page.evaluate(() => [S.wa.goal, S.wa.adds[0]]);
@@ -2429,7 +2472,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* and in a browser there is no plugin, so no row */
     const { c, page } = await ctx({ v: 1, log: {} });
     await page.click('.fu-bar [data-v="you"]'); await settle(page);
-    ok('the website has no Reminders row, since only the app can schedule one', await page.locator('#fuRowRemind').count() === 0);
+    await page.click('#fuRowSet'); await settle(page);
+    ok('the website has no Reminders and no Voice AI in Settings, since only the app can do either', await page.locator('#fuRowUnits').count() === 1 && await page.locator('#fuRowRemind, #fuSetAi').count() === 0);
     await c.close();
   }
 
@@ -2444,7 +2488,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.selectOption('#fuAskD', { index: 1 });
     await page.click('#fuAskGo'); await settle(page);
     /* 10 × 80 + 6.25 × 180 − 5 × 30 + 5 = 1,780 × 1.375 = 2,448 */
-    ok('answered, the ring says what is left of 2,448', await page.locator('#fuAsk').count() === 0 && /left/.test(await txt(page, '.fu-ring small')) && await txt(page, '#fuGoal b') === '2,448', await txt(page, '#fuSum'));
+    ok('answered, the ring says what is left of 2,448', await page.locator('#fuAsk').count() === 0 && /left/.test(await txt(page, '.fu-ring small')) && (await calF(page)).fuGoal === '2,448', await txt(page, '#fuSum'));
     await page.reload(); await page.waitForTimeout(600);
     ok('and it is not asked again', await page.locator('#fuAsk').count() === 0);
     await c.close();
@@ -2511,14 +2555,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const rp = await page.evaluate((k) => { const raw = JSON.parse(localStorage.getItem(k)); return { goal: S.tg.goal, own: S.tg.own, disk: raw.tg.goal + '|' + JSON.stringify(raw.tg.own) }; }, KEY);
     ok('a stored target under 800 is dropped and an under-18\'s Lose reads as Maintain, written back', rp.goal === 'keep' && rp.own === null && rp.disk === 'keep|null', rp);
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuTargetCard'); await settle(page);
-    const u = await page.evaluate(() => ({ seg: [...document.querySelectorAll('#fuBodyBox .fu-seg button')].map((b) => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'), u18: (document.querySelector('#fuU18') || {}).textContent || '' }));
+    const u = await page.evaluate(() => ({ seg: [...document.querySelectorAll('#fuBodyBox .fu-gpk.is-3 button, #fuBodyBox > * > .fu-gpk.is-2 button')].map((b) => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'), u18: (document.querySelector('#fuU18') || {}).textContent || '' }));
     ok('under 18 the goals are Maintain and Gain, with the one line that says why', u.seg === 'Maintain*|Gain' && /^Under 18, Solva Food sets a target to maintain or gain, never to lose\. Talk to a doctor or dietitian before cutting calories\.$/.test(u.u18), u);
     /* typing an adult age brings Lose back, and a minor's age takes it away and the goal with it */
     await page.fill('#fuAge', '30'); await page.press('#fuAge', 'Tab'); await page.click('#fuYouTarget h2'); await settle(page);
-    const adult = await page.evaluate(() => ({ seg: [...document.querySelectorAll('#fuBodyBox .fu-seg button')].map((b) => b.textContent).join('|'), u18: !!document.querySelector('#fuU18') }));
-    await page.click('#fuBodyBox .fu-seg [data-v="lose"]'); await settle(page);
+    const adult = await page.evaluate(() => ({ seg: [...document.querySelectorAll('#fuBodyBox .fu-gpk.is-3 button, #fuBodyBox > * > .fu-gpk.is-2 button')].map((b) => b.textContent).join('|'), u18: !!document.querySelector('#fuU18') }));
+    await page.click('#fuBodyBox [data-v="lose"]'); await settle(page);
     await page.fill('#fuAge', '15'); await page.press('#fuAge', 'Tab'); await page.click('#fuYouTarget h2'); await settle(page);
-    const minor = await page.evaluate(() => ({ goal: S.tg.goal, seg: [...document.querySelectorAll('#fuBodyBox .fu-seg button')].map((b) => b.textContent).join('|') }));
+    const minor = await page.evaluate(() => ({ goal: S.tg.goal, seg: [...document.querySelectorAll('#fuBodyBox .fu-gpk.is-3 button, #fuBodyBox > * > .fu-gpk.is-2 button')].map((b) => b.textContent).join('|') }));
     ok('an adult age offers Lose again, and typing an age under 18 takes Lose and the goal with it', adult.seg === 'Lose|Maintain|Gain' && !adult.u18 && minor.goal === 'keep' && minor.seg === 'Maintain|Gain', { adult, minor });
     await page.keyboard.press('Escape'); await settle(page);
     await c.close();
@@ -2527,9 +2571,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* the first open's sheet: the same line, and the goal follows the age as it is typed */
     const { c, page } = await ctx(null, { ask: true });
     await page.waitForTimeout(600);
-    const segs = () => page.evaluate(() => [...document.querySelectorAll('#fuAskBody .fu-seg button')].map((b) => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'));
+    const segs = () => page.evaluate(() => [...document.querySelectorAll('#fuAskBody .fu-gpk button')].map((b) => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'));
     const note = await txt(page, '#fuAskNote');
-    await page.click('#fuAskBody .fu-seg [data-v="lose"]');
+    await page.click('#fuAskBody [data-v="lose"]');
     const s0 = await segs();
     await page.fill('#fuAskW', '60'); await page.fill('#fuAskH', '165'); await page.fill('#fuAskA', '16');
     const s1 = await segs(), u1 = await page.locator('#fuAskBody #fuU18').count();
@@ -2909,8 +2953,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* THE ONE BODY: the water sheet Today's card opens says what the tab says */
     await web.page.evaluate(() => { fuCloseAll(); }); await web.page.waitForTimeout(400);
     await web.page.click('#fuWater .fu-wbody'); await web.page.waitForTimeout(450);
-    const ws = await web.page.evaluate(() => ({ fig: document.querySelector('#fuWaterSheet .fu-fig').textContent, fill: !!document.querySelector('#fuWaterSheet .fu-wfill'), rows: document.querySelectorAll('#fuWaterSheet .fu-row').length, bumps: document.querySelectorAll('#fuWaterSheet .fu-wbumps').length }));
-    ok('the water sheet is the same body: the same figure, fill and list, and no second set of bottles over Today\'s', ws.fig === '0.7 L of 3 L' && ws.fill && ws.rows === 2 && ws.bumps === 0, ws);
+    const ws = await web.page.evaluate(() => ({ fig: document.querySelector('#fuWaterSheet .fu-fig').textContent, fill: !!document.querySelector('#fuWaterSheet .fu-wfill'), rows: document.querySelectorAll('#fuWaterSheet .fu-row').length, bumps: [...document.querySelectorAll('#fuWaterSheet .fu-wtiles button')].map((x) => (x.querySelector('svg') ? '' : 'no icon ') + x.textContent).join() }));
+    ok('the water sheet is the same body: the same figure, fill and list, and your two bottles and Custom as icons', ws.fig === '0.7 L of 3 L' && ws.fill && ws.rows === 2 && ws.bumps === '+600 ml,+1.5 L,Custom', ws);
     /* A SEARCH TYPED ON WATER IS HISTORY'S, and the box never moves */
     await web.page.evaluate(() => { fuCloseAll(); fuAddSheet('l', tk(), { tab: 'w' }); }); await web.page.waitForTimeout(450);
     const tabTop = await web.page.evaluate(() => Math.round(document.querySelector('.fu-atabs').getBoundingClientRect().top));
@@ -3033,7 +3077,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the add page: back top left, the meal in the middle, no meal bar, search then tabs then tiles', lay.back && !lay.x && lay.meal && !lay.seg && lay.order, lay);
     ok('the tabs are History, My Meals, My Recipes and Water, opening on History: there is no My Foods', lay.tabs.join() === 'History,My Meals,My Recipes,Water' && lay.on === 'History', lay);
     ok('Barcode scan is first and Quick add last', lay.tiles[0] === 'Barcode scan' && lay.tiles[3] === 'Quick add', lay.tiles);
-    await page.selectOption('#fuAddMeal select', 'l'); await page.waitForTimeout(200);
+    /* WHICH MEAL IS FOUR ICONS, the one it is on lit, on request: it was the phone's wheel of four words */
+    await page.click('#fuAddMeal'); await page.waitForTimeout(450);
+    const wm = await page.evaluate(() => ({ t: [...document.querySelectorAll('#fuWhich .fu-popi')].map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join(), own: new Set([...document.querySelectorAll('#fuWhich svg')].map((x) => x.innerHTML)).size, said: document.querySelector('#fuAddMeal .fu-mealtap').getAttribute('aria-label') }));
+    await page.evaluate(() => { const b = document.querySelectorAll('#fuWhich .fu-popi')[1]; if (b) b.click(); }); await page.waitForTimeout(400);
+    ok('the meal at the top opens a card of the four, an icon each, with the one it is on lit', /^Breakfast\*?,Lunch\*?,Dinner\*?,Snacks\*?$/.test(wm.t) && (wm.t.match(/\*/g) || []).length === 1 && wm.own === 4 && wm.t.indexOf(wm.said.replace('Meal, ', '') + '*') >= 0 && await page.locator('#fuWhich').count() === 0, wm);
     ok('the meal in the middle changes the meal', await txt(page, '#fuAddMeal span') === 'Lunch' && /lunch/.test(await page.getAttribute('#fuAdd', 'aria-label')));
     await page.selectOption('#fuAddMeal select', 'd'); await page.waitForTimeout(200);
     await page.click('#fuTabR'); await page.waitForTimeout(300);
@@ -3426,7 +3474,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       var out = [];
       Array.from({ length: 40 }, (_, i) => 100 + i * 13.37).forEach(function (kk) {
         fuDayW(tk()).e = [{ id: 'a' + kk, m: 'b', fd: fuCleanFood({ id: 'x' + kk, n: 'thing', per: { g: 100, p: 0, c: 0, f: 0, k: kk }, sv: [{ n: '100 g', m: 1 }] }), sn: '100 g', sm: 1, q: 1, t: 1 }];
-        fuRender(); var b = [document.querySelector('#fuGoal b').textContent, document.querySelector('#fuEaten b').textContent, fuE(fuRing.to.n)]; out.push(b);
+        fuRender(); var F = fuCalFigs(tk()), b = [F[1].v, F[0].v, fuE(fuRing.to.n)]; out.push(b);
       });
       S.un.e = 'kcal'; fuDayW(tk()).e = []; S.tg.own = null; fuSave(); fuRender(); return out; });
     ok('in kJ, Left is exactly Goal less Eaten as they are printed, on every day tried', lf.length === 40 && lf.every((b) => num(b[0]) - num(b[1]) === num(b[2])), lf);
@@ -3451,7 +3499,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a sliver of a saved meal is a hundredth on its own serving, the least an entry holds, never an entry the store drops', tiny.a.sn === '100 g' && tiny.a.q === 0.01 && tiny.b.q === 0.01 && tiny.b.sm === 1 && tiny.b.sn === '1 serving', tiny);
     const sign = await page.evaluate(() => { S.un.e = 'kJ'; S.tg.own = { p: 150, c: 165, f: 60 }; var out = null;
       for (var i = 0; i < 400 && !out; i++) { var kk = 1799.3 + i * 0.0137; fuDayW(tk()).e = [{ id: 'z', m: 'b', fd: fuCleanFood({ id: 'zz', n: 'thing', per: { g: 0, p: 0, c: 0, f: 0, k: kk }, sv: [{ n: '1 serving', m: 1 }] }), sn: '1 serving', sm: 1, q: 1, t: 1 }];
-        fuRender(); var rows = ['#fuGoal b', '#fuEaten b'].map((q) => +document.querySelector(q).textContent.replace(/[^\d]/g, ''));
+        fuRender(); var rows = [1, 0].map((q) => +fuCalFigs(tk())[q].v.replace(/[^\d]/g, ''));
         var sum = rows[0] - rows[1], wd = fuWidgetDay(tk(), fuDayTot(tk())), ring = document.querySelector('#fuSum .fu-mid small').textContent;
         if (/left/.test(wd.lab) !== (sum >= 0) || /left/.test(ring) !== (sum >= 0) || /over/.test(ring) !== (sum < 0) || +fuE(fuRing.to.n).replace(/[^\d]/g, '') !== Math.abs(sum)) out = { kk, rows, sum, wd: wd.lab, ring, n: fuRing.to.n }; }
       S.un.e = 'kcal'; fuDayW(tk()).e = []; S.tg.own = null; fuSave(); fuRender(); return out; });
@@ -3874,25 +3922,32 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       S.tg = { goal: 'keep', cm: 180, age: 31, sex: 'm', act: 1, own: { p: 160, c: 220, f: 60 } }; fuSaveNow(); fuRender();
     });
     await seed(); await ringRest(page);
+    /* it is in the card the ring opens: nothing about a cheat day is on Today until then */
+    ok('there is no cheat day on Today to press until the ring is', await page.locator('#fuCheat').count() === 0 && !/cheat/i.test(await page.evaluate(() => document.querySelector('.fu-dayhd').outerHTML)));
+    await page.evaluate(() => { fuWkO = true; fuRender(); });
+    /* the press as a person makes it: the ring, the slice, and away. What the slice looked like is kept */
+    const slice = async () => { await calOpen(page); await page.click('#fuCheat'); await page.waitForTimeout(400); const v = await page.evaluate(() => { const b = document.querySelector('#fuCheat'), pr = document.createElement('i'); pr.style.color = 'var(--ch)'; document.body.appendChild(pr); const ch = getComputedStyle(pr).color; pr.remove(); return { ck: b.getAttribute('aria-checked'), t: b.textContent, lit: getComputedStyle(b.querySelector('i')).backgroundColor === ch, svg: !!b.querySelector('svg'), foc: document.activeElement === b }; }); await page.keyboard.press('Escape'); await settle(page); await ringRest(page); return v; };
     const see = () => page.evaluate(() => { const q = (x) => document.querySelector(x), css = (x, p) => q(x) && getComputedStyle(q(x))[p];
       const pr = document.createElement('i'); pr.style.color = 'var(--ch)'; document.body.appendChild(pr); const ch = getComputedStyle(pr).color; pr.remove();
-      return { ch, on: q('#fuCheat').getAttribute('aria-pressed'), btn: css('#fuCheat', 'backgroundColor') === ch, ring: css('#fuSum .fu-arc', 'stroke') === ch, bar: css('.fu-std .is-now .a', 'stroke') === ch,
+      return { ch, on: String(S.cheat.indexOf(fuDay) >= 0), said: q('#fuCalOpen').getAttribute('aria-label'), ring: css('#fuSum .fu-arc', 'stroke') === ch, bar: css('.fu-std .is-now .a', 'stroke') === ch,
         figs: [q('.fu-stc').getAttribute('aria-label'), q('#fuSum').textContent].join('|'), rec: S.cheat.slice() }; });
     const a = await see();
-    await page.click('#fuCheat'); await ringRest(page); const b = await see();
-    ok('before the press nothing on Today is the cheat colour', a.on === 'false' && !a.btn && !a.ring && !a.bar && !a.rec.length, a);
-    ok('one press marks today: the button, the ring and the day in the week all turn', b.on === 'true' && b.btn && b.ring && b.bar && b.rec.join() === t, b);
+    const sl = await slice(), b = await see();
+    ok('before the press nothing on Today is the cheat colour', a.on === 'false' && !a.ring && !a.bar && !a.rec.length, a);
+    ok('one press on the slice marks today: the slice lights and says On, the ring and the day in the week turn, and the ring says so aloud', sl.ck === 'true' && sl.lit && sl.svg && sl.foc && /^On/.test(sl.t) && b.on === 'true' && b.ring && b.bar && /cheat day/.test(b.said) && !/cheat/.test(a.said) && b.rec.join() === t, { sl, b });
     ok('and not one figure moves: the streak, the goal, what is left and the macros', a.figs === b.figs && /\d/.test(a.figs), { a: a.figs, b: b.figs });
-    ok('a slice names nothing, so the press says what it did', /cheat day/i.test(await txt(page, '#fuToast')), await txt(page, '#fuToast'));
-    await page.click('#fuToday .fu-rb[aria-label="Day before"]'); await settle(page);
-    const y0 = await see(); await page.click('#fuCheat'); await settle(page); const y1 = await see();
+    ok('and the press says what it did', /cheat day/i.test(await txt(page, '#fuToast')), await txt(page, '#fuToast'));
+    await dayBefore(page);
+    const y0 = await see(); await slice(); const y1 = await see();
     ok('a day you forgot is marked by going back to it, and is its own', y0.on === 'false' && y1.on === 'true' && y1.rec.length === 2, { y0: y0.rec, y1: y1.rec });
-    /* four controls and the longest day name share that row */
+    /* the letters carry it too */
+    const lt = await page.evaluate(() => { fuWkO = false; fuRender(); const pr = document.createElement('i'); pr.style.color = 'var(--ch)'; document.body.appendChild(pr); const ch = getComputedStyle(pr).color; pr.remove(); return [...document.querySelectorAll('.fu-std .is-ch i')].map((i) => getComputedStyle(i).backgroundColor === ch); });
+    ok('its mark in the week is the cheat colour', lt.length >= 1 && lt.every(Boolean), lt);
+    /* the longest name a day can have shares its line with the way back */
     for (const w of [390, 320]) {
       await page.setViewportSize({ width: w, height: 844 });
-      const h = await page.evaluate(() => { const h1 = document.querySelector('#fuToday h1'); h1.textContent = 'Wednesday'; const sub = document.querySelector('#fuDate'); const short = / \d+ [A-Z][a-z]{2}$/.test(sub.textContent); sub.textContent = 'Wednesday 23 Sep'; const r = document.createRange(); r.selectNodeContents(h1); const H = r.getBoundingClientRect();
-        const bs = [...document.querySelectorAll('.fu-arr button')].map((x) => x.getBoundingClientRect()); return { over: document.documentElement.scrollWidth - innerWidth, gap: Math.round(bs[0].left - Math.max(H.right, (() => { const q = document.createRange(); q.selectNodeContents(sub); return q.getBoundingClientRect().right; })())), lines: Math.round(H.height / 30), short, sub: Math.round(sub.getBoundingClientRect().height), left: Math.round(bs[0].left), right: bs[bs.length - 1].right <= innerWidth - 12, rx: bs[bs.length - 1].right, n: bs.length, tops: new Set(bs.map((x) => Math.round(x.top))).size, w: Math.min(...bs.map((x) => Math.round(x.width))) }; });
-      ok('the day row holds all four buttons at ' + w, h.n === 4 && h.over <= 0 && h.gap >= 4 && h.lines === 1 && h.sub <= 22 && (w === 320 || h.short) && h.right && h.tops === 1 && h.w >= 40, h);
+      const h = await page.evaluate(() => { fuDay = ymd(new Date(2026, 8, 23)); fuRender(); const n = document.querySelector('#fuDates').getBoundingClientRect(), b = document.querySelector('.fu-back').getBoundingClientRect(), t = document.querySelector('#fuDates').textContent; const o = { t, gap: Math.round(b.left - n.right), over: document.documentElement.scrollWidth - innerWidth, one: n.height < 40, right: b.right <= innerWidth - 12, h: Math.round(b.height) }; fuDay = tk(); return o; });
+      ok('a day further back says its own date, on one line beside the way back, at ' + w, h.t === 'Wed 23 Sep' && h.gap >= 8 && h.over <= 0 && h.one && h.right && h.h >= 40, h);
     }
     await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => fuRender());
     await page.reload(); await page.waitForTimeout(500);
@@ -3907,10 +3962,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const c1 = await cal(), want = b.rec.concat(y1.rec).filter((k, i, l) => l.indexOf(k) === i && k.slice(0, 7) === t.slice(0, 7)).sort();
     ok('it is kept across a reload, and each marked day, and only those, has its bar, its light and today\'s outline in the cheat colour', c1.days.join() === want.join() && c1.bars.join() === want.join() && want.length > 0 && c1.glow === want.length && c1.edge && c1.said, { c1, want });
     ok('the month lists them under it, newest first, with what was eaten', c1.n === String(want.length) && c1.list.length === want.length && c1.list[0].includes(' ' + (+t.slice(8)) + ' ') && c1.list.every((x) => /kcal$/.test(x)) && c1.h >= 44, c1);
-    await page.click('#fuCheats button'); await settle(page);
+    await page.evaluate(() => { fuWkO = true; }); await page.click('#fuCheats button'); await settle(page);
     ok('a press on one opens that day', (await see()).on === 'true' && !(await page.isHidden('#fuToday')));
-    await page.click('#fuCheat'); await settle(page); const off = await see();
-    ok('a second press takes the mark off', off.on === 'false' && !off.ring && !off.rec.includes(t), off);
+    const so = await slice(), off = await see();
+    ok('a second press takes the mark off', so.ck === 'false' && !so.lit && /^Off/.test(so.t) && off.on === 'false' && !off.ring && !off.rec.includes(t), off);
     await page.evaluate(() => { S.cheat = []; fuSaveNow(); }); const c2 = await cal();
     ok('a month without one draws no list, and its totals are the same', c2.list === null && !c2.days.length && !c2.bars.length && !c2.edge && c2.lit === c1.lit && c2.sum === c1.sum, { c1: c1.sum, c2: c2.sum });
     /* marked with nothing eaten: no light, but the mark still shows */
@@ -3951,22 +4006,20 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       S.log = {}; [0, 1, 2, 3, 4, 5, 6, 7, 8].forEach((n) => { S.log[day(n)] = { e: [{ id: 'z' + n, m: 'l', fd, sn: '100 g', sm: 1, q: 2, t: 1 }, { id: 'y' + n, m: 'l', fd: fb, sn: '100 g', sm: 1, q: 1, t: 2 }], w: [] }; });
       S.tg = { goal: 'keep', cm: 180, age: 31, sex: 'm', act: 1, own: { p: 160, c: 220, f: 60 } }; fuSaveNow(); fuRender(); });
     await ringRest(page);
-    /* THE RING BESIDE ITS MACROS: what is left in a whole ring, a line a macro at its right,
-       and under a rule the sum read across; the arc is the share eaten */
+    /* ONE RING AND ITS MACROS UNDER IT, on the page with no card round them; the arc is the share eaten */
     const g = await page.evaluate(() => { const q = (x) => document.querySelector(x), r = (x) => q(x).getBoundingClientRect(), t = fuDayTot(tk()), tg = fuTarget(tk()), a = q('#fuSum .fu-arc');
-      const tx = (x) => { const rg = document.createRange(); rg.selectNodeContents(q(x)); return rg.getBoundingClientRect(); }, rg = r('#fuSum .fu-ring'), mc = r('#fuMac'), tt = r('#fuSum .fu-tot'), mb = tx('#fuSum .fu-mid b');
-      return { eaten: q('#fuEaten b').textContent, goal: q('#fuGoal b').textContent, mid: q('#fuSum .fu-mid b').textContent, lbl: q('#fuSum .fu-mid small').textContent, off: parseFloat(a.style.strokeDashoffset), want: FU_CIRC * (1 - Math.min(1, t.k / tg.k)), circ: FU_CIRC, da: a.getAttribute('stroke-dasharray'), rot: a.getAttribute('transform'),
-        round: Math.abs(rg.width - rg.height) < .6, side: rg.right < mc.left && Math.abs((rg.top + rg.bottom) / 2 - (mc.top + mc.bottom) / 2) < 1.5, cen: Math.abs((mb.left + mb.right) / 2 - (rg.left + rg.right) / 2) < 1 && mb.left > rg.left + rg.width * .1 && mb.right < rg.right - rg.width * .1,
-        order: tt.top >= Math.max(rg.bottom, mc.bottom) && tx('#fuEaten').right < tx('#fuGoal').left && Math.abs(r('#fuEaten').left - rg.left) < 1 && Math.abs(r('#fuGoal').right - mc.right) < 1 && Math.abs(r('#fuEaten').top - r('#fuGoal').top) < 1,
-        rows: [...document.querySelectorAll('#fuMac > div')].map((d) => { const n = d.querySelector('.fu-mn').getBoundingClientRect(), v = d.querySelector('.fu-mv').getBoundingClientRect(), k = d.querySelector('.fu-trk').getBoundingClientRect(); return [Math.round(n.left - mc.left), Math.round(mc.right - v.right), Math.round(k.left - mc.left), Math.round(mc.right - k.right), k.top >= Math.max(n.bottom, v.bottom) - 4, v.left > n.right]; }),
-        old: document.querySelectorAll('#fuSum .fu-gs, #fuSum .fu-sum, #fuSum .fu-eq, #fuSum .fu-trs').length }; });
-    ok('what is left is in a whole ring on the left with its macros down the right, each a name at the left of its line and its figures at the end, over the bar', g.round && g.side && g.cen && /left$/.test(g.lbl) && g.rows.length === 3 && g.rows.every((x) => x[0] === 0 && x[1] === 0 && x[2] === 0 && x[3] === 0 && x[4] && x[5]) && g.old === 0, g);
-    ok('under them the sum reads across, eaten from the ring\'s edge to the goal at the macros\' edge, and what is left is their difference', g.order && num(g.goal) - num(g.eaten) === num(g.mid) && num(g.mid) > 0, g);
+      const tx = (x) => { const rg = document.createRange(); rg.selectNodeContents(q(x)); return rg.getBoundingClientRect(); }, rg = r('#fuSum .fu-ring'), mc = r('#fuMac'), sm = r('#fuSum'), mb = tx('#fuSum .fu-mid b');
+      return { eaten: fuCalFigs(tk())[0].v, goal: fuCalFigs(tk())[1].v, mid: q('#fuSum .fu-mid b').textContent, lbl: q('#fuSum .fu-mid small').textContent, off: parseFloat(a.style.strokeDashoffset), want: FU_CIRC * (1 - Math.min(1, t.k / tg.k)), circ: FU_CIRC, da: a.getAttribute('stroke-dasharray'), rot: a.getAttribute('transform'),
+        round: Math.abs(rg.width - rg.height) < .6, side: rg.bottom < mc.top && Math.abs((rg.left + rg.right) / 2 - (sm.left + sm.right) / 2) < 1 && rg.width >= sm.width * .5, bare: getComputedStyle(q('#fuSum')).boxShadow === 'none' && !q('#fuSum').classList.contains('fu-card'), cen: Math.abs((mb.left + mb.right) / 2 - (rg.left + rg.right) / 2) < 1 && mb.left > rg.left + rg.width * .1 && mb.right < rg.right - rg.width * .1,
+        rows: [...document.querySelectorAll('#fuMac > div')].map((d) => { const b = d.getBoundingClientRect(), n = tx('#fuMac [data-m="' + d.dataset.m + '"] .fu-mn'), v = tx('#fuMac [data-m="' + d.dataset.m + '"] .fu-mv'), c = (b.left + b.right) / 2; return [Math.abs((n.left + n.right) / 2 - c) < 1, Math.abs((v.left + v.right) / 2 - c) < 1, n.top >= v.bottom - 3, Math.round(b.width), Math.round(b.top)]; }),
+        old: document.querySelectorAll('#fuSum .fu-gs, #fuSum .fu-sum, #fuSum .fu-eq, #fuSum .fu-trs, #fuSum .fu-trk, #fuSum .fu-tot').length }; });
+    ok('what is left is in one whole ring in the middle of the page, half its width or more, with no card round it, and the three macros are equal columns under it, each a figure over its name', g.round && g.side && g.bare && g.cen && /left$/.test(g.lbl) && g.rows.length === 3 && g.rows.every((x) => x[0] && x[1] && x[2]) && new Set(g.rows.map((x) => x[3] + '/' + x[4])).size === 1 && g.old === 0, g);
+    ok('goal less eaten is the figure in it', num(g.goal) - num(g.eaten) === num(g.mid) && num(g.mid) > 0, g);
     ok('its arc is the whole circle from the top, and as much of it is drawn as was eaten of the goal', Math.abs(g.circ - 2 * Math.PI * 62) < 0.05 && g.da === '389.56 389.56' && /rotate\(-90 /.test(g.rot) && Math.abs(g.off - g.want) < 0.6 && g.off > 1 && g.off < g.circ - 1, g);
     await page.evaluate(() => { fuDayW(tk()).e.push({ id: 'big', m: 'd', fd: fuCleanFood({ n: 'Feast', per: { g: 0, p: 0, c: 0, f: 0, k: 4000 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }), sn: '1 serving', sm: 1, q: 1, t: 3 }); fuSaveNow(); fuRender(); });
     await ringRest(page);
     const ov = await page.evaluate(() => { const q = (x) => document.querySelector(x), bad = (() => { const p = document.createElement('i'); p.style.color = 'var(--bad)'; document.body.appendChild(p); const v = getComputedStyle(p).color; p.remove(); return v; })();
-      return { eaten: q('#fuEaten b').textContent, goal: q('#fuGoal b').textContent, mid: q('#fuSum .fu-mid b').textContent, lbl: q('#fuSum .fu-mid small').textContent, off: parseFloat(q('#fuSum .fu-arc').style.strokeDashoffset), red: [q('#fuSum .fu-mid b'), q('#fuSum .fu-mid small'), q('#fuEaten b')].some((e) => getComputedStyle(e).color === bad) || getComputedStyle(q('#fuSum .fu-arc')).stroke === bad }; });
+      return { eaten: fuCalFigs(tk())[0].v, goal: fuCalFigs(tk())[1].v, mid: q('#fuSum .fu-mid b').textContent, lbl: q('#fuSum .fu-mid small').textContent, off: parseFloat(q('#fuSum .fu-arc').style.strokeDashoffset), red: [q('#fuSum .fu-mid b'), q('#fuSum .fu-mid small')].some((e) => getComputedStyle(e).color === bad) || getComputedStyle(q('#fuSum .fu-arc')).stroke === bad }; });
     ok('past the goal it says over and by how much, the arc is whole, and nothing goes red', /over$/.test(ov.lbl) && num(ov.eaten) - num(ov.goal) === num(ov.mid) && num(ov.mid) > 0 && Math.abs(ov.off) < 0.01 && !ov.red, ov);
     await page.evaluate(() => { const d = fuDayW(tk()); d.e = d.e.filter((x) => x.id !== 'big'); fuSaveNow(); fuRender(); });
     await ringRest(page);
@@ -3977,7 +4030,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const hsl = (p) => { const r = p[0] / 255, g = p[1] / 255, b = p[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2; let h = 0; if (d) h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
       const lab = (p) => { const l = p.map((v) => (v /= 255) <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)), f = (t) => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, X = f((.4124 * l[0] + .3576 * l[1] + .1805 * l[2]) / .95047), Y = f(.2126 * l[0] + .7152 * l[1] + .0722 * l[2]), Z = f((.0193 * l[0] + .1192 * l[1] + .9505 * l[2]) / 1.08883); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; };
       const dE = (a, b) => { a = lab(a); b = lab(b); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }, apart = (t) => Math.round(Math.min(dE(t[0], t[1]), dE(t[1], t[2]), dE(t[0], t[2])));
-      const tok = () => ['--mp', '--mc', '--mf'].map((v) => px('var(' + v + ')')), lines = () => [...document.querySelectorAll('#fuMac .fu-trk i')].map((i) => px(getComputedStyle(i).backgroundColor).join()), a0 = localStorage.getItem('fuel2.accent.v1'), m0 = R.getAttribute('data-mode'), out = { none: [], hue: [], grey: [], drawn: true };
+      const tok = () => ['--mp', '--mc', '--mf'].map((v) => px('var(' + v + ')')), lines = () => { const b = document.body.appendChild(fuMacBars({ p: 1, c: 1, f: 1 }, null)), v = [...b.querySelectorAll('.fu-trk i')].map((i) => px(getComputedStyle(i).backgroundColor).join()); b.remove(); return v; }, a0 = localStorage.getItem('fuel2.accent.v1'), m0 = R.getAttribute('data-mode'), out = { none: [], hue: [], grey: [], drawn: true };
       const set = (v) => { if (v === null) localStorage.removeItem('fuel2.accent.v1'); else localStorage.setItem('fuel2.accent.v1', v); fuAccPaint(); fuRender(); };
       ['dark', 'light'].forEach((m) => { R.setAttribute('data-mode', m);
         set(null); let t = tok(); out.none.push({ apart: apart(t), hues: t.map((p) => Math.round(hsl(p)[0])) }); out.drawn = out.drawn && lines().join('|') === t.map((p) => p.join()).join('|');
@@ -3986,7 +4039,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       R.setAttribute('data-mode', m0); set(a0); pr.remove(); return out; });
     ok('with no colour chosen, protein, carbs and fat are three colours of their own, on both faces', mac.none.length === 2 && mac.none.every((x) => x.apart >= 25 && new Set(x.hues).size === 3), mac.none);
     ok('choose a colour and the three become shades of it, far enough apart to tell, at every hue tried on both faces', mac.hue.length === 8 && mac.hue.every((x) => x.off <= 6 && x.apart >= 12), mac.hue);
-    ok('a neutral makes them greys, and the three lines on Today are drawn in whatever they are', mac.grey.every((s) => s < 0.2) && mac.drawn, { grey: mac.grey, drawn: mac.drawn });
+    ok('a neutral makes them greys, and the three lines on a target are drawn in whatever they are', mac.grey.every((s) => s < 0.2) && mac.drawn, { grey: mac.grey, drawn: mac.drawn });
     /* A MEAL'S FOODS ARE ON ITS CARD, each a press from its own page */
     const ml = await page.evaluate(() => { const c = document.querySelector('#fuToday [data-meal="l"]'), es = fuDayOf(tk()).e.filter((x) => x.m === 'l'), rows = [...c.querySelectorAll('.fu-mrows .fu-trow')];
       return { n: rows.length, want: es.length, names: rows.map((r) => r.querySelector('b').textContent).join('|') === es.map((x) => x.fd.n).join('|'), k: rows.map((r) => r.querySelector('.fu-k').textContent).join() === es.map((x) => fuE(fuEntMac(x).k)).join(), h: Math.min(...rows.map((r) => Math.round(r.getBoundingClientRect().height))), under: !!rows[0] && rows[0].getBoundingClientRect().top >= c.querySelector('.fu-mfd').getBoundingClientRect().bottom, first: es[0].fd.n }; });
@@ -3996,10 +4049,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a logged meal lists each food with its energy under the head, a real press target each, and a press opens that food', ml.n === 2 && ml.want === 2 && ml.names && ml.k && ml.h >= 44 && ml.under && fp.indexOf(ml.first) >= 0, { ml, fp: fp.slice(0, 60) });
     await page.evaluate(() => fuCloseAll()); await settle(page);
     /* THE WEEK IS ITS DATES: one takes you to that day */
-    await page.click('#fuToday .fu-rb[aria-label="Day before"]'); await settle(page);
+    await dayBefore(page);
     const pick = await page.evaluate(() => { const b = [...document.querySelectorAll('.fu-std button')].filter((x) => !x.disabled && x.dataset.k !== fuDay)[0]; b.focus(); b.click(); return b.dataset.k; });
     await settle(page);
-    const went = await page.evaluate(() => ({ day: fuDay, sel: [...document.querySelectorAll('.fu-std .is-sel')].map((x) => x.dataset.k).join(), pressed: [...document.querySelectorAll('.fu-std [aria-pressed="true"]')].map((x) => x.dataset.k).join(), focus: document.activeElement && document.activeElement.dataset.k, date: document.getElementById('fuDate').textContent, rows: document.querySelectorAll('#fuToday .fu-trow').length }));
+    const went = await page.evaluate(() => ({ day: fuDay, sel: [...document.querySelectorAll('.fu-std .is-sel')].map((x) => x.dataset.k).join(), pressed: [...document.querySelectorAll('.fu-std [aria-pressed="true"]')].map((x) => x.dataset.k).join(), focus: document.activeElement && document.activeElement.dataset.k, date: document.getElementById('fuDates').getAttribute('aria-label'), rows: document.querySelectorAll('#fuToday .fu-trow').length }));
     ok('a date in the week takes you to that day: it is picked out, it keeps the focus, and the page under it is that day', went.day === pick && went.sel === pick && went.pressed === pick && went.focus === pick && new RegExp(' ' + +pick.slice(8) + ' ').test(went.date + ' ') && went.rows === 2, { pick, went });
     const ahead = await page.evaluate(() => { fuDay = tk(); fuRender(); const b = [...document.querySelectorAll('.fu-std button')].filter((x) => x.disabled)[0]; if (b) b.click(); return { any: !!b, day: fuDay, t: tk() }; });
     ok('a day still to come is not a press', ahead.day === ahead.t, ahead);
@@ -4009,7 +4062,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       for (const vp of [[390, 844], [320, 568]]) { await page.setViewportSize({ width: vp[0], height: vp[1] });
         fit.push(await page.evaluate(() => { S.un.e = 'kJ'; fuDayW(tk()).e.push({ id: 'kj', m: 'd', fd: fuCleanFood({ n: 'A very long name for a food that will not fit on one line of a small phone', br: 'A brand with a long name too', per: { g: 0, p: 150, c: 300, f: 100, k: 2900 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }), sn: '1 serving', sm: 1, q: 1, t: 9 }); fuRender();
           const o = { sw: document.documentElement.scrollWidth, w: innerWidth, out: [...document.querySelectorAll('#fuToday *')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.right > innerWidth + .5 || r.left < -.5); }).length,
-            cut: [...document.querySelectorAll('#fuSum .fu-tot, #fuSum .fu-mid b, #fuMac .fu-mv, #fuMac .fu-mn, #fuToday .fu-mfd')].filter((x) => x.scrollWidth > x.clientWidth + 1).length + ((() => { const m = document.querySelector('#fuSum .fu-mid b'), g = document.createRange(), rr = document.querySelector('#fuSum .fu-ring').getBoundingClientRect(); g.selectNodeContents(m); const t = g.getBoundingClientRect(); return t.left < rr.left + rr.width * .09 || t.right > rr.right - rr.width * .09 ? 1 : 0; })()), eaten: document.querySelector('#fuEaten b').textContent, cols: new Set([...document.querySelectorAll('.fu-std button')].map((b) => Math.round(b.getBoundingClientRect().top))).size };
+            cut: [...document.querySelectorAll('#fuSum .fu-mid b, #fuMac .fu-mv, #fuMac .fu-mn, #fuToday .fu-mfd')].filter((x) => x.scrollWidth > x.clientWidth + 1).length + ((() => { const m = document.querySelector('#fuSum .fu-mid b'), g = document.createRange(), rr = document.querySelector('#fuSum .fu-ring').getBoundingClientRect(); g.selectNodeContents(m); const t = g.getBoundingClientRect(); return t.left < rr.left + rr.width * .09 || t.right > rr.right - rr.width * .09 ? 1 : 0; })()), eaten: fuCalFigs(tk())[0].v, cols: new Set([...document.querySelectorAll('.fu-std button')].map((b) => Math.round(b.getBoundingClientRect().top))).size };
           fuDayW(tk()).e = fuDayW(tk()).e.filter((x) => x.id !== 'kj'); S.un.e = 'kcal'; fuRender(); return o; })); }
       await page.setViewportSize({ width: 390, height: 844 });
       ok('nothing on Today runs off the side or is cut at 390 or at 320, in kJ with a five-figure day and a long food', fit.every((f) => f.sw <= f.w && f.out === 0 && f.cut === 0 && f.cols === 1 && f.eaten.length >= 6), fit);
@@ -4888,9 +4941,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         wait = 250;
         /* Settings: allowed or off, in the app */
         await page.evaluate(() => { fuCloseAll(); }); await settle(page);
-        await page.evaluate(() => fuYouSheet('Your data', 'fuYouData', fuYouData)); await settle(page);
-        const row = await page.evaluate(() => { const r = [...document.querySelectorAll('.fu-lr')].filter((x) => /AI for what you say/.test(x.textContent))[0]; return r ? { t: r.textContent, on: (r.querySelector('[aria-pressed="true"], [aria-checked="true"], .is-on') || {}).textContent || '' } : null; });
-        ok('You has a switch for it beside the one for online lookups, saying it is allowed', !!row && /AI for what you say/.test(row.t) && /Allowed/.test(row.on), row);
+        await page.evaluate(() => fuYouSheet('Settings', 'fuYouSet', fuYouSet, null, true)); await settle(page);
+        const swAt = () => page.evaluate(() => { const r = document.getElementById('fuSetAi'); return r ? { said: r.getAttribute('aria-label'), on: r.getAttribute('aria-checked'), t: r.textContent, S: S.ai, off: document.getElementById('fuSetOff').getAttribute('aria-checked'), foc: document.activeElement === r } : null; });
+        const row = await swAt(); await page.click('#fuSetAi'); await settle(page); const row1 = await swAt(); await page.click('#fuSetAi'); await settle(page); const row2 = await swAt();
+        ok('Settings has an icon for it beside the one for online lookups: lit and On while it is allowed, a press each way, and it keeps the focus', !!row && row.said === 'AI for what you say' && row.on === 'true' && /On$/.test(row.t) && row.S === true && row1.on === 'false' && /Off$/.test(row1.t) && row1.S === false && row1.foc && row1.off === row.off && row2.on === 'true' && row2.S === true, { row, row1, row2 });
         await page.evaluate(() => { S.ai = false; fuSave(); }); bodies.length = 0;
         await open(T); await page.waitForTimeout(600); const off = await rd();
         ok('turned off, nothing is sent again and the line is an offer once more', bodies.length === 0 && off.btn && off.rows.length === 3 && /^is-none:/.test(off.rows[0]) && /^is-none:/.test(off.rows[2]), { off, bodies });
@@ -5090,7 +5144,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('opened again it is the look from the first frame, and the phone is asked for no icon', !!boot.first && boot.first.look === 'solvas' && boot.first.sheet && boot.look === 'solvas' && boot.asked.length === 0, boot);
     await page.click('.fu-bar [data-v="you"]'); await settle(page);
     const row = await page.evaluate(() => document.querySelector('#fuRowLook').textContent);
-    ok('You says which look it is', /Light · Solvas/.test(row), row);
+    ok('You says which look it is', /Solvas/.test(row), row);
     /* a small phone: nothing off the side on any page */
     await page.setViewportSize({ width: 320, height: 568 }); await settle(page);
     const narrow = [];
@@ -5117,7 +5171,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the colour bar moves the widgets with the app as well', !!wBar && near(hueOf(wBar.tint), 215) && wBar.mac.split(',').every((x) => near(hueOf(x), 215)) && [wBar.skin.g, wBar.skin.l, wBar.skin.w].every((x) => near(hueOf(x), 215)), wBar);
     /* light and dark move the Solvas widgets, which have a face for each */
     await page.click('#fuIco [data-k="solvas"]'); await settle(page);
-    const wMode = {}; for (const m of ['Dark', 'Auto', 'Light']) { await page.evaluate((m) => { [...document.querySelectorAll('.fu-seg button')].filter((b) => b.textContent.trim() === m)[0].click(); }, m); await settle(page); const q = await wgt(); wMode[m] = q && q.skin && q.skin.mode; }
+    const wMode = {}; for (const m of ['Dark', 'Auto', 'Light']) { await page.evaluate((m) => { [...document.querySelectorAll('#fuModeC button')].filter((b) => b.textContent.trim() === m)[0].click(); }, m); await settle(page); const q = await wgt(); wMode[m] = q && q.skin && q.skin.mode; }
     ok('switching the app to dark, auto or light tells the widgets', wMode.Dark === 'dark' && wMode.Auto === 'auto' && wMode.Light === 'light', wMode);
     await page.evaluate(() => fuIcoSet('violet')); await page.evaluate(() => { localStorage.setItem('fuel2.accent.v1', ''); window.fuAccPaint(); fuRender(); fuWidgetSoon(); });
     const wNone = await wgt();
@@ -5132,9 +5186,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   }
 
   /* ── STRAIGHT LINES. Reported off the phone as something out of line on Today and
-     the add page's tabs stopping short. What is held is the geometry itself: one
-     set of three columns for the gauge and the macros, one baseline for the three
-     figures, tabs and the bar ending where the cards and tiles end ── */
+     the add page's tabs stopping short. What is held is the geometry itself: the ring on
+     the middle of the page, three equal columns under it on one baseline, tabs and the bar
+     ending where the cards and tiles end ── */
   {
     console.log('\n  straight lines');
     const seed = { v: 1, seen: true, off: true, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1, own: { p: 150, c: 200, f: 60 } } };
@@ -5143,23 +5197,79 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const g = await page.evaluate(() => {
         const tx = (e) => { const rg = document.createRange(); rg.selectNodeContents(e); const r = rg.getBoundingClientRect(); return { l: r.left, r: r.right, c: (r.left + r.right) / 2, t: r.top, b: r.bottom }; };
         const bx = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, c: (r.left + r.right) / 2, t: r.top, b: r.bottom, m: (r.top + r.bottom) / 2 }; };
-        const S = document.querySelector('#fuSum'), cs = getComputedStyle(S), ring = bx(S.querySelector('.fu-ring')), mac = bx(S.querySelector('#fuMac')), mid = S.querySelector('.fu-mid');
-        const stk = document.getElementById('fuStk'), h1 = document.querySelector('.fu-dayhd .fu-h1'), arr = document.querySelector('.fu-dayhd .fu-arr');
-        return { card: bx(S), pl: parseFloat(cs.paddingLeft), pr: parseFloat(cs.paddingRight), ring, mac, fig: tx(mid.querySelector('b')), lab: tx(mid.querySelector('small')),
-          rows: [...document.querySelectorAll('#fuMac > div')].map((d) => ({ n: tx(d.querySelector('.fu-mn')), v: tx(d.querySelector('.fu-mv')), k: bx(d.querySelector('.fu-trk')) })),
-          tot: bx(S.querySelector('.fu-tot')), ea: tx(S.querySelector('#fuEaten')), go: tx(S.querySelector('#fuGoal')),
-          stk: stk ? { t: stk.textContent, said: stk.getAttribute('aria-label'), r: bx(stk).r, hm: bx(h1).m, m: bx(stk).m, arr: bx(arr).l, col: getComputedStyle(stk).color } : null,
+        const S = document.querySelector('#fuSum'), ring = bx(S.querySelector('.fu-ring')), mac = bx(S.querySelector('#fuMac')), mid = S.querySelector('.fu-mid');
+        return { card: bx(document.querySelector('#fuToday .fu-meal')), sum: bx(S), ring, mac, fig: tx(mid.querySelector('b')), lab: tx(mid.querySelector('small')),
+          rows: [...document.querySelectorAll('#fuMac > div')].map((d) => ({ n: tx(d.querySelector('.fu-mn')), v: tx(d.querySelector('.fu-mv')), k: bx(d) })), wk: [...document.querySelectorAll('.fu-std button')].map(bx),
           dock: [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).map(bx), sw: document.documentElement.scrollWidth };
       });
       const eq = (a, b, t) => Math.abs(a - b) <= (t || .6);
-      ok('at ' + W + ' the ring stands at the card\'s left edge and the macros run to its right edge, level with each other, and the figure and its label are on the ring\'s middle', eq(g.ring.l, g.card.l + g.pl) && eq(g.mac.r, g.card.r - g.pr) && g.mac.l > g.ring.r + 8 && eq(g.ring.m, g.mac.m, 1.5) && eq(g.fig.c, g.ring.c, 1) && eq(g.lab.c, g.ring.c, 1) && eq((g.fig.t + g.lab.b) / 2, g.ring.m, 4), { ring: g.ring, mac: g.mac, fig: g.fig, lab: g.lab });
-      ok('at ' + W + ' every macro is one line: names on one left edge, figures on one right edge, bars the full width under them, and the rows evenly apart', g.rows.length === 3 && g.rows.every((x) => eq(x.n.l, g.mac.l) && eq(x.v.r, g.mac.r) && eq(x.k.l, g.mac.l) && eq(x.k.r, g.mac.r) && x.v.l > x.n.r + 4 && x.k.t > Math.max(x.n.t, x.v.t)) && eq(g.rows[1].k.t - g.rows[0].k.t, g.rows[2].k.t - g.rows[1].k.t, .7), g.rows);
-      ok('at ' + W + ' the sum under them starts on the ring\'s edge and ends on the macros\' edge, on one line', g.tot.t >= Math.max(g.ring.b, g.mac.b) && eq(g.ea.l, g.ring.l) && eq(g.go.r, g.mac.r) && eq(g.ea.t, g.go.t, 1), { tot: g.tot, ea: g.ea, go: g.go });
+      ok('at ' + W + ' the ring is on the middle of the page, its figure and label on its own, and Today is as wide as the cards under it', eq(g.ring.c, g.card.c) && eq(g.sum.l, g.card.l) && eq(g.sum.r, g.card.r) && eq(g.mac.l, g.card.l) && eq(g.mac.r, g.card.r) && eq(g.fig.c, g.ring.c, 1) && eq(g.lab.c, g.ring.c, 1) && eq((g.fig.t + g.lab.b) / 2, g.ring.m, 4), { ring: g.ring, mac: g.mac, fig: g.fig, lab: g.lab, card: g.card });
+      ok('at ' + W + ' the three macros are equal columns, each figure and name on its column\'s middle, Carbs under the ring\'s, all on one line, and none touches the next', g.rows.length === 3 && g.rows.every((x) => eq(x.n.c, x.k.c, 1) && eq(x.v.c, x.k.c, 1) && eq(x.v.t, g.rows[0].v.t) && eq(x.n.t, g.rows[0].n.t) && eq(x.k.r - x.k.l, g.rows[0].k.r - g.rows[0].k.l)) && eq(g.rows[1].k.c, g.ring.c) && g.rows[1].v.l >= g.rows[0].v.r + 6 && g.rows[2].v.l >= g.rows[1].v.r + 6, g.rows);
+      ok('at ' + W + ' the week runs the width of the cards, seven equal days', g.wk.length === 7 && eq(g.wk[0].l, g.card.l) && eq(g.wk[6].r, g.card.r) && g.wk.every((x) => eq(x.r - x.l, g.wk[0].r - g.wk[0].l)), g.wk);
       ok('at ' + W + ' the bar and its plus end where the cards end, and nothing runs off the side', g.dock.length === 2 && eq(g.dock[0].l, g.card.l) && eq(g.dock[1].r, g.card.r) && g.sw <= W, { dock: g.dock, card: g.card, sw: g.sw });
       await page.click('#fuBarAdd'); await page.waitForTimeout(600);
       const t = await page.evaluate(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.right]; }; const row = document.querySelector('.fu-atabs'); return { tabs: [...document.querySelectorAll('.fu-atab')].map(r), tiles: r(document.querySelector('#fuAddBody .fu-tiles')), q: r(document.querySelector('.fu-search')), sw: row.scrollWidth, cw: row.clientWidth }; });
       const gaps = t.tabs.slice(1).map((x, i) => x[0] - t.tabs[i][1]);
       ok('at ' + W + ' the four tabs run end to end: the first starts with the search box and the tiles, the last ends with them, the gaps between are equal, and none is cut', t.tabs.length === 4 && eq(t.tabs[0][0], t.tiles[0]) && eq(t.tabs[3][1], t.tiles[1]) && eq(t.tiles[0], t.q[0]) && eq(t.tiles[1], t.q[1]) && gaps.every((x) => x >= 11 && eq(x, gaps[0], .7)) && t.sw <= t.cw + 1, { t, gaps });
+      ok('nothing threw at ' + W, errors.slice(e0).length === 0, errors.slice(e0));
+      await c.close();
+    }
+  }
+
+  /* ── ICONS, AS SOLVA HAS THEM, on request. You was fourteen rows of words in three cards and
+     the settings four near-empty pages. What is held: one card of icons, a drawing over a short
+     word each, settings in a card in the middle whose icons light, one card up at a time, the
+     menus the same way, and every one of them a real press that says its whole name ── */
+  {
+    console.log('\n  icons, as Solva has them');
+    const seed = { v: 1, seen: true, off: true, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1, own: null }, wlog: { '2026-01-01': 80 }, meals: [{ id: 'm1', n: 'Usual', m: 'b', items: [{ fd: { n: 'Oats', per: { g: 100, p: 10, c: 60, f: 7 }, sv: [{ n: '100 g', m: 1 }] }, sn: '100 g', sm: 1, q: 1 }] }] };
+    for (const W of [390, 320]) {
+      const { c, page } = await ctx(seed, { ctx: { viewport: { width: W, height: W === 320 ? 568 : 844 } }, frHide: true }), e0 = errors.length;
+      await page.click('.fu-bar [data-v="you"]'); await settle(page);
+      const read = (q) => page.evaluate((q) => { const box = document.querySelector(q), L = [...box.querySelectorAll('.fu-it')].map((b) => { const r = b.getBoundingClientRect(), i = b.querySelector('i').getBoundingClientRect(), t = b.querySelector('b'), e = b.querySelector('em'); return { id: b.id, n: t.textContent, st: e ? e.textContent : '', said: b.getAttribute('aria-label'), w: Math.round(i.width), h: Math.round(i.height), top: Math.round(i.top), mid: Math.abs((i.left + i.right) / 2 - (r.left + r.right) / 2) < 1, one: t.offsetHeight < 18 && (!e || e.offsetHeight < 18) && t.scrollWidth <= t.clientWidth + 1, press: Math.min(r.width, r.height) >= 44, svg: !!b.querySelector('svg') }; }); const R = box.getBoundingClientRect(); return { L, l: R.left, r: R.right, t: R.top, b: R.bottom, w: innerWidth, h: innerHeight, sw: document.documentElement.scrollWidth }; }, q);
+      const neat = (g, cols) => g.L.length && g.L.every((x, i) => x.svg && x.mid && x.one && x.press && x.w === x.h && x.w === g.L[0].w && x.top === g.L[i - i % cols].top) && new Set(g.L.map((x) => x.n)).size === g.L.length && g.sw <= g.w;
+      const you = await read('#fuYouMenu');
+      ok('at ' + W + ' You is one card of icons, four across: a drawing over a short word, every one the same box, none cut or on two lines, each saying its whole name', neat(you, 4) && you.L.map((x) => x.n).join() === 'Weight,Recipes,Meals,Products,Solva,Water,Appearance,Settings' && you.L[2].said === 'Your meals, 1' && you.L[3].said === 'Add products, Add' && await page.locator('#fuYou .fu-yrow').count() === 0, you);
+      await page.click('#fuRowSet'); await settle(page);
+      const set = await read('#fuYouSet');
+      ok('at ' + W + ' Settings is a card in the middle of the screen, three icons across, with the page still there behind it', neat(set, 3) && Math.abs((set.l + set.r) / 2 - set.w / 2) < 1 && Math.abs((set.t + set.b) / 2 - set.h / 2) < 2 && set.t > 40 && set.l >= 16 && set.L.map((x) => x.n).join() === 'Units,Food search,Backup,Import', set);
+      const lit = await page.evaluate(() => { const px = (e, p) => getComputedStyle(e)[p], probe = (v) => { const q = document.createElement('i'); q.style.color = 'var(' + v + ')'; document.body.appendChild(q); const c = getComputedStyle(q).color; q.remove(); return c; }, on = document.querySelector('#fuSetOff'), un = document.querySelector('#fuRowUnits'); return { on: px(on.querySelector('i'), 'backgroundColor') === probe('--log'), un: px(un.querySelector('i'), 'backgroundColor') !== probe('--log'), role: on.getAttribute('role'), ck: on.getAttribute('aria-checked'), t: on.querySelector('em').textContent }; });
+      await page.click('#fuSetOff'); await settle(page);
+      const off = await page.evaluate(() => { const b = document.querySelector('#fuSetOff'); return { S: S.off, ck: b.getAttribute('aria-checked'), t: b.querySelector('em').textContent, foc: document.activeElement === b }; });
+      await page.click('#fuSetOff'); await settle(page);
+      const again = await page.evaluate(() => ({ S: S.off, said: document.getElementById('fuToast').textContent }));
+      ok('at ' + W + ' one that is on is lit in the app colour and says On, a press turns it off and back, and turning it on says what it does', lit.on && lit.un && lit.role === 'switch' && lit.ck === 'true' && lit.t === 'On' && off.S === false && off.ck === 'false' && off.t === 'Off' && off.foc && again.S === true && /looked up online/.test(again.said), { lit, off, again });
+      await page.click('#fuRowUnits'); await settle(page);
+      const two = await page.evaluate(() => ({ n: stack.map((x) => x.id).join(), seen: [...document.querySelectorAll('.fu-sheet.is-mid')].map((x) => +getComputedStyle(x).opacity).join(), dim: [...document.querySelectorAll('.fu-scrim')].filter((x) => getComputedStyle(x).backgroundColor !== 'rgba(0, 0, 0, 0)').length }));
+      await page.click('#fuUnits [data-u="b"] button[data-v="lb"]'); await settle(page); await page.keyboard.press('Escape'); await settle(page);
+      const bk = await page.evaluate(() => ({ n: stack.map((x) => x.id).join(), seen: +getComputedStyle(document.getElementById('fuYouSet')).opacity, st: document.querySelector('#fuRowUnits em').textContent }));
+      ok('at ' + W + ' Units opens in its place, one card up and the page dimmed once, and closing it gives Settings back with the new unit on it', two.n === 'fuYouSet,fuYouUnits' && two.seen === '0,1' && two.dim === 1 && bk.n === 'fuYouSet' && bk.seen === 1 && /lb/.test(bk.st), { two, bk });
+      await page.keyboard.press('Escape'); await settle(page);
+      /* the goal and how active you are are picked the same way */
+      await page.click('#fuTargetCard'); await settle(page);
+      const pk = await page.evaluate(() => { const f = (g) => [...g.querySelectorAll('.fu-it')].map((b) => b.querySelector('b').textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(); return [...document.querySelectorAll('#fuYouTarget .fu-gpk')].map(f); });
+      const act = await page.$('#fuYouTarget .fu-gpk [data-v="3"]'); if (act) { await act.click(); await settle(page); }
+      const ac2 = await page.evaluate(() => [S.tg.act, (document.querySelector('#fuYouTarget .fu-gpk [data-v="3"]') || { getAttribute() {} }).getAttribute('aria-pressed'), document.documentElement.scrollWidth <= innerWidth].join());
+      ok('at ' + W + ' the goal and the activity level are icons to pick from, lit where they stand, and a press moves it', pk.join('|') === 'Lose,Maintain*,Gain|Low,Medium*,High,Very high' && ac2 === '3,true,true', { pk, ac2 });
+      await page.evaluate(() => { fuCloseAll(); fuDayW(tk()).e.push({ id: 'z', m: 'b', fd: fuBaseFood(BASE[0]), sn: '100 g', sm: 1, q: 1, t: 1 }); fuSave(); fuGo('today'); }); await settle(page);
+      await page.click('[data-meal="b"] .fu-mdot'); await settle(page);
+      const mn = await read('#fuMealMenu'), mh = await page.evaluate(() => { const d = [...document.querySelectorAll('#fuMealMenu svg')].map((x) => x.innerHTML); return { t: document.querySelector('#fuMealMenu h2').textContent, own: new Set(d).size === d.length, role: [...document.querySelectorAll('#fuMealMenu button')].every((b) => b.getAttribute('role') === 'menuitem'), shade: document.querySelectorAll('.fu-popx').length }; });
+      ok('at ' + W + ' a meal\'s ••• is the same card of icons in the middle, headed by the meal, each with a drawing of its own', neat(mn, 3) && mh.t === 'Breakfast' && mh.own && mh.role && mh.shade === 1 && Math.abs((mn.t + mn.b) / 2 - mn.h / 2) < 2, { mn, mh });
+      await page.mouse.click(W / 2, 12); await settle(page);
+      ok('and a press beside it puts it away, shade and all', await page.locator('.fu-pop, .fu-popx').count() === 0);
+      /* the card the ring opens, in kJ where the figures are longest; the meal on a food's page; and how the app looks */
+      await page.evaluate(() => { S.un.e = 'kJ'; fuSave(); fuRender(); }); await calOpen(page);
+      const cal = await read('#fuDayCal');
+      ok('at ' + W + ' the calories are the same card, every figure whole on one line in kJ', neat({ L: cal.L, sw: cal.sw, w: cal.w }, 3) && cal.L.map((x) => x.st).join() === 'Eaten,Goal,Cheat day', cal);
+      await page.evaluate(() => { S.un.e = 'kcal'; fuCloseAll(); fuSave(); fuRender(); fuFoodSheet(fuBaseFood(BASE[0]), { meal: 'l', day: tk() }); }); await settle(page);
+      await page.click('#fuFood .fu-mealtap'); await settle(page); const fm = await read('#fuWhich'); await page.click('#fuWhich .fu-popi:nth-child(4)'); await settle(page);
+      await page.click('#fuFoodGo'); await settle(page);
+      const fmv = await page.evaluate(() => fuDayOf(tk()).e.map((x) => x.m).join());
+      ok('at ' + W + ' a food\'s page picks its meal from the same four icons, and that is the meal it is logged to', neat(fm, 4) && fmv === 'b,s', { fm, fmv });
+      await page.evaluate(() => { fuCloseAll(); fuYouSheet('Backup', 'fuYouData', fuYouData, null, true); }); await settle(page); const bk2 = await read('#fuYouData');
+      await page.evaluate(() => { fuCloseAll(); fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }); await settle(page); const lk = await read('#fuModeC');
+      ok('at ' + W + ' and so are the backup and light, dark or auto', neat(bk2, 2) && bk2.L.map((x) => x.said).join() === 'Copy a backup,Restore a backup' && neat(lk, 3) && lk.L.map((x) => x.n).join() === 'Light,Dark,Auto', { bk2, lk });
+      await page.evaluate(() => fuCloseAll()); await settle(page);
       ok('nothing threw at ' + W, errors.slice(e0).length === 0, errors.slice(e0));
       await c.close();
     }
@@ -5234,7 +5344,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       }
       ok('a + tapped twice on a search result logs that food once and nothing else', J(h2) === J(['true/Zzqq food 7', 'true/Zzqq food 7']), h2);
       const h3 = [];
-      for (const [g, n] of G) { await page.evaluate(() => { fuDayW(tk()).w = [600, 1500]; fuSave(); fuRender(); fuWaterSheet(tk()); }); await page.waitForTimeout(600); await page.fill('.fu-sheet input', '0.5'); const did = await taps('.fu-sheet .fu-btn.is-log', g, n); h3.push([did, await wat()].join('/')); await shut(); }
+      for (const [g, n] of G) { await page.evaluate(() => { fuDayW(tk()).w = [600, 1500]; fuSave(); fuRender(); fuWaterSheet(tk()); }); await page.waitForTimeout(600); await page.click('.fu-sheet .is-cu'); await page.fill('.fu-sheet input', '0.5'); const did = await taps('.fu-sheet .fu-btn.is-log', g, n); h3.push([did, await wat()].join('/')); await shut(); }
       ok('Add on the water sheet tapped twice, or three times, adds once and takes nothing off', J(h3) === J(['true/600,1500,500', 'true/600,1500,500', 'true/600,1500,500']), h3);
       const m6 = [];
       for (const g of [100, 300]) {
