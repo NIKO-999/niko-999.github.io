@@ -193,7 +193,7 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 /* A CHEAT DAY, said in one colour everywhere it shows: the button, the
    ring, the day's bar in the week, the slice on the calendar */
 /* four in the row on another day, and the longest day's name beside them */
-#fuCheat[aria-checked="true"] { background: var(--ch); }
+#fuCheat[aria-checked="true"] { background: var(--ch); } #fuCheat::before { inset: -7px -2px; }
 #fuSum.is-ch .fu-arc { stroke: var(--ch); }
 /* on the calendar the day keeps its bar and its light and both change
    colour, today's outline with them. A slice in the bar's place was built
@@ -249,10 +249,10 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 #fuSum .fu-mac .fu-mv small { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--dim); }
 #fuSum .fu-mac .fu-mn { font-weight: 400; color: var(--dim); margin-top: 1px; }
 .fu-sumx { display: grid; place-items: center; width: 100%; height: 44px; color: var(--dim); margin-bottom: -8px; } .fu-sumx .fu-ic { width: 20px; height: 20px; transition: transform .25s var(--ease); }
-.fu-sumf { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .28s var(--ease), visibility 0s .28s; } .fu-sumf > div { overflow: hidden; min-height: 0; }
-.is-open > .fu-sumf { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.fu-sumf { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .38s cubic-bezier(.4, 0, .2, 1), visibility 0s .38s; } .fu-sumf > div { overflow: hidden; min-height: 0; opacity: 0; transition: opacity .2s ease; }
+.is-open > .fu-sumf { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; } .is-open > .fu-sumf > div { opacity: 1; transition: opacity .3s ease .06s; }
 .fu-sumr { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 0 2px; border-top: 1px solid var(--line); font-size: 15px; } .fu-sumr > span { color: var(--dim); } .fu-sumr b { font-weight: 600; } .fu-sumr:last-child { margin-bottom: 8px; }
-@media (prefers-reduced-motion: reduce) { .fu-sumf, .fu-sumx .fu-ic, .fu-h1b .fu-ic { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fu-sumf, .fu-sumf > div, .is-open > .fu-sumf > div, .fu-sumx .fu-ic, .fu-h1b .fu-ic { transition: none; } }
 /* a macro is its name, how much of how much, and a line in its colour */
 .fu-mac { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; text-align: center; }
 .fu-mac .fu-mn { font-size: 13px; font-weight: 600; }
@@ -336,7 +336,7 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 /* THE WEEK IS SEVEN LETTERS AND A MARK EACH, on the page and not a card: a light for a day on target,
    a fainter one for a day off it, a dash under the day you are looking at. Today's name turns them
    into their dates, with the weeks before behind an arrow */
-.fu-stc { margin-top: 2px; }
+.fu-stc { margin-top: 2px; position: relative; } .fu-wkold { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; }
 .fu-wkh { display: flex; align-items: center; justify-content: space-between; margin: 2px 0 4px; font-size: 15px; font-weight: 600; }
 /* an arrow here is only the arrow, on request: no circle, box or shadow round it, the one under the ring included */
 .fu-wkh .fu-rb { width: 44px; height: 44px; background: none; box-shadow: none; margin: 0 -8px; }
@@ -390,7 +390,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-std i { width: 6px; height: 6px; border-radius: 3px; background: var(--mark-off); }
 .fu-std .is-half i { background: color-mix(in srgb, var(--log) 45%, var(--mark-off)); } .fu-std .is-on i { background: var(--log); } .fu-std .is-ch i { background: var(--ch); }
 .fu-std .is-sel i { width: 18px; } .fu-std .is-sel:not(.is-ch) i { background: var(--log); }
-.is-dates .fu-std button { padding: 8px 0 6px; border-radius: 16px; font-size: 11px; color: var(--dim); }
+.is-dates > .fu-std button { padding: 8px 0 6px; border-radius: 16px; font-size: 11px; color: var(--dim); }
 .fu-wkr { position: relative; width: 32px; height: 32px; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ink); }
 .fu-wkr svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fu-wkr circle { fill: none; stroke-width: 2.5; stroke: var(--mark-off); }
@@ -399,7 +399,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 /* after the one above, or a cheat day off target keeps the quiet ring */
 .fu-std .is-ch .a { stroke: var(--ch); }
 .fu-std .is-now .fu-wkr b { font-weight: 800; }
-.fu-std .is-sel { color: var(--ink); font-weight: 700; } .is-dates .fu-std .is-sel { background: var(--card3); font-weight: 600; }
+.fu-std .is-sel { color: var(--ink); font-weight: 700; } .is-dates > .fu-std .is-sel { background: var(--card3); font-weight: 600; }
 .fu-std button:disabled .fu-wkr { color: var(--quiet); }
 /* the week as bars */
 .fu-wkg { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--quiet); pointer-events: none; }
@@ -2587,7 +2587,7 @@ function fuRenderToday() {
   var nm = isT ? 'Today' : k === ymd(addDays(today(), -1)) ? 'Yesterday' : DAYN[d.getDay()].slice(0, 3) + ' ' + d.getDate() + ' ' + MON[d.getMonth()].slice(0, 3), hb = $('#fuDates', hd);
   $('span', hb).textContent = nm;
   hb.setAttribute('aria-expanded', String(fuWkO)); hb.setAttribute('aria-label', nm + ', ' + DAYN[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + '. Dates');
-  hb.addEventListener('click', function () { fuWkO = !fuWkO; fuWkM = null; fuRender(); $('#fuDates').focus({ preventScroll: true }); });
+  hb.addEventListener('click', function () { fuWkO = !fuWkO; fuWkM = null; hb.setAttribute('aria-expanded', String(fuWkO)); fuWkTurn(); });
   /* the streak is a fact about now, so another day has the way back there instead */
   var arr = $('.fu-arr', hd), ch = fuCheat(k);
   if (isT) { var stg = fuStreakTag(); if (stg) arr.appendChild(stg); }
@@ -2865,7 +2865,7 @@ function fuDbd(st, m, line) {
   /* scrolled past Today's heading, it comes in at the top of what is on screen, with no tail to point at nothing */
   if (y < scrollY + 14) { o.style.top = 'calc(' + (scrollY + 14) + 'px + var(--safe-t))'; $('.fu-dbdt', o).hidden = true; } else o.style.top = y + 'px';
   /* no further along than its corner starts, or the tail hangs off the round of it */
-  x = Math.min(x - o.offsetLeft, o.offsetWidth - 38); $('.fu-dbdt', o).style.left = x + 'px'; o.style.transformOrigin = x + 'px -10px';
+  x = Math.min(x - o.offsetLeft, o.offsetWidth - 24); $('.fu-dbdt', o).style.left = x + 'px'; o.style.transformOrigin = x + 'px -10px';
   var going = false;
   function away() {
     if (going) return; going = true; clearTimeout(o._t); clearTimeout(o._l);
@@ -2934,6 +2934,22 @@ function fuStreakTag() {
   t.setAttribute('aria-label', st >= 1 ? st + '-day streak' : 'Best streak ' + best + ' days');
   return t;
 }
+/* THE WEEK FADES FROM ONE FACE TO THE OTHER, on request: letters to dates, back again, and one
+   week to the next. Only the week is drawn again, so the page under it slides to the new
+   height instead of jumping; what was there fades out over what comes in, out of reach of a
+   press and of a screen reader, and is gone when it has */
+function fuWkTurn() {
+  var o = $('#fuStreak'), n = fuStreakCard(fuDay); if (!o) return;
+  var g = $('.fu-wkold', o); if (g) g.remove();
+  var h0 = o.offsetHeight; o.replaceWith(n);
+  if (fuReduced() || !n.animate) return;
+  var h1 = n.offsetHeight, gh = el('<div class="fu-wkold" aria-hidden="true"></div>'), kids = [].slice.call(n.children), T = { duration: 380, easing: 'cubic-bezier(.4, 0, .2, 1)' };
+  if (o.classList.contains('is-dates')) gh.classList.add('is-dates');
+  gh.inert = true; while (o.firstChild) gh.appendChild(o.firstChild); n.appendChild(gh);
+  kids.forEach(function (x) { x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 60, fill: 'backwards', easing: 'ease' }); });
+  if (h0 !== h1) { n.style.overflow = 'hidden'; n.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], T).onfinish = function () { n.style.overflow = ''; }; }
+  gh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards', easing: 'ease' }).onfinish = function () { gh.remove(); };
+}
 function fuStreakCard(k) {
   /* THE WEEK IS SEVEN LETTERS UNTIL YOU ASK FOR ITS DATES. A letter takes you to its day
      and its mark says how the day landed; with the dates out each is a ring, full when the
@@ -2950,7 +2966,7 @@ function fuStreakCard(k) {
     var wh = el('<div class="fu-wkh"><button type="button" class="fu-rb" aria-label="Week before">' + IC.left + '</button><span></span><button type="button" class="fu-rb" aria-label="Week after">' + IC.right + '</button></div>'), wb = $$('.fu-rb', wh), nxm = ymd(addDays(mon, 7));
     $('span', wh).textContent = MON[mon.getMonth()] + ' ' + mon.getFullYear();
     wb[1].disabled = nxm > tk();
-    wb.forEach(function (b, i) { b.addEventListener('click', function () { fuWkM = ymd(addDays(mon, i ? 7 : -7)); fuRender(); var q = $$('#fuStreak .fu-wkh .fu-rb')[i]; (q.disabled ? $$('#fuStreak .fu-wkh .fu-rb')[0] : q).focus({ preventScroll: true }); }); });
+    wb.forEach(function (b, i) { b.addEventListener('click', function () { fuWkM = ymd(addDays(mon, i ? 7 : -7)); fuWkTurn(); var q = $$('#fuStreak .fu-wkh .fu-rb')[i]; (q.disabled ? $$('#fuStreak .fu-wkh .fu-rb')[0] : q).focus({ preventScroll: true }); }); });
     c.insertBefore(wh, c.firstChild);
   }
   var CR = 2 * Math.PI * 15, tK = tk();

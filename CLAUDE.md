@@ -798,7 +798,9 @@ Single-file apps that share a design system:
   day shown, and the day's own name (`#fuDates`) turns them into their dates
   with the weeks before behind an arrow; the day arrows went. The streak is a
   flame and its number at the end of that line. An arrow here is ONLY the
-  arrow, on request: no circle, box or shadow round it.
+  arrow, on request: no circle, box or shadow round it. Both open and shut by
+  fading and sliding, on request ("not instant"): the fold in CSS, the week in
+  `fuWkTurn`, which draws the week alone again and fades the old one over it.
   Friends is put away for now (`FR_HIDE`; `fuel2.frshow.v1` shows it on one
   phone, which is how the suite reaches it) while its layout is chosen.
   Behind that switch it is a card a person, and the card is their TODAY
