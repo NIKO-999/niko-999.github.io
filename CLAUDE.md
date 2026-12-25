@@ -557,7 +557,7 @@ Single-file apps that share a design system:
   (`items.touched`), and the line under the list says which happened: read by
   the AI, the same way, no food, spent, or unreachable. A removal it reads
   opens the remove page with the names handed over whole (`o.names`), never as
-  a sentence to split again. The switch is on You, Your data.
+  a sentence to split again. The switch is Voice AI, in Settings on You.
   A NAME SAID WITH ITS CALORIES IS A FOOD, NOT A QUICK ADD, by the rules alone:
   "pizza 800 calories 30 protein" was logged as 800 with the pizza thrown away.
   It is a new food with exactly the figures said (`fuSayNewFood`), kept as one
@@ -790,17 +790,32 @@ Single-file apps that share a design system:
   chosen off five drawn over the real screen (one number, this, a solid colour
   card, a slim bar, the week as bars). It replaces the summary card and the
   week card above, and the meals under it were left alone on request. What is
-  left in a wide thin ring on the page itself, no card; the macros as three
+  left in a wide thin ring on the page itself, no card, and the macros as three
   figures under it with no bars (`fuMacFigs`; the target card keeps
-  `fuMacBars`); then an arrow (`#fuMore`, kept in `fuel2.sum.v1`, shut by
-  default) over Eaten, Food goal, Training and the cheat day's switch, which
-  left the head. The week is seven letters with a mark each, a dash under the
+  `fuMacBars`). THE RING IS A PRESS, on request: it opens a card in the middle
+  (`fuCalSheet`, figures from `fuCalFigs`) with Eaten, Food goal, Training and
+  the cheat day, an icon each; the figures go to the diary, the goals and Solva,
+  and the slice lights. An arrow under the ring that dropped the same four down
+  the page was built first and replaced by it. The week is seven letters with a mark each, a dash under the
   day shown, and the day's own name (`#fuDates`) turns them into their dates
   with the weeks before behind an arrow; the day arrows went. The streak is a
   flame and its number at the end of that line. An arrow here is ONLY the
-  arrow, on request: no circle, box or shadow round it. Both open and shut by
-  fading and sliding, on request ("not instant"): the fold in CSS, the week in
-  `fuWkTurn`, which draws the week alone again and fades the old one over it.
+  arrow, on request: no circle, box or shadow round it. The dates open
+  and shut by fading and sliding, on request ("not instant"): `fuWkTurn` draws
+  the week alone again and fades the old one over it.
+  ICONS, AS SOLVA HAS THEM, on request ("use the same iteration but on the food
+  app", then "where else can we apply that"). One tile, `fuTile` (a drawing, a
+  short word, what it is set to; the whole name is the `aria-label`), and
+  `fuIcoSeg` for picking one of a few, lit where it stands. You is one card of
+  them, four across, where it was fourteen rows in three cards. Settings is a
+  card in the middle (`fuSheet` with `mid`, `fuYouSet`): Units, Reminders, Food
+  search, Voice AI, Backup, Import, with the policy, terms, contact and credits
+  as four quiet words at its foot. A small card opened from it takes its place
+  and gives it back (`youOpen` is handed down and back). Also icons: every menu
+  (`fuPopMenu`, a card with a heading and a shade), which meal (`fuMealTap`,
+  laid over the select that still holds the answer), the goal, the activity
+  level, light/dark/auto, water's bottles in its sheet, and the backup. Numbers
+  stay numbers, and Body, Units and the serving size stay words.
   Friends is put away for now (`FR_HIDE`; `fuel2.frshow.v1` shows it on one
   phone, which is how the suite reaches it) while its layout is chosen.
   Behind that switch it is a card a person, and the card is their TODAY
