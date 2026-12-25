@@ -77,6 +77,12 @@ Single-file apps that share a design system:
   worker counts neurons in one `LIVE` object and stops under the free 10,000
   a day; the same facts can be picked by hand when it is used up. Asked once
   (`lift.ai.v2`, `c` when the cycle is part of it) before anything typed leaves.
+  THE AI DROPS AND INVENTS FACTS, found by trying the real one: "4 days, definitely
+  Monday, gym, an hour" came back as four days, "no legs today" as a sore back. So
+  `aiWords` reads the plain facts off the words too, fills in what is missing and takes
+  out what nobody said; `aiKeep` holds the old facts through a change; `aiDayMus` reads
+  the muscles of a day, "no legs" and "back at the gym" included. The worker's schema
+  makes every field required, since left to choose it stopped after the first.
   Workout for the day has the same two ways in (`lfPasteSheet`): Describe sends
   `day: 1` to the same route and `aiDayOf` turns the muscles into one day,
   built by `aiBuild` like a split's; Paste is what follows.
