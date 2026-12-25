@@ -20,6 +20,7 @@ Two packages, on request: **Solva** and **Solva Food**, which ends on **Coming s
 
     DIR=work node tools/stories/cycle-takes.js          every take, or name the ones to film again; LOOK=12 keeps one frame in twelve
     for P in 1 2; do for i in 0 1; do PART=$P DIR=work node tools/stories/cycle.js 2 $i & done; done; wait     # work/film/cycle1 and cycle2
+    # one long film: PART=3 is all 19 in a row; only the second and a half where the two stories meet has to be drawn from it
 
 `list.js` is every line and screen. `stage.html` is the studio: `pose` stands the phones up and draws them again upside down for the floor.
 
