@@ -9986,9 +9986,9 @@ function lfSecondPicker(last) {
 
 /* ═══════════ READ A ROUTINE ═══════════
    A photo, a screenshot, a PDF or some pasted text of a plan becomes routines you can save. On the iPhone the reading is done on the phone itself (Apple's text recognition and PDFKit): the picture and the text never leave it. Here only the lines are worked out. A line with a count in it (4x8, 3 sets of 10-12) is an exercise; a short line without one is a day. Every exercise is matched to the library and the preview says what it understood, so a wrong guess is one press to fix and nothing is saved until you say so. */
-var PLAN_SYN = { flat: 'bench', db: 'dumbbell', dbs: 'dumbbell', bb: 'barbell', ez: 'ez', kb: 'kettlebell', rdl: 'romanian deadlift', ohp: 'overhead press', bp: 'bench press', lat: 'lat', pulldown: 'pulldown', 'pull-up': 'pullup', 'chin-up': 'chinup', tri: 'triceps', bi: 'biceps', ext: 'extension', extensions: 'extension', curls: 'curl', raises: 'raise', rows: 'row', presses: 'press', flyes: 'fly', flies: 'fly', squats: 'squat', lunges: 'lunge', dips: 'dip', crunches: 'crunch', shrugs: 'shrug' };
+var PLAN_SYN = { flat: 'bench', db: 'dumbbell', dbs: 'dumbbell', bb: 'barbell', ez: 'ez', kb: 'kettlebell', rdl: 'romanian deadlift', ohp: 'overhead press', bp: 'bench press', lat: 'lat', pulldown: 'pulldown', 'pull-up': 'pullup', 'chin-up': 'chinup', tri: 'triceps', bi: 'biceps', ext: 'extension', extensions: 'extension', curls: 'curl', raises: 'raise', rows: 'row', presses: 'press', flyes: 'fly', flies: 'fly', squats: 'squat', lunges: 'lunge', dips: 'dip', crunches: 'crunch', shrugs: 'shrug', skullcrusher: 'skull crusher', skullcrushers: 'skull crusher', bulgarians: 'bulgarian split squat' };
 function planToks(s) {
-  return String(s).toLowerCase().replace(/[^a-z0-9 \-]/g, ' ').replace(/-/g, ' ').split(/\s+/).filter(Boolean).map(function (w) { return PLAN_SYN[w] || w; }).join(' ').split(/\s+/).map(function (w) { return w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w; }).filter(function (w) { return w && w !== 'the' && w !== 'a' && w !== 'with' && w !== 'and'; });
+  return String(s).toLowerCase().replace(/[^a-z0-9 \-]/g, ' ').replace(/-/g, ' ').split(/\s+/).filter(Boolean).map(function (w) { return PLAN_SYN[w] || PLAN_SYN[w.replace(/s$/, '')] || w; }).join(' ').split(/\s+/).map(function (w) { return w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w; }).filter(function (w) { return w && w !== 'the' && w !== 'a' && w !== 'with' && w !== 'and'; });
 }
 function planMatch(name) {
   var q = planToks(name); if (!q.length) return null;
@@ -10004,7 +10004,7 @@ function planMatch(name) {
   return bs >= .6 ? { id: best.id, score: bs } : null;
 }
 /* A BARE NAME MEANS THE COMMON LIFT. "Bench", "Press" and "Row" fit a dozen exercises each and the closest word match picks whichever is shortest (Bench became Bench dips, Press became Leg press), so the ones people write on their own are decided here. */
-var PLAN_BARE = { bench: 'bench', 'bench press': 'bench', press: 'ohp', 'overhead press': 'ohp', 'military press': 'ohp', ohp: 'ohp', squat: 'squat', squats: 'squat', 'back squat': 'squat', deadlift: 'deadlift', deadlifts: 'deadlift', row: 'bbrow', rows: 'bbrow', 'barbell row': 'bbrow', 'bent over row': 'bbrow', pulldown: 'latpd', pulldowns: 'latpd', 'lat pulldown': 'latpd', 'lat pulldowns': 'latpd', 'pull up': 'pullupbw', 'pull ups': 'pullupbw', pullups: 'pullupbw', 'chin up': 'chinup', 'chin ups': 'chinup', curl: 'curl', curls: 'curl', 'bicep curl': 'curl', 'bicep curls': 'curl', 'biceps curl': 'curl', 'biceps curls': 'curl', 'leg press': 'legpress', 'leg curl': 'seatcurl', 'leg curls': 'seatcurl', 'leg extension': 'legext', 'leg extensions': 'legext', rdl: 'rdl', dips: 'dips', dip: 'dips', 'lateral raise': 'latraise', 'lateral raises': 'latraise', 'face pull': 'facepull', 'face pulls': 'facepull', shrug: 'shrug', shrugs: 'shrug', 'calf raise': 'calfstand', 'calf raises': 'calfstand', 'hip thrust': 'hipthrust', 'hip thrusts': 'hipthrust', lunge: 'lunge', lunges: 'lunge', 'tricep pushdown': 'tripush', 'triceps pushdown': 'tripush', 'tricep pushdowns': 'tripush', 'triceps pushdowns': 'tripush', 'push up': 'pushup', 'push ups': 'pushup', pushups: 'pushup' };
+var PLAN_BARE = { 'db press': 'dbbench', 'dumbbell press': 'dbbench', bench: 'bench', 'bench press': 'bench', press: 'ohp', 'overhead press': 'ohp', 'military press': 'ohp', ohp: 'ohp', squat: 'squat', squats: 'squat', 'back squat': 'squat', deadlift: 'deadlift', deadlifts: 'deadlift', row: 'bbrow', rows: 'bbrow', 'barbell row': 'bbrow', 'bent over row': 'bbrow', pulldown: 'latpd', pulldowns: 'latpd', 'lat pulldown': 'latpd', 'lat pulldowns': 'latpd', 'pull up': 'pullupbw', 'pull ups': 'pullupbw', pullups: 'pullupbw', 'chin up': 'chinup', 'chin ups': 'chinup', curl: 'curl', curls: 'curl', 'bicep curl': 'curl', 'bicep curls': 'curl', 'biceps curl': 'curl', 'biceps curls': 'curl', 'leg press': 'legpress', 'leg curl': 'seatcurl', 'leg curls': 'seatcurl', 'leg extension': 'legext', 'leg extensions': 'legext', rdl: 'rdl', dips: 'dips', dip: 'dips', 'lateral raise': 'latraise', 'lateral raises': 'latraise', 'face pull': 'facepull', 'face pulls': 'facepull', shrug: 'shrug', shrugs: 'shrug', 'calf raise': 'calfstand', 'calf raises': 'calfstand', 'hip thrust': 'hipthrust', 'hip thrusts': 'hipthrust', lunge: 'lunge', lunges: 'lunge', 'tricep pushdown': 'tripush', 'triceps pushdown': 'tripush', 'tricep pushdowns': 'tripush', 'triceps pushdowns': 'tripush', 'push up': 'pushup', 'push ups': 'pushup', pushups: 'pushup' };
 function planBare(name) { var k = String(name).toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(); var id = PLAN_BARE[k]; return id && exById(id) ? { id: id, score: 1 } : null; }
 /* A LINE THAT OFFERS TWO EXERCISES is read as a choice, not as one odd name. "Lying hamstring curl or seated hamstring curl", "(or ...)", a slash, and "Lying / seated hamstring curls" with the noun said once. It only counts when both halves are exercises the app knows and they are not the same one: a name that happens to contain a slash stays a name. */
 function planAlts(name) {
@@ -10123,7 +10123,7 @@ var AI_POOL = {
   barbell: { quad: 'squat frontsq pausesq', hinge: 'rdl deadlift goodam', glute: 'hipthrust glutebr', press: 'bench inclbb pushup', fly: '', row: 'bbrow pendlay', pull: 'pullupbw chinup', shp: 'ohp pushpress', lat: 'plateraise', rear: 'kelso', bi: 'bbcurl dragcurl', tri: 'skull cgbench', calf: 'slcalf', abs: 'plank hlr legraise' },
   bodyweight: { quad: 'bwsquat splitsq bulgbw', hinge: 'slbridge bwbridge', glute: 'slbridge frogpump bwbridge', press: 'pushup decpush incpush kneepush', fly: '', row: 'invrow invrowft', pull: 'pullupbw chinup nupull', shp: 'pikepush elpike', lat: '', rear: '', bi: '', tri: 'diampush bnchdip', calf: 'slcalf calfbw', abs: 'plank legraise hollow sideplank' }
 };
-var AI_ALT = { quad: 'glute hinge', hinge: 'glute', glute: 'hinge', pull: 'row', row: 'pull', shp: 'lat rear', lat: 'rear shp', rear: 'row', fly: 'press', press: 'fly' };
+var AI_ALT = { quad: 'glute hinge', hinge: 'glute', glute: 'hinge', pull: 'row', row: 'pull', shp: 'lat rear', lat: 'rear shp', rear: 'row', fly: 'press', press: 'fly', bi: 'pull', tri: 'press' };
 var AI_BW = ' pushup decpush incpush kneepush invrow invrowft pikepush elpike bwsquat splitsq bulgbw ';
 var AI_BENCH = ' dbbench incdb dbshp csdbrow dbthrust pullover incurl dbseatcurl dbfly dbiy dbskull arnold bench inclbb hipthrust skull cgbench bulgbw bnchdip ', AI_BAR = ' pullupbw chinup nupull invrow invrowft hlr hkr ', AI_HARD = ' deadlift pendlay goodam skull pullupbw chinup nupull ohp pushpress frontsq pausesq decpush elpike dbsldlr bulgbw hack hollow ';
 /* what each sore spot leaves out, read off the exercise's name, and the same thing in words */
@@ -10145,31 +10145,52 @@ var AI_DAYS = {
   c: ['Chest', ['press press fly press fly tri tri']], b: ['Back', ['pull row row pull rear row bi']], s: ['Shoulders', ['shp lat rear shp lat rear']], a: ['Arms', ['bi tri bi tri bi tri']]
 };
 var AI_DOW = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], AI_WHEN = [[], [1], [1, 4], [1, 3, 5], [1, 2, 4, 5], [1, 2, 3, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6, 0]];
+/* A KIND OF KIT SOMEBODY WILL NOT USE, by what it is and not only by its name: "no machines" left the leg press in, and "no barbell" the deadlift */
+var AI_KIND = [[/^(?:gym )?machines?$/i, /machine|leg press|hack squat|leg ext|leg curl|pec deck|(?:standing|seated) calf/i], [/^cables?(?: machines?)?$/i, /cable|pulldown|pushdown|face pull/i], [/^barbells?$/i, /barbell|deadlift|^hip thrusts|skull|preacher|good morning/i]];
+function aiKind(id, w) { var n = exName(id); return AI_KIND.some(function (k) { return k[0].test(String(w).trim()) && k[1].test(n) && !(k[0] === AI_KIND[2][0] && /dumbbell|kettlebell/i.test(n)); }); }
+/* HOW MANY DAYS IS THE FIGURE SAID, and the weekdays named are some of them: "4 days, Monday for sure" was one day a week */
 function aiPlan(f) {
-  var d = f.on.length || f.days || 3; if (f.days && f.on.length > f.days) d = f.days; d = Math.max(1, Math.min(7, d));
+  var d = Math.max(1, Math.min(7, f.days || f.on.length || 3));
   var by = { 'full body': 'f', 'upper lower': 'ul', 'push pull legs': 'pqg', 'one muscle a day': 'cbgsa' }[f.style], o = '';
+  /* a split with more parts than there are days would leave half of you out of the week */
+  if (by && d === 1) by = 'f'; if (by === 'pqg' && d === 2) by = 'ul';
   if (!by) return ['', 'f', 'ff', 'fff', 'ulul', 'pqgul', 'pqgpqg', 'pqgpqgf'][d];
   if (by === 'pqg' && (d === 4 || d === 5 || d === 7)) return d === 4 ? 'pqgf' : d === 5 ? 'pqgul' : 'pqgpqgf';
   while (o.length < d) o += by; return o.slice(0, d);
+}
+/* the weekdays: the ones named, and where more are needed, each as far from the others as it can be */
+function aiWhen(on, n) {
+  var o = on.map(function (q) { return AI_DOW.indexOf(q); }).sort(function (a, b) { return (a || 7) - (b || 7); }).slice(0, n); if (!o.length) return AI_WHEN[n].slice();
+  while (o.length < n) { var best = -1, bd = 0; [1, 2, 3, 4, 5, 6, 0].forEach(function (w) { var m = Math.min.apply(null, o.map(function (q) { var x = Math.abs(q - w); return Math.min(x, 7 - x); })); if (m > bd) { bd = m; best = w; } }); o.push(best); }
+  return o.sort(function (a, b) { return (a || 7) - (b || 7); });
 }
 /* ONE WORKOUT FOR TODAY, from the muscles asked for. A push, a pull, legs, upper or arms day is the same day a split is made of; anything else takes turns between its muscles, the big ones first. */
 var AI_DW = { push: ['chest', 'shoulders', 'triceps'], pull: ['back', 'biceps'], legs: ['quads', 'hamstrings', 'glutes', 'calves'], upper: ['chest', 'back', 'shoulders', 'biceps', 'triceps'], arms: ['biceps', 'triceps'] };
 var AI_TURN = { chest: 'press fly press', back: 'pull row rear row', quads: 'quad quad quad', hamstrings: 'hinge hinge hinge', glutes: 'glute glute hinge', shoulders: 'shp lat rear', triceps: 'tri tri tri', biceps: 'bi bi bi', calves: 'calf', abs: 'abs abs' };
 function aiDayOf(mus) {
   mus = Object.keys(AI_TURN).filter(function (m) { return mus.indexOf(m) >= 0; }); if (!mus.length) return [AI_DAYS.f[0], AI_DAYS.f[1][0]];
+  /* most of the body is the full body day, less whatever was left out, not a name ten muscles long */
+  if (mus.filter(function (m) { return m !== 'calves' && m !== 'abs'; }).length > 5) { var FM = { pull: 'back', shp: 'shoulders' }; Object.keys(AI_SLOT).forEach(function (m) { FM[AI_SLOT[m]] = m; }); return [AI_DAYS.f[0], AI_DAYS.f[1][0].split(' ').filter(function (q) { return mus.indexOf(FM[q]) >= 0; }).join(' ')]; }
   var main = mus.filter(function (m) { return m !== 'calves' && m !== 'abs'; }).sort().join(), hit = [['push', 'p'], ['pull', 'q'], ['legs', 'g'], ['upper', 'u'], ['arms', 'a']].filter(function (q) { return AI_DW[q[0]].filter(function (m) { return m !== 'calves'; }).sort().join() === main; })[0];
-  if (hit) { var D = AI_DAYS[hit[1]], sl = D[1][0]; if (mus.indexOf('abs') >= 0 && sl.indexOf('abs') < 0) sl = sl.split(' ').slice(0, 6).concat('abs').join(' '); return [D[0], sl]; }
+  if (hit) { var D = AI_DAYS[hit[1]], sl = D[1][0]; if (mus.indexOf('abs') >= 0 && sl.indexOf('abs') < 0) { /* third, or a short day drops it */ sl = sl.split(' ').slice(0, 6); sl.splice(2, 0, 'abs'); return [D[0] + ' and abs', sl.join(' ')]; } return [D[0], sl]; }
   var T = mus.map(function (m) { return AI_TURN[m].split(' '); }), o = []; for (var i = 0; i < 4; i++) T.forEach(function (l) { if (l[i] && o.length < 7) o.push(l[i]); });
   return [aiUp(aiAnd(mus)), o.join(' ')];
 }
-/* the muscles somebody means, read here too: "push day" is a day and not a muscle, so the AI can leave it out. A sore back is not a back day */
-function aiDayMus(t) {
-  t = ' ' + String(t).toLowerCase().replace(/[^a-z ]+/g, ' ') + ' '; if (/ full ?body | whole body /.test(t)) return [];
-  t = t.replace(/ (?:leg|chest|shoulder|calf) (?:press|ext\w*|curls?|fly|flys|flies|raises?) /g, ' ').replace(/ (?:sore|bad|stiff|tight|injured|hurt|tired|my|lower|dodgy) (?:lower )?(?:back|shoulders?|legs?|arms?|chest) /g, ' ').replace(/ (?:back|shoulders?|legs?|arms?|chest) (?:is|are|s|hurts?|plays|aches?|pain|feels?) /g, ' ');
+/* the muscles somebody means, read here too: "push day" is a day and not a muscle, so the AI can leave it out. A sore back is not a back day, being back at the gym is not one either, and "no legs" is everything but legs: from is what it is taken off, the whole body when there is nothing yet */
+function aiFull(t) { return / (?:full|whole|total) ?body /.test(' ' + String(t).toLowerCase().replace(/[^a-z ]+/g, ' ') + ' '); }
+function aiMusIn(t) {
   var o = [], add = function (l) { l.forEach(function (m) { if (o.indexOf(m) < 0) o.push(m); }); };
-  Object.keys(AI_DW).forEach(function (k) { if (t.indexOf(' ' + k + ' ') >= 0) add(AI_DW[k]); }); if (/ (?:leg|lower(?: body)?) (?:day|workout|session)? ?/.test(t) || / lower body /.test(t)) add(AI_DW.legs);
-  [['chest', /chest|pecs?/], ['back', /back|lats?/], ['shoulders', /shoulders?|delts?/], ['biceps', /biceps?|bis/], ['triceps', /triceps?|tris/], ['quads', /quads?/], ['hamstrings', /hamstrings?|hammies/], ['glutes', /glutes?|bum|booty/], ['calves', /calf|calves/], ['abs', /abs|core/]].forEach(function (q) { if (new RegExp(' (?:' + q[1].source + ') ').test(t)) add([q[0]]); });
+  Object.keys(AI_DW).forEach(function (k) { if (t.indexOf(' ' + k + ' ') >= 0) add(AI_DW[k]); }); if (/ leg | lower (?!back |reps? |weights? |volume |intensity |abs |chest )/.test(t)) add(AI_DW.legs);
+  [['chest', /chest|pecs?/], ['back', /back|lats?/], ['shoulders', /shoulders?|delts?/], ['biceps', /biceps?|bis?/], ['triceps', /triceps?|tris?/], ['quads', /quads?/], ['hamstrings', /hamstrings?|hammies/], ['glutes', /glutes?|bum|booty/], ['calves', /calf|calves/], ['abs', /abs|core/]].forEach(function (q) { if (new RegExp(' (?:' + q[1].source + ') ').test(t)) add([q[0]]); });
   return o;
+}
+function aiDayMus(t, from) {
+  t = ' ' + String(t).toLowerCase().replace(/[\u2019']/g, '').replace(/[^a-z ]+/g, ' . ').replace(/ +/g, ' ') + ' '; if (aiFull(t)) return [];
+  t = t.replace(/ easy on (?:the |my )?[a-z]+ /g, ' ').replace(/ (train|hit|work|do|smash|for|target|build|grow) my /g, ' $1 ').replace(/ (?:leg|chest|shoulder|calf) (?:press|ext\w*|curls?|fly|flys|flies|raises?) /g, ' ').replace(/ (?:sore|bad|stiff|tight|injured|hurt|tired|my|lower|dodgy) (?:lower )?(?:back|shoulders?|legs?|arms?|chest) /g, ' ').replace(/ (?:back|shoulders?|legs?|arms?|chest) (?:is|are|s|hurts?|plays|aches?|pain|issues?|injury|feels?) /g, ' ')
+    .replace(/ (?:get|getting|go|going|come|coming|im|am|day|week|session|workout) back (?!day |workout |session |and )/g, ' ').replace(/ back (?:at|to|in|into|from|after) /g, ' ').replace(/ push (?:me|myself|it|hard|harder|through|too) /g, ' ').replace(/ pull (?:ups?|it|out|something) /g, ' ').replace(/ upper (chest|back|abs|arms) /g, ' $1 ');
+  var no = []; t = t.replace(/ (?:no|not|without|except|excluding|but not|anything but|everything but|all but|skip|skipping|avoid|avoiding|minus|instead of|dont (?:do|want|train|include))(?: (?:for|any|my|the|do|train))* ((?:[a-z]+ (?:and|or) )*[a-z]+)(?= )/g, function (m, w) { var l = aiMusIn(' ' + w + ' '); if (!l.length) return m; no = no.concat(l); return ' '; });
+  var o = aiMusIn(t); if (!o.length && no.length) o = from && from.length ? from : Object.keys(AI_TURN);
+  return o.filter(function (m) { return no.indexOf(m) < 0; });
 }
 function aiBig(id) { var e = exById(id); return !!e && (!!e.c || AI_BW.indexOf(' ' + id + ' ') >= 0); }
 function aiMin(ex) { return Math.round(5 + ex.reduce(function (a, x) { if (!x.id) return a + x.sets * 120; var r = lfRestOf(x.id); return a + x.sets * ((r.lo + r.hi) / 2 + 40); }, 0) / 60); }
@@ -10178,10 +10199,10 @@ function aiEx(n, kit) { if (kit && kit !== 'gym') { var hit = '', P = AI_POOL[ki
 function aiHas(id, w) { var a = planToks(w), b = planToks(exName(id)); if (a.length === 1 && a[0] === 'curl' && b.indexOf('leg') + b.indexOf('lying') > -2) return false; return !!a.length && a.every(function (t) { return b.indexOf(t) >= 0; }); }
 function aiBuild(f) {
   var kit = f.kit || 'gym', pool = AI_POOL[kit], plan = f.today ? 'z' : aiPlan(f), n = plan.length, used = {}, seen = {}, cnt = {};
-  var when = f.on.length ? f.on.map(function (q) { return AI_DOW.indexOf(q); }).sort(function (a, b) { return (a || 7) - (b || 7); }) : AI_WHEN[n]; if (when.length < n) when = AI_WHEN[n]; when = when.slice(0, n);
+  var when = aiWhen(f.on, n);
   var bad = f.avoid.map(function (k) { return AI_AVOID[k][0]; }), no = f.no.concat([]);
   function fits(id, soft) { var nm = ' ' + id + ' ', x = exName(id);
-    if (!exById(id) || bad.some(function (r) { return r.test(x); }) || no.some(function (w) { return aiHas(id, w); })) return false;
+    if (!exById(id) || bad.some(function (r) { return r.test(x); }) || no.some(function (w) { return aiHas(id, w) || aiKind(id, w); })) return false;
     if ((f.noBench && AI_BENCH.indexOf(nm) >= 0) || (f.noBar && AI_BAR.indexOf(nm) >= 0)) return false;
     return !(soft && f.level === 'beginner' && AI_HARD.indexOf(nm) >= 0); }
   function from(slot, day, near) {
@@ -10206,6 +10227,8 @@ function aiBuild(f) {
     var add = function (near) { return function (sl) { if (ex.length >= 9) return; var id = from(sl, day, near); if (id) { day[id] = 1; ex.push(row(id, ex.length)); } }; };
     /* a muscle with nothing left to do it with hands its place to a neighbour, unless the day already trains that one; a day left with almost nothing takes what there is */
     slots.forEach(add(slots)); if (ex.length < 3) slots.forEach(function (sl) { if (ex.length < 4) add(null)(sl); }); if (ex.length < 3) 'lat abs calf glute'.split(' ').forEach(function (sl) { if (ex.length < 3) add(null)(sl); });
+    /* TOO SHORT FOR THE TIME SAID: more for the same muscles, then more sets. 90 minutes was built as 60 and still said 90 */
+    if (f.minutes && aiMin(ex) < tgt - 8) { for (var z = 0; z < 3; z++) slots.forEach(function (sl) { if (ex.length >= 9 || aiMin(ex) >= tgt - 6) return; var id = (pool[sl] || '').split(' ').filter(function (q) { return q && !day[q] && fits(q, 1); })[0]; if (id) { day[id] = 1; ex.push(row(id, ex.length)); } }); [3, 4].forEach(function (to) { ex.forEach(function (x) { if (x.sets < to && aiMin(ex) < tgt - 4) x.sets++; }); }); }
     /* TOO LONG LOSES SETS BEFORE EXERCISES: from the bottom up to two each, the first two last, and never fewer than three things to do */
     var trim = function (from, to) { for (var i = ex.length - 1; i >= from && aiMin(ex) > tgt + 2; i--) if (ex[i].sets > to) ex[i].sets--; };
     while (ex.length > 7 && aiMin(ex) > tgt + 2) ex.pop();
@@ -10213,10 +10236,12 @@ function aiBuild(f) {
     ex.forEach(function (x) { used[x.id] = (used[x.id] || 0) + 1; });
     return { w: w, n: D[0] + (cnt[c] > 1 ? ' ' + 'ABCDEFG'.charAt(k - 1) : ''), ex: ex };
   }).filter(function (d) { return d.ex.length; });
-  /* asked for by name, it goes in: on the day that trains it, in the place of the last one for the same muscle */
-  f.use.forEach(function (nm) {
-    var id = aiEx(nm, kit); if (!id || (kit !== 'gym' && !fits(id, 0)) || (kit !== 'gym' && !Object.keys(pool).some(function (k) { return (' ' + pool[k] + ' ').indexOf(' ' + id + ' ') >= 0; }) && planToks(exName(id)).join(' ') !== planToks(nm).join(' ')) || out.some(function (d) { return d.ex.some(function (x) { return x.id === id; }); })) return;
-    var m = exById(id).m, at = -1, best = out[0]; out.forEach(function (d) { d.ex.forEach(function (x, i) { if (at < 0 && exById(x.id).m === m) { best = d; at = i; } }); });
+  /* asked for by name, it goes in: on the day that trains it, in the place of the nearest thing to it, and never in the place of another one asked for. What hurts, or was turned down, still stays out */
+  var asked = f.use.map(function (nm) { return aiEx(nm, kit); }), slotOf = function (id) { return Object.keys(pool).filter(function (k) { return (' ' + pool[k] + ' ').indexOf(' ' + id + ' ') >= 0; })[0]; };
+  f.use.forEach(function (nm, u) {
+    var id = asked[u]; if (!id || !fits(id, 0) || (kit !== 'gym' && !slotOf(id) && planToks(exName(id)).join(' ') !== planToks(nm).join(' ')) || out.some(function (d) { return d.ex.some(function (x) { return x.id === id; }); })) return;
+    var m = exById(id).m, sl = slotOf(id), at = -1, best = out[0], look = function (ok) { out.forEach(function (d) { d.ex.forEach(function (x, i) { if (at < 0 && asked.indexOf(x.id) < 0 && ok(x.id)) { best = d; at = i; } }); }); };
+    if (sl) look(function (q) { return slotOf(q) === sl; }); look(function (q) { return exById(q).m === m; });
     if (!best) return; if (at >= 0) best.ex[at] = row(id, at); else best.ex.splice(Math.min(1, best.ex.length), 0, row(id, 1));
   });
   f.swap.forEach(function (q) {
@@ -10249,9 +10274,76 @@ function aiNotes(f, days) {
   var o = [], all = {}; days.forEach(function (d) { d.ex.forEach(function (x) { all[x.id] = 1; }); }); var ids = Object.keys(all), has = function (l) { return ids.some(function (i) { return l.indexOf(' ' + i + ' ') >= 0; }); };
   if (f.doctor) o.push('Check with your doctor or physio before you start this.');
   f.avoid.forEach(function (k) { var w = AI_AVOID[k][1]; o.push('Left out for your ' + k + ': ' + (w[f.kit || 'gym'] || w['']) + '.'); });
-  f.use.forEach(function (n) { var id = aiEx(n, f.kit); if (!id) o.push(aiUp(n) + (f.today ? ' isn\u2019t in the library.' : ' isn\u2019t in the library. You can add it by hand.')); else if (!all[id]) o.push(aiUp(n) + ' doesn\u2019t fit what you have, so it isn\u2019t in there.'); });
+  f.use.forEach(function (n) { var id = aiEx(n, f.kit); if (!id) o.push(aiUp(n) + (f.today ? ' isn\u2019t in the library.' : ' isn\u2019t in the library. You can add it by hand.')); else if (!all[id]) { var hurt = f.avoid.filter(function (k) { return AI_AVOID[k][0].test(exName(id)); })[0]; if (hurt) o.push(aiUp(n) + ' is left out for your ' + hurt + '. You can still add it by hand.'); else if (!f.no.some(function (w) { return aiHas(id, w) || aiKind(id, w); }) && !f.swap.length) o.push(aiUp(n) + ' doesn\u2019t fit what you have, so it isn\u2019t in there.'); } });
+  if (!f.today && f.style) { var pn = aiPlan(f); if (f.style === 'push pull legs' && pn === 'ul') o.push('Push pull legs needs three days, so two is upper and lower.'); else if (f.style !== 'full body' && pn === 'f') o.push('It\u2019s one day a week, so it trains everything.'); }
+  /* a day called for a muscle that nothing here can train says so, rather than passing planks off as a pull day */
+  var MU = { Pull: 'Back', Back: 'Back', Biceps: 'Biceps', Chest: 'Chest', Push: 'Chest', Legs: 'Quads' }, gone = {}; days.forEach(function (d) { var k = d.n.replace(/ [A-G]$/, ''), m = MU[k]; if (m && !gone[k] && !d.ex.some(function (x) { var e = x.id && exById(x.id); return !e || e.m === m; })) { gone[k] = 1; o.push('Nothing for your ' + m.toLowerCase() + ' fits what you said, so ' + (f.today ? 'this' : k) + ' is made of what does.'); } });
+  if (f.minutes > 60 && days.length) { var mx = Math.max.apply(null, days.map(function (d) { return aiMin(d.ex); })); if (mx < f.minutes - 12) o.push('The longest it needs is about ' + Math.round(mx / 5) * 5 + ' min.'); }
   if (f.kit && f.kit !== 'gym') { var bn = !f.noBench && has(AI_BENCH), br = !f.noBar && has(AI_BAR); if (bn || br) o.push('Uses ' + (bn && br ? 'a bench and a pull-up bar' : bn ? 'a bench' : 'a pull-up bar') + '. If you don\u2019t have ' + (bn && br ? 'them' : 'one') + ', say so below.'); }
   return o;
+}
+/* THE PLAIN FACTS ARE READ HERE TOO. Tried on the real AI, "4 days, definitely Monday, gym, an hour, bigger chest" came back as four days and nothing else, and "no legs today" as a sore back. So what is written in so many words is put in where the AI missed it, and what nobody said is taken out. The AI is still what reads the rest */
+var AI_PART = { knee: 'knees?|acl|mcl|meniscus|patell\\w*', shoulder: 'shoulders?|rotators?|cuff', back: 'back|spine|spinal|discs?|sciatica|lumbar', wrist: 'wrists?|carpal|hands?', elbow: 'elbows?|tendonitis', hip: 'hips?|groin', ankle: 'ankles?|achilles|foot|feet|plantar|shins?', neck: 'neck|whiplash' };
+var AI_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, once: 1, twice: 2 };
+function aiWords(v, t, was, day) {
+  var l = ' ' + String(t).toLowerCase().replace(/[\u2019']/g, '').replace(/[^a-z0-9.\- ]+/g, ' , ').replace(/\.(?!\d)/g, ' , ').replace(/(\d)\s*-\s*(\d)/g, '$1 to $2').replace(/-/g, ' ').replace(/(^| )(\d)x(?= )/g, '$1$2 x').replace(/ +/g, ' ') + ' ', m, has = function (r) { return r.test(l); }, tk = planToks(t);
+  /* minutes: one length said is the length; rest, cardio and a single day's length are not it */
+  var mins = [], q = l.replace(/ (?:an? )?hour and (?:a )?half /g, ' 90 min ').replace(/ half (?:an? )?hour /g, ' 30 min ').replace(/ (\d(?:\.\d+)?) ?(?:hours?|hrs?|h) /g, function (a, n) { return ' ' + Math.round(n * 60) + ' min '; }).replace(/ (?:(?:an|one|1) hour|hour long) /g, ' 60 min ').replace(/ two hours /g, ' 120 min ');
+  q.replace(/ (\d{2,3}) ?(?:minutes?|mins?|m)(?= )(?! (?:of |on the )?(?:rest|cardio|run|walk|warm|treadmill|bike|stretch))/g, function (a, n) { if (n >= 10 && n <= 180 && mins.indexOf(+n) < 0) mins.push(+n); return a; });
+  var wd = AI_DOW.filter(function (w) { return new RegExp(' ' + w + '(?:s|day|days|sday|sdays|nesday|nesdays|r|rs|rsday|rsdays|urday|urdays)? ').test(l); }); if (has(/ weekends? /)) ['sat', 'sun'].forEach(function (w) { if (wd.indexOf(w) < 0) wd.push(w); });
+  /* a change that names a weekday with its minutes is about that day */
+  var one = was && wd.length;
+  if (mins.length === 1 && !one && !(was && has(/ (?:longer|shorter|more|less|extra|add|cut) /)) && !(v.short.length && !v.minutes)) v.minutes = mins[0]; else if (mins.length > 1 && !v.minutes) v.minutes = / to \d{2,3} ?m/.test(q) ? Math.max.apply(null, mins) : mins[0];
+  if (!was && v.minutes && !has(/\d|hour|quick|short|long|fast|time|brief/)) v.minutes = 0;
+  if (!day) {
+    m = / (\d|one|two|three|four|five|six|seven) (?:to (\d) )?(?:(?:gym |training |workout |lifting )?days?(?! (?:ago|off|rest|of rest|break))|(?:times|sessions?|workouts?|x)(?= (?:a|per|each|every) week| weekly))(?= )/.exec(l) || / (once|twice) (?:a|per) week /.exec(l); var n = m ? +(m[2] || AI_NUM[m[1]] || m[1]) : has(/ (?:every ?day|7 days|daily) /) ? 7 : 0;
+    if (n >= 1 && n <= 7 && !(was && has(/ (?:more|less|fewer|extra|add|another|drop) /))) v.days = n; else if (!was && v.days && !wd.length && !has(/\d|one|two|three|four|five|six|seven|once|twice|every|daily|few|couple|week|day/)) v.days = 0;
+    if (!v.on.length && wd.length && !(was && (wd.length < 2 || mins.length)) && !has(/ (?:no|not|except|cant|cannot|dont|never|off|rest|busy|but|short\w*|long\w*|quick\w*|swap|move|instead) | to (?:mon|tue|wed|thu|fri|sat|sun)/)) v.on = wd;
+    v.on = v.on.filter(function (w) { return wd.indexOf(w) >= 0 || was && was.on.indexOf(w) >= 0 || has(/ weekdays? | weekends? | (?:every|any|other) | to | (?:odd|even) | rest | off | except | not | cant /); });
+    if (!v.style) v.style = has(/ full ?body | whole ?body /) ? 'full body' : has(/ push (?:pull|, pull) (?:and |, )?legs? | ppl /) ? 'push pull legs' : has(/ upper (?:and |, )?lower /) ? 'upper lower' : has(/ bro split | (?:one|1) (?:muscle|body ?part) (?:a|per) (?:day|session) /) ? 'one muscle a day' : '';
+    /* more of a muscle, said outright */
+    l.replace(/ (?:more|bigger|grow|growing|focus|focusing|focused|bring|weak|lagging|build|extra|prioriti[sz]e|emphasis|wider|big|skinny|small)((?: (?:up|on|my|the|a|an|and|for|for my|of|big|bigger|wide|wider))* (?:[a-z]+ (?:and |, )(?:big |bigger |wider |my )?)*[a-z]+)(?= )/g, function (a, w) { aiMusIn(' ' + w.trim() + ' ').forEach(function (k) { if (v.focus.length < 8 && v.focus.indexOf(k) < 0 && !(k === 'calves' && !/cal[fv]/.test(w))) v.focus.push(k); }); return a; });
+  }
+  if (!was) { if (!has(/gym|home|dumbb| dbs? |barbell|rack|plates|weight|equipment|machine|cable|calis|park|hotel|kettle|garage|nothing| bar /)) v.kit = ''; if (!has(/beginner|new|start|experience|advanced|years|intermediate|never|first|noob|back /)) v.level = ''; }
+  if (!v.kit) { var g = l.replace(/ (?:no|not|without|dont have|hate) (?:a |an |any |the )?(?:gym|barbells?|dumbbells?|machines?) /g, ' nokit ');
+    v.kit = has(/ (?:bodyweight|body weight|calisthenics|no (?:equipment|weights|kit|gear)|without (?:equipment|weights)|nothing but myself) /) ? 'bodyweight' : / (?:only|just|with|have|got|home) (?:\w+ ){0,3}(?:dumbbells?|dbs?) /.test(g) || / (?:dumbbells?|dbs?) (?:only|at home) /.test(g) ? 'dumbbells' : / (?:only|just|have|got|home) (?:\w+ ){0,3}barbell | (?:barbell|rack|plates) (?:and \w+ )?at home /.test(g) ? 'barbell' : / gym /.test(g) && !/ (?:home|garage) gym /.test(g) ? 'gym' : / (?:dumbbells?|dbs?) , | , (?:dumbbells?|dbs?) /.test(g) && !/ barbell/.test(g) ? 'dumbbells' : ''; }
+  if (has(/ (?:no|without|without a|havent got a|dont have a|dont have) bench (?!press)/)) v.noBench = true; if (has(/ (?:no|without|without a|havent got a|dont have a|dont have) (?:pull ?up |chin ?up )?bar /)) v.noBar = true;
+  /* what hurts: added when it is said, and dropped when that part of you was never mentioned */
+  Object.keys(AI_PART).forEach(function (k) { var p = '(?:' + AI_PART[k] + ')', b = '(?:sore|bad|dodgy|hurt|injured|injury|painful|stiff|torn|broken|sprained|strained|weak|tweaked|busted)', at = v.avoid.indexOf(k), had = was && was.avoid.indexOf(k) >= 0;
+    var said = new RegExp(' ' + b + ' (?:my |the |lower |upper |left |right )*' + p + ' | ' + p + ' (?:is |are |has been |kinda |a bit |really |still |s )*(?:' + b + '|hurts?|hurting|aches?|aching|pain|pains|problems?|issues?|killing|plays? up|playing up) | (?:easy on|careful with|protect|hurt|tweaked|injured) (?:my |the |lower |left |right )*' + p + ' ').test(l) && !new RegExp(' (?:no|not|no more|without) (?:any )?(?:' + b + ' )?(?:my |lower )?' + p + ' (?:pain|issues?|problems?|injury) ').test(l) && !(k === 'back' && / weak back /.test(l));
+    if (said && at < 0) v.avoid.push(k); else if (at >= 0 && !had && !new RegExp(' ' + p + ' ').test(l)) v.avoid.splice(at, 1); });
+  if (v.goal && !(was && was.goal === v.goal) && !has(/strong|strength|power|heavy|big|muscle|size|mass|bulk|hypertroph|grow|gain|fit|ton|lean|fat|weight|lose|cut|condition|cardio|health|shape|sweat|jacked|hench|physique/)) v.goal = '';
+  if (!v.goal) v.goal = has(/ (?:stronger|strength|powerlifting) /) ? 'strength' : has(/ (?:build muscle|gain muscle|muscle mass|bulk\w*|hypertrophy|get big|bigger all over|put on size|size) /) ? 'size' : has(/ (?:tone|toned|lose weight|lose fat|get fit|fitter|get lean) /) ? 'fitness' : '';
+  if (!v.level) v.level = has(/ (?:beginner|newbie|noob|new to (?:the )?(?:gym|lifting|this|training)|never (?:lifted|trained|been)|just starting|first time) /) ? 'beginner' : '';
+  if (has(/ (?:pregnan\w+|postpartum|postnatal|heart (?:condition|problems?|attack|disease|surgery)|chest pains?|faint\w*|(?:recent|had|after|my) (?:\w+ )?(?:surgery|operation)) /)) v.doctor = true;
+  var real = function (n) { return planToks(n).some(function (w) { return w.length > 2 && tk.some(function (x) { return x === w || x.length > 4 && w.length > 4 && (x.indexOf(w.slice(0, 5)) === 0); }); }) || was && was.use.concat(was.no).some(function (x) { return planToks(x).join() === planToks(n).join(); }); };
+  v.use = v.use.filter(real); v.no = v.no.filter(real);
+  l.replace(/ (?:no|hate|hates|without|dont like|dont want|dont do|cant do|skip|avoid|nothing with|not a fan of|take out|remove|lose the|except)(?: (?:any|the|doing|to do|my))? ((?:(?:squats?|lunges?|deadlifts?|pull ?ups?|push ?ups?|dips?|burpees?|cables?|machines?|barbells?|leg press|crunches|planks?)(?: and | or | , (?:or |and )?)?)+)(?= )/g, function (a, w) { w.split(/ and | or | , /).forEach(function (x) { x = x.trim(); if (x && v.no.length < 8 && !v.no.some(function (y) { return planToks(y).join() === planToks(x).join(); })) v.no.push(x); }); return a; });
+  v.use = v.use.filter(function (n) { return !v.no.some(function (x) { return planToks(x).join() === planToks(n).join(); }); });
+  /* a change in two parts came back with neither: the swap and the shorter day are read here as well */
+  if (was) {
+    if (!v.swap.length) l.replace(/ (?:swap|replace|switch|change)(?: out)? (?:the |my |any )?([a-z ]+?) (?:for|with|to) (?:the |some |a |an )?([a-z ]+?)(?= (?:and|then|on|,)|\s*$)/g, function (a, x, y) { if (aiEx(x, 'gym')) v.swap.push({ from: x, to: aiEx(y, 'gym') && !/something|anything|another|easier|else/.test(y) ? y : '', w: undefined }); return a; });
+    if (!v.short.length && !day) AI_DOW.forEach(function (w) { if (new RegExp(' ' + w + '[a-z]* (?:a bit |much |a little |is |to be |needs to be )*(?:short|shorter|quick|quicker)(?= )| (?:shorter|quicker|short|quick) (?:on )?' + w + '[a-z]* ').test(l)) v.short = was.short.concat(was.short.indexOf(w) < 0 ? [w] : []); });
+  }
+  return v;
+}
+/* A CHANGE KEEPS WHAT IT DID NOT MENTION. The AI is asked to hand every fact back and can drop one, and a sore knee that quietly goes missing puts the squats back. So a fact that is gone stays unless the words were about it */
+function aiKeep(was, v, t, day) {
+  var l = ' ' + String(t).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/ +/g, ' ') + ' ', wk = / (?:mon|tue|wed|thu|fri|sat|sun)[a-z]* | weekdays? | weekends? | any day /.test(l), tk = planToks(t), about = function (w) { return planToks(w).some(function (q) { return tk.indexOf(q) >= 0; }); };
+  ['kit', 'goal', 'level', 'style'].forEach(function (k) { if (!v[k]) v[k] = was[k]; });
+  if (!v.minutes && !/ time limit | however long | as long as /.test(l)) v.minutes = was.minutes;
+  if (!v.noBench && !/ bench/.test(l)) v.noBench = was.noBench; if (!v.noBar && !/ bar | pull ?ups? /.test(l)) v.noBar = was.noBar; v.doctor = v.doctor || was.doctor;
+  var well = / (?:healed|better now|fine now|nothing hurts|all good|no injur\w+|no pain) /.test(l);
+  if (!well) was.avoid.forEach(function (k) { if (v.avoid.indexOf(k) < 0 && !new RegExp(' ' + k + 's? ').test(l)) v.avoid.push(k); });
+  ['use', 'no'].forEach(function (k) { was[k].forEach(function (n) { if (v[k].length < 8 && !about(n) && !v[k].some(function (q) { return planToks(q).join() === planToks(n).join(); })) v[k].push(n); }); });
+  if (day) return v;
+  if (!/ (?:even|evenly|balanced|same|less) /.test(l)) { var said = aiMusIn(l); was.focus.forEach(function (m) { if (v.focus.indexOf(m) < 0 && said.indexOf(m) < 0) v.focus.push(m); }); }
+  if (!v.days && !(v.on.length && wk)) v.days = was.days;
+  /* one more weekday named is one more day */
+  if (v.days && v.days === was.days && v.on.length > v.days && v.on.length > was.on.length && wk) v.days = v.on.length;
+  if (!v.on.length && !wk && v.days === was.days) v.on = was.on.slice();
+  if (!v.short.length && !wk && !/ (?:short\w*|long\w*|same) /.test(l)) v.short = was.short.slice();
+  return v;
 }
 /* what a change did, worked out from the two splits rather than taken from the AI's word */
 function aiDiff(a, b) {
@@ -10281,8 +10373,8 @@ function aiPost(path, b, cb) {
 }
 function aiSend(t, was, days, cb, day) {
   var b = { t: t }; if (day) b.day = 1;
-  if (was) { b.was = {}; Object.keys(was).forEach(function (k) { var v = was[k]; if (k !== 'swap' && k !== 'mus' && k !== 'today' && (Array.isArray(v) ? v.length : v)) b.was[k] = v; }); if (day && was.mus.length) b.was.focus = was.mus; b.now = days.map(function (d) { return DOW_LONG[d.w] + ': ' + d.ex.map(function (x) { return exName(x.id); }).join(', '); }); }
-  aiPost('split', b, function (r) { cb(r.f ? { f: aiClean(r.f) } : r); });
+  if (was) { b.was = {}; Object.keys(was).forEach(function (k) { var v = was[k]; if (k !== 'swap' && k !== 'mus' && k !== 'today' && k !== 'full' && (Array.isArray(v) ? v.length : v)) b.was[k] = v; }); if (day && was.mus.length) b.was.focus = was.mus; b.now = days.map(function (d) { return DOW_LONG[d.w] + ': ' + d.ex.map(function (x) { return exName(x.id); }).join(', '); }); }
+  aiPost('split', b, function (r) { cb(r.f ? { f: aiWords(aiClean(r.f), t, was, day) } : r); });
 }
 var AI_WHY = { day: 'The free AI is used up for today. Pick here instead.', you: 'You\u2019ve used today\u2019s AI goes. Pick here instead.', net: 'No connection to the AI. Pick here instead.', busy: 'The AI didn\u2019t answer. Pick here instead.', no: 'Pick what you want.', lost: 'That didn\u2019t say enough to go on. Pick here instead.' };
 /* the Describe tab: asks, then shows what it built. api: { host, foot(list), title(t), days, name(v), hand() }, and day for one workout today instead of a split */
@@ -10290,7 +10382,7 @@ function aiPanel(api) {
   var f = null, text = '', pick = '', busy = 0, open = 0, note = null, seq = 0;
   function mk(t, cls) { var x = el('<button type="button" class="' + cls + '"></button>'); x.textContent = t; return x; }
   /* one workout: what the AI calls focus is what the day is for */
-  function today1(v, t) { var m = v.focus.length ? v.focus : aiDayMus(t || ''); v.mus = m.length ? m : f && f.mus || []; v.focus = []; v.days = 1; v.on = [AI_DOW[today().getDay()]]; v.short = []; v.today = aiDayOf(v.mus); return v; }
+  function today1(v, t) { var had = f && f.mus || [], mine = aiDayMus(t || '', had), full = aiFull(t || '') || !!(f && f.full && !mine.length), ai = v.focus, sure = / (?:push|pull|upper|lower|legs?|arms|no|not|without|except|but|skip) /i.test(' ' + t + ' '), m = !mine.length ? ai : ai.length && !sure && (f || ai.length <= mine.length + 2 && mine.every(function (q) { return ai.indexOf(q) >= 0; })) ? ai : mine; if (m === mine && mine.length && / (?:add|also|plus|too|include|as well) /i.test(' ' + t + ' ')) m = had.concat(mine.filter(function (q) { return had.indexOf(q) < 0; })); v.full = full; v.mus = full ? [] : m.length ? m : had; v.focus = full && v.focus.length < 3 ? v.focus : []; v.days = 1; v.on = [AI_DOW[today().getDay()]]; v.short = []; v.today = aiDayOf(v.mus); return v; }
   function set(v, say) { if (api.day && !v.today) today1(v, say || ''); var was = api.days.slice(), wf = f, wt = text; f = v; if (!wf && was.some(function (d) { return d.ex.length; })) lfToast('Your days were replaced', function () { f = null; text = wt; api.days.length = 0; was.forEach(function (d) { api.days.push(d); }); api.hand(); }); var nd = aiBuild(f); if (api.day) nd.forEach(function (d) { d.today = 1; }); api.days.length = 0; nd.forEach(function (d) { api.days.push(d); });
     if (say) { var df = aiDiff(was, nd); if (api.day) df = lfCap(df.replace(/^[A-Z][a-z]+day: /, '')); note = { d: df || 'Nothing changed. Try saying it another way.', undo: df ? function () { f = wf; api.days.length = 0; was.forEach(function (d) { api.days.push(d); }); note = null; paint(); } : null }; if (df && was.length === nd.length) nd.some(function (d, i) { if (JSON.stringify(d.ex) !== JSON.stringify(was[i].ex)) { open = i; return true; } }); }
     else if (api.day) { note = null; open = 0; }
@@ -10301,7 +10393,7 @@ function aiPanel(api) {
       var my = ++seq; busy = 1; paint();
       aiSend(t, chg ? f : null, api.days, function (r) {
         if (my !== seq || !document.contains(api.host)) return; busy = 0;
-        if (r.f && chg) { r.f.swap = f.swap.concat(r.f.swap.map(function (q) { return { from: q.from, to: q.to }; })); set(r.f, t); return; }
+        if (r.f && chg) { aiKeep(f, r.f, t, api.day); r.f.swap = f.swap.concat(r.f.swap.map(function (q) { return { from: q.from, to: q.to }; })); set(r.f, t); return; }
         if (r.f && api.day) { if (aiSaid(r.f) || aiDayMus(t).length || / full ?body /i.test(' ' + t + ' ')) { set(today1(r.f, t)); return; } } else if (r.f && aiSaid(r.f)) { set(r.f); return; }
         if (chg) { note = { d: (AI_WHY[r.e] || AI_WHY.busy).replace(/ Pick.*/, ' You can still change it by hand.') }; paint(); return; }
         pick = r.f ? 'lost' : r.e; paint();
