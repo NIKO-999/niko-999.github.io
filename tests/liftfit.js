@@ -141,8 +141,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await all.c.close();
     /* the shelf: their own heading before the hidden ones, and one not won yet does not say which day it is */
     const sf = await openF(['2025-12-24']); await sf.page.click('.lf-bar [data-v="you"]'); await settle(sf.page); await sf.page.click('#lfBadges'); await settle(sf.page);
-    const sh = await sf.page.evaluate(() => { const c = [...document.querySelectorAll('.lf-bcol')].map((x) => x.dataset.col), g = document.getElementById('lfBgfest'); return { at: c.indexOf('hid') - c.indexOf('fest'), n: g.children.length, tx: [...g.children].map((x) => x.querySelector('b').textContent), lab: [...g.querySelectorAll('.lf-hidq')].map((x) => x.getAttribute('aria-label')).join(), col: getComputedStyle(g.querySelector('.lf-bdi[data-r="x"] b')).color, scene: !!g.querySelector('.lf-coin.is-scene.rar-x') }; });
-    ok('Festive is a section of six before Hidden; the one won is named and the other five are not', sh.at === 1 && sh.n === 6 && sh.tx[0] === 'Christmas Eve' && sh.tx.slice(1).every((x) => x === '???') && !/Day|Eve|Season/.test(sh.lab) && sh.scene, sh);
+    const sh = await sf.page.evaluate(() => { const c = [...document.querySelectorAll('.lf-bcol')].map((x) => x.dataset.col), g = document.getElementById('lfBgfest'); return { at: c.indexOf('hid') - c.indexOf('fest'), n: g.children.length, tx: [...g.children].map((x) => x.querySelector('b').textContent), cnt: document.querySelector('.lf-bcol[data-col="fest"] .lf-num').textContent, xm: [...g.children].slice(6).map((x) => x.dataset.id).join(), lab: [...g.querySelectorAll('.lf-hidq')].map((x) => x.getAttribute('aria-label')).join(), col: getComputedStyle(g.querySelector('.lf-bdi[data-r="x"] b')).color, scene: !!g.querySelector('.lf-coin.is-scene.rar-x') }; });
+    ok('Festive sits before Hidden with the six holiday badges, the one won named and the other five not, then the eleven Christmas medals', sh.at === 1 && sh.n === 17 && /^\d+ \/ 17$/.test(sh.cnt) && sh.xm === 'tree,stocking,gingerbread,candycane,bauble,wreath,hat,gift,bell,star,snowflake' && sh.tx[0] === 'Christmas Eve' && sh.tx.slice(1, 6).every((x) => x === '???') && !/Day|Eve|Season/.test(sh.lab) && sh.scene, sh);
     await sf.c.close();
   }
   /* a workout finished on Christmas Eve: the festive drop-in, with no question mark in front of it */
@@ -2156,9 +2156,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await calm.c.close();
   }
 
-  /* CHRISTMAS STICKERS, THE HOLIDAY TITLE AND THE COLOURS: earned from the log in December (the first to the twenty-fifth, any year), kept after, and each one reacts to a tap in a way of its own. */
+  /* THE CHRISTMAS MEDALS (stickers until they were rebuilt in 3D), THE HOLIDAY TITLE AND THE COLOURS: earned from the log in December (the first to the twenty-fifth, any year), kept after, and each one reacts to a tap in a way of its own. */
   {
-    const hooks = 'window.__xt={get S(){return S},lfXmEarn:lfXmEarn,lfXmEarnKeys:lfXmEarnKeys,lfThemeOk:lfThemeOk,THEMES:THEMES,lfRkCtx:lfRkCtx,lfRkOk:lfRkOk,lfStart:lfStart,lfAddEx:lfAddEx,lfFinish:lfFinish,lfStk:lfStk,lfStkTile:lfStkTile,frStats:frStats,lfShowSk:lfShowSk,lfSkToggle:lfSkToggle,frStickers:frStickers,lfShow:lfShow,lfBadges:lfBadges,lfWidgetRestStart:lfWidgetRestStart,lfTitleEl:lfTitleEl,RK_TC:RK_TC,RK:RK,LF_NX:LF_NX,LF_TX:LF_TX,lfRkFc:lfRkFc,LF_STK:LF_STK,lfNkStkCount:lfNkStkCount,EXERCISES:EXERCISES,get act(){return act}};';
+    const hooks = 'window.__xt={get S(){return S},lfXmEarn:lfXmEarn,lfXmEarnKeys:lfXmEarnKeys,lfThemeOk:lfThemeOk,THEMES:THEMES,lfRkCtx:lfRkCtx,lfRkOk:lfRkOk,lfStart:lfStart,lfAddEx:lfAddEx,lfFinish:lfFinish,ev:function(q){return eval(q)},frStats:frStats,lfShowSk:lfShowSk,lfSkToggle:lfSkToggle,frStickers:frStickers,lfShow:lfShow,lfBadges:lfBadges,lfWidgetRestStart:lfWidgetRestStart,lfTitleEl:lfTitleEl,RK_TC:RK_TC,RK:RK,LF_NX:LF_NX,LF_TX:LF_TX,lfRkFc:lfRkFc,LF_STK:LF_STK,EXERCISES:EXERCISES,get act(){return act}};';
     async function openX(seed, at, ctxo) {
       const xinit = ctxo && ctxo.init, cx = Object.assign({}, ctxo || {}); delete cx.init;
       const c = await browser.newContext(Object.assign({}, PHONE, cx));
@@ -2180,16 +2180,16 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const all11 = 'bauble,bell,candycane,gift,gingerbread,hat,snowflake,star,stocking,tree,wreath';
     const a = await openX(rich, '2026-10-30T18:00:00');
     const ek = await earned(a.page);
-    ok('a full December earns all eleven stickers', ek === all11, ek);
+    ok('a full December earns all eleven Christmas medals', ek === all11, ek);
     ok('and they are still there in October: earned once, kept', (await a.page.evaluate(() => window.__xt.lfXmEarnKeys().length)) === 11);
     const th = await a.page.evaluate(() => { const T = window.__xt; return { ok: T.THEMES.map((t, i) => [t.n, T.lfThemeOk(1200 + i)]).filter((x, i) => i >= 10), title: T.lfRkOk('ti', 'jolly'), n: T.THEMES.length }; });
-    ok('with every sticker, the twelve Christmas colours open, Yuletide included, and so does the holiday title', th.ok.length === 12 && th.ok.every((x) => x[1]) && th.title, th);
+    ok('with every medal, the twelve Christmas colours open, Yuletide included, and so does the holiday title', th.ok.length === 12 && th.ok.every((x) => x[1]) && th.title, th);
     await a.c.close();
     const b = await openX({ wo: [wo('2026-12-01', 'xm-x'), wo('2026-12-02', 'xm-x')] });
     const eb = await earned(b.page);
     ok('two days in December earn the tree and nothing else: not Gingerbread (three days), not Bell (three in a row)', eb === 'tree', eb);
     const tb = await b.page.evaluate(() => { const T = window.__xt; return { holly: T.lfThemeOk(1210), cran: T.lfThemeOk(1211), yule: T.lfThemeOk(1215), jolly: T.lfRkOk('ti', 'jolly'), n: T.lfRkCtx().xm }; });
-    ok('so Holly is open, Cranberry and Yuletide are not, and Jolly Lifter needs three stickers', tb.holly && !tb.cran && !tb.yule && !tb.jolly && tb.n === 1, tb);
+    ok('so Holly is open, Cranberry and Yuletide are not, and Jolly Lifter needs three medals', tb.holly && !tb.cran && !tb.yule && !tb.jolly && tb.n === 1, tb);
     await b.c.close();
     for (const [seed, label] of [[{ wo: [wo('2026-11-30', 'xm-x'), wo('2026-12-26', 'xm-x')] }, 'the day before and the day after'], [{ wo: [wo('2025-12-03', 'xm-x')] }, 'last December, seen in October']]) {
       const o = await openX(seed, '2026-10-30T18:00:00'); const k = await earned(o.page);
@@ -2199,67 +2199,66 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* THE SHELF, on You: earned ones lit with a New mark, the rest dark with how to earn them */
     const sh = await openX({ wo: [wo('2026-12-01', 'xm-x'), wo('2026-12-02', 'xm-x'), wo('2026-12-03', 'xm-x')] });
     await sh.page.click('.lf-bar [data-v="you"]'); await sh.page.waitForTimeout(500);
-    const row = await sh.page.evaluate(() => { const r = document.querySelector('#lfStk'); return r ? { t: r.textContent, nk: !!r.querySelector('.lf-nkp') } : null; });
-    ok('You has a Stickers row with a New mark, and says how many of eleven you hold', row && /Stickers/.test(row.t) && /5 of 11|\d+ of 11/.test(row.t) && row.nk, row);
-    await sh.page.locator('#lfStk').click(); await sh.page.waitForTimeout(800);
-    const shelf = await sh.page.evaluate(() => ({ tiles: document.querySelectorAll('.lf-stkt').length, lit: document.querySelectorAll('button.lf-stkt').length, dark: document.querySelectorAll('.lf-stkt.is-lock').length, pills: document.querySelectorAll('.lf-stkt > .lf-nkp').length, svgs: document.querySelectorAll('.lf-stkt svg.lf-stk-s').length, how: [...document.querySelectorAll('.lf-stkt small')].slice(0, 2).map((x) => x.textContent), clear: !!document.querySelector('.lf-nkc') }));
-    ok('the shelf is eleven discs: the ones you hold lit and marked New, the rest dark with how to earn them', shelf.tiles === 11 && shelf.lit + shelf.dark === 11 && shelf.lit >= 3 && shelf.pills === shelf.lit && shelf.svgs === 11 && shelf.how.every((t) => t.length > 8) && shelf.clear, shelf);
-    await sh.page.locator('.lf-stkt.is-lock').first().click(); await sh.page.waitForTimeout(400);
-    ok('pressing a dark one says how to earn it and opens nothing', (await sh.page.locator('.lf-toast').textContent()).length > 8 && await sh.page.locator('.lf-stkv').count() === 0);
-    await sh.page.locator('button.lf-stkt[data-id="tree"]').click(); await sh.page.waitForTimeout(1500);
-    const vw = await sh.page.evaluate(() => ({ open: !!document.querySelector('.lf-stkv'), part: document.querySelectorAll('.lf-stkv .lf-stk-p').length, anim: document.querySelector('.lf-stkv .k-t').getAnimations().length, pill: !!document.querySelector('.lf-stkt[data-id="tree"] > .lf-nkp'), says: document.querySelector('.lf-stkpop .lf-cv-k').textContent, how: document.querySelector('.lf-stkpop .lf-cv-cap p').textContent, bg: !!document.querySelector('.lf-cvb.lf-stkpop'), glow: getComputedStyle(document.querySelector('.lf-cvb.lf-stkpop')).getPropertyValue('--gl').trim() }));
-    ok('opening one takes its New mark off, pops up full screen like a medal on a background in its glow, and it plays once on its own: the tree shimmies and its needles fall', vw.open && vw.bg && vw.glow === '#6fe39a' && vw.part > 3 && vw.anim >= 1 && !vw.pill && /Earned/.test(vw.says), vw);
-    ok('the pop-up says what it was for', /December/.test(vw.how), vw);
-    await sh.page.waitForTimeout(1500);
-    await sh.page.locator('.lf-stkv .lf-stk').click(); await sh.page.waitForTimeout(500);
-    ok('a tap on it plays it again', await sh.page.evaluate(() => document.querySelector('.lf-stkv .k-t').getAnimations().length >= 1));
-    const cap = await sh.page.evaluate(() => [...document.querySelectorAll('.lf-stkt')].map((t) => (t.querySelector('small') || {}).textContent || ''));
-    ok('every tile, earned or dark, says what it is for beneath it', cap.length === 11 && cap.every((x) => /December|Christmas/.test(x)), cap);
+    const row = await sh.page.evaluate(() => { const r = document.querySelector('#lfBadges'); return { old: !!document.querySelector('#lfStk'), nk: !!r.querySelector('.lf-nkp') }; });
+    ok('the medals have no row of their own on You: they are in Badges, which carries the New mark', !row.old && row.nk, row);
+    await sh.page.locator('#lfBadges').click(); await sh.page.waitForTimeout(800);
+    const shelf = await sh.page.evaluate(() => ({ tiles: document.querySelectorAll('#lfBgfest .lf-bdi.is-xm').length, dark: [...document.querySelectorAll('#lfBgfest .lf-bdi.is-xm')].filter((x) => !x.dataset.r).length, pills: document.querySelectorAll('#lfBgfest .lf-bdi.is-xm > .lf-nkp').length, pics: [...document.querySelectorAll('#lfBgfest .lf-bdi.is-xm .lf-coin > img')].map((i) => i.getAttribute('src').split('?')[0]), how: [...document.querySelectorAll('#lfBgfest .lf-bdi.is-xm:not([data-r]) span')].slice(0, 2).map((x) => x.textContent), prog: [...document.querySelectorAll('#lfBgfest .lf-bdi.is-xm em')].map((x) => x.parentNode.dataset.id + ' ' + x.textContent).join(), clear: !!document.querySelector('.lf-nkc') }));
+    ok('in December the grey ones you count towards say how far along you are', shelf.prog === 'bauble 3 of 5,gift 3 of 10,star 3 of 100,snowflake 0 of 3', shelf.prog);
+    ok('the shelf is eleven medals, each its own picture: the ones you hold marked New, the rest in grey with how to earn them', shelf.tiles === 11 && shelf.dark > 0 && shelf.pills === 11 - shelf.dark && shelf.pills >= 3 && new Set(shelf.pics).size === 11 && shelf.pics.filter((x) => /^bd\/xm[a-z]+-l\.webp$/.test(x)).length === shelf.dark && shelf.how.every((t) => t.length > 8) && shelf.clear, shelf);
+    const view = () => sh.page.evaluate(() => { const q = (s) => (document.querySelector('.lf-cv ' + s) || {}).textContent; return { k: q('.lf-cv-k'), n: q('.lf-cv-n'), p: q('p'), eq: !!document.querySelector('#lfSkEq'), show: !!document.querySelector('#lfShowBtn'), pill: !!document.querySelector('#lfBgfest .lf-bdi.is-xm[data-id="tree"] > .lf-nkp') }; });
+    await sh.page.locator('#lfBgfest .lf-bdi.is-xm:not([data-r]) .lf-coin').first().click(); await sh.page.waitForTimeout(600); const lk = await view();
+    ok('pressing a grey one opens it, says how to earn it, and offers nothing', /Not yet earned/.test(lk.k) && /December|Christmas/.test(lk.p) && !lk.eq && !lk.show, lk);
+    await sh.page.evaluate(() => document.querySelector('.lf-cv-x').click()); await sh.page.waitForTimeout(500);
+    await sh.page.locator('#lfBgfest .lf-bdi.is-xm[data-id="tree"] .lf-coin').click(); await sh.page.waitForTimeout(900); const vw = await view();
+    ok('opening one you hold takes its New mark off and says what it was for and when', vw.k === 'Christmas medal' && vw.n === 'Christmas Tree' && /December\. Earned/.test(vw.p) && !vw.pill && vw.eq && !vw.show, vw);
+    const cap = await sh.page.evaluate(() => [...document.querySelectorAll('#lfBgfest .lf-bdi.is-xm')].map((t) => (t.dataset.r ? 'won ' : 'to win ') + t.querySelector('span').textContent));
+    ok('every tile says something beneath it: the day it was won, or how to win it', cap.length === 11 && cap.every((x) => /^won \d+ Dec$|^to win .*(December|Christmas)/.test(x)), cap);
+    /* with no finger at all: the page has a name, the focus stays in it, and Enter taps the medal */
+    const kb = await sh.page.evaluate(() => { const v = document.querySelector('.lf-cv'), s = v.querySelector('.lf-cv-stage'); return { name: v.getAttribute('aria-label'), held: v.contains(document.activeElement), stage: s.getAttribute('role') + '|' + s.getAttribute('aria-label'), tier: !!v.querySelector('.lf-cv-tier') }; }), where = [];
+    for (let i = 0; i < 5; i++) { await sh.page.keyboard.press('Tab'); where.push(await sh.page.evaluate(() => { const a = document.activeElement; return a.closest('.lf-cv') ? a.id || a.className.split(' ')[0] : 'OUT'; })); }
+    ok('a medal\'s page has a name, keeps the focus going round inside it, and offers the medal itself to press', kb.name === 'Christmas Tree' && kb.held && kb.stage === 'button|Christmas Tree. Tap it' && !kb.tier && where.join() === 'lf-cv-x,lf-cv-stage,lfSkEq,lf-cv-x,lf-cv-stage', { kb, where });
+    await sh.page.evaluate(() => document.querySelector('.lf-cv-x').click()); await sh.page.waitForTimeout(500);
+    ok('and leaving it gives the focus back to the medal it came from', await sh.page.evaluate(() => !!document.activeElement.closest('#lfBgfest .lf-bdi.is-xm[data-id="tree"]')));
+    await sh.page.locator('#lfBgfest .lf-bdi.is-xm[data-id="tree"] .lf-coin').click(); await sh.page.waitForTimeout(500);
     await sh.page.keyboard.press('Escape'); await sh.page.waitForTimeout(500);
-    ok('Escape puts the pop-up away', await sh.page.evaluate(() => !document.querySelector('.lf-stkpop') && !document.body.classList.contains('lf-lock')));
+    ok('Escape puts the pop-up away', await sh.page.evaluate(() => !document.querySelector('.lf-cv') && !document.body.classList.contains('lf-lock')));
     await sh.c.close();
-    /* EVERY ONE REACTS IN ITS OWN WAY: what moves, and what flies off, differ for all eleven */
+    /* EVERY ONE IS A SOLID THING THAT REACTS IN ITS OWN WAY: built without a picture, so no graphics card is needed. deep is how far back it goes for its width */
     const fxp = await openX({}, '2026-10-30T18:00:00');
     const sig = await fxp.page.evaluate(async () => {
-      const T = window.__xt, out = {}, host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:200px'; document.body.appendChild(host);
-      for (const it of T.LF_STK) {
-        const h = T.lfStkTile(it[0]); host.innerHTML = ''; host.appendChild(h); T.lfStk.fx(h, it[0]); await new Promise((r) => setTimeout(r, 120));
-        const moved = [...new Set(h.getAnimations({ subtree: true }).map((a) => a.effect.target && (a.effect.target.getAttribute && (a.effect.target.getAttribute('class') || a.effect.target.tagName))).filter((c) => c && !/lf-stk-p/.test(c)))].sort().join('+');
-        const bits = [...new Set([...h.querySelectorAll('.lf-stk-p')].map((p) => p.className.replace('lf-stk-p ', '')))].sort().join('+');
-        out[it[0]] = moved + '|' + bits; await new Promise((r) => setTimeout(r, 1600));
-      }
-      return out;
+      const E = window.__xt.ev; await E('bdThree()'); const T3 = E('BD3');
+      const snap = (g) => { const o = []; g.traverse((m) => { o.push(...m.position.toArray(), ...m.rotation.toArray().slice(0, 3), m.scale.x, m.scale.y); if (m.isPoints) o.push(...[...m.geometry.attributes.position.array].slice(0, 60)); if (m.material && m.material.emissiveIntensity !== undefined && m.material.emissive) o.push(m.material.emissive.r, m.material.emissive.g); }); return o; };
+      const off = (p, q) => p.reduce((n, v, i) => n + (Math.abs(v - q[i]) > .003 ? 1 : 0), 0);
+      return window.__xt.LF_STK.map((it) => { const x = E('lfXmX')(it[0], '2026-12-24'), sp = E('bdSpec')(x), mk = () => E('bdMake')(sp, 'silver', 256), a = mk(), b = mk(); a.userData.cr(2); const box = new T3.Box3(), tmp = new T3.Box3(); a.updateMatrixWorld(true); a.traverse((m) => { if (m.isMesh && !m.isInstancedMesh) { m.geometry.computeBoundingBox(); box.union(tmp.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); } }); const z = box.getSize(new T3.Vector3());
+        a.userData.cr(10.6); b.userData.tap(10); b.userData.cr(10.6); const tap = off(snap(a), snap(b)), w = snap(b).map((v, i) => Math.abs(v - snap(a)[i]) > .003 ? i : '').join(''); a.userData.cr(31); b.userData.cr(31); const rest = off(snap(a), snap(b)); a.userData.cr(31.8);
+        return { id: it[0], deep: +(z.z / Math.max(z.x, z.y)).toFixed(2), size: +Math.max(z.x, z.y).toFixed(2), tap, rest, move: off(snap(a), snap(b)), w }; });
     });
-    const sigs = Object.values(sig);
-    ok('each of the eleven stickers does something when tapped', Object.keys(sig).length === 11 && sigs.every((x) => x.length > 4), sig);
-    ok('and no two do the same thing: the gift lid, the tree and its lights, the bell and its notes, the snowflake spinning, each its own', new Set(sigs).size === 11, sig);
-    ok('the gift lid is what lifts, with confetti; the bell throws notes; the tree drops needles', /k-lid/.test(sig.gift) && /k-conf/.test(sig.gift) && /k-note/.test(sig.bell) && /k-leaf/.test(sig.tree) && /k-crumb/.test(sig.gingerbread), { g: sig.gift, b: sig.bell, t: sig.tree });
+    ok('each of the eleven is a solid thing with depth to it, and fits its frame', sig.length === 11 && sig.every((x) => x.deep > .2 && x.size > 1.4 && x.size < 2.35), sig.map((x) => [x.id, x.deep, x.size]));
+    ok('each moves by itself, answers a tap, and settles back to where it was', sig.every((x) => x.move > 0 && x.tap > 3 && x.rest === 0), sig.map((x) => [x.id, x.move, x.tap, x.rest]));
+    ok('and no two answer it the same way', new Set(sig.map((x) => x.w)).size === 11);
     await fxp.c.close();
-    const still = await openX({}, '2026-10-30T18:00:00', { reducedMotion: 'reduce' });
-    ok('under Reduce Motion a tap makes nothing move and nothing fly', await still.page.evaluate(() => { const T = window.__xt, h = T.lfStkTile('gift'); document.body.appendChild(h); T.lfStk.fx(h, 'gift'); return h.getAnimations({ subtree: true }).length === 0 && h.querySelectorAll('.lf-stk-p').length === 0; }));
-    await still.c.close();
-    /* THE COLOURS: one opens with each sticker, it moves, and only the ones you have are offered */
+    /* THE COLOURS: one opens with each medal, it moves, and only the ones you have are offered */
     const col = await openX({ wo: [wo('2026-12-01', 'xm-x')] });
     await col.page.click('.lf-bar [data-v="you"]'); await col.page.waitForTimeout(500);
     await col.page.locator('#lfTheme').click(); await col.page.waitForTimeout(700);
     const cs = await col.page.evaluate(() => { const th = document.getElementById('lfThemes'), segs = [...th.children].filter((i) => !i.classList.contains('lf-wh-nk')); return { n: segs.length, moving: segs.filter((i) => i.classList.contains('is-an')).length, names: segs.filter((i) => i.classList.contains('is-an')).map((i) => getComputedStyle(i).animationName), anim: segs.filter((i) => i.classList.contains('is-an')).every((i) => getComputedStyle(i).animationName !== 'none'), locked: segs.filter((i) => i.classList.contains('is-lock')).length }; });
-    ok('one sticker opens one Christmas colour and it sways; the ones not earned are not shown as padlocks', cs.moving === 1 && cs.anim && cs.locked === 0, cs);
+    ok('one medal opens one Christmas colour and it sways; the ones not earned are not shown as padlocks', cs.moving === 1 && cs.anim && cs.locked === 0, cs);
     await col.c.close();
     const cal = await openX({ wo: [wo('2026-12-01', 'xm-x')] }, '2026-12-10T09:00:00', { reducedMotion: 'reduce' }); await cal.page.click('.lf-bar [data-v="you"]'); await cal.page.waitForTimeout(500);
     await cal.page.locator('#lfTheme').click(); await cal.page.waitForTimeout(700);
     ok('and under Reduce Motion they stand still', await cal.page.evaluate(() => ((x) => x.length > 0 && x.every((i) => getComputedStyle(i).animationName === 'none'))([...document.querySelectorAll('#lfThemes > i.is-an')])));
     await cal.c.close();
-    /* AFTER A WORKOUT: the new sticker on the summary, snow over it, and the snowman cheers when it closes */
+    /* AFTER A WORKOUT: the new medal on the summary, snow over it, and the snowman cheers when it closes */
     const fin = await openX({ wo: ['2026-11-20', '2026-11-25', '2026-11-30', '2026-12-04'].map((d, i) => wo(d.replace('2026-12-04', '2025-11-04'), 'xm-test', [{ w: 40 + i * 2.5, r: 10 }])) }, '2026-12-10T09:00:00');
     await fin.page.evaluate(() => { const T = window.__xt; T.lfStart(null); T.lfAddEx(T.EXERCISES[0].id); T.act.x.forEach((e) => e.sets.forEach((q) => { q.w = 50; q.r = 8; q.ok = 1; })); T.lfFinish(); });
     await fin.page.waitForTimeout(1600);
-    const sm = await fin.page.evaluate(() => ({ how: [...document.querySelectorAll('#lfFinStk .lf-stkn small')].map((x) => x.textContent), stk: [...document.querySelectorAll('#lfFinStk .lf-stkn span')].map((x) => x.textContent), snow: !!document.querySelector('.lf-xm-snow'), flakes: document.querySelectorAll('.lf-xm-snow i').length, played: document.querySelectorAll('#lfFinStk .lf-stk-p').length }));
-    ok('finishing the first workout of December shows the sticker it earned, with snow falling over the summary and nothing else of the season', sm.stk.join() === 'Christmas Tree' && sm.snow && sm.flakes >= 30, sm);
-    ok('and the new sticker plays its effect as it appears', sm.played > 0, sm);
-    ok('the summary says what the sticker was for beneath it', sm.how.length === 1 && /December/.test(sm.how[0]), sm);
+    const sm = await fin.page.evaluate(() => ({ how: [...document.querySelectorAll('#lfFinStk .lf-stkn small')].map((x) => x.textContent), stk: [...document.querySelectorAll('#lfFinStk .lf-stkn span')].map((x) => x.textContent), snow: !!document.querySelector('.lf-xm-snow'), flakes: document.querySelectorAll('.lf-xm-snow i').length, pic: [...document.querySelectorAll('#lfFinStk .lf-coin > img')].map((x) => x.getAttribute('src')).join() }));
+    ok('finishing the first workout of December shows the medal it earned, with snow falling over the summary and nothing else of the season', sm.stk.join() === 'Christmas Tree' && sm.snow && sm.flakes >= 30, sm);
+    ok('and it is the medal itself, not a flat drawing', /xmtree\.webp/.test(sm.pic), sm);
+    ok('the summary says what the medal was for beneath it', sm.how.length === 1 && /December/.test(sm.how[0]), sm);
     await fin.page.locator('#lfFinDone').click(); await fin.page.waitForTimeout(1300);
-    const pop = await fin.page.evaluate(() => ({ up: !!document.querySelector('.lf-cv.lf-stkpop'), k: (document.querySelector('.lf-stkpop .lf-cv-k') || {}).textContent, n: (document.querySelector('.lf-stkpop .lf-cv-n') || {}).textContent }));
-    ok('closing the summary pops the new sticker up like a medal, full screen', pop.up && pop.k === 'Sticker earned' && pop.n === 'Christmas Tree', pop);
+    const pop = await fin.page.evaluate(() => ({ up: !!document.querySelector('.lf-cv'), k: (document.querySelector('.lf-cv .lf-cv-k') || {}).textContent, n: (document.querySelector('.lf-cv .lf-cv-n') || {}).textContent }));
+    ok('closing the summary opens the new medal full screen', pop.up && pop.k === 'Medal earned' && pop.n === 'Christmas Tree', pop);
     await fin.page.keyboard.press('Escape'); await fin.page.waitForTimeout(400);
     await fin.page.waitForTimeout(8600);
     ok('the snow has cleared again', await fin.page.evaluate(() => !document.querySelector('.lf-xm-snow')));
@@ -2267,30 +2266,36 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const nos = await openX({ wo: [wo('2026-11-20', 'xm-test', [{ w: 40, r: 10 }])] }, '2026-10-30T18:00:00');
     await nos.page.evaluate(() => { const T = window.__xt; T.lfStart(null); T.lfAddEx(T.EXERCISES[0].id); T.act.x.forEach((e) => e.sets.forEach((q) => { q.w = 50; q.r = 8; q.ok = 1; })); T.lfFinish(); });
     await nos.page.waitForTimeout(1200);
-    ok('outside December finishing a workout has no snow and no sticker block', await nos.page.evaluate(() => !document.querySelector('.lf-xm-snow') && !document.querySelector('#lfFinStk')));
+    ok('outside December finishing a workout has no snow and no medal block', await nos.page.evaluate(() => !document.querySelector('.lf-xm-snow') && !document.querySelector('#lfFinStk')));
     await nos.c.close();
     /* THE LOCK-SCREEN REST TIMER: the app tells the phone when the rest began, so the bar can fill from it, and nothing about the season rides along */
     const lockStub = `window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: false, group: false, version: '9.9' }), setSnapshot: () => Promise.resolve({}), startRest: (o) => { window.__sr = o; return Promise.resolve({}); }, endRest: () => Promise.resolve({}), keepAwake: () => Promise.resolve({}), haptic: () => Promise.resolve({}), duck: () => Promise.resolve({}), watchAct: () => Promise.resolve({}) } } };`;
     const lkO = await (async () => { const o = await openX({}, '2026-12-10T09:00:00', { init: lockStub }); await o.page.evaluate(() => { const T = window.__xt; T.lfStart(null); T.lfAddEx(T.EXERCISES[0].id); T.lfWidgetRestStart(Date.now() + 90000, 'Bench press'); }); await o.page.waitForTimeout(200); const r = await o.page.evaluate(() => window.__sr || null); await o.c.close(); return r; })();
     ok('the rest timer on the lock screen is told when the rest began, and is only a rest timer: no next exercise, and nothing seasonal', lkO && lkO.start > 0 && lkO.start < lkO.end && lkO.next === '' && !('xmas' in lkO), lkO);
-    /* STICKERS ON YOUR PROFILE, IN PLACE OF YOUR MEDALS: put one up from its pop-up, and the medals you had up come down; put a medal up and the stickers come down; friends are sent the stickers and not the medals */
+    /* CHRISTMAS MEDALS ON YOUR PROFILE, IN PLACE OF YOUR BADGES: put one up from its page, and the badges you had up come down; put a badge up and these come down; friends are sent one or the other */
     const eqs = await openX({ wo: [wo('2026-12-01', 'xm-x'), wo('2026-12-02', 'xm-x'), wo('2026-12-03', 'xm-x')] });
     await eqs.page.evaluate(() => { const T = window.__xt, med = T.lfBadges().filter((x) => x.d).slice(0, 2).map((x) => x.b.id); T.S.show = med; });
     const pre = await eqs.page.evaluate(() => { const T = window.__xt; return { medals: T.lfShow().length, sk: T.lfShowSk().length, bg: T.frStats().bg.length, sk2: T.frStats().sk.length }; });
-    ok('before: medals are up, no stickers', pre.medals === 2 && pre.sk === 0 && pre.bg === 2 && pre.sk2 === 0, pre);
+    ok('before: badges are up, no Christmas medals', pre.medals === 2 && pre.sk === 0 && pre.bg === 2 && pre.sk2 === 0, pre);
     await eqs.page.click('.lf-bar [data-v="you"]'); await eqs.page.waitForTimeout(500);
-    await eqs.page.locator('#lfStk').click(); await eqs.page.waitForTimeout(800);
-    await eqs.page.locator('button.lf-stkt[data-id="tree"]').click(); await eqs.page.waitForTimeout(900);
-    ok('an earned sticker\'s pop-up offers to put it on your profile', await eqs.page.locator('#lfSkEq').count() === 1 && /Put on your profile/.test(await eqs.page.locator('#lfSkEq').textContent()));
+    await eqs.page.locator('#lfBadges').click(); await eqs.page.waitForTimeout(800);
+    await eqs.page.locator('#lfBgfest .lf-bdi.is-xm[data-id="tree"] .lf-coin').click(); await eqs.page.waitForTimeout(900);
+    ok('an earned medal\'s page offers to put it on your profile', await eqs.page.locator('#lfSkEq').count() === 1 && /Put on your profile/.test(await eqs.page.locator('#lfSkEq').textContent()));
     await eqs.page.locator('#lfSkEq').click(); await eqs.page.waitForTimeout(500);
     const post = await eqs.page.evaluate(() => { const T = window.__xt, st = T.frStats(); return { medals: T.lfShow().length, sk: T.lfShowSk(), bg: st.bg.length, sk2: st.sk, label: document.querySelector('#lfSkEq').textContent, toast: (document.querySelector('.lf-toast') || {}).textContent }; });
-    ok('putting it up takes the equipped medals down, and the profile sends the sticker and no medals', post.medals === 0 && post.sk.join() === 'tree' && post.bg === 0 && post.sk2.length === 1 && post.sk2[0][0] === 'tree' && /take off/.test(post.label) && /medals came down/.test(post.toast || ''), post);
+    ok('putting it up takes the badges down, and the profile sends the medal and no badges', post.medals === 0 && post.sk.join() === 'tree' && post.bg === 0 && post.sk2.length === 1 && post.sk2[0][0] === 'tree' && /take off/.test(post.label) && /badges came down/.test(post.toast || ''), post);
+    await eqs.page.evaluate(() => document.querySelector('.lf-cv-x').click()); await eqs.page.waitForTimeout(600);
+    const top = await eqs.page.evaluate(() => [...document.querySelectorAll('.lf-bq-g .lf-bdi')].map((x) => x.dataset.id + '|' + x.querySelector('.lf-bq-x').getAttribute('aria-label')).join());
+    ok('it is under Equipped at the top of Badges, with a way off', top === 'tree|Unequip Christmas Tree', top);
+    await eqs.page.locator('.lf-bq-x').click(); await eqs.page.waitForTimeout(500);
+    ok('which takes it off the profile and out of Equipped', await eqs.page.evaluate(() => !window.__xt.lfShowSk().length && !document.querySelector('.lf-bq-g')));
+    await eqs.page.locator('#lfBgfest .lf-bdi.is-xm[data-id="tree"] .lf-coin').click(); await eqs.page.waitForTimeout(700); await eqs.page.locator('#lfSkEq').click(); await eqs.page.waitForTimeout(400);
     await eqs.page.locator('#lfSkEq').click(); await eqs.page.waitForTimeout(400);
-    ok('and pressing it again takes the sticker off', await eqs.page.evaluate(() => window.__xt.lfShowSk().length === 0 && window.__xt.frStats().sk.length === 0));
+    ok('and pressing it again takes the medal off', await eqs.page.evaluate(() => window.__xt.lfShowSk().length === 0 && window.__xt.frStats().sk.length === 0));
     await eqs.page.evaluate(() => { const T = window.__xt; T.lfSkToggle('tree'); T.lfSkToggle('gift'); T.lfSkToggle('star'); T.lfSkToggle('bell'); });
-    ok('three stickers at most', await eqs.page.evaluate(() => window.__xt.lfShowSk().length) <= 3);
+    ok('three Christmas medals at most', await eqs.page.evaluate(() => window.__xt.lfShowSk().length) <= 3);
     const fr = await eqs.page.evaluate(() => { const T = window.__xt; return { ok: T.frStickers({ sk: [['tree', '2026-12-01'], ['nope', '2026-12-01'], ['gift', 'bad']] }).map((x) => x.id), many: T.frStickers({ sk: [['tree', '2026-12-01'], ['bell', '2026-12-02'], ['star', '2026-12-03'], ['hat', '2026-12-04']] }).length }; });
-    ok('a friend\'s record shows the stickers it knows, with a real date, three at most', fr.ok.join() === 'tree' && fr.many === 3, fr);
+    ok('a friend\'s record shows the Christmas medals it knows, with a real date, three at most', fr.ok.join() === 'tree' && fr.many === 3, fr);
     await eqs.c.close();
     /* EVERYONE STARTS ON LIGHT: with nothing stored the face is light even on a phone set to dark; a choice made in Appearance is kept */
     const face = async (stored, scheme) => { const o = await openX({}, '2026-10-30T09:00:00', Object.assign({ colorScheme: scheme, freshMode: true }, stored ? { init: `try { localStorage.setItem('lift.mode.v1', '${stored}'); } catch (e) {}` } : {})); const r = await o.page.evaluate(() => ({ mode: document.documentElement.getAttribute('data-mode'), bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() })); await o.c.close(); return r; };
@@ -2307,7 +2312,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('the Appearance row is marked New while a colour is new', rowNew);
     await nc.page.locator('#lfTheme').click(); await nc.page.waitForTimeout(700);
     const before = await nc.page.evaluate(() => ({ segs: [...document.querySelectorAll('#lfThemes > i.is-new')].length, head: !!document.querySelector('#lfEarnT .lf-nkp'), clear: [...document.querySelectorAll('.lf-nkc')].some((b) => /Clear new/.test(b.textContent)), dot: (() => { const s = document.querySelector('#lfThemes > i.is-new'); return s ? getComputedStyle(s, '::after').content : ''; })() }));
-    ok('Holly, earned by the Christmas Tree sticker, is the one new colour: a dot on its segment, a New on the Earned heading, and a Clear new', before.segs === 1 && before.head && before.clear && before.dot !== 'none' && before.dot !== 'normal', before);
+    ok('Holly, earned by the Christmas Tree medal, is the one new colour: a dot on its segment, a New on the Earned heading, and a Clear new', before.segs === 1 && before.head && before.clear && before.dot !== 'none' && before.dot !== 'normal', before);
     await nc.page.locator('#lfThemes > i.is-new').click(); await nc.page.waitForTimeout(500);
     const after = await nc.page.evaluate(() => ({ segs: document.querySelectorAll('#lfThemes > i.is-new').length, head: !!document.querySelector('#lfEarnT .lf-nkp'), clear: [...document.querySelectorAll('.lf-nkc')].some((b) => /Clear new/.test(b.textContent)), seen: !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210'] }));
     ok('pressing the colour wears it and takes its New away everywhere on the page, and remembers it', after.segs === 0 && !after.head && !after.clear && after.seen, after);
@@ -2322,39 +2327,23 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await nk2.page.locator('.lf-nkc', { hasText: 'Clear new' }).first().click(); await nk2.page.waitForTimeout(500);
     ok('Clear new takes every new colour mark off at once', await nk2.page.evaluate(() => document.querySelectorAll('#lfThemes > i.is-new').length === 0 && !document.querySelector('#lfEarnT .lf-nkp') && !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210']));
     await nk2.c.close();
-    /* THE STICKER ART: the stocking carries no letter, every sticker has the bevelled frame, and the star turns about its own centre when it is tapped, not about the middle of its box */
-    const sa = await openX(rich, '2026-12-10T09:00:00');
-    const art = await sa.page.evaluate(async () => {
-      const L = window.__xt.lfStk, w = document.createElement('div'); w.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:200px;z-index:9999'; document.body.appendChild(w);
-      const hosts = {}; L.ids.forEach((id) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0'; d.innerHTML = L.art(id, 'ta'); w.appendChild(d); hosts[id] = d; });
-      const stk = hosts.stocking, framed = L.ids.every((id) => hosts[id].querySelectorAll('circle[stroke-opacity]').length >= 2 && hosts[id].querySelector('clipPath'));
-      const host = hosts.star; L.fx(host, 'star');
-      const g = host.querySelector('.k-star'), svg = host.querySelector('svg'), j = g.querySelector('circle[r="6.6"]'), drift = [];
-      for (let i = 0; i < 10; i++) { await new Promise((r) => setTimeout(r, 100)); const r = j.getBoundingClientRect(), s = svg.getBoundingClientRect(); drift.push([(r.left + r.width / 2 - s.left) / s.width * 144 - 12, (r.top + r.height / 2 - s.top) / s.height * 148 - 16]); }
-      w.remove();
-      return { n: L.ids.length, text: stk.querySelectorAll('text').length, letter: /J/.test(stk.textContent), framed, drift: Math.max.apply(null, drift.map((d) => Math.hypot(d[0] - 60, d[1] - 62))) };
-    });
-    ok('the stocking has no letter on it', art.text === 0 && !art.letter, art);
-    ok('every one of the eleven stickers is drawn in the bevelled frame', art.n === 11 && art.framed, art);
-    ok('the star turns about its own centre when tapped: its jewel never leaves the middle', art.drift < 0.6, art);
-    await sa.c.close();
     /* the holiday title is in the picker under its own heading */
     const tt = await openX(rich, '2026-10-30T18:00:00'); await tt.page.click('.lf-bar [data-v="you"]'); await tt.page.waitForTimeout(500);
     const jl = await tt.page.evaluate(() => { const T = window.__xt, e = T.lfTitleEl('jolly'); document.body.appendChild(e); const cs = getComputedStyle(e.querySelector('em')), g = T.RK_TC.filter((x) => x[0] === 'xm')[0]; const r = { text: e.textContent, cls: e.className, an: cs.animationName, head: g && g[1], ids: g && g[3].join() }; e.remove(); return r; });
     ok('Jolly Lifter is a title of its own with a moving gradient, under a Holiday heading', jl.text === 'Jolly Lifter' && /tt-jolly/.test(jl.cls) && jl.an && jl.an !== 'none' && jl.head === 'Holiday' && jl.ids.split(',')[0] === 'jolly' && jl.ids.split(',').length === 12, jl);
     await tt.c.close();
-    /* EVERY STICKER HAS ITS OWN COLOUR, ITS OWN FLAIR THAT PLAYS WITH YOUR NAME, AND ITS OWN ANIMATED TITLE, all of them Christmas and none of them loud */
+    /* EVERY CHRISTMAS MEDAL HAS ITS OWN COLOUR, ITS OWN FLAIR THAT PLAYS WITH YOUR NAME, AND ITS OWN ANIMATED TITLE, all of them Christmas and none of them loud */
     const hx = await openX(rich, '2026-12-10T09:00:00');
     const hol = await hx.page.evaluate(() => {
       const T = window.__xt, ids = T.LF_STK.map((x) => x[0]), id10 = /^[a-z0-9]{2,10}$/;
       const lab = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)); const X = (v[0] * .4124 + v[1] * .3576 + v[2] * .1805) / .95047, Y = v[0] * .2126 + v[1] * .7152 + v[2] * .0722, Z = (v[0] * .0193 + v[1] * .1192 + v[2] * .9505) / 1.08883, f = (q) => q > .008856 ? Math.cbrt(q) : 7.787 * q + 16 / 116; return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))]; };
       const o = { n: ids.length }, cols = [];
-      /* a colour each, one for every sticker */
+      /* a colour each, one for every medal */
       o.colours = ids.map((id) => T.THEMES.filter((x) => x.x === id).length);
       ids.forEach((id) => { const th = T.THEMES.filter((x) => x.x === id)[0]; if (th) cols.push([th.n, th.c]); });
       let min = 999, pair = ''; for (let a = 0; a < cols.length; a++) for (let b = a + 1; b < cols.length; b++) { const A = lab(cols[a][1]), B = lab(cols[b][1]), d = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); if (d < min) { min = d; pair = cols[a][0] + ' / ' + cols[b][0]; } }
       o.minDE = Math.round(min * 10) / 10; o.pair = pair;
-      /* a flair each: it needs that sticker and no other, it plays with the name, and the id is one the server will pass on */
+      /* a flair each: it needs that medal and no other, it plays with the name, and the id is one the server will pass on */
       o.flairs = ids.map((id) => { const x = T.RK.fl.filter((q) => /^nxx/.test(q[0]) && q[3]({ xk: (function () { const k = {}; k[id] = 1; return k; })() }) && !q[3]({ xk: {} }))[0]; if (!x) return null; const nx = T.LF_NX[x[0]]; return { id: x[0], ok: id10.test(x[0]), plays: !!nx && (nx[0] > 0 || nx[1] > 0 || nx[2] > 0), key: nx && nx.join() }; });
       o.flairKeys = new Set(o.flairs.filter(Boolean).map((f) => f.key)).size;
       o.group = T.lfRkFc().filter((g) => g[0] === 'fxm' && g[1] === 'Holiday' && g[3].length === ids.length).length === 1;
@@ -2370,10 +2359,10 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       o.titleN = Object.keys(seen).length; o.markN = Object.keys(marks).length;
       return o;
     });
-    ok('every sticker has one colour of its own', hol.n === 11 && hol.colours.every((n) => n === 1), hol);
+    ok('every medal has one colour of its own', hol.n === 11 && hol.colours.every((n) => n === 1), hol);
     ok('and no two of them are alike: the closest pair is well apart', hol.minDE >= 20, hol);
-    ok('every sticker has a flair that needs it, plays with your name and has an id the server passes on, and they sit under a Holiday heading', hol.flairs.every((f) => f && f.ok && f.plays) && hol.flairKeys >= 9 && hol.group, hol);
-    ok('every sticker has a nickname title of its own: a small drawing and a motion that is its own, with an id the server passes on', hol.titles.every((x) => x && x.ok && x.text && x.zt && x.glyph && x.moves) && hol.titleN === 11 && hol.markN === 11, hol);
+    ok('every medal has a flair that needs it, plays with your name and has an id the server passes on, and they sit under a Holiday heading', hol.flairs.every((f) => f && f.ok && f.plays) && hol.flairKeys >= 9 && hol.group, hol);
+    ok('every medal has a nickname title of its own: a small drawing and a motion that is its own, with an id the server passes on', hol.titles.every((x) => x && x.ok && x.text && x.zt && x.glyph && x.moves) && hol.titleN === 11 && hol.markN === 11, hol);
     await hx.c.close();
   }
 
@@ -3327,9 +3316,10 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* THE SHELF SAYS NOTHING ABOUT THE ONES NOT EARNED */
     const oh = await open({ wo: [at('2026-06-01', 3, 30)] }), ph = oh.page;
     await ph.click('.lf-bar [data-v="you"]'); await settle(ph); await ph.click('#lfBadges'); await settle(ph);
-    const hs = await ph.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(), cols = [...sh.querySelectorAll('.lf-bcol')], last = cols[cols.length - 1], g = document.getElementById('lfBg' + last.dataset.col), tiles = [...g.querySelectorAll('.lf-bdi')]; return { k: last.dataset.col, count: last.querySelector('.lf-num').textContent, names: tiles.map((q) => q.querySelector('b').textContent), hid: tiles.filter((q) => q.classList.contains('is-hid')).length, text: sh.textContent }; });
+    const hs = await ph.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(), cols = [...sh.querySelectorAll('.lf-bcol')], last = cols[cols.length - 1], g = document.getElementById('lfBg' + last.dataset.col), tiles = [...g.querySelectorAll('.lf-bdi')]; return { k: last.dataset.col, count: last.querySelector('.lf-num').textContent, names: tiles.map((q) => q.querySelector('b').textContent), hid: tiles.filter((q) => q.classList.contains('is-hid')).length, text: [...sh.querySelectorAll('.lf-bdi:not(.is-xm)')].map((q) => q.textContent).join(' ') + cols.map((q) => q.textContent).join(' ') }; });
     ok('the Hidden section is the last on the shelf and counts what is earned out of all of them', hs.k === 'hid' && hs.count === '1 / 13', hs);
     ok('one is earned and named, and the other twelve are slots that say ???', hs.names.indexOf('Witching Hour') >= 0 && hs.hid === 12 && hs.names.filter((n) => n === '???').length === 12, hs.names);
+    /* the Christmas medals are left out: each says how it is won, and two of them are won on a named day */
     ok('and nothing on the shelf names or hints at a hidden badge that is not earned', ['Marathon Session', 'Lucky Seven', 'Clockwork', 'Five by Five', 'Pi Day', 'Mirror', 'Eleven Eleven', 'Easter Sunday', 'Halloween', 'Christmas Day', 'Lunar New Year', "Valentine's Day", "St Patrick's Day", "New Year's Day", "New Year's Eve"].every((n) => hs.text.indexOf(n) < 0), hs.text.slice(-300));
     await ph.evaluate(() => document.querySelector('.lf-coin[data-b="witching"]').click()); await ph.waitForTimeout(2500);
     const hv = await ph.evaluate(() => { const v = document.querySelector('.lf-cv'); return v ? { r: v.dataset.r, n: (v.querySelector('.lf-cv-n') || {}).textContent, tier: (v.querySelector('.lf-cv-tier') || {}).textContent, k: (v.querySelector('.lf-cv-k') || {}).textContent } : null; });
@@ -3365,7 +3355,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const hexRgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return 'rgb(' + (n >> 16 & 255) + ', ' + (n >> 8 & 255) + ', ' + (n & 255) + ')'; };
     const lumN = (rgb) => { const m = rgb.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; };
     const crN = (a, b) => { const x = lumN(a), y = lumN(b), hi = Math.max(x, y), lo = Math.min(x, y); return (hi + .05) / (lo + .05); };
-    const WANT = { dark: { c: '#c9ced8', u: '#5ff0a0', r: '#6db4ff', e: '#b99cff', l: '#ffc94a', m: '#ff7ab8', h: '#e879f9' }, light: { c: '#555d6b', u: '#0b7a43', r: '#1a62c4', e: '#5b3fd6', l: '#8f5b00', m: '#c21c5f', h: '#a21caf' } };
+    const WANT = { dark: { c: '#c9ced8', u: '#5ff0a0', r: '#6db4ff', e: '#b99cff', l: '#ffc94a', m: '#ff7ab8', h: '#e879f9', x: '#ffd27a' }, light: { c: '#555d6b', u: '#0b7a43', r: '#1a62c4', e: '#5b3fd6', l: '#8f5b00', m: '#c21c5f', h: '#a21caf', x: '#8a5a00' } };
     const readNames = async (mode) => {
       const c = await browser.newContext(Object.assign({}, PHONE, { colorScheme: mode }));
       await c.addInitScript(`(() => { const F = ${NOWN}; const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [F])); } static now() { return F; } }; })();`);
@@ -3767,6 +3757,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('pressing a colour dresses the app and asks the phone for its icon, and what friends see stays', t1.skin === 'teal' && t1.log === '#36c5b8' && t1.sent === 330 && t1.icon.join() === 'AppIcon-Teal', t1);
     const say = await pink.p.evaluate(() => ({ row: document.querySelector('#lfTheme em').textContent, on: [...document.querySelectorAll('.lf-skn [aria-checked="true"]')].map((b) => b.dataset.k).join(), link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }));
     ok('the page and the row say so', say.row === 'Teal' && say.on === 'teal' && say.link === 'icons/teal.png', say);
+    const yi = await pink.p.evaluate(() => [...document.querySelectorAll('.lf-menu.is-ic .st-i')].map((e) => getComputedStyle(e.querySelector('svg')).stroke));
+    ok('and every icon on You wears the colour just picked, the way Quick actions does', yi.length >= 5 && yi.every((c) => c === 'rgb(54, 197, 184)'), yi);
     await pink.p.locator('#lfWheel').scrollIntoViewIfNeeded(); const wb = await pink.p.locator('#lfWheel').boundingBox();
     /* a violet: were the two still one, the app would leave teal for it */ await pink.p.mouse.click(wb.x + 14 + (wb.width - 28) * .75, wb.y + 20); await pink.p.waitForTimeout(400); const t2 = await pink.at();
     const dot = await pink.p.evaluate(() => getComputedStyle(document.querySelector('.lf-cu-d')).backgroundColor);
@@ -3798,8 +3790,15 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await sv.p.evaluate(() => { const h = document.querySelector('#lbHi'); if (h) h.remove(); }); const v1 = await sv.at(); await sv.page();
     const inS = await sv.p.evaluate(() => { const g = document.querySelector('.lf-skn'), was = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(); __co.lfSknSet('ember'); const now = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(); localStorage.setItem('lift.skin.v1', 'pink'); return { shown: g.getBoundingClientRect().height, was, now, link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), bar: document.querySelector('#lfWheel').getBoundingClientRect().height }; });
     ok('turning Solvas on asks for its own icon, hides the colours and is not moved by one; the profile bar is still there', i1.join() === 'AppIcon-Solvas' && inS.shown === 0 && inS.was === inS.now && inS.link === 'icons/solvas.png' && inS.bar > 30 && v1.sent === 330 && !v1.icon.length, [i1, v1, inS]);
+    /* THE WIDGETS FOLLOW IT ALL, on request: the look by name, and light or dark, which Solvas has a face for each of */
+    const wg = async () => { await sv.p.waitForTimeout(1500); return sv.p.evaluate(() => { const q = __calls.filter((x) => x[0] === 'setSnapshot').pop(); if (!q) return ''; const j = JSON.parse(q[1].json); return j.look + ' ' + j.mode; }); };
+    const wgS = await wg(); await sv.p.evaluate(() => document.querySelector('#lfMode [data-m="light"]').click()); const wgL = await wg(); await sv.p.evaluate(() => document.querySelector('#lfMode [data-m="dark"]').click()); const wgD = await wg();
     await sv.p.evaluate(() => { __calls.length = 0; document.querySelector('.lb-t[data-look="own"]').click(); }); const i2 = (await sv.at()).icon; await sv.p.waitForTimeout(2400); const v2 = await sv.at();
     ok('and going back to Classic brings your colour and its icon back', i2.join() === 'AppIcon-Pink' && v2.skin === 'pink' && v2.log === '#ff7eb6', [i2, v2]);
+    const wgP = await wg(); await sv.p.evaluate(() => __co.lfSknSet('teal')); const wgT = await wg();
+    ok('the widgets are told of every change: Solvas, its dark and its light, back to Classic, and another colour', /^solvas /.test(wgS) && wgD === 'solvas dark' && wgL === 'solvas light' && wgP === 'pink dark' && wgT === 'teal dark', [wgS, wgL, wgD, wgP, wgT]);
+    { const wsw = fs.readFileSync(path.join(root, 'ios-wrapper/native/LiftWatch/LiftWatchApp.swift'), 'utf8'), pl = fs.readFileSync(path.join(root, 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/LiftWidgetsPlugin.swift'), 'utf8'), lw = fs.readFileSync(path.join(root, 'ios-wrapper/native/LiftWidgets/LiftWidgets.swift'), 'utf8');
+      ok('on the iPhone all four widgets have a Solvas of their own, the Watch goes by the same name, and a rest timer already up is drawn again', (lw.match(/case \.systemSmall where sv\(/g) || []).length === 4 && /RestCard\(/.test(lw) && /Looks\.named\(link\.snap\?\.look\)\.ring/.test(wsw) && /activities \{ await a\.update\(a\.content\) \}/.test(pl)); }
     await sv.c.close();
     /* the iPhone half names the same icons */
     const names = await junk.p.evaluate(() => Object.keys(__co.LF_SKN).map((k) => __co.LF_SKN[k].ic).filter(Boolean).concat('AppIcon-Solvas')), sw = fs.readFileSync(path.join(root, 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/LiftWidgetsPlugin.swift'), 'utf8');
@@ -4551,6 +4550,46 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await o.page.click('.lf-toast button'); await settle(o.page); const back = await o.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return [s.pg && s.pg.length, s.prog, (s.hp || []).length].join(); });
     ok('and Undo after a double tap brings your own split back', back === '1,ugood1,0', back);
     await o.c.close();
+  }
+
+  /* ── HOLDS, ASSISTED LIFTS AND BADGE GOALS: seconds run past fifty, help is not weight, and a badge is the same in either unit ── */
+  {
+    const fs = require('fs'), path = require('path'), LBK = 0.45359237, dd = (n) => { const d = new Date('2026-10-30T12:00:00'); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+    const wk = (i, n, x) => { const d = dd(n), s = new Date(d + 'T17:00:00').getTime(); return { id: 'z' + i, d, s, e: s + 3e6, n: 'My day', rt: 'uz', x }; }, sets = (w, r, n) => Array.from({ length: n }, () => ({ w, r }));
+    const app = async (wo, unit) => {
+      const c = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, PHONE)); await c.addInitScript(freeze('2026-10-30T18:00:00'));
+      const rt = [{ id: 'uz', n: 'My day', ex: ['apullup', 'plank', 'bench'], tg: { apullup: [2, 8, 12], plank: [2, 40, 60], bench: [2, 6, 10] } }];
+      await c.addInitScript(`try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: unit || 'kg', goal: 3, tour: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', moSum: '9999-12', wo, rt, prog: 'ul', sex: 'm' }))}); } catch (e) {} window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__lfNoXmas = 1; window.__lfNoFold = 1;`);
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
+      const pg = await c.newPage(); pg.setDefaultTimeout(4000); pg.on('pageerror', (e) => errors.push(String(e)));
+      await pg.route(/\/lift\/(index\.html)?$/, async (r) => { let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); r.fulfill({ body: tx.slice(0, i) + 'window.__e=function(q){return eval(q)};' + tx.slice(i), contentType: 'text/html' }); });
+      await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(700);
+      return { c, pg, X: (fn) => pg.evaluate((q) => __e(q), '(' + fn + ')()') };
+    };
+    const help = [40, 40, 35, 35, 30, 30, 25, 25], wo = help.map((h, i) => wk(i, 30 - i * 4, [{ id: 'apullup', n: 'Assisted pull-ups', sets: sets(h, i === 7 ? 12 : 10, 2) }, { id: 'plank', n: 'Plank', sets: sets(0, 48 + i * 6, 1) }, { id: 'bench', n: 'Bench press', sets: sets(60 + i * 2.5, 8, 1) }]));
+    const a = await app(wo);
+    ok('a plank past fifty seconds is kept as it was held, and the coach asks for longer than that', (await a.X(() => [S.wo[7].x[1].sets[0].r, lfAim0({ id: 'plank', tg: [2, 40, 60] }, lastFor('plank')).fill[0].r].join())) === '90,91');
+    const co = await a.X(() => [lfAim0({ id: 'apullup', tg: [2, 8, 12] }, lastFor('apullup')), lfAim0({ id: 'apullup', tg: [2, 8, 12] }, [{ w: 30, r: 9 }]), lfAim0({ id: 'adips', tg: [2, 8, 12] }, [{ w: 2.5, r: 12 }]), lfAim0({ id: 'adips', tg: [2, 8, 12] }, [{ w: 0, r: 12 }])].map((q) => q.fill[0].w + 'x' + q.fill[0].r).join());
+    ok('an assisted lift goes on by less help, then one more rep, and with none left it is reps like any other', co === '22.5x8,30x10,0x8,0x13', co);
+    const pv = await a.X(() => { const q = lfPvOf('apullup'), b = lfPvOf('bench'); return { st: q.st, ls: q.ls.w, b: b.st, stall: lfStalled('apullup', 12), top: lfTopOf('apullup', [{ w: 40 }, { w: 25 }, { w: 30 }]).w }; });
+    ok('and from 40 kg of help to 25 is going up, with the least help the best set', pv.st === 'up' && pv.b === 'up' && pv.ls === 25 && pv.stall === null && pv.top === 25, pv);
+    const rc = await a.X(() => ({ vol: woVol(S.wo[7]), more: lfWoPrs({ d: S.wo[7].d, s: 9e15, x: [{ id: 'apullup', n: 'Assisted pull-ups', sets: [{ w: 45, r: 8 }] }] }).length, tro: lfRecords().map((q) => q.r.w).join() }));
+    ok('the help is never weight moved, never a record, and never a plaque', rc.vol === 77.5 * 8 && rc.more === 0 && rc.tro === '77.5', rc);
+    await a.X(() => { lfExSheet('apullup'); }); await a.pg.waitForTimeout(600);
+    const pageTx = await a.pg.evaluate(() => document.querySelector('.lf-sheet').innerText);
+    ok('its page says the best set in help and no one-rep max', /25×12/.test(pageTx) && /of help/.test(pageTx) && !/1RM/.test(pageTx), pageTx.slice(0, 200));
+    await a.pg.reload(); await a.pg.waitForTimeout(700); await a.X(() => { lfStart(S.rt[0]); }); await a.pg.waitForTimeout(900);
+    const box = (id) => a.pg.locator('.lf-ex[data-ex="' + id + '"] .lf-set:not(.is-hd)').first().locator('input').nth(1), typed = async (id, v) => { await box(id).fill(v); return box(id).inputValue(); };
+    const ty = [await typed('plank', '900'), await typed('plank', '150'), await typed('bench', '90')].join();
+    await a.pg.locator('.lf-ex[data-ex="plank"] .lf-chk').first().click(); await a.pg.waitForTimeout(300); await a.pg.reload(); await a.pg.waitForTimeout(700);
+    const kept = await a.X(() => act.x.find((e) => e.id === 'plank').sets[0].r);
+    ok('typed in a workout a hold runs to ten minutes and stays after the app is shut, and reps still stop at fifty', ty === '600,150,50' && kept === 150, { ty, kept });
+    ok('a long hold counts as no more than fifty to the rep badges, as it always did', (await a.X(() => woReps({ x: [{ id: 'plank', sets: [{ w: 20, r: 300 }] }] }) + '/' + woVol({ x: [{ id: 'plank', n: 'Plank', sets: [{ w: 20, r: 300 }] }] }))) === '50/1000');
+    await a.c.close();
+    const heavy = [wk(1, 40, [{ id: 'bench', n: 'Bench press', sets: sets(60, 8, 3) }]), wk(2, 30, [{ id: 'squat', n: 'Back squat', sets: sets(120, 10, 7).concat(sets(100, 8, 1)) }]), wk(3, 20, [{ id: 'deadlift', n: 'Deadlift', sets: sets(310 * LBK, 5, 3) }]), wk(4, 10, [{ id: 'ohp', n: 'Overhead press', sets: sets(95 * LBK, 5, 3) }])];
+    const got = {}; for (const u of ['kg', 'lb']) { const t = await app(heavy, u); got[u] = await t.X(() => { const w = () => lfBadges().filter((x) => x.d).map((x) => x.b.id).join(), f = (id) => lfBadges().find((x) => x.b.id === id); const one = w(), d = f('ton10').b.d, p = lfBadgeProg(f('v100k')), dl = lfBadgeProg(f('dl2')); S.unit = S.unit === 'lb' ? 'kg' : 'lb'; return { one, two: w(), d, p, dl }; }); await t.c.close(); }
+    ok('the same workouts win the same badges in kilos and in pounds, and changing the unit takes none away', got.kg.one === got.lb.one && got.kg.two === got.kg.one && got.lb.two === got.lb.one && /fb1/.test(got.kg.one) && /oh1/.test(got.kg.one) && !/ton10|dl2/.test(got.kg.one), got);
+    ok('a phone in pounds is told the goal in pounds beside the kilos, and one in kilos reads as it did', got.lb.d === '10,000 kg moved in one workout. That is 22,046 lb.' && got.kg.d === '10,000 kg moved in one workout.' && /\/ 220\.5k$/.test(got.lb.p) && /\/ 100k$/.test(got.kg.p) && got.lb.dl === '310 / 315 lb' && got.kg.dl === '310 / 315 lb', got);
   }
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();

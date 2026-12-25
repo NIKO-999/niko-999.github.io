@@ -4149,7 +4149,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the website has no microphone: a browser\'s own dictation uploads it', await W.page.locator('#fuMic').count() === 0 && await W.page.locator('#fuQ').count() === 1);
     await W.page.evaluate(() => { fuCloseAll(); fuOwnSheet('l', tk(), '', {}); }); await settle(W.page);
     ok('nor has its Enter macros page one', await W.page.locator('#fuOwnSay').count() === 0 && await W.page.locator('#fuOwnN').count() === 1);
-    ok('nor is there one beside the plus', await W.page.evaluate(() => { const b = document.getElementById('fuBarSay'); return !!b && b.hidden && b.getClientRects().length === 0 && [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).length === 2; }));
+    ok('nor is there one beside the plus', await W.page.evaluate(() => { const b = document.getElementById('fuBarSay'); return !b && [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).length === 2; }));
     await W.c.close();
     const { c, page } = await ctx(seed);
     await c.addInitScript(() => {
@@ -4328,8 +4328,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.evaluate(() => fuCloseAll()); await settle(page);
       const y0 = await page.evaluate(() => { const y = ymd(addDays(today(), -1)); return { y: (S.log[y] ? S.log[y].e.length : 0), t: fuDayOf(tk()).e.length }; });
       let yd = null;
-      if (await page.$('#fuBarSay')) {
-        await page.click('#fuBarSay'); await page.waitForTimeout(800);
+      {
+        await page.evaluate(() => { fuAddSheet(fuMealNow(), tk(), { hear: true }); }); await page.waitForTimeout(800);
         await page.evaluate(() => { window.__said = 'two eggs yesterday'; window.__ls.forEach((h) => h.f({ text: window.__said })); });
         if (await page.$('#fuMic')) { await page.click('#fuMic'); await page.waitForTimeout(900); }
         const title = await page.evaluate(() => { const h = document.querySelector('#fuSay .fu-sh-hd, #fuSay h2'); return h ? h.textContent : ''; });
@@ -4658,25 +4658,25 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         const gone = await page.evaluate(() => ({ stops: window.__stops, sheets: document.querySelectorAll('.fu-sheet').length, ls: window.__ls.length }));
         ok('leaving the page while it listens stops the microphone, and a late answer opens and breaks nothing', gone.stops >= 1 && gone.sheets === 0 && gone.ls === 0 && errors.length === eL, { gone, errs: errors.slice(eL) });
       }
-      /* THE MICROPHONE ON EVERY SCREEN, THE MEAL SAID, REMOVING BY VOICE, and a food nothing has
+      /* NO MICROPHONE ON THE MAIN SCREEN, THE MEAL SAID, REMOVING BY VOICE, and a food nothing has
          said off its packet. Asked for as making tap to talk as easy and as understanding as it
          can be */
       {
         await page.evaluate(() => { window.__mode = 'text'; window.__stops = 0; window.__said = ''; S.off = true; fuCloseAll(); fuDay = tk(); fuRender(); }); await settle(page);
-        const dock = await page.evaluate(() => { const k = [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className, Math.round(r.left), Math.round(r.right), Math.round(r.width), Math.round(r.height), Math.round((r.top + r.bottom) / 2)]; }), sb = document.getElementById('fuBarSay');
-          return { k, name: sb.getAttribute('aria-label'), tabs: [...document.querySelectorAll('.fu-bar button')].filter((b) => b.getClientRects().length).map((b) => [Math.round(b.getBoundingClientRect().width), b.scrollWidth <= b.clientWidth + 1]), card: (() => { const r = document.querySelector('#fuToday > .fu-card').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; })(), sw: document.documentElement.scrollWidth }; });
-        ok('in the app a microphone stands between the bar and the plus on the main screen: 48 across, named, level with them, the row still ending where the cards end and no tab cut', dock.k.length === 3 && dock.k[1][0] === 'fuBarSay' && dock.k[1][3] === 48 && dock.k[1][4] === 48 && /^Say what you ate/.test(dock.name) && dock.k[0][2] < dock.k[1][1] && dock.k[1][2] < dock.k[2][1] && Math.abs(dock.k[1][5] - dock.k[2][5]) <= 1 && dock.k[0][1] === dock.card[0] && dock.k[2][2] === dock.card[1] && dock.tabs.every((t) => t[0] >= 44 && t[1]) && dock.sw <= 390, dock);
-        await page.click('#fuBarSay'); await page.waitForTimeout(800);
+        const dock = await page.evaluate(() => { const k = [...document.querySelectorAll('.fu-dock > *')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className, Math.round(r.left), Math.round(r.right)]; });
+          return { k, can: fuSayCan(), tabs: [...document.querySelectorAll('.fu-bar button')].filter((b) => b.getClientRects().length).map((b) => [Math.round(b.getBoundingClientRect().width), b.scrollWidth <= b.clientWidth + 1]), card: (() => { const r = document.querySelector('#fuToday > .fu-card').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; })(), sw: document.documentElement.scrollWidth }; });
+        ok('in the app too the main screen has the bar and the plus and no microphone between them, the row still ending where the cards end and no tab cut', dock.can && dock.k.length === 2 && dock.k[1][0] === 'fuBarAdd' && dock.k[0][2] < dock.k[1][1] && dock.k[0][1] === dock.card[0] && dock.k[1][2] === dock.card[1] && dock.tabs.every((t) => t[0] >= 44 && t[1]) && dock.sw <= 390, dock);
+        await page.evaluate(() => { fuAddSheet(fuMealNow(), tk(), { hear: true }); }); await page.waitForTimeout(800);
         const one = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), mic: document.getElementById('fuMic') ? document.getElementById('fuMic').getAttribute('aria-pressed') : null, hears: window.__hears.length }));
-        ok('one press and it is listening: the add page is up with its microphone on', one.sheet === 'fuAdd' && one.mic === 'true' && one.hears >= 1, one);
-        /* PRESSED TWICE: the second tap of a double tap came 120 ms after the first, while the page was up and not yet listening, and landed on a food in the list */
+        ok('opened to listen, the add page is up with its microphone on', one.sheet === 'fuAdd' && one.mic === 'true' && one.hears >= 1, one);
+        /* the second tap of a double tap on Try again came 120 ms after the first, while the page was up and not yet listening, and landed on a food in the list */
         {
           await page.evaluate(() => { fuCloseAll(); }); await settle(page);
           const h0 = await page.evaluate(() => window.__hears.length);
-          const at0 = await page.evaluate(() => { const b = document.getElementById('fuBarSay'); b.click(); const body = document.getElementById('fuAddBody'), res = document.getElementById('fuRes'); const o = { hear: !!body && body.classList.contains('is-hear'), res: res ? getComputedStyle(res).pointerEvents : 'none?', tiles: body && body.querySelector('.fu-tiles') ? getComputedStyle(body.querySelector('.fu-tiles')).pointerEvents : '' }; b.click(); return o; });
+          const at0 = await page.evaluate(() => { fuAddSheet(fuMealNow(), tk(), { hear: true }); const body = document.getElementById('fuAddBody'), res = document.getElementById('fuRes'); const o = { hear: !!body && body.classList.contains('is-hear'), res: res ? getComputedStyle(res).pointerEvents : 'none?', tiles: body && body.querySelector('.fu-tiles') ? getComputedStyle(body.querySelector('.fu-tiles')).pointerEvents : '' }; return o; });
           await page.waitForTimeout(800);
           const two = await page.evaluate((h) => ({ sheets: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), hears: window.__hears.length - h, ls: window.__ls.length, mic: document.getElementById('fuMic') ? document.getElementById('fuMic').getAttribute('aria-pressed') : null }), h0);
-          ok('opened to listen, the list and the tiles under it are out of reach from the first frame, and a second press of the microphone is not a second page: one page, listening once', at0.hear && at0.res === 'none' && at0.tiles === 'none' && two.sheets === 'fuAdd' && two.hears === 1 && two.ls === 1 && two.mic === 'true', { at0, two });
+          ok('opened to listen, the list and the tiles under it are out of reach from the first frame: one page, listening once', at0.hear && at0.res === 'none' && at0.tiles === 'none' && two.sheets === 'fuAdd' && two.hears === 1 && two.ls === 1 && two.mic === 'true', { at0, two });
           await page.evaluate(() => fuCloseAll()); await settle(page);
           const nA = await page.evaluate(() => fuDayOf(tk()).e.length);
           await page.evaluate(() => { fuSaySheet('l', tk(), 'a banana and two eggs', {}); }); await settle(page);
@@ -4694,7 +4694,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
           const rC = await page.evaluate(() => fuDayOf(tk()).e.filter((x) => x.id === 'dbl').length);
           ok('Remove pressed twice removes once, and its Undo still puts the food back', hadDbl === 1 && rB === 0 && rC === 1, { hadDbl, rB, rC });
           await page.evaluate(() => { const d = fuDayW(tk()); d.e = d.e.filter((x) => x.id !== 'dbl'); fuSave(); fuCloseAll(); fuRender(); }); await settle(page);
-          await page.click('#fuBarSay'); await page.waitForTimeout(800);
+          await page.evaluate(() => { fuAddSheet(fuMealNow(), tk(), { hear: true }); }); await page.waitForTimeout(800);
         }
         const meals = await page.evaluate(() => ['two eggs for breakfast', 'add a banana to my snacks', 'chicken 200 grams', 'Lunch chicken and rice', 'had a protein bar as a snack', 'toast with dinner'].map((t) => fuSayMeal(t) + ':' + fuSayParse(t).map((x) => x.w).join('+')));
         ok('a meal said is the meal it goes to, and its words are no part of the food', JSON.stringify(meals) === JSON.stringify(['b:eggs', 's:banana', ':chicken', 'l:chicken+rice', 's:protein bar', 'd:toast']), meals);
@@ -4732,7 +4732,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
           await page.evaluate(() => fuCloseAll()); await settle(page);
         }
         const r0 = await page.evaluate(() => fuDayOf(tk()).e.map((x) => x.id).join());
-        await page.click('#fuBarSay'); await page.waitForTimeout(700);
+        await page.evaluate(() => { fuAddSheet(fuMealNow(), tk(), { hear: true }); }); await page.waitForTimeout(700);
         await page.evaluate(() => { window.__said = 'Remove the 5000 calories and the pizza'; window.__ls.forEach((h) => h.f({ text: window.__said })); }); await page.waitForTimeout(150);
         await page.click('#fuMic'); await page.waitForTimeout(1400);
         const rs = await page.evaluate(() => ({ sheet: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), rows: [...document.querySelectorAll('#fuRmList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.textContent), go: document.getElementById('fuRmGo') ? document.getElementById('fuRmGo').textContent : '', ids: fuDayOf(tk()).e.map((x) => x.id).join() }));
@@ -5013,7 +5013,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { setSnapshot: (o) => { window.__snaps.push(o.json); return Promise.resolve(); }, caps: async () => ({ group: false }), setIcon: (o) => { window.__icons.push(o.name); return Promise.resolve({ ok: true }); } } } };
     });
     await page.reload(); await page.waitForTimeout(500);
-    const wgt = async () => { await page.waitForTimeout(900); return page.evaluate(() => { const j = window.__snaps[window.__snaps.length - 1]; if (!j) return null; const s = JSON.parse(j); return { tint: s.today.tint || '', next: s.next.day.tint || '', mac: s.today.mac.map((m) => m.c).join() }; }); };
+    const wgt = async () => { await page.waitForTimeout(900); return page.evaluate(() => { const j = window.__snaps[window.__snaps.length - 1]; if (!j) return null; const s = JSON.parse(j); return { tint: s.today.tint || '', next: s.next.day.tint || '', mac: s.today.mac.map((m) => m.c).join(), skin: s.skin || null }; }); };
     /* a day with food on it, a cheat day behind it and an empty one, so the calendar has all three to draw */
     await page.evaluate(() => {
       const put = (i) => { const k = ymd(addDays(today(), -i)); const fd = fuCleanFood({ id: fuId(), n: 'Quick add', per: { g: 0, p: 20, c: 90, f: 10, k: 600 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }); fuDayW(k).e.push({ id: fuId(), m: 'l', fd: fd, sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1, t: Date.now() }); return k; };
@@ -5047,6 +5047,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* the widgets go with it: the look's green ring and its three macros, tomorrow's empty day too */
     const wOn = await wgt();
     ok('the widgets wear the look too: its green for the ring and its clay, leaf and ochre for the macros, today and tomorrow', !!wOn && wOn.tint === '#7ba649' && wOn.next === '#7ba649' && wOn.mac === '#e08a5f,#8fbf5c,#e0b95a', wOn);
+    ok('and are told it is Solvas, by day or by night, so they draw its wreath, blocks and waves rather than a glow', !!wOn && !!wOn.skin && wOn.skin.sv === true && /^(light|dark|auto)$/.test(wOn.skin.mode) && !wOn.skin.g, wOn && wOn.skin);
     const C = (o) => o.cr && Math.min(o.cr.inkBg, o.cr.dimBg, o.cr.dimCard2, o.cr.quietBg, o.cr.quietCard2, o.cr.logInkBg, o.cr.logInkCard2, o.cr.onLog, o.cr.liftInkCard, o.cr.leaf, o.cr.leaf2, o.cr.onCh) >= 4.5 && Math.min(o.cr.mp, o.cr.mc, o.cr.mf, o.cr.logCard) >= 3;
     ok('by day every word in it reads (4.5 to 1) and every bar shows (3 to 1)', C(on1), on1.cr);
     /* the pictures: terraces on Today, a frond everywhere else, and Today moved down to clear them */
@@ -5096,19 +5097,25 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuIco [data-k="ember"]'); await settle(page);
     const off1 = await read(), back = await page.evaluate(() => ({ bar: document.querySelector('.fu-accc').getBoundingClientRect().height, acc: localStorage.getItem('fuel2.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim() }));
     ok('another icon takes the look off whole: no sheet left, the app\'s own paper and face, that icon\'s colour, and the colour bar back', hid === 0 && off1.look === null && !off1.sheet && off1.bg === '246,243,238' && off1.font === 'Inter' && off1.meta === '#f6f3ee' && back.bar > 40 && back.acc === '16' && /^hsl\(16 /.test(back.log), [hid, off1, back]);
-    /* THE WIDGETS MATCH EVERY ICON, not just Solvas: the ring is the app's own night ring and the macros its three night shades */
+    /* THE WIDGETS MATCH EVERY ICON, not just Solvas: the page, its glow, the headings, the ring, the macros and the water, in the colours Solva's own widgets have for that icon */
     const hueOf = (x) => { const r = parseInt(x.slice(1, 3), 16) / 255, g = parseInt(x.slice(3, 5), 16) / 255, b = parseInt(x.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return -1; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round(((h * 60) + 360) % 360); };
     const near = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b)) <= 2;
     const wEm = await wgt();
-    const appDark = await page.evaluate(() => { const R = document.documentElement, m0 = R.getAttribute('data-mode'); R.setAttribute('data-mode', 'dark'); window.fuAccPaint(); const pr = document.createElement('i'); document.body.appendChild(pr); const hx = (k) => { pr.style.color = getComputedStyle(R).getPropertyValue(k).trim(); return '#' + getComputedStyle(pr).color.match(/[\d.]+/g).slice(0, 3).map((v) => ('0' + Math.round(+v).toString(16)).slice(-2)).join(''); }; const o = { log: hx('--log'), mac: [hx('--mp'), hx('--mc'), hx('--mf')].join() }; pr.remove(); R.setAttribute('data-mode', m0); window.fuAccPaint(); return o; });
-    ok('on another icon the widgets are that icon\'s colour: the app\'s own night ring and its three night macros, today and tomorrow', !!wEm && wEm.tint === appDark.log && wEm.next === wEm.tint && wEm.mac === appDark.mac && near(hueOf(wEm.tint), 16) && wEm.mac.split(',').every((x) => near(hueOf(x), 16)) && new Set(wEm.mac.split(',')).size === 3, [wEm, appDark]);
+    ok('on another icon the widgets are that icon\'s colour: the ring, three macros told apart, the water and the glow, today and tomorrow', !!wEm && wEm.tint === '#ff6b35' && wEm.next === wEm.tint && !!wEm.skin && !wEm.skin.sv && wEm.skin.b === '#0a0302' && wEm.skin.g === '#c43a1a' && wEm.skin.l === '#ffb08f' && wEm.skin.w === '#ff6b35' && wEm.mac.split(',')[0] === '#ff6b35' && wEm.mac.split(',').every((x) => near(hueOf(x), 17)) && new Set(wEm.mac.split(',')).size === 3, wEm);
     const wIcons = {};
-    for (const k of ['pink', 'graphite', 'gold']) { await page.click('#fuIco [data-k="' + k + '"]'); await settle(page); wIcons[k] = await wgt(); }
-    ok('and every icon moves them: Pink is pink, Graphite a grey with grey macros, and Gold the cream, which is the widget\'s own so no colour is sent', near(hueOf(wIcons.pink.tint), 334) && wIcons.graphite.tint === '#c7c7cc' && wIcons.graphite.mac === '#6e6e76,#a8a8b0,#ebebf0' && wIcons.gold.tint === '' && wIcons.gold.next === '' && wIcons.gold.mac === '#f0795a,#35b9a6,#e8b04b', wIcons);
+    for (const k of ['pink', 'graphite', 'gold', 'green', 'teal', 'violet']) { await page.click('#fuIco [data-k="' + k + '"]'); await settle(page); wIcons[k] = await wgt(); }
+    ok('and every icon moves all of it: no two icons share a ring, a glow, a heading or a water colour', ['tint'].every((q) => new Set(Object.values(wIcons).map((x) => x[q])).size === 6) && ['g', 'l', 'w', 'b'].every((q) => new Set(Object.values(wIcons).map((x) => x.skin && x.skin[q])).size === 6) && Object.values(wIcons).every((x) => x.tint === x.next && x.skin.w === x.tint), wIcons);
     /* and the bar, which moves the app without the icon, moves them too: they match the app */
     await page.$eval('#fuHue', (x) => { x.value = '215'; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); });
     const wBar = await wgt();
-    ok('the colour bar moves the widgets with the app as well', !!wBar && near(hueOf(wBar.tint), 215) && wBar.mac.split(',').every((x) => near(hueOf(x), 215)), wBar);
+    ok('the colour bar moves the widgets with the app as well', !!wBar && near(hueOf(wBar.tint), 215) && wBar.mac.split(',').every((x) => near(hueOf(x), 215)) && [wBar.skin.g, wBar.skin.l, wBar.skin.w].every((x) => near(hueOf(x), 215)), wBar);
+    /* light and dark move the Solvas widgets, which have a face for each */
+    await page.click('#fuIco [data-k="solvas"]'); await settle(page);
+    const wMode = {}; for (const m of ['Dark', 'Auto', 'Light']) { await page.evaluate((m) => { [...document.querySelectorAll('.fu-seg button')].filter((b) => b.textContent.trim() === m)[0].click(); }, m); await settle(page); const q = await wgt(); wMode[m] = q && q.skin && q.skin.mode; }
+    ok('switching the app to dark, auto or light tells the widgets', wMode.Dark === 'dark' && wMode.Auto === 'auto' && wMode.Light === 'light', wMode);
+    await page.evaluate(() => fuIcoSet('violet')); await page.evaluate(() => { localStorage.setItem('fuel2.accent.v1', ''); window.fuAccPaint(); fuRender(); fuWidgetSoon(); });
+    const wNone = await wgt();
+    ok('with no colour chosen they stay the plain black, the cream and the blue water they start on', !!wNone && wNone.skin === null && wNone.tint === '' && wNone.mac === '#f0795a,#35b9a6,#e8b04b', wNone);
     await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); localStorage.removeItem('fuel2.accent.v1'); fuCloseAll(); });
     ok('nothing threw on the way', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();
@@ -5196,6 +5203,71 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('C1: the same file twice is not a second copy, and an amount you changed on an imported meal is kept', r4 === '28/28/Imported 20 days/2' && kept === '2', { r4, kept });
       ok('C1: on a day the new file has food for, an imported meal it no longer has goes and one whose figures changed is the new figures; other days are untouched', r5.indexOf('28/28/') === 0 && JSON.stringify(after) === JSON.stringify(['d', '1@25']), { r5, after });
       await page.evaluate(() => { Object.keys(S.log).forEach((k) => { S.log[k].e = S.log[k].e.filter((x) => !/^mfp:/.test(x.id)); fuTidy(k); }); fuSave(); fuCloseAll(); fuRender(); }); await settle(page);
+    }
+    /* A SECOND TAP LANDS ON WHAT HAS MOVED UNDER THE FINGER. Real touches, apart by the gaps it was reported at, and three in a row */
+    {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.evaluate(() => { fuCloseAll(); S.recent = []; for (let i = 0; i < 14; i++) S.recent.push(fuCleanFood({ id: 'dt' + i, n: 'Zzqq food ' + i, br: '', per: { g: 100, p: 10, c: 20, f: 5 }, sv: [{ n: '100 g', m: 1 }], src: 'mine' })); fuSave(); fuRender(); }); await settle(page);
+      const cnt = () => page.evaluate(() => fuDayOf(tk()).e.length), wat = () => page.evaluate(() => fuDayOf(tk()).w.join()), J = JSON.stringify;
+      const shut = async () => { await page.evaluate(() => fuCloseAll()); await page.waitForTimeout(600); };
+      const taps = async (sel, gap, n) => { const e2 = await page.$(sel), b = e2 ? await e2.boundingBox() : null; if (!b) return false; for (let i = 0; i < (n || 2); i++) { if (i) await page.waitForTimeout(gap); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); } await page.waitForTimeout(800); return true; };
+      const h1 = [], G = [[100, 2], [300, 2], [260, 3]];
+      for (const [g, n] of G) { const n0 = await cnt(), did = await taps('#fuBarAdd', g, n); h1.push([did, (await cnt()) - n0, await page.evaluate(() => stack.map((x) => x.el.id).join())].join('/')); await shut(); }
+      ok('the plus tapped twice, or three times, opens the add page and logs nothing', J(h1) === J(['true/0/fuAdd', 'true/0/fuAdd', 'true/0/fuAdd']), h1);
+      const same = []; for (const g of [100, 300]) { await page.click('#fuBarAdd'); await page.waitForTimeout(800); const n0 = await cnt(), did = await taps('#fuRecent .fu-qadd', g); same.push([did, (await cnt()) - n0].join('/')); await shut(); }
+      ok('and the same + tapped twice on purpose is still two servings', J(same) === J(['true/2', 'true/2']), same);
+      const h2 = [];
+      for (const g of [100, 300]) {
+        await page.click('#fuBarAdd'); await page.waitForTimeout(800); await page.fill('#fuQ', 'zzqq food 7'); await page.waitForTimeout(800);
+        await page.evaluate(() => { const b = [...document.querySelectorAll('#fuAddBody .fu-qadd')].filter((x) => /Zzqq food 7/.test(x.getAttribute('aria-label') || ''))[0]; if (b) b.id = 'qaH2'; });
+        const n0 = await cnt(), did = await taps('#qaH2', g); h2.push([did, await page.evaluate((k) => fuDayOf(tk()).e.slice(k).map((e) => e.fd.n).join('+'), n0)].join('/')); await shut();
+      }
+      ok('a + tapped twice on a search result logs that food once and nothing else', J(h2) === J(['true/Zzqq food 7', 'true/Zzqq food 7']), h2);
+      const h3 = [];
+      for (const [g, n] of G) { await page.evaluate(() => { fuDayW(tk()).w = [600, 1500]; fuSave(); fuRender(); fuWaterSheet(tk()); }); await page.waitForTimeout(600); await page.fill('.fu-sheet input', '0.5'); const did = await taps('.fu-sheet .fu-btn.is-log', g, n); h3.push([did, await wat()].join('/')); await shut(); }
+      ok('Add on the water sheet tapped twice, or three times, adds once and takes nothing off', J(h3) === J(['true/600,1500,500', 'true/600,1500,500', 'true/600,1500,500']), h3);
+      const m6 = [];
+      for (const g of [100, 300]) {
+        await page.evaluate(() => { fuDayW(tk()).w = [600, 1500, 250]; fuSave(); fuRender(); fuWaterSheet(tk()); }); await page.waitForTimeout(600);
+        await page.evaluate(() => { const x = document.querySelectorAll('.fu-sheet .fu-list .fu-plus')[1]; if (x) x.setAttribute('data-qa', 'x'); });
+        const did = await taps('[data-qa="x"]', g), after = await wat(); await page.evaluate(() => { const u = document.querySelector('#fuToast button'); if (u) u.click(); }); await page.waitForTimeout(400); m6.push([did, after, await wat()].join('/')); await shut();
+      }
+      ok('the X on one drink tapped twice takes one off, and Undo brings it back', J(m6) === J(['true/600,250/600,1500,250', 'true/600,250/600,1500,250']), m6);
+      await page.evaluate(() => { fuDayW(tk()).w = [600]; fuSave(); fuRender(); });
+      const cp = await page.evaluate(() => { fuCloseAll(); fuCopyDayPick('from', tk()); fuCopyDayPick('from', tk()); const n = [stack.length, document.querySelectorAll('.fu-sheet.is-up').length].join(); fuCloseAll(); return n; }); await page.waitForTimeout(600);
+      ok('Copy from asked for twice at once is one page, so a day is copied once', cp === '1,1', cp);
+      /* the recipe editor's second one took over the first one's way out, and what was typed went without being asked about */
+      await page.evaluate(() => { fuCloseAll(); fuYouSheet('Recipes', 'fuYouRecipesSh', fuYouRecipes); }); await page.waitForTimeout(600);
+      const did = await taps('#fuYouRecipeNew', 90), eds = await page.evaluate(() => stack.filter((x) => x.id === 'fuRecipe').length);
+      if (eds) { await page.fill('#fuRcN', 'Sunday soup'); await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+      const asks = await page.evaluate(() => /Leave without saving/.test(document.body.innerText));
+      ok('a new recipe tapped twice is one editor, and it still asks before what you typed is lost', did && eds === 1 && asks, { did, eds, asks }); await shut();
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+    }
+    /* A LOOKUP THAT FAILS WITH THE CODE STILL IN FRONT OF THE CAMERA. The camera and the reading are stood in for; the scanner is the page's own */
+    {
+      await page.evaluate(() => {
+        fuCloseAll(); try { delete window.BarcodeDetector; } catch (e) {}
+        const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; const g = cv.getContext('2d'); window.__iv = setInterval(() => { g.fillStyle = 'hsl(' + (Date.now() / 20 % 360) + ',40%,70%)'; g.fillRect(0, 0, 320, 180); }, 60);
+        Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => cv.captureStream(15) } });
+        window.__see = '9300633812348'; window.__dc = fuDecodeCanvas; window.fuDecodeCanvas = () => window.__see ? { code: window.__see, n: 3 } : null;
+        window.__got = []; window.__gc = fuGotCode; window.fuGotCode = (code, m, k, cl, o) => { window.__got.push(code); setTimeout(() => o.fail(), 80); }; fuScan('b');
+      });
+      const until = (fn) => page.waitForFunction(fn, null, { timeout: 8000 }).then(() => true, () => false);
+      const first = await until(() => window.__got.length >= 1 && document.getElementById('fuScanHand')); await page.waitForTimeout(1500);
+      const f = await page.evaluate(() => ({ n: window.__got.length, busy: document.querySelector('.fu-scan').classList.contains('is-busy'), msg: document.querySelector('.fu-scan-msg').textContent, hand: (document.getElementById('fuScanHand') || {}).textContent, box: document.getElementById('fuScanIn').value }));
+      ok('a lookup that fails is asked once, says so, offers Add it by hand, and leaves the number in the box', first && f.n === 1 && !f.busy && /Could not reach/.test(f.msg) && f.hand === 'Add it by hand' && f.box === '9300633812348', f);
+      await page.evaluate(() => { window.__see = '9310072011691'; }); const other = await until(() => window.__got[1] === '9310072011691');
+      await page.waitForTimeout(500); await page.evaluate(() => { window.__see = ''; }); await page.waitForTimeout(2100); await page.evaluate(() => { window.__see = '9310072011691'; }); const again = await until(() => window.__got.length === 3);
+      ok('another packet is looked up at once, and the same one again after it has been away', other && again, await page.evaluate(() => window.__got));
+      await page.evaluate(() => { if (scanApi) scanApi.close(); clearInterval(window.__iv); window.fuDecodeCanvas = window.__dc; window.fuGotCode = window.__gc; });
+    }
+    /* THREE MONTHS ON THE SMALLEST PHONE: ninety bars, every one of them there */
+    {
+      const was = page.viewportSize(), at = await page.evaluate(() => progN); await page.setViewportSize({ width: 320, height: 568 });
+      const w = await page.evaluate(() => { progN = 90; fuGo('prog'); return ['#fuPE', '#fuPM', '#fuPWa'].map((q) => { const c = document.querySelector(q + ' .fu-cols'), k = [...c.children].map((x) => x.getBoundingClientRect().width); return [k.length, Math.min(...k), c.scrollWidth <= c.clientWidth + 1]; }); });
+      ok('on a 320 phone every bar of three months has a width, and the chart fits its card', w.every((q) => q[0] === 90 && q[1] >= 1.5 && q[2]), w);
+      await page.evaluate((n) => { progN = n; fuGo('today'); }, at); await page.setViewportSize(was); await settle(page);
     }
     ok('nothing threw in the QA faults', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();
