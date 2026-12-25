@@ -322,7 +322,9 @@ struct SetScreen: View {
                         Text(act.ex ?? "").font(sk.font(15, .medium)).foregroundColor(sk.ink).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading)
                         ViewThatFits(in: .horizontal) {
                             HStack(spacing: 6) { last.fixedSize(); Spacer(minLength: 0); Dots(sk: sk, act: act) }
-                            HStack(spacing: 6) { Text(act.last ?? "").font(sk.font(13)).foregroundColor(sk.dim).lineLimit(1); Spacer(minLength: 0); Dots(sk: sk, act: act) }
+                            HStack(spacing: 6) { Text(act.last ?? "").font(sk.font(13)).foregroundColor(sk.dim).lineLimit(1).fixedSize(); Spacer(minLength: 0); Dots(sk: sk, act: act) }
+                            // half a figure is worse than no dots, and the title says which set it is
+                            last
                         }
                     }
                 }.padding(.horizontal, f(13, 15)).padding(.top, f(8, 11))
