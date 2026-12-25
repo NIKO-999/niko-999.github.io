@@ -26,7 +26,7 @@ class Plans:
     def screen(s, t, f):
         a = s.session(f).copy(); u = ease((t - s.t0 - .12) / .5); h, w = a.shape[:2]; k = w / 402
         if u > 0:   # first the split is described to it, on a sheet of its own (describe.js)
-            a[..., :3] *= 1 - .7 * u; q = s.said(int(max(0, min(s.saids - 1, round((t - s.T['type'] + .2) * FPS))))); q = q if q.shape[1] == w else cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA); a = s.sheet(a, q, u, k)
+            a[..., :3] *= 1 - .7 * u; q = s.said(int(max(0, min(s.saids - 1, np.floor((t - s.T['type'] + .2) * FPS + .01))))); q = q if q.shape[1] == w else cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA); a = s.sheet(a, q, u, k)
         u = ease((t - s.t1 - .12) / .5)
         if u <= 0: return a
         a[..., :3] *= 1 - .7 * u; pos = s.deck(t); gone = sum(t >= x for x in s.T['out']); lay = np.zeros((h, w, 3), np.float32) + np.float32([.043, .042, .049])

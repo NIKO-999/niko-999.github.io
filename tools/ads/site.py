@@ -70,7 +70,8 @@ def clip(f):
 clips = cached(clip, 3)
 def said(f):
     """one frame of the split being described, the sheet alone, with the fingertip"""
-    a = load(f'film/describe-{COLOUR}/{f:03d}.png')[..., :3].copy()
+    n = int(np.ceil((T['days'] - T['type'] + .2) * FPS)); a = load(f'film/describe-{COLOUR}/{f:03d}.png')[..., :3].copy()   # the box gives way to the split over a few frames; in the app it is one
+    if n <= f < n + 6: v = (f - n + 1) / 7; a = a * v + load(f'film/describe-{COLOUR}/{n - 1:03d}.png')[..., :3] * (1 - v)
     for t in json.load(open(f'film/describe-{COLOUR}/taps.json')):
         d = f - t['f']; v = lim((d + 9) / 7) if d <= 0 else 1 - lim(d / 8)
         if -9 < d < 8: dab(a, t['x'], t['y'], io(v))
