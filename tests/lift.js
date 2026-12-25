@@ -2838,6 +2838,7 @@ const freeze = (at) => `(() => {
     await c2.addInitScript(`window.__calls = []; window.__fire = {};
       window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({ addListener: (n, f) => { window.__fire[n] = f; return Promise.resolve({ remove() {} }); } }, { get: (t, k) => t[k] || ((a) => { window.__calls.push([k, a]); return Promise.resolve({}); }) }) } };`);
     const pg = await c2.newPage();
+    await pg.route(/\/lift\/(index\.html)?$/, async (r) => { let tx = require('fs').readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__wa = { act: function () { return act; }, lo: function () { return lfRestOf(act.restEx).lo * 1000; }, save: lfSaveAct };' + tx.slice(i); await r.fulfill({ contentType: 'text/html', body: tx }); });
     pg.on('pageerror', (e) => errors.push(String(e)));
     await pg.goto(URL); await pg.waitForTimeout(500);
     await pg.click('#lfGo'); await settle(pg);
@@ -2858,6 +2859,17 @@ const freeze = (at) => `(() => {
     const ex0 = act.x.find((x) => x.id === wj.id);
     ok('a set logged from the watch is ticked with the weight and reps it sent', ex0.sets[1].ok === 1 && ex0.sets[1].w === 105 && ex0.sets[1].r === 6, ex0.sets[1]);
     ok('and it starts the rest like any other tick', !!act.rest);
+    /* the Watch can make that rest longer or skip it, and says which one by when it ends */
+    const rs0 = await pg.evaluate(() => { const a = window.__wa.act(); a.rest -= 60000; window.__wa.save(); return { at: a.rest, lo: window.__wa.lo() }; });
+    const restNow = () => pg.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).rest);
+    await pg.evaluate((m) => window.__fire.watchMsg(m), { t: 'skip', end: rs0.at + rs0.lo - 90000 }); await pg.waitForTimeout(200);
+    ok('a skip that arrives late, about a rest already gone, leaves this one alone', (await restNow()) === rs0.at);
+    await pg.evaluate((m) => window.__fire.watchMsg(m), { t: 'more', end: rs0.at + rs0.lo }); await pg.waitForTimeout(200);
+    const sent = await pg.evaluate(() => window.__calls.filter((x) => x[0] === 'startRest').map((x) => x[1].end).pop());
+    ok('fifteen more seconds from the Watch is fifteen here, and the new end goes to the Lock Screen and the Watch', (await restNow()) === rs0.at + 15000 && sent === rs0.at + 15000 + rs0.lo, [await restNow(), sent, rs0]);
+    await pg.evaluate((m) => window.__fire.watchMsg(m), { t: 'skip', end: rs0.at + 15000 + rs0.lo }); await pg.waitForTimeout(200);
+    ok('and a skip ends it', !(await restNow()));
+    ok('a set of reps is sent as reps, with the most it takes', wj.h === 0 && wj.mx === 50, wj);
     await pg.evaluate((m) => window.__fire.watchMsg(m), { t: 'set', id: wj.id, i: 1, w: 999, r: 99 }); await pg.waitForTimeout(300);
     ok('the same set sent twice is not logged twice', (await pg.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')))).x.find((x) => x.id === wj.id).sets[1].w === 105);
     await fin(pg); await pg.waitForTimeout(900);

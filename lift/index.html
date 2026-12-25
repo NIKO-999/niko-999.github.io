@@ -4908,16 +4908,24 @@ function lfWatchAct() {
     if (cur) {
       var ag = lfAim(cur.e), g = ag.sets[cur.i] || ag.sets[ag.sets.length - 1], s0 = cur.e.sets[cur.i], prevS = cur.i ? cur.e.sets[cur.i - 1] : null;
       var w = s0.w !== '' && s0.w != null ? +s0.w : prevS && prevS.ok ? +prevS.w : g ? +g.w : 0, r = s0.r !== '' && s0.r != null ? +s0.r : prevS && prevS.ok ? +prevS.r : g ? +g.r : (cur.e.tg ? cur.e.tg[1] : 8);
-      o = { n: act.n, ex: cur.e.n, id: cur.e.id, i: cur.i, of: cur.e.sets.length, w: toDisp(w), r: r, u: S.unit, st: S.unit === 'lb' ? 5 : 2.5, bw: !!(exById(cur.e.id) && exById(cur.e.id).t === 'bw') };
+      o = { n: act.n, ex: cur.e.n, id: cur.e.id, i: cur.i, of: cur.e.sets.length, w: toDisp(w), r: r, h: lfHold(cur.e) ? 1 : 0, mx: lfMx(cur.e), u: S.unit, st: S.unit === 'lb' ? 5 : 2.5, bw: !!(exById(cur.e.id) && exById(cur.e.id).t === 'bw') };
     } else o = { n: act.n, done: 1 };
   }
   var j = JSON.stringify(o); if (j === lfWatchLast) return; lfWatchLast = j;
   LF_WGT.watchAct({ json: o ? j : '' }).catch(function () {});
 }
-/* WHAT THE WATCH SENDS BACK: a set done (with the weight and reps it was set to), or a workout started. A set is logged by pressing the very check the screen has, so every rule of the app applies to it: records, the rest timer, the Live Activity. */
+/* MORE REST: fifteen seconds, never more than the whole rest again. The Lock Screen and the Watch count to an end they were given, so they are given the new one. */
+function lfRestMore() { if (!act || !act.rest) return; act.rest = Math.min(Date.now(), act.rest + 15000); act.rang = 0; lfLockStart(); lfSaveAct(); lfTick(); }
+/* WHAT THE WATCH SENDS BACK: a set done (with the weight and reps it was set to), a rest skipped or made longer, or a workout started. A set is logged by pressing the very check the screen has, so every rule of the app applies to it: records, the rest timer, the Live Activity. */
 function lfWatchMsg(m) {
   if (!m) return;
   if (m.t === 'start') { if (!act && !woOn(ymd(today())).length) { var rt = lfToday(); if (rt && !lfIsRest()) lfStart(rt); } return; }
+  /* it says WHICH rest, by when that one ends: a message can arrive late, and must not end the rest after it */
+  if (m.t === 'skip' || m.t === 'more') {
+    if (!act || !act.rest || !act.restEx || Math.abs(act.rest + lfRestOf(act.restEx).lo * 1000 - m.end) > 2000) return;
+    if (m.t === 'more') { lfRestMore(); return; }
+    act.rest = 0; act.rang = 0; lfSaveAct(); if ($('#lfExList')) lfPaintSession(); lfTick(); return;
+  }
   if (m.t !== 'set' || !act) return;
   var e = act.x.filter(function (x) { return x.id === m.id; })[0];
   if (!e || !e.sets[m.i] || e.sets[m.i].ok) return;
@@ -11021,7 +11029,7 @@ function calCard(card, e, aim) {
     var go = el('<span class="cl-go" aria-hidden="true">Go</span>'); nm.insertAdjacentElement('afterend', go);
     tgEl.insertAdjacentHTML('beforeend', calIc('rest')); tgEl.appendChild(el('<span class="cl-ch-t"></span>')); tgEl.dataset.t = 'Resting · ' + lfRestTxt(rt0) + ' target'; $('.cl-ch-t', tgEl).textContent = tgEl.dataset.t;
     var acts = el('<div class="cl-racts"><button type="button" class="cl-rt-b" id="clRestAdd">+15 s</button><button type="button" class="cl-rt-b" id="clRestSkip">Skip</button></div>');
-    $('#clRestAdd', acts).addEventListener('click', function (ev) { ev.stopPropagation(); if (!act || !act.rest) return; act.rest = Math.min(Date.now(), act.rest + 15000); act.rang = 0; lfSaveAct(); lfTick(); });
+    $('#clRestAdd', acts).addEventListener('click', function (ev) { ev.stopPropagation(); lfRestMore(); });
     $('#clRestSkip', acts).addEventListener('click', function (ev) { ev.stopPropagation(); if (!act) return; act.rest = 0; act.rang = 0; lfSaveAct(); lfPaintSession(); lfTick(); });
     tgEl.insertAdjacentElement('afterend', acts);
     return;
