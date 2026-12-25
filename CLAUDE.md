@@ -330,7 +330,8 @@ Single-file apps that share a design system:
   THE STORIES ARE TWO PACKAGES, on request, Solva's and Solva Food's (`tools/stories`):
   six pictures and a 14 second film each, 1080 by 1920, in Ember, with an ad of two phones
   standing on a studio floor as the inspiration and not the copy. The phone is the gold
-  standard one. EVERYTHING OF SOLVA FOOD'S SAYS "Coming soon", on request, until it is out.
+  standard one. THE TYPE IS THE WEBSITE'S, on request, never a gradient, a tag
+  or a thick button. Solva Food's says "Coming soon" ONLY AT THE END, under the headline.
   The App Store photos are ten in ember, or gold with `SKIN=gold` (`tools/appstore/make.sh`, its README has the
   choices): the violet set's layout, its flat pills in gold (never glass) and no badges, on request, one of stickers, one of the Watch. The 3D Watch is `tools/watch/watch.py`,
   silver on request.

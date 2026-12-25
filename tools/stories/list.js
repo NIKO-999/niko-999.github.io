@@ -1,8 +1,8 @@
-/* THE STORIES, a line each. Headlines are the App Store set's and the site's own words. s: the screens. The food app is not out, so everything of its says Coming soon. */
+/* THE STORIES, a line each. Headlines are the App Store set's and the site's own words. s: the screens. The food app is not out, so its last one says Coming soon under the headline, and nothing before it does. */
 const L = -31, R = 31, PAIR = (a, b) => [{ s: a, x: -236, r: L, k: 372 }, { s: b, x: 236, r: R, k: 372 }];
-const ONE = (s, r = -24, x = 0) => [{ s, r, x, k: 380 }];
+const ONE = (s, r = -24, x = 0) => [{ s, r, x, k: 368 }];
 module.exports = {
-  solva: { name: 'Solva', icon: 'lift/icon-512.png', cta: ['go', 'Download today'], big: 'Completely free', only: 'Only for iPhone', list: [
+  solva: { name: 'Solva', icon: 'lift/icon-512.png', cta: 'Download today', last: ['Your next set', 'starts here.', 'Free for iPhone. No ads.'], list: [
     { n: '1-know', h: ['Know what to train.', 'Every day.', 'No guessing when you walk in.'], p: PAIR('home', 'coach') },
     { n: '2-describe', h: ['Describe your split.', 'Solva builds it.', 'One sentence in. A full week out.'], p: PAIR('split-type', 'split') },
     { n: '3-plans', h: ['Or pick a plan,', 'ready to go.', '16 of them, free.'], p: ONE('plans', 25) },
@@ -10,7 +10,7 @@ module.exports = {
     { n: '5-watch', h: ['Log every set', 'from your wrist.', 'Solva on Apple Watch.'], watch: true },
     { n: '6-free', end: true }],
     film: [['home', 'plans'], ['split-type', 'split'], ['trend', 'coach']], heads: [['Know what to train.', 'Every day.'], ['Describe your split.', 'Solva builds it.'], ['Progressive overload,', 'tracked.']] },
-  food: { name: 'Solva Food', z: .84, icon: 'fuel2/icon-512.png', soon: 1, cta: ['soon', 'Coming soon'], big: 'Coming soon', only: 'Only for iPhone', list: [
+  food: { name: 'Solva Food', z: .7, floor: 1540, icon: 'fuel2/icon-512.png', last: ['Your next meal', 'starts here.', 'Coming soon.'], list: [
     { n: '1-macros', h: ['Hit your macros.', 'Every day.', 'Protein, carbs and fat, on one screen.'], p: PAIR('food-today', 'food-week') },
     { n: '2-say', h: ['Say what you ate.', 'It adds it up.', '“200 grams of chicken, 150 grams of rice and an avocado.”'], p: ONE('food-say', 25) },
     { n: '3-gram', h: ['Weigh it. Log it', 'to the gram.', 'The macros work themselves out.'], p: ONE('food-gram', -25) },

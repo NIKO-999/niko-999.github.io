@@ -16,11 +16,9 @@ async function open(Q) {
     await p.evaluate(async ([A, q]) => {
       for (const x of q.p || []) await tex(x.s);
       $('im').innerHTML = $('ct').innerHTML = $('tx').innerHTML = ''; $('end').style.visibility = q.end ? 'visible' : 'hidden';
-      pose(q.p || [], q.end ? 0 : 1);
+      FL = A.floor || 1478; $('wall').style.opacity = q.end ? 0 : 1; pose(q.p || [], q.end ? 0 : 1);
       if (q.watch) { $('im').innerHTML = '<img src="/__r/watch-back.png" class="w" style="position:absolute;left:92px;top:560px;width:600px"><img src="/__r/watch-front.png" class="w" style="position:absolute;left:352px;top:806px;width:712px">'; }
-      const C = '<div class="cta ' + A.cta[0] + '" style="VV">' + A.cta[1] + '</div>';
-      if (q.end) { $('ic').src = '/' + A.icon; lock(A); ending(A); }
-      else { say(q.h); $('ct').innerHTML = C.replace('VV', ''); }
+      if (q.end) { $('ic').src = '/' + A.icon; ending(A); lock(A); } else { say(q.h); $('ct').innerHTML = A.cta ? '<div class="cta go">' + A.cta + '</div>' : ''; }
       await Promise.all([...document.images].filter((i) => i.src).map((i) => i.decode()));
     }, [A, q]);
     await p.screenshot({ path: DIR + '/out/' + k + '/' + q.n + '.png' }); };
