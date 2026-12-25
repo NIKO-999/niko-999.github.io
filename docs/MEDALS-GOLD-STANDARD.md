@@ -118,6 +118,12 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 - **Everybody wears shorts, a skirt or armour**, in their own colour with a gold hem (`K.hem`, `K.skirt`).
 - **A gold line is a thing, not paint** (`K.edge`, `K.sash`): thin painted lines smudge on anything sculpted.
 - **The third thing given to `K.paw` is a material**, not a colour. Two of these broke the page as they were put away.
+- **Cloth is matte, skin is not.** Shorts in the same gloss as the skin read as paint on a bare body. `K.wear` marks what is cloth.
+- **Armour is made, not painted.** A grey patch on a chest is a grey patch. A breastplate goes from the collar to the belt with a rim you can see, and a shoulder cap is a whole ball, so no edge gapes when the arm goes up.
+- **The bar goes in front of every face** and only comes back over the head once it is above it. A beak, a beard, a feeler and a wing all had a bar through them once; a test now measures it through the whole rep.
+- **Hold the top and the bottom of a rep** (`K.sets`). A lift that never stops is a machine, and nobody can see it was a full one.
+- **In grey, not all one grey** (`bpGrey`), or the shorts vanish and it is a bare clay figure.
+- **Something that comes and goes is never built at no size**: its pieces are joined together as they stand, so at nothing they join into nothing and never appear.
 - **Rarity goes by the weight**, the owner's own rule: a squat is Legendary at 120 and Mythic past it, a bench Legendary at 100 and Mythic past it, a press Mythic from 100. A Mythic is never a flat badge, so give it a figure.
 
 ## Keeping it smooth
