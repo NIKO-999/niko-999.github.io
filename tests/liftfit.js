@@ -1173,6 +1173,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const acc = less.flatMap((q) => q.tx.filter((z) => violet(z.col) && !/^(\d,\d{3}|kg)$/.test(z.t)).map((z) => [q.n, z.t])), acr = rec.flatMap((q) => q.tx.filter((z) => violet(z.col) && !/^(\d,\d{3}|kg|(Record, )?\+2\.5 kg|97\.5 × 5)$/.test(z.t)).map((z) => [q.n, z.t]));
     ok('only the weight and a record are ever in the app colour', !acc.length && !acr.length && rec.some((q) => q.tx.some((z) => violet(z.col))), [acc, acr]);
     ok('cardio on its own says its minutes and what it was', cardio.every((q) => /\|25( minutes)?\|/.test(q.all) && /minutes/i.test(q.all) && /\|Rower\|/.test(q.all) && !/ 0 |undefined|NaN/.test(q.all)), cardio.map((q) => q.all));
+    { const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8'), body = (n, z) => { const i = src.indexOf("look === '" + n + "'"); return src.slice(i, src.indexOf("look === '" + z + "'", i)); };
+      ok('the written ones carry the icon in their own hand, and the receipt has it printed', /signed\(/.test(body('Pen', 'Notebook')) && /signed\(/.test(body('Notebook', 'Sticky')) && /signed\(/.test(body('Sticky', 'Receipt')) && /sign\(.*ink, 1\)/.test(body('Receipt', 'Poster'))); }
     /* SMALL, AND NOT CROWDED: the size of a sticker, all inside the sheet */
     for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
       const { c, p, open1 } = await run([W('b', '2026-10-30', 'Pull', 3, 30)], vp); await looks(p);

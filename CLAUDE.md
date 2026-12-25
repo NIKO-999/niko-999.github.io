@@ -189,7 +189,8 @@ Single-file apps that share a design system:
   SHARING IS PHOTOS, NOT VIDEOS, on request ("remove the videos and just do photos"):
   a workout, the week and the month are each a still picture the size of a story in FOURTEEN
   LOOKS (`LF_PH`, `lfPhDraw`): eight asked for as professional and modern, then six picked
-  from an earlier set (light, thin, pen, notebook, sticky notes, a receipt). All draw one
+  from an earlier set (light, thin, pen, notebook, sticky notes, a receipt). The written ones
+  carry the icon in their own pen and the receipt has it printed (`sign`), on request. All draw one
   list of facts (`lfPhWorkout`, `lfPhWeek`, `lfPhMonth`), so none can leave anything out:
   the split, the day and hour, the figures, and every exercise with every set. Past six
   exercises the list goes into two columns when that makes the letters larger. The picker
