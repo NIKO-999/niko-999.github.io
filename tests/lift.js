@@ -2176,6 +2176,11 @@ const freeze = (at) => `(() => {
     await top(o.page).locator('#lfFinShare').click(); await settle(o.page); await top(o.page).locator('#lfShVid').click(); await settle(o.page);
     ok('and the card is made at story size', await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
     await o.c.close();
+    /* the accent has to be earned: the kg and a record wear it, the names never do, and the only glow is a faint one behind the kg */
+    { const part = (a, b) => src2.slice(src2.indexOf(a), src2.indexOf(b, src2.indexOf(a))), fin = part('function lfFinDraw', 'function lfWeekDraw'), wkd = part('function lfWeekDraw', 'function lfCardWorkout'), mon = part('function lfWrapDraw', 'function lfWrapText'), ids = [fin, wkd, mon].map((q) => [...new Set([...q.matchAll(/o\.glow\('([\w-]+)/g)].map((m) => m[1]))].join());
+      ok('on a story only the weight glows: not a name, a ring, a star or a row', ids.join('|') === 'd-hero|w-hero|m-up' && /\* \(P\.dark \? \.16 : \.1\)/.test(src2), ids);
+      ok('and the workout\'s name is plain, in the ink', /T\(sp\.title, 540, 470, [^)]*P\.ink, C\)/.test(fin) && /f, 600, P\.ink, \{ al: a \}/.test(wkd));
+      ok('the icon comes in from the right on every story', [fin, wkd, mon].every((q) => /o\.head\([\s\S]*?\? undefined : (ms|lt)\)/.test(q)) && /ix = 74 \+ \(u < \.5/.test(src2)); }
     ok('the card carries no footer line', !/Logged in Solva/.test(src2));
     ok('the card keeps to the middle of a story and shows every set: the weights are on it', /BOT = 1668/.test(src2) && /function lfCardWorkout/.test(src2) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src2) && /fmtWS\(q\.w\)/.test(src2));
   }

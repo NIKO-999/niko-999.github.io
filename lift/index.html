@@ -8394,15 +8394,20 @@ var LF_SHM = '';
 function lfShMode() { var v = LF_SHM; if (v) return v; try { v = localStorage.getItem('lift.share.v1') || ''; } catch (e) {} return v === 'light' || v === 'dark' ? v : document.documentElement.getAttribute('data-mode') === 'light' ? 'light' : 'dark'; }
 function lfShMix(a, b, t) { var p = lfRgb(a), q = lfRgb(b); return lfHex(p.map(function (v, i) { return Math.round(v * t + q[i] * (1 - t)); })); }
 /* THE ACCENT IS WORKED OUT FOR THE PAGE BEING DRAWN, not the one the app is on: a light story made from the dark app takes the light accent. One too close to its page to be seen is moved a little at a time until it is. */
+/* words in the accent have to be read, so a deep one is lifted (or, on the light page, taken down) until it can be */
+function lfShHot(P, dark) { var h = P.tone, n = 0, l = function (x) { return lfLum(lfRgb(x)) + .05; }; while (Math.max(l(h), l(P.page)) / Math.min(l(h), l(P.page)) < 5 && n++ < 40) h = lfShMix(h, dark ? '#ffffff' : '#000000', .94); return h; }
 function lfShPal(mode) {
-  if (lfBali.on) return lfBali.pal(mode === 'light' ? 'light' : 'dark');
+  if (lfBali.on) { var lb = lfBali.pal(mode === 'light' ? 'light' : 'dark'); lb.hot = lfShHot(lb, mode !== 'light'); lb.dark = mode !== 'light'; return lb; }
   var dark = mode !== 'light', got = {}, page = dark ? '#0c0c0e' : '#faf9f7';
   lfAccTok(LF_SKN[lfSknKey()], dark, { setProperty: function (k, v) { got[k] = v; }, removeProperty: function () {} });
   var tone = /^#[0-9a-f]{6}$/i.test(got['--log']) ? got['--log'] : dark ? '#e1d4c2' : '#b5a084', pl = lfLum(lfRgb(page)), n = 0;
   var cr = function () { var l = lfLum(lfRgb(tone)); return (Math.max(l, pl) + .05) / (Math.min(l, pl) + .05); };
   while (cr() < 1.9 && n++ < 24) tone = lfShMix(tone, dark ? '#ffffff' : '#000000', .94);
-  return { page: page, ink: dark ? '#f5f5f7' : '#1a1a1c', dim: dark ? '#a1a1a8' : '#6a6a70', line: dark ? '#2b2b2f' : '#e2e0dc', tone: tone, on: lfLum(lfRgb(tone)) > .3 ? '#111114' : '#ffffff', soft: lfShMix(tone, page, dark ? .2 : .22) };
+  var out = { dark: dark, page: page, ink: dark ? '#f5f5f7' : '#1a1a1c', dim: dark ? '#a1a1a8' : '#6a6a70', line: dark ? '#3a3a40' : '#dcd9d3', tone: tone, on: lfLum(lfRgb(tone)) > .3 ? '#111114' : '#ffffff', soft: lfShMix(tone, page, dark ? .2 : .22) };
+  out.hot = lfShHot(out, dark); return out;
 }
+/* the blurred words behind the lit ones, one small canvas a place, drawn again only when what it says changes */
+var LF_LIT = {};
 function lfShPen(cv, P) {
   var W = 1080, H = 1920; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   var c = cv.getContext('2d'), o = { c: c, P: P, al: 1 };
@@ -8424,20 +8429,63 @@ function lfShPen(cv, P) {
   o.G = function (p, fn) { if (p <= .004) return; var s = o.al; o.al = s * p; c.save(); c.translate(0, 30 * (1 - p)); fn(p); c.restore(); o.al = s; };
   o.ring = function (cx, cy, r, p, lw) {
     if (o.al < .004) return; if (P.leaf) { lfBali.wreath(c, P, cx, cy, r, p, o.al); return; } c.globalAlpha = o.al; c.lineWidth = lw; c.lineCap = 'round'; c.strokeStyle = P.soft; c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.stroke();
-    if (p > .002) { c.strokeStyle = P.tone; c.beginPath(); c.arc(cx, cy, r, -1.5708, -1.5708 + 6.2832 * Math.min(1, p)); c.stroke(); }
+    if (p > .002) {
+      c.strokeStyle = P.tone; c.beginPath(); c.arc(cx, cy, r, -1.5708, -1.5708 + 6.2832 * Math.min(1, p)); c.stroke();
+    }
   };
   /* a ring with a figure in it, over what it was before; with nothing before, the figure alone, larger */
-  o.frac = function (cx, cy, r, a, b, p, px, lab, lpx) {
-    o.ring(cx, cy, r, p, r * .09); var mx = r * 1.42;
-    if (b === '' || b === undefined || b === null) o.T(a, cx, cy + px * .46, px * 1.3, 400, P.ink, { a: 'center', max: mx });
-    else { o.T(a, cx, cy - r * .12, px, 500, P.ink, { a: 'center', max: mx }); o.hl(cx - r * .42, cy, r * .84); o.T(b, cx, cy + r * .12 + px * .74, px, 400, P.dim, { a: 'center', max: mx }); }
+  o.frac = function (cx, cy, r, a, b, p, px, lab, lpx, id) {
+    o.ring(cx, cy, r, p, r * .09); var mx = r * 1.42, ink = id ? P.hot : P.ink;
+    if (id) { var one = b === '' || b === undefined || b === null; o.glow(id, a, cx, one ? cy + px * .46 : cy - r * .12, o.fit(a, one ? px * 1.3 : px, one ? 400 : 500, mx), one ? 400 : 500, P.hot, 'center', 1); }
+    if (b === '' || b === undefined || b === null) o.T(a, cx, cy + px * .46, px * 1.3, 400, ink, { a: 'center', max: mx });
+    else { o.T(a, cx, cy - r * .12, px, 500, ink, { a: 'center', max: mx }); o.hl(cx - r * .42, cy, r * .84); o.T(b, cx, cy + r * .12 + px * .74, px, 400, P.dim, { a: 'center', max: mx }); }
     if (lab) o.T(lab, cx, cy + r + lpx * 1.75, lpx, 400, P.ink, { a: 'center' });
   };
+  /* ── THE MOVES EVERY STORY SHARES: a light behind, words lit from inside, words that rise in, and figures that roll ── */
+  var rgba = function (h, a) { var q = lfRgb(h); return 'rgba(' + q[0] + ',' + q[1] + ',' + q[2] + ',' + a + ')'; };
+  /* a soft oval of the accent on the page. Gradients, never a canvas filter: an iPhone has none */
+  o.light = function (cx, cy, rx, ry, a, col) {
+    a *= o.al; if (a < .004) return; c.save(); c.globalAlpha = 1; c.translate(cx, cy); c.scale(1, ry / rx); var g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+    for (var i = 0; i <= 8; i++) g.addColorStop(i / 8, rgba(col || P.sun || P.tone, a * Math.pow(1 - i / 8, 2.2))); c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx, 0, 6.2832); c.fill(); c.restore();
+  };
+  /* BARELY THERE, on report ("way too much"): it is only ever on the kg, never on a ring, a star, a line or a row, and it never pulses. */
+  /* THE GLOW IS THE WORDS THEMSELVES, blurred at an eighth of the size and laid back under them, so it costs a small picture a frame and not a full-size shadow. Only the blur is laid down: the words are drawn in the bottom half and their shadow falls in the top, or the letters would have a smeared copy of themselves round them. id is the place it is for; k is how strong */
+  o.glow = function (id, s, x, y, px, wt, col, a, k) {
+    var al = o.al * k * (P.dark ? .16 : .1); if (al < .004) return; F(px, wt); s = String(s);
+    var w = c.measureText(s).width, rd = Math.max(14, Math.min(58, px * .24)), z = rd < 24 ? .25 : .125, m = rd * 2.6, W1 = Math.ceil((w + m * 2) * z), H1 = Math.ceil((px * 1.3 + m * 2) * z), key = [s, px, wt, col, P.leaf || ''].join('|'), L = LF_LIT[id];
+    if (!L) L = LF_LIT[id] = { cv: document.createElement('canvas'), key: '' };
+    if (L.key !== key) { var q = L.cv.getContext('2d'); L.cv.width = W1; L.cv.height = H1 * 2; q.scale(z, z); q.font = c.font; if (trk) q.letterSpacing = c.letterSpacing; q.fillStyle = q.shadowColor = col; q.shadowBlur = rd * 2 * z; q.shadowOffsetY = -H1; q.fillText(s, m, m + px + H1 / z); q.fillText(s, m, m + px + H1 / z); L.key = key; }
+    c.globalAlpha = Math.min(1, al); c.drawImage(L.cv, 0, 0, W1, H1, x - (a === 'center' ? w / 2 : a === 'right' ? w : 0) - m, y - px - m, W1 / z, H1 / z);
+  };
+  o.fit = function (s, px, wt, mx) { var w, n = 0; while (mx && (w = o.wide(s, px, wt)) > mx && n++ < 4) px = px * mx / w * .995; return px; };
+  var T0 = function (s, x, y, px, wt, col, a) { o.T(s, x, y, px, wt, col, { a: a }); };
+  /* A WORD COMES UP LETTER BY LETTER out of its own line. t(i) is how far in letter i is; a script that joins its letters is one piece, and once they are all in it is drawn whole, kerning and all */
+  o.word = function (s, x, y, px, wt, col, t, a) {
+    s = String(s); var ch = LF_TKJ.test(s) ? [s] : lfTkCh(s), n = ch.length; if (t(n - 1) >= 1) { T0(s, x, y, px, wt, col, a); return; }
+    var x0 = x - (a === 'center' ? o.wide(s, px, wt) / 2 : a === 'right' ? o.wide(s, px, wt) : 0), pre = '', at = 0;
+    c.save(); c.beginPath(); c.rect(x0 - px, y - px * 1.05, o.wide(s, px, wt) + px * 2, px * 1.36); c.clip();
+    ch.forEach(function (l, i) { var p = t(i); if (p > 0) o.T(l, x0 + at, y + (1 - p) * px * .85, px, wt, col, { al: Math.min(1, p * 1.6) }); pre += l; at = o.wide(pre, px, wt); }); c.restore();
+  };
+  /* A FIGURE ROLLS LIKE A COUNTER: each digit turns up to its own and stops, the left one first. Whatever is not a digit stands still. t(i) is how far digit i has got */
+  o.roll = function (s, x, y, px, wt, col, t, a) {
+    s = String(s); var n = s.length; if (t(n - 1) >= 1) { T0(s, x, y, px, wt, col, a); return; }
+    var w = o.wide(s, px, wt), x0 = x - (a === 'center' ? w / 2 : a === 'right' ? w : 0), h = px * .56;
+    /* the turn stays inside the figure's own height, so it never runs over the name above or the label below */
+    var cut = function (fn) { c.save(); c.beginPath(); c.rect(x0 - px * .2, y - px * .84, w + px * .4, px * 1.02); c.clip(); fn(); c.restore(); };
+    s.split('').forEach(function (l, i) {
+      var l0 = i ? o.wide(s.slice(0, i), px, wt) : 0, mid = x0 + (l0 + o.wide(s.slice(0, i + 1), px, wt)) / 2, p = t(i); if (p <= 0) return;
+      if (!/\d/.test(l)) { o.T(l, mid, y, px, wt, col, { a: 'center', al: Math.min(1, p * 2) }); return; }
+      var v = (+l + 10 * Math.min(2, i + 1)) * p, f = Math.floor(v), u = v - f, one = function (d, off) { var e = 1 - Math.abs(off) / .72; if (e > 0) o.T(d % 10, mid, y + off * h, px, wt, col, { a: 'center', al: Math.min(1, e * 1.25) * Math.min(1, p * 5) }); };
+      cut(function () { one(f, -u); if (u > .001) one(f + 1, 1 - u); });
+    });
+  };
   /* the mark and the name, top left of every page, and what the page is about top right */
-  o.head = function (right) {
-    var ic = lfIconTint(P.ink, 148); c.globalAlpha = o.al; if (ic) c.drawImage(ic, 74, 263, 74, 74);
-    c.font = '600 30' + FF; if (trk) c.letterSpacing = '0px'; c.textAlign = 'left'; c.fillStyle = P.ink; var x = 154; 'SOLVA'.split('').forEach(function (l) { c.fillText(l, x, 311); x += c.measureText(l).width + 9; });
-    o.T(right, 996, 311, 30, 400, P.dim, { a: 'right', max: 620 });
+  /* THE ICON COMES IN FROM THE RIGHT, on request, on every story: it runs along the top to its place on the left, SOLVA slides out from behind it, and what the page is about follows. t is how far into the story it is; with none given it has already arrived */
+  o.head = function (right, t) {
+    var go = function (t0, d) { if (t === undefined) return 1; var v = Math.max(0, Math.min(1, (t - t0) / d)); return 1 - Math.pow(1 - v, 4); }, u = t === undefined ? 1 : Math.max(0, Math.min(1, (t - 100) / 1500)), ix = 74 + (u < .5 ? 1 - 4 * u * u * u : Math.pow(2 - 2 * u, 3) / 2) * 1040, nm = go(1250, 800), ic = lfIconTint(P.ink, 148);
+    c.globalAlpha = o.al; if (ic) c.drawImage(ic, ix, 263, 74, 74);
+    if (nm > 0) { c.save(); c.beginPath(); c.rect(ix + 76, 250, 500, 100); c.clip(); c.globalAlpha = o.al * nm; c.font = '600 30' + FF; if (trk) c.letterSpacing = '0px'; c.textAlign = 'left'; c.fillStyle = P.ink; var x = ix + 80 - (1 - nm) * 170; 'SOLVA'.split('').forEach(function (l) { c.fillText(l, x, 311); x += c.measureText(l).width + 9; }); c.restore(); }
+    o.T(right, 996, 311, 30, 400, P.dim, { a: 'right', max: 620, al: go(1500, 800) });
   };
   o.wrap = function (s, px, wt, mx) { F(px, wt); var out = [], ln = ''; String(s).split(' ').forEach(function (w) { var t = ln ? ln + ' ' + w : w; if (c.measureText(t).width > mx && ln) { out.push(ln); ln = w; } else ln = t; }); if (ln) out.push(ln); return out; };
   return o;
@@ -8449,37 +8497,42 @@ function lfFinDraw(sp, prog, cv, mode) {
   var P = lfShPal(mode), o = lfShPen(cv, P), T = o.T, c = o.c, ms = Math.max(0, Math.min(1, prog)) * 8600, BOT = 1668, C = { a: 'center', max: 912 };
   var cl = function (v) { return Math.max(0, Math.min(1, v)); }, ez = function (v) { return 1 - Math.pow(1 - cl(v), 4); }, at = function (t0, d) { return prog >= 1 ? 1 : ez((ms - t0) / (d || 800)); };
   var ex = sp.ex || [], n = ex.length, G = o.G, bg = sp.badges || [], ft = sp.foot || [], up = sp.up || null, y;
-  /* words in the accent have to be read, so a deep one is lifted (or, on the light page, taken down) until it can be */
-  var hot = P.tone, hn0 = 0, lm = function (h) { return lfLum(lfRgb(h)) + .05; }; while ((Math.max(lm(hot), lm(P.page)) / Math.min(lm(hot), lm(P.page))) < 5 && hn0++ < 40) hot = lfShMix(hot, mode !== 'light' ? '#ffffff' : '#000000', .94);
+  /* THE ACCENT HAS TO BE EARNED, on request: it is on the one major thing, what you moved (the minutes, when that is what there was), and on a record. The name and everything else stay white or grey. */
+  var hot = P.hot, end = prog >= 1;
+  /* THE BEATS: the name, the figure rolling in under it, then the rest */
+  var ROLL = 900, RD = 1500, RS = 90, LAND = ROLL + RD * .8 + RS * (String(sp.hero).length - 1);
+  var rl = function (t0, d, k) { return function (i) { return end ? 1 : ez((ms - t0 - i * (k || RS)) / d); }; };
   var rc = P.rec || hot, fl = n > 9 ? 46 : 56, fp = n > 9 ? 27 : 30, fh = (bg.length ? fl : 0) + (ft.length ? fl : 0);
   /* a bold part and a quiet part, pairs side by side, the whole line on the middle */
   var line = function (qs, yy) { var g = fp * .3, gap = 56, ws = qs.map(function (q) { return o.wide(q[0], fp, 600) + g + o.wide(q[1], fp, 400); }), x = 540 - (ws.reduce(function (p, w) { return p + w; }, 0) + gap * (qs.length - 1)) / 2; qs.forEach(function (q, i) { T(q[0], x, yy, fp, 600, P.ink); T(q[1], x + o.wide(q[0], fp, 600) + g, yy, fp, 400, P.dim); x += ws[i] + gap; }); };
   var foot = function (yy) {
-    if (bg.length) { G(at(6700), function () { var k = bg.length, tx = function () { return bg.slice(0, k).join(', ') + (k < bg.length ? ' and ' + (bg.length - k) + ' more' : ''); }; while (k > 1 && o.wide(tx(), fp, 600) > 600) k--; line([[tx(), bg.length > 1 ? 'badges earned' : 'badge earned']], yy + fl * .7); }); yy += fl; }
-    if (ft.length) G(at(7000), function () { line(ft.slice(0, 2), yy + fl * .7); });
+    if (bg.length) { G(at(6750), function () { var k = bg.length, tx = function () { return bg.slice(0, k).join(', ') + (k < bg.length ? ' and ' + (bg.length - k) + ' more' : ''); }; while (k > 1 && o.wide(tx(), fp, 600) > 600) k--; line([[tx(), bg.length > 1 ? 'badges earned' : 'badge earned']], yy + fl * .7); }); yy += fl; }
+    if (ft.length) G(at(6950), function () { line(ft.slice(0, 2), yy + fl * .7); });
   };
   var star = function (x, yy, r) { c.globalAlpha = o.al; c.fillStyle = rc; c.beginPath(); for (var i = 0; i < 10; i++) { var a = -1.5708 + i * .62832, q = i % 2 ? r * .42 : r; c.lineTo(x + Math.cos(a) * q, yy + Math.sin(a) * q); } c.closePath(); c.fill(); };
-  o.clear(false, prog >= 1 ? undefined : ms); G(at(0), function () { o.head(sp.day); });
-  G(at(250), function () { T(sp.title, 540, 470, n > 9 ? 44 : 54, 400, P.ink, C); });
-  if (!n && !(sp.rings || []).length) {
+  var solo = !n && !(sp.rings || []).length;
+  o.clear(false, end ? undefined : ms);
+  o.head(sp.day, end ? undefined : ms);
+  G(at(450), function () { T(sp.title, 540, 470, n > 9 ? 44 : 54, 400, P.ink, C); });
+  if (solo) {
     y = 520;
-    G(at(700), function () { o.ring(540, y + 430, 320, at(900, 2200), 14); T(Math.round(parseFloat(sp.hero) * at(700, 2400)), 540, y + 478, 220, 200, P.ink, { a: 'center', max: 520 }); T(sp.heroL, 540, y + 556, 44, 400, P.dim, { a: 'center', max: 500 }); });
+    G(at(700), function () { o.ring(540, y + 430, 320, at(900, 2200), 14); var hp = o.fit(sp.hero, 220, 200, 520); o.glow('d-hero', sp.hero, 540, y + 478, hp, 200, hot, 'center', at(LAND - 500, 900)); o.roll(sp.hero, 540, y + 478, hp, 200, hot, rl(ROLL, RD), 'center'); T(sp.heroL, 540, y + 556, 44, 400, P.dim, { a: 'center', max: 500 }); });
     /* WHAT THE CARDIO OR THE CLASS WAS: forty minutes of nothing in particular is not what you did */
-    G(at(2300), function () { (sp.kind || []).forEach(function (q, i) { T(q, 540, y + 850 + i * 66, 52, 500, P.ink, C); }); });
+    G(at(2500), function () { (sp.kind || []).forEach(function (q, i) { T(q, 540, y + 850 + i * 66, 52, 500, P.ink, C); }); });
     if (fh) foot(BOT - fh);
     c.globalAlpha = 1; return cv;
   }
   /* THE ONE FIGURE, with its unit small beside it and how it compares under it. A long workout takes its room from this, never from the list. */
-  var hpx = n <= 4 ? 300 : n <= 6 ? 240 : n <= 9 ? 170 : 120, hn = parseFloat(String(sp.hero).replace(/,/g, '')), unit = String(sp.heroL).replace(/ moved$/, ''), ux = Math.max(34, hpx * .2), wn = o.wide(sp.hero, hpx, 200), wu = o.wide(unit, ux, 300) + ux * .3;
-  if (wn + wu > 912) { hpx *= 912 / (wn + wu); ux = Math.max(30, hpx * .2); wn = o.wide(sp.hero, hpx, 200); wu = o.wide(unit, ux, 300) + ux * .3; }
+  var hpx = n <= 4 ? 300 : n <= 6 ? 240 : n <= 9 ? 170 : 120, unit = String(sp.heroL).replace(/ moved$/, ''), ux = Math.max(34, hpx * .2), wn = o.wide(sp.hero, hpx, 200), wu = o.wide(unit, ux, 400) + ux * .3;
+  if (wn + wu > 912) { hpx *= 912 / (wn + wu); ux = Math.max(30, hpx * .2); wn = o.wide(sp.hero, hpx, 200); wu = o.wide(unit, ux, 400) + ux * .3; }
   y = 470 + (n > 9 ? 16 : 36) + hpx * .8;
-  G(at(700), function () { var x = 540 - (wn + wu) / 2; T(isFinite(hn) ? Math.round(hn * at(700, 2400)).toLocaleString() : sp.hero, x + wn, y, hpx, 200, P.ink, { a: 'right' }); T(unit, x + wn + ux * .3, y, ux, 300, P.dim); });
-  if (up) { var upx = n > 9 ? 28 : 36; y += upx * 1.7; G(at(1100), function () { T(up[0], 540, y, upx, 500, up[1] ? hot : P.dim, C); }); }
+  if (ms > ROLL) { var hx = 540 - (wn + wu) / 2 + wn; o.glow('d-hero', sp.hero, hx, y, hpx, 200, hot, 'right', at(LAND - 500, 900)); o.roll(sp.hero, hx, y, hpx, 200, hot, rl(ROLL, RD), 'right'); T(unit, hx + ux * .3, y, ux, 400, hot, { al: at(ROLL + RD * .6, 700) }); }
+  if (up) { var upx = n > 9 ? 28 : 36; y += upx * 1.7; G(at(LAND), function () { T(up[0], 540, y, upx, 500, up[1] ? P.ink : P.dim, C); }); }
   /* the weight is the figure above when the figure is weight, so it is not said twice */
   var rg = (sp.rings || []).filter(function (q) { return !(q[3] === 'Weight' && / moved$/.test(sp.heroL)); });
   if (rg.length) {
     var vp = n <= 4 ? 76 : n <= 6 ? 62 : n <= 9 ? 50 : 40, lp = Math.max(24, vp * .4), cw = Math.min(250, 912 / rg.length); y += (n <= 4 ? 64 : n <= 9 ? 44 : 30) + vp;
-    rg.forEach(function (q, i) { G(at(1500 + i * 180), function () { var x = 540 + (i - (rg.length - 1) / 2) * cw; T(q[0], x, y, vp, 500, P.ink, { a: 'center', max: cw - 20 }); T(q[3], x, y + lp * 1.5, lp, 400, P.dim, { a: 'center' }); }); });
+    rg.forEach(function (q, i) { G(at(LAND + 200 + i * 150), function () { var x = 540 + (i - (rg.length - 1) / 2) * cw; o.roll(q[0], x, y, o.fit(q[0], vp, 500, cw - 20), 500, P.ink, rl(LAND + 200 + i * 150, 1000), 'center'); T(q[3], x, y + lp * 1.5, lp, 400, P.dim, { a: 'center' }); }); });
     y += lp * 1.5;
   }
   /* EVERY EXERCISE, EVERY SET AND EVERY RECORD IS THERE, never "+ 1 more": the name with its sets under it, all shrinking together until they fit */
@@ -8489,14 +8542,20 @@ function lfFinDraw(sp, prog, cv, mode) {
     rows = ex.map(function (e) { var ln = o.wrap(e.t, 30 * sc, 400, 912); return { ln: ln, h: (48 + ln.length * 38 + 26) * sc }; });
     if (rows.reduce(function (p, q) { return p + q.h; }, 0) <= avail) break;
   }
-  var step = Math.min(400, 3000 / Math.max(1, n)), yy = y;
+  var step = Math.min(420, 2900 / Math.max(1, n)), yy = y;
   ex.forEach(function (e, i) {
-    var y0 = yy; yy += rows[i].h;
-    G(at(3200 + i * step), function () {
+    var y0 = yy, t0 = LAND + 800 + i * step; yy += rows[i].h; if (!end && ms <= t0) return;
+    /* its sets come in one after another, the way they were done */
+    G(at(t0), function () {
       var np = 40 * sc, g = gain(e), sw = e.pr ? np * .95 + (g ? o.wide(g, np * .7, 500) + np * .2 : 0) : 0, nw = Math.min(912 - sw, o.wide(e.n, np, 500)), x = 540 - (nw + sw) / 2;
       T(e.n, x, y0 + 40 * sc, np, 500, P.ink, { max: 912 - sw });
-      if (e.pr) { star(x + nw + np * .6, y0 + 26 * sc, np * .36); if (g) T(g, x + nw + np * 1.05, y0 + 38 * sc, np * .7, 500, rc); }
-      rows[i].ln.forEach(function (l, j) { T(l, 540, y0 + (84 + j * 38) * sc, 30 * sc, 400, P.dim, { a: 'center' }); });
+      if (e.pr) { var sv = end ? 1 : cl((ms - t0 - 350) / 700), sk = sv <= 0 ? 0 : 1 + 2.7 * Math.pow(sv - 1, 3) + 1.7 * Math.pow(sv - 1, 2), X = x + nw + np * .6, Y = y0 + 26 * sc;
+        if (sk > .01) { c.save(); c.translate(X, Y); c.rotate((1 - sk) * -2.2); star(0, 0, np * .36 * sk); c.restore(); if (g) { var gx = x + nw + np * 1.05, gy = y0 + 38 * sc, was = o.al; o.al *= sv; T(g, gx, gy, np * .7, 500, rc); o.al = was; } }
+      }
+      var k = 0; rows[i].ln.forEach(function (l, j) {
+        var lp = 30 * sc, ly = y0 + (84 + j * 38) * sc; if (end || ms > t0 + 1900) { T(l, 540, ly, lp, 400, P.dim, { a: 'center' }); return; }
+        var x0 = 540 - o.wide(l, lp, 400) / 2, off = 0; l.split(/( {2,})/).forEach(function (b) { if (b.trim()) { var p = at(t0 + 220 + Math.min(k++, 14) * 75, 550); T(b, x0 + o.wide(l.slice(0, off), lp, 400), ly + (1 - p) * 16, lp, 400, P.dim, { al: p }); } off += b.length; });
+      });
     });
   });
   if (fh) foot(yy + 6);
@@ -8507,24 +8566,24 @@ function lfWeekDraw(sp, prog, cv, mode) {
   var P = lfShPal(mode), dark = mode !== 'light', o, T, G, c, ms = Math.max(0, Math.min(1, prog)) * 8600, end = prog >= 1, L = 84, R = 996, E = 790, BOT = 1668;
   /* the page and the greys are plain, so the only colour on it is the accent of whoever made it */
   if (!P.leaf) P.page = dark ? '#08080a' : '#fafafb';
-  /* the bright figures: the accent lifted toward white on the dark page, and on the light one taken down until it can be read */
-  var hot = dark ? lfShMix(P.tone, '#ffffff', .45) : P.tone, n = 0, lum = function (h) { return lfLum(lfRgb(h)); };
-  while (!dark && (lum(P.page) + .05) / (lum(hot) + .05) < 3 && n++ < 24) hot = lfShMix(hot, '#000000', .94);
+  /* what you moved is the one thing in the accent, as on a finished workout; the muscle, the names and the times are white */
+  var hot = P.hot;
   o = lfShPen(cv, P); T = o.T; G = o.G; c = o.c;
   var cl = function (v) { return Math.max(0, Math.min(1, v)); }, at = function (t0, d) { return end ? 1 : 1 - Math.pow(1 - cl((ms - t0) / d), 4); }, go = function (t0, d) { var v = end ? 1 : cl((ms - t0) / d); return v * v * (3 - 2 * v); }, to = function (a, b, t) { return a + (b - a) * t; };
   var rgba = function (h, a) { var q = lfRgb(h); return 'rgba(' + q[0] + ',' + q[1] + ',' + q[2] + ',' + a + ')'; };
   var up = go(2700, 1000);
   o.clear(false, end ? undefined : ms);
   /* the light behind the figures goes up with them */
-  c.save(); c.translate(540, to(980, 560, up)); c.scale(1, to(600, 460, up) / 860); var g = c.createRadialGradient(0, 0, 0, 0, 0, 860), la = (dark ? .55 : .32) * go(0, 2600); for (var i = 0; i <= 8; i++) g.addColorStop(i / 8, rgba(P.sun || P.tone, la * Math.pow(1 - i / 8, 2.2))); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 860, 0, 6.2832); c.fill(); c.restore();
-  G(at(0, 900), function () { o.head(sp.range); });
+  o.light(540, to(980, 560, up), 860, to(600, 460, up), (dark ? .1 : .07) * go(0, 2600));
+  o.head(sp.range, end ? undefined : ms);
   /* THE TWO FIGURES SHARE A ROW, so they share a size: whatever lets the longer pair fit with a gap between them */
   var num = function (v) { return Math.round(v).toLocaleString() + (sp.unit ? ' ' + sp.unit : ''); }, full = num(sp.hero), most = sp.most || '', fig = 104, wid = function (px) { return o.wide(full, px, 650) + (most ? o.wide(most, px, 650) + 64 : 0); };
   if (wid(fig) > 912) fig = fig * 912 / wid(fig) * .99;
   var tx = Math.min(148, 148 * 912 / o.wide('Weekly recap', 148, 600)), kx = Math.min(178, 178 * 900 / o.wide(full, 178, 650)), tp = to(tx, 88, up), kp = to(kx, fig, up), lock = 14 * go(2250, 330) * (1 - up), a0 = at(250, 800), ty = to(850, 470, up) + lock, ky = to(1062, 648, up) - lock;
   T('Weekly recap', to(540 - o.wide('Weekly recap', tp, 600) / 2, L, up), ty + 44 * (1 - a0), tp, 600, P.ink, { al: a0 });
+  o.glow('w-hero', full, to(540 - o.wide(full, kp, 650) / 2, L, up) - 3, ky, kp, 650, hot, 'left', go(1900, 500));
   var v = end ? 1 : cl((ms - 1050) / 760), land = 1 - Math.pow(1 - v, 3) * Math.cos(v * 4.2);
-  if (v > 0) { c.save(); c.beginPath(); c.rect(0, ty + tp * .27, 1080, 1920); c.clip(); T(num(sp.hero * at(1050, 1500)), to(540 - o.wide(full, kp, 650) / 2, L, up) - 3, ky - (1 - land) * 230, kp, 650, hot); c.restore(); }
+  if (v > 0) { c.save(); c.beginPath(); c.rect(0, ty + tp * .27, 1080, 1920); c.clip(); o.roll(full, to(540 - o.wide(full, kp, 650) / 2, L, up) - 3, ky - (1 - land) * 230, kp, 650, hot, function (i) { return end ? 1 : 1 - Math.pow(1 - cl((ms - 1050 - i * 60) / 1200), 4); }); c.restore(); }
   T(sp.heroL, L, 708, 38, 450, P.dim, { al: go(3500, 600) });
   var s1 = go(3500, 850); if (most && s1 > 0) { var ed = L + o.wide(full, fig, 650) + 20, x = R - (1 - s1) * (R - ed); c.save(); c.beginPath(); c.rect(ed, 380, 1080, 400); c.clip(); T(most, x, 648, fig, 650, P.ink, { a: 'right', al: s1 }); T('most trained', x, 708, 38, 450, P.dim, { a: 'right', al: s1 }); c.restore(); }
   /* EVERY WORKOUT, never "+ more". Up to four have the room they want; past that the rows close up, and once they are too short for two lines the day moves in beside the hour. */
@@ -8536,9 +8595,9 @@ function lfWeekDraw(sp, prog, cv, mode) {
     var t = end ? 1 : cl((ms - 4300 - i * step) / 900), y = E + i * h; if (t <= 0) return;
     var p = t >= 1 ? 1 : 1 - Math.pow(1 - t, 2.6) * Math.cos(t * 9.4), sh = Math.max(0, 1 - t * 1.25), a = cl(t * 2.4), rw;
     c.save(); c.translate(0, y); c.scale(1, Math.max(.02, Math.min(1.06, p))); c.translate(0, -y);
-    if (sh > 0) { var q = c.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, rgba(P.tone, .55 * sh)); q.addColorStop(1, rgba(P.tone, .08 * sh)); o.rr(L - 34, y, 980, h - 6, 26); c.globalAlpha = 1; c.fillStyle = q; c.fill(); }
-    if (two) { rw = Math.max(o.wide(w[2], rpx, 550), o.wide(w[1], 36 * z, 450)); T(w[2], R, y + (w[2] ? 86 : 0) * z, rpx, 550, hot, { a: 'right', al: a }); T(w[1], R, y + (w[2] ? 136 : 114) * z, 36 * z, 450, P.dim, { a: 'right', al: a }); name(w[0], y + 88 * z, 872 - rw, a); }
-    else { var m = y + h / 2 + rpx * .36, d = w[1].slice(0, 3), tw = w[2] ? o.wide(w[2], rpx, 550) + rpx * .5 : 0; T(w[2], R, m, rpx, 550, hot, { a: 'right', al: a }); T(d, R - tw, m, rpx, 450, P.dim, { a: 'right', al: a }); rw = tw + o.wide(d, rpx, 450); name(w[0], y + h / 2, 872 - rw, a); }
+    if (sh > 0) { var q = c.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, rgba(P.ink, .12 * sh)); q.addColorStop(1, rgba(P.ink, .02 * sh)); o.rr(L - 34, y, 980, h - 6, 26); c.globalAlpha = 1; c.fillStyle = q; c.fill(); }
+    if (two) { rw = Math.max(o.wide(w[2], rpx, 550), o.wide(w[1], 36 * z, 450)); T(w[2], R, y + (w[2] ? 86 : 0) * z, rpx, 550, P.ink, { a: 'right', al: a }); T(w[1], R, y + (w[2] ? 136 : 114) * z, 36 * z, 450, P.dim, { a: 'right', al: a }); name(w[0], y + 88 * z, 872 - rw, a); }
+    else { var m = y + h / 2 + rpx * .36, d = w[1].slice(0, 3), tw = w[2] ? o.wide(w[2], rpx, 550) + rpx * .5 : 0; T(w[2], R, m, rpx, 550, P.ink, { a: 'right', al: a }); T(d, R - tw, m, rpx, 450, P.dim, { a: 'right', al: a }); rw = tw + o.wide(d, rpx, 450); name(w[0], y + h / 2, 872 - rw, a); }
     c.restore(); o.hl(L, y, 912);
   });
   c.globalAlpha = 1; return cv;
@@ -9065,15 +9124,18 @@ function lfWrapDraw(w, ms, cv, calm, mode) {
   var sl = plan[i], lt = calm ? sl.dur : ms - sl.s, last = i === plan.length - 1, k = sl.k;
   var cl = function (v) { return Math.max(0, Math.min(1, v)); }, ez = function (v) { return 1 - Math.pow(1 - cl(v), 4); }, at = function (t0, du) { return calm ? 1 : ez((lt - t0) / (du || 800)); };
   var vale = !!P.leaf && (k === 'open' || last);
-  o.clear(vale, calm || i ? undefined : lt); o.head(w.name + (w.year !== today().getFullYear() ? ' ' + w.year : ''));
+  /* THE ACCENT ON THE WORDS IS FOR WEIGHT ONLY: what you moved, what you went up by, and what each record went up by. The month, the hour and the rest are white. */
+  var hot = P.hot;
+  var RL = function (t0, du, st) { return function (n) { return calm ? 1 : ez((lt - t0 - n * (st || 80)) / (du || 1300)); }; };
+  o.clear(vale, calm || i ? undefined : lt); o.head(w.name + (w.year !== today().getFullYear() ? ' ' + w.year : ''), calm || i ? undefined : lt);
   /* progress along the foot: one segment a scene */
   var seg = (912 - (plan.length - 1) * 10) / plan.length;
   plan.forEach(function (q, j) { var x = L + j * (seg + 10), fr = j < i ? 1 : j === i ? (calm ? 1 : lt / sl.dur) : 0; o.fill(x, 1650, seg, 6, 3, vale ? 'rgba(255,255,255,.35)' : P.line); if (fr > 0) o.fill(x, 1650, Math.max(6, seg * fr), 6, 3, vale ? '#ffffff' : P.tone); });
   /* a scene's heading, over two lines */
-  var TT = function (a, b) { G(at(0), function () { T(a, 80, 480, 108, 300, P.ink); T(b, 80, 594, 108, 300, P.ink); }); };
+  var TT = function (a, b) { o.word(a, 80, 480, 108, 300, P.ink, RL(0, 700, 22)); o.word(b, 80, 594, 108, 300, P.ink, RL(160, 700, 22)); };
   if (k === 'open') {
     G(at(150), function () { T('Your month', L, 800, 44, 400, P.dim); });
-    G(at(350), function () { T(w.name, 76, 1000, 240, 200, P.ink, { max: 900 }); });
+    var npx = o.fit(w.name, 240, 200, 900); o.word(w.name, 76, 1000, npx, 200, P.ink, RL(350, 1000, 60));
     o.hl(L, 1070, 912, at(900, 1400));
     G(at(1100), function () { T(st.wo + (st.wo === 1 ? ' session' : ' sessions') + ' in ' + w.nDays + ' days', L, 1140, 40, 400, P.dim); });
   } else if (k === 'cal') {
@@ -9096,13 +9158,13 @@ function lfWrapDraw(w, ms, cv, calm, mode) {
     var rows = [[st.wo, d.pv.wo, 'Sessions', String], [st.sets, d.pv.sets, 'Sets', String]];
     if (st.vol > 0) rows.push([st.vol, d.pv.vol, S.unit + ' moved', function (v) { return fmtBig(toDisp(v)); }]);
     if (d.mins > 0) rows.push([d.mins, w.pvMin, 'Training', hrs]);
-    rows.forEach(function (q, j) { G(at(300 + j * 220), function () { o.frac(rows.length === 3 && j === 2 ? 540 : 300 + (j % 2) * 480, 830 + Math.floor(j / 2) * 390, 138, q[3](q[0]), cmp && q[1] > 0 ? q[3](q[1]) : '', at(400 + j * 220, 1500) * rt(q[0], q[1]), 54, q[2], 36); }); });
+    rows.forEach(function (q, j) { G(at(300 + j * 220), function () { o.frac(rows.length === 3 && j === 2 ? 540 : 300 + (j % 2) * 480, 830 + Math.floor(j / 2) * 390, 138, q[3](q[0]), cmp && q[1] > 0 ? q[3](q[1]) : '', at(400 + j * 220, 1500) * rt(q[0], q[1]), 54, q[2], 36, / moved$/.test(q[2]) ? 'm-kg' : ''); }); });
     var pm = MON[(d.f.getMonth() + 11) % 12], ft = [];
     if (cmp) ft.push(w.name + ' over ' + pm); if (d.top && d.mu[d.top] > 0) ft.push('Most trained: ' + d.top + ', ' + lfSetsN(d.mu[d.top]) + ' sets');
     G(at(1700), function () { ft.forEach(function (s, j) { T(s, 540, 1548 + j * 46, 32, 400, P.dim, { a: 'center', max: 912 }); }); });
   } else if (k === 'prog') {
     var pg = w.pg, pts = pg.pts; TT(pg.lift ? 'You got' : 'You kept', pg.lift ? 'stronger' : 'building');
-    G(at(300), function () { T(pg.fmt(at(500, 1900)), 76, 860, 200, 200, P.ink, { max: 912 }); });
+    if (lt > 300) { var gs = pg.fmt(1), gp = o.fit(gs, 200, 200, 912); o.glow('m-up', gs, 76, 860, gp, 200, hot, 'left', at(1400, 900)); o.roll(gs, 76, 860, gp, 200, hot, RL(300, 1500)); }
     G(at(800), function () { T(pg.cap, L, 950, 42, 400, P.dim, { max: 912 }); T(pg.sub, L, 1006, 36, 400, P.dim, { max: 912 }); });
     var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), pd = (hi - lo) * .2 || Math.max(1, hi * .1); lo -= pd; hi += pd;
     var XY = pts.map(function (v, j) { return [L + 912 * j / (pts.length - 1), 1090 + 430 * (1 - (v - lo) / (hi - lo))]; }), j0;
@@ -9110,9 +9172,9 @@ function lfWrapDraw(w, ms, cv, calm, mode) {
     var line = function () { c.beginPath(); c.moveTo(XY[0][0], XY[0][1]); for (var q = 0; q < XY.length - 1; q++) { var mx = (XY[q][0] + XY[q + 1][0]) / 2; c.bezierCurveTo(mx, XY[q][1], mx, XY[q + 1][1], XY[q + 1][0], XY[q + 1][1]); } };
     var rv = at(500, 2000), tr = lfRgb(P.tone).join(',');
     if (rv > .002) {
-      c.save(); c.beginPath(); c.rect(60, 1040, 960 * rv, 540); c.clip(); c.globalAlpha = 1;
+      c.save(); c.beginPath(); c.rect(60, 1040, 990 * rv, 540); c.clip(); c.globalAlpha = 1;
       line(); c.lineTo(R, 1520); c.lineTo(L, 1520); c.closePath(); var g = c.createLinearGradient(0, 1090, 0, 1520); g.addColorStop(0, 'rgba(' + tr + ',.45)'); g.addColorStop(1, 'rgba(' + tr + ',0)'); c.fillStyle = g; c.fill();
-      line(); c.strokeStyle = P.tone; c.lineWidth = 7; c.lineCap = c.lineJoin = 'round'; c.stroke(); c.restore();
+      line(); c.strokeStyle = P.tone; c.lineCap = c.lineJoin = 'round'; c.lineWidth = 7; c.stroke(); c.restore();
     }
     var dp = at(2100, 500); if (dp > .004) { var e = XY[XY.length - 1]; c.globalAlpha = dp; if (P.leaf) lfBali.bloom(c, e[0] - 8, e[1], 84 * dp, 5, 5, P.leaf); else { c.fillStyle = P.page; c.strokeStyle = P.tone; c.lineWidth = 6; c.beginPath(); c.arc(e[0], e[1], 13, 0, 6.2832); c.fill(); c.stroke(); } }
   } else if (k === 'wk') {
@@ -9128,30 +9190,31 @@ function lfWrapDraw(w, ms, cv, calm, mode) {
     var tm = w.tm, bare = tm.at.replace(/\s*[AaPp]\.?\s?[Mm]\.?$/, ''), mer = tm.at.slice(bare.length).trim().toLowerCase();
     /* the ring is a clock face: filled round to the hour you start */
     G(at(150), function () { o.ring(540, 1060, 330, at(250, 1700) * ((tm.mn % 720) / 720 || 1), 14); });
-    G(at(400), function () { T(bare, 540, 1108, 210, 200, P.ink, { a: 'center', max: 540 }); }); if (mer) G(at(700), function () { T(mer, 540, 1190, 48, 400, P.dim, { a: 'center' }); });
+    var hp = o.fit(bare, 210, 200, 540); o.roll(bare, 540, 1108, hp, 200, P.ink, RL(400, 1300), 'center'); if (mer) G(at(700), function () { T(mer, 540, 1190, 48, 400, P.dim, { a: 'center' }); });
     G(at(1000), function () { T(tm.name, 540, 1504, 60, 300, P.ink, { a: 'center' }); T(tm.note, 540, 1568, 36, 400, P.dim, { a: 'center', max: 912 }); });
   } else if (k === 'cd') {
     var cd = w.cardio; TT('You also', 'did cardio');
-    G(at(200), function () { T((calm ? cd.m : Math.round(cd.m * at(300, 1500))) + ' min', 76, 880, 210, 200, P.ink, { max: 912 }); });
+    G(at(200), function () { var cs = cd.m + ' min', cp = o.fit(cs, 210, 200, 912); o.roll(cs, 76, 880, cp, 200, P.ink, RL(200, 1400)); });
     G(at(800), function () { T(cd.n + (cd.n === 1 ? ' session' : ' sessions') + ', about ' + Math.round(cd.m / cd.n) + ' min each', L, 970, 42, 400, P.dim); });
     cd.k.slice(0, 4).forEach(function (q, j) { G(at(1000 + j * 220), function () { var Y = 1050 + j * 140; o.hl(L, Y, 912); T(q[0], L, Y + 84, 42, 400, P.ink); T(q[1] + ' min', R, Y + 84, 42, 500, P.ink, { a: 'right' }); }); });
   } else if (k === 'pr') {
     var prs = w.prv, show = prs.length > 6 ? 5 : prs.length, h = Math.min(190, (1600 - 740) / (show + (prs.length > show ? .6 : 0))), r = Math.min(66, h * .39);
     TT('New', prs.length === 1 ? 'record' : 'records');
-    if (prs.length > 1) G(at(300), function () { T(calm ? prs.length : Math.round(prs.length * at(300, 900)), R, 594, 150, 200, P.ink, { a: 'right' }); });
+    if (prs.length > 1) G(at(300), function () { o.roll(prs.length, R, 594, 150, 200, P.ink, RL(300, 900), 'right'); });
     prs.slice(0, show).forEach(function (q, j) { G(at(400 + j * 160), function () {
       var Y = 740 + j * h, m = Y + h / 2; o.hl(L, Y, 912);
       if (q.a) o.frac(L + 6 + r, m, r, q.a, q.b, at(500 + j * 160, 1000), r * .42);
-      T(q.n, q.a ? L + 2 * r + 46 : L, m + 14, 42, 400, P.ink, { max: q.up ? 560 : 860 }); if (q.up) T(q.up, R, m + 15, 44, 500, P.ink, { a: 'right' });
+      T(q.n, q.a ? L + 2 * r + 46 : L, m + 14, 42, 400, P.ink, { max: q.up ? 560 : 860 }); if (q.up) { T(q.up, R, m + 15, 44, 500, hot, { a: 'right' }); }
     }); });
     if (prs.length > show) G(at(1300), function () { T('and ' + (prs.length - show) + ' more', L, 740 + show * h + h * .4, 36, 400, P.dim); });
   } else {
     G(at(150), function () { T('That was ' + w.name, L, 800, 44, 400, P.dim); });
-    G(at(450), function () { T('See you in', 76, 960, 150, 200, P.ink); T(MON[(d.f.getMonth() + 1) % 12], 76, 1110, 150, 200, P.ink, { max: 912 }); });
+    var nx = MON[(d.f.getMonth() + 1) % 12], xp = o.fit(nx, 150, 200, 912); o.word('See you in', 76, 960, 150, 200, P.ink, RL(300, 900, 35));
+    o.word(nx, 76, 1110, xp, 200, P.ink, RL(650, 900, 45));
     o.hl(L, 1180, 912, at(900, 1200));
   }
-  /* a short dip to the page between scenes, and at the very end, so it loops cleanly when it is posted */
-  if (!calm) { var rem = w.total - ms, dip = Math.max(i ? cl(1 - lt / 240) : 0, last ? cl(1 - rem / 900) : cl(1 - (sl.dur - lt) / 240)); if (dip > 0) { c.globalAlpha = dip; c.fillStyle = P.page; c.fillRect(0, 0, 1080, 1920); } }
+  /* a short dip to the page between scenes, and at the very end, so it loops cleanly when it is posted. Between scenes only the scene goes: the mark and the bar along the foot stay */
+  if (!calm) { var rem = w.total - ms, dip = Math.max(i ? cl(1 - lt / 240) : 0, last ? cl(1 - rem / 900) : cl(1 - (sl.dur - lt) / 240)); if (dip > 0) { var whole = P.leaf || (last && rem < 900); c.save(); c.beginPath(); c.rect(0, whole ? 0 : 340, 1080, whole ? 1920 : 1295); c.clip(); c.globalAlpha = dip; c.fillStyle = P.page; c.fillRect(0, 0, 1080, 1920); c.restore(); } }
   c.globalAlpha = 1;
 }
 function lfWrapText(w) {

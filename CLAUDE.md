@@ -176,6 +176,11 @@ Single-file apps that share a design system:
   lose what they hold and older phones stop reading it. Their pictures are made by
   the same two tools as the badges'. The stickers for a story are something else
   and still stickers.
+  THE SHARE VIDEOS (a workout, the week, the month) share one pen (`lfShPen`): the
+  icon slides in from the right on every one, figures roll like a counter (`o.roll`).
+  THE ACCENT HAS TO BE EARNED, on request: on the words it is the kg and a record,
+  never a name or an hour. A glow on names, rings, stars and rows was built and was
+  "way too much": one faint light behind the kg is all there is, and it never pulses.
   Its site is `solva/` (`lift/about/` only forwards there): `index.html` is a bar
   over a frame, whose icon opens the looks to pick from, on request (a row of all
   eight was there first),
