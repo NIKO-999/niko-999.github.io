@@ -246,7 +246,8 @@ Single-file apps that share a design system:
   ITS SITE IS THE EARTH AT NIGHT (`solva/world.html`), on request: one page scrolled
   through, where the phone comes apart and goes back together, turns into a shooting star,
   and the app's parts come out of it one by one; it ends on the icon in a ring of light with
-  Solva sliding out. It opens in gold. `stage.js` holds the scenes and `world.html` this
+  Solva sliding out. It opens in ember, on request, as the app does. On a phone it has a
+  top speed, on request (`CAP` in `kit.js`, two and a half screens a second). `stage.js` holds the scenes and `world.html` this
   page's words and moves; `star.js` the 3D phone and star, `world.js` and `arcs.js` the
   Earth. `recap.js` is the app's own month, made by `tools/site/recap.py`, so a change to
   `lfWrapDraw` or `lfShPen` means running that again; there the name sits in the corner from
@@ -265,7 +266,7 @@ Single-file apps that share a design system:
   the app's own month story, drawn by a copy of its pen (`lfWrapDraw`,
   `lfShPen`, `lfBali.page`), so a change to that drawing is made in both. Its
   calendar page and its strength graph are left out on purpose. No scene
-  has a speed limit: one was built on request and taken out on request, with
+  has a speed limit on `site.html` and `colour.html`: one was built on request and taken out on request, with
   the sections cut by about 40%, so a swipe goes straight through.
   Medals and friends
   were scenes and were replaced on request, as were muscle targets and a

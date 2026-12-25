@@ -31,7 +31,7 @@ header { display: flex; align-items: center; justify-content: space-between; pad
    ending had its own and it was taken out on request. 36 drawn, 44 pressed. Glass
    with an edge and a soft light in the look's own colour, on request, chosen
    off four; a white one was the loudest thing on the page. */
-#get { position: relative; margin-right: 4px; padding: 0 16px; border-radius: 99px; font-size: 15px; font-weight: 650; line-height: 36px; text-decoration: none; white-space: nowrap; --l: var(--k, #d3a566); background: color-mix(in srgb, var(--l) 13%, transparent); color: color-mix(in srgb, var(--l) 58%, var(--on)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l) 48%, transparent), 0 0 22px -4px color-mix(in srgb, var(--l) 55%, transparent); transition: opacity .25s, visibility .25s, color .3s, background-color .3s, box-shadow .3s; }
+#get { position: relative; margin-right: 4px; padding: 0 16px; border-radius: 99px; font-size: 15px; font-weight: 650; line-height: 36px; text-decoration: none; white-space: nowrap; --l: var(--k, #ff6b35); background: color-mix(in srgb, var(--l) 13%, transparent); color: color-mix(in srgb, var(--l) 58%, var(--on)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l) 48%, transparent), 0 0 22px -4px color-mix(in srgb, var(--l) 55%, transparent); transition: opacity .25s, visibility .25s, color .3s, background-color .3s, box-shadow .3s; }
 #get::before { content: ''; position: absolute; inset: -4px 0; }
 #get:focus-visible { outline: 2px solid var(--on); outline-offset: 3px; }
 #look { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 10px 4px 6px; border-radius: 16px; font-size: 18px; font-weight: 650; }
@@ -163,7 +163,7 @@ iframe { flex: 1; min-height: 0; width: 100%; border: 0; transition: opacity .3s
     if (e.data === 'looks') open(); });
   /* a link can open on a look of its own: solva/#ember */
   var h = location.hash.slice(1);
-  wear(name(h) ? h : 'gold');
+  wear(name(h) ? h : 'ember');
 })();
 </script>
 </body>
