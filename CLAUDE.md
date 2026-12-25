@@ -229,7 +229,7 @@ Single-file apps that share a design system:
   know? Solva's got you.", and four of the app's own plan posters leave the phone
   and go round it, as in the website's "Taken apart" mock-up. It has no Get
   Solva, on request: it fades out, the emblem comes back up, and it ends on
-  "Completely free on iPhone." and Download today.
+  "Completely free.", Download today and a small, thin, grey "Only for iPhone".
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One

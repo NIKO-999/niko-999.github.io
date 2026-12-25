@@ -18,7 +18,7 @@ const OFFERS = ['Log the set. Beat last time.', 'Last time, beside every set.', 
 const HTML = (SOLVES || PLANS ? '<div class="nm"><span>Solva</span></div><img class="em" src="' + IMG + '">' : '<div class="logo"><img src="' + IMG + '"><b>Solva</b></div><p class="kind" data-line>WORKOUT LOG</p>') + '<div class="words">'
   + WORDS.map(([w, tilt, bow]) => '<p class="x" data-tilt="' + tilt + '" data-bow="' + bow + '"><span data-line><b>' + w + '</b><b class="out">' + w + '</b><svg><path pathLength="1"/></svg></span></p>').join('')
   + '<p class="ans"><em data-line>' + (SOLVES ? '<i>Solva</i> solves that.' : 'Just Solva.') + '</em></p></div><p class="sub">' + (SOLVES ? OFFERS.map((o) => '<span>' + o + '</span>').join('') : 'One tap logs the set, with last time’s <br>weight right beside it.') + '</p>' + (PLANS ? '' : '<div class="btn">Get Solva</div>')
-  + (PLANS ? '<div class="nm ask"><span>Still don’t know?</span></div><p class="got"><em data-line>Solva’s got you.</em></p><p class="sub more">10+ plans on Solva.</p><div class="end"><img src="' + IMG + '"><p>Completely free</p><p>on iPhone.</p><div class="btn">Download today</div></div>' : '');
+  + (PLANS ? '<div class="nm ask"><span>Still don’t know?</span></div><p class="got"><em data-line>Solva’s got you.</em></p><p class="sub more">10+ plans on Solva.</p><div class="end"><img src="' + IMG + '"><p>Completely <i>free.</i></p><div class="btn">Download today</div><small>Only for iPhone</small></div>' : '');
 const CSS = '@font-face{font-family:Inter;src:url(' + b64('solva/inter-dark.woff2', 'font/woff2') + `);font-weight:100 900}
 :root{--a:${ACCENT}}*{box-sizing:border-box}html,body{margin:0;overflow:hidden;background:transparent}p{margin:0}body{position:relative;color:#f5f5f7;font-family:Inter;-webkit-font-smoothing:antialiased}
 .logo{position:absolute;left:92px;display:flex;align-items:center;gap:16px}.logo img{border-radius:23.5%;display:block}.logo b{font-weight:650;letter-spacing:-.02em}
@@ -39,7 +39,7 @@ const LIKE = { ...AT }; if (SOLVES) Object.assign(AT, {
   post: '.em{top:54px;width:68px}.nm{left:178px;top:62px;font-size:52px}.words{top:147px;font-size:130px;line-height:125px}.ans{font-size:104px;line-height:114px}.sub{top:654px;left:91px;font-size:31px;line-height:42px}.btn{top:852px;font-size:32px;line-height:39px;padding:23px 42px}'
 });
 /* room round each line, so the soft edge it leaves and arrives with never trims a letter or its light */
-const ROOM = PLANS ? '.words{display:grid;justify-items:start}.words p,.got{padding:.3em;margin:-.3em}.end{position:absolute;left:0;right:0;top:600px;text-align:center;font-size:122px;font-weight:700;letter-spacing:-.045em;line-height:1.05}.end img{display:block;width:210px;margin:0 auto 58px;border-radius:23.5%}.end p+p{color:var(--a)}.end .btn{position:static;display:inline-block;margin-top:62px;font-size:42px;line-height:50px;padding:30px 58px}' : '';
+const ROOM = PLANS ? '.words{display:grid;justify-items:start}.words p,.got{padding:.3em;margin:-.3em}.end{position:absolute;left:0;right:0;top:640px;text-align:center;font-size:120px;font-weight:700;letter-spacing:-.045em;line-height:1.05}.end img{display:block;width:210px;margin:0 auto 58px;border-radius:23.5%}.end i{font-style:normal;color:var(--a)}.end small{display:block;margin-top:30px;font-size:30px;line-height:38px;font-weight:300;letter-spacing:0;color:#a1a1a8}.end .btn{position:static;display:inline-block;margin-top:62px;font-size:42px;line-height:50px;padding:30px 58px}' : '';
 if (PLANS) Object.assign(AT, {
   story: LIKE.story + '.em{top:248px;width:88px}.nm{left:200px;top:258px;font-size:68px}.nm.ask{top:248px;font-size:88px}.got{top:362px;font-size:127px}.more{top:508px;left:91px}',
   post: LIKE.post + '.em{top:58px;width:84px}.nm{left:194px;top:68px;font-size:64px}.nm.ask{top:58px;font-size:84px}.got{top:160px;font-size:118px}.more{top:290px;left:91px;width:auto}'
@@ -78,9 +78,9 @@ function movement(T) {
     { const u = part(t, T.back, T.back + .3); if (u > 0) $('.sub').style.opacity = 1 - u; }
     comeOut($('.ask'), part(t, T.ask, T.ask + .7), t - T.ask); wipe($('.got'), io(part(t, T.got, T.got + T.wr)));
     rise($('.more'), part(t, T.more, T.more + .55), 24);
-    /* the end, on request: all of it fades out, the emblem comes back up on its own in the middle, and under it what it costs. The button is here and nowhere before */
-    const off = 1 - slow(part(t, T.end, T.end + .55)), [im, p1, p2, dl] = $('.end').children; E.style.opacity = off; if (off < 1) ['.ask', '.got', '.more'].forEach((q) => { $(q).style.opacity = off; });
-    rise(im, part(t, T.icon, T.icon + .8), 110); rise(p1, part(t, T.free, T.free + .6), 44); rise(p2, part(t, T.free + .14, T.free + .74), 44); rise(dl, part(t, T.dl, T.dl + .6), 34);
+    /* the end, on request: all of it fades out, the emblem comes back up on its own in the middle, and under it what it costs, the only button in the film and, small, thin and grey, what it is for */
+    const off = 1 - slow(part(t, T.end, T.end + .55)), [im, free, dl, only] = $('.end').children; E.style.opacity = off; if (off < 1) ['.ask', '.got', '.more'].forEach((q) => { $(q).style.opacity = off; });
+    rise(im, part(t, T.icon, T.icon + .8), 110); rise(free, part(t, T.free, T.free + .6), 44); rise(dl, part(t, T.dl, T.dl + .6), 34); rise(only, part(t, T.only, T.only + .6), 20);
   };
 }
 async function open(shape) {
@@ -89,7 +89,7 @@ async function open(shape) {
   return { p, seek: (t) => p.evaluate((t) => window.SEEK(t), t), shot: (f) => p.screenshot({ path: f, omitBackground: true }), close: () => b.close() };
 }
 if (require.main === module) (async () => {
-  const [, , , what, every = 1, first = 0, ...only] = process.argv, W = 'w/' + NAME + COLOUR, last = Math.ceil(((PLANS ? TIME.dl + .6 : TIME.get) + .6) * 30);
+  const [, , , what, every = 1, first = 0, ...only] = process.argv, W = 'w/' + NAME + COLOUR, last = Math.ceil(((PLANS ? TIME.only + .6 : TIME.get) + .6) * 30);
   if (what === 'film') { /* node site.js <colour> film <every> <offset> [frame ...] : w/site-<colour>/000.png ..., until nothing moves */
     fs.mkdirSync(W, { recursive: true }); const o = await open('story'), pick = only.map(Number);
     for (let i = +first; i <= last; i += +every) { if (pick.length && !pick.includes(i)) continue; await o.seek(i / 30); await o.shot(W + '/' + String(i).padStart(3, '0') + '.png'); }
