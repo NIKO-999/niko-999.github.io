@@ -32,7 +32,7 @@ def spots(t):
     low = .24 + .10 * sum(soft(t, c + .1, c + T['cl']) for c in T['cut']); k = low + (1 - low) * soft(t, T['ans'] + .1, T['ans'] + .95) + .26 * hit(t, T['ans'] + .55, .7, .35)
     k += .30 * hit(t, T['tap'][0] + .05, .5) + .16 * hit(t, T['tap'][1] + .05, .4); w = np.sin(t * .55)
     if PLANS and t > T['back']:   # the light goes to the middle with the phone, and swells once as each plan leaves
-        e = soft(t, T['back'], T['back'] + 1.4); k += .10 * sum(hit(t, a, .5) for a in T['out'])
+        e = soft(t, T['back'], T['back'] + 1.4); k += .22 * hit(t, T['press'] + .05, .5) + .10 * hit(t, T['monday'] + .05, .4) + .10 * sum(hit(t, a, .5) for a in T['out'])
         if t > T['end']:   # it dies down with the phone, then comes up behind the emblem
             z = soft(t, T['end'], T['end'] + .7); y = soft(t, T['icon'], T['icon'] + 1.1); return [(.5, .66 - .14 * soft(t, T['end'] + .3, T['icon'] + .3), 5 * w, 980 - 60 * y, 800, k * (1 - .88 * z) + .74 * y + .16 * hit(t, T['dl'] + .1, .6, .2))]
         return [((.64 + .02 * w) * (1 - e) + .5 * e, .815 * (1 - e) + .66 * e, -20 * (1 - e) + 5 * w, 1240 - 260 * e, 740 + 60 * e, k), (.03 - .02 * w, .70, 26 - 6 * w, 800, 470, k * .42 * (1 - e))]
@@ -68,6 +68,13 @@ def clip(f):
         if -9 < d < 8: dab(a, t['x'], t['y'], io(v))
     return screen(a, 'bar-dark.png')
 clips = cached(clip, 3)
+def said(f):
+    """one frame of the split being described, the sheet alone, with the fingertip"""
+    a = load(f'film/describe-{COLOUR}/{f:03d}.png')[..., :3].copy()
+    for t in json.load(open(f'film/describe-{COLOUR}/taps.json')):
+        d = f - t['f']; v = lim((d + 9) / 7) if d <= 0 else 1 - lim(d / 8)
+        if -9 < d < 8: dab(a, t['x'], t['y'], io(v))
+    return a
 def held(scr, ss=2, place=PLACE, size=SIZE): r = npy('3d/site.npy'); return compose(r, [json.load(open('3d/site.json'))], scr, size * 1000 / r.shape[1], *place, ss=ss)
 def phone_at(f):
     i = f - round(T['rise'] * FPS)
@@ -83,7 +90,7 @@ def words_at(f):
 def lay(x, t): return show(x) * (1 - t[..., 3:]) + t[..., :3]   # words go on in ordinary light
 _p = []
 def second():
-    if not _p: import plans; _p.append(plans.Plans(COLOUR, T, None, SIZE, PLACE, '3d/plans', lambda f: clips(f - round(T['clip'] * FPS)), A)); _p[0].load = npy; _p[0].smear = smear
+    if not _p: import plans; _p.append(plans.Plans(COLOUR, T, None, SIZE, PLACE, '3d/plans', lambda f: clips(f - round(T['clip'] * FPS)), A, cached(said, 3))); _p[0].load = npy; _p[0].smear = smear
     return _p[0]
 def frame(f):
     t = f / FPS; bg = glow(t); k = f - round(T['back'] * FPS); off = 1 - soft(t, T['end'], T['end'] + .6) if PLANS else 1
@@ -97,7 +104,7 @@ def still(shape):
     import film
     h = film.H = 1920 if shape == 'story' else 1350
     if PLANS:   # the plans in mid round, one full in front and one at each side
-        import plans; p = second(); plans.H = h; t = 15.6; p.open = 0; p.mid, p.size = ((540., 1236.), .84) if h == 1920 else ((540., 925.), .74); l = p.draw(t, round(t * FPS)); film.H = plans.H = H; return lay(over(glow(t, h), l), png(f'w/{NAME}-{COLOUR}-{shape}.png'))
+        import plans; p = second(); plans.H = h; t = 22.6; p.open = 0; p.mid, p.size = ((540., 1236.), .84) if h == 1920 else ((540., 925.), .74); l = p.draw(t, round(t * FPS)); film.H = plans.H = H; return lay(over(glow(t, h), l), png(f'w/{NAME}-{COLOUR}-{shape}.png'))
     place, size = {'story': (PLACE, SIZE), 'post': ((.725 * W, .955 * 1350), .96)}[shape]
     l = held([screen(f'raw3/{COLOUR}-dark-rest.png', 'bar-dark.png')], 3, place, size); film.H = H; return lay(over(glow(T['len'] - .4, h), l), png(f'w/{NAME}-{COLOUR}-{shape}.png'))
 if __name__ == '__main__':

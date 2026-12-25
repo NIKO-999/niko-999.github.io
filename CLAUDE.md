@@ -227,7 +227,9 @@ Single-file apps that share a design system:
   The one asked for after it is the favourite with a second half (`SAYS=plans`,
   `plans.py`): the name goes back into the emblem and comes out as "Still don't
   know? Solva's got you.", and four of the app's own plan posters leave the phone
-  and go round it, as in the website's "Taken apart" mock-up. It has no Get
+  and go round it, as in the website's "Taken apart" mock-up. Before
+  that the split is described to it as on the website (`describe.js`, the app
+  itself), so it goes from one to the other. It has no Get
   Solva, on request: it fades out, the emblem comes back up, and it ends on
   "Completely free.", Download today and a small, thin, grey "Only for iPhone".
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by

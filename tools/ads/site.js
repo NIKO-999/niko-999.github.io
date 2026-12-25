@@ -18,7 +18,7 @@ const OFFERS = ['Log the set. Beat last time.', 'Last time, beside every set.', 
 const HTML = (SOLVES || PLANS ? '<div class="nm"><span>Solva</span></div><img class="em" src="' + IMG + '">' : '<div class="logo"><img src="' + IMG + '"><b>Solva</b></div><p class="kind" data-line>WORKOUT LOG</p>') + '<div class="words">'
   + WORDS.map(([w, tilt, bow]) => '<p class="x" data-tilt="' + tilt + '" data-bow="' + bow + '"><span data-line><b>' + w + '</b><b class="out">' + w + '</b><svg><path pathLength="1"/></svg></span></p>').join('')
   + '<p class="ans"><em data-line>' + (SOLVES ? '<i>Solva</i> solves that.' : 'Just Solva.') + '</em></p></div><p class="sub">' + (SOLVES ? OFFERS.map((o) => '<span>' + o + '</span>').join('') : 'One tap logs the set, with last time’s <br>weight right beside it.') + '</p>' + (PLANS ? '' : '<div class="btn">Get Solva</div>')
-  + (PLANS ? '<div class="nm ask"><span>Still don’t know?</span></div><p class="got"><em data-line>Solva’s got you.</em></p><p class="sub more">10+ plans on Solva.</p><div class="end"><img src="' + IMG + '"><p>Completely <i>free.</i></p><div class="btn">Download today</div><small>Only for iPhone</small></div>' : '');
+  + (PLANS ? '<div class="nm ask"><span>Still don’t know?</span></div><p class="got"><em data-line>Solva’s got you.</em></p><p class="sub more">10+ plans on Solva.</p><div class="nm dsk"><span>Describe your split</span></div><p class="got to"><em data-line>to Solva.</em></p><p class="sub ds">Type your split. Solva builds it.</p><div class="end"><img src="' + IMG + '"><p>Completely <i>free.</i></p><div class="btn">Download today</div><small>Only for iPhone</small></div>' : '');
 const CSS = '@font-face{font-family:Inter;src:url(' + b64('solva/inter-dark.woff2', 'font/woff2') + `);font-weight:100 900}
 :root{--a:${ACCENT}}*{box-sizing:border-box}html,body{margin:0;overflow:hidden;background:transparent}p{margin:0}body{position:relative;color:#f5f5f7;font-family:Inter;-webkit-font-smoothing:antialiased}
 .logo{position:absolute;left:92px;display:flex;align-items:center;gap:16px}.logo img{border-radius:23.5%;display:block}.logo b{font-weight:650;letter-spacing:-.02em}
@@ -41,7 +41,7 @@ const LIKE = { ...AT }; if (SOLVES) Object.assign(AT, {
 /* room round each line, so the soft edge it leaves and arrives with never trims a letter or its light */
 const ROOM = PLANS ? '.words{display:grid;justify-items:start}.words p,.got{padding:.3em;margin:-.3em}.end{position:absolute;left:0;right:0;top:640px;text-align:center;font-size:120px;font-weight:700;letter-spacing:-.045em;line-height:1.05}.end img{display:block;width:210px;margin:0 auto 58px;border-radius:23.5%}.end i{font-style:normal;color:var(--a)}.end small{display:block;margin-top:30px;font-size:30px;line-height:38px;font-weight:300;letter-spacing:0;color:#a1a1a8}.end .btn{position:static;display:inline-block;margin-top:62px;font-size:42px;line-height:50px;padding:30px 58px}' : '';
 if (PLANS) Object.assign(AT, {
-  story: LIKE.story + '.em{top:248px;width:88px}.nm{left:200px;top:258px;font-size:68px}.nm.ask{top:248px;font-size:88px}.got{top:362px;font-size:127px}.more{top:508px;left:91px}',
+  story: LIKE.story + '.em{top:248px;width:88px}.nm{left:200px;top:258px;font-size:68px}.nm.ask{top:248px;font-size:88px}.nm.dsk{top:251px;font-size:82px}.got{top:362px;font-size:127px}.more,.ds{top:508px;left:91px}',
   post: LIKE.post + '.em{top:58px;width:84px}.nm{left:194px;top:68px;font-size:64px}.nm.ask{top:58px;font-size:84px}.got{top:160px;font-size:118px}.more{top:290px;left:91px;width:auto}'
 });
 /* runs in the page */
@@ -76,6 +76,8 @@ function movement(T) {
     /* everything goes back the way it came, the last line first. The emblem never moves: the question comes out of it where the name was, and the answer is written under it as Just Solva was. Nothing stands above the emblem, on request */
     $$('.words p').forEach((p, i, a) => { const at = T.back + .07 * (a.length - 1 - i), u = io(part(t, at, at + .5)); wipe(p, u > 0 ? 1 - u : 2); });
     { const u = part(t, T.back, T.back + .3); if (u > 0) $('.sub').style.opacity = 1 - u; }
+    /* then the split is described to it, on request, in the app itself (describe.js), and those words go back the same way before the question */
+    const b2 = part(t, T.back2, T.back2 + .5), bw = io(b2), dw = io(part(t, T.to, T.to + T.wr)); comeOut($('.dsk'), part(t, T.desc, T.desc + .7) - b2, t - T.desc); wipe($('.to'), bw > 0 ? (bw < 1 ? 1 - bw : 0) : dw); rise($('.ds'), part(t, T.dsub, T.dsub + .55), 24); if (b2 > 0) $('.ds').style.opacity = 1 - part(t, T.back2, T.back2 + .3);
     comeOut($('.ask'), part(t, T.ask, T.ask + .7), t - T.ask); wipe($('.got'), io(part(t, T.got, T.got + T.wr)));
     rise($('.more'), part(t, T.more, T.more + .55), 24);
     /* the end, on request: all of it fades out, the emblem comes back up on its own in the middle, and under it what it costs, the only button in the film and, small, thin and grey, what it is for */
