@@ -165,6 +165,10 @@ Single-file apps that share a design system:
   (`bdScrolling`). The lava, embers and rainbow rings that were laid over them are
   gone; each stands in one soft light of its own (`MY_GLOW`). Owner and The Eye
   have shelf pictures too, made by the same tools, and no grey one.
+  THE THIRTEEN HIDDEN ONES ARE GYM KIT THAT SAYS HOW IT WAS WON, on request ("it can't
+  just be random objects"; a slot machine and a wishing lamp were turned down): `HD_SCENE`,
+  `hdKit`. A tap holds off a second one (`K.hold`) and the winning card waits for it.
+  Never give one a grey picture: its slot says ??? and that would tell.
   THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
   low in its tier's colour (`.lf-cv-d`; a one of one's is orange). The gold plates

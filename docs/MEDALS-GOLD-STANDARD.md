@@ -12,6 +12,10 @@ The eight Mythic badges were rebuilt to it the same month, and the owner's words
 
 ![The eight Mythics](mythics-standard.webp)
 
+The thirteen Hidden ones are the pattern for a medal that is about training and shows how it is won:
+
+![The thirteen Hidden medals](hidden-standard.webp)
+
 A new medal is done when it can be put in these pictures and nobody would pick it out as the newer or cheaper one.
 
 This is a standard for **quality**, not a theme. A summer medal should not have snow on it. It should be as solid, as rich and as alive as these.
@@ -53,7 +57,8 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 
 - `BD_SCENE` holds the six holiday badges, `XM_SCENE` the eleven medals. **Start by reading `xmaseve` (the globe) and `XM_SCENE.tree`.**
 - `MY_SCENE` holds the eight Mythics, and `MY_GLOW` the colour of the light behind each.
-- `fvKit` is the shared kit, `xmKit` adds to it and `myKit` adds to that. Use them, so a new medal has the same materials:
+- `HD_SCENE` holds the thirteen Hidden ones. **For anything with gym kit in it, start here.**
+- `fvKit` is the shared kit, `xmKit` adds to it, `myKit` to that and `hdKit` to that. Use them, so a new medal has the same materials:
 
 | Helper | Gives you |
 |---|---|
@@ -71,6 +76,12 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 | `K.pearl(colour)` | lacquer whose colour slides as it turns |
 | `K.tag(words, ...)` | a small name plate in gold on black |
 | `K.mv(part)` | marks a part that moves (see below) |
+| `K.rod`, `K.grip`, `K.plate`, `K.collar`, `K.hex`, `K.rest` | a bar, its grip, weight plates, collars, a six-sided weight, a post to rest a bar on |
+| `K.foot(colour, radius, y, { geo })` | a stand with the medal's own emblem round it instead of stars |
+| `K.floor(w, d, y, wood)` | a lifting platform, for what is put down and not stood up |
+| `K.reps(t, n, seconds)` | so many lifts on a tap |
+| `K.hold(seconds)` | how long the tap lasts: a second one inside it is let go by, and the winning card waits for it before turning the medal round |
+| `K.flat(colour)` | nearly matte, for wide flat faces |
 
 `A.hi` is true for the big version you open and false for the small moving one on the shelf. Use fewer parts when it is false.
 
@@ -79,7 +90,7 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 A phone pays for every separate part it draws, over and over. Up to four badges move on the shelf at once.
 
 - **Mark what moves, weld the rest.** Wrap each part that turns or lifts in `K.mv(...)` and finish with `bdWeld(A.g)`, as `MY_SCENE` does. It melts everything else of one material into a single piece. The sea serpent went from 51 parts to 21 and looks the same. **A part that moves but isn't marked will stand still**, so check it moves.
-- **Aim for 22 parts or fewer**, 16,000 triangles on the shelf and 60,000 opened. A test holds the Mythics to this.
+- **Aim for 22 parts or fewer**, 16,000 triangles on the shelf and 60,000 opened. A test holds the Mythics and the Hidden ones to this.
 - **Let the graphics card do the moving** where it can: the fire and the pearl live in the shader and cost the page nothing.
 - **No blur, glow or filter in the page that changes every frame.** That was most of the old lag.
 - **Nothing on the shelf is built or drawn while it is being scrolled** (`bdScrolling`), and two are drawn a frame, turn about. Leave that in.
@@ -89,6 +100,9 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 ## Mistakes already made, so they are not made again
 
 - **Big flat glossy faces flash white as they turn.** The gingerbread man went chalky all at once because his whole front faces one way. Give wide flat faces a nearly matte finish and keep the shine for curves and small parts.
+- **Copper came out as orange plastic**, because its flat faces had hard edges and too bright a colour. Dark, polished and with rounded edges, it is metal.
+- **Look inside anything that opens.** Two gold studs in the Easter egg's lid stood right behind the chick and read as ears.
+- **What makes its own light shows before it should.** A Hidden medal is black until it lands; `hush` in `bdArrive` sees to it for anything see-through or lit.
 - **A flat badge mirrors the studio.** On the winning card the ordinary ones faced the wide front light square on and landed washed out. They are lit there by `bdEnv(r, .3)` or `.5` instead. Solid medals keep the full studio.
 - **A rainbow is not a jewel.** Every colour at once made the 5M a beach ball. Three deep ones that belong together made it pearl.
 - **Colours come out pastel** if a non-metal takes the full studio light. `K.mat` already allows for it, so don't build materials by hand.
@@ -112,7 +126,7 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
    Look at the picture. Then do it again from the side (`--turn 1.57`), the back (`--turn 3.4`), on white (`--bg '#ffffff'`), during a tap (`--tap 0.5`) and at every tenth of a turn or so, for white flashes.
 4. **Fix it and look again** until it belongs. Expect several rounds.
 5. **Have another agent review it** against this file. Ask it to score each medal with the snow globe as a 9. Anything under 8 goes back.
-6. **Make its shelf pictures**, won and not yet won. This makes them for that one badge only:
+6. **Make its shelf pictures**, won and not yet won. A Hidden or a holiday one has **no** not-yet-won picture: its slot says ???, and a picture would give it away (put `[]` in `locked.json`). This makes them for that one badge only:
 
    ```
    OUT_DIR=/tmp/stills ONLY='^YOUR_ID$' node tools/badge-stills-render.js earned
@@ -141,5 +155,5 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 ## Don't break these
 
 - **Nobody loses a medal they have won.** Ids never change once they have shipped. The Christmas medals still use their old sticker names for this reason.
-- **The holiday badges say ??? until they are won**, so the day stays a surprise. The Christmas medals say how to win them.
+- **The holiday and Hidden badges say ??? until they are won**, so they stay a surprise. The Christmas medals say how to win them.
 - **Say nothing is live until it is.** iPhones only get new medals in a new TestFlight or App Store build.
