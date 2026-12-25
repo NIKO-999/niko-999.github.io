@@ -97,7 +97,7 @@ const scr=(id,h,c='')=>`<div class="bez"><div class="scr ${c}" id="${id}">${h}<s
 const hills=(h,top,sun,seed,fr)=>`<svg class="art" viewBox="0 0 ${W} ${h}" height="${h}">${terraces(W,h,top,sun,seed,14)}<defs><linearGradient id="fd" x2="0" y2="1"><stop offset=".58" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient></defs><rect width="${W}" height="${h}" fill="url(#fd)"/>${fr?`<g transform="translate(-6 ${v(44,38)}) rotate(-14) scale(.78)">${frond()}</g>`:''}</svg>`;
 /* the app's own three waves behind a rest */
 const waves=top=>`<svg class="art" style="top:${top}px" width="${W}" height="${H-top}" viewBox="0 0 390 170" preserveAspectRatio="none"><path d="M0 34C70 4 130 6 195 28S330 56 390 22V170H0Z" fill="#35602c"/><path d="M0 54C80 26 150 32 215 46S340 64 390 44V170H0Z" fill="#264a21"/><path d="M0 74C90 50 160 58 240 68S350 80 390 64V170H0Z" fill="#173215"/></svg>`;
-const next=live=>`<div class="card next ${live?'live':''}" data-f><div><div class="nm">Hack squat</div><div class="sub">Set 3 · 145 × 6</div></div>${dots}</div>`;
+const next=live=>`<div class="card next ${live?'live':''}" data-f><div><div class="nm">Hack squat</div><div class="sub">Set 3 · 152.5 × 6</div></div>${dots}</div>`;
 
 const today=scr('today',(sv?hills(v(126,112),v(56,50),[v(112,96),v(43,38),v(13,11)],9,1):'<span class="ttl">Today</span>')+
 `<div class="card foot" data-f style="top:${sv?v(80,72):v(32,29)}px;display:flex;flex-direction:column;padding-top:${sv?v(9,6):v(15,12)}px">
@@ -114,8 +114,8 @@ const week=scr('week',`<span class="ttl">This week</span><div class="card foot" 
 <div class="stk" style="margin-top:${v(19,14)}px">${ic(sv?'sprout':'flame',16)}<span>7-week streak</span></div></div>`);
 
 const set=scr('set',`<span class="ttl">Set 3 of 3</span><div class="card live" data-f style="top:${v(33,30)}px;bottom:${v(63,56)}px;border-radius:26px;padding:${v(11,8)}px ${v(9,8)}px 0;left:8px;right:8px">
-<div class="hd" style="padding:0 ${v(6,5)}px"><span class="nm">Hack squat</span>${dots}</div><div class="sub" style="padding:0 ${v(6,5)}px;margin-top:1px">Last 142.5 × 10</div>
-<div class="bx" style="position:absolute;left:${v(8,7)}px;right:${v(8,7)}px;bottom:${v(8,7)}px;"><div class="b sel" data-t style="padding:${v(12,8)}px 0 ${v(10,6)}px"><span class="num">145</span><em>kg</em></div><div class="b" data-t style="padding:${v(12,8)}px 0 ${v(10,6)}px"><span class="num">6</span><em>reps</em></div></div></div>
+<div class="hd" style="padding:0 ${v(6,5)}px"><span class="nm">Hack squat</span>${dots}</div><div class="sub" style="padding:0 ${v(6,5)}px;margin-top:1px">Last 150 × 10</div>
+<div class="bx" style="position:absolute;left:${v(8,7)}px;right:${v(8,7)}px;bottom:${v(8,7)}px;"><div class="b sel" data-t style="padding:${v(12,8)}px 0 ${v(10,6)}px"><span class="num">152.5</span><em>kg</em></div><div class="b" data-t style="padding:${v(12,8)}px 0 ${v(10,6)}px"><span class="num">6</span><em>reps</em></div></div></div>
 <div class="at"><div class="btn" data-t data-f>${sv?`<svg width="17" height="17" viewBox="0 0 44 44"><path d="${LP}" fill="#0d150c"/><path d="M8 37L27 15" stroke="#7ba649" stroke-width="3"/></svg>`:ic('check',18,2.800)}Done</div></div>`);
 
 const rest=scr('rest',(sv?waves(v(72,64)):'')+`<span class="ttl">Rest</span>${next(0)}

@@ -1,4 +1,4 @@
-/* THE TEN APP STORE PHOTOS, in gold. One long strip, cut into ten, so the glowing line and the gold glass run off one photo onto the next.
+/* THE TEN APP STORE PHOTOS, in gold. One long strip, cut into ten, so the glowing line and the pills run off one photo onto the next.
      node store.js phones   the gold standard iPhone (tools/iphone) with each screen on it, at its angle
      node store.js          the photos, at every size in SIZES
    It wants raw/ from screens.js and faces.js, bar-dark.png from ../ads/bar.js, and watch-front.png and watch-back.png from ../watch/watch.py: see make.sh */
@@ -7,24 +7,23 @@ const DIR = process.env.DIR || '.', RAW = DIR + '/raw', PH = DIR + '/phones', OU
 const W = 393, H = 854, SIZES = { '6.9': [1320, 2868], '6.3': [1179, 2556] };
 /* white, gold, the screen, and how the phone stands: tilt, turn, lean */
 const SHOTS = [
-  { n: '01-describe', a: 'Describe your split.', b: 'Solva builds it.', s: 'split', at: '4,-20,7', fs: 39 },
-  { n: '02-plans', a: 'Or pick a plan,', b: 'ready to go', s: 'plans', at: '3,17,-2' },
-  { n: '03-today', a: 'Know exactly<br>what to train.', b: 'Every day.', s: 'home', at: '3,-16,2' },
-  { n: '04-coach', a: 'A coach during', b: 'your workout', s: 'coach', at: '3,16,-2' },
-  { n: '05-watch', a: 'Log every set', b: 'from your wrist', watch: true },
-  { n: '06-overload', a: 'Progressive<br>overload,', b: 'tracked', s: 'trend', at: '3,-16,2' },
-  { n: '07-stickers', a: 'Every workout', b: 'is a sticker', stk: [['lock-screen', 100, 262, 178, -6], ['receipt', 286, 330, 172, 5], ['low-battery', 106, 500, 186, 4], ['tear-off-day', 290, 568, 156, -5], ['fire', 164, 756, 266, -3]] },
-  { n: '08-streak', a: 'Build a streak', b: 'you won’t break', s: 'cal', at: '3,-16,2' },
-  { n: '09-cycle', a: 'Train with', b: 'your cycle', s: 'cycle', at: '3,16,-2' },
-  { n: '10-friends', a: 'Compete with', b: 'friends', s: 'friends', at: '3,-16,2' }
+  { n: '01-today', a: 'Know exactly<br>what to train.', b: 'Every day.', s: 'home', at: '4,-18,6' },
+  { n: '02-coach', a: 'A coach during', b: 'your workout', s: 'coach', at: '3,16,-2' },
+  { n: '03-describe', a: 'Describe your split.', b: 'Solva builds it.', s: 'split', at: '3,-16,2', fs: 39 },
+  { n: '04-plans', a: 'Or pick a plan,', b: 'ready to go', s: 'plans', at: '3,17,-2' },
+  { n: '05-progress', a: 'Progressive<br>overload,', b: 'tracked', s: 'trend', at: '3,-16,2' },
+  { n: '06-watch', a: 'Log every set', b: 'from your wrist', watch: true },
+  { n: '07-streak', a: 'Build a streak', b: 'you won’t break', s: 'cal', at: '3,16,-2' },
+  { n: '08-cycle', a: 'Train with', b: 'your cycle', s: 'cycle', at: '3,-16,2' },
+  { n: '09-friends', a: 'Compete with', b: 'friends', s: 'friends', at: '3,16,-2' },
+  { n: '10-stickers', a: 'Workout stickers', b: 'for your socials', fs: 43, stk: [['lock-screen', 100, 262, 178, -6], ['receipt', 286, 330, 172, 5], ['low-battery', 106, 500, 186, 4], ['tear-off-day', 290, 568, 156, -5], ['fire', 196, 752, 290, -3]] }
 ];
-const I = { spark: '<path d="M10 4.5 11.6 9 16 10.500 11.600 12 10 16.500 8.400 12 4 10.500 8.400 9zM17.500 14.500l.8 2.200 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/>', flame: '<path fill="currentColor" stroke="none" d="M12.6 2c.6 3.6-1.3 5-2.7 6.900C8.600 10.600 7 12.200 7 15a5.500 5.500 0 0 0 11 0c0-2.300-1-4-1.900-5.300-.4 1.200-1 1.900-1.900 2.300.6-3.600-.3-7.200-1.600-10z"/>', up: '<path d="M3 17l5-5 4 3 8-9M15 6h5v5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' };
-const ic = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`, dot = (c) => `<i style="background:${c};box-shadow:0 0 9px ${c}"></i>`;
-/* THE GOLD GLASS: something off the screen, magnified, on the line between two photos. [after photo i, what it says, y, lean, how far off the line so it covers no words] */
-const GLASS = [
-  [0, `${ic('spark')}<b>6x day split</b>`, 548, -4, -4], [1, `<b>Chest</b><b class="g">&amp; Delts</b>`, 640, 3, -36], [2, `${ic('clock')}<b>~45 min</b>`, 318, -3, -16],
-  [3, `<small>${ic('spark')}COACH</small><b>Try 142.5 × 9</b>`, 412, 3, 14], [4, `<b>Rest 1:24</b>`, 690, -4, 0], [5, `${ic('up')}<b>+7.4%</b>`, 372, 3, 0],
-  [6, `${ic('flame')}<b>79 weeks</b>`, 712, -3, -20], [7, `<b>Cycle day 14</b>`, 736, 3, -26], [8, `${dot('#f0338f')}<b>Training now</b>`, 484, -3, -33]
+/* THE PILLS: something off the screen, magnified, on the line between two photos, flat as they were on the violet set.
+   [after photo i, what it says, 1 when it is filled, y, lean, how far off the line so it covers no words] */
+const PILLS = [
+  [0, '7 exercises · ~55 min', 0, 366, 3, -28], [1, 'COACH · try 150 × 9', 1, 478, -3, -20], [2, '6x day split · PPL', 0, 640, -4, 0],
+  [3, 'Chest &amp; Delts · 5 days', 1, 572, 3, -24], [4, 'Hack squat +8.1%', 1, 456, -3, 12], [5, 'Rest 1:24', 0, 690, -3, 0],
+  [6, '79 weeks in a row', 1, 712, 3, -20], [7, 'Maya is training now', 0, 472, -3, -24], [8, 'Legs A · 18 sets', 1, 380, 3, 0]
 ];
 const uri = (f) => 'data:image/' + (f.endsWith('jpg') ? 'jpeg' : 'png') + ';base64,' + fs.readFileSync(f).toString('base64');
 async function phones() {
@@ -41,7 +40,7 @@ function strip() {
   const slides = SHOTS.map((s, i) => { const three = s.a.includes('<br>');
     return `<section style="left:${i * W}px"><h1${s.fs ? ` style="font-size:${s.fs}px;letter-spacing:-1.7px;top:66px"` : ''}>${s.a}<br><em>${s.b}</em></h1>`
       + (s.stk ? s.stk.map(([f, x, y, w, r]) => `<img class="st" style="left:${x}px;top:${y}px;width:${w}px;transform:translate(-50%,-50%) rotate(${r}deg)" src="${uri(RAW + '/stk/' + f + '.png')}">`).join('') : s.watch ? `<img class="w1" src="${uri(DIR + '/watch-back.png')}"><img class="w2" src="${uri(DIR + '/watch-front.png')}">` : `<img class="ph" style="top:${three ? 176 : 150}px;height:${three ? 690 : 712}px" src="${uri(PH + '/' + s.s + '/iphone-0.png')}">`) + '</section>'; }).join('');
-  const glass = GLASS.map(([i, t, y, r, dx]) => `<div class="gl" style="left:${(i + 1) * W + dx}px;top:${y}px;transform:translate(-50%,-50%) rotate(${r}deg)">${t}</div>`).join('');
+  const pills = PILLS.map(([i, t, on, y, a, dx]) => `<div class="pill${on ? ' on' : ''}" style="left:${(i + 1) * W + dx}px;top:${y}px;transform:translate(-50%,-50%) rotate(${a}deg)"><i></i>${t}</div>`).join('');
   const font = 'data:font/woff2;base64,' + fs.readFileSync(path.join(ROOT, 'arc/fonts/Inter.woff2')).toString('base64');
   return `<!doctype html><html><head><style>
   @font-face{font-family:Inter;src:url(${font});font-weight:100 900}
@@ -56,18 +55,13 @@ function strip() {
   .w1,.w2{position:absolute;filter:drop-shadow(0 24px 34px rgba(0,0,0,.65))}
   .w1{width:430px;left:28px;top:120px}.w2{width:540px;left:-98px;top:330px}.st{position:absolute;z-index:2}
   svg.line{position:absolute;left:0;top:0}
-  /* a thick piece of gold glass: what is behind it shows through, warmer and softened; light catches its top edge and gathers at its foot */
-  .gl{position:absolute;z-index:6;display:flex;align-items:center;gap:9px;white-space:nowrap;height:62px;padding:0 25px;border-radius:31px;color:#fff;font-size:25px;font-weight:800;letter-spacing:-.7px;
-    background:linear-gradient(180deg,rgba(255,226,168,.50),rgba(222,168,84,.40) 34%,rgba(176,120,46,.44) 70%,rgba(255,208,128,.58));
-    backdrop-filter:blur(5px) saturate(1.5) brightness(.82);
-    box-shadow:0 18px 38px rgba(0,0,0,.55),0 0 34px rgba(211,165,102,.24),inset 0 0 0 1.2px rgba(255,226,176,.62),inset 0 2.5px 2px rgba(255,248,232,.72),inset 0 -3px 5px rgba(255,205,130,.5),inset 11px 0 14px -9px rgba(255,236,205,.55),inset -11px 0 14px -9px rgba(255,236,205,.45);
-    text-shadow:0 1px 5px rgba(50,28,4,.75)}
-  .gl::after{content:'';position:absolute;left:18px;right:18px;top:4px;height:18px;border-radius:14px;background:linear-gradient(rgba(255,252,244,.42),rgba(255,252,244,0));pointer-events:none}
-  .gl>*{position:relative;z-index:1}.gl b{font-weight:800}.gl b.g{color:#ffe0ae}.gl svg{width:24px;height:24px;color:#ffe3b5}.gl i{width:13px;height:13px;border-radius:50%}
-  .gl small{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:800;letter-spacing:.3px;color:#ffe0ae}.gl small svg{width:17px;height:17px}
+  .pill{position:absolute;z-index:6;display:flex;align-items:center;gap:8px;white-space:nowrap;height:34px;padding:0 17px 0 14px;border-radius:17px;color:#fff;font-size:15px;font-weight:800;letter-spacing:-.3px;background:#17130e;border:1px solid #8a6636;box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 22px rgba(211,165,102,.12)}
+  .pill i{width:7px;height:7px;border-radius:50%;background:#d3a566;box-shadow:0 0 7px #d3a566}
+  .pill.on{color:#1a1207;border:0;background:linear-gradient(100deg,#efcd94,#d3a566 60%,#c79550);box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 26px rgba(211,165,102,.42)}
+  .pill.on i{width:12px;height:12px;background:#1a1207;box-shadow:none}
   </style></head><body><div class="bg"></div>
   <svg class="line" width="${N * W}" height="${H}"><defs><filter id="b" x="-5%" y="-200%" width="110%" height="500%"><feGaussianBlur stdDeviation="9"/></filter></defs><path d="${d}" fill="none" stroke="#d3a566" stroke-width="12" opacity=".6" filter="url(#b)"/><path d="${d}" fill="none" stroke="#f3d6a2" stroke-width="2.600"/></svg>
-  ${slides}${glass}</body></html>`;
+  ${slides}${pills}</body></html>`;
 }
 (async () => {
   if (process.argv[2] === 'phones') return phones();
