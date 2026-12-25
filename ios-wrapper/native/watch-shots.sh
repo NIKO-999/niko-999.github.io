@@ -4,7 +4,7 @@ set -e
 OUT="$1"; HERE="$(cd "$(dirname "$0")" && pwd)"; APP="$(mktemp -d)/Solva.app"; ID=solva.watch.demo
 mkdir -p "$OUT" "$APP"; cp "$HERE"/Solvas/*.ttf "$APP/"
 SDK="$(xcrun --sdk watchsimulator --show-sdk-path)"
-xcrun --sdk watchsimulator swiftc -O -swift-version 5 -parse-as-library -D WATCH_DEMO -sdk "$SDK" -target arm64-apple-watchos9.0-simulator \
+xcrun --sdk watchsimulator swiftc -O -swift-version 5 -parse-as-library -D WATCH_DEMO -sdk "$SDK" -target $(uname -m)-apple-watchos9.0-simulator \
   "$HERE"/LiftWatch/*.swift "$HERE"/Solvas/*.swift -o "$APP/Solva"
 cat > "$APP/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>$ID</string><key>CFBundleExecutable</key><string>Solva</string><key>CFBundleName</key><string>Solva</string>
