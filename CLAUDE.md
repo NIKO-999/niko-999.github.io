@@ -166,7 +166,13 @@ Single-file apps that share a design system:
   samurai, Spartan) under a bar loaded with exactly that, sculpted in the page by `sqKit`.
   The plates match each lifter's belt and sleeves, on request: they were a gym's own red.
   Pounds have their own plates and pictures (`-lb`). The ids are out of order (180 is `sq6`)
-  because an id never changes; 143 became 140. The other lifts are to be done the same way.
+  because an id never changes; 143 became 140.
+  THE BENCH AND THE SHOULDER PRESS ARE FIGURES TOO, on request: `BP_SCENE`, the bench at 120
+  to 200 every 20 (bulldog, shark, tiger, Viking, machine), the press at 100, 120, 140 and 150
+  (bee, eagle, Valkyrie, Zeus). The bench always leans to whoever is looking (`K.lean`).
+  THE RARITY OF A LIFT GOES BY ITS WEIGHT, on request: a squat is Legendary at 120 and Mythic
+  past it, a bench Legendary at 100 and Mythic past it, a press Mythic from 100. The deadlift,
+  incline bench and row are still flat badges.
   THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
   low in its tier's colour (`.lf-cv-d`; a one of one's is orange). The gold plates

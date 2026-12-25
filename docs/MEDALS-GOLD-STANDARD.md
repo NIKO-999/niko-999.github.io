@@ -106,6 +106,20 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 - **There is a second set of pictures in pounds.** Render and make them again with `UNIT=lb`.
 - A figure from the front should have nothing hanging between its legs. Nor from behind: a tail that points straight back points at whoever is looking when it turns. Tails go to one side, and thin to a point (`K.tail`, a tube: anything that thin comes out of `K.sculpt` torn). Nothing glows below the belt.
 
+### Lying down and overhead
+
+`BP_SCENE` holds the bench (120 to 200) and the shoulder press (100, 120, 140, 150), and `bpKit` what they are made with, on top of `sqKit`:
+
+![The bench and the press](bench-press-standard.webp)
+
+- **`K.two`** bends any two bones between two places, and **`K.arms`** is a pair of arms holding a bar. The elbow is worked out, so a rep is a rep: a test checks that it bends past square and locks out.
+- **`K.bencher`** and **`K.presser`** are the whole lifter, given a width, a colour and feet. Then make the head, which is what makes it somebody.
+- **`K.lean`** tips the bench towards whoever is looking, whichever way it has been turned. From straight on, a bench press is the soles of two feet.
+- **Everybody wears shorts, a skirt or armour**, in their own colour with a gold hem (`K.hem`, `K.skirt`).
+- **A gold line is a thing, not paint** (`K.edge`, `K.sash`): thin painted lines smudge on anything sculpted.
+- **The third thing given to `K.paw` is a material**, not a colour. Two of these broke the page as they were put away.
+- **Rarity goes by the weight**, the owner's own rule: a squat is Legendary at 120 and Mythic past it, a bench Legendary at 100 and Mythic past it, a press Mythic from 100. A Mythic is never a flat badge, so give it a figure.
+
 ## Keeping it smooth
 
 A phone pays for every separate part it draws, over and over. Up to four badges move on the shelf at once.
