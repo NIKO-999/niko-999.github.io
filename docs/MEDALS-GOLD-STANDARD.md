@@ -20,12 +20,17 @@ A new medal is done when it can be put in these pictures and nobody would pick i
 
 This is a standard for **quality**, not a theme. A summer medal should not have snow on it. It should be as solid, as rich and as alive as these.
 
+The ten squat badges are the pattern for a lift: a figure doing the lift, under exactly the weight it is for. "Absolutely love these":
+
+![The squat ladder](squat-standard.webp)
+
 ## What the owner turned down, and why
 
 | Turned down | In their words | What it means |
 |---|---|---|
 | Flat medallions hanging on ribbons | "No I want it to be like the ice globe", "Like 3D" | A medal is a **thing**, not a disc with a picture on it |
 | Things of the day with no gym in them: a slot machine, a wishing lamp, a cat on the moon | "It can't just be random objects" | A medal is **about training**, and shows **how it is won** |
+| The same red plates on all ten squat badges, though a gym's 25 kg plates are red | "I don't like that color" | Don't let one loud colour run through a whole set, even a true one. Each badge has its own, matched to its lifter |
 | The right shapes in pale, matte colour | "I meant like the quality of [the] real badge" | Good modelling is not enough. The **finish** makes it precious instead of a toy |
 
 Of the Mythics they asked for "cleaner and not laggy". Clean means the object is the show: nothing is laid over it, and one soft light stands behind it. The lava, embers, rainbow rings and sparks that used to be drawn on top of the Mythics were all taken away.
@@ -84,6 +89,21 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 | `K.flat(colour)` | nearly matte, for wide flat faces |
 
 `A.hi` is true for the big version you open and false for the small moving one on the shelf. Use fewer parts when it is false.
+
+## A lift badge: a figure under the bar
+
+`SQ_SCENE` holds the squat ladder, a rung every 20 kg from 120 to 300, and `sqKit` everything it is made with. The other lifts should be built on it.
+
+- **Who is under the bar gets mightier as the weight does**, and the lift itself is done properly: the hip goes below the knee, and tapped it stands all the way up, or a lifter calls it half a rep. A test checks both.
+- **The bar is loaded with exactly what the badge says**, in kilos and in pounds (`K.load`), and hangs a little lower at the ends the heavier it is.
+- **`K.sculpt([...])` is clay.** `K.E` is a lump and `K.C` a limb; they melt into one another and are skinned once, with shadow where they meet and paint where you say. Use it for anything alive.
+- **`K.squatter`** works the knees out from where the hips are. **`K.lifter`** adds the body they share, the belt (`K.girdle`) and the sleeves (`K.cuff`), both felt round the body so they never float.
+- **`K.pm`** is the plates' colour: the third thing given to `sqKit`. Match the belt and sleeves.
+- **Stone and fire:** the golem's fire is painted by how far it is from the nearest stone, dark at the edge and hot between. One flat orange looked like cut paper.
+- **`K.word`** cuts letters out in gold; **`K.block`** is a box with soft edges in 44 triangles.
+- **Leave out what cannot be seen.** Plates between two others are only a rim. That and the boxes were three quarters of the weight.
+- **There is a second set of pictures in pounds.** Render and make them again with `UNIT=lb`.
+- A figure from the front should have nothing hanging between its legs. Nor from behind: a tail that points straight back points at whoever is looking when it turns. Tails go to one side, and thin to a point.
 
 ## Keeping it smooth
 
