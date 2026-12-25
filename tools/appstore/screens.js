@@ -32,7 +32,7 @@ const CY = (() => { const d = {}, sx = {}; const run = (m, a, n) => { for (let i
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   await Promise.all(WHAT.map(async (w) => {
-    const rec = Object.assign({}, ['home', 'targets', 'coach', 'trend', 'cal', 'friends', 'swap', 'max', 'easy', 'pair', 'day', 'freeze', 'cardio', 'class', 'goals', 'share', 'paste'].includes(w) ? strong(NOW) : {}, w === 'plans' ? { focus: [] } : {},  w === 'cycle' ? { sex: 'f', cy: CY } : {});
+    const rec = Object.assign({}, ['home', 'targets', 'coach', 'trend', 'cal', 'friends', 'swap', 'max', 'easy', 'pair', 'day', 'freeze', 'cardio', 'class', 'goals', 'share', 'paste', 'rest'].includes(w) ? strong(NOW) : {}, w === 'plans' ? { focus: [] } : {},  w === 'cycle' ? { sex: 'f', cy: CY } : {});
     if (w === 'easy') rec.ft = Object.fromEntries(rec.wo.slice(-3).map((x) => [x.id, ['fast']]));
     const p = await openApp({ mode: 'dark', skin: SKIN, dpr: DPR, rec, date: DATE });
     /* the session is called what the owner asked for, wherever today's is named; the split a sentence builds keeps its own Legs A */
@@ -52,6 +52,7 @@ const CY = (() => { const d = {}, sx = {}; const run = (m, a, n) => { for (let i
       const seen = (sel, t) => p.evaluate(([q, t]) => { const b = [...document.querySelectorAll(q)].filter((x) => x.offsetParent && new RegExp(t, 'i').test((x.getAttribute('aria-label') || '') + ' ' + x.textContent.trim())).pop(); if (!b) throw new Error('no ' + t); b.click(); }, [sel, t]).then(() => wait(1000));
       const quiet = () => p.addStyleTag({ content: '.lf-toast{display:none!important}' });
       if (w === 'freeze') { await quiet(); await p.go('cal'); await wait(600); await seen('button', 'freezes? ready'); await seen('button', 'This week'); await wait(1500); await shot(); }
+      if (w === 'rest') { await p.click('#lfGo'); await wait(1200); await tick('Hack squat', 1); await p.evaluate(() => window.__go(277000)); await wait(1800); await call(); await shot(); console.log(await p.evaluate(() => { const r = document.querySelector('.lf-rs-l').closest('div[class*="lf-rest"],#lfRest,.lf-rs') || document.querySelector('.lf-rs-l').parentElement.parentElement; const b = r.getBoundingClientRect(); return r.className + r.id + [b.x, b.y, b.width, b.height].map(Math.round); })); }
       if (w === 'cardio') { await seen('button', '^ ?Log cardio$'); await shot(); }
       if (w === 'class') { await p.go('lib'); await wait(500); await p.click('#lfActOpen'); await wait(1300); await shot(); }
       if (w === 'goals') { await p.go('lib'); await wait(500); await p.click('#lfTgCard'); await wait(1200); for (const n of ['Low', 'Standard']) { await p.evaluate((n) => [...document.querySelectorAll('.lf-sheet button')].filter((b) => b.offsetParent && b.textContent.trim() === n)[0].click(), n); await wait(600); }

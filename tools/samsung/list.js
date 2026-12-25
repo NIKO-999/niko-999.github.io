@@ -1,12 +1,12 @@
 /* THE FIVE SAMSUNG ADS, a line each. On request ("make the pain point shine a lot more and where we solve that issue") the first two open on a pain, in the biggest letters on the page, then the answer in Ember; the other three just say it ("I don't want every single one to be a pain point"),
    and the part of the app that answers it comes forward off the phone, lit, while the rest of the screen goes quiet.
-   "Show different features than what we're showing here": swapping a machine, 20 minutes, the easier week, your max and the superset were here for an hour and gave up their places.
+   "Show different features than what we're showing here": swapping a machine, 20 minutes, the easier week, your max and the superset were here for an hour and gave up their places. So did "Coach sent a wall of text?" ("that one's boring"), and "They count too" is not to be said.
    "Don't re use what we've already used": no line and no screen here is in another ad, story, store photo or the site. Not Describe your split, the plans, Just Solva, Know what to train or Still not growing. Look there before adding one.
    Every one stands alone, so every one has the grey "Coming soon" line and the name at its foot. s: the screen; r past 90 shows the back; f: the part that solves it - r: where it is on a 402 wide screen, q: its corner, z: how much bigger it comes, x, y: how far it moves. */
 const SOON = 'Coming soon to Samsung.';
 module.exports = { samsung: { name: 'Solva', icon: 'lift/icon-512.png', floor: 1548, z: .38, Y: 1682, list: [
   { n: '1-freeze', name: 1, h: ['Life got<br>in the way?', 'Your streak is safe.', SOON], p: [{ s: 'freeze', r: 24, k: 376, f: [{ r: [17, 252, 368, 52], q: 16, z: 1.62, y: 6 }, { r: [17, 594, 368, 54], q: 16, z: 1.62, y: -40 }] }] },
-  { n: '2-paste', name: 1, h: ['Coach sent<br>a wall of text?', 'Paste it. Done.', SOON], p: [{ s: 'paste-in', x: -236, r: -29, k: 360, f: { r: [20.5, 544.5, 361, 147], q: 18, z: 1.3 } }, { s: 'paste', x: 236, r: 29, k: 360, f: { r: [19.5, 151, 363, 464], q: 19, z: 1.24 } }] },
-  { n: '3-count', name: 1, h: ['Runs. Yoga.', 'They count too.', SOON], p: [{ s: 'cardio', x: -236, r: -29, k: 360, f: { r: [16, 372, 370, 306], q: 24, z: 1.27, y: -60 } }, { s: 'class', x: 236, r: 29, k: 360, f: { r: [16, 372, 370, 306], q: 24, z: 1.27, y: -60 } }] },
+  { n: '2-reel', name: 1, h: ['Just one<br>more reel?', 'Solva calls time.', SOON], p: [{ s: 'rest', r: -24, k: 376, f: { r: [9, 766, 384, 80], q: 20, z: 1.66, y: -240 } }] },
+  { n: '3-count', name: 1, h: ['Runs. Yoga.', 'Log it all.', SOON], p: [{ s: 'cardio', x: -236, r: -29, k: 360, f: { r: [16, 372, 370, 306], q: 24, z: 1.27, y: -60 } }, { s: 'class', x: 236, r: 29, k: 360, f: { r: [16, 372, 370, 306], q: 24, z: 1.27, y: -60 } }] },
   { n: '4-target', name: 1, h: ['Every muscle,', 'on target.', SOON], p: [{ s: 'goals', r: -24, k: 376, f: { r: [12, 299, 378, 239], q: 20, z: 1.62, y: 10 } }] },
   { n: '5-post', name: 1, h: ['Train it.', 'Post it.', SOON], p: [{ s: 'share', x: -200, r: 157, k: 368, z: -120, pen: 1 }, { s: 'share', x: 210, r: 26, k: 376, f: { r: [120.5, 185.5, 161, 288], q: 8, z: 2.25, x: -26, y: 110 } }] }] } };
