@@ -7,10 +7,10 @@ const N = 390;
   await o.p.evaluate(async (A) => {
     for (const s of A.film.flat()) await tex(s);
     $('ic').src = '/' + A.icon; await $('ic').decode(); ending(A); const go = $('ct').firstChild, END = [$('big'), go, $('only')].filter(Boolean); if (go) $('ct').innerHTML = '';
-    $('ct').innerHTML = '<div class="cta ' + A.cta[0] + '" style="position:absolute" id="c1">' + A.cta[1] + '</div>'; if (go) $('ct').append(go);
+    $('ct').innerHTML = '<div class="cta ' + A.cta[0] + '" id="c1">' + A.cta[1] + '</div>'; if (go) $('ct').append(go);
     const cl = (x) => Math.max(0, Math.min(1, x)), io = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, out = (x) => 1 - Math.pow(1 - x, 4), sg = (t, a, b) => cl((t - a) / (b - a));
     /* when the phones turn, and when it ends */
-    const TURN = [3.35, 6.55], D = 1.25, LAST = 9.7, H = A.heads.map((h, i) => { say(h, { fs: h[2] ? h[2] : 0 }); const e = $('tx').firstChild; e.querySelectorAll('p').forEach((x) => x.remove()); return e.cloneNode(true); });
+    const TURN = [3.35, 6.55], D = 1.25, LAST = 9.7, H = A.heads.map((h, i) => { say(h); const e = $('tx').firstChild; e.querySelectorAll('p').forEach((x) => x.remove()); return e.cloneNode(true); });
     $('tx').innerHTML = ''; H.forEach((e) => $('tx').append(e));
     window.frame = (t) => {
       const i = t < TURN[0] + D / 2 ? 0 : t < TURN[1] + D / 2 ? 1 : 2, bye = sg(t, LAST, LAST + .95), inn = out(sg(t, -.35, 1.35));
@@ -21,7 +21,7 @@ const N = 390;
       pose(L, bye < 1 ? 1 : 0); ['ph', 'rf', 'pool', 'floor'].forEach((q) => { $(q).style.opacity = q === 'rf' || q === 'ph' ? dim : dim * .999; }); $('wall').style.opacity = .8 + .2 * out(sg(t, 0, 1.2));
       H.forEach((e, j) => { const a = j ? TURN[j - 1] + D * .52 : -.35, b = j < 2 ? TURN[j] + .02 : LAST; const v = out(sg(t, a, a + .7)), g = io(sg(t, b, b + .42)), o = Math.min(v, 1 - g); e.style.opacity = o; e.style.transform = 'translateY(' + ((1 - v) * 46 - g * 40) + 'px)'; e.style.visibility = o > .002 ? '' : 'hidden'; });
       const c = $('c1'), co = Math.min(out(sg(t, .55, 1.2)), 1 - io(sg(t, LAST, LAST + .4))); c.style.opacity = co; c.style.transform = 'translate(-50%,' + (1 - out(sg(t, .55, 1.2))) * 40 + 'px)';
-      const E0 = LAST + .75, u = out(sg(t, E0, E0 + .8)); $('end').style.visibility = u > 0 ? 'visible' : 'hidden'; lock(A, io(sg(t, E0 + .5, E0 + 1.35)), (1 - u) * 130, cl(u * 1.4));
+      const E0 = LAST + .75, u = out(sg(t, E0, E0 + .8)); $('end').style.visibility = u > 0 ? 'visible' : 'hidden'; $('ring').style.opacity = u; $('ring').style.transform = 'scale(' + (.93 + .07 * u) + ')'; lock(A, io(sg(t, E0 + .5, E0 + 1.35)), (1 - u) * 60, cl(u * 1.4));
       END.forEach((e, j) => { const v = out(sg(t, E0 + 1.05 + j * .16, E0 + 1.7 + j * .16)); e.style.opacity = v; e.style.transform = (e === go ? 'translate(-50%,' : 'translate(0,') + (1 - v) * 40 + 'px)'; });
     };
   }, A);

@@ -17,11 +17,10 @@ async function open(Q) {
       for (const x of q.p || []) await tex(x.s);
       $('im').innerHTML = $('ct').innerHTML = $('tx').innerHTML = ''; $('end').style.visibility = q.end ? 'visible' : 'hidden';
       pose(q.p || [], q.end ? 0 : 1);
-      if (q.pills) $('im').innerHTML = q.pills;
       if (q.watch) { $('im').innerHTML = '<img src="/__r/watch-back.png" class="w" style="position:absolute;left:92px;top:560px;width:600px"><img src="/__r/watch-front.png" class="w" style="position:absolute;left:352px;top:806px;width:712px">'; }
-      const C = '<div class="cta ' + A.cta[0] + '" style="position:absolute;VV">' + A.cta[1] + '</div>';
+      const C = '<div class="cta ' + A.cta[0] + '" style="VV">' + A.cta[1] + '</div>';
       if (q.end) { $('ic').src = '/' + A.icon; lock(A); ending(A); }
-      else { say(q.h, { fs: q.fs }); $('ct').innerHTML = C.replace('VV', ''); }
+      else { say(q.h); $('ct').innerHTML = C.replace('VV', ''); }
       await Promise.all([...document.images].filter((i) => i.src).map((i) => i.decode()));
     }, [A, q]);
     await p.screenshot({ path: DIR + '/out/' + k + '/' + q.n + '.png' }); };
