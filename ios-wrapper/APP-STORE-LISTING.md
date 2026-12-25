@@ -1,31 +1,60 @@
 # App Store listing (copy these into App Store Connect)
 
 **Name:** Solva
-**Subtitle:** Log sets. Beat last time.
+**Subtitle (30 characters):** Workout Tracker & Gym Log
 **Category:** Health & Fitness (secondary: Sports)
 **Age rating:** 4+ (answer No to everything)
 **Price:** Free
 **Privacy policy URL:** https://niko-999.github.io/lift/privacy.html
 **Support URL:** https://github.com/NIKO-999/niko-999.github.io/issues
-**Keywords (100 characters):** gym,workout,log,tracker,lifting,weights,sets,reps,strength,training,progress,fitness,streak
+**Keywords (100 characters):** lifting,weights,strength,fitness,training,planner,exercise,routine,split,muscle,reps,streak,progress
 
-**Promotional text:**
-Your last session beside every set. Log it fast, see where you are going.
+**Promotional text (170 characters):**
+See last time's weight and reps beside every set, and know what to try next. Track your progress, follow a plan and compete with friends.
 
 **Description:**
-Solva is a workout log that gets out of your way.
+Solva is a workout tracker that gets out of your way. Log a set at a time with last time's weight and reps right beside it, and one tap fills in what to try next.
 
-Log a set at a time with last time's weight and reps right beside it. A smart suggestion tells you what to try next, and one tap fills it in.
+TRACK EVERY REP
+- Your plan for today, with sets, reps and rest times
+- Warm-ups and drop sets built into your workouts
+- A rest timer that starts when you finish a set
+- Log your sets from your Apple Watch
 
+FIND YOUR SPLIT
+- Describe how you want to train and Solva builds your split
+- Or pick one of 16 ready-made plans
+- Change any day, exercise or set to suit you
+
+MEASURE YOUR PROGRESS
+- See which lifts are going up and which are stuck
+- Volume, sets and workouts, with charts over time
 - A calendar of every day you trained
-- Rest timer that keeps going with the screen off
-- Plans for the week, warm-ups and drop sets
-- Personal records and streaks
-- Badges to earn, from bronze up to mythic
-- Share a clean card of your workout
-- Friends: compare how often you train, never what you lifted
+- Personal records and weekly streaks
 
-No ads, no tracking. Friends is optional and off until you turn it on.
+TRAIN WITH YOUR CYCLE
+- Log your period and symptoms
+- See your cycle beside your training
+- Choose an easier week when you need one
+
+COMPETE WITH FRIENDS
+- See who's in front this week
+- Send reactions to your friends' workouts
+
+EARN MEDALS
+- More than a hundred to earn, many of them in 3D
+- Monthly medals for the months you showed up
+- Showcase your best on your profile
+
+SHARE IT
+- Workout photos and stickers for your stories
+
+Your training. Your progress. Your milestones.
+
+**What's new:**
+- Legendary medals rebuilt in 3D
+- Chocolate, a new app colour with its own icon
+- Fixes and improvements
 
 **App Privacy (nutrition label):**
 - Data collected: only if Friends is on or Solva Food is connected. Friends: "User Content > Other user content" (the display name) and "Usage Data > Product interaction" (training counts). Solva Food: "Health & Fitness > Fitness" (workouts, minutes and sets a day) and "Health & Fitness > Health" (latest body weight). Linked to identity: No. Used for tracking: No. Purpose: App functionality.
