@@ -32,3 +32,8 @@ jobs:
         with:
           name: watch-screens-${{ matrix.os }}
           path: ${{ runner.temp }}/shots
+      # small copies in the log as well, for reading them where the artifact's own host cannot be reached
+      - name: The pictures, in the log
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/shots" && for f in *.png; do sips -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" >/dev/null; echo "IMG ${f%.png}"; base64 -b 1000 -i "${f%.png}.jpg"; echo "END"; done

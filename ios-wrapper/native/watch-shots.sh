@@ -21,11 +21,12 @@ shoot() { # device type, short name, then the screens
   done; done
   xcrun simctl delete "$D"
 }
-TYPES="$(xcrun simctl list devicetypes | grep 'Apple Watch')"; echo "$TYPES"
-pick() { echo "$TYPES" | grep -E "$1" | tail -1 | sed -E 's/.*\((com\.apple[^)]*)\).*/\1/'; }
+# newest first, as simctl lists them: the oldest have no simulator any more
+TYPES="$(xcrun simctl list devicetypes | grep 'Apple Watch')"
+pick() { echo "$TYPES" | grep -E "$1" | head -1 | sed -E 's/.*\((com\.apple[^)]*)\).*/\1/'; }
 ALL="today week set rest ready all done set-long today-long"
-(LOOKS="gold solvas" shoot "$(pick '\(46mm\)|\(45mm\)')" big $ALL) &
+(LOOKS="gold solvas" shoot "$(pick '\(46mm\)')" big $ALL) &
 A=$!
-(LOOKS="gold solvas" shoot "$(pick '\(41mm\)|\(42mm\)|\(40mm\)')" small $ALL) &
+(LOOKS="gold solvas" shoot "$(pick '\(40mm\)')" small $ALL) &
 B=$!
 wait $A; wait $B; ls "$OUT"
