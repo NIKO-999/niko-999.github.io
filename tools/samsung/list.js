@@ -9,4 +9,4 @@ module.exports = { samsung: { name: 'Solva', icon: 'lift/icon-512.png', floor: 1
   { n: '2-reel', name: 1, h: ['Just one<br>more reel?', 'Solva calls time.', SOON], p: [{ s: 'rest', r: -24, k: 376, f: { r: [9, 766, 384, 80], q: 20, z: 1.66, y: -240 } }] },
   { n: '3-count', name: 1, h: ['Runs. Yoga.', 'Log it all.', SOON], p: [{ s: 'cardio', x: -236, r: -29, k: 360, f: { r: [16, 372, 370, 306], q: 24, z: 1.27, y: -60 } }, { s: 'class', x: 236, r: 29, k: 360, f: { r: [16, 372, 370, 306], q: 24, z: 1.27, y: -60 } }] },
   { n: '4-target', name: 1, h: ['Every muscle,', 'on target.', SOON], p: [{ s: 'goals', r: -24, k: 376, f: { r: [12, 299, 378, 239], q: 20, z: 1.62, y: 10 } }] },
-  { n: '5-post', name: 1, h: ['Train it.', 'Post it.', SOON], p: [{ s: 'share', x: -200, r: 157, k: 368, z: -120, pen: 1 }, { s: 'share', x: 210, r: 26, k: 376, f: { r: [120.5, 185.5, 161, 288], q: 8, z: 2.25, x: -26, y: 110 } }] }] } };
+  { n: '5-post', name: 1, h: ['Train it.', 'Post it.', SOON], p: [{ s: 'share', x: -200, r: 157, k: 368, z: -120, pen: 1 }, { s: 'share', x: 210, r: 26, k: 376, f: { r: [120.8, 185.8, 160.4, 287.4], q: 12.5, z: 2.25, x: -26, y: 110 } }] }] } };
