@@ -139,7 +139,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     // ── The Home Screen icon follows the app's colour. An empty name is the one the app ships with. iOS shows its own note each time it changes, so it is only asked when it would really change.
     @objc func setIcon(_ call: CAPPluginCall) {
         let asked = call.getString("name") ?? ""
-        let known = ["AppIcon-Gold", "AppIcon-Graphite", "AppIcon-Ember", "AppIcon-Green", "AppIcon-Teal", "AppIcon-Pink", "AppIcon-Solvas"]
+        let known = ["AppIcon-Violet", "AppIcon-Gold", "AppIcon-Graphite", "AppIcon-Ember", "AppIcon-Green", "AppIcon-Teal", "AppIcon-Pink", "AppIcon-Solvas"]
         let name: String? = known.contains(asked) ? asked : nil
         DispatchQueue.main.async {
             guard UIApplication.shared.supportsAlternateIcons else { call.resolve(["ok": false]); return }

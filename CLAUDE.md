@@ -147,6 +147,9 @@ Single-file apps that share a design system:
   is one of seven (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink); it
   dresses the app, share cards and widgets, changes the Home Screen icon
   (`setIcon` on the plugin, only ever on a press) and is never sent.
+  GOLD IS THE ICON IN THE BUILD AND WHAT SOMEBODY NEW STARTS ON, on request (it was
+  violet, now `AppIcon-Violet`); `AppIcon-Gold` stays for whoever had picked it, and
+  nobody's own app colour moves.
   `lift.accent.v1` is the one bar of hues, plus earned colours: your name's dot,
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
@@ -652,7 +655,7 @@ Single-file apps that share a design system:
   glow as Lift's in gold where Lift's is violet, so the two read as siblings: both are written
   to every size by `tools/make-icons.js`, never edited by hand.
   GOLD IS THE ONE IT STARTS ON AND THE ONE THE APP STORE SHOWS, on request
-  (Solva stays violet): the built-in iPhone icon, the website's icons, the
+  (Solva has followed): the built-in iPhone icon, the website's icons, the
   picker and the widgets of a phone that has chosen nothing. Violet has a name
   of its own (`AppIcon-Violet`), and `AppIcon-Gold` stays in the build for
   anybody who had picked it.
