@@ -1054,8 +1054,8 @@ const freeze = (at) => `(() => {
     ok('and counts what it had already won as seen', seen && seen.first === 1 && seen.wo10 === 1 && seen.pr === 1 && !seen.st4, seen);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const shelf = await page.$$eval('#lfBadges .lf-bdi', (x) => x.map((e) => e.querySelector('b').textContent + ':' + e.querySelector('span').textContent));
-    ok('the shelf shows every badge, with the day it was won or how far along', shelf.length === 239 && shelf.includes('First workout:5 Oct') && shelf.includes('Week goal hit:9 Oct') && shelf.includes('10 workouts:26 Oct') && shelf.includes('First PR:26 Oct') && shelf.includes('4-week streak:3 / 4') && shelf.includes('50 workouts:10 / 50'), shelf);
-    ok('and counts them', /4 of 239/.test(await page.textContent('#lfBadges')));
+    ok('the shelf shows every badge, with the day it was won or how far along', shelf.length === 245 && shelf.includes('First workout:5 Oct') && shelf.includes('Week goal hit:9 Oct') && shelf.includes('10 workouts:26 Oct') && shelf.includes('First PR:26 Oct') && shelf.includes('4-week streak:3 / 4') && shelf.includes('50 workouts:10 / 50'), shelf);
+    ok('and counts them', /4 of 245/.test(await page.textContent('#lfBadges')));
     ok('a badge not yet won carries its progress ring', await page.locator('#lfBadges .lf-coin[data-b="wo50"] .lf-bdr').count() === 1 && await page.locator('#lfBadges .lf-coin[data-b="first"] .lf-bdr').count() === 0);
     await page.click('#lfBadges .lf-coin[data-b="wo10"]'); await page.waitForTimeout(60);
     ok('it opens at once, its picture holding the stage while the live award is built', await page.locator('.lf-cv .lf-cv-ph, .lf-cv canvas.is-on').count() >= 1);
@@ -1099,9 +1099,9 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     ok('nothing on You folds open and shut', await page.locator('#lfYou .lf-fold, #lfYou button[aria-expanded]').count() === 0);
     ok('it is goals and one list of six, each an icon and a short word, with no body weight on it', await page.locator('#lfBw').count() === 0 && await page.locator('#lfTargets').count() === 1 && (await page.locator('#lfMenu .lf-rowl b').allTextContents()).join() === 'Targets,Appearance,Badges,Medals,Solva Food,Settings', await page.locator('#lfMenu .lf-rowl b').allTextContents());
-    ok('a shelf builds nothing until its row is pressed', await page.locator('.lf-coin').count() === 0 && /of 239/.test(await page.getAttribute('#lfBadges', 'aria-label')), await page.getAttribute('#lfBadges', 'aria-label'));
+    ok('a shelf builds nothing until its row is pressed', await page.locator('.lf-coin').count() === 0 && /of 245/.test(await page.getAttribute('#lfBadges', 'aria-label')), await page.getAttribute('#lfBadges', 'aria-label'));
     await page.click('#lfBadges'); await settle(page);
-    ok('pressing a row opens its screen, the hidden ones a question mark each', await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count() === 220 && await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count() === 19, [await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count(), await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count()]);
+    ok('pressing a row opens its screen, the hidden ones a question mark each', await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count() === 226 && await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count() === 19, [await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count(), await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count()]);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfSet'); await settle(page);
     await page.click('#lfUnit'); await settle(page);
@@ -1888,7 +1888,7 @@ const freeze = (at) => `(() => {
     const wo = [{ id: 'o0', d: '2026-10-05', s: 1, e: 2, n: 'Legs', x: [{ id: 'squat', n: 'Squat', sets: [{ w: 100, r: 10 }] }] }];
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo });
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    ok('without the link there is no owner badge on the shelf', await page.locator('#lfBadges .lf-coin[data-b="owner"]').count() === 0 && await page.locator('#lfBadges .lf-coin').count() === 220);
+    ok('without the link there is no owner badge on the shelf', await page.locator('#lfBadges .lf-coin[data-b="owner"]').count() === 0 && await page.locator('#lfBadges .lf-coin').count() === 226);
     await page.goto(URL + '#owner-k7q4x9lz'); await page.waitForTimeout(1500);
     ok('the link is spent: the hash leaves the address bar', await page.waitForFunction(() => location.hash === '' && /^\d{4}-\d\d-\d\d$/.test(localStorage.getItem('lift.owner.v1') || ''), null, { timeout: 10000 }).then(() => true, () => false));
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
@@ -2832,14 +2832,15 @@ const freeze = (at) => `(() => {
     });
     const pg3 = await c3.newPage();
     await pg3.goto(URL); await pg3.waitForTimeout(600);
-    /* A SHAPE FOR EACH RARITY took over from a picture for each badge: what is told apart now is the tier, by its silhouette and its colour; Mythic and hidden ones keep a look of their own */
+    /* A SHAPE FOR EACH RARITY took over from a picture for each badge: what is told apart now is the tier, by its silhouette and its colour; Mythic and hidden ones keep a look of their own, and so does the squat ladder, which is ten figures under a bar */
     const r3 = await pg3.evaluate(() => {
-      const t = {}, own = {}; __t.lfBadges().forEach((x) => { x.d = __t.ymd(__t.today()); const s = __t.bdSpec(x), r = x.b.r; if (r === 'm' || r === 'h' || r === 'x') (own[r] = own[r] || new Set()).add([s.sh, s.fx || '', s.pt || '', s.c || '', s.gl].join('|')); else (t[r] = t[r] || new Set()).add(s.sh + ' ' + s.c); });
+      const t = {}, own = {}, fig = []; __t.lfBadges().forEach((x) => { x.d = __t.ymd(__t.today()); const s = __t.bdSpec(x), r = x.b.r; if (r === 'm' || r === 'h' || r === 'x') (own[r] = own[r] || new Set()).add([s.sh, s.fx || '', s.pt || '', s.c || '', s.gl].join('|')); else if (s.sh === 'scene') fig.push(x.b.id); else (t[r] = t[r] || new Set()).add(s.sh + ' ' + s.c); });
       const n = {}; __t.lfBadges().forEach((x) => { n[x.b.r] = (n[x.b.r] || 0) + 1; });
-      return { n, tiers: Object.keys(t).map((k) => [...t[k]]), own: { m: own.m.size, h: own.h.size }, days: __t.lfBadges().filter((x) => /^d\d+$/.test(x.b.id)).map((x) => x.b.id + x.b.r).join() };
+      return { n, fig: fig.sort().join(), tiers: Object.keys(t).map((k) => [...t[k]]), own: { m: own.m.size, h: own.h.size }, days: __t.lfBadges().filter((x) => /^d\d+$/.test(x.b.id)).map((x) => x.b.id + x.b.r).join() };
     });
     const flat = r3.tiers.map((q) => q[0].split(' '));
     ok('each of the five tiers under Mythic is one silhouette in one colour, and no two tiers share either', r3.tiers.length === 5 && r3.tiers.every((q) => q.length === 1) && new Set(flat.map((q) => q[0])).size === 5 && new Set(flat.map((q) => q[1])).size === 5, r3.tiers);
+    ok('and the only figures among them are the squat ladder below Mythic', r3.fig === 'sq2,sq3,sq4,sq5,sq6,sq7,sq8', r3.fig);
     ok('no two hidden badges look alike, and no two Mythics', r3.own.h === r3.n.h && r3.own.m === r3.n.m, [r3.own, r3.n]);
     ok('the day streaks kept are thirty, a hundred and two hundred, a tier up each time', r3.days === 'd30c,d100u,d200r', r3.days);
     await c3.close();

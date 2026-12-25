@@ -6,7 +6,7 @@ const mode = process.argv[2] || 'earned'; // earned | locked
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const c = await b.newContext({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
-  await c.addInitScript(`localStorage.setItem('lift.v1', JSON.stringify({unit:'kg',goal:3,wkSum:'9999-12-31',wkDone:'9999-12-31',tour:true,mseen:{wo:1e9,vol:1e12,pr:1e9,lv:99,u:[]}}));`);
+  await c.addInitScript(`localStorage.setItem('lift.v1', JSON.stringify({unit:'${process.env.UNIT === 'lb' ? 'lb' : 'kg'}',goal:3,wkSum:'9999-12-31',wkDone:'9999-12-31',tour:true,mseen:{wo:1e9,vol:1e12,pr:1e9,lv:99,u:[]}}));`);
   const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/lift/index.html', async (r) => {
     let t = fs.readFileSync('/home/user/niko-999.github.io/lift/index.html', 'utf8');
