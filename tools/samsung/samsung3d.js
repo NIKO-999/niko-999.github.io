@@ -1,8 +1,9 @@
-/* The Samsung: a Galaxy-style phone (crisp flat sides, tight corners, a punch-hole camera, three black lenses on one raised pill and two beside it, a pen), matched to a picture the owner sent,, made from tools/iphone/phone3d.js
+/* The Samsung: a Galaxy-style phone (crisp flat sides, tight corners, a punch-hole camera, three black lenses on one raised pill and two beside it, a pen), matched to a picture the owner sent, made from tools/iphone/phone3d.js
    and used the same way. README.md beside this has how to show it.
-   SAMSUNG3D(renderer, brand) -> pen, word and { group, screen, island, glass, setAccent, dispose }
+   No logo and no brand text: the word on the back was taken off on request.
+   SAMSUNG3D(renderer) -> pen and { group, screen, island, glass, setAccent, dispose }
    Units: the lit screen is exactly 1 x 2.163 at z = 0, centred. y up, z to the viewer; the body goes back from z = 0. */
-window.SAMSUNG3D = function (renderer, brand) {
+window.SAMSUNG3D = function (renderer) {
   'use strict';
   const T = THREE, PI = Math.PI;
   const SW = 1, SH = 2.163, SR = .046;         // lit screen
@@ -216,17 +217,13 @@ window.SAMSUNG3D = function (renderer, brand) {
   group.add(island);
   const glass = new T.Mesh(flat(HW + BZ - .005, HH + BZ - .005, SR + BZ - .005, SEG), M.sheen); glass.position.z = .002; glass.renderOrder = 2; glass.name = 'glass'; group.add(glass);
 
-  // the word on the back, a shade off the glass, as theirs is: brand = false leaves it off
-  const wc = document.createElement('canvas'), wx = wc.getContext('2d'); wc.width = 1024; wc.height = 160; wx.font = '700 128px Inter, Arial, sans-serif'; wx.textAlign = 'center'; wx.textBaseline = 'middle'; wx.fillStyle = '#fff'; if ('letterSpacing' in wx) wx.letterSpacing = '10px'; wx.fillText('SAMSUNG', 512, 84);
-  const wt = new T.CanvasTexture(wc); wt.anisotropy = 8; const wm = std({ color: '#0c0c0e', metalness: .6, roughness: .25 }); wm.alphaMap = wt; wm.transparent = true; wm.depthWrite = false;
-  const word = new T.Mesh(new T.PlaneGeometry(.42, .0656), wm); word.rotation.y = PI; word.position.set(0, -.735, zb - .0022); word.visible = brand !== false; group.add(word); geos.push(word.geometry);
   // the pen, standing beside the back and leaning on it; hidden until asked for
   const pen = new T.Group(), penM = std({ color: '#77787e', metalness: .85, roughness: .4 }), pl = (pts, sq) => { const g = new T.LatheGeometry(pts.map(q => new T.Vector2(q[0], q[1])), 40), o = new T.Mesh(g, penM); o.scale.z = sq; geos.push(g); pen.add(o); };
   pl([[0, 0], [.004, .002], [.006, .035], [.0125, .04], [.030, .15], [.034, .19], [.034, 1.27], [.031, 1.275], [.0, 1.276]], .78); pl([[.0, 1.27], [.022, 1.27], [.022, 1.335], [.034, 1.337], [.035, 1.352], [.030, 1.357], [0, 1.357]], .78);
   { const c = rrect(.0125, .05, .0124, 8), g = new T.ExtrudeGeometry(new T.Shape(ring(c, 0)), { depth: .003, bevelEnabled: true, bevelSize: .002, bevelThickness: .002, bevelSegments: 3 }), o = new T.Mesh(g, penM); o.position.set(0, .42, -.0265); o.rotation.y = PI; geos.push(g); pen.add(o); }
   pen.position.set(.80, -YO, -D / 2); pen.rotation.z = Math.atan2(.225, 1.33); pen.visible = false; group.add(pen);
 
-  return { group, screen, island, glass, pen, word, triangles: tris,
+  return { group, screen, island, glass, pen, triangles: tris,
     setAccent(hex) { uAcc.value.set(hex).convertSRGBToLinear(); },
-    dispose() { geos.forEach(g => g.dispose()); Object.keys(M).forEach(k => M[k].dispose()); screen.material.dispose(); island.material.dispose(); eyeM.dispose(); rimM.dispose(); wt.dispose(); wm.dispose(); penM.dispose(); dotM.dispose(); envRT.dispose(); } };
+    dispose() { geos.forEach(g => g.dispose()); Object.keys(M).forEach(k => M[k].dispose()); screen.material.dispose(); island.material.dispose(); eyeM.dispose(); rimM.dispose(); penM.dispose(); dotM.dispose(); envRT.dispose(); } };
 };
