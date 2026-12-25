@@ -20,7 +20,8 @@ const BASE=`.pin,.more,.vine{position:fixed!important;inset:0!important;height:1
 .crd{position:absolute;z-index:12;left:8px;right:8px;text-align:center;font-size:10px;line-height:1.4;color:#8b8b93;white-space:nowrap}.xs4 li>div>p{text-wrap:balance}
 .typing .mkb{display:none}.typing .mk .ask{flex:none}
 .bio{position:absolute;left:0;right:0;z-index:6;text-align:center;font-size:15px;color:#fff;display:none}
-.fin footer{display:none!important}*:focus,*:focus-visible{outline:none!important}`;
+.fin footer{display:none!important}*:focus,*:focus-visible{outline:none!important}
+/* where the gym numbers come from is said on the website and left off here, on request */#gw small{display:none}`;
 /* all seven days in the picture: the rows close up by a few pixels */
 const SPLIT=`.mk .dy{line-height:1.22!important;padding-block:3px!important}.dw{margin-top:5px!important}.dw:first-child{margin-top:0!important}#sp .mk{padding:14px 16px!important}#sp .mk b{margin-bottom:8px}#sp .gq b{margin:0!important}.sg{margin-bottom:10px!important}.sg span{padding:7px 0!important}.bt{padding:12px!important;margin-top:12px!important}`;
 /* the site's own look picker (index.html). Its rules are read out of that file rather than copied */
@@ -33,7 +34,7 @@ const SHEET=`body{--on:#fff;--cardx:#17171a;--linex:#2c2c32;--dimx:#a3a3ab}body.
 const POST={w:432,h:576,dpr:2.5,wr:258,css:BASE+SPLIT+SHEET+`#igb{left:18px;top:15px;gap:8px;font-size:15.5px}#igb img{width:29px}
 #caps .cap,#gw .cap{top:62px!important}.ph{top:208px;width:234px;min-width:0;margin-left:-117px}
 .tm{padding:90px 26px 30px}
-#gc{height:480px;top:160px;bottom:auto;-webkit-mask-image:linear-gradient(transparent,#000 15%,#000 56%,transparent 86%);mask-image:linear-gradient(transparent,#000 15%,#000 56%,transparent 86%)}#gw small{bottom:15px}
+#gc{height:480px;top:160px;bottom:auto;-webkit-mask-image:linear-gradient(transparent,#000 15%,#000 62%,transparent 86%);mask-image:linear-gradient(transparent,#000 15%,#000 62%,transparent 86%)}
 .sc{align-content:start;padding-top:62px;gap:18px}#sp .sc{gap:14px!important}#sp .gs h2+p{margin-top:8px}#sp .gq{margin-top:11px}
 .plw{width:242px;height:392px}#pl .sc{gap:14px}#pl h2{font-size:40px}#pl h2+p{margin-top:6px}.fr ol{bottom:96px;font-size:11px}.plk .fr button{display:none}
 .wr{width:258px}
@@ -43,7 +44,7 @@ const POST={w:432,h:576,dpr:2.5,wr:258,css:BASE+SPLIT+SHEET+`#igb{left:18px;top:
 const STORY={w:405,h:720,dpr:8/3,wr:276,css:BASE+SPLIT+SHEET+`#igb{display:none}
 #caps .cap,#gw .cap{top:108px!important}.ph{top:262px;width:226px;min-width:0;margin-left:-113px}
 .tm{padding:90px 26px 118px}
-#gc{height:500px;top:208px;bottom:auto;-webkit-mask-image:linear-gradient(transparent,#000 15%,#000 54%,transparent 82%);mask-image:linear-gradient(transparent,#000 15%,#000 54%,transparent 82%)}#gw small{bottom:98px}
+#gc{height:500px;top:208px;bottom:auto}
 .sc{align-content:start;padding-top:108px;gap:18px}
 .plw{width:248px;height:384px}#pl .sc{gap:14px}
 .wr{width:276px}
@@ -90,7 +91,7 @@ async function open(b,port,o){const {dpr=1,look='violet',css='',wr=0}=o,c=await 
   S.strip=(k,n)=>{let o=$('stp');if(!o){o=document.createElement('div');o.id='stp';o.style.cssText='position:fixed;inset:0;z-index:-1;overflow:hidden;background:#000';document.body.append(o);const st=document.createElement('style');st.textContent='.amb,.lt{display:none!important}#stp i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--a) var(--p),transparent),color-mix(in srgb,var(--a) calc(var(--p)*.38),transparent) 50%,transparent)}';document.head.append(st)}
    const W=innerWidth,H=innerHeight,L=[[-.1,.08,30],[.95,.96,28],[1.8,.04,28],[2.75,.95,30],[3.02,.74,62],[4,.62,66],[5,.66,66],[5.95,.6,52],[6.6,.04,30],[7.3,.95,30],[8.2,.04,30],[8.85,.8,46],[9.55,.76,74],[10.2,.7,40]];
    o.innerHTML=L.map(([x,y,p],i)=>{const w=p>40?1.9:2.2,h=p>40?.8:1.05;return '<i style="--p:'+p+'%;width:'+W*w+'px;height:'+H*h+'px;left:'+((x-k)*W-W*w/2)+'px;top:'+(y*H-H*h/2)+'px;transform:rotate('+(i%2?-14:12)+'deg)"></i>'}).join('')};
-  /* the credit the anatomy pictures ask for, in the same small print as the globe's */
+  /* the credit the anatomy pictures ask for, in the site's own small print */
   const cr=document.createElement('small');cr.className='crd';cr.textContent='BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 JP';document.querySelector('#pl .stick').append(cr);
   const bio=document.createElement('div');bio.className='bio';bio.textContent='Link in bio';document.querySelector('#rise .stick').append(bio);
   const bar=document.createElement('div');bar.id='igb';bar.innerHTML='<img alt="" src="img/icon-'+look+'.webp"><span>Solva</span>';document.body.append(bar);

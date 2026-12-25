@@ -17,4 +17,4 @@ Four things that cost a retake:
 - Give it memory and wait (`--force-gpu-mem-available-mb`, `--run-all-compositor-stages-before-draw`, and `still`, which takes a picture until two in a row match). Hurried, it left out the front phone about one time in eight.
 - The page's clock is taken in hand (`TICK`), so a frame is the same every time it is taken.
 
-The credits are part of the pictures. The gym numbers name their sources, and the anatomy pictures are BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 JP, whose licence asks for it: the plans keep that line, and so do the captions of anything that shows them.
+One credit is part of the pictures. The anatomy pictures are BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 JP, whose licence asks for it: the plans keep that line, and so do the captions of anything that shows them. The small line under the site's globe that says where the gym numbers come from is left off the pictures, the videos and the captions, on request. It stays on the site, which is where the numbers can be checked.
