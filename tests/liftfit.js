@@ -70,7 +70,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
 
   /* ── AN EPIC OR RARER BADGE DROPS ONTO THE FINISH IN PLACE OF THE CONFETTI: it lands, bursts once in its tier colour, keeps turning, names the rest it came with, and is not announced again when the summary closes ── */
   {
-    const hk = 'window.__ut={get S(){return S},get act(){return act},lfStart:lfStart,lfAddEx:lfAddEx,lfFinish:lfFinish,EXERCISES:EXERCISES};';
+    const hk = 'window.__ut={ev:function(s){return eval(s)},get S(){return S},get act(){return act},lfStart:lfStart,lfAddEx:lfAddEx,lfFinish:lfFinish,EXERCISES:EXERCISES};';
     const openU = async (at, ctxo) => {
       const c = await browser.newContext(Object.assign({}, PHONE, ctxo || {}));
       await c.addInitScript(freeze(at));
@@ -102,6 +102,14 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await up.locator('#lfFinDone').click(); await up.waitForTimeout(1400);
     ok('and closing the summary does not announce them a second time', await up.evaluate(() => !document.querySelector('.lf-cv')));
     await u.c.close();
+    /* WHATEVER GOES WRONG, IT LANDS: an iPhone has no Escape, so a card that waited for ever was a phone that had to be shut. Each of these once left it dark. */
+    const bk = await openU('2026-06-01T09:00:00'), bp = bk.page; await bp.evaluate(() => { document.querySelectorAll('.lf-ul').forEach((v) => v.remove()); });
+    const broke = await bp.evaluate(async () => { const wait = (t) => new Promise((r) => setTimeout(r, t)), E = window.__ut.ev, out = {}; const was = { u: E('bdUpload'), a: E('bdArrive'), c: E('bdArriveCam') }; window.__was = was;
+      const show = async (after) => { E("lfUnlock({ x: { b: BADGE.xmaseve, d: '2026-12-24' }, fresh: [] })"); for (let i = 0; i < 200 && !document.querySelector('.lf-ul.is-land'); i++) await wait(100); if (after) { await wait(300); after(); } await wait(1500); const v = document.querySelector('.lf-ul'), o = { land: v.classList.contains('is-land'), still: getComputedStyle(v.querySelector('.lf-ul-md')).display !== 'none', nice: getComputedStyle(v.querySelector('.lf-ul-b')).opacity === '1' && getComputedStyle(v.querySelector('.lf-ul-ok')).visibility === 'visible' }; v.querySelector('.lf-ul-ok').click(); await wait(400); o.gone = !document.querySelector('.lf-ul') && !E('bdViewOn'); return o; };
+      E('bdUpload = function () { throw new Error("no"); }'); out.upload = await show(); E('bdUpload = window.__was.u'); E('bdArrive = function () { throw new Error("no"); }'); out.arrive = await show(); E('bdArrive = window.__was.a'); E('bdArriveCam = function () { throw new Error("no"); }'); out.cam = await show(); E('bdArriveCam = window.__was.c');
+      out.taken = await show(() => E('bdV').r.domElement.dispatchEvent(new Event('webglcontextlost', { cancelable: true }))); out.fresh = !E('bdV'); return out; });
+    ok('a medal that will not build, or a phone that takes its graphics away, still lands with its picture, its words and a button that works', ['upload', 'arrive', 'cam', 'taken'].every((k) => broke[k].land && broke[k].still && broke[k].nice && broke[k].gone) && broke.fresh, broke);
+    await bk.c.close();
     /* a workout that earns only a common badge keeps the confetti and no drop-in */
     const cm = await openU('2026-06-01T09:00:00'), cp = cm.page;
     await cp.waitForTimeout(1200);
@@ -151,7 +159,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('each of the eight Mythics is a solid thing that moves, answers a tap and settles back to where it was', my.length === 8 && my.every((x) => x.tap > 3 && x.move > 0 && x.rest === 0 && x.deep > .2), my.map((x) => [x.id, x.tap, x.move, x.rest, x.deep]));
     ok('and is light to draw: at most twenty-two parts, sixteen thousand triangles on the shelf and sixty thousand opened', my.every((x) => x.small[0] <= 22 && x.small[1] <= 16000 && x.big[1] <= 60000), my.map((x) => [x.id, ...x.small, ...x.big]));
     const myf = MY.map((k) => { try { return require('crypto').createHash('sha1').update(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'bd', k + '.webp'))).digest('hex'); } catch (e) { return ''; } });
-    ok('each has its own picture on the shelf, asked for at a new address', myf.every(Boolean) && new Set(myf).size === 8 && await all.page.evaluate((ids) => ids.every((id) => /^bd\/\w+\.webp\?v=\w+s3$/.test(__fv('bdStaticUrl')({ b: __fv('BADGES').find((q) => q.id === id), d: '2026-11-10' }))), MY), myf);
+    ok('each has its own picture on the shelf, asked for at a new address', myf.every(Boolean) && new Set(myf).size === 8 && await all.page.evaluate((ids) => ids.every((id) => /^bd\/\w+\.webp\?v=\w+s4$/.test(__fv('bdStaticUrl')({ b: __fv('BADGES').find((q) => q.id === id), d: '2026-11-10' }))), MY), myf);
     /* the shelf comes back from trouble: no graphics to be had the first time, and graphics taken away while it is moving */
     const sick = await all.page.evaluate(async () => { const wait = (t) => new Promise((r) => setTimeout(r, t)), until = async (f, n) => { for (let i = 0; i < n && !f(); i++) await wait(100); return !!f(); }, live = () => __fv('bdLiveMap.size');
       Array.from(__fv('bdLiveMap').keys()).forEach((c) => __fv('bdLiveOff')(c)); __fv('bdLiveQ.length = 0; bdLiveSt = null; bdLiveBusy = false; bdLiveBad = 0');
@@ -196,7 +204,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await page.evaluate(() => __fv('lfStart(null); lfAddEx(EXERCISES[0].id); act.x.forEach(function (e) { e.sets.forEach(function (q) { q.w = 50; q.r = 8; q.ok = 1; }); }); lfFinish();'));
     await page.waitForSelector('.lf-ul.is-land', { timeout: 30000 }).catch(() => {}); await page.waitForTimeout(300);
     const q = await page.evaluate(() => { const v = document.querySelector('.lf-ul'); return v ? { x: v.classList.contains('is-x'), q: !!v.querySelector('.lf-ul-q'), k: v.querySelector('.lf-ul-k span').textContent, n: v.querySelector('.lf-ul-n').textContent, also: v.querySelector('.lf-ul-also').textContent, live: !!v.querySelector('canvas'), still: !!v.querySelector('.lf-ul-md img').getAttribute('src'), kept: __fv('bdV.sc.children.length') } : null; });
-    if (q && q.live) { await page.click('.lf-ul-ok', { force: true }); await page.waitForTimeout(600); q.after = await page.evaluate(() => ({ gone: !document.querySelector('.lf-ul'), kept: __fv('bdV.sc.children.length'), ex: __fv('bdV.r.toneMappingExposure'), on: __fv('bdViewOn') })); }
+    if (q && q.live) { await page.waitForTimeout(1500); await page.click('.lf-ul-ok'); await page.waitForTimeout(600); q.after = await page.evaluate(() => ({ gone: !document.querySelector('.lf-ul'), kept: __fv('bdV.sc.children.length'), ex: __fv('bdV.r.toneMappingExposure'), on: __fv('bdViewOn') })); }
     const st = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).bseen); await c.close(); return { q, st }; };
     const q = (await finish('2026-12-24T09:00:00', [])).q;
     ok('a workout on Christmas Eve ends on the Festive badge dropping in, already drawn', !!q && q.x && !q.q && q.k === 'Festive' && q.n === 'Christmas Eve' && q.live && !q.still, q);
@@ -2296,8 +2304,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and it is the medal itself, not a flat drawing', /xmtree\.webp/.test(sm.pic), sm);
     ok('the summary says what the medal was for beneath it', sm.how.length === 1 && /December/.test(sm.how[0]), sm);
     await fin.page.locator('#lfFinDone').click(); await fin.page.waitForTimeout(1300);
-    const pop = await fin.page.evaluate(() => ({ up: !!document.querySelector('.lf-cv'), k: (document.querySelector('.lf-cv .lf-cv-k') || {}).textContent, n: (document.querySelector('.lf-cv .lf-cv-n') || {}).textContent }));
-    ok('closing the summary opens the new medal full screen', pop.up && pop.k === 'Medal earned' && pop.n === 'Christmas Tree', pop);
+    const pop = await fin.page.evaluate(() => ({ up: !!document.querySelector('.lf-ul') && !document.querySelector('.lf-cv'), k: (document.querySelector('.lf-ul-k span') || {}).textContent, n: (document.querySelector('.lf-ul-n') || {}).textContent }));
+    ok('closing the summary brings the new medal in on the same card a rare badge gets', pop.up && pop.k === 'Christmas medal' && pop.n === 'Christmas Tree', pop);
     await fin.page.keyboard.press('Escape'); await fin.page.waitForTimeout(400);
     await fin.page.waitForTimeout(8600);
     ok('the snow has cleared again', await fin.page.evaluate(() => !document.querySelector('.lf-xm-snow')));

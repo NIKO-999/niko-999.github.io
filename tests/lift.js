@@ -59,7 +59,7 @@ const freeze = (at) => `(() => {
     await c.addInitScript(`try { if (!localStorage.getItem('lift.bcol.v1')) localStorage.setItem('lift.bcol.v1', JSON.stringify({ own: 1, ses: 1, con: 1, vol: 1, set: 1, str: 1, exr: 1, bod: 1, car: 1, tec: 1, fri: 1, pln: 1, dys: 1, more: 1 })); } catch (e) {}`);
     /* a badge earned along the way comes up over the screen; checks that
        are not about badges put it away the moment it appears */
-    if (!keepBadges) await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); }).observe(document, { childList: true, subtree: true });`);
+    if (!keepBadges) await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); const u = document.querySelector('.lf-ul:not(.is-out)'); if (u) u.querySelector('.lf-ul-ok').click(); }).observe(document, { childList: true, subtree: true });`);
     if (seed) await c.addInitScript(`(() => { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); })();`);
     const page = await c.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
@@ -863,7 +863,7 @@ const freeze = (at) => `(() => {
     const wos = []; for (let i = 1; i <= 20; i++) { if (i % 7 === 0) continue; const d = new Date(2026, 9, 30 - i); wos.push({ id: 'mv' + i, d: d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()), s: 1, e: 2, n: 'Legs', x: [{ id: 'hack', n: 'Hack squat', sets: [{ w: 80, r: 8 }] }] }); }
     const base = { unit: 'kg', goal: 3, wo: wos, wkSum: '9999-12-31', wkDone: '9999-12-31', mseen: RK_SEEN, bseen: { v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, v10: 1 } };
     const frId = { on: true, code: 'K7PQ2M4X', key: 'a'.repeat(32), name: 'Alex Morgan', list: [], rx: [], no: [] };
-    const mkCtx = async (init) => { const c = await browser.newContext(Object.assign({ freshMode: true }, PHONE)); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.route(/workers\.dev/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: '{}' })); await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); }).observe(document, { childList: true, subtree: true });`); await c.addInitScript(init); return c; };
+    const mkCtx = async (init) => { const c = await browser.newContext(Object.assign({ freshMode: true }, PHONE)); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.route(/workers\.dev/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: '{}' })); await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); const u = document.querySelector('.lf-ul:not(.is-out)'); if (u) u.querySelector('.lf-ul-ok').click(); }).observe(document, { childList: true, subtree: true });`); await c.addInitScript(init); return c; };
     const wc = await mkCtx(`if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(base))}); localStorage.setItem('lift.fr.v1', ${JSON.stringify(JSON.stringify(frId))}); localStorage.setItem('lift.accent.v1', '200'); } window.__clip = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t) => { window.__clip = t; return Promise.resolve(); }, readText: () => Promise.resolve(window.__clip) }, configurable: true });`);
     const wp = await wc.newPage(); await wp.goto(URL); await wp.waitForTimeout(700);
     ok('the web version offers no banner until the App Store page is live, and the move button is under Backup', await wp.locator('#lfMoveCard, #lfMoveCardW').count() === 0 && (await (async () => { await wp.click('.lf-bar [data-v="you"]'); await wp.waitForTimeout(500); return wp.locator('.lf-mvb').count(); })()) === 1);
@@ -1186,7 +1186,7 @@ const freeze = (at) => `(() => {
     await set0.locator('.lf-chk').click();
     await page.click('#lfFinHd'); await confirmFin(page); await page.waitForTimeout(800);
     await top(page).locator('button', { hasText: 'Done' }).click(); await page.waitForTimeout(1000);
-    ok('the tenth workout earns its badge, announced when the summary is put away', await page.locator('.lf-cv').count() === 1 && /Badge earned/.test(await page.textContent('.lf-cv')) && /10 workouts/.test(await page.textContent('.lf-cv')));
+    ok('the tenth workout earns its badge, announced when the summary is put away', await page.locator('.lf-ul').count() === 1 && await page.locator('.lf-cv').count() === 0 && /Common/.test(await page.textContent('.lf-ul')) && /10 workouts/.test(await page.textContent('.lf-ul')));
     ok('and is marked seen, so it comes up once', (await store(page)).bseen.wo10 === 1);
     ok('a badge a later build added, already won before it arrived, is counted as seen rather than announced', (await store(page)).bseen.goal === 1);
     await c.close();
@@ -1476,7 +1476,7 @@ const freeze = (at) => `(() => {
     const c = await browser.newContext(PHONE);
     await c.addInitScript(freeze('2026-10-30T18:00:00'));
     await c.route(/workers\.dev/, (r) => r.abort());
-    await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); }).observe(document, { childList: true, subtree: true });`);
+    await c.addInitScript(`new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); const u = document.querySelector('.lf-ul:not(.is-out)'); if (u) u.querySelector('.lf-ul-ok').click(); }).observe(document, { childList: true, subtree: true });`);
     await c.addInitScript(`(() => { if (localStorage.getItem('lift.v1')) return;
       localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, bseen: { v2: 1, v3: 1, first: 1, goal: 1 },
         fx: { sy: { 'old|ZZZZZZZZ': '2026-09-01', 'bad key': 'x' }, wk: { '2026-10-05': [800, 300, 1, 0, ''], '2026-10-12': [700, 600, 2, 1, '2026-10-17'], '2026-10-19': [900, 400, 1, 0, ''], 'nope': [1] } },
