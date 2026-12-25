@@ -98,7 +98,7 @@ Single-file apps that share a design system:
   look fades to black and reloads; turning it ON sets a one-shot flag and
   the next open is a welcome (`lbHi`), never an ordinary open. Badges stay the
   app's own on request. The stories (a finished workout, the week,
-  the month) follow it through `lfShPal` and `lfShPen`; stickers do not.
+  the month) follow it through `lfShPal`; stickers do not.
   ITS WIDGETS ARE ITS OWN, on request, and both apps' and the Watch's come from one
   folder, `ios-wrapper/native/Solvas`, copied into every target by the two
   `add-widgets.rb`: `SolvasArt.swift` is the app's terraces, frond, petals and leaf said
@@ -192,6 +192,20 @@ Single-file apps that share a design system:
   lose what they hold and older phones stop reading it. Their pictures are made by
   the same two tools as the badges'. The stickers for a story are something else
   and still stickers.
+  SHARING IS PHOTOS, NOT VIDEOS, on request ("remove the videos and just do photos"):
+  a workout, the week and the month are each a still picture the size of a story in FOURTEEN
+  LOOKS (`LF_PH`, `lfPhDraw`): eight asked for as professional and modern, then six picked
+  from an earlier set (light, thin, pen, notebook, sticky notes, a receipt). The written ones
+  carry the icon in their own pen and the receipt has it printed (`sign`), on request. All draw one
+  list of facts (`lfPhWorkout`, `lfPhWeek`, `lfPhMonth`), so none can leave anything out:
+  the split, the day and hour, the figures, and every exercise with every set. Past six
+  exercises the list goes into two columns when that makes the letters larger. The picker
+  is laid out as the stickers are, small pictures five to a line, on request, and the look
+  is remembered (`lift.photo.v1`). Before that: icons sliding in, a press like a rep,
+  "+1,400" flying into the total, tiles from the accent to silver, all turned down.
+  THE MONTH STILL PLAYS IN THE APP (`lfWrapDraw`, `lfShPen`): that is a recap, not a share.
+  THE ACCENT HAS TO BE EARNED, on request: on the words it is the kg and a record,
+  never a name or an hour. A glow on names, rings, stars and rows was "way too much".
   Its site is `solva/` (`lift/about/` only forwards there): `index.html` is a bar
   over a frame, whose icon opens the looks to pick from, on request (a row of all
   eight was there first),
