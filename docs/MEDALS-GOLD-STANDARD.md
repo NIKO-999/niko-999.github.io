@@ -43,6 +43,7 @@ They also asked for time to be taken over it, and for a second agent to check th
 
 - **It moves by itself**, quietly: a flame, a turning star, drifting snow.
 - **A tap makes it do its own thing**, and no two medals do the same. The gingerbread man waves, the bells ring, the presents hop apart.
+- **It makes an entrance when it is won**, and it does so by itself: `bdArrive` brings in the real 3D medal, never its picture. It comes up out of the dark, lands as the lights come up, throws foil, does its own tap, then makes one full turn. Give a new one its confetti colours in `BD_ARR` (its glow colour, gold and white if you don't).
 - **It settles back exactly where it was.** A second tap in the middle never makes it jump.
 
 ## How they are built
@@ -89,6 +90,7 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 - **Big flat glossy faces flash white as they turn.** The gingerbread man went chalky all at once because his whole front faces one way. Give wide flat faces a nearly matte finish and keep the shine for curves and small parts.
 - **A rainbow is not a jewel.** Every colour at once made the 5M a beach ball. Three deep ones that belong together made it pearl.
 - **Colours come out pastel** if a non-metal takes the full studio light. `K.mat` already allows for it, so don't build materials by hand.
+- **A flat picture spun like a card.** That is how a won medal used to come in after a workout, and the owner called it cheap: "it looks like a still picture". Anywhere a medal is celebrated, show the real one.
 - **The date was on a gold plate at the back.** The owner asked for it to go under the name instead, with a low glow. Don't put it back on the medal.
 - **Glow hides the shadows.** Keep `emissive` very low except on real lights, such as a flame.
 - **Judging the shape alone.** The first set was approved on its shapes and still looked like toys. Always judge next to the real badges.

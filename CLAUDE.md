@@ -161,6 +161,12 @@ Single-file apps that share a design system:
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
   low in its tier's colour (`.lf-cv-d`; a one of one's is orange). The gold plates
   are gone and the backs are finished instead. Every other badge is as it was.
+  A WON MEDAL COMES IN AS ITSELF, on report ("it looks like a still picture"): the
+  card after a workout (`lfUnlock`) and the viewer on a special one just won share one
+  entrance, `bdArrive`: the live medal out of the dark, lights up as it lands, 3D foil
+  (`BD_ARR` has its colours), its own tap, one whole turn. The still is shown only on a
+  phone with no 3D. A Hidden one is black until it lands. Under Reduce Motion it stands
+  still, and its words must not wait on an animation: the page stops them all.
   THE CHRISTMAS MEDALS WERE STICKERS, on request rebuilt "like the globe", in 3D:
   eleven solid things (`XM_SCENE`, scene ids `xm` + the old sticker id) in the
   Festive section of Badges, on request, after the six (`lfXmAll`; no row of their own on You), earned from the log on 1 to 25 December (`lfXmEarn`).
