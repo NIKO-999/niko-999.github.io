@@ -187,6 +187,10 @@ Single-file apps that share a design system:
   (`bdScrolling`). The lava, embers and rainbow rings that were laid over them are
   gone; each stands in one soft light of its own (`MY_GLOW`). Owner and The Eye
   have shelf pictures too, made by the same tools, and no grey one.
+  GIANT SLAYER IS A MYTHIC SCENE TOO, on request: a sword driven through the creator's own
+  medal, the exact same Eye (`myEye` makes both, so change it once), with the galaxy it always
+  had let into the steel and turning round the hilt. A barbell for its crossguard was drawn and
+  turned down ("It's not a kiddie's toy"): no weights on it.
   THE THIRTEEN HIDDEN ONES ARE GYM KIT THAT SAYS HOW IT WAS WON, on request ("it can't
   just be random objects"; a slot machine and a wishing lamp were turned down): `HD_SCENE`,
   `hdKit`. A tap holds off a second one (`K.hold`) and the winning card waits for it.
@@ -207,6 +211,12 @@ Single-file apps that share a design system:
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
   low in its tier's colour (`.lf-cv-d`; a one of one's is orange). The gold plates
   are gone and the backs are finished instead. Every other badge is as it was.
+  ONE MEDAL, ONE COLOUR, on request ("it should just match the rarity"): the pill, the line
+  over the name, the name, the day, the light behind it and the bar under it all take the
+  tier's (`bdTone`, `bdGlow`). Never the colour of its finish or of what it is about. A one
+  of one is orange, and is its name and its day and nothing else; its day is the day Solva
+  was made (`LF_BORN`). Every medal on the friends board and the shelf has its tier's light
+  behind it, the 3D ones too; only the eleven Christmas ones on the shelf have none.
   A WON MEDAL COMES IN AS ITSELF, on report ("it looks like a still picture"): every
   medal has one card (`lfUnlock`) and one entrance (`bdArrive`): rare ones as the workout
   ends, Christmas, monthly and commoner ones when the summary closes. The live medal out of the dark, lights up as it lands, 3D foil
