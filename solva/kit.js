@@ -5,15 +5,19 @@ const seg=(p,a,b)=>{const t=clamp((p-a)/(b-a));return t*t*(3-2*t)},out=(p,a,b)=>
 const R3=Math.PI/180;
 /* the app's own seven colours. shade(q) is the accent over black, tint(q) towards white */
 const TONES={violet:'#a35aed',gold:'#d3a566',graphite:'#b3b7c1',ember:'#ff6b35',green:'#4fd06b',teal:'#36c5b8',pink:'#ff7eb6'};
-let TONE=TONES.gold,RGB='211,165,102',AGAIN=0;
-const LOOK=()=>TONES[location.hash.slice(1)]?location.hash.slice(1):'gold',CH=()=>[1,3,5].map(i=>parseInt(TONE.substr(i,2),16));
+let TONE=TONES.ember,RGB='255,107,53',AGAIN=0;
+const LOOK=()=>TONES[location.hash.slice(1)]?location.hash.slice(1):'ember',CH=()=>[1,3,5].map(i=>parseInt(TONE.substr(i,2),16));
 const shade=q=>'rgb('+CH().map(v=>Math.round(v*q))+')',tint=q=>'rgb('+CH().map(v=>Math.round(v+(255-v)*q))+')';
 /* the same colour deepened rather than greyed, for the glow */
 const deep=(q,g=1.45)=>{const c=CH(),m=Math.max(...c);return'rgb('+c.map(v=>Math.round(Math.pow(v/m,g)*m*q))+')'};
 function wear(){const k=LOOK(),s=document.documentElement.style,set=(n,v)=>s.setProperty(n,v);TONE=TONES[k];RGB=CH().join();set('--a',TONE);set('--rgb',RGB);set('--lt',tint(.42));set('--g0',deep(.24));set('--g1',deep(.56));set('--g2',deep(.96,1.15));set('--w0',deep(.27));set('--w1',deep(.1));set('--w2',deep(.32));['home','session','rest','trend'].forEach(n=>set('--i-'+n,'url("'+new URL('img/'+k+'-'+n+'.webp',location.href.split('#')[0]).href+'")'));return k}
-/* one tall track with one screen stuck in it; draw(p) runs from 0 to 1 and follows the finger a fifth of a second behind */
-function track(el,draw){let v=null,run=0;const f=()=>{const r=el.getBoundingClientRect(),t=clamp(-r.top/Math.max(1,r.height-(el.firstElementChild?el.firstElementChild.clientHeight:innerHeight)));
-if(v===null||calm)v=t;else{const d=t-v;v=Math.abs(d)<.00006?t:v+d*.16}AGAIN=0;draw(v);run=v===t?0:requestAnimationFrame(f)},go=()=>{run||(run=requestAnimationFrame(f))};
+/* one tall track with one screen stuck in it; draw(p) runs from 0 to 1 and follows the finger a fifth of a second behind.
+   ON A PHONE IT HAS A TOP SPEED, on request: CAP screens a second going down, twice that coming back up. A hard flick would otherwise be past four scenes before one was seen. A finger moving at a reading pace never meets it. When the flick is spent, or a finger lands, the page itself is brought back to just ahead of what is drawn, so it eases to a stop there and never plays on by itself. Whether the flick is spent is read off the page not having moved, never off scroll events: the Earth sends those itself. */
+const CAP=!calm&&matchMedia('(hover:none) and (pointer:coarse)').matches?2.5:0;let JUMP=0;
+function track(el,draw){let v=null,run=0,was=0,ly=-1,lt=0,held=0;const f=now=>{const r=el.getBoundingClientRect(),t=clamp(-r.top/Math.max(1,r.height-(el.firstElementChild?el.firstElementChild.clientHeight:innerHeight)));
+if(v===null||calm||JUMP){v=t;JUMP=0}else{const d=t-v,m=lim(d)*Math.min(100,run?now-was:16);v=Math.abs(d)<.00006?t:v+clamp(d*.16,-m,m)}was=now;if(CAP){if(scrollY!==ly){ly=scrollY;lt=now}else if(!held&&now-lt>90)back()}AGAIN=0;draw(v);run=v===t?0:requestAnimationFrame(f)},go=()=>{if(!run){was=performance.now();run=requestAnimationFrame(f)}},far=()=>Math.max(1,el.offsetHeight-innerHeight),lim=d=>CAP?CAP*(d<0?2:1)*innerHeight/far()/1000:1,
+back=()=>{const t=clamp(scrollY/far()),d=t-v,k=lim(d)*110;if(v!==null&&Math.abs(d)>k*1.3){scrollTo({top:(v+Math.sign(d)*k)*far(),behavior:'instant'});ly=scrollY}};
+if(CAP){addEventListener('touchstart',()=>{held=1;back()},{passive:true});['touchend','touchcancel'].forEach(n=>addEventListener(n,e=>{held=e.touches.length;lt=performance.now();go()},{passive:true}))}
 addEventListener('scroll',go,{passive:true});addEventListener('resize',go);addEventListener('load',go);if(document.fonts)document.fonts.ready.then(go);go()}
 const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.500l4 4 8-9"/></svg>';
 const LIFTS=[['Cable lateral raises','16 × 10','34.5'],['Cable chest flyes','25 × 10','19.3'],['Weighted pull-ups','22 × 9','16.7'],['Bulgarian split squats','31 × 10','12.5'],['Triceps pushdowns','39 × 10','11.7']];
