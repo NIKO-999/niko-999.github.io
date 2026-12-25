@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Train with your cycle</title>
+<meta name="claude:search" content="A dark, scroll-driven product page for the cycle tracking part of the Solva workout app. As you scroll, a ring of days draws itself, becomes a phone, and nineteen features play one after another, forwards and backwards.">
+<meta name="description" content="Everything Solva does with your cycle, as you scroll.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<style>
+@font-face { font-family: Inter; src: url(../inter-dark.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { color-scheme: dark; --a: #ff6b35; --u: .361px; }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; background: #000; }
+body { background: #000; color: #f5f5f7; font: 400 17px/1.4 Inter, -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+#track { position: relative; }
+#stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: linear-gradient(#000, #050303 50%, #0d0604); }
+/* black, with the orange behind and never an orange page, on request */
+#halo { position: absolute; left: 50%; top: 50%; width: calc(1500 * var(--u)); height: calc(1700 * var(--u)); margin: calc(-660 * var(--u)) 0 0 calc(-750 * var(--u)); background: radial-gradient(closest-side, rgba(255, 107, 53, .5), rgba(224, 74, 28, .22) 42%, rgba(150, 44, 14, .07) 70%, transparent); will-change: opacity; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the words are the website's: Inter 700, flat colour, one grey line under */
+.h { position: absolute; left: 50%; top: 50%; width: calc(1040 * var(--u)); margin-left: calc(-520 * var(--u)); margin-top: calc(-712 * var(--u)); text-align: center; visibility: hidden; will-change: transform, opacity; }
+h1, h2 { font-weight: 700; font-size: calc(97 * var(--u)); line-height: 1.02; letter-spacing: -.045em; }
+h1 b, h2 b { display: block; font-weight: inherit; color: var(--a); }
+.h p { margin-top: calc(26 * var(--u)); font-size: max(15px, calc(41 * var(--u))); line-height: 1.36; color: #a1a1a8; text-wrap: balance; }
+#cue { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 15px; color: #a1a1a8; }
+#cue svg { display: block; width: 18px; height: 18px; margin: 4px auto 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* no 3D, or reduced motion turned on: the same features, one under the other */
+#plain { display: none; max-width: 420px; margin: auto; padding: 60px 24px; text-align: center; }
+#plain section { padding: 44px 0; } #plain p { margin: 10px 0 24px; color: #a1a1a8; } #plain img { width: 78%; border-radius: 34px; border: 1px solid #333; } #plain h2 { font-size: 34px; }
+.plain #track { display: none; } .plain #plain { display: block; }
+</style>
+</head>
+<body>
+<div id="track"><div id="stick"><div id="halo"></div><canvas id="gl" aria-hidden="true"></canvas><div id="cue">Scroll<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div></div></div>
+<main id="plain"></main>
+<script src="../three.min.js"></script>
+<script src="../phone3d.js"></script>
+<script src="data.js"></script>
+<script src="cycle.js"></script>
+</body>
+</html>
