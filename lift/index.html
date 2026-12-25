@@ -36,7 +36,7 @@
 @font-face { font-family: 'LfCond'; src: url('st/cond.woff2') format('woff2'); font-weight: 800; font-display: block; }
 
 :root {
-  --cy: #e0527a; --cy-i: #ff8fae; --on-cy: #1b0710; --cyo: #35b9a6;
+  --cy: var(--cyd, #8a4cc9); --cy-i: var(--cyd-i, #b57df2); --on-cy: var(--cyd-on, #ffffff); --cyo: var(--cyd-o, #cca4f5);
   --bg: #000000;
   --card: #141417;
   --card2: #1e1e22;
@@ -89,7 +89,7 @@
    the phone unless You says otherwise; the attribute is set before the
    first paint by the script in the head, so nothing flashes. */
 :root[data-mode="light"] {
-  --cy: #d6336a; --cy-i: #b01f52; --on-cy: #ffffff; --cyo: #138a78;
+  --cy: var(--cyl, #582b8d); --cy-i: var(--cyl-i, #6a32b0); --on-cy: var(--cyl-on, #ffffff); --cyo: var(--cyl-o, #a376d6);
   --cal: #0f8a5c; --cal-t: #0b6a47; --on-cal: #ffffff; --cl-red: #d93036;
   --lsh: #b4561c; --lsl: #0f8a5c;
   --bg: #f2f2f7;
@@ -1130,7 +1130,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-gq-b > span { flex: 1; }
 .lf-gq-b .lf-ic { width: 18px; height: 18px; color: var(--quiet); }
 .lf-gq-b.is-s { justify-content: center; border-bottom: 0; min-height: 48px; color: var(--quiet); font-size: 14px; padding: 0; }
-/* THE CYCLE CARD, in the middle like the question: rows with a pink sign, a pink pill, two pages. */
+/* THE CYCLE CARD, in the middle like the question: rows with a sign and a pill in the cycle's colour, two pages. */
 .lf-cyon .lf-gq-c { padding: 22px 0 6px; }
 .lf-cyon .lf-cya-w { margin: 0; padding: 0; }
 .lf-cyon .lf-cya-p { padding: 0; position: relative; display: flex; flex-direction: column; }
@@ -1547,7 +1547,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-twb span { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 0 8px; transition: color .25s; } .lf-twb b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lf-twb .on { color: var(--ink); } .lf-twb i { display: flex; flex: none; gap: 4px; font-style: normal; font-variant-numeric: tabular-nums; } .lf-twb s { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, currentColor 30%, transparent); } .lf-twb s.d { background: currentColor; }
 .lf-twb u { position: absolute; z-index: 1; left: 0; bottom: 4px; width: 50%; height: 2px; border-radius: 2px; background: var(--log-g, var(--log)); opacity: 0; transition: transform .32s var(--ease), opacity .2s; } .lf-twb.is-me u { opacity: 1; } .lf-twb.is-th u { opacity: 1; transform: translateX(100%); } @media (prefers-reduced-motion: reduce) { .lf-twb u { transition: none; } }
 
-/* CYCLE: opt-in, in its own rose and teal and never the accent. A period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is teal. */
+/* CYCLE: opt-in, in the app's own colour, dark for the period and light for ovulation (lfCyTok). A period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is a light dot. */
 .lf-cy-h { display: block; margin-top: 10px; font-size: 22px; line-height: 1.15; font-weight: 750; letter-spacing: -.01em; color: var(--ink); }
 .lf-cy-s { display: block; margin-top: 4px; font-size: 13px; color: var(--dim); }
 .lf-cy-wo { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0 0 12px; padding: 0 12px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); text-align: left; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; } .lf-cy-wo span { flex: 1; min-width: 0; } .lf-cy-wo .lf-ic { flex: none; color: var(--dim); } .lf-cy-wo.is-p { background: color-mix(in srgb, var(--cy) 16%, transparent); } .lf-cy-wo .lf-cym { position: static; flex: none; background: var(--cy); }
@@ -1564,7 +1564,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cyring-c { position: relative; width: 236px; height: 236px; max-width: 100%; }
 .lf-cyring-c svg { display: block; width: 100%; height: 100%; }
 .lf-cyring-c path { fill: none; stroke-width: 12; stroke: color-mix(in srgb, var(--ink) 22%, transparent); }
-.lf-cyring-c path.is-m { stroke: var(--cy); } .lf-cyring-c path.is-o { stroke: var(--cyo); } .lf-cyring-c path.is-w { stroke: color-mix(in srgb, var(--cy) 42%, transparent); }
+.lf-cyring-c path.is-m { stroke: color-mix(in srgb, var(--cyo) var(--f, 0%), var(--cy)); } .lf-cyring-c path.is-o { stroke: var(--cyo); } .lf-cyring-c path.is-w { stroke: color-mix(in srgb, var(--cy) 42%, transparent); }
 .lf-cyr-at { fill: var(--card); stroke: var(--ink); stroke-width: 3.5; }
 .lf-cyring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 40px; }
 .lf-cyring-in small { font-size: 13px; font-weight: 600; color: var(--dim); }
@@ -1604,7 +1604,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cy-act { display: flex; gap: 10px; padding: 12px 16px 16px; }
 .lf-cy-act .lf-btn { flex: 1; white-space: nowrap; padding-left: 10px; padding-right: 10px; }
 .lf-cy-act .lf-btn.is-cyl, .lf-cy-act .lf-btn.is-cys { background: none; min-height: 44px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 22%, transparent); font-size: 14px; }
-.lf-cy-act .lf-btn.is-cyl { box-shadow: inset 0 0 0 1.5px var(--cy); color: var(--cy); }
+.lf-cy-act .lf-btn.is-cyl { box-shadow: inset 0 0 0 1.5px var(--cy); color: var(--cy-i); }
 .lf-cyb-i { width: 17px; height: 17px; flex: none; fill: currentColor; }
 .lf-cyb-i.is-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .lf-cell.is-cyp { color: var(--ink); } .lf-cell.is-cypr { color: var(--dim); }
@@ -1677,7 +1677,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cyc-g svg { display: block; overflow: visible; }
 .lf-cyc-band { fill: var(--ink); opacity: .08; } .lf-cyc-line { fill: none; stroke: var(--dim); stroke-width: 2; stroke-linecap: round; }
 .lf-cyc-dot { fill: var(--ink); } .lf-cyc-ring { fill: var(--cy); opacity: .22; } .lf-cyc-hot { fill: var(--cy); }
-.lf-cyc-note { font-size: 10.5px; font-weight: 700; fill: var(--cy); } .lf-cyc-x { font-size: 10px; fill: var(--dim); }
+.lf-cyc-note { font-size: 10.5px; font-weight: 700; fill: var(--cy-i); } .lf-cyc-x { font-size: 10px; fill: var(--dim); }
 .lf-cyc-c { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: var(--dim); } .lf-cyc-h { margin: 14px 0 4px; }
 .lf-cyk { padding: 2px 0 0; } .lf-cyk-r { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
 .lf-cyk-r > span { width: 128px; flex: none; font-size: 14px; } .lf-cyk-r em { width: 40px; flex: none; text-align: right; font-style: normal; font-size: 13px; color: var(--dim); }
@@ -6299,7 +6299,7 @@ function lfTrendSheet(k, src) {
       plot.appendChild(lb);
     }
     var x = el('<span></span>'); x.textContent = i % 2 ? '' : MON[w.d.getMonth()].slice(0, 3) + ' ' + w.d.getDate(); $('.lf-vs-x', ch).appendChild(x);
-    /* A WEEK WITH YOUR PERIOD IN IT takes a rose mark under its point, yours only */
+    /* A WEEK WITH YOUR PERIOD IN IT takes the cycle's mark under its point, yours only */
     if (src.mine && lfCyPerIn(w.d, addDays(w.d, 6))) { var cm = el('<i class="lf-vs-cy" aria-hidden="true"></i>'); cm.style.left = pts[i][0] + '%'; plot.appendChild(cm); }
   });
   /* the same key in the chart's title row, and the reason for a dip is the end of the line under the figure rather than a card of its own */
@@ -9724,7 +9724,7 @@ function lfExSheet(id, lite) {
     var c = el('<div class="lf-card lf-sec"><div class="lf-lab">' + (nm ? 'Best set' : 'Est. 1RM') + ', last ' + tops.length + ' sessions</div><div class="lf-area" style="height:90px"></div></div>');
     var hs = h.slice(-12);
     $('.lf-area', c).innerHTML = lfAreaSvg(tops);
-    /* A SESSION ON A PERIOD DAY is marked on the line in rose, and when your lower sessions here fell on those days the chart says so: a dip with its reason beside it is not lost progress */
+    /* A SESSION ON A PERIOD DAY is marked on the line in the cycle's colour, and when your lower sessions here fell on those days the chart says so: a dip with its reason beside it is not lost progress */
     var aps = lfAreaPts(tops), cyi = []; hs.forEach(function (x, i) { if (lfCyPer(x.w.d)) cyi.push(i); });
     cyi.forEach(function (i) { var m = el('<i class="lf-a-cy" aria-hidden="true"></i>'); m.style.left = 'clamp(6px, ' + aps[i][0] + '%, calc(100% - 6px))'; m.style.top = aps[i][1] + '%'; $('.lf-area', c).appendChild(m); });
     /* A DIP WITH ITS REASON: a session lower than the one before it that you said felt weak or fatigued is marked above the line */
@@ -9733,7 +9733,7 @@ function lfExSheet(id, lite) {
       var m = el('<i class="lf-a-ft" aria-hidden="true"><svg viewBox="0 0 24 24">' + lfFtIc(q) + '</svg></i>'); m.style.left = 'clamp(12px, ' + aps[i][0] + '%, calc(100% - 12px))'; m.style.top = 'max(0px, calc(' + aps[i][1] + '% - 31px))'; $('.lf-area', c).appendChild(m);
     });
     lfScrub($('.lf-area', c), aps, function (i) { return [nm ? (function (q) { return fmtWS(q.w) + ' \u00d7 ' + lfRepTxt(q); })(hs[i].sets.reduce(function (a, s) { return lfScore(id, s, name) > lfScore(id, a, name) ? s : a; })) : fmtW(tops[i]) + ' ' + S.unit, fmtDay(hs[i].w.d) + (lfCyPer(hs[i].w.d) ? ' \u00b7 period day' : '') + (lfFelt(hs[i].w).length ? ' \u00b7 ' + lfWords(lfFeltLabs(hs[i].w)) : '')]; });
-    /* the key sits in the chart's own title row, so the chart gains no line: rose dots are period days, and how many of your lower sessions fell there */
+    /* the key sits in the chart's own title row, so the chart gains no line: the dots are period days, and how many of your lower sessions fell there */
     if (cyi.length) {
       var srt = tops.slice().sort(function (x, y) { return x - y; }), med = srt[Math.floor((srt.length - 1) / 2)], low = cyi.filter(function (i) { return tops[i] < med; }).length, lb0 = $('.lf-lab', c);
       lb0.classList.add('lf-lab-k'); var kk = el('<span class="lf-cy-k2" id="lfExCy"><i class="lf-cym" aria-hidden="true"></i><span></span></span>');
@@ -11705,7 +11705,7 @@ function lfCyRecapSoon() {
     on: function () { lfGo('cal'); lfCyGo(); lfCyOpen('c:' + r.c.a); } });
 }
 /* THE CYCLE CARD, under the grid: where you are, what the phase can mean for training, and the two things you do most. The grid above already shows the week, so there is no strip here. */
-/* ON THE GRID, beside the workouts: a period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is a teal dot. A workout day keeps its own fill and only takes the dot. */
+/* ON THE GRID, beside the workouts: a period day is tinted with a dot, a predicted one is a dotted outline, the estimated ovulation is a light dot. A workout day keeps its own fill and only takes the dot. */
 function lfCyMark(node, k) {
   if (node && lfCySpot(k)) { node.appendChild(el('<i class="lf-cysp" aria-hidden="true"></i>')); var sl = node.getAttribute('aria-label'); if (sl !== null) node.setAttribute('aria-label', sl + ', spotting'); }
   var inf = lfCyInfo(k); if (!inf || !node) return;
@@ -12034,7 +12034,7 @@ function lfCyBest() {
   Object.keys(res).forEach(function (k) { if (res[k] !== null && res[k] > v) { v = res[k]; best = k; } });
   return best ? { k: best, v: v } : null;
 }
-/* THE RING: the whole cycle as one circle, a segment a day, the period in rose and the days around ovulation in teal, and a mark on today. What it says in the middle is the one thing you came to see. */
+/* THE RING: the whole cycle as one circle, a segment a day, the period dark and getting lighter as it ends, the days around ovulation lightest, and a mark on today. What it says in the middle is the one thing you came to see. */
 function lfCyRing() {
   var st = lfCyStats(), hd = lfCyHead(), t = ymd(today()), inf = lfCyInfo(t), n = Math.max(21, st.vary ? st.hi : st.cl), unsure = lfCyUnsure(), logged = S.cy.d[t] != null;
   var big = '', small = '', foot = hd.s;
@@ -12053,8 +12053,8 @@ function lfCyRing() {
   var cx = 118, r = 104, seg = [];
   for (var i = 0; i < n; i++) {
     var a0 = (i / n) * 2 * Math.PI - Math.PI / 2 + .022, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2 - .022, d = i + 1, ov = st.cl - 13;
-    var cls = st.last && !st.stale ? (d <= (unsure || !logged || !S.cy.op ? st.last.en - st.last.sn + 1 : Math.max(st.pl, inf.pd)) ? 'is-m' : st.vary ? (d > st.lo ? 'is-w' : '') : !S.cy.bc && Math.abs(d - ov) <= 1 ? 'is-o' : '') : '';
-    seg.push('<path' + (lfBali.on ? ' pathLength="2"' : '') + ' style="--i:' + i + '" class="' + cls + '" d="M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cx + r * Math.sin(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cx + r * Math.sin(a1)).toFixed(1) + '"/>');
+    var pe = st.last && !st.stale ? (unsure || !logged || !S.cy.op ? st.last.en - st.last.sn + 1 : Math.max(st.pl, inf.pd)) : 0, cls = pe ? (d <= pe ? 'is-m' : st.vary ? (d > st.lo ? 'is-w' : '') : !S.cy.bc && Math.abs(d - ov) <= 1 ? 'is-o' : '') : '';
+    seg.push('<path' + (lfBali.on ? ' pathLength="2"' : '') + ' style="--i:' + i + (cls === 'is-m' && pe > 1 ? ';--f:' + Math.round((d - 1) / (pe - 1) * 50) + '%' : '') + '" class="' + cls + '" d="M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cx + r * Math.sin(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cx + r * Math.sin(a1)).toFixed(1) + '"/>');
   }
   if (inf && st.last && !st.stale) { var at = ((Math.min(inf.day, n) - .5) / n) * 2 * Math.PI - Math.PI / 2; seg.push('<circle class="lf-cyr-at" cx="' + (cx + r * Math.cos(at)).toFixed(1) + '" cy="' + (cx + r * Math.sin(at)).toFixed(1) + '" r="10"/>'); }
   var c = el('<div class="lf-card lf-cyring" id="lfCyCard"><div class="lf-cyring-c"><svg viewBox="0 0 236 236" aria-hidden="true">' + seg.join('') + '</svg><div class="lf-cyring-in"><small></small><b class="lf-cy-h"></b><span class="lf-cy-s"></span></div></div><div class="lf-cy-act"><button type="button" class="lf-btn is-log"></button><button type="button" class="lf-btn"></button></div></div>');
@@ -12063,7 +12063,7 @@ function lfCyRing() {
   /* THE TWO BUTTONS NEVER SWAP: the period on the left, how you feel on the right, whatever day it is */
   var bs = $$('.lf-cy-act button', c), lg = bs[0], sx = bs[1], going = lfCyGoing(), end = going || unsure;
   lg.id = end ? 'lfCyEnd' : 'lfCyLog'; sx.id = 'lfCySx';
-  /* OUTLINED, WITH A MARK EACH: the period one in the cycle pink, symptoms in the plain line, so the ring stays the loudest thing on the card */
+  /* OUTLINED, WITH A MARK EACH: the period one in the cycle's colour, symptoms in the plain line, so the ring stays the loudest thing on the card */
   lg.innerHTML = CY_DROP + '<span></span>'; sx.innerHTML = CY_SPARK + '<span></span>';
   $('span', lg).textContent = end ? 'End period' : logged ? 'Edit period' : 'Log period'; $('span', sx).textContent = 'Log symptoms';
   lg.classList.add('is-cyl'); sx.classList.add('is-cys'); lg.classList.remove('is-log');
@@ -12079,7 +12079,7 @@ function lfCyRing() {
   sx.addEventListener('click', function () { now(); lfCyLogSheet(t); });
   return c;
 }
-/* what the two colours are, where they are drawn: nothing said that the green days were ovulation */
+/* what the two colours are, where they are drawn: nothing said that the other days were ovulation */
 function lfCyKey() { return lfCyNoPh() ? null : el('<div class="lf-cykey"><span><i class="is-m"></i>Period</span><span><i class="is-o"></i>Ovulation, estimated</span></div>'); }
 /* LOGGING A DAY is a sheet, so the view itself only shows what was logged: the day's switch, how heavy and how you felt sit together there, and today's says back what your coach will do with it as you press */
 function lfCyLogSheet(k, after) {
@@ -22044,6 +22044,17 @@ function lfApplyAccent() {
   /* Bali is its own palette: the colour you chose is kept for when it is turned off */
   if (lfBali.on) { ACC_KEYS.forEach(function (k) { st.removeProperty(k); }); return; }
   lfAccTok(LF_SKN[lfSknKey()], document.documentElement.getAttribute('data-mode') !== 'light', st);
+  lfCyTok(LF_SKN[lfSknKey()], st);
+}
+/* THE CYCLE IS IN THE APP'S OWN COLOUR, on request, where it was a rose and a teal of its own: the period is the colour gone darker, coming off it gets lighter, and the days around ovulation are the lightest. Only Friends has colours that are really different.
+   Dark as far as it still reads on the card (3.4 to 1), and Graphite, which has no hue to tell it from the plain days, stops sooner. Both faces are written at once, so turning the page over needs nothing done. */
+function lfCyTok(k, st) {
+  var R = function (a, b) { var x = lfLum(lfRgb(a)) + .05, y = lfLum(lfRgb(b)) + .05; return Math.max(x, y) / Math.min(x, y); }, D = '#141417', W = '#ffffff', on = function (c) { return R(W, c) >= R('#111114', c) ? W : '#111114'; };
+  var least = k === LF_SKN.graphite ? 5.6 : 3.4, t = .86, d = lfShMix(k.d, '#000000', t), u = .9, o = lfShMix(k.l, W, u);
+  while (t > .6 && R(lfShMix(k.d, '#000000', t - .02), D) >= least) d = lfShMix(k.d, '#000000', t -= .02);
+  while (u > .5 && R(lfShMix(k.l, W, u - .02), W) >= 3.3) o = lfShMix(k.l, W, u -= .02);
+  var l = lfShMix(k.l, '#000000', .72), q = { '--cyd': d, '--cyd-i': k.di, '--cyd-on': on(d), '--cyd-o': lfShMix(k.d, W, .52), '--cyl': l, '--cyl-i': k.li, '--cyl-on': on(l), '--cyl-o': o };
+  for (var n in q) st.setProperty(n, q[n]);
 }
 /* the page's own accent is the root's; a friend's sheet is a node under it, and
    a custom property inherits, so a sheet that does not SAY its colour

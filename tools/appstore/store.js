@@ -16,14 +16,14 @@ const SHOTS = [
   { n: '07-streak', a: 'Build a streak', b: 'you won’t break', s: 'cal', at: '3,16,-2' },
   { n: '08-cycle', a: 'Train with', b: 'your cycle', s: 'cycle', at: '3,-16,2' },
   { n: '09-friends', a: 'Compete with', b: 'friends', s: 'friends', at: '3,16,-2' },
-  { n: '10-stickers', a: 'Workout stickers', b: 'for your socials', fs: 43, stk: [['lock-screen', 100, 262, 178, -6], ['receipt', 286, 330, 172, 5], ['low-battery', 106, 500, 186, 4], ['tear-off-day', 290, 568, 156, -5], ['fire', 196, 752, 290, -3]] }
+  { n: '10-stickers', a: 'Workout stickers', b: 'for your socials', fs: 43, stk: [['lock-screen', 99, 262, 180, -6], ['receipt', 286, 330, 172, 5], ['low-battery', 106, 500, 186, 4], ['tear-off-day', 290, 568, 156, -5], ['fire', 196, 752, 290, -3]] }
 ];
 /* THE PILLS: something off the screen, magnified, on the line between two photos, flat as they were on the violet set.
    [after photo i, what it says, 1 when it is filled, y, lean, how far off the line so it covers no words] */
 const PILLS = [
   [0, '7 exercises · ~55 min', 0, 366, 3, -28], [1, 'COACH · try 150 × 9', 1, 478, -3, -20], [2, '6x day split · PPL', 0, 640, -4, 0],
   [3, 'Chest &amp; Delts · 5 days', 1, 572, 3, -24], [4, 'Hack squat +8.1%', 1, 456, -3, 12], [5, 'Rest 1:24', 0, 690, -3, 0],
-  [6, '79 weeks in a row', 1, 712, 3, -20], [7, 'Maya is training now', 0, 472, -3, -24], [8, 'Legs A · 18 sets', 1, 380, 3, 0]
+  [6, '79 weeks in a row', 1, 712, 3, -20], [7, 'Maya is training now', 0, 472, -3, -24], [8, '52 min · 18 sets', 1, 380, 3, 0]
 ];
 const uri = (f) => 'data:image/' + (f.endsWith('jpg') ? 'jpeg' : 'png') + ';base64,' + fs.readFileSync(f).toString('base64');
 async function phones() {

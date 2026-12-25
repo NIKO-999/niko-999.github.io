@@ -29,6 +29,9 @@ Single-file apps that share a design system:
   pair, and `CY_ADD` a line for each thing left over. What happens to the
   weights is worked out (`lfCyWt`) and never written into those sentences. A
   day off uses `CY_OFF`, a day with nothing logged `CY_CALM`. No phase names.
+  ITS COLOUR IS THE APP'S, on request (`lfCyTok`), where it was a rose and a teal: the
+  period is the app colour gone darker, lighter as it ends, ovulation the lightest. Only
+  Friends has colours that are really different. Solvas keeps its own clay and leaf.
   On request it never mentions pads, tampons or seeing a doctor. Home logs in
   one press (`#lfCyPlus`), the Cycle view says the next 7 days (`lfCyNext`:
   days, never a workout), and past periods are pressed in by their first day
