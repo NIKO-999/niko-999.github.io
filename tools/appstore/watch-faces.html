@@ -10,6 +10,7 @@ body{background:#2a2a2d;font-family:InterV,Inter,system-ui;-webkit-font-smoothin
 :root{--W:208px;--H:248px;--R:54px;--pad:14px;--in:6px;--nm:18px;--big:34px;--bt:46px;--count:62px;--top:32px;--gap:6px}
 .s41{--W:176px;--H:215px;--R:45px;--pad:11px;--in:5px;--nm:16px;--big:30px;--bt:42px;--count:52px;--top:29px;--gap:5px}
 .gold{--ink:#f7f7f8;--dim:#a3a3a9;--card:#141416;--box:#222226;--tint:#322a20;--ac:#d3a566;--on:#14100a;--off:#6a6a70;--warm:#d3a566;--nw:700;--nb:700;--line:#26262a}
+.gold.ember{--tint:#351a10;--ac:#ff6b35;--on:#1c0704;--warm:#ff6b35}
 .solvas{--ink:#f5f5f2;--dim:#b2b2b6;--card:#141415;--box:#242426;--tint:#24301c;--ac:#7ba649;--on:#0d150c;--off:#6c6c70;--warm:#f0a771;--nw:400;--nb:400;--line:#262628;font-family:Lexend}
 .row{display:flex;gap:22px;padding:22px;width:max-content}
 .bez{background:#0a0a0b;padding:9px;border-radius:calc(var(--R) + 9px);box-shadow:0 0 0 1px #3c3c40}
@@ -72,7 +73,7 @@ body{background:#2a2a2d;font-family:InterV,Inter,system-ui;-webkit-font-smoothin
 .solvas .t.rec{background:#2b1d13}
 </style></head><body><script>
 const Q=new URLSearchParams(location.search),big=Q.get('size')!=='41',sv=Q.get('look')==='solvas';
-document.body.className=(big?'s46 ':'s41 ')+(sv?'solvas':'gold');
+document.body.className=(big?'s46 ':'s41 ')+(sv?'solvas':'gold'+(Q.get('look')==='ember'?' ember':''));
 const W=big?208:176,H=big?248:215,v=(a,b)=>big?a:b;
 const hx=n=>'#'+n.toString(16).padStart(6,'0');
 /* SolvasArt.swift, the night picture, number for number */

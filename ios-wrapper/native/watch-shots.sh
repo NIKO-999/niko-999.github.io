@@ -34,4 +34,7 @@ C=$!
 wait $A; wait $B; wait $C
 (LOOKS="gold" shoot "$(pick 'Series 9 \(45mm\)')" s45 set rest ready) & A=$!
 (LOOKS="gold" shoot "$(pick 'Ultra 3')" ultra set rest ready) & B=$!
+wait $A; wait $B
+(LOOKS="gold" shoot "$(pick 'Series 9 \(41mm\)')" s41 set rest ready) & A=$!
+(LOOKS="gold" shoot "$(pick 'SE 3 \(44mm\)')" s44 set rest ready) & B=$!
 wait $A; wait $B; ls "$OUT"

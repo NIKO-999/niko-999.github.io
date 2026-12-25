@@ -4,10 +4,16 @@ name: Solva Watch app compiles
 on:
   workflow_dispatch:
   push:
+    # not on main: it is checked on its branch first, and there it would take the Mac a TestFlight build is waiting for
+    branches-ignore: [main]
     paths: ['ios-wrapper/native/LiftWatch/**', 'ios-wrapper/native/Solvas/**', 'ios-wrapper/native/watch-shots.sh', '.github/workflows/watch-check.yml']
 
 permissions:
   contents: read
+
+concurrency:
+  group: watch-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:

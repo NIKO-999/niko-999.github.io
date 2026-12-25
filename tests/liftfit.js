@@ -3847,9 +3847,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     };
     const [nw, old, pink, junk] = await Promise.all([openC({ fresh: true, native: true }), openC({ native: true }), openC({ native: true, ls: [['lift.accent.v1', '330']] }), openC({ ls: [['lift.accent.v1', '205'], ['lift.skin.v1', 'constructor']] })]);
     const s = { nw: await nw.at(), old: await old.at(), pink: await pink.at(), junk: await junk.at() };
-    ok('somebody new starts on Gold, the icon they installed, and their profile on the sand', s.nw.skin === 'gold' && s.nw.pro === null && s.nw.log === '#d3a566', s.nw);
+    ok('somebody new starts on Ember, the icon they installed, and their profile on the same orange', s.nw.skin === 'ember' && s.nw.pro === '16' && s.nw.log === '#ff6b35', s.nw);
     { const ph = await old.p.evaluate(() => { localStorage.setItem('lift.skin.v1', 'violet'); const k = __co.LF_SKN[localStorage.getItem('lift.skin.v1')].ic; localStorage.setItem('lift.skin.v1', 'gold'); return k; }), rd = (f) => fs.readFileSync(path.join(root, 'ios-wrapper/assets', f));
-      ok('the icon in the build is the gold one, and Violet has a name of its own', ph === 'AppIcon-Violet' && rd('icon-only.png').equals(rd('icons/AppIcon-Gold.png')) && !rd('icons/AppIcon-Violet.png').equals(rd('icon-only.png')), ph); }
+      ok('the icon in the build is the ember one, and Violet has a name of its own', ph === 'AppIcon-Violet' && rd('icon-only.png').equals(rd('icons/AppIcon-Ember.png')) && !rd('icons/AppIcon-Violet.png').equals(rd('icon-only.png')), ph); }
     ok('somebody on cream lands on Gold, on pink on Pink, and their profile is left exactly as friends see it', s.old.skin === 'gold' && s.old.pro === null && s.old.sent === null && s.pink.skin === 'pink' && s.pink.sent === 330, s);
     ok('a stored colour the app does not know is replaced by the nearest, not worn', s.junk.skin === 'teal' && s.junk.log === '#36c5b8', s.junk);
     ok('nobody\'s icon is changed for them: the phone is not asked until a colour is pressed', !s.nw.icon.length && !s.old.icon.length && !s.pink.icon.length, s);
@@ -3875,7 +3875,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await pink.p.focus('#lfWheel'); await pink.p.keyboard.press('ArrowRight'); await pink.p.waitForTimeout(200);
     ok('the arrows move it too', (await pink.at()).sent === t2.sent + 5);
     await pink.p.evaluate(() => document.querySelector('.lf-skn [data-k="violet"]').click()); await pink.p.waitForTimeout(300);
-    ok('Violet is asked for by its own name, since the build ships Gold', (await pink.at()).icon.join() === 'AppIcon-Teal,AppIcon-Violet');
+    ok('Violet is asked for by its own name, since the build ships Ember', (await pink.at()).icon.join() === 'AppIcon-Teal,AppIcon-Violet');
     await pink.p.reload(); await pink.p.waitForTimeout(600); const t3 = await pink.at();
     ok('both are kept across a reload', t3.skin === 'violet' && t3.sent === t2.sent + 5, t3);
     /* what is on the page */
@@ -4379,6 +4379,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('a short arms and abs day still has the abs', qa.n === 'Arms and abs' && qa.ex.some((x) => /plank|crunch|leg raise|dead bug/i.test(x)), qa);
     const qk = await dayFor('quick arms and abs at home with dumbbells', { kit: 'dumbbells', focus: ['abs', 'biceps', 'triceps'] }); ok('quick is half an hour when the AI gives no time', qk.pl.includes('30 min'), qk);
     ok('add abs keeps the chest and triceps', /Chest/.test(ab.n) && /triceps/i.test(ab.n) && /abs/i.test(ab.n), ab);
+    /* a coach's message, answered "none" by the real AI five times out of five */
+    const tm = await go(() => ({ kind: 'none', when: '', unit: '', days: [] }), { ok: '1' }); await tm.p.click('#lfPasteOpen'); await tm.p.waitForTimeout(400); await tm.p.click('.ai-seg [data-t="paste"]'); await tm.p.fill('#lfPaT', 'Hey mate, monday do some squats 4x6-8 and RDLs 3x10, then lat raises till they burn. Thursday bench 5x5 and rows each arm'); await tm.p.click('#lfPaGo'); await tm.p.waitForTimeout(700); const tmt = await tm.p.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().innerText), tmn = tm.sent.length; await tm.cx.close();
+    ok('a message from a coach is read even when the AI says there is nothing in it', tmn === 1 && /squat/i.test(tmt) && /Romanian deadlift/.test(tmt) && /Lateral raises/.test(tmt) && /4 \u00d7 6/.test(tmt) && !/No exercises found/.test(tmt), tmt);
     df = {}; const pu = await go(() => df, { ok: '1', w: 320 }); await pu.p.click('#lfPasteOpen'); await pu.p.waitForTimeout(400); await pu.p.fill('#lfAiT', 'push day please'); await pu.p.click('#lfAiGo'); await pu.p.waitForSelector('#lfDayAi .ai-r'); const pd = await pu.txt('#lfDayAi .ai-dh b'), wide = await pu.p.evaluate(() => [...document.querySelectorAll('.lf-sheet *')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).length); await pu.cx.close();
     ok('push day is a push day even when the AI leaves it out, and it all fits a small phone', pd.join() === 'Push' && wide === 0, { pd, wide });
     const pk = await go(() => ({ s: 429, e: 'day' }), { ok: '1' }); await pk.p.click('#lfPasteOpen'); await pk.p.waitForTimeout(400); await pk.p.fill('#lfAiT', 'legs'); await pk.p.click('#lfAiGo'); await pk.p.waitForSelector('.ai-ch'); const pw = (await pk.txt('#lfDayAi .ai-l'))[0], pg2 = await pk.txt('#lfDayAi .lf-flab'); await pk.p.click('.ai-ch [data-k="legs"]'); await pk.p.click('.ai-ch [data-k="bodyweight"]'); await pk.p.click('#lfAiGo'); await pk.p.waitForSelector('#lfDayAi .ai-r'); const lg = await pk.txt('#lfDayAi .ai-dh b'), lr = await pk.txt('#lfDayAi .ai-r span'); await pk.cx.close();

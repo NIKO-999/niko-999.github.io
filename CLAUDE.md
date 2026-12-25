@@ -39,7 +39,7 @@ Single-file apps that share a design system:
   tried on real data.
   iCloud backup (`icl*`, tested by `tests/icloud.js`): on request, in place of any
   sign-up; nothing in the app or on its site talks about accounts, and the site
-  says only "No ads". It saves by itself to the person's own iCloud key-value
+  no longer says "No ads" either, on request, only "Free for iPhone". It saves by itself to the person's own iCloud key-value
   store, and a new install is offered it back. Never written over a copy another
   install made: that waits for Restore or Replace. Apple forbids health data in
   iCloud, so the cycle, body weight, the day's log and anything from Apple Health
@@ -147,13 +147,19 @@ Single-file apps that share a design system:
   is one of seven (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink); it
   dresses the app, share cards and widgets, changes the Home Screen icon
   (`setIcon` on the plugin, only ever on a press) and is never sent.
-  GOLD IS THE ICON IN THE BUILD AND WHAT SOMEBODY NEW STARTS ON, on request (it was
-  violet, now `AppIcon-Violet`); `AppIcon-Gold` stays for whoever had picked it, and
+  EMBER IS THE ICON IN THE BUILD AND WHAT SOMEBODY NEW STARTS ON, on request (it was
+  violet, then gold for an hour); `AppIcon-Ember` stays for whoever had picked it, and
   nobody's own app colour moves.
   `lift.accent.v1` is the one bar of hues, plus earned colours: your name's dot,
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  THE NAME IS DRAWN ONE WAY, on request ("that's the font standard that I want for our
+  app"): Solva, one capital, Inter at 650 and tight, a soft light in the app's colour behind
+  it, sliding out from behind the icon in one piece where it has an entrance, as the site's
+  new scroll ends. `lfName` in `lift/` is the only place it is given a face (`LF_NM` the
+  figures); the photos, the month and the backs of the medals all ask it. Printed or
+  engraved it has no light. Never SOLVA, and Inter in the Solvas look too.
   ANY IPHONE SHOWN, in a video, an ad, the site, a mock-up or a store picture, is the
   gold standard one, on request ("make this the golden standard"): READ
   `docs/IPHONE-GOLD-STANDARD.md` FIRST. `tools/iphone/phone3d.js` is the phone and
@@ -244,18 +250,30 @@ Single-file apps that share a design system:
   THE MONTH STILL PLAYS IN THE APP (`lfWrapDraw`, `lfShPen`): that is a recap, not a share.
   THE ACCENT HAS TO BE EARNED, on request: on the words it is the kg and a record,
   never a name or an hour. A glow on names, rings, stars and rows was "way too much".
+  ITS SITE IS THE EARTH AT NIGHT (`solva/world.html`), on request: one page scrolled
+  through, where the phone comes apart and goes back together, turns into a shooting star,
+  and the app's parts come out of it one by one; it ends on the icon in a ring of light with
+  Solva sliding out. It opens in ember, on request, as the app does. On a phone it has a
+  top speed, on request (`CAP` in `kit.js`, two and a half screens a second). `stage.js` holds the scenes and `world.html` this
+  page's words and moves; `star.js` the 3D phone and star, `world.js` and `arcs.js` the
+  Earth. `recap.js` is the app's own month, made by `tools/site/recap.py`, so a change to
+  `lfWrapDraw` or `lfShPen` means running that again; there the name sits in the corner from
+  the start, on request, because it is too small for its entrance. With no 3D the page still
+  runs. Privacy and Credits stay at its foot: two licences ask for it. `colour.html` was the
+  site before and nothing links to it; `tools/instagram` still films from it. What follows
+  is about that page and `site.html`, except the bar over them.
   Its site is `solva/` (`lift/about/` only forwards there): `index.html` is a bar
   over a frame, whose icon opens the looks to pick from, on request (a row of all
-  eight was there first),
+  of them was there first; Solvas was one of them and was taken out on request),
   `colour.html` the seven colours (one page, the hash says which), `site.html`
-  Solvas. The split scene is about guesswork, on request: three
+  Solvas, which nothing links to now. The split scene is about guesswork, on request: three
   questions turned over to answers counted off the split drawn under them, then
   "Guesswork, gone." The scene after the split is the month, wrapped (`story.js`), chosen after
   a calendar and then progressive overload were both turned down: four pages of
   the app's own month story, drawn by a copy of its pen (`lfWrapDraw`,
   `lfShPen`, `lfBali.page`), so a change to that drawing is made in both. Its
   calendar page and its strength graph are left out on purpose. No scene
-  has a speed limit: one was built on request and taken out on request, with
+  has a speed limit on `site.html` and `colour.html`: one was built on request and taken out on request, with
   the sections cut by about 40%, so a swipe goes straight through.
   Medals and friends
   were scenes and were replaced on request, as were muscle targets and a
@@ -272,10 +290,9 @@ Single-file apps that share a design system:
   stepping aside and Solva sliding out from behind it, lit softly in the look's
   colour (`signoff`), on request; the widgets and Watch are drawn off
   `ios-wrapper/native`. Solva is ON the App Store (since
-  November 2026), so nothing on the site says coming soon: Get Solva sits in the
-  bar, and at the foot it is a faint Get now under the word Solva that slides out
-  from behind the icon with it, on request, in place of a white button. The bar's
-  goes while that one is up. The closing list (`extras`) is four features the owner
+  November 2026), so nothing on the site says coming soon: Download sits in the
+  bar from top to bottom and is the only one, on request; the foot had its own
+  under the word Solva and it was taken out. The closing list (`extras`) is four features the owner
   named, each with a small drawing in place of a tick: warm-ups and drop sets,
   the cycle, the calendar as that look draws it, and friends. A change to either is made here too.
   The Instagram package is this site filmed, never drawn again, on request ("exactly
@@ -318,7 +335,7 @@ Single-file apps that share a design system:
   itself), so it goes from one to the other. It has no Get
   Solva, on request: it fades out, the emblem comes back up, and it ends on
   "Completely free.", Download today and a small, thin, grey "Only for iPhone".
-  The App Store photos are ten in gold (`tools/appstore/make.sh`, its README has the
+  The App Store photos are ten in ember, or gold with `SKIN=gold` (`tools/appstore/make.sh`, its README has the
   choices): the violet set's layout, its flat pills in gold (never glass) and no badges, on request, one of stickers, one of the Watch. The 3D Watch is `tools/watch/watch.py`,
   silver on request.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
@@ -662,7 +679,7 @@ Single-file apps that share a design system:
   glow as Lift's in gold where Lift's is violet, so the two read as siblings: both are written
   to every size by `tools/make-icons.js`, never edited by hand.
   GOLD IS THE ONE IT STARTS ON AND THE ONE THE APP STORE SHOWS, on request
-  (Solva has followed): the built-in iPhone icon, the website's icons, the
+  (Solva is ember): the built-in iPhone icon, the website's icons, the
   picker and the widgets of a phone that has chosen nothing. Violet has a name
   of its own (`AppIcon-Violet`), and `AppIcon-Gold` stays in the build for
   anybody who had picked it.
