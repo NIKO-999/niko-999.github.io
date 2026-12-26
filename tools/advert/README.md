@@ -28,27 +28,37 @@ The seconds above are the running order's own. It is played a fifth slower, on r
 
 ## The cycle film
 
-Asked for on 26 December 2026: "a complete, like, cycle video that I can post ... dark with the orange glow, kind of fast-paced, tempo-y", made with the `ad-creative` skill. It is in `cycle/`, filmed and joined by the same `film.js` and `join.py`. 29 seconds, two beats a second, so a song at 120 beats a minute fits it (`BEAT` in `cycle/cycle.js` plays the whole of it slower or faster).
+Asked for on 26 December 2026: "a complete, like, cycle video that I can post ... dark with the orange glow, kind of fast-paced, tempo-y", made with the `ad-creative` skill. It is in `cycle/`, filmed and joined by the same `film.js` and `join.py`. 30 seconds, two beats a second, so a song at 120 beats a minute fits it (`BEAT` in `cycle/cycle.js` plays the whole of it slower or faster).
 
 **One thing runs through it: the app's own ring of 28 days**, made solid. That is how it can be quick and still clean, after what was said of the earlier cycle films (flat cards were "boring", pieces flying "too much", one card zooming for every feature all the same, screens faded over each other "so bad", 19 features in a minute too fast). Nine parts, each with a movement of its own, and each comes out of the one before.
 
 | Beat | |
 |---|---|
-| 0 | The ring runs round its 28 days. "Day 1." |
-| 3 | "Cramps." and it clenches, twice |
-| 4.5 | "Gym day." and it beats once, all of it orange. It was turned into the plate on a barbell here at first, and that was taken out on request. The hook is the skill's "relatability": one exact situation, in three words, with the picture saying what the words do not |
-| 6.75 | Log it in one press.: the ring lands on the phone's own, and Log period fills the days as the app does |
-| 12.25 | Say how you feel.: all eight symptoms go round it, one each half beat or so |
-| 18.5 | Your coach adapts.: the card is turned over for cramps, tired and high energy, with the ring going on a notch behind |
-| 26.25 | Rough day? Weights stay put.: "Try 130 x 6" rolls over to "Hold 127.5 x 10 · cramps", which is what the app really does |
-| 31.75 | Need a day off? Your streak is safe.: the app's own pop-up |
-| 38 | See what's coming.: the ring opens out into a line, and the line is the week ahead |
-| 45.25 | Spot your patterns.: five cycles under each other |
-| 51 | Train with your cycle.: it rolls up again round the icon. Solva, Download today |
+| 0 | "Day 1." is there from the first picture, over the ring turning to face us |
+| 2 | "Cramps." and it clenches, twice |
+| 3.5 | "Gym day." and it beats once, all of it orange. It was turned into the plate on a barbell here at first, and that was taken out on request. The hook is the skill's "relatability": one exact situation, in three words, with the picture saying what the words do not |
+| 5.75 | Log it in one press.: the ring lands on the phone's own, and Log period fills the days as the app does |
+| 10.75 | Say how you feel.: all eight symptoms go round it, one each half beat |
+| 17.75 | Your coach adapts.: the card is turned over for cramps, tired and high energy, with the ring going on a notch behind |
+| 24.5 | Rough day? No heavier today.: "Try 130 x 6" rolls over to "Hold 127.5 x 10 · cramps", which is what the app really does, and last time's figure lights up beside it |
+| 30.75 | Need a day off? Your streak is safe.: the app's own pop-up, then its streak going from three days to four |
+| 39.65 | See what's coming.: the day goes round to three weeks on, the ring opens out into a line, and the line is the week ahead |
+| 46.9 | Spot your patterns.: six cycles under each other, counted one by one |
+| 50.9 | Train with your cycle.: it rolls up again round the icon. Solva, Download today |
+| 58.5 | The ring comes up again in the dark, so the last picture runs into the first |
 
     OUT=work/cyw/img node cycle/grab.js     the screens, the symptom tiles, the coach's words, and the days, colours and figures of what is drawn
     SITE=work/cyw OUT=work/cyf node film.js && python3 join.py work/cyf cycle.mp4      SITE holds index.html, cycle.js, Inter.woff2, three.min.js, phone3d.js and img (with the advert's bar.png and icon.png)
 
 **Nothing cuts**, on request ("cleaner instead of going from a frame straight to another frame", of the first cut of it). Each change has about a beat and a half, on one slow curve with no start or stop to it (`ss`), and something is always carried over: the ring stays where it is while the phone sinks away, the card goes home on to the glass, the workout slides down off the page behind it as the app's own sheet does, the pop-up comes up and goes back down solid. A line of words is gone before the next comes up from under it.
+
+**What a second pair of eyes found in it**, asked for with "keep looking for ways to improve this video ... don't stop until it's perfect", and what was done:
+
+- No word could be read for the first second. "Day 1." is on the first picture now, which is also the picture Instagram shows.
+- What is pressed stood under Instagram's own name and caption. Everything that matters is between 220 and 1580 down.
+- The blur was separate copies: a pop-up's words were printed five times. `__busy` takes as many pictures as the movement is quick (up to 36), and **a card on the move is a plain card**: its words go before it does and come once it has landed. The phone's glass is dark on its way for the same reason.
+- "Rough day?" stood over a harder day for a second. It comes with the change now.
+- The week ahead came right after day 1, and one place said 6 cycles and the next 5. The day is seen going round to three weeks on, and both say 6.
+- The end was up for under a second and went to black. It holds for a second and a half and loops.
 
 The person is invented; the advice, the weights and the figures are what the app says for that record.
