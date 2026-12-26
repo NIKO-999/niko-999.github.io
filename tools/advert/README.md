@@ -18,9 +18,9 @@ Asked for on 26 December 2026 with a recording of another app's Instagram advert
 | 15.5 | Share your lifts., the owner's picture, dealt |
 | 17.75 | The photo becomes the icon, and the name comes out. Download today, only here |
 
-A beat is half a second, so a song at 120 beats a minute fits it. The film is silent.
+The seconds above are the running order's own. It is played a fifth slower, on request ("slow it down just a little bit more"), with Introducing up for a second and a half ("so you can actually see that"): 25 seconds, a beat every .6 s, so a song at 100 beats a minute fits it (`SLOW` and `OPEN` in `advert.js`). The film is silent.
 
 - `grab.js` photographs the app: the home screen and the split, with their cards and without, and where each card stands. The other screens are `../showcase/pairs.js` with `PW=330 PQ=3` (`deck`, `ring`, `cycle`, `trend`), `../showcase/burst.js` (the sets), `../showcase/screens.js photos` and `../ads/bar.js`.
 - `index.html` and `advert.js` are the advert, every frame worked out from the moment (`__at(seconds)`). Opened by itself it plays.
-- `film.js` takes the pictures, `join.py` lays them together. A quick moment is five or fourteen pictures a frame, averaged, which is the blur a camera has; five for a card crossing the page came out as a row of copies.
+- `film.js` takes the pictures, `join.py` lays them together. A quick moment is four or twelve pictures a frame, averaged, which is the blur a camera has; a few for a card crossing the page came out as a row of copies.
 - The screen is changed where the phone turns fastest, and on the full turn while its back is to us.
