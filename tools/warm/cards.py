@@ -10,5 +10,5 @@ for n in ('e0', 'e1', 'e2'):
     im = Image.open(R + n + '.png').convert('RGB'); cut(im, [(0, 0, im.width, im.height)], 54).save(O + n + '.webp', quality=90, method=6)
 A = [Image.open(R + 'c-' + n + '.png').convert('RGB') for n in ('tired', 'energy')]; H = max(a.height for a in A)
 for a, n in zip(A, ('c0', 'c1')):
-    p = np.asarray(a).max(2)[:, a.width // 2]; gap = np.where(p[200:480] < 6)[0] + 200; g0, g1 = int(gap.min()), int(gap.max()) + 1; bg = a.getpixel((a.width // 2, a.height - 8)); o = Image.new('RGB', (a.width, H), bg); o.paste(a, (0, 0)); e = np.asarray(a)[2, :, :].max(1); r = int(np.argmax(e > 14)); print(n, a.size, 'gap', g0, g1, 'corner', r); cut(o, [(0, 0, a.width, g0), (0, g1, a.width, H)], 72).save(O + n + '.webp', quality=90, method=6)
+    p = np.asarray(a).max(2)[:, a.width // 2]; gap = np.where(p[200:480] < 6)[0] + 200; g0, g1 = int(gap.min()), int(gap.max()) + 1; bg = a.getpixel((a.width // 2, a.height - 8)); o = Image.new('RGB', (a.width, H), bg); o.paste(a, (0, 0)); [o.paste(bg, (x, a.height - 42, x + 60, a.height)) for x in ((0, a.width - 60) if a.height < H else ())]; e = np.asarray(a)[2, :, :].max(1); r = int(np.argmax(e > 14)); print(n, a.size, 'gap', g0, g1, 'corner', r); cut(o, [(0, 0, a.width, g0), (0, g1, a.width, H)], 72).save(O + n + '.webp', quality=90, method=6)
 print(H)
