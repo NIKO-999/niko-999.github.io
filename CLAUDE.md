@@ -69,6 +69,11 @@ Single-file apps that share a design system:
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
   of icons under headings was not liked. An odd one out is a full row, never a hole.
+  ANOTHER MACHINE IS ONE RECORD HOWEVER THE EXERCISE IS SPELLED, on report: a split saying
+  "Tricep push downs" made its own copy of "Triceps pushdowns", and every machine logged on
+  the first said Not used yet. `lfExKey` reads a name without spaces, dashes and plurals;
+  `lfMachJoin` runs whenever a record is read and moves the sets to one. It joins marked
+  machines only, never two exercises of your own.
   Manage (Your splits, `lfProgManage`) is a line a split, on request ("cleaner"):
   a press opens the exercise menu's card of icons (`lfMenuPop`) with Share, Rename
   and Remove, where each split had been a card with its own buttons, fourteen in
@@ -141,8 +146,10 @@ Single-file apps that share a design system:
   goals are kilos for everybody, with the pounds said beside them (`BD_KG`); a lift
   badge has a round number in each unit, so a set is held to the one it was loaded
   in (`lfLiftOn`) and changing the unit changes nothing.
-  How a workout felt (`LF_FT`): Standard is one button for neither strong nor weak,
-  neither easy nor hard, on request; the coach plans from it as from nothing said.
+  How a workout felt (`LF_FT`): Standard is the answer to whichever pair was left
+  alone, on request (it had taken the other four off): alone it is standard strength
+  and a standard session, beside Strong a strong one that was a standard session. Never
+  beside a word in both pairs. The coach plans from it as from nothing said.
   THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
   is one of eight (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink, Chocolate); it
   dresses the app, share cards and widgets, changes the Home Screen icon
@@ -252,6 +259,16 @@ Single-file apps that share a design system:
   flat one has a dimmer room there (`bdEnv(r, q)`), or it gives the wide light back and lands pale. The still is
   shown only where 3D fails, and whatever fails, it must LAND: an iPhone has no Escape. A Hidden one is black until it lands. Under Reduce Motion it stands
   still, and its words must not wait on an animation: the page stops them all.
+  THE UPDATE SCREEN (`lfForceUpdate`, `.lf-upd`, for an app below `min.json`) is a dark glass card
+  with the ember light running round its edge, picked by the owner off nine and then three: the
+  website's colours whatever the app wears, no picture to load, one slim Update. It is built into
+  each version, so an old one goes on showing its own.
+  THE CARDS ARE THE FIRST TAB OF SHARING A WORKOUT, on request (`LF_CD`, `lfCdDraw`): a sheet
+  of dark or pale glass with the photo showing through it, to lay on a picture of yourself.
+  Five layouts, each dark and light. SOLVA IS ALWAYS ON THE LEFT AND THE WORKOUT'S NAME ON THE
+  RIGHT, with "Today's work" over it on the day and the date on any other. Quiet on purpose:
+  six in holographic foil and rainbow were drawn first and were "terrible". The app's colour is
+  only on that line, a bar a set and a record.
   THE EIGHTEEN STORY STICKERS (`LF_TK`, `lfTk`) take the app colour as an ACCENT, on
   request: each keeps colours of its own and the record above all is in the app's; only
   Fire and Chrome are lettered in it whole. The real icon is on the three a phone would

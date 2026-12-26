@@ -677,6 +677,9 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-tk-g button { height: 78px; border-radius: 16px; background: #29292e; display: grid; place-items: center; overflow: hidden; }
 .lf-tk-g button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--log); }
 .lf-tk canvas { display: block; }
+/* the cards are see-through, so they stand on something with a light side and a dark one, as a photo has */
+.lf-cd-pv, .lf-cd-g button { background: radial-gradient(90% 70% at 82% 8%, #a3958a, transparent 70%), linear-gradient(165deg, #6b6059, #25201e 78%); }
+.lf-cd-g { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 8px; padding: 12px 0 8px; } .lf-cd-g button { height: 86px; border-radius: 16px; display: grid; place-items: center; overflow: hidden; } .lf-cd-g button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--log); }
 .lf-sh-ft > .lf-tk-add { flex: 1.7; }
 .lf-mw { display: flex; flex-direction: column; align-items: center; padding: 34px 0 6px; }
 .lf-mw-st { height: min(calc(100dvh - var(--safe-t) - 252px), calc((100vw - 56px) * 16 / 9)); max-width: 100%; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #0c0c0e; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 18px 40px rgba(0,0,0,.5); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -759,6 +762,22 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-web-go { max-width: 260px; text-decoration: none; display: grid; place-items: center; } .lf-web-mv { margin-top: 10px; } .lf-web-tx { height: 120px; margin-top: 10px; padding: 12px; font-size: 16px; }
 html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .lf-force-h { animation: none; } }
+/* THE UPDATE SCREEN, picked by the owner off nine: nearly black, a brown glass card, and the ember light running round its edge. It is the website's colours whatever the app is wearing, light or dark or Solvas, so nothing here is a token. No picture: it has to open at once and with a poor signal. */
+.lf-upd { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 22px; overflow: auto; background: radial-gradient(330px 330px at 50% 50%, rgba(255, 96, 44, .34), rgba(224, 74, 28, .15) 55%, transparent), #050302; font-family: 'Inter', -apple-system, system-ui, sans-serif; }
+.lf-upd-c { position: relative; width: 100%; max-width: 346px; padding: 26px; border-radius: 34px; background: linear-gradient(160deg, #3a1c11, #0f0806 58%); }
+.lf-upd-l { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 2.5px #ff6b35, 0 0 16px 2px rgba(255, 107, 53, .75), 0 0 46px 6px rgba(255, 90, 40, .4); animation: lf-updGlow 4.6s ease-in-out infinite; }
+@keyframes lf-updGlow { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
+.lf-upd-h { display: flex; align-items: center; gap: 15px; padding-bottom: 22px; border-bottom: 1px solid rgba(255, 255, 255, .13); }
+.lf-upd-h img { flex: none; width: 62px; height: 62px; border-radius: 23%; }
+.lf-upd-h b { display: block; font-size: 24px; line-height: 1.15; font-weight: 680; letter-spacing: -.035em; color: #f5f5f7; }
+.lf-upd p { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 400; letter-spacing: -.01em; color: #d9c8c0; }
+.lf-upd-h p { margin-top: 3px; }
+.lf-upd-c > p { margin: 22px 0; }
+.lf-upd-go { display: flex; align-items: center; gap: 7px; width: max-content; min-height: 46px; margin-left: auto; padding: 0 24px; border-radius: 99px; background: #ff6b35; color: #170703; font-size: 16px; font-weight: 620; letter-spacing: -.015em; text-decoration: none; }
+.lf-upd-go svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.lf-upd-go:active { transform: scale(.98); }
+.lf-upd-go:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .lf-upd-l { animation: none; } }
 .lf-rowl em { font-style: normal; color: var(--dim); }
 .lf-rowl b { font-weight: 600; }
 .lf-menu { padding-top: 4px; padding-bottom: 4px; }
@@ -4026,6 +4045,53 @@ function lfPpl(e) {
 var MUSCLES = ['Quads', 'Hamstrings', 'Glutes', 'Calves', 'Lower back', 'Abs', 'Chest', 'Back', 'Shoulders', 'Rear delts', 'Biceps', 'Triceps', 'Core', 'Arms', 'Legs', 'Cardio', 'Other'];
 /* the shapes that mark the same exercise on another machine; read when a saved record is cleaned, so they are declared up here */
 var LF_MACH = ['\u25B2', '\u25A0', '\u25C6', '\u2605'];
+/* ONE EXERCISE, SPELLED TWO WAYS. "Tricep push downs" in a split you wrote and the library's "Triceps pushdowns" are the same thing, and a new split used to make its own copy, so every machine you had logged was on the other one and the Machine list said Not used yet. A name is read here without its spaces, its dashes and its plurals. */
+function lfExKey(n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').map(function (w) { return w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w; }).join(''); }
+/* the shape at the end of a name, if there is one: ['Bench press', the shape] */
+function lfMarkOf(n) { n = String(n || '').trim(); var m = n.slice(-1); return n.length > 2 && n.charAt(n.length - 2) === ' ' && LF_MACH.indexOf(m) >= 0 ? [n.slice(0, -2).trim(), m] : null; }
+/* THE SAME EXERCISE ON THE SAME MACHINE IS ONE RECORD, however many it was split into: under another spelling, copied off a friend by name, or left with no exercise behind it. Run whenever a record is read. Nothing logged is dropped: the sets move to the one you used last. Only marked machines are joined, never two exercises of your own. */
+function lfMachJoin(d) {
+  var by = {}, at = {}, roots = {}, grp = {};
+  EXERCISES.concat(d.ex).forEach(function (e) { if (!by[e.id]) by[e.id] = e; });
+  EXERCISES.concat(d.ex).forEach(function (e) { if (e.vb || lfMarkOf(e.n)) return; var k = lfExKey(e.n); if (k && !roots[k]) roots[k] = e; });
+  d.ex.forEach(function (e) { if (e.vb) return; var q = lfMarkOf(e.n), rt = q && roots[lfExKey(q[0])]; if (rt) { e.vb = rt.id; e.vm = q[1]; } });
+  d.wo.forEach(function (w) { var t = w.s || 0; w.x.forEach(function (x) {
+    if (!(at[x.id] > t)) at[x.id] = t;
+    if (by[x.id]) return;
+    var q = lfMarkOf(x.n), rt = q && roots[lfExKey(q[0])]; if (!rt) return;
+    var nx = by[x.id] = { id: x.id, n: x.n.slice(0, 60), m: rt.m, t: rt.t, c: rt.c ? 1 : 0, vb: rt.id, vm: q[1] }; if (rt.m2 && rt.m2.length) nx.m2 = rt.m2.slice(); d.ex.push(nx);
+  }); });
+  d.ex.forEach(function (e) {
+    if (!e.vb) return; var rt = by[e.vb], q = lfMarkOf(e.n), k = lfExKey(rt ? rt.n : q ? q[0] : ''); if (!k) return;
+    if (!rt && roots[k]) e.vb = roots[k].id;
+    k += e.vm + (rt ? rt.t : e.t); (grp[k] = grp[k] || []).push(e); /* weighted glute bridges and bodyweight ones share a name and are not the same */
+  });
+  var to = {}, any = false;
+  Object.keys(grp).forEach(function (k) {
+    var g = grp[k]; if (g.length < 2) return;
+    var keep = g.reduce(function (a, b) { return (at[b.id] || 0) > (at[a.id] || 0) ? b : a; });
+    g.forEach(function (e) { if (e !== keep && e.id !== keep.id) { to[e.id] = keep; any = true; } });
+  });
+  if (!any) return d;
+  var id = function (v) { return to[v] ? to[v].id : v; }, uniq = function (a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }); }, keys = function (o) { if (o) Object.keys(o).forEach(function (k) { if (to[k]) { if (o[to[k].id] === undefined) o[to[k].id] = o[k]; delete o[k]; } }); };
+  d.ex = d.ex.filter(function (e) { return !to[e.id]; });
+  d.wo.forEach(function (w) { lfMachMove(w.x, to); });
+  d.rt.concat(d.tdy ? [d.tdy.rt] : []).forEach(function (r) { r.ex = uniq(r.ex.map(id)); keys(r.tg); });
+  (d.pg || []).forEach(function (p) { p.d.forEach(function (y) { var seen = {}; y.x = y.x.filter(function (e) { e[0] = id(e[0]); if (seen[e[0]]) return false; return seen[e[0]] = true; }); y.ss = (y.ss || []).map(function (g) { return uniq(g.map(id)); }).filter(function (g) { return g.length > 1; }); }); });
+  Object.keys(d.sw || {}).forEach(function (r) { var m = d.sw[r]; keys(m); Object.keys(m).forEach(function (o) { m[o] = id(m[o]); if (m[o] === o) delete m[o]; }); if (!Object.keys(m).length) delete d.sw[r]; });
+  if (d.sw && !Object.keys(d.sw).length) delete d.sw;
+  keys(d.uni);
+  return d;
+}
+/* one workout's exercises, moved to the record they were joined into; two of them in the same workout become one */
+function lfMachMove(x, to) {
+  x.slice().forEach(function (e) {
+    var k = to[e.id]; if (!k) return;
+    var was = x.filter(function (q) { return q !== e && q.id === k.id; })[0];
+    if (was) { was.sets = was.sets.concat(e.sets); if (e.wu) was.wu = (was.wu || []).concat(e.wu); x.splice(x.indexOf(e), 1); }
+    else { e.id = k.id; e.n = k.n; }
+  });
+}
 
 /* THE SPLIT. Seven days, each exercise as [id, sets, low reps, high
    reps]. dow is the JavaScript weekday (Sunday 0), so today opens on its
@@ -4526,9 +4592,9 @@ function lfDefault() { return { v: 1, unit: 'kg', goal: 4, ex: [], rt: [], wo: [
 function num(v) { var n = +v; return isFinite(n) && n >= 0 ? n : null; }
 
 /* the symptoms a day can carry: here and not with the rest of the cycle code, because the record is cleaned the moment the file loads, before that code has run */
-/* how a session felt: strong or weak, easy or hard, and tired out early. The first two pairs are one or the other, and STANDARD is neither of either, one press for an ordinary day: it takes those four off and they take it off (q[2] is what each one takes off). It changes nothing the coach does, because an ordinary session is what it already plans from. Find one by its name (lfFtIc), never by its place. */
-var LF_FT = [['strong', 'Strong', 'weak std', '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'], ['weak', 'Weak', 'strong std', '<path d="M12 5v14M6 13l6 6 6-6"/>'], ['std', 'Standard', 'strong weak easy hard', '<path d="M5 9.500h14M5 14.500h14"/>'], ['easy', 'Easy', 'hard std', '<path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l7-7"/>'],
-  ['hard', 'Hard', 'easy std', '<path d="M3 19l6-11 4 7 2.500-4L21 19z"/>'], ['fast', 'Fatigued', '', '<rect x="3" y="8" width="15" height="9" rx="2.500"/><path d="M21 11v3M6.500 11v3"/>']];
+/* how a session felt: strong or weak, easy or hard, and tired out early. The first two pairs are one or the other (q[2] is what each one takes off). STANDARD answers whichever pair you left alone: by itself it is standard strength and a standard session, beside Strong it is a strong one that was a standard session. With a word in both pairs there is nothing left for it to say, so it goes; pressed then, it takes the place of Easy or Hard. It changes nothing the coach does, because an ordinary session is what it already plans from. Find one by its name (lfFtIc), never by its place. */
+var LF_FT = [['strong', 'Strong', 'weak', '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'], ['weak', 'Weak', 'strong', '<path d="M12 5v14M6 13l6 6 6-6"/>'], ['std', 'Standard', '', '<path d="M5 9.500h14M5 14.500h14"/>'], ['easy', 'Easy', 'hard', '<path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l7-7"/>'],
+  ['hard', 'Hard', 'easy', '<path d="M3 19l6-11 4 7 2.500-4L21 19z"/>'], ['fast', 'Fatigued', '', '<rect x="3" y="8" width="15" height="9" rx="2.500"/><path d="M21 11v3M6.500 11v3"/>']];
 function lfFtIc(k) { return LF_FT.filter(function (q) { return q[0] === k; })[0][3]; }
 var CY_SX = [['cramps', 'Cramps'], ['headache', 'Headache'], ['bloating', 'Bloating'], ['tired', 'Tired'], ['mood', 'Low mood'], ['cravings', 'Cravings'], ['back', 'Back pain'], ['energy', 'High energy']];
 /* A damaged record is REPAIRED, never thrown away: a bad set costs the
@@ -4689,7 +4755,7 @@ function lfClean(o) {
     ex.forEach(function (x) { var t = tr.tg && tr.tg[x]; if (Array.isArray(t) && t.length >= 3) tg[x] = [+t[0] || 3, +t[1] || 8, +t[2] || +t[1] || 12]; });
     if (ex.length) d.tdy = { d: o.tdy.d, rt: { id: 'tdy', n: String(tr.n || 'Today\u2019s workout').slice(0, 40), sp: ex.length + (ex.length === 1 ? ' exercise' : ' exercises') + ' \u00b7 just for today', ex: ex, tg: tg } };
   }
-  return d;
+  return lfMachJoin(d);
 }
 function lfCleanPgs(list) {
   var ok = function (v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v); }, seen = {};
@@ -4959,6 +5025,15 @@ function lfSaveAct() {
 var S = lfLoad(); lfSeen = JSON.stringify(S);
 lfProgSync();
 var act = lfLoadAct();
+/* the workout in progress may be holding a machine whose record has just been joined to another */
+if (act) (function () {
+  var to = {};
+  act.x.forEach(function (e) { if (exById(e.id)) return; var q = lfMarkOf(e.n), v = q && lfMachFind(q[0], q[1]); if (v) to[e.id] = v; });
+  if (!Object.keys(to).length) return;
+  if (to[act.cur]) act.cur = to[act.cur].id;
+  ['co', 'sq', 'dn'].forEach(function (k) { if (Array.isArray(act[k])) act[k] = act[k].map(function (v) { return to[v] ? to[v].id : v; }); });
+  lfMachMove(act.x, to); try { localStorage.setItem(ACTK, JSON.stringify(act)); } catch (e) {} /* written plainly: this early, what lfSaveAct touches is not there yet */
+})();
 
 /* ═══════════ READING THE RECORD ═══════════ */
 /* COPIES, RETIRED. Seated shoulder press and a bare Triceps extensions were each the same movement as a named one (machine or dumbbell; overhead or pushdown), so they come off the lists. They still READ, because a routine or a logged day may name them, and nothing is thrown away. */
@@ -7425,7 +7500,15 @@ function lfSwapTo(e, id, quiet) {
 }
 /* ANOTHER MACHINE: the same exercise on different equipment is its own record, marked by a small shape after its name. A cable stack at another gym is not the same weight, so its sets, records, Progress line and suggestions are kept apart; nothing else on the card changes. It is made the first time you pick it and then belongs to the exercise. */
 function lfRootId(id) { var x = exById(id); return x && x.vb ? x.vb : id; }
-function lfVariantOf(rootId, mark) { return S.ex.filter(function (x) { return x.vb === rootId && x.vm === mark; })[0] || null; }
+/* a machine of this exercise, whichever spelling of the exercise it was made under */
+function lfMachFind(name, mark, t) { var k = lfExKey(name); return k && S.ex.filter(function (x) { return x.vb && x.vm === mark && (!t || x.t === t) && lfExKey((exById(x.vb) || { n: (lfMarkOf(x.n) || [''])[0] }).n) === k; })[0] || null; }
+function lfVariantOf(rootId, mark) { var root = exById(rootId); return S.ex.filter(function (x) { return x.vb === rootId && x.vm === mark; })[0] || (root ? lfMachFind(root.n, mark, root.t) : null); }
+/* a name with a shape on it, off a friend's workout, is that machine of your own exercise and never a new exercise */
+function lfMachNamed(n) {
+  var q = lfMarkOf(n), k = q && lfExKey(q[0]); if (!k) return null;
+  var v = lfMachFind(q[0], q[1]); if (v) return v;
+  var root = EXERCISES.concat(S.ex).filter(function (x) { return !x.vb && lfExKey(x.n) === k; })[0]; return root ? exById(lfVariantId(root.id, q[1])) : null;
+}
 function lfVariantId(rootId, mark) {
   var v = lfVariantOf(rootId, mark); if (v) return v.id;
   var root = exById(rootId); if (!root) return null;
@@ -7435,6 +7518,8 @@ function lfVariantId(rootId, mark) {
 }
 function lfMachineSheet(e) {
   var root = lfRootId(e.id), cur = e.id, b = el('<div class="lf-list lf-mc"></div>'), s;
+  /* the usual machine is the exercise this place in the workout holds, not another spelling of it that the machine was first made under */
+  if (e.from && exById(e.from)) { var fr = lfRootId(e.from); if (lfExKey(exName(fr)) === lfExKey(exName(root))) root = fr; }
   [[root, '\u25CB', 'Usual machine']].concat(LF_MACH.map(function (m) { return [null, m, 'Other machine ' + m]; })).forEach(function (r) {
     var v = r[0] ? null : lfVariantOf(root, r[1]), id = r[0] || (v && v.id), n = id ? historyFor(id).length : 0;
     var li = el('<button type="button" class="lf-li"><span class="lf-mc-g" aria-hidden="true"></span><div class="lf-li-t"><b></b><span></span></div></button>');
@@ -8905,6 +8990,83 @@ function lfPhotoSheet(D, name, host) {
   return host ? stop : sh;
 }
 
+/* ═══════════ CARDS FOR A STORY ═══════════
+   A finished workout as a see-through card, to lay on a photo of your own: a sheet
+   of dark or pale glass with the photo showing through it. On request, off a card
+   the user sent ("a holographic type one where you can still see all of these
+   things"), after six that really were holographic, foil and rainbow, were turned
+   down. SOLVA IS ALWAYS ON THE LEFT AND THE WORKOUT'S NAME ON THE RIGHT, on
+   request, with "Today's work" over it on the day itself and the date on any other.
+   Five ways to lay it out, each in dark and light. The app's colour is only on the
+   small things: that line, a bar a set, a record. Glass is only a colour with a hole
+   in it here: a picture cannot blur what somebody else's app puts behind it, so it is
+   thick enough to read on a white wall (dark) or a black gym (light). */
+var LF_CD = ['List', 'Big number', 'No weights', 'Small', 'Strip'];
+/* w: the workout, card: what the photos and stickers are made from as well */
+function lfCdData(w, card) {
+  var D = lfPhWorkout(w, card), min = lfNoSets(w) ? lfOnlyMin(w) : w.s > 1e11 && w.e > w.s ? Math.max(1, Math.round((w.e - w.s) / 60000)) : 0, xs = w.x.filter(function (e) { return e.sets.length; });
+  var rows = D.rows.map(function (q, i) {
+    var e = D.sets ? xs[i] : null, o = { n: q.n, s: q.s, tag: q.tag, k: 0, r: 0, best: '' }; if (!e) { o.best = (q.s || []).join(' '); return o; }
+    /* the best of them, by the weight and then the reps; on an assisted lift less help is better */
+    var a = lfAst(e.id, e.n), top = e.sets.reduce(function (t, z) { var d = (+z.w || 0) - (+t.w || 0); return (a ? d < 0 : d > 0) || (!d && +z.r > +t.r) ? z : t; }, e.sets[0]);
+    o.k = e.sets.length; o.r = LF_HOLD[e.id] ? 0 : woReps({ x: [e] }); o.best = fmtWS(top.w) + ' × ' + lfRepTxt(top); return o;
+  });
+  return { t: D.title, over: w.d === ymd(new Date()) ? 'Today\u2019s work' : D.when.split(',')[0], hero: D.hero, unit: D.unit, kg: D.hasKg, sets: D.sets ? woSets(w) : 0, reps: D.sets ? woReps(w) : 0, time: min > 0 ? fmtDur(min * 60000) : '', wk: D.sets ? [] : D.stats, rows: rows };
+}
+/* with no sets there is nothing to count or to be best at */
+function lfCdNames(d) { var a = LF_CD.filter(function (n) { return d.sets > 0 || (n !== 'No weights' && n !== 'Small'); }); return a.concat(a.map(function (n) { return n + ' light'; })); }
+function lfCdDraw(name, d, P, k, cv) {
+  var lt = / light$/.test(name), look = name.replace(/ light$/, ''), sm = look === 'Small', W = sm ? 640 : look === 'Big number' ? 800 : 860, m = sm ? 44 : 54, R = W - m, FF = 'px ' + (P.leaf ? 'Lexend, ' : '') + 'Inter, -apple-system, system-ui, sans-serif';
+  var ink = lt ? '#17130f' : '#ffffff', dim = lt ? 'rgba(23,19,15,.7)' : 'rgba(255,255,255,.7)', hair = lt ? 'rgba(23,19,15,.13)' : 'rgba(255,255,255,.12)', acc = lt ? P.v : P.a, n = 0, L = function (h) { return lfLum(lfRgb(h)) + .05; };
+  /* read against the worst it can be laid on: the pale one over black, the dark one over white */
+  while (n++ < 30 && (lt ? L('#c9c7c5') / L(acc) < 4.5 : L(acc) / L('#4c4b4c') < 3.4)) acc = lfShMix(acc, lt ? '#000000' : '#ffffff', .94);
+  var paint = function (c, H) {
+    var F = function (px, wt, ls) { c.font = wt + ' ' + px + FF; if ('letterSpacing' in c) c.letterSpacing = (ls === undefined ? px > 70 ? -.05 : -.02 : ls) * px + 'px'; }, wide = function (s, px, wt, ls) { F(px, wt, ls); return c.measureText(s).width; };
+    var T = function (s, x, y, px, wt, col, al, ls) { F(px, wt, ls); c.textAlign = al || 'left'; c.fillStyle = col; c.fillText(s, x, y); return c.measureText(s).width; };
+    /* down to four fifths to fit, and only then cut */
+    var fit = function (s, x, y, px, wt, col, mx) { var w = wide(s, px, wt); if (w > mx) { px = Math.max(px * .8, px * mx / w * .995); while (s.length > 2 && wide(s, px, wt) > mx) s = s.replace(/\u2026$/, '').slice(0, -1).trim() + '\u2026'; } return T(s, x, y, px, wt, col); };
+    var rule = function (y, h, col) { c.fillStyle = col; c.fillRect(m, y, R - m, h); };
+    var bars = function (q, x1, y) { var g = Math.min(21, 132 / q), i; c.fillStyle = acc; for (i = 0; i < q; i++) { lfTkRr(c, x1 - g * i - g * .67, y, g * .67, 42, g * .2); c.fill(); } return q * g; };
+    /* the glass */
+    if (H) { var g = c.createLinearGradient(0, 0, 0, H), e = c.createLinearGradient(0, 0, W * .4, H), z = lt ? ['255,253,251,.74', '250,247,244,.84', .9, .35, .7] : ['16,14,15,.66', '9,8,9,.76', .26, .08, .16]; g.addColorStop(0, 'rgba(' + z[0] + ')'); g.addColorStop(1, 'rgba(' + z[1] + ')'); lfTkRr(c, 1.5, 1.5, W - 3, H - 3, sm ? 48 : 58); c.fillStyle = g; c.fill(); [z[2], z[3], z[4]].forEach(function (a, i) { e.addColorStop(i / 2, 'rgba(255,255,255,' + a + ')'); }); c.lineWidth = 2; c.strokeStyle = e; c.stroke(); }
+    /* THE HEAD: Solva left, the workout right. A long name goes on two lines before it goes small */
+    var s = sm ? 52 : 60, y0 = sm ? 42 : 50, ic = lfAppIcon(), px = s * LF_NM.px, nx = m + s * (1 + LF_NM.gap);
+    if (ic) { c.save(); lfTkRr(c, m, y0, s, s, s * .225); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(ic, m, y0, s, s); c.restore(); } else { ic = lfIconTint(ink, 148); if (ic) c.drawImage(ic, m, y0, s, s); }
+    lfName(c, nx, y0 + s / 2 + px * .365, px, ink, lt ? '' : P.a);
+    var mx = R - nx - lfNameW(c, px) - 36, tp = sm ? 36 : 46, tw = wide(d.t, tp, 660, -.035), ls = [d.t], ws = d.t.split(' '), y = y0 + (sm ? 20 : 22), i;
+    if (tw > mx && mx / tw < .78 && ws.length > 1) { var best = Infinity; for (i = 1; i < ws.length; i++) { var a = [ws.slice(0, i).join(' '), ws.slice(i).join(' ')], bw = Math.max(wide(a[0], tp, 660, -.035), wide(a[1], tp, 660, -.035)); if (bw < best) { best = bw; ls = a; } } tw = best; tp *= .86; tw *= .86; }
+    if (tw > mx) tp *= mx / tw * .995;
+    T(d.over, R, y, sm ? 24 : 28, 600, acc, 'right'); ls.forEach(function (q, j) { y += j ? tp * 1.08 : tp + (sm ? 4 : 6); T(q, R, y, tp, 660, ink, 'right', -.035); });
+    y = Math.max(y, y0 + s) + (sm ? 30 : 36);
+    /* what goes at the foot: three figures, or what the workout has of them */
+    var foot = function (q, y) { var at = q.length > 2 ? [0, .43, .75] : [0, .5]; rule(y, 4, ink); q.forEach(function (r, i) { var x = m + at[i] * (R - m); T(r[0], x, y + 54, 27, 500, dim); T(r[1], x, y + 104, 46, 650, ink, 'left', -.035); }); return y + 150; };
+    var amt = d.kg ? ['Weight', d.hero + ' ' + d.unit] : d.reps > 0 ? ['Reps', String(d.reps)] : null, tm = d.time ? ['Time', d.time] : null, st = d.sets > 0 ? ['Sets', String(d.sets)] : null, wk = d.wk[0] ? ['This week', d.wk[0][0]] : null, some = function (a) { return a.filter(Boolean); };
+    var said = some([d.sets > 0 ? lfPhStat(d.sets, 'set').join(' ') : '', d.kg && d.reps > 0 && !sm ? lfPhStat(d.reps, 'rep').join(' ') : '', d.unit !== 'min' && d.unit !== 'minutes' ? d.time : '', d.wk[0] ? d.wk[0].join(' ') : '']).join(', ');
+    /* every set of one exercise, over as many lines as that takes */
+    var sets = function (r, x, y, px, mx) { var X = x, on = 0; (r.s || []).forEach(function (q) { q = q.replace(/\u00a0/g, ' '); var w = wide(q, px, 450); if (on && X + w > x + mx) { X = x; y += px * 1.3; } T(q, X, y, px, 450, dim); X += w + px * .8; on = 1; }); return y; };
+    var gain = function (r) { return r.tag ? r.tag.replace(/^Record, /, '') : ''; };
+    if (look === 'List' || look === 'No weights') {
+      var nw = look !== 'List'; d.rows.forEach(function (r, i) { /* no numbers down the left, on request */
+        var x = m, bw = r.k ? Math.min(21, 132 / r.k) * r.k + 26 : 0, tag = nw ? r.tag ? 'Record' : '' : gain(r), tw = tag ? wide(tag, 28, 600) + 18 : 0, y2, w = fit(r.n, x, y + 46, 36, 620, ink, R - x - bw - tw); if (tag) T(tag, x + w + 18, y + 46, 28, 600, acc);
+        y2 = nw ? r.k ? (T(lfPhStat(r.k, 'set').join(' ') + (r.r > 0 ? ', ' + lfPhStat(r.r, 'rep').join(' ') : ''), x, y + 86, 29, 450, dim), y + 86) : y + 46 : (r.s || []).length ? sets(r, x, y + 86, 29, R - x - bw) : y + 46;
+        var h = y2 + 26 - y; if (r.k) bars(r.k, R, y + h / 2 - 21); y += h; if (i < d.rows.length - 1) rule(y, 1.5, hair);
+      });
+      var rp = d.rows.reduce(function (p, q) { return p + q.r; }, 0); /* seconds held are not reps */
+      return foot(nw ? some([st, rp > 0 ? ['Reps', String(rp)] : null, tm, wk]).slice(0, 3) : some([amt, st, tm, wk]).slice(0, 3), y + 14);
+    }
+    if (look === 'Strip') return foot(some([amt, st, tm, wk]).slice(0, 3), y - 2);
+    if (look === 'Big number') {
+      var hp = 152, u = ' ' + d.unit, hw = function () { return wide(d.hero, hp, 680, -.06) + wide(u, hp * .27, 600, -.03); }; while (hw() > R - m && hp > 60) hp *= .95; var a0 = wide(d.hero, hp, 680, -.06); y += hp * .73 + 6; T(d.hero, m - hp * .05, y, hp, 680, ink, 'left', -.06); T(u, m - hp * .05 + a0, y, hp * .27, 600, ink, 'left', -.03); y += 62; if (said) { T(said, m, y, 30, 480, dim); y += 40; }
+      d.rows.forEach(function (r) { rule(y, 1.5, hair); var tw = r.tag ? wide(r.tag, 28, 600) + 24 : 0; fit(r.n, m, y + 45, 34, 620, ink, R - m - tw); if (r.tag) T(r.tag, R, y + 45, 28, 600, acc, 'right'); y = ((r.s || []).length ? sets(r, m, y + 81, 28, R - m) : y + 45) + 19; }); return y + 26;
+    }
+    d.rows.forEach(function (r) { rule(y, 1.5, hair); var w = Math.min(wide(r.best, 30, 560), 250); fit(r.n, m, y + 44, 30, 560, ink, R - m - w - 24); fit(r.best, R - w, y + 44, 30, 560, r.tag ? acc : dim, 250); y += 66; });
+    rule(y, 3.5, ink); var big = d.kg ? d.hero + ' ' + d.unit : amt ? amt[1] + ' reps' : d.time; T(big, m, y + 84, 58, 680, ink, 'left', -.045); if (said) fit(said, R - Math.min(wide(said, 27, 500), R - m - wide(big, 58, 680, -.045) - 26), y + 82, 27, 500, dim, R - m - wide(big, 58, 680, -.045) - 24); return y + 128;
+  };
+  /* once on nothing, to learn how tall it is, and once for real */
+  var H = Math.ceil(paint(document.createElement('canvas').getContext('2d'), 0)); cv = cv || document.createElement('canvas'); if (!k) return [W, H]; cv.width = Math.ceil(W * k); cv.height = Math.ceil(H * k);
+  var c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(k, 0, 0, k, 0, 0); paint(c, H); c.setTransform(1, 0, 0, 1, 0, 0); return cv;
+}
+
 /* ═══════════ STICKERS FOR A STORY ═══════════
    A finished workout as a small picture with nothing behind it, to put on a
    story of your own: the name, the minutes, the sets and the day, and the
@@ -9173,20 +9335,27 @@ function lfTkFonts(P) {
   if (!P.ic.complete) a.push(new Promise(function (r) { P.ic.addEventListener('load', r); P.ic.addEventListener('error', r); }));
   return Promise.race([Promise.all(a), new Promise(function (r) { setTimeout(r, 2500); })]).catch(function () {});
 }
-/* SHARING A WORKOUT: the stickers and the photos, one tab each. The sheet stays and what is in it changes. */
+/* SHARING A WORKOUT: the cards, the stickers and the photos, one tab each. The sheet stays and what is in it changes. It opens on the cards, and after that on whichever you were on last. */
 function lfShareSheet(w, prs) {
-  var card = lfCardWorkout(w, prs), d = lfTkData(w, card), P = lfTkPal(), list = lfTkNames(d), pick = '', vid = null, dead = false, ready = false;
+  var card = lfCardWorkout(w, prs), d = lfTkData(w, card), P = lfTkPal(), list = lfTkNames(d), pick = '', vid = null, dead = false, ready = false, on = 'cd', D = lfCdData(w, card), PC = lfPhPal(), cds = lfCdNames(D), cdp = '';
+  try { cdp = localStorage.getItem('lift.card.v1') || ''; on = localStorage.getItem('lift.sharetab.v1') || 'cd'; } catch (e) {} if (cds.indexOf(cdp) < 0) cdp = 'List'; if (!/^(cd|tk|ph)$/.test(on)) on = 'cd';
   try { pick = localStorage.getItem('lift.sticker.v1') || ''; } catch (e) {} if (list.indexOf(pick) < 0) pick = 'Glass';
-  var head = el('<div class="lf-tk-hd"><div class="lf-seg" role="group" aria-label="What to share"><button type="button" id="lfShStk">Stickers</button><button type="button" id="lfShPh">Photos</button></div><button type="button" class="lf-x" aria-label="Close">' + IC.x + '</button></div>');
+  var head = el('<div class="lf-tk-hd"><div class="lf-seg" style="--n:3" role="group" aria-label="What to share"><button type="button" id="lfShCd">Cards</button><button type="button" id="lfShStk">Stickers</button><button type="button" id="lfShPh">Photos</button></div><button type="button" class="lf-x" aria-label="Close">' + IC.x + '</button></div>');
   var body = el('<div></div>'), pane = el('<div class="lf-tk"><div class="lf-tk-pv" id="lfTkPv" role="img"><canvas></canvas></div><div class="lf-tk-g" role="group" aria-label="Stickers"></div></div>'), pv = $('.lf-tk-pv', pane), g = $('.lf-tk-g', pane);
+  var cpane = el('<div class="lf-tk"><div class="lf-tk-pv lf-cd-pv" id="lfCdPv" role="img"><canvas></canvas></div><div class="lf-cd-g" role="group" aria-label="Cards"></div></div>'), cpv = $('.lf-cd-pv', cpane), cg = $('.lf-cd-g', cpane);
   var cp = el('<button type="button" class="lf-btn" id="lfTkCopy">Copy</button>'), add = el('<button type="button" class="lf-btn is-log lf-tk-add" id="lfTkAdd">Add to story</button>');
   var said = [d.n, d.m > 0 ? d.m + (d.m === 1 ? ' minute' : ' minutes') : '', d.s > 0 ? d.s + (d.s === 1 ? ' set' : ' sets') : '', d.wd + ' ' + d.dd + ' ' + d.mon, d.pr.length === 1 ? 'PR, ' + d.pr[0].join(' ') : d.pr.length ? d.pr.length + ' new PRs' : ''].filter(Boolean).join(', ');
   /* as large as fits, at the screen's own sharpness */
   var fit = function (n, box, cv, mw, mh, room) { var q = lfTk(n, d, P), z = Math.min((mw - 4) / (q.w + room * 2), (mh - 4) / (q.h + room * 2), 1), r = Math.min(3, window.devicePixelRatio || 1); lfTkDraw(n, d, P, z * r, cv, room); cv.style.width = cv.width / r + 'px'; cv.style.height = cv.height / r + 'px'; };
   var show = function () { fit(pick, pv, $('canvas', pv), pv.clientWidth || 320, pv.clientHeight || 280, 40); pv.setAttribute('aria-label', pick + ' sticker: ' + said); $$('button', g).forEach(function (q) { q.setAttribute('aria-pressed', String(q.dataset.n === pick)); }); };
   list.forEach(function (n) { var q = el('<button type="button"><canvas aria-hidden="true"></canvas></button>'); q.dataset.n = n; q.setAttribute('aria-label', n); q.addEventListener('click', function () { pick = n; try { localStorage.setItem('lift.sticker.v1', n); } catch (e) {} show(); }); g.appendChild(q); });
-  var paint = function () { if (dead || vid) return; $$('button', g).forEach(function (q) { fit(q.dataset.n, q, $('canvas', q), q.clientWidth || 62, 74, 4); }); show(); };
-  var name = 'solva-' + w.d, png = function () { return new Promise(function (res, rej) { lfTkDraw(pick, d, P, 2).toBlob(function (b) { if (b) res(b); else rej(new Error('no picture')); }, 'image/png'); }); };
+  /* the cards: the one picked, large, and all of them under it, the dark ones over the light */
+  var csaid = [D.t, D.over, D.hero + ' ' + D.unit, D.sets > 0 ? lfPhStat(D.sets, 'set').join(' ') : '', D.time].filter(Boolean).join(', ');
+  var cfit = function (n, cv, mw, mh) { var q = lfCdDraw(n, D, PC, 0), z = Math.min(mw / q[0], mh / q[1], 1), r = Math.min(3, window.devicePixelRatio || 1); lfCdDraw(n, D, PC, z * r, cv); cv.style.width = cv.width / r + 'px'; cv.style.height = cv.height / r + 'px'; };
+  var cshow = function () { cfit(cdp, $('canvas', cpv), (cpv.clientWidth || 320) - 28, (cpv.clientHeight || 280) - 28); cpv.setAttribute('aria-label', cdp + ' card: ' + csaid); $$('button', cg).forEach(function (q) { q.setAttribute('aria-pressed', String(q.dataset.n === cdp)); }); };
+  cg.style.setProperty('--n', cds.length / 2); cds.forEach(function (n) { var q = el('<button type="button"><canvas aria-hidden="true"></canvas></button>'); q.dataset.n = n; q.setAttribute('aria-label', n.replace(/ light$/, ', light')); q.addEventListener('click', function () { cdp = n; try { localStorage.setItem('lift.card.v1', n); } catch (e) {} cshow(); }); cg.appendChild(q); });
+  var paint = function () { if (dead || vid) return; if (on === 'cd') { $$('button', cg).forEach(function (q) { cfit(q.dataset.n, $('canvas', q), (q.clientWidth || 62) - 12, 74); }); cshow(); return; } $$('button', g).forEach(function (q) { fit(q.dataset.n, q, $('canvas', q), q.clientWidth || 62, 74, 4); }); show(); };
+  var name = 'solva-' + w.d, png = function () { return new Promise(function (res, rej) { (on === 'cd' ? lfCdDraw(cdp, D, PC, 2) : lfTkDraw(pick, d, P, 2)).toBlob(function (b) { if (b) res(b); else rej(new Error('no picture')); }, 'image/png'); }); };
   var b64 = function (b) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.readAsDataURL(b); }); };
   /* the app hands the picture over itself; a browser copies or shares it as a file */
   var nat = function (kind) { if (!(LF_WGT && LF_WGT.shareSticker)) return Promise.resolve(null); return png().then(b64).then(function (q) { return LF_WGT.shareSticker({ kind: kind, data: q, appId: LF_FB_APP_ID }); }).catch(function () { return null; }); };
@@ -9204,17 +9373,17 @@ function lfShareSheet(w, prs) {
     });
   }));
   var tab = function (v) {
-    $('#lfShStk', head).setAttribute('aria-pressed', String(!v)); $('#lfShPh', head).setAttribute('aria-pressed', String(v));
+    on = v; try { localStorage.setItem('lift.sharetab.v1', v); } catch (e) {} [['#lfShCd', 'cd'], ['#lfShStk', 'tk'], ['#lfShPh', 'ph']].forEach(function (q) { $(q[0], head).setAttribute('aria-pressed', String(q[1] === v)); });
     if (vid) { vid(); vid = null; } body.textContent = ''; sh.foot.textContent = ''; sh.foot.onclick = null; sh.body.scrollTop = 0;
-    if (v) { vid = lfPhotoSheet(lfPhWorkout(w, card), name, { body: body, foot: sh.foot }); return; }
-    body.appendChild(pane); sh.foot.appendChild(cp); sh.foot.appendChild(add); if (ready) paint();
+    if (v === 'ph') { vid = lfPhotoSheet(lfPhWorkout(w, card), name, { body: body, foot: sh.foot }); return; }
+    body.appendChild(v === 'cd' ? cpane : pane); sh.foot.appendChild(cp); sh.foot.appendChild(add); if (ready) paint();
   };
   var sh = lfSheet({ title: 'Share', head: head, body: body, foot: [], onClose: function () { dead = true; if (vid) vid(); } });
   $('.lf-x', head).addEventListener('click', function () { sh.close(); });
-  $('#lfShStk', head).addEventListener('click', function () { if (vid) tab(false); }); $('#lfShPh', head).addEventListener('click', function () { if (!vid) tab(true); });
+  [['#lfShCd', 'cd'], ['#lfShStk', 'tk'], ['#lfShPh', 'ph']].forEach(function (q) { $(q[0], head).addEventListener('click', function () { if (on !== q[1]) tab(q[1]); }); });
   /* dim until there is a sticker to send */
   cp.disabled = add.disabled = true;
-  tab(false); lfTkFonts(P).then(function () { ready = true; cp.disabled = add.disabled = false; paint(); });
+  tab(on); lfTkFonts(P).then(function () { ready = true; cp.disabled = add.disabled = false; paint(); });
   return sh;
 }
 
@@ -10014,6 +10183,9 @@ function planToks(s) {
 }
 function planMatch(name) {
   var q = planToks(name); if (!q.length) return null;
+  /* the same name with a space or a dash in another place is a match, not a new exercise: yours as you wrote it first, then the library's */
+  var lc = String(name).toLowerCase().trim(), k0 = lfExKey(name), same = k0 ? allEx().filter(function (e) { return lfExKey(e.n) === k0; }) : [];
+  if (same.length) return { id: (same.filter(function (e) { return e.n.toLowerCase() === lc; })[0] || same[0]).id, score: 1.5 };
   var best = null, bs = 0;
   allEx().forEach(function (e) {
     var t = planToks(e.n), hit = 0;
@@ -12185,13 +12357,15 @@ function lfCyMore(ln) {
 function lfFelt(w) { return S.ft && S.ft[w.id] || []; }
 function lfFeltLabs(w) { return LF_FT.filter(function (q) { return lfFelt(w).indexOf(q[0]) >= 0; }).map(function (q) { return q[1]; }); }
 function lfFtSkip(w, id) { var f = lfFelt(w); return !!(lfEzDay(w.d) || lfCyDo(w.d, id) || f.indexOf('weak') >= 0 || f.indexOf('fast') >= 0); }
+/* both pairs answered: how strong you were, and how hard it was */
+function lfFtBoth(a) { var h = function (x, y) { return a.indexOf(x) >= 0 || a.indexOf(y) >= 0; }; return h('strong', 'weak') && h('easy', 'hard'); }
 function lfFeel(w, then) {
   var c = el('<div class="lf-feel" id="lfFeel"><div class="lf-lab">How did it feel?</div><div class="lf-feel-s" role="group" aria-label="How did it feel?"></div></div>'), g = $('.lf-feel-s', c);
   LF_FT.forEach(function (q) {
     var b = el('<button type="button" class="lf-feel-b"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + q[3] + '</svg></i><span></span></button>'); $('span', b).textContent = q[1]; b.dataset.q = q[0];
     b.addEventListener('click', function () {
       var a = lfFelt(w).slice(), i = a.indexOf(q[0]);
-      if (i >= 0) a.splice(i, 1); else { a = a.filter(function (x) { return q[2].split(' ').indexOf(x) < 0; }); a.push(q[0]); }
+      if (i >= 0) a.splice(i, 1); else { a = a.filter(function (x) { return q[2].split(' ').indexOf(x) < 0; }); a.push(q[0]); if (lfFtBoth(a)) a = a.filter(function (x) { return q[0] === 'std' ? x !== 'easy' && x !== 'hard' : x !== 'std'; }); }
       if (!S.ft) S.ft = {}; if (a.length) S.ft[w.id] = a; else delete S.ft[w.id];
       lfSave(); buzz(6); paint(); if (then) then();
     });
@@ -14202,11 +14376,11 @@ function lfGateCopy(mv) {
 }
 function lfForceUpdate(url) {
   if (document.getElementById('lfForce')) return;
-  var o = el('<div class="lf-force" id="lfForce" role="alertdialog" aria-modal="true" aria-labelledby="lfForceT"><div class="lf-force-c"><span class="lf-force-h" aria-hidden="true">' + LF_FLAME + '</span><b id="lfForceT">Update Solva</b><p>A newer version is out. Update to keep going.</p><a class="lf-force-go" id="lfForceGo" rel="noopener"><span class="lf-force-u">Update' + IC.chev + '</span><small>Opens the App Store</small></a></div></div>');
+  var o = el('<div class="lf-upd" id="lfForce" role="alertdialog" aria-modal="true" aria-labelledby="lfForceT" aria-describedby="lfForceP"><div class="lf-upd-c"><i class="lf-upd-l" aria-hidden="true"></i><div class="lf-upd-h"><img src="icons/ember.png" alt=""><div><b id="lfForceT">Update Solva</b><p>A newer version is out</p></div></div><p id="lfForceP">Get it from the App Store to keep training.</p><a class="lf-upd-go" id="lfForceGo" rel="noopener">Update<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a></div></div>');
   var a = $('#lfForceGo', o); /* the link comes from the file if it is the App Store, and from the app's own address otherwise: never a link anyone else can set */
   a.href = /^https:\/\/apps\.apple\.com\//.test(url || '') ? url : LF_APP_LIVE ? LF_APP_URL : 'itms-beta://';
   /* UNTIL THE APP STORE PAGE IS LIVE the update is in TestFlight, so the button opens that app and says so; the day the page is live, LF_APP_LIVE flips and it is the App Store again */
-  if (!LF_APP_LIVE && !/^https:\/\/apps\.apple\.com\//.test(url || '')) $('small', a).textContent = 'Opens TestFlight';
+  if (!LF_APP_LIVE && !/^https:\/\/apps\.apple\.com\//.test(url || '')) $('#lfForceP', o).textContent = 'Get it from TestFlight to keep training.';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
 }
 function lfVersionCheck() {
@@ -14836,6 +15010,7 @@ function lfExByName(n, lib) {
 }
 function lfExMake(n) {
   n = String(n || '').trim().slice(0, 60); if (!n) return null;
+  var mv = lfMachNamed(n); if (mv) return mv;
   var ga = lfMuscleGuessAll(n), nx = { id: lfId(), n: n, m: ga[0] || 'Other', t: LF_BW.test(n) ? 'bw' : 'w', c: COMPOUND_RE.test(n) ? 1 : 0 };
   if (ga.length > 1) nx.m2 = ga.slice(1); S.ex.push(nx); return nx;
 }
@@ -14848,6 +15023,7 @@ function frJoin(f, last, sheet, pick) {
   /* AN EXERCISE YOU DO NOT HAVE IS MADE, NOT LEFT OUT: the muscle and the type are guessed from the name the way a new exercise is, and it stays in your library like one you made. */
   var make = function (n) {
     n = String(n || '').trim().slice(0, 60); if (!n) return null;
+    var mv = lfMachNamed(n); if (mv) return mv;
     var ga = lfMuscleGuessAll(n), nx = { id: lfId(), n: n, m: ga[0] || 'Other', t: LF_BW.test(n) ? 'bw' : 'w', c: COMPOUND_RE.test(n) ? 1 : 0 };
     if (ga.length > 1) nx.m2 = ga.slice(1); S.ex.push(nx); lib.push(nx); made++; return nx;
   };
