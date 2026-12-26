@@ -1167,7 +1167,7 @@ const freeze = (at) => `(() => {
     const page = await c.newPage(); await page.goto(URL); await page.waitForTimeout(300);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     ok('nothing on You folds open and shut', await page.locator('#lfYou .lf-fold, #lfYou button[aria-expanded]').count() === 0);
-    ok('it is goals and one list of six, each an icon and a short word, with no body weight on it', await page.locator('#lfBw').count() === 0 && await page.locator('#lfTargets').count() === 1 && (await page.locator('#lfMenu .lf-rowl b').allTextContents()).join() === 'Targets,Appearance,Badges,Medals,Solva Food,Settings', await page.locator('#lfMenu .lf-rowl b').allTextContents());
+    ok('it is goals and one list of six, each an icon and a short word, with no body weight on it', await page.locator('#lfBw').count() === 0 && await page.locator('#lfTargets').count() === 1 && (await page.locator('#lfMenu .lf-rowl b').allTextContents()).join() === 'Targets,Appearance,Badges,Medals,Solva Food,Tutorials,Settings', await page.locator('#lfMenu .lf-rowl b').allTextContents());
     ok('a shelf builds nothing until its row is pressed', await page.locator('.lf-coin').count() === 0 && /of 251/.test(await page.getAttribute('#lfBadges', 'aria-label')), await page.getAttribute('#lfBadges', 'aria-label'));
     await page.click('#lfBadges'); await settle(page);
     ok('pressing a row opens its screen, the hidden ones a question mark each', await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count() === 232 && await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count() === 19, [await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count(), await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count()]);
