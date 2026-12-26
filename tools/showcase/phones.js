@@ -1,10 +1,10 @@
 /* THE PHONES ON THE PAGE, all the gold standard one (docs/IPHONE-GOLD-STANDARD.md), each with a real screen on it and nothing behind.
      DIR=work node phones.js           into work/ph
-   Two poses a pair, turned towards each other. "blank" is a phone with nothing on: the page lays a moving screen over it, so its four corners are written to corners.json. */
+   "blank" is a phone with nothing on: the page lays a moving screen over it, so its four corners are written to corners.json. */
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const DIR = process.env.DIR || '.', RAW = DIR + '/raw', OUT = DIR + '/ph', ROOT = path.join(__dirname, '../..'), W = 900, H = 1560, PH = .9;
 const L = [3, 17, -2], R = [4, -21, 3], uri = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('base64');
-const JOBS = [['home', L], ['coach', R], ['trend', L], ['plans', L], ['cal', L], ['month-pr', L], ['friend', L], ['cycle', L], ['mythics', L], ['blank', [6, -19, 3]], ['blank', [5, 20, -3], 'blank-l']];
+const JOBS = [['mythics', L], ['blank', [6, -19, 3]]];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const only = process.argv[2] ? process.argv[2].split(',') : null, b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

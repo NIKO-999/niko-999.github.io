@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Solva showcase site</title>
-<meta name="claude:search" content="A scrolling website mock-up for Solva, a workout log for iPhone. Black page with ember orange light, 3D iPhones that turn as you pick a tab, a self-playing scene where a sentence becomes a training week, pairs of phones that rise as you scroll, share cards, medals, a Watch and a grid of app colours. Also known as a landing page or product showcase.">
+<meta name="claude:search" content="A scrolling website mock-up for Solva, a workout log for iPhone. Black page with ember orange light, a 3D iPhone that turns to a new scene for each tab, a sentence that becomes a training week, and a different moving picture for every feature: a workout logging itself, a wall of plan posters, a Watch, rows lifting off a screen, a calendar lighting up, a running track that becomes a ring, medals and share cards. Also known as a landing page or product showcase.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#000">
 <meta name="description" content="Solva is a workout log for iPhone. It remembers every set and tells you what to beat.">
 <link rel="preload" href="Inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="page.css"><script>document.documentElement.className = 'js'</script></head><body>
@@ -8,13 +8,13 @@
 <header id="nav"><div><a class="me" href="#top" aria-label="Solva, back to the top"><img src="img/i-ember.webp" alt="" width="30" height="30"><b>Solva</b></a>
 <a class="get" href="https://apps.apple.com/app/id6833453418" target="_blank" rel="noopener" aria-label="Download Solva on the App Store">Download<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
 <button id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button></div>
-<nav id="links" hidden><a href="#describe">Describe your split</a><a href="#training">Training</a><a href="#progress">Progress</a><a href="#medals">Medals</a><a href="#friends">Friends</a><a href="#share">Share</a><a href="#cycle">Cycle</a><a href="#colours">Colours</a></nav></header>
+<nav id="links" hidden><a href="#describe">Describe your split</a><a href="#training">Training</a><a href="#progress">Progress</a><a href="#medals">Medals</a><a href="#friends">Friends</a><a href="#share">Share</a><a href="#cycle">Cycle</a></nav></header>
 
 <main id="top">
 <section class="hero">
   <h1 class="sr">Solva, a workout log for iPhone</h1>
   <div class="tabs" id="tabs" role="group" aria-label="See a part of the app"></div>
-  <div class="stage" id="stage"><div class="arcs" aria-hidden="true"></div><canvas id="phones" role="img" aria-label="Solva on six iPhones. The one in front changes with the buttons above, or with a swipe."></canvas><p class="cap" id="cap"></p></div>
+  <div class="stage" id="stage"><div class="arcs" aria-hidden="true"></div><div class="sc back" aria-hidden="true"></div><canvas id="phones" role="img" aria-label="Solva on an iPhone. It turns to another part of the app with the buttons above, or with a swipe."></canvas><div class="sc front" aria-hidden="true"></div><p class="cap" id="cap"></p></div>
 </section>
 
 <div class="page">
@@ -33,18 +33,18 @@
 <section id="training" class="part">
   <header class="h"><span class="e"><i><svg><use href="#k-bar"/></svg></i>Training</span><h2>Then every set <em>has a number to beat.</em></h2><p>Last time’s weight and reps sit beside each box. The coach works out the next step, and one press fills it in.</p></header>
   <div class="cards">
-    <article class="c"><div class="pic"><div class="duo"><img class="b" src="img/p-home.webp" alt="Today’s workout in Solva"></div><img class="lift" src="img/card-set.webp" alt="The hack squat, last time’s sets beside each box" style="--w:78%;--t:47%"></div><h3>Workouts</h3><p>Tick a set and the rest timer starts itself. Supersets, drop sets and warm-ups are one press away.</p></article>
-    <article class="c"><div class="pic"><div class="duo"><img class="b" src="img/p-plans.webp" alt="The Chest and Delts plan, its muscles lit" loading="lazy"></div><img class="lift" src="img/card-plan.webp" alt="What the plan trains, how often and for how long" loading="lazy" style="--w:62%;--t:44%"></div><h3>Training plans</h3><p>Sixteen ready to go. Each one shows the muscles it trains and the week it takes before you start.</p></article>
-    <article class="c wide"><div class="pic"><div class="duo watch"><img class="b" src="img/w-back.webp" alt="The rest timer on Apple Watch" loading="lazy"><img class="f" src="img/w-front.webp" alt="A set ready to log on Apple Watch" loading="lazy"></div></div><div><h3>Apple Watch</h3><p>Leave the phone in your bag. The weight, the reps and the rest are already on your wrist, so all you do is press Done.</p></div></article>
+    <article class="c"><div class="pic film" data-film="log" style="--ar:1170/1088"><div class="pane"><img src="img/v-log.webp" alt="A hack squat in Solva. A set is ticked and the rest timer starts by itself" loading="lazy"><video muted playsinline loop preload="none" aria-hidden="true"></video></div></div><h3>Workouts</h3><p>Tick a set and the rest timer starts itself. Supersets, drop sets and warm-ups are one press away.</p></article>
+    <article class="c"><div class="pic p-wall" role="img" aria-label="All sixteen training plans as posters, each with the muscles it trains lit"><div class="wall"><div><img src="img/po-8.webp" alt="" loading="lazy"><img src="img/po-7.webp" alt="" loading="lazy"><img src="img/po-5.webp" alt="" loading="lazy"><img src="img/po-3.webp" alt="" loading="lazy"><img src="img/po-10.webp" alt="" loading="lazy"><img src="img/po-12.webp" alt="" loading="lazy"><img src="img/po-2.webp" alt="" loading="lazy"><img src="img/po-14.webp" alt="" loading="lazy"></div><div><img src="img/po-9.webp" alt="" loading="lazy"><img src="img/po-0.webp" alt="" loading="lazy"><img src="img/po-13.webp" alt="" loading="lazy"><img src="img/po-1.webp" alt="" loading="lazy"><img src="img/po-6.webp" alt="" loading="lazy"><img src="img/po-11.webp" alt="" loading="lazy"><img src="img/po-4.webp" alt="" loading="lazy"><img src="img/po-15.webp" alt="" loading="lazy"></div></div></div><h3>Training plans</h3><p>Sixteen ready to go. Each one shows the muscles it trains and the week it takes before you start.</p></article>
+    <article class="c wide"><div class="pic p-w" role="img" aria-label="Apple Watch: log the set, rest, start the next one"><img class="on" src="img/w-set.webp" alt="" loading="lazy"><img class="" src="img/w-rest.webp" alt="" loading="lazy"><img class="" src="img/w-ready.webp" alt="" loading="lazy"><img class="" src="img/w-done.webp" alt="" loading="lazy"></div><div><h3>Apple Watch</h3><p>Leave the phone in your bag. The weight, the reps and the rest are already on your wrist, so all you do is press Done.</p></div></article>
   </div>
 </section>
 
 <section id="progress" class="part">
   <header class="h"><span class="e"><i><svg><use href="#k-up2"/></svg></i>Progress</span><h2>See which lifts <em>are really moving.</em></h2><p>Every exercise is sorted into going up, stuck or holding, so you know what to change and what to leave alone.</p></header>
   <div class="cards">
-    <article class="c"><div class="pic"><div class="duo"><img class="b" src="img/p-trend.webp" alt="Sixteen lifts going up" loading="lazy"></div><img class="lift" src="img/card-graph.webp" alt="The last three hack squat sessions, going up each time" loading="lazy" style="--w:66%;--t:34%"></div><h3>Strength</h3><p>The last sessions of any lift side by side, with what you added each time.</p></article>
-    <article class="c"><div class="pic"><div class="duo"><img class="b" src="img/p-cal.webp" alt="October on the calendar, every workout lit" loading="lazy"></div><img class="lift" src="img/card-streak.webp" alt="A 79-week streak, two of five workouts done this week" loading="lazy" style="--w:88%;--t:64%"></div><h3>Streaks</h3><p>Weeks in a row on your goal. A freeze covers the one you are away for.</p></article>
-    <article class="c wide"><div class="pic"><div class="duo"><img class="b" src="img/p-month-pr.webp" alt="Fifteen new records in September" loading="lazy"></div><img class="lift" src="img/card-month.webp" alt="September: 25 sessions, 312 sets, 205,700 kilos, 27 hours" loading="lazy" style="--w:62%;--t:36%"></div><div><h3>Your month</h3><p>Sessions, sets, hours and new records, played back to you when the month is done.</p></div></article>
+    <article class="c"><div class="pic film" data-film="graph" style="--ar:1158/1128"><div class="pane"><img src="img/v-graph.webp" alt="Hack squat, the last three sessions: 140, 145, then 150 kilos for 10" loading="lazy"><video muted playsinline loop preload="none" aria-hidden="true"></video></div></div><h3>Strength</h3><p>The last three sessions of any lift, and what you added each time.</p></article>
+    <article class="c"><div class="pic film" data-film="month" style="--ar:1110/1352"><div class="pane"><img src="img/v-month.webp" alt="October in Solva, its workouts lighting up a day at a time. 79 weeks in a row" loading="lazy"><video muted playsinline loop preload="none" aria-hidden="true"></video></div></div><h3>Streaks</h3><p>Weeks in a row on your goal. A freeze covers the one you are away for.</p></article>
+    <article class="c wide"><div class="pic p-tale" role="img" aria-label="September played back: week by week, the days you trained, sessions and sets, when you train, how much stronger, new records"><div class="drum"><img src="img/st-open.webp" alt="" loading="lazy"><img src="img/st-wk.webp" alt="" loading="lazy"><img src="img/st-cal.webp" alt="" loading="lazy"><img src="img/st-track.webp" alt="" loading="lazy"><img src="img/st-tm.webp" alt="" loading="lazy"><img src="img/st-prog.webp" alt="" loading="lazy"><img src="img/st-pr.webp" alt="" loading="lazy"></div></div><div><h3>Your month</h3><p>Sessions, sets, hours and new records, played back to you when the month is done.</p></div></article>
   </div>
 </section>
 
@@ -58,7 +58,10 @@
 
 <section id="friends" class="part">
   <header class="h"><span class="e"><i><svg><use href="#k-two"/></svg></i>Friends</span><h2>Everyone’s week, <em>in one ring.</em></h2></header>
-  <div class="cards"><article class="c wide"><div class="pic"><div class="duo"><img class="b" src="img/p-friend.webp" alt="You against Maya" loading="lazy"></div><img class="lift" src="img/card-ring.webp" alt="Five friends’ weeks in one ring" loading="lazy" style="--w:84%;--t:49%"></div><div><h3>Side by side</h3><p>See who is training right now and who still has some to go. Open a friend to put your week against theirs.</p></div></article></div>
+  <div class="cards">
+    <article class="c"><div class="pic film" data-film="ring" style="--ar:1110/1050"><div class="pane"><img src="img/v-ring.webp" alt="Five friends’ weeks filling up in one ring, and who is training now" loading="lazy"><video muted playsinline loop preload="none" aria-hidden="true"></video></div></div><h3>This week</h3><p>Every friend is a lane, filling up to their own goal. See who is training right now and who still has some to go.</p></article>
+    <article class="c"><div class="pic film" data-film="versus" style="--ar:1086/828"><div class="pane"><img src="img/v-versus.webp" alt="You against Maya: workouts, sets, weight and streak" loading="lazy"><video muted playsinline loop preload="none" aria-hidden="true"></video></div></div><h3>Side by side</h3><p>Open a friend to put your month against theirs: workouts, sets, weight and streak.</p></article>
+  </div>
 </section>
 
 <section id="share" class="part share">
@@ -68,12 +71,10 @@
 
 <section id="cycle" class="part">
   <header class="h"><span class="e"><i><svg><use href="#k-drop"/></svg></i>Cycle</span><h2>Train with <em>your cycle.</em></h2></header>
-  <div class="cards"><article class="c wide"><div class="pic"><div class="duo"><img class="b" src="img/p-cycle.webp" alt="Seventeen days until the next period" loading="lazy"></div><img class="lift" src="img/card-cyclelog.webp" alt="Symptoms logged in a press" loading="lazy" style="--w:62%;--t:30%"></div><div><h3>Period and symptoms</h3><p>Log it in a press. On a hard day the weights hold. On a good one, the coach says to use it.</p></div></article></div>
-</section>
-
-<section id="colours" class="part cols">
-  <header class="h"><span class="e"><i><svg><use href="#k-pal"/></svg></i>Colours</span><h2>Eight colours. <em>Pick yours.</em></h2><p>The app, the widgets and the icon on your Home Screen all change together.</p></header>
-  <div class="grid"><div class="tiles" id="tiles" role="group" aria-label="The app’s colours"></div><div class="ph cph"><img src="img/p-blank-l.webp" alt="" loading="lazy"><div class="scr" data-at="blank-l" id="cscr" role="img" aria-label="A training plan in the colour you picked"></div></div></div>
+  <div class="cards">
+    <article class="c"><div class="pic p-dial" role="img" aria-label="Period in 17 days, cycle day 12"><img class="dial" src="img/dial.webp" alt="" loading="lazy"><img class="key" src="img/dial-key.webp" alt="" loading="lazy"></div><h3>Where you are</h3><p>Press the day it starts. Solva counts the rest and tells you what is coming.</p></article>
+    <article class="c"><div class="pic film" data-film="feel" style="--ar:1158/1134"><div class="pane"><img src="img/v-feel.webp" alt="Tired is pressed and the coach says do fewer sets. High energy is pressed and the coach says use it" loading="lazy"><video muted playsinline loop preload="none" aria-hidden="true"></video></div></div><h3>How you feel</h3><p>Log it in a press and the coach answers. On a hard day your weights hold. On a good one, it says to use it.</p></article>
+  </div>
 </section>
 
 <section class="part more"><h2>Everything else <em>is already in there.</em></h2><ul id="more"></ul></section>
@@ -94,7 +95,6 @@
 <symbol id="k-fire" viewBox="0 0 24 24"><path d="M12 3.500c.8 3.600 5.500 5.300 5.500 10.300A5.600 5.600 0 0 1 12 19.500a5.600 5.600 0 0 1-5.500-5.700c0-2.200 1-3.500 2.200-4.800.4 1.300 1 1.900 1.800 2.300-.3-2.900.1-5.600 1.500-7.800z"/></symbol>
 <symbol id="k-two" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.800 19.500c.5-3.600 3-5.500 6.200-5.500s5.700 1.900 6.200 5.500M15.500 5.300a3.500 3.500 0 0 1 0 6.400M17.800 14.600c2 .8 3.100 2.500 3.400 4.900"/></symbol>
 <symbol id="k-drop" viewBox="0 0 24 24"><path d="M12 3.500c3.500 4.300 6 7.200 6 10.500a6 6 0 0 1-12 0c0-3.300 2.500-6.200 6-10.500z"/></symbol>
-<symbol id="k-pal" viewBox="0 0 24 24"><path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 2-1 1.600-2.200-.5-1.500.4-2.800 2-2.800h1.900c1.900 0 3-1.300 3-3.300 0-4.800-3.800-8.700-8.500-8.700zM8 11.500h.01M11 7.500h.01M15.500 8.500h.01"/></symbol>
 <symbol id="k-medal" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21l5-2.800L17 21l-1.500-7.500"/></symbol>
 <symbol id="k-time" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/></symbol>
 <symbol id="k-link" viewBox="0 0 24 24"><path d="M9.500 14.500l5-5M8 11l-2.300 2.300a3.500 3.500 0 0 0 5 5L13 16M16 13l2.300-2.300a3.500 3.500 0 0 0-5-5L11 8"/></symbol>
