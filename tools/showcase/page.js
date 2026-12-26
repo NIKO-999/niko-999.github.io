@@ -108,12 +108,14 @@ $$('.scr').forEach((s) => { new ResizeObserver(() => lay(s)).observe(s.parentEle
 
 /* ---------- the Mythics, one turning at a time ---------- */
 const MYTHIC = [['st52', 'Unbroken', 'Your weekly goal, 52 weeks running.'], ['sq11', 'Back Squat 300 kg', 'A barbell back squat of 300 kg or more. The top of the ladder.'], ['v10m', '10M Moved', 'Ten million kilos, all time.'], ['ouroboros', 'Ouroboros', 'Your weekly goal, two whole years running.'], ['v5m', '5M Moved', 'Five million kilos, all time.']];
-{ const M = MYTHIC, N = M.length, T = $('#turn'), im = $('#mim'), vd = $('video', T), h = $('.who h3'), p = $('.who p'); let at = -1, on = false, sw = 0, still = 0, end = 0; const OUT = 460;
+{ const M = MYTHIC, N = M.length, T = $('#turn'), im = $('#mim'), vd = $('video', T); let at = -1, pin = -1, on = false, sw = 0, still = 0, end = 0; const OUT = 460;
   /* the film is only laid over its own first picture once it is really moving, so a phone that will not play it (Low Power Mode) shows the medal and no play button */
-  const play = () => { clearTimeout(still); if (calm || !on) return; const go = vd.play(); if (go) go.catch(() => { T.classList.remove('on'); clearTimeout(still); still = setTimeout(() => show(at + 1), 5200); }); };
-  const show = (i) => { i = (i + N) % N; if (i === at) return; const first = at < 0; at = i; clearTimeout(sw); clearTimeout(still); clearTimeout(end); end = 0; const put = async () => { const [k, n, d] = M[i], q = new Image(); q.src = `img/m-${k}.webp`; try { await q.decode(); } catch (e) {} if (at !== i) return; vd.pause(); T.classList.remove('on'); im.src = q.src; im.alt = n + ', a Mythic medal'; h.textContent = n; p.textContent = d; if (!calm) { vd.src = `img/m-${k}.mp4`; vd.load(); } T.classList.remove('off'); play(); }; if (first || calm) put(); else { T.classList.add('off'); sw = setTimeout(put, OUT); } };
+  const play = () => { clearTimeout(still); if (calm || !on) return; const go = vd.play(); if (go) go.catch(() => { T.classList.remove('on'); clearTimeout(still); still = setTimeout(() => { if (pin < 0) show(at + 1); }, 5200); }); };
+  const show = (i, over) => { i = (i + N) % N; if (i === at && !over) return; const first = at < 0; at = i; clearTimeout(sw); clearTimeout(still); clearTimeout(end); end = 0; const put = async () => { const [k, n, d] = M[i], q = new Image(); q.src = `img/m-${k}.webp`; try { await q.decode(); } catch (e) {} if (at !== i) return; vd.pause(); T.classList.remove('on'); im.src = q.src; im.alt = `${n}, a Mythic medal. ${d}`; if (!calm) { vd.src = `img/m-${k}.mp4`; vd.load(); } T.classList.remove('off'); play(); }; if (first || calm) put(); else { T.classList.add('off'); sw = setTimeout(put, OUT); } };
   /* it goes out while it is still turning */
-  const again = () => { end = 0; show(at + 1); };
+  const again = () => { end = 0; pin < 0 ? show(at + 1) : show(pin, 1); };
+  /* one pressed on the grid is the one on the phone too, for as long as it is out: then they go on from there */
+  window.__pin = (i) => { pin = i; if (i >= 0) show(i); };
   const lit = () => { if (!vd.paused && !T.classList.contains('off')) T.classList.add('on'); }; vd.addEventListener('playing', () => { if (vd.requestVideoFrameCallback) vd.requestVideoFrameCallback(lit); });
   vd.addEventListener('timeupdate', () => { if (vd.currentTime > .03) lit(); const left = vd.duration - vd.currentTime; if (!end && left < .9 && !T.classList.contains('off')) end = setTimeout(again, Math.max(0, left * 1000 - OUT)); }); vd.addEventListener('ended', () => { if (!end && !T.classList.contains('off')) again(); }); show(0); window.__medal = show; watch(T, (o) => { on = o; if (o) play(); else { vd.pause(); clearTimeout(still); clearTimeout(end); end = 0; } }); }
 
@@ -134,10 +136,10 @@ const MYTHIC = [['st52', 'Unbroken', 'Your weekly goal, 52 weeks running.'], ['s
   const rested = (b) => { if (!b.up && !b.back && performance.now() - b.since > 780) b.classList.remove('out'); };
   const land = (b) => { clearTimeout(b.t); if (b.up) return; b.back = false; b.classList.remove('live'); b.v.pause(); b.v.currentTime = 0; rested(b); };
   const home = (b) => { b.up = false; b.since = performance.now(); setTimeout(() => rested(b), calm ? 0 : 800); if (calm) b.since = -1e4; b.setAttribute('aria-pressed', 'false'); if (!b.v) return; if (!b.classList.contains('live')) return land(b); /* it spins the rest of the way round as it goes in, so it lands facing you */ const left = b.v.duration - b.v.currentTime; b.back = true; b.v.loop = false; b.v.playbackRate = clamp(left / .7, 1, 7); clearTimeout(b.t); b.t = setTimeout(() => land(b), 1500); };
-  const out = (b, i) => { if (now) home(now); now = b; b.up = true; b.back = false; b.classList.add('out'); void b.offsetWidth; b.setAttribute('aria-pressed', 'true'); G.classList.add('has'); tell(i); if (calm) return; if (lens === undefined) lens = glass(); if (!lens) return;
+  const out = (b, i) => { if (now) home(now); now = b; b.up = true; b.back = false; b.classList.add('out'); void b.offsetWidth; b.setAttribute('aria-pressed', 'true'); G.classList.add('has'); tell(i); __pin(i); if (calm) return; if (lens === undefined) lens = glass(); if (!lens) return;
     if (!b.v) { const v = b.v = document.createElement('video'), c = document.createElement('canvas'); v.muted = v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); c.width = c.height = Math.min(Z, Math.round($('.m', b).offsetWidth * (devicePixelRatio || 1))); c.style.width = c.style.height = c.width / (devicePixelRatio || 1) + 'px'; b.x = c.getContext('2d'); v.src = `img/b-${MYTHIC[i][0]}.mp4`; v.addEventListener('ended', () => land(b)); b.append(v); $('.m', b).append(c); }
     clearTimeout(b.t); b.v.loop = true; b.v.playbackRate = 1; const go = b.v.play(); if (go) go.catch(() => {}); ask(b); };
-  const shut = () => { if (!now) return; home(now); now = null; G.classList.remove('has'); tell(-1); };
+  const shut = () => { if (!now) return; home(now); now = null; G.classList.remove('has'); tell(-1); __pin(-1); };
   B.forEach((b, i) => { b.onclick = () => { if (now === b) shut(); else out(b, i); }; }); watch(F, (o) => { if (!o) shut(); }); }
 
 /* ---------- where you are ---------- */

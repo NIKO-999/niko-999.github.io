@@ -7,7 +7,7 @@ def save(im, n, q=80): im.save(os.path.join(OUT, n + '.webp'), quality=q, method
 def fit(im, w): return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
 raw = lambda n: Image.open(f'{D}/raw/{n}.png').convert('RGB'); bar = Image.open(f'{D}/raw/bar-dark.png').convert('RGBA')
 # phones, standing on nothing
-for n in 'mythics blank'.split(): save(fit(Image.open(f'{D}/ph/{n}.png'), 720), 'p-' + n, 82)
+save(fit(Image.open(f'{D}/ph/blank.png'), 720), 'p-blank', 82)
 # screens with the iPhone's own top line on them, for the phones the page moves itself
 def scr(im, w=603):
     im = im.convert('RGBA'); im.alpha_composite(bar.resize(im.size)); return im.convert('RGB').crop((0, 0, im.width, round(im.width * 2.163))).resize((w, round(w * 2.163)), Image.LANCZOS)

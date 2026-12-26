@@ -4,7 +4,7 @@ import os, sys, glob, json, subprocess, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFilter
 R = os.environ.get('DIR', '.'); D = R + '/pair'; OUT = os.path.join(sys.argv[1], 'img'); FPS = 30; Q = 2; W, H = 600, 1298; os.makedirs(OUT, exist_ok=True); IN, OUT_, GAP = 16, 16, 4
-STILLS = 'sum plan trend week friend sym log-2'.split(); TOP = 'home coach plans trend cycle friends'.split(); FILMS = 'log deck graph month ring cycle versus feel'.split(); WHAT = sys.argv[2].split(',') if len(sys.argv) > 2 else ['phones'] + STILLS + ['s-' + n for n in TOP] + FILMS
+STILLS = 'sum plan trend week friend sym log-2 mythics'.split(); TOP = 'home coach plans trend cycle friends'.split(); FILMS = 'log deck graph month ring cycle versus feel'.split(); WHAT = sys.argv[2].split(',') if len(sys.argv) > 2 else ['phones'] + STILLS + ['s-' + n for n in TOP] + FILMS
 soft = lambda x: x * x * (3 - 2 * x); ease = lambda t: 1 - (1 - max(0, min(1, t))) ** 3; J = lambda n: json.load(open(f'{D}/{n}.json')); I = lambda f: Image.open(f).convert('RGB'); A = lambda n: np.asarray(I(f'{D}/{n}.png')).astype(np.float32); shots = lambda n: sorted(glob.glob(f'{D}/{n}/*.jpg'))
 so = lambda t: t * t * (3 - 2 * t); DIM = .6 + .4 * so(np.clip((np.arange(256) - 50) / 62, 0, 1))
 def dark(im):
@@ -33,7 +33,9 @@ def phones():
     return '\n'.join(o)
 def still(n):
     """one for a phone behind, or, with s- before it, for the 3D phone at the top"""
-    f = [f'{D}/h-{n[2:]}.png', f'{D}/{n[2:]}.png'] if n[:2] == 's-' else [f'{D}/{n}.png', f'{D}/log/110.jpg']; im = I(next(x for x in f if os.path.exists(x))); im = dark(im)
+    f = [f'{D}/h-{n[2:]}.png', f'{D}/{n[2:]}.png'] if n[:2] == 's-' else [f'{D}/{n}.png', f'{R}/raw/{n}.png', f'{D}/log/110.jpg']; im = I(next(x for x in f if os.path.exists(x)))
+    if im.width != W: im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS).crop((0, 0, W, H))   # the shelf of medals: they keep their own colours
+    else: im = dark(im)
     if n == 'week': im.paste(Image.new('RGB', (W, 88), (0, 0, 0)), (0, 0), Image.fromarray(np.repeat(np.clip((88 - np.arange(88)) / 26, 0, 1)[:, None] * 255, W, 1).astype(np.uint8)))   # what has gone under the time is out of sight
     b = bar(); im.paste(b, (0, 0), b); im.save(f"{OUT}/{n if n[:2] == 's-' else 's2-' + n}.webp", quality=88, method=6); return n
 def log():
