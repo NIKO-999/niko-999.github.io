@@ -72,7 +72,7 @@ Q=[(n,g,soften(V,F,int(os.environ.get('SOFT','60'))) if g=='Skin' else V,F) for 
 for n,g,V,F in Q:
     U0,S0=fibres(V,F,g); V0=V; rr=min(1,r*({'Bone':.5,'Other':.5}.get(g,1.35) if WANT>50000 else {'Bone':.45,'Other':.45}.get(g,1.6))) if g!='Skin' else min(1,(9000 if WANT>50000 else 700)/len(F))
     if WANT<50000:          # the small one is seen from far off: corners closer than a centimetre become one
-        c=8 if g not in('Bone','Other') else 11
+        c=18 if g not in('Bone','Other') else 24
         q=np.round(V/c).astype('i4'); uq,iv=np.unique(q,axis=0,return_inverse=True); iv=iv.ravel(); W0=np.zeros((len(uq),3)); np.add.at(W0,iv,V); W0/=np.bincount(iv)[:,None]; F=iv[F].astype('i4'); F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])]
         if len(F)<4: continue
         _,k=np.unique(np.sort(F,1),axis=0,return_index=True); V,F=tidy(W0.astype('f4'),F[k])

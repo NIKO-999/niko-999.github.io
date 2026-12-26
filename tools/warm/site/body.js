@@ -18,24 +18,24 @@ function unpackBody(buf) {
 const BODY_V = `
 attribute vec4 p4;attribute vec4 n4;attribute vec2 fb;attribute vec4 gr;
 #ifdef MANY
-attribute vec4 at;attribute vec4 hA;attribute vec4 hB;attribute vec4 hC;varying vec4 vh;
+attribute vec4 at;attribute vec4 hA;attribute vec4 hB;attribute vec4 hC;varying vec4 vh;uniform float sz;
 #else
 uniform float heat[14];
 #endif
-varying vec3 vp,vn;varying vec2 vf;varying float vh0,va,vg,vy;
+varying vec3 vp,vn;varying vec2 vf;varying float vh0,va,vg,vy;varying vec2 vs;
 void main(){
   vec3 p=p4.xyz/30000.;vy=p.y;vec3 n=normalize(n4.xyz);float g=gr.x;vg=g;va=gr.y/255.;vf=vec2(fb.x/30000.,fb.y/120.);
 #ifdef MANY
-  float c=cos(at.w),s=sin(at.w);mat3 r=mat3(c,0.,-s,0.,1.,0.,s,0.,c);p=r*p+at.xyz;n=r*n;
+  float c=cos(at.w),s=sin(at.w);mat3 r=mat3(c,0.,-s,0.,1.,0.,s,0.,c);p=r*p*sz+at.xyz;n=r*n;
   vh0=g<4.?hA[int(g)]:g<8.?hB[int(g)-4]:g<10.?hC[int(g)-8]:0.;vh=hC;
 #else
   vh0=heat[int(g)];
 #endif
-  vec4 q=modelViewMatrix*vec4(p,1.);vp=q.xyz;vn=normalMatrix*n;gl_Position=projectionMatrix*q;
+  vec4 q=modelViewMatrix*vec4(p,1.);vp=q.xyz;vn=normalMatrix*n;gl_Position=projectionMatrix*q;vs=gl_Position.yw;
 }`;
 const BODY_F = `
 precision highp float;
-uniform vec3 ac,ac2;uniform float tm,rim,fill,only,dim,neck,mm,wet,flat_;
+uniform vec3 ac,ac2;uniform vec4 cut;uniform float tm,rim,fill,only,dim,neck,mm,wet,see;varying vec2 vs;
 #ifdef MANY
 varying vec4 vh;
 #endif
@@ -67,32 +67,38 @@ void main(){
   vec3 cool=vec3(.96,.98,1.03);float sp=.04+.5*fr;
   float D=(d1*d1*1.5+d2*d2*1.35)*rim+d3*d3*.42*rim+d4*fill,S=((s1+c1*.22)*1.5+(s2+c2*.22)*1.35)*rim+s3*.42*rim+s4*fill*.6;S*=mix(1.,.62,sk);
   vec3 col=cool*(base*D+sp*S)*ao;
+#ifdef MANY
+  float ts=vh.z;vec3 ac0=ts>0.?mix(ac,vec3(1.,.42,.06),ts):mix(ac,vec3(.95,.075,.02),-ts);
+#else
+  vec3 ac0=ac;
+#endif
   /* heat runs out from the middle of the muscle to its ends */
   float far=abs(u-.5)*2.,h=clamp(vh0,0.,1.),on=smoothstep(far*.72-.02,far*.72+.42,h*1.42)*smoothstep(0.,.06,h)*mu;
-  float br=.5+.5*sin(tm*.9+sd*2.1+a3*5.),line=smoothstep(.25,.9,a1*.62+a2*.38);
+  float br=.5+.5*sin(tm*.9+sd*2.1+a3*5.),line=mix(.5,smoothstep(.25,.9,a1*.62+a2*.38),f1);
   float hot=on*(.34+.66*h);
-  vec3 deep=ac*ac*.55,al=mix(ac,ac2,.0);
+  vec3 deep=ac0*ac0*.55,al=ac0;
   vec3 lit=al*(D*.50+.055)*mix(.55,1.22,line)+ac2*S*sp*1.25;
-  vec3 em=mix(deep*.55,ac,line*line)*(.17+.13*br)*h+ac2*pow(line,4.)*.12*h*(.5+.5*br);
+  vec3 em=mix(deep*.55,ac0,line*line)*(.17+.13*br)*h+ac2*pow(line,4.)*.12*h*(.5+.5*br);
   vec3 warm=(lit+em)*mix(.5,1.,ao);
-  col=mix(col,warm,hot*(1.-.55*fr));
+  col=mix(col*.86,warm,hot*(1.-.55*fr));
   /* neighbours of a hot muscle catch some of its light */
   col*=mix(1.,smoothstep(neck+.02,neck-.10,vy),step(-90.,-neck));
-  col*=dim;
-  if(only>.5){gl_FragColor=vec4((em*.9+lit*.35)*hot*dim,1.);return;}
+  /* it goes into the dark behind the words, at the top and at the foot */
+  float sy=vs.x/vs.y,sh=(1.-smoothstep(cut.x,cut.y,sy))*mix(cut.w,1.,smoothstep(cut.z-.22,cut.z+.12,sy))*dim;col*=sh;
+  if(only>.5){vec3 o=(em*.9+lit*.35)*hot*sh;gl_FragColor=vec4(o.r>=0.&&o.r<9.?min(o,vec3(3.)):vec3(0.),1.);return;}
   /* the same curve as the phone's light, so the two stand in one picture */
   col*=1.35;col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);
-  gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)),1.);
+  if(!(col.r>=0.&&col.g>=0.&&col.b>=0.))col=vec3(0.);gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)),see);
 }`;
 function BODY(T, buf) {
   const d = unpackBody(buf), geo = many => { const g = many ? new T.InstancedBufferGeometry() : new T.BufferGeometry(); g.setAttribute('p4', new T.BufferAttribute(d.pos, 4)); g.setAttribute('n4', new T.BufferAttribute(d.nor, 4)); g.setAttribute('fb', new T.BufferAttribute(d.fib, 2)); g.setAttribute('gr', new T.BufferAttribute(d.gr, 4)); g.setIndex(new T.BufferAttribute(d.idx, 1)); return g; };
-  const U = { heat: { value: new Float32Array(14) }, ac: { value: new T.Color() }, ac2: { value: new T.Color() }, tm: { value: 0 }, rim: { value: 1 }, fill: { value: .12 }, only: { value: 0 }, dim: { value: 1 }, neck: { value: 99 }, mm: { value: 1 }, wet: { value: 1 }, flat_: { value: 0 } };
+  const U = { heat: { value: new Float32Array(14) }, ac: { value: new T.Color() }, ac2: { value: new T.Color() }, tm: { value: 0 }, rim: { value: 1 }, fill: { value: .12 }, only: { value: 0 }, dim: { value: 1 }, neck: { value: 99 }, mm: { value: 1 }, wet: { value: 1 }, see: { value: 1 }, cut: { value: new T.Vector4(2, 3, -3, 1) } };
   const mat = (many, uni) => new T.ShaderMaterial({ uniforms: uni, vertexShader: BODY_V, fragmentShader: BODY_F, defines: many ? { MANY: 1 } : {}, extensions: { derivatives: true }, toneMapped: false });
   const mesh = new T.Mesh(geo(false), mat(false, U)); mesh.frustumCulled = false;
   const heat = (k, v) => { const i = MUS.indexOf(k); if (i >= 0) U.heat.value[i] = v; };
   /* a crowd of small ones: each with its own place, turn and warm muscles */
   const small = n => { const g = geo(true), at = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4), H = [0, 1, 2].map(() => new T.InstancedBufferAttribute(new Float32Array(n * 4), 4)); g.setAttribute('at', at); ['hA', 'hB', 'hC'].forEach((k, i) => g.setAttribute(k, H[i])); g.instanceCount = n;
-    const uni = {}; for (const k in U) if (k !== 'heat') uni[k] = { value: U[k].value && U[k].value.clone ? U[k].value.clone() : U[k].value }; const m = new T.Mesh(g, mat(true, uni)); m.frustumCulled = false;
-    return { mesh: m, U: uni, put(i, x, y, z, turn) { at.setXYZW(i, x, y, z, turn); at.needsUpdate = true; }, heat(i, k, v) { const j = MUS.indexOf(k); if (j < 0 || j > 9) return; H[j >> 2].array[i * 4 + (j & 3)] = v; H[j >> 2].needsUpdate = true; } }; };
+    const uni = {}; for (const k in U) if (k !== 'heat') uni[k] = { value: U[k].value && U[k].value.clone ? U[k].value.clone() : U[k].value }; uni.sz = { value: 1 }; const m = new T.Mesh(g, mat(true, uni)); m.frustumCulled = false;
+    return { mesh: m, U: uni, put(i, x, y, z, turn) { at.setXYZW(i, x, y, z, turn); at.needsUpdate = true; }, heat(i, k, v) { const j = MUS.indexOf(k); if (j < 0 || j > 9) return; H[j >> 2].array[i * 4 + (j & 3)] = v; H[j >> 2].needsUpdate = true; }, tint(i, v) { H[2].array[i * 4 + 2] = v; H[2].needsUpdate = true; } }; };
   return { mesh, U, heat, small, tris: d.t / 3 };
 }
