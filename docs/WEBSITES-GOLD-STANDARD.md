@@ -2,6 +2,8 @@
 
 Read this before making or changing a Solva or Solva Food website, scroll page, ad or video.
 
+**What to show comes first:** the five features in [BEST-FEATURES.md](BEST-FEATURES.md) are prioritised over everything else. This file is how to show them.
+
 The owner asked for it on 25 December 2026, for the live site and the running track mock-up: "create a golden standard for the websites and the frameworks you use, and I also want that to be applied to videos as well."
 
 ![Top: the live site. Bottom: the running track.](website-standard.webp)

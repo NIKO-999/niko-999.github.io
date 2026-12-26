@@ -160,6 +160,13 @@ Single-file apps that share a design system:
   new scroll ends. `lfName` in `lift/` is the only place it is given a face (`LF_NM` the
   figures); the photos, the month and the backs of the medals all ask it. Printed or
   engraved it has no light. Never SOLVA, and Inter in the Solvas look too.
+  THE BEST FEATURES ARE FIVE, IN ORDER, on request ("When I ask for show the best
+  features, these are the best features right here"): READ `docs/BEST-FEATURES.md` FIRST,
+  before anything that shows Solva off. Training (logging sets), splits (describing one),
+  the cycle (the coach adapts to symptoms), progress (progressive overload), friends
+  (training now, and joining them), then a clean ending into the icon. In a video or on a
+  website each one moves and every change between them is smooth. Everything else comes
+  beneath them.
   ANY IPHONE SHOWN, in a video, an ad, the site, a mock-up or a store picture, is the
   gold standard one, on request ("make this the golden standard"): READ
   `docs/IPHONE-GOLD-STANDARD.md` FIRST. `tools/iphone/phone3d.js` is the phone and
