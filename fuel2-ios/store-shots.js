@@ -44,7 +44,7 @@ async function raw(b) {
   const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'en-AU', colorScheme: 'dark' });
   await c.addInitScript(() => {
     localStorage.setItem('fuel2.asked.v1', '1'); localStorage.setItem('fuel2.cel.v1', '100000');
-    localStorage.setItem('fuel2.mode.v1', 'dark'); localStorage.setItem('fuel2.accent.v1', '270');
+    localStorage.setItem('fuel2.mode.v1', 'dark'); localStorage.setItem('fuel2.icon.v1', 'violet');
     document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = ':root { --safe-t: 54px !important; --safe-b: 30px !important; }'; document.head.appendChild(st); });
   });
   await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.abort());

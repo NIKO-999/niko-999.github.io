@@ -512,7 +512,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a meal\'s ••• fades away when a press outside shuts it, and with Reduce Motion it is gone at once', midN(mo, 0.02, 0.98) >= 2 && mo[mo.length - 1] === 'X' && midN(mr, 0.02, 0.98) === 0 && mr[mr.length - 1] === 'X', { mo, mr });
     await page.click('[data-meal="b"] .fu-mdot'); await settle(page);
     const bm = await page.$$eval('#fuMealMenu button', (b) => b.map((x) => x.textContent + (x.disabled ? '-' : '+')).join('|'));
-    ok('a meal\'s ••• is there only once it has food, offers copy from, copy to and save meal, and a press outside shuts it', lm === 0 && bm === 'Copy from+|Copy to+|Save meal+' && shut === 0, { lm, bm, shut });
+    ok('a meal\'s ••• is there only once it has food, offers copy from, copy to, save meal and delete, and a press outside shuts it', lm === 0 && bm === 'Copy from+|Copy to+|Save meal+|Delete+' && shut === 0, { lm, bm, shut });
     /* Copy to: two wheels, set to the same meal tomorrow, and one press copies it */
     await page.click('#fuMmto'); await page.waitForTimeout(500);
     const cw = await page.evaluate(() => [...document.querySelectorAll('#fuCopyPick .fu-whr.is-on')].map((x) => x.textContent).join('|'));
@@ -2326,58 +2326,42 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
-  /* ── THE ACCENT, as Solva has it: a hue, kept across a reload, the cream to
-     go back to, and near-black type readable on it at every hue in both faces. */
+  /* ── THE COLOUR IS THE ICON'S, on request: no bar, no plain colours, and one left on the phone from the
+     bar moves nothing. Kept across a reload, and type readable on it for every icon in both faces. */
   {
     console.log('\n  accent');
     const { c, page } = await ctx({ v: 1 });
     const logOf = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim());
     const start = await logOf();
-    ok('it starts on Ember, as Solva does: nothing stored, and the ring is Solva\'s own Ember', /^#ff6b35$/.test(start) && await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === null && await page.evaluate(() => fuAccName(fuAccHue())) === 'Ember', start);
-    const cream = await page.evaluate(() => { localStorage.setItem('fuel2.accent.v1', ''); window.fuAccPaint(); const v = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(); localStorage.removeItem('fuel2.accent.v1'); window.fuAccPaint(); return v; });
-    await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowLook'); await settle(page);
-    await page.$eval('#fuHue', (x) => { x.value = '215'; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); });
-    await settle(page);
-    ok('a hue on the bar becomes the accent, named', (await logOf()) !== start && /Blue/.test(await txt(page, '#fuAccName')), await logOf());
+    ok('it starts on Ember, as Solva does: nothing stored, and the ring is Solva\'s own Ember', /^#ff6b35$/.test(start) && await page.evaluate(() => localStorage.getItem('fuel2.icon.v1')) === null, start);
+    await page.click('.fu-bar [data-v="you"]'); await settle(page);
+    const said = await txt(page, '#fuRowLook');
+    await page.click('#fuRowLook'); await settle(page);
+    const only = await page.evaluate(() => { const b = document.querySelector('.fu-sheet .fu-sh-bd'); return { bar: b.querySelectorAll('input').length, plain: document.querySelectorAll('#fuNeu, #fuHue, .fu-accc').length, cards: [...b.querySelectorAll('.fu-card')].map((c) => c.id || c.querySelector('[role="radiogroup"]').id).join(), head: b.querySelector('#fuIcoT').textContent, radios: [...b.querySelectorAll('#fuIco button')].length }; });
+    ok('Appearance is light or dark and the icons, and nothing else picks a colour: no bar and no plain colours', /Ember/.test(said) && only.bar === 0 && only.plain === 0 && only.cards === 'fuModeC,fuIco' && only.head === 'Icon and colour' && only.radios === 8, [said, only]);
+    /* somebody who had a blue off the bar, or a black, is in their icon's colour now, and what they had is not thrown away */
+    const left = await page.evaluate(() => { const o = {}; ['215', 'black', ''].forEach((v) => { localStorage.setItem('fuel2.accent.v1', v); window.fuAccPaint(); o[v || 'cream'] = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(); }); return o; });
+    ok('a colour kept from the bar moves nothing: the app is its icon\'s colour', Object.values(left).every((v) => v === start), left);
+    await page.click('#fuIco [data-k="teal"]'); await settle(page);
+    ok('an icon is the colour as well, and the page behind says which', (await logOf()) !== start && /^hsl\(174 /.test(await logOf()) && (await txt(page, '#fuIcoName')) === 'Teal' && await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === '', await logOf());
     await page.reload(); await page.waitForTimeout(500);
-    ok('and it is there before anything paints after a reload', /hsl\(215/.test(await logOf()), await logOf());
-    const worst = await page.evaluate(() => {
+    ok('and it is there before anything paints after a reload', /hsl\(174/.test(await logOf()), await logOf());
+    await page.evaluate(() => { localStorage.removeItem('fuel2.accent.v1'); });
+    /* type on the colour, and the colour as words on a card, for every icon on both faces */
+    const worst = await page.evaluate((ks) => {
       const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
-      const rgb = (v) => { const d = document.createElement('i'); d.style.color = v; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
-      let w = 99;
+      const rgb = (v) => { const d = document.createElement('i'); d.style.color = 'var(' + v + ')'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+      const cr = (x, y) => { const a = lum(rgb(x)), b = lum(rgb(y)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+      let on = 99, ink = 99; const seen = {};
       for (const mode of ['light', 'dark']) {
         document.documentElement.setAttribute('data-mode', mode);
-        for (let h = 0; h < 360; h += 15) {
-          localStorage.setItem('fuel2.accent.v1', String(h)); window.fuAccPaint();
-          const st = getComputedStyle(document.documentElement);
-          const a = lum(rgb(st.getPropertyValue('--log'))), b = lum(rgb(st.getPropertyValue('--on-log')));
-          w = Math.min(w, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05));
-        }
+        ks.forEach((k) => { localStorage.setItem('fuel2.icon.v1', k); window.fuAccPaint(); on = Math.min(on, cr('--log', '--on-log')); ink = Math.min(ink, cr('--log-ink', '--card')); seen[mode + rgb('--log')] = 1; });
       }
-      localStorage.setItem('fuel2.accent.v1', '215'); document.documentElement.setAttribute('data-mode', 'light'); window.fuAccPaint();
-      return Math.round(w * 100) / 100;
-    });
-    ok('type on the accent clears 4.5:1 at every hue, light and dark', worst >= 4.5, worst);
+      localStorage.setItem('fuel2.icon.v1', 'teal'); document.documentElement.setAttribute('data-mode', 'light'); window.fuAccPaint();
+      return { on: Math.round(on * 100) / 100, ink: Math.round(ink * 100) / 100, n: Object.keys(seen).length };
+    }, ['gold', 'violet', 'graphite', 'ember', 'green', 'teal', 'pink']);
+    ok('type reads at 4.5:1 on every icon\'s colour and in it, light and dark, and the seven are seven colours', worst.on >= 4.5 && worst.ink >= 4.5 && worst.n === 14, worst);
     await page.click('.fu-bar [data-v="you"]'); await settle(page); await page.click('#fuRowLook'); await settle(page);
-    /* THE NEUTRALS: white, grey and black, each with type that reads on it, on both pages */
-    const neu = await page.evaluate(() => {
-      const rgb = (s) => { const m = s.trim().match(/^#([0-9a-f]{6})$/i); if (m) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)); const n = s.match(/[\d.]+/g).map(Number); return n.slice(0, 3); };
-      const lum = (c) => { const f = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
-      const ratio = (x, y) => { const a = lum(rgb(x)), b = lum(rgb(y)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
-      let w = 99, inkW = 99; const was = document.documentElement.getAttribute('data-mode');
-      ['light', 'dark'].forEach((m) => { document.documentElement.setAttribute('data-mode', m); ['white', 'grey', 'black'].forEach((v) => {
-        localStorage.setItem('fuel2.accent.v1', v); window.fuAccPaint(); const st = getComputedStyle(document.documentElement);
-        w = Math.min(w, ratio(st.getPropertyValue('--log'), st.getPropertyValue('--on-log')));
-        inkW = Math.min(inkW, ratio(st.getPropertyValue('--log-ink'), st.getPropertyValue('--card')));
-      }); });
-      document.documentElement.setAttribute('data-mode', was); localStorage.setItem('fuel2.accent.v1', '215'); window.fuAccPaint();
-      return { w: Math.round(w * 100) / 100, inkW: Math.round(inkW * 100) / 100 };
-    });
-    ok('white, grey and black each keep type readable on the press and on the page', neu.w >= 4.5 && neu.inkW >= 4.5, neu);
-    await page.click('#fuNeu [data-v="black"]'); await settle(page);
-    ok('a plain colour is one press, and its name shows', await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === 'black' && (await txt(page, '#fuAccName')) === 'Black' && await page.locator('#fuNeu [aria-checked="true"]').getAttribute('data-v') === 'black');
-    await page.click('#fuNeu [data-v="cream"]'); await settle(page);
-    ok('Cream is a colour you pick, and it is kept', (await logOf()) === cream && cream !== start && await page.evaluate(() => localStorage.getItem('fuel2.accent.v1')) === '' && (await txt(page, '#fuAccName')) === 'Cream');
     {
       /* THE CHROME WEARS THE FACE YOU CHOSE: theme-color was the light grey
          whatever you picked, and the Home Screen status bar was translucent
@@ -3635,8 +3619,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
        ground it is set on, the three macros apart from each other, and the
        page's colour the same in the places that cannot read a token */
     const lf = await page.evaluate(() => {
-      const R = document.documentElement, m0 = R.getAttribute('data-mode'), a0 = localStorage.getItem('fuel2.accent.v1');
-      localStorage.removeItem('fuel2.accent.v1'); R.setAttribute('data-mode', 'light'); window.fuAccPaint();
+      const R = document.documentElement, m0 = R.getAttribute('data-mode'), a0 = localStorage.getItem('fuel2.icon.v1');
+      localStorage.removeItem('fuel2.icon.v1'); R.setAttribute('data-mode', 'light'); window.fuAccPaint();
       const d = document.createElement('i'); document.body.appendChild(d);
       const col = (v) => { d.style.color = 'var(--' + v + ')'; return getComputedStyle(d).color.match(/\d+/g).map(Number).slice(0, 3); };
       const lum = (x) => { const f = x.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
@@ -3644,14 +3628,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       /* how far apart two colours are to the eye, and whether a line of one shows on a card */
       const lab = (x) => { const l = x.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }), f = (t) => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, X = f((0.4124 * l[0] + 0.3576 * l[1] + 0.1805 * l[2]) / 0.95047), Y = f(0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]), Z = f((0.0193 * l[0] + 0.1192 * l[1] + 0.9505 * l[2]) / 1.08883); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; };
       const dE = (x, y) => { const a = lab(col(x)), b = lab(col(y)); return Math.round(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])); };
-      const o = { read: {}, ink: rat('ink', 'bg'), pc: dE('mp', 'mc'), cf: dE('mc', 'mf'), pf: dE('mp', 'mf'), mline: Math.min(rat('mp', 'card'), rat('mc', 'card'), rat('mf', 'card')), bg: col('bg'), fr: frCol(-1), log: (() => { const n = localStorage.getItem('fuel2.accent.v1'); localStorage.setItem('fuel2.accent.v1', ''); window.fuAccPaint(); const v = getComputedStyle(R).getPropertyValue('--log').trim(); if (n === null) localStorage.removeItem('fuel2.accent.v1'); else localStorage.setItem('fuel2.accent.v1', n); window.fuAccPaint(); return v; })(), start: getComputedStyle(R).getPropertyValue('--log').trim(), page: getComputedStyle(R).getPropertyValue('--bg').trim() };
+      const o = { read: {}, ink: rat('ink', 'bg'), pc: dE('mp', 'mc'), cf: dE('mc', 'mf'), pf: dE('mp', 'mf'), mline: Math.min(rat('mp', 'card'), rat('mc', 'card'), rat('mf', 'card')), bg: col('bg'), fr: frCol(-1), log: (() => { localStorage.setItem('fuel2.icon.v1', 'gold'); window.fuAccPaint(); const v = getComputedStyle(R).getPropertyValue('--log').trim(); localStorage.removeItem('fuel2.icon.v1'); window.fuAccPaint(); return v; })(), start: getComputedStyle(R).getPropertyValue('--log').trim(), page: getComputedStyle(R).getPropertyValue('--bg').trim() };
       ['dim', 'quiet', 'log-ink', 'lift-ink'].forEach((t) => ['bg', 'card', 'card2'].forEach((g) => { o.read[t + '/' + g] = rat(t, g); }));
-      /* the diary's shares, on a white card, in cream and at every hue */
+      /* the diary's shares, on a white card, for every icon */
       const pr = document.createElement('div'); pr.className = 'fu-dsm'; pr.innerHTML = '<em class="p"></em><em class="c"></em><em class="f"></em>'; document.body.appendChild(pr);
       const any = (c) => { const n = c.match(/[\d.]+/g).map(Number).slice(0, 3); return /^color\(/.test(c) ? n.map((v) => v * 255) : n; };
-      o.share = 99; [''].concat([...Array(24).keys()].map((h) => String(h * 15))).forEach((h) => { localStorage.setItem('fuel2.accent.v1', h); window.fuAccPaint(); [...pr.children].forEach((e) => { o.share = Math.min(o.share, Math.round(1.05 / (lum(any(getComputedStyle(e).color)) + 0.05) * 100) / 100); }); });
-      localStorage.removeItem('fuel2.accent.v1'); pr.remove();
-      d.remove(); if (a0 !== null) localStorage.setItem('fuel2.accent.v1', a0); R.setAttribute('data-mode', m0); window.fuAccPaint();
+      o.share = 99; ['gold', 'violet', 'graphite', 'ember', 'green', 'teal', 'pink'].forEach((h) => { localStorage.setItem('fuel2.icon.v1', h); window.fuAccPaint(); [...pr.children].forEach((e) => { o.share = Math.min(o.share, Math.round(1.05 / (lum(any(getComputedStyle(e).color)) + 0.05) * 100) / 100); }); });
+      localStorage.removeItem('fuel2.icon.v1'); pr.remove();
+      d.remove(); if (a0 !== null) localStorage.setItem('fuel2.icon.v1', a0); R.setAttribute('data-mode', m0); window.fuAccPaint();
       return o;
     });
     ok('every grey on the light face reads at 4.5:1 on the page, a card and a field', Object.values(lf.read).every((v) => v >= 4.5), lf.read);
@@ -3974,7 +3958,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const rep = await page.evaluate(() => fuClean({ cheat: ['2026-12-05', 'x', 5, null, '2026-12-05', '2026-11-30'] }).cheat);
     ok('a damaged list costs the damaged entries only', rep.join() === '2026-11-30,2026-12-05', rep);
     /* YOUR COLOUR MAY BE THE PINK: the mark moves, and is never near it.
-       Every hue on both faces, measured in Lab against the ring's colour */
+       Every icon on both faces, measured in Lab against the ring's colour */
     const near = await page.evaluate(() => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d', { willReadFrequently: true });
       const pr = document.createElement('i'); document.body.appendChild(pr);
       const px = (v) => { pr.style.color = 'var(' + v + ')'; x.fillStyle = getComputedStyle(pr).color; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
@@ -3983,9 +3967,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const lab = (p) => { const l = lin(p), f = (t) => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, X = f((.4124 * l[0] + .3576 * l[1] + .1805 * l[2]) / .95047), Y = f(lum(p)), Z = f((.0193 * l[0] + .1192 * l[1] + .9505 * l[2]) / 1.08883); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; };
       const dE = (a, b) => { a = lab(a); b = lab(b); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
       const out = { log: 999, lift: 999, card: 99, on: 99, seen: {} }, was = document.documentElement.getAttribute('data-mode');
-      ['light', 'dark'].forEach((m) => { document.documentElement.setAttribute('data-mode', m); ['', 'white', 'grey', 'black'].concat([...Array(72)].map((_, i) => String(i * 5))).forEach((h) => { localStorage.setItem('fuel2.accent.v1', h); fuAccPaint(); const c = px('--ch'); out.seen[c.join()] = 1;
+      ['light', 'dark'].forEach((m) => { document.documentElement.setAttribute('data-mode', m); ['gold', 'violet', 'graphite', 'ember', 'green', 'teal', 'pink'].forEach((h) => { localStorage.setItem('fuel2.icon.v1', h); fuAccPaint(); const c = px('--ch'); out.seen[c.join()] = 1;
         out.log = Math.min(out.log, dE(c, px('--log'))); out.lift = Math.min(out.lift, dE(c, px('--lift'))); out.card = Math.min(out.card, cr(c, px('--card'))); out.on = Math.min(out.on, cr(c, px('--on-ch'))); }); });
-      localStorage.removeItem('fuel2.accent.v1'); document.documentElement.setAttribute('data-mode', was); fuAccPaint(); pr.remove(); out.seen = Object.keys(out.seen).length; return out; });
+      localStorage.removeItem('fuel2.icon.v1'); document.documentElement.setAttribute('data-mode', was); fuAccPaint(); pr.remove(); out.seen = Object.keys(out.seen).length; return out; });
     ok('the cheat colour is never near your own colour or training\'s, whatever you pick', near.log >= 30 && near.lift >= 30 && near.seen === 4, near);
     ok('and reads on a card, and under the slice on the button', near.card >= 4.5 && near.on >= 4.5, near);
     ok('nothing threw on the way', errors.slice(e0).filter((e) => !/ERR_FAILED/.test(e)).length === 0, errors.slice(e0));
@@ -4026,23 +4010,26 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const hsl = (p) => { const r = p[0] / 255, g = p[1] / 255, b = p[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2; let h = 0; if (d) h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
       const lab = (p) => { const l = p.map((v) => (v /= 255) <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)), f = (t) => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, X = f((.4124 * l[0] + .3576 * l[1] + .1805 * l[2]) / .95047), Y = f(.2126 * l[0] + .7152 * l[1] + .0722 * l[2]), Z = f((.0193 * l[0] + .1192 * l[1] + .9505 * l[2]) / 1.08883); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; };
       const dE = (a, b) => { a = lab(a); b = lab(b); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }, apart = (t) => Math.round(Math.min(dE(t[0], t[1]), dE(t[1], t[2]), dE(t[0], t[2])));
-      const tok = () => ['--mp', '--mc', '--mf'].map((v) => px('var(' + v + ')')), lines = () => { const b = document.body.appendChild(fuMacBars({ p: 1, c: 1, f: 1 }, null)), v = [...b.querySelectorAll('.fu-trk i')].map((i) => px(getComputedStyle(i).backgroundColor).join()); b.remove(); return v; }, a0 = localStorage.getItem('fuel2.accent.v1'), m0 = R.getAttribute('data-mode'), out = { none: [], hue: [], grey: [], drawn: true };
-      const set = (v) => { if (v === null) localStorage.removeItem('fuel2.accent.v1'); else localStorage.setItem('fuel2.accent.v1', v); fuAccPaint(); fuRender(); };
+      const tok = () => ['--mp', '--mc', '--mf'].map((v) => px('var(' + v + ')')), lines = () => { const b = document.body.appendChild(fuMacBars({ p: 1, c: 1, f: 1 }, null)), v = [...b.querySelectorAll('.fu-trk i')].map((i) => px(getComputedStyle(i).backgroundColor).join()); b.remove(); return v; }, a0 = localStorage.getItem('fuel2.icon.v1'), m0 = R.getAttribute('data-mode'), out = { none: [], hue: [], grey: [], drawn: true };
+      const set = (v) => { if (v === null) localStorage.removeItem('fuel2.icon.v1'); else localStorage.setItem('fuel2.icon.v1', v); fuAccPaint(); fuRender(); };
       ['dark', 'light'].forEach((m) => { R.setAttribute('data-mode', m);
         set(null); let t = tok(); out.none.push({ apart: apart(t), hues: t.map((p) => Math.round(hsl(p)[0])) }); out.drawn = out.drawn && lines().join('|') === t.map((p) => p.join()).join('|');
-        [30, 120, 210, 300].forEach((h) => { set(String(h)); t = tok(); out.hue.push({ h, off: Math.max(...t.map((p) => { const d = Math.abs(hsl(p)[0] - h); return Math.round(Math.min(d, 360 - d)); })), apart: apart(t) }); out.drawn = out.drawn && lines().join('|') === t.map((p) => p.join()).join('|'); });
-        set('grey'); t = tok(); out.grey.push(Math.round(Math.max(...t.map((p) => hsl(p)[1])) * 100) / 100); });
+        [['violet', 270], ['green', 133], ['teal', 174], ['pink', 334]].forEach((q) => { const h = q[1]; set(q[0]); t = tok(); out.hue.push({ h, off: Math.max(...t.map((p) => { const d = Math.abs(hsl(p)[0] - h); return Math.round(Math.min(d, 360 - d)); })), apart: apart(t) }); out.drawn = out.drawn && lines().join('|') === t.map((p) => p.join()).join('|'); });
+        set('graphite'); t = tok(); out.grey.push(Math.round(Math.max(...t.map((p) => hsl(p)[1])) * 100) / 100); });
       R.setAttribute('data-mode', m0); set(a0); pr.remove(); return out; });
     ok('with no colour chosen, protein, carbs and fat are three colours of their own, on both faces', mac.none.length === 2 && mac.none.every((x) => x.apart >= 25 && new Set(x.hues).size === 3), mac.none);
     ok('choose a colour and the three become shades of it, far enough apart to tell, at every hue tried on both faces', mac.hue.length === 8 && mac.hue.every((x) => x.off <= 6 && x.apart >= 12), mac.hue);
     ok('a neutral makes them greys, and the three lines on a target are drawn in whatever they are', mac.grey.every((s) => s < 0.2) && mac.drawn, { grey: mac.grey, drawn: mac.drawn });
-    /* A MEAL'S FOODS ARE ON ITS CARD, each a press from its own page */
+    /* A MEAL'S FOODS ARE ON ITS CARD, and a press on one opens the meal, on request, with the food a press further in */
     const ml = await page.evaluate(() => { const c = document.querySelector('#fuToday [data-meal="l"]'), es = fuDayOf(tk()).e.filter((x) => x.m === 'l'), rows = [...c.querySelectorAll('.fu-mrows .fu-trow')];
       return { n: rows.length, want: es.length, names: rows.map((r) => r.querySelector('b').textContent).join('|') === es.map((x) => x.fd.n).join('|'), k: rows.map((r) => r.querySelector('.fu-k').textContent).join() === es.map((x) => fuE(fuEntMac(x).k)).join(), h: Math.min(...rows.map((r) => Math.round(r.getBoundingClientRect().height))), under: !!rows[0] && rows[0].getBoundingClientRect().top >= c.querySelector('.fu-mfd').getBoundingClientRect().bottom, first: es[0].fd.n }; });
     /* a build with no rows fails here by name, and does not wait on a row that never comes */
     if (ml.n) { await page.click('#fuToday [data-meal="l"] .fu-mrows .fu-trow'); await settle(page); }
+    const mp = await page.evaluate(() => { const l = document.getElementById('fuMealList'), c = l && l.querySelector('.is-focus'), q = c && c.getBoundingClientRect(); return { food: !!document.getElementById('fuFood'), ml: c ? c.dataset.ml : '', seen: !!q && q.top >= 0 && q.top < innerHeight - 100, foods: c ? [...c.querySelectorAll('.fu-ent b')].map((x) => x.textContent).join('|') : '', said: document.querySelector('#fuToday [data-meal="l"] .fu-trow').getAttribute('aria-label') }; });
+    if (mp.foods) { await page.click('#fuMealList .is-focus .fu-ent'); await settle(page); }
     const fp = await page.evaluate(() => { const s = document.getElementById('fuFood'); return s ? s.textContent : ''; });
-    ok('a logged meal lists each food with its energy under the head, a real press target each, and a press opens that food', ml.n === 2 && ml.want === 2 && ml.names && ml.k && ml.h >= 44 && ml.under && fp.indexOf(ml.first) >= 0, { ml, fp: fp.slice(0, 60) });
+    ok('a logged meal lists each food with its energy under the head, a real press target each', ml.n === 2 && ml.want === 2 && ml.names && ml.k && ml.h >= 44 && ml.under, ml);
+    ok('a press on one opens that meal with it in view, never the food, says so, and the food is a press further in', !mp.food && mp.ml === 'l' && mp.seen && mp.foods.split('|').length === 2 && mp.foods.indexOf(ml.first) >= 0 && mp.said.indexOf(ml.first) === 0 && /Show lunch$/.test(mp.said) && fp.indexOf(ml.first) >= 0, { mp, fp: fp.slice(0, 60) });
     await page.evaluate(() => fuCloseAll()); await settle(page);
     /* THE WEEK IS ITS DATES: one takes you to that day */
     await dayBefore(page);
@@ -4990,31 +4977,22 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         loaded: bs.every((b) => { const i = b.querySelector('img'); return i && i.complete && i.naturalWidth === 180 && i.naturalHeight === 180; }),
         rows: [...new Set(rs.map((r) => Math.round(r.top)))].length, minH: Math.min.apply(null, rs.map((r) => r.height)), minW: Math.min.apply(null, rs.map((r) => r.width)), sw: document.documentElement.scrollWidth,
         said: (document.getElementById('fuIcoName') || {}).textContent, key: localStorage.getItem('fuel2.icon.v1'), link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'),
-        acc: localStorage.getItem('fuel2.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim(), asked: window.__icons.slice(),
-        col: (document.getElementById('fuAccName') || {}).textContent, bar: (document.getElementById('fuHue') || {}).value, neu: [...document.querySelectorAll('#fuNeu [aria-checked="true"]')].map((x) => x.dataset.v).join() };
+        acc: localStorage.getItem('fuel2.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim(), asked: window.__icons.slice() };
     });
     const a0 = await at();
     ok('Appearance offers Solva\'s eight icons, every picture there, two rows of four, each a target a thumb can hit', a0.n === 8 && a0.keys === 'gold,violet,graphite,ember,green,teal,pink,solvas' && a0.names === 'Gold,Violet,Graphite,Ember,Green,Teal,Pink,Solvas' && a0.loaded && a0.rows === 2 && a0.minH >= 44 && a0.minW >= 44 && a0.sw <= 390, a0);
-    ok('it starts on Ember, the icon the app ships with, in Ember\'s colour, and opening the page asks the phone for nothing', a0.on === 'ember' && a0.said === 'Ember' && a0.acc === null && a0.col === 'Ember' && a0.key === null && a0.link === 'icon-180.png' && a0.asked.length === 0, a0);
+    ok('it starts on Ember, the icon the app ships with, in Ember\'s colour, and opening the page asks the phone for nothing', a0.on === 'ember' && a0.said === 'Ember' && a0.acc === null && /^#ff6b35$/.test(a0.log) && a0.key === null && a0.link === 'icon-180.png' && a0.asked.length === 0, a0);
     await page.click('#fuIco [data-k="teal"]'); await settle(page);
     const a1 = await at();
     ok('one press asks the phone for that icon by the name iOS knows it by, marks it, and names it', a1.asked.join() === 'AppIcon-Teal' && a1.on === 'teal' && a1.said === 'Teal' && a1.key === 'teal' && a1.link === 'icons/teal.png', a1);
-    ok('and the app\'s colour goes with it, as Solva\'s does: the hue of that icon, named for it, with the bar moved to it', a1.acc === '174' && /^hsl\(174 /.test(a1.log) && a1.log !== a0.log && a1.col === 'Teal' && a1.bar === '174' && a1.neu === '', [a0.log, a1]);
+    ok('and the app\'s colour goes with it, as Solva\'s does: the hue of that icon, kept nowhere but the icon', a1.acc === null && /^hsl\(174 /.test(a1.log) && a1.log !== a0.log, [a0.log, a1]);
     {
       /* each icon's colour, read off the page after its press, and the day behind the sheet wearing it */
       const each = {};
-      for (const k of ['violet', 'green', 'teal', 'pink', 'graphite', 'gold']) { await page.click('#fuIco [data-k="' + k + '"]'); await settle(page); const q = await at(); each[k] = [q.acc, q.col, q.neu, q.log, q.on].join('|'); }
+      for (const k of ['violet', 'green', 'teal', 'pink', 'graphite', 'gold']) { await page.click('#fuIco [data-k="' + k + '"]'); await settle(page); const q = await at(); each[k] = [q.log, q.on].join('|'); }
       ok('every colour icon brings its own colour: a hue for five, grey for Graphite, and Gold is the cream',
-        /^270\|Violet\|\|hsl\(270 [^|]*\|violet$/.test(each.violet) && /^133\|Green\|\|hsl\(133 /.test(each.green) && /^174\|Teal\|\|hsl\(174 /.test(each.teal) && /^334\|Pink\|\|hsl\(334 /.test(each.pink)
-        && /^grey\|Grey\|grey\|#[0-9a-f]{6}\|graphite$/.test(each.graphite) && /^\|Cream\|cream\|#[0-9a-f]{6}\|gold$/.test(each.gold) && new Set(Object.keys(each).map((k) => each[k].split('|')[3])).size === 6, each);
-      await page.click('#fuIco [data-k="pink"]'); await settle(page);
-      const before = await at();
-      /* one way only: the bar moves the colour and never the icon */
-      const n0 = before.asked.length;
-      await page.$eval('#fuHue', (x) => { x.value = '215'; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); }); await settle(page);
-      await page.click('#fuNeu [data-v="white"]'); await settle(page);
-      const bar = await at();
-      ok('the colour bar and the plain colours still move the colour by themselves, and never ask for an icon', bar.asked.length === n0 && bar.on === 'pink' && bar.acc === 'white' && bar.key === 'pink', bar);
+        /^hsl\(270 .*\|violet$/.test(each.violet) && /^hsl\(133 .*\|green$/.test(each.green) && /^hsl\(174 .*\|teal$/.test(each.teal) && /^hsl\(334 .*\|pink$/.test(each.pink)
+        && /^#[0-9a-f]{6}\|graphite$/.test(each.graphite) && /^#[0-9a-f]{6}\|gold$/.test(each.gold) && new Set(Object.keys(each).map((k) => each[k].split('|')[0])).size === 6, each);
       /* and the day itself is in the colour, not just the sheet */
       await page.click('#fuIco [data-k="teal"]'); await settle(page);
       const day = await page.evaluate(() => { fuCloseAll(); const cs = getComputedStyle(document.documentElement); return { log: cs.getPropertyValue('--log').trim(), mp: cs.getPropertyValue('--mp').trim(), row: (document.querySelector('#fuRowLook') || document.body).textContent }; });
@@ -5030,7 +5008,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.click('#fuIco [data-k="solvas"]'); await settle(page);
     await page.click('#fuIco [data-k="violet"]'); await settle(page);
     const a3 = await at();
-    ok('the choice and its colour are kept across a reload, Solvas has an icon of its own, and Gold is remembered though it was once what nothing stored meant', a2.on === 'gold' && a2.said === 'Gold' && a2.key === 'gold' && a2.acc === '' && a2.col === 'Cream' && a3.asked.join('|') === 'AppIcon-Solvas|AppIcon-Violet' && a3.on === 'violet' && a3.key === 'violet' && a3.link === 'icons/violet.png' && a3.acc === '270', [a2, a3]);
+    ok('the choice and its colour are kept across a reload, Solvas has an icon of its own, and Gold is remembered though it was once what nothing stored meant', a2.on === 'gold' && a2.said === 'Gold' && a2.key === 'gold' && /^#[0-9a-f]{6}$/.test(a2.log) && a3.asked.join('|') === 'AppIcon-Solvas|AppIcon-Violet' && a3.on === 'violet' && a3.key === 'violet' && a3.link === 'icons/violet.png' && /^hsl\(270 /.test(a3.log), [a2, a3]);
     { const fs = require('fs'), rd = (f) => fs.readFileSync(require('path').join(__dirname, '..', 'fuel2-ios', 'assets', f)), g = rd('icons/AppIcon-Ember.png');
       ok('the icon the App Store shows is the ember one, and gold is still there to pick', rd('icon-only.png').equals(g) && !rd('icons/AppIcon-Gold.png').equals(g)); }
     await page.focus('#fuIco [data-k="violet"]'); await page.keyboard.press('ArrowLeft'); await settle(page);
@@ -5038,7 +5016,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the arrows move the choice, as they do in any set where one is on', a4.on === 'gold' && foc === 'gold' && a4.asked.slice(-1)[0] === 'AppIcon-Gold' && a4.key === 'gold' && a4.link === 'icons/gold.png', [a4.on, foc, a4.asked]);
     await page.click('#fuIco [data-k="ember"]'); await settle(page);
     const a6 = await at();
-    ok('Ember is the build\'s own icon, so it is asked for with no name and nothing is stored for it', a6.asked.slice(-1)[0] === '' && a6.on === 'ember' && a6.key === null && a6.link === 'icon-180.png' && a6.acc === '16', a6);
+    ok('Ember is the build\'s own icon, so it is asked for with no name and nothing is stored for it', a6.asked.slice(-1)[0] === '' && a6.on === 'ember' && a6.key === null && a6.link === 'icon-180.png' && /^#ff6b35$/.test(a6.log), a6);
     /* a stored name this build does not have is Ember, and asks for nothing */
     await page.evaluate(() => { localStorage.setItem('fuel2.icon.v1', 'chartreuse'); window.__icons.length = 0; }); await open();
     const a5 = await at();
@@ -5048,8 +5026,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const web = await ctx(seed);
     await web.page.evaluate(() => { fuCloseAll(); fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }); await settle(web.page);
     await web.page.click('#fuIco [data-k="teal"]'); await settle(web.page);
-    const w1 = await web.page.evaluate(() => ({ link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), on: document.querySelector('#fuIco [aria-checked="true"]').dataset.k, acc: localStorage.getItem('fuel2.accent.v1') }));
-    ok('on the website a press changes the icon the page names when it is added to a Home Screen, and the colour with it', w1.link === 'icons/teal.png' && w1.on === 'teal' && w1.acc === '174', w1);
+    const w1 = await web.page.evaluate(() => ({ link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), on: document.querySelector('#fuIco [aria-checked="true"]').dataset.k, log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim() }));
+    ok('on the website a press changes the icon the page names when it is added to a Home Screen, and the colour with it', w1.link === 'icons/teal.png' && w1.on === 'teal' && /^hsl\(174 /.test(w1.log), w1);
     await web.c.close();
     ok('nothing threw on the way', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();
@@ -5094,12 +5072,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('it is off until chosen: no look on the page, no sheet built, and the app its own colours', off0.look === null && !off0.sheet && off0.bg === '246,243,238' && off0.font === 'Inter' && off0.meta === '#f6f3ee' && off0.pad < 40, off0);
     /* chosen in Appearance: one press on the Solvas icon, no reload */
     await page.evaluate(() => { fuCloseAll(); fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }); await settle(page);
-    await page.$eval('#fuHue', (x) => { x.value = '215'; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); }); await settle(page);
+    await page.click('#fuIco [data-k="teal"]'); await settle(page);
     await page.click('#fuIco [data-k="solvas"]'); await settle(page);
-    const pick = await page.evaluate(() => ({ asked: window.__icons.slice(), bar: document.querySelector('.fu-accc').getBoundingClientRect().height, on: document.querySelector('#fuIco [aria-checked="true"]').dataset.k, acc: localStorage.getItem('fuel2.accent.v1') }));
+    const pick = await page.evaluate(() => ({ asked: window.__icons.slice(), on: document.querySelector('#fuIco [aria-checked="true"]').dataset.k }));
     const on1 = await read();
-    ok('one press on the Solvas icon puts the whole look on at once: its icon asked for, its paper, its face, and its sheet in the head', pick.asked.join() === 'AppIcon-Solvas' && pick.on === 'solvas' && on1.look === 'solvas' && on1.inHead && on1.bg === '248,243,231' && on1.card === '255,252,244' && on1.font === 'Lexend' && on1.meta === '#f8f3e7', [pick, on1]);
-    ok('Solvas is moved by no colour: yours is kept but not worn, and the bar that sets it is put away', pick.acc === '215' && on1.log === '76,116,48' && on1.inline === '' && pick.bar === 0, [pick, on1]);
+    ok('one press on the Solvas icon puts the whole look on at once: its icon asked for, its paper, its face, and its sheet in the head', pick.asked.join() === 'AppIcon-Teal,AppIcon-Solvas' && pick.on === 'solvas' && on1.look === 'solvas' && on1.inHead && on1.bg === '248,243,231' && on1.card === '255,252,244' && on1.font === 'Lexend' && on1.meta === '#f8f3e7', [pick, on1]);
+    ok('Solvas is moved by no colour: the last icon\'s is off the page and every colour is the look\'s own', on1.log === '76,116,48' && on1.inline === '', [pick, on1]);
     /* the widgets go with it: the look's green ring and its three macros, tomorrow's empty day too */
     const wOn = await wgt();
     ok('the widgets wear the look too: its green for the ring and its clay, leaf and ochre for the macros, today and tomorrow', !!wOn && wOn.tint === '#7ba649' && wOn.next === '#7ba649' && wOn.mac === '#e08a5f,#8fbf5c,#e0b95a', wOn);
@@ -5151,10 +5129,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.setViewportSize({ width: 390, height: 844 }); await settle(page);
     /* and leaving it: another icon's press takes the whole look off and brings that icon's colour */
     await page.evaluate(() => { fuCloseAll(); fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }); await settle(page);
-    const hid = await page.evaluate(() => document.querySelector('.fu-accc').getBoundingClientRect().height);
     await page.click('#fuIco [data-k="ember"]'); await settle(page);
-    const off1 = await read(), back = await page.evaluate(() => ({ bar: document.querySelector('.fu-accc').getBoundingClientRect().height, acc: localStorage.getItem('fuel2.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim() }));
-    ok('another icon takes the look off whole: no sheet left, the app\'s own paper and face, that icon\'s colour, and the colour bar back', hid === 0 && off1.look === null && !off1.sheet && off1.bg === '246,243,238' && off1.font === 'Inter' && off1.meta === '#f6f3ee' && back.bar > 40 && back.acc === '16' && /^#ff6b35$/.test(back.log), [hid, off1, back]);
+    const off1 = await read(), back = await page.evaluate(() => ({ log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim() }));
+    ok('another icon takes the look off whole: no sheet left, the app\'s own paper and face, and that icon\'s colour', off1.look === null && !off1.sheet && off1.bg === '246,243,238' && off1.font === 'Inter' && off1.meta === '#f6f3ee' && /^#ff6b35$/.test(back.log), [off1, back]);
     /* THE WIDGETS MATCH EVERY ICON, not just Solvas: the page, its glow, the headings, the ring, the macros and the water, in the colours Solva's own widgets have for that icon */
     const hueOf = (x) => { const r = parseInt(x.slice(1, 3), 16) / 255, g = parseInt(x.slice(3, 5), 16) / 255, b = parseInt(x.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return -1; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round(((h * 60) + 360) % 360); };
     const near = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b)) <= 2;
@@ -5163,22 +5140,15 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const wIcons = {};
     for (const k of ['pink', 'graphite', 'gold', 'green', 'teal', 'violet']) { await page.click('#fuIco [data-k="' + k + '"]'); await settle(page); wIcons[k] = await wgt(); }
     ok('and every icon moves all of it: no two icons share a ring, a glow, a heading or a water colour', ['tint'].every((q) => new Set(Object.values(wIcons).map((x) => x[q])).size === 6) && ['g', 'l', 'w', 'b'].every((q) => new Set(Object.values(wIcons).map((x) => x.skin && x.skin[q])).size === 6) && Object.values(wIcons).every((x) => x.tint === x.next && x.skin.w === x.tint), wIcons);
-    /* and the bar, which moves the app without the icon, moves them too: they match the app */
-    await page.$eval('#fuHue', (x) => { x.value = '215'; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); });
-    const wBar = await wgt();
-    ok('the colour bar moves the widgets with the app as well', !!wBar && near(hueOf(wBar.tint), 215) && wBar.mac.split(',').every((x) => near(hueOf(x), 215)) && [wBar.skin.g, wBar.skin.l, wBar.skin.w].every((x) => near(hueOf(x), 215)), wBar);
     /* light and dark move the Solvas widgets, which have a face for each */
     await page.click('#fuIco [data-k="solvas"]'); await settle(page);
     const wMode = {}; for (const m of ['Dark', 'Auto', 'Light']) { await page.evaluate((m) => { [...document.querySelectorAll('#fuModeC button')].filter((b) => b.textContent.trim() === m)[0].click(); }, m); await settle(page); const q = await wgt(); wMode[m] = q && q.skin && q.skin.mode; }
     ok('switching the app to dark, auto or light tells the widgets', wMode.Dark === 'dark' && wMode.Auto === 'auto' && wMode.Light === 'light', wMode);
-    await page.evaluate(() => fuIcoSet('violet')); await page.evaluate(() => { localStorage.setItem('fuel2.accent.v1', ''); window.fuAccPaint(); fuRender(); fuWidgetSoon(); });
-    const wNone = await wgt();
-    ok('with cream picked they are the plain black, the cream and the blue water', !!wNone && wNone.skin === null && wNone.tint === '' && wNone.mac === '#f0795a,#35b9a6,#e8b04b', wNone);
     /* a phone that has chosen nothing is on Ember, the icon in the build, and its widgets are Ember's */
-    await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); localStorage.removeItem('fuel2.accent.v1'); window.fuAccPaint(); fuRender(); fuWidgetSoon(); });
+    await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); window.fuAccPaint(); fuRender(); fuWidgetSoon(); });
     const wNew = await wgt();
     ok('and a new phone starts on Ember there too: the ring, the page and the glow are the ember icon\'s', !!wNew && wNew.tint === '#ff6b35' && !!wNew.skin && wNew.skin.b === '#0a0302' && wNew.skin.g === '#c43a1a', wNew);
-    await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); localStorage.removeItem('fuel2.accent.v1'); fuCloseAll(); });
+    await page.evaluate(() => { localStorage.removeItem('fuel2.icon.v1'); fuCloseAll(); });
     ok('nothing threw on the way', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();
   }
@@ -5230,6 +5200,14 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       ok('at ' + W + ' You is one card of icons, four across: a drawing over a short word, every one the same box, none cut or on two lines, each saying its whole name', neat(you, 4) && you.L.map((x) => x.n).join() === 'Weight,Recipes,Meals,Products,Solva,Water,Appearance,Settings' && you.L[2].said === 'Your meals, 1' && you.L[3].said === 'Add products, Add' && await page.locator('#fuYou .fu-yrow').count() === 0, you);
       await page.click('#fuRowSet'); await settle(page);
       const set = await read('#fuYouSet');
+      /* AN IPHONE UP TO iOS 26.0 SHUT THESE CARDS TO THEIR TITLES: their body was a share of a height (flex-basis 0%), which this browser reads
+         as the content and WebKit read as nothing. So the basis itself is what is held, with a card too tall for the phone still scrolling */
+      const mid = await page.evaluate(async () => { const w = (t) => new Promise((r) => setTimeout(r, t)), out = [];
+        const one = async (n, go) => { fuCloseAll(); await w(400); go(); await w(60); const s = document.querySelector('.fu-sheet.is-mid.is-up'), b = s.querySelector('.fu-sh-bd'), c = getComputedStyle(b); out.push([n, c.flexBasis, c.flexShrink, b.clientHeight >= b.scrollHeight - 1, s.offsetHeight <= innerHeight - 48, c.overflowY]); };
+        await one('calories', () => fuCalSheet(tk())); await one('units', () => fuYouSheet('Units', 'fuYouUnits', fuYouUnits, null, true));
+        await one('tall', () => { const d = document.createElement('div'); d.style.height = '2000px'; fuSheet({ mid: true, title: 'Tall', body: d }); });
+        await one('settings', () => fuYouSheet('Settings', 'fuYouSet', fuYouSet, null, true)); await w(400); return out; });
+      ok('at ' + W + ' every card in the middle is as tall as what is in it, not a share of a height an iPhone reads as nothing, and one too tall scrolls', mid.length === 4 && mid.every((x) => x[1] === 'auto' && x[2] === '1' && x[4] && x[5] === 'auto' && x[3] === (x[0] !== 'tall')), mid);
       ok('at ' + W + ' Settings is a card in the middle of the screen, three icons across, with the page still there behind it', neat(set, 3) && Math.abs((set.l + set.r) / 2 - set.w / 2) < 1 && Math.abs((set.t + set.b) / 2 - set.h / 2) < 2 && set.t > 40 && set.l >= 16 && set.L.map((x) => x.n).join() === 'Units,Food search,Backup,Import', set);
       const lit = await page.evaluate(() => { const px = (e, p) => getComputedStyle(e)[p], probe = (v) => { const q = document.createElement('i'); q.style.color = 'var(' + v + ')'; document.body.appendChild(q); const c = getComputedStyle(q).color; q.remove(); return c; }, on = document.querySelector('#fuSetOff'), un = document.querySelector('#fuRowUnits'); return { on: px(on.querySelector('i'), 'backgroundColor') === probe('--log'), un: px(un.querySelector('i'), 'backgroundColor') !== probe('--log'), role: on.getAttribute('role'), ck: on.getAttribute('aria-checked'), t: on.querySelector('em').textContent }; });
       await page.click('#fuSetOff'); await settle(page);
@@ -5252,9 +5230,26 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.evaluate(() => { fuCloseAll(); fuDayW(tk()).e.push({ id: 'z', m: 'b', fd: fuBaseFood(BASE[0]), sn: '100 g', sm: 1, q: 1, t: 1 }); fuSave(); fuGo('today'); }); await settle(page);
       await page.click('[data-meal="b"] .fu-mdot'); await settle(page);
       const mn = await read('#fuMealMenu'), mh = await page.evaluate(() => { const d = [...document.querySelectorAll('#fuMealMenu svg')].map((x) => x.innerHTML); return { t: document.querySelector('#fuMealMenu h2').textContent, own: new Set(d).size === d.length, role: [...document.querySelectorAll('#fuMealMenu button')].every((b) => b.getAttribute('role') === 'menuitem'), shade: document.querySelectorAll('.fu-popx').length }; });
-      ok('at ' + W + ' a meal\'s ••• is the same card of icons in the middle, headed by the meal, each with a drawing of its own', neat(mn, 3) && mh.t === 'Breakfast' && mh.own && mh.role && mh.shade === 1 && Math.abs((mn.t + mn.b) / 2 - mn.h / 2) < 2, { mn, mh });
+      ok('at ' + W + ' a meal\'s ••• is the same card of icons in the middle, headed by the meal, each with a drawing of its own', neat(mn, 4) && mh.t === 'Breakfast' && mh.own && mh.role && mh.shade === 1 && Math.abs((mn.t + mn.b) / 2 - mn.h / 2) < 2, { mn, mh });
       await page.mouse.click(W / 2, 12); await settle(page);
       ok('and a press beside it puts it away, shade and all', await page.locator('.fu-pop, .fu-popx').count() === 0);
+      /* THE BIN, on request: red on the first press, gone on the second, with an Undo */
+      const bin = () => page.evaluate(() => { const b = document.querySelector('#fuMmdel'), q = document.createElement('i'); q.style.color = 'var(--bad)'; document.body.appendChild(q); const bad = getComputedStyle(q).color; q.remove(); const d = fuDayOf(tk()); return { t: b ? b.textContent : '', red: !!b && getComputedStyle(b.querySelector('i')).backgroundColor === bad, said: b ? b.getAttribute('aria-label') : '', ids: d.e.map((x) => x.id).join(), w: d.w.join(), toast: document.querySelector('#fuToast').classList.contains('is-up') ? document.querySelector('#fuToast span').textContent : '' }; });
+      const had = await page.evaluate(() => JSON.stringify(fuDayOf(tk())));
+      await page.evaluate(() => { const f = (id, m) => ({ id, m, fd: fuBaseFood(BASE[0]), sn: '100 g', sm: 1, q: 1, t: 1 }), d = fuDayW(tk()); d.e = [f('b1', 'b'), f('l1', 'l'), f('b2', 'b')]; d.w = [250]; document.querySelector('#fuToast').classList.remove('is-up'); fuSave(); fuRender(); }); await settle(page);
+      await page.click('[data-meal="b"] .fu-mdot'); await settle(page); const b0 = await bin();
+      await page.evaluate(() => { const b = document.querySelector('#fuMmdel'); b.click(); b.click(); }); await page.waitForTimeout(450); const b1 = await bin(), bg = await read('#fuMealMenu');
+      ok('at ' + W + ' the first press on a meal\'s bin turns it red and asks, a double tap is still only the first, and nothing has gone', b0.t === 'Delete' && !b0.red && b1.t === 'Tap again' && b1.red && b1.said === 'Press again to delete everything in breakfast' && b1.ids === 'b1,l1,b2' && !b1.toast && neat(bg, 4), { b0, b1, bg });
+      if (b1.t) await page.click('#fuMmdel'); await settle(page); const b2 = await bin();
+      ok('the second takes out all of that meal and nothing else, says so and shuts the menu', b2.ids === 'l1' && b2.w === '250' && b2.toast === 'Deleted breakfast' && !b2.t && await page.locator('.fu-popx').count() === 0, b2);
+      await page.evaluate(() => { fuDayW(tk()).e.push({ id: 'new', m: 'b', fd: fuBaseFood(BASE[0]), sn: '100 g', sm: 1, q: 1, t: 1 }); fuSave(); fuRender(); const u = document.querySelector('#fuToast button'); if (!u.hidden) u.click(); }); await settle(page); const b3 = await bin();
+      ok('Undo puts every food back where it was, and keeps what was logged since', b3.ids === 'b1,l1,b2,new' && b3.w === '250' && await page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.v1')).log[tk()].e.length) === 4, b3);
+      if (W === 390) {
+        await page.click('[data-meal="b"] .fu-mdot'); await settle(page); await page.click('#fuMmdel'); await page.waitForTimeout(4500); const b4 = await bin();
+        await page.click('#fuMmdel'); await page.waitForTimeout(450); await page.mouse.click(W / 2, 12); await settle(page); const b5 = await bin();
+        ok('left alone it goes back to an ordinary bin, and a press outside while it is red deletes nothing', b4.t === 'Delete' && !b4.red && b4.said === 'Delete' && b4.ids === 'b1,l1,b2,new' && b5.ids === b4.ids && !b5.t, { b4, b5 });
+      }
+      await page.evaluate((h) => { S.log[tk()] = JSON.parse(h); document.querySelector('#fuToast').classList.remove('is-up'); fuSave(); fuRender(); }, had);
       /* the card the ring opens, in kJ where the figures are longest; the meal on a food's page; and how the app looks */
       await page.evaluate(() => { S.un.e = 'kJ'; fuSave(); fuRender(); }); await calOpen(page);
       const cal = await read('#fuDayCal');

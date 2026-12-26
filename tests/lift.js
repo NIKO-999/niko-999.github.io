@@ -652,6 +652,8 @@ const freeze = (at) => `(() => {
     await page.waitForTimeout(900);
     const pop = page.locator('.lf-sheet.is-mid.is-up'), bx = await pop.count() === 1 ? await pop.boundingBox() : null;
     ok('going back and forth asks, in a pop-up in the middle, whether to superset the two, and makes none by itself', !!bx && Math.abs(bx.x + bx.width / 2 - 195) < 2 && Math.abs(bx.y + bx.height / 2 - 422) < 24 && /Superset these two\?/.test(await pop.textContent()) && await page.locator('.lf-ex.is-ssc').count() === 0, bx);
+    const body = bx && await pop.locator('.lf-sh-bd').evaluate((b) => [getComputedStyle(b).flexBasis, b.clientHeight >= b.scrollHeight - 1]);
+    ok('and the pop-up is as tall as its question, not a share of a height an iPhone reads as nothing', !!body && body[0] === 'auto' && body[1], body);
     if (bx) await pop.getByRole('button', { name: 'No thanks' }).click(); await page.waitForTimeout(500);
     await tick(B); await page.waitForTimeout(900);
     ok('No thanks leaves them apart, and the same two are not asked about again', await pop.count() === 0 && await page.locator('.lf-ex.is-ssc').count() === 0);
