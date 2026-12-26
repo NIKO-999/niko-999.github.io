@@ -42,7 +42,7 @@ Every time the app changes: `sh build-www.sh && npx cap sync ios`, then Run.
 
 - The App Store app keeps its own copy of your diary, separate from FUEL2
   in Safari or on the Home Screen. Move it with **Copy a backup** there and
-  **Restore** here, under You.
+  **Restore** here, under You, Settings, Backup.
 - The server already accepts this app's origin, `capacitor://localhost`,
   so Connect Lift works from it.
 - Apple rejects apps that are "a website in a box" (guideline 4.2). FUEL2

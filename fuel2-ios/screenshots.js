@@ -55,8 +55,8 @@ function seed() {
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: SITE ? 2 : 3, isMobile: true, hasTouch: true, locale: 'en-AU', colorScheme: SITE ? 'dark' : 'light' });
     await c.addInitScript(() => { localStorage.setItem('fuel2.asked.v1', '1'); localStorage.setItem('fuel2.cel.v1', '100000'); });
     if (SITE) await c.addInitScript(() => localStorage.setItem('fuel2.mode.v1', 'dark'));
-    /* the site is violet, so its phones are too: 270 is the app's own Violet, the site's --log */
-    if (SITE) await c.addInitScript(() => localStorage.setItem('fuel2.accent.v1', '270'));
+    /* the site is violet, so its phones are too: the colour is the icon's, and Violet's is the site's --log */
+    if (SITE) await c.addInitScript(() => localStorage.setItem('fuel2.icon.v1', 'violet'));
     /* the site draws its own status bar and island over the shot, so the app
        is shot with the room an iPhone leaves at the top and the foot */
     if (SITE) await c.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = ':root { --safe-t: 47px !important; --safe-b: 34px !important; }'; document.head.appendChild(st); }));
@@ -80,9 +80,9 @@ function seed() {
       await p.click('#fuTargetCard'); await shot('6-goals');
       await p.keyboard.press('Escape'); await p.waitForTimeout(350);
       await p.click('.fu-bar [data-v="cal"]'); await shot('8-calendar');
-      /* how it connects to Lift: the Training card on Progress, trained days in purple */
+      /* how it connects to Lift: the Training chart on Progress, trained days in purple */
       await p.click('.fu-bar [data-v="prog"]'); await p.waitForTimeout(400);
-      await p.evaluate(() => { const e = document.querySelector('#fuPT'); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 330); });
+      await p.click('#fuPgK [data-v="t"]'); await p.waitForTimeout(400);
       await shot('9-training');
     }
     await c.close();

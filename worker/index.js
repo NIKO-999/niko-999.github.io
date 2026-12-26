@@ -359,6 +359,8 @@ async function episodes(id) {
 const LIFT_TTL = 60 * 86400;
 /* the maker's own friend code, the one every phone starts with. Public already; it is the key behind it that opens anything */
 const OWNER = '4ADG5X5C';
+/* the hash of the one code that opens the koi */
+const GIFT_KOI = 'e67eba650b96290e16e63ca411f97b783e9bc37c5579cf9a2779fd23295367f8';
 
 /* LIVE STATE, strongly consistent. KV is eventually consistent: a write in
    one place can take most of a minute to be read in another, which is the
@@ -1348,6 +1350,19 @@ export default {
        maker's own phone already writes its record with, so there is no
        second secret to set or to leak; anybody else is refused. The page
        says which day it is where the maker is, since this runs on UTC. */
+    if (p === '/v1/gift') {
+      /* ONE MEDAL, ONE PERSON. The code is long and random and only its hash is here, because this file is public. The first phone to bring it is remembered, as the hash of a number it made up for this, and every other phone is refused from then on. Nothing says who. */
+      if (req.method !== 'POST') return json(req, { error: 'post' }, 405);
+      const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
+      if (!/^[0-9a-f]{32}$/.test(auth)) return json(req, { error: 'no key' }, 401);
+      let b; try { b = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 200)); } catch (e) { b = null; }
+      const c = b && typeof b.c === 'string' ? b.c.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+      if (await sha256hex(c) !== (env.GIFT_KOI || GIFT_KOI)) return json(req, { error: 'not a code' }, 403);
+      const h = await sha256hex(auth), was = await env.SCHED.get('gift:koi');
+      if (was && was !== h) return json(req, { error: 'used' }, 409);
+      if (!was) await env.SCHED.put('gift:koi', h);
+      return json(req, { ok: true });
+    }
     if (p === '/v1/owner' && req.method === 'GET') {
       const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
       if (!/^[0-9a-f]{32}$/.test(auth)) return json(req, { error: 'no key' }, 401);

@@ -144,7 +144,7 @@ Single-file apps that share a design system:
   How a workout felt (`LF_FT`): Standard is one button for neither strong nor weak,
   neither easy nor hard, on request; the coach plans from it as from nothing said.
   THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
-  is one of seven (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink); it
+  is one of eight (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink, Chocolate); it
   dresses the app, share cards and widgets, changes the Home Screen icon
   (`setIcon` on the plugin, only ever on a press) and is never sent.
   EMBER IS THE ICON IN THE BUILD AND WHAT SOMEBODY NEW STARTS ON, on request (it was
@@ -152,7 +152,7 @@ Single-file apps that share a design system:
   nobody's own app colour moves.
   `lift.accent.v1` is the one bar of hues, plus earned colours: your name's dot,
   ring and row to friends, and nothing in the app. An old wheel colour moves to
-  the nearest of the seven once (`lfSknNear`). Solvas hides the seven, is moved by
+  the nearest of the first seven once (`lfSknNear`). Solvas hides them all, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
   THE NAME IS DRAWN ONE WAY, on request ("that's the font standard that I want for our
   app"): Solva, one capital, Inter at 650 and tight, a soft light in the app's colour behind
@@ -164,6 +164,11 @@ Single-file apps that share a design system:
   gold standard one, on request ("make this the golden standard"): READ
   `docs/IPHONE-GOLD-STANDARD.md` FIRST. `tools/iphone/phone3d.js` is the phone and
   `tools/iphone/shot.js` makes stills and video frames of it. Never draw another.
+  ANY WEBSITE, SCROLL PAGE OR VIDEO for Solva or Solva Food is held to the live site and
+  the running track, on request ("create a golden standard for the websites and the
+  frameworks you use ... applied to videos as well"): READ `docs/WEBSITES-GOLD-STANDARD.md`
+  FIRST. `tools/scroll` is the engine, the rendered track and the page filmer. The track is
+  a mock-up: the live site is not replaced unless the owner says so.
   ANY NEW MEDAL OR BADGE, festive or not, is held to the festive ones, on request
   ("those will be a gold standard"): READ `docs/MEDALS-GOLD-STANDARD.md` FIRST,
   and judge it beside them with `tools/badge-compare.js`.
@@ -191,6 +196,15 @@ Single-file apps that share a design system:
   medal, the exact same Eye (`myEye` makes both, so change it once), with the galaxy it always
   had let into the steel and turning round the hilt. A barbell for its crossguard was drawn and
   turned down ("It's not a kiddie's toy"): no weights on it.
+  INTERTWINED IS A ONE OF ONE, on request: two koi, emerald and jade, for one person, opened
+  by a code (`lfCodeSheet`, at the foot of Badges, to the worker's `/v1/gift`). The code is
+  nowhere in here: the worker holds its hash (`GIFT_KOI`), and the first phone to use it has
+  it for good. It is on no shelf until it is won, and has no description, on request. They
+  swim round each other, wind like two strands of a rope and lock, AND NEVER GO THROUGH EACH
+  OTHER: the suite measures the gap between the two bodies all the way round, so change
+  their thickness (`rad`) or their path (`lay`) and it has to pass again. Thick skin, big
+  fins and the darker gold were each asked for. It is the one one of one that is green and
+  not orange (`bdTone` 'g').
   THE THIRTEEN HIDDEN ONES ARE GYM KIT THAT SAYS HOW IT WAS WON, on request ("it can't
   just be random objects"; a slot machine and a wishing lamp were turned down): `HD_SCENE`,
   `hdKit`. A tap holds off a second one (`K.hold`) and the winning card waits for it.
@@ -207,6 +221,20 @@ Single-file apps that share a design system:
   THE RARITY OF A LIFT GOES BY ITS WEIGHT, on request: a squat is Legendary at 120 and Mythic
   past it, a bench Legendary at 100 and Mythic past it, a press Mythic from 100. The deadlift,
   incline bench and row are still flat badges.
+  THE LEGENDARIES ARE BEING REBUILT THE SAME WAY, on request, in batches the user sees first:
+  `LG_SCENE`, `lgKit`, nineteen of them so far. The rule is theirs: "they need to make sense to ...
+  how to obtain it". So each starts from how it is won (an owl and seven lanterns for seven
+  nights) and a bent gold plate on the front says it in words (`K.plaque`). One family by its
+  stand, black with gold stars, but the user found nineteen on one stand too alike, so THREE HAVE
+  GROUND OF THEIR OWN AND NO PLATE, on request: Stormcaller, the 365 Club and 1M Moved, where
+  the figure is in the scene (cut in the cliff, on the calendar, down the side of the ship).
+  The other sixteen keep the stand, on request too. A flat training board for Don't Miss was
+  "trash" and became a lynx archer, and a pile of plates in the clouds for two million kilos was
+  "way too big of a reward for it to look like just a bunch of plates" and became a storm giant
+  with a mountain over his head. A steam engine for one million was asked to be "better" and not to
+  look like the two million one: it is a lion hauling a loaded ship up a beach. Nothing that is only a
+  sign, a chart or a stack. `plate210` is still a flat badge on
+  purpose: its lifter's face came out a caricature and is not to be shown until it is redone.
   THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
   low in its tier's colour (`.lf-cv-d`; a one of one's is orange). The gold plates
@@ -269,7 +297,12 @@ Single-file apps that share a design system:
   over a frame, whose icon opens the looks to pick from, on request (a row of all
   of them was there first; Solvas was one of them and was taken out on request),
   `colour.html` the seven colours (one page, the hash says which), `site.html`
-  Solvas, which nothing links to now. The split scene is about guesswork, on request: three
+  Solvas, which nothing links to now and which sends a visitor to the site (`#film` is
+  how `tools/instagram` still opens it). CHOCOLATE is a dark brown on purpose, on request ("I don't want it
+  to look like anything else"): lighter browns were drawn and read as Gold or Ember. In the app its
+  words are a paler brown than its fill, and on the site they are lifted (`WORDS`, `LIFT` in
+  `kit.js`); its phone screens are Gold's, recoloured by `tools/site/chocolate.py`. Solva Food
+  does not have it. The split scene is about guesswork, on request: three
   questions turned over to answers counted off the split drawn under them, then
   "Guesswork, gone." The scene after the split is the month, wrapped (`story.js`), chosen after
   a calendar and then progressive overload were both turned down: four pages of
@@ -529,7 +562,7 @@ Single-file apps that share a design system:
   (`items.touched`), and the line under the list says which happened: read by
   the AI, the same way, no food, spent, or unreachable. A removal it reads
   opens the remove page with the names handed over whole (`o.names`), never as
-  a sentence to split again. The switch is on You, Your data.
+  a sentence to split again. The switch is Voice AI, in Settings on You.
   A NAME SAID WITH ITS CALORIES IS A FOOD, NOT A QUICK ADD, by the rules alone:
   "pizza 800 calories 30 protein" was logged as 800 with the pizza thrown away.
   It is a new food with exactly the figures said (`fuSayNewFood`), kept as one
@@ -690,30 +723,31 @@ Single-file apps that share a design system:
   EMBER IS THE ONE IT STARTS ON AND THE ONE THE APP STORE SHOWS, on request
   (the same as Solva; it was violet, then gold): the built-in iPhone icon, the
   website's icons, the picker, the app's colour and the widgets of a phone
-  that has chosen nothing. So nothing stored is Ember, and Gold (`gold`) and
-  Cream (`''`) are written down when picked.
+  that has chosen nothing. So nothing stored is Ember, and Gold (`gold`) is
+  written down when picked.
   The Home Screen icon is one of Solva's eight, on request, with the flame in
   the bar's place (`FU_ICO`, `fuel2.icon.v1`, drawn by `make-icons.js colours
   fuel2`): picked in Appearance and asked of the phone by `setIcon` only ever on
-  a press. THE APP'S COLOUR GOES WITH IT, as Solva's does, on request (it went
-  in as its own choice, moving nothing): the press writes that icon's hue to
-  `fuel2.accent.v1`, grey for Graphite, and the cream for Gold, which is
-  Lift's own pairing. Solvas writes no colour: it is the whole Solvas LOOK
+  a press. THE APP'S COLOUR IS THE ICON'S AND THERE IS NO OTHER WAY TO PICK ONE,
+  on request ("the colors should just be used with the icons now"): `fuIcoCol`
+  in the head works it out from the icon, a hue for five, grey for Graphite, the
+  cream for Gold, which is Lift's own pairing. The bar of hues and the four plain
+  colours were taken out of Appearance "for now", so a colour somebody had off
+  the bar is still on their phone under `fuel2.accent.v1` and nothing reads it.
+  Solvas is the whole Solvas LOOK
   (`fuSolvas`, built in the head while `fuel2.icon.v1` is `solvas`, so there is
   one choice and no second key), Lift's own terraces, frond and night map
   character for character, cream paper by day and black with green hills by
   night, Lexend from the app's own folder. It owns every colour while it is on,
-  hides the colour bar, and a tracked day on the calendar is a leaf. Another
+  and a tracked day on the calendar is a leaf. Another
   icon's press takes it off whole. THE WIDGETS WEAR WHAT THE APP WEARS, on
   request, as Solva's do (`fuWidgetLook`): the snapshot carries `tint` for the
   ring, three macro colours, and `skin`: the page, the glow from its foot, the
   headings and the water, which goes with the icon too. `FU_WL` is Solva's own
-  palette for each icon, held equal to `Looks.swift` by the suite; a hue off the
-  bar is worked out the same way. Solvas sends `sv` and its light or dark, and
-  draws a wreath, blocks and waves that rise with the day's water. With no
-  colour chosen none of it is sent and the widget is its cream on plain black;
-  all of it is optional in `FuelSnap`. One way only: the bar of hues still moves the colour by itself and
-  never the icon, because iOS puts up a note on every icon change. Its Solvas
+  palette for each icon, held equal to `Looks.swift` by the suite.
+  Solvas sends `sv` and its light or dark, and
+  draws a wreath, blocks and waves that rise with the day's water.
+  All of it is optional in `FuelSnap`. Its Solvas
   sun sits off to the side, because a pale flame tip on a pale sun is one shape.
   Its widgets (Calories, Macros, Water) are `fuel2-ios/native/FuelWidgets`,
   fed by `capacitor-fuel-widgets` through `group.<bundle id>`: the page
@@ -732,7 +766,7 @@ Single-file apps that share a design system:
   A cheat day is a mark on a date and changes no figure: the slice at the
   top of Today puts it on (`S.cheat`, a list of dates, in the backup, never
   sent), and it is pink on the button, the ring, the day's bar in the week and
-  the calendar's bar and glow, whose month lists them under it (a slice in the
+  the calendar's bar, whose Cheat days icon shows them alone (a slice in the
   bar's place was turned down). `--ch` goes teal when your
   accent is near the pink, the way training goes blue near its purple.
   Today is the week's dates, a gauge and open meals, chosen off pictures of
@@ -741,7 +775,8 @@ Single-file apps that share a design system:
   with what is left in it, eaten on its left and the goal on its right,
   training a line under it; a line a macro; and each meal's foods listed on
   its card under a plus (`fuTodayRow`, its own class, never the meal page's
-  `.fu-ent`, since both are in the document at once). Protein, carbs and
+  `.fu-ent`, since both are in the document at once; a press on one opens the
+  meal, on request, not the food). Protein, carbs and
   fat are shades of your accent; with none chosen they are coral, teal and
   gold, where they were three browns.
   TODAY'S SUMMARY IS THE RING BESIDE ITS MACROS (`.fu-sum2`), chosen off four
@@ -757,6 +792,63 @@ Single-file apps that share a design system:
   as before. A friend's day and the target card keep the gauge and the three
   columns (`.fu-sum`, `.fu-mac`): the new rules are `#fuSum`'s own. The bar
   and its plus end where the cards end.
+  TODAY IS ONE RING NOW, AND WHAT EXPLAINS IT IS FOLDED AWAY, on report ("it's
+  just a lot going on, especially that with the cheat meal thing at the top"),
+  chosen off five drawn over the real screen (one number, this, a solid colour
+  card, a slim bar, the week as bars). It replaces the summary card and the
+  week card above, and the meals under it were left alone on request. What is
+  left in a wide thin ring on the page itself, no card, and the macros as three
+  figures under it with no bars (`fuMacFigs`; the target card keeps
+  `fuMacBars`). THE RING IS A PRESS, on request: it opens a card in the middle
+  (`fuCalSheet`, figures from `fuCalFigs`) with Eaten, Food goal, Training and
+  the cheat day, an icon each; the figures go to the diary, the goals and Solva,
+  and the slice lights. An arrow under the ring that dropped the same four down
+  the page was built first and replaced by it. The week is seven letters with a mark each, a dash under the
+  day shown, and the day's own name (`#fuDates`) turns them into their dates
+  with the weeks before behind an arrow; the day arrows went. The streak is a
+  flame and its number at the end of that line. An arrow here is ONLY the
+  arrow, on request: no circle, box or shadow round it. The dates open
+  and shut by fading and sliding, on request ("not instant"): `fuWkTurn` draws
+  the week alone again and fades the old one over it.
+  ICONS, AS SOLVA HAS THEM, on request ("use the same iteration but on the food
+  app", then "where else can we apply that"). One tile, `fuTile` (a drawing, a
+  short word, what it is set to; the whole name is the `aria-label`), and
+  `fuIcoSeg` for picking one of a few, lit where it stands. You is one card of
+  them, four across, where it was fourteen rows in three cards. Settings is a
+  card in the middle (`fuSheet` with `mid`, `fuYouSet`): Units, Reminders, Food
+  search, Voice AI, Backup, Import, with the policy, terms, contact and credits
+  as four quiet words at its foot. A small card opened from it takes its place
+  and gives it back (`youOpen` is handed down and back). Also icons: every menu
+  (`fuPopMenu`, a card with a heading and a shade), which meal (`fuMealTap`,
+  laid over the select that still holds the answer), the goal, the activity
+  level, light/dark/auto, water's bottles in its sheet, and the backup. Numbers
+  stay numbers, and Body, Units and the serving size stay words.
+  A MEAL'S MENU ENDS IN A BIN, on request, pressed twice (`fuTwice`): the first press
+  turns it red and says Tap again, the second takes out all of that meal, and the toast
+  has Undo for six seconds. A double tap is only the first press, four seconds alone and
+  it goes back, and Undo keeps anything logged since.
+  A CARD IN THE MIDDLE IS SIZED BY WHAT IS IN IT (`.is-mid .fu-sh-bd { flex: 0 1 auto }`),
+  on report: Calories came up on the iPhone as its title and the tops of three icons. With
+  `flex: 1` the body is a share of the card, the card is held top and bottom, and WebKit up to
+  iOS 26.0 reads that share as nothing (80 px, where 184 was meant); 26.5 and Chromium do not, so
+  nothing here showed it. Found by running the page in Playwright's WebKit, old versions
+  included, from a throwaway workflow on GitHub's machines: the way to ask an iPhone from here.
+  Solva's `.lf-sheet.is-mid` had the same rule and the same fault (build 300, on the App Store, has it) and takes the same line.
+  PROGRESS IS ONE BIG CHART AND THE ICONS CHANGE IT, on request, chosen off three drawn over
+  the real page (icons that open pop-ups, this, and six small charts). It was six cards of
+  charts down two screens. `fuProgAll` works the six out for the range, `fuProgHero` draws the
+  one picked (`progV`), and an icon or a range changes the chart in place with a fade, never
+  the page. The figure, its line and the chart keep one height, so the icons do not move under
+  the finger. Protein's lit bars are the days that reached it. Training against rest days
+  (`fuTrainVs`) goes under the icons while Training is up; with no Solva its icon connects it.
+  THE CALENDAR IS ONE THIN BAR A DAY AND FOUR ICONS THAT CHANGE WHAT THE BARS SHOW, on request.
+  Rings, filled days and one dot were drawn first and the answer was "keep the thin bars": 22 by 4,
+  as they were. The glow off them, the training dot, the outline round today, the totals and the
+  list of cheat days all went. The month is the heading, its arrows are only arrows, today is a
+  soft square. Calories and Protein fill towards that day's goal, Training and Cheat days light
+  only their days (`calV`, `share` in `fuRenderCal`). A day with nothing on it has no bar, a day
+  with food that is not what is shown has an empty one. There is always room for six weeks, so
+  the icons do not move. In Solvas the page starts under the frond, or the arrows are lost in it.
   Friends is put away for now (`FR_HIDE`; `fuel2.frshow.v1` shows it on one
   phone, which is how the suite reaches it) while its layout is chosen.
   Behind that switch it is a card a person, and the card is their TODAY

@@ -44,7 +44,7 @@ async function raw(b) {
   const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'en-AU', colorScheme: 'dark' });
   await c.addInitScript(() => {
     localStorage.setItem('fuel2.asked.v1', '1'); localStorage.setItem('fuel2.cel.v1', '100000');
-    localStorage.setItem('fuel2.mode.v1', 'dark'); localStorage.setItem('fuel2.accent.v1', '270');
+    localStorage.setItem('fuel2.mode.v1', 'dark'); localStorage.setItem('fuel2.icon.v1', 'violet');
     document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = ':root { --safe-t: 54px !important; --safe-b: 30px !important; }'; document.head.appendChild(st); });
   });
   await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.abort());
@@ -61,7 +61,7 @@ async function raw(b) {
   await p.selectOption('#fuSvs', { label: '1 g' }); await p.fill('#fuQty', '220'); await p.dispatchEvent('#fuQty', 'input'); await shot('03-food');
   for (let i = 0; i < 3 && await p.$('.fu-sheet'); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350); }
   await p.click('.fu-bar [data-v="prog"]'); await shot('04-progress');
-  await p.evaluate(() => { const e = document.querySelector('#fuPT'); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 70); });
+  await p.click('#fuPgK [data-v="t"]'); await p.waitForTimeout(400);
   await shot('07-lift');
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.click('.fu-bar [data-v="cal"]'); await shot('05-calendar');

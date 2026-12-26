@@ -652,6 +652,8 @@ const freeze = (at) => `(() => {
     await page.waitForTimeout(900);
     const pop = page.locator('.lf-sheet.is-mid.is-up'), bx = await pop.count() === 1 ? await pop.boundingBox() : null;
     ok('going back and forth asks, in a pop-up in the middle, whether to superset the two, and makes none by itself', !!bx && Math.abs(bx.x + bx.width / 2 - 195) < 2 && Math.abs(bx.y + bx.height / 2 - 422) < 24 && /Superset these two\?/.test(await pop.textContent()) && await page.locator('.lf-ex.is-ssc').count() === 0, bx);
+    const body = bx && await pop.locator('.lf-sh-bd').evaluate((b) => [getComputedStyle(b).flexBasis, b.clientHeight >= b.scrollHeight - 1]);
+    ok('and the pop-up is as tall as its question, not a share of a height an iPhone reads as nothing', !!body && body[0] === 'auto' && body[1], body);
     if (bx) await pop.getByRole('button', { name: 'No thanks' }).click(); await page.waitForTimeout(500);
     await tick(B); await page.waitForTimeout(900);
     ok('No thanks leaves them apart, and the same two are not asked about again', await pop.count() === 0 && await page.locator('.lf-ex.is-ssc').count() === 0);
@@ -2130,7 +2132,7 @@ const freeze = (at) => `(() => {
     await c.close();
   }
 
-  /* ── THEME: light and dark, the seven app colours, and the profile colour on a bar ── */
+  /* ── THEME: light and dark, the eight app colours, and the profile colour on a bar ── */
   {
     const c = await newCtx(PHONE); await c.addInitScript('window.__lfNoIntro = 1; window.__lfNoCyAsk = 1;');
     await c.addInitScript('window.__lfInline = 1;');
@@ -2141,7 +2143,7 @@ const freeze = (at) => `(() => {
     /* a phone with a record and no colour kept was on cream, which the seven carry over as Gold, and nothing stored is light */
     ok('appearance is a row, saying the app colour', /Gold/.test(await page.textContent('#lfThemeRow')), await page.textContent('#lfThemeRow'));
     ok('and appearance is not in settings any more', await page.locator('#lfSet #lfMode').count() === 0);
-    ok('it holds appearance, the seven colours and the profile bar', await page.locator('#lfTheme #lfMode').isVisible() && await page.locator('#lfTheme .lf-skn button').count() === 7 && await page.locator('#lfWheel').isVisible());
+    ok('it holds appearance, the eight colours and the profile bar', await page.locator('#lfTheme #lfMode').isVisible() && await page.locator('#lfTheme .lf-skn button').count() === 8 && await page.locator('#lfWheel').isVisible());
     const tok = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim().toLowerCase()), acc = () => page.evaluate(() => localStorage.getItem('lift.accent.v1'));
     ok('gold to begin with, the light one', (await tok()) === '#93683c', await tok());
     await page.locator('.lf-skn [data-k="teal"]').click(); await settle(page);
@@ -2741,7 +2743,7 @@ const freeze = (at) => `(() => {
     const snap = await pg6.evaluate(() => window.__calls.filter((x) => x[0] === 'setSnapshot').map((x) => JSON.parse(x[1].json)));
     { const sw = require("fs").readFileSync(require("path").join(__dirname, "..", "ios-wrapper/native/LiftWidgets/Snapshot.swift"), "utf8"), lks = require("fs").readFileSync(require("path").join(__dirname, "..", "ios-wrapper/native/Solvas/Looks.swift"), "utf8");
       const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift/index.html'), 'utf8'), skn = (/var LF_SKN = \{([\s\S]*?)\n\};/.exec(src) || [])[1] || '', names = [...skn.matchAll(/^\s+(\w+): \{ n:/gm)].map((q) => q[1]).concat('solvas');
-      ok('the widgets are told which look the app is in, and the widget code has a palette for every one of them', snap.length >= 1 && names.slice(0, 7).includes(snap[0].look) && names.length === 8 && names.every((k) => lks.includes('"' + k + '": Look(')) && /var look: String\?/.test(sw), [snap[0] && snap[0].look, names.filter((k) => !lks.includes('"' + k + '": Look('))]);
+      ok('the widgets are told which look the app is in, and the widget code has a palette for every one of them', snap.length >= 1 && names.slice(0, 8).includes(snap[0].look) && names.length === 9 && names.every((k) => lks.includes('"' + k + '": Look(')) && /var look: String\?/.test(sw), [snap[0] && snap[0].look, names.filter((k) => !lks.includes('"' + k + '": Look('))]);
       ok('and whether the app is light, dark or auto, which Solvas draws a day and a night for', snap.length >= 1 && ['light', 'dark', 'auto'].includes(snap[0].mode) && /var mode: String\?/.test(sw), snap[0] && snap[0].mode); }
     ok('and the widgets are handed this week, with the workout that was logged', snap.length >= 1 && snap[0].week.n === 1 && snap[0].week.days[1] === 1 && snap[0].week.goal === 3, snap);
     await pg6.click('.lf-bar [data-v="you"]'); await settle(pg6);
@@ -2905,7 +2907,7 @@ const freeze = (at) => `(() => {
     });
     const flat = r3.tiers.map((q) => q[0].split(' '));
     ok('each of the five tiers under Mythic is one silhouette in one colour, and no two tiers share either', r3.tiers.length === 5 && r3.tiers.every((q) => q.length === 1) && new Set(flat.map((q) => q[0])).size === 5 && new Set(flat.map((q) => q[1])).size === 5, r3.tiers);
-    ok('and the only figure among them is the first squat, the one lift figure that is not Mythic', r3.fig === 'sq2', r3.fig);
+    ok('and the only things of their own among them are the first squat and the Legendaries rebuilt so far', r3.fig === 'atlas,climb,dawn,dontmiss,drakefire,hr1000,mo24,night,plate200,plate4,rp100k,sets20k,sq2,st12,st26,stormc,v1m,vein,wo365,wo500', r3.fig);
     ok('no two hidden badges look alike, and no two Mythics', r3.own.h === r3.n.h && r3.own.m === r3.n.m, [r3.own, r3.n]);
     ok('the day streaks kept are thirty, a hundred and two hundred, a tier up each time', r3.days === 'd30c,d100u,d200r', r3.days);
     await c3.close();
