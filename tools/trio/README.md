@@ -42,3 +42,5 @@ With all three rows up the user said "it's too much of the same iteration and la
 `SET=tools` is the same look for plans, the cycle and friends, asked for straight after ("I like that much more. Let's do the same with ..."), and replaces `more.js` for posting. Its screens are `DPR=6 JOB=plans,other,chest,cycle,friends node screens3.js`.
 
 The light in `pieces.js` is off a picture the user sent and asked to be followed, "the glow and how dark it is", without its iPhones: nearly all black, the light only from behind the edges of dark things, thin orbits running across the row with one white-hot stretch each, and everything falling into black over the words.
+
+`SET=top` redoes Splits, Coach and Progress in the same light ("redo the top 3 so we can match them with the other posts"): the phones stay, each with the light behind it, they fade into black, and the words move under them like the other two rows. `top.js` says how to draw its two layers of phones. It replaces `names.js` for posting; the page is now `top`, `tools`, `pieces` from the top down.
