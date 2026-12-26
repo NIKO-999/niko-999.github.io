@@ -14,6 +14,7 @@ Run from this folder with `NODE_PATH=$(npm root -g)`. `raw` is any scratch folde
 | `grab.js`, `sets.js`, `machine.js`, `shares.js` | the app's screens, the sets being ticked, the other machine, the share looks |
 | `data.js` | `site/data.js`: the calendar month and the four lifts |
 | `medals.py` | the medals |
+| `recap.py` | `site/recap.js`: the app's own month recap, from the live site's copy of its code. A change to that drawing in the app means running `tools/site/recap.py` and then this |
 | `watch.js`, then `fit.py` | the Watch's five screens, and the angle they lie at on the 3D Watch picture |
 | `prep.py raw site/img` | the captures cut to size for the page |
 
