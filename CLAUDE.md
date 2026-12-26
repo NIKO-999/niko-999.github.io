@@ -4325,6 +4325,10 @@ Four, added on request for Solva and Fuel, each with its licence beside it:
 - `animate` stands in for the `animate-expo` that was asked for: that one is
   React Native only, and both apps are web pages in a Capacitor shell.
 
+`find-skills` (vercel-labs/skills cf40f6e) was added on request too: it looks for
+other skills. What it finds is read whole before it goes in, and only goes in
+when the owner says so.
+
 ## The plush characters, put away
 
 Eight plush characters in the manner of the Mallow app, and a look for Solva and
