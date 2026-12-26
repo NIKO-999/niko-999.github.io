@@ -16,7 +16,7 @@ Asked for on 26 December 2026 with a recording of another app's Instagram advert
 | 11.5 | Your numbers.: the streak and the totals fly in, and the phone comes up and takes them |
 | 13.5 | Built around you.: the week, a day at a time ("push pull legs, 6 days a week, full growth", the owner's sentence) |
 | 15.5 | Share your lifts., the owner's picture, dealt |
-| 17.75 | The photo becomes the icon, and the name comes out. Download today, only here |
+| 17.75 | The photo becomes the icon, and the name comes out. Download today, only here, with nothing under it ("Only for iPhone" was taken off on request) |
 
 The seconds above are the running order's own. It is played a fifth slower, on request ("slow it down just a little bit more"), with Introducing up for a second and a half ("so you can actually see that"): 25 seconds, a beat every .6 s, so a song at 100 beats a minute fits it (`SLOW` and `OPEN` in `advert.js`). The film is silent.
 
