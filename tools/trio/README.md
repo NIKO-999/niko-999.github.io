@@ -25,8 +25,12 @@ The owner sent a page of another app's posts, "More like this but our version": 
 
 **Workout plans**, **Cycle tracking**, **Train together**, in the same row of phones. Asked for so the titles stop saying "Solva" this and that: each says what the thing is, and no two start alike. `node tools/trio/screens3.js` for its screens, then `LIST=more`.
 
-Their layout is the other way up from the second three, on request ("give it to me a little bit differently"; the words were liked and kept): phones hanging from the top, nearly whole, words under them. The friends are in shades of the Ember for these pictures only (`WARM` in `screens3.js`); in the app everybody keeps the colour they chose.
+The friends are in shades of the Ember for these pictures only (`WARM` in `screens3.js`); in the app everybody keeps the colour they chose.
 
 ## The fourth three (`pairs.js`)
 
-**Muscle targets**, **Weekly streaks**, **Share your lifts**: two phones a post, stepping up, with the Ember line behind all six. `node tools/trio/screens4.js`, then `LIST=pairs`. The sticky-note photo was tried and swapped for the dark one: yellow, pink and blue fight the Ember.
+**Muscle targets**, **Weekly streaks**, **Share your lifts**. `node tools/trio/screens4.js`, then `LIST=pairs`. The sticky-note photo was left out of the card: yellow, pink and blue fight the Ember.
+
+## Every row has one shape
+
+Words on top, a tall phone in the middle of each post, a lower one on each join, all leaning left. The third three first hung their phones from the top, for a change, and on the real profile it "kind of looks off": the row above runs its phones off the bottom, so the two met in one block. The fourth had two phones a post and did not match either. **Look at a new row stacked on the others before sending it**, not on its own.

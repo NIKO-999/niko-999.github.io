@@ -7,7 +7,7 @@ EM=F([.0343,.1470,1.])                    # the Ember, b g r, as light
 if len(sys.argv)>1:                       # python comp.py screens: the app's pictures with the iPhone's own top line on them, cut to its shape
     bar=cv2.imread(D+'/raw/bar-dark.png',-1).astype(F)/255
     for n in [f[:-4] for f in os.listdir(D+'/raw') if f.endswith('.png') and not f.startswith('bar')]:
-        s=cv2.imread(D+'/raw/'+n+'.png')[:,:,:3].astype(F)/255; h,w=s.shape[:2]; s[:int(w/402*99)]*=n not in('plan','up','goals','tg'); s[:int(w/402*82)]*=n!='wk';     # the page behind the sheet, which only reads as a slip here
+        s=cv2.imread(D+'/raw/'+n+'.png')[:,:,:3].astype(F)/255; h,w=s.shape[:2]; s[:int(w/402*99)]*=n not in('plan','up','goals','tg','tg-m'); s[:int(w/402*82)]*=n!='wk';     # the page behind the sheet, which only reads as a slip here
         b=cv2.resize(bar,(w,h),interpolation=cv2.INTER_CUBIC); a=np.clip(b[:,:,3:],0,1); s=s*(1-a)+np.clip(b[:,:,:3],0,1)*a; cv2.imwrite(D+'/screens/'+n+'.png',(np.clip(s,0,1)*255+.5).astype(np.uint8)[:round(w*2.163)])
     sys.exit()
 A=json.load(open(D+'/at.json')); L=A['L']; OUT=D+'/out/'+(L['out']+'-' if L.get('out') else ''); W,H=L['W']*3*Q,L['H']*Q; PW=L['W']*Q
