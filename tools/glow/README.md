@@ -11,6 +11,7 @@ Run from this folder with `NODE_PATH=$(npm root -g)`. `raw` is any scratch folde
 
 | Script | Makes |
 |---|---|
+| `swaps.js` | what each exercise in the split can be swapped for, checked against the app's own list |
 | `cards.js` | the clear cards, drawn by the app's own code; scaled to `img/c-*.webp`, 860 wide, quality 76 |
 | `grab.js`, `sets.js`, `machine.js`, `shares.js` | the app's screens, the sets being ticked, the other machine, the share looks |
 | `data.js` | `site/data.js`: the calendar month and the four lifts |
