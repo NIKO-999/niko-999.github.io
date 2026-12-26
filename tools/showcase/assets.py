@@ -21,7 +21,7 @@ for n in 'open wk cal track tm prog pr'.split(): save(fit(raw('story/' + n).crop
 r = json.load(open(F + 'dial.json')); im = Image.open(F + 'dial.png').convert('RGB'); a = np.asarray(P3(im, (r['x'] - 8, r['y'] - 8, r['x'] + r['width'] + 8, r['y'] + r['height'] + 8))).astype(np.float32); g = a[6:12, 6:12].mean((0, 1)); black = lambda a: Image.fromarray(np.clip((a - g - 3) * 255 / (252 - g), 0, 255).astype(np.uint8)); save(black(a), 'dial', 90)
 save(black(np.asarray(P3(im, (76, r['y'] + r['height'] + 10, 326, r['y'] + r['height'] + 34))).astype(np.float32)), 'dial-key', 90)
 save(fit(raw('sets').crop((0, 0, 1110, 1150)), 900), 'sets', 86); save(fit(raw('card-set'), 1000), 'card-set', 88); save(fit(raw('story/prog').crop((36, 640, 1044, 1590)), 1000), 'grow', 88)
-save(scr(raw('describe-0'), 520), 'say', 80); im = raw('describe-2'); save(fit(im.crop((0, 100 * 3, im.width, im.height)), 520), 'say-week', 80)
+save(scr(raw('describe-0'), 520), 'say', 80); im = raw('describe-2'); save(fit(im.crop((0, 100 * 3, im.width, im.height)), 520), 'say-week', 80); [save(fit(im.crop((0, 100 * 3, im.width, im.height)), 520), f'say-day-{k}', 80) for k, im in enumerate(raw(f'describe-day-{k}') for k in range(3))]
 for n in 'glow half huge receipt light bars'.split(): save(fit(Image.open(f'{D}/raw/photo/{n}.png').convert('RGB'), 540), 'f-' + n, 82)
 save(Image.open(f'{R}/solva/img/icon-ember.webp').convert('RGB').resize((180, 180), Image.LANCZOS), 'i-ember', 88)
 # the gym: the wall taken down so the light is in the ring and not all over the page, and the ring's own light kept apart so it can breathe
