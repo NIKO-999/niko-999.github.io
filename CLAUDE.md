@@ -4329,6 +4329,11 @@ Four, added on request for Solva and Fuel, each with its licence beside it:
 other skills. What it finds is read whole before it goes in, and only goes in
 when the owner says so.
 
+`ad-creative` (coreyhaines31/marketingskills 52e78c7) was added on request for the
+ads: hooks, Reels safe zones and formats. Its own tests are left out. The look of
+our ads stays as recorded here and in `tools/ads` and `tools/advert`: the skill is
+for what an ad says and how it opens. Never a made-up review, chat or figure.
+
 ## The plush characters, put away
 
 Eight plush characters in the manner of the Mallow app, and a look for Solva and
