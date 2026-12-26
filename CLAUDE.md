@@ -141,8 +141,10 @@ Single-file apps that share a design system:
   goals are kilos for everybody, with the pounds said beside them (`BD_KG`); a lift
   badge has a round number in each unit, so a set is held to the one it was loaded
   in (`lfLiftOn`) and changing the unit changes nothing.
-  How a workout felt (`LF_FT`): Standard is one button for neither strong nor weak,
-  neither easy nor hard, on request; the coach plans from it as from nothing said.
+  How a workout felt (`LF_FT`): Standard is the answer to whichever pair was left
+  alone, on request (it had taken the other four off): alone it is standard strength
+  and a standard session, beside Strong a strong one that was a standard session. Never
+  beside a word in both pairs. The coach plans from it as from nothing said.
   THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
   is one of eight (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink, Chocolate); it
   dresses the app, share cards and widgets, changes the Home Screen icon

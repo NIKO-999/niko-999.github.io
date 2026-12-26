@@ -4542,9 +4542,9 @@ function lfDefault() { return { v: 1, unit: 'kg', goal: 4, ex: [], rt: [], wo: [
 function num(v) { var n = +v; return isFinite(n) && n >= 0 ? n : null; }
 
 /* the symptoms a day can carry: here and not with the rest of the cycle code, because the record is cleaned the moment the file loads, before that code has run */
-/* how a session felt: strong or weak, easy or hard, and tired out early. The first two pairs are one or the other, and STANDARD is neither of either, one press for an ordinary day: it takes those four off and they take it off (q[2] is what each one takes off). It changes nothing the coach does, because an ordinary session is what it already plans from. Find one by its name (lfFtIc), never by its place. */
-var LF_FT = [['strong', 'Strong', 'weak std', '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'], ['weak', 'Weak', 'strong std', '<path d="M12 5v14M6 13l6 6 6-6"/>'], ['std', 'Standard', 'strong weak easy hard', '<path d="M5 9.500h14M5 14.500h14"/>'], ['easy', 'Easy', 'hard std', '<path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l7-7"/>'],
-  ['hard', 'Hard', 'easy std', '<path d="M3 19l6-11 4 7 2.500-4L21 19z"/>'], ['fast', 'Fatigued', '', '<rect x="3" y="8" width="15" height="9" rx="2.500"/><path d="M21 11v3M6.500 11v3"/>']];
+/* how a session felt: strong or weak, easy or hard, and tired out early. The first two pairs are one or the other (q[2] is what each one takes off). STANDARD answers whichever pair you left alone: by itself it is standard strength and a standard session, beside Strong it is a strong one that was a standard session. With a word in both pairs there is nothing left for it to say, so it goes; pressed then, it takes the place of Easy or Hard. It changes nothing the coach does, because an ordinary session is what it already plans from. Find one by its name (lfFtIc), never by its place. */
+var LF_FT = [['strong', 'Strong', 'weak', '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'], ['weak', 'Weak', 'strong', '<path d="M12 5v14M6 13l6 6 6-6"/>'], ['std', 'Standard', '', '<path d="M5 9.500h14M5 14.500h14"/>'], ['easy', 'Easy', 'hard', '<path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l7-7"/>'],
+  ['hard', 'Hard', 'easy', '<path d="M3 19l6-11 4 7 2.500-4L21 19z"/>'], ['fast', 'Fatigued', '', '<rect x="3" y="8" width="15" height="9" rx="2.500"/><path d="M21 11v3M6.500 11v3"/>']];
 function lfFtIc(k) { return LF_FT.filter(function (q) { return q[0] === k; })[0][3]; }
 var CY_SX = [['cramps', 'Cramps'], ['headache', 'Headache'], ['bloating', 'Bloating'], ['tired', 'Tired'], ['mood', 'Low mood'], ['cravings', 'Cravings'], ['back', 'Back pain'], ['energy', 'High energy']];
 /* A damaged record is REPAIRED, never thrown away: a bad set costs the
@@ -12201,13 +12201,15 @@ function lfCyMore(ln) {
 function lfFelt(w) { return S.ft && S.ft[w.id] || []; }
 function lfFeltLabs(w) { return LF_FT.filter(function (q) { return lfFelt(w).indexOf(q[0]) >= 0; }).map(function (q) { return q[1]; }); }
 function lfFtSkip(w, id) { var f = lfFelt(w); return !!(lfEzDay(w.d) || lfCyDo(w.d, id) || f.indexOf('weak') >= 0 || f.indexOf('fast') >= 0); }
+/* both pairs answered: how strong you were, and how hard it was */
+function lfFtBoth(a) { var h = function (x, y) { return a.indexOf(x) >= 0 || a.indexOf(y) >= 0; }; return h('strong', 'weak') && h('easy', 'hard'); }
 function lfFeel(w, then) {
   var c = el('<div class="lf-feel" id="lfFeel"><div class="lf-lab">How did it feel?</div><div class="lf-feel-s" role="group" aria-label="How did it feel?"></div></div>'), g = $('.lf-feel-s', c);
   LF_FT.forEach(function (q) {
     var b = el('<button type="button" class="lf-feel-b"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + q[3] + '</svg></i><span></span></button>'); $('span', b).textContent = q[1]; b.dataset.q = q[0];
     b.addEventListener('click', function () {
       var a = lfFelt(w).slice(), i = a.indexOf(q[0]);
-      if (i >= 0) a.splice(i, 1); else { a = a.filter(function (x) { return q[2].split(' ').indexOf(x) < 0; }); a.push(q[0]); }
+      if (i >= 0) a.splice(i, 1); else { a = a.filter(function (x) { return q[2].split(' ').indexOf(x) < 0; }); a.push(q[0]); if (lfFtBoth(a)) a = a.filter(function (x) { return q[0] === 'std' ? x !== 'easy' && x !== 'hard' : x !== 'std'; }); }
       if (!S.ft) S.ft = {}; if (a.length) S.ft[w.id] = a; else delete S.ft[w.id];
       lfSave(); buzz(6); paint(); if (then) then();
     });
