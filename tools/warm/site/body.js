@@ -35,7 +35,7 @@ void main(){
 }`;
 const BODY_F = `
 precision highp float;
-uniform vec3 ac,ac2;uniform vec4 cut;uniform float tm,rim,fill,only,dim,neck,mm,wet,see;varying vec2 vs;
+uniform vec3 ac,ac2;uniform vec4 cut;uniform float tm,rim,fill,only,dim,neck,mm,wet,see,kick;varying vec2 vs;
 #ifdef MANY
 varying vec4 vh;
 #endif
@@ -79,7 +79,7 @@ void main(){
   vec3 deep=ac0*ac0*.55,al=ac0;
   vec3 lit=al*(D*.50+.055)*mix(.55,1.22,line)+ac2*S*sp*1.25;
   vec3 em=mix(deep*.55,ac0,line*line)*(.17+.13*br)*h+ac2*pow(line,4.)*.12*h*(.5+.5*br);
-  vec3 warm=(lit+em)*mix(.5,1.,ao);
+  em*=1.+kick*1.6;vec3 warm=(lit+em)*mix(.5,1.,ao);
   col=mix(col*.86,warm,hot*(1.-.55*fr));
   /* neighbours of a hot muscle catch some of its light */
   col*=mix(1.,smoothstep(neck+.02,neck-.10,vy),step(-90.,-neck));
@@ -92,7 +92,7 @@ void main(){
 }`;
 function BODY(T, buf) {
   const d = unpackBody(buf), geo = many => { const g = many ? new T.InstancedBufferGeometry() : new T.BufferGeometry(); g.setAttribute('p4', new T.BufferAttribute(d.pos, 4)); g.setAttribute('n4', new T.BufferAttribute(d.nor, 4)); g.setAttribute('fb', new T.BufferAttribute(d.fib, 2)); g.setAttribute('gr', new T.BufferAttribute(d.gr, 4)); g.setIndex(new T.BufferAttribute(d.idx, 1)); return g; };
-  const U = { heat: { value: new Float32Array(14) }, ac: { value: new T.Color() }, ac2: { value: new T.Color() }, tm: { value: 0 }, rim: { value: 1 }, fill: { value: .12 }, only: { value: 0 }, dim: { value: 1 }, neck: { value: 99 }, mm: { value: 1 }, wet: { value: 1 }, see: { value: 1 }, cut: { value: new T.Vector4(2, 3, -3, 1) } };
+  const U = { heat: { value: new Float32Array(14) }, ac: { value: new T.Color() }, ac2: { value: new T.Color() }, tm: { value: 0 }, rim: { value: 1 }, fill: { value: .12 }, only: { value: 0 }, dim: { value: 1 }, neck: { value: 99 }, mm: { value: 1 }, wet: { value: 1 }, see: { value: 1 }, kick: { value: 0 }, cut: { value: new T.Vector4(2, 3, -3, 1) } };
   const mat = (many, uni) => new T.ShaderMaterial({ uniforms: uni, vertexShader: BODY_V, fragmentShader: BODY_F, defines: many ? { MANY: 1 } : {}, extensions: { derivatives: true }, toneMapped: false });
   const mesh = new T.Mesh(geo(false), mat(false, U)); mesh.frustumCulled = false;
   const heat = (k, v) => { const i = MUS.indexOf(k); if (i >= 0) U.heat.value[i] = v; };

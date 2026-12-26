@@ -29,8 +29,9 @@ put(0, '<div id="tip">Drag to turn it</div>');
 put(1, '<div id="say"><span></span><i></i></div>' + DAYS.map(d => '<div class="day"><b>' + d[0] + '</b><ul>' + d[2].map(x => '<li>' + x + '</li>').join('') + '</ul></div>').join('') + '<div id="wk"><div class="d">' + 'Mon Tue Wed Thu Fri Sat Sun'.split(' ').map(d => '<span>' + d + '</span>').join('') + '</div></div>');
 put(2, '<div id="pn">' + PLANS.map(p => '<div class="pl"><b>' + p[0] + '<em>' + p[1] + '</em></b></div>').join('') + '</div><div class="chips" role="group" aria-label="Plans">' + PLANS.map((p, i) => '<button type="button" data-i="' + i + '">' + p[2] + '</button>').join('') + '</div>');
 put(4, '<div id="st">' + SETS.map(s => '<div><b>' + s[0] + '</b><span>' + (s[1] % 1 ? Math.floor(s[1]) + '½' : s[1]) + ' / ' + s[2] + '</span><i></i></div>').join('') + '</div>');
+put(6, 'MTWTFSS'.split('').map(d => '<div class="who wd">' + d + '</div>').join(''));
 put(7, PALS.map(p => '<div class="who">' + p[0] + '<span>' + p[1] + ' of ' + p[2] + '</span></div>').join(''));
-const sayE = $('#say'), sayT = $('#say span'), dayE = [...document.querySelectorAll('.day')], wkE = [...document.querySelectorAll('#wk span')], plE = [...document.querySelectorAll('.pl')], chE = [...document.querySelectorAll('.chips button')], stE = [...document.querySelectorAll('#st i')], whoE = [...document.querySelectorAll('.who')], endB = $('#end b'), endS = $('#end span'), endI = $('#end img'), endP = $('#end p');
+const sayE = $('#say'), sayT = $('#say span'), dayE = [...document.querySelectorAll('.day')], wkE = [...document.querySelectorAll('#wk span')], plE = [...document.querySelectorAll('.pl')], chE = [...document.querySelectorAll('.chips button')], stE = [...document.querySelectorAll('#st i')], whoE = [...document.querySelectorAll('.who:not(.wd)')], wdE = [...document.querySelectorAll('.wd')], endB = $('#end b'), endS = $('#end span'), endI = $('#end img'), endP = $('#end p');
 
 /* ---- where you are ---- */
 /* H is the part of the page you can see with Safari's bars out; V is the whole canvas behind them */
@@ -79,7 +80,14 @@ const look = c => { cam.fov = 2 * Math.atan(V / (2 * c.s * c.d)) / RAD; cam.aspe
 const hold = p => { const z = p.w * 7.9; pc.fov = 2 * Math.atan(V / 2 / z) / RAD; pc.aspect = W / V; pc.near = z / 20; pc.far = z * 5; pc.position.z = z; pc.updateProjectionMatrix(); ph.group.scale.setScalar(p.w); ph.group.rotation.set(-p.rx * RAD, p.ry * RAD, -p.rz * RAD); ph.group.position.set(p.x * W - W / 2, V / 2 - p.y * H, 0); };
 
 /* your finger turns it */
-let spin = 0, vel = 0, drag = null; cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.pointerId]; }); addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag[1]) return; const d = e.clientX - drag[0]; drag[0] = e.clientX; spin += d * .45; vel = d * .45 * 60; }); ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, () => { drag = null; }));
+let spin = 0, vel = 0, drag = null; addEventListener('pointerdown', e => { if (e.button || !e.target.closest('main,#cv,#fin,#ui') || e.target.closest('button,a')) return; drag = [e.clientX, e.pointerId]; vel = 0; }); addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag[1]) return; const d = e.clientX - drag[0]; drag[0] = e.clientX; spin += d * .45; vel = d * .45 * 60; }); ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, () => { drag = null; }));
+
+/* embers: a few sparks let go by whatever is hot, drifting up and going out */
+const EM = 56, eg = new T.BufferGeometry(), ea = new Float32Array(EM * 3), es = new Float32Array(EM * 4); for (let i = 0; i < EM; i++) { es.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4); } eg.setAttribute('position', new T.BufferAttribute(ea, 3)); eg.setAttribute('s', new T.BufferAttribute(es, 4));
+const EU = { tm: { value: 0 }, k: { value: 0 }, px: { value: 1 }, at: { value: new T.Vector3() }, box: { value: new T.Vector3(.5, .5, .25) }, ac: { value: AC }, ac2: { value: AC2 } };
+const sparks = new T.Points(eg, new T.ShaderMaterial({ uniforms: EU, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, vertexShader: 'attribute vec4 s;uniform float tm,k,px;uniform vec3 at,box;varying float v,w;void main(){float life=mix(3.4,6.5,s.w),a=fract(tm/life+s.x*7.);vec3 p=at+vec3((s.y-.5)*box.x,(s.z-.5)*box.y,(s.x-.5)*box.z);p.y+=a*mix(.16,.42,s.w);p.x+=sin(tm*.7+s.y*20.+a*4.)*.018*(1.+a*2.);p.z+=cos(tm*.6+s.x*30.)*.02;vec4 q=modelViewMatrix*vec4(p,1.);v=smoothstep(0.,.12,a)*pow(1.-a,1.6)*k*step(s.x,.35+.65*k);w=s.w;gl_Position=projectionMatrix*q;gl_PointSize=max(1.5,px*mix(.0035,.0085,s.y*s.y)/-q.z);}', fragmentShader: 'uniform vec3 ac,ac2;varying float v,w;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.1,d)*v;gl_FragColor=vec4(pow(mix(ac,ac2,w*.7)*a,vec3(1./2.2)),1.);}' })); sparks.frustumCulled = false; sparks.visible = false; S.add(sparks);
+/* where on the body each muscle is, for what it lets go of */
+const SPOT = { Chest: [.36, .40], Shoulders: [.46, .44], Back: [.36, .30], Quads: [-.22, .36], Glutes: [-.02, .34], Triceps: [.30, .5], Biceps: [.28, .5], Hamstrings: [-.22, .34], Calves: [-.56, .32], Abs: [.18, .3] };
 
 /* ---- each part ---- */
 const heatNow = new Float32Array(14), want = {}, H0 = o => { for (const m of MUS) want[m] = 0; for (const k in o) want[k] = o[k]; };
@@ -125,13 +133,13 @@ function scene(X, tm) {
   if (X > 2.78 && X < 9) {
     const on = seg(X, 2.86, 2.97), P = KEY([[2.8, [px, py, 1, 0, 0, 0]], [3.03, [px, py, 1, 0, 0, 0]], [3.2, [mix(.335, .62, wide), mix(py + .01, .53, wide), mix(.94, 1, wide), 5, 24, -1]], [3.84, [mix(.335, .62, wide), mix(py + .01, .53, wide), mix(.94, 1, wide), 5, 16, -1]], [4.06, [mix(-.42, .62, wide), mix(.64, 1.7, wide), .9, 5, 60, -1]],
       [5.3, [px, py, 1, 0, 0, 0]], [5.52, [px, py, 1, 0, 0, 0]], [5.66, [px, py, 1.03, 6, -20, 1]], [5.86, [px, py, 1.03, 6, -14, 1]], [6.08, [px, py, 1, 0, 0, 0]], [6.3, [px, py, 1, 0, 0, 0]],
-      [6.98, [px, py, 1, 0, 0, 0]], [7.0, [px, mix(.55, .44, wide), .9, 4, 200, 0]], [7.22, [mix(.5, .7, wide), mix(py - .115, .42, wide), mix(.84, .84, wide), 5, 340, 0]], [7.95, [mix(.5, .7, wide), mix(py - .115, .42, wide), mix(.84, .84, wide), 5, 378, 0]]], X);
+      [6.98, [px, py, 1, 0, 0, 0]], [7.0, [px, mix(.55, .44, wide), .9, 4, 200, 0]], [7.22, [mix(.5, .7, wide), mix(py - .15, .42, wide), mix(.76, .84, wide), 5, 340, 0]], [7.95, [mix(.5, .7, wide), mix(py - .15, .42, wide), mix(.76, .84, wide), 5, 378, 0]]], X);
     let k = X < 4.08 ? on : X < 5.2 ? 0 : X < 6.5 ? seg(X, 5.40, 5.56) * (1 - seg(X, 6.26, 6.38)) : 0; if (X > 7) k = seg(X, 7.06, 7.24) * (1 - seg(X, 7.9, 7.99));
     if (k > .002) { const m = calm ? 0 : Math.sin(tm * .9) * Math.min(1, Math.abs(P[4]) / 12); out.ph = { x: P[0], y: P[1], w: pw * P[2], rx: P[3] + m * .7, ry: P[4] + m * 1.3, rz: P[5], k }; }
     if (X < 3.6) { const q = X < 3.08 ? ['plans', 's0', seg(X, 3.03, 3.08)] : X < 3.36 ? ['s0', 's1', seg(X, 3.30, 3.32)] : ['s1', 's2', seg(X, 3.50, 3.52)]; out.tx = q; } else if (X < 4.2) out.tx = ['s2', 's2', 0]; else if (X < 6.7) out.tx = ['cycle', 'cal', seg(X, 6.0, 6.06)]; else out.tx = ['friends', 'friends', 0];
   }
   if (X > 2.8 && X < 3.06) { out.bodyAdd = 1; out.dim = 1 - seg(X, 2.94, 3.03); out.glow = out.dim; }
-  if (X >= 3.03 && X < 4) { out.dim = seg(X, 3.10, 3.24); add({ Quads: 1, Glutes: .35 }, .10 + .45 * seg(X, 3.30, 3.40) + .45 * seg(X, 3.50, 3.60)); out.glow = out.dim; }
+  if (X >= 3.03 && X < 4) { out.dim = seg(X, 3.10, 3.24); add({ Quads: 1, Glutes: .35 }, .10 + .45 * seg(X, 3.30, 3.38) + .45 * seg(X, 3.50, 3.58)); out.kick = inout(X, 3.30, 3.33, 3.34, 3.46) + inout(X, 3.50, 3.53, 3.54, 3.66); out.glow = out.dim; }
   if (X >= 4 && X < 5.35) { const k = seg(X, 4.06, 4.34); add({ Quads: 1 }, 1 - seg(X, 3.98, 4.12)); SETS.forEach(s => { if (s[1]) add({ [s[0]]: .22 + .78 * s[1] / s[2] }, k); }); out.dim = 1 - seg(X, 4.96, 5.2); out.glow = out.dim; if (X > 5.2) out.body = 0; }
   if (X >= 5.2) out.body = 0;
   /* the ring is under the feet, stands up, and is the dial */
@@ -149,9 +157,10 @@ function scene(X, tm) {
 /* thirty-one small ones: the month in the app, each day lit by what was trained on it */
 const CAL = { x0: .12472, dx: .125087, y0: .47406, dy: .061588 };
 function month(X, pw, px, py) {
-  const s = mix(Math.min((H - 232) / 5 / 1.78, W * .94 / 7 / .74), H * .80 / 5 / 1.78, wide), gx = .74, gy = 1.78, cxp = mix(.5, .70, wide) * W, cyp = mix(H - 22 - gy * s * 2.5, H * .53, wide), o = seg(X, 6.28, 6.52), z = mix(.0547 * pw * 2.163 / (1.9 * s), 1, o); look({ s, x: cxp, y: cyp, fy: 0, tilt: 0, d: 40 });
+  const s = mix(Math.min((H - 246) / 5 / 1.78, W * .94 / 7 / .74), H * .80 / 5 / 1.78, wide), gx = .74, gy = 1.78, cxp = mix(.5, .70, wide) * W, cyp = mix(H - 22 - gy * s * 2.5, H * .53, wide), o = seg(X, 6.28, 6.52), z = mix(.0547 * pw * 2.163 / (1.9 * s), 1, o); look({ s, x: cxp, y: cyp, fy: 0, tilt: 0, d: 40 });
   crowd.U.sz.value = z; const lit = seg(X, 6.5, 6.86) * 29.5, go = seg(X, 6.92, 7.03);
   for (let d = 1; d <= 31; d++) { const c = (d + 2) % 7, r = Math.floor((d + 2) / 7), q = onPhone({ x: px, y: py, w: pw }, CAL.x0 + c * CAL.dx, CAL.y0 + r * CAL.dy), ax = (q[0] - cxp) / s, ay = -(q[1] - cyp) / s, bx = (c - 3) * gx, by = (2 - r) * gy, e = clamp(lit - d + 1), k = (d + 2) % 7, g = k === 6 || d > 28 ? null : [PUSH, PULL, LEGS][k % 3], back = g === PULL; crowd.put(d - 1, mix(ax, bx, o), mix(ay, by, o) - .0 + .08 * z, 0, (back ? Math.PI : 0) * seg(e, 0, .8) + mix(0, -.35, o) + (1 - o) * .0); ['Chest', 'Shoulders', 'Triceps', 'Biceps', 'Hamstrings', 'Quads', 'Glutes', 'Calves', 'Abs', 'Back'].forEach(m => crowd.heat(d - 1, m, g && g[m] ? g[m] * e : 0)); }
+  wdE.forEach((w, c) => { w.style.opacity = seg(X, 6.46, 6.54) * (1 - go); w.style.transform = 'translate3d(' + (cxp + (c - 3) * gx * s) + 'px,' + (cyp - gy * s * 2.5 - 13) + 'px,0) translateX(-50%)'; });
   crowd.U.see.value = seg(X, 6.24, 6.36) * (1 - go); crowd.U.dim.value = 1 - go; crowd.U.tm.value = TM;
 }
 function friends(X) {
@@ -174,19 +183,21 @@ function drawBody(m, U, add, back, k) {
   const main = m; R.setRenderTarget(null);
   if (add) { pre.visible = true; main.visible = false; R.clearDepth(); R.render(S, cam); pre.visible = false; main.visible = true; main.material.blending = T.AdditiveBlending; main.material.transparent = true; main.material.depthFunc = T.LessEqualDepth; } else { main.material.blending = T.NoBlending; main.material.transparent = false; }
   R.render(S, cam); glow(U ? [U] : [], back, k);
+  if (EU.k.value > .02) { const t = turn.visible, r = ring.visible; turn.visible = ring.visible = false; sparks.visible = true; EU.px.value = R.getPixelRatio() * V / (2 * Math.tan(cam.fov * RAD / 2)); R.render(S, cam); sparks.visible = false; turn.visible = t; ring.visible = r; }
 }
 function glow(Us, back, k) { Us.forEach(u => { u.only.value = 1; }); seg28.forEach(q => { q.material.uniforms.only.value = 1; }); ring.dot.visible = false; R.setRenderTarget(g0); R.clear(); R.render(S, cam); Us.forEach(u => { u.only.value = 0; }); seg28.forEach(q => { q.material.uniforms.only.value = 0; }); ring.dot.visible = true; soft(g0, g1, g2, 1); soft(g2, g1, g2, 1.6); soft(g2, g3, g4, 1.1); soft(g4, g3, g4, 1.9); over.uniforms.a.value = g2.texture; over.uniforms.b.value = g4.texture; over.uniforms.k.value = k; over.uniforms.w.value.set(back[0], 1 - back[1] * H / V, back[2], back[3]); pass(over, null); }
 
 function draw() {
   const o = scene(X, TM); words(X); R.setRenderTarget(null); R.clear(); const hide = X > 8.02 && X < 9; if (hide || !body) return;
   const h = body.U.heat.value; let hot = 0; MUS.forEach((m, i) => { const v = want[m] || 0; heatNow[i] = window.RV ? v : mix(heatNow[i], v, .22); if (Math.abs(heatNow[i] - v) < .002) heatNow[i] = v; h[i] = heatNow[i]; hot = Math.max(hot, h[i]); });
-  body.U.tm.value = TM; body.U.rim.value = .84; { const m = 1 - wide, tx = X < 9 && X > .75 ? m : 0, bt = m * (inout(X, 1.3, 1.4, 1.92, 2.0) + inout(X, 2.05, 2.12, 2.78, 2.85) + (1 - seg(X, .5, .7)) * .5); const c = body.U.cut.value; const i = Math.min(7, Math.floor(X)), tb = 1 - 2 * (mix(PARTS[Math.max(0, i - 1)].bot, PARTS[i].bot, seg(X - i, 0, .1)) + 10) / V; c.x = mix(2, tb - .24, tx * seg(X, .75, 1.05)); c.y = mix(3, tb, tx * seg(X, .75, 1.05)); if (X > 3 && X < 5.4) { const q = m * seg(X, 3.95, 4.15); c.x = mix(c.x, .8, q); c.y = mix(c.y, .95, q); } if (X >= 2.86 && X < 3.06) { c.x = 2; c.y = 3; } c.z = mix(-3, 1 - 2 * H * .71 / V, clamp(bt * 1.2)); c.w = mix(1, .16, clamp(bt)); }
+  { let k = 0, y = 0, w = 0; for (const m in SPOT) { const v = heatNow[MUS.indexOf(m)]; k += v; y += v * SPOT[m][0]; w += v * SPOT[m][1]; } if (k > .02) { EU.at.value.set(0, y / k, 0); EU.box.value.set(w / k * 1.25, .3, .3); } EU.tm.value = TM; EU.k.value = calm ? 0 : clamp(k * .8) * o.dim; }
+  body.U.tm.value = TM; const up1 = window.RV ? 1 : clamp((performance.now() - BORN) / 2200); body.U.rim.value = .84 * up1 * up1 * (3 - 2 * up1); { const m = 1 - wide, tx = X < 9 && X > .75 ? m : 0, bt = m * (inout(X, 1.3, 1.4, 1.92, 2.0) + inout(X, 2.05, 2.12, 2.78, 2.85) + (1 - seg(X, .5, .7)) * .9); const c = body.U.cut.value; const i = Math.min(7, Math.floor(X)), tb = 1 - 2 * (mix(PARTS[Math.max(0, i - 1)].bot, PARTS[i].bot, seg(X - i, 0, .1)) + 10) / V; c.x = mix(2, tb - .24, tx * seg(X, .75, 1.05)); c.y = mix(3, tb, tx * seg(X, .75, 1.05)); if (X > 3 && X < 5.4) { const q = m * seg(X, 3.95, 4.15); c.x = mix(c.x, .8, q); c.y = mix(c.y, .95, q); } if (X >= 2.86 && X < 3.06) { c.x = 2; c.y = 3; } c.z = mix(-3, 1 - 2 * H * .71 / V, clamp(bt * 1.2)); c.w = mix(1, .16, clamp(bt)); }
   const [s, x, y, fy, tn, tilt, d] = o.B; turn.rotation.y = (tn + (X < 2.7 || X > 9 ? spin : spin * (1 - seg(X, 2.7, 2.85)) + spin * inout(X, 4.05, 4.15, 4.9, 5))) * RAD;
   ring.visible = o.ring > .002; if (ring.visible) { const g = o.rg; }
   if (o.ph) { tex(o.tx[0]); SM.map = tex(o.tx[0]); SU.m2.value = tex(o.tx[1]); SU.mx.value = o.tx[2]; SM.needsUpdate = !SM.did; SM.did = 1; hold(o.ph); phLight(o.ph.k); }
   const phoneFirst = o.ph && (X < 3.06 || X > 5 && X < 5.8 || X > 7);
   if (phoneFirst) { R.render(PS, pc); }
-  if (o.body && o.dim > .002) { look({ s, x, y, fy, tilt, d }); body.U.dim.value = o.dim; turn.visible = true; const was = ring.visible; if (was) setRing(o, s, x, y); drawBody(body.mesh, body.U, o.bodyAdd || (phoneFirst ? 1 : 0), o.back, o.glow); turn.visible = false; }
+  if (o.body && o.dim > .002) { look({ s, x, y, fy, tilt, d }); body.U.dim.value = o.dim; body.U.kick.value = o.kick || 0; turn.visible = true; const was = ring.visible; if (was) setRing(o, s, x, y); drawBody(body.mesh, body.U, o.bodyAdd || (phoneFirst ? 1 : 0), o.back, o.glow); turn.visible = false; }
   else if (ring.visible) { look({ s: 100, x: W / 2, y: H / 2, fy: 0, tilt: 0, d: 30 }); setRing(o, 100, W / 2, H / 2, 1); turn.visible = false; R.clearDepth(); R.render(S, cam); glow([], [0, 0, 1, 0], o.ring); }
   else if (o.back[3] > .002) { turn.visible = false; R.setRenderTarget(g0); R.clear(); over.uniforms.a.value = over.uniforms.b.value = g0.texture; over.uniforms.k.value = 0; over.uniforms.w.value.set(o.back[0], 1 - o.back[1] * H / V, o.back[2], o.back[3]); pass(over, null); }
   ring.visible = false; turn.visible = false;
@@ -203,17 +214,18 @@ function setRing(o, s, x, y, flat) {
   const a = Math.PI / 2 - (now - .5) / 28 * 2 * Math.PI, v = seg(g.day, .2, 1); ring.dot.position.set(Math.cos(a), Math.sin(a), .012); ring.dot.visible = v > .01; ring.dot.scale.setScalar(Math.max(.001, v)); ring.dot.children[0].material.color.setScalar(o.ring);
 }
 
-let hurt = 0, dpr = 0; const frame = t => {
+let BORN = 0, hurt = 0, dpr = 0; const frame = t => {
   requestAnimationFrame(frame); const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (window.RV) { X = RV.x; TM = RV.t; draw(); RV.n = (RV.n || 0) + 1; return; }
   if (document.hidden) return; if (!calm) TM += dt; if (!drag) { spin += vel * dt; vel *= Math.exp(-dt * 2.6); if (Math.abs(vel) < .5) vel = 0; }
   goal = at(); const step = (goal - X) * (calm ? 1 : 1 - Math.exp(-dt * 8.5)), cap = Math.abs(goal - X) > 2 ? 9 : dt * 1.15; X += clamp(step, -cap, cap); if (Math.abs(goal - X) < 1e-4) X = goal; draw();
   /* a phone that cannot keep up gets fewer pixels, never fewer frames */
   hurt = mix(hurt, dt, .03); if (t > 5000 && t - dpr > 2500 && hurt > .0245 && R.getPixelRatio() > 1.3) { dpr = t; R.setPixelRatio(R.getPixelRatio() * .82); R.setSize(W, V, false); }
 };
-const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
+/* the body's file; where a page may only bring scripts of its own (pack.sh), the same file comes as one */
+const get = async u => { let s; if (window.PACK) { await new Promise((ok, no) => { const e = document.createElement('script'); e.src = u + '.js'; e.onload = ok; e.onerror = no; document.head.append(e); }); const b = atob(PACK[u]), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); PACK[u] = 0; s = new Response(a).body; } else { const r = await fetch(u); if (!r.ok) throw new Error(u); s = r.body; } return new Response(s.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
 addEventListener('resize', size); addEventListener('load', measure); size(); X = goal;
 Promise.all([get('body.bin.gz'), document.fonts ? document.fonts.load('600 34px Inter').catch(() => 0) : 0]).then(([b]) => {
-  body = BODY(T, b); body.U.ac.value.copy(AC); body.U.ac2.value.copy(AC2); body.U.neck.value = 99; turn.add(body.mesh); pre = new T.Mesh(body.mesh.geometry, body.mesh.material.clone()); pre.material.uniforms = body.U; pre.material.colorWrite = false; pre.visible = false; pre.frustumCulled = false; turn.add(pre);
+  body = BODY(T, b); BORN = performance.now() + 150; body.U.ac.value.copy(AC); body.U.ac2.value.copy(AC2); body.U.neck.value = 99; turn.add(body.mesh); pre = new T.Mesh(body.mesh.geometry, body.mesh.material.clone()); pre.material.uniforms = body.U; pre.material.colorWrite = false; pre.visible = false; pre.frustumCulled = false; turn.add(pre);
   if (body.tris) requestAnimationFrame(frame); cv.classList.remove('off'); ['plans', 's0', 's1'].forEach(tex); document.documentElement.dataset.on = 1;
   return get('small.bin.gz');
 }).then(b => { const B = BODY(T, b), few = n => { const c = B.small(n); c.U.ac.value.copy(AC); c.U.ac2.value.copy(AC2); c.mesh.visible = false; S.add(c.mesh); return c; }; crowd = few(31); pals = few(5); setTimeout(() => ['s2', 'cycle', 'cal', 'friends'].forEach(tex), 600); document.documentElement.dataset.on = 2; }).catch(e => { console.error(e); cv.remove(); PARTS.forEach(s => { s.el.style.height = ''; s.tx.style.translate = ''; s.el.prepend(s.tx); }); ui.remove(); document.documentElement.className = ''; });
