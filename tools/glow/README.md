@@ -28,6 +28,7 @@ If the 3D Watch picture is made again from another angle, `fit.py` prints the ne
 | `strip.js out 390x664` | the whole page, a screen at a time |
 | `mid.js`, `open.js`, `swipe.js` | things on the way from one state to the next |
 | `try.js`, `hammer.js` | every control, then every control pressed far too fast |
+| `rotate.js` | the phone turned on its side and back in every part, then left open and scrolled: is your place kept, does it grow |
 | `cost.js` | frames a second on a slow phone |
 | `slow.js` | the first seconds on a slow connection, and everything fetched for them |
 
