@@ -18,7 +18,8 @@ const ok = (n, c, x) => { if (c) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${n
     const p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', (e) => errors.push(String(e))); await p.goto(`${BASE}/lift/`); await p.waitForTimeout(1200);
     await p.click('.lf-bar [data-v="you"]'); await p.waitForTimeout(500); await p.click('#lfTut'); await p.waitForTimeout(700); return { c, p };
   };
-  const box = (p) => p.evaluate(() => { const l = [...document.querySelectorAll('.lf-sheet.is-tut')], e = l[l.length - 1]; e.getAnimations({ subtree: false }).forEach((a) => a.finish()); const r = e.getBoundingClientRect(), d = e.querySelector('.lf-sh-bd'); return [r.x, r.y, r.width, r.height].map(Math.round).join() + (d.scrollHeight > d.clientHeight + 1 ? ' overflows' : ''); });
+  /* once the card has finished coming up: on a busy machine it can still be on its way */
+  const box = (p) => p.evaluate(async () => { const f = () => new Promise((r) => requestAnimationFrame(r)); await f(); await f(); await f(); const l = [...document.querySelectorAll('.lf-sheet.is-tut')], e = l[l.length - 1]; e.getAnimations({ subtree: false }).forEach((a) => a.finish()); const r = e.getBoundingClientRect(), d = e.querySelector('.lf-sh-bd'); return [r.x, r.y, r.width, r.height].map(Math.round).join() + (d.scrollHeight > d.clientHeight + 1 ? ' overflows' : ''); });
   const into = async (p, k) => { await p.click(`.tu-g [data-t="${k}"]`); await p.waitForTimeout(450); }, out = async (p) => { await p.locator('.lf-sheet.is-tut .lf-x').last().click(); await p.waitForFunction(() => document.querySelectorAll('.lf-sheet.is-tut').length === 1); };
   const last = (p, f, a) => p.evaluate(([f, a]) => (0, eval)('(' + f + ')')([...document.querySelectorAll('.lf-sheet.is-tut')].pop(), a), [String(f), a]);
 
