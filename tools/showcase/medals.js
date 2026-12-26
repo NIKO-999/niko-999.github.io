@@ -1,5 +1,5 @@
-/* THE MYTHICS, TURNING: each one the app's own 3D medal in its own viewer, once round in five seconds, with nothing behind it.
-     DIR=work node medals.js st52,fb7,...     work/medal/<id>/000.png ..., then medals.sh makes the films
+/* THE MEDALS: each one the app's own 3D medal in its own viewer, with nothing behind it.
+     DIR=work M=1 node medals.js st52,fb7,...     work/medal/<id>/000.png, the one picture on the phone (medals.py)
      DIR=work AS=turn FROM=136 M=310 node medals.js ...     the second time round, twice as fine as the app draws it, for the board: board.py joins it up with itself. With BREATH=1 for sq11, fb7 and stormc */
 const fs = require('fs'), path = require('path'), { openApp } = require('../ads/app.js'), DIR = process.env.DIR || '.', N = +(process.env.N || 150), M = +(process.env.M || N), AS = process.env.AS || 'medal', FROM = +(process.env.FROM || 0), FINE = +(process.env.FINE || 4), IDS = process.argv[2].split(','), WON = require('./won.js');
 (async () => { await Promise.all(IDS.map(async (id) => {

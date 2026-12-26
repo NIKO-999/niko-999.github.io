@@ -106,18 +106,13 @@ $$('.scr').forEach((s) => { new ResizeObserver(() => lay(s)).observe(s.parentEle
   let dn = null; F.addEventListener('pointerdown', (e) => { dn = [e.clientX, e.clientY]; }); addEventListener('pointerup', (e) => { if (!dn) return; const dx = e.clientX - dn[0], dy = Math.abs(e.clientY - dn[1]); dn = null; const r = F.getBoundingClientRect(), q = (e.clientX - r.left - r.width / 2) / E[0].offsetWidth; if (Math.abs(dx) > 28 && Math.abs(dx) > dy) by(dx < 0 ? 1 : -1); else if (Math.abs(dx) < 8 && dy < 8 && Math.abs(q) > .52 && Math.abs(q) < 1.3) by(Math.sign(q)); else return; roll(7000); }); addEventListener('pointercancel', () => { dn = null; });
   window.__fan = (i) => { seenIt = false; clearTimeout(id); at = i; put(); }; watch(F, (o) => { seenIt = o; roll(2900); }); }
 
-/* ---------- the Mythics, one turning at a time ---------- */
+/* ---------- the medals, and the one on the phone ---------- */
 const MYTHIC = [['st52', 'Unbroken', 'Your weekly goal, 52 weeks running.'], ['sq11', 'Back Squat 300 kg', 'A barbell back squat of 300 kg or more. The top of the ladder.'], ['fb7', 'Flat Bench 200 kg', 'A barbell bench press of 200 kg or more. The top of the ladder.'], ['stormc', 'Stormcaller', 'Two million kilos, all time.'], ['v5m', '5M Moved', 'Five million kilos, all time.']];
-{ const M = MYTHIC, N = M.length, T = $('#turn'), im = $('#mim'), vd = $('video', T); let at = -1, pin = -1, on = false, sw = 0, still = 0, end = 0; const OUT = 460;
-  /* the film is only laid over its own first picture once it is really moving, so a phone that will not play it (Low Power Mode) shows the medal and no play button */
-  const play = () => { clearTimeout(still); if (calm || !on) return; const go = vd.play(); if (go) go.catch(() => { T.classList.remove('on'); clearTimeout(still); still = setTimeout(() => { if (pin < 0) show(at + 1); }, 5200); }); };
-  const show = (i, over) => { i = (i + N) % N; if (i === at && !over) return; const first = at < 0; at = i; clearTimeout(sw); clearTimeout(still); clearTimeout(end); end = 0; const put = async () => { const [k, n, d] = M[i], q = new Image(); q.src = `img/m-${k}.webp`; try { await q.decode(); } catch (e) {} if (at !== i) return; vd.pause(); T.classList.remove('on'); im.src = q.src; im.alt = `${n}, a medal in Solva. ${d}`; if (!calm) { vd.src = `img/m-${k}.mp4`; vd.load(); } T.classList.remove('off'); play(); }; if (first || calm) put(); else { T.classList.add('off'); sw = setTimeout(put, OUT); } };
-  /* it goes out while it is still turning */
-  const again = () => { end = 0; pin < 0 ? show(at + 1) : show(pin, 1); };
-  /* one pressed on the grid is the one on the phone too, for as long as it is out: then they go on from there */
-  window.__pin = (i) => { pin = i; if (i >= 0) show(i); };
-  const lit = () => { if (!vd.paused && !T.classList.contains('off')) T.classList.add('on'); }; vd.addEventListener('playing', () => { if (vd.requestVideoFrameCallback) vd.requestVideoFrameCallback(lit); });
-  vd.addEventListener('timeupdate', () => { if (vd.currentTime > .03) lit(); const left = vd.duration - vd.currentTime; if (!end && left < .9 && !T.classList.contains('off')) end = setTimeout(again, Math.max(0, left * 1000 - OUT)); }); vd.addEventListener('ended', () => { if (!end && !T.classList.contains('off')) again(); }); show(0); window.__medal = show; watch(T, (o) => { on = o; if (o) play(); else { vd.pause(); clearTimeout(still); clearTimeout(end); end = 0; } }); }
+/* it stands still on the phone, on request ("don't have it spinning on the phone since it's spinning on the other thing"): one goes out and the next comes in, and one pressed on the grid is the one on the phone for as long as it is out */
+{ const M = MYTHIC, N = M.length, T = $('#turn'), im = $('#mim'), OUT = 460; let at = -1, pin = -1, on = false, sw = 0, id = 0;
+  const wait = () => { clearTimeout(id); if (!calm && on && pin < 0) id = setTimeout(() => show(at + 1), 4600); };
+  const show = (i) => { i = (i + N) % N; wait(); if (i === at) return; const first = at < 0; at = i; clearTimeout(sw); const put = async () => { const [k, n, d] = M[i], q = new Image(); q.src = `img/m-${k}.webp`; try { await q.decode(); } catch (e) {} if (at !== i) return; im.src = q.src; im.alt = `${n}, a medal in Solva. ${d}`; T.classList.remove('off'); }; if (first || calm) put(); else { T.classList.add('off'); sw = setTimeout(put, OUT); } };
+  window.__pin = (i) => { pin = i; if (i >= 0) show(i); else wait(); }; window.__medal = show; show(0); watch(T, (o) => { on = o; wait(); }); }
 
 /* ---------- the board: press one and it comes out of its square and turns ---------- */
 { const F = $('#board'), G = $('.board', F), B = $$('button', G), cap = $('#won'), rest = cap.innerHTML, Z = 720; let now = null, cut = 0, lens;
