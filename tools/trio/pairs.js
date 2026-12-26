@@ -5,4 +5,4 @@ module.exports = { W: 1080, H: 1440, out: 'pairs', lock: 0, h1: 132, sub: 41, to
   list: [
     { n: '1-targets', h: ['Muscle <i>targets</i>', 'Know how many sets<br>each muscle needs this week.'], up: [{ p: 1, s: 'wk', r: [16, 119, 370, 167], q: 16, x: 545, y: 1085, z: 1.54 }] },
     { n: '2-streaks', h: ['Weekly <i>streaks</i>', 'Hit your goal every week.<br>Busy week? Freeze it.'], up: [{ p: 3, s: 'sk-on', r: [17, 262, 368, 52], q: 17, x: 545, y: 1140, z: 1.66 }] },
-    { n: '3-share', h: ['Share <i>your lifts</i>', 'Every workout becomes a photo.<br>Pick a look and post it.'], up: [{ p: 5, s: 'sh-2', r: [120.5, 194.8, 161, 288], q: 12, x: 555, y: 1035, z: 1.72 }] }] };
+    { n: '3-share', h: ['Share <i>your lifts</i>', 'Every workout becomes a photo.<br>Pick a look and post it.'], up: [{ p: 5, s: 'sh-2', r: [120.5, 194.8, 161, 288], q: 12, x: 580, y: 1035, z: 1.72 }] }] };
