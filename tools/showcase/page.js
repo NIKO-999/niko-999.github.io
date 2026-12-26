@@ -1,0 +1,98 @@
+/* The showcase page. Four things move by themselves: the phones at the top, the sentence that becomes a week, the share photos and the colours. Each one only while it is on screen. */
+{
+const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, svg = (k, c = '') => `<svg class="${c}" aria-hidden="true"><use href="#k-${k}"/></svg>`, off = new Set(), seen = new Map();
+/* what is on screen, for everything that plays: watch(element, fn) is told each time it comes or goes */
+const eye = new IntersectionObserver((l) => l.forEach((e) => { seen.get(e.target).forEach((f) => f(e.isIntersecting)); }), { rootMargin: '0px 0px -4% 0px' });
+const watch = (e, f) => { if (!seen.has(e)) seen.set(e, []); seen.get(e).push(f); eye.observe(e); };
+
+/* ---------- the bar ---------- */
+{ const b = $('#menu'), l = $('#links'), set = (o) => { l.hidden = !o; b.setAttribute('aria-expanded', String(o)); }; b.onclick = () => set(l.hidden); l.onclick = (e) => { if (e.target.closest('a')) set(false); }; addEventListener('keydown', (e) => { if (e.key === 'Escape' && !l.hidden) { set(false); b.focus(); } }); }
+
+/* ---------- the light ---------- */
+$$('.arcs').forEach((a) => { const c = (x, y, r, o) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#ff8a5c" stroke-opacity="${o}" stroke-width="1.1"/>`, P = (r, a0, a1) => { const p = (d) => [Math.sin(d * Math.PI / 180) * r, -Math.cos(d * Math.PI / 180) * r].map((v) => v.toFixed(1)).join(' '); return `M${p(a0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p(a1)}`; }, d = P(400, -72, 34);
+  a.innerHTML = `<div class="glo"></div><svg class="thin" viewBox="-500 -500 1000 1000">${c(0, 0, 400, .34)}${c(86, 40, 430, .2)}${c(-90, 66, 436, .2)}${c(16, -96, 452, .14)}</svg><svg class="big" viewBox="-500 -500 1000 1000" fill="none">${[[88, .022], [64, .035], [44, .055], [28, .09], [17, .17], [10, .4]].map(([w, o]) => `<path d="${d}" stroke="#ff6b35" stroke-opacity="${o}" stroke-width="${w}"/>`).join('')}<path d="${d}" stroke="#ffd9c6" stroke-width="4.500"/></svg><svg class="dot" viewBox="-500 -500 1000 1000" stroke="none"><g transform="rotate(58)">${[[34, .06], [24, .1], [16, .2], [9, .9]].map(([r, o]) => `<circle cy="-452" r="${r}" fill="#ff6b35" fill-opacity="${o}"/>`).join('')}<circle cy="-452" r="4" fill="#ffe9df"/></g></svg>`;
+  watch(a.parentElement, (on) => $$('svg', a).forEach((s) => { s.style.animationPlayState = on ? 'running' : 'paused'; })); });
+
+/* ---------- the phones at the top ---------- */
+{ const T = [['Today', 'day', 'home'], ['Coach', 'spark', 'coach'], ['Plans', 'list', 'plans'], ['Progress', 'up2', 'trend'], ['Cycle', 'drop', 'cycle'], ['Friends', 'two', 'friends']], N = T.length, box = $('#tabs'), stage = $('#stage'), cv = $('#phones');
+  box.innerHTML = T.map(([n, k], i) => `<button type="button" aria-pressed="${!i}">${svg(k)}${n}</button>`).join(''); const B = $$('button', box);
+  let at = 0, to = 0, x = 0, v = 0, timer = 0, on = false, draw = null, raf = 0, last = 0, t = 0;
+  const turn = (ms) => { clearTimeout(timer); B.forEach((b) => b.classList.remove('run')); if (calm || !on) return; box.style.setProperty('--d', ms + 'ms'); void box.offsetWidth; B[at].classList.add('run'); timer = setTimeout(() => go(at + 1), ms); };
+  /* the short way round the ring, so the last one hands over to the first without spinning back through them all */
+  const go = (i, held) => { i = (i + N) % N; let d = (i - to) % N; if (d > N / 2) d -= N; if (d < -N / 2) d += N; to += d; at = i; B.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); if (calm) { x = to; v = 0; } turn(held ? 9000 : 4400); wake(); };
+  B.forEach((b, i) => { b.onclick = () => go(i, 1); });
+  const loop = (n) => { raf = 0; const dt = Math.min(.034, (n - last) / 1000 || .016); last = n; if (!calm) t += dt; for (let k = 0; k < 2; k++) { const h = dt / 2, w = 5.4; v += (-2 * w * v - w * w * (x - to)) * h; x += v * h; } if (draw) draw(x, t); if (on && !calm || Math.abs(v) > .001) wake(); }, wake = () => { if (!raf && draw) { raf = requestAnimationFrame(loop); } };
+  watch(stage, (o) => { on = o; if (o) { last = performance.now(); turn(4400); wake(); } else { clearTimeout(timer); B.forEach((b) => b.classList.remove('run')); } });
+  window.__hero = (i, s) => { x = to = i; v = 0; at = (i % N + N) % N; clearTimeout(timer); t = s || 0; if (draw) draw(x, t); };
+  const still = () => { cv.remove(); stage.insertAdjacentHTML('beforeend', '<img class="still" src="img/p-coach.webp" alt="A workout in Solva">'); };
+  const start = () => { let R; try { R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch (e) { return still(); }
+    R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.setClearColor(0, 0);
+    const S = new THREE.Scene(), Z = 8.4, cam = new THREE.PerspectiveCamera(20, 1, 1, 30), P = PHONE3D(R), K = Math.PI / 180; P.setAccent('#ff6b35'); P.group.scale.setScalar(1); cam.position.z = Z; S.fog = new THREE.Fog(0x000000, Z + .35, Z + 2.9);
+    /* one phone, six times over: the same metal, a screen each */
+    const G = T.map((q, i) => { const g = i ? P.group.clone() : P.group, s = g.children.find((c) => c.name === 'screen'); s.material = s.material.clone(); s.material.transparent = false; s.material.color.set(0x000000); g.visible = false; S.add(g); return { g, s, lit: 0 }; });
+    let W = 0, H = 0; const size = () => { W = stage.clientWidth; H = stage.clientHeight; R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.setSize(W, H, false); cam.aspect = W / H; cam.fov = 2 * Math.atan(2.25 / .78 / 2 / Z) / K; cam.updateProjectionMatrix(); };
+    new ResizeObserver(() => { size(); draw && draw(x, t); }).observe(stage); size();
+    draw = (x, t) => { const wide = clamp((W / H - .8) / .9), tip = clamp(scrollY / 900);
+      G.forEach(({ g, s, lit }, i) => { let d = (i - x) % N; if (d > N / 2) d -= N; if (d < -N / 2) d += N; const u = Math.abs(d), q = Math.min(1, u), e = q * q * (3 - 2 * q), sg = Math.sign(d); g.visible = u < 2.45; if (!g.visible) return;
+        g.position.set(sg * (mix(.7, 1.02, wide) * e + mix(.5, .86, wide) * Math.max(0, u - 1)), -.05 * e + Math.sin(t * .8 + i) * .013 - .17, -1.02 * u);
+        g.rotation.set((-4 + 9 * tip + Math.sin(t * .5 + i) * 1.1) * K, (mix(-15, -sg * 24, e) + Math.sin(t * .42 + i * 2) * 2.4) * K, (mix(-2, -sg * 7.5, e)) * K);
+        s.material.color.setScalar(lit * mix(1, .5, e)); }); R.render(S, cam); };
+    T.forEach(([, , f], i) => { const im = new Image(); im.onload = () => { const q = new THREE.Texture(im); q.encoding = THREE.sRGBEncoding; q.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); q.needsUpdate = true; G[i].s.material.map = q; G[i].s.material.needsUpdate = true; G[i].lit = 1; wake(); if (calm || !on) draw(x, t); }; im.src = 'img/s-' + f + '.webp'; });
+    window.__ready = 1; draw(x, t); wake(); };
+  if (window.THREE && window.PHONE3D) start(); else still(); }
+
+/* ---------- a moving screen laid on a photographed phone, corner to corner ---------- */
+const AT = { blank: [[.21899, .07975], [.86769, .0694], [.80006, .94873], [.13876, .92306]], 'blank-l': [[.13328, .0681], [.77968, .0777], [.85777, .92136], [.20224, .94958]] };
+const lay = (s) => { const p = s.parentElement, w = p.clientWidth, h = w * 1560 / 900, Q = AT[s.dataset.at].map(([a, b]) => [a * w, b * h]), A = [], b = [], w0 = 402, h0 = 869.5; if (!w) return;
+  [[0, 0], [w0, 0], [w0, h0], [0, h0]].forEach(([x, y], i) => { const [X, Y] = Q[i]; A.push([x, y, 1, 0, 0, 0, -x * X, -y * X], [0, 0, 0, x, y, 1, -x * Y, -y * Y]); b.push(X, Y); });
+  for (let i = 0; i < 8; i++) { let m = i; for (let k = i + 1; k < 8; k++) if (Math.abs(A[k][i]) > Math.abs(A[m][i])) m = k; [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]]; for (let k = 0; k < 8; k++) if (k !== i) { const f = A[k][i] / A[i][i]; for (let j = i; j < 8; j++) A[k][j] -= f * A[i][j]; b[k] -= f * b[i]; } }
+  const [a, c, e, d, f, g, i, j] = b.map((v, k) => v / A[k][k]); s.style.transform = `matrix3d(${[a, d, 0, i, c, f, 0, j, 0, 0, 1, 0, e, g, 0, 1].map((v) => +v.toFixed(9))})`; s.style.visibility = 'visible'; };
+$$('.scr').forEach((s) => { new ResizeObserver(() => lay(s)).observe(s.parentElement); lay(s); });
+
+/* ---------- a sentence becomes a week ---------- */
+{ const box = $('#scene'), set = $('.set', box), words = $('.words p', box), got = $('.got', box), week = $('.week', box), gb = $('.gb', box), sheet = $('.sheet', box), lit = $('.lit', box);
+  /* what is said, piece by piece, with what Solva takes from each. The one sentence, on request. The week is the app's own answer to it, word for word (screens.js, describe) */
+  const L = [{ say: [['Push pull legs,'], ['6 days a week,', '6 days'], ['full growth.', 'Gym', 'Growth']], week: ['Push A|Chest, shoulders, triceps|Mon', 'Pull A|Back, biceps, shoulders|Tue', 'Legs A|Quads, hamstrings, glutes|Wed', 'Push B|Shoulders, chest, triceps|Thu', 'Pull B|Back, biceps, shoulders|Fri', 'Legs B|Hamstrings, quads, glutes|Sat', '|Sun'] }];
+  let n = -1, T = 0, plan = [], on = false, last = 0, glow = .3; const H = [0, 0];
+  const cls = (...c) => { set.className = ['set', ...c].join(' '); }, high = (k) => { gb.style.setProperty('--gh', H[k] + 'px'); }, flash = (a) => { glow = Math.min(1, glow + a); };
+  const load = (i) => { n = i % L.length; const q = L[n]; cls('cut'); words.innerHTML = q.say.map(([s]) => s.split(' ').map((w) => `<span>${w}</span>`).join(' ')).join(' '); got.innerHTML = q.say.flatMap(([, ...c]) => c).map((c) => `<span>${c}</span>`).join('');
+    week.innerHTML = q.week.map((r, k) => { const [a, b, c] = r.split('|'); return a ? `<li style="--i:${k}"><i></i><b>${a}</b><em>${b}</em><u>${c}</u></li>` : `<li class="r" style="--i:${k}"><i></i><b>Rest</b><u>${b}</u></li>`; }).join(''); sheet.src = 'img/say-week.webp';
+    const tall = () => { H[0] = $('.words', box).offsetHeight; H[1] = week.offsetHeight; }; tall(); high(0); void set.offsetWidth; cls();
+    /* the moments, in seconds: a word every fifth of one, a breath after each piece, and what was understood lands as the piece ends */
+    const W = $$('span', words), G = $$('span', got); plan = []; let t = .7, w = 0, g = 0; q.say.forEach(([s, ...c]) => { s.split(' ').forEach((x) => { const e = W[w++]; plan.push([t, () => { e.className = 'y'; flash(.13); }]); t += .19 + Math.min(.14, x.length * .016); }); c.forEach((z, k) => { const e = G[g++]; plan.push([t + .05 + k * .16, () => { e.className = 'y'; flash(.2); }]); }); t += .38; });
+    plan.push([t + .1, () => cls('full')], [t + .75, () => { cls('full', 'press'); flash(.5); }], [t + .93, () => cls('full', 'busy')], [t + 1.95, () => { cls('built'); high(1); flash(1); }], [t + 7.6, () => { cls('built', 'away'); }], [t + 8.25, () => { high(0); cls('cut'); load(n + 1); }]); T = 0; };
+  /* chalk in the air */
+  const cv = $('.dust', box), c = cv.getContext('2d'), M = Array.from({ length: 42 }, (_, i) => { const r = (k) => (Math.sin((i + 1) * k) * 43758.5453 % 1 + 1) % 1; return { x: r(12.9), y: r(78.2), z: .35 + r(37.7) * .65, a: r(93.1) * 6.28, s: .4 + r(11.3) }; });
+  const puff = document.createElement('canvas'); puff.width = puff.height = 32; { const p = puff.getContext('2d'), g = p.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,214,190,1)'); g.addColorStop(.35, 'rgba(255,160,112,.55)'); g.addColorStop(1, 'rgba(255,120,60,0)'); p.fillStyle = g; p.fillRect(0, 0, 32, 32); }
+  const dust = (s) => { const d = Math.min(1.5, devicePixelRatio || 1), W = Math.round(box.clientWidth * d), Hh = Math.round(box.clientHeight * d); if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; } c.clearRect(0, 0, W, Hh); M.forEach((m) => { const y = ((m.y - s * .011 * m.s) % 1 + 1) % 1, x = m.x + Math.sin(s * .16 * m.s + m.a) * .035, r = (2 + 9 * (1 - m.z)) * d * (.7 + m.s * .5); c.globalAlpha = (.12 + .3 * m.z) * (.55 + .45 * Math.sin(s * .7 * m.s + m.a)) * (.6 + glow * .7) * Math.min(1, y * 5, (1 - y) * 5); c.drawImage(puff, x * W - r, y * Hh - r, r * 2, r * 2); }); };
+  const step = (dt) => { T += dt; while (plan.length && plan[0][0] <= T) plan.shift()[1](); glow += (.3 + .07 * Math.sin(T * 1.3) - glow) * Math.min(1, dt * 2.6); lit.style.opacity = glow.toFixed(3); };
+  let s = 0; const loop = (t) => { if (!on) return; const dt = Math.min(.15, (t - last) / 1000 || 0); last = t; s += dt; step(dt); dust(s); requestAnimationFrame(loop); };
+  const place = () => { const wide = box.clientWidth / box.clientHeight > 1, w = box.clientWidth, h = box.clientHeight, [iw, ih, cx, cy, r] = wide ? [1760, 1000, .5, .4735, .157] : [1080, 1500, .4986, .491, .4347], k = Math.max(w / iw, h / ih); set.style.setProperty('--rx', w / 2 + (cx - .5) * iw * k + 'px'); set.style.setProperty('--ry', h / 2 + (cy - .5) * ih * k + 'px'); set.style.setProperty('--rd', r * iw * k * 2 * 1.022 + 'px'); };
+  new ResizeObserver(() => { place(); H[0] = $('.words', box).offsetHeight; H[1] = week.offsetHeight; high(set.classList.contains('built') ? 1 : 0); }).observe(box);
+  window.__say = (i, t) => { on = false; load(i); while (T < t) step(1 / 60); dust(t); };
+  load(0); if (calm) { while (T < 7.4) step(.05); dust(3); } else watch(box, (o) => { if (o && !on) { on = true; last = performance.now(); requestAnimationFrame(loop); } else if (!o) on = false; }); if (document.fonts) document.fonts.ready.then(() => { H[0] = $('.words', box).offsetHeight; if (!set.classList.contains('built')) high(0); }); }
+
+/* ---------- phones that come up as you get to them, and drift past each other ---------- */
+{ const D = $$('.duo'), live = new Set(); D.forEach((d) => { const f = $('.f', d); let near = false; const inn = new IntersectionObserver((l) => { if (l[0].isIntersecting) { Promise.all($$('img', d).map((i) => i.decode ? i.decode().catch(() => {}) : 0)).then(() => d.classList.add('in')); inn.disconnect(); } }, { rootMargin: '0px 0px -18% 0px' }); inn.observe(d); if (!calm) new IntersectionObserver((l) => { near = l[0].isIntersecting; near ? live.add(d) : live.delete(d); go(); }, { rootMargin: '10% 0px' }).observe(d); });
+  const Q = $('#lit'); { const walk = (e) => [...e.childNodes].forEach((k) => { if (k.nodeType === 3) { const f = document.createDocumentFragment(); k.data.split(/(\s+)/).forEach((w) => { if (!w.trim()) return f.append(w); const s = document.createElement('span'); s.textContent = w; f.append(s); }); k.replaceWith(f); } else walk(k); }); walk(Q); } const S = $$('span', Q);
+  let q = 0; const go = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; const h = innerHeight; live.forEach((d) => { const r = d.getBoundingClientRect(), p = clamp((r.top + r.height / 2) / h, -.2, 1.2) - .5; d.children[0].style.setProperty('--py', (p * -14).toFixed(1) + 'px'); d.children[1].style.setProperty('--py', (p * 46).toFixed(1) + 'px'); });
+    const r = Q.getBoundingClientRect(), a = calm ? 1 : clamp((h * .86 - r.top) / (h * .46 + r.height * .3)); S.forEach((s, i) => s.style.setProperty('--o', calm ? 1 : mix(.17, 1, clamp(a * (S.length + 3) - i, 0, 3) / 3).toFixed(3))); }); }; addEventListener('scroll', go, { passive: true }); addEventListener('resize', go); go();
+  const e = $('.sign'); new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { e.classList.add('in'); o.disconnect(); } }, { rootMargin: '0px 0px -12% 0px' }).observe(e); }
+
+/* ---------- the photos, dealt round ---------- */
+{ const F = $('#fan'), P = [['glow', 'Glow'], ['receipt', 'Receipt'], ['half', 'Half'], ['huge', 'Huge'], ['sticky', 'Sticky notes'], ['poster', 'Poster'], ['bars', 'Bars'], ['light', 'Light']], N = P.length; P.forEach(([f, n]) => F.insertAdjacentHTML('beforeend', `<figure><img src="img/f-${f}.webp" alt="A workout as a photo, the ${n} look" loading="lazy"></figure>`)); const E = $$('figure', F); let at = 0, id = 0;
+  const put = () => E.forEach((e, i) => { let d = (i - at) % N; if (d > N / 2) d -= N; if (d <= -N / 2) d += N; const u = Math.abs(d), s = Math.sign(d); e.style.transform = `translate3d(${s * (u ? 57 + (u - 1) * 24 : 0)}%,${u ? 2 + (u - 1) * 5 : 0}%,0) rotate(${s * Math.min(u, 2) * 8.5}deg) scale(${u ? Math.max(.6, .86 - (u - 1) * .1) : 1})`; e.style.zIndex = 9 - u; e.style.setProperty('--k', u ? .56 : 0); e.style.opacity = u > 1 ? 0 : 1; e.setAttribute('aria-hidden', String(u > 0)); });
+  put(); window.__fan = (i) => { clearInterval(id); at = i; put(); }; if (!calm) watch(F, (o) => { clearInterval(id); if (o) id = setInterval(() => { at = (at + 1) % N; put(); }, 2900); }); }
+
+/* ---------- the colours ---------- */
+{ const C = { ember: ['Ember', '#ff6b35'], gold: ['Gold', '#d3a566'], violet: ['Violet', '#a35aed'], teal: ['Teal', '#36c5b8'], pink: ['Pink', '#ff7eb6'], green: ['Green', '#4fd06b'], graphite: ['Graphite', '#b3b7c1'], chocolate: ['Chocolate', '#b58a7b'] }, box = $('#tiles'), scr = $('#cscr'), sec = $('#colours'), K = Object.keys(C);
+  /* where each icon sits on the squared paper, [column, row], on a phone and on a computer; the dents are the empty ones */
+  const S = [[1, 1, 2, 1], [3, 1, 4, 0], [4, 0, 7, 1], [0, 2, 1, 2], [2, 2, 3, 2], [4, 2, 6, 2], [5, 1, 8, 0], [5, 3, 8, 2]], X = [[2, 0, 1, 0], [0, 0, 9, 1], [1, 3, 5, 1], [3, 3, 0, 1], [0, 0, 6, 0, 1], [0, 0, 9, 3, 1]];
+  const pos = (p, w) => `grid-column:${p[w ? 2 : 0] + 1};grid-row:${p[w ? 3 : 1] + 1}`; box.innerHTML = K.map((k) => `<button type="button" data-k="${k}" aria-label="${C[k][0]}" aria-pressed="false"><img src="img/i-${k}.webp" alt="" loading="lazy"></button>`).join('') + X.map((p) => `<i${p[4] ? ' class="x"' : ''}></i>`).join('');
+  const B = $$('button', box), I = $$('i', box), wide = matchMedia('(min-width:760px)'), fit = () => { [...B, ...I].forEach((e, i) => { e.style.cssText = pos([...S, ...X][i], wide.matches); }); }; fit(); wide.addEventListener('change', fit); let now = -1, id = 0;
+  const wear = (i) => { if (i === now) return; now = i; const k = K[i]; B.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); sec.style.setProperty('--c', C[k][1]); const im = new Image(); im.alt = ''; im.src = `img/c-${k}.webp`; const put = () => { if (now !== i) return; const old = $$('img', scr); im.style.clipPath = old.length && !calm ? 'inset(100% 0 0 0)' : 'none'; scr.append(im); if (old.length && !calm) { void im.offsetWidth; im.style.clipPath = 'inset(0 0 0 0)'; } setTimeout(() => old.forEach((o) => o.remove()), calm ? 0 : 1000); }; (im.decode ? im.decode() : Promise.resolve()).then(put, put); };
+  const roll = () => { clearInterval(id); id = setInterval(() => wear((now + 1) % K.length), 2600); }; B.forEach((b, i) => { b.onclick = () => { wear(i); clearInterval(id); off.add('colours'); }; }); wear(0); window.__wear = (i) => { off.add('colours'); clearInterval(id); wear(i); }; if (!calm) watch($('.grid'), (o) => { clearInterval(id); if (o && !off.has('colours')) roll(); }); }
+
+$('#more').innerHTML = [['time', 'Rest timer', 'Counts down on your Lock Screen.'], ['heat', 'Warm-ups', 'The sets on the way up, worked out.'], ['link', 'Supersets', 'Two lifts lit, back and forth.'], ['down', 'Drop sets', 'One press under any set.'], ['paste', 'Paste a program', 'From a message or a note.'], ['run', 'Cardio and classes', 'Logged beside your lifting.'], ['heart', 'Apple Health', 'Workouts and body weight.'], ['scale', 'Kilos or pounds', 'Switch any time.']].map(([k, b, t]) => `<li>${svg(k)}<b>${b}</b>${t}</li>`).join('');
+}

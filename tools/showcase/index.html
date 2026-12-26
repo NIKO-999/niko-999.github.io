@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Solva showcase site</title>
+<meta name="claude:search" content="A scrolling website mock-up for Solva, a workout log for iPhone. Black page with ember orange light, 3D iPhones that turn as you pick a tab, a self-playing scene where a sentence becomes a training week, pairs of phones that rise as you scroll, share cards, medals, a Watch and a grid of app colours. Also known as a landing page or product showcase.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#000">
+<meta name="description" content="Solva is a workout log for iPhone. It remembers every set and tells you what to beat.">
+<link rel="preload" href="Inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="page.css"><script>document.documentElement.className = 'js'</script></head><body>
+
+<header id="nav"><div><a class="me" href="#top" aria-label="Solva, back to the top"><img src="img/i-ember.webp" alt="" width="30" height="30"><b>Solva</b></a>
+<a class="get" href="https://apps.apple.com/app/id6833453418" target="_blank" rel="noopener">Download</a>
+<button id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button></div>
+<nav id="links" hidden><a href="#describe">Describe your split</a><a href="#training">Training</a><a href="#progress">Progress</a><a href="#friends">Friends</a><a href="#share">Share</a><a href="#cycle">Cycle</a><a href="#colours">Colours</a></nav></header>
+
+<main id="top">
+<section class="hero">
+  <h1 class="sr">Solva, a workout log for iPhone</h1>
+  <div class="tabs" id="tabs" role="group" aria-label="See a part of the app"></div>
+  <div class="stage" id="stage"><div class="arcs" aria-hidden="true"></div><canvas id="phones" role="img" aria-label="Solva on six iPhones. The one in front changes with the buttons above."></canvas></div>
+</section>
+
+<div class="page">
+<section id="describe" class="part">
+  <header class="h"><span class="e"><i><svg><use href="#k-spark"/></svg></i>Describe your split</span><h2>Say how you train. <em>Get your whole week.</em></h2><p>Type it the way you would say it. Solva reads the split, the days and the goal, then builds the week from its own library of 319 exercises.</p></header>
+  <div class="scene" id="scene" role="img" aria-label="A sentence is typed: push pull legs, 6 days a week, full growth. Solva turns it into a week: Push A, Pull A, Legs A, Push B, Pull B, Legs B and a rest day."><div class="set" aria-hidden="true">
+    <picture><source media="(min-width:760px)" srcset="img/gym-w.webp"><img class="gym" src="img/gym-t.webp" alt=""></picture>
+    <picture><source media="(min-width:760px)" srcset="img/gym-w-light.webp"><img class="gym lit" src="img/gym-t-light.webp" alt=""></picture>
+    <i class="orb"></i><canvas class="dust"></canvas>
+    <div class="ph fl1"><img src="img/p-blank.webp" alt=""><div class="scr" data-at="blank"><img src="img/say.webp" alt=""><img class="sheet" alt=""></div></div>
+    <div class="glass fl2"><div class="gt"><i class="ic"><svg><use href="#k-spark"/></svg></i><span class="tt"><b>Describe your split</b><b>Your split</b></span><i class="go"><svg class="up"><use href="#k-up"/></svg><svg class="ok"><use href="#k-tick"/></svg></i></div>
+      <div class="gb"><div class="words"><p></p><div class="got"></div></div><ol class="week"></ol></div></div>
+  </div></div>
+</section>
+
+<section id="training" class="part">
+  <header class="h"><span class="e"><i><svg><use href="#k-bar"/></svg></i>Training</span><h2>Then every set <em>has a number to beat.</em></h2><p>Last time’s weight and reps sit beside each box. The coach works out the next step, and one press fills it in.</p></header>
+  <div class="cards">
+    <article class="c"><div class="pic"><div class="duo"><img class="b" src="img/p-home.webp" alt="Today’s workout in Solva"><img class="f" src="img/p-coach.webp" alt="A hack squat being logged, with last time’s sets beside it"></div><div class="chip" style="--y:16%"><i><svg><use href="#k-spark"/></svg></i><span><b>150 × 9</b>Coach’s next set</span></div></div><h3>Workouts</h3><p>Tick a set and the rest timer starts itself. Supersets, drop sets and warm-ups are one press away.</p></article>
+    <article class="c"><div class="pic"><div class="duo"><img class="b" src="img/p-plans.webp" alt="The Chest and Delts plan, its muscles lit" loading="lazy"><img class="f" src="img/p-plan.webp" alt="What the plan trains and how often" loading="lazy"></div></div><h3>Training plans</h3><p>Sixteen ready to go. Each one shows the muscles it trains and the week it takes before you start.</p></article>
+    <article class="c wide"><div class="pic"><div class="duo watch"><img class="b" src="img/w-back.webp" alt="The rest timer on Apple Watch" loading="lazy"><img class="f" src="img/w-front.webp" alt="A set ready to log on Apple Watch" loading="lazy"></div></div><div><h3>Apple Watch</h3><p>Leave the phone in your bag. The weight, the reps and the rest are already on your wrist, so all you do is press Done.</p></div></article>
+  </div>
+</section>
+
+<section id="progress" class="part">
+  <header class="h"><span class="e"><i><svg><use href="#k-up2"/></svg></i>Progress</span><h2>See which lifts <em>are really moving.</em></h2><p>Every exercise is sorted into going up, stuck or holding, so you know what to change and what to leave alone.</p></header>
+  <div class="cards">
+    <article class="c"><div class="pic"><div class="duo"><img class="b" src="img/p-trend.webp" alt="Sixteen lifts going up" loading="lazy"><img class="f lift" src="img/card-graph.webp" alt="The last three hack squat sessions, five kilos up each time" loading="lazy"></div><div class="chip" style="--y:20%"><i><svg><use href="#k-up2"/></svg></i><span><b>+8.1%</b>Hack squat</span></div></div><h3>Strength</h3><p>The last sessions of any lift side by side, with what you added each time.</p></article>
+    <article class="c"><div class="pic"><div class="duo"><img class="b" src="img/p-cal.webp" alt="October on the calendar, every workout lit" loading="lazy"><img class="f" src="img/p-freeze.webp" alt="Streak freezes" loading="lazy"></div><div class="chip" style="--y:17%"><i><svg><use href="#k-fire"/></svg></i><span><b>79 weeks</b>in a row</span></div></div><h3>Streaks</h3><p>Weeks in a row on your goal. A freeze covers the one you are away for.</p></article>
+    <article class="c"><div class="pic"><div class="duo"><img class="b" src="img/p-month-track.webp" alt="September in Solva: sessions, sets, weight and hours" loading="lazy"><img class="f" src="img/p-month-pr.webp" alt="Fifteen new records in September" loading="lazy"></div></div><h3>Your month</h3><p>Sessions, sets, hours and new records, played back to you when the month is done.</p></article>
+    <article class="c"><div class="pic"><div class="duo gold"><img class="b" src="img/p-badges-l.webp" alt="The Legendary shelf" loading="lazy"><img class="f" src="img/p-medal.webp" alt="The medal for a million kilos moved" loading="lazy"></div></div><h3>Medals</h3><p>Move a million kilos and a lion hauls the ship ashore. The big ones are solid, and turn in your hand.</p></article>
+  </div>
+</section>
+
+<section class="part dots"><p class="lit" id="lit">“I’ll go tomorrow.” Easy to skip on your own. <em>Then your friends showed up.</em></p></section>
+
+<section id="friends" class="part">
+  <header class="h"><span class="e"><i><svg><use href="#k-two"/></svg></i>Friends</span><h2>Everyone’s week, <em>in one ring.</em></h2><p>See who trained, who is training right now, and who still has some to go.</p></header>
+  <div class="cards"><article class="c wide"><div class="pic"><div class="duo tan"><img class="b" src="img/p-friends.webp" alt="Five friends’ weeks in one ring" loading="lazy"><img class="f" src="img/p-friend.webp" alt="You against Maya" loading="lazy"></div><div class="chip" style="--y:15%"><i class="on"></i><span><b>Maya</b>Training now</span></div></div><div><h3>Side by side</h3><p>Open a friend to put your week against theirs: workouts, sets, weight and streak.</p></div></article></div>
+</section>
+
+<section id="share" class="part share">
+  <div class="fan" id="fan"><div class="arcs" aria-hidden="true"></div></div>
+  <h2>Share <em>your lifts</em></h2><p>Every workout becomes a photo. Pick a look and post it.</p>
+</section>
+
+<section id="cycle" class="part">
+  <header class="h"><span class="e"><i><svg><use href="#k-drop"/></svg></i>Cycle</span><h2>Train with <em>your cycle.</em></h2><p>Log a period or a symptom in a press. When it is a hard day the weights hold. When it is a good one, the coach says to use it.</p></header>
+  <div class="cards"><article class="c wide"><div class="pic"><div class="duo"><img class="b" src="img/p-cycle.webp" alt="Seventeen days until the next period" loading="lazy"><img class="f" src="img/p-cyclelog.webp" alt="Symptoms logged in a press" loading="lazy"></div></div><div><h3>Period and symptoms</h3><p>A ring for where you are, a press for how you feel, and one line on what to do with today.</p></div></article></div>
+</section>
+
+<section id="colours" class="part cols">
+  <header class="h"><span class="e"><i><svg><use href="#k-pal"/></svg></i>Colours</span><h2>Eight colours. <em>Pick yours.</em></h2><p>The app, the widgets and the icon on your Home Screen all change together.</p></header>
+  <div class="grid"><div class="tiles" id="tiles" role="group" aria-label="The app’s colours"></div><div class="ph cph"><img src="img/p-blank-l.webp" alt="" loading="lazy"><div class="scr" data-at="blank-l" id="cscr" role="img" aria-label="A training plan in the colour you picked"></div></div></div>
+</section>
+
+<section class="part more"><h2>Everything else <em>is already in there.</em></h2><ul id="more"></ul></section>
+</div>
+
+<section class="end" id="end"><h2>Your next set <em>starts here.</em></h2><div class="sign"><img src="img/i-ember.webp" alt="" width="84" height="84"><span><b>Solva</b></span></div>
+<footer><a href="https://niko-999.github.io/lift/privacy.html" target="_blank" rel="noopener">Privacy</a><a href="https://niko-999.github.io/solva/body/LICENSE.txt" target="_blank" rel="noopener">Credits</a><span>The record on every screen is made up.</span></footer></section>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="k-spark" viewBox="0 0 24 24"><path d="M11 3.500l1.900 5.100 5.100 1.900-5.100 1.900L11 17.500l-1.900-5.100L4 10.500l5.100-1.900zM18.500 15l.9 2.600 2.600.9-2.600.9-.9 2.600-.9-2.600-2.600-.9 2.600-.9z"/></symbol>
+<symbol id="k-bar" viewBox="0 0 24 24"><path d="M3 12h1.500M19.500 12H21M9 12h6M6.500 7.500v9M9 5.500v13M15 5.500v13M17.500 7.500v9M4.500 10v4M19.500 10v4"/></symbol>
+<symbol id="k-day" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3.500"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></symbol>
+<symbol id="k-list" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 3.500h6V6H9zM8.500 11h7M8.500 15.500h4.500"/></symbol>
+<symbol id="k-up2" viewBox="0 0 24 24"><path d="M3.500 17l5.500-5.500 4 4L20.500 8M15 7.500h5.500V13"/></symbol>
+<symbol id="k-up" viewBox="0 0 24 24"><path d="M12 19V5.500M6 11l6-6 6 6"/></symbol>
+<symbol id="k-tick" viewBox="0 0 24 24"><path d="M5.500 12.500l4.300 4.300L18.500 8"/></symbol>
+<symbol id="k-fire" viewBox="0 0 24 24"><path d="M12 3.500c.8 3.600 5.500 5.300 5.500 10.300A5.600 5.600 0 0 1 12 19.500a5.600 5.600 0 0 1-5.500-5.700c0-2.200 1-3.500 2.200-4.800.4 1.300 1 1.900 1.800 2.300-.3-2.900.1-5.600 1.500-7.800z"/></symbol>
+<symbol id="k-two" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.800 19.500c.5-3.600 3-5.500 6.200-5.500s5.700 1.900 6.200 5.500M15.500 5.300a3.500 3.500 0 0 1 0 6.400M17.800 14.600c2 .8 3.100 2.500 3.400 4.900"/></symbol>
+<symbol id="k-drop" viewBox="0 0 24 24"><path d="M12 3.500c3.500 4.300 6 7.200 6 10.500a6 6 0 0 1-12 0c0-3.300 2.500-6.200 6-10.500z"/></symbol>
+<symbol id="k-pal" viewBox="0 0 24 24"><path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 2-1 1.600-2.200-.5-1.500.4-2.800 2-2.800h1.900c1.900 0 3-1.300 3-3.300 0-4.800-3.800-8.700-8.500-8.700zM8 11.500h.01M11 7.500h.01M15.500 8.500h.01"/></symbol>
+<symbol id="k-time" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/></symbol>
+<symbol id="k-link" viewBox="0 0 24 24"><path d="M9.500 14.500l5-5M8 11l-2.300 2.300a3.500 3.500 0 0 0 5 5L13 16M16 13l2.300-2.300a3.500 3.500 0 0 0-5-5L11 8"/></symbol>
+<symbol id="k-down" viewBox="0 0 24 24"><path d="M4 6h7M4 12h5M4 18h3M17 5v13.500M12.500 14l4.500 4.500 4.500-4.500"/></symbol>
+<symbol id="k-heat" viewBox="0 0 24 24"><path d="M4 19V15M9.300 19v-7M14.700 19V8.500M20 19V5"/></symbol>
+<symbol id="k-paste" viewBox="0 0 24 24"><path d="M15.500 8.500V6A2.500 2.500 0 0 0 13 3.500H6.500A2.500 2.500 0 0 0 4 6v6.500A2.500 2.500 0 0 0 6.500 15h2"/><rect x="8.500" y="8.500" width="11.500" height="12" rx="2.500"/></symbol>
+<symbol id="k-heart" viewBox="0 0 24 24"><path d="M12 20c-5-3.600-8-6.500-8-10.200A4.300 4.300 0 0 1 12 7.500a4.300 4.300 0 0 1 8 2.300C20 13.500 17 16.400 12 20z"/></symbol>
+<symbol id="k-run" viewBox="0 0 24 24"><path d="M3 12.500h4l2.500-6 4.500 11 2.500-5H21"/></symbol>
+<symbol id="k-scale" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10.500a5.500 5.500 0 0 1 8 0l-2.500 2.500h-3zM12 10l1-2"/></symbol>
+</defs></svg>
+<script src="three.min.js" defer></script><script src="phone3d.js" defer></script><script src="page.js" defer></script>
+</body></html>
