@@ -13,7 +13,7 @@ Asked for on 26 December 2026 with sixteen screenshots: fifteen of a coaching si
 | Squared paper with the apps they connect to | Squared paper with Solva's eight icons. Press one and the plan on the phone takes its colour |
 | Quotes from customers on dotted paper | The owner's own lines from the track ("I'll go tomorrow."), lit as you scroll. No quote is made up |
 | A count of coaches | Nothing. No figure without a source; 319 exercises and sixteen plans are counted in the app |
-| Start for free, over and over | Download, once, in the bar, as on the live site |
+| Start for free, over and over | Download, once, in the bar: the live site's own button, on request, an orange word and an arrow in place of a white box |
 
 - **Every screen is the real app** over an invented record, and the page says so at its foot. `../appstore/screens.js` makes most of them and `screens.js` the rest. The week in the scene is the app's own answer to that sentence; only the reading is answered here in place of the server.
 - **The small headings under a picture are orange**, on request ("so it stands out more"). The names in the last list are white: they were tried in orange and turned down, because the icon over each one is orange already.
