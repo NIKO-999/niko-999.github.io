@@ -107,3 +107,9 @@ footer{position:relative;z-index:1;max-width:1240px;margin:auto;padding:30px var
 /* room for two lines where one of them needs it, so that nothing under it moves */
 @media(max-width:619px){.lvs{min-height:3em}.won{min-height:84px}}
 @media(max-width:359px){.ans{min-height:158px}.log{min-height:262px}}
+/* the clear cards: the same deck, with room between so that none is seen through another, and the light behind them */
+.decks{position:relative}.decks .fan{transition:opacity .38s .17s,transform .6s .12s var(--ease),visibility 0s}.decks .off{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.965);transition:opacity .2s,transform .3s,visibility 0s .3s}.fan.cds{position:absolute;left:0;right:0;top:0}
+.cds::before{content:'';position:absolute;left:50%;top:50%;width:min(150vw,900px);height:118%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--a) 62%,transparent),color-mix(in srgb,var(--a) 22%,transparent) 52%,transparent);pointer-events:none}
+.fan.cds button{top:50%;height:auto;aspect-ratio:auto;border-radius:0;box-shadow:none;margin:0;background:none}.cds img{height:auto;border-radius:0;object-fit:fill;display:block;transition:opacity .4s}.cds img+img{position:absolute;inset:0;opacity:0}.cds.lt img{opacity:0}.cds.lt img+img{opacity:1}
+#shk{justify-content:center;margin-top:18px}
+@media(max-width:374px){#shk{gap:6px;margin-inline:-10px}#shk button{padding:0 12px;font-size:14px}}
