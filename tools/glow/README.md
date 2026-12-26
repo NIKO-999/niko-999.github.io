@@ -37,6 +37,16 @@ What slowed Safari's engine most, and is not to come back: a `drop-shadow` filte
 
 None of these is an iPhone. Try it on one before it goes anywhere.
 
+## If it is to go live
+
+Nothing here is on the web. The owner has to say so first, and then:
+
+- the files in `site/` take the place of the page in `solva/`, whose other files `tools/instagram` and the ads still use
+- `<link rel="canonical">` and `og:url` for solvas.app, `og:image` as a full address, and an `apple-touch-icon`
+- the `claude:search` line comes out: it is only for the private preview
+- Credits: this page has neither the Earth nor the body pictures, whose licences ask for that link, so Privacy alone is enough. Bring either back and Credits comes with it
+- try it on a real iPhone, in Safari, first
+
 ## What was asked for, and turned down
 
 - It scrolls. A page pinned in place and played like a video was turned down.
