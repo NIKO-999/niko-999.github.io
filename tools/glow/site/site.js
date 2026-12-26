@@ -18,7 +18,7 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float u=min(R.x,R.y*.9);vec2 q=(p-L)/(u*S.x);
  float w=n(q*1.7+vec2(t*.05,-t*.09))*.6+n(q*3.6+vec2(-t*.07,-t*.16)+4.)*.4;q*=.82+.36*w;q.y*=1.12;float d=dot(q,q);
  float g=exp(-d*7.5)*.40+exp(-d*2.4)*.085;float k=g*S.y*(.62+.76*w);
- vec3 c=vec3(1.,.235,.055)*k+vec3(1.,.60,.32)*k*k*.9;
+ vec3 c=vec3(1.,.225,.05)*k+vec3(1.,.40,.15)*k*k*.9;
  vec2 m=(p-M)/(u*.42);c+=vec3(1.,.25,.07)*exp(-dot(m,m)*3.6)*S.w*.5;
  c*=S.z;c=c/(1.+c*.55);c+=(h(p+fract(t)*61.)-.5)/210.;gl_FragColor=vec4(c,1.);}`));
   gl.linkProgram(p); gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(gl.getAttribLocation(p, 'a')); U = {}; for (const k of 'RLMSt') U[k] = gl.getUniformLocation(p, k); }
