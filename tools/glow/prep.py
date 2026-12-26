@@ -16,6 +16,7 @@ f = Image.new('RGB', (1206, 2609), bg); f.paste(h, (0, 0)); f.resize((904, 1956)
 for n in ('e0', 'e1', 'e2', 'f0', 'f1', 'f2'):
     im = Image.open(R + n + '.png').convert('RGB'); rnd(im, 54).save(O + n + '.webp', quality=90, method=6); print(n, im.size)
 q = Image.open(R + 'e2.png').convert('RGB'); X, Y = round(q.width * .901), round(q.height * .548); q.crop((X - 62, Y - 62, X + 62, Y + 62)).save(O + 'tick.webp', quality=92)   # a pressed tick, for the last set: the app folds the card up before anybody can photograph it
+for n in ('Glow', 'Bars', 'Notebook', 'Light', 'Sticky', 'Receipt', 'Half'): Image.open(R + 'ph-' + n + '.png').convert('RGB').resize((600, 1067), 1).save(O + 'p-' + n.lower() + '.webp', quality=84, method=6)
 M = 'st52 sq11 v5m fb7 stormc drakefire leviathan sq5 v1m rp500k sq6 fb4 atlas wo365 sq8 sets20k rp100k dawn'.split(); t = open(ROOT + 'lift/index.html').read(); W = []
 KG = {'sq5': 200, 'sq6': 180, 'sq8': 240, 'sq11': 300, 'fb4': 140, 'fb7': 200}
 for m in M:
