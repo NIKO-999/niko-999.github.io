@@ -69,6 +69,11 @@ Single-file apps that share a design system:
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
   of icons under headings was not liked. An odd one out is a full row, never a hole.
+  ANOTHER MACHINE IS ONE RECORD HOWEVER THE EXERCISE IS SPELLED, on report: a split saying
+  "Tricep push downs" made its own copy of "Triceps pushdowns", and every machine logged on
+  the first said Not used yet. `lfExKey` reads a name without spaces, dashes and plurals;
+  `lfMachJoin` runs whenever a record is read and moves the sets to one. It joins marked
+  machines only, never two exercises of your own.
   Manage (Your splits, `lfProgManage`) is a line a split, on request ("cleaner"):
   a press opens the exercise menu's card of icons (`lfMenuPop`) with Share, Rename
   and Remove, where each split had been a card with its own buttons, fourteen in
