@@ -15,8 +15,9 @@ $$('.arcs').forEach((a) => { const c = (x, y, r, o) => `<circle cx="${x}" cy="${
   watch(a.parentElement, (on) => $$('svg', a).forEach((s) => { s.style.animationPlayState = on ? 'running' : 'paused'; })); });
 
 /* ---------- a moving screen laid on a photographed phone, corner to corner ---------- */
-const AT = { blank: [[.21899, .07975], [.86769, .0694], [.80006, .94873], [.13876, .92306]], 'blank-l': [[.13328, .0681], [.77968, .0777], [.85777, .92136], [.20224, .94958]] };
-const lay = (s) => { const p = s.parentElement, w = p.clientWidth, h = w * 1560 / 900, Q = AT[s.dataset.at].map(([a, b]) => [a * w, b * h]), A = [], b = [], w0 = 402, h0 = 869.5; if (!w) return;
+const AT = { blank: [[.21899, .07975], [.86769, .0694], [.80006, .94873], [.13876, .92306]], 'blank-l': [[.13328, .0681], [.77968, .0777], [.85777, .92136], [.20224, .94958]],
+  back: [[.08442, .00841], [.98130, .03321], [.95239, .98507], [.04494, .98755]], front: [[.13788, .01001], [.96226, .02053], [.83945, .99289], [.01093, .95248]] }, TALL = { back: 2.0727, front: 1.9234 };
+const lay = (s) => { const p = s.parentElement, w = p.clientWidth, h = w * (TALL[s.dataset.at] || 1560 / 900), Q = AT[s.dataset.at].map(([a, b]) => [a * w, b * h]), A = [], b = [], w0 = 402, h0 = 869.5; if (!w) return;
   [[0, 0], [w0, 0], [w0, h0], [0, h0]].forEach(([x, y], i) => { const [X, Y] = Q[i]; A.push([x, y, 1, 0, 0, 0, -x * X, -y * X], [0, 0, 0, x, y, 1, -x * Y, -y * Y]); b.push(X, Y); });
   for (let i = 0; i < 8; i++) { let m = i; for (let k = i + 1; k < 8; k++) if (Math.abs(A[k][i]) > Math.abs(A[m][i])) m = k; [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]]; for (let k = 0; k < 8; k++) if (k !== i) { const f = A[k][i] / A[i][i]; for (let j = i; j < 8; j++) A[k][j] -= f * A[i][j]; b[k] -= f * b[i]; } }
   const [a, c, e, d, f, g, i, j] = b.map((v, k) => v / A[k][k]); s.style.transform = `matrix3d(${[a, d, 0, i, c, f, 0, j, 0, 0, 1, 0, e, g, 0, 1].map((v) => +v.toFixed(9))})`; s.style.visibility = 'visible'; };
@@ -30,7 +31,7 @@ $$('.scr').forEach((s) => { new ResizeObserver(() => lay(s)).observe(s.parentEle
     ['Cycle', 'drop', 'cycle', 'Where you are, and how you feel today.', [.71, .13, .9, -20, -4], [['v-feel', 3, 37, 59, -2.5, -80, 1, 'card']]],
     ['Progress', 'up2', 'trend', 'What is going up, and by how much.', [.29, -.16, .88, 21, 3], [['grow', 26, 6, 72, 2, 70, 0, 'card']]],
     ['Plans', 'list', 'plans', 'Sixteen plans, ready to go.', [.5, -.2, .82, 0, 0], [['po-8', 0, 6, 45, -5, -80, 0, 'poster'], ['po-5', 55, 6, 45, 5, 80, 0, 'poster']]],
-    ['Friends', 'two', 'friends', 'Everyone’s week, and yours against it.', [.4, .03, .92, 15, 3], [['v-versus', 23, 43, 75, 2, 80, 1, 'card']]]];
+    ['Friends', 'two', 'friends', 'Everyone’s week, and yours against it.', [.4, .03, .92, 15, 3], [['v-versus', 36, 40, 61, 2, 80, 1, 'card']]]];
   const N = T.length, box = $('#tabs'), stage = $('#stage'), cv = $('#phones'), back = $('.sc.back'), front = $('.sc.front');
   box.innerHTML = T.map(([n, k], i) => `<button type="button" aria-pressed="${!i}">${svg(k)}${n}</button>`).join(''); const B = $$('button', box);
   const bits = T.map((q) => q[5].map(([f, x, y, w, r, from, inFront, kind], j) => { const e = document.createElement('img'); e.alt = ''; e.className = kind; e.src = `img/${f}.webp`; e.style.cssText = `--x:${x}%;--y:${y}%;--w:${w}%;--r:${r}deg;--f:${from}px;--l:${.34 + j * .1}s`; (inFront ? front : back).append(e); return e; }));
@@ -145,12 +146,13 @@ const MYTHIC = [['st52', 'Unbroken', 'Your weekly goal, 52 weeks running.'], ['s
 /* ---------- the pieces ---------- */
 /* a film is laid over its own picture only once it is really moving, so with films refused (Low Power Mode) the picture stands there, whole */
 $$('.film').forEach((f) => { const v = $('video', f); if (calm) return; v.addEventListener('timeupdate', () => { if (v.currentTime > .02 && !v.paused) f.classList.add('on'); }); new IntersectionObserver((l) => { const o = l[0].isIntersecting; if (o && !v.src) v.src = `img/v-${f.dataset.film}.mp4`; if (o) { const p = v.play(); if (p) p.catch(() => f.classList.remove('on')); } else if (v.src) v.pause(); }, { rootMargin: '4% 0px' }).observe(f); });
+/* the small card on a pair comes up when what it says has happened in the film, and goes with it; with no film it is simply there. The rest timer counts from the last set ticked, as the app's does */
+$$('.pair .chip').forEach((c) => { const box = c.closest('.pair'), v = $('video', box), at = +c.dataset.at, clock = c.classList.contains('rest') && $('b', c), up = (o) => c.classList.toggle('up', o); if (calm) return up(true); let q = 0, idle = 0;
+  const f = () => { const t = v.currentTime, d = v.duration || 99; if (v.paused || !v.src) { if (++idle > 90) up(true); } else { idle = 0; up(t > at && t < d - .75); if (clock) { const s = 120 - Math.floor(t - (t > 3.1 ? 3.1 : at)); clock.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); } } q = requestAnimationFrame(f); };
+  watch(box, (o) => { cancelAnimationFrame(q); idle = 0; if (o) q = requestAnimationFrame(f); }); });
 { /* t runs from 0 to d seconds and round again, only while it is on screen */
   const run = window.__run = {}, play = (q, name, d, fn) => { const e = $(q); let on = false, raf = 0, last = 0, t = 0; const f = (n) => { raf = 0; t += clamp((n - last) / 1000, 0, .05); last = n; if (t >= d) t -= d; fn(t); if (on) raf = requestAnimationFrame(f); }; run[name] = (v) => { on = false; cancelAnimationFrame(raf); raf = 0; t = v; fn(v); }; fn(0); if (!calm) watch(e, (o) => { on = o && t >= 0; if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(f); } }); }, io = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
-  /* the wall goes round because each side is there twice */
-  { const w = $('.p-wall'); $$('.wall>div', w).forEach((c) => { [...c.children].forEach((i) => { const q = i.cloneNode(); c.append(q); }); }); if (!calm) watch(w, (o) => w.classList.toggle('on', o)); }
-  { const F = $$('.p-w img:not(.base)'); let was = 0; play('.p-w', 'watch', 10.4, (t) => { const i = calm ? 0 : Math.floor(t / 2.6); if (i !== was) { F[was].classList.remove('on'); F[i].classList.add('on'); was = i; } }); }
-  { const d = $('.dial'); play('.p-dial', 'dial', 7, (t) => { const a = calm ? 1 : 1 - Math.pow(1 - clamp((t - .5) / 1.9), 2.2), out = io(t / .5) * (1 - io((t - 6.4) / .5)); d.style.setProperty('--d', (a * 372).toFixed(1)); d.style.opacity = calm ? 1 : out; }); }
+  { const F = $$('.p-w>img:not(.base)'); let was = 0; play('.p-w', 'watch', 10.4, (t) => { const i = calm ? 0 : Math.floor(t / 2.6); if (i !== was) { F[was].classList.remove('on'); F[i].classList.add('on'); was = i; } }); }
   { const box = $('.p-tale'), dr = $('.drum'), L = $$('img', dr), n = L.length; const size = () => dr.style.setProperty('--pw', (box.clientWidth * .64).toFixed(1) + 'px'); new ResizeObserver(size).observe(box); size();
     play('.p-tale', 'tale', n * 2.7, (t) => { const x = calm ? 3 : Math.floor(t / 2.7) + io((t % 2.7 - 1.85) / .85), w = box.clientWidth * .64; L.forEach((e, i) => { let d = (i - x) % n; if (d > n / 2) d -= n; if (d < -n / 2) d += n; const u = Math.abs(d), s = Math.sign(d), m = Math.min(1, u); e.style.visibility = u > 1.7 ? 'hidden' : 'visible'; e.style.zIndex = 9 - Math.round(u * 3); e.style.transform = `translate3d(${(d * w * .86).toFixed(1)}px,0,${(-m * w * .42).toFixed(1)}px) rotateY(${(-s * m * 38).toFixed(2)}deg)`; e.style.opacity = (1 - .5 * m).toFixed(3); }); }); } }
 

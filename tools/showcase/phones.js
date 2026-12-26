@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const DIR = process.env.DIR || '.', RAW = DIR + '/raw', OUT = DIR + '/ph', ROOT = path.join(__dirname, '../..'), W = 900, H = 1560, PH = .9;
 const L = [3, 17, -2], R = [4, -21, 3], uri = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('base64');
-const JOBS = [['mythics', L], ['blank', [6, -19, 3]]];
+const JOBS = [['mythics', L], ['blank', [6, -19, 3]], ['blank', [2, 13, 1], 'back'], ['blank', [3, -14, 4], 'front']];   // the last two are the pair under each feature: the one behind nearly upright, the one in front leaning a little, both turned just enough to show the metal
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const only = process.argv[2] ? process.argv[2].split(',') : null, b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
