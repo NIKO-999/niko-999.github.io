@@ -1,0 +1,31 @@
+/* SOMEBODY WHO PRESSES EVERYTHING TOO FAST. After it all the page has to agree with itself.   node hammer.js */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, 'site');
+const MT = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+(async () => {
+  const s = http.createServer((q, r) => { const f = path.join(root, q.url.replace(/\/$/, '/index.html')); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': MT[path.extname(f)] || 'x' }); setTimeout(() => r.end(b), /e1|e2|f1/.test(q.url) ? 400 : 0); }); }).listen(0);
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true }); let bad = 0;
+  p.on('pageerror', (e) => { bad++; console.log('ERR', e.message); });
+  const ok = (n, v, x) => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, v ? '' : JSON.stringify(x)); };
+  await p.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
+  await p.goto('http://127.0.0.1:' + s.address().port + '/'); await p.waitForTimeout(900);
+  const at = async (id, o) => { await p.evaluate(([i, o]) => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, document.getElementById(i).offsetTop + innerHeight * o); }, [id, o]); await p.waitForTimeout(900); };
+  await at('workout', .2);
+  await p.evaluate(async () => { const K = [...document.querySelectorAll('.tk')], z = (m) => new Promise((r) => setTimeout(r, m)); for (let i = 0; i < 40; i++) { K[[0, 1, 0, 1, 2, 2, 0][i % 7]].click(); await z(37); } });
+  await p.waitForTimeout(3000);
+  let r = await p.evaluate(() => { const n = [...document.querySelectorAll('.tk')].filter((k) => k.getAttribute('aria-pressed') === 'true').length, a = document.querySelector('#cA').getAttribute('src'), c = document.querySelector('#cB'), d = document.querySelector('#card'); return { n, a, over: getComputedStyle(c).opacity, cls: d.className, op: getComputedStyle(d).opacity }; });
+  ok('the picture of the set is the number of ticks', r.a.endsWith(r.n + '.webp'), r); ok('nothing is left lying over it, and the card is there', r.over === '0' && r.op === '1' && r.cls === 'card', r);
+  await at('split', .3); await p.waitForTimeout(4500);
+  await p.evaluate(async () => { const K = [...document.querySelectorAll('.d button:not([disabled])')], z = (m) => new Promise((r) => setTimeout(r, m)); for (let i = 0; i < 30; i++) { K[i * 5 % 6].click(); await z(60); } }); await p.waitForTimeout(1200);
+  r = await p.evaluate(() => ({ open: document.querySelectorAll('.d.op').length, said: document.querySelectorAll('.d [aria-expanded=true]').length })); ok('one day open at most, and it says so', r.open <= 1 && r.open === r.said, r);
+  await at('cycle', .3); await p.evaluate(async () => { const K = [...document.querySelectorAll('#feel button')], z = (m) => new Promise((r) => setTimeout(r, m)); for (let i = 0; i < 40; i++) { K[i * 3 % 7].click(); await z(25); } }); await p.waitForTimeout(700);
+  r = await p.evaluate(() => ({ on: [...document.querySelectorAll('#feel [aria-pressed=true]')].map((e) => e.textContent), b: document.querySelector('#ans b').textContent, p: document.querySelector('#ans p').textContent, op: getComputedStyle(document.querySelector('#ans')).opacity })); ok('one or two feelings, and an answer to them', r.on.length > 0 && r.on.length < 3 && r.b && r.p && r.op === '1', r);
+  await at('share', .1); await p.evaluate(async () => { const K = [...document.querySelectorAll('#fan button')], z = (m) => new Promise((r) => setTimeout(r, m)); for (let i = 0; i < 30; i++) { K[i * 3 % 7].click(); await z(40); } }); await p.waitForTimeout(1800);
+  r = await p.evaluate(() => { const f = [...document.querySelectorAll('#fan button')].sort((a, b) => b.style.zIndex - a.style.zIndex)[0], q = f.getBoundingClientRect(); return { front: f.getAttribute('aria-label'), look: document.querySelector('#look').textContent, mid: Math.round(q.x + q.width / 2 - 195), t: f.style.transform }; }); ok('one photo square in the middle, and its name under it', r.front === r.look && Math.abs(r.mid) <= 1, r);
+  await at('month', .3); await p.evaluate(async () => { const K = [...document.querySelectorAll('.cal button')], z = (m) => new Promise((r) => setTimeout(r, m)); for (let i = 0; i < 30; i++) { K[i * 7 % 23].click(); await z(30); } }); await p.waitForTimeout(600);
+  r = await p.evaluate(() => ({ on: [...document.querySelectorAll('.cal [aria-pressed=true]')].map((e) => e.textContent.trim()), h: document.querySelector('#log h3').textContent })); ok('one day lit, and its workout under it', r.on.length === 1 && r.h.includes(' ' + r.on[0] + ' October'), r);
+  await at('medals', .15); await p.evaluate(async () => { const K = [...document.querySelectorAll('.wall button')], z = (m) => new Promise((r) => setTimeout(r, m)); for (let i = 0; i < 30; i++) { K[i * 5 % 18].click(); await z(30); } }); await p.waitForTimeout(600);
+  r = await p.evaluate(() => ({ on: [...document.querySelectorAll('.wall [aria-pressed=true]')].map((e) => e.getAttribute('aria-label')), h: document.querySelector('#won b').textContent })); ok('one medal lit, and its name under it', r.on.length === 1 && r.on[0] === r.h, r);
+  await p.evaluate(async () => { const z = (m) => new Promise((r) => setTimeout(r, m)); for (let i = 0; i < 9; i++) { document.querySelector('#mn').click(); await z(40); } }); await p.waitForTimeout(600); await p.keyboard.press('Escape'); await p.waitForTimeout(500);
+  r = await p.evaluate(() => ({ o: document.querySelector('#bar').classList.contains('open'), b: document.body.style.overflow })); ok('the menu shuts and lets the page go', !r.o && !r.b, r);
+  console.log(bad ? bad + ' wrong' : 'all right'); await b.close(); s.close();
+})();
