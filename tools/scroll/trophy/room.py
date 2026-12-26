@@ -1,5 +1,6 @@
 """THE TROPHY ROOM (Blender, Cycles): a black hall, a stone plinth each side, and the app's own medals on them (export.js), each under one light.
-     M=<export.js's folder> PYTHONPATH=lib python3 room.py out/ 720 1280 24 hall ...      the named pictures in SHOTS"""
+     M=<export.js's folder> PYTHONPATH=lib python3 room.py out/ 720 1280 24 hall ...      the named pictures in SHOTS
+     ... room.py film/ 648 1152 12 0 1 2 ...      the walk down the hall, by frame, 30 a second. A frame already there is skipped, so it can be stopped and started, and two can share it"""
 import bpy, sys, math, random, os, json, base64, tempfile, time
 import numpy as np
 from mathutils import Vector, Matrix
@@ -125,12 +126,46 @@ cam_=bpy.data.cameras.new('c'); cam=link(bpy.data.objects.new('c',cam_)); sc.cam
 def look(eye,aim,fov,foc=None,f=.9):
     cam.location=eye; cam.rotation_euler=(Vector(aim)-Vector(eye)).to_track_quat('-Z','Y').to_euler(); cam_.lens=12/math.tan(math.radians(fov)/2); cam_.dof.focus_distance=foc or (Vector(aim)-Vector(eye)).length; cam_.dof.aperture_fstop=f*cam_.lens/40
 if __name__=='__main__':
-    ROW=os.environ.get('ROW','sq5,oh7,st52,v1m,sq11,leviathan,v10m,fb7,ouroboros,v5m,rp500k,stormc').split(',')
+    ROW=os.environ.get('ROW','sq5,oh7,st52,v1m,sq11,leviathan,v10m,fb7,ouroboros,v5m,rp500k,drakefire').split(',')
     for i,k in enumerate(ROW): stand(i,k if k!='-' else None)
     def at(i): return ST[i]
     SHOTS={'hall':lambda:(look((0,-11.4,5.3),(0,8,3.95),46,17,2.2),[s['on'](1) for s in ST]),
       'first':lambda:(look((-.35,-9.4,3.35),(-1.25,0,4.15),42,9.6,1.2),[s['on'](1 if n==0 else 0) for n,s in enumerate(ST)])}
     for i in range(len(ST)): SHOTS['near%d'%i]=lambda i=i:(look((ST[i]['x']-ST[i]['s']*1.9,ST[i]['y']-7.4,3.35),(ST[i]['x']-ST[i]['s']*.12,ST[i]['y'],3.75),34,7.5,.55),[s['on'](1) for s in ST])
+    # ── THE WALK: one light, the hall, the rare ones, the doorway that is the phone. One move from start to end
+    LEN=12.0
+    def pose(i,d=0): s=ST[i]; return [s['x']-s['s']*1.9,s['y']-7.4+d,3.35, s['x']-s['s']*.12,s['y'],3.75, 34, 7.5-d]
+    dy=END-.32; cz=DZ+DH/2; DD=DH/(505*2.163/1920)/2/math.tan(math.radians(23))     # stop where the doorway is as big as the phone will be: 505 across of 1080
+    WALK=[(0,[-.35,-9.9,3.35,-1.25,0,4.15,42,9.9]),(2.3,[-.35,-9.3,3.40,-1.2,0,4.2,42,9.4]),(3.7,[0,-12.6,5.4,0,8,4.05,47,15.5]),(4.7,[0,-11.9,5.35,0,8,4.05,47,15]),
+      (5.9,pose(4,-.25)),(6.9,pose(4,.35)),(7.7,pose(6,-.25)),(8.7,pose(6,.35)),(9.4,pose(8,-.25)),(10.3,pose(8,.30)),(12.0,[0,dy-DD,cz,0,dy,cz,46,DD])]
+    def path(t):
+        """through every pose without stopping short or running past it"""
+        T=[k[0] for k in WALK]; i=0
+        while i<len(T)-2 and t>=T[i+1]: i+=1
+        h=[T[k+1]-T[k] for k in range(len(T)-1)]; u=max(0,min(1,(t-T[i])/h[i])); out=[]
+        for c_ in range(8):
+            V=[k[1][c_] for k in WALK]; d=[(V[k+1]-V[k])/h[k] for k in range(len(h))]
+            m=lambda k:0 if k in(0,len(T)-1) or d[k-1]*d[k]<=0 else 3*(h[k-1]+h[k])/((2*h[k]+h[k-1])/d[k-1]+(h[k]+2*h[k-1])/d[k])
+            out.append((2*u**3-3*u*u+1)*V[i]+(u**3-2*u*u+u)*h[i]*m(i)+(-2*u**3+3*u*u)*V[i+1]+(u**3-u*u)*h[i]*m(i+1))
+        return out
+    def strike(t,t0):
+        """a lamp struck: it catches, dips, and settles"""
+        x=t-t0
+        if x<=0: return 0
+        return .75*min(1,x/.04) if x<.07 else .18 if x<.13 else 1+.35*math.exp(-(x-.13)*6)
+    ss=lambda x,a,b:(lambda q:q*q*(3-2*q))(max(0,min(1,(x-a)/(b-a))))
+    LIT=[.55]+[2.75+.13*k for k in range(11)]; R0=[s['e'].rotation_euler[2] if s['e'] else 0 for s in ST]
+    def walk(t):
+        k=path(t); look(k[0:3],k[3:6],k[6],k[7],1.5-.95*ss(t,4.7,5.9)+1.6*ss(t,10.5,11.8)); GLOW.default_value=5*ss(t,.05,.9)*(1-.5*ss(t,11.0,11.9))
+        for n,s in enumerate(ST):
+            s['on'](strike(t,LIT[n])*(1-ss(t,10.55+.05*n,10.95+.05*n)))
+            if s['e']: s['e'].rotation_euler[2]=R0[n]+math.radians(9*math.sin((t-7+n*.4)*.5))
+    if WANT and WANT[0].isdigit():
+        for q in map(int,WANT):
+            f='%s%04d.png'%(OUT,q)
+            if os.path.exists(f): continue
+            T0=time.time(); walk(q/30); r.filepath=f[:-4]+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(f[:-4]+'.tmp.png',f); print('FRAME',q,round(time.time()-T0,1),flush=True)
+        sys.exit()
     for n in WANT:
         for s in ST: s['on'](0)
         T0=time.time(); SHOTS[n](); r.filepath=OUT+n+'.png'; bpy.ops.render.render(write_still=True); print('SHOT',n,round(time.time()-T0,1),flush=True)
