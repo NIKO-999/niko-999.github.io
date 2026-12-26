@@ -1,7 +1,7 @@
 """THE RACE, at dusk: ../track/scene.py's track under one ember glow, five plates, everybody's goal five days. Maya has closed her lap, then Chris 4, Jordan 3, You 2, Riley 1: the same fifths as app.js's Friends screen.
      python3 -m pip install --target lib bpy==5.2.6          # needs Python 3.13
      PYTHONPATH=lib EV=.75 TH=2 python3 track.py -- film/ 720 1280 14 72 73 ... 296        # the frames wanted, by number; two at once share four cores, about half a minute a frame
-   X.json (plan.js) says where the scene is on each frame. The owner cut the film to open on frame 72."""
+   X.json says where the scene is on each frame. The owner cut the film to open on frame 72."""
 import bpy, sys, math, random, os
 from mathutils import Vector, Matrix, Quaternion
 A=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
