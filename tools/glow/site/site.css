@@ -108,9 +108,12 @@ footer{position:relative;z-index:1;max-width:1240px;margin:auto;padding:30px var
 @media(max-width:619px){.lvs{min-height:3em}.won{min-height:84px}}
 @media(max-width:359px){.ans{min-height:158px}.log{min-height:262px}}
 /* the clear cards: the same deck, with room between so that none is seen through another, and the light behind them */
-.decks{position:relative}.decks .fan{transition:opacity .38s .17s,transform .6s .12s var(--ease),visibility 0s}.decks .off{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.965);transition:opacity .2s,transform .3s,visibility 0s .3s}.fan.cds{position:absolute;left:0;right:0;top:0}
+.decks{position:relative}.decks .fan{transition:opacity .38s .17s,transform .6s .12s var(--ease),visibility 0s}.decks .off{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.965);transition:opacity .2s,transform .3s,visibility 0s .3s}.fan.cds{position:absolute;left:0;right:0;top:0;margin-top:0}
 .cds::before{content:'';position:absolute;left:50%;top:50%;width:min(150vw,900px);height:118%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--a) 62%,transparent),color-mix(in srgb,var(--a) 22%,transparent) 52%,transparent);pointer-events:none}
 .fan.cds button{top:50%;height:auto;aspect-ratio:auto;border-radius:0;box-shadow:none;margin:0;background:none}.cds img{height:auto;border-radius:0;object-fit:fill;display:block;transition:opacity .4s}.cds img+img{position:absolute;inset:0;opacity:0}.cds.lt img{opacity:0}.cds.lt img+img{opacity:1}
 #shk{justify-content:center;margin-top:18px}
 @media(max-width:374px){#shk{gap:6px;margin-inline:-10px}#shk button{padding:0 12px;font-size:14px}}
 @media(hover:hover){.d .ex li button:hover{color:#fff}.d .ex li button:hover svg{stroke:var(--hot)}}
+/* a card tried on a photo of your own: the photo is the size of a story and the cards go across it */
+.own{display:grid;justify-items:center;align-content:center;min-height:56px;width:max-content;margin:12px auto 0;padding:6px 18px;border-radius:18px;cursor:pointer;position:relative;color:var(--grey);font-size:14px}.own b{font-weight:600;font-size:16px;color:var(--hot);transition:opacity .2s}.own b.sw{opacity:0}.own input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.own:has(input:focus-visible){outline:2px solid #fff;outline-offset:3px}
+.cds canvas{position:absolute;left:50%;top:0;height:100%;aspect-ratio:9/16;border-radius:26px;transform:translateX(-50%) scale(.97);opacity:0;transition:opacity .5s,transform .7s var(--ease);pointer-events:none;box-shadow:0 0 28px rgba(0,0,0,.6)}.cds.has canvas{opacity:1;transform:translateX(-50%)}.cds::before{transition:opacity .5s}.cds.has::before{opacity:.6}
