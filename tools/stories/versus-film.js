@@ -12,12 +12,12 @@ async function app(of, me) {
   const { seed } = require('../ads/app.js'), DATE = [2026, 9, 28, 18, 40], NOW = new Date(...DATE).getTime(), strong = new Function('seed', src.slice(src.indexOf('const BIG = '), src.indexOf('/* five invented')) + 'return strong;')(seed);
   fs.mkdirSync(RAW + '/app', { recursive: true });
   /* how each one felt was said on its day, so it is already there, on the workout alone (a word beside every session in the history was taken off on request): "it should have already had it logged because that was a previous history" */
-  const rec = strong(NOW); rec.ft = Object.fromEntries(rec.wo.map((w) => [w.id, w.id === 'y2' ? ['strong', 'easy'] : ['std']]));
+  const rec = strong(NOW), NAME = 'Strength & Conditioning'; rec.wo.forEach((w) => { if (w.n === 'Quad strength') w.n = NAME; }); /* the owner's standing name for a workout that is shown */ rec.ft = Object.fromEntries(rec.wo.map((w) => [w.id, w.id === 'y2' ? ['strong', 'easy'] : ['std']]));
   const p = await openApp({ mode: 'dark', skin: 'ember', dpr: 1206 / WD, w: WD, h: Math.round(WD * 874 / 402), clock: true, rec, date: DATE });
   await p.addStyleTag({ content: '.lf-toast,.lf-exd .lf-ftr{display:none!important}html{scroll-behavior:auto!important}*{scrollbar-width:none!important}#tap{position:fixed;z-index:99999;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,255,255,.26);opacity:0;pointer-events:none}' });
   await p.evaluate(IN); await p.go('lib'); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('#lfPrevOpen').click()); await p.waitForTimeout(900);
   await p.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div id="tap"></div>'); window.TOPS = () => [...document.querySelectorAll('.lf-sheet.is-up')].pop(); HOLD(); for (let i = 0; i < 40; i++) STEP(33); HOLD(); });
-  const act = [[2.0, 'Quad strength'], [4.2, 'Hack squat']];
+  const act = [[2.0, NAME], [4.2, 'Hack squat']];
   for (let i = 0; i < APP * FPS; i++) { const t = i / FPS;
     await p.evaluate(([t, act]) => { const q = act.find((a) => t > a[0] - .22 && t < a[0] + .34), e = document.querySelector('#tap');
       if (q && !q.r) { window.AT = window.AT || {}; if (!AT[q[1]]) { const r = [...TOPS().querySelectorAll('.lf-sh-bd button')].find((b) => b.textContent.includes(q[1])).getBoundingClientRect(); AT[q[1]] = [r.x + r.width * .42, r.y + r.height / 2]; } const u = t - q[0]; e.style.left = AT[q[1]][0] + 'px'; e.style.top = AT[q[1]][1] + 'px'; e.style.opacity = u < 0 ? 1 + u / .22 : Math.max(0, 1 - u / .34); e.style.transform = 'scale(' + (u < 0 ? 1.25 - .35 * (1 + u / .22) : .9 + u * .5) + ')'; } else e.style.opacity = 0; }, [t, act]);
