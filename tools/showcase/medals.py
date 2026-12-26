@@ -3,7 +3,7 @@
 import os, sys, glob, json, subprocess
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
-D = os.environ.get('DIR', '.'); OUT = os.path.join(sys.argv[1], 'img'); W, H = 540, 1168; K = W / 402; ids = sys.argv[2].split(',') if len(sys.argv) > 2 else 'st52 sq11 v10m ouroboros v5m'.split()
+D = os.environ.get('DIR', '.'); OUT = os.path.join(sys.argv[1], 'img'); W, H = 540, 1168; K = W / 402; ids = sys.argv[2].split(',') if len(sys.argv) > 2 else 'st52 sq11 fb7 stormc v5m'.split()
 bar = Image.open(f'{D}/raw/bar-dark.png').convert('RGBA')
 def one(i):
     F = sorted(glob.glob(f'{D}/medal/{i}/*.png')); x, y, w, h = json.load(open(f'{D}/medal/{i}.json'))['at']; base = Image.open(f'{D}/medal/{i}.png').convert('RGBA'); base.alpha_composite(bar.resize(base.size)); base = base.resize((W, round(W * base.height / base.width)), Image.LANCZOS).crop((0, 0, W, H)); at = (round(x * K), round(y * K)); s = (round(w * K), round(h * K))
