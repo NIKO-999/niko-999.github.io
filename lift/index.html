@@ -5043,7 +5043,7 @@ function lfWatchMsg(m) {
     var row = $$('.lf-set:not(.is-hd):not(.is-wu):not(.is-drop)', card)[m.i]; if (!row) return;
     var ins = $$('input', row);
     [[ins[0], String(m.w)], [ins[1], String(m.r)]].forEach(function (q) { if (q[0]) { q[0].value = q[1]; q[0].dispatchEvent(new Event('input', { bubbles: true })); } });
-    var k = $('.lf-chk > span', row); if (k && row.className.indexOf('is-done') < 0) k.click();
+    var k = $('.lf-chk', row); if (k && row.className.indexOf('is-done') < 0) k.click();
   }, 80);
 }
 function lfWatchSoon() { clearTimeout(lfWatchT); lfWatchT = setTimeout(lfWatchAct, 400); }
@@ -8046,7 +8046,7 @@ function lfPaintSessionNow() {
     (e.wu || []).forEach(function (s, wi0) {
       var row = el('<div class="lf-set is-wu"><span class="lf-sn lf-wu-n">W</span><span class="lf-prev">Warm-up</span><input type="text" inputmode="decimal" autocomplete="off" /><input type="text" inputmode="numeric" autocomplete="off" /><button type="button" class="lf-chk"><span>' + IC.check + '</span></button></div>');
       row.classList.toggle('is-done', !!s.ok);
-      var wi = $$('input', row)[0], ri = $$('input', row)[1], chk = $('.lf-chk > span', row), wn = $('.lf-wu-n', row);
+      var wi = $$('input', row)[0], ri = $$('input', row)[1], chk = $('.lf-chk', row), wn = $('.lf-wu-n', row);
       wi.setAttribute('aria-label', 'Warm-up ' + (wi0 + 1) + ' weight in ' + S.unit); ri.setAttribute('aria-label', 'Warm-up ' + (wi0 + 1) + ' reps');
       wi.placeholder = S.unit; ri.placeholder = 'reps';
       if (s.w !== '' && s.w != null) wi.value = fmtWS(s.w);
@@ -8115,7 +8115,7 @@ function lfPaintSessionNow() {
         }
       };
       wi.addEventListener('change', rejudge); ri.addEventListener('change', rejudge); if (rr) rr.addEventListener('change', rejudge);
-      var chk = $('.lf-chk > span', row);
+      var chk = $('.lf-chk', row);
       chk.setAttribute('aria-pressed', s.ok ? 'true' : 'false');
       chk.setAttribute('aria-label', 'Log set ' + (si + 1));
       lfSnMark($('.lf-sn', row), s, si);
@@ -8146,7 +8146,7 @@ function lfPaintSessionNow() {
       (s.ds || []).forEach(function (d, di) {
         var dr = el('<div class="lf-set is-drop"><span class="lf-sn lf-dr-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v8a3 3 0 0 0 3 3h9M14 10l4 5-4 5"/></svg></span><span class="lf-prev">Drop ' + (di + 1) + '</span><input type="text" inputmode="decimal" autocomplete="off" /><input type="text" inputmode="numeric" autocomplete="off" /><button type="button" class="lf-chk"><span>' + IC.check + '</span></button></div>');
         dr.classList.toggle('is-done', !!d.ok);
-        var dw = $$('input', dr)[0], drp = $$('input', dr)[1], dk = $('.lf-chk > span', dr), dn = $('.lf-dr-n', dr);
+        var dw = $$('input', dr)[0], drp = $$('input', dr)[1], dk = $('.lf-chk', dr), dn = $('.lf-dr-n', dr);
         dw.setAttribute('aria-label', 'Set ' + (si + 1) + ' drop ' + (di + 1) + ' weight in ' + S.unit); drp.setAttribute('aria-label', 'Set ' + (si + 1) + ' drop ' + (di + 1) + ' reps');
         dw.placeholder = S.unit; drp.placeholder = 'reps';
         if (d.w !== '' && d.w != null) dw.value = fmtWS(d.w);
