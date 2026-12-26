@@ -3,7 +3,7 @@
    Asked for after the picture: "make a video out of this and show the history, like previous workout". Then "let's make it more animated": the notes lift off, scatter, fly into Solva and stand in order, and the weights leave its history as a line that climbs. Every move is one thing becoming the next; nothing spins and nothing is only decoration. */
 const fs = require('fs'), path = require('path'), FPS = 30, DIR = path.resolve(process.env.DIR || '.'), RAW = DIR + '/raw/vs';
 const V = require('./versus.js'), io = (x) => { x = Math.max(0, Math.min(1, x)); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
-const WD = 326 /* the iPhone's larger display size, so the sets can be read in a Reel */, APP = 9.6, NOTE = 6.2;
+const WD = 326 /* the iPhone's larger display size, so the sets can be read in a Reel */, APP = 8.4, NOTE = 6.2;
 /* when each note lifts off, and when it leaves for Solva */
 const UP = (i) => 3.15 + i * .15, GO = (i) => 5.75 + i * .1, FLY = 1.0, A0 = 6.45;
 async function app(of, me) {
@@ -11,18 +11,20 @@ async function app(of, me) {
   const { openApp } = require('../ads/app.js'), { IN } = require('./cycle-takes.js'), src = fs.readFileSync(path.join(__dirname, '../appstore/screens.js'), 'utf8');
   const { seed } = require('../ads/app.js'), DATE = [2026, 9, 28, 18, 40], NOW = new Date(...DATE).getTime(), strong = new Function('seed', src.slice(src.indexOf('const BIG = '), src.indexOf('/* five invented')) + 'return strong;')(seed);
   fs.mkdirSync(RAW + '/app', { recursive: true });
-  const p = await openApp({ mode: 'dark', skin: 'ember', dpr: 1206 / WD, w: WD, h: Math.round(WD * 874 / 402), clock: true, rec: strong(NOW), date: DATE });
+  /* how each one felt was said on its day, so it is already there: "it should have already had it logged because that was a previous history" */
+  const rec = strong(NOW), FT = { y2: ['strong', 'easy'], y9: ['strong'], y16: ['hard'], y23: ['std'], y30: ['fast'], y37: ['hard'], y44: ['easy'], y51: ['std'] }, SAY = [['std'], ['strong'], ['hard'], ['easy'], ['strong', 'hard'], ['std']]; rec.ft = {}; rec.wo.forEach((w, i) => { rec.ft[w.id] = FT[w.id] || SAY[i % 6]; });
+  const p = await openApp({ mode: 'dark', skin: 'ember', dpr: 1206 / WD, w: WD, h: Math.round(WD * 874 / 402), clock: true, rec, date: DATE });
   await p.addStyleTag({ content: '.lf-toast{display:none!important}html{scroll-behavior:auto!important}*{scrollbar-width:none!important}#tap{position:fixed;z-index:99999;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,255,255,.26);opacity:0;pointer-events:none}' });
   await p.evaluate(IN); await p.go('lib'); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('#lfPrevOpen').click()); await p.waitForTimeout(900);
   await p.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div id="tap"></div>'); window.TOPS = () => [...document.querySelectorAll('.lf-sheet.is-up')].pop(); HOLD(); for (let i = 0; i < 40; i++) STEP(33); HOLD(); });
-  const act = [[2.0, 'Quad strength'], [3.4, 'Strong'], [4.2, 'Easy'], [5.3, 'Hack squat']]   /* how it felt is asked on the workout: Strong and Easy, on request */;
+  const act = [[2.0, 'Quad strength'], [4.2, 'Hack squat']];
   for (let i = 0; i < APP * FPS; i++) { const t = i / FPS;
     await p.evaluate(([t, act]) => { const q = act.find((a) => t > a[0] - .22 && t < a[0] + .34), e = document.querySelector('#tap');
-      if (q && !q.r) { window.AT = window.AT || {}; if (!AT[q[1]]) { const r = [...TOPS().querySelectorAll('.lf-sh-bd button')].find((b) => b.textContent.includes(q[1])).getBoundingClientRect(); AT[q[1]] = r.width < 120 ? [r.x + r.width / 2, r.y + r.height * .37] : [r.x + r.width * .42, r.y + r.height / 2]; } const u = t - q[0]; e.style.left = AT[q[1]][0] + 'px'; e.style.top = AT[q[1]][1] + 'px'; e.style.opacity = u < 0 ? 1 + u / .22 : Math.max(0, 1 - u / .34); e.style.transform = 'scale(' + (u < 0 ? 1.25 - .35 * (1 + u / .22) : .9 + u * .5) + ')'; } else e.style.opacity = 0; }, [t, act]);
+      if (q && !q.r) { window.AT = window.AT || {}; if (!AT[q[1]]) { const r = [...TOPS().querySelectorAll('.lf-sh-bd button')].find((b) => b.textContent.includes(q[1])).getBoundingClientRect(); AT[q[1]] = [r.x + r.width * .42, r.y + r.height / 2]; } const u = t - q[0]; e.style.left = AT[q[1]][0] + 'px'; e.style.top = AT[q[1]][1] + 'px'; e.style.opacity = u < 0 ? 1 + u / .22 : Math.max(0, 1 - u / .34); e.style.transform = 'scale(' + (u < 0 ? 1.25 - .35 * (1 + u / .22) : .9 + u * .5) + ')'; } else e.style.opacity = 0; }, [t, act]);
     /* the list is empty until the notes land in it, a row a note */
     await p.evaluate(([t, at]) => { window.ROWS = window.ROWS || [...TOPS().querySelectorAll('.lf-li')]; ROWS.forEach((e, i) => { const u = Math.max(0, Math.min(1, (t - at[Math.min(i, at.length - 1)]) / .38)), v = 1 - Math.pow(1 - u, 3); e.style.opacity = .07 + .93 * v; e.style.background = u > 0 && u < 1 ? 'rgba(255,107,53,' + .22 * (1 - u) + ')' : ''; }); }, [t, Array.from({ length: 9 }, (_, i) => GO(Math.min(i, 7)) + FLY - .1 - A0 + (i > 7 ? .1 : 0))]);
     const a = act.find((x) => Math.abs(x[0] - t) < .5 / FPS); if (a) await p.evaluate((n) => { [...TOPS().querySelectorAll('.lf-sh-bd button')].find((b) => b.textContent.includes(n)).click(); }, a[1]);
-    if (t >= 6.5) await p.evaluate((y) => { TOPS().querySelector('.lf-sh-bd').scrollTop = y; }, 308 * io((t - 6.5) / 1.7));
+    if (t >= 5.4) await p.evaluate((y) => { TOPS().querySelector('.lf-sh-bd').scrollTop = y; }, 308 * io((t - 5.4) / 1.7));
     await p.evaluate((ms) => STEP(ms), 1000 / FPS); if (i % of === me) await p.screenshot({ path: RAW + '/app/' + String(i).padStart(3, '0') + '.jpg', type: 'jpeg', quality: 94 }); }
   await p.end();
 }
@@ -41,7 +43,7 @@ async function notes() { fs.mkdirSync(RAW + '/notes', { recursive: true });
   await o.end();
 }
 /* when: Notes until SH, Solva after it, the climbing line from CH, the name from END */
-const SH = 5.7, CH = 15.7, END = 20.0, LEN = 24.8;
+const SH = 5.7, CH = 14.5, END = 18.8, LEN = 23.6;
 const SETS = [['14 Sep', 130], ['21 Sep', 132.5], ['28 Sep', 132.5], ['5 Oct', 137.5], ['12 Oct', 140], ['19 Oct', 145], ['26 Oct', 150]];   /* the top set of each session on Solva's page, oldest first */
 const FREE = [[700, 712, -6, 1.12], [332, 826, 5, 1.2], [800, 962, 7, 1.14], [306, 1024, -7, 1.1], [704, 1120, -4, 1.24], [348, 1222, 6, 1.22], [770, 1300, 7, 1.12], [410, 1424, -5, 1.16]];
 async function film(of, me) {
