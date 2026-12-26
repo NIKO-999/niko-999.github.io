@@ -2,7 +2,7 @@
    The app is opened on a narrow screen (300 wide, where an iPhone is 402), because each phone is small on the page: everything in it comes out a third bigger, with fewer things on it, and can be read. Nothing is drawn again.
      OUT=work/pair node pairs.js sum,log,deck,plan,trend,graph,week,month,friend,ring,cycle,feel,versus,home,coach,hplans,hfriends      <name>.png, or <name>/000.jpg ... with <name>.json */
 const fs = require('fs'), path = require('path'), WHAT = process.argv[2].split(','), OUT = process.env.OUT || 'pair';
-const { step, cam, card, FR, CY, strong, NOW, DATE } = require('./film.js'), { openApp } = require('../ads/app.js'), W = 300, H = 649, Q = 2;
+const { step, cam, card, FR, CY, strong, NOW, DATE } = require('./film.js'), { openApp } = require('../ads/app.js'), W = +process.env.PW || 300, H = Math.round(W * 2.163), Q = +process.env.PQ || 2;
 const go = async (p, n = 6) => { for (let k = 0; k < n; k++) await step(p, 400); }, css = (p, t) => p.addStyleTag({ content: t });
 const tap = (p, t, sel = 'button,[role=button]') => p.evaluate(([t, sel]) => { const L = [...document.querySelectorAll(sel)].filter((x) => x.getBoundingClientRect().width && (x.textContent.trim().startsWith(t) || (x.getAttribute('aria-label') || '').startsWith(t))); if (!L.length) throw new Error('no ' + t); L.pop().click(); }, [t, sel]);
 const still = async (p, n) => { await p.waitForTimeout(120); await p.screenshot({ path: `${OUT}/${n}.png` }); console.log('still', n); };
