@@ -5,9 +5,9 @@ R, O = sys.argv[1] + '/', sys.argv[2] + '/'; ROOT = os.path.join(os.path.dirname
 def rnd(im, r):
     k = 4; m = Image.new('L', (im.width * k, im.height * k)); ImageDraw.Draw(m).rounded_rectangle([0, 0, im.width * k - 1, im.height * k - 1], r * k, fill=255); im = im.convert('RGBA'); im.putalpha(m.resize(im.size, 1)); return im
 def rim(im, r):
-    """glass that catches the light: a fine white edge, brightest along the top, and the face the app's own dark grey. It was warm, with a bronze foot, and read as gold"""
+    """glass that catches the light: the face the app's own dark grey and the edge ember, on request; the light it gives off is the page's (edge() in site.js). It was brown with a bronze foot, and read as gold"""
     k = 4; W, H = im.size; a = im.getchannel('A'); g = Image.new('RGB', (1, H)); g.putdata([(round(28 - 8 * y / H), round(28 - 8 * y / H), round(32 - 9 * y / H)) for y in range(H)]); o = ImageChops.lighter(im.convert('RGB'), g.resize((W, H)))
-    m = Image.new('L', (W * k, H * k)); ImageDraw.Draw(m).rounded_rectangle([k, k, W * k - 1 - k, H * k - 1 - k], r * k, outline=255, width=round(2.6 * k)); m = m.resize((W, H), 1); f = Image.new('L', (1, H)); f.putdata([round(255 * max(.15, .62 - 1.3 * y / H)) for y in range(H)]); c = Image.new('RGB', (1, H)); c.putdata([(255, 255, 255) for y in range(H)])
+    m = Image.new('L', (W * k, H * k)); ImageDraw.Draw(m).rounded_rectangle([k, k, W * k - 1 - k, H * k - 1 - k], r * k, outline=255, width=round(2.6 * k)); m = m.resize((W, H), 1); f = Image.new('L', (1, H)); f.putdata([245 for y in range(H)]); c = Image.new('RGB', (1, H)); c.putdata([(255, 107, 53) for y in range(H)])
     o.paste(c.resize((W, H)), (0, 0), ImageChops.multiply(m, f.resize((W, H)))); o.putalpha(a); return o
 B = json.load(open(R + 'box.json'))['home']; h = Image.open(R + 'home.png').convert('RGB'); d = ImageDraw.Draw(h); bg = h.getpixel((20, 1000))
 for i, b in enumerate(B):
