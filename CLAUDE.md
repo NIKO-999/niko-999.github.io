@@ -775,7 +775,8 @@ Single-file apps that share a design system:
   with what is left in it, eaten on its left and the goal on its right,
   training a line under it; a line a macro; and each meal's foods listed on
   its card under a plus (`fuTodayRow`, its own class, never the meal page's
-  `.fu-ent`, since both are in the document at once). Protein, carbs and
+  `.fu-ent`, since both are in the document at once; a press on one opens the
+  meal, on request, not the food). Protein, carbs and
   fat are shades of your accent; with none chosen they are coral, teal and
   gold, where they were three browns.
   TODAY'S SUMMARY IS THE RING BESIDE ITS MACROS (`.fu-sum2`), chosen off four

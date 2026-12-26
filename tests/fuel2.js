@@ -4020,13 +4020,16 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('with no colour chosen, protein, carbs and fat are three colours of their own, on both faces', mac.none.length === 2 && mac.none.every((x) => x.apart >= 25 && new Set(x.hues).size === 3), mac.none);
     ok('choose a colour and the three become shades of it, far enough apart to tell, at every hue tried on both faces', mac.hue.length === 8 && mac.hue.every((x) => x.off <= 6 && x.apart >= 12), mac.hue);
     ok('a neutral makes them greys, and the three lines on a target are drawn in whatever they are', mac.grey.every((s) => s < 0.2) && mac.drawn, { grey: mac.grey, drawn: mac.drawn });
-    /* A MEAL'S FOODS ARE ON ITS CARD, each a press from its own page */
+    /* A MEAL'S FOODS ARE ON ITS CARD, and a press on one opens the meal, on request, with the food a press further in */
     const ml = await page.evaluate(() => { const c = document.querySelector('#fuToday [data-meal="l"]'), es = fuDayOf(tk()).e.filter((x) => x.m === 'l'), rows = [...c.querySelectorAll('.fu-mrows .fu-trow')];
       return { n: rows.length, want: es.length, names: rows.map((r) => r.querySelector('b').textContent).join('|') === es.map((x) => x.fd.n).join('|'), k: rows.map((r) => r.querySelector('.fu-k').textContent).join() === es.map((x) => fuE(fuEntMac(x).k)).join(), h: Math.min(...rows.map((r) => Math.round(r.getBoundingClientRect().height))), under: !!rows[0] && rows[0].getBoundingClientRect().top >= c.querySelector('.fu-mfd').getBoundingClientRect().bottom, first: es[0].fd.n }; });
     /* a build with no rows fails here by name, and does not wait on a row that never comes */
     if (ml.n) { await page.click('#fuToday [data-meal="l"] .fu-mrows .fu-trow'); await settle(page); }
+    const mp = await page.evaluate(() => { const l = document.getElementById('fuMealList'), c = l && l.querySelector('.is-focus'), q = c && c.getBoundingClientRect(); return { food: !!document.getElementById('fuFood'), ml: c ? c.dataset.ml : '', seen: !!q && q.top >= 0 && q.top < innerHeight - 100, foods: c ? [...c.querySelectorAll('.fu-ent b')].map((x) => x.textContent).join('|') : '', said: document.querySelector('#fuToday [data-meal="l"] .fu-trow').getAttribute('aria-label') }; });
+    if (mp.foods) { await page.click('#fuMealList .is-focus .fu-ent'); await settle(page); }
     const fp = await page.evaluate(() => { const s = document.getElementById('fuFood'); return s ? s.textContent : ''; });
-    ok('a logged meal lists each food with its energy under the head, a real press target each, and a press opens that food', ml.n === 2 && ml.want === 2 && ml.names && ml.k && ml.h >= 44 && ml.under && fp.indexOf(ml.first) >= 0, { ml, fp: fp.slice(0, 60) });
+    ok('a logged meal lists each food with its energy under the head, a real press target each', ml.n === 2 && ml.want === 2 && ml.names && ml.k && ml.h >= 44 && ml.under, ml);
+    ok('a press on one opens that meal with it in view, never the food, says so, and the food is a press further in', !mp.food && mp.ml === 'l' && mp.seen && mp.foods.split('|').length === 2 && mp.foods.indexOf(ml.first) >= 0 && mp.said.indexOf(ml.first) === 0 && /Show lunch$/.test(mp.said) && fp.indexOf(ml.first) >= 0, { mp, fp: fp.slice(0, 60) });
     await page.evaluate(() => fuCloseAll()); await settle(page);
     /* THE WEEK IS ITS DATES: one takes you to that day */
     await dayBefore(page);

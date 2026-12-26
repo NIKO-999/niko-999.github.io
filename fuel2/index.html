@@ -2674,7 +2674,7 @@ function fuRenderToday() {
     $('.fu-mn', c).textContent = m[1];
     c.setAttribute('data-n', String(list.length));
     if (list.length) {
-      /* THE FOODS ARE ON THE CARD, each a press from its own page. They
+      /* THE FOODS ARE ON THE CARD, each a press from the meal. They
          were one line, the first by name and a count of the rest, and the
          day read as four cards; asked for listed, so what you ate is read
          without opening anything. The line under the name still opens the
@@ -2687,7 +2687,7 @@ function fuRenderToday() {
       sum.addEventListener('click', function () { fuMealList(m, k); });
       $('.fu-mnm', c).appendChild(sum);
       var rows = el('<div class="fu-mrows"></div>');
-      list.forEach(function (x) { rows.appendChild(fuTodayRow(x, k)); });
+      list.forEach(function (x) { rows.appendChild(fuTodayRow(x, k, m)); });
       c.appendChild(rows);
       c.classList.add('has-e');
     }
@@ -3254,14 +3254,16 @@ function fuSwipe(row, take) {
 }
 /* a food on Today's card. Its own class, not the meal page's row: both are
    in the document while that page is up, and one selector meaning two rows
-   is how a press lands on the wrong one */
-function fuTodayRow(x, k) {
+   is how a press lands on the wrong one. A press opens the meal, on request,
+   where it opened the food: the food is a press further in, on that page */
+function fuTodayRow(x, k, m) {
   var r = el('<button type="button" class="fu-trow"><span><b></b><small class="fu-num"></small></span><span class="fu-k fu-num"></span></button>');
   r.dataset.id = x.id;
   $('b', r).textContent = x.fd.n;
   $('small', r).textContent = [fuAmt(x), x.fd.br].filter(Boolean).join(' \u00b7 ');
   $('.fu-k', r).textContent = fuE(fuEntMac(x).k);
-  r.addEventListener('click', function () { fuFoodSheet(x.fd, { meal: x.m, day: k, entry: x }); });
+  r.setAttribute('aria-label', x.fd.n + ', ' + $('small', r).textContent + ', ' + fuEFull(fuEntMac(x).k) + '. Show ' + m[1].toLowerCase());
+  r.addEventListener('click', function () { fuMealList(m, k); });
   return r;
 }
 function fuEntRow(x, k, onPick) {
