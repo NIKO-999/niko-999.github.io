@@ -40,3 +40,5 @@ Words on top, a tall phone in the middle of each post, a lower one on each join,
 With all three rows up the user said "it's too much of the same iteration and layout" and asked for "a completely different layout, but that still can kind of match this" for targets, streaks and sharing. So that row has **no phones**: a piece of the app big and straight on, one part of it lifted out in front, the words under it instead of over it. The black, the Ember and the lettering are the same, and the black at the top keeps it clear of the phones in the row above. It replaces `pairs.js` for posting.
 
 `SET=tools` is the same look for plans, the cycle and friends, asked for straight after ("I like that much more. Let's do the same with ..."), and replaces `more.js` for posting. Its screens are `DPR=6 JOB=plans,other,chest,cycle,friends node screens3.js`.
+
+The light in `pieces.js` is off a picture the user sent and asked to be followed, "the glow and how dark it is", without its iPhones: nearly all black, the light only from behind the edges of dark things, thin orbits running across the row with one white-hot stretch each, and everything falling into black over the words.
