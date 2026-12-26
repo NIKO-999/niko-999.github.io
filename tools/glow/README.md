@@ -29,7 +29,9 @@ If the 3D Watch picture is made again from another angle, `fit.py` prints the ne
 | `try.js`, `hammer.js` | every control, then every control pressed far too fast |
 | `cost.js` | frames a second on a slow phone |
 
-All of those run in Chromium. `webkit.py` runs the page in Safari's engine, pressing what matters (`PRESS=1` for the presses alone). It needs `apt-get install webkit2gtk-driver xvfb`, and its smallest window is 447 wide. It found the friends' pulse running at half speed there: a `box-shadow` that animates is redrawn every frame, so a glow that moves is a layer with `opacity` and `transform` instead.
+All of those run in Chromium. `webkit.py` runs the page in Safari's engine, pressing what matters (`PRESS=1` for the presses alone). It needs `apt-get install webkit2gtk-driver xvfb`, and its smallest window is 447 wide. It found the friends' pulse running at half speed there: a `box-shadow` that animates is redrawn every frame, so a glow that moves is a layer with `opacity` and `transform` instead. `smooth.py` measures it while things are dragged.
+
+What slowed Safari's engine most, and is not to come back: a `drop-shadow` filter round the Watch, black on black, which took the whole page from 60 frames a second to 20 even while the Watch was off screen; a blur behind the top bar; and an overlay on each share photo that made it draw the photo again every frame (5 frames a second).
 
 None of these is an iPhone. Try it on one before it goes anywhere.
 
