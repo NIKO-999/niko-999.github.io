@@ -33,6 +33,7 @@ If the 3D Watch picture is made again from another angle, `fit.py` prints the ne
 | `strip.js out 390x664` | the whole page, a screen at a time |
 | `mid.js`, `open.js`, `swipe.js` | things on the way from one state to the next |
 | `jump.js` | every button pressed, and whether the page under it jumps |
+| `opens.js <site folder>` | each kind of card opened on a processor six times slower: how long the page stands still |
 | `names.py` | a class the script puts on must not mean something else in the sheet |
 | `seen.js`, `shutcheck.js` | scrolled down slowly, nothing on the screen may be see-through or missing; a medal goes home by its X, a tap beside it, and Escape |
 | `try.js`, `hammer.js` | every control, then every control pressed far too fast |

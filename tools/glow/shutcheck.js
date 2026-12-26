@@ -7,7 +7,7 @@ const MT = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
   await Promise.all([[390, 664], [320, 568], [1280, 800]].map(async ([w, h]) => {
     const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 500 }); p.on('pageerror', (e) => { bad++; console.log('ERR', e.message); });
     await p.goto('http://127.0.0.1:' + s.address().port + '/'); await p.waitForTimeout(900);
-    for (const [S, C, V, X, B] of [['#mdl', '.mb', '.mc', '.mx', '.wall button'], ['#cal', '.dyc', '.dyc', '.dyc button', '.cal button']]) {
+    for (const [S, C, V, X, B] of [['#mdl', '.mb', '.mc', '.mx', '.wall button'], ['#cal', '.dyc', '.dyc', '.dyc button', '.cal button'], ['#bars', '.kb', '.kc', '.kx', '.bars li>button']]) {
     await p.evaluate((S) => { document.documentElement.style.scrollBehavior = 'auto'; const r = document.querySelector(S).getBoundingClientRect(); scrollTo(0, scrollY + r.top + r.height / 2 - innerHeight / 2); }, S); await p.waitForTimeout(1500);
     const open = () => p.evaluate((C) => [...document.querySelectorAll(C)].filter((e) => !e.inert).length, C), seen = () => p.evaluate((V) => [...document.querySelectorAll(V)].filter((e) => getComputedStyle(e).visibility === 'visible').length, V);
     const at = (q) => p.evaluate((q) => { const l = [...document.querySelectorAll(q)].map((e) => e.getBoundingClientRect()).filter((r) => r.left > 4 && r.right < innerWidth - 4 && r.width); const r = l[l.length >> 1]; return [r.x + r.width / 2, r.y + r.height / 2]; }, q);
