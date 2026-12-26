@@ -91,9 +91,9 @@ The two rings never go through each other: they turn as one thing (rotation orde
 
 ## The Google Play film
 
-Asked for on 26 December 2026: "a ad for coming soon to google play. Show the best features", which they named, in this order: logging sets, describing a split, the cycle with symptoms and the coach, progressive overload, and friends training now that you can join. Then a "clean fade out into the icon". It is in `play/`, on the same engine, light, type and rules as the two above. 30 seconds at 120 beats a minute.
+Asked for on 26 December 2026: "a ad for coming soon to google play. Show the best features", which they named, in this order: logging sets, describing a split, the cycle with symptoms and the coach, progressive overload, and friends training now that you can join. Then a "clean fade out into the icon". It is in `play/`, on the same engine, light, type and rules as the two above. 32 seconds at 120 beats a minute.
 
-**The phone is a plain Android one**, never an iPhone: `play/android.js` makes it from the gold standard phone, which is not touched, with squarer corners, a round camera in the glass, its buttons on the right and Android's own strip along the top. No Google logo and no badge anywhere, only the words, at the end, under the name.
+**The phone is a plain Android one**, never an iPhone: `play/android.js` makes it from the gold standard phone, which is not touched, with squarer corners, a round camera in the glass, its buttons on the right and Android's own strip along the top. No Google logo and no badge anywhere, only the words, at the end.
 
 **What runs through it is one card.** Each part is the same card with something else on it:
 
@@ -104,7 +104,7 @@ Asked for on 26 December 2026: "a ad for coming soon to google play. Show the be
 | 18.5 | Say how you feel.: the seven bars leave the glass and bend round into the cycle's ring, the symptoms go round it, and cramps is pressed. Your coach adapts.: the card hangs from it and is turned over for tired and for high energy |
 | 32.05 | Progressive overload, week by week.: turned over again it is the app's own graph of a lift, 140, 145, 150, and the coach's next step, 152.5 × 6 |
 | 39.5 | See who's training.: the card closes to a friend's row, and the last dot of the graph is her "Training now". Join them.: pressed, it is Train with Maya now, and then whose set it is, with the two real phones of the friends film behind it |
-| 50.4 | The phones fade, the card closes up, and it is the icon. Solva, Coming soon to Google Play |
+| 50.4 | The phones fade, the card closes up, and it is the icon. Where the name normally comes out, "Coming soon" does, on request, over "to Google Play"; it goes back into the icon (56.5), and then Solva comes out |
 
     node play/android.js work/plw/phone.js
     OUT=work/plw/img node play/grab.js      the workout, the split, the graph and the list. t-*.png, c-*.png and page.json are the cycle film's, a/, b/ and pair.json the friends film's
