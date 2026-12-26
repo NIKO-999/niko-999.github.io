@@ -1,7 +1,6 @@
 /* THE APP'S OWN SCREENS FOR THE APP STORE PHOTOS, in one look (SKIN=ember, or gold), over an invented record.
      OUT=raw node screens.js home,coach,trend ...     DPR=3 by default */
 const fs = require('fs'), { openApp, seed } = require('../ads/app.js');
-const NAME = 'Strength & Conditioning';
 const WHAT = process.argv[2].split(','), OUT = process.env.OUT || 'raw', DPR = +process.env.DPR || 3, SKIN = process.env.SKIN || 'ember';
 /* ONE DAY FOR EVERY PHOTO, on request ("make it so it matches up"): a Wednesday, Legs A, so today, the workout, the Watch, progress and the stickers all tell of the same session */
 const DATE = [2026, 9, 28, 18, 40], NOW = new Date(...DATE).getTime(), CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ'.replace(/[IO]/g, '');
@@ -34,9 +33,7 @@ const CY = (() => { const d = {}, sx = {}; const run = (m, a, n) => { for (let i
   await Promise.all(WHAT.map(async (w) => {
     const rec = Object.assign({}, ['home', 'targets', 'coach', 'trend', 'cal', 'friends'].includes(w) ? strong(NOW) : {}, w === 'plans' ? { focus: [] } : {}, w === 'cycle' ? { sex: 'f', cy: CY } : {});
     const p = await openApp({ mode: 'dark', skin: SKIN, dpr: DPR, rec, date: DATE });
-    /* the session is called what the owner asked for, wherever today's is named; the split a sentence builds keeps its own Legs A */
-    const call = () => p.evaluate((n) => { const k = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (k.nextNode()) if (k.currentNode.data.trim() === 'Legs A') k.currentNode.data = n; document.querySelectorAll('input').forEach((e) => { if (e.value === 'Legs A') { e.value = n; /* the app cuts a name this long here: set a little smaller so it reads whole */ e.style.setProperty('font-size', '14px', 'important'); e.style.setProperty('letter-spacing', '-.35px', 'important'); e.dispatchEvent(new Event('input', { bubbles: true })); } }); }, NAME);
-    const shot = async (n = w) => { if (w === 'home' || w === 'coach') await call(); await p.screenshot({ path: OUT + '/' + n + '.png' }); console.log('shot', n); }, wait = (ms) => p.waitForTimeout(ms);
+    const shot = async (n = w) => { await p.screenshot({ path: OUT + '/' + n + '.png' }); console.log('shot', n); }, wait = (ms) => p.waitForTimeout(ms);
     try {
       if (w === 'home') { await wait(1500); await shot(); }
       if (w === 'cal') { await p.go('cal'); await wait(2600); await shot(); }

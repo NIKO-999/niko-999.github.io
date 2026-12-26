@@ -1,7 +1,7 @@
 /* A WHOLE WORKOUT, TICKED: the real app at every moment that counts, from before the first set to the page it ends on, with the kilos so far read out of its own record.
-     NAME='Strength & Conditioning' BW=384  calls it that and not Legs A, on a screen just wide enough for the whole name
+     384 wide, which is as narrow as the bar over a workout shows the whole of its name (BW changes it)
      OUT=work/burst node burst.js        00.png ... and burst.json: [picture, what was ticked, kilos so far, where the tick is] */
-const fs = require('fs'), OUT = process.env.OUT || 'burst', { step, strong, NOW, DATE } = require('./film.js'), { openApp } = require('../ads/app.js'), W = +process.env.BW || 340, H = Math.round(W * 2.165), NAME = process.env.NAME || '';
+const fs = require('fs'), OUT = process.env.OUT || 'burst', { step, strong, NOW, DATE } = require('./film.js'), { openApp } = require('../ads/app.js'), W = +process.env.BW || 384, H = Math.round(W * 2.165);
 (async () => {
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   const p = await openApp({ mode: 'dark', skin: 'ember', dpr: 3, clock: true, rec: strong(NOW), date: DATE }); await p.setViewportSize({ width: W, height: H });
@@ -10,7 +10,7 @@ const fs = require('fs'), OUT = process.env.OUT || 'burst', { step, strong, NOW,
   await p.reload(); await p.waitForTimeout(900);
   const go = async (n) => { for (let k = 0; k < n; k++) await step(p, 400); }, L = []; let n = 0;
   const kilos = () => p.evaluate(() => { const o = JSON.parse(localStorage.getItem('lift.active.v1') || 'null') || JSON.parse(localStorage.getItem('lift.v1')).wo.pop(); return o.x.reduce((t, x) => t + x.sets.reduce((q, s) => q + (s.w || 0) * (s.r || 0), 0), 0); });
-  const shot = async (what, at) => { const f = String(n++).padStart(2, '0'); await p.waitForTimeout(60); if (at) await top(); if (NAME) await p.evaluate((n) => { const k = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (k.nextNode()) if (k.currentNode.data.trim() === 'Legs A') k.currentNode.data = n; document.querySelectorAll('input').forEach((e) => { if (e.value === 'Legs A') { e.value = n; e.dispatchEvent(new Event('input', { bubbles: true })); } if (e.value === n) { e.style.setProperty('font-size', '14px', 'important'); e.style.setProperty('letter-spacing', '-.35px', 'important'); } }); }, NAME); await p.screenshot({ path: `${OUT}/${f}.png` }); L.push([f, what, await kilos(), at]); };
+  const shot = async (what, at) => { const f = String(n++).padStart(2, '0'); await p.waitForTimeout(60); if (at) await top(); await p.screenshot({ path: `${OUT}/${f}.png` }); L.push([f, what, await kilos(), at]); };
   const top = () => p.evaluate(() => document.querySelectorAll('*').forEach((e) => { if (e.scrollTop && e.scrollHeight > e.clientHeight + 4) e.scrollTop = 0; }));
   const next = () => p.evaluate(() => { const b = [...document.querySelectorAll('button')].filter((x) => /^Log set \d/.test(x.getAttribute('aria-label') || '') && x.getAttribute('aria-pressed') !== 'true' && x.getBoundingClientRect().width).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0]; if (!b) return null; const r = b.getBoundingClientRect(); return { say: b.getAttribute('aria-label'), at: [+((r.left + r.width / 2) / innerWidth).toFixed(4), +((r.top + r.height / 2) / innerHeight).toFixed(4)] }; });
   await go(4); await p.click('#lfGo'); await go(6); console.log(await p.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.map((x) => x.id + ' ' + x.sets.length).join())); let q = await next(); console.log(JSON.stringify(q)); await shot('start', q && q.at);

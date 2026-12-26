@@ -1,5 +1,6 @@
 /* WHAT IS ON THE PAIRS OF PHONES, off the real app over the same invented record: a still for the one behind, a film for the one in front.
    The app is opened on a narrow screen (300 wide, where an iPhone is 402), because each phone is small on the page: everything in it comes out a third bigger, with fewer things on it, and can be read. Nothing is drawn again.
+     Three have the workout's name on them and it has to be seen whole, so they are taken wider, at the same 600 across: PW=384 PQ=1.5625 for log and coach, PW=330 PQ=1.8182 for home and sum.
      OUT=work/pair node pairs.js sum,log,deck,plan,trend,graph,week,month,friend,ring,cycle,feel,versus,home,coach,hplans,hfriends      <name>.png, or <name>/000.jpg ... with <name>.json */
 const fs = require('fs'), path = require('path'), WHAT = process.argv[2].split(','), OUT = process.env.OUT || 'pair';
 const { step, cam, card, FR, CY, strong, NOW, DATE } = require('./film.js'), { openApp } = require('../ads/app.js'), W = +process.env.PW || 300, H = Math.round(W * 2.163), Q = +process.env.PQ || 2;

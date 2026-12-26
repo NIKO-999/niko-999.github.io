@@ -1,5 +1,6 @@
 /* THE CAMERA for pairs.js: the real page, pressed as a thumb would, stepped a frame at a time so nothing is dropped. Its timers run on a clock of ours and its CSS animations are held and moved on by the same step. */
 const fs = require('fs'), path = require('path'), { seed } = require('../ads/app.js');
+/* where a thumb came down is written as on a screen 300 wide, which is what films.py takes it for */ const SC = 300 / (+process.env.PW || 300);
 const OUT = process.env.OUT || 'pair', FPS = 30, DATE = [2026, 9, 28, 18, 40], NOW = new Date(...DATE).getTime();
 const SRC = fs.readFileSync(path.join(__dirname, '../appstore/screens.js'), 'utf8'), CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const { strong, FR, CY } = new Function('seed', 'NOW', 'CODE', SRC.slice(SRC.indexOf('const BIG'), SRC.indexOf('(async () => {\n  fs.mkdirSync')) + ';return {strong,FR,CY}')(seed, NOW, CODE);
@@ -12,5 +13,5 @@ function cam(p, name, clips) { const dir = OUT + '/' + name; fs.rmSync(dir, { re
   const shot = async () => { const C = typeof clips === 'function' ? await clips() : clips; for (let k = 0; k < C.length; k++) await p.screenshot({ path: `${dir}/${String(n).padStart(3, '0')}${C.length > 1 ? 'ab'[k] : ''}.jpg`, type: 'jpeg', quality: 96, clip: C[k] }); n++; };
   return { roll: async (ms, fast = 1) => { for (let t = 0; t < ms - 1; t += 1000 / FPS) { await step(p, 1000 / FPS * fast); await shot(); } },
     press: async (t, quiet) => { const [f, a] = button(t), q = await p.evaluate(f, a); if (!q) throw new Error('no ' + t); const o = typeof clips === 'function' ? (await clips())[0] : clips[0] || { x: 0, y: 0 }; if (!quiet) taps.push([n, +(q.x - o.x).toFixed(1), +(q.y - o.y).toFixed(1)]); return () => p.evaluate((t) => { const L = [...document.querySelectorAll('button,[role=button]')].filter((x) => x.getBoundingClientRect().width && (x.textContent.trim().startsWith(t) || (x.getAttribute('aria-label') || '').startsWith(t))); L.pop().click(); }, t); },
-    end: () => { fs.writeFileSync(dir + '.json', JSON.stringify({ n, fps: FPS, taps })); console.log(name, n, 'frames', JSON.stringify(taps)); } }; }
+    end: () => { fs.writeFileSync(dir + '.json', JSON.stringify({ n, fps: FPS, taps: taps.map(([f, x, y]) => [f, +(x * SC).toFixed(1), +(y * SC).toFixed(1)]) })); console.log(name, n, 'frames', JSON.stringify(taps)); } }; }
 module.exports = { step, card, cam, button, FR, CY, strong, NOW, DATE, OUT };

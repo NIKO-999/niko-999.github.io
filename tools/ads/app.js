@@ -8,6 +8,11 @@ const RK=(()=>{const t=fs.readFileSync(path.join(ROOT,'tests','lift.js'),'utf8')
 const MIME={'.html':'text/html','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json'};
 const serve=()=>new Promise(ok=>{const s=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});r.end(b)})});s.listen(0,()=>ok(s))});
 
+/* THE WORKOUT SHOWN IS CALLED STRENGTH & CONDITIONING, in every picture and film of Solva, on request ("make sure strength and conditioning shows up everywhere so we don't have to ask that ever again"). It was put right in one tool at a time and Legs A came back in the next one, so it is done here, where they all come through: whatever the app writes with Legs A or Legs B in it is changed as it is written, the split's own days included. The bar over a workout cuts a name this long, so it is set a little smaller there; it is whole from 384 wide (a home page from 330). */
+const NAME = 'Strength & Conditioning', naming = (n) => { const L = /\bLegs [AB]\b/g, field = (e) => { if (e.value === n || /^Legs [AB]$/.test(e.value)) { if (e.value !== n) { e.value = n; e.dispatchEvent(new Event('input', { bubbles: true })); } e.style.setProperty('font-size', '14px', 'important'); e.style.setProperty('letter-spacing', '-.35px', 'important'); } },
+  go = (r) => { if (r.nodeType === 3) { if (L.test(r.data)) { L.lastIndex = 0; r.data = r.data.replace(L, n); } L.lastIndex = 0; return; } if (r.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(r.tagName)) return; const k = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); while (k.nextNode()) if (!/^(SCRIPT|STYLE)$/.test(k.currentNode.parentNode.tagName)) go(k.currentNode); if (r.tagName === 'INPUT') field(r); r.querySelectorAll('input').forEach(field); };
+  new MutationObserver((M) => M.forEach((m) => { if (m.type === 'characterData') go(m.target); else m.addedNodes.forEach(go); })).observe(document, { childList: true, subtree: true, characterData: true }); };
+
 async function openApp(o = {}) {
   const { mode = 'light', skin = 'violet', rec = {}, dpr = 2, date = [2026, 9, 28, 18, 40], clock = false } = o;
   const srv = await serve(), B = 'http://127.0.0.1:' + srv.address().port, b = await chromium.launch();
@@ -42,10 +47,11 @@ async function openApp(o = {}) {
     new MutationObserver(() => { const v = document.querySelector('.lf-cv'); if (v) v.querySelector('.lf-cv-x').click(); }).observe(document, { childList: true, subtree: true });
   }, { mode, skin, sd: JSON.stringify(sd) });
   await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
+  if (o.name !== false) await c.addInitScript(naming, o.name || NAME);
   const p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => console.log('pageerror', e.message));
   await p.goto(B + '/lift/'); await p.waitForTimeout(1000);
   p.go = (v) => p.click('.lf-bar [data-v="' + v + '"]');
   p.end = async () => { await b.close(); srv.close(); };
   return p;
 }
-module.exports = { openApp, seed };
+module.exports = { openApp, seed, NAME };
