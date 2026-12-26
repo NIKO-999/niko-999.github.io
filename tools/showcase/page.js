@@ -27,9 +27,9 @@ $$('.scr').forEach((s) => { new ResizeObserver(() => lay(s)).observe(s.parentEle
   const T = [
     ['Today', 'day', 'home', 'What to train today, ready to start.', [.735, -.13, .9, -19, -3], [['sets', 3, 7, 74, -2.5, -70, 0, 'card']]],
     ['Coach', 'spark', 'coach', 'Last time beside every set, and what to beat.', [.31, .02, .92, 20, 4], [['card-set', 28, 40, 71, 2.5, 80, 1, 'card']]],
-    ['Plans', 'list', 'plans', 'Sixteen plans, ready to go.', [.5, -.2, .82, 0, 0], [['po-8', 0, 6, 45, -5, -80, 0, 'poster'], ['po-5', 55, 6, 45, 5, 80, 0, 'poster']]],
+    ['Cycle', 'drop', 'cycle', 'Where you are, and how you feel today.', [.71, .13, .9, -20, -4], [['v-feel', 3, 37, 59, -2.5, -80, 1, 'card']]],
     ['Progress', 'up2', 'trend', 'What is going up, and by how much.', [.29, -.16, .88, 21, 3], [['grow', 26, 6, 72, 2, 70, 0, 'card']]],
-    ['Cycle', 'drop', 'cycle', 'Where you are, and how you feel today.', [.7, .03, .9, -20, -4], [['v-feel', 1, 33, 65, -2.5, -80, 1, 'card']]],
+    ['Plans', 'list', 'plans', 'Sixteen plans, ready to go.', [.5, -.2, .82, 0, 0], [['po-8', 0, 6, 45, -5, -80, 0, 'poster'], ['po-5', 55, 6, 45, 5, 80, 0, 'poster']]],
     ['Friends', 'two', 'friends', 'Everyone’s week, and yours against it.', [.4, .03, .92, 15, 3], [['v-versus', 23, 43, 75, 2, 80, 1, 'card']]]];
   const N = T.length, box = $('#tabs'), stage = $('#stage'), cv = $('#phones'), back = $('.sc.back'), front = $('.sc.front');
   box.innerHTML = T.map(([n, k], i) => `<button type="button" aria-pressed="${!i}">${svg(k)}${n}</button>`).join(''); const B = $$('button', box);
