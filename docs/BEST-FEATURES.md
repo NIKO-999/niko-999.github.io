@@ -1,6 +1,6 @@
 # Solva's best features
 
-**Asked for "the best features"? Start here, before any other file.** These five, in this order, and then the ending. Everything else in the app comes beneath them.
+**Asked for "the best features"? Start here, before any other file.** These five, in this order. Everything else in the app comes beneath them.
 
 The owner, 26 December 2026: "These are the golden standard. When I ask for show the best features, these are the best features right here ... these need to be animated and they need to have smooth transitions ... Everything else comes beneath these, because these are the eye catchers."
 
@@ -11,7 +11,8 @@ The owner, 26 December 2026: "These are the golden standard. When I ask for show
 | 3 | **Cycle** | The coach adapts to your symptoms |
 | 4 | **Progress** | Progressive overload |
 | 5 | **Friends** | Seeing who is training now, and joining their workout |
-| End | **The icon** | A clean ending into the icon, then Solva |
+
+**And always finish clean, into the icon.** That is not a feature and is never counted or shown as one. It is how everything ends, every time.
 
 ## How to use the list
 
@@ -63,9 +64,9 @@ How the owner wanted the two phones, after several tries:
 - A ticked set shoots across as a ball of light, and the other phone wakes as it lands.
 - One set each is enough.
 
-## The ending: into the icon
+## Always: a clean finish into the icon
 
-Every video ends this way, and so does the page where there is room for it.
+Not a feature. A rule, with no exceptions: whatever was shown, and however many of the five, it finishes this way.
 
 - What is on the screen **becomes** the icon while it shrinks inwards, in one move. Not a big icon that then shrinks, and not a cut to a logo.
 - The mark is two leaning plates joined by a bar, so two phones leaning as opposites turn into the plates, the bar grows between them, and the orange tile comes in behind.
