@@ -7,7 +7,7 @@ const LIST = [f(0, 'Sam', 17, '11111', [['oh7', '2026-09-12'], ['st52', '2026-08
 const LEN = MINE ? 5.4 : 6.4, PRESS = 1.6, SEEN = .9, OPEN = 2.1;     /* seconds: mine's press; on his, when the medal turns up and when the page is opened */
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const s = new Date(DAY + 'T07:00:00').getTime(), wo = seed().wo.filter((w) => w.d < DAY).concat({ id: 'won', d: DAY, s, e: s + 36e5, n: 'Legs', x: [{ id: 'squat', n: 'Barbell squat', sets: [{ w: 200, r: 1 }] }] });
+  const s = new Date(DAY + 'T07:00:00').getTime(), wo = seed().wo.filter((w) => w.d < DAY).concat({ id: 'won', d: DAY, s, e: s + 36e5, n: 'Strength & Conditioning', x: [{ id: 'squat', n: 'Barbell squat', sets: [{ w: 200, r: 1 }] }] });
   const p = await openApp({ mode: 'dark', skin: MINE ? 'ember' : 'green', dpr: 3, date: DATE, clock: true, rec: MINE ? { wo } : {} }); await p.setViewportSize({ width: 390, height: 844 });
   await p.route(/\/lift\/(index\.html)?(\?.*)?$/, (r) => { let t = fs.readFileSync(ROOT + '/lift/index.html', 'utf8').split('lag / 90 > 37').join('lag / 90 > 1e9'); const i = t.lastIndexOf('})();'); r.fulfill({ contentType: 'text/html', body: t.slice(0, i) + 'window.__b={lfBadges,lfCoinView,FRS,lfRender};' + t.slice(i) }); });
   await p.evaluate(([l, m]) => { if (!m) { localStorage.setItem('lift.fr.v1', JSON.stringify({ on: true, code: 'MEMEMEME', key: '0'.repeat(32), name: 'Chris', live: false, list: l })); localStorage.setItem('lift.accent.v1', '152'); } }, [LIST, MINE]);
