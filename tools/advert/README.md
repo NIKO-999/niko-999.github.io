@@ -91,7 +91,7 @@ The two rings never go through each other: they turn as one thing (rotation orde
 
 ## The Google Play film
 
-Asked for on 26 December 2026: "a ad for coming soon to google play. Show the best features", which they named, in this order: logging sets, describing a split, the cycle with symptoms and the coach, progressive overload, and friends training now that you can join. Then a "clean fade out into the icon". It is in `play/`, on the same engine, light, type and rules as the two above. 32 seconds at 120 beats a minute.
+Asked for on 26 December 2026: "a ad for coming soon to google play. Show the best features", which they named, in this order: logging sets, describing a split, the cycle with symptoms and the coach, progressive overload, and friends training now that you can join. Then a "clean fade out into the icon". It is in `play/`, on the same engine, light, type and rules as the two above. 33.5 seconds at 120 beats a minute.
 
 **The phone is a plain Android one**, never an iPhone: `play/android.js` makes it from the gold standard phone, which is not touched, with squarer corners, a round camera in the glass, its buttons on the right and Android's own strip along the top. No Google logo and no badge anywhere, only the words, at the end.
 
@@ -103,13 +103,18 @@ Asked for on 26 December 2026: "a ad for coming soon to google play. Show the be
 | 5.9 | Describe your split.: the three ticks run together and are the cursor that types the sentence. Build my split is pressed (11.8), the card is cut into seven days, and they go home on to the phone |
 | 18.5 | Say how you feel.: the seven bars leave the glass and bend round into the cycle's ring, the symptoms go round it, and cramps is pressed. Your coach adapts.: the card hangs from it and is turned over for tired and for high energy |
 | 32.05 | Progressive overload, week by week.: turned over again it is the app's own graph of a lift, 140, 145, 150, and the coach's next step, 152.5 × 6 |
-| 39.5 | See who's training.: the card closes to a friend's row, and the last dot of the graph is her "Training now". Join them.: pressed, it is Train with Maya now, and then whose set it is, with the two real phones of the friends film behind it |
-| 50.4 | The phones fade, the card closes up, and it is the icon. Where the name normally comes out, "Coming soon" does, on request, over "to Google Play"; it goes back into the icon (56.5), and then Solva comes out |
+| 39.5 | See who's training.: the card closes to a friend's row, and the last dot of the graph is her "Training now". Pressed (42.6), her workout opens on the phone and the card is Train with Maya now. Join them.: pressed (45.4), hers comes in from the other side |
+| 47.7 | One set each. The two stand side by side, leaning as opposites; the one pressed swings back with its colour behind it, the set goes across as a ball of light, and the other wakes as it lands. The card under them says whose set it is |
+| 51.6 | The two phones ARE the mark: in one move inwards, smaller all the way, their outlines run into its two plates, the card into the bar between them, and the tile comes in behind |
+| 55.3 | Where the name normally comes out, "Coming soon" does, on request, over "to Google Play"; it goes back into the icon (59.9), and then Solva comes out |
 
     node play/android.js work/plw/phone.js
-    OUT=work/plw/img node play/grab.js      the workout, the split, the graph and the list. t-*.png, c-*.png and page.json are the cycle film's, a/, b/ and pair.json the friends film's
+    OUT=work/plw/img node play/grab.js      the workout, the split, the graph and the list. t-*.png, c-*.png and page.json are the cycle film's, a/, b/, pair.json and live-3.png the friends film's
+    python3 play/mark.py work/plw/img      the icon taken apart: its tile with no mark on it, and the outlines of its plates and its bar
     SITE=work/plw OUT=work/plf node film.js && python3 join.py work/plf google-play.mp4      SITE holds play/index.html, play.js, phone.js, Inter.woff2, three.min.js and img/
 
 A card that turns or travels is plain: its words go first and are there once it has landed. Printed as they moved, the days and the coach's words were smeared. And each thing the coach says is up for most of a second, where it was a third of one.
+
+The friends part and the finish were made again before it was sent, once `docs/BEST-FEATURES.md` was on main: there one phone stood in front of the other, and the card closed up into the icon by itself.
 
 In the record every lift's best set comes first, so the coach has a step up ready for the first one: the 152.5 that is ticked at the start is the one the graph leads to.
