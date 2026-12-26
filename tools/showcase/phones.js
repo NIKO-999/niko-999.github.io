@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const DIR = process.env.DIR || '.', RAW = DIR + '/raw', OUT = DIR + '/ph', ROOT = path.join(__dirname, '../..'), W = 900, H = 1560, PH = .9;
 const L = [3, 17, -2], R = [4, -21, 3], uri = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('base64');
-const JOBS = [['home', L], ['coach', R], ['trend', L], ['plans', L], ['plan', R], ['cal', L], ['freeze', R], ['month-track', L], ['month-pr', R], ['badges-l', L], ['medal', R], ['friends', L], ['friend', R], ['cycle', L], ['cyclelog', R], ['blank', [6, -19, 3]], ['blank', [5, 20, -3], 'blank-l']];
+const JOBS = [['home', L], ['coach', R], ['trend', L], ['plans', L], ['cal', L], ['month-pr', L], ['friend', L], ['cycle', L], ['blank', [6, -19, 3]], ['blank', [5, 20, -3], 'blank-l']];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const only = process.argv[2] ? process.argv[2].split(',') : null, b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
