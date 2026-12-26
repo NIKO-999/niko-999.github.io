@@ -759,6 +759,22 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-web-go { max-width: 260px; text-decoration: none; display: grid; place-items: center; } .lf-web-mv { margin-top: 10px; } .lf-web-tx { height: 120px; margin-top: 10px; padding: 12px; font-size: 16px; }
 html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .lf-force-h { animation: none; } }
+/* THE UPDATE SCREEN, picked by the owner off nine: nearly black, a brown glass card, and the ember light running round its edge. It is the website's colours whatever the app is wearing, light or dark or Solvas, so nothing here is a token. No picture: it has to open at once and with a poor signal. */
+.lf-upd { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 22px; overflow: auto; background: radial-gradient(330px 330px at 50% 50%, rgba(255, 96, 44, .34), rgba(224, 74, 28, .15) 55%, transparent), #050302; font-family: 'Inter', -apple-system, system-ui, sans-serif; }
+.lf-upd-c { position: relative; width: 100%; max-width: 346px; padding: 26px; border-radius: 34px; background: linear-gradient(160deg, #3a1c11, #0f0806 58%); }
+.lf-upd-l { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 2.5px #ff6b35, 0 0 16px 2px rgba(255, 107, 53, .75), 0 0 46px 6px rgba(255, 90, 40, .4); animation: lf-updGlow 4.6s ease-in-out infinite; }
+@keyframes lf-updGlow { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
+.lf-upd-h { display: flex; align-items: center; gap: 15px; padding-bottom: 22px; border-bottom: 1px solid rgba(255, 255, 255, .13); }
+.lf-upd-h img { flex: none; width: 62px; height: 62px; border-radius: 23%; }
+.lf-upd-h b { display: block; font-size: 24px; line-height: 1.15; font-weight: 680; letter-spacing: -.035em; color: #f5f5f7; }
+.lf-upd p { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 400; letter-spacing: -.01em; color: #d9c8c0; }
+.lf-upd-h p { margin-top: 3px; }
+.lf-upd-c > p { margin: 22px 0; }
+.lf-upd-go { display: flex; align-items: center; gap: 7px; width: max-content; min-height: 46px; margin-left: auto; padding: 0 24px; border-radius: 99px; background: #ff6b35; color: #170703; font-size: 16px; font-weight: 620; letter-spacing: -.015em; text-decoration: none; }
+.lf-upd-go svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.lf-upd-go:active { transform: scale(.98); }
+.lf-upd-go:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .lf-upd-l { animation: none; } }
 .lf-rowl em { font-style: normal; color: var(--dim); }
 .lf-rowl b { font-weight: 600; }
 .lf-menu { padding-top: 4px; padding-bottom: 4px; }
@@ -14202,11 +14218,11 @@ function lfGateCopy(mv) {
 }
 function lfForceUpdate(url) {
   if (document.getElementById('lfForce')) return;
-  var o = el('<div class="lf-force" id="lfForce" role="alertdialog" aria-modal="true" aria-labelledby="lfForceT"><div class="lf-force-c"><span class="lf-force-h" aria-hidden="true">' + LF_FLAME + '</span><b id="lfForceT">Update Solva</b><p>A newer version is out. Update to keep going.</p><a class="lf-force-go" id="lfForceGo" rel="noopener"><span class="lf-force-u">Update' + IC.chev + '</span><small>Opens the App Store</small></a></div></div>');
+  var o = el('<div class="lf-upd" id="lfForce" role="alertdialog" aria-modal="true" aria-labelledby="lfForceT" aria-describedby="lfForceP"><div class="lf-upd-c"><i class="lf-upd-l" aria-hidden="true"></i><div class="lf-upd-h"><img src="icons/ember.png" alt=""><div><b id="lfForceT">Update Solva</b><p>A newer version is out</p></div></div><p id="lfForceP">Get it from the App Store to keep training.</p><a class="lf-upd-go" id="lfForceGo" rel="noopener">Update<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg></a></div></div>');
   var a = $('#lfForceGo', o); /* the link comes from the file if it is the App Store, and from the app's own address otherwise: never a link anyone else can set */
   a.href = /^https:\/\/apps\.apple\.com\//.test(url || '') ? url : LF_APP_LIVE ? LF_APP_URL : 'itms-beta://';
   /* UNTIL THE APP STORE PAGE IS LIVE the update is in TestFlight, so the button opens that app and says so; the day the page is live, LF_APP_LIVE flips and it is the App Store again */
-  if (!LF_APP_LIVE && !/^https:\/\/apps\.apple\.com\//.test(url || '')) $('small', a).textContent = 'Opens TestFlight';
+  if (!LF_APP_LIVE && !/^https:\/\/apps\.apple\.com\//.test(url || '')) $('#lfForceP', o).textContent = 'Get it from TestFlight to keep training.';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
 }
 function lfVersionCheck() {

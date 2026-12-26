@@ -2572,7 +2572,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     }
   }
 
-  /* ── THE UPDATE SCREEN: the flame in a breathing halo, and one plain link, never a filled button ── */
+  /* ── THE UPDATE SCREEN: a dark glass card with the ember light round its edge, picked by the owner; the website's colours whatever the app wears ── */
   {
     const mkF = async (ver, url, ctxo) => {
       const c = await browser.newContext(Object.assign({}, PHONE, ctxo || {}));
@@ -2586,17 +2586,17 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const fo = await mkF('1.58', 'https://apps.apple.com/app/id123');
     const fs1 = await fo.page.evaluate(() => {
       const o = document.querySelector('#lfForce'); if (!o) return null;
-      const a = o.querySelector('#lfForceGo'), h = o.querySelector('.lf-force-h'), cs = getComputedStyle(a), hs = getComputedStyle(h), R = (e) => e.getBoundingClientRect();
-      return { title: o.querySelector('#lfForceT').textContent, body: o.querySelector('p').textContent, label: o.querySelector('.lf-force-u').textContent.trim(), note: a.querySelector('small').textContent, href: a.getAttribute('href'), links: o.querySelectorAll('a').length, bg: cs.backgroundColor, under: cs.textDecorationLine, radius: cs.borderTopLeftRadius, h: R(a).height, flame: !!h.querySelector('svg'), round: hs.borderTopLeftRadius === '50%' && Math.round(R(h).width) === Math.round(R(h).height), anim: hs.animationName !== 'none', ring: hs.boxShadow !== 'none', covers: !!document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('#lfForce'), chev: !!a.querySelector('svg') };
+      const a = o.querySelector('#lfForceGo'), l = o.querySelector('.lf-upd-l'), k = o.querySelector('.lf-upd-c'), m = o.querySelector('img'), cs = getComputedStyle(a), ls = getComputedStyle(l), R = (e) => e.getBoundingClientRect(), lum = (c) => c.match(/[\d.]+/g).slice(0, 3).reduce((x, y) => x + +y, 0) / 3;
+      return { title: o.querySelector('#lfForceT').textContent, body: o.querySelector('#lfForceP').textContent, all: o.textContent, label: a.textContent.trim(), href: a.getAttribute('href'), links: o.querySelectorAll('a, button').length, bg: cs.backgroundColor, under: cs.textDecorationLine, h: R(a).height, w: R(a).width, cw: R(k).width, icon: m.complete && m.naturalWidth > 0, dark: lum(getComputedStyle(o).backgroundColor), light: ls.boxShadow, anim: ls.animationName !== 'none', mid: Math.abs(R(k).top + R(k).height / 2 - innerHeight / 2), in: R(k).left >= 12 && R(k).right <= innerWidth - 12, covers: !!document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('#lfForce'), chev: !!a.querySelector('svg') };
     });
-    ok('an app below the minimum shows the update screen: the flame in a round halo that breathes, the title and one sentence, covering the app', !!fs1 && fs1.title === 'Update Solva' && /newer version is out/.test(fs1.body) && fs1.flame && fs1.round && fs1.anim && fs1.ring && fs1.covers, fs1);
-    ok('with one way on and no pill: a plain Update link with an arrow, no fill, no rounding, no underline, tall enough to press, and where it goes written small under it', !!fs1 && fs1.links === 1 && fs1.label === 'Update' && fs1.note === 'Opens the App Store' && fs1.href === 'https://apps.apple.com/app/id123' && fs1.bg === 'rgba(0, 0, 0, 0)' && fs1.under === 'none' && fs1.radius === '0px' && fs1.h >= 44 && fs1.chev, fs1);
+    ok('an app below the minimum shows the update screen: Solva\'s icon, the title and what to do on a card in the middle, nearly black behind, the ember light round its edge, covering the app, and never the word Lift', !!fs1 && fs1.title === 'Update Solva' && /newer version is out/.test(fs1.all) && !/Lift/.test(fs1.all) && fs1.icon && fs1.dark < 8 && /rgb\(255, 107, 53\)/.test(fs1.light) && fs1.anim && fs1.mid < 2 && fs1.in && fs1.covers, fs1);
+    ok('with one way on: a slim ember Update with an arrow, never the width of the card, tall enough to press, and the App Store named above it', !!fs1 && fs1.links === 1 && fs1.label === 'Update' && /App Store/.test(fs1.body) && fs1.href === 'https://apps.apple.com/app/id123' && fs1.bg === 'rgb(255, 107, 53)' && fs1.under === 'none' && fs1.h >= 44 && fs1.h <= 50 && fs1.w < fs1.cw / 2 && fs1.chev, fs1);
     await fo.c.close();
     const ft = await mkF('1.58', '');
-    ok('with no link in the file it still goes to the App Store page', await ft.page.evaluate(() => { const a = document.querySelector('#lfForceGo'); return !!a && a.getAttribute('href') === 'https://apps.apple.com/app/id6833453418' && /App Store/.test(a.querySelector('small').textContent); }));
+    ok('with no link in the file it still goes to the App Store page', await ft.page.evaluate(() => { const a = document.querySelector('#lfForceGo'); return !!a && a.getAttribute('href') === 'https://apps.apple.com/app/id6833453418' && /App Store/.test(document.querySelector('#lfForceP').textContent); }));
     await ft.c.close();
     const rm = await mkF('1.58', 'https://apps.apple.com/app/id123', { reducedMotion: 'reduce' });
-    ok('with reduced motion the halo holds still', await rm.page.evaluate(() => getComputedStyle(document.querySelector('.lf-force-h')).animationName === 'none'));
+    ok('with reduced motion the light holds still', await rm.page.evaluate(() => getComputedStyle(document.querySelector('.lf-upd-l')).animationName === 'none'));
     await rm.c.close();
     const ok1 = await mkF('1.59', 'https://apps.apple.com/app/id123');
     ok('an app at the minimum is left alone', await ok1.page.locator('#lfForce').count() === 0);

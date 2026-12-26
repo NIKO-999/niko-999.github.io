@@ -252,6 +252,10 @@ Single-file apps that share a design system:
   flat one has a dimmer room there (`bdEnv(r, q)`), or it gives the wide light back and lands pale. The still is
   shown only where 3D fails, and whatever fails, it must LAND: an iPhone has no Escape. A Hidden one is black until it lands. Under Reduce Motion it stands
   still, and its words must not wait on an animation: the page stops them all.
+  THE UPDATE SCREEN (`lfForceUpdate`, `.lf-upd`, for an app below `min.json`) is a dark glass card
+  with the ember light running round its edge, picked by the owner off nine and then three: the
+  website's colours whatever the app wears, no picture to load, one slim Update. It is built into
+  each version, so an old one goes on showing its own.
   THE EIGHTEEN STORY STICKERS (`LF_TK`, `lfTk`) take the app colour as an ACCENT, on
   request: each keeps colours of its own and the record above all is in the app's; only
   Fire and Chrome are lettered in it whole. The real icon is on the three a phone would
