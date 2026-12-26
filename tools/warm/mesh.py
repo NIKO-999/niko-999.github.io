@@ -31,8 +31,13 @@ def fibres(V,F,g):
     ok=~np.isnan(mid[:,0]); X=np.arange(K)
     if ok.sum()<3: return u,s
     mid=np.stack([np.interp(X,X[ok],mid[ok,j]) for j in range(3)],1); m=np.stack([np.interp(u*K-.5,X,mid[:,j]) for j in range(3)],1); d=V-m; ax=e[:,1]; p=d@ax; wd=np.array([np.quantile(np.abs(p[b==k]),.95) if (b==k).sum()>3 else np.nan for k in range(K)]); ok=~np.isnan(wd); wd=np.interp(X,X[ok],wd[ok]); h=np.maximum(np.interp(u*K-.5,X,wd),.8)
-    s=np.clip(p/h,-1.5,1.5)*np.median(wd); M=sp.diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1e-9))@A
-    for _ in range(70): s=.4*s+.6*(M@s)
+    # each fibre keeps the number it has at the belly: from there it is handed on, corner to corner, along the way the muscle runs
+    r=np.abs(u-.5); belly=r<max(.03,np.quantile(r,.04)); s=np.where(belly,d@ax,0.); o=np.argsort(r); I=np.repeat(np.arange(len(V)),np.diff(A.indptr)); J=A.indices; g0=np.maximum(r[I]-r[J],0)*A.data; W3=sp.csr_matrix((g0**3,J,A.indptr),shape=A.shape); sm=np.asarray(W3.sum(1)).ravel()
+    for k in o:
+        if belly[k] or sm[k]<=0: continue
+        a,b=W3.indptr[k],W3.indptr[k+1]; s[k]=W3.data[a:b]@s[W3.indices[a:b]]/sm[k]
+    M=sp.diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1e-9))@A
+    for _ in range(14): s=.4*s+.6*(M@s)
     return u,s          # in millimetres at the belly, so every muscle's fibres are as fine as the next one's
 import os
 B=np.load('body.npy',allow_pickle=True); P=[]
@@ -68,7 +73,7 @@ def soften(V,F,k):          # the head is nobody's: its face is smoothed away, l
     E=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]); E=np.concatenate([E,E[:,::-1]]); A=sp.coo_matrix((np.ones(len(E)),(E[:,0],E[:,1])),shape=(len(V),)*2).tocsr(); A.data[:]=1; M=sp.diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1))@A; X=V.astype('f8')
     for _ in range(k): X=X+.5*(M@X-X); X=X-.52*(M@X-X)
     return X.astype('f4')
-Q=[(n,g,soften(V,F,int(os.environ.get('SOFT','60'))) if g=='Skin' else V,F) for n,g,V,F in Q]
+Q=[(n,g,soften(V,F,int(os.environ.get('SOFT','60'))) if g=='Skin' else soften(V,F,{'Glutes':26,'Abs':14,'Back':8,'Chest':6,'Bone':0,'Other':3}.get(g,5)),F) for n,g,V,F in Q]
 for n,g,V,F in Q:
     U0,S0=fibres(V,F,g); V0=V; rr=min(1,r*({'Bone':.5,'Other':.5}.get(g,1.35) if WANT>50000 else {'Bone':.45,'Other':.45}.get(g,1.6))) if g!='Skin' else min(1,(9000 if WANT>50000 else 700)/len(F))
     if WANT<50000:          # the small one is seen from far off: corners closer than a centimetre become one

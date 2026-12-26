@@ -19,10 +19,13 @@ header>*{pointer-events:auto}
 #cv.off{opacity:0}
 /* what is said sits still while the picture behind it changes; each part of the page is only as long as it needs to be read */
 #ui{position:fixed;inset:0;z-index:5;pointer-events:none;height:100svh}
-.sc{position:absolute;inset:0;opacity:0;visibility:hidden}
+.sc{position:absolute;inset:0;opacity:0}.sc>:not(.tx){visibility:inherit}.sc.no>:not(.tx){visibility:hidden}
 .tx{position:absolute;left:var(--g);right:var(--g);top:calc(68px + 2.4svh)}
 main section{position:relative}
-main section>h2.sr,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* until the script has taken over, and wherever there is no 3D, the page is words over pictures */
+.js .still{display:none}.js main .tx{visibility:hidden}
+html:not(.js) #cv,html:not(.js) #ui,html:not(.js) #fin{display:none}
+html:not(.js) main section{padding:11vh var(--g) 0;max-width:620px;margin:auto}html:not(.js) main section:first-child{padding-top:92px}html:not(.js) .tx{position:static;width:auto;transform:none}.still{display:block;width:100%;height:auto;margin-top:10px}
 /* the sentence */
 #say{position:absolute;left:var(--g);right:var(--g);bottom:calc(26px + 11svh);min-height:58px;padding:17px 18px;border-radius:20px;background:rgba(26,23,22,.72);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 20px 50px rgba(0,0,0,.5);font-size:17px;line-height:1.4;will-change:transform,opacity}
 #say i{display:inline-block;width:2px;height:1.1em;margin-left:2px;vertical-align:-.16em;background:var(--a);animation:bl 1.05s steps(1) infinite}@keyframes bl{50%{opacity:0}}
@@ -33,7 +36,7 @@ main section>h2.sr,.sr{position:absolute;width:1px;height:1px;overflow:hidden;cl
 #wk .d .on{color:#fff}#wk .d .on::after{background:var(--a);box-shadow:0 0 14px color-mix(in srgb,var(--a) 70%,transparent)}#wk .d .was::after{background:color-mix(in srgb,var(--a) 46%,#272220)}
 .day{position:absolute;left:var(--g);right:var(--g);bottom:calc(26px + 8.4svh);opacity:0;display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
 .day b{font-size:clamp(46px,14vw,84px);line-height:.9;font-weight:700;letter-spacing:-.055em}
-.day ul{list-style:none;padding:0;text-align:right;font-size:14.500px;line-height:1.5;color:#d8d2cf}
+.day ul{list-style:none;padding:0;text-align:right;white-space:nowrap;font-size:clamp(12.5px,3.65vw,16px);line-height:1.5;color:#d8d2cf}
 /* the plans, named as the app names them: big, in front of the body */
 #pn{position:absolute;left:var(--g);right:var(--g);bottom:calc(86px + 1svh)}
 .pl{position:absolute;left:0;right:0;bottom:0;opacity:0}
@@ -57,14 +60,20 @@ main section>h2.sr,.sr{position:absolute;width:1px;height:1px;overflow:hidden;cl
 /* the rest of what is in it, on plain black */
 #more{position:relative;z-index:6;background:#000;padding:clamp(70px,12svh,130px) var(--g) clamp(60px,10svh,120px)}
 #more>*{max-width:1040px;margin-inline:auto}
-#more ul{list-style:none;padding:0;margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:30px clamp(28px,5vw,64px)}
-#more h3{font-size:18px;font-weight:620;letter-spacing:-.02em}#more li p{color:var(--grey);margin-top:5px;font-size:16px;line-height:1.5;text-wrap:pretty}
+#more h2{text-align:left}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:clamp(44px,7svh,64px) clamp(24px,4vw,56px);margin-top:clamp(20px,4svh,44px)}
+.pic{position:relative;height:clamp(270px,74vw,340px);display:grid;place-items:center;margin-bottom:22px}.pic img{display:block}
+.pic>img:only-child{position:absolute;left:50%;top:0;height:100%;width:auto;transform:translateX(-46%)}
+.fan img{position:absolute;height:86%;width:auto;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.7)}.fan img:nth-child(1){transform:translateX(-46%) rotate(-9deg) scale(.9)}.fan img:nth-child(2){transform:translateX(46%) rotate(9deg) scale(.9)}
+.won{grid-template-columns:repeat(3,1fr)}.won img{width:136%;margin:0 -18%;height:auto}.won img:nth-child(2){width:168%;margin:0 -34%;position:relative;z-index:1}
+#more h3{font-size:18px;font-weight:620;letter-spacing:-.02em}#more article p,#more li p{color:var(--grey);margin-top:5px;font-size:16px;line-height:1.5;text-wrap:pretty}
+#more ul{list-style:none;padding:0;margin-top:clamp(48px,8svh,76px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px clamp(24px,4vw,56px)}
 footer{position:relative;z-index:6;display:flex;justify-content:center;gap:6px;padding:0 0 calc(14px + env(safe-area-inset-bottom));font-size:14px;color:#8f8885}footer a{display:grid;place-items:center;min-height:44px;padding:0 14px;text-decoration:none}
 @media(min-width:900px) and (min-aspect-ratio:1/1){:root{--g:clamp(32px,7vw,130px)}
 header{padding-inline:32px}
 .tx{right:auto;width:min(36vw,520px);top:50%;transform:translateY(-54%)}
-#say{right:auto;width:min(38vw,520px);bottom:15svh}#wk{right:auto;width:min(38vw,520px);bottom:9svh}.day{left:auto;right:var(--g);bottom:9svh;width:min(40vw,560px)}
+#say{right:auto;width:min(38vw,520px);bottom:15svh}#wk{right:auto;width:min(38vw,520px);bottom:9svh}.day{left:auto;right:var(--g);bottom:9svh;flex-direction:column;align-items:flex-end}
 #pn{left:auto;right:var(--g);width:min(44vw,640px);bottom:13svh}.pl b{font-size:min(8vw,13svh)}.chips{padding:0;left:var(--g);right:auto;width:min(38vw,520px);flex-wrap:wrap;bottom:12svh}
 #st{left:auto;right:var(--g);bottom:auto;top:50%;transform:translateY(-50%);width:min(21vw,300px)}}
-@media(max-height:640px){.tx{top:62px}.tx p{margin-top:8px;font-size:15px}}
+@media(max-height:700px) and (max-width:899px){.tx{top:calc(58px + env(safe-area-inset-top))}.tx p{margin-top:9px;font-size:15.500px;line-height:1.4}h1,h2{font-size:clamp(27px,7.7vw,44px)}#st{gap:4px;font-size:14px}#st div{gap:3px 8px}#st span{font-size:13px}.pl b{font-size:min(15.5vw,9svh)}#pn{bottom:80px}.day b{font-size:clamp(40px,12vw,60px)}}
 @media(prefers-reduced-motion:reduce){#say i{animation:none}*{transition-duration:.01ms!important}}
