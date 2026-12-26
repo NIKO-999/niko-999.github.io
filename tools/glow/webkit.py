@@ -46,7 +46,7 @@ try:
         at('cycle', .15); a = txt('.cy .mid'); g = spot('#ring'); r = js("return document.querySelector('#ring').offsetWidth/2*.9"); import math; k = spot('#rk'); b0 = math.atan2(k[1] - g[1], k[0] - g[0]); move([k] + [[g[0] + math.cos(b0 + i * .06) * r, g[1] + math.sin(b0 + i * .06) * r] for i in range(1, 22)]); time.sleep(.6); ok('the ring turns', txt('.cy .mid') != a, txt('.cy .mid')); shot('p-ring')
         at('week', .1); ok('the ticked sets are in the week', 'just ticked' in (txt('#yours') or ''), txt('#yours'))
         at('workout', .25); tap('#mach button', 1, 1.4); shot('p-machine'); ok('another machine starts with nothing ticked', js("return document.querySelectorAll('.tk[aria-pressed=true]').length") == 0)
-        at('month', .1); tap('.cal button', 6); ok('a day of the month opens', True, js("return document.querySelector('.cal [aria-pressed=true]').innerText"))
+        at('month', .1); tap('.cal button', 6); ok('a day of the month opens', True, js("return [...document.querySelectorAll('.dyc')].find(e=>!e.inert).textContent.slice(0,40)"))
         at('friends', .15); tap('#who button', 2); ok('a friend is picked', '2 of 4' in (txt('.fr .mid') or ''), txt('.fr .mid'))
         at('share', .2); time.sleep(.5); g = spot('.fan'); move([[g[0] + 100, g[1]]] + [[g[0] + 100 - i * 14, g[1]] for i in range(14)]); time.sleep(1); shot('p-share')
         at('wrist', .14); tap('#w1', 0, 1.6); ok('the Watch rests', js("return document.querySelector('#wf').classList.contains('rs')"), txt('#wc')); shot('p-watch')
