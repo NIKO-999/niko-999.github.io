@@ -2572,7 +2572,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     }
   }
 
-  /* ── THE UPDATE SCREEN: the flame in a breathing halo, and one plain link, never a filled button ── */
+  /* ── THE UPDATE SCREEN: a dark glass card with the ember light round its edge, picked by the owner; the website's colours whatever the app wears ── */
   {
     const mkF = async (ver, url, ctxo) => {
       const c = await browser.newContext(Object.assign({}, PHONE, ctxo || {}));
@@ -2586,17 +2586,17 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const fo = await mkF('1.58', 'https://apps.apple.com/app/id123');
     const fs1 = await fo.page.evaluate(() => {
       const o = document.querySelector('#lfForce'); if (!o) return null;
-      const a = o.querySelector('#lfForceGo'), h = o.querySelector('.lf-force-h'), cs = getComputedStyle(a), hs = getComputedStyle(h), R = (e) => e.getBoundingClientRect();
-      return { title: o.querySelector('#lfForceT').textContent, body: o.querySelector('p').textContent, label: o.querySelector('.lf-force-u').textContent.trim(), note: a.querySelector('small').textContent, href: a.getAttribute('href'), links: o.querySelectorAll('a').length, bg: cs.backgroundColor, under: cs.textDecorationLine, radius: cs.borderTopLeftRadius, h: R(a).height, flame: !!h.querySelector('svg'), round: hs.borderTopLeftRadius === '50%' && Math.round(R(h).width) === Math.round(R(h).height), anim: hs.animationName !== 'none', ring: hs.boxShadow !== 'none', covers: !!document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('#lfForce'), chev: !!a.querySelector('svg') };
+      const a = o.querySelector('#lfForceGo'), l = o.querySelector('.lf-upd-l'), k = o.querySelector('.lf-upd-c'), m = o.querySelector('img'), cs = getComputedStyle(a), ls = getComputedStyle(l), R = (e) => e.getBoundingClientRect(), lum = (c) => c.match(/[\d.]+/g).slice(0, 3).reduce((x, y) => x + +y, 0) / 3;
+      return { title: o.querySelector('#lfForceT').textContent, body: o.querySelector('#lfForceP').textContent, all: o.textContent, label: a.textContent.trim(), href: a.getAttribute('href'), links: o.querySelectorAll('a, button').length, bg: cs.backgroundColor, under: cs.textDecorationLine, h: R(a).height, w: R(a).width, cw: R(k).width, icon: m.complete && m.naturalWidth > 0, dark: lum(getComputedStyle(o).backgroundColor), light: ls.boxShadow, anim: ls.animationName !== 'none', mid: Math.abs(R(k).top + R(k).height / 2 - innerHeight / 2), in: R(k).left >= 12 && R(k).right <= innerWidth - 12, covers: !!document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('#lfForce'), chev: !!a.querySelector('svg') };
     });
-    ok('an app below the minimum shows the update screen: the flame in a round halo that breathes, the title and one sentence, covering the app', !!fs1 && fs1.title === 'Update Solva' && /newer version is out/.test(fs1.body) && fs1.flame && fs1.round && fs1.anim && fs1.ring && fs1.covers, fs1);
-    ok('with one way on and no pill: a plain Update link with an arrow, no fill, no rounding, no underline, tall enough to press, and where it goes written small under it', !!fs1 && fs1.links === 1 && fs1.label === 'Update' && fs1.note === 'Opens the App Store' && fs1.href === 'https://apps.apple.com/app/id123' && fs1.bg === 'rgba(0, 0, 0, 0)' && fs1.under === 'none' && fs1.radius === '0px' && fs1.h >= 44 && fs1.chev, fs1);
+    ok('an app below the minimum shows the update screen: Solva\'s icon, the title and what to do on a card in the middle, nearly black behind, the ember light round its edge, covering the app, and never the word Lift', !!fs1 && fs1.title === 'Update Solva' && /newer version is out/.test(fs1.all) && !/Lift/.test(fs1.all) && fs1.icon && fs1.dark < 8 && /rgb\(255, 107, 53\)/.test(fs1.light) && fs1.anim && fs1.mid < 2 && fs1.in && fs1.covers, fs1);
+    ok('with one way on: a slim ember Update with an arrow, never the width of the card, tall enough to press, and the App Store named above it', !!fs1 && fs1.links === 1 && fs1.label === 'Update' && /App Store/.test(fs1.body) && fs1.href === 'https://apps.apple.com/app/id123' && fs1.bg === 'rgb(255, 107, 53)' && fs1.under === 'none' && fs1.h >= 44 && fs1.h <= 50 && fs1.w < fs1.cw / 2 && fs1.chev, fs1);
     await fo.c.close();
     const ft = await mkF('1.58', '');
-    ok('with no link in the file it still goes to the App Store page', await ft.page.evaluate(() => { const a = document.querySelector('#lfForceGo'); return !!a && a.getAttribute('href') === 'https://apps.apple.com/app/id6833453418' && /App Store/.test(a.querySelector('small').textContent); }));
+    ok('with no link in the file it still goes to the App Store page', await ft.page.evaluate(() => { const a = document.querySelector('#lfForceGo'); return !!a && a.getAttribute('href') === 'https://apps.apple.com/app/id6833453418' && /App Store/.test(document.querySelector('#lfForceP').textContent); }));
     await ft.c.close();
     const rm = await mkF('1.58', 'https://apps.apple.com/app/id123', { reducedMotion: 'reduce' });
-    ok('with reduced motion the halo holds still', await rm.page.evaluate(() => getComputedStyle(document.querySelector('.lf-force-h')).animationName === 'none'));
+    ok('with reduced motion the light holds still', await rm.page.evaluate(() => getComputedStyle(document.querySelector('.lf-upd-l')).animationName === 'none'));
     await rm.c.close();
     const ok1 = await mkF('1.59', 'https://apps.apple.com/app/id123');
     ok('an app at the minimum is left alone', await ok1.page.locator('#lfForce').count() === 0);
@@ -3276,12 +3276,12 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
         await pg.click('#lfFeel [data-q="strong"]'); const a = await pr(); await pg.click('#lfFeel [data-q="weak"]'); await pg.click('#lfFeel [data-q="fast"]'); const b = await pr(), n1 = await nx();
         const s0 = await pg.evaluate(() => { const o = JSON.parse(localStorage.getItem('lift.v1')); return { ft: o.ft, wo: JSON.stringify(o.wo) }; });
         await pg.click('#lfFeel [data-q="weak"]'); await pg.click('#lfFeel [data-q="fast"]'); const s1 = await pg.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).ft);
-        /* STANDARD: neither of either pair, in one press */
-        const sd = []; for (const q of ['strong', 'hard', 'fast', 'std', 'easy', 'std']) { await pg.click('#lfFeel [data-q="' + q + '"]'); sd.push(await pr()); } const nS = await nx();
+        /* STANDARD: the answer to whichever pair was left alone */
+        const sd = []; for (const q of ['std', 'strong', 'weak', 'easy', 'std', 'fast', 'weak', 'hard', 'std']) { await pg.click('#lfFeel [data-q="' + q + '"]'); sd.push(await pr()); } const nS = await nx();
         await pg.setViewportSize({ width: 320, height: 640 }); await pg.waitForTimeout(300); const nar = await pg.evaluate(() => { const g = [...document.querySelectorAll('#lfFeel .lf-feel-b')], w = g.map((b) => { const s = document.createRange(); s.selectNodeContents(b.querySelector('span')); const r = s.getBoundingClientRect(); return [r.left, r.right, b.getBoundingClientRect().height]; }); return { row: new Set(g.map((b) => Math.round(b.getBoundingClientRect().top))).size, clear: w.every((x, i) => !i || x[0] - w[i - 1][1] >= 2), in: w[0][0] >= 0 && w[5][1] <= 320, h: Math.min(...w.map((x) => x[2])) }; });
         return { t, a, b, n0, n1, s0, s1, sd, nS, nar }; }, { wo: [LW('2026-12-08', 60, 8), LW('2026-12-15', 50, 8)] });
       ok('after a workout it asks how it felt: Strong, Weak, Standard, Easy, Hard, Fatigued, each an icon over its word, 44 high and uncut; Weak takes Strong off; and it is kept beside the record, not on the workout', !fw.crash && fw.t.map((x) => x[0]).join() === 'Strong,Weak,Standard,Easy,Hard,Fatigued' && fw.t.every((x) => x[1] >= 44 && x[2] && x[3]) && fw.a === 'Strong' && fw.b === 'Weak,Fatigued' && JSON.stringify(fw.s0.ft) === '{"l2026-12-15":["weak","fast"]}' && !/weak|fast/.test(fw.s0.wo) && JSON.stringify(fw.s1 || {}) === '{}', fw);
-      ok('Standard is an ordinary day in one press: it takes Strong, Weak, Easy and Hard off, any of them takes it off, and Fatigued can stay beside it', !fw.crash && fw.sd.join('|') === 'Strong|Strong,Hard|Strong,Hard,Fatigued|Standard,Fatigued|Easy,Fatigued|Standard,Fatigued', fw.sd);
+      ok('Standard by itself is standard for both, and it goes beside Strong, Weak, Easy or Hard for the half you left alone; a word in both halves takes it off, and pressed then it takes the place of Easy or Hard; Fatigued can stay beside it', !fw.crash && fw.sd.join('|') === 'Standard|Strong,Standard|Weak,Standard|Weak,Easy|Weak,Standard|Weak,Standard,Fatigued|Standard,Fatigued|Standard,Hard,Fatigued|Hard,Fatigued', fw.sd);
       ok('the six fit one row on the smallest phone, no word touching the next', !fw.crash && fw.nar.row === 1 && fw.nar.clear && fw.nar.in && fw.nar.h >= 44, fw.nar);
       ok('a lighter session that felt weak is not the new normal, and Next time says so the moment you press it', !fw.crash && /^52[.,]5/.test(fw.n0) && /^62[.,]5/.test(fw.n1), [fw.n0, fw.n1]);
       const sn = await one(C(THREE), (pg) => pg.evaluate(() => { const T = window.__cy, aim = () => T.lfAim({ id: 'bench', sets: [{}, {}, {}], tg: [3, 5, 8] }).note, none = aim(); T.S.ft = { 'l2026-12-15': ['std'] }; const std = aim(); T.S.ft = { 'l2026-12-15': ['weak'] }; const weak = aim(); return { none, std, weak }; }), { wo: [LW('2026-12-08', 60, 8), LW('2026-12-15', 50, 8)] });

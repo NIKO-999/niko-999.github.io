@@ -3238,6 +3238,34 @@ const freeze = (at) => `(() => {
     await c.close();
   }
 
+  /* ANOTHER MACHINE KEEPS ITS SESSIONS when a split spells the exercise its own way. "Tricep push downs" made a second copy of "Triceps pushdowns", and every machine logged on the first said Not used yet */
+  {
+    const T = 'Tricep push downs', L = 'Triceps pushdowns', day = (id, d, x) => ({ id, d, s: new Date(d + 'T17:00:00').getTime(), e: new Date(d + 'T17:50:00').getTime(), n: 'Upper body', rt: 'uabcd1-5', x: x.map(([i, n, w]) => ({ id: i, n, sets: [{ w, r: 12 }, { w, r: 11 }] })) });
+    const mach = (id, vb, n, vm) => ({ id, n: n + ' ' + vm, m: 'Triceps', t: 'w', c: 0, vb, vm });
+    const seed = { unit: 'kg', goal: 4, prog: 'uabcd1', pg: [{ id: 'uabcd1', n: 'Mine', d: [{ id: 'uabcd1-5', w: 5, n: 'Upper body', sp: 'Upper', x: [['xmine0000001', 3, 10, 15], ['chinup', 3, 8, 12]], ss: [] }] }],
+      ex: [mach('xlibtri00001', 'tripush', L, '▲'), mach('xlibstar0001', 'tripush', L, '★'), { id: 'xmine0000001', n: T, m: 'Triceps', t: 'w', c: 0 }, mach('xnewstar0001', 'xmine0000001', T, '★'), { id: 'xfriendsq001', n: T + ' ■', m: 'Triceps', t: 'w', c: 0 }],
+      wo: [day('m1', '2026-09-04', [['xlibtri00001', L + ' ▲', 30]]), day('m2', '2026-09-11', [['xlibstar0001', L + ' ★', 45]]), day('m3', '2026-09-18', [['xfriendsq001', T + ' ■', 35]]), day('m4', '2026-09-25', [['xgonedia0001', T + ' ◆', 25]]), day('m5', '2026-10-16', [['xmine0000001', T, 40]]), day('m6', '2026-10-20', [['xlibstar0001', L + ' ★', 47.5]])] };
+    const { c, page } = await ctx(seed, '2026-10-23T18:00:00');
+    const open = async () => { await page.locator('.lf-session .lf-ex .lf-more').first().click(); await settle(page); await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Different machine' }).click(); await settle(page); };
+    const rows = () => page.$$eval('.lf-mc .lf-li', (x) => x.map((l) => l.querySelector('.lf-li-t span').textContent + (l.getAttribute('aria-pressed') === 'true' ? '*' : '')));
+    const prev = () => page.$$eval('.lf-session .lf-ex:first-of-type .lf-prev', (x) => x.slice(0, 2).map((q) => q.textContent).join());
+    const go = async (i) => { await page.locator('.lf-mc .lf-li').nth(i).click(); await settle(page); };
+    await page.click('#lfGo'); await settle(page); await open();
+    const r0 = await rows();
+    ok('every machine shows its sessions, whichever spelling of the exercise they were logged under', r0.join() === '1 session*,1 session,1 session,1 session,2 sessions', r0);
+    const got = []; for (const i of [1, 2, 3, 4, 0]) { await go(i); got.push(await prev()); if (i) await open(); }
+    ok('and picking one puts what you did on it beside each set', got.join(' ') === '30×12,30×11 35×12,35×11 25×12,25×11 47.5×12,47.5×11 40×12,40×11', got);
+    const kept = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return { n: s.wo.reduce((a, w) => a + w.x.reduce((b, e) => b + e.sets.length, 0), 0), star: s.ex.filter((e) => e.vm === '★').length, all: s.wo.every((w) => w.x.every((e) => e.id === 'xmine0000001' || s.ex.some((q) => q.id === e.id))) }; });
+    ok('no set was lost, and one machine is one record', kept.n === 12 && kept.star === 1 && kept.all, JSON.stringify(kept));
+    /* halfway through a workout when the records are joined */
+    await page.evaluate((sd) => { localStorage.setItem('lift.v1', JSON.stringify(sd)); }, seed);
+    await page.addInitScript((a) => { if (!sessionStorage.mcAct) { sessionStorage.mcAct = 1; localStorage.setItem('lift.active.v1', a); } }, JSON.stringify({ id: 'xacttest0001', s: new Date('2026-10-23T17:40:00').getTime(), n: 'Upper body', rt: 'uabcd1-5', rest: 0, cur: 'xnewstar0001', x: [{ id: 'xnewstar0001', n: T + ' ★', from: 'xmine0000001', sets: [{ w: 48.5, r: 9, ok: 1 }, { w: '', r: '', ok: 0 }] }] }));
+    await page.reload(); await page.waitForTimeout(700);
+    const mid = await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('lift.active.v1')); return [a.x[0].id, a.x[0].sets[0].w, a.cur, a.x[0].from].join(); });
+    ok('a workout in progress follows its machine, with the set you ticked', mid === 'xlibstar0001,48.5,xlibstar0001,xmine0000001', mid);
+    await c.close();
+  }
+
   /* every page above reported into one list, and only the first had ever been read. A buzz before the first tap is the browser's own note, and a 503 is this file standing in for the worker */
   const threw = errors.filter((e) => !/navigator\.vibrate|Failed to load resource/.test(e));
   ok('and nothing threw on any page in this file', threw.length === 0, threw.slice(0, 5));
