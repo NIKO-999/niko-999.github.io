@@ -310,7 +310,16 @@ Single-file apps that share a design system:
   THE MONTH STILL PLAYS IN THE APP (`lfWrapDraw`, `lfShPen`): that is a recap, not a share.
   THE ACCENT HAS TO BE EARNED, on request: on the words it is the kg and a record,
   never a name or an hour. A glow on names, rings, stars and rows was "way too much".
-  ITS SITE IS THE EARTH AT NIGHT (`solva/world.html`), on request: one page scrolled
+  ITS SITE IS GLOW (`solva/index.html` with `site.js`, `site.css`, `data.js`, `words.js`,
+  `month.js`), live on solvas.app since 26 December 2026, on request: a black page that
+  scrolls, one ember light behind the part being read, ashes, and every feature a small
+  thing to press made of the app's own screens and words. No anatomy, no little figures, no
+  part pinned and played like a video, never a page full of orange, no icon over a heading.
+  In the cycle part the symptoms go round the ring as the app's own icons, and the one
+  tapped comes to the front as a card, on request. A photo tried under a share card is drawn
+  on the page and sent nowhere. The Earth below was the site before: its files are still
+  here, `tools/instagram` and the ads use some of them, and nothing links to it.
+  THE SITE BEFORE WAS THE EARTH AT NIGHT (`solva/world.html`), on request: one page scrolled
   through, where the phone comes apart and goes back together, turns into a shooting star,
   and the app's parts come out of it one by one; it ends on the icon in a ring of light with
   Solva sliding out. It opens in ember, on request, as the app does. On a phone it has a

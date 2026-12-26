@@ -57,7 +57,7 @@ const APPS = [
   /* cadence/about/ is the app's site: a static page, its own :root. */
   ['cadence/about/index.html'],
   ['fuel2/about/index.html'],
-  ['solva/index.html'],
+  ['solva/index.html', 'solva/site.css', 'solva/site.js'],
   ['solva/world.html', 'solva/kit.js', 'solva/kit.css', 'solva/stage.css'],
   /* natal/ joined the day it shipped: the birth-chart PWA. Standalone,
      not a shell consumer; its tokens live in natal/css/style.css. */
