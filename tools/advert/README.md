@@ -65,24 +65,26 @@ The person is invented; the advice, the weights and the figures are what the app
 
 ## The friends film
 
-Asked for on 26 December 2026 with "now do the friends ad", after the idea for it had been put to the owner the day before: a phone lights up with "Maya is training. Press to see their workout" and the words say "Your friend's already at the gym." It is in `friends/`, with the cycle film's engine, light, type and rules (nothing cuts, a card on the move is a plain card, everything that matters between 220 and 1580 down, it loops). 26 seconds at 120 beats a minute.
+Asked for on 26 December 2026 with "now do the friends ad", after the idea for it had been put to the owner the day before: a phone lights up with "Maya is training. Press to see their workout" and the words say your friend is already at the gym. It is in `friends/`, with the cycle film's engine, light, type and rules (nothing cuts, a card on the move is a plain card, everything that matters between 220 and 1580 down, it loops). 26 and a half seconds at 120 beats a minute.
 
 **What runs through it is two people.** Each part comes out of the one before:
 
 | Beat | |
 |---|---|
-| 0 | "Your friend's already at the gym." over a dark phone. The message lights it up (1) and is pressed (3.5) |
-| 4 | See every set as it happens.: her workout comes up off the glass and three sets come in |
-| 10 | "Train with Maya now" is pressed and turned over into whose set it is |
-| 10.75 | Train together. Set for set.: your phone and hers take turns coming forward, and the light goes to whoever is up. **Both are the real app**, filmed at once and joined to each other's workout, so "Your set · Maya just finished a set" is what it says by itself |
-| 18.5 | Everyone's week in one place.: a ring each, in shades of orange, filling a workout at a time until hers closes |
-| 24.75 | See who's ahead.: the rings run back to where they start, and those five points are the five things you are compared on |
-| 30.5 | Like their split? Make it yours.: the points open into her six days, and Add to my programs turns them over into yours |
-| 37 | Keep the streak together.: the days gather into two rings, each open where the other goes through, and both close at once. "24 weeks in a row you have both closed your goal" is the app's own line |
-| 43.25 | Train with your friends.: they become one ring round the icon. Solva, Download today |
+| 0 | "Your friends are already at the gym." over a dark phone. Chris's message lights it up (1), Maya's comes in on top of it (2) and is pressed (4) |
+| 4.5 | See every set as it happens.: her workout comes up off the glass and three sets come in |
+| 10.6 | "Train with Maya now" is pressed and turned over into whose set it is |
+| 11.35 | Train together. Set for set.: your phone and hers take turns coming forward, and the light goes to whoever is up. **Both are the real app**, filmed at once and joined to each other's workout, so "Your set · Maya just finished a set" is what it says by itself |
+| 19.1 | Everyone's week in one place.: a ring each, in shades of orange, filling a workout at a time until hers closes |
+| 25.35 | See who's ahead.: the rings run back to where they start, and those five points are the five things you are compared on, and whoever is in front is lit a row at a time |
+| 31.1 | Like their split? Make it yours.: the points open into her six days, and Add to my programs turns them over into yours |
+| 37.6 | Keep the streak together.: the days gather into two rings, each open where the other goes through, and both close at once. "24 weeks in a row you have both closed your goal" is the app's own line |
+| 43.85 | Train with your friends.: they become one ring round the icon. Solva, Download today |
 
     OUT=work/frw/img node friends/grab.js pack        her split, built and packed by the app; the rest is read after it
     OUT=work/frw/img node friends/grab.js live card pair ring vs
     SITE=work/frw OUT=work/frf node film.js && python3 join.py work/frf friends.mp4      SITE as for the cycle film, with friends/index.html and friends.js. film.js leaves alone a picture that is there already, so delete the ones to be filmed again
 
 The two rings never go through each other: they turn as one thing (rotation order YXZ), and the least gap between their bodies is 112. By themselves they each turned and did. The reactions a friend can send are left out, because they are emoji and this machine draws them differently from an iPhone.
+
+"Keep improving it", of the first cut: one message and a second of standing still at the start became two; the words smeared when her card went back and when the phones changed over, so the card goes back plain and the glass is dark while a phone is on its way; the light came through the gaps in the rings and washed them out, so they stand on a dark disc as they do on the app's own card.
