@@ -24,3 +24,5 @@ The owner sent a page of another app's posts, "More like this but our version": 
 ## The third three (`more.js`)
 
 **Workout plans**, **Cycle tracking**, **Train together**, in the same row of phones. Asked for so the titles stop saying "Solva" this and that: each says what the thing is, and no two start alike. `node tools/trio/screens3.js` for its screens, then `LIST=more`.
+
+Their layout is the other way up from the second three, on request ("give it to me a little bit differently"; the words were liked and kept): phones hanging from the top, nearly whole, words under them. The friends are in shades of the Ember for these pictures only (`WARM` in `screens3.js`); in the app everybody keeps the colour they chose.
