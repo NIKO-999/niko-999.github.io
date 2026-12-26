@@ -16,7 +16,7 @@ Asked for on 26 December 2026 with sixteen screenshots: fifteen of a coaching si
 | Start for free, over and over | Download, once, in the bar, as on the live site |
 
 - **Every screen is the real app** over an invented record, and the page says so at its foot. `../appstore/screens.js` makes most of them and `screens.js` the rest. The week in the scene is the app's own answer to that sentence; only the reading is answered here in place of the server.
-- **The small headings are orange too**, on request ("so it stands out more"): `h3` and the names in the last list, over a grey line each.
+- **The small headings under a picture are orange**, on request ("so it stands out more"). The names in the last list are white: they were tried in orange and turned down, because the icon over each one is orange already.
 - **Everything is orange**, on request, except what somebody chooses (the colours) and the medals, which keep their own. Friends are five oranges off the app's own bar of hues, the share photos are the six orange looks, and in Colours only the phone and the pick change.
 - **The medals are the Mythics**, on request, five of them, filmed turning in the app's own viewer (`medals.js`, `medals.py`). The film goes over its first picture only once it is moving, so Low Power Mode shows a medal and no play button. The four one of ones are left out: nobody can win them.
 - **It takes a finger**: swipe the phones or the photos, press one at the side to bring it round, press a medal or a colour to keep it. A line at the foot of the phones says what the one in front is.
