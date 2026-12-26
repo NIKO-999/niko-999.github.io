@@ -9,7 +9,7 @@ import re
 import sys
 from PIL import Image
 RAW, SITE = sys.argv[1], sys.argv[2]
-S, tot, T = 640, [0, 0], {}
+S, tot, T = 480, [0, 0], {}
 pic = lambda u: Image.open(io.BytesIO(base64.b64decode(u.split(',', 1)[1]))).convert('RGBA')
 for p in sorted(glob.glob(RAW + '/t-*.json')):
     d = json.load(open(p))
@@ -21,7 +21,7 @@ for p in sorted(glob.glob(RAW + '/t-*.json')):
     for i, u in enumerate(d['f']):
         o.paste(pic(u).resize((S, S), Image.LANCZOS), (i % 6 * S, i // 6 * S))
     q = f"{SITE}/img/s-{d['id']}.webp"
-    o.save(q, quality=76, method=4, alpha_quality=80)
+    o.save(q, quality=74, method=4, alpha_quality=80)
     tot[1] += os.path.getsize(q)
 print(len(T), 'medals; large', tot[0] // 1024, 'KB, turned', tot[1] // 1024, 'KB', T)
 w = open(SITE + '/words.js').read().rstrip()
