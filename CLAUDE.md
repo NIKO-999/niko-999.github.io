@@ -136,7 +136,10 @@ Single-file apps that share a design system:
   glow on whoever was in front pulsed, and a loop inside the svg redraws the whole card
   sixty times a second for as long as the tab is open (182 redraws in three seconds, 6
   now). The light at the tip of somebody training (`.fr-rg-p`) sits over the svg and
-  moves by transform and opacity alone.
+  moves by transform and opacity alone. The glow is a picture of its own over the rings
+  (`.fr-rg-gl`), drawn once and faded in as they land, never a blur on an arc that is
+  sweeping. And your medals for friends are worked out once a record (`frBgAll`): opening
+  the tab went through every set ever logged, twice, before it drew anything.
   A HOLD, AN ASSISTED LIFT AND A BADGE'S UNIT, on report. Reps stop at 50 and a
   hold's seconds at 600 (`lfRepMax`, by id or by name, since a stored set says
   nothing else); past 50 they add nothing to reps or volume. On an assisted lift

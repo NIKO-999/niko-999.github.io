@@ -1398,15 +1398,20 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .fr-rg-w { display: grid; place-items: center; margin: 2px 0 8px; }
 .fr-rg-w > svg { width: 180px; height: 180px; display: block; overflow: visible; }
 /* every ring has a slight glow in its own colour, on request; whoever is in front, or training, has the stronger one */
-.fr-rg-a { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--rc) 70%, transparent)); transition: stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1); }
-.fr-rg-cm { opacity: 0; filter: drop-shadow(0 0 4px var(--rc)); animation: fr-comet 1.1s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+.fr-rg-a { transition: stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1); }
+/* THE GLOW IS A PICTURE OF ITS OWN, laid over the rings where they come to rest: five blurs worked out again on every frame of the sweep is what made it stutter. It is drawn once, and comes up as the arcs land. */
+.fr-rg-gl { position: absolute; inset: 0; pointer-events: none; will-change: opacity; }
+.fr-rg-gl.is-late { animation: fr-gl-in .45s .8s ease-out backwards; }
+@keyframes fr-gl-in { from { opacity: 0; } }
+.fr-rg-g { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--rc) 70%, transparent)); }
+.fr-rg-cm { opacity: 0; animation: fr-comet 1.1s .15s cubic-bezier(.2,.8,.2,1) forwards; }
 @keyframes fr-comet { 0% { stroke-dashoffset: var(--o0); opacity: 0; } 15% { opacity: .95; } 80% { opacity: .95; } 100% { stroke-dashoffset: var(--o1); opacity: 0; } }
-.fr-rg-a.is-shut { animation: fr-rg-shut 1s 1.05s ease-out; }
-@keyframes fr-rg-shut { 0% { filter: none; } 35% { filter: drop-shadow(0 0 10px var(--rc)) brightness(1.35); } 100% { filter: none; } }
-@media (prefers-reduced-motion: reduce) { .fr-rg-a { transition: none; } .fr-rg-cm { display: none; } .fr-rg-a.is-shut { animation: none; } }
+.fr-rg-g.is-shut { animation: fr-rg-shut 1s 1.05s ease-out; }
+@keyframes fr-rg-shut { 35% { filter: drop-shadow(0 0 10px var(--rc)) brightness(1.35); } }
+@media (prefers-reduced-motion: reduce) { .fr-rg-a { transition: none; } .fr-rg-cm { display: none; } .fr-rg-g.is-shut, .fr-rg-gl.is-late { animation: none; } }
 .fr-rg-w { position: relative; }
 /* NOTHING IN THE DRAWING MOVES ONCE IT HAS SWEPT IN, on report ("kind of laggy"): a pulsing filter, or any loop inside the svg, makes the phone draw the whole card again sixty times a second for as long as the tab is open, and the ring of whoever is in front always pulsed. The glow stands still. What still moves is the light at the tip of somebody training, and it is two elements OVER the svg, moved by transform and opacity alone, which is no drawing at all. */
-.fr-rg-a.is-live { filter: drop-shadow(0 0 5px var(--rc)); }
+.fr-rg-g.is-live { filter: drop-shadow(0 0 5px var(--rc)); }
 .fr-rg-p, .fr-rg-h { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
 .fr-rg-p { background: var(--rc); opacity: .7; will-change: transform, opacity; animation: fr-rg-ping 1.8s ease-out infinite; }
 .fr-rg-h { background: #fff; }
@@ -1431,7 +1436,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 /* the name clips what does not fit, and it clipped its own glow into a box: the clip is wider, and nothing moves */
 .fr-lg-r.is-lead span { padding: 10px 12px; margin: -10px -12px; text-shadow: 0 0 10px color-mix(in srgb, var(--rc) 60%, transparent); }
 .fr-lg-r.is-lead b { color: var(--ink); }
-.fr-rg-a.is-lead:not(.is-live) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rc) 70%, transparent)); }
+.fr-rg-g.is-lead:not(.is-live) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rc) 70%, transparent)); }
 .fr-row.is-off { display: none !important; }
 #frSearch { margin: 0; }
 #frRings .fr-live { color: var(--rc); }
@@ -14568,6 +14573,13 @@ function frApi(method, path, body) {
 }
 
 /* COUNTS, worked out from the record, never stored as a second copy. */
+/* YOUR MEDALS FOR FRIENDS, worked out once a record: it goes through every set you have ever done, and opening the tab did it twice before anything was drawn (most of the wait, and longer with every workout). lfSeen is the record as it was last read or saved, so any save at all works them out again. */
+var frBgV = null, frBgS = '', frBgD = '';
+function frBgAll() {
+  var d = ymd(today());
+  if (!frBgV || frBgS !== lfSeen || frBgD !== d) { frBgV = lfBadges().filter(function (x) { return x.d; }); frBgS = lfSeen; frBgD = d; }
+  return frBgV;
+}
 function frStats() {
   var t = today(), from30 = ymd(addDays(t, -29)), tk = ymd(t), d = '', rest30 = 0;
   for (var i = 29; i >= 0; i--) {
@@ -14605,8 +14617,8 @@ function frStats() {
     streak: streak, ow: lfOwner() ? 1 : 0, d: d, last: last, w7: w7, mu: mu, r7: r7, v8: v8,
     /* what friends see of your badges: only the ones you put in your showcase, and nothing until you do */
     sk: (function () { if (S.shn) return []; var e = lfXmEarn(); return lfShowSk().map(function (id) { return [id, e[id]]; }); })(),
-    bg: (function () { var all = lfBadges().filter(function (x) { return x.d; }), sh = lfShow();
-      if (S.shn) return [];
+    bg: (function () { if (S.shn) return []; var sh = lfShow(); if (!sh.length) return [];
+      var all = frBgAll();
       var pick = sh.map(function (id) { return all.filter(function (x) { return x.b.id === id; })[0]; }).filter(Boolean);
       return pick.map(function (x) { return [x.b.id, x.d]; }); })(),
     /* the workouts themselves, newest first: what friends open to see your sets */
@@ -17008,7 +17020,7 @@ function frRings(rows) {
     var up = x.k > was + 1e-6, shut = x.k >= 1 && was < 1, seg = Math.min(18, len * (x.k - was));
     /* the tracks go under every ring: drawn in turn, each one painted out the glow of the ring before it */
     g.insertAdjacentHTML('afterbegin', '<circle cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="var(--card3)" stroke-width="' + sw + '"/>');
-    g.insertAdjacentHTML('beforeend', (x.k > 0 ? '<circle class="fr-rg-a' + (lv ? ' is-live' : '') + (shut ? ' is-shut' : '') + (x.k > 0 && frCmp(x, ls[0]) === 0 ? ' is-lead' : '') + '" data-k="' + esc(key) + '" data-to="' + (len * x.k).toFixed(1) + '" cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="' + paint + '" stroke-width="' + sw + '" stroke-dasharray="' + (len * from).toFixed(1) + ' ' + len.toFixed(1) + '" style="--rc:' + col + '"/>' : '')
+    g.insertAdjacentHTML('beforeend', (x.k > 0 ? '<circle class="fr-rg-a' + (lv ? ' is-live' : '') + (shut ? ' is-shut' : '') + (x.k > 0 && frCmp(x, ls[0]) === 0 ? ' is-lead' : '') + '" data-k="' + esc(key) + (Math.abs(from - x.k) > 1e-3 ? '" data-mv="1' : '') + '" data-to="' + (len * x.k).toFixed(1) + '" cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="' + paint + '" stroke-width="' + sw + '" stroke-dasharray="' + (len * from).toFixed(1) + ' ' + len.toFixed(1) + '" style="--rc:' + col + '"/>' : '')
       + (up && x.k > 0 ? '<circle class="fr-rg-cm" cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="#fff" stroke-width="' + (sw * .55).toFixed(1) + '" stroke-dasharray="' + seg.toFixed(1) + ' ' + len.toFixed(1) + '" style="--o0:' + (-len * was).toFixed(1) + 'px;--o1:' + (-(len * x.k - seg)).toFixed(1) + 'px;--rc:' + col + '"/>' : ''));
     if (up) grew.push(key);
     /* THEY FINISHED one since you last looked: confetti off the tip of their ring */
@@ -17021,6 +17033,15 @@ function frRings(rows) {
       var at = function (d) { var px = Math.round(d * (innerWidth < 360 ? 112 : 140) / 300) * 2; return 'left:' + (hy / 1.5).toFixed(2) + '%;top:' + ((150 - hx) / 1.5).toFixed(2) + '%;width:' + px + 'px;height:' + px + 'px'; };
       $('.fr-rg-w', c).insertAdjacentHTML('beforeend', '<i class="fr-rg-p" style="' + at(sw) + ';--rc:' + col + '"></i><i class="fr-rg-h" style="' + at(sw - 4) + '"></i>');
     }
+  });
+  /* the glow over it (see .fr-rg-gl): the arcs that are standing still have theirs at once, the ones on the move when they land */
+  ['', '1'].forEach(function (mv) {
+    var ar = $$('.fr-rg-w > svg .fr-rg-a', c).filter(function (a) { return (a.dataset.mv || '') === mv; });
+    if (!ar.length) return;
+    var gl = el('<svg viewBox="0 0 150 150" aria-hidden="true"><g fill="none" stroke-linecap="round" transform="rotate(-90 75 75)"></g></svg>');
+    gl.setAttribute('class', 'fr-rg-gl' + (mv ? ' is-late' : ''));
+    ar.forEach(function (a) { var g2 = a.cloneNode(true); g2.classList.replace('fr-rg-a', 'fr-rg-g'); g2.setAttribute('stroke-dasharray', a.dataset.to + ' 999'); gl.firstChild.appendChild(g2); });
+    $('.fr-rg-w > svg', c).insertAdjacentElement('afterend', gl);
   });
   /* THE LEGEND: only people with a day logged this week (or training right now) are on it, so a week nobody else has started is just your own name. Whoever is in front glows here and on the ring. */
   (function () {
@@ -17051,7 +17072,7 @@ function frRings(rows) {
       pass.forEach(function (q) {
         var ro = rows[on.indexOf(q.x)]; ro.style.setProperty('--n', q.n); ro.style.setProperty('--rh', rh + 'px'); ro.classList.add('is-pass');
         q.over.forEach(function (y) { var rp = rows[on.indexOf(y)]; if (rp && !rp.classList.contains('is-pass')) { rp.style.setProperty('--n', 1); rp.style.setProperty('--rh', rh + 'px'); rp.classList.add('is-passed'); } });
-        var key = q.x.f.me ? 'me' : String(q.x.f.c); $$('.fr-rg-a', c).forEach(function (a) { if (a.dataset.k === key) a.classList.add('is-shut'); });
+        var key = q.x.f.me ? 'me' : String(q.x.f.c); $$('.fr-rg-g', c).forEach(function (a) { if (a.dataset.k === key) a.classList.add('is-shut'); });
       });
       buzz(12);
       var pq = pass[0], nmq = function (z) { return z.f.me ? 'You' : (z.f.n || 'Friend'); };
