@@ -43,7 +43,7 @@ async function notes() { fs.mkdirSync(RAW + '/notes', { recursive: true });
 /* when: Notes until SH, Solva after it, the climbing line from CH, the name from END */
 const SH = 5.7, CH = 14.1, END = 18.4, LEN = 23.2;
 const SETS = [['14 Sep', 130], ['21 Sep', 132.5], ['28 Sep', 132.5], ['5 Oct', 137.5], ['12 Oct', 140], ['19 Oct', 145], ['26 Oct', 150]];   /* the top set of each session on Solva's page, oldest first */
-const FREE = [[700, 712, -6, 1.12], [332, 826, 5, 1.2], [764, 900, 7, 1.24], [306, 1024, -7, 1.1], [712, 1098, -4, 1.3], [348, 1222, 6, 1.22], [770, 1300, 7, 1.12], [410, 1424, -5, 1.16]];
+const FREE = [[700, 712, -6, 1.12], [332, 826, 5, 1.2], [800, 962, 7, 1.14], [306, 1024, -7, 1.1], [704, 1120, -4, 1.24], [348, 1222, 6, 1.22], [770, 1300, 7, 1.12], [410, 1424, -5, 1.16]];
 async function film(of, me) {
   const o = await require('./open.js').open(1.5), p = o.p, out = DIR + '/film/vs'; fs.mkdirSync(out, { recursive: true });
   await p.evaluate(async ([PAD, K]) => {
