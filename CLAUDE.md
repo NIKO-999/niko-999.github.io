@@ -181,9 +181,9 @@ Single-file apps that share a design system:
   features, these are the best features right here"): READ `docs/BEST-FEATURES.md` FIRST,
   before anything that shows Solva off. Training (logging sets), splits (describing one),
   the cycle (the coach adapts to symptoms), progress (progressive overload), friends
-  (training now, and joining them), then a clean ending into the icon. In a video or on a
-  website each one moves and every change between them is smooth. Everything else comes
-  beneath them.
+  (training now, and joining them). In a video or on a website each one moves and every
+  change between them is smooth. Everything else comes beneath them. The ending is not a
+  feature: whatever is shown ALWAYS finishes clean, into the icon.
   ANY IPHONE SHOWN, in a video, an ad, the site, a mock-up or a store picture, is the
   gold standard one, on request ("make this the golden standard"): READ
   `docs/IPHONE-GOLD-STANDARD.md` FIRST. `tools/iphone/phone3d.js` is the phone and

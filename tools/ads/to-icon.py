@@ -1,4 +1,4 @@
-"""TWO PHONES BECOME THE ICON, in one move inwards (docs/BEST-FEATURES.md, "The ending").
+"""TWO PHONES BECOME THE ICON, in one move inwards (docs/BEST-FEATURES.md, "Always: a clean finish into the icon").
 It paints over frames already filmed: it is the working script from the first video that did it, so its folders and frame numbers are that video's own.
 Needs numpy, scipy and Pillow, and D set to a folder holding:
   vid/outs/0720.jpg   the last frame with both phones in it
