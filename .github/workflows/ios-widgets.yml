@@ -71,6 +71,9 @@ jobs:
         run: |
           gem list xcodeproj -i >/dev/null 2>&1 || sudo gem install xcodeproj --no-document
           ruby native/add-widgets.rb
+          # a link that opens the app (solvaworkout://), for an App Store event's Open button. Not solva://, since another app has the name
+          P=ios/App/App/Info.plist; /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" -c "Add :CFBundleURLTypes:0 dict" -c "Add :CFBundleURLTypes:0:CFBundleURLName string solvaworkout" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string solvaworkout" "$P"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" "$P" | grep -qx solvaworkout
           /usr/libexec/PlistBuddy -c "Add :NSSupportsLiveActivities bool true" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Set :NSSupportsLiveActivities true" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSHealthShareUsageDescription string Solva reads your body weight, steps, active calories, exercise minutes, distance, sleep, resting heart rate and heart rate variability from Health to show your day, and adds the runs and rides from your Garmin if you ask it to." ios/App/App/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :NSHealthUpdateUsageDescription string Solva saves your finished workouts to Health." ios/App/App/Info.plist || true
