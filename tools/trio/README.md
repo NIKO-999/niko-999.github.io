@@ -34,3 +34,7 @@ The friends are in shades of the Ember for these pictures only (`WARM` in `scree
 ## Every row has one shape
 
 Words on top, a tall phone in the middle of each post, a lower one on each join, all leaning left. The third three first hung their phones from the top, for a change, and on the real profile it "kind of looks off": the row above runs its phones off the bottom, so the two met in one block. The fourth had two phones a post and did not match either. **Look at a new row stacked on the others before sending it**, not on its own.
+
+## The row without phones (`pieces.js`)
+
+With all three rows up the user said "it's too much of the same iteration and layout" and asked for "a completely different layout, but that still can kind of match this" for targets, streaks and sharing. So that row has **no phones**: a piece of the app big and straight on, one part of it lifted out in front, the words under it instead of over it. The black, the Ember and the lettering are the same, and the black at the top keeps it clear of the phones in the row above. It replaces `pairs.js` for posting.
