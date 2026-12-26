@@ -20,3 +20,7 @@ The owner sent a page of another app's posts, "More like this but our version": 
 
 - Theirs lean right and are pale blue. Ours lean left, so the line in Progress climbs, on black with the Ember behind. No boxed tag over the name.
 - To name another feature, change a post's `h`, its phone and its card.
+
+## The third three (`more.js`)
+
+**Workout plans**, **Cycle tracking**, **Train together**, in the same row of phones. Asked for so the titles stop saying "Solva" this and that: each says what the thing is, and no two start alike. `node tools/trio/screens3.js` for its screens, then `LIST=more`.

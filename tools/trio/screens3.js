@@ -1,0 +1,15 @@
+/* The screens of the third three (more.js): plans, the cycle and friends, off the real app.   DIR=work node screens3.js */
+const { openApp } = require('../ads/app.js'), fs = require('fs'); const O = (process.env.DIR || '.') + '/raw/'; fs.mkdirSync(O, { recursive: true });
+const src = fs.readFileSync(__dirname + '/../appstore/screens.js', 'utf8'), { seed } = require('../ads/app.js');
+const DATE = [2026, 9, 28, 18, 40], NOW = new Date(...DATE).getTime(); const CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ'.replace(/[IO]/g, '');
+const cut = src.slice(src.indexOf('const BIG'), src.indexOf('(async () =>')); const { strong, FR, CY } = eval('(()=>{' + cut + ';return {strong,FR,CY}})()');
+[330, 205, 150, 45, 265].forEach((h, i) => { FR.list[i].s.ac = h; });
+const W = (p, m) => p.waitForTimeout(m);
+const J = {
+  plans: async (p, s) => { await p.addStyleTag({ content: '.pl-mt b,.pl-lean{display:none!important}' }); await p.go('lib'); await W(p, 500); await p.click('#lfPlansOpen'); await W(p, 1500); await s('pl-1');
+    await p.evaluate(() => [...document.querySelectorAll('button')].filter((b) => /^details$/i.test(b.textContent.trim()) && b.offsetParent)[0].click()); await W(p, 1800); await s('pl-d'); },
+  other: async (p, s) => { await p.addStyleTag({ content: '.pl-mt b,.pl-lean{display:none!important}' }); await p.go('lib'); await W(p, 500); await p.click('#lfPlansOpen'); await W(p, 1500); console.log(await p.evaluate(() => { const d = document.querySelector('#plDeck'), c = [...d.children], q = c.find((x) => /^wide back/i.test((x.querySelector('h3') || {}).textContent || '')) || c[4]; d.prepend(q); d.scrollLeft = 0; return c.map((x) => (x.querySelector('h3') || {}).textContent).join('|'); })); await W(p, 1200); await s('pl-2'); },
+  cycle: async (p, s) => { await p.go('cal'); await W(p, 700); await p.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Cycle').click()); await W(p, 2000); await s('cycle'); await p.go('home'); await W(p, 900); await s('cycle-home'); await p.click('#lfCyPlus').catch(() => console.log('no plus')); await W(p, 1000); await s('cycle-log'); },
+  friends: async (p, s) => { await p.evaluate((f) => localStorage.setItem('lift.fr.v1', JSON.stringify(f)), FR); await p.reload(); await W(p, 1200); await p.go('fr'); await W(p, 2600); await s('friends'); await p.evaluate(() => { const b = [...document.querySelectorAll('section:not([hidden]) button')].filter((x) => x.offsetParent && /Maya/.test((x.getAttribute('aria-label') || '') + x.textContent))[0]; if (b) b.click(); }); await W(p, 1800); await s('friend'); },
+};
+(async () => { await Promise.all(Object.entries(J).map(async ([n, f]) => { const p = await openApp({ mode: 'dark', skin: 'ember', dpr: +process.env.DPR || 4, date: DATE, rec: Object.assign(strong(NOW), n === 'plans' || n === 'other' ? { focus: [] } : {}, n === 'cycle' ? { sex: 'f', cy: CY } : {}) }); try { await f(p, (x) => (!process.env.ONLY || process.env.ONLY === x) && p.screenshot({ path: O + x + '.png' })); } catch (e) { console.log('MISS', n, e.message.split('\n')[0]); await p.screenshot({ path: O + n + '-miss.png' }); } await p.end(); })); })();
