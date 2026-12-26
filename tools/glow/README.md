@@ -1,0 +1,41 @@
+# Glow: a mock-up of a new Solva website
+
+A page you scroll, black, with one ember light that follows the part you are reading. It is a mock-up: the live site is `solva/`, and this does not replace it until the owner says so.
+
+- `site/` is the whole page. No build step: open `index.html` through any web server.
+- Every number, name and picture in it is made up. The screens are the app's own, filmed with an invented log.
+
+## Making its pictures again
+
+Run from this folder with `NODE_PATH=$(npm root -g)`. `raw` is any scratch folder.
+
+| Script | Makes |
+|---|---|
+| `grab.js`, `sets.js`, `machine.js`, `shares.js` | the app's screens, the sets being ticked, the other machine, the share looks |
+| `data.js` | `site/data.js`: the calendar month and the four lifts |
+| `medals.py` | the medals |
+| `watch.js`, then `fit.py` | the Watch's five screens, and the angle they lie at on the 3D Watch picture |
+| `prep.py raw site/img` | the captures cut to size for the page |
+
+If the 3D Watch picture is made again from another angle, `fit.py` prints the new `matrix3d` for `.wf` in `site.css`.
+
+## Checking it
+
+| Script | Looks at |
+|---|---|
+| `sheet.sh 390x664 workout:.1` | one part, as a picture |
+| `strip.js out 390x664` | the whole page, a screen at a time |
+| `mid.js`, `open.js`, `swipe.js` | things on the way from one state to the next |
+| `try.js`, `hammer.js` | every control, then every control pressed far too fast |
+| `cost.js` | frames a second on a slow phone |
+
+None of these is an iPhone. Try it on one before it goes anywhere.
+
+## What was asked for, and turned down
+
+- It scrolls. A page pinned in place and played like a video was turned down.
+- No anatomy, and no little figures in the calendar.
+- Interactive, with glows and ashes in the app's colour. Everything pressed has to move cleanly.
+- Never a page full of orange: the light is behind one thing at a time.
+- No icon or label over a heading, no half-orange headings, no slogans, no stripes down the side of a card.
+- The workout shown is always Strength & Conditioning.

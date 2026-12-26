@@ -28,6 +28,8 @@ let wind = 0; const ember = (x, y, p) => { if (B.length < 130) B.push({ x, y, z:
 const burst = (x, y, n = 16, f = 1) => { flare = Math.max(flare, f); if (!calm) for (let i = 0; i < n; i++) ember(x, y, 1); };
 const from = (e, n, f) => { const r = e.getBoundingClientRect(); burst(r.x + r.width / 2, r.y + r.height / 2, n, f); };
 addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { Mo.x = e.clientX; Mo.y = e.clientY; Mo.to = .2; } }, { passive: true }); root.addEventListener('mouseleave', () => { Mo.to = 0; });
+/* the black itself answers: a press on nothing in particular throws up a few ashes where it landed. A scroll or a drag is not a press */
+(() => { let d = null; addEventListener('pointerdown', (e) => { d = e.isPrimary && !e.target.closest('a,button,input,canvas:not(#light):not(#spark),nav') ? [e.clientX, e.clientY, performance.now()] : null; }, { passive: true }); addEventListener('pointercancel', () => { d = null; }); addEventListener('pointerup', (e) => { if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 8 && performance.now() - d[2] < 350 && !String(getSelection())) burst(e.clientX, e.clientY, 9, .35); d = null; }, { passive: true }); })();
 
 /* ── the parts, and how far each has come in ── */
 const SEC = $$('main>section').map((e) => ({ e, l: (e.dataset.l || '.5,.5,1,.6').split(',').map(Number), fig: $('.stage,.days,.set,.fig,.cy,.bars,.cal,.fr,.fan,.watch,.wgs,dl,.wall,.sign', e), on: 0, top: 0, h: 1 }));
