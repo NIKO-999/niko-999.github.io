@@ -6,11 +6,14 @@ from PIL import Image, ImageDraw, ImageFilter
 R = os.environ.get('DIR', '.'); D = R + '/pair'; OUT = os.path.join(sys.argv[1], 'img'); FPS = 30; Q = 2; W, H = 600, 1298; os.makedirs(OUT, exist_ok=True); IN, OUT_, GAP = 16, 16, 4
 STILLS = 'sum plan trend week friend sym log-2'.split(); TOP = 'home coach plans trend cycle friends'.split(); FILMS = 'log deck graph month ring cycle versus feel'.split(); WHAT = sys.argv[2].split(',') if len(sys.argv) > 2 else ['phones'] + STILLS + ['s-' + n for n in TOP] + FILMS
 soft = lambda x: x * x * (3 - 2 * x); ease = lambda t: 1 - (1 - max(0, min(1, t))) ** 3; J = lambda n: json.load(open(f'{D}/{n}.json')); I = lambda f: Image.open(f).convert('RGB'); A = lambda n: np.asarray(I(f'{D}/{n}.png')).astype(np.float32); shots = lambda n: sorted(glob.glob(f'{D}/{n}/*.jpg'))
-LIT = [round(255 * (v / 255) ** .84) for v in range(256)] * 3; lit = lambda im: im.point(LIT)   # a dark app on a black page: the greys are let up a little so a card is seen as a card. Black stays black
+so = lambda t: t * t * (3 - 2 * t); DIM = .6 + .4 * so(np.clip((np.arange(256) - 50) / 62, 0, 1))
+def dark(im):
+    """the app's greys taken down, on request ("they're like grey cards ... darker, so the orange stands out more"): a card goes near black, the words stay as bright as they were, and a colour keeps its own hue, so the ember is the app's exactly"""
+    a = np.asarray(im.convert('RGB')).astype(np.float32); return Image.fromarray((a * DIM[a.max(-1).astype(np.uint8)][..., None] + .5).astype(np.uint8))
 bar = lambda: Image.open(f'{R}/raw/bar-dark.png').convert('RGBA').crop((0, 0, 1206, 180)).resize((W, 90), Image.LANCZOS)
 def film(n, F, best, hold=0, lead=0, crf=20, ground=(0, 0, 0)):
     """F gives frames one at a time; best is the one that stands when films are refused; lead holds the first one, so it has come in before it moves"""
-    F = [lit(f) for f in F] if ground == (0, 0, 0) else list(F); still = F[best]; a = F[0]; F = [a] * lead + F + [F[-1]] * (hold + OUT_); g = Image.new('RGB', a.size, ground)
+    F = [dark(f) for f in F]; ground = dark(Image.new('RGB', (1, 1), ground)).getpixel((0, 0)); still = F[best]; a = F[0]; F = [a] * lead + F + [F[-1]] * (hold + OUT_); g = Image.new('RGB', a.size, ground)
     for i in range(IN): F[i] = Image.blend(g, F[i], soft(i / IN))
     for i in range(OUT_): F[-1 - i] = Image.blend(g, F[-1 - i], soft(i / OUT_))
     F += [g] * GAP; w, h = (v // 2 * 2 for v in a.size)
@@ -30,7 +33,7 @@ def phones():
     return '\n'.join(o)
 def still(n):
     """one for a phone behind, or, with s- before it, for the 3D phone at the top"""
-    f = [f'{D}/h-{n[2:]}.png', f'{D}/{n[2:]}.png'] if n[:2] == 's-' else [f'{D}/{n}.png', f'{D}/log/110.jpg']; im = I(next(x for x in f if os.path.exists(x))); im = lit(im)
+    f = [f'{D}/h-{n[2:]}.png', f'{D}/{n[2:]}.png'] if n[:2] == 's-' else [f'{D}/{n}.png', f'{D}/log/110.jpg']; im = I(next(x for x in f if os.path.exists(x))); im = dark(im)
     if n == 'week': im.paste(Image.new('RGB', (W, 88), (0, 0, 0)), (0, 0), Image.fromarray(np.repeat(np.clip((88 - np.arange(88)) / 26, 0, 1)[:, None] * 255, W, 1).astype(np.uint8)))   # what has gone under the time is out of sight
     b = bar(); im.paste(b, (0, 0), b); im.save(f"{OUT}/{n if n[:2] == 's-' else 's2-' + n}.webp", quality=88, method=6); return n
 def log():
@@ -52,8 +55,8 @@ def cycle():
     def go():
         for k in range(130): t = max(0, min(1, (k - 6) / 56)); e = 1 - (1 - t) ** 2.4; m = np.clip((e * 384 - at) / 24, 0, 1); yield Image.fromarray((a + (b - a) * m).astype(np.uint8))
     return film('cycle', go(), 129, 40, 12)
-def versus(Q=3):
-    j = J('versus'); r = j['r']; B = [round(v * Q) for v in (r['x'], r['y'], r['x'] + r['width'], r['y'] + r['height'])]; a, b = (np.asarray(I(f'{D}/{n}.png').crop(B)).astype(np.float32) for n in ('versus-0', 'versus')); w = a.shape[1]; x = np.arange(w)[None, :]; S = []
+def versus(Q=3):   # a lighter card than the others in the app, so it is taken down once more to stand with them
+    j = J('versus'); r = j['r']; B = [round(v * Q) for v in (r['x'], r['y'], r['x'] + r['width'], r['y'] + r['height'])]; a, b = (np.asarray(dark(I(f'{D}/{n}.png').crop(B))).astype(np.float32) for n in ('versus-0', 'versus')); w = a.shape[1]; x = np.arange(w)[None, :]; S = []
     for y in sorted({round(q[1]) for q in j['bars']}): q = sorted(v for v in j['bars'] if round(v[1]) == y); S.append(((y - r['y']) * Q, (q[0][0] + q[0][2] + q[-1][0]) / 2 * Q - B[0], max(q[0][2], q[-1][2]) * Q + 6 * Q, q[0][3] * Q))
     def go():
         for k in range(120):
