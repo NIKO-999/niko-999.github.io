@@ -7,7 +7,7 @@ def save(im, n, q=80): im.save(os.path.join(OUT, n + '.webp'), quality=q, method
 def fit(im, w): return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
 raw = lambda n: Image.open(f'{D}/raw/{n}.png').convert('RGB'); bar = Image.open(f'{D}/raw/bar-dark.png').convert('RGBA')
 # phones, standing on nothing
-for n in 'home coach trend plans cal month-pr friend cycle blank blank-l'.split(): save(fit(Image.open(f'{D}/ph/{n}.png'), 720), 'p-' + n, 82)
+for n in 'home coach trend plans cal month-pr friend cycle mythics blank blank-l'.split(): save(fit(Image.open(f'{D}/ph/{n}.png'), 720), 'p-' + n, 82)
 for n in ('front', 'back'): save(fit(Image.open(f'{D}/watch-{n}.png').convert('RGBA'), 760), 'w-' + n, 82)
 # screens with the iPhone's own top line on them, for the phones the page moves itself
 def scr(im, w=603):

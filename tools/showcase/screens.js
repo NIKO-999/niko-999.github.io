@@ -10,8 +10,8 @@ FR.list.forEach((f, i) => { f.s.vol30 = [186400, 141200, 203800, 96500, 71300][i
 /* the one sentence, on request ("just do push-pull legs 6 days a week, full growth"), and what the reader takes from it. The week that comes back is built by the app itself, never here */
 const SAY = 'Push pull legs, 6 days a week, full growth.', FACTS = { days: 6, style: 'push pull legs', goal: 'growth', kit: 'gym' };
 /* the app keeps itself to itself: what draws the photos is let out by adding a line to its own page on the way in */
-async function inside(p, names) {
-  let t = fs.readFileSync(path.join(__dirname, '../../lift/index.html'), 'utf8'); const i = t.lastIndexOf('})();'); t = t.slice(0, i) + 'window.__tk = { ' + names + ' };' + t.slice(i);
+async function inside(p, names, edit = (t) => t) {
+  let t = fs.readFileSync(path.join(__dirname, '../../lift/index.html'), 'utf8'); t = edit(t); const i = t.lastIndexOf('})();'); t = t.slice(0, i) + 'window.__tk = { ' + names + ' };' + t.slice(i);
   await p.route(/\/lift\/(index\.html)?(\?.*)?$/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: t }));
   await p.evaluate(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); });
   await p.goto(p.url().split('?')[0] + '?tk'); await p.waitForTimeout(1500);
@@ -29,6 +29,9 @@ async function inside(p, names) {
       if (w === 'friend') { await p.evaluate((f) => { localStorage.setItem('lift.fr.v1', JSON.stringify(f)); localStorage.setItem('lift.accent.v1', '29'); }, FR); await p.reload(); await wait(1200); await p.go('fr'); await wait(2600); await shot('friends'); await cut('ring', 'body', 'weekly goal', 300); await p.evaluate(() => document.querySelector('#frBoard .fr-row .fr-open').click()); await wait(2200); await shot(); }
       if (w === 'graph') { await p.go('lib'); await p.click('#lfTrendOpen'); await wait(700); await tap('Going up'); await wait(900); await tap('Hack squat', '.lf-sheet button,.lf-sheet [role=button]'); await wait(1600); await shot(); }
       if (w === 'cards') { await wait(500); await cut('streak', 'body', '79-week', 300); await p.click('#lfGo'); await wait(1200); await p.click('[aria-label="Log set 1"]'); await wait(2600); await cut('set', 'body', 'Hack squat', 300); }
+      /* the Mythic shelf with a good few of them won, so it is lit and not a page of grey: the dates are made up like the rest of the record, the shelf is the app's */
+      if (w === 'mythics') { const { sq11, ...got } = require('./won.js'); await inside(p, 'lfBadges', (t) => { if (t.split('function lfBadges() {').length !== 2) throw new Error('lfBadges has moved'); return t.replace('function lfBadges() {', 'function lfBadges() { var L = lfBadges0(), G = ' + JSON.stringify(got) + '; L.forEach(function (x) { if (G[x.b.id]) x.d = G[x.b.id]; }); return L; }\nfunction lfBadges0() {'); });
+        await p.go('you'); await wait(900); await tap('Badges', 'button,[role=button]'); await wait(2500); await tap('Clear new', 'button,[role=button]'); await wait(600); await p.evaluate(() => { const h = [...document.querySelectorAll('.lf-sheet *')].filter((e) => !e.children.length && e.textContent.trim().toLowerCase() === 'mythic').pop(); h.scrollIntoView({ block: 'start' }); }); await wait(4500); await shot(); }
       if (w === 'cyclelog') { await p.go('cal'); await wait(800); await tap('Cycle'); await wait(1200); await tap('Log symptoms'); await wait(1500); await shot(); }
       if (w === 'plan') { await p.go('lib'); await wait(500); await p.evaluate(() => document.querySelector('#lfPlansOpen').click()); await wait(1500); await p.evaluate(() => { const c = [...document.querySelectorAll('#plDeck > *')].find((c) => c.querySelector('h3').textContent === 'Chest and Delts'); [...c.querySelectorAll('button')].find((b) => /details/i.test(b.textContent)).click(); }); await wait(1600); await shot(); }
       if (w === 'describe') {
