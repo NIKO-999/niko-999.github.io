@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Solva: log your workout</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#000">
+<style>
+/* A WHOLE WORKOUT IN TEN SECONDS, on request: phones on a glow were "an AI ad", one standing still on a flat colour was "boring", and "the animations need to be stimulating".
+   So nothing shines and everything happens. A set is ticked: its colour bursts out of the tick over the whole part, the phone takes the knock, the kilos roll up. Then the rest of the workout goes by, faster and faster, and lands on the app's own last page with the same figure on it.
+   Flat colours only, all of them oranges. The screens are the app's own (burst.js), and so is every number. */
+@font-face{font-family:Inter;src:url(Inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%;background:#000}
+body{background:#000;color:#f5f5f7;font:400 15px/1.5 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;overflow-x:clip}
+#nav{position:sticky;top:0;z-index:9;height:60px;padding:0 20px;display:flex;align-items:center;gap:10px;background:#000;font-weight:650;font-size:17px;letter-spacing:-.03em}#nav img{width:30px;border-radius:8px;display:block}#nav a{margin-left:auto;color:#ff6b35;text-decoration:none;font-weight:560;font-size:15px;letter-spacing:-.015em}#nav svg{width:13px;height:13px;margin-left:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.burst{--pw:min(60vw,252px);--fs:min(25.200vw,112px);position:relative;height:clamp(640px,calc(100svh - 60px),800px);overflow:hidden;background:#000;isolation:isolate;contain:paint}
+/* two copies of the words and the figure, each in its own colours: the one on top is let out through a circle, so the colour of everything changes at the edge of it */
+.lay{position:absolute;inset:0;background:var(--bg);color:var(--ink);will-change:clip-path}.lay .t{padding:30px 20px 0}
+h2{font-size:28px;font-weight:560;letter-spacing:-.04em;line-height:1.12}p{margin-top:9px;max-width:20.500em;opacity:.72}
+.num{position:absolute;left:17px;top:146px;display:flex;align-items:flex-end;font-weight:760;font-size:var(--fs);line-height:1;letter-spacing:-.03em;color:var(--num);font-variant-numeric:tabular-nums;transform-origin:0 100%;will-change:transform}
+.d{position:relative;display:block;height:.86em;width:.612em;overflow:hidden;opacity:var(--o,1)}.d i{position:absolute;left:0;top:-.07em;font-style:normal;will-change:transform;line-height:1em}.d i u{display:block;height:1em;text-decoration:none}.num s{text-decoration:none;display:block;height:.86em;line-height:1em;margin:0 -.045em 0 -.045em;transform:translateY(-.07em)}.num small{font-size:.2em;letter-spacing:-.02em;font-weight:600;line-height:1;margin:0 0 .1em .28em}
+.lead{position:absolute;inset:0;will-change:clip-path}
+.ph{position:absolute;left:50%;top:calc(146px + var(--fs) + 14px);width:var(--pw);margin-left:calc(var(--pw)/-2);aspect-ratio:780/1621;will-change:transform;transform-origin:50% 60%}.ph>img{width:100%;height:100%;display:block}
+.scr{position:absolute;left:3.120%;top:1.210%;width:93.780%;height:97.590%;border-radius:14%/6.480%;overflow:hidden;background:#000}.scr img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}.scr .bar{height:auto;z-index:4}.scr .end{z-index:2;will-change:transform}.scr img[hidden]{display:none}
+.thumb{position:absolute;z-index:5;left:0;top:0;width:15%;aspect-ratio:1;margin:-7.500% 0 0 -7.500%;border-radius:50%;background:rgba(255,255,255,.3);box-shadow:0 0 0 1.500px rgba(255,255,255,.5);will-change:transform,opacity;opacity:0}
+.rest{height:46vh}
+@media(min-width:760px){.burst{--pw:min(25vw,290px);--fs:min(16.500vw,230px);height:clamp(640px,calc(100svh - 60px),820px)}.lay .t{padding:clamp(56px,7vw,96px) 0 0 clamp(40px,7vw,120px)}h2{font-size:44px}p{font-size:17px;margin-top:14px}.num{left:calc(clamp(40px,7vw,120px) - .05em);top:auto;bottom:clamp(48px,6vw,84px)}.ph{left:auto;right:clamp(40px,9vw,150px);margin:0;top:64px}}
+</style></head><body>
+<header id="nav"><img src="img/i-ember.webp" alt="">Solva<a href="https://apps.apple.com/app/id6833453418" target="_blank" rel="noopener">Download<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></header>
+<section class="burst" id="burst" role="img" aria-label="Log your workout. Last time is next to every set. Tick it off and your rest starts. A whole leg workout is ticked off on an iPhone and the kilos add up to 28,115.">
+  <div class="lay" aria-hidden="true"></div><div class="lead" aria-hidden="true"></div><div class="lay" aria-hidden="true"></div>
+  <div class="ph" aria-hidden="true"><img src="img/phone.webp" alt=""><div class="scr"><img class="end" alt="" src="img/s22.webp"><img class="bar" src="img/bar.webp" alt=""></div><i class="thumb"></i></div>
+</section>
+<div class="rest"></div>
+<script>
+{ const $ = (q) => box.querySelector(q), box = document.getElementById('burst'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  /* [what is on the screen, the kilos by then, where the tick was], off burst.json */
+  const S = [[0, 0], [1, 1350, .8353, .3410], [2, 2850, .8353, .4008], [3, 3765, .8353, .4606], [4, 6625, .8353, .341], [5, 9485, .8353, .4008], [7, 13092.5, .8353, .341], [8, 14100, .8353, .4008], [9, 15030, .8353, .4606], [10, 16580, .8353, .341], [11, 18285, .8353, .4008], [13, 20520, .8353, .341], [15, 22655, .8353, .341], [16, 23915, .8353, .4008], [17, 25070, .8353, .4606], [19, 26900, .8353, .341], [20, 27530, .8353, .4008], [21, 28115, .8353, .4606]];
+  const C = { black: ['#000', '#f5f5f7', '#ff6b35', '#ff6b35'], ember: ['#ff6b35', '#190700', '#190700', '#ffd2bd'], deep: ['#c2380a', '#fff1ea', '#ffc9b0', '#ff6b35'], pale: ['#ffc2a3', '#2b0e02', '#c2380a', '#ff8f63'] };
+  /* the figure: five drums, the way a counter turns, and the ones not reached yet stand faint */
+  const words = '<div class="t"><h2>Log your workout</h2><p>Last time is next to every set. Tick it off and your rest starts.</p></div>', drum = '<b class="d"><i>' + '01234567890'.split('').map((n) => `<u>${n}</u>`).join('') + '</i></b>', num = `<div class="num">${drum}${drum}<s>,</s>${drum}${drum}${drum}<small>kg</small></div>`;
+  let [A, B] = box.querySelectorAll('.lay'); const lead = $('.lead'), ph = $('.ph'), scr = $('.scr'), end = $('.end'), thumb = $('.thumb'); [A, B].forEach((l) => { l.innerHTML = words + num; l.n = l.querySelector('.num'); l.d = [...l.querySelectorAll('.d')]; l.i = l.d.map((e) => e.firstChild); l.s = l.querySelector('s'); });
+  const im = {}; S.forEach(([k]) => { const e = new Image(); e.alt = ''; e.src = `img/s${String(k).padStart(2, '0')}.webp`; e.hidden = true; scr.prepend(e); im[k] = e; });
+  const paint = (l, c) => { l.c = c; const [bg, ink, n] = C[c]; l.style.setProperty('--bg', bg); l.style.setProperty('--ink', ink); l.style.setProperty('--num', n); };
+  /* ---- what moves, and how: everything is sprung or eased toward where it should be, so a knock on top of a knock carries on from wherever it is */
+  const spring = (k, c) => ({ x: 0, v: 0, to: 0, k, c, step(d) { this.v += (-this.k * (this.x - this.to) - this.c * this.v) * d; this.x += this.v * d; } });
+  const drop = spring(420, 19), lean = spring(300, 13), punch = spring(380, 17), rise = spring(120, 19), ex = (t) => 1 - Math.pow(2, -10 * t), flow = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let now = 0, last = 0, raf = 0, on = false, t = 0, step = 0, side = 1, kg = 0, shown = 0, sheet = 1, sheetTo = 1, wave = null, W = 0, H = 0, P = null; const P5 = [0, 0, 0, 0, 0], T5 = [0, 0, 0, 0, 0], th = { x: 1.3, y: .7, tx: 1.3, ty: .7, s: 1, o: 0, to: 0 };
+  const size = () => { W = box.clientWidth; H = box.clientHeight; const w = ph.offsetWidth, h = ph.offsetHeight; P = { l: ph.offsetLeft + w * .0312, t: ph.offsetTop + h * .0121, w: w * .9378, h: h * .9759, pw: w, ph: h }; };
+  const at = (x, y) => [P.l + P.w * x, P.t + P.h * y];
+  const show = (k) => { if (k === shown && !im[k].hidden) return; im[shown].hidden = true; im[k].hidden = false; shown = k; };
+  /* every drum turns forward to its next figure, and the small ones go round once more on the way */
+  const total = (v, spin = 1) => { v = Math.round(v); kg = v; const s = String(v).padStart(5, '0'); for (let i = 0; i < 5; i++) { const d = +s[i], c = ((T5[i] % 10) + 10) % 10; T5[i] += (d - c + 10) % 10 + (i > 2 ? 10 * spin : 0); } };
+  const zero = () => { kg = 0; for (let i = 0; i < 5; i++) T5[i] = Math.floor(T5[i] / 10) * 10; };
+  const burst = (c, x, y, ms = 720) => { if (wave) finish(); [A, B] = [B, A]; box.insertBefore(lead, ph); box.insertBefore(B, ph); paint(B, c); lead.style.background = C[c][3]; const [px, py] = at(x, y), R = Math.hypot(Math.max(px, W - px), Math.max(py, H - py)) + 20; wave = { px, py, R, t: 0, ms }; draw(0); };
+  const finish = () => { B.style.clipPath = 'none'; lead.style.clipPath = 'circle(0px at 0 0)'; wave = null; };
+  const knock = (n) => { drop.v += 330 * n; lean.v += 34 * n * side; punch.v += 1.35 * n; side = -side; };
+  const point = (x, y) => { th.tx = x; th.ty = y; th.to = 1; }, press = () => { th.s = .62; };
+  /* ---- the workout */
+  const L = []; let c = 0; const add = (d, f) => { c += d; L.push([c, f]); };
+  add(0, () => { show(0); sheet = sheetTo = 1; rise.x = 1; rise.v = 0; rise.to = 0; th.to = 0; th.x = th.tx = 1.25; th.y = th.ty = .62; });
+  [['ember', .75, .55], ['deep', .72, .42], ['pale', .72, .42]].forEach(([col, wait, move], i) => { const [k, v, x, y] = S[i + 1]; add(wait, () => point(x, y)); add(move, () => { press(); show(k); burst(col, x, y); knock(1); total(v); }); });
+  /* the rest of it, each a little sooner than the last */
+  { let gap = .5; S.slice(4).forEach(([k, v, x, y], i) => { add(gap, () => { point(x, y); press(); show(k); knock(.42 + i * .012); total(v, 0); }); gap = Math.max(.115, gap * .84); }); }
+  add(.42, () => { th.to = 0; }); add(.12, () => { sheetTo = 0; burst('ember', .5, .9, 820); knock(1.7); total(28115, 1); });
+  add(2.1, () => { rise.to = 1.35; }); add(.34, () => { burst('black', .5, .2, 780); zero(); }); add(.5, () => {}); const D = c;
+  const draw = (d) => {
+    if (wave) { wave.t += d * 1000; const e = (o) => ex(clamp((wave.t - o) / wave.ms)) * wave.R, p = `at ${wave.px}px ${wave.py}px)`; lead.style.clipPath = `circle(${e(0).toFixed(1)}px ${p}`; B.style.clipPath = `circle(${e(95).toFixed(1)}px ${p}`; if (wave.t > wave.ms + 95) finish(); }
+    for (const n of [A, B]) { n.n.style.transform = `scale(${(1 + punch.x).toFixed(4)})`; for (let i = 0; i < 5; i++) { n.i[i].style.transform = `translate3d(0,${(-(((P5[i] % 10) + 10) % 10)).toFixed(3)}em,0)`; n.d[i].style.setProperty('--o', lit[i].toFixed(2)); } n.s.style.opacity = lit[1].toFixed(2); }
+    ph.style.transform = `translate3d(0,${(drop.x + rise.x * P.ph).toFixed(2)}px,0) rotate(${lean.x.toFixed(3)}deg)`;
+    end.style.transform = `translate3d(0,${(sheet * 100).toFixed(2)}%,0)`; end.style.visibility = sheet > .995 ? 'hidden' : 'visible';
+    thumb.style.transform = `translate3d(${(P.pw * .0312 + P.w * th.x).toFixed(1)}px,${(P.ph * .0121 + P.h * th.y).toFixed(1)}px,0) scale(${th.s.toFixed(3)})`; thumb.style.opacity = th.o.toFixed(3); };
+  const lit = [.15, .15, .15, .15, 1];
+  const move = (d) => { const f = (k) => 1 - Math.exp(-d * k); for (let n = 0; n < 4; n++) [drop, lean, punch, rise].forEach((s) => s.step(d / 4));
+    for (let i = 0; i < 5; i++) { P5[i] += (T5[i] - P5[i]) * f(9.5 - i * .5); if (Math.abs(T5[i] - P5[i]) < .002) P5[i] = T5[i]; lit[i] += ((i === 4 || kg >= Math.pow(10, 4 - i) ? 1 : .15) - lit[i]) * f(12); }
+    th.x += (th.tx - th.x) * f(15); th.y += (th.ty - th.y) * f(15); th.s += (1 - th.s) * f(11); th.o += (th.to - th.o) * f(14); sheet += (sheetTo - sheet) * f(8.5); if (sheet < .001) sheet = 0; };
+  const go = (d) => { t += d; while (step < L.length && L[step][0] <= t) L[step++][1](); if (t >= D) { t -= D; step = 0; while (step < L.length && L[step][0] <= t) L[step++][1](); } move(d); draw(d); };
+  const begin = () => { size(); paint(A, 'black'); paint(B, 'black'); B.style.clipPath = 'none'; lead.style.clipPath = 'circle(0px at 0 0)'; P5.fill(0); T5.fill(0); show(0); };
+  begin(); new ResizeObserver(() => { size(); draw(0); }).observe(box);
+  const loop = (n) => { raf = 0; const d = clamp((n - last) / 1000, 0, .05); last = n; go(d); if (on) raf = requestAnimationFrame(loop); };
+  window.__burst = { D, go, stop: () => { on = false; cancelAnimationFrame(raf); raf = 0; } };
+  if (calm) { show(21); paint(B, 'ember'); sheet = sheetTo = 0; kg = 28115; '28115'.split('').forEach((v, i) => { P5[i] = T5[i] = +v; lit[i] = 1; }); draw(0); }
+  else Promise.all(Object.values(im).concat(end).map((e) => e.decode().catch(() => {}))).then(() => new IntersectionObserver((l) => { if (window.__hold) return; on = l[0].isIntersecting; if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }, { threshold: .15 }).observe(box)); }
+</script></body></html>
