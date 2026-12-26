@@ -1407,11 +1407,11 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* the same names on the stickers */
     {
       const x = await go({ wo: [W('b', '2026-12-23', 'Leg day \u{1F4AA}\u{1F3FD}\u{1F1E6}\u{1F1FA}', [E('bench', 'Bench press', 60, 8)])] }, '', { init: `(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText; window.__g = []; C.fillText = function (t) { window.__g.push(String(t)); return ft.apply(this, arguments); }; const ra = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => ra((n) => { if (window.__hold) { const w = () => window.__hold ? setTimeout(w, 50) : ra(f); w(); } else f(n); }); })();` });
-      await x.hit('#lfPick'); await x.p.waitForTimeout(400); await x.p.evaluate(() => document.querySelector('#lfFinShare').click()); await x.p.waitForTimeout(1200); await x.p.evaluate(() => { window.__g = []; document.querySelector('[data-n="Chrome"]').click(); });
+      await x.hit('#lfPick'); await x.p.waitForTimeout(400); await x.p.evaluate(() => document.querySelector('#lfFinShare').click()); await x.p.waitForTimeout(700); await x.p.click('#lfShStk'); await x.p.waitForTimeout(1200); await x.p.evaluate(() => { window.__g = []; document.querySelector('[data-n="Chrome"]').click(); });
       const g = await x.p.evaluate(() => window.__g); ok('an emoji is one letter on a sticker, skin tone, flag and all', g.includes('\u{1F4AA}\u{1F3FD}') && g.includes('\u{1F1E6}\u{1F1FA}') && !g.includes('\u{1F3FD}'), g.slice(0, 20));
       ok('a sticker says when you trained, beside how long it took', g.includes('Wed 23 Dec, 7:00 am') && g.includes('50 min'), g.slice(-12));
       { const y = await go({ wo: [W('b', '2026-12-23', 'Push', [E('bench', 'Bench press', 60, 8)], { s: 0, e: 0 })] }, '', { init: `(() => { const C = CanvasRenderingContext2D.prototype, ft = C.fillText; window.__g = []; C.fillText = function (t) { window.__g.push(String(t)); return ft.apply(this, arguments); }; })();` });
-        await y.hit('#lfPick'); await y.p.waitForTimeout(400); await y.p.evaluate(() => document.querySelector('#lfFinShare').click()); await y.p.waitForTimeout(1200); const q = await y.p.evaluate(() => window.__g);
+        await y.hit('#lfPick'); await y.p.waitForTimeout(400); await y.p.evaluate(() => document.querySelector('#lfFinShare').click()); await y.p.waitForTimeout(700); await y.p.click('#lfShStk'); await y.p.waitForTimeout(1200); const q = await y.p.evaluate(() => window.__g);
         ok('and one with no clock on it says the day alone', q.includes('Wed 23 Dec') && !q.some((t) => /undefined|, *$|\d:\d\d (am|pm)/.test(t)), [...new Set(q)].slice(0, 30)); await y.c.close(); }
       errors.push(...x.errs); await x.c.close();
     }
