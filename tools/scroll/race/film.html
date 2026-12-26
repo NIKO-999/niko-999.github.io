@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>The race</title><style>
+@font-face{font-family:Inter;src:url(/solva/Inter.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}html,body{background:#000;width:1080px;height:1920px;overflow:hidden}body{font-family:Inter,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+canvas,#fl{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+.h{position:absolute;left:0;right:0;top:262px;text-align:center;font-weight:680;font-size:92px;line-height:1.03;letter-spacing:-.045em;white-space:nowrap;opacity:0}.h em{display:block;font-style:normal;color:#ff6b35}.h p{margin-top:26px;font-size:35px;font-weight:400;letter-spacing:-.01em;line-height:1.4;color:#b9b4b1}
+.n{position:absolute;top:0;left:0;font-size:36px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;opacity:0}.n i{display:inline-block;width:17px;height:17px;border-radius:50%;margin-right:14px;vertical-align:4px}
+#end{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;opacity:0}#end img{width:148px;height:148px;border-radius:34px;position:relative;z-index:2}#end span{flex:none;overflow:hidden;padding:40px 0 40px 0}#end b{display:block;width:max-content;font-size:122px;font-weight:650;letter-spacing:-.045em;line-height:1;text-shadow:0 0 28px rgba(255,107,53,.75)}
+#on{position:absolute;left:0;right:0;top:1082px;text-align:center;font-size:38px;font-weight:350;letter-spacing:-.01em;color:#a9a4a1;opacity:0}
+</style></head><body><canvas id="c"></canvas><img id="fl" alt="">
+<div class="h">Compete with friends.<em>Don’t be the last one.</em></div><div class="h">Miss a day?<em>They’ll notice.</em></div><div class="h">Train with a friend.<em>Set for set.</em></div>
+<div class="n"><i style="background:#ff6b35"></i>You</div><div class="n"><i style="background:#33e592"></i>Chris</div>
+<div id="end"><img src="/solva/img/icon-ember.webp" alt=""><span><b>Solva</b></span></div><div id="on">Only for iPhone</div>
+<script src="/lift/three.min.js"></script><script src="/tools/iphone/phone3d.js"></script><script>
+/* THE RACE, a film. Everything is worked out from one second, SEEK(t), so any moment can be photographed. film.js films it. docs/WEBSITES-GOLD-STANDARD.md, docs/IPHONE-GOLD-STANDARD.md. */
+const T=THREE,W=1080,H=1920,FPS=30,K=Math.PI/180,$=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
+const seg=(x,a,b)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)},soft=(x,a,b)=>{const t=clamp((x-a)/(b-a));return t*t*t*(t*(t*6-15)+10)};
+/* WHEN. The track opens where the owner cut it, on frame 72 of the scene's 297 */
+const F0=72,F1=296,A=(F1-F0)/FPS,        /* the camera stands over the track */
+  Z0=A+.35,Z1=A+1.9,                      /* the ring draws back into the phone */
+  S0=A+5.9,S1=A+7.7,                      /* the phone turns once, and the other comes out from behind it */
+  C0=S1-.1,PRESS=[.7,2.2,3.7,5.2],        /* app.js's own ticks: you, Chris, you, Chris */
+  E0=C0+6.35,E1=E0+1.5,END=E1+3.6;
+window.LEN=END;
+const R=new T.WebGLRenderer({canvas:$('#c'),antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1.5);R.setSize(W,H,false);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;R.autoClear=false;
+const S=new T.Scene(),cz=4200,cam=new T.PerspectiveCamera(2*Math.atan(H/2/cz)/K,W/H,300,9000);cam.position.z=cz;
+/* the glow behind: the app's orange, low, on black, with a grain so it does not band */
+const BG=new T.Scene(),bg=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{g:{value:0},c:{value:new T.Vector2(540,690)},s:{value:new T.Vector2(620,800)},n:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv*vec2(1080.,1920.);gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform float g,n;uniform vec2 c,s;varying vec2 u;float h(vec2 p){p=fract(p*vec2(123.34,456.21)+n);p+=dot(p,p+45.32);return fract(p.x*p.y);}void main(){float d=length((u-c)/s),k=exp(-d*d*1.35)*g;vec3 o=vec3(.30,.085,.018)*k;gl_FragColor=vec4(o+(h(floor(u*1.5))-.5)/170.*step(.001,k),1.);}'}));bg.frustumCulled=false;BG.add(bg);
+const tex=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=R.capabilities.getMaxAnisotropy();t.x=c.getContext('2d');return t};
+/* an app picture with the phone's own clock and battery on it, on black, so nothing in it is see-through */
+const put=(t,im,o=1,bar=1)=>{const x=t.x,w=x.canvas.width,k=w/390;x.globalAlpha=1;x.fillStyle='#000';x.fillRect(0,0,w,x.canvas.height);if(t.under)x.drawImage(t.under,0,0,w,w*844/390);x.globalAlpha=o;if(im)x.drawImage(im,0,0,w,w*844/390);x.globalAlpha=o*bar;x.fillStyle='#fff';x.font='600 '+17*k+'px Inter';x.textAlign='center';x.fillText('9:41',66*k,39*k);x.textAlign='left';for(let i=0;i<4;i++)x.fillRect((302+i*4.7)*k,(36.5-3-i*2.6)*k,3*k,(3+i*2.6)*k+1.5*k);x.lineWidth=1.1*k;x.strokeStyle='rgba(255,255,255,.45)';x.beginPath();x.roundRect(327*k,26*k,24*k,12*k,3.6*k);x.stroke();x.beginPath();x.roundRect(329*k,28*k,20*k,8*k,2.2*k);x.fill();x.globalAlpha=1;t.needsUpdate=true};
+const PH=[0,1].map(i=>{const p=PHONE3D(R);p.setAccent(i?'#33e592':'#ff6b35');S.add(p.group);p.dim=new T.Mesh(p.screen.geometry,new T.MeshBasicMaterial({color:0,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));p.dim.position.z=.004;p.dim.renderOrder=5;p.group.add(p.dim);return p});
+const tF=tex(2340,5064),tY=tex(1170,2532),tC=tex(1170,2532);PH[1].screen.material.map=tC;PH[1].screen.material.needsUpdate=true;
+/* a set going across: one soft light, from the tick on one phone to the other */
+const bead=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:T.AdditiveBlending,uniforms:{o:{value:0},k:{value:new T.Color()}},vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float o;uniform vec3 k;varying vec2 u;void main(){float d=length(u);gl_FragColor=vec4((k*pow(max(0.,1.-d),2.6)*1.1+vec3(1.)*smoothstep(.13,.05,d))*o,1.);}'}));bead.renderOrder=9;S.add(bead);
+const load=async s=>{const i=new Image();i.src=s;await i.decode();return i};let ring,fr,at,was={},tapY,tapC;
+const pose=(p,x,y,w,r,z=0)=>{p.group.scale.setScalar(w);p.group.position.set(x-W/2,H/2-y,z);p.group.rotation.set(-r[0]*K,r[1]*K,-r[2]*K);p.group.visible=true};
+const pt=(p,cx,cy)=>{p.group.updateMatrixWorld();return new T.Vector3(cx/390-.5,(.5-cy/844)*2.163,.05).applyMatrix4(p.group.matrixWorld)};
+window.READY=(async()=>{await document.fonts.load('680 90px Inter');await document.fonts.load('350 30px Inter');[ring,fr]=await Promise.all([load('/__w/app/friends/ring.png'),load('/__w/app/friends/friends.png')]);at=await(await fetch('/__w/app/friends/ring.json')).json();[tapY,tapC]=await Promise.all(['you','chris'].map(async n=>(await fetch('/__w/app/'+n+'/taps.json')).json()));await Promise.all([...document.images].filter(i=>i.src).map(i=>i.decode()));$('#end b').w=$('#end b').offsetWidth})();
+const say=(i,t,a,b)=>{const u=seg(t,a,a+.45),v=seg(t,b-.4,b),e=document.querySelectorAll('.h')[i];e.style.opacity=u*(1-v);e.style.transform='translateY('+((1-u)*34-v*30)+'px)'};
+window.SEEK=async t=>{
+  const f=Math.min(F1,F0+Math.round(t*FPS)),fo=1-seg(t,A,A+.42),fl=$('#fl');fl.style.opacity=fo;if(fo>0&&was.f!==f){was.f=f;fl.src='/__w/film/'+String(f).padStart(4,'0')+'.jpg';await fl.decode()}
+  const P=PH[0],Q=PH[1];Q.group.visible=P.group.visible=false;bead.visible=false;
+  /* the ring in the app lies exactly under the track's: its middle, and a lane for a lane */
+  const cT=t-C0,ci=clamp(Math.round(cT*FPS),0,215),spin=soft(t,S0,S1),z=soft(t,Z0,Z1),out=soft(t,E0,E1),pair=soft(t,S0+1.05,S1+.35)*(1-soft(t,E0-.15,E0+.75));
+  if(t>=A-.05&&out<.995){
+    const w0=390*37.236*11.66/64.5/at.k,w1=505,w=Math.exp(mix(Math.log(w0),Math.log(w1),z)),ui=seg(t,Z0+.2,Z0+1.05);
+    if(was.ui!==ui){was.ui=ui;tF.under=ring;put(tF,fr,ui)}
+    /* whose set it is: that phone stands a little nearer, the other a little back */
+    let me=1;PRESS.forEach((s,i)=>{me=mix(me,i%2?1:0,soft(cT,s+.05,s+.6))});const lit=pair*seg(t,S1-.2,S1+.4),near=mix(.5,me,lit);
+    /* over the track its middle is 5% under the middle of the picture */
+    const rx=(at.x/390-.5)*w,ry=(at.y/844-.5)*2.163*w,x0=W/2-rx,y0=H*.55-ry,sway=Math.sin((t-Z1)*.9)*z*(1-out);
+    let x=mix(x0,W/2,z),y=mix(y0,1235,z),ww=w,r=[mix(0,3,z)+sway*.8,0,mix(0,-2,z)];
+    const drift=mix(-20,16,seg(t,Z1-.6,S0+.2));r[1]=mix(0,drift,z);
+    r[1]=mix(r[1],360+17,spin)+sway*1.2;r[2]=mix(r[2],-1,spin);
+    x=mix(x,292,pair);ww=mix(ww,mix(432,468,near),pair);y=mix(y,1225,pair);
+    /* and away, into the icon */
+    x=mix(x,W/2,out);y=mix(y,H/2,out);ww=Math.exp(mix(Math.log(ww),Math.log(62),out));r=[r[0]*(1-out),mix(r[1],360,out),r[2]*(1-out)];
+    const back=Math.cos(r[1]*K)<0,late=t>S0+.9,mp=late?tY:tF;if(P.screen.material.map!==mp){P.screen.material.map=mp;P.screen.material.needsUpdate=true}
+    if(late&&was.c!==ci){was.c=ci;const [a,b]=await Promise.all(['you','chris'].map(n=>load('/__w/app/'+n+'/'+String(ci).padStart(3,'0')+'.jpg')));put(tY,a);put(tC,b)}
+    pose(P,x,y,ww,r,mix(0,60*near,lit));P.dim.material.opacity=.34*(1-near)*2*lit*.75;
+    if(pair>.002){const q=mix(468,432,near);pose(Q,mix(x,788,pair),mix(y,1225,pair),mix(ww*.9,q,pair),[r[0],mix(r[1]-360,-17,pair)-sway*1.2,mix(r[2],1,pair)],mix(-260,60*(1-near),pair));Q.dim.material.opacity=.34*near*2*lit*.75}
+    PRESS.forEach((s,i)=>{const u=(cT-s-.02)/.46;if(u<=0||u>=1||lit<.9)return;const him=i%2,tp=(him?tapC:tapY)[i>>1].at,a=pt(him?Q:P,tp[0],tp[1]),b=pt(him?P:Q,195,164),e=u*u*(3-2*u);bead.visible=true;bead.position.set(mix(a.x,b.x,e),mix(a.y,b.y,e)+Math.sin(e*Math.PI)*70,240);bead.scale.setScalar(170);bead.material.uniforms.o.value=Math.sin(Math.PI*clamp(u))**.6;bead.material.uniforms.k.value.set(him?'#33e592':'#ff6b35')});
+    document.querySelectorAll('.n').forEach((e,i)=>{const p=i?Q:P;e.style.opacity=lit*mix(.42,1,i?1-near:near)*(1-seg(t,E0-.45,E0-.05));const v=pt(p,195,0).project(cam);e.style.transform='translate('+((v.x+1)*W/2-e.offsetWidth/2)+'px,'+((1-v.y)*H/2-86)+'px)'});
+  }else document.querySelectorAll('.n').forEach(e=>e.style.opacity=0);
+  const u=bg.material.uniforms;u.g.value=seg(t,Z0+.5,Z1+.2);u.c.value.set(540,mix(690,960,out));u.n.value=(t*7.13)%1;
+  R.clear();R.render(BG,cam);R.clearDepth();R.render(S,cam);
+  say(0,t,Z1-.35,Z1+2.15);say(1,t,Z1+2.2,S0+.15);say(2,t,S1-.35,E0+.1);
+  const ic=seg(t,E1-.34,E1-.1),s=soft(t,E1+.02,E1+.75),nm=$('#end b'),sp=$('#end span'),sw=nm.w+40;$('#end').style.opacity=ic;sp.style.width=s*(sw+26)+'px';sp.style.paddingLeft=s*26+'px';nm.style.transform='translateX('+(s-1)*sw+'px)';$('#end').style.transform='translateX('+s*12+'px)';
+  const o=seg(t,E1+.85,E1+1.45);$('#on').style.opacity=o;$('#on').style.transform='translateY('+(1-o)*14+'px)';
+};
+</script></body></html>
