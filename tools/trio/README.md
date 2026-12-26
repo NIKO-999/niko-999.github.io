@@ -44,3 +44,5 @@ With all three rows up the user said "it's too much of the same iteration and la
 The light in `pieces.js` is off a picture the user sent and asked to be followed, "the glow and how dark it is", without its iPhones: nearly all black, the light only from behind the edges of dark things, thin orbits running across the row with one white-hot stretch each, and everything falling into black over the words.
 
 `SET=top` redoes Splits, Coach and Progress in the same light ("redo the top 3 so we can match them with the other posts"): the phones stay, each with the light behind it, they fade into black, and the words move under them like the other two rows. `top.js` says how to draw its two layers of phones. It replaces `names.js` for posting; the page is now `top`, `tools`, `pieces` from the top down.
+
+The cycle post has its symptoms on a tilted card in front with the ring behind it, laid out like the Cycle part of the showcase site, on request ("keep the same idea cause it needs to match the other post but look at this"), without the phone.

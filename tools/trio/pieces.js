@@ -11,7 +11,7 @@ const P = [121.2, 195.6, 159.6, 286.4], PL = [31, 204, 342, 550], L = { pieces: 
   /* "I like that much more. Let's do the same with the workout plan, cycle tracker, and train together" */
   tools: [
   { n: '1-plans', h: 'Workout <b>plans</b>', p: '16 to choose from.<br>Pick one and start today.', c: [C('pl-2', PL, 150, 570, 440, { q: 22, c: 'ph dim' }), C('pl-3', PL, 930, 570, 440, { q: 22, c: 'ph dim' }), C('pl-1', PL, 540, 560, 520, { q: 22, c: 'ph' }), C('pl-1', [35, 657, 212, 93], 540, 868, 520, { q: 14, c: 'up wk' })] },
-  { n: '2-cycle', h: 'Cycle <b>tracking</b>', p: 'Log your period and symptoms.<br>Know how hard to train today.', c: [C('cycle', [17, 188, 370, 330], 540, 540, 850), C('cycle-log', [18, 562, 370, 100], 540, 864, 980, { q: 20, c: 'up' })] },
+  { n: '2-cycle', h: 'Cycle <b>tracking</b>', p: 'Log your period and symptoms.<br>Know how hard to train today.', c: [C('cycle', [17, 188, 370, 258], 695, 364, 690, { a: 3 }), C('cycle-log', [5, 413, 392, 251], 448, 748, 812, { a: -3, q: 24, c: 'up' })] },
   { n: '3-together', h: 'Train <b>together</b>', p: 'See when your friends work out.<br>Keep each other going.', c: [C('friends', [17, 138, 370, 193], 540, 388, 850), C('friends', [17, 419, 370, 64], 540, 882, 850), C('friends', [17, 343, 370, 64], 540, 707, 980, { q: 18, c: 'up' })] }],
   /* "redo the top 3 so we can match them with the other posts": the phones stay (top.js draws them), in this light and with the words under them */
   top: [
