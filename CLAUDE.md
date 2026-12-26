@@ -263,6 +263,12 @@ Single-file apps that share a design system:
   with the ember light running round its edge, picked by the owner off nine and then three: the
   website's colours whatever the app wears, no picture to load, one slim Update. It is built into
   each version, so an old one goes on showing its own.
+  THE CARDS ARE THE FIRST TAB OF SHARING A WORKOUT, on request (`LF_CD`, `lfCdDraw`): a sheet
+  of dark or pale glass with the photo showing through it, to lay on a picture of yourself.
+  Five layouts, each dark and light. SOLVA IS ALWAYS ON THE LEFT AND THE WORKOUT'S NAME ON THE
+  RIGHT, with "Today's work" over it on the day and the date on any other. Quiet on purpose:
+  six in holographic foil and rainbow were drawn first and were "terrible". The app's colour is
+  only on that line, a bar a set and a record.
   THE EIGHTEEN STORY STICKERS (`LF_TK`, `lfTk`) take the app colour as an ACCENT, on
   request: each keeps colours of its own and the record above all is in the app's; only
   Fire and Chrome are lettered in it whole. The real icon is on the three a phone would
