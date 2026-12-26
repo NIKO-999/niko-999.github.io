@@ -28,6 +28,7 @@ If the 3D Watch picture is made again from another angle, `fit.py` prints the ne
 | `mid.js`, `open.js`, `swipe.js` | things on the way from one state to the next |
 | `try.js`, `hammer.js` | every control, then every control pressed far too fast |
 | `cost.js` | frames a second on a slow phone |
+| `slow.js` | the first seconds on a slow connection, and everything fetched for them |
 
 All of those run in Chromium. `webkit.py` runs the page in Safari's engine, pressing what matters (`PRESS=1` for the presses alone). It needs `apt-get install webkit2gtk-driver xvfb`, and its smallest window is 447 wide. It found the friends' pulse running at half speed there: a `box-shadow` that animates is redrawn every frame, so a glow that moves is a layer with `opacity` and `transform` instead. `smooth.py` measures it while things are dragged.
 
