@@ -31,7 +31,7 @@ Single-file apps that share a design system:
   day off uses `CY_OFF`, a day with nothing logged `CY_CALM`. No phase names.
   ITS COLOUR IS THE APP'S, on request (`lfCyTok`), where it was a rose and a teal: the
   period is the app colour gone darker, lighter as it ends, ovulation the lightest. Only
-  Friends has colours that are really different. Solvas keeps its own clay and leaf.
+  Friends has colours that are really different. Solvas's is its green.
   On request it never mentions pads, tampons or seeing a doctor. Home logs in
   one press (`#lfCyPlus`), the Cycle view says the next 7 days (`lfCyNext`:
   days, never a workout), and past periods are pressed in by their first day
@@ -95,7 +95,7 @@ Single-file apps that share a design system:
   `day: 1` to the same route and `aiDayOf` turns the muscles into one day,
   built by `aiBuild` like a split's; Paste is what follows.
   What either makes is drawn as the website draws it, on request (`aiDays`): a
-  bar in the app colour (a leaf in Solvas), the day over what it trains, the
+  bar in the app colour, the day over what it trains, the
   weekday on the right, days off quiet, every day shut at first. A list that is
   PASTED opens there too; typed, it keeps the box. Placeholders are a few plain
   words ("Type something", "Paste it here"), never a worked example.
@@ -114,13 +114,17 @@ Single-file apps that share a design system:
   (`#lfCredit`): the licence asks for it, so it is never taken out. 3D gym
   kit was drawn and turned down for it.
   The Solvas theme (built as Bali: `lfBali`, `lift.look.v1`) is a whole look picked in Appearance, not an
-  accent: paper and rice terraces by day, black and charcoal with dark green
-  hills by night, never green behind a card. Its sheet is built in the head
+  accent: IT IS THE CLASSIC APP IN FRONT OF A DIFFERENT PLACE, on request ("everything to be the same as the
+  original, only the background"). It brings the scenery (rice terraces and a sun by day, black with dark green
+  hills and a moon by night, a palm in the corner), the paper or black behind it, and its own green, the cycle's
+  included. Every ring, letter, bar, card and calendar is Classic's: petals on the friends ring, leaves, bamboo,
+  wreaths, clay beads and Lexend were all built and all asked for to go. `tests/lift.js` holds every element of
+  every tab to the same shape, size and letter in both, so a rule added to its sheet is a colour or the scenery.
+  Its sheet is built in the head
   only while it is on, from one light palette that `NIGHT` swaps. Changing the
   look fades to black and reloads; turning it ON sets a one-shot flag and
-  the next open is a welcome (`lbHi`), never an ordinary open. Badges stay the
-  app's own on request. The stories (a finished workout, the week,
-  the month) follow it through `lfShPal`; stickers do not.
+  the next open is a welcome (`lbHi`), never an ordinary open. The stories (a finished workout, the week,
+  the month) have its page and colours through `lfShPal`; stickers do not.
   ITS WIDGETS ARE ITS OWN, on request, and both apps' and the Watch's come from one
   folder, `ios-wrapper/native/Solvas`, copied into every target by the two
   `add-widgets.rb`: `SolvasArt.swift` is the app's terraces, frond, petals and leaf said
@@ -166,7 +170,7 @@ Single-file apps that share a design system:
   it, sliding out from behind the icon in one piece where it has an entrance, as the site's
   new scroll ends. `lfName` in `lift/` is the only place it is given a face (`LF_NM` the
   figures); the photos, the month and the backs of the medals all ask it. Printed or
-  engraved it has no light. Never SOLVA, and Inter in the Solvas look too.
+  engraved it has no light. Never SOLVA.
   ANY IPHONE SHOWN, in a video, an ad, the site, a mock-up or a store picture, is the
   gold standard one, on request ("make this the golden standard"): READ
   `docs/IPHONE-GOLD-STANDARD.md` FIRST. `tools/iphone/phone3d.js` is the phone and

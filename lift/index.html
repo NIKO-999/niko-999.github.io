@@ -367,8 +367,8 @@ svg { display: block; }
 .ai-d { margin-top: 10px; border-radius: 18px; background: var(--card2); padding: 2px 14px; }
 .ai-dh { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 56px; text-align: left; } .ai-dh span { min-width: 0; } .ai-dh b { display: block; font-size: 15px; font-weight: 600; } .ai-dh em { font-style: normal; font-size: 12px; color: var(--dim); }
 .ai-wk { margin-top: 12px; } .ai-wk .ai-d { margin-top: 6px; border-radius: 16px; padding: 0 14px; } .ai-wk .ai-dh { justify-content: flex-start; gap: 14px; min-height: 60px; } .ai-dh span { flex: 1; } .ai-wk .ai-dh b { font-size: 16px; line-height: 1.25; } .ai-wk .ai-dh em { display: block; font-size: 13px; line-height: 1.3; } .ai-dh u { flex: none; text-decoration: none; font-size: 14px; font-weight: 500; color: var(--dim); }
-.ai-k { flex: none; width: 5px; height: 26px; border-radius: 9px; background: var(--log); box-shadow: 0 0 14px var(--log); } .ai-k:has(svg) { width: 24px; height: 24px; background: none; box-shadow: none; } .ai-k svg { display: block; width: 100%; fill: var(--log); }
-.ai-off { opacity: .75; } .ai-off .ai-k { background: var(--dim); box-shadow: none; opacity: .5; } .ai-off .ai-k:has(svg) { background: none; } .ai-off .ai-k svg { fill: var(--dim); } .ai-off u { margin-right: 26px; } .ai-dn { margin: -2px 0 8px; font-size: 13px; color: var(--dim); } .ai-wk .ai-r { color: var(--ink); }
+.ai-k { flex: none; width: 5px; height: 26px; border-radius: 9px; background: var(--log); box-shadow: 0 0 14px var(--log); }
+.ai-off { opacity: .75; } .ai-off .ai-k { background: var(--dim); box-shadow: none; opacity: .5; } .ai-off u { margin-right: 26px; } .ai-dn { margin: -2px 0 8px; font-size: 13px; color: var(--dim); } .ai-wk .ai-r { color: var(--ink); }
 .ai-dh .lf-chev { flex: none; transform: rotate(90deg); transition: transform .2s; } .ai-dh[aria-expanded="true"] .lf-chev { transform: rotate(-90deg); }
 .ai-r { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 6px 0; text-align: left; font-size: 14px; border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); } .ai-r i { flex: none; font-style: normal; font-size: 13px; color: var(--dim); }
 .ai-l { margin: 12px 2px 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
@@ -3631,13 +3631,8 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 @media (prefers-reduced-motion: reduce) { #lbHi > svg, #lbHi > svg > circle, .lb-c { animation: none; } .lb-shut body > :not(#lbShut) { transition: none; scale: none; } }
 </style>
 <script>
-/* SOLVAS, the theme (called Bali while it was built, and still bali in the code and the stored key, so nobody's choice is lost): a whole look, not an accent. Cream paper and rice terraces by day, black with dark green
-   hills by night; a day trained is a leaf, a set is a leaf, a record is a frangipani. The art is
-   drawn here rather than shipped as pictures, so it costs nothing until somebody turns it on: the
-   stylesheet below is built only while it is, which is why none of its rules names the theme.
-   It runs in the head, straight after the app's own sheet, so the first frame is already right.
-   One light palette is written; NIGHT swaps each colour for its dark one. On the dark face green
-   belongs to what grows (hills, leaves, buttons) and every surface is black or charcoal. */
+/* SOLVAS, the theme (called Bali while it was built, and still bali in the code and the stored key, so nobody's choice is lost): THE SAME APP IN FRONT OF A DIFFERENT PLACE, on request ("everything to be the same as the original, only the background"). Rice terraces under a sun by day, dark green hills under a moon by night, a palm frond in the corner, and the app's colour is the green of them. Nothing else is touched: no ring, letter, bar, card or calendar of its own. It had all of those once, leaves, petals and bamboo, and they were asked for to go, so a rule added here is a colour or the scenery and nothing else.
+   The art is drawn here rather than shipped as pictures, so it costs nothing until somebody turns it on: the stylesheet below is built only while it is, which is why none of its rules names the theme. */
 window.lfBali = (function () {
 var KEY = 'lift.look.v1', HI = 'lift.look.hi.v1', on = false;
 try { on = localStorage.getItem(KEY) === 'bali'; } catch (e) {}
@@ -3654,78 +3649,26 @@ function terraces(w,h,o={}){const n=o.n||9,top=o.top||h*.42;const g=['#c9d6a0','
 function frond(L,n,on,c,off,sw=1){let s='';const at=t=>[t*L,-Math.sin(t*2.1)*L*.16];for(let i=0;i<n;i++){const k=Math.floor(i/2),t=.1+.86*k/(n/2-1),[x,y]=at(t),side=i%2?1:-1,len=L*.3*Math.sin(Math.PI*(.2+t*.72)),ang=(side*(58-26*t)-10+t*14)*Math.PI/180,ex=x+Math.cos(ang)*len,ey=y+Math.sin(ang)*len,nx=-Math.sin(ang)*len*.12,ny=Math.cos(ang)*len*.12,mx=(x+ex)/2,my=(y+ey)/2;const f=i<on;
  s+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} Q${(mx+nx).toFixed(1)} ${(my+ny).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} Q${(mx-nx).toFixed(1)} ${(my-ny).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}Z" fill="${f?(i%4<2?c:'#7ba045'):off}"/>`;}
  let d='M0 0';for(let t=.05;t<=1;t+=.05){const[x,y]=at(t);d+=` L${x.toFixed(1)} ${y.toFixed(1)}`;}return s+`<path d="${d}" stroke="${c}" stroke-width="${2.2*sw}" fill="none" stroke-linecap="round"/>`;}
-/* a frangipani with one petal for each workout in the goal */
-/* THE FRIENDS RING IS ONE BLOOM: a ring of petals a person, a petal a workout in their goal, lit as they are done. Lit petals share one group a person so the night glow is one filter each. */
-function flower(L,sm){const P=(a,len,w)=>`<path transform="rotate(${a.toFixed(1)})" d="M0 0C${w} ${(-len*.3).toFixed(1)} ${w} ${(-len*.8).toFixed(1)} 0 ${-len}C${-w} ${(-len*.8).toFixed(1)} ${-w} ${(-len*.3).toFixed(1)} 0 0Z"/>`;const n=L.length,st=n<=3?17:n===4?14:12;let o=`<svg class="${sm?'lb-fs':'lb-fl'}" viewBox="-80 -80 160 160" aria-hidden="true">`;L.forEach((q,i)=>{const g=Math.max(1,Math.min(12,q.g||1)),k=Math.max(0,Math.min(g,q.n||0)),len=sm?72:76-i*st,w=sm?(g>5?22:28):Math.max(9,20-i*3)*(g>6?.8:1);let on='',off='';for(let j=0;j<g;j++){const p=P(j*360/g+i*18,len,w);if(j<k)on+=p;else off+=p;}o+=`<g fill="${i%2?'#eae2cd':'#d9d2b6'}">${off}</g>`+(on?`<g class="lb-on" fill="${q.c}" style="--pc:${q.c}">${on}</g>`:'');});return o+`<circle r="${sm?11:6}" fill="#e9c28a"/></svg>`;}
-function petals(n,on,c='#f0a771',off='#eae2cd'){let f='';for(let i=0;i<n;i++)f+=`<path transform="rotate(${i*360/n} 26 26)" d="M26 25C17 20 16 7 24 2.5 34 3 36 15 26 25Z" fill="${i<on?c:off}"/>`+(i<on?`<path transform="rotate(${i*360/n} 26 26)" d="M26 25C22 21 21.5 15 24 11 29 13 30 20 26 25Z" fill="#fbe3ae"/>`:'');return f;};
 var NIGHT = {f1e6c9:'242426',d9c08f:'c2a272',bd9a63:'98764a','94713f':'a07d4c',f8e3c6:'242426',f3c27f:'f0b068',e79a4a:'cf7d34',c7733e:'d98a3e',a9c07b:'35602c','7fa04c':'264a21','4c7431':'173215',f8f3e7:'000000',fffcf4:'141415','2b3a22':'f5f5f2','5f654c':'b2b2b6','6d6f57':'96969b','77785f':'96969b',eceed6:'222224',e2e6c8:'2e2e31',ece3cd:'252527',e3dcc6:'333336','4c7430':'7ba649','3f6a2c':'a9cc78','8d9474':'77777b','a9a58c':'5d5d61',e1e8c6:'262628','e4ebcb':'232325','f6e2cd':'432b1c','8f4825':'f2b98a',ddd6c0:'3a3a3d',d9d2bd:'39393c','55573f':'a9a9ad',eae2cd:'343437',f3eedd:'0e0e0f',e9e3cf:'2c2c2f','9c4f2b':'f0a771','d9d2b6':'3a3a3d',dfe8c2:'242426',f3e3c3:'000000',f6edd6:'0c120e',d6ddb9:'16261a',c9d6a0:'1d3a22',b3c983:'214226','9bb966':'254a29','86aa4f':'234626','739b40':'1f3f22','628b37':'1b381e','517a30':'172f19','42692b':'122714','345726':'0d1e0f',f4f3cf:'7fae6a',e9a56c:'f3efd8',ece5d0:'242426',f4eedd:'1b1b1d','aba58b':'77777b'};
 var night = s => s.replace(/(#|%23)([0-9a-f]{6})\b/gi, (m, h, x) => NIGHT[x.toLowerCase()] ? h + NIGHT[x.toLowerCase()] : m).replace(/rgba\(255,252,244,\.95\)/g, 'rgba(24,24,26,.96)');
 var dark = () => document.documentElement.getAttribute('data-mode') !== 'light';
 function sheet() {
-const P='M5 35C2 16 14 4 36 4 38 26 24 39 5 35Z';
-/* THE PROGRESS BAR IS ONE RANGE OF HILLS: green going up, brown holding, orange stuck. Every part draws the whole bar and shows its own stretch of it, so the ridges run on across a change of colour. */
-const hills=(sky,far,mid,near)=>U(`<svg viewBox="0 0 120 22" width="120" height="22" preserveAspectRatio="none"><rect width="120" height="22" fill="${sky}"/><path d="M0 9C20 2 40 4 60 9S100 14 120 9V22H0Z" fill="${far}"/><path d="M0 14C20 20 40 18 60 14S100 8 120 14V22H0Z" fill="${mid}"/><path d="M0 18C30 14 50 16 60 18S100 22 120 18V22H0Z" fill="${near}"/></svg>`);
-const grey=`<svg viewBox="0 0 40 40" width="40" height="40"><path d="${P}" fill="#d9d2bd"/></svg>`;
-const small=(c,o)=>`<svg viewBox="0 0 40 40" width="40" height="40"><path d="${P}" fill="${o?'none':c}" ${o?`stroke="${c}" stroke-width="4"`:''}/></svg>`;
-const FL=(c)=>`<svg viewBox="0 0 52 52" width="52" height="52">${petals(5,5,c)}</svg>`;
-const ln=c=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M4 21C3 10 9 3 21 3 22 14 15 22 4 21Z" fill="${c}"/><path d="M4 21 15 9.5" stroke="#4c7430" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-const bamboo=(a,b)=>`<svg viewBox="0 0 14 18" width="14" height="18" preserveAspectRatio="none"><rect width="14" height="16.4" rx="2" fill="${a}"/><rect y="16.4" width="14" height="1.6" fill="${b}"/></svg>`;
-const sprout='<path d="M12 21V11" stroke="#4c7430" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M12 13C12 7 8 4 2.500 4.500 3 10 6.500 13 12 13Z" fill="#5f8a3a"/><path d="M12 11C12 6 15.500 3 21.500 3.500 21 9 17.500 11.500 12 11Z" fill="#83a951"/>';
-const sun='<circle cx="12" cy="13" r="5" fill="#d9854f"/><path d="M12 3v2.500M3.500 8l2 1.300M20.500 8l-2 1.300M2.500 19h19" stroke="#c4744a" stroke-width="1.800" stroke-linecap="round" fill="none"/>';
 const T=terraces(390,270,{id:1,top:128,sx:296,sy:104,sr:32,extra:`<g transform="translate(-20 74) rotate(22)">${frond(160,26,26,'#3f6a2c','#000')}</g><g transform="translate(-26 136) rotate(26)">${frond(126,24,24,'#527f34','#000')}</g><defs><linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f3e7" stop-opacity="0"/><stop offset="1" stop-color="#f8f3e7"/></linearGradient></defs><rect y="190" width="390" height="81" fill="url(#fd)"/>`});
-const C=`<svg viewBox="0 0 190 120" width="190" height="120"><g transform="translate(196 34) rotate(166)">${frond(170,28,28,'#6c9440','#000')}</g></svg>`;
-const LF=c=>`<svg viewBox="0 0 40 40" width="40" height="40"><path d="M5 35C2 16 14 4 36 4 38 26 24 39 5 35Z" fill="${c}"/></svg>`;
-const HL=`<svg width="390" height="170" viewBox="0 0 390 170" preserveAspectRatio="none"><path d="M0 34C70 4 130 6 195 28S330 56 390 22V170H0Z" fill="#a9c07b"/><path d="M0 54C80 26 150 32 215 46S340 64 390 44V170H0Z" fill="#7fa04c"/><path d="M0 74C90 50 160 58 240 68S350 80 390 64V170H0Z" fill="#4c7431"/></svg>`;
-return `@font-face{font-family:Lexend;src:url(lexend.woff2) format('woff2');font-weight:100 900;font-display:swap}
-html:root{--bg:#f8f3e7!important;--lvg:40%!important;--lvr:46%!important;--card:#fffcf4!important;--card2:#eceed6!important;--card3:#e2e6c8!important;--line:#ece3cd!important;--ink:#2b3a22!important;--dim:#5f654c!important;--quiet:#6d6f57!important;--mark-off:#e3dcc6!important;--mark-on:#6c9440!important;--bar:#e3dcc6!important;--sheet:#f8f3e7!important;--pill:rgba(255,252,244,.95)!important;--edge:#ece3cd!important;--ph:#8d9474!important;--ahead:#a9a58c!important;--plot:#f3eedd!important;--log:#4c7430!important;--on-log:#fff!important;--today:#6c9440!important;--today-ink:#3f6a2c!important;--good:#3f6a2c!important;--log-i:#4c7430!important;--live-bg:#eceed6!important;--live-ink:#3f6a2c!important;--done-bg:#e1e8c6!important;--toast:#2b3a22!important;--card-shadow:0 0 0 1px #ece3cd!important;--r:26px!important}
-body,button,input,select{font-family:Lexend,'Inter',-apple-system,sans-serif!important;font-weight:350}
+const C=`<svg viewBox="0 0 190 92" width="190" height="92"><g transform="translate(196 34) rotate(166)">${frond(170,28,28,'#6c9440','#000')}</g></svg>`;
+return `html:root{--bg:#f8f3e7!important;--card:#fffcf4!important;--card2:#eceed6!important;--card3:#e2e6c8!important;--line:#ece3cd!important;--ink:#2b3a22!important;--dim:#5f654c!important;--quiet:#6d6f57!important;--mark-off:#e3dcc6!important;--mark-on:#6c9440!important;--bar:#e3dcc6!important;--sheet:#f8f3e7!important;--pill:rgba(255,252,244,.95)!important;--edge:#ece3cd!important;--ph:#8d9474!important;--ahead:#a9a58c!important;--plot:#f3eedd!important;--log:#4c7430!important;--on-log:#fff!important;--today:#6c9440!important;--today-ink:#3f6a2c!important;--good:#3f6a2c!important;--log-i:#4c7430!important;--live-bg:#eceed6!important;--live-ink:#3f6a2c!important;--done-bg:#e1e8c6!important;--toast:#2b3a22!important}
 html,body,html:root:has(body.lf-v-home),html:root body.lf-v-home{background-color:#f8f3e7!important}
-.lf-h1,.lf-title-box,.lf-ss-name,.lf-sheet h2{font-weight:300!important;letter-spacing:-.02em!important}.lf-h1{font-size:32px!important}
-.lf-title-box{font-size:34px!important}b.lf-num,.lf-num b{font-weight:350!important}.lf-stat b{font-weight:300!important;font-size:25px!important;letter-spacing:-.02em}
-.lf-pgr-t i{letter-spacing:0!important;font-size:9px!important}.lf-glow{display:none!important}body.lf-v-home{background:${U(T)} top center/100% calc(223px + var(--safe-t)) no-repeat #f8f3e7!important}body.lf-v-home #lfMain{margin-top:124px}
-html:root #lfHome .lf-card,.lf-card{box-shadow:0 0 0 1px #ece3cd!important}
-#lfGo{background:#4c7430!important;color:#fff!important;border:0!important;border-radius:26px!important;height:52px!important;justify-content:center!important;font-weight:400!important;font-size:16px!important}#lfGo *{color:#fff!important;font-weight:400!important}#lfGo::after,#lfGo::before{display:none!important}
-.lf-stat svg,.lf-chip svg{color:#b8683f!important}.lf-vr i{background:#e9e3cf!important}.lf-vr i b{background:#7fa04b!important}.lf-vr.is-pri i b{background:#4c7430!important}.lf-vr span{font-weight:400!important}
-body:not(.lf-v-home){background:${U(C)} top calc(var(--safe-t) - 7px) right/190px 120px no-repeat #f8f3e7!important}
-.lf-cell.is-on{background:${U(LF('#557f35'))} center/40px 40px no-repeat!important;box-shadow:none!important}.lf-cell.is-on:nth-child(3n){background-image:${U(LF('#466c2c'))}!important}.lf-cell.is-on .lf-num{color:#fff!important;font-weight:500!important;text-shadow:none!important}.lf-cell.is-on .lf-dots{display:none!important}.lf-cell::before,.lf-cell::after,.lf-cb::after{display:none!important}
-.lf-ss-rest{border:0!important;background:none!important;padding-top:78px!important;padding-bottom:30px!important}*:has(> .lf-ss-rest){background:${U(HL)} bottom center/100% 100% no-repeat!important;border-top:0!important;box-shadow:none!important}.lf-ss-rest *{color:#f6f8e8!important}.lf-ss-rest .lf-rs-c{font-weight:250!important}.lf-ss-rest .lf-rs-btn{background:#f8f3e7!important;color:#3f6a2c!important;font-weight:500!important}.lf-rs-bar{background:rgba(255,255,255,.25)!important}.lf-rs-bar b{background:#e9a56c!important}
-.lf-session .lf-ex-n,.lf-ex-n{font-weight:400!important}.lf-rec{background:#c4744a!important}.lf-aim,.lf-aim *{color:#9c4f2b!important}
-.lf-cell.is-rest{background:${U(grey)} center/42px 42px no-repeat!important}.lf-cell.is-rest .lf-num{color:#55573f!important;font-weight:400!important}.lf-cell.is-rest .lf-dots{display:none!important}
-#lfTags{gap:8px!important;display:flex!important;height:auto!important;overflow:visible!important}.lf-tag{height:30px!important;border-radius:15px!important;padding:0 12px 0 8px!important;background:#e4ebcb!important;color:#3f6a2c!important;display:inline-flex!important;align-items:center;gap:5px!important}.lf-tag[data-k=dstreak]{background:#f6e2cd!important;color:#8f4825!important}.lf-tag>svg{width:18px!important;height:18px!important;background:none!important;box-shadow:none!important;border:0!important;filter:none!important;padding:0!important;margin:0!important;overflow:visible}.lf-tag *{color:inherit!important;animation:none!important}.lf-tag::before,.lf-tag::after{display:none!important}
-.lf-pgr{margin-top:8px;height:auto!important}.lf-pgr-ring{width:52px!important;height:52px!important}.lf-pgr-ring svg{width:52px!important;height:52px!important;position:static!important;transform:none!important}.lf-pgr-t{margin-left:4px}
-.lf-pgr-t b{font-size:21px!important}.lf-pgr-t i{font-size:11.5px!important;text-transform:none!important;font-weight:350!important;display:block!important;margin:0!important}.lf-pgr-t{display:block!important}
-.lf-pgr-w i{width:15px!important;height:15px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:${U(small('#ddd6c0'))} center/15px no-repeat!important}.lf-pgr-w .is-on i{background-image:${U(small('#5f8a3a'))}!important}.lf-pgr-w .is-now i{background-image:${U(small('#c4744a',1))}!important}.lf-pgr-w i::before,.lf-pgr-w i::after{display:none!important}
-.lf-sk-w{position:relative;gap:1px!important;height:30px!important;align-items:center!important}.lf-sk-w::before{content:'';position:absolute;left:0;right:0;top:14.5px;height:1.5px;border-radius:1px;background:#8fae63}.lf-sk-w i{position:relative;width:14px!important;height:14px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:${U(small('#ddd6c0'))} center/14px no-repeat!important;transform:translateY(-7px)}.lf-sk-w i:nth-child(even){transform:translateY(7px) scaleY(-1)}.lf-sk-w .is-on{background-image:${U(small('#5f8a3a'))}!important}.lf-sk-w .is-now{background-image:${U(small('#c4744a',1))}!important}
-.lf-rd-key i{width:15px!important;height:15px!important;border-radius:0!important;box-shadow:none!important;background:${U(small('#5f8a3a'))} center/15px no-repeat!important}
-/* BAMBOO, NOT A ROW OF LEAVES, on report: thirteen leaves a muscle and thirty a friend was a wall of them. One stalk cut into its sets, the kept ones green. */
-.lf-vr i{height:7px!important;background:#d9d2b6!important;border-radius:4px!important;overflow:hidden!important;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 2px),transparent 0) 0 0/calc(100%/var(--n,10)) 100% repeat-x;mask:linear-gradient(90deg,#000 calc(100% - 2px),transparent 0) 0 0/calc(100%/var(--n,10)) 100% repeat-x}
-.lf-vr i b,.lf-vr.is-pri i b{height:100%!important;border-radius:0!important;background:#6c9440!important}.lf-vr.is-pri i b{background:#4c7430!important}
-.lf-ex-dots i{width:12px!important;height:12px!important;border-radius:0!important;border:0!important;box-shadow:none!important;transform:none!important;animation:none!important;background:${U(small('#ddd6c0'))} center/12px no-repeat!important}.lf-ex-dots i.on{background-image:${U(small('#5f8a3a'))}!important}.lf-ex-dots{gap:3px!important}
-.lf-chk[aria-pressed=true] svg{display:none!important}.lf-chk[aria-pressed=true] span{background:${U(ln('#fff'))} center/17px no-repeat #4c7430!important;box-shadow:none!important}.lf-chk[aria-pressed=true]{box-shadow:none!important}
-.lf-sn.is-pr{font-size:0!important;width:26px;height:26px;background:${U(FL('#e98f55'))} center/26px no-repeat!important;box-shadow:none!important}.lf-sn.is-pr *{display:none!important}
-.lf-tgn{background:#fffcf4!important;color:#2b3a22!important;box-shadow:0 0 0 1px #ece3cd,0 12px 30px rgba(60,70,30,.18)!important;border:0!important}.lf-tgn small{color:#b8683f!important}.lf-tgn b{color:#2b3a22!important}.lf-tgn-r{visibility:hidden}.lf-tgn::before{content:''!important;position:absolute!important;left:12px;top:50%;width:42px;height:42px;margin-top:-21px;transform:none!important;opacity:1!important;animation:none!important;inset-inline-end:auto!important;background:${U(FL('#e98f55'))} center/42px no-repeat!important}
-.lf-fin-ok{width:92px!important;height:92px!important;background:${U(FL('#f0a771'))} center/92px no-repeat!important;box-shadow:none!important}.lf-fin-ok *{display:none!important}.lf-fin-ok::before,.lf-fin-ok::after{display:none!important}.lf-fin h3{font-weight:300!important;font-size:30px!important}.lf-fin-vol{font-weight:250!important;letter-spacing:-.04em!important}.lf-fin-vol span{font-weight:250!important;font-size:58px!important}.lf-feel-b i svg{color:#4c7430!important}
-.lf-wk .lf-wd{height:50px;display:flex;flex-direction:column;justify-content:center;margin-left:-4px}.lf-wk:not(.is-rest) .lf-wd{background:${U(small('#557f35'))} center/54px 50px no-repeat!important}.lf-wk:not(.is-rest) .lf-wd *{color:#fff!important}.lf-wk:not(.is-rest) .lf-wd em{font-size:9px!important}
-#lfAg stop{stop-color:#8fb45a!important}.lf-a-dot{width:16px!important;height:16px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:${U(small('#4c7430'))} center/16px no-repeat!important}.lf-a-dot::before,.lf-a-dot::after{display:none!important}
-.lf-bars i{border-radius:2px!important;background:${U(bamboo('#a9c07a','#fffcf4'))} 0 0/100% 12px repeat-y!important}.lf-bars .is-now i{background:#4c7430!important}
-.lf-pvb{height:22px!important;gap:0!important;border-radius:11px!important;overflow:hidden}.lf-pvb i{height:22px!important;border-radius:0!important}.lf-pvb{position:relative}.lf-pvb i{background:none!important;clip-path:inset(0 -1px 0 0)}.lf-pvb i::before{content:'';position:absolute;inset:0;background:${hills('#dfe8c2','#a9c07a','#7fa04b','#4c7430')} 0 0/120px 22px}.lf-pvb .is-hold::before{background-image:${hills('#f1e6c9','#d9c08f','#bd9a63','#94713f')}}.lf-pvb .is-stall::before{background-image:${hills('#f8e3c6','#f3c27f','#e79a4a','#c7733e')}}
-.lf-pv-t{background:#e4ebcb!important;padding-left:22px!important;position:relative}.lf-pv-t::before{content:'';position:absolute;left:7px;top:50%;width:12px;height:12px;margin-top:-6px;background:${U(small('#5f8a3a'))} center/12px no-repeat}
-.lf-zt .rl{top:8px!important;height:8px!important;border-radius:4px!important;background:#d9d2b6!important;box-shadow:none!important}.lf-zt .zo{top:8px!important;height:8px!important;border-radius:0!important;background:#a9c07b!important;border:0!important;box-shadow:none!important}.lf-zt .fi{top:8px!important;height:8px!important;border-radius:4px 0 0 4px!important;background:#6c9440!important}.lf-zt::after{content:'';position:absolute;left:0;right:0;top:7px;height:10px;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/22 - 2px),var(--lb-sh,#fffcf4) calc(100%/22 - 2px) calc(100%/22))}.lf-zt .dt{z-index:1;top:3px!important;width:18px!important;height:18px!important;margin-left:-9px!important;box-sizing:border-box;border:3px solid #4c7430!important;border-radius:50%!important;box-shadow:none!important;background:var(--lb-sh,#fffcf4)!important}.lf-zt input{z-index:2}#lfZnRows .lf-zr{border-top:0!important;padding:9px 0!important}#lfZnRows .lf-vnt.is-green:not(:focus-visible){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden!important;clip-path:inset(50%)!important}#lfZnRows .lf-vnt.is-orange,#lfZnRows .lf-vnt.is-red,#lfZnRows .lf-vnt.is-yellow{color:#a8502f!important;font-size:11px!important}html:root{--cy:#b85a3c!important;--cy-i:#a8502f!important;--on-cy:#fffcf4!important;--cyo:#4f8f7d!important}.lf-cyring-c path{stroke-linecap:round!important;stroke-dasharray:0 4!important;stroke-dashoffset:-1!important;stroke-width:8px!important;stroke:#d9d2b6!important;animation:none!important}.lf-cyring-c path.is-m{stroke:#b85a3c!important;stroke-width:13px!important}.lf-cyring-c path.is-o{stroke:#4f8f7d!important;stroke-width:13px!important}.lf-cyring-c path.is-w{stroke:#dfae9a!important;stroke-width:10px!important}.lf-cyr-at{stroke:#b85a3c!important;stroke-width:4px!important}
-.lf-bcol>i>i,.lf-bcol i i{background:#6c9440!important}
-section:has(#frBoard) .lf-card,#frBoard .fr-row{filter:saturate(.55) brightness(.99)}body:has(section:not([hidden]) #frBoard){background-image:none!important}#lfGo::after,#lfGo>:not(:first-child),#lfGo svg,#lfGo i{display:none!important}.fr-rg-w.is-fl>svg:not(.lb-fl){opacity:0!important}.lb-fl{position:absolute;inset:-8px;width:calc(100% + 16px)!important;height:calc(100% + 16px)!important;overflow:visible}.fr-lg-r:has(.lb-fi){grid-template-columns:24px minmax(0,1fr) auto!important}.fr-lg-r i.lb-fi{width:24px!important;height:24px!important;background:none!important;border-radius:0!important;box-shadow:none!important;display:block}.lb-fs{width:24px;height:24px;display:block;overflow:visible}.fr-strip i{height:6px!important;border:0!important;border-radius:4px!important;box-shadow:none!important}.fr-strip i.is-rest,.fr-strip i:not(.is-on):not(.is-fz){background:#d9d2b6!important}.fr-strip i.is-fz{box-shadow:inset 0 0 0 1px var(--rc)!important}.lf-btn.is-log,.lf-btn{font-weight:400!important}
-.lf-seg [aria-pressed=true]{font-weight:500}
-.lf-tag>svg>*,.lf-sk-h>svg>*,.lf-rd-key>svg>*{display:none}.lf-tag[data-k=streak]>svg,.lf-sk-h>svg{background:${U(wrap(sprout))} center/100% no-repeat!important}.lf-tag[data-k=dstreak]>svg{background:${U(wrap(sun))} center/100% no-repeat!important}.lf-rd-key>svg{background:${U(grey)} center/100% no-repeat!important}
+.lf-glow{display:none!important}
+body.lf-v-home{background:${U(T)} top center/100% calc(223px + var(--safe-t)) no-repeat #f8f3e7!important}body.lf-v-home #lfMain{margin-top:124px}
+body:not(.lf-v-home){background:${U(C)} top calc(var(--safe-t) - 7px) right/190px 92px no-repeat #f8f3e7!important}
+/* Friends has its button in that corner, and a frond behind it hides it */
+body:has(section:not([hidden]) #frBoard){background-image:none!important}
+/* over a picture a see-through card is a smudge, so Home's cards are solid */
 html:root #lfHome .lf-card{background:#fffcf4!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-/* THE WEEK IN REVIEW: a wreath, leaves for the days, and clay rather than red for a week that fell short */
+/* the week in review has the same hills across its head, and the words start under them */
 .lf-sheet.lf-wsh::before{height:150px;border-radius:0;animation:none!important;background:${U(T)} top center/100% 270px no-repeat;-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent);opacity:.9}
 .lf-sheet.lf-wsh .lf-ws-fx{display:none}.lf-sheet.lf-wsh #lfWeekSum{padding-top:104px}
-.lf-sheet.lf-wsh.is-miss{--log:#4c7430;--on-log:#fff;--today-ink:#3f6a2c}
-html:root:root .lf-sheet.lf-wsh .lf-ws-k{background:none!important;color:#6d6f57!important;animation:none}html:root:root .lf-sheet.lf-wsh.is-miss .lf-ws-verdict{color:#9c4f2b}
-.lf-ws-ring::after,.lf-ws-ring::before{display:none!important}.lf-ws-in b{font-weight:300}html:root .lf-ws-in span{color:#6d6f57!important}
-.lf-ws-days i{border-radius:0!important;box-shadow:none!important;background:${U(small('#ddd6c0'))} center/contain no-repeat!important}.lf-ws-days .is-on i{background-image:${U(small('#6c9440'))}!important}
-.lf-ws-miss .lf-ws-mr{background:#f6e2cd}.lf-ws-mr b{color:#9c4f2b}.lf-ws-mr>i{background:#fffcf4}.lf-ws-mr>i i{background:#c8743f}
-#lfColFold,.lf-colh,#lfColBody{display:none!important}
-@media (max-width:359px){#lfTags{gap:5px!important}#lfTags.is-bare .lf-tag{padding:0 8px!important;height:28px!important}#lfTags.is-bare .lf-tag>span{font-size:10.5px!important}.lf-sk-h .lf-sk-w{gap:0!important}.lf-sk-h .lf-sk-w i{width:12.5px!important;background-size:12.5px!important}}`;
+/* the look has its own colour, so there is none to pick */
+#lfColFold,.lf-colh,#lfColBody{display:none!important}`;
 }
 var made = '', st = null;
 function paint() {
@@ -3733,14 +3676,14 @@ function paint() {
   var k = dark() ? 'd' : 'l'; if (st && made === k) return;
   if (!st) { st = document.createElement('style'); st.id = 'lbCss'; document.head.appendChild(st); }
   made = k; var s = sheet();
-  st.textContent = k === 'd' ? night(s) + 'html:root{--cy:#d98a62!important;--cy-i:#e8a783!important;--on-cy:#1a0f08!important;--cyo:#6fae9b!important}.lf-cyring-c path.is-m,.lf-cyr-at{stroke:#d98a62!important}.lf-cyring-c path.is-o{stroke:#6fae9b!important}.lf-cyring-c path.is-w{stroke:#7a4d38!important}#lfZnRows .lf-vnt.is-orange,#lfZnRows .lf-vnt.is-red,#lfZnRows .lf-vnt.is-yellow{color:#e8a783!important}.lf-sheet{--lb-sh:#0b0b0c}.lb-fl .lb-on{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--pc) 70%,transparent))}.lb-fs .lb-on{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--pc) 70%,transparent))}.lf-toast,.lf-toast button{color:#14150f!important}.lf-sheet{background:#0b0b0c!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html:root{--on-log:#0d150c!important}#lfGo,#lfGo *,.lf-btn.is-log{color:#0d150c!important}.lf-ss-rest .lf-rs-btn.is-log{color:#a9cc78!important}.lf-chk[aria-pressed=true] span{background-color:#5f8f35!important}' : s;
+  st.textContent = k === 'd' ? night(s) + 'html:root{--on-log:#0d150c!important}.lf-toast,.lf-toast button{color:#14150f!important}.lf-sheet{background:#0b0b0c!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}' : s;
 }
 /* THE WELCOME, every time it is turned on and never on an ordinary open. The first word is warm and the button says what to do next. Built and removed, never hidden. */
 var WARM = [['There you are', 'We saved you a spot in the sun. Come in, take a slow breath, and start whenever you feel ready.'],
   ['So good to see you', 'Turning up is the hard part, and you just did it. Everything from here is a bonus.'],
   ['Welcome home', 'Nothing to prove today. Move well, rest when you need to, and be a little proud of yourself.'],
   ['You made it', 'Whatever today has been like, you can put it down here. This next hour is just for you.'],
-  ['Look how far you have come', 'Every leaf in here is a day you kept a promise to yourself. Let us grow one more.']];
+  ['Look how far you have come', 'Every workout in here is a promise you kept to yourself. Let us add one more.']];
 function hello() {
   var n = -1; try { n = localStorage.getItem(HI); localStorage.removeItem(HI); } catch (e) {}
   if (!on || n === null || n === -1) return null;
@@ -3773,9 +3716,6 @@ var trace = function (c, svg, col) { (svg.match(/<path [^>]*>/g) || []).forEach(
   var q = function (k) { var m = t.match(new RegExp(' ' + k + '="([^"]*)"')); return m && m[1]; }, p = new Path2D(q('d')), a = /rotate\(([-\d.]+)/.exec(t);
   c.save(); if (a) { c.translate(26, 26); c.rotate(a[1] * Math.PI / 180); c.translate(-26, -26); }
   if (q('stroke')) { c.strokeStyle = col(q('stroke')); c.lineWidth = +q('stroke-width') || 1; c.lineCap = 'round'; c.stroke(p); } else { c.fillStyle = col(q('fill')); c.fill(p); } c.restore(); }); };
-var LEAF = 'M5 35C2 16 14 4 36 4 38 26 24 39 5 35Z', leafP = null;
-var leaf = function (c, x, y, len, ang, col) { leafP = leafP || new Path2D(LEAF); c.save(); c.translate(x, y); c.rotate(ang + Math.PI / 4); c.scale(len / 44, len / 44); c.translate(-20.5, -19.5); c.fillStyle = col; c.fill(leafP); c.restore(); };
-var bloom = function (c, x, y, sz, n, k, m) { var d = m === 'd'; c.save(); c.translate(x - sz / 2, y - sz / 2); c.scale(sz / 52, sz / 52); trace(c, petals(n, k, '#f7c79a'), function (h) { return d ? night(h) : h; }); c.restore(); };
 var kept = {};
 /* THE SCENE COMES IN WITH THE STORY, on request: the hills settle up, the sun or the moon rises, and the two palms pop in, one after the other. ms is how far into the story it is; with none given everything is at rest, which is also the last frame. The sky, the hills and each palm are drawn once and kept, so a frame is four pictures laid down. */
 var page = function (c, P, tall, ms) {
@@ -3799,16 +3739,8 @@ var page = function (c, P, tall, ms) {
   c.drawImage(K.hills, 0, (1 - out(0, 1400)) * 80);
   FR.forEach(function (q, i) { var p = pop(350 + i * 320, 900); if (p <= .01) return; c.save(); c.translate(q[0], q[1]); c.rotate(q[2] * Math.PI / 180 + (1 - p) * q[5] * .55); c.scale(p, p); c.drawImage(K.fr[i], -20, -q[3] / 2); c.restore(); });
 };
-/* a ring is a wreath: as many leaves lit as it has got to, the next one coming up as it goes */
-var wreath = function (c, P, cx, cy, r, p, al) {
-  var n = r > 200 ? 30 : 20, len = 6.2832 * r / n * 1.12; c.globalAlpha = al; c.strokeStyle = P.soft; c.lineWidth = Math.max(1.5, r * .014); c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.stroke();
-  for (var i = 0; i < n; i++) { var a = -1.5708 + 6.2832 * (i + .5) / n, o = i % 2 ? 1 : -1, x = cx + Math.cos(a) * r * (1 + o * .045), y = cy + Math.sin(a) * r * (1 + o * .045), g = a + 1.5708 - o * .42, k = Math.max(0, Math.min(1, p * n - i));
-    c.globalAlpha = al; leaf(c, x, y, len, g, P.soft); if (k > .01) { c.globalAlpha = al * k; leaf(c, x, y, len, g, P.tone); } }
-};
 paint();
-/* the same wreath for a page: it takes the ring's own svg, so the figure in the middle stays where it was */
-var ring = function (svg, p) { var P = pal(dark() ? 'dark' : 'light'), s = '', n = 22; for (var i = 0; i < n; i++) { var a = 360 * (i + .5) / n, o = i % 2 ? 1 : -1; s += '<g transform="rotate(' + a + ' 60 60) translate(' + (112 + o * 2.4) + ' 60) rotate(' + (135 - o * 24) + ') scale(.4) translate(-20.5 -19.5)"><path d="' + LEAF + '" fill="' + (i + .5 < p * n ? P.tone : P.soft) + '"/></g>'; } svg.innerHTML = s; };
-return { ring: ring, pal: pal, page: page, wreath: wreath, leaf: leaf, bloom: bloom, get on() { return on; }, paint: paint, hello: hello, set: set, petals: (n, k) => dark() ? night(petals(n, k)) : petals(n, k), flower: (L, sm) => dark() ? night(flower(L, sm)) : flower(L, sm),
+return { pal: pal, page: page, get on() { return on; }, paint: paint, hello: hello, set: set,
   tile: () => { var t = terraces(160, 92, { id: 'tl', n: 7, top: 46, sx: 112, sy: 34, sr: 13, seed: 9 }); return dark() ? night(t) : t; } };
 })();
 </script>
@@ -5761,7 +5693,6 @@ function lfProgCard() {
   var r = 21, len = 2 * Math.PI * r, /* THE RING IS THE REAL WORKOUTS: 5 of 6 is five sixths of a circle, nearly closed, and 3 is half; a frozen day keeps the streak but does not close the ring */
   f = goal ? Math.min(1, done / goal) : 0;
   var c = el('<button type="button" class="lf-pgr lf-tap" id="lfPgr"><span class="lf-pgr-ring"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="' + r + '"/><circle class="fg" cx="24" cy="24" r="' + r + '" stroke-dasharray="' + len + '" stroke-dashoffset="' + len * (1 - f) + '"/></svg>' + LF_FLAME.replace('<svg ', '<svg class="fl" ') + '</span><span class="lf-pgr-t"><span class="lf-pgr-sr">Weekly goal</span><b class="lf-num"></b><i></i></span><span class="lf-pgr-w"></span></button>');
-  if (lfBali.on) $('.lf-pgr-ring', c).innerHTML = '<svg viewBox="0 0 52 52" aria-hidden="true" style="stroke:none">' + lfBali.petals(goal || 5, goal ? Math.min(done, goal) : 0) + '</svg>';
   /* GOAL HIT: the ring and the flame take the accent only once the week has reached its goal */
   /* real workouts only: a frozen day fills the ring but is not the target hit */
   if (goal && done >= goal) c.classList.add('is-hit');
@@ -8643,7 +8574,7 @@ function lfShPen(cv, P) {
   var W = 1080, H = 1920; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   var c = cv.getContext('2d'), o = { c: c, P: P, al: 1 };
   /* tight tracking on the big type, only where the canvas can do it */
-  var trk = 'letterSpacing' in c, FF = 'px ' + (P.leaf ? 'Lexend, ' : '') + 'Inter, -apple-system, system-ui, sans-serif';
+  var trk = 'letterSpacing' in c, FF = 'px Inter, -apple-system, system-ui, sans-serif';
   var F = function (px, wt) { c.font = wt + ' ' + px + FF; if (trk) c.letterSpacing = (px > 70 ? -px * .035 : -px * .01) + 'px'; };
   o.clear = function (tall, t) { c.globalAlpha = 1; c.shadowBlur = 0; c.textBaseline = 'alphabetic'; if (P.leaf) { lfBali.page(c, P, tall, t); return; } c.fillStyle = P.page; c.fillRect(0, 0, W, H); };
   o.wide = function (s, px, wt) { F(px, wt); return c.measureText(s).width; };
@@ -8659,7 +8590,7 @@ function lfShPen(cv, P) {
   /* a group comes in: it fades up and rises into place. At nothing it is not drawn at all, because a phone's canvas has drawn shapes that were meant to be invisible */
   o.G = function (p, fn) { if (p <= .004) return; var s = o.al; o.al = s * p; c.save(); c.translate(0, 30 * (1 - p)); fn(p); c.restore(); o.al = s; };
   o.ring = function (cx, cy, r, p, lw) {
-    if (o.al < .004) return; if (P.leaf) { lfBali.wreath(c, P, cx, cy, r, p, o.al); return; } c.globalAlpha = o.al; c.lineWidth = lw; c.lineCap = 'round'; c.strokeStyle = P.soft; c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.stroke();
+    if (o.al < .004) return; c.globalAlpha = o.al; c.lineWidth = lw; c.lineCap = 'round'; c.strokeStyle = P.soft; c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.stroke();
     if (p > .002) {
       c.strokeStyle = P.tone; c.beginPath(); c.arc(cx, cy, r, -1.5708, -1.5708 + 6.2832 * Math.min(1, p)); c.stroke();
     }
@@ -8793,7 +8724,7 @@ function lfPhPal() {
 }
 function lfPhDraw(look, D, cv) {
   var W = 1080, H = 1920, L = 84, R = 996, P = lfPhPal(), c = (cv = cv || document.createElement('canvas')).getContext('2d'); cv.width = W; cv.height = H;
-  var FF = 'px ' + (P.leaf ? 'Lexend, ' : '') + 'Inter, -apple-system, system-ui, sans-serif', trk = 'letterSpacing' in c;
+  var FF = 'px Inter, -apple-system, system-ui, sans-serif', trk = 'letterSpacing' in c;
   /* HAND: the pen, a little slanted and never bold. MONO: the till */
   var FAM = '', F = function (px, wt, ls) { c.font = (FAM === 'LfHand' ? 400 : FAM ? wt > 500 ? 700 : 500 : wt) + ' ' + px + (FAM ? 'px ' + FAM + ', ' + FF.slice(3) : FF); if (trk) c.letterSpacing = (FAM === 'LfHand' ? 0 : FAM ? -.03 : ls === undefined ? px > 70 ? -.05 : -.02 : ls) * px + 'px'; };
   var wide = function (s, px, wt, ls) { F(px, wt, ls); return c.measureText(s).width; };
@@ -8982,7 +8913,7 @@ function lfPhotoSheet(D, name, host) {
       return can ? navigator.share({ files: [f] }).catch(function (e) { if (e && e.name === 'AbortError') return null; return round(); }) : round();
     }).catch(function () { lfToast('That did not work. Try again'); }).then(function () { busy = false; });
   });
-  var fonts = [400, 500, 600, 700].map(function (q) { return document.fonts && document.fonts.load ? document.fonts.load(q + ' 40px ' + (lfBali.on ? 'Lexend' : 'Inter')).catch(function () {}) : null; }), ic = LF_APPI[lfBali.on ? 'solvas' : lfSknKey()]; fonts.push(lfPhTex()); if (!lfAppIcon() && ic) fonts.push(new Promise(function (r) { ic.addEventListener('load', r); ic.addEventListener('error', r); }));
+  var fonts = [400, 500, 600, 700].map(function (q) { return document.fonts && document.fonts.load ? document.fonts.load(q + ' 40px Inter').catch(function () {}) : null; }), ic = LF_APPI[lfBali.on ? 'solvas' : lfSknKey()]; fonts.push(lfPhTex()); if (!lfAppIcon() && ic) fonts.push(new Promise(function (r) { ic.addEventListener('load', r); ic.addEventListener('error', r); }));
   var sh = null, stop = function () { dead = true; };
   if (host) { host.body.appendChild(b); host.foot.appendChild(gen); } else sh = lfSheet({ title: 'Share', body: b, foot: [gen], onClose: stop });
   Promise.race([Promise.all(fonts), new Promise(function (r) { setTimeout(r, 1500); })]).then(function () { if (dead) return; ready = true; gen.disabled = false; paint(); });
@@ -9027,7 +8958,7 @@ function lfCdData(w, card) {
 /* with no sets there is nothing to count or to be best at */
 function lfCdNames(d) { var a = LF_CD.filter(function (n) { return n === 'Best lift' ? !!d.top : n === 'Records' ? d.recs.length > 0 : n === 'Last time' ? d.was.length > 1 : n === 'Muscles' ? d.mus.length > 0 : n === 'Tall' ? d.sets > 0 && d.rows.length < 9 : n === 'Two columns' ? d.sets > 0 && d.rows.length > 3 : d.sets > 0 || !/^(No weights|Small|Table|Names|Four figures)$/.test(n); }); return a.concat(a.map(function (n) { return n + ' light'; })); }
 function lfCdDraw(name, d, P, k, cv) {
-  var lt = / light$/.test(name), look = name.replace(/ light$/, ''), wm = LF_CDW[look] || [860, 54], W = wm[0], m = wm[1], sm = W <= 640, tall = look === 'Tall', R = W - m, FF = 'px ' + (P.leaf ? 'Lexend, ' : '') + 'Inter, -apple-system, system-ui, sans-serif';
+  var lt = / light$/.test(name), look = name.replace(/ light$/, ''), wm = LF_CDW[look] || [860, 54], W = wm[0], m = wm[1], sm = W <= 640, tall = look === 'Tall', R = W - m, FF = 'px Inter, -apple-system, system-ui, sans-serif';
   var ink = lt ? '#17130f' : '#ffffff', dim = lt ? 'rgba(23,19,15,.7)' : 'rgba(255,255,255,.7)', hair = lt ? 'rgba(23,19,15,.13)' : 'rgba(255,255,255,.12)', acc = lt ? P.v : P.a, n = 0, L = function (h) { return lfLum(lfRgb(h)) + .05; };
   /* read against the worst it can be laid on: the pale one over black, the dark one over white */
   while (n++ < 30 && (lt ? L('#c9c7c5') / L(acc) < 4.5 : L(acc) / L('#4c4b4c') < 3.4)) acc = lfShMix(acc, lt ? '#000000' : '#ffffff', .94);
@@ -9585,8 +9516,6 @@ function lfWrapDraw(w, ms, cv, calm, mode) {
     'MTWTFSS'.split('').forEach(function (q, j) { T(q, 64 + cw * (j + .5), 780, 26, 500, P.dim, { a: 'center', al: at(100) }); });
     for (var n = 1; n <= w.nDays; n++) {
       var p = w.off + n - 1, cx = 64 + cw * (p % 7 + .5), cy = 884 + rh * Math.floor(p / 7), on = !!w.days[n], kk = on ? at(500 + n * 45, 500) : 0;
-      /* a day trained is a leaf, and a rest day a grey one, as they are in the calendar */
-      if (P.leaf) { c.globalAlpha = at(100); lfBali.leaf(c, cx, cy, 128, -.7854, P.off); if (kk > .004) { c.globalAlpha = kk; lfBali.leaf(c, cx, cy, 128 * (.6 + .4 * kk), -.7854, '#557f35'); } T(n, cx, cy + 12, 34, on ? 600 : 400, kk > .5 ? '#ffffff' : P.offInk, { a: 'center', al: at(100) }); continue; }
       if (kk > .004) { c.globalAlpha = kk; c.strokeStyle = P.tone; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(cx, cy, 54, -1.5708, -1.5708 + 6.2832 * kk); c.stroke(); }
       T(n, cx, cy + 12, 34, on ? 600 : 400, on ? P.ink : P.dim, { a: 'center', al: at(100) });
     }
@@ -9616,7 +9545,7 @@ function lfWrapDraw(w, ms, cv, calm, mode) {
       line(); c.lineTo(R, 1520); c.lineTo(L, 1520); c.closePath(); var g = c.createLinearGradient(0, 1090, 0, 1520); g.addColorStop(0, 'rgba(' + tr + ',.45)'); g.addColorStop(1, 'rgba(' + tr + ',0)'); c.fillStyle = g; c.fill();
       line(); c.strokeStyle = P.tone; c.lineCap = c.lineJoin = 'round'; c.lineWidth = 7; c.stroke(); c.restore();
     }
-    var dp = at(2100, 500); if (dp > .004) { var e = XY[XY.length - 1]; c.globalAlpha = dp; if (P.leaf) lfBali.bloom(c, e[0] - 8, e[1], 84 * dp, 5, 5, P.leaf); else { c.fillStyle = P.page; c.strokeStyle = P.tone; c.lineWidth = 6; c.beginPath(); c.arc(e[0], e[1], 13, 0, 6.2832); c.fill(); c.stroke(); } }
+    var dp = at(2100, 500); if (dp > .004) { var e = XY[XY.length - 1]; c.globalAlpha = dp; c.fillStyle = P.page; c.strokeStyle = P.tone; c.lineWidth = 6; c.beginPath(); c.arc(e[0], e[1], 13, 0, 6.2832); c.fill(); c.stroke(); }
   } else if (k === 'wk') {
     var wks = d.weeks.slice(0, 6), hit = wks.filter(function (q) { return S.goal > 0 ? q.met : q.wo > 0; }).length, nw = wks.length, sw = (912 - 16 * (nw - 1)) / nw;
     TT('Week by', 'week');
@@ -9699,7 +9628,7 @@ function lfMonthSheet(m) {
     (function tick(now) { if (dead) return; var ms = now - t0; draw(ms); var i = 0; while (i < P.length - 1 && ms >= P[i].s + P[i].dur) i++; cur = i; cv.setAttribute('data-slide', i); if (ms < w.total) raf = requestAnimationFrame(tick); })(performance.now());
   };
   var started = false, start = function () { if (started) return; started = true; go(); };
-  try { if (document.fonts && document.fonts.load) Promise.race([Promise.all([document.fonts.load('800 40px Inter'), document.fonts.load('700 30px Inter'), document.fonts.load('500 30px Inter'), lfBali.on ? document.fonts.load('600 40px Lexend') : 0]), new Promise(function (res) { setTimeout(res, 1000); })]).then(start, start); else start(); } catch (e) { start(); }
+  try { if (document.fonts && document.fonts.load) Promise.race([Promise.all([document.fonts.load('800 40px Inter'), document.fonts.load('700 30px Inter'), document.fonts.load('500 30px Inter')]), new Promise(function (res) { setTimeout(res, 1000); })]).then(start, start); else start(); } catch (e) { start(); }
   buzz(12);
 }
 /* THIS MONTH SO FAR: the same wrap on the month you are in, so you can watch it before the month is over */
@@ -9755,7 +9684,6 @@ function lfWeekSheet(m) {
   arc.style.strokeDasharray = '0 ' + len; arc.dataset.to = (len * k).toFixed(1) + ' ' + len;
   $('.lf-ws-in b', b).textContent = (gw > 0 ? gd : st.wo) + (gw > 0 ? '/' + gw : '');
   $('.lf-ws-in span', b).textContent = hit && met ? 'goal hit' : (st.wo === 1 ? 'workout' : 'workouts');
-  if (lfBali.on) lfBali.ring($('.lf-ws-ring svg', b), k);
   if (hit) $('.lf-ws-ring', b).classList.add('is-hit');
   $('.lf-fin-vol small', b).textContent = S.unit + (ymd(addDays(m, 6)) < ymd(today()) ? ' that week' : ' this week');
   var u = $('.lf-fin-u', b);
@@ -10754,9 +10682,9 @@ function aiMus(d) {
   o.sort(function (a, b) { return c[b] - c[a]; }); var s = o.slice(0, 3).join(', '), nm = d.n.toLowerCase(); s = s.charAt(0) + s.slice(1).toLowerCase();
   return !s || o.slice(0, 3).every(function (m) { return nm.indexOf(m.toLowerCase()) >= 0; }) ? '' : s;
 }
-/* THE DAYS, one open at a time: Describe and Paste show what they made the same way, the way the website draws it: a bar in the app's colour (a leaf in Solvas), the day's name over what it trains, and the weekday on the right. A split is a whole week, so the days off are in it too, quieter. An exercise opens the picker, so a wrong match is one press to put right. */
+/* THE DAYS, one open at a time: Describe and Paste show what they made the same way, the way the website draws it: a bar in the app's colour, the day's name over what it trains, and the weekday on the right. A split is a whole week, so the days off are in it too, quieter. An exercise opens the picker, so a wrong match is one press to put right. */
 function aiDays(h, days, open, tog, chg) {
-  var mark = '<i class="ai-k" aria-hidden="true">' + (lfBali.on ? '<svg viewBox="0 0 44 44"><path d="M5 35C2 16 14 4 36 4 38 26 24 39 5 35Z"/></svg>' : '') + '</i>', w = el('<div class="ai-wk"></div>');
+  var mark = '<i class="ai-k" aria-hidden="true"></i>', w = el('<div class="ai-wk"></div>');
   function row(d, i) {
     var c = el('<div class="ai-d"><button type="button" class="ai-dh">' + mark + '<span><b></b> <em></em></span><u></u>' + IC.chev + '</button></div>'), t = $('.ai-dh', c), n = lfExN(d.ex.length) + ' \u00b7 about ' + Math.round(aiMin(d.ex) / 5) * 5 + ' min', m = aiMus(d);
     $('b', t).textContent = d.n; $('em', t).textContent = m || n; $('u', t).textContent = d.today ? 'Today' : DOW_LONG[d.w].slice(0, 3); t.setAttribute('aria-expanded', String(open === i)); t.setAttribute('aria-label', (d.today ? 'Today' : DOW_LONG[d.w]) + ', ' + d.n + ', ' + n);
@@ -12486,7 +12414,7 @@ function lfCyRing() {
   for (var i = 0; i < n; i++) {
     var a0 = (i / n) * 2 * Math.PI - Math.PI / 2 + .022, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2 - .022, d = i + 1, ov = st.cl - 13;
     var pe = st.last && !st.stale ? (unsure || !logged || !S.cy.op ? st.last.en - st.last.sn + 1 : Math.max(st.pl, inf.pd)) : 0, cls = pe ? (d <= pe ? 'is-m' : st.vary ? (d > st.lo ? 'is-w' : '') : !S.cy.bc && Math.abs(d - ov) <= 1 ? 'is-o' : '') : '';
-    seg.push('<path' + (lfBali.on ? ' pathLength="2"' : '') + ' style="--i:' + i + (cls === 'is-m' && pe > 1 ? ';--f:' + Math.round((d - 1) / (pe - 1) * 50) + '%' : '') + '" class="' + cls + '" d="M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cx + r * Math.sin(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cx + r * Math.sin(a1)).toFixed(1) + '"/>');
+    seg.push('<path style="--i:' + i + (cls === 'is-m' && pe > 1 ? ';--f:' + Math.round((d - 1) / (pe - 1) * 50) + '%' : '') + '" class="' + cls + '" d="M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cx + r * Math.sin(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cx + r * Math.sin(a1)).toFixed(1) + '"/>');
   }
   if (inf && st.last && !st.stale) { var at = ((Math.min(inf.day, n) - .5) / n) * 2 * Math.PI - Math.PI / 2; seg.push('<circle class="lf-cyr-at" cx="' + (cx + r * Math.cos(at)).toFixed(1) + '" cy="' + (cx + r * Math.sin(at)).toFixed(1) + '" r="10"/>'); }
   var c = el('<div class="lf-card lf-cyring" id="lfCyCard"><div class="lf-cyring-c"><svg viewBox="0 0 236 236" aria-hidden="true">' + seg.join('') + '</svg><div class="lf-cyring-in"><small></small><b class="lf-cy-h"></b><span class="lf-cy-s"></span></div></div><div class="lf-cy-act"><button type="button" class="lf-btn is-log"></button><button type="button" class="lf-btn"></button></div></div>');
@@ -17248,7 +17176,6 @@ function frRings(rows) {
       if (x.k > 0 && frCmp(x, ls[0]) === 0) r.classList.add('is-lead');
       $('span', r).textContent = x.f.me ? (FRS.name || 'You') : (x.f.n || 'Friend');
       $('b', r).textContent = x.w.n + '/' + x.w.g; lg.appendChild(r);
-      if (lfBali.on) { $('i', r).className = 'lb-fi'; $('i', r).innerHTML = lfBali.flower([{ c: frColOf(x.f.s), n: x.w.n, g: x.w.g }], 1); }
     });
     top.appendChild(lg); c.classList.add('has-lg');
     /* AN OVERTAKE PLAYS: whoever has moved up past somebody slides up into their place with a flash of their colour, the one they passed slides down, and the ring arc flashes. Rank is by the legend's own order, and somebody new on it has nothing to pass. */
@@ -17274,7 +17201,7 @@ function frRings(rows) {
     }
   })();
   /* IN SOLVAS THE RING IS A FLOWER. The rings stay in the document, unseen, because the sweep, the snap and the confetti all read them. */
-  if (lfBali.on) { var fw = $('.fr-rg-w', c); fw.classList.add('is-fl'); fw.insertAdjacentHTML('beforeend', lfBali.flower(drawn.map(function (x) { return { c: frColOf(x.f.s), n: x.w.n, g: x.w.g }; }))); }
+
   /* THE MIDDLE IS EMPTY: who is in front is the glow in the legend beside the ring. */
   try { localStorage.setItem('lift.rg.v1', JSON.stringify(frRgSeen)); localStorage.setItem('lift.frwo.v1', JSON.stringify(frWoSeen)); } catch (e) {}
   if (done.length) setTimeout(function () {
@@ -23045,8 +22972,8 @@ function lfAccOn(node, h) {
 }
 function lfApplyAccent() {
   var st = document.documentElement.style;
-  /* Bali is its own palette: the colour you chose is kept for when it is turned off */
-  if (lfBali.on) { ACC_KEYS.forEach(function (k) { st.removeProperty(k); }); return; }
+  /* Solvas brings its own colour, so the one you chose is kept for when it is turned off; the cycle goes by whichever is worn */
+  if (lfBali.on) { ACC_KEYS.forEach(function (k) { st.removeProperty(k); }); lfCyTok({ d: '#7ba649', l: '#4c7430', di: '#a9cc78', li: '#3f6a2c' }, st); return; }
   lfAccTok(LF_SKN[lfSknKey()], document.documentElement.getAttribute('data-mode') !== 'light', st);
   lfCyTok(LF_SKN[lfSknKey()], st);
 }
