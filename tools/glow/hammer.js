@@ -11,7 +11,7 @@ const MT = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
   const at = async (id, o) => { await p.evaluate(([i, o]) => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, document.getElementById(i).offsetTop + innerHeight * o); }, [id, o]); await p.waitForTimeout(900); };
   await at('workout', .2);
   await p.evaluate(async () => { const K = [...document.querySelectorAll('.tk')], z = (m) => new Promise((r) => setTimeout(r, m)); for (let i = 0; i < 40; i++) { K[[0, 1, 0, 1, 2, 2, 0][i % 7]].click(); await z(37); } });
-  await p.waitForTimeout(3000);
+  await p.evaluate(async () => { const K = [...document.querySelectorAll('#mach button')], z = (m) => new Promise((r) => setTimeout(r, m)); for (let i = 0; i < 15; i++) { K[i % 2].click(); await z(45); } }); await p.waitForTimeout(3000);
   let r = await p.evaluate(() => { const n = [...document.querySelectorAll('.tk')].filter((k) => k.getAttribute('aria-pressed') === 'true').length, a = document.querySelector('#cA').getAttribute('src'), c = document.querySelector('#cB'), d = document.querySelector('#card'); return { n, a, over: getComputedStyle(c).opacity, cls: d.className, op: getComputedStyle(d).opacity }; });
   ok('the picture of the set is the number of ticks', r.a.endsWith(r.n + '.webp'), r); ok('nothing is left lying over it, and the card is there', r.over === '0' && r.op === '1' && r.cls === 'card', r);
   await at('split', .3); await p.waitForTimeout(4500);

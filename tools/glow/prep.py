@@ -13,8 +13,8 @@ B = json.load(open(R + 'box.json'))['home']; h = Image.open(R + 'home.png').conv
 for i, b in enumerate(B):
     x, y, w, q = [v * 3 for v in b[:4]]; rim(rnd(h.crop((round(x), round(y), round(x + w), round(y + q))), 66), 66).save(O + f'h{i}.webp', quality=92, method=6); d.rectangle([x - 3, y - 3, x + w + 3, y + q + 3], fill=bg)
 f = Image.new('RGB', (1206, 2609), bg); f.paste(h, (0, 0)); f.resize((904, 1956), 1).save(O + 'home.webp', quality=90, method=6)
-for n in ('e0', 'e1', 'e2', 'f0', 'f1', 'f2'):
-    im = Image.open(R + n + '.png').convert('RGB'); rnd(im, 54).save(O + n + '.webp', quality=90, method=6); print(n, im.size)
+for n in ('e0', 'e1', 'e2', 'f0', 'f1', 'f2', 'm0', 'm1', 'm2'):
+    im = Image.open(R + n + '.png').convert('RGB').crop((0, 0, 1086, 783)); rnd(im, 54).save(O + n + '.webp', quality=90, method=6); print(n, im.size)
 q = Image.open(R + 'e2.png').convert('RGB'); X, Y = round(q.width * .901), round(q.height * .548); q.crop((X - 62, Y - 62, X + 62, Y + 62)).save(O + 'tick.webp', quality=92)   # a pressed tick, for the last set: the app folds the card up before anybody can photograph it
 for n in ('Glow', 'Bars', 'Notebook', 'Light', 'Sticky', 'Receipt', 'Half'): Image.open(R + 'ph-' + n + '.png').convert('RGB').resize((600, 1067), 1).save(O + 'p-' + n.lower() + '.webp', quality=84, method=6)
 M = 'st52 sq11 v5m fb7 stormc drakefire leviathan sq5 v1m rp500k sq6 fb4 atlas wo365 sq8 sets20k rp100k dawn'.split(); t = open(ROOT + 'lift/index.html').read(); W = []
