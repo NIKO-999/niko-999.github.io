@@ -265,7 +265,9 @@ Single-file apps that share a design system:
   each version, so an old one goes on showing its own.
   THE CARDS ARE THE FIRST TAB OF SHARING A WORKOUT, on request (`LF_CD`, `lfCdDraw`): a sheet
   of dark or pale glass with the photo showing through it, to lay on a picture of yourself.
-  Five layouts, each dark and light. SOLVA IS ALWAYS ON THE LEFT AND THE WORKOUT'S NAME ON THE
+  Fifteen layouts, one switch for dark or light: the first five were called "so clean" and
+  ten more were asked for in the same hand (`LF_CDW` has their widths). One with nothing to say
+  about a workout is not offered for it (`lfCdNames`). SOLVA IS ALWAYS ON THE LEFT AND THE WORKOUT'S NAME ON THE
   RIGHT, with "Today's work" over it on the day and the date on any other. Quiet on purpose:
   six in holographic foil and rainbow were drawn first and were "terrible". The app's colour is
   only on that line, a bar a set and a record.
