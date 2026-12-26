@@ -39,6 +39,11 @@ Two packages, on request: **Solva** and **Solva Food**, which ends on **Coming s
 
 Two phones turned in to each other, on request, laid out like an ad the owner sent: a squat looked up in Notes, and the same squat on Solva's Progress page. The notes are drawn and invented; Solva's side is the real app. The line under the phones ends above where a Reel puts its own name and caption.
 
+**The video of it**, on request ("make a video out of this and show the history, like previous workout"), is 20 seconds: the squat typed into Notes and 18 notes scrolled past, then Solva's own Previous workouts, one opened, the squat in it pressed, and every session in order. The notes are the same workouts on the same days as Solva's record. Solva is filmed at the iPhone's larger display size, because its sets were too small to read in a Reel.
+
+    for i in 0 1 2 3; do DIR=work node tools/stories/versus-film.js app 4 $i & done; DIR=work node tools/stories/versus-film.js notes & wait
+    for i in 0 1 2 3; do DIR=work node tools/stories/versus-film.js 4 $i & done; wait        # work/film/vs
+
 ## Train with your cycle, as a page that is scrolled
 
 `solva/cycle/` is a test page, on request ("instead of creating it in video form, create it in a website form"). Nothing links to it and it is not on the live site. Its screens are cut from the same takes: `cycle-takes.js`, then

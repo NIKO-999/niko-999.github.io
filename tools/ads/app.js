@@ -9,9 +9,9 @@ const MIME={'.html':'text/html','.css':'text/css','.js':'text/javascript','.webp
 const serve=()=>new Promise(ok=>{const s=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});r.end(b)})});s.listen(0,()=>ok(s))});
 
 async function openApp(o = {}) {
-  const { mode = 'light', skin = 'violet', rec = {}, dpr = 2, date = [2026, 9, 28, 18, 40], clock = false } = o;
+  const { mode = 'light', skin = 'violet', rec = {}, dpr = 2, date = [2026, 9, 28, 18, 40], clock = false, w = W, h = H } = o; /* w, h: a phone set to larger text is a narrower page */
   const srv = await serve(), B = 'http://127.0.0.1:' + srv.address().port, b = await chromium.launch();
-  const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true, locale: 'en-AU', colorScheme: mode });
+  const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true, locale: 'en-AU', colorScheme: mode });
   await c.addInitScript((d) => {
     let T = new Date(...d).getTime(); const R = Date;
     window.__go = (m) => { T += m; };

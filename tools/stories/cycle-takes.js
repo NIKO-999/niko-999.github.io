@@ -39,7 +39,7 @@ const T = {
 };
 /* every cycle as a row of days, for the patterns: how long, how long the period, and the days each thing was logged */
 const DAYS = () => { const c = CY(), k = Object.keys(c.d).sort(), n = (x) => Math.round(Date.parse(x) / 864e5), st = k.filter((x, i) => !i || n(x) - n(k[i - 1]) > 3); return st.slice(0, -1).map((a, i) => ({ len: n(st[i + 1]) - n(a), pl: k.filter((x) => n(x) >= n(a) && n(x) < n(st[i + 1])).length, sx: Object.keys(c.sx).filter((x) => n(x) >= n(a) && n(x) < n(st[i + 1])).map((x) => [n(x) - n(a), c.sx[x]]) })); };
-module.exports = { T, CY, DAYS };
+module.exports = { T, CY, DAYS, get IN() { return IN; } };
 /* in the page: finds a thing by its mark or its words, and moves every animation and the clock on by one frame */
 const IN = () => {
   window.__lfNoCyAsk = 1;
