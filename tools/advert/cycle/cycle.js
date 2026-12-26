@@ -102,6 +102,7 @@ window.__at = async (s) => { const t = s / BEAT;
   /* the phone */
   const p = pose(t); let [x, y, z, rx, ry, rz] = p, on = false; const FAR = 1480, come = (a, b) => { y += (1 - ss(sg(t, a, b))) * FAR; on = on || t > a; }, leave = (a, b) => { const u = ss(sg(t, a, b)); y += u * FAR; if (u >= 1) on = false; };
   if (t < T.coach) { if (t > T.log - .7) come(T.log - .7, T.log + 1.5); if (t > T.feel - .2) leave(T.feel - .2, T.feel + 1.6); } else if (t > T.hold - .5) { come(T.hold - .5, T.hold + 1.7); if (t > T.next - .4) leave(T.next - .4, T.next + 1.5); }
+  y -= 62 * ss(sg(t, T.rest - .2, T.rest + 1.2)) * (1 - ss(sg(t, T.yes + .15, T.yes + 1.15))); /* up while Rest today is pressed: Instagram's own caption begins at 1580 */
   const kick = hit(t, T.press, .8) + hit(t, T.swap, .8) + hit(t, T.yes, .8); y += kick * 15; rx += kick * 1.4; z *= 1 - kick * .01; rig.visible = on; { /* the glass is dark while the phone is on its way and lights as it lands: lit, its page went past behind the ring as a comb of lines */ const w = t < T.coach ? ss(sg(t, T.log + .55, T.log + 1.45)) * (1 - ss(sg(t, T.feel - .2, T.feel + .45))) : ss(sg(t, T.hold + .55, T.hold + 1.5)) * (1 - ss(sg(t, T.next - .4, T.next + .25))); ph.screen.material.color.setScalar(w); } rig.position.set(x, -y, 0); rig.scale.setScalar(z); rig.rotation.set(rx * K, ry * K, -rz * K); rig.updateMatrixWorld(true);
   /* ---- the ring, scene by scene */
   let alpha = 1, S = null, G = { p: [0, 0, 0], r: [0, 0, 0], s: 1 }, today = null, mk = 1; const RR = 318;
