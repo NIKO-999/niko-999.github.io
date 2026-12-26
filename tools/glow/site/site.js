@@ -150,7 +150,9 @@ $('#bars').innerHTML = [['Glutes', 6, 6], ['Quads', 10.5, 16], ['Triceps', 6, 10
 /* ── the rest of the list: the one you are at is lit ── */
 (() => { const E = $$('#also dl>div'), F = E.map(() => -1); TICK.also = (dt) => { if (W >= 900) return; const Q = E.map((e) => e.getBoundingClientRect()); E.forEach((e, i) => { const r = Q[i], d = Math.abs(r.top + r.height / 2 - H * .52) / (H * .3), t = calm ? 1 : clamp(1.25 - d), f = F[i] < 0 ? t : F[i] + (t - F[i]) * Math.min(1, dt * 9); if (Math.abs(f - F[i]) > .002) { F[i] = f; e.style.setProperty('--f', f.toFixed(3)); } }); }; })();
 
-TICK.fin = (dt, s) => { const q = calm ? 1 : ez((H * .98 - (s.ft - Y)) / (H * .44)); s.p = (s.p || 0) + (q - (s.p || 0)) * Math.min(1, dt * 6); s.e.style.setProperty('--e', s.p.toFixed(4)); };
+/* pressed, the name goes back behind the icon and comes out again with the ashes */
+let again = 0; $('.sign').onclick = (e) => { if (again > 0) return; again = calm ? 0 : .42; from($('.sign img'), 10, .5); if (calm) return; setTimeout(() => from($('.sign img'), 34, 1), 430); };
+TICK.fin = (dt, s) => { const q = calm ? 1 : again > 0 ? 0 : ez((H * .98 - (s.ft - Y)) / (H * .44)); again -= dt; s.p = (s.p || 0) + (q - (s.p || 0)) * Math.min(1, dt * (again > 0 ? 11 : 6)); s.e.style.setProperty('--e', s.p.toFixed(4)); };
 
 /* ── the bar ── */
 const bar = $('#bar'), mn = $('#mn'), NV = $$('#nav a'); NV.forEach((a, i) => a.style.setProperty('--i', i)); const menu = (o) => { bar.classList.toggle('open', o); mn.setAttribute('aria-expanded', o); document.body.style.overflow = o ? 'hidden' : ''; }; mn.onclick = () => menu(!bar.classList.contains('open')); NV.forEach((a) => a.addEventListener('click', () => menu(false))); addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.contains('open')) { menu(false); mn.focus(); } });
