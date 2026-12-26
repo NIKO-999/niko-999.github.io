@@ -24,16 +24,16 @@ const lay = (s) => { const p = s.parentElement, w = p.clientWidth, h = w * (TALL
 $$('.scr').forEach((s) => { new ResizeObserver(() => lay(s)).observe(s.parentElement); lay(s); });
 
 /* ---------- the top: six scenes, and one phone that turns round into each ---------- */
-{ /* tab, icon, screen, the line at its foot, where the phone stands [across 0-1, up, size, turn, lean], then what stands with it: [picture, across %, down %, width %, lean, comes in from, in front?, kind] */
+{ /* tab, its short name, screen, the line at its foot, where the phone stands [across 0-1, up, size, turn, lean], then what stands with it: [picture, across %, down %, width %, lean, comes in from, in front?, kind] */
   const T = [
     ['Today', 'day', 'home', 'What to train today, ready to start.', [.735, -.13, .9, -19, -3], [['sets', 3, 7, 74, -2.5, -70, 0, 'card']]],
-    ['Coach', 'spark', 'coach', 'Last time beside every set, and what to beat.', [.31, .02, .92, 20, 4], [['card-set', 28, 40, 71, 2.5, 80, 1, 'card']]],
+    ['Coach', 'coach', 'coach', 'Last time beside every set, and what to beat.', [.31, .02, .92, 20, 4], [['card-set', 28, 40, 71, 2.5, 80, 1, 'card']]],
     ['Cycle', 'drop', 'cycle', 'Where you are, and how you feel today.', [.71, .13, .9, -20, -4], [['v-feel', 3, 37, 59, -2.5, -80, 1, 'card']]],
     ['Progress', 'up2', 'trend', 'What is going up, and by how much.', [.29, -.16, .88, 21, 3], [['grow', 26, 6, 72, 2, 70, 0, 'card']]],
     ['Plans', 'list', 'plans', 'Sixteen plans, ready to go.', [.5, -.2, .82, 0, 0], [['po-8', 0, 6, 45, -5, -80, 0, 'poster'], ['po-5', 55, 6, 45, 5, 80, 0, 'poster']]],
     ['Friends', 'two', 'friends', 'Everyone’s week, and yours against it.', [.4, .03, .92, 15, 3], [['v-versus', 36, 40, 61, 2, 80, 1, 'card']]]];
   const N = T.length, box = $('#tabs'), stage = $('#stage'), cv = $('#phones'), back = $('.sc.back'), front = $('.sc.front');
-  box.innerHTML = T.map(([n, k], i) => `<button type="button" aria-pressed="${!i}">${svg(k)}${n}</button>`).join(''); const B = $$('button', box);
+  box.innerHTML = T.map(([n], i) => `<button type="button" aria-pressed="${!i}">${n}</button>`).join(''); const B = $$('button', box);
   const bits = T.map((q) => q[5].map(([f, x, y, w, r, from, inFront, kind], j) => { const e = document.createElement('img'); e.alt = ''; e.className = kind; e.src = `img/${f}.webp`; e.style.cssText = `--x:${x}%;--y:${y}%;--w:${w}%;--r:${r}deg;--f:${from}px;--l:${.34 + j * .1}s`; (inFront ? front : back).append(e); return e; }));
   const cap = $('#cap'); cap.innerHTML = `<span>${T[0][3]}</span>`; let at = 0, timer = 0, on = false, draw = null, raf = 0, last = 0, t = 0, hold = null, born = 0, open = calm ? 1 : 0, A = T[0][4].slice(), to = T[0][4], k = 1, dir = -1, showing = 0, tw = 0;
   const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
