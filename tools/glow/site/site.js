@@ -176,6 +176,16 @@ const bar = $('#bar'), mn = $('#mn'), NV = $$('#nav a'); NV.forEach((a, i) => a.
 /* ── things lean a little towards a mouse, and settle when it goes ── */
 const LN = matchMedia('(hover:hover) and (pointer:fine)').matches && !calm ? $$('.lean').map((e) => { const o = { e, x: 0, y: 0, tx: 0, ty: 0 }, s = e.closest('section'); s.addEventListener('pointermove', (v) => { const r = e.getBoundingClientRect(); o.ty = clamp((v.clientX - r.x - r.width / 2) / W * 2, -1, 1) * 9; o.tx = -clamp((v.clientY - r.y - r.height / 2) / H * 2, -1, 1) * 7; }, { passive: true }); s.addEventListener('pointerleave', () => { o.tx = o.ty = 0; }); return o; }) : [];
 
+/* ── also: a line each that shows the thing, one after another so that no two change at once ── */
+(() => { const W1 = (l, t) => `<em>${l}</em>${t}`, K = [['Ember', '#ff6b35'], ['Violet', '#a35aed'], ['Gold', '#d3a566'], ['Graphite', '#b3b7c1'], ['Green', '#4fd06b'], ['Teal', '#36c5b8'], ['Pink', '#ff7eb6'], ['Chocolate', '#985c46']], X = [
+    ['Upper Lower', 'Glute Builder', 'Push Pull Legs x2', 'Wide Back', 'Arnold Split', 'Calisthenics'],
+    [W1('Taken', 'Leg press'), W1('Instead', 'Hack squat'), W1('Or', 'Leg extensions')],
+    [W1('Warm-up', '60 × 8'), W1('Set 1', '150 × 9'), W1('Drop', '110 × 12')],
+    null,
+    [W1('Run', '5.2 km in 27:40'), W1('Ride', '18 km in 42:10'), W1('Swim', '1 km in 24:30')],
+    K.map((k) => `<u style="--k:${k[1]}"></u>${k[0]}`)], D2 = $$('#also dl>div').map((d, i) => { const e = el('<span class="lv1" aria-hidden="true"><span></span></span>'), s = e.firstChild; d.append(e); s.innerHTML = X[i] ? X[i][0] : '<b class="on">Cable curls</b><i></i><b>Triceps pushdowns</b>'; return { e, s, n: 0, at: 1.6 + i * .42 }; }); let t = 0; const was = TICK.also;
+  TICK.also = (dt, z) => { was(dt, z); if (calm) return; t += dt; D2.forEach((d, i) => { if (t < d.at) return; d.at = t + 2.55; d.n++; if (X[i]) swap(d.e, () => { d.s.innerHTML = X[i][d.n % X[i].length]; }); else { const r = d.n % 2, [a, l, b] = d.s.children; l.classList.toggle('r', r); setTimeout(() => { a.classList.toggle('on', !r); b.classList.toggle('on', !!r); }, 260); } }); }; })();
+
 /* ── one clock for all of it ── */
 let t1 = 0, tl = 0, cur = null, PL = null; const frame = (t) => { requestAnimationFrame(frame); const dt = Math.min(.06, (t - t1) / 1000 || .016); t1 = t; now += dt; Y = scrollY; bar.classList.toggle('on', Y > 24);
   let best = SEC[0], bd = 1e9; for (const s of SEC) { const c = Math.abs(clamp(Y + H * .5, s.top, s.top + s.h) - (Y + H * .5)) + Math.abs(s.top + s.h / 2 - Y - H / 2) * .001; if (c < bd) { bd = c; best = s; } const see = s.top < Y + H * 1.05 && s.top + s.h > Y - H * .05; if (TICK[s.e.id] && (see || s.e.id === 'workout' || s.e.id === 'wrist')) TICK[s.e.id](dt, s); }
