@@ -822,6 +822,10 @@ Single-file apps that share a design system:
   laid over the select that still holds the answer), the goal, the activity
   level, light/dark/auto, water's bottles in its sheet, and the backup. Numbers
   stay numbers, and Body, Units and the serving size stay words.
+  A MEAL'S MENU ENDS IN A BIN, on request, pressed twice (`fuTwice`): the first press
+  turns it red and says Tap again, the second takes out all of that meal, and the toast
+  has Undo for six seconds. A double tap is only the first press, four seconds alone and
+  it goes back, and Undo keeps anything logged since.
   A CARD IN THE MIDDLE IS SIZED BY WHAT IS IN IT (`.is-mid .fu-sh-bd { flex: 0 1 auto }`),
   on report: Calories came up on the iPhone as its title and the tops of three icons. With
   `flex: 1` the body is a share of the card, the card is held top and bottom, and WebKit up to

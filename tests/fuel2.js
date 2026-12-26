@@ -512,7 +512,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('a meal\'s ••• fades away when a press outside shuts it, and with Reduce Motion it is gone at once', midN(mo, 0.02, 0.98) >= 2 && mo[mo.length - 1] === 'X' && midN(mr, 0.02, 0.98) === 0 && mr[mr.length - 1] === 'X', { mo, mr });
     await page.click('[data-meal="b"] .fu-mdot'); await settle(page);
     const bm = await page.$$eval('#fuMealMenu button', (b) => b.map((x) => x.textContent + (x.disabled ? '-' : '+')).join('|'));
-    ok('a meal\'s ••• is there only once it has food, offers copy from, copy to and save meal, and a press outside shuts it', lm === 0 && bm === 'Copy from+|Copy to+|Save meal+' && shut === 0, { lm, bm, shut });
+    ok('a meal\'s ••• is there only once it has food, offers copy from, copy to, save meal and delete, and a press outside shuts it', lm === 0 && bm === 'Copy from+|Copy to+|Save meal+|Delete+' && shut === 0, { lm, bm, shut });
     /* Copy to: two wheels, set to the same meal tomorrow, and one press copies it */
     await page.click('#fuMmto'); await page.waitForTimeout(500);
     const cw = await page.evaluate(() => [...document.querySelectorAll('#fuCopyPick .fu-whr.is-on')].map((x) => x.textContent).join('|'));
@@ -5227,9 +5227,26 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.evaluate(() => { fuCloseAll(); fuDayW(tk()).e.push({ id: 'z', m: 'b', fd: fuBaseFood(BASE[0]), sn: '100 g', sm: 1, q: 1, t: 1 }); fuSave(); fuGo('today'); }); await settle(page);
       await page.click('[data-meal="b"] .fu-mdot'); await settle(page);
       const mn = await read('#fuMealMenu'), mh = await page.evaluate(() => { const d = [...document.querySelectorAll('#fuMealMenu svg')].map((x) => x.innerHTML); return { t: document.querySelector('#fuMealMenu h2').textContent, own: new Set(d).size === d.length, role: [...document.querySelectorAll('#fuMealMenu button')].every((b) => b.getAttribute('role') === 'menuitem'), shade: document.querySelectorAll('.fu-popx').length }; });
-      ok('at ' + W + ' a meal\'s ••• is the same card of icons in the middle, headed by the meal, each with a drawing of its own', neat(mn, 3) && mh.t === 'Breakfast' && mh.own && mh.role && mh.shade === 1 && Math.abs((mn.t + mn.b) / 2 - mn.h / 2) < 2, { mn, mh });
+      ok('at ' + W + ' a meal\'s ••• is the same card of icons in the middle, headed by the meal, each with a drawing of its own', neat(mn, 4) && mh.t === 'Breakfast' && mh.own && mh.role && mh.shade === 1 && Math.abs((mn.t + mn.b) / 2 - mn.h / 2) < 2, { mn, mh });
       await page.mouse.click(W / 2, 12); await settle(page);
       ok('and a press beside it puts it away, shade and all', await page.locator('.fu-pop, .fu-popx').count() === 0);
+      /* THE BIN, on request: red on the first press, gone on the second, with an Undo */
+      const bin = () => page.evaluate(() => { const b = document.querySelector('#fuMmdel'), q = document.createElement('i'); q.style.color = 'var(--bad)'; document.body.appendChild(q); const bad = getComputedStyle(q).color; q.remove(); const d = fuDayOf(tk()); return { t: b ? b.textContent : '', red: !!b && getComputedStyle(b.querySelector('i')).backgroundColor === bad, said: b ? b.getAttribute('aria-label') : '', ids: d.e.map((x) => x.id).join(), w: d.w.join(), toast: document.querySelector('#fuToast').classList.contains('is-up') ? document.querySelector('#fuToast span').textContent : '' }; });
+      const had = await page.evaluate(() => JSON.stringify(fuDayOf(tk())));
+      await page.evaluate(() => { const f = (id, m) => ({ id, m, fd: fuBaseFood(BASE[0]), sn: '100 g', sm: 1, q: 1, t: 1 }), d = fuDayW(tk()); d.e = [f('b1', 'b'), f('l1', 'l'), f('b2', 'b')]; d.w = [250]; document.querySelector('#fuToast').classList.remove('is-up'); fuSave(); fuRender(); }); await settle(page);
+      await page.click('[data-meal="b"] .fu-mdot'); await settle(page); const b0 = await bin();
+      await page.evaluate(() => { const b = document.querySelector('#fuMmdel'); b.click(); b.click(); }); await page.waitForTimeout(450); const b1 = await bin(), bg = await read('#fuMealMenu');
+      ok('at ' + W + ' the first press on a meal\'s bin turns it red and asks, a double tap is still only the first, and nothing has gone', b0.t === 'Delete' && !b0.red && b1.t === 'Tap again' && b1.red && b1.said === 'Press again to delete everything in breakfast' && b1.ids === 'b1,l1,b2' && !b1.toast && neat(bg, 4), { b0, b1, bg });
+      if (b1.t) await page.click('#fuMmdel'); await settle(page); const b2 = await bin();
+      ok('the second takes out all of that meal and nothing else, says so and shuts the menu', b2.ids === 'l1' && b2.w === '250' && b2.toast === 'Deleted breakfast' && !b2.t && await page.locator('.fu-popx').count() === 0, b2);
+      await page.evaluate(() => { fuDayW(tk()).e.push({ id: 'new', m: 'b', fd: fuBaseFood(BASE[0]), sn: '100 g', sm: 1, q: 1, t: 1 }); fuSave(); fuRender(); const u = document.querySelector('#fuToast button'); if (!u.hidden) u.click(); }); await settle(page); const b3 = await bin();
+      ok('Undo puts every food back where it was, and keeps what was logged since', b3.ids === 'b1,l1,b2,new' && b3.w === '250' && await page.evaluate(() => JSON.parse(localStorage.getItem('fuel2.v1')).log[tk()].e.length) === 4, b3);
+      if (W === 390) {
+        await page.click('[data-meal="b"] .fu-mdot'); await settle(page); await page.click('#fuMmdel'); await page.waitForTimeout(4500); const b4 = await bin();
+        await page.click('#fuMmdel'); await page.waitForTimeout(450); await page.mouse.click(W / 2, 12); await settle(page); const b5 = await bin();
+        ok('left alone it goes back to an ordinary bin, and a press outside while it is red deletes nothing', b4.t === 'Delete' && !b4.red && b4.said === 'Delete' && b4.ids === 'b1,l1,b2,new' && b5.ids === b4.ids && !b5.t, { b4, b5 });
+      }
+      await page.evaluate((h) => { S.log[tk()] = JSON.parse(h); document.querySelector('#fuToast').classList.remove('is-up'); fuSave(); fuRender(); }, had);
       /* the card the ring opens, in kJ where the figures are longest; the meal on a food's page; and how the app looks */
       await page.evaluate(() => { S.un.e = 'kJ'; fuSave(); fuRender(); }); await calOpen(page);
       const cal = await read('#fuDayCal');

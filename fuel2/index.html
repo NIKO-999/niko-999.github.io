@@ -421,7 +421,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 @media (prefers-reduced-motion: reduce) { .fu-pop, .fu-popx { transition: none; } }
 .fu-pop .fu-popi .fu-ic { width: 25px; height: 25px; } .fu-pop .fu-popi i { color: var(--ink); } .fu-pop .fu-popi[aria-checked="true"] i { background: var(--log); color: var(--on-log); }
 .fu-popi:disabled { opacity: .35; }
-.fu-pop .fu-popi.is-bad i, .fu-popi.is-bad b { color: var(--bad); }
+.fu-pop .fu-popi.is-bad i, .fu-popi.is-bad b, .fu-popi.is-arm b { color: var(--bad); } .fu-pop .fu-popi.is-arm i { background: var(--bad); color: #fff; }
 /* a friend's page keeps Remove, Report and Block behind one press, top right */
 .fr-more { position: relative; margin-left: auto; width: 36px; height: 36px; flex: none; display: grid; place-items: center; color: var(--dim); border-radius: 18px; }
 .fr-more::before { content: ''; position: absolute; inset: -4px; }
@@ -1454,6 +1454,7 @@ var IC = {
   check: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   dots: '<svg class="fu-ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',
   mark: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg>',
+  bin: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 7h16M9.2 7V5.4A1.4 1.4 0 0 1 10.6 4h2.8a1.4 1.4 0 0 1 1.4 1.4V7M6 7l.8 11.6A1.5 1.5 0 0 0 8.3 20h7.4a1.5 1.5 0 0 0 1.5-1.4L18 7M10.2 11v5M13.8 11v5"/></svg>',
   copy: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
   pen: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>',
   bottle: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M10 2.5h4M10.5 2.5v3l-2.2 2.6A2 2 0 0 0 8 9.4V20a1.5 1.5 0 0 0 1.5 1.5h5A1.5 1.5 0 0 0 16 20V9.4a2 2 0 0 0-.3-1.3l-2.2-2.6v-3"/></svg>',
@@ -2088,14 +2089,14 @@ function fuToastPlace() {
 }
 /* brief: what to say instead when the message has only a page's header to
    sit in and does not fit there */
-function fuToast(msg, undo, brief) {
+function fuToast(msg, undo, brief, ms) {
   var t = $('#fuToast'), b = $('button', t);
   t.__msg = msg; t.__brief = brief || ''; t.__said = '';
   b.hidden = !undo; t.classList.toggle('is-bare', !undo);
   fuToastPlace();
   b.onclick = function () { t.classList.remove('is-up'); if (undo) undo(); };
   t.classList.add('is-up'); clearTimeout(toastT);
-  toastT = setTimeout(function () { t.classList.remove('is-up'); }, undo ? 3000 : 2600);
+  toastT = setTimeout(function () { t.classList.remove('is-up'); }, ms || (undo ? 3000 : 2600));
 }
 
 /* ═══════════ SHEETS ═══════════
@@ -6919,7 +6920,7 @@ function fuMealAutoName(items) {
   var t = head.length === 2 ? head.join(' and ') : head.slice(0, -1).join(', ') + ' and ' + head[head.length - 1];
   return (ns.length > 3 ? t + ' and more' : t).slice(0, 60);
 }
-/* ── THE MEAL'S ••• : copy from, copy to, save as a meal ──
+/* ── THE MEAL'S ••• : copy from, copy to, save as a meal, delete ──
    A small menu over the card, closed by any press outside it */
 var fuMenuEl = null;
 function fuMenuClose() { if (fuMenuEl) { fuPopOut(fuMenuEl); fuMenuEl = null; document.removeEventListener('pointerdown', fuMenuOut, true); } }
@@ -6928,9 +6929,30 @@ function fuMealMenu(anchor, m, k) {
   var has = fuDayOf(k).e.some(function (x) { return x.m === m[0]; });
   fuPopMenu(anchor, 'fuMealMenu', [['fuMmfrom', IC.cin, 'Copy from', true, function () { fuCopyPick('from', m, k); }],
     ['fuMmto', IC.cout, 'Copy to', has, function () { fuCopyPick('to', m, k); }],
-    ['fuMmsave', IC.mark, 'Save meal', has, function () { fuSaveMealSheet(m[0], k); }]], m[1]);
+    ['fuMmsave', IC.mark, 'Save meal', has, function () { fuSaveMealSheet(m[0], k); }],
+    ['fuMmdel', IC.bin, 'Delete', has, function () { fuMealDel(m, k); }, false, undefined, 'Press again to delete everything in ' + m[1].toLowerCase()]], m[1]);
 }
-/* ONE MENU, the meal's ••• made general: [id, icon, words, enabled, press, bad]. It is a card of
+/* ALL OF ONE MEAL GONE, on the second press of its bin, with an Undo that stays up longer than one
+   food's. Undo puts back what went and keeps anything logged since */
+function fuMealDel(m, k) {
+  var d = fuDayW(k), was = d.e.slice();
+  d.e = was.filter(function (x) { return x.m !== m[0]; });
+  if (d.e.length === was.length) return;
+  fuTidy(k); fuSave(); fuRender();
+  fuToast('Deleted ' + m[1].toLowerCase(), function () {
+    var n = fuDayW(k); n.e = was.concat(n.e.filter(function (x) { return was.indexOf(x) < 0; })); fuSave(); fuRender();
+  }, '', 6000);
+}
+/* A BIN IS PRESSED TWICE, on request: the first turns it red and asks, the second does it. Left
+   alone it goes back after four seconds, and the second half of a double tap is not the answer */
+function fuTwice(r, word, said) {
+  var now = performance.now();
+  if (r._arm) { if (now - r._arm < 400) return false; clearTimeout(r._armT); return true; }
+  r._arm = now; r.classList.add('is-arm'); $('b', r).textContent = 'Tap again'; r.setAttribute('aria-label', said);
+  r._armT = setTimeout(function () { r._arm = 0; r.classList.remove('is-arm'); $('b', r).textContent = word; r.setAttribute('aria-label', word); }, 4000);
+  return false;
+}
+/* ONE MENU, the meal's ••• made general: [id, icon, words, enabled, press, bad, picked, asked twice]. It is a card of
    icons in the middle, as Solva's exercise menu is: it hung off the dots as a list of words,
    under the thumb that opened it. A bad one is the ink of a warning, last */
 function fuPopMenu(anchor, id, items, title) {
@@ -6938,7 +6960,7 @@ function fuPopMenu(anchor, id, items, title) {
   var mn = el('<div class="fu-pop" role="menu"><h2></h2><div class="fu-ig is-' + Math.min(4, items.length) + '"></div></div>'), sc = el('<div class="fu-popx"></div>'); mn.id = id; mn._sc = sc;
   $('h2', mn).textContent = title || ''; mn.setAttribute('aria-label', title || 'More');
   items.forEach(function (o) {
-    var r = fuTile(o[0], o[1], o[2], o[2], '', null, function () { fuMenuClose(); o[4](); });
+    var r = fuTile(o[0], o[1], o[2], o[2], '', null, function () { if (o[7] && !fuTwice(r, o[2], o[7])) return; fuMenuClose(); o[4](); });
     r.setAttribute('role', 'menuitem'); r.classList.add('fu-popi'); r.disabled = !o[3];
     if (o[5]) r.classList.add('is-bad');
     if (o[6] !== undefined) { r.setAttribute('role', 'menuitemradio'); r.setAttribute('aria-checked', String(!!o[6])); }
