@@ -159,3 +159,9 @@ footer{position:relative;z-index:1;max-width:1240px;margin:auto;padding:30px var
 @media(prefers-reduced-motion:reduce){.kc *,.bars{transition:none!important}}
 /* the smallest phones: the four targets on one line, and the names clear of the ring */
 @media(max-width:374px){#lv{gap:6px}#lv button{padding:0 9px;font-size:14px}.cy .sy span{font-size:12px}}
+/* training together: whose set it is, and three sets each */
+.fq{display:grid}.fq>*{grid-area:1/1;transition:opacity .35s,transform .5s var(--ease)}.tg{opacity:0;transform:translateY(8px);align-self:center;text-align:center;visibility:hidden}.two2 .tg{opacity:1;transform:none;visibility:visible}.two2 .fq>:first-child{opacity:0;transform:translateY(-8px)}
+.tt{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:20px;background:#232328;transition:opacity .4s}.tt span{position:relative;z-index:1;display:grid;justify-items:center;gap:10px;padding:14px 0 15px;transition:color .3s;color:#9a9aa3}.tt span.on{color:#111114}.tt b{font-size:16px;font-weight:600}.tt i{display:flex;gap:7px}.tt u{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;transition:background .3s}.tt u.ok{background:currentColor}.tt s{position:absolute;left:5px;top:5px;bottom:5px;width:calc(50% - 5px);border-radius:16px;background:var(--a);box-shadow:0 0 26px color-mix(in srgb,var(--a) 60%,transparent);transition:transform .5s var(--ease)}
+.frc .tg p{margin-top:14px;font-size:17px;font-weight:600;color:#fff;transition:opacity .19s}.tg p.sw{opacity:0}
+.frc .tw{position:static;width:100%;height:46px;margin-top:16px;border-radius:15px;background:var(--a);color:#111114;font-weight:650;font-size:16px;transition:background .4s,color .4s}.frc .tw:disabled{background:#232328;color:#b9b9c1}
+@media(max-width:374px){.frc .tw{margin-top:10px;height:44px}}
