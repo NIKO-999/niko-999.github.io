@@ -20,7 +20,7 @@ for n in ('Glow', 'Bars', 'Notebook', 'Light', 'Sticky', 'Receipt', 'Half'): Ima
 M = 'st52 sq11 v5m fb7 stormc drakefire leviathan sq5 v1m rp500k sq6 fb4 atlas wo365 sq8 sets20k rp100k dawn'.split(); t = open(ROOT + 'lift/index.html').read(); W = []
 KG = {'sq5': 200, 'sq6': 180, 'sq8': 240, 'sq11': 300, 'fb4': 140, 'fb7': 200}
 for m in M:
-    im = Image.open(ROOT + 'lift/bd/' + m + '.webp'); im.save(O + 'm-' + m + '.webp')
+    pass   # the pictures themselves are medals.py's
     if m in KG: W.append([m, f"{KG[m]} kg {'squat' if m[0] == 's' else 'bench'}", f"{'Squat' if m[0] == 's' else 'Bench'} {KG[m]} kilos for a rep."]); continue
     q = re.search(r"\['" + m + r"', '((?:[^'\\]|\\.)*)', '\w+', '((?:[^'\\]|\\.)*)'", t); W.append([m, q[1].replace("\\'", '’'), q[2].replace("\\'", '’')])
 S = []
