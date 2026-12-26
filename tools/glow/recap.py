@@ -1,5 +1,5 @@
 """THE APP'S OWN MONTH RECAP FOR THE PAGE: its code is taken from the live site's copy, which tools/site/recap.py takes from the app, and never edited here. Only what is under the second line is this page's: the month, and a clock.
-     python recap.py            writes site/recap.js"""
+     python recap.py            writes site/month.js"""
 import subprocess, re, os
 H = os.path.dirname(os.path.abspath(__file__)); t = open(os.path.join(H, '../../solva/recap.js')).read()
 a = t.index("/* ───────── the app's ───────── */"); b = t.index("/* ───────── the site's ───────── */")
@@ -17,4 +17,4 @@ PAL={dark:true,page:'#0c0c0e',ink:'#f5f5f7',dim:'#a1a1a8',line:'#2b2b2f',tone:'#
 const wipe=()=>{Object.keys(LF_LIT).forEach(k=>delete LF_LIT[k]);if(ready)ready()};art.onload=wipe;art.src=icon;if(document.fonts)Promise.all([200,300,400,500,600,700].map(w=>document.fonts.load(w+' 40px Inter'))).then(wipe,()=>{});
 return{total:s0,pages:plan,draw:(ms,cv)=>lfWrapDraw(M,ms,cv,false,'dark')}}
 '''
-open(os.path.join(H, 'site/recap.js'), 'w').write(head + t[a:b] + tail)
+open(os.path.join(H, 'site/month.js'), 'w').write(head + t[a:b] + tail)

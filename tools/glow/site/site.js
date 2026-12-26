@@ -138,7 +138,7 @@ const SAY = 'Push pull legs, 6 days a week, full growth', DAYS = window.SPLIT ||
 
 /* ── the month, played back ── */
 (() => { const box = $('#tale'), cv = $('#tc'), x = cv.getContext('2d'), full = document.createElement('canvas'); let A = null, ask = 0, ms = 0, was = -1, held = 0, hold = 0, turn = 0, page = 0, cost = 0;
-  const get = () => { if (ask) return; ask = 1; add('recap.js').then(() => { if (window.monthPlay) A = monthPlay('icon.webp', () => { was = -1; }); }); };
+  const get = () => { if (ask) return; ask = 1; add('month.js').then(() => { if (window.monthPlay) A = monthPlay('icon.webp', () => { was = -1; }); }); };
   /* its own dip where the page is changed by hand or it comes round again: it fades both ways, always */
   const jump = (to) => { if (turn) return; turn = 1; box.classList.add('dip'); setTimeout(() => { ms = to; was = -1; turn = 2; box.classList.remove('dip'); setTimeout(() => { turn = 0; }, 120); }, calm ? 0 : 260); };
   const at = () => { let i = 0; while (i < A.pages.length - 1 && ms >= A.pages[i + 1].s) i++; return i; };
