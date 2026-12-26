@@ -66,6 +66,12 @@ Single-file apps that share a design system:
   stronger one. A finished exercise goes to the bottom in the same movement that
   brings the next one up: a second movement later logged the wrong set. The Watch and the lock screen follow the current one.
   How long is one row: 20, 30, 45, 60 and Other.
+  TUTORIALS (`tuAll`, `lfTutOpen`, `.is-tut`, tested by `tests/tutorials.js`), on request: "pop-ups in the
+  middle of the screen", "as easy as possible", "icons so you can select which tutorial", "the same size card".
+  An icon on You opens twelve icons (Cycle in Calendar's place while the cycle is tracked), and each is two or
+  three steps on a card of exactly the same size: the app's own buttons on a small screen, a ring round the one
+  to press, a finger pressing it, one line saying it, and Try it at the end, which goes there. They are made with
+  the app's own classes and words, so a button that is moved or renamed is changed here too.
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
   of icons under headings was not liked. An odd one out is a full row, never a hole.

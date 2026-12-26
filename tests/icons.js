@@ -38,7 +38,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${n
   ok('with no split yet there is no split card and nothing to manage, and the odd one out is a full row, never a hole', !nq.sp && nq.t[0] === 'Create' && !nq.t.includes('Manage') && nq.t.length % 2 === 1 && await nu.p.locator('.lf-q2b.is-wide').count() === 1 && !nq.hole && !nq.cut, nq); await nu.c.close();
   const sm = await open({ w: 320, h: 568 }); await sm.nav('lib'); const sq = await quick(sm.p); ok('on the smallest iPhone no name is cut and nothing runs off the side', !sq.cut && !sq.out && sq.h === 1, sq); await sm.c.close();
   await a.nav('you'); const you = await a.grid('#lfMenu');
-  ok('You is icons in a set order, what you train by first and Settings last', you.t.join() === 'Targets,Cycle,Appearance,Badges,Medals,Health,Solva Food,Settings' && you.ic && !you.small, you);
+  ok('You is icons in a set order, what you train by first and Settings last', you.t.join() === 'Targets,Cycle,Appearance,Badges,Medals,Health,Solva Food,Tutorials,Settings' && you.ic && !you.small, you);
   ok('and each still says how it stands', /^\d+ of \d+$/.test(await a.p.textContent('#lfBadges em')) && await a.p.textContent('#lfHealthRow em') === 'Connect' && /^Badges, \d+ of/.test(await a.p.getAttribute('#lfBadges', 'aria-label')));
   for (const [id, t] of [['#lfBadges', 'Badges'], ['#lfRowCycle', 'Cycle tracking'], ['#lfTheme', 'Appearance'], ['#lfSet', 'Settings']]) { await a.tap(id); ok(`${t} opens from its icon`, await a.top() === t, await a.top()); await a.tap('.lf-sheet.is-up .lf-x'); }
 
