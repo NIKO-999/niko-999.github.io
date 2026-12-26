@@ -65,3 +65,5 @@ Nothing here is on the web. The owner has to say so first, and then:
 - Never a page full of orange: the light is behind one thing at a time.
 - No icon or label over a heading, no half-orange headings, no slogans, no stripes down the side of a card.
 - The workout shown is always Strength & Conditioning.
+
+`site/img/tw-*.webp` are the two phones of Training with Maya: the real app twice, each joined to the other's workout (the `pair` part of `tools/advert/friends/grab.js` on the advert branch, `TICK=6,36 END=72`, a frame every third step), on the gold standard iPhone (`tools/iphone/shot.js`, `SIZE=640x1240 PH=.9`, `4,24,-5` and `4,-24,5`). a0 and b0 before the tick, a1 and b2 after it, a2 and b1 with Your set on them.
