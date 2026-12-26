@@ -31,7 +31,7 @@ addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { Mo.x =
 
 /* ── the parts, and how far each has come in ── */
 const SEC = $$('main>section').map((e) => ({ e, l: (e.dataset.l || '.5,.5,1,.6').split(',').map(Number), fig: $('.stage,.days,.set,.fig,.cy,.bars,.cal,.fr,.fan,.watch,.wgs,dl,.wall,.sign', e), on: 0, top: 0, h: 1 }));
-$$('main .tx').forEach((e, i) => { if (i) [...e.children].forEach((c) => c.classList.add('up')); }); const UP = $$('.up,.bars li,.watch,.wg,#also dl>div').map((e) => ({ e, y: 0, p: -1, up: e.classList.contains('up') }));
+$$('main .tx').forEach((e, i) => { if (i) [...e.children].forEach((c) => c.classList.add('up')); }); const UP = $$('.up,.bars li,.watch,.wg').map((e) => ({ e, y: 0, p: -1, up: e.classList.contains('up') }));
 const abs = (e) => { let y = 0; while (e) { y += e.offsetTop; e = e.offsetParent; } return y; };
 const measure = () => { W = root.clientWidth; H = innerHeight; for (const s of SEC) { s.top = abs(s.e); s.h = s.e.offsetHeight; s.ft = s.fig ? abs(s.fig) : s.top; s.fh = s.fig ? s.fig.offsetHeight : s.h; } for (const u of UP) u.y = abs(u.e); const d = Math.min(devicePixelRatio || 1, 2); const w = lc.clientWidth, h = lc.clientHeight; if (CW !== w || CH !== h) { CW = w; CH = h; if (gl) { lc.width = Math.round(w * LK); lc.height = Math.round(h * LK); gl.viewport(0, 0, lc.width, lc.height); } sp.width = w * d; sp.height = h * d; sx.setTransform(d, 0, 0, d, 0, 0); } if (P3) P3.size(); if (G.size) G.size(); if (G.fan) G.fan(); };
 let REST = () => -1; const TICK = {}; let P3 = null; const G = {}, HOT = [0, 0, 0, 0, 0], hot = (x, y, n, w = 4) => { HOT[0] = x; HOT[1] = y; HOT[2] = now; HOT[3] = n; HOT[4] = w; };
@@ -63,7 +63,7 @@ const SAY = 'Push pull legs, 6 days a week, full growth', DAYS = window.SPLIT ||
   const open = (i) => { E.forEach((e, k) => { const o = k === i && !e.classList.contains('op'); e.classList.toggle('op', o); $('button', e).setAttribute('aria-expanded', o); }); setTimeout(measure, 620); };
   E.forEach((e, i) => { const b = $('button', e); if (!b.disabled) b.onclick = () => { hand = 1; keep(b, 640); open(i); if (e.classList.contains('op')) from(e, 12, .7); }; });
   if (calm) E.forEach((e) => e.classList.add('in'));
-  TICK.split = (dt, s) => { if (calm || done) return; const v = abs(say) - Y; if (!g && v > H * .82) return; g = 1; a += dt; const n = clamp(Math.floor((a - .35) * 27), 0, SAY.length); if (t.textContent.length !== n) t.textContent = SAY.slice(0, n); say.style.setProperty('--q', clamp(n / SAY.length)); const a2 = a - .35 - SAY.length / 27 - .25; if (a2 > 0) { if (!done && !say._f) { say._f = 1; from(say, 14, 1); } E.forEach((e, i) => { if (a2 > i * .1) e.classList.add('in'); }); if (a2 > 1.3) { done = 1; if (!hand) open(0); } } }; })();
+  TICK.split = (dt, s) => { if (calm || done) return; const v = abs(say) - Y; if (!g && v > H * .82) return; g = 1; const by = s.ft - Y; a += dt * (by < H * .3 ? 9 : by < H * .62 && W < 900 ? 2.6 : 1); const n = clamp(Math.floor((a - .35) * 27), 0, SAY.length); if (t.textContent.length !== n) t.textContent = SAY.slice(0, n); say.style.setProperty('--q', clamp(n / SAY.length)); const a2 = a - .35 - SAY.length / 27 - .25; if (a2 > 0) { if (!done && !say._f) { say._f = 1; from(say, 14, 1); } E.forEach((e, i) => { if (a2 > i * .1) e.classList.add('in'); }); if (a2 > 1.3) { done = 1; const r = E[0].getBoundingClientRect(); if (!hand && r.top > 70 && r.top < H * .8) open(0); } } }; })();
 
 /* ── the set card is the app's own, a tick at a time; after the last one the next lift comes up ── */
 (() => { const A = $('#cA'), C = $('#cB'), cd = $('#card'), K = $$('.tk'), ck = $('#ck'), rs = $('#rest'), box = $('.set'), fo = $('#fold'), LF = [['e', 'Hack squat', '3 sets · top set 152.5 × 6'], ['f', 'Leg press', '3 sets · top set 260 × 13']]; K[2].append(document.createElement('i')); new ResizeObserver(() => cd.style.setProperty('--cw', cd.offsetWidth + 'px')).observe(cd); let l = 0, n = 0, r = -1, busy = 0; REST = () => r; for (const [k] of LF) for (let i = 0; i < 3; i++) new Image().src = 'img/' + k + i + '.webp';
@@ -131,6 +131,9 @@ $('#bars').innerHTML = [['Glutes', 6, 6], ['Quads', 10.5, 16], ['Triceps', 6, 10
 
 /* ── the rest timer on the Home Screen: the rest you started up the page, or one of its own ── */
 (() => { const e = $('#wr'); let own = 0, last = ''; TICK.glance = (dt) => { own += dt; let v = REST(); v = v >= 0 && v < 150 ? 150 - v : 120 - own % 126; const s = Math.max(0, Math.ceil(v)), t = s ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : 'Go'; if (t !== last) { last = t; e.textContent = t; } }; })();
+
+/* ── the rest of the list: the one you are at is lit ── */
+(() => { const E = $$('#also dl>div'), F = E.map(() => -1); TICK.also = (dt) => { if (W >= 900) return; E.forEach((e, i) => { const r = e.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - H * .52) / (H * .3), t = calm ? 1 : clamp(1.25 - d), f = F[i] < 0 ? t : F[i] + (t - F[i]) * Math.min(1, dt * 9); if (Math.abs(f - F[i]) > .002) { F[i] = f; e.style.setProperty('--f', f.toFixed(3)); } }); }; })();
 
 TICK.fin = (dt, s) => { const q = calm ? 1 : ez((H * .98 - (s.ft - Y)) / (H * .44)); s.p = (s.p || 0) + (q - (s.p || 0)) * Math.min(1, dt * 6); s.e.style.setProperty('--e', s.p.toFixed(4)); };
 
