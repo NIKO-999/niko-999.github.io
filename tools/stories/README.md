@@ -33,6 +33,12 @@ Two packages, on request: **Solva** and **Solva Food**, which ends on **Coming s
 - It ends on a headline, its grey line, and the icon with the name coming out from behind it, on plain black. The website's ring of light was tried there and taken out: "it doesn't need to be in the eclipse, I just like that text".
 - What may be said: free, for iPhone. Not "No ads", which was taken off the website on request. Nothing about accounts. The Ember look needs the update after 1.21 to be out.
 
+## Notes or Solva
+
+    DIR=work node tools/stories/versus.js              # one picture, work/out/versus
+
+Two phones turned in to each other, on request, laid out like an ad the owner sent: a squat looked up in Notes, and the same squat on Solva's Progress page. The notes are drawn and invented; Solva's side is the real app. The line under the phones ends above where a Reel puts its own name and caption.
+
 ## Train with your cycle, as a page that is scrolled
 
 `solva/cycle/` is a test page, on request ("instead of creating it in video form, create it in a website form"). Nothing links to it and it is not on the live site. Its screens are cut from the same takes: `cycle-takes.js`, then
