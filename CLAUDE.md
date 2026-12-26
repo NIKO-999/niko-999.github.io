@@ -132,6 +132,11 @@ Single-file apps that share a design system:
   week as seven bars in their colour. The thirty days and the weeks you have both
   kept are on their page. `frWk7` finds where a friend's thirty days end from
   their last workout, because they end on the day their phone sent them.
+  NOTHING INSIDE THE RING MOVES ONCE IT HAS SWEPT IN, on report ("kind of laggy"): the
+  glow on whoever was in front pulsed, and a loop inside the svg redraws the whole card
+  sixty times a second for as long as the tab is open (182 redraws in three seconds, 6
+  now). The light at the tip of somebody training (`.fr-rg-p`) sits over the svg and
+  moves by transform and opacity alone.
   A HOLD, AN ASSISTED LIFT AND A BADGE'S UNIT, on report. Reps stop at 50 and a
   hold's seconds at 600 (`lfRepMax`, by id or by name, since a stored set says
   nothing else); past 50 they add nothing to reps or volume. On an assisted lift

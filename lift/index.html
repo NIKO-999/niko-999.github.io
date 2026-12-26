@@ -1405,11 +1405,14 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 @keyframes fr-rg-shut { 0% { filter: none; } 35% { filter: drop-shadow(0 0 10px var(--rc)) brightness(1.35); } 100% { filter: none; } }
 @media (prefers-reduced-motion: reduce) { .fr-rg-a { transition: none; } .fr-rg-cm { display: none; } .fr-rg-a.is-shut { animation: none; } }
 .fr-rg-w { position: relative; }
-.fr-rg-a.is-live { animation: fr-rg-glow 1.8s ease-in-out infinite; }
-@keyframes fr-rg-glow { 0%, 100% { filter: drop-shadow(0 0 2px var(--rc)); } 50% { filter: drop-shadow(0 0 7px var(--rc)); } }
-.fr-rg-p { transform-box: fill-box; transform-origin: center; animation: fr-rg-ping 1.8s ease-out infinite; opacity: .7; }
-@keyframes fr-rg-ping { 0% { transform: scale(1); opacity: .75; } 100% { transform: scale(2.6); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .fr-rg-a.is-live, .fr-rg-p { animation: none; } .fr-rg-p { opacity: 0; } .fr-rg-a.is-live { filter: drop-shadow(0 0 5px var(--rc)); } }
+/* NOTHING IN THE DRAWING MOVES ONCE IT HAS SWEPT IN, on report ("kind of laggy"): a pulsing filter, or any loop inside the svg, makes the phone draw the whole card again sixty times a second for as long as the tab is open, and the ring of whoever is in front always pulsed. The glow stands still. What still moves is the light at the tip of somebody training, and it is two elements OVER the svg, moved by transform and opacity alone, which is no drawing at all. */
+.fr-rg-a.is-live { filter: drop-shadow(0 0 5px var(--rc)); }
+.fr-rg-p, .fr-rg-h { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.fr-rg-p { background: var(--rc); opacity: .7; will-change: transform, opacity; animation: fr-rg-ping 1.8s ease-out infinite; }
+.fr-rg-h { background: #fff; }
+.fr-rg-w.is-fl > .fr-rg-p, .fr-rg-w.is-fl > .fr-rg-h { display: none; }
+@keyframes fr-rg-ping { 0% { transform: translate(-50%, -50%) scale(1); opacity: .75; } 100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fr-rg-p { animation: none; opacity: 0; } }
 /* THE RING BESIDE ITS LEGEND, and past four friends the list closes up */
 .fr-top { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 2px 0 8px; }
 .fr-top .fr-rg-w { margin: 0; flex: none; }
@@ -1428,9 +1431,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 /* the name clips what does not fit, and it clipped its own glow into a box: the clip is wider, and nothing moves */
 .fr-lg-r.is-lead span { padding: 10px 12px; margin: -10px -12px; text-shadow: 0 0 10px color-mix(in srgb, var(--rc) 60%, transparent); }
 .fr-lg-r.is-lead b { color: var(--ink); }
-.fr-rg-a.is-lead:not(.is-live):not(.is-shut) { animation: fr-lead 3.2s ease-in-out infinite; }
-@keyframes fr-lead { 0%, 100% { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--rc) 55%, transparent)); } 50% { filter: drop-shadow(0 0 9px color-mix(in srgb, var(--rc) 85%, transparent)); } }
-@media (prefers-reduced-motion: reduce) { .fr-rg-a.is-lead { animation: none; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rc) 70%, transparent)); } }
+.fr-rg-a.is-lead:not(.is-live) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rc) 70%, transparent)); }
 .fr-row.is-off { display: none !important; }
 #frSearch { margin: 0; }
 #frRings .fr-live { color: var(--rc); }
@@ -2204,7 +2205,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-bdr circle { fill: none; stroke-width: 2; }
 .lf-bdr .bg { stroke: color-mix(in srgb, var(--ink) 9%, transparent); }
 .lf-bdr .fg { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-linecap: round; }
-/* IN SYNC: a pill over the rings, your dot and theirs, the live rings breathing as one */
+/* IN SYNC: a pill over the rings, your dot and theirs */
 .fr-sync { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px auto 6px; padding: 5px 12px 5px 8px; width: max-content; max-width: 100%; border-radius: 999px; font-size: 12px; font-weight: 600;
   background: color-mix(in srgb, var(--log) 12%, var(--card2)); box-shadow: 0 0 18px color-mix(in srgb, var(--log) 22%, transparent); }
 .fr-sync > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2212,7 +2213,6 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .fr-sync-d i { width: 12px; height: 12px; border-radius: 50%; background: var(--rc); box-shadow: 0 0 0 2px var(--card2); animation: fr-sync 1.6s ease-in-out infinite; }
 .fr-sync-d i + i { margin-left: -4px; }
 @keyframes fr-sync { 50% { transform: scale(1.18); box-shadow: 0 0 0 2px var(--card2), 0 0 10px var(--rc); } }
-.fr-rg.is-sync .fr-rg-a.is-live { animation-duration: 1.6s; }
 /* THE PROFILE BANNER */
 .fr-prof .lf-sh-bd { padding-top: 0; position: relative; z-index: 1; }
 /* THE GLOW IS THE SHEET'S, not the banner's: drawn behind the scroller, it
@@ -17016,8 +17016,10 @@ function frRings(rows) {
     if (wl0) { var sw0 = frWoSeen[key]; if (sw0 && sw0 !== wl0 && x.k > 0) done.push({ th: Math.min(x.k, .999) * 2 * Math.PI, rr: rr, col: col }); frWoSeen[key] = wl0; }
     if (lv) {
       var th = Math.min(x.k, .999) * 2 * Math.PI, hx = 75 + rr * Math.cos(th), hy = 75 + rr * Math.sin(th);
-      g.insertAdjacentHTML('beforeend', '<circle class="fr-rg-p" cx="' + hx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="' + (sw / 2).toFixed(1) + '" fill="' + col + '" style="--rc:' + col + '"/>'
-        + '<circle class="fr-rg-h" cx="' + hx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="' + (sw / 2 - 2).toFixed(1) + '" fill="#fff"/>');
+      /* over the svg, not in it (see .fr-rg-p): the drawing is turned a quarter back, so its x is up the box and its y is across it */
+      /* whole even pixels, or the screen rounds the two sides apart and the light is an egg; 112 is the ring on a phone under 360 wide */
+      var at = function (d) { var px = Math.round(d * (innerWidth < 360 ? 112 : 140) / 300) * 2; return 'left:' + (hy / 1.5).toFixed(2) + '%;top:' + ((150 - hx) / 1.5).toFixed(2) + '%;width:' + px + 'px;height:' + px + 'px'; };
+      $('.fr-rg-w', c).insertAdjacentHTML('beforeend', '<i class="fr-rg-p" style="' + at(sw) + ';--rc:' + col + '"></i><i class="fr-rg-h" style="' + at(sw - 4) + '"></i>');
     }
   });
   /* THE LEGEND: only people with a day logged this week (or training right now) are on it, so a week nobody else has started is just your own name. Whoever is in front glows here and on the ring. */
