@@ -1,4 +1,4 @@
-"""The Mythics on the phone in front: each medal's frames laid back into the app's own viewer, a five-second film the size of the screen, its first picture, and the small one to press.
+"""The Mythics on the phone in front: each medal's frames laid back into the app's own viewer, a five-second film the size of the screen and its first picture.
    DIR=work python3 medals.py site-folder [ids]"""
 import os, sys, glob, json, subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -11,7 +11,6 @@ def one(i):
     for n, f in enumerate(F):
         a = Image.open(f).convert('RGBA').resize(s, Image.LANCZOS); o = base.copy(); o.alpha_composite(a, at); o = o.convert('RGB'); p.stdin.write(o.tobytes())
         if n == 0:
-            o.save(f'{OUT}/m-{i}.webp', quality=84, method=6); t = Image.open(f).convert('RGBA'); b = t.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox(); r = max(b[2] - b[0], b[3] - b[1]) * 1.1; cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
-            t.crop([round(v) for v in (cx - r / 2, cy - r / 2, cx + r / 2, cy + r / 2)]).resize((168, 168), Image.LANCZOS).save(f'{OUT}/t-{i}.webp', quality=84, method=6)
+            o.save(f'{OUT}/m-{i}.webp', quality=84, method=6)
     p.stdin.close(); p.wait(); return f'{i} {len(F)} {os.path.getsize(f"{OUT}/m-{i}.mp4") // 1024} KB'
 with ThreadPoolExecutor(3) as ex: print(*ex.map(one, ids), sep='\n')

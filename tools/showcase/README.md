@@ -11,7 +11,7 @@ Asked for on 26 December 2026 with sixteen screenshots: fifteen of a coaching si
 | A voice note over a phone, over a photo | A sentence typed on glass, over a phone, over a gym lit by one ember ring (`gym.py`, Blender). It becomes a week, then a day is pressed, its exercises open, it shuts and the scene starts over, with another day each time round (`DAYS` in `page.js`, the app's own lists). The sentence is the owner's: "push pull legs, 6 days a week, full growth". One about four days and a sore shoulder was turned down |
 | Two screens fading into the page, a heading, one line: every pair shows something else | One idea a feature, as big as it will go, doing the thing it is for: a set being ticked, a graph drawing itself, days lighting up. Two small phones, and then a phone with a card on it, were both the same picture eight times over |
 | Squared paper with the apps they connect to | Nothing. It was Solva's eight colours, and it was taken off ("kind of useless data") |
-| Quotes from customers on dotted paper | The owner's own lines from the track ("I'll go tomorrow."), lit as you scroll. No quote is made up |
+| Quotes from customers on dotted paper | The five Mythics on the dots, on request, as on a draughts board: five squares of one colour are the corners and the middle of three by three. One pressed comes out of its square, a little, and turns; pressed again it spins home. They stood in a row under the phones before that, and the dots had the owner's line "I'll go tomorrow.", both taken off for this. `medals.js` shoots them turning and `board.py` joins each turn up with itself |
 | A count of coaches | Nothing. No figure without a source; 319 exercises and sixteen plans are counted in the app |
 | Start for free, over and over | Download, once, in the bar: the live site's own button, on request, an orange word and an arrow in place of a white box |
 
@@ -25,5 +25,5 @@ Asked for on 26 December 2026 with sixteen screenshots: fifteen of a coaching si
 - **Where the app moves, it is the app, filmed** (`film.js`, `films.py`): pressed as a thumb would, a frame at a time, 1,100 dots wide or more. The days lighting up and the ring filling are its own. The graph's line, the bars and the dial are filled by the page over the app's own pictures of them.
 - **Everything moves only while it is on screen**, and a film goes over its own picture only once it is really moving. With Reduce Motion on, everything stands still and finished. With no script the words and pictures are all there.
 - **`make.sh`** makes it from nothing. `look.js` photographs any moment of it at any width, and `check.js` runs it in real time and presses things.
-- The finished folder (`make.sh` leaves it in `site/`) is about 6.3 MB, 3.4 of it films, each fetched only when it is its turn.
+- The finished folder (`make.sh` leaves it in `site/`) is about 10.8 MB, 7.6 of it films (4.0 of that is the board, and each of its five is only fetched when it is pressed), each fetched only when it is its turn.
 - It has only been tried in a browser on a computer, not on an iPhone.
