@@ -145,8 +145,10 @@ const alive = (url) => new Promise((res) => {
          "no summary", which reads exactly like a crash and is not one,
          so the number wants headroom rather than to sit on the edge of
          the longest file's real runtime. Lift reached 570s and then went
-         past 600 on a slow machine, so it is 1500 now. */
-      timeout: 1500000,
+         past 600 on a slow machine, so it is 1500 now.
+         And liftfit went past that on a machine with no graphics chip, where
+         every 3D medal is drawn by the processor: 3000. */
+      timeout: 3000000,
     });
     const out = (r.stdout || '') + (r.stderr || '');
     const secs = ((Date.now() - t0) / 1000).toFixed(1);
