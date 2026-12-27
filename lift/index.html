@@ -90,7 +90,7 @@
    first paint by the script in the head, so nothing flashes. */
 :root[data-mode="light"] {
   --cy: var(--cyl, #582b8d); --cy-i: var(--cyl-i, #6a32b0); --on-cy: var(--cyl-on, #ffffff); --cyo: var(--cyl-o, #a376d6);
-  --cal: #0f8a5c; --cal-t: #0b6a47; --on-cal: #ffffff; --cl-red: #d93036;
+  --cl-red: #d70015;
   --lsh: #b4561c; --lsl: #0f8a5c;
   --bg: #f2f2f7;
   --card: #ffffff;
@@ -975,7 +975,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 :root { --lvg: 26%; --lvr: 30%; }
 :root[data-mode="light"] { --lvg: 36%; --lvr: 42%; }
 .lf-sheet.lf-session .lf-ex.is-live:not(.is-lift) { margin-bottom: 14px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--log) var(--lvr), transparent), 0 0 26px color-mix(in srgb, var(--log) var(--lvg), transparent) !important; }
-.lf-sheet.lf-session #lfExList.is-cal .lf-ex.is-live { --log: var(--cal); --log-i: var(--cal); margin-bottom: 0; box-shadow: none !important; }
+.lf-sheet.lf-session #lfExList.is-cal .lf-ex.is-live { margin-bottom: 0; box-shadow: none !important; }
 .lf-sheet.lf-session .lf-ex.is-live .is-next input { background: color-mix(in srgb, var(--log) 15%, var(--card)) !important; }
 .lf-session .is-live .is-next input::placeholder { color: var(--dim); }
 .lf-session .is-live .is-next > .lf-sn { color: var(--log-i); }
@@ -1010,13 +1010,14 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-ex.is-fold { cursor: pointer; padding: 4px 14px; border-radius: 16px; }
 .lf-ex.is-fold .lf-ex-sum:not(:empty) { display: block; }
 /* CALISTHENICS: the workout as one list of moves, each a row with its level and today's one step, the open one showing its sets; the rest sits under the set it follows rather than in the foot */
-:root { --cal: #2bc48c; --cal-t: #9ff0cf; --on-cal: #06281b; }
+/* ITS COLOUR IS THE APP'S, on request, where it was a green of its own: --cal is what is filled in, --cal-t is what is read */
+:root { --cal: var(--log); --cal-t: var(--today-ink); --on-cal: var(--on-log); }
 :root:not([data-mode="light"]) { --lsh: #ff9a52; --lsl: #3fd69b; }
 #lfExList.is-cal { background: var(--card); border-radius: 18px; overflow: hidden; margin-top: 8px; }
 #lfExList.is-cal .lf-ex.is-cal { margin: 0; border-radius: 0; background: none; border-bottom: 1px solid var(--line); padding: 10px 14px 8px; }
 #lfExList.is-cal .lf-ex.is-cal:last-child { border-bottom: 0; }
 .lf-ex.is-cal .lf-ex-hd { gap: 12px; }
-.cl-lv { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cal) 40%, transparent); color: var(--cal); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; position: relative; }
+.cl-lv { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cal) 40%, transparent); color: var(--cal-t); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; position: relative; }
 .cl-lv::before { content: ''; position: absolute; inset: -2px; }
 .lf-ex.is-cal[data-done]:not([data-done^="0/"]) .cl-lv { box-shadow: inset 0 0 0 2px var(--cal); }
 .lf-ex.is-cal.is-alldone .cl-lv { background: var(--cal); color: var(--on-cal); box-shadow: none; }
@@ -1043,11 +1044,12 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .cl-ring svg { position: absolute; inset: 0; width: 40px; height: 40px; transform: rotate(-90deg); fill: none; stroke-width: 2.5; }
 .cl-ring circle { stroke: color-mix(in srgb, var(--cal) 25%, transparent); }
 .cl-ring .cl-ring-f { stroke: var(--cal); stroke-linecap: round; stroke-dasharray: 113.1; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear; }
-.cl-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: var(--cal); }
+.cl-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: var(--cal-t); }
 .cl-racts { display: flex; gap: 8px; margin: 6px 0 6px 52px; }
 .cl-rt-b { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 /* REST IS UP, quietly: the ring and the line under the name go red, a small Go tag sits by the name, and a thin red line glows across the top of the screen, breathing, so it can be seen from a distance without anything else turning red */
-:root { --cl-red: #ff5a5f; }
+/* a true red, so it is not taken for Ember or Pink */
+:root { --cl-red: #ff453a; }
 .lf-ex.is-cal.is-over .cl-ring circle { stroke: color-mix(in srgb, var(--cl-red) 30%, transparent); }
 .lf-ex.is-cal.is-over .cl-ring .cl-ring-f, .lf-ex.is-cal.is-over .cl-ring b { stroke: var(--cl-red); color: var(--cl-red); }
 .lf-ex.is-cal.is-over .cl-ch, .lf-ex.is-cal.is-over .cl-ch svg { color: var(--cl-red); stroke: var(--cl-red); }
@@ -1064,9 +1066,9 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .cl-st > i { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--quiet); }
 .cl-st > i svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .cl-st.is-done > i { background: var(--cal); color: var(--on-cal); }
-.cl-st.is-now > i { background: none; box-shadow: inset 0 0 0 2px var(--cal); color: var(--cal); }
+.cl-st.is-now > i { background: none; box-shadow: inset 0 0 0 2px var(--cal); color: var(--cal-t); }
 .cl-st b { display: block; font-size: 15px; } .cl-st span { font-size: 13px; color: var(--dim); }
-.cl-st small { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--cal); }
+.cl-st small { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--cal-t); }
 .cl-nx { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--cal) 10%, transparent); }
 .cl-nx b { display: block; font-size: 15px; } .cl-nx span { font-size: 13px; color: var(--dim); }
 .cl-stay { background: none; color: var(--dim); }
