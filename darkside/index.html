@@ -5,7 +5,7 @@
 <title>Darkside Security | Crowd control in Perth</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Crowd control for pubs, nightclubs, venues and events across Perth, WA. Friday and Saturday, 5pm to 5am. Call 0435 583 300.">
-<!-- A mock-up: take the next line out on the day it goes live on darksidesecurity.com.au -->
+<!-- A mock-up. On the day it goes live on darksidesecurity.com.au take out the next line, and the .draft strip in the header -->
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0a0b">
 <meta property="og:title" content="Darkside Security">
@@ -22,7 +22,7 @@
 @font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:400 850;font-stretch:68% 100%;font-display:swap}
 :root{color-scheme:dark;--k:#0a0a0b;--ink:#f5f5f3;--dim:#adadaa;--line:rgba(255,255,255,.16);--amber:#f7ae09;--gut:max(20px,5vw);--w:1240px}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:112px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--k);color:var(--ink);font:400 17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{display:block;width:100%;height:100%;object-fit:cover}
 a{color:inherit;text-decoration:none}
@@ -41,6 +41,7 @@ p{text-wrap:pretty}
 /* bar */
 .top{position:fixed;inset:0 0 auto;z-index:20;transition:background-color .25s}
 .top.scrolled{background:rgba(10,10,11,.94)}
+.draft{position:relative;z-index:2;padding:5px var(--gut);background:#1d1d1f;color:#e6e6e3;font-size:13px;line-height:20px;text-align:center}
 .top .wrap{display:flex;align-items:center;gap:32px;height:72px}
 .brand{display:flex;align-items:center;gap:13px;margin-right:auto;min-height:44px;font-stretch:88%;font-weight:640;font-size:17px;letter-spacing:-.005em;white-space:nowrap}
 .brand svg{width:43px;height:39px;flex:none}
@@ -141,7 +142,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .dock{display:none}
 
 @media(max-width:899px){
- .links{display:none;position:absolute;inset:0 0 auto;flex-direction:column;gap:0;padding:88px var(--gut) 28px;background:var(--k);border-bottom:1px solid var(--line);font-stretch:76%;font-weight:760;font-size:34px;letter-spacing:-.015em}
+ .links{display:none;position:absolute;inset:0 0 auto;flex-direction:column;gap:0;padding:118px var(--gut) 28px;background:var(--k);border-bottom:1px solid var(--line);font-stretch:76%;font-weight:760;font-size:34px;letter-spacing:-.015em}
  .links a{min-height:60px;color:var(--ink)}
  .top.menu-on{background:var(--k)}
  .top.menu-on .links{display:flex}
@@ -179,7 +180,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </svg>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="top" id="top"><div class="wrap">
+<header class="top" id="top"><p class="draft">Design preview. Not the live site.</p><div class="wrap">
  <a class="brand" href="#main" aria-label="Darkside Security, home"><svg aria-hidden="true"><use href="#dss"/></svg>Darkside Security</a>
  <nav class="links" id="nav" aria-label="Main"><a href="#services">Services</a><a href="#crew">The crew</a><a href="#contact">Contact</a></nav>
  <a class="call" href="tel:+61435583300"><svg aria-hidden="true"><use href="#tel"/></svg>0435 583 300</a>
