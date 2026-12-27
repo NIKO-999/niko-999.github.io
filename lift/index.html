@@ -617,6 +617,7 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 52px); }
 .lf-btn.is-bad { color: var(--bad); }
 .lf-btn:active { opacity: .8; }
 
+textarea { font-family: inherit; }
 .lf-field {
   width: 100%; height: 44px; border-radius: var(--r-s); background: var(--card2); border: 1px solid transparent;
   padding: 0 14px; font-size: 16px; outline: none;
@@ -12027,7 +12028,7 @@ function plList(f) {
 function lfPlansSheet() {
   var want = plWant(), fitAny = lfTargets().length > 0;
   var b = el('<div class="pl-w"><p class="pl-lean"></p><div class="pl-fl" role="group" aria-label="Show"></div><div class="pl-deck" id="plDeck" tabindex="0" aria-label="Training plans"></div><div class="pl-ct" aria-live="polite"></div></div>'), deck = $('#plDeck', b), ct = $('.pl-ct', b), fl = $('.pl-fl', b), list = [];
-  $('.pl-lean', b).textContent = want ? 'Your targets lean ' + want.toLowerCase() + '.' : (fitAny ? 'Your targets are spread evenly.' : '');
+  $('.pl-lean', b).textContent = want ? 'Your targets lean towards ' + want.toLowerCase() + '.' : (fitAny ? 'Your targets are spread evenly.' : '');
   if (!fitAny) $('.pl-lean', b).hidden = true;
   function say() { var n = Math.round(deck.scrollLeft / ((deck.firstChild ? deck.firstChild.offsetWidth : 1) + 12)); n = Math.max(0, Math.min(list.length - 1, n)); PL_AT = n; ct.textContent = list.length ? (n + 1) + ' / ' + list.length + (PL_F === 'all' && fitAny ? ' · best fit first' : '') : 'No plans here'; }
   function draw() {
