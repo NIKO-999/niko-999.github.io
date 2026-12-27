@@ -792,6 +792,11 @@ const kv = () => {
     ok('fuel: another key cannot overwrite a claimed code', q.status === 403, q.status);
     q = await hit('PUT', '/v1/fuel/' + FC, { key: FK, body: { days: { [td]: { n: 99, m: 99999, s: -4 } } } });
     q = await (await hit('GET', '/v1/fuel/' + FC)).json();
+    {
+      const one = async (f) => { await hit('PUT', '/v1/fuel/' + FC, { key: FK, body: { days: { [td]: { n: 1, m: 60, s: 10, f } } } }); return (await (await hit('GET', '/v1/fuel/' + FC)).json()).days[td].f; };
+      const r = [await one(1), await one(2), await one(3), await one('strong'), await one(undefined)];
+      ok('fuel: how it felt is one of two marks or nothing', r[0] === 1 && r[1] === 2 && r.slice(2).every((x) => x === undefined), r);
+    }
     ok('fuel: counts are clamped rather than refused', JSON.stringify(q.days[td]) === JSON.stringify({ n: 20, m: 1440, s: 0 }), JSON.stringify(q.days));
     q = await hit('PUT', '/v1/fuel/' + FC, { key: FK, body: { days: [] } });
     ok('fuel: a shape that is not a map of days is refused', q.status === 400, q.status);

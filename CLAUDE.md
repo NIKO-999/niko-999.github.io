@@ -31,7 +31,7 @@ Single-file apps that share a design system:
   day off uses `CY_OFF`, a day with nothing logged `CY_CALM`. No phase names.
   ITS COLOUR IS THE APP'S, on request (`lfCyTok`), where it was a rose and a teal: the
   period is the app colour gone darker, lighter as it ends, ovulation the lightest. Only
-  Friends has colours that are really different. Solvas keeps its own clay and leaf.
+  Friends has colours that are really different. Solvas's is its green.
   On request it never mentions pads, tampons or seeing a doctor. Home logs in
   one press (`#lfCyPlus`), the Cycle view says the next 7 days (`lfCyNext`:
   days, never a workout), and past periods are pressed in by their first day
@@ -66,9 +66,20 @@ Single-file apps that share a design system:
   stronger one. A finished exercise goes to the bottom in the same movement that
   brings the next one up: a second movement later logged the wrong set. The Watch and the lock screen follow the current one.
   How long is one row: 20, 30, 45, 60 and Other.
+  TUTORIALS (`tuAll`, `lfTutOpen`, `.is-tut`, tested by `tests/tutorials.js`), on request: "pop-ups in the
+  middle of the screen", "as easy as possible", "icons so you can select which tutorial", "the same size card".
+  An icon on You opens twelve icons (Cycle in Calendar's place while the cycle is tracked), and each is two or
+  three steps on a card of exactly the same size: the app's own buttons on a small screen, a ring round the one
+  to press, a finger pressing it, one line saying it, and Try it at the end, which goes there. They are made with
+  the app's own classes and words, so a button that is moved or renamed is changed here too.
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
   of icons under headings was not liked. An odd one out is a full row, never a hole.
+  ANOTHER MACHINE IS ONE RECORD HOWEVER THE EXERCISE IS SPELLED, on report: a split saying
+  "Tricep push downs" made its own copy of "Triceps pushdowns", and every machine logged on
+  the first said Not used yet. `lfExKey` reads a name without spaces, dashes and plurals;
+  `lfMachJoin` runs whenever a record is read and moves the sets to one. It joins marked
+  machines only, never two exercises of your own.
   Manage (Your splits, `lfProgManage`) is a line a split, on request ("cleaner"):
   a press opens the exercise menu's card of icons (`lfMenuPop`) with Share, Rename
   and Remove, where each split had been a card with its own buttons, fourteen in
@@ -90,7 +101,7 @@ Single-file apps that share a design system:
   `day: 1` to the same route and `aiDayOf` turns the muscles into one day,
   built by `aiBuild` like a split's; Paste is what follows.
   What either makes is drawn as the website draws it, on request (`aiDays`): a
-  bar in the app colour (a leaf in Solvas), the day over what it trains, the
+  bar in the app colour, the day over what it trains, the
   weekday on the right, days off quiet, every day shut at first. A list that is
   PASTED opens there too; typed, it keeps the box. Placeholders are a few plain
   words ("Type something", "Paste it here"), never a worked example.
@@ -109,13 +120,17 @@ Single-file apps that share a design system:
   (`#lfCredit`): the licence asks for it, so it is never taken out. 3D gym
   kit was drawn and turned down for it.
   The Solvas theme (built as Bali: `lfBali`, `lift.look.v1`) is a whole look picked in Appearance, not an
-  accent: paper and rice terraces by day, black and charcoal with dark green
-  hills by night, never green behind a card. Its sheet is built in the head
+  accent: IT IS THE CLASSIC APP IN FRONT OF A DIFFERENT PLACE, on request ("everything to be the same as the
+  original, only the background"). It brings the scenery (rice terraces and a sun by day, black with dark green
+  hills and a moon by night, a palm in the corner), the paper or black behind it, and its own green, the cycle's
+  included. Every ring, letter, bar, card and calendar is Classic's: petals on the friends ring, leaves, bamboo,
+  wreaths, clay beads and Lexend were all built and all asked for to go. `tests/lift.js` holds every element of
+  every tab to the same shape, size and letter in both, so a rule added to its sheet is a colour or the scenery.
+  Its sheet is built in the head
   only while it is on, from one light palette that `NIGHT` swaps. Changing the
   look fades to black and reloads; turning it ON sets a one-shot flag and
-  the next open is a welcome (`lbHi`), never an ordinary open. Badges stay the
-  app's own on request. The stories (a finished workout, the week,
-  the month) follow it through `lfShPal`; stickers do not.
+  the next open is a welcome (`lbHi`), never an ordinary open. The stories (a finished workout, the week,
+  the month) have its page and colours through `lfShPal`; stickers do not.
   ITS WIDGETS ARE ITS OWN, on request, and both apps' and the Watch's come from one
   folder, `ios-wrapper/native/Solvas`, copied into every target by the two
   `add-widgets.rb`: `SolvasArt.swift` is the app's terraces, frond, petals and leaf said
@@ -149,8 +164,12 @@ Single-file apps that share a design system:
   goals are kilos for everybody, with the pounds said beside them (`BD_KG`); a lift
   badge has a round number in each unit, so a set is held to the one it was loaded
   in (`lfLiftOn`) and changing the unit changes nothing.
-  How a workout felt (`LF_FT`): Standard is one button for neither strong nor weak,
-  neither easy nor hard, on request; the coach plans from it as from nothing said.
+  How a workout felt (`LF_FT`): Standard is the answer to whichever pair was left
+  alone, on request (it had taken the other four off): alone it is standard strength
+  and a standard session, beside Strong a strong one that was a standard session. Never
+  beside a word in both pairs. The coach plans from it as from nothing said.
+  CALISTHENICS IS IN THE APP'S COLOUR, on request, where it had a green of its own (`--cal`
+  follows `--log`, `--cal-t` is the one for letters). Only a rest that is up is red.
   THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
   is one of eight (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink, Chocolate); it
   dresses the app, share cards and widgets, changes the Home Screen icon
@@ -167,7 +186,14 @@ Single-file apps that share a design system:
   it, sliding out from behind the icon in one piece where it has an entrance, as the site's
   new scroll ends. `lfName` in `lift/` is the only place it is given a face (`LF_NM` the
   figures); the photos, the month and the backs of the medals all ask it. Printed or
-  engraved it has no light. Never SOLVA, and Inter in the Solvas look too.
+  engraved it has no light. Never SOLVA.
+  THE BEST FEATURES ARE FIVE, IN ORDER, on request ("When I ask for show the best
+  features, these are the best features right here"): READ `docs/BEST-FEATURES.md` FIRST,
+  before anything that shows Solva off. Training (logging sets), splits (describing one),
+  the cycle (the coach adapts to symptoms), progress (progressive overload), friends
+  (training now, and joining them). In a video or on a website each one moves and every
+  change between them is smooth. Everything else comes beneath them. The ending is not a
+  feature: whatever is shown ALWAYS finishes clean, into the icon.
   ANY IPHONE SHOWN, in a video, an ad, the site, a mock-up or a store picture, is the
   gold standard one, on request ("make this the golden standard"): READ
   `docs/IPHONE-GOLD-STANDARD.md` FIRST. `tools/iphone/phone3d.js` is the phone and
@@ -264,6 +290,14 @@ Single-file apps that share a design system:
   with the ember light running round its edge, picked by the owner off nine and then three: the
   website's colours whatever the app wears, no picture to load, one slim Update. It is built into
   each version, so an old one goes on showing its own.
+  THE CARDS ARE THE FIRST TAB OF SHARING A WORKOUT, on request (`LF_CD`, `lfCdDraw`): a sheet
+  of dark or pale glass with the photo showing through it, to lay on a picture of yourself.
+  Fifteen layouts, one switch for dark or light: the first five were called "so clean" and
+  ten more were asked for in the same hand (`LF_CDW` has their widths). One with nothing to say
+  about a workout is not offered for it (`lfCdNames`). SOLVA IS ALWAYS ON THE LEFT AND THE WORKOUT'S NAME ON THE
+  RIGHT, with "Today's work" over it on the day and the date on any other. Quiet on purpose:
+  six in holographic foil and rainbow were drawn first and were "terrible". The app's colour is
+  only on that line, a bar a set and a record.
   THE EIGHTEEN STORY STICKERS (`LF_TK`, `lfTk`) take the app colour as an ACCENT, on
   request: each keeps colours of its own and the record above all is in the app's; only
   Fire and Chrome are lettered in it whole. The real icon is on the three a phone would
@@ -293,7 +327,16 @@ Single-file apps that share a design system:
   THE MONTH STILL PLAYS IN THE APP (`lfWrapDraw`, `lfShPen`): that is a recap, not a share.
   THE ACCENT HAS TO BE EARNED, on request: on the words it is the kg and a record,
   never a name or an hour. A glow on names, rings, stars and rows was "way too much".
-  ITS SITE IS THE EARTH AT NIGHT (`solva/world.html`), on request: one page scrolled
+  ITS SITE IS GLOW (`solva/index.html` with `site.js`, `site.css`, `data.js`, `words.js`,
+  `month.js`), live on solvas.app since 26 December 2026, on request: a black page that
+  scrolls, one ember light behind the part being read, ashes, and every feature a small
+  thing to press made of the app's own screens and words. No anatomy, no little figures, no
+  part pinned and played like a video, never a page full of orange, no icon over a heading.
+  In the cycle part the symptoms go round the ring as the app's own icons, and the one
+  tapped comes to the front as a card, on request. A photo tried under a share card is drawn
+  on the page and sent nowhere. The Earth below was the site before: its files are still
+  here, `tools/instagram` and the ads use some of them, and nothing links to it.
+  THE SITE BEFORE WAS THE EARTH AT NIGHT (`solva/world.html`), on request: one page scrolled
   through, where the phone comes apart and goes back together, turns into a shooting star,
   and the app's parts come out of it one by one; it ends on the icon in a ring of light with
   Solva sliding out. It opens in ember, on request, as the app does. On a phone it has a
@@ -500,8 +543,8 @@ Single-file apps that share a design system:
   unavailable, never a server), and the website has no button at all.
   `fuSayParse` turns the words into foods and amounts, `fuSayFind` matches
   each on the phone alone (what you had, what you typed in, the built-in
-  list, the cooked one unless raw is said; a word said has to START a word
-  of the name), and `fuSaySheet` shows it, ticked, to log in one press:
+  list, the cooked one unless raw is said; a word said has to BE a word of
+  the name, one or many), and `fuSaySheet` shows it, ticked, to log in one press:
   never logged unseen. A row opens the food's amount page, which offers
   another food through the add page as a picker (`pk.into === 'say'`). A
   pause of 2.4 s ends the listening, as does the mic. Chosen off pictures:
@@ -574,7 +617,58 @@ Single-file apps that share a design system:
   (`items.touched`), and the line under the list says which happened: read by
   the AI, the same way, no food, spent, or unreachable. A removal it reads
   opens the remove page with the names handed over whole (`o.names`), never as
-  a sentence to split again. The switch is Voice AI, in Settings on You.
+  a sentence to split again. The switch is AI, in Settings on You: in the app always, on the
+  website once it has been allowed there.
+  A SHEET OVER A SHEET HAS ITS SHADE OVER THE FIRST (`.fu-scrim.is-on`), and a question is asked once
+  (`fuAskS`), found by a check asked for as "opens, closes cleanly, nothing overlaps": Leave without
+  saving read as more of the card behind it, every button on that card still pressed, and a double tap
+  left a second one on the main screen. THE SCANNER FADES OFF WHAT IS ALREADY UNDER IT (`api.close`,
+  `api.cancel`, `fuScanOver`): the page goes back first, whole, or You showed through between. What the
+  server would refuse (over 105 g in 100 g) is refused on the card, never called saved and then taken
+  back under the camera; one it still refuses opens to be fixed when scanned again. ONE CAMERA AT A TIME:
+  a second Scan label took the first one's place in `scanHost`, and Save and Cancel on the one in view
+  did nothing, so `whenClear` answers cancelled rather than put a second one up.
+  BESIDE A SMALL MENU IS NOWHERE (`.fu-popx` takes the click itself): it closed as the finger landed, so
+  the tap went on to what was under it, and beside Which meal? that was Log. And the second half of a
+  double tap never drags a bar that came up under it, which is why a pointerdown is watched as well as a
+  click: Food goal tapped twice moved the Macro balance with nothing said. Solva's questions dim the sheet
+  they are over the same way (`lfSheet`'s `over`). All of it was run in WebKit 16.4 to 26 before it shipped.
+  SCAN MY PANTRY (`fuPantry`, `fuPanCard`, `S.pan`), on request, built as drawn: Products on You is a
+  page of its own, how many this phone has added, a list, and one button. It scans; one Solva Food or
+  Open Food Facts has says so and the scanner stays; one nobody has opens the label camera, then the
+  front, then a small card, and Save and scan next puts the scanner back saying what was saved (`title`
+  and `note` on `scanBarcode`). Per 100 g always, nothing logged and nothing kept in your foods. A press
+  on one in the list fixes it and sends it again; Not added is one the server would not have. It took
+  the place of Enter macros' `seed` way. A separate agent went over it before it shipped, on request, and
+  these came of that: NO SIGNAL IS NOT NOBODY HAS IT (`fuLookOut`'s `sure`), since saving over a miss
+  wrote over what somebody had already added; the scanner stays up through a run (`stay`), and the phone's
+  own never reads the one just done again (`skip`); leaving with something typed asks; a drink goes by
+  100 ml; and ENERGY TYPED THAT CANNOT BE KCAL IS READ AS KJ (`guess`), because packs here lead with kJ
+  and 265 typed in a kcal box went out four times over. ONLY ONCE ALL FOUR BOXES ARE IN, and by which unit
+  is nearer the macros: asked after each box, a right 89 became kJ on the way. A box left empty is asked
+  for. The words on a button are rewritten only when they change, or the tap that leaves a box is lost.
+  A figure ten times out is only named where the serving could
+  hold it (`fuMacroCheck`): 20 g of protein in 100 g was offered as 200.
+  A REAL FOOD ONE LETTER FROM ANOTHER IS NOT A MISTAKE: "2 beers" was a rump steak and "pasties" pasta,
+  ticked. Sure is judged on the singular, and the front of `TYPO_X` is the ones seven hundred food words
+  turned up. A WORD SAID HAS TO BE A WHOLE WORD OF THE NAME
+  (`fuSayWordRe`), where it only had to start one: rums were rump, peas peanut butter, rolls rolled oats; and
+  one that is another food by itself has to be what the name ends on (`SAY_MOD`: olives are not olive
+  oil, cream not full cream milk). A ham and cheese sandwich is one sandwich (`SAY_BUN`); commas or a count make Enter the meal;
+  the row waits for a pause, since half a word is another food, and its total says what it leaves out.
+  A WHOLE MEAL CAN BE TYPED, on request, off another app's adverts ("Type it. Don't worry about
+  typos"): `fuTypeMeal` reads the search box with the voice's own reader, and where it holds more
+  than one thing or an amount one row (`#fuTypeGo`) goes over the results and opens the same list
+  (`fuSaySheet`, `o.typed`). It is offered and never in place of the search, since "ben and jerrys"
+  is one food; Enter takes it where an amount was typed or every food in it is known.
+  A WORD SPELT WRONG (`fuTypo`) IS PUT RIGHT ONLY WHERE IT WAS TYPED, never in what the phone heard,
+  whose words are spelt already. One letter out in five or more is sure; one in four or two in eight
+  is a guess, shown as the closest match and never ticked, or milo is milk and cheezels cheese. One
+  food misspelt is Did you mean over what is on the phone; the box and the online search keep the
+  letters typed, and the corrected words are searched only on a press.
+  WATER SAID OR TYPED IS WATER (`fuSayWater`): a row of its own on the list, a glass 250 ml, a
+  bottle 600, and logged to the day with the foods, one Undo for both. Coconut and tonic water are
+  foods.
   A NAME SAID WITH ITS CALORIES IS A FOOD, NOT A QUICK ADD, by the rules alone:
   "pizza 800 calories 30 protein" was logged as 800 with the pizza thrown away.
   It is a new food with exactly the figures said (`fuSayNewFood`), kept as one
@@ -828,7 +922,7 @@ Single-file apps that share a design system:
   `fuIcoSeg` for picking one of a few, lit where it stands. You is one card of
   them, four across, where it was fourteen rows in three cards. Settings is a
   card in the middle (`fuSheet` with `mid`, `fuYouSet`): Units, Reminders, Food
-  search, Voice AI, Backup, Import, with the policy, terms, contact and credits
+  search, AI, Backup, Import, with the policy, terms, contact and credits
   as four quiet words at its foot. A small card opened from it takes its place
   and gives it back (`youOpen` is handed down and back). Also icons: every menu
   (`fuPopMenu`, a card with a heading and a shade), which meal (`fuMealTap`,
@@ -846,6 +940,13 @@ Single-file apps that share a design system:
   nothing here showed it. Found by running the page in Playwright's WebKit, old versions
   included, from a throwaway workflow on GitHub's machines: the way to ask an iPhone from here.
   Solva's `.lf-sheet.is-mid` had the same rule and the same fault (build 300, on the App Store, has it) and takes the same line.
+  HOW A SESSION FELT AGAINST THE FOOD OF THE DAY BEFORE, on request, chosen off four pictures: under
+  Training on Progress, one line (`fuFeltCard`) and a press for the rest in the middle. Solva sends
+  ONE MARK A DAY, `f`, 1 strong or 2 weak or fatigued, both being neither, and only on `FU.f`: a new
+  connection is told before it connects, a phone connected from before is asked once under the feel
+  buttons, and the switch is under Solva Food on You. What was eaten never leaves the food app.
+  Nothing until five of each, and a difference is named only where it is a tenth and twice the
+  standard error; short of that it says they were about the same.
   PROGRESS IS ONE BIG CHART AND THE ICONS CHANGE IT, on request, chosen off three drawn over
   the real page (icons that open pop-ups, this, and six small charts). It was six cards of
   charts down two screens. `fuProgAll` works the six out for the range, `fuProgHero` draws the
