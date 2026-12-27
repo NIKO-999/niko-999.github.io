@@ -151,6 +151,14 @@ Single-file apps that share a design system:
   week as seven bars in their colour. The thirty days and the weeks you have both
   kept are on their page. `frWk7` finds where a friend's thirty days end from
   their last workout, because they end on the day their phone sent them.
+  NOTHING INSIDE THE RING MOVES ONCE IT HAS SWEPT IN, on report ("kind of laggy"): the
+  glow on whoever was in front pulsed, and a loop inside the svg redraws the whole card
+  sixty times a second for as long as the tab is open (182 redraws in three seconds, 6
+  now). The light at the tip of somebody training (`.fr-rg-p`) sits over the svg and
+  moves by transform and opacity alone. The glow is a picture of its own over the rings
+  (`.fr-rg-gl`), drawn once and faded in as they land, never a blur on an arc that is
+  sweeping. And your medals for friends are worked out once a record (`frBgAll`): opening
+  the tab went through every set ever logged, twice, before it drew anything.
   A HOLD, AN ASSISTED LIFT AND A BADGE'S UNIT, on report. Reps stop at 50 and a
   hold's seconds at 600 (`lfRepMax`, by id or by name, since a stored set says
   nothing else); past 50 they add nothing to reps or volume. On an assisted lift
@@ -904,7 +912,9 @@ Single-file apps that share a design system:
   `fuMacBars`). THE RING IS A PRESS, on request: it opens a card in the middle
   (`fuCalSheet`, figures from `fuCalFigs`) with Eaten, Food goal, Training and
   the cheat day, an icon each; the figures go to the diary, the goals and Solva,
-  and the slice lights. An arrow under the ring that dropped the same four down
+  and the slice lights. PAST THE GOAL IT SAYS WHAT WAS EATEN, on request ("the actual
+  calories consumed"), where it said how far over; up to it, what is left. The widgets
+  say the same. An arrow under the ring that dropped the same four down
   the page was built first and replaced by it. The week is seven letters with a mark each, a dash under the
   day shown, and the day's own name (`#fuDates`) turns them into their dates
   with the weeks before behind an arrow; the day arrows went. The streak is a
