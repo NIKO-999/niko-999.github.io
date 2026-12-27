@@ -61,8 +61,8 @@ Single-file apps that share a design system:
   locked the others (`lfLive`, `act.cur`, `act.co`). Ticking a set makes it current
   until it is finished; opening another to look moves nothing. Sets in a second one
   while the first is part way light both, and going back and forth asks in a
-  pop-up in the middle, once a pair (`lfSsOffer`), and never makes one itself. The ring icon where the pin was switches to
-  that one alone, or lets it go. Nothing is locked. Soft, still, picked over a
+  pop-up in the middle, once a pair (`lfSsOffer`), and never makes one itself. The ring icon that chose it by hand
+  was taken out on request. Nothing is locked. Soft, still, picked over a
   stronger one. A finished exercise goes to the bottom in the same movement that
   brings the next one up: a second movement later logged the wrong set. The Watch and the lock screen follow the current one.
   How long is one row: 20, 30, 45, 60 and Other.
@@ -192,6 +192,9 @@ Single-file apps that share a design system:
   new scroll ends. `lfName` in `lift/` is the only place it is given a face (`LF_NM` the
   figures); the photos, the month and the backs of the medals all ask it. Printed or
   engraved it has no light. Never SOLVA.
+  THE ASH IS NEAR BLACK AND THE APP'S COLOUR IS THE STARS IN IT, on request (`lfAsh.put`, tone 3). The light
+  at the foot of a workout is your rest running (`lfRestLit`), strongest once you are over, and never passes the middle. A WORKOUT IS THE
+  WHOLE SCREEN, on request, where it was a sheet: the arrow at its top left puts it away and the bar brings it back.
   APPEARANCE IS THE ICONS AND NOTHING ELSE, on request: move along and the app changes under it. Your name
   and your colour bar are in Friends (`lfMeSheet`, the pencil by the plus, and your own page), the Christmas
   switch is with the others behind More. SOLVAS IS PUT AWAY for now, on request: nothing offers it and whoever

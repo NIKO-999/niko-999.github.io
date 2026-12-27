@@ -642,10 +642,7 @@ const freeze = (at) => `(() => {
     await page.reload(); await page.waitForTimeout(500);
     await page.evaluate(() => { if (!document.querySelector('.lf-session')) document.querySelector('#lfGo').click(); }); await page.waitForTimeout(900);
     ok('both are still lit, and open, after the app is closed and opened', await lit() === want(A, B) && await card(A).evaluate((e) => !e.classList.contains('is-fold')) && await card(B).evaluate((e) => !e.classList.contains('is-fold')), await lit());
-    await open(C); await card(C).locator('.lf-pin').click(); await settle(page);
-    ok('the icon on a third switches to that one alone, and what was logged stays', await lit() === C && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.filter((e) => e.sets.some((q) => q.ok)).length) === 2, await lit());
-    await card(C).locator('.lf-pin').click(); await settle(page);
-    ok('pressing it again lets it go', await lit() === '' && await page.locator('.lf-session .lf-pin[aria-pressed="true"]').count() === 0);
+    ok('there is no icon for choosing it by hand', await page.locator('.lf-session .lf-pin').count() === 0);
     ok('no exercise is ever locked', await page.locator('.lf-session .is-lock').count() === 0);
     await tick(B); await tick(A);
     ok('ticking lights them again', await lit() === want(A, B), await lit());
