@@ -227,6 +227,10 @@ Single-file apps that share a design system:
   number, lit from inside like the line under it (a flat orange one was not enough of the theme), filled when logged and an outline when
   expected; a flat pill, then a band of light, came first. A rest day is a small white light. And the week has its dates, today lit, and the weight moved beside each tick. In the week in review red is only for a week
   short of its workouts; workouts done and sets short is not red.
+  EVERY BAR, DOT AND CHOICE IS THAT SAME LIGHT, on request ("replace anything that has the old look to match the new look"): one block
+  at the end of the styles, THE LIGHT. A bar is a hair-thin track and a line white where it has got to, a day a short line, and what is
+  picked a white word over a line, never a grey pill. Gradients only, so it cannot lag, and `--lc` for a thing with a colour of its own.
+  A new bar or dot joins that block. Friends' ring, share cards and medals keep theirs.
   FRIENDS: the ring smaller with who is winning beside it, and a person is a name, what they wear, 3/6, and the week as seven bars under the name.
   APPEARANCE IS THE ICONS AND NOTHING ELSE, on request: move along and the app changes under it. Your name
   and your colour bar are in Friends (`lfMeSheet`, the pencil by the plus, and your own page), the Christmas
