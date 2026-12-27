@@ -3239,7 +3239,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
           const tr = document.querySelector('#lfCyTr'), trb = eff(tr);
           out[face] = { big: R(col('#lfCyCard .lf-cy-h'), cb), small: R(col('#lfCyCard small'), cb), sub: R(col('#lfCyCard .lf-cy-s'), cb), bm: segc('.is-m'), bo: segc('.is-o'), neu: neu, mk: R(px(getComputedStyle(document.querySelector('.lf-cyr-at')).stroke).slice(0, 3), cb), today: R(px(getComputedStyle(tday).color).slice(0, 3), tdb), day: R(px(getComputedStyle(pday).color).slice(0, 3), eff(pday.closest('.lf-card'))), trt: R(col('#lfCyTr b'), trb), trp: R(col('#lfCyTr p'), trb) };
         } else {
-          const cell = document.querySelector('.lf-cell.is-cyp:not(.is-on)'), grid = cell.closest('.lf-card'), gb = eff(grid), pb = over(px(getComputedStyle(cell.querySelector('.lf-cym')).backgroundColor), gb), pt = px(getComputedStyle(cell).color).slice(0, 3);
+          const cell = document.querySelector('.lf-cell.is-cyp:not(.is-on)'), grid = cell.closest('.lf-card'), gb = eff(grid), pb = gb /* a drop over the number, on request: nothing is behind it */, pt = px(getComputedStyle(cell).color).slice(0, 3);
           const subE = document.querySelector('.lf-cy-sub'), subC = px(getComputedStyle(subE).color).slice(0, 3);
           out[face] = { num: R(pt, pb), dot: R(cy, gb), ovu: R(cyo, gb), line: R(subC, eff(subE)) };
         }
