@@ -988,7 +988,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const lc = await browser.newContext(PHONE);
     await lc.addInitScript(() => localStorage.setItem('fuel2.frshow.v1', '1'));
     const now = Date.now(), d = new Date(), td = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    const seed = { unit: 'kg', tour: true, setup: true, wo: [{ id: 'w1', d: td, s: now - 3600e3, e: now, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 100, r: 5 }, { w: 100, r: 5 }, { w: 100, r: 5 }] }] }], bw: [{ d: td, kg: 80 }] };
+    /* run on a Sunday evening, Solva's week in review came up over the button this presses */
+    const seed = { unit: 'kg', tour: true, setup: true, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [{ id: 'w1', d: td, s: now - 3600e3, e: now, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 100, r: 5 }, { w: 100, r: 5 }, { w: 100, r: 5 }] }] }], bw: [{ d: td, kg: 80 }] };
     await lc.addInitScript(`window.__lfNoIntro = 1; (() => { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); })();`);
     const lputs = [];
     await lc.route(WORKER + '/**', (r) => { if (r.request().method() === 'PUT') lputs.push(r.request().postData()); return viaWorker(r); });
