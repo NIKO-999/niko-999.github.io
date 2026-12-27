@@ -680,6 +680,14 @@ Single-file apps that share a design system:
   Settings and only where the phone can listen: one press listens, a pause ends it, and the list is up to be checked. Its
   look is to be OUR OWN AND NOT THAT PICTURE'S, on request, and it is to ask out loud in a voice that is not like Siri,
   with voices to pick in Settings: none of those three is built yet.
+  THE MICROPHONE ANSWERS AS WELL AS LOGS, on request ("just use it to ask for stats from the past 3 months", "as well as
+  logging"): `fuStatRead` reads a question by rules, `fuStatWhen` the time in it, `fuStatAns` answers from this phone's own
+  record and never changes anything. Voice that ran every setting was offered and narrowed to this. The figures are Progress's
+  own (an average is over the days with food on them, three months is 90 days), and the suite holds the two equal. NOT SURE IT
+  IS A QUESTION MEANS IT IS FOOD: with no question word, every word has to be one of a question's (`ST_FILL`). "And protein"
+  changes the last question (`fuStatNext`). What it cannot read goes to the free AI only once that is allowed, WHICH ONLY PUTS
+  THE QUESTION IN PLAIN WORDS (`ask` from `/v1/ai/food`), read again by the same rules: it never sees or says a figure of
+  theirs, and a number it added is refused. `tests/fixtures/fuel2-ask.json` is each question with how it reads.
   WATER SAID OR TYPED IS WATER (`fuSayWater`): a row of its own on the list, a glass 250 ml, a
   bottle 600, and logged to the day with the foods, one Undo for both. Coconut and tonic water are
   foods.

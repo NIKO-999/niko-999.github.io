@@ -207,6 +207,22 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-orbm { position: absolute; left: 39%; bottom: 8%; width: 22%; aspect-ratio: 1; min-width: 60px; padding: 0; border-radius: 50%; background: color-mix(in srgb, var(--log) 7%, #0a0e1c); border: 2px solid color-mix(in srgb, var(--log) 70%, #ffffff33); display: grid; place-items: center; }
 .fu-orbm .fu-wv { gap: 4px; height: min(40px, 11vw); } .fu-orbm .fu-wv i { width: 3.5px; border-radius: 3px; }
 .fu-orba { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.74); } .fu-orba .fu-ic { width: 18px; height: 18px; }
+.fu-orbs { --dy: 0px; --fy: 0px; } .fu-orbs .fu-orba { transition: transform .5s cubic-bezier(.2, .8, .2, 1); } .fu-orbs.is-ans .fu-orba { transform: translateY(calc(var(--fy) - var(--safe-b))); } .fu-orbm, .fu-orbm .fu-wv { transition: opacity .25s; }
+/* the answer: one figure, a line under it, the stretch as thin bars, the rest a quiet list */
+.fu-orbs.is-up.is-ans .fu-orbw { transform: translateY(calc(var(--dy) - var(--safe-b))) scale(.27); } .fu-orbs.is-ans .fu-orbt { opacity: 0; }
+.fu-orbs.is-ans .fu-orbm { left: 0; bottom: 0; width: 100%; background: none; border-color: transparent; } .fu-orbs.is-ans .fu-orbm .fu-wv { height: 38%; gap: 13px; } .fu-orbs.is-ans .fu-orbm .fu-wv i { width: 11px; border-radius: 9px; }
+.fu-ans { position: absolute; top: calc(var(--safe-t) + 60px); bottom: calc(var(--safe-b) + 186px); left: 0; right: 0; margin: 0 auto; max-width: 440px; padding: 0 28px; display: flex; flex-direction: column; justify-content: safe center; overflow-y: auto; scrollbar-width: none; animation: fuAnsIn .5s .12s var(--ease) both; } .fu-ans::-webkit-scrollbar { display: none; }
+.fu-ans.is-off { opacity: 0; transition: opacity .2s; animation: none; } @keyframes fuAnsIn { from { opacity: 0; transform: translateY(14px); } }
+.fu-ans > * { flex: none; } .fu-ansq { margin: 0 0 14px; font-size: 14px; line-height: 1.35; color: rgba(255,255,255,.62); text-align: center; }
+.fu-ansb { margin: 0; text-align: center; line-height: 1.05; } .fu-ansb b { font-size: 58px; font-weight: 650; letter-spacing: -.035em; } .fu-ansb b.is-w { font-size: 34px; letter-spacing: -.02em; overflow-wrap: anywhere; } .fu-ansb span { font-size: 18px; font-weight: 600; color: rgba(255,255,255,.8); }
+.fu-anss { margin: 8px 0 0; text-align: center; font-size: 15px; line-height: 1.4; color: rgba(255,255,255,.72); }
+.fu-ansc { --ab: color-mix(in srgb, var(--log) 72%, #ffffff); position: relative; display: flex; align-items: flex-end; gap: clamp(4px, 1.6vw, 8px); height: 104px; margin-top: 24px; } .fu-ansc.is-a { --ab: #6fb7ff; } .fu-ansc.is-l { --ab: #a99bff; }
+.fu-ansc i { flex: 1; max-width: 34px; margin: 0 auto; border-radius: 5px; background: color-mix(in srgb, var(--ab) 46%, #10131f); transform-origin: bottom; animation: fuAnsB .55s calc(.2s + var(--i) * 22ms) var(--ease) both; } .fu-ansc i.is-lit { background: var(--ab); } .fu-ansc i.is-none { background: rgba(255,255,255,.14); } @keyframes fuAnsB { from { transform: scaleY(0); } }
+.fu-ansc em { position: absolute; left: 0; right: 0; border-top: 1.5px dashed rgba(255,255,255,.34); }
+.fu-ansx { display: flex; justify-content: space-between; margin: 8px 0 0; font-size: 12px; color: rgba(255,255,255,.6); }
+.fu-ansl { position: relative; height: 104px; margin: 24px 6px 0 0; } .fu-ansl svg { width: 100%; height: 100%; overflow: visible; } .fu-ansl polyline { stroke: color-mix(in srgb, var(--log) 72%, #ffffff); } .fu-ansl i { position: absolute; right: -6px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #fff; }
+.fu-ansr { margin-top: 20px; } .fu-ansr > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 9px 0; font-size: 15px; } .fu-ansr > div + div { border-top: 1px solid rgba(255,255,255,.09); } .fu-ansr span { color: rgba(255,255,255,.72); min-width: 0; } .fu-ansr small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.6); } .fu-ansr b { font-weight: 600; white-space: nowrap; }
+.fu-ansr.is-cmp > div { display: grid; grid-template-columns: 1fr 84px 84px; } .fu-ansr.is-cmp b { text-align: right; } .fu-ansr.is-cmp b + b { color: rgba(255,255,255,.62); font-weight: 500; } .fu-ansr.is-cmp .is-h b { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.62); white-space: normal; }
 .fu-orbs :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 @media (prefers-reduced-motion: no-preference) {
   .fu-orb.is-big .a { animation: fuOrbA 26s linear infinite; } .fu-orb.is-big .b { animation: fuOrbA 38s linear infinite reverse; }
@@ -214,7 +230,7 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 }
 @keyframes fuOrbA { to { transform: rotate(360deg); } }
 @keyframes fuOrbW { from { transform: scaleY(.45); } to { transform: scaleY(1.12); } }
-@media (prefers-reduced-motion: reduce) { .fu-orbs, .fu-orbw { transition-duration: .01s; } }
+@media (prefers-reduced-motion: reduce) { .fu-orbs, .fu-orbw, .fu-orbs .fu-orba { transition-duration: .01s; } .fu-ans, .fu-ansc i { animation: none; } }
 
 /* ── today ── */
 .fu-dayhd { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
@@ -3978,17 +3994,376 @@ function fuOrbArt(big) {
   function g(k) { return '<g class="' + k + '">' + L.filter(function (l) { return l[5] === k; }).map(function (l) { return '<ellipse cx="100" cy="100" rx="' + l[0] + '" ry="' + l[1] + '" transform="rotate(' + l[2] + ' 100 100)" stroke-width="' + l[3] + '" opacity="' + l[4] + '"/>'; }).join('') + '</g>'; }
   return '<span class="fu-orb' + (big ? ' is-big' : '') + '" aria-hidden="true"><svg viewBox="0 0 200 200">' + g('a') + g('b') + '</svg></span>';
 }
+/* ═══════════ ASK FOR ANY FIGURE ═══════════
+   THE MICROPHONE ANSWERS AS WELL AS LOGS, on request ("use it to ask for stats from the past 3 months").
+   "How much protein did I average last month", "what did I eat yesterday", "how many times have I had pizza
+   since October". It is read by rules on the phone, answered from this phone's own record, and worked out the
+   way Progress works it out, so the two never say different things: an average is over the days with food on
+   them, and three months is the 90 days Progress calls that. WHAT IT NEVER DOES IS CHANGE ANYTHING.
+   A sentence it is not sure is a question is left to be food: no question word means every word in it has to
+   be one of a question's own. */
+var ST_NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fourteen: 14, twenty: 20, thirty: 30, sixty: 60, ninety: 90, hundred: 100, couple: 2, few: 3, half: 0.5 };
+var ST_MN = 'january|february|march|april|may|june|july|august|september|october|november|december', ST_DN = 'sunday|monday|tuesday|wednesday|thursday|friday|saturday';
+function fuStatNorm(s) { return fuSayPlain(s).replace(/[\u2018\u2019']/g, '').replace(/-/g, ' ').replace(/(\d),(\d{3})\b/g, '$1$2').replace(/[^a-z0-9. ]/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim()
+  /* "the third of December" */
+  .replace(new RegExp('\\b(' + ST_OD.slice().reverse().join('|') + ')( of (?:' + ST_MN + '))', 'g'), function (m, o, z) { return (ST_OD.indexOf(o) + 1) + 'th' + z; }); }
+var ST_OD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth', 'twenty first', 'twenty second', 'twenty third', 'twenty fourth', 'twenty fifth', 'twenty sixth', 'twenty seventh', 'twenty eighth', 'twenty ninth', 'thirtieth', 'thirty first'];
+function fuStatDay(k) { var d = parseYmd(k), y = d.getFullYear() !== today().getFullYear() ? ' ' + d.getFullYear() : ''; return k === tk() ? 'today' : k === ymd(addDays(today(), -1)) ? 'yesterday' : addDays(today(), -7) < d && d < today() ? 'on ' + DAYN[d.getDay()] : 'on ' + d.getDate() + ' ' + MON[d.getMonth()] + y; }
+/* THE TIME SAID, taken out of the sentence: { t: the rest, l: [{ a, b, n, only }] }, a and b the first and
+   last day, n how it is said back, only the days of the week it is about */
+function fuStatWhen(t) {
+  var T = today(), out = [], N = '(\\d+|' + Object.keys(ST_NUM).join('|') + ')(?: of)?', P = '(?:(?:over|in|during|for|from|across|of|within|on|at|to|with|and|than|through|throughout) )?(?:the |my )?', mon = addDays(T, -((T.getDay() + 6) % 7));
+  function num(x) { return fuSayHas(ST_NUM, x) ? ST_NUM[x] : +x; }
+  function mstart(y, m) { return new Date(y, m, 1); }
+  function add(a, b, n, only) { if (b > T) b = T; if (a > b) return false; out.push({ a: ymd(a), b: ymd(b), n: n, only: only || null }); return true; }
+  function one(d) { return add(d, d, fuStatDay(ymd(d))); }
+  function back(n, u) {
+    if (!(n > 0) || n > 400) return false;
+    if (u === 'year' && n === 0.5) { n = 6; u = 'month'; } if (u === 'fortnight') { n *= 2; u = 'week'; } if (u === 'night') u = 'day'; if (u === 'quarter') { n *= 3; u = 'month'; }
+    n = Math.max(1, Math.round(n));
+    var a = u === 'day' ? addDays(T, 1 - n) : u === 'week' ? addDays(T, 1 - 7 * n) : u === 'month' ? n <= 3 ? addDays(T, 1 - 30 * n) : new Date(T.getFullYear(), T.getMonth() - n, T.getDate() + 1) : new Date(T.getFullYear() - n, T.getMonth(), T.getDate() + 1);
+    return u === 'day' && n === 1 ? one(T) : add(a, T, 'over the past ' + (n === 1 ? u : n + ' ' + u + 's'));
+  }
+  function monthOf(name, y) { var m = ST_MN.split('|').indexOf(name), yy = y ? +y : T.getFullYear() - (m > T.getMonth() ? 1 : 0); return [yy, m]; }
+  function month(name, y) { var q = monthOf(name, y); return add(mstart(q[0], q[1]), addDays(mstart(q[0], q[1] + 1), -1), 'in ' + MON[q[1]] + (q[0] !== T.getFullYear() && y ? ' ' + q[0] : '')); }
+  function date(d, name, y) { var q = monthOf(name, y), x = new Date(q[0], q[1], +d); if (x > T && !y) x = new Date(q[0] - 1, q[1], +d); return +d >= 1 && +d <= 31 ? x : null; }
+  function dow(name) { var i = ST_DN.split('|').indexOf(name), n = (T.getDay() - i + 7) % 7 || 7; return addDays(T, -n); }
+  var U = '(day|night|week|fortnight|month|quarter|year)s?', DT = '(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (' + ST_MN + ')(?: (20\\d\\d))?', TD = '(' + ST_MN + ')(?: the)? (\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\d)(?: (20\\d\\d))?';
+  var R = [
+    [P + '(?:past|last|previous|prior) ' + N + ' ' + U, function (m) { return back(num(m[1]), m[2]); }],
+    [N + ' ' + U + ' ago', function (m) {
+      var n = Math.round(num(m[1])), u = m[2]; if (u === 'day' || u === 'night') return one(addDays(T, -n));
+      if (u === 'week' || u === 'fortnight') { var w = addDays(mon, -7 * n * (u === 'week' ? 1 : 2)); return add(w, addDays(w, 6), n + (n === 1 ? ' week' : ' weeks') + ' ago'); }
+      if (u === 'month') { var s = mstart(T.getFullYear(), T.getMonth() - n); return add(s, addDays(mstart(s.getFullYear(), s.getMonth() + 1), -1), 'in ' + MON[s.getMonth()]); }
+      return add(new Date(T.getFullYear() - n, 0, 1), new Date(T.getFullYear() - n, 11, 31), 'in ' + (T.getFullYear() - n)); }],
+    [P + 'day before yesterday', function () { return one(addDays(T, -2)); }],
+    [P + '(?:yesterdays?(?: (?:morning|arvo|afternoon|evening|night))?|last night)', function () { return one(addDays(T, -1)); }],
+    [P + '(?:past|last) (day|24 hours)', function () { return one(T); }],
+    [P + 'past (week|fortnight|month|quarter|year)', function (m) { return back(1, m[1]); }],
+    [P + '(this|last|previous) weekend', function (m) { var s = addDays(mon, m[1] === 'this' && T.getDay() % 6 === 0 ? 5 : -2); return add(s, addDays(s, 1), m[1] === 'this' ? 'this weekend' : 'last weekend'); }],
+    [P + '(?:this week(?: so far)?|week so far|current week)', function () { return add(mon, T, 'this week'); }],
+    ['(?:(?:than|to|with|and) )?(?:the )?week before(?: (?:that|last))?', function () { return add(addDays(mon, -14), addDays(mon, -8), 'the week before'); }],
+    ['(?:(?:than|to|with|and) )?(?:the )?month before(?: (?:that|last))?', function () { return add(mstart(T.getFullYear(), T.getMonth() - 2), addDays(mstart(T.getFullYear(), T.getMonth() - 1), -1), 'the month before'); }],
+    [P + '(?:last|previous) week', function () { return add(addDays(mon, -7), addDays(mon, -1), 'last week'); }],
+    [P + '(?:last|this|previous) fortnight', function () { return back(2, 'week'); }],
+    [P + '(?:this month(?: so far)?|month so far|current month)', function () { return add(mstart(T.getFullYear(), T.getMonth()), T, 'this month'); }],
+    [P + '(?:last|previous) month', function () { return add(mstart(T.getFullYear(), T.getMonth() - 1), addDays(mstart(T.getFullYear(), T.getMonth()), -1), 'last month'); }],
+    [P + '(?:last|this|previous) quarter', function () { return back(3, 'month'); }],
+    [P + '(?:this year(?: so far)?|year so far|year to date)', function () { return add(new Date(T.getFullYear(), 0, 1), T, 'this year'); }],
+    [P + '(?:last|previous) year', function () { return add(new Date(T.getFullYear() - 1, 0, 1), new Date(T.getFullYear() - 1, 11, 31), 'last year'); }],
+    ['(?:from|between) (?:the (?:start|beginning) of )?(' + ST_MN + ')(?: 20\\d\\d)? (?:to|and|until|till|through) (?:the end of )?(' + ST_MN + ')', function (m) { var z = monthOf(m[2]), a = monthOf(m[1]); if (a[0] > z[0] || a[0] === z[0] && a[1] > z[1]) a[0] = z[0] - 1; return add(mstart(a[0], a[1]), addDays(mstart(z[0], z[1] + 1), -1), 'from ' + MON[a[1]] + ' to ' + MON[z[1]]); }],
+    ['since (?:the )?' + DT, function (m) { var d = date(m[1], m[2], m[3]); return d && add(d, T, 'since ' + d.getDate() + ' ' + MON[d.getMonth()]); }],
+    ['since ' + TD, function (m) { var d = date(m[2], m[1], m[3]); return d && add(d, T, 'since ' + d.getDate() + ' ' + MON[d.getMonth()]); }],
+    ['since (?:the (?:start|beginning|end) of )?(?:last )?(' + ST_MN + ')', function (m) { var q = monthOf(m[1]); return add(mstart(q[0], q[1]), T, 'since ' + MON[q[1]]); }],
+    ['since (?:last )?(' + ST_DN + ')', function (m) { return add(dow(m[1]), T, 'since ' + DAYN[dow(m[1]).getDay()]); }],
+    ['since (?:new years?(?: day)?|the start of the year)', function () { return add(new Date(T.getFullYear(), 0, 1), T, 'this year'); }],
+    [P + DT, function (m) { var d = date(m[1], m[2], m[3]); return d && one(d); }],
+    [P + TD, function (m) { var d = date(m[2], m[1], m[3]); return d && one(d); }],
+    ['(?:in|for|of|during|over|last|this|back in|than|and|to|with|from|through|throughout) (?:last |this |the month of )?(' + ST_MN + ')(?: (20\\d\\d))?', function (m) { return month(m[1], m[2]); }],
+    ['(' + ST_MN.replace('march|', '').replace('|may', '') + ')s?(?: (20\\d\\d))?', function (m) { return month(m[1], m[2]); }],
+    [P + '(' + ST_DN + ')s', function (m) { return add(addDays(T, -89), T, 'on ' + DAYN[ST_DN.split('|').indexOf(m[1])] + 's', [ST_DN.split('|').indexOf(m[1])]); }],
+    [P + 'weekends', function () { return add(addDays(T, -89), T, 'on weekends', [0, 6]); }],
+    [P + '(?:weekdays|week days|work days)', function () { return add(addDays(T, -89), T, 'on weekdays', [1, 2, 3, 4, 5]); }],
+    ['(?:my|hows(?: the| my)?|how is the) (week|month|year)(?= (?:going|looking|been|go|doing)|$)', function (m) { return m[1] === 'week' ? add(mon, T, 'this week') : m[1] === 'month' ? add(mstart(T.getFullYear(), T.getMonth()), T, 'this month') : add(new Date(T.getFullYear(), 0, 1), T, 'this year'); }],
+    ['(?:(?:on|for|last|this|past|than|and|to|with|from) )*(' + ST_DN + ')', function (m) { return one(dow(m[1])); }],
+    [P + '(?:ever|all time|whole time|so far(?! today)|since (?:i|ive|we) (?:first )?(?:started|joined|began|been using|got)(?: (?:this|the app|using (?:this|it|the app)|tracking|logging))?|since the (?:start|beginning)|from the (?:start|beginning))', function () { var f = Object.keys(S.log).concat(Object.keys(S.wlog)).sort()[0] || tk(); return add(parseYmd(f), T, 'in all'); }],
+    ['(?:so far )?(?:(?:for|of|on|than|to|with) )?(?:todays?|tonight|this (?:morning|arvo|afternoon|evening)|right now|at the moment|the day)', function () { return one(T); }],
+    ['(?:over|in|for|during|across|within) (?:the )?' + N + ' ' + U, function (m) { return back(num(m[1]), m[2]); }],
+    ['(\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (week|month|year)s?', function (m) { return back(num(m[1]), m[2]); }]
+  ];
+  for (var i = 0; i < R.length && out.length < 2; i++) for (var g = 0; g < 2 && out.length < 2; g++) {
+    var m = t.match(new RegExp('(?:^| )' + R[i][0] + '(?= |$)')); if (!m) break;
+    var at = m.index, was = out.length; if (!R[i][1](m)) break;
+    if (out.length > was) out[was].at = at;
+    t = (t.slice(0, at) + ' '.repeat(m[0].length) + t.slice(at + m[0].length));
+  }
+  return { t: t.replace(/\s+/g, ' ').trim(), l: out.sort(function (x, y) { return x.at - y.at; }) };
+}
+/* what is asked about, and how. The first that fits is the one, but for the ones that can be asked together */
+var ST_AB = [['streak', /\bstreaks?\b|\bin a row\b/], ['cheat', /\bcheat(?:s|ed|ing)?(?: (?:days?|meals?))?\b/], ['w', /\bweigh(?:t|ed|s|ing|ins?)?\b|\bheavier\b|\blighter\b|\b(?:have i|did i|ive|i) (?:lost|lose|gained|gain|put on|dropped)\b|\b(?:losing|gaining)\b|\bbody ?weight\b/],
+  ['t', /\btrain(?:ed|ing|s)?\b|\bwork ?outs?\b|\bworked out\b|\bworking out\b|\bgym\b|\bsessions?\b|\bexercis(?:e|ed|ing)\b|\blift(?:ed|ing)?\b|\bburn(?:ed|t|ing|s)?\b/]];
+var ST_MA = [['k', /\b(?:calories?|cals?|kcals?|kilojoules?|kjs?|energy)\b/], ['p', /\bproteins?\b/], ['c', /\bcarb(?:s|ohydrates?)?\b/], ['f', /\bfats?\b/], ['a', /\bwater\b|\bdrink(?:ing)?\b|\bdr[au]nk\b|\bhydrat(?:ed|ion)\b|\bfluids?\b/]];
+var ST_SUM = /\bstat(?:s|istics)?\b|\bsummar(?:y|ise|ize)\b|\boverview\b|\brun ?down\b|\brecap\b|\breport\b|\brun (?:me )?through\b|\bwalk me through\b|\bdashboard\b|\bnumbers\b|\bprogress\b|\bon track\b|\bhow (?:am i|have i been|did i|was i|ive been|im|i am) (?:doing|going|tracking|looking|do|go|been|travelling)\b|\bhow(?:s| is| was| did| has| are)?(?: (?:my|the|things|it|everything))?(?: (?:day|week|month|year|diet|food|eating|nutrition))?(?: been)? (?:going|looking|look|go|doing|been)\b|\bhow(?:s| is| was) (?:my|the)?(?: (?:day|week|month|year|diet|food|eating|nutrition))?$/;
+var ST_H = [['cmp', /\bcompar(?:e|ed|ison|ing)\b|\bversus\b|\bvs\b|\bthan\b|\bagainst\b/], ['hit', /\b(?:hit|hitting|reach|reached|reaching|meet|meeting|met|on target|on goal|on my goal|made|make|enough|stuck|stick|stayed|stay)\b/], ['over', /\b(?:go|went|gone|been|was|am i|going) (?:over|above|past)\b|\bover (?:my |the )?(?:goal|target|limit|calories)\b|\bovereat(?:en|ing)?\b|\boverate\b/], ['under', /\b(?:go|went|gone|been|was|am i|going) (?:under|below)\b|\bunder (?:my |the )?(?:goal|target|limit|calories)\b/],
+  ['left', /\bleft\b|\bremain(?:s|ing)?\b|\bto go\b|\bcan i (?:still )?(?:eat|have|drink)\b|\bdo i (?:still )?(?:need|have to)\b|\bshould i\b|\bi still (?:need|have)\b|\bam i allowed\b|\bstill need\b/], ['goal', /\b(?:goals?|targets?|limit)\b/],
+  ['days', /\bhow (?:many days|often)\b|\bhow many times\b|\bnumber of (?:days|times)\b|\bhow consistent\b/], ['last', /\blast time\b|\bwhen(?: did| was| have)?\b|\bdid i last\b/], ['dow', /\b(?:day of the week|weekday|which days|what days|days of the week)\b/],
+  ['hi', /\b(?:highest|most|biggest|best|max(?:imum)?|peak|largest|record|longest|heaviest)\b/], ['lo', /\b(?:lowest|least|worst|min(?:imum)?|smallest|lightest|fewest)\b/], ['tot', /\b(?:totals?|altogether|all up|in all|all together|combined)\b/], ['avg', /\b(?:averag(?:e|es|ed|ing)|avg|mean|usually|normally|typically|per day|a day|daily|each day|every day|on a day)\b/],
+  ['burn', /\bburn(?:ed|t|ing|s)?\b/], ['chg', /\b(?:lost|lose|losing|gain|gained|gaining|change|changed|changes|changing|difference|dropped|put on|trend|trending|heavier|lighter|up or down|gone up|gone down|going up|going down)\b/]];
+/* words that say nothing by themselves, and the ones a question can be made of with no question word in front */
+var ST_FILL = /^(i|im|ive|id|my|me|we|the|a|an|of|in|on|at|to|for|and|or|is|was|are|were|am|be|been|being|do|did|does|have|had|has|having|get|got|getting|it|its|that|this|there|so|far|with|from|by|per|day|days|week|weeks|weekly|month|months|monthly|time|times|much|many|how|hows|what|whats|which|whens|when|who|why|where|tell|show|give|see|please|just|now|today|current|currently|actual|actually|really|still|more|any|some|all|total|average|intake|number|figure|figures|amount|count|eat|eats|ate|eaten|eating|food|foods|foodwise|log|logged|logging|logs|track|tracked|tracking|consume|consumed|consuming|take|taken|taking|took|drink|drank|drunk|calorie|calories|macros?|kilos?|kgs?|kilograms?|pounds?|lbs?|grams?|litres?|liters?|minutes?|hours?|good|well|bad|look|looks|like|over|up|down|out|as|about|usual|breakdown|break|figure|need|needs|can|could|should|would|will|if|not|yet|than|compared|last|first|goal|target|day|consistent|consistently|gone|went|go|going|again|long|big|low|high|weighing|scale|scales|solva|then|between|each|every|only|also|since|one|date|exactly|roughly|body|own|right|ok|days|entries|meals?|diary|average|lately|recently|normally|dont|didnt|havent|thing|things|stuff|because|across|during|ones)$/;
+var ST_LEAD = /^(?:(?:hey|hi|ok|okay|um+|uh+|er+|so|and|also|please|solva|food|can you|could you|would you|will you|can i (?:see|get|have)|i want(?: you)? to(?: know| see)?|i wanna (?:know|see)|id like(?: you)? to(?: know| see)?|id like|do you know|tell me|show me|give me|get me|let me (?:know|see)|let me|i need|pull up|bring up|what about|how about|just|quickly|alright|well|yeah|a|the|about) )+/;
+function fuStatRead(text) {
+  var t0 = fuStatNorm(text), lead = (t0.match(ST_LEAD) || [''])[0], t = t0.slice(lead.length), asked = /tell me|show me|give me|get me|know|see|pull up|bring up|what about|how about|let me/.test(lead);
+  if (!t || t.length > 200 || SAY_HI.test(t0)) return null;
+  var QW = /^(how|hows|what|whats|when|whens|which|did|have i|havent i|am i|was i|were|do i|does|is my|is there|are my|was my|has my|have my|compare|average|run (?:me )?through|walk me|summari[sz]e|why|where|who)\b/, W = fuStatWhen(t), r = W.t, meal = '', qw = QW.test(t) || QW.test(r.replace(ST_LEAD, ''));
+  /* "what I had for lunch was a burger" is a burger */
+  if (/^what (?:i|we|ive|weve) .*\b(?:was|were|is|are)\b .*[a-z]/.test(t) || /^how (?:about|good)\b/.test(t)) return null;
+  /* the calories in a food: asked of the food, not of the days */
+  var inn = t.match(/^(?:how (?:much|many)|whats?(?: is| are)?|do you know)? ?(?:the )?(?:(calories|cals|kcal|kilojoules|kj|energy|protein|carbs|carbohydrates|fat|macros|nutrition)(?: (?:is|are)(?: there)?| and [a-z]+)? ?)?(?:in|for|of|is in|are in) (?:a |an |the |one |some )?(.+)$/) || t.match(/^how (?:much|many) (calories|cals|kcal|kilojoules|kj|energy|protein|carbs|fat) (?:does|do|has|is|are|would) (?:a |an |the |one )?(.+?)(?: (?:have|has|got|contain|contains|be|worth))?(?: in (?:it|them))?$/);
+  if (inn && !/\b(?:i|ive|my|we)\b/.test(t)) {
+    var x = fuStatWhen(inn[2] || '').t.split(' ').filter(function (w) { return w && !ST_FILL.test(w); });
+    if (x.length && !W.l.length && (inn[1] || /^whats? (?:is )?in /.test(t))) return { ab: ['in'], food: inn[2], of: (ST_MA.filter(function (m) { return m[1].test(inn[1] || ''); })[0] || ['k'])[0], w: null, h: '' };
+  }
+  r = r.replace(new RegExp('(?:^| )(?:(?:for|at|from|in|during|on|with) )?(?:my |the )?(' + SAY_MEALW + ')(?= |$)'), function (m, w) { meal = fuSayMealK(w); return ' '; }).replace(/\s+/g, ' ').trim();
+  /* "under 2000 calories", "at least 150 grams of protein": a figure of your own to count the days against */
+  if (/\b(?:train(?:ing)?|rest|gym|workout) days\b|\bdays i (?:train|rest|work ?out|dont train)\b/.test(r) && /\b(?:eat|ate|eating|calories|protein|carbs|more|less)\b/.test(r) && !/how many/.test(r)) return { ab: ['vs'], h: '', w: W.l[0] || null };
+  /* a stretch of time and nothing else is all of it */
+  if (!r && W.l.length === 1 && W.l[0].a !== W.l[0].b) return { ab: ['sum'], h: '', w: W.l[0] };
+  var th = null; r = r.replace(/\b(over|above|more than|under|below|less than|fewer than|at least)(?: about)? (\d+(?:\.\d+)?) ?(k\b)?(?:grams?|g)?(?: of)?/, function (m, w, n, k) { th = { up: !/under|below|less|fewer/.test(w), n: +n * (k ? 1000 : 1) }; return ' '; }).replace(/\s+/g, ' ').trim();
+  var ab = [], h = '', hs = {}, left = r;
+  /* these two are said with the time, whose own "over" and "than" were taken out with it */
+  if (/\b(?:go|went|gone|going) over\b/.test(t)) hs.over = 1, h = 'over'; else if (/\bcompar|\bversus\b|\bvs\b|\bthan\b/.test(t) && !th) hs.cmp = 1, h = 'cmp';
+  ST_H.forEach(function (x) { if (x[1].test(r) && !(th && x[0] === 'cmp')) { hs[x[0]] = 1; if (!h) h = x[0]; } });
+  ST_AB.forEach(function (x) { if (!ab.length && x[1].test(r)) ab = [x[0]]; });
+  var ma = ST_MA.filter(function (x) { return x[1].test(r); }).map(function (x) { return x[0]; }); if (/\bmacros?\b/.test(r)) ma = ['p', 'c', 'f'];
+  if (ma.length && (!ab.length || ab[0] !== 't' && ab[0] !== 'streak')) ab = ab[0] === 'w' && !/\bweigh|body ?weight/.test(r) ? ma : ab.concat(ma);
+  if (ab[0] === 't' && ma[0] === 'k' && !hs.burn && !/\btrain|\bwork|\bgym/.test(r)) ab = ma;
+  if (!ab.length && (ST_SUM.test(r) || W.l.length && ST_SUM.test(t))) ab = ['sum'];
+  var list = /^(?:what|which|whats)(?: foods?| meals?| things?)? (?:did|have|do|had) i (?:usually |normally |mostly |always |already )?(?:eat|ate|eaten|have|had|log|logged|been eating)\b|^what (?:i|ive) (?:ate|had|eaten|logged)\b|\b(?:foods?|meals|diary|eaten|eating) (?:list|diary)\b|^(?:what|which) foods?\b|\bmost (?:common|logged|eaten) foods?\b|\bfoods? (?:do i|did i|have i|i)\b|^(?:everything|all|the foods?|foods?|meals|diary)(?: that)?(?: i(?:ve)?(?: ate| had| eaten| logged)?)?$/.test(r);
+  if (list && (!ab.length || /\bfoods?\b/.test(r) && ab.length === 1 && 'kpcf'.indexOf(ab[0]) >= 0)) return { ab: ['list'], of: ab[0] || '', w: W.l[0] || null, meal: meal, h: hs.hi ? 'hi' : '' };
+  /* what is left over once every word of the question is out of it is a food: "how many times did I have pizza" */
+  ST_AB.concat(ST_MA, ST_H).forEach(function (x) { left = left.replace(new RegExp(x[1].source, 'g'), ' '); }); left = left.replace(new RegExp(ST_SUM.source, 'g'), ' ');
+  var more = left.split(' ').filter(function (w) { return w && !ST_FILL.test(w); });
+  var ate = /\b(?:have|had|eat|ate|eaten|eating|having|drink|drank|drunk|drinking|order|ordered|get|got)\b/.test(t0);
+  if (more.length && (qw || asked) && (h === 'days' || h === 'last' || /^how many\b/.test(t) || /^(?:did|have) i\b/.test(t)) && (ate || h === 'last') && !ma.filter(function (m) { return m !== 'a'; }).length) {
+    var fd = t.replace(/^(?:how (?:many times|often|many)|when(?: was)?(?: the)?(?: last time)?|whats the last time|did|have) ?/, ' ').replace(/ (?:did|have|do|had|has|was|were) (?:i|we)(?= |$)/, ' ');
+    fd = fuStatWhen(fd.trim()).t.split(' ').filter(function (w) { return !/^(i|we|ive|my|me|had|have|has|eat|ate|eaten|eating|having|drink|drank|drunk|drinking|did|do|last|time|a|an|any|some|been|order|ordered|get|got|the|of|that|yet|already|at|for|in|ever|usually|often|this|today|only)$/.test(w); }).join(' ');
+    if (fd) return { ab: ['food'], food: fd, w: W.l[0] || null, h: h === 'last' ? 'last' : /^(?:did|have) i/.test(t) ? 'did' : 'days' };
+  }
+  if (h === 'last' && ab[0] === 'cheat') h = 'days';
+  if (/^(?:did|have) i (?:logg?|track)/.test(t) && !ma.length) return { ab: ['list'], of: '', w: W.l[0] || null, meal: meal, h: '' };
+  if (/\bconsisten|\bhow many days (?:have|did|do|has) (?:i|ive) (?:been )?(?:logg?|track|us)/.test(t) && !more.length) return { ab: ['log'], h: '', w: W.l[0] || null };
+  var nu = t.match(/\b(sugars?|fibre|fiber|sodium|salt|cholesterol|alcohol|caffeine|vitamins?|iron|calcium|potassium|saturated fats?|sat fats?)\b/); if (nu && (qw || asked)) return { ab: ['nu'], nu: nu[1], h: '', w: null };
+  if (th) h = 'days';
+  if (!qw && !asked) {
+    /* no question word: every word has to belong to one, and it has to ask something. "Protein today" and
+       "stats past 3 months" do; "water" and "a protein shake" do not */
+    if (more.length || /\b(?:had|ate|eaten|drank|drunk|drink|have|got|log|logged|add)\b/.test(r) || !ab.length || !(W.l.length || h || ab[0] === 'sum' || ab[0] === 'streak')) return null;
+    if (ab[0] === 'cheat' && !h && !/days\b/.test(r)) return null;
+  } else if (more.length || !ab.length) {
+    if (!ab.length && !more.length && /\b(?:eat|ate|eaten|eating|consumed?|intake|logged)\b/.test(r) || !ab.length && !more.length && (h || W.l.length && asked)) ab = [h === 'cmp' || !h && !/\b(?:eat|ate|eaten|eating|consumed?|intake)\b/.test(r) ? 'sum' : 'k'];
+    else return /^(?:what about|how about)/.test(lead) && !qw ? null : { ab: ['?'], w: W.l[0] || null };
+  }
+  /* "am I over my calories", "have I hit my protein": today, unless it is how often */
+  if (/^(?:hit|over|under)$/.test(h) && !W.l.length && !th && /^(?:am|have|did|is|has) /.test(t)) W.l.push({ a: tk(), b: tk(), n: 'today', only: null });
+  /* "more than last month" is this month against it; "compared to October", the past month */
+  if (h === 'cmp' && W.l.length === 1 && /\b(?:than|to|with|against|vs|versus)(?: the| my| in)? (?:last|previous|past|\d|january|february|march|april|may|june|july|august|september|october|november|december)/.test(t)) { var tw = fuStatWhen('this ' + ((t.match(/\b(week|month|year)\b/) || ['', 'month'])[1])).l[0]; if (tw.a !== W.l[0].a) W.l.unshift(tw); }
+  if (h === 'cmp' && W.l.length === 1 && !W.l[0].only) { var q = W.l[0], len = Math.round((parseYmd(q.b) - parseYmd(q.a)) / 864e5) + 1; W.l.push({ a: ymd(addDays(parseYmd(q.a), -len)), b: ymd(addDays(parseYmd(q.a), -1)), n: 'before that', only: null }); }
+  if (h === 'cmp' && !W.l.length) { h = ''; }
+  return { ab: ab, h: h, hs: hs, w: W.l[0] || null, w2: h === 'cmp' ? W.l[1] : null, meal: meal, th: th };
+}
+/* "AND PROTEIN", "WHAT ABOUT LAST WEEK", said with an answer up: the last question with that part changed */
+function fuStatNext(text, was) {
+  var t0 = fuStatNorm(text), m = t0.match(/^(?:(?:ok|okay|so|and|what about|how about|and what about|same for|now|then|show me|for|what was it|how about for|what about for) ?)+/), t = m ? t0.slice(m[0].length) : t0; if (!was || !t || was.ab[0] === '?' || was.ab[0] === 'nu') return null;
+  var W = fuStatWhen(t), rest = W.t.split(' ').filter(function (w) { return w && !/^(for|the|my|in|on|is|it|and|was|that|same|instead)$/.test(w); }), ma = ST_MA.concat(ST_AB).filter(function (x) { return x[1].test(W.t); }).map(function (x) { return x[0]; });
+  if (/^macros?$/.test(rest.join(' '))) ma = ['p', 'c', 'f'];
+  if (rest.length > Math.max(1, ma.length) || rest.length && !ma.length || !rest.length && !W.l.length) return null;
+  var o = Object.assign({}, was); if (W.l.length) { o.w = W.l[0]; o.w2 = null; if (o.h === 'cmp') o.h = ''; } if (ma.length) { o.ab = ma; o.food = ''; o.of = ''; if (o.h === 'last' || o.h === 'did') o.h = ''; }
+  return o;
+}
+
+/* ── THE ANSWER ── { big, u: beside it, sub: under it, rows: [[what, figure, said smaller]], bars | line: the
+   stretch drawn, go: [word, what it does] }. Nothing is estimated: what is not on this phone says so. */
+var ST_N = { k: 'Calories', p: 'Protein', c: 'Carbs', f: 'Fat', a: 'Water' };
+function fuStatDays(w) {
+  var out = [], d = parseYmd(w.a), z = parseYmd(w.b), n = 0;
+  if (w.n === 'in all') { var f = Object.keys(S.log).concat(Object.keys(S.wlog), Object.keys(S.lift && S.lift.days || {})).filter(function (k) { return k <= w.b; }).sort()[0]; if (f && f > w.a) d = parseYmd(f); }
+  while (d <= z && n++ < 1500) { if (!w.only || w.only.indexOf(d.getDay()) >= 0) out.push(ymd(d)); d = addDays(d, 1); }
+  return out;
+}
+function fuStatFig(v, m) { return m === 'a' ? (S.un.w === 'L' ? [r1(v / 1000), 'L'] : S.un.w === 'ml' ? [fmtN(v), 'ml'] : [r1(v / FLOZ), 'fl oz']).map(String) : m === 'k' ? [fuE(v), fuEU()] : [fmtN(Math.round(v)), 'g ' + ST_N[m].toLowerCase()]; }
+function fuStatTxt(v, m) { var x = fuStatFig(v, m); return x[0] + ' ' + (m === 'k' || m === 'a' ? x[1] : 'g'); }
+/* one day's figure, of a meal where one was named; null for a day with nothing on it */
+function fuStatVal(k, m, meal) {
+  if (m === 'a') return fuWaterOf(k) || null;
+  var es = fuDayOf(k).e; if (meal) es = es.filter(function (x) { return x.m === meal; }); if (!es.length) return null;
+  return fuSum(es)[m];
+}
+function fuStatGoal(k, m) { if (m === 'a') return S.wa.goal; var t = fuTarget(k); return t ? t[m] : null; }
+/* the goal reached: food as the calendar has it, the rest as Progress has protein, a twentieth short at most */
+function fuStatHit(k, m) { var v = fuStatVal(k, m), g = fuStatGoal(k, m); if (v === null || !g) return null; return m === 'k' ? fuOnTarget(k) : v >= g * 0.95; }
+/* A BAR A DAY FOR A FORTNIGHT, A WEEK FOR A SEASON, A MONTH FOR A YEAR, each the average of the days in it that
+   have something, or the sum where it is a count */
+function fuStatBars(days, f, sum) {
+  if (days.length < 2) return null;
+  var G = [], n = days.length;
+  if (n <= 14) G = days.map(function (k) { return [k]; });
+  else if (n <= 100) for (var i = n; i > 0; i -= 7) G.unshift(days.slice(Math.max(0, i - 7), i));
+  else days.forEach(function (k) { var l = G[G.length - 1]; if (!l || l[0].slice(0, 7) !== k.slice(0, 7)) G.push([k]); else l.push(k); });
+  if (n > 100) G = G.slice(-14); else if (n > 14 && G[0].length < 4) G.shift();
+  var v = G.map(function (g) { var x = g.map(f).filter(function (y) { return y !== null && y !== undefined; }); return x.length ? x.reduce(function (a, y) { return a + y; }, 0) / (sum ? 1 : x.length) : null; });
+  if (v.filter(function (x) { return x !== null; }).length < 2) return null;
+  var nm = function (k) { var d = parseYmd(k); return n <= 7 ? DAYN[d.getDay()].slice(0, 3) : n > 100 ? MON[d.getMonth()].slice(0, 3) : d.getDate() + ' ' + MON[d.getMonth()].slice(0, 3); }, z = days[n - 1];
+  return { v: v, a: nm(G[0][0]), b: z === tk() ? n > 100 ? nm(z) : 'Today' : nm(z), each: n <= 14 ? '' : n <= 100 ? 'a week' : 'a month', now: z === tk() };
+}
+function fuStatW(days) {
+  return days.map(function (k) { return { k: k, v: S.wlog[k] !== undefined ? S.wlog[k] : S.lift && S.lift.bw && S.lift.bw.d === k ? S.lift.bw.kg : null }; }).filter(function (x) { return x.v !== null; });
+}
+function fuStatKg(kg, sign) { var t = fuB(Math.abs(kg)).replace(/^0 st /, ''), i = t.lastIndexOf(' '); return S.un.b === 'st' ? [(sign ? kg > 0 ? '+' : kg < 0 ? '\u2212' : '' : '') + t, ''] : [(sign ? kg > 0 ? '+' : kg < 0 ? '\u2212' : '' : '') + t.slice(0, i), t.slice(i + 1)]; }
+function fuStatAns(q) {
+  var none = '\u2013', T = tk(), day = { a: T, b: T, n: 'today', only: null }, mth = { a: ymd(addDays(today(), -29)), b: T, n: 'over the past 30 days', only: null }, m = q.ab[0], h = q.h || '', hs = q.hs || {}, F = 'kpcfa';
+  var dn = function (n, w) { return fmtN(n) + ' ' + w + (n === 1 ? '' : 's'); }, up1 = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); }, avg = function (l) { return l.reduce(function (a, v) { return a + v; }, 0) / (l.length || 1); }, has = function (v) { return v !== null; };
+  /* Progress opens on what was asked, over the nearest of its three stretches */
+  var prog = function (v) { return ['See Progress', function () { progV = v; if (q.w && q.w.b === T) { var pn = Math.round((parseYmd(T) - parseYmd(q.w.a)) / 864e5) + 1; progN = pn <= 7 ? 7 : pn <= 31 ? 30 : 90; } fuGo('prog'); }]; }, at = function (k) { return ['See the day', function () { fuDay = k; fuGo('today'); }]; };
+  if (m === 'nu') return { big: none, u: '', sub: 'Solva Food keeps calories, protein, carbs, fat and water. ' + up1(q.nu) + (/s$/.test(q.nu) ? ' are' : ' is') + ' not one of them' };
+  if (m === 'in') {
+    var it = fuSayItems(q.food).filter(function (x) { return x.fd && x.ent && !x.near && !x.ask; });
+    if (!it.length) return { big: none, u: '', sub: 'I don\u2019t have \u201c' + q.food + '\u201d yet' };
+    var E = it.map(function (x) { return { fd: x.fd, sn: x.ent.sn, sm: x.ent.sm, q: x.ent.q }; }), z = fuSum(E), fg = fuStatFig(z[q.of], q.of), one = E.length === 1 ? E[0] : null;
+    return { big: fg[0], u: fg[1], sub: one ? one.fd.n + (one.fd.br ? ', ' + one.fd.br : '') + ' \u00b7 ' + fuAmt(one) : E.map(function (x) { return x.fd.n; }).join(', '), rows: 'kpcf'.split('').filter(function (x) { return x !== q.of; }).map(function (x) { return [ST_N[x], fuStatTxt(z[x], x)]; }), log: q.food, go: ['Log it', null] };
+  }
+  if (m === 'streak') { var sn = fuStreak(), sb = fuStreakBest(); return h === 'hi' ? { big: String(sb), u: sb === 1 ? 'day' : 'days', sub: 'Your longest streak' + (sn === sb && sn ? ', and it is still going' : ' \u00b7 ' + dn(sn, 'day') + ' now') } : { big: String(sn), u: sn === 1 ? 'day in a row' : 'days in a row', sub: sn && sn === sb ? 'Your longest yet' : 'Your longest is ' + dn(sb, 'day') }; }
+  if (m === 'log') { var lw = q.w || mth, ld = fuStatDays(lw), ln = ld.filter(fuLogged).length; return { big: String(ln), u: 'of ' + dn(ld.length, 'day'), sub: 'Logged ' + lw.n, bars: fuStatBars(ld, function (k) { return fuLogged(k) ? 1 : 0; }, true), go: prog('k') }; }
+  if (m === 'cheat') {
+    var cw = q.w || { a: ymd(addDays(today(), -89)), b: T, n: 'over the past 3 months', only: null }, cd = S.cheat.filter(function (k) { return k >= cw.a && k <= cw.b; }).sort(), lc = S.cheat.filter(function (k) { return k <= T; }).sort().pop();
+    if (hs.last && lc) return { big: lc === T ? 'Today' : up1(fuStatDay(lc).replace(/^on /, '')), u: '', w: 1, sub: 'Your last cheat day', go: at(lc) };
+    if (cw.a === cw.b) return { big: cd.length ? 'Yes' : 'No', u: '', sub: up1(fuStatDay(cw.a)) + (cd.length ? ' was a cheat day' : ' was not a cheat day').replace('was', cw.a === T ? 'is' : 'was'), go: at(cw.a) };
+    return { big: String(cd.length), u: cd.length === 1 ? 'cheat day' : 'cheat days', sub: up1(cw.n) + (lc ? ' \u00b7 last one ' + fuStatDay(lc) : ''), go: ['See the calendar', function () { calV = 'c'; fuGo('cal'); }] };
+  }
+  if (m === 'food') {
+    var hit = fuSayHit(q.food), al = q.food, brd = fuBkSay(q.food).brand; SAY_AKA.forEach(function (a) { al = al.replace(a[0], a[1]); }); var hit2 = al !== q.food ? fuSayHit(al) : null;
+    var fw = q.w || (h === 'last' ? { a: '0000-00-00', b: T, n: 'in all', only: null } : { a: ymd(addDays(today(), -89)), b: T, n: 'over the past 3 months', only: null }), ks = Object.keys(S.log).filter(function (k) { return k >= fw.a && k <= fw.b; }).sort();
+    var is = function (x) { return hit(x.fd) || !!hit2 && hit2(x.fd) || !!brd && fuBkNorm(x.fd.br || '') === fuBkNorm(brd); }, ct = {}, nT = 0, kT = 0; ks.forEach(function (k) { var l = fuDayOf(k).e.filter(is); if (l.length) { ct[k] = l.length; nT += l.length; kT += fuSum(l).k; } });
+    var fk = Object.keys(ct).sort(), lk = fk[fk.length - 1], nm = '\u201c' + q.food + '\u201d';
+    if (!nT) return { big: h === 'did' ? 'No' : '0', u: h === 'did' ? '' : 'times', sub: 'No ' + q.food + ' logged' + (fw.n === 'in all' ? ' yet' : ' ' + fw.n) };
+    if (h === 'last') return { w: 1, big: lk === T ? 'Today' : lk === ymd(addDays(today(), -1)) ? 'Yesterday' : up1(fuStatDay(lk).replace(/^on /, '')), u: '', sub: 'The last time you logged ' + q.food + ' \u00b7 ' + (nT === 1 ? 'once' : dn(nT, 'time')) + ' in all', go: at(lk) };
+    var one1 = fw.a === fw.b; return { big: h === 'did' ? 'Yes' : String(nT), u: h === 'did' ? '' : nT === 1 ? 'time' : 'times', sub: up1(q.food) + ' ' + fw.n + (h === 'did' && !one1 ? ' \u00b7 ' + dn(nT, 'time') : !one1 && lk ? ' \u00b7 last ' + fuStatDay(lk) : ''), rows: one1 ? null : [['Calories from it', fuEFull(kT)]], bars: one1 ? null : fuStatBars(fuStatDays(fw), function (k) { return ct[k] || 0; }, true), go: at(lk) };
+  }
+  if (m === 't') {
+    if (!S.lift) return { big: none, u: '', sub: 'Connect Solva and your training shows here', go: ['Connect Solva', function () { fuYouSheet('Solva', 'fuYouLift', function (b) { b.appendChild(fuLiftCard()); }); }, 1] };
+    var tw = q.w || mth, td = fuStatDays(tw), tr = td.filter(fuTrained), se = 0, mi = 0, bu = 0; tr.forEach(function (k) { var d = S.lift.days[k]; se += d.n || 1; mi += d.m || 0; bu += fuBurn(k); });
+    var min = fmtN(mi) + ' minutes', bt = bu ? fuEFull(bu) + ' burned' : '';
+    if (tw.a === tw.b && !hs.burn) return { big: se ? 'Yes' : 'No', u: '', sub: se ? 'You trained ' + tw.n + ' \u00b7 ' + min + (bt ? ' \u00b7 ' + bt : '') : 'No training ' + tw.n, go: at(tw.a) };
+    return { big: hs.burn ? bu ? fuE(bu) : '0' : String(se), u: hs.burn ? fuEU() + ' burned' : se === 1 ? 'session' : 'sessions', sub: up1(tw.n) + ' \u00b7 ' + (hs.burn ? dn(se, 'session') + ', ' + min : min + (bt ? ' \u00b7 ' + bt : '')), bars: fuStatBars(td, function (k) { return fuTrained(k) ? hs.burn ? fuBurn(k) : S.lift.days[k].n || 1 : 0; }, true), cc: 'l', go: prog('t') };
+  }
+  if (m === 'w') {
+    var cur = fuWeight(); if (!cur) return { big: none, u: '', sub: 'No weigh-ins yet', go: ['Log weight', fuWeightSheet, 1] };
+    var ww = q.w, W3 = { a: ymd(addDays(today(), -89)), b: T, n: 'over the past 3 months', only: null };
+    if (ww && ww.a === ww.b || !ww && !h) {
+      var wa0 = fuStatW(fuStatDays({ a: ymd(addDays(parseYmd(ww ? ww.b : T), -400)), b: ww ? ww.b : T })), wl = wa0[wa0.length - 1] || (ww ? null : { k: cur.d, v: cur.kg }); if (!wl) return { big: none, u: '', sub: 'No weigh-in ' + ww.n + ' or before it' };
+      var wf = fuStatKg(wl.v), p3 = fuStatW(fuStatDays(W3)), dl = p3.length > 1 ? p3[p3.length - 1].v - p3[0].v : 0;
+      return { big: wf[0], u: wf[1], sub: 'Weighed ' + fuStatDay(wl.k) + (!ww && Math.abs(dl) >= 0.05 ? ' \u00b7 ' + fuStatKg(dl, true).join(' ').trim() + ' over the past 3 months' : ''), line: ww ? null : p3, go: prog('w') };
+    }
+    ww = ww || W3; var wp = fuStatW(fuStatDays(ww)); if (!wp.length) return { big: none, u: '', sub: 'No weigh-ins ' + ww.n, go: prog('w') };
+    var ex = wp.slice().sort(function (a, b) { return a.v - b.v; }), pick = h === 'lo' ? ex[0] : h === 'hi' ? ex[ex.length - 1] : null;
+    if (pick) return { big: fuStatKg(pick.v)[0], u: fuStatKg(pick.v)[1], sub: (h === 'lo' ? 'Your lowest ' : 'Your highest ') + ww.n + ', ' + fuStatDay(pick.k), line: wp, go: prog('w') };
+    if (h === 'avg' || wp.length === 1) { var av = fuStatKg(avg(wp.map(function (x) { return x.v; }))); return { big: av[0], u: av[1], sub: wp.length === 1 ? 'One weigh-in ' + ww.n + ', ' + fuStatDay(wp[0].k) : 'Average ' + ww.n + ', from ' + wp.length + ' weigh-ins', line: wp, go: prog('w') }; }
+    if (!hs.chg) { var l9 = wp[wp.length - 1], c9 = l9.v - wp[0].v; return { big: fuStatKg(l9.v)[0], u: fuStatKg(l9.v)[1], sub: up1(ww.n) + (Math.abs(c9) < 0.05 ? ' \u00b7 no change' : ' \u00b7 ' + fuStatKg(c9, true).join(' ').trim()), line: wp, go: prog('w') }; }
+    var c0 = wp[wp.length - 1].v - wp[0].v, cf = Math.abs(c0) < 0.05 ? ['0', fuStatKg(1)[1]] : fuStatKg(c0, true); return { big: cf[0], u: cf[1], sub: up1(ww.n) + ' \u00b7 ' + fuB(wp[0].v) + ' to ' + fuB(wp[wp.length - 1].v), line: wp, go: prog('w') };
+  }
+  if (m === 'vs') {
+    var vw = q.w || { a: ymd(addDays(today(), -89)), b: T, n: 'over the past 3 months', only: null }, va = fuStatDays(vw).filter(fuLogged), vt = va.filter(fuTrained), vr = va.filter(function (k) { return !fuTrained(k); });
+    if (!S.lift || !vt.length || !vr.length) return { big: none, u: '', sub: S.lift ? 'Needs food logged on both training days and rest days' : 'Connect Solva and your training shows here' };
+    var mA = function (l, x) { return avg(l.map(function (k) { return fuStatVal(k, x); })); }, df = mA(vt, 'k') - mA(vr, 'k');
+    return { big: fuE(Math.abs(df)), u: fuEU() + (df >= 0 ? ' more' : ' less'), sub: 'On training days, ' + vw.n, rows: [['Training days', fuEFull(mA(vt, 'k')), fuStatTxt(mA(vt, 'p'), 'p') + ' protein'], ['Rest days', fuEFull(mA(vr, 'k')), fuStatTxt(mA(vr, 'p'), 'p') + ' protein']], go: prog('t') };
+  }
+  if (m === 'list') {
+    var iw = q.w || (h === 'hi' || q.of ? { a: ymd(addDays(today(), -89)), b: T, n: 'over the past 3 months', only: null } : day);
+    if (iw.a === iw.b) {
+      var ie = fuDayOf(iw.a).e.filter(function (x) { return !q.meal || x.m === q.meal; }); if (!ie.length) return { big: none, u: '', sub: 'Nothing logged ' + (q.meal ? 'for ' + fuMealName(q.meal).toLowerCase() + ' ' : '') + iw.n, go: at(iw.a) };
+      return { big: fuE(fuSum(ie).k), u: fuEU(), sub: (q.meal ? fuMealName(q.meal) : 'Eaten') + ' ' + iw.n, rows: q.meal ? ie.slice(0, 7).map(function (x) { return [x.fd.n, fuE(fuEntMac(x).k)]; }) : MEALS.map(function (M) { var l = ie.filter(function (x) { return x.m === M[0]; }); return l.length ? [M[1], fuE(fuSum(l).k), l.map(function (x) { return x.fd.n; }).join(', ')] : null; }).filter(Boolean), go: at(iw.a) };
+    }
+    var tl = {}; fuStatDays(iw).forEach(function (k) { fuDayOf(k).e.forEach(function (x) { if (q.meal && x.m !== q.meal || x.fd.n === 'Quick add') return; var o = tl[x.fd.n] || (tl[x.fd.n] = { n: x.fd.n, t: 0, v: 0 }); o.t++; if (q.of) o.v += fuEntMac(x)[q.of]; }); });
+    var top = Object.keys(tl).map(function (n) { return tl[n]; }).sort(function (a, b) { return q.of ? b.v - a.v : b.t - a.t; }).slice(0, 5); if (!top.length) return { big: none, u: '', sub: 'Nothing logged ' + iw.n };
+    return { big: top[0].n, u: '', w: 1, sub: (q.of ? 'Gives you the most ' + ST_N[q.of].toLowerCase() + ', ' : 'What you log most, ') + iw.n, rows: top.map(function (o) { return [o.n, q.of ? fuStatTxt(o.v, q.of) : dn(o.t, 'time')]; }) };
+  }
+  /* ALL OF IT, for a day or a stretch */
+  if (m === 'sum' || q.ab.length > 1) {
+    var sw = q.w || day, L = q.ab.length > 1 ? q.ab.filter(function (x) { return F.indexOf(x) >= 0; }) : null, sd = fuStatDays(sw);
+    if (sw.a === sw.b) {
+      var t = fuDayTot(sw.a), g = fuTarget(sw.a), wt = fuWaterOf(sw.a), of = function (x) { var v = x === 'a' ? wt : t[x], gg = fuStatGoal(sw.a, x); return [ST_N[x], fuStatFig(v, x)[0] + (gg ? ' of ' + fuStatTxt(gg, x) : ' ' + (x === 'k' || x === 'a' ? fuStatFig(v, x)[1] : 'g'))]; };
+      if (L) return { big: fuStatFig(L[0] === 'a' ? wt : t[L[0]], L[0])[0], u: fuStatFig(0, L[0])[1], sub: up1(sw.n), rows: L.map(of), go: at(sw.a) };
+      var lf = g ? g.k - t.k : 0, rw = ['k', 'p', 'c', 'f', 'a'].map(of); if (S.lift && fuTrained(sw.a)) rw.push(['Training', fmtN(S.lift.days[sw.a].m || 0) + ' minutes']); if (sw.a === T && fuStreak() > 1) rw.push(['Streak', dn(fuStreak(), 'day')]);
+      return { big: g && sw.a === T ? fuE(Math.abs(lf)) : fuE(t.k), u: fuEU() + (g && sw.a === T ? lf < 0 ? ' over' : ' left' : ''), sub: up1(sw.n) + (fuCheat(sw.a) ? ' \u00b7 cheat day' : ''), rows: rw, go: at(sw.a) };
+    }
+    if (h === 'cmp' && q.w2) return fuStatCmp(sw, q.w2, L || ['k', 'p', 'a', 'w', 't'], up1);
+    var lg = sd.filter(fuLogged); if (!lg.length) return { big: none, u: '', sub: 'Nothing logged ' + sw.n };
+    if (L) { var a0 = avg(sd.map(function (k) { return fuStatVal(k, L[0], q.meal); }).filter(has)), af = fuStatFig(a0, L[0]); return { big: af[0], u: af[1] + ' a day', sub: 'Average ' + sw.n, rows: L.map(function (x) { return [ST_N[x], fuStatTxt(avg(sd.map(function (k) { return fuStatVal(k, x, q.meal); }).filter(has)), x) + ' a day']; }), bars: fuStatBars(sd, function (k) { return fuStatVal(k, L[0], q.meal); }), go: prog('m') }; }
+    var ak = avg(lg.map(function (k) { return fuStatVal(k, 'k'); })), sr = [['Protein', fuStatTxt(avg(lg.map(function (k) { return fuStatVal(k, 'p'); })), 'p') + ' a day']], wd = sd.map(fuWaterOf).filter(Boolean), sp = fuStatW(sd), hk = lg.map(function (k) { return fuStatHit(k, 'k'); }).filter(has), hp = lg.map(function (k) { return fuStatHit(k, 'p'); }).filter(has), yes = function (l) { return l.filter(Boolean).length + ' of ' + dn(l.length, 'day'); };
+    if (wd.length) sr.push(['Water', fuStatTxt(avg(wd), 'a') + ' a day']); if (hk.length) sr.push(['Calories on goal', yes(hk)]); if (hp.length) sr.push(['Protein goal reached', yes(hp)]);
+    if (sp.length > 1) { var sx = sp[sp.length - 1].v - sp[0].v; sr.push(['Weight', Math.abs(sx) < 0.05 ? 'No change' : fuStatKg(sx, true).join(' ').trim()]); }
+    if (S.lift) { var sg = 0; sd.filter(fuTrained).forEach(function (k) { sg += S.lift.days[k].n || 1; }); sr.push(['Training', dn(sg, 'session')]); }
+    sr.push(['Days logged', lg.length + ' of ' + sd.length]);
+    return { big: fuE(ak), u: fuEU() + ' a day', sub: 'Average ' + sw.n, rows: sr, bars: fuStatBars(sd, function (k) { return fuStatVal(k, 'k'); }), go: prog('k') };
+  }
+  /* ONE FIGURE: calories, protein, carbs, fat or water */
+  var w1 = q.w, meal = m === 'a' ? '' : q.meal || '', of1 = meal ? ' for ' + fuMealName(meal).toLowerCase() : '', what = ST_N[m].toLowerCase();
+  if (h === 'goal') { var gv = fuStatGoal(T, m); if (!gv) return { big: none, u: '', sub: 'No goal set yet', go: ['Set a goal', fuYouTarget, 1] }; var gt = m === 'k' ? fuTarget(T) : null, gb = gt ? gt.k - gt.burn : gv, gf = fuStatFig(gb, m); return { big: gf[0], u: gf[1] + ' a day', sub: 'Your ' + (m === 'k' ? 'calorie' : what) + ' goal' + (gt && gt.burn ? ' \u00b7 ' + fuEFull(gt.burn) + ' more today for training' : ''), go: m === 'a' ? null : ['Change it', fuYouTarget, 1] }; }
+  if (h === 'cmp' && q.w2) return fuStatCmp(w1, q.w2, [m], up1);
+  if (h === 'left') { w1 = day; meal = ''; }
+  var many = /^(hit|over|under|days|hi|lo|avg|tot|dow)$/.test(h) || !!q.th; if (!w1) w1 = many ? mth : day;
+  if (w1.a === w1.b) {
+    var v1 = fuStatVal(w1.a, m, meal), g1 = meal ? null : fuStatGoal(w1.a, m), go1 = m === 'a' ? null : at(w1.a);
+    if (h === 'left' && g1) { var l1 = g1 - (v1 || 0), lx = fuStatFig(Math.abs(l1), m); return { big: lx[0], u: lx[1] + (l1 < 0 ? ' over' : m === 'k' || m === 'c' || m === 'f' ? ' left' : ' to go'), sub: fuStatFig(v1 || 0, m)[0] + ' of ' + fuStatTxt(g1, m) + ' today', go: go1 }; }
+    if (v1 === null) return { big: m === 'a' ? '0' : none, u: m === 'a' ? fuWU() : '', sub: (m === 'a' ? 'No water logged ' : 'Nothing logged' + of1 + ' ') + w1.n, go: go1 };
+    var f1 = fuStatFig(v1, m), gs = g1 ? ' \u00b7 goal ' + fuStatTxt(g1, m) : '';
+    if ((h === 'hit' || h === 'over' || h === 'under') && g1) { var y1 = h === 'hit' ? fuStatHit(w1.a, m) : h === 'over' ? v1 > g1 : v1 < g1; return { big: y1 ? 'Yes' : w1.a === T && h === 'hit' ? 'Not yet' : 'No', u: '', sub: fuStatFig(v1, m)[0] + ' of ' + fuStatTxt(g1, m) + ' ' + w1.n, go: go1 }; }
+    return { big: f1[0], u: f1[1], sub: up1(w1.n) + of1 + gs, go: go1 };
+  }
+  var ds = fuStatDays(w1), pr = ds.map(function (k) { return { k: k, v: fuStatVal(k, m, meal) }; }).filter(function (x) { return x.v !== null; }), bars = fuStatBars(ds, function (k) { return fuStatVal(k, m, meal); }), pg = prog(m === 'a' ? 'a' : m === 'k' ? 'k' : m === 'p' ? 'p' : 'm');
+  if (!pr.length) return { big: none, u: '', sub: 'No ' + (m === 'a' ? 'water' : 'food') + ' logged' + of1 + ' ' + w1.n };
+  if (h === 'dow') { var by = DAYN.map(function (n, i) { var l = pr.filter(function (x) { return parseYmd(x.k).getDay() === i; }).map(function (x) { return x.v; }); return { n: n, v: l.length ? avg(l) : null }; }).filter(function (x) { return x.v !== null; }).sort(function (a, b) { return hs.lo ? a.v - b.v : b.v - a.v; }); return { big: by[0].n, u: '', w: 1, sub: (hs.lo ? 'Your lowest day for ' : 'Your highest day for ') + what + ', ' + w1.n, rows: by.map(function (x) { return [x.n, fuStatTxt(x.v, m)]; }), go: pg }; }
+  if (q.th || h === 'hit' || h === 'over' || h === 'under') {
+    var tn = q.th ? m === 'a' ? q.th.n <= 20 ? q.th.n * 1000 : q.th.n : m === 'k' && S.un.e === 'kJ' ? q.th.n / KJ : q.th.n : 0, ys = pr.map(function (x) { var g = fuStatGoal(x.k, m); return q.th ? q.th.up ? x.v >= tn : x.v < tn : !g ? null : h === 'hit' ? fuStatHit(x.k, m) : h === 'over' ? x.v > g * (m === 'k' ? 1.05 : 1) : x.v < g * 0.95; }).filter(has);
+    if (!ys.length) return { big: none, u: '', sub: 'No goal set yet', go: ['Set a goal', fuYouTarget, 1] };
+    var yn = ys.filter(Boolean).length, set = {}; pr.forEach(function (x, i) { set[x.k] = ys[i] ? 1 : 0; });
+    return { big: String(yn), u: 'of ' + dn(ys.length, 'day'), sub: (q.th ? (q.th.up ? 'With ' + fuStatTxt(tn, m) + ' or more' : 'Under ' + fuStatTxt(tn, m)) + (m === 'k' || m === 'a' ? '' : ' of ' + what) : (m === 'k' ? h === 'hit' ? 'On your calorie goal' : h === 'over' ? 'Over your calorie goal' : 'Under your calorie goal' : h === 'hit' ? ST_N[m] + ' goal reached' : (h === 'over' ? 'Over your ' : 'Under your ') + what + ' goal')) + ', ' + w1.n, bars: fuStatBars(ds, function (k) { return k in set ? set[k] : null; }, true), go: pg };
+  }
+  var st = pr.slice().sort(function (a, b) { return b.v - a.v; }), tot = pr.reduce(function (a, x) { return a + x.v; }, 0), vs = h === 'hi' ? st[0] : h === 'lo' ? st[st.length - 1] : null;
+  if (vs) { var vf = fuStatFig(vs.v, m); return { big: vf[0], u: vf[1], sub: (h === 'hi' ? 'Your highest' : 'Your lowest') + of1 + ' ' + w1.n + ', ' + fuStatDay(vs.k), bars: bars, go: at(vs.k) }; }
+  if (h === 'tot') { var tf = fuStatFig(tot, m); return { big: tf[0], u: tf[1], sub: 'In total' + of1 + ' ' + w1.n + ' \u00b7 ' + fuStatTxt(tot / pr.length, m) + ' a day', bars: bars, go: pg }; }
+  var xf = fuStatFig(tot / pr.length, m), gl = meal ? null : fuStatGoal(T, m), t0 = m === 'k' && !meal ? fuTarget(T) : null; if (t0) gl = t0.k - t0.burn;
+  return { big: xf[0], u: xf[1] + ' a day', sub: 'Average' + of1 + ' ' + w1.n + ' \u00b7 ' + (gl ? 'goal ' + fuStatTxt(gl, m) : dn(pr.length, 'day') + ' logged'), bars: bars, goal: gl, cc: m === 'a' ? 'a' : '', go: pg };
+}
+/* one stretch against another: the first is the big figure, and the difference is said */
+function fuStatCmp(a, b, L, up1) {
+  function got(w, x) {
+    var d = fuStatDays(w); if (x === 'w') { var p = fuStatW(d); return p.length ? p[p.length - 1].v : null; }
+    if (x === 't') { if (!S.lift) return null; var n = 0; d.filter(fuTrained).forEach(function (k) { n += S.lift.days[k].n || 1; }); return n; }
+    var l = d.map(function (k) { return fuStatVal(k, x); }).filter(function (v) { return v !== null; }); return l.length ? l.reduce(function (s, v) { return s + v; }, 0) / l.length : null;
+  }
+  function say(v, x) { return v === null ? '\u2013' : x === 'w' ? fuB(v) : x === 't' ? String(v) : x === 'k' ? fuE(v) : fuStatTxt(v, x); }
+  var m = L[0], x = got(a, m), y = got(b, m); if (x === null || y === null) return { big: '\u2013', u: '', sub: 'Nothing logged ' + (x === null ? a.n : b.n) + ' to compare' };
+  var d = x - y, f = fuStatFig(Math.abs(d), m), same = Math.abs(d) < Math.max(y * 0.01, m === 'a' ? 50 : 1), sh = function (n) { return up1(n.replace(/^(?:over the |in |on )/, '')); };
+  return { big: same ? 'The same' : f[0], u: same ? '' : f[1] + (d > 0 ? ' more a day' : ' less a day'), sub: up1(a.n) + ' against ' + b.n.replace(/^(?:over the |in |on )/, ''), head: ['', sh(a.n), sh(b.n)], rows: L.map(function (q) { var p = got(a, q), r = got(b, q); return p === null && r === null ? null : [ST_N[q] || (q === 'w' ? 'Weight' : 'Training'), say(p, q), '', say(r, q)]; }).filter(Boolean), go: ['See Progress', function () { progV = m === 'p' || m === 'a' ? m : 'k'; fuGo('prog'); }] };
+}
+/* drawn: what was asked, the figure, its line, the stretch, and the rest as a list */
+function fuStatDraw(a, asked) {
+  var b = el('<div class="fu-ans" id="fuAns" role="status"><p class="fu-ansq"></p><p class="fu-ansb fu-num"><b></b><span></span></p><p class="fu-anss fu-num"></p></div>');
+  $('.fu-ansq', b).textContent = '\u201c' + asked.charAt(0).toUpperCase() + asked.slice(1, 120) + '\u201d'; $('b', b).textContent = a.big; $('.fu-ansb span', b).textContent = a.u ? ' ' + a.u : ''; $('.fu-anss', b).textContent = a.sub;
+  if (a.w && a.big.length > 9) $('b', b).classList.add('is-w');
+  var bars = a.bars, line = a.line && a.line.length > 1 ? a.line : null;
+  if (bars) {
+    var top = Math.max.apply(null, bars.v.concat([1, (a.goal || 0) * 1.08])), c = el('<div class="fu-ansc" aria-hidden="true"></div>'); if (a.cc) c.classList.add('is-' + a.cc);
+    bars.v.forEach(function (v, i) { var x = el('<i></i>'); x.style.height = v === null ? '3px' : Math.max(3, v / top * 100) + '%'; if (v === null) x.className = 'is-none'; else if (!bars.now || i === bars.v.length - 1) x.className = 'is-lit'; x.style.setProperty('--i', i); c.appendChild(x); });
+    if (a.goal) { var g = el('<em></em>'); g.style.bottom = a.goal / top * 100 + '%'; c.appendChild(g); }
+    b.appendChild(c); var ax = el('<p class="fu-ansx fu-num" aria-hidden="true"><span></span><span></span><span></span></p>'), s = $$('span', ax); s[0].textContent = bars.a; s[1].textContent = bars.each && 'A bar ' + bars.each; s[2].textContent = bars.b; b.appendChild(ax);
+  } else if (line) {
+    var lo = Math.min.apply(null, line.map(function (p) { return p.v; })), hi = Math.max.apply(null, line.map(function (p) { return p.v; })), t0 = parseYmd(line[0].k), tz = parseYmd(line[line.length - 1].k) - t0 || 1, y = function (v) { return hi - lo < .05 ? 50 : 8 + (hi - v) / (hi - lo) * 84; }, z = line[line.length - 1];
+    var L = el('<div class="fu-ansl" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><i></i></div>');
+    $('polyline', L).setAttribute('points', line.map(function (p) { return ((parseYmd(p.k) - t0) / tz * 100).toFixed(1) + ',' + y(p.v).toFixed(1); }).join(' ')); $('i', L).style.top = y(z.v).toFixed(1) + '%'; b.appendChild(L);
+  }
+  if (a.rows && a.rows.length) {
+    var R = el('<div class="fu-ansr fu-num' + (a.head ? ' is-cmp' : '') + '"></div>');
+    (a.head ? [[a.head[0], a.head[1], '', a.head[2]]] : []).concat(a.rows).forEach(function (r, i) {
+      var d = el('<div><span></span><b></b></div>'); if (a.head && !i) d.className = 'is-h'; $('span', d).textContent = r[0]; $('b', d).textContent = r[1];
+      if (r[2]) $('span', d).appendChild(document.createElement('small')).textContent = r[2]; if (r.length > 3) d.appendChild(document.createElement('b')).textContent = r[3];
+      R.appendChild(d);
+    }); b.appendChild(R);
+  }
+  return b;
+}
 /* THE PAGE THAT LISTENS. It listens from the moment it is up, the words come up in the middle as they
    are heard, and a pause, or the soundwave pressed, ends it. What was heard is the list it always was, to
    check before anything is logged, already standing under this when it fades. Nothing caught stays here:
    the soundwave is then the way to go again. Typing and the scanner are one press away, since the plus
    that led to them is not on the screen */
-function fuOrbOpen(meal, k) {
-  if (orbApi) return orbApi;
+function fuOrbOpen(meal, k, o) {
+  if (orbApi) return orbApi; o = o || {};
   k = k || fuDay;
-  var ov = el('<div class="fu-orbs" id="fuOrbs" role="dialog" aria-modal="true" aria-label="Say what you ate"><button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button><div class="fu-orbw">' + fuOrbArt(true) + '<p class="fu-orbt" id="fuOrbT" role="status"></p><button type="button" class="fu-orbm" id="fuOrbM">' + fuWaveArt() + '</button></div><button type="button" class="fu-orba" id="fuOrbA">' + IC.plus + 'Search or scan</button></div>');
-  var t = $('#fuOrbT', ov), m = $('#fuOrbM', ov), h = null, gone = false, from = document.activeElement;
-  function say(x, dim) { t.innerHTML = '<span></span>'; t.firstChild.textContent = x; t.classList.toggle('is-dim', !!dim); t.classList.toggle('is-long', x.length > 60); t.classList.toggle('is-xl', x.length > 130); }
+  var ov = el('<div class="fu-orbs" id="fuOrbs" role="dialog" aria-modal="true" aria-label="Say what you ate, or ask"><button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button><div class="fu-orbw">' + fuOrbArt(true) + '<p class="fu-orbt" id="fuOrbT" role="status"></p><button type="button" class="fu-orbm" id="fuOrbM">' + fuWaveArt() + '</button></div><button type="button" class="fu-orba" id="fuOrbA">' + IC.plus + 'Search or scan</button></div>');
+  var t = $('#fuOrbT', ov), m = $('#fuOrbM', ov), h = null, gone = false, from = document.activeElement, was = null, foot = $('#fuOrbA', ov), foot0 = foot.innerHTML, next = null, asking = 0, last = null;
+  function say(x, dim) { plain(); t.innerHTML = '<span></span>'; t.firstChild.textContent = x; t.classList.toggle('is-dim', !!dim); t.classList.toggle('is-long', x.length > 60); t.classList.toggle('is-xl', x.length > 130); }
   function live(on) { ov.classList.toggle('is-live', on); m.setAttribute('aria-label', on ? 'Done' : 'Try again'); }
   function key(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } else if (e.key === 'Tab') { var f = $$('button', ov), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } }
   function hid() { if (document.visibilityState !== 'visible') close(true); }
@@ -3999,6 +4374,32 @@ function fuOrbOpen(meal, k) {
     if (now === true) ov.remove(); else setTimeout(function () { ov.remove(); }, 300);
     if (!stack.length && from && from.isConnected && from.focus) from.focus({ preventScroll: true });
   }
+  /* AN ANSWER takes the middle of the page, and the round goes small under it, there to be asked again */
+  function plain() { if (!ov.classList.contains('is-ans')) return; ov.classList.remove('is-ans'); $$('.fu-ans', ov).forEach(function (x) { x.classList.add('is-off'); setTimeout(function () { x.remove(); }, 220); }); footer(null); }
+  function footer(g) { next = g; if (!g) foot.innerHTML = foot0; else foot.textContent = g[0]; }
+  function show(q, text) {
+    var a = fuStatAns(q); was = q; $$('.fu-ans', ov).forEach(function (x) { x.remove(); });
+    ov.insertBefore(fuStatDraw(a, text), foot); live(false); m.setAttribute('aria-label', 'Ask or say something else');
+    /* both to the foot of the page, wherever the middle had them */
+    if (!ov.classList.contains('is-ans')) { var r = $('.fu-orbw', ov), z = foot.offsetTop + foot.offsetHeight, H = ov.clientHeight; ov.style.setProperty('--fy', H - 14 - z + 'px'); ov.style.setProperty('--dy', H - 14 - 44 - 60 - (r.offsetTop + r.offsetHeight / 2) + 'px'); }
+    t.textContent = ''; ov.classList.add('is-ans');
+    footer(a.go ? [a.go[0], a.log ? function () { to(function () { return fuSaySheet(meal, k, a.log, {}); }); } : a.go[2] ? function () { to(a.go[1]); } : function () { close(); fuCloseAll(); a.go[1](); }] : null);
+  }
+  /* a question the phone could not read: the same free AI the food has, asked only to put it in plain words */
+  function lost() { say('I can\u2019t answer that one. Ask for your calories, macros, water, weight or training', true); if (!S.ai) footer(['Have an AI read this', null]); }
+  function wonder(text, k1) {
+    if (!S.ai) { lost(); next[1] = function () { fuAiAllowed(function () { footer(null); wonder(text, k1); }); }; return; }
+    var id = ++asking; say('Working it out\u2026', true);
+    fuAiFood(text).then(function (f) {
+      if (gone || id !== asking || h) return;
+      /* it puts the question in plain words and no more: read here by the same rules, answered from this phone,
+         and a figure in it that was never said is no question of yours */
+      var nums = ' ' + fuSayNums(fuStatNorm(text)) + ' ' + fuStatNorm(text) + ' ', q = f.ask && (String(f.ask).match(/\d+/g) || []).every(function (n) { return n === '1' || nums.indexOf(' ' + n) >= 0; }) ? fuStatRead(f.ask) : null;
+      if (q && q.ab[0] !== '?') { show(q, text); return; }
+      if (f.act === 'add' && f.foods.length) { to(function () { return fuSaySheet(fuSayMeal(text) || meal, k1, text, {}); }); return; }
+      lost();
+    }, function () { if (!gone && id === asking && !h) lost(); });
+  }
   /* the next page stands whole under this one, and this fades off it */
   function to(open) { if (!stack.length) sheetY = window.scrollY; fuSwapNext = true; try { open(); } finally { fuSwapNext = false; } close(); }
   function done(text, r) {
@@ -4007,20 +4408,21 @@ function fuOrbOpen(meal, k) {
     if (r.unavailable) { say('Turn on Dictation in Settings, under General, Keyboard', true); return; }
     if (!text) { say('Didn\u2019t catch that. Tap to try again', true); return; }
     if (fuSayRm(text)) { to(function () { return fuSayRmSheet(meal, fuSayDay(text, k), text, {}); }); return; }
+    var q = fuStatNext(text, last) || fuStatRead(text); if (q) { if (q.ab[0] === '?') wonder(text, fuSayDay(text, k)); else show(q, text); return; }
     if (!fuSayParse(text).length && !S.ai) { say('No food in \u201c' + text.slice(0, 60) + '\u201d. Tap to try again', true); return; }
     to(function () { return fuSaySheet(fuSayMeal(text) || meal, fuSayDay(text, k), text, {}); });
   }
   function go() {
-    live(true); say('Say what you ate', true);
+    last = was; was = null; asking++; live(true); say(last ? 'Ask, or say what you ate' : 'Say what you ate, or ask for your stats', true);
     h = fuHearOnce({ hints: fuSayHints(), pause: 2400, words: function (x) { if (!gone && x) say(x); }, stopping: function () { if (!gone) { ov.classList.remove('is-live'); if (t.classList.contains('is-dim')) say('Got it\u2026', true); } }, done: done });
   }
   m.addEventListener('click', function () { if (h) h.stop(); else go(); });
   $('.fu-x', ov).addEventListener('click', function () { close(); });
-  $('#fuOrbA', ov).addEventListener('click', function () { to(function () { return fuAddSheet(meal, k); }); });
+  foot.addEventListener('click', function () { if (next && next[1]) next[1](); else if (o.over) close(); else to(function () { return fuAddSheet(meal, k); }); });
   document.addEventListener('keydown', key, true); document.addEventListener('visibilitychange', hid);
   document.body.appendChild(ov); ov.getBoundingClientRect(); ov.classList.add('is-up'); m.focus({ preventScroll: true });
   fuBkLoad('eat').then(function () { return fuBkLoad('shop'); });
-  orbApi = { close: close, el: ov }; go();
+  orbApi = { close: close, el: ov }; if (o.q) { if (o.q.ab[0] === '?') wonder(o.ask, k); else show(o.q, o.ask); } else go();
   return orbApi;
 }
 /* the words to listen for: what you have, and the names no dictionary holds */
@@ -4705,7 +5107,7 @@ function fuAiAllowed(then, no) {
   /* TWO SHORT LINES, on request: it went in as two paragraphs and read as small print. What
      leaves, where to and that it is not kept is still said, once, here; the rest is the
      privacy policy's, one press away */
-  b.appendChild(el('<p class="fu-p">Your words are sent to an AI to work out the foods. Only the words, and they aren\u2019t kept.</p>'));
+  b.appendChild(el('<p class="fu-p">Your words are sent to an AI to work out what you mean. Only the words, and they aren\u2019t kept.</p>'));
   b.appendChild(el('<a class="fu-link" href="' + PRIV_URL + '" target="_blank" rel="noopener">Privacy policy</a>'));
   var nb = el('<button type="button" class="fu-btn" id="fuAiNo">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="fuAiYes">Allow</button>'), yes = false;
   var sh = fuSheet({ title: 'Use AI to read this?', body: b, foot: [nb, go], id: 'fuAiAsk', over: true, onClose: function () { if (!yes && no) no(); } });
@@ -5217,6 +5619,8 @@ function fuAddSheet(meal, k, o) {
     if (!text) { fuToast('Did not catch that. Tap the mic and say it again'); return; }
     /* a sentence that opens on remove, delete or undo is about what is already logged */
     if (fuSayRm(text)) { fuSwap(sh, function () { return fuSayRmSheet(meal, fuSayDay(text, k), text, { back: again, done: o.back }); }); return; }
+    /* a question is answered on the page that listens, over this one */
+    var sq = fuStatRead(text); if (sq) { fuOrbOpen(meal, k, { q: sq, ask: text, over: true }); return; }
     if (!fuSayParse(text).length && !S.ai) { fuToast('No food in \u201c' + text.slice(0, 60) + '\u201d. Say the food and how much'); return; }
     var to = fuSayMeal(text) || meal;
     fuSwap(sh, function () { return fuSaySheet(to, fuSayDay(text, k), text, { back: again, done: o.back }); });

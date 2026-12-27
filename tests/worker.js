@@ -610,6 +610,13 @@ const kv = () => {
         ok('a removal is read as one, with its meal', j.f.act === 'remove' && j.f.meal === 'lunch' && j.f.foods[0].name === 'banana', JSON.stringify(j));
         reply = () => ({ response: { act: 'add', foods: [] } }); j = await (await say({ t: 'um hello' })).json();
         ok('a sentence with no food in it is none, whatever the model called it', j.f.act === 'none' && j.f.foods.length === 0, JSON.stringify(j));
+        /* a question is handed back in plain words for the phone to answer: no figure, no food, and nothing that is not words */
+        reply = () => ({ response: { act: 'ask', ask: 'average protein <past 3 months>', foods: [{ name: 'protein', kcal: 400 }] } }); j = await (await say({ t: 'on the whole these last three months has my protein been any good' })).json();
+        ok('a question comes back as the same question in plain words, with no food and no figure', j.f.act === 'ask' && j.f.ask === 'average protein past 3 months' && j.f.foods.length === 0, JSON.stringify(j));
+        reply = () => ({ response: { act: 'ask', ask: '', foods: [] } }); j = await (await say({ t: 'what is the weather' })).json();
+        ok('one about anything else is none', j.f.act === 'none' && !('ask' in j.f), JSON.stringify(j));
+        reply = () => ({ response: { act: 'add', ask: 'calories left today', foods: [{ name: 'egg' }] } }); j = await (await say({ t: 'an egg' })).json();
+        ok('and food is still food, whatever else came with it', j.f.act === 'add' && j.f.foods.length === 1 && !('ask' in j.f), JSON.stringify(j));
         reply = () => ({ response: { act: 'add', foods: 'eggs' } }); a = await say({ t: 'two eggs' });
         ok('an answer that is not a list of foods is no answer', a.status === 502, a.status);
         a = await say({ t: ' ' }); ok('nothing said asks nothing', a.status === 400);
