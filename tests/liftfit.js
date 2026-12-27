@@ -371,43 +371,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('a phone already set to Male is asked again as well', !!(await modal(ma.page)));
     await ma.c.close();
   }
-  /* ── THE FIRST OPEN SETS YOU UP: one card in the middle, four pages all one size, what you press is kept there and then, and the way in you chose is what opens ── */
-  {
-    const first = async (o) => {
-      const c = await browser.newContext(Object.assign({}, PHONE, o || {}));
-      await c.addInitScript(freeze('2026-12-28T18:00:00')); await c.addInitScript(`window.__lfNoCyAsk = 0; window.__lfNoIntro = 1; window.__lfNoXmas = 1;`);
-      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
-      const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e))); await p.goto(`${BASE}/lift/`); await p.waitForTimeout(2600); await settled(p); return { c, p };
-    };
-    const at = (p) => p.evaluate(() => { const o = document.querySelector('.lf-gq.lf-su'); if (!o) return null; const c = o.querySelector('.lf-gq-c').getBoundingClientRect(), g = [...o.querySelectorAll('.lf-su-p')].filter((x) => !x.inert), bs = [...g[0].querySelectorAll('button'), ...o.querySelectorAll('#lfSuNo, #lfSuBack')].filter((b) => getComputedStyle(b).visibility !== 'hidden').map((b) => b.getBoundingClientRect());
-      return { n: g.length, t: g[0].querySelector('h2').textContent, box: [c.left, c.top, c.width, c.height].map(Math.round).join(), mid: Math.abs(c.top + c.height / 2 - innerHeight / 2) < 2, tap: bs.every((r) => r.width >= 43.5 && r.height >= 43.5), inside: [...g[0].querySelectorAll('*')].every((x) => { const r = x.getBoundingClientRect(); return !r.width || (r.left >= c.left - .5 && r.right <= c.right + .5 && r.bottom <= c.bottom + .5); }), sheet: document.querySelectorAll('.lf-sheet').length, sw: document.documentElement.scrollWidth, go: (g[0].querySelector('.lf-su-go') || {}).textContent || '', no: o.querySelector('#lfSuNo').textContent }; });
-    const st = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1'))), go = async (p) => { await p.click('.lf-su-p:not([inert]) .lf-su-go'); await p.waitForTimeout(450); };
-    const walk = async (p) => { const q = [await at(p)]; await go(p); q.push(await at(p)); await p.click('#lfSuSex [data-k="f"]'); await p.click('#lfSuUnit [data-k="lb"]'); await p.click('#lfSuDays button:last-child'); await p.click('#lfSuXp [data-k="adv"]'); await go(p); q.push(await at(p)); return q; };
-    for (const vp of [null, { width: 320, height: 568 }]) {
-      const f = await first(vp ? { viewport: vp } : null), p = f.p, q = await walk(p);
-      await p.click('[data-h="paste"]'); await p.waitForTimeout(2300); q.push(await at(p));
-      ok('a first open is met by one card in the middle, not a sheet: welcome, about you, your split, tick your sets' + (vp ? ', at 320 too' : ''), q.every((x) => x && x.n === 1 && x.mid && !x.sheet) && q.map((x) => x.t).join() === 'Welcome to Solva,About you,Your split,Tick your sets', q.map((x) => x && x.t));
-      ok('every page is the same card in the same place, everything stays inside it and is at least 44 to press' + (vp ? ', at 320 too' : ''), new Set(q.map((x) => x.box)).size === 1 && q.every((x) => x.inside && x.tap && x.sw <= (vp ? 320 : 390)), q.map((x) => [x.box, x.inside, x.tap, x.sw].join('|')));
-      if (!vp) {
-        const s1 = await st(p);
-        ok('what you press is kept there and then: female, pounds, a day more and years lifting', s1.sex === 'f' && s1.unit === 'lb' && s1.goal === 5 && s1.xp === 'adv' && s1.setup === true, [s1.sex, s1.unit, s1.goal, s1.xp]);
-        const tk = await p.evaluate(() => ({ on: document.querySelectorAll('.lf-su-x.is-on').length, r: getComputedStyle(document.querySelector('.lf-su-e em')).opacity, u: document.querySelector('.lf-su-x small').textContent }));
-        ok('the last page ticks two sets, shows the rest and uses your unit', tk.on === 2 && tk.r === '1' && tk.u === 'lb' && q[3].go === 'Paste my program', tk);
-        await go(p); await p.waitForTimeout(500);
-        ok('Paste my program opens the split form with the paste box ready', await p.evaluate(() => !document.querySelector('.lf-gq') && !!document.activeElement && document.activeElement.id === 'lfSpPaste'));
-        await p.reload(); await p.waitForTimeout(4600);
-        ok('it does not come back, and there is no second female or male question', !(await p.evaluate(() => !!document.querySelector('.lf-gq'))) && (await st(p)).cyQ === 2);
-      }
-      await f.c.close();
-    }
-    const w = await first(), wp = w.p; await walk(wp); await wp.click('[data-h="plan"]'); await wp.waitForTimeout(450); await go(wp); await wp.waitForTimeout(600);
-    const pl = await wp.evaluate(() => document.querySelectorAll('.pl-card').length); await w.c.close();
-    const v = await first(), vp2 = v.p; await walk(vp2); await vp2.click('[data-h="own"]'); await vp2.waitForTimeout(450); await vp2.click('#lfSuBack'); await vp2.waitForTimeout(450); const bk = await at(vp2); await vp2.click('[data-h="own"]'); await vp2.waitForTimeout(450); await go(vp2); await vp2.waitForTimeout(600);
-    const ow = await vp2.evaluate(() => document.querySelectorAll('.lf-sp-day').length); await v.c.close();
-    ok('a ready-made split opens the plans, building your own opens the form on an empty day, and Back goes back a page', pl > 1 && ow === 1 && bk.t === 'Your split', { pl, ow, bk: bk.t });
-    const sk = await first(), sp = sk.p; await sp.click('#lfSuNo'); await sp.waitForTimeout(500);
-    ok('Skip leaves you on Home with Create split', await sp.evaluate(() => !document.querySelector('.lf-gq') && !!document.querySelector('#lfCreateSplit')) && !('sex' in (await st(sp)))); await sk.c.close();
-  }
+  /* what somebody new meets is one full screen now, and tests/start.js holds it */
   /* ── HOW A WORKOUT FELT IS EVERYONE'S: asked and changed on a past workout, said once at the top of the next one like it, beside each session of a lift and on the dip it explains, and in the week; the month is left alone, and nothing sent carries it ── */
   {
     const DS = ['2026-11-17', '2026-11-24', '2026-12-01', '2026-12-15'], WS = [65, 60, 65, 70];
@@ -593,7 +557,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const st1 = await ap.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).fz);
     const labs = await ap.evaluate(() => ['14', '15', '17', '19', '20', '13'].map((d) => { const e = document.querySelector('.lf-cell[data-d="2026-12-' + d + '"]'); return e.classList.contains('is-fz') ? 'f' : e.classList.contains('is-on') ? 'o' : '-'; }).join(''));
     ok('pressing it from a day still to come freezes the whole week, stored under today, and the calendar marks every untrained day in it and nothing outside it', JSON.stringify(st1) === '["2026-12-17"]' && labs === 'fffff-', [st1, labs]);
-    const hit = await ap.evaluate(() => { const r = document.querySelector('#lfPgr'); return r ? r.getAttribute('aria-label') : document.querySelector('.lf-sk-h b').textContent; });
+    const hit = await ap.evaluate(() => { const r = document.querySelector('#lfWkS'); return r ? r.getAttribute('aria-label') : document.querySelector('.lf-sk-h b').textContent; });
     ok('the frozen week counts as meeting the goal, so the streak holds', await ap.evaluate(() => +document.querySelector('.lf-sk-h b').textContent) >= 1, hit);
     ok('with none left a day last week no longer offers one', (await day(ap, ' 10 Dec')) === '');
     await ap.locator('button[aria-label*=" 15 Dec"]').first().click(); await ap.waitForTimeout(600);
@@ -1395,7 +1359,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       async () => { const q = (r) => [E('pullup', 'Pull-ups', 0, r)], x = await go({ wo: [W('a', '2026-12-09', 'Calis', q(5)), W('c', '2026-12-16', 'Calis', q(8)), W('b', '2026-12-23', 'Calis', q(10))] }); await x.hit('#lfPick'); await x.p.waitForTimeout(1500); return { c: x.c, r: [await x.p.textContent('#lfFin .lf-fin-vol'), await x.p.textContent('#lfFin .lf-fin-u')].join('|') }; },
       async () => { const q = (w) => [E('bench', 'Bench press', w, 8)], x = await go({ wo: [W('a', '2026-12-04', 'Push A', q(70)), W('c', '2026-12-18', 'Push A', q(100), { s: 0, e: 0 }), W('b', '2026-12-23', 'Push A', q(95))] }); await x.hit('#lfPick'); await x.p.waitForTimeout(400); return { c: x.c, r: await x.p.textContent('#lfFin .lf-fin-u') }; },
       async () => { const s = new Date('2026-12-23T07:00:00').getTime(), x = await go({ wo: [W('b', '2026-12-23', 'Push', [E('bench', 'Bench press', 60, 8)], { s, e: s + 24000 })] }); await x.hit('#lfPick'); await x.p.waitForTimeout(400); return { c: x.c, r: await x.p.$eval('#lfFin .lf-sum', (e) => e.innerText.replace(/\s+/g, ' ')) }; },
-      async () => { const x = await go({ wo: [W('a', '2026-12-14', 'Push', [E('bench', 'Bench press', 60, 5)]), W('b', '2026-12-21', 'Push', [E('bench', 'Bench press', 60, 14)])] }, '2026-12-28T09:00:00'); return { c: x.c, r: await x.p.$eval('#lfWeek .lf-hd', (e) => e.innerText.replace(/\s+/g, ' ').trim()) }; },
+      async () => { const x = await go({ wo: [W('a', '2026-12-14', 'Push', [E('bench', 'Bench press', 60, 5)]), W('b', '2026-12-21', 'Push', [E('bench', 'Bench press', 60, 14)])] }, '2026-12-28T09:00:00'); return { c: x.c, r: await x.p.$eval('#lfHome', (e) => /% (up|down|more|less)/.test(e.innerText)) }; },
       async () => { const x = await go({ prog: 'gf' }, '2026-12-26T09:00:00'); const a = [await x.p.textContent('#lfPick'), await x.p.textContent('#lfGo span:last-child'), await x.p.evaluate(() => /~0 min|0 exercises/.test(document.body.innerText))]; await x.hit('#lfGo'); await x.p.waitForTimeout(400); a.push(await x.p.locator('.lf-sheet').count()); return { c: x.c, r: a }; },
       async () => { const x = await go({}, '', { init: `if (!localStorage.getItem('zz')) { localStorage.setItem('zz', 1); localStorage.setItem('lift.v1', '{"v":1,"wo":[{"id":"a","d":"2026-12-01"BROKEN'); }` }); return { c: x.c, r: await x.p.evaluate(() => /BROKEN/.test(localStorage.getItem('lift.v1.bad') || '')) }; },
       async () => { const x = await go({ wo: [W('a', '2026-12-21', 'Push', []), W('b', '2026-12-22', 'Push', [E('bench', 'Bench press', 60, 8)])] }, '', { init: `localStorage.setItem('lift.active.v1', JSON.stringify({ id: 'q', n: 'Push', s: Date.now() - 6e5, x: [{ id: 'bench', n: 'Bench press', sets: [null, { w: '60', r: '8', ok: true }] }] }))` }); return { c: x.c, r: [x.errs.length, (await x.st()).wo.length] }; },
@@ -2386,8 +2350,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const cs = await col.page.evaluate(() => { const th = document.getElementById('lfThemes'), segs = [...th.children].filter((i) => !i.classList.contains('lf-wh-nk')); return { n: segs.length, moving: segs.filter((i) => i.classList.contains('is-an')).length, names: segs.filter((i) => i.classList.contains('is-an')).map((i) => getComputedStyle(i).animationName), anim: segs.filter((i) => i.classList.contains('is-an')).every((i) => getComputedStyle(i).animationName !== 'none'), locked: segs.filter((i) => i.classList.contains('is-lock')).length }; });
     ok('one medal opens one Christmas colour and it sways; the ones not earned are not shown as padlocks', cs.moving === 1 && cs.anim && cs.locked === 0, cs);
     await col.c.close();
-    const cal = await openX({ wo: [wo('2026-12-01', 'xm-x')] }, '2026-12-10T09:00:00', { reducedMotion: 'reduce' }); await cal.page.click('.lf-bar [data-v="you"]'); await cal.page.waitForTimeout(500);
-    await cal.page.locator('#lfTheme').click(); await cal.page.waitForTimeout(700);
+    const cal = await openX({ wo: [wo('2026-12-01', 'xm-x')] }, '2026-12-10T09:00:00', { reducedMotion: 'reduce' }); await cal.page.click('.lf-bar [data-v="fr"]'); await cal.page.waitForTimeout(500);
+    await cal.page.locator('#frMeEd').click(); await cal.page.waitForTimeout(700);
     ok('and under Reduce Motion they stand still', await cal.page.evaluate(() => ((x) => x.length > 0 && x.every((i) => getComputedStyle(i).animationName === 'none'))([...document.querySelectorAll('#lfThemes > i.is-an')])));
     await cal.c.close();
     /* AFTER A WORKOUT: the new medal on the summary, snow over it, and the snowman cheers when it closes */
@@ -2439,20 +2403,17 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const fr = await eqs.page.evaluate(() => { const T = window.__xt; return { ok: T.frStickers({ sk: [['tree', '2026-12-01'], ['nope', '2026-12-01'], ['gift', 'bad']] }).map((x) => x.id), many: T.frStickers({ sk: [['tree', '2026-12-01'], ['bell', '2026-12-02'], ['star', '2026-12-03'], ['hat', '2026-12-04']] }).length }; });
     ok('a friend\'s record shows the Christmas medals it knows, with a real date, three at most', fr.ok.join() === 'tree' && fr.many === 3, fr);
     await eqs.c.close();
-    /* EVERYONE STARTS ON LIGHT: with nothing stored the face is light even on a phone set to dark; a choice made in Appearance is kept */
+    /* DARK ONLY, on request: whatever the phone says and whatever was picked before the light one went */
     const face = async (stored, scheme) => { const o = await openX({}, '2026-10-30T09:00:00', Object.assign({ colorScheme: scheme, freshMode: true }, stored ? { init: `try { localStorage.setItem('lift.mode.v1', '${stored}'); } catch (e) {}` } : {})); const r = await o.page.evaluate(() => ({ mode: document.documentElement.getAttribute('data-mode'), bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() })); await o.c.close(); return r; };
-    const fNone = await face(null, 'light'), fNoneD = await face(null, 'dark'), fLight = await face('light', 'dark'), fAuto = await face('auto', 'light'), fAutoD = await face('auto', 'dark'), fBad = await face('sepia', 'dark');
-    ok('with nothing stored the app is light, even on a phone set to dark', fNone.mode === 'light' && fNone.bg === '#f2f2f7' && fNoneD.mode === 'light' && fNoneD.bg === '#f2f2f7', { fNone, fNoneD });
-    ok('a stored Light is kept, and a stored Auto still follows the phone', fLight.mode === 'light' && fAuto.mode === 'light' && fAutoD.mode === 'dark', { fLight, fAuto, fAutoD });
-    ok('and a stored value the app does not know falls back to light, not to the phone', fBad.mode === 'light', fBad);
+    const fs4 = [await face(null, 'light'), await face('light', 'light'), await face('auto', 'light'), await face('sepia', 'dark')];
+    ok('the app is dark for everybody, with nothing stored, with Light or Auto still stored from before, or with a value it does not know', fs4.every((f) => f.mode === 'dark' && /^#0/.test(f.bg)), fs4);
     /* A NEW COLOUR IS MARKED NEW: on its segment, on the Earned heading and on the Appearance row, with one Clear new, and the mark goes when you press the colour. People who already held colours are not shown them all as new. */
     const seenOther = {}; for (let h = 1200; h < 1240; h++) if (h !== 1210) seenOther['th:' + h] = 1; seenOther['th:1299'] = 1; /* three sessions also earn a badge colour; mark every colour but Holly seen so Holly is the one new one */
     const colSeed = { wo: [wo('2026-12-01', 'xm-x'), wo('2026-12-02', 'xm-x'), wo('2026-12-03', 'xm-x')], nk: seenOther, nkth: true };
     const nc = await openX(colSeed, '2026-12-10T09:00:00');
-    await nc.page.click('.lf-bar [data-v="you"]'); await nc.page.waitForTimeout(500);
-    const rowNew = await nc.page.evaluate(() => { const r = document.querySelector('#lfTheme'); return !!(r && r.querySelector('.lf-nkp')); });
-    ok('the Appearance row is marked New while a colour is new', rowNew);
-    await nc.page.locator('#lfTheme').click(); await nc.page.waitForTimeout(700);
+    await nc.page.click('.lf-bar [data-v="fr"]'); await nc.page.waitForTimeout(500);
+    ok('the pencil on Friends is marked while a colour is new', await nc.page.evaluate(() => document.querySelector('#frMeEd').classList.contains('is-nk')));
+    await nc.page.locator('#frMeEd').click(); await nc.page.waitForTimeout(700);
     const before = await nc.page.evaluate(() => ({ segs: [...document.querySelectorAll('#lfThemes > i.is-new')].length, head: !!document.querySelector('#lfEarnT .lf-nkp'), clear: [...document.querySelectorAll('.lf-nkc')].some((b) => /Clear new/.test(b.textContent)), dot: (() => { const s = document.querySelector('#lfThemes > i.is-new'); return s ? getComputedStyle(s, '::after').content : ''; })() }));
     ok('Holly, earned by the Christmas Tree medal, is the one new colour: a dot on its segment, a New on the Earned heading, and a Clear new', before.segs === 1 && before.head && before.clear && before.dot !== 'none' && before.dot !== 'normal', before);
     await nc.page.locator('#lfThemes > i.is-new').click(); await nc.page.waitForTimeout(500);
@@ -2464,8 +2425,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('someone who already held a colour is not shown it as new: it is marked seen once, with a flag', base.nk && base.flag, base);
     await nb.c.close();
     const nk2 = await openX({ wo: colSeed.wo, nk: {}, nkth: true }, '2026-12-10T09:00:00');
-    await nk2.page.click('.lf-bar [data-v="you"]'); await nk2.page.waitForTimeout(500);
-    await nk2.page.locator('#lfTheme').click(); await nk2.page.waitForTimeout(700);
+    await nk2.page.click('.lf-bar [data-v="fr"]'); await nk2.page.waitForTimeout(500);
+    await nk2.page.locator('#frMeEd').click(); await nk2.page.waitForTimeout(700);
     await nk2.page.locator('.lf-nkc', { hasText: 'Clear new' }).first().click(); await nk2.page.waitForTimeout(500);
     ok('Clear new takes every new colour mark off at once', await nk2.page.evaluate(() => document.querySelectorAll('#lfThemes > i.is-new').length === 0 && !document.querySelector('#lfEarnT .lf-nkp') && !!JSON.parse(localStorage.getItem('lift.v1')).nk['th:1210']));
     await nk2.c.close();
@@ -3286,7 +3247,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const R = (a, b) => { const x = L(a), y = L(b); return +((Math.max(x, y) + .05) / (Math.min(x, y) + .05)).toFixed(2); };
       const eff = (e) => { const ch = []; for (let n = e; n; n = n.parentElement) ch.push(n); let bg = [255, 255, 255]; for (let i = ch.length - 1; i >= 0; i--) { const c = px(getComputedStyle(ch[i]).backgroundColor); if (c[3] > 0) bg = over(c, bg); } return bg; };
       const out = {}, root = document.documentElement;
-      ['dark', 'light'].forEach((face) => {
+      ['dark'].forEach((face) => {
         root.setAttribute('data-mode', face);
         const cy = px(getComputedStyle(root).getPropertyValue('--cy').trim()).slice(0, 3), cyo = px(getComputedStyle(root).getPropertyValue('--cyo').trim()).slice(0, 3);
         if (part === 'cycle') {
@@ -3307,8 +3268,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const ctC = await nr.pg.evaluate(ctFn, 'cycle');
     await cyBack(nr.pg);
     const ctM = await nr.pg.evaluate(ctFn, 'month');
-    const ct = { dark: Object.assign({}, ctC.dark, ctM.dark), light: Object.assign({}, ctC.light, ctM.light) };
-    ok('on both faces the ring\'s words, the week\'s days (today\'s inside its ring), the training card and the line under the month are at least 4.5:1 and the date on a period day too; the dark and light of the ring and the mark on today are 3:1 against the card and the plain days of the ring still visible, all measured on the real colours behind them', ['dark', 'light'].every((f) => ct[f].big >= 4.5 && ct[f].small >= 4.5 && ct[f].sub >= 4.5 && ct[f].today >= 4.5 && ct[f].day >= 4.5 && ct[f].trt >= 4.5 && ct[f].trp >= 4.5 && ct[f].line >= 4.5 && ct[f].num >= 4.5 && ct[f].dot >= 3 && ct[f].ovu >= 3 && ct[f].bm >= 3 && ct[f].bo >= 3 && ct[f].mk >= 3 && ct[f].neu >= 1.3), ct);
+    const ct = { dark: Object.assign({}, ctC.dark, ctM.dark) };
+    ok('the ring\'s words, the week\'s days (today\'s inside its ring), the training card and the line under the month are at least 4.5:1 and the date on a period day too; the dark and light of the ring and the mark on today are 3:1 against the card and the plain days of the ring still visible, all measured on the real colours behind them', ['dark'].every((f) => ct[f].big >= 4.5 && ct[f].small >= 4.5 && ct[f].sub >= 4.5 && ct[f].today >= 4.5 && ct[f].day >= 4.5 && ct[f].trt >= 4.5 && ct[f].trp >= 4.5 && ct[f].line >= 4.5 && ct[f].num >= 4.5 && ct[f].dot >= 3 && ct[f].ovu >= 3 && ct[f].bm >= 3 && ct[f].bo >= 3 && ct[f].mk >= 3 && ct[f].neu >= 1.3), ct);
     await nr.c.close();
   }
 
@@ -3782,17 +3743,13 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await c.addInitScript(() => { window.__ln = (e) => { const r = document.createRange(); r.selectNodeContents(e); const ys = [...r.getClientRects()].filter((q) => q.width > 1).map((q) => q.bottom).sort((a, b) => a - b); let n = 0, l = -99; ys.forEach((y) => { if (y - l > 9) n++; l = y; }); return n; }; });
       await p.goto(`${BASE}/lift/`); await p.waitForTimeout(1200);
       await p.evaluate(() => { document.querySelectorAll('.lf-cv, .lf-gol, .lf-xm-snow').forEach((e) => e.remove()); });
-      const home = await p.evaluate(() => { const T = document.querySelector('.lf-pgc-tags'), t = T.querySelector('.lf-tag'), W = document.querySelector('#lfWeek'), em = [...W.querySelectorAll('.lf-bars em')].filter((e) => e.textContent && e.getClientRects().length).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }).sort((a, b) => a.left - b.left);
-        return { tx: T.textContent, bare: T.classList.contains('is-bare'), ic: t.querySelector('.lf-ic').getClientRects().length, ring: (function (q) { return q.content === 'none' || q.content === 'normal' || q.display === 'none' ? 'none' : q.boxShadow + q.animationName; })(getComputedStyle(t, '::before')), n: em.length, sets: [...W.querySelectorAll('.lf-bars em')].filter((e) => e.textContent.length > 2).length, clash: em.some((r, i) => i && em[i - 1].right > r.left - .5 && Math.abs(em[i - 1].bottom - r.bottom) < 9), vol: __ln(document.querySelector('#lfVol .lf-big')) }; });
-      /* longer words than fit, so the icons have to go, then the real ones back */
-      home.long = await p.evaluate(() => { const g = document.querySelector('.lf-pgc-tags .lf-tag'), T = g.parentNode, s = g.dataset.short, f = g.dataset.full, was = T.className; g.dataset.full = g.dataset.short = 'The most days in any week so far, and then a few more than that'; dispatchEvent(new Event('resize')); const o = { bare: T.classList.contains('is-bare'), ic: g.querySelector('.lf-ic').getClientRects().length, ring: (function (q) { return q.content === 'none' || q.content === 'normal' || q.display === 'none' ? 'none' : q.boxShadow + q.animationName; })(getComputedStyle(g, '::before')) }; g.dataset.short = s; g.dataset.full = f; dispatchEvent(new Event('resize')); o.back = T.className === was; return o; });
+      const home = await p.evaluate(() => ({ wk: document.querySelectorAll('#lfWkS > span').length, vol: __ln(document.querySelector('#lfVol')), over: document.documentElement.scrollWidth <= innerWidth }));
       await p.click('.lf-bar [data-v="cal"]'); await p.waitForTimeout(400);
       const cal = await p.evaluate(() => { const r = document.querySelector('.lf-sk-h .lf-sk-w'), b = r.closest('.lf-card').getBoundingClientRect(), d = [...r.children].map((e) => e.getBoundingClientRect()); return { n: d.length, right: b.right - Math.max(...d.map((q) => q.right)), lab: __ln(document.querySelector('.lf-sk-h .lf-lab')) }; });
       const tst = await p.evaluate(() => { document.querySelectorAll('.lf-toast').forEach((e) => e.remove()); __sz.lfToast('Streak freeze earned'); const o = document.querySelector('.lf-toast span'); o.innerHTML = __sz.lfFzI() + '<span>Streak freeze earned</span><b class="lf-fzg">+2</b>'; const b = [...o.children].map((e) => { const k = document.createRange(); k.selectNodeContents(e); return (e.tagName === 'svg' ? e : k).getBoundingClientRect(); }), r = [b[1].left - b[0].right, b[2].left - b[1].right].map(Math.round); document.querySelectorAll('.lf-toast').forEach((e) => e.remove()); return r; });
-      const cut = await p.evaluate(() => { document.querySelector('.lf-bar [data-v="home"]').click(); return new Promise((r) => setTimeout(() => { const t = [...document.querySelectorAll('.lf-pgc-tags .lf-tag span')].map((e) => [e.textContent, e.scrollWidth - e.clientWidth]); document.querySelector('.lf-bar [data-v="cal"]').click(); setTimeout(() => r(t), 300); }, 400)); });
       /* a day nothing is logged on, and the words of its freeze button against the button */
       await p.evaluate(() => [...document.querySelectorAll('#lfMain button, main button, button')].filter((b) => /^Fri 4 Dec/.test(b.getAttribute('aria-label') || '')).pop().click()); await p.waitForTimeout(700);
-      const ice = await p.evaluate(() => { const b = document.querySelector('#lfFzOne'); if (!b) return null; const v = (c) => { const k = document.createElement('canvas').getContext('2d'); k.fillStyle = document.documentElement.dataset.mode === 'light' ? '#fff' : '#000'; k.fillRect(0, 0, 1, 1); k.fillStyle = c; k.fillRect(0, 0, 1, 1); const d = [...k.getImageData(0, 0, 1, 1).data].slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * d[0] + .7152 * d[1] + .0722 * d[2]; }; const a = v(getComputedStyle(b.querySelector('span')).color), g = v(getComputedStyle(b).backgroundColor); return +((Math.max(a, g) + .05) / (Math.min(a, g) + .05)).toFixed(2); });
+      const ice = await p.evaluate(() => { const b = document.querySelector('#lfFzOne'); if (!b) return null; const v = (c) => { const k = document.createElement('canvas').getContext('2d'); k.fillStyle = '#000'; k.fillRect(0, 0, 1, 1); k.fillStyle = c; k.fillRect(0, 0, 1, 1); const d = [...k.getImageData(0, 0, 1, 1).data].slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * d[0] + .7152 * d[1] + .0722 * d[2]; }; const a = v(getComputedStyle(b.querySelector('span')).color), g = v(getComputedStyle(b).backgroundColor); return +((Math.max(a, g) + .05) / (Math.min(a, g) + .05)).toFixed(2); });
       await p.evaluate(() => { document.querySelectorAll('.lf-sheet, .lf-scrim').forEach((e) => e.remove()); __sz.lfFreezeSheet(); }); await p.waitForTimeout(700);
       const chips = await p.evaluate(() => { const c = [...document.querySelectorAll('.lf-sf-ms em')].map((e) => e.getBoundingClientRect()); return { n: c.length, rows: new Set(c.map((r) => Math.round(r.top))).size, over: Math.max(...c.map((r) => r.right)) <= innerWidth - 12 }; });
       await p.evaluate(() => { document.querySelectorAll('.lf-sheet, .lf-scrim').forEach((e) => e.remove()); __sz.lfTrendSheet('sets'); }); await p.waitForTimeout(700);
@@ -3805,15 +3762,12 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const wk = await p.evaluate(() => { document.querySelectorAll('.lf-cv').forEach((e) => e.remove()); const x = document.querySelector('.lf-ex:not(.is-fold)'), i = x.querySelector('.lf-set input'), cs = getComputedStyle(i), g = document.createElement('canvas').getContext('2d'); g.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; const hd = x.querySelector('.lf-ex-n'); const old = hd.textContent; hd.textContent = '45-degree back extensions'; const cut = hd.scrollHeight > hd.clientHeight + 2 || hd.scrollWidth > hd.clientWidth + 1; hd.textContent = old; return { room: Math.round(i.getBoundingClientRect().width - g.measureText('102.5').width), cut, dots: x.querySelectorAll('.lf-ex-dots i').length }; });
       await p.evaluate(() => [...document.querySelectorAll('.lf-sheet button')].filter((b) => b.textContent.trim() === 'Finish').pop().click()); await p.waitForTimeout(700);
       const fin = await p.evaluate(() => { const b = [...document.querySelectorAll('.lf-btn')].filter((e) => e.textContent.trim() === 'Discard workout').pop(); return b ? { lines: __ln(b), in: b.scrollWidth <= b.clientWidth + 1 } : null; });
-      await c.close(); return { w, tst, light: !!light, cut, ice, home, cal, chips, dates, rev, snow, wk, fin };
+      await c.close(); return { w, tst, ice, home, cal, chips, dates, rev, snow, wk, fin };
     };
     const Z = await Promise.all([[320, 568], [375, 812], [390, 844], [440, 956]].map((q, i) => openZ(q[0], q[1], 0, i === 2)).concat([openZ(320, 568, 1, 1)])), Sv = Z.pop(), show = (k) => Z.map((z) => [z.w, z[k]]);
-    ok('Solvas on the smallest phone: no Home tag is cut, and the marks of the streak stay inside their card', Sv.cut.length === 3 && Sv.cut.every((t) => t[1] <= 1) && Sv.cal.n === 12 && Sv.cal.right >= 8, [Sv.cut, Sv.cal]);
-    ok('Freeze this day reads on its button by day and by night', Z.concat([Sv]).every((z) => z.ice >= 4.5) && Sv.light && Z.some((z) => z.light) && Z.some((z) => !z.light), show('ice').concat([['solvas', Sv.ice]]));
-    /* no halo on a streak, on request: with its icon or without there is nothing drawn behind a tag */
-    ok('a Home tag has no ring behind it, with its icon or where there is no room for one', Z.every((z) => !z.home.bare && z.home.ic === 1 && z.home.ring === 'none' && z.home.long.bare && !z.home.long.ic && z.home.long.ring === 'none' && z.home.long.back), show('home'));
-    ok('the counts over the week\'s bars never run into one another, and are there on every phone wide enough', Z.every((z) => z.home.sets === 4 && !z.home.clash) && Z[0].home.n === 0 && Z.slice(1).every((z) => z.home.n === 4), show('home'));
-    ok('a small card\'s figure and its unit are one line', Z.every((z) => z.home.vol === 1), show('home'));
+    ok('on the smallest phone the marks of the streak stay inside their card', Sv.cal.n === 12 && Sv.cal.right >= 8, Sv.cal);
+    ok('Freeze this day reads on its button', Z.concat([Sv]).every((z) => z.ice >= 4.5), show('ice').concat([['solvas', Sv.ice]]));
+    ok('Home fits: the week is seven days, the weight is one line and nothing runs off the side', Z.every((z) => z.home.wk === 7 && z.home.vol === 1 && z.home.over), show('home'));
     ok('the twelve weeks of the streak stay inside their card, beside a one-line label', Z.every((z) => z.cal.n === 12 && z.cal.right >= 8 && z.cal.lab === 1), show('cal'));
     ok('a freeze earned says so with a space either side of the words', Z.concat([Sv]).every((z) => z.tst.every((g) => g >= 5 && g <= 14)), show('tst'));
     ok('the freeze milestones are one row', Z.every((z) => z.chips.n === 5 && z.chips.rows === 1 && z.chips.over), show('chips'));
@@ -3834,8 +3788,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await p.route(/\/lift\/(index\.html)?$/, (r) => { let tx = fs.readFileSync(path.join(root, 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); r.fulfill({ body: tx.slice(0, i) + 'window.__co = { LF_SKN, lfSknNear, lfSknSet, lfSknKey, lfAccentSet, lfMoveBundle, lfApplyMv, lfApplyMode, frStats, NEUTRALS, lfLum, lfRgb, lfColourSheet };' + tx.slice(i), contentType: 'text/html' }); });
       await p.goto(`${BASE}/lift/`); await p.waitForTimeout(700);
       const at = () => p.evaluate(() => ({ skin: localStorage.getItem('lift.skin.v1'), pro: localStorage.getItem('lift.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim(), sent: __co.frStats().ac, icon: __calls.filter((q) => q[0] === 'setIcon').map((q) => q[1].name) }));
-      const page = async () => { await p.evaluate(() => { document.querySelectorAll('.lf-gq').forEach((e) => e.remove()); document.querySelector('.lf-bar [data-v="you"]').click(); }); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('#lfTheme').click()); await p.waitForTimeout(700); };
-      return { c, p, at, page };
+      const to = async (v, q) => { await p.evaluate((v) => { document.querySelectorAll('.lf-gq, .lf-sheet, .lf-scrim').forEach((e) => e.remove()); document.querySelector('.lf-bar [data-v="' + v + '"]').click(); }, v); await p.waitForTimeout(400); await p.evaluate((q) => document.querySelector(q).click(), q); await p.waitForTimeout(700); }, page = () => to('you', '#lfTheme'), me = () => to('fr', '#frMeEd');
+      return { c, p, at, page, me };
     };
     const [nw, old, pink, junk] = await Promise.all([openC({ fresh: true, native: true }), openC({ native: true }), openC({ native: true, ls: [['lift.accent.v1', '330']] }), openC({ ls: [['lift.accent.v1', '205'], ['lift.skin.v1', 'constructor']] })]);
     const s = { nw: await nw.at(), old: await old.at(), pink: await pink.at(), junk: await junk.at() };
@@ -3848,56 +3802,52 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const near = await old.p.evaluate(() => { const f = __co.lfSknNear, n = (nm) => 1000 + __co.NEUTRALS.findIndex((q) => q.n === nm); return { red: f(0), orange: f(25), yellow: f(55), lime: f(83), green: f(140), blue: f(210), indigo: f(245), violet: f(270), pink: f(325), silver: f(n('Silver')), blush: f(n('Blush')), champagne: f(n('Champagne')), navy: f(n('Navy')) }; });
     /* THE CYCLE WEARS THE APP'S COLOUR, on request: dark for the period, light for ovulation, in all eight and on both faces, and readable in every one */
     const cyc = await old.p.evaluate(() => { const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, rgb = (n) => { const e = document.createElement('i'); e.style.color = 'var(' + n + ')'; document.body.appendChild(e); const c = getComputedStyle(e).color.match(/[\d.]+/g).slice(0, 3).map(Number); e.remove(); return c; }, R = (x, y) => (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
-      const root = document.documentElement, was = root.getAttribute('data-mode'), sk = localStorage.getItem('lift.skin.v1'), out = []; for (const f of ['dark', 'light']) for (const k of ['violet', 'gold', 'graphite', 'ember', 'green', 'teal', 'pink', 'chocolate']) { root.setAttribute('data-mode', f); __co.lfSknSet(k); const cy = lum(rgb('--cy')), ov = lum(rgb('--cyo')), ac = lum(rgb('--log')), on = lum(rgb('--on-cy')), ink = lum(rgb('--cy-i')), cd = f === 'dark' ? .0075 : 1; out.push({ k: f + ' ' + k, dark: cy < ac + .002, light: ov > cy && R(ov, cy) >= 1.5, cy: +R(cy, cd).toFixed(2), ov: +R(ov, cd).toFixed(2), on: +R(on, cy).toFixed(2), ink: +R(ink, cd).toFixed(2) }); }
+      const root = document.documentElement, was = root.getAttribute('data-mode'), sk = localStorage.getItem('lift.skin.v1'), out = []; for (const f of ['dark']) for (const k of ['violet', 'gold', 'graphite', 'ember', 'green', 'teal', 'pink', 'chocolate']) { root.setAttribute('data-mode', f); __co.lfSknSet(k); const cy = lum(rgb('--cy')), ov = lum(rgb('--cyo')), ac = lum(rgb('--log')), on = lum(rgb('--on-cy')), ink = lum(rgb('--cy-i')), cd = f === 'dark' ? .0075 : 1; out.push({ k: f + ' ' + k, dark: cy < ac + .002, light: ov > cy && R(ov, cy) >= 1.5, cy: +R(cy, cd).toFixed(2), ov: +R(ov, cd).toFixed(2), on: +R(on, cy).toFixed(2), ink: +R(ink, cd).toFixed(2) }); }
       __co.lfSknSet(sk || 'violet'); root.setAttribute('data-mode', was || 'dark'); return out; });
-    ok('the cycle is in the app\'s own colour in all eight, on both faces: the period darker than it, ovulation lighter, both 3:1 on the card, and the words on and in it 4.5:1', cyc.length === 16 && cyc.every((q) => q.dark && q.light && q.cy >= 3 && q.ov >= 3 && q.on >= 4.5 && q.ink >= 4.5), cyc.filter((q) => !(q.dark && q.light && q.cy >= 3 && q.ov >= 3 && q.on >= 4.5 && q.ink >= 4.5)));
+    ok('the cycle is in the app\'s own colour in all eight: the period darker than it, ovulation lighter, both 3:1 on the card, and the words on and in it 4.5:1', cyc.length === 8 && cyc.every((q) => q.dark && q.light && q.cy >= 3 && q.ov >= 3 && q.on >= 4.5 && q.ink >= 4.5), cyc.filter((q) => !(q.dark && q.light && q.cy >= 3 && q.ov >= 3 && q.on >= 4.5 && q.ink >= 4.5)));
     ok('each old colour goes to the nearest of the first seven', near.red === 'ember' && near.orange === 'ember' && near.yellow === 'gold' && near.lime === 'green' && near.green === 'green' && near.blue === 'teal' && near.indigo === 'violet' && near.violet === 'violet' && near.pink === 'pink' && near.silver === 'graphite' && near.blush === 'pink' && near.champagne === 'gold' && near.navy === 'teal', near);
     /* the two do not touch: pressed on the page, both ways */
     await pink.page();
     await pink.p.click('.lf-skn [data-k="teal"]'); await pink.p.waitForTimeout(400); const t1 = await pink.at();
     ok('pressing a colour dresses the app and asks the phone for its icon, and what friends see stays', t1.skin === 'teal' && t1.log === '#36c5b8' && t1.sent === 330 && t1.icon.join() === 'AppIcon-Teal', t1);
-    const say = await pink.p.evaluate(() => ({ row: document.querySelector('#lfTheme em').textContent, on: [...document.querySelectorAll('.lf-skn [aria-checked="true"]')].map((b) => b.dataset.k).join(), link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }));
-    ok('the page and the row say so', say.row === 'Teal' && say.on === 'teal' && say.link === 'icons/teal.png', say);
-    const yi = await pink.p.evaluate(() => [...document.querySelectorAll('.lf-menu.is-ic .st-i')].map((e) => getComputedStyle(e.querySelector('svg')).stroke));
-    ok('and every icon on You wears the colour just picked, the way Quick actions does', yi.length >= 5 && yi.every((c) => c === 'rgb(54, 197, 184)'), yi);
-    await pink.p.locator('#lfWheel').scrollIntoViewIfNeeded(); const wb = await pink.p.locator('#lfWheel').boundingBox();
+    const say = await pink.p.evaluate(() => ({ on: [...document.querySelectorAll('.lf-skn [aria-checked="true"]')].map((b) => b.dataset.k).join(), link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }));
+    ok('the page says so', say.on === 'teal' && say.link === 'icons/teal.png', say);
+    await pink.me(); await pink.p.locator('#lfWheel').scrollIntoViewIfNeeded(); const wb = await pink.p.locator('#lfWheel').boundingBox();
     /* a violet: were the two still one, the app would leave teal for it */ await pink.p.mouse.click(wb.x + 14 + (wb.width - 28) * .75, wb.y + 20); await pink.p.waitForTimeout(400); const t2 = await pink.at();
     const dot = await pink.p.evaluate(() => getComputedStyle(document.querySelector('.lf-cu-d')).backgroundColor);
     ok('the bar changes what friends see and the dot by your name, and nothing in the app', t2.sent >= 268 && t2.sent <= 272 && t2.log === '#36c5b8' && t2.skin === 'teal' && t2.icon.length === 1 && /^rgb\(1[5-7]\d, 9\d, 2[34]\d\)$/.test(dot), [t2, dot]);
     await pink.p.focus('#lfWheel'); await pink.p.keyboard.press('ArrowRight'); await pink.p.waitForTimeout(200);
     ok('the arrows move it too', (await pink.at()).sent === t2.sent + 5);
-    await pink.p.evaluate(() => document.querySelector('.lf-skn [data-k="violet"]').click()); await pink.p.waitForTimeout(300);
+    await pink.page(); await pink.p.evaluate(() => document.querySelector('.lf-skn [data-k="violet"]').click()); await pink.p.waitForTimeout(300);
     ok('Violet is asked for by its own name, since the build ships Ember', (await pink.at()).icon.join() === 'AppIcon-Teal,AppIcon-Violet');
     await pink.p.reload(); await pink.p.waitForTimeout(600); const t3 = await pink.at();
     ok('both are kept across a reload', t3.skin === 'violet' && t3.sent === t2.sent + 5, t3);
     /* what is on the page */
     await old.page();
-    const pg = await old.p.evaluate(() => { const im = [...document.querySelectorAll('.lf-skn img')]; return { n: im.length, ok: im.every((i) => i.naturalWidth === 180), rows: [...new Set([...document.querySelectorAll('.lf-skn button')].map((b) => Math.round(b.getBoundingClientRect().top)))].length, h: Math.min(...[...document.querySelectorAll('.lf-skn button')].map((b) => b.getBoundingClientRect().height)), gone: document.querySelectorAll('#lfNeuBar, #lfShades, #lfSpecial, #lfPal, #lfAccReset').length, wheels: document.querySelectorAll('.lf-wheel').length, earned: [document.querySelector('#lfThemes').hidden, document.querySelector('#lfEarnT').hidden], after: !!(document.querySelector('.lf-skn').compareDocumentPosition(document.querySelector('#lfWheel')) & 4) }; });
-    ok('eight icons over one bar: no second bar, no shades, no specials, and no Earned heading over nothing', pg.n === 8 && pg.rows === 2 && pg.ok && pg.h >= 44 && !pg.gone && pg.wheels === 1 && pg.earned.every(Boolean) && pg.after, pg);
-    const od = await old.p.evaluate(() => { const y = (q) => Math.round(document.querySelector(q).getBoundingClientRect().top), bx = document.querySelector('.lb-box'); return { y: [y('.lb-pick'), y('#lfMode'), y('.lf-skn'), y('#lfNameIn'), y('#lfWheel')], one: bx.contains(document.querySelector('.lb-pick')) && bx.contains(document.querySelector('#lfMode')) }; });
-    ok('the page reads down: the theme with light or dark in the same box, the icons, your name, and your colour last', od.one && od.y.every((v, i) => !i || v > od.y[i - 1]), od);
+    const pg = await old.p.evaluate(() => { const b = [...document.querySelectorAll('.lf-skn button')], o = document.querySelector('#lfCustom'); return { n: b.length, pic: b.every((x) => x.querySelector('img') && x.querySelector('img').naturalWidth === 180), h: Math.min(...b.map((x) => x.getBoundingClientRect().height)), else: o.querySelectorAll('#lfNameIn, #lfWheel, #lfMode, .lb-pick, .rk-set').length }; });
+    ok('Appearance is the eight icons and nothing else: no name, no bar, no light or dark, no Solvas', pg.n === 8 && pg.pic && pg.h >= 44 && pg.else === 0, pg);
     await old.p.setViewportSize({ width: 320, height: 640 }); await old.p.waitForTimeout(300);
-    ok('at 320 the eight stay inside the page', await old.p.evaluate(() => [...document.querySelectorAll('.lf-skn button')].every((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= 320; })));
+    ok('at 320 the one picked is whole on the page and nothing runs off the side', await old.p.evaluate(() => { const r = document.querySelector('.lf-skn [aria-checked="true"]').getBoundingClientRect(); return r.left >= 0 && r.right <= 320 && document.documentElement.scrollWidth <= 320; }));
     ok('turning friends on asks for the profile colour alone', await old.p.evaluate(() => { const q = __co.lfColourSheet().el; return !!q.querySelector('#lfWheel') && !q.querySelector('.lf-skn'); }));
     /* it reads, on both pages */
-    const rd = await junk.p.evaluate(() => { const T = __co, out = [], cr = (a, b) => { a = T.lfLum(T.lfRgb(a)); b = T.lfLum(T.lfRgb(b)); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }; ['dark', 'light'].forEach((m) => { localStorage.setItem('lift.mode.v1', m); T.lfApplyMode(); Object.keys(T.LF_SKN).forEach((k) => { T.lfSknSet(k); const g = getComputedStyle(document.documentElement), v = (n) => g.getPropertyValue(n).trim(); out.push([m, k, +cr(v('--log'), v('--on-log')).toFixed(2), +cr(v('--today-ink'), m === 'dark' ? '#2a2a2e' : '#ececf1').toFixed(2), +cr(v('--log'), m === 'dark' ? '#1c1c1f' : '#ffffff').toFixed(2)]); }); }); return out; });
-    ok('every colour reads: what is written on it, and it as words on a card, 4.5 to 1 on both pages, and a filled mark stands off the card', rd.length === 16 && rd.every((q) => q[2] >= 4.5 && q[3] >= 4.5 && q[4] >= 3), rd);
+    const rd = await junk.p.evaluate(() => { const T = __co, out = [], cr = (a, b) => { a = T.lfLum(T.lfRgb(a)); b = T.lfLum(T.lfRgb(b)); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }; ['dark'].forEach((m) => { localStorage.setItem('lift.mode.v1', m); T.lfApplyMode(); Object.keys(T.LF_SKN).forEach((k) => { T.lfSknSet(k); const g = getComputedStyle(document.documentElement), v = (n) => g.getPropertyValue(n).trim(); out.push([m, k, +cr(v('--log'), v('--on-log')).toFixed(2), +cr(v('--today-ink'), m === 'dark' ? '#2a2a2e' : '#ececf1').toFixed(2), +cr(v('--log'), m === 'dark' ? '#1c1c1f' : '#ffffff').toFixed(2)]); }); }); return out; });
+    ok('every colour reads: what is written on it, and it as words on a card, 4.5 to 1, and a filled mark stands off the card', rd.length === 8 && rd.every((q) => q[2] >= 4.5 && q[3] >= 4.5 && q[4] >= 3), rd);
     /* moving to a new phone takes both */
     const mv = await junk.p.evaluate(() => { __co.lfSknSet('ember'); __co.lfAccentSet(120); const m = JSON.parse(__co.lfMoveBundle()).mv; __co.lfSknSet('violet'); __co.lfApplyMv(m); const a = localStorage.getItem('lift.skin.v1'); __co.lfApplyMv({ accent: '320' }); const b = localStorage.getItem('lift.skin.v1'); __co.lfApplyMv({ skin: 'toString' }); return [m.skin, m.accent, a, b, localStorage.getItem('lift.skin.v1')]; });
     ok('moving phones carries both, an older copy gets the nearest, and a made-up one is refused', mv.join() === 'ember,120,ember,pink,pink', mv);
     /* SOLVAS IS ITS OWN: the colours are not offered in it, do not move it, and its icon is its own both ways */
-    const sv = await openC({ native: true, ls: [['lift.skin.v1', 'pink'], ['lift.accent.v1', '330']] }); await sv.page();
+    const sv = await openC({ native: true, ls: [['lift.lookshow.v1', '1'], ['lift.skin.v1', 'pink'], ['lift.accent.v1', '330']] }); await sv.page();
     await sv.p.evaluate(() => { window.__icons = []; document.querySelector('.lb-t[data-look="bali"]').click(); }); const i1 = (await sv.at()).icon; await sv.p.waitForTimeout(2600);
     await sv.p.evaluate(() => { const h = document.querySelector('#lbHi'); if (h) h.remove(); }); const v1 = await sv.at(); await sv.page();
-    const inS = await sv.p.evaluate(() => { const g = document.querySelector('.lf-skn'), was = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(); __co.lfSknSet('ember'); const now = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(); localStorage.setItem('lift.skin.v1', 'pink'); return { shown: g.getBoundingClientRect().height, was, now, link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), bar: document.querySelector('#lfWheel').getBoundingClientRect().height }; });
-    ok('turning Solvas on asks for its own icon, hides the colours and is not moved by one; the profile bar is still there', i1.join() === 'AppIcon-Solvas' && inS.shown === 0 && inS.was === inS.now && inS.link === 'icons/solvas.png' && inS.bar > 30 && v1.sent === 330 && !v1.icon.length, [i1, v1, inS]);
+    const inS = await sv.p.evaluate(() => { const g = document.querySelector('.lf-skn'), was = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(); __co.lfSknSet('ember'); const now = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(); localStorage.setItem('lift.skin.v1', 'pink'); return { shown: g.getBoundingClientRect().height, was, now, link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }; });
+    ok('turning Solvas on asks for its own icon, hides the colours and is not moved by one', i1.join() === 'AppIcon-Solvas' && inS.shown === 0 && inS.was === inS.now && inS.link === 'icons/solvas.png' && v1.sent === 330 && !v1.icon.length, [i1, v1, inS]);
     /* THE WIDGETS FOLLOW IT ALL, on request: the look by name, and light or dark, which Solvas has a face for each of */
     const wg = async () => { await sv.p.waitForTimeout(1500); return sv.p.evaluate(() => { const q = __calls.filter((x) => x[0] === 'setSnapshot').pop(); if (!q) return ''; const j = JSON.parse(q[1].json); return j.look + ' ' + j.mode; }); };
-    const wgS = await wg(); await sv.p.evaluate(() => document.querySelector('#lfMode [data-m="light"]').click()); const wgL = await wg(); await sv.p.evaluate(() => document.querySelector('#lfMode [data-m="dark"]').click()); const wgD = await wg();
+    const wgS = await wg();
     await sv.p.evaluate(() => { __calls.length = 0; document.querySelector('.lb-t[data-look="own"]').click(); }); const i2 = (await sv.at()).icon; await sv.p.waitForTimeout(2400); const v2 = await sv.at();
     ok('and going back to Classic brings your colour and its icon back', i2.join() === 'AppIcon-Pink' && v2.skin === 'pink' && v2.log === '#ff7eb6', [i2, v2]);
     const wgP = await wg(); await sv.p.evaluate(() => __co.lfSknSet('teal')); const wgT = await wg();
-    ok('the widgets are told of every change: Solvas, its dark and its light, back to Classic, and another colour', /^solvas /.test(wgS) && wgD === 'solvas dark' && wgL === 'solvas light' && wgP === 'pink dark' && wgT === 'teal dark', [wgS, wgL, wgD, wgP, wgT]);
+    ok('the widgets are told of every change: Solvas, back to Classic, and another colour', wgS === 'solvas dark' && wgP === 'pink dark' && wgT === 'teal dark', [wgS, wgP, wgT]);
     { const wsw = fs.readFileSync(path.join(root, 'ios-wrapper/native/LiftWatch/LiftWatchApp.swift'), 'utf8'), pl = fs.readFileSync(path.join(root, 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/LiftWidgetsPlugin.swift'), 'utf8'), lw = fs.readFileSync(path.join(root, 'ios-wrapper/native/LiftWidgets/LiftWidgets.swift'), 'utf8');
       ok('on the iPhone all four widgets have a Solvas of their own, the Watch goes by the same name, and a rest timer already up is drawn again', (lw.match(/case \.systemSmall where sv\(/g) || []).length === 4 && /RestCard\(/.test(lw) && /Looks\.named\(link\.snap\?\.look\)\.ring/.test(wsw) && /activities \{ await a\.update\(a\.content\) \}/.test(pl)); }
     await sv.c.close();
@@ -4389,7 +4339,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
   {
     const wo = []; for (const mon of ['2026-10-05', '2026-10-12', '2026-10-19']) for (const k of [0, 2, 4]) { const d = new Date(mon + 'T12:00:00'); d.setDate(d.getDate() + k); const ds = d.toISOString().slice(0, 10); wo.push({ id: 'g' + ds, d: ds, s: 1, e: 2, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 50, r: 8 }] }] }); }
     const { c, page } = await open({ goal: 3, wo }, '2026-10-29T18:00:00');
-    await page.click('#lfPgr'); await settle(page); await page.locator('#lfGsDays button').nth(4).click(); await page.keyboard.press('Escape'); await settle(page);
+    await page.click('#lfWkS'); await settle(page); await page.locator('#lfGsDays button').nth(4).click(); await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="cal"]'); await settle(page);
     const sk = await page.evaluate(() => [document.querySelector('#lfSk b').textContent, [...document.querySelectorAll('#lfSk .lf-sk-w i')].map((e) => e.className).join()]);
     ok('raising the goal keeps the weeks in a row and the squares that show them', sk[0] === '3' && sk[1] === ',,,,,,,,is-on,is-on,is-on,is-now', sk);
@@ -4623,7 +4573,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const { c, page } = await open({ goal: 3, wo: [W(1, '2026-10-28', '07'), W(2, '2026-10-28', '17'), W(3, '2026-10-29', '07')], fx: { sy: {}, wk: { '2026-10-19': [1000, 1000, 1, 1, '2026-10-24', 1] } } });
     await page.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ contentType: 'application/json', headers: H, body: /KLMN2345$/.test(r.request().url()) ? JSON.stringify({ n: 'Sam', at: Date.now(), rx: [], fo: [], s: sam }) : '{}' }));
     await page.evaluate(() => localStorage.setItem('lift.fr.v1', JSON.stringify({ on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'Me', rx: [], no: [], list: [{ c: 'KLMN2345', n: 'Sam', s: null, at: 0, gone: false, rx: [] }] })));
-    await page.reload(); await page.waitForTimeout(600); const home = await page.getAttribute('#lfPgr', 'aria-label');
+    await page.reload(); await page.waitForTimeout(600); const home = await page.getAttribute('#lfWkS', 'aria-label');
     await page.click('.lf-bar [data-v="fr"]'); await page.waitForSelector('#frBoard .fr-row'); await page.waitForTimeout(1300);
     const board = await page.$$eval('#frBoard .fr-row', (x) => x.map((e) => e.querySelector('.fr-t b').textContent + ' ' + (e.querySelector('.fr-wk') || {}).textContent + (/Goal closed/.test(e.textContent) ? ' closed' : '')).sort().join());
     const fx = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).fx.wk);

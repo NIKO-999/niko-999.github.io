@@ -861,5 +861,12 @@ for (const app of APPS) {
   ok('fuel2: the app ships Inter with its licence, and without the marketing page', fs.existsSync(path.join(ROOT, 'arc/fonts/OFL.txt')) && /SIL OPEN FONT LICENSE Version 1\.1/.test(read('arc/fonts/OFL.txt')) && /The Inter Project Authors/.test(read('arc/fonts/OFL.txt')) && /cp \.\.\/arc\/fonts\/\* www\/arc\/fonts\//.test(bw) && /test -f www\/arc\/fonts\/OFL\.txt/.test(bw) && /rm -rf www\/fuel2\/about/.test(bw));
 }
 
+/* A TABLE THAT WAS TAKEN OUT WHILE SOMETHING STILL READ IT throws only when that page is opened: the picture on "how your period went" went with the old set-up card, and nothing said so until a phone with a cycle opened it */
+['lift/index.html', 'fuel2/index.html'].forEach((f) => {
+  const src = fs.readFileSync(path.join(ROOT, f), 'utf8'), code = src.slice(src.lastIndexOf('<script>')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"/g, "''");
+  const used = new Set([...code.matchAll(/(?<![\w.$])([A-Z]{2,}_[A-Z0-9_]+)(?!\s*:)\b/g)].map((m) => m[1])), made = new Set([...code.matchAll(/(?:\b(?:var|let|const)\s+|,\s*)([A-Z]{2,}_[A-Z0-9_]+)\s*=/g)].map((m) => m[1])), gone = [...used].filter((x) => !made.has(x) && !new RegExp('\\b(?:var|let|const)\\b[^;]*\\b' + x + '\\b').test(code));
+  ok(f + ': every table it reads is there', gone.length === 0, gone);
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
