@@ -211,8 +211,8 @@ Single-file apps that share a design system:
   one goes in `LF_LAMP`; a light from the foot has only a button on it, never small words. Medals and the update screen keep their own.
   EVERYTHING IS FELT, on request: every press gives one tap (firmer on a page's white button, `LF_FIRM`) and every slide a run of fine ones, asked
   for in one place and never control by control. `buzz(5)` or less is `notch` on the iPhone, its own soft wheel tick, so a slide is not a rattle of presses.
-  THE LIGHT ANSWERS THE FINGER, on request (`lfFin` and the block under it, `.lf-tb`): a soft bloom behind the words under a press, trailing a
-  slide, while the page's own light leans to it. Asked once of whatever page is on top; nothing runs with no finger down, or with motion off.
+  A POP-UP'S LIGHT KEEPS DRIFTING, on request, one of three ways round (`lf-dr0` to `2`), and the page's own light leans to your finger (`lfFin`
+  and the block under it). A bloom under the finger was built and taken out on request. Both are still with motion off.
   APPEARANCE IS THE ICONS AND NOTHING ELSE, on request: move along and the app changes under it. Your name
   and your colour bar are in Friends (`lfMeSheet`, the pencil by the plus, and your own page), the Christmas
   switch is with the others behind More. SOLVAS IS PUT AWAY for now, on request: nothing offers it and whoever
