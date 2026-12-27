@@ -13,7 +13,7 @@ h1,h2{font-weight:600;letter-spacing:-.036em;line-height:1.08;text-wrap:balance}
 #bar{position:fixed;z-index:30;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top)) var(--g) 6px;transition:background .4s}
 #bar::before{content:'';position:absolute;inset:0 0 -36px;z-index:-1;pointer-events:none;background:linear-gradient(rgb(4 2 1) 60%,rgb(4 2 1/.9) 67%,rgb(4 2 1/.55) 79%,rgb(4 2 1/.18) 91%,rgb(4 2 1/0));opacity:0;transition:opacity .4s}#bar.on::before{opacity:1}
 #nm{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:650;letter-spacing:-.045em;min-height:48px}#nm img{border-radius:23%}
-.r{display:flex;align-items:center;gap:6px}#get{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--a);padding:0 6px}
+.r{display:flex;align-items:center;gap:6px}#get{display:grid;place-items:center;width:44px;height:44px;color:#fff}#get svg{width:24px;height:24px;margin-top:-3px;fill:currentColor}
 #mn{position:relative;width:44px;height:44px;margin-right:-12px}#mn i{position:absolute;left:12px;width:20px;height:2px;border-radius:2px;background:#fff;transition:transform .45s var(--ease),top .45s var(--ease)}#mn i:first-child{top:17px}#mn i:last-child{top:25px}.open #mn i{top:21px}.open #mn i:first-child{transform:rotate(45deg)}.open #mn i:last-child{transform:rotate(-45deg)}
 #nav a{color:#cfc9c5;font-size:15px;font-weight:500;transition:color .25s}#nav a:hover,#nav a.on{color:#fff}
 @media(max-width:899px){#nav{position:absolute;z-index:-1;left:0;right:0;top:0;height:100dvh;padding:calc(78px + env(safe-area-inset-top)) var(--g) 60px;background:#050302;display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s;overflow:auto;overscroll-behavior:contain}.open #nav{visibility:visible;opacity:1;transition:opacity .3s}
@@ -106,7 +106,7 @@ button{touch-action:manipulation}.chips button,.wall button img,.who button::bef
 /* the page ends on the name, in the middle of the screen, with one quiet link under it: the menu already goes to every part */
 footer{position:relative;z-index:1;display:grid;justify-items:center;padding:0 var(--g) calc(18px + env(safe-area-inset-bottom))}footer a{display:grid;place-items:center;min-width:88px;min-height:44px;color:var(--grey);font-size:14px;transition:color .2s}footer a:hover{color:#fff}
 
-@media(min-width:900px){:root{--g:40px}section{padding-top:24vh}#mn{display:none}#nav{display:flex;gap:30px}#get{font-size:16px}
+@media(min-width:900px){:root{--g:40px}section{padding-top:24vh}#mn{display:none}#nav{display:flex;gap:30px}#get{margin-right:-10px}
 .two{grid-template-columns:1fr 1fr;gap:90px;align-items:center}.flip .tx{order:2}#split{align-items:start}#month{grid-template-rows:1fr 1fr}#month .cal0{grid-column:2;grid-row:1/3}#month .log{margin:0;max-width:440px;align-self:start}#month .tx{align-self:end}#month{row-gap:30px}#split .tx{position:sticky;top:22vh}
 #hero{min-height:100vh;padding-top:0}#hero .tx{position:relative;z-index:2;display:grid;align-content:center;min-height:100vh;pointer-events:none}#hero h1{max-width:7.5em}#hero .tx p{max-width:25em}.stage{position:absolute;inset:0;left:42%;height:auto;margin:0}#ph{inset:0 0 -22vh;height:calc(100% + 22vh)}
 .wide .tx{max-width:620px}#graph{margin-inline:0}.fig{display:grid;grid-template-columns:auto 1fr;align-items:end}#graph{grid-column:1/-1}#lifts{grid-column:2;grid-row:1;justify-self:end;margin:0}#also dl{grid-template-columns:repeat(3,1fr);gap:44px 60px;margin-top:40px}}
