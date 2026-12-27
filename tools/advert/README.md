@@ -127,14 +127,16 @@ In the record every lift's best set comes first, so the coach has a step up read
 
 Asked for on 27 December 2026: "a calisthenics ad ... at the park w the blurred background like race track one". The owner was asked four things first and chose: a park built here and not stock footage, all four of the app's parts (moving up a level, logging a set, the plan, friends), "All you need is a bar." to open on, and a slow start that turns fast. It is in `cali/`, 25 seconds, 120 beats a minute, made by the same `film.js` and `join.py`.
 
-**The park is a real scene, rendered** (`cali/park.py`, Blender), as the running track is. Its first light was a true evening, blue going to gold. Then: "I want it like orange background and black trees just like the race track one". So the sky is orange down to gold, near black only at the very top where the words are, and trees and ground are black. Nobody is in it, on purpose: a made-up person would look it.
+**The park is a real scene, rendered** (`cali/park.py`, Blender), as the running track is. Its first light was a true evening, blue going to gold. Then: "I want it like orange background and black trees just like the race track one". So the sky is orange down to gold, near black only at the very top where the words are, and trees and ground are black. Nobody was in it, on purpose: a made-up person would look it.
+
+**Then somebody was asked for**: "Can you do the out shadow of someone actually doing a pulling up". As a shadow he does not look made up. He is MakeHuman's own body (its mesh, bones and weights are CC0), dressed and moved by `cali/man.py`: his hands never leave the bar, and his elbows are worked out from where his shoulders are. `cali/reps.py` renders him alone, by the park's own camera and sun, so the park's pictures did not have to be made again, and `cali.js` lays him over them. He is black and the trees are still black: what sets him off them is a glow the shape of him.
 
 **The bar and its two posts are the iPhone's own shape.** That is how the phone gets there: light runs along the bar and down the posts, and at the beat it is a phone standing in them, lined up by the scene's own camera (`INP` in `cali.js`, from `park.json`).
 
 | Beat | |
 |---|---|
-| 0 | All you need / is a bar.: close to the bar, chalk on it, the sun behind; the camera draws back until it is square on |
-| 8 | And a plan.: the posts light up, and the phone comes out of them with the plan's own poster |
+| 0 | All you need / is a bar.: close to the bar, the sun behind. He jumps up and has it on 1, chin over it on 4 and on 6, as the camera draws back until it is square on. The bar is empty in the first picture, so the end still meets it |
+| 8 | And a plan.: the posts light up behind him on his way up again, the light takes him, and the phone comes out of them with the plan's own poster |
 | 12 | Its four days, one to a beat, off the poster; at 16.5 they close up into the one that is today |
 | 19 | Log every single rep.: four sets of pull-ups, one to a beat, 9 9 8 8 last time and 10 every time today |
 | 22.6 | The ring round L2 leaves the card, the camera goes along with it to a ladder of six bars |
@@ -149,6 +151,8 @@ Asked for on 27 December 2026: "a calisthenics ad ... at the park w the blurred 
 
     PYTHONPATH=lib python3 cali/park.py work/open/ 864 1536 16 0 .0333 .0667 ... 4      a picture for each thirtieth of a second. bpy==5.2.6, about 40 s each on four cores
     SHOT=focus|rungs|whip ... cali/park.py work/hi/focus- ...                          the focus pull, the ladder with 0 to 6 lit, and the camera's way over to it. SCR=45 is the phone's light on the ground
+    MH=.../makehuman/data PYTHONPATH=lib python3 cali/reps.py work/him/ 864 1536 16 .2 .2333 ... 4.1     him, over nothing; MH is makehuman/data out of github.com/makehumancommunity/makehuman
+    python3 cali/him.py work/img work/him                                              his pictures at the film's size, and him.json
     OUT=work/img node cali/grab.js                                                     the app's part, over a lift/ that has the plan
     python3 cali/grade.py work/img work/open work/hi                                   the park's pictures at the film's size, and park.json
     SITE=work OUT=work/f node film.js && python3 join.py work/f cali.mp4
