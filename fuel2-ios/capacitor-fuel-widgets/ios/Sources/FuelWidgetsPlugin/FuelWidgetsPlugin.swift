@@ -42,7 +42,7 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     /// next camera while the last is still fading out, and iOS drops a screen
     /// put up during that, with nothing said and the page left waiting. So the
     /// next waits for the last to be gone, two seconds at the most.
-    private func whenClear(_ tries: Int = 20, _ then: @escaping () -> Void) {
+    private func whenClear(_ tries: Int = 20, _ then: @escaping @MainActor () -> Void) {
         DispatchQueue.main.async {
             guard tries > 0, self.scanHost != nil || self.bridge?.viewController?.presentedViewController != nil else { then(); return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.whenClear(tries - 1, then) }
