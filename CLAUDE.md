@@ -198,10 +198,11 @@ Single-file apps that share a design system:
   DARK ONLY, on request: light mode and its buttons are gone from Solva (`data-mode` is always `dark`, the iPhone shell says `UIUserInterfaceStyle` Dark). Share cards and photos keep their own light ones.
   THE START (`lfOb`) IS ONE FULL SCREEN, on request, in place of the four-page card: ash builds the icon, Solva comes out in the
   one burst, "Guesswork, gone." writes itself, then male or female, years lifting, building or maintaining (`S.gx`, which sets the
-  weekly sets), days a week, Apple Health in the app, and how the plan is made: for you (`lfObWeek`), described, pasted, by hand,
-  or ready-made. NO ACCOUNT is made or asked for, and every question can be skipped. The big numbers snap; no dial, no arrow.
-  ITS LIGHT MOVES, on request ("just how it moves"): one soft light from the foot that swings to a new angle a question and climbs
-  with the answer, and going into the app it fills the screen and lifts off the top of Home (`enter`). Pools of colour in the
+  weekly sets), days a week, Apple Health in the app, then Describe it (a page of its own; empty, the week comes from the answers,
+  `lfObWeek`) or Make my own. NO ACCOUNT is made or asked for, and every question can be skipped. The big numbers snap; no dial, no arrow.
+  ITS LIGHT MOVES, on request ("just how it moves"): one soft light a page, each with its own colour and side, that swells over the
+  words as they go and draws back for the next (`sweep`), cool to hot while the week is made. Going into the app it fills the
+  screen and goes in one big fade as Home comes up (`enter`). Pools of colour in the
   middle were "mushed"; four colours with rings and lines on every page were "too much".
   APPEARANCE IS THE ICONS AND NOTHING ELSE, on request: move along and the app changes under it. Your name
   and your colour bar are in Friends (`lfMeSheet`, the pencil by the plus, and your own page), the Christmas
