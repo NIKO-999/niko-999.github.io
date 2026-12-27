@@ -1641,6 +1641,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const p = o.page;
     await p.click('.lf-bar [data-v="home"]'); await settle(p);
     const parts = () => p.evaluate(() => [...document.querySelectorAll('.lf-ms-parts .lf-sb')].map((r) => r.querySelector('span').textContent + '=' + r.querySelector('em').textContent));
+    /* a finger was being asked to land on 28 px. The rows are drawn as they were; what is pressed fills the gap between them */
+    const rch = await p.evaluate(() => { const b = document.querySelectorAll('#lfLegs .lf-vr')[1]; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, mine = (Y) => { const h = document.elementFromPoint(x, Y); return !!h && (h === b || b.contains(h)); }; let u = 0, d = 0; while (u < 40 && mine(y - u - 1)) u++; while (d < 40 && mine(y + d + 1)) d++; return { own: u + d + 1, drawn: Math.round(r.height) }; });
+    ok('a muscle row is pressed anywhere between its neighbours, with no dead strip', rch.own >= 36 && rch.own > rch.drawn, rch);
     ok('the list is plain rows: no chevrons and nothing opens inline', await p.locator('#lfLegs .lf-sub').count() === 0 && await p.locator('#lfLegs .lf-vr[aria-expanded]').count() === 0);
     ok('Lower back is not a line on the list, it lives under Back', await p.locator('#lfLegs .lf-vr[data-m="Lower back"]').count() === 0 && await p.locator('#lfLegs .lf-vr[data-m="Back"]').count() === 1);
     await p.click('#lfLegs .lf-vr[data-m="Glutes"]'); await settle(p);

@@ -916,6 +916,9 @@ const freeze = (at) => `(() => {
     ok('the volume tile opens its own sheet: the figure, how it moved, per session and the heaviest set',
       (await top(page).locator('.lf-hero').textContent()) === '4.6k' && /\+132%/.test(t) && /Roughly 2.3k per session/.test(t) && /Heaviest single set: 140 kg/.test(t), t.slice(0, 200));
     ok('with eight weeks drawn, a mark on each, and the first, best and last named', await top(page).locator('.lf-vs-dot').count() === 8 && await top(page).locator('.lf-vs-v').count() >= 1 && /At a glance/.test(t));
+    /* THIS WEEK IS NOT OVER, and it was drawn as a crash beside a figure saying +4% */
+    const nw = await top(page).evaluate((s) => { const n = s.querySelector('.lf-vs-nw'), l = s.querySelector('.lf-vs-ln').getAttribute('d'), x = [...s.querySelectorAll('.lf-vs-x span')]; return { dash: !!n && n.getAttribute('stroke-dasharray'), ends: parseFloat(l.trim().split(/[ C]+/).slice(-2)[0]), last: x[7].textContent }; });
+    ok('the week you are in is a dashed line called Now, and the solid one stops at the last whole week', !!nw.dash && Math.abs(nw.ends - 600 / 7) < .01 && nw.last === 'Now', nw);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfVol'); await settle(page);
     ok('and so does the volume card', await top(page).locator('#lfVolTrend').count() === 1);
