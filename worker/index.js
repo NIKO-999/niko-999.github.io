@@ -351,7 +351,7 @@ async function episodes(id) {
 
 /* ── LIFT FRIENDS ──
    COUNTS AND NOTHING ELSE. A name, how often you trained and how much,
-   and a thirty-day strip of which days — never a weight, an exercise,
+   and a ninety-day strip of which days — never a weight, an exercise,
    a body weight or a note. Clamped rather than trusted, because the
    client is the one part of this anybody can replace; a field this
    build does not know is dropped. Sixty days without a write and the
@@ -655,6 +655,8 @@ function liftClean(b) {
   /* weeks ahead of friends in a row, and the XP boost they earn (as a percentage, 100 to 300): both are only drawn, so neither can run past what the rules allow */
   s.xr = Math.min(99, s.xr); s.xm = Math.min(300, s.xm);
   s.d = typeof b.s.d === 'string' && /^[01rf]{30}$/.test(b.s.d) ? b.s.d : '0'.repeat(30);
+  /* the same, three months of it, for the page a friend opens; an older app sends none and shows its thirty */
+  if (typeof b.s.d90 === 'string' && /^[01rf]{90}$/.test(b.s.d90)) s.d90 = b.s.d90;
   /* This week, by day, and by muscle against the sender's own targets:
      seven counts, and at most sixteen [muscle, sets, target] rows whose
      muscle is one the app knows. */

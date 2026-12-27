@@ -148,8 +148,9 @@ Single-file apps that share a design system:
   widgets are iOS's own one colour and are left alone.
   The Friends tab is the ring in a card of its own (kept as it was, on request)
   and under it a card a person: name, what they wear, days over goal, and this
-  week as seven bars in their colour. The thirty days and the weeks you have both
-  kept are on their page. `frWk7` finds where a friend's thirty days end from
+  week as seven bars in their colour. The last ninety days, a square a day
+  in a row in their colour (`d90`, picked off sixteen layouts; a phone that has not updated
+  sends thirty and those are drawn), and the weeks you have both kept are on their page. `frWk7` finds where a friend's thirty days end from
   their last workout, because they end on the day their phone sent them.
   NOTHING INSIDE THE RING MOVES ONCE IT HAS SWEPT IN, on report ("kind of laggy"): the
   glow on whoever was in front pulsed, and a loop inside the svg redraws the whole card
