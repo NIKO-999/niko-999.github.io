@@ -57,7 +57,7 @@ Your training. Your progress. Your milestones.
 - Fixes and improvements
 
 **App Privacy (nutrition label):**
-- Data collected: only if Friends is on or Solva Food is connected. Friends: "User Content > Other user content" (the display name) and "Usage Data > Product interaction" (training counts). Solva Food: "Health & Fitness > Fitness" (workouts, minutes and sets a day) and "Health & Fitness > Health" (latest body weight). Linked to identity: No. Used for tracking: No. Purpose: App functionality.
+- Data collected: only if Friends is on or Solva Food is connected. Friends: "User Content > Other user content" (the display name) and "Usage Data > Product interaction" (training counts). Solva Food: "Health & Fitness > Fitness" (workouts, minutes and sets a day, and whether they felt strong or weak if allowed) and "Health & Fitness > Health" (latest body weight). Linked to identity: No. Used for tracking: No. Purpose: App functionality.
 - Everything else: Data Not Collected.
 
 **Export compliance:** Uses no encryption beyond Apple's (already answered by the build).

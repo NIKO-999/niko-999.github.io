@@ -96,21 +96,29 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     // ── Haptics: a real tap for a tick, a success for a finish, two for a rest that is ready, three hard ones for a rest gone over.
     @objc func haptic(_ call: CAPPluginCall) {
         let kind = call.getString("kind") ?? "tick"
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
             switch kind {
-            case "success": UINotificationFeedbackGenerator().notificationOccurred(.success)
+            case "success": self.feelDone.notificationOccurred(.success)
             case "ready":
-                let g = UIImpactFeedbackGenerator(style: .medium); g.impactOccurred()
+                let g = self.feelMedium; g.impactOccurred()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) { g.impactOccurred() }
             case "over":
                 let g = UIImpactFeedbackGenerator(style: .heavy)
                 for i in 0..<3 { DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.16) { g.impactOccurred() } }
-            case "medium": UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            default: UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            case "medium": self.feelMedium.impactOccurred(); self.feelMedium.prepare()
+            // a slide's own tick, the one the wheels in iOS give: a press repeated twenty times a second is a rattle
+            case "notch": self.feelNotch.selectionChanged(); self.feelNotch.prepare()
+            default: self.feelLight.impactOccurred(); self.feelLight.prepare()
             }
         }
         call.resolve()
     }
+    // Kept, and got ready again after each one: a new one made for every tick comes late, and some never come.
+    private lazy var feelLight = UIImpactFeedbackGenerator(style: .light)
+    private lazy var feelMedium = UIImpactFeedbackGenerator(style: .medium)
+    private lazy var feelNotch = UISelectionFeedbackGenerator()
+    private lazy var feelDone = UINotificationFeedbackGenerator()
 
     // ── The screen stays on while a workout is going.
     @objc func keepAwake(_ call: CAPPluginCall) {

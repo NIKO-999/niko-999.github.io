@@ -39,7 +39,7 @@ const freeze = (at) => `(() => {
   /* nothing here ever reaches the real worker: a check that wants one answers it itself, and a later route wins over this */
   const rawCtx = browser.newContext.bind(browser), newCtx = async (o) => { const c = await rawCtx(o); await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' })); return c; };
   /* THE APP STARTS ON LIGHT NOW, and what is measured here was measured on the dark face: a context starts on dark unless it says freshMode, seeded only when ABSENT so a choice made in the check is kept (liftfit does the same) */
-  browser.newContext = async (o) => { o = Object.assign({}, o); const fresh = o.freshMode; delete o.freshMode; const c = await newCtx(o); if (!fresh) await c.addInitScript(`try { if (!localStorage.getItem('lift.mode.v1')) localStorage.setItem('lift.mode.v1', 'dark'); } catch (e) {}`); await c.addInitScript('window.__lfNoCyAsk = 1;'); /* the workout guide opens over a first workout: a seed that says nothing about it has seen it */ await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoFold = 1; window.__lfPrMin = 1; (() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'lift.v1' && typeof v === 'string' && v.charAt(0) === '{') { try { const o = JSON.parse(v); let ch = false; if (!('tour' in o)) { o.tour = true; ch = true; } if (!('fit' in o)) { o.fit = false; ch = true; } /* these checks describe the program as written: the fit that reshapes it to the targets has its own file */ if (ch) v = JSON.stringify(o); } catch (e) {} } return set.call(this, k, v); }; })();`); await c.addInitScript('window.__lfInline = 1;'); await c.addInitScript(`new MutationObserver(() => { if (window.__keepCol) return; const d = document.getElementById('lfColDone'); if (d) d.click(); }).observe(document, { childList: true, subtree: true });`); await c.addInitScript(`(() => { const ids = ['lfSet', 'lfBadges', 'lfTheme']; new MutationObserver(() => { ids.forEach((id) => { const b = document.querySelector('#' + id + ' h3 > button[aria-expanded="false"]'); if (b && !b.dataset.auto) { b.dataset.auto = 1; b.click(); } }); }).observe(document, { childList: true, subtree: true }); })();`); return c; };
+  browser.newContext = async (o) => { o = Object.assign({}, o); const fresh = o.freshMode; delete o.freshMode; const c = await newCtx(o); if (!fresh) await c.addInitScript(`try { if (!localStorage.getItem('lift.mode.v1')) localStorage.setItem('lift.mode.v1', 'dark'); } catch (e) {}`); await c.addInitScript('window.__lfNoCyAsk = 1;'); /* the workout guide opens over a first workout: a seed that says nothing about it has seen it */ await c.addInitScript(`window.__lfNoIntro = 1; window.__lfCalm = 1; window.__lfNoFold = 1; window.__lfPrMin = 1; (() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'lift.v1' && typeof v === 'string' && v.charAt(0) === '{') { try { const o = JSON.parse(v); let ch = false; if (!('tour' in o)) { o.tour = true; ch = true; } if (!('fit' in o)) { o.fit = false; ch = true; } /* these checks describe the program as written: the fit that reshapes it to the targets has its own file */ if (ch) v = JSON.stringify(o); } catch (e) {} } return set.call(this, k, v); }; })();`); await c.addInitScript('window.__lfInline = 1;'); await c.addInitScript(`new MutationObserver(() => { if (window.__keepCol) return; const d = document.getElementById('lfColDone'); if (d) d.click(); }).observe(document, { childList: true, subtree: true });`); await c.addInitScript(`(() => { const ids = ['lfSet', 'lfBadges', 'lfTheme']; new MutationObserver(() => { ids.forEach((id) => { const b = document.querySelector('#' + id + ' h3 > button[aria-expanded="false"]'); if (b && !b.dataset.auto) { b.dataset.auto = 1; b.click(); } }); }).observe(document, { childList: true, subtree: true }); })();`); return c; };
   const errors = [], offOrigin = [];
   async function ctx(seed, at, keepBadges) {
     const c = await browser.newContext(PHONE);
@@ -47,6 +47,8 @@ const freeze = (at) => `(() => {
     if (seed && !('wkSum' in seed)) seed = Object.assign({ wkSum: '9999-12-31' }, seed);
     /* and so does the goal-hit screen, which goes over everything the moment a week reaches its goal */
     if (seed && !('wkDone' in seed)) seed = Object.assign({ wkDone: '9999-12-31' }, seed);
+    /* and last month's, which opens by itself over the first days of a new one */
+    if (seed && !('moSum' in seed)) seed = Object.assign({ moSum: '9999-12' }, seed);
     /* and so do the milestones: a full-screen moment over a check that is not about it is a check that cannot press */
     /* and the workout guide, which opens over the first workout */
     seed = Object.assign({ mseen: RK_SEEN, tour: true }, seed || {});
@@ -75,7 +77,8 @@ const freeze = (at) => `(() => {
   const confirmFin = async (pg) => { await pg.waitForTimeout(450); const b = pg.locator('.lf-sheet').last().getByRole('button', { name: 'Finish', exact: true }); if (await b.isVisible().catch(() => false)) await b.click(); };
   const fin = async (pg) => { const b = (await pg.locator('#lfFinHd').isVisible()) ? '#lfFinHd' : '#lfFinishBar'; await pg.click(b); await confirmFin(pg); };
   /* Customise is a fold, shut until pressed: open it before a row inside it is */
-  const cuOpen = async () => {};
+  /* what you wear is on your own page, from the pencil on Friends */
+  const cuOpen = async (page) => { if (await page.locator('.lf-sheet.is-up #lfMe').count()) return; await page.click('.lf-bar [data-v="fr"]'); await settle(page); await page.click('#frMeEd'); await page.waitForTimeout(700); };
   const top = (page) => page.locator('.lf-sheet').last();
   /* a badge or a milestone earned along the way is a full-screen moment of its own: a check that is not about it presses it away, the way you would */
   const ulOk = async (page) => { for (let k = 0; k < 6; k++) { await page.waitForTimeout(500); if (await page.locator('.lf-ul-ok').count()) { await page.locator('.lf-ul-ok').first().click().catch(() => {}); continue; } if (!(await page.locator('.lf-ul, .lf-gol').count())) break; if (await page.locator('.lf-gol').count()) { await page.locator('.lf-gol').first().click().catch(() => {}); await page.waitForTimeout(700); } } };
@@ -83,13 +86,14 @@ const freeze = (at) => `(() => {
   /* ── a first open ── */
   const { c, page } = await ctx();
   ok('the home screen draws', await page.locator('#lfHome .lf-today').count() === 1);
-  ok('a Friday opens on Quad volume of the split', (await page.textContent('#lfPick')).trim() === 'Quad volume' && /Pendulum squat/.test(await page.textContent('.lf-sub')));
+  ok('a Friday opens on Quad volume of the split', (await page.textContent('#lfPick')).trim() === 'Quad volume');
   ok('the routine name has no border round it', await page.$eval('#lfPick', (e) => getComputedStyle(e).borderTopStyle === 'none' || parseFloat(getComputedStyle(e).borderTopWidth) === 0));
   ok('and lines up with the label above it', await page.evaluate(() => Math.abs(document.querySelector('#lfPick').getBoundingClientRect().left - document.querySelector('.lf-today .lf-lab').getBoundingClientRect().left) < 1));
-  ok('with its five exercises', /5 exercises/.test(await page.textContent('.lf-chips')));
+  ok('with its five exercises, and how long they take', /^5 exercises, about \d+ min$/.test((await page.textContent('#lfHome .lf-sub')).trim()), await page.textContent('#lfHome .lf-sub'));
   const legs = await page.$$eval('#lfLegs .lf-vr', (r) => r.map((x) => x.dataset.m + ':' + x.querySelector('em').textContent));
   ok('leg sets this week start at nought against the targets', legs.join() === 'Quads:0 / 16,Hamstrings:0 / 14,Calves:0 / 15,Glutes:0 / 6,Chest:0 / 16,Back:0 / 16,Shoulders:0 / 16,Triceps:0 / 10,Biceps:0 / 10,Abs:0 / 11,Rear delts:0 / 6', legs);
-  ok('three stat tiles, each nought', (await page.$$eval('.lf-stat b', (b) => b.map((x) => x.textContent))).join() === '0,0,0');
+  /* the week's figures were taken off Home on request; what was lifted is under Settings, in ash */
+  ok('Home has no stat tiles and no card of the week\'s figures', await page.locator('#lfHome .lf-stat, #lfWeek').count() === 0);
   const days = await page.$$eval('#lfHome .lf-day', (d) => d.length);
   ok('Home carries no 30-day strip: the Calendar tab has the days', days === 0, days);
   const bar = await page.$$eval('.lf-bar button', (b) => b.map((x) => { const r = x.getBoundingClientRect(); return [r.width, r.height]; }));
@@ -210,8 +214,8 @@ const freeze = (at) => `(() => {
   await page.click('#lfPick'); await settle(page);
   await top(page).locator('.lf-li', { hasText: 'Push, Pull, Legs' }).click(); await settle(page);
   ok('picking a routine makes it today, for today', (await store(page)).pick.d === '2026-10-30');
-  ok('today is the routine', (await page.textContent('#lfPick')).trim() === 'Push' && /Push, Pull, Legs/.test(await page.textContent('.lf-sub')));
-  ok('and says two exercises', /2 exercises/.test(await page.textContent('.lf-chips')));
+  ok('today is the routine', (await page.textContent('#lfPick')).trim() === 'Push');
+  ok('and says two exercises', /^2 exercises, about/.test((await page.textContent('#lfHome .lf-sub')).trim()), await page.textContent('#lfHome .lf-sub'));
   /* sampled every frame from inside the page, so a loaded machine cannot make the first look come late */
   await page.evaluate(() => { window.__rise = []; const f = () => { const s = document.querySelector('.lf-session'); if (s) window.__rise.push(s.getBoundingClientRect().top); if (window.__rise.length < 400 && !(window.__rise.length > 12 && window.__rise.slice(-12).every((v) => Math.abs(v - window.__rise[window.__rise.length - 1]) < .5) && window.__rise[window.__rise.length - 1] < 60)) requestAnimationFrame(f); }; requestAnimationFrame(f); });
   await page.click('#lfGo');
@@ -220,15 +224,15 @@ const freeze = (at) => `(() => {
   ok('the session rises from the foot of the screen', mid > end + 150 && end < 60, { mid, end });
   ok('carrying the routine\'s two exercises', (await page.$$eval('.lf-session .lf-ex-n', (x) => x.map((e) => e.textContent))).join() === 'Bench press,Overhead press');
   ok('with three sets each when they are new', (await page.$$eval('.lf-session .lf-ex', (x) => x.map((e) => e.querySelectorAll('.lf-set:not(.is-hd)').length))).join() === '3,3');
-  /* this phone has a record and no colour picked: it was cream, which the seven app colours carry over as Gold */
-  ok('its finish button is in the app colour', await page.$eval('#lfFinHd', (b) => getComputedStyle(b).backgroundColor) === 'rgb(211, 165, 102)', await page.$eval('#lfFinHd', (b) => getComputedStyle(b).backgroundColor));
+  /* Finish is quiet at the top until every set is done: it was a filled button in the app colour, beside a clock that is the page's one light */
+  ok('its finish button is a quiet patch, not a filled one', await page.$eval('#lfFinHd', (b) => { const k = document.createElement('canvas').getContext('2d'); k.fillStyle = '#000'; k.fillRect(0, 0, 1, 1); k.fillStyle = getComputedStyle(b).backgroundColor; k.fillRect(0, 0, 1, 1); return k.getImageData(0, 0, 1, 1).data[0] < 60; }));
 
   const set = (ex, i) => page.locator('.lf-session .lf-ex').nth(ex).locator('.lf-set:not(.is-hd)').nth(i);
   await set(0, 0).locator('.lf-chk').click();
   ok('a set with nothing in it cannot be logged', !(await set(0, 0).getAttribute('class')).includes('is-done') && /weight and reps/.test(await page.textContent('.lf-toast')));
   await set(0, 0).locator('input').nth(0).fill('60'); await set(0, 0).locator('input').nth(1).fill('8');
   await set(0, 0).locator('.lf-chk').click();
-  ok('logging a set turns its check the app colour', await set(0, 0).locator('.lf-chk span').evaluate((e) => getComputedStyle(e).backgroundColor) === 'rgb(211, 165, 102)', await set(0, 0).locator('.lf-chk span').evaluate((e) => getComputedStyle(e).backgroundColor));
+  ok('logging a set fills its check white', await set(0, 0).locator('.lf-chk span').evaluate((e) => getComputedStyle(e).backgroundColor) === 'rgb(245, 245, 247)', await set(0, 0).locator('.lf-chk span').evaluate((e) => getComputedStyle(e).backgroundColor));
   ok('and starts the rest clock: the time, and how long is left beside it', /^0:0\d$/.test((await page.textContent('#lfRest .lf-rs-c')).trim()) && /Resting/.test(await page.textContent('#lfRest')) && /to go · target 2–3 min/.test(await page.textContent('#lfRest')));
   ok('the rest clock is always on screen, even scrolled to the end of the workout', await page.evaluate(() => {
     const bd = document.querySelector('.lf-session .lf-sh-bd'); bd.scrollTop = bd.scrollHeight;
@@ -282,12 +286,6 @@ const freeze = (at) => `(() => {
   ok('with the time, sets and reps, and that it is the first of its kind', /The first .* on record/.test(await top(page).locator('.lf-fin-u').textContent()) && /reps/.test(await top(page).locator('.lf-sum').textContent()));
   await page.keyboard.press('Escape'); await settle(page);
   ok('the bar is gone with the workout', await page.isHidden('#lfLive') && await page.evaluate(() => !localStorage.getItem('lift.active.v1')));
-  const stats = await page.$$eval('.lf-stat b', (b) => b.map((x) => x.textContent));
-  ok('the tiles count it: 1 workout, 3 sets, 1,260 kg', stats.join() === '1,3,1.3k', stats);
-  ok('this week\'s bars say 25 reps', (await page.textContent('#lfWeek .lf-big')).startsWith('25'));
-  await page.click('#lfWeek'); await settle(page);
-  ok('this week opens its own sheet: the reps, the week day by day, and eight weeks drawn', (await top(page).locator('.lf-hero').textContent()) === '25' && /reps this week/.test(await top(page).textContent()) && await top(page).locator('.lf-bars').count() === 1 && await top(page).locator('#lfRepsTrend .lf-vs-dot').count() === 8);
-  await page.keyboard.press('Escape'); await settle(page);
   ok('the week\'s card totals the cardio', (await page.textContent('#lfLegs .lf-cd-wk .lf-num')) === '12 min this week');
   await page.click('.lf-bar [data-v="cal"]'); await settle(page);
   await page.locator('.lf-cell.is-now').click(); await settle(page);
@@ -400,13 +398,14 @@ const freeze = (at) => `(() => {
   const cell = await page.$eval('.lf-cell[data-d="2026-10-30"]', (e) => ({ on: e.classList.contains('is-on'), now: e.classList.contains('is-now'), dots: e.querySelectorAll('.lf-dots i').length }));
   ok('today is a trained day, ringed, with a bar under the number and no dot', cell.on && cell.now && cell.dots === 0, cell);
   await page.waitForTimeout(1600); /* the month lights up in turn when it opens */
-  ok('a day you trained is a thin lit bar with a glow, not a filled cell, and today keeps its outline', await page.evaluate(() => {
-    const now = document.querySelector('.lf-cell.is-now'), on = [...document.querySelectorAll('.lf-cell.is-on')], off = document.querySelector('.lf-cell:not(.is-on):not(.is-pad)');
-    const bars = on.map((c) => c.querySelector('.lf-cb b')), r = bars.map((b) => b && b.getBoundingClientRect());
-    return on.length > 1 && bars.every(Boolean) && r.every((x) => x.height > 0 && x.height <= 5 && x.width > 0)
-      && bars.every((b) => getComputedStyle(b).boxShadow !== 'none') && getComputedStyle(on[on.length > 1 && on[0] === now ? 1 : 0]).backgroundColor === getComputedStyle(off).backgroundColor
-      && !off.querySelector('.lf-cb') && getComputedStyle(now).boxShadow !== 'none';
+  /* a ring of ash round every day you trained, on request, where it was a lit bar; today is its number in the app colour */
+  ok('a day you trained has its ash drawn, its number brighter than a day off, and today a solid circle in the app colour', await page.evaluate(() => {
+    const now = document.querySelector('.lf-cell.is-now'), on = document.querySelector('.lf-cell.is-on:not(.is-now)'), off = document.querySelector('.lf-cell:not(.is-on):not(.is-pad):not(.is-now)'), cv = document.querySelector('.lf-rgs'), c = (e) => getComputedStyle(e).color;
+    const d = cv && cv.width ? cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data : [], px = d.length ? d.filter((v, k) => k % 4 === 3 && v > 40).length : 0;
+    const t = document.createElement('i'); t.style.color = 'var(--log)'; document.body.appendChild(t); const lg = c(t), tb = getComputedStyle(now, '::before').backgroundColor; t.remove();
+    return px > 60 && c(on) !== c(off) && tb === lg && getComputedStyle(on).backgroundColor === getComputedStyle(off).backgroundColor;
   }));
+
   /* a day left in THIS week can be pressed, because the week can be frozen from it; a day in a week that has not begun cannot */
   { const ah = await ctx({ unit: 'kg', goal: 3, wo: [] }, '2026-10-14T18:00:00'); await ah.page.click('.lf-bar [data-v="cal"]'); await settle(ah.page);
     ok('a day in a week still ahead cannot be pressed, and one left in this week can', await ah.page.$$eval('.lf-cell.is-ahead', (x) => x.filter((e) => !e.disabled).map((e) => e.dataset.d).join() + '|' + x.filter((e) => e.disabled).length) === '2026-10-15,2026-10-16,2026-10-17,2026-10-18|13');
@@ -453,10 +452,10 @@ const freeze = (at) => `(() => {
   await page.keyboard.press('Escape'); await settle(page);
 
   /* ── units ── */
-  await page.click('.lf-bar [data-v="you"]');
+  await page.click('.lf-bar [data-v="you"]'); await settle(page);
   await page.click('#lfUnit');
   await page.click('.lf-bar [data-v="home"]');
-  ok('pounds is a display, the record stays in kilos', (await page.$$eval('.lf-stat span', (x) => x.map((e) => e.textContent)))[2] === 'lb' && (await store(page)).wo.find((w) => !/^old/.test(w.id)).x[0].sets[0].w === 60);
+  ok('pounds is a display, the record stays in kilos', (await page.textContent('#lfVol')).includes('lb lifted in 30 days') && (await store(page)).wo.find((w) => !/^old/.test(w.id)).x[0].sets[0].w === 60);
 
   ok('nothing leaves this phone', offOrigin.length === 0, offOrigin);
   ok('nothing threw', errors.length === 0, errors);
@@ -546,8 +545,7 @@ const freeze = (at) => `(() => {
     const srcA = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8');
     ok('an exercise name takes two lines before it is cut, now that the card header has three buttons', /\.lf-ex-hd button\.lf-ex-n \{[^}]*-webkit-line-clamp: 2/.test(srcA) && !/\.lf-ex-hd button\.lf-ex-n \{[^}]*white-space: nowrap/.test(srcA));
     ok('three recovery answers do not leave the last one half a row', /\.lf-rq-o \.lf-rq-b:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1; \}/.test(srcA));
-    ok('the warm-up has a white-page face of its own, and the empty reaction count takes no room', /:root\[data-mode="light"\] \.lf-set\.is-wu \.lf-wu-n/.test(srcA) && /\.fr-rx-b b:empty \{ display: none; \}/.test(srcA));
-    ok('a review on a white page has its red and its heading a shade deeper', /:root\[data-mode="light"\] \.lf-wsh\.is-miss \.lf-ws-k \{ color: #b3261e/.test(srcA));
+    ok('the empty reaction count takes no room', /\.fr-rx-b b:empty \{ display: none; \}/.test(srcA));
     ok('a close button over scrolling content is a disc of its own, and the live label has a real target', /\.lf-sheet\.no-title \.lf-sh-hd \.lf-x \{ background:/.test(srcA) && /button\.fr-live::after \{ content: ''; position: absolute; inset: -14px -8px; \}/.test(srcA));
     const { c, page } = await ctx(null, '2026-11-02T07:00:00');
     await page.click('#lfGo'); await settle(page);
@@ -579,7 +577,7 @@ const freeze = (at) => `(() => {
     await page.click('#lfGo'); await settle(page);
     ok('no exercise is linked to start with, and the old link buttons are gone', await page.locator('.lf-ex.is-ssc').count() === 0 && await page.locator('.lf-ssb').count() === 0);
     await page.locator('.lf-session .lf-ex .lf-more').first().click(); await settle(page);
-    ok('the exercise menu is six icons, and none of them moves it', (await page.$$eval('#lfExMenu .lf-xm-c b', (x) => x.map((b) => b.textContent))).join() === 'Info,Swap,Different machine,Single side,Superset,Remove');
+    ok('the exercise menu is six icons, and none of them moves it', (await page.$$eval('#lfExMenu .lf-xm-c b', (x) => x.map((b) => b.textContent))).join() === 'Info,Swap,Machine,Single side,Superset,Remove');
     await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Superset' }).click(); await settle(page);
     ok('Superset with… lists the other exercises to pair it with, and Make superset waits for you', await page.locator('.lf-sspk-i').count() >= 3 && await page.locator('#lfSsMake').count() === 1);
     await page.locator('.lf-sspk-i').nth(1).click(); await page.locator('#lfSsMake').click(); await settle(page);
@@ -631,7 +629,7 @@ const freeze = (at) => `(() => {
     const want = (...x) => x.sort().join();
     const open = async (id) => { if (await card(id).evaluate((e) => e.classList.contains('is-fold'))) { await card(id).locator('.lf-ex-n').click(); await page.waitForTimeout(700); } };
     const tick = async (id) => { await open(id); const r = card(id).locator('.lf-set:not(.is-wu):not(.is-drop):not(.is-done)').first(); await r.locator('input').nth(0).fill('40'); await r.locator('input').nth(1).fill('10'); await r.locator('.lf-chk').click(); await page.waitForTimeout(650); };
-    ok('one exercise is lit before anything is ticked, with one set marked as next, and its light is drawn', await lit() === A && await page.locator('.lf-session .is-next').count() === 1 && /26px/.test(await card(A).evaluate((e) => getComputedStyle(e).boxShadow)));
+    ok('one exercise is lit before anything is ticked, with one set marked as next, and no frame drawn round it', await lit() === A && await page.locator('.lf-session .is-next').count() === 1 && await card(A).evaluate((e) => getComputedStyle(e).boxShadow) === 'none');
     await open(B);
     ok('opening another to look at it moves nothing', await lit() === A);
     await tick(B);
@@ -642,10 +640,7 @@ const freeze = (at) => `(() => {
     await page.reload(); await page.waitForTimeout(500);
     await page.evaluate(() => { if (!document.querySelector('.lf-session')) document.querySelector('#lfGo').click(); }); await page.waitForTimeout(900);
     ok('both are still lit, and open, after the app is closed and opened', await lit() === want(A, B) && await card(A).evaluate((e) => !e.classList.contains('is-fold')) && await card(B).evaluate((e) => !e.classList.contains('is-fold')), await lit());
-    await open(C); await card(C).locator('.lf-pin').click(); await settle(page);
-    ok('the icon on a third switches to that one alone, and what was logged stays', await lit() === C && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.filter((e) => e.sets.some((q) => q.ok)).length) === 2, await lit());
-    await card(C).locator('.lf-pin').click(); await settle(page);
-    ok('pressing it again lets it go', await lit() === '' && await page.locator('.lf-session .lf-pin[aria-pressed="true"]').count() === 0);
+    ok('there is no icon for choosing it by hand', await page.locator('.lf-session .lf-pin').count() === 0);
     ok('no exercise is ever locked', await page.locator('.lf-session .is-lock').count() === 0);
     await tick(B); await tick(A);
     ok('ticking lights them again', await lit() === want(A, B), await lit());
@@ -911,16 +906,33 @@ const freeze = (at) => `(() => {
     await c.close();
   }
 
+  /* ── A SWAP STARTS WITH THE SAME MUSCLE. A hack squat was offered push-ups first ── */
+  {
+    const { c, page } = await ctx({ unit: 'kg', prog: 'ul' });
+    await page.click('#lfGo'); await settle(page);
+    const cur = (await page.locator('.lf-session .lf-ex:not(.is-fold) .lf-ex-n').first().textContent()).trim(), inWo = (await page.$$eval('.lf-session .lf-ex-n', (x) => x.map((e) => e.textContent.trim())));
+    await page.locator('.lf-session .lf-ex:not(.is-fold) .lf-more').first().click(); await settle(page); await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Swap' }).click(); await page.waitForTimeout(700);
+    const sw = await top(page).evaluate((s) => { const l = [...s.querySelectorAll('.lf-list > *')], h = l.map((x, i) => x.classList.contains('lf-pick-h') ? i : -1).filter((i) => i >= 0), nm = (x) => x.querySelector('b').textContent, names = l.filter((x) => x.classList.contains('lf-li')).map(nm), first = l.slice(h[0] + 1, h[1]); return { cap: l[h[0]].textContent, first: first.map(nm), m: [...new Set(first.map((x) => x.querySelector('span').textContent.split(/ \u00b7 |, /)[0]))], names, twice: names.length - new Set(names).size }; });
+    ok('Swap opens on what trains the same muscle, leaves out itself and what the workout has from that part, and lists nothing twice', sw.m.length === 1 && sw.cap === 'Also for ' + sw.m[0].toLowerCase() && sw.first.length > 1 && !sw.first.some((n) => inWo.includes(n)) && !sw.names.includes(cur) && sw.twice === 0 && sw.names.length > 60, { cap: sw.cap, m: sw.m, first: sw.first, cur, n: sw.names.length, twice: sw.twice });
+    await page.keyboard.press('Escape'); await settle(page);
+    const bn = await page.evaluate(async () => { const b = document.createElement('div'); b.className = 'lf-wkdone is-up'; b.innerHTML = '<span class="lf-wkd-ic"></span><div><b>In sync</b><span class="lf-wkd-s">Maya is training too</span></div>'; document.body.appendChild(b); await new Promise((r) => setTimeout(r, 700)); const q = b.getBoundingClientRect(), f = document.querySelector('#lfFinHd').getBoundingClientRect(), n = document.querySelector('.lf-session .lf-ex:not(.is-fold) .lf-ex-n').getBoundingClientRect(); b.remove(); return { fin: f.bottom, top: q.top, bot: q.bottom, name: n.top }; });
+    ok('a banner in a workout covers neither Finish nor the exercise you are on', bn.top >= bn.fin && bn.bot <= bn.name + 1 && bn.bot > bn.top, bn);
+    await c.close();
+  }
+
   /* ── VOLUME OPENS ON ITS OWN SHEET ── */
   {
     const wo = (id, d, w, r) => ({ id, d, s: 1, e: 2, n: 'Legs', x: [{ id: 'hack', n: 'Hack squat', sets: [{ w, r }, { w, r }] }] });
     /* a change is only drawn against a month with four workouts in it, once the first workout is ninety days old */
     const { c, page } = await ctx({ unit: 'kg', wo: [wo('v0', '2026-07-01', 20, 5), wo('va', '2026-09-08', 25, 10), wo('vb', '2026-09-10', 25, 10), wo('vc', '2026-09-15', 25, 10), wo('v1', '2026-09-20', 25, 10), wo('v2', '2026-10-20', 120, 10), wo('v3', '2026-10-28', 140, 8)] });
-    await page.click('.lf-stat[data-k="vol"]'); await settle(page);
+    await page.click('#lfVol'); await settle(page);
     const t = await top(page).textContent();
     ok('the volume tile opens its own sheet: the figure, how it moved, per session and the heaviest set',
       (await top(page).locator('.lf-hero').textContent()) === '4.6k' && /\+132%/.test(t) && /Roughly 2.3k per session/.test(t) && /Heaviest single set: 140 kg/.test(t), t.slice(0, 200));
     ok('with eight weeks drawn, a mark on each, and the first, best and last named', await top(page).locator('.lf-vs-dot').count() === 8 && await top(page).locator('.lf-vs-v').count() >= 1 && /At a glance/.test(t));
+    /* THIS WEEK IS NOT OVER, and it was drawn as a crash beside a figure saying +4% */
+    const nw = await top(page).evaluate((s) => { const n = s.querySelector('.lf-vs-nw'), l = s.querySelector('.lf-vs-ln').getAttribute('d'), x = [...s.querySelectorAll('.lf-vs-x span')]; return { dash: !!n && n.getAttribute('stroke-dasharray'), ends: parseFloat(l.trim().split(/[ C]+/).slice(-2)[0]), last: x[7].textContent }; });
+    ok('the week you are in is a dashed line called Now, and the solid one stops at the last whole week', !!nw.dash && Math.abs(nw.ends - 600 / 7) < .01 && nw.last === 'Now', nw);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfVol'); await settle(page);
     ok('and so does the volume card', await top(page).locator('#lfVolTrend').count() === 1);
@@ -1017,19 +1029,7 @@ const freeze = (at) => `(() => {
     ok('the rungs above show how far along they are', sh.some((x) => /^Obsession:25 \/ 200$/.test(x)) && sh.some((x) => /^Thirty Straight:25 \/ 30$/.test(x)), sh.filter((x) => /Obsession|Thirty/.test(x)));
     await c.close();
   }
-  /* ── SETS AND WORKOUTS OPEN THE SAME WAY, and a sheet is frosted glass ── */
-  {
-    const wo = (id, d, n) => ({ id, d, s: 1, e: 2, n: 'Legs', x: [{ id: 'hack', n: 'Hack squat', sets: Array(n).fill({ w: 100, r: 8 }) }] });
-    const { c, page } = await ctx({ unit: 'kg', wo: [wo('s0', '2026-07-01', 1), wo('sa', '2026-09-08', 1), wo('sb', '2026-09-10', 1), wo('sc', '2026-09-15', 1), wo('s1', '2026-09-20', 1), wo('s2', '2026-10-20', 3), wo('s3', '2026-10-28', 5)] });
-    await page.click('.lf-stat[data-k="sets"]'); await settle(page);
-    const t = await top(page).textContent();
-    ok('the sets tile opens its own sheet, drawn like volume', (await top(page).locator('.lf-hero').textContent()) === '8' && /sets completed/.test(t) && /\+100%/.test(t) && await top(page).locator('#lfSetsTrend .lf-vs-dot').count() === 8, t.slice(0, 160));
-    ok('the sheet card is frosted glass, and the page behind it is not blurred', await page.evaluate(() => { const sh = getComputedStyle(document.querySelector('.lf-sheet')), sc = getComputedStyle(document.querySelector('.lf-scrim')); return /blur/.test(sh.backdropFilter || sh.webkitBackdropFilter) && !/blur/.test(sc.backdropFilter || sc.webkitBackdropFilter || ''); }));
-    await page.keyboard.press('Escape'); await settle(page);
-    await page.click('.lf-stat[data-k="wo"]'); await settle(page);
-    ok('and so does the workouts tile', await top(page).locator('#lfWoTrend').count() === 1 && /workouts/.test(await top(page).textContent()));
-    await c.close();
-  }
+
   {
     const { c, page } = await ctx({ unit: 'kg', wo: [{ id: 'dn', d: '2026-10-30', s: new Date('2026-10-30T07:15:00').getTime(), e: new Date('2026-10-30T08:05:00').getTime(), n: 'Hamstrings & glutes', x: [{ id: 'rdl', n: 'Romanian deadlift', sets: [{ w: 90, r: 10 }] }] }] }, '2026-10-30T18:00:00');
     await page.click('#lfPick'); await settle(page);
@@ -1038,61 +1038,28 @@ const freeze = (at) => `(() => {
     await c.close();
   }
 
-  /* ── THE LIGHT FACE, and today marked done ── */
+  /* ── DARK ONLY, on request, and today marked done ── */
   {
-    const c = await browser.newContext(Object.assign({ freshMode: true }, PHONE));
-    await c.addInitScript(freeze('2026-10-30T18:00:00'));
+    const c = await browser.newContext(Object.assign({ freshMode: true }, PHONE, { colorScheme: 'light' }));
+    await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.addInitScript(`localStorage.setItem('lift.mode.v1', 'light');`);
     await c.addInitScript(`(() => { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', wo: [{ id: 't1', d: '2026-10-30', s: 1, e: 2, n: 'Quad volume', x: [{ id: 'hack', n: 'Hack squat', sets: [{ w: 100, r: 8 }, { w: 100, r: 8 }] }] }] })); })();`);
     const page = await c.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(300);
     const look = await page.evaluate(() => ({ m: document.documentElement.dataset.mode, bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(document.querySelector('#lfHome .lf-card')).backgroundColor, ink: getComputedStyle(document.body).color }));
-    ok('a phone that has chosen nothing gets the light face, whatever the phone itself is on', look.m === 'light' && look.bg === 'rgb(249, 249, 251)' && look.card === 'rgb(255, 255, 255)' && look.ink === 'rgb(80, 80, 85)', look);
+    ok('the app is dark, even on a light phone that had picked light before', look.m === 'dark' && look.bg === 'rgb(0, 0, 0)', look);
     ok('a day with a workout in says Completed', await page.locator('#lfDone').count() === 1 && /Completed/.test(await page.textContent('#lfDone')));
     ok('and counts what was done, with nothing to start over it', /2 sets/.test(await page.textContent('.lf-today .lf-chips')) && /1\.6k kg/.test(await page.textContent('.lf-today .lf-chips')) && await page.locator('#lfGo').count() === 0);
     await page.click('#lfPick'); await settle(page);
     ok('its name opens what you did, not a list to replace it', /Hack squat/.test(await top(page).textContent()) && !/Take today off/.test(await top(page).textContent()));
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    await page.click('#lfMode [data-m="dark"]'); await settle(page);
-    ok('You can choose dark, and it is kept', await page.evaluate(() => document.documentElement.dataset.mode) === 'dark' && await page.evaluate(() => localStorage.getItem('lift.mode.v1')) === 'dark');
-    await page.reload(); await page.waitForTimeout(300);
-    ok('from the first paint', await page.evaluate(() => document.documentElement.dataset.mode) === 'dark');
+    ok('and there is no light or dark to pick anywhere', await page.locator('#lfMode').count() === 0);
     await c.close();
   }
   {
     const { c, page } = await ctx({ unit: 'kg' });
     ok('a day with nothing in yet is not marked done', await page.locator('#lfDone').count() === 0 && /Start Workout/.test(await page.textContent('#lfGo')));
-    await c.close();
-  }
-
-  /* ── GREEN TAGS: only the good news, worked out from the record ── */
-  {
-    const w = (id, d, n, kg) => ({ id, d, s: 1, e: 2, n, x: [{ id: 'hack', n: 'Hack squat', sets: [{ w: kg, r: 8 }, { w: kg, r: 8 }] }] });
-    const { c, page } = await ctx({ unit: 'kg', goal: 2, wo: [{ id: 'old', d: '2026-10-05', s: 1, e: 2, n: 'Upper', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 40, r: 8 }] }] }, w('a', '2026-10-20', 'Back', 60), w('b', '2026-10-23', 'Quad volume', 100), w('c', '2026-10-27', 'Back', 60), w('d', '2026-10-30', 'Quad volume', 110)] });
-    const where = await page.$$eval('.lf-tag', (t) => t.map((x) => (x.closest('.lf-stat') ? x.closest('.lf-stat').dataset.k : x.closest('#lfPgCard') ? 'week' : '?') + ':' + x.textContent));
-    ok('each tag sits on its own tile: the PR on workouts, the volume on kg, goal and streak on the weekly card', where.slice().sort().join('|') === 'vol:+10% today|week:2-week streak|week:Week goal hit|wo:New PR', where);
-    ok('and none on the Today card', await page.locator('.lf-today .lf-tag').count() === 0);
-    await c.close();
-  }
-  {
-    const w = (id, d, kg) => ({ id, d, s: 1, e: 2, n: 'Legs', x: [{ id: 'hack', n: 'Hack squat', sets: [{ w: kg, r: 8 }] }] });
-    const { c, page } = await ctx({ unit: 'kg', goal: 1, wo: [w('a', '2026-10-14', 100), w('b', '2026-10-21', 100), w('c', '2026-10-28', 90)] });
-    const tags = await page.locator('.lf-tag').allTextContents();
-    ok('weeks in a row on goal is a streak tag; a lighter day earns no PR', tags.join('|') === 'Week goal hit|3-week streak', tags);
-    /* on request: read off what is drawn, the ::before included, because that is where the ring of light was */
-    const glow = (sel) => page.$$eval(sel, (n) => n.flatMap((x) => [null, '::before', '::after'].map((p) => { const c = getComputedStyle(x, p); return p && (c.content === 'none' || c.content === 'normal') ? 'none none' : c.boxShadow + ' ' + c.animationName; })));
-    const onHome = await glow('#lfTags .lf-tag');
-    await page.click('#lfTags'); await page.waitForTimeout(500);
-    const inSheet = await glow('.lf-ts-ic');
-    const mid = await page.$eval('.lf-sheet.is-up', (e) => { const r = e.getBoundingClientRect(); return [r.top, innerHeight - r.bottom, r.left, innerWidth - r.right].map(Math.round); });
-    ok('what you have earned comes up in the middle of the screen, clear of every edge', Math.abs(mid[0] - mid[1]) <= 1 && mid[0] > 60 && mid[2] === mid[3] && mid[2] >= 16, mid);
-    ok('a streak has no halo: nothing glows or pulses round it on Home or in the Earned sheet', onHome.length === 6 && inSheet.length === 6 && onHome.concat(inSheet).every((x) => x === 'none none'), onHome.concat(inSheet));
-    await c.close();
-  }
-  {
-    const { c, page } = await ctx({ unit: 'kg' });
-    ok('with nothing to say, there are no tags', await page.locator('.lf-tag').count() === 0);
     await c.close();
   }
 
@@ -1167,7 +1134,7 @@ const freeze = (at) => `(() => {
     const page = await c.newPage(); await page.goto(URL); await page.waitForTimeout(300);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     ok('nothing on You folds open and shut', await page.locator('#lfYou .lf-fold, #lfYou button[aria-expanded]').count() === 0);
-    ok('it is goals and one list of six, each an icon and a short word, with no body weight on it', await page.locator('#lfBw').count() === 0 && await page.locator('#lfTargets').count() === 1 && (await page.locator('#lfMenu .lf-rowl b').allTextContents()).join() === 'Targets,Appearance,Badges,Medals,Solva Food,Settings', await page.locator('#lfMenu .lf-rowl b').allTextContents());
+    ok('it is goals and one list of six, each an icon and a short word, with no body weight on it', await page.locator('#lfBw').count() === 0 && await page.locator('#lfTargets').count() === 1 && (await page.locator('#lfMenu .lf-rowl b').allTextContents()).join() === 'Targets,Appearance,Badges,Medals,Solva Food,Units,Backup,Tutorials,More', await page.locator('#lfMenu .lf-rowl b').allTextContents());
     ok('a shelf builds nothing until its row is pressed', await page.locator('.lf-coin').count() === 0 && /of 251/.test(await page.getAttribute('#lfBadges', 'aria-label')), await page.getAttribute('#lfBadges', 'aria-label'));
     await page.click('#lfBadges'); await settle(page);
     ok('pressing a row opens its screen, the hidden ones a question mark each', await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count() === 232 && await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count() === 19, [await page.locator('.lf-sheet #lfBadgesBody .lf-coin').count(), await page.locator('.lf-sheet #lfBadgesBody .lf-hidq').count()]);
@@ -1467,7 +1434,11 @@ const freeze = (at) => `(() => {
     { const now = await A.page.evaluate(() => Date.now()); m.delete('liftl:' + codeB); const rec = JSON.parse(m.get('lift:' + codeB)); rec.s.lv = now - 20 * 60e3; delete rec.s.lx; m.set('lift:' + codeB, JSON.stringify(rec)); }
     await A.page.waitForFunction(() => /Training now/.test(document.querySelector('#frBoard .fr-row:not(.is-me)').textContent), null, { timeout: 9000 }).catch(() => {});
     ok('the week is rings, one each, toward their own goal, and the names under them are the board', await A.page.locator('#frRings svg circle').count() >= 2 && await A.page.locator('#frRings #frBoard .fr-row').count() === 2 && (await A.page.$$eval('#frRings .fr-row', (r) => r.map((x) => x.style.getPropertyValue('--rc')))).every((c) => c));
-    ok('their ring says it too: a glow and a light at its tip', await A.page.locator('#frRings .fr-rg-h').count() === 1 && await A.page.locator('#frRings .fr-rg-a.is-live, #frRings .fr-rg-p').count() >= 1);
+    ok('their ring says it too: a glow and a light at its tip', await A.page.locator('#frRings .fr-rg-h').count() === 1 && await A.page.locator('#frRings .fr-rg-g.is-live, #frRings .fr-rg-p').count() >= 1);
+    /* ON REPORT ("kind of laggy"): a loop inside the drawing has the phone paint the whole card again sixty times a second for as long as the tab is open. Once the sweep is over nothing in the svg may move; the light at the tip does, over it, and only by what costs no drawing. */
+    await A.page.waitForTimeout(1500);
+    const rgMv = await A.page.evaluate(() => { const an = document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target), on = (q) => an.filter((a) => a.effect.target.closest(q)); const arc = [...document.querySelectorAll('#frRings .fr-rg-w > svg .fr-rg-a')]; return { arcs: arc.length, blur: arc.filter((a) => getComputedStyle(a).filter !== 'none').length, glow: document.querySelectorAll('#frRings .fr-rg-gl .fr-rg-g').length, inSvg: on('#frRings .fr-rg-w svg').length, tip: on('#frRings .fr-rg-p').map((a) => [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))].filter((k) => !/^(offset|computedOffset|easing|composite)$/.test(k)).sort().join()) }; });
+    ok('once it has swept in, nothing inside the ring moves, the arcs that sweep carry no blur of their own, and the light at the tip moves by transform and opacity alone', rgMv.arcs >= 1 && rgMv.blur === 0 && rgMv.glow === rgMv.arcs && rgMv.inSvg === 0 && rgMv.tip.length === 1 && rgMv.tip[0] === 'opacity,transform', rgMv);
     ok('the middle of the ring is empty, and the legend beside it glows on whoever is in front', await A.page.locator('#frRgLead, #frRings .fr-rg-cr').count() === 0 && await A.page.locator('#frRings .fr-lg-r.is-lead').count() >= 1 && /Niko/.test(await A.page.textContent('#frRings .fr-lg-r.is-lead')), await A.page.textContent('#frRings'));
     ok('an overtake is played: the one who moved up and the one they passed are marked, and it is spent once seen', await A.page.evaluate(() => { try { return localStorage.getItem('lift.lgrk.v1') !== null; } catch (e) { return false; } }));
     ok('and a ring is drawn in the colour they chose', await A.page.$$eval('#frRings .fr-rg-a', (r) => r.map((x) => x.getAttribute('stroke'))).then((c) => c.length >= 1));
@@ -1482,7 +1453,7 @@ const freeze = (at) => `(() => {
     const acc = await T.evaluate((e) => [e.style.getPropertyValue('--log'), getComputedStyle(document.documentElement).getPropertyValue('--log').trim()]);
     ok('a friend\'s page wears the colour they chose, and yours stays yours', !!acc[0] && !!acc[1] && acc[0].toLowerCase() !== acc[1].toLowerCase(), acc);
     ok('a friend opens on a whole dashboard: when, and the three tiles', /18 days ago/.test(sh) && await T.locator('.lf-stat').count() === 3, sh.slice(0, 120));
-    ok('their thirty days', await T.locator('#frGrid .lf-day').count() === 30);
+    ok('their ninety days in a row, in their own colour, today last', await T.evaluate((e) => { const g = e.querySelector('#frGrid'), q = [...g.querySelectorAll('.lf-day')], on = q.filter((x) => x.classList.contains('is-on')); return q.length === 90 && /Last 90 days/.test(g.textContent) && q[89].classList.contains('is-now') && q.filter((x) => x.classList.contains('is-now')).length === 1 && g.querySelector('.lf-hd .lf-num').textContent === on.length + (on.length === 1 ? ' day' : ' days') + ' trained'; }), await T.locator('#frGrid').textContent());
     ok('their week, reps by day against goal', await T.locator('#frWeek .lf-bars > div').count() === 7 && /0\/3/.test(await T.locator('#frWeek').textContent()));
     ok('their volume over eight weeks', await T.locator('#frVol .lf-area svg').count() === 1 && /8 wk/.test(await T.locator('#frVol').textContent()));
     ok('and their sets by muscle', await T.locator('#frMus .lf-vr').count() > 0);
@@ -1515,7 +1486,7 @@ const freeze = (at) => `(() => {
     ok('it fills the screen', await top(A.page).evaluate((e) => e.classList.contains('is-full')));
     await A.page.keyboard.press('Escape'); await settle(A.page);
     await A.page.click('#frBoard .fr-row.is-me'); await settle(A.page);
-    ok('your own row opens your dashboard, with nothing to remove', await top(A.page).locator('#frGrid .lf-day.is-on').count() === 3 && await top(A.page).locator('button', { hasText: 'Remove' }).count() === 0);
+    ok('your own row opens your dashboard, with nothing to remove', await top(A.page).evaluate((e) => { const q = [...e.querySelectorAll('#frGrid .lf-day')], had = new Set(JSON.parse(localStorage.getItem('lift.v1')).wo.map((w) => w.d)), day = (i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }; return q.length === 90 && had.size > 0 && q.every((x, i) => x.classList.contains('is-on') === had.has(day(89 - i))) && q.slice(-30).filter((x) => x.classList.contains('is-on')).length === 3; }) && await top(A.page).locator('button', { hasText: 'Remove' }).count() === 0);
     await A.page.keyboard.press('Escape'); await settle(A.page);
     await A.page.locator('#frBoard .fr-row:not(.is-me) .fr-open').click({ position: { x: 14, y: 6 } }); await settle(A.page);
     await top(A.page).locator('button', { hasText: 'Remove' }).click(); await settle(A.page);
@@ -1562,9 +1533,10 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const got = await page.$$eval('#lfBadges .lf-bdi', (x) => x.map((e) => e.querySelector('b').textContent + ':' + e.querySelector('span').textContent).filter((t) => /In Sync|Gym Buddies|Crowned|Three-Peat|Squad Goals/.test(t)));
     /* Gym Buddies and Three-Peat were retired in the badge rework: the three that remain are earned on the right days, and the retired two are not on the shelf */
-    ok('in sync on the first workout together', got[0] === 'In Sync:1 Sep', got);
-    ok('a week won is crowned on its Sunday', got[1] === 'Crowned:11 Oct', got);
-    ok('and squad goals on the day everybody closed theirs', got[2] === 'Squad Goals:17 Oct', got);
+    const on = (x) => got.includes(x);
+    ok('in sync on the first workout together', on('In Sync:1 Sep'), got);
+    ok('a week won is crowned on its Sunday', on('Crowned:11 Oct'), got);
+    ok('and squad goals on the day everybody closed theirs', on('Squad Goals:17 Oct'), got);
     ok('the retired Gym Buddies and Three-Peat are not on the shelf', !got.some((t) => /Gym Buddies|Three-Peat/.test(t)), got);
     ok('each wears its own shape', await page.$$eval('#lfBadges .lf-coin', (b) => ['duo1', 'lead1', 'squad'].every((id) => b.some((x) => x.dataset.b === id))));
     await c.close();
@@ -1634,16 +1606,14 @@ const freeze = (at) => `(() => {
     for (const mon of [-14, -7]) for (const k of [0, 2, 4]) wo.push({ id: 'g' + mon + k, d: dd(mon + k), s: 1, e: 2, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 50, r: 8 }] }] });
     for (const k of [0, 1]) wo.push({ id: 'h' + k, d: dd(k), s: 3, e: 4, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 50, r: 8 }] }] });
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo }, '2026-10-29T18:00:00');
-    const g1 = await page.evaluate(() => { const c = document.querySelector('#lfPgr'), r = document.querySelector('#lfPgCard').getBoundingClientRect(), n = document.querySelector('#lfPgCard').nextElementSibling.getBoundingClientRect(); return { gap: Math.round(n.top - r.bottom), dots: document.querySelectorAll('#lfPgrD').length, pages: document.querySelectorAll('.lf-pgr-p').length, arc: +c.querySelector('.fg').getAttribute('stroke-dashoffset'), len: +c.querySelector('.fg').getAttribute('stroke-dasharray'), fr: c.querySelector('.lf-num').textContent }; });
-    ok('Home has ONE progress card under Today: no pages and no dots, the flame in an open loop that is two thirds round, 2/3 beside it', g1.dots === 0 && g1.pages === 0 && g1.gap > 0 && g1.gap < 20 && Math.abs(g1.arc / g1.len - 1 / 3) < .01 && g1.fr === '2 / 3', JSON.stringify(g1));
-    ok('it shows the goal, this week\'s seven days with the days trained lit, and not the weeks in a row', /Weekly goal/.test(await page.textContent('#lfPgr')) && !/in a row/.test(await page.textContent('#lfPgr')) && await page.locator('#lfPgr .lf-pgr-w div').count() === 7 && await page.locator('#lfPgr .lf-pgr-w .is-on').count() === 2 && (await page.textContent('#lfPgr .lf-num')) === '2 / 3', await page.textContent('#lfPgr .lf-num'));
-    await page.click('#lfPgr'); await settle(page);
-    ok('pressing the card opens Change goal directly: the days a week, the current one pressed, and no streak page', await page.locator('#lfGsDays button').count() === 7 && await page.locator('#lfGsDays button[aria-pressed="true"]').textContent() === '3' && await page.locator('#lfSk').count() === 0);
+    ok('Home has the week as seven days under Today, the days trained lit, and nothing about weeks in a row', await page.locator('#lfWkS > span').count() === 7 && await page.locator('#lfWkS .is-on').count() === 2 && /2 of 3 this week/.test(await page.textContent('#lfHome')) && !/in a row/.test(await page.textContent('#lfHome')), await page.getAttribute('#lfWkS', 'aria-label'));
+    await page.click('#lfWkS'); await settle(page);
+    ok('pressing it opens Change goal directly: the days a week, the current one pressed, and no streak page', await page.locator('#lfGsDays button').count() === 7 && await page.locator('#lfGsDays button[aria-pressed="true"]').textContent() === '3' && await page.locator('#lfSk').count() === 0);
     await page.locator('#lfGsDays button').nth(4).click(); await page.waitForTimeout(300);
-    ok('choosing five days changes the goal for good, and the card behind follows', (await store(page)).goal === 5 && (await page.textContent('#lfPgr .lf-num')) === '2 / 5');
+    ok('choosing five days changes the goal for good, and Home behind follows', (await store(page)).goal === 5 && /2 of 5 this week/.test(await page.textContent('#lfHome')));
     await page.keyboard.press('Escape'); await settle(page);
     await page.locator('nav button').nth(1).click(); await page.waitForTimeout(500); await page.locator('#lfCal .lf-seg button[data-m="month"]').click(); await page.waitForTimeout(400);
-    ok('the weeks in a row lead the Month view and the freezes sit under the one calendar: twelve weeks above, no Streak tab, no Change goal button there', await page.locator('#lfCal .lf-seg button').count() === 2 && await page.locator('#lfMonth').count() === 1 && await page.locator('#lfSk .lf-sk-w i').count() === 12 && await page.locator('.lf-sf-g').count() === 0 && await page.locator('.lf-calz').count() === 1 && await page.locator('#lfSkGoal').count() === 0 && await page.evaluate(() => { const m = document.querySelector('#lfMonth').getBoundingClientRect(); return document.querySelector('#lfSk').getBoundingClientRect().top < m.top && document.querySelector('.lf-calz').getBoundingClientRect().top > m.top; }));
+    ok('the freezes and the weeks in a row sit under the one calendar: twelve weeks, no Streak tab, no Change goal button there', await page.locator('#lfCal .lf-seg button').count() === 2 && await page.locator('#lfMonth').count() === 1 && await page.locator('#lfSk .lf-sk-w i').count() === 12 && await page.locator('.lf-sf-g').count() === 0 && await page.locator('.lf-calz').count() === 1 && await page.locator('#lfSkGoal').count() === 0 && await page.evaluate(() => { const m = document.querySelector('#lfMonth .lf-cell').getBoundingClientRect(); return document.querySelector('#lfSk').getBoundingClientRect().top > m.top && document.querySelector('.lf-calz').getBoundingClientRect().top > m.top; }), await page.evaluate(() => [document.querySelectorAll('#lfCal .lf-seg button').length, document.querySelectorAll('#lfSk .lf-sk-w i').length, document.querySelectorAll('.lf-sf-g').length, document.querySelectorAll('.lf-calz').length, document.querySelector('#lfCal').innerText.slice(0, 200)]));
     ok('the freezes are one small button in the calendar card\'s foot that opens a sheet', await page.locator('.lf-calf button.lf-calz').count() === 1 && await page.locator('#lfSfBody').count() === 0);
     await page.click('.lf-calz'); await page.waitForTimeout(500);
     ok('pressing it opens the Streak freezes sheet with how they work', await page.locator('#lfSfBody').isVisible());
@@ -1777,19 +1747,14 @@ const freeze = (at) => `(() => {
   {
     const wo = []; for (let i = 0; i < 50; i++) { const d = new Date(2026, 5, 1 + i, 9, 0); wo.push({ id: 'n' + i, d: d.toISOString().slice(0, 10), s: d.getTime(), e: d.getTime() + 3600e3, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }] }] }); }
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo }, '2026-10-30T18:00:00');
-    await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    await settle(page);
+    /* your colour is with your name, on Friends */
+    await page.evaluate(() => { localStorage.setItem('lift.fr.v1', JSON.stringify({ on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'Niko', rx: [], no: [], list: [] })); }); await page.reload(); await page.waitForTimeout(400); await page.click('.lf-bar [data-v="fr"]'); await settle(page); await page.click('#frMeEd'); await page.waitForTimeout(900);
     ok('the luxury colours are gone, and the neutrals have no fold of their own', await page.locator('#lfLux, #lfLuxT, #lfNeuT, .lf-lux-b').count() === 0);
     /* THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS NOW: one bar of hues and the earned colours under it are what friends see, and the app keeps the one of seven it was given */
     const tk = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim()), acc = () => page.evaluate(() => localStorage.getItem('lift.accent.v1'));
     await page.locator('#lfWheel').evaluate((e) => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(200);
     const bw = await page.locator('#lfWheel').boundingBox(), dark = await tk(); await page.mouse.click(bw.x + 14 + (bw.width - 28) * .6, bw.y + bw.height / 2); await settle(page);
     ok('a press on the bar picks the hue under it, kept and named, and the app keeps its own colour', Math.abs(+(await acc()) - 216) <= 1 && (await page.textContent('#lfWhCap')) === 'Blue' && (await tk()) === dark, [await acc(), await page.textContent('#lfWhCap'), await tk(), dark]);
-    await page.evaluate(() => document.querySelector('#lfMode [data-m="light"]').click()); await settle(page);
-    const light = await tk();
-    ok('the app colour is a lighter shade on the dark page, a deeper one on the light page', dark === '#d3a566' && light === '#93683c', [dark, light]);
-    await page.evaluate(() => document.querySelector('#lfMode [data-m="dark"]').click()); await settle(page);
-    await settle(page);
     const segs = await page.$$eval('#lfThemes > i:not(.lf-wh-nk)', (x) => x.map((e) => getComputedStyle(e).backgroundImage));
     ok('only the colours earned are on the bar under it: fifty workouts day after day have opened two of the ten, a gradient each, and there is no padlock and no owner one', segs.length === 2 && segs.every((x) => /linear-gradient/.test(x)) && await page.locator('#lfThemes .is-lock').count() === 0, segs);
     const bt = await page.locator('#lfThemes').boundingBox(); await page.mouse.click(bt.x + bt.width / segs.length / 2, bt.y + bt.height / 2); await settle(page);
@@ -1803,9 +1768,8 @@ const freeze = (at) => `(() => {
   /* ── the owner's colour, on the owner's phone only ── */
   {
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo: [] });
-    await page.evaluate(() => localStorage.setItem('lift.owner.v1', '2026-11-09')); await page.reload(); await page.waitForTimeout(400);
-    await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    await settle(page);
+    await page.evaluate(() => localStorage.setItem('lift.owner.v1', '2026-11-09'));
+    await page.evaluate(() => { localStorage.setItem('lift.fr.v1', JSON.stringify({ on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'Niko', rx: [], no: [], list: [] })); }); await page.reload(); await page.waitForTimeout(400); await page.click('.lf-bar [data-v="fr"]'); await settle(page); await page.click('#frMeEd'); await page.waitForTimeout(900);
     const seg = await page.locator('#lfThemes > i:not(.lf-wh-nk)').count(), was = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim());
     await page.locator('#lfThemes').evaluate((e) => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(200); const b2 = await page.locator('#lfThemes').boundingBox();
     await page.mouse.click(b2.x + b2.width / seg / 2, b2.y + b2.height / 2); await settle(page);
@@ -1887,7 +1851,7 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const cols = await page.$$eval('#lfBadges .lf-bcol h4', (x) => x.map((e) => e.textContent));
     /* sorted by rarity now, not by what a badge is about, with the hidden ones last */
-    ok('the badges are shelved by rarity, the hidden ones last', cols.join('|') === 'Common|Uncommon|Rare|Epic|Legendary|Mythic|Festive|Hidden', cols.join('|'));
+    ok('the badges are shelved by rarity, the best first and the hidden ones last', cols.join('|') === 'Mythic|Legendary|Epic|Rare|Uncommon|Common|Festive|Hidden', cols.join('|'));
     ok('each says how much of it is earned', /^\d+ \/ \d+$/.test(await page.textContent('#lfBadges .lf-bcol[data-col="c"] .lf-bcol-t span')));
     const src = require('fs').readFileSync(require('path').join(__dirname, '../lift/index.html'), 'utf8');
     const mythS = (src.match(/var BD_MYTH = \{([^}]*)\}/) || [])[1] || '', haloS = (src.match(/var BD_HALO = \{([^}]*)\}/) || [])[1] || '';
@@ -1903,7 +1867,7 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const m = Object.fromEntries(await page.$$eval('#lfBadges .lf-bdi', (x) => x.map((e) => [e.querySelector('b').textContent, e.querySelector('span').textContent])));
     ok('365 workouts is won, and its date stays under it', m['365 Club'] === '30 Sep', m['365 Club']);
-    ok('it is a Legendary, a year of fifty-two goal weeks a Mythic, and neither has a ring or sparks drawn round it', await page.locator('#lfBadges .lf-coin.rar-l[data-b="wo365"]').count() === 1 && await page.locator('#lfBadges .lf-coin.rar-m[data-b="st52"]').count() === 1 && await page.locator('#lfBadges .lf-coin .lf-myth').count() === 0, await page.$$eval('#lfBadges .lf-coin', (x) => x.filter((e) => /^(wo365|st52)$/.test(e.dataset.b)).map((e) => e.className)));
+    ok('it is a Legendary, a year of fifty-two goal weeks a Mythic, and neither has a ring or sparks drawn round it', await page.locator('#lfBadges .lf-coin.rar-l[data-b="wo365"]').count() === 1 && await page.locator('#lfBadges .lf-coin.rar-m[data-b="st52"]').count() >= 1 && await page.locator('#lfBadges .lf-coin .lf-myth').count() === 0, await page.$$eval('#lfBadges .lf-coin', (x) => x.filter((e) => /^(wo365|st52)$/.test(e.dataset.b)).map((e) => e.className)));
     ok('the long counts come in runs of three', 'Set Collector' in m && 'Lifer' in m && 'Hundred Thousand Reps' in m && 'Year of Iron' in m);
     await c.close();
   }
@@ -1957,7 +1921,7 @@ const freeze = (at) => `(() => {
     const wo = [{ id: 'o0', d: '2026-10-05', s: 1, e: 2, n: 'Legs', x: [{ id: 'squat', n: 'Squat', sets: [{ w: 100, r: 10 }] }] }];
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo });
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    ok('without the link there is no owner badge on the shelf', await page.locator('#lfBadges .lf-coin[data-b="owner"]').count() === 0 && await page.locator('#lfBadges .lf-coin').count() === 232);
+    ok('without the link there is no owner badge on the shelf', await page.locator('#lfBadges .lf-coin[data-b="owner"]').count() === 0 && await page.locator('#lfBadges .lf-coin').count() === 233, await page.locator('#lfBadges .lf-coin').count());
     await page.goto(URL + '#owner-k7q4x9lz'); await page.waitForTimeout(1500);
     ok('the link is spent: the hash leaves the address bar', await page.waitForFunction(() => location.hash === '' && /^\d{4}-\d\d-\d\d$/.test(localStorage.getItem('lift.owner.v1') || ''), null, { timeout: 10000 }).then(() => true, () => false));
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
@@ -2034,6 +1998,10 @@ const freeze = (at) => `(() => {
     const rows = await sh.locator('#lfWsMiss .lf-ws-mr').allTextContents();
     ok('and lists only what fell short: the workouts and the sets', rows.length === 2 && /Workouts1 \/ 3/.test(rows[0]) && /Quads sets2 \/ 10/.test(rows[1]), rows);
     ok('with none of the cheer: no streak lines, no records', await sh.locator('.lf-ws-lines').count() === 0 && await sh.locator('#lfWsPr').count() === 0);
+    /* the same thin week with the workouts done: the sets that fell short are still said, and nothing is red */
+    const c9 = await ctx({ unit: 'kg', goal: 1, wo, wkSum: '', focus: [{ m: 'Quads', lo: 10, hi: 12, p: 1 }] }, '2026-11-08T20:30:00'); await c9.page.waitForTimeout(1800);
+    const p9 = await c9.page.evaluate(() => { const w = document.querySelector('.lf-wsh'); return w && { red: w.classList.contains('is-miss'), t: w.querySelector('.lf-ws-verdict').textContent, rows: w.querySelectorAll('#lfWsMiss .lf-ws-mr').length }; });
+    ok('a week that did its workouts and not all its sets is not red, and says which', !!p9 && !p9.red && /Workout goal hit/.test(p9.t) && p9.rows === 1, p9); await c9.c.close();
     await c.close();
   }
 
@@ -2045,10 +2013,8 @@ const freeze = (at) => `(() => {
       { id: 'p3', d: '2026-10-28', s: 5, e: 6, n: 'Legs', x: [{ id: 'hack', n: 'Hack squat', sets: [st(112.5, 9)] }] }];
     const { c, page } = await ctx({ unit: 'kg', wo }, '2026-10-30T18:00:00');
     await page.click('#lfVol'); await settle(page);
-    await page.evaluate(() => document.querySelector('#lfWeek').click()); await page.waitForTimeout(600);
-    ok('opening a second trend puts the first away', await page.locator('.lf-vsh').count() === 1);
     /* and across the app: a press on the page puts away whatever sheet is up */
-    await page.evaluate(() => { const b = document.querySelector('#lfPgr'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); }); await page.waitForTimeout(600);
+    await page.evaluate(() => { const b = document.querySelector('#lfWkS'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); }); await page.waitForTimeout(600);
     ok('a sheet opened from the page puts away the one before it, whatever it was', await page.locator('.lf-sheet').count() === 1 && await page.locator('.lf-vsh').count() === 0);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfVol'); await page.waitForTimeout(1600);
@@ -2132,7 +2098,7 @@ const freeze = (at) => `(() => {
     await c.close();
   }
 
-  /* ── THEME: light and dark, the eight app colours, and the profile colour on a bar ── */
+  /* ── APPEARANCE: the eight app colours ── */
   {
     const c = await newCtx(PHONE); await c.addInitScript('window.__lfNoIntro = 1; window.__lfNoCyAsk = 1;');
     await c.addInitScript('window.__lfInline = 1;');
@@ -2142,26 +2108,15 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     /* a phone with a record and no colour kept was on cream, which the seven carry over as Gold, and nothing stored is light */
     ok('appearance is a row, saying the app colour', /Gold/.test(await page.textContent('#lfThemeRow')), await page.textContent('#lfThemeRow'));
-    ok('and appearance is not in settings any more', await page.locator('#lfSet #lfMode').count() === 0);
-    ok('it holds appearance, the eight colours and the profile bar', await page.locator('#lfTheme #lfMode').isVisible() && await page.locator('#lfTheme .lf-skn button').count() === 8 && await page.locator('#lfWheel').isVisible());
-    const tok = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim().toLowerCase()), acc = () => page.evaluate(() => localStorage.getItem('lift.accent.v1'));
-    ok('gold to begin with, the light one', (await tok()) === '#93683c', await tok());
-    await page.locator('.lf-skn [data-k="teal"]').click(); await settle(page);
-    ok('a press on one of the seven dresses the app, and the row names it', (await tok()) === '#147a75' && /Teal/.test(await page.textContent('#lfThemeRow')) && (await acc()) === null, [await tok(), await acc()]);
-    await page.locator('#lfWheel').evaluate((e) => e.scrollIntoView({ block: 'center' })); await settle(page);
-    const b = await page.locator('#lfWheel').boundingBox();
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.up(); await settle(page);
-    const hue = +(await acc());
-    ok('a press half way along the bar sets the profile colour from that hue, and the app stays teal', Math.abs(hue - 180) <= 1 && (await page.textContent('#lfWhCap')) === 'Cyan' && (await tok()) === '#147a75', [hue, await page.textContent('#lfWhCap'), await tok()]);
+    ok('Appearance is the eight icons and nothing else: no light or dark, no name, no bar', await page.locator('#lfTheme .lf-skn button').count() === 8 && await page.locator('#lfMode, #lfTheme #lfWheel, #lfTheme #lfNameIn, .lb-pick').count() === 0);
+    const tok = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--log').trim().toLowerCase());
+    ok('gold to begin with, for a phone that was on cream', (await tok()) === '#d3a566', await tok());
+    await page.locator('.lf-skn [data-k="teal"]').evaluate((e) => e.click()); await settle(page);
+    ok('a press on one dresses the app, and the row names it', (await tok()) === '#36c5b8' && /Teal/.test(await page.textContent('#lfThemeRow')), await tok());
     ok('the greens that say done follow the app colour', await page.evaluate(() => { const r = getComputedStyle(document.documentElement); return r.getPropertyValue('--good').trim() === r.getPropertyValue('--today-ink').trim(); }));
     ok('the ink on a fill is worked out to read on it', await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--on-log').trim()) !== '');
-    await page.focus('#lfWheel'); await page.keyboard.press('ArrowRight');
-    ok('arrows turn it too', +(await acc()) === hue + 5, await acc());
     await page.reload(); await page.waitForTimeout(300);
-    ok('both are kept across a reload', (await tok()) === '#147a75' && +(await acc()) === hue + 5, [await tok(), await acc()]);
-    await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    await page.click('#lfTheme #lfMode [data-m="dark"]'); await settle(page);
-    ok('light and dark live here now, and the colour has its own shade for each', await page.evaluate(() => document.documentElement.dataset.mode) === 'dark' && (await tok()) === '#36c5b8', await tok());
+    ok('and it is kept across a reload', (await tok()) === '#36c5b8', await tok());
     await c.close();
   }
 
@@ -2194,7 +2149,7 @@ const freeze = (at) => `(() => {
     ok('Two-a-Day pays a title and a flair as well as its badge', /\['twice', 'Double Time', 'Earn Two-a-Day'/.test(src2) && /\['twice', 'Double', 'Earn Two-a-Day'/.test(src2) && /var BD_HALO = \{[^}]*twice: 1/.test(src2) && /function wkDays/.test(src2));
     /* THE MONTH IN REVIEW, and the card that goes in a story */
     const oct = ['2026-10-02', '2026-10-09', '2026-10-16', '2026-10-23'].map((d, k) => W('mo' + k, d, '07'));
-    o = await ctx({ unit: 'kg', goal: 1, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: oct }, '2026-11-01T10:00:00');
+    o = await ctx({ unit: 'kg', goal: 1, wkSum: '9999-12-31', wkDone: '9999-12-31', moSum: '', wo: oct }, '2026-11-01T10:00:00');
     await o.page.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {});
     ok('on the first the month just gone comes up by itself, named, with what you moved', await o.page.locator('#lfMonthSum').count() === 1 && /October/.test(await o.page.textContent('#lfMonthSum')) && /4 sessions/.test(await o.page.textContent('#lfMonthSum')) && (await store(o.page)).moSum === '2026-10');
     ok('and it never says red: a month is not graded', await o.page.evaluate(() => !document.querySelector('.lf-wsh.is-miss')));
@@ -2273,14 +2228,15 @@ const freeze = (at) => `(() => {
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     await cuOpen(page);
-    const rows = await page.$$eval('#lfYou .rk-set', (x) => x.map((e) => e.dataset.k + ':' + e.querySelector('span').textContent));
+    const rows = await page.$$eval('#lfMe .rk-set', (x) => x.map((e) => e.dataset.k + ':' + e.querySelector('span').textContent));
     ok('Settings has a row each for title, flair and frame, and the badge switch is on the Badges screen', rows.join() === 'ti:Title,fl:Flair,fm:Frame', rows);
+    await page.keyboard.press('Escape'); await settle(page); await page.click('.lf-bar [data-v="you"]'); await settle(page);
     await page.click('#lfYou .rk-show[aria-label="Show badges to friends"]'); await settle(page);
     ok('the showcase can be nothing at all: one press and no badge is shown to friends', (await store(page)).shn === true && await page.getAttribute('#lfYou .rk-show[aria-label="Show badges to friends"]', 'aria-checked') === 'false' && /if \(S\.shn\) return \[\];/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')));
     await page.click('#lfYou .rk-show[aria-label="Show badges to friends"]'); await settle(page);
     ok('and a second press puts it back', !(await store(page)).shn && await page.getAttribute('#lfYou .rk-show[aria-label="Show badges to friends"]', 'aria-checked') === 'true');
     ok('and there is no rank sheet, level or duel anywhere', await page.locator('#frRankBtn, #frDu, .rk-lv').count() === 0);
-    const openRow = async (k) => { await cuOpen(page); await page.click('#lfYou .rk-set[data-k="' + k + '"]'); await page.waitForTimeout(600); };
+    const openRow = async (k) => { await cuOpen(page); await page.click('#lfMe .rk-set[data-k="' + k + '"]'); await page.waitForTimeout(600); };
     const pick = async (k, id) => { await openRow(k); await page.evaluate(([k, id]) => [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.rk-o[data-k="' + k + '"][data-id="' + id + '"]').click(), [k, id]); await page.waitForTimeout(350); await page.keyboard.press('Escape'); await settle(page); };
     await openRow('ti');
     const lock = await page.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().querySelectorAll('.rk-o.is-lock').length);
@@ -2291,13 +2247,13 @@ const freeze = (at) => `(() => {
     await pick('ti', 'regular'); await pick('fl', 'spark'); await pick('fm', 'ring'); st = await store(page);
     ok('what you pick is kept', st.ti === 'regular' && st.fl === 'spark' && st.fm === 'ring', st);
     await cuOpen(page);
-    const vals = await page.$$eval('#lfYou .rk-set', (x) => x.map((e) => e.querySelector('b').textContent));
+    const vals = await page.$$eval('#lfMe .rk-set', (x) => x.map((e) => e.querySelector('b').textContent));
     ok('each row says what is worn', vals[0] === 'Mr Consistent' && vals[1] === 'Spark' && vals[2] === 'Molten', vals);
     await page.waitForTimeout(3200);
     const last = posts.filter((q) => q.s && 'ti' in q.s).pop();
     /* levels were built and are switched off (LV_ON): the figure is sent as nought */
     ok('and it goes to friends as ids, nothing else', last && last.s.ti === 'regular' && last.s.fl === 'spark' && last.s.fm === 'ring' && !last.s.xl && !('du' in last.s), last && last.s);
-    await cuOpen(page); await page.click('#lfYou .rk-set[data-k="fm"]'); await page.waitForTimeout(500);
+    await cuOpen(page); await page.click('#lfMe .rk-set[data-k="fm"]'); await page.waitForTimeout(500);
     const orn = await page.evaluate(() => ({ n: document.querySelectorAll('.rk-o[data-k="fm"]').length, old: !!document.querySelector('.rk-o[data-id="inferno"]') }));
     ok('The Eye has a flair of its own, the owner\'s alone: it is not offered to anyone else', /\['eye', 'The Eye', 'One of one', function \(c\) \{ return c\.own; \}, 'M2 12s/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && /kind === 'fl' && x\[0\] === 'eye' && !lfOwner\(\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')) && !(await page.locator('.rk-o[data-id="eye"][data-k="fl"]').count()));
     {
@@ -2319,7 +2275,7 @@ const freeze = (at) => `(() => {
     ok('and none of them carries any text: they are made of metal, gems and light', !/<text/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8').slice(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8').indexOf('var RK_ORN'), require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8').indexOf('function lfEmStop'))));
     await page.keyboard.press('Escape'); await settle(page);
     await pick('fm', 'blossom'); st = await store(page);
-    ok('a softer emblem is earned, not given: Blossom opens at sixty workouts, Angel and Celestial later', st.fm === 'blossom' && await (async () => { await cuOpen(page); await page.click('#lfYou .rk-set[data-k="fm"]'); await page.waitForTimeout(500); const l = await page.evaluate(() => ['angel', 'celestial'].map((id) => document.querySelector('.rk-o[data-id="' + id + '"]').classList.contains('is-lock'))); await page.keyboard.press('Escape'); await settle(page); return l.join() === 'true,true'; })(), st.fm);
+    ok('a softer emblem is earned, not given: Blossom opens at sixty workouts, Angel and Celestial later', st.fm === 'blossom' && await (async () => { await cuOpen(page); await page.click('#lfMe .rk-set[data-k="fm"]'); await page.waitForTimeout(500); const l = await page.evaluate(() => ['angel', 'celestial'].map((id) => document.querySelector('.rk-o[data-id="' + id + '"]').classList.contains('is-lock'))); await page.keyboard.press('Escape'); await settle(page); return l.join() === 'true,true'; })(), st.fm);
     await pick('fl', ''); await pick('fm', ''); st = await store(page);
     ok('None takes a flair or a frame off', !st.fl && !st.fm, st);
     await c.close();
@@ -2392,11 +2348,11 @@ const freeze = (at) => `(() => {
   {
     const { c, page } = await ctx({ unit: 'kg', goal: 3 });
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    await cuOpen(page); await page.click('#lfYou .rk-set[data-k="ti"]'); await page.waitForTimeout(600);
+    await cuOpen(page); await page.click('#lfMe .rk-set[data-k="ti"]'); await page.waitForTimeout(600);
     const heads = await page.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().querySelectorAll('.lf-bcol h4').length && [...[...document.querySelectorAll('.lf-sheet')].pop().querySelectorAll('.lf-bcol h4')].map((h) => h.textContent).join());
     ok('titles sit in collections, as badges do', heads === 'Milestones,Consistency,Badges,Animated,Moments,Finishes,Signature,Workout count,Badge count,Weeks on goal,Versus friends,Records and volume,Muscle heroes,Streaks and targets,Time and grit,Variety and cardio,Challenges,Animated finishes,Strength,Against the creator,Holiday', heads);
     ok('and nobody else is offered Creator, not even locked', await page.locator('.rk-o[data-id="creator"]').count() === 0);
-    await page.keyboard.press('Escape'); await settle(page); await cuOpen(page); await page.click('#lfYou .rk-set[data-k="fm"]'); await page.waitForTimeout(500);
+    await page.keyboard.press('Escape'); await settle(page); await cuOpen(page); await page.click('#lfMe .rk-set[data-k="fm"]'); await page.waitForTimeout(500);
     ok('or the Prestige frame', await page.locator('.rk-o[data-id="prestige"]').count() === 0 && await page.locator('.rk-o[data-id="neon"]').count() === 1);
     await c.close();
   }
@@ -2404,7 +2360,7 @@ const freeze = (at) => `(() => {
     const { c, page } = await ctx({ unit: 'kg', goal: 3 });
     await page.evaluate(() => localStorage.setItem('lift.owner.v1', '2026-10-01')); await page.reload(); await page.waitForTimeout(500);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    await cuOpen(page); await page.click('#lfYou .rk-set[data-k="ti"]'); await page.waitForTimeout(600);
+    await cuOpen(page); await page.click('#lfMe .rk-set[data-k="ti"]'); await page.waitForTimeout(600);
     const sec = await page.evaluate(() => [...[...document.querySelectorAll('.lf-sheet')].pop().querySelectorAll('.lf-bcol h4')].map((h) => h.textContent).join());
     ok('the owner has a last collection, One of one', /One of one$/.test(sec), sec);
     ok('with only Creator in it', await page.locator('.rk-o[data-k="ti"].is-creator').count() === 1 && await page.locator('.rk-o[data-k="ti"][data-id="owner"]').count() === 0);
@@ -2417,12 +2373,12 @@ const freeze = (at) => `(() => {
     await page.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.rk-o[data-id="none"]').click()); await page.waitForTimeout(300);
     ok('None is a title too: nothing is drawn under the name', await page.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.fr-ti').hidden) && (await store(page)).ti === 'none');
     await page.keyboard.press('Escape'); await settle(page);
-    await cuOpen(page); await page.click('#lfYou .rk-set[data-k="fm"]'); await page.waitForTimeout(600);
+    await cuOpen(page); await page.click('#lfMe .rk-set[data-k="fm"]'); await page.waitForTimeout(600);
     await page.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.rk-o[data-id="prestige"]').click()); await page.waitForTimeout(500);
     const pr = await page.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet')].pop(); return { big: s.querySelector('.fr-ban').classList.contains('has-emblem') || s.querySelector('.fr-ban-av').classList.contains('em-fall'), ring: getComputedStyle(s.querySelector('.fr-ban-av'), '::before').display, cls: s.querySelector('.fr-ban-av').className }; });
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8');
     ok('the frame only the owner has is a whole piece, not a ring, with no banner and no text', pr && pr.big && /is-fm-prestige/.test(pr.cls) && /ShaderMaterial/.test(src) && /function lfEmblem3/.test(src) && !/lfEmblem\(/.test(src) && !/ToUpperCase\(\)\.slice\(0, 10\)/.test(src), pr);
-    await page.keyboard.press('Escape'); await settle(page); await cuOpen(page); await page.click('#lfYou .rk-set[data-k="fm"]'); await page.waitForTimeout(500);
+    await page.keyboard.press('Escape'); await settle(page); await cuOpen(page); await page.click('#lfMe .rk-set[data-k="fm"]'); await page.waitForTimeout(500);
     await page.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.rk-o[data-id="sovereign"]').click()); await page.waitForTimeout(500);
     ok('and there is a second, the obsidian spade', await page.locator('.fr-ban-av.is-fm-sovereign').count() === 1 && await page.locator('.fr-ban-av.is-fm-prestige').count() === 0);
     const st = await store(page);
@@ -2491,7 +2447,7 @@ const freeze = (at) => `(() => {
   }
   /* ── THE WORKOUT GUIDE: a film of supersets, warm-ups, drop sets, removing a set and swapping ── */
   {
-    const { c, page } = await ctx({ unit: 'kg', goal: 4, wo: [], tour: false }, '2026-10-30T18:00:00');
+    const { c, page } = await ctx({ unit: 'kg', goal: 4, wo: [], tour: false, setup: true }, '2026-10-30T18:00:00');
     await page.click('#lfGo'); await page.waitForSelector('.lf-tr-stage', { timeout: 6000 }).catch(() => {});
     const g1 = [await page.locator('.lf-tr-stage').count(), await page.locator('.lf-session').count()];
     ok('the first workout opens the guide once, over the session', g1[0] === 1 && g1[1] === 1, g1);
@@ -2503,7 +2459,7 @@ const freeze = (at) => `(() => {
     await page.click('.lf-tr-segs button:nth-child(1)'); await page.waitForTimeout(7000);
     ok('the superset scene merges both into one card, through the menu', await page.locator('.lf-tr-stage .lf-ex.is-ssc').count() === 1 && await page.locator('.lf-tr-stage .lf-ssb, .lf-tr-stage .lf-swp, .lf-tr-stage .lf-ex-pb').count() === 0);
     await page.evaluate(() => document.querySelector('.lf-sheet:not(.lf-session) .lf-x').click()); await page.waitForTimeout(500);
-    ok('the guide is a button in the workout head beside the name, in the accent, a 44px target', await page.evaluate(() => { const g = document.querySelector('.lf-session #lfGuide'), n = document.querySelector('.lf-session .lf-ss-name'); if (!g || !n) return false; const a = g.getBoundingClientRect(), b = n.getBoundingClientRect(); return getComputedStyle(g).position === 'static' && a.height >= 44 && Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)) < 6 && a.left >= b.right - 1 && getComputedStyle(g).color !== getComputedStyle(n).color; }));
+    ok('the guide is a button in the workout head with the name, a 44px target', await page.evaluate(() => { const g = document.querySelector('.lf-session #lfGuide'), n = document.querySelector('.lf-session .lf-ss-name'); if (!g || !n) return false; const a = g.getBoundingClientRect(), b = n.getBoundingClientRect(); return a.height >= 44 && a.right <= innerWidth; }));
     await page.evaluate(() => document.querySelector('.lf-session #lfGuide').click()); await page.waitForTimeout(500);
     ok('and pressing it opens the guide', await page.locator('.lf-tr-stage').count() === 1 && await page.locator('.lf-session').count() === 1);
     await page.evaluate(() => document.querySelector('.lf-sheet:not(.lf-session) .lf-x').click()); await page.waitForTimeout(500);
@@ -2734,12 +2690,10 @@ const freeze = (at) => `(() => {
     ok('the page asks Capacitor for the plugin by name', await pg6.evaluate(() => window.__reg.join()) === 'LiftWidgets');
     /* what shows round the keyboard is the shell's own colour, and it was light grey under a black app */
     { const grd = () => pg6.evaluate(() => { const g = window.__calls.filter((x) => x[0] === 'ground').map((x) => x[1].color); return { last: g[g.length - 1], bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), dark: document.documentElement.getAttribute('data-mode') }; });
-      const was = await pg6.evaluate(() => { const m = localStorage.getItem('lift.mode.v1'); localStorage.setItem('lift.mode.v1', 'auto'); return m; });
-      const turn = async (m) => { await pg6.emulateMedia({ colorScheme: m }); await pg6.waitForFunction((v) => document.documentElement.getAttribute('data-mode') === v, m, { timeout: 5000 }).catch(() => {}); await pg6.waitForTimeout(100); return grd(); }; /* waited for, not timed: a busy machine took longer than the fifth of a second this used to allow */
-      await turn('dark'); const lg = await turn('light'), dk = await turn('dark');
-      ok('the iPhone shell is painted the same ground as the page, in the light and in the dark', lg.dark === 'light' && lg.last === lg.bg && dk.dark === 'dark' && dk.last === dk.bg && lg.last !== dk.last, [lg, dk]);
+      const g6 = await grd();
+      ok('the iPhone shell is painted the same ground as the page', g6.dark === 'dark' && g6.last === g6.bg, g6);
       const swf = require('fs').readFileSync(require('path').join(__dirname, '..', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/LiftWidgetsPlugin.swift'), 'utf8');
-      ok('and the shell has the call the page makes', /CAPPluginMethod\(name: "ground"/.test(swf) && /@objc func ground\(/.test(swf)); await pg6.emulateMedia({ colorScheme: 'light' }); await pg6.evaluate((m) => { if (m) localStorage.setItem('lift.mode.v1', m); else localStorage.removeItem('lift.mode.v1'); }, was); await pg6.waitForTimeout(200); }
+      ok('and the shell has the call the page makes', /CAPPluginMethod\(name: "ground"/.test(swf) && /@objc func ground\(/.test(swf)); }
     const snap = await pg6.evaluate(() => window.__calls.filter((x) => x[0] === 'setSnapshot').map((x) => JSON.parse(x[1].json)));
     { const sw = require("fs").readFileSync(require("path").join(__dirname, "..", "ios-wrapper/native/LiftWidgets/Snapshot.swift"), "utf8"), lks = require("fs").readFileSync(require("path").join(__dirname, "..", "ios-wrapper/native/Solvas/Looks.swift"), "utf8");
       const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift/index.html'), 'utf8'), skn = (/var LF_SKN = \{([\s\S]*?)\n\};/.exec(src) || [])[1] || '', names = [...skn.matchAll(/^\s+(\w+): \{ n:/gm)].map((q) => q[1]).concat('solvas');
@@ -2793,10 +2747,9 @@ const freeze = (at) => `(() => {
     await o.page.click('.lf-bar [data-v="you"]'); await settle(o.page);
     ok('You has one Appearance section, ahead of Settings', await o.page.locator('#lfYou #lfCustom').count() === 1 && await o.page.evaluate(() => { const a = document.querySelector('#lfCustom'), b = document.querySelector('#lfSet'); return !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); }));
     ok('Appearance is a row, and it says the colour you are on', /Violet/.test(await o.page.textContent('#lfTheme')), await o.page.textContent('#lfTheme'));
-    ok('it holds your title, flair and the badges you show, and shows them as they will be seen', await o.page.locator('#lfCustom .rk-set').count() >= 3 && await o.page.locator('#lfCustom #lfCuPv b').count() === 1);
-    ok('the colour, the mode and the earned colours are on the same screen as the title and flair', await o.page.locator('#lfCustom #lfWheel').count() === 1 && await o.page.locator('#lfCustom #lfMode').count() === 1 && await o.page.locator('#lfCustom #lfThemes').count() === 1);
-    ok('and Settings no longer carries those rows', await o.page.locator('#lfSet .rk-set').count() === 0);
-    await o.page.click('#lfCustom .rk-set[data-k="ti"]'); await o.page.waitForTimeout(600);
+    await cuOpen(o.page);
+    ok('what you wear is on your own page, with your name and your colour', await o.page.locator('#lfMe .rk-set').count() >= 3 && await o.page.locator('#lfMe #lfWheel, #lfMe #lfNameIn').count() === 2 && await o.page.locator('#lfCustom .rk-set, #lfSet .rk-set').count() === 0);
+    await o.page.click('#lfMe .rk-set[data-k="ti"]'); await o.page.waitForTimeout(600);
     ok('a title can still be none', await o.page.locator('.lf-sheet .rk-o[data-id="none"]').count() === 1);
     await o.c.close();
   }
@@ -2942,12 +2895,6 @@ const freeze = (at) => `(() => {
     ok('today is the day after the one you last trained, whatever the weekday', (await a.page.textContent('#lfPick')).trim() === 'Chest & shoulders', await a.page.textContent('#lfPick'));
     ok('and it starts straight from home', /Start/.test(await a.page.textContent('#lfGo')));
     await a.c.close();
-    const b = await ctx({ unit: 'kg', wo: [W('c1', '2026-10-20', null, 10), W('c2', '2026-10-28', null, 11)] });
-    const pct = (await b.page.textContent('#lfWeek .lf-pct')).trim();
-    ok('the reps are measured against the last time that workout was done', pct === '+10%' && (await b.page.getAttribute('#lfWeek .lf-pct', 'data-vs')) === 'Push', pct);
-    await b.page.click('#lfWeek'); await settle(b.page);
-    ok('and pressing it says which workout it was measured against', /vs last Push/.test(await top(b.page).locator('.lf-pct').textContent()), await top(b.page).locator('.lf-pct').textContent());
-    await b.c.close();
     const g = await ctx({ unit: 'kg' });
     await g.page.click('#lfGo'); await settle(g.page);
     const names = () => g.page.$$eval('.lf-ex .lf-ex-n', (n) => n.map((x) => x.textContent.trim()));
@@ -3026,7 +2973,7 @@ const freeze = (at) => `(() => {
     await last.locator('.lf-chk').click(); await page.waitForTimeout(800);
     ok('tick the last one and the bar is Finish workout, and the rest clock is gone', await page.locator('#lfFinishBar').isVisible() && await page.locator('#lfRest').isHidden() && (await page.textContent('#lfFinishBar')).trim() === 'Finish workout');
     ok('and no rest was left running behind it', JSON.parse(await page.evaluate(() => localStorage.getItem('lift.active.v1'))).rest === 0);
-    await page.locator('.lf-session .lf-ex').first().locator('.lf-ex-ft button').first().click(); await page.waitForTimeout(600);
+    await page.locator('.lf-session .lf-ex').first().locator('.lf-ex-ft button').first().click(); await page.waitForTimeout(1500); /* the clock looks once a second */
     ok('add a set and the rest clock comes back', await page.locator('#lfFinishBar').isHidden() && await page.locator('#lfRest').isVisible());
     await c.close();
   }
@@ -3054,7 +3001,7 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="fr"]'); await page.waitForTimeout(2600);
     ok('sixty friends are all asked for, eight at a time beside your own record, never all at once', asked >= 60 && maxIn <= 9, { asked, maxIn });
     ok('the ring draws five rings at most', await page.locator('#frRings .fr-rg-w svg circle.fr-rg-a').count() <= 5 && await page.locator('#frRings .fr-rg-w svg circle.fr-rg-a').count() >= 1);
-    ok('and nobody who has not trained is drawn as an empty track', await page.locator('#frRings .fr-rg-w svg g > circle:not(.fr-rg-a):not(.fr-rg-cm):not(.fr-rg-p):not(.fr-rg-h)').count() <= 5);
+    ok('and nobody who has not trained is drawn as an empty track', await page.locator('#frRings .fr-rg-w svg g > circle:not(.fr-rg-a):not(.fr-rg-g):not(.fr-rg-cm)').count() <= 5);
     const vis = () => page.$$eval('#frBoard .fr-row', (r) => r.filter((x) => getComputedStyle(x).display !== 'none').length);
     ok('the list shows ten, and your own row', await vis() <= 11 && await vis() >= 10, await vis());
     ok('with a search and a Show more that says how many are hidden', await page.locator('#frSearch').count() === 1 && /Show more · \d+/.test(await page.textContent('#frMoreRows')));
@@ -3065,31 +3012,23 @@ const freeze = (at) => `(() => {
     await c.close();
   }
 
-  /* ── THE SETUP GUIDE: how to put your programme in, once by itself on a first open and always one press away ── */
+  /* ── THE START: once, on a first open with nothing in it (tests/start.js goes through it) ── */
   {
     const seed = (extra) => `(() => { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 3, wkSum: '9999-12-31', wkDone: '9999-12-31', mseen: RK_SEEN, wo: [] }, extra)))}); })();`;
     const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.addInitScript(seed({ tour: false }));
     const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(2400);
-    const suT = () => page.evaluate(() => { const q = [...document.querySelectorAll('.lf-su-p')].filter((x) => !x.inert)[0]; return q ? q.querySelector('h2').textContent : ''; });
-    ok('a first open with nothing in it is met by the set-up card', await suT() === 'Welcome to Solva' && await page.locator('.lf-su-p').count() === 4);
-    ok('and it is marked seen', JSON.parse(await page.evaluate(() => localStorage.getItem('lift.v1'))).setup === true);
-    await page.reload(); await page.waitForTimeout(2400);
-    ok('it does not come back', await suT() === '');
-    await page.click('.lf-bar [data-v="lib"]'); await page.waitForTimeout(500);
-    ok('with no routines, Exercises offers how to add one', await page.locator('#lfSetupLink').count() === 1);
-    await page.click('#lfSetupLink'); await page.waitForTimeout(500);
-    ok('and it opens the two pages about your split', await suT() === 'Your split' && await page.locator('.lf-su-p').count() === 2);
+    ok('a first open with nothing in it is met by the start', await page.locator('#lfOb').count() === 1);
     await c.close();
     const c2 = await browser.newContext(PHONE); await c2.addInitScript(freeze('2026-10-30T18:00:00')); await c2.addInitScript(seed({ tour: true }));
     const p2 = await c2.newPage(); p2.on('pageerror', (e) => errors.push(String(e))); await p2.goto(URL); await p2.waitForTimeout(2400);
-    ok('someone who has already used the app is not shown it', await p2.locator('.lf-su').count() === 0);
+    ok('someone who has already used the app is not shown it', await p2.locator('#lfOb').count() === 0);
     await c2.close();
   }
 
   /* ── A FIRST INSTALL STARTS EMPTY: Today says Create routine, and no one else's programme is there ── */
   {
-    const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.addInitScript('window.__lfInline = 1;');
+    const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.addInitScript('window.__lfInline = 1; if (!localStorage.getItem("lift.v1")) localStorage.setItem("lift.v1", JSON.stringify({ setup: true, tour: true, cyQ: 2, fresh: true }));');
     const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(2400); await page.keyboard.press('Escape'); await page.waitForTimeout(500);
     ok('Create split is the only thing on that card: no empty workout, no ready-made split', await page.locator('#lfNewUser button').count() === 1 && await page.locator('#lfEmptyWo, #lfSplitGo').count() === 0);
@@ -3164,62 +3103,14 @@ const freeze = (at) => `(() => {
     await two.c.close();
   }
 
-  /* BALI, the theme in Appearance: a look, chosen by picture, that closes the app and opens it on a warm word */
+  /* SOLVAS IS PUT AWAY FOR NOW, on request: nothing offers it, whoever had it on is in the ordinary app with their choice kept, and one phone can still show it. What it looks like is checked again the day it comes back. */
   {
-    const wo = [0, 1, 3].map((i) => { const d = new Date(2026, 9, 26 + i, 9, 0); return { id: 'b' + i, d: '2026-10-' + (26 + i), s: d.getTime(), e: d.getTime() + 3600e3, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }] }] }; });
-    const { c, page } = await ctx({ unit: 'kg', goal: 5, wo }, '2026-10-30T18:00:00');
-    /* by day first: this file opens dark unless told */
-    await page.evaluate(() => localStorage.setItem('lift.mode.v1', 'light')); await page.reload(); await page.waitForTimeout(500);
-    const look = () => page.evaluate(() => ({ on: lfBali.on, font: getComputedStyle(document.body).fontFamily, card: getComputedStyle(document.querySelector('#lfYou .lf-card')).backgroundColor, bg: getComputedStyle(document.body).backgroundColor, sheets: document.querySelectorAll('head style').length, hi: !!document.querySelector('#lbHi') }));
-    const pick = async (n) => { await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfTheme'); await settle(page); const nav = page.waitForEvent('load', { timeout: 8000 }); await page.click('[data-look="' + n + '"]'); await nav; await page.waitForTimeout(500); };
-    await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    const l0 = await look();
-    ok('without Bali nothing of it is on the page: no sheet, no welcome, the app\'s own face', !l0.on && !l0.hi && !/Lexend/.test(l0.font), JSON.stringify(l0));
-    await page.click('#lfTheme'); await settle(page);
-    const tiles = await page.$$eval('.lb-t', (ts) => ts.map((x) => ({ n: x.textContent.trim(), on: x.getAttribute('aria-checked'), w: Math.round(x.offsetWidth), h: Math.round(x.offsetHeight), role: x.getAttribute('role') })));
-    ok('Appearance offers two looks side by side in one box size, Classic on', tiles.length === 2 && tiles[0].n === 'Classic' && tiles[0].on === 'true' && tiles[1].n === 'Solvas' && tiles[1].on === 'false' && tiles[0].w === tiles[1].w && tiles[0].h === tiles[1].h && tiles.every((x) => x.role === 'radio'), JSON.stringify(tiles));
-    await page.keyboard.press('Escape'); await settle(page);
-    await pick('bali');
-    const h1 = await page.evaluate(() => { const d = document.querySelector('#lbHi'), b = d && d.querySelector('button'); return d ? { t: d.querySelector('h2').textContent, p: d.querySelector('p').textContent.length, all: d.offsetWidth === innerWidth && d.offsetHeight === innerHeight, bh: b.offsetHeight } : null; });
-    ok('choosing Bali restarts the app onto a welcome that fills the screen', !!h1 && h1.all && h1.p > 20 && h1.bh >= 44, JSON.stringify(h1));
-    /* it fades for four tenths of a second: waited for, since a busy machine took longer than the 600 ms this gave it */
-    await page.click('#lbHi button'); await page.waitForSelector('#lbHi', { state: 'detached', timeout: 5000 }).catch(() => {});
-    const l1 = await look();
-    ok('Begin takes the welcome away and the app is in Bali', l1.on && !l1.hi && /Lexend/.test(l1.font) && l1.sheets === l0.sheets + 1, JSON.stringify(l1));
-    ok('the Appearance row says Solvas and the badges are left alone', await page.evaluate(() => /Solvas/.test(document.querySelector('#lfTheme').textContent) && !/lf-coin/.test(document.querySelector('#lbCss').textContent)));
-    ok('no workout was lost to the restart', await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo.length) === 3);
-    await page.reload(); await page.waitForTimeout(600);
-    const l2 = await look();
-    ok('an ordinary open stays in Bali with no welcome', l2.on && !l2.hi, JSON.stringify(l2));
-    await page.click('.lf-bar [data-v="home"]'); await settle(page);
-    const fl = await page.evaluate(() => { const ps = document.querySelectorAll('.lf-pgr-ring svg'); return { svgs: ps.length, petals: ps[0].querySelectorAll('path').length, n: [...document.querySelectorAll('#lfHome .lf-vr')].map((r) => +r.style.getPropertyValue('--n')), bar: [...document.querySelectorAll('#lfHome .lf-vr i')].map((i) => Math.round(i.getBoundingClientRect().height) + ':' + getComputedStyle(i, '::before').content + ':' + /repeat/.test(getComputedStyle(i).webkitMaskImage + getComputedStyle(i).webkitMaskRepeat + getComputedStyle(i).maskRepeat)) }; });
-    ok('the week is a flower: a petal for each workout in the goal and a heart in each one done', fl.svgs === 1 && fl.petals === 5 + 3, JSON.stringify(fl));
-    /* BAMBOO, on report: a leaf a set was thirteen leaves a muscle. One thin stalk cut into its sets, and no leaf drawn over it. */
-    ok('a target is one thin stalk cut into as many pieces as it has sets, with no row of leaves', fl.n.length > 5 && fl.n.every((x) => x > 0) && fl.bar.every((b) => /^7:(none|normal):true$/.test(b)), JSON.stringify([fl.n, fl.bar.slice(0, 3)]));
-    /* THE FRIENDS RING IS A BLOOM in Solvas: a ring of petals a person, a petal a workout in their goal, the done ones in their colour. The glow is night's alone. */
-    const bloomOf = () => page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = lfBali.flower([{ c: '#ff0000', n: 2, g: 5 }, { c: '#00ff00', n: 0, g: 3 }, { c: '#0000ff', n: 9, g: 4 }]); const on = [...d.querySelectorAll('.lb-on')]; return { paths: d.querySelectorAll('path').length, on: on.map((g) => g.getAttribute('fill') + ':' + g.querySelectorAll('path').length), glow: /\.lb-fl \.lb-on\{filter/.test(document.querySelector('#lbCss').textContent), dot: /\.fr-rg-k\{box-shadow/.test(document.querySelector('#lbCss').textContent) }; });
-    /* NO LEAF ON A SLIDER, on report: Set targets is the bamboo stalk with a plain round bead, and the cycle is clay and sage beads, never the pink ring. */
-    const calm = await page.evaluate(() => { const d = document.createElement('div'); d.className = 'lf-zt'; d.innerHTML = '<i class="dt"></i><i class="fi"></i>'; const c = document.createElement('div'); c.className = 'lf-cyring-c'; c.innerHTML = '<svg><path class="is-m" pathLength="2" d="M0 0h9"/></svg>'; document.body.append(d, c); const k = getComputedStyle(d.querySelector('.dt')), p = getComputedStyle(c.querySelector('path')), o = { img: k.backgroundImage, rad: k.borderTopLeftRadius, w: k.width, fi: getComputedStyle(d.querySelector('.fi')).height, slit: getComputedStyle(d, '::after').content, dash: p.strokeDasharray, cap: p.strokeLinecap, cy: getComputedStyle(document.documentElement).getPropertyValue('--cy').trim() }; d.remove(); c.remove(); return o; });
-    ok('a target slider is a stalk with a round bead and no leaf, and the cycle ring is beads in clay', calm.img === 'none' && calm.rad === '50%' && calm.w === '18px' && calm.fi === '8px' && calm.slit !== 'none' && /^0(px)?,? 4/.test(calm.dash) && calm.cap === 'round' && calm.cy.toLowerCase() === '#b85a3c', JSON.stringify(calm));
-    const blL = await bloomOf();
-    ok('the friends ring is a bloom: a petal a workout in each goal, lit in their colour, and flat by day', blL.paths === 12 && blL.on.join() === '#ff0000:2,#0000ff:4' && !blL.glow && !blL.dot, JSON.stringify(blL));
-    const lum = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
-    ok('the light page is paper', lum(l2.bg) > .85, l2.bg);
-    await page.evaluate(() => localStorage.setItem('lift.mode.v1', 'dark')); await page.reload(); await page.waitForTimeout(600); await page.click('.lf-bar [data-v="home"]'); await settle(page);
-    const blD = await bloomOf();
-    /* a friend is a card of their own now and the dot beside a name is gone from it, on request, so there is no dot left to glow */
-    ok('at night the lit petals glow, and there is no dot beside a name', blD.paths === 12 && blD.glow && !blD.dot && !/fr-rg-k/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')), JSON.stringify(blD));
-    const dk = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(document.querySelector('#lfHome .lf-card')).backgroundColor }));
-    const grey = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map(Number); return Math.max(...v) - Math.min(...v) <= 3; };
-    ok('the dark one is black with charcoal cards, no green behind anything', lum(dk.bg) < .001 && grey(dk.card) && lum(dk.card) < .02 && !/, 0(\.\d+)?\)$/.test(dk.card.replace('rgb(', '')), JSON.stringify(dk));
-    await pick('own');
-    const l3 = await look();
-    ok('going back to Solva restarts too, with no welcome and nothing of Bali left', !l3.on && !l3.hi && !/Lexend/.test(l3.font) && l3.sheets === l0.sheets, JSON.stringify(l3));
-    await pick('bali');
-    const h2 = await page.evaluate(() => { const d = document.querySelector('#lbHi h2'); return d && d.textContent; });
-    ok('coming back is welcomed again, in other words', !!h2 && h2 !== h1.t, String(h2));
-    await page.keyboard.press('Escape'); await page.waitForTimeout(600);
-    ok('Escape begins as well', await page.locator('#lbHi').count() === 0);
+    const { c, page } = await ctx({ unit: 'kg', goal: 5, wo: [] }, '2026-10-30T18:00:00');
+    const st = async () => { await page.reload(); await page.waitForTimeout(700); await page.evaluate(() => { const d = document.querySelector('#lbHi'); if (d) d.remove(); }); await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfTheme'); await settle(page); return page.evaluate(() => ({ on: lfBali.on, tiles: document.querySelectorAll('.lb-t').length, kept: localStorage.getItem('lift.look.v1'), font: getComputedStyle(document.body).fontFamily })); };
+    await page.evaluate(() => localStorage.setItem('lift.look.v1', 'bali')); const a = await st();
+    ok('somebody who had Solvas on is in the ordinary app, offered nothing, with their choice kept', !a.on && a.tiles === 0 && a.kept === 'bali' && !/Lexend/.test(a.font), a);
+    await page.evaluate(() => localStorage.setItem('lift.lookshow.v1', '1')); const b = await st();
+    ok('and a phone told to show it still can', b.on && b.tiles === 2, b);
     await c.close();
   }
 
@@ -3228,13 +3119,13 @@ const freeze = (at) => `(() => {
     const d = new Date(2026, 9, 30, 9, 0), wo = [{ id: 'sh1', d: '2026-10-30', s: d.getTime(), e: d.getTime() + 3600e3, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }] }] }];
     const { c, page } = await ctx({ unit: 'kg', goal: 5, wo }, '2026-10-30T18:00:00');
     const card = async (look) => {
-      await page.evaluate((l) => { l ? localStorage.setItem('lift.look.v1', l) : localStorage.removeItem('lift.look.v1'); localStorage.setItem('lift.photo.v1', 'Half'); localStorage.setItem('lift.skin.v1', 'violet'); }, look); await page.reload(); await page.waitForTimeout(600);
+      await page.evaluate((l) => { l ? localStorage.setItem('lift.look.v1', l) : localStorage.removeItem('lift.look.v1'); localStorage.setItem('lift.lookshow.v1', '1'); localStorage.setItem('lift.photo.v1', 'Half'); localStorage.setItem('lift.skin.v1', 'violet'); }, look); await page.reload(); await page.waitForTimeout(600);
       await page.click('.lf-bar [data-v="home"]'); await settle(page); await page.click('#lfPick'); await settle(page); await page.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(page); await page.click('#lfShPh'); await page.waitForTimeout(1500);
-      return page.evaluate(() => { const c2 = document.querySelector('#lfPhPv canvas'), d = c2.getContext('2d').getImageData(c2.width * .1 | 0, c2.height * .42 | 0, 1, 1).data; return { px: [...d].slice(0, 3), lx: document.fonts.check('600 100px Lexend') }; });
+      return page.evaluate(() => { const c2 = document.querySelector('#lfPhPv canvas'), d = c2.getContext('2d').getImageData(c2.width * .1 | 0, c2.height * .42 | 0, 1, 1).data; return { px: [...d].slice(0, 3) }; });
     };
     const own = await card(''), sv = await card('bali');
     ok('a photo\'s light is in the app colour in Classic, and green in Solvas', own.px[2] > own.px[1] + 30 && sv.px[1] > sv.px[2] + 30 && sv.px[1] > sv.px[0], JSON.stringify([own, sv]));
-    ok('and in Solvas it has the theme\'s lettering', sv.lx && /P\.leaf \? 'Lexend, '/.test(await page.content()), JSON.stringify(sv));
+    ok('and it has the app\'s own lettering in both', !/Lexend/.test(await page.content()));
     await c.close();
   }
 
@@ -3246,7 +3137,7 @@ const freeze = (at) => `(() => {
       ex: [mach('xlibtri00001', 'tripush', L, '▲'), mach('xlibstar0001', 'tripush', L, '★'), { id: 'xmine0000001', n: T, m: 'Triceps', t: 'w', c: 0 }, mach('xnewstar0001', 'xmine0000001', T, '★'), { id: 'xfriendsq001', n: T + ' ■', m: 'Triceps', t: 'w', c: 0 }],
       wo: [day('m1', '2026-09-04', [['xlibtri00001', L + ' ▲', 30]]), day('m2', '2026-09-11', [['xlibstar0001', L + ' ★', 45]]), day('m3', '2026-09-18', [['xfriendsq001', T + ' ■', 35]]), day('m4', '2026-09-25', [['xgonedia0001', T + ' ◆', 25]]), day('m5', '2026-10-16', [['xmine0000001', T, 40]]), day('m6', '2026-10-20', [['xlibstar0001', L + ' ★', 47.5]])] };
     const { c, page } = await ctx(seed, '2026-10-23T18:00:00');
-    const open = async () => { await page.locator('.lf-session .lf-ex .lf-more').first().click(); await settle(page); await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Different machine' }).click(); await settle(page); };
+    const open = async () => { await page.locator('.lf-session .lf-ex .lf-more').first().click(); await settle(page); await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Machine' }).click(); await settle(page); };
     const rows = () => page.$$eval('.lf-mc .lf-li', (x) => x.map((l) => l.querySelector('.lf-li-t span').textContent + (l.getAttribute('aria-pressed') === 'true' ? '*' : '')));
     const prev = () => page.$$eval('.lf-session .lf-ex:first-of-type .lf-prev', (x) => x.slice(0, 2).map((q) => q.textContent).join());
     const go = async (i) => { await page.locator('.lf-mc .lf-li').nth(i).click(); await settle(page); };

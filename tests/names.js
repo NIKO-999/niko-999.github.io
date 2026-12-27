@@ -57,7 +57,7 @@ const APPS = [
   /* cadence/about/ is the app's site: a static page, its own :root. */
   ['cadence/about/index.html'],
   ['fuel2/about/index.html'],
-  ['solva/index.html'],
+  ['solva/index.html', 'solva/site.css', 'solva/site.js'],
   ['solva/world.html', 'solva/kit.js', 'solva/kit.css', 'solva/stage.css'],
   /* natal/ joined the day it shipped: the birth-chart PWA. Standalone,
      not a shell consumer; its tokens live in natal/css/style.css. */
@@ -816,7 +816,7 @@ for (const app of APPS) {
   {
     const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); return i < 0 || j < 0 ? '' : s.slice(i, j).trim(); };
     const lf = read('lift/index.html'), fu = read('fuel2/index.html');
-    const t1 = cut(lf, 'function terraces(w,h,o={})', '/* a palm frond'), f1 = cut(lf, 'function frond(L,n,on,c,off,sw=1)', '/* a frangipani'), n1 = cut(lf, 'var NIGHT = {', 'var night = ');
+    const t1 = cut(lf, 'function terraces(w,h,o={})', '/* a palm frond'), f1 = cut(lf, 'function frond(L,n,on,c,off,sw=1)', 'var NIGHT'), n1 = cut(lf, 'var NIGHT = {', 'var night = ');
     ok('fuel2: the Solvas art is Lift\'s own terraces, frond and night map, not a copy that has drifted', t1.length > 400 && f1.length > 300 && n1.length > 400 && fu.indexOf(t1) > 0 && fu.indexOf(f1) > 0 && fu.indexOf(n1) > 0, [t1.length, f1.length, n1.length, fu.indexOf(t1), fu.indexOf(f1), fu.indexOf(n1)]);
   }
   /* the colours are OPTIONAL fields, so a snapshot written before them still decodes and draws as it did */
@@ -841,7 +841,8 @@ for (const app of APPS) {
     ok('both builds copy the one Solvas folder in, with its face and the face\'s licence, and the Watch gets it too', rbs.every((t) => /'native', 'Solvas'\)/.test(t) && /sfiles\.each \{ \|f\| FileUtils\.cp\(f, dest\) \}/.test(t) && /ext\.resources_build_phase\.add_file_reference\(grp\.new_reference\(File\.basename\(f\)\), true\)/.test(t)) && /FileUtils\.cp\(f, wdest\)/.test(rbs[0]) && /watch\.resources_build_phase\.add_file_reference\(wgrp/.test(rbs[0]) && /SIL OPEN FONT LICENSE/i.test(read('ios-wrapper/native/Solvas/Lexend-OFL.txt')));
     const views = read('ios-wrapper/native/Solvas/SolvasViews.swift');
     ok('every face the widgets ask for is a font in the folder and named to iOS by both widget extensions', faces.every((n) => { const b = fs.readFileSync(path.join(ROOT, 'ios-wrapper/native/Solvas/Lexend-' + n + '.ttf')); return b.readUInt32BE(0) === 0x00010000 && b.includes(Buffer.from('Lexend-' + n)) && views.includes('"Lexend-' + n + '"') && ['ios-wrapper/native/LiftWidgets/Info.plist', 'fuel2-ios/native/FuelWidgets/Info.plist'].every((f) => new RegExp('UIAppFonts</key>\\s*<array>[^\\n]*Lexend-' + n + '\\.ttf').test(read(f))); }));
-    ok('a change of light and dark is handed to the widgets by both apps', /lfApplyMode\(\); lfRender\(\); lfWidgetSoon\(\);/.test(lf) && /function fuModeSet\(\) \{[^}]*fuWidgetSoon\(\); \}/.test(fu));
+    /* Solva has nothing to press for it any more: its Appearance is the icons alone, on request */
+    ok('a change of light and dark is handed to the widgets by Solva Food, and Solva has no button for one', !/id="lfMode"/.test(lf) && /function fuModeSet\(\) \{[^}]*fuWidgetSoon\(\); \}/.test(fu));
   }
   /* THE NAME IS DRAWN ONE WAY, on request: lfName and lfNameSet are the only place it is given a face */
   {
@@ -859,6 +860,13 @@ for (const app of APPS) {
   const bw = read('fuel2-ios/build-www.sh');
   ok('fuel2: the app ships Inter with its licence, and without the marketing page', fs.existsSync(path.join(ROOT, 'arc/fonts/OFL.txt')) && /SIL OPEN FONT LICENSE Version 1\.1/.test(read('arc/fonts/OFL.txt')) && /The Inter Project Authors/.test(read('arc/fonts/OFL.txt')) && /cp \.\.\/arc\/fonts\/\* www\/arc\/fonts\//.test(bw) && /test -f www\/arc\/fonts\/OFL\.txt/.test(bw) && /rm -rf www\/fuel2\/about/.test(bw));
 }
+
+/* A TABLE THAT WAS TAKEN OUT WHILE SOMETHING STILL READ IT throws only when that page is opened: the picture on "how your period went" went with the old set-up card, and nothing said so until a phone with a cycle opened it */
+['lift/index.html', 'fuel2/index.html'].forEach((f) => {
+  const src = fs.readFileSync(path.join(ROOT, f), 'utf8'), code = src.slice(src.lastIndexOf('<script>')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"/g, "''");
+  const used = new Set([...code.matchAll(/(?<![\w.$])([A-Z]{2,}_[A-Z0-9_]+)(?!\s*:)\b/g)].map((m) => m[1])), made = new Set([...code.matchAll(/(?:\b(?:var|let|const)\s+|,\s*)([A-Z]{2,}_[A-Z0-9_]+)\s*=/g)].map((m) => m[1])), gone = [...used].filter((x) => !made.has(x) && !new RegExp('\\b(?:var|let|const)\\b[^;]*\\b' + x + '\\b').test(code));
+  ok(f + ': every table it reads is there', gone.length === 0, gone);
+});
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

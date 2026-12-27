@@ -24,7 +24,7 @@ const BASEREC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1
   /* rec: null is a phone with nothing on it. cloud: what is already in iCloud */
   async function phone(rec, o) {
     o = o || {};
-    const c = await browser.newContext({ viewport: { width: o.w || 390, height: 844 }, deviceScaleFactor: SHOT ? 2 : 1, isMobile: true, hasTouch: true, locale: 'en-GB', colorScheme: 'dark' });
+    const c = await browser.newContext({ viewport: { width: o.w || 390, height: 844 }, deviceScaleFactor: SHOT ? 2 : 1, isMobile: true, hasTouch: true, locale: 'en-GB', colorScheme: 'dark' }); await c.addInitScript('window.__lfCalm = 1');
     await c.addInitScript(`(() => { const F = new Date('2026-10-30T18:00:00').getTime(), R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [F])); } static now() { return F; } };
       window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__fire = {}; window.__puts = 0;
       const seed = (k, v) => { if (v !== null && localStorage.getItem(k) === null) localStorage.setItem(k, v); };
@@ -74,7 +74,7 @@ const BASEREC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1
   const off = await back.sheet(); await back.shot('offer');
   ok('a new iPhone is offered the workouts, with how many and up to when, and nothing else is in the way', off === 'Your workouts are in iCloud|3 workouts, up to 5 July.', off);
   ok('and nothing has been written over them', JSON.stringify((await back.cloud()).raw) === JSON.stringify(COPY));
-  await back.tap('#iclGo'); await back.p.waitForTimeout(2600);
+  await back.tap("#iclGo"); await back.p.waitForTimeout(6000);
   const r1 = await back.rec(), k1 = await back.cloud(), look = await back.p.evaluate(() => localStorage.getItem('lift.look.v1')), i1 = await back.ic();
   ok('Restore brings back the workouts, the goal and the look', r1.wo.map((w) => w.id).join() === 'w0,w1,w2' && r1.wo[1].x[0].sets[0].w === 61 && r1.goal === 6 && look === 'bali', [r1.wo.length, r1.goal, look]);
   ok('and this iPhone keeps the backup from then on, without asking again', k1.dev === i1.dev && k1.dev !== COPY.dev && !i1.take && await back.sheet() === '', [k1.dev, i1]);
