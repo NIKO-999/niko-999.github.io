@@ -698,7 +698,8 @@ Single-file apps that share a design system:
   still under an answer's figure. Then (`to`) the words and the ball go on their own page, the next page is built whole with nothing
   in sight, and it comes up: search, scanner, list and removal alike. Nothing under it can be pressed until it is well in sight.
   THE WORDS IN IT ARE FADED AND NEVER BOLD, on request ("within the orb"): one tone with some of the glow in it, two sizes, and
-  an answer's figure is drawn the same way. THERE IS NO SEARCH OR SCAN BUTTON, on request: "search bar" or "barcode scanner" is said,
+  an answer's figure is drawn the same way. NOTHING IS WRITTEN UNDER IT, on request: a line of things to try went by there.
+  Only what has gone wrong goes there (`tell`). THERE IS NO SEARCH OR SCAN BUTTON, on request: "search bar" or "barcode scanner" is said,
   however it is put (`fuSayOpen`). It opens ONLY ONCE YOU HAVE FINISHED TALKING AND ONLY WHERE IT MAKES SENSE, on request:
   opening the moment the word was heard was turned down, "I scanned it already" opens nothing, and a food said beside it is kept.
   It is also to ask out loud in a voice that is not like Siri, with voices to pick in Settings: neither is built yet.

@@ -211,7 +211,7 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-orbt { position: absolute; left: 16%; right: 16%; top: 22%; bottom: 30%; margin: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; font-size: 24px; font-weight: 400; line-height: 1.34; letter-spacing: -.01em; color: var(--ot); text-shadow: var(--os); overflow-wrap: anywhere; pointer-events: none; transition: opacity .2s; } .fu-orbt > span { flex: none; text-wrap: balance; }
 .fu-orbt.is-xl { justify-content: flex-end; -webkit-mask-image: linear-gradient(transparent, #000 46%); mask-image: linear-gradient(transparent, #000 46%); } .fu-orbt.is-xl > span { text-wrap: wrap; }
 .fu-orbt.is-dim { opacity: .86; } .fu-orbt i { font-style: normal; animation: fuOrbI .6s var(--ease) both; } @keyframes fuOrbI { from { opacity: 0; } }
-.fu-orbh { flex: none; margin: 40px 0 0; padding: 0 40px; min-height: 44px; font-size: 15px; line-height: 1.45; color: var(--dim); text-align: center; text-wrap: balance; transition: opacity .3s; } .fu-orbh small { font-size: inherit; color: var(--quiet); } .fu-orbh.is-off, .fu-orbs.is-ans .fu-orbh { opacity: 0; }
+.fu-orbh { position: absolute; left: 0; right: 0; top: calc(50% + var(--od) / 2 + 26px); margin: 0; padding: 0 40px; font-size: 15px; line-height: 1.45; color: var(--dim); text-align: center; text-wrap: balance; transition: opacity .3s; } .fu-orbh.is-off, .fu-orbs.is-ans .fu-orbh { opacity: 0; }
 /* the foot is the bar's own row: what the answer leads to, and the microphone where it always is */
 .fu-orbf { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b) + 10px); padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .fu-orba { flex: 1; max-width: 460px; min-height: 58px; padding: 0 18px; border-radius: 34px; font-size: 16px; font-weight: 600; background: var(--card2); color: var(--ink); animation: fuAnsIn .4s var(--ease) both; }
@@ -4461,8 +4461,6 @@ function fuSayOpen(text) {
   if (fuSayItems(left.join(' ')).some(function (x) { return x.fd && !x.near; })) return null;
   return { go: scan ? 'scan' : 'find', q: '' };
 }
-/* one line under the orb, one at a time, until something is said: what it can be asked for */
-var ORB_TRY = ['two eggs and a latte', 'my protein last month', 'pull up the barcode scanner', 'pull up the search bar'];
 /* THE PAGE THAT LISTENS. It listens from the moment it is up, the words come up inside the orb as they are
    heard, and a pause, or the orb pressed, ends it. What was heard is the list it always was, to check before
    anything is logged, already standing under this when it fades. Nothing caught stays here: the orb is then
@@ -4470,8 +4468,8 @@ var ORB_TRY = ['two eggs and a latte', 'my protein last month', 'pull up the bar
 function fuOrbOpen(meal, k, o) {
   if (orbApi) return orbApi; o = o || {};
   k = k || fuDay;
-  var ov = el('<div class="fu-orbs" id="fuOrbs" role="dialog" aria-modal="true" aria-label="Say what you ate, or ask"><button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button><div class="fu-orbw">' + fuOrbArt() + '<p class="fu-orbt" id="fuOrbT" role="status"></p><button type="button" class="fu-orbm" id="fuOrbM"></button></div><p class="fu-orbh is-off" id="fuOrbH"></p><div class="fu-orbf"><button type="button" class="fu-fab is-orb" id="fuOrbB" aria-label="Ask or say something else">' + fuOrbArt() + fuWaveArt() + '</button></div></div>');
-  var t = $('#fuOrbT', ov), m = $('#fuOrbM', ov), h = null, gone = false, from = document.activeElement, was = null, foot = null, next = null, asking = 0, last = null, box = $('.fu-orbw', ov), gl = null, hint = $('#fuOrbH', ov), ht = 0, shown = '';
+  var ov = el('<div class="fu-orbs" id="fuOrbs" role="dialog" aria-modal="true" aria-label="Say what you ate, or ask"><button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button><div class="fu-orbw">' + fuOrbArt() + '<p class="fu-orbt" id="fuOrbT" role="status"></p><button type="button" class="fu-orbm" id="fuOrbM"></button></div><p class="fu-orbh is-off" id="fuOrbH" aria-live="polite" aria-hidden="true"></p><div class="fu-orbf"><button type="button" class="fu-fab is-orb" id="fuOrbB" aria-label="Ask or say something else">' + fuOrbArt() + fuWaveArt() + '</button></div></div>');
+  var t = $('#fuOrbT', ov), m = $('#fuOrbM', ov), h = null, gone = false, from = document.activeElement, was = null, foot = null, next = null, asking = 0, last = null, box = $('.fu-orbw', ov), gl = null, hint = $('#fuOrbH', ov), shown = '';
   /* TWO SIZES, NOT A SQUEEZE: shrunk to fit it filled the ball edge to edge and jumped at every word. Past
      the second it is the newest few lines, with the ones before fading off the top */
   function fit() { var z = 24; t.classList.remove('is-xl'); for (; z >= 20; z -= 4) { t.style.fontSize = z + 'px'; if (t.firstChild.offsetHeight <= t.clientHeight && t.firstChild.scrollWidth <= t.clientWidth + 1) return; } t.classList.add('is-xl'); }
@@ -4481,14 +4479,15 @@ function fuOrbOpen(meal, k, o) {
     if (i) sp.appendChild(document.createTextNode(w.slice(0, i).join(' ') + (i < w.length ? ' ' : ''))); if (i < w.length) sp.appendChild(document.createElement('i')).textContent = w.slice(i).join(' ');
     t.textContent = ''; t.appendChild(sp); t.classList.toggle('is-dim', !!dim); shown = dim ? '' : x; fit(); tell(tip || '');
   }
-  function tell(x, soft) { clearTimeout(ht); hint.textContent = x || hint.textContent; if (soft) { hint.textContent = ''; hint.appendChild(document.createElement('small')).textContent = 'Try '; hint.appendChild(document.createTextNode(x)); } hint.setAttribute('aria-live', soft ? 'off' : 'polite'); hint.setAttribute('aria-hidden', soft || !x ? 'true' : 'false'); hint.classList.toggle('is-off', !x); }
-  function tries(n) { tell(ORB_TRY[n % ORB_TRY.length], true); ht = setTimeout(function () { hint.classList.add('is-off'); ht = setTimeout(function () { if (!gone) tries(n + 1); }, 320); }, 3400); }
+  /* NOTHING UNDER THE ORB while it listens, on request: a line of things to try went by there. It is only for
+     what has gone wrong, and how to put it right */
+  function tell(x) { if (x) hint.textContent = x; hint.setAttribute('aria-hidden', x ? 'false' : 'true'); hint.classList.toggle('is-off', !x); }
   function think(on) { if (gl) gl.busy(on); }
   function live(on) { ov.classList.toggle('is-live', on); m.setAttribute('aria-label', on ? 'Done' : 'Try again'); if (gl && !on) gl.quiet(); }
   function key(e) { ov.classList.add('is-key'); if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } else if (e.key === 'Tab') { var f = $$('button', ov).filter(function (x) { return x.offsetWidth; }), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } }
   function hid() { if (document.visibilityState !== 'visible') close(true); }
   function close(now) {
-    if (gone) return; gone = true; orbApi = null; clearTimeout(ht); if (h) { h.cancel(); h = null; }
+    if (gone) return; gone = true; orbApi = null; if (h) { h.cancel(); h = null; }
     document.removeEventListener('keydown', key, true); document.removeEventListener('visibilitychange', hid);
     ov.classList.remove('is-up', 'is-live'); ov.style.pointerEvents = 'none';
     var off = function () { if (gl) gl.end(); gl = null; ov.remove(); }; if (now === true) off(); else setTimeout(off, 300);
@@ -4530,7 +4529,7 @@ function fuOrbOpen(meal, k, o) {
      is moving; and this fades off it. Until the next is well in sight a press lands here and does
      nothing: Log is on it */
   function to(open) {
-    if (gone) return; gone = true; clearTimeout(ht); if (gl) gl.quiet(); document.removeEventListener('visibilitychange', hid);
+    if (gone) return; gone = true; if (gl) gl.quiet(); document.removeEventListener('visibilitychange', hid);
     var soft = !fuReduced() && document.visibilityState === 'visible', off = function () { if (gl) gl.end(); gl = null; ov.remove(); };
     function over() {
       document.removeEventListener('keydown', key, true); if (!stack.length) sheetY = window.scrollY; fuSwapNext = true;
@@ -4555,7 +4554,7 @@ function fuOrbOpen(meal, k, o) {
     to(function () { return fuSaySheet(fuSayMeal(text) || meal, fuSayDay(text, k), text, {}); });
   }
   function go() {
-    last = was; was = null; asking++; think(false); live(true); shown = ''; say(last ? 'What else?' : 'What did you eat?', true); tries(last ? 1 : 0);
+    last = was; was = null; asking++; think(false); live(true); shown = ''; say(last ? 'What else?' : 'What did you eat?', true);
     h = fuHearOnce({ hints: fuSayHints(), pause: 2400, level: function (v) { if (gl) gl.level(v); }, words: function (x) { if (!gone && x && x !== shown) { say(x); if (gl) gl.word(); } }, stopping: function () { if (!gone) { ov.classList.remove('is-live'); if (gl) gl.quiet(); if (t.classList.contains('is-dim')) say('Got it\u2026', true); } }, done: done });
   }
   function press() { if (gone) return; if (h) h.stop(); else go(); } m.addEventListener('click', press); $('#fuOrbB', ov).addEventListener('click', press);
