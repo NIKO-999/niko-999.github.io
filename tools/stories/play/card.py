@@ -20,6 +20,7 @@ void main(){
   mat3 Mi = transpose(M); vec3 a = Mi * (ro - P), d = Mi * rd; HH = mix(.78, .5, m); CR = mix(.075, .225, m); o = vec4(0);
   float side = a.z > 0. ? 1. : -1.; vec3 n = vec3(0, 0, side), q; bool edge = false; float t = (side * TH - a.z) / d.z; q = a + d * t;
   if (t < 0. || rr(q.xy) > 0.){ // the rim
+    if (abs(d.z) > .12){ vec2 q1 = (a + d * ((TH - a.z) / d.z)).xy, q2 = (a + d * ((-TH - a.z) / d.z)).xy; if (min(rr(q1), rr(q2)) > .03) return; }  // nowhere near it
     float bt = max((-.9 - 0. - a.x) / d.x, 0.); t = max(0., length(a) - 1.); bool hit = false;
     for (int i = 0; i < 60; i++){ q = a + d * t; vec2 w = vec2(rr(q.xy), abs(q.z) - TH); float s = length(max(w, 0.)) + min(max(w.x, w.y), 0.); if (s < .00025){ hit = true; break; } t += s; if (t > 14.) break; }
     if (!hit) return; float e = .001; n = normalize(vec3(rr(q.xy + vec2(e,0)) - rr(q.xy - vec2(e,0)), rr(q.xy + vec2(0,e)) - rr(q.xy - vec2(0,e)), 0.)); n = normalize(n + vec3(0, 0, .8 * q.z / TH)); edge = true; }
