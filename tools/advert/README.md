@@ -120,3 +120,5 @@ The friends part and the finish were made again before it was sent, once `docs/B
 **It is played on the beat**, on request ("faster paced, like a tempo one ... boom, boom, boom"), after a first cut of 35 seconds. There are two clocks in `play.js`: `T` and every move are written in the film's own, and `ON` says which moment of it is on which beat of the song. To play a part faster, slower or on another beat, change `ON` and nothing else. `BOOM` is where things land: the picture and the light take a small knock there, over two or three frames so it is never a flash. Every line of the words comes down on a beat and stands still.
 
 In the record every lift's best set comes first, so the coach has a step up ready for the first one: the 152.5 that is ticked at the start is the one the graph leads to.
+
+`play/post.html` is the photo for the feed, 1080 by 1350, asked for the same day: "a post just saying coming to google play". As it opens it has the phone with the real workout on it (`node play/grab.js post`); `?v=words` is the words alone. It is set in the same folder as the film, with `AppIcon-Ember.png` as `img/icon1024.png`.
