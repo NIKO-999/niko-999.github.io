@@ -120,7 +120,10 @@ svg { display: block; }
 /* as wide as the screen and cut at its edge, so a tab sliding in from the right cannot make the page wider while it moves */
 #lfMain { position: relative; z-index: 1; margin: 0 -16px; padding: 0 16px; overflow-x: clip; }
 .lf-glow { position: absolute; left: 0; right: 0; top: 0; height: 520px; pointer-events: none; z-index: 0; overflow: clip; }
-.lf-glow::before { content: ''; position: absolute; left: -22%; right: -22%; top: -64px; height: 500px; background: var(--beam, none); }
+.lf-glow::before { content: ''; position: absolute; left: -22%; right: -22%; top: -64px; height: 500px; background: var(--beam, none); translate: var(--gx, 0px) var(--gy, 0px); -webkit-mask: linear-gradient(#000 72%, transparent 96%); mask: linear-gradient(#000 72%, transparent 96%); }
+/* THE LIGHT ANSWERS YOUR FINGER, on request ("the background should feel interactive with the taps and slides"): a soft bloom under a press, always behind the words, that trails a slide and spreads out as you let go, while the page's own light leans over to it (lfTouch). One soft gradient moved about, nothing blurred, and nothing runs while no finger is down */
+#lfTl { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.lf-tb { position: absolute; left: 0; top: 0; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; opacity: 0; pointer-events: none; will-change: transform, opacity; background: radial-gradient(closest-side, color-mix(in srgb, var(--la, var(--log)) 92%, transparent) 0%, color-mix(in srgb, var(--la, var(--log)) 78%, transparent) 10%, color-mix(in srgb, var(--la, var(--log)) 54%, transparent) 24%, color-mix(in srgb, var(--la, var(--log)) 32%, transparent) 40%, color-mix(in srgb, var(--la, var(--log)) 15%, transparent) 57%, color-mix(in srgb, var(--la, var(--log)) 5%, transparent) 76%, transparent); }
 #lfMain > section > .lf-h1, #lfMain > section > .lf-gh { margin-bottom: 0; }
 .lf-row { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 12px; align-items: stretch; }
 .lf-tap { display: block; width: 100%; text-align: left; transition: transform .15s var(--ease); }
@@ -3583,7 +3586,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 #lfMain .lf-sum span { font-size: 12.5px; }
 /* EVERY POP-UP IS THE START'S OWN PAGE, SMALLER, on request ("all of the pop-ups, no matter what it is"): near black, ONE soft light with a paler streak in it that swings in as it opens, its name large on the left, thin lines where there were boxes, fields that are the words themselves, a white button and the quiet choice as words under it. EACH HAS ITS OWN COLOUR AND ITS OWN SIDE (LF_LAMP), all of them the app's, on request ("don't just have the same color, same angle"). The box it sits in cuts it off, because the sheet itself cannot: it runs on below the screen for its spring. */
 .lf-lt { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; --lo: .86; }
-.lf-lt i { position: absolute; left: var(--lx); top: var(--ly); width: 940px; height: 560px; margin: -280px 0 0 -470px; opacity: var(--lo); transform: rotate(var(--lr)); animation: lf-lamp 1.15s cubic-bezier(.18, .72, .2, 1) both;
+.lf-lt i:not(.lf-tb) { position: absolute; left: var(--lx); top: var(--ly); width: 940px; height: 560px; margin: -280px 0 0 -470px; opacity: var(--lo); transform: rotate(var(--lr)); animation: lf-lamp 1.15s cubic-bezier(.18, .72, .2, 1) both;
   background: radial-gradient(34% 6% at 42% 30%, color-mix(in srgb, var(--la) 66%, #fff), color-mix(in srgb, var(--la) 40%, transparent) 46%, transparent), radial-gradient(32% 46% at 74% 56%, var(--lb), color-mix(in srgb, var(--lb) 40%, transparent) 48%, transparent 78%), radial-gradient(50% 50% at 46% 54%, var(--la), color-mix(in srgb, var(--la) 80%, transparent) 38%, color-mix(in srgb, var(--la) 24%, transparent) 68%, transparent); }
 @keyframes lf-lamp { from { opacity: 0; transform: rotate(calc(var(--lr) + 24deg)) translateY(170px); } }
 .lf-lt.s-bl { --lx: 8%; --ly: calc(100% + 74px); --lr: -17deg; } .lf-lt.s-br { --lx: 92%; --ly: calc(100% + 74px); --lr: 18deg; } .lf-lt.s-b { --lx: 52%; --ly: calc(100% + 100px); --lr: -4deg; }
@@ -3593,7 +3596,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-sheet:not(.is-page):not(.lf-session):not(.is-tut) > :is(.lf-sh-hd, .lf-sh-bd, .lf-sh-ft), .lf-gq-c > :not(.lf-lt), .lf-xmenu.is-card > :not(.lf-lt) { animation: lf-pop-in .5s cubic-bezier(.2, .7, .2, 1) .06s backwards; }
 .lf-sheet:not(.is-page):not(.lf-session):not(.is-tut) > .lf-sh-bd { animation-delay: .1s; } .lf-sheet:not(.is-page):not(.lf-session):not(.is-tut) > .lf-sh-ft { animation-delay: .15s; }
 @keyframes lf-pop-in { from { opacity: 0; transform: translateY(14px); } }
-@media (prefers-reduced-motion: reduce) { .lf-lt i, .lf-sheet > :is(.lf-sh-hd, .lf-sh-bd, .lf-sh-ft), .lf-gq-c > *, .lf-xmenu.is-card > * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .lf-lt i:not(.lf-tb), .lf-sheet > :is(.lf-sh-hd, .lf-sh-bd, .lf-sh-ft), .lf-gq-c > *, .lf-xmenu.is-card > * { animation: none !important; } }
 .lf-sheet .lf-card { --card: var(--sheet); padding-left: 0 !important; padding-right: 0 !important; }
 .lf-sheet .lf-card > .lf-lab:first-child, .lf-sheet .lf-card > .lf-hd .lf-lab:first-child { color: var(--ink); font-size: 16px; font-weight: 600; letter-spacing: -.022em; }
 .lf-sheet .lf-sum b { font-size: 22px; letter-spacing: -.035em; } .lf-sheet .lf-sum div { padding: 10px 4px; } .lf-sheet .lf-sum span { font-size: 12.5px; }
@@ -3715,7 +3718,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 #lfCal .lf-cyring { padding-top: 6px; }
 /* ═══ A WORKOUT ═══ the one you are on is the headline, the rest a list under it */
 .lf-sheet.lf-session::before { content: ''; position: absolute; left: -20%; right: -20%; bottom: 0; height: 50%; pointer-events: none; background: radial-gradient(52% 100% at 56% 104%, var(--bf, transparent, transparent)); transform-origin: 50% 100%; transform: scaleY(calc(.26 + .74 * var(--rl, 0))); opacity: calc(.5 + .5 * var(--rl, 0)); transition: transform 1.1s var(--ease), opacity 1.1s var(--ease); }
-.lf-sheet.lf-session > :not(.cl-glow) { position: relative; z-index: 1; } .lf-session .lf-sh-bd { padding-left: 26px; padding-right: 26px; } .lf-session .lf-sh-hd { padding-left: 26px; padding-right: 26px; }
+.lf-sheet.lf-session > :not(.cl-glow):not(.lf-lt) { position: relative; z-index: 1; } .lf-session .lf-sh-bd { padding-left: 26px; padding-right: 26px; } .lf-session .lf-sh-hd { padding-left: 26px; padding-right: 26px; }
 .lf-session .lf-ss-hd .lf-ss-name { font-size: 15px; font-weight: 600; letter-spacing: -.014em; } .lf-ss-hd .lf-howto svg { color: var(--dim); } .lf-ss-hd .lf-howto { color: var(--dim); font-weight: 500; }
 .lf-ss-hd .lf-ss-fin.lf-btn { height: 34px; padding: 0 15px; background: color-mix(in srgb, var(--ink) 12%, transparent); color: var(--ink); font-size: 13.5px; font-weight: 550; } .lf-ss-hd .lf-ss-fin::after { inset: -6px -4px; }
 .lf-sheet.lf-session .lf-ex:not(.is-lift) { background: none !important; box-shadow: none !important; border-radius: 0; margin: 0; padding: 4px 0; border-top: 1px solid var(--line); } .lf-sheet.lf-session .lf-ex.is-lift { background: var(--card2) !important; }
@@ -3929,6 +3932,7 @@ return { pal: pal, page: page, get on() { return on; }, kept: kept, shown: shown
 <body>
 <h1 class="lf-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Solva</h1>
 <div class="lf-glow" aria-hidden="true"></div>
+<div id="lfTl" aria-hidden="true"></div>
 
 <main id="lfMain">
   <section id="lfHome" aria-label="Home"></section>
@@ -5584,13 +5588,14 @@ function lfOb() {
     return function (T, dt) {
       var e = calm ? 1 : 1 - Math.exp(-dt * 5); var e2 = calm ? 1 : 1 - Math.exp(-dt * au.r); au.n += (au.tn - au.n) * e2; au.z += (au.tz - au.z) * e2; au.q += (1 - au.q) * e2; au.on += (au.go - au.on) * e; au.h += (au.th - au.h) * e; if (au.on < .004) { if (was) { g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); was = 0; } return; } was = 1;
       var f = calm ? 1 : 1 - Math.exp(-dt * 3), A1 = deep(au.a), B1 = deep(au.b, 1.15); au.A = au.A ? lfAsh.mix(au.A, A1, f) : A1; au.B = au.B ? lfAsh.mix(au.B, B1, f) : B1;
-      g.uniform1f(u.t, calm ? 3 : T % 900); g.uniform1f(u.h, au.h); g.uniform1f(u.l, au.lean); g.uniform1f(u.on, au.on); g.uniform1f(u.n, au.n); g.uniform1f(u.z, au.z); g.uniform1f(u.q, au.q); g.uniform3fv(u.A, au.A); g.uniform3fv(u.B, au.B); g.drawArrays(g.TRIANGLES, 0, 3);
+      g.uniform1f(u.t, calm ? 3 : T % 900); g.uniform1f(u.h, au.h); g.uniform1f(u.l, au.lean); g.uniform1f(u.on, au.on); g.uniform1f(u.n, au.n - (au.fx || 0) * .30); g.uniform1f(u.z, au.z - (au.fy || 0) * .17 + (au.fk || 0) * .05); g.uniform1f(u.q, au.q); g.uniform3fv(u.A, au.A); g.uniform3fv(u.B, au.B); g.drawArrays(g.TRIANGLES, 0, 3);
     };
   })();
   /* where the light is coming from, and how far in it has got */
   function lamp(n, z) { au.tn = n; au.tz = z; }
   /* its colour, and the one it turns to. Where that is already the app's own, the next of the app's that suits it */
-  function dye(a, b) { var o = LF_OBW[skin]; au.a = !a ? skin : a === skin ? o[0] : a; au.b = !b ? skin : b === au.a ? o[1] === au.a ? o[2] : o[1] : b; }
+  var fin = function (x, y, k) { au.fx = x; au.fy = y; au.fk = k; }; lfFin = fin;
+  function dye(a, b) { var o = LF_OBW[skin]; au.a = !a ? skin : a === skin ? o[0] : a; au.b = !b ? skin : b === au.a ? o[1] === au.a ? o[2] : o[1] : b; A.style.setProperty('--la', LF_SKN[au.a].d); }
   /* THE LIGHT TAKES YOU ACROSS, on request ("that's why we have these moving colours"): as a page goes it swells up over the words, and as the next one comes it has swung round and drawn back to where that page has it */
   function sweep(d) { if (calm) return; au.r = 7; au.tn += d < 0 ? .28 : -.28; au.tz = Math.max(au.tz + .62, 1.5); }
   /* ── the big number ── it stays under the finger and snaps clean: no dial, no arrow and nothing that rocks, on request. A tap for each number, a harder one at an end */
@@ -5894,6 +5899,39 @@ document.addEventListener('click', function (e) {
     var b = e.target; if (!b || b.nodeType !== 1 || b.scrollWidth <= b.clientWidth + 8 || performance.now() - by > 1400) return; var c = b.firstElementChild, w = getComputedStyle(b).scrollSnapType !== 'none' && c ? c.offsetWidth || 44 : 44, k = Math.round(b.scrollLeft / w);
     if (b._nk === undefined) { b._nk = k; return; } if (k !== b._nk) { b._nk = k; notch(); }
   }, true);
+})();
+
+/* THE LIGHT UNDER THE FINGER. Whatever page is on top is asked where it keeps its light: the start, a pop-up, a card in the middle or the tab. `e` is how lit it is, `x` and `y` where it has got to, a little behind the finger; how fast it is going draws it out along the way it goes. */
+var lfFin = null;
+(function () {
+  var on = 0, raf = 0, last = 0, t0 = 0, B = null, H = null, lean = null, rc = null, k = 1, X = 0, Y = 0, x = 0, y = 0, vx = 0, vy = 0, e = 0, sp = 1, lx = 0, ly = 0;
+  function host(t) { var h = t && t.closest && t.closest('.lf-sheet, .lf-gq-c, .lf-xmenu.is-card, .lf-gol, #lfOb'); if (h) return h; return t && t.closest && t.closest('.lf-cv, .lf-ul, .lf-upd, .lf-force, .lf-scrim, .lf-gq, .lf-xscr') ? null : document.body; }
+  function layer(h) {
+    if (h === document.body) return document.getElementById('lfTl'); if (h.id === 'lfOb') return h.querySelector('.ob-a');
+    var l = h.querySelector(':scope > .lf-lt'); if (!l) { l = el('<div class="lf-lt" aria-hidden="true"></div>'); h.insertBefore(l, h.firstChild); } return l;
+  }
+  function put(ax, ay) { X = (ax - rc.left) / k; Y = (ay - rc.top) / k; }
+  function down(ev, ax, ay) {
+    if (lfReduced()) return; var h = host(ev.target); if (!h) return; if (h !== H || !B || !B.isConnected) { clear(); H = h; var l = layer(h); if (!l) return; B = el('<i class="lf-tb" style="animation:none"></i>'); var d = h.id === 'lfOb' && l.querySelector('.ob-d'); if (d) l.insertBefore(B, d); else l.appendChild(B); lean = h === document.body ? $('.lf-glow') : l.classList.contains('lf-lt') ? l.querySelector('i:not(.lf-tb)') : null; e = 0; lx = ly = 0; }
+    var q = B.parentNode; rc = q.getBoundingClientRect(); k = q.offsetWidth ? rc.width / q.offsetWidth : 1; put(ax, ay); if (e < .08) { x = X; y = Y; vx = vy = 0; } on = 1; sp = Math.min(sp, .8); if (e < .08) sp = .5; t0 = performance.now(); if (!raf) { last = t0; raf = requestAnimationFrame(tick); }
+  }
+  function move(ax, ay) { if (on && rc) put(ax, ay); }
+  function clear() { if (B) B.remove(); if (lean) { if (H === document.body) { lean.style.removeProperty('--gx'); lean.style.removeProperty('--gy'); } else lean.style.translate = ''; } if (lfFin && H && H.id === 'lfOb') lfFin(0, 0, 0); B = H = lean = null; }
+  function tick(t) {
+    raf = 0; if (!B || !B.isConnected) { clear(); return; } var dt = Math.min(.2, Math.max(.001, (t - last) / 1000)); last = t; var live = on || t - t0 < 130, f = 1 - Math.exp(-dt * 15), ox = x, oy = y;
+    x += (X - x) * f; y += (Y - y) * f; var g = 1 - Math.exp(-dt * 12); vx += ((x - ox) / dt - vx) * g; vy += ((y - oy) / dt - vy) * g;
+    e += ((live ? 1 : 0) - e) * (1 - Math.exp(-dt * (live ? 17 : 4.6))); sp += ((live ? 1 : 1.55) - sp) * (1 - Math.exp(-dt * (live ? 10 : 4)));
+    var v = Math.min(1, Math.sqrt(vx * vx + vy * vy) / 1500), r = Math.atan2(vy, vx); B.style.opacity = (e * (.46 + v * .12)).toFixed(3); B.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + r.toFixed(3) + 'rad) scale(' + (sp * (1 + v * .55)).toFixed(3) + ',' + (sp * (1 - v * .22)).toFixed(3) + ')';
+    var W = rc.width / k || 1, h = rc.height / k || 1, tx = live ? x / W - .5 : 0, ty = live ? y / h - .5 : 0, m = 1 - Math.exp(-dt * 6); lx += (tx - lx) * m; ly += (ty - ly) * m;
+    if (H.id === 'lfOb') { if (lfFin) lfFin(lx, ly, e); } else if (lean) { var a = (lx * 74).toFixed(1) + 'px', b = (ly * 46).toFixed(1) + 'px'; if (H === document.body) { lean.style.setProperty('--gx', a); lean.style.setProperty('--gy', b); } else lean.style.translate = a + ' ' + b; }
+    if (!live && e < .014 && Math.abs(lx) + Math.abs(ly) < .01) { clear(); return; } raf = requestAnimationFrame(tick);
+  }
+  var O = { capture: true, passive: true }, up = function () { on = 0; };
+  /* touches, not pointers: the browser takes a pointer away the moment a page starts to scroll, and the light should go on following */
+  document.addEventListener('touchstart', function (ev) { var q = ev.touches[0]; if (ev.touches.length === 1) down(ev, q.clientX, q.clientY); }, O);
+  document.addEventListener('touchmove', function (ev) { var q = ev.touches[0]; if (q) move(q.clientX, q.clientY); }, O);
+  document.addEventListener('touchend', up, O); document.addEventListener('touchcancel', up, O);
+  document.addEventListener('pointerdown', function (ev) { if (ev.pointerType === 'mouse') down(ev, ev.clientX, ev.clientY); }, O); document.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'mouse' && on) move(ev.clientX, ev.clientY); }, O); document.addEventListener('pointerup', function (ev) { if (ev.pointerType === 'mouse') up(); }, O);
 })();
 
 /* ═══════════ ASH ═══════════

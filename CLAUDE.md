@@ -209,6 +209,8 @@ Single-file apps that share a design system:
   EVERY POP-UP IS THE START'S LANGUAGE, on request: near black, one light of its own colour and side (`LF_LAMP`, `lfLamp`), a large
   name on the left, lines and never boxes, fields that are the words, a white button and the way out as words under it (`q: 1`). A new
   one goes in `LF_LAMP`; a light from the foot has only a button on it, never small words. Medals and the update screen keep their own.
+  THE LIGHT ANSWERS THE FINGER, on request (`lfFin` and the block under it, `.lf-tb`): a soft bloom behind the words under a press, trailing a
+  slide, while the page's own light leans to it. Asked once of whatever page is on top; nothing runs with no finger down, or with motion off.
   APPEARANCE IS THE ICONS AND NOTHING ELSE, on request: move along and the app changes under it. Your name
   and your colour bar are in Friends (`lfMeSheet`, the pencil by the plus, and your own page), the Christmas
   switch is with the others behind More. SOLVAS IS PUT AWAY for now, on request: nothing offers it and whoever
