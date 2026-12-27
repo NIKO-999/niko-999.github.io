@@ -204,6 +204,11 @@ Single-file apps that share a design system:
   words as they go and draws back for the next (`sweep`), cool to hot while the week is made. Going into the app it fills the
   screen and goes in one big fade as Home comes up (`enter`). Pools of colour in the
   middle were "mushed"; four colours with rings and lines on every page were "too much".
+  NOTHING OPENS OVER THE START, on request: a described week is read on the phone (`aiWords`), the AI only for somebody who has already
+  allowed it; the iCloud copy comes straight back; a pasted backup is a page of its own (`was`).
+  EVERY POP-UP IS THE START'S LANGUAGE, on request: near black, one light of its own colour and side (`LF_LAMP`, `lfLamp`), a large
+  name on the left, lines and never boxes, fields that are the words, a white button and the way out as words under it (`q: 1`). A new
+  one goes in `LF_LAMP`; a light from the foot has only a button on it, never small words. Medals and the update screen keep their own.
   APPEARANCE IS THE ICONS AND NOTHING ELSE, on request: move along and the app changes under it. Your name
   and your colour bar are in Friends (`lfMeSheet`, the pencil by the plus, and your own page), the Christmas
   switch is with the others behind More. SOLVAS IS PUT AWAY for now, on request: nothing offers it and whoever
