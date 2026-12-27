@@ -224,7 +224,8 @@ Single-file apps that share a design system:
   A DAY YOU TRAINED HAS THE BAR'S OWN LINE OF LIGHT UNDER ITS NUMBER, on request ("I want it to match our new theme"), longer and brighter
   the more you did, and the weeks in a row are the same line, twelve of them. Rings of ash, then flat bars and dots, were turned down.
   Today is a soft light behind its number, a day of the period has a small drop over its
-  number, filled when logged and an outline when expected (a flat pill, then a band of light, came first), and the week has its dates, today lit, and the weight moved beside each tick. In the week in review red is only for a week
+  number, lit from inside like the line under it (a flat orange one was not enough of the theme), filled when logged and an outline when
+  expected; a flat pill, then a band of light, came first. A rest day is a small white light. And the week has its dates, today lit, and the weight moved beside each tick. In the week in review red is only for a week
   short of its workouts; workouts done and sets short is not red.
   FRIENDS: the ring smaller with who is winning beside it, and a person is a name, what they wear, 3/6, and the week as seven bars under the name.
   APPEARANCE IS THE ICONS AND NOTHING ELSE, on request: move along and the app changes under it. Your name
