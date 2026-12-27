@@ -192,6 +192,11 @@ Single-file apps that share a design system:
   new scroll ends. `lfName` in `lift/` is the only place it is given a face (`LF_NM` the
   figures); the photos, the month and the backs of the medals all ask it. Printed or
   engraved it has no light. Never SOLVA.
+  APPEARANCE IS THE ICONS AND NOTHING ELSE, on request: move along and the app changes under it. Your name
+  and your colour bar are in Friends (`lfMeSheet`, the pencil by the plus, and your own page), the Christmas
+  switch is with the others behind More. SOLVAS IS PUT AWAY for now, on request: nothing offers it and whoever
+  had it on is in Classic, their choice kept; `lift.lookshow.v1` = `1` shows it on one phone. The last tab is
+  called Settings: Workouts a week, then the icons, and nothing under them; the figures are behind Stats.
   THE BEST FEATURES ARE FIVE, IN ORDER, on request ("When I ask for show the best
   features, these are the best features right here"): READ `docs/BEST-FEATURES.md` FIRST,
   before anything that shows Solva off. Training (logging sets), splits (describing one),

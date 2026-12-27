@@ -841,7 +841,8 @@ for (const app of APPS) {
     ok('both builds copy the one Solvas folder in, with its face and the face\'s licence, and the Watch gets it too', rbs.every((t) => /'native', 'Solvas'\)/.test(t) && /sfiles\.each \{ \|f\| FileUtils\.cp\(f, dest\) \}/.test(t) && /ext\.resources_build_phase\.add_file_reference\(grp\.new_reference\(File\.basename\(f\)\), true\)/.test(t)) && /FileUtils\.cp\(f, wdest\)/.test(rbs[0]) && /watch\.resources_build_phase\.add_file_reference\(wgrp/.test(rbs[0]) && /SIL OPEN FONT LICENSE/i.test(read('ios-wrapper/native/Solvas/Lexend-OFL.txt')));
     const views = read('ios-wrapper/native/Solvas/SolvasViews.swift');
     ok('every face the widgets ask for is a font in the folder and named to iOS by both widget extensions', faces.every((n) => { const b = fs.readFileSync(path.join(ROOT, 'ios-wrapper/native/Solvas/Lexend-' + n + '.ttf')); return b.readUInt32BE(0) === 0x00010000 && b.includes(Buffer.from('Lexend-' + n)) && views.includes('"Lexend-' + n + '"') && ['ios-wrapper/native/LiftWidgets/Info.plist', 'fuel2-ios/native/FuelWidgets/Info.plist'].every((f) => new RegExp('UIAppFonts</key>\\s*<array>[^\\n]*Lexend-' + n + '\\.ttf').test(read(f))); }));
-    ok('a change of light and dark is handed to the widgets by both apps', /lfApplyMode\(\); lfRender\(\); lfWidgetSoon\(\);/.test(lf) && /function fuModeSet\(\) \{[^}]*fuWidgetSoon\(\); \}/.test(fu));
+    /* Solva has nothing to press for it any more: its Appearance is the icons alone, on request */
+    ok('a change of light and dark is handed to the widgets by Solva Food, and Solva has no button for one', !/id="lfMode"/.test(lf) && /function fuModeSet\(\) \{[^}]*fuWidgetSoon\(\); \}/.test(fu));
   }
   /* THE NAME IS DRAWN ONE WAY, on request: lfName and lfNameSet are the only place it is given a face */
   {
