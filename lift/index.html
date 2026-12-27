@@ -3420,7 +3420,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-pv-n { min-width: 0; }
 .lf-pv-n b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lf-pv-n span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-size: 12px; line-height: 1.25; color: var(--dim); margin-top: 2px; overflow: hidden; }
-.lf-pv-s svg { width: 64px; height: 24px; display: block; fill: none; stroke: var(--pc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.lf-pv-s svg { width: 64px; height: 24px; display: block; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .lf-pv-t { font-style: normal; font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 8px; border-radius: 999px; color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); white-space: nowrap; }
 .lf-hi-g > .lf-hi-t:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .lf-hi-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 18px; }
@@ -3747,7 +3747,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-turn { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; } #lfCal > * { transition: opacity .28s; } #lfCal.is-turn > :not(.lf-seg):not(.lf-h1) { opacity: 0; transition: opacity .1s; }
 /* the period is one band, and its days meet without crossing: where they crossed there was a stripe */
 /* A DAY OF THE PERIOD HAS A SMALL DROP OVER ITS NUMBER, on request ("can we have a small symbol instead"): filled for a day that was logged, an outline for one that is only expected, so the two are never told apart by colour alone. A flat pill behind the days, then a band of light, came before it */
-#lfCal { --dropf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6c3.4 4.3 6.6 8 6.6 12a6.6 6.6 0 0 1-13.2 0c0-4 3.2-7.7 6.6-12z' /%3E%3C/svg%3E"); --dropo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6c3.4 4.3 6.6 8 6.6 12a6.6 6.6 0 0 1-13.2 0c0-4 3.2-7.7 6.6-12z' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3C/svg%3E"); }
+:root { --dropf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6c3.4 4.3 6.6 8 6.6 12a6.6 6.6 0 0 1-13.2 0c0-4 3.2-7.7 6.6-12z' /%3E%3C/svg%3E"); --dropo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6c3.4 4.3 6.6 8 6.6 12a6.6 6.6 0 0 1-13.2 0c0-4 3.2-7.7 6.6-12z' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3C/svg%3E"); }
 /* lit from inside like the line under a day: white at its heart, the app's colour at its edge, and its own light round it, drawn on the cell because a mask cuts off anything outside the drop */
 #lfCal .lf-cell > .lf-cym, #lfCal .lf-cy-key .lf-cym { width: 12px; height: 12px; border: 0; border-radius: 0; background: radial-gradient(62% 62% at 50% 66%, color-mix(in srgb, var(--log) 18%, #fff), color-mix(in srgb, var(--log) 88%, #fff) 52%, color-mix(in srgb, var(--log) 82%, var(--cy))); -webkit-mask: var(--dropf) center / contain no-repeat; mask: var(--dropf) center / contain no-repeat; }
 #lfCal .lf-cell > .lf-cym { top: 2px; right: auto; bottom: auto; left: calc(50% - 6px); z-index: 1; } #lfCal .lf-cell > .lf-cym.is-pr, #lfCal .lf-cy-key .lf-cym.is-pr { border: 0; background: linear-gradient(color-mix(in srgb, var(--log) 45%, #fff), color-mix(in srgb, var(--log) 85%, transparent)); -webkit-mask-image: var(--dropo); mask-image: var(--dropo); }
@@ -3942,6 +3942,21 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 /* whose colour is whose: a speck of light, not a dot */
 .fr-lg-r i, .fr-vs-h i, .fr-vs-h i.is-me { width: 10px; height: 10px; background: radial-gradient(circle, #fff 0 1px, var(--rc) 2.4px, color-mix(in srgb, var(--rc) 38%, transparent) 3.6px, transparent 5px); } .fr-vs-h i.is-me { background: radial-gradient(circle, #fff 0 1px, var(--me-c, #e1d4c2) 2.4px, color-mix(in srgb, var(--me-c, #e1d4c2) 38%, transparent) 3.6px, transparent 5px); }
 .lf-vs-cy, .lf-a-cy { width: 14px; height: 8px; margin-left: -7px; border-radius: 0; box-shadow: none; background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--cy) 30%, #fff), var(--cy) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--cy) 46%, transparent), transparent); }
+/* Progress: lines and never boxes, the change said in its colour, each lift's line brightest where it is now */
+.lf-pv-r { padding: 13px 0; border-radius: 0; background: none; } .lf-pv-r + .lf-pv-r { margin-top: 0; border-top: 1px solid var(--line); } .lf-pv-t { padding: 0; border-radius: 0; background: none; font-size: 13px; min-width: 54px; text-align: right; }
+.lf-pv-s svg { color: var(--pc); stroke-width: 1.6; } .lf-pv-s svg circle { stroke: none; }
+.lf-pv-g i { width: 18px; height: 18px; margin: 0 -4px; box-shadow: none; background: radial-gradient(circle, #fff 0 1.2px, var(--pc) 2.6px, color-mix(in srgb, var(--pc) 40%, transparent) 5px, transparent 9px); }
+/* the tutorials: how far along you are, and the pieces of the app they show */
+.tu-seg { gap: 4px; } .tu-seg button::before { top: 15px; height: 14px; border-radius: 0; transition: none; background: radial-gradient(50% .8px at 50% 50%, color-mix(in srgb, var(--ink) 60%, transparent), transparent); } .tu-seg button.is-on::before { background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--log) 25%, #fff), color-mix(in srgb, var(--log) 92%, #fff) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 46%, transparent), transparent); }
+.tu-hw i { width: 22px; height: 12px; margin-top: 3px; border-radius: 0; } .tu-hw .is-on i { background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--log) 25%, #fff), color-mix(in srgb, var(--log) 92%, #fff) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 46%, transparent), transparent); }
+/* a workout logged: a thin ring of light round a white tick */
+#lfFin:not(.is-rev) .lf-fin-ok { position: relative; width: 58px; height: 58px; color: #fff; background: radial-gradient(closest-side, transparent 91%, color-mix(in srgb, var(--log) 55%, #fff) 94%, color-mix(in srgb, var(--log) 55%, #fff) 97%, transparent); } #lfFin:not(.is-rev) .lf-fin-ok .lf-ic { width: 23px; height: 23px; stroke-width: 2.2; }
+#lfFin:not(.is-rev) .lf-fin-ok::before { content: ''; position: absolute; inset: -18px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 16%, transparent) 40%, color-mix(in srgb, var(--log) 46%, transparent) 62%, color-mix(in srgb, var(--log) 12%, transparent) 78%, transparent); }
+/* the period, wherever it is said in words, is the calendar's own drop */
+.lf-cy-note .lf-cym, .lf-cy-sub .lf-cym, .lf-cy-k2 .lf-cym, .lf-cym.lf-cym-in, .lf-wd .lf-cym { width: 11px; height: 11px; border: 0; border-radius: 0; background: radial-gradient(62% 62% at 50% 66%, color-mix(in srgb, var(--log) 18%, #fff), color-mix(in srgb, var(--log) 88%, #fff) 52%, var(--log)); -webkit-mask: var(--dropf) center / contain no-repeat; mask: var(--dropf) center / contain no-repeat; } .lf-cy-note .lf-cym { margin-top: 3px; }
+@media (max-width: 359px) { .lf-pv-r { grid-template-columns: minmax(0, 1fr) 36px auto; gap: 10px; } .lf-pv-s svg { width: 36px; } }
+/* said in words beside its heading, never a tag */
+.lf-zn-cus { padding: 0; border-radius: 0; background: none; font-size: inherit; font-weight: 500; letter-spacing: inherit; text-transform: none; vertical-align: baseline; }
 /* ═══ end of the light ═══ */
 </style>
 <script>
@@ -14050,7 +14065,8 @@ function lfPvOf(id) {
 function lfPvSpark(pts) {
   var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), sp = hi - lo || 1, n = pts.length;
   var d = pts.map(function (v, i) { return (n === 1 ? 32 : i / (n - 1) * 64).toFixed(1) + ',' + (22 - (hi === lo ? 11 : (v - lo) / sp * 20)).toFixed(1); }).join(' ');
-  return '<svg viewBox="0 -1 64 26" aria-hidden="true"><polyline points="' + d + '"/></svg>';
+  var ps = 'lfPs' + (lfPvSpark.n = (lfPvSpark.n || 0) + 1), e = d.split(' ').pop().split(','), at = '" cx="' + e[0] + '" cy="' + e[1] + '" r="';
+  return '<svg viewBox="0 -1 64 26" aria-hidden="true"><defs><linearGradient id="' + ps + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="0"><stop stop-color="currentColor" stop-opacity=".15"/><stop offset="1" stop-color="currentColor"/></linearGradient><radialGradient id="' + ps + 'g"><stop stop-color="currentColor" stop-opacity=".7"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><polyline stroke="url(#' + ps + ')" points="' + d + '"/><circle fill="url(#' + ps + 'g)' + at + '7"/><circle fill="#fff' + at + '1.3"/></svg>';
 }
 function lfPvList() {
   var cut = ymd(new Date(Date.now() - 75 * 864e5)), seen = {}, list = [];
