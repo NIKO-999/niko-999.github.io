@@ -5,7 +5,7 @@
 <!-- maximum-scale=1: iOS zooms the page when a field under 16px takes
      focus, and every field here is 16 — this covers the next one added. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#f2f2f7" />
+<meta name="theme-color" content="#ffffff" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -38,9 +38,9 @@
 :root {
   --cy: var(--cyd, #8a4cc9); --cy-i: var(--cyd-i, #b57df2); --on-cy: var(--cyd-on, #ffffff); --cyo: var(--cyd-o, #cca4f5);
   --bg: #000000;
-  --card: #141417;
-  --card2: #1e1e22;
-  --card3: #2a2a2f;
+  --card: #111113;
+  --card2: #1a1a1d;
+  --card3: #29292d;
   --line: rgba(255, 255, 255, .08);
   --ink: #f5f5f7;
   --dim: #a1a1a8;
@@ -63,7 +63,7 @@
   --on-ink: #000000;
   --mark-on: #c9c9ce;
   --bar: #4a4a50;
-  --sheet: #18181b;
+  --sheet: #050506;
   --pill: rgba(28, 28, 32, .86);
   --edge: rgba(255,255,255,.06);
   --focus: rgba(255,255,255,.25);
@@ -92,8 +92,8 @@
   --cy: var(--cyl, #582b8d); --cy-i: var(--cyl-i, #6a32b0); --on-cy: var(--cyl-on, #ffffff); --cyo: var(--cyl-o, #a376d6);
   --cl-red: #d70015;
   --lsh: #b4561c; --lsl: #0f8a5c;
-  --bg: #f2f2f7;
-  --card: #ffffff;
+  --bg: #ffffff;
+  --card: #f5f5f7;
   --card2: #ececf0;
   --card3: #e3e3e8;
   --line: rgba(0, 0, 0, .08);
@@ -150,9 +150,9 @@ svg { display: block; }
 .lf-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* ── type ── */
-.lf-h1 { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin: 6px 4px 14px; }
-.lf-lab { font-size: 12px; color: var(--dim); font-weight: 500; }
-.lf-cap { font-size: 10px; color: var(--dim); letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+.lf-h1 { font-size: 34px; line-height: 1.06; font-weight: 650; letter-spacing: -.042em; margin: 26px 10px 14px; }
+.lf-lab { font-size: 13px; color: var(--dim); font-weight: 500; }
+.lf-cap { font-size: 13px; color: var(--dim); letter-spacing: -.005em; font-weight: 500; }
 .lf-num { font-variant-numeric: tabular-nums; }
 
 /* ── surfaces ── */
@@ -161,14 +161,13 @@ svg { display: block; }
    its own — which is what put the first tile in a row 12px below its
    neighbours once, because an adjacency margin does not know it is in a row. */
 #lfMain > section { display: flex; flex-direction: column; gap: 12px; }
-/* HOME OPENS IN YOUR COLOUR: a glow from the top of the screen, the same
-   one a friend's page wears in theirs. It is fixed behind the page, so
-   the cards scroll over it and a pull down never opens a gap above it. */
+/* EVERY TAB OPENS UNDER ONE LIGHT, in the app's own colour (--beam, written by
+   lfAccTok): the page is flat black below it. It belongs to the page, so it
+   goes up with it as you scroll and what you are reading is always on black. */
 /* as wide as the screen and cut at its edge, so a tab sliding in from the right cannot make the page wider while it moves */
 #lfMain { position: relative; z-index: 1; margin: 0 -16px; padding: 0 16px; overflow-x: clip; }
-.lf-glow { position: fixed; left: 0; right: 0; top: 0; height: 300px; pointer-events: none; z-index: 0; opacity: 0; transition: opacity .45s var(--ease);
-  background: radial-gradient(130% 230px at 18% 0%, color-mix(in srgb, var(--log) 50%, transparent), transparent 75%), radial-gradient(90% 200px at 100% 0%, color-mix(in srgb, var(--log) 22%, transparent), transparent 70%), linear-gradient(to bottom, color-mix(in srgb, var(--log) 12%, transparent), transparent 260px); }
-/* no glow behind the top of the home screen: the page stays flat black */
+.lf-glow { position: absolute; left: 0; right: 0; top: 0; height: 520px; pointer-events: none; z-index: 0; overflow: clip; }
+.lf-glow::before { content: ''; position: absolute; left: -22%; right: -22%; top: -64px; height: 500px; background: var(--beam, none); }
 #lfMain > section > .lf-h1, #lfMain > section > .lf-gh { margin-bottom: 0; }
 .lf-row { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 12px; align-items: stretch; }
 .lf-tap { display: block; width: 100%; text-align: left; transition: transform .15s var(--ease); }
@@ -177,23 +176,23 @@ svg { display: block; }
 .lf-zn-h { display: flex; justify-content: space-between; align-items: baseline; }
 .lf-zn-h span { color: var(--dim); font-size: 13px; }
 .lf-zn-d { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
-.lf-zn-d div, .lf-zn-d button { display: grid; min-height: 44px; padding: 0; background: none; border-radius: 10px; gap: 3px; justify-items: center; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--dim); }
+.lf-zn-d div, .lf-zn-d button { display: grid; min-height: 44px; padding: 0; background: none; border-radius: 10px; gap: 3px; justify-items: center; font-size: 10px; font-weight: 600; letter-spacing: .06em; color: var(--dim); }
 .lf-zn-d i { display: grid; place-items: center; width: 100%; height: 26px; border-radius: 8px; background: var(--tick-off); font-style: normal; font-size: 10px; color: var(--ink); letter-spacing: 0; }
 .lf-zn-d button[aria-pressed="true"] i { background: var(--ink); color: var(--bg); }
 .lf-zn-d .is-off i { background: none; box-shadow: inset 0 0 0 1.5px var(--dash); color: var(--dim); }
 .lf-zn-bs { display: flex; justify-content: space-between; align-items: center; margin: 8px 2px 10px; font-size: 14px; }
-.lf-zn-bs button { background: none; border: 0; color: var(--log-i); font-weight: 700; padding: 8px 0 8px 12px; }
+.lf-zn-bs button { background: none; border: 0; color: var(--log-i); font-weight: 600; padding: 8px 0 8px 12px; }
 .lf-zn-lg { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: 12px; margin: 0 0 4px; }
 .lf-zn-lg i { display: inline-block; width: 22px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--log) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--log) 36%, transparent); }
 .lf-vsum { margin: 10px 0 8px; display: grid; gap: 8px; } .lf-vsum > p { font-size: 13px; color: var(--dim); } .lf-vn { display: grid; gap: 4px; } .lf-vn:empty { display: none; } .lf-vn { position: relative; z-index: 2; } .lf-vnt { display: block; margin: -3px 0 -3px; padding: 6px 0; min-height: 0; background: none; border: 0; text-align: left; font: inherit; font-size: 9.5px; line-height: 1.25; font-weight: 600; } .lf-vnt.is-red { color: #ff6b6b; } .lf-vnt.is-orange { color: #fb923c; } .lf-vnt.is-yellow { color: #f5b942; } .lf-vnt.is-green { color: #4ade80; } .lf-vnd { margin: 3px 0 0; font-size: 8px; line-height: 1.3; color: var(--dim); }
 :root[data-mode="light"] .lf-vnt.is-red { color: #c62828; } :root[data-mode="light"] .lf-vnt.is-orange { color: #b45309; } :root[data-mode="light"] .lf-vnt.is-yellow { color: #8a5a00; } :root[data-mode="light"] .lf-vnt.is-green { color: #1b7f3b; }
 .lf-ms-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 12px; margin: 0 0 6px; } .lf-ms-l { min-width: 0; flex: 1; } .lf-ms-l .lf-vnt { font-size: 12px; padding: 4px 0; margin: 0; } .lf-ms-w { display: block; font-size: 12px; color: var(--dim); } .lf-ms-top .lf-vnd { flex-basis: 100%; font-size: 11px; margin: 0; } .lf-ms-sb { flex: none; min-height: 44px; margin: -10px -4px -10px 0; padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); } .lf-ms-sb[aria-expanded="true"] { color: var(--dim); } .lf-ms-parts { display: grid; gap: 8px; margin: 4px 0 8px; padding: 10px 0; border-top: 1px solid var(--card3); border-bottom: 1px solid var(--card3); }
 .lf-sb { display: grid; grid-template-columns: 96px minmax(0, 1fr) max-content; align-items: center; gap: 10px; font-size: 12.5px; } .lf-sb span { color: var(--dim); } .lf-sb i { display: block; height: var(--trk); border-radius: 2px; background: var(--card3); overflow: hidden; } .lf-sb i b { display: block; height: 100%; background: var(--mark-on); border-radius: 2px; } .lf-sb em { font-style: normal; text-align: right; color: var(--dim); font-size: 11px; min-width: 60px; } .lf-sb.is-none span, .lf-sb.is-none em { opacity: .55; } .lf-sb em.is-c-green { color: #4ade80; } .lf-sb em.is-c-yellow { color: #f5b942; } .lf-sb em.is-c-orange { color: #fb923c; } .lf-sb em.is-c-red { color: #ff6b6b; }
-.lf-zn-cus { margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); background: color-mix(in srgb, var(--ink) 12%, transparent); vertical-align: 1px; } .lf-seg.is-cus button[aria-pressed="true"] { opacity: .6; }
+.lf-zn-cus { margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); background: color-mix(in srgb, var(--ink) 12%, transparent); vertical-align: 1px; } .lf-seg.is-cus button[aria-pressed="true"] { opacity: .6; }
 .lf-zr { padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); }
 .lf-zr:first-child { border-top: 0; }
 .lf-zr-l { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; font-size: 15px; }
-.lf-zr-l b { font-weight: 800; font-size: 16px; }
+.lf-zr-l b { font-weight: 650; font-size: 16px; }
 .lf-zr-l em { font-style: normal; color: var(--dim); font-size: 12px; font-weight: 500; }
 .lf-zr.is-ed .lf-zr-l b { color: var(--log-i); }
 .lf-zt { position: relative; height: 24px; }
@@ -210,7 +209,7 @@ svg { display: block; }
 .lf-tgo[aria-pressed="true"] { border-color: var(--log); }
 .lf-tgc { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 16px; margin: 0 0 10px; border-radius: var(--r); background: var(--card); box-shadow: var(--card-shadow); border: 0; color: inherit; font: inherit; position: relative; }
 .lf-tgc b { font-size: 17px; letter-spacing: -.02em; }
-.lf-tgc-s { color: var(--dim); font-size: 9.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; flex: 1; }
+.lf-tgc-s { color: var(--dim); font-size: 13px; font-weight: 400; flex: 1; }
 .lf-tgc-b { display: flex; gap: 3px; align-items: flex-end; height: 18px; }
 .lf-tgc-b i { width: 5px; border-radius: 2px; background: var(--ink); opacity: .55; }
 .lf-tgc-c { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--dim); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -220,7 +219,7 @@ svg { display: block; }
 .lf-pgr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .lf-pgr-t { flex: 1; min-width: 0; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lf-pgr-t b { font-size: 17px; color: var(--ink); line-height: 1; letter-spacing: -.02em; margin-right: 6px; }
-.lf-pgr-t i { font-style: normal; font-weight: 700; font-size: 9.5px; letter-spacing: .03em; text-transform: uppercase; }
+.lf-pgr-t i { font-style: normal; font-weight: 400; font-size: 13px; }
 .lf-pgr-ring { position: relative; width: 34px; height: 34px; flex: none; display: grid; place-items: center; }
 .lf-pgr-ring > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .lf-pgr-ring circle { fill: none; stroke-width: 5; stroke-linecap: round; }
@@ -228,7 +227,7 @@ svg { display: block; }
 .lf-pgr-ring .fg { stroke: var(--log); transition: stroke-dashoffset .5s var(--ease); }
 .lf-pgr-ring .fl { width: 14px; height: 14px; fill: var(--log); position: relative; }
 .lf-pgr-w { display: flex; gap: 6px; flex: none; }
-.lf-pgr-w div { display: grid; gap: 3px; justify-items: center; font-size: 9.5px; font-weight: 700; line-height: 1; color: var(--dim); }
+.lf-pgr-w div { display: grid; gap: 3px; justify-items: center; font-size: 9.5px; font-weight: 600; line-height: 1; color: var(--dim); }
 .lf-pgr-w .is-on, .lf-pgr-w .is-fz { color: var(--ink); }
 .lf-pgr-w .lf-fzi { display: block; width: 10px; height: 10px; margin: 0; stroke-width: 2.6; }
 .lf-pgr-w .is-fz i { background: none; box-shadow: none; width: 10px; }
@@ -272,9 +271,9 @@ svg { display: block; }
 .lf-sf-hw b { display: block; font-size: 14px; } .lf-sf-hw span { font-size: 13px; color: var(--dim); }
 .lf-sf-ms { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .lf-sf-ms em { font-style: normal; font-size: 12px; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--dim); }
-.lf-sf-ms em b { color: var(--dim); font-weight: 800; }
+.lf-sf-ms em b { color: var(--dim); font-weight: 650; }
 .lf-sf-ms em.is-on b { color: var(--log); text-shadow: 0 0 8px color-mix(in srgb, var(--log) 70%, transparent), 0 0 18px color-mix(in srgb, var(--log) 40%, transparent); }
-.lf-sf-ms em.is-on { background: color-mix(in srgb, var(--log) 18%, transparent); color: var(--ink); font-weight: 700; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--log) 55%, transparent), 0 0 14px color-mix(in srgb, var(--log) 28%, transparent); }
+.lf-sf-ms em.is-on { background: color-mix(in srgb, var(--log) 18%, transparent); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--log) 55%, transparent), 0 0 14px color-mix(in srgb, var(--log) 28%, transparent); }
 .lf-sf-how { display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0; text-align: left; }
 .lf-sf-how > i svg { width: 26px; height: 26px; fill: var(--log); }
 .lf-sf-how > div { flex: 1; } .lf-sf-how b { display: block; font-size: 15px; } .lf-sf-how span { font-size: 13px; color: var(--dim); }
@@ -346,7 +345,7 @@ svg { display: block; }
 .lf-sk-h { display: flex; align-items: center; gap: 8px; }
 .lf-sk-h > svg { width: 14px; height: 14px; fill: var(--log); flex: none; }
 .lf-sk-h b { font-size: 16px; letter-spacing: -.02em; line-height: 1; }
-.lf-sk-h .lf-lab { font-size: 9.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.lf-sk-h .lf-lab { font-size: 13px; font-weight: 400; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .lf-pgr-ring .fg { transition: none; } }
 
 .lf-tap:active { transform: scale(.985); }
@@ -396,11 +395,6 @@ svg { display: block; }
 .lf-gf .lf-cap { flex: 1; padding: 0 !important; }
 .lf-gf svg { width: 16px; height: 16px; flex: none; opacity: .6; transform: rotate(90deg); transition: transform .2s; }
 .lf-gf[aria-expanded="true"] svg { transform: rotate(-90deg); }
-/* EVERY CARD ON HOME IS THE SAME AS TODAY'S: nearly black, letting the home glow through, with one hairline of light along its top. The grey slabs under a black first card read as two different screens. Taking the cards away altogether was built and turned down. */
-#lfHome .lf-card { background: color-mix(in srgb, var(--card) 45%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
-/* on the light face the cards are already white, so what gets lighter is what is round them: the page behind Home and the shadow under each card */
-:root[data-mode="light"]:has(body.lf-v-home), :root[data-mode="light"] body.lf-v-home { background: #f9f9fb; }
-:root[data-mode="light"] #lfHome .lf-card { background: var(--card); box-shadow: 0 0 0 1px rgba(0, 0, 0, .035), 0 1px 2px rgba(0, 0, 0, .03); }
 /* CARDIO ON ITS OWN, from the first line of the card: the place Completed takes once the day is done */
 .lf-cdq { position: absolute; top: 2px; right: 0; min-height: 44px; padding: 0 16px; font-size: 13px; font-weight: 600; color: var(--ink); z-index: 1; }
 /* THE TAG SITS ON THE "Today" LINE AND NEVER REACHES THE TITLE: at 30px high it came down over a long workout name, which runs the full width of the card. It is a small pill on the first line, the way the label beside it is a small line of type. */
@@ -436,7 +430,7 @@ svg { display: block; }
 .lf-pgc .lf-pgr { padding: 0; }
 .lf-title-box {
   display: inline-block; margin: 4px 0 4px; padding: 2px 0; border: 0; text-align: left;
-  border-radius: 6px; font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1;
+  border-radius: 6px; font-size: 34px; font-weight: 650; letter-spacing: -.042em; line-height: 1.1;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 40px;
 }
 .lf-sub { color: var(--dim); font-size: 12.5px; margin: 2px 0 12px; }
@@ -481,7 +475,7 @@ svg { display: block; }
 /* ── stat tiles ── */
 .lf-stat { text-align: center; padding: 12px 8px 14px; }
 .lf-stat .lf-ic { width: 16px; height: 16px; margin: 12px auto 4px; color: var(--dim); }
-.lf-stat b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.lf-stat b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
 .lf-stat span { display: block; font-size: 11.5px; color: var(--dim); margin-top: 2px; }
 .lf-delta { position: absolute; top: 9px; right: 11px; font-size: 10px; font-weight: 600; color: var(--good); }
 .lf-delta.is-down { color: var(--dim); }
@@ -499,7 +493,7 @@ svg { display: block; }
 #frGrid .lf-day.is-now, #frGrid .lf-day.is-now.is-on { border-color: transparent; box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--ink); }
 
 /* ── charts ── */
-.lf-big { font-size: 17px; font-weight: 700; margin-top: 6px; }
+.lf-big { font-size: 17px; font-weight: 600; margin-top: 6px; }
 .lf-big small { white-space: nowrap; font-size: 11px; color: var(--dim); font-weight: 500; margin-left: 2px; }
 .lf-area { margin: 10px -14px -14px; height: 70px; border-radius: 0 0 var(--r) var(--r); overflow: hidden; position: relative; }
 .lf-area svg { width: 100%; height: 100%; }
@@ -539,7 +533,7 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-wkdone.is-up::after { animation: lf-sweep 1.2s .3s var(--ease) forwards; }
 .lf-wkd-ic { width: 36px; height: 36px; border-radius: 50%; background: var(--log-g, var(--log)); color: var(--on-log); display: grid; place-items: center; flex: none; }
 .lf-wkd-ic .lf-ic { width: 18px; height: 18px; stroke-width: 3; }
-.lf-wkdone b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+.lf-wkdone b { display: block; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
 .lf-wkd-s { font-size: 12px; color: var(--dim); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .is-wkdone .lf-bars > div i, .is-wkdone::after, .lf-wkdone.is-up::after { animation: none; } .is-wkdone::after { display: none; } }
 /* a number typed past what a set can be stops at the limit, with a nudge */
@@ -594,12 +588,12 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-vr.is-met i b { background: var(--good); }
 .lf-vr em { font-style: normal; text-align: right; color: var(--dim); }
 .lf-tg { font-size: 12px; color: var(--dim); margin: -6px 0 2px; }
-.lf-rcm { grid-column: 1 / -1; display: block; margin: 2px 0 6px; font-size: 9.5px; font-weight: 700; color: var(--log-i); line-height: 1.5; }
+.lf-rcm { grid-column: 1 / -1; display: block; margin: 2px 0 6px; font-size: 9.5px; font-weight: 600; color: var(--log-i); line-height: 1.5; }
 .lf-rcm > * { display: inline-block; vertical-align: middle; }
-.lf-rcm b { font-size: 9.5px; font-weight: 700; letter-spacing: .06em; margin-right: 7px; }
+.lf-rcm b { font-size: 9.5px; font-weight: 600; letter-spacing: .06em; margin-right: 7px; }
 .lf-rcm .lf-aim-s { margin-right: 4px; }
 .lf-ex.is-2l .lf-tg { margin-top: 3px; }
-.lf-rcm-b { position: relative; background: none; border: 0; padding: 0; margin-right: 9px; font: inherit; font-size: 9.5px; font-weight: 700; color: var(--dim); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.lf-rcm-b { position: relative; background: none; border: 0; padding: 0; margin-right: 9px; font: inherit; font-size: 9.5px; font-weight: 600; color: var(--dim); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .lf-rcm > .lf-rcm-b { display: inline-block; margin: 0; }
 .lf-rcm.is-sw > .lf-rcm-b { display: inline-block; margin: 0; color: var(--log-i); }
 .lf-sp-pk { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
@@ -608,13 +602,13 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-sp-c { flex: 1; min-width: 0; }
 .lf-sp-c .lf-li-t b { white-space: normal; overflow: visible; text-overflow: clip; display: block; }
 .lf-sp-c .lf-li-t { display: block; width: 100%; }
-.lf-sp-mk { display: block; background: none; border: 0; padding: 0; margin-top: -2px; min-height: 30px; text-align: left; font: inherit; font-size: 11px; font-weight: 700; color: var(--log-i); white-space: nowrap; cursor: pointer; }
+.lf-sp-mk { display: block; background: none; border: 0; padding: 0; margin-top: -2px; min-height: 30px; text-align: left; font: inherit; font-size: 11px; font-weight: 600; color: var(--log-i); white-space: nowrap; cursor: pointer; }
 .lf-rcm-b::before { content: ''; position: absolute; inset: -12px -5px; }
 .lf-li.is-off { opacity: .5; }
 .lf-orig-h { color: var(--log-i); }
 .lf-orig b { color: var(--log-i); }
-.lf-aim { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 9.5px; font-weight: 700; color: var(--log-i); margin: 2px 0 6px; text-align: left; cursor: pointer; display: flex; align-items: center; }
-.lf-aim::before { content: 'COACH'; order: -1; margin-right: 7px; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; color: var(--log-i); }
+.lf-aim { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 9.5px; font-weight: 600; color: var(--log-i); margin: 2px 0 6px; text-align: left; cursor: pointer; display: flex; align-items: center; }
+.lf-aim::before { content: 'COACH'; order: -1; margin-right: 7px; font-size: 9.5px; font-weight: 600; letter-spacing: .06em; color: var(--log-i); }
 .lf-aim-s { order: -2; flex: none; width: 11px; height: 11px; margin-right: 4px; fill: none; stroke: var(--log-i); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .lf-aim.is-stall::before { display: none; }
 .lf-aim:not(.is-info)::after { content: '›'; order: 1; margin-left: 4px; color: var(--dim); }
@@ -622,7 +616,7 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-aim.is-up { color: var(--good); }
 /* A STALLED LIFT is a tag and the figure, never a sentence: the tag says what, the figure says what to do. Neutral, because a stall is not a failure. */
 .lf-aim.is-stall { display: flex; align-items: center; gap: 8px; }
-.lf-aim-k { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 11%, transparent); color: var(--dim); line-height: 1.2; }
+.lf-aim-k { font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 11%, transparent); color: var(--dim); line-height: 1.2; }
 .lf-ss-rest.is-ready { color: var(--good); }
 
 /* ── the day: steps, food, water ── */
@@ -630,7 +624,7 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-dl-t { background: var(--card2); border-radius: 16px; padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 2px; min-height: 92px; }
 .lf-dl-n { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--dim); font-weight: 500; }
 .lf-dl-n .lf-ic { width: 14px; height: 14px; }
-.lf-dl-t b { font-size: 19px; font-weight: 700; margin-top: 4px; }
+.lf-dl-t b { font-size: 19px; font-weight: 600; margin-top: 4px; }
 .lf-dl-u { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lf-dl-bar { display: block; height: 4px; border-radius: 2px; background: var(--card3); margin-top: auto; overflow: hidden; }
 .lf-dl-t > span:nth-last-child(2) { margin-bottom: 8px; }
@@ -664,8 +658,8 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
   border-radius: 999px; background: var(--card2); font-weight: 600; font-size: 14px;
 }
 .lf-btn.is-full { width: 100%; }
-/* THE CARD'S ACTION IS ONE GREY PILL, words and an arrow, on request: Start, Resume, Second session, Train anyway, Other workout and Create split are all this, so the card has one kind of button whatever state the day is in. Grey on every one: Resume took the accent once, and the ask was normal colours. It was a line of type with a hairline before. */
-.lf-go, .lf-again { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 50px; margin-top: 18px; padding: 0 16px; border-radius: 999px; background: var(--card3); color: var(--ink); font-weight: 650; font-size: 16px; white-space: nowrap; transition: opacity .15s var(--ease); }
+/* THE CARD'S ACTION IS ONE PILL, words and an arrow, on request: Start, Resume, Second session, Train anyway, Other workout and Create split are all this, so the card has one kind of button whatever state the day is in. White on every one, as every main button in the app is: Resume took the accent once, and the ask was normal colours. It was a line of type with a hairline before. */
+.lf-go, .lf-again { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 50px; margin-top: 18px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-weight: 600; font-size: 15px; letter-spacing: -.014em; white-space: nowrap; transition: opacity .15s var(--ease); }
 .lf-go:active, .lf-again:active { opacity: .6; }
 .lf-go > span::after, .lf-again > span::after { content: '\2192'; margin-left: 9px; }
 .lf-sh-md { width: min(100%, 320px); margin: 12px auto 0; }
@@ -708,7 +702,9 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-lw b { margin-left: auto; font-weight: 600; color: var(--dim); font-size: 13px; }
 .lf-lw .lf-ic { width: 16px; height: 16px; color: var(--dim); }
 .lf-btn.is-ink { background: var(--ink); color: var(--on-ink); }
-.lf-btn.is-log { background: var(--log-g, var(--log)); color: var(--on-log); }
+.lf-btn.is-log { background: var(--ink); color: var(--on-ink); }
+/* the one thing in a workout that ends it keeps the colour */
+.lf-ss-hd .lf-ss-fin.lf-btn { background: var(--log-g, var(--log)); color: var(--on-log); }
 .lf-btn.is-bad { color: var(--bad); }
 .lf-btn:active { opacity: .8; }
 
@@ -740,7 +736,7 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
 .lf-force-h { width: 84px; height: 84px; margin-bottom: 22px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--ink) 14%, transparent), color-mix(in srgb, var(--ink) 4%, transparent) 70%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent), 0 0 18px color-mix(in srgb, var(--ink) 10%, transparent); animation: lf-fcHalo 3.2s ease-in-out infinite; }
 @keyframes lf-fcHalo { 0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent), 0 0 18px color-mix(in srgb, var(--ink) 10%, transparent); } 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent), 0 0 46px color-mix(in srgb, var(--ink) 34%, transparent); } }
 .lf-force-h svg { width: 34px; height: 34px; fill: currentColor; color: var(--ink); }
-.lf-force-c b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+.lf-force-c b { font-size: 24px; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
 .lf-force-c p { margin: 10px 0 18px; max-width: 260px; color: var(--dim); font-size: 16px; line-height: 1.4; text-wrap: balance; }
 .lf-force-go { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 18px; color: var(--ink); text-decoration: none; cursor: pointer; }
 .lf-force-u { display: inline-flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 600; }
@@ -801,24 +797,24 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-pill[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 .lf-pill.is-main[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card, #000), 0 0 0 3.5px color-mix(in srgb, var(--ink) 55%, transparent); }
 
-.lf-seg { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); background: var(--card); border-radius: 999px; padding: 3px; }
+.lf-seg { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); background: color-mix(in srgb, var(--ink) 7%, transparent); border-radius: 999px; padding: 4px; }
 .lf-seg button { height: 38px; border-radius: 999px; color: var(--dim); font-weight: 600; font-size: 13px; position: relative; }
 .lf-seg button::before { content: ''; position: absolute; inset: -3px 0; }
-.lf-seg button[aria-pressed="true"] { background: var(--card3); color: var(--ink); }
+.lf-seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 16%, transparent); color: var(--ink); }
 /* the programs are five, so the switch is two rows: a rounded block, not a pill */
 #lfProg { border-radius: 22px; row-gap: 3px; }
 #lfProg button { min-width: 0; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── calendar ── */
 .lf-calnav { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 10px; }
-.lf-calnav b { font-size: 15px; font-weight: 700; }
+.lf-calnav b { font-size: 15px; font-weight: 600; }
 .lf-round { width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; color: var(--dim); }
 .lf-round:disabled { opacity: .3; cursor: default; }
 .lf-dows { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 11px; color: var(--quiet); font-weight: 600; margin-bottom: 6px; }
 .lf-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .lf-cell { aspect-ratio: 1 / 1.08; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--dim); min-width: 0; position: relative; }
 .lf-cell.is-pad { visibility: hidden; }
-.lf-cell.is-on { background: var(--card2); color: var(--ink); font-weight: 700; }
+.lf-cell.is-on { background: var(--card2); color: var(--ink); font-weight: 600; }
 .lf-cell.is-now { box-shadow: inset 0 0 0 2px var(--today); color: var(--ink); }
 /* a day you trained is lit in the accent; today keeps its outline instead, so the two never read as one */
 .lf-cell.is-on { background: none; }
@@ -843,7 +839,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-wk:first-child { border-top: 0; }
 .lf-wk .lf-wd { text-align: center; }
 .lf-wk .lf-wd em { display: block; font-style: normal; font-size: 11px; color: var(--quiet); font-weight: 600; }
-.lf-wk .lf-wd b { display: block; font-size: 16px; font-weight: 700; }
+.lf-wk .lf-wd b { display: block; font-size: 16px; font-weight: 600; }
 .lf-wk.is-now .lf-wd b { color: var(--today-ink); }
 .lf-wk .lf-wn { min-width: 0; }
 .lf-wk .lf-wn b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -877,16 +873,11 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 
 /* ── sheets: built and removed, never hidden ── */
 .lf-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 40; opacity: 0; transition: opacity .28s var(--ease); }
-/* THE SHEET IS FROSTED GLASS: what is behind it shows through the card
-   as colour and shape, never as words you could read. The dim above it
-   stays plain — no blur on the page itself. */
+/* EVERY POP-UP IS THE SAME PAGE AS A TAB, on request ("those all need to match the theme"): black, with the light coming in at its head. They were frosted glass, and grey. */
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .lf-sheet { background: color-mix(in srgb, var(--sheet) 40%, transparent) !important; -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 -10px 40px var(--shade), inset 0 1px 0 rgba(255,255,255,.12) !important; }
-  /* ON A LIGHT PAGE THE SHEET IS SOLID. The page is dimmed behind a sheet, and glass over a dimmed white page is grey, with grey words on it */
-  :root[data-mode="light"] .lf-sheet:not(.lf-session) { background: var(--sheet) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  /* and everything drawn on it is glass too, or a full sheet of solid cards hides the glass it sits on */
-  /* a step lighter than the sheet under them, so a card on a sheet still reads as a card */
-  .lf-sheet .lf-card, .lf-sheet .lf-sum div, .lf-sheet .lf-vs-c, .lf-sheet .lf-ex { background: color-mix(in srgb, var(--card3) 48%, transparent) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+  .lf-sheet { background-color: var(--sheet) !important; box-shadow: 0 -10px 40px var(--shade), inset 0 1px 0 rgba(255,255,255,.07) !important; }
+  .lf-sheet .lf-vs-c, .lf-sheet .lf-ex { background: color-mix(in srgb, var(--ink) 6%, transparent) !important; box-shadow: none; }
+  .lf-sheet .lf-card, .lf-sheet .lf-sum div { background: none !important; box-shadow: none; }
   /* and what sits inside those cards goes the other way, down toward the page, so a field still reads as a field */
   .lf-sheet .lf-ex .lf-set:not(.is-done) input, .lf-sheet .lf-ex-ft button { background: color-mix(in srgb, var(--bg) 40%, transparent); }
   /* the badge viewer: the page faintly behind it, never readable. The blur
@@ -902,13 +893,13 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-sheet {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-width: 560px; margin: 0 auto;
   max-height: calc(100dvh - var(--safe-t) - 40px); display: flex; flex-direction: column;
-  background: var(--sheet); border-radius: 28px 28px 0 0; box-shadow: 0 -10px 40px var(--shade), inset 0 1px 0 var(--edge);
+  background-color: var(--sheet); background-repeat: no-repeat; border-radius: 28px 28px 0 0; box-shadow: 0 -10px 40px var(--shade), inset 0 1px 0 var(--edge);
   transform: translateY(100%); transition: transform .34s var(--ease); will-change: transform;
 }
 .lf-sheet.is-up { transform: translateY(0); transition: transform .5s cubic-bezier(.26, 1.16, .44, 1); }
 /* the spring carries a sheet a few pixels past its rest, so it runs on
    below the screen's edge and the overshoot never shows a gap */
-.lf-sheet::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 60px; background: inherit; pointer-events: none; }
+.lf-sheet::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 60px; background: var(--sheet); pointer-events: none; }
 /* A TAB ARRIVES from the side it sits on in the bar, a short slide and a fade */
 #lfMain > section.lf-in-r { animation: lf-in-r .32s var(--ease); }
 #lfMain > section.lf-in-l { animation: lf-in-l .32s var(--ease); }
@@ -920,7 +911,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-grab { height: 26px; flex: none; display: grid; place-items: center; touch-action: none; cursor: grab; }
 .lf-grab::after { content: ''; width: 38px; height: 5px; border-radius: 3px; background: var(--bar); }
 .lf-sh-hd { display: flex; align-items: center; gap: 10px; padding: 0 20px 10px; touch-action: none; }
-.lf-sh-hd h2 { margin: 0; font-size: 17px; font-weight: 700; flex: 1; min-width: 0; letter-spacing: -.01em; }
+.lf-sh-hd h2 { margin: 0; font-size: 27px; line-height: 1.1; font-weight: 650; flex: 1; min-width: 0; letter-spacing: -.04em; }
 .lf-sh-bd { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 4px 20px 20px; overscroll-behavior: contain; }
 .lf-sh-ft { flex: none; padding: 12px 20px calc(var(--safe-b) + 14px); border-top: 1px solid var(--line); display: flex; gap: 10px; }
 .lf-sh-ft > * { flex: 1; }
@@ -936,20 +927,20 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 
 /* ── the session ── */
 .lf-ss-hd { display: flex; align-items: center; gap: 10px; }
-.lf-ss-name { flex: 1; min-width: 0; background: none; border: 0; outline: none; font-size: 18px; font-weight: 700; letter-spacing: -.01em; padding: 0; height: 44px; text-overflow: ellipsis; }
+.lf-ss-name { flex: 1; min-width: 0; background: none; border: 0; outline: none; font-size: 18px; font-weight: 600; letter-spacing: -.01em; padding: 0; height: 44px; text-overflow: ellipsis; }
 /* the header's room goes to the name: tighter gaps, a 36px chevron and a 17px title, so "Chest & shoulders" is whole beside the word Guide; a longer name ends in an ellipsis rather than being cut mid-letter */
 .lf-ss-hd { gap: 6px; }
 .lf-ss-hd .lf-ss-name { font-size: 17px; }
 .lf-ss-hd .lf-howto { padding: 0 2px; gap: 4px; }
 /* THE FINISH PILL: a word, so it is found, a small pill and centred on the header's 44px row, ending exactly where the cards below end (no pull into the margin, which the dots needed to line their glyph up). It carries the same fill as every other button that puts something on the record. */
 .lf-ss-hd .lf-ss-fin::after { content: ''; position: absolute; inset: -10px -8px; }
-.lf-ss-hd .lf-ss-fin { position: relative; overflow: visible; flex: none; width: auto; min-height: 0; height: 26px; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0; line-height: 1; white-space: nowrap; margin-left: 2px; }
+.lf-ss-hd .lf-ss-fin { position: relative; overflow: visible; flex: none; width: auto; min-height: 0; height: 26px; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0; line-height: 1; white-space: nowrap; margin-left: 2px; }
 .lf-ss-time { font-variant-numeric: tabular-nums; color: var(--dim); font-size: 13px; font-weight: 600; }
 .lf-session .lf-sh-ft { flex-wrap: wrap; }
 .lf-session .lf-sh-ft > .lf-ss-rest { flex: 0 0 100%; }
 .lf-session .lf-sh-ft > #lfFinishBar { flex: 0 0 100%; min-height: 52px; }
 .lf-ss-rest { display: flex; align-items: center; gap: 12px; position: relative; padding: 2px 0 14px; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
-.lf-rs-c { flex: none; min-width: 88px; font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
+.lf-rs-c { flex: none; min-width: 88px; font-size: 32px; font-weight: 650; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
 .lf-rs-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
 .lf-rs-bar b { display: block; height: 100%; width: 0; border-radius: 2px; background: color-mix(in srgb, var(--ink) 80%, transparent); transition: width .9s linear, background .3s; }
 .lf-ss-rest.is-ready .lf-rs-bar b { background: var(--good); }
@@ -959,7 +950,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-rs-t { font-size: 12px; line-height: 1.3; }
 .lf-rs-t { text-wrap: balance; }
 .lf-rs-side { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.lf-rs-l { font-size: 14px; font-weight: 700; color: var(--ink); }
+.lf-rs-l { font-size: 14px; font-weight: 600; color: var(--ink); }
 .lf-ss-rest.is-idle .lf-rs-c, .lf-ss-rest.is-idle .lf-rs-l { color: var(--quiet); }
 .lf-ss-rest.is-ready .lf-rs-c, .lf-ss-rest.is-ready .lf-rs-l { color: var(--good); }
 .lf-ss-rest.is-over .lf-rs-c, .lf-ss-rest.is-over .lf-rs-l { color: var(--bad); }
@@ -1023,7 +1014,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 #lfExList.is-cal .lf-ex.is-cal { margin: 0; border-radius: 0; background: none; border-bottom: 1px solid var(--line); padding: 10px 14px 8px; }
 #lfExList.is-cal .lf-ex.is-cal:last-child { border-bottom: 0; }
 .lf-ex.is-cal .lf-ex-hd { gap: 12px; }
-.cl-lv { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cal) 40%, transparent); color: var(--cal-t); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; position: relative; }
+.cl-lv { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cal) 40%, transparent); color: var(--cal-t); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; position: relative; }
 .cl-lv::before { content: ''; position: absolute; inset: -2px; }
 .lf-ex.is-cal[data-done]:not([data-done^="0/"]) .cl-lv { box-shadow: inset 0 0 0 2px var(--cal); }
 .lf-ex.is-cal.is-alldone .cl-lv { background: var(--cal); color: var(--on-cal); box-shadow: none; }
@@ -1050,7 +1041,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .cl-ring svg { position: absolute; inset: 0; width: 40px; height: 40px; transform: rotate(-90deg); fill: none; stroke-width: 2.5; }
 .cl-ring circle { stroke: color-mix(in srgb, var(--cal) 25%, transparent); }
 .cl-ring .cl-ring-f { stroke: var(--cal); stroke-linecap: round; stroke-dasharray: 113.1; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear; }
-.cl-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: var(--cal-t); }
+.cl-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10.5px; font-weight: 600; color: var(--cal-t); }
 .cl-racts { display: flex; gap: 8px; margin: 6px 0 6px 52px; }
 .cl-rt-b { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 /* REST IS UP, quietly: the ring and the line under the name go red, a small Go tag sits by the name, and a thin red line glows across the top of the screen, breathing, so it can be seen from a distance without anything else turning red */
@@ -1059,7 +1050,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-ex.is-cal.is-over .cl-ring circle { stroke: color-mix(in srgb, var(--cl-red) 30%, transparent); }
 .lf-ex.is-cal.is-over .cl-ring .cl-ring-f, .lf-ex.is-cal.is-over .cl-ring b { stroke: var(--cl-red); color: var(--cl-red); }
 .lf-ex.is-cal.is-over .cl-ch, .lf-ex.is-cal.is-over .cl-ch svg { color: var(--cl-red); stroke: var(--cl-red); }
-.cl-go { display: none; align-items: center; margin-left: 8px; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--cl-red) 16%, transparent); color: var(--cl-red); font-size: 12px; font-weight: 700; line-height: 1.2; flex: none; }
+.cl-go { display: none; align-items: center; margin-left: 8px; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--cl-red) 16%, transparent); color: var(--cl-red); font-size: 12px; font-weight: 600; line-height: 1.2; flex: none; }
 .lf-ex.is-cal.is-over .cl-go { display: inline-flex; }
 .cl-glow { position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none; z-index: 30; opacity: 0; background: var(--cl-red); box-shadow: 0 0 12px color-mix(in srgb, var(--cl-red) 80%, transparent); transition: opacity .3s ease; }
 .lf-sheet.is-over .cl-glow { opacity: 1; animation: cl-glow-pulse 1.6s ease-in-out infinite; }
@@ -1128,7 +1119,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-pgl .is-gone .lf-li-t b { color: var(--dim); }
 .lf-lr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; min-width: 0; }
 .lf-lr input { width: 100%; min-width: 0; text-align: center; }
-.lf-lrh { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; margin: 2px 0 -2px; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.lf-lrh { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; margin: 2px 0 -2px; font-size: 9.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
 .lf-lrh > span:nth-child(4) { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; text-align: center; }
 .lf-lrh i { font-style: normal; }
 .lf-ac-m { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
@@ -1172,7 +1163,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-cyon-r .lf-cyon-v { margin-left: auto; }
 .lf-cyon-r input[type=date] { margin-left: auto; min-width: 0; max-width: 150px; height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--card2); color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; text-align: right; }
 .lf-cyon-r .lf-cy-st { margin: 0 0 0 auto; padding: 0; background: none; min-height: 0; }
-.lf-cyon-go { display: block; width: calc(100% - 32px); margin: 16px 16px 0; min-height: 46px; border: 0; border-radius: 999px; background: var(--cy); color: var(--on-cy); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.lf-cyon-go { display: block; width: calc(100% - 32px); margin: 16px 16px 0; min-height: 46px; border: 0; border-radius: 999px; background: var(--cy); color: var(--on-cy); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .lf-cyon .lf-cya-bk { position: absolute; left: 8px; top: -11px; color: var(--dim); }
 .lf-cyon .lf-cya-dots { padding: 12px 0 4px; }
 .lf-cyon .lf-cya-dots i { background: var(--cy); }
@@ -1183,7 +1174,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-mid.is-cy .lf-su-r > svg:first-child { stroke: color-mix(in srgb, var(--cy) 75%, var(--ink)); } .lf-mid.is-cy .lf-su-go { background: var(--cy); color: var(--on-cy); }
 .lf-mid-b { margin: 0 0 18px; } .lf-mid-b b { font-size: 50px; font-weight: 750; letter-spacing: -.04em; line-height: 1; } .lf-mid-b span { margin-left: 7px; font-size: 17px; font-weight: 600; color: var(--dim); } .lf-mid-b small { display: block; margin-top: 8px; font-size: 14px; color: var(--dim); }
 @media (max-width: 359px) { .lf-mid .lf-su-r { gap: 11px; padding-left: 16px; padding-right: 16px; font-size: 14.5px; } }
-.lf-ezlw.is-ask { padding: 4px 0 4px 8px; margin: 0; } .lf-ezl em { flex: none; display: grid; place-items: center; height: 30px; padding: 0 13px; border-radius: 999px; background: var(--log-g, var(--log)); color: var(--on-log); font-style: normal; font-size: 13px; font-weight: 700; }
+.lf-ezlw.is-ask { padding: 4px 0 4px 8px; margin: 0; } .lf-ezl em { flex: none; display: grid; place-items: center; height: 30px; padding: 0 13px; border-radius: 999px; background: var(--log-g, var(--log)); color: var(--on-log); font-style: normal; font-size: 13px; font-weight: 600; }
 .lf-cyhm { display: flex; align-items: center; padding: 0; } .lf-cyhm > .lf-cy-note { flex: 1; width: auto; min-width: 0; padding-right: 4px; background: none; }
 .lf-cy-plus { flex: none; width: 60px; min-height: 60px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; } .lf-cy-plus i { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 11%, transparent); } .lf-cy-plus svg { width: 18px; height: 18px; }
 .lf-duo { display: flex; align-items: center; padding: 6px 0; } .lf-duo > .lf-cy-note, .lf-duo > .lf-ezlw { margin: 0; background: none !important; border: 0; border-radius: 0; box-shadow: none !important; }
@@ -1213,10 +1204,10 @@ button.lf-su-r { cursor: pointer; }
 .lf-su-st button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--ink); font: inherit; font-size: 20px; cursor: pointer; } .lf-su-st button:disabled { opacity: .3; } .lf-su-st b { min-width: 26px; text-align: center; font-size: 16px; }
 .lf-su-l.is-ex { margin: 0 16px; border-top: 0; justify-content: space-between; padding: 14px 14px 12px; border-radius: 16px; background: var(--card2); }
 .lf-su-e { display: flex; align-items: center; font-size: 15px; } .lf-su-e em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 600; color: var(--dim); opacity: 0; transition: opacity .35s; } .lf-su-e em.is-on { opacity: 1; }
-.lf-su-x { display: flex; align-items: center; gap: 8px; } .lf-su-x i { width: 14px; font-style: normal; font-size: 13px; color: var(--dim); } .lf-su-x u { flex: 1; min-width: 0; height: 42px; display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 11px; background: var(--card); text-decoration: none; font-size: 15px; font-weight: 700; } .lf-su-x small { font-size: 11px; font-weight: 500; color: var(--dim); }
+.lf-su-x { display: flex; align-items: center; gap: 8px; } .lf-su-x i { width: 14px; font-style: normal; font-size: 13px; color: var(--dim); } .lf-su-x u { flex: 1; min-width: 0; height: 42px; display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 11px; background: var(--card); text-decoration: none; font-size: 15px; font-weight: 600; } .lf-su-x small { font-size: 11px; font-weight: 500; color: var(--dim); }
 .lf-su-x s { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--card); text-decoration: none; transition: background .25s, transform .35s cubic-bezier(.2, 1.6, .4, 1); } .lf-su-x svg { width: 17px; height: 17px; fill: none; stroke: var(--dim); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .lf-su-x.is-on s { background: var(--log-g, var(--log)); transform: scale(1.06); } .lf-su-x.is-on svg { stroke: var(--on-log); }
-.lf-su-go { flex: none; width: calc(100% - 32px); margin: 16px 16px 0; min-height: 46px; border: 0; border-radius: 999px; background: var(--log-g, var(--log)); color: var(--on-log); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.lf-su-go { flex: none; width: calc(100% - 32px); margin: 16px 16px 0; min-height: 46px; border: 0; border-radius: 999px; background: var(--log-g, var(--log)); color: var(--on-log); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .lf-su-no { display: block; width: 100%; min-height: 44px; border: 0; background: none; color: var(--quiet); font: inherit; font-size: 14px; cursor: pointer; }
 .lf-su .lf-cya-dots { padding: 12px 0 4px; } .lf-su .lf-cya-dots i { background: var(--log); }
 @media (max-width: 350px) { .lf-su-r { padding: 0 10px 0 16px; } .lf-su-s button { padding: 0 8px; font-size: 13px; } }
@@ -1232,7 +1223,7 @@ button.lf-su-r { cursor: pointer; }
 .lf-cys-go span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .lf-cys-go b { font-size: 15px; }
 .lf-cys-go small { font-size: 13px; color: var(--dim); }
-.lf-cys-go em { font-style: normal; padding: 9px 14px; border-radius: 999px; background: var(--cy); color: var(--on-cy); font-weight: 700; font-size: 14px; flex: none; }
+.lf-cys-go em { font-style: normal; padding: 9px 14px; border-radius: 999px; background: var(--cy); color: var(--on-cy); font-weight: 600; font-size: 14px; flex: none; }
 .lf-cys-x { position: absolute; top: -8px; left: -8px; z-index: 1; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--ink); }
 .lf-cys-x::before { content: ''; position: absolute; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 14%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
 .lf-cys-x svg { position: relative; width: 12px; height: 12px; }
@@ -1261,15 +1252,15 @@ button.lf-su-r { cursor: pointer; }
 .lf-ul.is-flat .lf-ul-md { display: block; animation: lf-ul-rise .7s cubic-bezier(.2, 1.1, .3, 1) both; }
 @keyframes lf-ul-rise { from { opacity: 0; transform: translateY(34px) scale(.86); } }
 /* a hidden one asks its question first */
-.lf-ul-q { position: absolute; left: 50%; top: 52%; translate: -50% -50%; font-size: 118px; font-weight: 800; line-height: 1; color: color-mix(in srgb, var(--c) 70%, #fff); text-shadow: 0 0 44px var(--c); opacity: 0; z-index: 3; pointer-events: none; animation: lf-ul-q 1.1s ease .15s forwards; }
+.lf-ul-q { position: absolute; left: 50%; top: 52%; translate: -50% -50%; font-size: 118px; font-weight: 650; line-height: 1; color: color-mix(in srgb, var(--c) 70%, #fff); text-shadow: 0 0 44px var(--c); opacity: 0; z-index: 3; pointer-events: none; animation: lf-ul-q 1.1s ease .15s forwards; }
 @keyframes lf-ul-q { 0% { opacity: 0; transform: scale(.7); } 100% { opacity: .9; transform: none; } }
 .lf-ul.is-land .lf-ul-q { animation: lf-ul-qout .4s ease-out forwards; }
 @keyframes lf-ul-qout { 0% { opacity: .9; transform: none; } 100% { opacity: 0; transform: scale(2.1); } }
 .lf-ul-tx { position: relative; z-index: 3; width: min(360px, 100%); margin: 0 auto; padding: 0 24px calc(env(safe-area-inset-bottom, 0px) + 34px); text-align: center; visibility: hidden; } .lf-ul.is-land .lf-ul-tx { visibility: visible; }
 .lf-ul-tx > * { opacity: 0; transform: translateY(14px); } .lf-ul.is-land .lf-ul-tx > * { animation: lf-ul-up .5s cubic-bezier(.2, .8, .3, 1) var(--dl, .5s) both; }
-.lf-ul-tx .lf-ul-k { font-size: 13px; font-weight: 700; color: var(--c); display: inline-flex; align-items: center; gap: 6px; --dl: .5s; }
+.lf-ul-tx .lf-ul-k { font-size: 13px; font-weight: 600; color: var(--c); display: inline-flex; align-items: center; gap: 6px; --dl: .5s; }
 .lf-ul-k i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
-.lf-ul-tx .lf-ul-n { text-wrap: balance; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.12; margin: 6px 0 6px; color: #fff; --dl: .58s; }
+.lf-ul-tx .lf-ul-n { text-wrap: balance; font-size: 30px; font-weight: 650; letter-spacing: -.02em; line-height: 1.12; margin: 6px 0 6px; color: #fff; --dl: .58s; }
 .lf-ul-tx .lf-ul-d { font-size: 15px; line-height: 1.4; color: #b4b4be; margin: 0 0 6px; --dl: .68s; }
 .lf-ul-tx .lf-ul-also { font-size: 13px; line-height: 1.4; color: #a2a2ad; margin: 0; --dl: .78s; }
 .lf-ul-tx .lf-ul-b { display: flex; gap: 8px; justify-content: center; margin-top: 20px; --dl: .95s; }
@@ -1299,7 +1290,7 @@ button.lf-su-r { cursor: pointer; }
 .lf-burst u.is-lt { background: color-mix(in srgb, var(--log) 55%, #fff); }
 .lf-burst u.is-sq { width: 7px; height: 7px; border-radius: 50%; }
 @keyframes lf-conf { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 30% { opacity: 1; transform: translate(calc(var(--dx) * .6), var(--up)) rotate(calc(var(--rot) * .3)); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--fall)) rotate(var(--rot)); } }
-.lf-burst b { position: absolute; left: 0; top: -34px; transform: translateX(-50%); font-size: 15px; font-weight: 800; letter-spacing: .04em; color: var(--on-log); background: var(--log-g, var(--log)); padding: 3px 10px; border-radius: 999px; animation: lf-prpop .9s cubic-bezier(.2,.9,.3,1.3) forwards; white-space: nowrap; }
+.lf-burst b { position: absolute; left: 0; top: -34px; transform: translateX(-50%); font-size: 15px; font-weight: 650; letter-spacing: .04em; color: var(--on-log); background: var(--log-g, var(--log)); padding: 3px 10px; border-radius: 999px; animation: lf-prpop .9s cubic-bezier(.2,.9,.3,1.3) forwards; white-space: nowrap; }
 @keyframes lf-burst { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
 @keyframes lf-prpop { 0% { transform: translateX(-50%) scale(.4); opacity: 0; } 25% { transform: translateX(-50%) scale(1.15); opacity: 1; } 70% { transform: translateX(-50%) translateY(-6px) scale(1); opacity: 1; } 100% { transform: translateX(-50%) translateY(-14px) scale(1); opacity: 0; } }
 .lf-fin { text-align: center; padding-top: 8px; }
@@ -1307,9 +1298,9 @@ button.lf-su-r { cursor: pointer; }
 .lf-fin-ok .lf-ic { width: 40px; height: 40px; stroke-width: 2.8; }
 @keyframes lf-finok { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .lf-fin .lf-cap { margin: 0 0 4px; }
-.lf-fin h3 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.lf-fin h3 { margin: 0; font-size: 26px; font-weight: 650; letter-spacing: -.02em; }
 .lf-fin-d { color: var(--dim); font-size: 14px; margin: 4px 0 18px; }
-.lf-fin-vol { font-size: 54px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.lf-fin-vol { font-size: 54px; font-weight: 650; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .lf-fin-vol small { white-space: nowrap; font-size: 18px; font-weight: 600; color: var(--dim); margin-left: 4px; letter-spacing: 0; }
 .lf-fin-u { color: var(--dim); font-size: 13px; margin: 6px 0 18px; }
 .lf-fin-u.is-up { color: var(--good); font-weight: 600; }
@@ -1322,8 +1313,6 @@ button.lf-su-r { cursor: pointer; }
 #lfFin:not(.is-rev) .lf-sum { gap: 0; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 #lfFin:not(.is-rev) .lf-sum div { padding: 0; border-radius: 0; background: none !important; box-shadow: none !important; } #lfFin:not(.is-rev) .lf-sum b { font-size: 18px; } #lfFin:not(.is-rev) .lf-sum span { font-size: 13px; }
 #lfFin:not(.is-rev) .lf-fin-l { margin-top: 22px; } #lfFin:not(.is-rev) .lf-fin-l > .lf-cap { margin: 0 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
-/* SOLID, not glass: on a light page the dark behind came through and the whole screen read as grey, and on a dark one the page's own words showed under the buttons */
-.lf-sheet:has(.lf-feel), .lf-sheet.lf-exd, .lf-sheet:has(.lf-cy-sec) { background: color-mix(in srgb, var(--sheet) 58%, #000) !important; }
 .lf-fin.is-rev { padding-top: 0; text-align: left; }
 .lf-fin.is-rev .lf-fin-ok { display: none; }
 .lf-fin.is-rev .lf-fin-d { margin: 0 0 12px; }
@@ -1437,7 +1426,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .fr-lg-r { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 14px; padding: 3px 0; }
 .fr-lg-r i { width: 10px; height: 10px; border-radius: 50%; background: var(--rc); }
 .fr-lg-r span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fr-lg-r b { font-size: 12px; font-weight: 700; color: var(--dim); }
+.fr-lg-r b { font-size: 12px; font-weight: 600; color: var(--dim); }
 .fr-lg-r.is-pass { position: relative; z-index: 1; border-radius: 8px; animation: fr-pass 1.1s cubic-bezier(.2, .8, .2, 1); }
 .fr-lg-r.is-passed { animation: fr-passed 1.1s cubic-bezier(.2, .8, .2, 1); }
 @keyframes fr-pass { 0% { transform: translateY(calc(var(--n) * var(--rh))); background: transparent; } 45% { background: color-mix(in srgb, var(--rc) 22%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--rc) 45%, transparent); } 100% { transform: none; background: transparent; box-shadow: none; } }
@@ -1512,7 +1501,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 #frBoard .lf-coin img { filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)) !important; }
 /* EVERY MEDAL HERE IS LIT, and in its tier's colour, on report: the 3D ones and the Christmas ones had no light at all beside a flat one that did. One still light each, the same size for all of them, small enough to stay in the card. */
 #frBoard .lf-coin[class*="rar-"]::before { content: ''; display: block; position: absolute; inset: -34%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 78%, transparent), color-mix(in srgb, var(--gc) 34%, transparent) 55%, transparent); -webkit-mask: none; mask: none; filter: none; opacity: 1; animation: none; }
-#frBoard .fr-wk { display: block; font-weight: 700; font-size: 15px; line-height: 1.25; white-space: nowrap; }
+#frBoard .fr-wk { display: block; font-weight: 600; font-size: 15px; line-height: 1.25; white-space: nowrap; }
 #frBoard .fr-wk s { text-decoration: none; font-weight: 600; color: var(--dim); }
 .fr-strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .fr-strip i { height: 5px; border-radius: 9px; background: var(--mark-off); }
@@ -1551,12 +1540,12 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 #lfThemes > i:not(.lf-wh-nk) { background-size: 320% 100% !important; animation: lf-thsh 8s ease-in-out infinite alternate; }
 @keyframes lf-thsh { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) { #lfThemes > i { animation-name: none !important; } }
-.lf-wh-cap { margin: 10px 0 0; text-align: center; font-size: 14px; font-weight: 700; color: var(--dim); }
+.lf-wh-cap { margin: 10px 0 0; text-align: center; font-size: 14px; font-weight: 600; color: var(--dim); }
 .lf-pgic { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 2px 0 14px; }
 .lf-pgic button { aspect-ratio: 1; border-radius: 14px; background: rgba(255,255,255,.06); color: var(--ink, #fff); display: grid; place-items: center; padding: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
 .lf-pgic button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .lf-pgic button[aria-pressed="true"] { color: var(--bg); background: var(--ink, #fff); box-shadow: none; }
-.lf-nkp { display: inline-flex; align-items: center; font-style: normal; font-size: 11px; font-weight: 700; line-height: 16px; padding: 0 7px; border-radius: 999px; color: var(--log); background: color-mix(in srgb, var(--log) 18%, var(--card, #161619)); pointer-events: none; vertical-align: 1px; }
+.lf-nkp { display: inline-flex; align-items: center; font-style: normal; font-size: 11px; font-weight: 600; line-height: 16px; padding: 0 7px; border-radius: 999px; color: var(--log); background: color-mix(in srgb, var(--log) 18%, var(--card, #161619)); pointer-events: none; vertical-align: 1px; }
 .lf-bdi { position: relative; }
 .lf-bdi > .lf-nkp { position: absolute; top: -2px; left: calc(50% + 14px); box-shadow: 0 0 0 2px var(--bg, #000); }
 .rk-o { position: relative; }
@@ -1569,12 +1558,12 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
   .lf-bopts.is-one .lf-bshow { gap: 6px; font-size: 12px; white-space: nowrap; flex: none; }
   .lf-bopts.is-one .lf-nkc { padding: 0 10px; white-space: nowrap; }
 }
-.lf-nkc { min-height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--log); background: color-mix(in srgb, var(--log) 18%, var(--card, #161619)); }
+.lf-nkc { min-height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--log); background: color-mix(in srgb, var(--log) 18%, var(--card, #161619)); }
 .lf-nkc[hidden], .lf-nkp[hidden] { display: none; }
 .lf-nkp.is-row { margin-left: 8px; vertical-align: 2px; }
 .lf-frlive { flex: 0 0 100%; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 12px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600; text-align: left; }
 .lf-frlive span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lf-frlive em { font-style: normal; color: var(--dim); font-weight: 700; }
+.lf-frlive em { font-style: normal; color: var(--dim); font-weight: 600; }
 .lf-frlive.is-n em { color: var(--ink); background: var(--card2); border-radius: 999px; padding: 2px 9px; }
 .lf-frlive[hidden] { display: none; }
 /* training together: whose set it is. Two names and one thin line, always in your accent */
@@ -1628,12 +1617,12 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cyday-i { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .lf-cyday-n { margin: 0; font-size: 14px; color: var(--dim); }
 .lf-cytr { padding: 16px; }
-.lf-cytr b { display: block; margin: 6px 0 4px; font-size: 17px; font-weight: 700; }
+.lf-cytr b { display: block; margin: 6px 0 4px; font-size: 17px; font-weight: 600; }
 .lf-cytr p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--dim); }
 .lf-cy-l.is-sx { display: flex; justify-content: space-between; gap: 12px; } .lf-cy-l.is-sx span { font-weight: 500; }
 .lf-cyx { margin-top: 10px; display: grid; gap: 6px; } .lf-cyx[hidden] { display: none; } .lf-cyx p, .lf-cytr .lf-cyx p, .lf-cy-re .lf-cyx p { margin: 0; font-size: 14px; line-height: 1.4; } .lf-cyx strong { font-weight: 650; color: var(--ink); }
 .lf-cytr-b { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
-.lf-cytr-b em { font-style: normal; font-weight: 700; color: color-mix(in srgb, var(--cyo) 62%, var(--ink)); text-align: right; }
+.lf-cytr-b em { font-style: normal; font-weight: 600; color: color-mix(in srgb, var(--cyo) 62%, var(--ink)); text-align: right; }
 .lf-cy-tip { margin: 12px 16px 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
 .lf-cy-tip[hidden] { display: none; }
 .lf-cy-act { display: flex; gap: 10px; padding: 12px 16px 16px; }
@@ -1664,7 +1653,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cy-re { margin-top: 18px; padding: 14px 0 0; border-top: 1px solid var(--line); } .lf-cy-re[hidden] { display: none; }
 .lf-cy-hl { margin: 2px 0 6px; font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--cy) 60%, var(--ink)); }
 .lf-cy-top { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; margin: -4px 0 -4px; padding: 0 14px; border: 0; background: none; color: var(--dim); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; } .lf-cy-top span { flex: 1; min-width: 0; } .lf-cy-top .lf-cym { position: static; flex: none; background: var(--cy); } .lf-cy-top .lf-ic { flex: none; color: var(--dim); }
-.lf-cy-re b { display: block; margin-top: 4px; font-size: 15px; font-weight: 700; } .lf-cy-re p { margin: 3px 0 0; font-size: 14px; line-height: 1.4; color: color-mix(in srgb, var(--dim) 40%, var(--ink)); }
+.lf-cy-re b { display: block; margin-top: 4px; font-size: 15px; font-weight: 600; } .lf-cy-re p { margin: 3px 0 0; font-size: 14px; line-height: 1.4; color: color-mix(in srgb, var(--dim) 40%, var(--ink)); }
 .lf-cy-g { display: grid; gap: 8px; } .lf-cy-g.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lf-cy-g.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .lf-cy-g .lf-pill { min-width: 0; min-height: 44px; padding: 0 2px; border-radius: 12px; font-size: 12.5px; letter-spacing: -.01em; line-height: 1.15; text-align: center; white-space: normal; }
 .lf-cy-l { margin: 18px 0 8px; } .lf-feel { margin-top: 18px; text-align: left; } .lf-feel .lf-lab { margin: 0 0 10px; }
@@ -1713,7 +1702,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cyc-g svg { display: block; overflow: visible; }
 .lf-cyc-band { fill: var(--ink); opacity: .08; } .lf-cyc-line { fill: none; stroke: var(--dim); stroke-width: 2; stroke-linecap: round; }
 .lf-cyc-dot { fill: var(--ink); } .lf-cyc-ring { fill: var(--cy); opacity: .22; } .lf-cyc-hot { fill: var(--cy); }
-.lf-cyc-note { font-size: 10.5px; font-weight: 700; fill: var(--cy-i); } .lf-cyc-x { font-size: 10px; fill: var(--dim); }
+.lf-cyc-note { font-size: 10.5px; font-weight: 600; fill: var(--cy-i); } .lf-cyc-x { font-size: 10px; fill: var(--dim); }
 .lf-cyc-c { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: var(--dim); } .lf-cyc-h { margin: 14px 0 4px; }
 .lf-cyk { padding: 2px 0 0; } .lf-cyk-r { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
 .lf-cyk-r > span { width: 128px; flex: none; font-size: 14px; } .lf-cyk-r em { width: 40px; flex: none; text-align: right; font-style: normal; font-size: 13px; color: var(--dim); }
@@ -1804,7 +1793,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-sh-hd .lf-ed-open { color: var(--ink); }
 .lf-set.is-hd { min-height: 20px; font-size: 10px; color: var(--quiet); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .lf-set.is-hd span:not(:first-child) { text-align: center; }
-.lf-set .lf-sn { font-weight: 700; color: var(--dim); text-align: center; font-size: 12.5px; }
+.lf-set .lf-sn { font-weight: 600; color: var(--dim); text-align: center; font-size: 12.5px; }
 .lf-set .lf-prev { font-size: 12px; color: var(--quiet); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lf-set input {
   width: 100%; height: 34px; border-radius: 10px; background: var(--card2); border: 1px solid transparent;
@@ -1834,7 +1823,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 @media (prefers-reduced-motion: reduce) { .lf-set.is-pop, .lf-set.is-pop .lf-chk span, .lf-set.is-pop .lf-chk path { animation: none; stroke-dashoffset: 0; } .lf-ex-pb i { transition: none; } }
 .lf-set.is-wu .lf-wu-n, .lf-set.is-drop .lf-dr-n { display: inline-flex; align-items: center; justify-content: center; line-height: 1; text-align: center; }
 .lf-set.is-drop .lf-dr-n svg { width: 15px; height: 15px; display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.lf-set.is-wu .lf-wu-n { appearance: none; border: 0; padding: 0; width: 26px; height: 26px; border-radius: 8px; font: inherit; font-size: 11px; font-weight: 800; color: #fff; background: rgba(255,255,255,.16); cursor: pointer; }
+.lf-set.is-wu .lf-wu-n { appearance: none; border: 0; padding: 0; width: 26px; height: 26px; border-radius: 8px; font: inherit; font-size: 11px; font-weight: 650; color: #fff; background: rgba(255,255,255,.16); cursor: pointer; }
 .lf-set.is-wu .lf-prev { font-size: 11px; color: var(--dim); }
 .lf-set.is-wu.is-done .lf-chk span { background: #fff; color: #111; }
 .lf-set.is-wu.is-done input { background: rgba(255,255,255,.1); }
@@ -1845,7 +1834,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 :root[data-mode="light"] .lf-set.is-wu.is-done input { background: #fff; }
 :root[data-mode="light"] .lf-ex-ft button.lf-wu-add { color: #111; background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
 .lf-wu-l { margin: 2px 0 2px; display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--quiet); }
-.lf-wu-l i { font-style: normal; font-size: 10px; font-weight: 800; color: #fff; background: rgba(255,255,255,.16); border-radius: 5px; padding: 1px 5px; }
+.lf-wu-l i { font-style: normal; font-size: 10px; font-weight: 650; color: #fff; background: rgba(255,255,255,.16); border-radius: 5px; padding: 1px 5px; }
 .lf-ex { overflow: clip; }
 /* THE WORKOUT GUIDE: a short film made of the real rows, with a finger doing what you would do */
 .lf-howto { display: flex; flex: none; align-items: center; gap: 6px; height: 44px; padding: 0 6px; font-size: 13px; font-weight: 600; color: var(--log-i); white-space: nowrap; }
@@ -1861,7 +1850,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-tr-stage .tr-pk .lf-sspk-n { margin: 0 0 8px; }
 .lf-tr-stage .tr-pk .lf-field { margin: 0 0 8px; height: 40px; }
 .lf-tr-stage .tr-pk .lf-li { margin-bottom: 6px; }
-.lf-tr-stage .tr-pk-t { display: block; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.lf-tr-stage .tr-pk-t { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
 .lf-tr-stage .tr-pick { box-shadow: 0 0 0 2px var(--log); }
 .lf-tr-f { position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.45); border: 2px solid rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(0,0,0,.45); transition: transform .6s cubic-bezier(.4, 0, .2, 1), scale .2s, background .2s; z-index: 3; }
 .lf-tr-f.is-tap { scale: .72; background: rgba(255,255,255,.9); }
@@ -1883,7 +1872,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 
 .lf-set.is-sw, .lf-ssr.is-sw { position: relative; touch-action: pan-y; }
 .lf-set.is-sw::after, .lf-ssr.is-sw::after { content: 'Remove'; position: absolute; top: 2px; bottom: 2px; left: calc(100% + 10px); width: 120px; border-radius: 12px; display: flex; align-items: center; padding-left: 16px;
-  font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(90deg, #ff453a, #ff2d55); opacity: var(--sw, 0); box-shadow: 0 0 calc(var(--sw, 0) * 22px) rgba(255,69,58,.6); pointer-events: none; }
+  font-size: 13px; font-weight: 600; color: #fff; background: linear-gradient(90deg, #ff453a, #ff2d55); opacity: var(--sw, 0); box-shadow: 0 0 calc(var(--sw, 0) * 22px) rgba(255,69,58,.6); pointer-events: none; }
 .lf-set.is-drag, .lf-ssr.is-drag { transition: none; }
 .lf-set.is-back, .lf-ssr.is-back { transition: transform .26s cubic-bezier(.3, 1.5, .5, 1); }
 .lf-set.is-gone, .lf-ssr.is-gone { pointer-events: none; overflow: hidden; animation: lf-swgone .42s cubic-bezier(.5, 0, .75, 0) forwards; }
@@ -1895,7 +1884,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
   100% { transform: translateX(-110%) scale(.8); opacity: 0; max-height: 0; min-height: 0; margin: 0; padding: 0; } }
 @media (prefers-reduced-motion: reduce) { .lf-set.is-gone, .lf-ssr.is-gone { animation-duration: .01s; } .lf-set.is-back, .lf-ssr.is-back { transition: none; } }
 .lf-set.is-drop { min-height: 40px; }
-.lf-set.is-drop .lf-dr-n { appearance: none; border: 0; padding: 0; width: 26px; height: 26px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 800; color: #fff; background: #000; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); cursor: pointer; }
+.lf-set.is-drop .lf-dr-n { appearance: none; border: 0; padding: 0; width: 26px; height: 26px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 650; color: #fff; background: #000; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); cursor: pointer; }
 .lf-set.is-drop .lf-prev { font-size: 11px; color: var(--dim); }
 .lf-set.is-drop.is-done .lf-chk span { background: #000; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
 .lf-set.is-drop.is-done input { background: #000; color: #fff; }
@@ -1903,13 +1892,13 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-bcol { margin: 18px 2px 10px; }
 .lf-bcol:first-child { margin-top: 4px; }
 .lf-bcol-t { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.lf-bcol h4 { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--cc) 70%, var(--ink)); }
+.lf-bcol h4 { margin: 0; font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--cc) 70%, var(--ink)); }
 .lf-bcol-t span { font-size: 12px; color: var(--quiet); }
 .lf-bcol > i { display: block; height: 3px; margin-top: 6px; border-radius: 3px; background: var(--card3); overflow: hidden; }
 .lf-bcol > i i { display: block; height: 100%; border-radius: inherit; background: var(--cc); box-shadow: 0 0 8px color-mix(in srgb, var(--cc) 60%, transparent); }
-.lf-set .lf-sn.is-pr { color: var(--today-ink); font-size: 11px; font-weight: 800; letter-spacing: .02em; }
+.lf-set .lf-sn.is-pr { color: var(--today-ink); font-size: 11px; font-weight: 650; letter-spacing: .02em; }
 /* a rep record's mark: smaller than a PR, in a pill of its own */
-.lf-set .lf-sn.is-rp { justify-self: center; padding: 2px 5px; border-radius: 6px; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; color: var(--today-ink); background: color-mix(in srgb, var(--log) 16%, transparent); }
+.lf-set .lf-sn.is-rp { justify-self: center; padding: 2px 5px; border-radius: 6px; font-size: 9.5px; font-weight: 650; letter-spacing: .04em; color: var(--today-ink); background: color-mix(in srgb, var(--log) 16%, transparent); }
 .lf-rpb .lf-wave { animation-duration: .55s; }
 .lf-rpb b { font-size: 12px; padding: 2px 9px; top: -30px; }
 .lf-rpb i { width: 6px; height: 6px; left: -3px; top: -3px; }
@@ -1919,7 +1908,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 /* the calisthenics list is one surface: its rows are not cards */
 .lf-sheet.lf-session #lfExList.is-cal .lf-ex.is-cal { background: none !important; }
 .lf-sheet.lf-session .lf-ex .lf-set:not(.is-done) input { background: color-mix(in srgb, var(--bg) 55%, transparent); }
-.lf-session .lf-ex-hd button.lf-ex-n { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.lf-session .lf-ex-hd button.lf-ex-n { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
 .lf-session .lf-set input { font-weight: 600; }
 .lf-session .lf-ex.is-fold .lf-ex-hd button.lf-ex-n { font-size: 15px; font-weight: 600; }
 .lf-session .lf-chk span { width: 30px; height: 30px; border-radius: 50%; }
@@ -1941,7 +1930,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-ssc-rs { margin-top: 6px; }
 .lf-ssr { position: relative; display: flex; align-items: center; gap: 8px; padding-left: 30px; margin-bottom: 10px; }
 .lf-ssr::before { content: ''; position: absolute; left: 10px; top: 14px; bottom: 14px; width: 2px; background: var(--mark-off); }
-.lf-ssr-n { position: absolute; left: 0; top: 50%; margin-top: -11px; width: 22px; height: 22px; border-radius: 50%; background: var(--card2); color: var(--dim); display: grid; place-items: center; font-size: 12px; font-weight: 700; z-index: 1; }
+.lf-ssr-n { position: absolute; left: 0; top: 50%; margin-top: -11px; width: 22px; height: 22px; border-radius: 50%; background: var(--card2); color: var(--dim); display: grid; place-items: center; font-size: 12px; font-weight: 600; z-index: 1; }
 .lf-ssr.is-done .lf-ssr-n { background: var(--ink); color: var(--on-ink); }
 .lf-ssr-rows { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .lf-ssr-x { margin-top: -2px; font-size: 11px; color: var(--dim); }
@@ -1964,7 +1953,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 /* ── summary ── */
 .lf-sum { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 10px; margin: 6px 0 4px; }
 .lf-sum div { background: var(--card); border-radius: 16px; padding: 12px; text-align: center; }
-.lf-sum b { display: block; font-size: 16px; font-weight: 700; }
+.lf-sum b { display: block; font-size: 16px; font-weight: 600; }
 .lf-sum span { font-size: 11px; color: var(--dim); }
 .lf-wo-ex { margin-top: 14px; }
 /* NEXT TIME: the lift on the left, what to do on the right in one figure, a hairline between. The lifts to add weight to are in the good colour. */
@@ -1972,11 +1961,11 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-nx:first-of-type { border-top: 0; }
 .lf-nx b { display: block; font-weight: 600; font-size: 15px; }
 .lf-nx span { display: block; font-size: 12px; color: var(--dim); margin-top: 2px; }
-.lf-nx em { font-style: normal; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lf-nx em { font-style: normal; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lf-nx.is-up em { color: var(--good); }
 .lf-wo-ex b { font-weight: 600; }
 .lf-wo-ex div { font-size: 12.5px; color: var(--dim); margin-top: 4px; font-variant-numeric: tabular-nums; }
-.lf-hero { font-size: 40px; font-weight: 800; letter-spacing: -.03em; line-height: 1; margin-top: 4px; }
+.lf-hero { font-size: 40px; font-weight: 650; letter-spacing: -.03em; line-height: 1; margin-top: 4px; }
 .lf-hero + p { margin: 6px 0 0; font-size: 15px; font-weight: 600; }
 
 .lf-pick-h { padding: 14px 2px 2px; }
@@ -2011,7 +2000,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-sdot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--card), 0 0 12px color-mix(in srgb, var(--ink) 60%, transparent); pointer-events: none; }
 .lf-scr-t { position: absolute; top: 0; padding: 6px 10px; border-radius: 12px; background: rgba(28, 28, 32, .94); color: #fff; font-size: 11px; line-height: 1.3; text-align: left; white-space: nowrap; pointer-events: none;
   box-shadow: 0 8px 22px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .08); z-index: 2; }
-.lf-scr-t b { display: block; font-size: 15px; font-weight: 700; color: #fff; }
+.lf-scr-t b { display: block; font-size: 15px; font-weight: 600; color: #fff; }
 .lf-scr-t span { color: rgba(255, 255, 255, .7); }
 /* a label under the finger would fight the readout, so they step aside */
 .lf-scrub.is-on .lf-vs-v { opacity: 0; transition: opacity .15s; }
@@ -2048,18 +2037,18 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-lvc b { flex: none; font-size: 15px; font-weight: 650; line-height: 1; white-space: nowrap; } .lf-lvc em { flex: none; font-style: normal; font-size: 13px; line-height: 1; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lf-lvc-b, .lf-lvs-bar { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; } .lf-lvc-b { flex: 1; min-width: 24px; } .lf-lvc-b i, .lf-lvs-bar i { display: block; height: 100%; border-radius: 2px; }
 .fr-t > b:has(.fr-em) { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; } .fr-em { display: inline-flex; flex: none; margin: -4px 0; }
-.fr-lvr { display: flex; align-items: center; gap: 10px; margin: 8px 0 6px; } .fr-lvr > span { flex: none; display: block; width: 34px; height: 34px; } .fr-lvr > div { min-width: 0; display: grid; gap: 6px; } .fr-lvr b { font-size: 15px; font-weight: 700; line-height: 1.1; } .fr-lvb { width: 140px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; } .fr-lvb i { display: block; height: 100%; border-radius: 2px; }
-.lf-lvs-h { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; } .lf-lvs-h > span { flex: none; width: 64px; height: 64px; display: block; } .lf-lvs-h b { display: block; font-size: 22px; font-weight: 700; } .lf-lvs-h i { font-style: normal; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.fr-lvr { display: flex; align-items: center; gap: 10px; margin: 8px 0 6px; } .fr-lvr > span { flex: none; display: block; width: 34px; height: 34px; } .fr-lvr > div { min-width: 0; display: grid; gap: 6px; } .fr-lvr b { font-size: 15px; font-weight: 600; line-height: 1.1; } .fr-lvb { width: 140px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; } .fr-lvb i { display: block; height: 100%; border-radius: 2px; }
+.lf-lvs-h { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; } .lf-lvs-h > span { flex: none; width: 64px; height: 64px; display: block; } .lf-lvs-h b { display: block; font-size: 22px; font-weight: 600; } .lf-lvs-h i { font-style: normal; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
 .lf-lvs-bar { margin: 0 0 18px; }
 /* ON A ROLL, on the friends board only: two or more weeks in a row ahead of your friends and your XP boost is written beside your emblem, as 3x, with a light pulsing behind it. Gold at two and three weeks, pink from four, the top tier's colour. The light is a ring that breathes in opacity and size and nothing else. The figure is the ink, so it reads on its own glow in both faces. */
-.fr-roll { position: relative; display: inline-flex; align-items: center; flex: none; padding: 0 3px; font-size: 13px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; } .fr-roll.is-gold { --roll: var(--rt-l); } .fr-roll.is-pink { --roll: var(--rt-m); }
+.fr-roll { position: relative; display: inline-flex; align-items: center; flex: none; padding: 0 3px; font-size: 13px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; } .fr-roll.is-gold { --roll: var(--rt-l); } .fr-roll.is-pink { --roll: var(--rt-m); }
 .fr-roll::before { content: ''; position: absolute; inset: -9px -11px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--roll) 72%, transparent), transparent 80%); animation: lfRoll 1.8s ease-in-out infinite; } .fr-roll > i { position: relative; font-style: normal; color: var(--ink); }
-.lf-hidq { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--dim); font-size: 30px; font-weight: 700; -webkit-tap-highlight-color: transparent; }
+.lf-hidq { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--dim); font-size: 30px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
 @keyframes lfRoll { 0%, 100% { opacity: .4; transform: scale(.88); } 50% { opacity: 1; transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .fr-roll::before { animation: none; opacity: .75; } }
 .lf-lvs-tl { padding: 4px 16px; } .lf-lvs-t { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; } .lf-lvs-t > span { flex: none; display: block; width: 30px; height: 30px; } .lf-lvs-t b { flex: 1; font-size: 15px; font-weight: 500; color: var(--dim); } .lf-lvs-t i { font-style: normal; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; } .lf-lvs-t.is-cur b { font-weight: 650; color: var(--ink); } .lf-lvs-t.is-cur i { color: var(--ink); }
 .lf-lvs-f { margin-top: 12px; padding: 0 16px; } .lf-lvs-f .lf-fold-b { padding: 0; } .lf-lvs-f .lf-cap { font-size: 15px; font-weight: 600; color: var(--ink); } .lf-lvs-how[hidden] { display: none; } .lf-lvs-how { padding-bottom: 8px; }
-.lf-lvs-s { margin: 18px 0 6px; } .lf-lvs-l > div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; font-size: 15px; } .lf-lvs-l > div + div { border-top: 1px solid var(--hair); } .lf-lvs-l span { min-width: 0; } .lf-lvs-l b { flex: none; font-weight: 700; white-space: nowrap; }
+.lf-lvs-s { margin: 18px 0 6px; } .lf-lvs-l > div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; font-size: 15px; } .lf-lvs-l > div + div { border-top: 1px solid var(--hair); } .lf-lvs-l span { min-width: 0; } .lf-lvs-l b { flex: none; font-weight: 600; white-space: nowrap; }
 .lf-coin.rar-c { --gc: #9aa0aa; --gr: 6px; --ga: 22%; } .lf-coin.rar-u { --gc: #2ee68a; --gr: 9px; --ga: 40%; } .lf-coin.rar-r { --gc: #3d9bff; --gr: 11px; --ga: 50%; }
 .lf-coin.rar-e { --gc: #a259ff; --gr: 13px; --ga: 58%; } .lf-coin.rar-l { --gc: #ffc02e; --gr: 15px; --ga: 62%; } .lf-coin.rar-m { --gc: #ff4f8b; } .lf-coin.rar-x { --gc: #f2b94a; --gr: 5px; --ga: 45%; } .lf-coin.rar-h { --gc: #d946ef; --gr: 13px; --ga: 55%; } .lf-coin.rar-o { --gc: #ff7a1a; } .lf-coin.rar-g { --gc: #19e07c; }
 .lf-coin[class*="rar-"]:not(.is-fx) img { filter: drop-shadow(0 0 var(--gr) var(--gc)) drop-shadow(0 0 calc(var(--gr) * 2) color-mix(in srgb, var(--gc) 55%, transparent)) drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
@@ -2177,7 +2166,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-qa { display: grid; gap: 10px; } .lf-tgc + .lf-qa { margin-top: -12px; }
 .lf-qsp, .lf-q2b { background: var(--card); box-shadow: var(--card-shadow); border: 0; color: var(--ink); font: inherit; text-align: left; }
 .lf-qsp { display: block; width: 100%; padding: 16px 18px; border-radius: 24px; } .lf-qsp small { display: block; font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--dim); }
-.lf-qsp > b { display: block; margin: 4px 0 14px; font-size: 24px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.lf-qsp > b { display: block; margin: 4px 0 14px; font-size: 24px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .lf-qwk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 11px; font-weight: 600; line-height: 1.2; color: var(--dim); }
 .lf-qwk i { display: block; height: 6px; margin-bottom: 7px; border-radius: 9px; background: var(--mark-off); } .lf-qwk .is-on { color: var(--ink); } .lf-qwk .is-on i { background: var(--log); }
 .lf-q2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -2203,7 +2192,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .tu-pg { position: absolute; inset: 0; padding: 14px 12px 0; background: var(--bg); } .tu-pg .lf-h1 { font-size: 20px; margin: 2px 4px 11px; }
 .tu-pg.is-c { display: flex; flex-direction: column; justify-content: center; padding-bottom: 14px; } .tu-pg.is-c > .lf-ex:last-of-type { margin-bottom: 0; } .tu-pg.is-c > .lf-ex + .tu-rest { margin-top: 9px; }
 @keyframes tu-in { from { opacity: 0; transform: translateY(8px); } }
-.tu-cap { height: 84px; margin-top: 12px; } .tu-cap b { display: block; font-size: 18px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; } .tu-cap p { margin: 5px 0 0; font-size: 15px; line-height: 1.38; color: var(--dim); }
+.tu-cap { height: 84px; margin-top: 12px; } .tu-cap b { display: block; font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; } .tu-cap p { margin: 5px 0 0; font-size: 15px; line-height: 1.38; color: var(--dim); }
 .tu-seg { display: flex; gap: 6px; margin: -4px 0 8px; } .tu-seg button { flex: 1; position: relative; height: 24px; padding: 0; border: 0; background: none; } .tu-seg button::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 4px; border-radius: 9px; background: var(--mark-off); transition: background .25s; } .tu-seg button.is-on::before { background: var(--log); } .tu-seg button::after { content: ''; position: absolute; inset: -10px 0; }
 /* the finger, and a ring round what it is about to press */
 .tu-f { position: absolute; left: 0; top: 0; z-index: 12; width: 38px; height: 38px; margin: -19px 0 0 -19px; opacity: 0; transition: transform .5s cubic-bezier(.3, .1, .2, 1), opacity .24s ease; will-change: transform, opacity; }
@@ -2211,10 +2200,10 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .tu-o { position: absolute; left: 0; top: 0; z-index: 11; box-shadow: 0 0 0 2.5px var(--log); opacity: 0; transition: opacity .22s ease; } .tu-o.is-on { opacity: .95; }
 .tu-bar { position: absolute; left: 28px; right: 28px; bottom: 10px; display: flex; justify-content: space-between; padding: 5px; border-radius: 99px; background: var(--card2); box-shadow: inset 0 0 0 1px var(--line); } .tu-bar span { display: grid; place-items: center; width: 48px; height: 38px; border-radius: 99px; color: var(--dim); } .tu-bar span.is-on { background: var(--card3); color: var(--ink); } .tu-bar .lf-ic { width: 21px; height: 21px; }
 .tu-c { padding: 13px 14px; margin-bottom: 9px; border-radius: 20px; background: var(--card); box-shadow: var(--card-shadow); } .tu-c > small, .tu-sh small { font-size: 12px; font-weight: 500; color: var(--dim); }
-.tu-c > b { display: block; margin: 3px 0 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; } .tu-c .lf-go { height: 44px; margin-top: 13px; font-size: 15px; } .tu-r { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tu-c > b { display: block; margin: 3px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; } .tu-c .lf-go { height: 44px; margin-top: 13px; font-size: 15px; } .tu-r { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tu-pg .lf-q2 { gap: 8px; } .tu-pg .lf-q2b { min-height: 47px; border-radius: 16px; padding: 0 13px; gap: 10px; } .tu-pg .lf-q2b b { font-size: 14px; } .tu-pg .lf-q2b .lf-ic { width: 21px; height: 21px; }
 .tu-sh { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 16px 14px 14px; border-radius: 26px 26px 0 0; background: var(--sheet, var(--card)); box-shadow: 0 -10px 34px rgba(0,0,0,.2), 0 0 0 1px var(--line); animation: tu-up .42s cubic-bezier(.22, .9, .3, 1) both; } .tu-sh.is-still { animation: none; } .tu-sh.is-off { z-index: 5; } .tu-sh.is-tall { top: 14px; } @keyframes tu-up { from { transform: translateY(104%); } }
-.tu-sh > b { display: block; margin: 0 4px 11px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; } .tu-sh .lf-btn { width: 100%; margin-top: 11px; min-height: 46px; } .tu-sh .lf-seg button { height: 34px; }
+.tu-sh > b { display: block; margin: 0 4px 11px; font-size: 18px; font-weight: 600; letter-spacing: -.01em; } .tu-sh .lf-btn { width: 100%; margin-top: 11px; min-height: 46px; } .tu-sh .lf-seg button { height: 34px; }
 .tu-ta { min-height: 88px; margin-top: 10px; padding: 13px 14px; border-radius: 18px; background: var(--card2); font-size: 16px; line-height: 1.4; color: var(--ink); } .tu-ta i { font-style: normal; color: var(--quiet); }
 .tu-l { display: flex; align-items: center; gap: 11px; min-height: 45px; padding: 7px 12px; margin-bottom: 6px; border-radius: 15px; background: var(--card2); } .tu-l > i { flex: none; width: 4px; height: 24px; border-radius: 9px; background: var(--log); } .tu-l span { flex: 1; min-width: 0; } .tu-l b { display: block; font-size: 14.5px; font-weight: 650; line-height: 1.2; } .tu-l small { display: block; margin-top: 2px; font-size: 12px; color: var(--dim); } .tu-l em { font-style: normal; font-size: 13px; color: var(--dim); } .tu-l em.is-up { padding: 3px 8px; border-radius: 99px; font-weight: 650; font-size: 12px; background: color-mix(in srgb, var(--log) 20%, transparent); color: var(--log-i); }
 .tu-say::before { content: ''; position: absolute; z-index: -1; inset: -400px; background: #000; opacity: .4; } .tu-say::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--ink); }
@@ -2250,7 +2239,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 /* the exercise menu, in the middle */
 .lf-xscr { position: fixed; inset: 0; z-index: 94; background: rgba(0,0,0,.55); animation: lf-dim .2s ease both; } @keyframes lf-dim { from { opacity: 0; } } body:has(.lf-xmenu.is-card) .lf-toast { z-index: 96; } .lf-xscr.is-out { opacity: 0; animation: none; transition: opacity .17s; }
 .lf-xmenu.is-card { left: 16px; right: 16px; top: 0; bottom: 0; margin: auto; width: auto; max-width: 400px; height: fit-content; padding: 18px 8px 16px; border-radius: 30px; background: var(--sheet); transform-origin: 50% 50%; box-shadow: 0 24px 70px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.1); }
-.lf-xmenu.is-card h2 { margin: 0 14px 12px; font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.lf-xmenu.is-card h2 { margin: 0 14px 12px; font-size: 17px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
 .lf-xm-c i { color: var(--ink) !important; } .lf-xmenu .lf-xm-c b { font-size: 12px; } .lf-xm-c svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lf-xm-c.is-bad i, .lf-xm-c.is-bad b { color: var(--bad) !important; } .lf-xm-c:disabled { opacity: .35; } .lf-xmenu .st-g { gap: 14px 4px; padding: 0; }
 /* one in the air, and the rest shut to their names */
@@ -2260,7 +2249,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-sheet.is-mid { left: 16px; right: 16px; top: 0; bottom: 0; margin: auto; width: auto; max-width: 400px; height: fit-content; max-height: calc(100dvh - var(--safe-t) - 48px); padding-bottom: 0; border-radius: 30px; opacity: 0; transform: scale(.93); transition: transform .24s var(--ease), opacity .2s var(--ease); box-shadow: 0 24px 70px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.1) !important; }
 .lf-sheet.is-mid.is-up { opacity: 1; transform: none; transition: transform .38s cubic-bezier(.26, 1.16, .44, 1), opacity .2s var(--ease); }
 /* solid, where a sheet is glass: a card in the middle has the list right behind it. And one card at a time: the icons step back while a small screen is over them, and come back as it goes. */
-.lf-sheet.is-mid { background: var(--sheet) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lf-sheet.is-mid { background-color: color-mix(in srgb, var(--card) 70%, var(--bg)) !important; }
 .lf-sheet.is-mid.is-up:has(~ .lf-sheet.is-mid.is-up) { opacity: 0; transform: scale(.96); }
 .lf-sheet.is-mid.is-drag { transition: none; } .lf-sheet.is-mid::after { display: none; }
 /* the body is as tall as what is in it, never a share of the card (the sheets' flex: 1): this card is held top and bottom, and an iPhone up to iOS 26.0 reads that share as nothing, so Settings opened as its title */
@@ -2296,12 +2285,12 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .fr-ban { position: relative; margin: 0 -20px 14px; padding: 26px 20px 18px; }
 .fr-ban::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--rc) 45%, transparent), transparent); }
 .fr-ban-h { display: flex; align-items: center; gap: 14px; }
-.fr-ban-av { width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 800; color: #0b0b0d; background: var(--rc);
+.fr-ban-av { width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 650; color: #0b0b0d; background: var(--rc);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--rc) 22%, transparent), 0 8px 26px color-mix(in srgb, var(--rc) 40%, transparent); }
 .fr-ban.is-live .fr-ban-av { animation: fr-av-live 1.8s ease-in-out infinite; }
 @keyframes fr-av-live { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--rc) 14%, transparent), 0 8px 30px color-mix(in srgb, var(--rc) 60%, transparent); } }
 .fr-ban-t { min-width: 0; }
-.fr-ban-t b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-ban-t b { display: block; font-size: 24px; font-weight: 650; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fr-ban-t .fr-ago { margin: 2px 0 0; }
 .fr-ban-sc { display: flex; justify-content: center; gap: 18px; margin-top: 18px; perspective: 600px; }
 .fr-ban-c { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 82px; text-align: center; }
@@ -2317,7 +2306,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .fr-vs-r { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; align-items: center; gap: 8px; }
 .fr-vs-r > b { font-size: 14px; font-weight: 600; color: var(--dim); }
 .fr-vs-r > b:first-child { text-align: left; } .fr-vs-r > b:last-child { text-align: right; }
-.fr-vs-r > b.is-win { color: var(--ink); font-weight: 800; }
+.fr-vs-r > b.is-win { color: var(--ink); font-weight: 650; }
 .fr-vs-m > span { display: block; text-align: center; font-size: 11px; color: var(--quiet); margin-bottom: 4px; }
 .fr-vs-t { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
 .fr-vs-t i { display: flex; height: 6px; border-radius: 6px; background: var(--card2); overflow: hidden; }
@@ -2379,7 +2368,7 @@ button.lf-vr { width: 100%; text-align: left; min-height: 32px; }
 .fr-live-b::after { content: ''; position: absolute; inset: -14px -10px -14px -4px; }
 .fr-live-b .lf-ic { width: 12px; height: 12px; margin-left: -2px; opacity: .8; }
 .fr-lv-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.fr-lv-h b { font-size: 19px; font-weight: 700; }
+.fr-lv-h b { font-size: 19px; font-weight: 600; }
 .fr-lv-h em { font-style: normal; font-size: 19px; font-weight: 600; color: var(--good); }
 .fr-lv-join { width: 100%; margin-top: 12px; }
 .fr-lv-join[hidden] { display: none; }
@@ -2395,7 +2384,7 @@ button.lf-vr { width: 100%; text-align: left; min-height: 32px; }
 .fr-lv-x.is-sel .fr-lv-tk { background: var(--log); color: var(--on-log, #000); box-shadow: none; }
 .fr-lv-n { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .fr-lv-n b { font-size: 15px; font-weight: 600; }
-.fr-lv-n span { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--today-ink); }
+.fr-lv-n span { font-size: 10.5px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--today-ink); }
 .fr-lv-n span:empty { display: none; }
 .fr-lv-s { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .fr-lv-q { font-style: normal; font-size: 13px; font-weight: 600; padding: 4px 9px; border-radius: 9px; background: color-mix(in srgb, var(--log) 16%, transparent); }
@@ -2403,9 +2392,9 @@ button.lf-vr { width: 100%; text-align: left; min-height: 32px; }
 .fr-lv-q.is-left { width: 30px; height: 26px; padding: 0; background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
 @media (prefers-reduced-motion: reduce) { .fr-lv * { transition: none; animation: none; } }
 /* what you wear: a title beside the name, a flair, a frame round the picture */
-.fr-ti { margin: 3px 0 0; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--dim); }
+.fr-ti { margin: 3px 0 0; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--dim); }
 .fr-ti[hidden] { display: none; }
-.fr-ti .tt { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.fr-ti .tt { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; }
 .tt em { font-style: normal; }
 .fr-ti .tt-creator { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: none; letter-spacing: .01em; font-size: 12px; padding: 4px 10px; border-radius: 6px; --tc: var(--rc, #3dffb0); color: color-mix(in srgb, var(--tc) 55%, #fff); background: color-mix(in srgb, var(--tc) 12%, #000); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 60%, transparent), 0 0 14px color-mix(in srgb, var(--tc) 35%, transparent); text-shadow: 0 0 7px color-mix(in srgb, var(--tc) 85%, transparent); animation: tt-glitch 8s steps(1) infinite; }
 .tt-creator em { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; max-width: 12ch; animation: tt-type 1.5s steps(11) 1 backwards; }
@@ -2698,7 +2687,7 @@ button.lf-vr { width: 100%; text-align: left; min-height: 32px; }
 .lf-cu-pv { display: flex; align-items: center; gap: 12px; padding: 4px 4px 2px; }
 .lf-cu-d { width: 14px; height: 14px; flex: none; border-radius: 50%; background: var(--pc, var(--log)); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--pc, var(--log)) 55%, transparent); }
 .lf-nmb { margin-top: 22px; }
-.lf-cu-pv b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+.lf-cu-pv b { font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
 .lf-cu-pv .fr-ti { margin: 0; }
 .lf-cu > .lf-card + .lf-card, .lf-cu > .lf-card + section { margin-top: 10px; }
 .rk-o.is-creator { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--log) 45%, transparent); }
@@ -2947,7 +2936,7 @@ button.lf-vr { width: 100%; text-align: left; min-height: 32px; }
 @keyframes stx { 0% { left: 0; opacity: 1; animation-timing-function: steps(12, end); } 86% { left: 100%; opacity: 1; } 96% { left: 100%; opacity: 0; } 100% { left: 0; opacity: 0; } }
 @keyframes sty { 0% { top: calc(var(--n) * 1px - 6px); animation-timing-function: steps(12, end); } 86%, 100% { top: -6px; } }
 @media (prefers-reduced-motion: reduce) { .tt-stair b, .tt-stair .st-d { animation: none; } .tt-stair .st-d { display: none; } }
-.fr-ti .zt em { position: relative; display: inline-block; font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.fr-ti .zt em { position: relative; display: inline-block; font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 .fr-ti .zt b { display: inline-block; white-space: pre; font-weight: inherit; font-size: inherit; }
 .fr-ti .zt .zi { width: 14px; height: 14px; flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .fr-ti .zt { gap: 6px; }
@@ -3390,7 +3379,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 @media (prefers-reduced-motion: reduce) { .lf-fl, .fr-ban-av::before, .fr-ban-av::after, .fm-em, .fm-em::after, .fm-em i, .tt-creator, .tt-creator em, .tt-creator::after, .fr-ti .tt *, .fr-ti .tt *::after, .fm-em svg path { animation: none !important; } }
 .fr-row.is-gone { opacity: .6; }
 .fr-wk { display: grid; justify-items: end; gap: 1px; }
-.fr-wk b { font-size: 17px; font-weight: 700; }
+.fr-wk b { font-size: 17px; font-weight: 600; }
 .fr-wk small { font-size: 10.5px; color: var(--quiet); }
 .fr-hd { display: flex; align-items: center; justify-content: space-between; }
 .fr-plus { width: 44px; height: 44px; display: grid; place-items: center; margin: -8px -10px 0 0; color: var(--ink); }
@@ -3405,7 +3394,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .fr-me-t span { font-size: 13px; color: var(--dim); }
 .fr-ib { width: 44px; height: 44px; display: grid; place-items: center; color: var(--dim); }
 .fr-ib .lf-ic { width: 20px; height: 20px; }
-.fr-code { font-size: 16px; font-weight: 700; letter-spacing: .1em; }
+.fr-code { font-size: 16px; font-weight: 600; letter-spacing: .1em; }
 .fr-err { color: var(--bad); margin: 8px 0 0; }
 /* one column as wide as the screen and no wider: left to its widest child, a long name pushed the whole page off the side */
 .fr-dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -3532,9 +3521,9 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-l3-d.is-now { background: var(--log); }
 .lf-l3-d.is-now { box-shadow: 0 0 0 5px color-mix(in srgb, var(--log) 28%, transparent), 0 0 14px 2px color-mix(in srgb, var(--log) 45%, transparent); }
 .lf-l3-l, .lf-l3-t, .lf-l3-x { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-.lf-l3-l { font-size: 14px; font-weight: 700; line-height: 1.2; }
+.lf-l3-l { font-size: 14px; font-weight: 600; line-height: 1.2; }
 .lf-l3-x { font-size: 11px; color: var(--dim); }
-.lf-l3-t { font-style: normal; font-size: 12px; font-weight: 700; line-height: 20px; padding: 0 9px; border-radius: 999px; --pc: var(--dim); color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); }
+.lf-l3-t { font-style: normal; font-size: 12px; font-weight: 600; line-height: 20px; padding: 0 9px; border-radius: 999px; --pc: var(--dim); color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); }
 .lf-l3-t.is-up { --pc: var(--good); } .lf-l3-t.is-down { --pc: #f5a524; }
 :root[data-mode="light"] .lf-l3-t.is-down { --pc: #b45309; }
 .lf-mc .lf-li { display: flex; align-items: center; gap: 14px; }
@@ -3542,7 +3531,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-mc .lf-li[aria-pressed="true"] .lf-mc-g { background: var(--ink); color: var(--on-ink); }
 .lf-pv-r { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 16px; background: var(--card); color: var(--ink); text-align: left; font: inherit; --pc: var(--dim); }
 .lf-pv-r + .lf-pv-r { margin-top: 8px; }
-.lf-pv-g { margin: 6px 0 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; --pc: color-mix(in srgb, var(--log) 50%, transparent); }
+.lf-pv-g { margin: 6px 0 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; --pc: color-mix(in srgb, var(--log) 50%, transparent); }
 .lf-pv-g button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 2px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; }
 .lf-pv-g button .lf-ic { width: 16px; height: 16px; flex: none; color: var(--dim); transition: transform .2s var(--ease); }
 .lf-pv-g button[aria-expanded="true"] .lf-ic { transform: rotate(180deg); }
@@ -3565,15 +3554,15 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-pv-n b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lf-pv-n span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-size: 12px; line-height: 1.25; color: var(--dim); margin-top: 2px; overflow: hidden; }
 .lf-pv-s svg { width: 64px; height: 24px; display: block; fill: none; stroke: var(--pc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-.lf-pv-t { font-style: normal; font-size: 11px; font-weight: 700; line-height: 18px; padding: 0 8px; border-radius: 999px; color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); white-space: nowrap; }
+.lf-pv-t { font-style: normal; font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 8px; border-radius: 999px; color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); white-space: nowrap; }
 .lf-hi-g > .lf-hi-t:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .lf-hi-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 18px; }
 .lf-wcb { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; } .lf-wcp .lf-wcb:first-child { border-top: 0; }
 .lf-wcb b { flex: 1; font-size: 16px; font-weight: 600; } .lf-wcb span { font-size: 13px; color: var(--dim); } .lf-wcb > svg:first-child { width: 23px; height: 23px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .lf-wcb > svg:last-child { width: 16px; height: 16px; flex: none; color: var(--dim); } .lf-wcb.is-foot { min-height: 52px; margin-top: 14px; } .lf-wcb.is-foot b { font-size: 15px; }
-.lf-gs-r { display: flex; align-items: flex-start; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); } .lf-gs-r:first-child { border-top: 0; padding-top: 2px; } .lf-gs-r > i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--card2); font-size: 13px; font-weight: 700; font-style: normal; } .lf-gs-r b { display: block; font-size: 15px; font-weight: 650; line-height: 1.3; } .lf-gs-r p { margin: 2px 0 0; font-size: 13px; line-height: 1.35; color: var(--dim); }
+.lf-gs-r { display: flex; align-items: flex-start; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); } .lf-gs-r:first-child { border-top: 0; padding-top: 2px; } .lf-gs-r > i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--card2); font-size: 13px; font-weight: 600; font-style: normal; } .lf-gs-r b { display: block; font-size: 15px; font-weight: 650; line-height: 1.3; } .lf-gs-r p { margin: 2px 0 0; font-size: 13px; line-height: 1.35; color: var(--dim); }
 .lf-gs-t { justify-content: space-between; width: 100%; min-height: 52px; margin: 0; border-top: 1px solid var(--line); font-size: 15px; font-weight: 600; color: var(--ink); } .lf-gs-f { margin: 0 0 4px; }
 .lf-hi-src { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 13px; color: var(--dim); } .lf-hi-src i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #30b957; } .lf-hi-src.is-off i { background: var(--mark-off); }
-.lf-devm .lf-gq-c { max-width: 380px; max-height: calc(100dvh - 40px); overflow-y: auto; padding: 14px 16px 16px; text-align: left; } .lf-devm-h { display: flex; align-items: center; justify-content: space-between; } .lf-devm-h h2 { margin: 0; padding: 0 0 0 4px; } .lf-devm .lf-dev-p { margin: 0 0 14px; padding: 0 4px; } .lf-dev-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .lf-dev-t { display: flex; flex-direction: column; min-height: 112px; padding: 16px; border-radius: 22px; background: var(--card2); } .lf-dev-t span { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); } .lf-dev-t b { margin: 8px 0 4px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; } .lf-dev-t small { font-size: 13px; line-height: 1.35; color: var(--dim); }
+.lf-devm .lf-gq-c { max-width: 380px; max-height: calc(100dvh - 40px); overflow-y: auto; padding: 14px 16px 16px; text-align: left; } .lf-devm-h { display: flex; align-items: center; justify-content: space-between; } .lf-devm-h h2 { margin: 0; padding: 0 0 0 4px; } .lf-devm .lf-dev-p { margin: 0 0 14px; padding: 0 4px; } .lf-dev-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .lf-dev-t { display: flex; flex-direction: column; min-height: 112px; padding: 16px; border-radius: 22px; background: var(--card2); } .lf-dev-t span { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); } .lf-dev-t b { margin: 8px 0 4px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; } .lf-dev-t small { font-size: 13px; line-height: 1.35; color: var(--dim); }
 .lf-hi-t { display: grid; gap: 8px; align-content: start; padding: 14px; border-radius: 22px; background: var(--card2); }
 .lf-hi-h { display: flex; align-items: center; gap: 10px; }
 .lf-hi-i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 9%, transparent); }
@@ -3596,11 +3585,11 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-tgn-r path { stroke: var(--log); stroke-width: 3; stroke-dasharray: 26; stroke-dashoffset: 26; }
 .lf-tgn.is-up .lf-tgn-r path { stroke-dashoffset: 0; transition: stroke-dashoffset .4s ease .7s; }
 .lf-tgn span { min-width: 0; display: block; }
-.lf-tgn small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--log); }
-.lf-tgn b { display: block; margin-top: 1px; font-size: 17px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-tgn small { display: block; font-size: 11px; font-weight: 650; letter-spacing: .08em; color: var(--log); }
+.lf-tgn b { display: block; margin-top: 1px; font-size: 17px; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .lf-tgn, .lf-tgn.is-up .lf-tgn-f, .lf-tgn.is-up .lf-tgn-r path { transition: opacity .2s; } .lf-tgn-f, .lf-tgn-r path { stroke-dashoffset: 0; } }
-.lf-toast .lf-fzg { color: var(--log); font-weight: 800; text-shadow: 0 0 8px color-mix(in srgb, var(--log) 70%, transparent), 0 0 18px color-mix(in srgb, var(--log) 40%, transparent); }
-.lf-toast button { min-height: 44px; padding: 0 12px; font-weight: 700; }
+.lf-toast .lf-fzg { color: var(--log); font-weight: 650; text-shadow: 0 0 8px color-mix(in srgb, var(--log) 70%, transparent), 0 0 18px color-mix(in srgb, var(--log) 40%, transparent); }
+.lf-toast button { min-height: 44px; padding: 0 12px; font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
@@ -3626,12 +3615,12 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-xm-fl i { position: absolute; top: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: var(--o); animation: lf-xm-fall var(--d) linear infinite; animation-delay: var(--e); will-change: transform; }
 @keyframes lf-xm-fall { 0% { transform: translate3d(0, 0, 0); } 33% { transform: translate3d(16px, 34vh, 0); } 66% { transform: translate3d(-14px, 68vh, 0); } 100% { transform: translate3d(8px, 108vh, 0); } }
 /* THE CHRISTMAS MEDALS' SHELF: three across, the ones you hold in colour and the rest in grey with how to earn them. */
-.lf-bdi.is-xm { align-content: start; } .lf-bdi.is-xm span { line-height: 1.25; text-wrap: balance; } .lf-bdi.is-xm em { font-style: normal; font-size: 11px; font-weight: 700; margin-top: -3px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.lf-bdi.is-xm { align-content: start; } .lf-bdi.is-xm span { line-height: 1.25; text-wrap: balance; } .lf-bdi.is-xm em { font-style: normal; font-size: 11px; font-weight: 600; margin-top: -3px; color: var(--dim); font-variant-numeric: tabular-nums; }
 /* eleven of them to a shelf: each is its own colour already, and a glow behind every one was a smudge */
 .lf-coin.rar-x.is-scene.is-xm:not(.is-fx)::before { display: none; }
 .lf-coin.is-xm > img { filter: drop-shadow(0 3px 5px rgba(0,0,0,.22)) !important; }
 .lf-fin-stk { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
-.lf-fin-stk .lf-stkn { display: grid; justify-items: center; gap: 4px; font-size: 12px; font-weight: 700; text-align: center; width: 92px; }
+.lf-fin-stk .lf-stkn { display: grid; justify-items: center; gap: 4px; font-size: 12px; font-weight: 600; text-align: center; width: 92px; }
 .lf-fin-stk .lf-stkn small { font-size: 10.5px; font-weight: 500; color: var(--dim); line-height: 1.25; }
 .tt-jolly em { font-style: normal; background: linear-gradient(90deg, #ff4d5e, #ffe27a 34%, #6fe39a 62%, #ff4d5e) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: tt-jolly 5s linear infinite; }
 @keyframes tt-jolly { to { background-position: 300% 0; } }
@@ -3698,6 +3687,80 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 @keyframes lb-up { from { opacity: 0; transform: translateY(26px); } }
 @keyframes lb-sun { from { transform: translateY(150px); } }
 @media (prefers-reduced-motion: reduce) { #lbHi > svg, #lbHi > svg > circle, .lb-c { animation: none; } .lb-shut body > :not(#lbShut) { transition: none; scale: none; } }
+/* ═══ THE LOOK, over every tab, on request ("transfer that language over to all areas", off a mock-up in tools/clean-start).
+   Black, one light, big quiet type and room round it. A card on a tab is its words and nothing behind them; only what you press has a ground. NOTHING MOVED: the same cards in the same order, doing the same things.
+   Sizes and spaces are for every look; anything that is a colour is undone again in the Solvas sheet, where a card over a picture needs its ground. ═══ */
+#lfMain > section { gap: 22px; }
+#lfMain .lf-card { --card: var(--bg); background: none; box-shadow: none; padding: 12px 10px; }
+#lfMain .lf-lab { letter-spacing: -.005em; }
+#lfMain .lf-card > .lf-lab:first-child, #lfMain .lf-card > .lf-hd .lf-lab:first-child, #lfMain .lf-card > .lf-fh .lf-lab:first-child { color: var(--ink); font-size: 16px; font-weight: 600; letter-spacing: -.022em; }
+/* today's workout is the page's headline, low enough to stand clear of the light */
+#lfHome .lf-today { padding-top: 14px; }
+#lfHome .lf-today > .lf-lab:first-child { font-size: 14px; }
+#lfHome .lf-today:not(.is-rest) > .lf-lab:first-child { margin-bottom: 84px; }
+#lfHome .lf-today .lf-title-box { white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
+#lfHome .lf-today .lf-sub { font-size: 14px; margin: 6px 0 10px; }
+#lfHome .lf-today .lf-chips { gap: 16px; margin-bottom: 0; }
+#lfHome .lf-today .lf-chip { height: auto; padding: 0; background: none; font-size: 13px; font-weight: 400; }
+#lfHome .lf-today .lf-go { margin-top: 26px; }
+#lfHome .lf-stat { padding: 8px 4px; }
+#lfHome .lf-stat b { font-size: 24px; font-weight: 600; letter-spacing: -.035em; }
+#lfMain .lf-area { margin: 10px 0 0; border-radius: 0; }
+#lfHome .lf-cdq { top: -7px; padding: 0 10px; font-weight: 500; }
+#lfHome .lf-today > .lf-lab b { color: var(--ink); font-weight: 600; } #lfHome .lf-today > .lf-lab span { color: var(--dim); font-weight: 400; margin-left: 8px; }
+#lfHome .lf-gorow { gap: 10px; margin-top: 26px; } #lfHome .lf-gorow > .lf-go { margin: 0; }
+#lfHome .lf-gorow > .lf-cdq { position: static; flex: none; display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+/* the week, a dot a day; today stands on a soft tile */
+.lf-wks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#lfMain .lf-wks { padding: 4px; }
+.lf-wks span { display: grid; justify-items: center; align-content: center; gap: 6px; height: 50px; border-radius: 14px; color: var(--quiet); font-size: 12.5px; font-weight: 500; }
+.lf-wks u { text-decoration: none; } .lf-wks i { width: 5px; height: 5px; border-radius: 50%; background: var(--mark-off); }
+.lf-wks .is-off i { background: none; } .lf-wks .is-fz i { width: auto; height: auto; margin: -3px 0; background: none; }
+.lf-wks .is-on i { background: var(--log); } .lf-wks .is-on { color: var(--ink); } .lf-wks .is-now { color: var(--ink); font-weight: 600; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+/* the bars are thin and in the app's colour, as the mock-up drew them */
+#lfHome .lf-vr { font-size: 13.5px; min-height: 28px; } #lfHome .lf-vr i { height: 2px; border-radius: 1px; } #lfHome .lf-vr i b { background: var(--log); }
+#lfHome .lf-vr span, #lfHome .lf-vr.is-pri span { color: var(--ink); font-weight: 400; } #lfHome .lf-vr.is-met em { color: var(--ink); } #lfHome .lf-vsep { display: none; }
+.lf-vmore { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--quiet); font-size: 13.5px; } .lf-vmore .lf-ic { width: 16px; height: 16px; transform: rotate(90deg); transition: transform .25s var(--ease); } .lf-vmore[aria-expanded="true"] .lf-ic { transform: rotate(-90deg); }
+#lfHome .lf-cd-wk { border: 0; margin: 0; padding: 0; } #lfHome #lfLegs .lf-cd-wk .lf-lab { font-size: 13.5px; font-weight: 400; letter-spacing: 0; }
+.lf-lift1 .lf-hd { display: flex; align-items: baseline; gap: 12px; } .lf-lift1 .lf-lab { flex: 1; } .lf-lift1 small { font-size: 13px; color: var(--quiet); }
+.lf-l1 { position: relative; height: 96px; margin: 26px 0 6px; } .lf-l1 svg { width: 100%; height: 100%; overflow: visible; } .lf-l1 path { fill: none; stroke: var(--log); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.lf-l1 i { position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 2.4px var(--log); } .lf-l1 b { position: absolute; right: 0; margin-top: -30px; font-size: 13px; font-weight: 600; } .lf-l1 em { position: absolute; left: 0; margin-top: -26px; font-style: normal; font-size: 12.5px; color: var(--quiet); }
+/* what you have lifted, in ash, across the whole foot of the page */
+#lfMain .lf-ash { position: relative; padding: 0; margin: 10px -16px 0; width: auto; height: 300px; overflow: hidden; } .lf-ash canvas { display: block; width: 100%; height: 300px; } .lf-ash span { position: absolute; left: 0; right: 0; top: 118px; text-align: center; font-size: 13.5px; color: var(--dim); opacity: 0; }
+#lfCal > .lf-seg, #lfLib .lf-q2 { margin-left: 10px; margin-right: 10px; }
+#lfMain .lf-sum { gap: 10px; }
+#lfMain .lf-sum div { background: none; padding: 10px 4px; }
+#lfMain .lf-sum b { font-size: 24px; letter-spacing: -.035em; }
+#lfMain .lf-sum span { font-size: 12.5px; }
+/* EACH KIND OF POP-UP HAS A LIGHT OF ITS OWN, on request ("switch it up so it doesn't just feel like it's just repeating itself, or make the glow more subtle in some"). It was the tab's own corner every time. Which one is lfGlowOf's: behind the button where you log something, behind the figure where there is one, a thin line at the head of a long list, and off to one side on the rest. */
+.lf-sheet.g-foot { background-image: radial-gradient(64% 210px at 24% calc(100% + 70px), var(--bs, transparent, transparent)), radial-gradient(70% 190px at 84% calc(100% + 80px), var(--bs2, transparent, transparent)); }
+.lf-sheet.g-fig { background-image: radial-gradient(74% 230px at 12% 30px, var(--bs, transparent, transparent)); }
+.lf-sheet.g-line { background-image: radial-gradient(74% 74px at 50% -26px, var(--bs, transparent, transparent)); }
+.lf-sheet.g-side { background-image: radial-gradient(190px 46% at calc(100% + 60px) 46%, var(--bs, transparent, transparent)), radial-gradient(150px 34% at -70px 88%, var(--bs2, transparent, transparent)); }
+.lf-sheet.g-low { background-image: radial-gradient(86% 34% at 96% calc(100% + 40px), var(--bs2, transparent, transparent)), radial-gradient(70% 90px at 30% -40px, var(--bs, transparent, transparent)); }
+.lf-sheet.g-mid { background-image: radial-gradient(90% 130px at 50% -50px, var(--bs, transparent, transparent)); }
+/* THE POP-UPS: what was a box is its words, on the page's own edge, with room between one part and the next */
+.lf-sheet .lf-card { --card: var(--sheet); padding-left: 0 !important; padding-right: 0 !important; }
+.lf-sheet .lf-card > .lf-lab:first-child, .lf-sheet .lf-card > .lf-hd .lf-lab:first-child { color: var(--ink); font-size: 16px; font-weight: 600; letter-spacing: -.022em; }
+.lf-sheet .lf-sum b { font-size: 22px; letter-spacing: -.035em; } .lf-sheet .lf-sum div { padding: 10px 4px; } .lf-sheet .lf-sum span { font-size: 12.5px; }
+.lf-sheet .lf-stat { padding: 8px 4px; } .lf-sheet .lf-stat b { font-size: 24px; font-weight: 600; letter-spacing: -.035em; }
+.lf-sheet .lf-flab { font-size: 13px; margin: 22px 0 8px; }
+/* THE CYCLE, in the same hand: two quiet buttons under the ring, the period's still marked in its own colour */
+#lfCal .lf-cy-act .lf-btn.is-cyl, #lfCal .lf-cy-act .lf-btn.is-cys { min-height: 50px; background: color-mix(in srgb, var(--ink) 8%, transparent); box-shadow: none; font-size: 15px; color: var(--ink); }
+#lfCal .lf-cy-act .lf-btn.is-cyl svg { color: var(--cy-i); }
+#lfCal .lf-cyring .lf-cy-h { font-weight: 650; letter-spacing: -.045em; font-size: 40px; }
+#lfCal .lf-cyring-c path { stroke-width: 9; }
+#lfHome .lf-cyhm { padding: 0; }
+/* the split is Quick actions' headline, and what it trains is a line over it */
+#lfLib .lf-tgc { background: none; box-shadow: none; padding: 6px 10px; margin: 0; }
+#lfLib .lf-qsp { background: none; box-shadow: none; padding: 6px 10px; }
+#lfLib .lf-qsp > b { font-size: 28px; font-weight: 650; letter-spacing: -.04em; margin: 4px 0 18px; }
+#lfLib .lf-qsp small { font-size: 13px; }
+/* friends are a list with a line between each */
+#lfFr #frBoard { gap: 0; }
+#lfFr #frBoard .fr-row { background: none; box-shadow: none; border-radius: 0; padding: 16px 10px 17px; }
+#lfFr #frBoard .fr-row + .fr-row::before { content: ''; position: absolute; left: 10px; right: 10px; top: 0; height: 1px; background: var(--line); }
+#lfFr .fr-rg-c { padding: 4px 10px 12px; }
 </style>
 <script>
 /* SOLVAS, the theme (called Bali while it was built, and still bali in the code and the stored key, so nobody's choice is lost): THE SAME APP IN FRONT OF A DIFFERENT PLACE, on request ("everything to be the same as the original, only the background"). Rice terraces under a sun by day, dark green hills under a moon by night, a palm frond in the corner, and the app's colour is the green of them. Nothing else is touched: no ring, letter, bar, card or calendar of its own. It had all of those once, leaves, petals and bamboo, and they were asked for to go, so a rule added here is a colour or the scenery and nothing else.
@@ -3732,7 +3795,7 @@ body:not(.lf-v-home){background:${U(C)} top calc(var(--safe-t) - 7px) right/190p
 /* Friends has its button in that corner, and a frond behind it hides it */
 body:has(section:not([hidden]) #frBoard){background-image:none!important}
 /* over a picture a see-through card is a smudge, so Home's cards are solid */
-html:root #lfHome .lf-card{background:#fffcf4!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root #lfMain .lf-ash{background:none!important}html:root #lfMain .lf-card:not(.lf-ash){--card:#fffcf4!important;background:#fffcf4!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* the week in review has the same hills across its head, and the words start under them */
 .lf-sheet.lf-wsh::before{height:150px;border-radius:0;animation:none!important;background:${U(T)} top center/100% 270px no-repeat;-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent);opacity:.9}
 .lf-sheet.lf-wsh .lf-ws-fx{display:none}.lf-sheet.lf-wsh #lfWeekSum{padding-top:104px}
@@ -5164,6 +5227,16 @@ document.addEventListener('pointerdown', function (e) { lfDown = e.target; lfDow
 function lfFromPage() {
   return !!(lfDown && Date.now() - lfDownAt < 2000 && lfDown.isConnected && !(lfDown.closest && lfDown.closest('.lf-sheet, .lf-scrim, .lf-cv, .lf-toast, .lf-xmenu')));
 }
+/* which light a pop-up has. The same one opens the same way every time: it goes by what is on it, and only the ones with nothing to go by are shared out by their name */
+function lfGlowOf(sh, o) {
+  var c = sh.classList; if (c.contains('lf-session') || c.contains('lf-wsh')) return '';
+  if (c.contains('is-mid')) return 'g-mid';
+  if (o.foot && o.foot.length) return 'g-foot';
+  if (!o.title) return 'g-fig';
+  if ($$('.lf-li, .lf-lib-r', sh).length > 7) return 'g-line';
+  for (var i = 0, h = 0, t = o.title; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 997;
+  return ['g-side', 'g-low', 'g-line'][h % 3];
+}
 function lfSheet(o) {
   if (stack.length && lfFromPage()) stack.slice().forEach(function (x) { x.close(); });
   /* A sheet that names a key replaces any other open sheet with the same key, so pressing the next row of a list puts the last one away instead of laying a second over it. */
@@ -5186,6 +5259,7 @@ function lfSheet(o) {
   var ft = null;
   if (o.foot) { ft = el('<div class="lf-sh-ft"></div>'); o.foot.forEach(function (n) { ft.appendChild(n); }); sh.appendChild(ft); }
   if (o.over && stack.length) scrim.classList.add('is-on');
+  var gw = o.glow || lfGlowOf(sh, o); if (gw) sh.classList.add(gw);
   document.body.appendChild(scrim); document.body.appendChild(sh);
   document.body.classList.add('lf-lock');
   var gone = false;
@@ -5585,11 +5659,73 @@ function lfDuck(ms) { if (LF_WGT && LF_WGT.duck) { try { LF_WGT.duck({ ms: ms })
 function lfRing() { window.lfRests = (window.lfRests || 0) + 1; buzz([80, 60, 80]); try { var d = lfDuck(2100); lfBeep(660, d, .3, 'sine', .35); lfBeep(880, d + .25, .32, 'sine', .35); lfBeep(1320, d + .5, .6, 'sine', .3); } catch (e) {} }
 function lfRing2() { window.lfRests2 = (window.lfRests2 || 0) + 1; buzz([220, 90, 220, 90, 220]); try { var d = lfDuck(1700); [0, .3, .6].forEach(function (t0) { lfBeep(170, d + t0, .22, 'square', .22); }); } catch (e) {} }
 /* IN THE IPHONE APP a buzz is a real haptic: a light tap for a tick, a success for a finished workout, a double for a rest being ready, a hard triple for one gone over. On the web it is the phone's vibration where there is one. */
+var lfBuzzN = 0;
 function buzz(ms) {
+  lfBuzzN++;
   try {
     if (LF_WGT && LF_WGT.haptic) { var k = typeof ms === 'number' ? (ms <= 16 ? 'tick' : 'medium') : ms && ms[0] >= 200 ? 'over' : ms && ms[0] >= 70 ? 'ready' : 'success'; LF_WGT.haptic({ kind: k }); return; }
     if (navigator.vibrate) navigator.vibrate(ms || 12);
   } catch (e) {}
+}
+
+/* EVERY PRESS IS FELT, on request: the tabs, Week and Month and most of the small buttons gave nothing back. Anything that already gives a tap of its own keeps it, and is never given two. */
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('button, [role="button"], [role="switch"], [role="radio"], summary') : null; if (!b || b.disabled || !e.isTrusted) return;
+  var n = lfBuzzN; setTimeout(function () { if (lfBuzzN === n) buzz(8); }, 0);
+}, true);
+
+/* ═══════════ ASH ═══════════
+   What the look is made of, on request ("instead of sand pieces, have like ashes"): small torn flakes, mostly whitish, some a pale tint of the app's colour and only a few the colour itself, so it is never one bright colour. Sixteen shapes in five tones, drawn once for a colour and stamped from there. On a white page the pale ones are greys, or they could not be seen. */
+var lfAsh = {
+  C: 26, A: null, was: '',
+  rand: function (s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; },
+  mix: function (a, b, k) { return a.map(function (v, i) { return v + (b[i] - v) * k; }); },
+  col: function () { return lfRgb(lfBali.on ? '#7ba649' : LF_SKN[lfSknKey()].d); },
+  tone: function (q) { return q < .42 ? 0 : q < .66 ? 1 : q < .80 ? 2 : q < .89 ? 3 : 4; },
+  sheet: function (night) {
+    var AC = this.col(), dark = night || document.documentElement.getAttribute('data-mode') !== 'light', key = AC.join() + dark; if (this.was === key) return this.A; this.was = key;
+    var C = this.C, a = this.A || (this.A = document.createElement('canvas')), g, r = this.rand(11), mix = this.mix, W = [255, 255, 255], K = [0, 0, 0], css = function (c) { return 'rgb(' + c.map(Math.round).join(',') + ')'; };
+    var T = dark ? [mix([238, 236, 234], AC, .05), mix(W, AC, .24), mix(W, AC, .52), mix(AC, W, .1), mix([138, 134, 132], AC, .16)] : [mix([122, 118, 116], AC, .08), mix([150, 144, 140], AC, .3), mix(AC, [150, 144, 140], .4), mix(AC, K, .08), mix([186, 181, 178], AC, .12)];
+    a.width = C * 16; a.height = C * 5; g = a.getContext('2d');
+    for (var s = 0; s < 16; s++) {
+      var n = 6 + (r() * 4 | 0), th = r() * 6.28, sq = .42 + r() * .5, pt = []; for (var i = 0; i < n; i++) { var q = i / n * 6.283 + (r() - .5) * .7, R = 11 * (.5 + r() * .5), x = Math.cos(q) * R, y = Math.sin(q) * R * sq; pt.push([x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th)]); }
+      T.forEach(function (c, k) { g.save(); g.translate(s * C + C / 2, k * C + C / 2); var l = g.createLinearGradient(-9, -9, 9, 9); l.addColorStop(0, css(mix(c, W, .22))); l.addColorStop(.55, css(c)); l.addColorStop(1, css(mix(c, K, .42))); g.fillStyle = l; g.beginPath(); pt.forEach(function (p, i) { var w = pt[(i + 1) % n], mx = (p[0] + w[0]) / 2, my = (p[1] + w[1]) / 2; if (i) g.quadraticCurveTo(p[0], p[1], mx, my); else g.moveTo(mx, my); }); g.closePath(); g.fill(); g.restore(); });
+    }
+    return a;
+  },
+  /* one flake, turning over as it goes */
+  put: function (g, i, k, x, y, s, a, turn) { var w = s * (.3 + .7 * Math.abs(Math.cos(turn))), C = this.C; g.globalAlpha = a > 1 ? 1 : a; g.drawImage(this.A, (i & 15) * C, k * C, C, C, x - w / 2, y - s / 2, w, s); },
+  /* a word as flakes, about its own middle */
+  word: function (t, px, W, H, max) {
+    var c = document.createElement('canvas'), g, d, r = this.rand(7), e = Math.max(1, Math.round(px / 80)), P = []; c.width = W; c.height = H; g = c.getContext('2d', { willReadFrequently: true });
+    g.font = '700 ' + px + 'px Inter, system-ui, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = -.05 * px + 'px'; g.textAlign = 'center'; g.fillText(t, W / 2, H / 2 + px * .365); d = g.getImageData(0, 0, W, H).data;
+    var at = function (x, y) { return x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 120; };
+    for (var i = 0; i < 400000 && P.length < max; i++) { var x = r() * W | 0, y = r() * H | 0; if (!at(x, y)) continue; var ed = !at(x - e, y) || !at(x + e, y) || !at(x, y - e) || !at(x, y + e); if (!ed && r() > .42) continue; P.push({ x: x - W / 2 + r() - .5, y: y - H / 2 + r() - .5, h: (y - H / 2) / (px * .72) + .5, e: ed ? 1 : .62, q: r(), u: r(), i: r() * 16 | 0, k: r() }); }
+    return P;
+  }
+};
+/* THE FOOT OF HOME: what you lifted in the last thirty days lies about as ash, and the last of the scroll gathers it into the figure. It draws only while it is on screen and something is moving, and under Reduce Motion it is simply the figure. Pressing it opens Volume. */
+function lfAshCard() {
+  var t = today(), kg = Math.round(toDisp(windowStats(addDays(t, -29), t).vol)); if (!(kg > 0)) return null;
+  var tx = lfN(kg), c = el('<button type="button" class="lf-card lf-tap lf-ash" id="lfVol"><canvas aria-hidden="true"></canvas><span></span></button>'), cv = $('canvas', c), g = cv.getContext('2d'), W = 0, H = 300, P = null, F = null, v = 0, on = 0, last = 0, DP = Math.min(3, window.devicePixelRatio || 1), still = lfReduced();
+  $('span', c).textContent = S.unit + ' lifted in 30 days'; c.setAttribute('aria-label', tx + ' ' + S.unit + ' lifted in the last 30 days. Volume');
+  function make() { W = cv.clientWidth; cv.width = W * DP; cv.height = H * DP; P = lfAsh.word(tx, Math.min(64, W / tx.length * 1.62), Math.round(W), 100, 4200); var r = lfAsh.rand(31); F = []; for (var i = 0; i < 1700; i++) { var d = Math.pow(r(), 1.45); F.push({ x: r() * W, y: 150 + d * 150, d: d, q: r(), u: r(), i: r() * 16 | 0, k: r() }); } }
+  function draw(T) {
+    if (!document.contains(c)) { on = 0; return; }
+    var b = cv.getBoundingClientRect(), vh = innerHeight, seen = b.width > 0 && b.top < vh && b.bottom > 0, to = still ? 1 : Math.max(0, Math.min(1, (vh - b.top - 110) / 210));
+    if (!seen) { on = 0; return; } if (!P || Math.abs(cv.clientWidth - W) > 1) make();
+    var dt = Math.min(.05, (T - last) / 1000 || .016), hw = v; last = T; v += (to - v) * (still ? 1 : 1 - Math.exp(-dt * 7)); T /= 1000; lfAsh.sheet();
+    var e = v * v * (3 - 2 * v); g.setTransform(DP, 0, 0, DP, 0, 0); g.clearRect(0, 0, W, H);
+    F.forEach(function (p) { var near = Math.exp(-Math.pow((p.x - W / 2) / 150, 2)) * Math.pow(1 - p.d, 1.4), up = Math.min(1, p.d / .16), dn = Math.min(1, (1 - p.d) / .3), a = (.12 + .7 * near * (.3 + .7 * e) + .16 * p.q) * (.45 + .55 * p.q) * up * up * (3 - 2 * up) * dn; lfAsh.put(g, p.i, lfAsh.tone(p.k), p.x + Math.sin(T * .4 + p.u * 40) * 2, p.y, 1.8 + p.d * 2 + Math.pow(p.u, 6) * 5, a * 1.4, T * (.3 + p.q * .8) + p.u * 20); });
+    P.forEach(function (p) { var k = Math.max(0, Math.min(1, e * 1.55 - p.u * .55)), m = k * k * (3 - 2 * k), x = W / 2 + p.x + (1 - m) * Math.sin(p.q * 40) * 90, gy = 170 + Math.pow(p.u, 1.6) * 110, y = gy + (74 + p.y - gy) * m; lfAsh.put(g, p.i, lfAsh.tone(p.k), x, y, 1.6 + Math.pow(p.q, 3) * 1.7, (.8 + .35 * p.q) * p.e * (.42 + .58 * m), T * (.4 + p.q) + p.u * 20); });
+    g.globalAlpha = 1; $('span', c).style.opacity = Math.max(0, e * 1.6 - .6);
+    if (Math.round(hw * 14) !== Math.round(v * 14) && to > .02) buzz(4);
+    if (still || Math.abs(to - v) < .002 && T * 1000 - ash0 > 2600) { on = 0; return; }
+    requestAnimationFrame(draw);
+  }
+  var ash0 = 0; function wake() { if (!document.contains(c)) { window.removeEventListener('scroll', wake); return; } ash0 = performance.now(); if (!on && c.offsetParent) { on = 1; last = ash0; requestAnimationFrame(draw); } }
+  window.addEventListener('scroll', wake, { passive: true }); setTimeout(wake, 60); c.addEventListener('click', lfVolSheet);
+  return c;
 }
 
 /* ═══════════ HOME ═══════════ */
@@ -6066,18 +6202,41 @@ function lfRenderHome() {
   else if (cyn || cys) root.appendChild(cyn || cys);
   /* FOOD IS HIDDEN FOR NOW: the pill and Fuel's door stay in the code and come back by turning LF_FOOD on. The suite turns it on with window.__lfFood to keep its checks running. */
   var tc = lfTodayCard(); root.appendChild(LF_FOOD || window.__lfFood ? lfFoodPill(tc) : tc);
-  root.appendChild(lfProgCard());
+  lfCdRow(tc); root.appendChild(lfWkStrip());
   var lvc = lfLvCard(); if (lvc) root.insertBefore(lvc, root.firstChild);
   setTimeout(lfLvCheck, 600);
   /* THE HOME SCREEN IS NEVER COLLAPSIBLE: everything is on it, and it is made roomier rather than shorter. Each card is larger, so a screen holds fewer of them and none of it reads as a wall. */
-  root.appendChild(lfStatRow());
+  /* THE FRONT PAGE IS FIVE THINGS, on request, off the mock-up in tools/clean-start ("remove what you need to"): today, the week, the sets, one lift going up and what you have lifted. The streaks, the three monthly figures and the week's reps moved to You (lfYouNums), so nothing is lost. */
   /* NO SETS UNTIL THERE IS A SPLIT: a first install has nothing to count against, so the weekly targets only appear once the first split is made */
   if (!lfNew()) root.appendChild(lfLegCard());
   /* PROGRESS SITS UNDER THE WEEK'S TARGETS: what you are lifting comes after what you are aiming at this week */
-  var pvc = lfPvCard(); if (pvc) root.appendChild(pvc);
-  var r = el('<div class="lf-row"></div>'); r.appendChild(lfVolCard()); r.appendChild(lfWeekCard()); setTimeout(lfWeekDone, 0);
-  root.appendChild(r);
-  lfTagFit();
+  var pvc = lfLiftCard(); if (pvc) root.appendChild(pvc);
+  /* TODAY'S WORKOUT IS THE FIRST THING ON THE PAGE: the line about the cycle, or an easier week, comes straight after the week. Only a question it has to ask goes over it. */
+  var wks = $('#lfWkS', root); if (!cyq) $$(':scope > *', root).slice(0, $$(':scope > *', root).indexOf(tc)).reverse().forEach(function (x) { if (x !== mvc && x !== lvc) root.insertBefore(x, wks.nextSibling); });
+  setTimeout(lfWeekDone, 0);
+  var ac = lfAshCard(); if (ac) root.appendChild(ac);
+}
+
+/* cardio is a round button beside Start, and stays a line of its own on a day with no Start */
+function lfCdRow(c) {
+  var go = $('#lfGo', c), cq = $('#lfCdq', c); if (!go || !cq || c.classList.contains('is-rest')) return;
+  var row = go.parentNode.classList.contains('lf-gorow') ? go.parentNode : null; if (!row) { row = el('<div class="lf-gorow"></div>'); go.parentNode.insertBefore(row, go); row.appendChild(go); }
+  cq.textContent = ''; cq.setAttribute('aria-label', 'Log cardio'); cq.innerHTML = '<svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.500" r="1.800"/><path d="M8.500 21l3-5.500M15.500 21l-1.500-4.500-3-2.500 1.500-5 3 2.500 3 .5M12.500 9L9 10l-1.500 3"/></svg>'; row.appendChild(cq);
+}
+/* THE WEEK, a day a dot. Pressing it opens your goal and streak, as the ring did */
+function lfWkStrip() {
+  var mon = monday(today()), tk = ymd(today()), done = wkDays(mon), goal = S.goal > 0 ? S.goal : 0, off = {};
+  if (!lfNew()) lfProg().days.forEach(function (d) { off[d.dow] = 1; });
+  var c = el('<button type="button" class="lf-card lf-tap lf-wks" id="lfWkS"></button>');
+  for (var j = 0; j < 7; j++) { var d = addDays(mon, j), dk = ymd(d), x = el('<span><u></u><i></i></span>'); $('u', x).textContent = 'MTWTFSS'[j]; if (woOn(dk).length) x.classList.add('is-on'); else if (lfFz(dk)) { x.classList.add('is-fz'); $('i', x).innerHTML = lfFzI(); } else if (!off[d.getDay()]) x.classList.add('is-off'); if (dk === tk) x.classList.add('is-now'); c.appendChild(x); }
+  c.setAttribute('aria-label', 'Weekly goal' + (goal ? ', ' + Math.min(done, goal) + ' of ' + goal + ' workouts this week' : '') + '. Change goal');
+  c.addEventListener('click', function () { lfGoalSheet(); });
+  return c;
+}
+/* WHAT CAME OFF THE FRONT PAGE, on You: the last thirty days in three figures, the week with its streaks, and its reps. Each opens what it always did */
+function lfYouNums(root) {
+  var h = el('<div class="lf-card lf-ynum"><div class="lf-lab">Last 30 days</div></div>'); root.appendChild(h); h.appendChild(lfStatRow());
+  root.appendChild(lfProgCard()); root.appendChild(lfWeekCard()); lfTagFit();
 }
 
 /* LAST WEEK, AGAIN. The week in review comes up once and was then gone for
@@ -6228,6 +6387,7 @@ function lfTodayCard() {
   var off = !act && !last && !rt && lfProg().days.length > 0 && lfProgVisible().indexOf(S.prog || 'ul') >= 0;
   var title = act ? act.n : last ? last.n : (rt ? rt.n : off ? 'Rest day' : 'Workout');
   $('#lfPick', c).textContent = title;
+  var gl = S.goal > 0 ? S.goal : 0, td = today(); $('.lf-lab', c).innerHTML = '<b></b><span></span>'; $('.lf-lab b', c).textContent = td.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', ''); if (gl) $('.lf-lab span', c).textContent = Math.min(wkDays(monday(td)), gl) + ' of ' + gl + ' this week';
   if (doneWs.length) {
     c.classList.add('is-done');
     c.insertBefore(el('<span class="lf-done" id="lfDone">' + IC.check + 'Completed</span>'), c.firstChild);
@@ -6527,10 +6687,11 @@ function lfSubSets(from, to) {
   if (act && ymd(new Date(act.s)) >= a) act.x.forEach(function (e) { add(e.id, e.sets.filter(function (s) { return s.ok; }).length); });
   return out;
 }
+var lfVAll = false;
 function lfLegCard() {
   var nBefore = S.focus.length, aBefore = S.aux; lfAuxMig(); if (S.focus.length !== nBefore || aBefore) lfSave();
   var m = monday(today()), got = lfMuscleSets(m, addDays(m, 6));
-  var c = el('<div class="lf-card" id="lfLegs"><div class="lf-hd"><span class="lf-lab">Sets this week</span><button type="button" class="lf-vr-ed" id="lfTgEdit">Edit targets</button></div><div class="lf-vol"></div></div>');
+  var c = el('<div class="lf-card" id="lfLegs"><div class="lf-hd"><span class="lf-lab">Weekly set targets</span><button type="button" class="lf-vr-ed" id="lfTgEdit">Edit targets</button></div><div class="lf-vol"></div></div>');
   /* THE TARGETS ARE YOURS: a row opens its own, the header the list. */
   $('#lfTgEdit', c).addEventListener('click', lfZonesSheet);
   var ts = lfTargets(), cdm = 0, a0 = ymd(m), a1 = ymd(addDays(m, 6));
@@ -6552,6 +6713,12 @@ function lfLegCard() {
     $('em', row).textContent = lfSetsN(n) + ' / ' + lfRange(t[1], t[2]);
     $('.lf-vol', c).appendChild(row);
   });
+  /* SIX, THEN THE REST A PRESS AWAY, on request: the ones this week is about first, and it stays open until you leave the app */
+  var vr = $$('.lf-vol > *', c), nr = $$('.lf-vr', c), rest = nr.length > 7 ? vr.slice(vr.indexOf(nr[6])) : [];
+  if (rest.length) {
+    var fb = el('<button type="button" class="lf-vmore" id="lfVMore"><span></span>' + IC.chev + '</button>'), fs = function () { rest.forEach(function (x) { x.hidden = !lfVAll; }); $('span', fb).textContent = lfVAll ? 'Show fewer' : 'All ' + nr.length + ' muscles'; fb.setAttribute('aria-expanded', lfVAll ? 'true' : 'false'); };
+    fb.addEventListener('click', function () { lfVAll = !lfVAll; fs(); }); fs(); $('.lf-vol', c).appendChild(fb);
+  }
   var cl = el('<div class="lf-hd lf-cd-wk"><span class="lf-lab">Cardio</span><span class="lf-lab lf-num"></span></div>');
   $('.lf-num', cl).textContent = cdm ? cdm + ' min this week' : 'none this week';
   c.appendChild(cl);
@@ -6559,15 +6726,6 @@ function lfLegCard() {
 }
 
 /* An 8-week volume trend, Monday-first weeks ending this one. */
-function lfVolCard() {
-  var wk = monday(today()), vals = [];
-  for (var i = 7; i >= 0; i--) { var a = addDays(wk, -7 * i); vals.push(toDisp(windowStats(a, addDays(a, 6)).vol)); }
-  var c = el('<button type="button" class="lf-card lf-tap" id="lfVol"><div class="lf-lab" style="display:flex;gap:6px;align-items:center">' + IC.weight + 'Volume</div><div class="lf-big lf-num"></div><div class="lf-area"></div></button>');
-  c.addEventListener('click', lfVolSheet);
-  $('.lf-big', c).innerHTML = esc(fmtBig(vals.reduce(function (a, b) { return a + b; }, 0))) + '<small>' + S.unit + ' · 8 wk</small>';
-  $('.lf-area', c).innerHTML = lfAreaSvg(vals);
-  return c;
-}
 /* where each value sits, in per cent of the box: the line stops short of
    the right edge so the dot on the last of them is not cut in half */
 function lfAreaPts(vals) {
@@ -12999,7 +13157,8 @@ function lfCyView(root) {
   calCy = k;
   root.appendChild(lfCyWeek(k)); root.appendChild(lfCyDayCard(k));
   var tr = lfCyTrainCard(); if (tr) root.appendChild(tr);
-  var nx = lfCyNextCard(); if (nx) root.appendChild(nx);
+  /* the week ahead folds away, on request ("clean up the cycle"): the page was where you are, today, and then seven more days of the same */
+  var nx = lfCyNextCard(); if (nx) { var nl = $('.lf-lab', nx); if (nl) nl.remove(); root.appendChild(lfFold('lfCyNx', 'cynx', 'Your next 7 days', '', function (bd) { bd.appendChild(nx); })); }
   if (!S.cy.bc) { var pat = lfCyPatternCard(); if (pat) root.appendChild(pat); }
   if (st.runs.length) root.appendChild(lfCyHistRow());
   /* three full cycles is where predictions and patterns open, so until then the way to get there today is here. After that it is at the foot of the history */
@@ -13434,6 +13593,21 @@ function lfPvCard() {
   b.addEventListener('click', lfProgressSheet);
   return b;
 }
+/* ON THE FRONT PAGE IT IS ONE LIFT, DRAWN, on request off the mock-up: the first of today's that is going up, or the one going up fastest. The counts of all of them are at the top of the page it opens. */
+function lfLiftCard() {
+  var list = lfPvList().filter(function (r) { return r.st !== 'new' && r.wt && r.pts.length > 2; }); if (!list.length) return lfPvCard();
+  var rt = lfToday(), ids = rt && rt.ex || [], up = list.filter(function (r) { return r.st === 'up'; });
+  var p = up.filter(function (r) { return ids.indexOf(r.id) >= 0; }).sort(function (a, b) { return ids.indexOf(a.id) - ids.indexOf(b.id); })[0] || up.sort(function (a, b) { return b.chg - a.chg; })[0] || list[0];
+  var h = historyFor(p.id).filter(function (x) { return x.sets.some(function (q) { return q.r > 0; }); }).slice(-p.pts.length), top = h.map(function (x) { return x.sets.reduce(function (a, q) { return q.r > 0 && +q.w > a ? +q.w : a; }, 0); }), n = top.length, a = top[0], z = top[n - 1];
+  var wk = Math.max(1, Math.round((parseYmd(h[n - 1].w.d) - parseYmd(h[0].w.d)) / 6048e5)), lo = Math.min.apply(null, top), hi = Math.max.apply(null, top), y = function (v) { return hi === lo ? 50 : 88 - (v - lo) / (hi - lo) * 70; };
+  var c = el('<button type="button" class="lf-card lf-tap lf-lift1" id="lfPvCard"><div class="lf-hd"><span class="lf-lab"></span><small></small></div><div class="lf-l1"><svg viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true"><path/></svg><i></i><b class="lf-num"></b><em class="lf-num"></em></div></button>');
+  $('.lf-lab', c).textContent = exName(p.id);
+  var say = z > a ? 'up ' + fmtWS(z - a) + ' ' + S.unit + ' in ' + wk + (wk === 1 ? ' week' : ' weeks') : p.st === 'up' ? 'going up' : p.st === 'stall' ? 'stuck' : 'holding'; $('small', c).textContent = say;
+  $('path', c).setAttribute('d', top.map(function (v, i) { return (i ? 'L' : 'M') + (2 + i / (n - 1) * 292).toFixed(1) + ' ' + (y(v) * .96).toFixed(1); }).join(''));
+  $('i', c).style.left = '98%'; $('i', c).style.top = y(z) + '%'; $('b', c).textContent = fmtWS(z); $('b', c).style.top = y(z) + '%'; $('em', c).textContent = fmtWS(a); $('em', c).style.top = y(a) + '%';
+  c.setAttribute('aria-label', 'Progress. ' + exName(p.id) + ', ' + say + '. See every lift'); c.addEventListener('click', lfProgressSheet);
+  return c;
+}
 function lfProgressSheet() {
   var list = lfPvList();
   var G = [['up', 'Going up'], ['stall', 'Stuck'], ['hold', 'Holding'], ['new', 'Too new to tell']], cnt = {};
@@ -13832,6 +14006,7 @@ function lfRenderYou() {
   if (TROPHY_CASE) menu.appendChild(lfRecordCard());
   /* SETTINGS IS THE LAST ROW, and holds the rest in order: how it behaves, then your data, then Health */
   root.appendChild(menu);
+  if (S.wo.length) lfYouNums(root);
   var all = windowStats(new Date(2000, 0, 1), today());
   var t = el('<div class="lf-card"><div class="lf-lab">All time</div></div>');
   t.appendChild(lfSum([[all.wo, 'workouts'], [all.sets, 'sets'], [fmtBig(toDisp(all.vol)), S.unit]]));
@@ -23294,7 +23469,7 @@ function lfHueName(h) { return ['Red', 'Orange', 'Yellow', 'Lime', 'Green', 'Tea
 function lfHsl(h, s, l) { s /= 100; l /= 100; var k = function (n) { return (n + h / 30) % 12; }, a = s * Math.min(l, 1 - l), f = function (n) { return l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); }; return [f(0), f(8), f(4)].map(function (x) { return Math.round(x * 255); }); }
 function lfHex(c) { return '#' + c.map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
 function lfLum(c) { var v = c.map(function (x) { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }
-var ACC_KEYS = ['--today', '--log', '--on-log', '--today-ink', '--live-bg', '--good', '--done-bg', '--log-g', '--log-s', '--log-t'];
+var ACC_KEYS = ['--today', '--log', '--on-log', '--today-ink', '--live-bg', '--good', '--done-bg', '--log-g', '--log-s', '--log-t', '--beam', '--bs', '--bs2'];
 /* A FRIEND'S PAGE WEARS THEIR COLOUR: the same tokens, written on their
    sheet rather than the page, so it is their accent inside and yours
    everywhere else. Lime is written out in full there, because the page
@@ -23360,12 +23535,22 @@ function lfNameCol(node, st) {
   node.style.setProperty('--ng', lfThGrad(th, 100, dark ? [.54, .88] : [.22, .44]));
   node.style.setProperty('--ngc', th.c);
 }
+/* THE LIGHT every tab opens under: two soft pools of a colour, one to the right and a wider one behind it. Each gets darker and deeper in the same hue as it leaves its middle, as a lamp on a dark wall does; a plain fade to nothing went grey. On a white page it is the same two pools as a tint. A pop-up has it at under half (--bs, and --bs2 for the colour that suits yours), because small words start right under its edge. */
+var LF_WITH = { ember: 'gold', gold: 'ember', graphite: 'violet', violet: 'pink', green: 'teal', teal: 'green', pink: 'violet', chocolate: 'gold' };
+function lfWith() { return LF_SKN[LF_WITH[lfSknKey()] || 'gold'].d; }
+function lfBeam(hex, dark, soft) { /* soft: only the stops, for a pop-up to place (.g-*) */
+  var c = lfRgb(hex), m = Math.max.apply(null, c), lu = (c[0] * .3 + c[1] * .59 + c[2] * .11) / 255, P = [0, 16, 32, 48, 63, 77, 89, 100], A = [1, .96, .84, .64, .42, .2, .07, 0];
+  var L = [.965, .94, .87, .745, .573, .384, .235, .157], X = [1.06, 1.2, 1.43, 1.63, 1.75, 1.83, 1.85, 1.85], top = 255 * Math.pow(m / 255, .7) * (1 - .55 * Math.max(0, lu - .52));
+  var one = function (at, f) { return 'radial-gradient(' + at + ',' + P.map(function (p, i) { var q = dark ? c.map(function (v) { return Math.round(top * L[i] * f * Math.pow(v / m, X[i])); }) : c; return 'rgba(' + q.join(',') + ',' + (A[i] * (dark ? soft ? .42 : 1 : soft ? .2 : .34 * f)).toFixed(3) + ') ' + p + '%'; }).join(',') + ')'; };
+  if (soft) return one('0 0', 1).slice(20, -1);
+  return one('64% 58% at 74% 0%', 1) + ',' + one('96% 88% at 30% -6%', .817);
+}
 function lfAccTok(h, dark, st) {
   var sk = h && h.di ? h : null, th = sk ? null : lfTheme(h), nu = sk || (th ? { d: th.c, l: th.c, di: th.di, li: th.li } : lfNeu(h)), own = st === document.documentElement.style;
   if (own) { st.removeProperty('--log-g'); st.removeProperty('--log-s'); st.removeProperty('--log-t'); }
   if (nu) {
     var nf = dark ? nu.d : nu.l, ni = dark ? nu.di : nu.li;
-    st.setProperty('--today', nf); st.setProperty('--log', nf);
+    st.setProperty('--today', nf); st.setProperty('--log', nf); st.setProperty('--beam', lfBeam(nu.d, dark)); st.setProperty('--bs', lfBeam(nu.d, dark, 1)); st.setProperty('--bs2', lfBeam(own ? lfWith() : nu.d, dark, 1));
     /* on an earned colour, whichever of the two reads better: several sit between the two */
     st.setProperty('--on-log', lfLum(lfRgb(nf)) > (th || sk ? .19 : .3) ? '#111114' : '#ffffff');
     st.setProperty('--today-ink', ni); st.setProperty('--good', ni);
@@ -23378,7 +23563,7 @@ function lfAccTok(h, dark, st) {
      fill is lifted where the hue is dark, to keep it reading as a light */
   var fill = lfHsl(h, 80, h > 200 && h < 300 ? 64 : 56), lum = lfLum(fill);
   var ink = dark ? lfHex(fill) : lfHex(lfHsl(h, 80, 36));
-  st.setProperty('--today', lfHex(fill)); st.setProperty('--log', lfHex(fill));
+  st.setProperty('--today', lfHex(fill)); st.setProperty('--log', lfHex(fill)); st.setProperty('--beam', lfBeam(lfHex(fill), dark)); st.setProperty('--bs', lfBeam(lfHex(fill), dark, 1)); st.setProperty('--bs2', lfBeam(lfHex(fill), dark, 1));
   st.setProperty('--on-log', lum > .3 ? lfHex(lfHsl(h, 90, 6)) : '#ffffff');
   st.setProperty('--today-ink', ink);
   st.setProperty('--live-bg', dark ? lfHex(lfHsl(h, 50, 9)) : lfHex(lfHsl(h, 70, 93)));
@@ -23388,8 +23573,8 @@ function lfAccTok(h, dark, st) {
 }
 function lfThemeCol() {
   var dark = document.documentElement.getAttribute('data-mode') !== 'light', tc = document.querySelector('meta[name="theme-color"]');
-  if (tc) tc.setAttribute('content', dark ? '#000000' : lfBali.on ? '#f8f3e7' : document.body.classList.contains('lf-v-home') ? '#f9f9fb' : '#f2f2f7');
-  lfGround(dark ? '#000000' : lfBali.on ? '#f8f3e7' : '#f2f2f7');
+  if (tc) tc.setAttribute('content', dark ? '#000000' : lfBali.on ? '#f8f3e7' : '#ffffff');
+  lfGround(dark ? '#000000' : lfBali.on ? '#f8f3e7' : '#ffffff');
 }
 /* WHAT SHOWS BEHIND THE KEYBOARD is the iPhone shell, not the page, and it was the light grey in every look: a white band under a black app. The shell is told the look's own ground. A build without the call ignores it. */
 var lfGrd = '';
