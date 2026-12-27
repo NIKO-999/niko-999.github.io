@@ -689,9 +689,14 @@ Single-file apps that share a design system:
   what came before (`fuSayNewStart`), and removing takes the thing itself before a thing with it in. Never a lookbehind
   in a pattern here: an older iPhone cannot read the page at all.
   THE PLUS AS A MICROPHONE (`S.orb`, `fuOrbOpen`), on request with a picture, off until Mic button is turned on in
-  Settings and only where the phone can listen: one press listens, a pause ends it, and the list is up to be checked. Its
-  look is to be OUR OWN AND NOT THAT PICTURE'S, on request, and it is to ask out loud in a voice that is not like Siri,
-  with voices to pick in Settings: none of those three is built yet.
+  Settings and only where the phone can listen: one press listens, a pause ends it, and the list is up to be checked.
+  THE ORB IS OUR OWN (`fuOrbGl`), on request, chosen over three others: glass with the icon's glow lying in the bottom of it, on
+  the app's own page, light or dark. The first, off the picture, was rings and a hard rim and was called "bad quality". It moves
+  as you talk, on request: it swells and ripples with the voice (`level` from the iPhone, the loudness alone, kept nowhere).
+  THE WORDS IN IT ARE FADED AND NEVER BOLD, on request ("within the orb"): one tone with some of the glow in it, two sizes, and
+  an answer's figure is drawn the same way. THERE IS NO SEARCH OR SCAN BUTTON, on request: "pull up the search bar" and "pull up
+  the barcode scanner" are said (`fuSayOpen`), every word of a list or it is food, and one line under the orb says what to try.
+  It is also to ask out loud in a voice that is not like Siri, with voices to pick in Settings: neither is built yet.
   THE MICROPHONE ANSWERS AS WELL AS LOGS, on request ("just use it to ask for stats from the past 3 months", "as well as
   logging"): `fuStatRead` reads a question by rules, `fuStatWhen` the time in it, `fuStatAns` answers from this phone's own
   record and never changes anything. Voice that ran every setting was offered and narrowed to this. The figures are Progress's

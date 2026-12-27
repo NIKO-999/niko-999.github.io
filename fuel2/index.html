@@ -185,52 +185,54 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-bar .fu-ic { width: 21px; height: 21px; }
 .fu-fab { flex: none; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--log); color: var(--on-log); box-shadow: var(--card-shadow); }
 .fu-fab .fu-ic { width: 28px; height: 28px; stroke-width: 2.2; }
-/* THE MICROPHONE IN THE PLUS'S PLACE (S.orb), drawn off the user's own picture: a glowing rim, thin rings
-   that cross just inside it, a dark middle and a soundwave. In the app's colour, so it goes with the icon:
-   violet with Violet, ember with Ember. The same orb is the button and, large, the page that listens */
-.fu-orb { --ol: color-mix(in srgb, var(--log) 72%, #ffffff); --od: color-mix(in srgb, var(--log) 13%, #0d1122); --om: color-mix(in srgb, var(--log) 66%, #14152c); position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(46% 40% at 56% 54%, var(--od) 0 42%, transparent 100%), radial-gradient(80% 70% at 10% 26%, var(--om), transparent 78%), radial-gradient(70% 62% at 84% 90%, var(--om), transparent 80%), radial-gradient(60% 46% at 28% 96%, var(--om), transparent 82%), color-mix(in srgb, var(--log) 30%, #10142a); }
-.fu-orb::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--ol); box-shadow: 0 0 14px color-mix(in srgb, var(--log) 42%, transparent), inset 0 0 12px color-mix(in srgb, var(--log) 60%, transparent); }
-.fu-orb svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--ol); }
-.fu-orb svg g { transform-origin: 100px 100px; }
-.fu-orb.is-big::before { border-width: 3px; box-shadow: 0 0 44px color-mix(in srgb, var(--log) 38%, transparent), inset 0 0 54px color-mix(in srgb, var(--log) 46%, transparent); }
-.fu-orb.is-big::after { content: ''; position: absolute; inset: -6%; border-radius: 50%; border: 1px solid rgba(255,255,255,.09); }
-.fu-wv { display: flex; align-items: center; justify-content: center; gap: 2.5px; height: 24px; } .fu-wv i { width: 2.5px; border-radius: 2px; background: #fff; height: var(--h); }
+/* THE MICROPHONE IN THE PLUS'S PLACE (S.orb): a ball of glass with the icon's own glow lying in the bottom of
+   it, and a clear middle for the words. In the app's colour, on the app's own page, light or dark. It was a
+   scribble of rings with a hard rim, after the user's picture, and was called bad quality; four were drawn and
+   this is the one with nothing across the words. Small it is these two washes; large it is a drawing that
+   moves (fuOrbGl), with the washes under it for a phone that cannot draw one */
+.fu-orb { --ob: color-mix(in srgb, var(--log) 5%, #0b0b0d); --ol: color-mix(in srgb, var(--log) 58%, #ffffff); --om: var(--log); --oh: rgba(255,255,255,.34); position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, var(--ob) 0 43%, color-mix(in srgb, var(--ob) 62%, transparent) 56%, transparent 74%), radial-gradient(circle at 50% 108%, var(--ol) 0 14%, var(--om) 50%, color-mix(in srgb, var(--om) 52%, var(--ob)) 82%, color-mix(in srgb, var(--om) 34%, var(--ob)));
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--log) 30%, transparent), 0 0 10px color-mix(in srgb, var(--log) 20%, transparent); }
+:root[data-mode="light"] .fu-orb { --ob: #fffdfb; --ol: color-mix(in srgb, var(--log) 56%, #ffffff); --oh: rgba(255,255,255,.9); }
+.fu-orb::after { content: ''; position: absolute; inset: 3.5%; border-radius: 50%; border: 1.5px solid transparent; border-top-color: var(--oh); transform: rotate(-32deg); -webkit-mask-image: linear-gradient(90deg, transparent 14%, #000 50%, transparent 86%); mask-image: linear-gradient(90deg, transparent 14%, #000 50%, transparent 86%); }
+.fu-wv { display: flex; align-items: center; justify-content: center; gap: 3px; height: 21px; } .fu-wv i { width: 3px; border-radius: 2px; background: var(--ink); height: var(--h); }
 .fu-fab.is-orb { background: none; box-shadow: none; position: relative; } .fu-fab.is-orb .fu-orb { grid-area: 1 / 1; } .fu-fab.is-orb .fu-wv { grid-area: 1 / 1; position: relative; }
-/* the page that listens: always dark, whatever the app is, built when it is opened and taken away after */
-.fu-orbs { position: fixed; inset: 0; z-index: 62; color: #fff; background: radial-gradient(90% 60% at 50% 42%, color-mix(in srgb, var(--log) 12%, #0a0c18), #070810 78%); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity .26s var(--ease); overflow: hidden; }
+/* the page that listens: the app's own page and type, built when it is opened and taken away after */
+.fu-orbs { --od: min(80vw, 43vh, 340px); --sc: 1; --dy: 0px; position: fixed; inset: 0; z-index: 62; color: var(--ink); background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity .26s var(--ease); overflow: hidden; }
 .fu-orbs.is-up { opacity: 1; }
-.fu-orbs .fu-x { position: absolute; top: calc(var(--safe-t) + 8px); left: 12px; background: rgba(255,255,255,.09); color: #fff; }
-.fu-orbw { position: relative; width: min(90vw, 58vh, 470px); transform: scale(.9); transition: transform .5s cubic-bezier(.2, .8, .2, 1); margin-bottom: 34px; } .fu-orbs.is-up .fu-orbw { transform: none; }
-.fu-orbt { position: absolute; left: 14%; right: 14%; top: 16%; bottom: 35%; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; font-size: clamp(20px, 6.4vw, 25px); font-weight: 600; line-height: 1.26; letter-spacing: -.01em; overflow-wrap: anywhere; } .fu-orbt.is-long { font-size: clamp(16px, 5.1vw, 20px); } .fu-orbt.is-xl { justify-content: flex-end; font-size: clamp(14px, 4.2vw, 16.5px); -webkit-mask-image: linear-gradient(transparent, #000 26%); mask-image: linear-gradient(transparent, #000 26%); }
-.fu-orbt.is-dim { color: rgba(255,255,255,.72); }
-.fu-orbm { position: absolute; left: 39%; bottom: 8%; width: 22%; aspect-ratio: 1; min-width: 60px; padding: 0; border-radius: 50%; background: color-mix(in srgb, var(--log) 7%, #0a0e1c); border: 2px solid color-mix(in srgb, var(--log) 70%, #ffffff33); display: grid; place-items: center; }
-.fu-orbm .fu-wv { gap: 4px; height: min(40px, 11vw); } .fu-orbm .fu-wv i { width: 3.5px; border-radius: 3px; }
-.fu-orba { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.74); } .fu-orba .fu-ic { width: 18px; height: 18px; }
-.fu-orbs { --dy: 0px; --fy: 0px; } .fu-orbs .fu-orba { transition: transform .5s cubic-bezier(.2, .8, .2, 1); } .fu-orbs.is-ans .fu-orba { transform: translateY(calc(var(--fy) - var(--safe-b))); } .fu-orbm, .fu-orbm .fu-wv { transition: opacity .25s; }
-/* the answer: one figure, a line under it, the stretch as thin bars, the rest a quiet list */
-.fu-orbs.is-up.is-ans .fu-orbw { transform: translateY(calc(var(--dy) - var(--safe-b))) scale(.27); } .fu-orbs.is-ans .fu-orbt { opacity: 0; }
-.fu-orbs.is-ans .fu-orbm { left: 0; bottom: 0; width: 100%; background: none; border-color: transparent; } .fu-orbs.is-ans .fu-orbm .fu-wv { height: 38%; gap: 13px; } .fu-orbs.is-ans .fu-orbm .fu-wv i { width: 11px; border-radius: 9px; }
-.fu-ans { position: absolute; top: calc(var(--safe-t) + 60px); bottom: calc(var(--safe-b) + 186px); left: 0; right: 0; margin: 0 auto; max-width: 440px; padding: 0 28px; display: flex; flex-direction: column; justify-content: safe center; overflow-y: auto; scrollbar-width: none; animation: fuAnsIn .5s .12s var(--ease) both; } .fu-ans::-webkit-scrollbar { display: none; }
-.fu-ans.is-off { opacity: 0; transition: opacity .2s; animation: none; } @keyframes fuAnsIn { from { opacity: 0; transform: translateY(14px); } }
-.fu-ans > * { flex: none; } .fu-ansq { margin: 0 0 14px; font-size: 14px; line-height: 1.35; color: rgba(255,255,255,.62); text-align: center; }
-.fu-ansb { margin: 0; text-align: center; line-height: 1.05; } .fu-ansb b { font-size: 58px; font-weight: 650; letter-spacing: -.035em; } .fu-ansb b.is-w { font-size: 34px; letter-spacing: -.02em; overflow-wrap: anywhere; } .fu-ansb span { font-size: 18px; font-weight: 600; color: rgba(255,255,255,.8); }
-.fu-anss { margin: 8px 0 0; text-align: center; font-size: 15px; line-height: 1.4; color: rgba(255,255,255,.72); }
-.fu-ansc { --ab: color-mix(in srgb, var(--log) 72%, #ffffff); position: relative; display: flex; align-items: flex-end; gap: clamp(4px, 1.6vw, 8px); height: 104px; margin-top: 24px; } .fu-ansc.is-a { --ab: #6fb7ff; } .fu-ansc.is-l { --ab: #a99bff; }
-.fu-ansc i { flex: 1; max-width: 34px; margin: 0 auto; border-radius: 5px; background: color-mix(in srgb, var(--ab) 46%, #10131f); transform-origin: bottom; animation: fuAnsB .55s calc(.2s + var(--i) * 22ms) var(--ease) both; } .fu-ansc i.is-lit { background: var(--ab); } .fu-ansc i.is-none { background: rgba(255,255,255,.14); } @keyframes fuAnsB { from { transform: scaleY(0); } }
-.fu-ansc em { position: absolute; left: 0; right: 0; border-top: 1.5px dashed rgba(255,255,255,.34); }
-.fu-ansx { display: flex; justify-content: space-between; margin: 8px 0 0; font-size: 12px; color: rgba(255,255,255,.6); }
-.fu-ansl { position: relative; height: 104px; margin: 24px 6px 0 0; } .fu-ansl svg { width: 100%; height: 100%; overflow: visible; } .fu-ansl polyline { stroke: color-mix(in srgb, var(--log) 72%, #ffffff); } .fu-ansl i { position: absolute; right: -6px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #fff; }
-.fu-ansr { margin-top: 20px; } .fu-ansr > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 9px 0; font-size: 15px; } .fu-ansr > div + div { border-top: 1px solid rgba(255,255,255,.09); } .fu-ansr span { color: rgba(255,255,255,.72); min-width: 0; } .fu-ansr small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.6); } .fu-ansr b { font-weight: 600; white-space: nowrap; }
-.fu-ansr.is-cmp > div { display: grid; grid-template-columns: 1fr 84px 84px; } .fu-ansr.is-cmp b { text-align: right; } .fu-ansr.is-cmp b + b { color: rgba(255,255,255,.62); font-weight: 500; } .fu-ansr.is-cmp .is-h b { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.62); white-space: normal; }
-.fu-orbs :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-@media (prefers-reduced-motion: no-preference) {
-  .fu-orb.is-big .a { animation: fuOrbA 26s linear infinite; } .fu-orb.is-big .b { animation: fuOrbA 38s linear infinite reverse; }
-  .fu-orbs.is-live .fu-orbm .fu-wv i { animation: fuOrbW 1s var(--ease) infinite alternate; } .fu-orbs.is-live .fu-orbm .fu-wv i:nth-child(2n) { animation-duration: .74s; } .fu-orbs.is-live .fu-orbm .fu-wv i:nth-child(3n) { animation-duration: .86s; animation-delay: -.4s; }
-}
-@keyframes fuOrbA { to { transform: rotate(360deg); } }
-@keyframes fuOrbW { from { transform: scaleY(.45); } to { transform: scaleY(1.12); } }
-@media (prefers-reduced-motion: reduce) { .fu-orbs, .fu-orbw, .fu-orbs .fu-orba { transition-duration: .01s; } .fu-ans, .fu-ansc i { animation: none; } }
+.fu-orbs .fu-x { position: absolute; top: calc(var(--safe-t) + 8px); left: 12px; }
+.fu-orbw { position: relative; flex: none; width: var(--od); aspect-ratio: 1; transform: scale(.86); transition: transform .6s cubic-bezier(.2, .8, .2, 1); } .fu-orbs.is-up .fu-orbw { transform: translateY(var(--dy)) scale(var(--sc)); }
+.fu-orbw canvas { position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; pointer-events: none; opacity: 0; transition: opacity .3s; } .fu-orbw.is-gl canvas { opacity: 1; } .fu-orbw.is-gl .fu-orb { visibility: hidden; }
+.fu-orbm { position: absolute; inset: 0; padding: 0; border-radius: 50%; background: none; }
+/* THE WORDS ARE IN THE GLASS, NOT ON IT, on request: faded and never bold ("it just looks off"), one soft tone
+   with some of the glow in it, lit a little by it, and carried by the ball as it moves. The newest comes up as
+   it is heard */
+.fu-orbs { --ot: color-mix(in srgb, var(--log) 24%, #bdbdc4); --os: 0 0 22px color-mix(in srgb, var(--log) 42%, transparent); } :root[data-mode="light"] .fu-orbs { --ot: color-mix(in srgb, var(--log) 22%, #45403b); --os: 0 0 14px rgba(255,255,255,.9); }
+.fu-orbt { position: absolute; left: 16%; right: 16%; top: 22%; bottom: 30%; margin: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; font-size: 24px; font-weight: 400; line-height: 1.34; letter-spacing: -.01em; color: var(--ot); text-shadow: var(--os); overflow-wrap: anywhere; pointer-events: none; transition: opacity .2s; } .fu-orbt > span { flex: none; text-wrap: balance; }
+.fu-orbt.is-xl { justify-content: flex-end; -webkit-mask-image: linear-gradient(transparent, #000 46%); mask-image: linear-gradient(transparent, #000 46%); } .fu-orbt.is-xl > span { text-wrap: wrap; }
+.fu-orbt.is-dim { opacity: .86; } .fu-orbt i { font-style: normal; animation: fuOrbI .6s var(--ease) both; } @keyframes fuOrbI { from { opacity: 0; } }
+.fu-orbh { flex: none; margin: 40px 0 0; padding: 0 40px; min-height: 44px; font-size: 15px; line-height: 1.45; color: var(--dim); text-align: center; text-wrap: balance; transition: opacity .3s; } .fu-orbh small { font-size: inherit; color: var(--quiet); } .fu-orbh.is-off, .fu-orbs.is-ans .fu-orbh { opacity: 0; }
+/* the foot is the bar's own row: what the answer leads to, and the microphone where it always is */
+.fu-orbf { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b) + 10px); padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.fu-orba { flex: 1; max-width: 460px; min-height: 58px; padding: 0 18px; border-radius: 34px; font-size: 16px; font-weight: 600; background: var(--card2); color: var(--ink); animation: fuAnsIn .4s var(--ease) both; }
+.fu-orbf .fu-fab { display: none; } .fu-orbs.is-ans .fu-orbf .fu-fab { display: grid; animation: fuAnsIn .4s var(--ease) both; }
+/* the answer: the figure in the glass as Today's is in its ring, and under it a line, the stretch as thin
+   bars and the rest on a card */
+.fu-orbs.is-ans .fu-orbt { opacity: 0; }
+.fu-ans { position: absolute; inset: 0; pointer-events: none; } .fu-ans.is-off { opacity: 0; transition: opacity .2s; } .fu-ans.is-off * { animation: none; } @keyframes fuAnsIn { from { opacity: 0; transform: translateY(14px); } }
+.fu-ansq { position: absolute; top: calc(var(--safe-t) + 8px); left: 66px; right: 66px; height: 46px; margin: 0; display: grid; place-items: center; text-align: center; font-size: 14px; line-height: 1.3; color: var(--dim); animation: fuOrbI .4s var(--ease) both; } .fu-ansq span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance; }
+.fu-ansb { position: absolute; left: 50%; top: var(--ay); width: calc(var(--ad) * .76); margin: 0; transform: translate(-50%, -54%); text-align: center; animation: fuOrbI .45s .16s var(--ease) both; } .fu-ansb { color: var(--ot); text-shadow: var(--os); } .fu-ansb b { display: block; font-size: 58px; font-weight: 400; letter-spacing: -.04em; line-height: 1.05; white-space: nowrap; } .fu-ansb b.is-w { letter-spacing: -.016em; line-height: 1.24; white-space: normal; overflow-wrap: anywhere; } .fu-ansb span { display: block; margin-top: 3px; font-size: 14.5px; line-height: 1.25; opacity: .86; } .fu-ansb span:empty { display: none; }
+.fu-ansd { position: absolute; top: calc(var(--ay) + var(--ad) / 2 + 12px); bottom: calc(var(--safe-b) + 78px); left: 0; right: 0; margin: 0 auto; max-width: 460px; padding: 12px 20px 16px; overflow-y: auto; pointer-events: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 16px), transparent); animation: fuAnsIn .5s .2s var(--ease) both; } .fu-ansd::-webkit-scrollbar { display: none; }
+.fu-anss { margin: 0; text-align: center; font-size: 15px; line-height: 1.4; color: var(--dim); text-wrap: balance; }
+.fu-ansc { --ab: var(--log); position: relative; display: flex; align-items: flex-end; gap: clamp(4px, 1.6vw, 8px); height: 92px; margin-top: 22px; } .fu-ansc.is-a { --ab: #5aa9f5; } .fu-ansc.is-l { --ab: var(--lift); }
+.fu-ansc i { flex: 1; max-width: 34px; margin: 0 auto; border-radius: 5px; background: color-mix(in srgb, var(--ab) 44%, var(--bg)); transform-origin: bottom; animation: fuAnsB .55s calc(.2s + var(--i) * 22ms) var(--ease) both; } .fu-ansc i.is-lit { background: var(--ab); } .fu-ansc i.is-none { background: var(--mark-off); } @keyframes fuAnsB { from { transform: scaleY(0); } }
+.fu-ansc em { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--quiet); }
+.fu-ansx { display: flex; justify-content: space-between; margin: 8px 0 0; font-size: 12px; color: var(--quiet); }
+.fu-ansl { position: relative; height: 92px; margin: 22px 6px 0 0; } .fu-ansl svg { width: 100%; height: 100%; overflow: visible; } .fu-ansl polyline { stroke: var(--log); } .fu-ansl i { position: absolute; right: -6px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--ink); }
+.fu-ansr { margin-top: 18px; padding: 3px 16px; border-radius: 20px; background: var(--card); box-shadow: var(--card-shadow); } .fu-ansr > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 11px 0; font-size: 15px; } .fu-ansr > div + div { border-top: 1px solid var(--line); } .fu-ansr span { color: var(--dim); min-width: 0; } .fu-ansr small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--quiet); } .fu-ansr b { font-weight: 600; white-space: nowrap; }
+.fu-ansr.is-cmp > div { display: grid; grid-template-columns: 1fr 80px 80px; } .fu-ansr.is-cmp b { text-align: right; } .fu-ansr.is-cmp b + b { color: var(--dim); font-weight: 500; } .fu-ansr.is-cmp .is-h b { font-size: 12.5px; font-weight: 600; color: var(--dim); white-space: normal; }
+.fu-orbs :focus-visible { outline: none; } .fu-orbs.is-key :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .fu-orbs, .fu-orbw, .fu-orbw canvas, .fu-orbh, .fu-orbt { transition-duration: .01s; } .fu-orbs * { animation: none !important; } }
 
 /* ── today ── */
 .fu-dayhd { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
@@ -3972,8 +3974,8 @@ function fuSayFood(text) {
    or a second press, and the words on screen are the words used, as the add page's are. The
    pause is longer here: figures are read off a packet, with a look between each */
 function fuHearOnce(o) {
-  var P = fuNat('FuelWidgets'), st = { kept: '', last: '' }, H = null, t1 = 0, t2 = 0, wt = 0, live = true;
-  function tidy() { live = false; clearTimeout(t1); clearTimeout(t2); clearTimeout(wt); if (H && H.remove) { try { H.remove(); } catch (e) {} } H = null; }
+  var P = fuNat('FuelWidgets'), st = { kept: '', last: '' }, H = null, HL = null, t1 = 0, t2 = 0, wt = 0, live = true;
+  function tidy() { live = false; clearTimeout(t1); clearTimeout(t2); clearTimeout(wt); [H, HL].forEach(function (x) { if (x && x.remove) { try { x.remove(); } catch (e) {} } }); H = HL = null; }
   function end(r) { if (!live) return; tidy(); r = r || {}; o.done(fuSayJoin(st, r.text), r); }
   function quiet() { try { var pr = P.hearStop && P.hearStop(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
   function stop() { if (!live) return; clearTimeout(t1); clearTimeout(t2); quiet(); if (!wt) { if (o.stopping) o.stopping(); wt = setTimeout(function () { end({}); }, 900); } }
@@ -3982,6 +3984,7 @@ function fuHearOnce(o) {
     var t = fuSayJoin(st, ev.text); o.words(t);
     clearTimeout(t1); if (t && !wt) t1 = setTimeout(stop, o.pause || 3200);
   })).then(function (h) { if (live) H = h; else if (h && h.remove) h.remove(); }, function () {}); } catch (e) {}
+  if (o.level) try { Promise.resolve(P.addListener('level', function (ev) { if (live && !wt && ev) o.level(ev.v); })).then(function (h) { if (live) HL = h; else if (h && h.remove) h.remove(); }, function () {}); } catch (e) {}
   t2 = setTimeout(stop, 45000);
   Promise.resolve().then(function () { return P.hear({ words: o.hints || [] }); }).then(end, function () { end(fuSayJoin(st, '') ? {} : { failed: true }); });
   return { stop: stop, cancel: function () { if (!live) return; tidy(); quiet(); } };
@@ -3989,13 +3992,78 @@ function fuHearOnce(o) {
 /* the words, as said, to a list of { w: the food's words, g: grams said,
    n: a count said, u: the count's word }. Nothing here knows a food */
 var orbApi = null;
-function fuWaveArt() { return '<span class="fu-wv" aria-hidden="true">' + [26, 60, 92, 100, 60, 30].map(function (h) { return '<i style="--h:' + h + '%"></i>'; }).join('') + '</span>'; }
-/* rings a little inside the rim, each tipped its own way, so they meet at the edge and leave the middle clear */
-function fuOrbArt(big) {
-  var L = big ? [[95, 84, 20, 1.5, .85, 'a'], [94, 77, 36, 1.3, .8, 'a'], [95, 68, 26, 1.1, .7, 'a'], [92, 80, -48, 1.2, .7, 'b'], [95, 72, -8, .9, .55, 'b'], [90, 82, 70, .9, .5, 'b'], [96, 90, -20, 1, .6, 'a'], [95, 59, 44, .8, .5, 'b']]
-    : [[92, 74, 28, 3.6, .8, 'a'], [90, 64, 44, 2.8, .62, 'a'], [92, 72, -42, 2.8, .6, 'b'], [90, 80, 80, 2.4, .5, 'b']];
-  function g(k) { return '<g class="' + k + '">' + L.filter(function (l) { return l[5] === k; }).map(function (l) { return '<ellipse cx="100" cy="100" rx="' + l[0] + '" ry="' + l[1] + '" transform="rotate(' + l[2] + ' 100 100)" stroke-width="' + l[3] + '" opacity="' + l[4] + '"/>'; }).join('') + '</g>'; }
-  return '<span class="fu-orb' + (big ? ' is-big' : '') + '" aria-hidden="true"><svg viewBox="0 0 200 200">' + g('a') + g('b') + '</svg></span>';
+function fuWaveArt() { return '<span class="fu-wv" aria-hidden="true">' + [38, 72, 100, 72, 38].map(function (h) { return '<i style="--h:' + h + '%"></i>'; }).join('') + '</span>'; }
+function fuOrbArt() { return '<span class="fu-orb" aria-hidden="true"></span>'; }
+/* THE ORB, LARGE: a ball of glass lit from inside, drawn on the phone's own graphics. The glow lies in the
+   bottom of it as liquid would and rolls slowly from side to side. IT MOVES AS YOU TALK, on request: the ball
+   swells and ripples and the glow climbs, as loud as the voice is (the `level` the iPhone sends while it
+   listens; an app without it gets a push from each new word). The words in the middle are carried with it. Thinking, the glow goes round. It is the app's colour on the app's
+   own page, so white glass on the light one. No edge is a line: the rim, the light along the top and the
+   shine are all part of the one drawing, which is what the rings it replaced were not. Held at 2.5 dots a
+   point, less on a phone that cannot keep up; still under Reduce Motion; null where it cannot be drawn */
+var ORB_V = 'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}', ORB_F = [
+  'precision highp float;varying vec2 v;uniform float t,l,px,lt,g;uniform vec3 d,m,h;',
+  'float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}',
+  'float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}',
+  'float fb(vec3 p){return ns(p)*.66+ns(p*2.03+3.1)*.25+ns(p*4.1+7.7)*.09;}',
+  'void main(){vec2 p=v*1.6;float r0=length(p);if(r0>1.59){gl_FragColor=vec4(0.);return;}vec2 u=normalize(p+1e-4);float e=max(l,0.);',
+  /* the edge is four waves round it, two swells to five, each running its own way and as tall as the voice.
+     It was noise, and had corners */
+  'float an=atan(u.y,u.x),W=sin(an*2.+t*1.7)*.034+sin(an*3.-t*2.3+1.3)*.027+sin(an*4.+t*2.9+4.)*.014+sin(an*5.-t*3.7+2.2)*.008,R=1.+e*.055+W*(.08+e*.86);p/=R;float r=r0/R;',
+  'float aa=1.6*px*1.6,ins=smoothstep(1.+aa*.5,1.-aa*.5,r),z=sqrt(max(0.,1.-r*r));vec3 c=vec3(0.);',
+  'if(r<1.02){float s=1.-min(r,1.);vec2 q=mat2(cos(g),-sin(g),sin(g),cos(g))*p;',
+  'float n=fb(vec3(q*1.05+vec2(t*.05,-t*.13),t*.12)),n2=fb(vec3(q*1.7+vec2(5.-t*.07,-t*.18),t*.13+4.));',
+  /* how far down the ball, and so how deep the glow lies there: a, the glow; b, the brightest of it; f, one fold in it */
+  'float dn=smoothstep(.98,-1.,q.y);dn=dn*dn*(3.-2.*dn)*.55+dn*.45;float k=1.+l*.75,w=.035+dn*(.12+.36*n)*k,a=exp(-s*s/(w*w)*.72);',
+  'float w2=.012+dn*(.015+.17*n2)*k,b=exp(-s*s/(w2*w2)*.95),y=-.70+.34*(n2-.5)+.16*sin(q.x*2.3+t*.6)+.10*l+.34*q.x*q.x,f=exp(-pow((q.y-y)*7.5,2.))*a*(1.-b)*smoothstep(.95,.3,abs(q.x));',
+  'a*=.30+.70*dn;b=b*(.12+.88*dn)*.92+f*.42;c=d*(lt>.5?1.:(.75+.4*z));',
+  'c=mix(c,lt>.5?m:mix(m*vec3(.62,.5,.56),m,smoothstep(0.,.75,a)),clamp(a,0.,1.));c=mix(c,h,clamp(b,0.,1.)*(lt>.5?.62:.74));',
+  'c=mix(c,lt>.5?vec3(1.):mix(h,vec3(1.),.5),pow(1.-z,4.)*smoothstep(.25,1.,dot(u,normalize(vec2(-.45,.9))))*(lt>.5?.6:.40));',
+  'c=mix(c,vec3(1.),exp(-pow((r-.90)*26.,2.))*smoothstep(.86,1.,dot(u,normalize(vec2(-.55,.84))))*(lt>.5?.75:.22));}',
+  'float o=max(r-1.,0.),gl=(exp(-o*11.)*.26+exp(-o*4.)*.12)*(.35+.65*smoothstep(1.,-1.,u.y))*smoothstep(1.58,1.12,r0)*(1.+l*.8)*(lt>.5?.8:1.);',
+  'vec3 k=mix(m*gl,c,ins);float al=mix(gl,1.,ins);k+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.*1.8*al;gl_FragColor=vec4(clamp(k,0.,1.),clamp(al,0.,1.));}'].join('\n');
+/* a colour of the page's as three figures, whatever it is written in */
+function fuRgb(c) { var x = document.createElement('canvas'); x.width = x.height = 1; x = x.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [].slice.call(x.getImageData(0, 0, 1, 1).data, 0, 3).map(function (v) { return v / 255; }); }
+function fuOrbGl(box, words) {
+  var cv = document.createElement('canvas'), G = null, D = 0, U = {}, raf = 0, t0 = 0, was = 0, T = 3, A = 0, turn = 0, busy = false, lv = -.7, to = 0, pk = .3, push = 0, slow = 0, dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  try { G = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false }); } catch (e) { G = null; }
+  if (!G) return null;
+  var sh = function (k, x) { var o = G.createShader(k); G.shaderSource(o, x); G.compileShader(o); return o; }, pr = G.createProgram();
+  G.attachShader(pr, sh(G.VERTEX_SHADER, ORB_V)); G.attachShader(pr, sh(G.FRAGMENT_SHADER, ORB_F)); G.linkProgram(pr);
+  if (!G.getProgramParameter(pr, G.LINK_STATUS)) return null;
+  G.useProgram(pr); G.bindBuffer(G.ARRAY_BUFFER, G.createBuffer()); G.bufferData(G.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), G.STATIC_DRAW);
+  var at = G.getAttribLocation(pr, 'a'); G.enableVertexAttribArray(at); G.vertexAttribPointer(at, 2, G.FLOAT, false, 0, 0);
+  ['t', 'l', 'px', 'lt', 'g', 'd', 'm', 'h'].forEach(function (n) { U[n] = G.getUniformLocation(pr, n); });
+  box.insertBefore(cv, box.querySelector('.fu-orb').nextSibling);
+  function size() { D = Math.round(box.offsetWidth * 1.6 * dpr); cv.width = cv.height = D; G.viewport(0, 0, D, D); G.uniform1f(U.px, 2 / D); }
+  /* the app's colour, held off a pastel: a pale one on black lit the whole ball like milk */
+  function paint() {
+    var cs = getComputedStyle(document.documentElement), light = document.documentElement.getAttribute('data-mode') === 'light', m = fuRgb(cs.getPropertyValue('--log').trim()), hi = Math.max.apply(null, m), lo = Math.min.apply(null, m), mid = (hi + lo) / 2, sat = hi - lo;
+    if (sat > .12) { var L = Math.min(mid, .64), k = Math.min(1.75, (1 - Math.abs(2 * L - 1)) * .86 / sat); m = m.map(function (v) { return Math.max(0, Math.min(1, L + (v - mid) * Math.max(1, k))); }); }
+    var w = light ? .62 : .56, h = m.map(function (v) { return v + (1 - v) * w; });
+    G.uniform1f(U.lt, light ? 1 : 0); G.uniform3fv(U.m, m); G.uniform3fv(U.h, h); G.uniform3fv(U.d, light ? [1, .992, .98] : m.map(function (v) { return .036 + v * .02; }));
+  }
+  function draw() { G.uniform1f(U.t, T); G.uniform1f(U.l, lv); G.uniform1f(U.g, A); G.drawArrays(G.TRIANGLES, 0, 3); }
+  function tick(now) {
+    raf = requestAnimationFrame(tick); var dt = Math.min(.05, (now - (was || now)) / 1000); was = now; if (!t0) t0 = now;
+    /* a phone that cannot keep up draws fewer dots, never fewer frames */
+    if (now - t0 > 700 && dt > .024) { if (++slow > 24 && dpr > 1.25) { dpr = Math.max(1.25, dpr * .7); slow = 0; size(); } } else if (slow) slow--;
+    T += dt * (1 + Math.max(0, lv) * 1.5 + (busy ? .8 : 0)); push = Math.max(0, push - dt * 1.9); pk = Math.max(.25, pk - dt * .05);
+    var idle = .09 + .06 * Math.sin(now / 760), go = Math.max(idle, to, push); lv += (go - lv) * (1 - Math.exp(-dt * (go > lv ? 13 : 4.6)));
+    /* round while it thinks, and home the short way after */
+    if (busy) turn += dt * 2.7; else if (turn) { turn = turn % 6.2832; var hm = turn > 3.1416 ? 6.2832 : 0; turn += (hm - turn) * (1 - Math.exp(-dt * 3)); if (Math.abs(hm - turn) < .004) turn = 0; }
+    A = .42 * Math.sin(T * .31) + .16 * Math.sin(T * .83 + 1) + turn; draw();
+    /* the words go where the glass goes, a few points of it */
+    var e = Math.max(0, lv); if (words) words.style.transform = 'translate3d(' + (Math.sin(T * 1.7) * (.6 + e * 5)).toFixed(2) + 'px,' + (Math.sin(T * 1.23 + 1) * (.8 + e * 3.4) - e * 3).toFixed(2) + 'px,0) scale(' + (1 + e * .045).toFixed(4) + ')';
+  }
+  size(); paint(); if (fuReduced()) { T = 5; lv = .15; A = .2; }
+  draw(); box.classList.add('is-gl'); if (!fuReduced()) raf = requestAnimationFrame(tick);
+  cv.addEventListener('webglcontextlost', function () { cancelAnimationFrame(raf); box.classList.remove('is-gl'); });
+  return {
+    /* how loud, against the loudest lately: a phone at arm's length and one at the mouth both fill it */
+    level: function (v) { v = Math.max(0, Math.min(1, +v || 0)); pk = Math.max(pk, v); to = v < .06 ? 0 : v / pk; }, word: function () { push = Math.max(push, .72); },
+    quiet: function () { to = 0; }, busy: function (on) { busy = on; }, end: function () { cancelAnimationFrame(raf); var x = G.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
+  };
 }
 /* ═══════════ ASK FOR ANY FIGURE ═══════════
    THE MICROPHONE ANSWERS AS WELL AS LOGS, on request ("use it to ask for stats from the past 3 months").
@@ -4332,9 +4400,9 @@ function fuStatCmp(a, b, L, up1) {
 }
 /* drawn: what was asked, the figure, its line, the stretch, and the rest as a list */
 function fuStatDraw(a, asked) {
-  var b = el('<div class="fu-ans" id="fuAns" role="status"><p class="fu-ansq"></p><p class="fu-ansb fu-num"><b></b><span></span></p><p class="fu-anss fu-num"></p></div>');
-  $('.fu-ansq', b).textContent = '\u201c' + asked.charAt(0).toUpperCase() + asked.slice(1, 120) + '\u201d'; $('b', b).textContent = a.big; $('.fu-ansb span', b).textContent = a.u ? ' ' + a.u : ''; $('.fu-anss', b).textContent = a.sub;
-  if (a.w && a.big.length > 9) $('b', b).classList.add('is-w');
+  var W = el('<div class="fu-ans" id="fuAns" role="status"><p class="fu-ansq"><span></span></p><p class="fu-ansb fu-num"><b></b><span></span></p><div class="fu-ansd"><p class="fu-anss fu-num"></p></div></div>'), b = $('.fu-ansd', W);
+  $('.fu-ansq span', W).textContent = asked.charAt(0).toUpperCase() + asked.slice(1, 120); $('b', W).textContent = a.big; $('.fu-ansb span', W).textContent = a.u ? ' ' + a.u : ''; $('.fu-anss', b).textContent = a.sub;
+  if (a.w) $('b', W).classList.add('is-w');
   var bars = a.bars, line = a.line && a.line.length > 1 ? a.line : null;
   if (bars) {
     var top = Math.max.apply(null, bars.v.concat([1, (a.goal || 0) * 1.08])), c = el('<div class="fu-ansc" aria-hidden="true"></div>'); if (a.cc) c.classList.add('is-' + a.cc);
@@ -4354,47 +4422,81 @@ function fuStatDraw(a, asked) {
       R.appendChild(d);
     }); b.appendChild(R);
   }
-  return b;
+  return W;
 }
-/* THE PAGE THAT LISTENS. It listens from the moment it is up, the words come up in the middle as they
-   are heard, and a pause, or the soundwave pressed, ends it. What was heard is the list it always was, to
-   check before anything is logged, already standing under this when it fades. Nothing caught stays here:
-   the soundwave is then the way to go again. Typing and the scanner are one press away, since the plus
-   that led to them is not on the screen */
+/* THE SCREENS THE MICROPHONE OPENS BY NAME, on request, in place of a Search or scan button under it: "pull
+   up the search bar", "open the barcode scanner", "scan something for lunch", "search for sushi". Every word
+   has to be one of these, or it is food: the list is short because a sentence it takes is one that is not
+   logged. { go: 'find' or 'scan', q: what to look for } */
+var GO_W = ('a an the my me us i we it this that some something one can could would will you please hey ok okay so now just quickly want wanna need to lets let like go going get give take bring pull put show open start launch use turn load switch over up on in into out and then with by of for from back ' +
+  'bar box button page screen tool thing mode option camera cam app solva food foods database list product products item items packet barcode barcodes bar code codes reader thingy breakfast lunch dinner tea snack snacks').split(' ');
+function fuSayOpen(text) {
+  var t = ' ' + fuStatNorm(text) + ' ', scan = /\b(?:scan|scans|scanner|scanners|scanning|scanned|barcode|barcodes|bar codes?|qr code)\b/.test(t) || /\b(?:barcode|bar code|bark code|bar cold) (?:scam|scum|skin|can|stand)\b/.test(t);
+  var left = t.replace(/\b(?:barcode|bar code|bark code|bar cold) (?:scam|scum|skin|can|stand)\b/g, ' ').replace(/\b(?:scan|scans|scanner|scanners|scanning|scanned|qr|search|searching|searches|searcher|surge bar|look up|lookup|type|typing|keyboard)\b/g, ' ').split(' ').filter(function (w) { return w && GO_W.indexOf(w) < 0; });
+  if (scan && !left.length) return { go: 'scan', q: '' };
+  if (/\b(?:search|searching|surge bar)\b/.test(t) && !left.length) return { go: 'find', q: '' };
+  /* and the thing named with it: what follows the asking, as it was said */
+  var m = /^\s*(?:(?:can|could|would|will) you |please |hey |ok |okay |i want to |i wanna |i need to |let me |lets |just |now )*(?:search|do a search|look)(?: up)?(?: (?:for|the (?:database|food list|app) for))? (?:(?:a|an|the|some|my) )?(.+?)(?: please)?\s*$/.exec(t);
+  if (m && /\b(?:search|look up|look for)\b/.test(t) && !/^(?:at|like|good|great|back)\b/.test(m[1])) { var q = m[1].replace(/ (?:for (?:my )?(?:breakfast|lunch|dinner|tea|a snack|snacks?)|in the (?:database|search bar|search|food list))$/, '').trim(); if (q.length > 1) return { go: 'find', q: q }; }
+  return null;
+}
+/* one line under the orb, one at a time, until something is said: what it can be asked for */
+var ORB_TRY = ['two eggs and a latte', 'my protein last month', 'pull up the barcode scanner', 'pull up the search bar'];
+/* THE PAGE THAT LISTENS. It listens from the moment it is up, the words come up inside the orb as they are
+   heard, and a pause, or the orb pressed, ends it. What was heard is the list it always was, to check before
+   anything is logged, already standing under this when it fades. Nothing caught stays here: the orb is then
+   the way to go again. There is no button to search or scan, on request: it is asked for (fuSayOpen) */
 function fuOrbOpen(meal, k, o) {
   if (orbApi) return orbApi; o = o || {};
   k = k || fuDay;
-  var ov = el('<div class="fu-orbs" id="fuOrbs" role="dialog" aria-modal="true" aria-label="Say what you ate, or ask"><button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button><div class="fu-orbw">' + fuOrbArt(true) + '<p class="fu-orbt" id="fuOrbT" role="status"></p><button type="button" class="fu-orbm" id="fuOrbM">' + fuWaveArt() + '</button></div><button type="button" class="fu-orba" id="fuOrbA">' + IC.plus + 'Search or scan</button></div>');
-  var t = $('#fuOrbT', ov), m = $('#fuOrbM', ov), h = null, gone = false, from = document.activeElement, was = null, foot = $('#fuOrbA', ov), foot0 = foot.innerHTML, next = null, asking = 0, last = null;
-  function say(x, dim) { plain(); t.innerHTML = '<span></span>'; t.firstChild.textContent = x; t.classList.toggle('is-dim', !!dim); t.classList.toggle('is-long', x.length > 60); t.classList.toggle('is-xl', x.length > 130); }
-  function live(on) { ov.classList.toggle('is-live', on); m.setAttribute('aria-label', on ? 'Done' : 'Try again'); }
-  function key(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } else if (e.key === 'Tab') { var f = $$('button', ov), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } }
+  var ov = el('<div class="fu-orbs" id="fuOrbs" role="dialog" aria-modal="true" aria-label="Say what you ate, or ask"><button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button><div class="fu-orbw">' + fuOrbArt() + '<p class="fu-orbt" id="fuOrbT" role="status"></p><button type="button" class="fu-orbm" id="fuOrbM"></button></div><p class="fu-orbh is-off" id="fuOrbH"></p><div class="fu-orbf"><button type="button" class="fu-fab is-orb" id="fuOrbB" aria-label="Ask or say something else">' + fuOrbArt() + fuWaveArt() + '</button></div></div>');
+  var t = $('#fuOrbT', ov), m = $('#fuOrbM', ov), h = null, gone = false, from = document.activeElement, was = null, foot = null, next = null, asking = 0, last = null, box = $('.fu-orbw', ov), gl = null, hint = $('#fuOrbH', ov), ht = 0, shown = '';
+  /* TWO SIZES, NOT A SQUEEZE: shrunk to fit it filled the ball edge to edge and jumped at every word. Past
+     the second it is the newest few lines, with the ones before fading off the top */
+  function fit() { var z = 24; t.classList.remove('is-xl'); for (; z >= 20; z -= 4) { t.style.fontSize = z + 'px'; if (t.firstChild.offsetHeight <= t.clientHeight && t.firstChild.scrollWidth <= t.clientWidth + 1) return; } t.classList.add('is-xl'); }
+  /* the words already there stand still and the new ones come up; a word put right is a new one */
+  function say(x, dim, tip) {
+    plain(); var old = shown && !dim ? shown.split(' ') : [], w = x.split(' '), i = 0, sp = document.createElement('span'); while (i < w.length && i < old.length && old[i] === w[i]) i++;
+    if (i) sp.appendChild(document.createTextNode(w.slice(0, i).join(' ') + (i < w.length ? ' ' : ''))); if (i < w.length) sp.appendChild(document.createElement('i')).textContent = w.slice(i).join(' ');
+    t.textContent = ''; t.appendChild(sp); t.classList.toggle('is-dim', !!dim); shown = dim ? '' : x; fit(); tell(tip || '');
+  }
+  function tell(x, soft) { clearTimeout(ht); hint.textContent = x || hint.textContent; if (soft) { hint.textContent = ''; hint.appendChild(document.createElement('small')).textContent = 'Try '; hint.appendChild(document.createTextNode(x)); } hint.setAttribute('aria-live', soft ? 'off' : 'polite'); hint.setAttribute('aria-hidden', soft || !x ? 'true' : 'false'); hint.classList.toggle('is-off', !x); }
+  function tries(n) { tell(ORB_TRY[n % ORB_TRY.length], true); ht = setTimeout(function () { hint.classList.add('is-off'); ht = setTimeout(function () { if (!gone) tries(n + 1); }, 320); }, 3400); }
+  function think(on) { if (gl) gl.busy(on); }
+  function live(on) { ov.classList.toggle('is-live', on); m.setAttribute('aria-label', on ? 'Done' : 'Try again'); if (gl && !on) gl.quiet(); }
+  function key(e) { ov.classList.add('is-key'); if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } else if (e.key === 'Tab') { var f = $$('button', ov).filter(function (x) { return x.offsetWidth; }), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } }
   function hid() { if (document.visibilityState !== 'visible') close(true); }
   function close(now) {
-    if (gone) return; gone = true; orbApi = null; if (h) { h.cancel(); h = null; }
+    if (gone) return; gone = true; orbApi = null; clearTimeout(ht); if (h) { h.cancel(); h = null; }
     document.removeEventListener('keydown', key, true); document.removeEventListener('visibilitychange', hid);
     ov.classList.remove('is-up', 'is-live'); ov.style.pointerEvents = 'none';
-    if (now === true) ov.remove(); else setTimeout(function () { ov.remove(); }, 300);
+    var off = function () { if (gl) gl.end(); gl = null; ov.remove(); }; if (now === true) off(); else setTimeout(off, 300);
     if (!stack.length && from && from.isConnected && from.focus) from.focus({ preventScroll: true });
   }
-  /* AN ANSWER takes the middle of the page, and the round goes small under it, there to be asked again */
-  function plain() { if (!ov.classList.contains('is-ans')) return; ov.classList.remove('is-ans'); $$('.fu-ans', ov).forEach(function (x) { x.classList.add('is-off'); setTimeout(function () { x.remove(); }, 220); }); footer(null); }
-  function footer(g) { next = g; if (!g) foot.innerHTML = foot0; else foot.textContent = g[0]; }
+  /* AN ANSWER'S FIGURE is in the orb, which goes up the page to make room for the rest of it. The orb and
+     the microphone at the foot both ask again */
+  function plain() { if (!ov.classList.contains('is-ans')) { footer(null); return; } ov.classList.remove('is-ans'); ov.style.setProperty('--sc', 1); ov.style.setProperty('--dy', '0px'); t.textContent = ''; $$('.fu-ans', ov).forEach(function (x) { x.classList.add('is-off'); setTimeout(function () { x.remove(); }, 220); }); footer(null); }
+  function footer(g) {
+    next = g; if (!g) { if (foot) foot.remove(); foot = null; return; }
+    if (!foot) { foot = el('<button type="button" class="fu-orba" id="fuOrbA"></button>'); foot.addEventListener('click', function () { if (next && next[1]) next[1](); }); $('.fu-orbf', ov).insertBefore(foot, $('#fuOrbB', ov)); }
+    foot.textContent = g[0];
+  }
   function show(q, text) {
     var a = fuStatAns(q); was = q; $$('.fu-ans', ov).forEach(function (x) { x.remove(); });
-    ov.insertBefore(fuStatDraw(a, text), foot); live(false); m.setAttribute('aria-label', 'Ask or say something else');
-    /* both to the foot of the page, wherever the middle had them */
-    if (!ov.classList.contains('is-ans')) { var r = $('.fu-orbw', ov), z = foot.offsetTop + foot.offsetHeight, H = ov.clientHeight; ov.style.setProperty('--fy', H - 14 - z + 'px'); ov.style.setProperty('--dy', H - 14 - 44 - 60 - (r.offsetTop + r.offsetHeight / 2) + 'px'); }
-    t.textContent = ''; ov.classList.add('is-ans');
+    var W = fuStatDraw(a, text), D = box.offsetWidth, A = Math.min(D, Math.min(ov.clientWidth * .6, ov.clientHeight * .3, 250)); ov.insertBefore(W, $('.fu-orbf', ov));
+    var top = $('.fu-ansq', W).offsetTop + 46 + 12, big = $('.fu-ansb b', W), z = big.classList.contains('is-w') ? 24 : 58;
+    ov.style.setProperty('--ad', A + 'px'); ov.style.setProperty('--ay', top + A / 2 + 'px'); ov.style.setProperty('--sc', A / D); ov.style.setProperty('--dy', top + A / 2 - (box.offsetTop + D / 2) + 'px');
+    for (; z > 15; z -= z > 30 ? 2 : 1) { big.style.fontSize = z + 'px'; if (big.scrollWidth <= big.clientWidth + 1 && big.parentNode.offsetHeight <= A * .54) break; }
+    live(false); think(false); tell(''); m.setAttribute('aria-label', 'Ask or say something else'); shown = ''; ov.classList.add('is-ans');
     footer(a.go ? [a.go[0], a.log ? function () { to(function () { return fuSaySheet(meal, k, a.log, {}); }); } : a.go[2] ? function () { to(a.go[1]); } : function () { close(); fuCloseAll(); a.go[1](); }] : null);
   }
   /* a question the phone could not read: the same free AI the food has, asked only to put it in plain words */
-  function lost() { say('I can\u2019t answer that one. Ask for your calories, macros, water, weight or training', true); if (!S.ai) footer(['Have an AI read this', null]); }
+  function lost() { think(false); say('I can\u2019t answer that one', true, 'Ask for your calories, macros, water, weight or training'); if (!S.ai) footer(['Have an AI read this', null]); }
   function wonder(text, k1) {
     if (!S.ai) { lost(); next[1] = function () { fuAiAllowed(function () { footer(null); wonder(text, k1); }); }; return; }
-    var id = ++asking; say('Working it out\u2026', true);
+    var id = ++asking; say('Working it out\u2026', true); think(true);
     fuAiFood(text).then(function (f) {
-      if (gone || id !== asking || h) return;
+      if (gone || id !== asking || h) return; think(false);
       /* it puts the question in plain words and no more: read here by the same rules, answered from this phone,
          and a figure in it that was never said is no question of yours */
       var nums = ' ' + fuSayNums(fuStatNorm(text)) + ' ' + fuStatNorm(text) + ' ', q = f.ask && (String(f.ask).match(/\d+/g) || []).every(function (n) { return n === '1' || nums.indexOf(' ' + n) >= 0; }) ? fuStatRead(f.ask) : null;
@@ -4407,23 +4509,23 @@ function fuOrbOpen(meal, k, o) {
   function to(open) { if (!stack.length) sheetY = window.scrollY; fuSwapNext = true; try { open(); } finally { fuSwapNext = false; } close(); }
   function done(text, r) {
     h = null; live(false); if (gone) return;
-    if (r.denied) { say('Allow the microphone and Speech Recognition for Solva Food in Settings', true); return; }
-    if (r.unavailable) { say('Turn on Dictation in Settings, under General, Keyboard', true); return; }
-    if (!text) { say('Didn\u2019t catch that. Tap to try again', true); return; }
+    if (r.denied) { say('I can\u2019t hear you', true, 'Allow the microphone and Speech Recognition for Solva Food in Settings'); return; }
+    if (r.unavailable) { say('I can\u2019t hear you', true, 'Turn on Dictation in Settings, under General, Keyboard'); return; }
+    if (!text) { say('Didn\u2019t catch that', true, 'Tap to try again'); return; }
+    var op = fuSayOpen(text); if (op) { var m1 = fuSayMeal(text) || meal; to(function () { if (op.go === 'scan') return fuScan(m1, k); return fuAddSheet(m1, k, { q: op.q, type: true }); }); return; }
     if (fuSayRm(text)) { to(function () { return fuSayRmSheet(meal, fuSayDay(text, k), text, {}); }); return; }
     var q = fuStatNext(text, last) || fuStatRead(text); if (q) { if (q.ab[0] === '?') wonder(text, fuSayDay(text, k)); else show(q, text); return; }
-    if (!fuSayParse(text).length && !S.ai) { say('No food in \u201c' + text.slice(0, 60) + '\u201d. Tap to try again', true); return; }
+    if (!fuSayParse(text).length && !S.ai) { say('No food in that', true, 'Tap to try again'); return; }
     to(function () { return fuSaySheet(fuSayMeal(text) || meal, fuSayDay(text, k), text, {}); });
   }
   function go() {
-    last = was; was = null; asking++; live(true); say(last ? 'Ask, or say what you ate' : 'Say what you ate, or ask for your stats', true);
-    h = fuHearOnce({ hints: fuSayHints(), pause: 2400, words: function (x) { if (!gone && x) say(x); }, stopping: function () { if (!gone) { ov.classList.remove('is-live'); if (t.classList.contains('is-dim')) say('Got it\u2026', true); } }, done: done });
+    last = was; was = null; asking++; think(false); live(true); shown = ''; say(last ? 'What else?' : 'What did you eat?', true); tries(last ? 1 : 0);
+    h = fuHearOnce({ hints: fuSayHints(), pause: 2400, level: function (v) { if (gl) gl.level(v); }, words: function (x) { if (!gone && x && x !== shown) { say(x); if (gl) gl.word(); } }, stopping: function () { if (!gone) { ov.classList.remove('is-live'); if (gl) gl.quiet(); if (t.classList.contains('is-dim')) say('Got it\u2026', true); } }, done: done });
   }
-  m.addEventListener('click', function () { if (h) h.stop(); else go(); });
+  function press() { if (h) h.stop(); else go(); } m.addEventListener('click', press); $('#fuOrbB', ov).addEventListener('click', press);
   $('.fu-x', ov).addEventListener('click', function () { close(); });
-  foot.addEventListener('click', function () { if (next && next[1]) next[1](); else if (o.over) close(); else to(function () { return fuAddSheet(meal, k); }); });
   document.addEventListener('keydown', key, true); document.addEventListener('visibilitychange', hid);
-  document.body.appendChild(ov); ov.getBoundingClientRect(); ov.classList.add('is-up'); m.focus({ preventScroll: true });
+  document.body.appendChild(ov); ov.getBoundingClientRect(); try { gl = fuOrbGl(box, t); } catch (e) { gl = null; } ov.classList.add('is-up'); m.focus({ preventScroll: true });
   fuBkLoad('eat').then(function () { return fuBkLoad('shop'); });
   orbApi = { close: close, el: ov }; if (o.q) { if (o.q.ab[0] === '?') wonder(o.ask, k); else show(o.q, o.ask); } else go();
   return orbApi;
@@ -5622,6 +5724,7 @@ function fuAddSheet(meal, k, o) {
     if (!text) { fuToast('Did not catch that. Tap the mic and say it again'); return; }
     /* a sentence that opens on remove, delete or undo is about what is already logged */
     if (fuSayRm(text)) { fuSwap(sh, function () { return fuSayRmSheet(meal, fuSayDay(text, k), text, { back: again, done: o.back }); }); return; }
+    var op = pk ? null : fuSayOpen(text); if (op) { if (op.go === 'scan') tScan(); else { inp.value = op.q; paint(); inp.focus({ preventScroll: true }); } return; }
     /* a question is answered on the page that listens, over this one */
     var sq = fuStatRead(text); if (sq) { fuOrbOpen(meal, k, { q: sq, ask: text, over: true }); return; }
     if (!fuSayParse(text).length && !S.ai) { fuToast('No food in \u201c' + text.slice(0, 60) + '\u201d. Say the food and how much'); return; }
@@ -5773,6 +5876,8 @@ function fuAddSheet(meal, k, o) {
   var res = el('<div id="fuRes"></div>'); b.appendChild(res);
   var inp = $('input', sb);
   if (o.q) inp.value = o.q;
+  /* asked for by name, the search is ready to be typed in */
+  if (o.type) setTimeout(function () { if (b.isConnected && !hearing) inp.focus({ preventScroll: true }); }, 340);
   /* the food opens on its own, never stacked over this sheet */
   function pick(fd) {
     if (pk) { fuSwap(sh, function () { return fuFoodSheet(fd, { pick: pk, back: again, done: o.back, item: o.amt ? o.amt(fd) : undefined }); }); return; }
