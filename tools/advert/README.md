@@ -91,7 +91,7 @@ The two rings never go through each other: they turn as one thing (rotation orde
 
 ## The Google Play film
 
-Asked for on 26 December 2026: "a ad for coming soon to google play. Show the best features", which they named, in this order: logging sets, describing a split, the cycle with symptoms and the coach, progressive overload, and friends training now that you can join. Then a "clean fade out into the icon". It is in `play/`, on the same engine, light, type and rules as the two above. 35 seconds at 120 beats a minute.
+Asked for on 26 December 2026: "a ad for coming soon to google play. Show the best features", which they named, in this order: logging sets, describing a split, the cycle with symptoms and the coach, progressive overload, and friends training now that you can join. Then a "clean fade out into the icon". It is in `play/`, on the same engine, light, type and rules as the two above. 28 seconds at 128 beats a minute.
 
 **The phone is a plain Android one**, never an iPhone: `play/android.js` makes it from the gold standard phone, which is not touched, with squarer corners, a round camera in the glass, its buttons on the right and Android's own strip along the top. The Play Store's own icon is in the finish because the owner asked for it. Google has rules about its name and icon in ads and asks to see what uses them ([its brand page](https://developer.android.com/distribute/tools/promote/brand)), so it is the owner's to clear before money is spent on it; without it, the icon stays ours and the words are the same.
 
@@ -99,14 +99,14 @@ Asked for on 26 December 2026: "a ad for coming soon to google play. Show the be
 
 | Beat | |
 |---|---|
-| 0 | Log every set in one tap.: the exercise comes off the glass and its three sets are ticked (2, 3.25, 4.5) |
-| 5.9 | Describe your split.: the three ticks run together and are the cursor that types the sentence. Build my split is pressed (11.8), the card is cut into seven days, and they go home on to the phone |
-| 18.5 | Say how you feel.: the seven bars leave the glass and bend round into the cycle's ring, the symptoms go round it, and cramps is pressed. Your coach adapts.: the card hangs from it and is turned over for tired and for high energy |
-| 32.05 | Progressive overload, week by week.: turned over again it is the app's own graph of a lift, 140, 145, 150, and the coach's next step, 152.5 × 6 |
-| 39.5 | See who's training.: the card closes to a friend's row, and the last dot of the graph is her "Training now". Pressed (42.6), her workout opens on the phone and the card is Train with Maya now. Join them.: pressed (45.4), hers comes in from the other side |
-| 47.7 | One set each. The two stand side by side, leaning as opposites; the one pressed swings back with its colour behind it, the set goes across as a ball of light, and the other wakes as it lands. The card under them says whose set it is |
-| 51.6 | The two phones ARE the mark: in one move inwards, smaller all the way, their outlines run into its two plates, the card into the bar between them, and the tile comes in behind |
-| 55.6 | On request: our icon is turned over and is the Play Store's. "Coming soon" comes out from behind it (56.7), over "to Google Play", and goes back in (61.2); it is turned over again and is ours (62.35), and then Solva comes out |
+| 0 | Log every set in one tap.: the exercise comes off the glass (1) and its three sets are ticked, one a beat (2, 3, 4) |
+| 5 | Describe your split.: the three ticks run together and are the cursor that types the sentence. Solva builds it.: Build my split is pressed (9), the card draws in to be the first day (10), and the other six are dealt out from under it, one each half beat, and go home on to the phone (14.75) |
+| 16.25 | Say how you feel.: the seven bars leave the glass and bend round into the cycle's ring, the symptoms go round it a notch each half beat, and cramps is pressed (21). Your coach adapts.: the card hangs from it (22) and is turned over for tired (24.5) and for high energy (26.5) |
+| 28.5 | Progressive overload, week by week.: turned over again it is the app's own graph of a lift: 140, 145, 150, and the coach's 152.5 × 6 (30, 31, 32, 33) |
+| 35 | See who's training.: the card closes to a friend's row, and the last dot of the graph is her "Training now". Pressed (37.5), her workout opens on the phone and the card is Train with Maya now. Join them.: pressed (40), hers comes in from the other side (41.25) |
+| 42 | One set each. The two stand side by side, leaning as opposites; the one pressed swings back with its colour behind it, the set goes across as a ball of light, and the other wakes as it lands (43, 45). The card under them says whose set it is |
+| 45.75 | The two phones ARE the mark: in one move inwards, smaller all the way, their outlines run into its two plates, the card into the bar between them, and the tile comes in behind (49) |
+| 50 | On request: our icon is turned over and is the Play Store's. "Coming soon" comes out from behind it (51), over "to Google Play", and goes back in; it is turned over again and is ours (55.25), and then Solva comes out (56.25) |
 
     node play/android.js work/plw/phone.js
     OUT=work/plw/img node play/grab.js      the workout, the split, the graph and the list. t-*.png, c-*.png and page.json are the cycle film's, a/, b/, pair.json and live-3.png the friends film's
@@ -116,5 +116,7 @@ Asked for on 26 December 2026: "a ad for coming soon to google play. Show the be
 A card that turns or travels is plain: its words go first and are there once it has landed. Printed as they moved, the days and the coach's words were smeared. And each thing the coach says is up for most of a second, where it was a third of one.
 
 The friends part and the finish were made again before it was sent, once `docs/BEST-FEATURES.md` was on main: there one phone stood in front of the other, and the card closed up into the icon by itself.
+
+**It is played on the beat**, on request ("faster paced, like a tempo one ... boom, boom, boom"), after a first cut of 35 seconds. There are two clocks in `play.js`: `T` and every move are written in the film's own, and `ON` says which moment of it is on which beat of the song. To play a part faster, slower or on another beat, change `ON` and nothing else. `BOOM` is where things land: the picture and the light take a small knock there, over two or three frames so it is never a flash. Every line of the words comes down on a beat and stands still.
 
 In the record every lift's best set comes first, so the coach has a step up ready for the first one: the 152.5 that is ticked at the start is the one the graph leads to.
