@@ -144,17 +144,20 @@ def whole(k,**kw):
     """him, his shorts, his two shoes and his hair, as points in the scene's own space"""
     X,P,R=pose(k,**kw); return to_world(X),to_world(skin(SH_X,SH_W,R,P)),[to_world(((FT[q]-HD('foot'+q))@R['foot'+q].T+P['foot'+q])*V3(-1,1,1)) for q in ('.L','.R')]+[to_world(((HAIR-HD('head'))@R['head'].T+P['head'])*V3(-1,1,1))]
 FT={q:foot(q) for q in ('.L','.R')}
-def grow(n=15000,seed=4):
+def crown(p):      # how far up his head a place is, and so how much hair is on it: none below his ears, all of it on top, and a fade between
+    u=un(p-V3(0,HD('head')[1]+.105,.045)); return -1. if abs(u[0])>.93 and abs(u[2])<.35 and u[1]<.12 else u[1]+.32*max(0,-u[2])-.62*max(0,u[2]-.15)
+def grow(n=24000,seed=4):
     """short hair, longer on top and faded at the sides: thin blades out of his scalp, so the edge of his head is hair and not a dome"""
-    g=np.random.default_rng(seed); N=normals(B,GR['body']); c=V3(0,HD('head')[1]+.105,.045); T=[]
+    g=np.random.default_rng(seed); N=normals(B,GR['body']); T=[]
     for f in GR['body']:
         p=B[f].mean(0)
         if p[1]<HD('head')[1]+.035: continue
-        u=un(p-c); top=u[1]+.32*max(0,-u[2])-.62*max(0,u[2]-.15)
-        if top>-.18 and not (abs(u[0])>.93 and abs(u[2])<.35 and u[1]<.12): T.append((f,top))
-    A=np.array([np.linalg.norm(np.cross(B[f[1]]-B[f[0]],B[f[-1]]-B[f[0]])) for f,_ in T]); I=g.choice(len(T),n,p=A/A.sum()); V=[]
+        if max(crown(q) for q in B[f])>-.40: T.append(f)
+    A=np.array([np.linalg.norm(np.cross(B[f[1]]-B[f[0]],B[f[-1]]-B[f[0]])) for f in T]); I=g.choice(len(T),n,p=A/A.sum()); V=[]
     for i in I:
-        f,top=T[i]; w=g.dirichlet(np.ones(len(f))); p=w@B[f]; m=un(w@N[f]); L=(.0025+.0165*float(sm(.25,.85,top)))*g.uniform(.55,1.25)
+        f=T[i]; w=g.dirichlet(np.ones(len(f))); p=w@B[f]; m=un(w@N[f]); top=crown(p)
+        if g.uniform()>float(sm(-.36,.10,top))**1.4: continue
+        L=(.0025+.0165*float(sm(.25,.85,top)))*g.uniform(.55,1.25)
         d=un(m+V3(g.normal(0,.35),g.normal(.05,.30),g.normal(.18,.35))); s_=un(np.cross(d,g.normal(size=3)))*.0009; b=p-m*.002; V+=[b-s_,b+s_,b+d*L*.6+s_*.8+m*L*.12,b+d*L]
     return np.array(V)
 HAIR=grow(); HAIR_F=[[4*i,4*i+1,4*i+2,4*i+3] for i in range(len(HAIR)//4)]

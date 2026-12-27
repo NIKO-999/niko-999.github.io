@@ -10,7 +10,7 @@ import man, bmesh, numpy as np
 for o in bars: o.is_holdout=True
 r.film_transparent=True; r.image_settings.color_mode='RGBA'; r.image_settings.color_depth='8'; c.use_denoising=True; c.sample_clamp_direct=2.5; c.sample_clamp_indirect=1; c.max_bounces=2
 def cloth(n,col,ro,sp=.3): m,t,b=mat(n); b.inputs['Base Color'].default_value=(*col,1); b.inputs['Roughness'].default_value=ro; b.inputs['Specular IOR Level'].default_value=sp; return m
-SKIN,SHORT,SHOE,HAIR_=cloth('skin',(.013,.0075,.005),.40,.5),cloth('short',(.005,.004,.004),.8,.1),cloth('shoe',(.007,.006,.006),.5),cloth('hair',(.004,.003,.003),.55,.4)
+SKINC=(.013,.0075,.005); SKIN,SHORT,SHOE,HAIR_=cloth('skin',SKINC,.40,.5),cloth('short',(.005,.004,.004),.8,.1),cloth('shoe',(.007,.006,.006),.5),cloth('hair',(.004,.003,.003),.55,.4)
 # the muscles of his back, in relief: the poster's own back (BACK, which him.py makes) laid on him where it will light up, as a bump and nothing more
 def soft(f):      # the shape of each muscle and not its fibres, which are cracks on a skin
     from PIL import Image, ImageFilter; import tempfile; p=os.path.join(tempfile.mkdtemp(),'b.png'); im=Image.open(f).convert('L').resize((700,843)); im.filter(ImageFilter.GaussianBlur(float(os.environ.get('SOFT',3)))).save(p); return p
@@ -22,6 +22,10 @@ def relief(m,o,V):
     at=o.data.attributes.new('on','FLOAT','POINT'); at.data.foreach_set('value',on.astype(np.float32))
     t=m.node_tree; b=t.nodes['Principled BSDF']; im=nd(t,'ShaderNodeTexImage'); im.image=bpy.data.images.load(soft(f)); im.extension='CLIP'; um=nd(t,'ShaderNodeUVMap'); um.uv_map='back'; t.links.new(um.outputs[0],im.inputs[0]); g=nd(t,'ShaderNodeRGBToBW'); t.links.new(im.outputs[0],g.inputs[0]); a=nd(t,'ShaderNodeAttribute'); a.attribute_name='on'
     bp=nd(t,'ShaderNodeBump'); bp.inputs['Strength'].default_value=1; bp.inputs['Distance'].default_value=E('RELIEF',.034); t.links.new(mth(t,'MULTIPLY',mth(t,'POWER',g.outputs[0],.6),a.outputs['Fac']),bp.inputs['Height']); t.links.new(bp.outputs[0],b.inputs['Normal'])
+def scalp(m,o):      # and the skin of his head goes dark under his hair, by as much as there is of it
+    at=o.data.attributes.new('hair','FLOAT','POINT'); at.data.foreach_set('value',np.array([float(man.sm(-.42,.0,man.crown(man.B[i]))) if man.B[i,1]>man.HD('head')[1]+.01 else 0. for i in used],np.float32))
+    t=m.node_tree; b=t.nodes['Principled BSDF']; a=nd(t,'ShaderNodeAttribute'); a.attribute_name='hair'; q=mth(t,'SUBTRACT',1.,a.outputs['Fac']); on=nd(t,'ShaderNodeAttribute'); on.attribute_name='on'; t.links.new(mth(t,'MULTIPLY',q,mth(t,'ADD',mth(t,'MULTIPLY',on.outputs['Fac'],.38),.12)),b.inputs['Specular IOR Level'])      # it shines on his back alone: on the undersides of his arms, half way up, it was two pale patches
+    x=nd(t,'ShaderNodeMixRGB'); x.inputs[1].default_value=(.0025,.002,.002,1); x.inputs[2].default_value=(*SKINC,1); t.links.new(q,x.inputs[0]); t.links.new(x.outputs[0],b.inputs['Base Color'])
 used=sorted({i for f in man.FACES for i in f}); mp={v:i for i,v in enumerate(used)}
 def make(X,F,m,sub=1):
     me=bpy.data.meshes.new('him'); me.from_pydata(X.tolist(),[],F); me.update()
@@ -45,7 +49,7 @@ OBS=None
 def him_(X,h):
     global OBS
     a,b_=verts(X-h),verts(X+h)
-    if OBS is None: hf=[hull(q) for q in a[2:4]]; OBS=[make(a[0],[[mp[i] for i in f] for f in man.FACES],SKIN),make(a[1],man.SH_F,SHORT),make(a[2],hf[0],SHOE,0),make(a[3],hf[1],SHOE,0),make(a[4],man.HAIR_F,HAIR_,0)]; [o.data.set_sharp_from_angle(angle=.8) for o,_ in OBS[2:4]]; relief(SKIN,OBS[0][0],man.whole(1.0)[0][used])
+    if OBS is None: hf=[hull(q) for q in a[2:4]]; OBS=[make(a[0],[[mp[i] for i in f] for f in man.FACES],SKIN),make(a[1],man.SH_F,SHORT),make(a[2],hf[0],SHOE,0),make(a[3],hf[1],SHOE,0),make(a[4],man.HAIR_F,HAIR_,0)]; [o.data.set_sharp_from_angle(angle=.8) for o,_ in OBS[2:4]]; relief(SKIN,OBS[0][0],man.whole(1.0)[0][used]); scalp(SKIN,OBS[0][0])
     for (o,k),p,q in zip(OBS,a,b_):
         o.data.shape_keys.key_blocks[0].data.foreach_set('co',p.astype(np.float32).ravel()); k.data.foreach_set('co',q.astype(np.float32).ravel())
         if not k.id_data.animation_data: k.value=0; k.keyframe_insert('value',frame=0); k.value=1; k.keyframe_insert('value',frame=2); [setattr(kp,'interpolation','LINEAR') for fc in curves(k.id_data) for kp in fc.keyframe_points]
@@ -56,9 +60,9 @@ def curves(d):
     except AttributeError: return [f for l in a.layers for s in l.strips for cb in s.channelbags for f in cb.fcurves]
 # light along both his edges, from behind him, so that he has a shape and is not cut out of paper. Only he is there to be lit by it
 for q in (-1,1):
-    l=bpy.data.lights.new('edge','AREA'); l.shape='RECTANGLE'; l.size=.5; l.size_y=2.4; l.color=(1,.27,.065); l.energy=E('EDGE',36); o=bpy.data.objects.new('edge',l); sc.collection.objects.link(o); o.location=(q*2.1,1.5,2.2); o.rotation_euler=(Vector((q*.12,-.15,1.85))-o.location).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False
+    l=bpy.data.lights.new('edge','AREA'); l.shape='RECTANGLE'; l.size=.5; l.size_y=2.4; l.color=(1,.27,.065); l.energy=E('EDGE',22); o=bpy.data.objects.new('edge',l); sc.collection.objects.link(o); o.location=(q*2.1,1.5,2.2); o.rotation_euler=(Vector((q*.12,-.15,1.85))-o.location).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False
 for q in (-1,1):      # and a very little across his back, to show there is muscle on it
-    l=bpy.data.lights.new('side','AREA'); l.shape='RECTANGLE'; l.size=.4; l.size_y=1.6; l.color=(1,.30,.08); l.energy=E('SIDE',16)*(1 if q<0 else .7); o=bpy.data.objects.new('side',l); sc.collection.objects.link(o); o.location=(q*2.3,-1.0,2.9); o.rotation_euler=(Vector((0,-.25,2.05))-o.location).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False
+    l=bpy.data.lights.new('side','AREA'); l.shape='RECTANGLE'; l.size=.4; l.size_y=1.6; l.color=(1,.30,.08); l.energy=E('SIDE',12)*(1 if q<0 else .7); o=bpy.data.objects.new('side',l); sc.collection.objects.link(o); o.location=(q*2.3,-1.0,2.9); o.rotation_euler=(Vector((0,-.25,2.05))-o.location).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False
 H_=.36/30; W_=r.resolution_x
 for X in XS:
     f='%s%07.4f.png'%(OUT,X)
